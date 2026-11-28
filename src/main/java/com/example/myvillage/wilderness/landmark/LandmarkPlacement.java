@@ -10,7 +10,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.WorldGenLevel;
@@ -46,6 +45,8 @@ public final class LandmarkPlacement {
                     try{return BlockStateParser.parseForBlock(registry,new StringReader(name),false).blockState();}
                     catch(Exception error){throw new IllegalArgumentException("野外结构方块无效 "+name,error);}
                 }).rotate(site.rotation());
+                if(site.form().terrain()==LandmarkRules.Terrain.SHORE&&state.is(Blocks.GRAVEL))
+                    supportShoreTread(chunk,pos,layout.rules().terrain("maximum_foundation_depth"));
                 chunk.setBlockState(pos,state,false);
                 if(state.getBlock() instanceof SignBlock) {
                     chunk.setBlockEntityNbt(signData(site,pos,level.registryAccess()));
@@ -54,7 +55,15 @@ public final class LandmarkPlacement {
                     if(entity!=null)chunk.setBlockEntity(entity);
                 }
             }
-            spawnRaft(site,level,chunk);
+            placeBerth(site,level,chunk);
+        }
+    }
+
+    private static void supportShoreTread(ChunkAccess chunk,BlockPos tread,int depth){
+        for(int offset=1;offset<=depth;offset++){
+            BlockPos below=tread.below(offset);
+            if(!chunk.getBlockState(below).canBeReplaced())break;
+            chunk.setBlockState(below,Blocks.PACKED_MUD.defaultBlockState(),false);
         }
     }
 
@@ -115,10 +124,18 @@ public final class LandmarkPlacement {
         return nbt;
     }
 
-    private static void spawnRaft(LandmarkLayout.Site site,WorldGenLevel level,ChunkAccess chunk) {
+    private static void placeBerth(LandmarkLayout.Site site,WorldGenLevel level,ChunkAccess chunk) {
         BlockPos marker=site.marker("raft");
-        if(marker==null||!owns(chunk,marker)||!chunk.getFluidState(marker.below()).is(FluidTags.WATER)
-            ||!chunk.getBlockState(marker).isAir())return;
+        if(marker==null)return;
+        // The planner checks this whole water patch. Set its surface before the raft is serialized.
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
+            BlockPos at=marker.offset(dx,0,dz);
+            if(!owns(chunk,at))continue;
+            chunk.setBlockState(at.below(),Blocks.WATER.defaultBlockState(),false);
+            chunk.setBlockState(at,Blocks.AIR.defaultBlockState(),false);
+            chunk.setBlockState(at.above(),Blocks.AIR.defaultBlockState(),false);
+        }
+        if(!owns(chunk,marker))return;
         Boat raft=EntityType.BOAT.create(level.getLevel());
         if(raft==null)return;
         raft.setVariant(Boat.Type.BAMBOO);
