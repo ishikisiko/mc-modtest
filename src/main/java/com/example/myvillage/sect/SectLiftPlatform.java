@@ -1,5 +1,6 @@
 package com.example.myvillage.sect;
 
+import com.example.myvillage.wilderness.landmark.LandmarkRuntime;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,8 +34,9 @@ public final class SectLiftPlatform extends Entity {
         SynchedEntityData.defineId(SectLiftPlatform.class, EntityDataSerializers.BOOLEAN);
     private Route route;
     private int goal;
+    private int boardingTicks;
     private int interpolationSteps;
-    private double interpolationY;
+    private double interpolationX,interpolationY,interpolationZ;
 
     public SectLiftPlatform(EntityType<? extends SectLiftPlatform> type, Level level) {
         super(type, level);
@@ -82,7 +84,7 @@ public final class SectLiftPlatform extends Entity {
         this.route = route;
         this.goal = y;
         entityData.set(WIDE, route.width() == 3);
-        setPos(route.centerX(), y - THICKNESS, route.centerZ());
+        setPos(route.centerX(y), y - THICKNESS, route.centerZ(y));
     }
 
     static String call(ServerLevel level, BlockPos terminal, BlockState state, ServerPlayer operator) {
@@ -113,24 +115,36 @@ public final class SectLiftPlatform extends Entity {
         int dock = (int) Math.round(getY() + THICKNESS);
         if (dock == station && !onDeck(operator, dock)) return "arrived";
         if (!route.clear(level) || !route.gatewayClear(level, dock)) return "blocked";
-        List<ServerPlayer> riders = level.getEntitiesOfClass(ServerPlayer.class,
-            getBoundingBox().expandTowards(0, .27, 0), player -> onDeck(player, dock));
-        if (riders.size() > width() * width()) return "full";
-        for (ServerPlayer player : riders) {
-            if (!player.startRiding(this, true)) {
-                ejectPassengers();
-                return "blocked";
+        if(route.sloped()&&dock==station) {
+            boardingTicks=LandmarkRuntime.liftDepartureTicks(level);
+            if(boardingTicks>0){
+                goal=route.other(dock);
+                entityData.set(MOVING,true);
+                return "moving";
             }
         }
+        if(!board(level,dock))return "blocked";
         goal = dock == station ? route.other(dock) : station;
         entityData.set(MOVING, true);
         route.openOnly(level, Integer.MIN_VALUE);
         return "moving";
     }
 
+    private boolean board(ServerLevel level,int dock) {
+        List<ServerPlayer> riders = level.getEntitiesOfClass(ServerPlayer.class,
+            getBoundingBox().expandTowards(0, .27, 0), player -> onDeck(player, dock));
+        if (riders.size() > width() * width()) return false;
+        for (ServerPlayer player : riders) {
+            if (!player.startRiding(this, true)) {
+                ejectPassengers();
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        setPos(x, getY(), z);
-        interpolationY = y;
+        interpolationX=x;interpolationY=y;interpolationZ=z;
         interpolationSteps = Math.max(1, steps);
     }
 
@@ -138,7 +152,8 @@ public final class SectLiftPlatform extends Entity {
         super.tick();
         if (!(level() instanceof ServerLevel level)) {
             if (interpolationSteps > 0) {
-                setPos(getX(), Mth.lerp(1.0 / interpolationSteps, getY(), interpolationY), getZ());
+                double t=1.0/interpolationSteps;
+                setPos(Mth.lerp(t,getX(),interpolationX),Mth.lerp(t,getY(),interpolationY),Mth.lerp(t,getZ(),interpolationZ));
                 --interpolationSteps;
             }
             return;
@@ -152,14 +167,25 @@ public final class SectLiftPlatform extends Entity {
             if (tickCount == 1) route.openOnly(level, (int) Math.round(getY() + THICKNESS));
             return;
         }
+        if(boardingTicks>0){
+            if(--boardingTicks>0)return;
+            int dock=(int)Math.round(getY()+THICKNESS);
+            if(!route.clear(level)||!route.gatewayClear(level,dock)||!board(level,dock)){
+                entityData.set(MOVING,false);
+                goal=dock;route.openOnly(level,dock);return;
+            }
+            route.openOnly(level,Integer.MIN_VALUE);
+        }
         double target = goal - THICKNESS;
         double step = Mth.clamp(target - getY(), -SPEED, SPEED);
-        AABB proposed = getBoundingBox().move(0, step, 0).deflate(.001, 0, .001).expandTowards(0, 2.05, 0);
+        double nextY=getY()+step;
+        double nextX=route.centerX(nextY+THICKNESS),nextZ=route.centerZ(nextY+THICKNESS);
+        AABB proposed = getBoundingBox().move(nextX-getX(), step, nextZ-getZ()).deflate(.001, 0, .001).expandTowards(0, 2.05, 0);
         // A block placed after departure must stop the deck before it reaches riders.
         if (level.getBlockCollisions(this, proposed).iterator().hasNext()) return;
-        setPos(getX(), getY() + step, getZ());
+        setPos(nextX,nextY,nextZ);
         if (Math.abs(getY() - target) < .001) {
-            setPos(getX(), target, getZ());
+            setPos(route.centerX(goal),target,route.centerZ(goal));
             entityData.set(MOVING, false);
             route.openOnly(level, goal);
             ejectPassengers();
@@ -170,66 +196,90 @@ public final class SectLiftPlatform extends Entity {
         if (route == null) return;
         tag.putLong("Lower", route.lower().asLong());
         tag.putInt("UpperY", route.upper().getY());
-        tag.putString("Facing", route.facing().getName());
+        tag.putLong("Upper",route.upper().asLong());
+        tag.putString("Facing", route.lowerFacing().getName());
+        tag.putString("UpperFacing",route.upperFacing().getName());
         tag.putBoolean("Wide", route.width() == 3);
         tag.putBoolean("Moving", isTravelling());
         tag.putInt("Goal", goal);
+        tag.putInt("Boarding",boardingTicks);
     }
 
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         if (!tag.contains("Lower")) return;
         BlockPos lower = BlockPos.of(tag.getLong("Lower"));
-        int upper = tag.getInt("UpperY");
+        BlockPos upper=tag.contains("Upper")?BlockPos.of(tag.getLong("Upper")):lower.atY(tag.getInt("UpperY"));
         Direction facing = Direction.byName(tag.getString("Facing"));
+        Direction upperFacing=tag.contains("UpperFacing")?Direction.byName(tag.getString("UpperFacing")):facing;
         goal = tag.getInt("Goal");
-        if (facing == null || !facing.getAxis().isHorizontal() || upper - lower.getY() < 2 ||
-            upper - lower.getY() > MAX_RISE || (goal != upper && goal != lower.getY())) return;
-        route = new Route(lower, lower.atY(upper), facing, tag.getBoolean("Wide") ? 3 : 2);
+        if (facing == null || upperFacing==null || !facing.getAxis().isHorizontal() || !upperFacing.getAxis().isHorizontal()
+            || upper.getY() - lower.getY() < 2 || upper.getY() - lower.getY() > MAX_RISE
+            || Math.abs(upper.getX()-lower.getX())>16||Math.abs(upper.getZ()-lower.getZ())>16
+            || (goal != upper.getY() && goal != lower.getY())) return;
+        route = new Route(lower,upper,facing,upperFacing,tag.getBoolean("Wide") ? 3 : 2);
         entityData.set(WIDE, route.width() == 3);
         entityData.set(MOVING, tag.getBoolean("Moving"));
-        double y = Math.clamp(getY(), lower.getY() - THICKNESS, upper - THICKNESS);
-        setPos(route.centerX(), isTravelling() ? y : goal - THICKNESS, route.centerZ());
+        boardingTicks=Math.clamp(tag.getInt("Boarding"),0,200);
+        double y = isTravelling()?Math.clamp(getY(),lower.getY()-THICKNESS,upper.getY()-THICKNESS):goal-THICKNESS;
+        setPos(route.centerX(y+THICKNESS),y,route.centerZ(y+THICKNESS));
     }
 
-    private record Route(BlockPos lower, BlockPos upper, Direction facing, int width) {
+    private record Route(BlockPos lower,BlockPos upper,Direction lowerFacing,Direction upperFacing,int width) {
         static Route fromTerminal(ServerLevel level, BlockPos pos, BlockState state) {
             boolean top = state.getValue(LiftTerminalBlock.UPPER);
             boolean wide = state.getValue(LiftTerminalBlock.WIDE);
             Direction direction = state.getValue(LiftTerminalBlock.FACING);
+            BlockPos partner=LandmarkRuntime.liftPartner(level,pos);
+            if(partner!=null){
+                if(!level.hasChunkAt(partner))return null;
+                var other=level.getBlockState(partner);
+                if(!other.is(SectCourtContent.LIFT_TERMINAL.get())||other.getValue(LiftTerminalBlock.UPPER)==top
+                    ||other.getValue(LiftTerminalBlock.WIDE)!=wide)return null;
+                Direction face=other.getValue(LiftTerminalBlock.FACING);
+                return top?new Route(partner,pos,face,direction,wide?3:2):
+                    new Route(pos,partner,direction,face,wide?3:2);
+            }
             for (int n = 2; n <= MAX_RISE; n++) {
                 BlockPos at = pos.offset(0, top ? -n : n, 0);
                 if (level.isOutsideBuildHeight(at)) break;
                 BlockState other = level.getBlockState(at);
                 if (!other.is(SectCourtContent.LIFT_TERMINAL.get())) continue;
                 if (!other.equals(state.setValue(LiftTerminalBlock.UPPER, !top))) return null;
-                return new Route(top ? at : pos, top ? pos : at, direction, wide ? 3 : 2);
+                return new Route(top ? at : pos, top ? pos : at, direction,direction, wide ? 3 : 2);
             }
             return null;
         }
 
         BlockPos offset(BlockPos terminal, int forward, int sideways) {
+            Direction facing=facing(terminal);
             return terminal.relative(facing, forward).relative(facing.getClockWise(), sideways);
         }
 
-        BlockPos corner() { return offset(lower, 2, 1); }
-
-        BlockPos oppositeCorner() { return offset(lower, width + 1, width); }
-
-        double centerX() { return (corner().getX() + oppositeCorner().getX() + 1) * .5; }
-
-        double centerZ() { return (corner().getZ() + oppositeCorner().getZ() + 1) * .5; }
+        Direction facing(BlockPos terminal){return terminal.equals(upper)?upperFacing:lowerFacing;}
+        BlockPos corner(BlockPos terminal) { return offset(terminal,2,1); }
+        BlockPos oppositeCorner(BlockPos terminal) { return offset(terminal,width+1,width); }
+        boolean sloped(){return lower.getX()!=upper.getX()||lower.getZ()!=upper.getZ();}
+        double t(double y){return Math.clamp((y-lower.getY())/(upper.getY()-lower.getY()),0.,1.);}
+        private double axisX(BlockPos terminal){return (corner(terminal).getX()+oppositeCorner(terminal).getX()+1)*.5;}
+        private double axisZ(BlockPos terminal){return (corner(terminal).getZ()+oppositeCorner(terminal).getZ()+1)*.5;}
+        double centerX(double y) {return Mth.lerp(t(y),axisX(lower),axisX(upper));}
+        double centerZ(double y) {return Mth.lerp(t(y),axisZ(lower),axisZ(upper));}
 
         int other(int y) { return y == lower.getY() ? upper.getY() : lower.getY(); }
 
         AABB shaft() {
             double radius = width * .5;
-            return new AABB(centerX() - radius, lower.getY() - 1, centerZ() - radius,
-                centerX() + radius, upper.getY() + 3, centerZ() + radius);
+            return new AABB(Math.min(axisX(lower),axisX(upper))-radius,lower.getY()-1,
+                Math.min(axisZ(lower),axisZ(upper))-radius,Math.max(axisX(lower),axisX(upper))+radius,
+                upper.getY()+3,Math.max(axisZ(lower),axisZ(upper))+radius);
         }
 
         boolean deckChunkReady(ServerLevel level) {
-            BlockPos at = BlockPos.containing(centerX(), lower.getY(), centerZ());
-            return level.isPositionEntityTicking(at) && level.areEntitiesLoaded(new ChunkPos(at).toLong());
+            for(BlockPos dock:List.of(lower,upper)){
+                BlockPos at=BlockPos.containing(axisX(dock),dock.getY(),axisZ(dock));
+                if(!level.isPositionEntityTicking(at)||!level.areEntitiesLoaded(new ChunkPos(at).toLong()))return false;
+            }
+            return true;
         }
 
         boolean ready(ServerLevel level) {
@@ -239,29 +289,40 @@ public final class SectLiftPlatform extends Entity {
                 if (!state.is(SectCourtContent.LIFT_TERMINAL.get())
                     || state.getValue(LiftTerminalBlock.UPPER) != terminal.equals(upper)
                     || state.getValue(LiftTerminalBlock.WIDE) != (width == 3)
-                    || state.getValue(LiftTerminalBlock.FACING) != facing) return false;
+                    || state.getValue(LiftTerminalBlock.FACING) != facing(terminal)) return false;
                 for (int n = 1; n <= width; n++) {
                     BlockPos gate = offset(terminal, 1, n);
                     if (!level.hasChunkAt(gate)) return false;
                     BlockState gateState = level.getBlockState(gate);
                     if (!gateState.is(SectCourtContent.LIFT_GATE.get()) ||
-                        gateState.getValue(LiftGateBlock.FACING) != facing) return false;
+                        gateState.getValue(LiftGateBlock.FACING) != facing(terminal)) return false;
                 }
             }
-            for (BlockPos corner : BlockPos.betweenClosed(corner(), oppositeCorner()))
-                if (!level.hasChunkAt(corner)) return false;
+            AABB area=shaft();
+            for(int x=Mth.floor(area.minX)>>4;x<=Mth.floor(area.maxX-.001)>>4;x++)
+                for(int z=Mth.floor(area.minZ)>>4;z<=Mth.floor(area.maxZ-.001)>>4;z++)
+                    if(!level.hasChunkAt(new BlockPos(x<<4,lower.getY(),z<<4)))return false;
             return true;
         }
 
         boolean clear(ServerLevel level) {
-            for (BlockPos p : BlockPos.betweenClosed(corner().atY(lower.getY() - 1), oppositeCorner().atY(upper.getY() + 2))) {
+            if(sloped()){
+                double r=width*.5-.009;
+                for(double y=lower.getY();y<=upper.getY();y+=.25){
+                    double x=centerX(y),z=centerZ(y);
+                    if(level.getBlockCollisions(null,new AABB(x-r,y-THICKNESS,z-r,x+r,y+2.05,z+r))
+                        .iterator().hasNext())return false;
+                }
+                return true;
+            }
+            for (BlockPos p : BlockPos.betweenClosed(corner(lower).atY(lower.getY() - 1), oppositeCorner(lower).atY(upper.getY() + 2))) {
                 if (!level.hasChunkAt(p) || !level.isEmptyBlock(p)) return false;
             }
             return true;
         }
 
         boolean gatewayClear(ServerLevel level, int y) {
-            BlockPos terminal = lower.atY(y);
+            BlockPos terminal = y==upper.getY()?upper:lower;
             for (int n = 1; n <= width; n++) {
                 BlockPos gate = offset(terminal, 1, n);
                 AABB gateSpace = new AABB(gate).expandTowards(0, .5, 0);

@@ -34,6 +34,7 @@ public final class WorldPlanCommands {
             .then(Commands.literal("worldplan")
                 .then(Commands.literal("info").executes(c->info(c.getSource())))
                 .then(Commands.literal("mine").executes(c->mine(c.getSource())))
+                .then(Commands.literal("landmarks").executes(c->landmarks(c.getSource())))
                 .then(Commands.literal("folded_ridge").executes(c->foldedRidge(c.getSource()))
                     .then(Commands.literal("sample").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(c->foldedRidgeSample(c.getSource(),BlockPosArgument.getLoadedBlockPos(c,"pos"))))))
@@ -71,6 +72,32 @@ public final class WorldPlanCommands {
     }
     private static int reply(CommandSourceStack s,JsonObject o){s.sendSuccess(()->Component.literal("WORLDPLAN "+WorldPlanRules.JSON.toJson(o)),false);return 1;}
     private static int fail(CommandSourceStack s,Exception e){s.sendFailure(Component.literal("大陆蓝图："+e.getMessage()));return 0;}
+    private static int landmarks(CommandSourceStack source){try{
+        var generator=generator(source);
+        var layout=generator.landmarks();
+        var out=new JsonObject();
+        out.addProperty("seed",generator.plan().seed());
+        out.addProperty("structures_enabled",source.getServer().getWorldData().worldGenOptions().generateStructures());
+        if(layout.rules()!=null)out.add("budget",WorldPlanRules.JSON.toJsonTree(layout.rules().budget(generator.rules().coreRadius)));
+        var rows=new com.google.gson.JsonArray();
+        for(var site:layout.sites()){
+            var row=new JsonObject();
+            row.addProperty("id",site.id());row.addProperty("structure",site.form().id());row.addProperty("name",site.form().name());
+            row.addProperty("region",site.form().region());row.addProperty("layer",site.layer().name().toLowerCase(java.util.Locale.ROOT));
+            row.addProperty("rotation",site.rotation().name());
+            row.add("origin",point(site.origin()));row.add("entrance",point(site.entrance()));
+            var markers=new JsonObject();site.form().markers().forEach((name,at)->markers.add(name,point(site.block(at))));
+            row.add("markers",markers);
+            if(site.road()!=null)row.add("road",WorldPlanRules.JSON.toJsonTree(site.road()));
+            if(site.target()!=null)row.add("target",point(site.target()));
+            rows.add(row);
+        }
+        out.add("sites",rows);out.add("shortfalls",WorldPlanRules.JSON.toJsonTree(layout.shortfalls()));
+        return reply(source,out);
+    }catch(Exception error){return fail(source,error);}}
+    private static com.google.gson.JsonArray point(net.minecraft.core.BlockPos p){
+        var coordinates=new com.google.gson.JsonArray();coordinates.add(p.getX());coordinates.add(p.getY());coordinates.add(p.getZ());return coordinates;
+    }
     private static int cities(CommandSourceStack s,String region){try {
         var p=generator(s).plan();
         if(p.rules().capitals==null) {

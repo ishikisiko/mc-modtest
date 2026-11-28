@@ -43,6 +43,8 @@ public final class WorldPlanRuntime {
         NeoForge.EVENT_BUS.addListener(com.example.myvillage.worldplan.wonder.LotusArenaEncounter::tick);
         NeoForge.EVENT_BUS.addListener(FieldArenaEncounter::tick);
         NeoForge.EVENT_BUS.addListener(FieldArenaEncounter::useSluice);
+        NeoForge.EVENT_BUS.addListener(com.example.myvillage.wilderness.landmark.LandmarkRuntime::use);
+        NeoForge.EVENT_BUS.addListener(com.example.myvillage.wilderness.landmark.LandmarkRuntime::tick);
         NeoForge.EVENT_BUS.addListener(WorldPlanRuntime::started);NeoForge.EVENT_BUS.addListener(WorldPlanCommands::register);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e)->{WorldAtlasCache.clear();CapitalGamePlacement.clear();});
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent e)->CapitalGamePlacement.clear());

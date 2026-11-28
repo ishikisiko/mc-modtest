@@ -535,7 +535,7 @@ tasks.register('generateProvinceCapitalV11Assets', Exec) {
     args 'tools/province_capitals/game/compile_v11.py', '--skip-base-export'
     inputs.files(files('tools/player_economy_sites.py','blueprints/economy/town_boards.json'),
             fileTree('blueprints/tianheng'),fileTree('tools/tianheng') { exclude '**/__pycache__/**', '**/*.pyc' })
-    inputs.files(fileTree('blueprints/wilderness'),fileTree('tools/wilderness_habitats'),fileTree('src/main/resources/data/yuanxian/worldgen/region_profile'))
+    inputs.files(fileTree('blueprints/wilderness'),fileTree('tools/wilderness_habitats'),fileTree('tools/wilderness_landmarks') { exclude '**/__pycache__/**', '**/*.pyc' },fileTree('src/main/resources/data/yuanxian/worldgen/region_profile'))
     inputs.files(fileTree('blueprints/worldplan/lotus_mountain'), fileTree('tools/lotus_mountain'))
     inputs.files(fileTree('blueprints/worldplan/folded_ridge'), fileTree('tools/folded_ridge') { include '**/*.py' },
             files('tools/gen_qingfeng_sword_model.py'))

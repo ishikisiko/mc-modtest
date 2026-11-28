@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "terrain": {
+    "attempts_per_slot": 1600,
+    "survey_radius": 1200,
+    "reservation_margin": 8,
+    "minimum_spacing": 160,
+    "same_form_spacing": 400,
+    "road_sample_step": 12,
+    "road_site_min": 20,
+    "road_site_max": 96,
+    "road_step_min": 700,
+    "road_step_target": 1200,
+    "wild_road_min": 144,
+    "maximum_foundation_depth": 5,
+    "maximum_terrain_cut": 3
+  },
+  "surveys": [{"form":"root_cable","seed":0,"map":"small","x":-732,"z":-5156,"radius":12}],
+  "budgets": {
+    "large": {
+      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":3,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":2,"shell_beacon":2,"red_windbreak":3,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":3},
+      "wild": {"creek_rest":1,"creek_lookout":1,"cascade_pavilion":1,"wind_hearth":1,"snow_windsock":1,"tidal_nets":1,"coral_window":1,"red_windbreak":1,"rain_root_house":1,"reed_landing":2,"cloud_pavilion":1}
+    },
+    "medium": {
+      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":2,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":1,"shell_beacon":2,"red_windbreak":2,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":3},
+      "wild": {"creek_rest":1,"creek_lookout":1,"cascade_pavilion":1,"snow_windsock":1,"tidal_nets":1,"red_windbreak":1,"rain_root_house":1,"reed_landing":2,"cloud_pavilion":1}
+    },
+    "small": {
+      "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":2,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":1,"shell_beacon":1,"red_windbreak":1,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":2},
+      "wild": {"creek_rest":1,"creek_lookout":1,"cascade_pavilion":1,"red_windbreak":1,"rain_root_house":1,"reed_landing":2,"cloud_pavilion":1}
+    }
+  },
+  "interaction": {
+    "rest_exchanges_per_day": 2,
+    "rest_guide_distance": 1280,
+    "hint_ticks": 1800,
+    "beacon_shore_distance": 96,
+    "bridge_note_days": 2,
+    "lift_departure_ticks": 40
+  }
+}

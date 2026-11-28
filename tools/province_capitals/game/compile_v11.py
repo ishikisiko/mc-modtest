@@ -133,6 +133,8 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     habitat=habitat_rules()
     resource=(json.dumps(habitat,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
     frozen['habitats']={'resource_sha256':sha(resource)}
+    from tools.wilderness_landmarks.compile import generate as landmark_templates
+    frozen['wilderness_landmarks']={'sha256':landmark_templates(out)}
     lotus_resource='data/yuanxian/worldplan/lotus_mountain.bin.gz'
     lotus = gzip.compress(subprocess.check_output(
         ['node', str(ROOT/'tools/lotus_mountain/compile.cjs')], cwd=ROOT), mtime=0)

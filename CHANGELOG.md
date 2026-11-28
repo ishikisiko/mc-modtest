@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.169.0
+
+- 七州新增十八种行旅和观光小结构。新档采用 B 档沿路与野外分散选址，并为远离官道的结构另设名额。
+- 可在苇沼渡口乘竹筏、乘悬根索台跨坡，在路棚换熟食、在关口看灯认岸、在桥上留笺。背风火塘使用已有的砖灶和砧板。
+
 ## 0.168.0
 
 - 大、中、小地图的普通野外增加较平的地段和更短的陡坡。平地、陡坎的高低随地形变化，海岸附近逐步过渡。

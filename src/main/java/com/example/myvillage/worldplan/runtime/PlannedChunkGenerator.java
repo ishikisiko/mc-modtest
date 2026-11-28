@@ -19,6 +19,8 @@ import com.example.myvillage.worldplan.mine.StarterMineCaveCarver;
 import com.example.myvillage.worldplan.mine.RegionalMineSite;
 import com.example.myvillage.worldplan.wonder.LotusMountain;
 import com.example.myvillage.worldplan.wonder.FoldedRidge;
+import com.example.myvillage.wilderness.landmark.LandmarkLayout;
+import com.example.myvillage.wilderness.landmark.LandmarkPlacement;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -80,6 +82,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
     private final RoadGeneration roads;
     private final StarterMineGeneration starterMine;
     private com.example.myvillage.wilderness.habitat.HabitatLayout habitats;
+    private LandmarkLayout landmarks=LandmarkLayout.empty();
     private LotusMountain lotusMountain;
     private FoldedRidge foldedRidge;
     private Map<Kind, Site> fieldSites = Map.of();
@@ -99,6 +102,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
     public RoadGeneration roads(){return roads;}
     public StarterMineGeneration starterMine(){return starterMine;}
     public com.example.myvillage.wilderness.habitat.HabitatLayout habitats(){if(habitats==null)throw new IllegalStateException("生态规划尚未就绪");return habitats;}
+    public LandmarkLayout landmarks(){return landmarks;}
     public Optional<LotusMountain> lotusMountain(){return Optional.ofNullable(lotusMountain);}
     public boolean reservedByLotusMountain(int x,int y,int z){return lotusMountain!=null&&lotusMountain.reserved(x,y,z);}
     public Optional<FoldedRidge> foldedRidge(){return Optional.ofNullable(foldedRidge);}
@@ -165,6 +169,9 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
                     }
                 }
                 plannedSource.bindFields(fieldLayout);
+                landmarks=LandmarkLayout.plan(p,fieldLayout,roadLayout,roads.rules(),starterMine,habitats,
+                    lotusMountain,foldedRidge,List.copyOf(fieldSites.values()),
+                    heightRange.getMinBuildHeight(),heightRange.getMaxBuildHeight());
                 if (rules.fieldBiomes != null) for (var domain : rules.fieldBiomes.domains) {
                     var site=fieldSites.get(domain.kind());
                     if(site==null)org.slf4j.LoggerFactory.getLogger(PlannedChunkGenerator.class)
@@ -227,6 +234,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
                     site.bounds().intersects(box.minX(),box.minZ(),box.maxX(),box.maxZ()));
             if(!blocked)for(var piece:start.getPieces()){var bounds=piece.getBoundingBox();if(roads.await().intersects(plan(),roads.rules(),bounds.minX(),bounds.minY(),bounds.minZ(),bounds.maxX(),bounds.maxY(),bounds.maxZ())){blocked=true;break;}}
             if(!blocked)for(var piece:start.getPieces()){var bounds=piece.getBoundingBox();if(starterMine.intersects(bounds.minX(),bounds.minY(),bounds.minZ(),bounds.maxX(),bounds.maxY(),bounds.maxZ())){blocked=true;break;}}
+            if(!blocked)for(var piece:start.getPieces()){var bounds=piece.getBoundingBox();if(landmarks.intersects(bounds.minX(),bounds.minY(),bounds.minZ(),bounds.maxX(),bounds.maxY(),bounds.maxZ())){blocked=true;break;}}
             if(blocked)chunk.setStartForStructure(entry.getKey(),StructureStart.INVALID_START);
         }
     }
@@ -235,7 +243,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
         boolean structuresEnabled=level.getLevel().getServer().getWorldData().worldGenOptions().generateStructures();
         // Carvers have finished; roads now own their columns before structures and plants decorate them.
         if(structuresEnabled)RoadChunkPlacement.place(plan(),roads,chunk);
-        try(var decoration=WorldPlanGuard.decorating(plan(),structuresEnabled?roads:null,structuresEnabled?starterMine:null,lotusMountain,foldedRidge)){
+        try(var decoration=WorldPlanGuard.decorating(plan(),structuresEnabled?roads:null,structuresEnabled?starterMine:null,lotusMountain,foldedRidge,structuresEnabled?landmarks:null)){
             super.applyBiomeDecoration(level,chunk,structures);
             FieldBiomeSurface.placeMarkers(fieldSites.values(),chunk);
             if(structuresEnabled){
@@ -246,6 +254,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
                 PlannedSectPlacement.placeSlice(plan(),level,chunk);
                 StarterMinePlacement.place(plan(),starterMine,roads.await(),level,chunk);
                 com.example.myvillage.wilderness.habitat.HabitatPlacement.place(habitats(),level,chunk);
+                LandmarkPlacement.place(landmarks,fieldLayout,level,chunk);
                 // Reassert only the current generation chunk after decorators; no live-world updates/drops.
                 RoadChunkPlacement.place(plan(),roads,chunk);
                 StreetLightPlacement.place(plan(),chunk);
