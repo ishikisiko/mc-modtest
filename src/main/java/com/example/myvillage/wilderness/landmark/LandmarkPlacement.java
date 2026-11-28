@@ -4,15 +4,20 @@ import com.example.myvillage.worldplan.FieldBiomeLayout;
 import com.mojang.brigadier.StringReader;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
@@ -42,12 +47,11 @@ public final class LandmarkPlacement {
                     catch(Exception error){throw new IllegalArgumentException("野外结构方块无效 "+name,error);}
                 }).rotate(site.rotation());
                 chunk.setBlockState(pos,state,false);
-                if(state.getBlock() instanceof EntityBlock factory) {
+                if(state.getBlock() instanceof SignBlock) {
+                    chunk.setBlockEntityNbt(signData(site,pos,level.registryAccess()));
+                }else if(state.getBlock() instanceof EntityBlock factory) {
                     var entity=factory.newBlockEntity(pos,state);
-                    if(entity!=null) {
-                        if(entity instanceof SignBlockEntity sign)writeSign(sign,site,pos);
-                        chunk.setBlockEntity(entity);
-                    }
+                    if(entity!=null)chunk.setBlockEntity(entity);
                 }
             }
             spawnRaft(site,level,chunk);
@@ -89,7 +93,7 @@ public final class LandmarkPlacement {
         }
     }
 
-    private static void writeSign(SignBlockEntity sign,LandmarkLayout.Site site,BlockPos pos){
+    private static CompoundTag signData(LandmarkLayout.Site site,BlockPos pos,RegistryAccess registries){
         String action=switch(site.form().id()){
             case "creek_rest"->"木桶可换熟食";
             case "shell_beacon"->"拨铜柄观察灯罩";
@@ -99,9 +103,16 @@ public final class LandmarkPlacement {
         };
         String direction=site.road()==null?"循岸边小径返回":
             "官道在"+LandmarkRuntime.direction(pos,site.road().x(),site.road().z());
-        sign.setText(sign.getFrontText().setMessage(0,Component.literal(site.form().name()))
-            .setMessage(1,Component.literal(action)).setMessage(2,Component.literal(direction)),true);
-        sign.setWaxed(true);
+        var text=new SignText().setMessage(0,Component.literal(site.form().name()))
+            .setMessage(1,Component.literal(action)).setMessage(2,Component.literal(direction));
+        var nbt=new CompoundTag();
+        nbt.putString("id","minecraft:sign");
+        nbt.putInt("x",pos.getX());
+        nbt.putInt("y",pos.getY());
+        nbt.putInt("z",pos.getZ());
+        nbt.put("front_text",SignText.DIRECT_CODEC.encodeStart(RegistryOps.create(NbtOps.INSTANCE,registries),text).getOrThrow());
+        nbt.putBoolean("is_waxed",true);
+        return nbt;
     }
 
     private static void spawnRaft(LandmarkLayout.Site site,WorldGenLevel level,ChunkAccess chunk) {
