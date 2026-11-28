@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.*;
+import net.minecraft.core.Direction;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.*;
@@ -14,7 +15,7 @@ import java.util.stream.IntStream;
 
 /** Immutable, chunk-owned road columns. The complete layout is saved with the generator. */
 public final class RoadLayout {
-    public static final int FORMAT=4;
+    public static final int FORMAT=5;
     private static final Codec<RoadJunctionPlanner.Hub> HUB_CODEC=RecordCodecBuilder.create(i->i.group(
         Codec.INT.fieldOf("x").forGetter(RoadJunctionPlanner.Hub::x),Codec.INT.fieldOf("z").forGetter(RoadJunctionPlanner.Hub::z),
         Codec.INT.fieldOf("feet2").forGetter(RoadJunctionPlanner.Hub::feet2),Codec.INT.fieldOf("radius").forGetter(RoadJunctionPlanner.Hub::radius),
@@ -115,8 +116,25 @@ public final class RoadLayout {
         }
         return new Route(road.from(),road.to(),road.width(),world.sectSite(road.from()).map(s->s.id()).orElse(""),path);
     }
-    public static int pack(RoadPlan.Cell c){if(c.existing()||c.feet2()< -1024||c.feet2()>1023)throw new IllegalArgumentException("道路列不能编码");return (c.x()&15)|((c.z()&15)<<4)|((c.feet2()&2047)<<8)|(c.band()<<19)|((c.rail()+1)<<21);}
-    private static RoadPlan.Cell decode(long key,int code){int feet=(code>>>8)&2047;if(feet>=1024)feet-=2048;int x=Math.addExact(Math.multiplyExact((int)key,16),code&15),z=Math.addExact(Math.multiplyExact((int)(key>>>32),16),(code>>>4)&15);return new RoadPlan.Cell(x,z,feet,false,(code>>>19)&3,((code>>>21)&511)-1);}
+    public static int pack(RoadPlan.Cell c) {
+        if (c.existing() || c.feet2() < -1024 || c.feet2() > 1023)
+            throw new IllegalArgumentException("道路列不能编码");
+        // 通行面和护栏各占不同路带，可以共用这一段状态位。
+        int detail = c.stairFacing() == null ? c.rail() + 1 : c.stairFacing().get2DDataValue() + 1;
+        return (c.x()&15)|((c.z()&15)<<4)|((c.feet2()&2047)<<8)|(c.band()<<19)|(detail<<21);
+    }
+    private static RoadPlan.Cell decode(long key, int code) {
+        int feet = (code >>> 8) & 2047;
+        if (feet >= 1024) feet -= 2048;
+        int x = Math.addExact(Math.multiplyExact((int)key, 16), code & 15);
+        int z = Math.addExact(Math.multiplyExact((int)(key >>> 32), 16), (code >>> 4) & 15);
+        int band = (code >>> 19) & 3;
+        int detail = (code >>> 21) & 511;
+        if (band >= 2) return new RoadPlan.Cell(x, z, feet, false, band, detail - 1);
+        if (detail > 4) throw new IllegalArgumentException("官道楼梯朝向超出范围");
+        return new RoadPlan.Cell(x, z, feet, false, band, -1,
+                detail == 0 ? null : Direction.from2DDataValue(detail - 1));
+    }
     public void requireIdentity(WorldPlan world,RoadRules rules){
         if(!worldHash.equals(world.fingerprint())||!rulesHash.equals(rules.fingerprint))throw new IllegalStateException("道路布局与当前世界或资源不一致，请使用当前开发版新世界");
         if(!rules.automatic)return;
@@ -141,6 +159,10 @@ public final class RoadLayout {
         }
         if(connected.size()!=world.sectSites().size())throw new IllegalStateException("缺少创宗候选接路");
         for(var route:routes)for(int i=0;i<route.path.length;i+=2)for(int dx=-route.width/2;dx<=route.width/2;dx++)for(int dz=-route.width/2;dz<=route.width/2;dz++){var c=at(route.path[i]+dx,route.path[i+1]+dz);if(c==null||c.band()>=2)throw new IllegalStateException("缓存道路缺少完整通行面");}
+        for (var slice : slices) for (var cell : slice.cells()) {
+            if (cell.stairFacing() != null && !RoadStairPlanner.attached(cell, this::at))
+                throw new IllegalStateException("缓存官道的楼梯未接通相邻踏面：" + cell.x() + "," + cell.z());
+        }
     }
     public String worldHash(){return worldHash;}public String rulesHash(){return rulesHash;}public String hash(){return hash;}public int columns(){return columns;}public List<Slice> slices(){return slices;}public List<Route> routes(){return routes;}public List<RoadJunctionPlanner.Hub> hubs(){return hubs;}
     public List<Route> foundingRoutes(){return foundingRoutes;}

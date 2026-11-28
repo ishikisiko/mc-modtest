@@ -83,10 +83,41 @@ def assets(root: Path = ROOT,rename_namespace_from=None):
         put(f'data/yuanxian/loot_table/blocks/{ident}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'yuanxian:'+ident,'functions':[{'function':'minecraft:set_count','count':2,'conditions':[{'condition':'minecraft:block_state_property','block':'yuanxian:'+ident,'properties':{'type':'double'}}]},{'function':'minecraft:explosion_decay'}]}]}]})
         put(f'data/yuanxian/recipe/{ident}.json',{'type':'minecraft:crafting_shaped','category':'building','pattern':['###'],'key':{'#':{'item':spec['full']}},'result':{'id':'yuanxian:'+ident,'count':6}})
         names['block.yuanxian.'+ident]=spec['name']
+    stairs = config['style']['stairs']
+    stair_template = json.loads((root/'tools/ningyuan_tree/vanilla_templates.json').read_text())[
+        'assets/minecraft/blockstates/oak_stairs.json']['variants']
+    for spec in stairs:
+        ident, texture = spec['id'], spec['texture']
+        base = 'yuanxian:block/'+ident
+        if not (root/'src/main/resources/assets'/Path(texture.replace(':','/textures/',1)+'.png')).is_file():
+            raise ValueError('楼梯纹理缺失：'+texture)
+        put(f'assets/yuanxian/blockstates/{ident}.json', {'variants': {
+            key: {**value, 'model': value['model'].replace('minecraft:block/oak_stairs', base)}
+            for key, value in stair_template.items()
+        }})
+        for suffix, parent in (('', 'stairs'), ('_inner', 'inner_stairs'), ('_outer', 'outer_stairs')):
+            put(f'assets/yuanxian/models/block/{ident}{suffix}.json',
+                {'parent': 'minecraft:block/'+parent, 'textures': dict.fromkeys(['top','bottom','side'],texture)})
+        put(f'assets/yuanxian/models/item/{ident}.json', {'parent': base})
+        put(f'data/yuanxian/loot_table/blocks/{ident}.json', {'type': 'minecraft:block', 'pools': [{
+            'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'yuanxian:'+ident}],
+            'conditions': [{'condition': 'minecraft:survives_explosion'}]
+        }]})
+        put(f'data/yuanxian/recipe/{ident}.json', {'type':'minecraft:crafting_shaped','category':'building',
+            'pattern':['#  ','## ','###'], 'key':{'#':{'item':spec['full']}},
+            'result': {'id':'yuanxian:'+ident,'count':4}})
+        names['block.yuanxian.'+ident] = spec['name']
+    for path in ('data/minecraft/tags/block/stairs.json', 'data/minecraft/tags/item/stairs.json'):
+        file = root/'src/main/resources'/path
+        tag = json.loads(file.read_text()) if file.exists() else {'replace':False,'values':[]}
+        tag['values'] = list(dict.fromkeys(tag_values(tag['values'],rename_namespace_from)
+                                          + ['yuanxian:'+spec['id'] for spec in stairs]))
+        put(path, tag)
     put('assets/yuanxian/lang/zh_cn.json',names)
     for path in ['data/minecraft/tags/block/mineable/pickaxe.json','data/minecraft/tags/block/slabs.json','data/minecraft/tags/item/slabs.json']:
         f=root/'src/main/resources'/path;tag=json.loads(f.read_text()) if f.exists() else {'replace':False,'values':[]}
-        tag['values']=list(dict.fromkeys(tag_values(tag['values'],rename_namespace_from)+['yuanxian:'+s['id'] for s in config['style']['slabs']]))
+        shapes = config['style']['slabs'] + (stairs if path.endswith('pickaxe.json') else [])
+        tag['values']=list(dict.fromkeys(tag_values(tag['values'],rename_namespace_from)+['yuanxian:'+s['id'] for s in shapes]))
         put(path,tag)
     guard=json.loads((root/'config/roads/guardrail.json').read_text())
     ident=guard['id'];texture=guard['texture'];base=f'yuanxian:block/{ident}'

@@ -34,6 +34,19 @@
   "region_progression": {
     "levels": [["donghuang"], ["lingyue"], ["beiyuan"], ["donghai", "ximo"], ["nanjiang", "moyu"], ["zhongzhou"]]
   },
+  "surface_relief": {
+    "district_scale": 820,
+    "district_blend": 0.92,
+    "level_warp_scale": 256,
+    "level_warp_amplitude": 4,
+    "plain_rise": 12,
+    "rocky_rise": 22,
+    "plain_ramp": 0.25,
+    "rocky_ramp": 0.10,
+    "strength": 0.95,
+    "shore_clearance": 2,
+    "shore_blend": 24
+  },
   "lotus_mountain": {
     "region": "donghuang",
     "site_radius": 2800,

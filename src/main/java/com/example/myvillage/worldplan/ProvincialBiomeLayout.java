@@ -29,7 +29,7 @@ public final class ProvincialBiomeLayout {
     private final Map<String, List<Site>> byRegion;
 
     public record Site(Profile profile, int x, int z, int base, double cosine, double sine, long salt) {}
-    public record Surface(Profile profile, int height, int liquidY) {}
+    public record Surface(Profile profile, int height, int liquidY, double coverage) {}
     private record Candidate(Site site, double score) {}
     private record Point(int x, int z, int height, double ruggedness, double direction) {}
     private record Local(double along, double across) {}
@@ -53,7 +53,7 @@ public final class ProvincialBiomeLayout {
 
     Surface surface(String region, int x, int z, int base) {
         List<Site> sites = byRegion.get(region);
-        if (sites == null) return new Surface(null, base, sea);
+        if (sites == null) return new Surface(null, base, sea, 0);
         Site winner = null;
         double score = 0, runnerUp = 0;
         for (Site site : sites) {
@@ -64,13 +64,14 @@ public final class ProvincialBiomeLayout {
                 winner = site;
             } else runnerUp = Math.max(runnerUp, strength);
         }
-        if (winner == null || score <= rules.vanillaWeight - .12) return new Surface(null, base, sea);
+        if (winner == null || score <= rules.vanillaWeight - .12) return new Surface(null, base, sea, 0);
         score *= allowance(region, x, z);
+        double coverage = smooth(rules.vanillaWeight - .12, rules.vanillaWeight, score);
         double mix = smooth(rules.vanillaWeight - .12, .94, score) * smooth(0, .26, score - runnerUp);
-        if (mix <= 0) return new Surface(null, base, sea);
+        if (mix <= 0) return new Surface(null, base, sea, coverage);
         Ground ground = ground(winner, x, z, base, mix);
         int height = Math.clamp((int)Math.floor(ground.height()), world.rules().minHeight, world.rules().maxHeight);
-        return new Surface(score > rules.vanillaWeight ? winner.profile() : null, height, Math.max(sea, ground.liquidY()));
+        return new Surface(score > rules.vanillaWeight ? winner.profile() : null, height, Math.max(sea, ground.liquidY()), coverage);
     }
 
     private Map<String, List<Site>> chooseSites() {
@@ -191,8 +192,8 @@ public final class ProvincialBiomeLayout {
     }
 
     @FunctionalInterface
-    private interface Intersection { boolean test(int minX, int minZ, int maxX, int maxZ); }
-    private static double landmarkMargin(int x, int z, Intersection intersects) {
+    interface Intersection { boolean test(int minX, int minZ, int maxX, int maxZ); }
+    static double landmarkMargin(int x, int z, Intersection intersects) {
         if (intersects.test(x - 16, z - 16, x + 16, z + 16)) return 0;
         if (!intersects.test(x - 86, z - 86, x + 86, z + 86)) return 1;
         int low = 16, high = 86;

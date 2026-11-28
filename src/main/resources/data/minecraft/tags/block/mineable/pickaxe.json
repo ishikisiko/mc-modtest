@@ -59,9 +59,6 @@
     "yuanxian:spirit_testing_stele",
     "yuanxian:technique_inheritance_stele",
     "yuanxian:xuantie_ore",
-    "yuanxian:rune_lamp",
-    "yuanxian:tall_street_lamp",
-    "yuanxian:low_street_lamp",
     "yuanxian:mine_station",
     "yuanxian:mine_column",
     "yuanxian:mine_intake",
@@ -77,6 +74,11 @@
     "yuanxian:crystal_press_base",
     "yuanxian:golden_condenser",
     "yuanxian:crystal_outlet",
-    "#yuanxian:ingot_blocks"
+    "#yuanxian:ingot_blocks",
+    "yuanxian:road_grey_flagstone_stairs",
+    "yuanxian:road_grey_setts_stairs",
+    "yuanxian:rune_lamp",
+    "yuanxian:tall_street_lamp",
+    "yuanxian:low_street_lamp"
   ]
 }

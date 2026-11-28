@@ -8,9 +8,10 @@ from gen_road_ports import ROOT, OUTPUT, generate, assets
 
 
 class RoadPortsTest(unittest.TestCase):
-    def test_item_validator_recognizes_registered_road_slabs(self):
+    def test_item_validator_recognizes_registered_road_blocks(self):
         from validate_mod_items import road_items
-        self.assertEqual(road_items(),{'road_grey_flagstone_slab','road_grey_setts_slab','road_grey_ashlar_slab','road_stone_guardrail'})
+        self.assertEqual(road_items(),{'road_grey_flagstone_slab','road_grey_setts_slab','road_grey_ashlar_slab',
+                                       'road_grey_flagstone_stairs','road_grey_setts_stairs','road_stone_guardrail'})
 
     def test_guardrail_models_cover_half_support_and_full_step_couplers(self):
         generated=assets();stem=ROOT/'src/main/resources';ident='road_stone_guardrail'

@@ -73,7 +73,14 @@ public final class RoadNetworkPlanner {
             // 每个候选都独立接入已校验的开档路网。
             founding.add(SectRoadPlanner.plan(world,rules,site,junctions.routes(),built));
         }
-        var result=new Result(junctions.routes(),built,junctions.hubs(),founding);
+        var protectedTreads = new ArrayList<RoadPlan.Cell>(previous);
+        for (var access : accesses.values()) protectedTreads.addAll(access.cells());
+        for (var hub : junctions.hubs()) protectedTreads.addAll(RoadJunctionPlanner.pad(hub, rules.junctions.cornerCut()));
+        for (var route : founding) protectedTreads.addAll(route.cells());
+        var stairRoad = RoadStairPlanner.plan(built, junctions.routes(), protectedTreads,
+                rules.stairFlightLimit, rules.maxEarthwork,
+                (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z)));
+        var result=new Result(junctions.routes(),stairRoad,junctions.hubs(),founding);
         org.slf4j.LoggerFactory.getLogger(RoadNetworkPlanner.class).info("道路枢纽就绪：{} 处，半径 {}—{} 格",junctions.hubs().size(),rules.junctions.minimumRadius(),rules.junctions.crossRadius());
         progress.accept(new Progress("complete","","",routes.size()+founding.size(),required));return result;
     }

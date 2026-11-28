@@ -195,6 +195,21 @@
         "texture": "yuanxian:block/lord_manors/manor_town_grey_ashlar"
       }
     ],
+    "stair_flight_limit": 3,
+    "stairs": [
+      {
+        "id": "road_grey_flagstone_stairs",
+        "name": "驿道青石板楼梯",
+        "full": "yuanxian:manor_town_grey_flagstone",
+        "texture": "yuanxian:block/lord_manors/manor_town_grey_flagstone"
+      },
+      {
+        "id": "road_grey_setts_stairs",
+        "name": "驿道青石砖楼梯",
+        "full": "yuanxian:manor_town_grey_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_grey_setts"
+      }
+    ],
     "carriage_lift2": 1
   },
   "network": {

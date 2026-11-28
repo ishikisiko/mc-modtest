@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "yuanxian:manor_town_grey_flagstone"
+    }
+  },
+  "result": {
+    "id": "yuanxian:road_grey_flagstone_stairs",
+    "count": 4
+  }
+}

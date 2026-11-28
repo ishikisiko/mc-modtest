@@ -141,6 +141,7 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     frozen['lotus_mountain']={**spec['lotus_mountain'], 'sha256':sha(lotus)}
     from tools.folded_ridge.compile import compile_assets as compile_folded_ridge
     frozen['folded_ridge'] = {**spec['folded_ridge'], 'sha256': compile_folded_ridge(out)}
+    frozen['surface_relief'] = spec['surface_relief']
     frozen['field_biomes'] = spec['field_biomes']
     from tools.field_encounters.provincial import geography
     frozen['provincial_biomes'] = geography()

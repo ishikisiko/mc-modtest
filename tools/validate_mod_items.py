@@ -288,10 +288,12 @@ def road_items() -> set[str]:
     if ("RoadContent.register(modEventBus)" not in wiring
             or "ITEMS.registerSimpleBlockItem(block)" not in content
             or "RoadContent.SLABS.values().forEach" not in creative
+            or "RoadContent.STAIRS.values().forEach" not in creative
+            or "rules.stairs.values()" not in content
             or "ITEMS.registerSimpleBlockItem(GUARDRAIL)" not in content
             or "RoadContent.GUARDRAIL" not in creative):
-        raise ValueError("官道半砖或护栏缺少方块物品或创造栏注册")
-    return {spec["id"] for spec in rules["style"]["slabs"]} | {rules["guardrail"]["id"]}
+        raise ValueError("官道半砖、楼梯或护栏缺少方块物品或创造栏注册")
+    return {spec["id"] for family in ("slabs", "stairs") for spec in rules["style"][family]} | {rules["guardrail"]["id"]}
 
 
 def manor_items() -> set[str]:

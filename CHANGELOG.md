@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.168.0
+
+- 大、中、小地图的普通野外增加较平的地段和更短的陡坡。平地、陡坎的高低随地形变化，海岸附近逐步过渡。
+- 普通地表在城镇、宗门、官道、矿口和特色地貌确定后生成，并在这些位置周围渐变过渡。
+- 官道和宗门支路的部分直线陡段会铺设青石楼梯。整幅楼梯接通上下踏面，路口和山门按各自的地坪接路规则施工。
+
 ## 0.167.0
 
 - 八州十六组特色群系各新增一种敌人，共十六种。敌人按树冠、浅水、冰缝、礁石、岩壁等栖息条件生成，并使用各自的模型和攻击动作。

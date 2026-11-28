@@ -1,14 +1,21 @@
 package com.example.myvillage.worldplan.roads;
 
 import java.util.*;
+import net.minecraft.core.Direction;
 
-/** Feet heights use half blocks, allowing continuous slab ramps without mandatory jumping. */
+/** 踏面以半格为单位记录。楼梯记录升高的朝向，标高取楼梯的上沿。 */
 public record RoadPlan(String from, String to, String worldHash, String rulesHash, int width,
                        Map<String,Integer> gateWidths,List<WorldRoadPlanner.Box> obstacles,List<RoadAStar.Point> centerline, List<Cell> cells) {
-    public record Cell(int x, int z, int feet2, boolean existing, int band, int rail) {
+    public record Cell(int x, int z, int feet2, boolean existing, int band, int rail, Direction stairFacing) {
+        public Cell(int x,int z,int feet2,boolean existing,int band,int rail){this(x,z,feet2,existing,band,rail,null);}
         public Cell(int x,int z,int feet2,boolean existing,int band){this(x,z,feet2,existing,band,-1);}
         public Cell(int x,int z,int feet2,boolean existing){this(x,z,feet2,existing,0);}
-        public Cell {if(band<0||band>3||existing&&band!=0||rail< -1||rail>255||rail>=0&&(existing||band!=2||((rail>>>4)&~rail)!=0))throw new IllegalArgumentException("驿道路带不合法");}
+        public Cell {
+            if(band<0||band>3||existing&&band!=0||rail< -1||rail>255||rail>=0&&(existing||band!=2||((rail>>>4)&~rail)!=0))
+                throw new IllegalArgumentException("驿道路带不合法");
+            if (stairFacing != null && (!stairFacing.getAxis().isHorizontal() || existing || band >= 2 || (feet2 & 1) != 0))
+                throw new IllegalArgumentException("官道楼梯必须位于可施工的整格通行面");
+        }
         public long key(){return key(x,z);}
         public static long key(int x,int z){return ((long)x<<32)^(z&0xffffffffL);}
         public long chunk(){return (Math.floorDiv(x,16)&0xffffffffL)|((long)Math.floorDiv(z,16)<<32);}

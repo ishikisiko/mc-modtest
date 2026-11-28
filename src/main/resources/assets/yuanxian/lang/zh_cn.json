@@ -5194,5 +5194,7 @@
   "entity.yuanxian.pine_smoke_fox": "松烟双尾狐",
   "item.yuanxian.pine_smoke_fox_spawn_egg": "松烟双尾狐生成蛋",
   "item.yuanxian.pine_fox_resin_tail_fur": "松脂尾毛",
-  "item.yuanxian.pine_fox_forked_smoke_down": "双尾烟绒"
+  "item.yuanxian.pine_fox_forked_smoke_down": "双尾烟绒",
+  "block.yuanxian.road_grey_flagstone_stairs": "驿道青石板楼梯",
+  "block.yuanxian.road_grey_setts_stairs": "驿道青石砖楼梯"
 }

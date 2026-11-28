@@ -10,8 +10,11 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import java.util.*;
 
 /** Shared road block-state definitions and readback checks. Generation writes live in RoadChunkPlacement. */
@@ -153,6 +156,12 @@ public final class RoadPaver {
     }
     public static BlockState surface(WorldPlan world,RoadRules rules,RoadPlan.Cell c) {
         String full=switch(c.band()){case 1->rules.style.edgeSurface();case 2->rules.style.curbSurface();case 3->rules.style.gradeSurfaces().get(world.coreRegionAt(c.x(),c.z()).orElseThrow().id());default->rules.surface;};
+        if (c.stairFacing() != null) {
+            var spec = rules.stairs.get(full);
+            return block("yuanxian:" + spec.id()).setValue(StairBlock.FACING, c.stairFacing())
+                    .setValue(StairBlock.HALF, Half.BOTTOM).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT)
+                    .setValue(StairBlock.WATERLOGGED, false);
+        }
         if(c.feet2()%2==0)return block(full);
         String half=switch(c.band()){case 1->rules.style.edgeSlab();case 2->rules.style.curbSlab();default->rules.slab;};
         if(c.band()==3)throw new IllegalStateException("缓坡地表必须为完整方块");

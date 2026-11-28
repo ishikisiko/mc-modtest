@@ -61,6 +61,24 @@ public final class WorldPlanRules {
             return terraceHeights[terraceHeights.length - 1];
         }
     }
+    public record SurfaceRelief(double districtScale, double districtBlend, double levelWarpScale,
+                                double levelWarpAmplitude, int plainRise, int rockyRise, double plainRamp,
+                                double rockyRamp, double strength, int shoreClearance, int shoreBlend) {
+        private static SurfaceRelief parse(JsonObject rules) {
+            if (rules == null) throw new IllegalArgumentException("缺少普通地表起伏规则");
+            int plain = integer(rules, "plain_rise", 4, 32);
+            int rocky = integer(rules, "rocky_rise", plain, 48);
+            double plainRamp = number(rules, "plain_ramp", 0.05, 0.8);
+            return new SurfaceRelief(number(rules, "district_scale", 64, 4096),
+                    number(rules, "district_blend", 0.1, 2.0),
+                    number(rules, "level_warp_scale", 32, 2048),
+                    number(rules, "level_warp_amplitude", 0, rocky * .5),
+                    plain, rocky, plainRamp, number(rules, "rocky_ramp", 0.05, plainRamp),
+                    number(rules, "strength", 0, 1), integer(rules, "shore_clearance", 0, 16),
+                    integer(rules, "shore_blend", rocky, 96));
+        }
+    }
+
     public final int coreRadius, coreBlend, minCount, maxCount, tierMin, tierMax, stepMin, stepMax;
     public final int seaLevel, minHeight, maxHeight, surfaceSeal, outerCellSize;
     public final int spawnSearchRadius, spawnAttempts, spawnPadRadius, spawnSkirt, spawnMinimumY;
@@ -69,6 +87,8 @@ public final class WorldPlanRules {
     public final double extraRouteChance, walledPassChance, seaSeparatorChance;
     public final double warpScale, warpAmplitude, terrainBlend, boundaryWidth, ridgeLift, channelDepth, passWidth;
     public final double outerJitter, terrainScale, detailScale, detailAmplitude, qiVariation;
+    public final SurfaceRelief surfaceRelief;
+
     public final List<Profile> profiles;
     public final List<String> progressionOrder;
     public final List<List<String>> progressionLevels;
@@ -125,6 +145,7 @@ public final class WorldPlanRules {
         terrainScale = number(r, "terrain_scale", 64, 10000);
         detailScale = number(r, "detail_scale", 16, terrainScale);
         detailAmplitude = number(r, "detail_amplitude", 0, 16);
+        surfaceRelief = SurfaceRelief.parse(r.getAsJsonObject("surface_relief"));
         qiVariation = number(r, "qi_variation", 0, 3);
         seaLevel = integer(r, "sea_level", 32, 96);
         minHeight = integer(r, "min_height", -32, seaLevel - 1);

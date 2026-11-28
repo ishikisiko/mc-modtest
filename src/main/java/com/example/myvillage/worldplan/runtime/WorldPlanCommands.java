@@ -352,10 +352,12 @@ public final class WorldPlanCommands {
         if(chunk==null)throw new IllegalStateException("NOISE chunk request failed");
         boolean exact=chunk.getPersistedStatus()==ChunkStatus.NOISE;int mismatch=0,columns=0;StringBuilder signature=new StringBuilder();
         for(int z=0;z<16;z++)for(int x=0;x<16;x++){
-            int wx=cx*16+x,wz=cz*16+z,target=g.plan().surfaceY(wx,wz);int actual=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z)+1;
+            int wx=cx*16+x,wz=cz*16+z,target=g.fieldSurfaceY(wx,wz);int actual=chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z)+1;
             if(exact&&actual!=target)mismatch++;
             int predicted=g.getBaseHeight(wx,wz,Heightmap.Types.OCEAN_FLOOR_WG,level,g.terrainState());
-            if(predicted!=target)throw new IllegalStateException("Base-height contract mismatch");
+            boolean landmark=g.lotusMountain().filter(m->m.intersects(wx,wz,wx,wz)).isPresent()
+                    ||g.foldedRidge().filter(m->m.intersects(wx,wz,wx,wz)).isPresent();
+            if(!landmark&&predicted!=target)throw new IllegalStateException("Base-height contract mismatch");
             signature.append(wx).append(',').append(wz).append(':').append(actual).append(';');columns++;
         }
         JsonObject o=new JsonObject();o.addProperty("chunk_x",cx);o.addProperty("chunk_z",cz);o.addProperty("status",chunk.getPersistedStatus().toString());
