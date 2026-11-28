@@ -57,13 +57,13 @@ GROUPS = {
     "blue_wool": "indigo",
     "green_wool": "green_cloth",
     "yellow_wool": "straw",
-    "hay_block": "rope",
+    "chain[axis=y]": "rope",
     "sea_lantern": "cool",
     "ochre_froglight": "warm",
     "dead_fire_coral_block": "coral",
     "dead_tube_coral_block": "sea_fan",
 }
-# Plant tufts and symbolic thin cords are kept as ground detail, outside load-bearing blocks.
+# Water and vegetation come from the surrounding biome.
 OMIT = {"water", "reef_water", "fern", "herb", "flower", "reed", "red_flower"}
 PALETTE = {key: block for block, keys in GROUPS.items() for key in keys.split()}
 SLABS = set("""oak spruce dark_oak bamboo_mosaic brick red_nether_brick cut_red_sandstone smooth_red_sandstone
@@ -142,8 +142,15 @@ def build_form(form):
         tower_route(blocks,key)
     elif key == "coral_window":
         coral_room(blocks)
+    elif key == "shell_beacon":
+        for x in range(5,8):
+            blocks[x,7,5]="minecraft:white_stained_glass"
+            blocks[x,7,6]="minecraft:air"
     elif key == "reed_landing":
-        markers["raft"] = [8,0,6]
+        for x in range(8):
+            blocks[x,0,6]="minecraft:oak_slab[type=bottom]" if x<5 else "minecraft:bamboo_mosaic_slab[type=bottom]"
+            clear_head(blocks,x,1,6)
+        markers["raft"] = [9,0,6]
     elif key == "river_note_bridge":
         for z in range(11):
             blocks[6,0,z] = "minecraft:stone_brick_slab[type=bottom]"
@@ -157,8 +164,8 @@ def block_id(name):
     return name if ":" in name else "minecraft:"+name
 
 
-def clear_head(blocks,x,y,z):
-    for h in range(y,y+2):
+def clear_head(blocks,x,y,z,height=2):
+    for h in range(y,y+height):
         blocks[x,h,z] = "minecraft:air"
 
 
@@ -188,25 +195,29 @@ def tower_route(blocks, key):
     for x in range(x1,x2+1):
         for z in (front-1,front):
             blocks[x,near-1,z] = floor_id
-            clear_head(blocks,x,near,z)
+            clear_head(blocks,x,near,z,3)
         for z in (rear-1,rear):
             blocks[x,mid-1,z] = floor_id
-            clear_head(blocks,x,mid,z)
+            clear_head(blocks,x,mid,z,3)
     for z in range(front,front+2):
         blocks[center,near-1,z]=floor_id
-        clear_head(blocks,center,near,z)
+        clear_head(blocks,center,near,z,3)
     for n in range(mid-near):
         z = rear+mid-near-n
         blocks[x1,near+n,z]=block_id(f"{wood}_stairs[facing=north]")
-        clear_head(blocks,x1,near+n+1,z)
+        clear_head(blocks,x1,near+n+1,z,3)
     for n in range(top-mid):
         z = rear+1+n
         blocks[x2,mid+n,z]=block_id(f"{wood}_stairs[facing=south]")
-        clear_head(blocks,x2,mid+n+1,z)
+        clear_head(blocks,x2,mid+n+1,z,3)
     z = rear+1+top-mid
     for x in range(center,x2+1):
         blocks[x,top-1,z]=floor_id
         clear_head(blocks,x,top,z)
+    if key=="snow_watch_tower":
+        blocks[center,1,front+1]="minecraft:polished_andesite_stairs[facing=north]"
+    if key=="red_wind_tower":
+        clear_head(blocks,center,near,front+1,3)
 
 
 def coral_room(blocks):
@@ -253,9 +264,22 @@ def lift(form):
         for x in range(xa,xb):
             for z in range(za,zb):
                 blocks[x,y0+4,z]="minecraft:dark_prismarine_slab[type=bottom]"
-    for n in range(9):
-        for z in (2+n,6+n):
-            blocks[11-n,5+n*2,z]="minecraft:chain[axis=x]"
+    # The paired stays attach to posts above both roofs, clear of the moving deck.
+    for low_z in (2,6):
+        high_z=low_z+8
+        for y in range(4,9):
+            blocks[13,y,low_z]="minecraft:spruce_fence"
+        blocks[12,8,low_z]="minecraft:chain[axis=x]"
+        for y in range(22,25):
+            blocks[1,y,high_z]="minecraft:spruce_fence"
+        blocks[2,24,high_z]="minecraft:chain[axis=x]"
+        for n in range(9):
+            x,y,z=11-n,8+n*2,low_z+n
+            blocks[x,y,z]="minecraft:polished_blackstone_wall"
+            if n<8:
+                blocks[x,y+1,z]="minecraft:chain[axis=y]"
+                blocks[x,y+2,z]="minecraft:polished_blackstone_wall"
+                blocks[x-1,y+2,z]="minecraft:polished_blackstone_wall"
     return packed(form,blocks,markers)
 
 

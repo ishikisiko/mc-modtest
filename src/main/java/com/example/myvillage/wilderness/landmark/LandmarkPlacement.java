@@ -74,8 +74,9 @@ public final class LandmarkPlacement {
     private static void cutLiftPath(LandmarkLayout.Site site,ChunkAccess chunk){
         // The sweep is narrow. Existing rock remains outside the width of the deck.
         BlockPos lower=site.marker("lift_low_center"),upper=site.marker("lift_high_center");
-        for(int n=0;n<=36;n++){
-            double t=n/36.0;
+        int steps=(upper.getY()-lower.getY())*8;
+        for(int n=0;n<=steps;n++){
+            double t=(double)n/steps;
             double x=lower.getX()+.5+(upper.getX()-lower.getX())*t;
             double z=lower.getZ()+.5+(upper.getZ()-lower.getZ())*t;
             double y=lower.getY()+(upper.getY()-lower.getY())*t;

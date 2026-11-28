@@ -244,11 +244,16 @@ public final class LandmarkLayout {
                     y=Math.max(shore.height(),far.height());
                 }
                 case LIFT -> {
-                    var low=atColumn(form,rotation,x,z,form.marker("lower_entry"));
-                    var high=atColumn(form,rotation,x,z,form.marker("upper_entry"));
+                    var lowEntry=form.marker("lower_entry");
+                    var highEntry=form.marker("upper_entry");
+                    var low=atColumn(form,rotation,x,z,lowEntry);
+                    var high=atColumn(form,rotation,x,z,highEntry);
                     y=low.height();
-                    int rise=form.marker("upper_entry").getY()-form.marker("lower_entry").getY();
-                    if(wet(low)||wet(high)||Math.abs(high.height()-y-rise)>rules.terrain("maximum_terrain_cut"))
+                    int rise=highEntry.getY()-lowEntry.getY();
+                    var lowApproach=atColumn(form,rotation,x,z,lowEntry.east());
+                    var highApproach=atColumn(form,rotation,x,z,highEntry.west(2));
+                    if(wet(low)||wet(high)||Math.abs(high.height()-y-rise)>rules.terrain("maximum_terrain_cut")
+                        ||!joinsDeck(lowApproach,y)||!joinsDeck(highApproach,y+rise))
                         return reject(rejected,Reject.SLOPE);
                 }
             }
@@ -279,6 +284,10 @@ public final class LandmarkLayout {
             if(form.id().equals("shell_beacon")&&target==null)return reject(rejected,Reject.WATER);
             int score=link==null?4:nearestStop<=rules.terrain("road_step_target")||!Double.isFinite(nearestStop)?12:8;
             return new Stat(new Site(id,form,layer,temp.origin(),rotation,link,target),score);
+        }
+
+        private boolean joinsDeck(FieldBiomeLayout.Column column,int height) {
+            return !wet(column)&&!column.lava()&&Math.abs(column.height()-height)<=1;
         }
 
         private boolean walkableApproach(BlockPos entry,RoadPoint road) {
