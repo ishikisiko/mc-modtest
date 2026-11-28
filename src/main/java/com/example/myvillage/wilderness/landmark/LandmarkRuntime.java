@@ -168,7 +168,7 @@ public final class LandmarkRuntime {
             feedback(player,"桥两端的笺牌都能使用时才能留下提示。");
             return;
         }
-        List<String> options=new ArrayList<>(List.of("向"+direction(pos,other.getX(),other.getZ())+"过桥可登岸","沿岸可绕至桥下水道"));
+        List<String> options=new ArrayList<>(List.of("向"+direction(pos,other.getX(),other.getZ())+"过桥可登岸","桥下有窄水汊"));
         if(site.road()!=null)options.add("官道在"+direction(pos,site.road().x(),site.road().z()));
         var choices=CHOICES.computeIfAbsent(level,l->new HashMap<>());
         var previous=choices.get(player.getUUID());

@@ -80,6 +80,16 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
                     for pz in range(floor(z - .999), ceil(z + 1.999)):
                         self.assertIn(grid.get((px, py, pz)), (None, "minecraft:air"), (step, px, py, pz))
 
+    def test_bridge_keeps_a_low_tread_at_each_bank(self):
+        bridge = self.forms["river_note_bridge"]
+        grid = blocks(bridge)
+        for z in (0, bridge["size"][1] - 1):
+            self.assertEqual(grid[6, -1, z], "minecraft:stone_brick_slab[type=top]")
+            self.assertEqual(grid[6, 0, z], "minecraft:air")
+        for z in range(1, bridge["size"][1] - 1):
+            self.assertEqual(grid[6, 0, z], "minecraft:stone_brick_slab[type=bottom]")
+            self.assertEqual(grid[6, 1, z], "minecraft:air")
+
 
 if __name__ == "__main__":
     unittest.main()

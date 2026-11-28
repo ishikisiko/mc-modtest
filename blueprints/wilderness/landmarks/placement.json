@@ -2,6 +2,8 @@
   "schema": 1,
   "terrain": {
     "attempts_per_slot": 1600,
+    "water_attempts_per_slot": 11200,
+    "bridge_survey_step": 3,
     "survey_radius": 1200,
     "reservation_margin": 8,
     "minimum_spacing": 160,
@@ -11,10 +13,13 @@
     "road_site_max": 96,
     "road_step_min": 700,
     "road_step_target": 1200,
+    "base_road_percent": 40,
     "wild_road_min": 144,
     "maximum_foundation_depth": 5,
     "maximum_terrain_cut": 3
   },
+  "roadside_forms": ["creek_rest","creek_lookout","cascade_pavilion","wind_hearth","snow_windsock","snow_watch_tower","red_windbreak","red_wind_tower","cloud_pavilion"],
+  "repeat_spacing": {"reed_landing":220,"river_note_bridge":300},
   "surveys": [{"form":"root_cable","seed":0,"map":"small","x":-732,"z":-5156,"radius":12}],
   "budgets": {
     "large": {

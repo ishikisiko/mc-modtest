@@ -152,9 +152,10 @@ def build_form(form):
             clear_head(blocks,x,1,6)
         markers["raft"] = [9,0,6]
     elif key == "river_note_bridge":
-        for z in range(11):
-            blocks[6,0,z] = "minecraft:stone_brick_slab[type=bottom]"
-            clear_head(blocks,6,1,z)
+        for z in range(depth):
+            end=z in (0,depth-1)
+            blocks[6,-1 if end else 0,z] = f"minecraft:stone_brick_slab[type={'top' if end else 'bottom'}]"
+            clear_head(blocks,6,0 if end else 1,z)
     if key not in ("coral_window","reed_landing"):
         add_entry(blocks, form["entry"], width, depth)
     return packed(form, blocks, markers)

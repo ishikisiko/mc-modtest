@@ -38,6 +38,8 @@ public final class LandmarkRules {
     public final Map<String,Form> forms;
     public final Map<String,Budget> budgets;
     private final List<Survey> surveys;
+    private final Set<String> roadsideForms;
+    private final Map<String,Integer> repeatSpacing;
     private final JsonObject terrain;
     private final JsonObject interaction;
 
@@ -66,6 +68,17 @@ public final class LandmarkRules {
         forms=Collections.unmodifiableMap(parsed);
         if(forms.size()!=18 || forms.values().stream().filter(Form::travel).count()!=7)
             throw new IllegalArgumentException("本批需包含七种行旅和十一种观光结构");
+        roadsideForms=Set.copyOf(content.getAsJsonArray("roadside_forms").asList().stream().map(v->v.getAsString()).toList());
+        if(roadsideForms.stream().anyMatch(id->!forms.containsKey(id)||forms.get(id).terrain()!=Terrain.LAND))
+            throw new IllegalArgumentException("沿路结构必须可在陆地择址");
+        Map<String,Integer> spacing=new LinkedHashMap<>();
+        for(var row:content.getAsJsonObject("repeat_spacing").entrySet()){
+            int distance=row.getValue().getAsInt();
+            if(!forms.containsKey(row.getKey())||distance<terrain("minimum_spacing")||distance>terrain("same_form_spacing"))
+                throw new IllegalArgumentException("野外结构重复间距无效 "+row.getKey());
+            spacing.put(row.getKey(),distance);
+        }
+        repeatSpacing=Map.copyOf(spacing);
         Map<String,Budget> limits=new LinkedHashMap<>();
         for(String size:List.of("small","medium","large")) {
             JsonObject budget=content.getAsJsonObject("budgets").getAsJsonObject(size);
@@ -101,6 +114,8 @@ public final class LandmarkRules {
     public Budget budget(int radius) {
         return budgets.get(mapSize(radius));
     }
+    public boolean canUseRoadside(Form form) {return roadsideForms.contains(form.id());}
+    public int repeatSpacing(Form form) {return repeatSpacing.getOrDefault(form.id(),terrain("same_form_spacing"));}
     public Survey survey(String form,long seed,int radius) {
         String size=mapSize(radius);
         return surveys.stream().filter(s->s.form().equals(form)&&s.seed()==seed&&s.map().equals(size)).findFirst().orElse(null);
