@@ -23,10 +23,13 @@ const PALETTES = {
   fire: [[255, 117, 61], [245, 52, 94], [255, 225, 152]],
   earth: [[213, 161, 113], [128, 104, 167], [255, 219, 155]],
 }
-const OFFENSE = new Set(['hit', 'push', 'pull', 'lift', 'slow', 'burn', 'break'])
+const OFFENSE = new Set(['hit', 'push', 'pull', 'lift', 'slow', 'burn', 'break',
+  'parry', 'leash', 'air', 'silence'])
+const SUPPORT = new Set(['heal', 'guard'])
 const SHAPE_NAMES = {line: '长带', fan: '扇面', disc: '圆形', ring: '环带'}
 const MODE_NAMES = {hit: '打击', push: '伤害与推击', pull: '牵引', lift: '伤害与顶击',
-  slow: '迟滞', burn: '火击', heal: '治疗', guard: '保护', mark: '预警', break: '伤害与削甲'}
+  slow: '减速', burn: '火击', heal: '治疗', guard: '护身', mark: '预警', break: '破势',
+  parry: '拨打', leash: '牵住', air: '打落', silence: '震断蓄招'}
 const EFFECT_NAMES = {
   cut: '剑弧', blade: '贯光', swords: '悬剑', spear: '枪锋', dragon: '龙影', tiger: '虎扑',
   hand: '拳掌', shock: '震浪', shield: '护片', dome: '护罩', echo: '身影',
@@ -62,6 +65,10 @@ const POSES = {
   lunge: [[-30,-67,17,-19,19,21,-34,29],[-106,-65,18,-16,34,8,36,-38]],
   seal: [[-136,-137,35,-35,-10,3,-4,3],[-66,-59,19,-20,13,11,-9,8]],
   shape: [[-67,-103,41,-48,1,4,-6,8],[-95,-65,-15,1,15,11,10,-13]],
+  gateRun: [[-55,-28,27,-16,14,12,-33,18],[-97,-61,34,-20,28,13,38,-37]],
+  orbitStep: [[-105,-70,18,-18,0,8,-24,18],[-91,-53,58,-24,22,12,23,-29]],
+  sailJump: [[-159,-141,22,-24,-5,24,-34,23],[-121,-119,38,-28,9,10,24,-29]],
+  waterRide: [[-44,-84,12,-28,21,24,-58,8],[-66,-72,48,-38,31,29,9,-19]],
 }
 const BODY = {
   player: [[196, 208, 222], [49, 67, 91], [216, 165, 86], [216, 175, 143]],
@@ -96,6 +103,8 @@ function outline(e, height = .025) {
   return ringPath(e,e.a,height)
 }
 function inside(e, x, z) {
+  if (e.fx==='splitMountain') return mountainSites(e).some(s=>Math.hypot(x-s[0],z-s[2])<=e.a*.136)
+  if (e.fx==='longFault' || e.fx==='cityRain') return distinctAreas(e).some(part=>inside(part,x,z))
   const [w,,d] = rotateY([x-e.x,0,z-e.z], -angle(e.turn))
   if (e.form === 'line') return d >= 0 && d <= e.a && Math.abs(w) <= e.b / 2
   const r = Math.hypot(w,d), a = Math.atan2(w,d)
@@ -186,6 +195,8 @@ class Painter {
 }
 
 function poseAt(art, t) {
+  const ride = travellingPose(art,t)
+  if (ride) return ride
   const [ready, impact] = POSES[art.motion]
   const release = art.events.find(e=>e.mode !== 'mark')?.t ?? art.events[0].t
   const first = Math.min(release, art.events[0].t + .58)
@@ -210,7 +221,8 @@ function poseAt(art, t) {
   const jump = airborne ? Math.sin(PI*clamp((t-first*.2)/(first+ .34))) * (1.4+art.realmIndex*.58) : 0
   const twist = art.motion === 'spin' ? TAU*smooth(t/(first+.28)) : (
     art.motion === 'sweep' || art.motion === 'throw' ? angle(mix(-42,52,step)) : angle(mix(-10,13,step)))
-  return {values:pose, at:[stride[0]*step,jump,stride[1]*step], twist}
+  const gesture=heldGesture(art,t,pose,twist)
+  return {values:gesture.pose, at:[stride[0]*step,jump,stride[1]*step], twist:gesture.twist}
 }
 
 function figure(painter, base, heading, pose, colors, route = '', scale = 1, alpha = 1, isDummy = false) {
@@ -274,10 +286,13 @@ class Stage {
   setArt(art) {
     this.art = art
     this.colors = PALETTES[art.route]
+    this.terrain = terrainFor(art.id)
     this.zoom = 1
     this.bounds = [[-3,0,-4],[3,0,3]]
     for (const e of art.events) {
+      const ending = effectAt(art,e,poseAt(art,art.length))
       this.bounds.push(...outline(e,0))
+      if (ending!==e) this.bounds.push(...outline(ending,0))
       // Long flying paths get several height anchors. A circle's center may
       // rise much higher than its physical hit area at the edge.
       this.bounds.push(add(eventCenter(e),[0,e.h*1.22,0]))
@@ -310,7 +325,7 @@ class Stage {
   }
   makeDummies() {
     const hostile = this.art.events.filter(e=>OFFENSE.has(e.mode))
-    const friendly = this.art.events.filter(e=>e.mode==='guard' || e.mode==='heal')
+    const friendly = this.art.events.filter(e=>SUPPORT.has(e.mode))
     const out = []
     const seed = this.art.id.length * 77
     const place = (events, count, ally) => {
@@ -318,7 +333,8 @@ class Stage {
         const e = events[i%events.length]
         for (let j=0; j<36; j++) {
           const p = sample(e,(i+1)*14+j,seed)
-          if (Math.hypot(p[0],p[2]) < 2 || out.some(d=>Math.hypot(d.p[0]-p[0],d.p[2]-p[2])<1.85)) continue
+          if (!inside(e,p[0],p[2]) || onObstacle(this.terrain,p) || Math.hypot(p[0],p[2])<2 ||
+            out.some(d=>Math.hypot(d.p[0]-p[0],d.p[2]-p[2])<1.85)) continue
           out.push({p,ally,index:i})
           break
         }
@@ -426,6 +442,7 @@ class Stage {
       ground.sorted(boxes)
       ground.aura([x,step*.78,z],Math.max(12,this.scale*step*.72),[252,174,76],.22)
     }
+    drawTerrain(ground,this.terrain)
     if (this.art.id === 'zhelang_shu') {
       const wall = []
       for (let i=0; i<6; i++) for (let j=0; j<3; j++) {
@@ -439,27 +456,32 @@ class Stage {
     const c = p.ctx
     c.save()
     c.setLineDash([4,4])
-    if (e.form === 'ring') {
+    if (e.fx==='splitMountain' || e.fx==='longFault' || e.fx==='cityRain') {
+      for(const part of distinctAreas(e)) p.poly(outline(part),fill?rgba(color,alpha*.12):null,rgba(color,alpha),1.1)
+    } else if (e.form === 'ring') {
       const zones = e.gaps ? [[.225,PI-.225],[PI+.225,TAU-.225]] : [[0,TAU]]
       for (const [a,b] of zones) p.poly([...ringPath(e,e.a,.027,a,b),...ringPath(e,e.b,.027,b,a)],
         fill ? rgba(color,alpha*.11) : null,rgba(color,alpha),1.1)
     } else p.poly(outline(e),fill ? rgba(color,alpha*.1) : null,rgba(color,alpha),1.1)
     c.restore()
   }
-  dummy(p, dummy, t) {
+  dummy(p, dummy, t, events) {
     const {p:base, ally, index} = dummy
-    const e = [...this.art.events].reverse().find(e=>inside(e,base[0],base[2]) &&
-      (ally ? e.mode==='guard'||e.mode==='heal' : OFFENSE.has(e.mode)) && t>=e.t+.15 && t-e.t<.82)
-    const impact = e ? Math.sin(PI*clamp((t-e.t-.15)/.63)) : 0
-    const motion = e && e.mode==='lift' ? .64*impact : 0
-    const toward = e?.mode==='pull' ? -1 : 1
-    const delta = !ally && e && ['pull','push'].includes(e.mode) ? toward*.62*impact : 0
-    const at = add(base,[0,motion,delta])
+    const e = events.findLast(effect=>inside(effect,base[0],base[2]) &&
+      (ally ? SUPPORT.has(effect.mode) : OFFENSE.has(effect.mode)) &&
+      t>=effect.t+.15 && t-effect.t<(this.art.revised?effect.d:.82) &&
+      !inCover(this.terrain,effect,base,(t-effect.t)/effect.d))
+    const progress = e ? clamp((t-e.t)/e.d) : 0
+    const peak = e && this.art.revised ? demoHitTime(e,base)*e.d : .15
+    const impact = e ? Math.sin(PI*clamp((t-e.t-peak)/.63)) : 0
+    const at = demoMotion(base,e,progress,impact,ally,index)
     const armor = ally?BODY.ally:BODY.enemy
     p.poly(ringPath({x:at[0],z:at[2]},.53,.035,0,TAU,16),rgba([5,12,26],.48))
     p.stroke(ringPath({x:at[0],z:at[2]},.62,.04,0,TAU,18),rgba(armor[2],.38),.9)
     figure(p,at,PI+.1*(index-2),[-8,-11,4,-7,-impact*23,impact*10,-5,5],
-      impact>.34 ? [vectorMix(armor[0],ally?[161,255,203]:[255,170,139],impact),...armor.slice(1)] : armor, '', 1.02,1,true)
+      impact>.34 ? [vectorMix(armor[0],ally?[161,255,203]:[255,170,139],impact),...armor.slice(1)] : armor, '',
+      1.02,1,true)
+    if (e && this.art.revised) statusSpark(p,e,at,progress,ally,this.colors)
     if (impact) {
       p.aura(add(at,[0,1,0]),Math.max(5,this.scale*1.15),ally?[138,255,190]:[255,164,126],.28*impact)
       for (let i=0;i<7;i++) {
@@ -478,8 +500,9 @@ class Stage {
     const p = new Painter(ctx,this.project)
     const [color,,core] = this.colors
     const pose = poseAt(this.art,t)
-    const first = this.art.events[0].t
-    for (const e of this.art.events) {
+    const events = this.art.events.map(e=>effectAt(this.art,e,pose))
+    const first = events[0].t
+    for (const e of events) {
       const phase=(t-e.t)/e.d
       if (phase<0 || phase>1 || e.mode==='mark') continue
       const center=eventCenter(e)
@@ -493,7 +516,7 @@ class Stage {
           Math.max(.8,this.scale*.035),core,q*.85)
       }
     }
-    for (const e of this.art.events) {
+    for (const e of events) {
       const preview = t >= Math.max(0,e.t-.53) && t < e.t
       if (preview || this.coverage) {
         if (preview && e.fx==='meteor' && e.form!=='line' && e.mode==='hit') {
@@ -503,15 +526,24 @@ class Stage {
               color,core,.72,1.3)
           }
         }
-        const edge = e.mode==='guard'||e.mode==='heal'?[118,242,204]:e.mode==='mark'?[236,221,177]:[252,185,122]
+        const edge = SUPPORT.has(e.mode)?[118,242,204]:e.mode==='mark'?[236,221,177]:[252,185,122]
         this.boundary(p,e,edge,preview?.63:this.coverage?(t>=e.t&&t<=e.t+e.d?.64:.25):0)
       }
     }
-    this.art.events.forEach((e,i) => {
+    const prior = []
+    const after = []
+    const mountain=events.find(e=>e.fx==='movingMountain' && t>=e.t && t<=e.t+e.d)
+    const center=mountain && mountainPosition(mountain,(t-mountain.t)/mountain.d)
+    for (const d of [...this.dummies].sort((a,b)=>this.project(b.p)[2]-this.project(a.p)[2])) {
+      const under=center && Math.hypot(d.p[0]-center[0],d.p[2]-center[2])<mountain.b*.84
+      ;(under?prior:after).push(d)
+    }
+    prior.forEach(d=>this.dummy(p,d,t,events))
+    events.forEach((e,i) => {
       const progress=(t-e.t)/e.d
-      if (progress>=0&&progress<=1) this.effect(p,e,progress,i)
+      if (progress>=0&&progress<=1) this.effect(p,e,progress,i,pose)
     })
-    for (const d of [...this.dummies].sort((a,b)=>this.project(b.p)[2]-this.project(a.p)[2])) this.dummy(p,d,t)
+    after.forEach(d=>this.dummy(p,d,t,events))
     p.poly(ringPath({x:pose.at[0],z:pose.at[2]},.65,.036,0,TAU,16),rgba([0,8,18],.69))
     p.stroke(ringPath({x:pose.at[0],z:pose.at[2]},.76,.045,0,TAU,20),rgba(WHITE,.6),1)
     figure(p,pose.at,pose.twist,pose.values,BODY.player,this.art.route)
@@ -551,7 +583,7 @@ class Stage {
     }
     figure(p,[0,height,0],pose.twist,pose.values,BODY.player,this.art.route)
   }
-  effect(p,e,u,index) {
+  effect(p,e,u,index,pose) {
     const [base,accent,core]=this.colors
     const color=index%3===2?vectorMix(base,accent,.38):base
     const opacity=Math.min(1,u*15+.12,(1-u)*5)
@@ -559,6 +591,10 @@ class Stage {
     const theme={color,accent,core,opacity,u,center,scale:this.scale,large:this.art.realmIndex}
     const band=['cut','blade','swords','spear']
     const rocks=['stone','terrace','mountain','seal','ice']
+    if (REVISED_EFFECTS[e.fx]) {
+      REVISED_EFFECTS[e.fx][1](p,e,{...theme,pose,terrain:this.terrain,dummies:this.dummies})
+      return
+    }
     if (band.includes(e.fx)) edges(p,e,theme)
     else if (rocks.includes(e.fx)) rocksFx(p,e,theme)
     else if (['wave','river','rain','tide','mist'].includes(e.fx)) waters(p,e,theme)

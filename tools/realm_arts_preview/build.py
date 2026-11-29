@@ -20,7 +20,10 @@ ROUTES = dict(sword="剑", spear="枪", fist="拳掌", metal="金", wood="木",
               water="水", fire="火", earth="土")
 GRADES = "黄玄地天"
 FORMS = {"line", "fan", "disc", "ring"}
-MODES = {"hit", "push", "pull", "lift", "slow", "burn", "heal", "guard", "mark", "break"}
+MODES = {
+    "hit", "push", "pull", "lift", "slow", "burn", "heal", "guard", "mark", "break",
+    "parry", "leash", "air", "silence",
+}
 SOURCE_PACKS = ("early_realm_arts", "golden_core_arts", "ascendant_arts")
 
 
@@ -71,7 +74,9 @@ def catalogue():
         for route, content in zip(groups[::2], groups[1::2]):
             for entry in re.split(r"\n\s*\n", content.strip()):
                 header, *events, descriptions = entry.splitlines()
-                grade, title, identity, motion, qi, cooldown = header.split("|")
+                grade, title, identity, motion, qi, cooldown, *revision = header.split("|")
+                if revision and revision != ["调整"]:
+                    raise ValueError(f"无效的评审标记：{header}")
                 state = "new" if identity.startswith("+") else "kept" if identity.startswith("=") else "redone"
                 art_id = identity.lstrip("+=")
                 if not re.fullmatch(r"[a-z0-9_]+", art_id) or art_id in used_ids or grade not in tuple(GRADES):
@@ -93,7 +98,7 @@ def catalogue():
                     raise ValueError(f"缺少逐招说明：{title}")
                 realm_arts.append(dict(
                     id=art_id, name=title, realm=key, realmIndex=index, route=route,
-                    grade=grade, state=state, motion=motion, qi=int(qi), cooldown=int(cooldown),
+                    grade=grade, state=state, revised=bool(revision), motion=motion, qi=int(qi), cooldown=int(cooldown),
                     old=baseline.get(art_id), events=sequence, action=action, visual=visual,
                     gameplay=gameplay, length=round(max(e["t"] + e["d"] for e in sequence) + .48, 2),
                 ))
@@ -125,6 +130,7 @@ def build():
         ("STYLES", (ROOT / "style.css").read_text()),
         ("DATA", data),
         ("STAGE", (ROOT / "stage.js").read_text()),
+        ("REVISED", (ROOT / "revised.js").read_text()),
         ("APP", (ROOT / "app.js").read_text()),
     ]:
         page = page.replace(f"/*__{marker}__*/", content.replace("</script", "<\\/script"))

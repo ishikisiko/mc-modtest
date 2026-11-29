@@ -12,7 +12,7 @@
   <header class="page-head">
     <div>
       <h1>境界绝技改版</h1>
-      <p>逐招查看用法、动作与特效。演武场以方块为单位显示作用范围。</p>
+      <p>选一招，看看怎么出手、能打到哪里。</p>
     </div>
     <div class="total">66 <span aria-hidden="true">→</span><span class="sr-only">招扩为</span> <strong>132</strong> 招</div>
   </header>
@@ -27,7 +27,7 @@
         <select id="route" aria-label="路线"><option value="">全部路线</option></select>
         <select id="grade" aria-label="功法品级"><option value="">全部品级</option></select>
         <select id="state" aria-label="改版方式"><option value="">全部改动</option>
-          <option value="new">新增</option><option value="redone">重做</option><option value="kept">保留</option>
+          <option value="revised">本轮调整</option><option value="new">新增</option><option value="redone">重做</option><option value="kept">保留</option>
         </select>
       </div>
       <div class="arts-list" id="arts-list"></div>
@@ -102,7 +102,7 @@
       <p>最低学习境界由每本秘籍指定。黄、玄、地、天表示秘籍的稀有程度和研读投入，学会同一门绝技后按其独立的范围、耗灵和冷却结算。金丹起，各境的八条路线都各有一门黄阶、玄阶、地阶和天阶绝技。</p>
       <p>黄阶常见于同境界的商铺和师授，玄阶可从宗门功勋或委托取得，地阶安排给同境首领与遗迹，天阶供同境的完整传承挑战奖励。研读投入随品级上升，学习境界与资质条件逐本设置。</p>
       <div id="grade-matrix"></div>
-      <p>一键起手。短程绝技沿身体朝向展开，远程区域沿准星朝向落地，交错剑线、倒潮与落印按时间轴自动完成。命中状态可提供少量额外收益。带伤害的区域给出清晰的预警边界，实墙截断穿行效果，砸落、藤根和地震沿有效地面结算。</p>
+      <p>按一下就能出招。面前的招式跟身子朝向走，远处的招式朝准星落下。剑气绕墙、雨幕逐街坠落、岩山横扫等打击会自行展开。想看这一轮改了哪些，打开目录的「本轮调整」。</p>
       <p>显丹、出窍和法相各有一招。<button class="text-button" data-art="tianhe_jianpu">天河剑瀑</button>、<button class="text-button" data-art="jinshen_tayunguan">金身踏云关</button>、<button class="text-button" data-art="fulong_zhenshen">伏龙镇身</button>。</p>
       <p>本页覆盖当前炼气到化神的 66 招境界绝技。六招保留核心打法，六十招重做，另有六十六招新增。页面中的范围、耗灵和冷却供设计评审。</p>
     </div>
@@ -110,6 +110,7 @@
 </main>
 <script type="application/json" id="arts-data">/*__DATA__*/</script>
 <script>/*__STAGE__*/</script>
+<script>/*__REVISED__*/</script>
 <script>/*__APP__*/</script>
 </body>
 </html>

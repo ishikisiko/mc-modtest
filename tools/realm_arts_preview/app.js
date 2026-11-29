@@ -19,9 +19,9 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const fontNumber=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2})
   const fmt=v=>fontNumber.format(v)
-  const featured = {qi:'yijing_fenliu',foundation:'jiuzhu_zhaoye',golden:'tianhe_jianpu',
-    nascent:'changkong_dulong',spirit:'wanjian_guifeng'}
-  const initial = arts.get(location.hash.slice(1)) || arts.get(featured.golden)
+  const featured = {qi:'yijing_fenliu',foundation:'jiuzhu_zhaoye',golden:'chilun_xunye',
+    nascent:'jiandu_wuguan',spirit:'cangyu_chencheng'}
+  const initial = arts.get(location.hash.slice(1)) || arts.get(featured.spirit)
   let active=initial, realm=initial.realm, matches=[]
   let time=0, rate=1, playing=false, last=0, activeEvents=[]
   let dirty=true, raf=0, drag=null, lastPhase=''
@@ -42,6 +42,8 @@
     const o=el('option',label); o.value=value; select.append(o)
   }
   function size(e) {
+    if(e.fx==='cityRain') return `${fmt(e.a)} × ${fmt(e.b)} 格 · 五排雨幕`
+    if(e.fx==='splitMountain') return `外缘半径 ${fmt(e.a)} 格 · 九处落区`
     if(e.form==='line') return `${fmt(e.a)} × ${fmt(e.b)} 格`
     if(e.form==='fan') return `半径 ${fmt(e.a)} 格 · ${fmt(e.b)}°`
     if(e.form==='ring') return `内外半径 ${fmt(e.b)}–${fmt(e.a)} 格${e.gaps?' · 两处缺口':''}`
@@ -71,18 +73,19 @@
   for (const g of data.grades) opt(grade,g,`${g}阶`)
 
   function canVisit(art) { return art.realm===realm && (!route.value || route.value===art.route) &&
-    (!grade.value || grade.value===art.grade) && (!state.value || state.value===art.state) }
+    (!grade.value || grade.value===art.grade) &&
+    (!state.value || (state.value==='revised' ? art.revised : state.value===art.state)) }
   function renderList(preferred = active.id, autoplay = false, keepTime = false, scroll = true) {
     const query=search.value.trim().toLowerCase()
     matches=data.arts.filter(art=>canVisit(art) &&
-      (!query || [art.name,art.old?.name,art.id].some(v=>v?.toLowerCase().includes(query))))
+      (!query || [art.name,art.old?.name,PREVIOUS_PREVIEW_NAMES[art.id],art.id].some(v=>v?.toLowerCase().includes(query))))
     byId('results').textContent=`${matches.length} 招`
     realmButtons.forEach((b,id)=>b.setAttribute('aria-pressed',String(id===realm)))
     const choice=matches.find(art=>art.id===preferred) || matches[0]
     const fragment=document.createDocumentFragment()
     if (!choice) fragment.append(el('p','没有符合筛选条件的招式。','empty'))
     for(const art of matches) {
-      const b=btn('',`${art.name}，${art.grade}阶，${status[art.state]}`)
+      const b=btn('',`${art.name}，${art.grade}阶，${status[art.state]}${art.revised ? " · 本轮调整" : ""}`)
       b.className='art-choice'
       b.dataset.art=art.id
       b.style.setProperty('--route-color',rgba(PALETTES[art.route][0]))
@@ -124,7 +127,7 @@
     active=art
     stage.setArt(art)
     byId('art-name').textContent=art.name
-    byId('art-meta').textContent=`${realmById.get(art.realm).name} · ${data.routes[art.route]} · ${art.grade}阶 · ${status[art.state]}`
+    byId('art-meta').textContent=`${realmById.get(art.realm).name} · ${data.routes[art.route]} · ${art.grade}阶 · ${status[art.state]}${art.revised ? " · 本轮调整" : ""}`
     byId('art-qi').textContent=String(art.qi)
     byId('art-cooldown').textContent=`${art.cooldown} 秒`
     const main=art.events.filter(e=>e.mode!=='mark').reduce((a,b)=>area(a)>=area(b)?a:b)
