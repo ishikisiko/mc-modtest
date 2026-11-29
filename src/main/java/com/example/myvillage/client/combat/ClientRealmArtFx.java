@@ -34,14 +34,17 @@ final class ClientRealmArtFx {
                         double blend, double alpha, double distance) {}
     private record Basis(Vec3 offset, double sin, double cos) {
         Vec3 position(ByteBuffer a, ByteBuffer b, int at, double f) {
-            double x = coordinate(a, b, at, f);
-            double y = coordinate(a, b, at + 2, f);
-            double z = coordinate(a, b, at + 4, f);
+            return position(a, b, at, at, f);
+        }
+        Vec3 position(ByteBuffer a, ByteBuffer b, int from, int to, double f) {
+            double x = coordinate(a, b, from, to, f);
+            double y = coordinate(a, b, from + 2, to + 2, f);
+            double z = coordinate(a, b, from + 4, to + 4, f);
             return offset.add(x * cos - z * sin, y, x * sin + z * cos);
         }
-        private static double coordinate(ByteBuffer a, ByteBuffer b, int at, double f) {
-            short value = a.getShort(at);
-            return (b == a ? value : Mth.lerp(f, value, b.getShort(at))) / 128;
+        private static double coordinate(ByteBuffer a, ByteBuffer b, int from, int to, double f) {
+            short value = a.getShort(from);
+            return (b == a ? value : Mth.lerp(f, value, b.getShort(to))) / 128;
         }
     }
 
@@ -241,19 +244,29 @@ final class ClientRealmArtFx {
     }
 
     private static int filaments(VertexConsumer out, Draw draw, Vec3 camera, Vec3 left, Vec3 up, int budget) {
-        var a = draw.blend() < .5 ? draw.a() : draw.b();
-        var y = a.geometry();
+        var a = draw.a();
+        var b = draw.b();
+        double blend = draw.blend();
+        if (a.beams() != b.beams() || a.sprites() != b.sprites()) {
+            if (blend > .5) a = b;
+            b = a;
+        }
+        var x = a.geometry();
+        var y = b.geometry();
         var base = basis(draw, camera);
         int used = 0;
-        for (int i = 0, off = a.beamOffset(); i < a.beams() && used + 18 <= budget; i++, off += 22) {
-            Vec3 from = base.position(y,y,off,0), to = base.position(y,y,off+6,0);
-            beam(out, from, to, Short.toUnsignedInt(y.getShort(off+12))/128.0, y.getInt(off+14), y.getInt(off+18), draw.alpha());
+        for (int i = 0; i < a.beams() && used + 18 <= budget; i++) {
+            int ai = a.beamOffset() + i * 22, bi = b.beamOffset() + i * 22;
+            Vec3 from = base.position(x,y,ai,bi,blend), to = base.position(x,y,ai+6,bi+6,blend);
+            double width = Mth.lerp(blend, Short.toUnsignedInt(x.getShort(ai+12)), Short.toUnsignedInt(y.getShort(bi+12))) / 128;
+            beam(out, from, to, width, color(x,y,ai+14,bi+14,blend), color(x,y,ai+18,bi+18,blend), draw.alpha());
             used += 18;
         }
-        for (int i = 0, off = a.spriteOffset(); i < a.sprites() && used + 48 <= budget; i++, off += 13) {
-            Vec3 pt = base.position(y,y,off,0);
-            double size = Short.toUnsignedInt(y.getShort(off+6))/128.0;
-            int rgba = y.getInt(off+8), kind = y.get(off+12);
+        for (int i = 0; i < a.sprites() && used + 48 <= budget; i++) {
+            int ai = a.spriteOffset() + i * 13, bi = b.spriteOffset() + i * 13;
+            Vec3 pt = base.position(x,y,ai,bi,blend);
+            double size = Mth.lerp(blend, Short.toUnsignedInt(x.getShort(ai+6)), Short.toUnsignedInt(y.getShort(bi+6))) / 128;
+            int rgba = color(x,y,ai+8,bi+8,blend), kind = blend < .5 ? x.get(ai+12) : y.get(bi+12);
             sprite(out, pt, size, rgba, kind, draw.alpha(), left, up);
             used += 48;
         }

@@ -153,8 +153,9 @@ function hitAreas(art) {
       return {0:bands}
     }
     if(e.gaps) {
-      return {gaps:[line(position(e,0),position({...e,turn:e.turn},e.a+1),e.a*.2),
-                   line(position(e,0),position({...e,turn:e.turn+180},e.a+1),e.a*.2)]}
+      const arc=2*Math.asin(.22)*180/PI
+      return {gaps:[part('fan',position(e,0),e.a+1,arc,e.turn),
+                    part('fan',position(e,0),e.a+1,arc,e.turn+180)]}
     }
     return {}
   })

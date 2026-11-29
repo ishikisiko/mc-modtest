@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -41,6 +42,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class RealmArtCast {
     private static final Set<String> TOP_DOWN = Set.of("rain", "cityRain", "splitMountain", "swords",
             "meteor", "pressure", "hangingRoof", "fireBeacons");
+    private static final Set<String> GROUND_ATTACKS = Set.of("yinman_shu", "dileng_shu", "liushi_pujie",
+            "tadi_huizhen", "dimai_fanzhe", "dimai_helong");
+    private static final Set<String> ONE_GUARD_PER_FRIEND = Set.of("huiying_xiefeng", "fulong_zhenshen",
+            "jincheng_zhujia", "xuangui_fuhai", "fuyue_hutai", "budong_shancheng");
     private static final Set<String> SCREENS = Set.of("shield", "dome", "mirror", "bell", "returnMirror",
             "swordwall", "hangingRoof", "ridgeDoor", "scabbard");
     private record Contact(Entity target, Footprint part, Vec3 point, boolean peak, double order) {}
@@ -54,6 +59,7 @@ final class RealmArtCast {
     private final Map<Integer,Map<Integer,Integer>> groupHits = new HashMap<>();
     private final Map<Integer,Vec3> before = new HashMap<>();
     private final Map<Phase, RealmArtGeometry.Plane> displacedPhases = new HashMap<>();
+    private final Map<Phase, Set<UUID>> guarded = new HashMap<>();
     private final Set<Integer> dots = new HashSet<>();
     private final double elementalBase;
     private final boolean mirroredStep;
@@ -210,7 +216,7 @@ final class RealmArtCast {
         } else if (strike.trigger() == Trigger.PROJECTILE) {
             parts = List.of(new Footprint(Form.FAN, 0, 0, phase.area().a() + 2.5, phase.area().b(), 0));
         } else if (named("guanchen_longji")) {
-            high = phase.height();
+            high = Math.min(32, phase.height());
         } else if (named("guojian_shuai") && strike.group() == 1 && throwTo != null) {
             plane = new RealmArtGeometry.Plane(throwTo.subtract(start.world(phase.area().center()).subtract(start.origin())), start.yaw());
         } else if (reflection != null && strike.phase() == 0) {
@@ -255,7 +261,7 @@ final class RealmArtCast {
                         || named("jiejia_jinsuo") && accepted <= 3
                         || named("kaibei_cunjin") && peak;
                 afterContact(victim, phase, area, frontBreak);
-                if (named("guojian_shuai") && strike.group() == 0) throwTarget(victim);
+                if ((named("guojian_shuai") || named("jinao_fanshen")) && strike.group() == 0) throwTarget(victim);
             }
             cue(CombatArtStatePayload.HIT, strike.phase(), contact.point(), caster.getYRot(), currentFrame);
         }
@@ -338,8 +344,14 @@ final class RealmArtCast {
         if (phase.effect().equals("movingMountain")) {
             return RealmArtGeometry.clear(caster, anchored.world(part.center()).add(0, 1.25, 0), point);
         }
-        if (named("yinman_shu") || named("dileng_shu")) {
-            return GoldenCoreGeometry.followsGround(caster, anchored.origin(), target);
+        if (GROUND_ATTACKS.contains(spec.id().getPath())) {
+            if (!GoldenCoreGeometry.isGrounded(target)) return false;
+            if (named("liushi_pujie") || named("dimai_fanzhe") || named("dimai_helong")) {
+                Vec3 launch = anchored.world(footprint.start());
+                if (!GoldenCoreGeometry.followsGround(caster, launch, target)) return false;
+            } else if (!GoldenCoreGeometry.followsGround(caster, anchored.origin(), target)) {
+                return false;
+            }
         }
         Vec3 ray = anchored.world(part.form() == Form.LINE ? part.start() : part.center()).add(0, .92, 0);
         if (phase.effect().equals("returnMirror") || named("zhelang_shu") && reflection != null)
@@ -367,6 +379,8 @@ final class RealmArtCast {
         Vec3 away = GoldenCoreGeometry.horizontal(target.position().subtract(center));
         Vec3 push = mode == Mode.PULL ? away.scale(-.52) : mode == Mode.PUSH
                 ? (phase.area().form() == Form.LINE ? front : away).scale(.55) : Vec3.ZERO;
+        if (named("tingfeng_zhang") && target.distanceToSqr(caster) <= 4) push = push.scale(1.55);
+        if (phase.effect().equals("longFault")) push = GoldenCoreGeometry.lateral(front).scale(.66);
         double vertical = mode == Mode.LIFT ? .39 + spec.realm() * .063 : mode == Mode.AIR ? -.55 : push.lengthSqr() > 0 ? .09 : 0;
         if (phase.effect().equals("movingMountain")) push = front.scale(1.05);
         double factor = RealmArtCombat.displacementFactor(caster, target);
@@ -427,6 +441,11 @@ final class RealmArtCast {
                     .dot(start.world(phase.area().forward()).subtract(start.origin())) < Math.cos(Math.toRadians(phase.area().b() / 2))) continue;
             if (event.getEntity() == caster && phase.area().center().horizontalDistance() > phase.area().radius() + 3
                     && !area.includes(at)) continue;
+            if (ONE_GUARD_PER_FRIEND.contains(spec.id().getPath())) {
+                var recipients = guarded.computeIfAbsent(phase, ignored -> new HashSet<>());
+                int maximum = named("huiying_xiefeng") ? 4 : 6;
+                if (recipients.size() >= maximum || !recipients.add(event.getEntity().getUUID())) continue;
+            }
             event.setAmount(event.getAmount() * (.76F - spec.realm() * .064F));
             if (event.getEntity() instanceof ServerPlayer player && player == caster) ExpeditionCombat.guarded(player);
             return true;
@@ -439,7 +458,13 @@ final class RealmArtCast {
     }
 
     boolean projectile(AbstractArrow shot, LivingEntity attacker, int age) {
-        if (intercepted >= (named("jingjin_zheguang") ? 1 : 2) || !CombatActors.mayHarm(attacker, caster)) return false;
+        int maximum = switch (spec.id().getPath()) {
+            case "jingjin_zheguang" -> 1;
+            case "qishi_ping" -> 4;
+            case "yiyan_diebi", "fengshan_jianguan" -> 6;
+            default -> 2;
+        };
+        if (intercepted >= maximum || !CombatActors.mayHarm(attacker, caster)) return false;
         Vec3 from = shot.position();
         Vec3 to = from.add(shot.getDeltaMovement());
         if (!RealmArtGeometry.clear(caster, from, to)) return false;

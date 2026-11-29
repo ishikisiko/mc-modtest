@@ -16,7 +16,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from build import GRADES, REALMS, ROUTES, catalogue
 from damage import NON_ATTACK_MODES
-from gen_early_realm_arts import recipe_outputs
 from language_assets import language_text, load_language
 
 RESOURCES = ROOT / "src/main/resources"
@@ -139,6 +138,34 @@ def metadata(art, route, poses, color, shape_parts):
                 role=damage["role"], single=damage["single"], movement=movement(art, poses))
 
 
+def recipe_outputs(art, material, grade):
+    identifier = art["id"]
+    recipe = f"yuanxian:manual_{identifier}"
+    spirit_stone = {"tag": "c:spirit_stones/low_grade"}
+    ingredients = [{"item": "minecraft:book"}, {"item": "minecraft:ink_sac"},
+                   spirit_stone, spirit_stone, {"item": material}]
+    reagent = QI_RARITY_MATERIALS[grade - 1]
+    if reagent is not None:
+        ingredients.append({"item": reagent})
+    if art["state"] == "new":
+        ingredients.append({"item": "minecraft:paper"})
+    yield DATA / f"recipe/manual_{identifier}.json", {
+        "type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ingredients,
+        "result": {"id": f"yuanxian:manual_active_{GRADE_ITEMS[grade-1]}", "count": 1,
+                   "components": {"yuanxian:technique": f"yuanxian:{identifier}"}},
+    }
+    yield DATA / f"advancement/recipes/manual_{identifier}.json", {
+        "parent": "minecraft:recipes/root",
+        "criteria": {
+            "has_book": {"trigger": "minecraft:inventory_changed",
+                         "conditions": {"items": [{"items": "minecraft:book"}]}},
+            "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": recipe}},
+        },
+        "requirements": [["has_book", "has_the_recipe"]],
+        "rewards": {"recipes": [recipe]},
+    }
+
+
 def source_data(arts, check):
     rules = load("tools/technique_catalogue/rules.json")
     routes = load("tools/golden_core_arts/arts.json")["routes"]
@@ -169,17 +196,8 @@ def source_data(arts, check):
             "lineage": {"previous": f"yuanxian:{routes[route]['previous']}"},
         }, check)
         if art["realm"] == "qi":
-            for path, recipe in recipe_outputs(identifier, materials[route]).items():
-                body = json.loads(recipe)
-                if "result" in body:
-                    body["result"]["id"] = f"yuanxian:manual_active_{GRADE_ITEMS[grade-1]}"
-                    # 同路线的两册用不同佐料。常见材料让所有品级的炼气秘籍可取得。
-                    reagent = QI_RARITY_MATERIALS[grade - 1]
-                    if reagent is not None:
-                        body["ingredients"].append({"item": reagent})
-                    if art["state"] == "new":
-                        body["ingredients"].append({"item": "minecraft:paper"})
-                write(ROOT, path, body, check)
+            for path, recipe in recipe_outputs(art, materials[route], grade):
+                write(RESOURCES, path, recipe, check)
         rows = []
         for step in art["damage"]["steps"]:
             rate = f"{step['base']/100:g}X"
@@ -226,7 +244,7 @@ def main():
     args = parser.parse_args()
     if not (args.out or args.data or args.check):
         parser.error("需要 --out、--data 或 --check")
-    data = catalogue(allow_registered=True)
+    data = catalogue()
     if args.data or args.check:
         source_data(data["arts"], args.check)
     if not args.out:
