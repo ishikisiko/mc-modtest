@@ -36,7 +36,7 @@ final class TianhengMarkets {
 
     record Band(int shopGrade, int fallback, String herb, String metal, int materialPrice) { }
     record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, int previewTicks,
-                 int lotTicks, int stepPercent, int npcBudgetPercent) { }
+                 int lotTicks, int stepPercent, int npcReactionMin, int npcReactionMax) { }
     record Goods(String id, String title, String description, String kind, ItemStack stack, int price) {
         EconomyMenu.Row row() {
             return new EconomyMenu.Row(id, title, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
@@ -190,7 +190,8 @@ final class TianhengMarkets {
             int preview = json.get("preview_seconds").getAsInt();
             int lot = json.get("lot_seconds").getAsInt();
             int step = json.get("bid_step_percent").getAsInt();
-            int budget = json.get("npc_budget_percent").getAsInt();
+            int reactionMin = json.get("npc_reaction_min_seconds").getAsInt();
+            int reactionMax = json.get("npc_reaction_max_seconds").getAsInt();
             long dedicatedStock = com.example.myvillage.combat.art.RealmArtTimeline.all().stream()
                     .filter(spec -> spec.realm() >= 1 && spec.realm() <= 3)
                     .collect(java.util.stream.Collectors.groupingBy(
@@ -199,9 +200,10 @@ final class TianhengMarkets {
             if (bands.size() != 5 || regions.size() != 8 || perRealm < 1
                     || 1 + dedicatedStock > EconomyMenu.MAX_ROWS
                     || preview < 1 || preview > 60 || lot < 10 || lot > 180 || step < 1 || step > 100
-                    || budget <= 100 || budget > 300) throw new IllegalArgumentException("天衡殿交易规则无效");
+                    || reactionMin < 1 || reactionMax < reactionMin || reactionMax >= lot)
+                throw new IllegalArgumentException("天衡殿交易规则无效");
             return new Rules(Map.copyOf(regions), java.util.Collections.unmodifiableMap(bands),
-                    perRealm, preview * 20, lot * 20, step, budget);
+                    perRealm, preview * 20, lot * 20, step, reactionMin, reactionMax);
         } catch (IOException failure) {
             throw new IllegalStateException("无法读取天衡殿交易规则", failure);
         }

@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.171.1
+
+- 天衡殿 NPC 用个人或店铺实际持有的灵石出价。炼丹师可采购任一会炼的配方所需药材，修士按自己的流派选秘籍。被超价时退回冻结款，成交时交付拍品和货款。
+- 散修生成时每个累计小境界获得 10 下品灵石。炼气九层为 90，筑基初期为 100。之后的收支继续记入原账户。
+
 ## 0.171.0-fix3
 
 - 重做天衡殿拍卖厅界面。当前拍品集中显示报价、倒计时和出价按钮，右侧列出本场拍品的进度。底部可以领取退款和成交物。

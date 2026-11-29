@@ -6,6 +6,7 @@ import com.example.myvillage.sim.combat.NpcCombatProfile;
 import com.example.myvillage.sim.life.*;
 import com.example.myvillage.sim.model.*;
 import com.google.gson.*;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
@@ -92,6 +93,68 @@ class WorldSimCommerceTest {
         assertFalse(sim.commitCommerce(bob,B));assertFalse(sim.commitCommerce(alice,A));assertEquals(after,market(sim));
         assertEquals("out_of_stock",bulk(sim,BUY,B,2).result());
         assertEquals(after,reload(sim).commerce(SITE).orElseThrow());
+    }
+
+    @Test void theAlchemistBuysAnIngredientForAnyKnownRecipeWithActualShopReceipts() {
+        var sim = fresh();
+        for (var place : List.of(LifePlace.free("alchemy_home", "rest", 32, 64, 0),
+                LifePlace.free("alchemy_work", "work", 34, 64, 0))) {
+            assertTrue(sim.addLifePlace(SITE, place));
+            sim.setLifePlaceAvailability(SITE, place.id(), "available");
+        }
+        assertTrue(sim.staffProfession(4, SITE, "alchemist", "alchemy_home", "alchemy_work"));
+        var lotus = new AuctionPurchases.Purchase(SITE, 4, AuctionPurchases.Kind.HERB, "yuanxian:calm_lotus", 1);
+        var spore = new AuctionPurchases.Purchase(SITE, 4, AuctionPurchases.Kind.HERB, "yuanxian:lantern_spore", 1);
+        var clerk = new AuctionPurchases.Purchase(SITE, worker(sim, "herbalist").personId(), AuctionPurchases.Kind.HERB,
+                "yuanxian:calm_lotus", 1);
+        var denominations = List.of(new AuctionPurchases.Denomination("low", BigInteger.ONE));
+        assertTrue(sim.professionSupply(SITE).orElseThrow().herbs().isEmpty());
+        assertTrue(sim.canBidAtAuction(lotus)); // no next batch, no other ingredients
+        assertFalse(sim.canBidAtAuction(spore));
+        assertFalse(sim.canBidAtAuction(clerk));
+        assertFalse(sim.holdAuctionFunds(lotus, 12, denominations));
+
+        var receipt = bulk(sim, BUY, A, 3);
+        assertEquals(24, receipt.price());
+        assertTrue(sim.commitCommerce(receipt, A));
+        assertEquals(Map.of("low", BigInteger.valueOf(24)), sim.auctionBalance(lotus));
+        assertTrue(sim.holdAuctionFunds(lotus, 12, denominations));
+        sim = reload(sim);
+        assertEquals(Map.of("low", BigInteger.valueOf(12)), sim.auctionBalance(lotus));
+        assertFalse(sim.holdAuctionFunds(lotus, 13, denominations));
+        sim.refundAuctionFunds(lotus, 12);
+        assertEquals(Map.of("low", BigInteger.valueOf(24)), sim.auctionBalance(lotus));
+        assertTrue(sim.holdAuctionFunds(lotus, 14, denominations));
+        assertTrue(sim.deliverAuctionPurchase(lotus));
+        sim = reload(sim);
+        assertEquals(Map.of("yuanxian:calm_lotus", 1), sim.professionSupply(SITE).orElseThrow().herbs());
+        assertEquals(Map.of("low", BigInteger.TEN), sim.auctionBalance(lotus));
+        assertTrue(sim.npcStipend(4).isEmpty());
+    }
+
+    @Test void personalEscrowMakesExactChangeAndRefundsTheSameOwner() {
+        var source = fresh();
+        var tree = JsonParser.parseString(new String(source.toBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+        var stipend = tree.getAsJsonArray("persons").get(0).getAsJsonObject().getAsJsonObject("stipend");
+        stipend.addProperty("low", "5");
+        stipend.addProperty("middle", "1");
+        var sim = WorldSim.fromBytes(tree.toString().getBytes(StandardCharsets.UTF_8), SimFixtures.graph(SEED), SimFixtures.data());
+        var manual = new AuctionPurchases.Purchase(SITE, 1, AuctionPurchases.Kind.MANUAL, "yuanxian:canglang_chong", 1);
+        var denominations = List.of(new AuctionPurchases.Denomination("low", BigInteger.ONE),
+                new AuctionPurchases.Denomination("middle", BigInteger.valueOf(100)));
+        assertFalse(sim.holdAuctionFunds(manual, 106, denominations));
+        assertEquals(Map.of("low", BigInteger.valueOf(5), "middle", BigInteger.ONE), sim.auctionBalance(manual));
+        assertTrue(sim.holdAuctionFunds(manual, 12, denominations));
+        assertEquals(Map.of("low", BigInteger.valueOf(93)), sim.auctionBalance(manual));
+        sim.refundAuctionFunds(manual, 12);
+        assertEquals(Map.of("low", BigInteger.valueOf(105)), sim.auctionBalance(manual));
+        assertTrue(sim.holdAuctionFunds(manual, 14, denominations));
+        assertTrue(sim.deliverAuctionPurchase(manual));
+        assertFalse(sim.holdAuctionFunds(manual, 14, denominations));
+        var restored = reload(sim);
+        assertEquals(Map.of("yuanxian:canglang_chong", false), restored.npcPurchasedManuals(1));
+        assertEquals(Map.of("low", BigInteger.valueOf(91)), restored.npcStipend(1));
+        assertTrue(restored.npcStipend(2).isEmpty());
     }
     @Test void pillMerchantSellsArmorPatternsWithoutConsumingStockAcrossReloads() {
         var sim=fresh();var pills=market(sim).items().get(PILL);
@@ -297,7 +360,7 @@ class WorldSimCommerceTest {
         var sim=fresh();var root=JsonParser.parseString(new String(sim.toBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
         var commerce=root.getAsJsonObject("commerce");commerce.getAsJsonObject("markets").getAsJsonObject(SITE).getAsJsonObject("items").addProperty(PILL,-1);
         assertThrows(SimFormatException.class,()->WorldSim.fromBytes(root.toString().getBytes(StandardCharsets.UTF_8),SimFixtures.graph(SEED),SimFixtures.data()));
-        commerce.getAsJsonObject("markets").getAsJsonObject(SITE).getAsJsonObject("items").addProperty(PILL,4);commerce.addProperty("schema",3);
+        commerce.getAsJsonObject("markets").getAsJsonObject(SITE).getAsJsonObject("items").addProperty(PILL,4);commerce.addProperty("schema",4);
         assertThrows(SimFormatException.class,()->WorldSim.fromBytes(root.toString().getBytes(StandardCharsets.UTF_8),SimFixtures.graph(SEED),SimFixtures.data()));
     }
     @Test void pausedWorldDoesNotTrade() {

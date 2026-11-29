@@ -54,6 +54,21 @@ public final class People {
         return p;
     }
 
+    static Person createRogue(SimContext ctx, SimRng rng, int[] root, int realm, int stage, long ageDays,
+                              String regionId) {
+        Person person = create(ctx, rng, root, realm, stage, ageDays, regionId);
+        initializeRogueStones(ctx, person);
+        return person;
+    }
+
+    /** Called when a new unaffiliated cultivator is created, before any later income or spending. */
+    public static void initializeRogueStones(SimContext ctx, Person person) {
+        long stages = person.stage + 1L;
+        for (int before = 0; before < person.realm; before++) stages += ctx.realms.get(before).stages().size();
+        person.stipend.credit("low", java.math.BigInteger.valueOf(stages)
+                .multiply(java.math.BigInteger.valueOf(ctx.rules.entrants().rogueInitialStonesPerStage())));
+    }
+
     /** A personality trait in 0..100, centred on 50. */
     private static int trait(SimRng rng) {
         return (rng.range(0, 100) + rng.range(0, 100)) / 2;

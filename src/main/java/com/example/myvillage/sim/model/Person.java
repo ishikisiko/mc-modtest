@@ -2,6 +2,7 @@ package com.example.myvillage.sim.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 
 /**
  * A living cultivator's ledger record (design §3.3). Mutable, owned by the engine; the dead are
@@ -76,6 +77,9 @@ public final class Person {
     public String techniqueId = "";
     public com.example.myvillage.sim.cultivation.NpcHeartLoadout hearts =
             com.example.myvillage.sim.cultivation.NpcHeartLoadout.EMPTY;
+    public static final int PURCHASED_MANUAL_LIMIT = 128;
+    /** Full technique ID to whether the owner has studied the manual. */
+    public final TreeMap<String, Boolean> purchasedManuals = new TreeMap<>();
     /** Fortune event that granted the current technique, or -1 (taught by a sect or bought). */
     public long techniqueEventId = -1;
     /** Artifacts and pending pills. */

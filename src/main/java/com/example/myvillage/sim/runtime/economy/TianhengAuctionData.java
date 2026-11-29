@@ -1,5 +1,7 @@
 package com.example.myvillage.sim.runtime.economy;
 
+import com.example.myvillage.sim.runtime.WorldSimSavedData;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,19 +13,18 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.saveddata.SavedData;
 
-/** The same save owns opening dates, highest bids, and unclaimed receipts. */
-final class TianhengAuctionData extends SavedData {
+/** Stored alongside the world ledger so a bid and its NPC debit share one checkpoint. */
+public final class TianhengAuctionData {
     static final int PRICE_LIMIT = 20_000_000;
 
-    record Bidder(int person, String name, String preference, int budget) { }
+    record Bidder(int person, String name, String preference) { }
     static final class Lot {
         final TianhengMarkets.Goods goods;
         int price;
         UUID player;
         int npc;
-        int attempted;
+        long lastBidAt;
         boolean settled;
 
         Lot(TianhengMarkets.Goods goods) { this.goods = goods; }
@@ -37,10 +38,10 @@ final class TianhengAuctionData extends SavedData {
 
     final Map<String, Run> runs = new LinkedHashMap<>();
     final Map<String, Map<UUID, Receipt>> receipts = new LinkedHashMap<>();
+    final Map<String, BigInteger> proceeds = new LinkedHashMap<>();
 
     static TianhengAuctionData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(
-                new Factory<>(TianhengAuctionData::new, TianhengAuctionData::load), "yuanxian_tianheng_auctions");
+        return WorldSimSavedData.get(server.overworld()).auctions();
     }
 
     Receipt receipt(String site, UUID player, boolean create) {
@@ -49,8 +50,8 @@ final class TianhengAuctionData extends SavedData {
                 .computeIfAbsent(player, key -> new Receipt());
     }
 
-    static TianhengAuctionData load(CompoundTag root, HolderLookup.Provider registries) {
-        if (root.getInt("format") != 1) throw new IllegalArgumentException("拍卖档案格式无效");
+    public static TianhengAuctionData load(CompoundTag root, HolderLookup.Provider registries) {
+        if (root.getInt("format") != 2) throw new IllegalArgumentException("拍卖档案格式无效");
         var data = new TianhengAuctionData();
         for (Tag value : root.getList("runs", Tag.TAG_COMPOUND)) {
             var tag = (CompoundTag) value;
@@ -58,7 +59,7 @@ final class TianhengAuctionData extends SavedData {
             for (Tag entry : tag.getList("bidders", Tag.TAG_COMPOUND)) {
                 var bidder = (CompoundTag) entry;
                 bidders.add(new Bidder(bidder.getInt("person"), bidder.getString("name"),
-                        bidder.getString("preference"), bidder.getInt("budget")));
+                        bidder.getString("preference")));
             }
             var lots = new ArrayList<Lot>();
             for (Tag entry : tag.getList("lots", Tag.TAG_COMPOUND)) {
@@ -69,12 +70,16 @@ final class TianhengAuctionData extends SavedData {
                 lot.price = row.getInt("price");
                 lot.player = row.hasUUID("player") ? row.getUUID("player") : null;
                 lot.npc = row.getInt("npc");
-                lot.attempted = row.getInt("attempted");
+                lot.lastBidAt = row.getLong("last_bid_at");
                 lot.settled = row.getBoolean("settled");
                 if (stack.isEmpty() || lot.goods.price() < 1 || lot.goods.price() > PRICE_LIMIT
+                        || !List.of("manual", "herb", "metal").contains(lot.goods.kind())
+                        || lot.lastBidAt < 0
                         || lot.price < 0 || lot.price > PRICE_LIMIT
                         || (lot.price > 0) != (lot.player != null || lot.npc != 0)
-                        || lot.player != null && lot.npc != 0)
+                        || lot.player != null && lot.npc != 0
+                        || lot.npc != 0 && bidders.stream().noneMatch(bidder ->
+                                bidder.person() == lot.npc && bidder.preference().equals(lot.goods.kind())))
                     throw new IllegalArgumentException("拍品档案无效");
                 lots.add(lot);
             }
@@ -94,11 +99,17 @@ final class TianhengAuctionData extends SavedData {
                 receipt.awards.add(stack);
             }
         }
+        var sales = root.getCompound("proceeds");
+        for (String site : sales.getAllKeys()) {
+            String value = sales.getString(site);
+            if (!value.matches("0|[1-9][0-9]*")) throw new IllegalArgumentException("拍卖货款档案无效");
+            data.proceeds.put(site, new BigInteger(value));
+        }
         return data;
     }
 
-    @Override public CompoundTag save(CompoundTag root, HolderLookup.Provider registries) {
-        root.putInt("format", 1);
+    public CompoundTag save(CompoundTag root, HolderLookup.Provider registries) {
+        root.putInt("format", 2);
         var all = new ListTag();
         runs.forEach((site, run) -> {
             var tag = new CompoundTag();
@@ -111,7 +122,6 @@ final class TianhengAuctionData extends SavedData {
                 row.putInt("person", bidder.person());
                 row.putString("name", bidder.name());
                 row.putString("preference", bidder.preference());
-                row.putInt("budget", bidder.budget());
                 bidders.add(row);
             }
             tag.put("bidders", bidders);
@@ -127,7 +137,7 @@ final class TianhengAuctionData extends SavedData {
                 row.putInt("price", lot.price);
                 if (lot.player != null) row.putUUID("player", lot.player);
                 row.putInt("npc", lot.npc);
-                row.putInt("attempted", lot.attempted);
+                row.putLong("last_bid_at", lot.lastBidAt);
                 row.putBoolean("settled", lot.settled);
                 lots.add(row);
             }
@@ -147,6 +157,9 @@ final class TianhengAuctionData extends SavedData {
             pending.add(row);
         }));
         root.put("receipts", pending);
+        var sales = new CompoundTag();
+        proceeds.forEach((site, value) -> sales.putString(site, value.toString()));
+        root.put("proceeds", sales);
         return root;
     }
 }

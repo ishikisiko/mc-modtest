@@ -8,12 +8,42 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.example.myvillage.region.runtime.GenRegion;
 import com.example.myvillage.region.runtime.RegionGraph;
 import com.example.myvillage.region.runtime.RegionQueries;
+import java.math.BigInteger;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
 
 class WorldSimGenesisTest {
     private static final int DPY = 6;
+
+    @Test void theRoguesFirstStonesFollowTheInitialStageAcrossRealms() {
+        long seed = 13;
+        var graph = SimFixtures.graph(seed);
+        var data = SimFixtures.data();
+        WorldSim sim = WorldSim.genesis(seed, graph, data, "medium", DPY, new SimObserver() {
+            @Override public void onEvent(SimEvent event) { }
+
+            @Override public void onDayEnd(WorldSim live) {
+                if (live.day() != 0) return;
+                var people = graph.regions().stream().flatMap(region -> live.livingIn(region.id()).stream()).toList();
+                var rogues = people.stream().filter(person -> person.rank().equals("rogue")).toList();
+                assertTrue(rogues.stream().anyMatch(person -> person.realmId().equals("foundation_establishment")));
+                for (var person : rogues) {
+                    int stages = person.stage() + 1 + (person.realmId().equals("foundation_establishment") ? 9 : 0);
+                    assertEquals(BigInteger.valueOf(stages * 10L), live.npcStipend(person.id()).get("low"));
+                }
+                assertTrue(people.stream().filter(person -> person.sectId() >= 0)
+                        .allMatch(person -> live.npcStipend(person.id()).isEmpty()));
+            }
+        });
+        var restored = WorldSim.fromBytes(sim.toBytes(), graph, data);
+        for (var region : graph.regions()) {
+            for (var person : sim.livingIn(region.id())) {
+                assertEquals(sim.npcStipend(person.id()), restored.npcStipend(person.id()));
+            }
+        }
+    }
 
     @ParameterizedTest
     @CsvSource({"1, small", "2, small", "3, medium", "4, large"})

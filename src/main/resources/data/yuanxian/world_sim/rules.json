@@ -64,7 +64,8 @@
     "gain": 0.15,
     "max_fraction_per_year": 0.12,
     "age": [12, 18],
-    "rogue_technique_chance": 0.4
+    "rogue_technique_chance": 0.4,
+    "rogue_initial_stones_per_stage": 10
   },
   "sects": {
     "recruit_weight_floor": 20.0,

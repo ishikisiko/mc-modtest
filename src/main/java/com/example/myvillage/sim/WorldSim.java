@@ -22,6 +22,7 @@ import com.example.myvillage.sim.life.LifeState;
 import com.example.myvillage.sim.profession.PhysicalGardenWork;
 import com.example.myvillage.sim.profession.ProfessionEngine;
 import com.example.myvillage.sim.profession.ProfessionState;
+import com.example.myvillage.sim.commerce.AuctionPurchases;
 import com.example.myvillage.sim.social.ActorRef;
 import com.example.myvillage.sim.social.ActorView;
 import com.example.myvillage.sim.social.ConversationView;
@@ -271,6 +272,34 @@ public final class WorldSim {
     public com.example.myvillage.sim.commerce.CommerceEngine.Quote quoteCommerce(int person,long epoch,String offer,String player,int quantity) {
         return com.example.myvillage.sim.commerce.CommerceEngine.quote(ctx,person,epoch,offer,player,quantity);
     }
+
+    public boolean canBidAtAuction(AuctionPurchases.Purchase purchase) {
+        return AuctionPurchases.canBid(ctx, purchase);
+    }
+
+    public java.util.Map<String, java.math.BigInteger> auctionBalance(AuctionPurchases.Purchase purchase) {
+        return AuctionPurchases.balance(ctx, purchase);
+    }
+
+    public boolean holdAuctionFunds(AuctionPurchases.Purchase purchase, int price,
+                                    List<AuctionPurchases.Denomination> denominations) {
+        return AuctionPurchases.hold(ctx, purchase, price, denominations);
+    }
+
+    public void refundAuctionFunds(AuctionPurchases.Purchase purchase, int price) {
+        AuctionPurchases.refund(ctx, purchase, price);
+    }
+
+    public boolean deliverAuctionPurchase(AuctionPurchases.Purchase purchase) {
+        return AuctionPurchases.deliver(ctx, purchase);
+    }
+
+    public java.util.Map<String, Boolean> npcPurchasedManuals(int id) {
+        var person = ctx.state.persons.get(id);
+        return person == null ? java.util.Map.of() : java.util.Map.copyOf(person.purchasedManuals);
+    }
+
+    public boolean npcHeartManual(String id) { return ctx.data.npcHearts().get(id) != null; }
 
     /** Read-only validation, including existing identities; does not register a site or allocate people. */
     public void validateStoryCast(com.example.myvillage.sim.life.StoryCastDefinition definition) {

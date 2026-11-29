@@ -44,6 +44,7 @@ public final class Engine {
             boolean townResident = People.lifeResident(ctx, p);
             double cultivationShare = LifeEngine.takeCultivationShare(ctx, id);
             if (ctx.state.combat.engaged.contains(id)||com.example.myvillage.sim.fate.NpcFateRoll.suspended(p.fateRuntime)) cultivationShare = 0;
+            else if (!p.purchasedManuals.isEmpty()) com.example.myvillage.sim.commerce.AuctionPurchases.study(ctx, p);
             Cultivation.daily(ctx, p, cultivationShare);
             if (cultivationShare > 0) Breakthrough.daily(ctx, p);
             if (ctx.alive(p)) {

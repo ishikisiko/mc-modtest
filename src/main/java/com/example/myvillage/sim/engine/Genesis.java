@@ -444,7 +444,7 @@ public final class Genesis {
         int[] root = Roots.draw(ctx.rules.roots(), rng);
         // New V8/V9 genesis distributes its ordinary rogue pool across all eight core regions.
         // Walled/sect admission remains unchanged; this does not create another population.
-        Person p = People.create(ctx, rng, root, realm, stage, ageDays(ctx, rng, realm, stage),
+        Person p = People.createRogue(ctx, rng, root, realm, stage, ageDays(ctx, rng, realm, stage),
                 (ctx.graph.rulesetId().equals("yuanxian:worldplan_v8") || ctx.graph.rulesetId().equals("yuanxian:worldplan_v9") || ctx.graph.rulesetId().equals("yuanxian:worldplan_v10") || ctx.graph.rulesetId().equals("yuanxian:worldplan_v11"))
                     ? ctx.graph.regions().get(index % ctx.graph.regions().size()).id() : Entrants.rogueHaunt(ctx, rng));
         p.joinedDay = 0;

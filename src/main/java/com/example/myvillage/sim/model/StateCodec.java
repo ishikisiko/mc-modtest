@@ -21,8 +21,8 @@ import java.util.List;
 /** 当前开发版命簿的规范 UTF-8 JSON；固定顺序使相同状态得到相同字节，其他版本明确拒绝。 */
 public final class StateCodec {
     public static final String FORMAT = "yuanxian:world_sim";
-    /** 17：玩家贡献消费、冻结任务奖励、江湖声望与各城接取日期。 */
-    public static final int VERSION = 18;
+    /** 19：商铺灵石收入和命簿修士竞得的秘籍。 */
+    public static final int VERSION = 19;
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
@@ -219,6 +219,9 @@ public final class StateCodec {
         JsonObject o = new JsonObject();
         o.addProperty("id", p.id);
         o.add("stipend", stipend(p.stipend));
+        JsonObject manuals = new JsonObject();
+        p.purchasedManuals.forEach(manuals::addProperty);
+        o.add("purchased_manuals", manuals);
         o.addProperty("surname", p.surname);
         o.addProperty("given", p.given);
         o.addProperty("gender", p.gender);
@@ -590,6 +593,15 @@ public final class StateCodec {
         Person p = new Person();
         p.id = o.integer("id");
         readStipend(o.obj("stipend"), p.stipend);
+        var manuals = o.obj("purchased_manuals").json;
+        if (manuals.size() > Person.PURCHASED_MANUAL_LIMIT) throw new SimFormatException("NPC manual limit");
+        manuals.entrySet().forEach(entry -> {
+            var studied = entry.getValue();
+            if (entry.getKey().length() > 128 || !entry.getKey().matches("[a-z0-9_.-]+:[a-z0-9_./-]+")
+                    || !studied.isJsonPrimitive() || !studied.getAsJsonPrimitive().isBoolean())
+                throw new SimFormatException("invalid purchased NPC manual");
+            p.purchasedManuals.put(entry.getKey(), studied.getAsBoolean());
+        });
         p.surname = o.str("surname");
         p.given = o.str("given");
         p.gender = o.optStr("gender", "m");

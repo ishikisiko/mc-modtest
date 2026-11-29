@@ -80,6 +80,21 @@ class NpcHeartTrainingTest {
         assertTrue(person.hearts.found().isEmpty());
     }
 
+    @Test void purchaseIsSeparateFromStudyAndUsesTheExistingHeartSlots() {
+        var person = person(0);
+        person.root[Person.WOOD] = 100;
+        String manual = "yuanxian:qingmu_changchun_gong";
+        person.purchasedManuals.put(manual, false);
+        assertTrue(person.hearts.learned().isEmpty());
+        assertEquals(Boolean.FALSE, person.purchasedManuals.get(manual));
+        com.example.myvillage.sim.commerce.AuctionPurchases.study(ctx, person);
+        assertEquals(Boolean.TRUE, person.purchasedManuals.get(manual));
+        assertTrue(person.hearts.learned().contains("qingmu_changchun_gong"));
+        var restored = StateCodec.fromBytes(StateCodec.toBytes(ctx.state, ctx.realms), ctx.realms,
+                ctx.data.npcFates(), ctx.data.npcHearts()).persons.get(person.id);
+        assertEquals(person.purchasedManuals, restored.purchasedManuals);
+    }
+
     @Test
     void theThreeSlotsAndDepletedPowerSurviveALedgerRoundTrip() {
         var person = person(0);

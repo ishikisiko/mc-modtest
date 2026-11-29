@@ -168,6 +168,8 @@ public final class CommerceEngine {
                         ?Long.MAX_VALUE:now+ctx.data.commerceRules().restCooldownTicks());
                 s.services++;
             } else if(!o.unlimited())m.items.put(o.stockKey(),m.items.get(o.stockKey())-units);
+            if (ctx.data.commerceRules().currency().equals("yuanxian:low_grade_spirit_stone"))
+                m.shopStones.merge(o.role(), java.math.BigInteger.valueOf(fresh.price()), java.math.BigInteger::add);
         }
         m.revision++;m.transactions++;return true;
     }

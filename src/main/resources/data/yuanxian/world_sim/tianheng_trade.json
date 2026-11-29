@@ -21,5 +21,6 @@
   "preview_seconds": 15,
   "lot_seconds": 35,
   "bid_step_percent": 10,
-  "npc_budget_percent": 130
+  "npc_reaction_min_seconds": 2,
+  "npc_reaction_max_seconds": 5
 }

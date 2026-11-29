@@ -41,7 +41,7 @@ public final class Entrants {
         long ageDays = rng.range(e.age()[0] * ctx.dpy, e.age()[1] * ctx.dpy);
         if (sect == null) {
             int[] root = Roots.draw(ctx.rules.roots(), rng);
-            Person p = People.create(ctx, rng, root, 0, 0, ageDays, rogueHaunt(ctx, rng));
+            Person p = People.createRogue(ctx, rng, root, 0, 0, ageDays, rogueHaunt(ctx, rng));
             if (rng.chance(e.rogueTechniqueChance())) {
                 List<ContentTables.Technique> huang = People.techniquesOfGrade(ctx, ContentTables.GRADE_ORDER.get(0));
                 p.techniqueId = huang.get(rng.nextInt(huang.size())).id();

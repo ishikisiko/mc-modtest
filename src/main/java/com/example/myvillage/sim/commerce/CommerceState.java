@@ -1,5 +1,6 @@
 package com.example.myvillage.sim.commerce;
 
+import java.math.BigInteger;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -14,6 +15,8 @@ public final class CommerceState {
         public long transactions;
         public long nextRestockAt;
         public final TreeMap<String,Integer> items=new TreeMap<>();
+        /** Spirit stone income actually received by each shop, in lower-grade units. */
+        public final TreeMap<String, BigInteger> shopStones = new TreeMap<>();
         /** An assigned (later dead/unassigned) shopkeeper is NOT silently recreated. */
         public final TreeSet<String> staffedRoles=new TreeSet<>();
     }

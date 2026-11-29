@@ -35,6 +35,20 @@ public final class NpcSkillRuntime {
     private static final Map<NpcEntity, Optional<ResourceLocation>> DEFENSE = new WeakHashMap<>();
     private NpcSkillRuntime() { }
     public static NpcSkillLoadout get(NpcEntity npc) {
+        if (npc.isLedgerAvatar()) {
+            var manuals = WorldSimRuntime.sim().map(sim -> sim.npcPurchasedManuals(npc.ledgerPersonId())).orElse(Map.of());
+            if (manuals.isEmpty()) return NpcSkillLoadout.EMPTY;
+            var learned = new ArrayList<NpcSkillLoadout.Learned>();
+            manuals.forEach((id, studied) -> {
+                if (!studied) return;
+                var definition = ModCultivationRegistries.technique(npc.registryAccess(), ResourceLocation.parse(id)).orElse(null);
+                if (definition == null) return;
+                boolean automatic = definition.category() == TechniqueCategory.ACTIVE
+                        || definition.category() == TechniqueCategory.MOVEMENT;
+                learned.add(new NpcSkillLoadout.Learned(id, 0, automatic, 0));
+            });
+            return new NpcSkillLoadout("", "", learned);
+        }
         return CACHE.computeIfAbsent(npc, n -> n.getPersistentData().contains(TAG)
                 ? NpcSkillLoadout.parse(n.getPersistentData().getString(TAG)) : NpcSkillLoadout.EMPTY);
     }
@@ -184,7 +198,7 @@ public final class NpcSkillRuntime {
         award(npc,id,spec==null?TechniqueGrowthRules.bundled().defaultActiveHitGain():spec.hitGain());
     }
     public static void award(NpcEntity npc, ResourceLocation id, long amount) {
-        if (!NpcCombatRuntime.canAct(npc)) return;
+        if (npc.isLedgerAvatar() || !NpcCombatRuntime.canAct(npc)) return;
         var old = get(npc);
         var rows = new ArrayList<NpcSkillLoadout.Learned>();
         for (var row : old.learned()) {

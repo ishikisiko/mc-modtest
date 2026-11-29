@@ -8,11 +8,13 @@ import com.example.myvillage.sim.runtime.WorldSimSavedData;
 import com.example.myvillage.sim.runtime.economy.TianhengAuctionData.Bidder;
 import com.example.myvillage.sim.runtime.economy.TianhengAuctionData.Lot;
 import com.example.myvillage.sim.runtime.economy.TianhengAuctionData.Run;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -76,17 +78,14 @@ public final class TianhengAuctions {
         var goods = TianhengMarkets.lots(player.registryAccess(), site.regionId(),
                 player.serverLevel().getSeed() ^ Long.rotateLeft(day, 17) ^ siteId.hashCode());
         if (goods.size() != 3) return "unavailable";
-        var bidders = invite(sim, site, goods);
+        var bidders = invite(sim, player.registryAccess(), site, goods);
         data.runs.put(siteId, new Run(day, now, goods.stream().map(Lot::new).toList(), bidders));
-        data.setDirty();
-        boolean moved = false;
-        for (int i = 0; i < bidders.size(); i++)
-            moved |= sim.visitAuction(bidders.get(i).person(), siteId, "tianheng_seat_" + i);
-        if (moved) EconomyRuntime.dirty(player);
+        EconomyRuntime.dirty(player);
         return "started";
     }
 
-    private static List<Bidder> invite(WorldSim sim, LifeSite site, List<TianhengMarkets.Goods> goods) {
+    private static List<Bidder> invite(WorldSim sim, RegistryAccess registry, LifeSite site,
+                                       List<TianhengMarkets.Goods> goods) {
         var entrance = site.place("tianheng_auction").orElseThrow();
         var roster = sim.lifeResidents().stream().filter(r -> r.siteId().equals(site.id()))
                 .filter(r -> Set.of("herbalist", "smith", "innkeeper", "alchemist", "rogue", "visitor", "spirit_grower")
@@ -96,20 +95,17 @@ public final class TianhengAuctions {
                     return dx * dx + dz * dz;
                 }).thenComparingInt(LifeResidentView::personId)).toList();
         var bidders = new ArrayList<Bidder>();
-        var invitedKinds = new HashSet<String>();
+        var invitedShops = new HashSet<String>();
         for (var resident : roster) {
             var person = sim.person(resident.personId()).filter(p -> p.alive()).orElse(null);
             if (person == null) continue;
-            String kind = switch (resident.role()) {
-                case "herbalist", "alchemist", "spirit_grower" -> "herb";
-                case "smith" -> "metal";
-                default -> "manual";
-            };
-            if (!invitedKinds.add(kind)) continue;
-            int opening = goods.stream().filter(lot -> lot.kind().equals(kind)).findFirst().orElseThrow().price();
-            int caution = person.traits().get(2);
-            int budget = opening + (int) ((long) opening * (TianhengMarkets.rules().npcBudgetPercent() - 95 - caution / 5) / 100);
-            bidders.add(new Bidder(person.id(), person.name(), kind, budget));
+            var selected = goods.stream().filter(lot -> !invitedShops.contains(lot.kind()))
+                    .filter(lot -> TianhengNpcBidders.eligible(sim, registry,
+                            TianhengNpcBidders.purchase(site.id(), person.id(), lot), lot.price()))
+                    .min(Comparator.comparing(lot -> lot.kind().equals("manual"))).orElse(null);
+            if (selected == null || !sim.visitAuction(person.id(), site.id(), "tianheng_seat_" + bidders.size())) continue;
+            if (!selected.kind().equals("manual")) invitedShops.add(selected.kind());
+            bidders.add(new Bidder(person.id(), person.name(), selected.kind()));
             if (bidders.size() == 2) break;
         }
         return List.copyOf(bidders);
@@ -126,18 +122,22 @@ public final class TianhengAuctions {
         var payment = EconomyInventory.tianhengPayment(player, cost, ItemStack.EMPTY);
         if (!payment.ready()) return payment.result();
         if (!payment.commit()) return "stale";
-        releasePrevious(data, site, lot);
+        releasePrevious(WorldSimRuntime.sim().orElseThrow(), data, site, lot);
         lot.price = cost;
         lot.player = player.getUUID();
         lot.npc = 0;
-        data.setDirty();
+        lot.lastBidAt = now;
+        EconomyRuntime.dirty(player);
         return "bid_placed";
     }
 
-    private static void releasePrevious(TianhengAuctionData data, String site, Lot lot) {
-        if (lot.player == null) return;
-        var receipt = data.receipt(site, lot.player, true);
-        receipt.refund = Math.addExact(receipt.refund, lot.price);
+    private static void releasePrevious(WorldSim sim, TianhengAuctionData data, String site, Lot lot) {
+        if (lot.player != null) {
+            var receipt = data.receipt(site, lot.player, true);
+            receipt.refund = Math.addExact(receipt.refund, lot.price);
+        } else if (lot.npc != 0) {
+            sim.refundAuctionFunds(TianhengNpcBidders.purchase(site, lot.npc, lot.goods), lot.price);
+        }
     }
 
     private static String claim(ServerPlayer player, TianhengAuctionData data, String site) {
@@ -155,7 +155,7 @@ public final class TianhengAuctions {
             receipt.awards.removeFirst();
         }
         if (receipt.refund == 0 && receipt.awards.isEmpty()) data.receipts.get(site).remove(player.getUUID());
-        data.setDirty();
+        EconomyRuntime.dirty(player);
         return "claimed";
     }
 
@@ -197,43 +197,69 @@ public final class TianhengAuctions {
         var run = data.runs.get(site);
         if (run == null || finished(run)) return;
         long now = server.overworld().getGameTime();
-        var sim = WorldSimRuntime.sim().orElseThrow();
+        var sim = WorldSimRuntime.sim().orElse(null);
+        if (sim == null) return;
+        boolean changed = false;
         for (int i = 0; i < run.lots().size(); i++) {
             var lot = run.lots().get(i);
             if (lot.settled || now < begins(run, i)) continue;
             if (now >= ends(run, i)) {
-                if (lot.player != null) data.receipt(site, lot.player, true).awards.add(lot.goods.stack().copy());
-                lot.settled = true;
-                data.setDirty();
+                settleLot(sim, data, site, lot);
+                changed = true;
             } else {
-                npcBids(sim, data, site, run, i, lot, now);
+                changed |= npcBids(sim, server.registryAccess(), data, site, run, i, lot, now);
             }
         }
         if (finished(run)) {
-            boolean changed = false;
             for (var bidder : run.bidders()) changed |= sim.leaveAuction(bidder.person(), site);
-            if (changed) WorldSimSavedData.get(server.overworld()).setDirty();
         }
+        if (changed) WorldSimSavedData.get(server.overworld()).setDirty();
     }
 
-    private static void npcBids(WorldSim sim, TianhengAuctionData data, String site, Run run, int i, Lot lot, long now) {
+    static void settleLot(WorldSim sim, TianhengAuctionData data, String site, Lot lot) {
+        if (lot.settled) return;
+        if (lot.player != null) {
+            data.receipt(site, lot.player, true).awards.add(lot.goods.stack().copy());
+        } else if (lot.npc != 0 && !sim.deliverAuctionPurchase(TianhengNpcBidders.purchase(site, lot.npc, lot.goods))) {
+            releasePrevious(sim, data, site, lot);
+            lot.price = 0;
+            lot.npc = 0;
+        }
+        if (lot.price > 0) data.proceeds.merge(site, BigInteger.valueOf(lot.price), BigInteger::add);
+        lot.settled = true;
+    }
+
+    private static boolean npcBids(WorldSim sim, RegistryAccess registry, TianhengAuctionData data,
+                                   String site, Run run, int i, Lot lot, long now) {
+        var rules = TianhengMarkets.rules();
         for (int j = 0; j < run.bidders().size(); j++) {
             var bidder = run.bidders().get(j);
-            int bit = 1 << j;
-            long delay = (long) TianhengMarkets.rules().lotTicks()
-                    * (3 + Math.floorMod(bidder.person() + run.day(), 4)) / 10;
-            if ((lot.attempted & bit) != 0 || !bidder.preference().equals(lot.goods.kind())
-                    || now < begins(run, i) + delay) continue;
-            lot.attempted |= bit;
-            data.setDirty();
-            int next = next(lot);
-            if (next < 1 || next > bidder.budget() || lot.npc == bidder.person()
-                    || sim.person(bidder.person()).filter(p -> p.alive()).isEmpty()) continue;
-            releasePrevious(data, site, lot);
-            lot.price = next;
-            lot.player = null;
-            lot.npc = bidder.person();
+            long delay = 20L * (rules.npcReactionMin() + Math.floorMod(bidder.person() + run.day(),
+                    rules.npcReactionMax() - rules.npcReactionMin() + 1));
+            if (!bidder.preference().equals(lot.goods.kind())
+                    || now - Math.max(begins(run, i), lot.lastBidAt) < delay) continue;
+            String seat = "tianheng_seat_" + j;
+            if (sim.life(bidder.person()).filter(resident -> resident.siteId().equals(site)
+                    && resident.reason().equals(TianhengMarkets.AUCTION) && resident.targetId().equals(seat)
+                    && resident.phase().equals("working")).isEmpty()) continue;
+            if (bidNpc(sim, registry, data, site, lot, bidder.person(), now)) return true;
         }
+        return false;
+    }
+
+    static boolean bidNpc(WorldSim sim, RegistryAccess registry, TianhengAuctionData data, String site,
+                          Lot lot, int person, long now) {
+        if (lot.settled || lot.npc == person || lot.npc != 0 && !lot.goods.kind().equals("manual")) return false;
+        int price = next(lot);
+        var purchase = TianhengNpcBidders.purchase(site, person, lot.goods);
+        if (!TianhengNpcBidders.eligible(sim, registry, purchase, price)
+                || !TianhengNpcBidders.hold(sim, purchase, price)) return false;
+        releasePrevious(sim, data, site, lot);
+        lot.price = price;
+        lot.player = null;
+        lot.npc = person;
+        lot.lastBidAt = now;
+        return true;
     }
 
     static int next(Lot lot) {

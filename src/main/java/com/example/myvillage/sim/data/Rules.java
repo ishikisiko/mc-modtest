@@ -118,7 +118,8 @@ public record Rules(
             double gain,
             double maxFractionPerYear,
             int[] age,
-            double rogueTechniqueChance) {
+            double rogueTechniqueChance,
+            int rogueInitialStonesPerStage) {
     }
 
     public record RealmStage(String realm, int stage) {
@@ -478,9 +479,10 @@ public record Rules(
         }
 
         SimJson.Fields e = root.object("entrants", Set.of("base_rate", "gain", "max_fraction_per_year", "age",
-                "rogue_technique_chance"));
+                "rogue_technique_chance", "rogue_initial_stones_per_stage"));
         Entrants entrants = new Entrants(e.nonNegativeNumber("base_rate"), e.nonNegativeNumber("gain"),
-                e.fraction("max_fraction_per_year"), e.intRange("age"), e.fraction("rogue_technique_chance"));
+                e.fraction("max_fraction_per_year"), e.intRange("age"), e.fraction("rogue_technique_chance"),
+                e.nonNegativeInteger("rogue_initial_stones_per_stage"));
 
         SimJson.Fields s = root.object("sects", Set.of("recruit_weight_floor", "recruit_size_damping", "young_sect_boost", "prestige_per_candidate",
                 "max_candidates", "promotion", "disciples_per_master", "mentor_chance_per_year", "income_base",

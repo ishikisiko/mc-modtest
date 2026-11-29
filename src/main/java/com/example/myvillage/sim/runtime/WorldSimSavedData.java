@@ -1,5 +1,6 @@
 package com.example.myvillage.sim.runtime;
 
+import com.example.myvillage.sim.runtime.economy.TianhengAuctionData;
 import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -10,8 +11,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 /**
  * The world ledger's save on the overworld ({@code data/yuanxian_world_sim.dat}). The core's
  * {@code WorldSim.toBytes()} payload is stored verbatim as a byte array; the settlement scheduler
- * lives inside that payload. Outside it only a format version, the tier and a {@code paused}
- * mirror are kept, so a world whose payload cannot be restored still reports what it is.
+ * lives inside that payload. Auction sessions and receipts share the checkpoint with the ledger;
+ * the wrapper also stores the format, tier and a {@code paused} mirror.
  *
  * <p>While a live world is attached, every save serialises it afresh; otherwise the bytes that were
  * loaded are written back unchanged, so a payload this version cannot read (a newer format) is never
@@ -26,12 +27,15 @@ public final class WorldSimSavedData extends SavedData {
     static final String TIER_TAG = "tier";
     static final String PAUSED_TAG = "paused";
     static final String PAYLOAD_TAG = "payload";
+    private static final String AUCTIONS_TAG = "auctions";
 
     private final boolean loadedFromDisk;
     private int format = FORMAT;
     private String tier = "";
     private boolean paused;
     private byte[] payload;
+    private final TianhengAuctionData auctions;
+    private CompoundTag auctionCheckpoint;
     /** The tag as loaded, written back verbatim until a live world takes over. */
     private CompoundTag loaded;
     private Supplier<Snapshot> live;
@@ -42,15 +46,19 @@ public final class WorldSimSavedData extends SavedData {
 
     public WorldSimSavedData() {
         this.loadedFromDisk = false;
+        this.auctions = new TianhengAuctionData();
     }
 
-    private WorldSimSavedData(CompoundTag tag) {
+    private WorldSimSavedData(CompoundTag tag, HolderLookup.Provider registries) {
         this.loadedFromDisk = true;
         this.format = tag.contains(FORMAT_TAG, Tag.TAG_INT) ? tag.getInt(FORMAT_TAG) : 0;
         this.tier = tag.getString(TIER_TAG);
         this.paused = tag.getBoolean(PAUSED_TAG);
         this.payload = tag.contains(PAYLOAD_TAG, Tag.TAG_BYTE_ARRAY) ? tag.getByteArray(PAYLOAD_TAG) : null;
         this.loaded = tag.copy();
+        this.auctionCheckpoint = tag.contains(AUCTIONS_TAG, Tag.TAG_COMPOUND) ? tag.getCompound(AUCTIONS_TAG) : null;
+        this.auctions = auctionCheckpoint == null || newerFormat() ? new TianhengAuctionData()
+                : TianhengAuctionData.load(auctionCheckpoint, registries);
     }
 
     public static WorldSimSavedData get(ServerLevel overworld) {
@@ -59,8 +67,10 @@ public final class WorldSimSavedData extends SavedData {
     }
 
     static WorldSimSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
-        return new WorldSimSavedData(tag);
+        return new WorldSimSavedData(tag, registries);
     }
+
+    public TianhengAuctionData auctions() { return auctions; }
 
     /** True when this instance was read from disk (false: created fresh because no file was readable). */
     public boolean loadedFromDisk() {
@@ -117,6 +127,7 @@ public final class WorldSimSavedData extends SavedData {
         Supplier<Snapshot> source = live;
         if (source != null) {
             Snapshot s = source.get();
+            auctionCheckpoint = auctions.save(new CompoundTag(), registries);
             tier = s.tier();
             paused = s.paused();
             payload = s.payload();
@@ -130,6 +141,7 @@ public final class WorldSimSavedData extends SavedData {
         if (payload != null) {
             tag.putByteArray(PAYLOAD_TAG, payload);
         }
+        if (auctionCheckpoint != null) tag.put(AUCTIONS_TAG, auctionCheckpoint.copy());
         return tag;
     }
 }
