@@ -7,6 +7,8 @@ import math
 from pathlib import Path
 import re
 
+from damage import DAMAGE_ROLES, check_damage_timing, load_damage
+
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 REALMS = (
@@ -62,6 +64,8 @@ def event_from(text):
 
 def catalogue():
     baseline = existing_arts()
+    elemental = json.loads((REPO / "tools/elemental_arts/arts.json").read_text())
+    damage = load_damage(ROOT / "arts" / "damage.txt", elemental["rules"])
     technique_folder = REPO / "src/main/resources/data/yuanxian/yuanxian/technique"
     used_ids = set()
     arts = []
@@ -93,13 +97,17 @@ def catalogue():
                 if (not any(e["mode"] != "mark" for e in sequence)
                         or sorted(e["t"] for e in sequence) != [e["t"] for e in sequence]):
                     raise ValueError(f"缺少事件或时间轴乱序：{title}")
+                profile = damage.pop(art_id, None)
+                if profile is None:
+                    raise ValueError(f"缺少攻击倍率和段数：{title}")
+                check_damage_timing(art_id, profile, sequence)
                 action, visual, gameplay = descriptions.split("|")
                 if not all((action, visual, gameplay)):
                     raise ValueError(f"缺少逐招说明：{title}")
                 realm_arts.append(dict(
                     id=art_id, name=title, realm=key, realmIndex=index, route=route,
                     grade=grade, state=state, revised=bool(revision), motion=motion, qi=int(qi), cooldown=int(cooldown),
-                    old=baseline.get(art_id), events=sequence, action=action, visual=visual,
+                    old=baseline.get(art_id), events=sequence, damage=profile, action=action, visual=visual,
                     gameplay=gameplay, length=round(max(e["t"] + e["d"] for e in sequence) + .48, 2),
                 ))
         route_counts = Counter(art["route"] for art in realm_arts)
@@ -112,6 +120,8 @@ def catalogue():
                     raise ValueError(f"{name}的{ROUTES[route]}路线缺少独立品级")
         arts.extend(realm_arts)
         print(f"{name} {len(realm_arts)} 招，" + "、".join(f"{g}阶 {grade_counts[g]}" for g in GRADES))
+    if damage:
+        raise ValueError(f"多余的伤害定义：{', '.join(sorted(damage))}")
     states = Counter(art["state"] for art in arts)
     if set(baseline) != {art["id"] for art in arts if art["old"]} or len(baseline) != 66:
         raise ValueError("现有境界绝技的改版映射不完整")
@@ -119,7 +129,7 @@ def catalogue():
         raise ValueError("重名或增补数量有误")
     return dict(
         realms=[dict(id=k, name=n, count=c) for k, n, _, c in REALMS],
-        routes=ROUTES, grades=list(GRADES), states=states, arts=arts,
+        routes=ROUTES, grades=list(GRADES), states=states, damageRoles=DAMAGE_ROLES, arts=arts,
     )
 
 

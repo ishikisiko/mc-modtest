@@ -156,3 +156,74 @@ summary { cursor: pointer; }
   .transport { gap: 4px; }
   .transport button { padding-inline: 7px; }
 }
+
+/* Damage design sheet keeps the amount, reach, and number of hits visible together. */
+.filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.damage-overview {
+  margin-bottom: 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  padding: 8px 10px;
+}
+.damage-overview summary { font-size: 13px; font-weight: 680; }
+.overview-controls {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 8px; color: var(--subtle); font-size: 12px;
+}
+.overview-controls select { padding-inline: 4px; }
+.overview-table { max-height: 282px; overflow: auto; margin-top: 4px; }
+.overview-table table {
+  min-width: 470px; width: 100%; border-collapse: collapse; font-size: 12px;
+  line-height: 1.35; font-variant-numeric: tabular-nums;
+}
+.overview-table th { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--subtle); }
+.overview-table th,.overview-table td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: right; }
+.overview-table th:first-child,.overview-table td:first-child { text-align: left; }
+.overview-table td small { display: block; color: var(--subtle); margin-top: 3px; }
+.damage { padding: 11px 0 5px; }
+.damage > header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.damage h3 { font-size: 16px; }
+#damage-tag { font-size: 12px; color: var(--subtle); }
+.damage-summary {
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; margin: 8px 0 6px;
+}
+.damage-summary > div {
+  padding: 5px 7px; align-content: start;
+  border: 1px solid var(--line); border-radius: calc(var(--r) * .65);
+}
+.damage-summary dt { font-size: 11px; color: var(--subtle); font-weight: 540; }
+.damage-summary dd { color: var(--fg); font-size: 15px; font-variant-numeric: tabular-nums; font-weight: 750; margin-top: 2px; }
+.damage-summary small { display: block; color: var(--subtle); font-size: 10px; }
+.damage-basis,.damage-hit-info,.damage-note,.damage-times,.damage-dot {
+  color: var(--subtle); font-size: 12px; line-height: 1.5;
+}
+.damage-basis { margin-bottom: 7px; }
+.damage-steps { display: grid; gap: 5px; }
+.damage-step {
+  min-width: 0; padding: 5px 7px 6px; border: 1px solid var(--line); border-radius: calc(var(--r) * .65);
+  background: color-mix(in srgb,var(--surface),var(--control) 46%);
+}
+.damage-step header {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+  font-size: 12px; color: var(--fg);
+}
+.damage-rates { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+.damage-rates .heavy { color: var(--fg); opacity: .85; }
+.damage-measure {
+  height: 3px; margin: 4px 0; border-radius: 4px;
+  background: linear-gradient(90deg,var(--active) var(--normal),color-mix(in srgb,var(--active) 40%,var(--line)) var(--normal) var(--heavy),var(--line) var(--heavy));
+}
+.damage-note { margin-top: 2px; }
+.damage-times { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.damage-times button { min-height: 20px; padding: 1px 4px; font-size: 11px; line-height: 1.2; }
+.damage-dot { margin-top: 6px; padding: 6px 8px; border-left: 2px solid var(--line); }
+.damage-dot strong { color: var(--fg); }
+#ticks i.hit { background: var(--active); height: 6px; opacity: 1; }
+@media (min-width: 501px) and (max-width: 919px) {
+  .filters { grid-template-columns: minmax(90px,2fr) repeat(4,minmax(59px,1fr)); }
+}
+@media (max-width: 500px) {
+  .filters { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .filters input { grid-column: 1 / -1; }
+  .damage-summary { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .damage-summary > div { padding-inline: 5px; }
+  .damage-step header { align-items: center; }
+}

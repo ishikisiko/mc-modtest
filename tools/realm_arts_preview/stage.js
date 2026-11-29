@@ -27,7 +27,7 @@ const OFFENSE = new Set(['hit', 'push', 'pull', 'lift', 'slow', 'burn', 'break',
   'parry', 'leash', 'air', 'silence'])
 const SUPPORT = new Set(['heal', 'guard'])
 const SHAPE_NAMES = {line: '长带', fan: '扇面', disc: '圆形', ring: '环带'}
-const MODE_NAMES = {hit: '打击', push: '伤害与推击', pull: '牵引', lift: '伤害与顶击',
+const MODE_NAMES = {hit: '打击', push: '推击', pull: '牵引', lift: '顶击',
   slow: '减速', burn: '火击', heal: '治疗', guard: '护身', mark: '预警', break: '破势',
   parry: '拨打', leash: '牵住', air: '打落', silence: '震断蓄招'}
 const EFFECT_NAMES = {
@@ -340,7 +340,12 @@ class Stage {
         }
       }
     }
-    place(hostile,Math.min(9,3+this.art.realmIndex*2),false)
+    const strikeCrossings = {duifeng_qiang:20.2, yunbeng_erzhi:31.55}
+    if (strikeCrossings[this.art.id]) {
+      out.push({p:[0,0,strikeCrossings[this.art.id]],ally:false,index:0})
+    } else {
+      place(hostile,Math.min(this.art.damage.targets,9,3+this.art.realmIndex*2),false)
+    }
     place(friendly,Math.min(4,2+this.art.realmIndex),true)
     if (!out.some(d=>!d.ally)) out.push({p:[0,0,3.5],ally:false,index:1})
     return out

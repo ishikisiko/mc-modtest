@@ -14,11 +14,13 @@
   }
   const stage = new Stage(byId('battle'), byId('inset'))
   const search=byId('search'), route=byId('route'), grade=byId('grade'), state=byId('state')
+  const damageRole=byId('damage-role'), damageSort=byId('damage-sort')
   const scrub=byId('scrub'), play=byId('play'), speed=byId('speed'), loop=byId('loop')
   const list=byId('arts-list')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const fontNumber=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2})
   const fmt=v=>fontNumber.format(v)
+  const timesX=n=>`${fmt(n/100)}X`
   const featured = {qi:'yijing_fenliu',foundation:'jiuzhu_zhaoye',golden:'chilun_xunye',
     nascent:'jiandu_wuguan',spirit:'cangyu_chencheng'}
   const initial = arts.get(location.hash.slice(1)) || arts.get(featured.spirit)
@@ -71,9 +73,11 @@
   }))
   for (const [id,label] of Object.entries(data.routes)) opt(route,id,label)
   for (const g of data.grades) opt(grade,g,`${g}阶`)
+  for (const role of data.damageRoles) opt(damageRole,role,role)
+  damageSort.addEventListener('change',renderDamageOverview)
 
   function canVisit(art) { return art.realm===realm && (!route.value || route.value===art.route) &&
-    (!grade.value || grade.value===art.grade) &&
+    (!grade.value || grade.value===art.grade) && (!damageRole.value || damageRole.value===art.damage.role) &&
     (!state.value || (state.value==='revised' ? art.revised : state.value===art.state)) }
   function renderList(preferred = active.id, autoplay = false, keepTime = false, scroll = true) {
     const query=search.value.trim().toLowerCase()
@@ -101,6 +105,88 @@
       else markList(choice)
     } else updateArrows()
     if (scroll && choice) revealChoice(choice.id)
+    renderDamageOverview()
+  }
+  function renderDamageOverview() {
+    const sorted=[...matches]
+    if(damageSort.value) sorted.sort((a,b)=>b.damage[damageSort.value]-a.damage[damageSort.value])
+    byId('overview-count').textContent=`${realmById.get(realm).name} · 当前筛选 ${matches.length} 招`
+    const rows=sorted.map(art=>{
+      const d=art.damage, row=el('tr'), title=el('td')
+      const open=btn(art.name,`预览${art.name}`)
+      open.className='text-button'
+      open.addEventListener('click',()=>{
+        choose(art,true,0,true)
+        byId('damage-title').scrollIntoView({behavior:reduced?'instant':'smooth',block:'center'})
+      })
+      title.append(open,el('small',`${art.grade}阶 · ${d.role}`))
+      row.append(title,el('td',String(d.count)),el('td',String(d.perEnemy)),el('td',String(d.targets)),
+        el('td',timesX(d.single)),el('td',timesX(d.crowd)))
+      return row
+    })
+    if(!rows.length) {
+      const row=el('tr'), cell=el('td','没有符合筛选的招式。')
+      cell.colSpan=6;row.append(cell);rows.push(row)
+    }
+    byId('damage-rows').replaceChildren(...rows)
+  }
+  function seek(at) {
+    time=clamp(at,0,active.length)
+    setPlaying(false)
+  }
+  function renderDamage(art) {
+    const d=art.damage
+    byId('damage-tag').textContent=d.role
+    const facts=[
+      ['全招伤害段',`${d.count} 段`],
+      ['每名敌人最多',`${d.perEnemy} 段`],
+      ['全招最多敌人',`${d.targets} 名`],
+      ['对单直击上限',timesX(d.single),d.ordinary<d.single?`无重击时 ${timesX(d.ordinary)}`:''],
+      ['全场直击上限',timesX(d.crowd)],
+    ]
+    byId('damage-summary').replaceChildren(...facts.map(([label,value,note])=>{
+      const cell=el('div')
+      cell.append(el('dt',label),el('dd',value))
+      if(note) cell.append(el('small',note))
+      return cell
+    }))
+    const basis=['sword','spear','fist'].includes(art.route)?'物理攻击力':`${data.routes[art.route]}系法术攻击基础`
+    byId('damage-basis').textContent=`1X 等于 1 倍${basis}。表内是减伤前的设计倍率。`
+    const steps=d.steps.map(step=>{
+      const row=el('article','','damage-step'), head=el('header')
+      const name=el('strong',step.count>1?`${step.label} · ${step.count} 段`:step.label)
+      const rates=el('span',timesX(step.base),'damage-rates')
+      if(step.peak) rates.append(el('span',` ／ 重击 ${timesX(step.peak)}`,'heavy'))
+      head.append(name,rates)
+      const measure=el('div','','damage-measure')
+      measure.setAttribute('aria-hidden','true')
+      measure.style.setProperty('--normal',`${step.base/6}%`)
+      measure.style.setProperty('--heavy',`${(step.peak||step.base)/6}%`)
+      const hitInfo=[`每段最多 ${step.targets} 敌`]
+      if(step.peak && step.peakTargets<step.targets) hitInfo.push(`重击最多 ${step.peakTargets} 敌`)
+      if(step.perEnemy<step.count) hitInfo.push(`同敌在这组最多 ${step.perEnemy} 段`)
+      row.append(head,measure,el('p',hitInfo.join(' · '),'damage-hit-info'))
+      if(step.note) row.append(el('p',step.note,'damage-note'))
+      const timing=el('div','','damage-times')
+      if(step.times.length) {
+        for(const [i,t] of step.times.entries()) {
+          const b=btn(`${fmt(t)} 秒`,`跳到${step.label}第 ${i+1} 段，${fmt(t)} 秒`)
+          b.addEventListener('click',()=>seek(t))
+          timing.append(b)
+        }
+      } else timing.append(el('span','碰到目标时结算'))
+      row.append(timing)
+      return row
+    })
+    byId('damage-steps').replaceChildren(...steps)
+    const dot=byId('damage-dot')
+    dot.hidden=!d.dot
+    dot.replaceChildren()
+    if(d.dot) {
+      dot.append(el('strong',`${d.dot.name} · 每敌 ${d.dot.ticks} 跳`),
+        el('p',`每隔 ${fmt(d.dot.interval)} 秒一跳，每跳 ${timesX(d.dot.multiplier)}，吃满另计 ${timesX(d.dot.total)}。`),
+        el('p',d.dot.note))
+    }
   }
   function revealChoice(id) {
     const node=list.querySelector(`[data-art="${id}"]`)
@@ -132,6 +218,7 @@
     byId('art-cooldown').textContent=`${art.cooldown} 秒`
     const main=art.events.filter(e=>e.mode!=='mark').reduce((a,b)=>area(a)>=area(b)?a:b)
     byId('art-area').textContent=`${SHAPE_NAMES[main.form]} ${size(main)}`
+    renderDamage(art)
     for(const key of ['action','visual','gameplay']) byId(key).textContent=art[key]
     byId('acquire').textContent=`秘籍来源拟定为${sources[art.grade]}。`
     byId('old').hidden=!art.old
@@ -142,8 +229,12 @@
     }
     byId('grid-size').textContent=`网格每边 ${art.realmIndex<2?2:4} 格 · 拖动旋转 · 滚轮缩放`
     scrub.max=String(art.length)
-    byId('ticks').replaceChildren(...art.events.map(e=>{
-      const n=el('i'); n.style.left=`${e.t/art.length*100}%`; return n
+    const vfxTicks=art.events.map(e=>[e.t,'vfx'])
+    const hitTicks=art.damage.steps.flatMap(step=>step.times.map(at=>[at,'hit']))
+    byId('ticks').replaceChildren(...[...vfxTicks,...hitTicks].map(([at,kind])=>{
+      const n=el('i','',kind)
+      n.style.left=`${at/art.length*100}%`
+      return n
     }))
     activeEvents=art.events.map(e=>{
       const title=`${fmt(e.t)} 秒 ${EFFECT_NAMES[e.fx]}，${MODE_NAMES[e.mode]}，${offset(e)}，${size(e)}`
@@ -152,11 +243,7 @@
       b.title=`${offset(e)}，持续 ${fmt(e.d)} 秒。朝向偏转 ${fmt(e.turn)}°。`
       b.append(el('time',`${fmt(e.t)} 秒`),el('strong',`${EFFECT_NAMES[e.fx]} · ${MODE_NAMES[e.mode]}`),
         el('small',`${size(e)} · ${offset(e)}`))
-      b.addEventListener('click',()=>{
-        setPlaying(false)
-        time=Math.min(art.length,e.t+e.d*.36)
-        invalidate()
-      })
+      b.addEventListener('click',()=>seek(e.t+e.d*.36))
       return b
     })
     byId('events').replaceChildren(...activeEvents)
@@ -212,10 +299,10 @@
     const art=arts.get(id)
     if(!art) return
     realm=art.realm
-    search.value=route.value=grade.value=state.value=''
+    search.value=route.value=grade.value=state.value=damageRole.value=''
     renderList(art.id,true)
   }
-  for (const n of [route,grade,state]) n.addEventListener('change',()=>renderList(active.id,true,true))
+  for (const n of [route,grade,state,damageRole]) n.addEventListener('change',()=>renderList(active.id,true,true))
   search.addEventListener('input',()=>renderList(active.id,false,true,false))
   const step = direction => {
     const next=matches[matches.findIndex(art=>art.id===active.id)+direction]
@@ -229,7 +316,7 @@
   }
   play.addEventListener('click',toggle)
   byId('replay').addEventListener('click',()=>{ time=0;setPlaying(true) })
-  scrub.addEventListener('input',()=>{ setPlaying(false);time=Number(scrub.value);invalidate() })
+  scrub.addEventListener('input',()=>seek(Number(scrub.value)))
   speed.addEventListener('change',()=>{rate=Number(speed.value)})
   window.addEventListener('keydown',e=>{
     if(e.code==='Space' && e.target===document.body) { e.preventDefault();toggle() }

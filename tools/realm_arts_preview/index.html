@@ -12,11 +12,32 @@
   <header class="page-head">
     <div>
       <h1>境界绝技改版</h1>
-      <p>选一招，看看怎么出手、能打到哪里。</p>
+      <p>选一招，看看怎么出手、能打到哪里、每段有多重。</p>
     </div>
     <div class="total">66 <span aria-hidden="true">→</span><span class="sr-only">招扩为</span> <strong>132</strong> 招</div>
   </header>
   <nav class="realms" aria-label="最低学习境界" id="realms"></nav>
+  <details class="damage-overview" id="damage-overview">
+    <summary>倍率总览</summary>
+    <div class="overview-controls">
+      <span id="overview-count"></span>
+      <label>排序
+        <select id="damage-sort">
+          <option value="">目录顺序</option>
+          <option value="single">对单上限从高到低</option>
+          <option value="crowd">全场上限从高到低</option>
+          <option value="count">伤害段数从多到少</option>
+        </select>
+      </label>
+    </div>
+    <div class="overview-table">
+      <table aria-label="当前筛选的绝技伤害倍率">
+        <thead><tr><th scope="col">招式</th><th scope="col">全招段数</th><th scope="col">每敌最多</th>
+          <th scope="col">敌人数</th><th scope="col">对单上限</th><th scope="col">全场上限</th></tr></thead>
+        <tbody id="damage-rows"></tbody>
+      </table>
+    </div>
+  </details>
   <div class="workspace">
     <aside class="navigator" aria-label="招式目录">
       <div class="catalogue-head">
@@ -29,6 +50,7 @@
         <select id="state" aria-label="改版方式"><option value="">全部改动</option>
           <option value="revised">本轮调整</option><option value="new">新增</option><option value="redone">重做</option><option value="kept">保留</option>
         </select>
+        <select id="damage-role" aria-label="伤害定位"><option value="">全部定位</option></select>
       </div>
       <div class="arts-list" id="arts-list"></div>
     </aside>
@@ -82,6 +104,13 @@
           <span><b id="art-cooldown"></b> 冷却</span>
           <span id="art-area"></span>
         </div>
+        <section class="damage" aria-labelledby="damage-title">
+          <header><h3 id="damage-title">攻击倍率与段数</h3><span id="damage-tag"></span></header>
+          <dl class="damage-summary" id="damage-summary"></dl>
+          <p class="damage-basis" id="damage-basis"></p>
+          <div class="damage-steps" id="damage-steps"></div>
+          <div class="damage-dot" id="damage-dot" hidden></div>
+        </section>
         <dl class="design">
           <div><dt>动作</dt><dd id="action"></dd></div>
           <div><dt>特效</dt><dd id="visual"></dd></div>
@@ -104,6 +133,7 @@
       <div id="grade-matrix"></div>
       <p>按一下就能出招。面前的招式跟身子朝向走，远处的招式朝准星落下。剑气绕墙、雨幕逐街坠落、岩山横扫等打击会自行展开。想看这一轮改了哪些，打开目录的「本轮调整」。</p>
       <p>显丹、出窍和法相各有一招。<button class="text-button" data-art="tianhe_jianpu">天河剑瀑</button>、<button class="text-button" data-art="jinshen_tayunguan">金身踏云关</button>、<button class="text-button" data-art="fulong_zhenshen">伏龙镇身</button>。</p>
+      <p>每敌上限在整次施放中共用。一次最多命中所列数量的不同敌人，前段打满后，后段只会在这批敌人里结算。对单上限取同一个敌人能吃到的最重几段；全场上限是各段和目标上限允许的直击倍率合计，走位、遮挡和重击条件会左右实际伤害。灼痕每跳独立列出，治疗、护盾、预警和单纯位移都不占伤害段。</p>
       <p>本页覆盖当前炼气到化神的 66 招境界绝技。六招保留核心打法，六十招重做，另有六十六招新增。页面中的范围、耗灵和冷却供设计评审。</p>
     </div>
   </details>
