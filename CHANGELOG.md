@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.171.0-fix3
+
+- 重做天衡殿拍卖厅界面。当前拍品集中显示报价、倒计时和出价按钮，右侧列出本场拍品的进度。底部可以领取退款和成交物。
+
 ## 0.171.0-fix2
 
 - 炼气绝技只保留黄品和玄品的工作台配方。地品和天品秘籍可在东荒天衡殿竞拍。

@@ -1,6 +1,7 @@
 package com.example.myvillage.client.commerce;
 
 import com.example.myvillage.sim.runtime.commerce.*;
+import com.example.myvillage.sim.runtime.economy.EconomyMenu;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -183,6 +184,13 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
     @EventBusSubscriber(modid="yuanxian",bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Registration {
         private Registration() { }
-        @SubscribeEvent public static void screens(RegisterMenuScreensEvent event){event.register(CommerceMenus.SHOP.get(),CommerceScreen::new);event.register(CommerceMenus.ECONOMY.get(),EconomyScreen::new);}
+        @SubscribeEvent
+        public static void screens(RegisterMenuScreensEvent event) {
+            event.register(CommerceMenus.SHOP.get(), CommerceScreen::new);
+            event.<EconomyMenu, AbstractContainerScreen<EconomyMenu>>register(CommerceMenus.ECONOMY.get(),
+                    (menu, inventory, title) -> menu.auction()
+                            ? new TianhengAuctionScreen(menu, inventory, title)
+                            : new EconomyScreen(menu, inventory, title));
+        }
     }
 }
