@@ -43,6 +43,7 @@ public final class WorldSimPayloads {
     }
 
     public static void register(PayloadRegistrar registrar) {
+        com.example.myvillage.sim.runtime.economy.AuctionRosterPayload.register(registrar);
         registrar.playToServer(com.example.myvillage.sim.runtime.economy.EconomyIntentPayload.TYPE,
                 com.example.myvillage.sim.runtime.economy.EconomyIntentPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> { if (context.player() instanceof ServerPlayer player

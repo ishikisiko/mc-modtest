@@ -75,6 +75,9 @@ public final class EconomyRuntime {
         return resolve(player, pos).filter(c -> c.linlang() == linlang && c.site().equals(site) && c.sect() == sect).isPresent();
     }
     public static void open(ServerPlayer player, BlockPos pos) {
+        open(player, pos, TianhengAuctions.DEFAULT_VIEW);
+    }
+    static void open(ServerPlayer player, BlockPos pos, long auctionView) {
         if (!player.serverLevel().isLoaded(pos)) return;
         if (player.serverLevel().getBlockState(pos).is(ModBlocks.JIANGHU_BOARD.get())) SettlementNoticeBoard.bindAt(player, pos);
         var context = resolve(player, pos).orElse(null);
@@ -94,10 +97,15 @@ public final class EconomyRuntime {
                 return;
             }
         } else if (context.sect() == AUCTION) {
-            var opening = TianhengAuctions.opening(player, context.site());
-            rows.addAll(opening.rows());
-            bidders = opening.bidders();
-            day = opening.run();
+            try {
+                var opening = TianhengAuctions.opening(player, context.site(), auctionView);
+                rows.addAll(opening.rows());
+                bidders = opening.bidders();
+                day = opening.run();
+            } catch (IllegalArgumentException unavailable) {
+                player.displayClientMessage(Component.literal("本城暂时无法准备拍卖清单。"), true);
+                return;
+            }
         } else if (context.linlang()) {
             if (sim.playerMember(owner).filter(m -> m.sectId() == context.sect()).isEmpty()) { player.displayClientMessage(Component.literal("琳琅阁只向本宗弟子开放。"), true); return; }
             for (var offer : sim.playerEconomyRules().linlang()) rows.add(new EconomyMenu.Row(offer.id(), offer.name(), offer.item(), offer.quantity(), offer.pillQuality(), offer.cost(),

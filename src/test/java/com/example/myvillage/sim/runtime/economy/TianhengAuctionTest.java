@@ -3,6 +3,7 @@ package com.example.myvillage.sim.runtime.economy;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +14,10 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.connection.ConnectionType;
+import io.netty.buffer.Unpooled;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,6 +28,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TianhengAuctionTest {
+    private static final String FIRST_CITY = "capital_donghuang";
+    private static final String SECOND_CITY = "capital_ximo";
+    private static final ResourceLocation WATER = ResourceLocation.parse("yuanxian:water_arts");
+
     @BeforeAll static void bootstrap() {
         if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         SharedConstants.tryDetectVersion();
@@ -32,6 +41,12 @@ class TianhengAuctionTest {
     private static TianhengAuctionData.Lot lot(int opening) {
         return new TianhengAuctionData.Lot(new TianhengMarkets.Goods("sample", "拍品", "测试", "metal",
                 new ItemStack(Items.IRON_INGOT, 2), opening));
+    }
+
+    private static List<TianhengMarkets.Goods> catalogue() {
+        return IntStream.range(0, TianhengMarkets.LOTS)
+                .mapToObj(i -> new TianhengMarkets.Goods("sample_" + i, "拍品 " + i, "测试", "metal",
+                        new ItemStack(Items.IRON_INGOT, i + 1), 91)).toList();
     }
 
     @Test void anOpeningBidAndSubsequentIncrementsUseTheAdvertisedPrice() {
@@ -49,47 +64,52 @@ class TianhengAuctionTest {
         var data = new TianhengAuctionData();
         var winner = UUID.randomUUID();
         var outbid = UUID.randomUUID();
-        var lot = lot(91);
+        var runBefore = data.prepare(FIRST_CITY, 3, 0, winner, WATER, catalogue());
+        var bidder = new TianhengAuctionData.Bidder(17, "张石");
+        assertTrue(data.start(runBefore, 6, false, 1234, List.of(bidder)));
+        var lot = runBefore.lots.get(6);
         lot.player = winner;
         lot.price = 101;
         lot.lastBidAt = 1640;
-        var bidder = new TianhengAuctionData.Bidder(17, "张石", "metal");
-        data.runs.put("capital_donghuang", new TianhengAuctionData.Run(3, 1234, List.of(lot), List.of(bidder)));
-        data.receipt("capital_donghuang", outbid, true).refund = 91;
-        data.receipt("capital_ximo", winner, true).awards.add(new ItemStack(Items.GOLD_INGOT));
-        data.proceeds.put("capital_ximo", BigInteger.valueOf(94));
+        data.receipt(FIRST_CITY, outbid, true).refund = 91;
+        data.receipt(SECOND_CITY, winner, true).awards.add(new ItemStack(Items.GOLD_INGOT));
+        data.proceeds.put(SECOND_CITY, BigInteger.valueOf(94));
 
         var loaded = TianhengAuctionData.load(data.save(new CompoundTag(), RegistryAccess.EMPTY), RegistryAccess.EMPTY);
-        var run = loaded.runs.get("capital_donghuang");
-        assertEquals(3, run.day());
-        assertEquals(1234, run.start());
-        assertEquals(winner, run.lots().getFirst().player);
-        assertEquals(1640, run.lots().getFirst().lastBidAt);
-        assertFalse(run.lots().getFirst().settled);
-        assertEquals(111, TianhengAuctions.next(run.lots().getFirst()));
-        assertEquals(bidder, run.bidders().getFirst());
-        assertEquals(91, loaded.receipt("capital_donghuang", outbid, false).refund);
-        assertNull(loaded.receipt("capital_donghuang", winner, false));
-        assertTrue(loaded.receipt("capital_ximo", winner, false).awards.getFirst().is(Items.GOLD_INGOT));
-        assertEquals(BigInteger.valueOf(94), loaded.proceeds.get("capital_ximo"));
+        var run = loaded.running(FIRST_CITY);
+        assertSame(run, loaded.theme(winner));
+        assertEquals(WATER, run.school);
+        assertEquals(3, run.day);
+        assertEquals(1234, run.opensAt);
+        assertEquals(6, run.active);
+        assertEquals(8, run.lots.size());
+        assertEquals(winner, run.lots.get(6).player);
+        assertEquals(1640, run.lots.get(6).lastBidAt);
+        assertEquals(111, TianhengAuctions.next(run.lots.get(6)));
+        assertEquals(bidder, run.bidders.getFirst());
+        assertEquals(91, loaded.receipt(FIRST_CITY, outbid, false).refund);
+        assertNull(loaded.receipt(FIRST_CITY, winner, false));
+        assertTrue(loaded.receipt(SECOND_CITY, winner, false).awards.getFirst().is(Items.GOLD_INGOT));
+        assertEquals(BigInteger.valueOf(94), loaded.proceeds.get(SECOND_CITY));
     }
 
     @Test void anNpcBidAndTheLedgerAreWrittenToTheSameCheckpoint() {
         var saved = new WorldSimSavedData();
-        var lot = lot(91);
+        var run = saved.auctions().prepare(FIRST_CITY, 3, 0, null, null, catalogue());
+        var bidder = new TianhengAuctionData.Bidder(17, "张石");
+        assertTrue(saved.auctions().start(run, 0, true, 1000, List.of(bidder)));
+        var lot = run.lots.getFirst();
         lot.npc = 17;
         lot.price = 91;
         lot.lastBidAt = 1234;
-        var bidder = new TianhengAuctionData.Bidder(17, "张石", "metal");
-        saved.auctions().runs.put("capital_donghuang",
-                new TianhengAuctionData.Run(3, 1000, List.of(lot), List.of(bidder)));
         byte[] payload = {19, 1, 2};
         saved.attach(() -> new WorldSimSavedData.Snapshot("small", false, payload));
         var checkpoint = saved.save(new CompoundTag(), RegistryAccess.EMPTY);
         assertArrayEquals(payload, checkpoint.getByteArray("payload"));
         var active = TianhengAuctionData.load(checkpoint.getCompound("auctions"), RegistryAccess.EMPTY);
-        assertEquals(17, active.runs.get("capital_donghuang").lots().getFirst().npc);
-        assertEquals(91, active.runs.get("capital_donghuang").lots().getFirst().price);
+        assertTrue(active.running(FIRST_CITY).continuous);
+        assertEquals(17, active.running(FIRST_CITY).lots.getFirst().npc);
+        assertEquals(91, active.running(FIRST_CITY).lots.getFirst().price);
 
         lot.npc = 0;
         lot.price = 0;
@@ -101,6 +121,96 @@ class TianhengAuctionTest {
         assertEquals("yuanxian:sword", TianhengNpcBidders.schoolOf(book("gengjin_yinqi_fa")).orElseThrow().toString());
         assertEquals("yuanxian:water_arts", TianhengNpcBidders.schoolOf(book("qingxi_jue")).orElseThrow().toString());
         assertTrue(TianhengNpcBidders.schoolOf(book("basic_breathing")).isEmpty());
+    }
+
+    @Test void aThemeUsesOneSlotAcrossCitiesUntilTheNextMonth() {
+        var data = new TianhengAuctionData();
+        var owner = UUID.randomUUID();
+        var regular = data.prepare(FIRST_CITY, 3, 0, null, null, catalogue());
+        var special = data.prepare(FIRST_CITY, 3, 0, owner, WATER, catalogue());
+        var other = data.prepare(FIRST_CITY, 3, 0, UUID.randomUUID(), WATER, catalogue());
+        assertThrows(IllegalArgumentException.class, () -> data.prepare(SECOND_CITY, 15, 0, owner, WATER, catalogue()));
+        assertTrue(data.start(special, 6, false, 800, List.of()));
+        assertFalse(data.start(regular, 0, true, 800, List.of()));
+        assertFalse(data.start(other, 0, true, 800, List.of()));
+        special.lots.get(6).settled = true;
+        data.stop(special);
+        assertEquals(0, special.firstUnsettled());
+        assertFalse(data.start(special, 6, false, 900, List.of()));
+        assertTrue(data.start(special, 3, false, 900, List.of()));
+        data.stop(special);
+        var next = data.prepare(SECOND_CITY, 32, 1, owner, WATER, catalogue());
+        assertNotEquals(special.id, next.id);
+        assertNull(data.run(FIRST_CITY, special.id));
+        assertSame(regular, data.regular(FIRST_CITY));
+    }
+
+    @Test void skippingRequiresPresentPlayersToAgreeAndNoCurrentBidOrInterestedNpc() {
+        var data = new TianhengAuctionData();
+        var run = data.prepare(FIRST_CITY, 3, 0, null, null, catalogue());
+        var first = UUID.randomUUID();
+        var second = UUID.randomUUID();
+        var present = List.of(first, second);
+        assertTrue(data.start(run, 1, true, 800, List.of()));
+        run.passes.add(first);
+        assertFalse(run.canSkip(present, false));
+        run.passes.add(second);
+        assertFalse(run.canSkip(present, true));
+        assertFalse(run.canSkip(List.of(), false));
+        assertTrue(run.canSkip(present, false));
+        run.lots.get(1).price = 91;
+        assertFalse(run.canSkip(present, false));
+        run.select(2, 1000, List.of());
+        assertFalse(run.canSkip(present, false));
+    }
+
+    @Test void ordinaryArtsRotateAcrossSchoolsAndThemesFilterAllManuals() throws Exception {
+        var manuals = new java.util.ArrayList<TianhengMarkets.Manual>();
+        try (var paths = Files.list(Path.of("src/main/resources/data/yuanxian/yuanxian/technique"))) {
+            for (Path path : paths.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+                String id = path.getFileName().toString().replace(".json", "");
+                var definition = book(id);
+                definition.requirements().minimumRealm().ifPresent(realm -> manuals.add(new TianhengMarkets.Manual(
+                        ResourceLocation.fromNamespaceAndPath("yuanxian", id), definition, realm)));
+            }
+        }
+        var bands = TianhengMarkets.rules().bands();
+        var gold = bands.get("golden_core");
+        var ordinary = TianhengMarkets.auctionManuals(manuals, "golden_core", gold, null);
+        var first = TianhengMarkets.selectManuals(ordinary, 42, 0, false);
+        var second = TianhengMarkets.selectManuals(ordinary, 42, 1, false);
+        assertEquals(6, first.size());
+        assertTrue(first.subList(0, 4).stream().allMatch(TianhengMarkets.Manual::art));
+        assertEquals(8, java.util.stream.Stream.concat(first.stream().limit(4), second.stream().limit(4))
+                .map(TianhengMarkets.Manual::school).distinct().count());
+        assertTrue(first.subList(4, 6).stream().noneMatch(TianhengMarkets.Manual::art));
+        var themed = TianhengMarkets.auctionManuals(manuals, "golden_core", gold, WATER);
+        assertFalse(themed.isEmpty());
+        assertTrue(themed.stream().allMatch(m -> WATER.equals(m.school())));
+        assertTrue(themed.stream().anyMatch(m -> m.definition().grade() <= gold.shopGrade()));
+        var zhongzhou = TianhengMarkets.auctionManuals(manuals, "spirit_transformation", bands.get("spirit_transformation"), WATER);
+        assertTrue(zhongzhou.stream().noneMatch(m -> m.id().getPath().equals("cangyu_chencheng")));
+        for (var band : bands.values()) {
+            assertEquals(8, java.util.stream.Stream.concat(band.herbs().stream(), band.metals().stream()).distinct().count());
+        }
+    }
+
+    @Test void intentOperationsAndRosterRoundTripThroughTheNetworkCodec() {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        try {
+            for (int operation : List.of(EconomyIntentPayload.DEFAULT, EconomyIntentPayload.ONLY_LOT, EconomyIntentPayload.PASS)) {
+                var intent = new EconomyIntentPayload(9, -1234L, 4, 7, 0, operation);
+                EconomyIntentPayload.STREAM_CODEC.encode(buf, intent);
+                assertEquals(intent, EconomyIntentPayload.STREAM_CODEC.decode(buf));
+            }
+            var roster = new AuctionRosterPayload(9, -1234L, List.of("张石", "刘笙"));
+            AuctionRosterPayload.STREAM_CODEC.encode(buf, roster);
+            assertEquals(roster, AuctionRosterPayload.STREAM_CODEC.decode(buf));
+            assertThrows(IllegalArgumentException.class, () -> new EconomyIntentPayload(9, 0, 4, 48, 0, 0));
+            assertThrows(IllegalArgumentException.class, () -> new EconomyIntentPayload(9, 0, 4, 7, 0, 3));
+        } finally {
+            buf.release();
+        }
     }
 
     private static TechniqueDefinition book(String id) throws Exception {

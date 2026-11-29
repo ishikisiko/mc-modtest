@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "regions": {
     "donghuang": "qi_refining",
     "lingyue": "foundation_establishment",
@@ -11,11 +11,91 @@
     "zhongzhou": "spirit_transformation"
   },
   "realms": {
-    "qi_refining":              {"shop_grade": 1, "fallback_price": 8, "herb": "yuanxian:calm_lotus", "ore": "yuanxian:xuantie_ore", "material_price": 12},
-    "foundation_establishment": {"shop_grade": 2, "fallback_price": 48, "herb": "yuanxian:lantern_spore", "ore": "yuanxian:redplate_scale", "material_price": 36},
-    "golden_core":              {"shop_grade": 3, "fallback_price": 160, "herb": "yuanxian:formula_buji_high", "ore": "yuanxian:frost_plume", "material_price": 90},
-    "nascent_soul":             {"shop_grade": 3, "fallback_price": 480, "herb": "yuanxian:formula_ningying", "ore": "yuanxian:frost_plume", "material_price": 160},
-    "spirit_transformation":   {"shop_grade": 3, "fallback_price": 1600, "herb": "yuanxian:five_color_golden_lotus", "ore": "yuanxian:redplate_scale", "material_price": 420}
+    "qi_refining": {
+      "shop_grade": 1,
+      "fallback_price": 8,
+      "material_price": 12,
+      "herbs": [
+        "yuanxian:calm_lotus",
+        "yuanxian:spirit_leaf",
+        "yuanxian:dew_blossom",
+        "yuanxian:sunroot"
+      ],
+      "metals": [
+        "yuanxian:xuantie_ore",
+        "yuanxian:beast_bone_qi_refining_uncommon",
+        "yuanxian:beast_hide_qi_refining_uncommon",
+        "yuanxian:beast_hide_qi_refining_rare"
+      ]
+    },
+    "foundation_establishment": {
+      "shop_grade": 2,
+      "fallback_price": 48,
+      "material_price": 36,
+      "herbs": [
+        "yuanxian:lantern_spore",
+        "yuanxian:cloud_fungus",
+        "yuanxian:blood_berry",
+        "yuanxian:calm_lotus"
+      ],
+      "metals": [
+        "yuanxian:redplate_scale",
+        "yuanxian:beast_bone_foundation_establishment_uncommon",
+        "yuanxian:beast_hide_foundation_establishment_uncommon",
+        "yuanxian:beast_hide_foundation_establishment_rare"
+      ]
+    },
+    "golden_core": {
+      "shop_grade": 3,
+      "fallback_price": 160,
+      "material_price": 90,
+      "herbs": [
+        "yuanxian:formula_buji_high",
+        "yuanxian:red_furnace_vine",
+        "yuanxian:cloud_fungus",
+        "yuanxian:formula_huiling_2"
+      ],
+      "metals": [
+        "yuanxian:frost_plume",
+        "yuanxian:beast_bone_golden_core_uncommon",
+        "yuanxian:beast_hide_golden_core_uncommon",
+        "yuanxian:beast_hide_golden_core_rare"
+      ]
+    },
+    "nascent_soul": {
+      "shop_grade": 3,
+      "fallback_price": 480,
+      "material_price": 160,
+      "herbs": [
+        "yuanxian:formula_ningying",
+        "yuanxian:formula_xuying",
+        "yuanxian:star_dew_grass",
+        "yuanxian:red_furnace_vine"
+      ],
+      "metals": [
+        "yuanxian:frost_plume",
+        "yuanxian:beast_bone_nascent_soul_uncommon",
+        "yuanxian:beast_hide_nascent_soul_uncommon",
+        "yuanxian:beast_hide_nascent_soul_rare"
+      ]
+    },
+    "spirit_transformation": {
+      "shop_grade": 3,
+      "fallback_price": 1600,
+      "material_price": 420,
+      "herbs": [
+        "yuanxian:five_color_golden_lotus",
+        "yuanxian:star_dew_grass",
+        "yuanxian:formula_ningying",
+        "yuanxian:formula_yangyuan_3"
+      ],
+      "metals": [
+        "yuanxian:redplate_scale",
+        "yuanxian:beast_bone_spirit_transformation_uncommon",
+        "yuanxian:beast_hide_spirit_transformation_uncommon",
+        "yuanxian:beast_hide_spirit_transformation_rare"
+      ]
+    }
   },
   "shelf_per_realm": 6,
   "preview_seconds": 15,

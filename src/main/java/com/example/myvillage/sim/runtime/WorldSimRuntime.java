@@ -114,9 +114,9 @@ public final class WorldSimRuntime {
         saved = WorldSimSavedData.get(overworld);
         int daysPerYear = CultivationServerConfig.scale().daysPerYear();
         WorldSim sim;
-        if (saved.newerFormat()) {
-            deactivate("the save was written by a newer version (format " + saved.format() + ")");
-            LOGGER.error("World sim inactive this session: {} is in wrapper format {}, newer than {}; "
+        if (saved.unsupportedFormat()) {
+            deactivate("the save uses an unsupported wrapper format (" + saved.format() + ")");
+            LOGGER.error("World sim inactive this session: {} is in unsupported wrapper format {} (current {}); "
                     + "the save is left untouched", WorldSimSavedData.DATA_NAME, saved.format(), WorldSimSavedData.FORMAT);
             saved = null;
             return;

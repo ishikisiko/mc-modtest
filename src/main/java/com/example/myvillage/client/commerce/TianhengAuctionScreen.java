@@ -5,6 +5,7 @@ import static com.example.myvillage.client.cultivation.panel.CultivationInkTheme
 import static com.example.myvillage.client.cultivation.panel.CultivationInkTheme.MUTED;
 import static com.example.myvillage.client.cultivation.panel.CultivationInkTheme.RED;
 import static com.example.myvillage.client.cultivation.panel.CultivationInkTheme.RULE;
+import static com.example.myvillage.sim.runtime.economy.TianhengAuctions.*;
 
 import com.example.myvillage.client.cultivation.panel.CultivationInkTheme;
 import com.example.myvillage.client.cultivation.panel.PanelButton;
@@ -12,7 +13,7 @@ import com.example.myvillage.client.cultivation.panel.PanelFonts;
 import com.example.myvillage.sim.runtime.commerce.CommerceInventory;
 import com.example.myvillage.sim.runtime.economy.EconomyIntentPayload;
 import com.example.myvillage.sim.runtime.economy.EconomyMenu;
-import com.example.myvillage.sim.runtime.economy.TianhengAuctions;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,184 +26,321 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
     private static final int MARGIN = 12;
-    private static final int AUCTION_RIGHT = 183;
-    private static final int LIST_X = 197;
-    private static final int LIST_Y = 64;
-    private static final int ROW_HEIGHT = 26;
-    private static final int FOOTER_HEIGHT = 33;
+    private static final int DIVIDER = 150;
+    private static final int LIST_X = 157;
+    private static final int LIST_Y = 70;
+    private static final int ROW_HEIGHT = 17;
+    private static final int FOOTER_Y = 209;
+    private static final int SCHOOLS_PER_PAGE = 12;
+    private static final Tooltip PASS_RULE = Tooltip.create(Component.literal(
+            "同场玩家都请求跳过，且受邀修士无意出价时，本件才会跳过。"));
 
-    private final boolean opening;
-    private final int claimRow;
+    private final int openRow, claimRow, regularRow, themeRow, activeRow;
+    private final List<Integer> options = new ArrayList<>();
     private final List<ItemStack> icons;
-    private PanelButton bid;
-    private PanelButton claim;
+    private final List<PanelButton> schoolButtons = new ArrayList<>();
+    private PanelButton main, pass, startAll, claim, regular, theme, active, choose, previous, next;
     private int pending = -1;
-    private int featuredLot = -1;
-    private int displayedBid;
+    private int selected = -1;
+    private int featured = -1;
+    private int schoolPage;
+    private int school = -1;
+    private boolean choosing;
 
     TianhengAuctionScreen(EconomyMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        opening = menu.rows.getFirst().id().equals(TianhengAuctions.OPEN);
-        claimRow = menu.rows.size() - 1;
-        imageWidth = opening ? 272 : 312;
-        imageHeight = opening ? 143 : 184;
-        icons = menu.rows.stream().map(row -> row.item().equals("minecraft:air")
-                ? ItemStack.EMPTY : new ItemStack(CommerceInventory.item(row.item()))).toList();
+        openRow = row(OPEN);
+        claimRow = row(CLAIM);
+        regularRow = row(REGULAR);
+        themeRow = row(THEME);
+        activeRow = row(ACTIVE);
+        for (int i = 0; i < menu.rows.size(); i++) {
+            if (menu.rows.get(i).id().startsWith(SCHOOL_PREFIX)) options.add(i);
+        }
+        icons = menu.rows.subList(0, openRow).stream().map(row -> new ItemStack(CommerceInventory.item(row.item()))).toList();
+        imageWidth = 316;
+        imageHeight = 233;
+    }
+
+    private int row(String id) {
+        for (int i = 0; i < menu.rows.size(); i++) if (menu.rows.get(i).id().equals(id)) return i;
+        throw new IllegalArgumentException("缺少拍卖菜单选项 " + id);
     }
 
     @Override
     protected void init() {
         super.init();
-        int bidX = opening ? (imageWidth - 106) / 2 : MARGIN;
-        int bidY = opening ? 78 : 122;
-        bid = addRenderableWidget(new PanelButton(PanelButton.Style.ACTION, JADE,
-                leftPos + bidX, topPos + bidY, 106, 20, Component.empty(),
-                button -> send(opening ? 0 : featuredLot, displayedBid)));
-        bid.setInk(true);
-        bid.setPrimary(true);
+        button(PanelButton.Style.NAV, imageWidth - MARGIN - 29, 8, 29, 17, "关闭", b -> onClose());
+        regular = button(PanelButton.Style.NAV, MARGIN, 30, 50, 17, "普通场", b -> navigateRegular());
+        theme = button(PanelButton.Style.NAV, 65, 30, 82, 17, "流派专场", b -> navigateTheme());
+        active = button(PanelButton.Style.NAV, 150, 30, 76, 17, "正在拍卖", b -> send(activeRow));
 
-        claim = addRenderableWidget(new PanelButton(PanelButton.Style.ACTION, JADE,
-                leftPos + imageWidth - MARGIN - 86, topPos + imageHeight - 26, 86, 17,
-                Component.literal("领取拍卖款物"), button -> send(claimRow, 0)));
-        claim.setInk(true);
-        claim.setTooltip(Tooltip.create(Component.literal("先领取退回的灵石，再逐件领取成交拍品。")));
+        main = button(PanelButton.Style.ACTION, MARGIN, 158, DIVIDER - MARGIN - 8, 21, "只拍这件", b -> actOnLot());
+        main.setPrimary(true);
+        pass = button(PanelButton.Style.ACTION, MARGIN, 183, DIVIDER - MARGIN - 8, 18, "跳过本件", b -> {
+            send(featured, 0, EconomyIntentPayload.PASS);
+            selected = -1;
+        });
+        pass.setTooltip(PASS_RULE);
+        startAll = button(PanelButton.Style.ACTION, MARGIN, 183, DIVIDER - MARGIN - 8, 18, "按顺序开拍", b -> {
+            send(openRow);
+            selected = -1;
+        });
 
-        var close = addRenderableWidget(new PanelButton(PanelButton.Style.NAV, JADE,
-                leftPos + imageWidth - MARGIN - 26, topPos + 9, 26, 16,
-                Component.literal("关闭"), button -> onClose()));
-        close.setInk(true);
-        refresh();
-    }
-
-    private void send(int row, int quote) {
-        int sequence = menu.sequence();
-        if (row < 0 || row >= menu.rows.size() || pending == sequence) return;
-        pending = sequence;
-        PacketDistributor.sendToServer(new EconomyIntentPayload(menu.containerId, menu.token, sequence, row, quote));
-        refresh();
-    }
-
-    private int firstUnfinishedLot() {
-        for (int i = 0; i < claimRow; i++) {
-            int state = menu.auctionQuote(i).state();
-            if (state != TianhengAuctions.SOLD && state != TianhengAuctions.PASSED) return i;
+        schoolButtons.clear();
+        for (int i = 0; i < SCHOOLS_PER_PAGE; i++) {
+            int index = i;
+            schoolButtons.add(button(PanelButton.Style.ACTION, MARGIN + i % 3 * 99, 93 + i / 3 * 21, 93, 18,
+                    "", b -> {
+                        school = options.get(schoolPage * SCHOOLS_PER_PAGE + index);
+                        refresh();
+                    }));
         }
-        return -1;
+        choose = button(PanelButton.Style.ACTION, imageWidth - MARGIN - 98, 183, 98, 18,
+                "选定并预览", b -> send(school));
+        choose.setPrimary(true);
+        previous = button(PanelButton.Style.NAV, MARGIN, 183, 48, 18, "上一页", b -> schoolPage--);
+        next = button(PanelButton.Style.NAV, MARGIN + 50, 183, 48, 18, "下一页", b -> schoolPage++);
+
+        claim = button(PanelButton.Style.ACTION, imageWidth - MARGIN - 85, 213, 85, 17,
+                "领取拍卖款物", b -> send(claimRow));
+        claim.setTooltip(Tooltip.create(Component.literal(menu.rows.get(claimRow).detail())));
+        refresh();
+    }
+
+    private PanelButton button(PanelButton.Style style, int x, int y, int w, int h, String label,
+                               net.minecraft.client.gui.components.Button.OnPress action) {
+        var button = addRenderableWidget(new PanelButton(style, JADE, leftPos + x, topPos + y, w, h,
+                Component.literal(label), action));
+        button.setInk(true);
+        return button;
+    }
+
+    private void navigateRegular() {
+        if (menu.auctionQuote(regularRow).state() == STARTABLE) send(regularRow);
+        else choosing = false;
+    }
+
+    private void navigateTheme() {
+        int state = menu.auctionQuote(themeRow).state();
+        if (state == RESUME_THEME) send(themeRow);
+        else if (state == PICK_THEME && !options.isEmpty()) {
+            choosing = !choosing;
+            if (choosing) {
+                school = -1;
+                schoolPage = 0;
+            }
+        }
+    }
+
+    private void actOnLot() {
+        var quote = menu.auctionQuote(featured);
+        if (quote.state() == LIVE) send(featured, quote.next(), EconomyIntentPayload.DEFAULT);
+        if (quote.state() == STARTABLE) send(featured, 0, EconomyIntentPayload.ONLY_LOT);
+    }
+
+    private void send(int index) { send(index, 0, EconomyIntentPayload.DEFAULT); }
+
+    private void send(int index, int quote, int operation) {
+        int sequence = menu.sequence();
+        if (index < 0 || index >= menu.rows.size() || pending == sequence) return;
+        pending = sequence;
+        PacketDistributor.sendToServer(new EconomyIntentPayload(menu.containerId, menu.token, sequence, index, quote, operation));
+        refresh();
+    }
+
+    private int featuredLot() {
+        if (selected >= 0) return selected;
+        int first = -1;
+        for (int i = 0; i < openRow; i++) {
+            int state = menu.auctionQuote(i).state();
+            if (state == LIVE || state == PREVIEW) return i;
+            if (first < 0 && state != SOLD && state != SKIPPED && state != PASSED) first = i;
+        }
+        return first < 0 ? 0 : first;
     }
 
     private void refresh() {
         boolean ready = pending != menu.sequence();
-        claim.active = ready && menu.auctionQuote(claimRow).state() == TianhengAuctions.CLAIMABLE;
-        if (opening) {
-            displayedBid = 0;
-            bid.setMessage(Component.literal("开场"));
-            bid.active = ready && menu.auctionQuote(0).state() == TianhengAuctions.STARTABLE;
-            return;
+        int regularState = menu.auctionQuote(regularRow).state();
+        int themeState = menu.auctionQuote(themeRow).state();
+        if (themeState != PICK_THEME) choosing = false;
+        boolean ordinary = menu.rows.get(openRow).name().equals("普通场");
+        regular.setSelected(!choosing && ordinary);
+        regular.active = ready && (choosing || regularState == STARTABLE);
+        theme.setSelected(choosing || !ordinary);
+        theme.active = ready && (themeState == RESUME_THEME || themeState == PICK_THEME && !options.isEmpty());
+        if (themeState == THEME_ELSEWHERE && theme.getTooltip() == null) {
+            String detail = menu.rows.get(themeRow).detail();
+            theme.setTooltip(Tooltip.create(Component.literal(detail.isEmpty() ? "本月专场设在另一座城。" : detail)));
+        } else if (themeState != THEME_ELSEWHERE) theme.setTooltip(null);
+        active.visible = menu.auctionQuote(activeRow).state() == STARTABLE;
+        active.active = ready && active.visible;
+
+        featured = featuredLot();
+        var quote = menu.auctionQuote(featured);
+        boolean live = quote.state() == LIVE;
+        boolean targetable = quote.state() == STARTABLE;
+        main.visible = !choosing && (live || targetable);
+        main.setMessage(Component.literal(live ? quote.next() > 0 ? "出价 " + quote.next() : "已到报价上限" : "只拍这件"));
+        main.active = ready && (live ? quote.next() > 0 && quote.leader() != YOU : targetable);
+        pass.visible = !choosing && live && quote.price() == 0;
+        pass.setMessage(Component.literal(quote.passed() ? "已请求跳过" : "跳过本件"));
+        pass.active = ready && pass.visible && !quote.passed();
+        startAll.visible = !choosing && menu.auctionQuote(openRow).state() == STARTABLE;
+        startAll.active = ready && startAll.visible;
+        claim.active = ready && menu.auctionQuote(claimRow).state() == CLAIMABLE;
+
+        for (int i = 0; i < schoolButtons.size(); i++) {
+            var button = schoolButtons.get(i);
+            int index = schoolPage * SCHOOLS_PER_PAGE + i;
+            button.visible = choosing && index < options.size();
+            button.active = ready && button.visible;
+            if (button.visible) {
+                int row = options.get(index);
+                button.setSelected(row == school);
+                button.setMessage(Component.literal(menu.rows.get(row).name()));
+            }
         }
-        featuredLot = firstUnfinishedLot();
-        bid.visible = featuredLot >= 0;
-        bid.active = false;
-        if (featuredLot < 0) return;
-        var quote = menu.auctionQuote(featuredLot);
-        displayedBid = quote.next();
-        bid.setMessage(Component.literal(displayedBid > 0 ? "出价 " + displayedBid : "出价"));
-        bid.active = ready && quote.state() == TianhengAuctions.LIVE
-                && quote.leader() != TianhengAuctions.YOU && displayedBid > 0;
+        choose.visible = choosing;
+        choose.active = ready && choosing && school >= 0;
+        previous.visible = next.visible = choosing && options.size() > SCHOOLS_PER_PAGE;
+        previous.active = schoolPage > 0;
+        next.active = (schoolPage + 1) * SCHOOLS_PER_PAGE < options.size();
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float delta, int mouseX, int mouseY) {
         CultivationInkTheme.paper(g, leftPos, topPos, imageWidth, imageHeight);
-        CultivationInkTheme.title(g, PanelFonts.get(), title.getString(), leftPos + MARGIN, topPos + 12, imageWidth - 58);
-        if (!menu.bidders.isEmpty()) text(g, "受邀竞拍者  " + String.join("、", menu.bidders), MARGIN, 28, imageWidth - 24, MUTED);
-        rule(g, 38, MARGIN, imageWidth - MARGIN);
-        if (opening) {
-            CultivationInkTheme.centered(g, PanelFonts.get(), "本城每天可开一场，依次拍卖三件物品。",
-                    leftPos + MARGIN, topPos + 56, imageWidth - 24, false, INK);
+        CultivationInkTheme.title(g, PanelFonts.get(), title.getString(), leftPos + MARGIN, topPos + 10, imageWidth - 61);
+        rule(g, 51, MARGIN, imageWidth - MARGIN);
+        if (choosing) {
+            text(g, "选择本月专场的功法流派", MARGIN, 58, imageWidth - 24, INK);
+            text(g, "每人每修仙月可选一次，确认后在本城查看拍品。", MARGIN, 75, imageWidth - 24, MUTED);
         } else {
             drawFeatured(g);
-            drawList(g);
+            drawList(g, hoveredLot(mouseX, mouseY));
         }
         drawFooter(g);
     }
 
     private void drawFeatured(GuiGraphics g) {
-        if (featuredLot < 0) {
-            text(g, "本场已结束", MARGIN, 68, AUCTION_RIGHT - MARGIN, INK);
-            text(g, "明日可再开场。", MARGIN, 86, AUCTION_RIGHT - MARGIN, MUTED);
-            return;
-        }
-        var row = menu.rows.get(featuredLot);
-        var quote = menu.auctionQuote(featuredLot);
-        boolean live = quote.state() == TianhengAuctions.LIVE;
-        String timing = live ? "剩 " + quote.seconds() + " 秒" : quote.state() == TianhengAuctions.PREVIEW
-                ? quote.seconds() + " 秒后开拍" : "等待报价";
-        CultivationInkTheme.pair(g, PanelFonts.get(), live ? "正在拍卖" : "下一件拍品", timing,
-                leftPos + MARGIN, topPos + 49, AUCTION_RIGHT - MARGIN, live ? JADE : MUTED);
-
-        int iconX = leftPos + MARGIN, iconY = topPos + 66;
-        g.fill(iconX, iconY, iconX + 34, iconY + 34, 0x33BCB89E);
-        g.renderOutline(iconX, iconY, 34, 34, RULE);
+        var row = menu.rows.get(featured);
+        var quote = menu.auctionQuote(featured);
+        int width = DIVIDER - MARGIN - 8;
+        String catalogue = menu.rows.get(openRow).name();
+        text(g, catalogue.equals("普通场") ? "拍品详情" : catalogue, MARGIN, 57, width, INK);
+        String timing = switch (quote.state()) {
+            case LIVE -> "竞价剩 " + quote.seconds() + " 秒";
+            case PREVIEW -> quote.seconds() + " 秒后开拍";
+            case STARTABLE -> "选中拍品后可单件开拍";
+            case SOLD -> "已成交";
+            case SKIPPED -> "已跳过";
+            case PASSED -> "无人出价";
+            default -> "待拍";
+        };
+        text(g, timing, MARGIN, 72, width, quote.state() == LIVE ? JADE : MUTED);
+        text(g, row.name(), MARGIN, 88, width, INK);
+        int iconX = leftPos + MARGIN, iconY = topPos + 104;
+        g.fill(iconX, iconY, iconX + 32, iconY + 32, 0x33BCB89E);
+        g.renderOutline(iconX, iconY, 32, 32, RULE);
         g.pose().pushPose();
-        g.pose().translate(iconX + 1, iconY + 1, 0);
+        g.pose().translate(iconX, iconY, 0);
         g.pose().scale(2, 2, 1);
-        g.renderItem(icons.get(featuredLot), 0, 0);
+        g.renderItem(icons.get(featured), 0, 0);
         g.pose().popPose();
 
-        CultivationInkTheme.title(g, PanelFonts.get(), row.name(), leftPos + 53, topPos + 68, AUCTION_RIGHT - 53);
-        text(g, row.detail(), 53, 85, AUCTION_RIGHT - 53, MUTED);
-        String price = quote.price() == 0 ? "起拍 " + row.cost() : bidder(quote.leader()) + "出价 " + quote.price();
-        text(g, price, MARGIN, 106, AUCTION_RIGHT - MARGIN, INK);
+        var font = PanelFonts.get();
+        var details = font.split(CultivationInkTheme.book(row.detail()), width - 38);
+        for (int i = 0; i < Math.min(3, details.size()); i++) {
+            g.drawString(font, details.get(i), leftPos + 50, topPos + 106 + i * 11, MUTED, false);
+        }
+        String price = quote.price() == 0 ? "起拍 " + row.cost() : bidder(quote.leader()) + " " + quote.price();
+        text(g, price, MARGIN, 142, width, INK);
+        if (quote.state() == PREVIEW && !menu.bidders().isEmpty()) {
+            text(g, "受邀竞拍  " + String.join("、", menu.bidders()), MARGIN, 172, width, MUTED);
+        }
     }
 
-    private void drawList(GuiGraphics g) {
-        g.vLine(leftPos + 190, topPos + 47, topPos + 141, RULE);
-        text(g, "本场拍品", LIST_X, 49, imageWidth - LIST_X - MARGIN, INK);
-        for (int index = 0; index < claimRow; index++) {
+    private void drawList(GuiGraphics g, int hover) {
+        g.vLine(leftPos + DIVIDER, topPos + 55, topPos + 204, RULE);
+        text(g, "本场拍品（" + openRow + " 件）", LIST_X, 57, imageWidth - LIST_X - MARGIN, INK);
+        for (int index = 0; index < openRow; index++) {
             int y = LIST_Y + index * ROW_HEIGHT;
             var quote = menu.auctionQuote(index);
-            if (index == featuredLot) g.fill(leftPos + LIST_X - 3, topPos + y, leftPos + LIST_X - 1, topPos + y + 20, JADE);
-            g.renderItem(icons.get(index), leftPos + LIST_X + 1, topPos + y + 1);
-            text(g, menu.rows.get(index).name(), LIST_X + 22, y, imageWidth - LIST_X - 22 - MARGIN, INK);
-            String state = switch (quote.state()) {
-                case TianhengAuctions.PREVIEW -> quote.seconds() + " 秒后开拍";
-                case TianhengAuctions.LIVE -> "竞价中";
-                case TianhengAuctions.SOLD -> "成交 " + quote.price();
-                case TianhengAuctions.PASSED -> "流拍";
-                default -> "";
+            if (index == featured || index == hover) {
+                g.fill(leftPos + LIST_X, topPos + y, leftPos + imageWidth - MARGIN, topPos + y + 16, 0x307E9167);
+                if (index == featured) g.fill(leftPos + LIST_X, topPos + y, leftPos + LIST_X + 2, topPos + y + 16, JADE);
+            }
+            g.renderItem(icons.get(index), leftPos + LIST_X + 3, topPos + y);
+            String status = switch (quote.state()) {
+                case PREVIEW -> "即将开拍";
+                case LIVE -> "竞价中";
+                case SOLD -> "已成交";
+                case SKIPPED -> "已跳过";
+                case PASSED -> "流拍";
+                default -> Integer.toString(menu.rows.get(index).cost());
             };
-            text(g, state, LIST_X + 22, y + 11, imageWidth - LIST_X - 22 - MARGIN, MUTED);
-            if (index + 1 < claimRow) rule(g, y + 23, LIST_X, imageWidth - MARGIN);
+            int end = imageWidth - MARGIN - 3;
+            int statusWidth = PanelFonts.get().width(status);
+            text(g, menu.rows.get(index).name(), LIST_X + 21, y + 3, end - statusWidth - LIST_X - 26, INK);
+            text(g, status, end - statusWidth, y + 3, statusWidth, quote.state() == LIVE ? JADE : MUTED);
+            if (index + 1 < openRow) rule(g, y + 16, LIST_X, imageWidth - MARGIN);
         }
     }
 
     private void drawFooter(GuiGraphics g) {
-        rule(g, imageHeight - FOOTER_HEIGHT, MARGIN, imageWidth - MARGIN);
+        rule(g, FOOTER_Y, MARGIN, imageWidth - MARGIN);
         String status = switch (menu.status()) {
             case "bid_placed" -> "已出价，灵石由拍卖厅保管。";
             case "claimed" -> "已领取。";
             case "inventory_full" -> "背包空间不足。";
             case "missing_items" -> "灵石不足。";
             case "not_ready" -> "当前没有待领款物。";
-            case "stale" -> "报价已变化，请查看当前拍品。";
+            case "stale" -> "拍卖状态已变化，请查看清单。";
             case "busy" -> "操作过快，请稍候。";
-            case "unavailable" -> "这场拍卖暂时无法办理。";
+            case "unavailable" -> "本城暂时无法办理。";
+            case "auction_in_progress" -> "本城正在举行另一场竞拍。";
+            case "pass_marked" -> menu.auctionQuote(featured).passed() ? "已请求跳过，等待同场买家。" : "";
+            case "lot_skipped" -> "上一件拍品已跳过。";
+            case "theme_used" -> "本月已经选过专场。";
             default -> "";
         };
-        int color = switch (menu.status()) {
-            case "ok" -> MUTED;
-            case "bid_placed", "claimed" -> JADE;
+        int color = status.isEmpty() ? MUTED : switch (menu.status()) {
+            case "ok", "auction_started" -> MUTED;
+            case "bid_placed", "claimed", "pass_marked", "lot_skipped" -> JADE;
             default -> RED;
         };
-        String footer = status.isEmpty() ? "报价以下品灵石计" : status;
-        text(g, footer, MARGIN, imageHeight - 21, imageWidth - 118, color);
+        if (status.isEmpty() && menu.auctionQuote(themeRow).state() == THEME_ELSEWHERE) {
+            status = menu.rows.get(themeRow).detail();
+        }
+        if (status.isEmpty()) status = "报价以下品灵石计";
+        text(g, status, MARGIN, 216, imageWidth - 113, color);
     }
 
     private String bidder(int leader) {
-        if (leader == TianhengAuctions.YOU) return "你";
-        if (leader == TianhengAuctions.OTHER_PLAYER) return "另一位修士";
-        int index = leader - TianhengAuctions.NPC;
-        return index >= 0 && index < menu.bidders.size() ? menu.bidders.get(index) : "";
+        if (leader == YOU) return "你的出价";
+        if (leader == OTHER_PLAYER) return "玩家出价";
+        int index = leader - NPC;
+        return index >= 0 && index < menu.bidders().size() ? menu.bidders().get(index) + "出价" : "修士出价";
+    }
+
+    private int hoveredLot(double mouseX, double mouseY) {
+        double y = mouseY - topPos - LIST_Y;
+        if (choosing || mouseX < leftPos + LIST_X || mouseX >= leftPos + imageWidth - MARGIN
+                || y < 0 || y >= openRow * ROW_HEIGHT) return -1;
+        return (int) y / ROW_HEIGHT;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int row = hoveredLot(mouseX, mouseY);
+        if (button == 0 && row >= 0) {
+            selected = row;
+            refresh();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private void text(GuiGraphics g, String text, int x, int y, int width, int color) {
@@ -214,16 +352,14 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {}
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) { }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         refresh();
         super.render(g, mouseX, mouseY, delta);
-        int y = mouseY - topPos - LIST_Y;
-        int index = y / ROW_HEIGHT;
-        if (!opening && mouseX >= leftPos + LIST_X && mouseX < leftPos + imageWidth - MARGIN
-                && y >= 0 && index < claimRow && y % ROW_HEIGHT < 22) {
+        int index = hoveredLot(mouseX, mouseY);
+        if (index >= 0) {
             var row = menu.rows.get(index);
             g.renderTooltip(PanelFonts.get(), List.of(CultivationInkTheme.book(row.name()),
                     CultivationInkTheme.book(row.detail())), Optional.empty(), mouseX, mouseY);

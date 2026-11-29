@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CommercePayloadTest {
     @Test void economyIntentPreservesEveryNonceBitAndContainsOnlyBoundedSelection() {
         for (long nonce : new long[]{0, Long.MIN_VALUE, Long.MAX_VALUE}) {
-            var intent = new com.example.myvillage.sim.runtime.economy.EconomyIntentPayload(255, nonce, 30_000, 31, 800_000);
+            var intent = new com.example.myvillage.sim.runtime.economy.EconomyIntentPayload(255, nonce, 30_000, 47, 800_000);
             var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
             try {
                 com.example.myvillage.sim.runtime.economy.EconomyIntentPayload.STREAM_CODEC.encode(buf, intent);
@@ -23,11 +23,14 @@ class CommercePayloadTest {
             } finally { buf.release(); }
         }
     }
-    @Test void economyIntentRejectsMalformedMenuSequenceSelectionAndQuoteDuringDecode() {
-        for (int[] values : new int[][]{{-1,0,0,0},{256,0,0,0},{1,-1,0,0},{1,30_001,0,0},{1,0,-1,0},{1,0,32,0},{1,0,0,-1},{1,0,0,20_000_001}}) {
+    @Test void economyIntentRejectsMalformedMenuSequenceSelectionQuoteAndOperationDuringDecode() {
+        for (int[] values : new int[][]{{-1,0,0,0,0},{256,0,0,0,0},{1,-1,0,0,0},{1,30_001,0,0,0},
+                {1,0,-1,0,0},{1,0,48,0,0},{1,0,0,-1,0},{1,0,0,20_000_001,0},{1,0,0,0,-1},{1,0,0,0,3}}) {
             var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
             try {
-                buf.writeVarInt(values[0]); buf.writeVarLong(0); buf.writeVarInt(values[1]); buf.writeVarInt(values[2]); buf.writeVarInt(values[3]);
+                buf.writeVarInt(values[0]);
+                buf.writeVarLong(0);
+                for (int i = 1; i < values.length; i++) buf.writeVarInt(values[i]);
                 assertThrows(IllegalArgumentException.class, () -> com.example.myvillage.sim.runtime.economy.EconomyIntentPayload.STREAM_CODEC.decode(buf));
             } finally { buf.release(); }
         }

@@ -21,7 +21,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class WorldSimSavedData extends SavedData {
     public static final String DATA_NAME = "yuanxian_world_sim";
     /** Version of this NBT wrapper (not of the core payload, which carries its own). */
-    public static final int FORMAT = 1;
+    public static final int FORMAT = 2;
 
     static final String FORMAT_TAG = "format";
     static final String TIER_TAG = "tier";
@@ -57,7 +57,7 @@ public final class WorldSimSavedData extends SavedData {
         this.payload = tag.contains(PAYLOAD_TAG, Tag.TAG_BYTE_ARRAY) ? tag.getByteArray(PAYLOAD_TAG) : null;
         this.loaded = tag.copy();
         this.auctionCheckpoint = tag.contains(AUCTIONS_TAG, Tag.TAG_COMPOUND) ? tag.getCompound(AUCTIONS_TAG) : null;
-        this.auctions = auctionCheckpoint == null || newerFormat() ? new TianhengAuctionData()
+        this.auctions = auctionCheckpoint == null || unsupportedFormat() ? new TianhengAuctionData()
                 : TianhengAuctionData.load(auctionCheckpoint, registries);
     }
 
@@ -84,6 +84,10 @@ public final class WorldSimSavedData extends SavedData {
 
     public boolean newerFormat() {
         return format > FORMAT;
+    }
+
+    public boolean unsupportedFormat() {
+        return newerFormat() || auctionCheckpoint != null && format != FORMAT;
     }
 
     public String tier() {

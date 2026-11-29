@@ -58,6 +58,19 @@ class WorldSimSavedDataTest {
     }
 
     @Test
+    void anOlderAuctionCheckpointIsLeftUntouched() {
+        var tag = new CompoundTag();
+        tag.putInt(WorldSimSavedData.FORMAT_TAG, 1);
+        tag.putByteArray(WorldSimSavedData.PAYLOAD_TAG, bytes("old-ledger"));
+        var auctions = new CompoundTag();
+        auctions.putInt("format", 2);
+        tag.put("auctions", auctions);
+        var loaded = WorldSimSavedData.load(tag, null);
+        assertTrue(loaded.unsupportedFormat());
+        assertEquals(tag, loaded.save(new CompoundTag(), null));
+    }
+
+    @Test
     void detachKeepsTheLastCheckpointNotTheHalfSettledState() {
         WorldSimSavedData data = new WorldSimSavedData();
         AtomicReference<byte[]> live = new AtomicReference<>(bytes("day-10"));

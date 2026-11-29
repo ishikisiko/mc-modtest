@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.171.2
+
+- 天衡殿开场前可查看八件拍品。可以按顺序开拍，也可以单独开拍选中的一件。未出价时，同场玩家可请求跳过。
+- 每位玩家每修仙月可在一座州城选择一次流派专场。专场的功法都属于选定流派，其他玩家可以加入已开始的拍卖。
+
 ## 0.171.1
 
 - 天衡殿 NPC 用个人或店铺实际持有的灵石出价。炼丹师可采购任一会炼的配方所需药材，修士按自己的流派选秘籍。被超价时退回冻结款，成交时交付拍品和货款。

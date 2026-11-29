@@ -17,7 +17,8 @@ public final class EconomyMenu extends AbstractContainerMenu {
     public record Row(String id, String name, String item, int count, int quality, int cost, String detail) {
         public Row { if (id.length() > 96 || name.length() > 96 || item.length() > 160 || detail.length() > 320 || count < 0 || count > 10000 || quality < 0 || quality > 4 || cost < 0) throw new IllegalArgumentException("兑换行越界"); }
     }
-    public static final List<String> STATUS = List.of("ok", "accepted", "completed", "exchanged", "not_member", "rank_too_low", "insufficient_contribution", "inventory_full", "missing_items", "task_active", "task_done_today", "not_ready", "wrong_board", "stale", "busy", "unavailable", "purchased", "bid_placed", "claimed");
+    public static final List<String> STATUS = List.of("ok", "accepted", "completed", "exchanged", "not_member", "rank_too_low", "insufficient_contribution", "inventory_full", "missing_items", "task_active", "task_done_today", "not_ready", "wrong_board", "stale", "busy", "unavailable", "purchased", "bid_placed", "claimed",
+            "auction_started", "auction_in_progress", "pass_marked", "lot_skipped", "theme_used");
     private final Inventory inventory;
     public final BlockPos pos;
     public final boolean linlang;
@@ -25,9 +26,9 @@ public final class EconomyMenu extends AbstractContainerMenu {
     public final int sectId;
     public final long day, token;
     public final List<Row> rows;
-    public final List<String> bidders;
+    private List<String> bidders;
     private static final int BASE_SLOTS = 9;
-    private static final int QUOTE_SLOTS = 7;
+    private static final int QUOTE_SLOTS = 8;
     private final ContainerData data;
     private int lastAction = Integer.MIN_VALUE;
     public EconomyMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -38,31 +39,44 @@ public final class EconomyMenu extends AbstractContainerMenu {
         this.inventory = inventory; this.pos = pos.immutable(); this.linlang = linlang; this.site = site; this.sectId = sectId; this.day = day; this.token = token; this.rows = List.copyOf(rows);
         if (rows.size() > MAX_ROWS || rows.isEmpty() || site.length() > 96 || day < 0) throw new IllegalArgumentException("兑换菜单无效");
         this.bidders = List.copyOf(bidders);
-        if (bidders.size() > 2 || auction() && rows.size() > 4) throw new IllegalArgumentException("拍卖菜单无效");
+        if (bidders.size() > 2) throw new IllegalArgumentException("拍卖菜单无效");
         data = new SimpleContainerData(BASE_SLOTS + (auction() ? QUOTE_SLOTS * rows.size() : 0));
         addDataSlots(data);
     }
     public boolean townStore() { return sectId == EconomyRuntime.TOWN_STORE; }
     public boolean auction() { return sectId == EconomyRuntime.AUCTION; }
+    public List<String> bidders() { return bidders; }
+
+    void receiveAuctionBidders(AuctionRosterPayload payload) {
+        if (auction() && payload.menuId() == containerId && payload.token() == token) bidders = payload.bidders();
+    }
 
     public TianhengAuctions.Quote auctionQuote(int row) {
         int base = BASE_SLOTS + row * QUOTE_SLOTS;
         return new TianhengAuctions.Quote(data.get(base), intAt(base + 1), intAt(base + 3),
-                data.get(base + 5), data.get(base + 6));
+                data.get(base + 5), data.get(base + 6), data.get(base + 7) == 1);
     }
 
     private int intAt(int slot) { return (data.get(slot) & 65535) | (data.get(slot + 1) & 65535) << 16; }
     private void putInt(int slot, int value) { data.set(slot, value & 65535); data.set(slot + 1, value >>> 16); }
 
     private void updateAuction(ServerPlayer player) {
+        var view = TianhengAuctions.view(player, site, day);
+        var names = TianhengAuctions.names(view.run());
+        if (!bidders.equals(names)) {
+            bidders = names;
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                    new AuctionRosterPayload(containerId, token, names));
+        }
         for (int i = 0; i < rows.size(); i++) {
-            var quote = TianhengAuctions.quote(player, site, day, rows.get(i).id());
+            var quote = view.quote(rows.get(i).id());
             int base = BASE_SLOTS + i * QUOTE_SLOTS;
             data.set(base, quote.state());
             putInt(base + 1, quote.price());
             putInt(base + 3, quote.next());
             data.set(base + 5, quote.seconds());
             data.set(base + 6, quote.leader());
+            data.set(base + 7, quote.passed() ? 1 : 0);
         }
     }
 
@@ -82,6 +96,7 @@ public final class EconomyMenu extends AbstractContainerMenu {
         if (sequence() >= 30000) { player.closeContainer(); return; }
         data.set(0, sequence() + 1);
         if (!stillValid(player)) { player.closeContainer(); return; }
+        if (!auction() && intent.operation() != EconomyIntentPayload.DEFAULT) { result("stale"); broadcastChanges(); return; }
         var sim = WorldSimRuntime.sim().orElseThrow();
         if ((long) player.tickCount - lastAction < sim.playerEconomyRules().actionIntervalTicks()) { result("busy"); broadcastChanges(); return; }
         lastAction = player.tickCount;
@@ -90,8 +105,8 @@ public final class EconomyMenu extends AbstractContainerMenu {
             if (townStore()) {
                 result(TianhengMarkets.buy(player, site, day, row));
             } else if (auction()) {
-                String outcome = TianhengAuctions.act(player, site, day, row.id(), intent.quote());
-                if (outcome.equals("started")) { EconomyRuntime.open(player, pos); return; }
+                String outcome = TianhengAuctions.act(player, this, row.id(), intent);
+                if (player.containerMenu != this) return;
                 result(outcome);
             } else if (!linlang && row.id().startsWith("expedition/")) {
                 com.example.myvillage.quest.QuestRuntime.atBoard(player, pos, site, row.id().substring("expedition/".length()));
