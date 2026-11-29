@@ -767,6 +767,13 @@ tasks.register('verifyIngotBlockAssets', Exec) {
 }
 tasks.named('processResources') { dependsOn 'verifyIngotBlockAssets' }
 
+tasks.register('verifyTreasureChestAssets', Exec) {
+    workingDir = projectDir
+    executable = pythonExecutable.get()
+    args '-m', 'tools.gen_treasure_chests', '--check'
+}
+tasks.named('processResources') { dependsOn 'verifyTreasureChestAssets' }
+
 // 生成器完成后校验实际语言源，打包完成后严格核对JAR字节。
 def languageInputSnapshot = layout.buildDirectory.file('language-assets/before-generation.json')
 tasks.register('captureLanguageAssets', Exec) {

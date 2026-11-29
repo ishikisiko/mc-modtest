@@ -67,6 +67,19 @@ public final class ModBlocks {
                     .sound(SoundType.METAL).pushReaction(PushReaction.BLOCK)
                     .lightLevel(state -> state.getValue(BattleCacheBlock.LIT) ? 10 : 3));
 
+    public static final DeferredBlock<TreasureChestBlock> COMMON_TREASURE_CHEST = BLOCKS.registerBlock(
+            "common_treasure_chest", props -> new TreasureChestBlock(props, TreasureChestBlock.Tier.COMMON),
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(2.0F)
+                    .sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredBlock<TreasureChestBlock> RARE_TREASURE_CHEST = BLOCKS.registerBlock(
+            "rare_treasure_chest", props -> new TreasureChestBlock(props, TreasureChestBlock.Tier.RARE),
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).strength(2.0F)
+                    .sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredBlock<TreasureChestBlock> LEGENDARY_TREASURE_CHEST = BLOCKS.registerBlock(
+            "legendary_treasure_chest", props -> new TreasureChestBlock(props, TreasureChestBlock.Tier.LEGENDARY),
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(2.0F)
+                    .sound(SoundType.WOOD).noOcclusion());
+
     /** Summoned encounter anchor; only the consumable item creates initialized trials. */
     public static final DeferredBlock<BattleCacheBlock> DEMON_TRIAL_CORE = BLOCKS.registerBlock("demon_trial_core", BattleCacheBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000F).noOcclusion().noLootTable()

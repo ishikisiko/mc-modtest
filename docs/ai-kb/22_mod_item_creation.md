@@ -17,6 +17,8 @@ choose focused checks by impact, with separate owner visual/gameplay verdicts.
 独立装饰样品：[剑意灵台](../features/sword-qi-decoration.md)；资源归
 `tools/gen_sword_qi_decoration.py`，服务器方块状态控制开关，客户端只负责剑气表现。
 
+三档装饰宝箱可从「源仙」创造栏取得。铜箍木箱、青玉嵌匣和赤漆镇印匣使用各自的闭合模型，摆放时锁扣朝向玩家。方块无容器库存，挖下时掉落箱体本身。作者体块与贴图在 `blueprints/treasure_chests/`，由 `python3 -m tools.gen_treasure_chests` 导出模型和主体碰撞。
+
 0.103.1 的[符灯与晒布架](../features/street-furniture.md)由
 `blueprints/street_furniture/catalog.json` 和 `tools/street_furniture/generate.py` 维护。
 两类设施各自注册方块及物品，多格占用、碰撞与模型同源，根格拥有唯一掉落；旧城市保持原样。

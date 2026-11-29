@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.170.0
+
+- 「源仙」创造栏新增铜箍木箱、青玉嵌匣和赤漆镇印匣。三款采用各自的箱盖、锁扣和像素材质，可单格摆放，箱面朝向放置者。
+
 ## 0.169.0
 
 - 七州新增十八种行旅和观光小结构。新档采用 B 档沿路与野外分散选址，并为远离官道的结构另设名额。

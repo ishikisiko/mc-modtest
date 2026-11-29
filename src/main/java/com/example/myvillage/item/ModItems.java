@@ -241,6 +241,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> FOLDED_RIDGE_STONE = ITEMS.registerSimpleBlockItem(ModBlocks.FOLDED_RIDGE_STONE);
     public static final DeferredItem<BlockItem> RIDGE_LAMP_MOSS = ITEMS.registerSimpleBlockItem(ModBlocks.RIDGE_LAMP_MOSS);
     public static final DeferredItem<BlockItem> RIDGE_SCALE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.RIDGE_SCALE_FERN);
+    public static final DeferredItem<BlockItem> COMMON_TREASURE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.COMMON_TREASURE_CHEST);
+    public static final DeferredItem<BlockItem> RARE_TREASURE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.RARE_TREASURE_CHEST);
+    public static final DeferredItem<BlockItem> LEGENDARY_TREASURE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.LEGENDARY_TREASURE_CHEST);
 
     public static final DeferredItem<BlockItem> SPIRIT_SOIL = ITEMS.registerItem("spirit_soil",
             props -> new BlockItem(ModBlocks.SPIRIT_SOIL.get(), props));
@@ -520,6 +523,9 @@ public final class ModItems {
                         output.accept(LOW_STREET_LAMP_ITEM.get());
                         output.accept(com.example.myvillage.decoration.SwordQiDecorationContent.PEDESTAL.get());
                         output.accept(com.example.myvillage.decoration.DemonPactPillarContent.PILLAR.get());
+                        output.accept(COMMON_TREASURE_CHEST.get());
+                        output.accept(RARE_TREASURE_CHEST.get());
+                        output.accept(LEGENDARY_TREASURE_CHEST.get());
                         output.accept(DRYING_RACK_ITEM.get());
                         output.accept(CULTIVATION_HANDBOOK.get());
                         var aptitudeRules = com.example.myvillage.aptitude.AptitudeRules.get();

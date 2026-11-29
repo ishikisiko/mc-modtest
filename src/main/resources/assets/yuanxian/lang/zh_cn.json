@@ -5196,5 +5196,8 @@
   "item.yuanxian.pine_fox_resin_tail_fur": "松脂尾毛",
   "item.yuanxian.pine_fox_forked_smoke_down": "双尾烟绒",
   "block.yuanxian.road_grey_flagstone_stairs": "驿道青石板楼梯",
-  "block.yuanxian.road_grey_setts_stairs": "驿道青石砖楼梯"
+  "block.yuanxian.road_grey_setts_stairs": "驿道青石砖楼梯",
+  "block.yuanxian.common_treasure_chest": "铜箍木箱",
+  "block.yuanxian.rare_treasure_chest": "青玉嵌匣",
+  "block.yuanxian.legendary_treasure_chest": "赤漆镇印匣"
 }
