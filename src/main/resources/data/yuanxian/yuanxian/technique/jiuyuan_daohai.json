@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.jiuyuan_daohai",
+  "category": "active",
+  "grade": 4,
+  "elements": [
+    "yuanxian:water"
+  ],
+  "school": "yuanxian:water_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:spirit_transformation"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:jiuyuan_daohai",
+      "qi_cost": 96,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  },
+  "lineage": {
+    "previous": "yuanxian:shuiren_shu"
+  }
+}

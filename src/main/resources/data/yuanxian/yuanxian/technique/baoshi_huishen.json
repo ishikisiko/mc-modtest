@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.baoshi_huishen",
+  "category": "active",
+  "grade": 4,
+  "elements": [
+    "yuanxian:earth"
+  ],
+  "school": "yuanxian:earth_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:qi_refining"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:baoshi_huishen",
+      "qi_cost": 16,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  },
+  "lineage": {
+    "previous": "yuanxian:yandan_shu"
+  }
+}

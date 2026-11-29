@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.171.0
+
+- 炼气至化神共加入 132 招境界绝技，八条路线各有不同品级的秘籍。境界决定修习门槛，品级决定研读需要的进度和关窍。
+- 每招有独立动作和分阶段战场特效。支持第一人称、第三人称和旁观视角。施放时由服务器按时间、范围、倍率和各段目标数结算。
+- 在 H 菜单查看各段倍率并分配技能键。炼气秘籍可制作，筑基、金丹和元婴秘籍在对应地区天衡殿出售或竞拍，中州远征报酬可选化神秘籍。
+
 ## 0.170.0
 
 - 「源仙」创造栏新增铜箍木箱、青玉嵌匣和赤漆镇印匣。三款采用各自的箱盖、锁扣和像素材质，可单格摆放，箱面朝向放置者。

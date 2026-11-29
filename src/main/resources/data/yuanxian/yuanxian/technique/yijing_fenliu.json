@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.yijing_fenliu",
+  "category": "active",
+  "grade": 4,
+  "elements": [
+    "yuanxian:water"
+  ],
+  "school": "yuanxian:water_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:qi_refining"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:yijing_fenliu",
+      "qi_cost": 15,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  },
+  "lineage": {
+    "previous": "yuanxian:shuiren_shu"
+  }
+}

@@ -887,3 +887,18 @@ if (providers.gradleProperty('cultivatorHostilityEvidence').isPresent()) {
         doFirst { throw new GradleException('Hostility evidence classes must not be packaged; build without -PcultivatorHostilityEvidence') }
     }
 }
+
+// Five realms share their reviewed phase timings, damage windows, PAL poses and world meshes.
+def realmArtResources = layout.buildDirectory.dir('generated/realm_arts/resources')
+tasks.register('generateRealmArtAssets', Exec) {
+    workingDir projectDir
+    executable pythonExecutable.get()
+    args 'tools/realm_arts_runtime/generate.py', '--out', realmArtResources.get().asFile.absolutePath
+    inputs.files(fileTree('tools/realm_arts_runtime') { include '*.py', '*.cjs' },
+            fileTree('tools/realm_arts_preview') { include '*.py', '*.js', 'arts/*.txt' },
+            'tools/early_realm_arts/arts.json', 'tools/golden_core_arts/arts.json',
+            'tools/ascendant_arts/arts.json', 'tools/elemental_arts/arts.json')
+    outputs.dir(realmArtResources)
+}
+sourceSets.main.resources.srcDir(realmArtResources)
+tasks.named('processResources') { dependsOn 'generateRealmArtAssets' }

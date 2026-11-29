@@ -12,12 +12,12 @@
   "effects": {
     "active": {
       "skill": "yuanxian:yinman_shu",
-      "qi_cost": 8,
+      "qi_cost": 9,
       "slots": 1
     }
   },
   "study": {
-    "points": 600,
+    "points": 160,
     "gates": 0,
     "gate_stability_cost": 0
   },

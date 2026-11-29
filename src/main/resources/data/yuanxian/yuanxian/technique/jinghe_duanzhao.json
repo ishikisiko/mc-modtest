@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.jinghe_duanzhao",
+  "category": "active",
+  "grade": 3,
+  "elements": [
+    "yuanxian:metal"
+  ],
+  "school": "yuanxian:metal_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:spirit_transformation"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:jinghe_duanzhao",
+      "qi_cost": 82,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  },
+  "lineage": {
+    "previous": "yuanxian:jinmang_shu"
+  }
+}

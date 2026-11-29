@@ -62,7 +62,12 @@ def event_from(text):
     return event
 
 
-def catalogue():
+def registered_art(folder, art_id):
+    path = folder / f"{art_id}.json"
+    return path.is_file() and json.loads(path.read_text()).get("effects", {}).get("active", {}).get("skill") == f"yuanxian:{art_id}"
+
+
+def catalogue(allow_registered=False):
     baseline = existing_arts()
     elemental = json.loads((REPO / "tools/elemental_arts/arts.json").read_text())
     damage = load_damage(ROOT / "arts" / "damage.txt", elemental["rules"])
@@ -87,7 +92,8 @@ def catalogue():
                     raise ValueError(f"无效招式 ID 或品级：{header}")
                 used_ids.add(art_id)
                 if state == "new":
-                    if (technique_folder / f"{art_id}.json").exists():
+                    if ((technique_folder / f"{art_id}.json").exists()
+                            and not (allow_registered or registered_art(technique_folder, art_id))):
                         raise ValueError(f"新增招式 ID 已存在：{title}")
                 else:
                     known = baseline.get(art_id)

@@ -1,0 +1,25 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.qiyun_luozhen",
+  "category": "active",
+  "grade": 3,
+  "elements": [],
+  "school": "yuanxian:spear",
+  "requirements": {
+    "minimum_realm": "yuanxian:nascent_soul"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:qiyun_luozhen",
+      "qi_cost": 62,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  },
+  "lineage": {
+    "previous": "yuanxian:canglong_chushui"
+  }
+}

@@ -2,7 +2,6 @@ package com.example.myvillage.quest;
 
 import com.example.myvillage.command.ModCommands;
 import com.example.myvillage.combat.art.ArtDefinition;
-import com.example.myvillage.combat.art.AscendantArt;
 import com.example.myvillage.item.TechniqueManualItem;
 
 import com.example.myvillage.mixin.RealmServerAccess;
@@ -458,7 +457,7 @@ public final class QuestRuntime {
     private static void offerAscendantManuals(ServerPlayer p) {
         say(p, "请选择一本化神绝技秘籍，与本轮报酬一并领取。");
         var choices = ArtDefinition.all().stream()
-                .filter(art -> art.ascendant().filter(AscendantArt::spiritTransformation).isPresent()).toList();
+                .filter(art -> art.realmTimeline().filter(spec -> spec.realm() == 4).isPresent()).toList();
         for (int start = 0; start < choices.size(); start += 4) {
             var row = Component.empty();
             for (var art : choices.subList(start, Math.min(start + 4, choices.size()))) {
@@ -481,8 +480,8 @@ public final class QuestRuntime {
         }
         ItemStack manual = ItemStack.EMPTY;
         if (selected != null) {
-            if (!m.ascendantManual || ArtDefinition.find(selected).flatMap(ArtDefinition::ascendant)
-                    .filter(AscendantArt::spiritTransformation).isEmpty()) {
+            if (!m.ascendantManual || ArtDefinition.find(selected).flatMap(ArtDefinition::realmTimeline)
+                    .filter(spec -> spec.realm() == 4).isEmpty()) {
                 say(p, "此笔远征报酬无法领取这本秘籍。");
                 return;
             }

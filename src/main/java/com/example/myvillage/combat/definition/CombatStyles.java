@@ -1,5 +1,6 @@
 package com.example.myvillage.combat.definition;
 
+import com.example.myvillage.combat.art.RealmArtTimeline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -92,6 +93,12 @@ public final class CombatStyles {
                 current = bundled;
                 if (current == null) {
                     current = CombatDataLoader.load(CombatStyles::openClasspath);
+                    for (var art : RealmArtTimeline.all()) {
+                        MoveRef template = current.movesById.get(art.template());
+                        if (template == null || current.movesById.putIfAbsent(art.id(),
+                                new MoveRef(template.style(), template.index(), art.move(template.move()))) != null)
+                            throw new CombatDataException("realm_art_timelines.json", art.id().toString(), "Missing template or duplicate move");
+                    }
                     bundled = current;
                 }
             }

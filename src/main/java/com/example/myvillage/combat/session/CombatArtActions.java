@@ -61,6 +61,7 @@ public final class CombatArtActions {
         GoldenCoreActions.Cast goldenCast;
         EarlyRealmActions.Cast earlyCast;
         AscendantArts.Cast ascendantCast;
+        RealmArtCast realmCast;
         Entry(LivingEntity player,ArtDefinition art,CombatSession session,boolean paidArt) {
             this.heartContact = new CombatSession.HeartContact(art.id());
             this.art=art;this.held=player.getMainHandItem();this.slot=CombatCaster.slot(player);
@@ -136,6 +137,10 @@ public final class CombatArtActions {
         if (player instanceof com.example.myvillage.entity.npc.NpcEntity npc)
             com.example.myvillage.entity.npc.NpcSkillRuntime.cooldown(npc, art.id(), clock(player) + art.cooldownTicks());
         Entry e=new Entry(player,art,session,cost>0);ENTRIES.put(player.getUUID(),e);
+        if (art.realmTimeline().isPresent()) {
+            e.realmCast = new RealmArtCast(player, art, session, cost > 0);
+            e.lockAnchor = e.realmCast.start.origin();
+        }
         if (goldenAim != null) {
             e.goldenCast = new GoldenCoreActions.Cast(player, art, goldenAim, session, cost > 0);
             e.lockAnchor = goldenAim.anchor();
@@ -185,6 +190,7 @@ public final class CombatArtActions {
         if (e.earlyCast != null) e.earlyCast.revision = e.session.revision();
         if (e.ascendantCast != null) e.ascendantCast.revision = e.session.revision();
         send(player,e,CombatArtStatePayload.START,e.lockAnchor==null?player.position():e.lockAnchor);
+        if (e.realmCast != null) e.realmCast.begin();
         return start;
     }
     /** Recheck current registry facts and realm after reload/admin changes, not just learned IDs. */
@@ -215,6 +221,10 @@ public final class CombatArtActions {
     }
     static void resolve(LivingEntity player,CombatSession session,Optional<CombatHitResolver.StepSweep> step, int frame) {
         Entry e=ENTRIES.get(player.getUUID());if(e==null)return;
+        if (e.realmCast != null) {
+            if (e.realmCast.resolve(frame) && ENTRIES.get(player.getUUID()) == e) awardMastery(player, e);
+            return;
+        }
         if(e.art.family().equals("legacy"))return;
         if (e.goldenCast != null) {
             GoldenCoreActions.resolve(e.goldenCast, frame);
@@ -353,8 +363,24 @@ public final class CombatArtActions {
         EarlyRealmEffects.guard(event);
         AscendantWards.stance(event);
         LivingEntity player=event.getEntity();
-        Entry e=ENTRIES.get(player.getUUID());if(e==null)return;
-        e.guardedSource=null;
+        Entry e=ENTRIES.get(player.getUUID());
+        if (e != null) e.guardedSource = null;
+        if (!player.level().isClientSide() && player.isAlive()) {
+            for (Entry active : ENTRIES.values()) {
+                var cast = active.realmCast;
+                if (cast == null || !active.session.hasActiveAction() || cast.caster.level() != player.level()
+                        || !com.example.myvillage.combat.runtime.CombatActors.allied(cast.caster, player)) continue;
+                long tick = CombatCaster.level(player).getGameTime();
+                if (cast.guard(event, active.session.actionTick(tick))) {
+                    if (e != null && e.realmCast != null) {
+                        e.guardedTick = tick;
+                        e.guardedSource = event.getSource();
+                    }
+                    return;
+                }
+            }
+        }
+        if(e==null)return;
         if (!player.isAlive() || !valid(player) || !e.session.hasActiveAction()) return;
         int age=e.session.actionTick(CombatCaster.level(player).getGameTime());
         if (!ArtMath.guarding(e.phase,age,e.session.currentMove().activeStartTick(),e.art.guardReduction())) return;
@@ -368,6 +394,24 @@ public final class CombatArtActions {
         if (!ArtMath.inArc(delta.x,delta.z,e.session.facingYaw(),e.art.guardArc())) return;
         event.setAmount((float)(event.getAmount()*(1-e.art.guardReduction())));
         e.guardedSource=source;e.guardedTick=CombatCaster.level(player).getGameTime();
+    }
+
+    public static void realmProjectile(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow)
+                || arrow.level().isClientSide() || arrow.isRemoved()
+                || arrow instanceof net.minecraft.world.entity.projectile.ThrownTrident
+                || !(arrow.getOwner() instanceof LivingEntity attacker)
+                || arrow.getDeltaMovement().lengthSqr() < .01) return;
+        for (Entry entry : List.copyOf(ENTRIES.values())) {
+            var cast = entry.realmCast;
+            if (cast != null && entry.session.hasActiveAction() && cast.caster.level() == arrow.level()
+                    && cast.caster.distanceToSqr(arrow) < Math.pow(cast.spec.range() + 4, 2)
+                    && cast.projectile(arrow, attacker,
+                            entry.session.actionTick(CombatCaster.level(cast.caster).getGameTime()))) {
+                if (cast.hasDamage() && ENTRIES.get(cast.caster.getUUID()) == entry) awardMastery(cast.caster, entry);
+                return;
+            }
+        }
     }
 
     public static void guardRetreat(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {

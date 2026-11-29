@@ -141,8 +141,20 @@ final class TechniqueTiles {
         }
         ArtDefinition.find(id).ifPresent(art->{
             lines.add(Component.translatable("combat."+id.getNamespace()+".art."+id.getPath()+".description"));
+            art.realmTimeline().ifPresent(spec -> {
+                lines.add(Component.literal(spec.role() + "  全招最多 " + spec.targets() + " 敌，每敌最多 "
+                        + spec.perEnemy() + " 段"));
+                var byGroup = new java.util.LinkedHashMap<Integer, java.util.List<com.example.myvillage.combat.art.RealmArtTimeline.Strike>>();
+                for (var strike : spec.strikes()) byGroup.computeIfAbsent(strike.group(), ignored -> new ArrayList<>()).add(strike);
+                for (var strikes : byGroup.values()) {
+                    var strike = strikes.getFirst();
+                    String rate = scale(strike.base()) + (strike.peak() > 0 ? "／" + scale(strike.peak()) : "");
+                    lines.add(Component.literal(strike.label() + "  " + rate
+                            + (strikes.size() > 1 ? "，共 " + strikes.size() + " 段" : "")));
+                }
+            });
             art.realmRange().ifPresent(reach -> {
-                String range = "距离 " + String.format(Locale.ROOT, "%g", reach).replaceFirst("\\.?0+$", "") + " 格";
+                String range = "距离 " + String.format(Locale.ROOT, "%.1f", reach).replaceFirst("\\.0$", "") + " 格";
                 lines.add(Component.literal(range));
             });
             lines.add(Component.literal("灵力 "+art.qiCost()+" · 冷却 "+String.format(Locale.ROOT,"%.1f",art.cooldownTicks()/20.0)+" 秒"));
@@ -153,6 +165,10 @@ final class TechniqueTiles {
             lines.add(Component.literal("特性 · " + trait.label() + " · " + trait.role())
                     .append(Component.literal("　" + trait.description())));
         return lines;
+    }
+
+    private static String scale(int percentage) {
+        return java.math.BigDecimal.valueOf(percentage, 2).stripTrailingZeros().toPlainString() + "X";
     }
 
     private static void heartDetails(List<Component> lines, PanelContext c, TechniqueDefinition definition, HeartMethod heart) {

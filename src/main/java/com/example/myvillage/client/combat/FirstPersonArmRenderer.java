@@ -80,12 +80,16 @@ public final class FirstPersonArmRenderer {
                 || player.isScoping()) {
             return;
         }
-        Optional<FirstPersonSwing> swing = FirstPersonSwingResources.forStack(event.getItemStack())
+        var heldRig = FirstPersonSwingResources.forStack(event.getItemStack())
                 .map(FirstPersonSwingResources.WeaponRig::swing);
-        Optional<FirstPersonSwing.Pose> pose = FirstPersonWeaponAnimator.displayedPose(player, event.getPartialTick());
-        if (swing.isEmpty() || pose.isEmpty()) {
-            return;
-        }
+        var castingRig = heldRig.isEmpty() ? FirstPersonWeaponAnimator.castingArmRig() : Optional.<FirstPersonSwing>empty();
+        boolean spellHands = castingRig.isPresent();
+        var swing = heldRig.or(() -> castingRig);
+        Optional<FirstPersonSwing.Pose> pose = spellHands
+                ? swing.map(rig -> FirstPersonWeaponAnimator.INSTANCE.currentPose(player, event.getPartialTick(), rig))
+                : FirstPersonWeaponAnimator.displayedPose(player, event.getPartialTick());
+        if (swing.isEmpty() || pose.isEmpty()) return;
+        if (spellHands) event.setCanceled(true);
         Vector3f lag = lag(player, event.getPartialTick(), swing.get());
         HumanoidArm arm = player.getMainArm();
         FirstPersonArmIk.Solution solution = FirstPersonArmIk.solve(

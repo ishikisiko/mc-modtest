@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.cangyu_chencheng",
+  "category": "active",
+  "grade": 3,
+  "elements": [
+    "yuanxian:water"
+  ],
+  "school": "yuanxian:water_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:spirit_transformation"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:cangyu_chencheng",
+      "qi_cost": 84,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  },
+  "lineage": {
+    "previous": "yuanxian:shuiren_shu"
+  }
+}

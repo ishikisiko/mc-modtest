@@ -15,9 +15,9 @@
     }
   },
   "study": {
-    "points": 1800,
-    "gates": 0,
-    "gate_stability_cost": 0
+    "points": 12000,
+    "gates": 1,
+    "gate_stability_cost": 50
   },
   "lineage": {
     "previous": "yuanxian:canglong_chushui"

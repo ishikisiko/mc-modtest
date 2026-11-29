@@ -22,6 +22,7 @@ public final class AdvancedArtEvents {
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void damage(LivingIncomingDamageEvent event) { CombatArtActions.guard(event); }
     @SubscribeEvent public static void projectile(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event) {
+        CombatArtActions.realmProjectile(event);
         EarlyRealmEffects.projectile(event);
         AscendantFields.projectile(event);
     }

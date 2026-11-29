@@ -90,6 +90,20 @@ public class NpcModel<T extends NpcEntity> extends HierarchicalModel<T> {
     public void setupAnim(T npc, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         var combat = com.example.myvillage.client.combat.NpcCombatPresentation.pose(npc, ageInTicks - npc.tickCount);
+        if (combat != null) {
+            var pose = com.example.myvillage.client.combat.RealmArtPoses.at(combat.clip(), combat.ticks());
+            if (pose != null) {
+                rotate("root", pose.lean() * .25F, -pose.twist(), 0);
+                rotate("head", -pose.lean() * .3F, 0, 0);
+                rotate("arm_right", pose.right(), -pose.rightRoll() * .14F, -pose.rightRoll());
+                rotate("arm_left", pose.left(), -pose.leftRoll() * .14F, -pose.leftRoll());
+                rotate("forearm_right", -.13F * Math.abs(pose.right()), 0, 0);
+                rotate("forearm_left", -.13F * Math.abs(pose.left()), 0, 0);
+                rotate("leg_right", pose.rightLeg(), 0, 0);
+                rotate("leg_left", pose.leftLeg(), 0, 0);
+                return;
+            }
+        }
         if (combat != null && combatClips.containsKey(combat.clip())) {
             net.minecraft.client.animation.KeyframeAnimations.animate(this, combatClips.get(combat.clip()),
                     (long) (combat.ticks() * 50), 1, animationScratch);
@@ -118,5 +132,12 @@ public class NpcModel<T extends NpcEntity> extends HierarchicalModel<T> {
         lookBone.xRot += Mth.clamp(headPitch, -maxPitchDegrees, maxPitchDegrees) * Mth.DEG_TO_RAD;
         animate(npc.idleAnimationState(), idle, ageInTicks);
         animateWalk(walk, limbSwing, limbSwingAmount, walkRate, WALK_SCALE);
+    }
+    private void rotate(String bone, float pitch, float yaw, float roll) {
+        var part = bones.get(bone);
+        if (part == null) return;
+        part.xRot += pitch * Mth.DEG_TO_RAD;
+        part.yRot += yaw * Mth.DEG_TO_RAD;
+        part.zRot += roll * Mth.DEG_TO_RAD;
     }
 }

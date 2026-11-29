@@ -1,9 +1,6 @@
 package com.example.myvillage.sim.runtime.economy;
 
 import com.example.myvillage.combat.art.ArtDefinition;
-import com.example.myvillage.combat.art.AscendantArt;
-import com.example.myvillage.combat.art.EarlyRealmArt;
-import com.example.myvillage.combat.art.GoldenCoreArt;
 import com.example.myvillage.cultivation.data.ModCultivationRegistries;
 import com.example.myvillage.cultivation.data.TechniqueDefinition;
 import com.example.myvillage.cultivation.data.TechniqueEffects;
@@ -63,18 +60,15 @@ final class TianhengMarkets {
                 result.add(new Goods(BREATHING.toString(), NpcDialogueText.of(Component.translatable(definition.translationKey())),
                         "凡品 · 心法", "manual", new ItemStack(ModItems.BASIC_BREATHING_MANUAL.get()),
                         starter.price())));
-        var realmArts = ArtDefinition.all().stream().filter(ArtDefinition::usesServerParticleMarks)
+        var realmArts = ArtDefinition.all().stream().filter(art -> art.realmTimeline().isPresent())
                 .collect(java.util.stream.Collectors.toMap(ArtDefinition::id, art -> art));
         var regionalBand = rules().bands().get(ceiling);
         var regionalRealm = ResourceLocation.parse("yuanxian:" + ceiling);
         for (var manual : manuals) {
             var art = realmArts.get(manual.id());
             if (art == null || !manual.realm().equals(regionalRealm) || manual.definition().grade() > regionalBand.shopGrade()) continue;
-            boolean stocked = art.goldenCore().isPresent() && GoldenCoreArt.rules().shelfRegions().contains(region)
-                    || art.earlyRealm().filter(EarlyRealmArt::foundation).isPresent() && EarlyRealmArt.shelfRegions().contains(region)
-                    || art.ascendant().filter(spec -> !spec.spiritTransformation()).isPresent()
-                        && AscendantArt.shelfRegions().contains(region);
-            if (stocked) result.add(goods(registry, manual, price(manual, regionalBand)));
+            int tier = art.realmTimeline().orElseThrow().realm();
+            if (tier >= 1 && tier <= 3) result.add(goods(registry, manual, price(manual, regionalBand)));
         }
         int limit = realmOrder(registry, ResourceLocation.parse("yuanxian:" + ceiling));
         for (var band : rules().bands().entrySet()) {
@@ -84,7 +78,7 @@ final class TianhengMarkets {
                     && m.definition().grade() > 0 && m.definition().grade() <= band.getValue().shopGrade()).toList();
             if (pool.isEmpty()) continue;
             int offset = Math.floorMod(day + region.hashCode(), pool.size());
-            for (int i = 0; i < Math.min(rules().perRealm(), pool.size()); i++) {
+            for (int i = 0; i < Math.min(rules().perRealm(), pool.size()) && result.size() < EconomyMenu.MAX_ROWS; i++) {
                 var manual = pool.get((i + offset) % pool.size());
                 result.add(goods(registry, manual, price(manual, band.getValue())));
             }
@@ -111,8 +105,8 @@ final class TianhengMarkets {
         var realm = ResourceLocation.parse("yuanxian:" + ceiling);
         var eligible = catalogue(registry).stream().filter(manual -> manual.realm().equals(realm)
                 && manual.definition().grade() > band.shopGrade()
-                && ArtDefinition.find(manual.id()).flatMap(ArtDefinition::ascendant)
-                        .filter(AscendantArt::spiritTransformation).isEmpty()).toList();
+                && ArtDefinition.find(manual.id()).flatMap(ArtDefinition::realmTimeline)
+                        .filter(spec -> spec.realm() == 4).isEmpty()).toList();
         var lots = new ArrayList<Goods>();
         if (!eligible.isEmpty()) {
             var manual = eligible.get(random.nextInt(eligible.size()));
@@ -197,11 +191,13 @@ final class TianhengMarkets {
             int lot = json.get("lot_seconds").getAsInt();
             int step = json.get("bid_step_percent").getAsInt();
             int budget = json.get("npc_budget_percent").getAsInt();
-            long golden = ArtDefinition.all().stream().filter(art -> art.goldenCore().isPresent()).count();
-            long foundation = ArtDefinition.all().stream().filter(art -> art.earlyRealm().filter(EarlyRealmArt::foundation).isPresent()).count();
-            long nascent = ArtDefinition.all().stream().filter(art -> art.ascendant().filter(spec -> !spec.spiritTransformation()).isPresent()).count();
+            long dedicatedStock = com.example.myvillage.combat.art.RealmArtTimeline.all().stream()
+                    .filter(spec -> spec.realm() >= 1 && spec.realm() <= 3)
+                    .collect(java.util.stream.Collectors.groupingBy(
+                            com.example.myvillage.combat.art.RealmArtTimeline::realm, java.util.stream.Collectors.counting()))
+                    .values().stream().mapToLong(Long::longValue).max().orElse(0);
             if (bands.size() != 5 || regions.size() != 8 || perRealm < 1
-                    || 1 + bands.size() * perRealm + Math.max(nascent, Math.max(golden, foundation)) > EconomyMenu.MAX_ROWS
+                    || 1 + dedicatedStock > EconomyMenu.MAX_ROWS
                     || preview < 1 || preview > 60 || lot < 10 || lot > 180 || step < 1 || step > 100
                     || budget <= 100 || budget > 300) throw new IllegalArgumentException("天衡殿交易规则无效");
             return new Rules(Map.copyOf(regions), java.util.Collections.unmodifiableMap(bands),

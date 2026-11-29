@@ -1,5 +1,13 @@
 # Combat Data and Capture Tooling
 
+## 五境绝技（0.171.0）
+
+- 五境逐招数据位于 `tools/realm_arts_preview/arts/`。招式时间、形状、阶段效果和倍率上限从这里生成。运行 `python3 tools/realm_arts_runtime/generate.py --data` 更新秘籍、配方、语言和游戏指南，`--check` 检查它们。
+- `generateRealmArtAssets` 使用 Python 3 和 Node.js 从同一份设计导出 `realm_art_timelines.json`、PAL 动作、第一人称姿态和分段世界网格。Node.js 在构建时运行。网格进 JAR 后由客户端在玩家身边的实际世界坐标绘制。
+- `CombatArtActions` 在现有战斗会话校验、扣灵和冷却之后建立 `RealmArtCast`。服务器在每一段检查地形、敌友、目标数量和每敌段数。已有伤害系统负责属性、护甲和控制免疫。
+- H 菜单可以看每段倍率和人数上限。一个技能键只启动一次动作，后续攻击由该次动作自行推进。客户端按服务端的起手时间和碰撞回执播放动作及特效。
+- 快速回归使用 `./gradlew test --tests '*RealmArtTimelinesTest'`。实际游戏画面仍需客户端采集，收势、遮挡和密集战斗帧率应按不同机位验收。
+
 Current power-pool and sword-qi extension (0.46.0): see
 [45_spiritual_power_sword_qi.md](45_spiritual_power_sword_qi.md).
 

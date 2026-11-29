@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.jinzhong_feilian",
+  "category": "active",
+  "grade": 2,
+  "elements": [
+    "yuanxian:metal"
+  ],
+  "school": "yuanxian:metal_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:golden_core"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:jinzhong_feilian",
+      "qi_cost": 39,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 12000,
+    "gates": 1,
+    "gate_stability_cost": 50
+  },
+  "lineage": {
+    "previous": "yuanxian:jinmang_shu"
+  }
+}

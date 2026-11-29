@@ -1,0 +1,25 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.dilong_liezhen",
+  "category": "active",
+  "grade": 3,
+  "elements": [],
+  "school": "yuanxian:spear",
+  "requirements": {
+    "minimum_realm": "yuanxian:golden_core"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:dilong_liezhen",
+      "qi_cost": 43,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  },
+  "lineage": {
+    "previous": "yuanxian:canglong_chushui"
+  }
+}

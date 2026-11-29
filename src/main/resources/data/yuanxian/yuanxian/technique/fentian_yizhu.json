@@ -1,7 +1,7 @@
 {
   "translation_key": "cultivation.technique.yuanxian.fentian_yizhu",
   "category": "active",
-  "grade": 4,
+  "grade": 2,
   "elements": [
     "yuanxian:fire"
   ],
@@ -12,14 +12,14 @@
   "effects": {
     "active": {
       "skill": "yuanxian:fentian_yizhu",
-      "qi_cost": 88,
+      "qi_cost": 77,
       "slots": 1
     }
   },
   "study": {
-    "points": 16800,
-    "gates": 0,
-    "gate_stability_cost": 0
+    "points": 12000,
+    "gates": 1,
+    "gate_stability_cost": 50
   },
   "lineage": {
     "previous": "yuanxian:linghuo_shu"

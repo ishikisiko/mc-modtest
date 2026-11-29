@@ -20,6 +20,7 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
     public ArtDefinition { phases = List.copyOf(phases); }
     /** The locked sword timeline is shared by server resolution and client animation. */
     public AttackMoveDefinition move(int phase, double scale) {
+        if (realmTimeline().isPresent()) return CombatStyles.bundled().move(id).orElseThrow().move();
         var base = phases.get(phase).move(CombatStyles.bundled(), scale);
         if (family.equals("legacy")) return new AttackMoveDefinition(base.id(),base.displayKey(),base.kind(),
                 base.totalTicks(),base.activeStartTick(),base.activeEndTick(),base.damageMultiplier(),base.maximumTargets(),base.range(),
@@ -30,13 +31,14 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
         return elemental.map(e -> e.move(base)).orElseGet(() -> lock.map(l -> l.move(base)).orElse(base));
     }
     public Optional<com.example.myvillage.stats.DamageType> elementType() {
-        return elemental.map(ElementalSpell::element).or(() -> goldenCore.flatMap(GoldenCoreArt::element))
+        return realmTimeline().flatMap(RealmArtTimeline::element).or(() -> elemental.map(ElementalSpell::element)).or(() -> goldenCore.flatMap(GoldenCoreArt::element))
                 .or(() -> earlyRealm.flatMap(EarlyRealmArt::element)).or(() -> ascendant.flatMap(AscendantArt::element));
     }
     public boolean usesServerParticleMarks() { return goldenCore.isPresent() || earlyRealm.isPresent() || ascendant.isPresent(); }
+    public Optional<RealmArtTimeline> realmTimeline() { return RealmArtTimeline.find(id); }
     public Optional<Double> realmRange() {
-        return goldenCore.map(GoldenCoreArt::range).or(() -> earlyRealm.map(EarlyRealmArt::range))
-                .or(() -> ascendant.map(spec -> spec.geometry().range()));
+        return realmTimeline().map(RealmArtTimeline::range).or(() -> goldenCore.map(GoldenCoreArt::range).or(() -> earlyRealm.map(EarlyRealmArt::range))
+                .or(() -> ascendant.map(spec -> spec.geometry().range())));
     }
     public String translationKey() { return "cultivation.technique." + id.getNamespace() + "." + id.getPath(); }
     public record Phase(ResourceLocation moveId, String shape, double reach, double arc,
@@ -78,9 +80,6 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
             rows.addAll(LockedSwordDefinition.document().getAsJsonArray("arts"));
             rows.addAll(ElementalRules.document().getAsJsonArray("arts"));
             rows.addAll(com.example.myvillage.legacy.LegacyRules.artsDocument().getAsJsonArray("arts"));
-            rows.addAll(GoldenCoreArt.document().getAsJsonArray("arts"));
-            rows.addAll(EarlyRealmArt.document().getAsJsonArray("arts"));
-            rows.addAll(AscendantArt.document().getAsJsonArray("arts"));
             if (rows.isEmpty() || rows.size() > 128) throw new IllegalArgumentException("Art count 1..128");
             for (var element : rows) {
                 var r = element.getAsJsonObject();
@@ -144,6 +143,17 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
                         number(r,"guard_arc_degrees",1,180), number(r,"counter_multiplier",1,2),
                         bool(r,"requires_ground"),bool(r,"interrupt_on_damage"),integer(r,"fx_lifetime_ticks",1,40),
                         (float)number(r,"cast_pitch",.1,2),rgb[0],rgb[1],rgb[2],integer(r,"particle_count",8,64), phases, lock, elemental, golden, early, ascendant));
+            }
+            for (var spec : RealmArtTimeline.all()) {
+                if (!ids.add(spec.id())) throw new IllegalArgumentException("Duplicate realm art " + spec.id());
+                var move = styles.move(spec.id()).orElseThrow().move();
+                var phase = new Phase(spec.template(), "line", spec.range(), 90, 1, 1, 1, 1,
+                        spec.targets(), 0, move.reaction(), "arc");
+                result.add(new ArtDefinition(spec.id(), spec.school(), spec.family(), -1, spec.qi(),
+                        spec.cooldown(), 0, 90, 1, spec.ride(), true, 12, 1,
+                        ((spec.rgb() >>> 16) & 255) / 255f, ((spec.rgb() >>> 8) & 255) / 255f,
+                        (spec.rgb() & 255) / 255f, 16, List.of(phase), Optional.empty(), Optional.empty(),
+                        Optional.empty(), Optional.empty(), Optional.empty()));
             }
             return List.copyOf(result);
         } catch (Exception e) { throw new IllegalStateException("Invalid bundled advanced arts: " + path, e); }

@@ -1,7 +1,7 @@
 {
   "translation_key": "cultivation.technique.yuanxian.huichun_zhi",
   "category": "active",
-  "grade": 2,
+  "grade": 1,
   "elements": [
     "yuanxian:wood"
   ],
@@ -17,7 +17,7 @@
     }
   },
   "study": {
-    "points": 1800,
+    "points": 160,
     "gates": 0,
     "gate_stability_cost": 0
   },

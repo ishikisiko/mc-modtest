@@ -1,7 +1,7 @@
 {
   "translation_key": "cultivation.technique.yuanxian.zhelang_shu",
   "category": "active",
-  "grade": 2,
+  "grade": 3,
   "elements": [
     "yuanxian:water"
   ],
@@ -12,14 +12,14 @@
   "effects": {
     "active": {
       "skill": "yuanxian:zhelang_shu",
-      "qi_cost": 17,
+      "qi_cost": 20,
       "slots": 1
     }
   },
   "study": {
-    "points": 1800,
-    "gates": 0,
-    "gate_stability_cost": 0
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
   },
   "lineage": {
     "previous": "yuanxian:shuiren_shu"

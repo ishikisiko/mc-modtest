@@ -1,6 +1,7 @@
 package com.example.myvillage.client.combat;
 
 import com.example.myvillage.combat.CombatMode;
+import com.example.myvillage.combat.art.RealmArtTimeline;
 import com.example.myvillage.combat.CombatSounds;
 import com.example.myvillage.client.combat.FirstPersonSwingResources.WeaponRig;
 import com.example.myvillage.combat.definition.AttackMoveDefinition;
@@ -60,6 +61,8 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
 
     /** The style of the local action on screen; its rig is the held weapon's. */
     private CombatStyleDefinition activeStyle;
+    private ResourceLocation activeAnimation;
+    private RealmArtTimeline activeArt;
     private int activeMoveIndex = -1;
     /** The local action's start, swing clock and confirmations, on the {@link ClientCombatClock}. */
     private LocalSwingTimeline timeline;
@@ -91,7 +94,7 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
         // Local time: the server's start enters once, as elapsed ticks by the game clock now.
         double now = ClientCombatClock.ticks();
         double startTick=now-Math.max(0.0F,elapsedTicks)/speed;
-        if (style.equals(animator.activeStyle) && animator.activeMoveIndex == moveIndex && animator.timeline != null) {
+        if (animationId.equals(animator.activeAnimation) && animator.timeline != null) {
             // An authoritative correction of the same predicted move keeps its hit-stop and sound
             // state. Small corrections are slewed so the blade never teleports mid-strike.
             animator.timeline.speed(speed);
@@ -115,6 +118,8 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
         if (swing.isPresent() && (animator.activeMoveIndex >= 0 || animator.blendFrom != null)) {
             from = animator.currentPose(localPlayer, 0.0F, swing.get());
         }
+        animator.activeAnimation = animationId;
+        animator.activeArt = RealmArtTimeline.find(animationId).orElse(null);
         animator.activeStyle = style;
         animator.activeMoveIndex = moveIndex;
         animator.idleSinceTick = Double.NEGATIVE_INFINITY;
@@ -174,6 +179,7 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
      */
     static void confirmHit(LocalPlayer player, long revision, int targets, boolean current) {
         FirstPersonWeaponAnimator animator = INSTANCE;
+        if (animator.activeArt != null) return;
         if (!current || animator.activeMoveIndex < 0 || animator.timeline == null) {
             LOGGER.info("PAL_SMOKE fp_hit_stop revision={} targets={} start=none result=ignored_not_current_action",
                     revision, targets);
@@ -218,7 +224,7 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
 
     static void clientTick(LocalPlayer player) {
         FirstPersonWeaponAnimator animator = INSTANCE;
-        if (animator.activeMoveIndex < 0 || animator.swingSoundPlayed || animator.timeline == null) {
+        if (animator.activeArt != null || animator.activeMoveIndex < 0 || animator.swingSoundPlayed || animator.timeline == null) {
             return;
         }
         AttackMoveDefinition move = animator.activeStyle.move(animator.activeMoveIndex);
@@ -294,6 +300,14 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
                 .map(rig -> INSTANCE.currentPose(player, partialTick, rig.swing()));
     }
 
+    static boolean realmArtPlaying() { return INSTANCE.activeArt != null; }
+
+    static Optional<FirstPersonSwing> castingArmRig() {
+        var art = INSTANCE.activeArt;
+        if (art == null || art.element().isEmpty()) return Optional.empty();
+        return FirstPersonSwingResources.forItem(ResourceLocation.parse("yuanxian:xuantie_gauntlet")).map(WeaponRig::swing);
+    }
+
     FirstPersonSwing.Pose currentPose(LocalPlayer player, float partialTick, FirstPersonSwing swing) {
         Optional<Frame> frame = currentFrame(player, partialTick);
         FirstPersonSwing.Pose target = swing.neutral();
@@ -301,7 +315,8 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
             target = breathing(target, ClientCombatClock.now(partialTick));
         }
         if (frame.isPresent()) {
-            target = swing.sample(frame.get().moveIndex(), frame.get().tick());
+            target = activeArt == null || probeFrame != null ? swing.sample(frame.get().moveIndex(), frame.get().tick())
+                    : RealmArtPoses.grip(activeArt, frame.get().tick(), swing.neutral());
             if (frame.get().hitStop() && timeline != null) {
                 target = shaken(target, timeline.clock());
             }
@@ -331,7 +346,8 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
         if (activeMoveIndex < 0 || timeline == null) {
             return Optional.empty();
         }
-        if (ClientCombatState.mode() != CombatMode.CULTIVATION || !holdsStyle(player, activeStyle)) {
+        if (ClientCombatState.mode() != CombatMode.CULTIVATION
+                || (activeArt == null || activeArt.element().isEmpty()) && !holdsStyle(player, activeStyle)) {
             clear();
             blendFrom = null;
             return Optional.empty();
@@ -463,6 +479,8 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
     }
 
     private void clear() {
+        activeAnimation = null;
+        activeArt = null;
         activeStyle = null;
         activeMoveIndex = -1;
         timeline = null;

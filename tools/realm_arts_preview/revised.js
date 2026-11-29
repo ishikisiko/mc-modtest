@@ -681,7 +681,9 @@ function seabed(p,e,v) {
 function cityRain(p,e,v) {
   const streets=distinctAreas(e), weather={...v,color:[69,181,245],accent:[30,86,157],core:[224,253,255]}
   for(const [i,row] of streets.entries()) {
-    const down=clamp((v.u-.10-i*.132)*3.8)
+    const hit = v.strikeTimes?.[i]
+    const down = hit === undefined ? clamp((v.u-.10-i*.132)*3.8)
+      : v.u < hit ? .655*clamp((v.u-hit+.17)/.17) : .655+.345*clamp((v.u-hit)/.125)
     const height=e.h*(.8+.036*i)
     for(let j=0;j<6;j++) {
       const t=(j+.5)/6, h=height*(.81+.19*noise(j*6.3+i*12))
@@ -925,7 +927,8 @@ function movingMountain(p,e,v) {
 function splitMountain(p,e,v) {
   const sites=mountainSites(e)
   for(const [i,at] of sites.entries()) {
-    const f=clamp(v.u*1.65-i*.055)
+    const hit = v.strikeTimes?.[i]
+    const f=hit===undefined?clamp(v.u*1.65-i*.055):clamp((v.u-hit+.52)/.52)
     if(f<=0) continue
     const fall=smooth(f)
     const base=vectorMix(v.center,at,smooth(f*2.4))

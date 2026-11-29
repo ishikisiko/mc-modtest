@@ -331,7 +331,8 @@ public final class ClientCombatEvents {
         long elapsed = ClientCombatClock.elapsedSinceServer(payload.serverStartTick());
         float animationElapsed = elapsed*payload.speed() + ClientSwordQi.releaseAnimationOffset(payload.attackerEntityId(), payload.revision());
         CombatAnimationController.play(player,payload.moveId(),animationElapsed,payload.speed());
-        if(!ClientAdvancedArts.elementalAction(player.getId(),payload.revision()))
+        if(!ClientAdvancedArts.elementalAction(player.getId(),payload.revision())
+                && com.example.myvillage.combat.art.RealmArtTimeline.find(payload.moveId()).isEmpty())
             CombatWorldTrails.start(player,started.get().move(),animationElapsed,payload.facingYaw(),payload.speed());
         if (player == minecraft.player) {
             if (!localPredictionPending) {

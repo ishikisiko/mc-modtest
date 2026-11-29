@@ -1,7 +1,7 @@
 {
   "translation_key": "cultivation.technique.yuanxian.huiying_xiefeng",
   "category": "active",
-  "grade": 3,
+  "grade": 2,
   "elements": [],
   "school": "yuanxian:sword",
   "requirements": {
@@ -10,14 +10,14 @@
   "effects": {
     "active": {
       "skill": "yuanxian:huiying_xiefeng",
-      "qi_cost": 46,
+      "qi_cost": 48,
       "slots": 1
     }
   },
   "study": {
-    "points": 9000,
-    "gates": 0,
-    "gate_stability_cost": 0
+    "points": 12000,
+    "gates": 1,
+    "gate_stability_cost": 50
   },
   "lineage": {
     "previous": "yuanxian:jianqi_jue"

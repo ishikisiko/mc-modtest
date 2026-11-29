@@ -1,7 +1,7 @@
 {
   "translation_key": "cultivation.technique.yuanxian.ninghai_bingdi",
   "category": "active",
-  "grade": 4,
+  "grade": 1,
   "elements": [
     "yuanxian:water"
   ],
@@ -12,12 +12,12 @@
   "effects": {
     "active": {
       "skill": "yuanxian:ninghai_bingdi",
-      "qi_cost": 64,
+      "qi_cost": 68,
       "slots": 1
     }
   },
   "study": {
-    "points": 16800,
+    "points": 160,
     "gates": 0,
     "gate_stability_cost": 0
   },

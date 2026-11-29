@@ -1,0 +1,25 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.yuanshen_zhaiyue",
+  "category": "active",
+  "grade": 3,
+  "elements": [],
+  "school": "yuanxian:fist",
+  "requirements": {
+    "minimum_realm": "yuanxian:nascent_soul"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:yuanshen_zhaiyue",
+      "qi_cost": 63,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  },
+  "lineage": {
+    "previous": "yuanxian:bengshan_jin"
+  }
+}

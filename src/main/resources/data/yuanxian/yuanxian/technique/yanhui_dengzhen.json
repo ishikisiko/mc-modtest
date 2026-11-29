@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.yanhui_dengzhen",
+  "category": "active",
+  "grade": 2,
+  "elements": [
+    "yuanxian:fire"
+  ],
+  "school": "yuanxian:fire_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:golden_core"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:yanhui_dengzhen",
+      "qi_cost": 41,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 12000,
+    "gates": 1,
+    "gate_stability_cost": 50
+  },
+  "lineage": {
+    "previous": "yuanxian:linghuo_shu"
+  }
+}

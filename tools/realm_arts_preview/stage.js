@@ -593,7 +593,10 @@ class Stage {
     const color=index%3===2?vectorMix(base,accent,.38):base
     const opacity=Math.min(1,u*15+.12,(1-u)*5)
     const center=eventCenter(e)
-    const theme={color,accent,core,opacity,u,center,scale:this.scale,large:this.art.realmIndex}
+    const first=this.art.damage?.steps[0]
+    const staggered=e.fx==='cityRain'||e.fx==='splitMountain'||(e.fx==='meteor'&&this.art.id==='jiuyao_zhuitian')
+    const strikeTimes=staggered ? first?.times.map(t=>(t-e.t)/e.d) : undefined
+    const theme={color,accent,core,opacity,u,center,scale:this.scale,large:this.art.realmIndex,strikeTimes}
     const band=['cut','blade','swords','spear']
     const rocks=['stone','terrace','mountain','seal','ice']
     if (REVISED_EFFECTS[e.fx]) {
@@ -1038,7 +1041,8 @@ function fires(p,e,v) {
     const count=e.form==='line' ? 3 : 9
     for(let i=0;i<count;i++) {
       const ground=e.form==='line'?position(e,e.a*smooth(u*1.62),i===0?0:(i-1.5)*e.b*.4):sample(e,i,29)
-      const f=e.form==='line' ? u : clamp(u*1.7-i*.077)
+      const marker=v.strikeTimes?.[i]
+      const f=e.form==='line' ? u : marker===undefined?clamp(u*1.7-i*.077):clamp((u-marker+.51)/.51)
       if (f <= .006) continue
       const head=add(ground,[0,e.h*(e.form==='line'?.18+.28*Math.sin(f*PI):(1-f)*.9),0])
       const tail=e.form==='line'?position(e,Math.max(-e.a*.09,e.a*(smooth(u*1.62)-.49)),(i-1.5)*e.b*.25,e.h*.78):

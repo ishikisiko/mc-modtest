@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.xuangui_fuhai",
+  "category": "active",
+  "grade": 4,
+  "elements": [
+    "yuanxian:water"
+  ],
+  "school": "yuanxian:water_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:nascent_soul"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:xuangui_fuhai",
+      "qi_cost": 72,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  },
+  "lineage": {
+    "previous": "yuanxian:shuiren_shu"
+  }
+}

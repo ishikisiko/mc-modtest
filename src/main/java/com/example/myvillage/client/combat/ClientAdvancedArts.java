@@ -45,6 +45,7 @@ public final class ClientAdvancedArts {
         bus.addListener(ClientAdvancedArts::registerHud);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::tick);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::renderWorld);
+        NeoForge.EVENT_BUS.addListener(ClientRealmArtFx::render);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::logout);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,InputEvent.InteractionKeyMappingTriggered.class,
                 ClientAdvancedArts::suppressConflictingInput);
@@ -56,16 +57,17 @@ public final class ClientAdvancedArts {
         ClientLevel current=Minecraft.getInstance().level;
         if(current!=world) {
             ClientCombatHotbar.clear();
-            world=current;GLOWS.clear();STAMPS.clear();activeUntil=Long.MIN_VALUE;pendingUntil=Long.MIN_VALUE;
+            world=current;GLOWS.clear();STAMPS.clear();ClientRealmArtFx.clear();activeUntil=Long.MIN_VALUE;pendingUntil=Long.MIN_VALUE;
         }
     }
     private static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        ClientCombatHotbar.clear();GLOWS.clear();STAMPS.clear();world=null;
+        ClientCombatHotbar.clear();GLOWS.clear();STAMPS.clear();ClientRealmArtFx.clear();world=null;
         activeUntil=pendingUntil=Long.MIN_VALUE;localRevision=0;
     }
     private static void tick(ClientTickEvent.Post event) {
         ensureWorld();
         ClientSkillBindings.tick();
+        ClientRealmArtFx.tick();
         if(world!=null) STAMPS.entrySet().removeIf(e -> world.getEntity(e.getKey())!=e.getValue().entity());
         var player=Minecraft.getInstance().player;
         if(player==null || !player.isAlive())activeUntil=pendingUntil=Long.MIN_VALUE;
@@ -94,13 +96,21 @@ public final class ClientAdvancedArts {
         ensureWorld();Minecraft mc=Minecraft.getInstance();
         if(mc.player==null || mc.level==null) return;
         var art=ArtDefinition.find(p.artId()).orElse(null);
-        if(art==null || p.phase()>=art.phases().size()) return;
+        if(art==null) return;
         boolean self=p.entityId()==mc.player.getId();
         long now=ClientCombatClock.ticks();
         if(p.kind()==CombatArtStatePayload.COOLDOWN) {
             return;
         }
         var caster=mc.level.getEntity(p.entityId());if(caster==null)return;
+        var timeline = art.realmTimeline();
+        if (p.kind() == CombatArtStatePayload.HIT || p.kind() == CombatArtStatePayload.PHASE_FRAME) {
+            timeline.ifPresent(spec -> {
+                if (p.phase() < spec.phases().size()) ClientRealmArtFx.receive(caster, spec, p);
+            });
+            return;
+        }
+        if (p.phase() >= art.phases().size()) return;
         var old=STAMPS.get(p.entityId());
         if(old!=null && old.entity()==caster && (p.revision()<old.revision() || (p.revision()==old.revision()
                 && (p.serverTick()<old.tick() || (p.serverTick()==old.tick() && p.kind()==old.kind()))))) return;
@@ -113,6 +123,10 @@ public final class ClientAdvancedArts {
             } else if(p.kind()==CombatArtStatePayload.STOP && p.revision()>=localRevision) {
                 activeUntil=pendingUntil=Long.MIN_VALUE;
             }
+        }
+        if (timeline.isPresent()) {
+            ClientRealmArtFx.receive(caster, timeline.orElseThrow(), p);
+            return;
         }
         if(p.kind()==CombatArtStatePayload.STOP) {
             GLOWS.removeIf(g -> g.entity()==p.entityId() && g.ward());return;

@@ -1,7 +1,7 @@
 {
   "translation_key": "cultivation.technique.yuanxian.liufeng_zhan",
   "category": "active",
-  "grade": 2,
+  "grade": 1,
   "elements": [],
   "school": "yuanxian:sword",
   "requirements": {
@@ -15,7 +15,7 @@
     }
   },
   "study": {
-    "points": 1800,
+    "points": 160,
     "gates": 0,
     "gate_stability_cost": 0
   },

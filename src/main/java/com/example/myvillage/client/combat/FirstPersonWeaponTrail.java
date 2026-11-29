@@ -46,7 +46,7 @@ public final class FirstPersonWeaponTrail {
     public static void onRenderHand(RenderHandEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null
+        if (FirstPersonWeaponAnimator.realmArtPlaying() || player == null
                 || event.getHand() != InteractionHand.MAIN_HAND
                 || player.isInvisible()
                 || ClientCombatState.mode() != CombatMode.CULTIVATION) {

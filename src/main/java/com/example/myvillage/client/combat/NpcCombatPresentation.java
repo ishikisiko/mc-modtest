@@ -28,7 +28,7 @@ public final class NpcCombatPresentation {
             CLOCKS.put(npc, clock);
             var id = ResourceLocation.tryParse(state.getString("move"));
             CombatWorldTrails.stop(npc.getId());
-            if (!frozen && id != null) CombatStyles.bundled().move(id).ifPresent(ref ->
+            if (!frozen && id != null && com.example.myvillage.combat.art.RealmArtTimeline.find(id).isEmpty()) CombatStyles.bundled().move(id).ifPresent(ref ->
                     CombatWorldTrails.start(npc, ref.move(), elapsed + transit, state.getFloat("yaw")));
         }
         float tick = clock.frozenTick() >= 0 ? clock.frozenTick()

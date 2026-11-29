@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.wutong_zaichun",
+  "category": "active",
+  "grade": 4,
+  "elements": [
+    "yuanxian:wood"
+  ],
+  "school": "yuanxian:wood_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:nascent_soul"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:wutong_zaichun",
+      "qi_cost": 71,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  },
+  "lineage": {
+    "previous": "yuanxian:lingzhong_shu"
+  }
+}

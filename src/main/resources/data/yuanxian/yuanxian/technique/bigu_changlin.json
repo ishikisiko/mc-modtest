@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.bigu_changlin",
+  "category": "active",
+  "grade": 3,
+  "elements": [
+    "yuanxian:wood"
+  ],
+  "school": "yuanxian:wood_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:golden_core"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:bigu_changlin",
+      "qi_cost": 43,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  },
+  "lineage": {
+    "previous": "yuanxian:lingzhong_shu"
+  }
+}

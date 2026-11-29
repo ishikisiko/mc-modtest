@@ -1,0 +1,25 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.jinao_fanshen",
+  "category": "active",
+  "grade": 4,
+  "elements": [],
+  "school": "yuanxian:fist",
+  "requirements": {
+    "minimum_realm": "yuanxian:golden_core"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:jinao_fanshen",
+      "qi_cost": 51,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  },
+  "lineage": {
+    "previous": "yuanxian:bengshan_jin"
+  }
+}

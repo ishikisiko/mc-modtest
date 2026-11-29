@@ -1,0 +1,27 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.jiuzhu_zhaoye",
+  "category": "active",
+  "grade": 4,
+  "elements": [
+    "yuanxian:fire"
+  ],
+  "school": "yuanxian:fire_arts",
+  "requirements": {
+    "minimum_realm": "yuanxian:foundation_establishment"
+  },
+  "effects": {
+    "active": {
+      "skill": "yuanxian:jiuzhu_zhaoye",
+      "qi_cost": 27,
+      "slots": 1
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  },
+  "lineage": {
+    "previous": "yuanxian:linghuo_shu"
+  }
+}

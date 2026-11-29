@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 /** Server-produced presentation cue. Ordinary attack packets still own animation playback. */
 public record CombatArtStatePayload(int entityId, ResourceLocation artId, int kind, int phase,
         int age, long revision, long serverTick, Vec3 origin, float yaw, int cooldown) implements CustomPacketPayload {
-    public static final int START=0, PULSE=1, STOP=2, WARD=3, COOLDOWN=4;
+    public static final int START=0, PULSE=1, STOP=2, WARD=3, COOLDOWN=4, HIT=5, PHASE_FRAME=6;
     public static final Type<CombatArtStatePayload> TYPE = new Type<>(ResourceLocation.parse("yuanxian:art_state"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CombatArtStatePayload> STREAM_CODEC =
             StreamCodec.of((b,p) -> {
@@ -23,7 +23,7 @@ public record CombatArtStatePayload(int entityId, ResourceLocation artId, int ki
     public CombatArtStatePayload {
         java.util.Objects.requireNonNull(artId,"artId");
         java.util.Objects.requireNonNull(origin,"origin");
-        if (entityId<0 || revision<0 || kind<START || kind>COOLDOWN || phase<0 || phase>5 || age<0 || age>1200
+        if (entityId<0 || revision<0 || kind<START || kind>PHASE_FRAME || phase<0 || phase>5 || age<0 || age>1200
                 || cooldown<0 || cooldown>1200 || !Float.isFinite(yaw)
                 || !Double.isFinite(origin.x) || !Double.isFinite(origin.y) || !Double.isFinite(origin.z))
             throw new IllegalArgumentException("Invalid art cue");

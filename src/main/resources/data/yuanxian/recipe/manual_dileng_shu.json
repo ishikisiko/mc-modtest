@@ -16,10 +16,13 @@
     },
     {
       "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "minecraft:lapis_lazuli"
     }
   ],
   "result": {
-    "id": "yuanxian:manual_active_huang",
+    "id": "yuanxian:manual_active_xuan",
     "count": 1,
     "components": {
       "yuanxian:technique": "yuanxian:dileng_shu"
