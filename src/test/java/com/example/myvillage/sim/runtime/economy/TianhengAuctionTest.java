@@ -145,25 +145,6 @@ class TianhengAuctionTest {
         assertSame(regular, data.regular(FIRST_CITY));
     }
 
-    @Test void skippingRequiresPresentPlayersToAgreeAndNoCurrentBidOrInterestedNpc() {
-        var data = new TianhengAuctionData();
-        var run = data.prepare(FIRST_CITY, 3, 0, null, null, catalogue());
-        var first = UUID.randomUUID();
-        var second = UUID.randomUUID();
-        var present = List.of(first, second);
-        assertTrue(data.start(run, 1, true, 800, List.of()));
-        run.passes.add(first);
-        assertFalse(run.canSkip(present, false));
-        run.passes.add(second);
-        assertFalse(run.canSkip(present, true));
-        assertFalse(run.canSkip(List.of(), false));
-        assertTrue(run.canSkip(present, false));
-        run.lots.get(1).price = 91;
-        assertFalse(run.canSkip(present, false));
-        run.select(2, 1000, List.of());
-        assertFalse(run.canSkip(present, false));
-    }
-
     @Test void ordinaryArtsRotateAcrossSchoolsAndThemesFilterAllManuals() throws Exception {
         var manuals = new java.util.ArrayList<TianhengMarkets.Manual>();
         try (var paths = Files.list(Path.of("src/main/resources/data/yuanxian/yuanxian/technique"))) {
@@ -198,7 +179,7 @@ class TianhengAuctionTest {
     @Test void intentOperationsAndRosterRoundTripThroughTheNetworkCodec() {
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
         try {
-            for (int operation : List.of(EconomyIntentPayload.DEFAULT, EconomyIntentPayload.ONLY_LOT, EconomyIntentPayload.PASS)) {
+            for (int operation : List.of(EconomyIntentPayload.DEFAULT, EconomyIntentPayload.ONLY_LOT)) {
                 var intent = new EconomyIntentPayload(9, -1234L, 4, 7, 0, operation);
                 EconomyIntentPayload.STREAM_CODEC.encode(buf, intent);
                 assertEquals(intent, EconomyIntentPayload.STREAM_CODEC.decode(buf));

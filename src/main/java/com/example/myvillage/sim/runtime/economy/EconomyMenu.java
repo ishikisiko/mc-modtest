@@ -18,7 +18,7 @@ public final class EconomyMenu extends AbstractContainerMenu {
         public Row { if (id.length() > 96 || name.length() > 96 || item.length() > 160 || detail.length() > 320 || count < 0 || count > 10000 || quality < 0 || quality > 4 || cost < 0) throw new IllegalArgumentException("兑换行越界"); }
     }
     public static final List<String> STATUS = List.of("ok", "accepted", "completed", "exchanged", "not_member", "rank_too_low", "insufficient_contribution", "inventory_full", "missing_items", "task_active", "task_done_today", "not_ready", "wrong_board", "stale", "busy", "unavailable", "purchased", "bid_placed", "claimed",
-            "auction_started", "auction_in_progress", "pass_marked", "lot_skipped", "theme_used");
+            "auction_started", "auction_in_progress", "theme_used");
     private final Inventory inventory;
     public final BlockPos pos;
     public final boolean linlang;
@@ -28,7 +28,7 @@ public final class EconomyMenu extends AbstractContainerMenu {
     public final List<Row> rows;
     private List<String> bidders;
     private static final int BASE_SLOTS = 9;
-    private static final int QUOTE_SLOTS = 8;
+    private static final int QUOTE_SLOTS = 7;
     private final ContainerData data;
     private int lastAction = Integer.MIN_VALUE;
     public EconomyMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -54,7 +54,7 @@ public final class EconomyMenu extends AbstractContainerMenu {
     public TianhengAuctions.Quote auctionQuote(int row) {
         int base = BASE_SLOTS + row * QUOTE_SLOTS;
         return new TianhengAuctions.Quote(data.get(base), intAt(base + 1), intAt(base + 3),
-                data.get(base + 5), data.get(base + 6), data.get(base + 7) == 1);
+                data.get(base + 5), data.get(base + 6));
     }
 
     private int intAt(int slot) { return (data.get(slot) & 65535) | (data.get(slot + 1) & 65535) << 16; }
@@ -76,7 +76,6 @@ public final class EconomyMenu extends AbstractContainerMenu {
             putInt(base + 3, quote.next());
             data.set(base + 5, quote.seconds());
             data.set(base + 6, quote.leader());
-            data.set(base + 7, quote.passed() ? 1 : 0);
         }
     }
 

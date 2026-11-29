@@ -25,7 +25,7 @@ class CommercePayloadTest {
     }
     @Test void economyIntentRejectsMalformedMenuSequenceSelectionQuoteAndOperationDuringDecode() {
         for (int[] values : new int[][]{{-1,0,0,0,0},{256,0,0,0,0},{1,-1,0,0,0},{1,30_001,0,0,0},
-                {1,0,-1,0,0},{1,0,48,0,0},{1,0,0,-1,0},{1,0,0,20_000_001,0},{1,0,0,0,-1},{1,0,0,0,3}}) {
+                {1,0,-1,0,0},{1,0,48,0,0},{1,0,0,-1,0},{1,0,0,20_000_001,0},{1,0,0,0,-1},{1,0,0,0,2},{1,0,0,0,3}}) {
             var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
             try {
                 buf.writeVarInt(values[0]);

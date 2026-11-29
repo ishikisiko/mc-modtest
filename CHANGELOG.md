@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.171.2-fix1
+
+- 天衡殿的「跳过本件」只切换自己的拍品详情，「离场」会退出拍卖界面。拍卖厅照常接受出价，并按倒计时结算。
+
 ## 0.171.2
 
 - 天衡殿开场前可查看八件拍品。可以按顺序开拍，也可以单独开拍选中的一件。未出价时，同场玩家可请求跳过。

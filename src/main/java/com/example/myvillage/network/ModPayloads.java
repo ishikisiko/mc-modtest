@@ -33,7 +33,7 @@ public final class ModPayloads {
     // 协议81在篆纹阵菜单中同步抽取费用的灵石品级。
     // 向玩家同步附近省城的地图身份与实际落点。
     // 协议96增加服务器同步的药效图标。
-    public static final String PROTOCOL_VERSION = "98";
+    public static final String PROTOCOL_VERSION = "99";
 
     private ModPayloads() {
     }

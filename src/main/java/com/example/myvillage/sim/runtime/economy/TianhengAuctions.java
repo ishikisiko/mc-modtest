@@ -25,7 +25,7 @@ public final class TianhengAuctions {
     public static final String OPEN = "start", CLAIM = "claim", REGULAR = "regular", THEME = "theme", ACTIVE = "active";
     public static final String SCHOOL_PREFIX = "school/", LOT_PREFIX = "lot/";
     public static final int IDLE = 0, PREVIEW = 1, LIVE = 2, SOLD = 3, PASSED = 4, STARTABLE = 5, CLAIMABLE = 6;
-    public static final int QUEUED = 7, SKIPPED = 8, PICK_THEME = 9, RESUME_THEME = 10, THEME_ELSEWHERE = 11;
+    public static final int QUEUED = 7, PICK_THEME = 9, RESUME_THEME = 10, THEME_ELSEWHERE = 11;
     public static final int YOU = 1, OTHER_PLAYER = 2, NPC = 3, FORMER_NPC = 5;
     static final long DEFAULT_VIEW = 0, REGULAR_VIEW = -1;
     private static final Set<String> BUYER_ROLES = Set.of("herbalist", "smith", "innkeeper", "alchemist",
@@ -33,8 +33,8 @@ public final class TianhengAuctions {
 
     record Opening(long run, List<String> bidders, List<EconomyMenu.Row> rows) { }
 
-    public record Quote(int state, int price, int next, int seconds, int leader, boolean passed) {
-        private static Quote status(int state) { return new Quote(state, 0, 0, 0, 0, false); }
+    public record Quote(int state, int price, int next, int seconds, int leader) {
+        private static Quote status(int state) { return new Quote(state, 0, 0, 0, 0); }
         static final Quote NONE = status(IDLE);
     }
 
@@ -99,14 +99,11 @@ public final class TianhengAuctions {
         var site = menu.site;
         update(server, data, data.running(site));
         var run = data.run(site, menu.day);
-        int operation = intent.operation();
-        if (operation >= EconomyIntentPayload.ONLY_LOT) {
-            int index = lotIndex(action);
-            if (intent.quote() != 0 || index < 0) return "stale";
-            return operation == EconomyIntentPayload.ONLY_LOT
-                    ? start(player, data, run, index, false) : pass(player, data, run, index);
-        }
         int index = lotIndex(action);
+        if (intent.operation() == EconomyIntentPayload.ONLY_LOT) {
+            if (intent.quote() != 0 || index < 0) return "stale";
+            return start(player, data, run, index, false);
+        }
         if (index >= 0) return bid(player, data, run, index, intent.quote());
         if (intent.quote() != 0) return "stale";
         if (action.startsWith(SCHOOL_PREFIX)) {
@@ -198,35 +195,8 @@ public final class TianhengAuctions {
         lot.player = player.getUUID();
         lot.npc = 0;
         lot.lastBidAt = now;
-        run.passes.clear();
         EconomyRuntime.dirty(player);
         return "bid_placed";
-    }
-
-    private static String pass(ServerPlayer player, TianhengAuctionData data, Run run, int index) {
-        long now = player.serverLevel().getGameTime();
-        if (!live(run, index, now) || run.lots.get(index).price > 0 || !run.passes.add(player.getUUID())) return "stale";
-        return trySkip(player.getServer(), data, run, now) ? "lot_skipped" : "pass_marked";
-    }
-
-    private static boolean trySkip(MinecraftServer server, TianhengAuctionData data, Run run, long now) {
-        if (run.passes.isEmpty()) return false;
-        var players = server.getPlayerList().getPlayers().stream()
-                .filter(p -> p.containerMenu instanceof EconomyMenu menu && menu.auction() && menu.day == run.id
-                        && menu.site.equals(run.site) && menu.stillValid(p)).map(ServerPlayer::getUUID).toList();
-        if (!run.canSkip(players, false)) return false;
-        var sim = WorldSimRuntime.sim().orElseThrow();
-        var lot = run.lots.get(run.active);
-        for (int i = 0; i < run.bidders.size(); i++) {
-            var bidder = run.bidders.get(i);
-            String seat = seat(i);
-            if (sim.life(bidder.person()).filter(resident -> hasSeat(resident, run.site, seat)).isPresent()
-                    && TianhengNpcBidders.eligible(sim, server.registryAccess(),
-                            TianhengNpcBidders.purchase(run.site, bidder.person(), lot.goods), lot.goods.price())) return false;
-        }
-        lot.skipped = true;
-        finish(server, sim, data, run, now);
-        return true;
     }
 
     static List<String> names(Run run) {
@@ -251,13 +221,11 @@ public final class TianhengAuctions {
             var lot = run.lots.get(index);
             int leader = leader(run, lot, player);
             if (lot.settled) {
-                int state = lot.price > 0 ? SOLD : lot.skipped ? SKIPPED : PASSED;
-                return new Quote(state, lot.price, 0, 0, leader, false);
+                return new Quote(lot.price > 0 ? SOLD : PASSED, lot.price, 0, 0, leader);
             }
-            if (index != run.active) return new Quote(startable ? STARTABLE : QUEUED, 0, lot.goods.price(), 0, 0, false);
-            if (now < run.opensAt) return new Quote(PREVIEW, 0, lot.goods.price(), seconds(run.opensAt - now), 0, false);
-            return new Quote(LIVE, lot.price, next(lot), seconds(ends(run) - now), leader,
-                    run.passes.contains(player.getUUID()));
+            if (index != run.active) return new Quote(startable ? STARTABLE : QUEUED, 0, lot.goods.price(), 0, 0);
+            if (now < run.opensAt) return new Quote(PREVIEW, 0, lot.goods.price(), seconds(run.opensAt - now), 0);
+            return new Quote(LIVE, lot.price, next(lot), seconds(ends(run) - now), leader);
         }
     }
 
@@ -297,7 +265,7 @@ public final class TianhengAuctions {
         var sim = WorldSimRuntime.sim().orElseThrow();
         if (now >= ends(run)) {
             finish(server, sim, data, run, now);
-        } else if (!trySkip(server, data, run, now) && npcBids(sim, server.registryAccess(), data, run, now)) {
+        } else if (npcBids(sim, server.registryAccess(), data, run, now)) {
             WorldSimSavedData.get(server.overworld()).setDirty();
         }
     }
@@ -325,10 +293,7 @@ public final class TianhengAuctions {
             String seat = seat(i);
             if (sim.life(bidder.person()).filter(resident -> hasSeat(resident, run.site, seat)
                     && resident.phase().equals("working")).isEmpty()) continue;
-            if (bidNpc(sim, registry, data, run.site, lot, bidder.person(), now)) {
-                run.passes.clear();
-                return true;
-            }
+            if (bidNpc(sim, registry, data, run.site, lot, bidder.person(), now)) return true;
         }
         return false;
     }

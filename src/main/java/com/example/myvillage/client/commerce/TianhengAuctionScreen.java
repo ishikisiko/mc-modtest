@@ -16,6 +16,7 @@ import com.example.myvillage.sim.runtime.economy.EconomyMenu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntUnaryOperator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -32,16 +33,16 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
     private static final int ROW_HEIGHT = 17;
     private static final int FOOTER_Y = 209;
     private static final int SCHOOLS_PER_PAGE = 12;
-    private static final Tooltip PASS_RULE = Tooltip.create(Component.literal(
-            "同场玩家都请求跳过，且受邀修士无意出价时，本件才会跳过。"));
+    private static final int AUTO_SELECT = -1;
+    private static final int CATALOGUE_ONLY = -2;
 
     private final int openRow, claimRow, regularRow, themeRow, activeRow;
     private final List<Integer> options = new ArrayList<>();
     private final List<ItemStack> icons;
     private final List<PanelButton> schoolButtons = new ArrayList<>();
-    private PanelButton main, pass, startAll, claim, regular, theme, active, choose, previous, next;
+    private PanelButton main, skip, startAll, claim, regular, theme, active, choose, previous, next;
     private int pending = -1;
-    private int selected = -1;
+    private int selected = AUTO_SELECT;
     private int featured = -1;
     private int schoolPage;
     private int school = -1;
@@ -70,21 +71,19 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
     @Override
     protected void init() {
         super.init();
-        button(PanelButton.Style.NAV, imageWidth - MARGIN - 29, 8, 29, 17, "关闭", b -> onClose());
+        button(PanelButton.Style.NAV, imageWidth - MARGIN - 29, 8, 29, 17, "离场", b -> onClose())
+                .setTooltip(Tooltip.create(Component.literal("退出拍卖界面。你已出的价仍然有效。")));
         regular = button(PanelButton.Style.NAV, MARGIN, 30, 50, 17, "普通场", b -> navigateRegular());
         theme = button(PanelButton.Style.NAV, 65, 30, 82, 17, "流派专场", b -> navigateTheme());
         active = button(PanelButton.Style.NAV, 150, 30, 76, 17, "正在拍卖", b -> send(activeRow));
 
         main = button(PanelButton.Style.ACTION, MARGIN, 158, DIVIDER - MARGIN - 8, 21, "只拍这件", b -> actOnLot());
         main.setPrimary(true);
-        pass = button(PanelButton.Style.ACTION, MARGIN, 183, DIVIDER - MARGIN - 8, 18, "跳过本件", b -> {
-            send(featured, 0, EconomyIntentPayload.PASS);
-            selected = -1;
-        });
-        pass.setTooltip(PASS_RULE);
+        skip = button(PanelButton.Style.ACTION, MARGIN, 183, DIVIDER - MARGIN - 8, 18, "跳过本件", b -> skipFeaturedLot());
+        skip.setTooltip(Tooltip.create(Component.literal("查看下一件待拍物品。你已出的价仍然有效。")));
         startAll = button(PanelButton.Style.ACTION, MARGIN, 183, DIVIDER - MARGIN - 8, 18, "按顺序开拍", b -> {
             send(openRow);
-            selected = -1;
+            selected = AUTO_SELECT;
         });
 
         schoolButtons.clear();
@@ -134,9 +133,29 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
     }
 
     private void actOnLot() {
+        if (featured < 0) return;
         var quote = menu.auctionQuote(featured);
         if (quote.state() == LIVE) send(featured, quote.next(), EconomyIntentPayload.DEFAULT);
         if (quote.state() == STARTABLE) send(featured, 0, EconomyIntentPayload.ONLY_LOT);
+    }
+
+    private void skipFeaturedLot() {
+        if (featured < 0) return;
+        int nextLot = nextUnfinishedLot(featured, openRow, i -> menu.auctionQuote(i).state());
+        selected = nextLot < 0 ? CATALOGUE_ONLY : nextLot;
+        refresh();
+    }
+
+    static int nextUnfinishedLot(int current, int lotCount, IntUnaryOperator stateAt) {
+        for (int offset = 1; offset < lotCount; offset++) {
+            int index = (current + offset) % lotCount;
+            if (unfinished(stateAt.applyAsInt(index))) return index;
+        }
+        return -1;
+    }
+
+    private static boolean unfinished(int state) {
+        return state != SOLD && state != PASSED;
     }
 
     private void send(int index) { send(index, 0, EconomyIntentPayload.DEFAULT); }
@@ -150,12 +169,12 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
     }
 
     private int featuredLot() {
-        if (selected >= 0) return selected;
+        if (selected != AUTO_SELECT) return selected;
         int first = -1;
         for (int i = 0; i < openRow; i++) {
             int state = menu.auctionQuote(i).state();
             if (state == LIVE || state == PREVIEW) return i;
-            if (first < 0 && state != SOLD && state != SKIPPED && state != PASSED) first = i;
+            if (first < 0 && unfinished(state)) first = i;
         }
         return first < 0 ? 0 : first;
     }
@@ -178,15 +197,14 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
         active.active = ready && active.visible;
 
         featured = featuredLot();
-        var quote = menu.auctionQuote(featured);
-        boolean live = quote.state() == LIVE;
-        boolean targetable = quote.state() == STARTABLE;
+        var quote = featured < 0 ? null : menu.auctionQuote(featured);
+        boolean live = quote != null && quote.state() == LIVE;
+        boolean targetable = quote != null && quote.state() == STARTABLE;
         main.visible = !choosing && (live || targetable);
         main.setMessage(Component.literal(live ? quote.next() > 0 ? "出价 " + quote.next() : "已到报价上限" : "只拍这件"));
         main.active = ready && (live ? quote.next() > 0 && quote.leader() != YOU : targetable);
-        pass.visible = !choosing && live && quote.price() == 0;
-        pass.setMessage(Component.literal(quote.passed() ? "已请求跳过" : "跳过本件"));
-        pass.active = ready && pass.visible && !quote.passed();
+        skip.visible = !choosing && quote != null && (live || quote.state() == PREVIEW);
+        skip.active = skip.visible;
         startAll.visible = !choosing && menu.auctionQuote(openRow).state() == STARTABLE;
         startAll.active = ready && startAll.visible;
         claim.active = ready && menu.auctionQuote(claimRow).state() == CLAIMABLE;
@@ -225,17 +243,20 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
     }
 
     private void drawFeatured(GuiGraphics g) {
-        var row = menu.rows.get(featured);
-        var quote = menu.auctionQuote(featured);
         int width = DIVIDER - MARGIN - 8;
         String catalogue = menu.rows.get(openRow).name();
         text(g, catalogue.equals("普通场") ? "拍品详情" : catalogue, MARGIN, 57, width, INK);
+        if (featured < 0) {
+            text(g, "从右侧选择拍品。", MARGIN, 72, width, MUTED);
+            return;
+        }
+        var row = menu.rows.get(featured);
+        var quote = menu.auctionQuote(featured);
         String timing = switch (quote.state()) {
             case LIVE -> "竞价剩 " + quote.seconds() + " 秒";
             case PREVIEW -> quote.seconds() + " 秒后开拍";
             case STARTABLE -> "选中拍品后可单件开拍";
             case SOLD -> "已成交";
-            case SKIPPED -> "已跳过";
             case PASSED -> "无人出价";
             default -> "待拍";
         };
@@ -277,7 +298,6 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
                 case PREVIEW -> "即将开拍";
                 case LIVE -> "竞价中";
                 case SOLD -> "已成交";
-                case SKIPPED -> "已跳过";
                 case PASSED -> "流拍";
                 default -> Integer.toString(menu.rows.get(index).cost());
             };
@@ -301,14 +321,12 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
             case "busy" -> "操作过快，请稍候。";
             case "unavailable" -> "本城暂时无法办理。";
             case "auction_in_progress" -> "本城正在举行另一场竞拍。";
-            case "pass_marked" -> menu.auctionQuote(featured).passed() ? "已请求跳过，等待同场买家。" : "";
-            case "lot_skipped" -> "上一件拍品已跳过。";
             case "theme_used" -> "本月已经选过专场。";
             default -> "";
         };
         int color = status.isEmpty() ? MUTED : switch (menu.status()) {
             case "ok", "auction_started" -> MUTED;
-            case "bid_placed", "claimed", "pass_marked", "lot_skipped" -> JADE;
+            case "bid_placed", "claimed" -> JADE;
             default -> RED;
         };
         if (status.isEmpty() && menu.auctionQuote(themeRow).state() == THEME_ELSEWHERE) {

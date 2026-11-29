@@ -3,12 +3,10 @@ package com.example.myvillage.sim.runtime.economy;
 import com.example.myvillage.sim.runtime.WorldSimSavedData;
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -31,7 +29,7 @@ public final class TianhengAuctionData {
         UUID player;
         int npc;
         long lastBidAt;
-        boolean settled, skipped;
+        boolean settled;
 
         Lot(TianhengMarkets.Goods goods) { this.goods = goods; }
     }
@@ -42,7 +40,6 @@ public final class TianhengAuctionData {
         final UUID owner;
         final ResourceLocation school;
         final List<Lot> lots;
-        final Set<UUID> passes = new HashSet<>();
         int active = -1;
         long opensAt;
         boolean continuous;
@@ -67,12 +64,6 @@ public final class TianhengAuctionData {
             active = index;
             this.opensAt = opensAt;
             this.bidders = List.copyOf(bidders);
-            passes.clear();
-        }
-
-        boolean canSkip(Collection<UUID> players, boolean npcInterested) {
-            return active >= 0 && lots.get(active).price == 0 && !npcInterested
-                    && !players.isEmpty() && passes.containsAll(players);
         }
     }
 
@@ -189,7 +180,6 @@ public final class TianhengAuctionData {
             lot.npc = row.getInt("npc");
             lot.lastBidAt = row.getLong("last_bid_at");
             lot.settled = row.getBoolean("settled");
-            lot.skipped = row.getBoolean("skipped");
             lots.add(lot);
         }
         var school = tag.contains("school", Tag.TAG_STRING) ? ResourceLocation.parse(tag.getString("school")) : null;
@@ -221,7 +211,6 @@ public final class TianhengAuctionData {
                     || lot.price > 0 && (lot.price < lot.goods.price() || !active && !lot.settled)
                     || (lot.price > 0) != (lot.player != null || lot.npc != 0)
                     || lot.npc < 0 || lot.player != null && lot.npc != 0 || active && lot.settled
-                    || lot.skipped && (!lot.settled || lot.price != 0)
                     || active && lot.npc != 0 && run.bidders.stream().noneMatch(bidder -> bidder.person() == lot.npc))
                 throw new IllegalArgumentException("拍品档案无效");
         }
@@ -266,7 +255,6 @@ public final class TianhengAuctionData {
                 row.putInt("npc", lot.npc);
                 row.putLong("last_bid_at", lot.lastBidAt);
                 row.putBoolean("settled", lot.settled);
-                row.putBoolean("skipped", lot.skipped);
                 lots.add(row);
             }
             tag.put("lots", lots);
