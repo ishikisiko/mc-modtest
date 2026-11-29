@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.171.0-fix2
+
+- 炼气绝技只保留黄品和玄品的工作台配方。地品和天品秘籍可在东荒天衡殿竞拍。
+
 ## 0.171.0-fix1
 
 - 修整《苍雨沉城》的立体雨幕和楼影。雨帘按雨排的边线下落，雨柱贴近落地端亮起。
