@@ -47,7 +47,7 @@ public final class CinnabarBossBar {
         if (mc.level == null || mc.player == null || mc.options.hideGui) return;
         GuiGraphics g = event.getGuiGraphics();
         var qi = QiBarLayout.at(g.guiWidth(), g.guiHeight());
-        var layout = BossBarLayout.at(g.guiWidth(), event.getY(), QiBarLayer.isVisible(),
+        var layout = BossBarLayout.at(g.guiWidth(), event.getY(), QiBarLayer.isCornerVisible(),
                 qi.frameX() + qi.frameWidth(), qi.frameY() + qi.frameHeight());
         event.setCanceled(true);
         event.setIncrement(layout.increment());

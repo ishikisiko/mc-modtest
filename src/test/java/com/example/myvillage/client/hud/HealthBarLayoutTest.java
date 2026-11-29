@@ -6,11 +6,24 @@ import static org.junit.jupiter.api.Assertions.*;
 class HealthBarLayoutTest {
     @Test void heightIsFixedAndLeavesArmorAndFoodBelow() {
         for(int width:new int[]{320,427,480,854})for(int base:new int[]{39,49,69}) {
-            var box=HealthBarLayout.at(width,240,base);
+            var box=HealthBarLayout.at(width,240,base,false);
             assertTrue(box.x()>=0 && box.x()+box.width()<=width);
             assertTrue(box.absorptionY()+2<240-base);
             assertTrue(240-box.reservedHeight()+9<box.headerY());
             assertEquals(182,box.width());
+        }
+    }
+    @Test void fastingPairsTheBarsAcrossTheSameHotbarWidth() {
+        for (int width : new int[]{320, 427, 480, 854}) {
+            var single = HealthBarLayout.at(width, 240, 39, false);
+            var paired = HealthBarLayout.at(width, 240, 39, true);
+            assertEquals(single.x(), paired.x());
+            assertEquals(single.y(), paired.y());
+            assertEquals(single.reservedHeight(), paired.reservedHeight());
+            assertEquals(88, paired.width());
+            assertEquals(6, paired.qiX() - paired.x() - paired.width());
+            assertEquals(single.x() + single.width(), paired.qiX() + paired.width());
+            assertTrue(paired.chargeY() + 3 < paired.y() - 1);
         }
     }
     @Test void healthRatioDoesNotDependOnMagnitudeOrAbsorption() {

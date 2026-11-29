@@ -3,6 +3,7 @@ package com.example.myvillage.client.cultivation;
 import com.example.myvillage.MyVillageMod;
 import com.example.myvillage.client.combat.ClientSwordQi;
 import com.example.myvillage.cultivation.qi.SpiritualPower;
+import com.example.myvillage.kitchen.KitchenRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.DeltaTracker;
@@ -28,10 +29,19 @@ public final class QiBarLayer {
         changedAt = Long.MIN_VALUE;
     }
 
-    /** Shared visibility decision for HUDs that reserve this corner; safe before our render layer. */
-    public static boolean isVisible() {
+    /** The local player gains the bottom-row Qi slot when the food icons disappear. */
+    public static boolean usesHotbar() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()) return false;
+        return mc.player != null && mc.level != null && mc.getCameraEntity() == mc.player
+                && ClientCultivationState.latest().map(profile ->
+                        KitchenRuntime.fasting(mc.level.registryAccess(), profile)).orElse(false);
+    }
+
+    /** Shared visibility decision for HUDs that reserve the top-left corner. */
+    public static boolean isCornerVisible() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()
+                || usesHotbar()) return false;
         var snapshot = ClientCultivationState.snapshot().orElse(null);
         if (snapshot == null) return false;
         var profile = snapshot.profile();
@@ -46,7 +56,7 @@ public final class QiBarLayer {
     }
 
     private static void render(GuiGraphics graphics, DeltaTracker delta) {
-        if (!isVisible()) return;
+        if (!isCornerVisible()) return;
         Minecraft mc = Minecraft.getInstance();
         var snapshot = ClientCultivationState.snapshot().orElseThrow();
         long maximum = SpiritualPower.cap(mc.level.registryAccess(), snapshot.profile(), snapshot.fates());

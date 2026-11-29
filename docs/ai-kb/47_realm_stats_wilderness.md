@@ -139,7 +139,9 @@ ordinary mitigation path once, with explicit no-proc attribution; see [48](48_in
 
 `client/hud/HealthBarLayer` 替换原版玩家爱心图层，读取已同步的 `getHealth`、`getMaxHealth`、`getAbsorptionAmount`，不改属性、治疗或伤害。朱砂条以真实生命上限为分母，吸收生命独立金条和 `+数值`。0.80.1-fix1 去掉生命、吸收和状态名称文字，保留血量数值、中毒／凋零／冰冻配色及低血量边框。`HealthBarLayout` 固定宽度和占用高度，不随生命值增加行数。
 
-护甲／饥饿继续由原版绘制在共同基线，随后更新 NeoForge 的左右 HUD 高度预算，气泡、坐骑生命、物品名与动作提示避开生命条。创造、旁观及隐藏 GUI 沿用原版可见条件。定向检查为 `HealthBarLayoutTest` 与 Colab `tools/health_bar_evidence.py` 的画面；全套战斗与玩家手感不由此推定通过。
+护甲和辟谷前的饥饿由原版绘制在共同基线，随后更新 NeoForge 的左右 HUD 高度预算，让气泡、坐骑生命、物品名与动作提示避开状态条。底部状态条遵循生存类 HUD 的可见条件。
+
+从 0.171.3 起，辟谷时把快捷栏上方的 182 个 GUI 像素分为两条各 88 像素的状态条，中间留 6 像素。左侧显示生命，右侧常驻显示同步的灵力当前值和上限，原有左上角灵力面板同时撤下。剑气蓄力进度显示在右条上方，灵力不足被拒绝时右条闪出金色边框。药效图标和额外吸收生命跟随左条。定向布局检查为 `HealthBarLayoutTest`。
 
 [0.80.1 生命条实机与构建记录](../testing/2026-10-22-player-health-bar.md)。
 

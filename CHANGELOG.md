@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.171.3
+
+- 筑基开始辟谷时，快捷栏上方改为左侧生命条和右侧灵力条。施放剑气时可在灵力条上方查看蓄力进度，剑气因灵力不足被拒绝时条框会短暂亮起。
+
 ## 0.171.2-fix1
 
 - 天衡殿的「跳过本件」只切换自己的拍品详情，「离场」会退出拍卖界面。拍卖厅照常接受出价，并按倒计时结算。
