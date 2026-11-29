@@ -685,12 +685,13 @@ function cityRain(p,e,v) {
     const down = hit === undefined ? clamp((v.u-.10-i*.132)*3.8)
       : v.u < hit ? .655*clamp((v.u-hit+.17)/.17) : .655+.345*clamp((v.u-hit)/.125)
     const height=e.h*(.8+.036*i)
-    for(let j=0;j<6;j++) {
-      const t=(j+.5)/6, h=height*(.81+.19*noise(j*6.3+i*12))
+    const roofs=5
+    for(let j=0;j<roofs;j++) {
+      const t=(j+.5)/roofs, h=height*(.81+.19*noise(j*6.3+i*12))
       const top=position(row,e.a*t,0,h)
       const dark=[43,66,98]
       block(p,top,[e.a*.093,e.h*.089,row.b*1.05],dark,weather,
-        {turn:angle(row.turn),opacity:v.opacity*.62,grain:5})
+        {turn:angle(row.turn),opacity:v.opacity*.70})
       const cap=add(top,[0,e.h*.06,0])
       block(p,cap,[e.a*.084,e.h*.037,row.b*.84],[65,96,133],weather,
         {turn:angle(row.turn),opacity:v.opacity*.68})
@@ -709,10 +710,11 @@ function cityRain(p,e,v) {
     const mid=Math.floor(edge.length/2),[x1,y1]=p.project(edge[mid]),[x2,y2]=p.project(bottom[mid])
     const grad=p.ctx.createLinearGradient(x1,y1,x2,y2+.01)
     grad.addColorStop(0,rgba(weather.accent,v.opacity*.17))
-    grad.addColorStop(.53,rgba(weather.color,v.opacity*.47))
-    grad.addColorStop(.96,rgba(weather.color,v.opacity*.79))
+    grad.addColorStop(.53,rgba(weather.color,v.opacity*.39))
+    grad.addColorStop(.96,rgba(weather.color,v.opacity*.70))
     grad.addColorStop(1,rgba(weather.core,v.opacity*.95*rattle))
-    p.poly([...edge,...bottom.slice().reverse()],grad)
+    if(p.strip) p.strip(edge,bottom,grad)
+    else p.poly([...edge,...bottom.slice().reverse()],grad)
     glowLine(p,bottom,weather,.97*rattle,2.85)
     for(let k=0;k<31;k++) {
       const pos=position(row,e.a*noise(i*91+k*7.3),row.b*(noise(k*12)-.5),head+e.h*.14*noise(k*25))

@@ -198,8 +198,11 @@ function gradient(x,y,x2,y2) {
 }
 
 class Frame {
-  constructor() {
+  constructor(effect) {
     this.triangles=[];this.beams=[];this.sprites=[]
+    this.details=[]
+    this.detail=false
+    this.rock=effect==='movingMountain'
     this.ctx={
       createLinearGradient:gradient,
       vertical(y,end,lo,hi,opacity) {
@@ -215,13 +218,19 @@ class Frame {
   project(p) { return p }
   triangle(a,b,c,ca,cb=ca,cc=ca) {
     const colors=[color(ca,a),color(cb,b),color(cc,c)]
-    if(colors.some(v=>(v&255)>3)) this.triangles.push([a,b,c,...colors])
+    if(colors.some(v=>(v&255)>3)) (this.detail ? this.details : this.triangles).push([a,b,c,...colors])
   }
   poly(points, fill, edge=null, width=1) {
     if(fill && points.length>=3) {
       for(let i=1;i<points.length-1;i++) this.triangle(points[0],points[i],points[i+1],fill)
     }
     if(edge) this.stroke([...points,points[0]],edge,width)
+  }
+  strip(upper,lower,fill) {
+    for(let i=1;i<upper.length;i++) {
+      this.triangle(upper[i-1],upper[i],lower[i],fill)
+      this.triangle(upper[i-1],lower[i],lower[i-1],fill)
+    }
   }
   stroke(points,style,width=1) {
     if(!points.length) return
@@ -261,7 +270,9 @@ class Frame {
       const v=quad.map(j=>points[j])
       const fill=rgbaBytes(rgb.map(c=>c*shade[i]),opacity)
       out.push([v,fill,edge>.3?rgbaBytes(rgb,opacity*.22):null])
-      if(grain && opacity>.4 && i<5) {
+      if(this.rock && grain && opacity>.15 && i<5) {
+        this.rockFace(out,v,map(center),sizes,rgb,shade[i],opacity,i)
+      } else if(grain && opacity>.4 && i<5) {
         // Small mineral/leaf pixels give the large solids readable faces.
         const patch=(u,w)=>v[0].map((c,k)=>mix(mix(c,v[1][k],u),mix(v[3][k],v[2][k],u),w))
         for(let j=0;j<Math.min(3,grain);j++) {
@@ -273,10 +284,42 @@ class Frame {
       }
     })
   }
+  rockFace(out,vertices,center,sizes,rgb,shade,opacity,side) {
+    const middle=center.map((_,i)=>vertices.reduce((sum,p)=>sum+p[i],0)/4)
+    const outward=middle.map((n,i)=>n-center[i])
+    const length=Math.hypot(...outward)||1
+    const offset=outward.map(n=>n*.032/length)
+    const vertical=Math.abs(vertices[1][1]-vertices[0][1])>.08
+    const at=(x,y)=>{
+      const [u,v]=vertical?[y,x]:[x,y]
+      return vertices[0].map((n,i)=>mix(mix(n,vertices[1][i],u),
+        mix(vertices[3][i],vertices[2][i],u),v)+offset[i])
+    }
+    const chip=(x,y,w,h,tint,alpha)=>out.push([
+      [at(x,y),at(x+w,y),at(x+w,y+h),at(x,y+h)],rgbaBytes(tint,opacity*alpha),null,true
+    ])
+    const head=sizes[0]*.371+sizes[1]*.271+side*.239
+    for(let row=0;row<3;row++) {
+      const y=.12+row*.26+(head% .08)
+      const x=(head+row*.315)% .26
+      const wide=.49+(head+row*.239)% .22
+      const tone=rgb.map(c=>c*shade*(row%2===0?.62:1.42))
+      chip(x,y,wide,.025+(head+row*.19)% .05,tone,.67)
+      chip(x+wide*.4,y+.065,wide*.44,.027,tone,.47)
+    }
+    for(let grain=0;grain<6;grain++) {
+      const x=(head+grain*.302)% .86, y=(head*1.23+grain*.211)% .89
+      const pale=grain%3===0
+      const tint=pale?[210,152,99]:rgb.map(c=>c*shade*(grain%2===0?.56:1.29))
+      chip(x,y,.023+(head+grain*.091)% .094,.037+grain%2*.044,tint,pale?.81:.53)
+    }
+  }
   sorted(faces) {
     for (const face of faces) {
-      const [points,fill,edge] = Array.isArray(face) ? face : [face.points,face.fill,face.line]
+      const [points,fill,edge,detail] = Array.isArray(face) ? face : [face.points,face.fill,face.line]
+      this.detail=detail===true
       this.poly(points,fill,edge,.8)
+      this.detail=false
     }
   }
   bytes() {
@@ -284,7 +327,9 @@ class Frame {
       if(rows.length<=max) return rows
       return Array.from({length:max},(_,i)=>rows[Math.floor(i*rows.length/max)])
     }
-    const triangles=thin(this.triangles,780),beams=thin(this.beams,1024),sprites=thin(this.sprites,180)
+    const faces=thin(this.triangles,780)
+    const triangles=faces.concat(thin(this.details,780-faces.length))
+    const beams=thin(this.beams,1024),sprites=thin(this.sprites,180)
     const b=Buffer.allocUnsafe(6+triangles.length*30+beams.length*22+sprites.length*13)
     let i=0
     const u16=n=>{b.writeUInt16BE(n,i);i+=2}
@@ -320,7 +365,7 @@ for(const art of catalogue.arts) {
     const samples=Math.max(6,Math.min(42,Math.ceil(e.d*12)+1))
     blocks.push(Buffer.from([samples]))
     for(let j=0;j<samples;j++) {
-      const frame=new Frame()
+      const frame=new Frame(e.fx)
       context.captureFrame(art,frame,e,j/(samples-1),index)
       blocks.push(frame.bytes())
     }
