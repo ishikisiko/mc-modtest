@@ -158,7 +158,7 @@ final class TechniqueManualItemTest {
     }
 
     @Test
-    void creativeTabListsEveryShippedTechniqueAboveGradeZeroInOrder() throws Exception {
+    void creativeTabListsEveryReadableManualInOrder() throws Exception {
         Map<ResourceLocation, TechniqueDefinition> shipped = new TreeMap<>();
         Path directory = Path.of("src/main/resources/data/yuanxian/yuanxian/technique");
         try (var files = Files.list(directory)) {
@@ -171,8 +171,14 @@ final class TechniqueManualItemTest {
         }
         List<ResourceLocation> variants = TechniqueManualItem.creativeVariants(shipped);
 
-        long manualTechniques = shipped.values().stream().filter(technique -> technique.grade() >= 1).count();
-        assertEquals(manualTechniques, variants.size());
+        ResourceLocation fateOnly = id("sacred_earth_heart");
+        assertTrue(shipped.containsKey(fateOnly));
+        Set<ResourceLocation> expected = new HashSet<>();
+        shipped.forEach((techniqueId, definition) -> {
+            if (definition.grade() >= 1 && !fateOnly.equals(techniqueId)) expected.add(techniqueId);
+        });
+        assertEquals(expected, new HashSet<>(variants));
+        assertFalse(variants.contains(fateOnly));
         assertEquals(shipped.size() - 1, variants.size());
         assertFalse(variants.contains(id("basic_breathing")));
         assertEquals(new HashSet<>(variants).size(), variants.size());

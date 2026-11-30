@@ -62,6 +62,8 @@ class TreasureRewardsTest {
                 "cang_mu_lie_yan_lu", "daoyue_zhenjiuzhou")) {
             assertTrue(TechniqueFragmentItem.eligible(ResourceLocation.parse("yuanxian:" + id), definition(id)), id);
         }
+        assertFalse(TechniqueFragmentItem.eligible(ResourceLocation.parse("yuanxian:sacred_earth_heart"),
+                definition("sacred_earth_heart")));
         assertTrue(FragmentSearch.Focus.SWORD.matches(definition("jianqi_jue")));
         assertTrue(FragmentSearch.Focus.WOOD.matches(definition("qingmu_changchun_gong")));
     }
