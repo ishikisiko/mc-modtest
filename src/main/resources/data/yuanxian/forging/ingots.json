@@ -183,6 +183,51 @@
         "minecraft:chorus_fruit": 2,
         "yuanxian:star_dew_grass": 1
       }
+    },
+    {
+      "output": "yuanxian:alchemy_array_retort",
+      "count": 2,
+      "realm": "yuanxian:foundation_establishment",
+      "array_tier": "base",
+      "costs": {
+        "yuanxian:chitong_ingot": 3,
+        "#yuanxian:forging_materials/foundation_set_ingots": 2,
+        "minecraft:quartz": 2,
+        "yuanxian:red_furnace_vine": 1
+      }
+    },
+    {
+      "output": "yuanxian:alchemy_array_return_pipe",
+      "count": 2,
+      "realm": "yuanxian:foundation_establishment",
+      "array_tier": "base",
+      "costs": {
+        "yuanxian:xuantie_ingot": 2,
+        "minecraft:blackstone": 4,
+        "minecraft:magma_block": 2
+      }
+    },
+    {
+      "output": "yuanxian:alchemy_array_condenser",
+      "count": 4,
+      "realm": "yuanxian:golden_core",
+      "array_tier": "condensed",
+      "costs": {
+        "yuanxian:meteoric_iron_ingot": 4,
+        "minecraft:end_stone": 6,
+        "minecraft:chorus_fruit": 2
+      }
+    },
+    {
+      "output": "yuanxian:alchemy_array_sorting_tray",
+      "count": 2,
+      "realm": "yuanxian:golden_core",
+      "array_tier": "condensed",
+      "costs": {
+        "#yuanxian:forging_materials/golden_set_ingots": 2,
+        "yuanxian:green_vein_jade": 2,
+        "yuanxian:star_dew_grass": 2
+      }
     }
   ]
 }

@@ -5382,5 +5382,9 @@
   "screen.yuanxian.ingot_forge.operation.3": "扩建件",
   "screen.yuanxian.ingot_forge.action.3": "炼制扩建件",
   "screen.yuanxian.ingot_forge.station": "需要%s成型",
-  "screen.yuanxian.ingot_forge.status.7": "当前鼎的档位不足，请查看配方要求"
+  "screen.yuanxian.ingot_forge.status.7": "当前鼎的档位不足，请查看配方要求",
+  "block.yuanxian.alchemy_array_retort": "回焰药胆",
+  "block.yuanxian.alchemy_array_return_pipe": "回焰弯管",
+  "block.yuanxian.alchemy_array_condenser": "凝露柱",
+  "block.yuanxian.alchemy_array_sorting_tray": "分丹盘"
 }

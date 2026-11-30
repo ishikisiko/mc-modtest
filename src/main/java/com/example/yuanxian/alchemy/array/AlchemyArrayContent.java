@@ -36,7 +36,8 @@ public final class AlchemyArrayContent {
     }
     public static final Supplier<BlockEntityType<AlchemyArrayBlockEntity>> CONTROLLER_ENTITY=ENTITIES.register("alchemy_array_controller",()->BlockEntityType.Builder.of(AlchemyArrayBlockEntity::new,PARTS.get(AlchemyArrayRules.Role.CONTROLLER).get()).build(null));
     public static final Supplier<BlockEntityType<AlchemyArrayPortBlockEntity>> PORT_ENTITY=ENTITIES.register("alchemy_array_port",()->BlockEntityType.Builder.of(AlchemyArrayPortBlockEntity::new,
-            PARTS.get(AlchemyArrayRules.Role.INPUT).get(),PARTS.get(AlchemyArrayRules.Role.OUTPUT).get(),PARTS.get(AlchemyArrayRules.Role.FUEL).get()).build(null));
+            PARTS.entrySet().stream().filter(part -> part.getKey().port())
+                    .map(part -> part.getValue().get()).toArray(AlchemyArrayBlock[]::new)).build(null));
     public static final Supplier<MenuType<AlchemyArrayMenu>> MENU=MENUS.register("alchemy_array",()->new MenuType<>(AlchemyArrayMenu::new,FeatureFlags.DEFAULT_FLAGS));
     private static final Supplier<CreativeModeTab> TAB=TABS.register("alchemy_array",()->CreativeModeTab.builder().title(Component.literal("青铜丹炉阵"))
             .icon(()->new ItemStack(PARTS.get(AlchemyArrayRules.Role.CONTROLLER).get()))

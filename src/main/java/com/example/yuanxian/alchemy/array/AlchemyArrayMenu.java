@@ -1,6 +1,8 @@
 package com.example.yuanxian.alchemy.array;
 
-import com.example.yuanxian.alchemy.*;
+import com.example.yuanxian.alchemy.AlchemyKnowledge;
+import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,63 +11,152 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 
-/** Private knowledge DataSlots and bounded vanilla button intents; no authored client state. */
+/** Private knowledge comes from the server; controls send bounded vanilla button intents. */
 public final class AlchemyArrayMenu extends AbstractContainerMenu {
-    public static final int WIDTH=368,HEIGHT=250;
-    public static final int[][] MACHINE_SLOTS={{154,38},{178,38},{238,38},{276,76},{294,76},{312,76},{330,76},{202,38}};
-    private static final int PLAYER_START=8,PLAYER_END=44,HOTBAR_START=35;
-    private final Container container; private final ContainerData data;
-    private final List<DataSlot> learned=new ArrayList<>();
-    public AlchemyArrayMenu(int id,Inventory inventory){this(id,inventory,new SimpleContainer(8),new SimpleContainerData(AlchemyArrayBlockEntity.DATA_COUNT));}
-    public AlchemyArrayMenu(int id,Inventory inventory,Container container,ContainerData data){
-        super(AlchemyArrayContent.MENU.get(),id);checkContainerSize(container,8);checkContainerDataCount(data,AlchemyArrayBlockEntity.DATA_COUNT);
-        if(!inventory.player.level().isClientSide()&&!(container instanceof AlchemyArrayBlockEntity))throw new IllegalArgumentException("Array requires server controller");
-        this.container=container;this.data=data;
-        for(int i=0;i<8;i++){
-            final int index=i;addSlot(new Slot(container,i,MACHINE_SLOTS[i][0],MACHINE_SLOTS[i][1]){
-                @Override public boolean mayPlace(ItemStack stack){return (index<3||index==7)&&!active()&&accepts(index,stack);}
-                @Override public boolean mayPickup(Player player){return (index>=3&&index<7)||!active();}
+    public static final int WIDTH = 368, HEIGHT = 250;
+    public static final int START = 0, STOP = 1, FIRST_RECIPE = 2;
+    public static final int SECOND_RECIPE = FIRST_RECIPE + AlchemyRules.get().recipes().size();
+    public static final int QUOTA = SECOND_RECIPE + AlchemyRules.get().recipes().size(), ROUTE = QUOTA + 4;
+    public static final int MAX_BATCHES = AlchemyArrayBlockEntity.MAX_BATCHES;
+    private static final int[][] MACHINE_SLOTS = {
+        {148, 40}, {166, 40}, {236, 40}, {276, 40}, {294, 40}, {312, 40}, {330, 40},
+        {184, 40}, {148, 76}, {166, 76}, {184, 76}
+    };
+    private static final int PLAYER_START = AlchemyArrayBlockEntity.SLOT_COUNT, HOTBAR_START = PLAYER_START + 27,
+            PLAYER_END = HOTBAR_START + 9;
+    private final Container container;
+    private final ContainerData data;
+    private final List<DataSlot> learned = new ArrayList<>();
+
+    public AlchemyArrayMenu(int id, Inventory inventory) {
+        this(id, inventory, new SimpleContainer(PLAYER_START), new SimpleContainerData(AlchemyArrayBlockEntity.DATA_COUNT));
+    }
+
+    public AlchemyArrayMenu(int id, Inventory inventory, Container container, ContainerData data) {
+        super(AlchemyArrayContent.MENU.get(), id);
+        checkContainerSize(container, PLAYER_START);
+        checkContainerDataCount(data, AlchemyArrayBlockEntity.DATA_COUNT);
+        if (!inventory.player.level().isClientSide() && !(container instanceof AlchemyArrayBlockEntity))
+            throw new IllegalArgumentException("Array requires server controller");
+        this.container = container;
+        this.data = data;
+        for (int i = 0; i < PLAYER_START; i++) {
+            final int index = i;
+            addSlot(new Slot(container, i, MACHINE_SLOTS[i][0], MACHINE_SLOTS[i][1]) {
+                @Override public boolean isActive() { return index < 8 || showSecondLane(); }
+                @Override public boolean mayPlace(ItemStack stack) {
+                    return isActive() && !isLocked(index) && accepts(index, stack);
+                }
+                @Override public boolean mayPickup(Player player) { return isActive() && !isLocked(index); }
             });
         }
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,100+col*18,168+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,100+col*18,226));
+        for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
+            addSlot(new Slot(inventory, 9 + row * 9 + col, 100 + col * 18, 168 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 100 + col * 18, 226));
+
         addDataSlots(data);
-        for(var recipe:AlchemyRules.get().recipes()){
-            DataSlot known=inventory.player instanceof ServerPlayer server?new DataSlot(){public int get(){return AlchemyKnowledge.knows(server,recipe.id())?1:0;}public void set(int value){}}:DataSlot.standalone();
-            learned.add(known);addDataSlot(known);
+        for (var recipe : AlchemyRules.get().recipes()) {
+            DataSlot known = inventory.player instanceof ServerPlayer server ? new DataSlot() {
+                @Override public int get() { return AlchemyKnowledge.knows(server, recipe.id()) ? 1 : 0; }
+                @Override public void set(int value) { }
+            } : DataSlot.standalone();
+            learned.add(known);
+            addDataSlot(known);
         }
     }
-    private boolean accepts(int slot,ItemStack stack){
-        int selected=selectedRecipe();if(selected<0||selected>=AlchemyRules.get().recipes().size()||slot<0||(slot>2&&slot!=7))return false;
-        var recipe=AlchemyRules.get().recipes().get(selected);
-        return slot==2?com.example.yuanxian.item.SpiritStoneTags.isLowGrade(stack):(slot==7?recipe.thirdIngredient():recipe.ingredients().get(slot)).equals(com.example.yuanxian.block.entity.AlchemyFurnaceBlockEntity.id(stack));
+
+    private boolean isLocked(int slot) {
+        return AlchemyArrayBlockEntity.locked(slot, active() ? lane() : -1);
     }
-    public int progress(){return data.get(0);} public int duration(){return data.get(1);} public int status(){return data.get(2);}
-    public boolean formed(){return data.get(3)!=0;} public int selectedRecipe(){return data.get(4)-1;}
-    public boolean active(){return data.get(5)!=0;} public boolean enabled(){return data.get(6)!=0;}
-    public int aptitude(){return data.get(7);} public int failures(){return data.get(8);}public int successes(){return data.get(18);}
-    public int mismatchIndex(){return data.get(9)-1;} public int mismatchCount(){return data.get(10);}
-    public Direction facing(){Direction direction=Direction.from3DDataValue(data.get(11));return direction.getAxis().isHorizontal()?direction:Direction.NORTH;}
-    public BlockPos controllerPos(){return new BlockPos((data.get(12)&65535)|(data.get(13)<<16),(data.get(14)&65535)|(data.get(15)<<16),(data.get(16)&65535)|(data.get(17)<<16));}
-    public boolean knows(int i){return i>=0&&i<learned.size()&&learned.get(i).get()==1;}
-    public boolean isFor(AlchemyArrayBlockEntity root){return container==root;}
-    @Override public boolean stillValid(Player player){return container.stillValid(player);}
-    @Override public boolean clickMenuButton(Player player,int button){
-        if(!(player instanceof ServerPlayer server)||player.containerMenu!=this||!(container instanceof AlchemyArrayBlockEntity root))return false;
-        return button==0?root.enable(server,this):button==1?root.stop(server,this):root.select(server,this,button-2);
+
+    private boolean accepts(int slot, ItemStack stack) {
+        if (AlchemyArrayBlockEntity.outputSlot(slot)) return false;
+        if (container instanceof AlchemyArrayBlockEntity root) return root.accepts(slot, stack);
+        int inputLane = slot == AlchemyArrayBlockEntity.FUEL_SLOT ? lane() : slot >= 8 ? 1 : 0;
+        int selected = selectedRecipe(inputLane);
+        var recipes = AlchemyRules.get().recipes();
+        return selected >= 0 && selected < recipes.size() && AlchemyArrayBlockEntity.accepts(recipes.get(selected), slot, stack);
     }
-    @Override public void clicked(int slot,int button,ClickType type,Player player){if(active()&&slot>=0&&(slot<3||slot==7))return;super.clicked(slot,button,type,player);}
-    @Override public ItemStack quickMoveStack(Player player,int index){
-        if(index<0||index>=slots.size())return ItemStack.EMPTY;Slot slot=slots.get(index);if(!slot.hasItem()||!slot.mayPickup(player))return ItemStack.EMPTY;
-        ItemStack stack=slot.getItem(),original=stack.copy();
-        if(index<PLAYER_START){if(!moveItemStackTo(stack,PLAYER_START,PLAYER_END,true))return ItemStack.EMPTY;}
-        else {
-            int dest=-1;for(int i:new int[]{0,1,2,7})if(accepts(i,stack)){dest=i;break;}
-            if(dest>=0){if(active()||!moveItemStackTo(stack,dest,dest+1,false))return ItemStack.EMPTY;}
-            else if(index<HOTBAR_START){if(!moveItemStackTo(stack,HOTBAR_START,PLAYER_END,false))return ItemStack.EMPTY;}
-            else if(!moveItemStackTo(stack,PLAYER_START,HOTBAR_START,false))return ItemStack.EMPTY;
+
+    public int progress() { return data.get(0); }
+    public int duration() { return data.get(1); }
+    public int status() { return data.get(2); }
+    public Tier tier() { return Tier.values()[Math.clamp(data.get(3), 0, Tier.CONDENSING.ordinal())]; }
+    public boolean formed() { return tier() != Tier.NONE; }
+    public int selectedRecipe() { return selectedRecipe(0); }
+    public int selectedRecipe(int lane) { return data.get(lane == 0 ? 4 : 19) - 1; }
+    public boolean active() { return data.get(5) != 0; }
+    public boolean enabled() { return data.get(6) != 0; }
+    public int aptitude() { return data.get(7); }
+    public int failures() { return data.get(8); }
+    public int successes() { return data.get(18); }
+    public int quota(int lane) { return data.get(20 + lane); }
+    public int lane() { return data.get(22); }
+    public int completed() { return data.get(23); }
+    public int route(int quality) { return (data.get(24) >> (quality - 1) * 2) & 3; }
+    public boolean showSecondLane() { return tier().supports(Tier.RETURN_FLAME) || selectedRecipe(1) >= 0; }
+    public int mismatchIndex(Tier tier) { return data.get(tier == Tier.BRONZE ? 9 : 23 + tier.ordinal()) - 1; }
+    public int mismatchCount(Tier tier) { return data.get(tier == Tier.BRONZE ? 10 : 25 + tier.ordinal()); }
+
+    public Direction facing() {
+        Direction direction = Direction.from3DDataValue(data.get(11));
+        return direction.getAxis().isHorizontal() ? direction : Direction.NORTH;
+    }
+
+    public BlockPos controllerPos() {
+        return new BlockPos((data.get(12) & 65535) | (data.get(13) << 16),
+                (data.get(14) & 65535) | (data.get(15) << 16), (data.get(16) & 65535) | (data.get(17) << 16));
+    }
+
+    public boolean knows(int index) { return index >= 0 && index < learned.size() && learned.get(index).get() == 1; }
+    public boolean isFor(AlchemyArrayBlockEntity root) { return container == root; }
+    @Override public boolean stillValid(Player player) { return container.stillValid(player); }
+
+    @Override public boolean clickMenuButton(Player player, int button) {
+        if (!(player instanceof ServerPlayer server) || player.containerMenu != this
+                || !(container instanceof AlchemyArrayBlockEntity root)) return false;
+        if (button == START) return root.enable(server, this);
+        if (button == STOP) return root.stop(server, this);
+        if (button >= FIRST_RECIPE && button < FIRST_RECIPE + learned.size())
+            return root.select(server, this, button - FIRST_RECIPE);
+        if (button >= SECOND_RECIPE && button < SECOND_RECIPE + learned.size())
+            return root.select(server, this, 1, button - SECOND_RECIPE);
+        if (button >= QUOTA && button < ROUTE) {
+            int offset = button - QUOTA;
+            return root.adjustQuota(server, this, offset / 2, offset % 2 == 0 ? -1 : 1);
         }
-        if(stack.isEmpty())slot.setByPlayer(ItemStack.EMPTY);else slot.setChanged();
-        if(stack.getCount()==original.getCount())return ItemStack.EMPTY;slot.onTake(player,stack);return original;
+        return button >= ROUTE && button < ROUTE + 4 && root.cycleRoute(server, this, button - ROUTE);
+    }
+
+    @Override public void clicked(int slot, int button, ClickType type, Player player) {
+        if (slot >= 0 && slot < PLAYER_START && (!slots.get(slot).isActive() || isLocked(slot))) return;
+        super.clicked(slot, button, type, player);
+    }
+
+    @Override public ItemStack quickMoveStack(Player player, int index) {
+        if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
+        Slot slot = slots.get(index);
+        if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem(), original = stack.copy();
+        if (index < PLAYER_START) {
+            if (!moveItemStackTo(stack, PLAYER_START, PLAYER_END, true)) return ItemStack.EMPTY;
+        } else {
+            boolean acceptsHerb = false;
+            for (int dest = 0; dest < PLAYER_START && !stack.isEmpty(); dest++) {
+                if (!slots.get(dest).isActive() || !accepts(dest, stack)) continue;
+                acceptsHerb = true;
+                if (!isLocked(dest)) moveItemStackTo(stack, dest, dest + 1, false);
+            }
+            if (!acceptsHerb) {
+                if (index < HOTBAR_START) {
+                    if (!moveItemStackTo(stack, HOTBAR_START, PLAYER_END, false)) return ItemStack.EMPTY;
+                } else if (!moveItemStackTo(stack, PLAYER_START, HOTBAR_START, false)) return ItemStack.EMPTY;
+            }
+        }
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
+        if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;
+        slot.onTake(player, stack);
+        return original;
     }
 }

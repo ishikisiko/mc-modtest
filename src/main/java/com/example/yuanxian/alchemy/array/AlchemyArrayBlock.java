@@ -31,7 +31,9 @@ public final class AlchemyArrayBlock extends Block implements EntityBlock {
         return role==AlchemyArrayRules.Role.VENT?Shapes.or(Shapes.block(),box(3,16,3,13,22,13)):Shapes.block();
     }
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s){return switch(role){
-        case CONTROLLER->new AlchemyArrayBlockEntity(p,s);case INPUT,OUTPUT,FUEL->new AlchemyArrayPortBlockEntity(p,s);default->null;};}
+        case CONTROLLER -> new AlchemyArrayBlockEntity(p,s);
+        case INPUT, OUTPUT, FUEL, RETORT, SORTING_TRAY -> new AlchemyArrayPortBlockEntity(p,s);
+        default -> null;};}
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l,BlockState s,BlockEntityType<T> t) {
         return !l.isClientSide()&&t==AlchemyArrayContent.CONTROLLER_ENTITY.get()?(world,p,state,entity)->AlchemyArrayBlockEntity.serverTick(world,p,state,(AlchemyArrayBlockEntity)entity):null;
     }

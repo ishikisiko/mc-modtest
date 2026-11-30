@@ -6,6 +6,10 @@
     "yuanxian:alchemy_array_input",
     "yuanxian:alchemy_array_output",
     "yuanxian:alchemy_array_fuel",
-    "yuanxian:alchemy_array_vent"
+    "yuanxian:alchemy_array_vent",
+    "yuanxian:alchemy_array_retort",
+    "yuanxian:alchemy_array_return_pipe",
+    "yuanxian:alchemy_array_condenser",
+    "yuanxian:alchemy_array_sorting_tray"
   ]
 }

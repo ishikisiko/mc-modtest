@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Original bronze alchemy array resources; --check checks drift, --preview renders models.
+"""Alchemy array resources; --check checks drift, --preview renders component models.
 
 Authored palette/recipes live in tools/alchemy_array/visual.json. This generator
-owns its six resource families and only merges its own Chinese names and tag members.
+only merges its own Chinese names and tag members.
 No external model, image, or running Minecraft is used by the offline preview.
 """
 from __future__ import annotations
@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.gen_alchemy_assets import Canvas, encode, png
 from tools.alchemy_array.formed_model import build as formed_mesh
+from tools.alchemy_array import expanded_model
 
 PARTS = ("bronze", "edge", "patina", "dark", "fire", "jade", "ceramic", "rivet")
 # The formed controller is rendered as a single continuous furnace shell.  Keep
@@ -25,7 +26,8 @@ PARTS = ("bronze", "edge", "patina", "dark", "fire", "jade", "ceramic", "rivet")
 FORMED_PARTS = ("shell", "shell_light", "shell_dark", "trim", "patina", "jade",
                 "fire", "soot", "stone", "ceramic", "copper", "ash",
                 "rivet", "rune", "ember", "gold")
-KINDS = ("controller", "casing", "input", "output", "fuel", "vent")
+BASE_KINDS = ("controller", "casing", "input", "output", "fuel", "vent")
+KINDS = BASE_KINDS + ("retort", "return_pipe", "condenser", "sorting_tray")
 DIRECTIONS = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
 
 
@@ -33,11 +35,13 @@ def config(root=ROOT):
     cfg = json.loads((Path(root) / "tools/alchemy_array/visual.json").read_text())
     if cfg["version"] != 1 or set(cfg["palette"]) != set(PARTS):
         raise ValueError("Alchemy array visual palette schema")
-    if set(cfg["names"]) != set(KINDS) or set(cfg["recipes"]) != set(KINDS):
-        raise ValueError("Alchemy array names/recipes must close all six block IDs")
+    if set(cfg["names"]) != set(KINDS) or set(cfg["recipes"]) != set(BASE_KINDS):
+        raise ValueError("Alchemy array names must close all block IDs; only base parts have bench recipes")
     if set(cfg.get("formed_palette", {})) != set(FORMED_PARTS):
         raise ValueError("Alchemy array formed palette schema")
-    for color in (*cfg["palette"].values(), *cfg["formed_palette"].values()):
+    if set(cfg["expansion_palette"]) != set(expanded_model.MATERIALS):
+        raise ValueError("Alchemy expansion palette schema")
+    for color in (*cfg["palette"].values(), *cfg["formed_palette"].values(), *cfg["expansion_palette"].values()):
         if len(color) != 3 or any(type(v) is not int or not 0 <= v <= 255 for v in color):
             raise ValueError("Alchemy array RGB")
     return cfg
@@ -78,7 +82,7 @@ def _nudge(color, amount):
     return tuple(max(0, min(255, c + amount)) for c in color)
 
 
-def formed_texture(cfg):
+def formed_canvas(cfg):
     """A 4x4, 32px patinated-bronze sheet for the continuous formed shell.
 
     The bronze tiles have quiet oxidation without repeating panel seams.
@@ -165,6 +169,21 @@ def formed_texture(cfg):
                     if u >= tile - 3 or v >= tile - 3:
                         n -= 28
                 canvas.put(ox + u, oy + v, _nudge(c, n))
+    return canvas
+
+
+def expanded_texture(cfg, original):
+    canvas = Canvas(256)
+    for i in range(16):
+        x, y = i % 4 * 32, i // 4 * 32
+        u, v = i % 8 * 32, i // 8 * 32
+        for row in range(32):
+            canvas.rows[v + row][u:u + 32] = original.rows[y + row][x:x + 32]
+    for i, name in enumerate(expanded_model.MATERIALS, 16):
+        u, v = i % 8 * 32, i // 8 * 32
+        for y, row in enumerate(expanded_model.material_tile(i, cfg["expansion_palette"][name])):
+            for x, rgb in enumerate(row):
+                canvas.rect(u + 2*x, v + 2*y, u + 2*x + 1, v + 2*y + 1, rgb)
     return png(canvas.rows)
 
 
@@ -266,17 +285,24 @@ def outputs(root=ROOT):
     cfg = config(root)
     assets = root / "src/main/resources/assets/yuanxian"
     data = root / "src/main/resources/data"
+    original = formed_canvas(cfg)
     result = {assets / "textures/block/alchemy_array.png": texture(cfg),
-              assets / "textures/block/alchemy_array_formed.png": formed_texture(cfg),
+              assets / "textures/block/alchemy_array_formed.png": png(original.rows),
+              assets / "textures/block/alchemy_array_expanded.png": expanded_texture(cfg, original),
               assets / "alchemy_array/formed_mesh.json": (json.dumps(formed_mesh(), separators=(",", ":")) + "\n").encode()}
+    layout = structure(root)
+    for tier in ("return_flame", "condensing"):
+        mesh = expanded_model.build(layout, tier)
+        result[assets / f"alchemy_array/formed_mesh_{tier}.json"] = (json.dumps(mesh, separators=(",", ":")) + "\n").encode()
     for kind in KINDS:
         bid = block_id(kind)
+        atlas = "yuanxian:block/alchemy_array" if kind in BASE_KINDS else "yuanxian:block/alchemy_array_expanded"
         for lit in (False, True) if kind in ("controller", "vent") else (False,):
             suffix = "_lit" if lit else ""
             result[assets / f"models/block/{bid}{suffix}.json"] = encode({
                 "ambientocclusion": True,
-                "textures": {"atlas": "yuanxian:block/alchemy_array", "particle": "yuanxian:block/alchemy_array"},
-                "elements": geometry(kind, lit)})
+                "textures": {"atlas": atlas, "particle": atlas},
+                "elements": geometry(kind, lit) if kind in BASE_KINDS else expanded_model.component_elements(kind)})
         variants = {}
         for lit in (False, True):
             for direction, angle in DIRECTIONS:
@@ -294,6 +320,8 @@ def outputs(root=ROOT):
         result[data / f"yuanxian/loot_table/blocks/{bid}.json"] = encode({"type": "minecraft:block", "pools": [{
             "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"yuanxian:{bid}"}],
             "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": f"yuanxian:blocks/{bid}"})
+        if kind not in BASE_KINDS:
+            continue
         recipe = cfg["recipes"][kind]
         result[data / f"yuanxian/recipe/{bid}.json"] = encode({"type": "minecraft:crafting_shaped", "category": "misc",
             "pattern": recipe["pattern"], "key": {k: {"tag" if v.startswith("#") else "item": v.removeprefix("#")}
@@ -361,7 +389,7 @@ def preview(root=ROOT):
                 for q in cache[key]]
 
     font = ImageFont.truetype("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", 23)
-    sheet = Image.new("RGB", (1200, 860), (25, 34, 31))
+    sheet = Image.new("RGB", (1200, ((len(KINDS) + 2) // 3) * 430), (25, 34, 31))
     draw = ImageDraw.Draw(sheet)
     for i, kind in enumerate(KINDS):
         x, y = i % 3 * 400, i // 3 * 430

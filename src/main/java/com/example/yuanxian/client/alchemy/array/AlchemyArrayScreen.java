@@ -2,34 +2,40 @@ package com.example.yuanxian.client.alchemy.array;
 
 import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.alchemy.PillQuality;
-import com.example.yuanxian.alchemy.array.AlchemyArrayMenu;
-import com.example.yuanxian.alchemy.array.AlchemyArrayPattern;
-import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
+import com.example.yuanxian.alchemy.array.*;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Cell;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
+import com.example.yuanxian.client.alchemy.RecipeText;
+import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
-
-/** Chinese, server-owned production controls and an interactive, orientation-aware building plan. */
 public final class AlchemyArrayScreen extends AbstractContainerScreen<AlchemyArrayMenu> {
     private static final int INK = 0xFF232C27, PANEL = 0xFF303D32, COPPER = 0xFF907650;
-    private static final int PAPER = 0xFFE6D8B7, MUTED = 0xFFBAC4AF, GOLD = 0xFFD7B66F;
+    private static final int PAPER = 0xFFE6D8B7, MUTED = 0xFFBAC4AF, GOLD = 0xFFD7B66F, ALERT = 0xFFE6A17D;
+    private static final String[] LANES = {"甲", "乙"};
+    private static final String[] OUTLETS = {"总出丹口", "左分丹盘", "右分丹盘"};
+    private static final String[] BLUEPRINT_NAMES = {"青铜", "回焰", "凝露"};
+    private static final String[] STATUS = {"请选择丹方", "待补药材", "待补灵石", "成品槽已满，等待取丹",
+            "正在炼制", "等待启动", "青铜炉阵缺件，已暂停", "本批炼完后停炉", "炉体等级不足，等待修复"};
+    private static final int BLUEPRINT_CELL = 11;
+    private enum Tab { RECIPES, BLUEPRINT, SORTING }
+
     private final List<Button> recipeButtons = new ArrayList<>();
-    private final List<Button> layerButtons = new ArrayList<>();
-    private Button startButton, stopButton, recipesTab, blueprintTab, previousPage, nextPage;
-    private int page;
-    private boolean blueprint;
-    private int layer;
+    private final Button[] tabs = new Button[3], laneButtons = new Button[2], layerButtons = new Button[3],
+            tierButtons = new Button[3], quotas = new Button[4], routes = new Button[4];
+    private Button start, stop, previousPage, nextPage;
+    private Tab tab = Tab.RECIPES;
+    private Tier blueprintTier = Tier.BRONZE;
+    private int lane, layer, page;
 
     public AlchemyArrayScreen(AlchemyArrayMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -39,222 +45,299 @@ public final class AlchemyArrayScreen extends AbstractContainerScreen<AlchemyArr
         inventoryLabelY = 156;
     }
 
-    private void send(int button) {
+    private void send(int id) {
         if (minecraft != null && minecraft.gameMode != null)
-            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+    }
+
+    private Button button(String label, int x, int y, int width, int height, Button.OnPress onPress) {
+        return addRenderableWidget(Button.builder(Component.literal(label), onPress)
+                .bounds(leftPos + x, topPos + y, width, height).build());
     }
 
     @Override protected void init() {
         super.init();
-        recipeButtons.clear(); layerButtons.clear();
-        recipesTab = addRenderableWidget(Button.builder(Component.literal("已学丹方"), b -> blueprint = false)
-                .bounds(leftPos + 8, topPos + 25, 60, 18).build());
-        blueprintTab = addRenderableWidget(Button.builder(Component.literal("搭建蓝图"), b -> blueprint = true)
-                .bounds(leftPos + 70, topPos + 25, 60, 18).build());
+        recipeButtons.clear();
+        tabs[0] = button("丹方", 8, 24, 39, 17, b -> tab = Tab.RECIPES);
+        tabs[1] = button("蓝图", 49, 24, 39, 17, b -> {
+            if (tab != Tab.BLUEPRINT && menu.formed()) blueprintTier = menu.tier();
+            tab = Tab.BLUEPRINT;
+        });
+        tabs[2] = button("分丹", 90, 24, 39, 17, b -> tab = Tab.SORTING);
+        for (int i = 0; i < 2; i++) {
+            final int index = i;
+            laneButtons[i] = button("药胆" + LANES[i], 8 + 62*i, 45, 59, 17, b -> lane = index);
+            laneButtons[i].setTooltip(Tooltip.create(Component.literal(i == 0
+                    ? "炉前左侧药胆和原进药口共用这一组药槽。" : "炉前右侧药胆连接这一组药槽。")));
+        }
         var recipes = AlchemyRules.get().recipes();
         for (int i = 0; i < recipes.size(); i++) {
             final int index = i;
             var recipe = recipes.get(i);
-            var button = Button.builder(pillName(i), b -> send(2 + index))
-                    .bounds(leftPos + 8, topPos + 50, 122, 20).build();
-            button.setTooltip(Tooltip.create(com.example.yuanxian.client.alchemy.RecipeText.tooltip(recipe)));
-            recipeButtons.add(addRenderableWidget(button));
+            var b = button("", 8, 66, 121, 18,
+                    ignored -> send((lane == 0 ? AlchemyArrayMenu.FIRST_RECIPE : AlchemyArrayMenu.SECOND_RECIPE) + index));
+            Tier required = AlchemyArrayRules.get().tier(recipe.id());
+            b.setTooltip(Tooltip.create(RecipeText.tooltip(recipe).copy()
+                    .append(Component.literal("\n炉阵要求 " + tierName(required)))));
+            recipeButtons.add(b);
         }
-        previousPage=addRenderableWidget(Button.builder(Component.literal("上一页"),b->page=Math.max(0,page-1)).bounds(leftPos+8,topPos+122,58,18).build());
-        nextPage=addRenderableWidget(Button.builder(Component.literal("下一页"),b->page++).bounds(leftPos+72,topPos+122,58,18).build());
+        previousPage = button("上一页", 8, 126, 58, 17, b -> page = Math.max(0, page - 1));
+        nextPage = button("下一页", 71, 126, 58, 17, b -> page++);
         String[] layers = {"底层", "中层", "顶层"};
-        for (int i = 0; i < 3; i++) {
-            final int selected = i - 1;
-            layerButtons.add(addRenderableWidget(Button.builder(Component.literal(layers[i]), b -> layer = selected)
-                    .bounds(leftPos + 8 + i * 42, topPos + 48, 40, 18).build()));
+        for (int i = 0; i < layers.length; i++) {
+            final int index = i;
+            tierButtons[i] = button(BLUEPRINT_NAMES[i], 8 + i*41, 45, 39, 14,
+                    b -> blueprintTier = Tier.values()[index + 1]);
+            layerButtons[i] = button(layers[i], 8 + i*41, 61, 39, 14, b -> layer = index - 1);
         }
-        startButton = addRenderableWidget(Button.builder(Component.literal("启动连续炼制"), b -> send(0))
-                .bounds(leftPos + 140, topPos + 140, 106, 16).build());
-        startButton.setTooltip(Tooltip.create(Component.literal("选择已学丹方、补齐药材与灵石后启动。\n基础丹药按资质随机品质；筑基丹、补基丹按丹方固定品级。")));
-        stopButton = addRenderableWidget(Button.builder(Component.literal("停止后续批次"), b -> send(1))
-                .bounds(leftPos + 252, topPos + 140, 106, 16).build());
-        stopButton.setTooltip(Tooltip.create(Component.literal("当前批次保留并继续炼完；不再开启下一批。\n结构损坏或出丹口堵塞时，当前批次会暂停。")));
+        for (int i = 0; i < quotas.length; i++) {
+            final int offset = i;
+            boolean decrease = i % 2 == 0;
+            quotas[i] = button(decrease ? "−" : "+", decrease ? 219 : 254, i < 2 ? 60 : 80, 14, 16,
+                    b -> send(AlchemyArrayMenu.QUOTA + offset));
+            quotas[i].setTooltip(Tooltip.create(Component.literal("调整药胆" + LANES[i / 2]
+                    + "每轮炼制的批数。乙设为零时，甲使用单方连续炼制。")));
+        }
+        for (int i = 0; i < routes.length; i++) {
+            final int index = i;
+            routes[i] = button("", 8, 49 + i*22, 121, 18, b -> send(AlchemyArrayMenu.ROUTE + index));
+        }
+        start = button("启动连续炼制", 140, 139, 106, 16, b -> send(AlchemyArrayMenu.START));
+        start.setTooltip(Tooltip.create(Component.literal("启动者须学会所有参与轮炼的丹方，且资质满足丹方要求。")));
+        stop = button("停止后续批次", 252, 139, 106, 16, b -> send(AlchemyArrayMenu.STOP));
+        stop.setTooltip(Tooltip.create(Component.literal("已经开炉的这一批会继续。炉体缺件或成品槽已满时，本批会暂停。")));
         updateButtons();
     }
 
     private void updateButtons() {
-        if (startButton == null) return;
-        recipesTab.active = blueprint; blueprintTab.active = !blueprint;
-        int count=0;for(int i=0;i<recipeButtons.size();i++)if(menu.knows(i))count++;
-        page=Math.min(page,Math.max(0,(count-1)/3));previousPage.visible=nextPage.visible=!blueprint;previousPage.active=page>0;nextPage.active=(page+1)*3<count;
+        if (start == null) return;
+        for (int i = 0; i < tabs.length; i++) tabs[i].active = tab.ordinal() != i;
+        if (!menu.showSecondLane()) lane = 0;
+        boolean recipeTab = tab == Tab.RECIPES, blueprintTab = tab == Tab.BLUEPRINT, sortingTab = tab == Tab.SORTING;
+        boolean adjustable = !menu.active() && !menu.enabled();
+        boolean expanded = menu.tier().supports(Tier.RETURN_FLAME);
+        for (int i = 0; i < laneButtons.length; i++) {
+            laneButtons[i].visible = recipeTab && menu.showSecondLane();
+            laneButtons[i].active = i != lane;
+        }
+
+        int count = 0;
+        for (int i = 0; i < recipeButtons.size(); i++) if (menu.knows(i)) count++;
+        page = Math.min(page, Math.max(0, (count - 1) / 3));
+        previousPage.visible = nextPage.visible = recipeTab && count > 3;
+        previousPage.active = page > 0;
+        nextPage.active = (page + 1) * 3 < count;
         int row = 0;
-        for (int i = 0; i < recipeButtons.size(); i++) {
-            var button = recipeButtons.get(i);
-            button.visible = !blueprint && menu.knows(i) && row/3==page;
-            button.active = !menu.active() && !menu.enabled();
-            if (button.visible) button.setY(topPos + 50 + (row%3) * 23);
-            if(menu.knows(i))row++;
-            button.setMessage(Component.literal(menu.selectedRecipe() == i ? "• " : "").append(pillName(i)));
+        var recipes = AlchemyRules.get().recipes();
+        for (int i = 0; i < recipes.size(); i++) {
+            var b = recipeButtons.get(i);
+            Tier required = AlchemyArrayRules.get().tier(recipes.get(i).id());
+            b.visible = recipeTab && menu.knows(i) && row / 3 == page;
+            b.active = adjustable && (lane == 0 || expanded)
+                    && (required == Tier.BRONZE || menu.tier().supports(required));
+            if (b.visible) {
+                b.setY(topPos + 66 + (row % 3) * 19);
+                b.setMessage(Component.literal(menu.selectedRecipe(lane) == i ? "✓ " : "").append(pillName(i)));
+            }
+            if (menu.knows(i)) row++;
         }
-        for (int i = 0; i < layerButtons.size(); i++) {
-            layerButtons.get(i).visible = blueprint;
-            layerButtons.get(i).active = layer != i - 1;
+        for (int i = 0; i < tierButtons.length; i++) {
+            tierButtons[i].visible = layerButtons[i].visible = blueprintTab;
+            tierButtons[i].active = blueprintTier.ordinal() != i + 1;
+            layerButtons[i].active = layer != i - 1;
         }
-        startButton.active = !menu.active() && !menu.enabled() && menu.formed() && menu.status() == 5 &&
-                menu.selectedRecipe() >= 0 && menu.knows(menu.selectedRecipe());
-        startButton.setMessage(Component.literal(menu.enabled() ? "连续炼制已启用" : menu.active() ? "等待本批完成" : "启动连续炼制"));
-        stopButton.active = menu.enabled();
+        for (int i = 0; i < quotas.length; i++) {
+            int target = i / 2, value = menu.quota(target);
+            quotas[i].visible = menu.showSecondLane();
+            quotas[i].active = adjustable && (i % 2 == 0 ? value > (target == 0 ? 1 : 0) && (expanded || target == 1)
+                    : expanded && value < AlchemyArrayMenu.MAX_BATCHES && (target == 0 || menu.selectedRecipe(1) >= 0));
+        }
+        for (int i = 0; i < routes.length; i++) {
+            routes[i].visible = sortingTab;
+            routes[i].active = menu.tier() == Tier.CONDENSING;
+            routes[i].setMessage(PillQuality.name(i + 1).copy().append(" → " + OUTLETS[menu.route(i + 1)]));
+        }
+
+        start.active = adjustable && menu.status() == 5 && canBrew(menu.selectedRecipe(0))
+                && (menu.quota(1) == 0 || (expanded && canBrew(menu.selectedRecipe(1))));
+        start.setMessage(Component.literal(menu.enabled() ? "连续炼制已启用" : menu.active() ? "等待本批完成" : "启动连续炼制"));
+        stop.active = menu.enabled();
     }
 
-    private static ItemStack item(String id) {
-        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
+    private boolean canBrew(int index) {
+        return menu.knows(index) && menu.tier().supports(
+                AlchemyArrayRules.get().tier(AlchemyRules.get().recipes().get(index).id()));
     }
-    private Component pillName(int index) { return com.example.yuanxian.client.alchemy.RecipeText.name(AlchemyRules.get().recipes().get(index)); }
+
+    private Component pillName(int index) { return RecipeText.name(AlchemyRules.get().recipes().get(index)); }
+
+    private static String tierName(Tier tier) {
+        return switch (tier) {
+            case NONE -> "未成型";
+            case BRONZE -> "青铜丹炉阵";
+            case RETURN_FLAME -> "回焰丹炉";
+            case CONDENSING -> "凝露丹炉";
+        };
+    }
 
     @Override protected void renderBg(GuiGraphics g, float delta, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
         g.fill(x - 2, y - 2, x + imageWidth + 2, y + imageHeight + 2, COPPER);
         g.fill(x, y, x + imageWidth, y + imageHeight, INK);
-        g.fill(x + 4, y + 21, x + 134, y + 154, PANEL);
+        g.fill(x + 4, y + 21, x + 134, y + 157, PANEL);
         g.fill(x + 136, y + 21, x + imageWidth - 6, y + 158, PANEL);
         g.fill(x + 8, y + 19, x + imageWidth - 8, y + 20, COPPER);
-        for (var slot : menu.slots) {
+        for (var slot : menu.slots) if (slot.isActive()) {
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, COPPER);
             g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFF141F18);
         }
-        g.fill(x + 140, y + 62, x + 260, y + 68, 0xFF121D16);
-        int progress = menu.duration() <= 0 ? 0 : Math.clamp(120 * menu.progress() / menu.duration(), 0, 120);
-        g.fill(x + 140, y + 62, x + 140 + progress, y + 68, GOLD);
-        if (blueprint) drawBlueprint(g);
+        g.fill(x + 140, y + 99, x + 356, y + 103, 0xFF121D16);
+        int progress = menu.duration() <= 0 ? 0 : Math.clamp(216 * menu.progress() / menu.duration(), 0, 216);
+        g.fill(x + 140, y + 99, x + 140 + progress, y + 103, GOLD);
+        if (tab == Tab.BLUEPRINT) drawBlueprint(g);
     }
 
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, "青铜丹炉阵", 10, 8, PAPER, false);
-        g.drawString(font, "炉面朝" + direction(menu.facing()), 270, 8, MUTED, false);
-        g.drawString(font, "药材", 154, 26, MUTED, false);
-        g.drawString(font, "灵石", 222, 26, MUTED, false);
-        g.drawString(font, "成品 · 四档共存", 276, 62, MUTED, false);
-        String[] statuses = {"请选择丹方", "待补药材", "待补灵石", "出丹口已满 · 暂停", "正在炼制", "等待启动", "结构未成 · 暂停", "炼完本批后停机"};
-        int status = menu.status();
-        String statusText = statuses[Math.clamp(status, 0, statuses.length - 1)];
+        g.drawString(font, menu.formed() ? tierName(menu.tier()) : "丹炉阵未成型", 10, 8, PAPER, false);
+        g.drawString(font, "炉面朝" + direction(menu.facing()), 283, 8, MUTED, false);
+        g.drawString(font, menu.showSecondLane() ? "药胆甲" : "药材", 148, 27, MUTED, false);
+        g.drawString(font, "灵石", 232, 27, MUTED, false);
+        g.drawString(font, "成品", 276, 27, MUTED, false);
+        if (menu.showSecondLane()) {
+            g.drawString(font, "药胆乙", 148, 63, MUTED, false);
+            g.drawCenteredString(font, Integer.toString(menu.quota(0)), 243, 64, PAPER);
+            g.drawCenteredString(font, menu.quota(1) == 0 ? "停" : Integer.toString(menu.quota(1)), 243, 84, MUTED);
+        }
+        if (menu.aptitude() > 0) g.drawString(font, "授权资质 " + menu.aptitude(), 277, 64, MUTED, false);
+        if (menu.successes() + menu.failures() > 0)
+            g.drawString(font, "上炉成 " + menu.successes() + "  败 " + menu.failures(), 277, 84, MUTED, false);
+        int status = Math.clamp(menu.status(), 0, STATUS.length - 1);
+        String statusText = STATUS[status];
         if (menu.active() && menu.duration() > 0)
             statusText += " " + Math.clamp(100 * menu.progress() / menu.duration(), 0, 100) + "%";
-        g.drawString(font, statusText, 140, 77,
-                status == 3 || status == 6 ? 0xFFE6A17D : PAPER, false);
-        g.drawString(font,"授权资质 "+menu.aptitude()+" · 上炉失败 "+menu.failures()+" 颗",140,96,GOLD,false);
-        int selected = menu.selectedRecipe();
-        if (selected >= 0 && selected < AlchemyRules.get().recipes().size()) {
-            var recipe = AlchemyRules.get().recipes().get(selected);
-            String seconds = java.math.BigDecimal.valueOf(recipe.durationTicks()).divide(java.math.BigDecimal.valueOf(20))
-                    .stripTrailingZeros().toPlainString();
-            g.drawString(font, "每批：灵石" + recipe.fuelCount() + " · 成丹" + recipe.outputCount() + " · " + seconds + "秒", 140, 108, MUTED, false);
-        }
-        var mismatch = mismatch();
-        if (menu.formed()) {
-            g.drawString(font, "结构完整 · 中心通畅", 140, 120, 0xFF9ED0A2, false);
-            g.drawString(font, "进药 / 灵石 / 出丹口可接漏斗", 140, 130, MUTED, false);
-        } else if (mismatch != null) {
-            g.drawString(font, "缺件/堵塞 " + menu.mismatchCount() + "处 · " + roleName(mismatch.role()) + " " + local(mismatch), 140, 119, 0xFFE6A17D, false);
-            g.drawString(font, "世界 " + coordinates(world(mismatch)) + " · 详见蓝图", 140, 129, MUTED, false);
-        } else {
-            g.drawString(font, "结构尚未成型 / 区块未齐", 140, 120, 0xFFE6A17D, false);
-        }
-        if (!blueprint) {
-            if (recipeButtons.stream().noneMatch(b -> b.visible))
-                g.drawWordWrap(font, Component.literal("尚未学会丹方。\n手持丹方使用，学会后可在此选择。"), 10, 52, 116, MUTED);
+        if (menu.quota(1) > 0)
+            statusText = "药胆" + LANES[menu.lane()] + " " + (menu.completed() + 1) + "/" + menu.quota(menu.lane()) + "  " + statusText;
+        g.drawString(font, statusText, 140, 107, status == 3 || status >= 6 ? ALERT : PAPER, false);
 
+        if (tab == Tab.BLUEPRINT) {
+            int missing = menu.mismatchCount(blueprintTier);
+            Cell cell = mismatch();
+            String text = missing == 0 ? tierName(blueprintTier) + "已成型"
+                    : cell == null ? "有组件被相邻炉阵占用"
+                    : "缺件或朝向错误 " + missing + " 处，首处 " + coordinates(world(cell));
+            g.drawString(font, text, 140, 123, missing == 0 ? MUTED : ALERT, false);
+        } else {
+            int selected = menu.selectedRecipe(menu.lane());
+            if (selected >= 0) {
+                var recipe = AlchemyRules.get().recipes().get(selected);
+                g.drawString(font, pillName(selected).copy().append("  每炉用灵石 " + recipe.fuelCount()),
+                        140, 123, GOLD, false);
+            }
         }
+        if (tab == Tab.RECIPES && recipeButtons.stream().noneMatch(b -> b.visible))
+            g.drawWordWrap(font, Component.literal("手持丹方使用，学会后可在此选择。"), 10, 69, 116, MUTED);
+        if (tab == Tab.SORTING)
+            g.drawWordWrap(font, Component.literal(menu.tier() == Tier.CONDENSING ? "点击品质，更换取丹口。"
+                    : "凝露丹炉成型后可配置。"), 10, 138, 122, MUTED);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, MUTED, false);
     }
 
+    private int cellX(Cell cell) { return leftPos + 30 + (3 - cell.x()) * BLUEPRINT_CELL; }
+    private int cellY(Cell cell) { return topPos + 77 + (4 - cell.z()) * BLUEPRINT_CELL; }
+
     private void drawBlueprint(GuiGraphics g) {
-        // Looking down with the front below: local +x is screen-left, and the rear is above.
-        var cells = AlchemyArrayRules.get().cells();
-        for (int i = 0; i < cells.size(); i++) {
-            var cell = cells.get(i);
+        var rules = AlchemyArrayRules.get();
+        Cell mismatch = mismatch();
+        for (var cell : rules.cells(blueprintTier)) {
             if (cell.y() != layer) continue;
-            int x = leftPos + 29 + (1 - cell.x()) * 26, y = topPos + 75 + (2 - cell.z()) * 26;
-            int border = i == menu.mismatchIndex() ? 0xFFE88D65 : COPPER;
-            g.fill(x, y, x + 24, y + 24, border);
-            g.fill(x + 1, y + 1, x + 23, y + 23, 0xFF17241D);
-            if (cell.role() == AlchemyArrayRules.Role.AIR)
-                g.drawCenteredString(font, "空", x + 12, y + 8, MUTED);
-            else g.renderItem(roleItem(cell.role()), x + 4, y + 4);
+            int x = cellX(cell), y = cellY(cell);
+            int border = cell.equals(mismatch) ? ALERT : rules.tier(cell) == blueprintTier ? GOLD : 0xFF53665A;
+            g.fill(x, y, x + BLUEPRINT_CELL, y + BLUEPRINT_CELL, border);
+            g.fill(x + 1, y + 1, x + BLUEPRINT_CELL - 1, y + BLUEPRINT_CELL - 1, 0xFF17241D);
+            if (cell.role() == Role.AIR) {
+                g.drawCenteredString(font, "·", x + 5, y + 2, MUTED);
+            } else {
+                g.pose().pushPose();
+                g.pose().translate(x + 1, y + 1, 0);
+                g.pose().scale(.5625f, .5625f, 1f);
+                g.renderItem(roleItem(cell.role()), 0, 0);
+                g.pose().popPose();
+            }
         }
-        g.drawString(font, "↓ 正面 / 炉心", leftPos + 29, topPos + 155, GOLD, false);
-        g.drawString(font, "材料总计", leftPos + 8, topPos + 168, MUTED, false);
-        var roles = materialRoles();
-        for (int i = 0; i < roles.length; i++) {
-            var role = roles[i];
-            int x = leftPos + 8 + i % 2 * 43, y = topPos + 181 + i / 2 * 21;
-            g.renderItem(roleItem(role), x, y);
-            long count = cells.stream().filter(c -> c.role() == role).count();
-            g.drawString(font, "×" + count, x + 17, y + 5, PAPER, false);
+        g.drawString(font, "↓ 炉前", leftPos + 54, topPos + 157, GOLD, false);
+        g.drawString(font, blueprintTier == Tier.BRONZE ? "基础材料" : "本次新增", leftPos + 8, topPos + 173, MUTED, false);
+        var materials = materials();
+        for (int i = 0; i < materials.size(); i++) {
+            var entry = materials.get(i);
+            int x = leftPos + 8 + i % 2 * 43, y = topPos + 188 + i / 2 * 18;
+            g.renderItem(roleItem(entry.getKey()), x, y);
+            g.drawString(font, "×" + entry.getValue(), x + 17, y + 4, PAPER, false);
         }
     }
 
-    private AlchemyArrayRules.Cell mismatch() {
-        int i = menu.mismatchIndex();
-        var cells = AlchemyArrayRules.get().cells();
+    private List<Map.Entry<Role, Integer>> materials() {
+        var counts = new EnumMap<Role, Integer>(Role.class);
+        for (var cell : AlchemyArrayRules.get().additions(blueprintTier))
+            if (cell.role() != Role.AIR) counts.merge(cell.role(), 1, Integer::sum);
+        return List.copyOf(counts.entrySet());
+    }
+
+    private Cell mismatch() {
+        int i = menu.mismatchIndex(blueprintTier);
+        var cells = AlchemyArrayRules.get().allCells();
         return i >= 0 && i < cells.size() ? cells.get(i) : null;
     }
-    private BlockPos world(AlchemyArrayRules.Cell cell) {
-        return AlchemyArrayPattern.worldPos(menu.controllerPos(), menu.facing(), cell);
-    }
+
+    private BlockPos world(Cell cell) { return AlchemyArrayPattern.worldPos(menu.controllerPos(), menu.facing(), cell); }
     private static String coordinates(BlockPos pos) { return "(" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + ")"; }
-    private static String local(AlchemyArrayRules.Cell cell) { return "(" + cell.x() + "," + cell.y() + "," + cell.z() + ")"; }
+
     private static String direction(Direction direction) {
         return switch (direction) { case NORTH -> "北"; case SOUTH -> "南"; case EAST -> "东"; case WEST -> "西"; default -> "?"; };
     }
-    private static AlchemyArrayRules.Role[] materialRoles() {
-        return new AlchemyArrayRules.Role[]{AlchemyArrayRules.Role.CASING, AlchemyArrayRules.Role.CONTROLLER,
-                AlchemyArrayRules.Role.INPUT, AlchemyArrayRules.Role.OUTPUT, AlchemyArrayRules.Role.FUEL, AlchemyArrayRules.Role.VENT};
+
+    private static ItemStack roleItem(Role role) { return new ItemStack(AlchemyArrayContent.PARTS.get(role).get()); }
+    private static Component roleName(Role role) {
+        return role == Role.AIR ? Component.literal("留空") : roleItem(role).getHoverName();
     }
-    private static String roleName(AlchemyArrayRules.Role role) {
-        return switch (role) {
-            case AIR -> "保留空气"; case CASING -> "青铜炉壁"; case CONTROLLER -> "炉心控制器";
-            case INPUT -> "进药口"; case OUTPUT -> "出丹口"; case FUEL -> "灵石口"; case VENT -> "排气盖";
+
+    private String installation(Cell cell) {
+        return switch (cell.role()) {
+            case AIR -> "中层中心留空";
+            case VENT -> "炉壁围住顶层中央的排气盖";
+            case INPUT, FUEL -> "接口朝" + direction(AlchemyArrayPattern.outward(menu.facing(), cell)) + "，从炉外接入漏斗";
+            case RETORT -> "药胆" + (cell.x() > 0 ? "甲" : "乙") + "，接口朝" + direction(AlchemyArrayPattern.outward(menu.facing(), cell));
+            case OUTPUT, SORTING_TRAY -> "接口朝" + direction(AlchemyArrayPattern.outward(menu.facing(), cell)) + "，下方可装取丹漏斗";
+            case CONTROLLER -> "炉心正面朝" + direction(menu.facing());
+            case CASING, RETURN_PIPE, CONDENSER -> "朝向不限";
         };
     }
-    private static ItemStack roleItem(AlchemyArrayRules.Role role) {
-        return item("yuanxian:alchemy_array_" + switch (role) {
-            case CONTROLLER -> "controller"; case CASING -> "casing"; case INPUT -> "input";
-            case OUTPUT -> "output"; case FUEL -> "fuel"; case VENT -> "vent"; case AIR -> "casing";
-        });
-    }
-    private void blueprintTooltip(GuiGraphics g, int mouseX, int mouseY) {
-        for (var cell : AlchemyArrayRules.get().cells()) {
-            if (cell.y() != layer) continue;
-            int x = leftPos + 29 + (1 - cell.x()) * 26, y = topPos + 75 + (2 - cell.z()) * 26;
-            if (inside(mouseX, mouseY, x, y, 24, 24)) {
-                g.renderComponentTooltip(font, List.of(Component.literal(roleName(cell.role())),
-                        Component.literal("局部 " + local(cell) + " · 世界 " + coordinates(world(cell))),
-                        Component.literal(installation(cell))), mouseX, mouseY);
+
+    private void blueprintTooltip(GuiGraphics g, int mx, int my) {
+        for (var cell : AlchemyArrayRules.get().cells(blueprintTier)) {
+            if (cell.y() == layer && inside(mx, my, cellX(cell), cellY(cell), BLUEPRINT_CELL, BLUEPRINT_CELL)) {
+                g.renderComponentTooltip(font, List.of(roleName(cell.role()),
+                        Component.literal("世界坐标 " + coordinates(world(cell))), Component.literal(installation(cell))), mx, my);
                 return;
             }
         }
-        var roles = materialRoles();
-        for (int i = 0; i < roles.length; i++) {
-            if (!inside(mouseX, mouseY, leftPos + 8 + i % 2 * 43, topPos + 181 + i / 2 * 21, 40, 18)) continue;
-            var role = roles[i];
-            long count = AlchemyArrayRules.get().cells().stream().filter(c -> c.role() == role).count();
-            g.renderComponentTooltip(font, List.of(Component.literal(roleName(role) + " ×" + count),
-                    Component.literal("完整结构所需总数；控制器为局部坐标原点。")), mouseX, mouseY);
-            return;
+        var materials = materials();
+        for (int i = 0; i < materials.size(); i++) {
+            if (inside(mx, my, leftPos + 8 + i % 2 * 43, topPos + 188 + i / 2 * 18, 42, 17)) {
+                var entry = materials.get(i);
+                g.renderComponentTooltip(font, List.of(roleName(entry.getKey()).copy().append(" ×" + entry.getValue())), mx, my);
+                return;
+            }
         }
     }
-    private String installation(AlchemyArrayRules.Cell cell) {
-        return switch (cell.role()) {
-            case AIR -> "中心必须留空；勿放任何方块。";
-            case VENT -> "放在顶层中央；铜环位于此处。";
-            case INPUT, OUTPUT, FUEL -> "接口朝" + direction(AlchemyArrayPattern.outward(menu.facing(), cell.role())) +
-                    (cell.role() == AlchemyArrayRules.Role.OUTPUT ? "；底层左侧，漏斗接在下方。" : "；漏斗接在接口外侧。" );
-            case CONTROLLER -> "控制器正面朝" + direction(menu.facing()) + "；此处为局部坐标原点。";
-            case CASING -> "青铜炉壁；按层逐块安装。";
-        };
-    }
+
     private static boolean inside(int mx, int my, int x, int y, int width, int height) {
         return mx >= x && mx < x + width && my >= y && my < y + height;
     }
+
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         updateButtons();
         super.render(g, mouseX, mouseY, delta);
         renderTooltip(g, mouseX, mouseY);
-        if (blueprint) blueprintTooltip(g, mouseX, mouseY);
+        if (tab == Tab.BLUEPRINT) blueprintTooltip(g, mouseX, mouseY);
     }
 }

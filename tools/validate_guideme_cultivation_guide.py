@@ -467,7 +467,7 @@ class GuideMECultivationGuideValidator:
                 source = _strip_code_comments(path.read_text(encoding="utf-8"))
                 if f'String id="{kind}_array_"+role.name().toLowerCase(Locale.ROOT)' not in source or "ITEMS.registerSimpleBlockItem(id,block)" not in source:
                     continue
-                match = re.search(r'enum Role\s*\{([^}]+)\}', rules.read_text(encoding="utf-8"))
+                match = re.search(r'enum Role\s*\{([^;}]+)[;}]', rules.read_text(encoding="utf-8"))
                 if match:
                     ids = {f"{kind}_array_{role.strip().lower()}" for role in match.group(1).split(",") if role.strip() != "AIR"}
                     items.update(ids); blocks.update(ids)

@@ -1,42 +1,84 @@
 package com.example.yuanxian.alchemy.array;
 
-import java.util.UUID;
-import net.minecraft.core.*;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 
-/** Stateless facade: no inventory, saved binding, or cached controller can duplicate items. */
+/** A side-limited view of the controller. A port never owns items. */
 public final class AlchemyArrayPortBlockEntity extends BlockEntity {
-    public AlchemyArrayPortBlockEntity(BlockPos pos,BlockState state){super(AlchemyArrayContent.PORT_ENTITY.get(),pos,state);}
-    public IItemHandler handler(Direction side){
-        if(side==null||!sideAllowed(side)||level==null||level.isClientSide()||isRemoved()
-                ||!level.hasChunkAt(worldPosition)||level.getBlockEntity(worldPosition)!=this)return null;
-        var initialController=AlchemyArrayPattern.controller(level,worldPosition);
-        if(initialController==null)return null;
-        // Bind at creation, including handles that have never been used before a controller replacement.
-        final UUID boundController=initialController.identity();
-        return new IItemHandler(){
-            private AlchemyArrayBlockEntity resolve(){
-                if(level==null||level.isClientSide()||isRemoved()||!level.hasChunkAt(worldPosition)||level.getBlockEntity(worldPosition)!=AlchemyArrayPortBlockEntity.this||!sideAllowed(side))return null;
-                var controller=AlchemyArrayPattern.controller(level,worldPosition);
-                if(controller==null)return null;
-                return boundController.equals(controller.identity())?controller:null;
+    public AlchemyArrayPortBlockEntity(BlockPos pos, BlockState state) {
+        super(AlchemyArrayContent.PORT_ENTITY.get(), pos, state);
+    }
+
+    public IItemHandler handler(Direction side) {
+        if (!available(side)) return null;
+        var initial = AlchemyArrayPattern.port(level, worldPosition);
+        if (initial == null) return null;
+
+        var identity = initial.controller().identity();
+        var cell = initial.cell();
+        Role role = cell.role();
+        boolean output = role.output();
+        int lane = role == Role.RETORT && cell.x() < 0 ? 1 : 0;
+        // From the furnace front, local +X is the player's left.
+        int outlet = role == Role.SORTING_TRAY ? (cell.x() > 0 ? 1 : 2) : 0;
+        return new IItemHandler() {
+            private AlchemyArrayPattern.Port resolve() {
+                if (!available(side)) return null;
+                var live = AlchemyArrayPattern.port(level, worldPosition);
+                return live != null && cell.equals(live.cell()) && identity.equals(live.controller().identity())
+                        ? live : null;
             }
-            public int getSlots(){return role()==AlchemyArrayRules.Role.INPUT?3:role()==AlchemyArrayRules.Role.OUTPUT?4:1;}
-            private int mapped(int slot){return role()==AlchemyArrayRules.Role.INPUT?(slot==2?7:slot):role()==AlchemyArrayRules.Role.OUTPUT?slot+3:2;}
-            private boolean valid(int slot){return slot>=0&&slot<getSlots();}
-            public ItemStack getStackInSlot(int slot){var root=resolve();return root==null||!valid(slot)?ItemStack.EMPTY:root.getItem(mapped(slot)).copy();}
-            public ItemStack insertItem(int slot,ItemStack stack,boolean simulate){var root=resolve();return root==null||!valid(slot)||role()==AlchemyArrayRules.Role.OUTPUT?stack.copy():root.insertPort(mapped(slot),stack,simulate);}
-            public ItemStack extractItem(int slot,int amount,boolean simulate){var root=resolve();return root==null||!valid(slot)||role()!=AlchemyArrayRules.Role.OUTPUT?ItemStack.EMPTY:root.extractPort(mapped(slot),amount,simulate);}
-            public int getSlotLimit(int slot){var root=resolve();return root==null||!valid(slot)?0:root.getMaxStackSize();}
-            public boolean isItemValid(int slot,ItemStack stack){var root=resolve();return root!=null&&valid(slot)&&role()!=AlchemyArrayRules.Role.OUTPUT&&root.accepts(mapped(slot),stack);}
+
+            @Override public int getSlots() { return output ? 4 : role == Role.FUEL ? 1 : 3; }
+
+            private boolean valid(int slot) { return slot >= 0 && slot < getSlots(); }
+
+            private int mapped(int slot) {
+                if (output) return AlchemyArrayBlockEntity.OUTPUT_START + slot;
+                if (role == Role.FUEL) return AlchemyArrayBlockEntity.FUEL_SLOT;
+                return AlchemyArrayBlockEntity.herbSlot(lane, slot);
+            }
+
+            @Override public ItemStack getStackInSlot(int slot) {
+                var live = valid(slot) ? resolve() : null;
+                if (live == null) return ItemStack.EMPTY;
+                var root = live.controller();
+                return (output ? root.outputForPort(mapped(slot), outlet, live.tier()) : root.getItem(mapped(slot))).copy();
+            }
+
+            @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                var live = !output && valid(slot) ? resolve() : null;
+                return live == null ? stack.copy() : live.controller().insertPort(mapped(slot), stack, simulate);
+            }
+
+            @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                var live = output && valid(slot) ? resolve() : null;
+                return live == null ? ItemStack.EMPTY
+                        : live.controller().extractPort(mapped(slot), outlet, live.tier(), amount, simulate);
+            }
+
+            @Override public int getSlotLimit(int slot) {
+                var live = valid(slot) ? resolve() : null;
+                return live == null ? 0 : live.controller().getMaxStackSize();
+            }
+
+            @Override public boolean isItemValid(int slot, ItemStack stack) {
+                var live = !output && valid(slot) ? resolve() : null;
+                return live != null && live.controller().accepts(mapped(slot), stack);
+            }
         };
     }
-    private AlchemyArrayRules.Role role(){return ((AlchemyArrayBlock)getBlockState().getBlock()).role();}
-    private boolean sideAllowed(Direction side){
-        if(!(getBlockState().getBlock() instanceof AlchemyArrayBlock block))return false;
-        return side==getBlockState().getValue(AlchemyArrayBlock.FACING)||(block.role()==AlchemyArrayRules.Role.OUTPUT&&side==Direction.DOWN);
+
+    private boolean available(Direction side) {
+        if (side == null || level == null || level.isClientSide() || isRemoved() || !level.hasChunkAt(worldPosition)
+                || level.getBlockEntity(worldPosition) != this) return false;
+        BlockState state = getBlockState();
+        return state.getBlock() instanceof AlchemyArrayBlock block
+                && (side == state.getValue(AlchemyArrayBlock.FACING) || (block.role().output() && side == Direction.DOWN));
     }
 }

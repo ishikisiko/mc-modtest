@@ -28,13 +28,36 @@
     "ceramic": [222, 203, 158],
     "rivet": [194, 158, 79]
   },
+  "expansion_palette": {
+    "charcoal": [47, 48, 44],
+    "flue": [160, 81, 35],
+    "red_copper": [154, 77, 46],
+    "blush": [146, 99, 61],
+    "warm_gilt": [195, 153, 82],
+    "verdigris": [63, 110, 94],
+    "moss_jade": [122, 182, 139],
+    "terracotta": [91, 56, 46],
+    "pale_slate": [100, 130, 139],
+    "dark_slate": [52, 66, 80],
+    "ice_jade": [137, 207, 184],
+    "turquoise": [78, 140, 137],
+    "ivory": [228, 217, 179],
+    "porcelain": [201, 219, 201],
+    "moon_gilt": [196, 161, 103],
+    "shale": [53, 66, 69],
+    "lilac": [151, 141, 188]
+  },
   "names": {
     "controller": "青铜丹炉阵·炉心",
     "casing": "青铜炉壁",
     "input": "丹炉进药口",
     "output": "丹炉出丹口",
     "fuel": "丹炉灵石口",
-    "vent": "丹炉排气盖"
+    "vent": "丹炉排气盖",
+    "retort": "回焰药胆",
+    "return_pipe": "回焰弯管",
+    "condenser": "凝露柱",
+    "sorting_tray": "分丹盘"
   },
   "recipes": {
     "casing": {"pattern": ["CCC", "CBC", "CCC"], "key": {"C": "minecraft:copper_ingot", "B": "minecraft:bricks"}, "count": 8},

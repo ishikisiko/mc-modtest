@@ -29,6 +29,10 @@
     "yuanxian:forging_array_fire_seat",
     "yuanxian:forging_array_fire_box",
     "yuanxian:forging_array_star_column",
-    "yuanxian:forging_array_balance_beam"
+    "yuanxian:forging_array_balance_beam",
+    "yuanxian:alchemy_array_retort",
+    "yuanxian:alchemy_array_return_pipe",
+    "yuanxian:alchemy_array_condenser",
+    "yuanxian:alchemy_array_sorting_tray"
   ]
 }

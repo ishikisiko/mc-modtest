@@ -30,13 +30,13 @@ final class AlchemyArrayComponentModel extends BakedModelWrapper<BakedModel> {
                                             BlockState state, ModelData data) {
         boolean hidden = false;
         if (state.getBlock() instanceof AlchemyArrayBlock part) {
-            hidden = AlchemyArrayPattern.hasPresentationOwner(pos, part.role(), (origin, facing) -> {
+            hidden = AlchemyArrayPattern.hasPresentationOwner(pos, part.role(), (origin, facing, required) -> {
                 BlockState root = view.getBlockState(origin);
                 return root.getBlock() instanceof AlchemyArrayBlock block
                         && block.role() == AlchemyArrayRules.Role.CONTROLLER
                         && root.getValue(AlchemyArrayBlock.FACING) == facing
                         && view.getBlockEntity(origin) instanceof AlchemyArrayBlockEntity controller
-                        && !controller.isRemoved() && controller.formed();
+                        && !controller.isRemoved() && controller.tier().supports(required);
             });
         }
         return originalModel.getModelData(view, pos, state, data).derive().with(FORMED, hidden).build();

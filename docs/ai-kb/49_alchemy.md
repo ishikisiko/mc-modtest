@@ -9,7 +9,7 @@
 
 当前炼丹规则见[共用品质公式、四格出丹和冻结批次](../features/crafting-normal-quality.md)，根基药物见[筑基丹与补基丹](../features/foundation-pills.md)。`alchemy/rules.json` 格式 3 只持有品质效果倍率及各丹方数据；正态参数、品阶和阈值统一在 `crafting/quality.json`。丹方难度移动全部四个阈值，成品不再采用固定品质或资质品质权重表。
 
-单炉为药材 0～2、燃料 3、产物 4～7；炉阵槽位保持药材 0／1／7、燃料 2、产物 3～6。`AlchemyBatch` 格式 2 保存每颗得分与结果，`AlchemyOutputs` 按品质合并成功产物，`AlchemyArrayTransactions` 在副本上规划整批输出。整炉失败也完整结算，不因无产物而卡住。单炉库存格式 2 不迁移旧布局。
+单炉为药材 0～2、燃料 3、产物 4～7；炉阵药胆甲使用 0／1／7，药胆乙使用 8～10，共用燃料 2 与产物 3～6。`AlchemyBatch` 格式 2 保存每颗得分与结果，`AlchemyOutputs` 按品质合并成功产物，`AlchemyArrayTransactions` 在副本上规划整批输出。整炉失败也完整结算，不因无产物而卡住。单炉库存格式 2 不迁移旧布局。
 
 卷轴 `scroll_quality` 仅保留原有边饰。生成归属仍为基础／根基丹方的 `gen_alchemy_assets.py` 和野外丹方的 `gen_wilderness_roster.py`，共用 Python 概率参考为 `tools/crafting_quality.py`。本次实际验证另有交付记录；以下 0.99.7 及更早章节保留历史背景，其中旧槽位、固定品质、品质上限和历史通过数不代表当前实现。
 
@@ -53,8 +53,8 @@
 炉阵在 `alchemy/array/` 独立注册；`array.json` 同源驱动检测与蓝图。
 控制器保留菜单所需 `Container` 方法，但通过 `WorldlyContainer` 向所有方向暴露空槽位，
 同时拒绝侧面插取，防止原版漏斗／投掷器在能力缺失时回退访问控制器。
-只有三个专口注册 NeoForge ItemHandler；handler 创建时固定控制器身份，每次调用复核结构，
-成型、卸载和替换主动失效缓存。方块配置的局部左右与玩家面对炉体的左右相反；
+原有三个专口、回焰药胆与凝露分丹盘注册 NeoForge ItemHandler。接口固定控制器身份和阵位，
+每次操作复查当前档次，成型、卸载与替换主动失效缓存。方块配置的局部左右与玩家面对炉体的左右相反；
 蓝图绘制和 hover 都转换为从炉前俯视，不能直接将局部 x 当屏幕 x。
 
 0.64.3 起，丹炉燃料槽、开始/持续校验、快捷移动和自动补料统一接受 `c:spirit_stones/low_grade`。燃料仍占单槽，不合并不同物品或组件；配方生成器同步输出分级 tag 原料。 标签结构与兼容边界见 [资源合同](../contracts/assets.md#灵石公共标签)。

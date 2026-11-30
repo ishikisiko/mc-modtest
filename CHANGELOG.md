@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.175.0
+
+- 青铜丹炉阵可扩建成 5×5 回焰丹炉和 7×7 凝露丹炉，炉身、炉盖和外围部件随档次更新。炉心提供三档分层蓝图。
+- 回焰丹炉支持两组药材轮炼，新增连续炼制二级常用丹与凝金丹。凝露丹炉新增三级常用丹、凝婴丹、续婴丹与化神丹，并可为四档品质指定取丹口。
+- 回焰药胆、回焰弯管、凝露柱和分丹盘在炼器鼎铸造。客户端和服务端网络协议更新至 103。
+
 ## 0.174.0
 
 - 玄枢炼器鼎可扩建为 7×7 凝火鼎和 9×9 镇星鼎。各档都有完整炉体与分层阵图。拆除外圈时，阵枢识别仍然完整的内圈。

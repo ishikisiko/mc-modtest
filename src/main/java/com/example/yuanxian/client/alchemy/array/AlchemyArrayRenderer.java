@@ -3,6 +3,7 @@ package com.example.yuanxian.client.alchemy.array;
 import com.example.yuanxian.alchemy.array.AlchemyArrayBlock;
 import com.example.yuanxian.alchemy.array.AlchemyArrayBlockEntity;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -15,33 +16,32 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/**
- * The formed array is drawn as one continuous bronze furnace rather than a cage
- * around the 3x3x3 component blocks.  The component blocks, collision, drops and
- * server-side structure checks remain untouched; every surface below is only the
- * controller's presentation layer.
- */
+/** Renders the complete furnace selected by the synced structure tier. */
 public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyArrayBlockEntity> {
     private static final ResourceLocation SHELL_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("yuanxian", "textures/block/alchemy_array_formed.png");
+    private static final ResourceLocation EXPANDED_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("yuanxian", "textures/block/alchemy_array_expanded.png");
     private static final int GLOW = 0xF000F0;
     private static final int TRIM = 3;
     private static final int JADE = 5;
     private static final int FIRE = 6;
     private static final int EMBER = 14;
+    private static final float[][] BRONZE_UV = atlas(4), EXPANDED_UV = atlas(8);
 
     private final Map<AlchemyArrayBlockEntity, Long> particleTicks = new WeakHashMap<>();
     private final Map<AlchemyArrayBlockEntity, Assembly> assemblies = new WeakHashMap<>();
 
     private static final class Assembly {
-        boolean sawUnformed;
+        Tier tier;
         long started = Long.MIN_VALUE;
     }
 
-    /** Local coordinates: +x is the screen-right side, +z is the furnace back. */
+    /** Positive Z points to the back; positive X is on the left when viewed from the front. */
     private record Frame(float cx, float cy, float cz, Direction right, Direction back) {
         float wx(float lx, float lz) { return cx + right.getStepX() * lx + back.getStepX() * lz; }
         float wz(float lx, float lz) { return cz + right.getStepZ() * lx + back.getStepZ() * lz; }
@@ -58,15 +58,15 @@ public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyAr
         if (level == null) return;
         var rules = AlchemyArrayRules.get();
         Assembly assembly = assemblies.computeIfAbsent(block, ignored -> new Assembly());
-        if (!block.formed()) {
-            assembly.sawUnformed = true;
-            assembly.started = Long.MIN_VALUE;
-            return;
-        }
+        Tier tier = block.tier();
         long now = level.getGameTime();
-        if (assembly.started == Long.MIN_VALUE)
-            assembly.started = assembly.sawUnformed ? now : now - rules.assemblyTicks();
-        assembly.sawUnformed = false;
+        if (tier != assembly.tier) {
+            assembly.started = assembly.tier != null && tier.ordinal() > assembly.tier.ordinal()
+                    ? now : now - rules.assemblyTicks();
+            assembly.tier = tier;
+        }
+        if (tier == Tier.NONE) return;
+        boolean bronze = tier == Tier.BRONZE;
         float progress = Mth.clamp((now + partialTick - assembly.started) / (float) rules.assemblyTicks(), 0f, 1f);
         float eased = progress * progress * (3f - 2f * progress);
         Direction facing = block.getBlockState().getValue(AlchemyArrayBlock.FACING);
@@ -87,32 +87,33 @@ public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyAr
         pose.scale(grow, 1f, grow);
         pose.translate(-cx, 0f, -cz);
 
-        VertexConsumer opaque = buffers.getBuffer(RenderType.entityCutoutNoCull(SHELL_TEXTURE));
-        drawMesh(pose, opaque, frame, false, running, light, overlay);
-        float lidFall = .75f * (1f - eased);
+        var geometry = AlchemyArrayMesh.INSTANCE.geometry(tier);
+        int atlasColumns = bronze ? 4 : 8;
+        VertexConsumer opaque = buffers.getBuffer(RenderType.entityCutoutNoCull(bronze ? SHELL_TEXTURE : EXPANDED_TEXTURE));
+        drawMesh(pose, opaque, frame, geometry.body(), atlasColumns, running, light, overlay);
         pose.pushPose();
-        pose.translate(0f, lidFall, 0f);
-        drawMesh(pose, opaque, frame, true, running, light, overlay);
+        pose.translate(0f, .75f * (1f - eased), 0f);
+        drawMesh(pose, opaque, frame, geometry.lid(), atlasColumns, running, light, overlay);
         pose.popPose();
 
-        // Glow is a separate material pass.  Never request another render type
-        // while the previous shared-format buffer is still being used.
-        VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucent(SHELL_TEXTURE));
-        drawFireboxGlow(pose, glow, frame, time, running, overlay);
-        drawFloatingCore(pose, glow, frame, time, running, eased, overlay);
+        if (bronze) {
+            VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucent(SHELL_TEXTURE));
+            drawFireboxGlow(pose, glow, frame, time, running, overlay);
+            drawFloatingCore(pose, glow, frame, time, running, eased, overlay);
+        }
         pose.popPose();
 
-        emitParticles(block, frame, time);
+        emitParticles(block, frame, time, tier);
     }
 
-    private static void drawMesh(PoseStack pose, VertexConsumer out, Frame frame, boolean lid,
-                                 boolean running, int light, int overlay) {
-        for (var face : AlchemyArrayMesh.INSTANCE.faces()) {
-            if (face.lid()!=lid) continue;
-            float[] n=face.normal();
-            float shade=face.glow()?1f:Math.max(.56f, .78f+.18f*n[1]-.10f*n[2]+.06f*Math.abs(n[0]));
-            int faceLight=face.glow()?(running?GLOW:0xB000B0):light;
-            quadL(pose,out,frame,face.points(),n[0],n[1],n[2],tint(255,shade),faceLight,overlay,swatch(face.material()));
+    private static void drawMesh(PoseStack pose, VertexConsumer out, Frame frame, List<AlchemyArrayMesh.Face> faces,
+                                 int atlasColumns, boolean running, int light, int overlay) {
+        for (var face : faces) {
+            float[] n = face.normal();
+            float shade = face.glow() ? 1f : Math.max(.56f, .78f + .18f*n[1] - .10f*n[2] + .06f*Math.abs(n[0]));
+            int faceLight = face.glow() ? (running ? GLOW : 0xB000B0) : light;
+            quadL(pose, out, frame, face.points(), n[0], n[1], n[2], tint(255, shade), faceLight, overlay,
+                    swatch(face.material(), atlasColumns));
         }
     }
 
@@ -281,12 +282,23 @@ public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyAr
         return (Mth.clamp(alpha, 0, 255) << 24) | (v << 16) | (v << 8) | v;
     }
 
-    private static float[] swatch(int index) {
-        int column = index & 3, row = (index >> 2) & 3;
-        return new float[]{column * .25f, row * .25f, (column + 1) * .25f, (row + 1) * .25f};
+    private static float[] swatch(int index) { return BRONZE_UV[index]; }
+
+    private static float[] swatch(int index, int columns) {
+        return (columns == 4 ? BRONZE_UV : EXPANDED_UV)[index];
     }
 
-    private void emitParticles(AlchemyArrayBlockEntity block, Frame f, float time) {
+    private static float[][] atlas(int columns) {
+        var uv = new float[columns * columns][];
+        float step = 1f / columns;
+        for (int i = 0; i < uv.length; i++) {
+            int column = i % columns, row = i / columns;
+            uv[i] = new float[]{column * step, row * step, (column + 1) * step, (row + 1) * step};
+        }
+        return uv;
+    }
+
+    private void emitParticles(AlchemyArrayBlockEntity block, Frame f, float time, Tier tier) {
         var level = block.getLevel();
         if (level == null) return;
         var rules = AlchemyArrayRules.get();
@@ -296,12 +308,15 @@ public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyAr
         if (tick % interval != 0 || particleTicks.getOrDefault(block, -1L) == tick) return;
         particleTicks.put(block, tick);
         float x = f.wx(0f, 0f), z = f.wz(0f, 0f);
-        double top = f.wy(2.60f);
-        // Finial vapour and sparse hot sparks.  The server's LIT state decides whether
-        // the extra running plume appears; the idle plume stays subtle.
+        float top = switch (tier) {
+            case CONDENSING -> 4.68f;
+            case RETURN_FLAME -> 3.52f;
+            default -> 2.60f;
+        };
         level.addParticle(ParticleTypes.SMOKE,
-                x + (level.random.nextDouble() - .5) * .20, top,
+                x + (level.random.nextDouble() - .5) * .20, f.wy(top),
                 z + (level.random.nextDouble() - .5) * .20, 0, .03, 0);
+        if (tier != Tier.BRONZE) return;
         if (running) {
             level.addParticle(ParticleTypes.FLAME,
                     f.wx(0f, -1.94f), f.wy(.04f), f.wz(0f, -1.94f),
@@ -320,10 +335,10 @@ public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyAr
     @Override public AABB getRenderBoundingBox(AlchemyArrayBlockEntity block) {
         var origin = block.getBlockPos();
         Direction back = block.getBlockState().getValue(AlchemyArrayBlock.FACING).getOpposite();
-        return new AABB(origin.getX() + back.getStepX() - 2.5, origin.getY() - 1.9,
-                origin.getZ() + back.getStepZ() - 2.5,
-                origin.getX() + back.getStepX() + 3.5, origin.getY() + 4.6,
-                origin.getZ() + back.getStepZ() + 3.5);
+        return new AABB(origin.getX() + back.getStepX() - 3.1, origin.getY() - 1.9,
+                origin.getZ() + back.getStepZ() - 3.1,
+                origin.getX() + back.getStepX() + 4.1, origin.getY() + 6.1,
+                origin.getZ() + back.getStepZ() + 4.1);
     }
     @Override public boolean shouldRenderOffScreen(AlchemyArrayBlockEntity block) { return false; }
     @Override public int getViewDistance() { return 72; }
