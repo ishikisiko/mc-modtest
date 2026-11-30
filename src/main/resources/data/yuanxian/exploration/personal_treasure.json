@@ -3,8 +3,50 @@
   "pity_chests": 2,
   "focus_percent": 50,
   "tiers": {
-    "common":    { "fragment_percent": 45,  "heaven_percent": 15, "stones_min": 2, "stones_max": 6 },
-    "rare":      { "fragment_percent": 70,  "heaven_percent": 35, "stones_min": 5, "stones_max": 12 },
-    "legendary": { "fragment_percent": 100, "heaven_percent": 65, "stones_min": 10, "stones_max": 20 }
+    "common":    { "fragment_percent": 45,  "heaven_percent": 15, "stones_min": 2, "stones_max": 6,  "supply_rolls": 1, "premium_rolls": 0 },
+    "rare":      { "fragment_percent": 70,  "heaven_percent": 35, "stones_min": 5, "stones_max": 12, "supply_rolls": 2, "premium_rolls": 0 },
+    "legendary": { "fragment_percent": 100, "heaven_percent": 65, "stones_min": 10, "stones_max": 20, "supply_rolls": 1, "premium_rolls": 1 }
+  },
+  "provinces": {
+    "donghuang": {
+      "stone_percent": 100,
+      "supplies": ["yuanxian:spirit_leaf", "yuanxian:pill_ningshen", "minecraft:cooked_salmon"],
+      "premium": ["yuanxian:pill_huiling", "yuanxian:kitchen_beef_noodles"]
+    },
+    "lingyue": {
+      "stone_percent": 250,
+      "supplies": ["yuanxian:pill_qingshen", "yuanxian:kitchen_beef_stew", "minecraft:iron_ingot"],
+      "premium": ["yuanxian:chitong_ingot", "yuanxian:kitchen_honey_apples"]
+    },
+    "beiyuan": {
+      "stone_percent": 600,
+      "supplies": ["yuanxian:kitchen_dew_lamb", "yuanxian:pill_humai", "yuanxian:kitchen_ginger"],
+      "premium": ["yuanxian:talisman_ward", "yuanxian:pill_huiling"]
+    },
+    "donghai": {
+      "stone_percent": 1600,
+      "supplies": ["yuanxian:kitchen_cod_cakes", "minecraft:cooked_salmon", "minecraft:prismarine_shard"],
+      "premium": ["yuanxian:kitchen_salmon_soup"]
+    },
+    "ximo": {
+      "stone_percent": 1600,
+      "supplies": ["yuanxian:kitchen_beef_noodles", "yuanxian:chitong_ingot", "yuanxian:kitchen_beef_stew"],
+      "premium": ["yuanxian:pill_yuyan", "yuanxian:talisman_ward"]
+    },
+    "nanjiang": {
+      "stone_percent": 4000,
+      "supplies": ["yuanxian:pill_qingzhang", "yuanxian:dew_blossom", "yuanxian:kitchen_dew_lamb"],
+      "premium": ["yuanxian:pill_dingshen", "yuanxian:kitchen_honey_apples"]
+    },
+    "moyu": {
+      "stone_percent": 4000,
+      "supplies": ["yuanxian:pill_yuyan", "minecraft:amethyst_shard", "minecraft:magma_cream"],
+      "premium": ["yuanxian:pill_dingshen", "yuanxian:talisman_ward"]
+    },
+    "zhongzhou": {
+      "stone_percent": 10000,
+      "supplies": ["yuanxian:kitchen_spirit_mushrooms", "yuanxian:talisman_home", "yuanxian:kitchen_honey_apples"],
+      "premium": ["yuanxian:talisman_recall", "yuanxian:pill_huiling"]
+    }
   }
 }

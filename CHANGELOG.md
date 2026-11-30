@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.172.1
+
+- 野外个人奖励箱按所在州随机发放灵石，中州倍率为东荒的 100 倍。结算沿用现有灵石面额，并按箱子档次随机发放本州物资。
+
 ## 0.172.0
 
 - 修仙大陆的行旅与观光地标新增三档个人奖励箱。每名玩家首次打开时生成并保存自己的库存，已开箱在本人视角呈冷蓝色。

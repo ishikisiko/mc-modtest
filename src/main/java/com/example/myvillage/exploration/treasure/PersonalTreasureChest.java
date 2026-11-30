@@ -3,6 +3,7 @@ package com.example.myvillage.exploration.treasure;
 import com.example.myvillage.MyVillageMod;
 import com.example.myvillage.block.ModBlockEntities;
 import com.example.myvillage.block.TreasureChestBlock;
+import com.example.myvillage.wilderness.runtime.WildernessRuntime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -50,7 +51,8 @@ public final class PersonalTreasureChest extends BlockEntity {
             SimpleContainer contents = inventories.get(player.getUUID());
             if (contents == null) {
                 contents = inventoryFor(player.getUUID());
-                TreasureRewards.fill(contents, player, type.tier());
+                var province = WildernessRuntime.regionAt(player.serverLevel(), getBlockPos()).orElse("");
+                TreasureRewards.fill(contents, player, type.tier(), province);
                 inventories.put(player.getUUID(), contents);
                 setChanged();
                 sendViewed(player);
