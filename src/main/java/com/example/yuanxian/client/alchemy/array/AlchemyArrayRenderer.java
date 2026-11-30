@@ -4,11 +4,13 @@ import com.example.yuanxian.alchemy.array.AlchemyArrayBlock;
 import com.example.yuanxian.alchemy.array.AlchemyArrayBlockEntity;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
+import com.example.yuanxian.client.arrayterminal.ArrayTerminalProjection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -56,6 +58,7 @@ public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyAr
                                   MultiBufferSource buffers, int light, int overlay) {
         var level = block.getLevel();
         if (level == null) return;
+        if (ArrayTerminalProjection.showingOtherForm(block.getBlockPos())) return;
         var rules = AlchemyArrayRules.get();
         Assembly assembly = assemblies.computeIfAbsent(block, ignored -> new Assembly());
         Tier tier = block.tier();
@@ -90,10 +93,10 @@ public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyAr
         var geometry = AlchemyArrayMesh.INSTANCE.geometry(tier);
         int atlasColumns = bronze ? 4 : 8;
         VertexConsumer opaque = buffers.getBuffer(RenderType.entityCutoutNoCull(bronze ? SHELL_TEXTURE : EXPANDED_TEXTURE));
-        drawMesh(pose, opaque, frame, geometry.body(), atlasColumns, running, light, overlay);
+        drawMesh(pose, opaque, frame, geometry.body(), atlasColumns, running, light, overlay, 255);
         pose.pushPose();
         pose.translate(0f, .75f * (1f - eased), 0f);
-        drawMesh(pose, opaque, frame, geometry.lid(), atlasColumns, running, light, overlay);
+        drawMesh(pose, opaque, frame, geometry.lid(), atlasColumns, running, light, overlay, 255);
         pose.popPose();
 
         if (bronze) {
@@ -106,13 +109,28 @@ public final class AlchemyArrayRenderer implements BlockEntityRenderer<AlchemyAr
         emitParticles(block, frame, time, tier);
     }
 
+    /** Draw the same authored shell as a local preview, without a second controller. */
+    public static void renderTerminalPreview(PoseStack pose, MultiBufferSource.BufferSource buffers,
+                                             Direction facing, Tier tier) {
+        var mesh = AlchemyArrayMesh.INSTANCE.geometry(tier);
+        boolean base = tier == Tier.BRONZE;
+        var type = RenderType.entityTranslucent(base ? SHELL_TEXTURE : EXPANDED_TEXTURE);
+        var out = buffers.getBuffer(type);
+        var back = facing.getOpposite();
+        var frame = new Frame(.5f + back.getStepX(), .5f, .5f + back.getStepZ(), facing.getClockWise(), back);
+        int grid = base ? 4 : 8;
+        drawMesh(pose, out, frame, mesh.body(), grid, false, GLOW, OverlayTexture.NO_OVERLAY, 174);
+        drawMesh(pose, out, frame, mesh.lid(), grid, false, GLOW, OverlayTexture.NO_OVERLAY, 174);
+        buffers.endBatch(type);
+    }
+
     private static void drawMesh(PoseStack pose, VertexConsumer out, Frame frame, List<AlchemyArrayMesh.Face> faces,
-                                 int atlasColumns, boolean running, int light, int overlay) {
+                                 int atlasColumns, boolean running, int light, int overlay, int alpha) {
         for (var face : faces) {
             float[] n = face.normal();
             float shade = face.glow() ? 1f : Math.max(.56f, .78f + .18f*n[1] - .10f*n[2] + .06f*Math.abs(n[0]));
             int faceLight = face.glow() ? (running ? GLOW : 0xB000B0) : light;
-            quadL(pose, out, frame, face.points(), n[0], n[1], n[2], tint(255, shade), faceLight, overlay,
+            quadL(pose, out, frame, face.points(), n[0], n[1], n[2], tint(alpha, shade), faceLight, overlay,
                     swatch(face.material(), atlasColumns));
         }
     }

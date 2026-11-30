@@ -66,6 +66,11 @@ public final class IngotRecipes {
                         ResourceLocation.parse(spec.get("realm").getAsString()), minimum,
                         spec.getAsJsonObject("costs"), outputs));
             }
+            for (var element : data.getAsJsonArray("utility_recipes")) {
+                var spec = element.getAsJsonObject();
+                recipes.add(make(Operation.EXPAND, spec.get("output").getAsString(), count(spec, "count"), null,
+                        Tier.NONE, spec.getAsJsonObject("costs"), outputs));
+            }
         } catch (Exception failure) {
             throw new IllegalStateException("Cannot load " + RESOURCE, failure);
         }
@@ -91,7 +96,7 @@ public final class IngotRecipes {
                 throw new IllegalArgumentException("Invalid furnace ingredient: " + material);
             costs.put(material, count(inputs, key));
         }
-        return new Recipe(operation, output, amount, Optional.of(realm), minimum, Collections.unmodifiableMap(costs));
+        return new Recipe(operation, output, amount, Optional.ofNullable(realm), minimum, Collections.unmodifiableMap(costs));
     }
 
     private static int count(JsonObject obj, String key) {

@@ -6,6 +6,7 @@ import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Formation uses loaded blocks only. An expansion cannot claim another complete furnace's parts. */
 public final class AlchemyArrayPattern {
@@ -29,10 +30,15 @@ public final class AlchemyArrayPattern {
     private AlchemyArrayPattern() { }
 
     private static View view(Level level) {
+        return view(level, Map.of());
+    }
+
+    private static View view(Level level, Map<BlockPos, BlockState> proposed) {
         return new View() {
             public boolean loaded(BlockPos pos) { return level.hasChunkAt(pos); }
             public Part part(BlockPos pos) {
-                var state = level.getBlockState(pos);
+                var state = proposed.get(pos);
+                if (state == null) state = level.getBlockState(pos);
                 if (state.isAir()) return new Part(Role.AIR, Direction.NORTH);
                 return state.getBlock() instanceof AlchemyArrayBlock b
                         ? new Part(b.role(), state.getValue(AlchemyArrayBlock.FACING)) : null;
@@ -153,6 +159,10 @@ public final class AlchemyArrayPattern {
         }
         Tier formed = !flame.formed() ? Tier.BRONZE : dew.formed() ? Tier.CONDENSING : Tier.RETURN_FLAME;
         return new Assembly(formed, bronze, flame, dew);
+    }
+
+    public static Tier projectedTier(Level level, BlockPos origin, Direction facing, Map<BlockPos, BlockState> proposed) {
+        return inspect(view(level, proposed), origin, facing).tier();
     }
 
     public static boolean hasPresentationOwner(BlockPos part, Role role, PresentationOwner synced) {

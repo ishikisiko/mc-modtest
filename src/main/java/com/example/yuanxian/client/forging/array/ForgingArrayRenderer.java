@@ -3,6 +3,7 @@ package com.example.yuanxian.client.forging.array;
 import com.example.yuanxian.forging.array.ForgingArrayBlock;
 import com.example.yuanxian.forging.array.ForgingArrayBlockEntity;
 import com.example.yuanxian.forging.array.ForgingArrayRules;
+import com.example.yuanxian.client.arrayterminal.ArrayTerminalProjection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -11,6 +12,7 @@ import java.util.WeakHashMap;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -37,6 +39,7 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
         var tier = block.tier();
         var appearance = ForgingArrayMesh.INSTANCE.get(tier);
         if (level == null || appearance == null || block.isRemoved()) return;
+        if (ArrayTerminalProjection.showingOtherForm(block.getBlockPos())) return;
         var rules = ForgingArrayRules.get();
         Direction facing = block.getBlockState().getValue(ForgingArrayBlock.FACING);
         Direction back = facing.getOpposite();
@@ -53,12 +56,12 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
         // 北向为网格原朝向：局部 +x 为右，+z 为后。
         pose.mulPose(Axis.YP.rotationDegrees(180f - facing.toYRot()));
         VertexConsumer mesh = buffers.getBuffer(RenderType.entityCutoutNoCull(appearance.texture()));
-        drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.BODY, running, light, overlay, time);
+        drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.BODY, running, light, overlay, time, 255);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(spin));
-        drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.RING, running, light, overlay, time);
+        drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.RING, running, light, overlay, time, 255);
         pose.popPose();
-        if (running) drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.FIRE, true, light, overlay, time);
+        if (running) drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.FIRE, true, light, overlay, time, 255);
 
         // 所有网格顶点先写完。ItemRenderer 会切换 RenderType，之后不能复用 mesh。
         var display = block.displayItem();
@@ -78,8 +81,26 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
         if (running) emitParticles(block, back, appearance.displayY());
     }
 
+    /** The target tier only changes what the viewing client draws at this location. */
+    public static void renderTerminalPreview(PoseStack pose, MultiBufferSource.BufferSource buffers,
+                                             Direction facing, ForgingArrayRules.Tier tier) {
+        var appearance = ForgingArrayMesh.INSTANCE.get(tier);
+        if (appearance == null) return;
+        var back = facing.getOpposite();
+        int offset = ForgingArrayRules.CENTER_Z;
+        pose.pushPose();
+        pose.translate(.5 + back.getStepX() * offset, -1, .5 + back.getStepZ() * offset);
+        pose.mulPose(Axis.YP.rotationDegrees(180f - facing.toYRot()));
+        var type = RenderType.entityTranslucent(appearance.texture());
+        var out = buffers.getBuffer(type);
+        drawGroup(pose, out, appearance, ForgingArrayMesh.Group.BODY, false, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0, 174);
+        drawGroup(pose, out, appearance, ForgingArrayMesh.Group.RING, false, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0, 174);
+        buffers.endBatch(type);
+        pose.popPose();
+    }
+
     private static void drawGroup(PoseStack pose, VertexConsumer out, ForgingArrayMesh.Appearance appearance,
-                                  ForgingArrayMesh.Group group, boolean running, int light, int overlay, double time) {
+                                  ForgingArrayMesh.Group group, boolean running, int light, int overlay, double time, int alpha) {
         int grid = appearance.grid();
         float step = 1f / grid;
         for (var face : appearance.faces().get(group)) {
@@ -95,7 +116,7 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
                 faceLight = running ? FULL_BRIGHT : COLD_RUNE_LIGHT;
             }
             int channel = Mth.clamp((int) (255 * shade), 0, 255);
-            int color = 0xFF000000 | channel << 16 | channel << 8 | channel;
+            int color = alpha << 24 | channel << 16 | channel << 8 | channel;
             int column = face.material() % grid, row = face.material() / grid;
             float u0 = column * step + .001f, u1 = (column + 1) * step - .001f;
             float v0 = row * step + .001f, v1 = (row + 1) * step - .001f;

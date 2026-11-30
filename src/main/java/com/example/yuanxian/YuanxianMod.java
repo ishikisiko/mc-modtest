@@ -128,6 +128,7 @@ public final class YuanxianMod {
         AlchemyMenus.register(modEventBus);
         com.example.yuanxian.talisman.TalismanContent.register(modEventBus);
         com.example.yuanxian.alchemy.array.AlchemyArrayContent.register(modEventBus);
+        com.example.yuanxian.arrayterminal.ArrayTerminalMenu.register(modEventBus);
         com.example.yuanxian.forging.array.ForgingArrayContent.register(modEventBus);
         com.example.yuanxian.enchanting.EnchantingContent.register(modEventBus);
         com.example.yuanxian.gathering.GatheringContent.register(modEventBus);

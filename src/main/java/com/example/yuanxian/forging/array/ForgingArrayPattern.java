@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -43,10 +44,15 @@ public final class ForgingArrayPattern {
     }
 
     private static View view(Level level) {
+        return view(level, Map.of());
+    }
+
+    private static View view(Level level, Map<BlockPos, BlockState> proposed) {
         return new View() {
             @Override public boolean loaded(BlockPos pos) { return level.hasChunkAt(pos); }
             @Override public Part part(BlockPos pos) {
-                var state = level.getBlockState(pos);
+                var state = proposed.get(pos);
+                if (state == null) state = level.getBlockState(pos);
                 if (state.isAir()) return AIR;
                 if (!(state.getBlock() instanceof ForgingArrayBlock block)) return null;
                 return block.role() == Role.CONTROLLER
@@ -160,6 +166,10 @@ public final class ForgingArrayPattern {
             }
         }
         return owned;
+    }
+
+    public static Tier projectedTier(Level level, BlockPos origin, Direction facing, Map<BlockPos, BlockState> proposed) {
+        return check(view(level, proposed), origin, facing).tier();
     }
 
     public static boolean hasPresentationOwner(BlockPos part, Role role, OwnerCheck syncedController) {

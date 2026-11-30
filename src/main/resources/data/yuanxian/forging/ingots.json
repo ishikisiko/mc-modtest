@@ -229,5 +229,16 @@
         "yuanxian:star_dew_grass": 2
       }
     }
+  ],
+  "utility_recipes": [
+    {
+      "output": "yuanxian:array_terminal",
+      "count": 1,
+      "costs": {
+        "yuanxian:chitong_ingot": 2,
+        "yuanxian:green_vein_jade": 1,
+        "minecraft:compass": 1
+      }
+    }
   ]
 }

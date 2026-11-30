@@ -1,5 +1,7 @@
 package com.example.yuanxian.item;
 
+import com.example.yuanxian.arrayterminal.ArrayTerminalItem;
+
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.block.ModBlocks;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
@@ -37,6 +39,8 @@ public final class ModItems {
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(YuanxianMod.MOD_ID);
 
+    public static final DeferredItem<ArrayTerminalItem> ARRAY_TERMINAL =
+            ITEMS.registerItem("array_terminal", ArrayTerminalItem::new);
     public static final DeferredItem<QualityPickerItem> QUALITY_PICKER =
             ITEMS.registerItem("quality_picker", QualityPickerItem::new);
 
@@ -577,6 +581,7 @@ public final class ModItems {
                         output.accept(MEDIUM_GRADE_SPIRIT_STONE.get());
                         output.accept(HIGH_GRADE_SPIRIT_STONE.get());
                         output.accept(SPIRIT_STONE_BAG.get());
+                        output.accept(ARRAY_TERMINAL.get());
                         output.accept(DEMON_LURE_PEARL.get());
                         output.accept(FOLDED_RIDGE_STONE.get());
                         output.accept(RIDGE_LAMP_MOSS.get());

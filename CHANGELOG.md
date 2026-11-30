@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.176.0
+
+- 加入可在生存获得的多方块搭建终端。对准丹炉炉心或炼器鼎阵枢打开，选择等级、查看背包材料与现场摆位，备齐后可一次搭建。
+- 普通炼器鼎的「炼锭 → 扩建件」可制作终端。搭建沿用现有的炉体方向、蓝图检测与阵位归属。
+
 ## 0.175.0
 
 - 青铜丹炉阵可扩建成 5×5 回焰丹炉和 7×7 凝露丹炉，炉身、炉盖和外围部件随档次更新。炉心提供三档分层蓝图。

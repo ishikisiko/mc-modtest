@@ -1,0 +1,126 @@
+package com.example.yuanxian.arrayterminal;
+
+import com.example.yuanxian.alchemy.array.AlchemyArrayBlock;
+import com.example.yuanxian.alchemy.array.AlchemyArrayContent;
+import com.example.yuanxian.alchemy.array.AlchemyArrayPattern;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
+import com.example.yuanxian.forging.array.ForgingArrayBlock;
+import com.example.yuanxian.forging.array.ForgingArrayContent;
+import com.example.yuanxian.forging.array.ForgingArrayPattern;
+import com.example.yuanxian.forging.array.ForgingArrayRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import java.util.List;
+import java.util.Map;
+
+public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
+    public static final int MAX_TIER = 3;
+
+    public enum Family {
+        ALCHEMY, FORGING;
+
+        public static Family fromController(BlockState state) {
+            if (state.getBlock() instanceof AlchemyArrayBlock block && block.role() == AlchemyArrayRules.Role.CONTROLLER)
+                return ALCHEMY;
+            if (state.getBlock() instanceof ForgingArrayBlock block && block.role() == ForgingArrayRules.Role.CONTROLLER)
+                return FORGING;
+            return null;
+        }
+    }
+
+    public enum Mark {
+        INSTALLED, OPEN, BLOCKED, UNAVAILABLE;
+
+        private static final Mark[] VALUES = values();
+
+        static Mark decode(int bits) { return VALUES[bits]; }
+    }
+
+    public record Cell(BlockPos pos, BlockState state, boolean oriented) {
+        public boolean air() { return state.isAir(); }
+        public Item item() { return state.getBlock().asItem(); }
+
+        boolean matches(BlockState actual) {
+            if (air()) return actual.isAir();
+            return actual.is(state.getBlock()) && (!oriented
+                    || actual.getValue(BlockStateProperties.HORIZONTAL_FACING)
+                    == state.getValue(BlockStateProperties.HORIZONTAL_FACING));
+        }
+    }
+
+    public List<Cell> cells(int tier) {
+        return switch (family) {
+            case ALCHEMY -> AlchemyArrayRules.get().cells(AlchemyArrayRules.Tier.values()[tier]).stream().map(cell -> {
+                var pos = AlchemyArrayPattern.worldPos(root, front, cell);
+                var role = cell.role();
+                if (role == AlchemyArrayRules.Role.AIR) return new Cell(pos, Blocks.AIR.defaultBlockState(), false);
+                var block = AlchemyArrayContent.PARTS.get(role).get();
+                return new Cell(pos, block.defaultBlockState().setValue(AlchemyArrayBlock.FACING,
+                        AlchemyArrayPattern.outward(front, cell)), role.port() || role == AlchemyArrayRules.Role.CONTROLLER);
+            }).toList();
+            case FORGING -> ForgingArrayRules.get().layout(ForgingArrayRules.Tier.byIndex(tier)).cells().stream().map(cell -> {
+                var pos = ForgingArrayPattern.worldPos(root, front, cell);
+                var role = cell.role();
+                if (role == ForgingArrayRules.Role.AIR) return new Cell(pos, Blocks.AIR.defaultBlockState(), false);
+                var block = ForgingArrayContent.PARTS.get(role).get();
+                return new Cell(pos, block.defaultBlockState().setValue(ForgingArrayBlock.FACING, front),
+                        role == ForgingArrayRules.Role.CONTROLLER);
+            }).toList();
+        };
+    }
+
+    public BlockPos center() {
+        return root.relative(front.getOpposite(), family == Family.ALCHEMY ? 1 : ForgingArrayRules.CENTER_Z);
+    }
+
+    public int radius(int tier) {
+        return family == Family.ALCHEMY ? tier : ForgingArrayRules.get().layout(ForgingArrayRules.Tier.byIndex(tier)).radius();
+    }
+
+    public Component tierName(int tier) {
+        if (tier == 0) return Component.translatable("screen.yuanxian.array_terminal.unformed");
+        if (family == Family.FORGING) return ForgingArrayRules.Tier.byIndex(tier).label();
+        return Component.translatable("screen.yuanxian.array_terminal.alchemy." + tier);
+    }
+
+    int formed(Level level) {
+        return switch (family) {
+            case ALCHEMY -> AlchemyArrayPattern.inspect(level, root, front).tier().ordinal();
+            case FORGING -> ForgingArrayPattern.check(level, root, front).tier().ordinal();
+        };
+    }
+
+    int projected(Level level, Map<BlockPos, BlockState> additions) {
+        return switch (family) {
+            case ALCHEMY -> AlchemyArrayPattern.projectedTier(level, root, front, additions).ordinal();
+            case FORGING -> ForgingArrayPattern.projectedTier(level, root, front, additions).ordinal();
+        };
+    }
+
+    boolean usedByAnotherArray(Level level, Cell cell, Map<BlockPos, Integer> neighbors) {
+        // Call only on a matching, pre-existing part. Reuse the same ownership candidates as rendering.
+        return switch (family) {
+            case ALCHEMY -> AlchemyArrayPattern.hasPresentationOwner(cell.pos(),
+                    ((AlchemyArrayBlock) cell.state().getBlock()).role(),
+                    (pos, direction, minimum) -> ownedTier(level, pos, direction, neighbors) >= minimum.ordinal());
+            case FORGING -> ForgingArrayPattern.hasPresentationOwner(cell.pos(),
+                    ((ForgingArrayBlock) cell.state().getBlock()).role(),
+                    (pos, direction, minimum) -> ownedTier(level, pos, direction, neighbors) >= minimum.ordinal());
+        };
+    }
+
+    private int ownedTier(Level level, BlockPos pos, Direction direction, Map<BlockPos, Integer> neighbors) {
+        if (pos.equals(root) || !level.hasChunkAt(pos)) return 0;
+        var state = level.getBlockState(pos);
+        if (Family.fromController(state) != family || state.getValue(BlockStateProperties.HORIZONTAL_FACING) != direction)
+            return 0;
+        return neighbors.computeIfAbsent(pos, other -> new ArrayBlueprint(family, other, direction).formed(level));
+    }
+}
