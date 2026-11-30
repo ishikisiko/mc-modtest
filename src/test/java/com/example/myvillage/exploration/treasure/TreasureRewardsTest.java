@@ -56,6 +56,12 @@ class TreasureRewardsTest {
             var d = definition(id);
             assertFalse(TechniqueFragmentItem.eligible(ResourceLocation.parse("yuanxian:"+id), d));
         }
+        // Each pair comes from one major realm, from qi refining through spirit transformation.
+        for (String id : List.of("chiyuan_lue", "baoshi_huishen", "bi_teng_suo_mai_jue", "dianjiang_qingji",
+                "bigu_changlin", "baidi_shasheng_jing", "baihu_xifeng", "bei_chen_guan_yue_jing",
+                "cang_mu_lie_yan_lu", "daoyue_zhenjiuzhou")) {
+            assertTrue(TechniqueFragmentItem.eligible(ResourceLocation.parse("yuanxian:" + id), definition(id)), id);
+        }
         assertTrue(FragmentSearch.Focus.SWORD.matches(definition("jianqi_jue")));
         assertTrue(FragmentSearch.Focus.WOOD.matches(definition("qingmu_changchun_gong")));
     }
