@@ -20,13 +20,16 @@ MINERALS = (
 def texture(name):
     source = json.loads(SOURCE.read_text(encoding="utf-8"))
     mineral = source["minerals"][name]
-    base = source["bases"][mineral["base"]]
+    return overlay(source["bases"][mineral["base"]], source["patterns"][mineral["pattern"]], mineral["palette"])
+
+
+def overlay(base, clusters, palette):
     rows = [[(*base["palette"][pixel], 255) for pixel in row] for row in base["pixels"]]
-    for cluster in source["patterns"][mineral["pattern"]]:
+    for cluster in clusters:
         for dy, row in enumerate(cluster["pixels"]):
             for dx, pixel in enumerate(row):
                 if pixel != ".":
-                    rows[cluster["y"] + dy][cluster["x"] + dx] = (*mineral["palette"][pixel], 255)
+                    rows[cluster["y"] + dy][cluster["x"] + dx] = (*palette[pixel], 255)
     return rows
 
 

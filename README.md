@@ -282,7 +282,7 @@ systems when the data and runtime pipeline are ready.
 
 原版探索接入修炼：凡人安家，炼气探索主世界，筑基深入下界，金丹挑战末地。第二版补齐末地主岛／外岛／末地城的独立普通怪物范围，以及远古守卫者、末影龙、凋灵、监守者的独立首领配置。保留原版 AI、龙的部位和阶段、凋灵护盾与监守者音爆机制；这些是初始调平，玩家手感和长期平衡仍待试玩。
 
-指定箱子和普通／不祥宝库保留原版战利品并追加有限修炼物资，末地城只在原版宝箱首次展开时追加末地奖励；旧打开过的箱子不补奖。烈焰粉、通用铜锭和下品灵石可合成一块赤铜锭，原灌灵路线也可用。
+指定箱子和普通／不祥宝库保留原版战利品并追加有限修炼物资，末地城只在原版宝箱首次展开时追加末地奖励；旧打开过的箱子不补奖。赤铜锭可用普通炼器鼎给铜锭灌灵取得。
 
 云山客栈接待区会从当地现有命簿人物中安排一位城镇向导，右键可询问个人下一步和 tips。白天接待、夜间回客房；实际设施未加载、没有空闲人物时岗位会空缺。`/exploration guide where` 可查询已就位向导的位置。旧已绑定且有对应设施的城镇也可安排。
 
@@ -856,63 +856,63 @@ Confirm the jar contains the structure resources (name the versioned jar:
 `build/libs/` keeps the jars of earlier versions):
 
 ```bash
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/structure"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/blockstates/wall_plaque.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/painting_variant/inscription"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/painting/inscription"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/entity/simple_fox/simple_fox.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/neoforge/biome_modifier/add_simple_fox_spawns.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/beast/demon_wolf.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/beast/demon_wolf_model.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/beast/demon_wolf_animations.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/entity/demon_wolf/demon_wolf_eyes.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/npc/cultivator_model.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/npc/cultivator_animations.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/entity/cultivator/cultivator.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/rideable_flying_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/rideable_flying_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/qingfeng_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/qingfeng_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/qingfeng_sword_3d.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/qingfeng_sword_model.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/qingfeng_sword_geometry.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/qingfeng_first_person.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/lingxiao_spear.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/lingxiao_spear_3d.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/lingxiao_spear.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/lingxiao_spear_model.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/lingxiao_spear_geometry.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/lingxiao_spear_first_person.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/xuantie_gauntlet.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/xuantie_gauntlet_3d.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/xuantie_gauntlet.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/xuantie_gauntlet_model.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/xuantie_gauntlet_geometry.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/xuantie_gauntlet_first_person.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/xuanyue_zhenshan_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/xuanyue_zhenshan_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/chilian_lihuo_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/chilian_lihuo_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/qingxiao_liuyun_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/qingxiao_liuyun_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/player_animations/sword_combat.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/player_animations/spear_combat.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/player_animations/fist_combat.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/recipe/qingfeng_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/minecraft/tags/item/swords.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/blockstates/spirit_testing_stele.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/blockstates/technique_inheritance_stele.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/guideme_guides/cultivation.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/guides/yuanxian/cultivation/index.md"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/cultivation_handbook.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/manual_core_huang.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/manual_core_tint.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/structure"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/blockstates/wall_plaque.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/painting_variant/inscription"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/painting/inscription"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/entity/simple_fox/simple_fox.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/neoforge/biome_modifier/add_simple_fox_spawns.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/beast/demon_wolf.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/beast/demon_wolf_model.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/beast/demon_wolf_animations.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/entity/demon_wolf/demon_wolf_eyes.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/npc/cultivator_model.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/npc/cultivator_animations.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/entity/cultivator/cultivator.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/rideable_flying_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/rideable_flying_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/qingfeng_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/qingfeng_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/qingfeng_sword_3d.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/qingfeng_sword_model.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/qingfeng_sword_geometry.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/qingfeng_first_person.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/lingxiao_spear.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/lingxiao_spear_3d.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/lingxiao_spear.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/lingxiao_spear_model.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/lingxiao_spear_geometry.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/lingxiao_spear_first_person.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/xuantie_gauntlet.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/xuantie_gauntlet_3d.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/xuantie_gauntlet.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/xuantie_gauntlet_model.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/xuantie_gauntlet_geometry.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/xuantie_gauntlet_first_person.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/xuanyue_zhenshan_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/xuanyue_zhenshan_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/chilian_lihuo_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/chilian_lihuo_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/qingxiao_liuyun_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/qingxiao_liuyun_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/player_animations/sword_combat.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/player_animations/spear_combat.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/player_animations/fist_combat.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/recipe/qingfeng_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/minecraft/tags/item/swords.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/blockstates/spirit_testing_stele.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/blockstates/technique_inheritance_stele.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/guideme_guides/cultivation.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/guides/yuanxian/cultivation/index.md"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/cultivation_handbook.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/manual_core_huang.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/manual_core_tint.png"
 ```
 
 The expected jar is:
 
 ```text
-build/libs/yuanxian-0.172.2.jar
+build/libs/yuanxian-0.173.0.jar
 ```
 
 ## On-Demand Modal Test Runner (default heavy-test workflow)
@@ -1102,61 +1102,61 @@ python3 tools/generate_region_topology_preview.py --count 6   # offline 洲/域 
 python3 tools/write_visual_acceptance_report.py
 python3 -m http.server 8765 --bind 0.0.0.0 --directory out/preview
 ./gradlew build
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/structure"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/mod_block_fallbacks.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/blockstates/wall_plaque.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/block/plaque"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/painting_variant/inscription"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/painting/inscription"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/entity/simple_fox/simple_fox.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/neoforge/biome_modifier/add_simple_fox_spawns.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/beast/demon_wolf.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/beast/demon_wolf_model.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/beast/demon_wolf_animations.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/entity/demon_wolf/demon_wolf_eyes.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/npc/cultivator_model.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/npc/cultivator_animations.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/entity/cultivator/cultivator.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/rideable_flying_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/rideable_flying_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/qingfeng_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/qingfeng_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/qingfeng_sword_3d.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/qingfeng_sword_model.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/qingfeng_sword_geometry.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/qingfeng_first_person.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/lingxiao_spear.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/lingxiao_spear_3d.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/lingxiao_spear.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/lingxiao_spear_model.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/lingxiao_spear_geometry.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/lingxiao_spear_first_person.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/xuantie_gauntlet.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/xuantie_gauntlet_3d.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/xuantie_gauntlet.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/xuantie_gauntlet_model.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/xuantie_gauntlet_geometry.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/combat/xuantie_gauntlet_first_person.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/combat/"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/xuanyue_zhenshan_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/xuanyue_zhenshan_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/chilian_lihuo_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/chilian_lihuo_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/qingxiao_liuyun_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/qingxiao_liuyun_sword.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/player_animations/sword_combat.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/player_animations/spear_combat.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/player_animations/fist_combat.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/recipe/qingfeng_sword.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/minecraft/tags/item/swords.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/blockstates/spirit_testing_stele.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/blockstates/technique_inheritance_stele.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/textures/item/low_grade_spirit_stone.png"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/worldgen/configured_feature/spirit_stone_ore.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "data/yuanxian/yuanxian/realm/qi_refining.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/guideme_guides/cultivation.json"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/guides/yuanxian/cultivation"
-jar tf build/libs/yuanxian-0.172.2.jar | grep "assets/yuanxian/models/item/cultivation_handbook.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/structure"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/mod_block_fallbacks.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/blockstates/wall_plaque.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/block/plaque"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/painting_variant/inscription"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/painting/inscription"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/entity/simple_fox/simple_fox.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/neoforge/biome_modifier/add_simple_fox_spawns.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/beast/demon_wolf.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/beast/demon_wolf_model.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/beast/demon_wolf_animations.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/entity/demon_wolf/demon_wolf_eyes.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/npc/cultivator_model.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/npc/cultivator_animations.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/entity/cultivator/cultivator.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/rideable_flying_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/rideable_flying_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/qingfeng_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/qingfeng_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/qingfeng_sword_3d.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/qingfeng_sword_model.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/qingfeng_sword_geometry.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/qingfeng_first_person.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/lingxiao_spear.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/lingxiao_spear_3d.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/lingxiao_spear.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/lingxiao_spear_model.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/lingxiao_spear_geometry.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/lingxiao_spear_first_person.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/xuantie_gauntlet.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/xuantie_gauntlet_3d.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/xuantie_gauntlet.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/xuantie_gauntlet_model.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/xuantie_gauntlet_geometry.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/combat/xuantie_gauntlet_first_person.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/combat/"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/xuanyue_zhenshan_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/xuanyue_zhenshan_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/chilian_lihuo_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/chilian_lihuo_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/qingxiao_liuyun_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/qingxiao_liuyun_sword.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/player_animations/sword_combat.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/player_animations/spear_combat.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/player_animations/fist_combat.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/recipe/qingfeng_sword.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/minecraft/tags/item/swords.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/blockstates/spirit_testing_stele.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/blockstates/technique_inheritance_stele.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/textures/item/low_grade_spirit_stone.png"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/worldgen/configured_feature/spirit_stone_ore.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "data/yuanxian/yuanxian/realm/qi_refining.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/guideme_guides/cultivation.json"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/guides/yuanxian/cultivation"
+jar tf build/libs/yuanxian-0.173.0.jar | grep "assets/yuanxian/models/item/cultivation_handbook.json"
 ```
 
 Use the command list below as the acceptance script. Update this README,
@@ -1309,7 +1309,7 @@ python3 tools/realm_stats_evidence.py
 python3 tools/realm_armor_evidence.py
 # Independent elemental penetration and save/restart:
 python3 tools/elemental_penetration_evidence.py
-/usr/bin/python3 tools/validate_realm_stats.py --jar build/libs/yuanxian-0.172.2.jar
+/usr/bin/python3 tools/validate_realm_stats.py --jar build/libs/yuanxian-0.173.0.jar
 ```
 
 Run clean stage 1 before the evidence script: it clears `run-acceptance`.
@@ -2888,7 +2888,7 @@ checked step is open.
 ### 拳掌拳套
 
 玄铁拳套、白青灵金拳套和日魄乌金拳套均在主创造栏的凌霄枪之后。
-每副使用四块对应的锭，在工作台摆成 2×2 合成。凝云白青灵金锭和日魄乌金锭可在创造栏领取。
+每副使用四块对应的锭，在工作台摆成 2×2 合成。凝云白青灵金锭和日魄乌金锭可在炼器鼎的「炼锭」页面制作。
 主手持用时，副手空着会戴上镜像拳套。
 
 ```mcfunction
@@ -4574,7 +4574,7 @@ effect number, health, mana or cooldown. See [KB 48](docs/ai-kb/48_innate_fates.
 /usr/bin/python3 -m unittest tools.tests.test_validate_innate_fates
 ./gradlew test --tests 'com.example.yuanxian.cultivation.*' --tests 'com.example.yuanxian.client.cultivation.*'
 /usr/bin/python3 tools/release_gate.py
-/usr/bin/python3 tools/validate_innate_fates.py --jar build/libs/yuanxian-0.172.2.jar
+/usr/bin/python3 tools/validate_innate_fates.py --jar build/libs/yuanxian-0.173.0.jar
 python3 tools/run_chunky_acceptance.py --stage 1
 python3 tools/innate_fates_evidence.py --ui-only --out out/preview/stele_awakening
 ```

@@ -1,4 +1,4 @@
-"""Build finished weapon models, combat definitions and material recipes."""
+"""Build finished weapon models and their crafting and combat definitions."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -17,10 +17,12 @@ ROOT=Path(__file__).resolve().parents[2]
 SOURCE=Path(__file__).with_name('catalogue.json')
 ASSETS='assets/yuanxian/'
 DATA='data/yuanxian/'
-MATERIAL_RECIPES={
-    'zhuji_baiqing_lingyun_ingot': ('yuanxian:chitong_ingot','minecraft:quartz','#c:spirit_stones/medium_grade'),
-    'jindan_jinwu_ingot': ('yuanxian:xuantie_ingot','minecraft:gold_ingot','minecraft:blaze_powder','#c:spirit_stones/high_grade'),
-}
+
+def retired_paths(root=ROOT):
+    base = root / 'src/main/resources/data/yuanxian'
+    for ingot in ('zhuji_baiqing_lingyun_ingot', 'jindan_jinwu_ingot'):
+        yield base / f'recipe/{ingot}_alloy.json'
+        yield base / f'advancement/recipes/equipment/{ingot}_alloy.json'
 
 
 def encoded(obj):
@@ -155,8 +157,6 @@ def outputs(root=ROOT):
     base=root/'src/main/resources'
     result=emit_models(root)
     def read(rel):return json.loads((base/rel).read_text(encoding='utf-8'))
-    for name,refs in MATERIAL_RECIPES.items():
-        result[DATA+f'recipe/{name}_alloy.json']=encoded(shapeless(refs,name))
     recipes,workshop={},{}
     entries=[]
     extra_swords=[]

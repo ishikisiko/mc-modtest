@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "yuanxian:beast_core_nascent_soul_common",
+    "yuanxian:beast_core_nascent_soul_uncommon",
+    "yuanxian:beast_core_nascent_soul_rare",
+    "yuanxian:beast_core_nascent_soul_legendary"
+  ]
+}

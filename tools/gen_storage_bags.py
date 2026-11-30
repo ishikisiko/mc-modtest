@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from tools.language_assets import language_text, load_language
+from tools.forging.minerals import catalogue as forge_minerals, ore_tags
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path("src/main/resources/data/yuanxian")
@@ -30,6 +31,7 @@ def material_values(root: Path) -> list[str | dict]:
     wilderness = read(root, "tools/wilderness_roster/catalogue.json")
     alchemy = read(root, DATA / "alchemy/rules.json")
     equipment = read(root, DATA / "immortal_equipment/catalogue.json")
+    minerals = forge_minerals(root)
     values = {
         *(f"#yuanxian:{entry['id']}" for entry in beasts["materials"]),
         *(f"#{entry['tag']}" for entry in forging["materials"]),
@@ -37,6 +39,8 @@ def material_values(root: Path) -> list[str | dict]:
         *(f"yuanxian:{mob['material_id']}" for mob in wilderness["mobs"]),
         *(item for recipe in alchemy["recipes"] for item in recipe["ingredients"] if item.startswith("yuanxian:")),
         *(entry["ingot"]["id"] for entry in equipment["sets"]),
+        *ore_tags(minerals),
+        *(f"yuanxian:{spec[key]}" for spec in minerals.values() for key in ("raw", "ingot") if key in spec),
         "#c:ores/xuantie",
         "#yuanxian:ingot_blocks",
         "#yuanxian:deposits/edge_tempering_sand",

@@ -72,8 +72,8 @@ def outputs(root=ROOT):
         lines.extend(['## '+('探索收益' if zh else 'Exploration Rewards'), '',
             ('指定原版箱子和普通/不祥试炼宝库会在原版战利品之外追加有限修炼物资，随所在地点的实际危险提高档次。刷怪掉落、可重复刷怪笼结算和村民交易不追加此奖励；开过的原版箱子不会补发。'
              if zh else 'Selected vanilla chests and normal/ominous vaults append bounded cultivation supplies alongside vanilla loot, scaled to local risk. Mob drops, repeatable spawner payouts and villager trades do not receive this bonus. Previously opened chests are not refilled.'), '',
-            ('烈焰粉＋通用铜锭＋下品灵石可合成一块赤铜锭，用于导灵炼器；原有炼器鼎灌灵路线仍可使用。'
-             if zh else 'Blaze powder + a common copper ingot + a low-grade spirit stone craft one spirit copper ingot for channeling forging. Qi infusion at the ding remains an alternative.'), '',
+            ('普通炼器鼎可以给铜锭灌注灵力，制成用于导灵和炼锭的赤铜锭。'
+             if zh else 'A forging ding infuses copper with qi to make spirit copper for forging.'), '',
             ('末地城仅向原版有限箱子追加现有修炼物资和带功法数据的秘籍；潜影盒、龙息与末地船鞘翅保留各自原版价值。第二版为末影龙、凋灵、监守者和远古守卫者设置独立首领档，护甲与原版减伤仍只执行一次。'
              if zh else 'End cities append existing cultivation supplies and usable manuals only to finite native chests. Shulker boxes, dragon breath and ship elytra retain their native value. V2 defines independent profiles for the dragon, wither, warden and elder guardian; vanilla mitigation still runs once.'), ''])
         files[root/f'guidebook/{prefix}getting_started/exploration.md'] = '\n'.join(lines)

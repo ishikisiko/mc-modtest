@@ -54,6 +54,7 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
         if(button==com.example.yuanxian.storagebag.StorageBagForgeMenu.OPEN_BUTTON){
             return com.example.yuanxian.storagebag.StorageBagForgeMenu.open(server,root);
         }
+        if (button == IngotForgeMenu.OPEN_BUTTON) return IngotForgeMenu.open(server, root);
         return button==0?root.start(server,this):button==1?root.cancel(server,this):button==2?root.nurture(server,this):button==3?root.createTrueFire(server,this):button>=10&&button<10+ForgeMark.TRAITS.size()&&root.select(server,this,button-10);
     }
     @Override public void clicked(int slot,int button,ClickType type,Player player){if(active()&&(slot==0||slot==2||slot==3))return;super.clicked(slot,button,type,player);}

@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.173.0
+
+- 普通炼器鼎和玄枢鼎新增「炼锭」。十五种套装锭与血灵锭固定每炉四锭。普通鼎可炼至金丹，元婴和化神炉方需要完整玄枢鼎，并按开炉者境界校验。
+- 锡石矿、青纹玉矿和陨星铁矿随修仙大陆的新区块生成。日魄乌金、凝星夜河、归墟日珀、无相凝虚分别用到赤炉藤、星露草、下界合金碎片和潜影壳。
+- 十八种储存块改在炼器鼎按九锭压块和拆锭。赤铜用普通鼎灌灵，白青灵金和日魄乌金改用炉方。客户端和服务端网络协议更新至 101。
+
 ## 0.172.2
 
 - Java 实现包和 Gradle 组名统一为 `com.example.yuanxian`，主模组入口、Mixin、枚举扩展与开发工具同步迁移。

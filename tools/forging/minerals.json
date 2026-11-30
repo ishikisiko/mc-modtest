@@ -1,0 +1,68 @@
+{
+  "tin_ore": {
+    "name": "锡石矿",
+    "raw": "raw_tin",
+    "raw_name": "粗锡",
+    "ingot": "tin_ingot",
+    "ingot_name": "锡锭",
+    "cooking": ["smelting", "blasting"],
+    "targets": ["minecraft:gravel", "#minecraft:stone_ore_replaceables"],
+    "biomes": ["yuanxian:ochre_creeks", "yuanxian:cascade_steps"],
+    "surface_depth": [4, 20],
+    "tool": "stone",
+    "attempts": 8,
+    "size": 7,
+    "shades": [[51, 47, 59], [105, 99, 110], [166, 153, 144], [215, 206, 189]],
+    "base": "stone",
+    "clusters": [
+      {"x": 1, "y": 2, "pixels": [".hl.", "lmms", ".ss."]},
+      {"x": 9, "y": 1, "pixels": ["..ll.", ".lmm.", "lmshs", ".ss.."]},
+      {"x": 5, "y": 8, "pixels": [".hll.", "lmmms", ".mss.", "..s.."]},
+      {"x": 11, "y": 11, "pixels": [".hl.", "lmms", ".sss"]},
+      {"x": 1, "y": 13, "pixels": [".hl", "mms", ".ss"]}
+    ]
+  },
+  "green_vein_jade_ore": {
+    "name": "青纹玉矿",
+    "raw": "green_vein_jade",
+    "raw_name": "青纹玉",
+    "targets": ["#minecraft:stone_ore_replaceables"],
+    "biomes": ["yuanxian:ochre_creeks", "yuanxian:oak_hollows", "yuanxian:root_cloud_gorge"],
+    "surface_depth": [8, 40],
+    "tool": "iron",
+    "attempts": 5,
+    "size": 6,
+    "shades": [[24, 63, 57], [40, 112, 85], [93, 169, 124], [166, 223, 161]],
+    "base": "stone",
+    "clusters": [
+      {"x": 1, "y": 1, "pixels": ["..lm.", ".hlls", "lmmss", ".ms..", ".s..."]},
+      {"x": 9, "y": 2, "pixels": [".lms.", "hlmls", "lmlm.", ".ss.."]},
+      {"x": 5, "y": 7, "pixels": ["....l.", "...hls", "..lhms", ".lmmss", "lmmss.", ".ss..."]},
+      {"x": 11, "y": 11, "pixels": ["..lm.", ".hlms", "lmmss", ".ss.."]},
+      {"x": 1, "y": 12, "pixels": [".lm", "hls", "ms."]}
+    ]
+  },
+  "meteoric_iron_ore": {
+    "name": "陨星铁矿",
+    "raw": "raw_meteoric_iron",
+    "raw_name": "粗陨铁",
+    "ingot": "meteoric_iron_ingot",
+    "ingot_name": "陨星铁锭",
+    "cooking": ["blasting"],
+    "targets": ["#minecraft:deepslate_ore_replaceables"],
+    "biomes": ["yuanxian:amethyst_sink_rift", "yuanxian:cloud_pine_plateau"],
+    "height": [-56, -18],
+    "tool": "diamond",
+    "attempts": 6,
+    "size": 8,
+    "shades": [[33, 36, 65], [59, 71, 125], [117, 151, 203], [212, 221, 200]],
+    "base": "deepslate",
+    "clusters": [
+      {"x": 2, "y": 1, "pixels": ["..lm.", ".lhms", "lsls.", ".ss.."]},
+      {"x": 10, "y": 2, "pixels": [".mls", "lhms", ".lss", "..m."]},
+      {"x": 5, "y": 7, "pixels": ["..m..", ".lhm.", "mlhls", ".lsms", "..ss."]},
+      {"x": 11, "y": 11, "pixels": [".lm.", "lhms", ".lss"]},
+      {"x": 1, "y": 12, "pixels": [".lm", "hms", ".s."]}
+    ]
+  }
+}

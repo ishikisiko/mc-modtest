@@ -22,7 +22,7 @@ public final class IngotBlockContent {
     private static final String INGOT_SUFFIX = "_ingot";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(YuanxianMod.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(YuanxianMod.MOD_ID);
-    private static final List<DeferredItem<BlockItem>> BLOCK_ITEMS = Stream.concat(
+    private static final List<StoragePair> STORAGE = Stream.concat(
                     ModItems.ITEMS.getEntries().stream().map(DeferredHolder::getId)
                             .filter(id -> id.getPath().endsWith(INGOT_SUFFIX)),
                     ImmortalEquipmentCatalogue.ingots().stream().map(ImmortalEquipmentCatalogue.IngotDefinition::id))
@@ -31,7 +31,13 @@ public final class IngotBlockContent {
 
     private IngotBlockContent() { }
 
-    private static DeferredItem<BlockItem> registerBlock(ResourceLocation ingot) {
+    public record StoragePair(ResourceLocation ingot, DeferredItem<BlockItem> item) {
+        public ResourceLocation block() { return item.getId(); }
+    }
+
+    public static List<StoragePair> storage() { return STORAGE; }
+
+    private static StoragePair registerBlock(ResourceLocation ingot) {
         String path = ingot.getPath();
         if (!path.endsWith(INGOT_SUFFIX)) {
             throw new IllegalArgumentException("缺少锭的注册后缀：" + ingot);
@@ -42,7 +48,7 @@ public final class IngotBlockContent {
                 .strength(5.0F, 6.0F)
                 .requiresCorrectToolForDrops()
                 .sound(SoundType.METAL));
-        return ITEMS.registerSimpleBlockItem(block);
+        return new StoragePair(ingot, ITEMS.registerSimpleBlockItem(block));
     }
 
     public static void register(IEventBus bus) {
@@ -51,6 +57,6 @@ public final class IngotBlockContent {
     }
 
     public static void creative(CreativeModeTab.Output output) {
-        BLOCK_ITEMS.forEach(item -> output.accept(item.get()));
+        STORAGE.forEach(pair -> output.accept(pair.item().get()));
     }
 }

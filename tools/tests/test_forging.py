@@ -98,7 +98,7 @@ class DingGeometryTest(unittest.TestCase):
                 self.assertTrue(all(f['neoforge_data']['block_light']==15 for f in e['faces'].values()))
 
 class MaterialResourcesTest(unittest.TestCase):
-    def test_materials_keep_consumers_and_only_allow_the_nether_conversion(self):
+    def test_materials_keep_consumers_and_dark_iron_smelting(self):
         from tools.forging import materials
         rules=json.loads((ROOT/'src/main/resources/data/yuanxian/forging/rules.json').read_text())
         generated=materials.outputs()
@@ -121,18 +121,13 @@ class MaterialResourcesTest(unittest.TestCase):
         copper=ROOT/'src/main/resources/data/c/tags/item/ingots/copper.json'
         self.assertNotIn('yuanxian:chitong_ingot',json.loads(copper.read_text())['values'] if copper.exists() else [])
         ids={'yuanxian:'+m['id'] for m in materials.load()}
-        allowed={'chitong_from_blaze.json','xuantie_ingot_from_smelting.json','xuantie_ingot_from_blasting.json'}
+        allowed={'xuantie_ingot_from_smelting.json','xuantie_ingot_from_blasting.json'}
         for path in (ROOT/'src/main/resources/data/yuanxian/recipe').glob('*.json'):
             recipe=json.loads(path.read_text());result=recipe.get('result',{})
             if isinstance(result,dict) and result.get('id') in ids:
                 self.assertIn(path.name,allowed)
-                if path.name=='chitong_from_blaze.json':
-                    self.assertEqual({'id':'yuanxian:chitong_ingot','count':1},result)
-                    self.assertEqual([{'tag':'c:ingots/copper'},{'item':'minecraft:blaze_powder'},
-                                      {'tag':'c:spirit_stones/low_grade'}],recipe['ingredients'])
-                else:
-                    self.assertEqual({'id':'yuanxian:xuantie_ingot','count':1},result)
-                    self.assertEqual({'item':'yuanxian:raw_xuantie'},recipe['ingredient'])
+                self.assertEqual({'id':'yuanxian:xuantie_ingot','count':1},result)
+                self.assertEqual({'item':'yuanxian:raw_xuantie'},recipe['ingredient'])
 
     def test_materials_do_not_change_base_weapon_or_repair_costs(self):
         rules=json.loads((ROOT/'src/main/resources/data/yuanxian/forging/rules.json').read_text())

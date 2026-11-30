@@ -123,6 +123,7 @@ public final class YuanxianMod {
         com.example.yuanxian.forging.ForgingMenus.register(modEventBus);
         com.example.yuanxian.sim.runtime.commerce.CommerceMenus.register(modEventBus);
         com.example.yuanxian.forging.ForgingFeatures.register(modEventBus);
+        com.example.yuanxian.forging.ForgingMinerals.register(modEventBus);
         modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> { com.example.yuanxian.forging.ForgingRules.get(); }));
         AlchemyMenus.register(modEventBus);
         com.example.yuanxian.talisman.TalismanContent.register(modEventBus);

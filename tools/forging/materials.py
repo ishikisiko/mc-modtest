@@ -74,10 +74,10 @@ def outputs(root=ROOT):
     return result
 
 def retired_paths(root=ROOT):
-    """Only the six acquisition outputs owned by this generator in 0.57.2."""
+    """Retired workbench acquisition outputs owned by the forging generator."""
     base=root/'src/main/resources/data/yuanxian'
     return [base/f'{folder}/{name}.json'
-            for name in ('xuantie_ingot','chitong_ingot','edge_tempering_sand')
+            for name in ('xuantie_ingot','chitong_ingot','edge_tempering_sand','chitong_from_blaze')
             for folder in ('recipe','advancement/recipes/misc')]
 
 def preview(root=ROOT):

@@ -611,6 +611,7 @@ public final class ModItems {
                         output.accept(CHITONG_INGOT.get());
                         output.accept(BLOOD_SPIRIT_INGOT.get());
                         output.accept(EDGE_TEMPERING_SAND.get());
+                        com.example.yuanxian.forging.ForgingMinerals.creative(output);
                         output.accept(PATTERN_XUANTIE_FLYING_SWORD.get());
                         output.accept(PATTERN_QINGFENG_SWORD.get());
                         output.accept(PATTERN_LINGXIAO_SPEAR.get());

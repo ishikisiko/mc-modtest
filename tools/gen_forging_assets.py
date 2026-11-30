@@ -79,7 +79,9 @@ def language_outputs(root=ROOT):
     names=workshop.tool_language(root)
     for lang,i in [('en_us',0),('zh_cn',1)]:
         path=root/f'src/main/resources/assets/yuanxian/lang/{lang}.json'
-        current=json.loads(path.read_text());current.update({k:v[i] for k,v in LANG.items()});current.update(names);files[path]=encoded(current)
+        current=json.loads(path.read_text());current.update({k:v[i] for k,v in LANG.items()});current.update(names)
+        if lang == 'zh_cn':current.update(acquisition.minerals.language(root))
+        files[path]=encoded(current)
     return files
 def outputs(root=ROOT):
     files={}
@@ -90,8 +92,6 @@ def outputs(root=ROOT):
     add('data/yuanxian/loot_table/blocks/forging_table.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'yuanxian:forging_table'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
     def shapeless(id,items,output=None):add('data/yuanxian/recipe/'+id+'.json',{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':[{'tag':i[1:]} if i.startswith('#') else {'item':i} for i in items],'result':{'id':'yuanxian:'+(output or id),'count':1}})
     shapeless('forging_table',['minecraft:smithing_table','#c:spirit_stones/low_grade'])
-    # A Nether exploration alternative to the existing qi-infusion route.
-    shapeless('chitong_from_blaze',['#c:ingots/copper','minecraft:blaze_powder','#c:spirit_stones/low_grade'],'chitong_ingot')
     # Raw dark iron is the mining product; only the smelted result is an ingot.
     for kind,ticks in [('smelting',200),('blasting',100)]:
         rid='xuantie_ingot_from_'+kind
@@ -117,17 +117,24 @@ def outputs(root=ROOT):
     files.update(infusion.outputs(root))
     files.update(materials.outputs(root))
     files.update(acquisition.outputs(root))
-    for path,data in workshop.outputs(root).items():
-        if path in files and path.parent.name=="lang":
-            merged=json.loads(files[path]);merged.update(json.loads(data));files[path]=encoded(merged)
-        else:files[path]=data
-    files.update(foundry.outputs(root))
+    for generated in (workshop.outputs(root), foundry.outputs(root)):
+        for path, data in generated.items():
+            if path in files and path.parent.name == 'lang':
+                merged = json.loads(files[path]); merged.update(json.loads(data)); files[path] = encoded(merged)
+            elif path.name == 'pickaxe.json' and path in files:
+                merged = json.loads(files[path])
+                merged['values'] = sorted(set(merged['values']) | set(json.loads(data)['values']))
+                files[path] = encoded(merged)
+            else:
+                files[path] = data
     # Workshop reads the on-disk lang, so re-apply the authored base strings last;
     # otherwise stale material names can overwrite the current ones.
     names=workshop.tool_language(root)
     for lang,i in [('en_us',0),('zh_cn',1)]:
         path=root/f'src/main/resources/assets/yuanxian/lang/{lang}.json'
-        data=json.loads(files[path]);data.update({k:v[i] for k,v in LANG.items()});data.update(names);files[path]=encoded(data)
+        data=json.loads(files[path]);data.update({k:v[i] for k,v in LANG.items()});data.update(names)
+        if lang == 'zh_cn':data.update(acquisition.minerals.language(root))
+        files[path]=encoded(data)
     return files
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');p.add_argument('--lang-only',action='store_true',help='Only update/check the authored forging language keys');p.add_argument('--preview',action='store_true');p.add_argument('--materials-preview',action='store_true');a=p.parse_args();stale=[]

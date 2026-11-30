@@ -41,7 +41,7 @@ The role remains vacant if local candidates or observed facilities are unavailab
   - Gold equipment helps with ordinary piglins; do not rely on it against brutes.
 - **Bring fire resistance and supplies, then find a Nether fortress and obtain a blaze rod.** (Foundation Establishment · Early)
   - Block wither skeleton approaches and establish cover before fighting blazes.
-  - Craft one spirit copper ingot from a copper ingot, blaze powder and a low-grade spirit stone. Qi infusion remains an alternative.
+  - Infuse copper with qi at a forging ding to make spirit copper.
 - **Craft eyes of ender and locate a stronghold. Prepare a safe return route.** (Foundation Establishment · Early)
   - Eyes of ender combine ender pearls and blaze powder; keep extras for the portal.
   - Write down your portal coordinates and protect the route.
@@ -121,7 +121,7 @@ Server owners can set `[portal_gates] enabled = true` in the instance’s `confi
 - **Nether wastes and forests：Foundation Establishment · Middle** — Bring fire resistance and gold gear, and note the coordinates of your return portal.
 - **Soul sand valley and basalt deltas：Foundation Establishment · Middle – Foundation Establishment · Late** — Watch ranged attacks, slowing ground and lava drops; establish a safe route.
 - **Nether landmark：Foundation Establishment · Middle** — Bring light and keep a retreat route.
-- **Nether fortress：Foundation Establishment · Middle – Foundation Establishment · Late** — Bring fire resistance and watch wither skeletons. Blaze powder, copper and spirit stone craft spirit copper.
+- **Nether fortress：Foundation Establishment · Middle – Foundation Establishment · Late** — Bring fire resistance and watch for wither skeletons while searching for a blaze spawner.
 - **Bastion remnant：Foundation Establishment · Late** — Piglin brutes are dangerous. Prepare for late Foundation in treasure areas; stealth remains useful.
 
 ## End
@@ -134,6 +134,6 @@ Server owners can set `[portal_gates] enabled = true` in the instance’s `confi
 
 Selected vanilla chests and normal/ominous vaults append bounded cultivation supplies alongside vanilla loot, scaled to local risk. Mob drops, repeatable spawner payouts and villager trades do not receive this bonus. Previously opened chests are not refilled.
 
-Blaze powder + a common copper ingot + a low-grade spirit stone craft one spirit copper ingot for channeling forging. Qi infusion at the ding remains an alternative.
+A forging ding infuses copper with qi to make spirit copper for forging.
 
 End cities append existing cultivation supplies and usable manuals only to finite native chests. Shulker boxes, dragon breath and ship elytra retain their native value. V2 defines independent profiles for the dragon, wither, warden and elder guardian; vanilla mitigation still runs once.

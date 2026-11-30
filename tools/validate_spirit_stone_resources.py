@@ -167,12 +167,6 @@ def _approved_alchemy_consumption(relative: Path, recipe: Any) -> bool:
         expected = tier_outputs(ROOT, grade, authored)[ROOT / relative]
         return recipe == json.loads(expected)
     expected_inputs = STONE_CONSUMERS.get(item)
-    if item == "chitong_from_blaze":
-        return recipe == {
-            "type":"minecraft:crafting_shapeless", "category":"misc",
-            "ingredients":[{"tag":"c:ingots/copper"},{"item":"minecraft:blaze_powder"},{"tag":STONE_TAG}],
-            "result":{"id":"yuanxian:chitong_ingot","count":1},
-        }
     if item in ("alchemy_array_fuel", "spirit_gathering_core"):
         pattern, key = (
             ([" C ", "CSC", " C "], {"C":{"item":"yuanxian:alchemy_array_casing"},"S":{"tag":STONE_TAG}})

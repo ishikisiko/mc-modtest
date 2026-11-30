@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "yuanxian:amethyst_sink_rift",
+    "yuanxian:cloud_pine_plateau"
+  ],
+  "features": [
+    "yuanxian:meteoric_iron_ore"
+  ],
+  "step": "underground_ores"
+}

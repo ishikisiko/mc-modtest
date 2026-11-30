@@ -120,26 +120,23 @@ def outputs(root=ROOT):
         put(data / f"loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{
             "rolls": 1, "entries": [{"type": "minecraft:item", "name": NAMESPACE + block}],
             "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-        unpack = f"{ingot}_from_{block}"
-        put(data / f"recipe/{block}.json", {"type": "minecraft:crafting_shaped", "category": "building",
-            "pattern": ["III", "III", "III"], "key": {"I": {"item": NAMESPACE + ingot}},
-            "result": {"id": NAMESPACE + block, "count": 1}})
-        put(data / f"recipe/{unpack}.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
-            "ingredients": [{"item": NAMESPACE + block}], "result": {"id": NAMESPACE + ingot, "count": 9}})
-        for recipe, ingredient, category in ((block, ingot, "building_blocks"), (unpack, block, "misc")):
-            recipe_id = NAMESPACE + recipe
-            put(data / f"advancement/recipes/{category}/{recipe}.json", {"parent": "minecraft:recipes/root",
-                "criteria": {"has_material": {"trigger": "minecraft:inventory_changed",
-                    "conditions": {"items": [{"items": NAMESPACE + ingredient}]}},
-                    "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": recipe_id}}},
-                "requirements": [["has_material", "has_recipe"]], "rewards": {"recipes": [recipe_id]}})
-
     for kind in ("block", "item"):
         put(data / f"tags/{kind}/ingot_blocks.json", {"replace": False, "values": block_ids})
         put(root / f"src/main/resources/data/c/tags/{kind}/storage_blocks.json",
             {"replace": False, "values": ["#yuanxian:ingot_blocks"]})
     generated[lang] = language_text(original, strings).encode()
     return generated
+
+
+def retired_paths(root=ROOT):
+    data = root / 'src/main/resources/data/yuanxian'
+    for stem in finishes(root):
+        block = f'{stem}_block'
+        unpack = f'{stem}_ingot_from_{block}'
+        yield data / f'recipe/{block}.json'
+        yield data / f'recipe/{unpack}.json'
+        yield data / f'advancement/recipes/building_blocks/{block}.json'
+        yield data / f'advancement/recipes/misc/{unpack}.json'
 
 
 def main():
@@ -154,6 +151,12 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
+    for path in retired_paths():
+        if path.is_file():
+            if args.check:
+                changed.append(str(path.relative_to(ROOT)))
+            else:
+                path.unlink()
     if changed:
         raise SystemExit("锭块资源漂移\n" + "\n".join(changed))
     print(f"{len(finishes())} 种锭块资源已检查" if args.check else f"{len(finishes())} 种锭块资源已生成")

@@ -110,6 +110,7 @@ public final class ForgingScreen extends AbstractContainerScreen<ForgingMenu> {
             event.register(ForgingMenus.PREPARATION.get(),FoundryScreen::new);
             event.register(ForgingMenus.KILN.get(),FoundryScreen::new);
             event.register(ForgingMenus.ASSEMBLY.get(),FoundryScreen::new);
+            event.register(ForgingMenus.INGOTS.get(), IngotForgeScreen::new);
             event.register(com.example.yuanxian.storagebag.StorageBagContent.BAG_MENU.get(), StorageBagScreen::new);
             event.register(com.example.yuanxian.storagebag.StorageBagContent.FORGE_MENU.get(), StorageBagForgeScreen::new);
         }

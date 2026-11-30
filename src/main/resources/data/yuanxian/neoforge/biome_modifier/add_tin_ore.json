@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "yuanxian:ochre_creeks",
+    "yuanxian:cascade_steps"
+  ],
+  "features": [
+    "yuanxian:tin_ore"
+  ],
+  "step": "underground_ores"
+}

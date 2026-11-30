@@ -73,7 +73,7 @@ enabled = true
 
 奖励复用六味可种植药材、灵石、玄铁锭／赤铜锭／淬锋砂、丹方、器谱及带正确 technique 组件的秘籍。启动时校验物品和秘籍类别／品级，避免空白秘籍。高阶主世界地点提高奖励池，下界保留独立档次；末地城只在精确的 `minecraft:chests/end_city_treasure` 根表追加末地奖励池。鞘翅、船和原版箱物继续由原版拥有，不创造额外领取入口，已开箱不回填。
 
-`tools/gen_forging_assets.py` 拥有 `chitong_from_blaze` 配方：铜锭标签、烈焰粉和下品灵石标签合成一块既有赤铜锭。`tools/forging/materials.json` 拥有对应来源提示。原灌灵路线继续可用；没有改写现有炼器事务或品质。
+0.173.0 起，赤铜锭由普通炼器鼎给铜锭灌灵制成。下界绯红菌林的赤炉藤用于日魄乌金炉方。`tools/forging/materials.json` 维护赤铜的获取提示。
 
 ## 城镇向导
 

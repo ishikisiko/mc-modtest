@@ -39,6 +39,7 @@ public final class ForgingArrayScreen extends AbstractContainerScreen<ForgingArr
         cancel.setTooltip(Tooltip.create(Component.literal("仅开炉者可撤炉。原器物留在槽内，暂存材料退回背包；满背包则掉落。")));
         nurture=button(10,156,123,"温养火种",b->send(2));trueFire=button(10,181,123,"凝练三昧真火",b->send(3));
         button(87,202,46,"储物袋",b->send(com.example.yuanxian.storagebag.StorageBagForgeMenu.OPEN_BUTTON));
+        button(10,202,72,"炼锭",b->send(IngotForgeMenu.OPEN_BUTTON));
         updateButtons();
     }
     private List<String> traitChoices(){
@@ -98,10 +99,10 @@ public final class ForgingArrayScreen extends AbstractContainerScreen<ForgingArr
     private static void slot(GuiGraphics g,int x,int y){g.fill(x-1,y-1,x+17,y+17,0xFF99937F);g.fill(x,y,x+16,y+16,0xFFC6C1A9);}
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         g.drawString(font,title,10,8,INK,false);
+        g.drawString(font,"火种成熟度 "+menu.maturity(),110,8,MUTED,false);
         g.drawString(font,menu.formed()?"阵体已成":"缺失 / 不符 "+menu.mismatchCount()+" 格",200,8,menu.formed()?JADE:0xFF98452F,false);
         g.drawCenteredString(font,layer==-1?"底层 · 阵基":"第 "+(layer+1)+" 层",72,31,INK);
         g.drawCenteredString(font,"正面 / 阵枢侧 ↑",72,140,MUTED);
-        g.drawString(font,"火种成熟度："+menu.maturity(),10,211,MUTED,false);
         g.drawString(font,"· 格留空；仅阵枢定朝向",10,224,MUTED,false);
         g.drawString(font,"阵枢 "+menu.origin().getX()+", "+menu.origin().getY()+", "+menu.origin().getZ(),10,236,MUTED,false);
         g.drawString(font,"炼灵产物",258,29,INK,false);

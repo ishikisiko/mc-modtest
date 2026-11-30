@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "yuanxian:block/green_vein_jade_ore"
+  }
+}

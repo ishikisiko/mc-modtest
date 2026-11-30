@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "yuanxian:ochre_creeks",
+    "yuanxian:oak_hollows",
+    "yuanxian:root_cloud_gorge"
+  ],
+  "features": [
+    "yuanxian:green_vein_jade_ore"
+  ],
+  "step": "underground_ores"
+}

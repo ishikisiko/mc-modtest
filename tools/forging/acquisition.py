@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from tools.gen_alchemy_assets import Canvas, png
+from tools.forging import minerals
 from tools.ore_textures.generate import texture as mineral_texture
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -85,8 +86,8 @@ def outputs(root=ROOT):
     def put(path,obj):out[base/path]=(json.dumps(obj,ensure_ascii=False,indent=2)+'\n').encode()
     def tag(namespace,path,values):
         rel=f'data/{namespace}/tags/block/{path}.json';p=base/rel
-        original=json.loads(p.read_text()) if p.exists() else {'replace':False,'values':[]}
-        original['values']=sorted(set(original['values'])|set(values));put(rel,original)
+        original=json.loads(out[p]) if p in out else json.loads(p.read_text()) if p.exists() else {'replace':False,'values':[]}
+        original['values']=list(dict.fromkeys([*original['values'], *values]));put(rel,original)
     out[base/'assets/yuanxian/textures/item/raw_xuantie.png']=png(raw_xuantie_texture())
     put('assets/yuanxian/models/item/raw_xuantie.json',{'parent':'minecraft:item/generated','textures':{'layer0':'yuanxian:item/raw_xuantie'}})
     for name,texture,material,settings in [('xuantie_ore',ore_texture(),'raw_xuantie',d['xuantie']),('edge_tempering_sand_deposit',sand_texture(),'edge_tempering_sand',d['sand'])]:
@@ -107,7 +108,8 @@ def outputs(root=ROOT):
     tag('yuanxian','edge_sand_replaceables',['minecraft:sand','minecraft:gravel','minecraft:dirt','minecraft:coarse_dirt','minecraft:grass_block','minecraft:clay','minecraft:stone'])
     for kind in ('item','block'):
         put(f'data/c/tags/{kind}/ores/xuantie.json',{'replace':False,'values':['yuanxian:xuantie_ore']})
-        put(f'data/c/tags/{kind}/ores.json',{'replace':False,'values':['#c:ores/xuantie','#c:ores/spirit_stone']})
+        put(f'data/c/tags/{kind}/ores.json',{'replace':False,'values':['#c:ores/xuantie','#c:ores/spirit_stone',
+            *minerals.ore_tags(minerals.catalogue(root))]})
         put(f'data/yuanxian/tags/{kind}/deposits/edge_tempering_sand.json',{'replace':False,'values':['yuanxian:edge_tempering_sand_deposit']})
     ore=d['xuantie']
     put('data/yuanxian/worldgen/configured_feature/xuantie_ore.json',{'type':'minecraft:ore','config':{'size':ore['vein_size'],'discard_chance_on_air_exposure':0.0,'targets':[
@@ -124,4 +126,5 @@ def outputs(root=ROOT):
     put('data/yuanxian/tags/worldgen/biome/has_edge_tempering_sand.json',{'replace':False,'values':sand['biomes']})
     put('data/yuanxian/neoforge/biome_modifier/add_edge_tempering_sand.json',{'type':'neoforge:add_features','biomes':'#yuanxian:has_edge_tempering_sand','features':['yuanxian:edge_tempering_sand'],'step':'local_modifications'})
     for stage in range(7):out[base/f'assets/yuanxian/textures/gui/copper_infusion_{stage}.png']=png(infusion_texture(stage))
+    minerals.export(root, out, put, tag)
     return out

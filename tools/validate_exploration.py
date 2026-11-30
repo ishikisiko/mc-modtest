@@ -58,9 +58,8 @@ def validate(root=ROOT):
     for key, kind in [('home', 'rest'), ('work', 'social')]:
         if not any(place['id'] == data['guide_station'][key] and place['kind'] == kind for place in town['places']):
             errors.append('guide station missing from real town: ' + key)
-    recipe = json.loads((base / 'data/yuanxian/recipe/chitong_from_blaze.json').read_text())
-    if recipe['result'] != {'id': 'yuanxian:chitong_ingot', 'count': 1}:
-        errors.append('incorrect Nether conversion result')
+    if (base / 'data/yuanxian/recipe/chitong_from_blaze.json').exists():
+        errors.append('retired workbench recipe for spirit copper')
     return errors
 
 
