@@ -241,6 +241,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> FOLDED_RIDGE_STONE = ITEMS.registerSimpleBlockItem(ModBlocks.FOLDED_RIDGE_STONE);
     public static final DeferredItem<BlockItem> RIDGE_LAMP_MOSS = ITEMS.registerSimpleBlockItem(ModBlocks.RIDGE_LAMP_MOSS);
     public static final DeferredItem<BlockItem> RIDGE_SCALE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.RIDGE_SCALE_FERN);
+    public static final DeferredItem<com.example.myvillage.exploration.treasure.TechniqueFragmentItem> TECHNIQUE_FRAGMENT =
+            ITEMS.registerItem("technique_fragment", com.example.myvillage.exploration.treasure.TechniqueFragmentItem::new);
+
     public static final DeferredItem<BlockItem> COMMON_TREASURE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.COMMON_TREASURE_CHEST);
     public static final DeferredItem<BlockItem> RARE_TREASURE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.RARE_TREASURE_CHEST);
     public static final DeferredItem<BlockItem> LEGENDARY_TREASURE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.LEGENDARY_TREASURE_CHEST);
@@ -701,6 +704,12 @@ public final class ModItems {
                         }
                         // then, like enchanted books, one manual per registered technique of grade 1..4
                         TechniqueManualItem.creativeStacks(params.holders()).forEach(output::accept);
+                        params.holders().lookup(com.example.myvillage.cultivation.data.ModCultivationRegistries.TECHNIQUES)
+                                .ifPresent(reg -> reg.listElements().filter(holder ->
+                                        com.example.myvillage.exploration.treasure.TechniqueFragmentItem.eligible(
+                                                holder.key().location(), holder.value()))
+                                        .map(holder -> holder.key().location()).sorted()
+                                        .forEach(id -> output.accept(com.example.myvillage.exploration.treasure.TechniqueFragmentItem.of(id))));
                     })
                     .build());
 

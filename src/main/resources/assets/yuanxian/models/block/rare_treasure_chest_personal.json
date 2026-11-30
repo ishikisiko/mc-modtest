@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "minecraft:block/oxidized_cut_copper"
+  },
+  "children": {
+    "unopened": {
+      "parent": "yuanxian:block/rare_treasure_chest"
+    },
+    "viewed": {
+      "parent": "yuanxian:block/rare_treasure_chest_viewed"
+    }
+  },
+  "item_render_order": [
+    "unopened"
+  ]
+}

@@ -42,7 +42,7 @@ public final class FateSenses {
         if (hints == null || now % 4 != 0) return;
         double range = FateService.effect(player,"treasure_range");
         hints.removeIf(h -> now >= h.until || player.distanceToSqr(h.position.getCenter()) > range*range
-                || !player.serverLevel().hasChunkAt(h.position) || !reward(player.serverLevel().getBlockEntity(h.position)));
+                || !player.serverLevel().hasChunkAt(h.position) || !reward(player, player.serverLevel().getBlockEntity(h.position)));
         for (Hint hint : hints) {
             Vec3 pos = Vec3.atCenterOf(hint.position).add(0,.58,0);
             particles(player, visible(player,pos) ? pos : direction(player,pos),true);
@@ -87,7 +87,7 @@ public final class FateSenses {
             if (chunk == null) continue;
             for (var blockEntity : chunk.getBlockEntities().values()) {
                 var pos = blockEntity.getBlockPos();
-                if (player.distanceToSqr(pos.getCenter()) > range*range || !reward(blockEntity)) continue;
+                if (player.distanceToSqr(pos.getCenter()) > range*range || !reward(player, blockEntity)) continue;
                 String key = level.dimension().location()+"/"+pos.asLong();
                 if (state.examinedCaches().contains(key) || !checked.add(key)) continue;
                 if (player.getRandom().nextDouble() < chance)
@@ -97,7 +97,9 @@ public final class FateSenses {
         if (!checked.isEmpty()) CultivationService.replaceFateExtras(player,state.examined(checked));
     }
 
-    private static boolean reward(net.minecraft.world.level.block.entity.BlockEntity entity) {
+    private static boolean reward(ServerPlayer player, net.minecraft.world.level.block.entity.BlockEntity entity) {
+        if (entity instanceof com.example.myvillage.exploration.treasure.PersonalTreasureChest chest)
+            return !chest.openedBy(player);
         if (entity instanceof BattleCacheBlockEntity cache) return cache.hasTreasureHint();
         return entity instanceof RandomizableContainerBlockEntity box && box.getLootTable() != null
                 && ExplorationRules.get().lootTables().containsKey(box.getLootTable().location().toString());

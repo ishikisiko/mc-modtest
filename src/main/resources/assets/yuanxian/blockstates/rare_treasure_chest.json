@@ -1,19 +1,19 @@
 {
   "variants": {
     "facing=north": {
-      "model": "yuanxian:block/rare_treasure_chest",
+      "model": "yuanxian:block/rare_treasure_chest_personal",
       "y": 0
     },
     "facing=east": {
-      "model": "yuanxian:block/rare_treasure_chest",
+      "model": "yuanxian:block/rare_treasure_chest_personal",
       "y": 90
     },
     "facing=south": {
-      "model": "yuanxian:block/rare_treasure_chest",
+      "model": "yuanxian:block/rare_treasure_chest_personal",
       "y": 180
     },
     "facing=west": {
-      "model": "yuanxian:block/rare_treasure_chest",
+      "model": "yuanxian:block/rare_treasure_chest_personal",
       "y": 270
     }
   }

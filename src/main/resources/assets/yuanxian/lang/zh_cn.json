@@ -5331,5 +5331,9 @@
   "cultivation.technique.yuanxian.fuyue_hengdu": "浮岳横渡",
   "combat.yuanxian.art.fuyue_hengdu.description": "群攻，1 段。整座山横移 53 格。山崖撞到的敌人各挨一记重击，普通敌人还会被横着碾退。山影比岩体先到，看到影子便可以向前或向后跑。最多十二敌。",
   "cultivation.technique.yuanxian.daoyue_zhenjiuzhou": "倒岳镇九州",
-  "combat.yuanxian.art.daoyue_zhenjiuzhou.description": "群攻，9 段。九块山岩依次打在峰影内。方向固定，不会追人，站在没被峰影照住的路上可以穿过。一次最多顶伤十二敌，同一个人最多中一峰。"
+  "combat.yuanxian.art.daoyue_zhenjiuzhou.description": "群攻，9 段。九块山岩依次打在峰影内。方向固定，不会追人，站在没被峰影照住的路上可以穿过。一次最多顶伤十二敌，同一个人最多中一峰。",
+  "item.yuanxian.technique_fragment": "功法残卷",
+  "item.yuanxian.technique_fragment.named": "《%s》残卷",
+  "item.yuanxian.technique_fragment.use": "集齐 %s 张同名残卷，叠在手中右键合为秘籍。",
+  "item.yuanxian.technique_fragment.missing": "手中还差 %s 张同名残卷。"
 }

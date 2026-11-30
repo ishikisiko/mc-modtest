@@ -2,6 +2,9 @@ package com.example.myvillage.client.cultivation.panel;
 
 import com.example.myvillage.client.cultivation.ClientCultivationIntentSender;
 import com.example.myvillage.combat.SkillBindingRules;
+import com.example.myvillage.exploration.treasure.FragmentSearch;
+import com.example.myvillage.exploration.treasure.FragmentFocusPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 import com.example.myvillage.cultivation.data.HeartMethod.Slot;
 import com.example.myvillage.cultivation.data.ModCultivationRegistries;
 import com.example.myvillage.cultivation.data.RealmDefinition;
@@ -32,7 +35,7 @@ public final class TechniquesPage extends PanelPage {
         detail = false;
         scrollToTop = true;
     });
-    private PanelButton action, growthButton, realmButton, slotButton;
+    private PanelButton action, growthButton, realmButton, slotButton, focusButton;
     private boolean detail, visible, scrollToTop;
     private TechniqueCategory filter;
     private List<TechniqueCategory> filterCategories = TechniqueShelf.ORDER;
@@ -70,16 +73,23 @@ public final class TechniquesPage extends PanelPage {
                 resetSelection();
             }, widgets));
         }
-        realmButton = filterButton(0, 2, y + 20, "全部境界", () -> {
+        realmButton = filterButton(0, 3, y + 20, "全部境界", () -> {
             int next = realm == null ? 0 : realms.indexOf(realm) + 1;
             realm = next < realms.size() ? realms.get(next) : null;
             resetSelection();
         }, widgets);
-        slotButton = filterButton(1, 2, y + 20, "全部栏位", () -> {
+        slotButton = filterButton(1, 3, y + 20, "全部栏位", () -> {
             int next = slot == null ? 0 : slot.ordinal() + 1;
             slot = next < Slot.values().length ? Slot.values()[next] : null;
             resetSelection();
         }, widgets);
+        focusButton = filterButton(2, 3, y + 20, "寻卷", () -> {
+            var player = Minecraft.getInstance().player;
+            if (player == null) return;
+            int next = (FragmentSearch.of(player).focus().ordinal() + 1) % FragmentSearch.Focus.values().length;
+            PacketDistributor.sendToServer(new FragmentFocusPayload(next));
+        }, widgets);
+        focusButton.setTooltip(Tooltip.create(Component.literal("点击选择更想找到的残卷流派，从下一只本人未开过的奖励箱生效。")));
         action = new PanelButton(PanelButton.Style.ACTION, InkPanelTheme.JADE, x + width - 86, dockY + 33,
                 86, 20, Component.literal("查看"), button -> useSelection());
         action.setInk(true);
@@ -131,7 +141,7 @@ public final class TechniquesPage extends PanelPage {
         visible = value;
         boolean listing = value && !detail;
         filters.forEach(button -> button.visible = listing);
-        realmButton.visible = slotButton.visible = listing;
+        realmButton.visible = slotButton.visible = focusButton.visible = listing;
         action.visible = growthButton.visible = listing;
         growth.setVisible(value && detail);
     }
@@ -170,6 +180,8 @@ public final class TechniquesPage extends PanelPage {
                 .sorted(Comparator.comparingInt(id -> Optional.ofNullable(registry.get(id))
                         .map(RealmDefinition::sortOrder).orElse(Integer.MAX_VALUE))).toList()).orElse(List.of());
         if (realm != null && !realms.contains(realm)) realm = null;
+        var owner = Minecraft.getInstance().player;
+        if (owner != null) focusButton.setMessage(Component.literal("寻卷·" + FragmentSearch.of(owner).focus().title()));
         realmButton.setMessage(realm == null ? Component.literal("全部境界") : context.realmName(realm));
         realmButton.setTooltip(Tooltip.create(Component.literal("按最低学习境界筛选，点击切换")));
         slotButton.setMessage(Component.literal(slot == null ? "全部栏位" : slot == Slot.SPIRIT ? "灵力与修炼" : slot.title()));

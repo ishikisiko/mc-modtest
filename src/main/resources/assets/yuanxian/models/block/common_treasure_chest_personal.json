@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "minecraft:block/spruce_planks"
+  },
+  "children": {
+    "unopened": {
+      "parent": "yuanxian:block/common_treasure_chest"
+    },
+    "viewed": {
+      "parent": "yuanxian:block/common_treasure_chest_viewed"
+    }
+  },
+  "item_render_order": [
+    "unopened"
+  ]
+}

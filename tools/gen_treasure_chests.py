@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import io
 import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from tools.equipment.geometry import cross, normalize
 from tools.equipment.mesh import gui_transform, obj_assets
@@ -201,23 +202,62 @@ def json_bytes(value: dict) -> bytes:
     return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()
 
 
+def png(image: Image.Image) -> bytes:
+    stream = io.BytesIO()
+    image.save(stream, "PNG", optimize=True)
+    return stream.getvalue()
+
+
+def fragment_icon() -> bytes:
+    colors = {".": (0, 0, 0, 0), "b": "#503628", "d": "#936b49", "p": "#d7ad76",
+              "l": "#f1d69c", "i": "#504a43", "r": "#9b4334", "g": "#ccb46b"}
+    rows = [
+        "................", "......b..bb.....", "....bbpbbppbbb..", "...bdpppllplldb.",
+        "...bplilpliplpb.", "..bdplilplidlpb.", "..bplllpllilpb..", "..bplilpllllpb..",
+        ".bdplidlpiilpb..", ".bpllllplilpdb..", ".bppprrpplllb...", ".bdprgrplpdb....",
+        ".bpdrrppdbb.....", "..bdppdbb.......", "...bbbb.........", "................",
+    ]
+    icon = Image.new("RGBA", (16, 16))
+    from PIL import ImageColor
+    for y, row in enumerate(rows):
+        for x, key in enumerate(row):
+            if key != ".":
+                icon.putpixel((x, y), ImageColor.getcolor(colors[key], "RGBA"))
+    return png(icon)
+
+
 def outputs() -> dict[Path, bytes]:
     data = json.loads((SOURCE / "catalogue.json").read_text())
     atlas = SOURCE / "surfaces.png"
     with Image.open(atlas) as image:
         size = image.size
+        palette = data["viewed_palette"]
+        viewed = ImageOps.colorize(image.convert("L"), black=palette["shadow"], white=palette["highlight"])
+        opened_texture = png(viewed)
     tile = data["tile_size"]
     materials = data["materials"]
     for name, (x, y) in materials.items():
         if x % tile or y % tile or not (0 <= x <= size[0] - tile and 0 <= y <= size[1] - tile):
             raise ValueError(f"{name} 的材质格越出图集")
     files = {
+        ASSETS / "textures/block/treasure_chest/viewed.png": opened_texture,
+        ASSETS / "textures/item/technique_fragment.png": fragment_icon(),
+        ASSETS / "models/item/technique_fragment.json": json_bytes({
+            "parent": "minecraft:item/generated", "textures": {"layer0": f"{NAMESPACE}:item/technique_fragment"}}),
+        ASSETS / "models/block/treasure_chest/viewed.mtl":
+            f"newmtl m0\nKd 1 1 1\nKa 0 0 0\nd 1\nmap_Kd {NAMESPACE}:block/treasure_chest/viewed\n".encode(),
         GEOMETRY: collision_java(data["chests"]).encode(),
         ASSETS / "textures/block/treasure_chest/surfaces.png": atlas.read_bytes(),
     }
     language = ASSETS / "lang/zh_cn.json"
     original = load_language(language.read_text(encoding="utf-8"))
     names = dict(original)
+    names.update({
+        "item.yuanxian.technique_fragment": "功法残卷",
+        "item.yuanxian.technique_fragment.named": "《%s》残卷",
+        "item.yuanxian.technique_fragment.use": "集齐 %s 张同名残卷，叠在手中右键合为秘籍。",
+        "item.yuanxian.technique_fragment.missing": "手中还差 %s 张同名残卷。",
+    })
     for chest in data["chests"]:
         tier = chest["tier"]
         block = f"{tier}_treasure_chest"
@@ -231,12 +271,20 @@ def outputs() -> dict[Path, bytes]:
         names[f"block.{NAMESPACE}.{block}"] = chest["name"]
         files[ASSETS / f"blockstates/{block}.json"] = json_bytes({
             "variants": {
-                f"facing={facing}": {"model": f"{NAMESPACE}:block/{block}", "y": rotation}
+                f"facing={facing}": {"model": f"{NAMESPACE}:block/{block}_personal", "y": rotation}
                 for facing, rotation in zip(("north", "east", "south", "west"), (0, 90, 180, 270))
             }
         })
         model.update(parent="minecraft:block/block", ambientocclusion=False, textures={"particle": chest["particle"]})
         files[ASSETS / f"models/block/{block}.json"] = json_bytes(model)
+        model_id = f"{NAMESPACE}:block/{block}"
+        files[ASSETS / f"models/block/{block}_viewed.json"] = json_bytes({
+            **model, "mtl_override": f"{NAMESPACE}:models/block/treasure_chest/viewed.mtl"})
+        files[ASSETS / f"models/block/{block}_personal.json"] = json_bytes({
+            "loader": "neoforge:composite", "textures": {"particle": chest["particle"]},
+            "children": {"unopened": {"parent": model_id}, "viewed": {"parent": model_id + "_viewed"}},
+            "item_render_order": ["unopened"],
+        })
         files[ASSETS / f"models/item/{block}.json"] = json_bytes({
             "parent": f"{NAMESPACE}:block/{block}",
             "display": {"gui": gui_transform(faces, rotation=[27, 225, 0], extent=14.4)},

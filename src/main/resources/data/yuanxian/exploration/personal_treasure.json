@@ -1,0 +1,10 @@
+{
+  "fragments_per_manual": 3,
+  "pity_chests": 2,
+  "focus_percent": 50,
+  "tiers": {
+    "common":    { "fragment_percent": 45,  "heaven_percent": 15, "stones_min": 2, "stones_max": 6 },
+    "rare":      { "fragment_percent": 70,  "heaven_percent": 35, "stones_min": 5, "stones_max": 12 },
+    "legendary": { "fragment_percent": 100, "heaven_percent": 65, "stones_min": 10, "stones_max": 20 }
+  }
+}

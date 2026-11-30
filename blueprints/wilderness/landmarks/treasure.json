@@ -1,0 +1,20 @@
+{
+  "creek_rest":        {"tier":"common",    "pos":[4,1,2],    "facing":"east"},
+  "creek_lookout":     {"tier":"common",    "pos":[5,1,9],    "facing":"east"},
+  "root_cable":        {"tier":"rare",      "pos":[0,18,11],  "facing":"south"},
+  "cascade_pavilion":  {"tier":"common",    "pos":[5,1,10],   "facing":"south"},
+  "wind_hearth":       {"tier":"common",    "pos":[3,0,6],    "facing":"east"},
+  "snow_windsock":     {"tier":"common",    "pos":[3,1,7],    "facing":"east"},
+  "tidal_nets":        {"tier":"common",    "pos":[6,1,6],    "facing":"south", "support":"minecraft:spruce_planks"},
+  "coral_window":      {"tier":"legendary", "pos":[10,-2,6],  "facing":"west"},
+  "shell_beacon":      {"tier":"rare",      "pos":[6,1,8],    "facing":"east"},
+  "red_windbreak":     {"tier":"common",    "pos":[9,0,5],    "facing":"west"},
+  "rain_root_house":   {"tier":"rare",      "pos":[5,1,5],    "facing":"east"},
+  "reed_landing":      {"tier":"common",    "pos":[2,1,8],    "facing":"north"},
+  "cloud_pavilion":    {"tier":"rare",      "pos":[4,2,7],    "facing":"north"},
+  "river_note_bridge": {"tier":"common",    "pos":[8,1,8],    "facing":"west"},
+  "snow_watch_tower":  {"tier":"rare",      "pos":[7,9,6],    "facing":"north"},
+  "red_wind_tower":    {"tier":"rare",      "pos":[2,5,5],    "facing":"south"},
+  "pine_pagoda":       {"tier":"legendary", "pos":[8,6,4],    "facing":"west"},
+  "lotus_pagoda":      {"tier":"legendary", "pos":[5,1,1],    "facing":"north"}
+}

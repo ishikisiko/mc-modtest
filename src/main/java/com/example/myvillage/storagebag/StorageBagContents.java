@@ -40,7 +40,8 @@ final class StorageBagContents {
         return switch (kind) {
             case MATERIAL -> material(stack);
             case GENERAL -> true;
-            case MANUAL -> stack.getItem() instanceof TechniqueManualItem;
+            case MANUAL -> stack.getItem() instanceof TechniqueManualItem
+                    || stack.getItem() instanceof com.example.myvillage.exploration.treasure.TechniqueFragmentItem;
         };
     }
 

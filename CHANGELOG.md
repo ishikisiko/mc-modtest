@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.172.0
+
+- 修仙大陆的行旅与观光地标新增三档个人奖励箱。每名玩家首次打开时生成并保存自己的库存，已开箱在本人视角呈冷蓝色。
+- 五境地阶、天阶的可研读功法新增同名残卷。H 的功法页可选择寻卷流派，集齐同名残卷后在手中合成完整秘籍。
+
 ## 0.171.3
 
 - 筑基开始辟谷时，快捷栏上方改为左侧生命条和右侧灵力条。施放剑气时可在灵力条上方查看蓄力进度，剑气因灵力不足被拒绝时条框会短暂亮起。

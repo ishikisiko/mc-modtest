@@ -14,6 +14,12 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MyVillageMod.MOD_ID);
 
+    public static final Supplier<BlockEntityType<com.example.myvillage.exploration.treasure.PersonalTreasureChest>> PERSONAL_TREASURE =
+            BLOCK_ENTITIES.register("personal_treasure", () -> BlockEntityType.Builder.of(
+                    com.example.myvillage.exploration.treasure.PersonalTreasureChest::new,
+                    ModBlocks.COMMON_TREASURE_CHEST.get(), ModBlocks.RARE_TREASURE_CHEST.get(),
+                    ModBlocks.LEGENDARY_TREASURE_CHEST.get()).build(null));
+
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<com.example.myvillage.forging.PreparationBlockEntity>> FORGING_DING =
             BLOCK_ENTITIES.register("forging_ding", () -> BlockEntityType.Builder.of(

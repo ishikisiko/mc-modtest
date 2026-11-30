@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "minecraft:block/red_terracotta"
+  },
+  "children": {
+    "unopened": {
+      "parent": "yuanxian:block/legendary_treasure_chest"
+    },
+    "viewed": {
+      "parent": "yuanxian:block/legendary_treasure_chest_viewed"
+    }
+  },
+  "item_render_order": [
+    "unopened"
+  ]
+}

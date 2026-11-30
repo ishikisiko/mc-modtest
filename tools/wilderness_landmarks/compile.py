@@ -93,10 +93,10 @@ FURNITURE = {
 }
 
 
-def build_form(form):
+def build_form(form, treasure):
     key = form["id"]
     if key == "root_cable":
-        return lift(form)
+        return lift(form, treasure)
     width, depth = form["size"]
     weights = defaultdict(lambda: defaultdict(float))
     heights = defaultdict(list)
@@ -158,7 +158,7 @@ def build_form(form):
             clear_head(blocks,6,0 if end else 1,z)
     if key not in ("coral_window","reed_landing"):
         add_entry(blocks, form["entry"], width, depth)
-    return packed(form, blocks, markers)
+    return packed(form, blocks, markers, treasure)
 
 
 def block_id(name):
@@ -241,7 +241,7 @@ def coral_room(blocks):
         blocks[x,0,5]="minecraft:prismarine_bricks"
 
 
-def lift(form):
+def lift(form, treasure):
     # Each terminal faces out from its own landing into the three-wide cable path.
     form = {**form, "size":[16,16], "entry":[1,18,12], "surface":[[0]*16 for _ in range(16)]}
     blocks = {}
@@ -281,10 +281,23 @@ def lift(form):
                 blocks[x,y+1,z]="minecraft:chain[axis=y]"
                 blocks[x,y+2,z]="minecraft:polished_blackstone_wall"
                 blocks[x-1,y+2,z]="minecraft:polished_blackstone_wall"
-    return packed(form,blocks,markers)
+    return packed(form, blocks, markers, treasure)
 
 
-def packed(form, blocks, markers):
+def packed(form, blocks, markers, treasure):
+    x, y, z = treasure["pos"]
+    facing, tier = treasure["facing"], treasure["tier"]
+    if tier not in ("common", "rare", "legendary"):
+        raise ValueError(f"宝箱档次无效 {form['id']}")
+    dx, dz = {"north": (0,-1), "south": (0,1), "west": (-1,0), "east": (1,0)}[facing]
+    if "support" in treasure:
+        blocks[x,y-1,z] = treasure["support"]
+    for px, pz in ((x,z), (x+dx,z+dz)):
+        if blocks.get((px,y-1,pz), "minecraft:air") == "minecraft:air" or any(
+                blocks.get((px,y+h,pz), "minecraft:air") != "minecraft:air" for h in (0,1)):
+            raise ValueError(f"宝箱或箱前位置无法使用 {form['id']} {(px,y,pz)}")
+    blocks[x,y,z] = f"yuanxian:{tier}_treasure_chest[facing={facing}]"
+    markers["treasure"] = [x,y,z]
     w,d = form["size"]
     assert all(0<=x<w and 0<=z<d and -9<=y<=40 for x,y,z in blocks),form["id"]
     assert all(tuple(pos) in blocks for key,pos in markers.items()
@@ -300,7 +313,10 @@ def generate(out):
     shapes=json.loads((AUTHOR/"forms.json").read_text())
     rules=json.loads((AUTHOR/"placement.json").read_text())
     assert shapes["schema"] == rules["schema"] == 1
-    forms=[build_form(form) for form in shapes["forms"]]
+    treasure = json.loads((AUTHOR/"treasure.json").read_text())
+    if set(treasure) != {f["id"] for f in shapes["forms"]}:
+        raise ValueError("野外地标箱位表不完整")
+    forms=[build_form(form, treasure[form["id"]]) for form in shapes["forms"]]
     ids={form["id"] for form in forms}
     assert len(forms)==len(ids)==18
     for name,(base,extra) in {"small":(30,8),"medium":(33,10),"large":(36,12)}.items():

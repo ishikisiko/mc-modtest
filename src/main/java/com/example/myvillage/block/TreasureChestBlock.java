@@ -1,5 +1,13 @@
 package com.example.myvillage.block;
 
+import com.example.myvillage.exploration.treasure.PersonalTreasureChest;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -18,8 +26,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 可定向摆放的宝箱外观方块。 */
-public final class TreasureChestBlock extends HorizontalDirectionalBlock {
+/** 首次开箱时按玩家生成探索奖励。 */
+public final class TreasureChestBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public enum Tier implements StringRepresentable {
         COMMON("common"),
         RARE("rare"),
@@ -53,6 +61,19 @@ public final class TreasureChestBlock extends HorizontalDirectionalBlock {
         northSouthShape = shape(tier, false);
         eastWestShape = shape(tier, true);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    public Tier tier() { return tier; }
+
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new PersonalTreasureChest(pos, state);
+    }
+
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+                                                         BlockHitResult hit) {
+        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof PersonalTreasureChest chest)
+            chest.open(server);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

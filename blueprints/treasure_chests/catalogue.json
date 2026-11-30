@@ -1,5 +1,6 @@
 {
   "tile_size": 128,
+  "viewed_palette": {"shadow": "#101c34", "highlight": "#a8deff"},
   "materials": {
     "cedar": [0, 0],
     "endwood": [128, 0],

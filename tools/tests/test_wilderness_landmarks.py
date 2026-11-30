@@ -30,7 +30,13 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
             counts = json.loads(self.pack)["budgets"][size]
             self.assertEqual((sum(counts["base"].values()), sum(counts["wild"].values())), expected)
         self.assertTrue(all(max(f["size"]) <= 16 for f in self.forms.values()))
-        self.assertFalse(any("chest" in s for f in self.forms.values() for s in f["palette"]))
+        self.assertEqual({block.split(":")[1].split("_treasure")[0]
+                          for form in self.forms.values() for block in form["palette"] if "_treasure_chest" in block},
+                         {"common", "rare", "legendary"})
+        for form in self.forms.values():
+            grid = blocks(form)
+            boxes = [pos for pos, block in grid.items() if "_treasure_chest" in block]
+            self.assertEqual(boxes, [tuple(form["markers"]["treasure"])], form["id"])
 
     def test_native_tower_steps_and_open_landings(self):
         air = "minecraft:air"
