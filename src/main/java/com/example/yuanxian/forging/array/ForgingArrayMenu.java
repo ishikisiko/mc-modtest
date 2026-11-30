@@ -39,7 +39,8 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
         cap=player.player instanceof ServerPlayer server?new DataSlot(){public int get(){return EquipmentInfusion.qualityCap(server);}public void set(int value){}}:DataSlot.standalone();addDataSlot(cap);
     }
     public int progress(){return data.get(0);}public int duration(){return data.get(1);}public int status(){return data.get(2);}
-    public boolean formed(){return data.get(3)!=0;}public boolean active(){return data.get(4)!=0;}
+    public ForgingArrayRules.Tier tier(){return ForgingArrayRules.Tier.byIndex(data.get(3));}
+    public boolean formed(){return tier() != ForgingArrayRules.Tier.NONE;}public boolean active(){return data.get(4)!=0;}
     public int traitIndex(){return data.get(5);}public int batchQuality(){return data.get(6);}public int qualityCap(){return cap.get();}
     public int mismatchIndex(){return data.get(7)-1;}public int mismatchCount(){return data.get(8);}
     public Direction facing(){var d=Direction.from3DDataValue(data.get(9));return d.getAxis().isHorizontal()?d:Direction.NORTH;}

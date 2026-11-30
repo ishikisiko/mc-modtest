@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate only forging-array assets; --check detects drift without writing.
 
-The independent 64px atlas has sixteen 16px materials in a 4x4 grid. All models,
-including unformed components, use this sheet. No alchemy generator dependency.
+The expanded shells use their own 128px atlas. The original 64px atlas still
+supplies the base shell and parts.
 Shared Chinese names/tags are merged immediately before each individual write.
 """
 from __future__ import annotations
@@ -18,8 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.forging_array.formed_model import build
+from tools.forging_array.expanded_model import EXPANDED_MATERIALS, build_expanded, material_tile
 
-KINDS = ("controller", "foundation", "casing", "hearth", "pylon")
+BASE_PARTS = ("controller", "foundation", "casing", "hearth", "pylon")
+EXPANSION_PARTS = ("fire_seat", "fire_box", "star_column", "balance_beam")
+KINDS = BASE_PARTS + EXPANSION_PARTS
+TIERS = ("condensed", "stellar")
 MATERIALS = ("iron", "edge", "dark", "bronze", "patina", "jade", "fire", "soot",
              "stone", "stone_edge", "copper", "ash", "rivet", "rune", "ember", "gold")
 DIRECTIONS = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
@@ -37,8 +41,10 @@ def config(root=ROOT):
     cfg = json.loads((Path(root)/"tools/forging_array/visual.json").read_text())
     if cfg["version"] != 1 or set(cfg["palette"]) != set(MATERIALS):
         raise ValueError("Forging array: expected sixteen RGB materials")
-    if set(cfg["names"]) != set(KINDS) or set(cfg["recipes"]) != set(KINDS):
-        raise ValueError("Forging array: names/recipes must close all five part IDs")
+    if set(cfg["names"]) != set(KINDS) or set(cfg["recipes"]) != set(BASE_PARTS):
+        raise ValueError("Forging array: expansion parts use furnace recipes")
+    if set(cfg["tier_names"]) != {"none", "base", *TIERS}:
+        raise ValueError("Forging array: missing tier names")
     for color in cfg["palette"].values():
         if len(color) != 3 or any(type(x) is not int or not 0 <= x <= 255 for x in color):
             raise ValueError("Forging array: invalid RGB")
@@ -52,9 +58,14 @@ def config(root=ROOT):
     return cfg
 
 
-def texture(cfg):
+def rgba_png(size, rows):
     def chunk(kind, data):
         return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",struct.pack(">IIBBBBB",size,size,8,6,0,0,0)) +
+            chunk(b"IDAT",zlib.compress(b"".join(b"\0"+row for row in rows),9)) + chunk(b"IEND",b""))
+
+
+def original_rows(cfg):
     rows = []
     for y in range(64):
         row = bytearray()
@@ -76,28 +87,70 @@ def texture(cfg):
                 n += 16 if (u*3+v*7)%13 < 5 else -4
             row.extend(max(0,min(255,c+n)) for c in base)
             row.append(255)
-        rows.append(b"\0"+bytes(row))
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",struct.pack(">IIBBBBB",64,64,8,6,0,0,0)) +
-            chunk(b"IDAT",zlib.compress(b"".join(rows),9)) + chunk(b"IEND",b""))
+        rows.append(bytes(row))
+    return rows
 
 
-def uv(material):
-    index = MATERIALS.index(material)
-    x,y = index%4*4,index//4*4
-    return [x,y,x+4,y+4]
+def texture(cfg, expanded=False):
+    original = original_rows(cfg)
+    if not expanded:
+        return rgba_png(64, original)
+    tiles = [b"".join(row[x*64:(x+1)*64] for row in original[y*16:(y+1)*16])
+             for y in range(4) for x in range(4)]
+    tiles.extend(material_tile(i, name) for i, name in enumerate(EXPANDED_MATERIALS, len(tiles)))
+    tiles.extend([bytes([0,0,0,255])*256] * (64-len(tiles)))
+    return rgba_png(128, [b"".join(tile[v*64:(v+1)*64] for tile in tiles[y*8:y*8+8])
+                          for y in range(8) for v in range(16)])
+
+
+def uv(material, expanded):
+    names = MATERIALS + tuple(EXPANDED_MATERIALS) if expanded else MATERIALS
+    index = names.index(material)
+    columns = 8 if expanded else 4
+    step = 16 // columns
+    x,y = index % columns * step, index // columns * step
+    return [x,y,x+step,y+step]
 
 
 def geometry(kind, lit=False):
     elements = []
+    expanded = kind in EXPANSION_PARTS
     def box(name, lo, hi, material="iron", glow=False):
-        faces = {f:{"texture":"#atlas","uv":uv(material)}
+        faces = {f:{"texture":"#atlas","uv":uv(material, expanded)}
                  for f in ("north","south","east","west","up","down")}
         if glow:
             for face in faces.values():
                 face["neoforge_data"] = {"block_light":15,"sky_light":15,"ambient_occlusion":False}
         elements.append({"name":name,"from":lo,"to":hi,"shade":not glow,"faces":faces})
 
-    if kind == "foundation":
+    if kind == "fire_seat":
+        box("foot",[0,0,0],[16,4,16],"cast_black")
+        box("stone_seat",[2,4,2],[14,11,14],"forge_stone")
+        box("copper_rim",[1,11,1],[15,14,15],"warm_brass")
+        box("crown",[2,14,2],[14,16,14],"iron")
+        box("seal",[6,16,6],[10,16.15,10],"patina")
+    elif kind == "fire_box":
+        box("cast_case",[0,0,1],[16,16,16],"cast_black")
+        box("vent",[2,4,.4],[14,12,1],"vent")
+        for y in (2,12):
+            box("copper_band",[0,y,0],[16,y+2,16],"cast_copper")
+        for x in (3,6,9,12):
+            box("grate",[x,4,0],[x+1,12,.4],"warm_brass")
+        box("cap",[2,16,2],[14,16.12,14],"warm_brass")
+        box("cap_seal",[6,16.12,6],[10,16.35,10],"patina")
+    elif kind == "star_column":
+        box("shaft",[2,0,2],[14,16,14],"sky_iron")
+        box("base",[0,0,0],[16,2,16],"sky_lip")
+        box("join",[0,14,0],[16,16,16],"old_gold")
+        box("seal_frame",[5,3,1.4],[11,13,2],"glaze")
+        box("jade_seal",[7.25,5,1.1],[8.75,11,1.4],"mint_cut")
+    elif kind == "balance_beam":
+        box("dark_beam",[0,4,4],[16,13,12],"sky_iron")
+        box("lower_trim",[0,4,3],[16,5.5,13],"old_gold")
+        box("upper_trim",[0,12,3],[16,14,13],"moon_metal")
+        box("fittings",[6.25,3.5,2.5],[9.75,14.5,13.5],"sky_lip")
+        box("inlay",[7.4,7,2.4],[8.6,11,2.5],"mint_cut")
+    elif kind == "foundation":
         # An unformed structural component remains a clear full block for assembly.
         box("stone_base",[0,0,0],[16,16,16],"stone")
         box("iron_cap",[0,14,0],[16,16,16],"edge")
@@ -134,6 +187,10 @@ def geometry(kind, lit=False):
     return elements
 
 
+def compact_mesh(mesh):
+    return (json.dumps(mesh,separators=(",",":"))+"\n").encode()
+
+
 def outputs(root=ROOT):
     root = Path(root)
     cfg = config(root)
@@ -141,15 +198,20 @@ def outputs(root=ROOT):
     data = root/"src/main/resources/data/yuanxian"
     files = {
         assets/"textures/block/forging_array_formed.png": texture(cfg),
-        assets/"forging_array/formed_mesh.json": (json.dumps(build(),separators=(",",":"))+"\n").encode(),
+        assets/"textures/block/forging_array_expanded.png": texture(cfg, expanded=True),
+        assets/"forging_array/formed_mesh.json": compact_mesh(build()),
     }
+    rules = json.loads((data/"forging/array.json").read_text())
+    for tier in TIERS:
+        files[assets/f"forging_array/formed_mesh_{tier}.json"] = compact_mesh(build_expanded(rules, tier))
     for kind in KINDS:
         bid = block_id(kind)
         for lit in ((False,True) if kind == "hearth" else (False,)):
             suffix = "_lit" if lit else ""
+            atlas = "yuanxian:block/forging_array_" + ("expanded" if kind in EXPANSION_PARTS else "formed")
             files[assets/f"models/block/{bid}{suffix}.json"] = encode({
                 "ambientocclusion":True,
-                "textures":{"atlas":"yuanxian:block/forging_array_formed","particle":"yuanxian:block/forging_array_formed"},
+                "textures":{"atlas":atlas,"particle":atlas},
                 "elements":geometry(kind,lit)})
         # Current Java state is FACING/LIT only. Runtime must suppress these baked
         # parts when formed before the controller BER draws the shared mesh.
@@ -173,6 +235,8 @@ def outputs(root=ROOT):
         files[data/f"loot_table/blocks/{bid}.json"] = encode({"type":"minecraft:block","pools":[{
             "rolls":1,"entries":[{"type":"minecraft:item","name":f"yuanxian:{bid}"}],
             "conditions":[{"condition":"minecraft:survives_explosion"}]}],"random_sequence":f"yuanxian:blocks/{bid}"})
+        if kind not in cfg["recipes"]:
+            continue
         recipe = cfg["recipes"][kind]
         files[data/f"recipe/{bid}.json"] = encode({"type":"minecraft:crafting_shaped","category":"misc",
             "pattern":recipe["pattern"],"key":{k:{"tag" if v.startswith("#") else "item":v.removeprefix("#")}
@@ -184,9 +248,11 @@ def shared_patches(root=ROOT):
     """Return only owned entries; never keep a stale snapshot of a shared document."""
     root = Path(root)
     cfg = config(root)
-    yield root/"src/main/resources/assets/yuanxian/lang/zh_cn.json", {
-        f"{prefix}.yuanxian.{block_id(k)}":name
-        for k,name in cfg["names"].items() for prefix in ("block","item")}
+    names = {f"{prefix}.yuanxian.{block_id(k)}": name
+             for k,name in cfg["names"].items() for prefix in ("block","item")}
+    names.update({f"forging.yuanxian.array.tier.{tier}": name
+                  for tier, name in cfg["tier_names"].items()})
+    yield root/"src/main/resources/assets/yuanxian/lang/zh_cn.json", names
     for tag in ("mineable/pickaxe","needs_stone_tool"):
         yield root/f"src/main/resources/data/minecraft/tags/block/{tag}.json", [f"yuanxian:{block_id(k)}" for k in KINDS]
 

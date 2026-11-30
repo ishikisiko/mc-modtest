@@ -1,6 +1,7 @@
 package com.example.yuanxian.forging.array;
 
 import com.example.yuanxian.forging.*;
+import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
 import java.util.*;
 import net.minecraft.core.*;
@@ -28,11 +29,11 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     private int pulses;
     private UUID authorizer;
     private int progress,duration,quality,trait,status,mismatch=-1,missing;
-    private volatile boolean formed;
+    private volatile Tier tier = Tier.NONE;
     private boolean invalidBatch;
     public final ContainerData data=new ContainerData(){
         public int get(int i){return switch(i){
-            case 0->progress;case 1->duration;case 2->status;case 3->formed?1:0;case 4->locked()?1:0;
+            case 0->progress;case 1->duration;case 2->status;case 3->tier.ordinal();case 4->locked()?1:0;
             case 5->trait;case 6->quality;case 7->mismatch+1;case 8->missing;
             case 9->getBlockState().getValue(ForgingArrayBlock.FACING).get3DDataValue();
             case 10->worldPosition.getX()&65535;case 11->worldPosition.getX()>>>16;
@@ -42,7 +43,9 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         public void set(int i,int value){}public int getCount(){return DATA_COUNT;}
     };
     public ForgingArrayBlockEntity(BlockPos pos,BlockState state){super(ForgingArrayContent.CONTROLLER_ENTITY.get(),pos,state);}
-    public boolean formed(){return formed;}public boolean active(){return !frozen.isEmpty();}
+    public Tier tier(){return tier;}
+    public boolean formed(){return tier != Tier.NONE;}
+    public boolean active(){return !frozen.isEmpty();}
     public boolean locked(){return active()||invalidBatch||!reserved.isEmpty();}
     public boolean running(){return getBlockState().getValue(ForgingArrayBlock.LIT);}
     public int progress(){return progress;}public int duration(){return duration;}public int status(){return status;}
@@ -50,7 +53,10 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     public ItemStack displayItem(){return level!=null&&level.isClientSide()?display:items.get(0);}
     public ForgingArrayPattern.Check freshCheck(){
         var check=ForgingArrayPattern.check(level,worldPosition,getBlockState().getValue(ForgingArrayBlock.FACING));
-        boolean changed=formed!=check.formed();formed=check.formed();mismatch=check.mismatchIndex();missing=check.mismatchCount();
+        boolean changed = tier != check.tier();
+        tier = check.tier();
+        mismatch = check.mismatchIndex();
+        missing = check.mismatchCount();
         if(changed)sync();return check;
     }
     private boolean actor(ServerPlayer player,ForgingArrayMenu menu){return level!=null&&!level.isClientSide()&&player.level()==level
@@ -63,7 +69,9 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     public boolean start(ServerPlayer player,ForgingArrayMenu menu){
         if(!actor(player,menu))return false;
         if(locked())return reject(8);
-        if(!freshCheck().formed())return reject(2);
+        var structure = freshCheck();
+        if (!structure.formed()) return reject(2);
+        if (!structure.tier().atLeast(IngotRecipes.refiningTier(items.get(0)))) return reject(17);
         if(!items.get(1).isEmpty())return reject(3);
         int cap=EquipmentInfusion.qualityCap(player);
         if(!usableFire())return reject(12);
@@ -133,7 +141,8 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         boolean advancing=false;
         if(locked()){
             if(invalidBatch||!ItemStack.matches(snapshot,items.get(0))||!ItemStack.matches(frozenFire,items.get(2))){status=11;invalidBatch=true;}
-            else if(!formed)status=2;
+            else if(!formed())status=2;
+            else if(!tier.atLeast(IngotRecipes.refiningTier(snapshot)))status=17;
             else if(!usableFire())status=12;
             else if(!items.get(1).isEmpty())status=3;
             else if(!supplyTrueFire())status=13;
@@ -205,7 +214,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         reserved=new ArrayList<>();for(var entry:tag.getList("Reserved",Tag.TAG_COMPOUND)){
             var stack=ItemStack.parseOptional(registries,(CompoundTag)entry);if(!stack.isEmpty())reserved.add(stack);
         }
-        invalidBatch=tag.getBoolean("InvalidBatch");formed=false;status=0;
+        invalidBatch=tag.getBoolean("InvalidBatch");tier=Tier.NONE;status=0;
         if(!frozen.isEmpty()||!snapshot.isEmpty()||!reserved.isEmpty()||invalidBatch){
             var expected=AuxiliaryRefining.prepare(snapshot,frozenFire,ForgeMark.TRAITS.get(trait),quality);
             var original=snapshot.get(com.example.yuanxian.item.ModDataComponents.FORGE_MARK.get());
@@ -217,23 +226,35 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         } else {progress=duration=quality=0;snapshot=ItemStack.EMPTY;}
     }
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries){
-        var tag=new CompoundTag();tag.putBoolean("Formed",formed);
+        var tag=new CompoundTag();tag.putInt("Tier",tier.ordinal());
         if(!items.get(0).isEmpty())tag.put("Display",items.get(0).save(registries));return tag;
     }
     @Override public void handleUpdateTag(CompoundTag tag,HolderLookup.Provider registries){
-        boolean before=formed;formed=tag.getBoolean("Formed");display=ItemStack.parseOptional(registries,tag.getCompound("Display"));
-        if(before!=formed)refreshMeshes();
+        Tier prior = tier;
+        tier = Tier.byIndex(tag.getInt("Tier"));
+        display = ItemStack.parseOptional(registries, tag.getCompound("Display"));
+        if (prior != tier) refreshMeshes(prior.atLeast(tier) ? prior : tier);
     }
-    private void refreshMeshes(){
-        if(level==null||!level.isClientSide())return;
-        for(var c:ForgingArrayRules.get().cells()){
-            if(c.role()==ForgingArrayRules.Role.AIR)continue;var pos=ForgingArrayPattern.worldPos(worldPosition,getBlockState().getValue(ForgingArrayBlock.FACING),c);
-            if(!level.hasChunkAt(pos))continue;var state=level.getBlockState(pos);level.sendBlockUpdated(pos,state,state,2);
+    private void refreshMeshes(Tier scope) {
+        if (scope == Tier.NONE || level == null || !level.isClientSide()) return;
+        var facing = getBlockState().getValue(ForgingArrayBlock.FACING);
+        for (var c : ForgingArrayRules.get().layout(scope).cells()) {
+            if (c.role() == ForgingArrayRules.Role.AIR) continue;
+            var pos = ForgingArrayPattern.worldPos(worldPosition, facing, c);
+            if (!level.hasChunkAt(pos)) continue;
+            var state = level.getBlockState(pos);
+            level.sendBlockUpdated(pos, state, state, 2);
         }
     }
-    @Override public void setRemoved(){if(level!=null&&level.isClientSide()){formed=false;refreshMeshes();}super.setRemoved();}
-    @Override public void onChunkUnloaded(){if(level!=null&&level.isClientSide()){formed=false;refreshMeshes();}super.onChunkUnloaded();}
-    @Override public void onLoad(){super.onLoad();refreshMeshes();}
+    private void detachPresentation() {
+        if (level == null || !level.isClientSide()) return;
+        Tier prior = tier;
+        tier = Tier.NONE;
+        refreshMeshes(prior);
+    }
+    @Override public void setRemoved(){detachPresentation();super.setRemoved();}
+    @Override public void onChunkUnloaded(){detachPresentation();super.onChunkUnloaded();}
+    @Override public void onLoad(){super.onLoad();refreshMeshes(tier);}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
     @Override public void onDataPacket(net.minecraft.network.Connection connection,ClientboundBlockEntityDataPacket packet,HolderLookup.Provider registries){handleUpdateTag(packet.getTag(),registries);}
 }

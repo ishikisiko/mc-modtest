@@ -48,9 +48,10 @@ public final class ForgingArrayBlock extends Block implements EntityBlock {
         return InteractionResult.sidedSuccess(l.isClientSide());
     }
     @Override protected VoxelShape getShape(BlockState s,BlockGetter view,BlockPos p,CollisionContext context){
-        // Use the authored mesh's coarse solid volumes, sliced into the underlying component cells.
-        var owner=ForgingArrayCollision.owner(view,p,role);
-        return owner==null?Shapes.block():ForgingArrayCollision.shape(owner.getBlockPos(),owner.getBlockState().getValue(FACING),p);
+        return ForgingArrayCollision.shape(view, p, role, true);
+    }
+    @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter view, BlockPos pos, CollisionContext context) {
+        return ForgingArrayCollision.shape(view, pos, role, false);
     }
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moved){
         if(!state.is(next.getBlock())&&!level.isClientSide()&&level.getBlockEntity(pos) instanceof ForgingArrayBlockEntity root){

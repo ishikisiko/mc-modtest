@@ -140,7 +140,9 @@ Terra 的最小检查范围：配置解析及非法比例／容量拒绝；真�
 
 成品注灵继续共用 `EquipmentInfusion.prepare`，支持旧无 TEMPER 成品；品质、名字、损伤、附魔与历练保留，已有品质不重抽。品质外框和提示涵盖 `EquipmentContent` 独立注册的护甲。使用与材料见 [玄铁甲炼器](../features/xuantie-armor-forging.md)，局部采集入口 `tools/armor_forging_evidence.py`；[固定源功能证据与未接受外观](../testing/2026-10-27-armor-forging.md)。
 
-# 0.83.0 玄枢多方块炼器鼎
+# 玄枢多方块炼器鼎
+
+0.174.0 增加凝火与镇星扩建。服务端按 `forging/array.json` 从底圈到外圈识别最高完整档位，使用该档外观和碰撞。五境炉方与四种扩建件都由 `forging/ingots.json` 定义，按阵体及操作者境界校验。装备炼灵按器谱品阶读取同一档位映射。升级、降档共用同一阵枢，火种、储存与已付材料归阵枢持有。
 
 新增独立 `forging.array` 控制器设备，接入原成品一次性炼灵。结构/蓝图与时间取 `forging/array.json`；模型/粗碰撞同源 `tools/forging_array/formed_model.py`，资源入口 `gen_forging_array_assets.py`。开炉将精确材料从操作者背包/袋转入暂存，保存原输入、冻结成品、品质、操作者与进度；缺格/未加载/堵输出暂停，完成消耗一次，撤炉或拆枢退还实际材料。旧鼎和锻台不改变共享规则。
 

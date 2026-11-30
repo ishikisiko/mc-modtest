@@ -13,16 +13,18 @@ def catalogue(root):
 
 def language(root):
     names = {
+        'tag.item.yuanxian.forging_materials.foundation_set_ingots': '任意筑基套装锭',
+        'tag.item.yuanxian.forging_materials.golden_set_ingots': '任意金丹套装锭',
         'tag.item.yuanxian.forging_materials.bone_qi_refining': '炼气妖兽骨',
         'tag.item.yuanxian.forging_materials.bone_foundation_establishment': '筑基妖兽骨',
         'tag.item.yuanxian.forging_materials.core_nascent_soul': '元婴妖丹',
         'tag.item.yuanxian.forging_materials.sun_amber_heat': '凝火芯或灰傀蓄热腔',
     }
     menu = {
-        'title': '炼锭与锭块',
-        'operation.0': '炼锭', 'operation.1': '压块', 'operation.2': '拆块',
-        'action.0': '开炉炼锭', 'action.1': '压成锭块', 'action.2': '拆回金属锭',
-        'result': '%s ×%s', 'realm': '需要%s境界', 'realm_array': '需要%s境界和完整玄枢鼎',
+        'title': '炉方',
+        'operation.0': '炼锭', 'operation.1': '压块', 'operation.2': '拆块', 'operation.3': '扩建件',
+        'action.0': '开炉炼锭', 'action.1': '压成锭块', 'action.2': '拆回金属锭', 'action.3': '炼制扩建件',
+        'station': '需要%s成型', 'result': '%s ×%s', 'realm': '需要%s境界', 'realm_array': '需要%s境界和完整玄枢鼎',
         'status.0': '从背包和灵石袋扣取所列材料',
         'status.1': '制作完成，请取出右侧产物',
         'status.2': '请先取出产物',
@@ -30,6 +32,7 @@ def language(root):
         'status.4': '请在完整的玄枢炼器鼎操作',
         'status.5': '炼器鼎正在使用，请等当前炉次结束',
         'status.6': '背包或灵石袋中的材料不足',
+        'status.7': '当前鼎的档位不足，请查看配方要求',
     }
     names.update({f'screen.yuanxian.ingot_forge.{key}': text for key, text in menu.items()})
     for ore, spec in catalogue(root).items():

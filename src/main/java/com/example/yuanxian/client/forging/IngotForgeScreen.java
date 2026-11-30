@@ -3,6 +3,7 @@ package com.example.yuanxian.client.forging;
 import com.example.yuanxian.forging.ForgingIngredients;
 import com.example.yuanxian.forging.IngotForgeMenu;
 import com.example.yuanxian.forging.IngotRecipes;
+import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -124,14 +125,18 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
         graphics.drawString(font, Component.translatable(TEXT + "result", result.getHoverName(), result.getCount()),
                 165, 46, INK, false);
         recipe.realm().ifPresent(realm -> graphics.drawString(font, Component.translatable(
-                TEXT + (recipe.needsArray() ? "realm_array" : "realm"),
+                TEXT + "realm",
                 Component.translatable("cultivation.realm." + realm.getNamespace() + "." + realm.getPath())),
                 165, 59, INK, false));
-        int y = 74;
+        if (recipe.minimumTier() != Tier.NONE) {
+            graphics.drawString(font, Component.translatable(TEXT + "station", recipe.minimumTier().label()),
+                    165, 69, INK, false);
+        }
+        int y = 81;
         for (var cost : recipe.costs().entrySet()) {
             graphics.drawString(font, ForgingIngredients.description(cost.getKey()).copy().append(" ×" + cost.getValue()),
                     165, y, INK, false);
-            y += 10;
+            y += 9;
         }
         graphics.drawCenteredString(font, (page + 1) + " / " + Math.ceilDiv(visibleRecipes.size(), ROWS), 82, 134, INK);
         int status = !menu.output().isEmpty() ? 1 : submitted && menu.status() > 1 ? menu.status() : 0;

@@ -1,55 +1,90 @@
 package com.example.yuanxian.forging.array;
 
+import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.google.gson.JsonParser;
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.phys.shapes.*;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Static coarse boxes come from the same authored generator as the displayed shell. */
-public final class ForgingArrayCollision {
-    private static class Holder { static final Map<Direction,Map<BlockPos,VoxelShape>> SHAPES=load(); }
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Only the installed parts carry collision, using the boxes exported with their formed mesh. */
+final class ForgingArrayCollision {
+    private static final VoxelShape SELECTABLE = Shapes.box(.35, 0, .35, .65, .125, .65);
+    private static class Holder {
+        static final Map<Tier, Map<Direction, Map<BlockPos, VoxelShape>>> SHAPES = load();
+    }
+
     private ForgingArrayCollision() { }
-    private static Map<Direction,Map<BlockPos,VoxelShape>> load(){
-        try(var stream=ForgingArrayCollision.class.getResourceAsStream("/assets/yuanxian/forging_array/formed_mesh.json")){
-            if(stream==null)throw new IllegalStateException("Missing forging array mesh");
-            var root=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
-            Map<Direction,Map<BlockPos,VoxelShape>> all=new EnumMap<>(Direction.class);
-            for(Direction facing:Direction.Plane.HORIZONTAL){
-                Map<BlockPos,VoxelShape> shapes=new HashMap<>();var right=facing.getClockWise();var back=facing.getOpposite();
-                for(var c:ForgingArrayRules.get().cells()){
-                    if(c.role()==ForgingArrayRules.Role.AIR)continue;
-                    VoxelShape shape=Shapes.empty();
-                    for(var e:root.getAsJsonArray("collision_boxes")){
-                        var box=e.getAsJsonArray();var lo=box.get(0).getAsJsonArray();var hi=box.get(1).getAsJsonArray();
-                        double x0=Math.max(0,lo.get(0).getAsDouble()+.5-c.x()),x1=Math.min(1,hi.get(0).getAsDouble()+.5-c.x());
-                        double y0=Math.max(0,lo.get(1).getAsDouble()-1-c.y()),y1=Math.min(1,hi.get(1).getAsDouble()-1-c.y());
-                        double z0=Math.max(0,lo.get(2).getAsDouble()+2.5-c.z()),z1=Math.min(1,hi.get(2).getAsDouble()+2.5-c.z());
-                        if(x0>=x1||y0>=y1||z0>=z1)continue;
-                        double ax=.5+right.getStepX()*(x0-.5)+back.getStepX()*(z0-.5),az=.5+right.getStepZ()*(x0-.5)+back.getStepZ()*(z0-.5);
-                        double bx=.5+right.getStepX()*(x1-.5)+back.getStepX()*(z1-.5),bz=.5+right.getStepZ()*(x1-.5)+back.getStepZ()*(z1-.5);
-                        shape=Shapes.or(shape,Shapes.box(Math.min(ax,bx),y0,Math.min(az,bz),Math.max(ax,bx),y1,Math.max(az,bz)));
+
+    static VoxelShape shape(BlockGetter world, BlockPos part, ForgingArrayRules.Role role, boolean outline) {
+        var root = ForgingArrayPattern.findOwner(world, part, role, false);
+        if (root == null) return Shapes.block();
+        var tier = root.tier();
+        if (tier == Tier.NONE) return Shapes.block();
+        var facing = root.getBlockState().getValue(ForgingArrayBlock.FACING);
+        var shape = localShape(tier, facing, part.subtract(root.getBlockPos()));
+        // A hidden grip point can still be mined to undo a ring. This is selection only.
+        return shape.isEmpty() && outline ? SELECTABLE : shape;
+    }
+
+    static VoxelShape localShape(Tier tier, Direction facing, BlockPos relativePart) {
+        return Holder.SHAPES.get(tier).get(facing).getOrDefault(relativePart, Shapes.empty());
+    }
+
+    private static Map<Tier, Map<Direction, Map<BlockPos, VoxelShape>>> load() {
+        var result = new EnumMap<Tier, Map<Direction, Map<BlockPos, VoxelShape>>>(Tier.class);
+        for (var tier : Tier.FORMED) result.put(tier, load(tier));
+        return Map.copyOf(result);
+    }
+
+    private static Map<Direction, Map<BlockPos, VoxelShape>> load(Tier tier) {
+        String path = "/assets/yuanxian/forging_array/" + tier.meshFile();
+        try (var stream = ForgingArrayCollision.class.getResourceAsStream(path)) {
+            if (stream == null) throw new IllegalStateException("Missing forging array mesh " + path);
+            var root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            var boxes = root.getAsJsonArray("collision_boxes");
+            var layout = ForgingArrayRules.get().layout(tier);
+            var all = new EnumMap<Direction, Map<BlockPos, VoxelShape>>(Direction.class);
+            for (var facing : Direction.Plane.HORIZONTAL) {
+                var shapes = new HashMap<BlockPos, VoxelShape>();
+                var right = facing.getClockWise();
+                var back = facing.getOpposite();
+                for (var cell : layout.cells()) {
+                    if (cell.role() == ForgingArrayRules.Role.AIR) continue;
+                    VoxelShape shape = Shapes.empty();
+                    for (var element : boxes) {
+                        var box = element.getAsJsonArray();
+                        var lo = box.get(0).getAsJsonArray();
+                        var hi = box.get(1).getAsJsonArray();
+                        double x0 = Math.max(0, lo.get(0).getAsDouble() + .5 - cell.x());
+                        double x1 = Math.min(1, hi.get(0).getAsDouble() + .5 - cell.x());
+                        double y0 = Math.max(0, lo.get(1).getAsDouble() - 1 - cell.y());
+                        double y1 = Math.min(1, hi.get(1).getAsDouble() - 1 - cell.y());
+                        double z0 = Math.max(0, lo.get(2).getAsDouble() + ForgingArrayRules.CENTER_Z + .5 - cell.z());
+                        double z1 = Math.min(1, hi.get(2).getAsDouble() + ForgingArrayRules.CENTER_Z + .5 - cell.z());
+                        if (x0 >= x1 || y0 >= y1 || z0 >= z1) continue;
+                        double ax = .5 + right.getStepX() * (x0 - .5) + back.getStepX() * (z0 - .5);
+                        double az = .5 + right.getStepZ() * (x0 - .5) + back.getStepZ() * (z0 - .5);
+                        double bx = .5 + right.getStepX() * (x1 - .5) + back.getStepX() * (z1 - .5);
+                        double bz = .5 + right.getStepZ() * (x1 - .5) + back.getStepZ() * (z1 - .5);
+                        shape = Shapes.or(shape, Shapes.box(Math.min(ax, bx), y0, Math.min(az, bz),
+                                Math.max(ax, bx), y1, Math.max(az, bz)));
                     }
-                    // A thin selectable remnant for structural cells supporting an overhanging ornament.
-                    if(shape.isEmpty())shape=Shapes.box(.35,0,.35,.65,.125,.65);
-                    shapes.put(ForgingArrayPattern.worldPos(BlockPos.ZERO,facing,c),shape.optimize());
+                    if (!shape.isEmpty()) shapes.put(ForgingArrayPattern.worldPos(BlockPos.ZERO, facing, cell), shape.optimize());
                 }
-                all.put(facing,Map.copyOf(shapes));
+                all.put(facing, Map.copyOf(shapes));
             }
             return Map.copyOf(all);
-        }catch(IOException e){throw new IllegalStateException(e);}
-    }
-    public static VoxelShape shape(BlockPos root,Direction facing,BlockPos part){return Holder.SHAPES.get(facing).getOrDefault(part.subtract(root),Shapes.block());}
-    public static ForgingArrayBlockEntity owner(BlockGetter view,BlockPos pos,ForgingArrayRules.Role role){
-        for(Direction facing:Direction.Plane.HORIZONTAL)for(var cell:ForgingArrayRules.get().cells()){
-            if(cell.role()!=role)continue;
-            BlockPos origin=pos.subtract(ForgingArrayPattern.worldPos(BlockPos.ZERO,facing,cell));
-            if(view instanceof net.minecraft.world.level.Level level&&!level.hasChunkAt(origin))continue;
-            if(view.getBlockEntity(origin) instanceof ForgingArrayBlockEntity root&&!root.isRemoved()&&root.formed()
-                    &&root.getBlockState().getValue(ForgingArrayBlock.FACING)==facing)return root;
+        } catch (IOException error) {
+            throw new IllegalStateException("Cannot load forging array collision " + path, error);
         }
-        return null;
     }
 }

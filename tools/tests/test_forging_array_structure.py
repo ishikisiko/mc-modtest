@@ -120,12 +120,34 @@ class ForgingArrayStructureTest(unittest.TestCase):
         java = ROOT / "src/main/java/com/example/yuanxian"
         screen = (java / "client/forging/array/ForgingArrayScreen.java").read_text()
         compact = re.sub(r"\s+", "", screen)
-        self.assertIn("for(varc:ForgingArrayRules.get().cells())", compact)
-        self.assertIn("ForgingArrayRules.get().cells().stream().filter(c->c.role()==role).count()", compact)
+        self.assertIn("ForgingArrayRules.get().layout(planTier())", compact)
+        self.assertIn("layout.cells().stream().filter(c->c.role()==role).count()", compact)
         self.assertIn("ForgingArrayPattern.worldPos(menu.origin(),menu.facing(),c)", compact)
-        self.assertIn("ForgingArrayRules.get().cells().indexOf(c)==menu.mismatchIndex()", compact)
+        self.assertIn("planTier()==menu.tier().next()&&i==menu.mismatchIndex()", compact)
         pattern = re.sub(r"\s+", "", (java / "forging/array/ForgingArrayPattern.java").read_text())
-        self.assertIn("varcells=ForgingArrayRules.get().cells()", pattern)
+        self.assertIn("ForgingArrayRules.get().layout(tier).additions()", pattern)
+
+    def test_expansions_match_build_counts_bounds_and_collision_ownership(self):
+        assembled = self.cells.copy()
+        expected = (("condensed", 3, {"foundation":24,"fire_seat":4,"fire_box":4}),
+                    ("stellar", 4, {"foundation":32,"star_column":20,"balance_beam":21}))
+        for tier, radius, counts in expected:
+            extra = {(c["x"], c["y"], c["z"]):c["role"] for c in self.rules["expansions"][tier]["parts"]}
+            self.assertFalse(extra.keys() & assembled.keys())
+            self.assertEqual(counts, collections.Counter(extra.values()))
+            self.assertTrue(all(not (abs(x) <= 1 and z < 0 and y >= 0) for x,y,z in extra))
+            assembled.update(extra)
+            mesh = json.loads((RESOURCES/f"assets/yuanxian/forging_array/formed_mesh_{tier}.json").read_text())
+            size = radius + .5
+            self.assertEqual([-size,0,-size], mesh["bounds"][0])
+            self.assertEqual([size,size], mesh["bounds"][1][::2])
+            self.assertLessEqual(mesh["bounds"][1][1], self.rules["expansions"][tier]["top"]+2)
+            self.assertTrue(all(0 <= f["m"] < 39 for f in mesh["faces"]))
+            for box in mesh["collision_boxes"]:
+                for cell, _, _, _ in cell_slices(box):
+                    self.assertNotEqual("air", assembled.get(cell, "air"))
+                self.assertFalse(all(box[0][axis] < coord < box[1][axis]
+                                     for axis, coord in enumerate((0, 2.8, 0))))
 
     def test_collision_partition_handles_integer_edges_and_detects_air_overhangs(self):
         # Synthetic cases verify the coverage check itself, especially negative

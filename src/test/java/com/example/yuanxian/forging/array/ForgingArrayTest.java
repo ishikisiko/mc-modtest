@@ -1,6 +1,8 @@
 package com.example.yuanxian.forging.array;
 
 import com.google.gson.*;
+import com.example.yuanxian.forging.array.ForgingArrayRules.Role;
+import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -27,7 +29,10 @@ class ForgingArrayTest {
             return parts.getOrDefault(p, new ForgingArrayPattern.Part(ForgingArrayRules.Role.AIR, Direction.NORTH));
         }
         void add(BlockPos root, Direction facing) {
-            for (var c : ForgingArrayRules.get().cells())
+            add(root, facing, Tier.BASE);
+        }
+        void add(BlockPos root, Direction facing, Tier tier) {
+            for (var c : ForgingArrayRules.get().layout(tier).cells())
                 parts.put(ForgingArrayPattern.worldPos(root, facing, c), new ForgingArrayPattern.Part(c.role(), facing));
         }
     }
@@ -37,7 +42,7 @@ class ForgingArrayTest {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             Grid grid = new Grid(); grid.add(root, facing);
             assertEquals(125, grid.parts.size());
-            assertEquals(new ForgingArrayPattern.Check(true, -1, 0), ForgingArrayPattern.check(grid, root, facing));
+            assertEquals(Tier.BASE, ForgingArrayPattern.check(grid, root, facing).tier());
             for (var cell : ForgingArrayRules.get().cells()) {
                 int x = cell.x(), z = cell.z();
                 BlockPos expected = switch (facing) {
@@ -81,7 +86,7 @@ class ForgingArrayTest {
                         new ForgingArrayPattern.Part(cell.role() == ForgingArrayRules.Role.AIR
                                 ? ForgingArrayRules.Role.HEARTH : ForgingArrayRules.Role.AIR, facing));
             }
-            assertEquals(new ForgingArrayPattern.Check(false, broken.get(0), broken.size()),
+            assertEquals(new ForgingArrayPattern.Check(Tier.NONE, broken.get(0), broken.size()),
                     ForgingArrayPattern.check(grid, root, facing));
         }
     }
@@ -113,7 +118,7 @@ class ForgingArrayTest {
                 for (int i = 0; i < cells.size(); i++) if (Grid.chunk(ForgingArrayPattern.worldPos(root, facing, cells.get(i))) == chunk) {
                     if (first < 0) first = i; count++;
                 }
-                assertEquals(new ForgingArrayPattern.Check(false, first, count), ForgingArrayPattern.check(grid, root, facing));
+                assertEquals(new ForgingArrayPattern.Check(Tier.NONE, first, count), ForgingArrayPattern.check(grid, root, facing));
                 assertTrue(grid.reads.stream().noneMatch(p -> Grid.chunk(p) == chunk));
                 grid.unloadedChunks.clear();
                 assertTrue(ForgingArrayPattern.check(grid, root, facing).formed());
@@ -152,13 +157,14 @@ class ForgingArrayTest {
     }
 
     @Test void collisionSlicesAreLocalAndRotateWithEachStructuralCell() {
-        BlockPos root = new BlockPos(31, 67, -17);
-        for (var cell : ForgingArrayRules.get().cells()) {
-            if (cell.role() == ForgingArrayRules.Role.AIR) continue;
-            var north = ForgingArrayCollision.shape(root, Direction.NORTH, ForgingArrayPattern.worldPos(root, Direction.NORTH, cell));
-            assertFalse(north.isEmpty(), cell.toString());
+        for (var tier : Tier.FORMED) for (var cell : ForgingArrayRules.get().layout(tier).cells()) {
+            var north = ForgingArrayCollision.localShape(tier, Direction.NORTH,
+                    ForgingArrayPattern.worldPos(BlockPos.ZERO, Direction.NORTH, cell));
+            if (cell.role() == Role.AIR) assertTrue(north.isEmpty(), cell.toString());
+            if (cell.role() == Role.FOUNDATION) assertFalse(north.isEmpty(), cell.toString());
             for (Direction facing : Direction.Plane.HORIZONTAL) {
-                var shape = ForgingArrayCollision.shape(root, facing, ForgingArrayPattern.worldPos(root, facing, cell));
+                var shape = ForgingArrayCollision.localShape(tier, facing,
+                        ForgingArrayPattern.worldPos(BlockPos.ZERO, facing, cell));
                 for (var box : shape.toAabbs()) {
                     assertTrue(box.minX >= -1e-9 && box.minY >= -1e-9 && box.minZ >= -1e-9, cell.toString());
                     assertTrue(box.maxX <= 1 + 1e-9 && box.maxY <= 1 + 1e-9 && box.maxZ <= 1 + 1e-9, cell.toString());
@@ -172,6 +178,55 @@ class ForgingArrayTest {
                 }
             }
         }
+    }
+
+    @Test void expandedArrayFallsBackAcrossBothRingsAndChecksTheCorrectBlueprint() {
+        var rules = ForgingArrayRules.get();
+        var root = new BlockPos(15, 80, -16);
+        for (var facing : Direction.Plane.HORIZONTAL) {
+            var grid = new Grid();
+            grid.add(root, facing, Tier.STELLAR);
+            assertEquals(new ForgingArrayPattern.Check(Tier.STELLAR, -1, 0),
+                    ForgingArrayPattern.check(grid, root, facing));
+            var beam = rules.layout(Tier.STELLAR).additions().stream()
+                    .filter(entry -> entry.cell().role() == Role.BALANCE_BEAM).findFirst().orElseThrow();
+            var beamPos = ForgingArrayPattern.worldPos(root, facing, beam.cell());
+            grid.parts.remove(beamPos);
+            assertEquals(new ForgingArrayPattern.Check(Tier.CONDENSED, beam.index(), 1),
+                    ForgingArrayPattern.check(grid, root, facing));
+            var fireBox = rules.layout(Tier.CONDENSED).additions().stream()
+                    .filter(entry -> entry.cell().role() == Role.FIRE_BOX).findFirst().orElseThrow();
+            var boxPos = ForgingArrayPattern.worldPos(root, facing, fireBox.cell());
+            grid.parts.remove(boxPos);
+            assertEquals(new ForgingArrayPattern.Check(Tier.BASE, fireBox.index(), 1),
+                    ForgingArrayPattern.check(grid, root, facing));
+            assertFalse(ForgingArrayPattern.hasPresentationOwner(boxPos, Role.FIRE_BOX,
+                    (pos, direction, minimum) -> pos.equals(root) && direction == facing && Tier.BASE.atLeast(minimum)));
+            assertTrue(ForgingArrayPattern.hasPresentationOwner(boxPos, Role.FIRE_BOX,
+                    (pos, direction, minimum) -> pos.equals(root) && direction == facing && Tier.CONDENSED.atLeast(minimum)));
+        }
+    }
+
+    @Test void twoIndependentBasesCannotClaimTheSameExpansionParts() {
+        var left = new BlockPos(3, 80, 4);
+        var right = left.offset(6, 0, 0);
+        var grid = new Grid();
+        grid.add(left, Direction.NORTH, Tier.CONDENSED);
+        grid.add(right, Direction.NORTH, Tier.CONDENSED);
+        assertEquals(new ForgingArrayPattern.Check(Tier.BASE, -1, 1),
+                ForgingArrayPattern.check(grid, left, Direction.NORTH));
+        assertEquals(new ForgingArrayPattern.Check(Tier.BASE, -1, 1),
+                ForgingArrayPattern.check(grid, right, Direction.NORTH));
+    }
+
+    @Test void unloadedOuterRingNeverBecomesTheActiveTier() {
+        var root = new BlockPos(3, 80, 6);
+        var grid = new Grid();
+        grid.add(root, Direction.NORTH, Tier.STELLAR);
+        long outerOnly = Grid.chunk(root.offset(-4, 0, 0));
+        grid.unloadedChunks.add(outerOnly);
+        assertEquals(Tier.CONDENSED, ForgingArrayPattern.check(grid, root, Direction.NORTH).tier());
+        assertTrue(grid.reads.stream().noneMatch(p -> Grid.chunk(p) == outerOnly));
     }
 
     private static String rulesText() throws IOException {

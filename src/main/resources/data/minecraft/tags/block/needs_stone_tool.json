@@ -25,6 +25,10 @@
     "yuanxian:forging_array_casing",
     "yuanxian:forging_array_hearth",
     "yuanxian:forging_array_pylon",
-    "yuanxian:tin_ore"
+    "yuanxian:tin_ore",
+    "yuanxian:forging_array_fire_seat",
+    "yuanxian:forging_array_fire_box",
+    "yuanxian:forging_array_star_column",
+    "yuanxian:forging_array_balance_beam"
   ]
 }

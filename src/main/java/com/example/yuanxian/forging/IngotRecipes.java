@@ -1,6 +1,8 @@
 package com.example.yuanxian.forging;
 
 import com.example.yuanxian.block.IngotBlockContent;
+import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -8,77 +10,97 @@ import net.minecraft.world.item.ItemStack;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 public final class IngotRecipes {
     private static final String RESOURCE = "/data/yuanxian/forging/ingots.json";
     private static final int STORAGE_SIZE = 9;
 
-    public enum Operation { MELT, PACK, UNPACK }
+    public enum Operation { MELT, PACK, UNPACK, EXPAND }
 
     public record Recipe(Operation operation, ResourceLocation output, int count,
-                         Optional<ResourceLocation> realm, boolean needsArray, Map<String, Integer> costs) {
+                         Optional<ResourceLocation> realm, Tier minimumTier, Map<String, Integer> costs) {
         public ItemStack result() { return new ItemStack(BuiltInRegistries.ITEM.get(output), count); }
     }
 
-    private static final class Builtin {
-        private static final List<Recipe> RECIPES = load();
-    }
+    private record Recipes(List<Recipe> entries, Map<ResourceLocation, Tier> realmTiers) { }
+    private static final class Builtin { private static final Recipes RECIPES = load(); }
 
     private IngotRecipes() { }
 
-    public static List<Recipe> all() { return Builtin.RECIPES; }
+    public static List<Recipe> all() { return Builtin.RECIPES.entries(); }
 
-    private static List<Recipe> load() {
+    public static Tier refiningTier(ItemStack equipment) {
+        return WorkshopEquipment.craft(equipment)
+                .flatMap(craft -> ForgingRules.get().recipe(craft.recipe()))
+                .map(recipe -> Builtin.RECIPES.realmTiers().get(ResourceLocation.parse(recipe.qualityTier())))
+                .filter(tier -> tier.atLeast(Tier.BASE)).orElse(Tier.BASE);
+    }
+
+    private static Recipes load() {
         var recipes = new ArrayList<Recipe>();
         var outputs = new HashSet<ResourceLocation>();
+        var realmTiers = new LinkedHashMap<ResourceLocation, Tier>();
         var stream = Objects.requireNonNull(IngotRecipes.class.getResourceAsStream(RESOURCE), RESOURCE);
         try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             var data = JsonParser.parseReader(reader).getAsJsonObject();
-            int batch = data.get("batch_size").getAsInt();
-            if (data.get("version").getAsInt() != 1 || batch < 1 || batch > 64) {
-                throw new IllegalArgumentException("Invalid ingot recipe version or batch size");
-            }
+            if (data.get("version").getAsBigDecimal().intValueExact() != 2)
+                throw new IllegalArgumentException("Invalid furnace recipe version");
+            int batch = count(data, "batch_size");
             for (var element : data.getAsJsonArray("tiers")) {
                 var tier = element.getAsJsonObject();
                 var realm = ResourceLocation.parse(tier.get("realm").getAsString());
-                boolean needsArray = tier.get("array").getAsBoolean();
+                var minimum = minimumTier(tier);
+                if (realmTiers.putIfAbsent(realm, minimum) != null)
+                    throw new IllegalArgumentException("Duplicate furnace realm " + realm);
                 for (var entry : tier.getAsJsonObject("recipes").entrySet()) {
-                    var output = ResourceLocation.parse(entry.getKey());
-                    if (!BuiltInRegistries.ITEM.containsKey(output) || !outputs.add(output)) {
-                        throw new IllegalArgumentException("Unknown or duplicate ingot: " + output);
-                    }
-                    var costs = new LinkedHashMap<String, Integer>();
-                    for (var input : entry.getValue().getAsJsonObject().entrySet()) {
-                        int count = input.getValue().getAsInt();
-                        String material = ForgingIngredients.validate(input.getKey());
-                        if (count < 1 || count > 64 || !material.startsWith("#")
-                                && !BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(material))) {
-                            throw new IllegalArgumentException("Invalid ingot ingredient: " + material);
-                        }
-                        costs.put(material, count);
-                    }
-                    if (costs.isEmpty()) throw new IllegalArgumentException("Missing ingot ingredients: " + output);
-                    recipes.add(new Recipe(Operation.MELT, output, batch, Optional.of(realm), needsArray,
-                            Collections.unmodifiableMap(costs)));
+                    recipes.add(make(Operation.MELT, entry.getKey(), batch, realm, minimum,
+                            entry.getValue().getAsJsonObject(), outputs));
                 }
+            }
+            for (var element : data.getAsJsonArray("expansion_recipes")) {
+                var spec = element.getAsJsonObject();
+                var minimum = minimumTier(spec);
+                if (minimum == Tier.NONE) throw new IllegalArgumentException("Expansion recipe requires a formed array");
+                recipes.add(make(Operation.EXPAND, spec.get("output").getAsString(), count(spec, "count"),
+                        ResourceLocation.parse(spec.get("realm").getAsString()), minimum,
+                        spec.getAsJsonObject("costs"), outputs));
             }
         } catch (Exception failure) {
             throw new IllegalStateException("Cannot load " + RESOURCE, failure);
         }
         for (var pair : IngotBlockContent.storage()) {
-            recipes.add(new Recipe(Operation.PACK, pair.block(), 1, Optional.empty(), false,
+            recipes.add(new Recipe(Operation.PACK, pair.block(), 1, Optional.empty(), Tier.NONE,
                     Map.of(pair.ingot().toString(), STORAGE_SIZE)));
-            recipes.add(new Recipe(Operation.UNPACK, pair.ingot(), STORAGE_SIZE, Optional.empty(), false,
+            recipes.add(new Recipe(Operation.UNPACK, pair.ingot(), STORAGE_SIZE, Optional.empty(), Tier.NONE,
                     Map.of(pair.block().toString(), 1)));
         }
-        return List.copyOf(recipes);
+        return new Recipes(List.copyOf(recipes), Map.copyOf(realmTiers));
+    }
+
+    private static Recipe make(Operation operation, String id, int amount, ResourceLocation realm,
+                               Tier minimum, JsonObject inputs, Set<ResourceLocation> outputs) {
+        var output = ResourceLocation.parse(id);
+        if (!BuiltInRegistries.ITEM.containsKey(output) || !outputs.add(output))
+            throw new IllegalArgumentException("Unknown or duplicate furnace output: " + output);
+        if (inputs.isEmpty()) throw new IllegalArgumentException("Missing furnace ingredients: " + output);
+        var costs = new LinkedHashMap<String, Integer>();
+        for (var key : inputs.keySet()) {
+            String material = ForgingIngredients.validate(key);
+            if (!material.startsWith("#") && !BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(material)))
+                throw new IllegalArgumentException("Invalid furnace ingredient: " + material);
+            costs.put(material, count(inputs, key));
+        }
+        return new Recipe(operation, output, amount, Optional.of(realm), minimum, Collections.unmodifiableMap(costs));
+    }
+
+    private static int count(JsonObject obj, String key) {
+        int count = obj.get(key).getAsBigDecimal().intValueExact();
+        if (count < 1 || count > 64) throw new IllegalArgumentException("Invalid furnace count: " + key);
+        return count;
+    }
+
+    private static Tier minimumTier(JsonObject obj) {
+        return Tier.valueOf(obj.get("array_tier").getAsString().toUpperCase(Locale.ROOT));
     }
 }

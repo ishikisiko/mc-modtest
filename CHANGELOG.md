@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.174.0
+
+- 玄枢炼器鼎可扩建为 7×7 凝火鼎和 9×9 镇星鼎。各档都有完整炉体与分层阵图。拆除外圈时，阵枢识别仍然完整的内圈。
+- 炉方新增导火角座、凝火匣、镇星柱和悬衡梁，使用前一档的鼎炼制。配方消耗模组锭、下界耐热材料与末地外岛材料。
+- 基础鼎支持筑基，凝火鼎支持金丹，镇星鼎支持元婴和化神。炉方和炼灵按当前阵体校验。客户端与服务端网络协议更新至 102。
+
 ## 0.173.0
 
 - 普通炼器鼎和玄枢鼎新增「炼锭」。十五种套装锭与血灵锭固定每炉四锭。普通鼎可炼至金丹，元婴和化神炉方需要完整玄枢鼎，并按开炉者境界校验。

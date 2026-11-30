@@ -1,10 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "batch_size": 4,
   "tiers": [
     {
       "realm": "yuanxian:qi_refining",
-      "array": false,
+      "array_tier": "none",
       "recipes": {
         "yuanxian:qi_moqing_ingot": {
           "minecraft:iron_ingot": 4,
@@ -32,7 +32,7 @@
     },
     {
       "realm": "yuanxian:foundation_establishment",
-      "array": false,
+      "array_tier": "none",
       "recipes": {
         "yuanxian:zhuji_baiqing_lingyun_ingot": {
           "yuanxian:chitong_ingot": 4,
@@ -56,7 +56,7 @@
     },
     {
       "realm": "yuanxian:golden_core",
-      "array": false,
+      "array_tier": "condensed",
       "recipes": {
         "yuanxian:jindan_jinwu_ingot": {
           "yuanxian:xuantie_ingot": 2,
@@ -82,7 +82,7 @@
     },
     {
       "realm": "yuanxian:nascent_soul",
-      "array": true,
+      "array_tier": "stellar",
       "recipes": {
         "yuanxian:yuanying_xinghe_ingot": {
           "yuanxian:meteoric_iron_ingot": 4,
@@ -108,7 +108,7 @@
     },
     {
       "realm": "yuanxian:spirit_transformation",
-      "array": true,
+      "array_tier": "stellar",
       "recipes": {
         "yuanxian:huashen_taixu_ingot": {
           "yuanxian:yuanying_xinghe_ingot": 2,
@@ -129,6 +129,59 @@
           "yuanxian:buttress_mantis_resin": 2,
           "#yuanxian:forging_materials/sun_amber_heat": 1
         }
+      }
+    }
+  ],
+  "expansion_recipes": [
+    {
+      "output": "yuanxian:forging_array_fire_seat",
+      "count": 4,
+      "realm": "yuanxian:foundation_establishment",
+      "array_tier": "base",
+      "costs": {
+        "yuanxian:xuantie_ingot": 2,
+        "yuanxian:green_vein_jade": 2,
+        "minecraft:blackstone": 4,
+        "minecraft:quartz": 2
+      }
+    },
+    {
+      "output": "yuanxian:forging_array_fire_box",
+      "count": 4,
+      "realm": "yuanxian:foundation_establishment",
+      "array_tier": "base",
+      "costs": {
+        "yuanxian:chitong_ingot": 4,
+        "#yuanxian:forging_materials/foundation_set_ingots": 2,
+        "minecraft:blackstone": 2,
+        "minecraft:magma_block": 2,
+        "yuanxian:red_furnace_vine": 2
+      }
+    },
+    {
+      "output": "yuanxian:forging_array_star_column",
+      "count": 5,
+      "realm": "yuanxian:golden_core",
+      "array_tier": "condensed",
+      "costs": {
+        "yuanxian:meteoric_iron_ingot": 3,
+        "yuanxian:xuantie_ingot": 2,
+        "#yuanxian:forging_materials/golden_set_ingots": 1,
+        "minecraft:end_stone": 2,
+        "minecraft:ender_pearl": 1
+      }
+    },
+    {
+      "output": "yuanxian:forging_array_balance_beam",
+      "count": 7,
+      "realm": "yuanxian:golden_core",
+      "array_tier": "condensed",
+      "costs": {
+        "yuanxian:meteoric_iron_ingot": 2,
+        "yuanxian:chitong_ingot": 2,
+        "yuanxian:green_vein_jade": 1,
+        "minecraft:chorus_fruit": 2,
+        "yuanxian:star_dew_grass": 1
       }
     }
   ]

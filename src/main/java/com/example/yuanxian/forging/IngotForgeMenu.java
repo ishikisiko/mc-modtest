@@ -3,6 +3,7 @@ package com.example.yuanxian.forging;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.forging.array.ForgingArrayBlockEntity;
+import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -24,7 +25,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
     public static final int OUTPUT_X = 275, OUTPUT_Y = 126, INVENTORY_X = 77, INVENTORY_Y = 159;
     public static final String TEXT = "screen.yuanxian.ingot_forge.";
 
-    private enum Status { READY, COMPLETE, TAKE_RESULT, NEED_REALM, NEED_ARRAY, BUSY, MISSING }
+    private enum Status { READY, COMPLETE, TAKE_RESULT, NEED_REALM, NEED_ARRAY, BUSY, MISSING, NEED_TIER }
 
     private final Inventory inventory;
     private final BlockEntity station;
@@ -80,10 +81,12 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
         if (!output().isEmpty()) return finish(Status.TAKE_RESULT);
         var recipe = recipes.get(button);
         if (station instanceof ForgingArrayBlockEntity array) {
-            if (!array.freshCheck().formed()) return finish(Status.NEED_ARRAY);
+            var check = array.freshCheck();
+            if (!check.formed()) return finish(Status.NEED_ARRAY);
+            if (!check.tier().atLeast(recipe.minimumTier())) return finish(Status.NEED_TIER);
             if (array.locked()) return finish(Status.BUSY);
         } else if (station instanceof PreparationBlockEntity ding) {
-            if (recipe.needsArray()) return finish(Status.NEED_ARRAY);
+            if (recipe.minimumTier() != Tier.NONE) return finish(Status.NEED_TIER);
             if (ding.active()) return finish(Status.BUSY);
         } else {
             return false;

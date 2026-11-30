@@ -16,15 +16,12 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.AABB;
 
 /** 只读取同步状态；鼎体、法环、炉火和实际器物均不驱动生产。 */
 public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingArrayBlockEntity> {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("yuanxian", "textures/block/forging_array_formed.png");
     private static final int FULL_BRIGHT = 0xF000F0;
     private static final int COLD_RUNE_LIGHT = 0x500050;
     private final ItemRenderer itemRenderer;
@@ -37,35 +34,38 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
     @Override public void render(ForgingArrayBlockEntity block, float partialTick, PoseStack pose,
                                   MultiBufferSource buffers, int light, int overlay) {
         var level = block.getLevel();
-        if (level == null || !block.formed() || block.isRemoved()) return;
+        var tier = block.tier();
+        var appearance = ForgingArrayMesh.INSTANCE.get(tier);
+        if (level == null || appearance == null || block.isRemoved()) return;
         var rules = ForgingArrayRules.get();
         Direction facing = block.getBlockState().getValue(ForgingArrayBlock.FACING);
         Direction back = facing.getOpposite();
-        float cx = .5f + back.getStepX() * 2, cz = .5f + back.getStepZ() * 2;
+        int offset = ForgingArrayRules.CENTER_Z;
+        float cx = .5f + back.getStepX() * offset, cz = .5f + back.getStepZ() * offset;
         boolean running = block.running();
         double time = level.getGameTime() + (double) partialTick;
         float spin = running ? (float) ((time * rules.ringSpeed()) % 360) : 0f;
         // 从鼎口上方取环境光，避免控制器被鼎壁包围而使整座鼎漆黑。
-        light = LevelRenderer.getLightColor(level, block.getBlockPos().relative(back, 2).above(4));
+        light = LevelRenderer.getLightColor(level, block.getBlockPos().relative(back, offset).above(rules.layout(tier).top() + 1));
 
         pose.pushPose();
         pose.translate(cx, -1, cz);
         // 北向为网格原朝向：局部 +x 为右，+z 为后。
         pose.mulPose(Axis.YP.rotationDegrees(180f - facing.toYRot()));
-        VertexConsumer mesh = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        drawGroup(pose, mesh, ForgingArrayMesh.Group.BODY, running, light, overlay, time);
+        VertexConsumer mesh = buffers.getBuffer(RenderType.entityCutoutNoCull(appearance.texture()));
+        drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.BODY, running, light, overlay, time);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(spin));
-        drawGroup(pose, mesh, ForgingArrayMesh.Group.RING, running, light, overlay, time);
+        drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.RING, running, light, overlay, time);
         pose.popPose();
-        if (running) drawGroup(pose, mesh, ForgingArrayMesh.Group.FIRE, true, light, overlay, time);
+        if (running) drawGroup(pose, mesh, appearance, ForgingArrayMesh.Group.FIRE, true, light, overlay, time);
 
         // 所有网格顶点先写完。ItemRenderer 会切换 RenderType，之后不能复用 mesh。
         var display = block.displayItem();
         if (!display.isEmpty()) {
             pose.pushPose();
             double bob = running ? Math.sin(time * .06) * rules.bob() : 0;
-            pose.translate(0, 3.5 + bob, 0);
+            pose.translate(0, appearance.displayY() + bob, 0);
             float itemSpin = running ? (float) ((time * rules.ringSpeed() * .35) % 360) : 0f;
             pose.mulPose(Axis.YP.rotationDegrees(20f + itemSpin));
             pose.scale(.95f, .95f, .95f);
@@ -75,13 +75,14 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
             pose.popPose();
         }
         pose.popPose();
-        if (running) emitParticles(block, back);
+        if (running) emitParticles(block, back, appearance.displayY());
     }
 
-    private static void drawGroup(PoseStack pose, VertexConsumer out, ForgingArrayMesh.Group group,
-                                  boolean running, int light, int overlay, double time) {
-        for (var face : ForgingArrayMesh.INSTANCE.faces()) {
-            if (face.group() != group) continue;
+    private static void drawGroup(PoseStack pose, VertexConsumer out, ForgingArrayMesh.Appearance appearance,
+                                  ForgingArrayMesh.Group group, boolean running, int light, int overlay, double time) {
+        int grid = appearance.grid();
+        float step = 1f / grid;
+        for (var face : appearance.faces().get(group)) {
             float[] normal = face.normal();
             float shade = Math.max(.56f, .78f + .18f * normal[1] - .10f * normal[2] + .06f * Math.abs(normal[0]));
             int faceLight = light;
@@ -95,10 +96,9 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
             }
             int channel = Mth.clamp((int) (255 * shade), 0, 255);
             int color = 0xFF000000 | channel << 16 | channel << 8 | channel;
-            int column = face.material() & 3, row = face.material() >> 2;
-            // 4×4 材质图内缩，避免采样邻格。
-            float u0 = column * .25f + .001f, u1 = (column + 1) * .25f - .001f;
-            float v0 = row * .25f + .001f, v1 = (row + 1) * .25f - .001f;
+            int column = face.material() % grid, row = face.material() / grid;
+            float u0 = column * step + .001f, u1 = (column + 1) * step - .001f;
+            float v0 = row * step + .001f, v1 = (row + 1) * step - .001f;
             for (int i = 0; i < 4; i++) {
                 float[] point = face.points()[i];
                 out.addVertex(pose.last(), point[0], point[1], point[2])
@@ -109,33 +109,36 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
         }
     }
 
-    private void emitParticles(ForgingArrayBlockEntity block, Direction back) {
+    private void emitParticles(ForgingArrayBlockEntity block, Direction back, double displayY) {
         var level = block.getLevel();
         if (level == null) return;
         long tick = level.getGameTime();
         if (tick % ForgingArrayRules.get().particleInterval() != 0
                 || particleTicks.getOrDefault(block, Long.MIN_VALUE) == tick) return;
         particleTicks.put(block, tick);
-        double cx = block.getBlockPos().getX() + .5 + back.getStepX() * 2;
-        double cz = block.getBlockPos().getZ() + .5 + back.getStepZ() * 2;
+        double cx = block.getBlockPos().getX() + .5 + back.getStepX() * ForgingArrayRules.CENTER_Z;
+        double cz = block.getBlockPos().getZ() + .5 + back.getStepZ() * ForgingArrayRules.CENTER_Z;
         double bottom = block.getBlockPos().getY() - 1;
         level.addParticle(ParticleTypes.SMALL_FLAME,
-                cx + (level.random.nextDouble() - .5) * 1.2, bottom + 2.6,
+                cx + (level.random.nextDouble() - .5) * 1.2, bottom + displayY - .9,
                 cz + (level.random.nextDouble() - .5) * 1.2, 0, .025, 0);
         double angle = tick * .055;
         level.addParticle(ParticleTypes.ENCHANT,
-                cx + Math.cos(angle) * .8, bottom + 3.5, cz + Math.sin(angle) * .8,
+                cx + Math.cos(angle) * .8, bottom + displayY, cz + Math.sin(angle) * .8,
                 -Math.cos(angle) * .08, -.02, -Math.sin(angle) * .08);
     }
 
-    /** 覆盖整座 5×5 鼎；网格底为控制器 Y-1，最高为底部 +4.6。 */
+    /** 包围当前鼎体与炉口上方的器坯。 */
     @Override public AABB getRenderBoundingBox(ForgingArrayBlockEntity block) {
         var pos = block.getBlockPos();
         Direction back = block.getBlockState().getValue(ForgingArrayBlock.FACING).getOpposite();
-        double cx = pos.getX() + .5 + back.getStepX() * 2;
-        double cz = pos.getZ() + .5 + back.getStepZ() * 2;
-        return new AABB(cx - 2.55, pos.getY() - 1.05, cz - 2.55,
-                cx + 2.55, pos.getY() + 3.65, cz + 2.55);
+        double cx = pos.getX() + .5 + back.getStepX() * ForgingArrayRules.CENTER_Z;
+        double cz = pos.getZ() + .5 + back.getStepZ() * ForgingArrayRules.CENTER_Z;
+        var tier = block.formed() ? block.tier() : ForgingArrayRules.Tier.BASE;
+        var layout = ForgingArrayRules.get().layout(tier);
+        double extent = layout.radius() + .55;
+        return new AABB(cx - extent, pos.getY() - 1.05, cz - extent,
+                cx + extent, pos.getY() + layout.top() + 1, cz + extent);
     }
 
     @Override public boolean shouldRenderOffScreen(ForgingArrayBlockEntity block) { return false; }

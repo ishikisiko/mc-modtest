@@ -29,7 +29,7 @@ public final class ForgingArrayContent {
             if(role==ForgingArrayRules.Role.AIR)continue;
             String id="forging_array_"+role.name().toLowerCase(Locale.ROOT);
             var block=BLOCKS.register(id,()->new ForgingArrayBlock(role,BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN)
-                    .strength(3.5F,8).noOcclusion().sound(SoundType.COPPER).requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)
+                    .strength(3.5F,8).noOcclusion().dynamicShape().sound(SoundType.COPPER).requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)
                     .lightLevel(s->s.getValue(ForgingArrayBlock.LIT)?ForgingArrayRules.get().light():0)));
             PARTS.put(role,block);ITEMS.registerSimpleBlockItem(id,block);
         }

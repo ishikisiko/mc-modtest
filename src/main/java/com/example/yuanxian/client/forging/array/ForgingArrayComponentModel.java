@@ -28,13 +28,13 @@ final class ForgingArrayComponentModel extends BakedModelWrapper<BakedModel> {
                                             BlockState state, ModelData data) {
         boolean hidden = false;
         if (state.getBlock() instanceof ForgingArrayBlock part) {
-            hidden = ForgingArrayPattern.hasPresentationOwner(pos, part.role(), (origin, facing) -> {
+            hidden = ForgingArrayPattern.hasPresentationOwner(pos, part.role(), (origin, facing, minimum) -> {
                 BlockState root = view.getBlockState(origin);
                 return root.getBlock() instanceof ForgingArrayBlock block
                         && block.role() == ForgingArrayRules.Role.CONTROLLER
                         && root.getValue(ForgingArrayBlock.FACING) == facing
                         && view.getBlockEntity(origin) instanceof ForgingArrayBlockEntity controller
-                        && !controller.isRemoved() && controller.formed();
+                        && !controller.isRemoved() && controller.tier().atLeast(minimum);
             });
         }
         return originalModel.getModelData(view, pos, state, data).derive().with(FORMED, hidden).build();

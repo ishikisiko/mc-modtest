@@ -21,7 +21,11 @@ public final class ForgingArrayCommands {
             .then(Commands.literal("inspect").then(Commands.argument("pos",BlockPosArgument.blockPos()).executes(ctx->{
                 var source=ctx.getSource();var pos=BlockPosArgument.getLoadedBlockPos(ctx,"pos");var result=new JsonObject();
                 if(source.getLevel().getBlockEntity(pos) instanceof ForgingArrayBlockEntity root){
-                    result.addProperty("controller",true);result.addProperty("formed",root.formed());result.addProperty("active",root.active());
+                    var structure = root.freshCheck();
+                    result.addProperty("controller",true);result.addProperty("formed",structure.formed());result.addProperty("active",root.active());
+                    result.addProperty("tier",structure.tier().id());
+                    result.addProperty("mismatch_index",structure.mismatchIndex());
+                    result.addProperty("mismatch_count",structure.mismatchCount());
                     result.addProperty("running",root.running());result.addProperty("progress",root.progress());result.addProperty("duration",root.duration());
                     result.addProperty("quality",root.quality());result.addProperty("trait",root.trait());result.addProperty("status",root.status());
                     result.addProperty("authorizer",root.authorizer()==null?"":root.authorizer().toString());

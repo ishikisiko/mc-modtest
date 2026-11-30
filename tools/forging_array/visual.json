@@ -10,8 +10,10 @@
   },
   "names": {
     "controller": "玄枢炼器鼎·阵枢", "foundation": "玄铁阵基", "casing": "玄铁鼎壁",
-    "hearth": "炼器炉心", "pylon": "导灵阵柱"
+    "hearth": "炼器炉心", "pylon": "导灵阵柱",
+    "fire_seat": "导火角座", "fire_box": "凝火匣", "star_column": "镇星柱", "balance_beam": "悬衡梁"
   },
+  "tier_names": {"none": "未成型", "base": "玄枢鼎", "condensed": "凝火鼎", "stellar": "镇星鼎"},
   "recipes": {
     "controller": {"pattern": ["CBC", "RXR", "III"], "key": {"C": "minecraft:copper_ingot", "B": "minecraft:stone_bricks", "R": "minecraft:redstone", "X": "yuanxian:xuantie_ingot", "I": "minecraft:iron_ingot"}, "count": 1},
     "foundation": {"pattern": ["III", "BBB", "BBB"], "key": {"I": "minecraft:iron_ingot", "B": "minecraft:stone_bricks"}, "count": 8},

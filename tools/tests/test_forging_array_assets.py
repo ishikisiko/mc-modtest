@@ -85,8 +85,12 @@ class ForgingArrayAssetsTest(unittest.TestCase):
             data = ROOT/"src/main/resources/data/yuanxian"
             loot = json.loads(self.files[data/f"loot_table/blocks/{bid}.json"])
             self.assertEqual(f"yuanxian:{bid}",loot["pools"][0]["entries"][0]["name"])
-            recipe = json.loads(self.files[data/f"recipe/{bid}.json"])
-            self.assertEqual(f"yuanxian:{bid}",recipe["result"]["id"])
+            if kind in gen.BASE_PARTS:
+                recipe = json.loads(self.files[data/f"recipe/{bid}.json"])
+                self.assertEqual(f"yuanxian:{bid}",recipe["result"]["id"])
+            else:
+                self.assertNotIn(data/f"recipe/{bid}.json", self.files)
+                self.assertFalse((data/f"recipe/{bid}.json").exists())
 
     def test_recipe_inputs_resolve_existing_registry_not_imaginary_black_iron(self):
         registry = (ROOT/"src/main/java/com/example/yuanxian/item/ModItems.java").read_text()
@@ -103,6 +107,9 @@ class ForgingArrayAssetsTest(unittest.TestCase):
             authored = root/"tools/forging_array"
             authored.mkdir(parents=True)
             shutil.copy(ROOT/"tools/forging_array/visual.json",authored/"visual.json")
+            rules = root/"src/main/resources/data/yuanxian/forging/array.json"
+            rules.parent.mkdir(parents=True)
+            shutil.copy(ROOT/"src/main/resources/data/yuanxian/forging/array.json", rules)
             lang = root/"src/main/resources/assets/yuanxian/lang/zh_cn.json"
             lang.parent.mkdir(parents=True)
             lang.write_text(json.dumps({"foreign.key":"并行新增","block.yuanxian.forging_ding":"旧炼器鼎"}))
