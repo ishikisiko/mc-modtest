@@ -179,7 +179,7 @@ final class TechniqueManualItemTest {
         });
         assertEquals(expected, new HashSet<>(variants));
         assertFalse(variants.contains(fateOnly));
-        assertEquals(shipped.size() - 1, variants.size());
+        assertEquals(expected.size(), variants.size());
         assertFalse(variants.contains(id("basic_breathing")));
         assertEquals(new HashSet<>(variants).size(), variants.size());
 
