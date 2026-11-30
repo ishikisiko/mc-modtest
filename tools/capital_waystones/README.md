@@ -19,11 +19,11 @@ python3 -m tools.capital_waystones.generate \
 
 ```bash
 ./gradlew test \
-  --tests 'com.example.myvillage.worldplan.capital.CapitalWaystone*Test' \
-  --tests 'com.example.myvillage.worldplan.DefaultManorCapitalTest' \
+  --tests 'com.example.yuanxian.worldplan.capital.CapitalWaystone*Test' \
+  --tests 'com.example.yuanxian.worldplan.DefaultManorCapitalTest' \
   jar --no-daemon --console=plain --max-workers=2
 
-MYVILLAGE_CLOUD_CHECK=capital_waystones \
+YUANXIAN_CLOUD_CHECK=capital_waystones \
   python3 -m tools.capital_waystones.smoke /content/capital-waystones-evidence
 ```
 

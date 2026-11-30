@@ -31,7 +31,7 @@ class InkEvidenceTests(unittest.TestCase):
 
     def test_scoped_modal_job_preserves_packaging_and_runs_mapped_ui_collector(self):
         build = commands_for("cultivation-ink-build")
-        self.assertIn("com.example.myvillage.client.cultivation.panel.*", build[1])
+        self.assertIn("com.example.yuanxian.client.cultivation.panel.*", build[1])
         self.assertNotIn("generateWorldPlanAssets", build[1])
         self.assertNotIn("generateExplorationGuide", build[1])
         self.assertEqual(build, commands_for("cultivation-ink")[:-1])

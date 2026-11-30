@@ -347,7 +347,7 @@ def write_server_properties(
         "level-type": "minecraft:normal",
         "max-players": "4",
         "max-tick-time": "-1",
-        "motd": "MyVillage Chunky Acceptance",
+        "motd": "Yuanxian Chunky Acceptance",
         "online-mode": "false",
         "op-permission-level": "4",
         "pvp": "false",
@@ -652,7 +652,7 @@ def run_stage1_commands(args: argparse.Namespace, report: dict[str, Any], rcon: 
 def run_stage2_commands(args: argparse.Namespace, report: dict[str, Any], rcon: RconClient) -> None:
     stage = {
         "id": 2,
-        "name": "MyVillage coordinate command RCON smoke",
+        "name": "Yuanxian coordinate command RCON smoke",
         "status": "running",
         "started_at": utc_now(),
         "commands": [],
@@ -696,7 +696,7 @@ def run_stage3_commands(args: argparse.Namespace, report: dict[str, Any], rcon: 
     full_modset = report.get("full_modset", {})
     stage = {
         "id": 3,
-        "name": "Full optional-mod MyVillage acceptance",
+        "name": "Full optional-mod Yuanxian acceptance",
         "status": "running",
         "started_at": utc_now(),
         "commands": [],

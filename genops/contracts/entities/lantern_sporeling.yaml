@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
   java_version: 21
@@ -19,13 +19,13 @@ entity:
     en_us: 灯孢妖
   fantasy_role: 抬伞蓄势后在固定地面留下短时孢区，威胁与范围可见，贴身有根扫。
   kind: monster
-  base_class: com.example.myvillage.entity.beast.RosterBeastEntity
-  java_class: com.example.myvillage.entity.beast.LanternSporelingEntity
+  base_class: com.example.yuanxian.entity.beast.RosterBeastEntity
+  java_class: com.example.yuanxian.entity.beast.LanternSporelingEntity
   vanilla_superclass: net.minecraft.world.entity.monster.Monster
   mob_category: monster
   temperament: hostile
   behavior_inheritance:
-    source: com.example.myvillage.entity.beast.RosterBeastEntity
+    source: com.example.yuanxian.entity.beast.RosterBeastEntity
     strategy: generic_beast_framework_subclass
     subclass_adds:
       - beast id (selects the bundled data file and the client asset files)
@@ -69,7 +69,7 @@ behavior:
     - priority: 2
       id: beast_attack
       parameters:
-        class: com.example.myvillage.entity.beast.BeastAttackGoal
+        class: com.example.yuanxian.entity.beast.BeastAttackGoal
         role: chase the target at chase.speed_modifier and ask the beast to start
           a ready move
     - priority: 5
@@ -164,8 +164,8 @@ rendering:
   custom_geometry: true
   custom_animation_files: true
   geckolib: false
-  model_class: com.example.myvillage.client.entity.beast.BeastModel
-  renderer_class: com.example.myvillage.client.entity.beast.BeastRenderer
+  model_class: com.example.yuanxian.client.entity.beast.BeastModel
+  renderer_class: com.example.yuanxian.client.entity.beast.BeastRenderer
   model_layer: yuanxian:lantern_sporeling#main
   geo: yuanxian:beast/lantern_sporeling_model.json
   animation: yuanxian:beast/lantern_sporeling_animations.json

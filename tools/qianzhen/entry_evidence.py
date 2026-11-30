@@ -141,7 +141,7 @@ class EntryEvidence(Evidence):
 
 
 def run(out, request):
-    if os.environ.get('MYVILLAGE_REMOTE_PROVIDER') != 'colab' or not str(ROOT).startswith('/content/'):
+    if os.environ.get('YUANXIAN_REMOTE_PROVIDER') != 'colab' or not str(ROOT).startswith('/content/'):
         raise RuntimeError('Colab only; no local Minecraft fallback')
     e = EntryEvidence(out, request); support.OUT = out
     name = 'overworld_entry_' + secrets.token_hex(5); world = support.GAME / name
@@ -201,7 +201,7 @@ def run(out, request):
 
 def run_gallery(out, request):
     """模型修整后只重跑新包首次登录与全部模型画面；不重复未改变的生命周期场景。"""
-    if os.environ.get('MYVILLAGE_REMOTE_PROVIDER') != 'colab' or not str(ROOT).startswith('/content/'):
+    if os.environ.get('YUANXIAN_REMOTE_PROVIDER') != 'colab' or not str(ROOT).startswith('/content/'):
         raise RuntimeError('Colab only; no local Minecraft fallback')
     e = EntryEvidence(out, request)
     selected = ['fresh_world_overworld', 'undead_client_render']

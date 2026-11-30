@@ -45,7 +45,7 @@ TECHNIQUE_REL = Path("src/main/resources/data/yuanxian/yuanxian/technique")
 SCHOOL_REL = Path("src/main/resources/data/yuanxian/yuanxian/school")
 DATAPACK_NAMESPACE = "yuanxian"
 LANG_REL = Path("src/main/resources/assets/yuanxian/lang")
-SIM_REL = Path("src/main/java/com/example/myvillage/sim")
+SIM_REL = Path("src/main/java/com/example/yuanxian/sim")
 
 SCHEMA = 1
 KNOWN_FILES = ("rules.json", "realms.json", "encounters.json", "names.json", "techniques.json", "heritages.json",

@@ -2,7 +2,7 @@
   "schema": 1,
   "project": {
     "mod_id": "yuanxian",
-    "java_package": "com.example.myvillage",
+    "java_package": "com.example.yuanxian",
     "minecraft_version": "1.21.1",
     "neoforge_version": "21.1.233"
   },

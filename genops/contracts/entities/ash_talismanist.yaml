@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
   java_version: 21
@@ -19,13 +19,13 @@ entity:
     en_us: 灰符术士
   fantasy_role: 可见符弹加固定落点符阵；施法前摇能打断，近身后退但有撤退间隔。
   kind: monster
-  base_class: com.example.myvillage.entity.beast.RosterBeastEntity
-  java_class: com.example.myvillage.entity.beast.AshTalismanistEntity
+  base_class: com.example.yuanxian.entity.beast.RosterBeastEntity
+  java_class: com.example.yuanxian.entity.beast.AshTalismanistEntity
   vanilla_superclass: net.minecraft.world.entity.monster.Monster
   mob_category: monster
   temperament: hostile
   behavior_inheritance:
-    source: com.example.myvillage.entity.beast.RosterBeastEntity
+    source: com.example.yuanxian.entity.beast.RosterBeastEntity
     strategy: generic_beast_framework_subclass
     subclass_adds:
       - beast id (selects the bundled data file and the client asset files)
@@ -68,7 +68,7 @@ behavior:
     - priority: 2
       id: beast_attack
       parameters:
-        class: com.example.myvillage.entity.beast.BeastAttackGoal
+        class: com.example.yuanxian.entity.beast.BeastAttackGoal
         role: chase the target at chase.speed_modifier and ask the beast to start
           a ready move
     - priority: 5
@@ -163,8 +163,8 @@ rendering:
   custom_geometry: true
   custom_animation_files: true
   geckolib: false
-  model_class: com.example.myvillage.client.entity.beast.BeastModel
-  renderer_class: com.example.myvillage.client.entity.beast.BeastRenderer
+  model_class: com.example.yuanxian.client.entity.beast.BeastModel
+  renderer_class: com.example.yuanxian.client.entity.beast.BeastRenderer
   model_layer: yuanxian:ash_talismanist#main
   geo: yuanxian:beast/ash_talismanist_model.json
   animation: yuanxian:beast/ash_talismanist_animations.json

@@ -580,8 +580,8 @@ def update_craft_run(run_id: str, out_dir: Path, generated: list[dict[str, str]]
                 "ordering": "after yuanxian:rockery_block when implemented",
             },
             "java_registration": {
-                "owner_file": "src/main/java/com/example/myvillage/item/ModItems.java",
-                "block_owner_file": "src/main/java/com/example/myvillage/block/ModBlocks.java",
+                "owner_file": "src/main/java/com/example/yuanxian/item/ModItems.java",
+                "block_owner_file": "src/main/java/com/example/yuanxian/block/ModBlocks.java",
                 "deferred_holder": "DeferredBlock + DeferredItem<BlockItem>",
                 "properties": "decor block, noOcclusion, non-functional",
                 "block_item_for": item["future_block_id"],

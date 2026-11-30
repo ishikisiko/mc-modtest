@@ -420,11 +420,11 @@ class GenOpsTests(unittest.TestCase):
             manifest = self._write_frontdoor_manifest(
                 root,
                 "java-runtime-engineer",
-                ["src/main/java/com/example/myvillage/item/ModItems.java"],
+                ["src/main/java/com/example/yuanxian/item/ModItems.java"],
             )
             protected = check_frontdoor.inspect_paths(
                 root,
-                ["src/main/java/com/example/myvillage/item/ModItems.java"],
+                ["src/main/java/com/example/yuanxian/item/ModItems.java"],
             )
             owners = check_frontdoor.load_ownership(root, manifest)
             result = check_frontdoor.validate(protected, owners, manifest=manifest)

@@ -56,13 +56,13 @@ PLACEHOLDER = "TODO(new_combat_weapon)"
 NAMESPACE = "yuanxian"
 ITEM_PATH = re.compile(r"^[a-z0-9_]+$")
 JAVA_ROOT = "src/main/java"
-MOD_ITEMS = f"{JAVA_ROOT}/com/example/myvillage/item/ModItems.java"
+MOD_ITEMS = f"{JAVA_ROOT}/com/example/yuanxian/item/ModItems.java"
 SWORD_TAG = f"{RESOURCES}/data/minecraft/tags/item/swords.json"
 ITEM_CONTRACTS = "genops/contracts/items"
 ITEM_CONTRACT_SCHEMA = "genops/schemas/item_contract.schema.json"
 PARITY_GOLDEN = "src/test/resources/first_person_preview_parity.json"
 PAL_GENERATOR = "tools/gen_sword_pal_anims.py"
-PARITY_TEST_JAVA = "com.example.myvillage.client.combat.FirstPersonPreviewParityTest"
+PARITY_TEST_JAVA = "com.example.yuanxian.client.combat.FirstPersonPreviewParityTest"
 GRADLE = "flock /home/ubuntu/code/mc/.mc-heavy.lock ./gradlew"
 # Tests that pin the shipped style and weapon lists; a new weapon makes them fail until they are
 # updated (found by the rehearsal in docs/ai-kb/36_new_combat_weapon.md).
@@ -591,7 +591,7 @@ def manual_steps(root: Path, plan: Plan, names: Names, template: dict, template_
     out.append(("tests",
                 f"Add tools/tests/test_gen_{item_path}_model.py for {generator}; add the new ids to the pinned "
                 f"lists in " + " and ".join(PINNED_TESTS) + "; Java (not checked here): the style and weapon "
-                f"constants in src/test/java/com/example/myvillage/combat/definition/CombatTestData.java"
+                f"constants in src/test/java/com/example/yuanxian/combat/definition/CombatTestData.java"
                 + (f" and a style test like BasicSpearStyleTest for {plan.style_id}" if plan.new_style else "")
                 + "."))
 

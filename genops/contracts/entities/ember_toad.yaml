@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
 entity:
@@ -11,7 +11,7 @@ entity:
     zh_cn: 吞火蟾
     en_us: 吞火蟾
   kind: monster
-  base_class: com.example.myvillage.legacy.LegacyBeastEntity
+  base_class: com.example.yuanxian.legacy.LegacyBeastEntity
   mob_category: monster
   temperament: hostile
   fantasy_role: 吞入附近火焰和来袭火法，腹部发亮；蓄火越多，喷吐越强，之后喘息越久。

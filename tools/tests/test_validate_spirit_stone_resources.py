@@ -20,8 +20,8 @@ class SpiritStoneResourcesValidationTest(unittest.TestCase):
 
     def build_complete_fixture(self) -> None:
         copies = (
-            "src/main/java/com/example/myvillage/item/ModItems.java",
-            "src/main/java/com/example/myvillage/block/ModBlocks.java",
+            "src/main/java/com/example/yuanxian/item/ModItems.java",
+            "src/main/java/com/example/yuanxian/block/ModBlocks.java",
             "src/main/resources/assets/yuanxian",
             "src/main/resources/data/yuanxian",
             "src/main/resources/data/c/tags",

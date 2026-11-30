@@ -33,7 +33,7 @@ class TribulationResourcesTest(unittest.TestCase):
         p=json.loads((ROOT/'src/main/resources/data/yuanxian/stats/progression.json').read_text())
         self.assertNotIn('mock_tribulation',p)
         for name in ['foundation','golden_core']:self.assertNotIn('mock_main_hits',p[name])
-        production=ROOT/'src/main/java/com/example/myvillage'
+        production=ROOT/'src/main/java/com/example/yuanxian'
         self.assertFalse((production/'cultivation/MockBreakthroughs.java').exists())
         panel=(production/'client/cultivation/panel/NumericalStatsPage.java').read_text();self.assertNotIn('MOCK',panel)
 if __name__=='__main__':unittest.main()

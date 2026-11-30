@@ -1,6 +1,6 @@
 # 魔契柱
 
-独立可摆放的魔域建筑构件，ID 为 `yuanxian:demon_pact_pillar`。从 MyVillage 创造栏获取，或使用：
+独立可摆放的魔域建筑构件，ID 为 `yuanxian:demon_pact_pillar`。从 源仙 创造栏获取，或使用：
 
 ```mcfunction
 /give @s yuanxian:demon_pact_pillar

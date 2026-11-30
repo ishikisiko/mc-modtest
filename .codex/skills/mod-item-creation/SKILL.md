@@ -1,9 +1,9 @@
 ---
 name: mod-item-creation
-description: Add or revise MyVillage items, block items and their resources while preserving registration, asset ownership and server authority. No mandatory OpenSpec or GenOps workflow.
+description: Add or revise Yuanxian items, block items and their resources while preserving registration, asset ownership and server authority. No mandatory OpenSpec or GenOps workflow.
 ---
 
-# MyVillage item work
+# Yuanxian item work
 
 Read `docs/WORKFLOW.md`, `docs/contracts/assets.md` and the relevant entry in
 `docs/ai-kb/22_mod_item_creation.md`. Follow the user's scope; do not create a

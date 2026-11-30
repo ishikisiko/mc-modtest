@@ -87,7 +87,7 @@ def write_page(out, result):
 <p>客栈、药庐的完整路线按相同蓝图和输入代码复用；其他四处复验通过。所有原始来源见 <a href="acceptance.json">组合验收报告</a>。园圃入口导入后踩空的问题已补齐铺地。</p>
 <p><a href="qianzhen_showcase_world.zip">独立测试世界</a> · <a href="qianzhen_game_blueprints.zip">游戏蓝图与证据包</a> · <a href="README.txt">导入说明与坐标</a> · <a href="SHA256SUMS.txt">下载哈希</a></p>'''
     if result.get('runtime_jar'):
-        page += '<p><a href="'+result['runtime_jar']['file']+'">下载本次使用的 MyVillage jar</a>；仍需安装匹配 NeoForge 和 PAL 依赖。</p>'
+        page += '<p><a href="'+result['runtime_jar']['file']+'">下载本次使用的 源仙 jar</a>；仍需安装匹配 NeoForge 和 PAL 依赖。</p>'
     page += facilities+'<div class="cards">'+''.join(cards)+'</div><p>云端软件渲染不代表玩家设备 FPS。NPC、主线触发和自然生成尚未接入；玩家审美、手感、声音及多人未验收。</p></main></html>'
     (out/'index.html').write_text(page)
 
@@ -193,7 +193,7 @@ def package(current, priors, out, facility=None, review=None):
         shutil.copy2(jar,out/jar.name)
         result['runtime_jar'] = {'file':jar.name,'sha256':sha(jar),'source_commit':e['source_commit']}
     (out/'acceptance.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
-    lines=['阡镇 · 六处地点 MC 内验收',f'Minecraft 1.21.1 / MyVillage {e["mod_version"]}',
+    lines=['阡镇 · 六处地点 MC 内验收',f'Minecraft 1.21.1 / 源仙 {e["mod_version"]}',
            '本次环境：NeoForge 21.1.233；PlayerAnimationLibNeoforge 1.1.4+mc.1.21.1。',
            '测试世界 ZIP 解压后，将 Qianzhen MC Acceptance 文件夹放入对应实例的 saves，再在匹配模组环境打开。',
            f'当前固定源：{e["source_commit"]}',f'当前运行：{current["id"]}',

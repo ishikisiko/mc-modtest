@@ -386,7 +386,7 @@ class RealmArmorContractTest(unittest.TestCase):
                 if entry != omit:
                     archive.writestr(entry, b'{}' if stale and entry == validator.MIXIN_CONFIG.name else (self.root / source).read_bytes())
             for name in class_names:
-                entry = 'com/example/myvillage/' + name + '.class'
+                entry = 'com/example/yuanxian/' + name + '.class'
                 if entry != omit:
                     archive.writestr(entry, b'\xca\xfe\xba\xbe\x00\x00\x00\x41')
         return jar
@@ -394,8 +394,8 @@ class RealmArmorContractTest(unittest.TestCase):
     def test_jar_entries_are_complete_and_authored_configuration_is_current(self):
         self.assertEqual([], validator.check_armor_packaging(self.root, self.make_jar()))
         for omitted in ('yuanxian.mixins.json', 'META-INF/neoforge.mods.toml',
-                        'com/example/myvillage/mixin/CombatRulesMixin.class',
-                        'com/example/myvillage/stats/runtime/RealmArmorRuntime$ArmorTrace.class'):
+                        'com/example/yuanxian/mixin/CombatRulesMixin.class',
+                        'com/example/yuanxian/stats/runtime/RealmArmorRuntime$ArmorTrace.class'):
             self.assert_code('ARMOR_JAR_ENTRY', validator.check_armor_packaging(self.root, self.make_jar(omit=omitted)))
         self.assert_code('ARMOR_JAR_DRIFT', validator.check_armor_packaging(self.root, self.make_jar(stale=True)))
         invalid = self.root / 'invalid.jar'
@@ -549,10 +549,10 @@ class ElementalPenetrationContractTest(unittest.TestCase):
                             values.pop('attribute.yuanxian.' + missing_label)
                         archive.writestr(f'assets/yuanxian/lang/{locale}.json', json.dumps(values))
                     ids = [rid for rid in validator.PENETRATION_IDS.values() if rid != missing_id]
-                    archive.writestr('com/example/myvillage/stats/runtime/ModStatsAttributes.class',
+                    archive.writestr('com/example/yuanxian/stats/runtime/ModStatsAttributes.class',
                                      b'\xca\xfe\xba\xbe' + '\n'.join(ids).encode())
                     symbols = ['selectedPenetration', *(kind + '_RESISTANCE_PENETRATION' for kind in validator.PENETRATION_IDS)]
-                    archive.writestr('com/example/myvillage/stats/runtime/StatsRuntime.class',
+                    archive.writestr('com/example/yuanxian/stats/runtime/StatsRuntime.class',
                                      b'\xca\xfe\xba\xbe' + (b'old' if stale_runtime else '\n'.join(symbols).encode()))
                 return jar
 

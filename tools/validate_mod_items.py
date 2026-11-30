@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate MyVillage item/block-item registration and client resources."""
+"""Validate Yuanxian item/block-item registration and client resources."""
 
 from __future__ import annotations
 
@@ -15,10 +15,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 ASSET_ROOT = ROOT / "src" / "main" / "resources" / "assets" / "yuanxian"
-MOD_ITEMS = ROOT / "src" / "main" / "java" / "com" / "example" / "myvillage" / "item" / "ModItems.java"
-MOD_BLOCKS = ROOT / "src" / "main" / "java" / "com" / "example" / "myvillage" / "block" / "ModBlocks.java"
-ROCKERY_BLOCK = ROOT / "src" / "main" / "java" / "com" / "example" / "myvillage" / "block" / "RockeryBlock.java"
-COMBAT_WEAPON_ITEM = ROOT / "src" / "main" / "java" / "com" / "example" / "myvillage" / "item" / "CombatWeaponItem.java"
+MOD_ITEMS = ROOT / "src" / "main" / "java" / "com" / "example" / "yuanxian" / "item" / "ModItems.java"
+MOD_BLOCKS = ROOT / "src" / "main" / "java" / "com" / "example" / "yuanxian" / "block" / "ModBlocks.java"
+ROCKERY_BLOCK = ROOT / "src" / "main" / "java" / "com" / "example" / "yuanxian" / "block" / "RockeryBlock.java"
+COMBAT_WEAPON_ITEM = ROOT / "src" / "main" / "java" / "com" / "example" / "yuanxian" / "item" / "CombatWeaponItem.java"
 COMBAT_WEAPON_DATA = ROOT / "src" / "main" / "resources" / "data" / "yuanxian" / "combat" / "weapon"
 LANG = ASSET_ROOT / "lang" / "en_us.json"
 ZH_LANG = ASSET_ROOT / "lang" / "zh_cn.json"
@@ -256,7 +256,7 @@ def png_non_binary_alpha_count(path: Path) -> int:
 
 def forged_weapon_registrations(root: Path) -> set[str]:
     """Read the item IDs used by the typed forged-weapon registry."""
-    package=root / "src/main/java/com/example/myvillage/item"
+    package=root / "src/main/java/com/example/yuanxian/item"
     registry=package / "ForgedArmsContent.java"
     catalogue=root / "src/main/resources/data/yuanxian/combat/forged_arms.json"
     if not registry.is_file() or not catalogue.is_file():
@@ -282,9 +282,9 @@ def registered_items() -> set[str]:
 
 def road_items() -> set[str]:
     rules = load_json(ROOT / "src/main/resources/data/yuanxian/roads/prototype.json")
-    content = (ROOT / "src/main/java/com/example/myvillage/worldplan/roads/RoadContent.java").read_text()
-    wiring = (ROOT / "src/main/java/com/example/myvillage/MyVillageMod.java").read_text()
-    creative = (ROOT / "src/main/java/com/example/myvillage/manor/ManorContent.java").read_text()
+    content = (ROOT / "src/main/java/com/example/yuanxian/worldplan/roads/RoadContent.java").read_text()
+    wiring = (ROOT / "src/main/java/com/example/yuanxian/YuanxianMod.java").read_text()
+    creative = (ROOT / "src/main/java/com/example/yuanxian/manor/ManorContent.java").read_text()
     if ("RoadContent.register(modEventBus)" not in wiring
             or "ITEMS.registerSimpleBlockItem(block)" not in content
             or "RoadContent.SLABS.values().forEach" not in creative
@@ -298,8 +298,8 @@ def road_items() -> set[str]:
 
 def manor_items() -> set[str]:
     catalog = load_json(ROOT / "src/main/resources/data/yuanxian/lord_manors/catalog.json")
-    content = (ROOT / "src/main/java/com/example/myvillage/manor/ManorContent.java").read_text()
-    wiring = (ROOT / "src/main/java/com/example/myvillage/MyVillageMod.java").read_text()
+    content = (ROOT / "src/main/java/com/example/yuanxian/manor/ManorContent.java").read_text()
+    wiring = (ROOT / "src/main/java/com/example/yuanxian/YuanxianMod.java").read_text()
     if ("ManorContent.register(modEventBus)" not in wiring
             or "ITEMS.registerSimpleBlockItem(block)" not in content
             or "ITEMS.registerItem(bank.id()" not in content
@@ -310,8 +310,8 @@ def manor_items() -> set[str]:
 
 
 def demon_pact_pillar_items() -> set[str]:
-    content = (ROOT / "src/main/java/com/example/myvillage/decoration/DemonPactPillarContent.java").read_text()
-    wiring = (ROOT / "src/main/java/com/example/myvillage/MyVillageMod.java").read_text()
+    content = (ROOT / "src/main/java/com/example/yuanxian/decoration/DemonPactPillarContent.java").read_text()
+    wiring = (ROOT / "src/main/java/com/example/yuanxian/YuanxianMod.java").read_text()
     if ("DemonPactPillarContent.register(modEventBus)" not in wiring
             or "DemonPactPillarContent.PILLAR.get()" not in MOD_ITEMS.read_text()
             or 'ITEMS.registerItem("demon_pact_pillar",props->new DemonPactPillarItem(PILLAR.get(),props))' not in content):
@@ -320,8 +320,8 @@ def demon_pact_pillar_items() -> set[str]:
 
 
 def sword_qi_decoration_items() -> set[str]:
-    content = (ROOT / "src/main/java/com/example/myvillage/decoration/SwordQiDecorationContent.java").read_text()
-    wiring = (ROOT / "src/main/java/com/example/myvillage/MyVillageMod.java").read_text()
+    content = (ROOT / "src/main/java/com/example/yuanxian/decoration/SwordQiDecorationContent.java").read_text()
+    wiring = (ROOT / "src/main/java/com/example/yuanxian/YuanxianMod.java").read_text()
     if ("SwordQiDecorationContent.register(modEventBus)" not in wiring
             or "SwordQiDecorationContent.PEDESTAL.get()" not in MOD_ITEMS.read_text()
             or "ITEMS.registerSimpleBlockItem(PEDESTAL)" not in content):
@@ -334,8 +334,8 @@ def immortal_equipment_items() -> set[str]:
     path = ROOT / "src/main/resources/data/yuanxian/immortal_equipment/catalogue.json"
     if not path.exists():
         return set()
-    wiring = (ROOT / "src/main/java/com/example/myvillage/MyVillageMod.java").read_text()
-    content = (ROOT / "src/main/java/com/example/myvillage/equipment/immortal/ImmortalEquipmentContent.java").read_text()
+    wiring = (ROOT / "src/main/java/com/example/yuanxian/YuanxianMod.java").read_text()
+    content = (ROOT / "src/main/java/com/example/yuanxian/equipment/immortal/ImmortalEquipmentContent.java").read_text()
     if ("ImmortalEquipmentContent.register(modEventBus)" not in wiring
             or "ImmortalEquipmentContent.creative(output)" not in MOD_ITEMS.read_text()
             or "ImmortalEquipmentCatalogue.sets()" not in content
@@ -353,8 +353,8 @@ def equipment_items() -> set[str]:
     path = ROOT / "src/main/resources/data/yuanxian/equipment/catalogue.json"
     if not path.exists():
         return set()
-    wiring = (ROOT / "src/main/java/com/example/myvillage/MyVillageMod.java").read_text()
-    content = (ROOT / "src/main/java/com/example/myvillage/equipment/EquipmentContent.java").read_text()
+    wiring = (ROOT / "src/main/java/com/example/yuanxian/YuanxianMod.java").read_text()
+    content = (ROOT / "src/main/java/com/example/yuanxian/equipment/EquipmentContent.java").read_text()
     creative = MOD_ITEMS.read_text()
     if ("EquipmentContent.register(modEventBus)" not in wiring or "EquipmentCatalogue.bundled()" not in content
             or "ITEMS.registerItem(entry.id().getPath()" not in content or "EquipmentContent.creative(output)" not in creative):
@@ -371,8 +371,8 @@ def courtyard_items() -> set[str]:
     path = ROOT / "src/main/resources/data/yuanxian/courtyard/assemblies.json"
     if not path.exists():
         return set()
-    wiring = (ROOT / "src/main/java/com/example/myvillage/MyVillageMod.java").read_text()
-    content = (ROOT / "src/main/java/com/example/myvillage/courtyard/CourtyardContent.java").read_text()
+    wiring = (ROOT / "src/main/java/com/example/yuanxian/YuanxianMod.java").read_text()
+    content = (ROOT / "src/main/java/com/example/yuanxian/courtyard/CourtyardContent.java").read_text()
     if ("CourtyardContent.register(modEventBus)" not in wiring
             or "CourtyardCatalog.all()" not in content or "ITEMS.registerItem(family.id()" not in content
             or "BLOCKS.register(family.id()" not in content):
@@ -677,7 +677,7 @@ def registration_body(items_text: str, item_id: str) -> str | None:
 
 def validate_combat_weapon_items(items_text: str, combat_items: set[str], errors: list[str]) -> None:
     """Every combat weapon is a CombatWeaponItem, and that class keeps its re-equip rule."""
-    legacy_path = ROOT / "src/main/java/com/example/myvillage/legacy/LegacyContent.java"
+    legacy_path = ROOT / "src/main/java/com/example/yuanxian/legacy/LegacyContent.java"
     legacy_text = legacy_path.read_text(encoding="utf-8") if legacy_path.is_file() else ""
     factory = re.search(r"private\s+static\s+CombatWeaponItem\s+weapon\(Item.Properties p,String id\)\s*\{(.*?)\n    \}", legacy_text, re.DOTALL)
     forged = forged_weapon_registrations(ROOT)

@@ -1,5 +1,5 @@
 {
-  "credit": "MyVillage original procedural spear (tools/gen_lingxiao_spear_model.py)",
+  "credit": "Yuanxian original procedural spear (tools/gen_lingxiao_spear_model.py)",
   "texture_size": [128, 128],
   "textures": {"spear": "yuanxian:item/lingxiao_spear_model", "particle": "yuanxian:item/lingxiao_spear"},
   "elements": [

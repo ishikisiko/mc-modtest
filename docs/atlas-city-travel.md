@@ -58,30 +58,30 @@ Java 只保留协议格式和资源/计算的硬安全上界，不维护第二�
 
 生产源：
 
-- `src/main/java/com/example/myvillage/client/atlas/WorldAtlasScreen.java`
-- `src/main/java/com/example/myvillage/client/atlas/AtlasCityTravelScreen.java`
-- `src/main/java/com/example/myvillage/worldplan/atlas/AtlasCityInteraction.java`
-- `src/main/java/com/example/myvillage/network/AtlasCityTravelPayload.java`
-- `src/main/java/com/example/myvillage/network/ModPayloads.java`
-- `src/main/java/com/example/myvillage/worldplan/travel/AtlasCityTravelRules.java`
-- `src/main/java/com/example/myvillage/worldplan/travel/AtlasCityTravelTarget.java`
-- `src/main/java/com/example/myvillage/worldplan/travel/AtlasCityLanding.java`
-- `src/main/java/com/example/myvillage/worldplan/travel/AtlasCityTravelSafety.java`
-- `src/main/java/com/example/myvillage/worldplan/travel/AtlasCityTravelLimiter.java`
-- `src/main/java/com/example/myvillage/worldplan/travel/AtlasCityTravelService.java`
-- `src/main/java/com/example/myvillage/worldplan/travel/AtlasCityTravelLifecycle.java`
+- `src/main/java/com/example/yuanxian/client/atlas/WorldAtlasScreen.java`
+- `src/main/java/com/example/yuanxian/client/atlas/AtlasCityTravelScreen.java`
+- `src/main/java/com/example/yuanxian/worldplan/atlas/AtlasCityInteraction.java`
+- `src/main/java/com/example/yuanxian/network/AtlasCityTravelPayload.java`
+- `src/main/java/com/example/yuanxian/network/ModPayloads.java`
+- `src/main/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelRules.java`
+- `src/main/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelTarget.java`
+- `src/main/java/com/example/yuanxian/worldplan/travel/AtlasCityLanding.java`
+- `src/main/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelSafety.java`
+- `src/main/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelLimiter.java`
+- `src/main/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelService.java`
+- `src/main/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelLifecycle.java`
 - `src/main/resources/assets/yuanxian/lang/zh_cn.json`（仅自有 `*.atlas.travel.*` 键）
 - `src/main/resources/data/yuanxian/worldplan/atlas_city_travel.json`
 
 测试源：
 
-- `src/test/java/com/example/myvillage/network/AtlasCityTravelPayloadTest.java`
-- `src/test/java/com/example/myvillage/worldplan/atlas/AtlasCityInteractionTest.java`
-- `src/test/java/com/example/myvillage/worldplan/travel/AtlasCityTravelTargetTest.java`
-- `src/test/java/com/example/myvillage/worldplan/travel/AtlasCityLandingTest.java`
-- `src/test/java/com/example/myvillage/worldplan/travel/AtlasCityTravelSafetyTest.java`
-- `src/test/java/com/example/myvillage/worldplan/travel/AtlasCityTravelLimiterTest.java`
-- `src/test/java/com/example/myvillage/worldplan/travel/AtlasCityTravelRulesTest.java`
+- `src/test/java/com/example/yuanxian/network/AtlasCityTravelPayloadTest.java`
+- `src/test/java/com/example/yuanxian/worldplan/atlas/AtlasCityInteractionTest.java`
+- `src/test/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelTargetTest.java`
+- `src/test/java/com/example/yuanxian/worldplan/travel/AtlasCityLandingTest.java`
+- `src/test/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelSafetyTest.java`
+- `src/test/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelLimiterTest.java`
+- `src/test/java/com/example/yuanxian/worldplan/travel/AtlasCityTravelRulesTest.java`
 
 本说明：`docs/atlas-city-travel.md`。未改 WorldPlanRules、WorldPlanRuntime、codec、构建脚本、城市/style 或生成器。
 没有本域派生资源生成命令；配置和中文键是直接 authored 输入。

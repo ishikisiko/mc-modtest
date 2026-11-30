@@ -20,8 +20,8 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
 
     def build_fixture(self) -> None:
         paths = (
-            "src/main/java/com/example/myvillage/cultivation",
-            "src/main/java/com/example/myvillage/client/cultivation",
+            "src/main/java/com/example/yuanxian/cultivation",
+            "src/main/java/com/example/yuanxian/client/cultivation",
             "src/main/resources/data/yuanxian/yuanxian/realm",
             "src/main/resources/assets/yuanxian/lang",
         )
@@ -101,7 +101,7 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
     def test_success_halving_removal_is_rejected(self) -> None:
         transition = (
             self.fixture_root
-            / "src/main/java/com/example/myvillage/cultivation/meditation/AdvancementProfileTransition.java"
+            / "src/main/java/com/example/yuanxian/cultivation/meditation/AdvancementProfileTransition.java"
         )
         text = transition.read_text(encoding="utf-8")
         text, count = re.subn(
@@ -119,7 +119,7 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must not deduct a fixed stability cost")
 
     def test_breakthrough_key_removal_is_rejected(self) -> None:
-        client_root = self.fixture_root / "src/main/java/com/example/myvillage/client/cultivation"
+        client_root = self.fixture_root / "src/main/java/com/example/yuanxian/client/cultivation"
         changed = False
         for path in sorted(client_root.rglob("*.java")):
             text = path.read_text(encoding="utf-8")
@@ -134,7 +134,7 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "missing configurable advancement control GLFW_KEY_N")
 
     def test_client_authored_target_is_rejected(self) -> None:
-        network_root = self.fixture_root / "src/main/java/com/example/myvillage/cultivation/network"
+        network_root = self.fixture_root / "src/main/java/com/example/yuanxian/cultivation/network"
         payload = next(
             path
             for path in network_root.rglob("*.java")
@@ -156,7 +156,7 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must not carry target")
 
     def test_random_success_path_is_rejected(self) -> None:
-        cultivation_root = self.fixture_root / "src/main/java/com/example/myvillage/cultivation"
+        cultivation_root = self.fixture_root / "src/main/java/com/example/yuanxian/cultivation"
         target = next(
             path
             for path in cultivation_root.rglob("*.java")
@@ -175,7 +175,7 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
     def test_clean_server_stop_penalty_is_rejected(self) -> None:
         manager = (
             self.fixture_root
-            / "src/main/java/com/example/myvillage/cultivation/meditation/MeditationManager.java"
+            / "src/main/java/com/example/yuanxian/cultivation/meditation/MeditationManager.java"
         )
         text = manager.read_text(encoding="utf-8")
         text, count = re.subn(

@@ -90,7 +90,7 @@ python3 tools/validate_mod_items.py
 ```
 
 新增资源包模型必须过有限字段与身份校验；非法资源不静默变成另一件装备。
-Java 定向检查为 `com.example.myvillage.equipment.EquipmentDataTest`，重型构建使用授权的云环境。
+Java 定向检查为 `com.example.yuanxian.equipment.EquipmentDataTest`，重型构建使用授权的云环境。
 `tools/equipment_evidence.py` 复用已有真实 X11 输入守卫，记录穿戴、动作、F3+T 重载和两种默认玩家身形。
 RCON 只准备物品与场景、读取结果。Colab 会话保留与否遵从当次用户要求。
 

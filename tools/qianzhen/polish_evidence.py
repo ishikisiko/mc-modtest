@@ -26,7 +26,7 @@ class Smoke(Evidence):
         self.action('journal_click',player=client.name,action=action,rectangle=[x,y,w,h]);time.sleep(1)
 
 def run(out,request):
-    if os.environ.get('MYVILLAGE_REMOTE_PROVIDER')!='colab' or not str(ROOT).startswith('/content/'):
+    if os.environ.get('YUANXIAN_REMOTE_PROVIDER')!='colab' or not str(ROOT).startswith('/content/'):
         raise RuntimeError('Colab only; no local game fallback')
     e=Smoke(out,request);support.OUT=out;name='qianzhen_polish_'+secrets.token_hex(5);world=support.GAME/name
     try:
@@ -76,7 +76,7 @@ def run(out,request):
 
 def marker_run(out,request):
     """One presentation check on the preserved accepted v2 smoke world; never advances its quest."""
-    if os.environ.get('MYVILLAGE_REMOTE_PROVIDER')!='colab' or not str(ROOT).startswith('/content/'):
+    if os.environ.get('YUANXIAN_REMOTE_PROVIDER')!='colab' or not str(ROOT).startswith('/content/'):
         raise RuntimeError('Colab only')
     name=request['saved_smoke_world']
     if not re.fullmatch(r'qianzhen_polish_[0-9a-f]{10}',name) or not (support.GAME/name/'level.dat').is_file():

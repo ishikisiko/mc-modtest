@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/reference_breakdown.schema.json",
+  "$id": "https://yuanxian.local/reference_breakdown.schema.json",
   "title": "Reference Breakdown Contract",
   "description": "Decomposition card produced by the visual-reference structure pipeline. See docs/ai-kb/20_visual_reference_structure_pipeline.md and the visual-reference-structure-pipeline capability spec.",
   "type": "object",

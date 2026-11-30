@@ -19,7 +19,7 @@
 
 ## 输入和导出
 
-- 当前mod ID和资源命名空间是 `yuanxian`，由 `tools/branding.json` 声明。0.134.0需要新世界，不注册旧ID别名或迁移旧存档。Java实现包 `com.example.myvillage` 保持现有路径。
+- 模组 ID 和资源命名空间使用 `yuanxian`。Java 实现包和 Gradle 组名使用 `com.example.yuanxian`。这些标识由 `tools/branding.json` 声明。旧版资源 ID 迁移的历史见[源仙名称与指令入口](../features/yuanxian-name.md)。
 - Blueprint v1 与 Structure JSON 是两种输入。前者包含版本、namespaced id、正尺寸、局部 palette、整数坐标和字符串 state；占位 `export_nbt.py`/`export_schem.py` 不能冒充已实现导出器。
 - Structure JSON 面向 Minecraft 1.21.1：有界正尺寸，确定性解析 palette/blockstate，支持 set、fill、轴对齐 line 和旧 blocks；只有显式 `fill_air` 才补空气。元数据尺寸须匹配；道路需至少两个连接锚点。
 - 实际 NBT 导出为 gzip Java structure template，包含 DataVersion、author、size、palette、blocks、entities；生成网格先归一化到最小坐标零。模板导出不应被描述为通用实体、战利品或任意复杂 BlockEntity 导出器；模组已有独立世界生成与实体系统。
@@ -86,7 +86,7 @@
 - 模型与碰撞由同一离线来源生成，合并 AABB 控制复杂度；外观细节不自动成为碰撞体。庭院双开门按显式`behavior`选择运行时类，闭合与全开的逐格模型、碰撞均从已确认的门体输入派生；服务器校验整件归属、权限与实体阻挡后统一开合，任一部位拆除仅由根格掉落一件。
 - 匾额保留横/竖、壁挂/悬挂四种 id；multipart 的左右顺序是外侧观察顺序，不是递增世界坐标。悬挂链是装饰，不作为存活支撑条件。
 - frame 与 inscription 是独立目录；binding 校验方向和尺寸桶。整幅题字按完整画布烘焙到共享整牌纹理，各分块用 UV 裁切，不能拆成逐字低清贴图或用 painting 实体替代当前匾额。
-- GuideME 通过 Maven 依赖；根 `guidebook/` 是唯一 authored Markdown，构建单向打包。使用绑定组件显示按键，保持 G 不被 MyVillage 默认占用；不自动迁移玩家键位。手册调用 GuideME API，不新增开书网络协议；21.1.17 的 custom_colors 限制见 KB31。
+- GuideME 通过 Maven 依赖；根 `guidebook/` 是唯一 authored Markdown，构建单向打包。使用绑定组件显示按键，保持 G 不被源仙默认占用；不自动迁移玩家键位。手册调用 GuideME API，不新增开书网络协议；21.1.17 的 custom_colors 限制见 KB31。
 - 指南检查覆盖整棵实际页面树，允许中文新增章节并保留现有兼容翻译；JAR 内页面必须与作者目录清单及内容完全一致。炼器 JEI 仅为可选客户端查询，从实际 `WorkshopRules.blankCosts` 与器谱读取材料和成品，器谱单列为学习条件，不改变服务端工序、成本或品质。
 
 入口：[蓝图](../ai-kb/02_blueprint_schema.md)、[DSL](../ai-kb/05_vanilla_structure_nbt.md)、[物品](../ai-kb/22_mod_item_creation.md)、[GuideME](../ai-kb/31_guideme_cultivation_guide.md)。

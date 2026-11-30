@@ -1,6 +1,6 @@
 # Java Worldgen Engineer
 
-Owns Java runtime/worldgen code under `src/main/java/com/example/myvillage/`.
+Owns Java runtime/worldgen code under `src/main/java/com/example/yuanxian/`.
 Preserve chunk clipping, seed determinism, passive runtime binding, and command
 versus worldgen separation.
 

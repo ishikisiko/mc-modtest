@@ -281,7 +281,7 @@ def check_wilderness(data: Any, rules: Any, region_ids: set[str]) -> list[str]:
     return errors
 
 
-JAVA_ROOT = Path('src/main/java/com/example/myvillage')
+JAVA_ROOT = Path('src/main/java/com/example/yuanxian')
 MIXIN_CONFIG = Path('src/main/resources/yuanxian.mixins.json')
 MOD_METADATA = Path('src/main/resources/META-INF/neoforge.mods.toml')
 ARMOR_DESCRIPTOR = 'getDamageAfterAbsorb(Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/damagesource/DamageSource;FF)F'
@@ -419,7 +419,7 @@ def check_armor_packaging(root: Path, jar: Path | None = None) -> list[str]:
     package = config.get('package')
     if not isinstance(package, str) or not re.fullmatch(r'[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)+', package):
         errors.append('ARMOR_MIXIN_CONFIG:invalid package')
-        package = 'com.example.myvillage.mixin'
+        package = 'com.example.yuanxian.mixin'
     try:
         metadata = tomllib.loads((root / MOD_METADATA).read_text(encoding='utf-8'))
     except (OSError, ValueError) as exc:
@@ -443,7 +443,7 @@ def check_armor_packaging(root: Path, jar: Path | None = None) -> list[str]:
                     elif archive.read(entry) != (root / source).read_bytes():
                         errors.append(f'ARMOR_JAR_DRIFT:{entry}:differs from authored source')
                 class_entries = [package.replace('.', '/') + '/' + name + '.class' for name in sorted(required)]
-                class_entries.extend('com/example/myvillage/' + name + '.class' for name in (
+                class_entries.extend('com/example/yuanxian/' + name + '.class' for name in (
                     'stats/BodyDefense', 'stats/runtime/RealmArmorRuntime',
                     'stats/runtime/RealmArmorRuntime$Scale', 'stats/runtime/RealmArmorRuntime$ArmorTrace'))
                 for entry in class_entries:
@@ -778,14 +778,14 @@ def check_penetration_contract(root: Path, jar: Path | None = None) -> list[str]
                         key = f'attribute.yuanxian.{rid}'
                         if not isinstance(packed, dict) or packed.get(key) != languages[locale].get(key):
                             errors.append(f'PENETRATION_JAR:{entry}:{key}:missing or stale channel label')
-                entry = 'com/example/myvillage/stats/runtime/ModStatsAttributes.class'
+                entry = 'com/example/yuanxian/stats/runtime/ModStatsAttributes.class'
                 if entry not in archive.namelist():
                     errors.append(f'PENETRATION_JAR:{entry}:missing')
                 else:
                     registry = archive.read(entry)
                     if not registry.startswith(b'\xca\xfe\xba\xbe') or any(rid.encode() not in registry for rid in PENETRATION_IDS.values()):
                         errors.append('PENETRATION_JAR:compiled registry is missing independent penetration IDs')
-                entry = 'com/example/myvillage/stats/runtime/StatsRuntime.class'
+                entry = 'com/example/yuanxian/stats/runtime/StatsRuntime.class'
                 if archive.namelist().count(entry) != 1:
                     errors.append(f'PENETRATION_JAR:{entry}:must occur exactly once')
                 else:

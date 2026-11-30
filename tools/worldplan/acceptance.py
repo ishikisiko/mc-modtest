@@ -173,8 +173,8 @@ def check_jar():
         assert len(tiles('yunshan_v4'))==238
         for name in ['data/yuanxian/worldgen/world_preset/cultivation.json',
                 *[f'data/yuanxian/worldplan/frozen_v{v}.json' for v in (1,2,3,4,5,6)],
-                'com/example/myvillage/worldplan/runtime/PlannedChunkGenerator.class',
-                'com/example/myvillage/sim/runtime/commerce/CommerceMenu.class',
+                'com/example/yuanxian/worldplan/runtime/PlannedChunkGenerator.class',
+                'com/example/yuanxian/sim/runtime/commerce/CommerceMenu.class',
                 'data/yuanxian/world_sim/commerce_rules.json']:assert name in names,name
         assert {'WorldPlanReservationMixin','WorldPlanOreMixin'}.issubset(json.loads(z.read('yuanxian.mixins.json'))['mixins'])
         preset=json.loads(z.read('data/yuanxian/worldgen/world_preset/cultivation.json'))

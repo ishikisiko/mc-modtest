@@ -13,14 +13,14 @@ Status 2026-10-07: 0.45.0 + 0.45.1 (3D avatar hair and eye colours) on feat/sect
 | stage | where | notes |
 |---|---|---|
 | drawing | `tools/portraitgen/parts_*.py` | hand-placed row spans and pixel lists painting **roles** (letters) on a 64×64 `pix.Grid`; one module per layer (face, eyes, bangs, back hair, body); `old/hand.py` + `old/sample.png` are the approved sample |
-| choice | `tools/portraitgen/person.py` ↔ `com.example.myvillage.portrait.PortraitAssign` | ledger record → `Choice` / `PortraitSpec`; splitmix64 of the person id for the free parts; parity vectors `src/test/resources/portrait_assign_vectors.json` |
+| choice | `tools/portraitgen/person.py` ↔ `com.example.yuanxian.portrait.PortraitAssign` | ledger record → `Choice` / `PortraitSpec`; splitmix64 of the person id for the free parts; parity vectors `src/test/resources/portrait_assign_vectors.json` |
 | palette | `tools/portraitgen/roles.py` ↔ `PortraitPalette` | role → colour per person (skin tone, hair ramp incl. greying, eye ramp, robe tier × gender, sect accent); `mix` rounds half to even; vectors `portrait_palette_vectors.json` |
 | maps | `tools/portraitgen/export.py` → `assets/yuanxian/portrait/` | 172 role maps + `manifest.json`; each map = every cell one compose step wrote, in the base person's context; keys that depend on neighbours are composite (`bangs/<front>_<back>`, `headwear/<hw>_<back>`, `marks/bandage_<front>_<back>`, `marks/scar_<back>`) |
 | compose | `tools/portraitgen/replay.py` ↔ `PortraitComposer` | paint maps in order, four shared finish rules (forehead shadow, lock shade, hair outline, hair/skin line), brows through bangs, dead greying; goldens `src/test/resources/portrait_goldens/` |
-| client | `com.example.myvillage.client.portrait.PortraitTextures` | compose on first use, `DynamicTexture` 64×64 + 16×16 thumbnail, LRU cache |
+| client | `com.example.yuanxian.client.portrait.PortraitTextures` | compose on first use, `DynamicTexture` 64×64 + 16×16 thumbnail, LRU cache |
 | network | `PersonSummary.portrait`, `SectDialoguePayload.portrait` | a 13-byte `PortraitSpec` per person, built server-side from `PersonView` (which now carries the five traits) |
 
-Preview and regeneration: `/usr/bin/python3 -m tools.portraitgen sheet --ledger out/preview/cultivator/portraits/sample/ledger.json --out out/preview/cultivator/portraits` (48 real people, part sheets, index.html + artifact.html); `-m tools.portraitgen.export` after any drawing change, then `python-tests` and `./gradlew test --tests 'com.example.myvillage.portrait.*'`.
+Preview and regeneration: `/usr/bin/python3 -m tools.portraitgen sheet --ledger out/preview/cultivator/portraits/sample/ledger.json --out out/preview/cultivator/portraits` (48 real people, part sheets, index.html + artifact.html); `-m tools.portraitgen.export` after any drawing change, then `python-tests` and `./gradlew test --tests 'com.example.yuanxian.portrait.*'`.
 
 ## 3D avatar colours (0.45.1)
 

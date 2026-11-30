@@ -1,6 +1,6 @@
-import base64,gzip,json,tempfile,unittest
+import base64,gzip,json,tempfile,unittest,zipfile
 from pathlib import Path
-from tools.validate_namespace import inspect
+from tools.validate_namespace import inspect,inspect_jar
 class NamespaceTest(unittest.TestCase):
  def setUp(self):self.folder=tempfile.TemporaryDirectory();self.addCleanup(self.folder.cleanup);self.root=Path(self.folder.name)
  def write(self,name,value):
@@ -20,10 +20,26 @@ class NamespaceTest(unittest.TestCase):
   self.write('data/myvillage/a.json',{})
   self.write('assets/yuanxian/lang/zh_cn.json',{'item.myvillage.a':'旧键'})
   self.assertEqual(2,len(inspect(self.root)['errors']))
- def test_java_implementation_package_is_not_a_resource_id(self):
-  self.write('META-INF/enumextensions.json',{'class':'com.example.myvillage.SomeType'});self.assertEqual('passed',inspect(self.root)['status'])
+ def test_old_java_packages_fail_in_loading_metadata(self):
+  self.write('yuanxian.mixins.json',{'package':'com.example.myvillage.mixin'})
+  self.write('META-INF/enumextensions.json',{'class':'com/example/myvillage/orchard/OrchardBoatType'})
+  self.assertEqual(2,len(inspect(self.root)['errors']))
+  self.write('yuanxian.mixins.json',{'package':'com.example.yuanxian.mixin'})
+  self.write('META-INF/enumextensions.json',{'class':'com/example/yuanxian/orchard/OrchardBoatType'})
+  self.assertEqual('passed',inspect(self.root)['status'])
+ def test_jar_scan_rejects_old_class_path_and_stale_bytecode_links(self):
+  jar_path=self.root/'candidate.jar'
+  with zipfile.ZipFile(jar_path,'w') as jar:
+   jar.writestr('com/example/myvillage/Old.class',b'fixture')
+   jar.writestr('com/example/yuanxian/Linked.class',b'Lcom/example/myvillage/Old;')
+   jar.writestr('com/example/yuanxian/New.class',b'Lcom/example/yuanxian/Linked;')
+  report=inspect_jar(jar_path)
+  self.assertEqual('failed',report['status'])
+  self.assertEqual(3,report['counts']['classes'])
+  self.assertEqual({'com/example/myvillage/Old.class','com/example/yuanxian/Linked.class'},
+                   {error['resource'] for error in report['errors']})
  def test_enum_extension_uses_the_current_mod_prefix(self):
-  entry={'enum':'net/minecraft/world/entity/vehicle/Boat$Type','name':'MYVILLAGE_NINGYUAN','parameters':{'class':'com/example/myvillage/orchard/OrchardBoatType'}}
+  entry={'enum':'net/minecraft/world/entity/vehicle/Boat$Type','name':'MYVILLAGE_NINGYUAN','parameters':{'class':'com/example/yuanxian/orchard/OrchardBoatType'}}
   self.write('META-INF/enumextensions.json',{'entries':[entry]});self.assertEqual('failed',inspect(self.root)['status'])
   entry['name']='YUANXIAN_NINGYUAN';self.write('META-INF/enumextensions.json',{'entries':[entry]});self.assertEqual('passed',inspect(self.root)['status'])
  def test_sound_subtitles_resolve_in_chinese_and_retained_english(self):

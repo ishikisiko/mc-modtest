@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/genops/agent_output.schema.json",
+  "$id": "https://yuanxian.local/genops/agent_output.schema.json",
   "title": "GenOps Agent Output",
   "type": "object",
   "required": ["task_id", "status", "summary", "changed_files"],

@@ -112,7 +112,7 @@ def server_properties(server_port: int, rcon_port: int, password: str, *, natura
         "simulation-distance": "4",
         "max-tick-time": "-1",
         "enable-command-block": "false",
-        "motd": "MyVillage combat capture",
+        "motd": "Yuanxian combat capture",
         "player-idle-timeout": "0",
         "white-list": "false",
         "sync-chunk-writes": "true",
@@ -153,7 +153,7 @@ def require_prebuilt_resources(repo: Path) -> None:
     """局部采集必须先完成相同固定源的构建；缺少产物时不退回全量资源生成。"""
     required = ('build/resources/main/META-INF/neoforge.mods.toml',
                 'build/resources/main/data/yuanxian/story/qianzhen_scene.json',
-                'build/classes/java/main/com/example/myvillage/MyVillageMod.class')
+                'build/classes/java/main/com/example/yuanxian/YuanxianMod.class')
     missing = [name for name in required if not (repo / name).is_file()]
     if missing:
         raise RuntimeError('Prebuilt capture requires completed build: ' + ', '.join(missing))

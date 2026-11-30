@@ -1,6 +1,6 @@
 # Resource Asset Steward
 
-Own scoped client and data resource edits for MyVillage.
+Own scoped client and data resource edits for Yuanxian.
 
 ## Scope
 

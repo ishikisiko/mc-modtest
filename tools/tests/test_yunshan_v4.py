@@ -48,10 +48,10 @@ class YunshanV4Test(unittest.TestCase):
         reserved={job['home'] for job in rules['staff']}
         self.assertTrue(any(p['block'].endswith('_bed') and p['id'] not in reserved for p in life['places']))
     def test_codec_registrations_leave_legacy_ids_in_place(self):
-        text=(ROOT/'src/main/java/com/example/myvillage/worldplan/runtime/WorldPlanRuntime.java').read_text()
+        text=(ROOT/'src/main/java/com/example/yuanxian/worldplan/runtime/WorldPlanRuntime.java').read_text()
         for version in range(1,5):self.assertIn(f'"planned_v{version}"',text)
         for filename in ('PlannedChunkGenerator','PlannedBiomeSource'):
-            text=(ROOT/f'src/main/java/com/example/myvillage/worldplan/runtime/{filename}.java').read_text()
+            text=(ROOT/f'src/main/java/com/example/yuanxian/worldplan/runtime/{filename}.java').read_text()
             self.assertIn('CODEC_V3=createCodec(WorldPlanRules.V3_ALGORITHM)',text)
             self.assertIn('CODEC_V4=createCodec(WorldPlanRules.ALGORITHM)',text)
             self.assertIn('FrozenRulesEncoding.decode',text)
@@ -70,7 +70,7 @@ class YunshanV4Test(unittest.TestCase):
         self.assertEqual(encode_rules({'name':'云山','a':123}),encode_rules({'a':123,'name':'云山'}))
         with self.assertRaises(ValueError):encode_rules({'huge':'a'*(4*1024*1024)})
     def test_older_worlds_need_an_explicit_commercial_opt_in(self):
-        code=(ROOT/'src/main/java/com/example/myvillage/sim/runtime/commerce/NpcCommerce.java').read_text()
+        code=(ROOT/'src/main/java/com/example/yuanxian/sim/runtime/commerce/NpcCommerce.java').read_text()
         self.assertIn('sim.commerce(life.siteId()).isEmpty()',code)
         self.assertNotIn('sim.initializeCommerce(',code)
 

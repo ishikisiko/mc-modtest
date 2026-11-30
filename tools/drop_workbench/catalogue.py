@@ -108,7 +108,7 @@ def build(root=ROOT,client=None,assets_cache=None,out=None,asset_base=ASSETS):
     model_names={'minecraft':{n.split('/')[-1][:-5] for n in reader.client.namelist() if n.startswith('assets/minecraft/models/item/') and n.endswith('.json')},'yuanxian':{p.stem for p in (root/'src/main/resources/assets/yuanxian/models/item').glob('*.json')}}
     items=[]
     extra_names=json.loads((root/'tools/drop_workbench/labels.json').read_text())
-    direct_ids=set(re.findall(r'\bITEMS\.register(?:Item|SimpleItem|SimpleBlockItem)?\(\s*"([a-z0-9_]+)"',(root/'src/main/java/com/example/myvillage/item/ModItems.java').read_text()))
+    direct_ids=set(re.findall(r'\bITEMS\.register(?:Item|SimpleItem|SimpleBlockItem)?\(\s*"([a-z0-9_]+)"',(root/'src/main/java/com/example/yuanxian/item/ModItems.java').read_text()))
     def icon(id):
         blob=reader.texture(id)
         if blob is None and id=='yuanxian:item/cultivation_handbook':blob=reader.texture('minecraft:item/book')

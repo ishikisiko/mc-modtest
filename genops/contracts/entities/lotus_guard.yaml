@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
   java_version: 21
@@ -15,8 +15,8 @@ entity:
     en_us: 伏莲兽
   mob_category: monster
   kind: monster
-  base_class: com.example.myvillage.entity.beast.BeastEntity
-  java_class: com.example.myvillage.entity.beast.LotusGuardEntity
+  base_class: com.example.yuanxian.entity.beast.BeastEntity
+  java_class: com.example.yuanxian.entity.beast.LotusGuardEntity
   temperament: boss
 physical:
   collider_source: data/yuanxian/beast/lotus_guard_boss.json#body

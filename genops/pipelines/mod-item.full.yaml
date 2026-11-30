@@ -3,7 +3,7 @@ kind: runtime-resource-pipeline
 version: 1
 
 goal:
-  summary: "通过 CRAFT 创建、暴露或修订 MyVillage NeoForge mod 物品"
+  summary: "通过 CRAFT 创建、暴露或修订 源仙 NeoForge mod 物品"
   player_facing_result: "物品注册、资源、贴图、创造栏、文档和验收状态按 Item Contract 原子化完成"
 
 constraints:
@@ -58,9 +58,9 @@ tasks:
     depends_on: [check-spec-impact]
     goal: "Apply scoped Java item/block/runtime registration or behavior changes from the Item Contract."
     allowed_files:
-      - "src/main/java/com/example/myvillage/item/**"
-      - "src/main/java/com/example/myvillage/block/**"
-      - "src/main/java/com/example/myvillage/MyVillageMod.java"
+      - "src/main/java/com/example/yuanxian/item/**"
+      - "src/main/java/com/example/yuanxian/block/**"
+      - "src/main/java/com/example/yuanxian/YuanxianMod.java"
     forbidden_files:
       - "tools/buildgen/**"
       - "src/main/resources/data/yuanxian/structure/*.nbt"

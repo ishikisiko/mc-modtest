@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
 entity:
@@ -11,7 +11,7 @@ entity:
     zh_cn: 游剑妖
     en_us: 游剑妖
   kind: monster
-  base_class: com.example.myvillage.legacy.LegacyBeastEntity
+  base_class: com.example.yuanxian.legacy.LegacyBeastEntity
   mob_category: monster
   temperament: hostile
   fantasy_role: 古剑从剑痕碑旁苏醒，侧移后锁向突刺，刺空后露出收招。

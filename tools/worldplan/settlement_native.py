@@ -34,7 +34,7 @@ def main():
     request=json.loads(args.request.read_text())
     provider=request.get('provider')
     if provider=='colab':
-        if os.environ.get('MYVILLAGE_REMOTE_PROVIDER')!='colab' or not str(support.ROOT).startswith('/content/'):
+        if os.environ.get('YUANXIAN_REMOTE_PROVIDER')!='colab' or not str(support.ROOT).startswith('/content/'):
             raise SystemExit('Colab validation requires the authorized remote workspace')
     elif provider!='modal' or not os.environ.get('MODAL_SANDBOX_ID'):
         raise SystemExit('Native validation must run on the authorized remote provider')

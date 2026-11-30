@@ -103,7 +103,7 @@ class AdvancedArtsDataTests(unittest.TestCase):
         self.assertEqual([],generator.check(ROOT,ROOT/'tools/technique_catalogue'))
 
     def test_server_ownership_and_damage_call_are_single_routed(self):
-        base=ROOT/'src/main/java/com/example/myvillage'
+        base=ROOT/'src/main/java/com/example/yuanxian'
         service=(base/'combat/session/CombatArtActions.java').read_text()
         self.assertEqual(1,service.count('CultivationService.spendSpiritualPower('))
         self.assertIn('TechniqueRequirementEvaluator.evaluate(',service)
@@ -124,7 +124,7 @@ class AdvancedArtsDataTests(unittest.TestCase):
     def test_focused_modal_preset_does_not_start_unrelated_gameplay(self):
         commands=remote.commands_for('advanced-arts-build')
         gradle=next(c for c in commands if c[0]=='./gradlew')
-        self.assertIn('com.example.myvillage.combat.art.*',gradle)
+        self.assertIn('com.example.yuanxian.combat.art.*',gradle)
         self.assertIn('jar',gradle)
         self.assertFalse(any('runClient' in ' '.join(c) or 'runServer' in ' '.join(c) or 'chunky' in ' '.join(c) for c in commands))
 

@@ -17,8 +17,8 @@ class ArchiveTests(unittest.TestCase):
     def test_qianzhen_story_keeps_generation_and_lifecycle_gates_before_game(self):
         build = remote.commands_for('qianzhen-story-build')
         gradle = next(command for command in build if command[0] == './gradlew')
-        self.assertIn('com.example.myvillage.sim.WorldSimSaveLoadTest', gradle)
-        self.assertIn('com.example.myvillage.sim.engine.NpcCombatLedgerTest', gradle)
+        self.assertIn('com.example.yuanxian.sim.WorldSimSaveLoadTest', gradle)
+        self.assertIn('com.example.yuanxian.sim.engine.NpcCombatLedgerTest', gradle)
         self.assertNotIn('generateQianzhenStoryAssets', gradle)
         self.assertNotIn('generateWorldPlanAssets', gradle)
         self.assertNotIn('tools/qianzhen/story_evidence.py', [part for command in build for part in command])
@@ -33,7 +33,7 @@ class ArchiveTests(unittest.TestCase):
     def test_bossbar_delivery_keeps_generated_world_resources(self):
         build = remote.commands_for('bossbar-a-build')
         gradle = next(command for command in build if command[0] == './gradlew')
-        self.assertIn('com.example.myvillage.client.boss.*', gradle)
+        self.assertIn('com.example.yuanxian.client.boss.*', gradle)
         self.assertIn('jar', gradle)
         self.assertNotIn('generateWorldPlanAssets', gradle)
         self.assertNotIn('generateNpcLifePlaces', gradle)
@@ -53,8 +53,8 @@ class ArchiveTests(unittest.TestCase):
         commands = remote.commands_for('spirit-stone-build')
         self.assertEqual(1, len(commands))
         self.assertEqual(['./gradlew', 'test'], commands[0][:2])
-        for pattern in ('com.example.myvillage.cultivation.meditation.*', 'com.example.myvillage.alchemy.*',
-                        'com.example.myvillage.forging.*', 'com.example.myvillage.sim.runtime.player.SectTasksTest'):
+        for pattern in ('com.example.yuanxian.cultivation.meditation.*', 'com.example.yuanxian.alchemy.*',
+                        'com.example.yuanxian.forging.*', 'com.example.yuanxian.sim.runtime.player.SectTasksTest'):
             self.assertIn(pattern, commands[0])
         self.assertIn('jar', commands[0])
         self.assertIn('generateAllStructures', commands[0])
@@ -197,17 +197,17 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(gradle[:2], ["./gradlew", "test"])
         selected = {gradle[i + 1] for i, arg in enumerate(gradle) if arg == "--tests"}
         self.assertEqual(selected, {
-            "com.example.myvillage.sim.WorldSimLifeTest",
-            "com.example.myvillage.sim.WorldSimSocialTest",
-            "com.example.myvillage.sim.engine.NpcLifeMacroTest",
-            "com.example.myvillage.sim.WorldSimSaveLoadTest",
-            "com.example.myvillage.sim.WorldSimPlayerMembersTest",
-            "com.example.myvillage.sim.WorldSimDeterminismTest",
-            "com.example.myvillage.sim.WorldSimTasksTest",
-            "com.example.myvillage.sim.SimDataLoaderTest",
-            "com.example.myvillage.sim.SimPurityGuardTest",
-            "com.example.myvillage.sim.SettlementSchedulerTest",
-            "com.example.myvillage.block.AlchemyFurnaceNavigationTest",
+            "com.example.yuanxian.sim.WorldSimLifeTest",
+            "com.example.yuanxian.sim.WorldSimSocialTest",
+            "com.example.yuanxian.sim.engine.NpcLifeMacroTest",
+            "com.example.yuanxian.sim.WorldSimSaveLoadTest",
+            "com.example.yuanxian.sim.WorldSimPlayerMembersTest",
+            "com.example.yuanxian.sim.WorldSimDeterminismTest",
+            "com.example.yuanxian.sim.WorldSimTasksTest",
+            "com.example.yuanxian.sim.SimDataLoaderTest",
+            "com.example.yuanxian.sim.SimPurityGuardTest",
+            "com.example.yuanxian.sim.SettlementSchedulerTest",
+            "com.example.yuanxian.block.AlchemyFurnaceNavigationTest",
         })
         self.assertEqual(gradle[gradle.index("jar"):], [
             "jar", "-x", "generateAllStructures", "--no-daemon",

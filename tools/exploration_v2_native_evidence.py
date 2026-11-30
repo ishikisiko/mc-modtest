@@ -74,8 +74,8 @@ def main():
             with (OUT / f"{phase}-stdout.log").open("w") as log:
                 subprocess.run(command(), cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                                check=True, timeout=1800,
-                               env={**os.environ, "MYVILLAGE_EXPLORATION_V2_EVIDENCE": "1",
-                                    "MYVILLAGE_EXPLORATION_EVIDENCE": "0"})
+                               env={**os.environ, "YUANXIAN_EXPLORATION_V2_EVIDENCE": "1",
+                                    "YUANXIAN_EXPLORATION_EVIDENCE": "0"})
             result = json.loads((OUT / f"{phase}.json").read_text())
             validate_phase(result, phase)
             summary["completed"].append(phase)

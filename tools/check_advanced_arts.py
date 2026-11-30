@@ -6,7 +6,7 @@ import tempfile
 import shutil
 
 ROOT=Path(__file__).resolve().parents[1]
-BASE=ROOT/'src/main/java/com/example/myvillage'
+BASE=ROOT/'src/main/java/com/example/yuanxian'
 PURE=[BASE/'combat/art/ArtMath.java',BASE/'combat/art/ArtCooldowns.java',BASE/'client/combat/ArtRibbonShape.java']
 
 def main() -> int:
@@ -22,8 +22,8 @@ def main() -> int:
         parsed.update(PURE)
         parsed.update(BASE/rel for rel in ['client/combat/ClientAdvancedArts.java','client/combat/ClientCombatEvents.java','client/combat/ClientCombatKeyMappings.java',
             'combat/runtime/CombatDamageService.java','combat/session/CombatSessionManager.java','combat/CombatEvents.java'])
-        parsed.update((ROOT/'src/test/java/com/example/myvillage/combat/art').glob('*.java'))
-        parsed.add(ROOT/'src/test/java/com/example/myvillage/client/combat/AdvancedArtClientStateTest.java')
+        parsed.update((ROOT/'src/test/java/com/example/yuanxian/combat/art').glob('*.java'))
+        parsed.add(ROOT/'src/test/java/com/example/yuanxian/client/combat/AdvancedArtClientStateTest.java')
         subprocess.run(['java','-cp',out,'JavaSyntaxCheck',*map(str,sorted(parsed))],check=True,cwd=ROOT)
     return 0
 

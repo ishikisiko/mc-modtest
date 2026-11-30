@@ -34,7 +34,7 @@ SIZE = 512
 SUPERSAMPLE_ROWS = 4
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = ROOT / "src/main/resources/assets/yuanxian/textures/gui/cultivation/meridian_figure.png"
-CHART_SOURCE = ROOT / "src/main/java/com/example/myvillage/client/cultivation/panel/MeridianChart.java"
+CHART_SOURCE = ROOT / "src/main/java/com/example/yuanxian/client/cultivation/panel/MeridianChart.java"
 STAGE_COLOR = (14, 20, 22)
 
 Point = tuple[float, float]

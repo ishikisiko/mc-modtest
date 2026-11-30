@@ -20,7 +20,7 @@ RESOURCES = Path('src/main/resources')
 ASSETS = RESOURCES / 'assets/yuanxian'
 DATA = RESOURCES / 'data/yuanxian'
 RULES = DATA / 'alchemy/rules.json'
-JAVA = Path('src/main/java/com/example/myvillage')
+JAVA = Path('src/main/java/com/example/yuanxian')
 SOURCE_FILES = tuple(JAVA / f'{name}.java' for name in (
     'alchemy/LearnedFormulas', 'alchemy/AlchemyKnowledge', 'alchemy/AlchemyAutofill',
     'item/FormulaItem', 'alchemy/AlchemyMenu', 'alchemy/AlchemyBatch', 'alchemy/PillQuality', 'alchemy/MedicineState',
@@ -46,7 +46,7 @@ FUEL = '#c:spirit_stones/low_grade'
 BASIC_HERBS = {kind: tuple(pair) for kind, pair in zip(BASE_KINDS, zip(HERBS[::2], HERBS[1::2]))}
 BASIC_HERBS.update({f'{kind}_{tier}': (*BASIC_HERBS[kind], herb)
                     for tier, herb in EXTRA_HERBS.items() for kind in BASE_KINDS})
-JAR_CLASSES = tuple(f'com/example/myvillage/{name}.class' for name in (
+JAR_CLASSES = tuple(f'com/example/yuanxian/{name}.class' for name in (
     'alchemy/LearnedFormulas', 'alchemy/AlchemyKnowledge', 'alchemy/AlchemyAutofill',
     'alchemy/AlchemyRules', 'alchemy/BrewingProgress', 'alchemy/AlchemyMenu', 'alchemy/AlchemyMenus',
     'block/AlchemyFurnaceBlock', 'block/entity/AlchemyFurnaceBlockEntity', 'client/alchemy/AlchemyScreen',

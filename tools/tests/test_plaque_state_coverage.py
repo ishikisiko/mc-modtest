@@ -11,7 +11,7 @@ BLOCKS = ('wall_plaque', 'hanging_plaque', 'wall_plaque_vertical', 'hanging_plaq
 
 class PlaqueStateCoverageTest(unittest.TestCase):
     def test_every_live_java_state_has_a_model(self):
-        java = (ROOT / 'src/main/java/com/example/myvillage/block/PlaqueBlock.java').read_text()
+        java = (ROOT / 'src/main/java/com/example/yuanxian/block/PlaqueBlock.java').read_text()
         def values(name):
             section = java.split('public enum ' + name + ' ', 1)[1].split('private final String', 1)[0]
             return re.findall(r'[A-Z][A-Z_0-9]*\("([a-z0-9_]+)"\)', section)

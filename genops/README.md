@@ -1,4 +1,4 @@
-# MyVillage GenOps
+# Yuanxian GenOps
 
 GenOps is an optional orchestration tool. Normal work follows [WORKFLOW](../docs/WORKFLOW.md).
 It does not add a service, queue, or second repository. A single manager reads a

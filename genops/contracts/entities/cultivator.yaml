@@ -7,7 +7,7 @@ schema_version: 1
 
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
   java_version: 21
@@ -26,13 +26,13 @@ entity:
     en_us: Cultivator
   fantasy_role: 宗门弟子模样的人形 NPC；月白长袍外罩藏青对襟长比甲，束发戴冠。中立自卫的持剑修士；世界模拟将同一身体用于宗门、散修和城镇居民的临时化身（见 world_sim_avatar）
   kind: npc
-  base_class: com.example.myvillage.entity.npc.NpcEntity
-  java_class: com.example.myvillage.entity.npc.CultivatorEntity
+  base_class: com.example.yuanxian.entity.npc.NpcEntity
+  java_class: com.example.yuanxian.entity.npc.CultivatorEntity
   vanilla_superclass: net.minecraft.world.entity.PathfinderMob
   mob_category: misc
   temperament: neutral
   behavior_inheritance:
-    source: com.example.myvillage.entity.npc.NpcEntity
+    source: com.example.yuanxian.entity.npc.NpcEntity
     strategy: generic_npc_framework_subclass
     subclass_adds:
       - entity id (selects the client asset files)
@@ -55,7 +55,7 @@ physical:
   leashable: false
 
 attributes:
-  source: com.example.myvillage.entity.npc.CultivatorEntity#createAttributes
+  source: com.example.yuanxian.entity.npc.CultivatorEntity#createAttributes
   base: Mob.createMobAttributes()
   registered:
     - max_health
@@ -98,51 +98,51 @@ state:
   synced:
     - id: combat_action
       type: compound_tag
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_COMBAT
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_COMBAT
       meaning: Atomic current action, server stamp, elapsed phase, revision, facing and freeze; initial entity pairing includes the snapshot for late observers.
     - id: ledger_person_id
       type: int
       default: -1
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LEDGER_PERSON
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LEDGER_PERSON
       meaning: the world-ledger person a world-sim avatar projects; -1 for a summoned cultivator
     - id: look
       type: string
       default: default
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LOOK
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LOOK
       meaning: 客户端绘制 CultivatorEntity.LOOKS 的旧外观或组合目录 look；刷怪蛋按旧三类比例选择后保存，化身按命簿永久身份稳定选择。
     - id: ledger_role
       type: string
       default: none
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LEDGER_ROLE
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LEDGER_ROLE
       meaning: the avatar's dialogue role in the ledger (none, steward or elder), set by the world simulation and never saved; none for a summoned cultivator
     - id: colours
       type: int
       default: -1
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_COLOURS
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_COLOURS
       meaning: the packed NpcColours (hair colour << 4 | eye colour of the person's PortraitSpec) the client recolours the look's texture with (NpcSkins, from the look's npc/<name>_roles.png); -1 = none, the baked colours; an avatar's is set by the world simulation at spawn and on reconcile (0.45.1)
   persisted:
     - id: NpcCombatInitialized
       type: boolean
-      source: com.example.myvillage.entity.npc.NpcEntity#COMBAT_INITIALIZED_TAG
+      source: com.example.yuanxian.entity.npc.NpcEntity#COMBAT_INITIALIZED_TAG
       written: Ordinary NPCs initialize equipment once, including legacy saves and summon-with-NBT; an intentionally empty or broken weapon never refills on reload.
     - id: WorldSimPerson
       type: int
-      source: com.example.myvillage.entity.npc.NpcEntity#LEDGER_PERSON_TAG
+      source: com.example.yuanxian.entity.npc.NpcEntity#LEDGER_PERSON_TAG
       written: only for a world-sim avatar, which is never stored with its chunk; a copy that escapes some other way (a structure template, data copied by command) loads as an avatar its manager does not know and is refused when it joins a level
     - id: Look
       type: string
-      source: com.example.myvillage.entity.npc.NpcEntity#LOOK_TAG
+      source: com.example.yuanxian.entity.npc.NpcEntity#LOOK_TAG
       written: only when the look is not default; on load a name that CultivatorEntity.LOOKS does not list is ignored and the look stays default
     - id: Colours
       type: int
-      source: com.example.myvillage.entity.npc.NpcEntity#COLOURS_TAG
+      source: com.example.yuanxian.entity.npc.NpcEntity#COLOURS_TAG
       written: only when colours are set (the packed int); on load a value that names no colours clears them, so /summon yuanxian:cultivator ~ ~ ~ {Colours:n} wears the colours n
   custom_state:
     statement: A summoned cultivator saves vanilla Mob state plus Look when its look is not default and Colours when colours are set (ledger_person_id stays -1 and is not written; ledger_role is never written).
 
 world_sim_avatar:
   statement: The world simulation projects sect members at realized gates and eligible living unsected rogues near players; the ledger stays the only authority and the avatar is a temporary projection of it.
-  manager: com.example.myvillage.sim.runtime.avatar.WorldSimAvatars
+  manager: com.example.yuanxian.sim.runtime.avatar.WorldSimAvatars
   mode: NpcEntity#becomeLedgerAvatar (ledger_person_id >= 0), set before the entity is added; irreversible
   spawned_by: WorldSimAvatars only; sect members on SectCourtyard cells, eligible living unsected rogues in their local configured wilderness range; one entity per person id globally
   removed_by: the manager (players gone, member no longer at the sect, rogue outside withdrawal radius, dead or ineligible ledger person, ledger inactive, server stop), death from an invulnerability-bypassing source, or a command
@@ -173,8 +173,8 @@ rendering:
   custom_geometry: true
   custom_animation_files: true
   geckolib: false
-  model_class: com.example.myvillage.client.entity.npc.NpcModel
-  renderer_class: com.example.myvillage.client.entity.npc.NpcRenderer
+  model_class: com.example.yuanxian.client.entity.npc.NpcModel
+  renderer_class: com.example.yuanxian.client.entity.npc.NpcRenderer
   model_layer: yuanxian:cultivator#main
   looks: see looks (the files below are the default look's; NpcRenderer draws the synced look's set and falls back to default for a name it does not know)
   geo: yuanxian:npc/cultivator_model.json
@@ -350,7 +350,7 @@ acceptance:
   human_verdict_note: owner on 0.34.0, own PC, 2026-10-06 — clothes, back view, poses seen from behind and the walk accepted; the face rejected (像大佛的脸，没有俊朗英气). The 0.34.1 face and every other surface are not_verified; see the README ledger. The 0.41.0 looks f_novice and f_adept were judged only from offline previews and headless captures (owner's PC unavailable) and are not_verified; see the README "Looks (0.41.0)" ledger.
 
 assumptions:
-  - 当前仓库基线为 Minecraft 1.21.1、NeoForge 21.1.233、Java 21，mod id 为 yuanxian，Java 包根为 com.example.myvillage。
+  - 当前仓库基线为 Minecraft 1.21.1、NeoForge 21.1.233、Java 21，mod id 为 yuanxian，Java 包根为 com.example.yuanxian。
   - 不使用玩家模型和玩家皮肤格式；模型、动画与贴图由 tools/npcgen 生成，复用妖兽的模型/动画文件 schema 与原版 ModelPart、AnimationDefinition，不引入 GeckoLib 或新依赖。
   - 中立、自卫、有界追击和负伤撤退；基础剑连招共用玩家执行器。宗门与生活交互沿用现有服务器入口。
   - 本版本不自然生成，没有掉落：只能 /summon 或刷怪蛋；另由 WorldSimAvatars 在山门内或玩家附近的有效区域投影符合条件的命簿人物为临时化身，化身不存盘；只有当前受管理身体可受伤并回写命簿。宗门执事和长老的对话仍由服务器验证。

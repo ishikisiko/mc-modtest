@@ -44,9 +44,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RESOURCES = combat_data.RESOURCES
 JAVA_ROOT = "src/main/java"
 COMPILED_CLASSES = "build/classes/java/main"
-COMBAT_PACKAGE = "com/example/myvillage/combat"
-CLIENT_COMBAT_PACKAGE = "com/example/myvillage/client/combat"
-NETWORK_PACKAGE = "com/example/myvillage/network"
+COMBAT_PACKAGE = "com/example/yuanxian/combat"
+CLIENT_COMBAT_PACKAGE = "com/example/yuanxian/client/combat"
+NETWORK_PACKAGE = "com/example/yuanxian/network"
 
 PAL_JAR_NAME = "PlayerAnimationLibNeoforge-1.1.4+mc.1.21.1.jar"
 PAL_SHA256 = "b0836ad98db1e614f1e62cb40d5943eb4ba7d51f298e4b3ad0746770364ab072"
@@ -1197,7 +1197,7 @@ def validate_source_invariants(root: Path, findings: list[Finding]) -> None:
             findings.append(Finding("PAL_IMPORT_OUTSIDE_CLIENT_COMBAT", relative(root, path)))
     for package in (COMBAT_PACKAGE, NETWORK_PACKAGE):
         for path, content in java_sources(root, package):
-            if "import net.minecraft.client" in content or "import com.example.myvillage.client" in content:
+            if "import net.minecraft.client" in content or "import com.example.yuanxian.client" in content:
                 findings.append(Finding("CLIENT_IMPORT_IN_COMMON_COMBAT", relative(root, path)))
 
     sources = combat_sources(root)
@@ -1260,7 +1260,7 @@ def validate_source_invariants(root: Path, findings: list[Finding]) -> None:
             findings.append(Finding("COMBAT_CLIENT_GAME_CLOCK_READ", relative(root, path)))
 
     # Combat state stays out of the cultivation profile.
-    profile = root / JAVA_ROOT / "com/example/myvillage/cultivation/CultivationProfile.java"
+    profile = root / JAVA_ROOT / "com/example/yuanxian/cultivation/CultivationProfile.java"
     if profile.is_file():
         lowered = text(profile).lower()
         for forbidden in ("combatmode", "comboindex", "actiontick", "attackrevision"):
@@ -1274,7 +1274,7 @@ def validate_source_invariants(root: Path, findings: list[Finding]) -> None:
 # ---------------------------------------------------------------------------------------------
 
 def validate_qingfeng_item(root: Path, findings: list[Finding]) -> None:
-    items_path = root / JAVA_ROOT / "com/example/myvillage/item/ModItems.java"
+    items_path = root / JAVA_ROOT / "com/example/yuanxian/item/ModItems.java"
     if require_file(items_path, root, "QINGFENG_ITEMS_FILE", findings):
         items = text(items_path)
         for needle, code in (

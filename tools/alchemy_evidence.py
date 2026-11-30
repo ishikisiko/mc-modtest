@@ -103,7 +103,7 @@ class AlchemyEvidence(Evidence):
         self.s = cs.Session.attach(ui_check=True)
         options = ROOT/'run-combat-capture/client/options.txt'
         bindings = dict(line.split(':', 1) for line in options.read_text().splitlines() if ':' in line)
-        registration = (ROOT/'src/main/java/com/example/myvillage/client/cultivation/ClientCultivationKeyMappings.java').read_text()
+        registration = (ROOT/'src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java').read_text()
         self.report['binding_sources'] = meditation_bindings(bindings, registration)
         self.report['verified_bindings'] = {'start_normal_meditation': 'v', 'stop_meditation': 'x'}
         self.sessions += 1

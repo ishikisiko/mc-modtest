@@ -18,7 +18,7 @@ class AcquisitionEvidenceTest(unittest.TestCase):
         commands=commands_for('forging-acquisition')
         self.assertEqual(['python3','tools/forging_acquisition_evidence.py'],commands[-1])
         self.assertFalse(any('release_gate.py' in ' '.join(c) for c in commands))
-        self.assertIn('com.example.myvillage.forging.*',commands[-2])
+        self.assertIn('com.example.yuanxian.forging.*',commands[-2])
 
     def test_world_capture_never_moves_the_grabbed_camera_cursor(self):
         from pathlib import Path

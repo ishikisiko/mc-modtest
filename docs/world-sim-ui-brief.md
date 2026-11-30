@@ -21,7 +21,7 @@ H 面板新增一页 **天下**（en: World），玩家在游戏里翻阅命簿�
 
 ## 3. A 路：服务端协议（Opus）
 
-拥有：`sim/runtime/net/**`（除上面两份）、`sim/runtime/WorldSimCommands.java`、`sim/runtime/WorldSimText.java`、`sim/WorldSim.java`、`network/ModPayloads.java`、`src/test/java/com/example/myvillage/sim/**`。不碰 `client/**`、语言文件、`cultivation/**`、文档。
+拥有：`sim/runtime/net/**`（除上面两份）、`sim/runtime/WorldSimCommands.java`、`sim/runtime/WorldSimText.java`、`sim/WorldSim.java`、`network/ModPayloads.java`、`src/test/java/com/example/yuanxian/sim/**`。不碰 `client/**`、语言文件、`cultivation/**`、文档。
 
 要做：
 1. `WorldSimQueryPayload(WorldSimQuery)` serverbound：kind 用 unsigned byte，越界 id 必须抛 `IllegalArgumentException`（照 `MeditationIntentPayload` 的写法）；id varint；text `writeUtf(32)`。
@@ -40,12 +40,12 @@ H 面板新增一页 **天下**（en: World），玩家在游戏里翻阅命簿�
 6. `ModPayloads`：调用 `WorldSimPayloads.register(registrar)`，`PROTOCOL_VERSION` 7 → 8，注释和日志句子跟着改。
 7. `WorldSimText`：加 `public static MutableComponent event(String textKey, List<String> params)`（客户端渲染 `EventLine` 用）。
 
-验收：`/usr/bin/python3 tools/validate_world_sim.py`；`/usr/bin/python3 tools/validate_cultivation_initiation.py`（它扫 `cultivation/**` 的载荷注册，不能被新载荷触发）；`flock /home/ubuntu/code/mc/.mc-heavy.lock ./gradlew test --tests 'com.example.myvillage.sim.*'`；`flock … ./gradlew compileJava`。
+验收：`/usr/bin/python3 tools/validate_world_sim.py`；`/usr/bin/python3 tools/validate_cultivation_initiation.py`（它扫 `cultivation/**` 的载荷注册，不能被新载荷触发）；`flock /home/ubuntu/code/mc/.mc-heavy.lock ./gradlew test --tests 'com.example.yuanxian.sim.*'`；`flock … ./gradlew compileJava`。
 提交：只 `git add` 自己的路径（绝不 `git add -A`），分支 `feat/world-sim`，提交信息末尾加 `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`。
 
 ## 4. B 路：面板页面（Opus）
 
-拥有：`client/cultivation/panel/WorldPage.java`（可再加 `panel/World*.java` 助手）、`client/cultivation/panel/PanelPage.java`、`client/cultivation/CultivationProfileScreen.java`、`client/cultivation/ClientCultivationEvents.java`、`assets/yuanxian/lang/en_us.json` 与 `zh_cn.json`（只加键）、`src/test/java/com/example/myvillage/client/cultivation/panel/World*Test.java`。不碰 `sim/**`、`network/**`、`cultivation/**`、文档。
+拥有：`client/cultivation/panel/WorldPage.java`（可再加 `panel/World*.java` 助手）、`client/cultivation/panel/PanelPage.java`、`client/cultivation/CultivationProfileScreen.java`、`client/cultivation/ClientCultivationEvents.java`、`assets/yuanxian/lang/en_us.json` 与 `zh_cn.json`（只加键）、`src/test/java/com/example/yuanxian/client/cultivation/panel/World*Test.java`。不碰 `sim/**`、`network/**`、`cultivation/**`、文档。
 
 ### 4.1 面板枢纽的两个通用钩子（不是系统逻辑，允许改枢纽）
 
@@ -78,7 +78,7 @@ H 面板新增一页 **天下**（en: World），玩家在游戏里翻阅命簿�
 - 可点行：渲染时记下屏幕坐标热区；`pointer` 落在热区上时行底加一层 `withAlpha(GOLD, 0x18)`；`mouseClicked` 左键命中则切换并返回 true。文字一律 `PanelTheme.fit` 截断，不得溢出卡片。
 - 纯算术（年岁、日期、分组、五行万分比→宽度）放进一个无 Minecraft 渲染依赖的助手（如 `WorldReadouts`）并写 JUnit 测试，照 `PanelReadoutsTest`。
 
-验收：`flock /home/ubuntu/code/mc/.mc-heavy.lock ./gradlew compileJava`；`flock … ./gradlew test --tests 'com.example.myvillage.client.*'`；`/usr/bin/python3 tools/validate_cultivation_initiation.py`、`validate_cultivation_meditation.py`、`validate_cultivation_lifespan.py`、`validate_cultivation_gain.py`、`validate_cultivation_advancement.py` 全过。A 路与 B 路并行，B 的编译不依赖 A（只依赖接缝三文件）。
+验收：`flock /home/ubuntu/code/mc/.mc-heavy.lock ./gradlew compileJava`；`flock … ./gradlew test --tests 'com.example.yuanxian.client.*'`；`/usr/bin/python3 tools/validate_cultivation_initiation.py`、`validate_cultivation_meditation.py`、`validate_cultivation_lifespan.py`、`validate_cultivation_gain.py`、`validate_cultivation_advancement.py` 全过。A 路与 B 路并行，B 的编译不依赖 A（只依赖接缝三文件）。
 布局自检：480x270、427x240、320x240 三个 GUI 尺寸在中英文下都不溢出——B 只做代码层面的保证（卡片宽度按正文宽算、窄时单列），真机截图由统筹在 owner 电脑上做。
 提交：只 `git add` 自己的路径，分支 `feat/world-sim`，`Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`。
 

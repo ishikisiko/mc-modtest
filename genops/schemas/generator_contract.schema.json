@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/genops/generator_contract.schema.json",
+  "$id": "https://yuanxian.local/genops/generator_contract.schema.json",
   "title": "GenOps Generator Contract",
   "type": "object",
   "required": ["generator", "target_contract"],

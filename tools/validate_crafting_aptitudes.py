@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.validate_cultivation_initiation import _strip_java_comments, _balanced_content, _top_level_parts, _method_body
 
-JAVA = Path('src/main/java/com/example/myvillage')
+JAVA = Path('src/main/java/com/example/yuanxian')
 RESOURCES = Path('src/main/resources')
 RULES = RESOURCES / 'data/yuanxian/crafting/rules.json'
 LANGS = tuple(RESOURCES / f'assets/yuanxian/lang/{language}.json' for language in ('en_us', 'zh_cn'))
@@ -32,7 +32,7 @@ SOURCE_FILES = (
     JAVA / 'client/cultivation/ClientCultivationState.java',
     JAVA / 'network/ModPayloads.java',
 )
-JAR_CLASSES = tuple(f'com/example/myvillage/{name}.class' for name in (
+JAR_CLASSES = tuple(f'com/example/yuanxian/{name}.class' for name in (
     'cultivation/crafting/CraftingAptitudes', 'cultivation/crafting/CraftingRules',
     'cultivation/crafting/CraftingGenerator', 'cultivation/crafting/CraftingCommands',
     'client/cultivation/panel/CraftingPage', 'cultivation/network/CultivationSnapshotPayload',

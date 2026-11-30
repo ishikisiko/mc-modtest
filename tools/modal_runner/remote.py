@@ -21,34 +21,34 @@ PRESETS = {
         ["python3", "tools/validate_exploration.py"],
         ["python3", "tools/gen_exploration_guide.py", "--check"],
         ["python3", "tools/gen_forging_assets.py", "--check"],
-        ["./gradlew", "test", "--tests", "com.example.myvillage.exploration.*",
-         "--tests", "com.example.myvillage.stats.*", "--tests", "com.example.myvillage.wilderness.*",
-         "--tests", "com.example.myvillage.sim.WorldSimGuideTest", "--tests", "com.example.myvillage.sim.WorldSimLifeTest",
-         "--tests", "com.example.myvillage.sim.WorldSimSaveLoadTest", "--tests", "com.example.myvillage.sim.WorldSimCommerceTest",
-         "--tests", "com.example.myvillage.sim.SimPurityGuardTest", "--tests", "com.example.myvillage.forging.*",
+        ["./gradlew", "test", "--tests", "com.example.yuanxian.exploration.*",
+         "--tests", "com.example.yuanxian.stats.*", "--tests", "com.example.yuanxian.wilderness.*",
+         "--tests", "com.example.yuanxian.sim.WorldSimGuideTest", "--tests", "com.example.yuanxian.sim.WorldSimLifeTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimSaveLoadTest", "--tests", "com.example.yuanxian.sim.WorldSimCommerceTest",
+         "--tests", "com.example.yuanxian.sim.SimPurityGuardTest", "--tests", "com.example.yuanxian.forging.*",
          "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
     ],
     "commerce-build": [
-        ["./gradlew", "test", "--tests", "com.example.myvillage.sim.WorldSimCommerceTest",
-         "--tests", "com.example.myvillage.worldplan.WorldPlanV4Test",
-         "--tests", "com.example.myvillage.sim.WorldSimMerchantDutyTest",
-         "--tests", "com.example.myvillage.sim.runtime.commerce.*",
-         "--tests", "com.example.myvillage.sim.SimPurityGuardTest",
+        ["./gradlew", "test", "--tests", "com.example.yuanxian.sim.WorldSimCommerceTest",
+         "--tests", "com.example.yuanxian.worldplan.WorldPlanV4Test",
+         "--tests", "com.example.yuanxian.sim.WorldSimMerchantDutyTest",
+         "--tests", "com.example.yuanxian.sim.runtime.commerce.*",
+         "--tests", "com.example.yuanxian.sim.SimPurityGuardTest",
          "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
     ],
     "yunshan-duty-build": [
-        ["./gradlew", "test", "--tests", "com.example.myvillage.sim.WorldSimMerchantDutyTest",
-         "--tests", "com.example.myvillage.sim.WorldSimCommerceTest",
-         "--tests", "com.example.myvillage.sim.WorldSimLifeTest",
-         "--tests", "com.example.myvillage.sim.WorldSimSaveLoadTest",
-         "--tests", "com.example.myvillage.sim.engine.NpcCombatLedgerTest",
-         "--tests", "com.example.myvillage.sim.runtime.life.NpcLifeNavigationTest",
-         "--tests", "com.example.myvillage.sim.runtime.commerce.*",
-         "--tests", "com.example.myvillage.sim.SimPurityGuardTest",
+        ["./gradlew", "test", "--tests", "com.example.yuanxian.sim.WorldSimMerchantDutyTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimCommerceTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimLifeTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimSaveLoadTest",
+         "--tests", "com.example.yuanxian.sim.engine.NpcCombatLedgerTest",
+         "--tests", "com.example.yuanxian.sim.runtime.life.NpcLifeNavigationTest",
+         "--tests", "com.example.yuanxian.sim.runtime.commerce.*",
+         "--tests", "com.example.yuanxian.sim.SimPurityGuardTest",
          "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
     ],
     "vanilla-monster-realms": [
-        ["./gradlew", "test", "--tests", "com.example.myvillage.stats.*", "--tests", "com.example.myvillage.wilderness.*",
+        ["./gradlew", "test", "--tests", "com.example.yuanxian.stats.*", "--tests", "com.example.yuanxian.wilderness.*",
          "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
         ["python3", "tools/vanilla_monster_realm_evidence.py"],
     ],
@@ -56,17 +56,17 @@ PRESETS = {
         ["python3", "tools/gen_npc_life_places.py", "--check"],
         ["python3", "-m", "unittest", "tools.tests.test_npc_life_places"],
         ["./gradlew", "test",
-         "--tests", "com.example.myvillage.sim.WorldSimLifeTest",
-         "--tests", "com.example.myvillage.sim.WorldSimSocialTest",
-         "--tests", "com.example.myvillage.sim.engine.NpcLifeMacroTest",
-         "--tests", "com.example.myvillage.sim.WorldSimSaveLoadTest",
-         "--tests", "com.example.myvillage.sim.WorldSimPlayerMembersTest",
-         "--tests", "com.example.myvillage.sim.WorldSimDeterminismTest",
-         "--tests", "com.example.myvillage.sim.WorldSimTasksTest",
-         "--tests", "com.example.myvillage.sim.SimDataLoaderTest",
-         "--tests", "com.example.myvillage.sim.SimPurityGuardTest",
-         "--tests", "com.example.myvillage.sim.SettlementSchedulerTest",
-         "--tests", "com.example.myvillage.block.AlchemyFurnaceNavigationTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimLifeTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimSocialTest",
+         "--tests", "com.example.yuanxian.sim.engine.NpcLifeMacroTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimSaveLoadTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimPlayerMembersTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimDeterminismTest",
+         "--tests", "com.example.yuanxian.sim.WorldSimTasksTest",
+         "--tests", "com.example.yuanxian.sim.SimDataLoaderTest",
+         "--tests", "com.example.yuanxian.sim.SimPurityGuardTest",
+         "--tests", "com.example.yuanxian.sim.SettlementSchedulerTest",
+         "--tests", "com.example.yuanxian.block.AlchemyFurnaceNavigationTest",
          "jar", "-x", "generateAllStructures", "--no-daemon",
          "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
     ],
@@ -79,49 +79,49 @@ PRESETS = {
     "jar": [["./gradlew", "jar", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
     "quality-picker-build": [["./gradlew", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
     "build": [["./gradlew", "test", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
-    "crops-build": [["./gradlew", "test", "--tests", "com.example.myvillage.block.SpiritCropsTest", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
+    "crops-build": [["./gradlew", "test", "--tests", "com.example.yuanxian.block.SpiritCropsTest", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
     "sword-qi-range": [["python3", "-m", "unittest", "tools.tests.test_combat_data", "tools.tests.test_sword_qi_capture"],
-                       ["./gradlew", "test", "--tests", "com.example.myvillage.combat.session.JianqiJueSkillTest", "--tests", "com.example.myvillage.combat.definition.CombatDataLoaderTest", "--tests", "com.example.myvillage.combat.runtime.CombatWaveResolverTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+                       ["./gradlew", "test", "--tests", "com.example.yuanxian.combat.session.JianqiJueSkillTest", "--tests", "com.example.yuanxian.combat.definition.CombatDataLoaderTest", "--tests", "com.example.yuanxian.combat.runtime.CombatWaveResolverTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
                        ["python3", "-m", "tools.combat_capture", "sword-qi", "--trials", "tap_far_hit,tap_far_miss,charged_extra_hit,charged_limit_hit,charged_range_miss,wall", "--out", "out/preview/sword_qi_range"]],
     "sword-qi-waist": [["python3", "tools/gen_sword_pal_anims.py", "--check"],
-                       ["./gradlew", "test", "--tests", "com.example.myvillage.client.combat.FirstPersonPreviewParityTest", "--tests", "com.example.myvillage.client.combat.FirstPersonSwingTest", "-PupdatePreviewParity", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+                       ["./gradlew", "test", "--tests", "com.example.yuanxian.client.combat.FirstPersonPreviewParityTest", "--tests", "com.example.yuanxian.client.combat.FirstPersonSwingTest", "-PupdatePreviewParity", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
                        ["python3", "-c", "import shutil; from pathlib import Path; Path('reports').mkdir(exist_ok=True); shutil.copy2('src/test/resources/first_person_preview_parity.json','reports/first_person_preview_parity.json')"],
                        ["python3", "-m", "unittest", "tools.tests.test_combat_preview_parity", "tools.tests.test_sword_qi_presentation"],
                        ["python3", "tools/sword_qi_charge_evidence.py"]],
     "sword-qi-charge": [["python3", "-m", "unittest", "tools.tests.test_sword_qi_capture", "tools.tests.test_sword_qi_presentation", "tools.tests.test_combat_data"],
-                        ["./gradlew", "test", "--tests", "com.example.myvillage.combat.session.JianqiJueSkillTest", "--tests", "com.example.myvillage.combat.definition.CombatDataLoaderTest", "--tests", "com.example.myvillage.client.combat.CombatAnimationControllerTest", "--tests", "com.example.myvillage.client.combat.QiUseLatchTest", "--tests", "com.example.myvillage.client.combat.FirstPersonSwingTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+                        ["./gradlew", "test", "--tests", "com.example.yuanxian.combat.session.JianqiJueSkillTest", "--tests", "com.example.yuanxian.combat.definition.CombatDataLoaderTest", "--tests", "com.example.yuanxian.client.combat.CombatAnimationControllerTest", "--tests", "com.example.yuanxian.client.combat.QiUseLatchTest", "--tests", "com.example.yuanxian.client.combat.FirstPersonSwingTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
                         ["python3", "tools/sword_qi_charge_evidence.py"]],
     "sword-qi-blade": [["python3", "-m", "unittest", "tools.tests.test_sword_qi_capture", "tools.tests.test_sword_qi_presentation", "tools.tests.test_combat_data"],
-                       ["./gradlew", "test", "--tests", "com.example.myvillage.combat.runtime.CombatWaveResolverTest", "--tests", "com.example.myvillage.client.combat.SwordQiWaveShapeTest", "--tests", "com.example.myvillage.combat.session.JianqiJueSkillTest", "--tests", "com.example.myvillage.combat.definition.CombatDataLoaderTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+                       ["./gradlew", "test", "--tests", "com.example.yuanxian.combat.runtime.CombatWaveResolverTest", "--tests", "com.example.yuanxian.client.combat.SwordQiWaveShapeTest", "--tests", "com.example.yuanxian.combat.session.JianqiJueSkillTest", "--tests", "com.example.yuanxian.combat.definition.CombatDataLoaderTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
                        ["python3", "tools/sword_qi_blade_evidence.py"]],
     "sword-qi-area": [["python3", "-m", "unittest", "tools.tests.test_sword_qi_capture"],
-                      ["./gradlew", "test", "--tests", "com.example.myvillage.combat.runtime.CombatWaveResolverTest", "--tests", "com.example.myvillage.client.combat.SwordQiWaveShapeTest", "--tests", "com.example.myvillage.combat.session.JianqiJueSkillTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+                      ["./gradlew", "test", "--tests", "com.example.yuanxian.combat.runtime.CombatWaveResolverTest", "--tests", "com.example.yuanxian.client.combat.SwordQiWaveShapeTest", "--tests", "com.example.yuanxian.combat.session.JianqiJueSkillTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
                       ["python3", "-m", "tools.combat_capture", "sword-qi", "--trials", "tap_hit,charged_hit,tap_wide_edge,tap_outside_width,charged_wide_edge,charged_outside_width,tap_high_edge,charged_high_edge,wall,edge_wall", "--out", "out/preview/sword_qi_area"]],
     "demon-trial-build": [["python3", "-m", "unittest", "tools.tests.test_demon_trial"],
                           ["python3", "tools/gen_demon_trial.py", "--check"],
                           ["./gradlew", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
     "demon-trial": [["python3", "-m", "unittest", "tools.tests.test_demon_trial"],
                     ["python3", "tools/gen_demon_trial.py", "--check"],
-                    ["./gradlew", "test", "--tests", "com.example.myvillage.ruins.*", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+                    ["./gradlew", "test", "--tests", "com.example.yuanxian.ruins.*", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
                     ["python3", "tools/demon_trial_evidence.py"]],
     "combat-ruins-build": [["python3", "-m", "unittest", "tools.tests.test_combat_ruins", "tools.tests.test_danxia_ruin"],
                            ["python3", "tools/gen_combat_ruins.py", "--check"],
-                           ["./gradlew", "test", "--tests", "com.example.myvillage.ruins.*", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
+                           ["./gradlew", "test", "--tests", "com.example.yuanxian.ruins.*", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
     "combat-ruins-runtime": [["python3", "-m", "unittest", "tools.tests.test_combat_ruins", "tools.tests.test_danxia_ruin"],
                              ["python3", "tools/gen_combat_ruins.py", "--check"],
-                             ["./gradlew", "test", "--tests", "com.example.myvillage.ruins.*", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+                             ["./gradlew", "test", "--tests", "com.example.yuanxian.ruins.*", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
                              ["python3", "tools/combat_ruins_evidence.py"]],
     "danxia-build": [["python3", "-m", "unittest", "tools.tests.test_danxia_ruin", "tools.tests.test_combat_capture", "tools.tests.test_modal_runner"],
                      ["python3", "tools/gen_danxia_ruin.py", "--check"],
-                     ["./gradlew", "test", "--tests", "com.example.myvillage.ruins.*", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
+                     ["./gradlew", "test", "--tests", "com.example.yuanxian.ruins.*", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
     "danxia-runtime": [["python3", "-m", "unittest", "tools.tests.test_danxia_ruin"],
                        ["python3", "tools/gen_danxia_ruin.py", "--check"],
-                       ["./gradlew", "test", "--tests", "com.example.myvillage.ruins.*", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+                       ["./gradlew", "test", "--tests", "com.example.yuanxian.ruins.*", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
                        ["python3", "tools/danxia_ruin_evidence.py"]],
     "forging-build": [["python3", "tools/gen_forging_assets.py", "--check"],
-                      ["./gradlew", "test", "--tests", "com.example.myvillage.forging.*", "--tests", "com.example.myvillage.alchemy.LearnedFormulasTest", "--tests", "com.example.myvillage.item.CombatWeaponItemTest", "--tests", "com.example.myvillage.combat.network.CombatPayloadTest", "--tests", "com.example.myvillage.combat.session.JianqiJueSkillTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
-    "alchemy-build": [["./gradlew", "test", "--tests", "com.example.myvillage.alchemy.*", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
-    "fates": [["./gradlew", "test", "--tests", "com.example.myvillage.cultivation.fate.FateFoundationTest", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
+                      ["./gradlew", "test", "--tests", "com.example.yuanxian.forging.*", "--tests", "com.example.yuanxian.alchemy.LearnedFormulasTest", "--tests", "com.example.yuanxian.item.CombatWeaponItemTest", "--tests", "com.example.yuanxian.combat.network.CombatPayloadTest", "--tests", "com.example.yuanxian.combat.session.JianqiJueSkillTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
+    "alchemy-build": [["./gradlew", "test", "--tests", "com.example.yuanxian.alchemy.*", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
+    "fates": [["./gradlew", "test", "--tests", "com.example.yuanxian.cultivation.fate.FateFoundationTest", "build", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]],
     "release": [["python3", "tools/release_gate.py"]],
     "server": [["python3", "tools/run_chunky_acceptance.py", "--stage", "1"]],
     "client": [["python3", "-m", "tools.combat_capture", "sword-qi", "--trials", "tap_hit,charged_hit", "--out", "out/preview/modal_sword_qi"]],
@@ -134,25 +134,25 @@ PRESETS["atlas-build"] = [["./gradlew", "test", "--tests", "*WorldAtlas*", "--te
 PRESETS["atlas-runtime"] = PRESETS["atlas-build"] + [["python3", "tools/worldplan/atlas_capture.py"]]
 PRESETS["bay-terraces-build"] = [
     ["python3", "-m", "unittest", "tools.tests.test_bay_terraces"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.regiongen.*", "jar", "-x", "generateAllStructures",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.regiongen.*", "jar", "-x", "generateAllStructures",
      "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["bay-terraces-native"] = PRESETS["bay-terraces-build"] + [["python3", "-m", "tools.regiongen.bay_native"]]
 PRESETS["atlas-play"] = [["./gradlew", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"], ["python3", "tools/worldplan/atlas_capture.py"]]
 
 PRESETS["spirit-stone-build"] = [[
-    "./gradlew", "test", "--tests", "com.example.myvillage.cultivation.meditation.*",
-    "--tests", "com.example.myvillage.alchemy.*", "--tests", "com.example.myvillage.forging.*",
-    "--tests", "com.example.myvillage.sim.runtime.player.SectTasksTest",
+    "./gradlew", "test", "--tests", "com.example.yuanxian.cultivation.meditation.*",
+    "--tests", "com.example.yuanxian.alchemy.*", "--tests", "com.example.yuanxian.forging.*",
+    "--tests", "com.example.yuanxian.sim.runtime.player.SectTasksTest",
     "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4",
 ]]
 
 PRESETS["spirit-bag-build"] = [
     ["python3", "tools/gen_spirit_stone_bag.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.spiritstone.*",
-     "--tests", "com.example.myvillage.cultivation.meditation.*", "--tests", "com.example.myvillage.alchemy.*",
-     "--tests", "com.example.myvillage.forging.*", "--tests", "com.example.myvillage.sim.runtime.commerce.*",
-     "--tests", "com.example.myvillage.sim.runtime.player.SectTasksTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.spiritstone.*",
+     "--tests", "com.example.yuanxian.cultivation.meditation.*", "--tests", "com.example.yuanxian.alchemy.*",
+     "--tests", "com.example.yuanxian.forging.*", "--tests", "com.example.yuanxian.sim.runtime.commerce.*",
+     "--tests", "com.example.yuanxian.sim.runtime.player.SectTasksTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["spirit-bag-runtime"] = PRESETS["spirit-bag-build"] + [["python3", "tools/spirit_stone_bag_evidence.py"]]
@@ -160,10 +160,10 @@ PRESETS["spirit-bag-preview"] = PRESETS["spirit-bag-build"] + [["python3", "tool
 
 PRESETS["npc-variants-build"] = [
     ["python3", "-m", "tools.npcgen", "variants", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.entity.npc.CultivatorLooksTest",
-     "--tests", "com.example.myvillage.entity.npc.CultivatorVariantsTest",
-     "--tests", "com.example.myvillage.client.entity.npc.NpcAssetFilesTest",
-     "--tests", "com.example.myvillage.portrait.NpcSkinComposerTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.entity.npc.CultivatorLooksTest",
+     "--tests", "com.example.yuanxian.entity.npc.CultivatorVariantsTest",
+     "--tests", "com.example.yuanxian.client.entity.npc.NpcAssetFilesTest",
+     "--tests", "com.example.yuanxian.portrait.NpcSkinComposerTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["npc-variants-runtime"] = PRESETS["npc-variants-build"] + [
@@ -174,22 +174,22 @@ PRESETS["npc-appearance-runtime"] = [list(command) for command in PRESETS["npc-v
 ]
 _npc_appearance_build = PRESETS["npc-appearance-runtime"][1]
 _npc_appearance_build[_npc_appearance_build.index("jar"):_npc_appearance_build.index("jar")] = [
-    "--tests", "com.example.myvillage.sim.engine.NpcCombatLedgerTest",
+    "--tests", "com.example.yuanxian.sim.engine.NpcCombatLedgerTest",
 ]
 
 PRESETS["npc-combat-build"] = [
-    ["./gradlew", "test", "--tests", "com.example.myvillage.sim.engine.NpcCombatLedgerTest",
-     "--tests", "com.example.myvillage.sim.engine.NpcLifeMacroTest",
-     "--tests", "com.example.myvillage.sim.engine.PlayerAffairsTest",
-     "--tests", "com.example.myvillage.sim.WorldSimSaveLoadTest",
-     "--tests", "com.example.myvillage.sim.WorldSimLifeTest",
-     "--tests", "com.example.myvillage.sim.WorldSimSocialTest",
-     "--tests", "com.example.myvillage.sim.SimPurityGuardTest",
-     "--tests", "com.example.myvillage.combat.network.CombatPayloadTest",
-     "--tests", "com.example.myvillage.combat.session.*",
-     "--tests", "com.example.myvillage.combat.runtime.*",
-     "--tests", "com.example.myvillage.combat.art.*",
-     "--tests", "com.example.myvillage.client.entity.npc.*",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.sim.engine.NpcCombatLedgerTest",
+     "--tests", "com.example.yuanxian.sim.engine.NpcLifeMacroTest",
+     "--tests", "com.example.yuanxian.sim.engine.PlayerAffairsTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimSaveLoadTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimLifeTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimSocialTest",
+     "--tests", "com.example.yuanxian.sim.SimPurityGuardTest",
+     "--tests", "com.example.yuanxian.combat.network.CombatPayloadTest",
+     "--tests", "com.example.yuanxian.combat.session.*",
+     "--tests", "com.example.yuanxian.combat.runtime.*",
+     "--tests", "com.example.yuanxian.combat.art.*",
+     "--tests", "com.example.yuanxian.client.entity.npc.*",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 
@@ -214,12 +214,12 @@ PRESETS["advanced-arts-build"] = [
     ["python3", "tools/gen_advanced_arts.py", "--check"],
     ["python3", "tools/gen_technique_catalogue.py", "--check"],
     ["python3", "-m", "unittest", "tools.tests.test_advanced_arts", "tools.tests.test_combat_data"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.combat.art.*",
-     "--tests", "com.example.myvillage.combat.session.*", "--tests", "com.example.myvillage.combat.network.*",
-     "--tests", "com.example.myvillage.combat.runtime.*",
-    "--tests", "com.example.myvillage.cultivation.fate.*",
-    "--tests", "com.example.myvillage.client.combat.AdvancedArtClientStateTest",
-     "--tests", "com.example.myvillage.client.combat.ClientCombatStateTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.combat.art.*",
+     "--tests", "com.example.yuanxian.combat.session.*", "--tests", "com.example.yuanxian.combat.network.*",
+     "--tests", "com.example.yuanxian.combat.runtime.*",
+    "--tests", "com.example.yuanxian.cultivation.fate.*",
+    "--tests", "com.example.yuanxian.client.combat.AdvancedArtClientStateTest",
+     "--tests", "com.example.yuanxian.client.combat.ClientCombatStateTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["advanced-arts-runtime"] = [
@@ -228,50 +228,50 @@ PRESETS["advanced-arts-runtime"] = [
 ]
 PRESETS["unified-hotbar-build"] = [
     ["python3", "tools/gen_advanced_art_icons.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.client.combat.*Hotbar*",
-     "--tests", "com.example.myvillage.combat.network.CombatHotbarPayloadTest",
-     "--tests", "com.example.myvillage.combat.network.CombatPayloadTest",
-     "--tests", "com.example.myvillage.combat.runtime.CombatHotbarServiceTest",
-     "--tests", "com.example.myvillage.combat.runtime.CombatDodgeServiceTest",
-     "--tests", "com.example.myvillage.combat.session.*",
-     "--tests", "com.example.myvillage.client.combat.AdvancedArtClientStateTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.client.combat.*Hotbar*",
+     "--tests", "com.example.yuanxian.combat.network.CombatHotbarPayloadTest",
+     "--tests", "com.example.yuanxian.combat.network.CombatPayloadTest",
+     "--tests", "com.example.yuanxian.combat.runtime.CombatHotbarServiceTest",
+     "--tests", "com.example.yuanxian.combat.runtime.CombatDodgeServiceTest",
+     "--tests", "com.example.yuanxian.combat.session.*",
+     "--tests", "com.example.yuanxian.client.combat.AdvancedArtClientStateTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["skill-bindings-build"] = [
     ["python3", "tools/gen_advanced_art_icons.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.combat.SkillBinding*",
-     "--tests", "com.example.myvillage.combat.CombatPreferenceTest",
-     "--tests", "com.example.myvillage.combat.network.*",
-     "--tests", "com.example.myvillage.combat.session.*",
-     "--tests", "com.example.myvillage.combat.runtime.CombatDodgeServiceTest",
-     "--tests", "com.example.myvillage.combat.runtime.CombatHotbarServiceTest",
-     "--tests", "com.example.myvillage.client.combat.*Hotbar*",
-     "--tests", "com.example.myvillage.client.cultivation.panel.*",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.combat.SkillBinding*",
+     "--tests", "com.example.yuanxian.combat.CombatPreferenceTest",
+     "--tests", "com.example.yuanxian.combat.network.*",
+     "--tests", "com.example.yuanxian.combat.session.*",
+     "--tests", "com.example.yuanxian.combat.runtime.CombatDodgeServiceTest",
+     "--tests", "com.example.yuanxian.combat.runtime.CombatHotbarServiceTest",
+     "--tests", "com.example.yuanxian.client.combat.*Hotbar*",
+     "--tests", "com.example.yuanxian.client.cultivation.panel.*",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["skill-hotbar-pack"] = [["./gradlew", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]]
 PRESETS["skill-hotbar-build"] = [
     ["python3", "tools/gen_advanced_art_icons.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.client.combat.ArtHotbarLayoutTest",
-     "--tests", "com.example.myvillage.client.combat.AdvancedArtClientStateTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.client.combat.ArtHotbarLayoutTest",
+     "--tests", "com.example.yuanxian.client.combat.AdvancedArtClientStateTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["advanced-arts-hud"] = [PRESETS["advanced-arts-runtime"][0],
     ["python3", "tools/advanced_arts_evidence.py", "--hud-only"]]
 PRESETS["forging-ding"] = [["python3", "tools/gen_forging_assets.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.block.ForgingDingTest", "--tests", "com.example.myvillage.forging.*", "--tests", "com.example.myvillage.combat.network.CombatPayloadTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.block.ForgingDingTest", "--tests", "com.example.yuanxian.forging.*", "--tests", "com.example.yuanxian.combat.network.CombatPayloadTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
     ["python3", "tools/forging_ding_evidence.py"]]
 PRESETS["forging-lifecycle"] = [["./gradlew", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"]] + [["python3", "tools/forging_evidence.py", "--lifecycle-only"]]
 PRESETS["workshop-build"] = [["python3", "tools/gen_forging_assets.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.forging.*", "--tests", "com.example.myvillage.item.CombatWeaponItemTest",
-     "--tests", "com.example.myvillage.combat.network.CombatPayloadTest", "jar", "-x", "generateAllStructures",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.forging.*", "--tests", "com.example.yuanxian.item.CombatWeaponItemTest",
+     "--tests", "com.example.yuanxian.combat.network.CombatPayloadTest", "jar", "-x", "generateAllStructures",
      "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"]]
 PRESETS["workshop-runtime"] = PRESETS["workshop-build"] + [["python3", "tools/forging_workshop_evidence.py"]]
 PRESETS["workshop-play"] = [["./gradlew", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"], ["python3", "tools/forging_workshop_evidence.py"]]
 # Focused array checks keep the normal generated resource dependencies intact.
 PRESETS["array-build"] = [
     ["python3", "tools/gen_alchemy_array_assets.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.alchemy.*", "jar", "-x", "generateAllStructures",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.alchemy.*", "jar", "-x", "generateAllStructures",
      "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["array-runtime"] = PRESETS["array-build"] + [["python3", "tools/alchemy_array_evidence.py"]]
@@ -281,8 +281,8 @@ PRESETS["array-play"] = [
 ]
 PRESETS["gathering-build"] = [
     ["python3", "tools/gen_gathering_assets.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.gathering.*",
-     "--tests", "com.example.myvillage.cultivation.meditation.*",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.gathering.*",
+     "--tests", "com.example.yuanxian.cultivation.meditation.*",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["gathering-runtime"] = PRESETS["gathering-build"] + [["python3", "tools/gathering_evidence.py"]]
@@ -294,7 +294,7 @@ PRESETS["forging-runtime"] = PRESETS["forging-build"] + [["python3", "tools/forg
 PRESETS["forging-tags"] = [PRESETS["forging-build"][0],PRESETS["forging-lifecycle"][0],["python3", "tools/forging_tags_evidence.py"]]
 PRESETS["forging-quality-preview"] = [PRESETS["forging-build"][0],PRESETS["forging-lifecycle"][0],["python3", "tools/forging_quality_evidence.py"]]
 PRESETS["pill-quality-preview"] = [["python3", "tools/gen_alchemy_assets.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.alchemy.PillQualityTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.alchemy.PillQualityTest", "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
     ["python3", "tools/pill_quality_frames_evidence.py"]]
 PRESETS["forging-acquisition"] = PRESETS["forging-build"] + [["python3", "tools/forging_acquisition_evidence.py"]]
 PRESETS["forging-acquisition-preview"] = [PRESETS["forging-lifecycle"][0],["python3", "tools/forging_acquisition_evidence.py", "--visual-only", "--out", "out/preview/forging_acquisition/showcase"]]
@@ -303,7 +303,7 @@ PRESETS["courtyard-build"] = [
     ["python3", "tools/reference_courtyard/minecraft.py", "--check"],
     ["python3", "-m", "unittest", "tools.tests.test_reference_courtyard_mc"],
     ["python3", "tools/validate_mod_items.py"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.courtyard.*", "--tests", "com.example.myvillage.combat.network.CombatPayloadTest", "jar", "-x", "generateAllStructures", "-Pcourtyard_jei_test", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.courtyard.*", "--tests", "com.example.yuanxian.combat.network.CombatPayloadTest", "jar", "-x", "generateAllStructures", "-Pcourtyard_jei_test", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["courtyard-runtime"] = PRESETS["courtyard-build"] + [
     ["python3", "tools/reference_courtyard/game_evidence.py"],
@@ -323,7 +323,7 @@ PRESETS["courtyard-joints"] = [
     ["python3", "tools/reference_courtyard/minecraft.py", "--check"],
     ["python3", "-m", "unittest", "tools.tests.test_reference_courtyard_mc", "tools.tests.test_courtyard_supports", "tools.tests.test_courtyard_windows", "tools.tests.test_courtyard_roof_rise"],
     ["python3", "tools/validate_mod_items.py"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.courtyard.*", "jar", "-x", "generateAllStructures", "-Pcourtyard_jei_test", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.courtyard.*", "jar", "-x", "generateAllStructures", "-Pcourtyard_jei_test", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
     ["python3", "tools/reference_courtyard/game_evidence.py", "--joints-only"],
 ]
 PRESETS["yunshan-buildings"] = [
@@ -345,17 +345,17 @@ PRESETS["qianzhen-story-build"] = [
     ["python3", "tools/qianzhen/story_assets.py", "--out", "build/generated/qianzhen/resources", "--check"],
     ["python3", "-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_qianzhen_story*.py"],
     ["./gradlew", "test", "--tests", "*Story*",
-     "--tests", "com.example.myvillage.story.*", "--tests", "com.example.myvillage.client.story.*",
-     "--tests", "com.example.myvillage.sim.WorldSimSaveLoadTest",
-     "--tests", "com.example.myvillage.sim.WorldSimLifeTest",
-     "--tests", "com.example.myvillage.sim.WorldSimGuideTest",
-     "--tests", "com.example.myvillage.sim.WorldSimDeterminismTest",
-     "--tests", "com.example.myvillage.sim.WorldSimLivenessTest",
-     "--tests", "com.example.myvillage.sim.WorldSimPlayerMembersTest",
-     "--tests", "com.example.myvillage.sim.WorldSimCommerceTest",
-     "--tests", "com.example.myvillage.sim.engine.NpcCombatLedgerTest",
-     "--tests", "com.example.myvillage.sim.engine.NpcLifeMacroTest",
-     "--tests", "com.example.myvillage.sim.SimPurityGuardTest",
+     "--tests", "com.example.yuanxian.story.*", "--tests", "com.example.yuanxian.client.story.*",
+     "--tests", "com.example.yuanxian.sim.WorldSimSaveLoadTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimLifeTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimGuideTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimDeterminismTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimLivenessTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimPlayerMembersTest",
+     "--tests", "com.example.yuanxian.sim.WorldSimCommerceTest",
+     "--tests", "com.example.yuanxian.sim.engine.NpcCombatLedgerTest",
+     "--tests", "com.example.yuanxian.sim.engine.NpcLifeMacroTest",
+     "--tests", "com.example.yuanxian.sim.SimPurityGuardTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["qianzhen-story-runtime"] = [*PRESETS["qianzhen-story-build"],
@@ -407,17 +407,17 @@ PRESETS["exploration-chest-restart"] = [
     ["python3", "tools/exploration_evidence.py", "--chest-restart-only"],
 ]
 PRESETS["exploration-tooltip"] = [
-    ["./gradlew", "test", "--tests", "com.example.myvillage.forging.ForgingTagCostsTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.forging.ForgingTagCostsTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 EXPLORATION_V2_CASES = ("progression", "bosses", "portal", "dragon", "end_chest", "two_clients", "restart")
 PRESETS["exploration-v2-build"] = [
     ["python3", "tools/validate_exploration.py"],
     ["python3", "tools/gen_exploration_guide.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.exploration.*",
-     "--tests", "com.example.myvillage.combat.*", "--tests", "com.example.myvillage.stats.*",
-     "--tests", "com.example.myvillage.wilderness.*", "--tests", "com.example.myvillage.cultivation.fate.*",
-     "--tests", "com.example.myvillage.sim.engine.NpcCombatLedgerTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.exploration.*",
+     "--tests", "com.example.yuanxian.combat.*", "--tests", "com.example.yuanxian.stats.*",
+     "--tests", "com.example.yuanxian.wilderness.*", "--tests", "com.example.yuanxian.cultivation.fate.*",
+     "--tests", "com.example.yuanxian.sim.engine.NpcCombatLedgerTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["exploration-v2-native"] = PRESETS["exploration-v2-build"] + [
@@ -438,8 +438,8 @@ PRESETS["thunder-tiger-build"] = [
     ["python3", "tools/gen_thunder_tiger_lair.py", "--check"],
     ["python3", "-m", "unittest", "tools.tests.test_beastgen", "tools.tests.test_thunder_tiger_art", "tools.tests.test_thunder_tiger_lair",
      "tools.tests.test_validate_custom_entities", "tools.tests.test_thunder_tiger_evidence"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.entity.beast.*",
-     "--tests", "com.example.myvillage.boss.lair.*", "--tests", "com.example.myvillage.combat.runtime.*",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.entity.beast.*",
+     "--tests", "com.example.yuanxian.boss.lair.*", "--tests", "com.example.yuanxian.combat.runtime.*",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["thunder-tiger-runtime"] = PRESETS["thunder-tiger-build"] + [
@@ -452,16 +452,16 @@ PRESETS["thunder-tiger-play"] = [
 ]
 PRESETS["bossbar-a-build"] = [
     ["python3", "tools/gen_thunder_tiger_support.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.boss.BossBarPresentationTest",
-     "--tests", "com.example.myvillage.client.boss.*", "--tests", "com.example.myvillage.client.cultivation.QiBarLayoutTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.boss.BossBarPresentationTest",
+     "--tests", "com.example.yuanxian.client.boss.*", "--tests", "com.example.yuanxian.client.cultivation.QiBarLayoutTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["bossbar-a"] = PRESETS["bossbar-a-build"] + [
     ["python3", "tools/bossbar_evidence.py"],
 ]
 PRESETS["bossbar-fonts"] = [
-    ["./gradlew", "test", "--tests", "com.example.myvillage.client.boss.*",
-     "--tests", "com.example.myvillage.worldplan.WorldAtlasTest.approvedFontsAndPaperArePackagedAndRenderHeadlessly",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.client.boss.*",
+     "--tests", "com.example.yuanxian.worldplan.WorldAtlasTest.approvedFontsAndPaperArePackagedAndRenderHeadlessly",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
     ["python3", "tools/bossbar_evidence.py", "--typography-only"],
 ]
@@ -469,14 +469,14 @@ PRESETS["bossbar-fonts-play"] = [["python3", "tools/bossbar_evidence.py", "--typ
 PRESETS["bossbar-fonts-build"] = [list(PRESETS["bossbar-fonts"][0])]
 PRESETS["cultivation-ink-build"] = [
     ["python3", "tools/gen_cultivation_ink_assets.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.client.cultivation.panel.*",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.client.cultivation.panel.*",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["ink-hub-build"] = [
     ["python3", "tools/gen_cultivation_panel_assets.py", "--check"],
     ["python3", "tools/gen_cultivation_ink_assets.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.client.cultivation.panel.*",
-     "--tests", "com.example.myvillage.combat.SkillBindingRulesTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.client.cultivation.panel.*",
+     "--tests", "com.example.yuanxian.combat.SkillBindingRulesTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx3g", "--max-workers=4"],
 ]
 PRESETS["ink-hub"] = PRESETS["ink-hub-build"] + [["python3", "tools/ink_hub_evidence.py"]]
@@ -494,21 +494,21 @@ PRESETS["cultivation-ink-layout"] = [
 ]
 PRESETS["npc-life-runtime"] = [
     ["python3", "tools/gen_npc_life_places.py", "--check"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.block.AlchemyFurnaceNavigationTest",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.block.AlchemyFurnaceNavigationTest",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
     ["python3", "tools/yunshan/build_functional.py", "--manifest", "blueprints/yunshan/functional_buildings_v2.json", "--out", "out/preview/npc-life-buildings"],
     ["python3", "tools/npc_life_evidence.py"],
 ]
 PRESETS["fates-purple-build"] = [
     ["python3", "tools/validate_innate_fates.py"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.cultivation.fate.*",
-     "--tests", "com.example.myvillage.cultivation.qi.*",
-     "--tests", "com.example.myvillage.cultivation.GoldenCoreProgressionTest",
-     "--tests", "com.example.myvillage.combat.session.OpenMeridiansSkillRefundTest",
-     "--tests", "com.example.myvillage.combat.session.JianqiJueSkillTest",
-     "--tests", "com.example.myvillage.forging.OpenMeridiansForgingRefundTest",
-     "--tests", "com.example.myvillage.forging.ForgingTest",
-     "--tests", "com.example.myvillage.alchemy.Medicine*Test",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.cultivation.fate.*",
+     "--tests", "com.example.yuanxian.cultivation.qi.*",
+     "--tests", "com.example.yuanxian.cultivation.GoldenCoreProgressionTest",
+     "--tests", "com.example.yuanxian.combat.session.OpenMeridiansSkillRefundTest",
+     "--tests", "com.example.yuanxian.combat.session.JianqiJueSkillTest",
+     "--tests", "com.example.yuanxian.forging.OpenMeridiansForgingRefundTest",
+     "--tests", "com.example.yuanxian.forging.ForgingTest",
+     "--tests", "com.example.yuanxian.alchemy.Medicine*Test",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["fates-purple-runtime"] = [
@@ -518,11 +518,11 @@ PRESETS["fates-purple-runtime"] = [
 ]
 PRESETS["sword-fate-build"] = [
     ["python3", "tools/validate_innate_fates.py"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.cultivation.fate.*",
-     "--tests", "com.example.myvillage.combat.*",
-     "--tests", "com.example.myvillage.client.combat.SwordQiWaveShapeTest",
-     "--tests", "com.example.myvillage.client.combat.QiUseLatchTest",
-     "--tests", "com.example.myvillage.client.cultivation.*",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.cultivation.fate.*",
+     "--tests", "com.example.yuanxian.combat.*",
+     "--tests", "com.example.yuanxian.client.combat.SwordQiWaveShapeTest",
+     "--tests", "com.example.yuanxian.client.combat.QiUseLatchTest",
+     "--tests", "com.example.yuanxian.client.cultivation.*",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["sword-fate-runtime"] = [
@@ -531,11 +531,11 @@ PRESETS["sword-fate-runtime"] = [
 ]
 PRESETS["advanced-fates-build"] = [
     ["python3", "tools/validate_innate_fates.py"],
-    ["./gradlew", "test", "--tests", "com.example.myvillage.cultivation.fate.*",
-     "--tests", "com.example.myvillage.combat.*", "--tests", "com.example.myvillage.stats.*",
-     "--tests", "com.example.myvillage.client.combat.SwordQiWaveShapeTest",
-     "--tests", "com.example.myvillage.client.combat.QiUseLatchTest",
-     "--tests", "com.example.myvillage.client.cultivation.*",
+    ["./gradlew", "test", "--tests", "com.example.yuanxian.cultivation.fate.*",
+     "--tests", "com.example.yuanxian.combat.*", "--tests", "com.example.yuanxian.stats.*",
+     "--tests", "com.example.yuanxian.client.combat.SwordQiWaveShapeTest",
+     "--tests", "com.example.yuanxian.client.combat.QiUseLatchTest",
+     "--tests", "com.example.yuanxian.client.cultivation.*",
      "jar", "-x", "generateAllStructures", "--no-daemon", "-Dorg.gradle.jvmargs=-Xmx2g", "--max-workers=4"],
 ]
 PRESETS["advanced-fates-runtime"] = [

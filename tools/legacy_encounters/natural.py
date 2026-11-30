@@ -23,7 +23,7 @@ class NaturalServer(Server):
         self.log=(self.out/'server.log').open('w')
         args=['./gradlew','-I','tools/legacy_encounters/natural.init.gradle','runAcceptanceServer','-x','processResources',
               '--no-daemon','--console=plain','--max-workers=2','-Dorg.gradle.jvmargs=-Xmx2g']
-        self.process=subprocess.Popen(args,cwd=ROOT,env=dict(os.environ,MYVILLAGE_LEGACY_WORLD=str(self.game)),
+        self.process=subprocess.Popen(args,cwd=ROOT,env=dict(os.environ,YUANXIAN_LEGACY_WORLD=str(self.game)),
             stdout=self.log,stderr=subprocess.STDOUT,start_new_session=True)
         try:
             deadline=time.monotonic()+600
@@ -72,7 +72,7 @@ def audit(world,id,x,z):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,default=20261106);a=p.parse_args()
-    if os.environ.get('MYVILLAGE_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):raise RuntimeError('Colab only')
+    if os.environ.get('YUANXIAN_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):raise RuntimeError('Colab only')
     out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
     selected=['legacy_sword_ruin','legacy_mountain_ruin']
     report={'kind':'legacy_natural_world','seed':a.seed,'selected':selected,'completed':[],'unrun':selected[:],'failures':[],

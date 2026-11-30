@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.validate_cultivation_initiation import _strip_java_comments, _method_body
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA = 'src/main/java/com/example/myvillage/'
+JAVA = 'src/main/java/com/example/yuanxian/'
 DATA = 'src/main/resources/data/yuanxian/yuanxian/innate_fate'
 EFFECTS = {'hearing_range','opening_gift','treasure_range','treasure_chance','treasure_ticks','sect_kinship','wall_fraction','wall_ticks','wall_stun_ticks','wall_cooldown','reflect_chance','reflect_fraction','reflect_cooldown','earth_resistance','dissolve_chance','dissolve_cooldown','water_resistance','harm_immunity','companion_sword','sacred_heart',
            'alchemy_initial_aptitude','forging_initial_aptitude','crafting_mean_shift','crafting_variance_multiplier','school_study','school_mastery','herbal_find_chance','metal_bonus','wood_bonus','water_bonus','earth_bonus','metal_armor_break_fraction','metal_armor_break_ticks','water_slow_fraction','water_slow_ticks','water_slow_cooldown','ground_knockback','everlasting','body_health_bonus','body_defense_bonus','healing_bonus','jingang_adaptation','phoenix','health','speed','knockback','fall_reduction','gain','study','lifesteal_fraction','lifesteal_cap_fraction','fire_bonus','environment_fire_reduction',
@@ -160,7 +160,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
     network=_strip_java_comments(read(JAVA+'cultivation/network/CultivationPayloads.java'))
     need('diagnosticIntent' not in network, 'FATE_DIAGNOSTIC_NETWORK: network cannot call fixture bypass')
     for p in (root/(JAVA+'cultivation')).rglob('*.java'):
-        need(not re.search(r'import\s+(?:net\.minecraft\.client|com\.example\.myvillage\.client)\.', _strip_java_comments(p.read_text())), 'FATE_CLIENT_IMPORT: '+p.name)
+        need(not re.search(r'import\s+(?:net\.minecraft\.client|com\.example\.yuanxian\.client)\.', _strip_java_comments(p.read_text())), 'FATE_CLIENT_IMPORT: '+p.name)
     if jar:
         try:
             with zipfile.ZipFile(jar) as z:
@@ -168,10 +168,10 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
                        root/'src/main/resources/data/yuanxian/combat/fate_abilities.json']
                 for p in files:need(z.read(p.relative_to(root/'src/main/resources').as_posix())==p.read_bytes(),'FATE_JAR_RESOURCE: '+p.name)
                 for name in ('FateState','FateService','FateRuntime','FateSelection','SteleAwakeningSessions','FateExtras','FateDefenses','HeavyHandRuntime','CompanionSwordRuntime','SacredHeart'):
-                    need(f'com/example/myvillage/cultivation/fate/{name}.class' in z.namelist(),'FATE_JAR_CLASS: '+name)
+                    need(f'com/example/yuanxian/cultivation/fate/{name}.class' in z.namelist(),'FATE_JAR_CLASS: '+name)
                 for name in ('AwakeningOpenPayload','AwakeningClosePayload'):
-                    need(f'com/example/myvillage/cultivation/network/{name}.class' in z.namelist(), 'FATE_JAR_CLASS: '+name)
-                need('com/example/myvillage/client/cultivation/AwakeningScreen.class' in z.namelist(), 'FATE_JAR_CLASS: AwakeningScreen')
+                    need(f'com/example/yuanxian/cultivation/network/{name}.class' in z.namelist(), 'FATE_JAR_CLASS: '+name)
+                need('com/example/yuanxian/client/cultivation/AwakeningScreen.class' in z.namelist(), 'FATE_JAR_CLASS: AwakeningScreen')
         except (OSError,KeyError,zipfile.BadZipFile) as e:errors.append('FATE_JAR: '+str(e))
     return errors
 

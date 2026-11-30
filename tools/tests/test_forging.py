@@ -12,7 +12,7 @@ class ForgingResourcesTest(unittest.TestCase):
         generated=assets.outputs()
         for path,data in generated.items():self.assertEqual(data,path.read_bytes(),str(path))
         rules=json.loads((ROOT/'src/main/resources/data/yuanxian/forging/rules.json').read_text())
-        registered=(ROOT/'src/main/java/com/example/myvillage/item/ModItems.java').read_text()
+        registered=(ROOT/'src/main/java/com/example/yuanxian/item/ModItems.java').read_text()
         catalogue=json.loads((ROOT/'src/main/resources/data/yuanxian/equipment/catalogue.json').read_text())
         armor_ids={a['id'] for a in catalogue['items']}
         merchant_patterns=armor_ids|{'yuanxian:rideable_flying_sword'}
@@ -63,7 +63,7 @@ class ForgingResourcesTest(unittest.TestCase):
     def test_focused_runtime_builds_then_runs_only_forging(self):
         commands=commands_for('forging-runtime')
         self.assertEqual(['python3','tools/forging_evidence.py'],commands[-1])
-        self.assertIn('com.example.myvillage.forging.*',commands[-2])
+        self.assertIn('com.example.yuanxian.forging.*',commands[-2])
         self.assertFalse(any('release_gate.py' in ' '.join(c) for c in commands))
         lifecycle=commands_for('forging-lifecycle')
         self.assertEqual(['python3','tools/forging_evidence.py','--lifecycle-only'],lifecycle[-1])
@@ -102,7 +102,7 @@ class MaterialResourcesTest(unittest.TestCase):
         from tools.forging import materials
         rules=json.loads((ROOT/'src/main/resources/data/yuanxian/forging/rules.json').read_text())
         generated=materials.outputs()
-        registry=(ROOT/'src/main/java/com/example/myvillage/item/ModItems.java').read_text()
+        registry=(ROOT/'src/main/java/com/example/yuanxian/item/ModItems.java').read_text()
         for m in materials.load():
             rid='yuanxian:'+m['id']
             reference='#'+m['tag']

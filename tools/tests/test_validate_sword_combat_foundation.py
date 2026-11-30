@@ -22,8 +22,8 @@ GEOMETRY = f"{RESOURCES}/assets/yuanxian/combat/qingfeng_sword_geometry.json"
 ANIMATIONS = f"{RESOURCES}/assets/yuanxian/player_animations/sword_combat.json"
 SOUNDS = f"{RESOURCES}/assets/yuanxian/sounds.json"
 EN_US = f"{RESOURCES}/assets/yuanxian/lang/en_us.json"
-COMBAT_JAVA = "src/main/java/com/example/myvillage/combat/"
-CLIENT_COMBAT_JAVA = "src/main/java/com/example/myvillage/client/combat/"
+COMBAT_JAVA = "src/main/java/com/example/yuanxian/combat/"
+CLIENT_COMBAT_JAVA = "src/main/java/com/example/yuanxian/client/combat/"
 THRUST = "yuanxian:basic_sword_01_thrust"
 HORIZONTAL = "yuanxian:basic_sword_02_horizontal_cut"
 
@@ -778,19 +778,19 @@ class SwordCombatFoundationValidatorTest(unittest.TestCase):
 
     def test_pal_import_outside_client_combat_is_rejected(self) -> None:
         self.write_java(COMBAT_JAVA + "BadCommonImport.java",
-                        "package com.example.myvillage.combat;\n"
+                        "package com.example.yuanxian.combat;\n"
                         "import com.zigythebird.playeranim.api.PlayerAnimationAccess;\n")
         self.assertIn("PAL_IMPORT_OUTSIDE_CLIENT_COMBAT", self.codes())
 
     def test_client_import_in_common_combat_is_rejected(self) -> None:
         self.write_java(COMBAT_JAVA + "runtime/BadClientImport.java",
-                        "package com.example.myvillage.combat.runtime;\n"
+                        "package com.example.yuanxian.combat.runtime;\n"
                         "import net.minecraft.client.Minecraft;\n")
         self.assertIn("CLIENT_IMPORT_IN_COMMON_COMBAT", self.codes())
 
     def test_serverbound_payload_with_fields_is_rejected_whatever_its_name(self) -> None:
         self.write_java(COMBAT_JAVA + "network/ProbeIntentPayload.java",
-                        "package com.example.myvillage.combat.network;\n"
+                        "package com.example.yuanxian.combat.network;\n"
                         "public record ProbeIntentPayload(int moveId) implements CustomPacketPayload {\n"
                         "    static void register(PayloadRegistrar registrar) {\n"
                         "        registrar.playToServer(ProbeIntentPayload.TYPE, null, null);\n"
@@ -800,13 +800,13 @@ class SwordCombatFoundationValidatorTest(unittest.TestCase):
 
     def test_serverbound_payload_with_only_input_components_is_accepted(self) -> None:
         self.write_java(COMBAT_JAVA + "network/ProbeInputPayload.java",
-                        "package com.example.myvillage.combat.network;\n"
+                        "package com.example.yuanxian.combat.network;\n"
                         "public record ProbeInputPayload(DodgeDirection direction) implements CustomPacketPayload {\n"
                         "    static void register(PayloadRegistrar registrar) {\n"
                         "        registrar.playToServer(ProbeInputPayload.TYPE, null, null);\n"
                         "    }\n}\n")
         self.write_java(COMBAT_JAVA + "network/ProbeMixedPayload.java",
-                        "package com.example.myvillage.combat.network;\n"
+                        "package com.example.yuanxian.combat.network;\n"
                         "public record ProbeMixedPayload(DodgeDirection direction, int ticks) implements CustomPacketPayload {\n"
                         "    static void register(PayloadRegistrar registrar) {\n"
                         "        registrar.playToServer(ProbeMixedPayload.TYPE, null, null);\n"
@@ -833,29 +833,29 @@ class SwordCombatFoundationValidatorTest(unittest.TestCase):
 
     def test_named_item_in_combat_code_is_rejected(self) -> None:
         self.write_java(COMBAT_JAVA + "runtime/ProbeItem.java",
-                        "package com.example.myvillage.combat.runtime;\n"
-                        "import com.example.myvillage.item.ModItems;\n"
+                        "package com.example.yuanxian.combat.runtime;\n"
+                        "import com.example.yuanxian.item.ModItems;\n"
                         "final class ProbeItem {\n"
                         "    static boolean armed(ItemStack stack) { return stack.is(ModItems.QINGFENG_SWORD.get()); }\n}\n")
         self.assertIn("COMBAT_NAMED_ITEM", self.codes())
 
     def test_vanilla_attack_in_combat_code_is_rejected(self) -> None:
         self.write_java(COMBAT_JAVA + "runtime/ProbeAttack.java",
-                        "package com.example.myvillage.combat.runtime;\n"
+                        "package com.example.yuanxian.combat.runtime;\n"
                         "final class ProbeAttack {\n"
                         "    static void hit(ServerPlayer player, Entity target) { player.attack(target); }\n}\n")
         self.assertIn("COMBAT_VANILLA_ATTACK", self.codes())
 
     def test_client_vanilla_attack_packet_is_rejected(self) -> None:
         self.write_java(CLIENT_COMBAT_JAVA + "ProbeAttack.java",
-                        "package com.example.myvillage.client.combat;\n"
+                        "package com.example.yuanxian.client.combat;\n"
                         "final class ProbeAttack {\n"
                         "    static void hit(Minecraft mc, Entity target) { mc.gameMode.attack(mc.player, target); }\n}\n")
         self.assertIn("COMBAT_VANILLA_ATTACK", self.codes())
 
     def test_impact_payload_registered_serverbound_is_rejected(self) -> None:
         self.write_java(COMBAT_JAVA + "network/ProbeRegistration.java",
-                        "package com.example.myvillage.combat.network;\n"
+                        "package com.example.yuanxian.combat.network;\n"
                         "final class ProbeRegistration {\n"
                         "    static void register(PayloadRegistrar registrar) {\n"
                         "        registrar.playToServer(\n                CombatImpactPayload.TYPE, null, null);\n"
@@ -864,7 +864,7 @@ class SwordCombatFoundationValidatorTest(unittest.TestCase):
 
     def test_impact_payload_damage_field_is_rejected(self) -> None:
         self.write_java(COMBAT_JAVA + "network/ProbeImpactPayload.java",
-                        "package com.example.myvillage.combat.network;\n"
+                        "package com.example.yuanxian.combat.network;\n"
                         "public record ProbeImpactPayload(\n        int attackerEntityId,\n"
                         "        float damage) implements CustomPacketPayload {\n"
                         "    static void register(PayloadRegistrar registrar) {\n"
@@ -874,7 +874,7 @@ class SwordCombatFoundationValidatorTest(unittest.TestCase):
 
     def test_clientbound_health_field_is_rejected(self) -> None:
         self.write_java(COMBAT_JAVA + "network/ProbeStatusPayload.java",
-                        "package com.example.myvillage.combat.network;\n"
+                        "package com.example.yuanxian.combat.network;\n"
                         "public record ProbeStatusPayload(int entityId, float targetHealth) implements CustomPacketPayload {\n"
                         "    static void register(PayloadRegistrar registrar) {\n"
                         "        registrar.playToClient(ProbeStatusPayload.TYPE, null, null);\n"
@@ -882,31 +882,31 @@ class SwordCombatFoundationValidatorTest(unittest.TestCase):
         self.assertIn("COMBAT_PAYLOAD_AUTHORITY_FIELD", self.codes())
 
     def test_combat_state_in_cultivation_profile_is_rejected(self) -> None:
-        self.write_java("src/main/java/com/example/myvillage/cultivation/CultivationProfile.java",
+        self.write_java("src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java",
                         "record CultivationProfile(int comboIndex) {}\n")
         self.assertIn("COMBAT_STATE_IN_CULTIVATION_PROFILE", self.codes())
 
     def test_third_party_rig_import_is_rejected(self) -> None:
         self.write_java(CLIENT_COMBAT_JAVA + "ProbeRig.java",
-                        "package com.example.myvillage.client.combat;\n"
+                        "package com.example.yuanxian.client.combat;\n"
                         "import yesman.epicfight.api.Placeholder;\n")
         self.assertIn("COMBAT_FORBIDDEN_IMPORT", self.codes())
         self.write_java(CLIENT_COMBAT_JAVA + "ProbeRig.java",
-                        "package com.example.myvillage.client.combat;\n"
+                        "package com.example.yuanxian.client.combat;\n"
                         "import software.bernie.geckolib.Placeholder;\n")
         self.assertIn("COMBAT_FIRST_PERSON_THIRD_PARTY_RIG_FORBIDDEN", self.codes())
 
     def test_client_combat_reads_the_game_clock_only_in_the_combat_clock(self) -> None:
         self.assertNotIn("COMBAT_CLIENT_GAME_CLOCK_READ", self.codes())
         self.write_java(CLIENT_COMBAT_JAVA + "ProbeTimer.java",
-                        "package com.example.myvillage.client.combat;\n"
+                        "package com.example.yuanxian.client.combat;\n"
                         "final class ProbeTimer {\n"
                         "    // level.getGameTime() in a comment is fine\n"
                         "    static double now(net.minecraft.world.level.Level level, float partial) {\n"
                         "        return level.getGameTime() + partial;\n    }\n}\n")
         self.assertIn("COMBAT_CLIENT_GAME_CLOCK_READ", self.codes())
         self.write_java(CLIENT_COMBAT_JAVA + "ProbeTimer.java",
-                        "package com.example.myvillage.client.combat;\n"
+                        "package com.example.yuanxian.client.combat;\n"
                         "final class ProbeTimer {\n"
                         "    /* level.getGameTime() */ static float partial(net.minecraft.client.DeltaTracker t) {\n"
                         "        return t.getGameTimeDeltaPartialTick(true);\n    }\n}\n")
@@ -915,19 +915,19 @@ class SwordCombatFoundationValidatorTest(unittest.TestCase):
     # --- Qingfeng item and presentation assets ----------------------------------------------
 
     def test_qingfeng_attribute_drift_has_named_failure(self) -> None:
-        self.edit("src/main/java/com/example/myvillage/item/ModItems.java",
+        self.edit("src/main/java/com/example/yuanxian/item/ModItems.java",
                   "SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4F)",
                   "SwordItem.createAttributes(Tiers.DIAMOND, 4, -2.4F)", count=-1)
         self.assertIn("QINGFENG_ATTRIBUTES", self.codes())
 
     def test_qingfeng_tier_drift_has_named_failure(self) -> None:
-        self.edit("src/main/java/com/example/myvillage/item/ModItems.java",
+        self.edit("src/main/java/com/example/yuanxian/item/ModItems.java",
                   "new CombatWeaponItem(\n                            Tiers.DIAMOND,",
                   "new CombatWeaponItem(\n                            Tiers.NETHERITE,")
         self.assertIn("QINGFENG_DIAMOND_TIER", self.codes())
 
     def test_qingfeng_as_plain_sword_item_has_named_failure(self) -> None:
-        self.edit("src/main/java/com/example/myvillage/item/ModItems.java",
+        self.edit("src/main/java/com/example/yuanxian/item/ModItems.java",
                   'ITEMS.registerItem("qingfeng_sword",\n                    props -> new CombatWeaponItem(',
                   'ITEMS.registerItem("qingfeng_sword",\n                    props -> new SwordItem(')
         self.assertIn("QINGFENG_COMBAT_WEAPON_ITEM", self.codes())

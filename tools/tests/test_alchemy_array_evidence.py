@@ -34,7 +34,7 @@ class ArraySelectionTests(unittest.TestCase):
             self.assertNotIn('generateNpcLifePlaces', flat)
             self.assertNotIn('build', flat)
             self.assertIn('jar', flat)
-        self.assertIn('com.example.myvillage.alchemy.*', remote.PRESETS['array-build'][1])
+        self.assertIn('com.example.yuanxian.alchemy.*', remote.PRESETS['array-build'][1])
         self.assertNotIn('test', remote.PRESETS['array-play'][0])
         self.assertEqual(remote.commands_for('array-play', 'two_players')[-1][-2:],
                          ['--cases', 'two_players'])

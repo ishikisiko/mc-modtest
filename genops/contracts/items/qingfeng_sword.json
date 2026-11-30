@@ -12,7 +12,7 @@
     "ordering": "Immediately after yuanxian:rideable_flying_sword; the two items remain independent."
   },
   "java_registration": {
-    "owner_file": "src/main/java/com/example/myvillage/item/ModItems.java",
+    "owner_file": "src/main/java/com/example/yuanxian/item/ModItems.java",
     "deferred_holder": "ModItems.QINGFENG_SWORD",
     "properties": "CombatWeaponItem(Tiers.DIAMOND, properties.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4F)))"
   },
@@ -70,7 +70,7 @@
     "jar_checks": [
       "Qingfeng Sword class, model, texture, bilingual lang, recipe, and swords tag are packaged",
       "Seven yuanxian player-animation ids are packaged below assets/yuanxian/player_animations",
-      "No com/zigythebird PAL classes or nested PAL jar are shaded into MyVillage"
+      "No com/zigythebird PAL classes or nested PAL jar are shaded into Yuanxian"
     ],
     "human_verdict": "pending"
   },

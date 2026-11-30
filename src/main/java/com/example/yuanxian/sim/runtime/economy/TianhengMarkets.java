@@ -1,0 +1,295 @@
+package com.example.yuanxian.sim.runtime.economy;
+
+import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.data.TechniqueCategory;
+import com.example.yuanxian.cultivation.data.TechniqueDefinition;
+import com.example.yuanxian.cultivation.data.TechniqueEffects;
+import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.item.TechniqueManualItem;
+import com.example.yuanxian.npc.NpcDialogueText;
+import com.example.yuanxian.sim.commerce.CommerceRules;
+import com.example.yuanxian.sim.runtime.WorldSimRuntime;
+import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
+import java.util.stream.Stream;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+/** Public stock follows the bundled region bands and the current technique registry. */
+final class TianhengMarkets {
+    static final String STORE = "tianheng_store";
+    static final String AUCTION = "tianheng_auction";
+    static final int LOTS = 8;
+    private static final int ART_SLOTS = 4;
+    static final ResourceLocation BREATHING = ResourceLocation.parse("yuanxian:basic_breathing");
+    private static final List<String> GRADES = List.of("凡品", "黄品", "玄品", "地品", "天品");
+
+    record Band(int shopGrade, int fallback, List<String> herbs, List<String> metals, int materialPrice) { }
+    record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, int previewTicks,
+                 int lotTicks, int stepPercent, int npcReactionMin, int npcReactionMax) { }
+    record Goods(String id, String title, String description, String kind, ItemStack stack, int price) {
+        EconomyMenu.Row row() {
+            return new EconomyMenu.Row(id, title, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
+                    stack.getCount(), 0, price, description);
+        }
+    }
+    record Manual(ResourceLocation id, TechniqueDefinition definition, ResourceLocation realm) {
+        ResourceLocation school() { return TianhengNpcBidders.schoolOf(definition).orElse(null); }
+        boolean art() { return definition.category() == TechniqueCategory.ACTIVE; }
+    }
+
+    private TianhengMarkets() { }
+
+    private static final class Bundled { private static final Rules RULES = load(); }
+    static Rules rules() { return Bundled.RULES; }
+
+    static List<Goods> stock(RegistryAccess registry, String region, long day, CommerceRules commerce) {
+        var result = new ArrayList<Goods>();
+        String ceiling = rules().regions().get(region);
+        if (ceiling == null) return result;
+        var manuals = catalogue(registry);
+        var starter = commerce.offer("buy_starter_manual_innkeeper");
+        if (starter != null) ModCultivationRegistries.technique(registry, BREATHING).ifPresent(definition ->
+                result.add(new Goods(BREATHING.toString(), NpcDialogueText.of(Component.translatable(definition.translationKey())),
+                        "凡品 · 心法", "manual", new ItemStack(ModItems.BASIC_BREATHING_MANUAL.get()),
+                        starter.price())));
+        var realmArts = ArtDefinition.all().stream().filter(art -> art.realmTimeline().isPresent())
+                .collect(java.util.stream.Collectors.toMap(ArtDefinition::id, art -> art));
+        var regionalBand = rules().bands().get(ceiling);
+        var regionalRealm = ResourceLocation.parse("yuanxian:" + ceiling);
+        for (var manual : manuals) {
+            var art = realmArts.get(manual.id());
+            if (art == null || !manual.realm().equals(regionalRealm) || manual.definition().grade() > regionalBand.shopGrade()) continue;
+            int tier = art.realmTimeline().orElseThrow().realm();
+            if (tier >= 1 && tier <= 3) result.add(goods(registry, manual, price(manual, regionalBand), false));
+        }
+        int limit = realmOrder(registry, ResourceLocation.parse("yuanxian:" + ceiling));
+        for (var band : rules().bands().entrySet()) {
+            ResourceLocation realm = ResourceLocation.parse("yuanxian:" + band.getKey());
+            if (realmOrder(registry, realm) > limit) continue;
+            var pool = manuals.stream().filter(m -> m.realm().equals(realm) && !realmArts.containsKey(m.id())
+                    && m.definition().grade() > 0 && m.definition().grade() <= band.getValue().shopGrade()).toList();
+            if (pool.isEmpty()) continue;
+            int offset = Math.floorMod(day + region.hashCode(), pool.size());
+            for (int i = 0; i < Math.min(rules().perRealm(), pool.size()) && result.size() < EconomyMenu.MAX_ROWS; i++) {
+                var manual = pool.get((i + offset) % pool.size());
+                result.add(goods(registry, manual, price(manual, band.getValue()), false));
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    static String buy(ServerPlayer player, String site, long day, EconomyMenu.Row row) {
+        if (EconomyRuntime.day(player) != day) return "stale";
+        var sim = WorldSimRuntime.sim().orElseThrow();
+        String region = sim.lifeSite(site).orElseThrow().regionId();
+        var goods = stock(player.registryAccess(), region, day, sim.commerceRules()).stream()
+                .filter(candidate -> candidate.id().equals(row.id()) && candidate.price() == row.cost()).findFirst().orElse(null);
+        if (goods == null) return "stale";
+        var plan = EconomyInventory.tianhengPayment(player, goods.price(), goods.stack());
+        return plan.ready() ? plan.commit() ? "purchased" : "stale" : plan.result();
+    }
+
+    static List<Goods> lots(RegistryAccess registry, String region, long seed, long period, ResourceLocation school) {
+        String ceiling = rules().regions().get(region);
+        var band = rules().bands().get(ceiling);
+        if (band == null) return List.of();
+        var eligible = auctionManuals(catalogue(registry), ceiling, band, school);
+        if (school != null && eligible.isEmpty()) return List.of();
+        var random = new Random(seed ^ Long.rotateLeft(period, 17));
+        var lots = new ArrayList<Goods>(LOTS);
+        for (var manual : selectManuals(eligible, seed, period, school != null)) {
+            var goods = goods(registry, manual, price(manual, band), true);
+            if (!goods.stack().isEmpty()) lots.add(goods);
+        }
+        var herbs = new ArrayList<>(band.herbs());
+        var metals = new ArrayList<>(band.metals());
+        // Keep the established first material of each trade in the catalogue.
+        Collections.shuffle(herbs.subList(1, herbs.size()), random);
+        Collections.shuffle(metals.subList(1, metals.size()), random);
+        for (int i = 0; lots.size() < LOTS; i++) {
+            if (i < herbs.size()) lots.add(material("herb", herbs.get(i), band.materialPrice()));
+            if (lots.size() < LOTS && i < metals.size()) lots.add(material("metal", metals.get(i), band.materialPrice()));
+        }
+        return List.copyOf(lots);
+    }
+
+    static List<ResourceLocation> schools(RegistryAccess registry, String region) {
+        String ceiling = rules().regions().get(region);
+        if (ceiling == null) return List.of();
+        var schools = registry.registryOrThrow(ModCultivationRegistries.SCHOOLS);
+        var realm = ResourceLocation.parse("yuanxian:" + ceiling);
+        return catalogue(registry).stream().filter(manual -> auctionableIn(manual, realm))
+                .map(Manual::school).filter(id -> id != null && schools.containsKey(id))
+                .distinct().sorted().toList();
+    }
+
+    static String schoolName(RegistryAccess registry, ResourceLocation school) {
+        var definition = registry.registryOrThrow(ModCultivationRegistries.SCHOOLS).get(school);
+        return definition == null ? school.toString() : NpcDialogueText.of(Component.translatable(definition.translationKey()));
+    }
+
+    static List<Manual> auctionManuals(List<Manual> manuals, String ceiling, Band band, ResourceLocation school) {
+        var realm = ResourceLocation.parse("yuanxian:" + ceiling);
+        return manuals.stream().filter(manual -> auctionableIn(manual, realm))
+                .filter(manual -> school == null ? manual.definition().grade() > band.shopGrade()
+                        : school.equals(manual.school())).toList();
+    }
+
+    private static boolean auctionableIn(Manual manual, ResourceLocation realm) {
+        return manual.realm().equals(realm) && ArtDefinition.find(manual.id()).flatMap(ArtDefinition::realmTimeline)
+                .filter(spec -> spec.realm() == 4).isEmpty();
+    }
+
+    static List<Manual> selectManuals(List<Manual> eligible, long seed, long period, boolean themed) {
+        var shuffled = new ArrayList<>(eligible);
+        Collections.shuffle(shuffled, new Random(seed ^ Long.rotateLeft(period, 17)));
+        if (themed) {
+            shuffled.sort(Comparator.comparingInt((Manual m) -> m.definition().grade()).reversed());
+            return shuffled.stream().limit(LOTS - 2).toList();
+        }
+        var artsBySchool = new TreeMap<ResourceLocation, Manual>();
+        for (var manual : shuffled) {
+            var school = manual.school();
+            if (manual.art() && school != null) artsBySchool.putIfAbsent(school, manual);
+        }
+        var rotation = List.copyOf(artsBySchool.values());
+        var selected = new ArrayList<Manual>();
+        if (!rotation.isEmpty()) {
+            int offset = Math.floorMod(period * ART_SLOTS + seed, rotation.size());
+            for (int i = 0; i < Math.min(ART_SLOTS, rotation.size()); i++)
+                selected.add(rotation.get((offset + i) % rotation.size()));
+        }
+        // Give the remaining slots to other technique types before repeating an art school.
+        Stream.concat(shuffled.stream().filter(m -> !m.art()), shuffled.stream().filter(Manual::art))
+                .filter(m -> !selected.contains(m)).limit(LOTS - 2L - selected.size()).toList()
+                .forEach(selected::add);
+        return List.copyOf(selected);
+    }
+
+    private static int price(Manual manual, Band band) {
+        return manual.definition().effects().flatMap(TechniqueEffects::core).map(TechniqueEffects.Core::manualPrice)
+                .filter(price -> price > 0).orElse(band.fallback() * (manual.definition().grade() > band.shopGrade() ? 2 : 1));
+    }
+
+    private static Goods goods(RegistryAccess registry, Manual manual, int price, boolean showSchool) {
+        var stack = TechniqueManualItem.manualFor(registry, manual.id());
+        var realm = registry.registryOrThrow(ModCultivationRegistries.REALMS).get(manual.realm());
+        var type = switch (manual.definition().category()) {
+            case CORE -> "心法";
+            case ACTIVE -> "绝技";
+            case MOVEMENT -> "身法";
+            case BODY -> "炼体";
+        };
+        var school = showSchool ? manual.school() : null;
+        return new Goods(manual.id().toString(), NpcDialogueText.of(Component.translatable(manual.definition().translationKey())),
+                NpcDialogueText.of(Component.translatable(realm.translationKey())) + " · "
+                        + GRADES.get(manual.definition().grade()) + " · " + type
+                        + (school == null ? "" : " · " + schoolName(registry, school)),
+                "manual", stack, price);
+    }
+
+    private static Goods material(String kind, String id, int price) {
+        var stack = new ItemStack(CommerceInventory.item(id));
+        return new Goods(id, NpcDialogueText.of(stack.getHoverName()), kind.equals("herb") ? "药材或丹方" : "炼器材料", kind, stack, price);
+    }
+
+    private static int realmOrder(RegistryAccess registry, ResourceLocation id) {
+        var realm = registry.registryOrThrow(ModCultivationRegistries.REALMS).get(id);
+        return realm == null ? Integer.MAX_VALUE : realm.sortOrder();
+    }
+
+    private static List<Manual> catalogue(RegistryAccess registry) {
+        var manuals = new ArrayList<Manual>();
+        var exclusive = registry.registryOrThrow(ModCultivationRegistries.HERITAGES).stream()
+                .filter(heritage -> heritage.exclusive()).flatMap(heritage -> heritage.techniques().stream())
+                .collect(java.util.stream.Collectors.toSet());
+        registry.registryOrThrow(ModCultivationRegistries.TECHNIQUES).entrySet().forEach(entry -> {
+            var id = entry.getKey().location();
+            var definition = entry.getValue();
+            definition.requirements().minimumRealm().ifPresent(realm -> {
+                if (!exclusive.contains(id) && definition.grade() > 0) {
+                    manuals.add(new Manual(id, definition, realm));
+                }
+            });
+        });
+        manuals.sort(Comparator.comparing(Manual::id));
+        return manuals;
+    }
+
+    private static Rules load() {
+        try (var stream = TianhengMarkets.class.getResourceAsStream("/data/yuanxian/world_sim/tianheng_trade.json")) {
+            if (stream == null) throw new IllegalStateException("天衡殿缺少交易规则");
+            var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (json.get("schema").getAsInt() != 2) throw new IllegalArgumentException("天衡殿交易规则格式无效");
+            var bands = new LinkedHashMap<String, Band>();
+            json.getAsJsonObject("realms").entrySet().forEach(entry -> {
+                var value = entry.getValue().getAsJsonObject();
+                int grade = value.get("shop_grade").getAsInt();
+                int price = value.get("fallback_price").getAsInt();
+                int material = value.get("material_price").getAsInt();
+                var herbs = materialIds(value, "herbs");
+                var metals = materialIds(value, "metals");
+                long distinct = Stream.concat(herbs.stream(), metals.stream()).distinct().count();
+                if (grade < 1 || grade > 3 || price <= 0 || material <= 0 || material > TianhengAuctionData.PRICE_LIMIT
+                        || distinct != herbs.size() + metals.size() || distinct < LOTS)
+                    throw new IllegalArgumentException("天衡殿境界档位无效");
+                bands.put(entry.getKey(), new Band(grade, price, herbs, metals, material));
+            });
+            var regions = new LinkedHashMap<String, String>();
+            json.getAsJsonObject("regions").entrySet().forEach(entry -> {
+                String band = entry.getValue().getAsString();
+                if (!bands.containsKey(band)) throw new IllegalArgumentException("天衡殿州城档位无效");
+                regions.put(entry.getKey(), band);
+            });
+            int perRealm = json.get("shelf_per_realm").getAsInt();
+            int preview = json.get("preview_seconds").getAsInt();
+            int lot = json.get("lot_seconds").getAsInt();
+            int step = json.get("bid_step_percent").getAsInt();
+            int reactionMin = json.get("npc_reaction_min_seconds").getAsInt();
+            int reactionMax = json.get("npc_reaction_max_seconds").getAsInt();
+            long dedicatedStock = com.example.yuanxian.combat.art.RealmArtTimeline.all().stream()
+                    .filter(spec -> spec.realm() >= 1 && spec.realm() <= 3)
+                    .collect(java.util.stream.Collectors.groupingBy(
+                            com.example.yuanxian.combat.art.RealmArtTimeline::realm, java.util.stream.Collectors.counting()))
+                    .values().stream().mapToLong(Long::longValue).max().orElse(0);
+            if (bands.size() != 5 || regions.size() != 8 || perRealm < 1
+                    || 1 + dedicatedStock > EconomyMenu.MAX_ROWS
+                    || preview < 1 || preview > 60 || lot < 10 || lot > 180 || step < 1 || step > 100
+                    || reactionMin < 1 || reactionMax < reactionMin || reactionMax >= lot)
+                throw new IllegalArgumentException("天衡殿交易规则无效");
+            return new Rules(Map.copyOf(regions), java.util.Collections.unmodifiableMap(bands),
+                    perRealm, preview * 20, lot * 20, step, reactionMin, reactionMax);
+        } catch (IOException failure) {
+            throw new IllegalStateException("无法读取天衡殿交易规则", failure);
+        }
+    }
+
+    private static List<String> materialIds(JsonObject band, String key) {
+        var ids = new ArrayList<String>();
+        band.getAsJsonArray(key).forEach(value -> {
+            String id = value.getAsString();
+            if (ResourceLocation.tryParse(id) == null) throw new IllegalArgumentException("天衡殿拍品物品 ID 无效");
+            ids.add(id);
+        });
+        if (ids.isEmpty()) throw new IllegalArgumentException("天衡殿拍品材料为空");
+        return List.copyOf(ids);
+    }
+}

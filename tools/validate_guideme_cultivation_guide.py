@@ -39,7 +39,7 @@ RESOURCE_MIRROR = Path(
     "src/main/resources/assets/yuanxian/guides/yuanxian/cultivation"
 )
 ASSET_ROOT = Path("src/main/resources/assets/yuanxian")
-JAVA_ROOT = Path("src/main/java/com/example/myvillage")
+JAVA_ROOT = Path("src/main/java/com/example/yuanxian")
 MOD_ITEMS = JAVA_ROOT / "item/ModItems.java"
 MOD_BLOCKS = JAVA_ROOT / "block/ModBlocks.java"
 HANDBOOK_JAVA = JAVA_ROOT / "item/CultivationHandbookItem.java"
@@ -93,8 +93,8 @@ REQUIRED_JAR_ENTRIES = frozenset(
         "assets/yuanxian/models/item/cultivation_handbook.json",
         "assets/yuanxian/lang/en_us.json",
         "assets/yuanxian/lang/zh_cn.json",
-        "com/example/myvillage/item/ModItems.class",
-        "com/example/myvillage/item/CultivationHandbookItem.class",
+        "com/example/yuanxian/item/ModItems.class",
+        "com/example/yuanxian/item/CultivationHandbookItem.class",
         *PACKAGED_PAGE_ENTRIES,
     }
 )
@@ -684,7 +684,7 @@ class GuideMECultivationGuideValidator:
             if "GLFW_KEY_X" not in keys_source:
                 self.error(CLIENT_KEYS, "stop meditation must default to X")
             if "GLFW_KEY_G" in keys_source:
-                self.error(CLIENT_KEYS, "MyVillage must leave GuideME's default G hotkey unreserved")
+                self.error(CLIENT_KEYS, "Yuanxian must leave GuideME's default G hotkey unreserved")
         for locale in ("en_us", "zh_cn"):
             lang_path = ASSET_ROOT / f"lang/{locale}.json"
             language = self.load_json(lang_path, f"{locale} language file")
@@ -945,7 +945,7 @@ class GuideMECultivationGuideValidator:
             if "GuidesCommon.openGuide" not in active:
                 self.error(HANDBOOK_JAVA, "handbook must delegate opening to GuidesCommon.openGuide")
             if not (
-                "MyVillageMod.MOD_ID" in active
+                "YuanxianMod.MOD_ID" in active
                 and re.search(r'["\']cultivation["\']', active)
             ):
                 self.error(HANDBOOK_JAVA, "handbook guide id must be yuanxian:cultivation")
@@ -980,7 +980,7 @@ class GuideMECultivationGuideValidator:
                 if fragment in active:
                     self.error(
                         HANDBOOK_JAVA,
-                        f"handbook must not introduce a MyVillage guide payload ({fragment})",
+                        f"handbook must not introduce a Yuanxian guide payload ({fragment})",
                     )
 
         network_root = self.root / JAVA_ROOT / "cultivation/network"
@@ -1208,7 +1208,7 @@ class GuideMECultivationGuideValidator:
                         self.error(jar, f"packaged entry differs from source truth: {entry}")
 
                 if "assets/yuanxian/textures/item/cultivation_handbook.png" in names:
-                    self.error(jar, "must not package a MyVillage handbook texture")
+                    self.error(jar, "must not package a Yuanxian handbook texture")
                 for name in sorted(names):
                     lowered = name.lower()
                     if lowered.startswith("guideme/") and lowered.endswith(".class"):

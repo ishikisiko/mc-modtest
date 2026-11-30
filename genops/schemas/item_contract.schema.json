@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/genops/item_contract.schema.json",
-  "title": "MyVillage Mod Item Contract",
+  "$id": "https://yuanxian.local/genops/item_contract.schema.json",
+  "title": "Yuanxian Mod Item Contract",
   "type": "object",
   "required": [
     "item_id",

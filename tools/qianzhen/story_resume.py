@@ -25,10 +25,10 @@ from tools.qianzhen.story_evidence_helpers import finite_vector, require_subset
 BASE_COMMIT = '2bc57445283bedf3dc620d21c3d9789a20b6f57f'
 BASE_RUN = '20261023T155335Z-0cb1b9e3'
 LIMIT = 512 * 1024 * 1024
-CLIENT = 'src/main/java/com/example/myvillage/client/story/StoryClient.java'
+CLIENT = 'src/main/java/com/example/yuanxian/client/story/StoryClient.java'
 LANG = 'src/main/resources/assets/yuanxian/lang/zh_cn.json'
 MANDATORY = {
-    CLIENT, LANG, 'src/main/java/com/example/myvillage/story/StoryRuntime.java',
+    CLIENT, LANG, 'src/main/java/com/example/yuanxian/story/StoryRuntime.java',
     'src/main/resources/data/yuanxian/story/qianzhen_chapter_1.json',
     'src/main/resources/data/yuanxian/story/qianzhen_actors.json',
     'blueprints/qianzhen/story_scene.json', 'tools/qianzhen/story_assets.py',

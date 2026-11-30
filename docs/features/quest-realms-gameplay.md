@@ -444,11 +444,11 @@
 
 ### 11.1 可以复用的当前能力
 
-- [BeastEntity](../../src/main/java/com/example/myvillage/entity/beast/BeastEntity.java)与现有妖狼、照影妖、石灵、荆背獾、赤甲蜥等提供身体、招式阶段、锁向与硬直基础。新增首领行为和机关反馈仍需实现及验证。
+- [BeastEntity](../../src/main/java/com/example/yuanxian/entity/beast/BeastEntity.java)与现有妖狼、照影妖、石灵、荆背獾、赤甲蜥等提供身体、招式阶段、锁向与硬直基础。新增首领行为和机关反馈仍需实现及验证。
 - [现有战斗与遗迹能力](legacy-encounters.md)提供统一战斗会话、命中、伤害与已有奖励物品；新增关卡不能另建重复减伤或伤害倍增路径。
-- [QianzhenRealms](../../src/main/java/com/example/myvillage/story/realm/QianzhenRealms.java)可参考归属、返回点、分批建场景和重启恢复。阡镇是持久个人剧情秘境，新增临时远征要有自己的实例身份和回收状态，不删除或重置阡镇目录。
-- [EconomyMenu](../../src/main/java/com/example/myvillage/sim/runtime/economy/EconomyMenu.java)提供实际设施与菜单请求校验、背包事务及奖励入口；新增远征回执和首通资格仍需独立实现。
-- [WorldSim](../../src/main/java/com/example/myvillage/sim/WorldSim.java)继续作为命簿人物修改门面。本轮探路人使用实例专属剧情键，化身只负责实际身体投射。
+- [QianzhenRealms](../../src/main/java/com/example/yuanxian/story/realm/QianzhenRealms.java)可参考归属、返回点、分批建场景和重启恢复。阡镇是持久个人剧情秘境，新增临时远征要有自己的实例身份和回收状态，不删除或重置阡镇目录。
+- [EconomyMenu](../../src/main/java/com/example/yuanxian/sim/runtime/economy/EconomyMenu.java)提供实际设施与菜单请求校验、背包事务及奖励入口；新增远征回执和首通资格仍需独立实现。
+- [WorldSim](../../src/main/java/com/example/yuanxian/sim/WorldSim.java)继续作为命簿人物修改门面。本轮探路人使用实例专属剧情键，化身只负责实际身体投射。
 
 ### 11.2 新增的权威与数据
 

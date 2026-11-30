@@ -81,7 +81,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> dict:
                 for name in ('stats/BodyDefense','stats/CultivationStatsRules','stats/runtime/ModStatsAttributes',
                              'cultivation/tribulation/TribulationManager','cultivation/tribulation/TribulationKind','client/cultivation/panel/NumericalStatsPage','client/story/NpcProdigyLabel',
                              'entity/npc/NpcCultivationRuntime','sim/engine/NpcCultivation','sim/cultivation/SpiritualPowerMath'):
-                    entry = f'com/example/myvillage/{name}.class'
+                    entry = f'com/example/yuanxian/{name}.class'
                     if names.count(entry) != 1 or not archive.read(entry).startswith(b'\xca\xfe\xba\xbe'):
                         errors.append(f'缺少编译类：{entry}')
                 if any('AdditiveStatsEvidence' in name or 'TribulationEvidence' in name or 'MockBreakthroughs' in name or ('NpcCultivation' in name and 'Evidence' in name) for name in names):

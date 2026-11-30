@@ -1,6 +1,6 @@
-import com.example.myvillage.combat.art.ArtMath;
-import com.example.myvillage.combat.art.ArtCooldowns;
-import com.example.myvillage.client.combat.ArtRibbonShape;
+import com.example.yuanxian.combat.art.ArtMath;
+import com.example.yuanxian.combat.art.ArtCooldowns;
+import com.example.yuanxian.client.combat.ArtRibbonShape;
 import java.util.*;
 
 /** Runs production pure Java classes without Minecraft/Gradle; NOT a mod build. */

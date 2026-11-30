@@ -19,7 +19,7 @@ else:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA = Path("src/main/java/com/example/myvillage")
+JAVA = Path("src/main/java/com/example/yuanxian")
 REALMS = Path("src/main/resources/data/yuanxian/yuanxian/realm")
 LANG = Path("src/main/resources/assets/yuanxian/lang")
 
@@ -241,7 +241,7 @@ class CultivationLifespanValidator:
         ):
             self.require(config_path, config, fragment, message)
 
-        mod_path = JAVA / "MyVillageMod.java"
+        mod_path = JAVA / "YuanxianMod.java"
         mod = self.read(mod_path)
         self.require(mod_path, mod, "registerConfig(ModConfig.Type.SERVER, CultivationServerConfig.SPEC)", "server config must be registered through ModContainer")
 

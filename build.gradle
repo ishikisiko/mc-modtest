@@ -804,7 +804,7 @@ tasks.register('generateModBranding', Exec) {
     executable pythonExecutable.get()
     args 'tools/gen_branding.py'
     inputs.files('tools/branding.json', 'tools/gen_branding.py', 'tools/language_assets.py')
-    outputs.files('src/main/java/com/example/myvillage/ModBrand.java',
+    outputs.files("src/main/java/${mod_group_id.replace('.', '/')}/ModBrand.java",
             'src/main/resources/META-INF/neoforge.mods.toml',
             'src/main/resources/assets/yuanxian/lang/zh_cn.json',
             'src/main/resources/assets/yuanxian/lang/en_us.json',

@@ -29,6 +29,6 @@ class SpiritStoneBagResourcesTest(unittest.TestCase):
         self.assertIn('count:1',counted_bag_spec(HUGE))
     def test_remote_scope_keeps_game_and_build_evidence_distinct(self):
         build=remote.commands_for('spirit-bag-build');runtime=remote.commands_for('spirit-bag-runtime')
-        self.assertIn('com.example.myvillage.spiritstone.*',build[-1]);self.assertIn('com.example.myvillage.sim.runtime.commerce.*',build[-1])
+        self.assertIn('com.example.yuanxian.spiritstone.*',build[-1]);self.assertIn('com.example.yuanxian.sim.runtime.commerce.*',build[-1])
         self.assertEqual(runtime[:-1],build);self.assertEqual(['python3','tools/spirit_stone_bag_evidence.py'],runtime[-1])
         self.assertFalse(any('release_gate' in ' '.join(command) for command in runtime))

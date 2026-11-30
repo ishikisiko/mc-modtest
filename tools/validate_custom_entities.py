@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the MyVillage custom entities and their pack resources.
+"""Validate the Yuanxian custom entities and their pack resources.
 
 Two routes: the vanilla-model `yuanxian:simple_fox`, checked against its pinned contract and UV
 evidence, and every beast listed in `data/yuanxian/beast/index.json` (BeastEntity subclasses with
@@ -25,7 +25,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-JAVA_ROOT = "src/main/java/com/example/myvillage"
+JAVA_ROOT = "src/main/java/com/example/yuanxian"
 RESOURCE_ROOT = "src/main/resources"
 BEAST_INDEX = "data/yuanxian/beast/index.json"
 TICKS_PER_SECOND = 20
@@ -265,7 +265,7 @@ def validate_texture(root: Path, errors: list[str]) -> dict[str, Any]:
 
 def validate_simple_fox(root: Path, errors: list[str]) -> dict[str, Any]:
     """The vanilla-route fox: pinned contract, registration, resources, spawning, UV evidence."""
-    java_root = root / "src/main/java/com/example/myvillage"
+    java_root = root / "src/main/java/com/example/yuanxian"
     resource_root = root / "src/main/resources"
     asset_root = resource_root / "assets/yuanxian"
     data_root = resource_root / "data/yuanxian"
@@ -312,19 +312,19 @@ def validate_simple_fox(root: Path, errors: list[str]) -> dict[str, Any]:
         ["extends Fox", "getBreedOffspring", "ModEntities.SIMPLE_FOX.get().create"],
         errors,
     )
-    require_text(java_root / "MyVillageMod.java", ["ModEntities.register(modEventBus)"], errors)
+    require_text(java_root / "YuanxianMod.java", ["ModEntities.register(modEventBus)"], errors)
     require_text(
         java_root / "client/entity/SimpleFoxRenderer.java",
         ["extends FoxRenderer", "textures/entity/simple_fox/simple_fox.png"],
         errors,
     )
     require_text(
-        java_root / "client/MyVillageClient.java",
+        java_root / "client/YuanxianClient.java",
         ["EntityRenderersEvent.RegisterRenderers", "SimpleFoxRenderer::new"],
         errors,
     )
 
-    common_sources = [java_root / "MyVillageMod.java", *sorted((java_root / "entity").glob("*.java"))]
+    common_sources = [java_root / "YuanxianMod.java", *sorted((java_root / "entity").glob("*.java"))]
     for path in common_sources:
         if path.is_file() and "net.minecraft.client" in path.read_text(encoding="utf-8"):
             errors.append(f"client_import_in_common_source:{path.relative_to(root)}")
@@ -1134,7 +1134,7 @@ def validate_beast_framework(root: Path, errors: list[str]) -> list[str]:
     if not beasts:
         return beasts
 
-    require_text(java_root / "MyVillageMod.java", [".then(BeastCommands.command())"], errors)
+    require_text(java_root / "YuanxianMod.java", [".then(BeastCommands.command())"], errors)
     require_text(
         java_root / "entity/beast/BeastCommands.java",
         ['Commands.literal("move")', 'Commands.literal("status")', 'Commands.literal("debug")', "hasPermission(2)"],
@@ -1146,7 +1146,7 @@ def validate_beast_framework(root: Path, errors: list[str]) -> list[str]:
 
     # Common beast code never loads client classes.
     common = sorted((java_root / "entity").rglob("*.java"))
-    errors.extend(scan_sources(common, ["import net.minecraft.client", "import com.example.myvillage.client"],
+    errors.extend(scan_sources(common, ["import net.minecraft.client", "import com.example.yuanxian.client"],
                                root, "client_import_in_common_source"))
     # The combat package resolves stagger resistance through StaggerResistant and names no beast.
     combat = sorted((java_root / "combat").rglob("*.java")) + sorted((java_root / "client/combat").rglob("*.java"))
@@ -1172,7 +1172,7 @@ def check_provincial_enemy(root: Path, entity_id: str, row: dict, data: dict, lo
     require_text(java_root / "entity/beast/ProvincialHostiles.java",
                  ["EntityType.Builder.of(ProvincialEnemy::new, MobCategory.MONSTER)"], found)
     require_text(java_root / "item/ModItems.java", ["ModEntities.PROVINCIAL_ENEMIES.get(rule.id())"], found)
-    require_text(java_root / "client/MyVillageClient.java",
+    require_text(java_root / "client/YuanxianClient.java",
                  ["ModEntities.PROVINCIAL_ENEMIES.values()) BeastRenderer.register(event, type)",
                   "ModEntities.PROVINCIAL_ENEMIES.values()) BeastRenderer.registerLayer(event, type.getId())"], found)
     modifier = require_json(resources / f"data/{namespace}/neoforge/biome_modifier/{name}.json", found)
@@ -1285,7 +1285,7 @@ def check_individual_beast(root: Path, entity_id: str, data: dict, found: list[s
     require_text(java_root / "entity/ModEntityEvents.java",
                  [f"event.put(ModEntities.{const}.get()", "BeastEntity.createAttributes("], found)
     found.extend(check_spawn_egg(root, entity_id, contract))
-    require_text(java_root / "client/MyVillageClient.java",
+    require_text(java_root / "client/YuanxianClient.java",
                  ["value = Dist.CLIENT", f"BeastRenderer.register(event, ModEntities.{const})",
                   f"BeastRenderer.registerLayer(event, ModEntities.{const}.getId())"], found)
 
@@ -1637,7 +1637,7 @@ def validate_npc(root: Path, entity_id: str, errors: list[str],
     # One renderer and one layer per look: a type with LOOKS hands that list to both registrations.
     simple = java_class.rpartition(".")[2]
     looks_arg = f", {simple}.LOOKS" if declared_looks is not None else ""
-    require_text(java_root / "client/MyVillageClient.java",
+    require_text(java_root / "client/YuanxianClient.java",
                  ["value = Dist.CLIENT", f"NpcRenderer.register(event, ModEntities.{const}{looks_arg})",
                   f"NpcRenderer.registerLayer(event, ModEntities.{const}.getId(){looks_arg})"], found)
     found.extend(check_no_natural_spawning(root, entity_id, contract, "npc"))
@@ -1672,7 +1672,7 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
     if npcs and not beasts:
         # validate_beast_framework scans entity/** for client imports; without beasts, do it here.
         common = sorted((root / JAVA_ROOT / "entity").rglob("*.java"))
-        errors.extend(scan_sources(common, ["import net.minecraft.client", "import com.example.myvillage.client"],
+        errors.extend(scan_sources(common, ["import net.minecraft.client", "import com.example.yuanxian.client"],
                                    root, "client_import_in_common_source"))
     npc_reports = {entity_id: validate_npc(root, entity_id, errors, looks) for entity_id, looks in npc_groups.items()}
     return {

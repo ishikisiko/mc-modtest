@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/genops/task.schema.json",
+  "$id": "https://yuanxian.local/genops/task.schema.json",
   "title": "GenOps Task",
   "type": "object",
   "required": ["id", "agent"],

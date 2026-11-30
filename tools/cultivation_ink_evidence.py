@@ -95,7 +95,7 @@ class InkEvidence(Evidence):
         self.report["source_commit"] = json.loads(Path("/workspace/request.json").read_text())["commit"]
         self.report["phases"].append({"phase": "setup", "capture_timings": state.get("timings", {})})
         options = dict(line.split(":", 1) for line in (cs.CLIENT_DIR / "options.txt").read_text().splitlines() if ":" in line)
-        registration = (ROOT / "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationKeyMappings.java").read_text()
+        registration = (ROOT / "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java").read_text()
         self.report["verified_bindings"] = meditation_bindings(options, registration)
         self.must("profile_binding", options.get("key_key.yuanxian.open_cultivation_profile", "key.keyboard.h") == "key.keyboard.h", options.get("key_key.yuanxian.open_cultivation_profile", "registered H"))
         u = self.s.username

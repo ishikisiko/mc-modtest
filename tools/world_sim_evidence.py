@@ -325,7 +325,7 @@ def write_properties(server_port: int, rcon_port: int, password: str) -> None:
         "level-type": "minecraft\\:flat", "generate-structures": "false", "gamemode": "creative",
         "difficulty": "peaceful", "spawn-protection": "0", "spawn-monsters": "false", "spawn-animals": "false",
         "spawn-npcs": "false", "max-players": "2", "view-distance": "4", "simulation-distance": "4",
-        "max-tick-time": "-1", "motd": "MyVillage world-sim evidence", "white-list": "false",
+        "max-tick-time": "-1", "motd": "Yuanxian world-sim evidence", "white-list": "false",
         "sync-chunk-writes": "true",
     }
     fd = os.open(str(props), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)

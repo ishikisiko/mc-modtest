@@ -124,7 +124,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             )
 
         self.write(
-            "src/main/java/com/example/myvillage/block/ModBlocks.java",
+            "src/main/java/com/example/yuanxian/block/ModBlocks.java",
             """
             final class ModBlocks {
                 static final Object SPIRIT_TESTING_STELE =
@@ -139,7 +139,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/item/ModItems.java",
+            "src/main/java/com/example/yuanxian/item/ModItems.java",
             """
             final class ModItems {
                 static final Object SPIRIT_TESTING_STELE_ITEM =
@@ -163,11 +163,11 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/item/CultivationHandbookItem.java",
+            "src/main/java/com/example/yuanxian/item/CultivationHandbookItem.java",
             """
             final class CultivationHandbookItem extends Item {
                 static final ResourceLocation GUIDE = ResourceLocation.fromNamespaceAndPath(
-                    MyVillageMod.MOD_ID, "cultivation");
+                    YuanxianMod.MOD_ID, "cultivation");
                 InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
                     ItemStack stack = player.getItemInHand(hand);
                     if (level.isClientSide()) {
@@ -184,7 +184,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationKeyMappings.java",
+            "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java",
             "\n".join((*[f'key("{key}");' for key in keys], "GLFW_KEY_X;")),
         )
 
@@ -385,8 +385,8 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
                     else:
                         archive.write(page, entry)
             for entry in (
-                "com/example/myvillage/item/ModItems.class",
-                "com/example/myvillage/item/CultivationHandbookItem.class",
+                "com/example/yuanxian/item/ModItems.class",
+                "com/example/yuanxian/item/CultivationHandbookItem.class",
             ):
                 if entry != omit:
                     archive.writestr(entry, b"class")
@@ -493,7 +493,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
         self.assert_error_contains(self.validate(jar=self.build_jar(overrides={entry: b"stale\n"})), "packaged entry differs from source truth")
 
     def test_implemented_tribulation_cannot_be_documented_as_unavailable(self) -> None:
-        self.write("src/main/java/com/example/myvillage/cultivation/tribulation/TribulationManager.java", "class TribulationManager {}")
+        self.write("src/main/java/com/example/yuanxian/cultivation/tribulation/TribulationManager.java", "class TribulationManager {}")
         self.add_chinese_page("金丹雷劫尚未实现。")
         self.assert_error_contains(self.validate(), "implemented Golden Core tribulation is unavailable")
 
@@ -546,14 +546,14 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "preview command order is wrong")
 
     def test_server_unguarded_open_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/item/CultivationHandbookItem.java"
+        path = self.root / "src/main/java/com/example/yuanxian/item/CultivationHandbookItem.java"
         text = path.read_text(encoding="utf-8")
         text = text.replace("if (level.isClientSide()) {", "if (true) {", 1)
         path.write_text(text, encoding="utf-8")
         self.assert_error_contains(self.validate(), "must be guarded by level.isClientSide()")
 
     def test_legacy_g_stop_binding_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationKeyMappings.java"
+        path = self.root / "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java"
         path.write_text(
             path.read_text(encoding="utf-8").replace("GLFW_KEY_X", "GLFW_KEY_G"),
             encoding="utf-8",

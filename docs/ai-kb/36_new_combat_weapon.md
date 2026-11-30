@@ -162,7 +162,7 @@ weapon in index order. Rewrite it, then check the Python port:
 
 ```bash
 flock /home/ubuntu/code/mc/.mc-heavy.lock ./gradlew test \
-    --tests com.example.myvillage.client.combat.FirstPersonPreviewParityTest \
+    --tests com.example.yuanxian.client.combat.FirstPersonPreviewParityTest \
     -PupdatePreviewParity -x generateAllStructures --console=plain
 .venv-preview/bin/python -m unittest tools.tests.test_combat_preview_parity
 ```

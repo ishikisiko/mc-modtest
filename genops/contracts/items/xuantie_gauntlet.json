@@ -12,7 +12,7 @@
     "ordering": "Immediately after yuanxian:lingxiao_spear and before the Baiqing gauntlet."
   },
   "java_registration": {
-    "owner_file": "src/main/java/com/example/myvillage/item/ModItems.java",
+    "owner_file": "src/main/java/com/example/yuanxian/item/ModItems.java",
     "deferred_holder": "ModItems.XUANTIE_GAUNTLET",
     "properties": "CombatWeaponItem(Tiers.DIAMOND, properties.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 1, -1.8F)))"
   },

@@ -176,7 +176,7 @@ class FateValidatorTest(unittest.TestCase):
 
     def test_common_session_cannot_import_client(self):
         p=self.root/(JAVA+'cultivation/fate/SteleAwakeningSessions.java')
-        p.write_text('import com.example.myvillage.client.cultivation.AwakeningScreen;\n'+p.read_text())
+        p.write_text('import com.example.yuanxian.client.cultivation.AwakeningScreen;\n'+p.read_text())
         self.assertTrue(any('CLIENT_IMPORT' in e for e in validate(self.root)))
 
     def test_shared_transition_rejects_unauthorized(self):

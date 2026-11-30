@@ -128,7 +128,7 @@ def compile_district(out: Path, root=ROOT):
                             state=(definition['foundation_block'] if y<surface-1 else
                                    definition['padding_block'] if y==surface-1 else 'minecraft:air')
                         cells[x,y,z]=state
-            tag=export.build_structure_nbt(export.Structure(cells),export.DEFAULT_DATA_VERSION,'MyVillage frozen Yunshan D1 V4')
+            tag=export.build_structure_nbt(export.Structure(cells),export.DEFAULT_DATA_VERSION,'Yuanxian frozen Yunshan D1 V4')
             tile_signs=[{**s,'pos':[s['pos'][0]-tx,s['pos'][1],s['pos'][2]-tz]} for s in relative_signs
                         if tx<=s['pos'][0]<tx+16 and tz<=s['pos'][2]<tz+16]
             attach_signs(tag,nbt.Compound({}),tile_signs)

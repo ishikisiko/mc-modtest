@@ -62,7 +62,7 @@ report section 11 and `downloads/*/MANIFEST.md`.
 ### Better Combat (ARR)
 
 - Zero configuration: an item-id regex (`sword|blade`) gives Qingfeng the
-  default three-move sword. The other three MyVillage swords match too.
+  default three-move sword. The other three Yuanxian swords match too.
 - A datapack of 2 files and 60 lines reproduces the five moves' damage
   (measured 6.3 / 6.65 / 7 / 7.7 / 8.75, 36.4 in total, equal to station A).
 - It can reference our five PAL animations unchanged (2 files, 75 lines). The
@@ -103,7 +103,7 @@ report section 11 and `downloads/*/MANIFEST.md`.
 - Rounds E and F brought iteration down to a 5-second hot reload for data
   changes and about 6 minutes for a complete evidence pass.
 
-### Coexistence with MyVillage systems
+### Coexistence with Yuanxian systems
 
 Recorded, not fixed.
 

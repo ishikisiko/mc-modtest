@@ -12,7 +12,7 @@ Each icon is written as two files the item model stacks (``minecraft:item/genera
 
   textures/item/manual_<category>.png       layer0, untinted: outline, paper, ink, thread, wood, cord, glints
   textures/item/manual_<category>_tint.png  layer1, tint index 1: white (or grey, for shading) where the
-                                            grade colour (MyVillageClient) multiplies in; alpha 0 elsewhere
+                                            grade colour (YuanxianClient) multiplies in; alpha 0 elsewhere
 
 The two layers never overlap: a pixel belongs to exactly one of them, so the line art is never hidden
 under the tint layer. The art is the character grids below; edit them and rerun, never the PNGs.
@@ -39,7 +39,7 @@ DEFAULT_PREVIEW_DIR = ROOT / "out" / "preview" / "technique_manuals"
 SIZE = 16
 CATEGORIES = ("core", "active", "movement", "body")
 
-# Grade colours, as MyVillageClient registers them (黄 玄 地 天); used only for the preview.
+# Grade colours, as YuanxianClient registers them (黄 玄 地 天); used only for the preview.
 GRADE_COLORS = (0xC9A227, 0x3F6FB5, 0x8B5A2B, 0xE8D9A0)
 
 # Untinted line-art palette (layer0).

@@ -72,7 +72,7 @@ V8 初始出生采用最低阶非魔域主城真实入口，不另造平地出�
 - `docs/ai-kb/58_yunshan_living_city.md`
 - `docs/ai-kb/INDEX.md`
 
-Java 路径前缀为 `src/main/java/com/example/myvillage/`：
+Java 路径前缀为 `src/main/java/com/example/yuanxian/`：
 
 - `worldplan/WorldPlanRules.java`
 - `worldplan/WorldPlan.java`

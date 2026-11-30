@@ -3,7 +3,7 @@ schema_version: 1
 # The generic skill schema needs materialization of references; see schema_limitations.
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
   java_version: 21
@@ -24,8 +24,8 @@ entity:
     en_us: Thunderhorn Tiger
   fantasy_role: 山林洞府的守巢雷兽首领；利用扑击撞柱制造断角窗口
   kind: monster
-  base_class: com.example.myvillage.entity.beast.BeastEntity
-  java_class: com.example.myvillage.entity.beast.ThunderTigerEntity
+  base_class: com.example.yuanxian.entity.beast.BeastEntity
+  java_class: com.example.yuanxian.entity.beast.ThunderTigerEntity
   vanilla_superclass: net.minecraft.world.entity.monster.Monster
   mob_category: monster
   temperament: boss
@@ -192,8 +192,8 @@ rendering:
   custom_geometry: true
   custom_animation_files: true
   geckolib: false
-  model_class: com.example.myvillage.client.entity.beast.BeastModel
-  renderer_class: com.example.myvillage.client.entity.beast.BeastRenderer
+  model_class: com.example.yuanxian.client.entity.beast.BeastModel
+  renderer_class: com.example.yuanxian.client.entity.beast.BeastRenderer
   model_layer: yuanxian:thunder_tiger#main
   geo: yuanxian:beast/thunder_tiger_model.json
   animation: yuanxian:beast/thunder_tiger_animations.json
@@ -270,7 +270,7 @@ sound:
   strategy: vanilla_recording_aliases_with_boss_subtitles
   custom_sound_resources: false
   generator: tools/gen_thunder_tiger_support.py
-  registry: com.example.myvillage.entity.beast.ThunderTigerSounds
+  registry: com.example.yuanxian.entity.beast.ThunderTigerSounds
   events:
     ambient: yuanxian:thunder_tiger.ambient
     hurt: yuanxian:thunder_tiger.hurt

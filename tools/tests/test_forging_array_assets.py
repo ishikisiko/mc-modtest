@@ -89,7 +89,7 @@ class ForgingArrayAssetsTest(unittest.TestCase):
             self.assertEqual(f"yuanxian:{bid}",recipe["result"]["id"])
 
     def test_recipe_inputs_resolve_existing_registry_not_imaginary_black_iron(self):
-        registry = (ROOT/"src/main/java/com/example/myvillage/item/ModItems.java").read_text()
+        registry = (ROOT/"src/main/java/com/example/yuanxian/item/ModItems.java").read_text()
         allowed = {"minecraft:iron_ingot","minecraft:stone_bricks","minecraft:copper_ingot","minecraft:redstone","yuanxian:xuantie_ingot"}
         for recipe in gen.config()["recipes"].values():
             for value in recipe["key"].values():

@@ -17,7 +17,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-JAVA_ROOT = Path("src/main/java/com/example/myvillage")
+JAVA_ROOT = Path("src/main/java/com/example/yuanxian")
 RESOURCE_ROOT = Path("src/main/resources")
 ASSET_ROOT = RESOURCE_ROOT / "assets/yuanxian"
 DATA_ROOT = RESOURCE_ROOT / "data/yuanxian"
@@ -868,8 +868,8 @@ class SpiritStoneResourcesValidator:
             with zipfile.ZipFile(jar) as archive:
                 names = set(archive.namelist())
                 for class_entry in (
-                    "com/example/myvillage/item/ModItems.class",
-                    "com/example/myvillage/block/ModBlocks.class",
+                    "com/example/yuanxian/item/ModItems.class",
+                    "com/example/yuanxian/block/ModBlocks.class",
                 ):
                     if class_entry not in names:
                         self.error(jar, f"missing class entry {class_entry}")

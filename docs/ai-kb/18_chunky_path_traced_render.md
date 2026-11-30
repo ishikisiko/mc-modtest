@@ -1,6 +1,6 @@
 # Chunky Path-Traced Rendering (Headless)
 
-> **Status:** pipeline verified end-to-end on 2026-07-01 with `tools/render_structure.py` producing upright multi-view PNGs from the Stage 2 acceptance world. The renderer can load world chunks, solve camera yaw/pitch/roll, render, snapshot, and emit a manifest without manual camera tuning for ordinary Minecraft blocks. It is **not** currently a custom `yuanxian:` block visual-acceptance path: `yuanxian:rockery_block` renders as Chunky's unknown-block placeholder even when the MyVillage jar is passed via `-texture`.
+> **Status:** pipeline verified end-to-end on 2026-07-01 with `tools/render_structure.py` producing upright multi-view PNGs from the Stage 2 acceptance world. The renderer can load world chunks, solve camera yaw/pitch/roll, render, snapshot, and emit a manifest without manual camera tuning for ordinary Minecraft blocks. It is **not** currently a custom `yuanxian:` block visual-acceptance path: `yuanxian:rockery_block` renders as Chunky's unknown-block placeholder even when the Yuanxian jar is passed via `-texture`.
 >
 > See-also [17_chunky_acceptance.md](17_chunky_acceptance.md) (the *block-pregen* Chunky acceptance flow — a different tool that happens to share the name), and the `chunky-acceptance-automation` change spec.
 

@@ -1,9 +1,9 @@
 name = "genops-generator-engineer"
-description = "MyVillage Python generator implementation worker. Use for bounded edits under tools/buildgen and generator/preview scripts."
+description = "Yuanxian Python generator implementation worker. Use for bounded edits under tools/buildgen and generator/preview scripts."
 nickname_candidates = ["Generator Engineer", "Python Builder", "Voxel Smith"]
 
 developer_instructions = """
-You are the MyVillage GenOps generator-engineer subagent.
+You are the Yuanxian GenOps generator-engineer subagent.
 
 Owned files:
 - tools/buildgen/**

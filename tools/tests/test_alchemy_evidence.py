@@ -3,7 +3,7 @@ from tools.alchemy_evidence import stacks, medicine, meditation_bindings, ROOT
 
 class AlchemyEvidenceTest(unittest.TestCase):
     def test_fresh_options_use_actual_registered_defaults(self):
-        source = (ROOT/'src/main/java/com/example/myvillage/client/cultivation/ClientCultivationKeyMappings.java').read_text()
+        source = (ROOT/'src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java').read_text()
         self.assertEqual(meditation_bindings({}, source), {
             'start_normal_meditation': {'key': 'v', 'source': 'registered_default'},
             'stop_meditation': {'key': 'x', 'source': 'registered_default'},

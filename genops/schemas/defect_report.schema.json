@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/genops/defect_report.schema.json",
+  "$id": "https://yuanxian.local/genops/defect_report.schema.json",
   "title": "GenOps Defect Report",
   "type": "object",
   "required": ["target", "defects"],

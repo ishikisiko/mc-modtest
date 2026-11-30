@@ -11,8 +11,8 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-JAVA = Path("src/main/java/com/example/myvillage")
-TEST = Path("src/test/java/com/example/myvillage/client/immortal/ImmortalFirstPersonArmTest.java")
+JAVA = Path("src/main/java/com/example/yuanxian")
+TEST = Path("src/test/java/com/example/yuanxian/client/immortal/ImmortalFirstPersonArmTest.java")
 PROTECTED = [
     JAVA / "client/combat/FirstPersonArmIk.java",
     JAVA / "client/combat/FirstPersonArmModel.java",
@@ -69,7 +69,7 @@ def main() -> None:
     run("javac-test", ["javac", "-proc:none", "-cp", str(classes) + os.pathsep + cp,
                        "-sourcepath", "src/test/java", "-d", str(classes), str(TEST)])
     run("geometry", ["java", "-Xmx512m", "-cp", os.pathsep.join([str(classes), cp, str(ROOT / "src/main/resources")]),
-                     "com.example.myvillage.client.immortal.ImmortalFirstPersonArmTest"])
+                     "com.example.yuanxian.client.immortal.ImmortalFirstPersonArmTest"])
     drift = [str(p) for p in inputs if hashlib.sha256((ROOT / p).read_bytes()).hexdigest() != hashes[str(p)]]
     if drift:
         (out / "input-drift.json").write_text(json.dumps(drift, ensure_ascii=False, indent=2))

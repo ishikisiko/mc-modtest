@@ -213,7 +213,7 @@ class CraftingAuthorityValidationTest(unittest.TestCase):
         path.write_text('record BadCraftingPayload(CraftingAptitudes crafting) implements CustomPacketPayload {}')
         self.assert_code('CRAFTING_PAYLOAD')
         self.mutate('client/cultivation/ClientCultivationState.java',
-                    'public final class ClientCultivationState', 'import com.example.myvillage.cultivation.crafting.CraftingRules;\npublic final class ClientCultivationState')
+                    'public final class ClientCultivationState', 'import com.example.yuanxian.cultivation.crafting.CraftingRules;\npublic final class ClientCultivationState')
         self.assert_code('CRAFTING_CLIENT_AUTHORITY')
 
     def test_crafting_cannot_get_separate_client_cache(self):

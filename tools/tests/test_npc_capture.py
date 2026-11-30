@@ -46,7 +46,7 @@ class NpcCaptureTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):session.require_prebuilt_resources(root)
             for name in ('build/resources/main/META-INF/neoforge.mods.toml',
                          'build/resources/main/data/yuanxian/story/qianzhen_scene.json',
-                         'build/classes/java/main/com/example/myvillage/MyVillageMod.class'):
+                         'build/classes/java/main/com/example/yuanxian/YuanxianMod.class'):
                 p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'fixture')
             session.require_prebuilt_resources(root)
         with self.assertRaises(ValueError):session.SessionConfig(session_id='invalid',prebuilt_resources='yes')

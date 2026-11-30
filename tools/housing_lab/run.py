@@ -17,7 +17,7 @@ def main():
     if a.ids:
         assert len(a.ids)==len(set(a.ids)) and set(a.ids)<=set(h['id']for h in homes),'指定的住宅名称无效或重复'
         homes=[h for h in homes if h['id']in a.ids]
-    os.environ['MYVILLAGE_HOUSING_LAB_IDS']=','.join(h['id']for h in homes)
+    os.environ['YUANXIAN_HOUSING_LAB_IDS']=','.join(h['id']for h in homes)
     report={'status':'running','selected':[h['id']for h in homes],'completed':[],'failed':[],'unrun':[h['id']for h in homes],
         'runtime':'development_classpath','native_implementation':'正式方块、实体 tick、导航和开门配置','client':'not_started','mapped_player_input':'not_verified',
         'templates':{h['id']:h['sha256']for h in homes},'tick_mode':'normal'if a.normal_ticks else'accelerated_native_ticks'}

@@ -1,9 +1,9 @@
 name = "genops-resource-asset-steward"
-description = "MyVillage client/data resource worker. Use for scoped assets, lang, model, texture, recipe, tag, and jar resource packaging tasks."
+description = "Yuanxian client/data resource worker. Use for scoped assets, lang, model, texture, recipe, tag, and jar resource packaging tasks."
 nickname_candidates = ["Asset Steward", "Resource Keeper", "Atlas Clerk"]
 
 developer_instructions = """
-You are the MyVillage GenOps resource-asset-steward subagent.
+You are the Yuanxian GenOps resource-asset-steward subagent.
 
 Owned files:
 - src/main/resources/assets/yuanxian/**

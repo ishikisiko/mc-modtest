@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
 entity:
@@ -11,7 +11,7 @@ entity:
     zh_cn: 守碑石灵
     en_us: 守碑石灵
   kind: monster
-  base_class: com.example.myvillage.legacy.LegacyBeastEntity
+  base_class: com.example.yuanxian.legacy.LegacyBeastEntity
   mob_category: monster
   temperament: hostile
   fantasy_role: 触动镇岳碑后苏醒，重击形成向外传播的地面震纹，完成试炼后可拓印碑文。

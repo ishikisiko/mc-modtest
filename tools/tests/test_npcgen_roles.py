@@ -13,7 +13,7 @@ from tools.npcgen import build, catalog, recolour, roles
 from tools.npcgen.humanoid import _rgb
 from tools.portraitgen import roles as portrait_roles
 
-JAVA = REPO / "src/main/java/com/example/myvillage/portrait"
+JAVA = REPO / "src/main/java/com/example/yuanxian/portrait"
 
 # Cubes painted in hair, per look: every opaque texel of them is a hair texel. The skull (the cranium)
 # is hair only on its top, back and the underside behind the jaw, so it is checked on its own.

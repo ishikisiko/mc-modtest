@@ -12,7 +12,7 @@ from tools.wilderness_roster_evidence import RosterEvidence
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args()
-    if os.environ.get('MYVILLAGE_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):raise RuntimeError('Owned Colab only')
+    if os.environ.get('YUANXIAN_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):raise RuntimeError('Owned Colab only')
     if (a.out/'evidence.json').exists():raise RuntimeError('Preserve existing handoff evidence')
     e=RosterEvidence(a.out,[],True);e.start();u=e.s.username
     for cmd in ['tick unfreeze','tick rate 20','gamerule doMobSpawning false','gamerule naturalRegeneration true','gamerule keepInventory true','time set day','defaultgamemode creative',f'gamemode creative {u}','difficulty peaceful','kill @e[type=!minecraft:player]','fill -24 -60 -12 24 -52 40 minecraft:air','fill -24 -61 -12 24 -61 40 minecraft:smooth_stone','setworldspawn 0 -60 0 0']:

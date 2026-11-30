@@ -235,7 +235,7 @@ falls back to it. Details: [37_cultivation_panel.md](37_cultivation_panel.md).
   `manual_active` 卷轴, `manual_movement` 折页, `manual_body` 玉简), each an
   untinted detail layer `manual_<category>.png` and a tint mask
   `manual_<category>_tint.png`; a shared model per category (`layer0` detail,
-  `layer1` mask), the 16 item models parent to it. `MyVillageClient` tints
+  `layer1` mask), the 16 item models parent to it. `YuanxianClient` tints
   layer 1 by grade (黄 `0xC9A227`, 玄 `0x3F6FB5`, 地 `0x8B5A2B`, 天 `0xE8D9A0`).
   The PNGs come only from `tools/gen_manual_textures.py` (standard library;
   `--check` is the release-gate step `gen-manual-textures-check`, `--preview

@@ -4,7 +4,7 @@ Every seed-derived geometry parameter (perimeter vocabulary selection, grid
 jitter, modifier presence) routes through this module so the Python planner and
 the Java realizer reproduce identical parameters from the same ``(seed, tag)``
 pair without sharing an RNG stream. See
-``src/main/java/com/example/myvillage/town/TownHash.java`` for the bit-identical
+``src/main/java/com/example/yuanxian/town/TownHash.java`` for the bit-identical
 mirror.
 
 The primitives are pure-integer (no float) and platform-independent:

@@ -106,8 +106,8 @@ def stop_group(process: subprocess.Popen, reason: str, log) -> None:
 
 def run_phase(root: Path, out: Path, source: str, phase: str, timeout: int, reuse_resources: bool = False) -> dict:
     env = dict(os.environ)
-    env.update(MYVILLAGE_NPC_GARDEN_EVIDENCE='1', MYVILLAGE_NPC_GARDEN_PHASE=phase,
-               MYVILLAGE_NPC_GARDEN_OUT=str(out), MYVILLAGE_NPC_GARDEN_SOURCE=source)
+    env.update(YUANXIAN_NPC_GARDEN_EVIDENCE='1', YUANXIAN_NPC_GARDEN_PHASE=phase,
+               YUANXIAN_NPC_GARDEN_OUT=str(out), YUANXIAN_NPC_GARDEN_SOURCE=source)
     command = ['./gradlew', '--no-daemon', '--console=plain', '--max-workers=2',
                'runServer', '-PnpcGardenEvidence']
     if reuse_resources:

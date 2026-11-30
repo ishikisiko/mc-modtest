@@ -12,7 +12,7 @@
     "ordering": "append"
   },
   "java_registration": {
-    "owner_file": "src/main/java/com/example/myvillage/item/ModItems.java",
+    "owner_file": "src/main/java/com/example/yuanxian/item/ModItems.java",
     "deferred_holder": "ModItems.RIDEABLE_FLYING_SWORD",
     "properties": "new Item.Properties().stacksTo(1)"
   },

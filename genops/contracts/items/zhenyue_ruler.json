@@ -11,7 +11,7 @@
     "tab_id": "yuanxian:main"
   },
   "java_registration": {
-    "owner_file": "src/main/java/com/example/myvillage/legacy/LegacyContent.java",
+    "owner_file": "src/main/java/com/example/yuanxian/legacy/LegacyContent.java",
     "deferred_holder": "LegacyContent.ITEMS",
     "properties": "CombatWeaponItem; values from legacy catalogue"
   },

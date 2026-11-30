@@ -26,4 +26,4 @@
 
 ## 验证
 
-生成器 `--check`、局部 Python 结构/资源检查、`com.example.myvillage.forging.*` 单元测试，以及 `tools/forging_array_evidence.py` 的独立场景。重型工作按本次用户要求复用现有 Colab，保留失败尝试，实际游戏进程结束后确认终止。视觉、手感、音效、玩家设备 FPS 和广泛多人仍由玩家验收。
+生成器 `--check`、局部 Python 结构/资源检查、`com.example.yuanxian.forging.*` 单元测试，以及 `tools/forging_array_evidence.py` 的独立场景。重型工作按本次用户要求复用现有 Colab，保留失败尝试，实际游戏进程结束后确认终止。视觉、手感、音效、玩家设备 FPS 和广泛多人仍由玩家验收。

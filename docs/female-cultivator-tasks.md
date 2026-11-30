@@ -33,7 +33,7 @@
 
 ### 包 F1：外观机制（Java）
 
-拥有：`entity/npc/CultivatorEntity.java`、`entity/npc/CultivatorLooks.java`（新）、`client/entity/npc/NpcRenderer.java`、`client/entity/npc/NpcModel.java`（如需要）、`client/MyVillageClient.java` 的 NPC 两行、`src/test/java/.../client/entity/npc/NpcAssetFilesTest.java`、新 `CultivatorLooksTest`、`genops/contracts/entities/cultivator.yaml` 的 `looks:` 一节与 `rendering.*` 说明、`tools/validate_custom_entities.py`（looks 校验）、`tools/tests/test_validate_custom_entities.py`。不碰 `NpcEntity.java`（统筹已冻结）。
+拥有：`entity/npc/CultivatorEntity.java`、`entity/npc/CultivatorLooks.java`（新）、`client/entity/npc/NpcRenderer.java`、`client/entity/npc/NpcModel.java`（如需要）、`client/YuanxianClient.java` 的 NPC 两行、`src/test/java/.../client/entity/npc/NpcAssetFilesTest.java`、新 `CultivatorLooksTest`、`genops/contracts/entities/cultivator.yaml` 的 `looks:` 一节与 `rendering.*` 说明、`tools/validate_custom_entities.py`（looks 校验）、`tools/tests/test_validate_custom_entities.py`。不碰 `NpcEntity.java`（统筹已冻结）。
 
 1. `NpcRenderer`：按实体 id + look 读文件：`default` 用现在的三条路径；其他 look 用 `npc/<entity>_<look>_model.json`、`npc/<entity>_<look>_animations.json`、`textures/entity/<entity>/<entity>_<look>.png`。每个 look 一个 `NpcModel` 与一个 layer（`ModelLayerLocation(id, look)`），`getTextureLocation`/`getModel` 按 `npc.look()` 切换（`MobRenderer.model` 是 final 字段：渲染前 `this.model = models.get(look)` 可行，或改继承 `LivingEntityRenderer` 自己管；选最小改动）。未知 look 回落到 default 并 warn 一次。`registerLayer` 对每个 look 注册（`CultivatorEntity.LOOKS`）。
 2. `CultivatorLooks.forPerson(PersonView p, List<String> realmOrder)`：`gender` 为 `f` 时按 `realmOrder.indexOf(realmId)`：≤ `qi_refining` 的下标 → `f_novice`，否则 `f_adept`；`m` → `default`。纯函数 + 单测。
@@ -51,7 +51,7 @@
      - id: f_adept
        ...
    ```
-   `validate_custom_entities.py`：每个 look 的三个文件存在、模型 schema/骨骼/贴图尺寸同 default 的检查、`look` 骨为 `head`、`scale` 相同、身体骨骼集合 ⊇ default 的；`CultivatorEntity.LOOKS` 与契约一致；`MyVillageClient` 为每个 look 注册 layer。女修文件在包 F2/F3 完成前不存在：校验器报 `missing_file` 是预期，统筹最后合并时再跑。
+   `validate_custom_entities.py`：每个 look 的三个文件存在、模型 schema/骨骼/贴图尺寸同 default 的检查、`look` 骨为 `head`、`scale` 相同、身体骨骼集合 ⊇ default 的；`CultivatorEntity.LOOKS` 与契约一致；`YuanxianClient` 为每个 look 注册 layer。女修文件在包 F2/F3 完成前不存在：校验器报 `missing_file` 是预期，统筹最后合并时再跑。
 5. `NpcAssetFilesTest` 改成参数化遍历 looks（文件缺失时 `Assumptions.assumeTrue` 跳过，合并后全跑）。
 6. 提交：`feat(npc): one entity, several looks (DATA_LOOK, per-look renderer files, avatar look by gender and realm)`。
 

@@ -4,7 +4,7 @@ import unittest
 
 from tools import world_sim_news_evidence as ev
 
-SERVER = "[07Oct2026 12:00:01.000] [Server thread/INFO] [com.example.myvillage.sim.runtime.player.SectDialogue/]: "
+SERVER = "[07Oct2026 12:00:01.000] [Server thread/INFO] [com.example.yuanxian.sim.runtime.player.SectDialogue/]: "
 CLIENT = "[07Oct2026 12:00:04.000] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: "
 
 

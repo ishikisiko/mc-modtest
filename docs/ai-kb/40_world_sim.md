@@ -257,7 +257,7 @@ record every event ever emitted, before pruning.
 ## Runtime wiring
 
 `WorldSimRuntime.register()` runs after the region runtime in
-`MyVillageMod`. At server start it takes the graph from
+`YuanxianMod`. At server start it takes the graph from
 `RegionRuntimeService.graph()`, loads the data, and either restores the saved
 ledger or, for a world with none (old worlds included), runs genesis once with
 the overworld seed, the configured tier, and the calendar's current days per
@@ -482,7 +482,7 @@ pins the param count per key.
 
 ## Tests
 
-Pure core (`src/test/java/com/example/myvillage/sim/`):
+Pure core (`src/test/java/com/example/yuanxian/sim/`):
 `WorldSimDeterminismTest` (identical bytes and events for the same inputs, a
 different seed differs, prehistory runs, a second days-per-year value is also
 deterministic, era dates), `WorldSimSaveLoadTest` (byte-identical round trip,
@@ -554,7 +554,7 @@ same change.
 ```bash
 /usr/bin/python3 tools/validate_world_sim.py
 /usr/bin/python3 -m unittest tools.tests.test_validate_world_sim tools.tests.test_world_sim_report
-flock /home/ubuntu/code/mc/.mc-heavy.lock ./gradlew test --tests 'com.example.myvillage.sim.*'
+flock /home/ubuntu/code/mc/.mc-heavy.lock ./gradlew test --tests 'com.example.yuanxian.sim.*'
 ```
 
 ## Headless evidence

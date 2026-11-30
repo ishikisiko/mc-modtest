@@ -272,7 +272,7 @@ class NpcValidationTest(unittest.TestCase):
                          MODULE.npc_look_files(NPC, "f_adept"))
 
     def test_contract_looks_equal_definitions_and_java(self) -> None:
-        java = (ROOT / "src/main/java/com/example/myvillage/entity/npc/CultivatorEntity.java").read_text(encoding="utf-8")
+        java = (ROOT / "src/main/java/com/example/yuanxian/entity/npc/CultivatorEntity.java").read_text(encoding="utf-8")
         self.assertEqual(LOOKS + [v["look"] for v in MODULE.npc_catalog(ROOT)["variants"]], MODULE.java_looks(java))
         self.assertIsNone(MODULE.java_looks("class Plain {}"))
         defined = {"default": "cultivator", "f_novice": "cultivator_f_novice", "f_adept": "cultivator_f_adept"}
@@ -378,8 +378,8 @@ class NpcValidationTest(unittest.TestCase):
                             for e in MODULE.check_npc_contract(without_walk, NPC, self.lang)))
 
     def test_state_names_the_synced_field_and_the_persisted_tag(self) -> None:
-        java = ROOT / "src/main/java/com/example/myvillage/entity/npc"
-        base, cls = "com.example.myvillage.entity.npc.NpcEntity", "com.example.myvillage.entity.npc.CultivatorEntity"
+        java = ROOT / "src/main/java/com/example/yuanxian/entity/npc"
+        base, cls = "com.example.yuanxian.entity.npc.NpcEntity", "com.example.yuanxian.entity.npc.CultivatorEntity"
         sources = {base: (java / "NpcEntity.java").read_text(encoding="utf-8"),
                    cls: (java / "CultivatorEntity.java").read_text(encoding="utf-8")}
         self.assertEqual([], MODULE.check_npc_state(self.contract, sources))
@@ -411,7 +411,7 @@ class SourceScanTest(unittest.TestCase):
             leak = root / "combat/Leak.java"
             clean.parent.mkdir(parents=True)
             clean.write_text("class Clean implements StaggerResistant {}\n", encoding="utf-8")
-            leak.write_text("import com.example.myvillage.entity.beast.BeastEntity;\n", encoding="utf-8")
+            leak.write_text("import com.example.yuanxian.entity.beast.BeastEntity;\n", encoding="utf-8")
             errors = MODULE.scan_sources([clean, leak], ["entity.beast", "BeastEntity", "demon_wolf"], root, "leak")
             self.assertEqual(["leak:combat/Leak.java:entity.beast", "leak:combat/Leak.java:BeastEntity"], errors)
 

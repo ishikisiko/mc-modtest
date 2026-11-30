@@ -1,5 +1,5 @@
 {
-  "credit": "MyVillage original procedural jian (tools/gen_qingfeng_sword_model.py)",
+  "credit": "Yuanxian original procedural jian (tools/gen_qingfeng_sword_model.py)",
   "texture_size": [64, 64],
   "textures": {"sword": "yuanxian:item/qingfeng_sword_model", "particle": "yuanxian:item/qingfeng_sword"},
   "elements": [

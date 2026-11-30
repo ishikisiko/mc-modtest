@@ -2,7 +2,7 @@ schema_version: 1
 
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
   java_version: 21
@@ -242,7 +242,7 @@ spawn:
     - "#minecraft:is_taiga"
   placement: no_restrictions
   heightmap: motion_blocking_no_leaves
-  predicate: com.example.myvillage.entity.SimpleFox#checkSpawnRules
+  predicate: com.example.yuanxian.entity.SimpleFox#checkSpawnRules
   predicate_semantics: Equivalent to Fox#checkFoxSpawnRules, exposed with SimpleFox-compatible generics.
   weight: 8
   min_group: 1
@@ -285,7 +285,7 @@ acceptance:
   human_verdict_status: accepted
 
 assumptions:
-  - 当前仓库基线为 Minecraft 1.21.1、NeoForge 21.1.233、Java 21，mod id 为 yuanxian，Java 包根为 com.example.myvillage。
+  - 当前仓库基线为 Minecraft 1.21.1、NeoForge 21.1.233、Java 21，mod id 为 yuanxian，Java 包根为 com.example.yuanxian。
   - SimpleFox 直接继承原版 Fox；除自定义 EntityType、后代类型保持为 simple_fox 所需的窄适配，以及固定贴图渲染外，不替换原版 AI、交互、战斗或状态逻辑。
   - 所有外观状态共用一张 48x32 橙色贴图；不添加雪狐、睡眠、发光或外观变体贴图。继承的 DATA_TYPE_ID 仅为原版数据和行为兼容保留，不选择贴图。
   - 空战利品指实体 loot table 没有 pools；狐狸继承的拾取物品和原版装备掉落语义不被本轮改写。

@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA = Path("src/main/java/com/example/myvillage")
+JAVA = Path("src/main/java/com/example/yuanxian")
 MEDITATION = JAVA / "cultivation/meditation"
 LANG = Path("src/main/resources/assets/yuanxian/lang")
 
@@ -320,7 +320,7 @@ class CultivationMeditationValidator:
         if "GLFW_KEY_G" in key_mappings:
             self.error(
                 JAVA / "client/cultivation/ClientCultivationKeyMappings.java",
-                "MyVillage must leave GuideME's default G hotkey unreserved",
+                "Yuanxian must leave GuideME's default G hotkey unreserved",
             )
         if "PacketDistributor.sendToServer" not in combined:
             self.error(JAVA / "client/cultivation", "client keys must send only the bounded intent")

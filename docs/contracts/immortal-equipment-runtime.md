@@ -35,7 +35,7 @@
 
 ## Java公共接口与所有权
 
-- 注册代理拥有 `com.example.myvillage.equipment.immortal.ImmortalEquipmentCatalogue`、`ImmortalArmorItem`、`ImmortalEquipmentContent` 及相关服务器数值类。
+- 注册代理拥有 `com.example.yuanxian.equipment.immortal.ImmortalEquipmentCatalogue`、`ImmortalArmorItem`、`ImmortalEquipmentContent` 及相关服务器数值类。
 - `ImmortalEquipmentCatalogue.armor()`返回`List<ArmorDefinition>`；record至少提供`id():ResourceLocation`、`setId():String`、`level():int`、`type():ArmorItem.Type`、`model():ResourceLocation`、`texture():ResourceLocation`。`ingots()`返回注册锭定义。
 - `ImmortalArmorItem.definition()`返回上述ArmorDefinition。`ImmortalEquipmentContent.register(IEventBus)`、`creative(CreativeModeTab.Output)`、`armorItems():ImmortalArmorItem[]`供集成调用。
 - 客户端代理拥有 `client/immortal/` 与公共纯数据 `equipment/immortal/ImmortalMeshData.java`。公共解析入口`ImmortalMeshData.parse(Reader)`，不能导入client类型。客户端注册入口可采用单独的CLIENT @Mod；仅父代理改中央入口。

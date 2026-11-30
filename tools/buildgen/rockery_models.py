@@ -857,9 +857,9 @@ def write_java_snippet(voxel_cache: Dict[str, List[List[bool]]],
 # Everything else (imports, class declaration, FACING/MOSS_LEVEL properties,
 # getShape/getCollisionShape/rotate/mirror, MossLevel enum) is preserved
 # verbatim. Keep this template in lock-step with the manual review contract.
-_ROCKERY_BLOCK_TEMPLATE = '''package com.example.myvillage.block;
+_ROCKERY_BLOCK_TEMPLATE = '''package com.example.yuanxian.block;
 
-import com.example.myvillage.item.ModItems;
+import com.example.yuanxian.item.ModItems;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

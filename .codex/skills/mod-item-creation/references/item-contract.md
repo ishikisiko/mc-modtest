@@ -44,7 +44,7 @@ and focused tests before code edits.
 For `plain_item`, use default `new Item.Properties()` unless the owner or
 contract explicitly sets max stack size, rarity, durability, food, or data
 components. The default max stack size is the vanilla item default. Add the
-creative-tab entry after the closest related MyVillage item, or append at the
+creative-tab entry after the closest related Yuanxian item, or append at the
 end when there is no related item.
 
 Do not infer recipe, tag, tooltip, right-click behavior, durability, or rarity
@@ -65,8 +65,8 @@ framework-level task completion unless the owner asks for in-game review.
 
 ## Default Paths
 
-- Java items: `src/main/java/com/example/myvillage/item/ModItems.java`
-- Java blocks: `src/main/java/com/example/myvillage/block/ModBlocks.java`
+- Java items: `src/main/java/com/example/yuanxian/item/ModItems.java`
+- Java blocks: `src/main/java/com/example/yuanxian/block/ModBlocks.java`
 - Item models: `src/main/resources/assets/yuanxian/models/item/<id>.json`
 - Item textures: `src/main/resources/assets/yuanxian/textures/item/<id>.png`
 - Blockstates: `src/main/resources/assets/yuanxian/blockstates/<id>.json`

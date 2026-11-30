@@ -356,7 +356,7 @@ class Evidence:
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--request',type=Path,required=True);args=p.parse_args()
     request=json.loads(args.request.read_text())
-    if request.get('provider')!='colab' or not str(ROOT).startswith('/content/') or os.environ.get('MYVILLAGE_REMOTE_PROVIDER')!='colab':
+    if request.get('provider')!='colab' or not str(ROOT).startswith('/content/') or os.environ.get('YUANXIAN_REMOTE_PROVIDER')!='colab':
         raise RuntimeError('Use the authorized isolated Colab checkout; no local game fallback')
     Evidence(args.out,request).run()
 

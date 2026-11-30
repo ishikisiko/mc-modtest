@@ -1376,7 +1376,7 @@ def render_preview_index(out_root: str, results: Sequence[RenderResult]) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MyVillage Preview Index</title>
+  <title>Yuanxian Preview Index</title>
   <style>
     :root {{
       color-scheme: dark;

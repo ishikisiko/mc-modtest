@@ -1,2 +1,2 @@
-"""Artifact-first GenOps orchestration helpers for MyVillage."""
+"""Artifact-first GenOps orchestration helpers for Yuanxian."""
 

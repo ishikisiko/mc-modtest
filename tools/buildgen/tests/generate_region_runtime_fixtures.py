@@ -6,7 +6,7 @@ this dumps the canonical region graph JSON produced by
 runtime computes from that graph (the eligible region with the lowest assigned
 tier, deterministic tie-break, translated to a world block by the placement
 transform). The JUnit parity test
-``src/test/java/com/example/myvillage/region/runtime/RegionRuntimeParityTest.java``
+``src/test/java/com/example/yuanxian/region/runtime/RegionRuntimeParityTest.java``
 reads these files and asserts the Java port of the generator reproduces every
 graph **byte-identically** and derives the same spawn binding.
 

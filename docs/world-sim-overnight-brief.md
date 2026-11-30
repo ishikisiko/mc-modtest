@@ -65,7 +65,7 @@ owner 原本的设想是"玩家附近的 NPC 用正常实体 AI，远处用简�
 
 ### 5.1 纯核心与运行时分开
 
-- **纯核心**（建议 `com.example.myvillage.sim`）：不 import 任何 `net.minecraft.*`。输入是世界种子、域图、规则数据、`daysPerYear`；输出是状态和事件。先例是 `region/runtime/RegionQueries.java` 和 `RegionTopologyGenerator.generate(seed, ruleset, catalog)`，它们同样是纯函数，可以直接用来按种子生成域图。
+- **纯核心**（建议 `com.example.yuanxian.sim`）：不 import 任何 `net.minecraft.*`。输入是世界种子、域图、规则数据、`daysPerYear`；输出是状态和事件。先例是 `region/runtime/RegionQueries.java` 和 `RegionTopologyGenerator.generate(seed, ruleset, catalog)`，它们同样是纯函数，可以直接用来按种子生成域图。
 - **运行时部分**：`SavedData` 存档、接日历、命令、山门和化身的具现。先例是 `CultivationCalendarSavedData` 和 `RegionRuntimeState`。
 
 分开的理由有两个：编年史报告要在没有游戏的情况下跑几百年；纯核心可以脱离 Gradle 用 `javac`/`java` 直接编译运行（只依赖 Gson），调平衡时不用每次等 Gradle 和抢锁。

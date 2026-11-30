@@ -447,7 +447,7 @@ def _json_display(display: dict) -> dict:
 
 def build_model_3d() -> dict:
     return {
-        "credit": "MyVillage original procedural jian (tools/gen_qingfeng_sword_model.py)",
+        "credit": "Yuanxian original procedural jian (tools/gen_qingfeng_sword_model.py)",
         "texture_size": [TEXTURE_SIZE, TEXTURE_SIZE],
         "textures": {"sword": TEXTURE_ID, "particle": ICON_TEXTURE_ID},
         "elements": build_elements(),

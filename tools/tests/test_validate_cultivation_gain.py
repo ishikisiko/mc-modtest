@@ -20,9 +20,9 @@ class CultivationGainValidationTest(unittest.TestCase):
 
     def build_fixture(self) -> None:
         paths = (
-            "src/main/java/com/example/myvillage/cultivation",
-            "src/main/java/com/example/myvillage/alchemy",
-            "src/main/java/com/example/myvillage/client/cultivation",
+            "src/main/java/com/example/yuanxian/cultivation",
+            "src/main/java/com/example/yuanxian/alchemy",
+            "src/main/java/com/example/yuanxian/client/cultivation",
             "src/main/resources/data/yuanxian/yuanxian/realm",
             "src/main/resources/assets/yuanxian/lang",
         )
@@ -43,7 +43,7 @@ class CultivationGainValidationTest(unittest.TestCase):
 
     def find_java(self, pattern: str) -> Path:
         regex = re.compile(pattern, re.IGNORECASE | re.DOTALL)
-        root = self.fixture_root / "src/main/java/com/example/myvillage/cultivation"
+        root = self.fixture_root / "src/main/java/com/example/yuanxian/cultivation"
         for path in sorted(root.rglob("*.java")):
             if regex.search(path.read_text(encoding="utf-8")):
                 return path
@@ -160,7 +160,7 @@ class CultivationGainValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "stability must remain locked until progress was already full")
 
     def mutate_medicine_source(self, relative, before, after):
-        path = self.fixture_root / "src/main/java/com/example/myvillage" / relative
+        path = self.fixture_root / "src/main/java/com/example/yuanxian" / relative
         source = path.read_text(encoding="utf-8")
         self.assertIn(before, source)
         path.write_text(source.replace(before, after, 1), encoding="utf-8")
@@ -233,7 +233,7 @@ class CultivationGainValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "restore every touched slot")
 
     def test_spirit_downgrade_removal_is_rejected(self) -> None:
-        root = self.fixture_root / "src/main/java/com/example/myvillage/cultivation"
+        root = self.fixture_root / "src/main/java/com/example/yuanxian/cultivation"
         changed = False
         for path in sorted(root.rglob("*.java")):
             text = path.read_text(encoding="utf-8")
@@ -276,7 +276,7 @@ class CultivationGainValidationTest(unittest.TestCase):
     def test_full_progress_no_cost_ui_removal_is_rejected(self) -> None:
         screen = (
             self.fixture_root
-            / "src/main/java/com/example/myvillage/client/cultivation/panel/MeditationPage.java"
+            / "src/main/java/com/example/yuanxian/client/cultivation/panel/MeditationPage.java"
         )
         text = screen.read_text(encoding="utf-8")
         self.assertIn("spiritCostValue", text)

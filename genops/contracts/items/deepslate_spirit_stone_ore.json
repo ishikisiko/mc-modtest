@@ -12,8 +12,8 @@
     "ordering": "append"
   },
   "java_registration": {
-    "owner_file": "src/main/java/com/example/myvillage/item/ModItems.java",
-    "block_owner_file": "src/main/java/com/example/myvillage/block/ModBlocks.java",
+    "owner_file": "src/main/java/com/example/yuanxian/item/ModItems.java",
+    "block_owner_file": "src/main/java/com/example/yuanxian/block/ModBlocks.java",
     "deferred_holder": "ModItems.DEEPSLATE_SPIRIT_STONE_ORE_ITEM",
     "properties": "new BlockItem(ModBlocks.DEEPSLATE_SPIRIT_STONE_ORE.get(), new Item.Properties())",
     "block_item_for": "yuanxian:deepslate_spirit_stone_ore"

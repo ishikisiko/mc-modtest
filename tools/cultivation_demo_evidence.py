@@ -102,7 +102,7 @@ class DemoEvidence:
         self.save()
 
     def verify_source(self):
-        if os.environ.get('MYVILLAGE_CLOUD_PROVIDER') != 'Colab' or not str(ROOT).startswith('/content/'):
+        if os.environ.get('YUANXIAN_CLOUD_PROVIDER') != 'Colab' or not str(ROOT).startswith('/content/'):
             raise RuntimeError('Run only inside the authorized Colab VM')
         manifest = json.loads((ROOT / 'source-manifest.json').read_text())
         hashes = json.loads((ROOT / 'source-files.json').read_text())

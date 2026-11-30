@@ -1,0 +1,453 @@
+package com.example.yuanxian.wilderness.landmark;
+
+import com.example.yuanxian.wilderness.WildernessRules;
+import com.example.yuanxian.wilderness.habitat.HabitatLayout;
+import com.example.yuanxian.worldplan.FieldBiomeLayout;
+import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.mine.StarterMineGeneration;
+import com.example.yuanxian.worldplan.roads.RoadLayout;
+import com.example.yuanxian.worldplan.roads.RoadRules;
+import com.example.yuanxian.worldplan.wonder.FieldEncounterSites;
+import com.example.yuanxian.worldplan.wonder.FoldedRidge;
+import com.example.yuanxian.worldplan.wonder.LotusMountain;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SplittableRandom;
+
+/** Optional sites are selected against the finished terrain and reservations without loading chunks. */
+public final class LandmarkLayout {
+    public record RoadPoint(String route,int x,int z,double station,String from,String to) {}
+    public record Site(String id,LandmarkRules.Form form,LandmarkRules.Layer layer,BlockPos origin,
+                       Rotation rotation,RoadPoint road,BlockPos target) {
+        public BlockPos block(BlockPos local) {
+            return origin.offset(transform(form,rotation,local.getX(),local.getY(),local.getZ()));
+        }
+        public BlockPos marker(String key) {
+            BlockPos pos=form.marker(key);
+            return pos==null?null:block(pos);
+        }
+        public BlockPos entrance() { return block(form.entry()); }
+        public int width() { return swapsAxes(rotation)?form.depth():form.width(); }
+        public int depth() { return swapsAxes(rotation)?form.width():form.depth(); }
+        public int maxX() { return origin.getX()+width()-1; }
+        public int maxZ() { return origin.getZ()+depth()-1; }
+        public int minY() { return origin.getY()+form.bottom()-5; }
+        public int maxY() { return origin.getY()+form.top()+2; }
+        public boolean contains(int x,int y,int z) {
+            return x>=origin.getX()&&x<=maxX()&&z>=origin.getZ()&&z<=maxZ()&&y>=minY()&&y<=maxY();
+        }
+    }
+
+    private final LandmarkRules rules;
+    private final List<Site> sites;
+    private final Map<String,String> shortfalls;
+    private final Map<Long,List<Site>> chunks;
+
+    private LandmarkLayout(LandmarkRules rules,List<Site> sites,Map<String,String> shortfalls) {
+        this.rules=rules;
+        this.sites=List.copyOf(sites);
+        this.shortfalls=java.util.Collections.unmodifiableMap(new LinkedHashMap<>(shortfalls));
+        Map<Long,List<Site>> byChunk=new HashMap<>();
+        for(Site site:sites) {
+            for(int x=site.origin().getX()>>4;x<=site.maxX()>>4;x++)
+                for(int z=site.origin().getZ()>>4;z<=site.maxZ()>>4;z++)
+                    byChunk.computeIfAbsent(ChunkPos.asLong(x,z),k->new ArrayList<>()).add(site);
+        }
+        byChunk.replaceAll((key,list)->List.copyOf(list));
+        chunks=Map.copyOf(byChunk);
+    }
+
+    public static LandmarkLayout empty(){return new LandmarkLayout(null,List.of(),Map.of());}
+    public LandmarkRules rules(){return rules;}
+    public List<Site> sites(){return sites;}
+    public Map<String,String> shortfalls(){return shortfalls;}
+    public List<Site> at(ChunkPos chunk){return chunks.getOrDefault(chunk.toLong(),List.of());}
+    public boolean reserved(int x,int y,int z){
+        return chunks.getOrDefault(ChunkPos.asLong(x>>4,z>>4),List.of()).stream().anyMatch(site->site.contains(x,y,z));
+    }
+    public boolean intersects(int x0,int y0,int z0,int x1,int y1,int z1) {
+        return sites.stream().anyMatch(site->site.origin().getX()<=x1&&site.maxX()>=x0
+            &&site.origin().getZ()<=z1&&site.maxZ()>=z0&&site.minY()<=y1&&site.maxY()>=y0);
+    }
+
+    public static LandmarkLayout plan(WorldPlan world,FieldBiomeLayout fields,RoadLayout roads,RoadRules roadRules,
+                                      StarterMineGeneration mines,HabitatLayout habitats,LotusMountain lotus,
+                                      FoldedRidge ridge,List<FieldEncounterSites.Site> encounters,int minY,int maxY) {
+        if(world.rules().landmarks==null||fields==null)return empty();
+        return new Planner(world,fields,roads,roadRules,mines,habitats,lotus,ridge,encounters,minY,maxY).plan();
+    }
+
+    static BlockPos transform(LandmarkRules.Form form,Rotation rotation,int x,int y,int z) {
+        return switch(rotation){
+            case NONE->new BlockPos(x,y,z);
+            case CLOCKWISE_90->new BlockPos(form.depth()-1-z,y,x);
+            case CLOCKWISE_180->new BlockPos(form.width()-1-x,y,form.depth()-1-z);
+            case COUNTERCLOCKWISE_90->new BlockPos(z,y,form.width()-1-x);
+        };
+    }
+
+    private static boolean swapsAxes(Rotation rotation) {
+        return rotation==Rotation.CLOCKWISE_90||rotation==Rotation.COUNTERCLOCKWISE_90;
+    }
+
+    private enum Reject { REGION,BIOME,WATER,SLOPE,ROAD,OWNED,SPACING }
+
+    private static final class Planner {
+        final WorldPlan world;
+        final FieldBiomeLayout fields;
+        final RoadLayout roads;
+        final RoadRules roadRules;
+        final StarterMineGeneration mines;
+        final HabitatLayout habitats;
+        final LotusMountain lotus;
+        final FoldedRidge ridge;
+        final List<FieldEncounterSites.Site> encounters;
+        final LandmarkRules rules;
+        final List<Site> found=new ArrayList<>();
+        final Map<String,String> shortfalls=new LinkedHashMap<>();
+        final Map<String,List<BlockPos>> anchors=new HashMap<>();
+        final Map<String,List<RoadPoint>> regionRoads=new HashMap<>();
+        final Map<String,List<BridgeCandidate>> crossings=new HashMap<>();
+        final RoadGrid grid;
+        final int minY,maxY;
+        final int roadTarget;
+
+        Planner(WorldPlan world,FieldBiomeLayout fields,RoadLayout roads,RoadRules roadRules,
+                StarterMineGeneration mines,HabitatLayout habitats,LotusMountain lotus,FoldedRidge ridge,
+                List<FieldEncounterSites.Site> encounters,int minY,int maxY) {
+            this.world=world;this.fields=fields;this.roads=roads;this.roadRules=roadRules;this.mines=mines;
+            this.habitats=habitats;this.lotus=lotus;this.ridge=ridge;this.encounters=encounters;
+            this.rules=world.rules().landmarks;this.minY=minY;this.maxY=maxY;
+            roadTarget=rules.budget(world.rules().coreRadius).base().values().stream().mapToInt(i->i).sum()
+                *rules.terrain("base_road_percent")/100;
+            grid=new RoadGrid(roads,rules.terrain("road_sample_step"));
+            for(var point:grid.points) {
+                String region=world.coreRegionAt(point.x(),point.z()).map(WorldPlan.Region::id).orElse("");
+                if(!region.isEmpty())regionRoads.computeIfAbsent(region,k->new ArrayList<>()).add(point);
+            }
+            for(var site:fields.provincialSites())
+                anchors.computeIfAbsent(site.profile().biome(),k->new ArrayList<>()).add(new BlockPos(site.x(),site.base(),site.z()));
+            for(var site:encounters)
+                anchors.computeIfAbsent(site.domain().biome(),k->new ArrayList<>()).add(site.home());
+        }
+
+        LandmarkLayout plan() {
+            var budget=rules.budget(world.rules().coreRadius);
+            // Find an example of each form before allocating its repeat slots.
+            for(var layer:LandmarkRules.Layer.values()) {
+                var slots=budget.slots(layer);
+                int rounds=slots.values().stream().mapToInt(i->i).max().orElse(0);
+                for(int round=0;round<rounds;round++)for(var form:rules.forms.values()) {
+                    if(slots.getOrDefault(form.id(),0)>round)choose(form,layer,round);
+                }
+            }
+            if(!shortfalls.isEmpty())org.slf4j.LoggerFactory.getLogger(LandmarkLayout.class)
+                .warn("野外结构落点缺位，seed={}，实际 {} 处，缺位={}",world.seed(),found.size(),shortfalls);
+            return new LandmarkLayout(rules,found,shortfalls);
+        }
+
+        void choose(LandmarkRules.Form form,LandmarkRules.Layer layer,int slot) {
+            String id=form.id()+"_"+layer.name().toLowerCase(java.util.Locale.ROOT)+"_"+slot;
+            var seed=WildernessRules.mix(world.seed()^WildernessRules.mix(id.hashCode()));
+            var random=new SplittableRandom(seed);
+            List<BlockPos> sites=anchors.getOrDefault(form.biome(),List.of());
+            if(sites.isEmpty()) {
+                shortfalls.put(id,"对应群系未选出合适地块");
+                return;
+            }
+            boolean coast=form.terrain()==LandmarkRules.Terrain.SHORE||form.terrain()==LandmarkRules.Terrain.BRIDGE;
+            int attempts=rules.terrain(coast?"water_attempts_per_slot":"attempts_per_slot"),radius=rules.terrain("survey_radius");
+            List<RoadPoint> routePoints=regionRoads.getOrDefault(form.region(),List.of());
+            boolean seekRoad=layer==LandmarkRules.Layer.BASE&&!coast&&!routePoints.isEmpty()
+                &&found.stream().filter(s->s.road()!=null).count()<roadTarget;
+            var rejected=new EnumMap<Reject,Integer>(Reject.class);
+            if(form.terrain()==LandmarkRules.Terrain.BRIDGE){
+                var points=new ArrayList<>(crossings.computeIfAbsent(form.id(),unused->surveyCrossings(form,sites)));
+                java.util.Collections.shuffle(points,new java.util.Random(seed));
+                for(var point:points){
+                    Stat fit=fit(id,form,layer,point.rotation(),point.x(),point.z(),rejected);
+                    if(fit!=null){found.add(fit.site());return;}
+                }
+            }
+            Stat best=null;
+            var survey=layer==LandmarkRules.Layer.BASE&&slot==0?rules.survey(form.id(),world.seed(),world.rules().coreRadius):null;
+            if(survey!=null) {
+                for(int ring=0;ring<=survey.radius();ring+=2)for(int dx=-ring;dx<=ring;dx+=2)for(int dz=-ring;dz<=ring;dz+=2) {
+                    if(Math.max(Math.abs(dx),Math.abs(dz))!=ring)continue;
+                    for(var rotation:Rotation.values()){
+                        Stat fit=fit(id,form,layer,rotation,survey.x()+dx,survey.z()+dz,rejected);
+                        if(fit!=null){found.add(fit.site());return;}
+                    }
+                }
+            }
+            for(int n=0;n<attempts;n++) {
+                boolean near=seekRoad&&n%3!=2;
+                var rotation=Rotation.values()[random.nextInt(4)];
+                int x,z;
+                if(near) {
+                    var route=routePoints.get(random.nextInt(routePoints.size()));
+                    int offset=random.nextInt(rules.terrain("road_site_min"),rules.terrain("road_site_max")+1);
+                    double angle=random.nextDouble(Math.PI*2);
+                    x=route.x()+(int)Math.round(Math.cos(angle)*offset);
+                    z=route.z()+(int)Math.round(Math.sin(angle)*offset);
+                } else {
+                    var anchor=sites.get(n%sites.size());
+                    double angle=random.nextDouble(Math.PI*2),range=Math.sqrt(random.nextDouble())*radius;
+                    x=anchor.getX()+(int)Math.round(Math.cos(angle)*range);
+                    z=anchor.getZ()+(int)Math.round(Math.sin(angle)*range);
+                }
+                Stat fit=fit(id,form,layer,rotation,x,z,rejected);
+                if(fit!=null&&(best==null||fit.score()>best.score()))best=fit;
+                if(best!=null&&(!seekRoad||best.score()>=12||n>=attempts/3))break;
+            }
+            if(best==null)shortfalls.put(id,"候选耗尽 "+rejected);
+            else found.add(best.site());
+        }
+
+        private record Stat(Site site,int score) {}
+        private record BridgeCandidate(int x,int z,Rotation rotation) {}
+
+        private List<BridgeCandidate> surveyCrossings(LandmarkRules.Form form,List<BlockPos> anchors) {
+            int step=rules.terrain("bridge_survey_step"),radius=rules.terrain("survey_radius");
+            int halfSpan=form.depth()/2;
+            var result=new ArrayList<BridgeCandidate>();
+            for(var anchor:anchors)for(int dx=-radius;dx<=radius;dx+=step)for(int dz=-radius;dz<=radius;dz+=step){
+                if(rangeSquared(dx,dz)>square(radius))continue;
+                int x=anchor.getX()+dx,z=anchor.getZ()+dz;
+                var center=fields.surface(x,z);
+                if(!wet(center)||!isBiome(center,form.biome()))continue;
+                for(var rotation:List.of(Rotation.NONE,Rotation.CLOCKWISE_90)){
+                    boolean acrossX=swapsAxes(rotation);
+                    var first=fields.surface(x-(acrossX?halfSpan:0),z-(acrossX?0:halfSpan));
+                    var other=fields.surface(x+(acrossX?halfSpan:0),z+(acrossX?0:halfSpan));
+                    if(wet(first)||wet(other)||Math.abs(first.height()-other.height())>2)continue;
+                    result.add(new BridgeCandidate(x-(acrossX?halfSpan:form.width()/2),
+                        z-(acrossX?form.width()/2:halfSpan),rotation));
+                }
+            }
+            return List.copyOf(result);
+        }
+
+        Stat fit(String id,LandmarkRules.Form form,LandmarkRules.Layer layer,Rotation rotation,int x,int z,
+                 Map<Reject,Integer> rejected) {
+            int width=swapsAxes(rotation)?form.depth():form.width(),depth=swapsAxes(rotation)?form.width():form.depth();
+            int xx=x+width-1,zz=z+depth-1,cx=x+width/2,cz=z+depth/2;
+            var entry=transform(form,rotation,form.entry().getX(),0,form.entry().getZ()).offset(x,0,z);
+            if(!inRegion(form.region(),cx,cz)||!inRegion(form.region(),entry.getX(),entry.getZ()))
+                return reject(rejected,Reject.REGION);
+            var center=fields.surface(cx,cz);
+            var shore=fields.surface(entry.getX(),entry.getZ());
+            boolean nativeBiome=isBiome(center,form.biome())||isBiome(shore,form.biome());
+            boolean roadside=layer==LandmarkRules.Layer.BASE&&rules.canUseRoadside(form);
+            if(!nativeBiome&&!roadside)return reject(rejected,Reject.BIOME);
+            int wildDistance=rules.terrain("wild_road_min")+rules.terrain("road_sample_step");
+            var road=grid.nearest(entry.getX(),entry.getZ(),wildDistance);
+            int nearMin=rules.terrain("road_site_min"),nearMax=rules.terrain("road_site_max");
+            int roadDistance=road==null?Integer.MAX_VALUE:
+                (int)Math.round(Math.sqrt(rangeSquared(road.x()-entry.getX(),road.z()-entry.getZ())));
+            if(roadDistance<nearMin||layer==LandmarkRules.Layer.WILD&&roadDistance<wildDistance)
+                return reject(rejected,Reject.ROAD);
+            var link=roadDistance<=nearMax&&form.terrain()!=LandmarkRules.Terrain.SUBMERGED
+                &&walkableApproach(entry,road)?road:null;
+            if(!nativeBiome&&link==null)return reject(rejected,Reject.BIOME);
+            int margin=rules.terrain("reservation_margin");
+            if(world.intersectsCity(x-margin,z-margin,xx+margin,zz+margin)
+                ||world.intersectsSects(x-margin,z-margin,xx+margin,zz+margin)
+                ||world.intersectsSettlements(x-margin,z-margin,xx+margin,zz+margin)
+                ||lotus!=null&&lotus.intersects(x-margin,z-margin,xx+margin,zz+margin)
+                ||ridge!=null&&ridge.intersects(x-margin,z-margin,xx+margin,zz+margin)
+                ||encounters.stream().anyMatch(s->s.bounds().intersects(x-margin,z-margin,xx+margin,zz+margin)))
+                return reject(rejected,Reject.OWNED);
+            int minimum=rules.terrain("minimum_spacing"),same=rules.repeatSpacing(form);
+            if(found.stream().anyMatch(s->rangeSquared(s.origin().getX()+s.width()/2-cx,s.origin().getZ()+s.depth()/2-cz)
+                        <square(s.form().id().equals(form.id())?same:minimum)))
+                return reject(rejected,Reject.SPACING);
+            int y=shore.height()-form.surfaceAt(form.entry().getX(),form.entry().getZ());
+            switch(form.terrain()){
+                case LAND -> { if(wet(shore)||wet(center))return reject(rejected,Reject.WATER); }
+                case SUBMERGED -> {
+                    y=center.liquidY()-1;
+                    if(!wet(center)||center.lava()||center.height()>y-2||center.height()<y-8)
+                        return reject(rejected,Reject.WATER);
+                }
+                case SHORE -> {
+                    var pos=form.marker("raft");
+                    var water=pos==null?center:atColumn(form,rotation,x,z,pos);
+                    if(!wet(water)||water.lava()||wet(shore)||Math.abs(water.liquidY()-shore.height())>2)
+                        return reject(rejected,Reject.WATER);
+                    y=water.liquidY();
+                }
+                case BRIDGE -> {
+                    var farEnd=new BlockPos(form.width()/2,0,0);
+                    var far=atColumn(form,rotation,x,z,farEnd);
+                    y=Math.max(center.liquidY(),Math.min(shore.height(),far.height()));
+                    var nearBank=atColumn(form,rotation,x,z,form.entry().south());
+                    var farBank=atColumn(form,rotation,x,z,farEnd.north());
+                    if(!joinsDeck(shore,y)||!joinsDeck(far,y)||!wet(center)||center.lava()
+                        ||!joinsDeck(nearBank,y)||!joinsDeck(farBank,y))
+                        return reject(rejected,Reject.WATER);
+                }
+                case LIFT -> {
+                    var lowEntry=form.marker("lower_entry");
+                    var highEntry=form.marker("upper_entry");
+                    var low=atColumn(form,rotation,x,z,lowEntry);
+                    var high=atColumn(form,rotation,x,z,highEntry);
+                    y=low.height();
+                    int rise=highEntry.getY()-lowEntry.getY();
+                    var lowApproach=atColumn(form,rotation,x,z,lowEntry.east());
+                    var highApproach=atColumn(form,rotation,x,z,highEntry.west(2));
+                    if(wet(low)||wet(high)||Math.abs(high.height()-y-rise)>rules.terrain("maximum_terrain_cut")
+                        ||!joinsDeck(lowApproach,y)||!joinsDeck(highApproach,y+rise))
+                        return reject(rejected,Reject.SLOPE);
+                }
+            }
+            double nearestStop=link==null?Double.POSITIVE_INFINITY:found.stream()
+                .filter(s->s.road()!=null&&s.road().route().equals(link.route()))
+                .mapToDouble(s->Math.abs(s.road().station()-link.station())).min().orElse(Double.POSITIVE_INFINITY);
+            if(nearestStop<rules.terrain("road_step_min"))return reject(rejected,Reject.SPACING);
+            var temp=new Site(id,form,layer,new BlockPos(x,y,z),rotation,link,null);
+            if(temp.minY()<minY||temp.maxY()>=maxY||roads.intersects(world,roadRules,x,temp.minY(),z,xx,temp.maxY(),zz)
+                ||mines.intersects(x,temp.minY(),z,xx,temp.maxY(),zz)
+                ||habitats.sites().stream().anyMatch(s->s.x()+habitats.rules().integer("site_radius")+margin>=x
+                    &&s.x()-habitats.rules().integer("site_radius")-margin<=xx
+                    &&s.z()+habitats.rules().integer("site_radius")+margin>=z
+                    &&s.z()-habitats.rules().integer("site_radius")-margin<=zz))
+                return reject(rejected,Reject.OWNED);
+            if(!fitsGround(temp))return reject(rejected,Reject.SLOPE);
+            if(form.marker("raft")!=null&&!raftWater(temp))return reject(rejected,Reject.WATER);
+            BlockPos target=form.id().equals("shell_beacon")?beaconTarget(cx,cz):null;
+            if(form.id().equals("shell_beacon")&&target==null)return reject(rejected,Reject.WATER);
+            int score=link==null?4:nearestStop<=rules.terrain("road_step_target")||!Double.isFinite(nearestStop)?12:8;
+            return new Stat(new Site(id,form,layer,temp.origin(),rotation,link,target),score);
+        }
+
+        private boolean joinsDeck(FieldBiomeLayout.Column column,int height) {
+            return !wet(column)&&!column.lava()&&Math.abs(column.height()-height)<=1;
+        }
+
+        private boolean walkableApproach(BlockPos entry,RoadPoint road) {
+            int x=entry.getX(),z=entry.getZ();
+            int dx=Math.abs(road.x()-x),dz=Math.abs(road.z()-z);
+            int sx=Integer.signum(road.x()-x),sz=Integer.signum(road.z()-z);
+            int progressX=0,progressZ=0,previous=fields.height(x,z);
+            while(progressX<dx||progressZ<dz){
+                if((2*progressX+1)*dz<(2*progressZ+1)*dx){
+                    x+=sx;progressX++;
+                }else{
+                    z+=sz;progressZ++;
+                }
+                var roadCell=roads.at(x,z);
+                if(roadCell!=null)return Math.abs(Math.floorDiv(roadCell.feet2(),2)-previous)<=1;
+                var col=fields.surface(x,z);
+                if(wet(col)||col.lava()||Math.abs(col.height()-previous)>1)return false;
+                previous=col.height();
+            }
+            return false;
+        }
+
+        private boolean fitsGround(Site site) {
+            var form=site.form();
+            var mode=form.terrain();
+            int fill=rules.terrain("maximum_foundation_depth"),cut=rules.terrain("maximum_terrain_cut");
+            if(mode==LandmarkRules.Terrain.LIFT)return liftClear(site,cut);
+            for(int x=1;x<form.width();x+=3)for(int z=1;z<form.depth();z+=3) {
+                var pos=site.block(new BlockPos(x,0,z));var col=fields.surface(pos.getX(),pos.getZ());
+                if(col.lava())return false;
+                int delta=col.height()-site.origin().getY()-form.surfaceAt(x,z);
+                if(mode==LandmarkRules.Terrain.SUBMERGED) {
+                    if(!wet(col)||delta>cut||delta< -fill-2)return false;
+                } else if(mode==LandmarkRules.Terrain.LAND&& (delta>cut||delta< -fill))return false;
+                else if(mode!=LandmarkRules.Terrain.LAND&& (delta>cut+1||delta< -fill-4))return false;
+            }
+            return true;
+        }
+
+        private boolean raftWater(Site site) {
+            BlockPos center=site.marker("raft");
+            for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
+                var column=fields.surface(center.getX()+dx,center.getZ()+dz);
+                if(!wet(column)||column.lava()||column.liquidY()!=center.getY())return false;
+            }
+            return true;
+        }
+
+        private boolean liftClear(Site site,int cut) {
+            var lower=site.marker("lift_low_center");
+            var upper=site.marker("lift_high_center");
+            int rise=upper.getY()-lower.getY();
+            for(int i=0;i<=rise;i++){
+                int x=lower.getX()+(int)Math.round((upper.getX()-lower.getX())*(double)i/rise);
+                int z=lower.getZ()+(int)Math.round((upper.getZ()-lower.getZ())*(double)i/rise);
+                for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
+                    if(fields.height(x+dx,z+dz)>lower.getY()+i+cut)return false;
+            }
+            return true;
+        }
+
+        private BlockPos beaconTarget(int x,int z) {
+            int distance=rules.interaction("beacon_shore_distance");
+            for(int n=8;n<=distance;n+=8)for(int i=0;i<12;i++){
+                double angle=i*Math.PI/6;
+                int px=x+(int)Math.round(n*Math.cos(angle)),pz=z+(int)Math.round(n*Math.sin(angle));
+                var col=fields.surface(px,pz);
+                if(wet(col)||col.lava())continue;
+                var edge=fields.surface(px+(int)Math.round(5*Math.cos(angle)),pz+(int)Math.round(5*Math.sin(angle)));
+                if(wet(edge)&&!edge.lava()&&col.height()<=edge.liquidY()+3)return new BlockPos(px,col.height(),pz);
+            }
+            return null;
+        }
+
+        private boolean inRegion(String region,int x,int z) {
+            return world.coreRegionAt(x,z).map(WorldPlan.Region::id).filter(region::equals).isPresent();
+        }
+        private FieldBiomeLayout.Column atColumn(LandmarkRules.Form form,Rotation rotation,int x,int z,BlockPos anchor) {
+            BlockPos pos=transform(form,rotation,anchor.getX(),0,anchor.getZ());
+            return fields.surface(x+pos.getX(),z+pos.getZ());
+        }
+    }
+
+    private static boolean wet(FieldBiomeLayout.Column col){return col.height()<col.liquidY();}
+    private static boolean isBiome(FieldBiomeLayout.Column col,String id){return id.equals(col.biome());}
+    private static long square(int a){return (long)a*a;}
+    private static long rangeSquared(int x,int z){return square(x)+square(z);}
+    private static <T> T reject(Map<Reject,Integer> rejects,Reject why){rejects.merge(why,1,Integer::sum);return null;}
+
+    private static final class RoadGrid {
+        final List<RoadPoint> points=new ArrayList<>();
+        final Map<Long,List<RoadPoint>> indexed=new HashMap<>();
+        RoadGrid(RoadLayout roads,int step) {
+            for(var line:roads.routes()) {
+                var path=line.points();
+                double station=0,previous=-step;
+                for(int i=0;i<path.size();i++){
+                    var point=path.get(i);
+                    if(i>0)station+=Math.hypot(point.x()-path.get(i-1).x(),point.z()-path.get(i-1).z());
+                    if(station-previous<step&&i!=path.size()-1)continue;
+                    previous=station;
+                    var anchor=new RoadPoint(line.id(),point.x(),point.z(),station,line.from,line.to);
+                    points.add(anchor);
+                    indexed.computeIfAbsent(ChunkPos.asLong(point.x()>>7,point.z()>>7),k->new ArrayList<>()).add(anchor);
+                }
+            }
+        }
+        RoadPoint nearest(int x,int z,int radius) {
+            RoadPoint best=null;long distance=square(radius)+1;
+            for(int sx=(x-radius)>>7;sx<=(x+radius)>>7;sx++)
+                for(int sz=(z-radius)>>7;sz<=(z+radius)>>7;sz++)
+                    for(var p:indexed.getOrDefault(ChunkPos.asLong(sx,sz),List.of())) {
+                        long d=rangeSquared(p.x()-x,p.z()-z);
+                        if(d<distance){distance=d;best=p;}
+                    }
+            return best;
+        }
+    }
+}

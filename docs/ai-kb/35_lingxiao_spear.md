@@ -263,7 +263,7 @@ pinned to the Java by `src/test/resources/first_person_preview_parity.json`:
 `.venv-preview/bin/python`) both check it, for both weapons, every move, key
 ticks plus every 2.5 ticks, and both main arms. A solver, rig, or contract
 change rewrites it with `./gradlew test --tests
-com.example.myvillage.client.combat.FirstPersonPreviewParityTest
+com.example.yuanxian.client.combat.FirstPersonPreviewParityTest
 -PupdatePreviewParity`, and the Python port must then pass. When the golden
 was first written the port matched the Java within its rounding (5e-5 block).
 The arm mesh, trail, and rasteriser are checked only against in-game stills.

@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
 data_sources:
@@ -16,8 +16,8 @@ entity:
     zh_cn: 邪修
     en_us: 邪修
   kind: npc
-  base_class: com.example.myvillage.entity.npc.NpcEntity
-  java_class: com.example.myvillage.entity.npc.EvilCultivatorEntity
+  base_class: com.example.yuanxian.entity.npc.NpcEntity
+  java_class: com.example.yuanxian.entity.npc.EvilCultivatorEntity
   mob_category: monster
   temperament: hostile
 physical:
@@ -48,26 +48,26 @@ state:
   synced:
     - id: combat_action
       type: compound_tag
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_COMBAT
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_COMBAT
     - id: ledger_person_id
       type: int
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LEDGER_PERSON
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LEDGER_PERSON
     - id: look
       type: string
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LOOK
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LOOK
     - id: ledger_role
       type: string
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LEDGER_ROLE
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LEDGER_ROLE
     - id: colours
       type: int
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_COLOURS
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_COLOURS
     - id: prodigy
       type: boolean
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_PRODIGY
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_PRODIGY
   persisted:
     - id: yuanxian:evil_cultivator_birth
       type: compound_tag
-      source: com.example.myvillage.entity.npc.EvilCultivatorEntity#BIRTH
+      source: com.example.yuanxian.entity.npc.EvilCultivatorEntity#BIRTH
   identity_source: NpcCultivationRuntime
   learned_source: NpcSkillRuntime
   regional_birth_source: EvilCultivatorEntity

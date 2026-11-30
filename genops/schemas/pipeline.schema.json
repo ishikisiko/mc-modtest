@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/genops/pipeline.schema.json",
+  "$id": "https://yuanxian.local/genops/pipeline.schema.json",
   "title": "GenOps Pipeline",
   "type": "object",
   "required": ["id", "tasks"],

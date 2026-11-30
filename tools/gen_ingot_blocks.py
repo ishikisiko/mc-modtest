@@ -34,7 +34,7 @@ def encoded(value):
 
 
 def registered_ingots(root):
-    source = (root / "src/main/java/com/example/myvillage/item/ModItems.java").read_text(encoding="utf-8")
+    source = (root / "src/main/java/com/example/yuanxian/item/ModItems.java").read_text(encoding="utf-8")
     direct = re.findall(r'ITEMS\.register(?:Item|SimpleItem)\(\s*"([a-z0-9_]+_ingot)"', source)
     generated = [entry["ingot"]["id"].removeprefix(NAMESPACE)
                  for entry in read(root / DATA / "immortal_equipment/catalogue.json")["sets"]]

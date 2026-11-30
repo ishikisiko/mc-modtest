@@ -76,7 +76,7 @@ PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
 PAL's official docs warn that NeoForge factory registration must be called
 inside `FMLClientSetupEvent#enqueueWork`. Factory priority controls conflicts:
 low values are idle-style layers, `1000` is cosmetic, and `1500+` is intended
-for important gameplay animation. MyVillage therefore reserves `1600` for the
+for important gameplay animation. Yuanxian therefore reserves `1600` for the
 sword-combat layer.
 
 Retrieve and control one player's layer:
@@ -101,7 +101,7 @@ Relevant transition APIs are:
 - `forceAnimationReset()`
 
 The controller is created for each client-side `AbstractClientPlayer`, so the
-same layer supports the local player and tracked remote players. MyVillage's
+same layer supports the local player and tracked remote players. Yuanxian's
 server broadcasts decide remote playback; PAL itself is not the combat network
 protocol.
 
@@ -129,7 +129,7 @@ The universal loader accepts:
 - Blender JSON supported by PAL;
 - legacy player-animator format.
 
-MyVillage authors original Blockbench/Bedrock-style JSON. It does not copy PAL
+Yuanxian authors original Blockbench/Bedrock-style JSON. It does not copy PAL
 test animations or assets from Epic Fight, Better Combat, PlayerAnimator, or
 another mod.
 
@@ -461,10 +461,10 @@ listed mixins under the `client` array and none under common `mixins`. Its
 NeoForge entry point nevertheless has method signatures using NeoForge client
 events. That makes a real dedicated-server startup mandatory.
 
-MyVillage's side rule is stricter:
+Yuanxian's side rule is stricter:
 
 ```text
-com.example.myvillage.client.combat/**
+com.example.yuanxian.client.combat/**
 ```
 
 is the only intended PAL import owner. Common item, attachment, payload,
@@ -475,12 +475,12 @@ without resolving PAL or `net.minecraft.client` types.
 
 The first integration resolves the exact root jar as a local file dependency.
 Missing-file configuration must fail with a clear message naming the expected
-file. MyVillage also declares the inspected required mod dependency in
+file. Yuanxian also declares the inspected required mod dependency in
 `neoforge.mods.toml`.
 
 Do not:
 
-- shade PAL into the MyVillage jar;
+- shade PAL into the Yuanxian jar;
 - unpack or copy its classes;
 - silently fetch or substitute another PAL version;
 - commit the third-party binary without a separate repository-owner decision.
@@ -492,7 +492,7 @@ vendoring policy. The current jar stays untracked. A later explicit decision
 may use the official Redlance Maven coordinate or vendor the jar with its
 notice.
 
-## Current MyVillage Integration Map
+## Current Yuanxian Integration Map
 
 - Items and `yuanxian:main`: `ModItems`.
 - Client keys: `ClientCultivationKeyMappings` uses configurable `KeyMapping`
@@ -642,7 +642,7 @@ Gate A result: `pass`.
 The exact jar compiled; the physical client registered the priority-1600 layer,
 loaded the authored smoke resource, accepted play and fade transition, stopped
 an active trigger, and restored the normal pose. The bounded dedicated server
-reached ready state and stopped cleanly with PAL present. No PAL/MyVillage
+reached ready state and stopped cleanly with PAL present. No PAL/Yuanxian
 client-only linkage or mixin failure was observed. The client host lacked an
 OpenAL device and existing plaque blockstate warnings remained, neither of which
 was a PAL failure.

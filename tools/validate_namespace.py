@@ -1,4 +1,4 @@
-"""核对源仙资源命名空间与客户端模型引用，支持源目录或最终JAR。"""
+"""核对源仙资源命名空间、Java 包和模型引用，支持源目录或最终 JAR。"""
 from pathlib import Path
 import argparse,base64,gzip,json,re,sys,tempfile,zipfile
 ROOT=Path(__file__).resolve().parents[1]
@@ -6,6 +6,7 @@ sys.path.insert(0,str(ROOT))
 from tools.runtime_resources.read import DirectoryResources
 OLD='myvillage';NEW='yuanxian'
 LEGACY=[b'myvillage:',b'assets/myvillage/',b'data/myvillage/',b'myvillage_packed',b'subtitles.myvillage.',b'plugin_myvillage.']
+OLD_JAVA=(f'com.example.{OLD}'.encode(),f'com/example/{OLD}'.encode(),b'MyVillageMod',b'MyVillageClient')
 
 def inspect(root):
  reader=DirectoryResources(root);names={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and not p.name.endswith('.class')};names.update(reader.entries)
@@ -14,6 +15,7 @@ def inspect(root):
   if (name,message) not in seen:errors.append({'resource':name,'error':message});seen.add((name,message))
  def old_bytes(name,raw):
   if any(token in raw for token in LEGACY):fail(name,'仍含旧资源ID或资源路径')
+  if any(token in raw for token in OLD_JAVA):fail(name,'仍引用旧 Java 包或入口类')
  def nested(name,obj,depth=0):
   if depth>32:raise ValueError('JSON递归深度超过32')
   if isinstance(obj,dict):
@@ -21,7 +23,8 @@ def inspect(root):
   elif isinstance(obj,list):
    for value in obj:nested(name,value,depth+1)
   elif isinstance(obj,str):
-   if not obj.startswith(('com.example.myvillage','com/example/myvillage')) and re.search(r'(^|[.:/_-])myvillage([.:/_-]|$)',obj):fail(name,'仍含旧资源ID或资源路径')
+   if any(token in obj.encode() for token in OLD_JAVA):fail(name,'仍引用旧 Java 包或入口类')
+   elif re.search(r'(^|[.:/_-])myvillage([.:/_-]|$)',obj):fail(name,'仍含旧资源ID或资源路径')
    if len(obj)<=40:return
    encoded=obj[5:] if obj.startswith('gzip:') else obj
    try:raw=base64.b64decode(encoded,validate=True)
@@ -76,16 +79,26 @@ def inspect(root):
    if name.startswith('assets/'+NEW+'/') and any(part in name for part in ['/models/','/blockstates/']):counts['models']+=1;asset_model_refs(name,obj)
  return {'status':'passed' if not errors else 'failed','counts':counts,'errors':errors}
 
+def inspect_jar(path):
+ with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(path) as jar:
+  root=Path(folder)
+  classes=[]
+  for entry in jar.infolist():
+   if entry.is_dir():continue
+   if entry.filename.endswith('.class'):classes.append(entry)
+   else:jar.extract(entry,root)
+  report=inspect(root)
+  report['counts']['classes']=len(classes)
+  for entry in classes:
+   name,raw=entry.filename.encode(),jar.read(entry)
+   if any(token in name or token in raw for token in OLD_JAVA):
+    report['errors'].append({'resource':entry.filename,'error':'字节码仍引用旧 Java 包或入口类'})
+  if report['errors']:report['status']='failed'
+  return report
+
 def main():
  parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--root',type=Path,default=ROOT/'src/main/resources');parser.add_argument('--jar',type=Path);parser.add_argument('--out',type=Path);args=parser.parse_args()
- if args.jar:
-  with tempfile.TemporaryDirectory() as folder:
-   root=Path(folder)
-   with zipfile.ZipFile(args.jar) as jar:
-    for name in jar.namelist():
-     if not name.endswith(('/','.class')):jar.extract(name,root)
-   report=inspect(root)
- else:report=inspect(args.root)
+ report=inspect_jar(args.jar) if args.jar else inspect(args.root)
  if args.out:args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
  print(json.dumps({'status':report['status'],'counts':report['counts'],'errors':len(report['errors']),'examples':report['errors'][:12]},ensure_ascii=False));raise SystemExit(0 if report['status']=='passed' else 1)
 if __name__=='__main__':main()

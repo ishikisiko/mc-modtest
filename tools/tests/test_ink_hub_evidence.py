@@ -38,7 +38,7 @@ class InkHubEvidenceTests(unittest.TestCase):
     def test_preset_is_scoped_to_panel_and_binding_rules(self):
         build=commands_for('ink-hub-build')
         self.assertEqual(build,commands_for('ink-hub')[:-1])
-        self.assertIn('com.example.myvillage.client.cultivation.panel.*',build[2])
+        self.assertIn('com.example.yuanxian.client.cultivation.panel.*',build[2])
         self.assertNotIn('generateWorldPlanAssets',build[2])
         self.assertEqual(['python3','tools/ink_hub_evidence.py'],commands_for('ink-hub')[-1])
         self.assertNotIn('test',commands_for('ink-hub-play')[0])

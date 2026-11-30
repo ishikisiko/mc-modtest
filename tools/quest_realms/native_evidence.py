@@ -257,7 +257,7 @@ class Evidence:
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--reuse-bootstrap',type=Path);p.add_argument('--bootstrap-archive',type=Path);a=p.parse_args()
-    if not str(ROOT).startswith('/content/') or os.environ.get('MYVILLAGE_REMOTE_PROVIDER')!='colab':raise RuntimeError('原生游戏检查只允许在授权Colab工作区运行')
+    if not str(ROOT).startswith('/content/') or os.environ.get('YUANXIAN_REMOTE_PROVIDER')!='colab':raise RuntimeError('原生游戏检查只允许在授权Colab工作区运行')
     Evidence(a.out,a.reuse_bootstrap,a.bootstrap_archive).run()
 
 if __name__=='__main__':main()

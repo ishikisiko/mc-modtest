@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "about": "First-person solver golden: FirstPersonPreviewParityTest (Java) writes and checks it; tools/tests/test_combat_preview_parity.py checks the Python port against it. Rotations are quaternions (x, y, z, w); grip_frame and a paired weapon's paired_item are 3x4 affines, row-major.",
-  "regenerate": "./gradlew test --tests com.example.myvillage.client.combat.FirstPersonPreviewParityTest -PupdatePreviewParity",
+  "regenerate": "./gradlew test --tests com.example.yuanxian.client.combat.FirstPersonPreviewParityTest -PupdatePreviewParity",
   "tick_step": 2.5,
   "tolerance": {
     "degrees": 0.01,

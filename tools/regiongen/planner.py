@@ -19,6 +19,6 @@ def plan(recipe_path, assets, out, seed):
     subprocess.run(['javac', '-encoding', 'UTF-8', '-cp', str(jars[-1]), '-d', str(classes),
                     str(ROOT/'tools/regiongen/java/RegionPlan.java')], check=True)
     subprocess.run(['java', '-cp', str(classes)+':'+str(jars[-1]),
-                    'com.example.myvillage.regiongen.RegionPlan', str(seed), str(recipe_path),
+                    'com.example.yuanxian.regiongen.RegionPlan', str(seed), str(recipe_path),
                     str(out/'catalog.json'), str(out/'plan.json')], check=True)
     return json.loads((out/'plan.json').read_text())

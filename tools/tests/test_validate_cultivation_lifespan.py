@@ -19,18 +19,18 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def build_fixture(self) -> None:
         paths = (
-            "src/main/java/com/example/myvillage/MyVillageMod.java",
-            "src/main/java/com/example/myvillage/cultivation/CultivationAttachments.java",
-            "src/main/java/com/example/myvillage/cultivation/CultivationCommands.java",
-            "src/main/java/com/example/myvillage/cultivation/CultivationEvents.java",
-            "src/main/java/com/example/myvillage/cultivation/CultivationProfile.java",
-            "src/main/java/com/example/myvillage/cultivation/CultivationService.java",
-            "src/main/java/com/example/myvillage/cultivation/data/RealmDefinition.java",
-            "src/main/java/com/example/myvillage/cultivation/network/CultivationPayloads.java",
-            "src/main/java/com/example/myvillage/cultivation/network/CultivationTimeSnapshotPayload.java",
-            "src/main/java/com/example/myvillage/cultivation/time",
-            "src/main/java/com/example/myvillage/client/cultivation/CultivationProfileScreen.java",
-            "src/main/java/com/example/myvillage/client/cultivation/panel",
+            "src/main/java/com/example/yuanxian/YuanxianMod.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationAttachments.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationCommands.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationEvents.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationService.java",
+            "src/main/java/com/example/yuanxian/cultivation/data/RealmDefinition.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/CultivationPayloads.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/CultivationTimeSnapshotPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/time",
+            "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java",
+            "src/main/java/com/example/yuanxian/client/cultivation/panel",
             "src/main/resources/data/yuanxian/yuanxian/realm",
             "src/main/resources/assets/yuanxian/lang/en_us.json",
             "src/main/resources/assets/yuanxian/lang/zh_cn.json",
@@ -64,7 +64,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_v1_migration_dispatch_removal_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/CultivationProfile.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java",
             "Codec.either(V3_CODEC, Codec.either(V2_CODEC, V1_CODEC))",
             "Codec.either(V3_CODEC, Codec.either(V2_CODEC, V2_CODEC))",
         )
@@ -75,7 +75,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_v3_migration_without_running_core_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/CultivationProfile.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java",
             "migratedActiveCoreTechnique(learnedTechniques)));",
             "Optional.empty()));",
         )
@@ -85,7 +85,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "v3 migration must preserve every v3 field and add the running core technique")
 
     def test_v2_migration_affinity_default_removal_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/myvillage/cultivation/CultivationProfile.java"
+        relative = "src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         marker = "private record SerializedV2Profile("
@@ -105,7 +105,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_default_profile_affinity_drift_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/CultivationProfile.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java",
             "0,\n            DEFAULT_SPIRITUAL_AFFINITY,\n            0,",
             "0,\n            11,\n            0,",
         )
@@ -134,7 +134,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_days_per_month_default_drift_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/time/CultivationServerConfig.java",
+            "src/main/java/com/example/yuanxian/cultivation/time/CultivationServerConfig.java",
             "DEFAULT_DAYS_PER_MONTH = 2;",
             "DEFAULT_DAYS_PER_MONTH = 6;",
         )
@@ -145,7 +145,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_days_per_month_config_removal_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/time/CultivationServerConfig.java",
+            "src/main/java/com/example/yuanxian/cultivation/time/CultivationServerConfig.java",
             '.defineInRange("days_per_month", DEFAULT_DAYS_PER_MONTH, 1,',
             '.defineInRange("days_per_month", DEFAULT_DAYS_PER_MONTH, 0,',
         )
@@ -156,7 +156,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_year_with_other_than_twelve_months_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/time/CultivationTimeMath.java",
+            "src/main/java/com/example/yuanxian/cultivation/time/CultivationTimeMath.java",
             "MONTHS_PER_YEAR = 12;",
             "MONTHS_PER_YEAR = 4;",
         )
@@ -164,7 +164,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_time_snapshot_without_month_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/network/CultivationTimeSnapshotPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/CultivationTimeSnapshotPayload.java",
             "buffer.writeVarInt(payload.daysPerMonth());",
             "",
         )
@@ -175,7 +175,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_inconsistent_year_and_month_guard_removal_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/network/CultivationTimeSnapshotPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/CultivationTimeSnapshotPayload.java",
             "daysPerYear != CultivationTimeMath.daysPerYear(daysPerMonth)",
             "false",
         )
@@ -183,7 +183,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_batch_interval_drift_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/time/CultivationTimeRuntime.java",
+            "src/main/java/com/example/yuanxian/cultivation/time/CultivationTimeRuntime.java",
             "COMMIT_INTERVAL_TICKS = 600",
             "COMMIT_INTERVAL_TICKS = 20",
         )
@@ -194,7 +194,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_calendar_game_mode_gating_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/time/CultivationTimeRuntime.java",
+            "src/main/java/com/example/yuanxian/cultivation/time/CultivationTimeRuntime.java",
             "if (calendarAdvances(server.getPlayerList().getPlayers().size())) {",
             "if (server.getPlayerList().getPlayers().stream()\n"
             "                .anyMatch(CultivationTimeRuntime::isSurvivalOrAdventure)) {",
@@ -207,7 +207,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_calendar_predicate_drift_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/time/CultivationTimeRuntime.java",
+            "src/main/java/com/example/yuanxian/cultivation/time/CultivationTimeRuntime.java",
             "return onlinePlayerCount > 0;",
             "return onlinePlayerCount > 1;",
         )
@@ -218,7 +218,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_server_save_flush_hook_removal_is_rejected(self) -> None:
         self.mutate_text(
-            "src/main/java/com/example/myvillage/cultivation/CultivationEvents.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationEvents.java",
             "CultivationTimeRuntime.onServerSave(level.getServer());",
             "CultivationTimeRuntime.notifyStatus(null);",
         )
@@ -229,7 +229,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
     def test_vanilla_day_time_dependency_is_rejected(self) -> None:
         relative = (
-            "src/main/java/com/example/myvillage/cultivation/time/"
+            "src/main/java/com/example/yuanxian/cultivation/time/"
             "CultivationCalendarSavedData.java"
         )
         path = self.fixture_root / relative
@@ -245,7 +245,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must not derive from vanilla world/day time")
 
     def test_h_screen_legacy_reserve_presentation_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/myvillage/client/cultivation/CultivationProfileScreen.java"
+        relative = "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         path.write_text(
@@ -260,7 +260,7 @@ class CultivationLifespanValidationTest(unittest.TestCase):
 
 
     def test_h_page_legacy_reserve_presentation_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/myvillage/client/cultivation/panel/OverviewPage.java"
+        relative = "src/main/java/com/example/yuanxian/client/cultivation/panel/OverviewPage.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         path.write_text(

@@ -61,7 +61,7 @@ class LockedEvidence(Evidence):
         self.check('window_geometry',window_geometry(game.xdo('getwindowgeometry','--shell',window))==dict(X=0,Y=0,WIDTH=960,HEIGHT=540),window)
         game.size=(960,540)
     def start(self):
-        if os.environ.get('MYVILLAGE_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):
+        if os.environ.get('YUANXIAN_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):
             raise RuntimeError('This evidence must run in the requested Colab VM')
         state=cs.read_state() if self.attach else cs.start(cs.SessionConfig(session_id=secrets.token_hex(6),language='zh_cn',pvp=True,lock=str(procs.default_lock_path(ROOT))))
         if not state or state.get('phase')!='ready':raise RuntimeError('No owned ready session to attach')

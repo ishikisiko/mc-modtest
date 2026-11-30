@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.172.2
+
+- Java 实现包和 Gradle 组名统一为 `com.example.yuanxian`，主模组入口、Mixin、枚举扩展与开发工具同步迁移。
+
 ## 0.172.1
 
 - 野外个人奖励箱按所在州随机发放灵石，中州倍率为东荒的 100 倍。结算沿用现有灵石面额，并按箱子档次随机发放本州物资。

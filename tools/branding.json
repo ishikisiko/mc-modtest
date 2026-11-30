@@ -1,6 +1,7 @@
 {
   "display_name": "源仙",
   "namespace": "yuanxian",
+  "java_package": "com.example.yuanxian",
   "command_root": "yuanxian",
   "command_short": "yx",
   "description": "包含修炼、功法、炼丹炼器、宗门与人物生活的修仙世界模组。"

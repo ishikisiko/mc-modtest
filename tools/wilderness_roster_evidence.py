@@ -25,7 +25,7 @@ class RosterEvidence(FoundationEvidence):
         self.recipes=[r for r in self.rules['recipes'] if r['id'] in self.roster['medicines']]
         self.report.update(kind='wilderness_roster',selected=cases,completed=[],unrun=list(cases),screenshots=[],videos=[],source_commit=json.loads((ROOT/'source-manifest.json').read_text())['commit'],owner_appearance='not_verified',owner_feel='not_verified',owner_balance='not_verified',owner_sound='not_verified',owner_fps='not_verified',colab_policy='keep VM for owner acceptance')
     def start(self,reuse=False):
-        if os.environ.get('MYVILLAGE_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):
+        if os.environ.get('YUANXIAN_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):
             raise RuntimeError('This collector requires the authorized Colab VM')
         reuse=reuse or getattr(self,'reuse',False)
         state=cs.read_state() if self.attach and not reuse else cs.start(cs.SessionConfig(session_id=secrets.token_hex(6),reuse_world=reuse,language='zh_cn',natural_monsters=True,lock=str(procs.default_lock_path(ROOT))))

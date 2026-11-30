@@ -35,7 +35,7 @@ class ElementalEvidence(LockedEvidence):
         super().capture(name,game)
     def learned_text(self):return self.rc(f'data get entity {self.s.username} "neoforge:attachments"."yuanxian:cultivation_profile".learned_techniques')
     def start(self,reuse=False):
-        if os.environ.get('MYVILLAGE_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):
+        if os.environ.get('YUANXIAN_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):
             raise RuntimeError('Only run in the requested Colab VM')
         state=cs.read_state() if self.attach else cs.start(cs.SessionConfig(session_id=secrets.token_hex(6),language='zh_cn',pvp=True,reuse_world=reuse,lock=str(procs.default_lock_path(ROOT))))
         if not state or state.get('phase')!='ready':raise RuntimeError('No ready native session')

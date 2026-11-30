@@ -5,14 +5,14 @@
     "en_us": "Xuanyue Zhenshan Sword",
     "zh_design_name": "玄岳镇山剑"
   },
-  "owner_facing_goal": "Turn the Google Drive mc/pic/玄岳镇山剑.png reference into an independently registered, visually distinct MyVillage sword with ordinary vanilla diamond-sword behavior.",
+  "owner_facing_goal": "Turn the Google Drive mc/pic/玄岳镇山剑.png reference into an independently registered, visually distinct 源仙 sword with ordinary vanilla diamond-sword behavior.",
   "creative_tab": {
     "visibility": "visible",
     "tab_id": "yuanxian:main",
     "ordering": "Immediately after yuanxian:qingfeng_sword and before yuanxian:chilian_lihuo_sword."
   },
   "java_registration": {
-    "owner_file": "src/main/java/com/example/myvillage/item/ModItems.java",
+    "owner_file": "src/main/java/com/example/yuanxian/item/ModItems.java",
     "deferred_holder": "ModItems.XUANYUE_ZHENSHAN_SWORD",
     "properties": "SwordItem(Tiers.DIAMOND, properties.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4F)))"
   },
@@ -34,7 +34,7 @@
   "behavior": {
     "type": "functional",
     "server_client_boundary": "Use the unmodified Minecraft/NeoForge SwordItem path. No custom payload is registered or sent; normal logical-server attack, damage, enchantment, repair, mining, and durability authority remains unchanged.",
-    "interaction": "Ordinary vanilla left-click melee and sword block interaction only. The item remains unsupported by MyVillage cultivation combat, including while the stored combat preference is cultivation. It has no right-click behavior.",
+    "interaction": "Ordinary vanilla left-click melee and sword block interaction only. The item remains unsupported by Yuanxian cultivation combat, including while the stored combat preference is cultivation. It has no right-click behavior.",
     "cooldown_or_durability": "Match the mapped vanilla diamond sword: durability 1561, held attack damage 7.0, held attack speed 1.6, ordinary attack cooldown, durability, Mending, enchantment, and anvil-repair behavior, with no custom cooldown.",
     "data_components": [
       "SwordItem diamond-tier tool component",

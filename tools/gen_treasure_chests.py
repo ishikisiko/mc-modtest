@@ -28,7 +28,7 @@ NAMESPACE = json.loads((ROOT / "tools/branding.json").read_text())["namespace"]
 ASSETS = RESOURCES / "assets" / NAMESPACE
 MODEL_PATH = "block/treasure_chest"
 TEXTURE_ID = f"{NAMESPACE}:block/treasure_chest/surfaces"
-GEOMETRY = ROOT / "src/main/java/com/example/myvillage/block/TreasureChestGeometry.java"
+GEOMETRY = ROOT / "src/main/java/com/example/yuanxian/block/TreasureChestGeometry.java"
 Vector = tuple[float, float, float]
 
 
@@ -186,7 +186,7 @@ def collision_java(chests: list[dict]) -> str:
             reach = max(Y, reach)
         cases.append(f"            case {chest['tier'].upper()} -> List.of(\n" + ",\n".join(joined) + ");")
     return (
-        "package com.example.myvillage.block;\n\n"
+        "package com.example.yuanxian.block;\n\n"
         "import java.util.List;\n\n"
         "// 由 tools.gen_treasure_chests 从宝箱主体生成。\n"
         "final class TreasureChestGeometry {\n"

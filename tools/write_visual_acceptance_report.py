@@ -241,7 +241,7 @@ def write_markdown(report: dict[str, Any], path: Path) -> None:
             response = markdown_response(target.get("response", ""))
             lines.append(f"| {target.get('stage')} | `{target.get('command')}` | {response} |")
     else:
-        lines.append("No MyVillage command targets were available from the Chunky report.")
+        lines.append("No Yuanxian command targets were available from the Chunky report.")
 
     if chunky.get("natural_sect"):
         lines.extend(["", "Natural sect worldgen target:", ""])

@@ -56,7 +56,7 @@ owner 2026-10-07："先做做看看"。功法任务书第二阶段"手感"的第
 
 ### 包 B：服务端闪避（Java `combat/**`，不碰 `client/**`、`cultivation/**`、载荷形状）
 
-拥有：`combat/runtime/CombatDodgeService.java`（填桩）、`combat/runtime/CombatStepService.java`（抽共享 helper）、`combat/session/CombatSessionManager.java`（两个钩子）、`combat/CombatEvents.java`（注册监听）、`combat/runtime/CombatFeedbackService.java`（闪避的声音/粒子）、`combat/CombatCommands.java`（可选 `combat dodge status`）、`src/test/java/com/example/myvillage/combat/**` 新测试。
+拥有：`combat/runtime/CombatDodgeService.java`（填桩）、`combat/runtime/CombatStepService.java`（抽共享 helper）、`combat/session/CombatSessionManager.java`（两个钩子）、`combat/CombatEvents.java`（注册监听）、`combat/runtime/CombatFeedbackService.java`（闪避的声音/粒子）、`combat/CombatCommands.java`（可选 `combat dodge status`）、`src/test/java/com/example/yuanxian/combat/**` 新测试。
 
 `handleIntent(player, direction)` 顺序：
 1. 前置条件（见 0 表），不满足拒绝，reason `STATE` / `MODE` / `AIRBORNE`。
@@ -79,7 +79,7 @@ owner 2026-10-07："先做做看看"。功法任务书第二阶段"手感"的第
 
 ### 包 C：客户端（Java `client/combat/**`）
 
-拥有：`client/combat/ClientCombatKeyMappings.java`（加 `DODGE`，`key.yuanxian.dodge`，`GLFW_KEY_LEFT_ALT`，类别 `key.categories.yuanxian`）、`client/combat/ClientCombatEvents.java`（按键、收包）、新 `client/combat/CombatDodgeFx.java`（表现）、`client/combat/ClientCombatState.java`（如需记录本地闪避状态）、`src/test/java/com/example/myvillage/client/combat/**` 新测试。语言键已加，不碰语言文件。
+拥有：`client/combat/ClientCombatKeyMappings.java`（加 `DODGE`，`key.yuanxian.dodge`，`GLFW_KEY_LEFT_ALT`，类别 `key.categories.yuanxian`）、`client/combat/ClientCombatEvents.java`（按键、收包）、新 `client/combat/CombatDodgeFx.java`（表现）、`client/combat/ClientCombatState.java`（如需记录本地闪避状态）、`src/test/java/com/example/yuanxian/client/combat/**` 新测试。语言键已加，不碰语言文件。
 
 1. `onClientTick` 里 `while (DODGE.consumeClick())`：有玩家、存活、无屏幕、`ClientCombatState.mode() == CULTIVATION`、未打坐，且距上次意图 ≥ 4 个 `ClientCombatClock` tick → `DodgeDirection.fromInput(player.input.forwardImpulse, player.input.leftImpulse)` → `PacketDistributor.sendToServer(new CombatDodgeIntentPayload(dir))`。不做位移预测（服务端冲量很快到）。
 2. 静态初始化里 `CombatDodgeReceiver.install(ClientCombatEvents::receiveDodgeStart)`。收到后：找实体；本地玩家则 `CombatCameraFx.stepSurge(约 6°)` + 轻微 `swingLean`；所有玩家在 `durationTicks` 内每 tick 在脚后方加 `CLOUD`/`POOF` 残影粒子（`CombatDodgeFx`，用 `ClientCombatClock` 计时）。

@@ -971,7 +971,7 @@ class CentralPlanner(Planner):
 def create_planner(spec,city,environment,catalog,*,block_world=None):
     if block_world is None:
         from .export_minecraft import baseline
-        base=Path(os.environ.get('MYVILLAGE_CENTRAL_BASE',ROOT/'build/generated/province_capitals/resources'))
+        base=Path(os.environ.get('YUANXIAN_CENTRAL_BASE',ROOT/'build/generated/province_capitals/resources'))
         block_world=baseline(spec,base)
     return CentralPlanner(spec,city,environment,catalog,block_world=block_world)
 

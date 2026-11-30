@@ -168,7 +168,7 @@ grip frame, the main arm solved with that lag, and the off arm (joints,
 rotations, wrist angles, grip height on the shaft, hold). Two tests check it:
 
 ```bash
-./gradlew test --tests com.example.myvillage.client.combat.FirstPersonPreviewParityTest   # Java against the golden
+./gradlew test --tests com.example.yuanxian.client.combat.FirstPersonPreviewParityTest   # Java against the golden
 .venv-preview/bin/python -m unittest tools.tests.test_combat_preview_parity               # Python port against the golden
 ```
 
@@ -180,7 +180,7 @@ the golden from the Java, then bring `fp_rig.py` in step until the Python test
 passes:
 
 ```bash
-./gradlew test --tests com.example.myvillage.client.combat.FirstPersonPreviewParityTest -PupdatePreviewParity
+./gradlew test --tests com.example.yuanxian.client.combat.FirstPersonPreviewParityTest -PupdatePreviewParity
 ```
 
 The golden covers shipped rigs only. The off-arm fields no shipped rig uses

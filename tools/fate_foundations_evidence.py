@@ -84,7 +84,7 @@ def lifesteal_expected(actual_loss, fraction, maximum, cap_fraction, already=0, 
 
 def assert_colab(root=ROOT, environ=None):
     env = os.environ if environ is None else environ
-    if env.get('MYVILLAGE_CLOUD_PROVIDER') != 'Colab' or not str(root.resolve()).startswith('/content/'):
+    if env.get('YUANXIAN_CLOUD_PROVIDER') != 'Colab' or not str(root.resolve()).startswith('/content/'):
         raise RuntimeError('实机采集仅允许主代理指定的 Colab /content/ 工作区')
 
 

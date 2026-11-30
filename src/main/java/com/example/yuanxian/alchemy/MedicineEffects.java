@@ -1,0 +1,13 @@
+package com.example.yuanxian.alchemy;
+
+/** Pure bounded medicine calculations. Authored strengths are supplied by AlchemyRules. */
+public final class MedicineEffects {
+    private MedicineEffects() { }
+
+    public static long stabilityGain(long ordinary, long remaining, double multiplier) {
+        if (ordinary <= 0 || remaining <= 0) return 0;
+        if (!Double.isFinite(multiplier) || multiplier < 1)
+            throw new IllegalArgumentException("Stability multiplier must be finite and at least one");
+        return Math.min(remaining, (long) Math.floor(ordinary * multiplier));
+    }
+}

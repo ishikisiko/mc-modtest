@@ -1,7 +1,7 @@
 # 剑意灵台
 
 可独立摆放的剑气装饰，物品与方块 ID 均为 `yuanxian:sword_qi_pedestal`。
-创造模式在 MyVillage 主物品栏获取，或执行：
+创造模式在 源仙 主物品栏获取，或执行：
 
 ```mcfunction
 /give @s yuanxian:sword_qi_pedestal

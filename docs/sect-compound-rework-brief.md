@@ -18,7 +18,7 @@ owner 回来会直接进游戏看，不看文档。验收标准是：从门前�
 
 **坐标约定（本文件通用）：**局部坐标 = 世界坐标 − base，`base = anchor − (32, 0, 90)`。场地 x∈[0,63]，z∈[0,179]。台地沿 +z 逐级升高，建筑朝 −z（朝山门口）。E = base.y = 山门台地的 elevation；台地的**地面方块**在 `elevation − 1`，人站在 `elevation`。模板原点放在 `(slot.x0, elevation − 1, slot.z0)`，模板 y0 层替换地面方块，y1 层是台基（人站在台基上是 `elevation + 1`）。
 
-**根因（Explore 子代理读完全部代码后确认，行号指 `src/main/java/com/example/myvillage/sect/SectGenerator.java`）：**
+**根因（Explore 子代理读完全部代码后确认，行号指 `src/main/java/com/example/yuanxian/sect/SectGenerator.java`）：**
 
 | 现象 | 根因 |
 |---|---|
@@ -133,7 +133,7 @@ owner 回来会直接进游戏看，不看文档。验收标准是：从门前�
 
 ### 工作包 A（Java，主工作树，分支 `feat/world-sim`）
 
-文件：`src/main/java/com/example/myvillage/sect/*`、`src/test/java/com/example/myvillage/sect/*`、`sim/runtime/avatar/GateBuilder.java`（如需）、`AvatarPlannerTest`（如需）、`tools/world_sim_avatar_evidence.py` 的院落矩形（如需）、`docs/contracts/sect-*/spec.md`、`docs/ai-kb/40_world_sim.md` 的 P3 段、`CHANGELOG.md`。
+文件：`src/main/java/com/example/yuanxian/sect/*`、`src/test/java/com/example/yuanxian/sect/*`、`sim/runtime/avatar/GateBuilder.java`（如需）、`AvatarPlannerTest`（如需）、`tools/world_sim_avatar_evidence.py` 的院落矩形（如需）、`docs/contracts/sect-*/spec.md`、`docs/ai-kb/40_world_sim.md` 的 P3 段、`CHANGELOG.md`。
 内容：3.1–3.6 全部、5.1 的测试、spec 原文修正。最后用 `python3 tools/bump_version.py 0.35.1` 升版本并在 CHANGELOG 新段落里写本次重构（owner 的两条原话对应的修正放最前）。跑 `flock ... ./gradlew build`（含测试）、`openspec validate --specs --strict`、`/usr/bin/python3 tools/buildgen/tests/test_pagoda_landmark.py`。**不要跑完整发布闸门**（Python 镜像由工作包 B 同步改，合并后由统筹者跑）。
 不碰：`tools/buildgen/*`（除上面提到的 evidence 脚本）、NBT 模板、`tools/validate_sect_generation.py`。
 

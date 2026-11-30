@@ -7,7 +7,7 @@
 ## 实际交付
 
 - [八州 authored 目录](../blueprints/province_capitals/catalog.json)：每州唯一主城、独立外观和布局身份、地貌目标、服务职责、旧档边界及未运行状态。
-- [Java 独立包](../src/main/java/com/example/myvillage/worldplan/capital/)：核心州域枚举、几何包络与变换、预览元数据读取、目录读取、候选与城址回执、完整八城集合、有界规划端口、命簿绑定键和旧单城只读适配。
+- [Java 独立包](../src/main/java/com/example/yuanxian/worldplan/capital/)：核心州域枚举、几何包络与变换、预览元数据读取、目录读取、候选与城址回执、完整八城集合、有界规划端口、命簿绑定键和旧单城只读适配。
 - [Python exchange 定义与读取辅助](../tools/province_capitals/schema.py)：`MANIFEST_SCHEMA` / `manifest_schema()`、`load_catalog()`、`capital_for_region()`、`new_manifest()`、`read_manifest()`、`load_manifest()` 和显式数据路径解析。无 CLI，无 import 时文件读取或检查。
 
 以上代码是实现，尚无本批运行或编译证据。本代理不提供预览 HTML 或三维 exchange manifest；两者由对应归属代理交父代理汇总。自己的目录 JSON 绝对路径为 `/tmp/mc-default-cultivation-20261028/blueprints/province_capitals/catalog.json`，它不是预览 manifest。
@@ -15,19 +15,19 @@
 实际新增文件共 16 个，均在归属范围内：
 
 ```text
-src/main/java/com/example/myvillage/worldplan/capital/CapitalRegion.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalGeometry.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalJson.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalManifest.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalCatalog.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalLayoutIdentity.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalCandidate.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalTerrain.java
-src/main/java/com/example/myvillage/worldplan/capital/PlannedCapital.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalCities.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalPlanner.java
-src/main/java/com/example/myvillage/worldplan/capital/CapitalBindings.java
-src/main/java/com/example/myvillage/worldplan/capital/LegacyCapitalAdapter.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalRegion.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalGeometry.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalJson.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalManifest.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalCatalog.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalLayoutIdentity.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalCandidate.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalTerrain.java
+src/main/java/com/example/yuanxian/worldplan/capital/PlannedCapital.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalCities.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalPlanner.java
+src/main/java/com/example/yuanxian/worldplan/capital/CapitalBindings.java
+src/main/java/com/example/yuanxian/worldplan/capital/LegacyCapitalAdapter.java
 tools/province_capitals/schema.py
 blueprints/province_capitals/catalog.json
 docs/province-capitals-foundation.md

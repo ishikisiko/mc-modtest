@@ -76,7 +76,7 @@ def parallel_processes(roots):
 
 
 def wait_for_parallel_tasks(out):
-    roots = [Path(value).resolve() for value in os.environ.get('MYVILLAGE_TRAVEL_WAIT_FOR_ROOTS', '').split(os.pathsep) if value]
+    roots = [Path(value).resolve() for value in os.environ.get('YUANXIAN_TRAVEL_WAIT_FOR_ROOTS', '').split(os.pathsep) if value]
     if not roots:
         return
     free_checks = 0
@@ -132,7 +132,7 @@ class Server:
                 '-x', 'processResources', '-PtravelTalismanEvidence', *GRADLE]
         if self.optional:
             args.append('-Pwaystones_test')
-        self.process = subprocess.Popen(args, cwd=ROOT, env=dict(os.environ, MYVILLAGE_TRAVEL_GAME=str(self.game)),
+        self.process = subprocess.Popen(args, cwd=ROOT, env=dict(os.environ, YUANXIAN_TRAVEL_GAME=str(self.game)),
                                         stdout=self.log, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             deadline = time.monotonic() + 600
@@ -387,8 +387,8 @@ def ownership_checks(server, client):
 
 
 def main():
-    if os.environ.get('MYVILLAGE_CLOUD_CHECK') != 'travel-talismans':
-        raise SystemExit('Run only in the isolated Colab checkout with MYVILLAGE_CLOUD_CHECK=travel-talismans')
+    if os.environ.get('YUANXIAN_CLOUD_CHECK') != 'travel-talismans':
+        raise SystemExit('Run only in the isolated Colab checkout with YUANXIAN_CLOUD_CHECK=travel-talismans')
     out = Path(sys.argv[1]).resolve(); out.mkdir(parents=True, exist_ok=False)
     wait_for_parallel_tasks(out)
     only_with = sys.argv[2:] == ['--with-only']

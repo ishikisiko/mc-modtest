@@ -9,7 +9,7 @@ from tools.gen_legacy_encounters import catalogue
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args()
-    if os.environ.get('MYVILLAGE_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):raise RuntimeError('Colab only')
+    if os.environ.get('YUANXIAN_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):raise RuntimeError('Colab only')
     out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
     report={'kind':'legacy_native_visual_review','method':__doc__,'status':'running','owner_verdict':'human_review_pending',
             'source_commit':json.loads((ROOT/'source-manifest.json').read_text())['commit'],

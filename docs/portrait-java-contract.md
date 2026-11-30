@@ -7,11 +7,11 @@ sect dialogue and the 天下 page. The drawing stays in Python; Java composes fr
 
 | piece | where | owner |
 |---|---|---|
-| `PortraitSpec` record (enums, 13-byte buf codec) | `com.example.myvillage.portrait.PortraitSpec` | done |
-| `PortraitAssign`: ledger record → spec | `com.example.myvillage.portrait.PortraitAssign` | server agent |
+| `PortraitSpec` record (enums, 13-byte buf codec) | `com.example.yuanxian.portrait.PortraitSpec` | done |
+| `PortraitAssign`: ledger record → spec | `com.example.yuanxian.portrait.PortraitAssign` | server agent |
 | traits on `PersonView`; spec on `PersonSummary`, in `SectDialoguePayload` | sim / net | server agent |
 | part maps + manifest + goldens | `src/main/resources/assets/yuanxian/portrait/`, `src/test/resources/portrait_goldens/` | exporter (`tools/portraitgen/export.py`) |
-| `PortraitPalette`, `PortraitComposer` (pure), `PortraitTextures` (client cache) | `com.example.myvillage.portrait` / `client.portrait` | client agent |
+| `PortraitPalette`, `PortraitComposer` (pure), `PortraitTextures` (client cache) | `com.example.yuanxian.portrait` / `client.portrait` | client agent |
 | dialogue screen, 天下 person detail and rows | `client.sim.SectDialogueScreen`, `client.cultivation.panel.WorldPage` | UI agent |
 
 ## PortraitAssign (port of `tools/portraitgen/person.py`)
@@ -77,7 +77,7 @@ Goldens: `src/test/resources/portrait_goldens/<n>.png` with `portrait_goldens.js
 
 ## Client
 
-`com.example.myvillage.client.portrait.PortraitTextures`: `ResourceLocation texture(PortraitSpec)` (64×64) and
+`com.example.yuanxian.client.portrait.PortraitTextures`: `ResourceLocation texture(PortraitSpec)` (64×64) and
 `ResourceLocation thumbnail(PortraitSpec)` (16×16, box-filtered 4×4 over opaque pixels, transparent where
 none), composed on first use and cached (LRU, ~256), `DynamicTexture` registered with the texture manager.
 Part maps are read once from the resource manager (`NativeImage.read`), roles kept as `byte[64*64]` per map.
@@ -123,6 +123,6 @@ The cultivator avatar of a ledger person wears the portrait's hair colour and ey
   daysPerYear))`, so greying follows age exactly as in the portrait.
 - **Client.** `NpcRenderer.getTextureLocation` → `NpcSkins.texture(npcId, look, packed, baked)`: a
   `DynamicTexture` per (look, packed) composed by `NpcSkinComposer.compose(base, roles, colours)` (pure, in
-  `com.example.myvillage.portrait`; goldens under `src/test/resources/npc_skin_goldens/` pinned from Python),
+  `com.example.yuanxian.portrait`; goldens under `src/test/resources/npc_skin_goldens/` pinned from Python),
   the baked texture when there are no colours, no role map for the look, or any failure (logged once). A
   resource reload (`F3+T`) drops the composed textures and the portrait caches (`PortraitTextures.clear`).

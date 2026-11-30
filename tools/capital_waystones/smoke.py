@@ -88,7 +88,7 @@ class Server:
         args=['./gradlew','-I','tools/capital_waystones/runtime.init.gradle','runAcceptanceServer','-x','processResources',
               '--no-daemon','--console=plain','--max-workers=2','-Dorg.gradle.jvmargs=-Xmx2g']
         if self.optional:args+=['-Pwaystones_test','-PwaystonesEvidence']
-        self.process=subprocess.Popen(args,cwd=ROOT,env=dict(os.environ,MYVILLAGE_WAYSTONES_GAME=str(self.game)),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+        self.process=subprocess.Popen(args,cwd=ROOT,env=dict(os.environ,YUANXIAN_WAYSTONES_GAME=str(self.game)),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
         self.groups.add(self.process.pid)
         try:
             # 实测冷启动的官道路网约 11 分钟，随后还有各州天然矿口勘探。
@@ -151,7 +151,7 @@ def validate(row):
 
 
 def main(out):
-    if os.environ.get('MYVILLAGE_CLOUD_CHECK')!='capital_waystones':raise RuntimeError('该服务器检查只在获授权的云端副本执行')
+    if os.environ.get('YUANXIAN_CLOUD_CHECK')!='capital_waystones':raise RuntimeError('该服务器检查只在获授权的云端副本执行')
     out=Path(out);out.mkdir(parents=True,exist_ok=False)
     result={'selected':['without_waystones','all_25_generated','reload_identity','broken_stone_not_rebuilt'],
             'completed':[],'failed':[],'unrun':[],'mapped_input':'not_run','owner_appearance':'not_verified'}

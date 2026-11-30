@@ -9,7 +9,7 @@ schema_version: 1
 
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
   java_version: 21
@@ -29,13 +29,13 @@ entity:
     en_us: Demon Wolf
   fantasy_role: 第一只敌对妖兽；比简易狐狸明显更大，用读得懂的蓄势动作撕咬和扑击玩家
   kind: monster
-  base_class: com.example.myvillage.entity.beast.BeastEntity
-  java_class: com.example.myvillage.entity.beast.DemonWolfEntity
+  base_class: com.example.yuanxian.entity.beast.BeastEntity
+  java_class: com.example.yuanxian.entity.beast.DemonWolfEntity
   vanilla_superclass: net.minecraft.world.entity.monster.Monster
   mob_category: monster
   temperament: hostile
   behavior_inheritance:
-    source: com.example.myvillage.entity.beast.BeastEntity
+    source: com.example.yuanxian.entity.beast.BeastEntity
     strategy: generic_beast_framework_subclass
     subclass_adds:
       - beast id (selects the bundled data file and the client asset files)
@@ -79,7 +79,7 @@ behavior:
     - priority: 2
       id: beast_attack
       parameters:
-        class: com.example.myvillage.entity.beast.BeastAttackGoal
+        class: com.example.yuanxian.entity.beast.BeastAttackGoal
         role: chase the target at chase.speed_modifier and ask the beast to start a ready move
     - priority: 5
       id: water_avoiding_random_stroll
@@ -172,8 +172,8 @@ rendering:
   custom_geometry: true
   custom_animation_files: true
   geckolib: false
-  model_class: com.example.myvillage.client.entity.beast.BeastModel
-  renderer_class: com.example.myvillage.client.entity.beast.BeastRenderer
+  model_class: com.example.yuanxian.client.entity.beast.BeastModel
+  renderer_class: com.example.yuanxian.client.entity.beast.BeastRenderer
   model_layer: yuanxian:demon_wolf#main
   geo: yuanxian:beast/demon_wolf_model.json
   animation: yuanxian:beast/demon_wolf_animations.json
@@ -320,7 +320,7 @@ acceptance:
   human_verdict_status: not_verified
 
 assumptions:
-  - 当前仓库基线为 Minecraft 1.21.1、NeoForge 21.1.233、Java 21，mod id 为 yuanxian，Java 包根为 com.example.myvillage。
+  - 当前仓库基线为 Minecraft 1.21.1、NeoForge 21.1.233、Java 21，mod id 为 yuanxian，Java 包根为 com.example.yuanxian。
   - 妖狼不继承原版 Wolf；模型、动画、AI 与攻击状态机都是自有的，复用原版 ModelPart、AnimationDefinition 与 Goal 系统，不引入 GeckoLib 或新依赖。
   - 招式时序与数值只存在于 data/yuanxian/beast/demon_wolf.json，Java 与动画生成器都从它读取。
   - 声音直接复用原版狼的 SoundEvent，降低音高；不创建 sounds.json 条目或 OGG 文件。

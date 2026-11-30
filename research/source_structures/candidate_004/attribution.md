@@ -18,5 +18,5 @@
 
 The pinned source revision and license are recorded for auditability. Raw and
 sanitized NBT binaries remain under ignored `out/` research paths and are not
-part of shipped MyVillage resources. Any future distribution of substantial
+part of shipped Yuanxian resources. Any future distribution of substantial
 source geometry must retain the upstream copyright and MIT license notice.

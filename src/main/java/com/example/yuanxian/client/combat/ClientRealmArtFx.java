@@ -1,0 +1,336 @@
+package com.example.yuanxian.client.combat;
+
+import com.example.yuanxian.combat.art.RealmArtTimeline;
+import com.example.yuanxian.combat.network.CombatArtStatePayload;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.logging.LogUtils;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Vector3f;
+
+/** The actual game-world playback of the reviewed volumes, observed by the caster and nearby players. */
+final class ClientRealmArtFx {
+    private static final int MAX_CASTS = 24;
+    private static final int MAX_IMPACTS = 80;
+    private static final int MAX_VERTICES = 88_000;
+    private static final Map<Integer, Cast> CASTS = new LinkedHashMap<>();
+    private static final List<Impact> IMPACTS = new ArrayList<>();
+
+    private record Transform(Vec3 at, float yaw, boolean visible) {}
+    private record Impact(Vec3 point, int rgb, int realm, double start, int style) {}
+    private record Draw(Transform transform, RealmArtMeshes.Frame a, RealmArtMeshes.Frame b,
+                        double blend, double alpha, double distance) {}
+    private record Basis(Vec3 offset, double sin, double cos) {
+        Vec3 position(ByteBuffer a, ByteBuffer b, int at, double f) {
+            return position(a, b, at, at, f);
+        }
+        Vec3 position(ByteBuffer a, ByteBuffer b, int from, int to, double f) {
+            double x = coordinate(a, b, from, to, f);
+            double y = coordinate(a, b, from + 2, to + 2, f);
+            double z = coordinate(a, b, from + 4, to + 4, f);
+            return offset.add(x * cos - z * sin, y, x * sin + z * cos);
+        }
+        private static double coordinate(ByteBuffer a, ByteBuffer b, int from, int to, double f) {
+            short value = a.getShort(from);
+            return (b == a ? value : Mth.lerp(f, value, b.getShort(to))) / 128;
+        }
+    }
+
+    private static final class Cast {
+        final Entity caster;
+        final long revision;
+        final double started;
+        final RealmArtTimeline art;
+        final RealmArtMeshes.Mesh mesh;
+        final Transform initial;
+        final Transform[] phases;
+        final boolean followsCaster;
+        int sounded;
+        double lastImpactSound = -100;
+
+        Cast(Entity caster, RealmArtTimeline art, CombatArtStatePayload payload) {
+            this.caster = caster;
+            this.art = art;
+            revision = payload.revision();
+            started = ClientCombatClock.ticks() - ClientCombatClock.elapsedSinceServer(payload.serverTick());
+            mesh = RealmArtMeshes.get(art);
+            initial = new Transform(payload.origin(), payload.yaw(), true);
+            phases = new Transform[art.phases().size()];
+            java.util.Arrays.fill(phases, initial);
+            followsCaster = art.id().getPath().equals("rishi_jianlun");
+        }
+    }
+
+    private ClientRealmArtFx() {}
+
+    static void clear() {
+        CASTS.clear();
+        IMPACTS.clear();
+    }
+
+    static void receive(Entity caster, RealmArtTimeline art, CombatArtStatePayload payload) {
+        if (payload.kind() == CombatArtStatePayload.START) {
+            if (!CASTS.containsKey(caster.getId()) && CASTS.size() >= MAX_CASTS) {
+                var oldest = CASTS.keySet().iterator();
+                oldest.next();
+                oldest.remove();
+            }
+            var cast = new Cast(caster, art, payload);
+            CASTS.put(caster.getId(), cast);
+            LogUtils.getLogger().debug("REALM_ART_FX art={} caster={} phases={}", art.id(), caster.getId(), cast.mesh.phases().size());
+            return;
+        }
+        Cast cast = CASTS.get(caster.getId());
+        if (cast == null || cast.revision != payload.revision() || !cast.art.id().equals(art.id())) return;
+        if (payload.kind() == CombatArtStatePayload.STOP) {
+            CASTS.remove(caster.getId());
+        } else if (payload.kind() == CombatArtStatePayload.PHASE_FRAME && payload.phase() < cast.phases.length) {
+            cast.phases[payload.phase()] = new Transform(payload.origin(), payload.yaw(), payload.age() != 0);
+        } else if (payload.kind() == CombatArtStatePayload.HIT) {
+            if (IMPACTS.size() >= MAX_IMPACTS) IMPACTS.removeFirst();
+            double now = ClientCombatClock.ticks();
+            IMPACTS.add(new Impact(payload.origin(), art.rgb(), art.realm(), now, art.route().hashCode() ^ payload.phase()));
+            if (now - cast.lastImpactSound >= 5) {
+                cast.lastImpactSound = now;
+                sound(payload.origin(), cast.art, art.phases().get(payload.phase()), true);
+            }
+        }
+    }
+
+    static void tick() {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        double now = ClientCombatClock.ticks();
+        CASTS.values().removeIf(cast -> cast.caster.isRemoved() || !cast.caster.isAlive()
+                || cast.caster.level() != mc.level || now - cast.started > cast.art.length() + 3);
+        for (Cast cast : CASTS.values()) {
+            for (int i = 0; i < cast.art.phases().size(); i++) {
+                var phase = cast.art.phases().get(i);
+                int bit = 1 << i;
+                if ((cast.sounded & bit) != 0 || now - cast.started < phase.startTick()) continue;
+                cast.sounded |= bit;
+                if (!cast.phases[i].visible() || now - cast.started > phase.endTick() || phase.mode() == RealmArtTimeline.Mode.MARK)
+                    continue;
+                var from = transform(cast, i, 1);
+                sound(world(from, phase.area().center()).add(0, Math.min(3, phase.height() * .13), 0), cast.art, phase, false);
+            }
+        }
+        IMPACTS.removeIf(hit -> now - hit.start() >= 9 + hit.realm());
+    }
+
+    private static void sound(Vec3 from, RealmArtTimeline art, RealmArtTimeline.Phase phase, boolean hit) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || from.distanceToSqr(mc.player.position()) > 104 * 104) return;
+        SoundEvent event = switch (phase.effect()) {
+            case "movingMountain", "splitMountain", "hangingRoof", "longFault" -> SoundEvents.GENERIC_EXPLODE.value();
+            case "cityRain", "waterSiphon", "seabed" -> SoundEvents.GENERIC_SPLASH;
+            case "thunderBell", "tuningFork", "bell" -> SoundEvents.BELL_BLOCK;
+            case "flame", "meteor", "fireBeacons", "solar", "incense" -> SoundEvents.BLAZE_SHOOT;
+            case "swords", "swordwall", "gateways" -> SoundEvents.TRIDENT_RETURN;
+            case "ice" -> SoundEvents.GLASS_BREAK;
+            default -> switch (art.route()) {
+                case "sword", "spear" -> hit ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_SWEEP;
+                case "metal" -> SoundEvents.AMETHYST_BLOCK_CHIME;
+                case "wood" -> SoundEvents.AZALEA_BREAK;
+                case "water" -> SoundEvents.GENERIC_SPLASH;
+                case "fire" -> SoundEvents.FIRECHARGE_USE;
+                case "earth" -> SoundEvents.STONE_BREAK;
+                default -> SoundEvents.PLAYER_ATTACK_STRONG;
+            };
+        };
+        float volume = hit ? .42F + art.realm() * .1F : .42F + art.realm() * .19F;
+        float pitch = (hit ? 1.24F : 1.10F) - art.realm() * .116F;
+        mc.level.playLocalSound(from.x, from.y, from.z, event, SoundSource.PLAYERS, volume, pitch, false);
+    }
+
+    static void render(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || CASTS.isEmpty() && IMPACTS.isEmpty()) return;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double now = ClientCombatClock.now(partial);
+        Vec3 camera = event.getCamera().getPosition();
+        var draws = new ArrayList<Draw>();
+        for (Cast cast : CASTS.values()) {
+            double ticks = now - cast.started;
+            if (ticks < 0 || ticks > cast.art.length()) continue;
+            for (int i = 0; i < cast.mesh.phases().size(); i++) {
+                var phase = cast.art.phases().get(i);
+                double progress = phase.progress(ticks);
+                if (progress < 0 || progress > 1 || !cast.phases[i].visible()) continue;
+                var tx = transform(cast, i, partial);
+                var center = world(tx, phase.area().center());
+                double dist = center.distanceTo(camera);
+                if (dist > 100 + phase.area().radius()) continue;
+                var frames = cast.mesh.phases().get(i);
+                double sample = progress * (frames.size() - 1);
+                int lo = (int) sample;
+                var from = frames.get(lo);
+                var to = frames.get(Math.min(lo + 1, frames.size() - 1));
+                draws.add(new Draw(tx, from, to, sample - lo, 1, dist));
+            }
+        }
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        var solid = buffers.getBuffer(CombatRenderTypes.REALM_ART_SOLID);
+        draws.sort(Comparator.comparingDouble(Draw::distance));
+        int budget = MAX_VERTICES;
+        for (Draw draw : draws) budget -= triangles(solid, draw, camera, true, budget);
+        buffers.endBatch(CombatRenderTypes.REALM_ART_SOLID);
+        var glow = buffers.getBuffer(CombatRenderTypes.REALM_ART_GLOW);
+        var left = new Vector3f(1, 0, 0).rotate(event.getCamera().rotation());
+        var up = new Vector3f(0, 1, 0).rotate(event.getCamera().rotation());
+        Vec3 horizontal = new Vec3(left.x, left.y, left.z);
+        Vec3 vertical = new Vec3(up.x, up.y, up.z);
+        for (Draw draw : draws.reversed()) {
+            budget -= triangles(glow, draw, camera, false, budget);
+            budget -= filaments(glow, draw, camera, horizontal, vertical, budget);
+        }
+        for (Impact hit : IMPACTS) {
+            if (hit.point().distanceToSqr(camera) < 90 * 90)
+                impact(glow, hit, hit.point().subtract(camera), now - hit.start(), horizontal, vertical);
+        }
+        buffers.endBatch(CombatRenderTypes.REALM_ART_GLOW);
+    }
+
+    private static Transform transform(Cast cast, int phase, float partial) {
+        var original = cast.phases[phase];
+        return cast.followsCaster ? new Transform(cast.caster.getPosition(partial), original.yaw(), original.visible()) : original;
+    }
+
+    private static Vec3 world(Transform transform, Vec3 local) {
+        double yaw = Math.toRadians(transform.yaw());
+        return transform.at().add(local.x * Math.cos(yaw) - local.z * Math.sin(yaw), local.y,
+                local.x * Math.sin(yaw) + local.z * Math.cos(yaw));
+    }
+
+    private static Basis basis(Draw draw, Vec3 camera) {
+        double angle = Math.toRadians(draw.transform().yaw());
+        return new Basis(draw.transform().at().subtract(camera), Math.sin(angle), Math.cos(angle));
+    }
+
+    private static int triangles(VertexConsumer out, Draw draw, Vec3 camera, boolean solid, int budget) {
+        var a = draw.a();
+        var b = draw.b();
+        double blend = draw.blend();
+        if (a.triangles() != b.triangles()) {
+            if (blend > .5) a = b;
+            b = a;
+        }
+        Basis base = basis(draw, camera);
+        var x = a.geometry();
+        var y = b.geometry();
+        int count = 0;
+        for (int i = 0; i < a.triangles() && count + 3 <= budget; i++) {
+            int off = i * 30;
+            int c1 = color(x, y, off + 18, off + 18, blend), c2 = color(x,y,off+22,off+22,blend),
+                    c3 = color(x,y,off+26,off+26,blend);
+            if (solid != ((c1 & 255) >= 225 && (c2 & 255) >= 225 && (c3 & 255) >= 225)) continue;
+            vertex(out, base.position(x,y,off,blend), c1, draw.alpha());
+            vertex(out, base.position(x,y,off+6,blend), c2, draw.alpha());
+            vertex(out, base.position(x,y,off+12,blend), c3, draw.alpha());
+            count += 3;
+        }
+        return count;
+    }
+
+    private static int filaments(VertexConsumer out, Draw draw, Vec3 camera, Vec3 left, Vec3 up, int budget) {
+        var a = draw.a();
+        var b = draw.b();
+        double blend = draw.blend();
+        if (a.beams() != b.beams() || a.sprites() != b.sprites()) {
+            if (blend > .5) a = b;
+            b = a;
+        }
+        var x = a.geometry();
+        var y = b.geometry();
+        var base = basis(draw, camera);
+        int used = 0;
+        for (int i = 0; i < a.beams() && used + 18 <= budget; i++) {
+            int ai = a.beamOffset() + i * 22, bi = b.beamOffset() + i * 22;
+            Vec3 from = base.position(x,y,ai,bi,blend), to = base.position(x,y,ai+6,bi+6,blend);
+            double width = Mth.lerp(blend, Short.toUnsignedInt(x.getShort(ai+12)), Short.toUnsignedInt(y.getShort(bi+12))) / 128;
+            beam(out, from, to, width, color(x,y,ai+14,bi+14,blend), color(x,y,ai+18,bi+18,blend), draw.alpha());
+            used += 18;
+        }
+        for (int i = 0; i < a.sprites() && used + 48 <= budget; i++) {
+            int ai = a.spriteOffset() + i * 13, bi = b.spriteOffset() + i * 13;
+            Vec3 pt = base.position(x,y,ai,bi,blend);
+            double size = Mth.lerp(blend, Short.toUnsignedInt(x.getShort(ai+6)), Short.toUnsignedInt(y.getShort(bi+6))) / 128;
+            int rgba = color(x,y,ai+8,bi+8,blend), kind = blend < .5 ? x.get(ai+12) : y.get(bi+12);
+            sprite(out, pt, size, rgba, kind, draw.alpha(), left, up);
+            used += 48;
+        }
+        return used;
+    }
+
+    private static void beam(VertexConsumer out, Vec3 a, Vec3 b, double width, int glow, int core, double alpha) {
+        Vec3 axis = b.subtract(a);
+        Vec3 side = axis.cross(a.add(b)).normalize();
+        if (side.lengthSqr() < 1e-6) side = axis.cross(new Vec3(0,1,0)).normalize();
+        if (side.lengthSqr() < 1e-6) return;
+        Vec3 outer = side.scale(width), inner = side.scale(width * .22);
+        quad(out, a.add(outer), b.add(outer), b, a, glow, 0, glow, alpha);
+        quad(out, a, b, b.subtract(outer), a.subtract(outer), glow, glow, 0, alpha);
+        quad(out, a.add(inner), b.add(inner), b.subtract(inner), a.subtract(inner), core, core, core, alpha);
+    }
+
+    private static void sprite(VertexConsumer out, Vec3 at, double size, int color, int kind, double alpha, Vec3 left, Vec3 up) {
+        int faces = kind == 0 ? 4 : kind == 1 ? 8 : 16;
+        Vec3 u = left.scale(size), v = up.scale(size);
+        int center = kind == 3 ? 0x10122500 | (color & 255) : color;
+        int edge = kind == 0 ? color : kind == 1 ? color & 0xffffff00 : color;
+        Vec3 last = at.add(u);
+        for (int i = 1; i <= faces; i++) {
+            double angle = i * Math.PI * 2 / faces;
+            Vec3 point = at.add(u.scale(Math.cos(angle))).add(v.scale(Math.sin(angle)));
+            vertex(out, at, center, alpha);
+            vertex(out, last, edge, alpha);
+            vertex(out, point, edge, alpha);
+            last = point;
+        }
+    }
+
+    private static void impact(VertexConsumer out, Impact impact, Vec3 at, double age, Vec3 side, Vec3 up) {
+        double t = age / (9 + impact.realm());
+        if (t < 0 || t >= 1) return;
+        int color = impact.rgb() << 8 | 225;
+        sprite(out, at, (.46 + impact.realm() * .22) * (1 + t * .4), color, 1, 1-t, side, up);
+        for (int i = 0; i < 6 + impact.realm(); i++) {
+            double direction = i * 2.399963 + impact.style() * .35;
+            Vec3 ray = new Vec3(Math.sin(direction), .35 + .55 * Math.sin(i * 5.3), Math.cos(direction));
+            Vec3 tip = at.add(ray.scale(.19 + t * (1.3 + impact.realm() * .38))).add(0,-.46 * t * t,0);
+            beam(out, tip.subtract(ray.scale(.16 + (1-t) * .48)), tip, .045 * (1+t), color, 0xfff2d4f0, (1-t)*.86);
+        }
+    }
+
+    private static void quad(VertexConsumer out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color, int ca, int cb, double alpha) {
+        vertex(out, a, ca, alpha); vertex(out, b, ca, alpha); vertex(out, c, cb, alpha);
+        vertex(out, a, ca, alpha); vertex(out, c, cb, alpha); vertex(out, d, cb, alpha);
+    }
+
+    private static int color(ByteBuffer a, ByteBuffer b, int from, int to, double f) {
+        int first = a.getInt(from);
+        int second = b.getInt(to);
+        if (first == second) return first;
+        int color = 0;
+        for (int shift = 0; shift <= 24; shift += 8) {
+            color |= (int) Math.round(Mth.lerp(f, (first >>> shift) & 255, (second >>> shift) & 255)) << shift;
+        }
+        return color;
+    }
+
+    private static void vertex(VertexConsumer out, Vec3 point, int rgba, double opacity) {
+        out.addVertex((float)point.x, (float)point.y, (float)point.z)
+                .setColor((rgba >>> 24) & 255, (rgba >>> 16) & 255, (rgba >>> 8) & 255, (int)((rgba & 255)*opacity));
+    }
+}

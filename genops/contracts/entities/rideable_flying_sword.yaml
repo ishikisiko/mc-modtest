@@ -11,7 +11,7 @@ schema_status:
 identity:
   entity_id: yuanxian:rideable_flying_sword
   item_id: yuanxian:rideable_flying_sword
-  java_class: com.example.myvillage.entity.RideableFlyingSwordEntity
+  java_class: com.example.yuanxian.entity.RideableFlyingSwordEntity
   base_class: net.minecraft.world.entity.Entity
   category: misc
   saveable: false
@@ -101,7 +101,7 @@ lifecycle_cleanup:
 
 rendering:
   route: vanilla_item_model
-  renderer_class: com.example.myvillage.client.entity.RideableFlyingSwordRenderer
+  renderer_class: com.example.yuanxian.client.entity.RideableFlyingSwordRenderer
   item_model: yuanxian:rideable_flying_sword
   texture: yuanxian:item/rideable_flying_sword
   pose: horizontal
@@ -112,7 +112,7 @@ rendering:
 side_safety:
   common_must_not_import:
     - net.minecraft.client
-    - com.example.myvillage.client
+    - com.example.yuanxian.client
   dedicated_server_gate: ./gradlew runAcceptanceServer
 
 acceptance:

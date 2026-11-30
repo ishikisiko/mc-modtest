@@ -6,10 +6,10 @@
 
 ```bash
 ./gradlew -I tools/waystones_smoke/unit.init.gradle test \
-  --tests 'com.example.myvillage.compat.waystones.*' \
-  --tests 'com.example.myvillage.spiritstone.*' \
-  --tests 'com.example.myvillage.cultivation.meditation.SpiritStoneCompatibilityTest' \
-  --tests 'com.example.myvillage.cultivation.meditation.InventoryBatchRemovalTest' \
+  --tests 'com.example.yuanxian.compat.waystones.*' \
+  --tests 'com.example.yuanxian.spiritstone.*' \
+  --tests 'com.example.yuanxian.cultivation.meditation.SpiritStoneCompatibilityTest' \
+  --tests 'com.example.yuanxian.cultivation.meditation.InventoryBatchRemovalTest' \
   -x processResources --no-daemon --max-workers=2
 ```
 
@@ -18,7 +18,7 @@
 原生检查要求先完成资源处理并安装 Xvfb、xdotool、Mesa 和 ImageMagick（`import`、`convert`）；使用新的证据目录，不覆盖失败记录：
 
 ```bash
-MYVILLAGE_CLOUD_CHECK=waystones python3 tools/waystones_smoke/run.py \
+YUANXIAN_CLOUD_CHECK=waystones python3 tools/waystones_smoke/run.py \
   /content/waystones-native-evidence
 ```
 

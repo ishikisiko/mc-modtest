@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/genops/visual_review.schema.json",
+  "$id": "https://yuanxian.local/genops/visual_review.schema.json",
   "title": "GenOps Aesthetic Review",
   "type": "object",
   "required": ["candidate", "scores", "blocking_defects", "fix_rules", "human_verdict_state"],

@@ -120,7 +120,7 @@ class Evidence:
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--out', type=Path, required=True)
     p.add_argument('--previous', type=Path, required=True); a = p.parse_args()
-    if not str(ROOT).startswith('/content/') or os.environ.get('MYVILLAGE_REMOTE_PROVIDER') != 'colab':
+    if not str(ROOT).startswith('/content/') or os.environ.get('YUANXIAN_REMOTE_PROVIDER') != 'colab':
         raise RuntimeError('仅在已授权 Colab 工作区运行')
     Evidence(a.out, a.previous.resolve()).run()
 

@@ -34,7 +34,7 @@ class LegacyEvidence(ElementalEvidence):
         self.report['collector_sha256']=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     def log(self,offset=0):return LockedEvidence.log(self,offset)
     def start(self,reuse=False):
-        if os.environ.get('MYVILLAGE_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):
+        if os.environ.get('YUANXIAN_CLOUD_PROVIDER')!='Colab' or not str(ROOT).startswith('/content/'):
             raise RuntimeError('Only run in Colab')
         state=cs.read_state() if self.attach else cs.start(cs.SessionConfig(session_id=secrets.token_hex(6),language='zh_cn',pvp=True,
                 reuse_world=reuse,prebuilt_resources=True,view_distance=3,max_fps=20,settle=3,server_timeout=600,client_timeout=600,lock=str(procs.default_lock_path(ROOT))))

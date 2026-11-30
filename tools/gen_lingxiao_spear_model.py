@@ -826,7 +826,7 @@ def _json_display(display: dict) -> dict:
 
 def build_model_3d() -> dict:
     return {
-        "credit": "MyVillage original procedural spear (tools/gen_lingxiao_spear_model.py)",
+        "credit": "Yuanxian original procedural spear (tools/gen_lingxiao_spear_model.py)",
         "texture_size": [TEXTURE_SIZE, TEXTURE_SIZE],
         "textures": {"spear": TEXTURE_ID, "particle": ICON_TEXTURE_ID},
         "elements": build_elements(),

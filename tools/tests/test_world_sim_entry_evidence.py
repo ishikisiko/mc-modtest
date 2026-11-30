@@ -4,7 +4,7 @@ import unittest
 
 from tools import world_sim_entry_evidence as ev
 
-SERVER = "[07Oct2026 12:00:{s:02d}.000] [Server thread/INFO] [com.example.myvillage.sim.runtime.avatar.GateRealizer/]: "
+SERVER = "[07Oct2026 12:00:{s:02d}.000] [Server thread/INFO] [com.example.yuanxian.sim.runtime.avatar.GateRealizer/]: "
 
 
 def sline(sec: int, msg: str) -> str:

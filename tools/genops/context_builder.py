@@ -38,7 +38,7 @@ def build_shared_context(root: Path, run_dir: Path, repo: dict[str, Any], pipeli
         "# Code Map\n\n"
         "- `tools/generate_all_structures.py` is the batch generation entry point.\n"
         "- `tools/buildgen/` contains Python generator primitives and validators.\n"
-        "- `src/main/java/com/example/myvillage/` contains runtime command/worldgen code.\n",
+        "- `src/main/java/com/example/yuanxian/` contains runtime command/worldgen code.\n",
     )
 
 

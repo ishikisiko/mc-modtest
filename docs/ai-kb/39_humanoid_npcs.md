@@ -300,7 +300,7 @@ through an arcsine so the planted foot travels at an even speed, the hips ride
 on that foot, the other foot lifts as it swings, and the vest panels, sash,
 and pendant turn with the leg under them.
 
-`MyVillageClient` (client dist only) registers the renderer and a layer per look; no
+`YuanxianClient` (client dist only) registers the renderer and a layer per look; no
 file under `entity/**` imports client code. The layer definition reads the
 model file on every resource reload, so `F3+T` is meant to pick up regenerated
 files.
@@ -390,7 +390,7 @@ owner may overturn (palette A, the low ponytail): `docs/female-cultivator-tasks.
   schema, look bone, the body bones above, the default look's scale, the
   clips, the texture size and binary alpha; the contract's list against the
   definitions and the Java `LOOKS`; and one renderer and one layer
-  registration per look in `MyVillageClient`. `NpcAssetFilesTest` runs over
+  registration per look in `YuanxianClient`. `NpcAssetFilesTest` runs over
   every look.
 - **Capture.** `python3 -m tools.combat_capture npc --look <look>` summons
   with `{Look:"<look>"}` and writes `out/preview/cultivator/ingame_<look>/`

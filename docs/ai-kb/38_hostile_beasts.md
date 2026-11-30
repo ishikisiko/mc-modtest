@@ -149,7 +149,7 @@ is meant to pick up regenerated files. `BeastModel` resets the pose, turns the
 model's `look.bone`, plays every started state, and drives `walk` (not
 aggressive) or `run` (aggressive) through `animateWalk` unless a move or the
 stagger shows; `BeastGait` derives the walk and run rates that keep planted
-feet from sliding. `MyVillageClient` (client dist only) registers the renderer
+feet from sliding. `YuanxianClient` (client dist only) registers the renderer
 and the layer; no file under `entity/**` imports client code.
 
 ## Art generator
@@ -207,7 +207,7 @@ It is developer evidence, never an owner verdict.
    `BeastEntity.createAttributes(...)` in `ModEntityEvents`, a spawn egg in
    `ModItems` with its item model, `entity.` and `item.` names in both
    languages, a loot table, and `BeastRenderer.register` plus
-   `registerLayer` in `MyVillageClient`.
+   `registerLayer` in `YuanxianClient`.
 4. `tools/beastgen/defs/<name>.py` plus its name in `build.DEFINITIONS`, then
    `python3 -m tools.beastgen build <name>`, and a `beastgen_check("<name>")`
    step in `tools/release_gate.py`.

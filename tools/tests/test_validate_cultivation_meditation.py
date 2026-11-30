@@ -18,10 +18,10 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def build_fixture(self) -> None:
         paths = (
-            "src/main/java/com/example/myvillage/cultivation/CultivationEvents.java",
-            "src/main/java/com/example/myvillage/cultivation/meditation",
-            "src/main/java/com/example/myvillage/cultivation/network",
-            "src/main/java/com/example/myvillage/client/cultivation",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationEvents.java",
+            "src/main/java/com/example/yuanxian/cultivation/meditation",
+            "src/main/java/com/example/yuanxian/cultivation/network",
+            "src/main/java/com/example/yuanxian/client/cultivation",
             "src/main/resources/assets/yuanxian/lang/en_us.json",
             "src/main/resources/assets/yuanxian/lang/zh_cn.json",
         )
@@ -54,7 +54,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_legacy_g_stop_binding_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationKeyMappings.java",
+            "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java",
             "GLFW.GLFW_KEY_X",
             "GLFW.GLFW_KEY_G",
         )
@@ -66,7 +66,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_client_authored_coordinate_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/cultivation/network/MeditationIntentPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/MeditationIntentPayload.java",
             "MeditationIntentPayload(MeditationIntentAction action)",
             "MeditationIntentPayload(MeditationIntentAction action, double positionX)",
         )
@@ -78,7 +78,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_extra_numeric_intent_field_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/cultivation/network/MeditationIntentPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/MeditationIntentPayload.java",
             "MeditationIntentPayload(MeditationIntentAction action)",
             "MeditationIntentPayload(MeditationIntentAction action, int affinity)",
         )
@@ -90,7 +90,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_extra_intent_action_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/cultivation/network/MeditationIntentAction.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/MeditationIntentAction.java",
             "START_BREAKTHROUGH\n}",
             "START_BREAKTHROUGH,\n    SET_RATE\n}",
         )
@@ -101,7 +101,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_preparation_timing_drift_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/cultivation/meditation/MeditationManager.java",
+            "src/main/java/com/example/yuanxian/cultivation/meditation/MeditationManager.java",
             "PREPARATION_TICKS = 40",
             "PREPARATION_TICKS = 39",
         )
@@ -112,7 +112,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_positive_damage_hook_removal_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/cultivation/CultivationEvents.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationEvents.java",
             "LivingDamageEvent.Post",
             "LivingDamageEvent.Pre",
         )
@@ -124,7 +124,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
     def test_persisted_session_state_is_rejected(self) -> None:
         path = (
             self.fixture_root
-            / "src/main/java/com/example/myvillage/cultivation/meditation/MeditationSession.java"
+            / "src/main/java/com/example/yuanxian/cultivation/meditation/MeditationSession.java"
         )
         path.write_text(
             path.read_text(encoding="utf-8")
@@ -137,7 +137,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must never be persisted or attached")
 
     def test_tab_switch_sending_intent_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/myvillage/client/cultivation/CultivationProfileScreen.java"
+        relative = "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         text, count = text.replace(
@@ -153,7 +153,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "switching H tabs must not send a meditation intent")
 
     def test_second_action_button_on_another_page_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/myvillage/client/cultivation/panel/OverviewPage.java"
+        relative = "src/main/java/com/example/yuanxian/client/cultivation/panel/OverviewPage.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         path.write_text(
@@ -168,7 +168,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_action_button_removed_from_meditation_page_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/client/cultivation/panel/MeditationPage.java",
+            "src/main/java/com/example/yuanxian/client/cultivation/panel/MeditationPage.java",
             "MeditationIntentAction.START_SPIRIT",
             "MeditationIntentAction.START_NORMAL",
         )
@@ -180,7 +180,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_missing_data_fallback_removal_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/client/cultivation/CultivationProfileScreen.java",
+            "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java",
             '"screen.yuanxian.cultivation.no_snapshot"',
             '"screen.yuanxian.cultivation.waiting"',
         )
@@ -191,7 +191,7 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
     def test_disconnect_cache_cleanup_removal_is_rejected(self) -> None:
         self.mutate(
-            "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationEvents.java",
+            "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationEvents.java",
             "ClientCultivationState.clear();",
             "// cache cleanup removed",
         )

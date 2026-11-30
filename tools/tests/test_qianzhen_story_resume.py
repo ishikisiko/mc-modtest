@@ -70,7 +70,7 @@ class ResumeSourceTests(unittest.TestCase):
             for name in ('blueprints/qianzhen/story_scene.json',
                          'tools/qianzhen/story_assets.py',
                          'src/main/resources/data/yuanxian/story/qianzhen_chapter_1.json',
-                         'src/main/java/com/example/myvillage/story/StoryRuntime.java',
+                         'src/main/java/com/example/yuanxian/story/StoryRuntime.java',
                          'src/main/resources/scene.nbt'):
                 path = root/name
                 original = path.read_bytes()

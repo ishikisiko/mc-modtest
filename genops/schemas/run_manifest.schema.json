@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://myvillage.local/genops/run_manifest.schema.json",
+  "$id": "https://yuanxian.local/genops/run_manifest.schema.json",
   "title": "GenOps Run Manifest",
   "type": "object",
   "required": ["run_id", "pipeline", "status", "goal", "tasks"],

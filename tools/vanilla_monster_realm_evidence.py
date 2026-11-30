@@ -43,7 +43,7 @@ def main():
         command += ['-x','generateWorldPlanAssets','-x','generateNpcLifePlaces']
         if args.exploration:command += ['-x','generateExplorationGuide']
         with (OUT/f'{phase}-stdout.log').open('w') as log:
-            subprocess.run(command,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=1500,env={**os.environ,'MYVILLAGE_EXPLORATION_EVIDENCE':'1' if args.exploration else '0'})
+            subprocess.run(command,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=1500,env={**os.environ,'YUANXIAN_EXPLORATION_EVIDENCE':'1' if args.exploration else '0'})
         result=json.loads((OUT/f'{phase}.json').read_text())
         if not result['passed']:
             raise RuntimeError(f'{phase} failed: {result.get("error")}')

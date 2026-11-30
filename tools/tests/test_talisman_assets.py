@@ -5,7 +5,7 @@ from pathlib import Path
 from tools import gen_talisman_assets as gen
 
 ROOT = Path(__file__).resolve().parents[2]
-JAVA = ROOT/'src/main/java/com/example/myvillage'
+JAVA = ROOT/'src/main/java/com/example/yuanxian'
 
 class TalismanAssetsTest(unittest.TestCase):
     def test_every_owned_output_matches_generator_and_recipes_have_real_inputs(self):

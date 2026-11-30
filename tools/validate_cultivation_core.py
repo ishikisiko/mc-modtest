@@ -680,7 +680,7 @@ class CultivationValidator:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Validate shipped MyVillage cultivation registry data."
+        description="Validate shipped Yuanxian cultivation registry data."
     )
     parser.add_argument(
         "--root",

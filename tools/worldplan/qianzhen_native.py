@@ -71,7 +71,7 @@ def audit(world,site,manifest):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,required=True);parser.add_argument('--request',type=Path,required=True);parser.add_argument('--seed',type=int,default=20261025);args=parser.parse_args()
     request=json.loads(args.request.read_text())
-    if request.get('provider')!='colab' or os.environ.get('MYVILLAGE_REMOTE_PROVIDER')!='colab' or not str(support.ROOT).startswith('/content/'):
+    if request.get('provider')!='colab' or os.environ.get('YUANXIAN_REMOTE_PROVIDER')!='colab' or not str(support.ROOT).startswith('/content/'):
         raise SystemExit('This run requires the user-authorized Colab workspace')
     out=args.out;out.mkdir(parents=True,exist_ok=False);support.OUT=out;support.SEED=args.seed
     manifest=json.loads((DEFAULT_OUT/RESOURCE).read_text());name='chapter_buildings_'+str(args.seed)+'_'+secrets.token_hex(4);world=support.GAME/name

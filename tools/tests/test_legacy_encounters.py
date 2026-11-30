@@ -31,7 +31,7 @@ class LegacyResourcesTest(unittest.TestCase):
         for m in gen.catalogue()['mobs']:
             path=gen.RES/f'data/yuanxian/neoforge/biome_modifier/add_{m["id"]}_spawns.json'
             self.assertEqual(m['spawn']=='natural',path.exists())
-        source=(gen.ROOT/'src/main/java/com/example/myvillage/entity/ModEntityEvents.java').read_text()
+        source=(gen.ROOT/'src/main/java/com/example/yuanxian/entity/ModEntityEvents.java').read_text()
         self.assertIn('LegacyEvents::checkSpawn',source)
 
     def test_bound_art_hud_sprites_are_present_and_distinct(self):
@@ -51,7 +51,7 @@ class LegacyResourcesTest(unittest.TestCase):
             book=json.loads((gen.RES/f'data/yuanxian/yuanxian/technique/{a["id"]}.json').read_text())
             self.assertEqual(a['qi_cost'],book['effects']['active']['qi_cost'])
             self.assertEqual('yuanxian:'+a['id'],book['effects']['active']['skill'])
-        source=(gen.ROOT/'src/main/java/com/example/myvillage/legacy/LegacyArtifactItem.java').read_text()
+        source=(gen.ROOT/'src/main/java/com/example/yuanxian/legacy/LegacyArtifactItem.java').read_text()
         self.assertIn('isInWaterOrBubble',source);self.assertIn('yuanxian:fenying_bu',source)
 
     def test_uv_masks_and_native_material_alpha_are_exact(self):

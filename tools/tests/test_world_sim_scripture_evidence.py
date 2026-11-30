@@ -5,8 +5,8 @@ import unittest
 
 from tools import world_sim_scripture_evidence as ev
 
-SERVER = "[07Oct2026 12:00:01.000] [Server thread/INFO] [com.example.myvillage.sim.runtime.avatar.ScriptureShelves/]: "
-CLIENT = "[07Oct2026 12:00:04.000] [Render thread/INFO] [com.example.myvillage.client.sim.ScriptureHallScreen/]: "
+SERVER = "[07Oct2026 12:00:01.000] [Server thread/INFO] [com.example.yuanxian.sim.runtime.avatar.ScriptureShelves/]: "
+CLIENT = "[07Oct2026 12:00:04.000] [Render thread/INFO] [com.example.yuanxian.client.sim.ScriptureHallScreen/]: "
 
 
 class ShelfLineTest(unittest.TestCase):

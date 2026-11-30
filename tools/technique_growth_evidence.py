@@ -50,7 +50,7 @@ class GrowthEvidence(LockedEvidence):
         return sum(row['count'] for row in self.inventory() if row.get('id') == 'yuanxian:low_grade_spirit_stone')
 
     def start(self, reuse=False):
-        if os.environ.get('MYVILLAGE_CLOUD_PROVIDER') != 'Colab' or not str(ROOT).startswith('/content/'):
+        if os.environ.get('YUANXIAN_CLOUD_PROVIDER') != 'Colab' or not str(ROOT).startswith('/content/'):
             raise RuntimeError('Growth runtime must execute in Colab')
         state = cs.start(cs.SessionConfig(session_id=secrets.token_hex(6), language='zh_cn',
                                          prebuilt_resources=True, reuse_world=reuse, view_distance=3,

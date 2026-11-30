@@ -69,7 +69,7 @@ owner 2026-10-07："有什么你自己决定就行，我回来直接验收结果
 
 ### 包 A：命簿核心（纯 `sim/`，不碰 `sim/runtime/`）
 
-拥有：`sim/model/PlayerMember.java`、`sim/model/StateCodec.java`（VERSION 2→3，`player_members` 可选数组；v2 读为空）、`sim/model/WorldState.java`、`sim/WorldSim.java` 的桩方法体、`sim/PlayerMemberView.java`、`sim/Admission.java`、`sim/PlayerQualification.java`、`sim/engine/PlayerAffairs.java`、`sim/engine/TextKeys.java`、`sim/data/Rules.java`（`player` 段）、`sim/cli/ChronicleWriter.java`（若需要）、两份语言文件里的 `world_sim.event.player.*` 键、`tools/validate_world_sim.py`（若它校验 rules 段或键）、`src/test/java/com/example/myvillage/sim/**` 新测试。
+拥有：`sim/model/PlayerMember.java`、`sim/model/StateCodec.java`（VERSION 2→3，`player_members` 可选数组；v2 读为空）、`sim/model/WorldState.java`、`sim/WorldSim.java` 的桩方法体、`sim/PlayerMemberView.java`、`sim/Admission.java`、`sim/PlayerQualification.java`、`sim/engine/PlayerAffairs.java`、`sim/engine/TextKeys.java`、`sim/data/Rules.java`（`player` 段）、`sim/cli/ChronicleWriter.java`（若需要）、两份语言文件里的 `world_sim.event.player.*` 键、`tools/validate_world_sim.py`（若它校验 rules 段或键）、`src/test/java/com/example/yuanxian/sim/**` 新测试。
 
 1. 事件键（家族，各 1–2 个变体）：`world_sim.event.player.join`（参数：玩家名、宗门名）、`player.leave`（同）、`player.promote.inner` / `player.promote.elder`（玩家名、宗门名）。`TextKeys` 注册参数个数；事件 `type` 为 `player_join` / `player_leave` / `player_promotion`，`sects(sectId)`，`region(sect.homeRegionId)`，actors 空。`TextKeyCoverageTest` 要过（两份语言文件、位置槽齐）。
 2. `admission` 按 §0/§2 判定，顺序：sect_inactive → member_elsewhere/already_member → rejoin_cooldown（同宗且 `day - leftDay < rejoin_years*dpy`）→ standing_too_low → not_awakened → realm_too_low → selective。

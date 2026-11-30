@@ -1,6 +1,6 @@
 # Custom Entities
 
-The first implemented MyVillage custom entity is `yuanxian:simple_fox`. Its
+The first implemented Yuanxian custom entity is `yuanxian:simple_fox`. Its
 purpose is to exercise the complete low-cost entity path rather than introduce
 a new combat or animation system.
 
@@ -30,7 +30,7 @@ weight 8, groups of 1 to 2.
 ## Client Boundary And Resources
 
 The client renderer subclasses `FoxRenderer`, retaining `FoxModel`, held-item
-rendering, and pounce rotation while returning one MyVillage texture. Common
+rendering, and pounce rotation while returning one Yuanxian texture. Common
 entity and mod-entry classes do not import `net.minecraft.client` types.
 
 The visible/resource set is:

@@ -84,7 +84,7 @@ class Server:
                 '-x', 'processResources', '--no-daemon', '--console=plain', '--max-workers=2', '-Dorg.gradle.jvmargs=-Xmx3g']
         if self.optional:
             args += ['-Pwaystones_test', '-PwaystonesEvidence']
-        self.process = subprocess.Popen(args, cwd=ROOT, env=dict(os.environ, MYVILLAGE_WAYSTONES_GAME=str(self.game)),
+        self.process = subprocess.Popen(args, cwd=ROOT, env=dict(os.environ, YUANXIAN_WAYSTONES_GAME=str(self.game)),
                                         stdout=self.log, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             deadline = time.monotonic() + 600
@@ -213,8 +213,8 @@ def client_checks(server, failures_only=False):
 
 
 def main():
-    if os.environ.get('MYVILLAGE_CLOUD_CHECK') != 'waystones':
-        raise SystemExit('Set MYVILLAGE_CLOUD_CHECK=waystones in the isolated cloud checkout')
+    if os.environ.get('YUANXIAN_CLOUD_CHECK') != 'waystones':
+        raise SystemExit('Set YUANXIAN_CLOUD_CHECK=waystones in the isolated cloud checkout')
     out = Path(sys.argv[1]).resolve()
     if out.exists():
         raise SystemExit('Use a new evidence directory; previous failures must be retained')

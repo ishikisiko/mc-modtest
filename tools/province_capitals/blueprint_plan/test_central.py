@@ -31,7 +31,7 @@ class CentralPlanTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.spec=read(ROOT/'blueprints/province_capitals/blueprint_plan/zhongzhou.json')
-        cls.base=Path(os.environ.get('MYVILLAGE_CENTRAL_BASE',ROOT/'build/generated/province_capitals/resources')).resolve()
+        cls.base=Path(os.environ.get('YUANXIAN_CENTRAL_BASE',ROOT/'build/generated/province_capitals/resources')).resolve()
         cls.planner,cls.world,cls.data=build(cls.spec,cls.base)
 
     def test_every_active_building_has_its_true_footprint(self):

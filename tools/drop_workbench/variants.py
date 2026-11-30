@@ -10,17 +10,17 @@ def attach(root,items,lang):
     # 装备目录是 EquipmentContent 注册防具的实际输入。
     equipment=json.loads((root/'src/main/resources/data/yuanxian/equipment/catalogue.json').read_text())
     for v in equipment['items']:kinds[v['id']]='equipment'
-    source=(root/'src/main/java/com/example/myvillage/item/ModItems.java').read_text()
+    source=(root/'src/main/java/com/example/yuanxian/item/ModItems.java').read_text()
     registrations=list(re.finditer(r'ITEMS\.registerItem\(\s*"([a-z0-9_]+)"',source))
     fixed=set()
     for i,match in enumerate(registrations):
         body=source[match.end():registrations[i+1].start() if i+1<len(registrations) else len(source)]
         id='yuanxian:'+match.group(1)
         if re.search(r'new\s+(?:AlchemyPillItem|FoundationPillItem)\s*\(',body):kinds[id]='pill'
-        elif re.search(r'new\s+CombatWeaponItem\s*\(|new\s+(?:com\.example\.myvillage\.forging\.)?WorkshopTools\.',body):kinds[id]='equipment'
+        elif re.search(r'new\s+CombatWeaponItem\s*\(|new\s+(?:com\.example\.yuanxian\.forging\.)?WorkshopTools\.',body):kinds[id]='equipment'
         if re.search(r'new\s+NingyuanFruitItem\s*\(',body):fixed.add(id)
     # 遗迹兵器由专属内容类注册，读取其真实构造类型。
-    for path in (root/'src/main/java/com/example/myvillage').rglob('*Content.java'):
+    for path in (root/'src/main/java/com/example/yuanxian').rglob('*Content.java'):
         text=path.read_text()
         for m in re.finditer(r'registerItem\(\s*"([a-z0-9_]+)"\s*,\s*\w+\s*->\s*new\s+CombatWeaponItem\b',text):kinds['yuanxian:'+m.group(1)]='equipment'
         for m in re.finditer(r'DeferredItem<CombatWeaponItem>\s+\w+\s*=\s*[\w.]*registerItem\(\s*"([a-z0-9_]+)"',text):kinds['yuanxian:'+m.group(1)]='equipment'

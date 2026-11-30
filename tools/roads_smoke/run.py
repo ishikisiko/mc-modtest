@@ -98,7 +98,7 @@ class Server:
         args = ['./gradlew', '-I', getattr(self,'init_script','tools/roads_smoke/runtime.init.gradle'), 'runAcceptanceServer',
             '-x', 'processResources', '--no-daemon', '--max-workers=2', '-Dorg.gradle.jvmargs=-Xmx6g']
         self.log = (self.out/f'server-{self.starts}.log').open('w')
-        env = dict(os.environ, MYVILLAGE_ROAD_ADAPTER_GAME=str(self.game))
+        env = dict(os.environ, YUANXIAN_ROAD_ADAPTER_GAME=str(self.game))
         self.process = subprocess.Popen(args, cwd=ROOT, env=env, stdout=self.log, stderr=subprocess.STDOUT,
                                         stdin=subprocess.DEVNULL, start_new_session=True)
         deadline = time.monotonic()+getattr(self, 'startup_timeout', 600)

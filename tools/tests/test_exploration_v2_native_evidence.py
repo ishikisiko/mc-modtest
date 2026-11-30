@@ -26,7 +26,7 @@ class NativeEvidenceTests(unittest.TestCase):
             jars.mkdir(parents=True)
             jar = jars / "yuanxian-test.jar"
             with zipfile.ZipFile(jar, "w") as archive:
-                archive.writestr("com/example/MyVillage.class", b"release")
+                archive.writestr("com/example/Yuanxian.class", b"release")
             self.assertEqual(list(evidence.verify_release_jar(root)), [jar.name])
             with zipfile.ZipFile(jar, "a") as archive:
                 archive.writestr("com/example/ExplorationV2Evidence$ImpactSkull.class", b"fixture")

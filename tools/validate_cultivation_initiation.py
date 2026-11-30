@@ -18,7 +18,7 @@ from typing import Any, Iterable
 
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA_ROOT = Path("src/main/java/com/example/myvillage")
+JAVA_ROOT = Path("src/main/java/com/example/yuanxian")
 RESOURCE_ROOT = Path("src/main/resources")
 ASSET_ROOT = RESOURCE_ROOT / "assets/yuanxian"
 DATA_ROOT = RESOURCE_ROOT / "data/yuanxian"
@@ -1044,7 +1044,7 @@ class CultivationInitiationValidator:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Validate MyVillage cultivation-initiation integration."
+        description="Validate Yuanxian cultivation-initiation integration."
     )
     parser.add_argument(
         "--root",

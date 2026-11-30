@@ -209,7 +209,7 @@ class ImmortalMeshValidationTest(unittest.TestCase):
         from tools.immortal_equipment_evidence import verify_launch_artifacts
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary);(root / 'build/libs').mkdir(parents=True)
-            name = 'com/example/myvillage/Example.class'
+            name = 'com/example/yuanxian/Example.class'
             actual = root / 'build/classes/java/main' / name
             actual.parent.mkdir(parents=True);actual.write_bytes(b'fixed-class')
             with zipfile.ZipFile(root / 'build/libs/example.jar', 'w') as jar:

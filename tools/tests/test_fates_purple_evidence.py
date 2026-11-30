@@ -34,5 +34,5 @@ class PurpleEvidenceTests(unittest.TestCase):
         self.assertIn('generateAllStructures',commands[1])
         self.assertFalse(any('release_gate.py' in part or 'run_chunky' in part for cmd in commands for part in cmd))
         build=commands_for('fates-purple-build')
-        self.assertIn('com.example.myvillage.cultivation.fate.*',build[1])
+        self.assertIn('com.example.yuanxian.cultivation.fate.*',build[1])
         self.assertNotIn('tools/fates_purple_evidence.py',str(build))

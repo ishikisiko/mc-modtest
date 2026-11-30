@@ -2,7 +2,7 @@
 
 ---
 
-# MyVillage GenOps 完整架构
+# 源仙 GenOps 完整架构
 
 ## 0. 总原则
 
@@ -364,8 +364,8 @@ build/libs/*
 允许：
 
 ```text
-src/main/java/com/example/myvillage/sect/*.java
-src/main/java/com/example/myvillage/town/*.java
+src/main/java/com/example/yuanxian/sect/*.java
+src/main/java/com/example/yuanxian/town/*.java
 ```
 
 必须保留：
@@ -579,7 +579,7 @@ tasks:
     agent: java-worldgen-engineer
     depends_on: [define-contract]
     allowed_files:
-      - "src/main/java/com/example/myvillage/sect/**"
+      - "src/main/java/com/example/yuanxian/sect/**"
     forbidden_files:
       - "gradle.properties"
       - "CHANGELOG.md"
@@ -678,7 +678,7 @@ reports/agent_runs/<run_id>/tasks/<task_id>/task_contract.json
   "goal": "调整 SectGenerator/SectMountain 的地形与台地视觉规则，但保持 chunk-sliced worldgen 不变量",
   "depends_on": ["define-contract"],
   "allowed_files": [
-    "src/main/java/com/example/myvillage/sect/**"
+    "src/main/java/com/example/yuanxian/sect/**"
   ],
   "forbidden_files": [
     "gradle.properties",
@@ -719,8 +719,8 @@ reports/agent_runs/<run_id>/tasks/<task_id>/task_contract.json
   "status": "pass",
   "summary": "Adjusted terrace edge generation and mountain material layering while preserving chunk clipping.",
   "changed_files": [
-    "src/main/java/com/example/myvillage/sect/SectGenerator.java",
-    "src/main/java/com/example/myvillage/sect/SectMountain.java"
+    "src/main/java/com/example/yuanxian/sect/SectGenerator.java",
+    "src/main/java/com/example/yuanxian/sect/SectMountain.java"
   ],
   "declared_invariants_preserved": [
     "chunk-sliced worldgen",
@@ -1363,7 +1363,7 @@ sect-visual-agent
       "agent": "java-worldgen-engineer",
       "status": "pass",
       "changed_files": [
-        "src/main/java/com/example/myvillage/sect/SectGenerator.java"
+        "src/main/java/com/example/yuanxian/sect/SectGenerator.java"
       ]
     }
   ],
@@ -1538,7 +1538,7 @@ visual_acceptance_report.md
 完整架构一句话：
 
 ```text
-MyVillage GenOps 是一个单仓库、artifact-first 的生成器研发调度系统：
+源仙 GenOps 是一个单仓库、artifact-first 的生成器研发调度系统：
 Manager 读取 pipeline，把目标拆成原子 subagent 任务；
 每个 subagent 只产出 patch 和结构化证据；
 Manager 用文件权限、patch guard、validator、visual report、审美 rubric、human verdict 层层阻断；

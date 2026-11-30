@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   mod_id: yuanxian
-  java_package: com.example.myvillage
+  java_package: com.example.yuanxian
   minecraft_version: 1.21.1
   neoforge_version: 21.1.233
   java_version: 21
@@ -18,13 +18,13 @@ entity:
     en_us: 荒岭劫修
   fantasy_role: 接近后短连斩；守势期间正面硬打收益较低，收招和侧后方留出机会。
   kind: npc
-  base_class: com.example.myvillage.entity.npc.NpcEntity
-  java_class: com.example.myvillage.entity.npc.RidgeReaverEntity
+  base_class: com.example.yuanxian.entity.npc.NpcEntity
+  java_class: com.example.yuanxian.entity.npc.RidgeReaverEntity
   vanilla_superclass: net.minecraft.world.entity.PathfinderMob
   mob_category: monster
   temperament: hostile
   behavior_inheritance:
-    source: com.example.myvillage.entity.beast.BeastEntity
+    source: com.example.yuanxian.entity.beast.BeastEntity
     strategy: generic_beast_framework_subclass
     subclass_adds:
       - beast id (selects the bundled data file and the client asset files)
@@ -44,7 +44,7 @@ physical:
     and diagnostic births remain persistent
   shadow_radius: 0.33
 attributes:
-  source: com.example.myvillage.entity.npc.RidgeReaverEntity#createAttributes
+  source: com.example.yuanxian.entity.npc.RidgeReaverEntity#createAttributes
   base: Mob.createMobAttributes()
   registered:
     - max_health
@@ -93,62 +93,62 @@ state:
   synced:
     - id: combat_action
       type: compound_tag
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_COMBAT
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_COMBAT
       meaning: Atomic current action, server stamp, elapsed phase, revision, facing
         and freeze; initial entity pairing includes the snapshot for late observers.
     - id: ledger_person_id
       type: int
       default: -1
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LEDGER_PERSON
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LEDGER_PERSON
       meaning: the world-ledger person a world-sim avatar projects; -1 for a summoned
         ridge_reaver
     - id: look
       type: string
       default: default
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LOOK
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LOOK
       meaning: the look (外观) name the client renders, one of RidgeReaverEntity.LOOKS
         (default, f_novice, f_adept); a spawn egg draws one at random, an avatar's
         is set by the world simulation
     - id: ledger_role
       type: string
       default: none
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_LEDGER_ROLE
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_LEDGER_ROLE
       meaning: the avatar's dialogue role in the ledger (none, steward or elder),
         set by the world simulation and never saved; none for a summoned ridge_reaver
     - id: colours
       type: int
       default: -1
-      source: com.example.myvillage.entity.npc.NpcEntity#DATA_COLOURS
+      source: com.example.yuanxian.entity.npc.NpcEntity#DATA_COLOURS
       meaning: the packed NpcColours (hair colour << 4 | eye colour of the person's
         PortraitSpec) the client recolours the look's texture with (NpcSkins, from
         the look's npc/<name>_roles.png); -1 = none, the baked colours; an avatar's
         is set by the world simulation at spawn and on reconcile (0.45.1)
     - id: guard
       type: boolean
-      source: com.example.myvillage.entity.npc.RidgeReaverEntity#GUARD
+      source: com.example.yuanxian.entity.npc.RidgeReaverEntity#GUARD
       purpose: server-owned frontal guard posture
   persisted:
     - id: NpcCombatInitialized
       type: boolean
-      source: com.example.myvillage.entity.npc.NpcEntity#COMBAT_INITIALIZED_TAG
+      source: com.example.yuanxian.entity.npc.NpcEntity#COMBAT_INITIALIZED_TAG
       written: Ordinary NPCs initialize equipment once, including legacy saves and
         summon-with-NBT; an intentionally empty or broken weapon never refills on
         reload.
     - id: WorldSimPerson
       type: int
-      source: com.example.myvillage.entity.npc.NpcEntity#LEDGER_PERSON_TAG
+      source: com.example.yuanxian.entity.npc.NpcEntity#LEDGER_PERSON_TAG
       written: only for a world-sim avatar, which is never stored with its chunk;
         a copy that escapes some other way (a structure template, data copied by command)
         loads as an avatar its manager does not know and is refused when it joins
         a level
     - id: Look
       type: string
-      source: com.example.myvillage.entity.npc.NpcEntity#LOOK_TAG
+      source: com.example.yuanxian.entity.npc.NpcEntity#LOOK_TAG
       written: only when the look is not default; on load a name that RidgeReaverEntity.LOOKS
         does not list is ignored and the look stays default
     - id: Colours
       type: int
-      source: com.example.myvillage.entity.npc.NpcEntity#COLOURS_TAG
+      source: com.example.yuanxian.entity.npc.NpcEntity#COLOURS_TAG
       written: only when colours are set (the packed int); on load a value that names
         no colours clears them, so /summon yuanxian:ridge_reaver ~ ~ ~ {Colours:n}
         wears the colours n
@@ -160,7 +160,7 @@ world_sim_avatar:
   statement: The world simulation projects sect members at realized gates and eligible
     living unsected rogues near players; the ledger stays the only authority and the
     avatar is a temporary projection of it.
-  manager: com.example.myvillage.sim.runtime.avatar.WorldSimAvatars
+  manager: com.example.yuanxian.sim.runtime.avatar.WorldSimAvatars
   mode: NpcEntity#becomeLedgerAvatar (ledger_person_id >= 0), set before the entity
     is added; irreversible
   spawned_by: WorldSimAvatars only; sect members on SectCourtyard cells, eligible
@@ -206,8 +206,8 @@ rendering:
   custom_geometry: true
   custom_animation_files: true
   geckolib: false
-  model_class: com.example.myvillage.client.entity.npc.NpcModel
-  renderer_class: com.example.myvillage.client.entity.npc.NpcRenderer
+  model_class: com.example.yuanxian.client.entity.npc.NpcModel
+  renderer_class: com.example.yuanxian.client.entity.npc.NpcRenderer
   model_layer: yuanxian:ridge_reaver#main
   looks: see looks (the files below are the default look's; NpcRenderer draws the
     synced look's set and falls back to default for a name it does not know)

@@ -1,6 +1,6 @@
 # Plaque Frame Brief
 
-This is the v1 frame catalog for custom MyVillage plaques. Frame textures are 16x16 per block part; inscriptions are separate HD painting textures.
+This is the v1 frame catalog for custom Yuanxian plaques. Frame textures are 16x16 per block part; inscriptions are separate HD painting textures.
 
 | Preset | Register | Size | Vertical | Visual brief |
 | --- | --- | --- | --- | --- |

@@ -101,15 +101,15 @@ class ExperimentServer:
         }
         (self.game/'server.properties').write_text('\n'.join(f'{key}={value}' for key, value in values.items())+'\n')
         (self.game/'eula.txt').write_text('eula=true\n')
-        self.env = dict(os.environ, MYVILLAGE_ROAD_PROBE='1', MYVILLAGE_ROAD_PROBE_MODE=self.mode,
-                        MYVILLAGE_ROAD_PROBE_JAR=str(self.jar), MYVILLAGE_ROAD_PROBE_CONFIG=str(self.config),
-                        MYVILLAGE_ROAD_PROBE_GAME=str(self.game),
-                        MYVILLAGE_ROAD_PROBE_OUT=str(self.out/'lifecycle' if self.observe else self.out),
-                        MYVILLAGE_ROAD_PROBE_SOURCE=self.source)
+        self.env = dict(os.environ, YUANXIAN_ROAD_PROBE='1', YUANXIAN_ROAD_PROBE_MODE=self.mode,
+                        YUANXIAN_ROAD_PROBE_JAR=str(self.jar), YUANXIAN_ROAD_PROBE_CONFIG=str(self.config),
+                        YUANXIAN_ROAD_PROBE_GAME=str(self.game),
+                        YUANXIAN_ROAD_PROBE_OUT=str(self.out/'lifecycle' if self.observe else self.out),
+                        YUANXIAN_ROAD_PROBE_SOURCE=self.source)
         args = ['./gradlew', '-I', 'tools/roadweaver_probe/probe.init.gradle', 'runAcceptanceServer',
                 '-x', 'generateAllStructures', '--no-daemon', '--max-workers=2', '-Dorg.gradle.jvmargs=-Xmx5g']
         if self.runtime_jar:
-            self.env['MYVILLAGE_ROAD_PROBE_RUNTIME_JAR'] = str(self.runtime_jar)
+            self.env['YUANXIAN_ROAD_PROBE_RUNTIME_JAR'] = str(self.runtime_jar)
             args += ['-x', 'processResources']
         self.log = (self.out/'server.log').open('w')
         self.process = subprocess.Popen(args, cwd=ROOT, env=self.env, stdin=subprocess.DEVNULL,

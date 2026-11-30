@@ -24,7 +24,7 @@ else:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA = Path("src/main/java/com/example/myvillage")
+JAVA = Path("src/main/java/com/example/yuanxian")
 REALMS = Path("src/main/resources/data/yuanxian/yuanxian/realm")
 LANG = Path("src/main/resources/assets/yuanxian/lang")
 

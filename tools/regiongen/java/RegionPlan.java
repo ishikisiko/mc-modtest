@@ -1,4 +1,4 @@
-package com.example.myvillage.regiongen;
+package com.example.yuanxian.regiongen;
 
 import com.google.gson.*;
 import java.nio.file.*;

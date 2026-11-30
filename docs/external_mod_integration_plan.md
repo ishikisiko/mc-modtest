@@ -65,7 +65,7 @@ Update the checkboxes above as phases land.
      `ResourceLocation → BuiltInRegistries.BLOCK.containsKey(rl) ? block : fallback`,
      so a world without the mod degrades gracefully. Java currently hardcodes via
      `Blocks.` + parses `ResourceLocation` in
-     `src/main/java/com/example/myvillage/town/TownGenerator.java`; the fallback
+     `src/main/java/com/example/yuanxian/town/TownGenerator.java`; the fallback
      resolver lands here.
 
 5. **A slot is id + orientation grammar, not just an id.** Modded roof families have

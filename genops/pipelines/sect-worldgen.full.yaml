@@ -76,7 +76,7 @@ tasks:
     agent: java-worldgen-engineer
     depends_on: [check-spec-impact]
     allowed_files:
-      - "src/main/java/com/example/myvillage/sect/**"
+      - "src/main/java/com/example/yuanxian/sect/**"
     forbidden_files:
       - "gradle.properties"
       - "CHANGELOG.md"

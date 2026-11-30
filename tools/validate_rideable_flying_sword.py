@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA = ROOT / "src" / "main" / "java" / "com" / "example" / "myvillage"
+JAVA = ROOT / "src" / "main" / "java" / "com" / "example" / "yuanxian"
 ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "yuanxian"
 
 REQUIRED_FILES = (
@@ -34,7 +34,7 @@ REQUIRED_FILES = (
 )
 
 COMMON_FILES = (
-    JAVA / "MyVillageMod.java",
+    JAVA / "YuanxianMod.java",
     JAVA / "entity" / "ModEntities.java",
     JAVA / "entity" / "RideableFlyingSwordEntity.java",
     JAVA / "item" / "ModItems.java",
@@ -131,7 +131,7 @@ def validate() -> list[str]:
 
     for path in COMMON_FILES:
         text = read(path)
-        if "import net.minecraft.client" in text or "import com.example.myvillage.client" in text:
+        if "import net.minecraft.client" in text or "import com.example.yuanxian.client" in text:
             errors.append(f"client_import_in_common:{path.relative_to(ROOT)}")
 
     from gen_flying_swords import RETIRED_RECIPE, XUANTIE_NAME, outputs

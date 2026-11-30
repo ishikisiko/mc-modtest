@@ -18,20 +18,20 @@ class ModItemsValidatorTest(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
         for relative in (
-                "src/main/java/com/example/myvillage/item/ModItems.java",
-                "src/main/java/com/example/myvillage/item/CombatWeaponItem.java",
-                "src/main/java/com/example/myvillage/item/CompanionSwordItem.java",
-                "src/main/java/com/example/myvillage/legacy/LegacyContent.java",
-                "src/main/java/com/example/myvillage/MyVillageMod.java",
-                "src/main/java/com/example/myvillage/decoration/SwordQiDecorationContent.java",
-                "src/main/java/com/example/myvillage/decoration/DemonPactPillarContent.java",
-                "src/main/java/com/example/myvillage/manor/ManorContent.java",
-                "src/main/java/com/example/myvillage/worldplan/roads/RoadContent.java",
+                "src/main/java/com/example/yuanxian/item/ModItems.java",
+                "src/main/java/com/example/yuanxian/item/CombatWeaponItem.java",
+                "src/main/java/com/example/yuanxian/item/CompanionSwordItem.java",
+                "src/main/java/com/example/yuanxian/legacy/LegacyContent.java",
+                "src/main/java/com/example/yuanxian/YuanxianMod.java",
+                "src/main/java/com/example/yuanxian/decoration/SwordQiDecorationContent.java",
+                "src/main/java/com/example/yuanxian/decoration/DemonPactPillarContent.java",
+                "src/main/java/com/example/yuanxian/manor/ManorContent.java",
+                "src/main/java/com/example/yuanxian/worldplan/roads/RoadContent.java",
                 "src/main/resources/data/yuanxian/roads/prototype.json",
                 "src/main/resources/data/yuanxian/lord_manors/catalog.json",
                 "src/main/resources/data/yuanxian/combat/weapon",
-                "src/main/java/com/example/myvillage/block/ModBlocks.java",
-                "src/main/java/com/example/myvillage/block/RockeryBlock.java",
+                "src/main/java/com/example/yuanxian/block/ModBlocks.java",
+                "src/main/java/com/example/yuanxian/block/RockeryBlock.java",
                 "src/main/resources/assets/yuanxian",
                 "src/main/resources/assets/minecraft/atlases/blocks.json",
                 "src/main/resources/data/yuanxian/recipe/qingfeng_sword.json",
@@ -53,17 +53,17 @@ class ModItemsValidatorTest(unittest.TestCase):
                 validator,
                 ROOT=self.root,
                 ASSET_ROOT=assets,
-                MOD_ITEMS=self.root / "src/main/java/com/example/myvillage/item/ModItems.java",
-                COMBAT_WEAPON_ITEM=self.root / "src/main/java/com/example/myvillage/item/CombatWeaponItem.java",
+                MOD_ITEMS=self.root / "src/main/java/com/example/yuanxian/item/ModItems.java",
+                COMBAT_WEAPON_ITEM=self.root / "src/main/java/com/example/yuanxian/item/CombatWeaponItem.java",
                 COMBAT_WEAPON_DATA=self.root / "src/main/resources/data/yuanxian/combat/weapon",
-                MOD_BLOCKS=self.root / "src/main/java/com/example/myvillage/block/ModBlocks.java",
-                ROCKERY_BLOCK=self.root / "src/main/java/com/example/myvillage/block/RockeryBlock.java",
+                MOD_BLOCKS=self.root / "src/main/java/com/example/yuanxian/block/ModBlocks.java",
+                ROCKERY_BLOCK=self.root / "src/main/java/com/example/yuanxian/block/RockeryBlock.java",
                 LANG=assets / "lang/en_us.json",
                 ZH_LANG=assets / "lang/zh_cn.json"):
             return set(validator.validate())
 
     def replace_in_registration(self, holder: str, old: str, new: str) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/item/ModItems.java"
+        path = self.root / "src/main/java/com/example/yuanxian/item/ModItems.java"
         content = path.read_text(encoding="utf-8")
         start = content.index(f"DeferredItem<SwordItem> {holder}")
         end = content.find("public static final", start + 1)
@@ -146,7 +146,7 @@ class ModItemsValidatorTest(unittest.TestCase):
         self.assertIn("qingfeng_registration_drift:new CombatWeaponItem", errors)
 
     def test_companion_sword_inherits_combat_reequip_behavior(self) -> None:
-        package = self.root / "src/main/java/com/example/myvillage/item"
+        package = self.root / "src/main/java/com/example/yuanxian/item"
         path = package / "CompanionSwordItem.java"
         original = path.read_text(encoding="utf-8")
         wiring = (package / "ModItems.java").read_text(encoding="utf-8")
@@ -172,7 +172,7 @@ class ModItemsValidatorTest(unittest.TestCase):
         self.assertIn("xuanyue_zhenshan_registration_drift:new CombatWeaponItem", errors)
 
     def test_combat_weapon_item_without_its_reequip_rule_is_named(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/item/CombatWeaponItem.java"
+        path = self.root / "src/main/java/com/example/yuanxian/item/CombatWeaponItem.java"
         source = path.read_text(encoding="utf-8")
         path.write_text(source.replace("DataComponents.DAMAGE", "DataComponents.CUSTOM_NAME"), encoding="utf-8")
         self.assertIn("combat_weapon_item_contract:reequip_rule", self.errors())
@@ -190,7 +190,7 @@ class ModItemsValidatorTest(unittest.TestCase):
         self.assertIn("combat_weapon_item_missing:CombatWeaponItem.java", self.errors())
 
     def test_spear_after_swords_in_creative_tab(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/item/ModItems.java"
+        path = self.root / "src/main/java/com/example/yuanxian/item/ModItems.java"
         content = path.read_text(encoding="utf-8")
         spear = "                        output.accept(LINGXIAO_SPEAR.get());\n"
         self.assertIn(spear, content)
@@ -353,10 +353,10 @@ class EquipmentObjFaceContractTest(unittest.TestCase):
 
 class LegacyWeaponRegistrationTest(unittest.TestCase):
     def test_factory_constructor_and_forwarded_id_are_required(self):
-        source=validator.ROOT/'src/main/java/com/example/myvillage/legacy/LegacyContent.java'
+        source=validator.ROOT/'src/main/java/com/example/yuanxian/legacy/LegacyContent.java'
         text=source.read_text()
         with tempfile.TemporaryDirectory() as directory:
-            root=Path(directory);target=root/'src/main/java/com/example/myvillage/legacy/LegacyContent.java';target.parent.mkdir(parents=True)
+            root=Path(directory);target=root/'src/main/java/com/example/yuanxian/legacy/LegacyContent.java';target.parent.mkdir(parents=True)
             for label,changed,expected in (
                 ('valid',text,set()),
                 ('wrong_factory',text.replace('return new CombatWeaponItem(', 'return new SwordItem('),{'guiyan_sword','zhenyue_ruler'}),

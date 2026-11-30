@@ -14,7 +14,7 @@ class Server(LifecycleServer):
         values={'server-ip':'127.0.0.1','server-port':self.sport,'online-mode':'false','enforce-secure-profile':'false','enable-rcon':'true','rcon.port':self.rport,'rcon.password':self.password,'broadcast-rcon-to-ops':'false','enable-query':'false','level-name':'world','level-seed':202611150134,'level-type':'minecraft\\:flat','generator-settings':'{}','generate-structures':'false','gamemode':'creative','difficulty':'peaceful','view-distance':2,'simulation-distance':2,'max-tick-time':180000,'spawn-protection':0,'max-players':2,'pause-when-empty-seconds':-1}
         (self.game/'server.properties').write_text('\n'.join(f'{k}={v}' for k,v in values.items())+'\n');(self.game/'eula.txt').write_text('eula=true\n')
         cmd=['./gradlew','-I','tools/roads_smoke/runtime.init.gradle','runAcceptanceServer','-x','processResources','--no-daemon','--max-workers=2','-Dorg.gradle.jvmargs=-Xmx4g']
-        self.log=(self.out/'server.log').open('w');self.process=subprocess.Popen(cmd,cwd=ROOT,env=dict(os.environ,MYVILLAGE_ROAD_ADAPTER_GAME=str(self.game)),stdout=self.log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,start_new_session=True)
+        self.log=(self.out/'server.log').open('w');self.process=subprocess.Popen(cmd,cwd=ROOT,env=dict(os.environ,YUANXIAN_ROAD_ADAPTER_GAME=str(self.game)),stdout=self.log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,start_new_session=True)
         end=time.monotonic()+420
         while time.monotonic()<end:
             if self.process.poll() is not None:raise RuntimeError('服务器提前退出 '+str(self.process.returncode))

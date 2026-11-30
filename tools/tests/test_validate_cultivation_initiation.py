@@ -72,9 +72,9 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         )
 
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/data/SpiritualElementDefinition.java",
+            "src/main/java/com/example/yuanxian/cultivation/data/SpiritualElementDefinition.java",
             """
-            package com.example.myvillage.cultivation.data;
+            package com.example.yuanxian.cultivation.data;
             import com.mojang.serialization.Codec;
             public record SpiritualElementDefinition(
                     String translationKey, int sortOrder, int awakeningWeight) {
@@ -86,9 +86,9 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/block/ModBlocks.java",
+            "src/main/java/com/example/yuanxian/block/ModBlocks.java",
             """
-            package com.example.myvillage.block;
+            package com.example.yuanxian.block;
             import java.util.List;
             public final class ModBlocks {
                 public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("yuanxian");
@@ -105,10 +105,10 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/item/ModItems.java",
+            "src/main/java/com/example/yuanxian/item/ModItems.java",
             """
-            package com.example.myvillage.item;
-            import com.example.myvillage.block.ModBlocks;
+            package com.example.yuanxian.item;
+            import com.example.yuanxian.block.ModBlocks;
             public final class ModItems {
                 public static final DeferredItem<BlockItem> SPIRIT_TESTING_STELE_ITEM =
                         ITEMS.registerItem("spirit_testing_stele",
@@ -124,10 +124,10 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/block/SpiritTestingSteleBlock.java",
+            "src/main/java/com/example/yuanxian/block/SpiritTestingSteleBlock.java",
             """
-            package com.example.myvillage.block;
-            import com.example.myvillage.cultivation.root.SpiritualRootAwakeningService;
+            package com.example.yuanxian.block;
+            import com.example.yuanxian.cultivation.root.SpiritualRootAwakeningService;
             public final class SpiritTestingSteleBlock extends Block {
                 protected InteractionResult useWithoutItem(BlockState state,
                         Level level, BlockPos pos, Player player,
@@ -140,10 +140,10 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/block/TechniqueInheritanceSteleBlock.java",
+            "src/main/java/com/example/yuanxian/block/TechniqueInheritanceSteleBlock.java",
             """
-            package com.example.myvillage.block;
-            import com.example.myvillage.cultivation.technique.TechniqueInheritanceService;
+            package com.example.yuanxian.block;
+            import com.example.yuanxian.cultivation.technique.TechniqueInheritanceService;
             public final class TechniqueInheritanceSteleBlock extends Block {
                 protected InteractionResult useWithoutItem(BlockState state,
                         Level level, BlockPos pos, Player player,
@@ -156,9 +156,9 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/root/SpiritualRootGenerator.java",
+            "src/main/java/com/example/yuanxian/cultivation/root/SpiritualRootGenerator.java",
             """
-            package com.example.myvillage.cultivation.root;
+            package com.example.yuanxian.cultivation.root;
             import java.util.Comparator;
             import java.util.List;
             import java.util.UUID;
@@ -176,10 +176,10 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/root/SpiritualRootAwakeningService.java",
+            "src/main/java/com/example/yuanxian/cultivation/root/SpiritualRootAwakeningService.java",
             """
-            package com.example.myvillage.cultivation.root;
-            import com.example.myvillage.cultivation.CultivationService;
+            package com.example.yuanxian.cultivation.root;
+            import com.example.yuanxian.cultivation.CultivationService;
             public final class SpiritualRootAwakeningService {
                 public static Result awaken(ServerPlayer player) {
                     var profile = CultivationService.getProfile(player);
@@ -192,9 +192,9 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/technique/TechniqueRequirementEvaluator.java",
+            "src/main/java/com/example/yuanxian/cultivation/technique/TechniqueRequirementEvaluator.java",
             """
-            package com.example.myvillage.cultivation.technique;
+            package com.example.yuanxian.cultivation.technique;
             public final class TechniqueRequirementEvaluator {
                 public static boolean evaluate(Profile profile, Requirements requirements) {
                     return requirements.minimumRealm() != null
@@ -204,10 +204,10 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/technique/TechniqueInheritanceService.java",
+            "src/main/java/com/example/yuanxian/cultivation/technique/TechniqueInheritanceService.java",
             """
-            package com.example.myvillage.cultivation.technique;
-            import com.example.myvillage.cultivation.CultivationService;
+            package com.example.yuanxian.cultivation.technique;
+            import com.example.yuanxian.cultivation.CultivationService;
             public final class TechniqueInheritanceService {
                 public static Result initiate(ServerPlayer player) {
                     var profile = CultivationService.getProfile(player);
@@ -221,11 +221,11 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/CultivationCommands.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationCommands.java",
             """
-            package com.example.myvillage.cultivation;
-            import com.example.myvillage.cultivation.root.SpiritualRootAwakeningService;
-            import com.example.myvillage.cultivation.technique.TechniqueInheritanceService;
+            package com.example.yuanxian.cultivation;
+            import com.example.yuanxian.cultivation.root.SpiritualRootAwakeningService;
+            import com.example.yuanxian.cultivation.technique.TechniqueInheritanceService;
             public final class CultivationCommands {
                 public static LiteralArgumentBuilder<CommandSourceStack> command() {
                     return commandTree("cultivation");
@@ -260,9 +260,9 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/CultivationProfile.java",
+            "src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java",
             """
-            package com.example.myvillage.cultivation;
+            package com.example.yuanxian.cultivation;
             public record CultivationProfile(
                     int schemaVersion,
                     ResourceLocation realmId,
@@ -285,9 +285,9 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/network/CultivationPayloads.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/CultivationPayloads.java",
             """
-            package com.example.myvillage.cultivation.network;
+            package com.example.yuanxian.cultivation.network;
             public final class CultivationPayloads {
                 public static void register(PayloadRegistrar registrar) {
                     registrar.playToServer(FateIntentPayload.TYPE, FateIntentPayload.STREAM_CODEC, CultivationPayloads::handleFate);
@@ -311,18 +311,18 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/network/CoreTechniqueSwitchPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/CoreTechniqueSwitchPayload.java",
             """
-            package com.example.myvillage.cultivation.network;
+            package com.example.yuanxian.cultivation.network;
             public record CoreTechniqueSwitchPayload(ResourceLocation techniqueId)
                     implements CustomPacketPayload {}
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/network/CultivationSnapshotPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/CultivationSnapshotPayload.java",
             """
-            package com.example.myvillage.cultivation.network;
-            import com.example.myvillage.cultivation.CultivationProfile;
+            package com.example.yuanxian.cultivation.network;
+            import com.example.yuanxian.cultivation.CultivationProfile;
             public record CultivationSnapshotPayload(CultivationProfile profile)
                     implements CustomPacketPayload {
                 static final Codec STREAM_CODEC = ByteBufCodecs.fromCodec(CultivationProfile.CODEC);
@@ -330,24 +330,24 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/network/CultivationTimeSnapshotPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/CultivationTimeSnapshotPayload.java",
             """
-            package com.example.myvillage.cultivation.network;
+            package com.example.yuanxian.cultivation.network;
             public record CultivationTimeSnapshotPayload(long elapsedCalendarTicks)
                     implements CustomPacketPayload {}
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/network/MeditationStatusPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/MeditationStatusPayload.java",
             """
-            package com.example.myvillage.cultivation.network;
+            package com.example.yuanxian.cultivation.network;
             public record MeditationStatusPayload(Status status) implements CustomPacketPayload {}
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/network/MeditationIntentPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/MeditationIntentPayload.java",
             """
-            package com.example.myvillage.cultivation.network;
+            package com.example.yuanxian.cultivation.network;
             public record MeditationIntentPayload(MeditationIntentAction action)
                     implements CustomPacketPayload {
                 public static final Codec STREAM_CODEC = new Codec() {
@@ -362,18 +362,18 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/network/MeditationIntentAction.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/MeditationIntentAction.java",
             """
-            package com.example.myvillage.cultivation.network;
+            package com.example.yuanxian.cultivation.network;
             public enum MeditationIntentAction {
                 START_NORMAL, START_SPIRIT, STOP, START_BREAKTHROUGH
             }
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationState.java",
+            "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationState.java",
             """
-            package com.example.myvillage.client.cultivation;
+            package com.example.yuanxian.client.cultivation;
             public final class ClientCultivationState {
                 public static Optional<Profile> latest() { return Optional.empty(); }
                 public static Optional<Time> time() { return Optional.empty(); }
@@ -386,9 +386,9 @@ class CultivationInitiationValidationTest(unittest.TestCase):
             """,
         )
         self.write(
-            "src/main/java/com/example/myvillage/client/cultivation/CultivationProfileScreen.java",
+            "src/main/java/com/example/yuanxian/client/cultivation/CultivationProfileScreen.java",
             """
-            package com.example.myvillage.client.cultivation;
+            package com.example.yuanxian.client.cultivation;
             public final class CultivationProfileScreen extends Screen {
                 private enum View { PROFILE, MEDITATION }
                 private View view = View.PROFILE;
@@ -483,7 +483,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.write(
             "README.md",
             f"""
-            # MyVillage
+            # Yuanxian
 
             Use `yuanxian:spirit_testing_stele` to `awaken` into
             `mortal_qi_sensed`, then use `yuanxian:technique_inheritance_stele`
@@ -511,7 +511,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assertGreaterEqual(result.checked_files, 30)
 
     def test_crafting_snapshot_accessors_remain_read_only(self):
-        path = self.root / "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationState.java"
+        path = self.root / "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationState.java"
         source = path.read_text(encoding="utf-8")
         accessors = """
             public static Optional<Snapshot> snapshot() { return Optional.empty(); }
@@ -523,13 +523,13 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assertEqual((), self.validate().errors)
 
     def test_new_crafting_accessor_does_not_allow_public_cache_mutation(self):
-        path = self.root / "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationState.java"
+        path = self.root / "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationState.java"
         source = path.read_text(encoding="utf-8")
         path.write_text(source.replace("static void replace(Profile profile)", "public static void replace(Profile profile)"))
         self.assert_error_contains(self.validate(), "client cultivation cache must expose no public mutation API")
 
     def test_read_only_accessor_name_cannot_hide_network_mutation(self):
-        path = self.root / "src/main/java/com/example/myvillage/client/cultivation/ClientCultivationState.java"
+        path = self.root / "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationState.java"
         source = path.read_text(encoding="utf-8")
         path.write_text(source.replace("static void clear() {}", "public static int alchemyQualityCap() { sendToServer(99); return 4; }"))
         self.assert_error_contains(self.validate(), "client cultivation cache must remain read-only")
@@ -552,7 +552,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "awakening_weight must be an integer in 0..1000000")
 
     def test_generator_time_dependency_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/cultivation/root/SpiritualRootGenerator.java"
+        path = self.root / "src/main/java/com/example/yuanxian/cultivation/root/SpiritualRootGenerator.java"
         path.write_text(path.read_text(encoding="utf-8") + "long bad = System.nanoTime();\n", encoding="utf-8")
 
         result = self.validate()
@@ -560,7 +560,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must not depend on wall-clock time")
 
     def test_generator_hardcoded_element_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/cultivation/root/SpiritualRootGenerator.java"
+        path = self.root / "src/main/java/com/example/yuanxian/cultivation/root/SpiritualRootGenerator.java"
         path.write_text(path.read_text(encoding="utf-8") + 'String bad = "yuanxian:fire";\n', encoding="utf-8")
 
         result = self.validate()
@@ -568,7 +568,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "hard-codes shipped element ids: fire")
 
     def test_direct_service_attachment_write_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/cultivation/root/SpiritualRootAwakeningService.java"
+        path = self.root / "src/main/java/com/example/yuanxian/cultivation/root/SpiritualRootAwakeningService.java"
         source = path.read_text(encoding="utf-8").replace(
             "return CultivationService.replaceProfile(player, profile.withSpiritualRoot(root));",
             "player.setData(PROFILE, profile.withSpiritualRoot(root)); return Result.SUCCESS;",
@@ -580,7 +580,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must not write player attachment data directly")
 
     def test_block_entity_stele_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/block/SpiritTestingSteleBlock.java"
+        path = self.root / "src/main/java/com/example/yuanxian/block/SpiritTestingSteleBlock.java"
         path.write_text(
             path.read_text(encoding="utf-8").replace("extends Block", "extends BaseEntityBlock"),
             encoding="utf-8",
@@ -591,7 +591,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "must not use a BlockEntity or menu")
 
     def test_legacy_item_interaction_hook_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/block/SpiritTestingSteleBlock.java"
+        path = self.root / "src/main/java/com/example/yuanxian/block/SpiritTestingSteleBlock.java"
         path.write_text(
             path.read_text(encoding="utf-8").replace("useWithoutItem", "useItemOn"),
             encoding="utf-8",
@@ -603,9 +603,9 @@ class CultivationInitiationValidationTest(unittest.TestCase):
 
     def test_new_cultivation_c2s_payload_is_rejected(self) -> None:
         self.write(
-            "src/main/java/com/example/myvillage/cultivation/network/AwakenPayload.java",
+            "src/main/java/com/example/yuanxian/cultivation/network/AwakenPayload.java",
             """
-            package com.example.myvillage.cultivation.network;
+            package com.example.yuanxian.cultivation.network;
             public record AwakenPayload() implements CustomPacketPayload {}
             """,
         )
@@ -618,7 +618,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         )
 
     def test_profile_schema_or_shape_change_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/cultivation/CultivationProfile.java"
+        path = self.root / "src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java"
         source = path.read_text(encoding="utf-8").replace(
             "Optional<ResourceLocation> activeCoreTechnique)",
             "Optional<ResourceLocation> activeCoreTechnique, boolean awakened)",
@@ -631,7 +631,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "v4 profile components changed")
 
     def test_core_switch_payload_carries_only_the_technique_id(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/cultivation/network/CoreTechniqueSwitchPayload.java"
+        path = self.root / "src/main/java/com/example/yuanxian/cultivation/network/CoreTechniqueSwitchPayload.java"
         path.write_text(
             path.read_text(encoding="utf-8").replace(
                 "(ResourceLocation techniqueId)", "(ResourceLocation techniqueId, long cultivationProgress)"
@@ -644,7 +644,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "CoreTechniqueSwitchPayload must carry only the technique id")
 
     def test_core_switch_handler_must_delegate_to_the_service(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/cultivation/network/CultivationPayloads.java"
+        path = self.root / "src/main/java/com/example/yuanxian/cultivation/network/CultivationPayloads.java"
         path.write_text(
             path.read_text(encoding="utf-8").replace(
                 "CultivationService.switchCoreTechnique(player, payload.techniqueId())",
@@ -659,7 +659,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         self.assert_error_contains(result, "handler must not write profile data directly")
 
     def test_profile_snapshot_must_use_complete_v4_codec(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/cultivation/network/CultivationSnapshotPayload.java"
+        path = self.root / "src/main/java/com/example/yuanxian/cultivation/network/CultivationSnapshotPayload.java"
         source = path.read_text(encoding="utf-8").replace(
             "CultivationProfile.CODEC",
             "Codec.EMPTY",
@@ -675,7 +675,7 @@ class CultivationInitiationValidationTest(unittest.TestCase):
         )
 
     def test_negative_affinity_guard_removal_is_rejected(self) -> None:
-        path = self.root / "src/main/java/com/example/myvillage/cultivation/CultivationProfile.java"
+        path = self.root / "src/main/java/com/example/yuanxian/cultivation/CultivationProfile.java"
         source = path.read_text(encoding="utf-8").replace(
             "spiritualAffinity < 0",
             "spiritualAffinity < -1",
@@ -720,12 +720,12 @@ class CultivationInitiationValidationTest(unittest.TestCase):
 
 
     def test_awakening_opener_registration_required(self) -> None:
-        path=self.root / "src/main/java/com/example/myvillage/cultivation/network/CultivationPayloads.java"
+        path=self.root / "src/main/java/com/example/yuanxian/cultivation/network/CultivationPayloads.java"
         path.write_text(path.read_text().replace("AwakeningOpenPayload.TYPE", "MissingOpenPayload.TYPE"))
         self.assert_error_contains(self.validate(), "missing clientbound registration for AwakeningOpenPayload")
 
     def test_awakening_close_registration_required(self) -> None:
-        path=self.root / "src/main/java/com/example/myvillage/cultivation/network/CultivationPayloads.java"
+        path=self.root / "src/main/java/com/example/yuanxian/cultivation/network/CultivationPayloads.java"
         path.write_text(path.read_text().replace("AwakeningClosePayload.TYPE", "MissingClosePayload.TYPE"))
         self.assert_error_contains(self.validate(), "C2S registration must include token-only AwakeningClosePayload")
 

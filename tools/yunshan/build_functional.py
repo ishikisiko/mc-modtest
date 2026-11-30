@@ -98,7 +98,7 @@ def export_site(data,blocks,out):
     for sign in signs:
         sign['pos'] = list(rotated_pos(sign['pos'],size,q))
     stem = out/(data['id'].split(':')[1]+'_site')
-    root = export.build_structure_nbt(structure,export.DEFAULT_DATA_VERSION,'MyVillage Yunshan site variant')
+    root = export.build_structure_nbt(structure,export.DEFAULT_DATA_VERSION,'Yuanxian Yunshan site variant')
     schem,_ = export.build_schem(structure,export.DEFAULT_DATA_VERSION)
     attach_signs(root,schem,signs)
     nbt.write_gzipped_nbt(root,str(stem.with_suffix('.nbt')))

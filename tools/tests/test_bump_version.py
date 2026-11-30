@@ -15,7 +15,7 @@ loaderVersion = "[4,)"
 [[mods]]
 modId = "yuanxian"
 version = "0.29.0-fix1"
-displayName = "MyVillage"
+displayName = "Yuanxian"
 
 [[dependencies.yuanxian]]
 modId = "neoforge"

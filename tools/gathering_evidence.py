@@ -41,7 +41,7 @@ class GatheringEvidence(AlchemyEvidence):
         self.cfg={**low,'charges_per_stone':rules['fuel_charges']['low_grade'],'bonus_basis_points':low['bonuses']['low_grade']}
         self.report.update(kind='spirit_gathering',selected=cases,completed=[],unrun=list(cases),mapped_input=[],
             method='Actual mapped mouse/key interaction; RCON fixtures and readback in disposable cloud world',
-            provider=os.environ.get('MYVILLAGE_CLOUD_PROVIDER','unspecified_cloud'),
+            provider=os.environ.get('YUANXIAN_CLOUD_PROVIDER','unspecified_cloud'),
             owner_appearance='not_verified',owner_balance='not_verified',owner_fps='not_verified',
             broad_multiplayer='not_verified',offline_accrual=False)
 

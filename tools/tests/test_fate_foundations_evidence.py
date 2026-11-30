@@ -94,12 +94,12 @@ class AuthorityTests(unittest.TestCase):
                 self.assertFalse(allow_rcon(command))
 
     def test_local_or_wrong_cloud_cannot_start_game(self):
-        for root, env in ((Path('/home/ubuntu/code/mc'), {'MYVILLAGE_CLOUD_PROVIDER': 'Colab'}),
+        for root, env in ((Path('/home/ubuntu/code/mc'), {'YUANXIAN_CLOUD_PROVIDER': 'Colab'}),
                           (Path('/content/wilderness-roster'), {}),
-                          (Path('/content/wilderness-roster'), {'MYVILLAGE_CLOUD_PROVIDER': 'Modal'})):
+                          (Path('/content/wilderness-roster'), {'YUANXIAN_CLOUD_PROVIDER': 'Modal'})):
             with self.subTest(root=root, env=env), self.assertRaises(RuntimeError):
                 assert_colab(root, env)
-        assert_colab(Path('/content/wilderness-roster'), {'MYVILLAGE_CLOUD_PROVIDER': 'Colab'})
+        assert_colab(Path('/content/wilderness-roster'), {'YUANXIAN_CLOUD_PROVIDER': 'Colab'})
 
     def test_nonempty_output_preserves_previous_evidence(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,0 +1,104 @@
+package com.example.yuanxian.combat.session;
+
+import com.example.yuanxian.combat.art.RealmArtTimeline.Footprint;
+import com.example.yuanxian.combat.art.RealmArtTimeline.Form;
+import com.example.yuanxian.combat.art.RealmArtTimeline.Phase;
+import com.example.yuanxian.combat.runtime.CombatCaster;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+final class RealmArtGeometry {
+    private RealmArtGeometry() {}
+
+    record Plane(Vec3 origin, double yaw) {
+        Vec3 world(Vec3 local) {
+            double radians = Math.toRadians(yaw);
+            return origin.add(local.x * Math.cos(radians) - local.z * Math.sin(radians), local.y,
+                    local.x * Math.sin(radians) + local.z * Math.cos(radians));
+        }
+
+        Vec3 local(Vec3 world) {
+            Vec3 delta = world.subtract(origin);
+            double radians = Math.toRadians(yaw);
+            return new Vec3(delta.x * Math.cos(radians) + delta.z * Math.sin(radians), delta.y,
+                    delta.z * Math.cos(radians) - delta.x * Math.sin(radians));
+        }
+    }
+
+    record Area(Plane plane, List<Footprint> parts, List<Footprint> gaps, double lower, double upper) {
+        AABB bounds() {
+            AABB result = null;
+            for (var part : parts) {
+                Vec3 center = plane.world(part.center());
+                double r = part.radius() + .15;
+                var bounds = new AABB(center.x - r, center.y + lower, center.z - r,
+                        center.x + r, center.y + upper, center.z + r);
+                result = result == null ? bounds : result.minmax(bounds);
+            }
+            return result;
+        }
+
+        Footprint contact(Entity entity) {
+            AABB box = entity.getBoundingBox();
+            if (box.minY > plane.origin().y + upper || box.maxY < plane.origin().y + lower) return null;
+            double padding = Math.min(2, (box.getXsize() + box.getZsize()) * .25);
+            Vec3 local = plane.local(box.getCenter());
+            if (gaps.stream().anyMatch(g -> g.contains(local, 0))) return null;
+            for (var part : parts) if (part.contains(local, padding)) return part;
+            return null;
+        }
+
+        boolean includes(Vec3 world) {
+            Vec3 local = plane.local(world);
+            return local.y >= lower && local.y <= upper && parts.stream().anyMatch(p -> p.contains(local, 0));
+        }
+    }
+
+    static Area at(Plane plane, Phase phase, List<Footprint> parts, List<Footprint> gaps, double lower, double upper) {
+        return new Area(plane, parts.isEmpty() ? List.of(phase.area()) : parts, gaps, lower, upper);
+    }
+
+    static Footprint strip(Vec3 a, Vec3 b, double width) {
+        return new Footprint(Form.LINE, a.x, a.z, b.subtract(a).horizontalDistance(), width,
+                Math.toDegrees(Math.atan2(b.x - a.x, b.z - a.z)));
+    }
+
+    static double smooth(double value) {
+        double x = Math.clamp(value, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
+    static boolean clear(LivingEntity caster, Vec3 from, Vec3 to) {
+        if (from.distanceToSqr(to) <= 1e-6) return true;
+        return GoldenCoreGeometry.clear(caster, from, to);
+    }
+
+    /** A single contiguous layer of natural rock, up to two blocks along the attack ray. */
+    static boolean throughOrdinaryStone(LivingEntity caster, Vec3 from, Vec3 to) {
+        var hit = GoldenCoreGeometry.clip(caster, from, to);
+        if (hit == null) return false;
+        if (hit.getType() == HitResult.Type.MISS) return true;
+        var world = CombatCaster.level(caster);
+        Vec3 direction = to.subtract(from).normalize();
+        boolean inside = false;
+        for (double d = .02; d <= 2.05; d += .123) {
+            Vec3 pos = hit.getLocation().add(direction.scale(d));
+            if (pos.subtract(to).dot(direction) >= 0 || !world.hasChunkAt(BlockPos.containing(pos))) return false;
+            BlockPos block = BlockPos.containing(pos);
+            var state = world.getBlockState(block);
+            if (!state.getCollisionShape(world, block).isEmpty()) {
+                if (!state.is(BlockTags.BASE_STONE_OVERWORLD) || state.hasBlockEntity()) return false;
+                inside = true;
+            } else if (inside) {
+                return clear(caster, pos, to);
+            }
+        }
+        return false;
+    }
+}

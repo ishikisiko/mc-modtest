@@ -48,7 +48,7 @@ def verify_launch_artifacts(root):
         for name in jar.namelist():
             if name.endswith('/'):
                 continue
-            if name.startswith('com/example/myvillage/') and name.endswith('.class'):
+            if name.startswith('com/example/yuanxian/') and name.endswith('.class'):
                 actual = root / 'build/classes/java/main' / name
             elif name.startswith(('assets/yuanxian/', 'data/yuanxian/')):
                 actual = root / 'build/resources/main' / name

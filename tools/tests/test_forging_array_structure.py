@@ -117,7 +117,7 @@ class ForgingArrayStructureTest(unittest.TestCase):
     def test_blueprint_quantities_and_world_tooltips_use_the_runtime_definition(self):
         # Source boundary guard: no second blueprint/count table may diverge
         # from the rules checked above. JUnit checks runtime coordinate behavior.
-        java = ROOT / "src/main/java/com/example/myvillage"
+        java = ROOT / "src/main/java/com/example/yuanxian"
         screen = (java / "client/forging/array/ForgingArrayScreen.java").read_text()
         compact = re.sub(r"\s+", "", screen)
         self.assertIn("for(varc:ForgingArrayRules.get().cells())", compact)

@@ -128,18 +128,18 @@ python3 -m unittest tools.province_capitals.game.test_compile_v9 -v
 - `blueprints/worldplan/rules_v9.json`
 - `tools/province_capitals/game/compile_v9.py`
 - `tools/province_capitals/game/test_compile_v9.py`
-- `src/main/java/com/example/myvillage/worldplan/WorldPlanRules.java`
-- `src/main/java/com/example/myvillage/worldplan/capital/CapitalGameBundle.java`
-- `src/main/java/com/example/myvillage/worldplan/capital/CapitalGameRules.java`
-- `src/main/java/com/example/myvillage/worldplan/runtime/PlannedBiomeSource.java`
-- `src/main/java/com/example/myvillage/worldplan/runtime/PlannedChunkGenerator.java`
-- `src/main/java/com/example/myvillage/worldplan/runtime/WorldPlanRuntime.java`
-- `src/main/java/com/example/myvillage/sim/engine/Genesis.java`
-- `src/main/java/com/example/myvillage/sim/engine/Entrants.java`
-- `src/main/java/com/example/myvillage/sim/engine/GatePlacement.java`
-- `src/test/java/com/example/myvillage/worldplan/ProvinceCapitalV9FocusedTest.java`
-- `src/test/java/com/example/myvillage/worldplan/capital/CapitalGameBundleVersionTest.java`
-- `src/test/java/com/example/myvillage/sim/engine/ProvinceCapitalV9AuthorityTest.java`
+- `src/main/java/com/example/yuanxian/worldplan/WorldPlanRules.java`
+- `src/main/java/com/example/yuanxian/worldplan/capital/CapitalGameBundle.java`
+- `src/main/java/com/example/yuanxian/worldplan/capital/CapitalGameRules.java`
+- `src/main/java/com/example/yuanxian/worldplan/runtime/PlannedBiomeSource.java`
+- `src/main/java/com/example/yuanxian/worldplan/runtime/PlannedChunkGenerator.java`
+- `src/main/java/com/example/yuanxian/worldplan/runtime/WorldPlanRuntime.java`
+- `src/main/java/com/example/yuanxian/sim/engine/Genesis.java`
+- `src/main/java/com/example/yuanxian/sim/engine/Entrants.java`
+- `src/main/java/com/example/yuanxian/sim/engine/GatePlacement.java`
+- `src/test/java/com/example/yuanxian/worldplan/ProvinceCapitalV9FocusedTest.java`
+- `src/test/java/com/example/yuanxian/worldplan/capital/CapitalGameBundleVersionTest.java`
+- `src/test/java/com/example/yuanxian/sim/engine/ProvinceCapitalV9AuthorityTest.java`
 - `docs/province-capitals-v9-integration.md`
 
 忽略产物仅包括上述旧资源基线/原始 JSON 副本、失败日志、Python 缓存；未编辑旧 v8 聚合器、旧城市生成器或派生城体。
