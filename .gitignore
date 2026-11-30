@@ -16,6 +16,7 @@ __pycache__/
 !.codex/skills/
 .codex/skills/*
 !.codex/skills/mod-item-creation/
+!.codex/skills/yuanxian-game-ui/
 .genops/
 .opencode/
 .zcode

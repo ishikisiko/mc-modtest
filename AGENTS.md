@@ -51,6 +51,8 @@
 
 ## 按需查阅
 
+设计、改版或评审游戏内玩家界面时，参阅[源仙游戏 UI 设计](.codex/skills/yuanxian-game-ui/SKILL.md)。
+
 | 范围 | 技术约束 | 主要实现说明 |
 |---|---|---|
 | 资源、物品、匾额、指南 | `docs/contracts/assets.md` | KB02–06、22、31、41、49 |

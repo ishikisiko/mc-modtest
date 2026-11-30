@@ -1,0 +1,4 @@
+interface:
+  display_name: "源仙游戏 UI 设计"
+  short_description: "为源仙游戏界面安排信息主次、连续操作和适合各玩法的视觉表现"
+  default_prompt: "用 $yuanxian-game-ui 设计这个游戏界面，从玩家实际要做的操作出发，说明布局和状态反馈的取舍。"
