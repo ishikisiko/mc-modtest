@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.177.0
+
+- 十五套共六十件五境护甲可在炼器鼎制作。器谱用书和对应套装锭在「器谱」页制作，研读后可在普通鼎起坯或自动制作。手工成形、装配和成品炼灵沿用护甲工序。
+- 普通鼎和炉方器谱页支持按部件名或套装名查找。客户端和服务端网络协议更新至 104。
+
 ## 0.176.0
 
 - 加入可在生存获得的多方块搭建终端。对准丹炉炉心或炼器鼎阵枢打开，选择等级、查看背包材料与现场摆位，备齐后可一次搭建。

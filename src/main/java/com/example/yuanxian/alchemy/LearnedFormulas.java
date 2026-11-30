@@ -6,6 +6,7 @@ import java.util.*;
 
 /** Immutable player knowledge; recipe identifiers survive death and later recipe additions. */
 public record LearnedFormulas(Set<String> recipes) {
+    public static final int MAX_RECIPES = 128;
     public static final LearnedFormulas EMPTY = new LearnedFormulas(Set.of());
     public static final Codec<LearnedFormulas> CODEC = Codec.STRING.listOf().comapFlatMap(ids -> {
         try { return DataResult.success(new LearnedFormulas(new HashSet<>(ids))); }
@@ -13,7 +14,7 @@ public record LearnedFormulas(Set<String> recipes) {
     }, value -> value.recipes().stream().sorted().toList());
     public LearnedFormulas {
         recipes = Set.copyOf(recipes);
-        if (recipes.size() > 64 || recipes.stream().anyMatch(id -> !id.matches("[a-z0-9_]{1,64}")))
+        if (recipes.size() > MAX_RECIPES || recipes.stream().anyMatch(id -> !id.matches("[a-z0-9_]{1,64}")))
             throw new IllegalArgumentException("Invalid learned formula identifiers");
     }
     public boolean knows(String recipe) { return recipes.contains(recipe); }

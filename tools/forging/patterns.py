@@ -1,4 +1,4 @@
-"""Shared scroll support plus an emblem rendered from the actual implement mesh.
+"""Shared scroll support with an emblem from the actual equipment art.
 
 Quality affects the support only. Current patterns use the default presentation;
 this module does not assign gameplay quality or alter learned recipes.
@@ -15,6 +15,7 @@ from PIL import Image
 
 from tools.combat_preview import item_model as im
 from tools.equipment import mesh
+from tools.forging import armor_sets
 from tools.forging.models import Catalogue, ROOT, palette_texture
 
 
@@ -22,11 +23,12 @@ from tools.scroll_art import load, support, compose
 
 
 class PatternArt:
-    def __init__(self, root=ROOT, catalogue=None):
+    def __init__(self, root=ROOT, catalogue=None, *, equipment=None):
         self.root = Path(root)
         self.config = load(self.root)
         self.views = json.loads((self.root / "tools/forging/patterns.json").read_text())["views"]
         self.catalogue = catalogue or Catalogue(self.root)
+        self.equipment = armor_sets.pieces(self.root) if equipment is None else equipment
         self.textures = {}
         self.emblems = {}
         self.generated_textures = dict(self.catalogue.material_outputs)
@@ -44,6 +46,11 @@ class PatternArt:
         return self.textures[ref]
 
     def emblem(self, recipe):
+        if recipe in self.equipment and recipe not in self.emblems:
+            path = self.root / f'src/main/resources/assets/yuanxian/textures/item/{recipe}.png'
+            with Image.open(path) as icon:
+                rgba = icon.convert('RGBA')
+            self.emblems[recipe] = rgba.crop(rgba.getbbox())
         if recipe not in self.emblems:
             faces = self.catalogue.sources[recipe]
             view = self.views.get(self.catalogue.kinds[recipe], {})
@@ -83,19 +90,19 @@ class PatternArt:
     def icon(self, recipe, quality=None):
         return compose(self.emblem(recipe), self.config, quality)
 
-
-
-def outputs(root=ROOT, catalogue=None):
-    art = PatternArt(root, catalogue)
+def outputs(root=ROOT, catalogue=None, *, recipes=None, equipment=None):
+    art = PatternArt(root, catalogue, equipment=equipment)
     base = Path(root) / 'src/main/resources/assets/yuanxian'
-    rules = json.loads((Path(root) / 'src/main/resources/data/yuanxian/forging/rules.json').read_text())
+    if recipes is None:
+        recipes = json.loads((Path(root) / 'src/main/resources/data/yuanxian/forging/rules.json').read_text())['recipes']
     result = {}
-    for recipe in rules['recipes']:
+    for recipe in recipes:
         namespace, item = recipe['pattern'].split(':', 1)
         if namespace != 'yuanxian':
             raise ValueError('器谱 namespace 不匹配')
         image = art.icon(recipe['id'])
-        out = io.BytesIO(); image.save(out, format='PNG')
+        out = io.BytesIO()
+        image.save(out, format='PNG')
         result[base / f'textures/item/{item}.png'] = out.getvalue()
         result[base / f'models/item/{item}.json'] = (json.dumps({
             'parent': 'minecraft:item/generated', 'textures': {'layer0': f'yuanxian:item/{item}'}

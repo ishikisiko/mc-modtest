@@ -11,11 +11,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import java.util.*;
+import java.util.stream.IntStream;
+import org.lwjgl.glfw.GLFW;
 
 /** Paper/bronze panels show actual requirements and preview the same server-owned assembly plan. */
 public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
     private static final int INK=0xFF353B32,PAPER=0xFFE1D6B9,GOLD=0xFF9B7B49,JADE=0xFF397C6F,MUTED=0xFF766B55;
     private Button first,second,cancel,stone,bag,ingots;
+    private Button previous,next;
+    private EditBox search;
+    private List<Integer> matches=List.of();
+    private int pendingRecipe=-1;
     public FoundryScreen(FoundryMenu menu,Inventory player,Component title){super(menu,player,title);imageWidth=FoundryMenu.WIDTH;imageHeight=FoundryMenu.HEIGHT;}
     private void send(int action){if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}
     private Button button(int x,int y,int width,String label,int action){return addRenderableWidget(new WorkshopScreen.InkButton(leftPos+x,topPos+y,width,18,Component.literal(label),b->send(action),()->false));}
@@ -23,32 +29,84 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
         super.init();first=second=cancel=stone=bag=ingots=null;
         switch(menu.kind()){
             case PREPARATION->{
-                addRenderableWidget(new WorkshopScreen.InkButton(leftPos+10,topPos+28,22,18,Component.literal("‹"),b->send(20+Math.floorMod(menu.recipeIndex()-1,WorkshopRules.get().crafts().size())),()->false));
-                addRenderableWidget(new WorkshopScreen.InkButton(leftPos+123,topPos+28,22,18,Component.literal("›"),b->send(20+(menu.recipeIndex()+1)%WorkshopRules.get().crafts().size()),()->false));
+                String text=search==null?"":search.getValue();
+                var hint=Component.translatable("screen.yuanxian.foundry.search");
+                search=addRenderableWidget(new EditBox(font,leftPos+153,topPos+6,136,14,hint));
+                search.setHint(hint);
+                search.setMaxLength(64);
+                search.setValue(text);
+                matches=findRecipes(text);
+                previous=addRenderableWidget(new WorkshopScreen.InkButton(leftPos+10,topPos+28,22,18,Component.literal("‹"),b->step(-1),()->false));
+                next=addRenderableWidget(new WorkshopScreen.InkButton(leftPos+123,topPos+28,22,18,Component.literal("›"),b->step(1),()->false));
                 first=button(153,28,57,"只起坯",0);second=button(217,28,72,"自动制作",1);
                 button(10,57,54,"赤铜灌灵",2);stone=button(68,57,54,"炼制阵石",4);cancel=button(236,57,53,"撤炉退料",3);
                 bag=button(126,57,50,"储物袋",com.example.yuanxian.storagebag.StorageBagForgeMenu.OPEN_BUTTON);
                 ingots=button(180,57,52,"炼锭",IngotForgeMenu.OPEN_BUTTON);
+                search.setResponder(value->{
+                    matches=findRecipes(value);
+                    if(canSelect()&&!value.isBlank()&&!matches.isEmpty())select(matches.getFirst());
+                    updateButtons();
+                });
             }
             case ASSEMBLY->{first=button(118,117,78,"组装 / 换柄",0);cancel=button(205,117,78,"取消",1);}
             case KILN->{}
         }
         updateButtons();
     }
+    private boolean canSelect(){return !menu.active()&&menu.input().isEmpty();}
+    private static List<Integer> findRecipes(String text){
+        String query=ForgeRecipeSearch.query(text);
+        var crafts=WorkshopRules.get().crafts();
+        return IntStream.range(0,crafts.size()).filter(index->query.isEmpty()||
+                ForgeRecipeSearch.matches(ResourceLocation.parse(ForgingRules.get().recipe(crafts.get(index).recipe()).orElseThrow().output()),query))
+                .boxed().toList();
+    }
+    private void step(int offset){
+        if(matches.isEmpty())return;
+        int current=matches.indexOf(pendingRecipe>=0?pendingRecipe:menu.recipeIndex());
+        select(matches.get(current<0?0:Math.floorMod(current+offset,matches.size())));
+        updateButtons();
+    }
+    private void select(int index){pendingRecipe=index;send(FoundryMenu.RECIPE_BASE+index);}
+    private int currentRecipe(){
+        if(WorkshopItems.valid(menu.input())){
+            var piece=menu.input().get(ModDataComponents.WORKPIECE.get());
+            return WorkshopRules.get().crafts().indexOf(WorkshopRules.get().craft(piece.recipe()));
+        }
+        if(pendingRecipe>=0)return pendingRecipe;
+        return menu.recipeIndex();
+    }
+    private boolean showRecipe(){return !canSelect()||matches.contains(currentRecipe());}
+    private Component recipeName(){
+        var craft=WorkshopRules.get().crafts().get(currentRecipe());
+        var recipe=ForgingRules.get().recipe(craft.recipe()).orElseThrow();
+        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(recipe.output())).getDescription();
+    }
     private void updateButtons(){
-        if(first!=null)first.active=!menu.active()&&menu.output().isEmpty()&&(menu.kind()!=FoundryMenu.Kind.PREPARATION||menu.input().isEmpty()&&menu.knows(menu.recipeIndex()));
-        if(second!=null)second.active=!menu.active()&&menu.output().isEmpty()&&menu.knows(menu.recipeIndex());
         if(stone!=null)stone.active=!menu.active();
         if(bag!=null)bag.active=!menu.active();
         if(ingots!=null)ingots.active=!menu.active();
         if(cancel!=null)cancel.active=menu.active();
+        boolean idle=!menu.active()&&menu.output().isEmpty();
         if(menu.kind()==FoundryMenu.Kind.PREPARATION){
-            var craft=WorkshopRules.get().crafts().get(menu.recipeIndex());var recipe=ForgingRules.get().recipe(craft.recipe()).orElseThrow();
-            first.setTooltip(costs(WorkshopRules.get().blankCosts(recipe),"得到器坯，可取出后进行手工加工。"));
-            var piece=WorkshopItems.valid(menu.input())?menu.input().get(ModDataComponents.WORKPIECE.get()):new Workpiece(craft.recipe(),0,0,craft.armor()?2:0);
-            second.setTooltip(costs(PreparationBlockEntity.automaticCosts(piece,menu.input().isEmpty()),"自动完成标准器物，使用普通木柄；用水后返还空桶。已有手工贡献保留。"));
+            if(!canSelect()||pendingRecipe==menu.recipeIndex())pendingRecipe=-1;
+            search.setEditable(canSelect());
+            previous.active=next.active=canSelect()&&!matches.isEmpty()&&(matches.size()>1||!matches.contains(menu.recipeIndex()));
+            int index=currentRecipe();
+            second.active=idle&&showRecipe()&&pendingRecipe<0&&menu.knows(index);
+            first.active=second.active&&menu.input().isEmpty();
+            if(showRecipe()){
+                var craft=WorkshopRules.get().crafts().get(index);
+                var recipe=ForgingRules.get().recipe(craft.recipe()).orElseThrow();
+                first.setTooltip(costs(WorkshopRules.get().blankCosts(recipe),"得到器坯，可取出后进行手工加工。"));
+                var piece=WorkshopItems.valid(menu.input())?menu.input().get(ModDataComponents.WORKPIECE.get()):new Workpiece(craft.recipe(),0,0,craft.armor()?2:0);
+                String assembly=craft.armor()?"使用皮革装配。":"使用普通木柄。";
+                second.setTooltip(costs(PreparationBlockEntity.automaticCosts(piece,menu.input().isEmpty()),"自动完成标准器物。"+assembly+"用水后返还空桶，保留已有手工贡献。"));
+            }else{
+                first.setTooltip(null);second.setTooltip(null);
+            }
         }else if(menu.kind()==FoundryMenu.Kind.ASSEMBLY&&first!=null){
-            var plan=AssemblyPlan.prepare(menu.input(),menu.material(),1);first.active=first.active&&plan.valid();
+            var plan=AssemblyPlan.prepare(menu.input(),menu.material(),1);first.active=idle&&plan.valid();
             String detail=assemblyStatus(plan.reason());
             if(plan.valid()){
                 detail=WorkshopItems.valid(menu.input())
@@ -62,6 +120,11 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
         var text=Component.literal(detail+"\n从背包消耗：\n");costs.forEach((key,n)->text.append(ForgingIngredients.description(key)).append(" ×"+n+"\n"));return Tooltip.create(text);
     }
     @Override protected void containerTick(){super.containerTick();updateButtons();}
+    @Override public boolean keyPressed(int key,int scan,int modifiers){
+        if(search!=null&&search.isFocused()&&search.canConsumeInput()&&key!=GLFW.GLFW_KEY_ESCAPE&&key!=GLFW.GLFW_KEY_TAB)
+            return search.keyPressed(key,scan,modifiers);
+        return super.keyPressed(key,scan,modifiers);
+    }
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
         int x=leftPos,y=topPos;StationPanel.paper(g,x,y,imageWidth,imageHeight);
         var state=switch(menu.kind()) {
@@ -93,9 +156,9 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         g.drawString(font,title,10,8,INK,false);
         if(menu.kind()==FoundryMenu.Kind.PREPARATION){
-            var craft=WorkshopRules.get().crafts().get(menu.recipeIndex());var recipe=ForgingRules.get().recipe(craft.recipe()).orElseThrow();
-            var name=BuiltInRegistries.ITEM.get(ResourceLocation.parse(recipe.output())).getDescription();
-            g.drawCenteredString(font,name,77,33,menu.knows(menu.recipeIndex())?INK:0xFF9B4A36);
+            String name=showRecipe()?recipeName().getString():Component.translatable("screen.yuanxian.foundry.no_match").getString();
+            if(font.width(name)>84)name=font.plainSubstrByWidth(name,84-font.width("…"))+"…";
+            g.drawCenteredString(font,name,77,33,!showRecipe()?MUTED:menu.knows(currentRecipe())?INK:0xFF9B4A36);
             g.drawString(font,"器坯",29,80,INK,false);g.drawString(font,"标准成品",190,80,INK,false);g.drawString(font,"返还物",250,80,INK,false);
         }else if(menu.kind()==FoundryMenu.Kind.KILN){
             g.drawString(font,"火候 "+menu.heat()+" / "+FoundryRules.get().heat().capacity(),32,42,INK,false);
@@ -133,6 +196,8 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         super.render(g,mx,my,partial);renderTooltip(g,mx,my);
+        if(menu.kind()==FoundryMenu.Kind.PREPARATION&&showRecipe()&&isHovering(33,29,87,17,mx,my))
+            g.renderTooltip(font,recipeName(),mx,my);
         if(menu.kind()==FoundryMenu.Kind.ASSEMBLY&&menu.output().isEmpty()&&isHovering(202,92,16,16,mx,my)){
             var plan=AssemblyPlan.prepare(menu.input(),menu.material(),1);
             if(plan.valid()){

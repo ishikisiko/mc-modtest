@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import unittest
 from tools import gen_forging_assets as assets
+from tools.forging import armor_sets
 from tools.forged_arms.assets import specs
 from tools.validate_mod_items import forged_weapon_registrations, registered_items
 from tools.modal_runner.remote import commands_for
@@ -16,6 +17,12 @@ class ForgingResourcesTest(unittest.TestCase):
         catalogue=json.loads((ROOT/'src/main/resources/data/yuanxian/equipment/catalogue.json').read_text())
         armor_ids={a['id'] for a in catalogue['items']}
         merchant_patterns=armor_ids|{'yuanxian:rideable_flying_sword'}
+        set_pieces=armor_sets.pieces(ROOT)
+        set_outputs={piece['id'] for piece,_ in set_pieces.values()}
+        data=ROOT/'src/main/resources/data/yuanxian'
+        crafts={c['recipe']:c for c in json.loads((data/'forging/workshop.json').read_text())['crafts']}
+        self.assertEqual(set_pieces.keys(), {r['id'] for r in rules['recipes'] if r['output'] in set_outputs})
+        self.assertEqual(60, len(set_pieces))
         offers=json.loads((ROOT/'src/main/resources/data/yuanxian/world_sim/commerce_rules.json').read_text())['offers']
         forged = {'yuanxian:'+spec['id'] for spec in specs()}
         new = {'yuanxian:'+ident for ident in forged_weapon_registrations(ROOT)}
@@ -31,9 +38,9 @@ class ForgingResourcesTest(unittest.TestCase):
                 self.assertIn(recipe['id'],registered_items())
                 self.assertIn('WorkshopItems.registerAdditionalPatterns(ITEMS)',registered)
                 self.assertEqual('yuanxian:pattern_'+recipe['id'],recipe['pattern'])
-            elif recipe['output'] in armor_ids:
+            elif recipe['output'] in armor_ids | set_outputs:
                 self.assertIn('WorkshopItems.registerAdditionalPatterns(ITEMS)',registered)
-                craft=next(c for c in json.loads((ROOT/'src/main/resources/data/yuanxian/forging/workshop.json').read_text())['crafts'] if c['recipe']==recipe['id'])
+                craft=crafts[recipe['id']]
                 self.assertIn(craft['kind'],('helmet','chestplate','leggings','boots'))
                 self.assertEqual('yuanxian:pattern_'+recipe['id'],recipe['pattern'])
             else:
@@ -48,6 +55,12 @@ class ForgingResourcesTest(unittest.TestCase):
                 self.assertEqual('unlimited',matches[0]['pool'])
                 self.assertEqual(0,matches[0]['initial_stock'])
                 self.assertEqual(0,matches[0]['medicine_cost'])
+            elif recipe['output'] in set_outputs:
+                piece,ingot=set_pieces[recipe['id']]
+                self.assertFalse(path.exists())
+                self.assertTrue(crafts[recipe['id']]['requires_pattern'])
+                self.assertEqual({'head':5,'chest':8,'legs':7,'feet':4}[piece['slot']], recipe['costs'][ingot])
+                self.assertEqual(ingot,recipe['infusion_material'])
             else:
                 self.assertEqual(recipe['pattern'],json.loads(path.read_text())['result']['id'])
             for trait in recipe['traits']:
@@ -60,6 +73,9 @@ class ForgingResourcesTest(unittest.TestCase):
             for lang,text in [('en_us',en),('zh_cn',zh)]:
                 data=json.loads((ROOT/f'src/main/resources/assets/yuanxian/lang/{lang}.json').read_text())
                 self.assertEqual(text,data[key])
+        chinese=json.loads((ROOT/'src/main/resources/assets/yuanxian/lang/zh_cn.json').read_text())
+        for key,text in assets.ZH.items():
+            self.assertEqual(text,chinese[key])
     def test_focused_runtime_builds_then_runs_only_forging(self):
         commands=commands_for('forging-runtime')
         self.assertEqual(['python3','tools/forging_evidence.py'],commands[-1])

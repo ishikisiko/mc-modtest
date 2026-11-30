@@ -6,9 +6,12 @@ import com.example.yuanxian.forging.IngotRecipes;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +26,7 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
     private final List<IngotRecipes.Recipe> recipes = IngotRecipes.all();
     private IngotRecipes.Operation operation = IngotRecipes.Operation.MELT;
     private List<IngotRecipes.Recipe> visibleRecipes;
+    private EditBox search;
     private Button start;
     private Button previous;
     private Button next;
@@ -40,6 +44,18 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
     @Override
     protected void init() {
         super.init();
+        String query = search == null ? "" : search.getValue();
+        var hint = Component.translatable(TEXT + "search");
+        search = addRenderableWidget(new EditBox(font, leftPos + 164, topPos + 6, 142, 14, hint));
+        search.setHint(hint);
+        search.setMaxLength(64);
+        search.setValue(query);
+        search.setVisible(operation == IngotRecipes.Operation.PATTERN);
+        search.setResponder(value -> {
+            visibleRecipes = recipesFor(operation);
+            page = 0;
+            turnPage(0);
+        });
         int x = 10;
         for (var mode : IngotRecipes.Operation.values()) {
             button(x, 23, 50, Component.translatable(TEXT + "operation." + mode.ordinal()),
@@ -66,11 +82,14 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
     }
 
     private List<IngotRecipes.Recipe> recipesFor(IngotRecipes.Operation mode) {
-        return recipes.stream().filter(recipe -> recipe.operation() == mode).toList();
+        String query = mode == IngotRecipes.Operation.PATTERN ? ForgeRecipeSearch.query(search.getValue()) : "";
+        return recipes.stream().filter(recipe -> recipe.operation() == mode)
+                .filter(recipe -> query.isEmpty() || ForgeRecipeSearch.matches(recipe.output(), query)).toList();
     }
 
     private void chooseMode(IngotRecipes.Operation mode) {
         operation = mode;
+        search.setVisible(mode == IngotRecipes.Operation.PATTERN);
         visibleRecipes = recipesFor(mode);
         page = 0;
         turnPage(0);
@@ -83,12 +102,15 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
         updateButtons();
     }
 
-    private IngotRecipes.Recipe selected() { return visibleRecipes.get(page * ROWS + selectedRow); }
+    private IngotRecipes.Recipe selected() {
+        return visibleRecipes.isEmpty() ? null : visibleRecipes.get(page * ROWS + selectedRow);
+    }
 
     private void submit() {
-        if (minecraft != null && minecraft.gameMode != null) {
+        var recipe = selected();
+        if (recipe != null && minecraft != null && minecraft.gameMode != null) {
             submitted = true;
-            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, recipes.indexOf(selected()));
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, recipes.indexOf(recipe));
         }
     }
 
@@ -97,18 +119,33 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
             int index = page * ROWS + i;
             var row = rows.get(i);
             row.visible = index < visibleRecipes.size();
-            if (row.visible) row.setMessage(visibleRecipes.get(index).result().getHoverName());
+            if (row.visible) {
+                var name = visibleRecipes.get(index).result().getHoverName();
+                row.setMessage(name);
+                row.setTooltip(Tooltip.create(name));
+            }
         }
         previous.active = page > 0;
         next.active = (page + 1) * ROWS < visibleRecipes.size();
-        start.active = menu.output().isEmpty();
+        refreshStart();
         start.setMessage(Component.translatable(TEXT + "action." + operation.ordinal()));
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        start.active = menu.output().isEmpty();
+        refreshStart();
+    }
+
+    private void refreshStart() {
+        start.active = !visibleRecipes.isEmpty() && menu.output().isEmpty();
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        if (search.isFocused() && search.canConsumeInput() && key != GLFW.GLFW_KEY_ESCAPE && key != GLFW.GLFW_KEY_TAB)
+            return search.keyPressed(key, scan, modifiers);
+        return super.keyPressed(key, scan, modifiers);
     }
 
     @Override
@@ -121,9 +158,20 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, 10, 8, INK, false);
         var recipe = selected();
+        if (recipe == null) {
+            graphics.drawString(font, Component.translatable(TEXT + "no_match"), 12, 48, INK, false);
+        } else {
+            renderRecipe(graphics, recipe);
+        }
+        int status = !menu.output().isEmpty() ? 1 : submitted && menu.status() > 1 ? menu.status() : 0;
+        graphics.drawString(font, Component.translatable(TEXT + "status." + status), 10, 148, INK, false);
+    }
+
+    private void renderRecipe(GuiGraphics graphics, IngotRecipes.Recipe recipe) {
         var result = recipe.result();
-        graphics.drawString(font, Component.translatable(TEXT + "result", result.getHoverName(), result.getCount()),
-                165, 46, INK, false);
+        String name = Component.translatable(TEXT + "result", result.getHoverName(), result.getCount()).getString();
+        if (font.width(name) > 141) name = font.plainSubstrByWidth(name, 141 - font.width("…")) + "…";
+        graphics.drawString(font, name, 165, 46, INK, false);
         recipe.realm().ifPresent(realm -> graphics.drawString(font, Component.translatable(
                 TEXT + "realm",
                 Component.translatable("cultivation.realm." + realm.getNamespace() + "." + realm.getPath())),
@@ -139,8 +187,6 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
             y += 9;
         }
         graphics.drawCenteredString(font, (page + 1) + " / " + Math.ceilDiv(visibleRecipes.size(), ROWS), 82, 134, INK);
-        int status = !menu.output().isEmpty() ? 1 : submitted && menu.status() > 1 ? menu.status() : 0;
-        graphics.drawString(font, Component.translatable(TEXT + "status." + status), 10, 148, INK, false);
     }
 
     @Override

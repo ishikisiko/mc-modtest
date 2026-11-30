@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
-from tools.forging import ding,materials,acquisition,workshop,infusion,foundry
+from tools.forging import armor_sets,ding,materials,acquisition,workshop,infusion,foundry
 LANG={
  'tag.item.c.spirit_stones.low_grade':('Low-Grade Spirit Stones','下品灵石'),
  'block.yuanxian.forging_table':('Forging Ding','炼器鼎'),
@@ -73,6 +73,14 @@ for key, value in {
     'workshop.yuanxian.specialty.grade_empty': '这片地面没有可以处理的土方。请重新选取高度。',
     'workshop.yuanxian.specialty.herbs_bonus': '额外收获 %s 份药材。',
 }.items():LANG[key]=(value,value)
+ZH = {
+    'screen.yuanxian.ingot_forge.operation.4': '器谱',
+    'screen.yuanxian.ingot_forge.action.4': '制作器谱',
+    'screen.yuanxian.ingot_forge.search': '找器谱或套装',
+    'screen.yuanxian.ingot_forge.no_match': '没有匹配的器谱',
+    'screen.yuanxian.foundry.search': '搜器物或套装',
+    'screen.yuanxian.foundry.no_match': '未找到器物',
+}
 def encoded(value):return (json.dumps(value,ensure_ascii=False,indent=2)+'\n').encode()
 def language_outputs(root=ROOT):
     files={}
@@ -80,7 +88,10 @@ def language_outputs(root=ROOT):
     for lang,i in [('en_us',0),('zh_cn',1)]:
         path=root/f'src/main/resources/assets/yuanxian/lang/{lang}.json'
         current=json.loads(path.read_text());current.update({k:v[i] for k,v in LANG.items()});current.update(names)
-        if lang == 'zh_cn':current.update(acquisition.minerals.language(root))
+        if lang == 'zh_cn':
+            current.update(acquisition.minerals.language(root))
+            current.update(ZH)
+            current.update(armor_sets.language(armor_sets.pieces(root),workshop.STAGES,workshop.STAGE_NAMES))
         files[path]=encoded(current)
     return files
 def outputs(root=ROOT):
@@ -112,7 +123,7 @@ def outputs(root=ROOT):
         path=root/f'src/main/resources/assets/yuanxian/lang/{lang}.json'
         current=json.loads(path.read_text());current.pop('tooltip.yuanxian.forging_material.craft',None);current.update({k:v[i] for k,v in LANG.items()});files[path]=encoded(current)
     path=root/'src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json'
-    tag=json.loads(path.read_text());tag['values']=sorted(set(tag['values'])|{'yuanxian:forging_table'});files[path]=encoded(tag)
+    tag=json.loads(path.read_text());tag['values']=list(dict.fromkeys([*tag['values'],'yuanxian:forging_table']));files[path]=encoded(tag)
     files.update(ding.outputs(root))
     files.update(infusion.outputs(root))
     files.update(materials.outputs(root))
@@ -123,7 +134,7 @@ def outputs(root=ROOT):
                 merged = json.loads(files[path]); merged.update(json.loads(data)); files[path] = encoded(merged)
             elif path.name == 'pickaxe.json' and path in files:
                 merged = json.loads(files[path])
-                merged['values'] = sorted(set(merged['values']) | set(json.loads(data)['values']))
+                merged['values'] = list(dict.fromkeys([*merged['values'], *json.loads(data)['values']]))
                 files[path] = encoded(merged)
             else:
                 files[path] = data
@@ -133,7 +144,7 @@ def outputs(root=ROOT):
     for lang,i in [('en_us',0),('zh_cn',1)]:
         path=root/f'src/main/resources/assets/yuanxian/lang/{lang}.json'
         data=json.loads(files[path]);data.update({k:v[i] for k,v in LANG.items()});data.update(names)
-        if lang == 'zh_cn':data.update(acquisition.minerals.language(root))
+        if lang == 'zh_cn':data.update(acquisition.minerals.language(root));data.update(ZH)
         files[path]=encoded(data)
     return files
 def main():

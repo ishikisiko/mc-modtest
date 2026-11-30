@@ -316,6 +316,546 @@
       "work_experience": 1,
       "forming_points": 310,
       "grade": 4
+    },
+    {
+      "recipe": "qi_moqing_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_moqing_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_moqing_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_moqing_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_tingyu_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_tingyu_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_tingyu_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_tingyu_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_chixia_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_chixia_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_chixia_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "qi_chixia_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_baiqing_lingyun_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_baiqing_lingyun_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_baiqing_lingyun_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_baiqing_lingyun_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_jinwu_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_jinwu_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_jinwu_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_jinwu_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_taiyin_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_taiyin_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_taiyin_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_taiyin_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_zixiao_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_zixiao_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_zixiao_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_zixiao_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_xinghe_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_xinghe_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_xinghe_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_xinghe_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_jiuse_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_jiuse_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_jiuse_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_jiuse_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_qingdi_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_qingdi_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_qingdi_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "yuanying_qingdi_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_taixu_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_taixu_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_taixu_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_taixu_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_xuanji_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_xuanji_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_xuanji_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_xuanji_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_dari_helmet",
+      "kind": "helmet",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 500,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_dari_chestplate",
+      "kind": "chestplate",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_dari_leggings",
+      "kind": "leggings",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 700,
+      "grade": 3
+    },
+    {
+      "recipe": "huashen_dari_boots",
+      "kind": "boots",
+      "requires_pattern": true,
+      "max_strikes": 40,
+      "work_experience": 0,
+      "forming_points": 400,
+      "grade": 3
     }
   ],
   "treatment_attack": 0.15,

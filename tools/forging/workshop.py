@@ -150,7 +150,11 @@ def outputs(root=ROOT):
         {'type':'ttf','file':'yuanxian:panel_body.ttf','size':10.0,'oversample':4.0,'shift':[0.0,0.0]},
         {'type':'reference','id':'minecraft:default'}]})
     out[base/'assets/yuanxian/textures/gui/equipment_infusion_panel.png']=png(panel(infusion=True))
-    config=json.loads((base/'data/yuanxian/forging/workshop.json').read_text())
+    from tools.forging import armor_sets
+    equipment=armor_sets.pieces(root)
+    forging,config=armor_sets.configs(root,equipment)
+    add('data/yuanxian/forging/rules.json',forging)
+    add('data/yuanxian/forging/workshop.json',config)
     for craft in config['crafts']:
         recipe=craft['recipe']
         if recipe.startswith('forged_'):
@@ -176,7 +180,8 @@ def outputs(root=ROOT):
     catalogue=Catalogue(root)
     out.update(catalogue.outputs())
     from tools.forging import patterns
-    out.update(patterns.outputs(root,catalogue))
+    out.update(armor_sets.workpiece_models(base,equipment,STAGES,out))
+    out.update(patterns.outputs(root,catalogue,recipes=forging['recipes'],equipment=equipment))
     from tools.forging import trough
     out.update(trough.outputs(base))
     add('assets/yuanxian/models/item/forging_anvil.json',{'parent':'yuanxian:block/forging_anvil','display':{'gui':{'rotation':[25,225,0],'scale':[.65,.65,.65]}}})
@@ -200,6 +205,7 @@ def outputs(root=ROOT):
     for recipe,name in ARMOR_NAMES.items():
         data['item.yuanxian.pattern_'+recipe]=name+'器谱'
         for stage,names in zip(STAGES,STAGE_NAMES):data[f'item.yuanxian.workpiece_{recipe}_{stage}']=name+'·'+names[1]
+    data.update(armor_sets.language(equipment,STAGES,STAGE_NAMES))
     data.update({'workshop.yuanxian.recipe_page':'器谱 %s/%s ›',
         'workshop.yuanxian.action.armor.assemble':'铆合衬垫','workshop.yuanxian.action.armor.grind':'修整甲片',
         'workshop.yuanxian.armor_earned_hint':ARMOR_EARNED_HINT})

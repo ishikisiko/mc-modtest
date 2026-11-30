@@ -1,6 +1,10 @@
 {
   "version": 2,
   "batch_size": 4,
+  "armor_pattern_costs": {
+    "books": 1,
+    "set_ingots": 1
+  },
   "tiers": [
     {
       "realm": "yuanxian:qi_refining",

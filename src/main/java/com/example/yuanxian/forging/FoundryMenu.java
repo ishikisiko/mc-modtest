@@ -12,6 +12,7 @@ import java.util.*;
 public final class FoundryMenu extends AbstractContainerMenu {
     public enum Kind {PREPARATION,KILN,ASSEMBLY}
     public static final int WIDTH=300,HEIGHT=232;
+    public static final int RECIPE_BASE=20;
     private final Container container;
     private final Inventory inventory;
     private final ContainerData data;

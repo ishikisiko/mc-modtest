@@ -57,8 +57,9 @@ public record WorkshopRules(int version, int shape_percent, int strike_ticks,
         int last=0;
         for(var band:training_bands){if(band.through()<=last||band.through()>1000||band.experience()<1||band.experience()>10000)
             throw new IllegalArgumentException("Invalid training bands");last=band.through();}
-        Set<String> ids=new HashSet<>(), kinds=new HashSet<>();
-        for(var craft:crafts){if(!ids.add(craft.recipe())||!kinds.add(craft.modelKey())||!KINDS.contains(craft.kind())
+        Set<String> ids=new HashSet<>(), models=new HashSet<>();
+        for(var craft:crafts){if(!ids.add(craft.recipe())||!KINDS.contains(craft.kind())
+                ||!craft.armor()&&!models.add(craft.modelKey())
                 ||craft.max_strikes()<1||craft.max_strikes()>last||craft.max_strikes()*qi_discount_per_strike>=0.5
                 ||craft.work_experience()<0||craft.work_experience()>100||craft.forming_points()<1||craft.forming_points()>1000000
                 ||craft.grade()<1||craft.grade()>10)

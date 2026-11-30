@@ -49,9 +49,9 @@ public final class PreparationBlockEntity extends FoundryBlockEntity {
         if (button == IngotForgeMenu.OPEN_BUTTON && !active()) {
             return IngotForgeMenu.open(player, this);
         }
-        if(button>=20&&button<20+WorkshopRules.get().crafts().size()){
+        if(button>=FoundryMenu.RECIPE_BASE&&button<FoundryMenu.RECIPE_BASE+WorkshopRules.get().crafts().size()){
             if(active()||!items.get(0).isEmpty())return refuse(1);
-            recipe=button-20;status=0;setChanged();return true;
+            recipe=button-FoundryMenu.RECIPE_BASE;status=0;setChanged();return true;
         }
         if(button==3&&active()){
             if(owner!=null&&!owner.equals(player.getUUID())&&!player.hasPermissions(2))return refuse(7);

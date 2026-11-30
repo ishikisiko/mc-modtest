@@ -1,6 +1,7 @@
 package com.example.yuanxian.forging;
 
 import com.example.yuanxian.block.IngotBlockContent;
+import com.example.yuanxian.equipment.immortal.ImmortalEquipmentCatalogue;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -16,7 +17,7 @@ public final class IngotRecipes {
     private static final String RESOURCE = "/data/yuanxian/forging/ingots.json";
     private static final int STORAGE_SIZE = 9;
 
-    public enum Operation { MELT, PACK, UNPACK, EXPAND }
+    public enum Operation { MELT, PACK, UNPACK, EXPAND, PATTERN }
 
     public record Recipe(Operation operation, ResourceLocation output, int count,
                          Optional<ResourceLocation> realm, Tier minimumTier, Map<String, Integer> costs) {
@@ -70,6 +71,20 @@ public final class IngotRecipes {
                 var spec = element.getAsJsonObject();
                 recipes.add(make(Operation.EXPAND, spec.get("output").getAsString(), count(spec, "count"), null,
                         Tier.NONE, spec.getAsJsonObject("costs"), outputs));
+            }
+            var patternCosts = data.getAsJsonObject("armor_pattern_costs");
+            int books = count(patternCosts, "books");
+            int ingots = count(patternCosts, "set_ingots");
+            for (var set : ImmortalEquipmentCatalogue.sets()) {
+                for (var armor : set.armor()) {
+                    var forging = ForgingRules.get().forOutput(armor.id().toString()).orElseThrow();
+                    var realm = ResourceLocation.parse(forging.qualityTier());
+                    var minimum = Objects.requireNonNull(realmTiers.get(realm), "Missing armor furnace tier: " + realm);
+                    var costs = new JsonObject();
+                    costs.addProperty("minecraft:book", books);
+                    costs.addProperty(set.ingot().id().toString(), ingots);
+                    recipes.add(make(Operation.PATTERN, forging.pattern(), 1, realm, minimum, costs, outputs));
+                }
             }
         } catch (Exception failure) {
             throw new IllegalStateException("Cannot load " + RESOURCE, failure);

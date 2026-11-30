@@ -471,6 +471,846 @@
       ],
       "quality_tier": "yuanxian:golden_core",
       "infusion_material": "yuanxian:jindan_jinwu_ingot"
+    },
+    {
+      "id": "qi_moqing_helmet",
+      "pattern": "yuanxian:pattern_qi_moqing_helmet",
+      "output": "yuanxian:qi_moqing_helmet",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_chestplate",
+      "pattern": "yuanxian:pattern_qi_moqing_chestplate",
+      "output": "yuanxian:qi_moqing_chestplate",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_leggings",
+      "pattern": "yuanxian:pattern_qi_moqing_leggings",
+      "output": "yuanxian:qi_moqing_leggings",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_boots",
+      "pattern": "yuanxian:pattern_qi_moqing_boots",
+      "output": "yuanxian:qi_moqing_boots",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_tingyu_helmet",
+      "pattern": "yuanxian:pattern_qi_tingyu_helmet",
+      "output": "yuanxian:qi_tingyu_helmet",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_chestplate",
+      "pattern": "yuanxian:pattern_qi_tingyu_chestplate",
+      "output": "yuanxian:qi_tingyu_chestplate",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_leggings",
+      "pattern": "yuanxian:pattern_qi_tingyu_leggings",
+      "output": "yuanxian:qi_tingyu_leggings",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_boots",
+      "pattern": "yuanxian:pattern_qi_tingyu_boots",
+      "output": "yuanxian:qi_tingyu_boots",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_chixia_helmet",
+      "pattern": "yuanxian:pattern_qi_chixia_helmet",
+      "output": "yuanxian:qi_chixia_helmet",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_chestplate",
+      "pattern": "yuanxian:pattern_qi_chixia_chestplate",
+      "output": "yuanxian:qi_chixia_chestplate",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_leggings",
+      "pattern": "yuanxian:pattern_qi_chixia_leggings",
+      "output": "yuanxian:qi_chixia_leggings",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_boots",
+      "pattern": "yuanxian:pattern_qi_chixia_boots",
+      "output": "yuanxian:qi_chixia_boots",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "zhuji_baiqing_lingyun_helmet",
+      "pattern": "yuanxian:pattern_zhuji_baiqing_lingyun_helmet",
+      "output": "yuanxian:zhuji_baiqing_lingyun_helmet",
+      "costs": {
+        "yuanxian:zhuji_baiqing_lingyun_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_baiqing_lingyun_ingot"
+    },
+    {
+      "id": "zhuji_baiqing_lingyun_chestplate",
+      "pattern": "yuanxian:pattern_zhuji_baiqing_lingyun_chestplate",
+      "output": "yuanxian:zhuji_baiqing_lingyun_chestplate",
+      "costs": {
+        "yuanxian:zhuji_baiqing_lingyun_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_baiqing_lingyun_ingot"
+    },
+    {
+      "id": "zhuji_baiqing_lingyun_leggings",
+      "pattern": "yuanxian:pattern_zhuji_baiqing_lingyun_leggings",
+      "output": "yuanxian:zhuji_baiqing_lingyun_leggings",
+      "costs": {
+        "yuanxian:zhuji_baiqing_lingyun_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_baiqing_lingyun_ingot"
+    },
+    {
+      "id": "zhuji_baiqing_lingyun_boots",
+      "pattern": "yuanxian:pattern_zhuji_baiqing_lingyun_boots",
+      "output": "yuanxian:zhuji_baiqing_lingyun_boots",
+      "costs": {
+        "yuanxian:zhuji_baiqing_lingyun_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_baiqing_lingyun_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_helmet",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_helmet",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_helmet",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_chestplate",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_chestplate",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_chestplate",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_leggings",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_leggings",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_leggings",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_boots",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_boots",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_boots",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_helmet",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_helmet",
+      "output": "yuanxian:zhuji_wuyao_yeque_helmet",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_chestplate",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_chestplate",
+      "output": "yuanxian:zhuji_wuyao_yeque_chestplate",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_leggings",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_leggings",
+      "output": "yuanxian:zhuji_wuyao_yeque_leggings",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_boots",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_boots",
+      "output": "yuanxian:zhuji_wuyao_yeque_boots",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "jindan_jinwu_helmet",
+      "pattern": "yuanxian:pattern_jindan_jinwu_helmet",
+      "output": "yuanxian:jindan_jinwu_helmet",
+      "costs": {
+        "yuanxian:jindan_jinwu_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_jinwu_ingot"
+    },
+    {
+      "id": "jindan_jinwu_chestplate",
+      "pattern": "yuanxian:pattern_jindan_jinwu_chestplate",
+      "output": "yuanxian:jindan_jinwu_chestplate",
+      "costs": {
+        "yuanxian:jindan_jinwu_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_jinwu_ingot"
+    },
+    {
+      "id": "jindan_jinwu_leggings",
+      "pattern": "yuanxian:pattern_jindan_jinwu_leggings",
+      "output": "yuanxian:jindan_jinwu_leggings",
+      "costs": {
+        "yuanxian:jindan_jinwu_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_jinwu_ingot"
+    },
+    {
+      "id": "jindan_jinwu_boots",
+      "pattern": "yuanxian:pattern_jindan_jinwu_boots",
+      "output": "yuanxian:jindan_jinwu_boots",
+      "costs": {
+        "yuanxian:jindan_jinwu_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_jinwu_ingot"
+    },
+    {
+      "id": "jindan_taiyin_helmet",
+      "pattern": "yuanxian:pattern_jindan_taiyin_helmet",
+      "output": "yuanxian:jindan_taiyin_helmet",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_chestplate",
+      "pattern": "yuanxian:pattern_jindan_taiyin_chestplate",
+      "output": "yuanxian:jindan_taiyin_chestplate",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_leggings",
+      "pattern": "yuanxian:pattern_jindan_taiyin_leggings",
+      "output": "yuanxian:jindan_taiyin_leggings",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_boots",
+      "pattern": "yuanxian:pattern_jindan_taiyin_boots",
+      "output": "yuanxian:jindan_taiyin_boots",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_zixiao_helmet",
+      "pattern": "yuanxian:pattern_jindan_zixiao_helmet",
+      "output": "yuanxian:jindan_zixiao_helmet",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_chestplate",
+      "pattern": "yuanxian:pattern_jindan_zixiao_chestplate",
+      "output": "yuanxian:jindan_zixiao_chestplate",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_leggings",
+      "pattern": "yuanxian:pattern_jindan_zixiao_leggings",
+      "output": "yuanxian:jindan_zixiao_leggings",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_boots",
+      "pattern": "yuanxian:pattern_jindan_zixiao_boots",
+      "output": "yuanxian:jindan_zixiao_boots",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_helmet",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_helmet",
+      "output": "yuanxian:yuanying_xinghe_helmet",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_chestplate",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_chestplate",
+      "output": "yuanxian:yuanying_xinghe_chestplate",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_leggings",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_leggings",
+      "output": "yuanxian:yuanying_xinghe_leggings",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_boots",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_boots",
+      "output": "yuanxian:yuanying_xinghe_boots",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_helmet",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_helmet",
+      "output": "yuanxian:yuanying_jiuse_helmet",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_chestplate",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_chestplate",
+      "output": "yuanxian:yuanying_jiuse_chestplate",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_leggings",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_leggings",
+      "output": "yuanxian:yuanying_jiuse_leggings",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_boots",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_boots",
+      "output": "yuanxian:yuanying_jiuse_boots",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_helmet",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_helmet",
+      "output": "yuanxian:yuanying_qingdi_helmet",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_chestplate",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_chestplate",
+      "output": "yuanxian:yuanying_qingdi_chestplate",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_leggings",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_leggings",
+      "output": "yuanxian:yuanying_qingdi_leggings",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_boots",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_boots",
+      "output": "yuanxian:yuanying_qingdi_boots",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "huashen_taixu_helmet",
+      "pattern": "yuanxian:pattern_huashen_taixu_helmet",
+      "output": "yuanxian:huashen_taixu_helmet",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_chestplate",
+      "pattern": "yuanxian:pattern_huashen_taixu_chestplate",
+      "output": "yuanxian:huashen_taixu_chestplate",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_leggings",
+      "pattern": "yuanxian:pattern_huashen_taixu_leggings",
+      "output": "yuanxian:huashen_taixu_leggings",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_boots",
+      "pattern": "yuanxian:pattern_huashen_taixu_boots",
+      "output": "yuanxian:huashen_taixu_boots",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_xuanji_helmet",
+      "pattern": "yuanxian:pattern_huashen_xuanji_helmet",
+      "output": "yuanxian:huashen_xuanji_helmet",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_chestplate",
+      "pattern": "yuanxian:pattern_huashen_xuanji_chestplate",
+      "output": "yuanxian:huashen_xuanji_chestplate",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_leggings",
+      "pattern": "yuanxian:pattern_huashen_xuanji_leggings",
+      "output": "yuanxian:huashen_xuanji_leggings",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_boots",
+      "pattern": "yuanxian:pattern_huashen_xuanji_boots",
+      "output": "yuanxian:huashen_xuanji_boots",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_dari_helmet",
+      "pattern": "yuanxian:pattern_huashen_dari_helmet",
+      "output": "yuanxian:huashen_dari_helmet",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 5,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_chestplate",
+      "pattern": "yuanxian:pattern_huashen_dari_chestplate",
+      "output": "yuanxian:huashen_dari_chestplate",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 8,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_leggings",
+      "pattern": "yuanxian:pattern_huashen_dari_leggings",
+      "output": "yuanxian:huashen_dari_leggings",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 7,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_boots",
+      "pattern": "yuanxian:pattern_huashen_dari_boots",
+      "output": "yuanxian:huashen_dari_boots",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
     }
   ],
   "traits": {
