@@ -10,7 +10,6 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,17 +27,13 @@ public final class ImmortalEquipmentCatalogue {
             "head", ArmorItem.Type.HELMET, "chest", ArmorItem.Type.CHESTPLATE,
             "legs", ArmorItem.Type.LEGGINGS, "feet", ArmorItem.Type.BOOTS);
 
-    public record TierDefinition(int level, Map<ArmorItem.Type, Integer> defense,
-                                 int durabilityMultiplier, int enchantability,
-                                 float toughness, float knockbackResistance) {
-        public TierDefinition {
-            defense = Map.copyOf(defense);
-        }
-    }
+    public record TierDefinition(int level, int durabilityMultiplier, int enchantability, float knockbackResistance) { }
+
+    public record PieceStats(int armor, float toughness, float bodyDefense) { }
 
     public record ArmorDefinition(ResourceLocation id, String setId, int level, ArmorItem.Type type,
                                   ResourceLocation model, ResourceLocation texture, String name,
-                                  ResourceLocation ingotId, TierDefinition tier) { }
+                                  ResourceLocation ingotId, TierDefinition tier, PieceStats stats) { }
 
     public record IngotDefinition(ResourceLocation id, String setId, int level, String name) { }
 
@@ -133,8 +128,11 @@ public final class ImmortalEquipmentCatalogue {
                 var type = SLOTS.get(slot);
                 if (type == null || !seenSlots.add(type)) throw invalid("护甲槽位未知或重复：" + setId + "/" + slot);
                 var armorId = itemId(sourcePiece, setId + "_" + type.getName(), itemIds);
+                var values = object(required(sourcePiece, "stats"), "部件属性");
+                var stats = new PieceStats(integer(values, "armor", 0, Integer.MAX_VALUE),
+                        number(values, "toughness", Float.MAX_VALUE), number(values, "body_defense", Float.MAX_VALUE));
                 pieces.add(new ArmorDefinition(armorId, setId, level, type, model, texture,
-                        text(sourcePiece, "name"), ingotId, tier));
+                        text(sourcePiece, "name"), ingotId, tier, stats));
             }
             sets.add(new SetDefinition(setId, name, level, model, texture, ingot, pieces));
             armor.addAll(pieces);
@@ -151,16 +149,11 @@ public final class ImmortalEquipmentCatalogue {
         var tiers = new LinkedHashMap<Integer, TierDefinition>();
         for (int level = 1; level <= LEVELS; level++) {
             var tier = object(required(source, Integer.toString(level)), "级别 " + level);
-            var sourceDefense = object(required(tier, "defense"), "defense");
-            if (!sourceDefense.keySet().equals(SLOTS.keySet())) throw invalid("防御值必须对应四个护甲槽位");
-            var defense = new EnumMap<ArmorItem.Type, Integer>(ArmorItem.Type.class);
-            SLOTS.forEach((slot, type) -> defense.put(type, integer(sourceDefense, slot, 0, Integer.MAX_VALUE)));
             // 原版耐久为槽位基数乘倍数；只限制溢出，不在 Java 复制 balance 的调参数值。
             int maxMultiplier = Integer.MAX_VALUE / ArmorItem.Type.CHESTPLATE.getDurability(1);
-            tiers.put(level, new TierDefinition(level, defense,
+            tiers.put(level, new TierDefinition(level,
                     integer(tier, "durability_multiplier", 1, maxMultiplier),
                     integer(tier, "enchantability", 0, Integer.MAX_VALUE),
-                    number(tier, "toughness", Float.MAX_VALUE),
                     number(tier, "knockback_resistance", 1.0F)));
         }
         return tiers;

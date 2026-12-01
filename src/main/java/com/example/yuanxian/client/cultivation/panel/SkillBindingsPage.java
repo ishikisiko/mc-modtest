@@ -78,6 +78,9 @@ public final class SkillBindingsPage extends PanelPage {
     }
     @Override public void pointer(int x,int y){px=x;py=y;}
     private static boolean assignable(PanelContext c,ResourceLocation id) {
+        var armor = com.example.yuanxian.equipment.immortal.ArmorSetRules.skill(id);
+        if (armor.isPresent()) return com.example.yuanxian.equipment.immortal.ArmorSetEquipment.eligible(
+                c.minecraft().player, c.profile(), armor.get().kind(), 4);
         return c.profile()!=null&&SkillBindingRules.assignable(id,c.profile().learnedTechniques().keySet(),
                 c.technique(id).orElse(null),c.fates(),c.fateDefinitions(),
                 com.example.yuanxian.cultivation.observation.ObservationRules.profileRealm(c.profile()).orElse(null));
@@ -93,6 +96,8 @@ public final class SkillBindingsPage extends PanelPage {
             candidates.add(com.example.yuanxian.cultivation.observation.ObservationRules.ID);
         FateAbilityDefinition.all().stream().filter(ability->ability.granted(c.fates(),c.registries()))
                 .map(FateAbilityDefinition::id).forEach(candidates::add);
+        for (var armor : com.example.yuanxian.equipment.immortal.ArmorSetRules.skills())
+            if (assignable(c, armor.kind().source())) candidates.add(armor.kind().source());
         var learned=candidates.stream().filter(id->assignable(c,id))
                 .sorted(Comparator.comparingInt((ResourceLocation id)->c.technique(id).map(d->d.grade()).orElse(0)).reversed()
                         .thenComparing(id->TechniqueTiles.name(c,id))).toList();

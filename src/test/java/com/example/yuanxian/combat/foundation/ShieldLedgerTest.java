@@ -59,6 +59,16 @@ class ShieldLedgerTest {
         assertTrue(ledger.isEmpty());
     }
 
+    @Test void restrictedShieldIsSavedForEligibleDamage() {
+        var shields = ledger();
+        assertTrue(shields.grant(A, 8, 20, 100));
+        assertTrue(shields.grant(B, 6, 80, 100));
+        var physical = shields.absorb(10, 101, false, 1, id -> !id.equals(A));
+        assertEquals(4, physical.damage());
+        assertEquals(List.of(new ShieldLedger.Entry(A, 8, 120)), shields.entries(101));
+        assertEquals(8, shields.absorb(10, 102, false).blocked());
+    }
+
     @Test void capsBoundEachSourceTheirTotalTheirCountAndDuration() {
         var ledger = ledger();
         assertTrue(ledger.grant(A, Float.MAX_VALUE, Integer.MAX_VALUE, 100));

@@ -45,7 +45,8 @@ public final class QiBarLayer {
         var snapshot = ClientCultivationState.snapshot().orElse(null);
         if (snapshot == null) return false;
         var profile = snapshot.profile();
-        long maximum = SpiritualPower.cap(mc.level.registryAccess(), profile, snapshot.fates());
+        long maximum = SpiritualPower.cap(mc.level.registryAccess(), profile, snapshot.fates())
+                + com.example.yuanxian.equipment.immortal.ArmorSetEquipment.spiritBonus(mc.player, profile);
         if (maximum <= 0) return false;
         long now = ClientSwordQi.presentationTick();
         if (previous != profile.currentSpiritualPower()) {
@@ -59,7 +60,8 @@ public final class QiBarLayer {
         if (!isCornerVisible()) return;
         Minecraft mc = Minecraft.getInstance();
         var snapshot = ClientCultivationState.snapshot().orElseThrow();
-        long maximum = SpiritualPower.cap(mc.level.registryAccess(), snapshot.profile(), snapshot.fates());
+        long maximum = SpiritualPower.cap(mc.level.registryAccess(), snapshot.profile(), snapshot.fates())
+                + com.example.yuanxian.equipment.immortal.ArmorSetEquipment.spiritBonus(mc.player, snapshot.profile());
         var bar = QiBarLayout.at(graphics.guiWidth(), graphics.guiHeight());
         boolean refused = ClientSwordQi.recentlyRefused();
         frame(graphics, bar, refused);

@@ -22,6 +22,7 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 
 public final class CombatDamageService {
+    private static final ThreadLocal<Entity> PERIODIC_ELEMENTAL = new ThreadLocal<>();
     /** The target whose {@code hurt} call is one of our hits, so its vanilla knockback is dropped. */
     private static final ThreadLocal<Entity> RESOLVING_TARGET = new ThreadLocal<>();
     /** External sword-qi actions share this service but are not melee attacks. */
@@ -129,7 +130,10 @@ public final class CombatDamageService {
         var heartLink = derived ? null : HeartCombatLinks.prepare(attacker, target, elemental ? "" : aptitudeFamily,
                 elemental ? StatsRuntime.mappedType(source).orElse(null) : null, session);
         double aptitudeMultiplier = elemental ? 1 : com.example.yuanxian.aptitude.AptitudeRuntime.weaponMultiplier(attacker, aptitudeFamily);
-        float damage = StatsRuntime.outgoing(attacker, attributeDamage + heartBonus, move.damageMultiplier() * aptitudeMultiplier * streak * expedition * (!derived&&attacker instanceof ServerPlayer p?com.example.yuanxian.forging.FoundryHandleRuntime.multiplier(p,session):1));
+        var contact = session.heartContact();
+        double armorSetMultiplier = !derived && session.isExternal()
+                ? com.example.yuanxian.equipment.immortal.ArmorSetCombat.retaliationMultiplier(attacker, owner, contact) : 1;
+        float damage = StatsRuntime.outgoing(attacker, attributeDamage + heartBonus, move.damageMultiplier() * aptitudeMultiplier * streak * expedition * armorSetMultiplier * (!derived&&attacker instanceof ServerPlayer p?com.example.yuanxian.forging.FoundryHandleRuntime.multiplier(p,session):1));
         if (!derived && !elemental) {
             damage += weapon.getItem().getAttackDamageBonus(target, attributeDamage, source);
             damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage);
@@ -200,6 +204,10 @@ public final class CombatDamageService {
         double primaryActualDamage = owner instanceof LivingEntity living
                 ? Math.min((double) healthBefore, Math.max(0, (double) healthBefore - Math.max(0, living.getHealth()))) : 0;
         if (primaryActualDamage > 0 && heartLink != null) heartLink.accepted();
+        if (!derived && primaryActualDamage > 0) {
+            com.example.yuanxian.equipment.immortal.ArmorSetCombat.accepted(attacker, owner, !elemental,
+                    elemental ? StatsRuntime.mappedType(source).orElse(null) : null, contact, armorSetMultiplier > 1);
+        }
 
         // 吸血单独消费精确容器在 Post 冻结的收据；hurt 返回前图腾可能已恢复生命。
         // 保留上面的旧生命差供剑势／流派／火灵体使用，不因吸血修复重调它们的基数。
@@ -299,11 +307,14 @@ public final class CombatDamageService {
                 || !Float.isFinite(damage) || damage<=0 || target.isInvulnerableTo(source) || owner.isInvulnerableTo(source))return false;
         Entity previousDerived=DERIVED_TARGET.get(),previousSkill=RESOLVING_SKILL_TARGET.get(),previousTarget=RESOLVING_TARGET.get();
         int previousTime=owner.invulnerableTime;DERIVED_TARGET.set(owner);RESOLVING_SKILL_TARGET.set(owner);RESOLVING_TARGET.set(owner);owner.invulnerableTime=0;
+        Entity previousPeriodic = PERIODIC_ELEMENTAL.get();
+        PERIODIC_ELEMENTAL.set(owner);
         try {return StatsRuntime.hurt(attacker,target,source,damage);}
         finally {
             if(previousDerived==null)DERIVED_TARGET.remove();else DERIVED_TARGET.set(previousDerived);
             if(previousSkill==null)RESOLVING_SKILL_TARGET.remove();else RESOLVING_SKILL_TARGET.set(previousSkill);
             if(previousTarget==null)RESOLVING_TARGET.remove();else RESOLVING_TARGET.set(previousTarget);
+            if (previousPeriodic == null) PERIODIC_ELEMENTAL.remove(); else PERIODIC_ELEMENTAL.set(previousPeriodic);
             owner.invulnerableTime=Math.max(previousTime,owner.invulnerableTime);
         }
     }
@@ -335,6 +346,8 @@ public final class CombatDamageService {
      * LivingKnockBackEvent listener cancels vanilla's hurt knockback (0.4 toward the attacker
      * plus a forced hop) for exactly that entity; our reaction impulse replaces it.
      */
+    public static boolean isPeriodicElementalHit(Entity entity) { return PERIODIC_ELEMENTAL.get() == entity; }
+
     public static boolean isDerivedHit(Entity entity) { return DERIVED_TARGET.get() == entity; }
 
     public static boolean isResolvingHit(Entity entity) {

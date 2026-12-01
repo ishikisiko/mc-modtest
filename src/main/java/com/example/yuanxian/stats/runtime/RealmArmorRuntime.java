@@ -1,6 +1,7 @@
 package com.example.yuanxian.stats.runtime;
 
 import com.example.yuanxian.mixin.LivingDamageContainerAccess;
+import com.example.yuanxian.equipment.immortal.ArmorSetRules;
 import com.example.yuanxian.stats.StatsRules;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -54,13 +55,18 @@ public final class RealmArmorRuntime {
     }
 
     public static float normalizeUnclamped(LivingEntity defender, DamageSource source, float damageAtArmor,
-                                          float armor, float original, float lowerBound, float upperBound) {
+                                          float armor, float toughness, float original, float lowerBound, float upperBound) {
         if (defender.level().isClientSide()) {
             return original;
         }
         Scale scale = defenderScale(defender);
-        float normalized = original; // 加法成长不再提供额外的境界护甲压力减免。
-        if (source.getEntity() instanceof LivingEntity attacker && StatsRuntime.mappedType(source).orElse(null)==com.example.yuanxian.stats.DamageType.PHYSICAL) normalized *= (float)(1-com.example.yuanxian.wilderness.ExpeditionCombat.armorPierce(attacker));
+        float retainedArmor = 1;
+        if (source.getEntity() instanceof LivingEntity attacker
+                && StatsRuntime.mappedType(source).orElse(null) == com.example.yuanxian.stats.DamageType.PHYSICAL)
+            retainedArmor -= (float) com.example.yuanxian.wilderness.ExpeditionCombat.armorPierce(attacker);
+        float normalized = armor > ArmorSetRules.Curve.VANILLA_ARMOR_LIMIT
+                ? ArmorSetRules.curve().effectiveArmor(armor, toughness, damageAtArmor, retainedArmor)
+                : original * retainedArmor;
         DamageContainer container = currentContainer(defender);
         if (container != null && container.getSource() == source) {
             record(container, new ArmorTrace(damageAtArmor, scale.factor(), damageAtArmor / scale.factor(),

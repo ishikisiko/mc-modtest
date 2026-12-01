@@ -62,11 +62,11 @@ public final class CombatArtActions {
         EarlyRealmActions.Cast earlyCast;
         AscendantArts.Cast ascendantCast;
         RealmArtCast realmCast;
-        Entry(LivingEntity player,ArtDefinition art,CombatSession session,boolean paidArt) {
-            this.heartContact = new CombatSession.HeartContact(art.id());
+        Entry(LivingEntity player,ArtDefinition art,CombatSession session,long spiritSpent) {
+            this.heartContact = new CombatSession.HeartContact(art.id(), spiritSpent);
             this.art=art;this.held=player.getMainHandItem();this.slot=CombatCaster.slot(player);
             this.dimension=player.level().dimension().location();this.session=session;
-            this.paidArt=paidArt;
+            this.paidArt=spiritSpent>0;
             this.sneakingAtStart=player.isShiftKeyDown();
         }
     }
@@ -136,7 +136,7 @@ public final class CombatArtActions {
         if(legacyPlan.isEmpty()||!legacyPlan.get().recast())COOLDOWNS.start(player.getUUID(),art.id().toString(),clock(player),art.cooldownTicks());
         if (player instanceof com.example.yuanxian.entity.npc.NpcEntity npc)
             com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc, art.id(), clock(player) + art.cooldownTicks());
-        Entry e=new Entry(player,art,session,cost>0);ENTRIES.put(player.getUUID(),e);
+        Entry e=new Entry(player,art,session,cost);ENTRIES.put(player.getUUID(),e);
         if (art.realmTimeline().isPresent()) {
             e.realmCast = new RealmArtCast(player, art, session, cost > 0);
             e.lockAnchor = e.realmCast.start.origin();

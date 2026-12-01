@@ -157,8 +157,7 @@ public final class CultivationService {
         CultivationProfile current = getProfile(player);
         CultivationProfile replacement = CultivationRecovery.death(player.registryAccess(), current);
         if (replacement.equals(current)) return;
-        long cap = spiritualPowerCap(player.registryAccess(), replacement,
-                com.example.yuanxian.cultivation.fate.FateService.state(player));
+        long cap = spiritualPowerCap(player, replacement);
         player.setData(CultivationAttachments.PROFILE.get(),
                 replacement.withCurrentSpiritualPower(SpiritualPower.clamp(replacement.currentSpiritualPower(), cap)));
     }
@@ -261,8 +260,13 @@ public final class CultivationService {
 
     /** Effective capacity includes confirmed, eligible fate data; an increase never grants power. */
     public static long spiritualPowerCap(ServerPlayer player) {
-        return spiritualPowerCap(player.registryAccess(), getProfile(player),
-                com.example.yuanxian.cultivation.fate.FateService.state(player));
+        return spiritualPowerCap(player, getProfile(player));
+    }
+
+    private static long spiritualPowerCap(ServerPlayer player, CultivationProfile profile) {
+        return spiritualPowerCap(player.registryAccess(), profile,
+                com.example.yuanxian.cultivation.fate.FateService.state(player))
+                + com.example.yuanxian.equipment.immortal.ArmorSetEquipment.spiritBonus(player, profile);
     }
 
     public static long spiritualPowerCap(RegistryAccess registries, CultivationProfile profile) {
@@ -288,8 +292,7 @@ public final class CultivationService {
 
     public static Result recoverSpiritualPower(ServerPlayer player, long amount) {
         return updateScalar(player, profile -> profile.withCurrentSpiritualPower(SpiritualPower.recover(
-                profile.currentSpiritualPower(), spiritualPowerCap(player.registryAccess(), profile,
-                        com.example.yuanxian.cultivation.fate.FateService.state(player)), amount)),
+                profile.currentSpiritualPower(), spiritualPowerCap(player, profile), amount)),
                 "recovered spiritual power=" + amount);
     }
 
@@ -526,8 +529,7 @@ public final class CultivationService {
             replacement = CultivationRecovery.remember(player.registryAccess(), replacement);
         }
         replacement = replacement.withCurrentSpiritualPower(SpiritualPower.clamp(
-                replacement.currentSpiritualPower(), spiritualPowerCap(player.registryAccess(), replacement,
-                        com.example.yuanxian.cultivation.fate.FateService.state(player))));
+                replacement.currentSpiritualPower(), spiritualPowerCap(player, replacement)));
         if (!previous.realmId().equals(replacement.realmId()) || !previous.stageId().equals(replacement.stageId()))
             com.example.yuanxian.cultivation.tribulation.TribulationManager.stop(player, "境界已改变，管理终止");
         player.setData(CultivationAttachments.PROFILE.get(), replacement);

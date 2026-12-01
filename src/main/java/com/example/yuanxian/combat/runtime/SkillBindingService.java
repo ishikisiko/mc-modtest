@@ -11,6 +11,7 @@ import com.example.yuanxian.cultivation.fate.FateService;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityRuntime;
 import com.example.yuanxian.cultivation.observation.ObservationRules;
 import com.example.yuanxian.cultivation.observation.ObservationRuntime;
+import com.example.yuanxian.equipment.immortal.ArmorSetAbilities;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -28,6 +29,7 @@ public final class SkillBindingService {
         return switch(kind(p,id)) {
             case FATE -> FateAbilityRuntime.available(p,id);
             case UTILITY -> ObservationRuntime.available(p);
+            case ARMOR_SET -> ArmorSetAbilities.available(p,id);
             default -> learned(p,id);
         };
     }
@@ -37,11 +39,13 @@ public final class SkillBindingService {
         LAST_EDIT.put(p.getUUID(),now);
         var id=request.technique();var old=CombatService.getPreference(p);
         if(!p.isAlive() || p.isSpectator()) {sync(p);return;}
+        var kind = kind(p,id);
         if(!id.equals(SkillBindings.AUTO) && !id.equals(SkillBindings.EMPTY)
-                && !SkillBindingRules.assignable(id,CultivationService.getProfile(p).learnedTechniques().keySet(),
+                && kind != SkillBindingRules.Kind.ARMOR_SET && !SkillBindingRules.assignable(id,CultivationService.getProfile(p).learnedTechniques().keySet(),
                         ModCultivationRegistries.technique(p.registryAccess(),id).orElse(null),FateService.state(p),
                         FateService.definitions(p.registryAccess()),ObservationRules.profileRealm(CultivationService.getProfile(p)).orElse(null))){sync(p);return;}
-        if(kind(p,id)==SkillBindingRules.Kind.FATE && !FateAbilityRuntime.available(p,id)){sync(p);return;}
+        if ((kind == SkillBindingRules.Kind.FATE || kind == SkillBindingRules.Kind.ARMOR_SET)
+                && !available(p,id)) { sync(p); return; }
         var next=request.slot()==SkillBindings.SIZE?SkillBindings.defaults():old.skillBindings().with(request.slot(),id);
         p.setData(CombatAttachments.PREFERENCE.get(),new CombatPreference(old.combatMode(),next));
         CombatHotbarService.forget(p.getUUID());sync(p);
@@ -64,6 +68,7 @@ public final class SkillBindingService {
             case MOVEMENT -> CombatDodgeService.handleIntent(p,intent.direction(),id);
             case FATE -> FateAbilityRuntime.cast(p,id);
             case UTILITY -> ObservationRuntime.cast(p);
+            case ARMOR_SET -> ArmorSetAbilities.cast(p,id);
             default -> false;
         };
     }

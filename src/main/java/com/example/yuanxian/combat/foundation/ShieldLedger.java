@@ -73,6 +73,11 @@ public final class ShieldLedger {
     }
 
     public Absorption absorb(float damage, long now, boolean bypass, double absorptionPerPoint) {
+        return absorb(damage, now, bypass, absorptionPerPoint, source -> true);
+    }
+
+    public Absorption absorb(float damage, long now, boolean bypass, double absorptionPerPoint,
+                             java.util.function.Predicate<ResourceLocation> eligibleSource) {
         if (!Double.isFinite(absorptionPerPoint) || absorptionPerPoint < 1)
             throw new IllegalArgumentException("每点护盾的吸收量必须为有限值且不小于 1");
         expire(now);
@@ -82,6 +87,7 @@ public final class ShieldLedger {
         List<Consumption> consumed = new ArrayList<>();
         for (Entry entry : entries(now)) {
             if (residual <= 0) break;
+            if (!eligibleSource.test(entry.source())) continue;
             double capacity = entry.amount() * absorptionPerPoint;
             double absorbed = Math.min(capacity, residual);
             // 大数减去极小数可能不改变 float；此时不能凭空消费一个护盾。

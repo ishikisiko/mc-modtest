@@ -63,6 +63,14 @@ public final class CombatHotbarService {
                 return slot(technique,state(true,remaining,FateAbilityRuntime.blocked(p)),
                         power>=FateAbilityRuntime.cost(p,id),remaining,definition.cooldownTicks(),0);
             }
+            case ARMOR_SET -> {
+                var definition = com.example.yuanxian.equipment.immortal.ArmorSetRules.skill(id).orElseThrow();
+                int remaining = com.example.yuanxian.equipment.immortal.ArmorSetAbilities.displayCooldown(p, definition);
+                return slot(technique, state(true, remaining,
+                        com.example.yuanxian.equipment.immortal.ArmorSetAbilities.blocked(p)),
+                        power >= com.example.yuanxian.equipment.immortal.ArmorSetAbilities.cost(p, definition),
+                        remaining, definition.ticks("cooldown"), 0);
+            }
             case ART -> {
                 var a=ArtDefinition.find(id).orElseThrow();int remaining=CombatArtActions.cooldownRemaining(p,a);
                 return slot(technique,state(CombatArtActions.authorized(p,a),remaining,busy || (a.requiresGround() && !p.onGround())),

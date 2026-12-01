@@ -184,7 +184,8 @@ public final class CombatDodgeService {
         Vec3 forward = forward(yaw);
         double distance = airDodge
                 ? CombatStepService.safeAirDistance(player, forward, movement.dashDistance())
-                : CombatStepService.safeDistance(player, forward, movement.dashDistance(), SUPPORT_DEPTH);
+                : CombatStepService.safeDistance(player, forward,
+                        com.example.yuanxian.equipment.immortal.ArmorSetCombat.dodgeDistance(player, movement.dashDistance()), SUPPORT_DEPTH);
         if (!(distance > 0.0)) {
             return reject(player, now, Rejection.BLOCKED);
         }
@@ -202,6 +203,7 @@ public final class CombatDodgeService {
             if (!CombatSessionManager.tryDodgeCancel(player)) return reject(player, now, Rejection.TIMING);
             double speed = CombatStepService.impulseForDistance(distance);
             player.setDeltaMovement(forward.x * speed, GROUND_PRESS, forward.z * speed);
+            com.example.yuanxian.equipment.immortal.ArmorSetCombat.groundDodge(player, direction, player.position());
         }
         player.hurtMarked = true;
         player.setSprinting(false);
@@ -299,6 +301,7 @@ public final class CombatDodgeService {
         var player=event.getEntity();
         DamageSource source = event.getSource();
         if (!isDodging(player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || com.example.yuanxian.equipment.immortal.ArmorSetAbilities.settlement(source)
                 || com.example.yuanxian.cultivation.tribulation.TribulationDamage.bypassesDodge(source)) {
             return;
         }
@@ -306,6 +309,7 @@ public final class CombatDodgeService {
         com.example.yuanxian.combat.session.AscendantFields.dodged(player, source, event.getAmount());
         DodgeState state = STATES.get(player.getUUID());
         SwordHeartRuntime.onDodgedAttack(player, source, event.getAmount(), state.startTick());
+        if (event.getAmount() > 0) com.example.yuanxian.equipment.immortal.ArmorSetCombat.dodged(player, source);
         com.example.yuanxian.cultivation.technique.HeartTraitRuntime.afterDodge(player, source, event.getAmount());
         LOGGER.info(cancelledLine(
                 CombatCaster.name(player),

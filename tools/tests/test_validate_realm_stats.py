@@ -267,17 +267,18 @@ class RealmArmorContractTest(unittest.TestCase):
         self.assert_code('ARMOR_HOOK_SCOPE', self.hook_errors(self.replace('hook', '@ModifyArgs(', '@Redirect(')))
         self.assert_code('ARMOR_HOOK_TARGET', self.hook_errors(self.replace('hook', 'value = CombatRules.class', 'value = LivingEntity.class')))
 
-    def test_only_the_first_clamp_value_may_change(self):
+    def test_only_the_first_clamp_arguments_may_change(self):
         self.assert_code('ARMOR_HOOK_ARGUMENT', self.hook_errors(self.replace('hook', 'arguments.set(0,', 'arguments.set(1,')))
         self.assert_code('ARMOR_HOOK_ARGUMENT', self.hook_errors(self.replace('hook', 'float original = arguments.get(0);',
                                                                  'float original = arguments.get(0); arguments.set(2, 100F);')))
         self.assert_code('ARMOR_HOOK_ARGUMENT', self.hook_errors(self.replace('hook', 'float original = arguments.get(0);',
                                                                  'float original = arguments.get(0); arguments.setAll(0, 0, 0);')))
 
-    def test_actual_entering_damage_and_native_bounds_must_flow_unchanged(self):
-        for old, new in (('defender, source, damage, armor, original', 'source.getEntity(), source, damage, armor, original'),
-                         ('defender, source, damage, armor, original', 'defender, source, damage / 6.6F, armor, original'),
-                         ('arguments.get(1), arguments.get(2)', 'arguments.get(1), 30F'),
+    def test_actual_entering_damage_and_guarded_bounds_must_flow_unchanged(self):
+        for old, new in (('defender, source, damage, armor, toughness, original', 'source.getEntity(), source, damage, armor, toughness, original'),
+                         ('defender, source, damage, armor, toughness, original', 'defender, source, damage / 6.6F, armor, toughness, original'),
+                         ('toughness, original, lower, upper', 'toughness, original, lower, 30F'),
+                         ('armor > ArmorSetRules.Curve.VANILLA_ARMOR_LIMIT', 'armor >= 0'),
                          ('float original = arguments.get(0);', 'float original = arguments.get(0); damage /= 6.6F;')):
             self.assert_code('ARMOR_HOOK_FLOW', self.hook_errors(self.replace('hook', old, new)))
 
@@ -297,8 +298,8 @@ class RealmArmorContractTest(unittest.TestCase):
 
     def test_additive_model_preserves_original_pressure_and_returns_only_that_value(self):
         self.assert_code('ARMOR_DEFENDER_FLOW', self.runtime_errors(runtime=self.replace('runtime',
-                         'float normalized = original;',
-                         'float normalized = original / 6.6F;')))
+                         ': original * retainedArmor;',
+                         ': original / 6.6F;')))
         self.assert_code('ARMOR_PRESSURE_OUTPUT', self.runtime_errors(runtime=self.replace('runtime',
                          'return normalized;', 'return damageAtArmor / (float) scale.factor();')))
         runtime = self.sources['runtime']

@@ -11,7 +11,8 @@ import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
 import com.example.yuanxian.cultivation.observation.ObservationRules;
-import com.example.yuanxian.cultivation.qi.SpiritualPower;
+import com.example.yuanxian.equipment.immortal.ArmorSetEquipment;
+import com.example.yuanxian.equipment.immortal.ArmorSetRules;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,8 @@ final class TechniqueTiles {
     private TechniqueTiles() {}
     static String name(PanelContext c, ResourceLocation id) {
         if(ObservationRules.ID.equals(id))return ObservationRules.bundled().name();
+        var set = ArmorSetRules.skill(id);
+        if (set.isPresent()) return set.get().name();
         var ability=FateAbilityDefinition.find(id);
         if(ability.isPresent())return ability.get().name();
         return c.technique(id).map(d -> c.text(d.translationKey())).orElse(id.toString());
@@ -42,7 +45,8 @@ final class TechniqueTiles {
         return PanelAssets.grade(c.technique(id).map(TechniqueDefinition::grade).orElse(0));
     }
     static PanelAssets.Icon icon(PanelContext c, ResourceLocation id) {
-        if(ObservationRules.ID.equals(id) || FateAbilityDefinition.find(id).isPresent())return PanelAssets.category(TechniqueCategory.ACTIVE);
+        if (ObservationRules.ID.equals(id) || FateAbilityDefinition.find(id).isPresent() || ArmorSetRules.skill(id).isPresent())
+            return PanelAssets.category(TechniqueCategory.ACTIVE);
         return PanelAssets.technique(id,c.technique(id).map(TechniqueDefinition::category).orElse(null));
     }
     static void draw(GuiGraphics g, PanelContext c, Hit hit, boolean selected, boolean hovered) {
@@ -59,7 +63,7 @@ final class TechniqueTiles {
         }
         int size=Math.min(30,Math.max(8,w-8));
         PanelAssets.draw(g,icon(c,hit.id()),x+(w-size)/2,y+12,size);
-        String label=ObservationRules.ID.equals(hit.id())?"基础":FateAbilityDefinition.find(hit.id()).isPresent()?"天命":grade(c,d);int chipWidth=Math.min(w-4,f.width(label)+4);
+        String label=ArmorSetRules.skill(hit.id()).isPresent()?"套装":ObservationRules.ID.equals(hit.id())?"基础":FateAbilityDefinition.find(hit.id()).isPresent()?"天命":grade(c,d);int chipWidth=Math.min(w-4,f.width(label)+4);
         g.fill(x+w-chipWidth-2,y+2,x+w-2,y+12,p.color());
         g.drawString(f,InkPanelTheme.fit(f,label,chipWidth-3),x+w-chipWidth,y+2,p.label(),false);
         String bound = "";
@@ -83,6 +87,15 @@ final class TechniqueTiles {
     static List<Component> details(PanelContext c, ResourceLocation id) {
         var d=c.technique(id).orElse(null);var lines=new ArrayList<Component>();
         lines.add(Component.literal(name(c,id)).withStyle(s->s.withColor(palette(c,id).color()&0xFFFFFF)));
+        var set = ArmorSetRules.skill(id);
+        if (set.isPresent()) {
+            var rules = set.get();
+            lines.add(Component.literal(ArmorSetEquipment.realmName(rules.level()) + " · 四件特性"));
+            for (String description : rules.fourDescription()) lines.add(Component.literal(description));
+            lines.add(Component.literal("耗灵 " + rules.spiritCost(c.spiritualPowerCap()) + "（上限的 "
+                    + rules.percent("qi_cost") + "） · 冷却 " + rules.seconds("cooldown") + " 秒"));
+            return lines;
+        }
         if(ObservationRules.ID.equals(id)) {
             var rules=ObservationRules.bundled();
             lines.add(Component.literal("达到").append(com.example.yuanxian.exploration.ExplorationRuntime.realmText(rules.unlock()))
@@ -99,7 +112,7 @@ final class TechniqueTiles {
                     .map(fate->c.text(fate.translationKey())).orElse(a.requiredFate().toString());
             lines.add(Component.literal("天命主动能力 · "+fateName));
             lines.add(Component.literal(a.description()));
-            long cap=c.profile()==null?0:SpiritualPower.cap(c.registries(),c.profile(),c.fates());
+            long cap=c.spiritualPowerCap();
             lines.add(Component.literal(String.format(Locale.ROOT,"耗灵 %d（上限的 %s%%，向上取整，至少 %d） · 冷却 %.1f 秒",
                     a.cost(cap),java.math.BigDecimal.valueOf(a.costFraction()).movePointRight(2).stripTrailingZeros().toPlainString(),
                     a.minimumCost(),a.cooldownTicks()/20.0)));

@@ -104,7 +104,11 @@ public final class SpiritualPowerRuntime {
             int mealRecovery = meditating ? KitchenRuntime.percent(player, "kitchen_spirit_mushrooms") : 0;
             long recovered = timer.tick(currentRules, recovery.basisPoints(), recovery.quarters(), meditating,
                     profile.currentSpiritualPower() >= cap, mealRecovery);
-            if (recovered > 0) CultivationService.recoverSpiritualPower(player, recovered);
+            if (recovered > 0) {
+                long extra = (long) com.example.yuanxian.equipment.immortal.ArmorSetEquipment.two(player,
+                        com.example.yuanxian.equipment.immortal.ArmorSetRules.Kind.XINGHE);
+                CultivationService.recoverSpiritualPower(player, recovered + extra);
+            }
         }
     }
 

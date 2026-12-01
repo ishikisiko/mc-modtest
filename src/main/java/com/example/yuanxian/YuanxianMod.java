@@ -182,6 +182,7 @@ public final class YuanxianMod {
         com.example.yuanxian.story.StoryRuntime.register(modEventBus);
         com.example.yuanxian.story.capital.CapitalOpeningRuntime.register();
         StatsRuntime.register();
+        com.example.yuanxian.equipment.immortal.ArmorSetAbilities.register();
         // Aegis consumes damage after typed resistance, without altering vanilla absorption.
         com.example.yuanxian.cultivation.fate.PillAegisRuntime.register();
         com.example.yuanxian.combat.foundation.FoundationRuntime.register();

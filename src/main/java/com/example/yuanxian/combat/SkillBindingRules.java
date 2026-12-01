@@ -9,16 +9,17 @@ import com.example.yuanxian.cultivation.fate.FateDefinition;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
 import com.example.yuanxian.cultivation.observation.ObservationRules;
 import com.example.yuanxian.stats.RealmKey;
+import com.example.yuanxian.equipment.immortal.ArmorSetRules;
 import net.minecraft.resources.ResourceLocation;
 import java.util.Optional;
 
 /** Shared classification. Only implemented active executors are assignable. */
 public final class SkillBindingRules {
-    public enum Kind { ART, WAVE, MOVEMENT, FATE, UTILITY, NONE }
+    public enum Kind { ART, WAVE, MOVEMENT, FATE, UTILITY, ARMOR_SET, NONE }
     private SkillBindingRules(){}
     public static boolean assignable(ResourceLocation id,java.util.Set<ResourceLocation> learned,TechniqueDefinition definition) {
         var kind=kind(id,definition);
-        return learned.contains(id) && kind!=Kind.NONE && kind!=Kind.FATE && kind!=Kind.UTILITY;
+        return learned.contains(id) && kind!=Kind.NONE && kind!=Kind.FATE && kind!=Kind.UTILITY && kind!=Kind.ARMOR_SET;
     }
     /** 天命资格与功法学习独立，未知或未确认的天命不能借已学 ID 冒充。 */
     public static boolean assignable(ResourceLocation id,java.util.Set<ResourceLocation> learned,
@@ -33,6 +34,7 @@ public final class SkillBindingRules {
     }
     public static Kind kind(ResourceLocation id,TechniqueDefinition definition) {
         if(ObservationRules.ID.equals(id))return Kind.UTILITY;
+        if(ArmorSetRules.skill(id).isPresent())return Kind.ARMOR_SET;
         if(FateAbilityDefinition.find(id).isPresent())return Kind.FATE;
         if(definition==null)return Kind.NONE;
         if(definition.category()==TechniqueCategory.MOVEMENT && definition.effects().flatMap(e->e.movement()).isPresent())return Kind.MOVEMENT;

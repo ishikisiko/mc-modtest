@@ -1,6 +1,7 @@
 package com.example.yuanxian.mixin;
 
 import com.example.yuanxian.stats.runtime.RealmArmorRuntime;
+import com.example.yuanxian.equipment.immortal.ArmorSetRules;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +19,15 @@ public abstract class CombatRulesMixin {
     private static void yuanxian$normalizeArmorPressure(
             Args arguments, LivingEntity defender, float damage, DamageSource source, float armor, float toughness) {
         float original = arguments.get(0);
+        float lower = arguments.get(1);
+        float upper = arguments.get(2);
+        if (!defender.level().isClientSide() && armor > ArmorSetRules.Curve.VANILLA_ARMOR_LIMIT) {
+            lower = ArmorSetRules.Curve.VANILLA_ARMOR_LIMIT * .2f;
+            upper = ArmorSetRules.curve().effectiveLimit();
+            arguments.set(1, lower);
+            arguments.set(2, upper);
+        }
         arguments.set(0, RealmArmorRuntime.normalizeUnclamped(
-                defender, source, damage, armor, original, arguments.get(1), arguments.get(2)));
+                defender, source, damage, armor, toughness, original, lower, upper));
     }
 }

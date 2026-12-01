@@ -63,8 +63,13 @@ public record PanelContext(
     }
     public String spiritualPowerValue() {
         if (profile == null) return unavailableText();
-        long cap = com.example.yuanxian.cultivation.qi.SpiritualPower.cap(registries, profile, fates());
-        return profile.currentSpiritualPower() + " / " + cap;
+        return profile.currentSpiritualPower() + " / " + spiritualPowerCap();
+    }
+
+    public long spiritualPowerCap() {
+        if (profile == null) return 0;
+        return com.example.yuanxian.cultivation.qi.SpiritualPower.cap(registries, profile, fates())
+                + com.example.yuanxian.equipment.immortal.ArmorSetEquipment.spiritBonus(minecraft.player, profile);
     }
     public String text(String key, Object... arguments) {
         return Component.translatable(key, arguments).getString();

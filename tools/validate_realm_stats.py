@@ -457,7 +457,7 @@ def check_armor_packaging(root: Path, jar: Path | None = None) -> list[str]:
 
 
 def check_armor_hook(text: str) -> list[str]:
-    """Guard only the first-clamp arithmetic argument, independent of local names or formatting."""
+    """Keep the overflow curve in the first clamp and preserve vanilla bounds at ordinary armor."""
     errors = []
     targets = java_annotations(text, 'Mixin')
     if len(targets) != 1 or not re.fullmatch(r'(?:value\s*=\s*)?(?:[\w.]+\.)?CombatRules\.class', compact(targets[0][2].get('value', ''))):
@@ -491,18 +491,26 @@ def check_armor_hook(text: str) -> list[str]:
     if types != ['Args', 'LivingEntity', 'float', 'DamageSource', 'float', 'float']:
         errors.append('ARMOR_HOOK_ARGUMENT:handler must capture Args and the unmodified outer-method inputs')
         return errors
-    arg_name, defender, entering_damage, source, armor, _toughness = [local for _kind, local in params]
+    arg_name, defender, entering_damage, source, armor, toughness = [local for _kind, local in params]
     sets = calls(body, arg_name, 'set')
-    if len(sets) != 1 or len(sets[0]) != 2 or compact(sets[0][0]) != '0':
-        errors.append('ARMOR_HOOK_ARGUMENT:only argument zero of the first clamp may change')
+    if len(sets) != 3 or sorted(compact(args[0]) for args in sets if len(args) == 2) != ['0', '1', '2']:
+        errors.append('ARMOR_HOOK_ARGUMENT:only the three arguments of the first clamp may change once')
     else:
-        transform = calls(sets[0][1], 'RealmArmorRuntime', 'normalizeUnclamped')
-        expected = [defender, source, entering_damage, armor,
+        by_index = {compact(index): value for index, value in sets}
+        transform = calls(by_index['0'], 'RealmArmorRuntime', 'normalizeUnclamped')
+        expected = [defender, source, entering_damage, armor, toughness,
                     f'{arg_name}.get(0)', f'{arg_name}.get(1)', f'{arg_name}.get(2)']
         if len(transform) != 1 or [resolve_java_alias(arg, body) for arg in transform[0]] != expected:
-            errors.append('ARMOR_HOOK_FLOW:pass defender, actual entering damage, armor and original clamp bounds unchanged')
+            errors.append('ARMOR_HOOK_FLOW:pass the real attack and defense inputs to the first-clamp transform')
+        lower, upper = (compact(by_index[i]) for i in ('1', '2'))
+        gate = (f'if(!{defender}.level().isClientSide()&&{armor}>ArmorSetRules.Curve.VANILLA_ARMOR_LIMIT)'
+                + '{' + f'{lower}=ArmorSetRules.Curve.VANILLA_ARMOR_LIMIT*.2f;'
+                + f'{upper}=ArmorSetRules.curve().effectiveLimit();'
+                + f'{arg_name}.set(1,{lower});{arg_name}.set(2,{upper});' + '}')
+        if gate not in compact(java_text(body)):
+            errors.append('ARMOR_HOOK_FLOW:clamp bounds may expand only for server armor above the vanilla limit')
     code = java_text(body, mask_strings=True)
-    for local in (defender, entering_damage, source, armor):
+    for local in (defender, entering_damage, source, armor, toughness):
         if re.search(r'\b' + re.escape(local) + r'\s*(?:[+*/-]?=(?!=)|\+\+|--)', code):
             errors.append('ARMOR_HOOK_FLOW:outer method inputs must not be reassigned')
     if re.search(r'\b' + re.escape(arg_name) + r'\s*\.\s*(?:setAll|setValue)\s*\(', code):
@@ -524,21 +532,25 @@ def check_armor_runtime(runtime: str, stats: str, accessor: str, pressure: str) 
         errors.append('ARMOR_DEFENDER_API:missing normalizer or validated defender scale resolver')
         return errors
     normal_params, normal_body = normalize
-    if [kind.split('.')[-1] for kind, _name in normal_params] != ['LivingEntity', 'DamageSource', 'float', 'float', 'float', 'float', 'float']:
+    if [kind.split('.')[-1] for kind, _name in normal_params] != ['LivingEntity', 'DamageSource', 'float', 'float', 'float', 'float', 'float', 'float']:
         errors.append('ARMOR_DEFENDER_API:normalizer must receive defender and the actual vanilla armor-step values')
         return errors
-    defender, _source, _damage, _armor, original, _lower, _upper = [name for _kind, name in normal_params]
+    defender, _source, damage, armor, toughness, original, _lower, _upper = [name for _kind, name in normal_params]
     if not re.search(r'if\s*\(\s*' + re.escape(defender) + r'\s*\.\s*level\s*\(\s*\)\s*\.\s*isClientSide\s*\(\s*\)\s*\)\s*\{?\s*return\s+' + re.escape(original) + r'\s*;', java_text(normal_body)):
         errors.append('ARMOR_SERVER_AUTHORITY:client calls must return the untouched original pressure')
     if not re.search(r'\bdefenderScale\s*\(\s*' + re.escape(defender) + r'\s*\)', java_text(normal_body, mask_strings=True)):
         errors.append('ARMOR_DEFENDER_FLOW:scale must resolve from the actual defender')
     scale_local = re.search(r'\bScale\s+([\w$]+)\s*=\s*defenderScale\s*\(\s*' + re.escape(defender) + r'\s*\)', java_text(normal_body, mask_strings=True))
-    pressure_local = re.search(r'\bfloat\s+([\w$]+)\s*=\s*' + re.escape(original) + r'\s*;', java_text(normal_body, mask_strings=True))
+    pressure_local = re.search(
+        rf'float([\w$]+)={re.escape(armor)}>ArmorSetRules\.Curve\.VANILLA_ARMOR_LIMIT'
+        rf'\?ArmorSetRules\.curve\(\)\.effectiveArmor\({re.escape(armor)},{re.escape(toughness)},'
+        rf'{re.escape(damage)},([\w$]+)\):{re.escape(original)}\*\2;',
+        compact(java_text(normal_body, mask_strings=True)))
     if pressure_local is None or calls(normal_body, 'ArmorPressure', 'normalizeUnclamped'):
-        errors.append('ARMOR_DEFENDER_FLOW:additive cultivation must preserve original vanilla pressure')
+        errors.append('ARMOR_DEFENDER_FLOW:overflow must use the actual armor, toughness and pressure; ordinary armor preserves the vanilla path')
     returns = re.findall(r'\breturn\s+([^;]+);', java_text(normal_body, mask_strings=True))
     if pressure_local is None or not returns or compact(returns[-1]) != pressure_local.group(1):
-        errors.append('ARMOR_PRESSURE_OUTPUT:return only the unclamped normalized armor value; native bounds and full damage stay outside')
+        errors.append('ARMOR_PRESSURE_OUTPUT:only the effective armor coefficient may leave this step')
     scale_params, scale_body = defender_scale
     if len(scale_params) != 1:
         errors.append('ARMOR_DEFENDER_FLOW:defender scale must receive exactly one defender')
@@ -590,6 +602,11 @@ def check_armor_runtime(runtime: str, stats: str, accessor: str, pressure: str) 
             errors.append('ARMOR_NATIVE_LIMIT:do not alter native attribute ceilings')
         for _name, _params, method_body, _at in java_methods(text):
             method_code = java_text(method_body, mask_strings=True)
+            if text == stats and _name == 'applyHeartDefenseAttributes':
+                # These existing heart slots apply equipped effects; they are separate from realm growth.
+                method_code = re.sub(
+                    r'RealmAttributeModifiers\.replace\(entity\.getAttribute\(Attributes\.ARMOR(?:_TOUGHNESS)?\),'
+                    r'HEART_ARMOR(?:_TOUGHNESS)?,attributes\.armor(?:Toughness)?\(\)\);', '', compact(method_code))
             if re.search(r'\bAttributes\s*\.\s*ARMOR(?:_TOUGHNESS)?\b', method_code) and re.search(r'\b(?:setBaseValue|addPermanentModifier|addTransientModifier|addOrReplacePermanentModifier|replace)\s*\(', method_code):
                 errors.append('ARMOR_INNATE_GRANT:realm scaling must not grant armor or toughness')
     accessor_targets = java_annotations(accessor, 'Mixin')

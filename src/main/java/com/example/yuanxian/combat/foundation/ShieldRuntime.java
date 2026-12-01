@@ -137,8 +137,10 @@ public final class ShieldRuntime {
         if (!usable(target)) return;
         ShieldLedger ledger = LEDGERS.get(target);
         if (ledger == null) return;
+        boolean elemental = com.example.yuanxian.combat.elemental.ElementalRules.type(event.getSource()).isPresent();
+        var elementalShield = com.example.yuanxian.equipment.immortal.ArmorSetRules.Kind.JIUSE.source();
         var result = ledger.absorb(event.getNewDamage(), now(target), bypassesShields(event.getSource()),
-                HeartPassives.shieldAbsorption(target));
+                HeartPassives.shieldAbsorption(target), source -> elemental || !source.equals(elementalShield));
         if (ledger.isEmpty()) LEDGERS.remove(target);
         if (result.blocked() <= 0) return;
         event.setNewDamage(result.damage());

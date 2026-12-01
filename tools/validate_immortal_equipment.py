@@ -363,7 +363,9 @@ def validate(root=ROOT, provenance=True):
         require(hashlib.sha256((root / name).read_bytes()).hexdigest() == expected, '导出来源漂移：' + name)
     catalogue = read_json(root / 'src/main/resources/data/yuanxian/immortal_equipment/catalogue.json')
     require(catalogue.get('version') == 1, '目录版本错误')
-    require(catalogue.get('tiers') == read_json(root / 'equipment/immortal/balance.json')['tiers'], '数值不是balance输入原值')
+    balance = read_json(root / 'equipment/immortal/balance.json')
+    require(catalogue.get('tiers') == balance['tiers'], '耐久与附魔档位不是作者输入原值')
+    require(catalogue.get('armor_curve') == balance['armor_curve'], '护甲曲线与作者输入不符')
     sets = catalogue.get('sets', [])
     require(len(sets) == 15 and {s['id'] for s in sets} == set(designs), '目录十五套身份错误')
     ids, meshes = [], {}
@@ -372,6 +374,7 @@ def validate(root=ROOT, provenance=True):
     for row in sets:
         identity, spec = row['id'], designs[row['id']]
         require(row['level'] == spec['level'] and row['name'] == spec['name'], identity + '：套装名/境界改变')
+        require(row['bonuses'] == balance['sets'][identity]['bonuses'], identity + '：套装规则与作者输入不符')
         armor = row.get('armor', [])
         require(len(armor) == 4 and {a['slot'] for a in armor} == set(SLOTS), identity + '：四件目录不完整')
         for item in [*armor, row['ingot']]:
@@ -381,6 +384,7 @@ def validate(root=ROOT, provenance=True):
             require(item.get('name') and lang.get('item.yuanxian.' + expected) == item['name'], expected + '：中文名未接入')
             require(re.search('[\u4e00-\u9fff]', item['name']), expected + '：名称不是中文')
             if 'slot' in item:
+                require(item['stats'] == balance['sets'][identity]['parts'][item['slot']], expected + '：基础属性与作者输入不符')
                 role = 'boots' if item['slot'] == 'feet' else item['slot']
                 validate_item(root, expected, [c for c in spec['components'] if c['role'] == role])
                 validate_gui_icon(root, expected)

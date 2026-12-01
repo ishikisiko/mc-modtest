@@ -1,11 +1,13 @@
 package com.example.yuanxian.equipment.immortal;
 
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -28,11 +30,12 @@ public final class ImmortalEquipmentContent {
             INGOTS.put(set.ingot().id(), ingot);
             var tier = ImmortalEquipmentCatalogue.tiers().get(set.level());
             var materialId = ResourceLocation.fromNamespaceAndPath("yuanxian", set.id());
+            var defense = new EnumMap<ArmorItem.Type, Integer>(ArmorItem.Type.class);
+            for (var piece : set.armor()) defense.put(piece.type(), piece.stats().armor());
             var material = MATERIALS.register(set.id(), () -> new ArmorMaterial(
-                    tier.defense(), tier.enchantability(), SoundEvents.ARMOR_EQUIP_IRON,
-                    // 本次仅接入外观，沿用铁甲基础修复材料，不新增灵材玩法。
+                    defense, tier.enchantability(), SoundEvents.ARMOR_EQUIP_IRON,
                     () -> Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT),
-                    List.of(new ArmorMaterial.Layer(materialId)), tier.toughness(), tier.knockbackResistance()));
+                    List.of(new ArmorMaterial.Layer(materialId)), 0, tier.knockbackResistance()));
             for (var definition : set.armor()) {
                 // DeferredHolder 本身是 Holder，不提前 material.get()，避免注册表时序依赖。
                 ARMOR.put(definition.id(), ITEMS.registerItem(definition.id().getPath(),

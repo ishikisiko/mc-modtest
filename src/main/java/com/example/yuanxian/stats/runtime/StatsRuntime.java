@@ -282,6 +282,7 @@ public final class StatsRuntime {
         LivingEntity attacker=source.getEntity() instanceof LivingEntity living?living:null;
         boolean tribulation=com.example.yuanxian.cultivation.tribulation.TribulationDamage.tribulation(source);
         if (target.level().isClientSide() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || com.example.yuanxian.equipment.immortal.ArmorSetAbilities.settlement(source)
                 || (attacker==null&&!tribulation) || attacker==target
                 || BODY.containsKey(event.getContainer()) || !(event.getAmount()>0))return;
         Scope scope = ACTIVE.get();
@@ -373,6 +374,8 @@ public final class StatsRuntime {
                         net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ABSORPTION),
                 (double) event.getNewDamage(), (double) Math.max(0, trace.healthBefore() - healthAfter),
                 trace.healthBefore(), (double) healthAfter, trace.ruleHash(), trace.armor(), trace.bodyDefense()));
+        com.example.yuanxian.equipment.immortal.ArmorSetCombat.received(event.getEntity(), event.getSource(),
+                Math.min(event.getNewDamage(), trace.healthBefore() - healthAfter));
         HeartTechniques.afterHealthLoss(event.getEntity(), event.getSource(), trace.healthBefore(), healthAfter);
     }
 

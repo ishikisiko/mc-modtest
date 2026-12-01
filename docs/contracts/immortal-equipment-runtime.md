@@ -1,5 +1,7 @@
 # 五境十五套装备实装接口
 
+当前玩法及玩家入口见 [五境套装护甲](../features/immortal-equipment.md)。以下为 0.100.0 的模型接入记录。
+
 本次用户已确认 `c376d8e4` 的十五套设计，并授权全部接入游戏与多个 GPT-6.1 Sol high 并行实施。工作目录为 `/tmp/mc-immortal-armor-atlas-20261028`，分支为 `feature/immortal-armor-runtime`，从当前main引入已确认设计；主工作区的阡镇未提交工作不得改动。
 
 ## 范围

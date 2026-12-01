@@ -20,6 +20,8 @@
     "EstatePhysicalMovementMixin",
     "EstatePlayerTeleportMixin",
     "CombatRulesMixin",
+    "ArmorAttributeLimitsMixin",
+    "ArmorSetFinalDamageMixin",
     "KitchenFoodDataMixin",
     "KitchenPlayerFoodMixin",
     "KitchenBoneMealMixin",

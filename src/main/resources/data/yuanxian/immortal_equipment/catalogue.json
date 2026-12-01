@@ -2,65 +2,37 @@
   "version": 1,
   "tiers": {
     "1": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     },
     "2": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     },
     "3": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     },
     "4": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     },
     "5": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     }
+  },
+  "armor_curve": {
+    "armor_limit": 120,
+    "toughness_limit": 80,
+    "reduction_limit": 0.9,
+    "overflow_softness": 30,
+    "pressure_weight": 3
   },
   "sets": [
     {
@@ -73,26 +45,54 @@
         "id": "yuanxian:qi_moqing_ingot",
         "name": "折云方玉墨钢锭"
       },
+      "bonuses": {
+        "two": 0.05,
+        "four": {
+          "speed": 0.12,
+          "duration": 60,
+          "cooldown": 200
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:qi_moqing_helmet",
           "slot": "head",
-          "name": "折云平檐冠"
+          "name": "折云平檐冠",
+          "stats": {
+            "armor": 2,
+            "toughness": 1,
+            "body_defense": 0.25
+          }
         },
         {
           "id": "yuanxian:qi_moqing_chestplate",
           "slot": "chest",
-          "name": "月领巡霄方袖甲"
+          "name": "月领巡霄方袖甲",
+          "stats": {
+            "armor": 6,
+            "toughness": 2,
+            "body_defense": 0.5
+          }
         },
         {
           "id": "yuanxian:qi_moqing_leggings",
           "slot": "legs",
-          "name": "斜云短袍护裳"
+          "name": "斜云短袍护裳",
+          "stats": {
+            "armor": 5,
+            "toughness": 1,
+            "body_defense": 0.5
+          }
         },
         {
           "id": "yuanxian:qi_moqing_boots",
           "slot": "feet",
-          "name": "墨底折云方履"
+          "name": "墨底折云方履",
+          "stats": {
+            "armor": 2,
+            "toughness": 1,
+            "body_defense": 0.25
+          }
         }
       ]
     },
@@ -106,26 +106,55 @@
         "id": "yuanxian:qi_tingyu_ingot",
         "name": "方雨窗青铜锭"
       },
+      "bonuses": {
+        "two": 0.15,
+        "four": {
+          "reduction": 0.3,
+          "health_cap": 0.08,
+          "cooldown": 240,
+          "rain_cooldown": 160
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:qi_tingyu_helmet",
           "slot": "head",
-          "name": "方山听雨冠"
+          "name": "方山听雨冠",
+          "stats": {
+            "armor": 3,
+            "toughness": 0,
+            "body_defense": 0.25
+          }
         },
         {
           "id": "yuanxian:qi_tingyu_chestplate",
           "slot": "chest",
-          "name": "温铜雨窗宽袖衣"
+          "name": "温铜雨窗宽袖衣",
+          "stats": {
+            "armor": 6,
+            "toughness": 1,
+            "body_defense": 0.5
+          }
         },
         {
           "id": "yuanxian:qi_tingyu_leggings",
           "slot": "legs",
-          "name": "涵露方口长裳"
+          "name": "涵露方口长裳",
+          "stats": {
+            "armor": 5,
+            "toughness": 1,
+            "body_defense": 0.5
+          }
         },
         {
           "id": "yuanxian:qi_tingyu_boots",
           "slot": "feet",
-          "name": "青釉踏雨方履"
+          "name": "青釉踏雨方履",
+          "stats": {
+            "armor": 3,
+            "toughness": 0,
+            "body_defense": 0.25
+          }
         }
       ]
     },
@@ -139,26 +168,55 @@
         "id": "yuanxian:qi_chixia_ingot",
         "name": "霞阶方髓赤铜锭"
       },
+      "bonuses": {
+        "two": 8,
+        "four": {
+          "shield": 0.04,
+          "range": 4,
+          "duration": 80,
+          "cooldown": 360
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:qi_chixia_helmet",
           "slot": "head",
-          "name": "朝霞低方脊冠"
+          "name": "朝霞低方脊冠",
+          "stats": {
+            "armor": 2,
+            "toughness": 0,
+            "body_defense": 0.25
+          }
         },
         {
           "id": "yuanxian:qi_chixia_chestplate",
           "slot": "chest",
-          "name": "赤霞方胸窄袖礼甲"
+          "name": "赤霞方胸窄袖礼甲",
+          "stats": {
+            "armor": 6,
+            "toughness": 1,
+            "body_defense": 0.75
+          }
         },
         {
           "id": "yuanxian:qi_chixia_leggings",
           "slot": "legs",
-          "name": "绛霞方口前护裳"
+          "name": "绛霞方口前护裳",
+          "stats": {
+            "armor": 5,
+            "toughness": 0,
+            "body_defense": 0.75
+          }
         },
         {
           "id": "yuanxian:qi_chixia_boots",
           "slot": "feet",
-          "name": "金脊踏霞高方靴"
+          "name": "金脊踏霞高方靴",
+          "stats": {
+            "armor": 2,
+            "toughness": 0,
+            "body_defense": 0.25
+          }
         }
       ]
     },
@@ -172,26 +230,56 @@
         "id": "yuanxian:zhuji_baiqing_lingyun_ingot",
         "name": "凝云白青灵金锭"
       },
+      "bonuses": {
+        "two": 2,
+        "four": {
+          "fall_distance": 3,
+          "distance_bonus": 0.3,
+          "extra_distance_cap": 1.5,
+          "duration": 60,
+          "cooldown": 240
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:zhuji_baiqing_lingyun_helmet",
           "slot": "head",
-          "name": "凌云折方冠"
+          "name": "凌云折方冠",
+          "stats": {
+            "armor": 3,
+            "toughness": 2,
+            "body_defense": 0.5
+          }
         },
         {
           "id": "yuanxian:zhuji_baiqing_lingyun_chestplate",
           "slot": "chest",
-          "name": "白青凌云交领甲"
+          "name": "白青凌云交领甲",
+          "stats": {
+            "armor": 9,
+            "toughness": 5,
+            "body_defense": 2
+          }
         },
         {
           "id": "yuanxian:zhuji_baiqing_lingyun_leggings",
           "slot": "legs",
-          "name": "前短后长分云裳"
+          "name": "前短后长分云裳",
+          "stats": {
+            "armor": 6,
+            "toughness": 4,
+            "body_defense": 1.5
+          }
         },
         {
           "id": "yuanxian:zhuji_baiqing_lingyun_boots",
           "slot": "feet",
-          "name": "踏岚方履"
+          "name": "踏岚方履",
+          "stats": {
+            "armor": 3,
+            "toughness": 2,
+            "body_defense": 0.5
+          }
         }
       ]
     },
@@ -205,26 +293,55 @@
         "id": "yuanxian:zhuji_yuheng_yizhuang_ingot",
         "name": "承衡青璧玉金锭"
       },
+      "bonuses": {
+        "two": 12,
+        "four": {
+          "refund": 0.3,
+          "qi_cap": 0.04,
+          "duration": 120,
+          "cooldown": 280
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:zhuji_yuheng_yizhuang_helmet",
           "slot": "head",
-          "name": "承衡桥玉冠"
+          "name": "承衡桥玉冠",
+          "stats": {
+            "armor": 3,
+            "toughness": 1,
+            "body_defense": 1
+          }
         },
         {
           "id": "yuanxian:zhuji_yuheng_yizhuang_chestplate",
           "slot": "chest",
-          "name": "玉衡连肩仪衣"
+          "name": "玉衡连肩仪衣",
+          "stats": {
+            "armor": 8,
+            "toughness": 2,
+            "body_defense": 2
+          }
         },
         {
           "id": "yuanxian:zhuji_yuheng_yizhuang_leggings",
           "slot": "legs",
-          "name": "青璧垂仪长裳"
+          "name": "青璧垂仪长裳",
+          "stats": {
+            "armor": 6,
+            "toughness": 2,
+            "body_defense": 1.5
+          }
         },
         {
           "id": "yuanxian:zhuji_yuheng_yizhuang_boots",
           "slot": "feet",
-          "name": "含璧承仪履"
+          "name": "含璧承仪履",
+          "stats": {
+            "armor": 3,
+            "toughness": 1,
+            "body_defense": 1
+          }
         }
       ]
     },
@@ -238,26 +355,56 @@
         "id": "yuanxian:zhuji_wuyao_yeque_ingot",
         "name": "封阙乌曜玄金锭"
       },
+      "bonuses": {
+        "two": 0.08,
+        "four": {
+          "reduction": 0.25,
+          "health_cap": 0.08,
+          "facing_arc": 120,
+          "wall_range": 1,
+          "cooldown": 280
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:zhuji_wuyao_yeque_helmet",
           "slot": "head",
-          "name": "封阙乌曜夜冠"
+          "name": "封阙乌曜夜冠",
+          "stats": {
+            "armor": 4,
+            "toughness": 1,
+            "body_defense": 0.5
+          }
         },
         {
           "id": "yuanxian:zhuji_wuyao_yeque_chestplate",
           "slot": "chest",
-          "name": "乌曜斜襟守夜甲"
+          "name": "乌曜斜襟守夜甲",
+          "stats": {
+            "armor": 9,
+            "toughness": 3,
+            "body_defense": 2
+          }
         },
         {
           "id": "yuanxian:zhuji_wuyao_yeque_leggings",
           "slot": "legs",
-          "name": "斜阙分夜下裳"
+          "name": "斜阙分夜下裳",
+          "stats": {
+            "armor": 7,
+            "toughness": 3,
+            "body_defense": 1.5
+          }
         },
         {
           "id": "yuanxian:zhuji_wuyao_yeque_boots",
           "slot": "feet",
-          "name": "敛曜方筒履"
+          "name": "敛曜方筒履",
+          "stats": {
+            "armor": 4,
+            "toughness": 1,
+            "body_defense": 0.5
+          }
         }
       ]
     },
@@ -271,26 +418,58 @@
         "id": "yuanxian:jindan_jinwu_ingot",
         "name": "日魄乌金锭"
       },
+      "bonuses": {
+        "two": 0.08,
+        "four": {
+          "record_window": 160,
+          "duration": 120,
+          "range": 3,
+          "arc": 120,
+          "targets": 3,
+          "attack_fraction": 0.8,
+          "cooldown": 300
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:jindan_jinwu_helmet",
           "slot": "head",
-          "name": "扶桑方日冠盔"
+          "name": "扶桑方日冠盔",
+          "stats": {
+            "armor": 5,
+            "toughness": 2,
+            "body_defense": 2
+          }
         },
         {
           "id": "yuanxian:jindan_jinwu_chestplate",
           "slot": "chest",
-          "name": "横日合璧战甲"
+          "name": "横日合璧战甲",
+          "stats": {
+            "armor": 13,
+            "toughness": 5,
+            "body_defense": 4
+          }
         },
         {
           "id": "yuanxian:jindan_jinwu_leggings",
           "slot": "legs",
-          "name": "赤旸短仪袴"
+          "name": "赤旸短仪袴",
+          "stats": {
+            "armor": 10,
+            "toughness": 4,
+            "body_defense": 3
+          }
         },
         {
           "id": "yuanxian:jindan_jinwu_boots",
           "slot": "feet",
-          "name": "踏日乌金方履"
+          "name": "踏日乌金方履",
+          "stats": {
+            "armor": 5,
+            "toughness": 2,
+            "body_defense": 2
+          }
         }
       ]
     },
@@ -304,26 +483,56 @@
         "id": "yuanxian:jindan_taiyin_ingot",
         "name": "霜华月髓锭"
       },
+      "bonuses": {
+        "two": 0.08,
+        "four": {
+          "record_window": 80,
+          "range": 2,
+          "duration": 60,
+          "slow_duration": 40,
+          "cooldown": 280
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:jindan_taiyin_helmet",
           "slot": "head",
-          "name": "缺月方折冠"
+          "name": "缺月方折冠",
+          "stats": {
+            "armor": 4,
+            "toughness": 2,
+            "body_defense": 2
+          }
         },
         {
           "id": "yuanxian:jindan_taiyin_chestplate",
           "slot": "chest",
-          "name": "霜华阔袖法衣"
+          "name": "霜华阔袖法衣",
+          "stats": {
+            "armor": 11,
+            "toughness": 4,
+            "body_defense": 5
+          }
         },
         {
           "id": "yuanxian:jindan_taiyin_leggings",
           "slot": "legs",
-          "name": "望舒开衩长裳"
+          "name": "望舒开衩长裳",
+          "stats": {
+            "armor": 8,
+            "toughness": 3,
+            "body_defense": 4
+          }
         },
         {
           "id": "yuanxian:jindan_taiyin_boots",
           "slot": "feet",
-          "name": "步月沉青短履"
+          "name": "步月沉青短履",
+          "stats": {
+            "armor": 4,
+            "toughness": 2,
+            "body_defense": 2
+          }
         }
       ]
     },
@@ -337,26 +546,55 @@
         "id": "yuanxian:jindan_zixiao_ingot",
         "name": "紫霄雷髓锭"
       },
+      "bonuses": {
+        "two": 0.15,
+        "four": {
+          "loss_threshold": 0.03,
+          "skill_bonus": 0.2,
+          "duration": 80,
+          "cooldown": 280
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:jindan_zixiao_helmet",
           "slot": "head",
-          "name": "紫霄折山冠"
+          "name": "紫霄折山冠",
+          "stats": {
+            "armor": 5,
+            "toughness": 3,
+            "body_defense": 2
+          }
         },
         {
           "id": "yuanxian:jindan_zixiao_chestplate",
           "slot": "chest",
-          "name": "雷府异袖战仪"
+          "name": "雷府异袖战仪",
+          "stats": {
+            "armor": 11,
+            "toughness": 7,
+            "body_defense": 4
+          }
         },
         {
           "id": "yuanxian:jindan_zixiao_leggings",
           "slot": "legs",
-          "name": "斜敕分襟云裳"
+          "name": "斜敕分襟云裳",
+          "stats": {
+            "armor": 9,
+            "toughness": 5,
+            "body_defense": 3
+          }
         },
         {
           "id": "yuanxian:jindan_zixiao_boots",
           "slot": "feet",
-          "name": "镇雷乌银履"
+          "name": "镇雷乌银履",
+          "stats": {
+            "armor": 5,
+            "toughness": 3,
+            "body_defense": 2
+          }
         }
       ]
     },
@@ -370,26 +608,57 @@
         "id": "yuanxian:yuanying_xinghe_ingot",
         "name": "凝星夜河锭"
       },
+      "bonuses": {
+        "two": 2,
+        "four": {
+          "minimum_range": 4,
+          "range": 12,
+          "record_window": 160,
+          "duration": 120,
+          "qi_cost": 0.045,
+          "cooldown": 600
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:yuanying_xinghe_helmet",
           "slot": "head",
-          "name": "太微方斗冠"
+          "name": "太微方斗冠",
+          "stats": {
+            "armor": 7,
+            "toughness": 3,
+            "body_defense": 3
+          }
         },
         {
           "id": "yuanxian:yuanying_xinghe_chestplate",
           "slot": "chest",
-          "name": "垂象星河袍"
+          "name": "垂象星河袍",
+          "stats": {
+            "armor": 17,
+            "toughness": 9,
+            "body_defense": 9
+          }
         },
         {
           "id": "yuanxian:yuanying_xinghe_leggings",
           "slot": "legs",
-          "name": "分河夜穹裳"
+          "name": "分河夜穹裳",
+          "stats": {
+            "armor": 13,
+            "toughness": 7,
+            "body_defense": 6
+          }
         },
         {
           "id": "yuanxian:yuanying_xinghe_boots",
           "slot": "feet",
-          "name": "踏斗方纹履"
+          "name": "踏斗方纹履",
+          "stats": {
+            "armor": 7,
+            "toughness": 3,
+            "body_defense": 3
+          }
         }
       ]
     },
@@ -403,26 +672,55 @@
         "id": "yuanxian:yuanying_jiuse_ingot",
         "name": "九曜涵光锭"
       },
+      "bonuses": {
+        "two": 0.03,
+        "four": {
+          "record_window": 160,
+          "shield": 0.055,
+          "duration": 120,
+          "cooldown": 360
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:yuanying_jiuse_helmet",
           "slot": "head",
-          "name": "映界折光冠"
+          "name": "映界折光冠",
+          "stats": {
+            "armor": 6,
+            "toughness": 5,
+            "body_defense": 3
+          }
         },
         {
           "id": "yuanxian:yuanying_jiuse_chestplate",
           "slot": "chest",
-          "name": "九曜方领衣"
+          "name": "九曜方领衣",
+          "stats": {
+            "armor": 16,
+            "toughness": 11,
+            "body_defense": 9
+          }
         },
         {
           "id": "yuanxian:yuanying_jiuse_leggings",
           "slot": "legs",
-          "name": "涵光短襟袴"
+          "name": "涵光短襟袴",
+          "stats": {
+            "armor": 12,
+            "toughness": 9,
+            "body_defense": 6
+          }
         },
         {
           "id": "yuanxian:yuanying_jiuse_boots",
           "slot": "feet",
-          "name": "凝露琉方靴"
+          "name": "凝露琉方靴",
+          "stats": {
+            "armor": 6,
+            "toughness": 5,
+            "body_defense": 3
+          }
         }
       ]
     },
@@ -436,26 +734,57 @@
         "id": "yuanxian:yuanying_qingdi_ingot",
         "name": "神木长生锭"
       },
+      "bonuses": {
+        "two": 0.08,
+        "four": {
+          "heal": 0.02,
+          "range": 4,
+          "duration": 120,
+          "pulse": 40,
+          "qi_cost": 0.04,
+          "cooldown": 480
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:yuanying_qingdi_helmet",
           "slot": "head",
-          "name": "扶桑方枝冠"
+          "name": "扶桑方枝冠",
+          "stats": {
+            "armor": 5,
+            "toughness": 3,
+            "body_defense": 4
+          }
         },
         {
           "id": "yuanxian:yuanying_qingdi_chestplate",
           "slot": "chest",
-          "name": "青帝含章衣"
+          "name": "青帝含章衣",
+          "stats": {
+            "armor": 15,
+            "toughness": 7,
+            "body_defense": 9
+          }
         },
         {
           "id": "yuanxian:yuanying_qingdi_leggings",
           "slot": "legs",
-          "name": "万岁玉萼裳"
+          "name": "万岁玉萼裳",
+          "stats": {
+            "armor": 11,
+            "toughness": 6,
+            "body_defense": 7
+          }
         },
         {
           "id": "yuanxian:yuanying_qingdi_boots",
           "slot": "feet",
-          "name": "盘根含玉靴"
+          "name": "盘根含玉靴",
+          "stats": {
+            "armor": 5,
+            "toughness": 3,
+            "body_defense": 4
+          }
         }
       ]
     },
@@ -469,26 +798,58 @@
         "id": "yuanxian:huashen_taixu_ingot",
         "name": "无相凝虚锭"
       },
+      "bonuses": {
+        "two": 0.2,
+        "four": {
+          "fraction": 0.4,
+          "health_cap": 0.06,
+          "delay": 60,
+          "dodge_reduction": 0.5,
+          "duration": 100,
+          "qi_cost": 0.035,
+          "cooldown": 640
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:huashen_taixu_helmet",
           "slot": "head",
-          "name": "无相璇冠"
+          "name": "无相璇冠",
+          "stats": {
+            "armor": 8,
+            "toughness": 6,
+            "body_defense": 5
+          }
         },
         {
           "id": "yuanxian:huashen_taixu_chestplate",
           "slot": "chest",
-          "name": "凝虚天衣"
+          "name": "凝虚天衣",
+          "stats": {
+            "armor": 19,
+            "toughness": 17,
+            "body_defense": 14
+          }
         },
         {
           "id": "yuanxian:huashen_taixu_leggings",
           "slot": "legs",
-          "name": "不系云裳"
+          "name": "不系云裳",
+          "stats": {
+            "armor": 15,
+            "toughness": 13,
+            "body_defense": 10
+          }
         },
         {
           "id": "yuanxian:huashen_taixu_boots",
           "slot": "feet",
-          "name": "步寂仙履"
+          "name": "步寂仙履",
+          "stats": {
+            "armor": 8,
+            "toughness": 6,
+            "body_defense": 5
+          }
         }
       ]
     },
@@ -502,26 +863,58 @@
         "id": "yuanxian:huashen_xuanji_ingot",
         "name": "玄极沉曜锭"
       },
+      "bonuses": {
+        "two": 0.1,
+        "four": {
+          "reduction": 0.3,
+          "health_cap": 0.045,
+          "range": 3,
+          "facing_arc": 120,
+          "duration": 100,
+          "qi_cost": 0.03,
+          "cooldown": 600
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:huashen_xuanji_helmet",
           "slot": "head",
-          "name": "万象悬衡冕"
+          "name": "万象悬衡冕",
+          "stats": {
+            "armor": 8,
+            "toughness": 5,
+            "body_defense": 5
+          }
         },
         {
           "id": "yuanxian:huashen_xuanji_chestplate",
           "slot": "chest",
-          "name": "玄极御宸甲"
+          "name": "玄极御宸甲",
+          "stats": {
+            "armor": 22,
+            "toughness": 14,
+            "body_defense": 14
+          }
         },
         {
           "id": "yuanxian:huashen_xuanji_leggings",
           "slot": "legs",
-          "name": "镇象玄绶裳"
+          "name": "镇象玄绶裳",
+          "stats": {
+            "armor": 17,
+            "toughness": 10,
+            "body_defense": 10
+          }
         },
         {
           "id": "yuanxian:huashen_xuanji_boots",
           "slot": "feet",
-          "name": "定极承天靴"
+          "name": "定极承天靴",
+          "stats": {
+            "armor": 8,
+            "toughness": 5,
+            "body_defense": 5
+          }
         }
       ]
     },
@@ -535,26 +928,61 @@
         "id": "yuanxian:huashen_dari_ingot",
         "name": "归墟日珀锭"
       },
+      "bonuses": {
+        "two": 0.15,
+        "four": {
+          "heat_fraction": 0.35,
+          "health_cap": 0.06,
+          "attack_fraction": 0.8,
+          "max_attack_fraction": 1,
+          "range": 5,
+          "arc": 120,
+          "targets": 3,
+          "duration": 120,
+          "qi_cost": 0.04,
+          "cooldown": 720
+        }
+      },
       "armor": [
         {
           "id": "yuanxian:huashen_dari_helmet",
           "slot": "head",
-          "name": "日莲照神冠"
+          "name": "日莲照神冠",
+          "stats": {
+            "armor": 7,
+            "toughness": 5,
+            "body_defense": 6
+          }
         },
         {
           "id": "yuanxian:huashen_dari_chestplate",
           "slot": "chest",
-          "name": "大日光明衣"
+          "name": "大日光明衣",
+          "stats": {
+            "armor": 18,
+            "toughness": 12,
+            "body_defense": 15
+          }
         },
         {
           "id": "yuanxian:huashen_dari_leggings",
           "slot": "legs",
-          "name": "归一莲华裳"
+          "name": "归一莲华裳",
+          "stats": {
+            "armor": 13,
+            "toughness": 9,
+            "body_defense": 11
+          }
         },
         {
           "id": "yuanxian:huashen_dari_boots",
           "slot": "feet",
-          "name": "金莲承曦履"
+          "name": "金莲承曦履",
+          "stats": {
+            "armor": 7,
+            "toughness": 5,
+            "body_defense": 6
+          }
         }
       ]
     }

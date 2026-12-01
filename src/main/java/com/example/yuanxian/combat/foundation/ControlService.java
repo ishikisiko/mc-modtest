@@ -233,7 +233,9 @@ public final class ControlService {
 
     private static void refresh(Tracked tracked, long now) {
         boolean rooted = tracked.state.has(ControlState.Kind.ROOT, now);
-        double slow = tracked.state.strongestSlow(now);
+        double slow = tracked.state.strongestSlow(now)
+                * (1 - com.example.yuanxian.equipment.immortal.ArmorSetEquipment.two(tracked.target,
+                        com.example.yuanxian.equipment.immortal.ArmorSetRules.Kind.TAIXU));
         speed(tracked.target.getAttribute(Attributes.MOVEMENT_SPEED), ROOT_SPEED, rooted ? -1 : 0);
         speed(tracked.target.getAttribute(Attributes.FLYING_SPEED), ROOT_SPEED, rooted ? -1 : 0);
         var slowness = tracked.target.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);

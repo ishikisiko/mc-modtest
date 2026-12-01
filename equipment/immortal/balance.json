@@ -2,64 +2,554 @@
   "version": 1,
   "tiers": {
     "1": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     },
     "2": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     },
     "3": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     },
     "4": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
     },
     "5": {
-      "defense": {
-        "head": 2,
-        "chest": 6,
-        "legs": 5,
-        "feet": 2
-      },
       "durability_multiplier": 15,
       "enchantability": 9,
-      "toughness": 0.0,
       "knockback_resistance": 0.0
+    }
+  },
+  "armor_curve": {
+    "armor_limit": 120,
+    "toughness_limit": 80,
+    "reduction_limit": 0.9,
+    "overflow_softness": 30,
+    "pressure_weight": 3
+  },
+  "sets": {
+    "qi_tingyu": {
+      "parts": {
+        "head": {
+          "armor": 3,
+          "toughness": 0,
+          "body_defense": 0.25
+        },
+        "chest": {
+          "armor": 6,
+          "toughness": 1,
+          "body_defense": 0.5
+        },
+        "legs": {
+          "armor": 5,
+          "toughness": 1,
+          "body_defense": 0.5
+        },
+        "feet": {
+          "armor": 3,
+          "toughness": 0,
+          "body_defense": 0.25
+        }
+      },
+      "bonuses": {
+        "two": 0.15,
+        "four": {
+          "reduction": 0.3,
+          "health_cap": 0.08,
+          "cooldown": 240,
+          "rain_cooldown": 160
+        }
+      }
+    },
+    "qi_moqing": {
+      "parts": {
+        "head": {
+          "armor": 2,
+          "toughness": 1,
+          "body_defense": 0.25
+        },
+        "chest": {
+          "armor": 6,
+          "toughness": 2,
+          "body_defense": 0.5
+        },
+        "legs": {
+          "armor": 5,
+          "toughness": 1,
+          "body_defense": 0.5
+        },
+        "feet": {
+          "armor": 2,
+          "toughness": 1,
+          "body_defense": 0.25
+        }
+      },
+      "bonuses": {
+        "two": 0.05,
+        "four": {
+          "speed": 0.12,
+          "duration": 60,
+          "cooldown": 200
+        }
+      }
+    },
+    "qi_chixia": {
+      "parts": {
+        "head": {
+          "armor": 2,
+          "toughness": 0,
+          "body_defense": 0.25
+        },
+        "chest": {
+          "armor": 6,
+          "toughness": 1,
+          "body_defense": 0.75
+        },
+        "legs": {
+          "armor": 5,
+          "toughness": 0,
+          "body_defense": 0.75
+        },
+        "feet": {
+          "armor": 2,
+          "toughness": 0,
+          "body_defense": 0.25
+        }
+      },
+      "bonuses": {
+        "two": 8,
+        "four": {
+          "shield": 0.04,
+          "range": 4,
+          "duration": 80,
+          "cooldown": 360
+        }
+      }
+    },
+    "zhuji_wuyao_yeque": {
+      "parts": {
+        "head": {
+          "armor": 4,
+          "toughness": 1,
+          "body_defense": 0.5
+        },
+        "chest": {
+          "armor": 9,
+          "toughness": 3,
+          "body_defense": 2
+        },
+        "legs": {
+          "armor": 7,
+          "toughness": 3,
+          "body_defense": 1.5
+        },
+        "feet": {
+          "armor": 4,
+          "toughness": 1,
+          "body_defense": 0.5
+        }
+      },
+      "bonuses": {
+        "two": 0.08,
+        "four": {
+          "reduction": 0.25,
+          "health_cap": 0.08,
+          "facing_arc": 120,
+          "wall_range": 1,
+          "cooldown": 280
+        }
+      }
+    },
+    "zhuji_baiqing_lingyun": {
+      "parts": {
+        "head": {
+          "armor": 3,
+          "toughness": 2,
+          "body_defense": 0.5
+        },
+        "chest": {
+          "armor": 9,
+          "toughness": 5,
+          "body_defense": 2
+        },
+        "legs": {
+          "armor": 6,
+          "toughness": 4,
+          "body_defense": 1.5
+        },
+        "feet": {
+          "armor": 3,
+          "toughness": 2,
+          "body_defense": 0.5
+        }
+      },
+      "bonuses": {
+        "two": 2,
+        "four": {
+          "fall_distance": 3,
+          "distance_bonus": 0.3,
+          "extra_distance_cap": 1.5,
+          "duration": 60,
+          "cooldown": 240
+        }
+      }
+    },
+    "zhuji_yuheng_yizhuang": {
+      "parts": {
+        "head": {
+          "armor": 3,
+          "toughness": 1,
+          "body_defense": 1
+        },
+        "chest": {
+          "armor": 8,
+          "toughness": 2,
+          "body_defense": 2
+        },
+        "legs": {
+          "armor": 6,
+          "toughness": 2,
+          "body_defense": 1.5
+        },
+        "feet": {
+          "armor": 3,
+          "toughness": 1,
+          "body_defense": 1
+        }
+      },
+      "bonuses": {
+        "two": 12,
+        "four": {
+          "refund": 0.3,
+          "qi_cap": 0.04,
+          "duration": 120,
+          "cooldown": 280
+        }
+      }
+    },
+    "jindan_jinwu": {
+      "parts": {
+        "head": {
+          "armor": 5,
+          "toughness": 2,
+          "body_defense": 2
+        },
+        "chest": {
+          "armor": 13,
+          "toughness": 5,
+          "body_defense": 4
+        },
+        "legs": {
+          "armor": 10,
+          "toughness": 4,
+          "body_defense": 3
+        },
+        "feet": {
+          "armor": 5,
+          "toughness": 2,
+          "body_defense": 2
+        }
+      },
+      "bonuses": {
+        "two": 0.08,
+        "four": {
+          "record_window": 160,
+          "duration": 120,
+          "range": 3,
+          "arc": 120,
+          "targets": 3,
+          "attack_fraction": 0.8,
+          "cooldown": 300
+        }
+      }
+    },
+    "jindan_zixiao": {
+      "parts": {
+        "head": {
+          "armor": 5,
+          "toughness": 3,
+          "body_defense": 2
+        },
+        "chest": {
+          "armor": 11,
+          "toughness": 7,
+          "body_defense": 4
+        },
+        "legs": {
+          "armor": 9,
+          "toughness": 5,
+          "body_defense": 3
+        },
+        "feet": {
+          "armor": 5,
+          "toughness": 3,
+          "body_defense": 2
+        }
+      },
+      "bonuses": {
+        "two": 0.15,
+        "four": {
+          "loss_threshold": 0.03,
+          "skill_bonus": 0.2,
+          "duration": 80,
+          "cooldown": 280
+        }
+      }
+    },
+    "jindan_taiyin": {
+      "parts": {
+        "head": {
+          "armor": 4,
+          "toughness": 2,
+          "body_defense": 2
+        },
+        "chest": {
+          "armor": 11,
+          "toughness": 4,
+          "body_defense": 5
+        },
+        "legs": {
+          "armor": 8,
+          "toughness": 3,
+          "body_defense": 4
+        },
+        "feet": {
+          "armor": 4,
+          "toughness": 2,
+          "body_defense": 2
+        }
+      },
+      "bonuses": {
+        "two": 0.08,
+        "four": {
+          "record_window": 80,
+          "range": 2,
+          "duration": 60,
+          "slow_duration": 40,
+          "cooldown": 280
+        }
+      }
+    },
+    "yuanying_xinghe": {
+      "parts": {
+        "head": {
+          "armor": 7,
+          "toughness": 3,
+          "body_defense": 3
+        },
+        "chest": {
+          "armor": 17,
+          "toughness": 9,
+          "body_defense": 9
+        },
+        "legs": {
+          "armor": 13,
+          "toughness": 7,
+          "body_defense": 6
+        },
+        "feet": {
+          "armor": 7,
+          "toughness": 3,
+          "body_defense": 3
+        }
+      },
+      "bonuses": {
+        "two": 2,
+        "four": {
+          "minimum_range": 4,
+          "range": 12,
+          "record_window": 160,
+          "duration": 120,
+          "qi_cost": 0.045,
+          "cooldown": 600
+        }
+      }
+    },
+    "yuanying_jiuse": {
+      "parts": {
+        "head": {
+          "armor": 6,
+          "toughness": 5,
+          "body_defense": 3
+        },
+        "chest": {
+          "armor": 16,
+          "toughness": 11,
+          "body_defense": 9
+        },
+        "legs": {
+          "armor": 12,
+          "toughness": 9,
+          "body_defense": 6
+        },
+        "feet": {
+          "armor": 6,
+          "toughness": 5,
+          "body_defense": 3
+        }
+      },
+      "bonuses": {
+        "two": 0.03,
+        "four": {
+          "record_window": 160,
+          "shield": 0.055,
+          "duration": 120,
+          "cooldown": 360
+        }
+      }
+    },
+    "yuanying_qingdi": {
+      "parts": {
+        "head": {
+          "armor": 5,
+          "toughness": 3,
+          "body_defense": 4
+        },
+        "chest": {
+          "armor": 15,
+          "toughness": 7,
+          "body_defense": 9
+        },
+        "legs": {
+          "armor": 11,
+          "toughness": 6,
+          "body_defense": 7
+        },
+        "feet": {
+          "armor": 5,
+          "toughness": 3,
+          "body_defense": 4
+        }
+      },
+      "bonuses": {
+        "two": 0.08,
+        "four": {
+          "heal": 0.02,
+          "range": 4,
+          "duration": 120,
+          "pulse": 40,
+          "qi_cost": 0.04,
+          "cooldown": 480
+        }
+      }
+    },
+    "huashen_xuanji": {
+      "parts": {
+        "head": {
+          "armor": 8,
+          "toughness": 5,
+          "body_defense": 5
+        },
+        "chest": {
+          "armor": 22,
+          "toughness": 14,
+          "body_defense": 14
+        },
+        "legs": {
+          "armor": 17,
+          "toughness": 10,
+          "body_defense": 10
+        },
+        "feet": {
+          "armor": 8,
+          "toughness": 5,
+          "body_defense": 5
+        }
+      },
+      "bonuses": {
+        "two": 0.1,
+        "four": {
+          "reduction": 0.3,
+          "health_cap": 0.045,
+          "range": 3,
+          "facing_arc": 120,
+          "duration": 100,
+          "qi_cost": 0.03,
+          "cooldown": 600
+        }
+      }
+    },
+    "huashen_taixu": {
+      "parts": {
+        "head": {
+          "armor": 8,
+          "toughness": 6,
+          "body_defense": 5
+        },
+        "chest": {
+          "armor": 19,
+          "toughness": 17,
+          "body_defense": 14
+        },
+        "legs": {
+          "armor": 15,
+          "toughness": 13,
+          "body_defense": 10
+        },
+        "feet": {
+          "armor": 8,
+          "toughness": 6,
+          "body_defense": 5
+        }
+      },
+      "bonuses": {
+        "two": 0.2,
+        "four": {
+          "fraction": 0.4,
+          "health_cap": 0.06,
+          "delay": 60,
+          "dodge_reduction": 0.5,
+          "duration": 100,
+          "qi_cost": 0.035,
+          "cooldown": 640
+        }
+      }
+    },
+    "huashen_dari": {
+      "parts": {
+        "head": {
+          "armor": 7,
+          "toughness": 5,
+          "body_defense": 6
+        },
+        "chest": {
+          "armor": 18,
+          "toughness": 12,
+          "body_defense": 15
+        },
+        "legs": {
+          "armor": 13,
+          "toughness": 9,
+          "body_defense": 11
+        },
+        "feet": {
+          "armor": 7,
+          "toughness": 5,
+          "body_defense": 6
+        }
+      },
+      "bonuses": {
+        "two": 0.15,
+        "four": {
+          "heat_fraction": 0.35,
+          "health_cap": 0.06,
+          "attack_fraction": 0.8,
+          "max_attack_fraction": 1,
+          "range": 5,
+          "arc": 120,
+          "targets": 3,
+          "duration": 120,
+          "qi_cost": 0.04,
+          "cooldown": 720
+        }
+      }
     }
   }
 }

@@ -42,8 +42,20 @@ public final class CombatSession {
         private final ResourceLocation technique;
         private final EnumSet<Slot> used = EnumSet.noneOf(Slot.class);
         private boolean resolving;
+        private final long spiritSpent;
+        private boolean armorSetAccepted;
 
-        public HeartContact(ResourceLocation technique) { this.technique = technique; }
+        public HeartContact(ResourceLocation technique) { this(technique, 0); }
+        public HeartContact(ResourceLocation technique, long spiritSpent) {
+            this.technique = technique;
+            this.spiritSpent = spiritSpent;
+        }
+        public long spiritSpent() { return spiritSpent; }
+        public boolean markArmorSetAccepted() {
+            if (armorSetAccepted) return false;
+            armorSetAccepted = true;
+            return true;
+        }
         public ResourceLocation technique() { return technique; }
         public boolean ready(Slot slot) { return !resolving && !used.contains(slot); }
         public void begin() { resolving = true; }

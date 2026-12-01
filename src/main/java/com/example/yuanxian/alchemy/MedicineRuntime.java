@@ -123,7 +123,8 @@ public final class MedicineRuntime {
             long amount = (long) rules.effects().amount(id, quality);
             if (!CultivationService.recoverSpiritualPower(player, amount).success()) return false;
         } else if (family.equals("ningshen")) {
-            player.heal((float) rules.effects().amount(id, quality));
+            com.example.yuanxian.combat.foundation.HealingRuntime.heal(player, (float) rules.effects().amount(id, quality),
+                    net.minecraft.resources.ResourceLocation.parse("yuanxian:healing/medicine"));
         }
         applyDose(player, family, MedicineState.EMPTY.begin(id, rules.cooldownTicks(), durationTicks(rules, id, quality), quality));
         ExpeditionCombat.refresh(player);
@@ -173,7 +174,8 @@ public final class MedicineRuntime {
         }
         store(player, doses);
         if (effectExpired) syncEffects(player, doses);
-        if (healing > 0) player.heal((float) healing);
+        if (healing > 0) com.example.yuanxian.combat.foundation.HealingRuntime.heal(player, (float) healing,
+                net.minecraft.resources.ResourceLocation.parse("yuanxian:healing/medicine"));
     }
 
     @SubscribeEvent

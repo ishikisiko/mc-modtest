@@ -54,10 +54,12 @@ final class ImmortalEquipmentCatalogueTest {
     @Test void tierValuesAreReadFromInputRatherThanDuplicatedConstants() {
         var data = source();
         var tier = data.getAsJsonObject("tiers").getAsJsonObject("1");
-        tier.addProperty("durability_multiplier", 29);tier.addProperty("toughness", 1.25);
+        tier.addProperty("durability_multiplier", 29);
+        first(data).getAsJsonArray("armor").get(0).getAsJsonObject()
+                .getAsJsonObject("stats").addProperty("toughness", 1.25);
         var parsed = ImmortalEquipmentCatalogue.parse(new StringReader(data.toString()));
         assertEquals(29, parsed.tiers().get(1).durabilityMultiplier());
-        assertEquals(1.25f, parsed.tiers().get(1).toughness());
+        assertEquals(1.25f, parsed.sets().getFirst().armor().getFirst().stats().toughness());
         assertTrue(parsed.armor().stream().filter(a -> a.level() == 1).allMatch(a -> a.tier().durabilityMultiplier() == 29));
     }
 
@@ -80,7 +82,7 @@ final class ImmortalEquipmentCatalogueTest {
         rejects(d -> d.getAsJsonObject("tiers").remove("5"));
         rejects(d -> d.getAsJsonObject("tiers").getAsJsonObject("1").addProperty("durability_multiplier", 0));
         rejects(d -> d.getAsJsonObject("tiers").getAsJsonObject("1").addProperty("durability_multiplier", 1.5));
-        rejects(d -> d.getAsJsonObject("tiers").getAsJsonObject("1").addProperty("toughness", 1e100));
+        rejects(d -> first(d).getAsJsonArray("armor").get(0).getAsJsonObject().getAsJsonObject("stats").addProperty("toughness", 1e100));
         rejects(d -> d.getAsJsonObject("tiers").getAsJsonObject("1").addProperty("knockback_resistance", 1.1));
     }
 
@@ -90,6 +92,5 @@ final class ImmortalEquipmentCatalogueTest {
         assertThrows(UnsupportedOperationException.class, () -> parsed.ingots().clear());
         assertThrows(UnsupportedOperationException.class, () -> parsed.sets().getFirst().armor().clear());
         assertThrows(UnsupportedOperationException.class, () -> parsed.tiers().clear());
-        assertThrows(UnsupportedOperationException.class, () -> parsed.tiers().get(1).defense().clear());
     }
 }

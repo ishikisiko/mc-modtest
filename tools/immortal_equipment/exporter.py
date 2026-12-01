@@ -252,7 +252,9 @@ def outputs(root=ROOT):
     rig = read(root / "equipment/immortal/rig.json")
     balance = read(root / "equipment/immortal/balance.json")
     bones = read(root / "equipment/poses.json")["bones"]
-    if rig["version"] != 1 or balance["version"] != 1 or set(rig["sets"]) != {d["id"] for d in specs}:
+    design_ids = {d["id"] for d in specs}
+    if (rig["version"] != 1 or balance["version"] != 1
+            or set(rig["sets"]) != design_ids or set(balance["sets"]) != design_ids):
         raise ValueError("rig/balance 版本或套装身份错误")
     run = subprocess.run(["node", "--max-old-space-size=512", str(Path(__file__).with_name("extract.cjs")), str(root)],
                          check=False, capture_output=True, text=True)
@@ -283,10 +285,12 @@ def outputs(root=ROOT):
         entry = {"id": design, "name": spec["name"], "level": spec["level"],
                  "model": f"yuanxian:immortal_equipment/{design}.json",
                  "texture": next(iter(materials.values()))["texture"],
-                 "ingot": {"id": f"yuanxian:{design}_ingot", "name": spec["ingot"]["name"]}, "armor": []}
+                 "ingot": {"id": f"yuanxian:{design}_ingot", "name": spec["ingot"]["name"]},
+                 "bonuses": balance["sets"][design]["bonuses"], "armor": []}
         for slot, suffix in SLOTS.items():
             role = "boots" if slot == "feet" else slot
-            item = {"id": f"yuanxian:{design}_{suffix}", "slot": slot, "name": spec["parts"][role]["name"]}
+            item = {"id": f"yuanxian:{design}_{suffix}", "slot": slot, "name": spec["parts"][role]["name"],
+                    "stats": balance["sets"][design]["parts"][slot]}
             entry["armor"].append(item)
             out.update({assets / path: data for path, data in armor_item_assets(spec, [m for m in armor if m["slot"] == slot], slot, root).items()})
             names["item.yuanxian." + design + "_" + suffix] = item["name"]
@@ -299,7 +303,8 @@ def outputs(root=ROOT):
         })
         names["item.yuanxian." + ingot_id] = spec["ingot"]["name"]
         sets.append(entry)
-    out[resources / "data/yuanxian/immortal_equipment/catalogue.json"] = json_bytes({"version": 1, "tiers": balance["tiers"], "sets": sets})
+    out[resources / "data/yuanxian/immortal_equipment/catalogue.json"] = json_bytes({
+        "version": 1, "tiers": balance["tiers"], "armor_curve": balance["armor_curve"], "sets": sets})
     # 此清单供 blocks 图集原拥有者合并，绝不直接写共享 blocks.json。
     out[assets / "immortal_equipment/atlas_sources.json"] = json_bytes({"sources": atlas_sources})
     for slot, tag in (("head", "head_armor"), ("chest", "chest_armor"), ("legs", "leg_armor"), ("feet", "foot_armor")):

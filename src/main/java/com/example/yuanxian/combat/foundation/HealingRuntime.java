@@ -135,6 +135,11 @@ public final class HealingRuntime {
         }
         double multiplier = multiplier(target);
         HealContext context = CONTEXT.get();
+        if (matches(context, target) && !context.source().equals(WOOD_LIFESTEAL)) {
+            multiplier *= 1 + com.example.yuanxian.equipment.immortal.ArmorSetEquipment.two(target,
+                    com.example.yuanxian.equipment.immortal.ArmorSetRules.Kind.QINGDI);
+            multiplier = Math.min(multiplier, HealingRules.get().maximumHealingMultiplier());
+        }
         double limit = matches(context, target) ? context.limit() : HealingRules.get().maximumHealingPerCall();
         double amount = HealingMath.adjusted(event.getAmount(), multiplier, target.getHealth(), target.getMaxHealth(), limit);
         if (amount <= 0) event.setCanceled(true);

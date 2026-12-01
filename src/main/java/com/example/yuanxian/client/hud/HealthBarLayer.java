@@ -93,7 +93,8 @@ public final class HealthBarLayer {
         }
         if (qiBesideHealth) {
             ClientCultivationState.snapshot().ifPresent(snapshot -> {
-                long cap = SpiritualPower.cap(mc.level.registryAccess(), snapshot.profile(), snapshot.fates());
+                long cap = SpiritualPower.cap(mc.level.registryAccess(), snapshot.profile(), snapshot.fates())
+                        + com.example.yuanxian.equipment.immortal.ArmorSetEquipment.spiritBonus(mc.player, snapshot.profile());
                 renderQi(g, box, snapshot.profile().currentSpiritualPower(), cap);
             });
         }

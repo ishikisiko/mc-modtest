@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.178.0
+
+- 五境十五套护甲拥有各自的头、胸、腿、靴基础护甲、韧性和肉身防御。新增两件与四件特性，可混搭两件，星河、青帝及三套化神装备的主动特性可在 H 的技能页绑定。
+- 护甲上限升到 120，韧性上限升到 80。超过 30 点护甲的部分额外提供平滑减伤。套装护盾、治疗、防护上限与主动耗灵按穿戴者面板比例计算。
+- 赤霞护道两件增加 8 点生命上限。玄极天尊两件让实际待扣生命减少 10%。客户端和服务端网络协议更新至 105。
+
 ## 0.177.0
 
 - 十五套共六十件五境护甲可在炼器鼎制作。器谱用书和对应套装锭在「器谱」页制作，研读后可在普通鼎起坯或自动制作。手工成形、装配和成品炼灵沿用护甲工序。
