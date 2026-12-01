@@ -1,4 +1,4 @@
-// Compile the reviewed world-space traces to the existing RealmArtMeshes format.
+// Compile the material traces and derive their attachment points from the item meshes.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, resolve } from "node:path";
@@ -11,6 +11,11 @@ const content=JSON.parse(readFileSync(resolve(base,"data/yuanxian/immortal_equip
 const entries=Object.entries(SIGNATURES);
 const rows=[];
 const LEAD=.13;
+// The first value selects the working end of the mesh along its +Y axis.
+const ATTACHMENT={
+  sword:[.66,.36], spear:[.79,.38], gauntlet:[.61,.26], pickaxe:[.76,.31],
+  axe:[.67,.31], shovel:[.69,.29], hoe:[.75,.30],
+};
 const alphaByte=a=>Math.max(0,Math.min(221,Math.round(a*221)));
 const color=(hex,alpha)=>(Number.parseInt(hex.slice(1),16)*256+alphaByte(alpha))>>>0;
 
@@ -74,6 +79,34 @@ function write(path,bytes){
   writeFileSync(target,payload);
 }
 
+function readAsset(ref,suffix=""){
+  const [namespace,path]=ref.split(":");
+  return readFileSync(resolve(base,"assets",namespace,path+suffix),"utf8");
+}
+
+function anchor(id,headStart){
+  let model=JSON.parse(readAsset("yuanxian:models/item/"+id,".json"));
+  if(model.loader==="neoforge:separate_transforms"){
+    const [namespace,path]=model.base.parent.split(":");
+    model=JSON.parse(readAsset(namespace+":models/"+path,".json"));
+  }
+  if(model.loader!=="neoforge:obj")throw Error("Expected an item mesh for "+id);
+  const vertices=readAsset(model.model).split("\n").filter(line=>line.startsWith("v "))
+    .map(line=>line.trim().split(/\s+/).slice(1,4).map(Number));
+  if(!vertices.length||vertices.some(p=>p.length!==3||p.some(v=>!Number.isFinite(v))))
+    throw Error("Invalid item vertices for "+id);
+  const bounds=(points,axis)=>{
+    const values=points.map(p=>p[axis]);
+    return [Math.min(...values),Math.max(...values)];
+  };
+  const [low,tip]=bounds(vertices,1);
+  const cut=low+(tip-low)*headStart;
+  const edge=vertices.filter(p=>p[1]>=cut);
+  const [,face]=bounds(edge,0);
+  const [near,far]=bounds(edge,2);
+  return [face+.04,cut+(tip-cut)*.32,(near+far)/2].map(value=>Number(value.toFixed(4)));
+}
+
 for(const [set] of entries){
   const suite=content.sets.find(row=>row.id===set);
   if(!suite || suite.level<3)throw Error("Unexpected effect set "+set);
@@ -94,7 +127,8 @@ for(const [set] of entries){
       tracks.push(frame(capture));
     }
     write("assets/yuanxian/implement_fx/"+id+".rfx",gzipSync(Buffer.concat(tracks),{level:8}));
-    rows.push({item:"yuanxian:"+id,kind,ticks,radius:Number((stage.radius*action.spread/16).toFixed(5))});
+    const [headStart,scale]=ATTACHMENT[kind];
+    rows.push({item:"yuanxian:"+id,kind,ticks,anchor:anchor(id,headStart),scale});
   }
 }
 if(rows.length!==63)throw Error("Expected nine materials with all seven forms");

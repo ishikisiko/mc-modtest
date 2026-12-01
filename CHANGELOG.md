@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.179.0-fix2
+
+- 金丹起的兵器和工具在手持模型上播放材料动效。有效命中和作业会让对应手槽的器物短暂亮起。第一人称、第三人称和成对佩戴的拳套使用各自的持握姿势绘制。
+- 器物动效同步改用操作者和手槽。客户端与服务端网络协议更新至 107。
+
 ## 0.179.0-fix1
 
 - 将范围较小的兵器命中动效移到目标迎击面前，使火星和光弧露出目标轮廓。让长枪拖尾沿枪柄轴线展开，恢复太阴霜华枪和大日归墟枪的第一人称持握表现。

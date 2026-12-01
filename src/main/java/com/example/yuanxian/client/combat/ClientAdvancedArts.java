@@ -48,7 +48,6 @@ public final class ClientAdvancedArts {
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::tick);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::renderWorld);
         NeoForge.EVENT_BUS.addListener(ClientRealmArtFx::render);
-        NeoForge.EVENT_BUS.addListener(ClientImplementMotion::render);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::logout);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,InputEvent.InteractionKeyMappingTriggered.class,
                 ClientAdvancedArts::suppressConflictingInput);

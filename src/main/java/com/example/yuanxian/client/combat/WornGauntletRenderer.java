@@ -56,8 +56,10 @@ public final class WornGauntletRenderer {
         poses.pushPose();
         try {
             armOf(model, side).translateAndRotate(poses);
+            InteractionHand hand = side == player.getMainArm() || player.getOffhandItem().isEmpty()
+                    ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
             draw(player, side, stack, gauntlet.get().weapon().gripCenter(),
-                    ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poses, buffers, light);
+                    hand, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, poses, buffers, light);
         } finally {
             poses.popPose();
         }
@@ -98,7 +100,7 @@ public final class WornGauntletRenderer {
                     poses, event.getMultiBufferSource(), event.getPackedLight(),
                     event.getEquipProgress(), event.getSwingProgress(), side);
             armOf(renderer.getModel(), side).translateAndRotate(poses);
-            draw(player, side, stack, gripPixels, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+            draw(player, side, stack, gripPixels, event.getHand(), ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
                     poses, event.getMultiBufferSource(), event.getPackedLight());
         } finally {
             poses.popPose();
@@ -154,20 +156,22 @@ public final class WornGauntletRenderer {
             } finally {
                 poses.popPose();
             }
-            draw(player, side, stack, gripPixels, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, poses, buffers, light);
+            draw(player, side, stack, gripPixels, event.getHand(), ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                    poses, buffers, light);
         } finally {
             poses.popPose();
         }
     }
 
     private static void draw(AbstractClientPlayer player, HumanoidArm side, ItemStack stack,
-                             Vector3f gripPixels, ItemDisplayContext context, PoseStack poses,
+                             Vector3f gripPixels, InteractionHand hand, ItemDisplayContext context, PoseStack poses,
                              MultiBufferSource buffers, int light) {
         poses.pushPose();
         try {
             poses.mulPose(WornGauntletPose.itemOnArm(side, slim(player), gripPixels));
             PairedWeapons.renderModel(stack, PairedWeapons.model(stack, player, context),
                     side == HumanoidArm.LEFT, poses, buffers, light, OverlayTexture.NO_OVERLAY);
+            ClientImplementMotion.renderHeld(stack, player, hand, context.firstPerson(), poses, buffers);
         } finally {
             poses.popPose();
         }

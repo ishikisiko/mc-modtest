@@ -9,10 +9,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 
 /** Presentation settings compiled from the reviewed material motions. */
 public final class ImplementMotion {
-    public record Profile(String kind, int ticks, double radius) {
+    public record Profile(String kind, int ticks, Vec3 anchor, float scale) {
         public boolean weapon() {
             return kind.equals("sword") || kind.equals("spear") || kind.equals("gauntlet");
         }
@@ -34,11 +35,15 @@ public final class ImplementMotion {
             for (var entry : JsonParser.parseReader(reader).getAsJsonArray()) {
                 var data = entry.getAsJsonObject();
                 var id = ResourceLocation.parse(data.get("item").getAsString());
-                var profile = new Profile(data.get("kind").getAsString(), data.get("ticks").getAsInt(),
-                        data.get("radius").getAsDouble());
+                var point = data.getAsJsonArray("anchor");
+                if (point.size() != 3) throw new IllegalArgumentException("Invalid implement anchor " + id);
+                var anchor = new Vec3(point.get(0).getAsDouble(), point.get(1).getAsDouble(), point.get(2).getAsDouble());
+                var profile = new Profile(data.get("kind").getAsString(), data.get("ticks").getAsInt(), anchor,
+                        data.get("scale").getAsFloat());
                 if (!id.getNamespace().equals("yuanxian") || !WorkshopRules.KINDS.contains(profile.kind())
                         || profile.ticks() < 1 || profile.ticks() > 64
-                        || !Double.isFinite(profile.radius()) || profile.radius() <= 0 || profile.radius() > 4
+                        || !(anchor.lengthSqr() < 32)
+                        || !(profile.scale() > 0) || profile.scale() > 1
                         || profiles.putIfAbsent(id, profile) != null) {
                     throw new IllegalArgumentException("Invalid implement effect " + id);
                 }

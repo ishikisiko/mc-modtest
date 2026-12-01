@@ -13,6 +13,7 @@
     "LegacyHeldItemMixin",
     "GauntletHandRendererAccess",
     "GauntletItemInHandLayerMixin",
+    "HeldImplementMotionMixin",
     "PillCooldownOverlayMixin"
   ],
   "mixins": [

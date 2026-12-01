@@ -168,7 +168,7 @@ public final class WorkshopToolSpecialties {
         if (instantBreak && !tool.isEmpty()) tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         if (!level.getBlockState(pos).isAir() || !growing.canSurvive(level, pos)
                 || !level.setBlockAndUpdate(pos, growing)) return;
-        ImplementMotionEvents.worked(player, tool, pos);
+        ImplementMotionEvents.worked(player, InteractionHand.MAIN_HAND, tool);
         var rules = WorkshopSpecialtyRules.get();
         int remaining = rules.herbsRetained();
         var herb = crop.asItem();

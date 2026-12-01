@@ -31,7 +31,7 @@ public final class WorkshopTools {
     private static void changedBlock(UseOnContext context,BlockState before,InteractionResult result){
         if(result.consumesAction()&&context.getPlayer() instanceof ServerPlayer player
                 &&context.getLevel().getBlockState(context.getClickedPos())!=before)
-            ImplementMotionEvents.worked(player,context.getItemInHand(),context.getClickedPos());
+            ImplementMotionEvents.worked(player,context.getHand(),context.getItemInHand());
     }
     public static final class Pickaxe extends PickaxeItem implements WorkshopTool {
         public Pickaxe(Properties properties){this(Tiers.IRON,properties);}
