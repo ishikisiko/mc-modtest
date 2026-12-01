@@ -383,8 +383,8 @@ public final class NpcLifeCommands {
         }
         say(source, "resident_status", person, sim.person(person).map(PersonView::name).orElse(""), resident.siteId(),
                 NpcProfessionText.role(resident.role()),
-                NpcDialogueText.of(NpcLifeInteraction.activityText(resident.activity())),
-                resident.targetId(), NpcDialogueText.of(NpcLifeInteraction.reasonText(resident.reason())));
+                NpcDialogueText.of(NpcLifeInteraction.activityText(resident)),
+                resident.targetId(), NpcDialogueText.of(NpcLifeInteraction.reasonText(resident)));
         sim.profession(person).ifPresent(profession -> {
             for (String line : NpcProfessionText.resident(profession))
                 source.sendSuccess(() -> Component.literal(line), false);

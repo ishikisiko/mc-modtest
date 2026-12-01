@@ -16,7 +16,7 @@ public record LifeRules(int runtimeIntervalTicks, int spawnRadius, int withdrawM
                         int initialTreasury, int desiredCoins, int gatherUnits, int gatherQuotaPerDay,
                         int herbPrice, int workWage, int restCost, int cultivationCost, int maxInventory,
                         int socialMemoryLimit, int socialFamiliarityGain, int socialStandingMax,
-                        Map<String, Integer> durations) {
+                        Map<String, Integer> durations, HouseholdStroll householdStroll) {
     public static final Set<String> ACTIVITIES = Set.of("rest", "work", "gather", "deliver", "cultivate", "social", "plant", "tend", "harvest", "brew");
     private static final Set<String> FIELDS = Set.of("schema", "runtime_interval_ticks", "spawn_radius", "withdraw_margin",
             "max_sites", "max_residents_per_site", "max_places_per_site", "path_retry_ticks", "path_timeout_ticks",
@@ -25,7 +25,30 @@ public record LifeRules(int runtimeIntervalTicks, int spawnRadius, int withdrawM
             "rest_end_fraction", "fatigue_threshold", "fatigue_per_activity", "rest_recovery", "injury_rest_threshold",
             "initial_coins", "initial_treasury", "desired_coins", "gather_units", "gather_quota_per_day", "herb_price",
             "work_wage", "rest_cost", "cultivation_cost", "max_inventory", "social_memory_limit",
-            "social_familiarity_gain", "social_standing_max", "durations");
+            "social_familiarity_gain", "social_standing_max", "durations", "household_stroll");
+
+    public record HouseholdStroll(int durationTicks, int radius, int minLeg, int maxLeg,
+                                  int minPauseTicks, int maxPauseTicks, int attempts) {
+        private static final Set<String> FIELDS = Set.of("duration_ticks", "radius", "min_leg", "max_leg",
+                "min_pause_ticks", "max_pause_ticks", "attempts");
+
+        private static HouseholdStroll parse(String file, JsonObject parent) {
+            String section = "household_stroll";
+            if (!parent.has(section) || !parent.get(section).isJsonObject())
+                throw new SimDataException(file, section, "expected object");
+            JsonObject o = parent.getAsJsonObject(section);
+            for (String key : o.keySet()) if (!FIELDS.contains(key))
+                throw new SimDataException(file, section + "." + key, "unknown field");
+            int duration = integer(file, o, "duration_ticks", 40, 1200);
+            int minLeg = integer(file, o, "min_leg", 2, 16);
+            int maxLeg = integer(file, o, "max_leg", minLeg, 16);
+            int radius = integer(file, o, "radius", maxLeg, 32);
+            int minPause = integer(file, o, "min_pause_ticks", 10, duration - 1);
+            return new HouseholdStroll(duration, radius, minLeg, maxLeg, minPause,
+                    integer(file, o, "max_pause_ticks", minPause, duration - 1),
+                    integer(file, o, "attempts", 1, 32));
+        }
+    }
 
     public LifeRules {
         durations = Map.copyOf(durations);
@@ -62,7 +85,7 @@ public record LifeRules(int runtimeIntervalTicks, int spawnRadius, int withdrawM
                 integer(file,o,"rest_cost",0,100), integer(file,o,"cultivation_cost",0,100),
                 integer(file,o,"max_inventory",1,1_000_000), integer(file,o,"social_memory_limit",1,64),
                 integer(file,o,"social_familiarity_gain",1,100), integer(file,o,"social_standing_max",1,1000),
-                durations);
+                durations, HouseholdStroll.parse(file, o));
         if (r.restStartFraction >= r.restEndFraction) throw new SimDataException(file,"rest_end_fraction","must follow rest_start_fraction");
         if (r.initialCoins > r.maxInventory || r.initialTreasury > r.maxInventory) throw new SimDataException(file,"max_inventory","below initial balance");
         return r;

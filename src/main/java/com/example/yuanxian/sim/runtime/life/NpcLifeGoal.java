@@ -2,6 +2,7 @@ package com.example.yuanxian.sim.runtime.life;
 
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.sim.WorldSim;
+import com.example.yuanxian.sim.life.LifeEngine;
 import com.example.yuanxian.sim.life.LifePlace;
 import com.example.yuanxian.sim.life.LifeResidentView;
 import com.example.yuanxian.sim.life.LifeRules;
@@ -32,6 +33,7 @@ public final class NpcLifeGoal extends Goal {
 
     private final NpcEntity npc;
     private final long epoch;
+    private final NpcHouseholdStroll stroll;
     private final double nativeFollowRange;
     private long revision = Long.MIN_VALUE;
     private long failedRevision = Long.MIN_VALUE;
@@ -46,6 +48,7 @@ public final class NpcLifeGoal extends Goal {
     public NpcLifeGoal(NpcEntity npc, long epoch) {
         this.npc = npc;
         this.epoch = epoch;
+        this.stroll = new NpcHouseholdStroll(npc);
         this.nativeFollowRange = npc.getAttributeValue(Attributes.FOLLOW_RANGE);
         setFlags(EnumSet.of(Flag.MOVE));
     }
@@ -79,6 +82,7 @@ public final class NpcLifeGoal extends Goal {
     @Override
     public void stop() {
         npc.getNavigation().stop();
+        stroll.reset();
     }
 
     /**
@@ -115,16 +119,25 @@ public final class NpcLifeGoal extends Goal {
             lastProgress = npc.position();
             routeEntry = null;
             visitedEntries.clear();
-            npc.getNavigation().stop();
+            stop();
         }
-        if (sim.scheduler().paused() || life.pauseTicks() > 0 || "waiting".equals(life.phase())
-                || failedRevision == revision) {
+        if (sim.scheduler().paused() || life.pauseTicks() > 0 || npc.conversationPaused() || failedRevision == revision) {
             stop();
             untilRepath = 0;
             return;
         }
 
         var site = sim.lifeSite(life.siteId()).orElse(null);
+        if ("waiting".equals(life.phase())) {
+            var street = site == null ? null : site.place(life.workId()).orElse(null);
+            if (street != null && LifeEngine.isStrolling(life) && sim.commerceDaytime()) {
+                stroll.tick(level, new BlockPos(street.x(), street.y(), street.z()), sim.lifeRules());
+            } else {
+                stop();
+            }
+            untilRepath = 0;
+            return;
+        }
         LifePlace target = site == null ? null : site.place(life.targetId()).orElse(null);
         if (target == null || !site.dimension().equals(level.dimension().location().toString())) {
             fail(sim, level, life, "stale_target");

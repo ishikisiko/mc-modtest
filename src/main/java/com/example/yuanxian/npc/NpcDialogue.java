@@ -7,6 +7,7 @@ import com.example.yuanxian.sim.PersonView;
 import com.example.yuanxian.sim.WorldSim;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.life.LifeResidentView;
+import com.example.yuanxian.sim.life.LifeEngine;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.sim.runtime.WorldSimSavedData;
 import com.example.yuanxian.sim.runtime.WorldSimText;
@@ -186,10 +187,12 @@ public final class NpcDialogue {
         if (topic.equals("status")) {
             if (life != null) {
                 var out = new ArrayList<String>();
-                out.add("我眼下的安排是" + NpcDialogueText.of(NpcLifeInteraction.activityText(life.activity()))
-                        + "，目前" + NpcDialogueText.of(Component.translatable("message.yuanxian.life.phase." + life.phase())) + "。");
+                if (!LifeEngine.isStrolling(life)) {
+                    out.add("我眼下的安排是" + NpcDialogueText.of(NpcLifeInteraction.activityText(life))
+                            + "，目前" + NpcDialogueText.of(Component.translatable("message.yuanxian.life.phase." + life.phase())) + "。");
+                }
                 out.add(life.reason().equals("none") || life.reason().isEmpty() ? "道友有话请讲。"
-                        : NpcDialogueText.of(NpcLifeInteraction.reasonText(life.reason())));
+                        : NpcDialogueText.of(NpcLifeInteraction.reasonText(life)));
                 sim.profession(person.id()).ifPresentOrElse(view -> out.addAll(NpcProfessionText.resident(view)),
                         () -> out.add("我在此担任" + NpcProfessionText.role(life.role()) + "。"));
                 out.addAll(NpcProfessionText.supply(sim, life.siteId()));

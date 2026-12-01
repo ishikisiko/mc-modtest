@@ -36,6 +36,15 @@
   "social_memory_limit": 8,
   "social_familiarity_gain": 1,
   "social_standing_max": 100,
+  "household_stroll": {
+    "duration_ticks": 360,
+    "radius": 14,
+    "min_leg": 3,
+    "max_leg": 7,
+    "min_pause_ticks": 24,
+    "max_pause_ticks": 64,
+    "attempts": 16
+  },
   "durations": {
     "rest": 400,
     "work": 400,

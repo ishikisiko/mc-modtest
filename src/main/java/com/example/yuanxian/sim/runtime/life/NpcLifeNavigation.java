@@ -7,6 +7,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
@@ -15,7 +16,17 @@ import net.minecraft.world.phys.Vec3;
 
 /** Ground navigation for resident bodies, including the full collision sweep between floors. */
 public final class NpcLifeNavigation extends GroundPathNavigation {
+    private int streetSearchRange;
+
     public NpcLifeNavigation(Mob mob, Level level) { super(mob, level); }
+
+    void setStreetSearchRange(int range) { streetSearchRange = range; }
+
+    @Override public Path createPath(BlockPos target, int accuracy) {
+        // Block changes may ask vanilla to recompute an active path. Keep that search local too.
+        return streetSearchRange == 0 ? super.createPath(target, accuracy)
+                : super.createPath(target, accuracy, streetSearchRange);
+    }
 
     @Override protected PathFinder createPathFinder(int budget) {
         nodeEvaluator = new CollisionWalkNodeEvaluator();

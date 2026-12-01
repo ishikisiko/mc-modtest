@@ -15,8 +15,13 @@ public final class LifeEngine {
             "path_timeout", "stuck", "target_unloaded", "too_far", "stale_target");
 
     private static final String AUCTION_VISIT = "tianheng_auction";
+    private static final String HOUSEHOLD_STROLL = "household_stroll";
 
     private LifeEngine() { }
+
+    public static boolean isStrolling(LifeResidentView resident) {
+        return HOUSEHOLD_STROLL.equals(resident.reason()) && "waiting".equals(resident.phase());
+    }
 
     public static void observeDaylight(SimContext ctx, double fraction) {
         if (!Double.isFinite(fraction) || fraction < 0 || fraction >= 1)
@@ -242,6 +247,7 @@ public final class LifeEngine {
         checkpoint(ctx, id, epoch, x, y, z);
         r.embodied = false;
         r.pauseTicks = 0;
+        if (HOUSEHOLD_STROLL.equals(r.reason)) endStroll(r, Math.max(0, ctx.state.life.clockTicks));
         if ("moving".equals(r.phase)) {
             LifePlace place = requireSite(ctx, r.siteId).place(r.targetId).orElse(null);
             if (place != null) {
@@ -409,6 +415,7 @@ public final class LifeEngine {
         int transitions = 0;
         while (left > 0 && transitions < rules(ctx).maxTransitionsPerTick()) {
             reconcileShift(ctx, r, at);
+            if (HOUSEHOLD_STROLL.equals(r.reason) && !merchantDaytime(ctx, at)) endStroll(r, at);
             if (r.pauseTicks > 0) {
                 long wait = Math.min(left, r.pauseTicks);
                 r.pauseTicks -= wait; left -= wait; at += wait;
@@ -474,11 +481,13 @@ public final class LifeEngine {
             r.reason = "no_available_place";
             return false;
         }
+        LifePlace street = householdStreet(r, p, site);
         double dayFraction = Math.floorMod(at, ctx.state.life.ticksPerDay) / (double) ctx.state.life.ticksPerDay;
         var combat = ctx.state.combat.profiles.get(r.personId);
         if (combat != null && combat.health() < combat.maximumHealth()
                 && begin(ctx, r, "rest", site.place(r.homeId).orElse(null), "combat_recovery")) return true;
-        boolean night = dayFraction >= rules.restStartFraction() && dayFraction < rules.restEndFraction();
+        boolean night = street != null ? !merchantDaytime(ctx, at)
+                : dayFraction >= rules.restStartFraction() && dayFraction < rules.restEndFraction();
         if (night || r.fatigue >= rules.fatigueThreshold() || p.injury >= rules.injuryRestThreshold()) {
             if (begin(ctx, r, "rest", site.place(r.homeId).orElse(null),
                     p.injury >= rules.injuryRestThreshold() ? "injured" : night ? "night" : "tired")) return true;
@@ -515,15 +524,26 @@ public final class LifeEngine {
                         && begin(ctx, r, "gather", gathering, "earn_living")) return true;
         }
         // A short completed plan gets reconsidered; stable identity traits bias the quiet alternatives.
-        boolean preferSocial = r.previousActivity.equals("cultivate")
+        boolean preferSocial = (street != null && r.previousActivity.isEmpty()) || r.previousActivity.equals("cultivate")
                 || (!r.previousActivity.equals("social") && p.wanderlust > p.ambition);
-        if (preferSocial && beginKind(ctx, r, "social", "social", "meet_neighbors")) return true;
+        if (preferSocial && beginSocial(ctx, r, street)) return true;
         if (r.coins >= rules.cultivationCost() && supply.treasury <= rules.maxInventory() - rules.cultivationCost()
                 && beginKind(ctx, r, "cultivate", "cultivate", "cultivate")) return true;
-        if (beginKind(ctx, r, "social", "social", "meet_neighbors")) return true;
+        if (beginSocial(ctx, r, street)) return true;
         if (begin(ctx, r, "rest", site.place(r.homeId).orElse(null), "idle_rest")) return true;
         r.reason = "no_available_place";
         return false;
+    }
+
+    private static LifePlace householdStreet(LifeResident r, Person person, LifeSite site) {
+        if (!r.role.equals("rogue") || person.sectId >= 0) return null;
+        // 院宅住户的日常点是门外社交站位，普通采药散修的日常点是采集地。
+        return site.place(r.workId).filter(p -> p.kind().equals("social")).orElse(null);
+    }
+
+    private static boolean beginSocial(SimContext ctx, LifeResident r, LifePlace street) {
+        return begin(ctx, r, "social", street, "meet_neighbors")
+                || beginKind(ctx, r, "social", "social", "meet_neighbors");
     }
 
     private static boolean beginKind(SimContext ctx, LifeResident r, String activity, String kind, String reason) {
@@ -645,12 +665,24 @@ public final class LifeEngine {
             working(ctx, r, requireSite(ctx, r.siteId).place(r.workId).orElseThrow());
             return;
         }
+        LifePlace street = householdStreet(r, ctx.state.persons.get(r.personId), requireSite(ctx, r.siteId));
+        boolean stroll = r.embodied && street != null && r.activity.equals("social") && r.targetId.equals(street.id())
+                && r.fatigue < rules.fatigueThreshold() && merchantDaytime(ctx, at);
         r.phase = "waiting";
         r.targetId = "";
         if (!r.activity.equals("brew")) r.recipeId = "";
         r.progressTicks = 0;
         r.requiredTicks = 0;
         r.retryAfter = at;
+        if (stroll) {
+            r.reason = HOUSEHOLD_STROLL;
+            r.retryAfter = add(at, rules.householdStroll().durationTicks());
+        }
+    }
+
+    private static void endStroll(LifeResident resident, long at) {
+        resident.reason = "meet_neighbors";
+        resident.retryAfter = at;
     }
 
     private static void transferToSite(SimContext ctx, LifeResident r, int amount) {

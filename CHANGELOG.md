@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.179.1
+
+- 省城院宅的散修会在白天空闲时到家附近的街面散步。每走一小段会停留片刻，再选一个方向。玩家搭话时会停步，入夜后会回家。
+
 ## 0.179.0-fix2
 
 - 金丹起的兵器和工具在手持模型上播放材料动效。有效命中和作业会让对应手槽的器物短暂亮起。第一人称、第三人称和成对佩戴的拳套使用各自的持握姿势绘制。

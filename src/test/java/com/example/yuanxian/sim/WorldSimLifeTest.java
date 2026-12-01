@@ -2,6 +2,7 @@ package com.example.yuanxian.sim;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.example.yuanxian.sim.life.LifeEngine;
 import com.example.yuanxian.sim.life.LifePlace;
 import com.example.yuanxian.sim.life.LifeResidentView;
 import com.example.yuanxian.sim.life.LifeRules;
@@ -108,6 +109,56 @@ class WorldSimLifeTest {
         assertEquals(population,sim.overview(24).population());assertEquals(-1,sim.staffHousehold("test_town","home2","social"));
         var copy=restore(sim);assertEquals(population,copy.overview(24).population());assertEquals(-1,copy.staffHousehold("test_town","home2","social"));
         assertEquals(1,copy.lifeResidents().size());
+    }
+
+    private WorldSim householdOnStreet() {
+        WorldSim sim = fresh();
+        sim.registerLifeSite(site(sim));
+        for (String place : List.of("home", "social", "cultivate"))
+            sim.setLifePlaceAvailability("test_town", place, "available");
+        assertEquals(1, sim.staffHousehold("test_town", "home", "social"));
+        sim.advanceLife(0, DAY);
+        long epoch = sim.activateLife(1);
+        sim.advanceLife(20, DAY);
+        assertEquals("social", life(sim).targetId());
+        sim.checkpointLife(1, epoch, 16, 64, 0);
+        assertTrue(sim.arriveLife(1, epoch, life(sim).revision()));
+        sim.advanceLife(20 + sim.lifeRules().duration("social"), DAY);
+        assertTrue(LifeEngine.isStrolling(life(sim)));
+        return sim;
+    }
+
+    @Test void householdStrollUsesLeisureTimeAndThenResumesItsActivities() {
+        WorldSim sim = householdOnStreet();
+        long start = sim.lifeClockTicks(), end = start + sim.lifeRules().householdStroll().durationTicks();
+        var before = life(sim);
+        assertTrue(sim.pauseLife(1, 40));
+        sim.advanceLife(start + 20, DAY);
+        assertTrue(LifeEngine.isStrolling(life(sim)));
+        assertEquals(20, life(sim).pauseTicks());
+        sim.advanceLife(end, DAY);
+        assertEquals(before.completedActivities(), life(sim).completedActivities());
+        assertEquals(before.coins(), life(sim).coins());
+        sim.advanceLife(end + 20, DAY);
+        assertFalse(LifeEngine.isStrolling(life(sim)));
+        assertEquals("cultivate", life(sim).activity());
+        assertEquals("moving", life(sim).phase());
+    }
+
+    @Test void darknessAndWithdrawalEndStrollAtTheLastRealPosition() {
+        WorldSim sim = householdOnStreet();
+        sim.observeLifeDaylight(.75);
+        sim.advanceLife(sim.lifeClockTicks() + 20, DAY);
+        assertFalse(LifeEngine.isStrolling(life(sim)));
+        assertEquals("rest", life(sim).activity());
+        assertEquals("home", life(sim).targetId());
+
+        WorldSim departing = householdOnStreet();
+        assertTrue(departing.releaseLife(1, life(departing).epoch(), 17, 64, 2));
+        var reloaded = restore(departing);
+        assertFalse(LifeEngine.isStrolling(life(reloaded)));
+        assertEquals(17, life(reloaded).x());
+        assertEquals(2, life(reloaded).z());
     }
 
     @Test void unobservedPlacesNeverProduceAndUnloadedDoesNotEraseConfirmedObservation() {
@@ -306,6 +357,9 @@ class WorldSimLifeTest {
     @Test void tuningIsStrictAndNamesUnknownFields() throws Exception {
         JsonObject rules = JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/yuanxian/world_sim/life_rules.json"))).getAsJsonObject();
         assertEquals(6, LifeRules.parse("life_rules.json", rules).durations().size());
+        var reversedLeg = rules.deepCopy();
+        reversedLeg.getAsJsonObject("household_stroll").addProperty("max_leg", 1);
+        assertThrows(SimDataException.class, () -> LifeRules.parse("life_rules.json", reversedLeg));
         rules.addProperty("unknown_tuning", 1);
         assertEquals("unknown_tuning", assertThrows(SimDataException.class,
                 () -> LifeRules.parse("life_rules.json", rules)).field());

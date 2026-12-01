@@ -2,6 +2,7 @@ package com.example.yuanxian.sim.runtime.life;
 
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.sim.WorldSim;
+import com.example.yuanxian.sim.life.LifeEngine;
 import com.example.yuanxian.sim.life.LifeResidentView;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.sim.runtime.WorldSimSavedData;
@@ -70,20 +71,23 @@ public final class NpcLifeInteraction {
                 ? "message.yuanxian.life.greeting.known" : "message.yuanxian.life.greeting.first",
                 name, context.familiarity()));
         player.sendSystemMessage(Component.translatable("message.yuanxian.life.status", name,
-                activityText(life.activity()), phaseText(life)));
+                activityText(life), phaseText(life)));
         if (!life.reason().isEmpty() && !"none".equals(life.reason())) {
-            String reason = REASONS.contains(life.reason()) ? life.reason() : "unknown";
-            player.sendSystemMessage(Component.translatable("message.yuanxian.life.reason." + reason));
+            player.sendSystemMessage(reasonText(life));
         }
         return true;
     }
 
-    public static Component activityText(String activity) {
+    public static Component activityText(LifeResidentView life) {
+        if (LifeEngine.isStrolling(life)) return Component.literal("在附近散步");
+        String activity = life.activity();
         return Component.translatable("message.yuanxian.life.activity."
                 + (ACTIVITIES.contains(activity) ? activity : "rest"));
     }
 
-    public static Component reasonText(String reason) {
+    public static Component reasonText(LifeResidentView life) {
+        if (LifeEngine.isStrolling(life)) return Component.literal("眼下有空，出来走走。");
+        String reason = life.reason();
         return Component.translatable("message.yuanxian.life.reason." + (REASONS.contains(reason) ? reason : "unknown"));
     }
 
@@ -93,7 +97,8 @@ public final class NpcLifeInteraction {
     }
 
     public static Component stateText(LifeResidentView life) {
-        return Component.translatable("message.yuanxian.life.state", activityText(life.activity()), phaseText(life));
+        if (LifeEngine.isStrolling(life)) return life.pauseTicks() > 0 ? phaseText(life) : activityText(life);
+        return Component.translatable("message.yuanxian.life.state", activityText(life), phaseText(life));
     }
 
     public static void clear() {
