@@ -102,6 +102,8 @@ def models(root):
         if kind in ("sword","spear"):
             geo=armed.geometry(hint,faces,grip,shift)
             geo["generator"]="tools/gen_forging_assets.py"
+            if kind == "spear":
+                geo["trail"]["tip"] = [float(grip[0]), geo["head_tip"][1], float(grip[2])]
             display=armed.display(hint,faces,grip,root)
         elif kind=="gauntlet":
             geo={**geometry_contract(), "generator":"tools/gen_forging_assets.py", "model":"yuanxian:item/"+rid}

@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.179.0-fix1
+
+- 将范围较小的兵器命中动效移到目标迎击面前，使火星和光弧露出目标轮廓。让长枪拖尾沿枪柄轴线展开，恢复太阴霜华枪和大日归墟枪的第一人称持握表现。
+
 ## 0.179.0
 
 - 十三种套装锭新增剑、枪、露掌拳套和镐斧铲锄，共 91 件。用书和对应锭在炼器鼎制作器谱，研读后可起坯、自动制作或手工锻造。
