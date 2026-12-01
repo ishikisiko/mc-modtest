@@ -1,0 +1,151 @@
+{
+  "loader": "neoforge:obj",
+  "model": "yuanxian:models/equipment/forging/zhuji_wuyao_yeque_sword.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": false,
+  "emissive_ambient": false,
+  "gui_light": "side",
+  "textures": {
+    "particle": "yuanxian:item/immortal_implements/zhuji_wuyao_yeque/wood"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -57.64052532854069,
+        -51.00092688344242,
+        -67.39953537600312
+      ],
+      "translation": [
+        -1.717414531784285,
+        -2.5677951307379807,
+        -0.069467111850172
+      ],
+      "scale": [
+        0.6267671375489301,
+        0.6267671375489301,
+        0.6267671375489301
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.40246852933855504,
+        -0.0
+      ],
+      "scale": [
+        0.2993332337252109,
+        0.2993332337252109,
+        0.2993332337252109
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -2.5959886398248475,
+        -0.0
+      ],
+      "scale": [
+        0.4864165048034677,
+        0.4864165048034677,
+        0.4864165048034677
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -2.5959886398248475,
+        -0.0
+      ],
+      "scale": [
+        0.4864165048034677,
+        0.4864165048034677,
+        0.4864165048034677
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -10.81,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        2.357,
+        1.168
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -10.81,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        2.357,
+        1.168
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        19.19,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        1.13,
+        1.135,
+        0.331
+      ],
+      "scale": [
+        0.572,
+        0.572,
+        0.572
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        19.19,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        1.13,
+        1.135,
+        0.331
+      ],
+      "scale": [
+        0.572,
+        0.572,
+        0.572
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

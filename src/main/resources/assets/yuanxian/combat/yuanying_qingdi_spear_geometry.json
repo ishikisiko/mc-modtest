@@ -1,0 +1,89 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/yuanying_qingdi_spear",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    5.280000000000001,
+    8
+  ],
+  "handle": {
+    "y": [
+      -14.5,
+      22.03
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      22.03,
+      22.630000000000003
+    ],
+    "half_width": 3.08,
+    "half_thickness": 0.9617679999999997
+  },
+  "butt": {
+    "y": [
+      -16.0,
+      -14.5
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 3.08,
+    "half_thickness": 0.8895049999999998,
+    "ridge_half_thickness": 0.8895049999999998,
+    "taper_start_y": 33.1366
+  },
+  "head_base": [
+    8,
+    22.630000000000003,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    36.1,
+    8.01375
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    -16.0,
+    36.1
+  ],
+  "off_hand_grip_center": [
+    8,
+    17.28,
+    8
+  ],
+  "trail": {
+    "base": [
+      8,
+      22.03,
+      8
+    ],
+    "tip": [
+      8.0,
+      36.1,
+      8.01375
+    ]
+  }
+}

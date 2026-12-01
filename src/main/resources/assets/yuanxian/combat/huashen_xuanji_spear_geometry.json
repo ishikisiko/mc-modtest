@@ -1,0 +1,89 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/huashen_xuanji_spear",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    7.128,
+    8
+  ],
+  "handle": {
+    "y": [
+      -14.5,
+      25.33
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      25.33,
+      25.93
+    ],
+    "half_width": 3.1500000000000004,
+    "half_thickness": 0.9663725999999997
+  },
+  "butt": {
+    "y": [
+      -16.0,
+      -14.5
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 3.1500000000000004,
+    "half_thickness": 0.8946199999999997,
+    "ridge_half_thickness": 0.8946199999999997,
+    "taper_start_y": 36.8266
+  },
+  "head_base": [
+    8,
+    25.93,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    39.9,
+    8.0
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    -16.0,
+    39.9
+  ],
+  "off_hand_grip_center": [
+    8,
+    19.128,
+    8
+  ],
+  "trail": {
+    "base": [
+      8,
+      25.33,
+      8
+    ],
+    "tip": [
+      8.0,
+      39.9,
+      8.0
+    ]
+  }
+}

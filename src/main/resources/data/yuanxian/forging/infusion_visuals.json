@@ -289,6 +289,825 @@
       ],
       "scale": 0.6548042704626333,
       "rotate_z": 90
+    },
+    "qi_moqing_sword": {
+      "center": [
+        0.5,
+        0.741920775,
+        0.5
+      ],
+      "scale": 0.7712124757768029,
+      "rotate_z": 90
+    },
+    "qi_moqing_spear": {
+      "center": [
+        0.5,
+        0.265625,
+        0.5
+      ],
+      "scale": 0.45432098765432094,
+      "rotate_z": 90
+    },
+    "qi_moqing_gauntlet": {
+      "center": [
+        0.4713292419910431,
+        0.17766866087913513,
+        0.5850962987072656
+      ],
+      "scale": 0.8938375202851674,
+      "rotate_z": 90
+    },
+    "qi_moqing_pickaxe": {
+      "center": [
+        0.5,
+        0.5328125,
+        0.49999999999999994
+      ],
+      "scale": 1.005464480874317,
+      "rotate_z": 90
+    },
+    "qi_moqing_axe": {
+      "center": [
+        0.5,
+        0.5775,
+        0.52684375
+      ],
+      "scale": 0.9956709956709956,
+      "rotate_z": 90
+    },
+    "qi_moqing_shovel": {
+      "center": [
+        0.5,
+        0.683,
+        0.5
+      ],
+      "scale": 0.8418740849194728,
+      "rotate_z": 90
+    },
+    "qi_moqing_hoe": {
+      "center": [
+        0.5,
+        0.5275000000000001,
+        0.66125
+      ],
+      "scale": 1.0900473933649286,
+      "rotate_z": 90
+    },
+    "qi_tingyu_sword": {
+      "center": [
+        0.5,
+        0.704000925,
+        0.5
+      ],
+      "scale": 0.8115748069254711,
+      "rotate_z": 90
+    },
+    "qi_tingyu_spear": {
+      "center": [
+        0.5,
+        0.2437499999999999,
+        0.5
+      ],
+      "scale": 0.4623115577889447,
+      "rotate_z": 90
+    },
+    "qi_tingyu_gauntlet": {
+      "center": [
+        0.4891518227510842,
+        0.22764990723133083,
+        0.6504258848525577
+      ],
+      "scale": 0.974896517786597,
+      "rotate_z": 90
+    },
+    "qi_tingyu_pickaxe": {
+      "center": [
+        0.5,
+        0.5265625,
+        0.5
+      ],
+      "scale": 0.9735449735449735,
+      "rotate_z": 90
+    },
+    "qi_tingyu_axe": {
+      "center": [
+        0.5,
+        0.5596875,
+        0.5467500000000001
+      ],
+      "scale": 1.0273590173087659,
+      "rotate_z": 90
+    },
+    "qi_tingyu_shovel": {
+      "center": [
+        0.5,
+        0.6789999999999999,
+        0.5
+      ],
+      "scale": 0.8468335787923417,
+      "rotate_z": 90
+    },
+    "qi_tingyu_hoe": {
+      "center": [
+        0.5,
+        0.52125,
+        0.67375
+      ],
+      "scale": 1.1031175059952039,
+      "rotate_z": 90
+    },
+    "qi_chixia_sword": {
+      "center": [
+        0.5,
+        0.7577207125000001,
+        0.5
+      ],
+      "scale": 0.7555556789264828,
+      "rotate_z": 90
+    },
+    "qi_chixia_spear": {
+      "center": [
+        0.5,
+        0.3031250000000001,
+        0.5
+      ],
+      "scale": 0.44124700239808146,
+      "rotate_z": 90
+    },
+    "qi_chixia_gauntlet": {
+      "center": [
+        0.4713292419910431,
+        0.17766866087913513,
+        0.5866504751982744
+      ],
+      "scale": 0.8938375202851674,
+      "rotate_z": 90
+    },
+    "qi_chixia_pickaxe": {
+      "center": [
+        0.5,
+        0.5421875,
+        0.5
+      ],
+      "scale": 1.0454545454545452,
+      "rotate_z": 90
+    },
+    "qi_chixia_axe": {
+      "center": [
+        0.5,
+        0.586875,
+        0.5524374999999999
+      ],
+      "scale": 0.9797657082002128,
+      "rotate_z": 90
+    },
+    "qi_chixia_shovel": {
+      "center": [
+        0.5,
+        0.690875,
+        0.5
+      ],
+      "scale": 0.83227790844943,
+      "rotate_z": 90
+    },
+    "qi_chixia_hoe": {
+      "center": [
+        0.5,
+        0.5368750000000001,
+        0.676875
+      ],
+      "scale": 1.0710128055878927,
+      "rotate_z": 90
+    },
+    "zhuji_yuheng_yizhuang_sword": {
+      "center": [
+        0.5,
+        0.8051205250000001,
+        0.5
+      ],
+      "scale": 0.7121806013213301,
+      "rotate_z": 90
+    },
+    "zhuji_yuheng_yizhuang_spear": {
+      "center": [
+        0.5,
+        0.3812500000000003,
+        0.5
+      ],
+      "scale": 0.41628959276018085,
+      "rotate_z": 90
+    },
+    "zhuji_yuheng_yizhuang_gauntlet": {
+      "center": [
+        0.48881355953940975,
+        0.13169677674770353,
+        0.6507521751675336
+      ],
+      "scale": 0.8384865994712691,
+      "rotate_z": 90
+    },
+    "zhuji_yuheng_yizhuang_pickaxe": {
+      "center": [
+        0.5,
+        0.5703125,
+        0.5
+      ],
+      "scale": 0.9387755102040815,
+      "rotate_z": 90
+    },
+    "zhuji_yuheng_yizhuang_axe": {
+      "center": [
+        0.5,
+        0.6034375000000001,
+        0.524
+      ],
+      "scale": 0.9528741584671153,
+      "rotate_z": 90
+    },
+    "zhuji_yuheng_yizhuang_shovel": {
+      "center": [
+        0.5,
+        0.7264999999999999,
+        0.5
+      ],
+      "scale": 0.791465932553338,
+      "rotate_z": 90
+    },
+    "zhuji_yuheng_yizhuang_hoe": {
+      "center": [
+        0.5,
+        0.5650000000000001,
+        0.69875
+      ],
+      "scale": 1.0176991150442476,
+      "rotate_z": 90
+    },
+    "zhuji_wuyao_yeque_sword": {
+      "center": [
+        0.5,
+        0.8335604125000001,
+        0.5
+      ],
+      "scale": 0.688466437567985,
+      "rotate_z": 90
+    },
+    "zhuji_wuyao_yeque_spear": {
+      "center": [
+        0.5,
+        0.4125000000000001,
+        0.5
+      ],
+      "scale": 0.4070796460176991,
+      "rotate_z": 90
+    },
+    "zhuji_wuyao_yeque_gauntlet": {
+      "center": [
+        0.4713292419910431,
+        0.17766866087913513,
+        0.5935886102298671
+      ],
+      "scale": 0.8938375202851674,
+      "rotate_z": 90
+    },
+    "zhuji_wuyao_yeque_pickaxe": {
+      "center": [
+        0.5,
+        0.5765625,
+        0.5
+      ],
+      "scale": 0.9019607843137255,
+      "rotate_z": 90
+    },
+    "zhuji_wuyao_yeque_axe": {
+      "center": [
+        0.5,
+        0.62125,
+        0.5695000000000001
+      ],
+      "scale": 0.9255533199195171,
+      "rotate_z": 90
+    },
+    "zhuji_wuyao_yeque_shovel": {
+      "center": [
+        0.5,
+        0.7286250000000001,
+        0.5
+      ],
+      "scale": 0.789157659975982,
+      "rotate_z": 90
+    },
+    "zhuji_wuyao_yeque_hoe": {
+      "center": [
+        0.5,
+        0.57125,
+        0.689375
+      ],
+      "scale": 1.0065645514223194,
+      "rotate_z": 90
+    },
+    "jindan_taiyin_sword": {
+      "center": [
+        0.5,
+        0.909375,
+        0.5
+      ],
+      "scale": 0.6323024054982818,
+      "rotate_z": 90
+    },
+    "jindan_taiyin_spear": {
+      "center": [
+        0.5,
+        0.4937499999999999,
+        0.5
+      ],
+      "scale": 0.38493723849372385,
+      "rotate_z": 90
+    },
+    "jindan_taiyin_gauntlet": {
+      "center": [
+        0.4951025376731845,
+        0.04408739674091333,
+        0.6612081526002103
+      ],
+      "scale": 0.7435004807480255,
+      "rotate_z": 90
+    },
+    "jindan_taiyin_pickaxe": {
+      "center": [
+        0.5,
+        0.5703125,
+        0.49999999999999994
+      ],
+      "scale": 0.8846153846153847,
+      "rotate_z": 90
+    },
+    "jindan_taiyin_axe": {
+      "center": [
+        0.5,
+        0.6153125,
+        0.5751875
+      ],
+      "scale": 0.9344845099035042,
+      "rotate_z": 90
+    },
+    "jindan_taiyin_shovel": {
+      "center": [
+        0.5,
+        0.72575,
+        0.497125
+      ],
+      "scale": 0.792283844299001,
+      "rotate_z": 90
+    },
+    "jindan_taiyin_hoe": {
+      "center": [
+        0.5,
+        0.5650000000000001,
+        0.7175
+      ],
+      "scale": 1.0176991150442476,
+      "rotate_z": 90
+    },
+    "jindan_zixiao_sword": {
+      "center": [
+        0.5,
+        0.940625,
+        0.5
+      ],
+      "scale": 0.6112956810631228,
+      "rotate_z": 90
+    },
+    "jindan_zixiao_spear": {
+      "center": [
+        0.5,
+        0.5375000000000003,
+        0.5
+      ],
+      "scale": 0.37398373983739824,
+      "rotate_z": 90
+    },
+    "jindan_zixiao_gauntlet": {
+      "center": [
+        0.41708302483939463,
+        0.42500913572271654,
+        0.670921883113083
+      ],
+      "scale": 0.873182166259794,
+      "rotate_z": 90
+    },
+    "jindan_zixiao_pickaxe": {
+      "center": [
+        0.5,
+        0.5859375,
+        0.49999999999999994
+      ],
+      "scale": 0.863849765258216,
+      "rotate_z": 90
+    },
+    "jindan_zixiao_axe": {
+      "center": [
+        0.5,
+        0.630625,
+        0.5524374999999999
+      ],
+      "scale": 0.9117938553022794,
+      "rotate_z": 90
+    },
+    "jindan_zixiao_shovel": {
+      "center": [
+        0.5,
+        0.7398750000000001,
+        0.5
+      ],
+      "scale": 0.7771583037675281,
+      "rotate_z": 90
+    },
+    "jindan_zixiao_hoe": {
+      "center": [
+        0.5,
+        0.5806250000000001,
+        0.705
+      ],
+      "scale": 0.9903121636167921,
+      "rotate_z": 90
+    },
+    "yuanying_xinghe_sword": {
+      "center": [
+        0.5,
+        1.021875,
+        0.5
+      ],
+      "scale": 0.5626911314984708,
+      "rotate_z": 90
+    },
+    "yuanying_xinghe_spear": {
+      "center": [
+        0.5,
+        0.6531250000000002,
+        0.5
+      ],
+      "scale": 0.3478260869565217,
+      "rotate_z": 90
+    },
+    "yuanying_xinghe_gauntlet": {
+      "center": [
+        0.4908753202510683,
+        0.0023686443567275672,
+        0.668671600264432
+      ],
+      "scale": 0.7054457758501834,
+      "rotate_z": 90
+    },
+    "yuanying_xinghe_pickaxe": {
+      "center": [
+        0.5,
+        0.6046875,
+        0.5
+      ],
+      "scale": 0.897560975609756,
+      "rotate_z": 90
+    },
+    "yuanying_xinghe_axe": {
+      "center": [
+        0.5,
+        0.649375,
+        0.55528125
+      ],
+      "scale": 0.8854667949951875,
+      "rotate_z": 90
+    },
+    "yuanying_xinghe_shovel": {
+      "center": [
+        0.5,
+        0.7590000000000001,
+        0.5
+      ],
+      "scale": 0.7575757575757573,
+      "rotate_z": 90
+    },
+    "yuanying_xinghe_hoe": {
+      "center": [
+        0.5,
+        0.5993750000000001,
+        0.71125
+      ],
+      "scale": 0.9593326381647547,
+      "rotate_z": 90
+    },
+    "yuanying_jiuse_sword": {
+      "center": [
+        0.5,
+        0.9937500000000001,
+        0.5
+      ],
+      "scale": 0.5786163522012577,
+      "rotate_z": 90
+    },
+    "yuanying_jiuse_spear": {
+      "center": [
+        0.5,
+        0.66875,
+        0.5
+      ],
+      "scale": 0.3445692883895131,
+      "rotate_z": 90
+    },
+    "yuanying_jiuse_gauntlet": {
+      "center": [
+        0.4790885175808404,
+        0.10249365007877353,
+        0.6809329785699392
+      ],
+      "scale": 0.8042380448790883,
+      "rotate_z": 90
+    },
+    "yuanying_jiuse_pickaxe": {
+      "center": [
+        0.5,
+        0.6015625,
+        0.49999999999999994
+      ],
+      "scale": 0.8440366972477065,
+      "rotate_z": 90
+    },
+    "yuanying_jiuse_axe": {
+      "center": [
+        0.5,
+        0.64625,
+        0.562390625
+      ],
+      "scale": 0.8897485493230174,
+      "rotate_z": 90
+    },
+    "yuanying_jiuse_shovel": {
+      "center": [
+        0.5,
+        0.75925,
+        0.5
+      ],
+      "scale": 0.757326308857425,
+      "rotate_z": 90
+    },
+    "yuanying_jiuse_hoe": {
+      "center": [
+        0.5,
+        0.5962500000000001,
+        0.720625
+      ],
+      "scale": 0.9643605870020963,
+      "rotate_z": 90
+    },
+    "yuanying_qingdi_sword": {
+      "center": [
+        0.5,
+        0.9750000000000001,
+        0.5
+      ],
+      "scale": 0.5897435897435896,
+      "rotate_z": 90
+    },
+    "yuanying_qingdi_spear": {
+      "center": [
+        0.5,
+        0.628125,
+        0.5
+      ],
+      "scale": 0.3531669865642994,
+      "rotate_z": 90
+    },
+    "yuanying_qingdi_gauntlet": {
+      "center": [
+        0.4713292419910431,
+        0.07498116272687905,
+        0.5886049151381592
+      ],
+      "scale": 0.7707969594503117,
+      "rotate_z": 90
+    },
+    "yuanying_qingdi_pickaxe": {
+      "center": [
+        0.5,
+        0.6171875,
+        0.5
+      ],
+      "scale": 0.8888888888888887,
+      "rotate_z": 90
+    },
+    "yuanying_qingdi_axe": {
+      "center": [
+        0.5,
+        0.6621875,
+        0.579453125
+      ],
+      "scale": 0.8683341198678621,
+      "rotate_z": 90
+    },
+    "yuanying_qingdi_shovel": {
+      "center": [
+        0.5,
+        0.7741250000000001,
+        0.497
+      ],
+      "scale": 0.7427740997900855,
+      "rotate_z": 90
+    },
+    "yuanying_qingdi_hoe": {
+      "center": [
+        0.5,
+        0.6118750000000001,
+        0.714375
+      ],
+      "scale": 0.9397344228804901,
+      "rotate_z": 90
+    },
+    "huashen_taixu_sword": {
+      "center": [
+        0.5,
+        1.0875,
+        0.5
+      ],
+      "scale": 0.5287356321839081,
+      "rotate_z": 90
+    },
+    "huashen_taixu_spear": {
+      "center": [
+        0.5,
+        0.7937500000000002,
+        0.5
+      ],
+      "scale": 0.3205574912891985,
+      "rotate_z": 90
+    },
+    "huashen_taixu_gauntlet": {
+      "center": [
+        0.4970026757911421,
+        0.027399895787239115,
+        0.6942605636846209
+      ],
+      "scale": 0.7277963258135435,
+      "rotate_z": 90
+    },
+    "huashen_taixu_pickaxe": {
+      "center": [
+        0.5,
+        0.6421875,
+        0.49999999999999994
+      ],
+      "scale": 0.8070175438596492,
+      "rotate_z": 90
+    },
+    "huashen_taixu_axe": {
+      "center": [
+        0.5,
+        0.686875,
+        0.5837187500000001
+      ],
+      "scale": 0.8371246587807096,
+      "rotate_z": 90
+    },
+    "huashen_taixu_shovel": {
+      "center": [
+        0.5,
+        0.802875,
+        0.5
+      ],
+      "scale": 0.7161762416316363,
+      "rotate_z": 90
+    },
+    "huashen_taixu_hoe": {
+      "center": [
+        0.5,
+        0.6368750000000001,
+        0.74875
+      ],
+      "scale": 0.9028459273797839,
+      "rotate_z": 90
+    },
+    "huashen_xuanji_sword": {
+      "center": [
+        0.5,
+        1.05,
+        0.5
+      ],
+      "scale": 0.5476190476190476,
+      "rotate_z": 90
+    },
+    "huashen_xuanji_spear": {
+      "center": [
+        0.5,
+        0.746875,
+        0.5
+      ],
+      "scale": 0.3291592128801431,
+      "rotate_z": 90
+    },
+    "huashen_xuanji_gauntlet": {
+      "center": [
+        0.41813409279716285,
+        0.3607716563785405,
+        0.7249707168745431
+      ],
+      "scale": 1.0735910125378056,
+      "rotate_z": 90
+    },
+    "huashen_xuanji_pickaxe": {
+      "center": [
+        0.5,
+        0.6359375,
+        0.49999999999999994
+      ],
+      "scale": 0.7896995708154507,
+      "rotate_z": 90
+    },
+    "huashen_xuanji_axe": {
+      "center": [
+        0.5,
+        0.6690625000000001,
+        0.59509375
+      ],
+      "scale": 0.8594114899579633,
+      "rotate_z": 90
+    },
+    "huashen_xuanji_shovel": {
+      "center": [
+        0.5,
+        0.7985000000000001,
+        0.5
+      ],
+      "scale": 0.7201001878522227,
+      "rotate_z": 90
+    },
+    "huashen_xuanji_hoe": {
+      "center": [
+        0.5,
+        0.6306250000000001,
+        0.745625
+      ],
+      "scale": 0.9117938553022793,
+      "rotate_z": 90
+    },
+    "huashen_dari_sword": {
+      "center": [
+        0.5,
+        1.09375,
+        0.5
+      ],
+      "scale": 0.5257142857142857,
+      "rotate_z": 90
+    },
+    "huashen_dari_spear": {
+      "center": [
+        0.5,
+        0.809375,
+        0.5
+      ],
+      "scale": 0.3177892918825561,
+      "rotate_z": 90
+    },
+    "huashen_dari_gauntlet": {
+      "center": [
+        0.4100522026123623,
+        0.37417304561738707,
+        0.6998100528821392
+      ],
+      "scale": 0.787734927074277,
+      "rotate_z": 90
+    },
+    "huashen_dari_pickaxe": {
+      "center": [
+        0.5,
+        0.640625,
+        0.5
+      ],
+      "scale": 0.8141592920353982,
+      "rotate_z": 90
+    },
+    "huashen_dari_axe": {
+      "center": [
+        0.5,
+        0.685625,
+        0.58940625
+      ],
+      "scale": 0.8386508659981767,
+      "rotate_z": 90
+    },
+    "huashen_dari_shovel": {
+      "center": [
+        0.5,
+        0.8005625000000001,
+        0.49675
+      ],
+      "scale": 0.718244983995628,
+      "rotate_z": 90
+    },
+    "huashen_dari_hoe": {
+      "center": [
+        0.5,
+        0.6353125000000001,
+        0.7440625
+      ],
+      "scale": 0.9050664043285783,
+      "rotate_z": 90
     }
   }
 }

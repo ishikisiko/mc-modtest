@@ -1,0 +1,72 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/yuanying_jiuse_sword",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    2.9309400000000005,
+    8
+  ],
+  "handle": {
+    "y": [
+      0.85,
+      9.169800000000002
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      9.169800000000002,
+      9.769800000000002
+    ],
+    "half_width": 3.5749999999999993,
+    "half_thickness": 1.1843699999999995
+  },
+  "butt": {
+    "y": [
+      0.0,
+      0.85
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 3.5749999999999993,
+    "half_thickness": 1.1843699999999995,
+    "ridge_half_thickness": 1.1843699999999995,
+    "taper_start_y": 26.953356
+  },
+  "head_base": [
+    8,
+    9.769800000000002,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    31.800000000000004,
+    8.0
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    0.0,
+    31.800000000000004
+  ]
+}

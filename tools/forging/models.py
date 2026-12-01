@@ -41,7 +41,14 @@ class Catalogue:
  def __init__(self,root=ROOT):
   self.root=Path(root);self.config=read(self.root/'equipment/workshop/stages.json');self.authored=read(self.root/'equipment/workshop/tools.json')
   self.sources={};self.heads={};self.kinds={};self.displays={};self.names={};self.material_outputs={}
-  self.series=set();self._tools();self._weapons();self._armor();self._flying_sword();self._series()
+  self.series=set();self._tools();self._weapons();self._armor();self._flying_sword();self._series();self._immortal()
+ def _immortal(self):
+  from tools.immortal_implements import assets
+  self.immortal,textures=assets.models(self.root)
+  self.material_outputs.update(textures)
+  for rid,(spec,faces,heads,display,_) in self.immortal.items():
+   self.sources[rid]=faces;self.heads[rid]=heads;self.kinds[rid]=spec['kind']
+   self.names[rid]=spec['name'];self.displays[rid]=display;self.series.add(rid)
  def _tools(self):
   self.tools=ToolModels(self.root,self.authored,self.config['states'],palette_texture)
   self.material_outputs.update(self.tools.textures)
@@ -131,13 +138,18 @@ class Catalogue:
  def outputs(self):
   base=self.root/'src/main/resources';out={};atlas=set()
   out.update({base/path:data for path,data in self.tools.textures.items()})
+  from tools.immortal_implements import assets
+  for path,data in self.material_outputs.items():
+   if path.startswith('assets/yuanxian/textures/'+assets.TEXTURE):out[base/path]=data
+  out.update({base/path:data for path,data in assets.combat(self.root,self.immortal).items()})
   for name,colors in self.authored['palette'].items():out[base/f'assets/yuanxian/textures/equipment/forging/{name}.png']=palette_texture(name,colors)
   def emit(faces,ref,path,rid,stage,display=None,bench=False,hot=False):
    atlas.update(f['texture'] for f in faces if not f['texture'].split(':',1)[1].startswith(('item/','block/')))
    if rid in self.tools.models:
     assets,model=self.tools.export(faces,rid,stage,bench,hot,display)
    else:
-    assets,model=mesh.obj_assets(faces,ref,display)
+    assets,model=mesh.obj_assets(faces,ref,display,compact=rid in self.immortal)
+   if rid in self.immortal:model['render_type']='minecraft:cutout'
    for name,data in assets.items():
     if out.setdefault(base/name,data)!=data:raise ValueError(f'Conflicting OBJ assets: {name}')
    out[base/path]=encoded(model)
@@ -147,7 +159,7 @@ class Catalogue:
     if stage<5:
      sid=self.config['states'][stage]['id'];name=f'workpiece_{rid}_{sid}'
      emit(fs,'yuanxian:equipment/forging/'+name,f'assets/yuanxian/models/item/{name}.json',rid,stage,mesh.item_display(fs,armor=self.armor(rid)))
-    elif rid in self.tools.models:
+    elif rid in self.tools.models or rid in self.immortal:
      emit(fs,'yuanxian:equipment/forging/'+rid,f'assets/yuanxian/models/item/{rid}.json',rid,stage,self.displays[rid])
     for hot in ([False,True] if stage in (0,1,5) else [False]):
      model_key=self.tools.models[rid][3] if rid in self.tools.models else rid if rid in self.series else kind

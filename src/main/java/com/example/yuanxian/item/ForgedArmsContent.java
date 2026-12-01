@@ -1,5 +1,6 @@
 package com.example.yuanxian.item;
 
+import com.example.yuanxian.forging.ForgedMaterialTier;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -9,7 +10,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -26,11 +29,16 @@ final class ForgedArmsContent {
             for (var entry : entries) {
                 var data = entry.getAsJsonObject();
                 String id = data.get("id").getAsString();
-                Tiers tier = Tiers.valueOf(data.get("item_tier").getAsString().toUpperCase(Locale.ROOT));
+                Tiers vanilla = Tiers.valueOf(data.get("item_tier").getAsString().toUpperCase(Locale.ROOT));
+                Tier tier = data.has("ingot")
+                        ? new ForgedMaterialTier(vanilla, vanilla.getSpeed(), data.get("durability").getAsInt(),
+                                ResourceLocation.parse(data.get("ingot").getAsString()))
+                        : vanilla;
                 int attack = data.get("attack").getAsInt();
                 float speed = switch (data.get("family").getAsString()) {
                     case "sword" -> -2.4F;
                     case "spear" -> -2.8F;
+                    case "fist" -> -2.0F;
                     default -> throw new IllegalArgumentException("Unknown forged weapon family: " + id);
                 };
                 items.add(registry.registerItem(id,

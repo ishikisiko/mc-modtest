@@ -34,5 +34,317 @@
     "family": "spear",
     "item_tier": "netherite",
     "attack": 4
+  },
+  {
+    "id": "qi_moqing_sword",
+    "family": "sword",
+    "item_tier": "iron",
+    "attack": 3,
+    "ingot": "yuanxian:qi_moqing_ingot",
+    "durability": 250
+  },
+  {
+    "id": "qi_moqing_spear",
+    "family": "spear",
+    "item_tier": "iron",
+    "attack": 3,
+    "ingot": "yuanxian:qi_moqing_ingot",
+    "durability": 250
+  },
+  {
+    "id": "qi_moqing_gauntlet",
+    "family": "fist",
+    "item_tier": "iron",
+    "attack": 2,
+    "ingot": "yuanxian:qi_moqing_ingot",
+    "durability": 250
+  },
+  {
+    "id": "qi_tingyu_sword",
+    "family": "sword",
+    "item_tier": "iron",
+    "attack": 3,
+    "ingot": "yuanxian:qi_tingyu_ingot",
+    "durability": 250
+  },
+  {
+    "id": "qi_tingyu_spear",
+    "family": "spear",
+    "item_tier": "iron",
+    "attack": 3,
+    "ingot": "yuanxian:qi_tingyu_ingot",
+    "durability": 250
+  },
+  {
+    "id": "qi_tingyu_gauntlet",
+    "family": "fist",
+    "item_tier": "iron",
+    "attack": 2,
+    "ingot": "yuanxian:qi_tingyu_ingot",
+    "durability": 250
+  },
+  {
+    "id": "qi_chixia_sword",
+    "family": "sword",
+    "item_tier": "iron",
+    "attack": 3,
+    "ingot": "yuanxian:qi_chixia_ingot",
+    "durability": 250
+  },
+  {
+    "id": "qi_chixia_spear",
+    "family": "spear",
+    "item_tier": "iron",
+    "attack": 3,
+    "ingot": "yuanxian:qi_chixia_ingot",
+    "durability": 250
+  },
+  {
+    "id": "qi_chixia_gauntlet",
+    "family": "fist",
+    "item_tier": "iron",
+    "attack": 2,
+    "ingot": "yuanxian:qi_chixia_ingot",
+    "durability": 250
+  },
+  {
+    "id": "zhuji_yuheng_yizhuang_sword",
+    "family": "sword",
+    "item_tier": "diamond",
+    "attack": 5,
+    "ingot": "yuanxian:zhuji_yuheng_yizhuang_ingot",
+    "durability": 1561
+  },
+  {
+    "id": "zhuji_yuheng_yizhuang_spear",
+    "family": "spear",
+    "item_tier": "diamond",
+    "attack": 5,
+    "ingot": "yuanxian:zhuji_yuheng_yizhuang_ingot",
+    "durability": 1561
+  },
+  {
+    "id": "zhuji_yuheng_yizhuang_gauntlet",
+    "family": "fist",
+    "item_tier": "diamond",
+    "attack": 4,
+    "ingot": "yuanxian:zhuji_yuheng_yizhuang_ingot",
+    "durability": 1561
+  },
+  {
+    "id": "zhuji_wuyao_yeque_sword",
+    "family": "sword",
+    "item_tier": "diamond",
+    "attack": 5,
+    "ingot": "yuanxian:zhuji_wuyao_yeque_ingot",
+    "durability": 1561
+  },
+  {
+    "id": "zhuji_wuyao_yeque_spear",
+    "family": "spear",
+    "item_tier": "diamond",
+    "attack": 5,
+    "ingot": "yuanxian:zhuji_wuyao_yeque_ingot",
+    "durability": 1561
+  },
+  {
+    "id": "zhuji_wuyao_yeque_gauntlet",
+    "family": "fist",
+    "item_tier": "diamond",
+    "attack": 4,
+    "ingot": "yuanxian:zhuji_wuyao_yeque_ingot",
+    "durability": 1561
+  },
+  {
+    "id": "jindan_taiyin_sword",
+    "family": "sword",
+    "item_tier": "netherite",
+    "attack": 6,
+    "ingot": "yuanxian:jindan_taiyin_ingot",
+    "durability": 2031
+  },
+  {
+    "id": "jindan_taiyin_spear",
+    "family": "spear",
+    "item_tier": "netherite",
+    "attack": 6,
+    "ingot": "yuanxian:jindan_taiyin_ingot",
+    "durability": 2031
+  },
+  {
+    "id": "jindan_taiyin_gauntlet",
+    "family": "fist",
+    "item_tier": "netherite",
+    "attack": 5,
+    "ingot": "yuanxian:jindan_taiyin_ingot",
+    "durability": 2031
+  },
+  {
+    "id": "jindan_zixiao_sword",
+    "family": "sword",
+    "item_tier": "netherite",
+    "attack": 6,
+    "ingot": "yuanxian:jindan_zixiao_ingot",
+    "durability": 2031
+  },
+  {
+    "id": "jindan_zixiao_spear",
+    "family": "spear",
+    "item_tier": "netherite",
+    "attack": 6,
+    "ingot": "yuanxian:jindan_zixiao_ingot",
+    "durability": 2031
+  },
+  {
+    "id": "jindan_zixiao_gauntlet",
+    "family": "fist",
+    "item_tier": "netherite",
+    "attack": 5,
+    "ingot": "yuanxian:jindan_zixiao_ingot",
+    "durability": 2031
+  },
+  {
+    "id": "yuanying_xinghe_sword",
+    "family": "sword",
+    "item_tier": "netherite",
+    "attack": 8,
+    "ingot": "yuanxian:yuanying_xinghe_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "yuanying_xinghe_spear",
+    "family": "spear",
+    "item_tier": "netherite",
+    "attack": 8,
+    "ingot": "yuanxian:yuanying_xinghe_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "yuanying_xinghe_gauntlet",
+    "family": "fist",
+    "item_tier": "netherite",
+    "attack": 7,
+    "ingot": "yuanxian:yuanying_xinghe_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "yuanying_jiuse_sword",
+    "family": "sword",
+    "item_tier": "netherite",
+    "attack": 8,
+    "ingot": "yuanxian:yuanying_jiuse_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "yuanying_jiuse_spear",
+    "family": "spear",
+    "item_tier": "netherite",
+    "attack": 8,
+    "ingot": "yuanxian:yuanying_jiuse_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "yuanying_jiuse_gauntlet",
+    "family": "fist",
+    "item_tier": "netherite",
+    "attack": 7,
+    "ingot": "yuanxian:yuanying_jiuse_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "yuanying_qingdi_sword",
+    "family": "sword",
+    "item_tier": "netherite",
+    "attack": 8,
+    "ingot": "yuanxian:yuanying_qingdi_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "yuanying_qingdi_spear",
+    "family": "spear",
+    "item_tier": "netherite",
+    "attack": 8,
+    "ingot": "yuanxian:yuanying_qingdi_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "yuanying_qingdi_gauntlet",
+    "family": "fist",
+    "item_tier": "netherite",
+    "attack": 7,
+    "ingot": "yuanxian:yuanying_qingdi_ingot",
+    "durability": 2600
+  },
+  {
+    "id": "huashen_taixu_sword",
+    "family": "sword",
+    "item_tier": "netherite",
+    "attack": 10,
+    "ingot": "yuanxian:huashen_taixu_ingot",
+    "durability": 3400
+  },
+  {
+    "id": "huashen_taixu_spear",
+    "family": "spear",
+    "item_tier": "netherite",
+    "attack": 10,
+    "ingot": "yuanxian:huashen_taixu_ingot",
+    "durability": 3400
+  },
+  {
+    "id": "huashen_taixu_gauntlet",
+    "family": "fist",
+    "item_tier": "netherite",
+    "attack": 9,
+    "ingot": "yuanxian:huashen_taixu_ingot",
+    "durability": 3400
+  },
+  {
+    "id": "huashen_xuanji_sword",
+    "family": "sword",
+    "item_tier": "netherite",
+    "attack": 10,
+    "ingot": "yuanxian:huashen_xuanji_ingot",
+    "durability": 3400
+  },
+  {
+    "id": "huashen_xuanji_spear",
+    "family": "spear",
+    "item_tier": "netherite",
+    "attack": 10,
+    "ingot": "yuanxian:huashen_xuanji_ingot",
+    "durability": 3400
+  },
+  {
+    "id": "huashen_xuanji_gauntlet",
+    "family": "fist",
+    "item_tier": "netherite",
+    "attack": 9,
+    "ingot": "yuanxian:huashen_xuanji_ingot",
+    "durability": 3400
+  },
+  {
+    "id": "huashen_dari_sword",
+    "family": "sword",
+    "item_tier": "netherite",
+    "attack": 10,
+    "ingot": "yuanxian:huashen_dari_ingot",
+    "durability": 3400
+  },
+  {
+    "id": "huashen_dari_spear",
+    "family": "spear",
+    "item_tier": "netherite",
+    "attack": 10,
+    "ingot": "yuanxian:huashen_dari_ingot",
+    "durability": 3400
+  },
+  {
+    "id": "huashen_dari_gauntlet",
+    "family": "fist",
+    "item_tier": "netherite",
+    "attack": 9,
+    "ingot": "yuanxian:huashen_dari_ingot",
+    "durability": 3400
   }
 ]

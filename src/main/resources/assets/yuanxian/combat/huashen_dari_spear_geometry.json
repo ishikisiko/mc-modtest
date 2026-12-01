@@ -1,0 +1,89 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/huashen_dari_spear",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    7.688000000000002,
+    8
+  ],
+  "handle": {
+    "y": [
+      -14.5,
+      26.33
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      26.33,
+      26.93
+    ],
+    "half_width": 3.4048,
+    "half_thickness": 1.00061408
+  },
+  "butt": {
+    "y": [
+      -16.0,
+      -14.5
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 3.4048,
+    "half_thickness": 0.8946199999999997,
+    "ridge_half_thickness": 0.8946199999999997,
+    "taper_start_y": 38.6066
+  },
+  "head_base": [
+    8,
+    26.93,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    41.9,
+    8.114
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    -16.0,
+    41.9
+  ],
+  "off_hand_grip_center": [
+    8,
+    19.688000000000002,
+    8
+  ],
+  "trail": {
+    "base": [
+      8,
+      26.33,
+      8
+    ],
+    "tip": [
+      8.0,
+      41.9,
+      8.114
+    ]
+  }
+}

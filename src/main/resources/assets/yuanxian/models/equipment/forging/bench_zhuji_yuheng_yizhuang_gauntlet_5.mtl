@@ -1,0 +1,47 @@
+newmtl m0
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/zhuji_yuheng_yizhuang/1
+
+newmtl m1
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/zhuji_yuheng_yizhuang/5
+
+newmtl m2
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/zhuji_yuheng_yizhuang/0
+
+newmtl m3
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/zhuji_yuheng_yizhuang/7
+
+newmtl m4
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/zhuji_yuheng_yizhuang/2
+
+newmtl m5
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/zhuji_yuheng_yizhuang/3
+
+newmtl m6
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/zhuji_yuheng_yizhuang/6
+
+newmtl m7
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/zhuji_yuheng_yizhuang/4

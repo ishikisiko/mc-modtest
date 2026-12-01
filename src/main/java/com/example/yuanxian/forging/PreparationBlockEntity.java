@@ -31,7 +31,7 @@ public final class PreparationBlockEntity extends FoundryBlockEntity {
         if(piece.stage()<2){rules.fuel_cost().forEach((key,n)->add(costs,key,n));add(costs,"minecraft:water_bucket",1);}
         if(piece.stage()<3)rules.fuel_cost().forEach((key,n)->add(costs,key,n));
         if(piece.stage()<4)rules.grind_cost().forEach((key,n)->add(costs,key,n));
-        if(craft.armor())add(costs,FoundryRules.get().assembly().armor_material(),1);else add(costs,"minecraft:stick",2);
+        if(craft.usesLining())add(costs,FoundryRules.get().assembly().armor_material(),1);else add(costs,"minecraft:stick",2);
         return Collections.unmodifiableMap(costs);
     }
     public static ItemStack standard(ItemStack input,int quality){

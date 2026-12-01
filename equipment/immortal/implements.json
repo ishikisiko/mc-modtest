@@ -1,0 +1,18 @@
+{
+  "ranks": [
+    {"tier": "iron", "durability": 250, "tool_speed": 6, "attack": 3, "spirit": 2, "forming": 420},
+    {"tier": "diamond", "durability": 1561, "tool_speed": 7, "attack": 5, "spirit": 2, "forming": 510},
+    {"tier": "netherite", "durability": 2031, "tool_speed": 8.5, "attack": 6, "spirit": 3, "forming": 620},
+    {"tier": "netherite", "durability": 2600, "tool_speed": 10, "attack": 8, "spirit": 4, "forming": 740},
+    {"tier": "netherite", "durability": 3400, "tool_speed": 12, "attack": 10, "spirit": 5, "forming": 880}
+  ],
+  "forms": {
+    "sword": {"ingots": 4, "forming_offset": 0},
+    "spear": {"ingots": 4, "forming_offset": 20},
+    "gauntlet": {"ingots": 4, "forming_offset": 0},
+    "pickaxe": {"ingots": 3, "forming_offset": -30},
+    "axe": {"ingots": 3, "forming_offset": -30},
+    "shovel": {"ingots": 1, "forming_offset": -60},
+    "hoe": {"ingots": 2, "forming_offset": -50}
+  }
+}

@@ -106,19 +106,34 @@ def item_display(faces,armor=False,grip=None,root=None,slot=None,gui_rotation=No
  return {'gui':gui,'ground':ground,'fixed':fixed,'head':fixed,'thirdperson_righthand':third,'thirdperson_lefthand':left(third),
          'firstperson_righthand':first,'firstperson_lefthand':left(first)}
 
-def obj_assets(faces,resource,display=None):
+def obj_assets(faces,resource,display=None,*,compact=False):
  """Return relative assets paths. v uses block units; vt is Minecraft's top-down 0..1 UV."""
  name=resource.split(':',1)[1];namespace=resource.split(':',1)[0]
  textures=list(dict.fromkeys(f['texture'] for f in faces));materials={t:'m'+str(i) for i,t in enumerate(textures)}
  lines=['# Authored equipment mesh; generated, do not edit.',f'mtllib {namespace}:models/{name}.mtl','g geometry'];n=0
+ tables=[{}, {}, {}]
+ last=None
  for index,f in enumerate(faces):
   if any(not math.isfinite(c) for p in f['points'] for c in p):raise ValueError('Nonfinite mesh')
   a,b,c=f['points'][:3];normal=g.normalize(g.cross([b[i]-a[i] for i in range(3)],[c[i]-a[i] for i in range(3)]))
-  lines.extend([f'# {f["part"]}',f'usemtl {materials[f["texture"]]}'])
+  identity=f['part'],f['texture']
+  if not compact or identity!=last:lines.extend([f'# {f["part"]}',f'usemtl {materials[f["texture"]]}'])
+  last=identity
+  if compact:
+   references=[]
+   for p,uv in zip(f['points'],f['uv'],strict=True):
+    entries=[tuple(c/16 for c in p),tuple(uv),tuple(normal)]
+    references.append('/'.join(str(table.setdefault(values,len(table)+1)) for table,values in zip(tables,entries)))
+   lines.append('f '+' '.join(references))
+   continue
   lines.extend('v '+' '.join(format(v/16,'.9g') for v in p) for p in f['points'])
   lines.extend('vt '+' '.join(format(v,'.9g') for v in uv) for uv in f['uv'])
   lines.extend(['vn '+' '.join(format(v,'.9g') for v in normal)]*4)
   lines.append('f '+' '.join(f'{n+i}/{n+i}/{n+i}' for i in range(1,5)));n+=4
+ if compact:
+  attributes=[name+' '+' '.join(format(v,'.9g') for v in values)
+              for name,table in zip(('v','vt','vn'),tables) for values in table]
+  lines[3:3]=attributes
  mtl='\n'.join(f'newmtl {materials[t]}\nKd 1 1 1\nKa 0 0 0\nd 1\nmap_Kd {t}\n' for t in textures)
  model={'loader':'neoforge:obj','model':f'{namespace}:models/{name}.obj','automatic_culling':False,'shade_quads':True,
         'flip_v':False,'emissive_ambient':False,'gui_light':'side','textures':{'particle':textures[0]}}

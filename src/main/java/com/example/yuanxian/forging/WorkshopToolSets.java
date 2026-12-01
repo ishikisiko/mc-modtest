@@ -10,29 +10,41 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Material variants use normal DiggerItems, including their original action hooks and quality. */
 public final class WorkshopToolSets {
     static final String RESOURCE = "data/yuanxian/forging/tool_sets.json";
+    private static final String IMMORTAL = "data/yuanxian/forging/implement_tools.json";
 
     private WorkshopToolSets() {}
 
-    record Material(String prefix, Tier tier) {}
+    record Material(String prefix, ForgedMaterialTier tier) {}
+
+    private static class Materials {
+        static final List<Material> AUTHORED = read(RESOURCE);
+        static final List<Material> IMPLEMENTS = read(IMMORTAL);
+    }
 
     static List<Material> materials() {
-        try (var stream = BuiltinResources.open(RESOURCE);
-             var reader = new InputStreamReader(Objects.requireNonNull(stream, "Missing forged tool sets"),
+        var both = new ArrayList<>(Materials.AUTHORED);
+        both.addAll(Materials.IMPLEMENTS);
+        return List.copyOf(both);
+    }
+
+    static boolean hasImplementMaterial(String id) {
+        return Materials.IMPLEMENTS.stream().anyMatch(material -> material.tier().ingot().toString().equals(id));
+    }
+
+    private static List<Material> read(String source) {
+        try (var stream = BuiltinResources.open(source);
+             var reader = new InputStreamReader(Objects.requireNonNull(stream, source),
                      StandardCharsets.UTF_8)) {
             var materials = new ArrayList<Material>();
             var prefixes = new HashSet<String>();
@@ -43,16 +55,14 @@ public final class WorkshopToolSets {
                     throw new IllegalArgumentException("Invalid forged tool prefix: " + prefix);
                 }
                 var vanilla = Tiers.valueOf(row.get("item_tier").getAsString().toUpperCase(Locale.ROOT));
-                var material = ResourceLocation.parse(row.get("ingot").getAsString());
-                float baseSpeed = row.get("base_speed").getAsFloat();
-                if (!Float.isFinite(baseSpeed) || baseSpeed <= 1) {
-                    throw new IllegalArgumentException("Invalid forged tool speed: " + prefix);
-                }
-                materials.add(new Material(prefix, new WorkshopTier(vanilla, baseSpeed, material)));
+                var ingot = ResourceLocation.parse(row.get("ingot").getAsString());
+                float speed = row.get("base_speed").getAsFloat();
+                int uses = row.has("durability") ? row.get("durability").getAsInt() : vanilla.getUses();
+                materials.add(new Material(prefix, new ForgedMaterialTier(vanilla, speed, uses, ingot)));
             }
             return List.copyOf(materials);
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to read forged tool sets", e);
+            throw new IllegalStateException("Failed to read forged tool sets " + source, e);
         }
     }
 
@@ -82,14 +92,4 @@ public final class WorkshopToolSets {
         };
     }
 
-    private record WorkshopTier(Tiers vanilla, float speed, ResourceLocation ingot) implements Tier {
-        @Override public int getUses() { return vanilla.getUses(); }
-        @Override public float getSpeed() { return speed; }
-        @Override public float getAttackDamageBonus() { return vanilla.getAttackDamageBonus(); }
-        @Override public TagKey<Block> getIncorrectBlocksForDrops() { return vanilla.getIncorrectBlocksForDrops(); }
-        @Override public int getEnchantmentValue() { return vanilla.getEnchantmentValue(); }
-        @Override public Ingredient getRepairIngredient() {
-            return Ingredient.of(BuiltInRegistries.ITEM.getOptional(ingot).orElseThrow());
-        }
-    }
 }

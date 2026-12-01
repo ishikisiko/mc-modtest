@@ -1,0 +1,72 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/huashen_taixu_sword",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    3.2108399999999997,
+    8
+  ],
+  "handle": {
+    "y": [
+      0.85,
+      10.1028
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      10.1028,
+      10.7028
+    ],
+    "half_width": 3.7895000000000003,
+    "half_thickness": 1.2100241999999999
+  },
+  "butt": {
+    "y": [
+      0.0,
+      0.85
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 3.7895000000000003,
+    "half_thickness": 1.2100241999999999,
+    "ridge_half_thickness": 1.2100241999999999,
+    "taper_start_y": 29.498616
+  },
+  "head_base": [
+    8,
+    10.7028,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    34.8,
+    8.0
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    0.0,
+    34.8
+  ]
+}

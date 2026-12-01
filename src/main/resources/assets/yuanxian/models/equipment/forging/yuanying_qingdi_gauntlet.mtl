@@ -1,0 +1,17 @@
+newmtl m0
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/yuanying_qingdi/0
+
+newmtl m1
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/yuanying_qingdi/2
+
+newmtl m2
+Kd 1 1 1
+Ka 0 0 0
+d 1
+map_Kd yuanxian:item/immortal_implements/fist/yuanying_qingdi/1

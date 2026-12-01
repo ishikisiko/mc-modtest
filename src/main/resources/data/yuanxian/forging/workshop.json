@@ -856,6 +856,825 @@
       "work_experience": 0,
       "forming_points": 400,
       "grade": 3
+    },
+    {
+      "recipe": "qi_moqing_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 420,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_moqing_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 440,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_moqing_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 420,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_moqing_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 390,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_moqing_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 390,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_moqing_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 360,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_moqing_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 370,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_tingyu_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 420,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_tingyu_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 440,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_tingyu_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 420,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_tingyu_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 390,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_tingyu_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 390,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_tingyu_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 360,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_tingyu_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 370,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_chixia_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 420,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_chixia_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 440,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_chixia_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 420,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_chixia_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 390,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_chixia_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 390,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_chixia_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 360,
+      "grade": 2
+    },
+    {
+      "recipe": "qi_chixia_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 370,
+      "grade": 2
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 510,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 530,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 510,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 480,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 480,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 450,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_yuheng_yizhuang_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 460,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 510,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 530,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 510,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 480,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 480,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 450,
+      "grade": 3
+    },
+    {
+      "recipe": "zhuji_wuyao_yeque_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 460,
+      "grade": 3
+    },
+    {
+      "recipe": "jindan_taiyin_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 620,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_taiyin_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 640,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_taiyin_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 620,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_taiyin_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 590,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_taiyin_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 590,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_taiyin_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 560,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_taiyin_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 570,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_zixiao_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 620,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_zixiao_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 640,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_zixiao_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 620,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_zixiao_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 590,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_zixiao_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 590,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_zixiao_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 560,
+      "grade": 4
+    },
+    {
+      "recipe": "jindan_zixiao_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 570,
+      "grade": 4
+    },
+    {
+      "recipe": "yuanying_xinghe_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 740,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_xinghe_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 760,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_xinghe_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 740,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_xinghe_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 710,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_xinghe_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 710,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_xinghe_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 680,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_xinghe_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 690,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_jiuse_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 740,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_jiuse_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 760,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_jiuse_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 740,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_jiuse_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 710,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_jiuse_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 710,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_jiuse_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 680,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_jiuse_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 690,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_qingdi_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 740,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_qingdi_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 760,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_qingdi_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 740,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_qingdi_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 710,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_qingdi_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 710,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_qingdi_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 680,
+      "grade": 5
+    },
+    {
+      "recipe": "yuanying_qingdi_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 690,
+      "grade": 5
+    },
+    {
+      "recipe": "huashen_taixu_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 880,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_taixu_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_taixu_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 880,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_taixu_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 850,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_taixu_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 850,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_taixu_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 820,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_taixu_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 830,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_xuanji_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 880,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_xuanji_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_xuanji_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 880,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_xuanji_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 850,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_xuanji_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 850,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_xuanji_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 820,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_xuanji_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 830,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_dari_sword",
+      "kind": "sword",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 880,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_dari_spear",
+      "kind": "spear",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 900,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_dari_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 880,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_dari_pickaxe",
+      "kind": "pickaxe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 850,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_dari_axe",
+      "kind": "axe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 850,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_dari_shovel",
+      "kind": "shovel",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 820,
+      "grade": 6
+    },
+    {
+      "recipe": "huashen_dari_hoe",
+      "kind": "hoe",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 830,
+      "grade": 6
     }
   ],
   "treatment_attack": 0.15,

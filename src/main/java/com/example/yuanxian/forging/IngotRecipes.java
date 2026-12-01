@@ -78,12 +78,14 @@ public final class IngotRecipes {
             for (var set : ImmortalEquipmentCatalogue.sets()) {
                 for (var armor : set.armor()) {
                     var forging = ForgingRules.get().forOutput(armor.id().toString()).orElseThrow();
-                    var realm = ResourceLocation.parse(forging.qualityTier());
-                    var minimum = Objects.requireNonNull(realmTiers.get(realm), "Missing armor furnace tier: " + realm);
-                    var costs = new JsonObject();
-                    costs.addProperty("minecraft:book", books);
-                    costs.addProperty(set.ingot().id().toString(), ingots);
-                    recipes.add(make(Operation.PATTERN, forging.pattern(), 1, realm, minimum, costs, outputs));
+                    recipes.add(pattern(forging, books, ingots, realmTiers, outputs));
+                }
+            }
+            for (var craft : WorkshopRules.get().crafts()) {
+                if (craft.armor() || !craft.requires_pattern()) continue;
+                var forging = ForgingRules.get().recipe(craft.recipe()).orElseThrow();
+                if (WorkshopToolSets.hasImplementMaterial(forging.infusionMaterial())) {
+                    recipes.add(pattern(forging, books, ingots, realmTiers, outputs));
                 }
             }
         } catch (Exception failure) {
@@ -96,6 +98,16 @@ public final class IngotRecipes {
                     Map.of(pair.block().toString(), 1)));
         }
         return new Recipes(List.copyOf(recipes), Map.copyOf(realmTiers));
+    }
+
+    private static Recipe pattern(ForgingRules.Recipe recipe, int books, int ingots,
+                                  Map<ResourceLocation, Tier> realmTiers, Set<ResourceLocation> outputs) {
+        var realm = ResourceLocation.parse(recipe.qualityTier());
+        var minimum = Objects.requireNonNull(realmTiers.get(realm), "Missing pattern furnace tier: " + realm);
+        var costs = new JsonObject();
+        costs.addProperty("minecraft:book", books);
+        costs.addProperty(recipe.infusionMaterial(), ingots);
+        return make(Operation.PATTERN, recipe.pattern(), 1, realm, minimum, costs, outputs);
     }
 
     private static Recipe make(Operation operation, String id, int amount, ResourceLocation realm,

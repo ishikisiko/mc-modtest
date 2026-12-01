@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "item": "yuanxian:qi_moqing_gauntlet",
+  "family": "fist",
+  "style": "yuanxian:basic_fist",
+  "first_person_rig": "yuanxian:combat/xuantie_gauntlet_first_person.json",
+  "geometry": "yuanxian:combat/qi_moqing_gauntlet_geometry.json",
+  "paired": true
+}

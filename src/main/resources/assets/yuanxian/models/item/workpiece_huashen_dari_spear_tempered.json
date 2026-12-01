@@ -1,0 +1,151 @@
+{
+  "loader": "neoforge:obj",
+  "model": "yuanxian:models/equipment/forging/workpiece_huashen_dari_spear_tempered.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": false,
+  "emissive_ambient": false,
+  "gui_light": "side",
+  "textures": {
+    "particle": "yuanxian:equipment/forging/tempered"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -57.64052532854069,
+        -51.00092688344242,
+        -67.39953537600312
+      ],
+      "translation": [
+        -14.153379813622088,
+        -20.73489684823182,
+        -1.3044393361471924
+      ],
+      "scale": [
+        1.0004341567172716,
+        1.0004341567172716,
+        1.0004341567172716
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -12.11623246492986,
+        -0.0
+      ],
+      "scale": [
+        0.5344021376085505,
+        0.5344021376085505,
+        0.5344021376085505
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -22.938877755511022,
+        -0.0
+      ],
+      "scale": [
+        0.8684034736138945,
+        0.8684034736138945,
+        0.8684034736138945
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -22.938877755511022,
+        -0.0
+      ],
+      "scale": [
+        0.8684034736138945,
+        0.8684034736138945,
+        0.8684034736138945
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        -35
+      ],
+      "translation": [
+        -5.566395019462537e-16,
+        -12.98274074993623,
+        9.090612939727729
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -35
+      ],
+      "translation": [
+        -5.566395019462537e-16,
+        -12.98274074993623,
+        9.090612939727729
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        -4.443171606631689e-16,
+        -15.561078126472522,
+        7.256249899522374
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        -4.443171606631689e-16,
+        -15.561078126472522,
+        7.256249899522374
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,72 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/zhuji_yuheng_yizhuang_sword",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    2.3711399999999996,
+    8
+  ],
+  "handle": {
+    "y": [
+      0.8138567999999999,
+      7.3038
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      7.3038,
+      7.9037999999999995
+    ],
+    "half_width": 2.9171999999999993,
+    "half_thickness": 1.1056971200000003
+  },
+  "butt": {
+    "y": [
+      -0.03614320000000004,
+      0.8138567999999999
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 2.9171999999999993,
+    "half_thickness": 1.1056971200000003,
+    "ridge_half_thickness": 1.1056971200000003,
+    "taper_start_y": 21.862836
+  },
+  "head_base": [
+    8,
+    7.9037999999999995,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    25.800000000000004,
+    8.0
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    -0.03614320000000004,
+    25.800000000000004
+  ]
+}

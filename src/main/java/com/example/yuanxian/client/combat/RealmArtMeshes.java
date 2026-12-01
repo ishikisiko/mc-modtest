@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.combat;
 
 import com.example.yuanxian.combat.art.RealmArtTimeline;
+import com.example.yuanxian.resources.BuiltinResources;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
@@ -53,12 +54,20 @@ final class RealmArtMeshes {
 
     private static Mesh read(RealmArtTimeline art) throws IOException {
         String path = "/assets/yuanxian/realm_art_fx/" + art.id().getPath() + ".rfx";
-        try (var source = RealmArtMeshes.class.getResourceAsStream(path)) {
+        return read(path, art.phases().size());
+    }
+
+    static List<Frame> implement(ResourceLocation id) throws IOException {
+        return read("assets/yuanxian/implement_fx/" + id.getPath() + ".rfx", 1).phases().getFirst();
+    }
+
+    private static Mesh read(String path, int expectedPhases) throws IOException {
+        try (var source = BuiltinResources.open(path)) {
             if (source == null) throw new IOException("Missing " + path);
             try (var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(source)))) {
                 if (in.readInt() != 0x59585232) throw new IOException("Invalid mesh header");
                 int count = in.readUnsignedByte();
-                if (count != art.phases().size()) throw new IOException("Invalid phase count");
+                if (count != expectedPhases) throw new IOException("Invalid phase count");
                 var phases = new java.util.ArrayList<List<Frame>>();
                 int bytes = 0;
                 for (int i = 0; i < count; i++) {

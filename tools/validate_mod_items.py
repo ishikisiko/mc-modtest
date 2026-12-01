@@ -273,10 +273,17 @@ def forged_weapon_registrations(root: Path) -> set[str]:
 
 def registered_items() -> set[str]:
     from tools.forging.tool_models import added_tools
+    from tools.immortal_implements import content
     text = MOD_ITEMS.read_text(encoding="utf-8")
     explicit = re.findall(r'ITEMS\.registerItem\(\s*"([a-z0-9_./-]+)"', text, re.MULTILINE)
     simple = re.findall(r'ITEMS\.registerSimpleItem\(\s*"([a-z0-9_./-]+)"', text, re.MULTILINE)
     tools = {rid for rid,_,_,_ in added_tools(ROOT)} if 'WorkshopToolSets.register(ITEMS)' in text else set()
+    tool_catalogue = ROOT / "src/main/resources/data/yuanxian/forging/implement_tools.json"
+    if "WorkshopToolSets.register(ITEMS)" in text and tool_catalogue.is_file():
+        authored_tools = load_json(tool_catalogue)
+        if authored_tools != list(content.tools(ROOT)):
+            raise ValueError("五境器物工具目录与制作源不一致")
+        tools.update(f"{entry['prefix']}_{kind}" for entry in authored_tools for kind in content.TOOLS)
     return set(explicit) | set(simple) | tools | forged_weapon_registrations(ROOT) | courtyard_items() | equipment_items() | immortal_equipment_items() | sword_qi_decoration_items() | demon_pact_pillar_items() | manor_items() | road_items()
 
 

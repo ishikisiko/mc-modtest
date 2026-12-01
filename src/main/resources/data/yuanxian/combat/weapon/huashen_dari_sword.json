@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "item": "yuanxian:huashen_dari_sword",
+  "family": "sword",
+  "style": "yuanxian:basic_sword",
+  "first_person_rig": "yuanxian:combat/qingfeng_first_person.json",
+  "geometry": "yuanxian:combat/huashen_dari_sword_geometry.json"
+}

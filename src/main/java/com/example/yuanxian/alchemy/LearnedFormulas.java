@@ -6,7 +6,7 @@ import java.util.*;
 
 /** Immutable player knowledge; recipe identifiers survive death and later recipe additions. */
 public record LearnedFormulas(Set<String> recipes) {
-    public static final int MAX_RECIPES = 128;
+    public static final int MAX_RECIPES = 256;
     public static final LearnedFormulas EMPTY = new LearnedFormulas(Set.of());
     public static final Codec<LearnedFormulas> CODEC = Codec.STRING.listOf().comapFlatMap(ids -> {
         try { return DataResult.success(new LearnedFormulas(new HashSet<>(ids))); }

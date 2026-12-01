@@ -1,0 +1,72 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/zhuji_wuyao_yeque_sword",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    2.45511,
+    8
+  ],
+  "handle": {
+    "y": [
+      0.8239331999999999,
+      7.5837
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      7.5837,
+      8.1837
+    ],
+    "half_width": 3.5719999999999996,
+    "half_thickness": 1.1840112000000005
+  },
+  "butt": {
+    "y": [
+      -0.026066800000000057,
+      0.8239331999999999
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 3.5719999999999996,
+    "half_thickness": 1.1840112000000005,
+    "ridge_half_thickness": 1.1840112000000005,
+    "taper_start_y": 22.626414
+  },
+  "head_base": [
+    8,
+    8.1837,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    26.700000000000003,
+    8.0
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    -0.026066800000000057,
+    26.700000000000003
+  ]
+}

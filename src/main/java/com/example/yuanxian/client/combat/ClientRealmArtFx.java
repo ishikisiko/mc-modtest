@@ -207,6 +207,18 @@ final class ClientRealmArtFx {
         return cast.followsCaster ? new Transform(cast.caster.getPosition(partial), original.yaw(), original.visible()) : original;
     }
 
+    static int renderMotion(VertexConsumer out, List<RealmArtMeshes.Frame> frames, double progress, Vec3 origin,
+                            float yaw, Vec3 camera, Vec3 horizontal, Vec3 vertical, int budget) {
+        double sample = progress * (frames.size() - 1);
+        int index = (int) sample;
+        var from = frames.get(index);
+        var to = frames.get(Math.min(index + 1, frames.size() - 1));
+        var draw = new Draw(new Transform(origin, yaw, true), from, to, sample - index, 1.0,
+                origin.distanceTo(camera));
+        int used = triangles(out, draw, camera, false, budget);
+        return used + filaments(out, draw, camera, horizontal, vertical, budget - used);
+    }
+
     private static Vec3 world(Transform transform, Vec3 local) {
         double yaw = Math.toRadians(transform.yaw());
         return transform.at().add(local.x * Math.cos(yaw) - local.z * Math.sin(yaw), local.y,

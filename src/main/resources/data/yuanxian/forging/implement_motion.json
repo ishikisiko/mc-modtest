@@ -1,0 +1,380 @@
+[
+  {
+    "item": "yuanxian:jindan_jinwu_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 19,
+    "radius": 0.75
+  },
+  {
+    "item": "yuanxian:jindan_jinwu_sword",
+    "kind": "sword",
+    "ticks": 19,
+    "radius": 0.78
+  },
+  {
+    "item": "yuanxian:jindan_jinwu_spear",
+    "kind": "spear",
+    "ticks": 19,
+    "radius": 0.8475
+  },
+  {
+    "item": "yuanxian:jindan_jinwu_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 19,
+    "radius": 0.69
+  },
+  {
+    "item": "yuanxian:jindan_jinwu_axe",
+    "kind": "axe",
+    "ticks": 19,
+    "radius": 0.72
+  },
+  {
+    "item": "yuanxian:jindan_jinwu_shovel",
+    "kind": "shovel",
+    "ticks": 19,
+    "radius": 0.705
+  },
+  {
+    "item": "yuanxian:jindan_jinwu_hoe",
+    "kind": "hoe",
+    "ticks": 19,
+    "radius": 0.6825
+  },
+  {
+    "item": "yuanxian:jindan_taiyin_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 19,
+    "radius": 0.75
+  },
+  {
+    "item": "yuanxian:jindan_taiyin_sword",
+    "kind": "sword",
+    "ticks": 19,
+    "radius": 0.78
+  },
+  {
+    "item": "yuanxian:jindan_taiyin_spear",
+    "kind": "spear",
+    "ticks": 19,
+    "radius": 0.8475
+  },
+  {
+    "item": "yuanxian:jindan_taiyin_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 19,
+    "radius": 0.69
+  },
+  {
+    "item": "yuanxian:jindan_taiyin_axe",
+    "kind": "axe",
+    "ticks": 19,
+    "radius": 0.72
+  },
+  {
+    "item": "yuanxian:jindan_taiyin_shovel",
+    "kind": "shovel",
+    "ticks": 19,
+    "radius": 0.705
+  },
+  {
+    "item": "yuanxian:jindan_taiyin_hoe",
+    "kind": "hoe",
+    "ticks": 19,
+    "radius": 0.6825
+  },
+  {
+    "item": "yuanxian:jindan_zixiao_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 19,
+    "radius": 0.75
+  },
+  {
+    "item": "yuanxian:jindan_zixiao_sword",
+    "kind": "sword",
+    "ticks": 19,
+    "radius": 0.78
+  },
+  {
+    "item": "yuanxian:jindan_zixiao_spear",
+    "kind": "spear",
+    "ticks": 19,
+    "radius": 0.8475
+  },
+  {
+    "item": "yuanxian:jindan_zixiao_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 19,
+    "radius": 0.69
+  },
+  {
+    "item": "yuanxian:jindan_zixiao_axe",
+    "kind": "axe",
+    "ticks": 19,
+    "radius": 0.72
+  },
+  {
+    "item": "yuanxian:jindan_zixiao_shovel",
+    "kind": "shovel",
+    "ticks": 19,
+    "radius": 0.705
+  },
+  {
+    "item": "yuanxian:jindan_zixiao_hoe",
+    "kind": "hoe",
+    "ticks": 19,
+    "radius": 0.6825
+  },
+  {
+    "item": "yuanxian:yuanying_xinghe_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 30,
+    "radius": 1.375
+  },
+  {
+    "item": "yuanxian:yuanying_xinghe_sword",
+    "kind": "sword",
+    "ticks": 30,
+    "radius": 1.43
+  },
+  {
+    "item": "yuanxian:yuanying_xinghe_spear",
+    "kind": "spear",
+    "ticks": 30,
+    "radius": 1.55375
+  },
+  {
+    "item": "yuanxian:yuanying_xinghe_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 30,
+    "radius": 1.265
+  },
+  {
+    "item": "yuanxian:yuanying_xinghe_axe",
+    "kind": "axe",
+    "ticks": 30,
+    "radius": 1.32
+  },
+  {
+    "item": "yuanxian:yuanying_xinghe_shovel",
+    "kind": "shovel",
+    "ticks": 30,
+    "radius": 1.2925
+  },
+  {
+    "item": "yuanxian:yuanying_xinghe_hoe",
+    "kind": "hoe",
+    "ticks": 30,
+    "radius": 1.25125
+  },
+  {
+    "item": "yuanxian:yuanying_jiuse_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 30,
+    "radius": 1.375
+  },
+  {
+    "item": "yuanxian:yuanying_jiuse_sword",
+    "kind": "sword",
+    "ticks": 30,
+    "radius": 1.43
+  },
+  {
+    "item": "yuanxian:yuanying_jiuse_spear",
+    "kind": "spear",
+    "ticks": 30,
+    "radius": 1.55375
+  },
+  {
+    "item": "yuanxian:yuanying_jiuse_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 30,
+    "radius": 1.265
+  },
+  {
+    "item": "yuanxian:yuanying_jiuse_axe",
+    "kind": "axe",
+    "ticks": 30,
+    "radius": 1.32
+  },
+  {
+    "item": "yuanxian:yuanying_jiuse_shovel",
+    "kind": "shovel",
+    "ticks": 30,
+    "radius": 1.2925
+  },
+  {
+    "item": "yuanxian:yuanying_jiuse_hoe",
+    "kind": "hoe",
+    "ticks": 30,
+    "radius": 1.25125
+  },
+  {
+    "item": "yuanxian:yuanying_qingdi_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 30,
+    "radius": 1.375
+  },
+  {
+    "item": "yuanxian:yuanying_qingdi_sword",
+    "kind": "sword",
+    "ticks": 30,
+    "radius": 1.43
+  },
+  {
+    "item": "yuanxian:yuanying_qingdi_spear",
+    "kind": "spear",
+    "ticks": 30,
+    "radius": 1.55375
+  },
+  {
+    "item": "yuanxian:yuanying_qingdi_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 30,
+    "radius": 1.265
+  },
+  {
+    "item": "yuanxian:yuanying_qingdi_axe",
+    "kind": "axe",
+    "ticks": 30,
+    "radius": 1.32
+  },
+  {
+    "item": "yuanxian:yuanying_qingdi_shovel",
+    "kind": "shovel",
+    "ticks": 30,
+    "radius": 1.2925
+  },
+  {
+    "item": "yuanxian:yuanying_qingdi_hoe",
+    "kind": "hoe",
+    "ticks": 30,
+    "radius": 1.25125
+  },
+  {
+    "item": "yuanxian:huashen_taixu_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 47,
+    "radius": 2.1875
+  },
+  {
+    "item": "yuanxian:huashen_taixu_sword",
+    "kind": "sword",
+    "ticks": 47,
+    "radius": 2.275
+  },
+  {
+    "item": "yuanxian:huashen_taixu_spear",
+    "kind": "spear",
+    "ticks": 47,
+    "radius": 2.47187
+  },
+  {
+    "item": "yuanxian:huashen_taixu_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 47,
+    "radius": 2.0125
+  },
+  {
+    "item": "yuanxian:huashen_taixu_axe",
+    "kind": "axe",
+    "ticks": 47,
+    "radius": 2.1
+  },
+  {
+    "item": "yuanxian:huashen_taixu_shovel",
+    "kind": "shovel",
+    "ticks": 47,
+    "radius": 2.05625
+  },
+  {
+    "item": "yuanxian:huashen_taixu_hoe",
+    "kind": "hoe",
+    "ticks": 47,
+    "radius": 1.99063
+  },
+  {
+    "item": "yuanxian:huashen_xuanji_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 47,
+    "radius": 2.1875
+  },
+  {
+    "item": "yuanxian:huashen_xuanji_sword",
+    "kind": "sword",
+    "ticks": 47,
+    "radius": 2.275
+  },
+  {
+    "item": "yuanxian:huashen_xuanji_spear",
+    "kind": "spear",
+    "ticks": 47,
+    "radius": 2.47187
+  },
+  {
+    "item": "yuanxian:huashen_xuanji_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 47,
+    "radius": 2.0125
+  },
+  {
+    "item": "yuanxian:huashen_xuanji_axe",
+    "kind": "axe",
+    "ticks": 47,
+    "radius": 2.1
+  },
+  {
+    "item": "yuanxian:huashen_xuanji_shovel",
+    "kind": "shovel",
+    "ticks": 47,
+    "radius": 2.05625
+  },
+  {
+    "item": "yuanxian:huashen_xuanji_hoe",
+    "kind": "hoe",
+    "ticks": 47,
+    "radius": 1.99063
+  },
+  {
+    "item": "yuanxian:huashen_dari_gauntlet",
+    "kind": "gauntlet",
+    "ticks": 47,
+    "radius": 2.1875
+  },
+  {
+    "item": "yuanxian:huashen_dari_sword",
+    "kind": "sword",
+    "ticks": 47,
+    "radius": 2.275
+  },
+  {
+    "item": "yuanxian:huashen_dari_spear",
+    "kind": "spear",
+    "ticks": 47,
+    "radius": 2.47187
+  },
+  {
+    "item": "yuanxian:huashen_dari_pickaxe",
+    "kind": "pickaxe",
+    "ticks": 47,
+    "radius": 2.0125
+  },
+  {
+    "item": "yuanxian:huashen_dari_axe",
+    "kind": "axe",
+    "ticks": 47,
+    "radius": 2.1
+  },
+  {
+    "item": "yuanxian:huashen_dari_shovel",
+    "kind": "shovel",
+    "ticks": 47,
+    "radius": 2.05625
+  },
+  {
+    "item": "yuanxian:huashen_dari_hoe",
+    "kind": "hoe",
+    "ticks": 47,
+    "radius": 1.99063
+  }
+]

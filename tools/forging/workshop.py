@@ -151,8 +151,11 @@ def outputs(root=ROOT):
         {'type':'reference','id':'minecraft:default'}]})
     out[base/'assets/yuanxian/textures/gui/equipment_infusion_panel.png']=png(panel(infusion=True))
     from tools.forging import armor_sets
+    from tools.immortal_implements import content
     equipment=armor_sets.pieces(root)
     forging,config=armor_sets.configs(root,equipment)
+    forging,config=content.configs(root,forging,config)
+    add('data/yuanxian/forging/implement_tools.json',list(content.tools(root)))
     add('data/yuanxian/forging/rules.json',forging)
     add('data/yuanxian/forging/workshop.json',config)
     for craft in config['crafts']:
@@ -167,6 +170,9 @@ def outputs(root=ROOT):
             'ingredients':[{'item':'minecraft:book'},{'item':material['ingot']},{'tag':'c:spirit_stones/low_grade'}],
             'result':{'id':'yuanxian:'+pattern,'count':1}})
         tool_tags.setdefault(kind,[]).append('yuanxian:'+rid)
+    for spec in content.items(root):
+        if spec['kind'] in content.TOOLS:
+            tool_tags.setdefault(spec['kind'],[]).append('yuanxian:'+spec['id'])
     for kind,items in tool_tags.items():
         path=f'data/minecraft/tags/item/{kind}s.json'
         tag=json.loads((base/path).read_text())
@@ -206,6 +212,7 @@ def outputs(root=ROOT):
         data['item.yuanxian.pattern_'+recipe]=name+'器谱'
         for stage,names in zip(STAGES,STAGE_NAMES):data[f'item.yuanxian.workpiece_{recipe}_{stage}']=name+'·'+names[1]
     data.update(armor_sets.language(equipment,STAGES,STAGE_NAMES))
+    data.update(content.lang(root,STAGES,STAGE_NAMES))
     data.update({'workshop.yuanxian.recipe_page':'器谱 %s/%s ›',
         'workshop.yuanxian.action.armor.assemble':'铆合衬垫','workshop.yuanxian.action.armor.grind':'修整甲片',
         'workshop.yuanxian.armor_earned_hint':ARMOR_EARNED_HINT})

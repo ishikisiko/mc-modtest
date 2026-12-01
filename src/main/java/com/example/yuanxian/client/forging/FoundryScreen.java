@@ -100,7 +100,7 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
                 var recipe=ForgingRules.get().recipe(craft.recipe()).orElseThrow();
                 first.setTooltip(costs(WorkshopRules.get().blankCosts(recipe),"得到器坯，可取出后进行手工加工。"));
                 var piece=WorkshopItems.valid(menu.input())?menu.input().get(ModDataComponents.WORKPIECE.get()):new Workpiece(craft.recipe(),0,0,craft.armor()?2:0);
-                String assembly=craft.armor()?"使用皮革装配。":"使用普通木柄。";
+                String assembly=craft.usesLining()?"使用皮革装配。":"使用普通木柄。";
                 second.setTooltip(costs(PreparationBlockEntity.automaticCosts(piece,menu.input().isEmpty()),"自动完成标准器物。"+assembly+"用水后返还空桶，保留已有手工贡献。"));
             }else{
                 first.setTooltip(null);second.setTooltip(null);
@@ -147,7 +147,7 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
         }
     }
     private static void slot(GuiGraphics g,int x,int y){StationPanel.slot(g,x,y);}
-    private static String assemblyStatus(int status){return switch(status){case 1->"放入精磨器坯，或需要换柄的成品。";case 2->"器坯尚未完成精磨。";case 3->"放入柄材；护甲装配使用皮革。";case 4->"当前已经使用这种柄材。";case 5->"先取走成品和返还物。";case 6->"正在组装。";case 7->"装配状态异常，请取消并取回原件。";case 8->"组装完成。";case 9->"玄铁飞剑使用普通木柄。";default->"放入器坯与柄材，确认预览后组装。";};}
+    private static String assemblyStatus(int status){return switch(status){case 1->"放入精磨器坯，或需要换柄的成品。";case 2->"器坯尚未完成精磨。";case 3->"放入柄材，护甲和拳套装配使用皮革。";case 4->"当前已经使用这种柄材。";case 5->"先取走成品和返还物。";case 6->"正在组装。";case 7->"装配状态异常，请取消并取回原件。";case 8->"组装完成。";case 9->"玄铁飞剑使用普通木柄。";default->"放入器坯与柄材，确认预览后组装。";};}
     private String status(){return switch(menu.kind()){
         case ASSEMBLY->assemblyStatus(menu.status());
         case KILN->switch(menu.status()){case 1->"正在加热。";case 2->"火候已足，窑中继续保温。";case 3->"回火完成，可以取出精磨。";case 4->"燃料不足，器坯仍留在窑中。";default->"放入器坯与燃料，自动加热。";};

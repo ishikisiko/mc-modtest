@@ -1,0 +1,151 @@
+{
+  "loader": "neoforge:obj",
+  "model": "yuanxian:models/equipment/forging/qi_chixia_spear.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": false,
+  "emissive_ambient": false,
+  "gui_light": "side",
+  "textures": {
+    "particle": "yuanxian:item/immortal_implements/qi_chixia/wood"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -57.64052532854069,
+        -51.00092688344242,
+        -67.39953537600312
+      ],
+      "translation": [
+        0.8504727090327208,
+        1.1222421354092227,
+        0.14705866684545552
+      ],
+      "scale": [
+        0.40640677726069513,
+        0.40640677726069513,
+        0.40640677726069513
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        2.6043165467625897,
+        -0.0
+      ],
+      "scale": [
+        0.19184652278177458,
+        0.19184652278177458,
+        0.19184652278177458
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.9820143884892082,
+        -0.0
+      ],
+      "scale": [
+        0.3117505995203837,
+        0.3117505995203837,
+        0.3117505995203837
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.9820143884892082,
+        -0.0
+      ],
+      "scale": [
+        0.3117505995203837,
+        0.3117505995203837,
+        0.3117505995203837
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -10.81,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        3.573,
+        0.936
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -10.81,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        3.573,
+        0.936
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        18.11,
+        6.46,
+        18.97
+      ],
+      "translation": [
+        0.214,
+        0.657,
+        0.221
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        18.11,
+        6.46,
+        18.97
+      ],
+      "translation": [
+        0.214,
+        0.657,
+        0.221
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

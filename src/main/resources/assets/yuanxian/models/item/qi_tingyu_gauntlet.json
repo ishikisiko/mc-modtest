@@ -1,0 +1,151 @@
+{
+  "loader": "neoforge:obj",
+  "model": "yuanxian:models/equipment/forging/qi_tingyu_gauntlet.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": false,
+  "emissive_ambient": false,
+  "gui_light": "side",
+  "textures": {
+    "particle": "yuanxian:item/immortal_implements/fist/qi_tingyu/1"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -57.64052532854069,
+        -51.00092688344242,
+        -67.39953537600312
+      ],
+      "translation": [
+        3.4628236137828083,
+        0.9740415535700995,
+        -0.5678319322768854
+      ],
+      "scale": [
+        0.8385602966180272,
+        0.8385602966180272,
+        0.8385602966180272
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.07357113199512899,
+        3.847048049106311,
+        -1.02017162662766
+      ],
+      "scale": [
+        0.42386805121156396,
+        0.42386805121156396,
+        0.42386805121156396
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.11955308949208482,
+        3.001453079797756,
+        1.6577788932699475
+      ],
+      "scale": [
+        0.6887855832187915,
+        0.6887855832187915,
+        0.6887855832187915
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.11955308949208482,
+        3.001453079797756,
+        1.6577788932699475
+      ],
+      "scale": [
+        0.6887855832187915,
+        0.6887855832187915,
+        0.6887855832187915
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        90.0,
+        0.0,
+        180.0
+      ],
+      "translation": [
+        0.0,
+        -2.0,
+        2.0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        90.0,
+        0.0,
+        180.0
+      ],
+      "translation": [
+        0.0,
+        -2.0,
+        2.0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        19.19,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        1.13,
+        -1.861,
+        -0.712
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        19.19,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        1.13,
+        -1.861,
+        -0.712
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

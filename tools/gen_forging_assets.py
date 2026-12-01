@@ -83,6 +83,7 @@ ZH = {
 }
 def encoded(value):return (json.dumps(value,ensure_ascii=False,indent=2)+'\n').encode()
 def language_outputs(root=ROOT):
+    from tools.immortal_implements import content
     files={}
     names=workshop.tool_language(root)
     for lang,i in [('en_us',0),('zh_cn',1)]:
@@ -92,6 +93,7 @@ def language_outputs(root=ROOT):
             current.update(acquisition.minerals.language(root))
             current.update(ZH)
             current.update(armor_sets.language(armor_sets.pieces(root),workshop.STAGES,workshop.STAGE_NAMES))
+            current.update(content.lang(root,workshop.STAGES,workshop.STAGE_NAMES))
         files[path]=encoded(current)
     return files
 def outputs(root=ROOT):
@@ -125,10 +127,12 @@ def outputs(root=ROOT):
     path=root/'src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json'
     tag=json.loads(path.read_text());tag['values']=list(dict.fromkeys([*tag['values'],'yuanxian:forging_table']));files[path]=encoded(tag)
     files.update(ding.outputs(root))
-    files.update(infusion.outputs(root))
     files.update(materials.outputs(root))
     files.update(acquisition.outputs(root))
-    for generated in (workshop.outputs(root), foundry.outputs(root)):
+    workshop_files=workshop.outputs(root)
+    forge_rules=json.loads(workshop_files[root/'src/main/resources/data/yuanxian/forging/rules.json'])
+    files.update(infusion.outputs(root,rules=forge_rules))
+    for generated in (workshop_files, foundry.outputs(root)):
         for path, data in generated.items():
             if path in files and path.parent.name == 'lang':
                 merged = json.loads(files[path]); merged.update(json.loads(data)); files[path] = encoded(merged)

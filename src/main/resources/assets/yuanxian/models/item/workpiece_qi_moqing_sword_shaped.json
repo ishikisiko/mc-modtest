@@ -1,0 +1,151 @@
+{
+  "loader": "neoforge:obj",
+  "model": "yuanxian:models/equipment/forging/workpiece_qi_moqing_sword_shaped.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": false,
+  "emissive_ambient": false,
+  "gui_light": "side",
+  "textures": {
+    "particle": "yuanxian:equipment/forging/formed"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -57.64052532854069,
+        -51.00092688344242,
+        -67.39953537600312
+      ],
+      "translation": [
+        -3.4432851791528862,
+        -5.475623842666771,
+        -0.11063606139611017
+      ],
+      "scale": [
+        0.9665660049737582,
+        0.9665660049737582,
+        0.9665660049737582
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -1.652165490186582,
+        -0.0
+      ],
+      "scale": [
+        0.4843142715307963,
+        0.4843142715307963,
+        0.4843142715307963
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -5.9347689215531965,
+        -0.0
+      ],
+      "scale": [
+        0.7870106912375441,
+        0.7870106912375441,
+        0.7870106912375441
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -5.9347689215531965,
+        -0.0
+      ],
+      "scale": [
+        0.7870106912375441,
+        0.7870106912375441,
+        0.7870106912375441
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        -35
+      ],
+      "translation": [
+        -1.5890830286679933e-16,
+        -3.706286190467315,
+        2.595169529327762
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -35
+      ],
+      "translation": [
+        -1.5890830286679933e-16,
+        -3.706286190467315,
+        2.595169529327762
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        -1.268427513475257e-16,
+        -4.442344654322039,
+        2.0714993324742865
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        -1.268427513475257e-16,
+        -4.442344654322039,
+        2.0714993324742865
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout"
+}

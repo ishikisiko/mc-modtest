@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.179.0
+
+- 十三种套装锭新增剑、枪、露掌拳套和镐斧铲锄，共 91 件。用书和对应锭在炼器鼎制作器谱，研读后可起坯、自动制作或手工锻造。
+- 金丹、元婴和化神九种套装锭的器物，在近战有效命中或完成对应工具操作时播放材料动效。三档的范围和持续时间依次增加。
+- 拳套使用皮革内衬装配，工具继续支持原有的采集专长。客户端和服务端网络协议更新至 106。
+
 ## 0.178.0
 
 - 五境十五套护甲拥有各自的头、胸、腿、靴基础护甲、韧性和肉身防御。新增两件与四件特性，可混搭两件，星河、青帝及三套化神装备的主动特性可在 H 的技能页绑定。

@@ -7,6 +7,7 @@ import com.example.yuanxian.combat.art.ArtMath;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.definition.WeaponDefinition;
 import com.example.yuanxian.combat.network.*;
+import com.example.yuanxian.network.ImplementMotionPayload;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
@@ -41,11 +42,13 @@ public final class ClientAdvancedArts {
     private ClientAdvancedArts() {}
     static void install(IEventBus bus) {
         CombatArtReceiver.install(ClientAdvancedArts::receive);
+        ImplementMotionPayload.installReceiver(payload -> { ensureWorld(); ClientImplementMotion.receive(payload); });
         CombatHotbarReceiver.install(payload -> { ensureWorld();ClientCombatHotbar.receive(payload); });
         bus.addListener(ClientAdvancedArts::registerHud);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::tick);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::renderWorld);
         NeoForge.EVENT_BUS.addListener(ClientRealmArtFx::render);
+        NeoForge.EVENT_BUS.addListener(ClientImplementMotion::render);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::logout);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,InputEvent.InteractionKeyMappingTriggered.class,
                 ClientAdvancedArts::suppressConflictingInput);
@@ -57,17 +60,18 @@ public final class ClientAdvancedArts {
         ClientLevel current=Minecraft.getInstance().level;
         if(current!=world) {
             ClientCombatHotbar.clear();
-            world=current;GLOWS.clear();STAMPS.clear();ClientRealmArtFx.clear();activeUntil=Long.MIN_VALUE;pendingUntil=Long.MIN_VALUE;
+            world=current;GLOWS.clear();STAMPS.clear();ClientRealmArtFx.clear();ClientImplementMotion.clear();activeUntil=Long.MIN_VALUE;pendingUntil=Long.MIN_VALUE;
         }
     }
     private static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        ClientCombatHotbar.clear();GLOWS.clear();STAMPS.clear();ClientRealmArtFx.clear();world=null;
+        ClientCombatHotbar.clear();GLOWS.clear();STAMPS.clear();ClientRealmArtFx.clear();ClientImplementMotion.clear();world=null;
         activeUntil=pendingUntil=Long.MIN_VALUE;localRevision=0;
     }
     private static void tick(ClientTickEvent.Post event) {
         ensureWorld();
         ClientSkillBindings.tick();
         ClientRealmArtFx.tick();
+        ClientImplementMotion.tick();
         if(world!=null) STAMPS.entrySet().removeIf(e -> world.getEntity(e.getKey())!=e.getValue().entity());
         var player=Minecraft.getInstance().player;
         if(player==null || !player.isAlive())activeUntil=pendingUntil=Long.MIN_VALUE;

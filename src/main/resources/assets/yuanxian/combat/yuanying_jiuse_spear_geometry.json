@@ -1,0 +1,89 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/yuanying_jiuse_spear",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    6.288,
+    8
+  ],
+  "handle": {
+    "y": [
+      -14.5,
+      23.83
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      23.83,
+      24.43
+    ],
+    "half_width": 2.9344,
+    "half_thickness": 0.9443542399999996
+  },
+  "butt": {
+    "y": [
+      -16.0,
+      -14.5
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 2.9344,
+    "half_thickness": 0.8895049999999998,
+    "ridge_half_thickness": 0.8895049999999998,
+    "taper_start_y": 34.5466
+  },
+  "head_base": [
+    8,
+    24.43,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    37.4,
+    8.0
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    -16.0,
+    37.4
+  ],
+  "off_hand_grip_center": [
+    8,
+    18.288,
+    8
+  ],
+  "trail": {
+    "base": [
+      8,
+      23.83,
+      8
+    ],
+    "tip": [
+      8.0,
+      37.4,
+      8.0
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 package com.example.yuanxian.forging;
 
+import com.example.yuanxian.alchemy.LearnedFormulas;
 import com.google.gson.*;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
@@ -10,7 +11,7 @@ import java.util.*;
 
 /** Bundled production costs and effects, validated once on both sides. */
 public final class ForgingRules {
-    public static final int MAX_RECIPES = com.example.yuanxian.alchemy.LearnedFormulas.MAX_RECIPES;
+    public static final int MAX_RECIPES = LearnedFormulas.MAX_RECIPES;
     public static final String RESOURCE = "/data/yuanxian/forging/rules.json";
     public record Recipe(String id, String pattern, String output, Map<String,Integer> costs, List<String> traits, String qualityTier, String infusionMaterial) {
         public Recipe { costs = Map.copyOf(costs); traits = List.copyOf(traits); }

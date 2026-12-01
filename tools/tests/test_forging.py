@@ -4,6 +4,7 @@ import unittest
 from tools import gen_forging_assets as assets
 from tools.forging import armor_sets
 from tools.forged_arms.assets import specs
+from tools.immortal_implements import content
 from tools.validate_mod_items import forged_weapon_registrations, registered_items
 from tools.modal_runner.remote import commands_for
 
@@ -28,14 +29,22 @@ class ForgingResourcesTest(unittest.TestCase):
         new = {'yuanxian:'+ident for ident in forged_weapon_registrations(ROOT)}
         from tools.forging.tool_models import added_tools
         variants = {'yuanxian:'+rid for rid,_,_,_ in added_tools(ROOT)}
+        implements = {'yuanxian:'+spec['id']: spec for spec in content.items(ROOT)}
+        self.assertEqual(91, len(implements))
+        self.assertEqual(set(implements), {r['output'] for r in rules['recipes'] if r['output'] in implements})
+        item_ids = registered_items()
         for recipe in rules['recipes']:
-            if recipe['output'] in forged:
+            if recipe['output'] in implements:
+                spec=implements[recipe['output']]
+                self.assertIn(recipe['id'],item_ids)
+                self.assertEqual(spec['kind'],crafts[recipe['id']]['kind'])
+            elif recipe['output'] in forged:
                 self.assertIn('WorkshopItems.registerAdditionalPatterns(ITEMS)',registered)
                 self.assertTrue(recipe['output'] in new or recipe['output'].split(':')[1] in registered
                                 or recipe['output']=='yuanxian:guiyan_sword')
                 self.assertEqual('yuanxian:pattern_'+recipe['id'],recipe['pattern'])
             elif recipe['output'] in variants:
-                self.assertIn(recipe['id'],registered_items())
+                self.assertIn(recipe['id'],item_ids)
                 self.assertIn('WorkshopItems.registerAdditionalPatterns(ITEMS)',registered)
                 self.assertEqual('yuanxian:pattern_'+recipe['id'],recipe['pattern'])
             elif recipe['output'] in armor_ids | set_outputs:
@@ -55,6 +64,13 @@ class ForgingResourcesTest(unittest.TestCase):
                 self.assertEqual('unlimited',matches[0]['pool'])
                 self.assertEqual(0,matches[0]['initial_stock'])
                 self.assertEqual(0,matches[0]['medicine_cost'])
+            elif recipe['output'] in implements:
+                spec=implements[recipe['output']]
+                self.assertFalse(path.exists())
+                self.assertTrue(crafts[recipe['id']]['requires_pattern'])
+                self.assertEqual(spec['realm'],recipe['quality_tier'])
+                self.assertEqual(spec['ingots'],recipe['costs'][spec['ingot']])
+                self.assertEqual(spec['ingot'],recipe['infusion_material'])
             elif recipe['output'] in set_outputs:
                 piece,ingot=set_pieces[recipe['id']]
                 self.assertFalse(path.exists())

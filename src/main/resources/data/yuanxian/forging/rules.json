@@ -1311,6 +1311,1462 @@
       ],
       "quality_tier": "yuanxian:spirit_transformation",
       "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "qi_moqing_sword",
+      "pattern": "yuanxian:pattern_qi_moqing_sword",
+      "output": "yuanxian:qi_moqing_sword",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_spear",
+      "pattern": "yuanxian:pattern_qi_moqing_spear",
+      "output": "yuanxian:qi_moqing_spear",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_gauntlet",
+      "pattern": "yuanxian:pattern_qi_moqing_gauntlet",
+      "output": "yuanxian:qi_moqing_gauntlet",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_pickaxe",
+      "pattern": "yuanxian:pattern_qi_moqing_pickaxe",
+      "output": "yuanxian:qi_moqing_pickaxe",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_axe",
+      "pattern": "yuanxian:pattern_qi_moqing_axe",
+      "output": "yuanxian:qi_moqing_axe",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_shovel",
+      "pattern": "yuanxian:pattern_qi_moqing_shovel",
+      "output": "yuanxian:qi_moqing_shovel",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 1,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_moqing_hoe",
+      "pattern": "yuanxian:pattern_qi_moqing_hoe",
+      "output": "yuanxian:qi_moqing_hoe",
+      "costs": {
+        "yuanxian:qi_moqing_ingot": 2,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_moqing_ingot"
+    },
+    {
+      "id": "qi_tingyu_sword",
+      "pattern": "yuanxian:pattern_qi_tingyu_sword",
+      "output": "yuanxian:qi_tingyu_sword",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_spear",
+      "pattern": "yuanxian:pattern_qi_tingyu_spear",
+      "output": "yuanxian:qi_tingyu_spear",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_gauntlet",
+      "pattern": "yuanxian:pattern_qi_tingyu_gauntlet",
+      "output": "yuanxian:qi_tingyu_gauntlet",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_pickaxe",
+      "pattern": "yuanxian:pattern_qi_tingyu_pickaxe",
+      "output": "yuanxian:qi_tingyu_pickaxe",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_axe",
+      "pattern": "yuanxian:pattern_qi_tingyu_axe",
+      "output": "yuanxian:qi_tingyu_axe",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_shovel",
+      "pattern": "yuanxian:pattern_qi_tingyu_shovel",
+      "output": "yuanxian:qi_tingyu_shovel",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 1,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_tingyu_hoe",
+      "pattern": "yuanxian:pattern_qi_tingyu_hoe",
+      "output": "yuanxian:qi_tingyu_hoe",
+      "costs": {
+        "yuanxian:qi_tingyu_ingot": 2,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_tingyu_ingot"
+    },
+    {
+      "id": "qi_chixia_sword",
+      "pattern": "yuanxian:pattern_qi_chixia_sword",
+      "output": "yuanxian:qi_chixia_sword",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_spear",
+      "pattern": "yuanxian:pattern_qi_chixia_spear",
+      "output": "yuanxian:qi_chixia_spear",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_gauntlet",
+      "pattern": "yuanxian:pattern_qi_chixia_gauntlet",
+      "output": "yuanxian:qi_chixia_gauntlet",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_pickaxe",
+      "pattern": "yuanxian:pattern_qi_chixia_pickaxe",
+      "output": "yuanxian:qi_chixia_pickaxe",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_axe",
+      "pattern": "yuanxian:pattern_qi_chixia_axe",
+      "output": "yuanxian:qi_chixia_axe",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_shovel",
+      "pattern": "yuanxian:pattern_qi_chixia_shovel",
+      "output": "yuanxian:qi_chixia_shovel",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 1,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "qi_chixia_hoe",
+      "pattern": "yuanxian:pattern_qi_chixia_hoe",
+      "output": "yuanxian:qi_chixia_hoe",
+      "costs": {
+        "yuanxian:qi_chixia_ingot": 2,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:qi_refining",
+      "infusion_material": "yuanxian:qi_chixia_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_sword",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_sword",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_sword",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_spear",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_spear",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_spear",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_gauntlet",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_gauntlet",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_gauntlet",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_pickaxe",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_pickaxe",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_pickaxe",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_axe",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_axe",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_axe",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_shovel",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_shovel",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_shovel",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 1,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_hoe",
+      "pattern": "yuanxian:pattern_zhuji_yuheng_yizhuang_hoe",
+      "output": "yuanxian:zhuji_yuheng_yizhuang_hoe",
+      "costs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 2,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_yuheng_yizhuang_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_sword",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_sword",
+      "output": "yuanxian:zhuji_wuyao_yeque_sword",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_spear",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_spear",
+      "output": "yuanxian:zhuji_wuyao_yeque_spear",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_gauntlet",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_gauntlet",
+      "output": "yuanxian:zhuji_wuyao_yeque_gauntlet",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 4,
+        "#c:spirit_stones/low_grade": 2
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_pickaxe",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_pickaxe",
+      "output": "yuanxian:zhuji_wuyao_yeque_pickaxe",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_axe",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_axe",
+      "output": "yuanxian:zhuji_wuyao_yeque_axe",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 3,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_shovel",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_shovel",
+      "output": "yuanxian:zhuji_wuyao_yeque_shovel",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 1,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "zhuji_wuyao_yeque_hoe",
+      "pattern": "yuanxian:pattern_zhuji_wuyao_yeque_hoe",
+      "output": "yuanxian:zhuji_wuyao_yeque_hoe",
+      "costs": {
+        "yuanxian:zhuji_wuyao_yeque_ingot": 2,
+        "#c:spirit_stones/low_grade": 2,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:foundation_establishment",
+      "infusion_material": "yuanxian:zhuji_wuyao_yeque_ingot"
+    },
+    {
+      "id": "jindan_taiyin_sword",
+      "pattern": "yuanxian:pattern_jindan_taiyin_sword",
+      "output": "yuanxian:jindan_taiyin_sword",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 4,
+        "#c:spirit_stones/low_grade": 3
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_spear",
+      "pattern": "yuanxian:pattern_jindan_taiyin_spear",
+      "output": "yuanxian:jindan_taiyin_spear",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 4,
+        "#c:spirit_stones/low_grade": 3
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_gauntlet",
+      "pattern": "yuanxian:pattern_jindan_taiyin_gauntlet",
+      "output": "yuanxian:jindan_taiyin_gauntlet",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 4,
+        "#c:spirit_stones/low_grade": 3
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_pickaxe",
+      "pattern": "yuanxian:pattern_jindan_taiyin_pickaxe",
+      "output": "yuanxian:jindan_taiyin_pickaxe",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 3,
+        "#c:spirit_stones/low_grade": 3,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_axe",
+      "pattern": "yuanxian:pattern_jindan_taiyin_axe",
+      "output": "yuanxian:jindan_taiyin_axe",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 3,
+        "#c:spirit_stones/low_grade": 3,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_shovel",
+      "pattern": "yuanxian:pattern_jindan_taiyin_shovel",
+      "output": "yuanxian:jindan_taiyin_shovel",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 1,
+        "#c:spirit_stones/low_grade": 3,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_taiyin_hoe",
+      "pattern": "yuanxian:pattern_jindan_taiyin_hoe",
+      "output": "yuanxian:jindan_taiyin_hoe",
+      "costs": {
+        "yuanxian:jindan_taiyin_ingot": 2,
+        "#c:spirit_stones/low_grade": 3,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_taiyin_ingot"
+    },
+    {
+      "id": "jindan_zixiao_sword",
+      "pattern": "yuanxian:pattern_jindan_zixiao_sword",
+      "output": "yuanxian:jindan_zixiao_sword",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 4,
+        "#c:spirit_stones/low_grade": 3
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_spear",
+      "pattern": "yuanxian:pattern_jindan_zixiao_spear",
+      "output": "yuanxian:jindan_zixiao_spear",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 4,
+        "#c:spirit_stones/low_grade": 3
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_gauntlet",
+      "pattern": "yuanxian:pattern_jindan_zixiao_gauntlet",
+      "output": "yuanxian:jindan_zixiao_gauntlet",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 4,
+        "#c:spirit_stones/low_grade": 3
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_pickaxe",
+      "pattern": "yuanxian:pattern_jindan_zixiao_pickaxe",
+      "output": "yuanxian:jindan_zixiao_pickaxe",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 3,
+        "#c:spirit_stones/low_grade": 3,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_axe",
+      "pattern": "yuanxian:pattern_jindan_zixiao_axe",
+      "output": "yuanxian:jindan_zixiao_axe",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 3,
+        "#c:spirit_stones/low_grade": 3,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_shovel",
+      "pattern": "yuanxian:pattern_jindan_zixiao_shovel",
+      "output": "yuanxian:jindan_zixiao_shovel",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 1,
+        "#c:spirit_stones/low_grade": 3,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "jindan_zixiao_hoe",
+      "pattern": "yuanxian:pattern_jindan_zixiao_hoe",
+      "output": "yuanxian:jindan_zixiao_hoe",
+      "costs": {
+        "yuanxian:jindan_zixiao_ingot": 2,
+        "#c:spirit_stones/low_grade": 3,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_zixiao_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_sword",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_sword",
+      "output": "yuanxian:yuanying_xinghe_sword",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_spear",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_spear",
+      "output": "yuanxian:yuanying_xinghe_spear",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_gauntlet",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_gauntlet",
+      "output": "yuanxian:yuanying_xinghe_gauntlet",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_pickaxe",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_pickaxe",
+      "output": "yuanxian:yuanying_xinghe_pickaxe",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 3,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_axe",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_axe",
+      "output": "yuanxian:yuanying_xinghe_axe",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 3,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_shovel",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_shovel",
+      "output": "yuanxian:yuanying_xinghe_shovel",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 1,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_xinghe_hoe",
+      "pattern": "yuanxian:pattern_yuanying_xinghe_hoe",
+      "output": "yuanxian:yuanying_xinghe_hoe",
+      "costs": {
+        "yuanxian:yuanying_xinghe_ingot": 2,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_xinghe_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_sword",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_sword",
+      "output": "yuanxian:yuanying_jiuse_sword",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_spear",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_spear",
+      "output": "yuanxian:yuanying_jiuse_spear",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_gauntlet",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_gauntlet",
+      "output": "yuanxian:yuanying_jiuse_gauntlet",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_pickaxe",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_pickaxe",
+      "output": "yuanxian:yuanying_jiuse_pickaxe",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 3,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_axe",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_axe",
+      "output": "yuanxian:yuanying_jiuse_axe",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 3,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_shovel",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_shovel",
+      "output": "yuanxian:yuanying_jiuse_shovel",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 1,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_jiuse_hoe",
+      "pattern": "yuanxian:pattern_yuanying_jiuse_hoe",
+      "output": "yuanxian:yuanying_jiuse_hoe",
+      "costs": {
+        "yuanxian:yuanying_jiuse_ingot": 2,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_jiuse_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_sword",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_sword",
+      "output": "yuanxian:yuanying_qingdi_sword",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_spear",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_spear",
+      "output": "yuanxian:yuanying_qingdi_spear",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_gauntlet",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_gauntlet",
+      "output": "yuanxian:yuanying_qingdi_gauntlet",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 4,
+        "#c:spirit_stones/low_grade": 4
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_pickaxe",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_pickaxe",
+      "output": "yuanxian:yuanying_qingdi_pickaxe",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 3,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_axe",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_axe",
+      "output": "yuanxian:yuanying_qingdi_axe",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 3,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_shovel",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_shovel",
+      "output": "yuanxian:yuanying_qingdi_shovel",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 1,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "yuanying_qingdi_hoe",
+      "pattern": "yuanxian:pattern_yuanying_qingdi_hoe",
+      "output": "yuanxian:yuanying_qingdi_hoe",
+      "costs": {
+        "yuanxian:yuanying_qingdi_ingot": 2,
+        "#c:spirit_stones/low_grade": 4,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:nascent_soul",
+      "infusion_material": "yuanxian:yuanying_qingdi_ingot"
+    },
+    {
+      "id": "huashen_taixu_sword",
+      "pattern": "yuanxian:pattern_huashen_taixu_sword",
+      "output": "yuanxian:huashen_taixu_sword",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_spear",
+      "pattern": "yuanxian:pattern_huashen_taixu_spear",
+      "output": "yuanxian:huashen_taixu_spear",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_gauntlet",
+      "pattern": "yuanxian:pattern_huashen_taixu_gauntlet",
+      "output": "yuanxian:huashen_taixu_gauntlet",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_pickaxe",
+      "pattern": "yuanxian:pattern_huashen_taixu_pickaxe",
+      "output": "yuanxian:huashen_taixu_pickaxe",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 3,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_axe",
+      "pattern": "yuanxian:pattern_huashen_taixu_axe",
+      "output": "yuanxian:huashen_taixu_axe",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 3,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_shovel",
+      "pattern": "yuanxian:pattern_huashen_taixu_shovel",
+      "output": "yuanxian:huashen_taixu_shovel",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 1,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_taixu_hoe",
+      "pattern": "yuanxian:pattern_huashen_taixu_hoe",
+      "output": "yuanxian:huashen_taixu_hoe",
+      "costs": {
+        "yuanxian:huashen_taixu_ingot": 2,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_taixu_ingot"
+    },
+    {
+      "id": "huashen_xuanji_sword",
+      "pattern": "yuanxian:pattern_huashen_xuanji_sword",
+      "output": "yuanxian:huashen_xuanji_sword",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_spear",
+      "pattern": "yuanxian:pattern_huashen_xuanji_spear",
+      "output": "yuanxian:huashen_xuanji_spear",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_gauntlet",
+      "pattern": "yuanxian:pattern_huashen_xuanji_gauntlet",
+      "output": "yuanxian:huashen_xuanji_gauntlet",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_pickaxe",
+      "pattern": "yuanxian:pattern_huashen_xuanji_pickaxe",
+      "output": "yuanxian:huashen_xuanji_pickaxe",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 3,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_axe",
+      "pattern": "yuanxian:pattern_huashen_xuanji_axe",
+      "output": "yuanxian:huashen_xuanji_axe",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 3,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_shovel",
+      "pattern": "yuanxian:pattern_huashen_xuanji_shovel",
+      "output": "yuanxian:huashen_xuanji_shovel",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 1,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_xuanji_hoe",
+      "pattern": "yuanxian:pattern_huashen_xuanji_hoe",
+      "output": "yuanxian:huashen_xuanji_hoe",
+      "costs": {
+        "yuanxian:huashen_xuanji_ingot": 2,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_xuanji_ingot"
+    },
+    {
+      "id": "huashen_dari_sword",
+      "pattern": "yuanxian:pattern_huashen_dari_sword",
+      "output": "yuanxian:huashen_dari_sword",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_spear",
+      "pattern": "yuanxian:pattern_huashen_dari_spear",
+      "output": "yuanxian:huashen_dari_spear",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_gauntlet",
+      "pattern": "yuanxian:pattern_huashen_dari_gauntlet",
+      "output": "yuanxian:huashen_dari_gauntlet",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 4,
+        "#c:spirit_stones/low_grade": 5
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_pickaxe",
+      "pattern": "yuanxian:pattern_huashen_dari_pickaxe",
+      "output": "yuanxian:huashen_dari_pickaxe",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 3,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "seek_vein"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_axe",
+      "pattern": "yuanxian:pattern_huashen_dari_axe",
+      "output": "yuanxian:huashen_dari_axe",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 3,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "replant_tree"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_shovel",
+      "pattern": "yuanxian:pattern_huashen_dari_shovel",
+      "output": "yuanxian:huashen_dari_shovel",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 1,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "grade_ground"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "huashen_dari_hoe",
+      "pattern": "yuanxian:pattern_huashen_dari_hoe",
+      "output": "yuanxian:huashen_dari_hoe",
+      "costs": {
+        "yuanxian:huashen_dari_ingot": 2,
+        "#c:spirit_stones/low_grade": 5,
+        "minecraft:stick": 2
+      },
+      "traits": [
+        "tough",
+        "harvest_herbs"
+      ],
+      "quality_tier": "yuanxian:spirit_transformation",
+      "infusion_material": "yuanxian:huashen_dari_ingot"
     }
   ],
   "traits": {

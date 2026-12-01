@@ -34,7 +34,7 @@ public final class ModPayloads {
     // 向玩家同步附近省城的地图身份与实际落点。
     // 协议96增加服务器同步的药效图标。
     // 协议104扩充器谱同步，并移开锻器台的器谱按钮区间。
-    public static final String PROTOCOL_VERSION = "105";
+    public static final String PROTOCOL_VERSION = "106";
 
     private ModPayloads() {
     }
@@ -48,6 +48,8 @@ public final class ModPayloads {
         com.example.yuanxian.exploration.treasure.FragmentFocusPayload.register(registrar);
         registrar.playToClient(MedicineEffectsPayload.TYPE, MedicineEffectsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> MedicineEffectsPayload.receive(payload)));
+        registrar.playToClient(ImplementMotionPayload.TYPE, ImplementMotionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ImplementMotionPayload.receive(payload)));
         registrar.playToServer(com.example.yuanxian.enchanting.SealProjectionIntent.TYPE,
                 com.example.yuanxian.enchanting.SealProjectionIntent.STREAM_CODEC,
                 (intent, context) -> context.enqueueWork(() -> {

@@ -578,3 +578,9 @@ validation for this delivery; gameplay/UI/multiplayer acceptance is `not_verifie
 ## 五境套装护甲的炼器配方
 
 `tools/forging/armor_sets.py` 读取正式套装目录、套装锭炉方境界和玄铁甲各部位工序，生成十五套护甲在 `forging/rules.json` 与 `workshop.json` 中的配方。`IngotRecipes` 在「器谱」页提供对应的卷轴，书和套装锭的用量由 `forging/ingots.json` 控制。起坯、自动制作、手工加工和装配走普通护甲工序。器谱用正式装备图标生成卷轴图案，工件模型按护甲部位复用既有工件网格。
+
+## 五境套装兵器和工具
+
+`equipment/immortal/implements.json` 持有境界基础值和各器型用料。`tools/immortal_implements/` 维护定稿网格，拳套使用三款原有露掌模型的佩戴基准。用 `python3 -m tools.gen_forged_arms` 同步战斗目录，再用 `python3 -m tools.gen_forging_assets` 导出器物、器谱和锻造工件。新器谱由鼎提供，境界与鼎阶随套装锭。拳套以皮革装配，并按兵器结算品质和历练。
+
+`node tools/immortal_implements/export_motion.mjs` 从同一份材料动效数据导出有时间轴的网格。命中与工具操作经服务器确认后，附近客户端播放动效。显示范围属于特效数据。

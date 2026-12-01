@@ -1,0 +1,106 @@
+[
+  {
+    "prefix": "qi_moqing",
+    "name": "墨青巡霄",
+    "ingot": "yuanxian:qi_moqing_ingot",
+    "item_tier": "iron",
+    "base_speed": 6,
+    "durability": 250
+  },
+  {
+    "prefix": "qi_tingyu",
+    "name": "青铜听雨",
+    "ingot": "yuanxian:qi_tingyu_ingot",
+    "item_tier": "iron",
+    "base_speed": 6,
+    "durability": 250
+  },
+  {
+    "prefix": "qi_chixia",
+    "name": "赤霞护道",
+    "ingot": "yuanxian:qi_chixia_ingot",
+    "item_tier": "iron",
+    "base_speed": 6,
+    "durability": 250
+  },
+  {
+    "prefix": "zhuji_yuheng_yizhuang",
+    "name": "玉衡仪装",
+    "ingot": "yuanxian:zhuji_yuheng_yizhuang_ingot",
+    "item_tier": "diamond",
+    "base_speed": 7,
+    "durability": 1561
+  },
+  {
+    "prefix": "zhuji_wuyao_yeque",
+    "name": "乌曜夜阙",
+    "ingot": "yuanxian:zhuji_wuyao_yeque_ingot",
+    "item_tier": "diamond",
+    "base_speed": 7,
+    "durability": 1561
+  },
+  {
+    "prefix": "jindan_taiyin",
+    "name": "太阴霜华",
+    "ingot": "yuanxian:jindan_taiyin_ingot",
+    "item_tier": "netherite",
+    "base_speed": 8.5,
+    "durability": 2031
+  },
+  {
+    "prefix": "jindan_zixiao",
+    "name": "紫霄雷宸",
+    "ingot": "yuanxian:jindan_zixiao_ingot",
+    "item_tier": "netherite",
+    "base_speed": 8.5,
+    "durability": 2031
+  },
+  {
+    "prefix": "yuanying_xinghe",
+    "name": "星河天衣",
+    "ingot": "yuanxian:yuanying_xinghe_ingot",
+    "item_tier": "netherite",
+    "base_speed": 10,
+    "durability": 2600
+  },
+  {
+    "prefix": "yuanying_jiuse",
+    "name": "九色琉光",
+    "ingot": "yuanxian:yuanying_jiuse_ingot",
+    "item_tier": "netherite",
+    "base_speed": 10,
+    "durability": 2600
+  },
+  {
+    "prefix": "yuanying_qingdi",
+    "name": "青帝长生",
+    "ingot": "yuanxian:yuanying_qingdi_ingot",
+    "item_tier": "netherite",
+    "base_speed": 10,
+    "durability": 2600
+  },
+  {
+    "prefix": "huashen_taixu",
+    "name": "太虚无相",
+    "ingot": "yuanxian:huashen_taixu_ingot",
+    "item_tier": "netherite",
+    "base_speed": 12,
+    "durability": 3400
+  },
+  {
+    "prefix": "huashen_xuanji",
+    "name": "玄极天尊",
+    "ingot": "yuanxian:huashen_xuanji_ingot",
+    "item_tier": "netherite",
+    "base_speed": 12,
+    "durability": 3400
+  },
+  {
+    "prefix": "huashen_dari",
+    "name": "大日归墟",
+    "ingot": "yuanxian:huashen_dari_ingot",
+    "item_tier": "netherite",
+    "base_speed": 12,
+    "durability": 3400
+  }
+]

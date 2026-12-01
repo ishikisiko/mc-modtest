@@ -154,6 +154,7 @@ def replace_rows(rows,key,updates):
 
 
 def outputs(root=ROOT):
+    from tools.immortal_implements import content
     base=root/'src/main/resources'
     result=emit_models(root)
     def read(rel):return json.loads((base/rel).read_text(encoding='utf-8'))
@@ -174,7 +175,9 @@ def outputs(root=ROOT):
             shapeless(('minecraft:book',material,'#c:spirit_stones/low_grade'),'pattern_'+rid))
         if spec.get('new'):
             entries.append({k:spec[k] for k in ('id','family','item_tier','attack')})
-    result[DATA+'combat/forged_arms.json']=encoded(entries)
+    approved=list(content.weapons(root))
+    result[DATA+'combat/forged_arms.json']=encoded(entries+approved)
+    extra_swords.extend('yuanxian:'+spec['id'] for spec in approved)
     for rel,field,key,changed in (
         (DATA+'forging/rules.json','recipes','id',recipes),
         (DATA+'forging/workshop.json','crafts','recipe',workshop),
@@ -190,7 +193,7 @@ def outputs(root=ROOT):
     doc=read(tag)
     doc['values']=list(dict.fromkeys(doc['values']+extra_swords))
     result[tag]=encoded(doc)
-    melees=['yuanxian:qingfeng_sword',*[('yuanxian:'+s['id']) for s in specs() if s['family']=='sword']]
+    melees=['yuanxian:qingfeng_sword',*[('yuanxian:'+s['id']) for s in (*specs(),*approved) if s['family']=='sword']]
     result[DATA+'tags/item/melee_swords.json']=encoded({'replace':False,'values':melees})
     stages={'rough':'粗坯','shaped':'成形坯','quenched':'淬火坯','tempered':'回火坯','ground':'精磨坯'}
     for locale in ('zh_cn','en_us'):

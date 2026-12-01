@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "item": "yuanxian:yuanying_jiuse_gauntlet",
+  "family": "fist",
+  "style": "yuanxian:basic_fist",
+  "first_person_rig": "yuanxian:combat/xuantie_gauntlet_first_person.json",
+  "geometry": "yuanxian:combat/yuanying_jiuse_gauntlet_geometry.json",
+  "paired": true
+}

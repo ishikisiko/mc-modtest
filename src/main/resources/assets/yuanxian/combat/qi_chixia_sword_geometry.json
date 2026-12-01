@@ -1,0 +1,72 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/qi_chixia_sword",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    2.2311900000000002,
+    8
+  ],
+  "handle": {
+    "y": [
+      0.7970628,
+      6.837300000000001
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      6.837300000000001,
+      7.4373000000000005
+    ],
+    "half_width": 2.7884999999999995,
+    "half_thickness": 1.0903045999999996
+  },
+  "butt": {
+    "y": [
+      -0.05293720000000002,
+      0.7970628
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 2.7884999999999995,
+    "half_thickness": 1.0903045999999996,
+    "ridge_half_thickness": 1.0903045999999996,
+    "taper_start_y": 20.590206000000002
+  },
+  "head_base": [
+    8,
+    7.4373000000000005,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    24.3,
+    8.078
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    -0.05293720000000002,
+    24.3
+  ]
+}

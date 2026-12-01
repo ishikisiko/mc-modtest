@@ -1,0 +1,89 @@
+{
+  "format": 2,
+  "units": "model_pixels",
+  "generator": "tools/gen_forging_assets.py",
+  "model": "yuanxian:item/jindan_taiyin_spear",
+  "axes": {
+    "length": "+y",
+    "flat_normal": "x",
+    "edge": "z",
+    "center_x": 8,
+    "center_z": 8
+  },
+  "grip_center": [
+    8,
+    3.8240000000000016,
+    8
+  ],
+  "handle": {
+    "y": [
+      -14.5,
+      19.43
+    ],
+    "half_width": 0.76,
+    "half_thickness": 0.76
+  },
+  "collar": {
+    "y": [
+      19.43,
+      20.03
+    ],
+    "half_width": 2.8336000000000006,
+    "half_thickness": 0.9322985599999996
+  },
+  "butt": {
+    "y": [
+      -16.0,
+      -14.5
+    ],
+    "half_width": 0.85,
+    "half_thickness": 0.85
+  },
+  "head": {
+    "half_width": 2.8336000000000006,
+    "half_thickness": 0.8399999999999999,
+    "ridge_half_thickness": 0.8399999999999999,
+    "taper_start_y": 29.2106
+  },
+  "head_base": [
+    8,
+    20.03,
+    8
+  ],
+  "head_tip": [
+    8.0,
+    31.799999999999997,
+    7.5952
+  ],
+  "edge_axis": [
+    0,
+    0,
+    1
+  ],
+  "flat_axis": [
+    1,
+    0,
+    0
+  ],
+  "overall_y": [
+    -16.0,
+    31.799999999999997
+  ],
+  "off_hand_grip_center": [
+    8,
+    15.824000000000002,
+    8
+  ],
+  "trail": {
+    "base": [
+      8,
+      19.43,
+      8
+    ],
+    "tip": [
+      8.0,
+      31.799999999999997,
+      7.5952
+    ]
+  }
+}
