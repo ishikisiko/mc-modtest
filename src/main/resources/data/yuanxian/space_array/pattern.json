@@ -1,0 +1,14 @@
+{
+  "layers": [
+    {"y": -1, "rows": ["FFF", "FFF", "FFF"]},
+    {"y": 0, "rows": ["BFB", "FCF", "BFB"]},
+    {"y": 1, "rows": ["P.P", ".K.", "P.P"]}
+  ],
+  "legend": {
+    "F": ["ring", "port", "fuel"],
+    "B": ["foot"],
+    "C": ["core"],
+    "P": ["post"],
+    "K": ["focus"]
+  }
+}

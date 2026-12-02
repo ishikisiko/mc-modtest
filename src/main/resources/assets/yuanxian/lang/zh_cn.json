@@ -6452,5 +6452,18 @@
   "gui.yuanxian.logistics.empty_allow": "白名单为空",
   "gui.yuanxian.logistics.tag_duplicate": "已存在这条标签规则",
   "item.yuanxian.logistics_speed_2": "二阶速度插件",
-  "item.yuanxian.logistics_speed_3": "三阶速度插件"
+  "item.yuanxian.logistics_speed_3": "三阶速度插件",
+  "message.yuanxian.spirit_stone_interface.stored": "灵石接口暂存 %s 颗",
+  "message.yuanxian.space_array.cargo": "空间阵枢货仓",
+  "message.yuanxian.space_array.fuel": "阵枢内有 %s 颗灵石",
+  "message.yuanxian.space_array.formed": "阵台已成型，阵枢内有 %s 颗灵石",
+  "message.yuanxian.space_array.unformed": "阵台尚未成型",
+  "message.yuanxian.space_array.missing": "阵台尚未成型，请检查 (%s, %s, %s)",
+  "block.yuanxian.space_array_pillar_base": "阵柱基石",
+  "block.yuanxian.space_array_stone": "阵纹基石",
+  "block.yuanxian.space_array_core": "空间阵枢",
+  "block.yuanxian.space_array_cargo_interface": "货物接口",
+  "block.yuanxian.space_array_pillar": "定向阵柱",
+  "block.yuanxian.space_array_focus": "定向晶",
+  "block.yuanxian.spirit_stone_interface": "灵石接口"
 }

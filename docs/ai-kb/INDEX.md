@@ -105,6 +105,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 本地物流：[传输管与物流接口](../../guidebook/getting_started/logistics.md)。动态管形、外壳及插件资源由 `tools/logistics` 生成。服务端沿已加载的相邻管网查询设备面的物品能力，过滤插件使接口上的规则生效，暂未交付的堆叠保存在抽取的接口中。
 
+空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
+
 ## Technical contracts and maintenance
 
 See [contracts/README.md](../contracts/README.md) for the eight topic documents

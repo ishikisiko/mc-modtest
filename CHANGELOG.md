@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.182.0
+
+- 空间法阵阵台扩为三层。四根阵柱下方固定使用阵柱基石，十三个铺面格可换成货物接口或灵石接口。
+- 独立灵石接口只接收灵石，可由管网补给。阵台成型后，阵枢从归属自己的灵石接口取石。
+
 ## 0.181.1
 
 - 三阶速度插件用素符纸与四颗同品级灵石合成，每轮抽取上限分别为 32、64、256 件。接口可在一轮内从多个物品槽取货。

@@ -134,6 +134,8 @@ public final class YuanxianMod {
         com.example.yuanxian.gathering.GatheringContent.register(modEventBus);
         com.example.yuanxian.production.ProductionContent.register(modEventBus);
         com.example.yuanxian.logistics.LogisticsContent.register(modEventBus, modContainer);
+        com.example.yuanxian.spiritstone.SpiritStoneInterfaceContent.register(modEventBus);
+        com.example.yuanxian.logistics.array.SpaceArrayContent.register(modEventBus);
         com.example.yuanxian.orchard.OrchardContent.register(modEventBus);
         com.example.yuanxian.decoration.SwordQiDecorationContent.register(modEventBus);
         com.example.yuanxian.decoration.DemonPactPillarContent.register(modEventBus);

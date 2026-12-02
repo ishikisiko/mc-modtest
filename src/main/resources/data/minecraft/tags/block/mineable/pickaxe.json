@@ -92,6 +92,13 @@
     "yuanxian:alchemy_array_condenser",
     "yuanxian:alchemy_array_sorting_tray",
     "yuanxian:transport_pipe",
-    "yuanxian:logistics_interface"
+    "yuanxian:logistics_interface",
+    "yuanxian:space_array_pillar_base",
+    "yuanxian:space_array_stone",
+    "yuanxian:space_array_core",
+    "yuanxian:space_array_cargo_interface",
+    "yuanxian:space_array_pillar",
+    "yuanxian:space_array_focus",
+    "yuanxian:spirit_stone_interface"
   ]
 }

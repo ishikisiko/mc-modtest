@@ -10,6 +10,7 @@ from tools.language_assets import language_text, load_language
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = Path(__file__).with_name("geometry.json")
+ARRAY_ART = Path(__file__).with_name("space_array_shapes.json")
 RESOURCES = Path("src/main/resources")
 ASSETS = Path("assets/yuanxian")
 DATA = Path("data/yuanxian")
@@ -46,6 +47,12 @@ NAMES = {
     "gui.yuanxian.logistics.tag_invalid": "没有找到这个物品标签",
     "gui.yuanxian.logistics.tag_full": "过滤槽已满",
     "gui.yuanxian.logistics.tag_duplicate": "已存在这条标签规则",
+    "message.yuanxian.spirit_stone_interface.stored": "灵石接口暂存 %s 颗",
+    "message.yuanxian.space_array.cargo": "空间阵枢货仓",
+    "message.yuanxian.space_array.fuel": "阵枢内有 %s 颗灵石",
+    "message.yuanxian.space_array.formed": "阵台已成型，阵枢内有 %s 颗灵石",
+    "message.yuanxian.space_array.unformed": "阵台尚未成型",
+    "message.yuanxian.space_array.missing": "阵台尚未成型，请检查 (%s, %s, %s)",
 }
 BLOCKS = ("transport_pipe", "logistics_interface")
 
@@ -172,7 +179,75 @@ def plugin_texture(colors, motif):
     return png([[palette[pixel] for pixel in line] for line in shell])
 
 
-def files():
+def array_orientation(rows, facing):
+    def rotate(x, y, z):
+        return {
+            "south": (x, y, z), "west": (-z, y, x), "north": (-x, y, -z), "east": (z, y, -x),
+            "up": (x, z, -y), "down": (x, -z, y),
+        }[facing]
+
+    for x, y, z, w, h, d, material in rows:
+        a = rotate(x, y - 8, z)
+        b = rotate(x + w, y + h - 8, z + d)
+        yield [*(min(lo, hi) for lo, hi in zip(a, b, strict=True)),
+               *(abs(hi - lo) for lo, hi in zip(a, b, strict=True)), material]
+
+
+def array_files(art, handled_materials):
+    output = {}
+    for i, (name, palette) in enumerate(art["material"].items()):
+        if name not in handled_materials:
+            output[ASSETS / f"textures/block/logistics/{name.lower()}.png"] = texture(name, palette, i)
+
+    recipes = {
+        "ring": (["minecraft:smooth_stone", "minecraft:copper_ingot"], 2),
+        "foot": (["yuanxian:space_array_stone", "minecraft:stone_bricks"], 1),
+        "core": (["yuanxian:space_array_stone", "minecraft:redstone", "yuanxian:medium_grade_spirit_stone"], 1),
+        "post": (["yuanxian:space_array_pillar_base", "yuanxian:low_grade_spirit_stone"], 1),
+        "focus": (["minecraft:amethyst_shard", "yuanxian:medium_grade_spirit_stone"], 1),
+        "port": (["yuanxian:space_array_stone", "minecraft:hopper"], 1),
+        "fuel": (["minecraft:smooth_stone", "minecraft:hopper", "yuanxian:low_grade_spirit_stone"], 1),
+    }
+    directions = ("south", "west", "north", "east", "up", "down")
+    for role, part in art["parts"].items():
+        block = part["id"]
+        model_id = f"yuanxian:block/logistics/{block}"
+        directional = role in ("port", "fuel")
+        variants = {}
+        for facing in directions if directional else ("south",):
+            suffix = "" if facing == "south" else "_" + facing
+            path = ASSETS / "models/block/logistics" / f"{block}{suffix}.json"
+            output[path] = encode(model(array_orientation(part["boxes"], facing), "stone"))
+            variants[f"facing={facing}" if directional else ""] = {"model": model_id + suffix}
+        if role == "core":
+            variants = {f"formed={value}": {"model": model_id} for value in ("false", "true")}
+        output[ASSETS / f"blockstates/{block}.json"] = encode({"variants": variants})
+        output[ASSETS / f"models/item/{block}.json"] = encode({"parent": model_id})
+        result = "yuanxian:" + block
+        output[DATA / f"loot_table/blocks/{block}.json"] = encode({
+            "type": "minecraft:block", "pools": [{"rolls": 1,
+                "entries": [{"type": "minecraft:item", "name": result}],
+                "conditions": [{"condition": "minecraft:survives_explosion"}]}],
+        })
+        ingredients, count = recipes[role]
+        output[DATA / f"recipe/{block}.json"] = encode({
+            "type": "minecraft:crafting_shapeless", "category": "redstone",
+            "ingredients": [{"item": item} for item in ingredients], "result": {"id": result, "count": count},
+        })
+        output[DATA / f"advancement/recipes/redstone/{block}.json"] = encode({
+            "parent": "minecraft:recipes/root",
+            "criteria": {
+                "has_material": {"trigger": "minecraft:inventory_changed",
+                                 "conditions": {"items": [{"items": ingredients[0]}]}},
+                "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": result}},
+            },
+            "requirements": [["has_material", "has_recipe"]],
+            "rewards": {"recipes": [result]},
+        })
+    return output
+
+
+def files(array_art):
     art = json.loads(ART.read_text(encoding="utf-8"))
     output = {}
     assets = ASSETS / "models/block/logistics"
@@ -264,21 +339,23 @@ def files():
             "requirements": [["has_interface", "has_recipe"]],
             "rewards": {"recipes": [result]},
         })
-    return output
+    return output | array_files(array_art, art["material"])
 
 
-def check_shared_files(sync):
+def check_shared_files(sync, array_art):
     language = ROOT / RESOURCES / ASSETS / "lang/zh_cn.json"
     contents = load_language(language.read_text(encoding="utf-8"))
-    translated = language_text(contents, contents | NAMES)
+    names = NAMES | {f"block.yuanxian.{part['id']}": part["name"] for part in array_art["parts"].values()}
+    translated = language_text(contents, contents | names)
     pickaxe = ROOT / RESOURCES / "data/minecraft/tags/block/mineable/pickaxe.json"
     tag = json.loads(pickaxe.read_text(encoding="utf-8"))
-    items = list(dict.fromkeys([*tag["values"], *("yuanxian:" + name for name in BLOCKS)]))
+    blocks = [*BLOCKS, *(part["id"] for part in array_art["parts"].values())]
+    items = list(dict.fromkeys([*tag["values"], *("yuanxian:" + name for name in blocks)]))
     if sync:
         language.write_text(translated, encoding="utf-8")
         tag["values"] = items
         pickaxe.write_bytes(encode(tag))
-    elif any(contents.get(k) != v for k, v in NAMES.items()) or tag["values"] != items:
+    elif any(contents.get(k) != v for k, v in names.items()) or tag["values"] != items:
         raise SystemExit("Run python3 -m tools.logistics.generate --sync")
 
 
@@ -288,8 +365,9 @@ def main():
     parser.add_argument("--sync", action="store_true", help="Update shared Chinese names and the pickaxe tag")
     parser.add_argument("--check", action="store_true", help="Compare all generated bytes with the target directory")
     args = parser.parse_args()
-    check_shared_files(args.sync)
-    output = files()
+    array_art = json.loads(ARRAY_ART.read_text(encoding="utf-8"))
+    check_shared_files(args.sync, array_art)
+    output = files(array_art)
     for relative, data in output.items():
         path = args.out / relative
         if args.check:
