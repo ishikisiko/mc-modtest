@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>矿场与洞府的物流 · 源仙玩法设计</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: var(--foreground, light-dark(#243b36, #e6eee9));
+  --sub: var(--muted-foreground, light-dark(#51635d, #a9bab2));
+  --line: var(--border, light-dark(#c9d3ca, #394c45));
+  --wash: var(--card, light-dark(#f2f5ee, #192922));
+  --jade: light-dark(#1e6451, #9ad3b6);
+  --jade-soft: light-dark(#e4f1e4, #253e32);
+  --alert: light-dark(#85511b, #f1c38c);
+  --radius-local: var(--radius, 9px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); font: 15px/1.55 var(--font-sans, "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif); }
+main { max-width: 1040px; margin: 0 auto; padding-block: 8px 24px; }
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+h1 { font: 650 clamp(27px, 4vw, 39px)/1.28 "Noto Serif CJK SC", "Songti SC", SimSun, serif; letter-spacing: .025em; }
+h2 { font-size: 20px; font-weight: 650; }
+h3 { font-size: 16px; }
+.heading { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 13px; }
+.draft, .subtitle, .caption, .setting-note { color: var(--sub); }
+.draft { font-size: 13px; }
+.subtitle { margin-top: 6px; }
+.board { margin-top: 18px; }
+.route-picker, .actions, .device-picker, .run-control { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.route-picker { margin-bottom: 9px; gap: 8px; }
+.route-picker > span { color: var(--sub); margin-right: 3px; font-size: 13px; }
+button, select, input { font: inherit; color: inherit; }
+button, select {
+  min-height: 35px; background-color: transparent; border: 1px solid var(--line);
+  border-radius: 5px; padding: 5px 11px;
+}
+button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--jade); }
+button:focus-visible, select:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--jade); background-color: var(--jade-soft); color: var(--jade); font-weight: 650; }
+button.primary { background: #286752; border-color: #286752; color: #fff7e8; font-weight: 600; }
+button.primary:hover { background: #1e5947; }
+button:disabled { cursor: default; opacity: .52; }
+.stage {
+  position: relative; overflow: hidden; border-radius: var(--radius-local);
+  background: #182f32; color: #f3ecd8; isolation: isolate;
+}
+#scene { display: block; width: 100%; height: clamp(328px, 46vw, 458px); }
+.map-key { display: flex; padding: 8px 16px 10px; align-items: center; flex-wrap: wrap; gap: 5px 21px; background: #193034; color: #e1e7da; font-size: 12px; }
+.map-key span { display: inline-flex; gap: 7px; align-items: center; }
+.map-key i { display: inline-block; width: 22px; height: 0; border-top: 3px solid #de9968; }
+.map-key .array-key { border-top: 2px dashed #80e0ca; }
+.map-key .walk-key { border-top: 3px dotted #edc879; }
+.map-key small { margin-left: auto; font-size: 12px; color: #aec4bc; }
+.run-control { margin: 12px 0 8px; gap: 8px 20px; justify-content: space-between; }
+.run-control h2 { font-size: 17px; }
+.notice { display: flex; gap: 9px; align-items: baseline; }
+.status { color: var(--jade); font-weight: 650; white-space: nowrap; }
+.notice[data-kind="wait"] .status { color: var(--alert); }
+.ledger { display: grid; grid-template-columns: repeat(var(--metrics,5), minmax(0,1fr)); margin: 11px 0; padding: 10px 0; border-block: 1px solid var(--line); }
+.ledger > div { padding: 0 9px; border-left: 1px solid var(--line); }
+.ledger > div:first-child { padding-left: 0; border: 0; }
+.ledger dt { color: var(--sub); font-size: 12px; }
+.ledger dd { font: 600 18px/1.5 var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.ledger dd small { font: 12px/1.5 var(--font-sans, sans-serif); margin-left: 3px; color: var(--sub); }
+.settings { margin-block: 4px 18px; }
+summary { cursor: pointer; color: var(--jade); width: fit-content; padding: 4px 2px; }
+.settings[open] summary { margin-bottom: 8px; }
+.setting-body { border-left: 2px solid var(--line); padding-left: 13px; }
+.setting-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 15px; margin: 7px 0; }
+.setting-row label { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+select { padding-right: 6px; max-width: 100%; }
+option { background: Canvas; color: CanvasText; }
+input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #358363; }
+.setting-note, .caption { font-size: 13px; }
+.guide { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--line); }
+.guide-head { display: flex; align-items: center; justify-content: space-between; gap: 7px 16px; flex-wrap: wrap; }
+.device-picker { gap: 5px; }
+.detail { display: grid; grid-template-columns: minmax(126px, 22%) 1fr; align-items: start; gap: 15px; margin-top: 14px; }
+.plate { border-radius: var(--radius-local); background: #203839; color: #e7eddd; text-align: center; overflow: hidden; }
+#model { display: block; width: 100%; height: 134px; }
+.plate figcaption { font-size: 12px; padding: 0 6px 9px; }
+.spec { display: grid; grid-template-columns: max-content 1fr; gap: 7px 11px; }
+.spec dt { font-weight: 650; color: var(--jade); }
+.spec dd { min-width: 0; }
+.basis { margin-top: 12px; }
+.basis p { color: var(--sub); margin-top: 6px; }
+[hidden] { display: none !important; }
+@media (max-width: 540px) {
+  #scene { height: 377px; }
+  .map-key { gap: 4px 12px; padding: 7px 9px; }
+  .map-key small { margin-left: 0; }
+  .ledger { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 9px; }
+  .ledger > div:nth-child(4) { padding-left: 0; border: 0; }
+  .detail { grid-template-columns: 1fr; }
+  .plate { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  #model { width: 132px; height: 103px; }
+  .plate figcaption { padding: 0 9px 0 0; }
+  .spec { grid-template-columns: 1fr; gap: 1px; }
+  .spec dd + dt { margin-top: 6px; }
+  .map-key small { display: none; }
+}
+@media (pointer: coarse) { button, select, summary, .setting-row label { min-height: 44px; } }
+@media print { .settings, .actions { display: none; } }
+</style>
+</head>
+<body><main id="workshop-logistics">
+  <header>
+    <div class="heading"><h1>矿场与洞府的物流</h1><span class="draft">源仙玩法草案</span></div>
+    <p class="subtitle">傀儡把收好的药背到发阵，洞府收阵签收后，铜管给丹炉补料。矿站的粗铁也能沿这条线路运回洞府。</p>
+  </header>
+  <section class="board" aria-label="货物运输演示">
+    <nav class="route-picker" aria-label="选择货单"><span>跟随货物</span>
+      <button type="button" data-route="remote" aria-pressed="true">异地采药入炉</button>
+      <button type="button" data-route="ore" aria-pressed="false">矿站运粗铁</button>
+      <button type="button" data-route="herb" aria-pressed="false">洞府就近供药</button>
+    </nav>
+    <figure class="stage">
+      <canvas id="scene" role="img" aria-label="傀儡从矿场旁的药圃步行到发阵，传物阵把聚灵叶送到洞府货栈，局部管道再把药材送入丹炉。">远处的药圃由傀儡采收并交货给发阵。洞府收阵签收以后，铜管将聚灵叶送进丹炉。</canvas>
+      <figcaption class="map-key"><span><i class="array-key"></i>跨区传物</span><span><i class="walk-key"></i>傀儡步行</span><span><i></i>局部管道</span><small>矿场距离已压缩绘制</small></figcaption>
+    </figure>
+    <div class="run-control"><h2 id="manifest-name">异地药圃的聚灵叶</h2>
+      <div class="actions"><button type="button" class="primary" id="run">运行这批货</button><button type="button" id="step">下一步</button><button type="button" id="reset">重置货单</button></div>
+    </div>
+    <div class="notice" id="notice" role="status" aria-live="polite"><span class="status" id="status"></span><span id="message"></span></div>
+    <dl class="ledger" id="ledger" aria-label="实物库存与运行余额"></dl>
+    <details class="settings"><summary>调整运输条件</summary>
+      <div class="setting-body">
+        <div class="setting-row"><label for="case">演示情形 <select id="case"></select></label></div>
+        <div id="array-settings">
+          <div class="setting-row">
+            <label for="distance">两阵距离 <select id="distance"><option value="64">64 格</option><option value="256" selected>256 格</option><option value="512">512 格</option></select></label>
+            <button type="button" id="fuel">投入一枚下品灵石</button>
+          </div>
+          <div class="setting-row">
+            <label><input type="checkbox" id="mine-loaded" checked>矿区已加载</label>
+            <label><input type="checkbox" id="home-loaded" checked>洞府已加载</label>
+          </div>
+        </div>
+        <div class="setting-row" id="golem-settings" hidden>
+          <label><input type="checkbox" id="road" checked>傀儡的交货路线可通行</label>
+          <label id="garden-toggle"><input type="checkbox" id="garden-loaded" checked>药圃与货栈已加载</label>
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" id="occupied">收货位被其他货物占满</label>
+          <label for="reserve">仓里留存 <select id="reserve"><option value="0">0 份</option><option value="2" selected>2 份</option><option value="4">4 份</option><option value="6">6 份</option></select></label>
+          <label for="target">炉口补到 <select id="target"><option value="2">2 份</option><option value="4" selected>4 份</option><option value="6">6 份</option><option value="8">8 份</option></select></label>
+        </div>
+        <p class="setting-note" id="condition-note"></p>
+      </div>
+    </details>
+  </section>
+  <section class="guide" aria-labelledby="guide-title">
+    <div class="guide-head"><h2 id="guide-title">设备与搭建方式</h2>
+      <nav class="device-picker" aria-label="选择设备">
+        <button type="button" data-device="array" aria-pressed="true">固定传物阵</button>
+        <button type="button" data-device="golem" aria-pressed="false">机关傀儡</button>
+        <button type="button" data-device="pipe" aria-pressed="false">局部物品管</button>
+      </nav>
+    </div>
+    <div class="detail"><figure class="plate"><canvas id="model" role="img" aria-label="所选设备的方块造型草图"></canvas><figcaption id="model-label"></figcaption></figure><dl class="spec" id="spec"></dl></div>
+    <details class="basis"><summary>与当前游戏的衔接</summary><p>矿站现在会在区块重新加载后核验结构，把积存的产量结入矿仓。丹炉已有独立的进药、灵石和出丹口，玩家在炉心选方并授权连续炼制。本草案中的管道沿用这些端口。演示只追踪粗铁和聚灵叶，终点是炉内的原料槽。</p><p>灵药成熟后产出同种药材，药材本身就能播种。演示取三株聚灵叶，每株收三份，当场各留一份补种。阵能折算、运量、背篓容量和距离都采用演示值，供本轮讨论。</p></details>
+  </section>
+  <noscript><p>请在启用 JavaScript 的浏览器中打开本页，以查看设备模型和逐步运输演示。</p></noscript>
+</main>
+<script>
+(() => {
+  "use strict";
+  const root = document.getElementById("workshop-logistics");
+  const byId = id => root.querySelector("#" + id);
+  const all = selector => Array.from(root.querySelectorAll(selector));
+  const capacity = 8;
+  const energyPerStone = 64;
+  const routes = {
+    remote: { item:"聚灵叶", inlet:"丹炉药槽", title:"异地药圃的聚灵叶", gathers:true, ships:true,
+      map:"傀儡从矿场旁的药圃步行到发阵，传物阵把聚灵叶送到洞府货栈，铜管再给丹炉补料。" },
+    ore: { item:"粗铁", inlet:"高炉", title:"矿站的粗铁", gathers:false, ships:true,
+      map:"矿口短管把粗铁交给发阵。跨区签收后，洞府管道把粗铁送入高炉。" },
+    herb: { item:"聚灵叶", inlet:"丹炉药槽", title:"洞府药圃的聚灵叶", gathers:true, ships:false,
+      map:"傀儡从洞府药圃走到货栈交药，铜管把药箱里的聚灵叶送进丹炉。" }
+  };
+  const samples = {
+    remote: { normal:"矿场旁的药圃成熟", away:"傀儡已托运，玩家回到洞府", roadblock:"采药后，通往发阵的路被挡住", full:"药已托运，洞府收阵已满" },
+    ore: { normal: "矿口有一批粗铁", away: "货已托运，玩家已离开矿场", unsealed: "玩家离开时货还在矿仓", low: "发阵的余能只够送两件", full: "收阵货位已满" },
+    herb: { normal: "三株聚灵叶成熟", roadblock: "傀儡背着药，前路受阻", full: "傀儡背着药，交货箱已满" }
+  };
+  const devices = {
+    array: {
+      caption: "阵台上的托运匣与四角阵柱",
+      rows: [
+        ["搭建与绑定", "在两地各摆一座固定阵台。玩家用配对符依次点选自己有权管理的收阵和发阵，确认同维度的目的地、距离和收货面。一对阵台承接一个方向的货。"],
+        ["托运与计费", "就近用管道或手动把货送进发阵，发阵把实物封进托运匣。每枚下品灵石供 64 点阵能，每 128 格计一档，每件每档耗 1 点。收阵实际接下几件，发阵就结算几件。"],
+        ["异地交货", "本例两阵最远相隔 512 格，每批至多 8 件。货物和阵能一旦托管，矿区卸载后，已加载的收阵仍可收货。收阵卸载、已满或阵能不足时，余货留在原货单。"],
+        ["拆阵与取回", "玩家在发阵可以撤回待发货。拆阵时，托运匣带走待发实物和剩余阵能，已签收的货留在收阵。"],
+        ["制作与扩建", "基础阵台拟用石砖、铜锭和下品灵石制作，木箱装在发货面。后续可用更大的托运匣增加单批货量，运费仍按每件的实际路程结算。"]
+      ]
+    },
+    golem: {
+      caption: "木铜机体、背篓与差事牌",
+      rows: [
+        ["安排差事", "把差事牌交给傀儡。采药牌绑定药畦和交货处，可以指定普通药箱，也可以指定发阵的托运匣。搬运牌绑定取货箱、交货处与要搬的物品。一具傀儡一次执行一张牌。"],
+        ["收获与补种", "傀儡走到成熟药株旁，按实际掉落收获，逐株留下一份同种药材重新播种，余料装入背篓。背篓装得下本株收成时才动手。"],
+        ["交货与返程", "演示背篓能装 8 份。傀儡沿可步行的路线往返，箱满先等，路被挡住就带货停步。腾出位置或修好路后，它继续原差事。"],
+        ["制作与运行", "机体拟以木料、铜锭和下品灵石制作。傀儡在已加载的区块活动，制成后靠背篓容量和步行时间限制运量。玩家收回差事牌后仍能取出背篓里的货。"]
+      ]
+    },
+    pipe: {
+      caption: "物品铜管、接头与分支",
+      rows: [
+        ["铺设与接面", "管段拟用铜锭成批制作，取货接头用原版漏斗制作。沿相邻方块铺到机器，指定取货面和收货面。高炉从顶面收粗矿，丹炉从进药口外侧收当前丹方所需药材。"],
+        ["分配物料", "在取货端设置要留在箱里的数量。在收货端用样品指定物品、补货数量和优先级。多个收货端缺同一物品时先补高优先级，同级轮流。"],
+        ["实际转运", "每次最多走 8 份，按可取余量、目标缺额和目标可接收数量取最小值。箱满、管路断开或接口不收该物品时，货留在原处。"],
+        ["在两地的用法", "矿口用短管给发阵装货。洞府把收阵和本地药箱接上管网，粗铁分给高炉，聚灵叶分给丹炉。局部铜管靠相邻连接工作，铺设后无需投入灵石。"]
+      ]
+    }
+  };
+  function fresh(which, sample = "normal") {
+    const state = {
+      sample, mineLoaded: true, homeLoaded: true, road: true, occupied: sample === "full",
+      distance: 256, energy: energyPerStone, reserve: 2, target: 4,
+      mine: which === "ore" ? 8 : 0, sealed: 0, stock: 0, inlet: 0,
+      ripe: routes[which].gathers ? 3 : 0, planted: 0, pack: 0, atDepot: false, last: ""
+    };
+    if (which === "ore") {
+      if (["away", "full", "low"].includes(sample)) { state.sealed = state.mine; state.mine = 0; }
+      if (["away", "unsealed"].includes(sample)) state.mineLoaded = false;
+      if (sample === "low") state.energy = 5;
+    } else if (sample !== "normal") {
+      state.ripe = 0; state.planted = 3;
+      if (which === "remote" && (sample === "away" || sample === "full")) {
+        state.sealed = 6; state.atDepot = true;
+        state.mineLoaded = sample !== "away";
+      } else {
+        state.pack = 6; state.road = sample !== "roadblock";
+      }
+    }
+    return state;
+  }
+  let route = "remote", device = "array";
+  const orders = Object.fromEntries(Object.keys(routes).map(id => [id,fresh(id)]));
+  let running = false, runTimer = 0, frame = 0, motion = null;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const unitCost = state => Math.ceil(state.distance / 128);
+  function wait(text) { return { kind: "wait", label: "等待", text }; }
+  function action(id, n, label, text) { return { kind: "action", id, n, label, text }; }
+  function nextAction(s, which) {
+    const ore = which === "ore", remoteGarden = which === "remote";
+    const {item,inlet,ships,gathers} = routes[which];
+    const available = Math.min(capacity, Math.max(0, s.stock - s.reserve), Math.max(0, s.target - s.inlet));
+    if (available > 0 && s.homeLoaded)
+      return action(ore ? "orePipe" : "herbPipe", available, "管道补货", "铜管可从仓中取出 " + available + " 份" + item + "送入" + inlet + "。");
+    if (ships && s.sealed > 0) {
+      if (!s.homeLoaded) return wait("洞府收阵所在区块已卸载，托运匣保留货物和阵能。");
+      if (s.occupied || s.stock >= capacity) return wait("收阵的收货位已满。腾出位置后才交货，本次没有扣除阵能。");
+      const n = Math.min(s.sealed, capacity - s.stock, Math.floor(s.energy / unitCost(s)), capacity);
+      if (!n) return wait("发阵余能不足以再送一件。回到已加载的发阵投入一枚下品灵石即可续运。");
+      return action("send", n, "跨区传物", "这批可以送达 " + n + " 份" + item + "，签收时结算 " + n * unitCost(s) + " 点阵能。");
+    }
+    if (ore && s.mine > 0) {
+      if (!s.mineLoaded) return wait("粗铁还在矿仓。矿区重新加载后，矿口的短管才能把它交给发阵。");
+      const n = Math.min(capacity - s.sealed, s.mine);
+      return action("load", n, "装入托运匣", "矿口有 " + n + " 份粗铁待装。短管将把这些实物交给发阵。");
+    }
+    if (gathers && (s.ripe || s.pack)) {
+      if (!(remoteGarden ? s.mineLoaded : s.homeLoaded)) return wait("药圃所在区块已卸载，傀儡保留差事和背篓里的药。");
+      if (s.pack) {
+        if (!s.road) return wait("通往交货处的路被挡住了。傀儡背着 " + s.pack + " 份聚灵叶等候通路。");
+        const room = remoteGarden ? capacity - s.sealed : s.occupied ? 0 : capacity - s.stock;
+        if (room <= 0) return wait("交货处已满，" + s.pack + " 份聚灵叶仍在傀儡背篓里。");
+        const n = Math.min(s.pack, room);
+        return action("walk", n, "步行交货", "傀儡将沿石径把 " + n + " 份聚灵叶" + (remoteGarden ? "送到矿场发阵托运。" : "送进药箱。"));
+      }
+      const plants = Math.min(s.ripe, Math.floor((capacity - s.pack) / 2));
+      return action("harvest", plants, "采药补种", "药圃有 " + plants + " 株成熟聚灵叶。傀儡会在每株原处留一份药材补种。");
+    }
+    if (!s.homeLoaded && available) return wait("洞府区块已卸载，仓内物品等区块加载后再沿管道补货。");
+    return { kind: "done", label: "本批已交货", text: inlet + "已收到 " + s.inlet + " 份" + item + "，" +
+      (ships ? "货栈" : "药箱") + "留有 " + s.stock + " 份。" + (gathers ? "药圃已补种 " + s.planted + " 株。" : "") };
+  }
+  function transfer(s, act, which) {
+    const n = act.n;
+    switch (act.id) {
+      case "load":
+        s.mine -= n; s.sealed += n;
+        return "矿口短管已将 " + n + " 份粗铁封入托运匣。";
+      case "send":
+        s.sealed -= n; s.stock += n; s.energy -= n * unitCost(s);
+        return "收阵签收了 " + n + " 份" + routes[which].item + "，发阵扣除 " + n * unitCost(s) + " 点阵能。";
+      case "harvest":
+        s.ripe -= n; s.planted += n; s.pack += n * 2; s.atDepot = false;
+        return "收得 " + n * 3 + " 份聚灵叶，其中 " + n + " 份已种回原地，背篓装了 " + n * 2 + " 份。";
+      case "walk":
+        s.pack -= n; s.atDepot = true;
+        if (which === "remote") {
+          s.sealed += n; return "傀儡已将 " + n + " 份聚灵叶交给矿场发阵，封入托运匣。";
+        }
+        s.stock += n;
+        return "傀儡已把 " + n + " 份聚灵叶放进药箱。";
+      default:
+        s.stock -= n; s.inlet += n;
+        return "铜管已将 " + n + " 份" + (act.id === "orePipe" ? "粗铁送入高炉。" : "聚灵叶送入进药口。");
+    }
+  }
+  function stop() {
+    running = false; clearTimeout(runTimer);
+  }
+  function cancelMotion() {
+    cancelAnimationFrame(frame); frame = 0; motion = null;
+  }
+  function advance() {
+    const s = orders[route], act = nextAction(s, route);
+    if (act.kind !== "action") { stop(); render(); return; }
+    cancelMotion();
+    s.last = transfer(s, act, route);
+    if (!reduced.matches) motion = { id: act.id, pack: act.id === "walk" ? act.n : s.pack, started: performance.now(), duration: act.id === "walk" ? 1150 : 860 };
+    const pending = nextAction(s, route).kind === "action";
+    if (!pending) stop();
+    render();
+    if (running) runTimer = setTimeout(advance, reduced.matches ? 550 : 1440);
+  }
+  function setRoute(which) {
+    stop(); cancelMotion(); route = which; device = which === "herb" ? "golem" : "array";
+    render();
+  }
+  function reset(sample) {
+    stop(); cancelMotion(); orders[route] = fresh(route, sample); render();
+  }
+  function setField(field, value) {
+    stop(); cancelMotion(); orders[route][field] = value; orders[route].last = ""; render();
+  }
+  function render() {
+    const s = orders[route], ore = route === "ore", next = nextAction(s, route);
+    all("button[data-route]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.route === route)));
+    byId("manifest-name").textContent = routes[route].title;
+    byId("scene").setAttribute("aria-label",routes[route].map);
+    byId("notice").dataset.kind = next.kind;
+    byId("status").textContent = next.kind === "action" && s.last ? "已执行" : next.label;
+    byId("message").textContent = next.kind === "action" ? (s.last || next.text) : next.text;
+    byId("run").textContent = running ? "暂停演示" : "运行这批货";
+    byId("run").disabled = next.kind !== "action" && !running;
+    byId("step").disabled = running || next.kind !== "action";
+    const entries = route === "remote" ? [["成熟药株",s.ripe,"株"],["傀儡背篓",s.pack,"份"],["托运匣",s.sealed,"份"],["洞府收阵",s.stock,"份"],["丹炉药槽",s.inlet,"份"],["发阵余能",s.energy,"点"]]
+      : ore ? [["矿仓",s.mine,"份"],["托运匣",s.sealed,"份"],["洞府收阵",s.stock,"份"],["高炉原料",s.inlet,"份"],["发阵余能",s.energy,"点"]]
+      : [["成熟药株",s.ripe,"株"],["已补种",s.planted,"株"],["傀儡背篓",s.pack,"份"],["药箱",s.stock,"份"],["丹炉药槽",s.inlet,"份"]];
+    byId("ledger").style.setProperty("--metrics",entries.length);
+    byId("ledger").replaceChildren(...entries.map(([name,n,unit]) => {
+      const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"), small = document.createElement("small");
+      dt.textContent = name; small.textContent = unit; dd.append(String(n), small); div.append(dt, dd); return div;
+    }));
+    const field = byId("case");
+    if (field.dataset.optionsFor !== route) {
+      field.replaceChildren(...Object.entries(samples[route]).map(([v,t]) => new Option(t,v))); field.dataset.optionsFor = route;
+    }
+    field.value = s.sample;
+    byId("array-settings").hidden = !routes[route].ships; byId("golem-settings").hidden = ore; byId("garden-toggle").hidden = route !== "herb";
+    byId("mine-loaded").checked = s.mineLoaded; byId("home-loaded").checked = s.homeLoaded;
+    byId("garden-loaded").checked = s.homeLoaded; byId("road").checked = s.road; byId("occupied").checked = s.occupied;
+    byId("fuel").disabled = !s.mineLoaded; byId("distance").value = s.distance; byId("reserve").value = s.reserve; byId("target").value = s.target;
+    byId("condition-note").textContent = routes[route].ships ? "每枚下品灵石可补 " + energyPerStone + " 点阵能。相距 " + s.distance + " 格时，每实际送达一件耗 " + unitCost(s) + " 点。"
+      : "这批药每株收三份，其中一份就地补种。货到药箱后，铜管会按留存量和炉口缺额送料。";
+    showDevice(); draw();
+  }
+  function showDevice() {
+    const spec = devices[device];
+    all("button[data-device]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.device === device)));
+    if (byId("spec").dataset.shown !== device) {
+      const terms = spec.rows.flatMap(([term, description]) => {
+        const dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = term; dd.textContent = description; return [dt,dd];
+      });
+      byId("spec").replaceChildren(...terms); byId("spec").dataset.shown = device;
+      byId("model-label").textContent = spec.caption; byId("model").setAttribute("aria-label", spec.caption);
+    }
+    drawModel();
+  }
+  all("button[data-route]").forEach(b => b.addEventListener("click", () => setRoute(b.dataset.route)));
+  all("button[data-device]").forEach(b => b.addEventListener("click", () => { device = b.dataset.device; showDevice(); }));
+  byId("case").addEventListener("change", e => reset(e.target.value));
+  byId("step").addEventListener("click", advance);
+  byId("run").addEventListener("click", () => { if (running) { stop(); render(); } else { running = true; advance(); } });
+  byId("reset").addEventListener("click", () => reset(orders[route].sample));
+  byId("fuel").addEventListener("click", () => { const s = orders[route]; if (routes[route].ships && s.mineLoaded) setField("energy", s.energy + energyPerStone); });
+  for (const [id, field] of Object.entries({ "mine-loaded":"mineLoaded", "home-loaded":"homeLoaded", "garden-loaded":"homeLoaded", road:"road", occupied:"occupied" }))
+    byId(id).addEventListener("change", e => setField(field, e.target.checked));
+  for (const field of ["distance","reserve","target"]) byId(field).addEventListener("change", e => setField(field, Number(e.target.value)));
+  // All scenery is built from the same small set of textured cuboids. Positions use X, Z, then height.
+  const materials = {
+    slate: ["#71858a","#4c6066","#394d55"], darkStone: ["#536368","#37494d","#2a3c41"],
+    chalk: ["#b8c0aa","#879685","#647d75"], stone: ["#929d95","#657672","#50645f"],
+    grass: ["#83935b","#64744c","#536540"], moss: ["#708951","#586d44","#435840"],
+    loam: ["#82684a","#64503d","#4b4134"], tilled: ["#795337","#5b3f2d","#473326"],
+    water: ["#63999a","#426f75","#355c62"], wood: ["#927050","#71533c","#553f32"],
+    board: ["#b69767","#95774f","#775b41"], crate: ["#c79b60","#996b43","#795638"],
+    bark: ["#80674c","#69503a","#4d3e31"], pine: ["#71845d","#506954","#3d584a"],
+    needle: ["#8e9c6b","#6c8463","#546f56"], jade: ["#b4f1ca","#71c6a5","#428f82"],
+    jadeDark: ["#5ca993","#408b7b","#326a62"], bronze: ["#cfad70","#a47c49","#80613d"],
+    copper: ["#dd9861","#b6754d","#8e573c"], band: ["#777f74","#58665e","#45534e"],
+    tile: ["#728b85","#526d69","#405956"], tileHi: ["#91a8a0","#688780","#4e7068"],
+    redwood: ["#986c48","#7e5038","#61422f"], light: ["#ffdf92","#e4a95b","#bd7748"],
+    fire: ["#ffcf7c","#f19549","#ce663e"], black: ["#3e4847","#253134","#1d282a"],
+    ore: ["#dbc6a5","#b9997e","#92725e"], leaf: ["#a4bc6d","#749750","#577547"],
+    bud: ["#f4c5b8","#d69c96","#b67c75"], cloth: ["#415a54","#364943","#293e37"]
+  };
+  function hash(a,b,c=0) {
+    let v = Math.imul(a | 0,73856093) ^ Math.imul(b | 0,19349663) ^ Math.imul(c | 0,83492791);
+    v = Math.imul(v ^ v >>> 16,0x45d9f3b); return ((v ^ v >>> 16) >>> 0) / 4294967296;
+  }
+  function project(o,x,z,y) { return [o.x + (x-z)*o.k, o.y + (x+z)*o.k*.46 - y*o.k*1.13]; }
+  function path(ctx,pts,close=false) {
+    ctx.beginPath(); ctx.moveTo(...pts[0]); for (let i=1;i<pts.length;i++) ctx.lineTo(...pts[i]); if (close) ctx.closePath();
+  }
+  function mixPoint(a,b,t) { return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
+  function face(ctx,v,color,seed,detail,grain) {
+    path(ctx,v,true); ctx.fillStyle=color; ctx.fill();
+    if (!detail) return;
+    ctx.strokeStyle="rgba(20,32,31,.23)"; ctx.lineWidth=.55; ctx.stroke();
+    function point(u,w) {
+      return [v[0][0]+u*(v[1][0]-v[0][0])+w*(v[3][0]-v[0][0]),v[0][1]+u*(v[1][1]-v[0][1])+w*(v[3][1]-v[0][1])];
+    }
+    const specks = grain==="wood" ? 5 : 4;
+    for(let i=0;i<specks;i++) {
+      const u=hash(seed,i,3)*.73+.04, w=hash(seed,i,4)*.78+.035;
+      const du=(grain==="wood"?.13:.065)+hash(seed,i,5)*.07, dw=grain==="wood"?.04:.09;
+      path(ctx,[point(u,w),point(u+du,w),point(u+du,w+dw),point(u,w+dw)],true);
+      ctx.fillStyle=i%2?"rgba(242,232,203,.15)":"rgba(17,29,28,.13)"; ctx.fill();
+    }
+  }
+  function mesh() {
+    const blocks=[];
+    return {blocks, box(x,z,y,w,d,h,mat,layer=1) { blocks.push({x,z,y,w,d,h,mat,layer}); }};
+  }
+  function paint(ctx,o,m) {
+    function depth(b) { return b.x+b.z+(b.w+b.d)*.5+(b.y+b.h*.55)*.95; }
+    const blocks=[...m.blocks].sort((a,b)=>a.layer-b.layer || depth(a)-depth(b));
+    for(const b of blocks) {
+      const {x,z,y,w,d,h,mat}=b, colors=materials[mat];
+      const a=project(o,x,z,y+h), e=project(o,x+w,z,y+h), f=project(o,x+w,z+d,y+h), g=project(o,x,z+d,y+h);
+      const eb=project(o,x+w,z,y), fb=project(o,x+w,z+d,y), gb=project(o,x,z+d,y);
+      const texture=(w+d+h)*o.k>12, seed=Math.round((x*13+z*43+y*5+w)*31);
+      const grain=["wood","board","crate","bark","redwood"].includes(mat)?"wood":"stone";
+      face(ctx,[g,f,fb,gb],colors[1],seed+2,texture && h*o.k>2,grain);
+      face(ctx,[f,e,eb,fb],colors[2],seed+4,texture && h*o.k>2,grain);
+      face(ctx,[a,e,f,g],colors[0],seed,texture && w*d*o.k>5,grain);
+    }
+  }
+  function land(m,kind) {
+    const rocky=kind==="mine", farm=kind==="field";
+    for(let x=-3;x<=3;x++) for(let z=-2;z<=2;z++) {
+      if (Math.abs(x)===3 && Math.abs(z)===2 && (rocky || x*z>0)) continue;
+      const n=hash(x,z,kind.length), depth=.6+n*.52;
+      m.box(x-.5,z-.5,-depth,1,1,depth-.17,rocky?"darkStone":"loam",0);
+      const mat=rocky?(n>.64?"slate":n>.2?"stone":"moss") : farm?(n>.65?"grass":"moss"):(n>.64?"chalk":"stone");
+      m.box(x-.5,z-.5,-.17,1,1,.18,mat,0);
+    }
+  }
+  function conifer(m,x,z,y,s) {
+    const b=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*s,z+dz*s,y+dy*s,w*s,d*s,h*s,mat);
+    b(-.17,-.17,0,.34,.34,1.25,"bark");
+    b(-.71,-.58,.75,1.42,1.16,.48,"pine"); b(-.5,-.77,.84,1,1.54,.36,"pine");
+    b(-.52,-.52,1.18,1.04,1.04,.48,"needle"); b(-.35,-.35,1.63,.7,.7,.42,"pine");
+    b(-.18,-.18,2.01,.36,.36,.49,"needle");
+  }
+  function chest(m,x,z,y,s=1) {
+    const b=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*s,z+dz*s,y+dy*s,w*s,d*s,h*s,mat);
+    b(-.54,-.37,0,1.08,.74,.66,"crate"); b(-.56,-.39,.63,1.12,.78,.15,"board");
+    for(const dx of [-.4,.3]) b(dx,-.4,.02,.085,.8,.72,"band");
+    b(-.07,.374,.41,.15,.05,.22,"bronze");
+  }
+  function arrayModel(m,x,z,y,s=1) {
+    const b=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*s,z+dz*s,y+dy*s,w*s,d*s,h*s,mat);
+    b(-1,-1,0,2,2,.17,"darkStone"); b(-.89,-.89,.17,1.78,1.78,.13,"bronze");
+    b(-.82,-.82,.3,1.64,1.64,.09,"tile");
+    for(const i of [-.65,.65]) {
+      b(i-.035,-.64,.39,.07,1.28,.03,"jade"); b(-.64,i-.035,.39,1.28,.07,.03,"jade");
+      for(const j of [-.65,.65]) {
+        b(i-.15,j-.15,.4,.3,.3,.09,"bronze"); b(i-.1,j-.1,.49,.2,.2,.55,"jadeDark");
+        b(i-.15,j-.15,.96,.3,.3,.09,"bronze"); b(i-.105,j-.105,1.05,.21,.21,.16,"jade");
+      }
+    }
+    b(-.35,-.35,.39,.7,.7,.19,"band"); b(-.29,-.29,.58,.58,.58,.24,"bronze");
+    b(-.22,-.22,.82,.44,.44,.28,"jadeDark"); b(-.15,-.15,1.1,.3,.3,.19,"jade");
+    b(-.32,.27,.56,.64,.06,.13,"wood"); b(-.08,.316,.58,.16,.035,.12,"light");
+  }
+  function golemModel(m,x,z,y,s=1,walk=0,carrying=true) {
+    const u=s/13;
+    const b=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*u,z+dz*u,y+dy*u,w*u,d*u,h*u,mat);
+    const trim=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*u,z+dz*u,y+dy*u,w*u,d*u,h*u,mat,2);
+    for(const sign of [-1,1]) {
+      const dx=sign<0?-4:.25, stride=walk*sign*2;
+      b(dx,-1.7+stride,.3,3.75,3.7,10.6,"wood"); b(dx-.3,-1.9+stride,0,4.3,4.7,2.6,"band");
+      b(dx-.05,1.85+stride,6,3.9,.5,2.3,"bronze");
+      const arm=sign<0?-7.6:4.1;
+      b(arm,-1.7-stride*.48,12,3.45,3.65,10.7,"board");
+      b(arm-.25,-1.95-stride*.48,20.5,3.95,4.15,2.6,"bronze");
+      b(arm,-1.8-stride*.48,12,3.5,3.85,2.1,"band");
+    }
+    b(-4,-2,10.8,8,4.2,12,"wood"); b(-4.2,-2.1,12,8.4,4.5,1.65,"bronze");
+    b(-3.7,2.12,15.1,7.4,.6,6.1,"board");
+    for(const dx of [-2.8,2.15]) trim(dx,2.76,14.5,.65,.12,7.8,"cloth");
+    trim(-1.45,2.83,16.4,2.9,.22,3.45,"bronze"); trim(-.77,3.06,17.15,1.54,.1,1.65,"jadeDark");
+    trim(-.38,3.18,17.64,.75,.07,.67,"jade");
+    b(-4,-3.75,23,8,7.5,8,"board"); b(-4.24,-3.9,28.7,8.48,7.9,1.3,"bronze");
+    b(-3.2,3.76,25.6,6.4,.27,2.5,"black");
+    b(-2.55,4,26.2,1.6,.28,1.15,"jade"); b(1,4,26.2,1.6,.28,1.15,"jade");
+    b(-.72,3.9,24.7,1.45,.65,1.62,"wood"); b(-1.8,-1.1,31,3.6,2.2,.7,"band");
+    b(2.65,-5,12,4.8,4.3,7,"crate"); b(2.5,-5.12,18.1,5.1,4.55,1.05,"bronze");
+    for(const row of [13,15.2,17.35]) b(7.45,-4.95,row,.17,4.16,.38,"board");
+    if(carrying) { b(3.2,-4.3,19.1,2.6,2.55,1.6,"leaf"); b(4.8,-3.6,20.4,1.3,1.5,1.2,"jadeDark"); }
+  }
+  function tube(m,x,z,y,length,axis) {
+    const alongX=axis==="x", r=.16;
+    m.box(x-r,z-r,y,alongX?length+r*2:r*2,alongX?r*2:length+r*2,.32,"copper");
+    for(let i=0;i<=length+.01;i+=.72) m.box(x+(alongX?i:0)-.2,z+(alongX?0:i)-.2,y-.04,.4,.4,.4,"bronze");
+  }
+  function workshopPipe(m) {
+    tube(m,-1.25,0,.25,2.5,"x"); tube(m,0,0,.25,1.22,"z");
+    m.box(-.25,-.25,.18,.5,.5,.49,"band"); m.box(-.12,-.12,.67,.24,.24,.07,"jade");
+    for(const x of [-1.22,1.2]) m.box(x-.2,-.25,.15,.4,.5,.52,"band");
+  }
+  function mineZone(m) {
+    // The rocks form a cut face behind an open, timber-framed adit.
+    for(let x=-3;x<=1;x++) for(let z=-2;z<=0;z++) {
+      if(x===-3&&z===-2 || z===0&&x>-2) continue;
+      const h=.83+Math.round(hash(x,z,49)*3)*.38+(z===-2?.57:0);
+      m.box(x-.48,z-.48,.02,.97,.97,h,hash(x,z,40)>.48?"slate":"darkStone");
+      if(hash(x,z,9)>.46) m.box(x-.47,z-.46,h+.02,.94,.93,.1,"moss");
+      if(z===-1 || x===-3) {
+        m.box(x-.27,z+.48,h*.45,.23,.06,.19,"ore"); m.box(x+.04,z+.49,h*.55,.14,.04,.13,"bronze");
+      }
+    }
+    conifer(m,-2.1,-1.75,2.06,.72);
+    m.box(-1.62,-.8,.03,1.81,.21,1.84,"black");
+    for(const x of [-1.7,.09]) {
+      m.box(x,-.49,.02,.32,.56,1.95,"wood"); m.box(x-.03,-.52,.25,.38,.63,.17,"band");
+    }
+    m.box(-1.83,-.58,1.89,2.41,.68,.37,"board");
+    for(const x of [-1.32,-.38]) m.box(x,-.45,.05,.10,1.96,.1,"band");
+    for(const z of [.10,.62,1.16]) m.box(-1.46,z,.03,1.45,.14,.09,"wood");
+    m.box(-.3,-.02,1.47,.22,.22,.35,"light"); chest(m,-.37,1.3,.04,.82);
+    tube(m,.16,.99,.18,1.95,"x"); arrayModel(m,2.18,-.20,.02,.9);
+  }
+  function depotZone(m) {
+    m.box(-1.38,-1.65,.03,3.84,2.27,.27,"chalk");
+    for(const x of [-1.23,2.15]) for(const z of [-1.49,.31]) {
+      m.box(x,z,.3,.24,.24,1.9,"redwood"); m.box(x-.055,z-.055,.29,.35,.35,.17,"stone");
+    }
+    m.box(-1.24,-1.45,.37,3.61,.16,1.52,"wood");
+    for(const x of [-.88,-.19,.5,1.19,1.87]) m.box(x,-1.36,.42,.10,.10,1.5,"board");
+    m.box(-1.39,.25,1.88,3.97,.36,.24,"redwood");
+    m.box(-1.65,-1.96,2.12,4.42,2.75,.19,"tile");
+    for(let i=0;i<3;i++) m.box(-1.56+i*.06,-1.76+i*.33,2.29+i*.16,4.25-i*.12,2.34-i*.66,.16,"tileHi");
+    m.box(-1.62,-.80,2.76,4.35,.30,.19,"tile");
+    for(const x of [-1.72,2.58]) for(const z of [-1.91,.56]) m.box(x,z,2.29,.25,.31,.21,"tileHi");
+    chest(m,.0,.26,.31,.97); chest(m,1.36,.33,.31,.95);
+    m.box(1.99,.49,1.32,.23,.26,.48,"light"); m.box(1.96,.47,1.79,.29,.31,.08,"band");
+    arrayModel(m,-2.13,.97,.02,.88); tube(m,1.33,1.15,.13,1.51,"x");
+  }
+  function herbPlant(m,x,z,ripe,index) {
+    m.box(x-.05,z-.05,.14,.1,.1,ripe?.58:.21,"jadeDark");
+    if(ripe) {
+      m.box(x-.26,z-.09,.32,.25,.15,.10,"leaf"); m.box(x+.04,z-.04,.44,.25,.15,.11,"leaf");
+      m.box(x-.11,z-.15,.55,.19,.19,.14,"jadeDark"); m.box(x-.07,z-.105,.69,.16,.16,.11,index%3===0?"bud":"leaf");
+    } else { m.box(x-.16,z-.08,.25,.17,.13,.10,"leaf"); m.box(x+.01,z-.02,.28,.14,.12,.08,"jadeDark"); }
+  }
+  function fieldZone(m,ripe) {
+    for(let row=0;row<3;row++) {
+      const z=-1.36+row*.83;
+      m.box(-2.75,z,.02,3.86,.64,.14,"tilled");
+      for(let i=0;i<5;i++) herbPlant(m,-2.42+i*.69,z+.29,ripe && i===row+1,i+row);
+    }
+    m.box(-2.9,1.06,.035,4.35,.40,.04,"water"); m.box(-2.9,1.5,.04,4.55,.13,.16,"board");
+    for(const x of [-2.86,-.94,1.13]) m.box(x,-1.88,.01,.16,.16,.74,"wood");
+    m.box(-2.84,-1.87,.48,4.13,.12,.11,"board");
+    m.box(2.12,-1.4,.02,.14,.17,1.16,"wood"); m.box(1.84,-1.4,.83,.72,.14,.42,"board");
+    m.box(2.02,-1.24,.95,.35,.04,.09,"jadeDark");
+    conifer(m,2.18,-1.89,.03,.67);
+  }
+  function worksZone(m) {
+    // A square blast furnace and a wide stepped bronze alchemy vessel sit on separate inputs.
+    m.box(-2.06,-1.14,.02,1.68,1.52,.23,"darkStone");
+    m.box(-1.96,-1.04,.25,1.5,1.34,1.55,"slate");
+    m.box(-2.02,-1.12,1.74,1.61,1.48,.19,"band");
+    m.box(-1.76,-.95,1.9,.72,.72,1.13,"darkStone"); m.box(-1.84,-1.03,2.93,.9,.9,.19,"slate");
+    m.box(-1.67,.30,.4,.9,.09,.7,"black"); m.box(-1.57,.397,.41,.67,.05,.22,"fire");
+    for(const x of [-1.52,-1.22,-.92]) m.box(x,.43,.47,.07,.09,.46,"band");
+    for(const x of [.7,1.83]) for(const z of [-.49,.49]) m.box(x,z,.02,.26,.3,.54,"bronze");
+    m.box(.52,-.62,.43,1.85,1.5,.43,"band"); m.box(.29,-.83,.79,2.25,1.88,.7,"copper");
+    m.box(.23,-.88,1.17,2.36,1.99,.15,"bronze"); m.box(.41,-.71,1.49,2.02,1.67,.17,"jadeDark");
+    m.box(.65,-.56,1.66,1.55,1.31,.18,"tileHi"); m.box(.89,-.37,1.84,1.10,.94,.15,"jadeDark");
+    m.box(1.29,-.05,1.99,.30,.30,.29,"bronze"); m.box(1.01,.72,.54,.71,.1,.35,"black");
+    m.box(1.13,.83,.55,.45,.05,.17,"light");
+    tube(m,-1.18,1.35,.14,2.82,"x"); m.box(-1.34,1.14,.06,.35,.42,.50,"band");
+    chest(m,2.25,1.52,.02,.65);
+  }
+  function layout(w,h) {
+    const compact=w<=540;
+    const k=compact ? Math.min(w/31.8,12.8) : Math.min(w/44.5,h/20.9);
+    const at=(x,y,scale=1)=>({x:w*x,y:h*y,k:k*scale});
+    const mine=at(compact?.228:.218,compact?.30:.323), home=at(compact?.743:.726,compact?.30:.328);
+    const field=at(compact?.243:.260,compact?.767:.788), works=at(compact?.748:.76,compact?.756:.789);
+    const emitter=project(mine,2.18,-.2,1.15), receiver=project(home,-2.13,.97,1.15);
+    const walkingStart=project(field,1.82,.24,.06), walkingEnd=project(home,.44,1.78,.06);
+    const crossingX=w*(compact?.47:.49);
+    const sendSide=project(mine,2.5,1.37,.04);
+    const walk=route==="remote" ?
+      [walkingStart,[field.x+3.4*k,field.y-.65*k],[mine.x+4.63*k,field.y-2.1*k],
+        [mine.x+4.63*k,mine.y+3.22*k],sendSide] :
+      [walkingStart,[crossingX,field.y-k*.72],[crossingX+k*.90,field.y-k*2.05],
+        [crossingX+k*.90,home.y+k*3.35],[walkingEnd[0]-k*1.55,walkingEnd[1]+k*.85],walkingEnd];
+    const dx=receiver[0]-emitter[0], sky=Math.min(receiver[1],emitter[1])-k*(compact?3.7:3.25);
+    const wireless=[];
+    for(let i=0;i<=48;i++) {
+      const t=i/48, a=1-t;
+      wireless.push([a*a*a*emitter[0]+3*a*a*t*(emitter[0]+dx*.2)+3*a*t*t*(receiver[0]-dx*.24)+t*t*t*receiver[0],
+        a*a*a*emitter[1]+3*a*a*t*sky+3*a*t*t*sky+t*t*t*receiver[1]]);
+    }
+    const pipeStart=project(home,2.84,1.15,.28), endOre=project(works,-.76,-.19,1.9), endHerb=project(works,.38,.57,1.02);
+    const spineX=Math.min(w-k*1.2,Math.max(pipeStart[0],works.x+3.55*k));
+    const junction=[spineX,works.y-k*4.15];
+    const spine=[pipeStart,[spineX,pipeStart[1]+(spineX-pipeStart[0])*.46],junction];
+    const orePipe=[...spine,[endOre[0]+k*.87,junction[1]+(spineX-endOre[0]-.87*k)*.36],endOre];
+    const herbPipe=[...spine,[spineX+k*.40,junction[1]+k*.23],[spineX+k*.40,works.y-k*1.02],endHerb];
+    const minePipe=[project(mine,-.3,1.30,.32),project(mine,.20,1.02,.32),project(mine,2.16,1.02,.32),emitter];
+    return {w,h,k,mine,home,field,works,compact,wireless,walk,orePipe,herbPipe,minePipe,junction};
+  }
+  function line(ctx,pts,color,width,dash=[]) {
+    ctx.save(); ctx.lineWidth=width; ctx.strokeStyle=color; ctx.lineJoin="round"; ctx.lineCap="round"; ctx.setLineDash(dash);
+    path(ctx,pts); ctx.stroke(); ctx.restore();
+  }
+  function atDistance(pts,fraction) {
+    const lengths=pts.slice(1).map(([x,y],i)=>Math.hypot(x-pts[i][0],y-pts[i][1]));
+    let left=lengths.reduce((n,v)=>n+v,0)*Math.max(0,Math.min(1,fraction));
+    for(let i=0;i<lengths.length;i++) {
+      if(left<=lengths[i]) return mixPoint(pts[i],pts[i+1],lengths[i]?left/lengths[i]:0);
+      left-=lengths[i];
+    }
+    return pts[pts.length-1];
+  }
+  function metalPipe(ctx,pts,k) {
+    const r=Math.max(3,k*.33);
+    line(ctx,pts,"#26352f",r+2.6); line(ctx,pts,"#9e6547",r+.5);
+    line(ctx,pts.map(([x,y])=>[x-.45,y-r*.16]),"#e5ab77",r*.42);
+    for(let i=1;i<pts.length;i++) {
+      const a=pts[i-1], b=pts[i], dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy);
+      if(!len) continue;
+      const px=-dy/len, py=dx/len, count=Math.round(len/(k*1.5));
+      for(let c=0;c<count;c++) {
+        const [x,y]=mixPoint(a,b,(c+.55)/count);
+        line(ctx,[[x-px*r*.58,y-py*r*.58],[x+px*r*.58,y+py*r*.58]],"#695848",2.9);
+        line(ctx,[[x-px*r*.5-.5,y-py*r*.5-.5],[x+px*r*.49-.5,y+py*r*.49-.5]],"#d7b57b",1.1);
+      }
+    }
+  }
+  function background(ctx,w,h) {
+    const grad=ctx.createLinearGradient(0,0,w*.55,h);
+    grad.addColorStop(0,"#203e40"); grad.addColorStop(.55,"#1a3336"); grad.addColorStop(1,"#233b38");
+    ctx.fillStyle=grad; ctx.fillRect(0,0,w,h);
+    const unit=w>540?28:21, rise=unit*.46;
+    for(let i=-Math.ceil(h/rise);i<w/unit+Math.ceil(h/rise);i++) {
+      line(ctx,[[i*unit,0],[i*unit+h/.46,h]],"rgba(190,219,196,.055)",.75);
+      line(ctx,[[i*unit,0],[i*unit-h/.46,h]],"rgba(190,219,196,.055)",.75);
+    }
+    // Linear contour marks give the remote quarry its own topographic context.
+    for(let j=0;j<6;j++) {
+      const pts=[];
+      for(let i=0;i<=25;i++) {
+        const x=(i/25*.52-.09)*w, y=h*(.053+.035*j)+Math.sin(i*.39+j*.17)*h*.025+Math.cos(i*.79)*h*.008;
+        pts.push([x,y]);
+      }
+      line(ctx,pts,"rgba(184,204,165,.075)",.8);
+    }
+  }
+  function textTag(ctx,x,y,text,small=false) {
+    const size=small?11:13;
+    ctx.save(); ctx.font=(small?"500 ":"600 ")+size+'px "Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    const bw=ctx.measureText(text).width+14, bh=small?17:21;
+    ctx.fillStyle=small?"rgba(23,48,49,.94)":"rgba(18,40,41,.90)";
+    ctx.fillRect(Math.round(x-bw/2),Math.round(y-bh/2),Math.ceil(bw),bh);
+    ctx.fillStyle=small?"#b0e7d7":"#f2eddc"; ctx.fillText(text,x,y+.3); ctx.restore();
+  }
+  function island(ctx,o,kind,ripe) {
+    ctx.save(); ctx.fillStyle="rgba(8,21,22,.25)"; ctx.beginPath(); ctx.ellipse(o.x,o.y+o.k*1.5,o.k*4.65,o.k*1.9,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+    const m=mesh(); land(m,kind);
+    if(kind==="mine") mineZone(m); else if(kind==="home") depotZone(m);
+    else if(kind==="field") fieldZone(m,ripe); else worksZone(m);
+    paint(ctx,o,m);
+  }
+  function fit(canvas) {
+    const rect=canvas.getBoundingClientRect(), w=Math.max(1,Math.round(rect.width)), h=Math.max(1,Math.round(rect.height));
+    const ratio=Math.min(window.devicePixelRatio||1,2);
+    if(canvas.width!==Math.round(w*ratio) || canvas.height!==Math.round(h*ratio)) {
+      canvas.width=Math.round(w*ratio); canvas.height=Math.round(h*ratio);
+    }
+    const ctx=canvas.getContext("2d"); ctx.setTransform(ratio,0,0,ratio,0,0);
+    return {ctx,w,h,ratio};
+  }
+  function renderBase(ctx,g) {
+    const {w,h,k,field,home,mine,works}=g;
+    background(ctx,w,h);
+    const herb=routes[route].gathers;
+    line(ctx,g.walk,"#1d302d",k*.65+.8); line(ctx,g.walk,"#586355",k*.57);
+    line(ctx,g.walk,herb?"#f3cf7e":"#baaa76",2.1,[1,5]);
+    line(ctx,g.wireless,"rgba(6,24,23,.48)",4); line(ctx,g.wireless,routes[route].ships?"#91e5cf":"#6fa99c",2.1,[7,5]);
+    metalPipe(ctx,g.herbPipe,k); metalPipe(ctx,g.orePipe,k);
+    for(const [kind,o] of [["mine",mine],["home",home],["field",field],["works",works]])
+      island(ctx,o,kind,orders[route==="remote"?"remote":"herb"].ripe>0);
+    const titleOffset=k*3.18+9;
+    for(const [o,txt] of [[mine,"矿场发阵"],[home,"洞府货栈"],[field,route==="remote"?"矿区药圃":"洞府药圃"],[works,"高炉与丹房"]])
+      textTag(ctx,o.x,o.y+titleOffset,txt);
+    const [wx,wy]=atDistance(g.wireless,.50); textTag(ctx,wx,wy-12,orders[routes[route].ships?route:"ore"].distance+" 格",true);
+  }
+  let baseCanvas=null, baseKey="";
+  function packSprite(ctx,p,k,kind) {
+    const m=mesh();
+    if(kind==="herbPipe" || kind==="send" && routes[route].gathers) {
+      m.box(-.24,-.12,.20,.44,.24,.13,"leaf"); m.box(-.13,-.15,.28,.2,.19,.27,"jadeDark"); m.box(-.04,-.05,.54,.17,.18,.09,"leaf");
+    } else {
+      m.box(-.22,-.21,.16,.40,.42,.23,"ore"); m.box(-.12,-.12,.38,.25,.26,.13,"bronze");
+    }
+    paint(ctx,{x:p[0],y:p[1]+1,k:k*1.38},m);
+  }
+  function drawActor(ctx,p,k,stride,pack) {
+    ctx.save(); ctx.beginPath(); ctx.ellipse(p[0],p[1]+1,k*.51,k*.19,0,0,Math.PI*2); ctx.fillStyle="rgba(9,22,22,.42)"; ctx.fill(); ctx.restore();
+    const m=mesh(); golemModel(m,0,0,0,1.18,stride,pack>0); paint(ctx,{x:p[0],y:p[1],k},m);
+  }
+  function draw(timestamp=performance.now()) {
+    cancelAnimationFrame(frame); frame=0;
+    const canvas=byId("scene"), {ctx,w,h,ratio}=fit(canvas), g=layout(w,h);
+    const herb=orders[route==="remote"?"remote":"herb"];
+    const key=[w,h,ratio,route,herb.ripe,orders[routes[route].ships?route:"ore"].distance].join("/");
+    if(key!==baseKey) {
+      baseKey=key; baseCanvas=document.createElement("canvas"); baseCanvas.width=canvas.width; baseCanvas.height=canvas.height;
+      const bg=baseCanvas.getContext("2d"); bg.scale(ratio,ratio); renderBase(bg,g);
+    }
+    ctx.drawImage(baseCanvas,0,0,w,h);
+    const progress=motion?Math.max(0,Math.min(1,(timestamp-motion.started)/motion.duration)):1;
+    const f=progress*progress*(3-2*progress);
+    let actor=herb.atDepot?g.walk[g.walk.length-1]:g.walk[0], stride=0, pack=herb.pack;
+    if(motion?.id==="walk") {
+      actor=atDistance(g.walk,f); stride=Math.sin(progress*Math.PI*12); pack=progress<.94?motion.pack:herb.pack;
+    } else if(motion?.id==="harvest") {
+      actor=[actor[0]-Math.sin(progress*Math.PI)*g.k*.21,actor[1]+Math.sin(progress*Math.PI)*g.k*.09];
+      stride=Math.sin(progress*Math.PI)*.7;
+    }
+    drawActor(ctx,actor,g.k,stride,pack);
+    if(motion && !["harvest","walk"].includes(motion.id)) {
+      const tracks={load:g.minePipe,send:g.wireless,orePipe:g.orePipe,herbPipe:g.herbPipe};
+      const pts=tracks[motion.id], p=atDistance(pts,f);
+      if(motion.id==="send") {
+        for(let i=3;i>=0;i--) {
+          const t=atDistance(pts,Math.max(0,f-.025*i)); ctx.fillStyle="rgba(149,242,209,"+(.85-i*.17)+")";
+          const r=3.8-i*.65; path(ctx,[[t[0],t[1]-r],[t[0]+r,t[1]],[t[0],t[1]+r],[t[0]-r,t[1]]],true); ctx.fill();
+        }
+      }
+      packSprite(ctx,p,g.k,motion.id);
+    }
+    if(motion && progress<1) frame=requestAnimationFrame(draw); else motion=null;
+  }
+  function drawModel() {
+    const {ctx,w,h}=fit(byId("model"));
+    ctx.clearRect(0,0,w,h); background(ctx,w,h);
+    const m=mesh();
+    if(device==="array") {
+      arrayModel(m,0,0,0); paint(ctx,{x:w*.5,y:h*.65,k:Math.min(w*.20,h*.33)},m);
+    } else if(device==="golem") {
+      golemModel(m,0,0,0,1,0,true); paint(ctx,{x:w*.50,y:h*.89,k:Math.min(w*.26,h*.28)},m);
+    } else {
+      workshopPipe(m); paint(ctx,{x:w*.53,y:h*.53,k:Math.min(w*.215,h*.36)},m);
+    }
+  }
+  const observer=new ResizeObserver(()=>{ draw(); drawModel(); });
+  observer.observe(byId("scene")); observer.observe(byId("model"));
+  reduced.addEventListener("change",()=>{ if(reduced.matches){ cancelMotion(); draw(); } });
+  render();
+})();
+</script>
+</body>
+</html>
