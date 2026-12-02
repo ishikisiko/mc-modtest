@@ -4,8 +4,10 @@ import com.example.yuanxian.YuanxianMod;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -64,6 +66,13 @@ public final class SpaceArrayContent {
         ENTITIES.register(bus);
         bus.addListener(SpaceArrayContent::capabilities);
         bus.addListener(SpaceArrayContent::creative);
+    }
+
+    public static boolean sharesCargo(ServerLevel level, BlockPos first, BlockPos second) {
+        var cargoPort = PARTS.get(Part.PORT).get();
+        if (!level.getBlockState(first).is(cargoPort) || !level.getBlockState(second).is(cargoPort)) return false;
+        var owner = SpaceArrayPattern.owner(level, first);
+        return owner != null && owner == SpaceArrayPattern.owner(level, second);
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {

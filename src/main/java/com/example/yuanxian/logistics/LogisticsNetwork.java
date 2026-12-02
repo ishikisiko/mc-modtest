@@ -1,5 +1,6 @@
 package com.example.yuanxian.logistics;
 
+import com.example.yuanxian.logistics.array.SpaceArrayContent;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -66,7 +67,9 @@ final class LogisticsNetwork {
 
     static boolean sameInventory(ServerLevel level, BlockPos a, BlockPos b) {
         if (a.equals(b)) return true;
-        if (!level.hasChunkAt(a) || !level.hasChunkAt(b) || a.distManhattan(b) != 1) return false;
+        if (!level.hasChunkAt(a) || !level.hasChunkAt(b)) return false;
+        if (SpaceArrayContent.sharesCargo(level, a, b)) return true;
+        if (a.distManhattan(b) != 1) return false;
         BlockState source = level.getBlockState(a);
         if (!(source.getBlock() instanceof ChestBlock) || source.getValue(ChestBlock.TYPE) == ChestType.SINGLE) return false;
         BlockState target = level.getBlockState(b);
