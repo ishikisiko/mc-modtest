@@ -69,13 +69,15 @@ public final class NpcFateUiClientEvidence {
                 if(!(mc.screen instanceof NpcDialogueScreen screen))return;
                 var actual=(NpcFateRoll)field(NpcDialogueScreen.class,screen,"fates");
                 if(actual==null||!actual.toJson().equals(fixture.get("npc_fates")))throw new IllegalStateException("NPC 交谈词条同步与出生记录不符");
+                screen.showDetails(true, NpcDialogueScreen.Section.FATES);
                 capture("npc-dialogue");stage=1;
             }else if(stage==1){
-                var screen=(NpcDialogueScreen)mc.screen;var body=screen.layout.body();
-                var rect=NpcFateLayout.card(body.x(),body.y(),body.width(),0);mouse(mc,rect.x()+20,rect.y()+15);stage=2;
+                var screen=(NpcDialogueScreen)mc.screen;var body=screen.detailBody;
+                var rect=NpcFateLayout.card(body.x(),body.y(),body.width()-5,0);mouse(mc,rect.x()+20,rect.y()+15);stage=2;
             }else if(stage==2){
                 capture("npc-dialogue-tooltip");stage=3;
             }else if(stage==3){
+                ((NpcDialogueScreen)mc.screen).showDetails(false, NpcDialogueScreen.Section.FATES);
                 mc.screen.onClose();
                 var screen=new CultivationProfileScreen();
                 var view=Class.forName(CultivationProfileScreen.class.getName()+"$View");

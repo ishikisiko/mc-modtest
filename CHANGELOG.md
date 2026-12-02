@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.179.2
+
+- NPC 交谈改为屏幕底部的山水横卷。画像下方的「详情」可查看属性、功法和天赋，收起后继续当前对话。客户端与服务端网络协议更新至 108。
+
 ## 0.179.1
 
 - 省城院宅的散修会在白天空闲时到家附近的街面散步。每走一小段会停留片刻，再选一个方向。玩家搭话时会停步，入夜后会回家。

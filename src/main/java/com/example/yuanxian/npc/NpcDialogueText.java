@@ -15,7 +15,7 @@ public final class NpcDialogueText {
     private NpcDialogueText() { }
     public static String of(Component component) {
         if (!(component.getContents() instanceof TranslatableContents text)) return component.getString();
-        if (!CHINESE.has(text.getKey())) return "近况未明";
+        if (!CHINESE.has(text.getKey())) return text.getFallback() == null ? "近况未明" : text.getFallback();
         Object[] args = text.getArgs().clone();
         for (int i = 0; i < args.length; i++) if (args[i] instanceof Component nested) args[i] = of(nested);
         return String.format(Locale.ROOT, CHINESE.get(text.getKey()).getAsString(), args);

@@ -1,6 +1,12 @@
 package com.example.yuanxian.client.story;
 
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
+import com.example.yuanxian.client.cultivation.panel.NpcFateCards;
+import com.example.yuanxian.client.cultivation.panel.NpcFateLayout;
+import com.example.yuanxian.client.cultivation.panel.PanelFonts;
+import com.example.yuanxian.npc.NpcDialogueDetails;
+import com.example.yuanxian.sim.fate.NpcFateRoll;
+import com.example.yuanxian.sim.runtime.player.SectTournamentRuntime;
 import com.example.yuanxian.client.portrait.PortraitTextures;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.npc.NpcDialogueIntent;
@@ -14,28 +20,56 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
-/** Common conversation, using the established paper layout and server-authored options. */
-public final class NpcDialogueScreen extends StoryPaperScreen {
+/** A bottom-anchored conversation with an independent read-only detail sheet. */
+public final class NpcDialogueScreen extends Screen {
     private StoryDialoguePayload page;
-    private com.example.yuanxian.sim.fate.NpcFateRoll fates;
-    private final com.example.yuanxian.client.cultivation.panel.NpcFateCards fateCards = new com.example.yuanxian.client.cultivation.panel.NpcFateCards();
+    private static final ResourceLocation LANDSCAPE =
+            ResourceLocation.fromNamespaceAndPath("yuanxian", "textures/gui/story/dialogue_landscape.png");
+    private static final int ROW = 13;
+    private static final int PAPER = 0xfff3e8cd;
+
+    enum Section {
+        ATTRIBUTES("属性"), TECHNIQUES("功法"), FATES("天赋");
+        final String label;
+        Section(String label) { this.label = label; }
+    }
+
+    private NpcFateRoll fates;
+    private NpcDialogueDetails details;
+    private final NpcFateCards fateCards = new NpcFateCards();
     private final UUID entity;
     private final int person;
     private final ClientLevel world;
     private final LocalPlayer viewer;
-    private final List<StoryOptionButton> buttons = new ArrayList<>();
+    private final List<NpcScrollButton> buttons = new ArrayList<>();
+    private StoryLayout.Rect roll, speech, sheet;
+    StoryLayout.Rect detailBody;
+    private List<FormattedCharSequence> speechRows = List.of(), detailRows = List.of();
+    private boolean detailsOpen, coverRoll, awaitingReply;
+    private Section section = Section.ATTRIBUTES;
+    private int speechScroll, detailScroll, contentHeight;
+    private int attributeColumns;
     private boolean closeSent;
     private boolean dismissing;
 
     private NpcDialogueScreen(NpcDialoguePayload payload, NpcEntity npc) {
         super(Component.literal(payload.page().title()));
-        this.page = payload.page(); this.fates = payload.fates(); entity = npc.getUUID(); person = npc.ledgerPersonId();
+        this.page = payload.page();
+        this.fates = payload.fates();
+        this.details = payload.details();
+        entity = npc.getUUID();
+        person = npc.ledgerPersonId();
         world = Minecraft.getInstance().level; viewer = Minecraft.getInstance().player;
     }
     public static void install() {
@@ -59,7 +93,13 @@ public final class NpcDialogueScreen extends StoryPaperScreen {
         if (npc == null) return;
         if (mc.screen instanceof NpcDialogueScreen open) {
             if (open.valid() && open.entity.equals(npc.getUUID())) {
-                open.page = page; open.fates = payload.fates(); open.closeSent = false; open.rebuildWidgets();
+                open.page = page;
+                open.fates = payload.fates();
+                open.details = payload.details();
+                open.closeSent = false;
+                open.awaitingReply = false;
+                open.speechScroll = 0;
+                open.rebuildWidgets();
             } else {
                 open.dismiss(); mc.setScreen(new NpcDialogueScreen(payload, npc));
             }
@@ -72,45 +112,243 @@ public final class NpcDialogueScreen extends StoryPaperScreen {
         if (Minecraft.getInstance().screen instanceof NpcDialogueScreen open) open.dismiss();
     }
     @Override protected void init() {
-        paper(page.options().size(), page.lines(), false);
+        font = PanelFonts.get();
+        int w = Math.min(560, width - 16);
+        roll = new StoryLayout.Rect((width - w) / 2, height - 104, w, 94);
+        int left = roll.x() + 72, right = roll.right() - 13;
+        speech = new StoryLayout.Rect(left, roll.y() + 27, right - left, 36);
+        speechRows = wrap(page.lines(), speech.width());
+        speechScroll = StoryLayout.scroll(speechScroll, speechRows.size() * ROW, speech.height());
+
+        coverRoll = detailsOpen && roll.y() < 112;
         buttons.clear();
-        for (int i = 0; i < page.options().size(); i++) {
-            var option = page.options().get(i);
-            buttons.add(addRenderableWidget(new StoryOptionButton(layout.option(i), option.text(), ignored -> choose(option.id()))));
+        if (!coverRoll) {
+            addRenderableWidget(new NpcScrollButton(roll.x() + 15, roll.bottom() - 26, 44, 17,
+                    detailsOpen ? "收起" : "详情", true, button -> showDetails(!detailsOpen, section)));
+            int count = page.options().size();
+            if (count > 0) {
+                int choiceWidth = Math.min(101, (right - left - (count - 1) * 3) / count);
+                for (int i = 0; i < count; i++) {
+                    var option = page.options().get(i);
+                    int x = option.id().equals("close") && i == count - 1 ? right - choiceWidth : left + i * (choiceWidth + 3);
+                    var button = new NpcScrollButton(x, roll.bottom() - 28, choiceWidth, 24,
+                            option.text(), false, pressed -> choose(option.id()));
+                    button.active = !awaitingReply || option.id().equals("close");
+                    if (font.split(button.getMessage(), choiceWidth - 8).size() > 2)
+                        button.setTooltip(Tooltip.create(button.getMessage()));
+                    buttons.add(addRenderableWidget(button));
+                }
+            }
         }
+        if (detailsOpen) detailWidgets();
     }
+
+    private void detailWidgets() {
+        int w = Math.min(398, roll.width() - 12);
+        int bottom = coverRoll ? height - 8 : roll.y() - 7;
+        int h = Math.min(141, bottom - 7);
+        sheet = new StoryLayout.Rect(roll.x() + 6, bottom - h, w, h);
+        detailBody = new StoryLayout.Rect(sheet.x() + 10, sheet.y() + 47, w - 20, h - 56);
+        List<String> lines = switch (section) {
+            case ATTRIBUTES -> details.attributes();
+            case TECHNIQUES -> details.techniques().isEmpty() ? List.of("暂无已学功法记录。") : details.techniques();
+            case FATES -> fates == null ? List.of("暂无天赋记录。") : List.of();
+        };
+        attributeColumns = detailBody.width() >= 250 ? 2 : 1;
+        detailRows = wrap(lines, detailBody.width());
+        contentHeight = switch (section) {
+            case ATTRIBUTES -> (details.attributes().size() + attributeColumns - 1) / attributeColumns * (ROW + 4);
+            case TECHNIQUES -> detailRows.size() * ROW;
+            case FATES -> fates == null ? detailRows.size() * ROW : NpcFateLayout.height(detailBody.width() - 5);
+        };
+        detailScroll = StoryLayout.scroll(detailScroll, contentHeight, detailBody.height());
+
+        int tab = Math.min(54, (w - 20) / 3);
+        for (var next : Section.values()) {
+            addRenderableWidget(new NpcScrollButton(sheet.x() + 10 + next.ordinal() * tab, sheet.y() + 24,
+                    tab - 3, 17, next.label, section == next, button -> showDetails(true, next)));
+        }
+        addRenderableWidget(new NpcScrollButton(sheet.right() - 48, sheet.y() + 6, 38, 15,
+                "收起", false, button -> showDetails(false, section)));
+    }
+
+    void showDetails(boolean open, Section next) {
+        if (!detailsOpen || section != next) detailScroll = 0;
+        detailsOpen = open;
+        section = next;
+        rebuildWidgets();
+    }
+
+    private List<FormattedCharSequence> wrap(List<String> paragraphs, int width) {
+        var lines = new ArrayList<FormattedCharSequence>();
+        for (String paragraph : paragraphs) {
+            lines.addAll(font.split(CultivationInkTheme.book(paragraph), Math.max(1, width - 6)));
+        }
+        return List.copyOf(lines);
+    }
+
     private void choose(String option) {
-        if (option.equals("close")) { onClose(); return; }
+        if (option.equals("close")) { closeConversation(); return; }
+        if (awaitingReply) return;
         if (!valid()) { dismiss(); return; }
         PacketDistributor.sendToServer(new NpcDialogueIntent(new StoryIntentPayload(page.entityId(), page.nonce(), option)));
-        for (var button : buttons) button.active = false;
+        awaitingReply = true;
+        for (int i = 0; i < buttons.size(); i++) buttons.get(i).active = page.options().get(i).id().equals("close");
         if (option.equals("trade") || option.equals("story") || option.equals("sect_office")
-                || option.equals(com.example.yuanxian.sim.runtime.player.SectTournamentRuntime.NEXT_BOUT)) dismiss();
+                || option.equals(SectTournamentRuntime.NEXT_BOUT)) dismiss();
     }
+
     private void sendClose() {
         if (!closeSent && !dismissing && minecraft != null && minecraft.getConnection() != null) {
             closeSent = true;
             PacketDistributor.sendToServer(new NpcDialogueIntent(new StoryIntentPayload(page.entityId(), page.nonce(), "close")));
         }
     }
-    private void dismiss() { dismissing = true; if (Minecraft.getInstance().screen == this) Minecraft.getInstance().setScreen(null); }
-    @Override public void onClose() { sendClose(); super.onClose(); }
+
+    private void dismiss() {
+        dismissing = true;
+        if (Minecraft.getInstance().screen == this) Minecraft.getInstance().setScreen(null);
+    }
+
+    private void closeConversation() { sendClose(); super.onClose(); }
+
+    @Override public void onClose() {
+        if (detailsOpen) showDetails(false, section);
+        else closeConversation();
+    }
+
     @Override public void removed() { sendClose(); super.removed(); }
-    @Override protected int leadingContentHeight(int width) {
-        return fates == null ? 0 : com.example.yuanxian.client.cultivation.panel.NpcFateLayout.height(width) + 6;
+    @Override public boolean isPauseScreen() { return false; }
+
+    @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        if (detailsOpen && detailBody.contains((int)x, (int)y)) {
+            detailScroll = StoryLayout.scroll(detailScroll - (int)Math.round(vertical * ROW * 2), contentHeight, detailBody.height());
+            return true;
+        }
+        if (!coverRoll && speech.contains((int)x, (int)y)) {
+            speechScroll = StoryLayout.scroll(speechScroll - (int)Math.round(vertical * ROW * 2),
+                    speechRows.size() * ROW, speech.height());
+            return true;
+        }
+        return super.mouseScrolled(x, y, horizontal, vertical);
     }
-    @Override protected void renderLeadingContent(GuiGraphics g, int x, int y, int width, int mouseX, int mouseY) {
-        fateCards.draw(g, font, world.registryAccess(), fates, x, y, width, mouseX, mouseY);
+
+    @Override public boolean keyPressed(int key, int scan, int modifiers) {
+        if (key != GLFW.GLFW_KEY_PAGE_UP && key != GLFW.GLFW_KEY_PAGE_DOWN
+                && key != GLFW.GLFW_KEY_HOME && key != GLFW.GLFW_KEY_END)
+            return super.keyPressed(key, scan, modifiers);
+        if (detailsOpen) detailScroll = byKey(key, detailScroll, contentHeight, detailBody.height());
+        else speechScroll = byKey(key, speechScroll, speechRows.size() * ROW, speech.height());
+        return true;
     }
+
+    private static int byKey(int key, int position, int content, int visible) {
+        int step = Math.max(ROW, visible - ROW);
+        int next = switch (key) {
+            case GLFW.GLFW_KEY_HOME -> 0;
+            case GLFW.GLFW_KEY_END -> content;
+            case GLFW.GLFW_KEY_PAGE_UP -> position - step;
+            default -> position + step;
+        };
+        return StoryLayout.scroll(next, content, visible);
+    }
+
+    @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        g.fillGradient(0, height * 2 / 3, width, height, 0x000f1d19, 0x64121c19);
+        if (!coverRoll) drawRoll(g);
+        if (detailsOpen) {
+            var r = sheet;
+            g.fill(r.x() + 2, r.y() + 3, r.right() + 2, r.bottom() + 3, 0x60111a17);
+            CultivationInkTheme.paper(g, r.x(), r.y(), r.width(), r.height());
+            g.fill(r.x() + 1, r.y() + 1, r.x() + 4, r.bottom() - 1, 0xff4d6a60);
+            CultivationInkTheme.title(g, font, "人物详情", r.x() + 10, r.y() + 6, r.width() - 63);
+        }
+    }
+
+    private void drawRoll(GuiGraphics g) {
+        int x = roll.x(), y = roll.y(), right = roll.right(), bottom = roll.bottom();
+        g.fill(x + 2, y + 5, right + 2, bottom + 3, 0x6017150f);
+        g.fillGradient(x + 4, y + 2, right - 4, bottom - 2, PAPER, 0xffe5d4ad);
+        int artWidth = Math.min(270, roll.width() * 3 / 5);
+        g.blit(LANDSCAPE, right - 5 - artWidth, y + 3, artWidth, roll.height() - 6, 0, 0, 256, 128, 256, 128);
+        g.fill(x + 7, y + 3, x + 66, bottom - 3, 0xff2c4b4b);
+        for (int fiber = x + 10; fiber < x + 66; fiber += 3)
+            g.fill(fiber, y + 5, fiber + 1, bottom - 5, 0x206b8c7b);
+        g.renderOutline(x + 9, y + 4, 55, roll.height() - 8, 0xffaa976c);
+        g.fillGradient(x + 14, y + 8, x + 60, y + 63, 0xff759786, 0xff334f4b);
+        PortraitTextures.draw(g, page.portrait(), x + 10, y + 7, 54);
+        roller(g, x, y, bottom);
+        roller(g, right - 8, y, bottom);
+
+        int titleWidth = Math.min(speech.width() * 3 / 5, font.width(CultivationInkTheme.brush(page.name())));
+        CultivationInkTheme.title(g, font, page.name(), speech.x(), y + 8, titleWidth);
+        int roleX = NpcProdigyLabel.draw(g, font, page.entityId(), speech.x() + titleWidth + 7, y + 11);
+        CultivationInkTheme.text(g, font, page.role(), roleX, y + 12, speech.right() - roleX, 0xff8d4d40);
+        g.fill(speech.x(), bottom - 31, speech.right(), bottom - 30, 0xffb6a580);
+    }
+
+    private static void roller(GuiGraphics g, int x, int y, int bottom) {
+        g.fill(x, y, x + 8, bottom, 0xff483f32);
+        g.fill(x + 1, y + 2, x + 6, bottom - 2, 0xffa68b5c);
+        g.fill(x + 2, y + 2, x + 4, bottom - 2, 0xffd5bf8f);
+        for (int cap : new int[]{y + 3, bottom - 9}) {
+            g.fill(x - 1, cap, x + 9, cap + 6, 0xff3a5048);
+            g.fill(x + 1, cap + 1, x + 6, cap + 5, 0xff88a08c);
+            g.fill(x + 2, cap + 1, x + 4, cap + 5, 0xffbac6a4);
+        }
+    }
+
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        var p = layout.panel();
-        PortraitTextures.draw(g, page.portrait(), p.x() + 12, p.y() + 12, 44);
-        CultivationInkTheme.title(g, font, page.name(), p.x() + 66, p.y() + 13, p.width() - 78);
-        int titleX = NpcProdigyLabel.draw(g, font, page.entityId(), p.x() + 66, p.y() + 31);
-        CultivationInkTheme.text(g, font, page.title(), titleX, p.y() + 31, p.right() - 12 - titleX, CultivationInkTheme.INK);
-        CultivationInkTheme.text(g, font, page.role(), p.x() + 66, p.y() + 46, p.width() - 78, CultivationInkTheme.MUTED);
-        g.fill(p.x() + 12, p.y() + 61, p.right() - 12, p.y() + 62, CultivationInkTheme.RULE);
-        fateCards.tooltip(g, font, mouseX, mouseY, width, height);
+        if (!coverRoll) drawRows(g, speech, speechRows, speechScroll);
+        if (!detailsOpen) return;
+        var r = detailBody;
+        fateCards.reset();
+        if (section == Section.FATES && fates != null) {
+            boolean over = r.contains(mouseX, mouseY);
+            g.enableScissor(r.x(), r.y(), r.right(), r.bottom());
+            fateCards.draw(g, font, world.registryAccess(), fates, r.x(), r.y() - detailScroll,
+                    r.width() - 5, over ? mouseX : -1, over ? mouseY : -1);
+            g.disableScissor();
+            scrollbar(g, r, detailScroll, contentHeight);
+            fateCards.tooltip(g, font, mouseX, mouseY, width, height);
+        } else if (section == Section.ATTRIBUTES) drawAttributes(g);
+        else drawRows(g, r, detailRows, detailScroll);
+    }
+
+    private void drawAttributes(GuiGraphics g) {
+        var r = detailBody;
+        int step = ROW + 4;
+        int cell = (r.width() - 6) / attributeColumns;
+        g.enableScissor(r.x(), r.y(), r.right(), r.bottom());
+        for (int i = 0; i < details.attributes().size(); i++) {
+            String[] pair = details.attributes().get(i).split("　", 2);
+            int x = r.x() + i % attributeColumns * cell;
+            int y = r.y() + i / attributeColumns * step - detailScroll;
+            g.fill(x, y + step - 2, x + cell - 8, y + step - 1, 0xffd7cbb0);
+            if (pair.length == 2)
+                CultivationInkTheme.pair(g, font, pair[0], pair[1], x, y + 2, cell - 10, 0xff385749);
+            else CultivationInkTheme.text(g, font, pair[0], x, y + 2, cell - 10, CultivationInkTheme.INK);
+        }
+        g.disableScissor();
+        scrollbar(g, r, detailScroll, contentHeight);
+    }
+
+    private void drawRows(GuiGraphics g, StoryLayout.Rect r, List<FormattedCharSequence> rows, int scroll) {
+        g.enableScissor(r.x(), r.y(), r.right(), r.bottom());
+        int first = scroll / ROW;
+        int end = Math.min(rows.size(), (scroll + r.height() + ROW - 1) / ROW);
+        for (int i = first; i < end; i++)
+            g.drawString(font, rows.get(i), r.x(), r.y() + i * ROW - scroll, CultivationInkTheme.INK, false);
+        g.disableScissor();
+        scrollbar(g, r, scroll, rows.size() * ROW);
+    }
+
+    private static void scrollbar(GuiGraphics g, StoryLayout.Rect r, int scroll, int content) {
+        if (content <= r.height()) return;
+        int knob = Math.max(5, r.height() * r.height() / content);
+        int y = r.y() + scroll * (r.height() - knob) / (content - r.height());
+        g.fill(r.right() - 2, r.y(), r.right() - 1, r.bottom(), CultivationInkTheme.RULE);
+        g.fill(r.right() - 3, y, r.right(), y + knob, CultivationInkTheme.JADE);
     }
 }

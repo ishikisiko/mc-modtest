@@ -128,7 +128,8 @@ class NpcDialogueTest {
         var b=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY,ConnectionType.NEOFORGE);
         try {
             var portrait=PortraitAssign.of(11,false,"qi_refining","rogue",-1,20,new int[]{2000,2000,2000,2000,2000},new int[]{50,50,50,50,50},0,true);
-            var page=new NpcDialoguePayload(new StoryDialoguePayload(12,42,"散修","无名散修",portrait,"交谈",List.of("道友近来可好？"),NpcDialogueOptions.home()), fates());
+            var page=new NpcDialoguePayload(new StoryDialoguePayload(12,42,"散修","无名散修",portrait,"交谈",List.of("道友近来可好？"),NpcDialogueOptions.home()), fates(),
+                    new NpcDialogueDetails(List.of("气血　20 / 20"), List.of("基础吐纳法")));
             NpcDialoguePayload.STREAM_CODEC.encode(b,page);assertEquals(page,NpcDialoguePayload.STREAM_CODEC.decode(b));
             var intent=new NpcDialogueIntent(new StoryIntentPayload(12,42,"chat"));
             NpcDialogueIntent.STREAM_CODEC.encode(b,intent);assertEquals(intent,NpcDialogueIntent.STREAM_CODEC.decode(b));
@@ -138,6 +139,19 @@ class NpcDialogueTest {
             assertNotEquals(NpcDialoguePayload.TYPE,StoryDialoguePayload.TYPE);
         } finally { b.release(); }
     }
+    @Test void rejectsOutOfBoundsDetailListsBeforeAllocation() {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        try {
+            buf.writeVarInt(0).writeVarInt(513);
+            assertThrows(DecoderException.class, () -> NpcDialogueDetails.read(buf));
+            buf.clear();
+            buf.writeVarInt(-1);
+            assertThrows(DecoderException.class, () -> NpcDialogueDetails.read(buf));
+        } finally {
+            buf.release();
+        }
+    }
+
     @Test void professionDetailsRoundTripEveryStatusPageWithinTheExistingWireBounds() {
         var resident = new com.example.yuanxian.sim.profession.ProfessionView(7, "spirit_grower", 0, 0, 21, 1, 0, 0,
                 Map.of("yuanxian:spirit_leaf", 2), 3);
@@ -155,7 +169,8 @@ class NpcDialogueTest {
             for (int i = 0; i < 20; i++) {
                 var page = NpcDialogueOptions.statusPage(lines, i);
                 var payload = new NpcDialoguePayload(new StoryDialoguePayload(12, 42 + i, "灵植师", "药圃居民",
-                        portrait, "询问近况", page.lines(), page.options()), fates());
+                        portrait, "询问近况", page.lines(), page.options()), fates(),
+                        new NpcDialogueDetails(List.of(), List.of()));
                 NpcDialoguePayload.STREAM_CODEC.encode(b, payload);
                 assertEquals(payload, NpcDialoguePayload.STREAM_CODEC.decode(b));
                 assertEquals(0, b.readableBytes()); b.clear();
