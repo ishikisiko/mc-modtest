@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.181.0
+
+- 物流接口空手右键打开配置。过滤插件可按物品和标签配置黑白名单，未安装时直接放行。
+- 新增提速与扩容插件，分别调整抽取间隔和单次搬运上限。
+
 ## 0.180.0
 
 - 新增传输管和物流接口。管道按六面相邻自动转向和分支，物流接口空手右键切换抽取与存放。

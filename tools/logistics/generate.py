@@ -16,13 +16,47 @@ DATA = Path("data/yuanxian")
 NAMES = {
     "block.yuanxian.transport_pipe": "传输管",
     "block.yuanxian.logistics_interface": "物流接口",
+    "item.yuanxian.logistics_filter": "过滤插件",
+    "item.yuanxian.logistics_speed": "提速插件",
+    "item.yuanxian.logistics_capacity": "扩容插件",
     "message.yuanxian.logistics.extract": "物流接口已设为抽取",
     "message.yuanxian.logistics.store": "物流接口已设为存放",
     "message.yuanxian.logistics.empty": "接口内没有暂存物品",
     "message.yuanxian.logistics.claimed": "已取回 %s 件暂存物品",
     "message.yuanxian.logistics.inventory_full": "背包没有空位，物品仍留在接口中",
+    "gui.yuanxian.logistics.extract": "抽取",
+    "gui.yuanxian.logistics.store": "存放",
+    "gui.yuanxian.logistics.allow": "白名单",
+    "gui.yuanxian.logistics.deny": "黑名单",
+    "gui.yuanxian.logistics.tag": "标签",
+    "gui.yuanxian.logistics.add": "添加",
+    "gui.yuanxian.logistics.filter_slot": "过滤插件",
+    "gui.yuanxian.logistics.upgrade_slot": "运输插件",
+    "gui.yuanxian.logistics.to_network": "设备 → 管网",
+    "gui.yuanxian.logistics.to_device": "设备 ← 管网",
+    "gui.yuanxian.logistics.enabled": "过滤已启用",
+    "gui.yuanxian.logistics.empty_allow": "白名单为空",
+    "gui.yuanxian.logistics.pass": "默认放行",
+    "gui.yuanxian.logistics.filter_title": "过滤规则",
+    "gui.yuanxian.logistics.extract_only": "抽取时生效",
+    "gui.yuanxian.logistics.rate": "%s 刻 / %s 件",
+    "gui.yuanxian.logistics.rule_hint": "左键记录 · 右键清除",
+    "gui.yuanxian.logistics.tag_invalid": "没有找到这个物品标签",
+    "gui.yuanxian.logistics.tag_full": "过滤槽已满",
+    "gui.yuanxian.logistics.tag_duplicate": "已存在这条标签规则",
 }
 BLOCKS = ("transport_pipe", "logistics_interface")
+PLUGINS = {
+    "logistics_filter": ("paper", ("386452", "7eb499", "dbedd2"), (
+        "...44...", "..4234..", ".423234.", "42323234", "43232324", ".432234.", "..4334..", "...44...",
+    )),
+    "logistics_speed": ("repeater", ("874527", "cf8547", "ffe7a1"), (
+        "...44...", "..4334..", ".433234.", "43223334", "43332334", ".432334.", "..4334..", "...44...",
+    )),
+    "logistics_capacity": ("hopper", ("3c5464", "7796a6", "c4edf0"), (
+        "...44...", "..4334..", ".422224.", "43333334", "42222224", ".433334.", "..4224..", "...44...",
+    )),
+}
 DIRECTIONS = {"E": (1, 0, 0), "W": (-1, 0, 0), "S": (0, 0, 1), "N": (0, 0, -1),
               "U": (0, 1, 0), "D": (0, -1, 0)}
 FACES = dict(E="east", W="west", S="south", N="north", U="up", D="down")
@@ -98,6 +132,28 @@ def encode(obj):
     return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
+def plugin_texture(colors, motif):
+    palette = {
+        "0": (0, 0, 0, 0),
+        "1": (56, 43, 34, 255),
+        "2": (*bytes.fromhex(colors[0]), 255),
+        "3": (*bytes.fromhex(colors[1]), 255),
+        "4": (*bytes.fromhex(colors[2]), 255),
+        "5": (139, 102, 61, 255),
+        "6": (216, 172, 103, 255),
+        ".": (46, 56, 47, 255),
+    }
+    shell = [
+        "0000000000000000", "0011111111111100", "0156666666666510",
+        "0165........5610", "0165" + motif[0] + "5610", "0165" + motif[1] + "5610",
+        "0155" + motif[2] + "5510", "0155" + motif[3] + "5510",
+        "0155" + motif[4] + "5510", "0155" + motif[5] + "5510",
+        "0155" + motif[6] + "5510", "0165" + motif[7] + "5610",
+        "0165........5610", "0155555555555510", "0011111111111100", "0000000000000000",
+    ]
+    return png([[palette[pixel] for pixel in line] for line in shell])
+
+
 def files():
     art = json.loads(ART.read_text(encoding="utf-8"))
     output = {}
@@ -165,6 +221,30 @@ def files():
                 "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": result}},
             },
             "requirements": [["has_material", "has_recipe"]],
+            "rewards": {"recipes": [result]},
+        })
+    for name, (material, colors, motif) in PLUGINS.items():
+        output[ASSETS / f"textures/item/{name}.png"] = plugin_texture(colors, motif)
+        output[ASSETS / f"models/item/{name}.json"] = encode({
+            "parent": "minecraft:item/generated",
+            "textures": {"layer0": f"yuanxian:item/{name}"},
+        })
+        result = "yuanxian:" + name
+        output[DATA / f"recipe/{name}.json"] = encode({
+            "type": "minecraft:crafting_shaped", "category": "redstone",
+            "pattern": [" C ", "CMC", " R "],
+            "key": {"C": {"item": "minecraft:copper_ingot"}, "M": {"item": "minecraft:" + material},
+                    "R": {"item": "minecraft:redstone"}},
+            "result": {"id": result, "count": 1},
+        })
+        output[DATA / f"advancement/recipes/redstone/{name}.json"] = encode({
+            "parent": "minecraft:recipes/root",
+            "criteria": {
+                "has_interface": {"trigger": "minecraft:inventory_changed",
+                                  "conditions": {"items": [{"items": "yuanxian:logistics_interface"}]}},
+                "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": result}},
+            },
+            "requirements": [["has_interface", "has_recipe"]],
             "rewards": {"recipes": [result]},
         })
     return output

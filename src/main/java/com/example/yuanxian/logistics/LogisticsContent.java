@@ -3,6 +3,9 @@ package com.example.yuanxian.logistics;
 import com.example.yuanxian.YuanxianMod;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -13,6 +16,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class LogisticsContent {
@@ -21,6 +25,15 @@ public final class LogisticsContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(YuanxianMod.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, YuanxianMod.MOD_ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, YuanxianMod.MOD_ID);
+    public static final java.util.function.Supplier<MenuType<LogisticsMenu>> MENU =
+            MENUS.register("logistics_interface", () -> new MenuType<>(LogisticsMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    static final DeferredItem<Item> FILTER =
+            ITEMS.registerSimpleItem("logistics_filter", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> SPEED =
+            ITEMS.registerSimpleItem("logistics_speed", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> CAPACITY =
+            ITEMS.registerSimpleItem("logistics_capacity", new Item.Properties().stacksTo(1));
 
     static final DeferredBlock<TransportPipeBlock> PIPE =
             BLOCKS.register("transport_pipe", () -> new TransportPipeBlock(properties()));
@@ -41,6 +54,8 @@ public final class LogisticsContent {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
+        MENUS.register(bus);
+        bus.addListener(LogisticsTagPayload::register);
         bus.addListener(LogisticsContent::addItems);
         container.registerConfig(ModConfig.Type.SERVER, LogisticsConfig.SPEC, "yuanxian-logistics-server.toml");
     }
@@ -54,6 +69,9 @@ public final class LogisticsContent {
         if (event.getTabKey().location().equals(REDSTONE_TAB)) {
             event.accept(PIPE.get());
             event.accept(INTERFACE.get());
+            event.accept(FILTER.get());
+            event.accept(SPEED.get());
+            event.accept(CAPACITY.get());
         }
     }
 }

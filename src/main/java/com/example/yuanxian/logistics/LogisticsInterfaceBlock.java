@@ -5,7 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -56,13 +58,11 @@ final class LogisticsInterfaceBlock extends TransportPipeBlock implements Entity
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty() || player.isSpectator() || !player.mayBuild()) return InteractionResult.PASS;
         if (!level.isClientSide()) {
-            if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof LogisticsInterfaceEntity port) {
-                port.claimBuffer(player);
-            } else {
-                boolean extracting = !state.getValue(EXTRACTING);
-                level.setBlock(pos, state.setValue(EXTRACTING, extracting), Block.UPDATE_ALL);
-                player.displayClientMessage(Component.translatable(extracting
-                        ? "message.yuanxian.logistics.extract" : "message.yuanxian.logistics.store"), true);
+            if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof LogisticsInterfaceEntity port) {
+                if (player.isShiftKeyDown()) port.claimBuffer(player);
+                else server.openMenu(new SimpleMenuProvider(
+                        (id, inventory, owner) -> new LogisticsMenu(id, inventory, port),
+                        Component.translatable("block.yuanxian.logistics_interface")));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
@@ -71,7 +71,7 @@ final class LogisticsInterfaceBlock extends TransportPipeBlock implements Entity
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
         if (!replacement.is(this) && !level.isClientSide() && level.getBlockEntity(pos) instanceof LogisticsInterfaceEntity port) {
-            port.dropBuffer();
+            port.dropContents();
         }
         super.onRemove(state, level, pos, replacement, moved);
     }

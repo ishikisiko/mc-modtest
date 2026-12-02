@@ -103,7 +103,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 灵膳与厨房：[十道灵膳、切配与砖灶接料](../../guidebook/getting_started/kitchen.md)。数值与配方由厨房规则供运行时和资源生成器共用。
 
-本地物流：[传输管与物流接口](../../guidebook/getting_started/logistics.md)。动态管形与外壳模型由 `tools/logistics` 生成。服务端沿已加载的相邻管网查询设备面的物品能力，暂未交付的堆叠保存在抽取的接口中。
+本地物流：[传输管与物流接口](../../guidebook/getting_started/logistics.md)。动态管形、外壳及插件资源由 `tools/logistics` 生成。服务端沿已加载的相邻管网查询设备面的物品能力，过滤插件使接口上的规则生效，暂未交付的堆叠保存在抽取的接口中。
 
 ## Technical contracts and maintenance
 
