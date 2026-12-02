@@ -1,783 +1,568 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>矿场与洞府的物流 · 源仙玩法设计</title>
+<title>工坊物流逐格施工图 · 源仙</title>
 <style>
-:root {
-  color-scheme: light dark;
-  --ink: var(--foreground, light-dark(#243b36, #e6eee9));
-  --sub: var(--muted-foreground, light-dark(#51635d, #a9bab2));
-  --line: var(--border, light-dark(#c9d3ca, #394c45));
-  --wash: var(--card, light-dark(#f2f5ee, #192922));
-  --jade: light-dark(#1e6451, #9ad3b6);
-  --jade-soft: light-dark(#e4f1e4, #253e32);
-  --alert: light-dark(#85511b, #f1c38c);
-  --radius-local: var(--radius, 9px);
-}
-* { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); font: 15px/1.55 var(--font-sans, "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif); }
-main { max-width: 1040px; margin: 0 auto; padding-block: 8px 24px; }
-h1, h2, h3, p, dl, dd, figure { margin: 0; }
-h1, h2, h3 { text-wrap: balance; }
-h1 { font: 650 clamp(27px, 4vw, 39px)/1.28 "Noto Serif CJK SC", "Songti SC", SimSun, serif; letter-spacing: .025em; }
-h2 { font-size: 20px; font-weight: 650; }
-h3 { font-size: 16px; }
-.heading { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 13px; }
-.draft, .subtitle, .caption, .setting-note { color: var(--sub); }
-.draft { font-size: 13px; }
-.subtitle { margin-top: 6px; }
-.board { margin-top: 18px; }
-.route-picker, .actions, .device-picker, .run-control { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.route-picker { margin-bottom: 9px; gap: 8px; }
-.route-picker > span { color: var(--sub); margin-right: 3px; font-size: 13px; }
-button, select, input { font: inherit; color: inherit; }
-button, select {
-  min-height: 35px; background-color: transparent; border: 1px solid var(--line);
-  border-radius: 5px; padding: 5px 11px;
-}
-button { cursor: pointer; }
-button:hover, select:hover { border-color: var(--jade); }
-button:focus-visible, select:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
-button[aria-pressed="true"] { border-color: var(--jade); background-color: var(--jade-soft); color: var(--jade); font-weight: 650; }
-button.primary { background: #286752; border-color: #286752; color: #fff7e8; font-weight: 600; }
-button.primary:hover { background: #1e5947; }
-button:disabled { cursor: default; opacity: .52; }
-.stage {
-  position: relative; overflow: hidden; border-radius: var(--radius-local);
-  background: #182f32; color: #f3ecd8; isolation: isolate;
-}
-#scene { display: block; width: 100%; height: clamp(328px, 46vw, 458px); }
-.map-key { display: flex; padding: 8px 16px 10px; align-items: center; flex-wrap: wrap; gap: 5px 21px; background: #193034; color: #e1e7da; font-size: 12px; }
-.map-key span { display: inline-flex; gap: 7px; align-items: center; }
-.map-key i { display: inline-block; width: 22px; height: 0; border-top: 3px solid #de9968; }
-.map-key .array-key { border-top: 2px dashed #80e0ca; }
-.map-key .walk-key { border-top: 3px dotted #edc879; }
-.map-key small { margin-left: auto; font-size: 12px; color: #aec4bc; }
-.run-control { margin: 12px 0 8px; gap: 8px 20px; justify-content: space-between; }
-.run-control h2 { font-size: 17px; }
-.notice { display: flex; gap: 9px; align-items: baseline; }
-.status { color: var(--jade); font-weight: 650; white-space: nowrap; }
-.notice[data-kind="wait"] .status { color: var(--alert); }
-.ledger { display: grid; grid-template-columns: repeat(var(--metrics,5), minmax(0,1fr)); margin: 11px 0; padding: 10px 0; border-block: 1px solid var(--line); }
-.ledger > div { padding: 0 9px; border-left: 1px solid var(--line); }
-.ledger > div:first-child { padding-left: 0; border: 0; }
-.ledger dt { color: var(--sub); font-size: 12px; }
-.ledger dd { font: 600 18px/1.5 var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
-.ledger dd small { font: 12px/1.5 var(--font-sans, sans-serif); margin-left: 3px; color: var(--sub); }
-.settings { margin-block: 4px 18px; }
-summary { cursor: pointer; color: var(--jade); width: fit-content; padding: 4px 2px; }
-.settings[open] summary { margin-bottom: 8px; }
-.setting-body { border-left: 2px solid var(--line); padding-left: 13px; }
-.setting-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 15px; margin: 7px 0; }
-.setting-row label { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-select { padding-right: 6px; max-width: 100%; }
-option { background: Canvas; color: CanvasText; }
-input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #358363; }
-.setting-note, .caption { font-size: 13px; }
-.guide { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--line); }
-.guide-head { display: flex; align-items: center; justify-content: space-between; gap: 7px 16px; flex-wrap: wrap; }
-.device-picker { gap: 5px; }
-.detail { display: grid; grid-template-columns: minmax(126px, 22%) 1fr; align-items: start; gap: 15px; margin-top: 14px; }
-.plate { border-radius: var(--radius-local); background: #203839; color: #e7eddd; text-align: center; overflow: hidden; }
-#model { display: block; width: 100%; height: 134px; }
-.plate figcaption { font-size: 12px; padding: 0 6px 9px; }
-.spec { display: grid; grid-template-columns: max-content 1fr; gap: 7px 11px; }
-.spec dt { font-weight: 650; color: var(--jade); }
-.spec dd { min-width: 0; }
-.basis { margin-top: 12px; }
-.basis p { color: var(--sub); margin-top: 6px; }
-[hidden] { display: none !important; }
-@media (max-width: 540px) {
-  #scene { height: 377px; }
-  .map-key { gap: 4px 12px; padding: 7px 9px; }
-  .map-key small { margin-left: 0; }
-  .ledger { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 9px; }
-  .ledger > div:nth-child(4) { padding-left: 0; border: 0; }
-  .detail { grid-template-columns: 1fr; }
-  .plate { display: flex; align-items: center; justify-content: center; gap: 14px; }
-  #model { width: 132px; height: 103px; }
-  .plate figcaption { padding: 0 9px 0 0; }
-  .spec { grid-template-columns: 1fr; gap: 1px; }
-  .spec dd + dt { margin-top: 6px; }
-  .map-key small { display: none; }
-}
-@media (pointer: coarse) { button, select, summary, .setting-row label { min-height: 44px; } }
-@media print { .settings, .actions { display: none; } }
-</style>
-</head>
-<body><main id="workshop-logistics">
-  <header>
-    <div class="heading"><h1>矿场与洞府的物流</h1><span class="draft">源仙玩法草案</span></div>
-    <p class="subtitle">傀儡把收好的药背到发阵，洞府收阵签收后，铜管给丹炉补料。矿站的粗铁也能沿这条线路运回洞府。</p>
-  </header>
-  <section class="board" aria-label="货物运输演示">
-    <nav class="route-picker" aria-label="选择货单"><span>跟随货物</span>
-      <button type="button" data-route="remote" aria-pressed="true">异地采药入炉</button>
-      <button type="button" data-route="ore" aria-pressed="false">矿站运粗铁</button>
-      <button type="button" data-route="herb" aria-pressed="false">洞府就近供药</button>
-    </nav>
-    <figure class="stage">
-      <canvas id="scene" role="img" aria-label="傀儡从矿场旁的药圃步行到发阵，传物阵把聚灵叶送到洞府货栈，局部管道再把药材送入丹炉。">远处的药圃由傀儡采收并交货给发阵。洞府收阵签收以后，铜管将聚灵叶送进丹炉。</canvas>
-      <figcaption class="map-key"><span><i class="array-key"></i>跨区传物</span><span><i class="walk-key"></i>傀儡步行</span><span><i></i>局部管道</span><small>矿场距离已压缩绘制</small></figcaption>
-    </figure>
-    <div class="run-control"><h2 id="manifest-name">异地药圃的聚灵叶</h2>
-      <div class="actions"><button type="button" class="primary" id="run">运行这批货</button><button type="button" id="step">下一步</button><button type="button" id="reset">重置货单</button></div>
-    </div>
-    <div class="notice" id="notice" role="status" aria-live="polite"><span class="status" id="status"></span><span id="message"></span></div>
-    <dl class="ledger" id="ledger" aria-label="实物库存与运行余额"></dl>
-    <details class="settings"><summary>调整运输条件</summary>
-      <div class="setting-body">
-        <div class="setting-row"><label for="case">演示情形 <select id="case"></select></label></div>
-        <div id="array-settings">
-          <div class="setting-row">
-            <label for="distance">两阵距离 <select id="distance"><option value="64">64 格</option><option value="256" selected>256 格</option><option value="512">512 格</option></select></label>
-            <button type="button" id="fuel">投入一枚下品灵石</button>
-          </div>
-          <div class="setting-row">
-            <label><input type="checkbox" id="mine-loaded" checked>矿区已加载</label>
-            <label><input type="checkbox" id="home-loaded" checked>洞府已加载</label>
-          </div>
-        </div>
-        <div class="setting-row" id="golem-settings" hidden>
-          <label><input type="checkbox" id="road" checked>傀儡的交货路线可通行</label>
-          <label id="garden-toggle"><input type="checkbox" id="garden-loaded" checked>药圃与货栈已加载</label>
-        </div>
-        <div class="setting-row">
-          <label><input type="checkbox" id="occupied">收货位被其他货物占满</label>
-          <label for="reserve">仓里留存 <select id="reserve"><option value="0">0 份</option><option value="2" selected>2 份</option><option value="4">4 份</option><option value="6">6 份</option></select></label>
-          <label for="target">炉口补到 <select id="target"><option value="2">2 份</option><option value="4" selected>4 份</option><option value="6">6 份</option><option value="8">8 份</option></select></label>
-        </div>
-        <p class="setting-note" id="condition-note"></p>
-      </div>
-    </details>
-  </section>
-  <section class="guide" aria-labelledby="guide-title">
-    <div class="guide-head"><h2 id="guide-title">设备与搭建方式</h2>
-      <nav class="device-picker" aria-label="选择设备">
-        <button type="button" data-device="array" aria-pressed="true">固定传物阵</button>
-        <button type="button" data-device="golem" aria-pressed="false">机关傀儡</button>
-        <button type="button" data-device="pipe" aria-pressed="false">局部物品管</button>
-      </nav>
-    </div>
-    <div class="detail"><figure class="plate"><canvas id="model" role="img" aria-label="所选设备的方块造型草图"></canvas><figcaption id="model-label"></figcaption></figure><dl class="spec" id="spec"></dl></div>
-    <details class="basis"><summary>与当前游戏的衔接</summary><p>矿站现在会在区块重新加载后核验结构，把积存的产量结入矿仓。丹炉已有独立的进药、灵石和出丹口，玩家在炉心选方并授权连续炼制。本草案中的管道沿用这些端口。演示只追踪粗铁和聚灵叶，终点是炉内的原料槽。</p><p>灵药成熟后产出同种药材，药材本身就能播种。演示取三株聚灵叶，每株收三份，当场各留一份补种。阵能折算、运量、背篓容量和距离都采用演示值，供本轮讨论。</p></details>
-  </section>
-  <noscript><p>请在启用 JavaScript 的浏览器中打开本页，以查看设备模型和逐步运输演示。</p></noscript>
+:root{color-scheme:light dark;--ink:var(--foreground,light-dark(#203a37,#e4ede6));--soft:var(--muted-foreground,light-dark(#4f6761,#a8beb4));--borderline:var(--border,light-dark(#bfcec4,#40564e));--active:light-dark(#235e49,#a8debd);--tint:light-dark(#e1efe2,#233e32);--panel:var(--card,light-dark(#f4f6ee,#1b2b25));--mono:var(--font-mono,ui-monospace,monospace)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--font-sans,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif)}
+main{max-width:1170px;margin:0 auto;padding-block:8px 20px}
+h1,h2,h3,p,figure,dl,dd{margin:0}h1{font:650 clamp(26px,3.7vw,37px)/1.3 "Noto Serif CJK SC","Songti SC",SimSun,serif}
+h2{font-size:18px}h3{font-size:15px}.heading,.tool-row,.sheetbar,.figurehead,.inline,.legend,.coord-jump,.cell-head,.inspect-tools{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.heading{align-items:baseline}.draft,.sub,.muted,.basis{color:var(--soft)}.draft,.muted,.basis,summary small{font-size:13px}.sub{margin-top:4px}
+button,select,input{font:inherit;color:inherit}button,select{min-height:34px;background:transparent;border:1px solid var(--borderline);padding:4px 9px;border-radius:5px}button,summary{cursor:pointer}button:hover,select:hover{border-color:var(--active)}
+button[aria-pressed=true]{color:var(--active);border-color:var(--active);background:var(--tint);font-weight:650}
+button:focus-visible,summary:focus-visible,select:focus-visible,canvas:focus-visible,a:focus-visible{outline:2px solid var(--active);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}option{background:Canvas;color:CanvasText}label{display:inline-flex;align-items:center;gap:6px;max-width:100%}select{max-width:100%}
+.sheetbar{margin:12px 0 9px}.sheetbar b{font-size:13px;color:var(--soft)}.site-info{font:13px/1.5 var(--mono);margin-left:auto;color:var(--soft)}
+.tools{border-block:1px solid var(--borderline);padding:8px 0;display:grid;gap:6px}.tool-row{gap:5px 7px}
+.tool-row>span{font-size:13px;color:var(--soft);margin-right:3px}.tool-row .spacer{margin-left:auto}.tool-row button,.sheetbar button{min-height:32px}
+.graphics{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,.96fr);gap:14px;margin:10px 0}
+.graphics>*{min-width:0}.figurehead{justify-content:space-between;margin-bottom:6px;min-height:32px}.figurehead strong{font-size:15px}.figurehead button,.figurehead select{font-size:12px;min-height:29px;padding:3px 6px}
+.plot,.iso-panel{background:#192e35;border-radius:6px;overflow:hidden;color:#e4e8d9}.scrollplot{overflow:auto;overscroll-behavior-x:contain}
+#plan{display:block;cursor:crosshair;max-width:none}.iso-panel{position:relative}#iso{display:block;width:100%;height:clamp(228px,31vw,352px);touch-action:pan-y;cursor:grab}#iso:active{cursor:grabbing}
+.fig-note{font-size:12px;color:var(--soft);margin-top:4px}
+.legend{font-size:12px;gap:3px 13px;margin:6px 0}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;display:inline-block;border-radius:2px}
+.legend .pipe{background:linear-gradient(0deg,transparent 33%,#cd8548 33% 67%,transparent 67%)}.legend .point{color:#287353;background:#c3e7c8;text-align:center;font:600 11px/13px sans-serif}.legend .void{border:1px dashed #739e90;background:#bdd3c340}.legend .solid{background:#658a9c}.legend .pick{border:2px solid #d99e40}
+.inspector{border-top:1px solid var(--borderline);padding:9px 0 10px}.cell-head{justify-content:space-between;gap:6px 10px}
+.position{font:600 14px/1.6 var(--mono);margin-right:10px}.cell-title{font-weight:650;color:var(--active)}
+.selection-data{margin:4px 0 2px}.inspect-tools{justify-content:space-between;font-size:13px}.coord-jump{gap:4px}.coord-jump select{font:13px var(--mono);min-height:28px;padding:3px}.coord-jump button{font-size:13px;min-height:28px}
+.flow{border-top:1px solid var(--borderline);padding-top:10px;margin-top:4px}.flow>p{margin:5px 0}.flow select{font-size:14px}
+details{border-top:1px solid var(--borderline);padding-block:7px}summary{color:var(--active);font-weight:600;width:fit-content}details[open]>summary{margin-bottom:8px}
+.flow details{border:0;padding-block:4px} .stops{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.stops button{font:12px/1.5 var(--mono);min-height:30px;padding:3px 5px}.stops button[aria-current=true]{border-color:var(--active);color:var(--active)}
+.bill{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px;margin:7px 0}.bill div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--borderline);padding:2px 0}.bill dd{font-variant-numeric:tabular-nums}
+.notes{display:grid;gap:5px}.notes p{font-size:14px}.pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0}.pair code{font:13px var(--mono)}
+@media(max-width:879px){.graphics{grid-template-columns:1fr}.fig3{display:grid;grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);column-gap:12px;align-items:center;grid-template-rows:auto 1fr}.fig3 .figurehead{grid-column:2;grid-row:1;align-self:end;justify-content:flex-start;margin:0}.fig3 .iso-panel{grid-column:1;grid-row:1/3}.fig3 .fig-note{grid-column:2;grid-row:2;align-self:start}#iso{height:189px}}
+@media(max-width:540px){.site-info{margin-left:0}.fig3{display:block}.fig3 .figurehead{margin-bottom:5px}#iso{height:214px}.tool-row .spacer{margin-left:0}.route-title{width:100%}.route-title select{flex:1;max-width:100%;min-width:0}.tool-row{row-gap:6px}.cell-head{align-items:flex-start}.draft{font-size:12px}}
+@media(pointer:coarse){button,select,summary{min-height:40px}}
+.graphics.big3{grid-template-columns:1fr}.graphics.big3 .fig3{display:block}.graphics.big3 #iso{height:clamp(300px,50vw,470px)}.graphics.big3 .fig3 .figurehead{margin-bottom:5px}
+</style></head>
+<body><main id="logistics-drawing">
+<header><div class="heading"><h1>工坊物流逐格施工图</h1><span class="draft">源仙玩法草案</span></div>
+<p class="sub">每格对应一个方块。傀儡把药送到田边桶，桶和炉口之间铺铜管。空间法阵只承担矿场到洞府的长途运输。</p></header>
+<nav class="sheetbar" aria-label="选择施工图"><b>图纸</b><button type="button" data-site="home" aria-pressed="true">洞府工坊</button><button type="button" data-site="mine" aria-pressed="false">矿场</button><span class="site-info" id="site-info"></span></nav>
+<div class="tools">
+  <div class="tool-row"><span>剖切</span><button type="button" data-plane="xz" aria-pressed="true">俯视 XZ</button><button type="button" data-plane="xy" aria-pressed="false">正剖 XY</button><button type="button" data-plane="zy" aria-pressed="false">侧剖 ZY</button>
+    <div class="inline spacer"><button id="prev" type="button" aria-label="上一层">−</button><label><span id="slice-name">图层</span><select id="slice" aria-label="剖切坐标"></select></label><button id="next" type="button" aria-label="下一层">＋</button></div>
+  </div>
+  <div class="tool-row"><label class="route-title">线路 <select id="route" aria-label="高亮本地线路"></select></label><span id="route-size"></span></div>
+</div>
+<section class="graphics" aria-label="同一组坐标的平面图和三维装配图">
+  <figure><div class="figurehead"><strong id="plane-title">俯视图</strong><button type="button" id="zoom" aria-pressed="false">放大格纸</button></div>
+    <div class="plot scrollplot" id="plan-frame"><canvas id="plan" tabindex="0" aria-label="逐格施工图。点选格子或用方向键移动，翻页键切换剖切位置。"></canvas></div>
+    <figcaption class="fig-note" id="plan-note"></figcaption>
+  </figure>
+  <figure class="fig3"><div class="figurehead"><strong>三维装配</strong><div class="inline"><button type="button" id="big3" aria-pressed="false">大图</button><button type="button" id="left" aria-label="向左转动九十度">↶</button><button type="button" id="right" aria-label="向右转动九十度">↷</button>
+    <select id="cut" aria-label="三维剖切方式"><option value="all">完整结构</option><option value="cut">剖开到当前面</option><option value="single">只看当前面</option></select></div></div>
+    <div class="iso-panel"><canvas id="iso" role="img" aria-label="与逐格图同源的方块装配。可拖动旋转或点选方块。"></canvas></div>
+    <figcaption class="fig-note">拖动旋转，点方块定位。铜色管芯沿实际连接面延伸，金框标出当前选格。</figcaption>
+  </figure>
+</section>
+<div class="legend" aria-label="施工图图例"><span><i class="pipe"></i>铜管</span><span><i class="point">抽</i>抽取接头</span><span><i class="point">投</i>投入接头</span><span><i class="solid"></i>设备构件</span><span><i class="void"></i>须留空</span><span><i class="pick"></i>选中格</span></div>
+<section class="inspector" aria-label="选中方格">
+  <div class="cell-head"><div role="status" aria-live="polite"><strong class="position" id="position"></strong><span class="cell-title" id="cell-name"></span></div>
+  <div class="coord-jump" aria-label="按本地坐标定位"><label>X <select id="px"></select></label><label>Y <select id="py"></select></label><label>Z <select id="pz"></select></label><button id="jump" type="button">定位</button></div></div>
+  <p class="selection-data" id="cell-info"></p><div class="inspect-tools"><span class="muted" id="cell-extra"></span></div>
+</section>
+<section class="flow" aria-label="接管顺序"><h2 id="flow-title">本地管网</h2><p id="flow-note"></p>
+  <details id="steps-panel"><summary id="steps-summary">查看逐格接管顺序</summary><div class="stops" id="stops"></div></details>
+</section>
+<details id="materials"><summary>各层施工图、用料与逐格清单</summary><div class="inline"><button id="atlas" type="button">下载分层施工图 PNG</button><button id="download" type="button">导出本区逐格表 CSV</button><label>计数范围 <select id="scope"><option value="area">整个区域</option><option value="slice">当前剖面</option></select></label></div><dl class="bill" id="bill"></dl><p class="basis" id="volumes"></p></details>
+<details id="remote-link"><summary>两座空间法阵的远程配对</summary><div class="notes"><p>阵台的底层占 3×3 格，四角阵柱与中央定向晶占第二层。紧邻两个场地的设备都通过逐格铺设的铜管转运。本图只配对下面这两座阵枢。</p></div>
+  <div class="pair"><button type="button" data-center="mine">定位发阵</button><code id="from-world"></code><strong>向东 256 格 →</strong><button type="button" data-center="home">定位收阵</button><code id="to-world"></code></div>
+  <p class="basis">以上为示例世界坐标。发阵收下已交付的实物，收阵所在区块加载且有空位时签收。按先前草案的演示费率，两阵相距 256 格，每送达一件扣 2 点阵能。矿区卸载时，矿仓内尚未托运的货仍在当地。</p>
+</details>
+<details><summary>搭建顺序与操作空间</summary><div class="notes" id="building-notes"></div></details>
+<noscript><p>请启用 JavaScript 查看每层施工图和逐格清单。</p></noscript>
 </main>
+<script type="application/json" id="blueprint-data">{"parts":{"air":["空气","","empty","minecraft:air"],"clear":["预留净空","·","clear","minecraft:air"],"floor":["石砖地基","砖","base","minecraft:stone_bricks"],"stand":["石砖墙管架","架","base","minecraft:stone_brick_wall"],"barrel":["木桶","桶","store","minecraft:barrel"],"furnace":["高炉","炉","machine","minecraft:blast_furnace"],"torch":["火把","灯","farm","minecraft:torch"],"soil":["灵土","土","farm","yuanxian:spirit_soil"],"leaf":["聚灵叶植株","叶","farm","yuanxian:spirit_leaf_crop"],"flower":["凝露花植株","花","farm","yuanxian:dew_blossom_crop"],"pipe":["物品铜管","","pipe",""],"take":["抽取接头","抽","pipe",""],"feed":["投入接头","投","pipe",""],"foot":["阵柱基座","座","array",""],"ring":["阵纹基石","纹","array",""],"core":["空间阵枢","枢","array",""],"port":["货物接口","货","array",""],"post":["定向阵柱","阵","array",""],"focus":["定向晶","晶","array",""],"eye":["天然铁矿眼","眼","mine","yuanxian:iron_mine_eye"],"mine_station":["矿站控制器","控","mine","yuanxian:mine_station"],"mine_column":["采掘立柱","柱","mine","yuanxian:mine_column"],"mine_head":["采掘头","钻","mine","yuanxian:mine_head"],"mine_intake":["引脉座","引","mine","yuanxian:mine_intake"],"mine_outlet":["出矿口","矿","mine","yuanxian:mine_outlet"],"mine_beam":["采掘横梁","梁","mine","yuanxian:mine_beam"],"controller":["青铜炉心","心","alchemy","yuanxian:alchemy_array_controller"],"casing":["青铜炉壁","壁","alchemy","yuanxian:alchemy_array_casing"],"input":["进药口","药","alchemy","yuanxian:alchemy_array_input"],"fuel":["灵石口","灵","alchemy","yuanxian:alchemy_array_fuel"],"output":["出丹口","丹","alchemy","yuanxian:alchemy_array_output"],"vent":["排气盖","盖","alchemy","yuanxian:alchemy_array_vent"]},"sheets":{"home":{"name":"洞府工坊","size":[17,5,12],"origin":[265,20,2],"center":[2,1,2],"cells":[[[1,1,1],{"t":"foot"}],[[1,1,2],{"t":"ring"}],[[1,1,3],{"t":"foot"}],[[1,2,1],{"t":"post"}],[[1,2,2],{"t":"clear","note":"两根阵柱之间留空。"}],[[1,2,3],{"t":"post"}],[[2,0,10],{"t":"soil"}],[[2,1,0],{"t":"clear","note":"收阵检修位，脚部留空。"}],[[2,1,1],{"t":"ring"}],[[2,1,2],{"t":"core","name":"收阵阵枢"}],[[2,1,3],{"t":"port","name":"收阵出货口","face":"S"}],[[2,1,4],{"t":"take","face":"N","machine":[2,1,3],"machineSide":"S","links":["S","N"],"net":"工坊供料管网"}],[[2,1,5],{"t":"pipe","links":["S","N"],"net":"工坊供料管网"}],[[2,1,6],{"t":"pipe","links":["U","N"],"net":"工坊供料管网"}],[[2,1,9],{"t":"clear","note":"机关傀儡沿这条田埂步行，脚部留空。"}],[[2,1,10],{"t":"leaf"}],[[2,2,0],{"t":"clear","note":"收阵检修位，头部留空。"}],[[2,2,1],{"t":"clear","note":"两根阵柱之间留空。"}],[[2,2,2],{"t":"focus"}],[[2,2,3],{"t":"clear","note":"两根阵柱之间留空。"}],[[2,2,6],{"t":"pipe","links":["E","D"],"net":"工坊供料管网"}],[[2,2,9],{"t":"clear","note":"机关傀儡沿这条田埂步行，头部留空。"}],[[2,3,2],{"t":"clear","note":"定向晶上方留空。"}],[[3,0,10],{"t":"soil"}],[[3,1,1],{"t":"foot"}],[[3,1,2],{"t":"ring"}],[[3,1,3],{"t":"foot"}],[[3,1,9],{"t":"clear","note":"机关傀儡沿这条田埂步行，脚部留空。"}],[[3,1,10],{"t":"leaf"}],[[3,1,11],{"t":"torch","note":"立在石砖上的火把给这三株灵药提供光照。"}],[[3,2,1],{"t":"post"}],[[3,2,2],{"t":"clear","note":"两根阵柱之间留空。"}],[[3,2,3],{"t":"post"}],[[3,2,6],{"t":"pipe","links":["E","W"],"net":"工坊供料管网"}],[[3,2,9],{"t":"clear","note":"机关傀儡沿这条田埂步行，头部留空。"}],[[4,0,10],{"t":"soil"}],[[4,1,6],{"t":"stand"}],[[4,1,9],{"t":"clear","note":"机关傀儡沿这条田埂步行，脚部留空。"}],[[4,1,10],{"t":"flower"}],[[4,2,6],{"t":"pipe","links":["E","W"],"net":"工坊供料管网"}],[[4,2,9],{"t":"clear","note":"机关傀儡沿这条田埂步行，头部留空。"}],[[5,1,7],{"t":"take","face":"S","machine":[5,1,8],"machineSide":"N","links":["U","S"],"net":"工坊供料管网"}],[[5,1,8],{"t":"barrel","name":"田边药桶","face":"S","note":"傀儡在相邻田埂交药，另一面接抽取接头。"}],[[5,1,9],{"t":"clear","note":"机关傀儡沿这条田埂步行，脚部留空。"}],[[5,2,6],{"t":"pipe","links":["E","W","S"],"net":"工坊供料管网"}],[[5,2,7],{"t":"pipe","links":["D","N"],"net":"工坊供料管网"}],[[5,2,9],{"t":"clear","note":"机关傀儡沿这条田埂步行，头部留空。"}],[[6,1,6],{"t":"stand"}],[[6,2,6],{"t":"pipe","links":["E","W"],"net":"工坊供料管网"}],[[7,1,3],{"t":"clear","note":"高炉操作位，脚部留空。"}],[[7,1,7],{"t":"take","face":"S","machine":[7,1,8],"machineSide":"N","links":["U","S"],"net":"工坊供料管网"}],[[7,1,8],{"t":"barrel","name":"燃料桶","face":"S","note":"分别存放下品灵石和木炭，管端按物品分流。"}],[[7,2,3],{"t":"clear","note":"高炉操作位，头部留空。"}],[[7,2,6],{"t":"pipe","links":["E","W","S"],"net":"工坊供料管网"}],[[7,2,7],{"t":"pipe","links":["D","N"],"net":"工坊供料管网"}],[[8,1,1],{"t":"pipe","links":["E","S"],"net":"铁锭回收管"}],[[8,1,2],{"t":"pipe","links":["S","N"],"net":"铁锭回收管"}],[[8,1,3],{"t":"take","face":"U","machine":[8,2,3],"machineSide":"D","links":["N","U"],"net":"铁锭回收管"}],[[8,2,3],{"t":"furnace","face":"W","note":"抬高一格，上面进粗铁，东面进木炭，下方取铁锭。"}],[[8,2,4],{"t":"pipe","links":["U","S"],"net":"工坊供料管网"}],[[8,2,5],{"t":"pipe","links":["S","N"],"net":"工坊供料管网"}],[[8,2,6],{"t":"pipe","links":["E","W","N"],"net":"工坊供料管网"}],[[8,3,3],{"t":"feed","face":"D","machine":[8,2,3],"machineSide":"U","links":["S","D"],"net":"工坊供料管网"}],[[8,3,4],{"t":"pipe","links":["D","N"],"net":"工坊供料管网"}],[[9,1,1],{"t":"pipe","links":["E","W"],"net":"铁锭回收管"}],[[9,2,3],{"t":"feed","face":"W","machine":[8,2,3],"machineSide":"E","links":["E","W"],"net":"工坊供料管网"}],[[9,2,6],{"t":"pipe","links":["E","W","S"],"net":"工坊供料管网"}],[[9,2,7],{"t":"pipe","links":["S","N"],"net":"工坊供料管网"}],[[9,2,8],{"t":"pipe","links":["S","N"],"net":"工坊供料管网"}],[[9,2,9],{"t":"pipe","links":["E","N"],"net":"工坊供料管网"}],[[10,1,1],{"t":"feed","face":"E","machine":[11,1,1],"machineSide":"W","links":["W","E"],"net":"铁锭回收管"}],[[10,1,6],{"t":"stand"}],[[10,2,3],{"t":"pipe","links":["W","S"],"net":"工坊供料管网"}],[[10,2,4],{"t":"pipe","links":["S","N"],"net":"工坊供料管网"}],[[10,2,5],{"t":"pipe","links":["S","N"],"net":"工坊供料管网"}],[[10,2,6],{"t":"pipe","links":["E","W","N"],"net":"工坊供料管网"}],[[10,2,9],{"t":"pipe","links":["E","W"],"net":"工坊供料管网"}],[[11,1,1],{"t":"barrel","name":"铁锭桶","face":"S"}],[[11,2,6],{"t":"feed","face":"E","machine":[12,2,6],"machineSide":"W","links":["W","E"],"net":"工坊供料管网"}],[[11,2,9],{"t":"pipe","links":["E","W"],"net":"工坊供料管网"}],[[12,1,5],{"t":"casing"}],[[12,1,6],{"t":"casing"}],[[12,1,7],{"t":"casing"}],[[12,2,5],{"t":"casing"}],[[12,2,6],{"t":"input","face":"W"}],[[12,2,7],{"t":"casing"}],[[12,2,9],{"t":"pipe","links":["E","W"],"net":"工坊供料管网"}],[[12,3,5],{"t":"casing"}],[[12,3,6],{"t":"casing"}],[[12,3,7],{"t":"casing"}],[[13,1,4],{"t":"clear","note":"炉心操作位，脚部留空。"}],[[13,1,5],{"t":"casing"}],[[13,1,6],{"t":"casing"}],[[13,1,7],{"t":"casing"}],[[13,2,4],{"t":"clear","note":"炉心操作位，头部留空。"}],[[13,2,5],{"t":"controller","face":"N"}],[[13,2,6],{"t":"clear","note":"青铜丹炉的中层空腔，成型时必须为空气。"}],[[13,2,7],{"t":"fuel","face":"S"}],[[13,2,8],{"t":"feed","face":"N","machine":[13,2,7],"machineSide":"S","links":["S","N"],"net":"工坊供料管网"}],[[13,2,9],{"t":"pipe","links":["W","N"],"net":"工坊供料管网"}],[[13,3,5],{"t":"casing"}],[[13,3,6],{"t":"vent"}],[[13,3,7],{"t":"casing"}],[[13,4,6],{"t":"clear","note":"本图为排气盖上方预留一格，炉体成型按下方三层判定。"}],[[14,1,5],{"t":"casing"}],[[14,1,6],{"t":"output","face":"E"}],[[14,1,7],{"t":"casing"}],[[14,2,5],{"t":"casing"}],[[14,2,6],{"t":"casing"}],[[14,2,7],{"t":"casing"}],[[14,3,5],{"t":"casing"}],[[14,3,6],{"t":"casing"}],[[14,3,7],{"t":"casing"}],[[15,1,6],{"t":"take","face":"W","machine":[14,1,6],"machineSide":"E","links":["S","W"],"net":"丹药回收管"}],[[15,1,7],{"t":"pipe","links":["S","N"],"net":"丹药回收管"}],[[15,1,8],{"t":"feed","face":"S","machine":[15,1,9],"machineSide":"N","links":["N","S"],"net":"丹药回收管"}],[[15,1,9],{"t":"barrel","name":"成丹桶","face":"S"}]],"walk":[[2,1,9],[3,1,9],[4,1,9],[5,1,9]],"beds":[[2,1,10],[3,1,10],[4,1,10]],"barrel":[5,1,8],"routes":[{"name":"田边药桶 → 丹炉进药口","goods":"聚灵叶、凝露花","path":[[5,1,8],[5,1,7],[5,2,7],[5,2,6],[6,2,6],[7,2,6],[8,2,6],[9,2,6],[10,2,6],[11,2,6],[12,2,6]]},{"name":"收阵 → 高炉顶面","goods":"粗铁","path":[[2,1,3],[2,1,4],[2,1,5],[2,1,6],[2,2,6],[3,2,6],[4,2,6],[5,2,6],[6,2,6],[7,2,6],[8,2,6],[8,2,5],[8,2,4],[8,3,4],[8,3,3],[8,2,3]]},{"name":"收阵 → 丹炉进药口","goods":"聚灵叶、凝露花","path":[[2,1,3],[2,1,4],[2,1,5],[2,1,6],[2,2,6],[3,2,6],[4,2,6],[5,2,6],[6,2,6],[7,2,6],[8,2,6],[9,2,6],[10,2,6],[11,2,6],[12,2,6]]},{"name":"燃料桶 → 高炉东面","goods":"木炭","path":[[7,1,8],[7,1,7],[7,2,7],[7,2,6],[8,2,6],[9,2,6],[10,2,6],[10,2,5],[10,2,4],[10,2,3],[9,2,3],[8,2,3]]},{"name":"燃料桶 → 丹炉灵石口","goods":"下品灵石","path":[[7,1,8],[7,1,7],[7,2,7],[7,2,6],[8,2,6],[9,2,6],[9,2,7],[9,2,8],[9,2,9],[10,2,9],[11,2,9],[12,2,9],[13,2,9],[13,2,8],[13,2,7]]},{"name":"高炉底面 → 铁锭桶","goods":"铁锭","path":[[8,2,3],[8,1,3],[8,1,2],[8,1,1],[9,1,1],[10,1,1],[11,1,1]]},{"name":"出丹口 → 成丹桶","goods":"四档品质的成丹","path":[[14,1,6],[15,1,6],[15,1,7],[15,1,8],[15,1,9]]}]},"mine":{"name":"矿场","size":[14,4,10],"origin":[0,20,0],"center":[11,1,4],"cells":[[[2,0,7],{"t":"soil"}],[[2,1,2],{"t":"clear","note":"矿站控制器操作位，脚部留空。"}],[[2,1,3],{"t":"mine_station","face":"N"}],[[2,1,4],{"t":"mine_column"}],[[2,1,7],{"t":"leaf"}],[[2,1,8],{"t":"clear","note":"机关傀儡沿这条田埂步行，脚部留空。"}],[[2,2,2],{"t":"clear","note":"矿站控制器操作位，头部留空。"}],[[2,2,4],{"t":"mine_column"}],[[2,2,8],{"t":"clear","note":"机关傀儡沿这条田埂步行，头部留空。"}],[[2,3,4],{"t":"mine_beam","face":"N"}],[[3,0,4],{"t":"eye","note":"在天然铁矿眼上定位机架。这里的世界坐标用来演示相对摆位。"}],[[3,0,7],{"t":"soil"}],[[3,1,3],{"t":"clear","note":"门架中央通道，脚部留空。"}],[[3,1,4],{"t":"mine_intake"}],[[3,1,6],{"t":"torch","note":"立在石砖上的火把给这三株灵药提供光照。"}],[[3,1,7],{"t":"leaf"}],[[3,1,8],{"t":"clear","note":"机关傀儡沿这条田埂步行，脚部留空。"}],[[3,2,3],{"t":"clear","note":"门架中央通道，头部留空。"}],[[3,2,4],{"t":"mine_head","face":"N"}],[[3,2,8],{"t":"clear","note":"机关傀儡沿这条田埂步行，头部留空。"}],[[3,3,4],{"t":"mine_beam","face":"N"}],[[4,0,7],{"t":"soil"}],[[4,1,3],{"t":"clear","note":"出矿口下方留空，本图从它的北面取货。"}],[[4,1,4],{"t":"mine_column"}],[[4,1,7],{"t":"flower"}],[[4,1,8],{"t":"clear","note":"机关傀儡沿这条田埂步行，脚部留空。"}],[[4,2,2],{"t":"take","face":"S","machine":[4,2,3],"machineSide":"N","links":["E","S"],"net":"矿场装运管网"}],[[4,2,3],{"t":"mine_outlet","face":"N"}],[[4,2,4],{"t":"mine_column"}],[[4,2,8],{"t":"clear","note":"机关傀儡沿这条田埂步行，头部留空。"}],[[4,3,4],{"t":"mine_beam","face":"N"}],[[5,1,7],{"t":"barrel","name":"田边药桶","face":"S","note":"傀儡在相邻田埂交药，另一面接抽取接头。"}],[[5,1,8],{"t":"clear","note":"机关傀儡沿这条田埂步行，脚部留空。"}],[[5,2,2],{"t":"pipe","links":["E","W"],"net":"矿场装运管网"}],[[5,2,8],{"t":"clear","note":"机关傀儡沿这条田埂步行，头部留空。"}],[[6,1,2],{"t":"stand"}],[[6,1,7],{"t":"take","face":"W","machine":[5,1,7],"machineSide":"E","links":["E","W"],"net":"矿场装运管网"}],[[6,2,2],{"t":"pipe","links":["E","W"],"net":"矿场装运管网"}],[[7,1,2],{"t":"pipe","links":["E","U"],"net":"矿场装运管网"}],[[7,1,7],{"t":"pipe","links":["E","W"],"net":"矿场装运管网"}],[[7,2,2],{"t":"pipe","links":["W","D"],"net":"矿场装运管网"}],[[8,1,2],{"t":"pipe","links":["W","S"],"net":"矿场装运管网"}],[[8,1,3],{"t":"pipe","links":["S","N"],"net":"矿场装运管网"}],[[8,1,4],{"t":"pipe","links":["E","S","N"],"net":"矿场装运管网"}],[[8,1,5],{"t":"pipe","links":["S","N"],"net":"矿场装运管网"}],[[8,1,6],{"t":"pipe","links":["S","N"],"net":"矿场装运管网"}],[[8,1,7],{"t":"pipe","links":["W","N"],"net":"矿场装运管网"}],[[9,1,4],{"t":"feed","face":"E","machine":[10,1,4],"machineSide":"W","links":["W","E"],"net":"矿场装运管网"}],[[10,1,3],{"t":"foot"}],[[10,1,4],{"t":"port","name":"托运匣入口","face":"W"}],[[10,1,5],{"t":"foot"}],[[10,2,3],{"t":"post"}],[[10,2,4],{"t":"clear","note":"两根阵柱之间留空。"}],[[10,2,5],{"t":"post"}],[[11,1,2],{"t":"clear","note":"发阵检修与补充灵石的位置，脚部留空。"}],[[11,1,3],{"t":"ring"}],[[11,1,4],{"t":"core","name":"发阵阵枢"}],[[11,1,5],{"t":"ring"}],[[11,2,2],{"t":"clear","note":"发阵检修与补充灵石的位置，头部留空。"}],[[11,2,3],{"t":"clear","note":"两根阵柱之间留空。"}],[[11,2,4],{"t":"focus"}],[[11,2,5],{"t":"clear","note":"两根阵柱之间留空。"}],[[11,3,4],{"t":"clear","note":"定向晶上方留空。"}],[[12,1,3],{"t":"foot"}],[[12,1,4],{"t":"ring"}],[[12,1,5],{"t":"foot"}],[[12,2,3],{"t":"post"}],[[12,2,4],{"t":"clear","note":"两根阵柱之间留空。"}],[[12,2,5],{"t":"post"}]],"walk":[[2,1,8],[3,1,8],[4,1,8],[5,1,8]],"beds":[[2,1,7],[3,1,7],[4,1,7]],"barrel":[5,1,7],"routes":[{"name":"出矿口 → 托运匣","goods":"粗铁","path":[[4,2,3],[4,2,2],[5,2,2],[6,2,2],[7,2,2],[7,1,2],[8,1,2],[8,1,3],[8,1,4],[9,1,4],[10,1,4]]},{"name":"田边药桶 → 托运匣","goods":"聚灵叶、凝露花","path":[[5,1,7],[6,1,7],[7,1,7],[8,1,7],[8,1,6],[8,1,5],[8,1,4],[9,1,4],[10,1,4]]}]}},"link":{"start":[11,21,4],"end":[267,21,4]}}</script>
 <script>
 (() => {
   "use strict";
-  const root = document.getElementById("workshop-logistics");
-  const byId = id => root.querySelector("#" + id);
-  const all = selector => Array.from(root.querySelectorAll(selector));
-  const capacity = 8;
-  const energyPerStone = 64;
-  const routes = {
-    remote: { item:"聚灵叶", inlet:"丹炉药槽", title:"异地药圃的聚灵叶", gathers:true, ships:true,
-      map:"傀儡从矿场旁的药圃步行到发阵，传物阵把聚灵叶送到洞府货栈，铜管再给丹炉补料。" },
-    ore: { item:"粗铁", inlet:"高炉", title:"矿站的粗铁", gathers:false, ships:true,
-      map:"矿口短管把粗铁交给发阵。跨区签收后，洞府管道把粗铁送入高炉。" },
-    herb: { item:"聚灵叶", inlet:"丹炉药槽", title:"洞府药圃的聚灵叶", gathers:true, ships:false,
-      map:"傀儡从洞府药圃走到货栈交药，铜管把药箱里的聚灵叶送进丹炉。" }
+  const model=JSON.parse(document.getElementById("blueprint-data").textContent);
+  const root=document.getElementById("logistics-drawing"), $=id=>root.querySelector("#"+id);
+  const list=s=>Array.from(root.querySelectorAll(s));
+  const axes=["X","Y","Z"], ds={E:[1,0,0],W:[-1,0,0],U:[0,1,0],D:[0,-1,0],S:[0,0,1],N:[0,0,-1]};
+  const fullDir={E:"东",W:"西",U:"上",D:"下",S:"南",N:"北"};
+  const views={
+    xz:{col:0,row:2,slice:1,flip:1,name:"俯视图",look:"上北下南，右侧为东",positive:"上",negative:"下"},
+    xy:{col:0,row:1,slice:2,flip:-1,name:"正剖面",look:"从南向北看，右侧为东，上方为高处",positive:"南",negative:"北"},
+    zy:{col:2,row:1,slice:0,flip:-1,name:"侧剖面",look:"从西向东看，右侧为南，上方为高处",positive:"东",negative:"西"}
   };
-  const samples = {
-    remote: { normal:"矿场旁的药圃成熟", away:"傀儡已托运，玩家回到洞府", roadblock:"采药后，通往发阵的路被挡住", full:"药已托运，洞府收阵已满" },
-    ore: { normal: "矿口有一批粗铁", away: "货已托运，玩家已离开矿场", unsealed: "玩家离开时货还在矿仓", low: "发阵的余能只够送两件", full: "收阵货位已满" },
-    herb: { normal: "三株聚灵叶成熟", roadblock: "傀儡背着药，前路受阻", full: "傀儡背着药，交货箱已满" }
+  const layerNames={
+    home:["地基与灵土","地面设备","主管与接口","炉盖与顶部进料","排气盖净空"],
+    mine:["矿眼与灵土","地面装运管","出矿口与取货管","门架横梁与阵顶净空"]
   };
-  const devices = {
-    array: {
-      caption: "阵台上的托运匣与四角阵柱",
-      rows: [
-        ["搭建与绑定", "在两地各摆一座固定阵台。玩家用配对符依次点选自己有权管理的收阵和发阵，确认同维度的目的地、距离和收货面。一对阵台承接一个方向的货。"],
-        ["托运与计费", "就近用管道或手动把货送进发阵，发阵把实物封进托运匣。每枚下品灵石供 64 点阵能，每 128 格计一档，每件每档耗 1 点。收阵实际接下几件，发阵就结算几件。"],
-        ["异地交货", "本例两阵最远相隔 512 格，每批至多 8 件。货物和阵能一旦托管，矿区卸载后，已加载的收阵仍可收货。收阵卸载、已满或阵能不足时，余货留在原货单。"],
-        ["拆阵与取回", "玩家在发阵可以撤回待发货。拆阵时，托运匣带走待发实物和剩余阵能，已签收的货留在收阵。"],
-        ["制作与扩建", "基础阵台拟用石砖、铜锭和下品灵石制作，木箱装在发货面。后续可用更大的托运匣增加单批货量，运费仍按每件的实际路程结算。"]
-      ]
-    },
-    golem: {
-      caption: "木铜机体、背篓与差事牌",
-      rows: [
-        ["安排差事", "把差事牌交给傀儡。采药牌绑定药畦和交货处，可以指定普通药箱，也可以指定发阵的托运匣。搬运牌绑定取货箱、交货处与要搬的物品。一具傀儡一次执行一张牌。"],
-        ["收获与补种", "傀儡走到成熟药株旁，按实际掉落收获，逐株留下一份同种药材重新播种，余料装入背篓。背篓装得下本株收成时才动手。"],
-        ["交货与返程", "演示背篓能装 8 份。傀儡沿可步行的路线往返，箱满先等，路被挡住就带货停步。腾出位置或修好路后，它继续原差事。"],
-        ["制作与运行", "机体拟以木料、铜锭和下品灵石制作。傀儡在已加载的区块活动，制成后靠背篓容量和步行时间限制运量。玩家收回差事牌后仍能取出背篓里的货。"]
-      ]
-    },
-    pipe: {
-      caption: "物品铜管、接头与分支",
-      rows: [
-        ["铺设与接面", "管段拟用铜锭成批制作，取货接头用原版漏斗制作。沿相邻方块铺到机器，指定取货面和收货面。高炉从顶面收粗矿，丹炉从进药口外侧收当前丹方所需药材。"],
-        ["分配物料", "在取货端设置要留在箱里的数量。在收货端用样品指定物品、补货数量和优先级。多个收货端缺同一物品时先补高优先级，同级轮流。"],
-        ["实际转运", "每次最多走 8 份，按可取余量、目标缺额和目标可接收数量取最小值。箱满、管路断开或接口不收该物品时，货留在原处。"],
-        ["在两地的用法", "矿口用短管给发阵装货。洞府把收阵和本地药箱接上管网，粗铁分给高炉，聚灵叶分给丹炉。局部铜管靠相邻连接工作，铺设后无需投入灵石。"]
-      ]
+  const colors={base:"#627678",store:"#ba925e",machine:"#88a1ad",mine:"#738a96",alchemy:"#699c92",farm:"#83a567",array:"#74b9ac",pipe:"#d79656"};
+  const cellKey=p=>p.join(","), same=(a,b)=>a.every((num,i)=>num===b[i]), plus=(a,b)=>a.map((num,i)=>num+b[i]);
+  const coord=p=>"("+p.join(", ")+")";
+  const isPipe=c=>["pipe","take","feed"].includes(c.t);
+  const isSolid=c=>!["air","clear"].includes(c.t);
+  const sites={};
+  for(const [key,raw] of Object.entries(model.sheets)){
+    const entries=new Map(raw.cells.map(([p,c])=>[cellKey(p),c]));
+    const blocks=[], cells=[];
+    for(let y=0;y<raw.size[1];y++) for(let z=0;z<raw.size[2];z++) for(let x=0;x<raw.size[0];x++){
+      const p=[x,y,z], c=entries.get(cellKey(p))??{t:y===0?"floor":"air"};
+      const row={p,c};cells.push(row);if(isSolid(c))blocks.push(row);
     }
-  };
-  function fresh(which, sample = "normal") {
-    const state = {
-      sample, mineLoaded: true, homeLoaded: true, road: true, occupied: sample === "full",
-      distance: 256, energy: energyPerStone, reserve: 2, target: 4,
-      mine: which === "ore" ? 8 : 0, sealed: 0, stock: 0, inlet: 0,
-      ripe: routes[which].gathers ? 3 : 0, planted: 0, pack: 0, atDepot: false, last: ""
-    };
-    if (which === "ore") {
-      if (["away", "full", "low"].includes(sample)) { state.sealed = state.mine; state.mine = 0; }
-      if (["away", "unsealed"].includes(sample)) state.mineLoaded = false;
-      if (sample === "low") state.energy = 5;
-    } else if (sample !== "normal") {
-      state.ripe = 0; state.planted = 3;
-      if (which === "remote" && (sample === "away" || sample === "full")) {
-        state.sealed = 6; state.atDepot = true;
-        state.mineLoaded = sample !== "away";
-      } else {
-        state.pack = 6; state.road = sample !== "roadblock";
-      }
-    }
-    return state;
+    sites[key]={...raw,entries,blocks,cells};
   }
-  let route = "remote", device = "array";
-  const orders = Object.fromEntries(Object.keys(routes).map(id => [id,fresh(id)]));
-  let running = false, runTimer = 0, frame = 0, motion = null;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const unitCost = state => Math.ceil(state.distance / 128);
-  function wait(text) { return { kind: "wait", label: "等待", text }; }
-  function action(id, n, label, text) { return { kind: "action", id, n, label, text }; }
-  function nextAction(s, which) {
-    const ore = which === "ore", remoteGarden = which === "remote";
-    const {item,inlet,ships,gathers} = routes[which];
-    const available = Math.min(capacity, Math.max(0, s.stock - s.reserve), Math.max(0, s.target - s.inlet));
-    if (available > 0 && s.homeLoaded)
-      return action(ore ? "orePipe" : "herbPipe", available, "管道补货", "铜管可从仓中取出 " + available + " 份" + item + "送入" + inlet + "。");
-    if (ships && s.sealed > 0) {
-      if (!s.homeLoaded) return wait("洞府收阵所在区块已卸载，托运匣保留货物和阵能。");
-      if (s.occupied || s.stock >= capacity) return wait("收阵的收货位已满。腾出位置后才交货，本次没有扣除阵能。");
-      const n = Math.min(s.sealed, capacity - s.stock, Math.floor(s.energy / unitCost(s)), capacity);
-      if (!n) return wait("发阵余能不足以再送一件。回到已加载的发阵投入一枚下品灵石即可续运。");
-      return action("send", n, "跨区传物", "这批可以送达 " + n + " 份" + item + "，签收时结算 " + n * unitCost(s) + " 点阵能。");
-    }
-    if (ore && s.mine > 0) {
-      if (!s.mineLoaded) return wait("粗铁还在矿仓。矿区重新加载后，矿口的短管才能把它交给发阵。");
-      const n = Math.min(capacity - s.sealed, s.mine);
-      return action("load", n, "装入托运匣", "矿口有 " + n + " 份粗铁待装。短管将把这些实物交给发阵。");
-    }
-    if (gathers && (s.ripe || s.pack)) {
-      if (!(remoteGarden ? s.mineLoaded : s.homeLoaded)) return wait("药圃所在区块已卸载，傀儡保留差事和背篓里的药。");
-      if (s.pack) {
-        if (!s.road) return wait("通往交货处的路被挡住了。傀儡背着 " + s.pack + " 份聚灵叶等候通路。");
-        const room = remoteGarden ? capacity - s.sealed : s.occupied ? 0 : capacity - s.stock;
-        if (room <= 0) return wait("交货处已满，" + s.pack + " 份聚灵叶仍在傀儡背篓里。");
-        const n = Math.min(s.pack, room);
-        return action("walk", n, "步行交货", "傀儡将沿石径把 " + n + " 份聚灵叶" + (remoteGarden ? "送到矿场发阵托运。" : "送进药箱。"));
-      }
-      const plants = Math.min(s.ripe, Math.floor((capacity - s.pack) / 2));
-      return action("harvest", plants, "采药补种", "药圃有 " + plants + " 株成熟聚灵叶。傀儡会在每株原处留一份药材补种。");
-    }
-    if (!s.homeLoaded && available) return wait("洞府区块已卸载，仓内物品等区块加载后再沿管道补货。");
-    return { kind: "done", label: "本批已交货", text: inlet + "已收到 " + s.inlet + " 份" + item + "，" +
-      (ships ? "货栈" : "药箱") + "留有 " + s.stock + " 份。" + (gathers ? "药圃已补种 " + s.planted + " 株。" : "") };
+  let siteKey="home", site=sites.home, plane="xz", selected=[8,2,6], routeId="all", zoom=false, yaw=.66;
+  let pickedPath=new Map(), gridLayout=null, isoFaces=[], animation=0;
+  const get=p=>site.entries.get(cellKey(p))??{t:p[1]===0?"floor":"air"};
+  const toWorld=p=>plus(site.origin,p);
+  function label(c){
+    if(c.name)return c.name;
+    if(c.t==="pipe" && c.links.length>=3) return (c.links.length===3?"三通":"多通")+"物品铜管";
+    if(c.t==="pipe" && c.links.length===2 && !same(plus(ds[c.links[0]],ds[c.links[1]]),[0,0,0])) return "转弯物品铜管";
+    return model.parts[c.t][0];
   }
-  function transfer(s, act, which) {
-    const n = act.n;
-    switch (act.id) {
-      case "load":
-        s.mine -= n; s.sealed += n;
-        return "矿口短管已将 " + n + " 份粗铁封入托运匣。";
-      case "send":
-        s.sealed -= n; s.stock += n; s.energy -= n * unitCost(s);
-        return "收阵签收了 " + n + " 份" + routes[which].item + "，发阵扣除 " + n * unitCost(s) + " 点阵能。";
-      case "harvest":
-        s.ripe -= n; s.planted += n; s.pack += n * 2; s.atDepot = false;
-        return "收得 " + n * 3 + " 份聚灵叶，其中 " + n + " 份已种回原地，背篓装了 " + n * 2 + " 份。";
-      case "walk":
-        s.pack -= n; s.atDepot = true;
-        if (which === "remote") {
-          s.sealed += n; return "傀儡已将 " + n + " 份聚灵叶交给矿场发阵，封入托运匣。";
-        }
-        s.stock += n;
-        return "傀儡已把 " + n + " 份聚灵叶放进药箱。";
-      default:
-        s.stock -= n; s.inlet += n;
-        return "铜管已将 " + n + " 份" + (act.id === "orePipe" ? "粗铁送入高炉。" : "聚灵叶送入进药口。");
-    }
+  function updatePath(){
+    const path=routeId==="all"?[]:routeId==="walk"?site.walk:site.routes[Number(routeId)].path;
+    pickedPath=new Map(path.map((p,i)=>[cellKey(p),i])); return path;
   }
-  function stop() {
-    running = false; clearTimeout(runTimer);
+  function options(node,pairs,value){
+    node.replaceChildren(...pairs.map(([id,name])=>new Option(name,String(id))));node.value=String(value);
   }
-  function cancelMotion() {
-    cancelAnimationFrame(frame); frame = 0; motion = null;
-  }
-  function advance() {
-    const s = orders[route], act = nextAction(s, route);
-    if (act.kind !== "action") { stop(); render(); return; }
-    cancelMotion();
-    s.last = transfer(s, act, route);
-    if (!reduced.matches) motion = { id: act.id, pack: act.id === "walk" ? act.n : s.pack, started: performance.now(), duration: act.id === "walk" ? 1150 : 860 };
-    const pending = nextAction(s, route).kind === "action";
-    if (!pending) stop();
-    render();
-    if (running) runTimer = setTimeout(advance, reduced.matches ? 550 : 1440);
-  }
-  function setRoute(which) {
-    stop(); cancelMotion(); route = which; device = which === "herb" ? "golem" : "array";
+  function setSite(key){
+    siteKey=key;site=sites[key];plane="xz";routeId="all";yaw=.66;
+    selected=key==="home"?[8,2,6]:[8,1,4];$("cut").value="all";
+    options($("route"),[["all","全部本地管道"],...site.routes.map((r,i)=>[i,r.name]),["walk","傀儡田埂与交货位"]],routeId);
+    axes.forEach((a,i)=>options($("p"+a.toLowerCase()),Array.from({length:site.size[i]},(_,n)=>[n,n]),selected[i]));
     render();
   }
-  function reset(sample) {
-    stop(); cancelMotion(); orders[route] = fresh(route, sample); render();
+  function selectAt(p,scroll=false){
+    if(p.some((v,i)=>v<0 || v>=site.size[i]))return;
+    selected=p.slice();render();
+    if(scroll && zoom && gridLayout){
+      const {left,unit}=gridLayout, f=$("plan-frame"), cx=left+(selected[views[plane].col]+.5)*unit;
+      if(cx<f.scrollLeft+unit || cx>f.scrollLeft+f.clientWidth-unit) f.scrollLeft=Math.max(0,cx-f.clientWidth*.5);
+    }
   }
-  function setField(field, value) {
-    stop(); cancelMotion(); orders[route][field] = value; orders[route].last = ""; render();
+  function syncSlice(){
+    const a=views[plane].slice, k=selected[a];
+    options($("slice"),Array.from({length:site.size[a]},(_,i)=>[i,axes[a]+" = "+i+(a===1?"　"+layerNames[siteKey][i]:"")]),k);
+    $("prev").disabled=k===0;$("next").disabled=k===site.size[a]-1;
+    $("slice-name").textContent=a===1?"图层":"剖位";
   }
-  function render() {
-    const s = orders[route], ore = route === "ore", next = nextAction(s, route);
-    all("button[data-route]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.route === route)));
-    byId("manifest-name").textContent = routes[route].title;
-    byId("scene").setAttribute("aria-label",routes[route].map);
-    byId("notice").dataset.kind = next.kind;
-    byId("status").textContent = next.kind === "action" && s.last ? "已执行" : next.label;
-    byId("message").textContent = next.kind === "action" ? (s.last || next.text) : next.text;
-    byId("run").textContent = running ? "暂停演示" : "运行这批货";
-    byId("run").disabled = next.kind !== "action" && !running;
-    byId("step").disabled = running || next.kind !== "action";
-    const entries = route === "remote" ? [["成熟药株",s.ripe,"株"],["傀儡背篓",s.pack,"份"],["托运匣",s.sealed,"份"],["洞府收阵",s.stock,"份"],["丹炉药槽",s.inlet,"份"],["发阵余能",s.energy,"点"]]
-      : ore ? [["矿仓",s.mine,"份"],["托运匣",s.sealed,"份"],["洞府收阵",s.stock,"份"],["高炉原料",s.inlet,"份"],["发阵余能",s.energy,"点"]]
-      : [["成熟药株",s.ripe,"株"],["已补种",s.planted,"株"],["傀儡背篓",s.pack,"份"],["药箱",s.stock,"份"],["丹炉药槽",s.inlet,"份"]];
-    byId("ledger").style.setProperty("--metrics",entries.length);
-    byId("ledger").replaceChildren(...entries.map(([name,n,unit]) => {
-      const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"), small = document.createElement("small");
-      dt.textContent = name; small.textContent = unit; dd.append(String(n), small); div.append(dt, dd); return div;
+  function inspect(){
+    const c=get(selected), group=model.parts[c.t][2], world=toWorld(selected);
+    $("position").textContent=coord(selected);$("cell-name").textContent=label(c);
+    let details=c.note??"";
+    if(isPipe(c)){
+      details="接通"+c.links.map(d=>fullDir[d]).join("、")+"面。";
+      if(c.machine){
+        details+=(c.t==="take"?"从":"向")+coord(c.machine)+" "+label(get(c.machine))+"的"+fullDir[c.machineSide]+"面"+(c.t==="take"?"取货。":"送料。");
+      } else details+="这一格属于"+c.net+"。";
+    } else if(c.t==="air")details="本格为空气，可以从相邻格核对设备边界。";
+    else if(c.t==="floor")details="石砖铺在本格，设备或通道位于地基上方。";
+    else if(c.t==="soil")details="本格放灵土，正上方一格种聚灵叶或凝露花。";
+    else if(c.face)details+=(details?" ":"")+"正面朝"+fullDir[c.face]+"。";
+    if(!details)details=({array:"按阵台逐格放置此构件。",alchemy:"这是青铜丹炉三层结构中的一格。",mine:"本格的位置取自采掘站结构定义。",farm:"药株占一格，下方为灵土。",base:"这一格承托上方铜管。"}[group]??"按坐标放置。");
+    const reference=model.parts[c.t][3]||"拟新增物流构件";
+    $("cell-info").textContent=details;
+    $("cell-extra").textContent="示例世界坐标 "+coord(world)+"　·　"+reference;
+    axes.forEach((a,i)=>{ $("p"+a.toLowerCase()).value=String(selected[i]); });
+  }
+  function routeInfo(path){
+    const allPipes=site.blocks.filter(({c})=>isPipe(c)).length;
+    let title, desc, summary;
+    if(routeId==="walk"){
+      title="傀儡从田埂走到药桶";
+      desc="傀儡沿 "+site.walk.length+" 格连续田埂往返，脚部和头部各留一格空气。选田埂格可看站位。傀儡在 "+coord(site.walk.at(-1))+" 向相邻的田边药桶交货，铜管接手后续运输。";
+      summary="逐格查看田埂"; $("route-size").textContent="1 格宽 × 2 格净高";
+    } else if(routeId==="all"){
+      title=siteKey==="home"?"工坊的供料与回收":"矿场的近距离装运";
+      desc=siteKey==="home"?"主管把粗铁送到高炉顶面，木炭送到高炉东面。药材从丹炉西口进，下品灵石从南口进。铁锭和成丹各走一条独立的回收管。":"出矿口和田边药桶各接一根铜管，两路在 (8, 1, 4) 合流，再从西面进入发阵托运匣。傀儡只走药畦到药桶的田埂。";
+      summary=""; $("route-size").textContent=allPipes+" 个管道占格，含接头";
+    } else{
+      const r=site.routes[Number(routeId)], src=path[0], dst=path.at(-1);
+      title=r.name; desc=r.goods+"从 "+coord(src)+" 的"+fullDir[get(path[1]).machineSide]+"面取出，经过 "+(path.length-2)+" 个连续管道格，从"+fullDir[get(path.at(-2)).machineSide]+"面进入 "+coord(dst)+"。";
+      summary="逐格查看这条管线";$("route-size").textContent=(path.length-2)+" 个管道格";
+    }
+    $("flow-title").textContent=title;$("flow-note").textContent=desc;$("steps-summary").textContent=summary;
+    $("steps-panel").hidden=routeId==="all";
+    $("stops").replaceChildren(...path.map((p,i)=>{
+      const b=document.createElement("button");b.type="button";b.textContent=(i+1)+" · "+coord(p);
+      b.setAttribute("aria-current",String(same(p,selected)));b.title=label(get(p));b.onclick=()=>selectAt(p,true);return b;
     }));
-    const field = byId("case");
-    if (field.dataset.optionsFor !== route) {
-      field.replaceChildren(...Object.entries(samples[route]).map(([v,t]) => new Option(t,v))); field.dataset.optionsFor = route;
+  }
+  function bill(){
+    const a=views[plane].slice, partial=$("scope").value==="slice", totals=new Map();
+    const included=site.cells.filter(({p})=>!partial || p[a]===selected[a]);
+    let air=0,free=0;
+    for(const {c} of included){
+      if(c.t==="air"){air++;continue;} if(c.t==="clear"){free++;continue;}
+      totals.set(c.t,(totals.get(c.t)??0)+1);
     }
-    field.value = s.sample;
-    byId("array-settings").hidden = !routes[route].ships; byId("golem-settings").hidden = ore; byId("garden-toggle").hidden = route !== "herb";
-    byId("mine-loaded").checked = s.mineLoaded; byId("home-loaded").checked = s.homeLoaded;
-    byId("garden-loaded").checked = s.homeLoaded; byId("road").checked = s.road; byId("occupied").checked = s.occupied;
-    byId("fuel").disabled = !s.mineLoaded; byId("distance").value = s.distance; byId("reserve").value = s.reserve; byId("target").value = s.target;
-    byId("condition-note").textContent = routes[route].ships ? "每枚下品灵石可补 " + energyPerStone + " 点阵能。相距 " + s.distance + " 格时，每实际送达一件耗 " + unitCost(s) + " 点。"
-      : "这批药每株收三份，其中一份就地补种。货到药箱后，铜管会按留存量和炉口缺额送料。";
-    showDevice(); draw();
+    $("bill").replaceChildren(...[...totals].sort((a,b)=>b[1]-a[1]).map(([t,count])=>{
+      const div=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");
+      dt.textContent=model.parts[t][0];dd.textContent=count;div.append(dt,dd);return div;
+    }));
+    $("volumes").textContent="共 "+included.length+" 格，实体方块 "+(included.length-air-free)+" 格，须留空 "+free+" 格，其余空气 "+air+" 格。天然矿眼按原地保留计数。";
   }
-  function showDevice() {
-    const spec = devices[device];
-    all("button[data-device]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.device === device)));
-    if (byId("spec").dataset.shown !== device) {
-      const terms = spec.rows.flatMap(([term, description]) => {
-        const dt = document.createElement("dt"), dd = document.createElement("dd");
-        dt.textContent = term; dd.textContent = description; return [dt,dd];
-      });
-      byId("spec").replaceChildren(...terms); byId("spec").dataset.shown = device;
-      byId("model-label").textContent = spec.caption; byId("model").setAttribute("aria-label", spec.caption);
+  function notes(){
+    const lines=siteKey==="home"?[
+      "先铺 Y=0 的石砖与三格灵土。Y=1 放收阵底座、田边药桶、燃料桶和两条回收管，给田埂留出两格净高。",
+      "在 Y=2 接通东西向铜管主管。高炉上方的粗铁支管在 Y=3 折回炉顶，木炭从东面进，铁锭由底面抽走。接头的样品分别设为粗铁、木炭和铁锭。",
+      "青铜炉心朝北，西面进药，南面收下品灵石，东侧底层出丹。中层中央留空，丹炉由玩家在炉心选方并授权。"
+    ]:[
+      "找到天然铁矿眼，用它对齐本图的 (3, 0, 4)。矿站构件放在同一区块，控制器、出矿口、采掘头和横梁朝北。",
+      "出矿口北侧设抽取接头，先在 Y=2 向东铺，再落到 Y=1，与药桶支管在同一层合流。发阵的货物接口朝西。",
+      "在三格灵土中种药，旁边用火把照明。傀儡只采成熟药株，逐株留一份补种，余药在田边交桶。"
+    ];
+    lines.push("本地原点 (0, 0, 0) 对应示例世界 "+coord(site.origin)+"。X 向东，Y 向上，Z 向南。每个抽取或投入接头单独占一格，投入端设置物品过滤和备货数量。物流构件、阵台与傀儡为草案，矿站与丹炉采用当前游戏结构。");
+    $("building-notes").replaceChildren(...lines.map(line=>{const p=document.createElement("p");p.textContent=line;return p;}));
+  }
+  function csv(){
+    const header=["本地X","本地Y","本地Z","世界X","世界Y","世界Z","方块或净空","注册ID或设计状态","朝向","管道接面","所属管网","说明"];
+    const rows=site.cells.map(({p,c})=>[...p,...toWorld(p),label(c),model.parts[c.t][3]||"拟新增",fullDir[c.face]??"",
+      (c.links??[]).map(d=>fullDir[d]).join("、"),c.net??"",c.note??""]);
+    const quote=value=>'"'+String(value).replaceAll('"','""')+'"';
+    const content=[header,...rows].map(row=>row.map(quote).join(",")).join("\r\n");
+    download(new Blob(["\uFEFF",content],{type:"text/csv;charset=utf-8"}),site.name+"-逐格施工表.csv");
+  }
+  function download(blob,name){
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  function canvas2d(canvas,w,h){
+    const ratio=Math.min(2,window.devicePixelRatio||1);
+    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     }
-    drawModel();
+    const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);return ctx;
   }
-  all("button[data-route]").forEach(b => b.addEventListener("click", () => setRoute(b.dataset.route)));
-  all("button[data-device]").forEach(b => b.addEventListener("click", () => { device = b.dataset.device; showDevice(); }));
-  byId("case").addEventListener("change", e => reset(e.target.value));
-  byId("step").addEventListener("click", advance);
-  byId("run").addEventListener("click", () => { if (running) { stop(); render(); } else { running = true; advance(); } });
-  byId("reset").addEventListener("click", () => reset(orders[route].sample));
-  byId("fuel").addEventListener("click", () => { const s = orders[route]; if (routes[route].ships && s.mineLoaded) setField("energy", s.energy + energyPerStone); });
-  for (const [id, field] of Object.entries({ "mine-loaded":"mineLoaded", "home-loaded":"homeLoaded", "garden-loaded":"homeLoaded", road:"road", occupied:"occupied" }))
-    byId(id).addEventListener("change", e => setField(field, e.target.checked));
-  for (const field of ["distance","reserve","target"]) byId(field).addEventListener("change", e => setField(field, Number(e.target.value)));
-  // All scenery is built from the same small set of textured cuboids. Positions use X, Z, then height.
-  const materials = {
-    slate: ["#71858a","#4c6066","#394d55"], darkStone: ["#536368","#37494d","#2a3c41"],
-    chalk: ["#b8c0aa","#879685","#647d75"], stone: ["#929d95","#657672","#50645f"],
-    grass: ["#83935b","#64744c","#536540"], moss: ["#708951","#586d44","#435840"],
-    loam: ["#82684a","#64503d","#4b4134"], tilled: ["#795337","#5b3f2d","#473326"],
-    water: ["#63999a","#426f75","#355c62"], wood: ["#927050","#71533c","#553f32"],
-    board: ["#b69767","#95774f","#775b41"], crate: ["#c79b60","#996b43","#795638"],
-    bark: ["#80674c","#69503a","#4d3e31"], pine: ["#71845d","#506954","#3d584a"],
-    needle: ["#8e9c6b","#6c8463","#546f56"], jade: ["#b4f1ca","#71c6a5","#428f82"],
-    jadeDark: ["#5ca993","#408b7b","#326a62"], bronze: ["#cfad70","#a47c49","#80613d"],
-    copper: ["#dd9861","#b6754d","#8e573c"], band: ["#777f74","#58665e","#45534e"],
-    tile: ["#728b85","#526d69","#405956"], tileHi: ["#91a8a0","#688780","#4e7068"],
-    redwood: ["#986c48","#7e5038","#61422f"], light: ["#ffdf92","#e4a95b","#bd7748"],
-    fire: ["#ffcf7c","#f19549","#ce663e"], black: ["#3e4847","#253134","#1d282a"],
-    ore: ["#dbc6a5","#b9997e","#92725e"], leaf: ["#a4bc6d","#749750","#577547"],
-    bud: ["#f4c5b8","#d69c96","#b67c75"], cloth: ["#415a54","#364943","#293e37"]
-  };
-  function hash(a,b,c=0) {
-    let v = Math.imul(a | 0,73856093) ^ Math.imul(b | 0,19349663) ^ Math.imul(c | 0,83492791);
-    v = Math.imul(v ^ v >>> 16,0x45d9f3b); return ((v ^ v >>> 16) >>> 0) / 4294967296;
+  function line(ctx,a,b,stroke,width=1){
+    ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();
   }
-  function project(o,x,z,y) { return [o.x + (x-z)*o.k, o.y + (x+z)*o.k*.46 - y*o.k*1.13]; }
-  function path(ctx,pts,close=false) {
-    ctx.beginPath(); ctx.moveTo(...pts[0]); for (let i=1;i<pts.length;i++) ctx.lineTo(...pts[i]); if (close) ctx.closePath();
+  function caption(ctx,x,y,text,color,size,bold=false){
+    ctx.font=(bold?"650 ":"500 ")+size+'px "Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.fillText(text,x,y);
   }
-  function mixPoint(a,b,t) { return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
-  function face(ctx,v,color,seed,detail,grain) {
-    path(ctx,v,true); ctx.fillStyle=color; ctx.fill();
-    if (!detail) return;
-    ctx.strokeStyle="rgba(20,32,31,.23)"; ctx.lineWidth=.55; ctx.stroke();
-    function point(u,w) {
-      return [v[0][0]+u*(v[1][0]-v[0][0])+w*(v[3][0]-v[0][0]),v[0][1]+u*(v[1][1]-v[0][1])+w*(v[3][1]-v[0][1])];
-    }
-    const specks = grain==="wood" ? 5 : 4;
-    for(let i=0;i<specks;i++) {
-      const u=hash(seed,i,3)*.73+.04, w=hash(seed,i,4)*.78+.035;
-      const du=(grain==="wood"?.13:.065)+hash(seed,i,5)*.07, dw=grain==="wood"?.04:.09;
-      path(ctx,[point(u,w),point(u+du,w),point(u+du,w+dw),point(u,w+dw)],true);
-      ctx.fillStyle=i%2?"rgba(242,232,203,.15)":"rgba(17,29,28,.13)"; ctx.fill();
-    }
+  function partColor(c){
+    if(c.t==="input")return "#86b57f";if(c.t==="fuel")return "#76bed0";if(c.t==="output")return "#ceb68a";
+    if(c.t==="controller")return "#b7a67f";if(c.t==="core"||c.t==="focus"||c.t==="port")return "#82d1b7";
+    if(c.t==="leaf"||c.t==="flower")return c.t==="leaf"?"#89b96d":"#caaba7";
+    return colors[model.parts[c.t][2]]??"#6a8082";
   }
-  function mesh() {
-    const blocks=[];
-    return {blocks, box(x,z,y,w,d,h,mat,layer=1) { blocks.push({x,z,y,w,d,h,mat,layer}); }};
+  function pAt(col,row,v=views[plane],focus=selected){
+    const p=focus.slice();p[v.col]=col;p[v.row]=v.flip===1?row:site.size[v.row]-1-row;return p;
   }
-  function paint(ctx,o,m) {
-    function depth(b) { return b.x+b.z+(b.w+b.d)*.5+(b.y+b.h*.55)*.95; }
-    const blocks=[...m.blocks].sort((a,b)=>a.layer-b.layer || depth(a)-depth(b));
-    for(const b of blocks) {
-      const {x,z,y,w,d,h,mat}=b, colors=materials[mat];
-      const a=project(o,x,z,y+h), e=project(o,x+w,z,y+h), f=project(o,x+w,z+d,y+h), g=project(o,x,z+d,y+h);
-      const eb=project(o,x+w,z,y), fb=project(o,x+w,z+d,y), gb=project(o,x,z+d,y);
-      const texture=(w+d+h)*o.k>12, seed=Math.round((x*13+z*43+y*5+w)*31);
-      const grain=["wood","board","crate","bark","redwood"].includes(mat)?"wood":"stone";
-      face(ctx,[g,f,fb,gb],colors[1],seed+2,texture && h*o.k>2,grain);
-      face(ctx,[f,e,eb,fb],colors[2],seed+4,texture && h*o.k>2,grain);
-      face(ctx,[a,e,f,g],colors[0],seed,texture && w*d*o.k>5,grain);
-    }
-  }
-  function land(m,kind) {
-    const rocky=kind==="mine", farm=kind==="field";
-    for(let x=-3;x<=3;x++) for(let z=-2;z<=2;z++) {
-      if (Math.abs(x)===3 && Math.abs(z)===2 && (rocky || x*z>0)) continue;
-      const n=hash(x,z,kind.length), depth=.6+n*.52;
-      m.box(x-.5,z-.5,-depth,1,1,depth-.17,rocky?"darkStone":"loam",0);
-      const mat=rocky?(n>.64?"slate":n>.2?"stone":"moss") : farm?(n>.65?"grass":"moss"):(n>.64?"chalk":"stone");
-      m.box(x-.5,z-.5,-.17,1,1,.18,mat,0);
-    }
-  }
-  function conifer(m,x,z,y,s) {
-    const b=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*s,z+dz*s,y+dy*s,w*s,d*s,h*s,mat);
-    b(-.17,-.17,0,.34,.34,1.25,"bark");
-    b(-.71,-.58,.75,1.42,1.16,.48,"pine"); b(-.5,-.77,.84,1,1.54,.36,"pine");
-    b(-.52,-.52,1.18,1.04,1.04,.48,"needle"); b(-.35,-.35,1.63,.7,.7,.42,"pine");
-    b(-.18,-.18,2.01,.36,.36,.49,"needle");
-  }
-  function chest(m,x,z,y,s=1) {
-    const b=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*s,z+dz*s,y+dy*s,w*s,d*s,h*s,mat);
-    b(-.54,-.37,0,1.08,.74,.66,"crate"); b(-.56,-.39,.63,1.12,.78,.15,"board");
-    for(const dx of [-.4,.3]) b(dx,-.4,.02,.085,.8,.72,"band");
-    b(-.07,.374,.41,.15,.05,.22,"bronze");
-  }
-  function arrayModel(m,x,z,y,s=1) {
-    const b=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*s,z+dz*s,y+dy*s,w*s,d*s,h*s,mat);
-    b(-1,-1,0,2,2,.17,"darkStone"); b(-.89,-.89,.17,1.78,1.78,.13,"bronze");
-    b(-.82,-.82,.3,1.64,1.64,.09,"tile");
-    for(const i of [-.65,.65]) {
-      b(i-.035,-.64,.39,.07,1.28,.03,"jade"); b(-.64,i-.035,.39,1.28,.07,.03,"jade");
-      for(const j of [-.65,.65]) {
-        b(i-.15,j-.15,.4,.3,.3,.09,"bronze"); b(i-.1,j-.1,.49,.2,.2,.55,"jadeDark");
-        b(i-.15,j-.15,.96,.3,.3,.09,"bronze"); b(i-.105,j-.105,1.05,.21,.21,.16,"jade");
+  function markers(ctx,c,cx,cy,u,v,active){
+    const normal=c.links.filter(d=>ds[d][v.slice]!==0);
+    if(!normal.length)return;
+    const x=cx+u*.28, r=Math.max(2.4,u*.115);
+    normal.forEach((d,i)=>{
+      const y=cy-u*.28+i*(2*r+.8);
+      ctx.fillStyle="#142b30";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=active?"#d3f5f4":"#9fbfc1";ctx.lineWidth=1.05;ctx.stroke();
+      if(ds[d][v.slice]>0){
+        ctx.beginPath();ctx.arc(x,y,Math.max(.9,r*.34),0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();
+      }else{
+        const d=r*.52;line(ctx,[x-d,y-d],[x+d,y+d],ctx.strokeStyle,1);line(ctx,[x-d,y+d],[x+d,y-d],ctx.strokeStyle,1);
       }
-    }
-    b(-.35,-.35,.39,.7,.7,.19,"band"); b(-.29,-.29,.58,.58,.58,.24,"bronze");
-    b(-.22,-.22,.82,.44,.44,.28,"jadeDark"); b(-.15,-.15,1.1,.3,.3,.19,"jade");
-    b(-.32,.27,.56,.64,.06,.13,"wood"); b(-.08,.316,.58,.16,.035,.12,"light");
+    });
   }
-  function golemModel(m,x,z,y,s=1,walk=0,carrying=true) {
-    const u=s/13;
-    const b=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*u,z+dz*u,y+dy*u,w*u,d*u,h*u,mat);
-    const trim=(dx,dz,dy,w,d,h,mat)=>m.box(x+dx*u,z+dz*u,y+dy*u,w*u,d*u,h*u,mat,2);
-    for(const sign of [-1,1]) {
-      const dx=sign<0?-4:.25, stride=walk*sign*2;
-      b(dx,-1.7+stride,.3,3.75,3.7,10.6,"wood"); b(dx-.3,-1.9+stride,0,4.3,4.7,2.6,"band");
-      b(dx-.05,1.85+stride,6,3.9,.5,2.3,"bronze");
-      const arm=sign<0?-7.6:4.1;
-      b(arm,-1.7-stride*.48,12,3.45,3.65,10.7,"board");
-      b(arm-.25,-1.95-stride*.48,20.5,3.95,4.15,2.6,"bronze");
-      b(arm,-1.8-stride*.48,12,3.5,3.85,2.1,"band");
-    }
-    b(-4,-2,10.8,8,4.2,12,"wood"); b(-4.2,-2.1,12,8.4,4.5,1.65,"bronze");
-    b(-3.7,2.12,15.1,7.4,.6,6.1,"board");
-    for(const dx of [-2.8,2.15]) trim(dx,2.76,14.5,.65,.12,7.8,"cloth");
-    trim(-1.45,2.83,16.4,2.9,.22,3.45,"bronze"); trim(-.77,3.06,17.15,1.54,.1,1.65,"jadeDark");
-    trim(-.38,3.18,17.64,.75,.07,.67,"jade");
-    b(-4,-3.75,23,8,7.5,8,"board"); b(-4.24,-3.9,28.7,8.48,7.9,1.3,"bronze");
-    b(-3.2,3.76,25.6,6.4,.27,2.5,"black");
-    b(-2.55,4,26.2,1.6,.28,1.15,"jade"); b(1,4,26.2,1.6,.28,1.15,"jade");
-    b(-.72,3.9,24.7,1.45,.65,1.62,"wood"); b(-1.8,-1.1,31,3.6,2.2,.7,"band");
-    b(2.65,-5,12,4.8,4.3,7,"crate"); b(2.5,-5.12,18.1,5.1,4.55,1.05,"bronze");
-    for(const row of [13,15.2,17.35]) b(7.45,-4.95,row,.17,4.16,.38,"board");
-    if(carrying) { b(3.2,-4.3,19.1,2.6,2.55,1.6,"leaf"); b(4.8,-3.6,20.4,1.3,1.5,1.2,"jadeDark"); }
-  }
-  function tube(m,x,z,y,length,axis) {
-    const alongX=axis==="x", r=.16;
-    m.box(x-r,z-r,y,alongX?length+r*2:r*2,alongX?r*2:length+r*2,.32,"copper");
-    for(let i=0;i<=length+.01;i+=.72) m.box(x+(alongX?i:0)-.2,z+(alongX?0:i)-.2,y-.04,.4,.4,.4,"bronze");
-  }
-  function workshopPipe(m) {
-    tube(m,-1.25,0,.25,2.5,"x"); tube(m,0,0,.25,1.22,"z");
-    m.box(-.25,-.25,.18,.5,.5,.49,"band"); m.box(-.12,-.12,.67,.24,.24,.07,"jade");
-    for(const x of [-1.22,1.2]) m.box(x-.2,-.25,.15,.4,.5,.52,"band");
-  }
-  function mineZone(m) {
-    // The rocks form a cut face behind an open, timber-framed adit.
-    for(let x=-3;x<=1;x++) for(let z=-2;z<=0;z++) {
-      if(x===-3&&z===-2 || z===0&&x>-2) continue;
-      const h=.83+Math.round(hash(x,z,49)*3)*.38+(z===-2?.57:0);
-      m.box(x-.48,z-.48,.02,.97,.97,h,hash(x,z,40)>.48?"slate":"darkStone");
-      if(hash(x,z,9)>.46) m.box(x-.47,z-.46,h+.02,.94,.93,.1,"moss");
-      if(z===-1 || x===-3) {
-        m.box(x-.27,z+.48,h*.45,.23,.06,.19,"ore"); m.box(x+.04,z+.49,h*.55,.14,.04,.13,"bronze");
+  function paintPlan(canvas,width,v,focus,feature,highlight,enlarge,mark){
+    const rows=site.size[v.row],cols=site.size[v.col];
+    const w0=Math.max(180,width),fit=(w0-40)/cols;
+    const u=enlarge?Math.max(40,Math.min(54,fit*1.45)):Math.max(12,Math.min(43,fit));
+    const w=Math.max(w0,Math.ceil(40+u*cols)),h=Math.ceil(39+rows*u);
+    const left=(w-u*cols)/2+6,top=24;
+    canvas.style.width=w+"px";canvas.style.height=h+"px";
+    const ctx=canvas2d(canvas,w,h);ctx.fillStyle="#192e35";ctx.fillRect(0,0,w,h);
+    caption(ctx,left-15,12,axes[v.row]+"╲"+axes[v.col],"#a9c2c4",9);
+    for(let col=0;col<cols;col++)caption(ctx,left+(col+.5)*u,12,col,"#d5e4d9",Math.min(12,u*.66));
+    for(let row=0;row<rows;row++)caption(ctx,left-13,top+(row+.5)*u,v.flip===1?row:rows-1-row,"#d5e4d9",Math.min(12,u*.66));
+    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+      const p=pAt(col,row,v,focus),key=cellKey(p),c=get(p),x=left+col*u,y=top+row*u,cx=x+u/2,cy=y+u/2;
+      const onPath=highlight.has(key), filtering=feature!=="all", isWalk=feature==="walk";
+      const aboveWalk=isWalk && site.walk.some(wp=>same(offsetUp(wp),p));
+      const emph=onPath||aboveWalk||(!filtering&&isPipe(c));
+      ctx.fillStyle=(row+col)%2===0?"#20373e":"#213941";ctx.fillRect(x+.4,y+.4,u-.8,u-.8);
+      if(c.t==="clear"){
+        ctx.fillStyle=onPath||aboveWalk?"#526444":"#29423f";ctx.fillRect(x+1,y+1,u-2,u-2);
+        ctx.strokeStyle=onPath||aboveWalk?"#e7c780":"#678f7f";ctx.lineWidth=.8;ctx.setLineDash([2,2]);ctx.strokeRect(x+2.5,y+2.5,u-5,u-5);ctx.setLineDash([]);
+        caption(ctx,cx,cy,onPath?"路":"·",onPath?"#f3dfac":"#a0baaa",Math.max(9,u*.44),onPath);
+      }else if(c.t!=="air"&&!isPipe(c)){
+        ctx.globalAlpha=filtering&&!onPath?.53:1;ctx.fillStyle=partColor(c);ctx.fillRect(x+1.3,y+1.3,u-2.6,u-2.6);
+        if(c.t!=="floor")caption(ctx,cx,cy,model.parts[c.t][1],"#132b2d",Math.max(9,Math.min(16,u*.54)),true);
+        if(c.face && ds[c.face][v.slice]===0 && u>=22){
+          const delta=ds[c.face],dx=delta[v.col],dy=delta[v.row]*v.flip;
+          const tip=[cx+dx*u*.43,cy+dy*u*.43],base=[cx+dx*u*.31,cy+dy*u*.31];
+          ctx.fillStyle="#163b37";ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(base[0]+dy*2.4,base[1]-dx*2.4);ctx.lineTo(base[0]-dy*2.4,base[1]+dx*2.4);ctx.closePath();ctx.fill();
+        }
+        ctx.globalAlpha=1;
+      }else if(isPipe(c)){
+        const copper=emph?"#e7a36c":"#826c5b", shine=emph?"#ffe0a9":"#998570";
+        if(onPath){ctx.fillStyle="#4c4231";ctx.fillRect(x+1,y+1,u-2,u-2);}
+        for(const d of c.links){
+          const dv=ds[d],dx=dv[v.col]*u*.5,dy=dv[v.row]*v.flip*u*.5;
+          if(!dx&&!dy)continue;
+          line(ctx,[cx,cy],[cx+dx,cy+dy],copper,Math.max(3,u*.20));
+          line(ctx,[cx,cy-.5],[cx+dx,cy+dy-.5],shine,Math.max(.8,u*.047));
+          const px=cx+dx*.8,py=cy+dy*.8,ss=u*.122;
+          line(ctx,[px-(dy?ss:0),py-(dx?ss:0)],[px+(dy?ss:0),py+(dx?ss:0)],emph?"#b7986d":"#756653",Math.max(1,u*.062));
+        }
+        const r=c.t==="pipe"?Math.max(2.4,u*.14):Math.max(5,u*.28);
+        ctx.fillStyle=c.t==="pipe"?copper:c.t==="take"?"#e9bb86":"#abd2ae";ctx.fillRect(cx-r,cy-r,2*r,2*r);
+        if(c.t!=="pipe")caption(ctx,cx,cy,model.parts[c.t][1],"#203232",Math.max(9,Math.min(14,u*.41)),true);
+        markers(ctx,c,cx,cy,u,v,emph);
       }
-    }
-    conifer(m,-2.1,-1.75,2.06,.72);
-    m.box(-1.62,-.8,.03,1.81,.21,1.84,"black");
-    for(const x of [-1.7,.09]) {
-      m.box(x,-.49,.02,.32,.56,1.95,"wood"); m.box(x-.03,-.52,.25,.38,.63,.17,"band");
-    }
-    m.box(-1.83,-.58,1.89,2.41,.68,.37,"board");
-    for(const x of [-1.32,-.38]) m.box(x,-.45,.05,.10,1.96,.1,"band");
-    for(const z of [.10,.62,1.16]) m.box(-1.46,z,.03,1.45,.14,.09,"wood");
-    m.box(-.3,-.02,1.47,.22,.22,.35,"light"); chest(m,-.37,1.3,.04,.82);
-    tube(m,.16,.99,.18,1.95,"x"); arrayModel(m,2.18,-.20,.02,.9);
-  }
-  function depotZone(m) {
-    m.box(-1.38,-1.65,.03,3.84,2.27,.27,"chalk");
-    for(const x of [-1.23,2.15]) for(const z of [-1.49,.31]) {
-      m.box(x,z,.3,.24,.24,1.9,"redwood"); m.box(x-.055,z-.055,.29,.35,.35,.17,"stone");
-    }
-    m.box(-1.24,-1.45,.37,3.61,.16,1.52,"wood");
-    for(const x of [-.88,-.19,.5,1.19,1.87]) m.box(x,-1.36,.42,.10,.10,1.5,"board");
-    m.box(-1.39,.25,1.88,3.97,.36,.24,"redwood");
-    m.box(-1.65,-1.96,2.12,4.42,2.75,.19,"tile");
-    for(let i=0;i<3;i++) m.box(-1.56+i*.06,-1.76+i*.33,2.29+i*.16,4.25-i*.12,2.34-i*.66,.16,"tileHi");
-    m.box(-1.62,-.80,2.76,4.35,.30,.19,"tile");
-    for(const x of [-1.72,2.58]) for(const z of [-1.91,.56]) m.box(x,z,2.29,.25,.31,.21,"tileHi");
-    chest(m,.0,.26,.31,.97); chest(m,1.36,.33,.31,.95);
-    m.box(1.99,.49,1.32,.23,.26,.48,"light"); m.box(1.96,.47,1.79,.29,.31,.08,"band");
-    arrayModel(m,-2.13,.97,.02,.88); tube(m,1.33,1.15,.13,1.51,"x");
-  }
-  function herbPlant(m,x,z,ripe,index) {
-    m.box(x-.05,z-.05,.14,.1,.1,ripe?.58:.21,"jadeDark");
-    if(ripe) {
-      m.box(x-.26,z-.09,.32,.25,.15,.10,"leaf"); m.box(x+.04,z-.04,.44,.25,.15,.11,"leaf");
-      m.box(x-.11,z-.15,.55,.19,.19,.14,"jadeDark"); m.box(x-.07,z-.105,.69,.16,.16,.11,index%3===0?"bud":"leaf");
-    } else { m.box(x-.16,z-.08,.25,.17,.13,.10,"leaf"); m.box(x+.01,z-.02,.28,.14,.12,.08,"jadeDark"); }
-  }
-  function fieldZone(m,ripe) {
-    for(let row=0;row<3;row++) {
-      const z=-1.36+row*.83;
-      m.box(-2.75,z,.02,3.86,.64,.14,"tilled");
-      for(let i=0;i<5;i++) herbPlant(m,-2.42+i*.69,z+.29,ripe && i===row+1,i+row);
-    }
-    m.box(-2.9,1.06,.035,4.35,.40,.04,"water"); m.box(-2.9,1.5,.04,4.55,.13,.16,"board");
-    for(const x of [-2.86,-.94,1.13]) m.box(x,-1.88,.01,.16,.16,.74,"wood");
-    m.box(-2.84,-1.87,.48,4.13,.12,.11,"board");
-    m.box(2.12,-1.4,.02,.14,.17,1.16,"wood"); m.box(1.84,-1.4,.83,.72,.14,.42,"board");
-    m.box(2.02,-1.24,.95,.35,.04,.09,"jadeDark");
-    conifer(m,2.18,-1.89,.03,.67);
-  }
-  function worksZone(m) {
-    // A square blast furnace and a wide stepped bronze alchemy vessel sit on separate inputs.
-    m.box(-2.06,-1.14,.02,1.68,1.52,.23,"darkStone");
-    m.box(-1.96,-1.04,.25,1.5,1.34,1.55,"slate");
-    m.box(-2.02,-1.12,1.74,1.61,1.48,.19,"band");
-    m.box(-1.76,-.95,1.9,.72,.72,1.13,"darkStone"); m.box(-1.84,-1.03,2.93,.9,.9,.19,"slate");
-    m.box(-1.67,.30,.4,.9,.09,.7,"black"); m.box(-1.57,.397,.41,.67,.05,.22,"fire");
-    for(const x of [-1.52,-1.22,-.92]) m.box(x,.43,.47,.07,.09,.46,"band");
-    for(const x of [.7,1.83]) for(const z of [-.49,.49]) m.box(x,z,.02,.26,.3,.54,"bronze");
-    m.box(.52,-.62,.43,1.85,1.5,.43,"band"); m.box(.29,-.83,.79,2.25,1.88,.7,"copper");
-    m.box(.23,-.88,1.17,2.36,1.99,.15,"bronze"); m.box(.41,-.71,1.49,2.02,1.67,.17,"jadeDark");
-    m.box(.65,-.56,1.66,1.55,1.31,.18,"tileHi"); m.box(.89,-.37,1.84,1.10,.94,.15,"jadeDark");
-    m.box(1.29,-.05,1.99,.30,.30,.29,"bronze"); m.box(1.01,.72,.54,.71,.1,.35,"black");
-    m.box(1.13,.83,.55,.45,.05,.17,"light");
-    tube(m,-1.18,1.35,.14,2.82,"x"); m.box(-1.34,1.14,.06,.35,.42,.50,"band");
-    chest(m,2.25,1.52,.02,.65);
-  }
-  function layout(w,h) {
-    const compact=w<=540;
-    const k=compact ? Math.min(w/31.8,12.8) : Math.min(w/44.5,h/20.9);
-    const at=(x,y,scale=1)=>({x:w*x,y:h*y,k:k*scale});
-    const mine=at(compact?.228:.218,compact?.30:.323), home=at(compact?.743:.726,compact?.30:.328);
-    const field=at(compact?.243:.260,compact?.767:.788), works=at(compact?.748:.76,compact?.756:.789);
-    const emitter=project(mine,2.18,-.2,1.15), receiver=project(home,-2.13,.97,1.15);
-    const walkingStart=project(field,1.82,.24,.06), walkingEnd=project(home,.44,1.78,.06);
-    const crossingX=w*(compact?.47:.49);
-    const sendSide=project(mine,2.5,1.37,.04);
-    const walk=route==="remote" ?
-      [walkingStart,[field.x+3.4*k,field.y-.65*k],[mine.x+4.63*k,field.y-2.1*k],
-        [mine.x+4.63*k,mine.y+3.22*k],sendSide] :
-      [walkingStart,[crossingX,field.y-k*.72],[crossingX+k*.90,field.y-k*2.05],
-        [crossingX+k*.90,home.y+k*3.35],[walkingEnd[0]-k*1.55,walkingEnd[1]+k*.85],walkingEnd];
-    const dx=receiver[0]-emitter[0], sky=Math.min(receiver[1],emitter[1])-k*(compact?3.7:3.25);
-    const wireless=[];
-    for(let i=0;i<=48;i++) {
-      const t=i/48, a=1-t;
-      wireless.push([a*a*a*emitter[0]+3*a*a*t*(emitter[0]+dx*.2)+3*a*t*t*(receiver[0]-dx*.24)+t*t*t*receiver[0],
-        a*a*a*emitter[1]+3*a*a*t*sky+3*a*t*t*sky+t*t*t*receiver[1]]);
-    }
-    const pipeStart=project(home,2.84,1.15,.28), endOre=project(works,-.76,-.19,1.9), endHerb=project(works,.38,.57,1.02);
-    const spineX=Math.min(w-k*1.2,Math.max(pipeStart[0],works.x+3.55*k));
-    const junction=[spineX,works.y-k*4.15];
-    const spine=[pipeStart,[spineX,pipeStart[1]+(spineX-pipeStart[0])*.46],junction];
-    const orePipe=[...spine,[endOre[0]+k*.87,junction[1]+(spineX-endOre[0]-.87*k)*.36],endOre];
-    const herbPipe=[...spine,[spineX+k*.40,junction[1]+k*.23],[spineX+k*.40,works.y-k*1.02],endHerb];
-    const minePipe=[project(mine,-.3,1.30,.32),project(mine,.20,1.02,.32),project(mine,2.16,1.02,.32),emitter];
-    return {w,h,k,mine,home,field,works,compact,wireless,walk,orePipe,herbPipe,minePipe,junction};
-  }
-  function line(ctx,pts,color,width,dash=[]) {
-    ctx.save(); ctx.lineWidth=width; ctx.strokeStyle=color; ctx.lineJoin="round"; ctx.lineCap="round"; ctx.setLineDash(dash);
-    path(ctx,pts); ctx.stroke(); ctx.restore();
-  }
-  function atDistance(pts,fraction) {
-    const lengths=pts.slice(1).map(([x,y],i)=>Math.hypot(x-pts[i][0],y-pts[i][1]));
-    let left=lengths.reduce((n,v)=>n+v,0)*Math.max(0,Math.min(1,fraction));
-    for(let i=0;i<lengths.length;i++) {
-      if(left<=lengths[i]) return mixPoint(pts[i],pts[i+1],lengths[i]?left/lengths[i]:0);
-      left-=lengths[i];
-    }
-    return pts[pts.length-1];
-  }
-  function metalPipe(ctx,pts,k) {
-    const r=Math.max(3,k*.33);
-    line(ctx,pts,"#26352f",r+2.6); line(ctx,pts,"#9e6547",r+.5);
-    line(ctx,pts.map(([x,y])=>[x-.45,y-r*.16]),"#e5ab77",r*.42);
-    for(let i=1;i<pts.length;i++) {
-      const a=pts[i-1], b=pts[i], dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy);
-      if(!len) continue;
-      const px=-dy/len, py=dx/len, count=Math.round(len/(k*1.5));
-      for(let c=0;c<count;c++) {
-        const [x,y]=mixPoint(a,b,(c+.55)/count);
-        line(ctx,[[x-px*r*.58,y-py*r*.58],[x+px*r*.58,y+py*r*.58]],"#695848",2.9);
-        line(ctx,[[x-px*r*.5-.5,y-py*r*.5-.5],[x+px*r*.49-.5,y+py*r*.49-.5]],"#d7b57b",1.1);
-      }
-    }
-  }
-  function background(ctx,w,h) {
-    const grad=ctx.createLinearGradient(0,0,w*.55,h);
-    grad.addColorStop(0,"#203e40"); grad.addColorStop(.55,"#1a3336"); grad.addColorStop(1,"#233b38");
-    ctx.fillStyle=grad; ctx.fillRect(0,0,w,h);
-    const unit=w>540?28:21, rise=unit*.46;
-    for(let i=-Math.ceil(h/rise);i<w/unit+Math.ceil(h/rise);i++) {
-      line(ctx,[[i*unit,0],[i*unit+h/.46,h]],"rgba(190,219,196,.055)",.75);
-      line(ctx,[[i*unit,0],[i*unit-h/.46,h]],"rgba(190,219,196,.055)",.75);
-    }
-    // Linear contour marks give the remote quarry its own topographic context.
-    for(let j=0;j<6;j++) {
-      const pts=[];
-      for(let i=0;i<=25;i++) {
-        const x=(i/25*.52-.09)*w, y=h*(.053+.035*j)+Math.sin(i*.39+j*.17)*h*.025+Math.cos(i*.79)*h*.008;
-        pts.push([x,y]);
-      }
-      line(ctx,pts,"rgba(184,204,165,.075)",.8);
-    }
-  }
-  function textTag(ctx,x,y,text,small=false) {
-    const size=small?11:13;
-    ctx.save(); ctx.font=(small?"500 ":"600 ")+size+'px "Noto Sans CJK SC","Microsoft YaHei",sans-serif';
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    const bw=ctx.measureText(text).width+14, bh=small?17:21;
-    ctx.fillStyle=small?"rgba(23,48,49,.94)":"rgba(18,40,41,.90)";
-    ctx.fillRect(Math.round(x-bw/2),Math.round(y-bh/2),Math.ceil(bw),bh);
-    ctx.fillStyle=small?"#b0e7d7":"#f2eddc"; ctx.fillText(text,x,y+.3); ctx.restore();
-  }
-  function island(ctx,o,kind,ripe) {
-    ctx.save(); ctx.fillStyle="rgba(8,21,22,.25)"; ctx.beginPath(); ctx.ellipse(o.x,o.y+o.k*1.5,o.k*4.65,o.k*1.9,0,0,Math.PI*2); ctx.fill(); ctx.restore();
-    const m=mesh(); land(m,kind);
-    if(kind==="mine") mineZone(m); else if(kind==="home") depotZone(m);
-    else if(kind==="field") fieldZone(m,ripe); else worksZone(m);
-    paint(ctx,o,m);
-  }
-  function fit(canvas) {
-    const rect=canvas.getBoundingClientRect(), w=Math.max(1,Math.round(rect.width)), h=Math.max(1,Math.round(rect.height));
-    const ratio=Math.min(window.devicePixelRatio||1,2);
-    if(canvas.width!==Math.round(w*ratio) || canvas.height!==Math.round(h*ratio)) {
-      canvas.width=Math.round(w*ratio); canvas.height=Math.round(h*ratio);
-    }
-    const ctx=canvas.getContext("2d"); ctx.setTransform(ratio,0,0,ratio,0,0);
-    return {ctx,w,h,ratio};
-  }
-  function renderBase(ctx,g) {
-    const {w,h,k,field,home,mine,works}=g;
-    background(ctx,w,h);
-    const herb=routes[route].gathers;
-    line(ctx,g.walk,"#1d302d",k*.65+.8); line(ctx,g.walk,"#586355",k*.57);
-    line(ctx,g.walk,herb?"#f3cf7e":"#baaa76",2.1,[1,5]);
-    line(ctx,g.wireless,"rgba(6,24,23,.48)",4); line(ctx,g.wireless,routes[route].ships?"#91e5cf":"#6fa99c",2.1,[7,5]);
-    metalPipe(ctx,g.herbPipe,k); metalPipe(ctx,g.orePipe,k);
-    for(const [kind,o] of [["mine",mine],["home",home],["field",field],["works",works]])
-      island(ctx,o,kind,orders[route==="remote"?"remote":"herb"].ripe>0);
-    const titleOffset=k*3.18+9;
-    for(const [o,txt] of [[mine,"矿场发阵"],[home,"洞府货栈"],[field,route==="remote"?"矿区药圃":"洞府药圃"],[works,"高炉与丹房"]])
-      textTag(ctx,o.x,o.y+titleOffset,txt);
-    const [wx,wy]=atDistance(g.wireless,.50); textTag(ctx,wx,wy-12,orders[routes[route].ships?route:"ore"].distance+" 格",true);
-  }
-  let baseCanvas=null, baseKey="";
-  function packSprite(ctx,p,k,kind) {
-    const m=mesh();
-    if(kind==="herbPipe" || kind==="send" && routes[route].gathers) {
-      m.box(-.24,-.12,.20,.44,.24,.13,"leaf"); m.box(-.13,-.15,.28,.2,.19,.27,"jadeDark"); m.box(-.04,-.05,.54,.17,.18,.09,"leaf");
-    } else {
-      m.box(-.22,-.21,.16,.40,.42,.23,"ore"); m.box(-.12,-.12,.38,.25,.26,.13,"bronze");
-    }
-    paint(ctx,{x:p[0],y:p[1]+1,k:k*1.38},m);
-  }
-  function drawActor(ctx,p,k,stride,pack) {
-    ctx.save(); ctx.beginPath(); ctx.ellipse(p[0],p[1]+1,k*.51,k*.19,0,0,Math.PI*2); ctx.fillStyle="rgba(9,22,22,.42)"; ctx.fill(); ctx.restore();
-    const m=mesh(); golemModel(m,0,0,0,1.18,stride,pack>0); paint(ctx,{x:p[0],y:p[1],k},m);
-  }
-  function draw(timestamp=performance.now()) {
-    cancelAnimationFrame(frame); frame=0;
-    const canvas=byId("scene"), {ctx,w,h,ratio}=fit(canvas), g=layout(w,h);
-    const herb=orders[route==="remote"?"remote":"herb"];
-    const key=[w,h,ratio,route,herb.ripe,orders[routes[route].ships?route:"ore"].distance].join("/");
-    if(key!==baseKey) {
-      baseKey=key; baseCanvas=document.createElement("canvas"); baseCanvas.width=canvas.width; baseCanvas.height=canvas.height;
-      const bg=baseCanvas.getContext("2d"); bg.scale(ratio,ratio); renderBase(bg,g);
-    }
-    ctx.drawImage(baseCanvas,0,0,w,h);
-    const progress=motion?Math.max(0,Math.min(1,(timestamp-motion.started)/motion.duration)):1;
-    const f=progress*progress*(3-2*progress);
-    let actor=herb.atDepot?g.walk[g.walk.length-1]:g.walk[0], stride=0, pack=herb.pack;
-    if(motion?.id==="walk") {
-      actor=atDistance(g.walk,f); stride=Math.sin(progress*Math.PI*12); pack=progress<.94?motion.pack:herb.pack;
-    } else if(motion?.id==="harvest") {
-      actor=[actor[0]-Math.sin(progress*Math.PI)*g.k*.21,actor[1]+Math.sin(progress*Math.PI)*g.k*.09];
-      stride=Math.sin(progress*Math.PI)*.7;
-    }
-    drawActor(ctx,actor,g.k,stride,pack);
-    if(motion && !["harvest","walk"].includes(motion.id)) {
-      const tracks={load:g.minePipe,send:g.wireless,orePipe:g.orePipe,herbPipe:g.herbPipe};
-      const pts=tracks[motion.id], p=atDistance(pts,f);
-      if(motion.id==="send") {
-        for(let i=3;i>=0;i--) {
-          const t=atDistance(pts,Math.max(0,f-.025*i)); ctx.fillStyle="rgba(149,242,209,"+(.85-i*.17)+")";
-          const r=3.8-i*.65; path(ctx,[[t[0],t[1]-r],[t[0]+r,t[1]],[t[0],t[1]+r],[t[0]-r,t[1]]],true); ctx.fill();
+      if(onPath && feature!=="walk" && isPipe(c)){
+        const path=site.routes[Number(feature)].path, i=highlight.get(key),to=path[i+1];
+        if(to){
+          const dx=to[v.col]-p[v.col],dy=(to[v.row]-p[v.row])*v.flip;
+          if(dx||dy){
+            const bx=cx+dx*u*.38,by=cy+dy*u*.38,ar=Math.max(2.0,u*.095);
+            ctx.fillStyle="#233331";ctx.beginPath();ctx.moveTo(bx+dx*ar,by+dy*ar);
+            ctx.lineTo(bx-dx*ar+dy*ar,by-dy*ar-dx*ar);ctx.lineTo(bx-dx*ar-dy*ar,by-dy*ar+dx*ar);ctx.closePath();ctx.fill();
+          }
         }
       }
-      packSprite(ctx,p,g.k,motion.id);
+      if(mark&&same(p,focus)){
+        ctx.strokeStyle="#ffe098";ctx.lineWidth=2;ctx.strokeRect(x+1.8,y+1.8,u-3.6,u-3.6);
+      }
     }
-    if(motion && progress<1) frame=requestAnimationFrame(draw); else motion=null;
+    ctx.strokeStyle="#668088";ctx.lineWidth=.8;ctx.strokeRect(left,top,cols*u,rows*u);
+    return{left,top,unit:u,cols,rows,w,h};
   }
-  function drawModel() {
-    const {ctx,w,h}=fit(byId("model"));
-    ctx.clearRect(0,0,w,h); background(ctx,w,h);
-    const m=mesh();
-    if(device==="array") {
-      arrayModel(m,0,0,0); paint(ctx,{x:w*.5,y:h*.65,k:Math.min(w*.20,h*.33)},m);
-    } else if(device==="golem") {
-      golemModel(m,0,0,0,1,0,true); paint(ctx,{x:w*.50,y:h*.89,k:Math.min(w*.26,h*.28)},m);
-    } else {
-      workshopPipe(m); paint(ctx,{x:w*.53,y:h*.53,k:Math.min(w*.215,h*.36)},m);
+  function drawPlan(){
+    gridLayout=paintPlan($("plan"),$("plan-frame").clientWidth,views[plane],selected,routeId,pickedPath,zoom,true);
+  }
+  function exportAtlas(){
+    const tileW=622, gap=18, margin=24, head=94, titleH=39;
+    const thumb=document.createElement("canvas"), empty=new Map();
+    const {h:tileH}=paintPlan(thumb,tileW,views.xz,[0,0,0],"all",empty,false,false);
+    const band=titleH+tileH+gap,w=2*tileW+gap+2*margin,h=head+3*band+12;
+    const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext("2d");ctx.fillStyle="#12272e";ctx.fillRect(0,0,w,h);
+    const write=(txt,x,y,size,color,bold=false)=>{
+      ctx.font=(bold?"650 ":"450 ")+size+'px "Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.fillText(txt,x,y);
+    };
+    write(site.name+"逐层施工图",margin,31,25,"#f3eddb",true);
+    write("上北下南，右侧为东。每格为一个方块，本地原点对应示例世界 "+coord(site.origin)+"。",margin,69,16,"#bbcec2");
+    for(let i=0;i<site.size[1];i++){
+      const x=margin+(i%2)*(tileW+gap),y=head+Math.floor(i/2)*band;
+      write("Y = "+i+"　"+layerNames[siteKey][i],x,y+17,19,"#e9d2a6",true);
+      paintPlan(thumb,tileW,views.xz,[0,i,0],"all",empty,false,false);
+      ctx.drawImage(thumb,x,y+titleH,tileW,tileH);
+    }
+    const levels=site.size[1], x=margin+(levels%2)*(tileW+gap),y=head+Math.floor(levels/2)*band;
+    write("图例与材料",x,y+17,19,"#e9d2a6",true);
+    write("⊙ 接向上层　⊗ 接向下层　虚线格须留空　无标记深色格为空气",x,y+51,16,"#c5dbd3");
+    const totals=new Map();
+    for(const {c} of site.blocks)totals.set(c.t,(totals.get(c.t)??0)+1);
+    const items=[...totals].sort((a,b)=>b[1]-a[1]),perCol=Math.ceil(items.length/2);
+    const pitch=Math.min(26,(tileH-70)/perCol);
+    items.forEach(([t,n],i)=>{
+      const px=x+Math.floor(i/perCol)*tileW*.5,py=y+85+(i%perCol)*pitch;
+      const [name,glyph,cat]=model.parts[t], symbol=glyph||"管";
+      ctx.fillStyle=colors[cat]||"#8da396";ctx.fillRect(px,py-8,17,17);
+      caption(ctx,px+8.5,py+.5,symbol,"#14292b",12,true);
+      write(name+" × "+n,px+24,py,15,"#d7e3d7");
+    });
+    if(levels%2===0){
+      const xx=x+tileW+gap;
+      write("接头所在格与设备接面",xx,y+17,19,"#e9d2a6",true);
+      const ends=site.blocks.filter(({c})=>c.machine);
+      ends.forEach(({p,c},i)=>write(label(c)+" "+coord(p)+"  ↔  "+label(get(c.machine))+" "+fullDir[c.machineSide]+"面",xx,y+57+i*29,15,"#d7e3d7"));
+      write("阵枢的示例世界坐标 "+coord(toWorld(site.center)),xx,y+90+ends.length*29,15,"#bbcec2");
+    }
+    const name=site.name+"-逐层施工图.png";
+    canvas.toBlob(blob=>{if(blob)download(blob,name);},"image/png");
+  }
+  const offsetUp=p=>[p[0],p[1]+1,p[2]];
+  function render(){
+    const v=views[plane], path=updatePath();
+    list("button[data-site]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.site===siteKey)));
+    list("button[data-plane]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.plane===plane)));
+    $("site-info").textContent=site.size[0]+" × "+site.size[2]+" 格占地　·　Y 0–"+(site.size[1]-1);
+    $("plane-title").textContent=v.name+"　"+axes[v.slice]+" = "+selected[v.slice];
+    $("plan-note").textContent=v.look+"。⊙ 接向"+v.positive+"，⊗ 接向"+v.negative+"。";
+    syncSlice();inspect();routeInfo(path);bill();notes();drawPlan();scheduleIso();
+  }
+  const shadeCache=new Map();
+  function shade(hex,amount,dim){
+    const key=hex+":"+amount+":"+dim;if(shadeCache.has(key))return shadeCache.get(key);
+    const n=parseInt(hex.slice(1),16),rgb=[n>>16,(n>>8)&255,n&255];
+    const color="rgb("+rgb.map((v,i)=>Math.round(Math.min(255,v*amount)*(1-dim)+[34,53,54][i]*dim)).join(",")+")";
+    shadeCache.set(key,color);return color;
+  }
+  function cubeParts(p,c,put){
+    const [x,y,z]=p,mat=partColor(c);
+    const box=(dx,dy,dz,w,h,d,color=mat)=>put(x+dx,y+dy,z+dz,w,h,d,color);
+    if(isPipe(c)){
+      const r=c.t==="pipe"?.145:.235,ctr=.5;
+      box(ctr-r,ctr-r,ctr-r,2*r,2*r,2*r,c.t==="take"?"#e5b474":c.t==="feed"?"#a6d1ab":"#d58f56");
+      for(const face of c.links){
+        const vec=ds[face],a=vec.findIndex(v=>v!==0),positive=vec[a]>0;
+        const at=[.385,.385,.385],size=[.23,.23,.23];at[a]=positive?.50:0;size[a]=.50;
+        box(...at,...size,"#d5935e");
+        const ring=[.345,.345,.345],rs=[.31,.31,.31];ring[a]=positive?.83:.07;rs[a]=.10;
+        box(...ring,...rs,"#c8ae79");
+      }
+    }else if(c.t==="leaf"||c.t==="flower"){
+      box(.46,0,.45,.10,.62,.10,"#618459");box(.22,.20,.44,.27,.14,.14,"#a0b96a");
+      box(.53,.32,.39,.25,.12,.18,"#93b266");box(.405,.54,.4,.23,.15,.22,mat);
+    }else if(c.t==="torch"){
+      box(.445,0,.445,.11,.61,.11,"#946741");box(.408,.57,.408,.185,.18,.185,"#f8c979");
+    }else if(c.t==="stand"){
+      box(.29,0,.29,.42,1,.42,"#829088");
+    }else if(c.t==="post"||c.t==="focus"){
+      box(.13,0,.13,.74,.19,.74,"#bc9d65");box(.28,.19,.28,.44,.57,.44,"#609d91");
+      box(.19,.76,.19,.62,.10,.62,"#bd9d63");box(.29,.86,.29,.42,.13,.42,"#9ad6bb");
+    }else if(["ring","foot","port","core"].includes(c.t)){
+      box(.01,.01,.01,.98,.69,.98,"#657c7c");box(.04,.70,.04,.92,.10,.92,"#c4a16b");
+      box(.09,.80,.09,.82,.16,.82,c.t==="ring"?"#739692":mat);
+      if(c.t==="port")portMark(c.face,box,"#273d39");
+    }else if(c.t==="barrel"){
+      box(.035,0,.035,.93,.98,.93,"#af885e");
+      for(const h of [.18,.69])box(.022,h,.022,.956,.065,.956,"#62736a");
+      portMark(c.face,box,"#7d603e");
+    }else if(c.t==="mine_beam"){box(.01,.02,.15,.98,.64,.7,"#938173");}
+    else if(c.t==="mine_column"){box(.12,.01,.14,.76,.98,.72,"#8e7a67");}
+    else if(c.t==="mine_head"){box(.19,.04,.18,.62,.86,.64);box(.34,0,.35,.32,.14,.3,"#c49a6b");}
+    else if(c.t==="mine_intake"){box(.065,.02,.065,.87,.63,.87);}
+    else if(c.t==="floor"){box(.008,0,.008,.984,1,.984,"#5d7070");}
+    else{
+      box(.012,.008,.012,.976,.978,.976,mat);
+      if(c.face)portMark(c.face,box,c.t==="furnace"?"#493c32":"#3b5653");
+      if(c.t==="vent"){box(.19,.988,.25,.61,.010,.075,"#314a47");box(.19,.988,.55,.61,.010,.075,"#314a47");}
     }
   }
-  const observer=new ResizeObserver(()=>{ draw(); drawModel(); });
-  observer.observe(byId("scene")); observer.observe(byId("model"));
-  reduced.addEventListener("change",()=>{ if(reduced.matches){ cancelMotion(); draw(); } });
-  render();
+  function portMark(d,box,color){
+    if(!ds[d])return;
+    const a=ds[d].findIndex(v=>v), at=[.26,.29,.26], size=[.48,.38,.48];
+    at[a]=ds[d][a]>0?.98:0;size[a]=.017;box(...at,...size,color);
+  }
+  function polygon(ctx,points,fill,stroke,width=.55){
+    ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+  }
+  function inside(point,polygon){
+    let hit=false;const [x,y]=point;
+    for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+      const [a,b]=polygon[i],[c,d]=polygon[j];
+      if((b>y)!==(d>y) && x<(c-a)*(y-b)/(d-b)+a)hit=!hit;
+    }return hit;
+  }
+  function drawIso(){
+    animation=0;const canvas=$("iso"),rect=canvas.getBoundingClientRect(),w=Math.max(100,Math.round(rect.width)),h=Math.max(100,Math.round(rect.height));
+    const ctx=canvas2d(canvas,w,h),cos=Math.cos(yaw),sin=Math.sin(yaw),v=views[plane],slice=selected[v.slice],mode=$("cut").value;
+    const [sx,sy,sz]=site.size;
+    function flat(x,y,z){return [x*cos-z*sin,(x*sin+z*cos)*.54-y*.95];}
+    const bounds=[];for(const x of [0,sx])for(const z of [0,sz])for(const y of [0,sy])bounds.push(flat(x,y,z));
+    const xx=bounds.map(v=>v[0]),yy=bounds.map(v=>v[1]),lx=Math.min(...xx),ly=Math.min(...yy),rx=Math.max(...xx),ry=Math.max(...yy);
+    const scale=Math.min((w-26)/(rx-lx),(h-20)/(ry-ly));
+    const ox=(w-(rx-lx)*scale)/2-lx*scale,oy=(h-(ry-ly)*scale)/2-ly*scale;
+    const project=(x,y,z)=>{const [u,v]=flat(x,y,z);return [ox+u*scale,oy+v*scale];};
+    const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#1b353d");bg.addColorStop(1,"#233d3d");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    function visible(p){
+      if(mode==="all")return true;if(mode==="single")return p[v.slice]===slice;
+      return plane==="zy"?p[v.slice]>=slice:p[v.slice]<=slice;
+    }
+    const pieces=[]; isoFaces=[];
+    for(const {p,c} of site.blocks){
+      if(!visible(p))continue;
+      const dim=routeId==="all"?0:pickedPath.has(cellKey(p))?0:.6;
+      cubeParts(p,c,(x,y,z,w,h,d,color)=>{
+        pieces.push({x,y,z,w,h,d,p,color,dim,depth:(x+w/2)*sin+(z+d/2)*cos+(y+h/2)*.57});
+      });
+    }
+    if(routeId==="walk" || (plane==="xz" && mode==="single")){
+      for(const {p,c} of site.cells){
+        if(c.t!=="clear" || !visible(p))continue;
+        if(routeId==="walk"&&!pickedPath.has(cellKey(p)))continue;
+        const [x,y,z]=p;pieces.push({x:x+.06,y:y+.018,z:z+.06,w:.88,h:.028,d:.88,p,color:"#b5b67c",dim:0,depth:(x+.5)*sin+(z+.5)*cos+y*.57});
+      }
+    }
+    if(routeId==="walk"){
+      const foot=site.walk.find(p=>same(p,selected)||same(offsetUp(p),selected))??site.walk[0];
+      const blocks=[
+        [.25,0,.36,.22,.63,.25,"#997950"],[.52,0,.36,.22,.63,.25,"#997950"],
+        [.25,.63,.34,.50,.64,.31,"#b38c58"],[.10,.67,.34,.15,.57,.24,"#987952"],
+        [.75,.67,.34,.15,.57,.24,"#987952"],[.24,1.27,.24,.52,.48,.5,"#c3a371"],
+        [.23,1.61,.23,.54,.06,.53,"#b18750"],[.32,1.41,.733,.36,.1,.025,"#3e6156"],
+        [.30,.71,.12,.40,.42,.22,"#ae8148"]
+      ];
+      for(const [dx,dy,dz,w,h,d,color] of blocks){
+        const cell=dy>=1?offsetUp(foot):foot;
+        if(!visible(cell))continue;
+        const x=foot[0]+dx,y=foot[1]+dy,z=foot[2]+dz;
+        pieces.push({x,y,z,w,h,d,p:cell,color,dim:0,depth:(x+w/2)*sin+(z+d/2)*cos+(y+h/2)*.57});
+      }
+    }
+    pieces.sort((a,b)=>a.depth-b.depth);
+    for(const b of pieces){
+      const {x,y,z,w:dx,h:dy,d:dz,color,dim,p}=b, ex=x+dx,ey=y+dy,ez=z+dz;
+      const a=sin>=0?ex:x, zf=cos>=0?ez:z;
+      const sides=[
+        [[a,y,z],[a,y,ez],[a,ey,ez],[a,ey,z]],
+        [[x,y,zf],[ex,y,zf],[ex,ey,zf],[x,ey,zf]],
+        [[x,ey,z],[ex,ey,z],[ex,ey,ez],[x,ey,ez]]
+      ];
+      for(let i=0;i<3;i++){
+        const points=sides[i].map(corner=>project(...corner));
+        polygon(ctx,points,shade(color,[.72,.85,1.06][i],dim),shade(color,.56,dim),scale<14?.35:.52);
+        isoFaces.push({points,p});
+      }
+    }
+    if(visible(selected)){
+      const [x,y,z]=selected;const corners=[];
+      for(let i=0;i<8;i++)corners.push(project(x+(i&1),y+((i>>1)&1),z+((i>>2)&1)));
+      for(let i=0;i<8;i++)for(const bit of [1,2,4])if(!(i&bit))line(ctx,corners[i],corners[i|bit],"#ffda85",1.15);
+    }
+  }
+  function scheduleIso(){if(!animation)animation=requestAnimationFrame(drawIso);}
+  function sliceChange(n){const p=selected.slice();p[views[plane].slice]=n;selectAt(p);}
+  list("button[data-site]").forEach(b=>b.onclick=()=>setSite(b.dataset.site));
+  list("button[data-plane]").forEach(b=>b.onclick=()=>{plane=b.dataset.plane;render();});
+  list("button[data-center]").forEach(b=>b.onclick=()=>{setSite(b.dataset.center);selectAt(site.center);$("plane-title").scrollIntoView({block:"nearest"});});
+  $("prev").onclick=()=>sliceChange(selected[views[plane].slice]-1);
+  $("next").onclick=()=>sliceChange(selected[views[plane].slice]+1);
+  $("slice").onchange=e=>sliceChange(Number(e.target.value));
+  $("route").onchange=e=>{
+    routeId=e.target.value;
+    if(routeId==="walk")selected=site.walk[0].slice();
+    else if(routeId!=="all")selected=site.routes[Number(routeId)].path[1].slice();
+    render();
+  };
+  $("jump").onclick=()=>selectAt(axes.map(a=>Number($("p"+a.toLowerCase()).value)),true);
+  $("scope").onchange=bill;$("download").onclick=csv;$("atlas").onclick=exportAtlas;
+  $("zoom").onclick=()=>{zoom=!zoom;$("zoom").setAttribute("aria-pressed",String(zoom));drawPlan();selectAt(selected,true);};
+  $("big3").onclick=()=>{const big=root.querySelector(".graphics").classList.toggle("big3");$("big3").setAttribute("aria-pressed",String(big));scheduleIso();};
+  $("cut").onchange=scheduleIso;$("left").onclick=()=>{yaw-=Math.PI/2;scheduleIso();};$("right").onclick=()=>{yaw+=Math.PI/2;scheduleIso();};
+  $("plan").onclick=e=>{
+    const r=e.currentTarget.getBoundingClientRect(),g=gridLayout,x=Math.floor((e.clientX-r.left-g.left)/g.unit),y=Math.floor((e.clientY-r.top-g.top)/g.unit);
+    if(x>=0&&y>=0&&x<g.cols&&y<g.rows)selectAt(pAt(x,y));
+  };
+  $("plan").onkeydown=e=>{
+    const v=views[plane],change={ArrowLeft:[v.col,-1],ArrowRight:[v.col,1],ArrowUp:[v.row,-v.flip],ArrowDown:[v.row,v.flip],PageUp:[v.slice,1],PageDown:[v.slice,-1]}[e.key];
+    if(!change)return;e.preventDefault();const p=selected.slice();p[change[0]]+=change[1];selectAt(p,true);
+  };
+  let drag=null;
+  $("iso").onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yaw,moved:false};e.currentTarget.setPointerCapture(e.pointerId);};
+  $("iso").onpointermove=e=>{
+    if(!drag)return;
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;
+    if(drag.moved){yaw=drag.yaw+(e.clientX-drag.x)*.014;scheduleIso();}
+  };
+  $("iso").onpointerup=e=>{
+    if(!drag)return;
+    if(!drag.moved){
+      const rect=e.currentTarget.getBoundingClientRect(),p=[e.clientX-rect.left,e.clientY-rect.top];
+      const target=isoFaces.findLast(face=>inside(p,face.points));if(target)selectAt(target.p,true);
+    }
+    drag=null;
+  };
+  $("iso").onpointercancel=()=>{drag=null;};
+  $("from-world").textContent=coord(model.link.start);$("to-world").textContent=coord(model.link.end);
+  setSite("home");
+  const observer=new ResizeObserver(()=>{drawPlan();scheduleIso();});observer.observe($("plan-frame"));observer.observe($("iso"));
 })();
-</script>
-</body>
-</html>
+</script></body></html>
