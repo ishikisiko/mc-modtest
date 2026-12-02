@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=south,formed=false": {
+      "model": "yuanxian:block/qiankun_core_0",
+      "y": 0
+    },
+    "facing=south,formed=true": {
+      "model": "yuanxian:block/qiankun_core_1",
+      "y": 0
+    },
+    "facing=west,formed=false": {
+      "model": "yuanxian:block/qiankun_core_0",
+      "y": 90
+    },
+    "facing=west,formed=true": {
+      "model": "yuanxian:block/qiankun_core_1",
+      "y": 90
+    },
+    "facing=north,formed=false": {
+      "model": "yuanxian:block/qiankun_core_0",
+      "y": 180
+    },
+    "facing=north,formed=true": {
+      "model": "yuanxian:block/qiankun_core_1",
+      "y": 180
+    },
+    "facing=east,formed=false": {
+      "model": "yuanxian:block/qiankun_core_0",
+      "y": 270
+    },
+    "facing=east,formed=true": {
+      "model": "yuanxian:block/qiankun_core_1",
+      "y": 270
+    }
+  }
+}

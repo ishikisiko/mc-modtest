@@ -47,7 +47,7 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
         public boolean air() { return state.isAir(); }
         public Item item() { return state.getBlock().asItem(); }
 
-        boolean matches(BlockState actual) {
+        public boolean matches(BlockState actual) {
             if (air()) return actual.isAir();
             return actual.is(state.getBlock()) && (!oriented
                     || actual.getValue(BlockStateProperties.HORIZONTAL_FACING)

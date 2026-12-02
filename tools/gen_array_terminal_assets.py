@@ -37,7 +37,7 @@ PIXELS = {
 }
 LANG = {
     "item.yuanxian.array_terminal": "多方块搭建终端",
-    "tooltip.yuanxian.array_terminal": "对准丹炉炉心或炼器鼎阵枢右键。备齐构件后可直接搭建。",
+    "tooltip.yuanxian.array_terminal": "对准丹炉炉心、炼器鼎阵枢或乾坤核心右键。潜行右键可标记乾坤核心。",
     "screen.yuanxian.array_terminal.alchemy.1": "青铜丹炉阵",
     "screen.yuanxian.array_terminal.alchemy.2": "回焰丹炉",
     "screen.yuanxian.array_terminal.alchemy.3": "凝露丹炉",

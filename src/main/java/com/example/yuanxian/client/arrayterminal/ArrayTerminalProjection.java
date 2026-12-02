@@ -31,15 +31,25 @@ import java.util.OptionalDouble;
 
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)
 public final class ArrayTerminalProjection {
-    private static final RenderType LINES = RenderType.create("yuanxian_array_terminal_lines",
-            DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 4096, false, false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.RENDERTYPE_LINES_SHADER)
-                    .setLineState(new RenderStateShard.LineStateShard(OptionalDouble.empty()))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                    .createCompositeState(false));
+    private static final RenderType LINES = ProjectionState.lines();
+
+    private static final class ProjectionState extends RenderStateShard {
+        private ProjectionState() {
+            super("yuanxian_array_terminal_lines", () -> { }, () -> { });
+        }
+
+        static RenderType lines() {
+            return RenderType.create("yuanxian_array_terminal_lines",
+                    DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 4096, false, false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RENDERTYPE_LINES_SHADER)
+                            .setLineState(new LineStateShard(OptionalDouble.empty()))
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setDepthTestState(NO_DEPTH_TEST)
+                            .setWriteMaskState(COLOR_WRITE)
+                            .createCompositeState(false));
+        }
+    }
 
     private record Hit(Item item, double x, double y, float distance) { }
 
@@ -71,6 +81,12 @@ public final class ArrayTerminalProjection {
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         var mc = Minecraft.getInstance();
+        if (mc.screen instanceof QiankunTerminalScreen qiankun) {
+            hitOwner = null;
+            hits = List.of();
+            renderQiankun(event, qiankun);
+            return;
+        }
         if (!(mc.screen instanceof ArrayTerminalScreen screen) || screen.getMenu().status() == ArrayTerminalMenu.Status.LOADING) {
             hitOwner = null;
             hits = List.of();
@@ -127,6 +143,35 @@ public final class ArrayTerminalProjection {
             buffers.endBatch(LINES);
             hitOwner = screen;
             hits = List.copyOf(points);
+        } finally {
+            pose.popPose();
+        }
+    }
+
+    private static void renderQiankun(RenderLevelStageEvent event, QiankunTerminalScreen screen) {
+        var menu = screen.getMenu();
+        if (menu.status() == ArrayTerminalMenu.Status.LOADING) return;
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        var pose = event.getPoseStack();
+        var camera = event.getCamera().getPosition();
+        var cells = menu.cells();
+        Item focus = screen.focusedMaterial();
+        pose.pushPose();
+        try {
+            pose.translate(-camera.x, -camera.y, -camera.z);
+            var out = buffers.getBuffer(LINES);
+            for (int i = 0; i < cells.size(); i++) {
+                var cell = cells.get(i);
+                var mark = menu.mark(i);
+                if (mark == Mark.INSTALLED) continue;
+                if (mark == Mark.BLOCKED || mark == Mark.UNAVAILABLE)
+                    box(pose, out, cell.pos(), 1f, .34f, .22f, .66f);
+                else if (focus == cell.item())
+                    box(pose, out, cell.pos(), .58f, 1f, .78f, .92f);
+                else
+                    corner(pose, out, cell.pos(), .60f, .88f, .78f);
+            }
+            buffers.endBatch(LINES);
         } finally {
             pose.popPose();
         }

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "form=0": {
+      "model": "yuanxian:block/qiankun_floor_0",
+      "y": 0
+    },
+    "form=1": {
+      "model": "yuanxian:block/qiankun_floor_1",
+      "y": 0
+    },
+    "form=2": {
+      "model": "yuanxian:block/qiankun_floor_2",
+      "y": 0
+    },
+    "form=3": {
+      "model": "yuanxian:block/qiankun_floor_3",
+      "y": 0
+    },
+    "form=4": {
+      "model": "yuanxian:block/qiankun_floor_4",
+      "y": 0
+    },
+    "form=5": {
+      "model": "yuanxian:block/qiankun_floor_5",
+      "y": 0
+    }
+  }
+}

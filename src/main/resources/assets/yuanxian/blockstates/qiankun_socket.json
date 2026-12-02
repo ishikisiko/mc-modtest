@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "form=0": {
+      "model": "yuanxian:block/qiankun_socket_0",
+      "y": 0
+    },
+    "form=1": {
+      "model": "yuanxian:block/qiankun_socket_1",
+      "y": 0
+    },
+    "form=2": {
+      "model": "yuanxian:block/qiankun_socket_1",
+      "y": 90
+    },
+    "form=3": {
+      "model": "yuanxian:block/qiankun_socket_1",
+      "y": 180
+    },
+    "form=4": {
+      "model": "yuanxian:block/qiankun_socket_1",
+      "y": 270
+    },
+    "form=5": {
+      "model": "yuanxian:block/qiankun_socket_0",
+      "y": 0
+    }
+  }
+}

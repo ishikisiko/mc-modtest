@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.183.0
+
+- 多方块搭建终端支持乾坤阵。玩家可以从单个核心起阵，选择东西、南北各 1 到 7 段的尺寸，也可以逐格勾选相连的阵段。
+- 手持终端潜行右键标记乾坤核心，再右键选择扩建。已有构件保留，终端从背包取用本次缺件。背包装不下整座用料时可分段建成。
+
 ## 0.182.1
 
 - 空间阵枢及其上方的定向晶抬高一格，阵枢正下方必须放置阵柱基石。
