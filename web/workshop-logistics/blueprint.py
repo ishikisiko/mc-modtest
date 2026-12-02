@@ -25,9 +25,8 @@ PARTS = {
     "soil": ("灵土", "土", "farm", "yuanxian:spirit_soil"),
     "leaf": ("聚灵叶植株", "叶", "farm", "yuanxian:spirit_leaf_crop"),
     "flower": ("凝露花植株", "花", "farm", "yuanxian:dew_blossom_crop"),
-    "pipe": ("物品铜管", "", "pipe", ""),
-    "take": ("抽取接头", "抽", "pipe", ""),
-    "feed": ("投入接头", "投", "pipe", ""),
+    "pipe": ("传输管", "", "pipe", ""),
+    "interface": ("物流接口", "接", "pipe", ""),
     "foot": ("阵柱基座", "座", "array", ""),
     "ring": ("阵纹基石", "纹", "array", ""),
     "core": ("空间阵枢", "枢", "array", ""),
@@ -75,7 +74,7 @@ class Sheet:
     def __init__(self, key, name, size, origin):
         self.key, self.name, self.size, self.origin = key, name, size, origin
         self.cells, self.nets, self.endpoints = {}, {}, {}
-        self.edges = defaultdict(set)
+        self.planned_edges = defaultdict(set)
         self.routes, self.walk, self.beds = [], [], []
         self.array = None
 
@@ -132,7 +131,7 @@ class Sheet:
         self.walk = list(line((2, 1, aisle_z), (5, 1, aisle_z)))
         for p in self.walk:
             self.aisle(p, "机关傀儡沿这条田埂步行")
-        self.put(barrel, "barrel", label="田边药桶", face="S", note="傀儡在相邻田埂交药，另一面接抽取接头。")
+        self.put(barrel, "barrel", label="田边药桶", face="S", note="傀儡在相邻田埂交药，另一面的物流接口设为抽取。")
         self.field_barrel = barrel
         self.put(light, "torch", note="立在石砖上的火把给这三株灵药提供光照。")
 
@@ -146,30 +145,34 @@ class Sheet:
                 elif self.nets[p] != net:
                     raise ValueError(f"Unplanned crossing at {p}")
             for u, v in zip(run, run[1:]):
-                self.edges[u].add(v)
-                self.edges[v].add(u)
+                self.planned_edges[u].add(v)
+                self.planned_edges[v].add(u)
+
+    def pipe_neighbors(self, p):
+        return {d: q for d, v in VECTORS.items() if (q := offset(p, v)) in self.nets}
 
     def endpoint(self, key, machine, side, mode):
         device = self.cells[machine]
         head = offset(machine, VECTORS[side])
         assert head in self.nets and self.cells[head]["t"] == "pipe", (key, head)
+        assert mode in ("extract", "store"), mode
         assert self.nets.get(machine) is None and device["t"] not in ("air", "clear")
         # Outside faces of the registered machines, plus the two proposed array mouths.
         if device["t"] in ("input", "fuel", "output", "mine_outlet", "port"):
             assert side == device["face"], (key, side, device)
         if device["t"] == "furnace":
-            assert (side, mode) == {"smelt":("U","feed"),"coal":("E","feed"),"ingots":("D","take")}[key]
-        self.cells[head].update(t=mode, face=OPPOSITE[side], machine=machine, machineSide=side)
+            assert (side, mode) == {"smelt":("U","store"),"coal":("E","store"),"ingots":("D","extract")}[key]
+        self.cells[head].update(t="interface", mode=mode, face=OPPOSITE[side], machine=machine, machineSide=side)
         self.endpoints[key] = machine, head, side
 
     def route(self, name, source, dest, goods):
         a, start, _ = self.endpoints[source]
         b, end, _ = self.endpoints[dest]
-        assert self.cells[start]["t"] == "take" and self.cells[end]["t"] == "feed"
+        assert self.cells[start]["mode"] == "extract" and self.cells[end]["mode"] == "store"
         queue, parent = deque([start]), {start: None}
         while queue and end not in parent:
             current = queue.popleft()
-            for n in sorted(self.edges[current]):
+            for n in sorted(self.pipe_neighbors(current).values()):
                 if n not in parent:
                     parent[n] = current
                     queue.append(n)
@@ -194,12 +197,11 @@ class Sheet:
             used.update(r["path"][1:-1])
         assert used == set(self.nets), ("orphan pipes", set(self.nets) - used)
         for p, net in self.nets.items():
-            neighbors = {offset(p, v) for v in VECTORS.values()}
-            assert self.edges[p] == neighbors & self.nets.keys(), ("unplanned pipe adjacency", p, neighbors & self.nets.keys() - self.edges[p])
-            faces = [d for d, v in VECTORS.items() if offset(p, v) in self.edges[p]]
+            neighbors = self.pipe_neighbors(p)
+            assert self.planned_edges[p] == set(neighbors.values()), ("unplanned pipe adjacency", p, neighbors)
+            faces = list(neighbors)
             c = self.cells[p]
             if "machine" in c:
-                assert len(self.edges[p]) == 1, ("terminal used as through-pipe", p)
                 faces.append(c["face"])
             assert len(faces) >= 2, (p, faces)
             c.update(links=faces, net=net)
@@ -252,17 +254,17 @@ def workshop():
     s.pipe_run(feed, (9,2,6),(9,2,9),(13,2,9),(13,2,8))
     s.pipe_run("铁锭回收管", (8,1,3),(8,1,1),(10,1,1))
     s.pipe_run("丹药回收管", (15,1,6),(15,1,8))
-    s.endpoint("receiver",(2,1,3),"S","take")
-    s.endpoint("garden",(5,1,8),"N","take")
-    s.endpoint("fuelstock",(7,1,8),"N","take")
-    s.endpoint("smelt",(8,2,3),"U","feed")
-    s.endpoint("coal",(8,2,3),"E","feed")
-    s.endpoint("drug",(12,2,6),"W","feed")
-    s.endpoint("stone",(13,2,7),"S","feed")
-    s.endpoint("ingots",(8,2,3),"D","take")
-    s.endpoint("metalbin",(11,1,1),"W","feed")
-    s.endpoint("pills",(14,1,6),"E","take")
-    s.endpoint("pillbin",(15,1,9),"N","feed")
+    s.endpoint("receiver",(2,1,3),"S","extract")
+    s.endpoint("garden",(5,1,8),"N","extract")
+    s.endpoint("fuelstock",(7,1,8),"N","extract")
+    s.endpoint("smelt",(8,2,3),"U","store")
+    s.endpoint("coal",(8,2,3),"E","store")
+    s.endpoint("drug",(12,2,6),"W","store")
+    s.endpoint("stone",(13,2,7),"S","store")
+    s.endpoint("ingots",(8,2,3),"D","extract")
+    s.endpoint("metalbin",(11,1,1),"W","store")
+    s.endpoint("pills",(14,1,6),"E","extract")
+    s.endpoint("pillbin",(15,1,9),"N","store")
     s.route("田边药桶 → 丹炉进药口", "garden", "drug", "聚灵叶、凝露花")
     s.route("收阵 → 高炉顶面", "receiver", "smelt", "粗铁")
     s.route("收阵 → 丹炉进药口", "receiver", "drug", "聚灵叶、凝露花")
@@ -292,9 +294,9 @@ def mine():
     net = "矿场装运管网"
     s.pipe_run(net,(4,2,2),(7,2,2),(7,1,2),(8,1,2),(8,1,4),(9,1,4))
     s.pipe_run(net,(6,1,7),(8,1,7),(8,1,4))
-    s.endpoint("ore",(4,2,3),"N","take")
-    s.endpoint("herb",(5,1,7),"E","take")
-    s.endpoint("sender",(10,1,4),"W","feed")
+    s.endpoint("ore",(4,2,3),"N","extract")
+    s.endpoint("herb",(5,1,7),"E","extract")
+    s.endpoint("sender",(10,1,4),"W","store")
     s.route("出矿口 → 托运匣", "ore","sender","粗铁")
     s.route("田边药桶 → 托运匣", "herb","sender","聚灵叶、凝露花")
     return s
@@ -325,8 +327,9 @@ def main():
     else:
         page.write_text(updated)
     for key,s in data["sheets"].items():
-        n=sum(c["t"] in ("pipe","take","feed") for _,c in s["cells"])
-        print(f"{key}: {n} pipe cells, {len(s['routes'])} local deliveries, walking clearance checked")
+        pipes=sum(c["t"] == "pipe" for _,c in s["cells"])
+        interfaces=sum(c["t"] == "interface" for _,c in s["cells"])
+        print(f"{key}: {pipes} pipes, {interfaces} configurable interfaces, {len(s['routes'])} local deliveries")
     print(f"Long-distance link {data['link']['start']} -> {data['link']['end']}")
 
 

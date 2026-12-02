@@ -44,9 +44,14 @@ option {background:Canvas;color:CanvasText}
 .bar {margin-top:8px;justify-content:space-between}
 .view-actions {gap:5px}
 .caption {margin-top:4px}
+.sample-options {display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;padding-block:9px;margin-top:8px;border-block:1px solid var(--rule)}
+.sample-options .label {margin-right:2px}
+.sample-options button {min-height:30px}
+.sample-options button:disabled {opacity:.62;cursor:default}
 .items {display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px;margin:12px 0}
 .items button {padding:0 0 5px;min-width:0;text-align:center;overflow:hidden;font-size:13px}
-.items canvas {display:block;width:100%;height:67px;background:#213638;margin-bottom:3px}
+.items canvas {display:block;width:100%;height:67px;object-fit:contain;background:#1d2d2e;margin-bottom:3px}
+.items[data-model-group="pipes"] canvas {height:86px}
 .items span {display:block;padding:0 4px}
 .detail {display:grid;grid-template-columns:minmax(108px,.2fr) minmax(0,1fr);gap:5px 13px;border-top:1px solid var(--rule);padding-top:10px}
 .detail dt {font-weight:630;color:var(--accent-model)}
@@ -65,18 +70,18 @@ option {background:Canvas;color:CanvasText}
 </head>
 <body><main id="model-book">
   <header>
-    <div class="title"><h1>物流部件三维图册</h1><span class="label">第二版外观稿</span></div>
+    <div class="title"><h1>物流部件三维图册</h1><span class="label">自动连管方案</span></div>
     <p class="sub">拖动查看接面、材质和装配细节。地面网格每格对应一个方块。</p>
   </header>
   <nav class="families" aria-label="部件类别">
-    <button type="button" data-family="pipes" aria-pressed="true">铜管与接头</button>
+    <button type="button" data-family="pipes" aria-pressed="true">传输管与接口</button>
     <button type="button" data-family="array" aria-pressed="false">空间法阵</button>
     <button type="button" data-family="golem" aria-pressed="false">机关傀儡</button>
   </nav>
   <figure>
     <div class="stage">
-      <canvas id="view" tabindex="0" aria-label="铜管与两类接头的三维试装。方向键转动，滚轮缩放。"></canvas>
-      <div class="corner-copy"><h2 id="part-name">管件试装</h2><p id="size"></p></div>
+      <canvas id="view" tabindex="0" aria-label="传输管和物流接口的三维试装。方向键转动，滚轮缩放。"></canvas>
+      <div class="corner-copy"><h2 id="part-name">自动连管试装</h2><p id="size"></p></div>
       <p id="graphics-error" hidden>当前浏览器未启用三维加速。<a href="https://assets.ishiki333hhh.win/previews/workshop-logistics-models-20261202/models-sheet.png" style="color:#b9debf">查看模型总览图</a></p>
     </div>
     <div class="bar">
@@ -95,6 +100,22 @@ option {background:Canvas;color:CanvasText}
     <figcaption class="caption" id="view-note"></figcaption>
   </figure>
   <nav class="items" id="items" aria-label="选择模型"></nav>
+  <div class="sample-options" id="sample-options" hidden>
+    <div class="view-actions" aria-label="模拟相邻管网">
+      <span class="label">相邻管网</span>
+      <button type="button" data-neighbor="E" aria-pressed="false">东</button>
+      <button type="button" data-neighbor="W" aria-pressed="false">西</button>
+      <button type="button" data-neighbor="S" aria-pressed="false">南</button>
+      <button type="button" data-neighbor="N" aria-pressed="false">北</button>
+      <button type="button" data-neighbor="U" aria-pressed="false">上</button>
+      <button type="button" data-neighbor="D" aria-pressed="false">下</button>
+    </div>
+    <div class="view-actions" id="mode-control" aria-label="物流接口模式" hidden>
+      <span class="label">接口模式</span>
+      <button type="button" data-transfer="extract" aria-pressed="true">抽取</button>
+      <button type="button" data-transfer="store" aria-pressed="false">存放</button>
+    </div>
+  </div>
   <dl class="detail" id="detail"></dl>
   <p class="description">图册用于确认造型与接面。模型以施工图的方块占位为准，侧面的门闩、筛匣和装甲厚度为本轮的外观提案。</p>
 </main>
@@ -152,13 +173,16 @@ function sleeve(g,face,start,stop,outer,inner,mat,cut=false){
   axisBox(g,face,start,stop,-inner,-outer,2*inner,wall,mat,cut);
   axisBox(g,face,start,stop,-inner,inner,2*inner,wall,mat,cut&&(face==="E"||face==="W"));
 }
+function pipeArm(g,dir,start){
+  sleeve(g,dir,start,7.3,2.65,1.95,"copper",dir!=="D");
+  sleeve(g,dir,6.66,7.76,3,2.55,"darkCu");
+  sleeve(g,dir,7.1,8,3.18,1.95,"trim");
+}
 function pipe(faces){
   const g=builder();
   for(const dir of Object.keys(dirs)){
     if(faces.includes(dir)){
-      sleeve(g,dir,2.55,7.3,2.65,1.95,"copper",dir!=="D");
-      sleeve(g,dir,6.66,7.76,3.00,2.55,"darkCu");
-      sleeve(g,dir,7.10,8,3.18,1.95,"trim");
+      pipeArm(g,dir,2.55);
     }else{
       axisBox(g,dir,2.53,2.94,-2.96,-2.96,5.92,5.92,"darkCu",dir==="U");
       axisBox(g,dir,2.94,3.12,-2.62,-2.62,5.24,5.24,"copper",dir==="U");
@@ -177,53 +201,48 @@ function arrowPixels(g,x,y,z,sign,mat){
   }
   g.box(x-1.22,y-.21,z,2.5,.44,.13,mat);
 }
-function terminal(take,tail="E"){
-  const g=builder(),shell=take?"ink":"patina",frame=take?"trim":"paleJade";
-  sleeve(g,"W",6.45,8,take?4.1:4.76,take?2.75:3.1,frame);
-  sleeve(g,"W",4.54,6.45,take?3.82:4.4,2.55,take?"bronze":"patina");
+function interfaceModel(faces,mode){
+  const g=builder(),extract=mode==="extract";
+  const lamp=extract?"trim":"paleJade",direction=extract?1:-1;
+  sleeve(g,"W",6.45,8,4.46,2.85,"bronze");
+  sleeve(g,"W",4.54,6.45,4.07,2.55,"patina");
   sleeve(g,"W",3.92,4.55,3.48,2.50,"darkCu");
-  sleeve(g,tail,3.87,8,2.65,1.95,"copper",true);
-  sleeve(g,tail,7.12,8,3.17,1.95,"trim");
   for(const face of Object.keys(dirs)){
-    if(face==="W"||face===tail)sleeve(g,face,3.68,4.05,3.91,2.53,"darkCu");
-    else axisBox(g,face,3.50,3.88,-3.89,-3.89,7.78,7.78,shell,face==="U");
+    if(face==="W"||faces.includes(face)){
+      sleeve(g,face,3.68,4.05,3.91,2.53,"darkCu");
+      if(face!=="W")pipeArm(g,face,3.87);
+    }else axisBox(g,face,3.50,3.88,-3.89,-3.89,7.78,7.78,"patina",face==="U");
   }
   for(const x of [-3.91,3.48])g.box(x,-3.87,-3.88,.43,.45,7.76,"bronze");
-  g.box(-3.2,-4.12,-3.28,6.4,.24,6.56,"darkStone");
-  for(const x of [-3.10,2.65])for(const z of [-3.86,3.64])g.box(x,3.88,z,.44,.13,.23,"trim","body",true);
-  // Both sides show the direction of cargo flow.
-  const plateStart=g.boxes.length;
-  g.box(-2.58,-1.53,3.88,5.16,3.06,.17,"darkCu");
-  g.box(-2.37,-1.31,4.05,4.74,2.62,.12,"inset");
-  arrowPixels(g,0,0,4.17,take?1:-1,take?"trim":"paleJade");
-  for(const {p:[x,y,z],size:[w,h,d],mat} of g.boxes.slice(plateStart))g.box(x,y,-z-d,w,h,d,mat);
-  if(tail==="S")g.boxes.splice(plateStart,(g.boxes.length-plateStart)/2);
-  if(take){
-    for(const z of [-3.88,2.95])g.box(-7.92,-4.42,z,2.04,.87,.93,"bronze");
-    g.box(-1.69,3.88,-1.25,3.38,.37,2.5,"darkCu","body",true);
-    g.box(-1.10,4.25,-.63,2.20,.33,1.26,"trim","body",true);
-    // Opposing check plates are visible through the sectioned top.
-    g.box(-1.2,-2.93,-2.7,.62,2.1,5.4,"bronze");
-    g.box(.9,-2.93,-2.7,.62,1.4,5.4,"bronze");
-  }else{
+  if(!faces.includes("D"))g.box(-3.2,-4.12,-3.28,6.4,.24,6.56,"darkStone");
+  if(!faces.includes("U")){
     g.box(-2.18,3.88,-2.35,4.36,.31,4.7,"ink","body",true);
     g.box(-1.58,4.19,-1.8,3.16,.27,3.6,"trim","body",true);
     g.box(-1.22,4.46,-.33,2.44,.36,.66,"darkCu","body",true);
-    // Separate square ribs leave visible gaps in the sample filter cassette.
-    for(let z=-2.4;z<=2.5;z+=1.2)g.box(-.8,-2.95,z,.56,2.35,.45,"bronze");
+  }
+  for(let z=-2.4;z<=2.5;z+=1.2)g.box(-.8,-2.95,z,.56,2.35,.45,"bronze");
+  // A mode indicator stays on the device flange even when the five network faces are occupied.
+  g.box(-7.96,4.46,-1.57,1.48,.12,3.14,"inset");
+  for(let i=-2;i<=2;i++)g.box(-7.22+direction*(1-Math.abs(i))*.24,4.58,i*.45,.25,.12,.44,lamp);
+  for(const face of ["S","N"]){
+    if(faces.includes(face))continue;
+    const plate=builder();
+    plate.box(-2.58,-1.53,3.88,5.16,3.06,.17,"darkCu");
+    plate.box(-2.37,-1.31,4.05,4.74,2.62,.12,"inset");
+    arrowPixels(plate,0,0,4.17,direction,lamp);
+    for(const {p:[x,y,z],size:[w,h,d],mat} of plate.boxes)g.box(x,y,face==="S"?z:-z-d,w,h,d,mat);
   }
   return g.boxes;
 }
+const pipeDefaults=["W","E","S"], interfaceDefaults=["E"];
 function lineup(){
-  const g=builder();
-  g.place(terminal(true),-32,6,0);
-  g.place(pipe(["W","E"]),-16,6,0);
-  g.place(pipe(["W","E","N"]),0,6,0);
-  g.place(pipe(["W","E"]),16,6,0);
-  g.place(terminal(false),32,6,0,2);
-  g.place(pipe(["S","U"]),0,6,-16);
-  g.place(pipe(["D","U"]),0,22,-16);
-  g.place(pipe(["D","N"]),0,38,-16);
+  const g=builder(), cells=[[-2,0,0],[-1,0,0],[0,0,0],[1,0,0],[2,0,0],[0,0,-1],[0,1,-1],[0,2,-1]];
+  const occupied=new Set(cells.map(p=>p.join(",")));
+  for(const p of cells){
+    const [x,y,z]=p, faces=Object.keys(dirs).filter(d=>occupied.has(p.map((v,i)=>v+dirs[d][i]).join(",")));
+    if(x===2)g.place(interfaceModel(faces.map(d=>dirs[d][1]?d:opos[d]),"store"),x*16,y*16+6,z*16,2);
+    else g.place(x===-2?interfaceModel(faces,"extract"):pipe(faces),x*16,y*16+6,z*16);
+  }
   return g.boxes;
 }
 function slabFoundation(g,base){
@@ -387,15 +406,9 @@ function golem(loaded){
 }
 const groups = {
   pipes:[
-    ["trial","管件试装",lineup],
-    ["straight","直管",()=>pipe(["W","E"])],
-    ["elbow","弯管",()=>pipe(["W","S"])],
-    ["tee","三通",()=>pipe(["W","E","S"])],
-    ["riser","竖接",()=>pipe(["D","U"])],
-    ["take","抽取接头",()=>terminal(true)],
-    ["take-elbow","抽取弯接头",()=>terminal(true,"S")],
-    ["feed","投入接头",()=>terminal(false)],
-    ["feed-elbow","投入弯接头",()=>terminal(false,"S")]
+    ["trial","自动连管试装",lineup],
+    ["pipe","传输管",()=>pipe(pipeDefaults)],
+    ["interface","物流接口",()=>interfaceModel(interfaceDefaults,"extract")]
   ],
   array:[
     ["send","发阵",()=>wholeArray(false)],["receive","收阵",()=>wholeArray(true)],
@@ -413,21 +426,15 @@ const groups = {
   const buttons=selector=>Array.from(document.querySelectorAll(selector));
   const single="1 × 1 × 1 格";
   const specs={
-    trial:["管件试装","5 × 3 × 2 格 · 装配样例","管线","左侧抽取，右侧投入。中间三通另接一根向上的支管。","接缝","每段沿方块中心布置。管口伸至格面，靠相邻面的铜箍扣合。"],
-    straight:["物品铜管 · 直管",single,"开口","两端对开，沿一条方块轴穿过整格。","材质","赤铜管身保留大块平面，窄箍贴在管口。氧化色集中在接缝。"],
-    elbow:["物品铜管 · 弯管",single,"开口","接通相邻的两个面。内孔在方形管心内转向。","形体","弯角用整块方形铜壳包住，闲置面封口。"],
-    tee:["物品铜管 · 三通",single,"开口","两端走主管，第三个面连接支管。","形体","三处管口都从壳体伸到方块边界，六面接管都沿同一中心线。"],
-    riser:["物品铜管 · 竖接",single,"开口","上下两面贯通。与水平管相接时用弯管换向。","形体","把直管转为竖放，上下依旧用同样的箍圈。"],
-    take:["抽取接头",single,"设备面","带双卡爪的宽口贴在设备上，窄口接入铜管。壳侧的箭头朝管线。","剖开外壳","剖视可看见抽取口内的导料挡片及管口内壁。"],
-    "take-elbow":["抽取弯接头",single,"接面","宽口接设备，窄口转向相邻面。矿场的出矿口与洞府的田边药桶都需要这种接法。","施工","转动整个接头，让卡爪贴设备。即使管线从旁边或上方接出，接头仍只占一格。"],
-    feed:["投入接头",single,"设备面","平直的宽法兰贴住容器，窄铜口接管线。侧箭头朝容器。","剖开外壳","顶部有带拉手的筛匣，剖视露出筛匣下方的肋条。"],
-    "feed-elbow":["投入弯接头",single,"接面","宽法兰与窄铜口分处相邻面，内部在这格内转弯。","施工","给高炉顶面送料时，将宽法兰朝下，窄口接旁边的水平铜管。"],
-    send:["空间法阵 · 发阵","3 × 2 × 3 格 · 14 件","底层","九格铺阵台。货物接口朝西，外侧贴投入接头，物品沿本地铜管托运。","上层","四角各一根定向阵柱，中央定向晶坐在阵枢上，其余四格留空。"],
-    receive:["空间法阵 · 收阵","3 × 2 × 3 格 · 14 件","底层","货物接口在南侧，外侧贴抽取接头，收来的物品由本地铜管取走。","上层","外形与发阵共用一套阵台。点击显示菜单可查看两个层面。"],
+    trial:["自动连管试装","5 × 3 × 2 格 · 装配样例","传输管","相邻方块的管网侧自动接通，主管和上行分支使用同一种管。","物流接口","左右是同一种物流接口。左侧设为抽取，右侧设为存放。"],
+    pipe:["传输管",single,"自动连接","点击下方的方向按钮，模拟那一面放上或拆掉管网部件。管形会随邻面变化。","接面","共面相邻的管网部件会自动连接，上下方向和水平方向共用一种管。"],
+    interface:["物流接口",single,"设备面","宽法兰对准设备可用的进出料面。本例设备在西面，其余面随相邻管网自动接通。","接口模式","抽取把设备里的物品送进管网，存放把管网里的物品送进设备。标记随模式改变。"],
+    send:["空间法阵 · 发阵","3 × 2 × 3 格 · 14 件","底层","九格铺阵台。货物接口朝西，外侧的物流接口设为存放，物品沿本地铜管托运。","上层","四角各一根定向阵柱，中央定向晶坐在阵枢上，其余四格留空。"],
+    receive:["空间法阵 · 收阵","3 × 2 × 3 格 · 14 件","底层","货物接口在南侧，外侧的物流接口设为抽取，收来的物品由本地铜管取走。","上层","外形与发阵共用一套阵台。点击显示菜单可查看两个层面。"],
     foot:["阵柱基座",single,"摆位","底层四角各一块，抬高的石榫承托定向阵柱。","材质","青灰石阶沿阵盘铺开，台边留少量铜钉。"],
     ring:["阵纹基石",single,"摆位","占底层边中格。按位置旋转，让凹槽对准中央阵枢。","材质","浅青石面刻方槽，槽内嵌入玉条，铜扣固定两侧。"],
     core:["空间阵枢",single,"摆位","占底层正中一格。顶部铜框和玉座共同承托定向晶。","材质","四边的短玉条与阵纹朝向对齐，正中保留方形底座。"],
-    port:["货物接口",single,"设备面","金属宽口位于方块侧面中心。发阵朝西，收阵朝南。","形体","凹入的货腔和宽口与外侧接头相合。顶盖的小箭头标出货物流向。"],
+    port:["货物接口",single,"设备面","金属宽口位于方块侧面中心。发阵朝西，收阵朝南。","形体","凹入的货腔与外侧物流接口相合。顶盖的小箭头标出货物流向。"],
     post:["定向阵柱",single,"摆位","上层四角各一根，落在阵柱基座上。","材质","竖向玉条嵌在完整石柱上，顶部加铜箍和玉帽。"],
     focus:["定向晶",single,"摆位","上层中央一块，装在空间阵枢正上方。","材质","晶体靠连续的阶梯形硬边收尖，两侧铜卡件固定在石座上。"],
     golem:["机关傀儡 · 空篓","高约 1.99 格 · 预留 1 × 2 格净空","正面","浅木脸面嵌两枚玉眼，朱漆集中在帽檐、肩甲和背带。木胸板中央安装差事牌。","背面","背篓用横向交错的竹条编成，篓口加铜包边，朱色背带绕过胸板。"],
@@ -589,7 +596,7 @@ const groups = {
       const {width,height,yaw,pitch,zoom=1,section=false,layer="full",thumbnail=false}=options;
       if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
       gl.viewport(0,0,width,height);gl.clearColor(.115,.175,.182,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      const key=scene.id+"/"+layer+"/"+section;
+      const key=(scene.configuration??scene.id)+"/"+layer+"/"+section;
       gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       if(key!==signature){
         signature=key;
@@ -633,13 +640,24 @@ const groups = {
     console.warn(error.message);
   }
   let group="pipes",selected=scenes.get("trial"),layer="full",section=false,mode="iso",yaw=.77,pitch=.55,zoom=1,frame=0;
+  const neighbors={pipe:new Set(pipeDefaults),interface:new Set(interfaceDefaults)};
+  let transferMode="extract";
+  const directionNames={E:"东",W:"西",S:"南",N:"北",U:"上",D:"下"};
+  function updateSample(){
+    const id=selected.id;
+    if(!neighbors[id])return;
+    const faces=Object.keys(dirs).filter(d=>neighbors[id].has(d));
+    const solid=id==="interface"?interfaceModel(faces,transferMode):pipe(faces);
+    selected={...scenes.get(id),cubes:solid,configuration:id+"/"+faces.join("")+"/"+transferMode};
+    renderInfo();queue();
+  }
   function observe(){
     frame=0;if(!drawMain)return;
     const ratio=Math.min(2,devicePixelRatio||1);
     drawMain(selected,{width:Math.max(1,Math.round(canvas.clientWidth*ratio)),height:Math.max(1,Math.round(canvas.clientHeight*ratio)),yaw,pitch,zoom,section,layer});
   }
   function queue(){if(!frame)frame=requestAnimationFrame(observe);}
-  const angleBase=id=>id==="send"||id.startsWith("take")||id.startsWith("feed")?-Math.PI/2:0;
+  const angleBase=id=>id==="send"||id==="interface"?-Math.PI/2:0;
   function angle(name){
     mode=name;[yaw,pitch]=angleModes[name];
     if(name==="iso"&&selected.id==="trial")yaw=.41;
@@ -649,13 +667,22 @@ const groups = {
   }
   function renderInfo(){
     const {id,spec}=selected;
-    $("part-name").textContent=spec[0];$("size").textContent=spec[1];
+    $("part-name").textContent=spec[0];
+    $("size").textContent=spec[1]+(id==="interface"?(transferMode==="extract"?" · 抽取":" · 存放"):"");
     canvas.setAttribute("aria-label",spec[0]+"三维模型。方向键旋转，可缩放。");
     $("layer-control").hidden=!["send","receive"].includes(id);
     $("section").hidden=!(group==="pipes"&&id!=="trial");
     $("layer").value=layer;
     $("section").setAttribute("aria-pressed",String(section));
-    $("view-note").textContent=section?"剖视移开部分外壳，可检查管心和接头内部。":
+    $("sample-options").hidden=!neighbors[id];
+    $("mode-control").hidden=id!=="interface";
+    buttons("[data-neighbor]").forEach(b=>{
+      const dir=b.dataset.neighbor,isDevice=id==="interface"&&dir==="W";
+      b.disabled=isDevice;b.textContent=directionNames[dir]+(isDevice?" · 设备面":"");
+      b.setAttribute("aria-pressed",String(isDevice||Boolean(neighbors[id]?.has(dir))));
+    });
+    buttons("[data-transfer]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.transfer===transferMode)));
+    $("view-note").textContent=section?"剖视移开部分外壳，可检查管心和接口内部。":
       layer==="base"?"显示底层九格。":layer==="top"?"显示上层四根定向阵柱与一块定向晶。":"拖动旋转，滚轮缩放。也可使用方向键和视角按钮。";
     $("detail").replaceChildren(...spec.slice(2).map((value,i)=>{
       const p=document.createElement(i%2?"dd":"dt");p.textContent=value;return p;
@@ -663,11 +690,14 @@ const groups = {
     buttons("[data-part]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.part===id)));
   }
   function show(id){
-    selected=scenes.get(id);zoom=1;section=false;layer="full";renderInfo();angle(id==="loaded"?"rear":"iso");
+    selected=scenes.get(id);zoom=1;section=false;layer="full";
+    if(neighbors[id])updateSample();else renderInfo();
+    angle(id==="loaded"?"rear":"iso");
   }
   function selectGroup(key){
     group=key;
-    buttons("[data-family]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.family===key)));
+    buttons("button[data-family]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.family===key)));
+    $("items").dataset.modelGroup=key;
     $("items").replaceChildren(...groups[key].map(([id,name])=>{
       const button=document.createElement("button");button.type="button";button.dataset.part=id;
       if(drawThumb){
@@ -684,8 +714,15 @@ const groups = {
     yaw-=dx*.014;pitch=Math.max(-.16,Math.min(Math.PI/2-.0001,pitch+dy*.014));mode="";
     buttons("[data-angle]").forEach(b=>b.setAttribute("aria-pressed","false"));queue();
   }
-  buttons("[data-family]").forEach(b=>b.onclick=()=>selectGroup(b.dataset.family));
+  buttons("button[data-family]").forEach(b=>b.onclick=()=>selectGroup(b.dataset.family));
   buttons("[data-angle]").forEach(b=>b.onclick=()=>angle(b.dataset.angle));
+  buttons("[data-neighbor]").forEach(b=>b.onclick=()=>{
+    const set=neighbors[selected.id],dir=b.dataset.neighbor;
+    if(!set)return;
+    if(set.has(dir))set.delete(dir);else set.add(dir);
+    updateSample();
+  });
+  buttons("[data-transfer]").forEach(b=>b.onclick=()=>{transferMode=b.dataset.transfer;updateSample();});
   $("minus").onclick=()=>adjustZoom(1/1.18);$("plus").onclick=()=>adjustZoom(1.18);
   $("section").onclick=()=>{section=!section;renderInfo();queue();};
   $("layer").onchange=e=>{layer=e.target.value;renderInfo();queue();};
