@@ -94,7 +94,7 @@ option {background:Canvas;color:CanvasText}
       <div class="view-actions">
         <button id="minus" aria-label="缩小模型" type="button">−</button><button id="plus" aria-label="放大模型" type="button">＋</button>
         <button id="section" type="button" aria-pressed="false">剖开外壳</button>
-        <label id="layer-control" hidden>显示 <select id="layer"><option value="full">整座</option><option value="base">底层</option><option value="top">上层</option></select></label>
+        <label id="layer-control" hidden>显示 <select id="layer"><option value="full">整座</option><option value="lower">下托层</option><option value="base">承柱层</option><option value="top">上层</option></select></label>
       </div>
     </div>
     <figcaption class="caption" id="view-note"></figcaption>
@@ -119,6 +119,8 @@ option {background:Canvas;color:CanvasText}
   <dl class="detail" id="detail"></dl>
   <p class="description">图册用于确认造型与接面。模型以施工图的方块占位为准，侧面的门闩、筛匣和装甲厚度为本轮的外观提案。</p>
 </main>
+<script type="application/json" id="array-layout">{"parts":{"foot":"阵柱基石","ring":"阵纹基石","core":"空间阵枢","port":"货物接口","post":"定向阵柱","focus":"定向晶","fuel":"灵石接口"},"ends":{"send":{"cells":[{"pos":[-1,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,0,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,0,0],"part":"port","face":"W","allowed":["ring","port","fuel"]},{"pos":[-1,0,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,1,-1],"part":"post","face":"","allowed":["post"]},{"pos":[-1,1,1],"part":"post","face":"","allowed":["post"]},{"pos":[0,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,0],"part":"core","face":"","allowed":["core"]},{"pos":[0,0,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,1,0],"part":"focus","face":"","allowed":["focus"]},{"pos":[1,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,0,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,0,0],"part":"fuel","face":"E","allowed":["ring","port","fuel"]},{"pos":[1,0,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,1,-1],"part":"post","face":"","allowed":["post"]},{"pos":[1,1,1],"part":"post","face":"","allowed":["post"]}],"world":[11,21,4]},"receive":{"cells":[{"pos":[-1,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,0,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,0,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,0,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,1,-1],"part":"post","face":"","allowed":["post"]},{"pos":[-1,1,1],"part":"post","face":"","allowed":["post"]},{"pos":[0,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,0],"part":"core","face":"","allowed":["core"]},{"pos":[0,0,1],"part":"port","face":"S","allowed":["ring","port","fuel"]},{"pos":[0,1,0],"part":"focus","face":"","allowed":["focus"]},{"pos":[1,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,0,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,0,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,0,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,1,-1],"part":"post","face":"","allowed":["post"]},{"pos":[1,1,1],"part":"post","face":"","allowed":["post"]}],"world":[267,21,4]}}}</script>
+<script type="application/json" id="array-models">{"foot":[[-8,0,-8,16,1.2,16,"darkStone"],[-7.51,1.2,-7.51,15.02,1.15,15.02,"darkStone"],[-7.7,2.35,-7.7,15.4,5.98,15.4,"stone"],[-7.85,8.33,-7.85,15.7,0.45,15.7,"stone"],[-7.45,8.78,-7.45,14.9,0.37,14.9,"stone"],[-4.4,9.15,-4.4,8.8,0.56,8.8,"darkStone"],[-4.15,9.71,-4.15,8.3,0.71,8.3,"jade"],[-3.51,10.42,-3.51,7.02,0.65,7.02,"darkStone"],[-3.15,11.07,-3.15,6.3,4.12,6.3,"stone"],[-3.46,15.19,-3.46,6.92,0.41,6.92,"trim"],[-2.97,15.6,-2.97,5.94,0.4,5.94,"darkStone"],[-5.9,9.15,-5.9,0.63,0.16,0.63,"trim"],[-5.9,9.15,5.27,0.63,0.16,0.63,"trim"],[5.27,9.15,-5.9,0.63,0.16,0.63,"trim"],[5.27,9.15,5.27,0.63,0.16,0.63,"trim"]],"ring":[[-8,0,-8,16,2.0189,16,"darkStone"],[-7.51,2.0189,-7.51,15.02,1.9348,15.02,"darkStone"],[-7.7,3.9537,-7.7,15.4,10.061,15.4,"stone"],[-7.85,14.0147,-7.85,15.7,0.7571,15.7,"stone"],[-7.45,14.7718,-7.45,14.9,0.6225,14.9,"stone"],[-7.53,15.3943,-0.45,15.06,0.2019,0.9,"darkStone"],[-7.42,15.5962,-0.34,14.84,0.1094,0.68,"jade"],[-4.91,15.3943,-4.23,0.76,0.2019,1.6,"darkStone"],[-4.8,15.5962,-4.12,0.54,0.1094,1.38,"jade"],[-4.91,15.3943,-4.23,9.82,0.2019,0.75,"darkStone"],[-4.8,15.5962,-4.12,9.6,0.1094,0.53,"jade"],[4.14,15.3943,-4.23,0.76,0.2019,1.6,"darkStone"],[4.25,15.5962,-4.12,0.54,0.1094,1.38,"jade"],[-4.91,15.3943,2.63,0.76,0.2019,1.6,"darkStone"],[-4.8,15.5962,2.74,0.54,0.1094,1.38,"jade"],[-4.91,15.3943,3.48,9.82,0.2019,0.75,"darkStone"],[-4.8,15.5962,3.59,9.6,0.1094,0.53,"jade"],[4.14,15.3943,2.63,0.76,0.2019,1.6,"darkStone"],[4.25,15.5962,2.74,0.54,0.1094,1.38,"jade"],[-6.41,15.6972,-0.7,0.72,0.3028,1.4,"trim"],[5.69,15.6972,-0.7,0.72,0.3028,1.4,"trim"]],"core":[[-8,0,-8,16,1.2,16,"darkStone"],[-7.51,1.2,-7.51,15.02,1.15,15.02,"darkStone"],[-7.7,2.35,-7.7,15.4,5.98,15.4,"stone"],[-7.85,8.33,-7.85,15.7,0.45,15.7,"stone"],[-7.45,8.78,-7.45,14.9,0.37,14.9,"stone"],[-7.53,9.15,-0.45,3.22,0.12,0.9,"darkStone"],[-7.42,9.27,-0.34,3,0.065,0.68,"jade"],[4.31,9.15,-0.45,3.22,0.12,0.9,"darkStone"],[4.42,9.27,-0.34,3,0.065,0.68,"jade"],[-0.45,9.15,-7.53,0.9,0.12,3.22,"darkStone"],[-0.34,9.27,-7.42,0.68,0.065,3,"jade"],[-0.45,9.15,4.31,0.9,0.12,3.22,"darkStone"],[-0.34,9.27,4.42,0.68,0.065,3,"jade"],[-4.4,9.15,-4.4,8.8,0.56,8.8,"darkStone"],[-4.15,9.71,-4.15,8.3,0.71,8.3,"jade"],[-3.51,10.42,-3.51,7.02,0.65,7.02,"darkStone"],[-3.15,11.07,-3.15,6.3,4.12,6.3,"stone"],[-3.46,15.19,-3.46,6.92,0.41,6.92,"trim"],[-2.97,15.6,-2.97,5.94,0.4,5.94,"darkStone"]],"port":[[-8,0,-8,16,1.2,16,"darkStone"],[-7.7,1.2,-7.6,15.4,2.32,15.4,"stone"],[-7.7,3.52,-7.55,4.2,10.49,15.36,"stone"],[3.5,3.52,-7.55,4.2,10.49,15.36,"stone"],[-3.5,3.52,-7.55,7,10.26,1.6,"darkStone"],[-3.48,3.52,-5.94,6.96,0.85,13.72,"darkStone"],[-7.72,14.01,-7.53,15.44,0.72,15.06,"darkStone"],[-7.39,14.73,-7.32,14.78,0.57,14.68,"stone"],[-4.16,3.84,7.29,1.04,8.32,0.71,"bronze"],[3.12,3.84,7.29,1.04,8.32,0.71,"bronze"],[-3.12,3.84,7.29,6.24,1.04,0.71,"bronze"],[-3.12,11.12,7.29,6.24,1.04,0.71,"bronze"],[-5.16,6.45,7.81,0.7,3.1,0.12,"jade"],[4.46,6.45,7.81,0.7,3.1,0.12,"jade"],[-2.7,15.3,1.9,5.4,0.2,3.1,"inset"],[-1.83,15.5,2.52,3.66,0.16,0.53,"trim"],[-1.83,15.5,3.62,3.66,0.16,0.53,"trim"]],"post":[[-2.94,0,-2.94,5.88,0.82,5.88,"darkStone"],[-2.32,0.82,-2.32,4.64,7.25,4.64,"darkStone"],[-0.45,1.5,-2.46,0.9,5.73,0.14,"jade"],[-0.45,1.5,2.32,0.9,5.73,0.14,"jade"],[-2.46,1.5,-0.45,0.14,5.73,0.9,"jade"],[2.32,1.5,-0.45,0.14,5.73,0.9,"jade"],[-3.22,8.07,-3.22,6.44,0.84,6.44,"bronze"],[-2.79,8.91,-2.79,5.58,1.96,5.58,"jade"],[-2.22,10.87,-2.22,4.44,0.77,4.44,"paleJade"]],"focus":[[-3.91,0,-3.91,7.82,0.62,7.82,"bronze"],[-3.45,0.62,-3.45,6.9,1.07,6.9,"darkStone"],[-3.17,1.69,-2.78,6.34,2.4,5.56,"jade"],[-3.59,4.09,-2.91,7.18,4.02,5.82,"paleJade"],[-2.85,8.11,-2.42,5.7,2.34,4.84,"paleJade"],[-2.12,10.45,-1.88,4.24,2.09,3.76,"paleJade"],[-1.19,12.54,-1.1,2.38,1.19,2.2,"paleJade"],[-3.76,1.69,-1.35,0.56,3.53,2.7,"trim"],[3.2,1.69,-1.35,0.56,3.53,2.7,"trim"]],"fuel":[[-8,0,-8,16,1.2,16,"darkStone"],[-7.7,1.2,-7.6,15.4,2.32,15.4,"stone"],[-7.7,3.52,-7.55,4.2,10.49,15.36,"stone"],[3.5,3.52,-7.55,4.2,10.49,15.36,"stone"],[-3.5,3.52,-7.55,7,10.26,1.6,"darkStone"],[-3.48,3.52,-5.94,6.96,0.85,13.72,"darkStone"],[-7.72,14.01,-7.53,15.44,0.72,15.06,"darkStone"],[-7.39,14.73,-7.32,14.78,0.57,14.68,"stone"],[-4.16,3.84,7.29,1.04,8.32,0.71,"jade"],[3.12,3.84,7.29,1.04,8.32,0.71,"jade"],[-3.12,3.84,7.29,6.24,1.04,0.71,"jade"],[-3.12,11.12,7.29,6.24,1.04,0.71,"jade"],[-5.16,6.45,7.81,0.7,3.1,0.12,"jade"],[4.46,6.45,7.81,0.7,3.1,0.12,"jade"],[-2.26,6.3,7.2,4.52,3.4,0.64,"darkStone"],[-1.18,6.97,7.84,2.36,2.06,0.16,"paleJade"],[-2.42,15.3,1.92,4.84,0.21,3.12,"inset"],[-1.37,15.51,3.01,2.74,0.18,0.89,"jade"],[-0.46,15.51,2.28,0.92,0.18,2.35,"paleJade"]]}</script>
 <script id="model-geometry">
 "use strict";
 const materials = {
@@ -234,83 +236,27 @@ function interfaceModel(faces,mode){
   }
   return g.boxes;
 }
-function slabFoundation(g,base){
-  g.box(-8,0,-8,16,1.20,16,"darkStone");
-  g.box(-7.51,1.2,-7.51,15.02,1.15,15.02,"darkStone");
-  g.box(-7.7,2.35,-7.7,15.4,5.98,15.4,base);
-  g.box(-7.85,8.33,-7.85,15.70,.45,15.70,"stone");
-  g.box(-7.45,8.78,-7.45,14.9,.37,14.9,"stone");
+const arrayModels=JSON.parse(document.getElementById("array-models").textContent);
+function arrayPart(kind,face="S"){
+  const turn=(x,y,z)=>{
+    const v=y-8;
+    const [a,b,c]={
+      S:[x,v,z], W:[-z,v,x], N:[-x,v,-z], E:[z,v,-x],
+      U:[x,z,-v], D:[x,-z,v]
+    }[face];
+    return [a,b+8,c];
+  };
+  return arrayModels[kind].map(([x,y,z,w,h,d,mat])=>{
+    const lo=turn(x,y,z), hi=turn(x+w,y+h,z+d);
+    return {p:lo.map((a,i)=>Math.min(a,hi[i])),size:lo.map((a,i)=>Math.abs(a-hi[i])),mat};
+  });
 }
-function jadeGroove(g,x,z,w,d,y=9.15){
-  g.box(x-.11,y,z-.11,w+.22,.12,d+.22,"darkStone");
-  g.box(x,y+.12,z,w,.065,d,"jade");
-}
-function crownStand(g){
-  const levels=[
-    [4.40,9.15,.56,"darkStone"],[4.15,9.71,.71,"jade"],
-    [3.51,10.42,.65,"darkStone"],[3.15,11.07,4.12,"stone"],
-    [3.46,15.19,.41,"trim"],[2.97,15.60,.40,"darkStone"]
-  ];
-  for(const [r,y,h,mat] of levels)g.box(-r,y,-r,2*r,h,2*r,mat);
-}
-function arrayPart(kind,receiving=false){
-  const g=builder();
-  if(kind==="foot"){
-    slabFoundation(g,"stone");
-    crownStand(g);
-    for(const [x,z] of [[-5.9,-5.9],[-5.9,5.27],[5.27,-5.9],[5.27,5.27]])
-      g.box(x,9.15,z,.63,.16,.63,"trim");
-  }else if(kind==="ring"){
-    slabFoundation(g,"stone");
-    jadeGroove(g,-7.42,-.34,14.84,.68);
-    for(const side of [-1,1]){
-      jadeGroove(g,-4.80,side<0?-4.12:2.74,.54,1.38);
-      jadeGroove(g,-4.80,side<0?-4.12:3.59,9.60,.53);
-      jadeGroove(g,4.25,side<0?-4.12:2.74,.54,1.38);
-    }
-    for(const x of [-6.41,5.69])g.box(x,9.33,-.70,.72,.18,1.4,"trim");
-  }else if(kind==="core"){
-    slabFoundation(g,"stone");
-    for(const [x,z,w,d] of [[-7.42,-.34,3.0,.68],[4.42,-.34,3.0,.68],[-.34,-7.42,.68,3.0],[-.34,4.42,.68,3.0]])
-      jadeGroove(g,x,z,w,d);
-    crownStand(g);
-  }else if(kind==="port"){
-    g.box(-8,0,-8,16,1.2,16,"darkStone");
-    g.box(-7.7,1.2,-7.6,15.4,2.32,15.4,"stone");
-    for(const x of [-7.70,3.5])g.box(x,3.52,-7.55,4.2,7.65,15.36,"stone");
-    g.box(-3.5,3.52,-7.55,7,7.42,1.60,"darkStone");
-    g.box(-3.48,3.52,-5.94,6.96,.85,13.72,"darkStone");
-    g.box(-7.72,11.17,-7.53,15.44,.72,15.06,"darkStone");
-    g.box(-7.39,11.89,-7.32,14.78,.57,14.68,"stone");
-    sleeve(g,"S",7.29,8,4.16,3.12,"bronze");
-    for(const b of g.boxes.slice(-4))b.p[1]+=8;
-    for(const x of [-5.16,4.46])g.box(x,6.45,7.81,.7,3.1,.12,"jade");
-    g.box(-2.13,12.46,1.7,4.26,.16,3.45,"inset");
-    const sign=receiving?1:-1, color=receiving?"paleJade":"cream";
-    for(let i=-2;i<=2;i++){
-      const z=3.43+sign*(.72-Math.abs(i)*.43);
-      g.box(i*.5-.27,12.62,z-.24,.54,.10,.49,color);
-    }
-    g.box(-.26,12.62,sign>0?2.13:3.44,.52,.10,1.28,color);
-  }else if(kind==="post"){
-    g.box(-2.94,0,-2.94,5.88,.82,5.88,"darkStone");
-    g.box(-2.32,.82,-2.32,4.64,7.25,4.64,"darkStone");
-    for(const z of [-2.46,2.32])g.box(-.45,1.50,z,.90,5.73,.14,"jade");
-    for(const x of [-2.46,2.32])g.box(x,1.50,-.45,.14,5.73,.90,"jade");
-    g.box(-3.22,8.07,-3.22,6.44,.84,6.44,"bronze");
-    g.box(-2.79,8.91,-2.79,5.58,1.96,5.58,"jade");
-    g.box(-2.22,10.87,-2.22,4.44,.77,4.44,"paleJade");
-  }else{
-    g.box(-3.91,0,-3.91,7.82,.62,7.82,"bronze");
-    g.box(-3.45,.62,-3.45,6.9,1.07,6.9,"darkStone");
-    g.box(-3.17,1.69,-2.78,6.34,2.4,5.56,"jade");
-    g.box(-3.59,4.09,-2.91,7.18,4.02,5.82,"paleJade");
-    g.box(-2.85,8.11,-2.42,5.7,2.34,4.84,"paleJade");
-    g.box(-2.12,10.45,-1.88,4.24,2.09,3.76,"paleJade");
-    g.box(-1.19,12.54,-1.10,2.38,1.19,2.20,"paleJade");
-    for(const x of [-3.76,3.20])g.box(x,1.69,-1.35,.56,3.53,2.7,"trim");
+function placeArrayCubes(g,cells,offsetX=0,separated=false){
+  for(const {pos:[x,y,z],part,face} of cells){
+    const layer=y<0?"lower":y>0?"top":"base";
+    const alignRing=part==="ring"&&x===0&&z!==0?1:0;
+    g.place(arrayPart(part,face||"S"),x*16+offsetX,y*(separated?28:16),z*16,alignRing,layer);
   }
-  return g.boxes;
 }
 </script>
 <script id="model-collections">
@@ -327,15 +273,10 @@ function lineup(){
   return g.boxes;
 }
 function wholeArray(receiving){
-  const g=builder();
-  for(let z=-1;z<=1;z++)for(let x=-1;x<=1;x++){
-    const corner=x!==0&&z!==0, center=x===0&&z===0;
-    const port=receiving?x===0&&z===1:x===-1&&z===0;
-    const piece=corner?"foot":center?"core":port?"port":"ring";
-    g.place(arrayPart(piece,receiving),x*16,0,z*16,port&&!receiving?1:!port&&x===0&&!center?1:0,"base");
-    if(corner||center)g.place(arrayPart(corner?"post":"focus"),x*16,16,z*16,0,"top");
-  }
-  return g.boxes;
+  const layout=JSON.parse(document.getElementById("array-layout").textContent);
+  const model=builder();
+  placeArrayCubes(model,layout.ends[receiving?"receive":"send"].cells);
+  return model.boxes;
 }
 function golem(loaded){
   const g=builder();
@@ -415,9 +356,9 @@ const groups = {
   ],
   array:[
     ["send","发阵",()=>wholeArray(false)],["receive","收阵",()=>wholeArray(true)],
-    ["foot","阵柱基座",()=>arrayPart("foot")],["ring","阵纹基石",()=>arrayPart("ring")],
+    ["foot","阵柱基石",()=>arrayPart("foot")],["ring","阵纹基石",()=>arrayPart("ring")],
     ["core","空间阵枢",()=>arrayPart("core")],["port","货物接口",()=>arrayPart("port")],
-    ["post","定向阵柱",()=>arrayPart("post")],["focus","定向晶",()=>arrayPart("focus")]
+    ["fuel","灵石接口",()=>arrayPart("fuel")],["post","定向阵柱",()=>arrayPart("post")],["focus","定向晶",()=>arrayPart("focus")]
   ],
   golem:[["golem","空篓",()=>golem(false)],["loaded","装药",()=>golem(true)]]
 };
@@ -581,7 +522,7 @@ const groups = {
       if(key!==signature){
         signature=key;
         visible=scene.cubes.filter(c=>(layer==="full"||c.layer===layer)&&(!section||!c.hide));
-        const ground=layer==="top"?16:(scene.ground??0);
+        const ground=({lower:-16,base:0,top:16})[layer]??scene.ground??0;
         const mesh=vertices(visible,ground-.03125);
         gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);meshLength=mesh.length/9;box=bounds(visible);
       }
@@ -621,12 +562,13 @@ const groups = {
     trial:["自动连管试装","5 × 3 × 2 格 · 装配样例","传输管","相邻方块的管网侧自动接通，主管和上行分支使用同一种管。","物流接口","左右是同一种物流接口。左侧设为抽取，右侧设为存放。"],
     pipe:["传输管",single,"自动连接","点击下方的方向按钮，模拟那一面放上或拆掉管网部件。管形会随邻面变化。","接面","共面相邻的管网部件会自动连接，上下方向和水平方向共用一种管。"],
     interface:["物流接口",single,"设备面","宽法兰对准设备可用的进出料面。本例设备在西面，其余面随相邻管网自动接通。","接口模式","抽取把设备里的物品送进管网，存放把管网里的物品送进设备。标记随模式改变。"],
-    send:["空间法阵 · 发阵","3 × 2 × 3 格 · 14 件","底层","九格铺阵台。货物接口朝西，外侧的物流接口设为存放，物品沿本地铜管托运。","上层","四角各一根定向阵柱，中央定向晶坐在阵枢上，其余四格留空。"],
-    receive:["空间法阵 · 收阵","3 × 2 × 3 格 · 14 件","底层","货物接口在南侧，外侧的物流接口设为抽取，收来的物品由本地铜管取走。","上层","外形与发阵共用一套阵台。点击显示菜单可查看两个层面。"],
-    foot:["阵柱基座",single,"摆位","底层四角各一块，抬高的石榫承托定向阵柱。","材质","青灰石阶沿阵盘铺开，台边留少量铜钉。"],
-    ring:["阵纹基石",single,"摆位","占底层边中格。按位置旋转，让凹槽对准中央阵枢。","材质","浅青石面刻方槽，槽内嵌入玉条，铜扣固定两侧。"],
-    core:["空间阵枢",single,"摆位","占底层正中一格。顶部铜框和玉座共同承托定向晶。","材质","四边的短玉条与阵纹朝向对齐，正中保留方形底座。"],
-    port:["货物接口",single,"设备面","金属宽口位于方块侧面中心。发阵朝西，收阵朝南。","形体","凹入的货腔与外侧物流接口相合。顶盖的小箭头标出货物流向。"],
+    send:["空间法阵 · 发阵","3 × 3 × 3 格 · 23 块","接面","示例的西侧铺货物接口，东侧铺灵石接口。","阵台成型","四根阵柱正下方固定为阵柱基石。其余十三个铺面可以换接口。"],
+    receive:["空间法阵 · 收阵","3 × 3 × 3 格 · 23 块","接面","示例的货物接口在南侧，外接物流接口抽取阵枢的货物。","上层","四角放定向阵柱，中央放定向晶。"],
+    foot:["阵柱基石",single,"摆位","承柱层四角各一块，抬高的石榫承托定向阵柱。","材质","青灰石阶沿阵盘铺开，台边留少量铜钉。"],
+    ring:["阵纹基石",single,"摆位","可铺下托层九格和承柱层边中格。","材质","浅青石面刻方槽，槽内嵌入玉条，铜扣固定两侧。"],
+    core:["空间阵枢",single,"摆位","占承柱层正中一格。顶部铜框和玉座共同承托定向晶。","材质","四边的短玉条与阵纹朝向对齐，正中保留方形底座。"],
+    port:["货物接口",single,"设备面","开口对准外接管网的物流接口。","摆位","可放在十三个可换格中的任意一格。"],
+    fuel:["灵石接口",single,"接线","翡翠色开口可接设为存放的物流接口。","用途","自身暂存灵石。阵台成型后阵枢可以从已归属的接口取石。"],
     post:["定向阵柱",single,"摆位","上层四角各一根，落在阵柱基座上。","材质","竖向玉条嵌在完整石柱上，顶部加铜箍和玉帽。"],
     focus:["定向晶",single,"摆位","上层中央一块，装在空间阵枢正上方。","材质","晶体靠连续的阶梯形硬边收尖，两侧铜卡件固定在石座上。"],
     golem:["机关傀儡 · 空篓","高约 1.99 格 · 预留 1 × 2 格净空","正面","浅木脸面嵌两枚玉眼，朱漆集中在帽檐、肩甲和背带。木胸板中央安装差事牌。","背面","背篓用横向交错的竹条编成，篓口加铜包边，朱色背带绕过胸板。"],
@@ -635,7 +577,7 @@ const groups = {
   const angleModes={iso:[.77,.55],front:[0,.02],rear:[Math.PI,.13],top:[0,Math.PI/2-.0001]};
   const pipeParts=new Set(groups.pipes.map(([id])=>id));
   const scenes=new Map(Object.values(groups).flat().map(([id,name,factory])=>
-    [id,{id,name,cubes:factory(),spec:specs[id],ground:id==="trial"?-2:pipeParts.has(id)?-8:0}]));
+    [id,{id,name,cubes:factory(),spec:specs[id],ground:id==="trial"?-2:pipeParts.has(id)?-8:["send","receive"].includes(id)?-16:0}]));
   const canvas=$("view"),thumbCanvas=document.createElement("canvas");
   let drawMain,drawThumb;
   try{drawMain=renderer(canvas);drawThumb=renderer(thumbCanvas);}
@@ -689,7 +631,7 @@ const groups = {
     });
     buttons("[data-transfer]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.transfer===transferMode)));
     $("view-note").textContent=section?"剖视移开部分外壳，可检查管心和接口内部。":
-      layer==="base"?"显示底层九格。":layer==="top"?"显示上层四根定向阵柱与一块定向晶。":"拖动旋转，滚轮缩放。也可使用方向键和视角按钮。";
+      layer==="lower"?"显示下托层九格。":layer==="base"?"显示承柱层九格。":layer==="top"?"显示上层四根定向阵柱与一块定向晶。":"拖动旋转，滚轮缩放。也可使用方向键和视角按钮。";
     $("detail").replaceChildren(...spec.slice(2).map((value,i)=>{
       const p=document.createElement(i%2?"dd":"dt");p.textContent=value;return p;
     }));

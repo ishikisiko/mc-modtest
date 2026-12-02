@@ -8,6 +8,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "src/main/resources/data/yuanxian"
+ARRAY_ART = json.loads((HERE.parents[1] / "tools/logistics/space_array_shapes.json").read_text())
+ARRAY_PATTERN = json.loads((DATA / "space_array/pattern.json").read_text())
+ARRAY_SHEET_PARTS = {key: "array_fuel" if key == "fuel" else key for key in ARRAY_ART["parts"]}
 VECTORS = {"E": (1, 0, 0), "W": (-1, 0, 0), "U": (0, 1, 0),
            "D": (0, -1, 0), "S": (0, 0, 1), "N": (0, 0, -1)}
 OPPOSITE = {"E": "W", "W": "E", "U": "D", "D": "U", "N": "S", "S": "N"}
@@ -27,14 +30,10 @@ PARTS = {
     "flower": ("凝露花植株", "花", "farm", "yuanxian:dew_blossom_crop"),
     "pipe": ("传输管", "", "pipe", ""),
     "interface": ("物流接口", "接", "pipe", ""),
-    "foot": ("阵柱基座", "座", "array", ""),
-    "ring": ("阵纹基石", "纹", "array", ""),
-    "core": ("空间阵枢", "枢", "array", ""),
-    "port": ("货物接口", "货", "array", ""),
-    "post": ("定向阵柱", "阵", "array", ""),
-    "focus": ("定向晶", "晶", "array", ""),
     "eye": ("天然铁矿眼", "眼", "mine", "yuanxian:iron_mine_eye"),
 }
+for role, part in ARRAY_ART["parts"].items():
+    PARTS[ARRAY_SHEET_PARTS[role]] = part["name"], part["glyph"], "array", "yuanxian:" + part["id"]
 for part, name, glyph in (
     ("mine_station", "矿站控制器", "控"), ("mine_column", "采掘立柱", "柱"),
     ("mine_head", "采掘头", "钻"), ("mine_intake", "引脉座", "引"),
@@ -51,6 +50,16 @@ for role, name, glyph in (
 
 def offset(p, delta):
     return tuple(a + b for a, b in zip(p, delta, strict=True))
+
+
+def array_cells():
+    return {
+        (x - 1, layer["y"], z - 1): ARRAY_PATTERN["legend"][symbol]
+        for layer in ARRAY_PATTERN["layers"]
+        for z, row in enumerate(layer["rows"])
+        for x, symbol in enumerate(row)
+        if symbol != "."
+    }
 
 
 def direction(a, b):
@@ -106,21 +115,17 @@ class Sheet:
     def array_pad(self, x, z, face):
         self.array = (x, 1, z)
         mouth = offset(self.array, VECTORS[face])
-        for dx in range(-1, 2):
-            for dz in range(-1, 2):
-                bottom, top = (x+dx, 1, z+dz), (x+dx, 2, z+dz)
-                if dx and dz:
-                    self.put(bottom, "foot")
-                    self.put(top, "post")
-                elif (dx, dz) == (0, 0):
-                    self.put(bottom, "core", label="发阵阵枢" if self.key == "mine" else "收阵阵枢")
-                    self.put(top, "focus")
-                else:
-                    if bottom == mouth:
-                        self.put(bottom, "port", label="托运匣入口" if self.key == "mine" else "收阵出货口", face=face)
-                    else:
-                        self.put(bottom, "ring")
-                    self.clear(top, "两根阵柱之间留空。")
+        stone_input = offset(self.array, VECTORS["E"]) if self.key == "mine" else None
+        for local, allowed in array_cells().items():
+            pos = offset(self.array, local)
+            if pos == mouth:
+                assert "port" in allowed
+                self.put(pos, "port", label="发阵进货口" if self.key == "mine" else "收阵出货口", face=face)
+            elif pos == stone_input:
+                assert "fuel" in allowed
+                self.put(pos, "array_fuel", label="发阵灵石接口", face="E")
+            else:
+                self.put(pos, allowed[0], note="可换成货物接口或灵石接口。" if len(allowed) > 1 else "")
         self.clear((x, 3, z), "定向晶上方留空。")
 
     def garden(self, z, aisle_z, barrel, light):
@@ -157,8 +162,7 @@ class Sheet:
         assert head in self.nets and self.cells[head]["t"] == "pipe", (key, head)
         assert mode in ("extract", "store"), mode
         assert self.nets.get(machine) is None and device["t"] not in ("air", "clear")
-        # Outside faces of the registered machines, plus the two proposed array mouths.
-        if device["t"] in ("input", "fuel", "output", "mine_outlet", "port"):
+        if device["t"] in ("input", "fuel", "output", "mine_outlet", "port", "array_fuel"):
             assert side == device["face"], (key, side, device)
         if device["t"] == "furnace":
             assert (side, mode) == {"smelt":("U","store"),"coal":("E","store"),"ingots":("D","extract")}[key]
@@ -214,7 +218,8 @@ class Sheet:
             assert any(offset(crop,v) in self.walk for v in (VECTORS["N"],VECTORS["S"]))
             assert self.cells[offset(crop,VECTORS["D"])]["t"] == "soil"
         direction(self.walk[-1],self.field_barrel)
-        assert not any(p[1] == 0 and c["t"] not in ("floor", "eye", "soil") for p,c in self.cells.items())
+        allowed_floor = {"floor", "eye", "soil", "ring", "port", "array_fuel"}
+        assert not any(p[1] == 0 and c["t"] not in allowed_floor for p,c in self.cells.items())
         return {"name":self.name, "size":self.size, "origin":self.origin, "center":self.array,
                 "cells":[[list(p),c] for p,c in sorted(self.cells.items()) if c["t"] != "floor"],
                 "walk":self.walk, "beds":self.beds, "barrel":self.field_barrel, "routes":self.routes}
@@ -276,7 +281,7 @@ def workshop():
 
 
 def mine():
-    s = Sheet("mine", "矿场", (14, 4, 10), (0,20,0))
+    s = Sheet("mine", "矿场", (17, 4, 10), (0,20,0))
     s.array_pad(11,4,"W")
     s.aisle((11,1,2), "发阵检修与补充灵石的位置")
     eye = (3,0,4)
@@ -299,6 +304,11 @@ def mine():
     s.endpoint("sender",(10,1,4),"W","store")
     s.route("出矿口 → 托运匣", "ore","sender","粗铁")
     s.route("田边药桶 → 托运匣", "herb","sender","聚灵叶、凝露花")
+    s.put((16, 1, 4), "barrel", label="灵石补给桶")
+    s.pipe_run("发阵灵石补给管网", (13, 1, 4), (15, 1, 4))
+    s.endpoint("stone_stock", (16, 1, 4), "W", "extract")
+    s.endpoint("array_fuel", (12, 1, 4), "E", "store")
+    s.route("灵石补给桶 → 发阵灵石接口", "stone_stock", "array_fuel", "灵石")
     return s
 
 
@@ -310,21 +320,24 @@ def build():
 
 
 def array_layout(data):
-    parts = {key: value[0] for key, value in data["parts"].items() if value[2] == "array"}
-    ends, quantities = {}, {}
+    parts = {key: value["name"] for key, value in ARRAY_ART["parts"].items()}
+    drawing_roles = {value: key for key, value in ARRAY_SHEET_PARTS.items()}
+    ends = {}
+    rules = array_cells()
     for role, name in (("send", "mine"), ("receive", "home")):
         sheet = data["sheets"][name]
         center = sheet["center"]
         cells = []
         for pos, cell in sheet["cells"]:
-            if cell["t"] in parts:
+            if cell["t"] in drawing_roles:
+                part = drawing_roles[cell["t"]]
                 local = [value - origin for value, origin in zip(pos, center, strict=True)]
-                cells.append({"pos": local, "part": cell["t"], "face": cell.get("face", "")})
-        assert Counter(cell["pos"][1] for cell in cells) == {0: 9, 1: 5}
-        quantities[role] = Counter(cell["part"] for cell in cells)
+                allowed = rules[tuple(local)]
+                assert part in allowed
+                cells.append({"pos": local, "part": part, "face": cell.get("face", ""), "allowed": allowed})
+        assert {tuple(cell["pos"]) for cell in cells} == set(rules)
         ends[role] = {"cells": cells, "world": offset(sheet["origin"], center)}
-    assert quantities["send"] == quantities["receive"]
-    return {"parts": parts, "quantities": quantities["send"], "ends": ends}
+    return {"parts": parts, "ends": ends}
 
 
 def script_bounds(html, marker):
@@ -355,8 +368,14 @@ def main():
     update_page(HERE / "index.html", {
         '<script type="application/json" id="blueprint-data">': json_payload(data),
     }, args.check)
+    scripts = {
+        '<script type="application/json" id="array-layout">': json_payload(array_layout(data)),
+        '<script type="application/json" id="array-models">': json_payload({
+            key: part["boxes"] for key, part in ARRAY_ART["parts"].items()
+        }),
+    }
+    update_page(HERE / "models.html", scripts, args.check)
     models = (HERE / "models.html").read_text()
-    scripts = {'<script type="application/json" id="array-layout">': json_payload(array_layout(data))}
     for script_id in ("model-geometry", "model-renderer"):
         marker = f'<script id="{script_id}">'
         start, end = script_bounds(models, marker)
