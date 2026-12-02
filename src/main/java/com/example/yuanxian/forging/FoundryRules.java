@@ -8,7 +8,7 @@ import java.lang.reflect.*;
 import com.google.gson.*;
 
 /** Authored foundry values. All gameplay consumers use this single generated resource. */
-public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Bonus caps,
+public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Caps caps,
         int automatic_ticks_per_point, List<Hammer> hammers, List<Handle> handles,
         List<Fire> fires, FireRules fire, Bonus fire_bonus, Assembly assembly, Map<String,String> palette, Map<String,List<String>> affinity_items, Worldgen worldgen, HandleEffects handle_effects) {
     public record Heat(int capacity,int minimum,int ideal,int gain_per_tick,int passive_ticks_per_unit,
@@ -16,6 +16,7 @@ public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Bo
     public record Skill(int experience_per_level,int max_level,int maximum_experience,double power_per_level,
                         int quality_per_level,double overleveled_multiplier,int grade_level_span) {}
     public record Bonus(double attack,double speed,double durability,double armor,double qi_discount) {}
+    public record Caps(double attack,double durability,double armor,double qi_discount) {}
     public record Hammer(String id,String name,int power,int quality,int durability,String material,String color) {}
     public record Handle(String id,String name,String ingredient,double attack,double speed,double durability,
                          double qi,double movement,double knockback,String effect,double effect_value,int effect_ticks,String color) {}
@@ -46,7 +47,8 @@ public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Bo
         finite(skill.power_per_level(),0,0.1);finite(skill.overleveled_multiplier(),0,1);finite(heat.minimum_efficiency(),0.1,1);
         finite(handle_effects.nurture_min_power_fraction(),0,1);
         finite(fire.maturity_scale(),0,1);finite(fire.capture_health_fraction(),0,1);
-        validateBonus(manual);validateBonus(caps);validateBonus(fire_bonus);
+        validateBonus(manual);validateBonus(fire_bonus);
+        finite(caps.attack(),0,2);finite(caps.durability(),0,3);finite(caps.armor(),0,0.5);finite(caps.qi_discount(),0,0.49);
         unique(hammers.stream().map(Hammer::id).toList());unique(handles.stream().map(Handle::id).toList());unique(fires.stream().map(Fire::id).toList());
         for(var h:hammers){if(h.power()<1||h.power()>10000||h.quality()<0||h.quality()>10000||h.durability()<1||h.durability()>10000)
             throw new IllegalArgumentException("Invalid hammer "+h.id());ForgingIngredients.validate(h.material());}
@@ -94,6 +96,12 @@ public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Bo
         if(in==null)throw new IllegalStateException("Missing foundry rules");return parse(new InputStreamReader(in,StandardCharsets.UTF_8));
     }catch(IOException e){throw new IllegalStateException(e);}}
     public Hammer hammer(String id){return hammers.stream().filter(h->h.id().equals(id)).findFirst().orElseThrow();}
-    public Handle handle(String id){return handles.stream().filter(h->h.id().equals(id)).findFirst().orElseThrow();}
+    public Handle handle(String id){
+        if (id.startsWith("golem_")) {
+            var spec = com.example.yuanxian.golem.GolemRules.handle(id);
+            if (spec != null) return spec.equipmentHandle();
+        }
+        return handles.stream().filter(h -> h.id().equals(id)).findFirst().orElseThrow();
+    }
     public Fire flame(String id){return fires.stream().filter(f->f.id().equals(id)).findFirst().orElseThrow();}
 }

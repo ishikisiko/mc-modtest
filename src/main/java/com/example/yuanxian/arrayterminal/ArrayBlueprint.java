@@ -43,12 +43,14 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
         static Mark decode(int bits) { return VALUES[bits]; }
     }
 
-    public record Cell(BlockPos pos, BlockState state, boolean oriented) {
+    public record Cell(BlockPos pos, BlockState state, boolean oriented, Direction optionalSocket) {
+        public Cell(BlockPos pos, BlockState state, boolean oriented) { this(pos, state, oriented, null); }
         public boolean air() { return state.isAir(); }
         public Item item() { return state.getBlock().asItem(); }
 
         public boolean matches(BlockState actual) {
             if (air()) return actual.isAir();
+            if (optionalSocket != null && com.example.yuanxian.golem.GolemSocket.matches(actual, optionalSocket)) return true;
             return actual.is(state.getBlock()) && (!oriented
                     || actual.getValue(BlockStateProperties.HORIZONTAL_FACING)
                     == state.getValue(BlockStateProperties.HORIZONTAL_FACING));
@@ -63,7 +65,8 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
                 if (role == AlchemyArrayRules.Role.AIR) return new Cell(pos, Blocks.AIR.defaultBlockState(), false);
                 var block = AlchemyArrayContent.PARTS.get(role).get();
                 return new Cell(pos, block.defaultBlockState().setValue(AlchemyArrayBlock.FACING,
-                        AlchemyArrayPattern.outward(front, cell)), role.port() || role == AlchemyArrayRules.Role.CONTROLLER);
+                        AlchemyArrayPattern.outward(front, cell)), role.port() || role == AlchemyArrayRules.Role.CONTROLLER,
+                        com.example.yuanxian.golem.GolemSocket.cell(cell.x(), cell.y(), cell.z()) ? front : null);
             }).toList();
             case FORGING -> ForgingArrayRules.get().layout(ForgingArrayRules.Tier.byIndex(tier)).cells().stream().map(cell -> {
                 var pos = ForgingArrayPattern.worldPos(root, front, cell);
@@ -71,7 +74,8 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
                 if (role == ForgingArrayRules.Role.AIR) return new Cell(pos, Blocks.AIR.defaultBlockState(), false);
                 var block = ForgingArrayContent.PARTS.get(role).get();
                 return new Cell(pos, block.defaultBlockState().setValue(ForgingArrayBlock.FACING, front),
-                        role == ForgingArrayRules.Role.CONTROLLER);
+                        role == ForgingArrayRules.Role.CONTROLLER,
+                        com.example.yuanxian.golem.GolemSocket.cell(cell.x(), cell.y(), cell.z()) ? front : null);
             }).toList();
         };
     }

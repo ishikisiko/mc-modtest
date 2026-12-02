@@ -28,6 +28,8 @@ public record AssemblyPlan(ItemStack result,ItemStack returned,int reason) {
         result.set(ModDataComponents.FORGE_CRAFT.get(),before.withHandle(handle));WorkshopEquipment.refresh(result);
         result.setDamageValue(Math.min(result.getMaxDamage()-1,(int)Math.ceil(result.getMaxDamage()*wear)));
         var old=ModItems.FOUNDRY_ITEMS.get(before.handle()+"_handle");
+        if (old == null && com.example.yuanxian.golem.GolemRules.handle(before.handle()) != null)
+            return new AssemblyPlan(result, ItemStack.EMPTY, 0);
         if(old==null)return invalid(1);
         return new AssemblyPlan(result,new ItemStack(old.get()),0);
     }

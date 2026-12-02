@@ -83,6 +83,10 @@ public final class WorkshopEquipment {
         var work=FoundryEquipment.record(stack);var benefits=FoundryEquipment.benefits(stack);
         lines.add(Component.translatable("foundry.yuanxian.bonus_detail",amount(benefits.attack()*100),amount(benefits.speed()*100),amount(benefits.durability()*100),amount(benefits.armor()*100),amount(-benefits.qiDiscount()*100)).withStyle(net.minecraft.ChatFormatting.AQUA));
         if(!craft.get().armor())lines.add(Component.translatable("foundry.yuanxian.handle",FoundryEquipment.handle(stack).name()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        var golemHandle = com.example.yuanxian.golem.GolemRules.handle(work.handle());
+        if (craft.get().tool() && golemHandle != null && golemHandle.grade() > 1)
+            lines.add(Component.literal("专属柄  挖掘 ×" + amount(golemHandle.speed()) + "  耐久 ×" + amount(golemHandle.durability()))
+                    .withStyle(net.minecraft.ChatFormatting.AQUA));
         if(!work.fire().isEmpty())lines.add(Component.translatable("foundry.yuanxian.fire",FoundryRules.get().flame(work.fire()).name(),work.fireMaturity()).withStyle(net.minecraft.ChatFormatting.AQUA));
         lines.add(Component.translatable("workshop.yuanxian.experience",r.experience(),rules.available(r,craft.get())).withStyle(net.minecraft.ChatFormatting.GRAY));
         lines.add(Component.translatable("workshop.yuanxian.tempering",r.strikes(),craft.get().max_strikes()).withStyle(net.minecraft.ChatFormatting.DARK_AQUA));

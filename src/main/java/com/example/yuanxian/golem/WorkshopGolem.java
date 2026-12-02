@@ -1,0 +1,348 @@
+package com.example.yuanxian.golem;
+
+import com.example.yuanxian.alchemy.array.AlchemyArrayBlockEntity;
+import com.example.yuanxian.forging.ForgingCosts;
+import com.example.yuanxian.forging.array.ForgingArrayBlockEntity;
+import com.example.yuanxian.qiankun.QiankunCoreEntity;
+import com.example.yuanxian.spiritstone.SpiritStoneSources;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Objects;
+import java.util.UUID;
+
+public final class WorkshopGolem extends PathfinderMob {
+    private static final EntityDataAccessor<Integer> GRADE = SynchedEntityData.defineId(WorkshopGolem.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> WORKING = SynchedEntityData.defineId(WorkshopGolem.class, EntityDataSerializers.BOOLEAN);
+
+    public enum Status {
+        IDLE("等待工单"), PORT("请绑定完整生产阵的傀儡接口"), STORAGE("储存不可用"),
+        MOVING("前往接口"), BUSY("工位忙碌"), HEATING("正在加工"), FULL("储存已满，成品留在阵中"),
+        WAITING("等材料或所需炉阵级别"), STOCKED("库存已达到目标");
+        public final String text;
+        Status(String text) { this.text = text; }
+    }
+
+    private UUID owner;
+    private BlockPos port, storage, core;
+    private UUID coreId;
+    private boolean forgingStation;
+    private final ArrayList<GolemOrders.Order> orders = new ArrayList<>();
+    private int active = -1;
+    private boolean precursor;
+    private Status status = Status.IDLE;
+
+    public WorkshopGolem(EntityType<? extends WorkshopGolem> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+    }
+
+    static AttributeSupplier.Builder attributes() {
+        return createMobAttributes().add(Attributes.MAX_HEALTH, 24).add(Attributes.MOVEMENT_SPEED, .23)
+                .add(Attributes.KNOCKBACK_RESISTANCE, .35).add(Attributes.FOLLOW_RANGE, 24);
+    }
+
+    @Override protected void registerGoals() { goalSelector.addGoal(0, new FloatGoal(this)); }
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.IRON_GOLEM_HURT; }
+    @Override protected SoundEvent getDeathSound() { return SoundEvents.IRON_GOLEM_DEATH; }
+    @Override protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        playSound(SoundEvents.WOOD_STEP, .2F, 1.2F);
+    }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(GRADE, 1);
+        builder.define(WORKING, false);
+    }
+
+    public int grade() { return entityData.get(GRADE); }
+    public boolean working() { return entityData.get(WORKING); }
+    public Status status() { return status; }
+    public boolean owned(Player player) { return isAlive() && player.getUUID().equals(owner) && !player.isSpectator(); }
+    void claim(ServerPlayer player) { if (owner == null) owner = player.getUUID(); }
+    int orderCount() { return orders.size(); }
+    GolemOrders.Order order(int index) { return index >= 0 && index < orders.size() ? orders.get(index) : null; }
+    int activeOrder() { return active; }
+
+    private ServerLevel world() { return (ServerLevel) level(); }
+    BlockEntity station() { return port == null ? null : GolemSocket.controller(level(), port); }
+    boolean forgingStation() { return forgingStation; }
+    boolean central() { return core != null; }
+    boolean linked(QiankunCoreEntity central) {
+        return core != null && core.equals(central.getBlockPos()) && central.identity().equals(coreId);
+    }
+
+    private boolean toLocal(BlockPos pos) {
+        return pos.closerThan(port == null ? blockPosition() : port, GolemRules.INSTANCE.local_range() + .001);
+    }
+
+    private boolean permission(ServerPlayer player, BlockPos pos) {
+        return player.level() == level() && world().hasChunkAt(pos) && world().mayInteract(player, pos);
+    }
+
+    boolean bindPort(ServerPlayer player, BlockPos pos) {
+        var controller = GolemSocket.controller(world(), pos);
+        if (!owned(player) || !permission(player, pos) || controller == null || !permission(player, controller.getBlockPos())
+                || active >= 0 || !pos.closerThan(blockPosition(), GolemRules.INSTANCE.local_range() + .001)) return false;
+        var previous = station();
+        if (previous != null && GolemOrders.furnace(previous).ownedBy(getUUID())) return false;
+        if (!pos.equals(port)) orders.clear();
+        port = pos.immutable();
+        forgingStation = controller instanceof ForgingArrayBlockEntity;
+        if (storage != null && !toLocal(storage)) storage = null;
+        if (core != null && !core.closerThan(port, GolemRules.INSTANCE.network_range() + .001)) {
+            core = null;
+            coreId = null;
+        }
+        return true;
+    }
+
+    boolean bindStorage(ServerPlayer player, BlockPos pos) {
+        if (!owned(player) || !permission(player, pos) || active >= 0) return false;
+        var target = level().getBlockEntity(pos);
+        if (target instanceof QiankunCoreEntity network && grade() >= 3 && network.available()
+                && pos.closerThan(port == null ? blockPosition() : port, GolemRules.INSTANCE.network_range() + .001)) {
+            core = pos.immutable();
+            coreId = network.identity();
+            return true;
+        }
+        if ((target instanceof ChestBlockEntity || target instanceof BarrelBlockEntity) && toLocal(pos)) {
+            storage = pos.immutable();
+            core = null;
+            coreId = null;
+            return true;
+        }
+        return false;
+    }
+
+    private Container storage() {
+        if (core != null) {
+            if (!level().hasChunkAt(core)) return null;
+            return level().getBlockEntity(core) instanceof QiankunCoreEntity network && linked(network) && network.available()
+                    ? network.storage() : null;
+        }
+        if (storage == null || !level().hasChunkAt(storage) || !toLocal(storage)) return null;
+        var entity = level().getBlockEntity(storage);
+        if (entity instanceof ChestBlockEntity chest && chest.getLootTable() == null) return chest;
+        if (entity instanceof BarrelBlockEntity barrel && barrel.getLootTable() == null) return barrel;
+        return null;
+    }
+
+    boolean upgrade(ServerPlayer player) {
+        if (!owned(player) || grade() == 4) return false;
+        var source = SpiritStoneSources.open(player);
+        var paid = ForgingCosts.plan(source.copies(), GolemRules.INSTANCE.upgrades().get(grade() - 1));
+        if (paid.isEmpty() || !source.commit(paid.get())) return false;
+        entityData.set(GRADE, grade() + 1);
+        playSound(SoundEvents.ANVIL_USE, .55F, 1.5F);
+        return true;
+    }
+
+    boolean addOrder(ServerPlayer player, GolemOrders.Recipe recipe, int amount, boolean stock, int handle, GolemOrders.Recipe chain, int trait) {
+        if (!owned(player) || orders.size() >= (grade() == 1 ? 1 : grade() == 2 ? 4 : 8)
+                || handle < 0 || handle >= GolemRules.INSTANCE.handles().size()) return false;
+        var station = station();
+        if (station == null || !permission(player, station.getBlockPos())) return false;
+        var destination = central() ? core : storage;
+        if (destination == null || !permission(player, destination)) return false;
+        var order = GolemOrders.authorize(player, station, recipe, GolemRules.INSTANCE.handles().get(handle),
+                grade(), amount, stock, chain, trait);
+        if (order == null) return false;
+        orders.add(order);
+        return true;
+    }
+
+    boolean addArmorSet(ServerPlayer player, GolemOrders.Recipe recipe, int count, boolean stock, GolemOrders.Recipe chain) {
+        var recipes = GolemOrders.armorSet(recipe);
+        var station = station();
+        var destination = central() ? core : storage;
+        if (!owned(player) || grade() < 3 || recipes.size() != 4 || orders.size() + recipes.size() > 8
+                || station == null || !permission(player, station.getBlockPos())
+                || destination == null || !permission(player, destination)) return false;
+        var entries = new ArrayList<GolemOrders.Order>();
+        for (var piece : recipes) {
+            var order = GolemOrders.authorize(player, station, piece, GolemRules.INSTANCE.handles().getFirst(),
+                    grade(), count, stock, chain, 0);
+            if (order == null) return false;
+            entries.add(order);
+        }
+        orders.addAll(entries);
+        return true;
+    }
+
+    boolean discardOrder(int index) {
+        if (index < 0 || index >= orders.size() || index == active) return false;
+        orders.remove(index);
+        if (active > index) active--;
+        return true;
+    }
+
+    boolean cancelRecovery() {
+        var station = station();
+        if (station == null || active < 0 || storage() == null) return false;
+        var furnace = GolemOrders.furnace(station);
+        if (!furnace.ownedBy(getUUID()) || !furnace.recover(owner, false, storage())) return false;
+        station.setChanged();
+        int index = active;
+        active = -1;
+        precursor = false;
+        return discardOrder(index);
+    }
+
+    void open(ServerPlayer player, QiankunCoreEntity remote) {
+        if (!owned(player)) return;
+        player.openMenu(new SimpleMenuProvider((id, inv, ignored) -> new GolemMenu(id, inv, this, remote),
+                Component.literal("机关傀儡")));
+    }
+
+    @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player.getItemInHand(hand).is(GolemContent.WAND.get())) return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer server)) return InteractionResult.SUCCESS;
+        if (owned(server)) open(server, null);
+        else server.displayClientMessage(Component.literal("此傀儡由它的主人派工。"), true);
+        return InteractionResult.CONSUME;
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (level() instanceof ServerLevel && isAlive() && tickCount % 10 == 0) {
+            status = work();
+            entityData.set(WORKING, status == Status.HEATING);
+        }
+    }
+
+    private Status work() {
+        if (orders.isEmpty() && active < 0) {
+            getNavigation().stop();
+            return Status.IDLE;
+        }
+        var station = station();
+        if (station == null) { getNavigation().stop(); return Status.PORT; }
+        var front = level().getBlockState(port).getValue(BlockStateProperties.HORIZONTAL_FACING);
+        var stand = Vec3.atBottomCenterOf(port.relative(front).above());
+        // Ground navigation can finish at the adjacent node when the shell reaches
+        // into the last step. Only accept a worker on the front side of this socket.
+        var offset = position().subtract(stand);
+        var ahead = position().subtract(Vec3.atCenterOf(port));
+        boolean atStation = Math.abs(offset.y) < .75 && offset.horizontalDistanceSqr() <= 2.25
+                && ahead.x * front.getStepX() + ahead.z * front.getStepZ() > .25;
+        if (!atStation) {
+            if (!stand.closerThan(position(), GolemRules.INSTANCE.local_range() + 1)) {
+                getNavigation().stop();
+                return Status.PORT;
+            }
+            getNavigation().moveTo(stand.x, stand.y, stand.z, 1);
+            return Status.MOVING;
+        }
+        getNavigation().stop();
+        var face = Vec3.atCenterOf(port.above());
+        getLookControl().setLookAt(face.x, face.y, face.z);
+        var furnace = GolemOrders.furnace(station);
+        if (furnace.ownedBy(getUUID())) {
+            if (!furnace.ready()) return Status.HEATING;
+            var inventory = storage();
+            if (inventory == null) return Status.STORAGE;
+            if (!furnace.deliver(getUUID(), inventory)) return Status.FULL;
+            station.setChanged();
+            var order = order(active);
+            if (order != null && !precursor && !order.stock()) {
+                if (order.amount() == 1) orders.remove(active);
+                else orders.set(active, order.remaining());
+            }
+            active = -1;
+            precursor = false;
+            return Status.IDLE;
+        }
+        active = -1;
+        precursor = false;
+        var inventory = storage();
+        if (inventory == null) return Status.STORAGE;
+        if (!GolemOrders.available(station)) return Status.BUSY;
+        var snapshot = GolemInventory.copy(inventory);
+        boolean stocked = true;
+        for (int i = 0; i < orders.size(); i++) {
+            var order = orders.get(i);
+            if (order.stock() && GolemOrders.stock(order, snapshot) >= order.amount()) continue;
+            stocked = false;
+            var plan = GolemOrders.prepare(station, order, snapshot, owner, getRandom());
+            boolean subtask = false;
+            if (plan == null && station instanceof ForgingArrayBlockEntity forge) {
+                plan = GolemOrders.precursor(forge, order, snapshot);
+                subtask = plan != null;
+            }
+            if (plan == null) continue;
+            GolemInventory.commit(inventory, plan.remaining());
+            furnace.loadBatch(getUUID(), owner, plan);
+            active = i;
+            precursor = subtask;
+            station.setChanged();
+            playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, .3F, .85F);
+            return Status.HEATING;
+        }
+        return stocked ? Status.STOCKED : Status.WAITING;
+    }
+
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (owner != null) tag.putUUID("Owner", owner);
+        if (port != null) tag.putLong("Port", port.asLong());
+        if (storage != null) tag.putLong("Storage", storage.asLong());
+        if (core != null && coreId != null) {
+            tag.putLong("Central", core.asLong());
+            tag.putUUID("CentralId", coreId);
+        }
+        tag.putInt("Grade", grade());
+        tag.putBoolean("Forging", forgingStation);
+        tag.putInt("WorkingOrder", active);
+        tag.putBoolean("Precursor", precursor);
+        var saved = new ListTag();
+        for (var order : orders) saved.add(order.save());
+        tag.put("Orders", saved);
+    }
+
+    @Override public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        port = tag.contains("Port", Tag.TAG_LONG) ? BlockPos.of(tag.getLong("Port")) : null;
+        storage = tag.contains("Storage", Tag.TAG_LONG) ? BlockPos.of(tag.getLong("Storage")) : null;
+        coreId = tag.hasUUID("CentralId") ? tag.getUUID("CentralId") : null;
+        core = coreId != null ? BlockPos.of(tag.getLong("Central")) : null;
+        entityData.set(GRADE, Math.clamp(tag.getInt("Grade"), 1, 4));
+        forgingStation = tag.getBoolean("Forging");
+        orders.clear();
+        for (var entry : tag.getList("Orders", Tag.TAG_COMPOUND)) {
+            var order = GolemOrders.Order.load((CompoundTag) entry);
+            if (orders.size() < 8 && order != null && owner != null
+                    && Objects.requireNonNull(GolemRules.handle(order.handle())).grade() <= grade()) orders.add(order);
+        }
+        active = tag.contains("WorkingOrder", Tag.TAG_INT) && order(tag.getInt("WorkingOrder")) != null ? tag.getInt("WorkingOrder") : -1;
+        precursor = tag.getBoolean("Precursor");
+    }
+}

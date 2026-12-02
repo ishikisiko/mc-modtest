@@ -6521,5 +6521,10 @@
   "screen.yuanxian.qiankun_terminal.size_z": "调整南北跨度",
   "screen.yuanxian.qiankun_terminal.parcel_installed": "已搭阵段（%s，%s）",
   "screen.yuanxian.qiankun_terminal.parcel_selected": "待搭阵段（%s，%s）",
-  "screen.yuanxian.qiankun_terminal.parcel_open": "空阵段（%s，%s）"
+  "screen.yuanxian.qiankun_terminal.parcel_open": "空阵段（%s，%s）",
+  "entity.yuanxian.workshop_golem": "机关傀儡",
+  "item.yuanxian.dormant_golem": "未启灵的机关傀儡",
+  "item.yuanxian.golem_wand": "傀儡魔杖",
+  "block.yuanxian.golem_socket": "傀儡交互接口",
+  "itemGroup.yuanxian.workshop_golem": "源仙 · 机关傀儡"
 }

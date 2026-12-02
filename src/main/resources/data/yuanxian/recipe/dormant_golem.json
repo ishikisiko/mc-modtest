@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "PFP",
+    "W W"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "minecraft:copper_block"
+    },
+    "F": {
+      "item": "yuanxian:talisman_paper"
+    },
+    "W": {
+      "item": "yuanxian:ningyuan_planks"
+    }
+  },
+  "result": {
+    "id": "yuanxian:dormant_golem"
+  }
+}

@@ -50,9 +50,23 @@ public final class QiankunCoreBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!state.getValue(FORMED)) return net.minecraft.world.InteractionResult.PASS;
+        if (player instanceof net.minecraft.server.level.ServerPlayer server && level.mayInteract(player, pos)
+                && level.getBlockEntity(pos) instanceof QiankunCoreEntity core) {
+            server.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                    (id, inv, ignored) -> net.minecraft.world.inventory.ChestMenu.sixRows(id, inv, core.storage()),
+                    net.minecraft.network.chat.Component.literal("乾坤阵储存")));
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (level instanceof ServerLevel server && !next.is(this)
                 && level.getBlockEntity(pos) instanceof QiankunCoreEntity core) {
+            net.minecraft.world.Containers.dropContents(level, pos, core.storage());
             QiankunSites.get(server).forget(server, pos, core.identity());
         }
         super.onRemove(state, level, pos, next, moved);

@@ -1,0 +1,18 @@
+{
+  "local_range": 12,
+  "network_range": 64,
+  "upgrades": [
+    {"yuanxian:chitong_ingot": 4, "minecraft:bamboo": 8},
+    {"yuanxian:xuantie_ingot": 4, "yuanxian:qiankun_socket": 1},
+    {"yuanxian:jindan_jinwu_ingot": 4, "yuanxian:qiankun_socket": 2}
+  ],
+  "handles": [
+    {"id": "golem_wood", "name": "普通木柄", "grade": 1, "speed": 1.0, "durability": 1.0},
+    {"id": "golem_bamboo", "name": "灵竹柄", "grade": 2, "speed": 1.10, "durability": 1.0},
+    {"id": "golem_iron", "name": "铁芯柄", "grade": 2, "speed": 1.0, "durability": 1.30},
+    {"id": "golem_wind", "name": "导风柄", "grade": 3, "speed": 1.16, "durability": 1.10},
+    {"id": "golem_xuantie", "name": "玄铁骨柄", "grade": 3, "speed": 1.0, "durability": 1.50},
+    {"id": "golem_flying_wind", "name": "御风柄", "grade": 4, "speed": 1.22, "durability": 1.20},
+    {"id": "golem_mountain", "name": "镇岩柄", "grade": 4, "speed": 1.08, "durability": 1.70}
+  ]
+}

@@ -100,7 +100,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
         return finish(Status.COMPLETE);
     }
 
-    private static boolean reachedRealm(ServerPlayer player, IngotRecipes.Recipe recipe) {
+    public static boolean reachedRealm(ServerPlayer player, IngotRecipes.Recipe recipe) {
         ResourceLocation required = recipe.realm().orElse(null);
         if (required == null) return true;
         var realms = player.registryAccess().registry(ModCultivationRegistries.REALMS).orElse(null);

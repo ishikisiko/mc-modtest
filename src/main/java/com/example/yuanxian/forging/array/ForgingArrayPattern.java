@@ -3,6 +3,7 @@ package com.example.yuanxian.forging.array;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Cell;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Role;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
+import com.example.yuanxian.golem.GolemSocket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -19,7 +20,9 @@ public final class ForgingArrayPattern {
     public record Check(Tier tier, int mismatchIndex, int mismatchCount) {
         public boolean formed() { return tier != Tier.NONE; }
     }
-    public record Part(Role role, Direction facing) { }
+    public record Part(Role role, Direction facing, boolean socket) {
+        public Part(Role role, Direction facing) { this(role, facing, false); }
+    }
 
     public interface View {
         boolean loaded(BlockPos pos);
@@ -53,6 +56,8 @@ public final class ForgingArrayPattern {
             @Override public Part part(BlockPos pos) {
                 var state = proposed.get(pos);
                 if (state == null) state = level.getBlockState(pos);
+                if (state.getBlock() instanceof GolemSocket)
+                    return new Part(Role.FOUNDATION, state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), true);
                 if (state.isAir()) return AIR;
                 if (!(state.getBlock() instanceof ForgingArrayBlock block)) return null;
                 return block.role() == Role.CONTROLLER
@@ -92,6 +97,7 @@ public final class ForgingArrayPattern {
         if (!level.loaded(pos)) return false;
         var state = level.part(pos);
         return state != null && state.role() == cell.role()
+                && (!state.socket() || GolemSocket.cell(cell.x(), cell.y(), cell.z()) && state.facing() == facing)
                 && (cell.role() != Role.CONTROLLER || state.facing() == facing);
     }
 

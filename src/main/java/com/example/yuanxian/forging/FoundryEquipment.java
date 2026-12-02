@@ -45,7 +45,7 @@ public final class FoundryEquipment {
         var rules=FoundryRules.get();var record=record(stack);
         double manual=record.manualStrength(craft.get().forming_points()),fire=fireStrength(stack);
         var m=rules.manual();var f=rules.fire_bonus();var cap=rules.caps();
-        return new Benefits(Math.min(cap.attack(),manual*m.attack()+fire*f.attack()),Math.min(cap.speed(),manual*m.speed()+fire*f.speed()),
+        return new Benefits(Math.min(cap.attack(),manual*m.attack()+fire*f.attack()),manual*m.speed()+fire*f.speed(),
                 Math.min(cap.durability(),manual*m.durability()+fire*f.durability()),Math.min(cap.armor(),manual*m.armor()+fire*f.armor()),
                 Math.min(cap.qi_discount(),manual*m.qi_discount()+fire*f.qi_discount()));
     }
@@ -54,7 +54,11 @@ public final class FoundryEquipment {
         if(WorkshopEquipment.craft(stack).isEmpty()||!valid(stack))return 1;
         var craft=WorkshopEquipment.craft(stack).orElseThrow();
         double trained=craft.armor()||craft.weapon()?1:1+WorkshopEquipment.speedBonus(WorkshopEquipment.record(stack),WorkshopRules.get());
-        return Math.min(1+FoundryRules.get().caps().speed(),trained*(1+benefits(stack).speed())*(craft.armor()?1:handle(stack).speed()));
+        return trained*(1+benefits(stack).speed())*(craft.armor()?1:handle(stack).speed());
+    }
+    public static double miningSpeed(ItemStack stack) {
+        var spec = com.example.yuanxian.golem.GolemRules.handle(record(stack).handle());
+        return speed(stack) * (spec == null || !valid(stack) ? 1 : spec.speed());
     }
     public static void refresh(ItemStack stack){
         var craft=WorkshopEquipment.craft(stack);if(craft.isEmpty()||!valid(stack))return;

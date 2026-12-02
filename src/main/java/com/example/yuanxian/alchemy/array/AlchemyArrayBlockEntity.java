@@ -1,5 +1,7 @@
 package com.example.yuanxian.alchemy.array;
 
+import com.example.yuanxian.golem.GolemFurnace;
+import com.example.yuanxian.golem.GolemSocket;
 import com.example.yuanxian.alchemy.*;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
@@ -27,6 +29,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** The controller owns both herb lanes, the shared output and the frozen batch. */
 public final class AlchemyArrayBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+    private final GolemFurnace golemFurnace = new GolemFurnace();
+
+    public GolemFurnace golemFurnace() { return golemFurnace; }
+
     public static final int SLOT_COUNT = 11;
     public static final int FUEL_SLOT = 2, OUTPUT_START = 3, OUTPUT_END = 7;
     static final int DATA_COUNT = 29;
@@ -191,7 +197,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     }
 
     boolean adjustQuota(ServerPlayer player, AlchemyArrayMenu menu, int lane, int delta) {
-        if (!validActor(player, menu) || !awakened(player) || active() || enabled) return false;
+        if (!validActor(player, menu) || !awakened(player) || active() || enabled || golemFurnace.busy()) return false;
         freshCheck();
         if (!tier.supports(Tier.RETURN_FLAME) && !(lane == 1 && delta < 0)) return false;
         if (lane == 1 && delta > 0 && recipes[1].isEmpty()) return false;
@@ -213,7 +219,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     }
 
     public boolean enable(ServerPlayer player, AlchemyArrayMenu menu) {
-        if (!validActor(player, menu) || !awakened(player) || active() || enabled) return false;
+        if (!validActor(player, menu) || !awakened(player) || active() || enabled || golemFurnace.busy()) return false;
         freshCheck();
         int aptitude = CultivationService.craftingAptitudes(player).alchemy();
         for (int i = 0; i <= (quotas[1] > 0 ? 1 : 0); i++) {
@@ -333,10 +339,14 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
 
     private void tick() {
         freshCheck();
+        var port = GolemSocket.position(worldPosition, facing());
+        int workTier = level.hasChunkAt(port) && GolemSocket.matches(level.getBlockState(port), facing()) ? tier.ordinal() : 0;
+        boolean golemHeating = golemFurnace.advancing(workTier);
+        if (golemHeating) { golemFurnace.tick(workTier); setChanged(); }
         var recipe = recipe(lane);
         duration = recipe == null ? 0 : recipe.durationTicks();
-        status = process(recipe);
-        boolean lit = active() && (status == 4 || status == 7);
+        status = golemFurnace.busy() ? 7 : process(recipe);
+        boolean lit = golemHeating || active() && (status == 4 || status == 7);
         BlockState state = getBlockState();
         if (state.getValue(AlchemyArrayBlock.LIT) != lit)
             level.setBlock(worldPosition, state.setValue(AlchemyArrayBlock.LIT, lit), Block.UPDATE_ALL);
@@ -409,7 +419,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     public SimpleContainer dropSnapshot() {
         var out = new SimpleContainer(SLOT_COUNT);
         for (int i = 0; i < SLOT_COUNT; i++) out.setItem(i, items.get(i).copy());
-        return out;
+        return golemFurnace.withDrops(out);
     }
 
     @Override public int getContainerSize() { return SLOT_COUNT; }
@@ -459,7 +469,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+        super.saveAdditional(tag, registries); golemFurnace.save(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.putInt("Version", 3);
         tag.putUUID("Identity", identity);
@@ -487,7 +497,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     }
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+        super.loadAdditional(tag, registries); golemFurnace.load(tag, registries);
         items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, items, registries);
         batch = null;

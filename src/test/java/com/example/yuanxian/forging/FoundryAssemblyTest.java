@@ -100,7 +100,7 @@ class FoundryAssemblyTest {
         assertEquals(0,FoundryEquipment.benefits(automatic).attack());
         var armor=AssemblyPlan.prepare(ground("xuantie_chestplate",8000),new ItemStack(Items.LEATHER),2).result();assertTrue(FoundryEquipment.benefits(armor).armor()>0);
     }
-    @Test void trainingHandlesHandworkAndFireShareTheFinalStatCaps(){
+    @Test void trainingHandlesHandworkAndFireShareTheRemainingFinalStatCaps(){
         var caps=FoundryRules.get().caps();
         for(String recipe:new String[]{"qingfeng_sword","forged_pickaxe","xuantie_chestplate"}){
             var craft=WorkshopRules.get().craft(recipe);var blank=ground(recipe,10000);
@@ -109,12 +109,26 @@ class FoundryAssemblyTest {
             assertTrue(refinement.valid(),recipe);item=refinement.result();
             int max=craft.max_strikes();item.set(ModDataComponents.TEMPER.get(),new TemperRecord(0,craft.armor()?0:max,craft.armor()?max:0,0,craft.armor()?2:0));WorkshopEquipment.refresh(item);
             var base=item.getItem().getDefaultInstance();assertTrue(item.getMaxDamage()<=Math.ceil(base.getMaxDamage()*(1+caps.durability())));
-            assertTrue(FoundryEquipment.speed(item)<=1+caps.speed());
             if(!craft.armor()){
                 double ordinary=attack(base),actual=attack(item);assertTrue(actual<=ordinary*(1+caps.attack())+.00001);
             }
         }
     }
+    @Test void golemHandleStacksWithHandworkAndTrainingWithoutTheFormerSpeedCap() {
+        var completed = AssemblyPlan.prepare(ground("forged_pickaxe", 10000), handle("wood"), 4).result();
+        var work = FoundryEquipment.record(completed);
+        completed.set(ModDataComponents.TEMPER.get(), new TemperRecord(0, WorkshopRules.get().craft("forged_pickaxe").max_strikes(), 0, 0, 0));
+        var oldSpeed = FoundryEquipment.speed(completed);
+        assertTrue(oldSpeed > 1.30);
+        completed.set(ModDataComponents.FORGE_CRAFT.get(), work.withHandle("golem_flying_wind"));
+        WorkshopEquipment.refresh(completed);
+        assertEquals(oldSpeed * 1.22, FoundryEquipment.miningSpeed(completed), 0.00001);
+        assertTrue(FoundryEquipment.miningSpeed(completed) > 1.30);
+        var draft = AssemblyPlan.prepare(completed, handle("wood"), 1);
+        assertTrue(draft.valid());
+        assertTrue(draft.returned().isEmpty());
+    }
+
     private static double attack(ItemStack stack){return 1+stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers().stream()
             .filter(e->e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)&&e.modifier().operation()==net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE)
             .mapToDouble(e->e.modifier().amount()).sum();}

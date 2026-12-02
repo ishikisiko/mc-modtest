@@ -1,5 +1,7 @@
 package com.example.yuanxian.forging.array;
 
+import com.example.yuanxian.golem.GolemFurnace;
+import com.example.yuanxian.golem.GolemSocket;
 import com.example.yuanxian.forging.*;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
@@ -20,6 +22,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Shared persistent single batch. Only this controller owns real items and escrow. */
 public final class ForgingArrayBlockEntity extends BlockEntity implements WorldlyContainer,MenuProvider {
+    private final GolemFurnace golemFurnace = new GolemFurnace();
+
+    public GolemFurnace golemFurnace() { return golemFurnace; }
+
     public static final int DATA_COUNT=18;
     // Status: idle, refining, incomplete, output blocked, completed, no equipment,
     // not awakened, insufficient materials, already active, wrong trait, denied, recovery required.
@@ -46,7 +52,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     public Tier tier(){return tier;}
     public boolean formed(){return tier != Tier.NONE;}
     public boolean active(){return !frozen.isEmpty();}
-    public boolean locked(){return active()||invalidBatch||!reserved.isEmpty();}
+    public boolean locked(){return golemFurnace.busy()||active()||invalidBatch||!reserved.isEmpty();}
     public boolean running(){return getBlockState().getValue(ForgingArrayBlock.LIT);}
     public int progress(){return progress;}public int duration(){return duration;}public int status(){return status;}
     public int quality(){return quality;}public int trait(){return trait;}public UUID authorizer(){return authorizer;}
@@ -126,7 +132,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         items.set(2,FireCaptureItem.seed("samadhi",0,level.dimension().location().toString(),worldPosition));status=15;setChanged();sync();return true;
     }
     public boolean cancel(ServerPlayer player,ForgingArrayMenu menu){
-        if(!actor(player,menu)||!locked())return false;
+        if(!actor(player,menu)||!locked()||golemFurnace.busy())return false;
         if(authorizer!=null&&!authorizer.equals(player.getUUID())&&!player.hasPermissions(2))return reject(10);
         var refund=reserved;reserved=new ArrayList<>();frozen=ItemStack.EMPTY;snapshot=ItemStack.EMPTY;
         invalidBatch=false;frozenFire=ItemStack.EMPTY;pulses=0;progress=duration=quality=0;authorizer=null;status=0;
@@ -138,8 +144,14 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     public void serverTick(){
         if(level==null||level.isClientSide())return;
         freshCheck();
-        boolean advancing=false;
-        if(locked()){
+        var front = getBlockState().getValue(ForgingArrayBlock.FACING);
+        var port = GolemSocket.position(worldPosition, front);
+        int workTier = level.hasChunkAt(port) && GolemSocket.matches(level.getBlockState(port), front) ? tier.ordinal() : 0;
+        boolean advancing = golemFurnace.advancing(workTier);
+        if (advancing) { golemFurnace.tick(workTier); setChanged(); }
+        if (golemFurnace.busy()) {
+            status = advancing ? 1 : golemFurnace.ready() ? 3 : 2;
+        } else if(locked()){
             if(invalidBatch||!ItemStack.matches(snapshot,items.get(0))||!ItemStack.matches(frozenFire,items.get(2))){status=11;invalidBatch=true;}
             else if(!formed())status=2;
             else if(!tier.atLeast(IngotRecipes.refiningTier(snapshot)))status=17;
@@ -170,7 +182,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     private void sync(){if(level!=null&&!level.isClientSide())level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
     public SimpleContainer dropSnapshot(){
         var out=new SimpleContainer(4+reserved.size());for(int i=0;i<4;i++)out.setItem(i,items.get(i).copy());
-        for(int i=0;i<reserved.size();i++)out.setItem(i+4,reserved.get(i).copy());return out;
+        for(int i=0;i<reserved.size();i++)out.setItem(i+4,reserved.get(i).copy());return golemFurnace.withDrops(out);
     }
     /** A loaded batch must still own exactly its paid material identities and quantities. */
     static boolean escrowMatches(List<ItemStack> escrow,Map<String,Integer> costs){

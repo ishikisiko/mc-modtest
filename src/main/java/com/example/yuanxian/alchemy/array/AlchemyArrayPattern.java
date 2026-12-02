@@ -4,6 +4,7 @@ import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Cell;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
 import java.util.*;
+import com.example.yuanxian.golem.GolemSocket;
 import net.minecraft.core.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,7 +22,9 @@ public final class AlchemyArrayPattern {
             return condensing;
         }
     }
-    public record Part(Role role, Direction facing) { }
+    public record Part(Role role, Direction facing, boolean socket) {
+        public Part(Role role, Direction facing) { this(role, facing, false); }
+    }
     public record Port(AlchemyArrayBlockEntity controller, Cell cell, Tier tier) { }
     public interface View { boolean loaded(BlockPos pos); Part part(BlockPos pos); }
     @FunctionalInterface
@@ -39,6 +42,8 @@ public final class AlchemyArrayPattern {
             public Part part(BlockPos pos) {
                 var state = proposed.get(pos);
                 if (state == null) state = level.getBlockState(pos);
+                if (state.getBlock() instanceof GolemSocket)
+                    return new Part(Role.CASING, state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), true);
                 if (state.isAir()) return new Part(Role.AIR, Direction.NORTH);
                 return state.getBlock() instanceof AlchemyArrayBlock b
                         ? new Part(b.role(), state.getValue(AlchemyArrayBlock.FACING)) : null;
@@ -97,7 +102,8 @@ public final class AlchemyArrayPattern {
             var cell = cells.get(i);
             var pos = worldPos(origin, facing, cell);
             Part state = view.loaded(pos) ? view.part(pos) : null;
-            boolean valid = state != null && state.role() == cell.role();
+            boolean valid = state != null && state.role() == cell.role()
+                    && (!state.socket() || GolemSocket.cell(cell.x(), cell.y(), cell.z()) && state.facing() == facing);
             if (valid && (cell.role().port() || cell.role() == Role.CONTROLLER))
                 valid = state.facing() == outward(facing, cell);
             if (!valid) {

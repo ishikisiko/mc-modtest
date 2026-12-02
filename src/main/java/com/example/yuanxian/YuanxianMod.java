@@ -113,6 +113,7 @@ public final class YuanxianMod {
         modEventBus.addListener(CultivationServerConfig::onConfigLoading);
         modEventBus.addListener(CultivationServerConfig::onConfigReloading);
         ModEntities.register(modEventBus);
+        com.example.yuanxian.golem.GolemContent.register(modEventBus);
         com.example.yuanxian.wilderness.VanillaMonsterSpawnModifier.register(modEventBus);
         com.example.yuanxian.entity.npc.CultivatorAppearance.register();
         ModBlocks.register(modEventBus);

@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.184.0
+
+- 新增机关傀儡、傀儡魔杖和可替换的生产阵交互接口。傀儡可以按炉次或库存目标操作丹炉阵和玄枢鼎。
+- 机关傀儡升阶后解锁工具专属柄。玄枢鼎按器谱扣除主材，装配柄由傀儡的升级成本承担。三阶可绑定乾坤阵储存，四阶可在阵枢远程派单并在成器前炼制指定材料锭。
+- 取消工艺、历练、辅助火与柄材共同结算的速度倍率上限。
+
 ## 0.183.1
 
 - 将乾坤核心抬高一格。终端把正下方的一块乾坤阵砖计入地基，主阵和扩建段的地坪与地基对齐。

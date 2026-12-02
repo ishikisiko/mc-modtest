@@ -105,6 +105,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 本地物流：[传输管与物流接口](../../guidebook/getting_started/logistics.md)。动态管形、外壳及插件资源由 `tools/logistics` 生成。服务端沿已加载的相邻管网查询设备面的物品能力，过滤插件使接口上的规则生效，暂未交付的堆叠保存在抽取的接口中。
 
+机关傀儡：[玩家操作](../../guidebook/getting_started/logistics.md#机关傀儡)。工单由 `golem/WorkshopGolem` 排程，投入和待交付物由两类炉阵的 `GolemFurnace` 保存。工具柄规格及升阶费用见 `data/yuanxian/workshop_golem/rules.json`。
+
 乾坤阵：[搭建和扩建](../../guidebook/getting_started/alchemy_array.md#用终端搭建乾坤阵)。搭建终端按相连的阵段生成蓝图，服务端登记阵段及核心归属。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
