@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
-final class LogisticsFilter {
+public final class LogisticsFilter {
     private static final String KEY = "YuanxianLogisticsTag";
 
     private LogisticsFilter() {}
@@ -24,7 +24,7 @@ final class LogisticsFilter {
         return stack;
     }
 
-    static boolean matches(ItemStack rule, ItemStack candidate) {
+    public static boolean matches(ItemStack rule, ItemStack candidate) {
         if (rule.isEmpty()) return false;
         if (rule.is(Items.PAPER)) {
             var data = rule.get(DataComponents.CUSTOM_DATA);

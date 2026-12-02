@@ -107,7 +107,7 @@ class SpaceArrayBlock extends Block {
         }
     }
 
-    static final class Cargo extends SpaceArrayBlock {
+    static final class Cargo extends SpaceArrayBlock implements EntityBlock {
         Cargo(Properties properties) {
             super(SpaceArrayContent.Part.PORT, properties);
             registerDefaultState(defaultBlockState().setValue(FACING, Direction.SOUTH));
@@ -127,6 +127,17 @@ class SpaceArrayBlock extends Block {
 
         @Override protected BlockState mirror(BlockState state, Mirror mirror) {
             return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+        }
+
+        @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new SpaceArrayCargoEntity(pos, state);
+        }
+
+        @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+            if (!next.is(this) && !level.isClientSide() && level.getBlockEntity(pos) instanceof SpaceArrayCargoEntity port) {
+                port.dropPlugin();
+            }
+            super.onRemove(state, level, pos, next, moved);
         }
     }
 }

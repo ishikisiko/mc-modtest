@@ -34,7 +34,7 @@ final class SpaceArrayPattern {
         return null;
     }
 
-    private static SpaceArrayContent.Part part(BlockState state) {
+    static SpaceArrayContent.Part part(BlockState state) {
         if (state.getBlock() instanceof SpaceArrayBlock block) return block.part();
         return state.is(SpiritStoneInterfaceContent.BLOCK.get()) ? SpaceArrayContent.Part.FUEL : null;
     }

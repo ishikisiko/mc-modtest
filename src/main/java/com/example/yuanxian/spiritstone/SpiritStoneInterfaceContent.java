@@ -153,6 +153,8 @@ public final class SpiritStoneInterfaceContent {
             return live() && accepts(stones.getStackInSlot(0)) ? stones.extractItem(0, amount, simulate) : ItemStack.EMPTY;
         }
 
+        public int storedCount() { return stones.getStackInSlot(0).getCount(); }
+
         private boolean available(Direction side) {
             return side != null && live() && level.getBlockState(worldPosition).is(BLOCK.get())
                     && level.getBlockState(worldPosition).getValue(FACING) == side;

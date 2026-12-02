@@ -83,10 +83,13 @@ final class SpaceArrayCoreEntity extends BlockEntity {
             player.displayClientMessage(text("fuel", fuel.getStackInSlot(0).getCount()), true);
             return;
         }
-        var missing = SpaceArrayPattern.mismatch(level, worldPosition);
-        player.displayClientMessage(missing == null
-                ? text("formed", fuel.getStackInSlot(0).getCount())
-                : text("missing", missing.getX(), missing.getY(), missing.getZ()), true);
+        player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new SpaceArrayMenu(id, inventory, this),
+                Component.translatable("gui.yuanxian.space_array.title")));
+    }
+
+    int fuelCount() { return fuel.getStackInSlot(0).getCount(); }
+
+    void openCargo(ServerPlayer player) {
         player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> ChestMenu.threeRows(id, inventory, cargo),
                 text("cargo")));
     }

@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -53,6 +54,8 @@ public final class LogisticsContent {
     }
 
     private LogisticsContent() {}
+
+    public static boolean isFilterPlugin(ItemStack stack) { return stack.is(FILTER.get()); }
 
     public static void register(IEventBus bus, ModContainer container) {
         BLOCKS.register(bus);

@@ -8,6 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -33,6 +35,9 @@ public final class SpaceArrayContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(YuanxianMod.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, YuanxianMod.MOD_ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, YuanxianMod.MOD_ID);
+    public static final Supplier<MenuType<SpaceArrayMenu>> MENU = MENUS.register("space_array",
+            () -> new MenuType<>(SpaceArrayMenu::new, FeatureFlags.DEFAULT_FLAGS));
     private static final Map<Part, DeferredBlock<SpaceArrayBlock>> PARTS = new EnumMap<>(Part.class);
 
     static {
@@ -47,6 +52,9 @@ public final class SpaceArrayContent {
     static final Supplier<BlockEntityType<SpaceArrayCoreEntity>> CORE =
             ENTITIES.register(Part.CORE.id, () -> BlockEntityType.Builder
                     .of(SpaceArrayCoreEntity::new, PARTS.get(Part.CORE).get()).build(null));
+    static final Supplier<BlockEntityType<SpaceArrayCargoEntity>> CARGO =
+            ENTITIES.register(Part.PORT.id, () -> BlockEntityType.Builder
+                    .of(SpaceArrayCargoEntity::new, PARTS.get(Part.PORT).get()).build(null));
 
     private SpaceArrayContent() {}
 
@@ -64,6 +72,7 @@ public final class SpaceArrayContent {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
+        MENUS.register(bus);
         bus.addListener(SpaceArrayContent::capabilities);
         bus.addListener(SpaceArrayContent::creative);
     }
