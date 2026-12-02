@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.183.1
+
+- 将乾坤核心抬高一格。终端把正下方的一块乾坤阵砖计入地基，主阵和扩建段的地坪与地基对齐。
+
 ## 0.183.0
 
 - 多方块搭建终端支持乾坤阵。玩家可以从单个核心起阵，选择东西、南北各 1 到 7 段的尺寸，也可以逐格勾选相连的阵段。

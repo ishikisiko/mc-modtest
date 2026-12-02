@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Local X/Z axes follow the south-facing blueprint shown in the terminal. */
+/** Local X/Z follow the south-facing blueprint, and Y=0 is the floor below the core. */
 public record QiankunLayout(BlockPos root, Direction front) {
     public static final int CORE_RADIUS = 6;
     public static final int PARCEL_SIZE = 5;
@@ -23,6 +23,7 @@ public record QiankunLayout(BlockPos root, Direction front) {
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, front)
                 .setValue(QiankunCoreBlock.FORMED, shape != QiankunShape.CORE);
         cells.put(root, new Cell(root, core, true));
+        floor(cells, 0, 0, false, false, false);
         if (shape == QiankunShape.CORE) return List.copyOf(cells.values());
         var center = span(0);
         for (int z = center.first; z <= center.last; z++)
@@ -129,7 +130,7 @@ public record QiankunLayout(BlockPos root, Direction front) {
     }
 
     public BlockPos at(int x, int y, int z) {
-        return root.relative(front.getCounterClockWise(), x).relative(front, z).above(y);
+        return root.relative(front.getCounterClockWise(), x).relative(front, z).above(y - 1);
     }
 
     private record Span(int first, int last) {
