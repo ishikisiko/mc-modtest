@@ -90,6 +90,8 @@
     "yuanxian:alchemy_array_retort",
     "yuanxian:alchemy_array_return_pipe",
     "yuanxian:alchemy_array_condenser",
-    "yuanxian:alchemy_array_sorting_tray"
+    "yuanxian:alchemy_array_sorting_tray",
+    "yuanxian:transport_pipe",
+    "yuanxian:logistics_interface"
   ]
 }

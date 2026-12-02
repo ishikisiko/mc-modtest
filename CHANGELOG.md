@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.180.0
+
+- 新增传输管和物流接口。管道按六面相邻自动转向和分支，物流接口空手右键切换抽取与存放。
+- 服务端沿已加载的管线搬运物品，收货端满时等待，恢复连通后继续。管身和接口采用铜质方管与窄箍模型，接口箭头显示当前方向。
+
 ## 0.179.2
 
 - NPC 交谈改为屏幕底部的山水横卷。画像下方的「详情」可查看属性、功法和天赋，收起后继续当前对话。客户端与服务端网络协议更新至 108。

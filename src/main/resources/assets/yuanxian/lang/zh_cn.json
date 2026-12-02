@@ -6420,5 +6420,12 @@
   "item.yuanxian.workpiece_huashen_dari_hoe_shaped": "大日归墟锄·成形坯",
   "item.yuanxian.workpiece_huashen_dari_hoe_quenched": "大日归墟锄·淬火坯",
   "item.yuanxian.workpiece_huashen_dari_hoe_tempered": "大日归墟锄·回火坯",
-  "item.yuanxian.workpiece_huashen_dari_hoe_ground": "大日归墟锄·精磨坯"
+  "item.yuanxian.workpiece_huashen_dari_hoe_ground": "大日归墟锄·精磨坯",
+  "block.yuanxian.transport_pipe": "传输管",
+  "block.yuanxian.logistics_interface": "物流接口",
+  "message.yuanxian.logistics.extract": "物流接口已设为抽取",
+  "message.yuanxian.logistics.store": "物流接口已设为存放",
+  "message.yuanxian.logistics.empty": "接口内没有暂存物品",
+  "message.yuanxian.logistics.claimed": "已取回 %s 件暂存物品",
+  "message.yuanxian.logistics.inventory_full": "背包没有空位，物品仍留在接口中"
 }

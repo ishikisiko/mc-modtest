@@ -745,6 +745,17 @@ tasks.register('generateKitchenAssets', Exec) {
 sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/kitchen/resources'))
 tasks.named('processResources') { dependsOn 'generateKitchenAssets' }
 
+tasks.register('generateLogisticsAssets', Exec) {
+    workingDir projectDir
+    executable pythonExecutable.get()
+    args '-m', 'tools.logistics.generate', '--out', layout.buildDirectory.dir('generated/logistics/resources').get().asFile
+    inputs.files(fileTree('tools/logistics') { exclude '**/__pycache__/**' }, 'tools/gen_alchemy_assets.py', 'tools/language_assets.py',
+            'src/main/resources/assets/yuanxian/lang/zh_cn.json', 'src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json')
+    outputs.dir(layout.buildDirectory.dir('generated/logistics/resources'))
+}
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/logistics/resources'))
+tasks.named('processResources') { dependsOn 'generateLogisticsAssets' }
+
 tasks.register('generateStorageBags', Exec) {
     dependsOn 'generateAllStructures', 'generateBeastMaterials'
     workingDir projectDir
