@@ -13,12 +13,16 @@ TARGET = GUI / 'story/dialogue_landscape.png'
 
 def artwork():
     with Image.open(SOURCE) as source:
-        image = source.convert('RGBA').crop((165, 112, 560, 364)).resize((256, 128), Image.Resampling.LANCZOS)
+        image = source.convert('RGB').crop((165, 112, 560, 364)).resize((256, 128), Image.Resampling.LANCZOS)
+    top, bottom = (243, 232, 205), (229, 212, 173)
     for y in range(image.height):
+        t = (1 + (y + .5) * 88 / image.height) / 90
+        paper = tuple(a + (b - a) * t for a, b in zip(top, bottom))
         for x in range(image.width):
-            red, green, blue, _ = image.getpixel((x, y))
             fade = min(1, x / 152)
-            image.putpixel((x, y), (red, green, blue, round(143 * fade)))
+            ink = .56 * fade * fade * (3 - 2 * fade)
+            painting = image.getpixel((x, y))
+            image.putpixel((x, y), tuple(round(a + (b - a) * ink) for a, b in zip(paper, painting)))
     stream = BytesIO()
     image.save(stream, format='PNG')
     return stream.getvalue()
