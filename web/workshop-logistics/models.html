@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>物流部件三维图册 · 源仙</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#223934,#e4eee6));
+  --sub:var(--muted-foreground,light-dark(#51655e,#a6bbb2));
+  --rule:var(--border,light-dark(#c5d2c8,#40534b));
+  --accent-model:light-dark(#29614f,#a1d8b8);
+  --paper:light-dark(#edf4e9,#203b31);
+  --mono:var(--font-mono,ui-monospace,monospace);
+}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);font:14px/1.55 var(--font-sans,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif)}
+main {max-width:1060px;margin:0 auto;padding-block:8px 20px}
+h1,h2,h3,p,figure,dd,dl {margin:0}
+h1 {font:650 clamp(28px,4.2vw,39px)/1.25 "Noto Serif CJK SC","Songti SC",serif}
+h2 {font-size:20px}
+.title,.bar,.families,.view-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.title {align-items:baseline}
+.label,.sub,.caption,.description {color:var(--sub)}
+.label,.caption {font-size:12px}
+.sub {margin-top:4px}
+.families {margin:13px 0 9px}
+button,select {font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);padding:4px 9px;border-radius:5px;min-height:34px}
+button {cursor:pointer}
+button:hover,select:hover {border-color:var(--accent-model)}
+button[aria-pressed=true] {border-color:var(--accent-model);background:var(--paper);color:var(--accent-model);font-weight:600}
+button:focus-visible,select:focus-visible,canvas:focus-visible {outline:2px solid var(--accent-model);outline-offset:2px}
+option {background:Canvas;color:CanvasText}
+.space {margin-left:auto}
+.stage {position:relative;isolation:isolate;overflow:hidden;border-radius:7px;background:#1f3334;color:#e9e2cb}
+#view {display:block;width:100%;height:clamp(345px,52vw,530px);touch-action:pan-y;cursor:grab}
+#view:active {cursor:grabbing}
+.corner-copy {pointer-events:none;position:absolute;left:13px;top:10px;background:#192b2bea;border-left:2px solid #9c9d75;padding:7px 10px;max-width:calc(100% - 26px)}
+.corner-copy h2 {font:600 17px/1.4 "Noto Sans CJK SC",sans-serif}
+#size {margin-top:3px;color:#c0caaf;font:12px/1.45 var(--mono)}
+#graphics-error {padding:20px}
+.bar {margin-top:8px;justify-content:space-between}
+.view-actions {gap:5px}
+.caption {margin-top:4px}
+.items {display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px;margin:12px 0}
+.items button {padding:0 0 5px;min-width:0;text-align:center;overflow:hidden;font-size:13px}
+.items canvas {display:block;width:100%;height:67px;background:#213638;margin-bottom:3px}
+.items span {display:block;padding:0 4px}
+.detail {display:grid;grid-template-columns:minmax(108px,.2fr) minmax(0,1fr);gap:5px 13px;border-top:1px solid var(--rule);padding-top:10px}
+.detail dt {font-weight:630;color:var(--accent-model)}
+.detail dd {margin:0}
+.description {margin-top:9px;font-size:13px}
+[hidden] {display:none!important}
+@media(max-width:550px){
+  #view {height:350px}
+  .corner-copy h2 {font-size:15px}
+  .items {grid-template-columns:repeat(auto-fit,minmax(83px,1fr));gap:5px}
+  .items canvas {height:57px}
+  .detail {grid-template-columns:minmax(70px,.23fr) minmax(0,1fr);gap:7px 9px}
+}
+@media(pointer:coarse) {button,select {min-height:40px}}
+</style>
+</head>
+<body><main id="model-book">
+  <header>
+    <div class="title"><h1>物流部件三维图册</h1><span class="label">源仙外观草案</span></div>
+    <p class="sub">拖动查看接面、材质和装配细节。地面网格每格对应一个方块。</p>
+  </header>
+  <nav class="families" aria-label="部件类别">
+    <button type="button" data-family="pipes" aria-pressed="true">铜管与接头</button>
+    <button type="button" data-family="array" aria-pressed="false">空间法阵</button>
+    <button type="button" data-family="golem" aria-pressed="false">机关傀儡</button>
+  </nav>
+  <figure>
+    <div class="stage">
+      <canvas id="view" tabindex="0" aria-label="铜管与两类接头的三维试装。方向键转动，滚轮缩放。"></canvas>
+      <div class="corner-copy"><h2 id="part-name">管件试装</h2><p id="size"></p></div>
+      <p id="graphics-error" hidden>当前浏览器未启用三维加速。<a href="https://assets.ishiki333hhh.win/previews/workshop-logistics-models-20261202/models-sheet.png" style="color:#b9debf">查看模型总览图</a></p>
+    </div>
+    <div class="bar">
+      <div class="view-actions" aria-label="观察方向">
+        <button type="button" data-angle="iso" aria-pressed="true">斜视</button>
+        <button type="button" data-angle="front" aria-pressed="false">正面</button>
+        <button type="button" data-angle="rear" aria-pressed="false">背面</button>
+        <button type="button" data-angle="top" aria-pressed="false">顶视</button>
+      </div>
+      <div class="view-actions">
+        <button id="minus" aria-label="缩小模型" type="button">−</button><button id="plus" aria-label="放大模型" type="button">＋</button>
+        <button id="section" type="button" aria-pressed="false">剖开外壳</button>
+        <label id="layer-control" hidden>显示 <select id="layer"><option value="full">整座</option><option value="base">底层</option><option value="top">上层</option></select></label>
+      </div>
+    </div>
+    <figcaption class="caption" id="view-note"></figcaption>
+  </figure>
+  <nav class="items" id="items" aria-label="选择模型"></nav>
+  <dl class="detail" id="detail"></dl>
+  <p class="description">图册用于确认造型与接面。模型以施工图的方块占位为准，侧面的门闩、筛匣和装甲厚度为本轮的外观提案。</p>
+</main>
+<script id="model-geometry">
+"use strict";
+const materials = {
+  copper:["#996747","#b87a4f","#cc8957","#774d39","#d5a373"],
+  trim:["#bc965f","#c9a670","#dbb677","#816244","#e1c58e"],
+  darkCu:["#60453e","#765444","#845d49","#4b3836","#9c7050"],
+  patina:["#476c63","#5b8171","#709687","#35574f","#8fa48c"],
+  ink:["#3f4e51","#4a5b5d","#59696a","#303d41","#6c7574"],
+  inset:["#202e2c","#2c3832","#37423b","#172322","#475149"],
+  stone:["#526463","#5f7471","#6d807c","#455858","#85918b"],
+  darkStone:["#374b50","#455b60","#53686b","#2c3f47","#64757b"],
+  jade:["#438876","#579f8a","#77b7a0","#347164","#9ad0ad"],
+  paleJade:["#91c3a5","#a6d5b0","#c0e6bf","#68a490","#d9e9bd"],
+  bronze:["#7c684f","#98805d","#ac9363","#64533d","#bd9f70"],
+  wood:["#785b43","#8e6948","#a47e56","#634837","#bc9463"],
+  darkWood:["#523f35","#6b503e","#7d5d46","#3f322c","#927252"],
+  wicker:["#a28255","#b19261","#c4a578","#826443","#d1b181"],
+  leaf:["#67874d","#7b9b58","#9bb66a","#4f7246","#b9c77c"],
+  bud:["#ae8474","#bf9a87","#d0aa97","#94685e","#debba7"],
+  redTag:["#803e32","#a25a43","#b57254","#652c26","#d38b64"],
+  cream:["#c3b389","#d1c098","#e5d2a3","#9a8c6f","#f0dfb4"],
+  floor:["#293d3b","#2b403e","#324744","#263836","#3b4e48"]
+};
+const dirs={E:[1,0,0],W:[-1,0,0],U:[0,1,0],D:[0,-1,0],S:[0,0,1],N:[0,0,-1]};
+const opos={E:"W",W:"E",S:"N",N:"S",U:"D",D:"U"};
+function builder(){
+  const boxes=[];
+  return {
+    boxes,
+    box(x,y,z,w,h,d,mat,layer="body",hide=false){ boxes.push({p:[x,y,z],size:[w,h,d],mat,layer,hide}); },
+    place(mesh,x,y,z,turn=0,layer){
+      for(const b of mesh){
+        let [bx,by,bz]=b.p,[w,h,d]=b.size;
+        for(let i=0;i<turn;i++)[bx,bz,w,d]=[-bz-d,bx,d,w];
+        this.box(x+bx,y+by,z+bz,w,h,d,b.mat,layer??b.layer,b.hide);
+      }
+    }
+  };
+}
+function axisBox(g,face,start,stop,u,v,wu,wv,mat,hide=false){
+  const sign=dirs[face].find(value=>value!==0);
+  const a=sign>0?start:-stop, n=stop-start;
+  if(face==="E"||face==="W")g.box(a,u,v,n,wu,wv,mat,"body",hide);
+  else if(face==="U"||face==="D")g.box(u,a,v,wu,n,wv,mat,"body",hide);
+  else g.box(u,v,a,wu,wv,n,mat,"body",hide);
+}
+function sleeve(g,face,start,stop,outer,inner,mat,cut=false){
+  const wall=outer-inner;
+  axisBox(g,face,start,stop,-outer,-outer,wall,2*outer,mat,cut&&(face==="S"||face==="N"));
+  axisBox(g,face,start,stop,inner,-outer,wall,2*outer,mat,cut&&(face==="S"||face==="N"));
+  axisBox(g,face,start,stop,-inner,-outer,2*inner,wall,mat,cut);
+  axisBox(g,face,start,stop,-inner,inner,2*inner,wall,mat,cut&&(face==="E"||face==="W"));
+}
+function pipe(faces){
+  const g=builder();
+  for(const dir of Object.keys(dirs)){
+    if(faces.includes(dir)){
+      sleeve(g,dir,3,8,2.8,2,"copper",dir!=="D");
+      sleeve(g,dir,4.65,6.15,3.65,2.8,"darkCu");
+      sleeve(g,dir,5,5.7,3.83,3.19,"trim");
+      sleeve(g,dir,7.1,8,3.1,2,"bronze");
+    }else{
+      axisBox(g,dir,2.75,3.22,-3,-3,6,6,"darkCu",dir==="U");
+      axisBox(g,dir,3.2,3.42,-2.37,-2.37,4.74,4.74,"copper",dir==="U");
+      for(const u of [-2.0,1.5])for(const v of [-2.0,1.5])
+        axisBox(g,dir,3.42,3.57,u,v,.48,.48,"trim",dir==="U");
+    }
+  }
+  for(const [x,z] of [[-3,-3],[-3,2.57],[2.57,-3],[2.57,2.57]])g.box(x,-2.75,z,.43,5.5,.43,"bronze");
+  return g.boxes;
+}
+function arrowPixels(g,x,y,z,sign,mat){
+  for(let row=-2;row<=2;row++){
+    g.box(x+sign*(2-Math.abs(row))*.51-.22,y+row*.47,z,.48,.48,.13,mat);
+  }
+  g.box(x-1.22,y-.21,z,2.5,.44,.13,mat);
+}
+function terminal(take,tail="E"){
+  const g=builder(),shell=take?"ink":"patina",frame=take?"trim":"paleJade";
+  sleeve(g,"W",4.5,8,take?4.35:5.4,take?3.35:3.5,frame);
+  sleeve(g,"W",4,6.75,4.75,3.0,take?"bronze":"darkStone");
+  sleeve(g,"W",3.0,4.5,3.7,2.85,"darkCu");
+  sleeve(g,tail,4.28,8,2.85,2,"copper",true);
+  sleeve(g,tail,6.8,8,3.15,2,"trim");
+  for(const face of Object.keys(dirs)){
+    if(face==="W"||face===tail)sleeve(g,face,3.65,4.5,4.45,2.95,"darkCu");
+    else axisBox(g,face,3.86,4.35,-4.35,-4.35,8.7,8.7,shell,face==="U");
+  }
+  for(const x of [-4.13,3.67])g.box(x,-4.1,-4.1,.46,.48,8.2,"bronze");
+  g.box(-3.52,-4.7,-3.5,7.05,.45,7,"darkStone");
+  for(const x of [-3.4,2.9])for(const z of [-4.34,4.16])g.box(x,3.4,z,.55,.52,.19,frame,"body",true);
+  // Both sides show the direction of cargo flow.
+  const plateStart=g.boxes.length;
+  g.box(-3.25,-2.15,4.36,6.5,4.25,.23,"bronze");
+  g.box(-2.9,-1.8,4.6,5.8,3.55,.14,"inset");
+  arrowPixels(g,0,0,4.75,take?1:-1,take?"cream":"paleJade");
+  for(const {p:[x,y,z],size:[w,h,d],mat} of g.boxes.slice(plateStart))g.box(x,y,-z-d,w,h,d,mat);
+  if(tail==="S")g.boxes.splice(plateStart,(g.boxes.length-plateStart)/2);
+  if(take){
+    for(const z of [-4.2,2.4])g.box(-7.95,-4.3,z,3,1.38,1.8,"darkCu");
+    g.box(-2.2,4.33,-1.7,4.2,.65,3.4,"darkCu","body",true);
+    g.box(-1.6,4.97,-1.22,3.0,.58,2.44,"trim","body",true);
+    // Opposing check plates are visible through the sectioned top.
+    g.box(-1.2,-2.93,-2.7,.62,2.1,5.4,"bronze");
+    g.box(.9,-2.93,-2.7,.62,1.4,5.4,"bronze");
+  }else{
+    g.box(-2.5,4.33,-2.85,5,.46,5.7,"ink","body",true);
+    g.box(-1.83,4.78,-2.3,3.66,.51,4.6,"trim","body",true);
+    g.box(-1.2,5.28,-.42,2.4,.72,.84,"darkCu","body",true);
+    // Separate square ribs leave visible gaps in the sample filter cassette.
+    for(let z=-2.4;z<=2.5;z+=1.2)g.box(-.8,-2.95,z,.56,2.35,.45,"bronze");
+  }
+  return g.boxes;
+}
+function lineup(){
+  const g=builder();
+  g.place(terminal(true),-32,6,0);
+  g.place(pipe(["W","E"]),-16,6,0);
+  g.place(pipe(["W","E","N"]),0,6,0);
+  g.place(pipe(["W","E"]),16,6,0);
+  g.place(terminal(false),32,6,0,2);
+  g.place(pipe(["S","U"]),0,6,-16);
+  g.place(pipe(["D","U"]),0,22,-16);
+  g.place(pipe(["D","N"]),0,38,-16);
+  return g.boxes;
+}
+function slabFoundation(g,base){
+  g.box(-8,0,-8,16,1.8,16,"darkStone");
+  g.box(-7.8,1.8,-7.8,15.6,8.35,15.6,base);
+  g.box(-7.25,10.15,-7.25,14.5,.68,14.5,"bronze");
+  g.box(-7.52,10.83,-7.52,15.04,.85,15.04,"stone");
+  for(const x of [-7.0,5.9])for(const z of [-7.0,5.9]){
+    g.box(x,9.55,z,1.1,2.5,1.1,"trim");
+  }
+}
+function arrayPart(kind,receiving=false){
+  const g=builder();
+  if(kind==="foot"){
+    slabFoundation(g,"darkStone");
+    g.box(-4.8,11.68,-4.8,9.6,1,9.6,"darkStone");
+    g.box(-3.5,12.68,-3.5,7,.92,7,"bronze");
+    g.box(-2.3,13.6,-2.3,4.6,2.4,4.6,"jade");
+  }else if(kind==="ring"){
+    slabFoundation(g,"stone");
+    g.box(-7.65,11.68,-.85,15.3,.18,1.7,"inset");
+    g.box(-7.65,11.86,-.26,15.3,.15,.52,"jade");
+    for(const x of [-5.1,-1.4,2.4])g.box(x,11.8,-2.05,1.35,.47,4.1,"bronze");
+    for(const z of [-5.1,4.0])g.box(-5.9,11.68,z,11.8,.38,1.1,"copper");
+  }else if(kind==="core"){
+    slabFoundation(g,"darkStone");
+    g.box(-6.45,11.68,-6.45,12.9,.68,12.9,"bronze");
+    g.box(-5.55,12.36,-5.55,11.1,.7,11.1,"darkStone");
+    g.box(-3.9,13.06,-3.9,7.8,1.1,7.8,"jade");
+    g.box(-2.9,14.16,-2.9,5.8,1.84,5.8,"paleJade");
+    for(const [x,z,w,d] of [[-7.5,-.55,3.8,1.1],[3.7,-.55,3.8,1.1],[-.55,-7.5,1.1,3.8],[-.55,3.7,1.1,3.8]])
+      g.box(x,11.68,z,w,.29,d,"jade");
+  }else if(kind==="port"){
+    g.box(-8,0,-8,16,1.75,16,"darkStone");
+    g.box(-7.8,1.75,-7.6,15.6,1.70,15.6,"stone");
+    for(const x of [-7.8,4.35])g.box(x,3.45,-7.4,3.45,8.75,14.9,"darkStone");
+    g.box(-4.35,3.45,-7.25,8.7,7,2.7,"inset");
+    g.box(-4.35,3.45,-4.55,8.7,.53,12.55,"bronze");
+    g.box(-7.8,10.45,-7.4,15.6,1.8,14.9,"stone");
+    g.box(-7.5,12.25,-7.15,15,.68,14.3,"bronze");
+    sleeve(g,"S",7.25,8,4.55,3.55,"trim");
+    // Center the cargo opening at the same half-block elevation as the pipe.
+    for(const b of g.boxes.slice(-4))b.p[1]+=8;
+    for(const x of [-5.95,5.05])g.box(x,5.0,7.49,.83,4.3,.33,"jade");
+    g.box(-3.25,12.93,1.7,6.5,.42,3.45,"inset");
+    const sign=receiving?1:-1, color=receiving?"paleJade":"cream";
+    for(let i=-2;i<=2;i++){
+      const z=3.43+sign*(.72-Math.abs(i)*.43);
+      g.box(i*.54-.30,13.36,z-.27,.60,.16,.55,color);
+    }
+    g.box(-.26,13.36,sign>0?2.13:3.44,.52,.16,1.28,color);
+  }else if(kind==="post"){
+    g.box(-4.2,0,-4.2,8.4,1.55,8.4,"darkStone");
+    g.box(-3.15,1.55,-3.15,6.3,1.4,6.3,"bronze");
+    g.box(-2.75,2.95,-2.75,5.5,8.85,5.5,"darkStone");
+    for(const z of [-2.91,2.73])g.box(-.76,4,z,1.52,6.55,.18,"jade");
+    for(const x of [-2.91,2.73])g.box(x,4,-.76,.18,6.55,1.52,"jade");
+    g.box(-3.85,11.8,-3.85,7.7,1.4,7.7,"trim");
+    g.box(-3.25,13.2,-3.25,6.5,1.55,6.5,"jade");
+    g.box(-2.3,14.75,-2.3,4.6,1.08,4.6,"paleJade");
+  }else{
+    g.box(-4.4,0,-4.4,8.8,1.28,8.8,"bronze");
+    g.box(-3.4,1.28,-3.4,6.8,1.08,6.8,"darkStone");
+    g.box(-3.95,2.36,-3.2,7.9,3.1,6.4,"jade");
+    g.box(-3.3,5.46,-2.65,6.6,3.12,5.3,"paleJade");
+    g.box(-2.28,8.58,-2.1,4.56,2.1,4.2,"jade");
+    g.box(-1.45,10.68,-1.45,2.9,1.36,2.9,"paleJade");
+    for(const x of [-3.96,3.78])g.box(x,3.15,-2.15,.18,4.2,4.3,"trim");
+  }
+  return g.boxes;
+}
+function wholeArray(receiving){
+  const g=builder();
+  for(let z=-1;z<=1;z++)for(let x=-1;x<=1;x++){
+    const corner=x!==0&&z!==0, center=x===0&&z===0;
+    const port=receiving?x===0&&z===1:x===-1&&z===0;
+    const piece=corner?"foot":center?"core":port?"port":"ring";
+    g.place(arrayPart(piece,receiving),x*16,0,z*16,port&&!receiving?1:!port&&x===0&&!center?1:0,"base");
+    if(corner||center)g.place(arrayPart(corner?"post":"focus"),x*16,16,z*16,0,"top");
+  }
+  return g.boxes;
+}
+function golem(loaded){
+  const g=builder();
+  for(const x of [-3.84,.19]){
+    g.box(x,0,-2.35,3.65,3.05,4.90,"darkCu");
+    g.box(x+.18,3.05,-1.8,3.29,8.40,3.72,"wood");
+    g.box(x-.07,2.75,-1.95,3.79,1.12,4.15,"bronze");
+    g.box(x-.04,7.20,-2.06,3.73,1.36,4.33,"darkCu");
+    g.box(x+.32,7.43,2.29,2.98,.78,.18,"trim");
+    g.box(x+.31,.52,2.56,3.03,.45,.13,"ink");
+  }
+  g.box(-4,11.45,-2.28,8,11.72,4.58,"darkWood");
+  g.box(-3.88,13.52,2.30,7.76,8.74,.78,"wood");
+  g.box(-4.17,11.8,-2.45,8.34,1.49,5.67,"bronze");
+  g.box(-3.35,21.77,2.62,6.7,.74,.65,"trim");
+  for(const x of [-2.86,2.27])g.box(x,13.37,3.09,.59,8.22,.14,"darkCu");
+  g.box(-1.49,16.01,3.13,2.98,3.79,.49,"bronze");
+  g.box(-1.07,16.42,3.63,2.14,2.97,.17,"jade");
+  g.box(-.16,16.96,3.81,.33,1.85,.13,"paleJade");
+  g.box(-.76,17.84,3.81,1.53,.35,.13,"paleJade");
+  for(const x of [-7.0,4.02]){
+    g.box(x,12.12,-2.05,2.98,9.43,4.09,"wood");
+    g.box(x-.12,20.25,-2.23,3.22,2.31,4.48,"bronze");
+    g.box(x-.15,12.37,-2.2,3.28,1.11,4.42,"ink");
+    g.box(x-.12,16.3,-2.14,3.22,.92,4.3,"darkCu");
+    g.box(x+.36,20.63,2.26,2.22,.82,.24,"jade");
+  }
+  g.box(-1.72,22.78,-1.68,3.44,.98,3.58,"ink");
+  g.box(-4,23.5,-3.75,8,7.17,7.49,"wood");
+  g.box(-4.21,28.85,-3.92,8.42,1.88,7.86,"bronze");
+  g.box(-3.62,30.73,-3.38,7.24,.81,6.76,"darkWood");
+  g.box(-2.15,31.54,-1.47,4.3,.34,2.94,"trim");
+  g.box(-3.6,25.46,3.74,7.2,2.8,.40,"darkCu");
+  g.box(-3.08,25.87,4.14,6.16,1.91,.22,"inset");
+  for(const x of [-2.44,.99]){
+    g.box(x,26.24,4.36,1.45,1.0,.18,"jade");
+    g.box(x+.14,26.41,4.54,.80,.55,.14,"paleJade");
+  }
+  g.box(-.63,24.71,4.04,1.26,2.14,.48,"bronze");
+  // Woven panels have a separate rim and an open top for the load.
+  g.box(-3.67,12.65,-6.9,7.34,1.12,4.66,"darkWood");
+  g.box(-3.64,13.77,-6.9,7.28,6,.75,"wicker");
+  g.box(-3.64,13.77,-6.15,.8,6,3.79,"wicker");
+  g.box(2.84,13.77,-6.15,.8,6,3.79,"wicker");
+  for(const y of [14.25,15.75,17.27,18.78])g.box(-3.55,y,-7.03,7.10,.43,.15,"darkWood");
+  for(const x of [-3,-1.5,0,1.5,3])g.box(x,13.80,-7.08,.25,5.94,.20,"bronze");
+  g.box(-3.85,19.77,-7.15,7.70,.76,1.0,"trim");
+  for(const x of [-3.85,2.88])g.box(x,19.77,-6.15,.97,.76,4.02,"bronze");
+  if(loaded){
+    for(const [x,z,h,mat] of [[-2.7,-5.67,6,"leaf"],[-.9,-4.62,7.14,"bud"],[.8,-5.44,6.4,"leaf"]]){
+      g.box(x,15.06,z,1.13,h,1.19,"leaf");
+      g.box(x-.5,15.35+h,z-.4,2.12,.88,1.98,mat);
+    }
+  }
+  return g.boxes;
+}
+const groups = {
+  pipes:[
+    ["trial","管件试装",lineup],
+    ["straight","直管",()=>pipe(["W","E"])],
+    ["elbow","弯管",()=>pipe(["W","S"])],
+    ["tee","三通",()=>pipe(["W","E","S"])],
+    ["riser","竖接",()=>pipe(["D","U"])],
+    ["take","抽取接头",()=>terminal(true)],
+    ["take-elbow","抽取弯接头",()=>terminal(true,"S")],
+    ["feed","投入接头",()=>terminal(false)],
+    ["feed-elbow","投入弯接头",()=>terminal(false,"S")]
+  ],
+  array:[
+    ["send","发阵",()=>wholeArray(false)],["receive","收阵",()=>wholeArray(true)],
+    ["foot","阵柱基座",()=>arrayPart("foot")],["ring","阵纹基石",()=>arrayPart("ring")],
+    ["core","空间阵枢",()=>arrayPart("core")],["port","货物接口",()=>arrayPart("port")],
+    ["post","定向阵柱",()=>arrayPart("post")],["focus","定向晶",()=>arrayPart("focus")]
+  ],
+  golem:[["golem","空篓",()=>golem(false)],["loaded","装药",()=>golem(true)]]
+};
+</script>
+<script>
+(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const buttons=selector=>Array.from(document.querySelectorAll(selector));
+  const single="1 × 1 × 1 格";
+  const specs={
+    trial:["管件试装","5 × 3 × 2 格 · 装配样例","管线","左侧抽取，右侧投入。中间三通另接一根向上的支管。","接缝","每段沿方块中心布置。管口伸至格面，靠相邻面的铜箍扣合。"],
+    straight:["物品铜管 · 直管",single,"开口","两端对开，沿一条方块轴穿过整格。","材质","赤铜管身配深色接缝和窄黄铜压箍，口缘保留内壁厚度。"],
+    elbow:["物品铜管 · 弯管",single,"开口","接通相邻的两个面。内孔在方形管心内转向。","形体","弯角用整块方形铜壳包住，闲置面封口。"],
+    tee:["物品铜管 · 三通",single,"开口","两端走主管，第三个面连接支管。","形体","三处管口都从壳体伸到方块边界，六面接管都沿同一中心线。"],
+    riser:["物品铜管 · 竖接",single,"开口","上下两面贯通。与水平管相接时用弯管换向。","形体","把直管转为竖放，上下依旧用同样的箍圈。"],
+    take:["抽取接头",single,"设备面","带双卡爪的宽口贴在设备上，窄口接入铜管。壳侧的箭头朝管线。","剖开外壳","剖视可看见抽取口内的导料挡片及管口内壁。"],
+    "take-elbow":["抽取弯接头",single,"接面","宽口接设备，窄口转向相邻面。矿场的出矿口与洞府的田边药桶都需要这种接法。","施工","转动整个接头，让卡爪贴设备。即使管线从旁边或上方接出，接头仍只占一格。"],
+    feed:["投入接头",single,"设备面","平直的宽法兰贴住容器，窄铜口接管线。侧箭头朝容器。","剖开外壳","顶部有带拉手的筛匣，剖视露出筛匣下方的肋条。"],
+    "feed-elbow":["投入弯接头",single,"接面","宽法兰与窄铜口分处相邻面，内部在这格内转弯。","施工","给高炉顶面送料时，将宽法兰朝下，窄口接旁边的水平铜管。"],
+    send:["空间法阵 · 发阵","3 × 2 × 3 格 · 14 件","底层","九格铺阵台。货物接口朝西，外侧贴投入接头，物品沿本地铜管托运。","上层","四角各一根定向阵柱，中央定向晶坐在阵枢上，其余四格留空。"],
+    receive:["空间法阵 · 收阵","3 × 2 × 3 格 · 14 件","底层","货物接口在南侧，外侧贴抽取接头，收来的物品由本地铜管取走。","上层","外形与发阵共用一套阵台。点击显示菜单可查看两个层面。"],
+    foot:["阵柱基座",single,"摆位","底层四角各一块，上面的玉槽承托定向阵柱。","材质","玄青石主体，上缘嵌铜，四角留出固定耳。"],
+    ring:["阵纹基石",single,"摆位","占底层边中格。按位置旋转，让凹槽对准中央阵枢。","材质","浅青石面刻方槽，槽内嵌入玉条，铜扣固定两侧。"],
+    core:["空间阵枢",single,"摆位","占底层正中一格。顶部铜框和玉座共同承托定向晶。","材质","四边的短玉条与阵纹朝向对齐，正中保留方形底座。"],
+    port:["货物接口",single,"设备面","金属宽口位于方块侧面中心。发阵朝西，收阵朝南。","形体","凹入的货腔和宽口与外侧接头相合。顶盖的小箭头标出货物流向。"],
+    post:["定向阵柱",single,"摆位","上层四角各一根，落在阵柱基座上。","材质","竖向玉条嵌在完整石柱上，顶部加铜箍和玉帽。"],
+    focus:["定向晶",single,"摆位","上层中央一块，装在空间阵枢正上方。","材质","晶体靠连续的阶梯形硬边收尖，两侧铜卡件固定在石座上。"],
+    golem:["机关傀儡 · 空篓","高约 1.99 格 · 预留 1 × 2 格净空","正面","方头、完整木胸板和铜肩箍。前胸玉牌作为差事牌的安装座。","背面","背篓有铜包边和方形开口，背带绕过胸板。"],
+    loaded:["机关傀儡 · 装药","高约 1.99 格 · 预留 1 × 2 格净空","背篓","从背面能看清药材、开口和编织外壁。药材只在背篓开口上露出一截。","体型","沿用方头和分开的四肢。铜箍与绑带贴着整体外壳，脚底有可辨认的深色护靴。"]
+  };
+  const scenes=new Map(Object.values(groups).flat().map(([id,name,factory])=>[id,{id,name,cubes:factory(),spec:specs[id]}]));
+  const angleModes={iso:[.77,.55],front:[0,.02],rear:[Math.PI,.13],top:[0,Math.PI/2-.0001]};
+  const pipeParts=new Set(groups.pipes.map(([id])=>id));
+  const partGround=id=>id==="trial"?-2:pipeParts.has(id)?-8:0;
+  const materialIds=Object.fromEntries(Object.keys(materials).map((name,i)=>[name,i]));
+  function rand(x,y,seed){
+    const n=Math.imul(x+16,374761393)^Math.imul(y+16,668265263)^Math.imul(seed+5,1274126177);
+    return ((Math.imul(n^(n>>>13),1274126177)>>>0)%1000)/1000;
+  }
+  function textureAtlas(){
+    const sheet=document.createElement("canvas");sheet.width=sheet.height=128;
+    const ctx=sheet.getContext("2d");
+    Object.entries(materials).forEach(([name,palette],i)=>{
+      const col=(i%8)*16,row=Math.floor(i/8)*16;
+      const wood=/wood|wicker/i.test(name),metal=["copper","trim","darkCu","patina","bronze"].includes(name);
+      for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+        const n=rand(x,y,i),grain=wood?rand(x,Math.floor(y/5),i):rand(Math.floor(x/3),Math.floor(y/2),i);
+        const choice=wood&&((name==="wicker"&&y%3===2)||grain<.22)?3:
+          n<.08||grain<.12?3:n>.969?4:n>.77?2:n>.44?1:0;
+        ctx.fillStyle=metal&&grain<.075&&n>.24&&name==="copper"?"#658171":palette[choice];
+        ctx.fillRect(col+x,row+y,1,1);
+      }
+    });
+    return sheet;
+  }
+  const vert=`
+    attribute vec3 point;
+    attribute vec3 normal;
+    attribute vec2 uv;
+    attribute float material;
+    uniform vec3 right,up,eye,origin;
+    uniform vec2 zoom;
+    uniform float lift;
+    varying vec3 worldPos,n;
+    varying vec2 tex;
+    varying float mat;
+    void main(){
+      vec3 local=point-origin;
+      gl_Position=vec4(dot(local,right)*zoom.x,dot(local,up)*zoom.y+lift,-dot(local,eye)/400.0,1.0);
+      worldPos=point;n=normal;tex=uv;mat=material;
+    }`;
+  const frag=`
+    precision mediump float;
+    uniform sampler2D palette;
+    uniform vec4 footprint;
+    varying vec3 worldPos,n;
+    varying vec2 tex;
+    varying float mat;
+    void main(){
+      float i=floor(mat+.5);
+      vec2 tile=vec2(mod(i,8.0),floor(i/8.0));
+      vec2 pixel=(floor(fract(tex)*16.0)+.5)/16.0;
+      vec3 rgb=texture2D(palette,(tile+pixel)/8.0).rgb;
+      if(i>${materialIds.floor-.5}){
+        vec2 cell=abs(mod(worldPos.xz+8.0,16.0)-8.0);
+        float grid=step(7.80,max(cell.x,cell.y));
+        vec2 edge=max(abs(worldPos.xz-footprint.xy)-footprint.zw*.71,vec2(0.0));
+        float shadow=1.0-smoothstep(0.0,8.0,length(edge));
+        float fade=smoothstep(27.0,135.0,length(worldPos.xz));
+        rgb=mix(rgb,vec3(.165,.231,.225),.76);
+        rgb=mix(rgb,vec3(.315,.360,.314),grid*.69);
+        rgb=mix(rgb*(1.0-shadow*.37),vec3(.119,.180,.192),fade*.85);
+      }else{
+        vec3 key=normalize(vec3(-.42,.82,.56)), fill=normalize(vec3(.61,.19,-.42));
+        float light=.61+.50*max(dot(n,key),0.0)+.17*max(dot(n,fill),0.0);
+        rgb=rgb*light;
+      }
+      gl_FragColor=vec4(rgb,1.0);
+    }`;
+  function compile(gl,type,src){
+    const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+    return shader;
+  }
+  const faces=[
+    [[0,0,1],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[0,1]],
+    [[0,0,-1],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]],[0,1]],
+    [[1,0,0],[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[2,1]],
+    [[-1,0,0],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[2,1]],
+    [[0,1,0],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[0,2]],
+    [[0,-1,0],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[0,2]]
+  ];
+  function vertices(cubes,y){
+    const mesh=[],order=[0,1,2,0,2,3];
+    function quad(points,normal,uv,mat){
+      for(const i of order)mesh.push(...points[i],...normal,...uv[i],materialIds[mat]);
+    }
+    for(const {p,size,mat} of cubes)for(const [normal,corners,axes] of faces){
+      const points=corners.map(c=>c.map((v,i)=>p[i]+v*size[i]));
+      const texture=corners.map(c=>axes.map(a=>(p[a]+c[a]*size[a])/16));
+      quad(points,normal,texture,mat);
+    }
+    const ground=[[-260,y,260],[260,y,260],[260,y,-260],[-260,y,-260]];
+    quad(ground,[0,1,0],ground.map(([x,y,z])=>[x/16,z/16]),"floor");
+    return new Float32Array(mesh);
+  }
+  const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+  function bounds(cubes){
+    const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+    for(const {p,size} of cubes)for(let i=0;i<3;i++){
+      lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]+size[i]);
+    }
+    return {lo,hi,center:lo.map((v,i)=>(v+hi[i])/2),half:lo.map((v,i)=>(hi[i]-v)/2)};
+  }
+  function renderer(canvas){
+    const gl=canvas.getContext("webgl",{antialias:true,alpha:false,preserveDrawingBuffer:true});
+    if(!gl)throw Error("WebGL unavailable");
+    const program=gl.createProgram();
+    gl.attachShader(program,compile(gl,gl.VERTEX_SHADER,vert));gl.attachShader(program,compile(gl,gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+    const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureAtlas());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    const attrib=Object.fromEntries(["point","normal","uv","material"].map(name=>[name,gl.getAttribLocation(program,name)]));
+    const unif=Object.fromEntries(["palette","right","up","eye","origin","lift","zoom","footprint"].map(name=>[name,gl.getUniformLocation(program,name)]));
+    gl.uniform1i(unif.palette,0);
+    const buffer=gl.createBuffer();
+    let signature="",meshLength=0,box=null,visible=[];
+    return function draw(scene,options){
+      const {width,height,yaw,pitch,zoom=1,section=false,layer="full",thumbnail=false}=options;
+      if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+      gl.viewport(0,0,width,height);gl.clearColor(.115,.175,.182,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      const key=scene.id+"/"+layer+"/"+section;
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      if(key!==signature){
+        signature=key;
+        visible=scene.cubes.filter(c=>(layer==="full"||c.layer===layer)&&(!section||!c.hide));
+        const ground=layer==="top"?16:partGround(scene.id);
+        const mesh=vertices(visible,ground-.03125);
+        gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);meshLength=mesh.length/9;box=bounds(visible);
+      }
+      for(const [name,len,off] of [["point",3,0],["normal",3,3],["uv",2,6],["material",1,8]]){
+        gl.enableVertexAttribArray(attrib[name]);gl.vertexAttribPointer(attrib[name],len,gl.FLOAT,false,36,4*off);
+      }
+      const sin=Math.sin(yaw),cos=Math.cos(yaw),tilt=Math.sin(pitch),level=Math.cos(pitch);
+      const right=[cos,0,-sin],up=[-sin*tilt,level,-cos*tilt],eye=[sin*level,tilt,cos*level];
+      function interval(axis){
+        let lo=Infinity,hi=-Infinity;
+        for(const {p,size} of visible){
+          const center=dot(axis,p)+dot(axis,size)/2,half=dot(axis.map(Math.abs),size)/2;
+          lo=Math.min(lo,center-half);hi=Math.max(hi,center+half);
+        }
+        return [lo,hi];
+      }
+      const [left,rightEdge]=interval(right),[bottom,top]=interval(up);
+      const centerX=(left+rightEdge)/2,centerY=(bottom+top)/2;
+      const origin=box.center.map((p,i)=>p+(centerX-dot(box.center,right))*right[i]+(centerY-dot(box.center,up))*up[i]);
+      const margin=thumbnail?.77:.82, vmargin=thumbnail?.82:.69;
+      const scale=Math.min(width*margin/(rightEdge-left),height*vmargin/(top-bottom))*zoom;
+      gl.uniform3fv(unif.right,right);gl.uniform3fv(unif.up,up);gl.uniform3fv(unif.eye,eye);
+      gl.uniform3fv(unif.origin,origin);gl.uniform1f(unif.lift,thumbnail?0:-.115);
+      gl.uniform2f(unif.zoom,scale*2/width,scale*2/height);
+      gl.uniform4f(unif.footprint,box.center[0],box.center[2],Math.max(4,box.half[0]),Math.max(4,box.half[2]));
+      gl.drawArrays(gl.TRIANGLES,0,meshLength);
+    };
+  }
+  const canvas=$("view"),thumbCanvas=document.createElement("canvas");
+  let drawMain,drawThumb;
+  try{drawMain=renderer(canvas);drawThumb=renderer(thumbCanvas);}
+  catch(error){$("graphics-error").hidden=false;canvas.hidden=true;console.warn(error.message);}
+  let group="pipes",selected=scenes.get("trial"),layer="full",section=false,mode="iso",yaw=.77,pitch=.55,zoom=1,frame=0;
+  function observe(){
+    frame=0;if(!drawMain)return;
+    const ratio=Math.min(2,devicePixelRatio||1);
+    drawMain(selected,{width:Math.max(1,Math.round(canvas.clientWidth*ratio)),height:Math.max(1,Math.round(canvas.clientHeight*ratio)),yaw,pitch,zoom,section,layer});
+  }
+  function queue(){if(!frame)frame=requestAnimationFrame(observe);}
+  const angleBase=id=>id==="send"||id.startsWith("take")||id.startsWith("feed")?-Math.PI/2:0;
+  function angle(name){
+    mode=name;[yaw,pitch]=angleModes[name];
+    if(name==="iso"&&selected.id==="trial")yaw=.45;
+    yaw+=angleBase(selected.id);queue();
+    buttons("[data-angle]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.angle===mode)));
+  }
+  function renderInfo(){
+    const {id,spec}=selected;
+    $("part-name").textContent=spec[0];$("size").textContent=spec[1];
+    canvas.setAttribute("aria-label",spec[0]+"三维模型。方向键旋转，可缩放。");
+    $("layer-control").hidden=!["send","receive"].includes(id);
+    $("section").hidden=!(group==="pipes"&&id!=="trial");
+    $("layer").value=layer;
+    $("section").setAttribute("aria-pressed",String(section));
+    $("view-note").textContent=section?"剖视移开部分外壳，可检查管心和接头内部。":
+      layer==="base"?"显示底层九格。":layer==="top"?"显示上层四根定向阵柱与一块定向晶。":"拖动旋转，滚轮缩放。也可使用方向键和视角按钮。";
+    $("detail").replaceChildren(...spec.slice(2).map((value,i)=>{
+      const p=document.createElement(i%2?"dd":"dt");p.textContent=value;return p;
+    }));
+    buttons("[data-part]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.part===id)));
+  }
+  function show(id){
+    selected=scenes.get(id);zoom=1;section=false;layer="full";renderInfo();angle(id==="loaded"?"rear":"iso");
+  }
+  function selectGroup(key){
+    group=key;
+    buttons("[data-family]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.family===key)));
+    $("items").replaceChildren(...groups[key].map(([id,name])=>{
+      const button=document.createElement("button");button.type="button";button.dataset.part=id;
+      if(drawThumb){
+        const c=document.createElement("canvas");c.width=168;c.height=110;c.setAttribute("aria-hidden","true");
+        drawThumb(scenes.get(id),{width:168,height:110,yaw:id==="loaded"?Math.PI+.66:.82+angleBase(id),pitch:.53,thumbnail:true});
+        c.getContext("2d").drawImage(thumbCanvas,0,0);button.append(c);
+      }
+      const text=document.createElement("span");text.textContent=name;button.append(text);button.onclick=()=>show(id);return button;
+    }));
+    show(groups[key][0][0]);
+  }
+  function adjustZoom(n){zoom=Math.max(.65,Math.min(2.8,zoom*n));queue();}
+  function dragAngle(dx,dy){
+    yaw-=dx*.014;pitch=Math.max(-.16,Math.min(Math.PI/2-.0001,pitch+dy*.014));mode="";
+    buttons("[data-angle]").forEach(b=>b.setAttribute("aria-pressed","false"));queue();
+  }
+  buttons("[data-family]").forEach(b=>b.onclick=()=>selectGroup(b.dataset.family));
+  buttons("[data-angle]").forEach(b=>b.onclick=()=>angle(b.dataset.angle));
+  $("minus").onclick=()=>adjustZoom(1/1.18);$("plus").onclick=()=>adjustZoom(1.18);
+  $("section").onclick=()=>{section=!section;renderInfo();queue();};
+  $("layer").onchange=e=>{layer=e.target.value;renderInfo();queue();};
+  let pointer=null;
+  canvas.onpointerdown=e=>{pointer=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);};
+  canvas.onpointermove=e=>{if(pointer){dragAngle(e.clientX-pointer[0],e.clientY-pointer[1]);pointer=[e.clientX,e.clientY];}};
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{pointer=null;};
+  canvas.addEventListener("wheel",e=>{e.preventDefault();adjustZoom(e.deltaY>0?1/1.08:1.08);},{passive:false});
+  canvas.onkeydown=e=>{
+    const keys={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,10],ArrowDown:[0,-10]};
+    if(e.key in keys){e.preventDefault();dragAngle(...keys[e.key]);}
+    else if(e.key==="+"||e.key==="-"){e.preventDefault();adjustZoom(e.key==="+"?1.18:1/1.18);}
+  };
+  if(drawMain)new ResizeObserver(queue).observe(canvas);
+  selectGroup("pipes");
+})();
+</script>
+</body></html>
