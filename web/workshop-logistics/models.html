@@ -234,17 +234,6 @@ function interfaceModel(faces,mode){
   }
   return g.boxes;
 }
-const pipeDefaults=["W","E","S"], interfaceDefaults=["E"];
-function lineup(){
-  const g=builder(), cells=[[-2,0,0],[-1,0,0],[0,0,0],[1,0,0],[2,0,0],[0,0,-1],[0,1,-1],[0,2,-1]];
-  const occupied=new Set(cells.map(p=>p.join(",")));
-  for(const p of cells){
-    const [x,y,z]=p, faces=Object.keys(dirs).filter(d=>occupied.has(p.map((v,i)=>v+dirs[d][i]).join(",")));
-    if(x===2)g.place(interfaceModel(faces.map(d=>dirs[d][1]?d:opos[d]),"store"),x*16,y*16+6,z*16,2);
-    else g.place(x===-2?interfaceModel(faces,"extract"):pipe(faces),x*16,y*16+6,z*16);
-  }
-  return g.boxes;
-}
 function slabFoundation(g,base){
   g.box(-8,0,-8,16,1.20,16,"darkStone");
   g.box(-7.51,1.2,-7.51,15.02,1.15,15.02,"darkStone");
@@ -320,6 +309,20 @@ function arrayPart(kind,receiving=false){
     g.box(-2.12,10.45,-1.88,4.24,2.09,3.76,"paleJade");
     g.box(-1.19,12.54,-1.10,2.38,1.19,2.20,"paleJade");
     for(const x of [-3.76,3.20])g.box(x,1.69,-1.35,.56,3.53,2.7,"trim");
+  }
+  return g.boxes;
+}
+</script>
+<script id="model-collections">
+"use strict";
+const pipeDefaults=["W","E","S"], interfaceDefaults=["E"];
+function lineup(){
+  const g=builder(), cells=[[-2,0,0],[-1,0,0],[0,0,0],[1,0,0],[2,0,0],[0,0,-1],[0,1,-1],[0,2,-1]];
+  const occupied=new Set(cells.map(p=>p.join(",")));
+  for(const p of cells){
+    const [x,y,z]=p, faces=Object.keys(dirs).filter(d=>occupied.has(p.map((v,i)=>v+dirs[d][i]).join(",")));
+    if(x===2)g.place(interfaceModel(faces.map(d=>dirs[d][1]?d:opos[d]),"store"),x*16,y*16+6,z*16,2);
+    else g.place(x===-2?interfaceModel(faces,"extract"):pipe(faces),x*16,y*16+6,z*16);
   }
   return g.boxes;
 }
@@ -419,31 +422,8 @@ const groups = {
   golem:[["golem","空篓",()=>golem(false)],["loaded","装药",()=>golem(true)]]
 };
 </script>
-<script>
-(() => {
-  "use strict";
-  const $=id=>document.getElementById(id);
-  const buttons=selector=>Array.from(document.querySelectorAll(selector));
-  const single="1 × 1 × 1 格";
-  const specs={
-    trial:["自动连管试装","5 × 3 × 2 格 · 装配样例","传输管","相邻方块的管网侧自动接通，主管和上行分支使用同一种管。","物流接口","左右是同一种物流接口。左侧设为抽取，右侧设为存放。"],
-    pipe:["传输管",single,"自动连接","点击下方的方向按钮，模拟那一面放上或拆掉管网部件。管形会随邻面变化。","接面","共面相邻的管网部件会自动连接，上下方向和水平方向共用一种管。"],
-    interface:["物流接口",single,"设备面","宽法兰对准设备可用的进出料面。本例设备在西面，其余面随相邻管网自动接通。","接口模式","抽取把设备里的物品送进管网，存放把管网里的物品送进设备。标记随模式改变。"],
-    send:["空间法阵 · 发阵","3 × 2 × 3 格 · 14 件","底层","九格铺阵台。货物接口朝西，外侧的物流接口设为存放，物品沿本地铜管托运。","上层","四角各一根定向阵柱，中央定向晶坐在阵枢上，其余四格留空。"],
-    receive:["空间法阵 · 收阵","3 × 2 × 3 格 · 14 件","底层","货物接口在南侧，外侧的物流接口设为抽取，收来的物品由本地铜管取走。","上层","外形与发阵共用一套阵台。点击显示菜单可查看两个层面。"],
-    foot:["阵柱基座",single,"摆位","底层四角各一块，抬高的石榫承托定向阵柱。","材质","青灰石阶沿阵盘铺开，台边留少量铜钉。"],
-    ring:["阵纹基石",single,"摆位","占底层边中格。按位置旋转，让凹槽对准中央阵枢。","材质","浅青石面刻方槽，槽内嵌入玉条，铜扣固定两侧。"],
-    core:["空间阵枢",single,"摆位","占底层正中一格。顶部铜框和玉座共同承托定向晶。","材质","四边的短玉条与阵纹朝向对齐，正中保留方形底座。"],
-    port:["货物接口",single,"设备面","金属宽口位于方块侧面中心。发阵朝西，收阵朝南。","形体","凹入的货腔与外侧物流接口相合。顶盖的小箭头标出货物流向。"],
-    post:["定向阵柱",single,"摆位","上层四角各一根，落在阵柱基座上。","材质","竖向玉条嵌在完整石柱上，顶部加铜箍和玉帽。"],
-    focus:["定向晶",single,"摆位","上层中央一块，装在空间阵枢正上方。","材质","晶体靠连续的阶梯形硬边收尖，两侧铜卡件固定在石座上。"],
-    golem:["机关傀儡 · 空篓","高约 1.99 格 · 预留 1 × 2 格净空","正面","浅木脸面嵌两枚玉眼，朱漆集中在帽檐、肩甲和背带。木胸板中央安装差事牌。","背面","背篓用横向交错的竹条编成，篓口加铜包边，朱色背带绕过胸板。"],
-    loaded:["机关傀儡 · 装药","高约 1.99 格 · 预留 1 × 2 格净空","背篓","从斜后方能看清开口、编织外壁和露出的一截药材。","体型","保留方头、完整躯干和分开的四肢。铜件集中在肘、膝和篓口。"]
-  };
-  const scenes=new Map(Object.values(groups).flat().map(([id,name,factory])=>[id,{id,name,cubes:factory(),spec:specs[id]}]));
-  const angleModes={iso:[.77,.55],front:[0,.02],rear:[Math.PI,.13],top:[0,Math.PI/2-.0001]};
-  const pipeParts=new Set(groups.pipes.map(([id])=>id));
-  const partGround=id=>id==="trial"?-2:pipeParts.has(id)?-8:0;
+<script id="model-renderer">
+"use strict";
   const materialIds=Object.fromEntries(Object.keys(materials).map((name,i)=>[name,i]));
   function rand(x,y,seed){
     const n=Math.imul(x+16,374761393)^Math.imul(y+16,668265263)^Math.imul(seed+5,1274126177);
@@ -601,7 +581,7 @@ const groups = {
       if(key!==signature){
         signature=key;
         visible=scene.cubes.filter(c=>(layer==="full"||c.layer===layer)&&(!section||!c.hide));
-        const ground=layer==="top"?16:partGround(scene.id);
+        const ground=layer==="top"?16:(scene.ground??0);
         const mesh=vertices(visible,ground-.03125);
         gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);meshLength=mesh.length/9;box=bounds(visible);
       }
@@ -630,6 +610,32 @@ const groups = {
       gl.drawArrays(gl.TRIANGLES,0,meshLength);
     };
   }
+</script>
+<script>
+(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const buttons=selector=>Array.from(document.querySelectorAll(selector));
+  const single="1 × 1 × 1 格";
+  const specs={
+    trial:["自动连管试装","5 × 3 × 2 格 · 装配样例","传输管","相邻方块的管网侧自动接通，主管和上行分支使用同一种管。","物流接口","左右是同一种物流接口。左侧设为抽取，右侧设为存放。"],
+    pipe:["传输管",single,"自动连接","点击下方的方向按钮，模拟那一面放上或拆掉管网部件。管形会随邻面变化。","接面","共面相邻的管网部件会自动连接，上下方向和水平方向共用一种管。"],
+    interface:["物流接口",single,"设备面","宽法兰对准设备可用的进出料面。本例设备在西面，其余面随相邻管网自动接通。","接口模式","抽取把设备里的物品送进管网，存放把管网里的物品送进设备。标记随模式改变。"],
+    send:["空间法阵 · 发阵","3 × 2 × 3 格 · 14 件","底层","九格铺阵台。货物接口朝西，外侧的物流接口设为存放，物品沿本地铜管托运。","上层","四角各一根定向阵柱，中央定向晶坐在阵枢上，其余四格留空。"],
+    receive:["空间法阵 · 收阵","3 × 2 × 3 格 · 14 件","底层","货物接口在南侧，外侧的物流接口设为抽取，收来的物品由本地铜管取走。","上层","外形与发阵共用一套阵台。点击显示菜单可查看两个层面。"],
+    foot:["阵柱基座",single,"摆位","底层四角各一块，抬高的石榫承托定向阵柱。","材质","青灰石阶沿阵盘铺开，台边留少量铜钉。"],
+    ring:["阵纹基石",single,"摆位","占底层边中格。按位置旋转，让凹槽对准中央阵枢。","材质","浅青石面刻方槽，槽内嵌入玉条，铜扣固定两侧。"],
+    core:["空间阵枢",single,"摆位","占底层正中一格。顶部铜框和玉座共同承托定向晶。","材质","四边的短玉条与阵纹朝向对齐，正中保留方形底座。"],
+    port:["货物接口",single,"设备面","金属宽口位于方块侧面中心。发阵朝西，收阵朝南。","形体","凹入的货腔与外侧物流接口相合。顶盖的小箭头标出货物流向。"],
+    post:["定向阵柱",single,"摆位","上层四角各一根，落在阵柱基座上。","材质","竖向玉条嵌在完整石柱上，顶部加铜箍和玉帽。"],
+    focus:["定向晶",single,"摆位","上层中央一块，装在空间阵枢正上方。","材质","晶体靠连续的阶梯形硬边收尖，两侧铜卡件固定在石座上。"],
+    golem:["机关傀儡 · 空篓","高约 1.99 格 · 预留 1 × 2 格净空","正面","浅木脸面嵌两枚玉眼，朱漆集中在帽檐、肩甲和背带。木胸板中央安装差事牌。","背面","背篓用横向交错的竹条编成，篓口加铜包边，朱色背带绕过胸板。"],
+    loaded:["机关傀儡 · 装药","高约 1.99 格 · 预留 1 × 2 格净空","背篓","从斜后方能看清开口、编织外壁和露出的一截药材。","体型","保留方头、完整躯干和分开的四肢。铜件集中在肘、膝和篓口。"]
+  };
+  const angleModes={iso:[.77,.55],front:[0,.02],rear:[Math.PI,.13],top:[0,Math.PI/2-.0001]};
+  const pipeParts=new Set(groups.pipes.map(([id])=>id));
+  const scenes=new Map(Object.values(groups).flat().map(([id,name,factory])=>
+    [id,{id,name,cubes:factory(),spec:specs[id],ground:id==="trial"?-2:pipeParts.has(id)?-8:0}]));
   const canvas=$("view"),thumbCanvas=document.createElement("canvas");
   let drawMain,drawThumb;
   try{drawMain=renderer(canvas);drawThumb=renderer(thumbCanvas);}

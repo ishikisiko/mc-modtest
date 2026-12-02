@@ -1,4 +1,4 @@
-"""Build and check the logistics construction drawings embedded in index.html."""
+"""Build and check the logistics construction and array previews."""
 from __future__ import annotations
 
 import argparse
@@ -309,23 +309,59 @@ def build():
     return {"parts":PARTS, "sheets":{"home":home.finish(),"mine":quarry.finish()}, "link":{"start":start,"end":end}}
 
 
+def array_layout(data):
+    parts = {key: value[0] for key, value in data["parts"].items() if value[2] == "array"}
+    ends, quantities = {}, {}
+    for role, name in (("send", "mine"), ("receive", "home")):
+        sheet = data["sheets"][name]
+        center = sheet["center"]
+        cells = []
+        for pos, cell in sheet["cells"]:
+            if cell["t"] in parts:
+                local = [value - origin for value, origin in zip(pos, center, strict=True)]
+                cells.append({"pos": local, "part": cell["t"], "face": cell.get("face", "")})
+        assert Counter(cell["pos"][1] for cell in cells) == {0: 9, 1: 5}
+        quantities[role] = Counter(cell["part"] for cell in cells)
+        ends[role] = {"cells": cells, "world": offset(sheet["origin"], center)}
+    assert quantities["send"] == quantities["receive"]
+    return {"parts": parts, "quantities": quantities["send"], "ends": ends}
+
+
+def script_bounds(html, marker):
+    start = html.index(marker) + len(marker)
+    return start, html.index("</script>", start)
+
+
+def json_payload(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def update_page(path, scripts, check):
+    html = updated = path.read_text()
+    for marker, content in scripts.items():
+        start, end = script_bounds(updated, marker)
+        updated = updated[:start] + content + updated[end:]
+    if check and html != updated:
+        raise SystemExit(f"{path.name} differs from its inputs. Run blueprint.py.")
+    if not check and html != updated:
+        path.write_text(updated)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check",action="store_true")
     args=parser.parse_args()
     data=build()
-    page=HERE/"index.html"
-    html=page.read_text()
-    marker='<script type="application/json" id="blueprint-data">'
-    start=html.index(marker)+len(marker)
-    end=html.index("</script>",start)
-    blob=json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
-    updated=html[:start]+blob+html[end:]
-    if args.check:
-        if html!=updated:
-            raise SystemExit("Embedded blueprint differs from its inputs. Run blueprint.py.")
-    else:
-        page.write_text(updated)
+    update_page(HERE / "index.html", {
+        '<script type="application/json" id="blueprint-data">': json_payload(data),
+    }, args.check)
+    models = (HERE / "models.html").read_text()
+    scripts = {'<script type="application/json" id="array-layout">': json_payload(array_layout(data))}
+    for script_id in ("model-geometry", "model-renderer"):
+        marker = f'<script id="{script_id}">'
+        start, end = script_bounds(models, marker)
+        scripts[marker] = models[start:end]
+    update_page(HERE / "array.html", scripts, args.check)
     for key,s in data["sheets"].items():
         pipes=sum(c["t"] == "pipe" for _,c in s["cells"])
         interfaces=sum(c["t"] == "interface" for _,c in s["cells"])

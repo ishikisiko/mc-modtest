@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>空间法阵传送节点 · 源仙</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --ink:var(--foreground,light-dark(#1e312b,#ebeddf));
+  --sub:color-mix(in srgb, var(--foreground,light-dark(#244038,#e3eadc)) 68%, var(--muted-foreground,light-dark(#52635a,#aab9ad)));
+  --line:var(--border,light-dark(#ccd4c8,#40534a));
+  --panel:light-dark(#f3f5ef,#1e2a25);
+  --accent:light-dark(#235f49,#b2dcc4);
+  --tint:light-dark(#e1ede3,#2e453b);
+  --radius:7px;
+  --mono:var(--font-mono,ui-monospace,monospace);
+}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);font:14px/1.55 var(--font-sans,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif)}
+main {max-width:1040px;margin:auto;padding:4px 0 14px}
+h1,h2,h3,p,figure {margin:0}
+h1 {font:650 clamp(26px,4.5vw,39px)/1.23 "Noto Serif CJK SC","Songti SC",serif;letter-spacing:.025em}
+h2 {font-size:17px;font-weight:670}
+h3 {font-size:14px;font-weight:650}
+.sub {margin-top:6px;color:var(--sub)}
+#scene-panel {margin-top:14px;scroll-margin-block-start:8px}
+.toolbar,.controls,.segmented,.section-head,.route {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.toolbar {justify-content:space-between;gap:6px 14px;margin-bottom:7px}
+.controls {justify-content:space-between;align-items:flex-start;padding:7px 9px;gap:7px}
+button {
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;
+  min-height:34px;padding:4px 9px;font:inherit;cursor:pointer
+}
+button:hover {border-color:var(--accent)}
+button[aria-pressed="true"] {border-color:var(--accent);color:var(--accent);background:var(--tint);font-weight:650}
+button:disabled {cursor:default;opacity:.55}
+button:focus-visible,canvas:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.mode button {min-width:59px}
+.frame {border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.stage {position:relative;background:#1d2d2e}
+#viewer {display:block;width:100%;height:clamp(254px,47vw,410px);touch-action:none;cursor:grab}
+#viewer:active {cursor:grabbing}
+#viewer:focus-visible {outline-offset:-3px}
+.error {padding:28px;color:#e3e9dc}
+.scene-copy {border-top:1px solid var(--line);padding:8px 10px 10px}
+.scene-copy strong {color:var(--ink);margin-right:7px;font-size:14px}
+.scene-copy span,.tip,.axes {color:var(--sub);font-size:12px}
+.tip {margin-top:5px}
+.route {
+  margin-top:8px;padding:7px 9px;border-left:2px solid var(--line);gap:3px 8px;
+  font-size:12px;color:var(--sub)
+}
+.route strong {color:var(--accent);font-weight:700}
+.route .arrow {color:var(--accent)}
+section+section {margin-top:16px}
+.section-head {justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:7px}
+.section-head p {color:var(--sub);font-size:12px}
+.parts {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.piece {display:block;width:100%;padding:0 0 5px;overflow:hidden;text-align:center}
+.piece canvas {width:100%;height:auto;aspect-ratio:2/1;display:block;background:#1d2d2e}
+.piece span,.piece small {display:block;margin:3px 2px 0;line-height:1.35}
+.piece span {font-size:13px;font-weight:650}
+.piece small {font-size:11px;color:var(--sub);margin-top:1px}
+.plans {display:grid;gap:10px}
+.plan-pair {display:grid;gap:6px}
+.plan-pair+ .plan-pair {margin-top:3px}
+.layers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.layer {min-width:0;border:1px solid var(--line);padding:8px;border-radius:5px;background:var(--panel)}
+.layer h3 {display:flex;align-items:baseline;justify-content:space-between;gap:3px;margin-bottom:6px}
+.layer h3 small {font-size:10px;color:var(--sub);font-weight:400;white-space:nowrap}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.grid button,.space {
+  display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:33px;
+  border-radius:3px;text-align:center;font-size:11px;padding:1px 3px
+}
+.grid button {background:var(--tint)}
+.grid button[data-part="core"],.grid button[data-part="focus"] {color:var(--accent);font-weight:680}
+.grid button[data-part="port"] {border-color:light-dark(#9a7241,#9f8050);color:light-dark(#705125,#e5bd82)}
+.grid button[aria-pressed="true"] {box-shadow:inset 0 0 0 1px var(--accent)}
+.space {border:1px dashed var(--line);color:var(--sub)}
+.preview-note {margin-top:11px;color:var(--sub);font-size:12px}
+[hidden] {display:none!important}
+@media(max-width:620px) {
+  .parts {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .piece canvas {aspect-ratio:2.35/1}
+  .toolbar {align-items:start}
+}
+@media(max-width:390px) {
+  button {padding-inline:6px}
+  .controls {padding-inline:5px}
+  .scene-copy {padding-inline:8px}
+  .layer {padding:6px}
+  .layer h3 {flex-wrap:wrap}
+}
+@media(pointer:coarse) {button,.grid button {min-height:39px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>空间法阵传送节点</h1>
+    <p class="sub" id="summary"></p>
+  </header>
+  <section id="scene-panel" aria-label="阵台三维预览">
+    <div class="toolbar">
+      <div class="segmented mode" id="modes" role="group" aria-label="选择阵台">
+        <button type="button" data-role="send" aria-pressed="true">发阵</button>
+        <button type="button" data-role="receive" aria-pressed="false">收阵</button>
+        <button type="button" data-role="pair" aria-pressed="false">配对视图</button>
+      </div>
+      <button id="back" type="button" hidden>返回阵台</button>
+      <div class="segmented" id="layers" role="group" aria-label="选择显示层">
+        <button type="button" data-layer="full" aria-pressed="true">整座</button>
+        <button type="button" data-layer="exploded" aria-pressed="false">拆层</button>
+        <button type="button" data-layer="base" aria-pressed="false">底层</button>
+        <button type="button" data-layer="top" aria-pressed="false">上层</button>
+      </div>
+    </div>
+    <figure class="frame">
+      <div class="stage">
+        <canvas id="viewer" tabindex="0" aria-label="空间法阵三维预览。拖动或用方向键转动。"></canvas>
+        <p class="error" id="graphics-error" hidden>当前浏览器无法显示三维模型，仍可查看下方的分层摆位。</p>
+      </div>
+      <div class="controls" id="camera">
+        <div class="segmented" role="group" aria-label="观察方向">
+          <button type="button" id="reset">复位</button>
+          <button type="button" id="front">正对货口</button>
+          <button type="button" id="overhead">俯视</button>
+        </div>
+        <div class="segmented" role="group" aria-label="缩放三维画面">
+          <button type="button" id="minus" aria-label="缩小">−</button>
+          <button type="button" id="plus" aria-label="放大">＋</button>
+        </div>
+      </div>
+      <figcaption class="scene-copy" role="status">
+        <strong id="scene-title"></strong><span id="scene-note"></span>
+      </figcaption>
+    </figure>
+    <p class="tip">拖动模型可旋转。点下面的构件或图格，可以放大查看单块。</p>
+    <div class="route" aria-label="货物路线">
+      <span>矿场管网</span><span class="arrow">→</span><strong>发阵</strong>
+      <span class="arrow">⇢</span><strong>收阵</strong><span class="arrow">→</span>
+      <span>洞府管网</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="parts-title">
+    <div class="section-head"><h2 id="parts-title">阵台构件</h2><p>图中外接的物流接口和传输管沿用现有部件。</p></div>
+    <div class="parts" id="parts"></div>
+  </section>
+
+  <section aria-labelledby="plans-title">
+    <div class="section-head"><h2 id="plans-title">逐格摆位</h2><p class="axes">北在图上方，东在右侧。阵枢位于 (0, 0, 0)。</p></div>
+    <div class="plans" id="plans"></div>
+  </section>
+
+  <p class="preview-note">收发、配对和灵石供能拟由阵枢界面设置。</p>
+</main>
+
+<script type="application/json" id="array-layout">{"parts":{"foot":"阵柱基座","ring":"阵纹基石","core":"空间阵枢","port":"货物接口","post":"定向阵柱","focus":"定向晶"},"quantities":{"foot":4,"port":1,"post":4,"ring":3,"core":1,"focus":1},"ends":{"send":{"cells":[{"pos":[-1,0,-1],"part":"foot","face":""},{"pos":[-1,0,0],"part":"port","face":"W"},{"pos":[-1,0,1],"part":"foot","face":""},{"pos":[-1,1,-1],"part":"post","face":""},{"pos":[-1,1,1],"part":"post","face":""},{"pos":[0,0,-1],"part":"ring","face":""},{"pos":[0,0,0],"part":"core","face":""},{"pos":[0,0,1],"part":"ring","face":""},{"pos":[0,1,0],"part":"focus","face":""},{"pos":[1,0,-1],"part":"foot","face":""},{"pos":[1,0,0],"part":"ring","face":""},{"pos":[1,0,1],"part":"foot","face":""},{"pos":[1,1,-1],"part":"post","face":""},{"pos":[1,1,1],"part":"post","face":""}],"world":[11,21,4]},"receive":{"cells":[{"pos":[-1,0,-1],"part":"foot","face":""},{"pos":[-1,0,0],"part":"ring","face":""},{"pos":[-1,0,1],"part":"foot","face":""},{"pos":[-1,1,-1],"part":"post","face":""},{"pos":[-1,1,1],"part":"post","face":""},{"pos":[0,0,-1],"part":"ring","face":""},{"pos":[0,0,0],"part":"core","face":""},{"pos":[0,0,1],"part":"port","face":"S"},{"pos":[0,1,0],"part":"focus","face":""},{"pos":[1,0,-1],"part":"foot","face":""},{"pos":[1,0,0],"part":"ring","face":""},{"pos":[1,0,1],"part":"foot","face":""},{"pos":[1,1,-1],"part":"post","face":""},{"pos":[1,1,1],"part":"post","face":""}],"world":[267,21,4]}}}</script>
+<script id="model-geometry">
+"use strict";
+const materials = {
+  copper:["#ad6948","#b77550","#bf805a","#93563f","#cc916b"],
+  trim:["#ba925c","#c3a270","#cfb27d","#9c784b","#dfc795"],
+  darkCu:["#674d42","#735547","#805e4c","#574038","#956f56"],
+  patina:["#477369","#528176","#5c8d7d","#355d56","#78a191"],
+  ink:["#3d4c51","#47575b","#506367","#314045","#697b7c"],
+  inset:["#25312f","#2c3936","#354340","#202b29","#445049"],
+  stone:["#89968c","#95a396","#9da99b","#7b897f","#b5beb0"],
+  darkStone:["#55686a","#617576","#6b8180","#495a5d","#81938d"],
+  jade:["#458d74","#559e83","#6cb197","#367a65","#83c3a4"],
+  paleJade:["#89c7aa","#9ed4b5","#aee0bc","#68ab91","#cce9cb"],
+  bronze:["#827055","#8f7d60","#a38e6c","#6e5b47","#baa482"],
+  wood:["#89613e","#9a7248","#a98054","#765234","#b89466"],
+  darkWood:["#543d32","#624638","#6e5040","#47332b","#876448"],
+  lightWood:["#af8a60","#b99165","#c09c70","#957150","#d1ae85"],
+  wicker:["#ae8e5c","#b99b67","#cbab78","#8f6f49","#d9bd8b"],
+  leaf:["#69864f","#789655","#87a662","#547443","#a3b678"],
+  bud:["#b57d6d","#bf8d7c","#cb9c8d","#9d695f","#d6aa9a"],
+  redTag:["#894539","#9a5140","#a65d4b","#70352f","#bb7560"],
+  cream:["#cabb91","#d3c399","#e1cfa3","#ae9f77","#ece0b7"],
+  floor:["#2c3a38","#30403d","#344640","#293633","#3b4c45"]
+};
+const dirs={E:[1,0,0],W:[-1,0,0],U:[0,1,0],D:[0,-1,0],S:[0,0,1],N:[0,0,-1]};
+const opos={E:"W",W:"E",S:"N",N:"S",U:"D",D:"U"};
+function builder(){
+  const boxes=[];
+  return {
+    boxes,
+    box(x,y,z,w,h,d,mat,layer="body",hide=false){ boxes.push({p:[x,y,z],size:[w,h,d],mat,layer,hide}); },
+    place(mesh,x,y,z,turn=0,layer){
+      for(const b of mesh){
+        let [bx,by,bz]=b.p,[w,h,d]=b.size;
+        for(let i=0;i<turn;i++)[bx,bz,w,d]=[-bz-d,bx,d,w];
+        this.box(x+bx,y+by,z+bz,w,h,d,b.mat,layer??b.layer,b.hide);
+      }
+    }
+  };
+}
+function axisBox(g,face,start,stop,u,v,wu,wv,mat,hide=false){
+  const sign=dirs[face].find(value=>value!==0);
+  const a=sign>0?start:-stop, n=stop-start;
+  if(face==="E"||face==="W")g.box(a,u,v,n,wu,wv,mat,"body",hide);
+  else if(face==="U"||face==="D")g.box(u,a,v,wu,n,wv,mat,"body",hide);
+  else g.box(u,v,a,wu,wv,n,mat,"body",hide);
+}
+function sleeve(g,face,start,stop,outer,inner,mat,cut=false){
+  const wall=outer-inner;
+  axisBox(g,face,start,stop,-outer,-outer,wall,2*outer,mat,cut&&(face==="S"||face==="N"));
+  axisBox(g,face,start,stop,inner,-outer,wall,2*outer,mat,cut&&(face==="S"||face==="N"));
+  axisBox(g,face,start,stop,-inner,-outer,2*inner,wall,mat,cut);
+  axisBox(g,face,start,stop,-inner,inner,2*inner,wall,mat,cut&&(face==="E"||face==="W"));
+}
+function pipeArm(g,dir,start){
+  sleeve(g,dir,start,7.3,2.65,1.95,"copper",dir!=="D");
+  sleeve(g,dir,6.66,7.76,3,2.55,"darkCu");
+  sleeve(g,dir,7.1,8,3.18,1.95,"trim");
+}
+function pipe(faces){
+  const g=builder();
+  for(const dir of Object.keys(dirs)){
+    if(faces.includes(dir)){
+      pipeArm(g,dir,2.55);
+    }else{
+      axisBox(g,dir,2.53,2.94,-2.96,-2.96,5.92,5.92,"darkCu",dir==="U");
+      axisBox(g,dir,2.94,3.12,-2.62,-2.62,5.24,5.24,"copper",dir==="U");
+      if(dir==="U"){
+        axisBox(g,dir,3.12,3.23,-1.35,-.36,2.7,.72,"darkCu",true);
+        axisBox(g,dir,3.23,3.31,-.86,-.17,1.72,.34,"jade",true);
+      }
+    }
+  }
+  for(const x of [-2.95,2.60])for(const z of [-2.95,2.60])g.box(x,-2.7,z,.35,5.4,.35,"bronze");
+  return g.boxes;
+}
+function arrowPixels(g,x,y,z,sign,mat){
+  for(let row=-2;row<=2;row++){
+    g.box(x+sign*(2-Math.abs(row))*.51-.22,y+row*.47,z,.48,.48,.13,mat);
+  }
+  g.box(x-1.22,y-.21,z,2.5,.44,.13,mat);
+}
+function interfaceModel(faces,mode){
+  const g=builder(),extract=mode==="extract";
+  const lamp=extract?"trim":"paleJade",direction=extract?1:-1;
+  sleeve(g,"W",6.45,8,4.46,2.85,"bronze");
+  sleeve(g,"W",4.54,6.45,4.07,2.55,"patina");
+  sleeve(g,"W",3.92,4.55,3.48,2.50,"darkCu");
+  for(const face of Object.keys(dirs)){
+    if(face==="W"||faces.includes(face)){
+      sleeve(g,face,3.68,4.05,3.91,2.53,"darkCu");
+      if(face!=="W")pipeArm(g,face,3.87);
+    }else axisBox(g,face,3.50,3.88,-3.89,-3.89,7.78,7.78,"patina",face==="U");
+  }
+  for(const x of [-3.91,3.48])g.box(x,-3.87,-3.88,.43,.45,7.76,"bronze");
+  if(!faces.includes("D"))g.box(-3.2,-4.12,-3.28,6.4,.24,6.56,"darkStone");
+  if(!faces.includes("U")){
+    g.box(-2.18,3.88,-2.35,4.36,.31,4.7,"ink","body",true);
+    g.box(-1.58,4.19,-1.8,3.16,.27,3.6,"trim","body",true);
+    g.box(-1.22,4.46,-.33,2.44,.36,.66,"darkCu","body",true);
+  }
+  for(let z=-2.4;z<=2.5;z+=1.2)g.box(-.8,-2.95,z,.56,2.35,.45,"bronze");
+  // A mode indicator stays on the device flange even when the five network faces are occupied.
+  g.box(-7.96,4.46,-1.57,1.48,.12,3.14,"inset");
+  for(let i=-2;i<=2;i++)g.box(-7.22+direction*(1-Math.abs(i))*.24,4.58,i*.45,.25,.12,.44,lamp);
+  for(const face of ["S","N"]){
+    if(faces.includes(face))continue;
+    const plate=builder();
+    plate.box(-2.58,-1.53,3.88,5.16,3.06,.17,"darkCu");
+    plate.box(-2.37,-1.31,4.05,4.74,2.62,.12,"inset");
+    arrowPixels(plate,0,0,4.17,direction,lamp);
+    for(const {p:[x,y,z],size:[w,h,d],mat} of plate.boxes)g.box(x,y,face==="S"?z:-z-d,w,h,d,mat);
+  }
+  return g.boxes;
+}
+function slabFoundation(g,base){
+  g.box(-8,0,-8,16,1.20,16,"darkStone");
+  g.box(-7.51,1.2,-7.51,15.02,1.15,15.02,"darkStone");
+  g.box(-7.7,2.35,-7.7,15.4,5.98,15.4,base);
+  g.box(-7.85,8.33,-7.85,15.70,.45,15.70,"stone");
+  g.box(-7.45,8.78,-7.45,14.9,.37,14.9,"stone");
+}
+function jadeGroove(g,x,z,w,d,y=9.15){
+  g.box(x-.11,y,z-.11,w+.22,.12,d+.22,"darkStone");
+  g.box(x,y+.12,z,w,.065,d,"jade");
+}
+function crownStand(g){
+  const levels=[
+    [4.40,9.15,.56,"darkStone"],[4.15,9.71,.71,"jade"],
+    [3.51,10.42,.65,"darkStone"],[3.15,11.07,4.12,"stone"],
+    [3.46,15.19,.41,"trim"],[2.97,15.60,.40,"darkStone"]
+  ];
+  for(const [r,y,h,mat] of levels)g.box(-r,y,-r,2*r,h,2*r,mat);
+}
+function arrayPart(kind,receiving=false){
+  const g=builder();
+  if(kind==="foot"){
+    slabFoundation(g,"stone");
+    crownStand(g);
+    for(const [x,z] of [[-5.9,-5.9],[-5.9,5.27],[5.27,-5.9],[5.27,5.27]])
+      g.box(x,9.15,z,.63,.16,.63,"trim");
+  }else if(kind==="ring"){
+    slabFoundation(g,"stone");
+    jadeGroove(g,-7.42,-.34,14.84,.68);
+    for(const side of [-1,1]){
+      jadeGroove(g,-4.80,side<0?-4.12:2.74,.54,1.38);
+      jadeGroove(g,-4.80,side<0?-4.12:3.59,9.60,.53);
+      jadeGroove(g,4.25,side<0?-4.12:2.74,.54,1.38);
+    }
+    for(const x of [-6.41,5.69])g.box(x,9.33,-.70,.72,.18,1.4,"trim");
+  }else if(kind==="core"){
+    slabFoundation(g,"stone");
+    for(const [x,z,w,d] of [[-7.42,-.34,3.0,.68],[4.42,-.34,3.0,.68],[-.34,-7.42,.68,3.0],[-.34,4.42,.68,3.0]])
+      jadeGroove(g,x,z,w,d);
+    crownStand(g);
+  }else if(kind==="port"){
+    g.box(-8,0,-8,16,1.2,16,"darkStone");
+    g.box(-7.7,1.2,-7.6,15.4,2.32,15.4,"stone");
+    for(const x of [-7.70,3.5])g.box(x,3.52,-7.55,4.2,7.65,15.36,"stone");
+    g.box(-3.5,3.52,-7.55,7,7.42,1.60,"darkStone");
+    g.box(-3.48,3.52,-5.94,6.96,.85,13.72,"darkStone");
+    g.box(-7.72,11.17,-7.53,15.44,.72,15.06,"darkStone");
+    g.box(-7.39,11.89,-7.32,14.78,.57,14.68,"stone");
+    sleeve(g,"S",7.29,8,4.16,3.12,"bronze");
+    for(const b of g.boxes.slice(-4))b.p[1]+=8;
+    for(const x of [-5.16,4.46])g.box(x,6.45,7.81,.7,3.1,.12,"jade");
+    g.box(-2.13,12.46,1.7,4.26,.16,3.45,"inset");
+    const sign=receiving?1:-1, color=receiving?"paleJade":"cream";
+    for(let i=-2;i<=2;i++){
+      const z=3.43+sign*(.72-Math.abs(i)*.43);
+      g.box(i*.5-.27,12.62,z-.24,.54,.10,.49,color);
+    }
+    g.box(-.26,12.62,sign>0?2.13:3.44,.52,.10,1.28,color);
+  }else if(kind==="post"){
+    g.box(-2.94,0,-2.94,5.88,.82,5.88,"darkStone");
+    g.box(-2.32,.82,-2.32,4.64,7.25,4.64,"darkStone");
+    for(const z of [-2.46,2.32])g.box(-.45,1.50,z,.90,5.73,.14,"jade");
+    for(const x of [-2.46,2.32])g.box(x,1.50,-.45,.14,5.73,.90,"jade");
+    g.box(-3.22,8.07,-3.22,6.44,.84,6.44,"bronze");
+    g.box(-2.79,8.91,-2.79,5.58,1.96,5.58,"jade");
+    g.box(-2.22,10.87,-2.22,4.44,.77,4.44,"paleJade");
+  }else{
+    g.box(-3.91,0,-3.91,7.82,.62,7.82,"bronze");
+    g.box(-3.45,.62,-3.45,6.9,1.07,6.9,"darkStone");
+    g.box(-3.17,1.69,-2.78,6.34,2.4,5.56,"jade");
+    g.box(-3.59,4.09,-2.91,7.18,4.02,5.82,"paleJade");
+    g.box(-2.85,8.11,-2.42,5.7,2.34,4.84,"paleJade");
+    g.box(-2.12,10.45,-1.88,4.24,2.09,3.76,"paleJade");
+    g.box(-1.19,12.54,-1.10,2.38,1.19,2.20,"paleJade");
+    for(const x of [-3.76,3.20])g.box(x,1.69,-1.35,.56,3.53,2.7,"trim");
+  }
+  return g.boxes;
+}
+</script>
+<script id="model-renderer">
+"use strict";
+  const materialIds=Object.fromEntries(Object.keys(materials).map((name,i)=>[name,i]));
+  function rand(x,y,seed){
+    const n=Math.imul(x+16,374761393)^Math.imul(y+16,668265263)^Math.imul(seed+5,1274126177);
+    return ((Math.imul(n^(n>>>13),1274126177)>>>0)%1000)/1000;
+  }
+  function textureAtlas(){
+    const sheet=document.createElement("canvas");sheet.width=sheet.height=128;
+    const ctx=sheet.getContext("2d");
+    Object.entries(materials).forEach(([name,palette],i)=>{
+      const col=(i%8)*16,row=Math.floor(i/8)*16;
+      const wood=/wood/i.test(name),metal=["copper","trim","darkCu","patina","bronze"].includes(name);
+      const gem=name==="jade"||name==="paleJade";
+      const roughness=metal?(name==="trim"?.29:.40):gem?.33:name==="redTag"?.46:wood?.67:.76;
+      const metalness=metal?(name==="patina"?.45:.68):0;
+      for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+        const n=rand(x,y,i);
+        const cluster=rand(Math.floor(x/4),Math.floor(y/4),i);
+        let choice=cluster>.83?2:cluster>.46?1:0;
+        if(wood){
+          const grain=rand(x+Math.floor(y/9),Math.floor(y/6),i);
+          choice=grain<.13?3:grain>.86?2:grain>.40?1:0;
+        }else if(name==="wicker"){
+          choice=y%4===3?3:(x+2*Math.floor(y/4))%5===0?2:1;
+        }else if(metal){
+          choice=y%16===12&&n>.38?3:y%16===4&&n>.45?2:choice;
+        }else if(gem){
+          choice=cluster>.76?2:cluster>.35?1:0;
+        }
+        if(n>.989)choice=2;
+        const oxide=name==="copper"&&cluster<.16&&((y===1&&x%4<2)||(y===2&&x%4===0));
+        ctx.fillStyle=oxide?"#667e69":palette[choice];
+        ctx.fillRect(col+x,row+y,1,1);
+        const rough=Math.round(255*Math.min(1,roughness+(oxide?.23:choice===3?.07:0)));
+        const relief=[126,141,152,101,165][choice];
+        ctx.fillStyle="rgb("+rough+","+Math.round(255*metalness)+","+relief+")";
+        ctx.fillRect(col+x,row+y+64,1,1);
+      }
+    });
+    return sheet;
+  }
+  const vert=`
+    attribute vec3 point;
+    attribute vec3 normal;
+    attribute vec2 uv;
+    attribute float material;
+    uniform vec3 right,up,origin;
+    uniform mediump vec3 eye;
+    uniform vec2 zoom;
+    uniform float lift;
+    varying vec3 worldPos,n;
+    varying vec2 tex;
+    varying float mat;
+    void main(){
+      vec3 local=point-origin;
+      gl_Position=vec4(dot(local,right)*zoom.x,dot(local,up)*zoom.y+lift,-dot(local,eye)/400.0,1.0);
+      worldPos=point;n=normal;tex=uv;mat=material;
+    }`;
+  const frag=`
+    precision mediump float;
+    uniform sampler2D palette;
+    uniform vec4 footprint;
+    uniform vec3 eye;
+    varying vec3 worldPos,n;
+    varying vec2 tex;
+    varying float mat;
+    void main(){
+      float i=floor(mat+.5);
+      vec2 tile=vec2(mod(i,8.0),floor(i/8.0));
+      vec2 pixel=(floor(fract(tex)*16.0)+.5)/16.0;
+      vec3 rgb=texture2D(palette,(tile+pixel)/8.0).rgb;
+      if(i>${materialIds.floor-.5}){
+        vec2 cell=abs(mod(worldPos.xz+8.0,16.0)-8.0);
+        float grid=step(7.80,max(cell.x,cell.y));
+        vec2 edge=max(abs(worldPos.xz-footprint.xy)-footprint.zw*.71,vec2(0.0));
+        float shadow=1.0-smoothstep(0.0,8.0,length(edge));
+        float fade=smoothstep(27.0,135.0,length(worldPos.xz));
+        float pool=1.0-smoothstep(25.0,115.0,length(worldPos.xz-footprint.xy));
+        rgb=mix(rgb,vec3(.123,.175,.174),.88)+vec3(.045,.045,.034)*pool;
+        rgb=mix(rgb,vec3(.255,.296,.270),grid*.45);
+        rgb=mix(rgb*(1.0-shadow*.43),vec3(.092,.135,.142),fade*.8);
+      }else{
+        vec2 materialTile=tile+vec2(0.0,4.0);
+        vec3 surface=texture2D(palette,(materialTile+pixel)/8.0).rgb;
+        vec2 neighborX=fract(pixel+vec2(.0625,0.0)),neighborY=fract(pixel+vec2(0.0,.0625));
+        float hx=texture2D(palette,(materialTile+neighborX)/8.0).b-surface.b;
+        float hy=texture2D(palette,(materialTile+neighborY)/8.0).b-surface.b;
+        vec3 tangent=abs(n.x)>.5?vec3(0.0,0.0,1.0):vec3(1.0,0.0,0.0);
+        vec3 bitangent=abs(n.y)>.5?vec3(0.0,0.0,1.0):vec3(0.0,1.0,0.0);
+        vec3 normal=normalize(n-.13*hx*tangent-.13*hy*bitangent);
+        vec3 key=normalize(vec3(-.39,.79,.53)),fill=normalize(vec3(.62,.41,-.42));
+        float diffuse=max(dot(normal,key),0.0), bounced=max(dot(normal,fill),0.0);
+        float gloss=pow(max(dot(normal,normalize(key+eye)),0.0),mix(48.0,5.0,surface.r));
+        vec3 reflected=mix(vec3(.09),rgb*.34,surface.g);
+        rgb=rgb*(vec3(.58,.61,.62)+diffuse*vec3(.53,.48,.41)+bounced*vec3(.12,.18,.19))
+          +reflected*gloss*(1.0-surface.r)*.75;
+      }
+      gl_FragColor=vec4(rgb,1.0);
+    }`;
+  function compile(gl,type,src){
+    const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+    return shader;
+  }
+  const faces=[
+    [[0,0,1],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[0,1]],
+    [[0,0,-1],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]],[0,1]],
+    [[1,0,0],[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[2,1]],
+    [[-1,0,0],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[2,1]],
+    [[0,1,0],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[0,2]],
+    [[0,-1,0],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[0,2]]
+  ];
+  function vertices(cubes,y){
+    const mesh=[],order=[0,1,2,0,2,3];
+    function quad(points,normal,uv,mat){
+      for(const i of order)mesh.push(...points[i],...normal,...uv[i],materialIds[mat]);
+    }
+    for(const {p,size,mat} of cubes)for(const [normal,corners,axes] of faces){
+      const points=corners.map(c=>c.map((v,i)=>p[i]+v*size[i]));
+      const texture=corners.map(c=>axes.map(a=>(p[a]+c[a]*size[a])/16));
+      quad(points,normal,texture,mat);
+    }
+    const ground=[[-260,y,260],[260,y,260],[260,y,-260],[-260,y,-260]];
+    quad(ground,[0,1,0],ground.map(([x,y,z])=>[x/16,z/16]),"floor");
+    return new Float32Array(mesh);
+  }
+  const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+  function bounds(cubes){
+    const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+    for(const {p,size} of cubes)for(let i=0;i<3;i++){
+      lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]+size[i]);
+    }
+    return {lo,hi,center:lo.map((v,i)=>(v+hi[i])/2),half:lo.map((v,i)=>(hi[i]-v)/2)};
+  }
+  function renderer(canvas){
+    const gl=canvas.getContext("webgl",{antialias:true,alpha:false,preserveDrawingBuffer:true});
+    if(!gl)throw Error("WebGL unavailable");
+    const program=gl.createProgram();
+    gl.attachShader(program,compile(gl,gl.VERTEX_SHADER,vert));gl.attachShader(program,compile(gl,gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+    const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureAtlas());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    const attrib=Object.fromEntries(["point","normal","uv","material"].map(name=>[name,gl.getAttribLocation(program,name)]));
+    const unif=Object.fromEntries(["palette","right","up","eye","origin","lift","zoom","footprint"].map(name=>[name,gl.getUniformLocation(program,name)]));
+    gl.uniform1i(unif.palette,0);
+    const buffer=gl.createBuffer();
+    let signature="",meshLength=0,box=null,visible=[];
+    return function draw(scene,options){
+      const {width,height,yaw,pitch,zoom=1,section=false,layer="full",thumbnail=false}=options;
+      if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+      gl.viewport(0,0,width,height);gl.clearColor(.115,.175,.182,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      const key=(scene.configuration??scene.id)+"/"+layer+"/"+section;
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      if(key!==signature){
+        signature=key;
+        visible=scene.cubes.filter(c=>(layer==="full"||c.layer===layer)&&(!section||!c.hide));
+        const ground=layer==="top"?16:(scene.ground??0);
+        const mesh=vertices(visible,ground-.03125);
+        gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);meshLength=mesh.length/9;box=bounds(visible);
+      }
+      for(const [name,len,off] of [["point",3,0],["normal",3,3],["uv",2,6],["material",1,8]]){
+        gl.enableVertexAttribArray(attrib[name]);gl.vertexAttribPointer(attrib[name],len,gl.FLOAT,false,36,4*off);
+      }
+      const sin=Math.sin(yaw),cos=Math.cos(yaw),tilt=Math.sin(pitch),level=Math.cos(pitch);
+      const right=[cos,0,-sin],up=[-sin*tilt,level,-cos*tilt],eye=[sin*level,tilt,cos*level];
+      function interval(axis){
+        let lo=Infinity,hi=-Infinity;
+        for(const {p,size} of visible){
+          const center=dot(axis,p)+dot(axis,size)/2,half=dot(axis.map(Math.abs),size)/2;
+          lo=Math.min(lo,center-half);hi=Math.max(hi,center+half);
+        }
+        return [lo,hi];
+      }
+      const [left,rightEdge]=interval(right),[bottom,top]=interval(up);
+      const centerX=(left+rightEdge)/2,centerY=(bottom+top)/2;
+      const origin=box.center.map((p,i)=>p+(centerX-dot(box.center,right))*right[i]+(centerY-dot(box.center,up))*up[i]);
+      const margin=thumbnail?.77:.82, vmargin=thumbnail?.82:.69;
+      const scale=Math.min(width*margin/(rightEdge-left),height*vmargin/(top-bottom))*zoom;
+      gl.uniform3fv(unif.right,right);gl.uniform3fv(unif.up,up);gl.uniform3fv(unif.eye,eye);
+      gl.uniform3fv(unif.origin,origin);gl.uniform1f(unif.lift,thumbnail?0:-.115);
+      gl.uniform2f(unif.zoom,scale*2/width,scale*2/height);
+      gl.uniform4f(unif.footprint,box.center[0],box.center[2],Math.max(4,box.half[0]),Math.max(4,box.half[2]));
+      gl.drawArrays(gl.TRIANGLES,0,meshLength);
+    };
+  }
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const layout = JSON.parse($("array-layout").textContent);
+  const {parts, quantities, ends} = layout;
+  const order = ["core", "port", "foot", "ring", "post", "focus"];
+  const info = {
+    core: {short:"阵枢", note:"底层中央。定向晶放在阵枢正上方。"},
+    port: {short:"货口", note:"放在底层边中格，宽口朝外。"},
+    foot: {short:"基座", note:"底层四角各放一块，用来承托定向阵柱。"},
+    ring: {short:"阵纹", note:"放在余下三个边中格。玉条的长轴对准中央阵枢。"},
+    post: {short:"阵柱", note:"四个阵柱基座的正上方各放一根。"},
+    focus: {short:"定向晶", note:"上层中央。晶体底座与下方阵枢对齐。"}
+  };
+  const endTitle = {send:"发阵", receive:"收阵"};
+  const directionName = {N:"北", E:"东", S:"南", W:"西"};
+  const portTurn = {S:0, W:1, N:2, E:3};
+  const deviceTurn = {W:0, N:1, E:2, S:3};
+  const state = {role:"send", layer:"full", part:null, cell:null, partRole:"send", yaw:0, pitch:0, zoom:1};
+  const distance = Math.hypot(...ends.receive.world.map((v,i)=>v - ends.send.world[i]));
+  const count = Object.values(quantities).reduce((a,b)=>a+b,0);
+  $("summary").textContent = Object.keys(parts).length+" 种构件。单座占地 3 × 3 格，两层共 "+count+" 块，一对收发阵共 "+(count*2)+" 块。";
+
+  function node(tag, text, clazz) {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    if (clazz) el.className = clazz;
+    return el;
+  }
+
+  function pressed(el, yes) {
+    el.setAttribute("aria-pressed", String(yes));
+  }
+
+  function mouth(role) {
+    return ends[role].cells.find(cell=>cell.part === "port");
+  }
+
+  function addEnd(model, role, offsetX, exploded) {
+    for (const cell of ends[role].cells) {
+      const [x,y,z] = cell.pos;
+      const turn = cell.part === "port" ? portTurn[cell.face] : cell.part === "ring" && x === 0 ? 1 : 0;
+      const yModel = y*16 + (exploded && y === 1 ? 13 : 0);
+      model.place(arrayPart(cell.part, role === "receive"), x*16+offsetX,yModel,z*16,turn,y === 0 ? "base" : "top");
+    }
+    const port = mouth(role);
+    const [x,,z] = port.pos;
+    const [dx,,dz] = dirs[port.face];
+    const connection = role === "receive" ? "extract" : "store";
+    model.place(interfaceModel(["E"],connection),(x+dx)*16+offsetX,8,(z+dz)*16,deviceTurn[opos[port.face]],"base");
+    model.place(pipe([port.face,opos[port.face]]),(x+2*dx)*16+offsetX,8,(z+2*dz)*16,0,"base");
+  }
+
+  function makeScene() {
+    if (state.part) {
+      const part = state.part;
+      const role = state.partRole;
+      return {id:part, configuration:part+"/"+role, cubes:arrayPart(part,role==="receive")};
+    }
+    const g = builder();
+    if (state.role === "pair") {
+      addEnd(g, "send", -48, state.layer === "exploded");
+      addEnd(g, "receive", 48, state.layer === "exploded");
+    } else addEnd(g, state.role, 0, state.layer === "exploded");
+    return {id:state.role, configuration:state.role+"/"+state.layer, cubes:g.boxes};
+  }
+
+  function partNote() {
+    const place = state.cell ? "本格 "+state.cell.pos.join(", ")+"。 " : "占 1 × 1 × 1 格。 ";
+    const portNote = state.part === "port" ? "本例朝"+directionName[mouth(state.partRole).face]+"。" : "";
+    return place + info[state.part].note + portNote;
+  }
+
+  function updateControls() {
+    $("modes").querySelectorAll("button").forEach(b=>pressed(b,b.dataset.role===state.role));
+    $("layers").querySelectorAll("button").forEach(b=> {
+      b.disabled = Boolean(state.part);
+      pressed(b,!state.part && b.dataset.layer === state.layer);
+    });
+    $("back").hidden = !state.part;
+    $("front").disabled = state.role === "pair" && !state.part;
+    if (state.part) {
+      $("scene-title").textContent = parts[state.part];
+      $("scene-note").textContent = partNote();
+    } else if (state.role === "pair") {
+      $("scene-title").textContent = "发阵与收阵";
+      $("scene-note").textContent = "示例阵枢相距 "+distance+" 格。发阵西侧进货，收阵南侧出货。";
+    } else {
+      const stageName = {full:"", exploded:" · 拆层", base:" · 底层", top:" · 上层"}[state.layer];
+      $("scene-title").textContent = endTitle[state.role]+stageName;
+      const facing = directionName[mouth(state.role).face];
+      const mode = state.role === "send" ? "存放" : "抽取";
+      $("scene-note").textContent = state.layer === "top"
+        ? "中央放定向晶，四角放定向阵柱。其余四格留空。"
+        : facing+"侧货口外接物流接口，设为「"+mode+"」。";
+    }
+    $("viewer").setAttribute("aria-label", $("scene-title").textContent+"三维模型。可拖动或用方向键旋转。");
+    $("parts").querySelectorAll("button").forEach(b=>pressed(b,b.dataset.part===state.part));
+    $("plans").querySelectorAll("button").forEach(b=>pressed(b,
+      Boolean(state.cell) && state.partRole===b.dataset.role && state.cell.pos.join(",")===b.dataset.pos));
+  }
+
+  function selectPart(part, role, cell=null) {
+    state.part = part;
+    state.partRole = role;
+    state.cell = cell;
+    applyCamera("iso");
+    redraw();
+    $("scene-panel").scrollIntoView({block:"nearest"});
+  }
+
+  function drawPlans() {
+    const roles = state.role === "pair" ? ["send", "receive"] : [state.role];
+    const groups = roles.map(role => {
+      const group = node("div", null, "plan-pair");
+      if (roles.length > 1) group.append(node("h3", endTitle[role]));
+      const layers = node("div", null, "layers");
+      for (const y of [0,1]) {
+        const card = node("div", null, "layer");
+        const floor = node("h3", y===0 ? "底层 Y=0" : "上层 Y=1");
+        const cells = ends[role].cells.filter(c=>c.pos[1]===y);
+        const at = new Map(cells.map(c=>[c.pos.join(","),c]));
+        floor.append(node("small",cells.length+" 块"+(cells.length < 9 ? " · "+(9-cells.length)+" 格留空" : "")));
+        const grid = node("div", null, "grid");
+        grid.setAttribute("aria-label",endTitle[role]+(y===0 ? "底层" : "上层"));
+        for (const z of [-1,0,1]) for (const x of [-1,0,1]) {
+          const pos = [x,y,z].join(",");
+          const cell = at.get(pos);
+          if (!cell) {
+            const empty = node("span", "留空", "space");
+            empty.title = "("+pos+") 留空";
+            grid.append(empty);
+            continue;
+          }
+          const label = info[cell.part].short+(cell.face ? {W:" ←",E:" →",N:" ↑",S:" ↓"}[cell.face] : "");
+          const button = node("button",label);
+          button.type = "button";
+          button.dataset.part = cell.part;
+          button.dataset.role = role;
+          button.dataset.pos = pos;
+          button.title = "("+pos+") "+parts[cell.part]+(cell.face ? "朝"+directionName[cell.face] : "");
+          button.setAttribute("aria-label", endTitle[role]+" "+button.title);
+          button.addEventListener("click",()=>selectPart(cell.part,role,cell));
+          grid.append(button);
+        }
+        card.append(floor,grid);
+        layers.append(card);
+      }
+      group.append(layers);
+      return group;
+    });
+    $("plans").replaceChildren(...groups);
+  }
+
+  function applyCamera(view) {
+    const role = state.part ? state.partRole : state.role;
+    const face = role === "pair" ? "W" : mouth(role).face;
+    const facingYaw = {S:0, W:-Math.PI/2, N:Math.PI, E:Math.PI/2}[face];
+    state.yaw = view === "top" ? 0 : (state.part ? 0 : facingYaw) + (view === "iso" ? .74 : 0);
+    state.pitch = view === "top" ? Math.PI/2-.0001 : view === "front" ? .13 : .62;
+    state.zoom = 1.07;
+    queue();
+  }
+
+  const camera = $("viewer");
+  const thumbCanvas = document.createElement("canvas");
+  let draw = null;
+  let thumb = null;
+  let frame = 0;
+  let scene = null;
+  try {
+    draw = renderer(camera);
+    thumb = renderer(thumbCanvas);
+  } catch (error) {
+    if (!draw) {
+      $("graphics-error").hidden = false;
+      camera.hidden = true;
+      $("camera").hidden = true;
+    }
+    console.warn(error.message);
+  }
+
+  function queue() {
+    if (!draw || frame) return;
+    frame = requestAnimationFrame(()=>{
+      frame = 0;
+      const dpr = Math.min(devicePixelRatio || 1,2);
+      const {yaw,pitch,zoom} = state;
+      const layer = state.part || state.layer === "exploded" ? "full" : state.layer;
+      draw(scene,{width:Math.max(1,Math.round(camera.clientWidth*dpr)),height:Math.max(1,Math.round(camera.clientHeight*dpr)),yaw,pitch,zoom,layer});
+    });
+  }
+
+  const thumbnails = new Map();
+  for (const id of order) {
+    const button = node("button",null,"piece");
+    button.type = "button";
+    button.dataset.part = id;
+    const thumb = node("canvas");
+    thumb.width = 220;
+    thumb.height = 110;
+    thumb.setAttribute("aria-hidden","true");
+    thumbnails.set(id,thumb);
+    button.append(thumb,node("span",parts[id]),node("small","每座 "+quantities[id]+" 块"));
+    button.addEventListener("click",()=>selectPart(id,state.role==="receive"?"receive":"send"));
+    $("parts").append(button);
+  }
+
+  function updateThumbs() {
+    if (!thumb) {
+      thumbnails.forEach(canvas=> canvas.hidden = true);
+      return;
+    }
+    const receiving = state.role === "receive";
+    for (const [id, canvas] of thumbnails) {
+      thumb({id, configuration:id+"/thumb/"+receiving,cubes:arrayPart(id,receiving)},
+        {width:canvas.width,height:canvas.height,yaw:.69,pitch:.64,thumbnail:true});
+      canvas.getContext("2d").drawImage(thumbCanvas,0,0);
+    }
+  }
+
+  function redraw() {
+    scene = makeScene();
+    updateControls();
+    queue();
+  }
+
+  function chooseRole(role) {
+    state.role = role;
+    state.part = null;
+    state.cell = null;
+    drawPlans();
+    updateThumbs();
+    applyCamera("iso");
+    redraw();
+  }
+
+  function zoom(delta) {
+    state.zoom = Math.max(.66, Math.min(2.4,state.zoom * delta));
+    queue();
+  }
+
+  $("modes").addEventListener("click",e=> {
+    if (e.target.dataset.role) chooseRole(e.target.dataset.role);
+  });
+  $("layers").addEventListener("click",e=> {
+    if (!e.target.dataset.layer || state.part) return;
+    state.layer = e.target.dataset.layer;
+    redraw();
+  });
+  $("back").addEventListener("click",()=>chooseRole(state.role));
+  $("reset").addEventListener("click",()=>applyCamera("iso"));
+  $("front").addEventListener("click",()=>applyCamera("front"));
+  $("overhead").addEventListener("click",()=>applyCamera("top"));
+  $("minus").addEventListener("click",()=>zoom(1/1.17));
+  $("plus").addEventListener("click",()=>zoom(1.17));
+
+  let drag = null;
+  camera.addEventListener("pointerdown",event=> {
+    if (event.button !== 0 || drag) return;
+    drag = {id:event.pointerId, x:event.clientX, y:event.clientY};
+    camera.setPointerCapture(event.pointerId);
+  });
+  camera.addEventListener("pointermove",event=> {
+    if (!drag || drag.id !== event.pointerId) return;
+    state.yaw -= (event.clientX-drag.x)*.009;
+    state.pitch = Math.max(.04,Math.min(1.56,state.pitch+(event.clientY-drag.y)*.009));
+    drag.x = event.clientX; drag.y = event.clientY;
+    queue();
+  });
+  camera.addEventListener("lostpointercapture",()=>{drag=null});
+  camera.addEventListener("wheel",event=> {
+    if (document.activeElement !== camera) return;
+    event.preventDefault();
+    zoom(event.deltaY < 0 ? 1.08 : 1/1.08);
+  },{passive:false});
+  camera.addEventListener("keydown",event=> {
+    const steps = {ArrowLeft:[.14,0],ArrowRight:[-.14,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]};
+    if (!steps[event.key]) return;
+    event.preventDefault();
+    const [yaw,pitch] = steps[event.key];
+    state.yaw += yaw;
+    state.pitch = Math.max(.04,Math.min(1.56,state.pitch+pitch));
+    queue();
+  });
+  new ResizeObserver(queue).observe(camera);
+  chooseRole("send");
+})();
+</script>
+</body>
+</html>
