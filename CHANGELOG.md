@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.182.1
+
+- 空间阵枢及其上方的定向晶抬高一格，阵枢正下方必须放置阵柱基石。
+
 ## 0.182.0
 
 - 空间法阵阵台扩为三层。四根阵柱下方固定使用阵柱基石，十三个铺面格可换成货物接口或灵石接口。

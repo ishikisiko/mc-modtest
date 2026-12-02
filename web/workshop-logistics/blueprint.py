@@ -113,9 +113,10 @@ class Sheet:
         self.clear(offset(p, VECTORS["U"]), note + "，头部留空。")
 
     def array_pad(self, x, z, face):
-        self.array = (x, 1, z)
-        mouth = offset(self.array, VECTORS[face])
-        stone_input = offset(self.array, VECTORS["E"]) if self.key == "mine" else None
+        self.array = (x, 2, z)
+        deck = (x, 1, z)
+        mouth = offset(deck, VECTORS[face])
+        stone_input = offset(deck, VECTORS["E"]) if self.key == "mine" else None
         for local, allowed in array_cells().items():
             pos = offset(self.array, local)
             if pos == mouth:
@@ -126,7 +127,7 @@ class Sheet:
                 self.put(pos, "array_fuel", label="发阵灵石接口", face="E")
             else:
                 self.put(pos, allowed[0], note="可换成货物接口或灵石接口。" if len(allowed) > 1 else "")
-        self.clear((x, 3, z), "定向晶上方留空。")
+        self.clear((x, 4, z), "定向晶上方留空。")
 
     def garden(self, z, aisle_z, barrel, light):
         self.beds = [(x, 1, z) for x in (2, 3, 4)]
@@ -281,7 +282,7 @@ def workshop():
 
 
 def mine():
-    s = Sheet("mine", "矿场", (17, 4, 10), (0,20,0))
+    s = Sheet("mine", "矿场", (17, 5, 10), (0,20,0))
     s.array_pad(11,4,"W")
     s.aisle((11,1,2), "发阵检修与补充灵石的位置")
     eye = (3,0,4)

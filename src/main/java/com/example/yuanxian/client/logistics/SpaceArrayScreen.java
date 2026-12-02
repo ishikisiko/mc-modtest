@@ -38,7 +38,7 @@ public final class SpaceArrayScreen extends AbstractContainerScreen<SpaceArrayMe
         super.init();
         for (int i = 0; i < cells.length; i++) {
             var pos = SpaceArrayMenu.offset(i);
-            int x = (pos.getY() == -1 ? 12 : 73) + 18 * (pos.getX() + 1);
+            int x = (SpaceArrayMenu.onLowerDeck(i) ? 12 : 73) + 18 * (pos.getX() + 1);
             cells[i] = addRenderableWidget(new CellButton(i, x, 41 + 18 * (pos.getZ() + 1)));
         }
         button(172, 7, 40, text("warehouse"), () -> send(SpaceArrayMenu.WAREHOUSE), () -> false);
@@ -100,7 +100,7 @@ public final class SpaceArrayScreen extends AbstractContainerScreen<SpaceArrayMe
             int px = 73 + x * 18, py = 41 + z * 18;
             box(draw, px, py, px + 17, py + 17, EDGE);
             box(draw, px + 1, py + 1, px + 16, py + 16, FIELD);
-            draw.renderFakeItem(x == 1 ? core : pillar, leftPos + px, topPos + py);
+            draw.renderFakeItem(pillar, leftPos + px, topPos + py);
         }
         for (var slot : menu.slots) if (slot.isActive()) well(draw, slot.x, slot.y);
         if (menu.role(menu.selected()) == SpaceArrayMenu.CARGO && !menu.filtered()) {

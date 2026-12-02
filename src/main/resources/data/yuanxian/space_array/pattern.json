@@ -1,8 +1,9 @@
 {
   "layers": [
-    {"y": -1, "rows": ["FFF", "FFF", "FFF"]},
-    {"y": 0, "rows": ["BFB", "FCF", "BFB"]},
-    {"y": 1, "rows": ["P.P", ".K.", "P.P"]}
+    {"y": -2, "rows": ["FFF", "FFF", "FFF"]},
+    {"y": -1, "rows": ["BFB", "FBF", "BFB"]},
+    {"y": 0, "rows": ["P.P", ".C.", "P.P"]},
+    {"y": 1, "rows": ["...", ".K.", "..."]}
   ],
   "legend": {
     "F": ["ring", "port", "fuel"],

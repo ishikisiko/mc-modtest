@@ -66,7 +66,7 @@ section+section {margin-top:16px}
 .plans {display:grid;gap:10px}
 .plan-pair {display:grid;gap:6px}
 .plan-pair+ .plan-pair {margin-top:3px}
-.layers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.layers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .placement {margin-bottom:7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .placement label {display:flex;align-items:center;gap:6px;font-size:12px}
 .placement-note {margin:0 0 8px;min-height:1.55em;color:var(--sub);font-size:12px}
@@ -92,7 +92,8 @@ section+section {margin-top:16px}
   .piece canvas {aspect-ratio:2.35/1}
   .toolbar {align-items:start}
 }
-@media(max-width:475px) {.layers {grid-template-columns:1fr}}
+@media(max-width:640px) {.layers {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px) {.layers {grid-template-columns:1fr}}
 @media(max-width:390px) {
   button {padding-inline:6px}
   .controls {padding-inline:5px}
@@ -122,7 +123,8 @@ section+section {margin-top:16px}
         <button type="button" data-layer="exploded" aria-pressed="false">拆层</button>
         <button type="button" data-layer="lower" aria-pressed="false">下托层</button>
         <button type="button" data-layer="base" aria-pressed="false">承柱层</button>
-        <button type="button" data-layer="top" aria-pressed="false">上层</button>
+        <button type="button" data-layer="core" aria-pressed="false">阵枢层</button>
+        <button type="button" data-layer="top" aria-pressed="false">定向晶层</button>
       </div>
     </div>
     <figure class="frame">
@@ -168,14 +170,14 @@ section+section {margin-top:16px}
       <label>点格操作 <select id="placement"><option value="">查看构件</option><option value="ring">铺阵纹基石</option><option value="port">装货物接口</option><option value="fuel">装灵石接口</option></select></label>
       <button id="restore" type="button" disabled>恢复示例</button>
     </div>
-    <p class="placement-note" id="placement-note" role="status">金边四格承托阵柱。选择试摆材料后，点击可换格。</p>
+    <p class="placement-note" id="placement-note" role="status">承柱层的四角和中央固定放基石。选择试摆材料后，点击可换格。</p>
     <div class="plans" id="plans"></div>
   </section>
 
   <p class="preview-note">灵石接口可单独放置和暂存灵石，阵台成型后由阵枢取用。配对视图展示收发阵的预定用途。</p>
 </main>
 
-<script type="application/json" id="array-layout">{"parts":{"foot":"阵柱基石","ring":"阵纹基石","core":"空间阵枢","port":"货物接口","post":"定向阵柱","focus":"定向晶","fuel":"灵石接口"},"ends":{"send":{"cells":[{"pos":[-1,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,0,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,0,0],"part":"port","face":"W","allowed":["ring","port","fuel"]},{"pos":[-1,0,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,1,-1],"part":"post","face":"","allowed":["post"]},{"pos":[-1,1,1],"part":"post","face":"","allowed":["post"]},{"pos":[0,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,0],"part":"core","face":"","allowed":["core"]},{"pos":[0,0,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,1,0],"part":"focus","face":"","allowed":["focus"]},{"pos":[1,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,0,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,0,0],"part":"fuel","face":"E","allowed":["ring","port","fuel"]},{"pos":[1,0,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,1,-1],"part":"post","face":"","allowed":["post"]},{"pos":[1,1,1],"part":"post","face":"","allowed":["post"]}],"world":[11,21,4]},"receive":{"cells":[{"pos":[-1,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,0,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,0,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,0,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,1,-1],"part":"post","face":"","allowed":["post"]},{"pos":[-1,1,1],"part":"post","face":"","allowed":["post"]},{"pos":[0,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,0],"part":"core","face":"","allowed":["core"]},{"pos":[0,0,1],"part":"port","face":"S","allowed":["ring","port","fuel"]},{"pos":[0,1,0],"part":"focus","face":"","allowed":["focus"]},{"pos":[1,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,0,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,0,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,0,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,1,-1],"part":"post","face":"","allowed":["post"]},{"pos":[1,1,1],"part":"post","face":"","allowed":["post"]}],"world":[267,21,4]}}}</script>
+<script type="application/json" id="array-layout">{"parts":{"foot":"阵柱基石","ring":"阵纹基石","core":"空间阵枢","port":"货物接口","post":"定向阵柱","focus":"定向晶","fuel":"灵石接口"},"ends":{"send":{"cells":[{"pos":[-1,-2,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-2,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-2,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,-1,0],"part":"port","face":"W","allowed":["ring","port","fuel"]},{"pos":[-1,-1,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,0,-1],"part":"post","face":"","allowed":["post"]},{"pos":[-1,0,1],"part":"post","face":"","allowed":["post"]},{"pos":[0,-2,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-2,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-2,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,0],"part":"foot","face":"","allowed":["foot"]},{"pos":[0,-1,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,0,0],"part":"core","face":"","allowed":["core"]},{"pos":[0,1,0],"part":"focus","face":"","allowed":["focus"]},{"pos":[1,-2,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-2,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-2,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,-1,0],"part":"fuel","face":"E","allowed":["ring","port","fuel"]},{"pos":[1,-1,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,0,-1],"part":"post","face":"","allowed":["post"]},{"pos":[1,0,1],"part":"post","face":"","allowed":["post"]}],"world":[11,22,4]},"receive":{"cells":[{"pos":[-1,-2,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-2,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-2,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[-1,-1,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[-1,0,-1],"part":"post","face":"","allowed":["post"]},{"pos":[-1,0,1],"part":"post","face":"","allowed":["post"]},{"pos":[0,-2,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-2,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-2,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[0,-1,0],"part":"foot","face":"","allowed":["foot"]},{"pos":[0,-1,1],"part":"port","face":"S","allowed":["ring","port","fuel"]},{"pos":[0,0,0],"part":"core","face":"","allowed":["core"]},{"pos":[0,1,0],"part":"focus","face":"","allowed":["focus"]},{"pos":[1,-2,-1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-2,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-2,1],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,-1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,-1,0],"part":"ring","face":"","allowed":["ring","port","fuel"]},{"pos":[1,-1,1],"part":"foot","face":"","allowed":["foot"]},{"pos":[1,0,-1],"part":"post","face":"","allowed":["post"]},{"pos":[1,0,1],"part":"post","face":"","allowed":["post"]}],"world":[267,22,4]}}}</script>
 <script type="application/json" id="array-models">{"foot":[[-8,0,-8,16,1.2,16,"darkStone"],[-7.51,1.2,-7.51,15.02,1.15,15.02,"darkStone"],[-7.7,2.35,-7.7,15.4,5.98,15.4,"stone"],[-7.85,8.33,-7.85,15.7,0.45,15.7,"stone"],[-7.45,8.78,-7.45,14.9,0.37,14.9,"stone"],[-4.4,9.15,-4.4,8.8,0.56,8.8,"darkStone"],[-4.15,9.71,-4.15,8.3,0.71,8.3,"jade"],[-3.51,10.42,-3.51,7.02,0.65,7.02,"darkStone"],[-3.15,11.07,-3.15,6.3,4.12,6.3,"stone"],[-3.46,15.19,-3.46,6.92,0.41,6.92,"trim"],[-2.97,15.6,-2.97,5.94,0.4,5.94,"darkStone"],[-5.9,9.15,-5.9,0.63,0.16,0.63,"trim"],[-5.9,9.15,5.27,0.63,0.16,0.63,"trim"],[5.27,9.15,-5.9,0.63,0.16,0.63,"trim"],[5.27,9.15,5.27,0.63,0.16,0.63,"trim"]],"ring":[[-8,0,-8,16,2.0189,16,"darkStone"],[-7.51,2.0189,-7.51,15.02,1.9348,15.02,"darkStone"],[-7.7,3.9537,-7.7,15.4,10.061,15.4,"stone"],[-7.85,14.0147,-7.85,15.7,0.7571,15.7,"stone"],[-7.45,14.7718,-7.45,14.9,0.6225,14.9,"stone"],[-7.53,15.3943,-0.45,15.06,0.2019,0.9,"darkStone"],[-7.42,15.5962,-0.34,14.84,0.1094,0.68,"jade"],[-4.91,15.3943,-4.23,0.76,0.2019,1.6,"darkStone"],[-4.8,15.5962,-4.12,0.54,0.1094,1.38,"jade"],[-4.91,15.3943,-4.23,9.82,0.2019,0.75,"darkStone"],[-4.8,15.5962,-4.12,9.6,0.1094,0.53,"jade"],[4.14,15.3943,-4.23,0.76,0.2019,1.6,"darkStone"],[4.25,15.5962,-4.12,0.54,0.1094,1.38,"jade"],[-4.91,15.3943,2.63,0.76,0.2019,1.6,"darkStone"],[-4.8,15.5962,2.74,0.54,0.1094,1.38,"jade"],[-4.91,15.3943,3.48,9.82,0.2019,0.75,"darkStone"],[-4.8,15.5962,3.59,9.6,0.1094,0.53,"jade"],[4.14,15.3943,2.63,0.76,0.2019,1.6,"darkStone"],[4.25,15.5962,2.74,0.54,0.1094,1.38,"jade"],[-6.41,15.6972,-0.7,0.72,0.3028,1.4,"trim"],[5.69,15.6972,-0.7,0.72,0.3028,1.4,"trim"]],"core":[[-8,0,-8,16,1.2,16,"darkStone"],[-7.51,1.2,-7.51,15.02,1.15,15.02,"darkStone"],[-7.7,2.35,-7.7,15.4,5.98,15.4,"stone"],[-7.85,8.33,-7.85,15.7,0.45,15.7,"stone"],[-7.45,8.78,-7.45,14.9,0.37,14.9,"stone"],[-7.53,9.15,-0.45,3.22,0.12,0.9,"darkStone"],[-7.42,9.27,-0.34,3,0.065,0.68,"jade"],[4.31,9.15,-0.45,3.22,0.12,0.9,"darkStone"],[4.42,9.27,-0.34,3,0.065,0.68,"jade"],[-0.45,9.15,-7.53,0.9,0.12,3.22,"darkStone"],[-0.34,9.27,-7.42,0.68,0.065,3,"jade"],[-0.45,9.15,4.31,0.9,0.12,3.22,"darkStone"],[-0.34,9.27,4.42,0.68,0.065,3,"jade"],[-4.4,9.15,-4.4,8.8,0.56,8.8,"darkStone"],[-4.15,9.71,-4.15,8.3,0.71,8.3,"jade"],[-3.51,10.42,-3.51,7.02,0.65,7.02,"darkStone"],[-3.15,11.07,-3.15,6.3,4.12,6.3,"stone"],[-3.46,15.19,-3.46,6.92,0.41,6.92,"trim"],[-2.97,15.6,-2.97,5.94,0.4,5.94,"darkStone"]],"port":[[-8,0,-8,16,1.2,16,"darkStone"],[-7.7,1.2,-7.6,15.4,2.32,15.4,"stone"],[-7.7,3.52,-7.55,4.2,10.49,15.36,"stone"],[3.5,3.52,-7.55,4.2,10.49,15.36,"stone"],[-3.5,3.52,-7.55,7,10.26,1.6,"darkStone"],[-3.48,3.52,-5.94,6.96,0.85,13.72,"darkStone"],[-7.72,14.01,-7.53,15.44,0.72,15.06,"darkStone"],[-7.39,14.73,-7.32,14.78,0.57,14.68,"stone"],[-4.16,3.84,7.29,1.04,8.32,0.71,"bronze"],[3.12,3.84,7.29,1.04,8.32,0.71,"bronze"],[-3.12,3.84,7.29,6.24,1.04,0.71,"bronze"],[-3.12,11.12,7.29,6.24,1.04,0.71,"bronze"],[-5.16,6.45,7.81,0.7,3.1,0.12,"jade"],[4.46,6.45,7.81,0.7,3.1,0.12,"jade"],[-2.7,15.3,1.9,5.4,0.2,3.1,"inset"],[-1.83,15.5,2.52,3.66,0.16,0.53,"trim"],[-1.83,15.5,3.62,3.66,0.16,0.53,"trim"]],"post":[[-2.94,0,-2.94,5.88,0.82,5.88,"darkStone"],[-2.32,0.82,-2.32,4.64,7.25,4.64,"darkStone"],[-0.45,1.5,-2.46,0.9,5.73,0.14,"jade"],[-0.45,1.5,2.32,0.9,5.73,0.14,"jade"],[-2.46,1.5,-0.45,0.14,5.73,0.9,"jade"],[2.32,1.5,-0.45,0.14,5.73,0.9,"jade"],[-3.22,8.07,-3.22,6.44,0.84,6.44,"bronze"],[-2.79,8.91,-2.79,5.58,1.96,5.58,"jade"],[-2.22,10.87,-2.22,4.44,0.77,4.44,"paleJade"]],"focus":[[-3.91,0,-3.91,7.82,0.62,7.82,"bronze"],[-3.45,0.62,-3.45,6.9,1.07,6.9,"darkStone"],[-3.17,1.69,-2.78,6.34,2.4,5.56,"jade"],[-3.59,4.09,-2.91,7.18,4.02,5.82,"paleJade"],[-2.85,8.11,-2.42,5.7,2.34,4.84,"paleJade"],[-2.12,10.45,-1.88,4.24,2.09,3.76,"paleJade"],[-1.19,12.54,-1.1,2.38,1.19,2.2,"paleJade"],[-3.76,1.69,-1.35,0.56,3.53,2.7,"trim"],[3.2,1.69,-1.35,0.56,3.53,2.7,"trim"]],"fuel":[[-8,0,-8,16,1.2,16,"darkStone"],[-7.7,1.2,-7.6,15.4,2.32,15.4,"stone"],[-7.7,3.52,-7.55,4.2,10.49,15.36,"stone"],[3.5,3.52,-7.55,4.2,10.49,15.36,"stone"],[-3.5,3.52,-7.55,7,10.26,1.6,"darkStone"],[-3.48,3.52,-5.94,6.96,0.85,13.72,"darkStone"],[-7.72,14.01,-7.53,15.44,0.72,15.06,"darkStone"],[-7.39,14.73,-7.32,14.78,0.57,14.68,"stone"],[-4.16,3.84,7.29,1.04,8.32,0.71,"jade"],[3.12,3.84,7.29,1.04,8.32,0.71,"jade"],[-3.12,3.84,7.29,6.24,1.04,0.71,"jade"],[-3.12,11.12,7.29,6.24,1.04,0.71,"jade"],[-5.16,6.45,7.81,0.7,3.1,0.12,"jade"],[4.46,6.45,7.81,0.7,3.1,0.12,"jade"],[-2.26,6.3,7.2,4.52,3.4,0.64,"darkStone"],[-1.18,6.97,7.84,2.36,2.06,0.16,"paleJade"],[-2.42,15.3,1.92,4.84,0.21,3.12,"inset"],[-1.37,15.51,3.01,2.74,0.18,0.89,"jade"],[-0.46,15.51,2.28,0.92,0.18,2.35,"paleJade"]]}</script>
 <script id="model-geometry">
 "use strict";
@@ -307,9 +309,10 @@ function arrayPart(kind,face="S"){
     return {p:lo.map((a,i)=>Math.min(a,hi[i])),size:lo.map((a,i)=>Math.abs(a-hi[i])),mat};
   });
 }
+const arrayLayers=new Map([[-2,"lower"],[-1,"base"],[0,"core"],[1,"top"]]);
 function placeArrayCubes(g,cells,offsetX=0,separated=false){
   for(const {pos:[x,y,z],part,face} of cells){
-    const layer=y<0?"lower":y>0?"top":"base";
+    const layer=arrayLayers.get(y);
     const alignRing=part==="ring"&&x===0&&z!==0?1:0;
     g.place(arrayPart(part,face||"S"),x*16+offsetX,y*(separated?28:16),z*16,alignRing,layer);
   }
@@ -474,7 +477,7 @@ function placeArrayCubes(g,cells,offsetX=0,separated=false){
       if(key!==signature){
         signature=key;
         visible=scene.cubes.filter(c=>(layer==="full"||c.layer===layer)&&(!section||!c.hide));
-        const ground=({lower:-16,base:0,top:16})[layer]??scene.ground??0;
+        const ground=({lower:-32,base:-16,core:0,top:16})[layer]??scene.ground??0;
         const mesh=vertices(visible,ground-.03125);
         gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);meshLength=mesh.length/9;box=bounds(visible);
       }
@@ -513,25 +516,25 @@ function placeArrayCubes(g,cells,offsetX=0,separated=false){
   let ends = structuredClone(examples);
   const order = ["core", "port", "fuel", "foot", "ring", "post", "focus"];
   const info = {
-    core: {short:"阵枢", note:"位于承柱层中央。定向晶放在阵枢正上方。"},
+    core: {short:"阵枢", note:"放在承柱层中央的阵柱基石上。正上方放定向晶。"},
     port: {short:"货口", note:"可放在任意可换格，开口对准外接的物流接口。"},
     fuel: {short:"灵石口", note:"只接收灵石。阵台成型后，阵枢从已归属的接口取石。"},
-    foot: {short:"基石", note:"承柱层四角固定放阵柱基石。"},
+    foot: {short:"基石", note:"承柱层四角承托阵柱，中央承托阵枢。"},
     ring: {short:"阵纹", note:"可铺下托层或承柱层边中格，也可换成接口。"},
     post: {short:"阵柱", note:"四个阵柱基石的正上方各放一根。"},
-    focus: {short:"定向晶", note:"上层中央。晶体底座与下方阵枢对齐。"}
+    focus: {short:"定向晶", note:"顶层中央，放在阵枢正上方。"}
   };
   const endTitle = {send:"发阵", receive:"收阵"};
   const directionName = {N:"北", E:"东", S:"南", W:"西", U:"上", D:"下"};
   const faceGlyph = {N:" ↑", E:" →", S:" ↓", W:" ←", U:" 顶", D:" 底"};
-  const layerNames = {"-1":"下托层", 0:"承柱层", 1:"上层"};
+  const layerNames = {lower:"下托层", base:"承柱层", core:"阵枢层", top:"定向晶层"};
   const deviceTurn = {W:0, N:1, E:2, S:3};
   const state = {role:"send", layer:"full", part:null, cell:null, partRole:"send", yaw:0, pitch:0, zoom:1};
   let revision = 0;
   const distance = Math.hypot(...ends.receive.world.map((v,i)=>v - ends.send.world[i]));
   const count = ends.send.cells.length;
   const flexible = ends.send.cells.filter(cell=>cell.allowed.length > 1).length;
-  $("summary").textContent = Object.keys(parts).length+" 种构件。单座三层共 "+count+" 块，其中 "+flexible+" 格可换接口。";
+  $("summary").textContent =  "单座四层共 "+count+" 块，其中 "+flexible+" 格可换接口。";
 
   function node(tag, text, clazz) {
     const el = document.createElement(tag);
@@ -561,7 +564,7 @@ function placeArrayCubes(g,cells,offsetX=0,separated=false){
       if (occupied.has(head) || occupied.has(line)) continue;
       occupied.add(head);
       occupied.add(line);
-      const layer = y < 0 ? "lower" : "base";
+      const layer = arrayLayers.get(y);
       const height = y*(exploded?28:16)+8;
       const mode = cell.part === "port" && role === "receive" ? "extract" : "store";
       model.place(interfaceModel(["E"],mode),(x+dx)*16+offsetX,height,(z+dz)*16,deviceTurn[opos[cell.face]],layer);
@@ -581,7 +584,7 @@ function placeArrayCubes(g,cells,offsetX=0,separated=false){
       addEnd(g, "receive", 48, state.layer === "exploded");
     } else addEnd(g, state.role, 0, state.layer === "exploded");
     return {id:state.role, configuration:[state.role,state.layer,revision].join("/"),
-      ground:state.layer==="exploded"?-28:-16,cubes:g.boxes};
+      ground:state.layer==="exploded"?-56:-32,cubes:g.boxes};
   }
 
   function partNote() {
@@ -605,14 +608,17 @@ function placeArrayCubes(g,cells,offsetX=0,separated=false){
       $("scene-title").textContent = "发阵与收阵";
       $("scene-note").textContent = "示例阵枢相距 "+distance+" 格。每座阵台用 "+count+" 块。";
     } else {
-      const stageName = {full:"", exploded:" · 拆层", lower:" · 下托层", base:" · 承柱层", top:" · 上层"}[state.layer];
+      const stageName = state.layer === "full" ? "" : " · "+(layerNames[state.layer] ?? "拆层");
       $("scene-title").textContent = endTitle[state.role]+stageName;
       const cells = ends[state.role].cells;
       const cargo = cells.filter(cell=>cell.part==="port").length;
       const fuel = cells.filter(cell=>cell.part==="fuel").length;
-      $("scene-note").textContent = state.layer === "top"
-        ? "中央放定向晶，四角放定向阵柱。其余四格留空。"
-        : "当前铺有 "+cargo+" 个货物接口、"+fuel+" 个灵石接口。";
+      const layerNote = {
+        base:"中央和四角固定放阵柱基石，边中四格可换接口。",
+        core:"中央放空间阵枢，四角各放一根定向阵柱。",
+        top:"定向晶装在空间阵枢正上方。"
+      };
+      $("scene-note").textContent = layerNote[state.layer] ?? "当前铺有 "+cargo+" 个货物接口、"+fuel+" 个灵石接口。";
     }
     $("viewer").setAttribute("aria-label", $("scene-title").textContent+"三维模型。可拖动或用方向键旋转。");
     const used = state.role === "pair" ? [...ends.send.cells, ...ends.receive.cells] : ends[state.role].cells;
@@ -662,14 +668,14 @@ function placeArrayCubes(g,cells,offsetX=0,separated=false){
       const group = node("div", null, "plan-pair");
       if (roles.length > 1) group.append(node("h3", endTitle[role]));
       const layers = node("div", null, "layers");
-      for (const y of [-1,0,1]) {
+      for (const [y, layer] of arrayLayers) {
         const card = node("div", null, "layer");
-        const floor = node("h3", layerNames[y]+" Y="+y);
+        const floor = node("h3", layerNames[layer]+" Y="+y);
         const cells = ends[role].cells.filter(c=>c.pos[1]===y);
         const at = new Map(cells.map(c=>[c.pos.join(","),c]));
         floor.append(node("small",cells.length+" 块"+(cells.length < 9 ? " · "+(9-cells.length)+" 格留空" : "")));
         const grid = node("div", null, "grid");
-        grid.setAttribute("aria-label",endTitle[role]+layerNames[y]);
+        grid.setAttribute("aria-label",endTitle[role]+layerNames[layer]);
         for (const z of [-1,0,1]) for (const x of [-1,0,1]) {
           const pos = [x,y,z].join(",");
           const cell = at.get(pos);

@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 final class SpaceArrayPattern {
     record Cell(BlockPos offset, Set<SpaceArrayContent.Part> accepts) {}
+    static final int LOWER_DECK_Y = -2;
+    private static final int TOP_Y = 1;
     private static final List<Cell> CELLS = load();
     static final List<Cell> INTERFACE_CELLS = CELLS.stream()
             .filter(cell -> cell.accepts().contains(SpaceArrayContent.Part.PORT)).toList();
@@ -62,7 +64,8 @@ final class SpaceArrayPattern {
                 var data = layer.getAsJsonObject();
                 int y = data.get("y").getAsInt();
                 var rows = data.getAsJsonArray("rows");
-                if (y < -1 || y > 1 || !levels.add(y) || rows.size() != 3) throw new IllegalArgumentException("Bad array layer");
+                if (y < LOWER_DECK_Y || y > TOP_Y || !levels.add(y) || rows.size() != 3)
+                    throw new IllegalArgumentException("Bad array layer");
                 for (int z = 0; z < rows.size(); z++) {
                     var row = rows.get(z).getAsString();
                     if (row.length() != 3) throw new IllegalArgumentException("Bad array row");
@@ -78,7 +81,8 @@ final class SpaceArrayPattern {
                     }
                 }
             }
-            if (levels.size() != 3 || cells.stream().noneMatch(cell -> cell.offset().equals(BlockPos.ZERO)
+            if (levels.size() != TOP_Y - LOWER_DECK_Y + 1
+                    || cells.stream().noneMatch(cell -> cell.offset().equals(BlockPos.ZERO)
                     && cell.accepts().equals(Set.of(SpaceArrayContent.Part.CORE)))) {
                 throw new IllegalArgumentException("Missing array layers or origin");
             }

@@ -74,6 +74,7 @@ public final class SpaceArrayMenu extends AbstractContainerMenu {
     }
 
     public static BlockPos offset(int cell) { return SpaceArrayPattern.INTERFACE_CELLS.get(cell).offset(); }
+    public static boolean onLowerDeck(int cell) { return offset(cell).getY() == SpaceArrayPattern.LOWER_DECK_Y; }
     public static int configAction(int cell, int action) { return CONFIG + cell * ACTIONS + action; }
     public int role(int cell) { return cell >= 0 && cell < CELL_COUNT ? roles[cell].get() : OTHER; }
     public int selected() { return selected.get(); }
