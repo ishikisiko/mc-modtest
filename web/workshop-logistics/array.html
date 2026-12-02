@@ -534,7 +534,7 @@ function placeArrayCubes(g,cells,offsetX=0,separated=false){
   const distance = Math.hypot(...ends.receive.world.map((v,i)=>v - ends.send.world[i]));
   const count = ends.send.cells.length;
   const flexible = ends.send.cells.filter(cell=>cell.allowed.length > 1).length;
-  $("summary").textContent =  "单座四层共 "+count+" 块，其中 "+flexible+" 格可换接口。";
+  $("summary").textContent = "单座四层共 "+count+" 块，其中 "+flexible+" 格可换接口。";
 
   function node(tag, text, clazz) {
     const el = document.createElement(tag);
@@ -673,7 +673,7 @@ function placeArrayCubes(g,cells,offsetX=0,separated=false){
         const floor = node("h3", layerNames[layer]+" Y="+y);
         const cells = ends[role].cells.filter(c=>c.pos[1]===y);
         const at = new Map(cells.map(c=>[c.pos.join(","),c]));
-        floor.append(node("small",cells.length+" 块"+(cells.length < 9 ? " · "+(9-cells.length)+" 格留空" : "")));
+        floor.append(node("small",cells.length+" 块"));
         const grid = node("div", null, "grid");
         grid.setAttribute("aria-label",endTitle[role]+layerNames[layer]);
         for (const z of [-1,0,1]) for (const x of [-1,0,1]) {
