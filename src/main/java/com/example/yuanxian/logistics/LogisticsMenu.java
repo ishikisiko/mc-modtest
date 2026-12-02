@@ -66,7 +66,7 @@ public final class LogisticsMenu extends AbstractContainerMenu {
 
     static boolean validPlugin(int slot, ItemStack stack) {
         return slot == FILTER_SLOT ? stack.is(LogisticsContent.FILTER.get())
-                : slot == UPGRADE_SLOT && (stack.is(LogisticsContent.SPEED.get()) || stack.is(LogisticsContent.CAPACITY.get()));
+                : slot == UPGRADE_SLOT && (stack.getItem() instanceof LogisticsSpeedItem || stack.is(LogisticsContent.CAPACITY.get()));
     }
 
     public boolean filtered() { return settings.getItem(FILTER_SLOT).is(LogisticsContent.FILTER.get()); }

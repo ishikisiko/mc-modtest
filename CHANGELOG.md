@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.181.1
+
+- 三阶速度插件用素符纸与四颗同品级灵石合成，每轮抽取上限分别为 32、64、256 件。接口可在一轮内从多个物品槽取货。
+
 ## 0.181.0
 
 - 物流接口空手右键打开配置。过滤插件可按物品和标签配置黑白名单，未安装时直接放行。

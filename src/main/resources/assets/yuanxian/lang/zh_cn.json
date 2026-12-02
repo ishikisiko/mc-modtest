@@ -6429,7 +6429,7 @@
   "message.yuanxian.logistics.claimed": "已取回 %s 件暂存物品",
   "message.yuanxian.logistics.inventory_full": "背包没有空位，物品仍留在接口中",
   "item.yuanxian.logistics_filter": "过滤插件",
-  "item.yuanxian.logistics_speed": "提速插件",
+  "item.yuanxian.logistics_speed": "一阶速度插件",
   "item.yuanxian.logistics_capacity": "扩容插件",
   "gui.yuanxian.logistics.extract": "抽取",
   "gui.yuanxian.logistics.store": "存放",
@@ -6445,10 +6445,12 @@
   "gui.yuanxian.logistics.pass": "默认放行",
   "gui.yuanxian.logistics.filter_title": "过滤规则",
   "gui.yuanxian.logistics.extract_only": "抽取时生效",
-  "gui.yuanxian.logistics.rate": "%s 刻 / %s 件",
+  "gui.yuanxian.logistics.rate": "%s刻/%s件",
   "gui.yuanxian.logistics.rule_hint": "左键记录 · 右键清除",
   "gui.yuanxian.logistics.tag_invalid": "没有找到这个物品标签",
   "gui.yuanxian.logistics.tag_full": "过滤槽已满",
   "gui.yuanxian.logistics.empty_allow": "白名单为空",
-  "gui.yuanxian.logistics.tag_duplicate": "已存在这条标签规则"
+  "gui.yuanxian.logistics.tag_duplicate": "已存在这条标签规则",
+  "item.yuanxian.logistics_speed_2": "二阶速度插件",
+  "item.yuanxian.logistics_speed_3": "三阶速度插件"
 }

@@ -29,7 +29,7 @@ final class LogisticsInterfaceEntity extends BlockEntity {
     private int storageCursor;
 
     private record Destination(LogisticsNetwork.Port port, IItemHandler handler, LogisticsInterfaceEntity endpoint) {}
-    private record Offer(Destination destination, int index, int amount) {}
+    private record Offer(Destination destination, int amount) {}
 
     LogisticsInterfaceEntity(BlockPos pos, BlockState state) {
         super(LogisticsContent.INTERFACE_ENTITY.get(), pos, state);
@@ -45,12 +45,18 @@ final class LogisticsInterfaceEntity extends BlockEntity {
 
     int interval() {
         int base = LogisticsConfig.INTERVAL.get();
-        return settings.getItem(LogisticsMenu.UPGRADE_SLOT).is(LogisticsContent.SPEED.get()) ? Math.max(1, base / 2) : base;
+        return hasSpeedPlugin() ? Math.max(1, base / 2) : base;
     }
 
     int batch() {
+        var upgrade = settings.getItem(LogisticsMenu.UPGRADE_SLOT);
+        if (upgrade.getItem() instanceof LogisticsSpeedItem speed) return speed.batch();
         int base = LogisticsConfig.BATCH.get();
-        return settings.getItem(LogisticsMenu.UPGRADE_SLOT).is(LogisticsContent.CAPACITY.get()) ? Math.min(64, base * 2) : base;
+        return upgrade.is(LogisticsContent.CAPACITY.get()) ? Math.min(64, base * 2) : base;
+    }
+
+    private boolean hasSpeedPlugin() {
+        return settings.getItem(LogisticsMenu.UPGRADE_SLOT).getItem() instanceof LogisticsSpeedItem;
     }
 
     boolean accepts(ItemStack stack) {
@@ -81,41 +87,53 @@ final class LogisticsInterfaceEntity extends BlockEntity {
         }
         if (destinations.isEmpty()) return;
 
-        Offer offer = hasCargo ? findOffer(destinations, cargo) : extract(source, destinations);
-        if (offer == null) return;
-        storageCursor = (offer.index() + 1) % destinations.size();
+        if (hasCargo) {
+            Offer offer = findOffer(destinations, cargo);
+            if (offer != null) deliver(level, offer);
+        } else {
+            extract(level, source, destinations);
+        }
+    }
+
+    private boolean deliver(ServerLevel level, Offer offer) {
         var port = offer.destination().port();
         if (!port.canReceive(level) || !(level.getBlockEntity(port.pos()) instanceof LogisticsInterfaceEntity endpoint)
-                || !endpoint.accepts(cargo)) return;
+                || !endpoint.accepts(cargo)) return false;
         IItemHandler live = port.handler(level);
-        if (live == null) return;
+        if (live == null) return false;
 
         ItemStack remainder = ItemHandlerHelper.insertItemStacked(live, cargo.copy(), false);
         if (remainder.getCount() != cargo.getCount()) {
             cargo = remainder;
             setChanged();
         }
+        return cargo.isEmpty();
     }
 
-    private Offer extract(IItemHandler source, List<Destination> destinations) {
+    private void extract(ServerLevel level, IItemHandler source, List<Destination> destinations) {
         int slots = source.getSlots();
-        int batch = batch();
-        for (int i = 0; i < slots; i++) {
-            int slot = (sourceCursor + i) % slots;
-            ItemStack sample = source.extractItem(slot, batch, true);
-            if (sample.isEmpty() || !accepts(sample)) continue;
-            Offer offer = findOffer(destinations, sample);
-            if (offer == null) continue;
+        int first = sourceCursor;
+        int remaining = batch();
+        boolean multipleStacks = hasSpeedPlugin();
+        for (int i = 0; i < slots && remaining > 0; i++) {
+            int slot = (first + i) % slots;
+            while (remaining > 0) {
+                ItemStack sample = source.extractItem(slot, remaining, true);
+                if (sample.isEmpty() || !accepts(sample)) break;
+                sample = sample.copyWithCount(Math.min(sample.getCount(), Math.min(remaining, sample.getMaxStackSize())));
+                Offer offer = findOffer(destinations, sample);
+                if (offer == null) break;
 
-            ItemStack moved = source.extractItem(slot, offer.amount(), false);
-            if (moved.isEmpty()) continue;
-            // Keep ownership here until insertion returns what the receiver could not accept.
-            cargo = moved;
-            setChanged();
-            sourceCursor = (slot + 1) % slots;
-            return offer;
+                ItemStack moved = source.extractItem(slot, offer.amount(), false);
+                if (moved.isEmpty()) break;
+                // Keep ownership here until insertion returns what the receiver could not accept.
+                cargo = moved;
+                setChanged();
+                remaining -= moved.getCount();
+                sourceCursor = (slot + 1) % slots;
+                if (!deliver(level, offer) || !multipleStacks) return;
+            }
         }
-        return null;
     }
 
     private Offer findOffer(List<Destination> destinations, ItemStack stack) {
@@ -126,7 +144,10 @@ final class LogisticsInterfaceEntity extends BlockEntity {
             if (!target.endpoint().accepts(stack)) continue;
             var leftover = ItemHandlerHelper.insertItemStacked(target.handler(), stack.copy(), true);
             int accepted = stack.getCount() - leftover.getCount();
-            if (accepted > 0) return new Offer(target, index, accepted);
+            if (accepted > 0) {
+                storageCursor = (index + 1) % size;
+                return new Offer(target, accepted);
+            }
         }
         return null;
     }

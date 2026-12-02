@@ -1,4 +1,4 @@
-"""Generate the two logistics block items and their connected block models."""
+"""Generate logistics block models, plugin icons, and recipes."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,9 @@ NAMES = {
     "block.yuanxian.transport_pipe": "传输管",
     "block.yuanxian.logistics_interface": "物流接口",
     "item.yuanxian.logistics_filter": "过滤插件",
-    "item.yuanxian.logistics_speed": "提速插件",
+    "item.yuanxian.logistics_speed": "一阶速度插件",
+    "item.yuanxian.logistics_speed_2": "二阶速度插件",
+    "item.yuanxian.logistics_speed_3": "三阶速度插件",
     "item.yuanxian.logistics_capacity": "扩容插件",
     "message.yuanxian.logistics.extract": "物流接口已设为抽取",
     "message.yuanxian.logistics.store": "物流接口已设为存放",
@@ -39,21 +41,37 @@ NAMES = {
     "gui.yuanxian.logistics.pass": "默认放行",
     "gui.yuanxian.logistics.filter_title": "过滤规则",
     "gui.yuanxian.logistics.extract_only": "抽取时生效",
-    "gui.yuanxian.logistics.rate": "%s 刻 / %s 件",
+    "gui.yuanxian.logistics.rate": "%s刻/%s件",
     "gui.yuanxian.logistics.rule_hint": "左键记录 · 右键清除",
     "gui.yuanxian.logistics.tag_invalid": "没有找到这个物品标签",
     "gui.yuanxian.logistics.tag_full": "过滤槽已满",
     "gui.yuanxian.logistics.tag_duplicate": "已存在这条标签规则",
 }
 BLOCKS = ("transport_pipe", "logistics_interface")
+
+
+def plugin_recipe(material):
+    return [" C ", "CMC", " R "], {"C": "minecraft:copper_ingot", "M": material, "R": "minecraft:redstone"}
+
+
+def speed_recipe(stone):
+    return ["S S", " P ", "S S"], {"S": stone, "P": "yuanxian:talisman_paper"}
+
+
 PLUGINS = {
-    "logistics_filter": ("paper", ("386452", "7eb499", "dbedd2"), (
+    "logistics_filter": (plugin_recipe("minecraft:paper"), ("386452", "7eb499", "dbedd2"), (
         "...44...", "..4234..", ".423234.", "42323234", "43232324", ".432234.", "..4334..", "...44...",
     )),
-    "logistics_speed": ("repeater", ("874527", "cf8547", "ffe7a1"), (
-        "...44...", "..4334..", ".433234.", "43223334", "43332334", ".432334.", "..4334..", "...44...",
+    "logistics_speed": (speed_recipe("yuanxian:low_grade_spirit_stone"), ("514b2d", "ae9c55", "f5e399"), (
+        "4......4", "2..44..2", "...43...", "...43...", "...43...", "...43...", "2.4334.2", "4......4",
     )),
-    "logistics_capacity": ("hopper", ("3c5464", "7796a6", "c4edf0"), (
+    "logistics_speed_2": (speed_recipe("yuanxian:medium_grade_spirit_stone"), ("2c5856", "5fa7a0", "d2f0df"), (
+        "4......4", "2.444..2", ".....4..", "...44...", "..43....", "..4444..", "2......2", "4......4",
+    )),
+    "logistics_speed_3": (speed_recipe("yuanxian:high_grade_spirit_stone"), ("523767", "9569b8", "f2d5fc"), (
+        "4......4", "2.4444.2", ".....4..", "...444..", ".....4..", "..4444..", "2......2", "4......4",
+    )),
+    "logistics_capacity": (plugin_recipe("minecraft:hopper"), ("3c5464", "7796a6", "c4edf0"), (
         "...44...", "..4334..", ".422224.", "43333334", "42222224", ".433334.", "..4224..", "...44...",
     )),
 }
@@ -223,7 +241,7 @@ def files():
             "requirements": [["has_material", "has_recipe"]],
             "rewards": {"recipes": [result]},
         })
-    for name, (material, colors, motif) in PLUGINS.items():
+    for name, ((pattern, ingredients), colors, motif) in PLUGINS.items():
         output[ASSETS / f"textures/item/{name}.png"] = plugin_texture(colors, motif)
         output[ASSETS / f"models/item/{name}.json"] = encode({
             "parent": "minecraft:item/generated",
@@ -232,9 +250,8 @@ def files():
         result = "yuanxian:" + name
         output[DATA / f"recipe/{name}.json"] = encode({
             "type": "minecraft:crafting_shaped", "category": "redstone",
-            "pattern": [" C ", "CMC", " R "],
-            "key": {"C": {"item": "minecraft:copper_ingot"}, "M": {"item": "minecraft:" + material},
-                    "R": {"item": "minecraft:redstone"}},
+            "pattern": pattern,
+            "key": {symbol: {"item": item} for symbol, item in ingredients.items()},
             "result": {"id": result, "count": 1},
         })
         output[DATA / f"advancement/recipes/redstone/{name}.json"] = encode({

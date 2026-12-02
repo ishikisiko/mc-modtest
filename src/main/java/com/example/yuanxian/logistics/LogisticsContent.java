@@ -30,8 +30,12 @@ public final class LogisticsContent {
             MENUS.register("logistics_interface", () -> new MenuType<>(LogisticsMenu::new, FeatureFlags.DEFAULT_FLAGS));
     static final DeferredItem<Item> FILTER =
             ITEMS.registerSimpleItem("logistics_filter", new Item.Properties().stacksTo(1));
-    static final DeferredItem<Item> SPEED =
-            ITEMS.registerSimpleItem("logistics_speed", new Item.Properties().stacksTo(1));
+    private static final DeferredItem<LogisticsSpeedItem> SPEED_I =
+            ITEMS.register("logistics_speed", () -> new LogisticsSpeedItem(LogisticsConfig.SPEED_BATCH_I::get));
+    private static final DeferredItem<LogisticsSpeedItem> SPEED_II =
+            ITEMS.register("logistics_speed_2", () -> new LogisticsSpeedItem(LogisticsConfig.SPEED_BATCH_II::get));
+    private static final DeferredItem<LogisticsSpeedItem> SPEED_III =
+            ITEMS.register("logistics_speed_3", () -> new LogisticsSpeedItem(LogisticsConfig.SPEED_BATCH_III::get));
     static final DeferredItem<Item> CAPACITY =
             ITEMS.registerSimpleItem("logistics_capacity", new Item.Properties().stacksTo(1));
 
@@ -70,7 +74,9 @@ public final class LogisticsContent {
             event.accept(PIPE.get());
             event.accept(INTERFACE.get());
             event.accept(FILTER.get());
-            event.accept(SPEED.get());
+            event.accept(SPEED_I.get());
+            event.accept(SPEED_II.get());
+            event.accept(SPEED_III.get());
             event.accept(CAPACITY.get());
         }
     }
