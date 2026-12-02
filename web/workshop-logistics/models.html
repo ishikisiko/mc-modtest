@@ -65,7 +65,7 @@ option {background:Canvas;color:CanvasText}
 </head>
 <body><main id="model-book">
   <header>
-    <div class="title"><h1>物流部件三维图册</h1><span class="label">源仙外观草案</span></div>
+    <div class="title"><h1>物流部件三维图册</h1><span class="label">第二版外观稿</span></div>
     <p class="sub">拖动查看接面、材质和装配细节。地面网格每格对应一个方块。</p>
   </header>
   <nav class="families" aria-label="部件类别">
@@ -101,25 +101,26 @@ option {background:Canvas;color:CanvasText}
 <script id="model-geometry">
 "use strict";
 const materials = {
-  copper:["#996747","#b87a4f","#cc8957","#774d39","#d5a373"],
-  trim:["#bc965f","#c9a670","#dbb677","#816244","#e1c58e"],
-  darkCu:["#60453e","#765444","#845d49","#4b3836","#9c7050"],
-  patina:["#476c63","#5b8171","#709687","#35574f","#8fa48c"],
-  ink:["#3f4e51","#4a5b5d","#59696a","#303d41","#6c7574"],
-  inset:["#202e2c","#2c3832","#37423b","#172322","#475149"],
-  stone:["#526463","#5f7471","#6d807c","#455858","#85918b"],
-  darkStone:["#374b50","#455b60","#53686b","#2c3f47","#64757b"],
-  jade:["#438876","#579f8a","#77b7a0","#347164","#9ad0ad"],
-  paleJade:["#91c3a5","#a6d5b0","#c0e6bf","#68a490","#d9e9bd"],
-  bronze:["#7c684f","#98805d","#ac9363","#64533d","#bd9f70"],
-  wood:["#785b43","#8e6948","#a47e56","#634837","#bc9463"],
-  darkWood:["#523f35","#6b503e","#7d5d46","#3f322c","#927252"],
-  wicker:["#a28255","#b19261","#c4a578","#826443","#d1b181"],
-  leaf:["#67874d","#7b9b58","#9bb66a","#4f7246","#b9c77c"],
-  bud:["#ae8474","#bf9a87","#d0aa97","#94685e","#debba7"],
-  redTag:["#803e32","#a25a43","#b57254","#652c26","#d38b64"],
-  cream:["#c3b389","#d1c098","#e5d2a3","#9a8c6f","#f0dfb4"],
-  floor:["#293d3b","#2b403e","#324744","#263836","#3b4e48"]
+  copper:["#ad6948","#b77550","#bf805a","#93563f","#cc916b"],
+  trim:["#ba925c","#c3a270","#cfb27d","#9c784b","#dfc795"],
+  darkCu:["#674d42","#735547","#805e4c","#574038","#956f56"],
+  patina:["#477369","#528176","#5c8d7d","#355d56","#78a191"],
+  ink:["#3d4c51","#47575b","#506367","#314045","#697b7c"],
+  inset:["#25312f","#2c3936","#354340","#202b29","#445049"],
+  stone:["#89968c","#95a396","#9da99b","#7b897f","#b5beb0"],
+  darkStone:["#55686a","#617576","#6b8180","#495a5d","#81938d"],
+  jade:["#458d74","#559e83","#6cb197","#367a65","#83c3a4"],
+  paleJade:["#89c7aa","#9ed4b5","#aee0bc","#68ab91","#cce9cb"],
+  bronze:["#827055","#8f7d60","#a38e6c","#6e5b47","#baa482"],
+  wood:["#89613e","#9a7248","#a98054","#765234","#b89466"],
+  darkWood:["#543d32","#624638","#6e5040","#47332b","#876448"],
+  lightWood:["#af8a60","#b99165","#c09c70","#957150","#d1ae85"],
+  wicker:["#ae8e5c","#b99b67","#cbab78","#8f6f49","#d9bd8b"],
+  leaf:["#69864f","#789655","#87a662","#547443","#a3b678"],
+  bud:["#b57d6d","#bf8d7c","#cb9c8d","#9d695f","#d6aa9a"],
+  redTag:["#894539","#9a5140","#a65d4b","#70352f","#bb7560"],
+  cream:["#cabb91","#d3c399","#e1cfa3","#ae9f77","#ece0b7"],
+  floor:["#2c3a38","#30403d","#344640","#293633","#3b4c45"]
 };
 const dirs={E:[1,0,0],W:[-1,0,0],U:[0,1,0],D:[0,-1,0],S:[0,0,1],N:[0,0,-1]};
 const opos={E:"W",W:"E",S:"N",N:"S",U:"D",D:"U"};
@@ -155,18 +156,19 @@ function pipe(faces){
   const g=builder();
   for(const dir of Object.keys(dirs)){
     if(faces.includes(dir)){
-      sleeve(g,dir,3,8,2.8,2,"copper",dir!=="D");
-      sleeve(g,dir,4.65,6.15,3.65,2.8,"darkCu");
-      sleeve(g,dir,5,5.7,3.83,3.19,"trim");
-      sleeve(g,dir,7.1,8,3.1,2,"bronze");
+      sleeve(g,dir,2.55,7.3,2.65,1.95,"copper",dir!=="D");
+      sleeve(g,dir,6.66,7.76,3.00,2.55,"darkCu");
+      sleeve(g,dir,7.10,8,3.18,1.95,"trim");
     }else{
-      axisBox(g,dir,2.75,3.22,-3,-3,6,6,"darkCu",dir==="U");
-      axisBox(g,dir,3.2,3.42,-2.37,-2.37,4.74,4.74,"copper",dir==="U");
-      for(const u of [-2.0,1.5])for(const v of [-2.0,1.5])
-        axisBox(g,dir,3.42,3.57,u,v,.48,.48,"trim",dir==="U");
+      axisBox(g,dir,2.53,2.94,-2.96,-2.96,5.92,5.92,"darkCu",dir==="U");
+      axisBox(g,dir,2.94,3.12,-2.62,-2.62,5.24,5.24,"copper",dir==="U");
+      if(dir==="U"){
+        axisBox(g,dir,3.12,3.23,-1.35,-.36,2.7,.72,"darkCu",true);
+        axisBox(g,dir,3.23,3.31,-.86,-.17,1.72,.34,"jade",true);
+      }
     }
   }
-  for(const [x,z] of [[-3,-3],[-3,2.57],[2.57,-3],[2.57,2.57]])g.box(x,-2.75,z,.43,5.5,.43,"bronze");
+  for(const x of [-2.95,2.60])for(const z of [-2.95,2.60])g.box(x,-2.7,z,.35,5.4,.35,"bronze");
   return g.boxes;
 }
 function arrowPixels(g,x,y,z,sign,mat){
@@ -177,36 +179,36 @@ function arrowPixels(g,x,y,z,sign,mat){
 }
 function terminal(take,tail="E"){
   const g=builder(),shell=take?"ink":"patina",frame=take?"trim":"paleJade";
-  sleeve(g,"W",4.5,8,take?4.35:5.4,take?3.35:3.5,frame);
-  sleeve(g,"W",4,6.75,4.75,3.0,take?"bronze":"darkStone");
-  sleeve(g,"W",3.0,4.5,3.7,2.85,"darkCu");
-  sleeve(g,tail,4.28,8,2.85,2,"copper",true);
-  sleeve(g,tail,6.8,8,3.15,2,"trim");
+  sleeve(g,"W",6.45,8,take?4.1:4.76,take?2.75:3.1,frame);
+  sleeve(g,"W",4.54,6.45,take?3.82:4.4,2.55,take?"bronze":"patina");
+  sleeve(g,"W",3.92,4.55,3.48,2.50,"darkCu");
+  sleeve(g,tail,3.87,8,2.65,1.95,"copper",true);
+  sleeve(g,tail,7.12,8,3.17,1.95,"trim");
   for(const face of Object.keys(dirs)){
-    if(face==="W"||face===tail)sleeve(g,face,3.65,4.5,4.45,2.95,"darkCu");
-    else axisBox(g,face,3.86,4.35,-4.35,-4.35,8.7,8.7,shell,face==="U");
+    if(face==="W"||face===tail)sleeve(g,face,3.68,4.05,3.91,2.53,"darkCu");
+    else axisBox(g,face,3.50,3.88,-3.89,-3.89,7.78,7.78,shell,face==="U");
   }
-  for(const x of [-4.13,3.67])g.box(x,-4.1,-4.1,.46,.48,8.2,"bronze");
-  g.box(-3.52,-4.7,-3.5,7.05,.45,7,"darkStone");
-  for(const x of [-3.4,2.9])for(const z of [-4.34,4.16])g.box(x,3.4,z,.55,.52,.19,frame,"body",true);
+  for(const x of [-3.91,3.48])g.box(x,-3.87,-3.88,.43,.45,7.76,"bronze");
+  g.box(-3.2,-4.12,-3.28,6.4,.24,6.56,"darkStone");
+  for(const x of [-3.10,2.65])for(const z of [-3.86,3.64])g.box(x,3.88,z,.44,.13,.23,"trim","body",true);
   // Both sides show the direction of cargo flow.
   const plateStart=g.boxes.length;
-  g.box(-3.25,-2.15,4.36,6.5,4.25,.23,"bronze");
-  g.box(-2.9,-1.8,4.6,5.8,3.55,.14,"inset");
-  arrowPixels(g,0,0,4.75,take?1:-1,take?"cream":"paleJade");
+  g.box(-2.58,-1.53,3.88,5.16,3.06,.17,"darkCu");
+  g.box(-2.37,-1.31,4.05,4.74,2.62,.12,"inset");
+  arrowPixels(g,0,0,4.17,take?1:-1,take?"trim":"paleJade");
   for(const {p:[x,y,z],size:[w,h,d],mat} of g.boxes.slice(plateStart))g.box(x,y,-z-d,w,h,d,mat);
   if(tail==="S")g.boxes.splice(plateStart,(g.boxes.length-plateStart)/2);
   if(take){
-    for(const z of [-4.2,2.4])g.box(-7.95,-4.3,z,3,1.38,1.8,"darkCu");
-    g.box(-2.2,4.33,-1.7,4.2,.65,3.4,"darkCu","body",true);
-    g.box(-1.6,4.97,-1.22,3.0,.58,2.44,"trim","body",true);
+    for(const z of [-3.88,2.95])g.box(-7.92,-4.42,z,2.04,.87,.93,"bronze");
+    g.box(-1.69,3.88,-1.25,3.38,.37,2.5,"darkCu","body",true);
+    g.box(-1.10,4.25,-.63,2.20,.33,1.26,"trim","body",true);
     // Opposing check plates are visible through the sectioned top.
     g.box(-1.2,-2.93,-2.7,.62,2.1,5.4,"bronze");
     g.box(.9,-2.93,-2.7,.62,1.4,5.4,"bronze");
   }else{
-    g.box(-2.5,4.33,-2.85,5,.46,5.7,"ink","body",true);
-    g.box(-1.83,4.78,-2.3,3.66,.51,4.6,"trim","body",true);
-    g.box(-1.2,5.28,-.42,2.4,.72,.84,"darkCu","body",true);
+    g.box(-2.18,3.88,-2.35,4.36,.31,4.7,"ink","body",true);
+    g.box(-1.58,4.19,-1.8,3.16,.27,3.6,"trim","body",true);
+    g.box(-1.22,4.46,-.33,2.44,.36,.66,"darkCu","body",true);
     // Separate square ribs leave visible gaps in the sample filter cassette.
     for(let z=-2.4;z<=2.5;z+=1.2)g.box(-.8,-2.95,z,.56,2.35,.45,"bronze");
   }
@@ -225,71 +227,80 @@ function lineup(){
   return g.boxes;
 }
 function slabFoundation(g,base){
-  g.box(-8,0,-8,16,1.8,16,"darkStone");
-  g.box(-7.8,1.8,-7.8,15.6,8.35,15.6,base);
-  g.box(-7.25,10.15,-7.25,14.5,.68,14.5,"bronze");
-  g.box(-7.52,10.83,-7.52,15.04,.85,15.04,"stone");
-  for(const x of [-7.0,5.9])for(const z of [-7.0,5.9]){
-    g.box(x,9.55,z,1.1,2.5,1.1,"trim");
-  }
+  g.box(-8,0,-8,16,1.20,16,"darkStone");
+  g.box(-7.51,1.2,-7.51,15.02,1.15,15.02,"darkStone");
+  g.box(-7.7,2.35,-7.7,15.4,5.98,15.4,base);
+  g.box(-7.85,8.33,-7.85,15.70,.45,15.70,"stone");
+  g.box(-7.45,8.78,-7.45,14.9,.37,14.9,"stone");
+}
+function jadeGroove(g,x,z,w,d,y=9.15){
+  g.box(x-.11,y,z-.11,w+.22,.12,d+.22,"darkStone");
+  g.box(x,y+.12,z,w,.065,d,"jade");
+}
+function crownStand(g){
+  const levels=[
+    [4.40,9.15,.56,"darkStone"],[4.15,9.71,.71,"jade"],
+    [3.51,10.42,.65,"darkStone"],[3.15,11.07,4.12,"stone"],
+    [3.46,15.19,.41,"trim"],[2.97,15.60,.40,"darkStone"]
+  ];
+  for(const [r,y,h,mat] of levels)g.box(-r,y,-r,2*r,h,2*r,mat);
 }
 function arrayPart(kind,receiving=false){
   const g=builder();
   if(kind==="foot"){
-    slabFoundation(g,"darkStone");
-    g.box(-4.8,11.68,-4.8,9.6,1,9.6,"darkStone");
-    g.box(-3.5,12.68,-3.5,7,.92,7,"bronze");
-    g.box(-2.3,13.6,-2.3,4.6,2.4,4.6,"jade");
+    slabFoundation(g,"stone");
+    crownStand(g);
+    for(const [x,z] of [[-5.9,-5.9],[-5.9,5.27],[5.27,-5.9],[5.27,5.27]])
+      g.box(x,9.15,z,.63,.16,.63,"trim");
   }else if(kind==="ring"){
     slabFoundation(g,"stone");
-    g.box(-7.65,11.68,-.85,15.3,.18,1.7,"inset");
-    g.box(-7.65,11.86,-.26,15.3,.15,.52,"jade");
-    for(const x of [-5.1,-1.4,2.4])g.box(x,11.8,-2.05,1.35,.47,4.1,"bronze");
-    for(const z of [-5.1,4.0])g.box(-5.9,11.68,z,11.8,.38,1.1,"copper");
+    jadeGroove(g,-7.42,-.34,14.84,.68);
+    for(const side of [-1,1]){
+      jadeGroove(g,-4.80,side<0?-4.12:2.74,.54,1.38);
+      jadeGroove(g,-4.80,side<0?-4.12:3.59,9.60,.53);
+      jadeGroove(g,4.25,side<0?-4.12:2.74,.54,1.38);
+    }
+    for(const x of [-6.41,5.69])g.box(x,9.33,-.70,.72,.18,1.4,"trim");
   }else if(kind==="core"){
-    slabFoundation(g,"darkStone");
-    g.box(-6.45,11.68,-6.45,12.9,.68,12.9,"bronze");
-    g.box(-5.55,12.36,-5.55,11.1,.7,11.1,"darkStone");
-    g.box(-3.9,13.06,-3.9,7.8,1.1,7.8,"jade");
-    g.box(-2.9,14.16,-2.9,5.8,1.84,5.8,"paleJade");
-    for(const [x,z,w,d] of [[-7.5,-.55,3.8,1.1],[3.7,-.55,3.8,1.1],[-.55,-7.5,1.1,3.8],[-.55,3.7,1.1,3.8]])
-      g.box(x,11.68,z,w,.29,d,"jade");
+    slabFoundation(g,"stone");
+    for(const [x,z,w,d] of [[-7.42,-.34,3.0,.68],[4.42,-.34,3.0,.68],[-.34,-7.42,.68,3.0],[-.34,4.42,.68,3.0]])
+      jadeGroove(g,x,z,w,d);
+    crownStand(g);
   }else if(kind==="port"){
-    g.box(-8,0,-8,16,1.75,16,"darkStone");
-    g.box(-7.8,1.75,-7.6,15.6,1.70,15.6,"stone");
-    for(const x of [-7.8,4.35])g.box(x,3.45,-7.4,3.45,8.75,14.9,"darkStone");
-    g.box(-4.35,3.45,-7.25,8.7,7,2.7,"inset");
-    g.box(-4.35,3.45,-4.55,8.7,.53,12.55,"bronze");
-    g.box(-7.8,10.45,-7.4,15.6,1.8,14.9,"stone");
-    g.box(-7.5,12.25,-7.15,15,.68,14.3,"bronze");
-    sleeve(g,"S",7.25,8,4.55,3.55,"trim");
-    // Center the cargo opening at the same half-block elevation as the pipe.
+    g.box(-8,0,-8,16,1.2,16,"darkStone");
+    g.box(-7.7,1.2,-7.6,15.4,2.32,15.4,"stone");
+    for(const x of [-7.70,3.5])g.box(x,3.52,-7.55,4.2,7.65,15.36,"stone");
+    g.box(-3.5,3.52,-7.55,7,7.42,1.60,"darkStone");
+    g.box(-3.48,3.52,-5.94,6.96,.85,13.72,"darkStone");
+    g.box(-7.72,11.17,-7.53,15.44,.72,15.06,"darkStone");
+    g.box(-7.39,11.89,-7.32,14.78,.57,14.68,"stone");
+    sleeve(g,"S",7.29,8,4.16,3.12,"bronze");
     for(const b of g.boxes.slice(-4))b.p[1]+=8;
-    for(const x of [-5.95,5.05])g.box(x,5.0,7.49,.83,4.3,.33,"jade");
-    g.box(-3.25,12.93,1.7,6.5,.42,3.45,"inset");
+    for(const x of [-5.16,4.46])g.box(x,6.45,7.81,.7,3.1,.12,"jade");
+    g.box(-2.13,12.46,1.7,4.26,.16,3.45,"inset");
     const sign=receiving?1:-1, color=receiving?"paleJade":"cream";
     for(let i=-2;i<=2;i++){
       const z=3.43+sign*(.72-Math.abs(i)*.43);
-      g.box(i*.54-.30,13.36,z-.27,.60,.16,.55,color);
+      g.box(i*.5-.27,12.62,z-.24,.54,.10,.49,color);
     }
-    g.box(-.26,13.36,sign>0?2.13:3.44,.52,.16,1.28,color);
+    g.box(-.26,12.62,sign>0?2.13:3.44,.52,.10,1.28,color);
   }else if(kind==="post"){
-    g.box(-4.2,0,-4.2,8.4,1.55,8.4,"darkStone");
-    g.box(-3.15,1.55,-3.15,6.3,1.4,6.3,"bronze");
-    g.box(-2.75,2.95,-2.75,5.5,8.85,5.5,"darkStone");
-    for(const z of [-2.91,2.73])g.box(-.76,4,z,1.52,6.55,.18,"jade");
-    for(const x of [-2.91,2.73])g.box(x,4,-.76,.18,6.55,1.52,"jade");
-    g.box(-3.85,11.8,-3.85,7.7,1.4,7.7,"trim");
-    g.box(-3.25,13.2,-3.25,6.5,1.55,6.5,"jade");
-    g.box(-2.3,14.75,-2.3,4.6,1.08,4.6,"paleJade");
+    g.box(-2.94,0,-2.94,5.88,.82,5.88,"darkStone");
+    g.box(-2.32,.82,-2.32,4.64,7.25,4.64,"darkStone");
+    for(const z of [-2.46,2.32])g.box(-.45,1.50,z,.90,5.73,.14,"jade");
+    for(const x of [-2.46,2.32])g.box(x,1.50,-.45,.14,5.73,.90,"jade");
+    g.box(-3.22,8.07,-3.22,6.44,.84,6.44,"bronze");
+    g.box(-2.79,8.91,-2.79,5.58,1.96,5.58,"jade");
+    g.box(-2.22,10.87,-2.22,4.44,.77,4.44,"paleJade");
   }else{
-    g.box(-4.4,0,-4.4,8.8,1.28,8.8,"bronze");
-    g.box(-3.4,1.28,-3.4,6.8,1.08,6.8,"darkStone");
-    g.box(-3.95,2.36,-3.2,7.9,3.1,6.4,"jade");
-    g.box(-3.3,5.46,-2.65,6.6,3.12,5.3,"paleJade");
-    g.box(-2.28,8.58,-2.1,4.56,2.1,4.2,"jade");
-    g.box(-1.45,10.68,-1.45,2.9,1.36,2.9,"paleJade");
-    for(const x of [-3.96,3.78])g.box(x,3.15,-2.15,.18,4.2,4.3,"trim");
+    g.box(-3.91,0,-3.91,7.82,.62,7.82,"bronze");
+    g.box(-3.45,.62,-3.45,6.9,1.07,6.9,"darkStone");
+    g.box(-3.17,1.69,-2.78,6.34,2.4,5.56,"jade");
+    g.box(-3.59,4.09,-2.91,7.18,4.02,5.82,"paleJade");
+    g.box(-2.85,8.11,-2.42,5.7,2.34,4.84,"paleJade");
+    g.box(-2.12,10.45,-1.88,4.24,2.09,3.76,"paleJade");
+    g.box(-1.19,12.54,-1.10,2.38,1.19,2.20,"paleJade");
+    for(const x of [-3.76,3.20])g.box(x,1.69,-1.35,.56,3.53,2.7,"trim");
   }
   return g.boxes;
 }
@@ -307,48 +318,63 @@ function wholeArray(receiving){
 function golem(loaded){
   const g=builder();
   for(const x of [-3.84,.19]){
-    g.box(x,0,-2.35,3.65,3.05,4.90,"darkCu");
-    g.box(x+.18,3.05,-1.8,3.29,8.40,3.72,"wood");
-    g.box(x-.07,2.75,-1.95,3.79,1.12,4.15,"bronze");
-    g.box(x-.04,7.20,-2.06,3.73,1.36,4.33,"darkCu");
-    g.box(x+.32,7.43,2.29,2.98,.78,.18,"trim");
-    g.box(x+.31,.52,2.56,3.03,.45,.13,"ink");
+    g.box(x-.07,0,-2.22,3.79,.65,4.8,"ink");
+    g.box(x, .65,-2.10,3.65,2.40,4.57,"darkWood");
+    g.box(x+.17,3.05,-1.81,3.31,8.48,3.78,"wood");
+    g.box(x+.15,2.82,2.46,3.35,.57,.16,"bronze");
+    g.box(x+.30,4.15,1.96,3.04,3.01,.34,"darkWood");
+    g.box(x+.55,4.35,2.29,2.56,2.60,.22,"lightWood");
+    g.box(x+.81,7.31,1.98,2.05,1.48,.28,"bronze");
   }
   g.box(-4,11.45,-2.28,8,11.72,4.58,"darkWood");
-  g.box(-3.88,13.52,2.30,7.76,8.74,.78,"wood");
-  g.box(-4.17,11.8,-2.45,8.34,1.49,5.67,"bronze");
-  g.box(-3.35,21.77,2.62,6.7,.74,.65,"trim");
-  for(const x of [-2.86,2.27])g.box(x,13.37,3.09,.59,8.22,.14,"darkCu");
-  g.box(-1.49,16.01,3.13,2.98,3.79,.49,"bronze");
-  g.box(-1.07,16.42,3.63,2.14,2.97,.17,"jade");
-  g.box(-.16,16.96,3.81,.33,1.85,.13,"paleJade");
-  g.box(-.76,17.84,3.81,1.53,.35,.13,"paleJade");
+  g.box(-3.78,13.43,2.30,7.56,8.54,.58,"lightWood");
+  g.box(-4.06,12.03,-2.45,8.12,1.08,5.52,"redTag");
+  g.box(-1.33,11.94,3.07,2.66,1.22,.32,"trim");
+  g.box(-1.00,12.18,3.39,2.00,.70,.10,"ink");
+  for(const x of [-2.90,2.26]){
+    g.box(x,13.10,2.88,.64,9.05,.17,"redTag");
+    g.box(x,22.15,-2.34,.64,.22,5.39,"redTag");
+    g.box(x,14.67,-2.53,.64,7.48,.25,"redTag");
+  }
+  g.box(-1.36,16.44,2.94,2.72,3.52,.39,"bronze");
+  g.box(-1.03,16.77,3.33,2.06,2.86,.16,"ink");
+  g.box(-.80,17.09,3.49,1.60,2.14,.21,"jade");
+  g.box(-.18,17.51,3.70,.36,1.29,.12,"paleJade");
+  g.box(-.61,17.97,3.70,1.22,.36,.12,"paleJade");
   for(const x of [-7.0,4.02]){
-    g.box(x,12.12,-2.05,2.98,9.43,4.09,"wood");
-    g.box(x-.12,20.25,-2.23,3.22,2.31,4.48,"bronze");
-    g.box(x-.15,12.37,-2.2,3.28,1.11,4.42,"ink");
-    g.box(x-.12,16.3,-2.14,3.22,.92,4.3,"darkCu");
-    g.box(x+.36,20.63,2.26,2.22,.82,.24,"jade");
+    g.box(x,12.23,-1.92,2.98,9.42,3.9,"wood");
+    g.box(x-.10,20.10,-2.16,3.18,1.56,4.33,"redTag");
+    g.box(x+.10,21.66,-1.98,2.78,.65,3.98,"redTag");
+    g.box(x+.10,19.82,1.97,2.78,.29,.27,"trim");
+    g.box(x-.08,12.26,-2.03,3.14,.84,4.15,"darkWood");
+    g.box(x+.59,15.91,1.98,1.81,1.16,.22,"ink");
+    g.box(x+.96,16.04,2.20,1.06,.85,.23,"trim");
   }
-  g.box(-1.72,22.78,-1.68,3.44,.98,3.58,"ink");
-  g.box(-4,23.5,-3.75,8,7.17,7.49,"wood");
-  g.box(-4.21,28.85,-3.92,8.42,1.88,7.86,"bronze");
-  g.box(-3.62,30.73,-3.38,7.24,.81,6.76,"darkWood");
-  g.box(-2.15,31.54,-1.47,4.3,.34,2.94,"trim");
-  g.box(-3.6,25.46,3.74,7.2,2.8,.40,"darkCu");
-  g.box(-3.08,25.87,4.14,6.16,1.91,.22,"inset");
-  for(const x of [-2.44,.99]){
-    g.box(x,26.24,4.36,1.45,1.0,.18,"jade");
-    g.box(x+.14,26.41,4.54,.80,.55,.14,"paleJade");
+  g.box(-1.72,22.78,-1.68,3.44,.94,3.58,"darkCu");
+  g.box(-3.90,23.6,-3.68,7.8,7.20,7.37,"wood");
+  g.box(-3.43,24.37,3.69,6.86,5.08,.36,"lightWood");
+  g.box(-4.07,29.29,-3.89,8.14,.39,7.91,"trim");
+  g.box(-3.97,29.68,-3.93,7.94,1.18,7.95,"darkWood");
+  g.box(-3.46,30.86,-3.50,6.92,.65,7.0,"redTag");
+  g.box(-.92,31.51,-1.04,1.84,.25,2.08,"trim");
+  for(const x of [-2.42,.75]){
+    g.box(x,26.43,4.05,1.67,1.15,.16,"inset");
+    g.box(x+.27,26.64,4.21,1.22,.66,.14,"jade");
+    g.box(x+.45,26.83,4.35,.54,.34,.13,"paleJade");
   }
-  g.box(-.63,24.71,4.04,1.26,2.14,.48,"bronze");
+  g.box(-.73,25.09,4.05,1.46,.32,.13,"darkWood");
+  g.box(-.46,27.88,4.02,.92,.71,.22,"bronze");
+  g.box(-.26,28.03,4.24,.52,.41,.10,"jade");
   // Woven panels have a separate rim and an open top for the load.
   g.box(-3.67,12.65,-6.9,7.34,1.12,4.66,"darkWood");
   g.box(-3.64,13.77,-6.9,7.28,6,.75,"wicker");
   g.box(-3.64,13.77,-6.15,.8,6,3.79,"wicker");
   g.box(2.84,13.77,-6.15,.8,6,3.79,"wicker");
-  for(const y of [14.25,15.75,17.27,18.78])g.box(-3.55,y,-7.03,7.10,.43,.15,"darkWood");
-  for(const x of [-3,-1.5,0,1.5,3])g.box(x,13.80,-7.08,.25,5.94,.20,"bronze");
+  for(let row=0;row<5;row++)for(let reed=0;reed<5;reed++){
+    const x=-3.45+reed*1.38;
+    g.box(x,14.15+row*1.05,(row+reed)%2?-7.07:-7.03,1.35,.45,.16,(row+reed)%2?"wood":"wicker");
+  }
+  for(const x of [-2.73,2.04])g.box(x,13.81,-7.15,.69,5.98,.19,"redTag");
   g.box(-3.85,19.77,-7.15,7.70,.76,1.0,"trim");
   for(const x of [-3.85,2.88])g.box(x,19.77,-6.15,.97,.76,4.02,"bronze");
   if(loaded){
@@ -388,7 +414,7 @@ const groups = {
   const single="1 × 1 × 1 格";
   const specs={
     trial:["管件试装","5 × 3 × 2 格 · 装配样例","管线","左侧抽取，右侧投入。中间三通另接一根向上的支管。","接缝","每段沿方块中心布置。管口伸至格面，靠相邻面的铜箍扣合。"],
-    straight:["物品铜管 · 直管",single,"开口","两端对开，沿一条方块轴穿过整格。","材质","赤铜管身配深色接缝和窄黄铜压箍，口缘保留内壁厚度。"],
+    straight:["物品铜管 · 直管",single,"开口","两端对开，沿一条方块轴穿过整格。","材质","赤铜管身保留大块平面，窄箍贴在管口。氧化色集中在接缝。"],
     elbow:["物品铜管 · 弯管",single,"开口","接通相邻的两个面。内孔在方形管心内转向。","形体","弯角用整块方形铜壳包住，闲置面封口。"],
     tee:["物品铜管 · 三通",single,"开口","两端走主管，第三个面连接支管。","形体","三处管口都从壳体伸到方块边界，六面接管都沿同一中心线。"],
     riser:["物品铜管 · 竖接",single,"开口","上下两面贯通。与水平管相接时用弯管换向。","形体","把直管转为竖放，上下依旧用同样的箍圈。"],
@@ -398,14 +424,14 @@ const groups = {
     "feed-elbow":["投入弯接头",single,"接面","宽法兰与窄铜口分处相邻面，内部在这格内转弯。","施工","给高炉顶面送料时，将宽法兰朝下，窄口接旁边的水平铜管。"],
     send:["空间法阵 · 发阵","3 × 2 × 3 格 · 14 件","底层","九格铺阵台。货物接口朝西，外侧贴投入接头，物品沿本地铜管托运。","上层","四角各一根定向阵柱，中央定向晶坐在阵枢上，其余四格留空。"],
     receive:["空间法阵 · 收阵","3 × 2 × 3 格 · 14 件","底层","货物接口在南侧，外侧贴抽取接头，收来的物品由本地铜管取走。","上层","外形与发阵共用一套阵台。点击显示菜单可查看两个层面。"],
-    foot:["阵柱基座",single,"摆位","底层四角各一块，上面的玉槽承托定向阵柱。","材质","玄青石主体，上缘嵌铜，四角留出固定耳。"],
+    foot:["阵柱基座",single,"摆位","底层四角各一块，抬高的石榫承托定向阵柱。","材质","青灰石阶沿阵盘铺开，台边留少量铜钉。"],
     ring:["阵纹基石",single,"摆位","占底层边中格。按位置旋转，让凹槽对准中央阵枢。","材质","浅青石面刻方槽，槽内嵌入玉条，铜扣固定两侧。"],
     core:["空间阵枢",single,"摆位","占底层正中一格。顶部铜框和玉座共同承托定向晶。","材质","四边的短玉条与阵纹朝向对齐，正中保留方形底座。"],
     port:["货物接口",single,"设备面","金属宽口位于方块侧面中心。发阵朝西，收阵朝南。","形体","凹入的货腔和宽口与外侧接头相合。顶盖的小箭头标出货物流向。"],
     post:["定向阵柱",single,"摆位","上层四角各一根，落在阵柱基座上。","材质","竖向玉条嵌在完整石柱上，顶部加铜箍和玉帽。"],
     focus:["定向晶",single,"摆位","上层中央一块，装在空间阵枢正上方。","材质","晶体靠连续的阶梯形硬边收尖，两侧铜卡件固定在石座上。"],
-    golem:["机关傀儡 · 空篓","高约 1.99 格 · 预留 1 × 2 格净空","正面","方头、完整木胸板和铜肩箍。前胸玉牌作为差事牌的安装座。","背面","背篓有铜包边和方形开口，背带绕过胸板。"],
-    loaded:["机关傀儡 · 装药","高约 1.99 格 · 预留 1 × 2 格净空","背篓","从背面能看清药材、开口和编织外壁。药材只在背篓开口上露出一截。","体型","沿用方头和分开的四肢。铜箍与绑带贴着整体外壳，脚底有可辨认的深色护靴。"]
+    golem:["机关傀儡 · 空篓","高约 1.99 格 · 预留 1 × 2 格净空","正面","浅木脸面嵌两枚玉眼，朱漆集中在帽檐、肩甲和背带。木胸板中央安装差事牌。","背面","背篓用横向交错的竹条编成，篓口加铜包边，朱色背带绕过胸板。"],
+    loaded:["机关傀儡 · 装药","高约 1.99 格 · 预留 1 × 2 格净空","背篓","从斜后方能看清开口、编织外壁和露出的一截药材。","体型","保留方头、完整躯干和分开的四肢。铜件集中在肘、膝和篓口。"]
   };
   const scenes=new Map(Object.values(groups).flat().map(([id,name,factory])=>[id,{id,name,cubes:factory(),spec:specs[id]}]));
   const angleModes={iso:[.77,.55],front:[0,.02],rear:[Math.PI,.13],top:[0,Math.PI/2-.0001]};
@@ -421,13 +447,32 @@ const groups = {
     const ctx=sheet.getContext("2d");
     Object.entries(materials).forEach(([name,palette],i)=>{
       const col=(i%8)*16,row=Math.floor(i/8)*16;
-      const wood=/wood|wicker/i.test(name),metal=["copper","trim","darkCu","patina","bronze"].includes(name);
+      const wood=/wood/i.test(name),metal=["copper","trim","darkCu","patina","bronze"].includes(name);
+      const gem=name==="jade"||name==="paleJade";
+      const roughness=metal?(name==="trim"?.29:.40):gem?.33:name==="redTag"?.46:wood?.67:.76;
+      const metalness=metal?(name==="patina"?.45:.68):0;
       for(let y=0;y<16;y++)for(let x=0;x<16;x++){
-        const n=rand(x,y,i),grain=wood?rand(x,Math.floor(y/5),i):rand(Math.floor(x/3),Math.floor(y/2),i);
-        const choice=wood&&((name==="wicker"&&y%3===2)||grain<.22)?3:
-          n<.08||grain<.12?3:n>.969?4:n>.77?2:n>.44?1:0;
-        ctx.fillStyle=metal&&grain<.075&&n>.24&&name==="copper"?"#658171":palette[choice];
+        const n=rand(x,y,i);
+        const cluster=rand(Math.floor(x/4),Math.floor(y/4),i);
+        let choice=cluster>.83?2:cluster>.46?1:0;
+        if(wood){
+          const grain=rand(x+Math.floor(y/9),Math.floor(y/6),i);
+          choice=grain<.13?3:grain>.86?2:grain>.40?1:0;
+        }else if(name==="wicker"){
+          choice=y%4===3?3:(x+2*Math.floor(y/4))%5===0?2:1;
+        }else if(metal){
+          choice=y%16===12&&n>.38?3:y%16===4&&n>.45?2:choice;
+        }else if(gem){
+          choice=cluster>.76?2:cluster>.35?1:0;
+        }
+        if(n>.989)choice=2;
+        const oxide=name==="copper"&&cluster<.16&&((y===1&&x%4<2)||(y===2&&x%4===0));
+        ctx.fillStyle=oxide?"#667e69":palette[choice];
         ctx.fillRect(col+x,row+y,1,1);
+        const rough=Math.round(255*Math.min(1,roughness+(oxide?.23:choice===3?.07:0)));
+        const relief=[126,141,152,101,165][choice];
+        ctx.fillStyle="rgb("+rough+","+Math.round(255*metalness)+","+relief+")";
+        ctx.fillRect(col+x,row+y+64,1,1);
       }
     });
     return sheet;
@@ -437,7 +482,8 @@ const groups = {
     attribute vec3 normal;
     attribute vec2 uv;
     attribute float material;
-    uniform vec3 right,up,eye,origin;
+    uniform vec3 right,up,origin;
+    uniform mediump vec3 eye;
     uniform vec2 zoom;
     uniform float lift;
     varying vec3 worldPos,n;
@@ -452,6 +498,7 @@ const groups = {
     precision mediump float;
     uniform sampler2D palette;
     uniform vec4 footprint;
+    uniform vec3 eye;
     varying vec3 worldPos,n;
     varying vec2 tex;
     varying float mat;
@@ -466,13 +513,25 @@ const groups = {
         vec2 edge=max(abs(worldPos.xz-footprint.xy)-footprint.zw*.71,vec2(0.0));
         float shadow=1.0-smoothstep(0.0,8.0,length(edge));
         float fade=smoothstep(27.0,135.0,length(worldPos.xz));
-        rgb=mix(rgb,vec3(.165,.231,.225),.76);
-        rgb=mix(rgb,vec3(.315,.360,.314),grid*.69);
-        rgb=mix(rgb*(1.0-shadow*.37),vec3(.119,.180,.192),fade*.85);
+        float pool=1.0-smoothstep(25.0,115.0,length(worldPos.xz-footprint.xy));
+        rgb=mix(rgb,vec3(.123,.175,.174),.88)+vec3(.045,.045,.034)*pool;
+        rgb=mix(rgb,vec3(.255,.296,.270),grid*.45);
+        rgb=mix(rgb*(1.0-shadow*.43),vec3(.092,.135,.142),fade*.8);
       }else{
-        vec3 key=normalize(vec3(-.42,.82,.56)), fill=normalize(vec3(.61,.19,-.42));
-        float light=.61+.50*max(dot(n,key),0.0)+.17*max(dot(n,fill),0.0);
-        rgb=rgb*light;
+        vec2 materialTile=tile+vec2(0.0,4.0);
+        vec3 surface=texture2D(palette,(materialTile+pixel)/8.0).rgb;
+        vec2 neighborX=fract(pixel+vec2(.0625,0.0)),neighborY=fract(pixel+vec2(0.0,.0625));
+        float hx=texture2D(palette,(materialTile+neighborX)/8.0).b-surface.b;
+        float hy=texture2D(palette,(materialTile+neighborY)/8.0).b-surface.b;
+        vec3 tangent=abs(n.x)>.5?vec3(0.0,0.0,1.0):vec3(1.0,0.0,0.0);
+        vec3 bitangent=abs(n.y)>.5?vec3(0.0,0.0,1.0):vec3(0.0,1.0,0.0);
+        vec3 normal=normalize(n-.13*hx*tangent-.13*hy*bitangent);
+        vec3 key=normalize(vec3(-.39,.79,.53)),fill=normalize(vec3(.62,.41,-.42));
+        float diffuse=max(dot(normal,key),0.0), bounced=max(dot(normal,fill),0.0);
+        float gloss=pow(max(dot(normal,normalize(key+eye)),0.0),mix(48.0,5.0,surface.r));
+        vec3 reflected=mix(vec3(.09),rgb*.34,surface.g);
+        rgb=rgb*(vec3(.58,.61,.62)+diffuse*vec3(.53,.48,.41)+bounced*vec3(.12,.18,.19))
+          +reflected*gloss*(1.0-surface.r)*.75;
       }
       gl_FragColor=vec4(rgb,1.0);
     }`;
@@ -567,7 +626,12 @@ const groups = {
   const canvas=$("view"),thumbCanvas=document.createElement("canvas");
   let drawMain,drawThumb;
   try{drawMain=renderer(canvas);drawThumb=renderer(thumbCanvas);}
-  catch(error){$("graphics-error").hidden=false;canvas.hidden=true;console.warn(error.message);}
+  catch(error){
+    $("graphics-error").hidden=false;
+    canvas.hidden=true;
+    document.querySelector(".corner-copy").hidden=true;
+    console.warn(error.message);
+  }
   let group="pipes",selected=scenes.get("trial"),layer="full",section=false,mode="iso",yaw=.77,pitch=.55,zoom=1,frame=0;
   function observe(){
     frame=0;if(!drawMain)return;
@@ -578,7 +642,8 @@ const groups = {
   const angleBase=id=>id==="send"||id.startsWith("take")||id.startsWith("feed")?-Math.PI/2:0;
   function angle(name){
     mode=name;[yaw,pitch]=angleModes[name];
-    if(name==="iso"&&selected.id==="trial")yaw=.45;
+    if(name==="iso"&&selected.id==="trial")yaw=.41;
+    if(name==="rear"&&selected.id==="loaded"){yaw-=.33;pitch=.26;}
     yaw+=angleBase(selected.id);queue();
     buttons("[data-angle]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.angle===mode)));
   }
