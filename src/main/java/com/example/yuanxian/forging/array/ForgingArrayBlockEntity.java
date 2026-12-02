@@ -210,7 +210,9 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     @Override public Component getDisplayName(){return Component.literal("玄枢炼器鼎");}
     @Override public AbstractContainerMenu createMenu(int id,Inventory inventory,Player player){return new ForgingArrayMenu(id,inventory,this,data);}
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries){
-        super.saveAdditional(tag,registries);ContainerHelper.saveAllItems(tag,items,registries);tag.putInt("Version",2);
+        super.saveAdditional(tag,registries);
+        golemFurnace.save(tag, registries);
+        ContainerHelper.saveAllItems(tag,items,registries);tag.putInt("Version",2);
         tag.putInt("Trait",trait);tag.putInt("Quality",quality);tag.putInt("Progress",progress);tag.putInt("Duration",duration);
         tag.putInt("Pulses",pulses);if(!frozenFire.isEmpty())tag.put("FrozenFire",frozenFire.save(registries));
         tag.putBoolean("InvalidBatch",invalidBatch);if(authorizer!=null)tag.putUUID("Authorizer",authorizer);
@@ -218,7 +220,9 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         var escrow=new ListTag();for(var stack:reserved)if(!stack.isEmpty())escrow.add(stack.save(registries));tag.put("Reserved",escrow);
     }
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries){
-        super.loadAdditional(tag,registries);items=NonNullList.withSize(4,ItemStack.EMPTY);ContainerHelper.loadAllItems(tag,items,registries);
+        super.loadAdditional(tag,registries);
+        golemFurnace.load(tag, registries);
+        items=NonNullList.withSize(4,ItemStack.EMPTY);ContainerHelper.loadAllItems(tag,items,registries);
         trait=Math.max(0,Math.min(ForgeMark.TRAITS.size()-1,tag.getInt("Trait")));quality=tag.getInt("Quality");
         progress=tag.getInt("Progress");duration=tag.getInt("Duration");authorizer=tag.hasUUID("Authorizer")?tag.getUUID("Authorizer"):null;
         frozen=ItemStack.parseOptional(registries,tag.getCompound("Frozen"));snapshot=ItemStack.parseOptional(registries,tag.getCompound("Snapshot"));
