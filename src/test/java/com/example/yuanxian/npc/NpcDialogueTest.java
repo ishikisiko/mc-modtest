@@ -2,6 +2,7 @@ package com.example.yuanxian.npc;
 
 import static org.junit.jupiter.api.Assertions.*;
 import com.example.yuanxian.story.StorySessions;
+import com.example.yuanxian.sim.life.LifeResidentView;
 import com.example.yuanxian.story.net.StoryDialoguePayload;
 import com.example.yuanxian.story.net.StoryIntentPayload;
 import com.example.yuanxian.portrait.PortraitAssign;
@@ -16,12 +17,17 @@ import org.junit.jupiter.api.Test;
 class NpcDialogueTest {
     @Test void headlessPagesResolveChineseLabelsWithoutTheServersLocale() {
         assertEquals("炼气",NpcDialogueText.of(com.example.yuanxian.sim.runtime.WorldSimText.realm("qi_refining")));
-        assertEquals("采药",NpcDialogueText.of(com.example.yuanxian.sim.runtime.life.NpcLifeInteraction.activityText("gather")));
+        assertEquals("采药",NpcDialogueText.of(com.example.yuanxian.sim.runtime.life.NpcLifeInteraction.activityText(activity("gather", "gather_herbs"))));
         assertEquals("正在赶路",NpcDialogueText.of(net.minecraft.network.chat.Component.translatable("message.yuanxian.life.phase.moving")));
         assertEquals("近况未明",NpcDialogueText.of(net.minecraft.network.chat.Component.translatable("world_sim.realm.unknown")));
-        assertEquals("炼制丹药",NpcDialogueText.of(com.example.yuanxian.sim.runtime.life.NpcLifeInteraction.activityText("brew")));
-        assertTrue(NpcDialogueText.of(com.example.yuanxian.sim.runtime.life.NpcLifeInteraction.reasonText("brew_pills")).contains("丹方"));
+        assertEquals("炼制丹药",NpcDialogueText.of(com.example.yuanxian.sim.runtime.life.NpcLifeInteraction.activityText(activity("brew", "brew_pills"))));
+        assertTrue(NpcDialogueText.of(com.example.yuanxian.sim.runtime.life.NpcLifeInteraction.reasonText(activity("brew", "brew_pills"))).contains("丹方"));
     }
+    private static LifeResidentView activity(String activity, String reason) {
+        return new LifeResidentView(1, "town", "alchemist", "home", "shop", "moving", activity, "shop",
+                0, 0, false, 0, 64, 0, 0, 1, 0, reason, 0, 0, 0, 0, false);
+    }
+
     private static List<String> ids(List<StoryDialoguePayload.Option> options) { return options.stream().map(StoryDialoguePayload.Option::id).toList(); }
     @Test void temporaryRoguesCannotGainServicesEvenWithForgedRoleFlags() {
         assertTrue(NpcDialogueOptions.services(new NpcDialogueOptions.Capabilities(false,true,true,true,true,true)).isEmpty());
