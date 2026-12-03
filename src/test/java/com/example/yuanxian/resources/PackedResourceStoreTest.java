@@ -30,7 +30,7 @@ class PackedResourceStoreTest {
         config.addProperty("cache_groups",1);config.addProperty("cache_bytes",256);
         var limits=new JsonObject();
         for(String k:List.of("max_entries","max_file_bytes","max_group_bytes","max_manifest_bytes","cache_bytes","cache_groups"))limits.add(k,config.get(k));
-        var manifest=new JsonObject();manifest.addProperty("schema",1);manifest.addProperty("namespace","yuanxian");manifest.add("limits",limits);
+        var manifest=new JsonObject();manifest.add("schema",config.get("schema"));manifest.addProperty("namespace","yuanxian");manifest.add("limits",limits);
         var chunks=new JsonArray();Map<String,byte[]> files=new HashMap<>();
         List<byte[]> raw=new ArrayList<>();
         var parameters=List.of("{\"a\":\"yuanxian:block/a\"}","[]");

@@ -10,6 +10,8 @@ import java.util.zip.GZIPInputStream;
 /** 当前构建的共享几何与原始资源；不依赖客户端，也不保存世界状态。 */
 public final class PackedResourceStore implements AutoCloseable {
     public static final String ROOT="yuanxian_packed/";
+    private static final int SCHEMA = 2;
+    private static final Set<String> BINARY = Set.of("bytes", "mesh_parts", "mesh", "city_rows");
     @FunctionalInterface public interface Source { InputStream open(String path) throws IOException; }
     public record Entry(String path,int group,int index,String sha256,int bytes) { }
     private record Chunk(String path,String codec,int bytes,String sha256,int count) { }
@@ -30,14 +32,14 @@ public final class PackedResourceStore implements AutoCloseable {
     public static PackedResourceStore load(Source source) throws IOException {
         byte[] rules=read(source,ROOT+"rules.json",16384);
         JsonObject config=parse(rules);
-        if(integer(config,"schema")!=1||!config.get("root").getAsString().equals("yuanxian_packed")
+        if(integer(config,"schema")!=SCHEMA||!config.get("root").getAsString().equals("yuanxian_packed")
                 ||!config.get("namespace").getAsString().equals("yuanxian"))throw new IOException("共享资源规则版本或命名空间错误");
         int maximum=positive(config,"max_manifest_bytes");
         return new PackedResourceStore(source,config,parse(read(source,ROOT+"manifest.json",maximum)));
     }
     private PackedResourceStore(Source source,JsonObject config,JsonObject manifest) throws IOException {
         this.source=source;
-        if(integer(manifest,"schema")!=1||!manifest.get("namespace").getAsString().equals("yuanxian"))throw new IOException("共享资源清单版本错误");
+        if(integer(manifest,"schema")!=SCHEMA||!manifest.get("namespace").getAsString().equals("yuanxian"))throw new IOException("共享资源清单版本错误");
         JsonObject limits=manifest.getAsJsonObject("limits");
         for(String key:List.of("max_entries","max_file_bytes","max_group_bytes","max_manifest_bytes","cache_bytes","cache_groups"))
             if(positive(limits,key)!=positive(config,key))throw new IOException("共享资源规则和清单限制不一致："+key);
@@ -48,7 +50,7 @@ public final class PackedResourceStore implements AutoCloseable {
             JsonArray a=array(row,5);String path=a.get(0).getAsString(),codec=a.get(1).getAsString();
             int bytes=number(a.get(2)),count=number(a.get(4));String sha=a.get(3).getAsString();
             if(!validPath(path)||!path.startsWith(ROOT)||!path.endsWith(".gz")||!groupPaths.add(path)
-                    ||!Set.of("bytes","models","templates").contains(codec)||bytes<1||bytes>maxGroup||count<1||count>4096||!validHash(sha))
+                    ||(!BINARY.contains(codec) && !codec.equals("models") && !codec.equals("templates"))||bytes<1||bytes>maxGroup||count<1||count>4096||!validHash(sha))
                 throw new IOException("共享资源分组记录错误："+path);
             groups.add(new Chunk(path,codec,bytes,sha,count));
         }
@@ -66,7 +68,9 @@ public final class PackedResourceStore implements AutoCloseable {
             if(!validPath(path)||!(path.startsWith("assets/yuanxian/")||path.startsWith("data/yuanxian/"))
                     ||bytes<0||bytes>maxFile||!validHash(sha)||group<0||group>=chunks.size())throw new IOException("共享资源路径或大小错误："+path);
             requireRecord(group,index,chunks.get(group).codec);
-            if(chunks.get(group).codec.equals("templates")||files.putIfAbsent(path,new Entry(path,group,index,sha,bytes))!=null
+            String codec = chunks.get(group).codec;
+            if(codec.equals("templates") || codec.equals("mesh_parts") || (codec.equals("city_rows") && index == 0)
+                    ||files.putIfAbsent(path,new Entry(path,group,index,sha,bytes))!=null
                     ||files.size()>positive(limits,"max_entries"))throw new IOException("共享资源重复或数量越界："+path);
         }
         entries=Collections.unmodifiableMap(files);
@@ -77,7 +81,15 @@ public final class PackedResourceStore implements AutoCloseable {
         if(!validPath(path))throw new IOException("非法共享资源路径："+path);
         Entry entry=entries.get(path);if(entry==null)return null;
         Group group=group(entry.group);byte[] value;
-        if(group.binary!=null)value=group.binary.get(entry.index);
+        if (group.binary != null) {
+            byte[] record = group.binary.get(entry.index);
+            value = switch (chunks.get(entry.group).codec) {
+                case "mesh" -> SharedObj.restore(record, entry.bytes, this::meshPart);
+                case "city_rows" -> CapitalTileRows.restore(group.binary.getFirst(), record, entry.bytes, maxGroup, entry.sha256);
+                case "bytes" -> record;
+                default -> throw new IOException("内部资源分量没有逻辑路径");
+            };
+        }
         else{
             JsonArray recipe=array(group.json.get(entry.index),2);int template=number(recipe.get(0));
             if(template<0||template>=templates.size())throw new IOException("几何模板编号越界："+path);
@@ -95,6 +107,10 @@ public final class PackedResourceStore implements AutoCloseable {
         if(value.length!=entry.bytes||!sha(value).equals(entry.sha256))throw new IOException("共享资源恢复摘要不符："+path);
         return new ByteArrayInputStream(value);
     }
+    private byte[] meshPart(int groupId, int index) throws IOException {
+        requireRecord(groupId, index, "mesh_parts");
+        return group(groupId).binary.get(index);
+    }
     private synchronized Group group(int id) throws IOException {
         if(closed)throw new IOException("共享资源已经关闭");
         Group found=cache.get(id);if(found!=null){hits++;return found;}
@@ -104,7 +120,7 @@ public final class PackedResourceStore implements AutoCloseable {
         try(var gzip=new GZIPInputStream(new ByteArrayInputStream(packed))){
             raw=gzip.readNBytes(chunk.bytes+1);if(raw.length!=chunk.bytes)throw new IOException("共享资源分组解压大小错误："+chunk.path);
         }
-        if(chunk.codec.equals("bytes")){
+        if(BINARY.contains(chunk.codec)){
             List<byte[]> values=new ArrayList<>();
             try(var in=new DataInputStream(new ByteArrayInputStream(raw))){
                 if(in.readInt()!=0x4d565242||in.readUnsignedByte()!=1||in.readInt()!=chunk.count)throw new IOException("共享资源二进制头错误");

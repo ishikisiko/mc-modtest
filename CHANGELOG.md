@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.185.2
+
+- 宗门蓝图共享相同的柱剖面，省城切片共享方块横排，炼器各阶段模型共用顶点、法线、贴图坐标与面索引。新增到这些资源族的内容在构建时自动整理和回读。
+
 ## 0.185.1
 
 - 玄枢阵枢、丹炉阵炉心、乾坤核心和空间阵枢改为炼器鼎的构件炉方，保持原材料总量与一个产出。普通炼器鼎即可制作，成型的高阶炼器鼎也可使用。

@@ -1,44 +1,87 @@
 package com.example.yuanxian.resources;
 
-import com.google.gson.*;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.File;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PackedResourcesIntegrationTest {
-    @Test void everyActualModelStructureAndLinkedResourceRestoresOriginalBytes()throws Exception{
-        int models=0,structures=0,linked=0,otherModels=0,expected=0,banks=0;
-        Set<String> linkedPaths=new HashSet<>();
-        for(String path:new String[]{"/data/yuanxian/lord_manors/catalog.json","/data/yuanxian/qianji/components/catalog.json"}){
-            try(var in=BuiltinResources.open(path)){
-                var catalog=JsonParser.parseString(new String(in.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
-                for(var row:catalog.getAsJsonArray("banks")){
-                    var bank=row.getAsJsonObject();banks++;expected+=bank.getAsJsonArray("profiles").size();String id=bank.get("id").getAsString();
-                    linkedPaths.add("assets/yuanxian/blockstates/"+id+".json");linkedPaths.add("assets/yuanxian/models/item/"+id+".json");linkedPaths.add("data/yuanxian/loot_table/blocks/"+id+".json");
+    private static JsonObject json(String name) throws Exception {
+        try (var in = BuiltinResources.open(name)) {
+            assertNotNull(in, name);
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+    }
+
+    /** 源目录来自当前 Gradle source set，新增模型、结构和构件族自动纳入。 */
+    private static Set<String> expectedInventory() throws Exception {
+        var rules = json("yuanxian_packed/rules.json");
+        var extensions = rules.getAsJsonArray("client_model_extensions").asList().stream().map(v -> v.getAsString()).toList();
+        var excludes = System.getProperty("yuanxian.testResourceExcludes", "").lines()
+                .filter(s -> !s.isBlank()).map(s -> FileSystems.getDefault().getPathMatcher("glob:" + s)).toList();
+        Set<String> names = new TreeSet<>();
+        for (String dir : System.getProperty("yuanxian.testResourceRoots").split(Pattern.quote(File.pathSeparator))) {
+            Path root = Path.of(dir);
+            for (String relative : List.of("data/yuanxian/structure", "assets/yuanxian/models")) {
+                Path folder = root.resolve(relative);
+                if (!Files.isDirectory(folder)) continue;
+                try (var files = Files.walk(folder)) {
+                    files.filter(Files::isRegularFile).map(root::relativize)
+                            .filter(p -> excludes.stream().noneMatch(pattern -> pattern.matches(p)))
+                            .map(p -> p.toString().replace(File.separatorChar, '/'))
+                            .filter(s -> relative.startsWith("data/") ? s.endsWith(".nbt") : extensions.stream().anyMatch(s::endsWith))
+                            .forEach(names::add);
                 }
             }
         }
-        try(var store=PackedResourceStore.classpath()){
-            for(var entry:store.entries().values()){
-                assertNull(getClass().getResourceAsStream("/"+entry.path()),"不能同时打包展开副本："+entry.path());
-                try(var in=store.open(entry.path())){
-                    assertNotNull(in,entry.path());byte[] value=in.readAllBytes();
-                    assertEquals(entry.bytes(),value.length,entry.path());assertEquals(entry.sha256(),PackedResourceStore.sha(value),entry.path());
-                    if(entry.path().contains("/models/block/")&&entry.path().contains("/shape_")){
-                        var json=JsonParser.parseString(new String(value,StandardCharsets.UTF_8)).getAsJsonObject();assertTrue(json.has("parent"),entry.path());models++;
-                    }else if(entry.path().endsWith(".nbt")){assertEquals(0x1f,value[0]&255);assertEquals(0x8b,value[1]&255);structures++;}
-                    else if(linkedPaths.contains(entry.path()))linked++;
-                    else{
-                        assertTrue(entry.path().startsWith("assets/yuanxian/models/"),entry.path());
-                        assertTrue(entry.path().endsWith(".json")||entry.path().endsWith(".obj")||entry.path().endsWith(".mtl"),entry.path());otherModels++;
+        for (var origin : rules.getAsJsonArray("catalogs")) {
+            for (var entry : json(origin.getAsString()).getAsJsonArray("banks")) {
+                String bank = entry.getAsJsonObject().get("id").getAsString();
+                names.add("assets/yuanxian/blockstates/" + bank + ".json");
+                names.add("data/yuanxian/loot_table/blocks/" + bank + ".json");
+            }
+        }
+        return names;
+    }
+
+    @Test void everyActualModelStructureAndLinkedResourceRestoresOriginalBytes() throws Exception {
+        var rules = json("yuanxian_packed/rules.json");
+        try (var store = PackedResourceStore.classpath()) {
+            Set<String> expected = expectedInventory();
+            assertFalse(expected.isEmpty());
+            var missing = new TreeSet<>(expected);
+            missing.removeAll(store.entries().keySet());
+            var unexpected = new TreeSet<>(store.entries().keySet());
+            unexpected.removeAll(expected);
+            assertTrue(missing.isEmpty(), () -> "遗漏资源：" + missing.stream().limit(12).toList());
+            assertTrue(unexpected.isEmpty(), () -> "多余资源：" + unexpected.stream().limit(12).toList());
+            for (var entry : store.entries().values()) {
+                try (var expanded = getClass().getResourceAsStream("/" + entry.path())) {
+                    assertNull(expanded, entry.path());
+                }
+                try (var in = store.open(entry.path())) {
+                    byte[] value = in.readAllBytes();
+                    assertEquals(entry.bytes(), value.length, entry.path());
+                    assertEquals(entry.sha256(), PackedResourceStore.sha(value), entry.path());
+                    if (entry.path().endsWith(".nbt")) {
+                        assertEquals(0x1f, value[0] & 255, entry.path());
+                        assertEquals(0x8b, value[1] & 255, entry.path());
+                    } else if (entry.path().contains("/models/block/") && entry.path().contains("/shape_")) {
+                        assertTrue(JsonParser.parseString(new String(value, StandardCharsets.UTF_8))
+                                .getAsJsonObject().has("parent"), entry.path());
                     }
                 }
             }
-            // Current V11, sect, realm and source exports; every entry is hash-checked above.
-            assertEquals(expected,models);assertEquals(banks*3,linked);assertEquals(8403,structures);
-            assertEquals(2688,otherModels);
-            assertTrue(store.stats().get("cached_bytes")<=33554432);assertTrue(store.stats().get("cached_groups")<=256);
+            assertTrue(store.stats().get("cached_bytes") <= rules.get("cache_bytes").getAsLong());
+            assertTrue(store.stats().get("cached_groups") <= rules.get("cache_groups").getAsLong());
         }
     }
 }

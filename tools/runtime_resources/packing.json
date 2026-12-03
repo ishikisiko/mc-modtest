@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "root": "yuanxian_packed",
   "namespace": "yuanxian",
   "catalogs": [
@@ -11,6 +11,9 @@
   "templates_per_group": 128,
   "files_per_group": 32,
   "client_model_extensions": [".json", ".obj", ".mtl"],
+  "shared_mesh_roots": ["assets/yuanxian/models/equipment/forging"],
+  "city_structure_roots": ["data/yuanxian/structure/province_capitals"],
+  "mesh_parts_group_bytes": 1048576,
   "compression_level": 9,
   "png_recompress": true,
   "max_entries": 100000,

@@ -11,8 +11,9 @@ import struct
 
 from province_capitals.regional.v2.common import write_json
 from sect_blueprints.court_routes import court_probes, validate_court
+from sect_blueprints import columns
 
-ROW = struct.Struct('<5H')
+ROW = columns.ROW
 COLUMN = struct.Struct('<hBB')
 STATE = re.compile(r'[a-z0-9_]+:[a-z0-9_]+(?:\[[a-z0-9_=,]+\])?')
 LAND = {'air','stone','water','sandstone','andesite','deepslate','grass_block','dirt','moss_block'}
@@ -42,7 +43,7 @@ def export_form(source, out, policy):
     if field['bounds'] != [0,0,width,depth] or not (1 <= terrain['runs'] <= 2_000_000):
         raise ValueError(f'宗门形制范围无效 {name}')
     packed_height, heights = checked_bytes(source.parent/'terrain.bin.gz',field['sha256'],width*depth*COLUMN.size)
-    packed_forms, runs = checked_bytes(source.parent/'form.bin.gz',terrain['sha256'],terrain['runs']*ROW.size)
+    _, runs = checked_bytes(source.parent/'form.bin.gz',terrain['sha256'],terrain['runs']*ROW.size)
     materials = terrain['materials']
     if not 1 <= len(materials) <= 16384:
         raise ValueError(f'宗门形制材质上限无效 {name}')
@@ -114,6 +115,11 @@ def export_form(source, out, policy):
             raise ValueError(f'宗门设施方块与清单不符 {name} {pos}')
     validate_court(spec,court_foot,actual)
 
+    packed_forms = gzip.compress(columns.encode(runs, width, depth), mtime=0)
+    if columns.restore(gzip.decompress(packed_forms)) != runs:
+        raise ValueError(f'宗门柱剖面回读与来源分段不一致 {name}')
+    terrain['sha256'] = hashlib.sha256(packed_forms).hexdigest()
+    terrain['encoding'] = 'column_profiles_v1'
     result=out/'data/yuanxian/sect_blueprints'/name
     result.mkdir(parents=True,exist_ok=True)
     for kind,data,meta in ('terrain',packed_height,field),('form',packed_forms,terrain):
