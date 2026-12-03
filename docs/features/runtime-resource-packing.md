@@ -9,7 +9,7 @@
 - 当前全部结构NBT，包含正式省城、城主府、宗门、阡镇和自然结构。
 - 全部PNG的无损压缩检查，以及最终JAR的ZIP整理。字体沿用此前暂缓调整的决定，原字节和字形范围保持不变。
 
-各类资源的实际数量由当次构建写入 `build/reports/runtime-resources.json`。
+每次构建把共享数量和直存例外写入 `build/reports/runtime-resources.json`。`jar` 完成后，`build/reports/runtime-resource-size.json` 给出成品 SHA-256、宗门形制、省城切片、装备网格和其余条目的实际字节数。对已有的当前格式 JAR，也可以直接运行 `python3 tools/measure_resource_jar.py <jar>`。
 
 ## 生成归属与数据
 

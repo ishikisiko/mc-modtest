@@ -923,3 +923,18 @@ tasks.register('generateRealmArtAssets', Exec) {
 }
 sourceSets.main.resources.srcDir(realmArtResources)
 tasks.named('processResources') { dependsOn 'generateRealmArtAssets' }
+
+// 正式包写完后按实际 ZIP 字节报告三类资源的占用，报告单独存放在构建目录。
+def structuralJar = tasks.named('jar', Jar)
+def structuralSizeReport = tasks.register('reportRuntimeResourceSize', Exec) {
+    def artifact = structuralJar.flatMap { it.archiveFile }
+    def report = layout.buildDirectory.file('reports/runtime-resource-size.json')
+    inputs.file(artifact)
+    inputs.file('tools/measure_resource_jar.py')
+    outputs.file(report)
+    onlyIf { structuralJar.get().state.failure == null && artifact.get().asFile.isFile() }
+    workingDir projectDir
+    executable = pythonExecutable.get()
+    args 'tools/measure_resource_jar.py', artifact.get().asFile.absolutePath, '--out', report.get().asFile.absolutePath
+}
+structuralJar.configure { finalizedBy structuralSizeReport }
