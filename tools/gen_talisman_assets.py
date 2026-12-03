@@ -82,6 +82,21 @@ def texture(kind):
         d.rectangle((2,2,29,29),outline=(158,58,42));d.line((16,4,12,10,20,13,11,18,19,21,15,28),fill=(158,58,42),width=2)
     return im
 
+# 新符沿用黄纸、朱框和像素纹理，以朱线笔形区分用途。
+SIGILS = {
+    'blade': [(12,21,19,8),(15,9,19,8,20,12),(11,17,16,19)],
+    'flame': [(16,8,19,13,18,16,21,15,19,22,13,22,11,17,14,18,16,8)],
+    'frost': [(16,8,16,23),(11,12,21,19),(21,12,11,19),(14,10,16,12,18,10),(14,21,16,19,18,21)],
+    'repel': [(14,11,11,15,14,19),(18,11,21,15,18,19),(16,10,16,21)],
+    'break_shield': [(14,9,11,12,11,17,14,21),(19,10,21,12,20,19,17,22),(18,9,13,16,18,16,15,22)],
+    'break_armor': [(11,10,21,10),(11,15,14,15),(18,15,21,15),(11,20,21,20),(17,9,14,15,18,15,15,22)],
+    'iron_skin': [(12,11,15,8,17,11,18,11,20,8,22,11,20,16,19,15,19,22,13,22,13,15,12,16,10,12)],
+    'poise': [(11,21,21,21),(13,18,16,11,19,18),(16,8,16,19),(12,11,20,11)],
+    'unbind': [(12,10,18,10,18,15,12,15,12,10),(14,18,14,22,20,22,20,18),(18,19,21,16)],
+    'heal': [(16,9,16,22),(11,15,21,15),(14,9,18,9),(14,22,18,22)],
+    'regeneration': [(11,16,13,16,15,11,17,20,19,15,21,15),(12,22,20,22),(12,9,20,9)],
+}
+
 def icon(kind):
     im=Raster();d=im
     if kind=='spiritual_ink':
@@ -106,6 +121,9 @@ def icon(kind):
         d.rectangle((15,11,17,13),fill=red)
         d.line((20,18,20,22,12,22,12,19),fill=red)
         d.line((11,20,12,19,14,20),fill=red)
+    elif kind.removeprefix('talisman_') in SIGILS:
+        for stroke in SIGILS[kind.removeprefix('talisman_')]:
+            d.line(stroke,fill=glow if kind in ('talisman_frost','talisman_heal','talisman_regeneration') else red)
     else:
         d.polygon([(16,8),(20,12),(19,19),(16,23),(12,19),(11,12)],outline=red);d.line((16,10,16,20),fill=red,width=2)
     d.point((11,4),fill=glow);d.point((23,17),fill=glow);return im
@@ -123,12 +141,21 @@ def outputs():
         if kind=='talisman_desk': continue
         out[ASSETS/f'textures/item/{kind}.png']=png(icon(kind))
         out[ASSETS/f'models/item/{kind}.json']=encoded({'parent':'minecraft:item/generated','textures':{'layer0':f'yuanxian:item/{kind}'}})
+    variant_names={}
+    for index,(realm,label) in enumerate(rule['realms'].items()):
+        for form in rule['battle']:
+            base=f'talisman_{form}'
+            variant=base if index==0 else f'{base}_{realm}'
+            variant_names[variant]=f"{label}·{rule['names'][base]}"
+            if index:
+                out[ASSETS/f'models/item/{variant}.json']=encoded({'parent':f'yuanxian:item/{base}'})
     for name,recipe in read('recipes.json').items(): out[DATA/f'recipe/{name}.json']=encoded(recipe)
     out[DATA/'loot_table/blocks/talisman_desk.json']=encoded({'type':'minecraft:block','pools':[]})
     # Only new keys are owned here; existing alchemy/forging translations keep their generator.
     for language in ('zh_cn','en_us'):
         langpath=ASSETS/f'lang/{language}.json'; lang=json.loads((ROOT/langpath).read_text())
         for name,label in rule['names'].items(): lang[('block' if name=='talisman_desk' else 'item')+'.yuanxian.'+name]=label
+        lang.update({f'item.yuanxian.{item}': name for item,name in variant_names.items()})
         lang.update({'screen.yuanxian.crafting.talisman':'制符','screen.yuanxian.crafting.talisman_awaken':'前往测灵碑觉醒灵根，测定炼丹、炼器与制符天资。','screen.yuanxian.crafting.talisman_footer':'三项天资独立保存。制符案持续按住注灵，松开暂停；同一符式按品质增强。'})
         out[langpath]=encoded(lang)
     return out

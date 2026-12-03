@@ -1,7 +1,12 @@
 package com.example.yuanxian.talisman;
 
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
+import com.example.yuanxian.cultivation.CultivationService;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -18,8 +23,6 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /** 独立注册族，减少三个并行 demo 的共享文件冲突。 */
 public final class TalismanContent {
-    public static final int FORMULA_COUNT = 5;
-    private static final String[] FORMULA_IDS = {"lightning", "snare", "ward", "home", "recall"};
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("yuanxian");
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("yuanxian");
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "yuanxian");
@@ -32,11 +35,43 @@ public final class TalismanContent {
     public static final Supplier<BlockItem> DESK_ITEM = ITEMS.registerItem("talisman_desk", p -> new BlockItem(DESK.get(), p.stacksTo(1)));
     public static final Supplier<Item> PAPER = ITEMS.registerSimpleItem("talisman_paper");
     public static final Supplier<Item> INK = ITEMS.registerSimpleItem("spiritual_ink");
-    public static final Supplier<TalismanItem> LIGHTNING = ITEMS.registerItem("talisman_lightning", p -> new TalismanItem(p, 0));
-    public static final Supplier<TalismanItem> SNARE = ITEMS.registerItem("talisman_snare", p -> new TalismanItem(p, 1));
-    public static final Supplier<TalismanItem> WARD = ITEMS.registerItem("talisman_ward", p -> new TalismanItem(p, 2));
-    public static final Supplier<TalismanItem> HOME = ITEMS.registerItem("talisman_home", p -> new TalismanItem(p, 3));
-    public static final Supplier<TalismanItem> RECALL = ITEMS.registerItem("talisman_recall", p -> new TalismanItem(p, 4));
+    public record Variant(TalismanForm form, int realm) {
+        public String itemId() {
+            String base = "talisman_" + form.id();
+            return realm < 2 ? base : base + "_" + TalismanRules.get().realms().get(realm - 1).id();
+        }
+
+        public Component name() { return Component.translatable("item.yuanxian." + itemId()); }
+        public boolean allows(ServerPlayer player) {
+            if (realm == 0) return true;
+            var current = CultivationService.getProfile(player).realmId();
+            var realms = TalismanRules.get().realms();
+            for (int i = realm - 1; i < realms.size(); i++) {
+                if (current.getNamespace().equals("yuanxian") && current.getPath().equals(realms.get(i).id()))
+                    return true;
+            }
+            return false;
+        }
+    }
+
+    private static List<Variant> variants() {
+        var variants = new ArrayList<Variant>();
+        for (var form : TalismanForm.values()) variants.add(new Variant(form, form.battle() ? 1 : 0));
+        for (int realm = 2; realm <= TalismanRules.get().realms().size(); realm++)
+            for (var form : TalismanForm.values()) if (form.battle()) variants.add(new Variant(form, realm));
+        return List.copyOf(variants);
+    }
+
+    public static final List<Variant> VARIANTS = variants();
+    public static final int FORMULA_COUNT = VARIANTS.size();
+    private static final List<Supplier<TalismanItem>> FORMULAS = VARIANTS.stream()
+            .<Supplier<TalismanItem>>map(variant -> ITEMS.registerItem(variant.itemId(), p -> new TalismanItem(p, variant)))
+            .toList();
+    public static final Supplier<TalismanItem> LIGHTNING = FORMULAS.get(TalismanForm.LIGHTNING.ordinal());
+    public static final Supplier<TalismanItem> SNARE = FORMULAS.get(TalismanForm.SNARE.ordinal());
+    public static final Supplier<TalismanItem> WARD = FORMULAS.get(TalismanForm.WARD.ordinal());
+    public static final Supplier<TalismanItem> HOME = FORMULAS.get(TalismanForm.HOME.ordinal());
+    public static final Supplier<TalismanItem> RECALL = FORMULAS.get(TalismanForm.RECALL.ordinal());
     public static final Supplier<net.neoforged.neoforge.attachment.AttachmentType<RecallMark>> RECALL_MARK =
             ATTACHMENTS.register("talisman_recall_mark", () -> net.neoforged.neoforge.attachment.AttachmentType
                     .builder(() -> RecallMark.EMPTY).serialize(RecallMark.CODEC).copyOnDeath().build());
@@ -50,11 +85,10 @@ public final class TalismanContent {
             () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(TalismanTravelMenu::new));
     private TalismanContent() { }
     public static String formulaId(int index) {
-        if (index < 0 || index >= FORMULA_COUNT) throw new IllegalArgumentException("符式无效");
-        return FORMULA_IDS[index];
+        return VARIANTS.get(index).itemId().substring("talisman_".length());
     }
     public static ItemStack result(int recipe, int quality) {
-        ItemStack stack = new ItemStack(switch (recipe) { case 0 -> LIGHTNING.get(); case 1 -> SNARE.get(); case 2 -> WARD.get(); case 3 -> HOME.get(); case 4 -> RECALL.get(); default -> throw new IllegalArgumentException("符式无效"); });
+        ItemStack stack = new ItemStack(FORMULAS.get(recipe).get());
         TalismanQuality.apply(stack, quality); return stack;
     }
     public static void register(IEventBus bus) {
@@ -64,7 +98,6 @@ public final class TalismanContent {
     }
     public static void creative(net.minecraft.world.item.CreativeModeTab.Output output) {
         output.accept(DESK_ITEM.get()); output.accept(PAPER.get()); output.accept(INK.get());
-        output.accept(LIGHTNING.get()); output.accept(SNARE.get()); output.accept(WARD.get());
-        output.accept(HOME.get()); output.accept(RECALL.get());
+        FORMULAS.forEach(form -> output.accept(form.get()));
     }
 }

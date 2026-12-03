@@ -137,6 +137,15 @@ public final class ControlService {
         return removed;
     }
 
+    public static void shortenMovement(LivingEntity target, int ticks) {
+        if (!writable(target) || ticks <= 0) return;
+        Tracked tracked = find(target);
+        if (tracked == null) return;
+        long now = clock(target);
+        tracked.state.shortenMovement(now, ticks);
+        refresh(tracked, now);
+    }
+
     public static int revoke(LivingEntity source, LivingEntity target, ResourceLocation effect) {
         if (source == null || effect == null || !writable(target)) return 0;
         Tracked tracked = find(target);

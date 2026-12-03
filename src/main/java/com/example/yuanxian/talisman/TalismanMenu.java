@@ -7,6 +7,7 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 
 public final class TalismanMenu extends AbstractContainerMenu {
+    public static final int SELECT_RECIPE = 16;
     public static final int WIDTH = 300, HEIGHT = 238;
     private final Container container;
     private final ContainerData data;

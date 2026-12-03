@@ -13,12 +13,12 @@ class TalismanBatchTest {
     }
     @Test void qualityCannotExceedFrozenCeilingAndACompletedDraftCannotAdvanceTwice() {
         assertThrows(IllegalArgumentException.class, () -> new TalismanBatch(UUID.randomUUID(), 0, 0, 1, 4, 0, 40, 1));
-        assertThrows(IllegalArgumentException.class, () -> new TalismanBatch(UUID.randomUUID(), 5, 90, 4, 4, 0, 40, 1));
+        assertThrows(IllegalArgumentException.class, () -> new TalismanBatch(UUID.randomUUID(), TalismanForm.RECIPE_COUNT, 90, 4, 4, 0, 40, 1));
         var finalPulse = new TalismanBatch(UUID.randomUUID(), 0, 70, 3, 3, 39, 40, 1).advance();
         assertEquals(40, finalPulse.pulses()); assertThrows(IllegalStateException.class, finalPulse::advance);
     }
-    @Test void bothTravelFormulasKeepTheirIdentityAcrossPauseAndReload() {
-        for (int formula : new int[]{3, 4}) {
+    @Test void travelAndAscendantFormulasKeepTheirIdentityAcrossPauseAndReload() {
+        for (int formula : new int[]{3, 4, TalismanForm.RECIPE_COUNT - 1}) {
             var batch = new TalismanBatch(UUID.randomUUID(), formula, 70, 3, 3, 39, 40, 1);
             var completed = TalismanBatch.load(batch.save()).advance();
             assertEquals(formula, completed.recipe());

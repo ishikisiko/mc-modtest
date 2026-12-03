@@ -17,18 +17,28 @@ class TalismanAssetsTest(unittest.TestCase):
             self.assertTrue(recipe.get('ingredients') or recipe.get('key'))
             self.assertGreater(recipe['result']['count'],0)
     def test_all_items_have_models_textures_names_and_registration(self):
-        names=gen.read('rules.json')['names']; content=(JAVA/'talisman/TalismanContent.java').read_text()
+        source=gen.read('rules.json'); content=(JAVA/'talisman/TalismanContent.java').read_text()
+        names=source['names']
         lang=json.loads((ROOT/gen.ASSETS/'lang/zh_cn.json').read_text())
         for item,name in names.items():
-            self.assertIn('"'+item+'"',content)
+            if item in ('talisman_desk','talisman_paper','spiritual_ink'):
+                self.assertIn('"'+item+'"',content)
             self.assertTrue((ROOT/gen.ASSETS/f'models/item/{item}.json').is_file())
             if item!='talisman_desk': self.assertTrue((ROOT/gen.ASSETS/f'textures/item/{item}.png').is_file())
-            self.assertEqual(name,lang[('block' if item=='talisman_desk' else 'item')+'.yuanxian.'+item])
+            if item.removeprefix('talisman_') not in source['battle']:
+                self.assertEqual(name,lang[('block' if item=='talisman_desk' else 'item')+'.yuanxian.'+item])
         rules=json.loads((ROOT/gen.DATA/'talisman/rules.json').read_text())
         self.assertNotIn('names',rules)
-        self.assertEqual(4,len(rules['lightning']['damage']))
         self.assertEqual(4,len(rules['snare']['root_ticks']))
-        self.assertEqual(4,len(rules['ward']['shield']))
+        self.assertEqual(13,len(rules['battle']))
+        self.assertEqual(5,len(rules['realms']))
+        for index,(realm,label) in enumerate(rules['realms'].items()):
+            for kind,fields in rules['battle'].items():
+                item='talisman_'+kind
+                variant=item if index==0 else f'{item}_{realm}'
+                self.assertEqual(f'{label}·{names[item]}',lang[f'item.yuanxian.{variant}'])
+                self.assertTrue((ROOT/gen.ASSETS/f'models/item/{variant}.json').is_file())
+                self.assertTrue(all(len(table)==5 and len(table[index])==4 for table in fields.values()))
     def test_block_drops_only_one_sealed_inventory_and_has_no_automation(self):
         block=(JAVA/'talisman/TalismanDeskBlock.java').read_text()
         self.assertIn('desk.saveToItem',block);self.assertNotIn('dropContents',block)

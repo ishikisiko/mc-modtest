@@ -115,6 +115,15 @@ public final class ShieldRuntime {
         return ledger == null ? List.of() : ledger.entries(now(target));
     }
 
+    /** 直接消耗共享护盾余额，不进入生命伤害或伤害天命结算。 */
+    public static void drain(LivingEntity target, float amount) {
+        if (!usable(target) || !Float.isFinite(amount) || amount <= 0) return;
+        ShieldLedger ledger = LEDGERS.get(target);
+        if (ledger == null) return;
+        ledger.absorb(amount, now(target), false);
+        if (ledger.isEmpty()) LEDGERS.remove(target);
+    }
+
     public static void clear(LivingEntity target) {
         if (serverThread(target)) LEDGERS.remove(target);
     }

@@ -33,10 +33,11 @@ public final class TalismanRuntime {
     private static final ResourceLocation SNARE_SOURCE = ResourceLocation.parse("yuanxian:talisman_snare");
     private static final String MARKER_TAG = "yuanxian_talisman_marker";
     private static final Map<MinecraftServer, LinkedHashMap<UUID, Seal>> STATES = new WeakHashMap<>();
-    private record Seal(UUID id, UUID owner, ServerLevel level, Vec3 center, int kind, ItemStack stack, long expires, Display.ItemDisplay marker) { }
+    private record Seal(UUID id, UUID owner, ServerLevel level, Vec3 center, TalismanContent.Variant variant, ItemStack stack, long expires, Display.ItemDisplay marker) { }
     private TalismanRuntime() { }
     public static void register() {
         TalismanRules.get();
+        TalismanBattle.register();
         NeoForge.EVENT_BUS.addListener(TalismanRuntime::tick);
         NeoForge.EVENT_BUS.addListener(TalismanRuntime::stop);
         NeoForge.EVENT_BUS.addListener(TalismanRuntime::leave);
@@ -47,18 +48,29 @@ public final class TalismanRuntime {
         var state = STATES.get(p.getServer());
         return state == null ? 0 : (int) state.values().stream().filter(s -> s.owner().equals(p.getUUID())).count();
     }
-    public static boolean use(ServerPlayer p, ItemStack stack, int kind) {
+    public static boolean use(ServerPlayer p, ItemStack stack, TalismanContent.Variant variant) {
         if (p.getServer() == null || !p.getServer().isSameThread() || !p.isAlive() || p.isSpectator() || stack.isEmpty()) return false;
         var r = TalismanRules.get(); int quality = TalismanQuality.get(stack);
+        if (!variant.allows(p)) return refused(p, "修为不足，无法使用这张符");
         if (!ready(p)) return false;
-        if (kind == 2) {
-            if (!ShieldRuntime.grantPaid(p, SHIELD_SOURCE, r.shield(quality), r.ticks("ward", "duration_ticks"),
+        var form = variant.form();
+        if (form == TalismanForm.WARD) {
+            float shield = (float) r.battle(form, "amount", variant.realm(), quality);
+            if (!ShieldRuntime.grantPaid(p, SHIELD_SOURCE, shield, r.ticks("ward", "duration_ticks"),
                     () -> CultivationService.spendSpiritualPower(p, r.use("activation_power")))) return refused(p, "护盾暂不可用");
             committed(p, stack);
             p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .7F, 1.2F);
             p.displayClientMessage(net.minecraft.network.chat.Component.literal("护身符已生效 · 同源护盾已替换"), true); return true;
         }
-        if (kind != 0 && kind != 1) return false;
+        boolean lightning = form == TalismanForm.LIGHTNING;
+        if (!lightning && form != TalismanForm.SNARE) {
+            Runnable effect = TalismanBattle.prepare(p, variant, quality);
+            if (effect == null) return refused(p, "当前没有有效施符目标");
+            if (!CultivationService.spendSpiritualPower(p, r.use("activation_power"))) return false;
+            committed(p, stack);
+            effect.run();
+            return true;
+        }
         Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(r.use("range")));
         if (!loadedLine(p.serverLevel(), eye, end)) return refused(p, "落点沿线尚未加载");
         BlockHitResult hit = p.serverLevel().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -73,23 +85,28 @@ public final class TalismanRuntime {
         CompoundTag t = new CompoundTag(); t.put("item", stack.copyWithCount(1).save(p.registryAccess())); t.putString("item_display", "fixed");
         marker.load(t); marker.setPos(center.x, center.y, center.z); marker.setXRot(90); marker.addTag(MARKER_TAG);
         UUID id = marker.getUUID();
-        Seal seal = new Seal(id, p.getUUID(), p.serverLevel(), center, kind, stack.copyWithCount(1),
-                clock(p.getServer()) + r.ticks(kind == 0 ? "lightning" : "snare", kind == 0 ? "warning_ticks" : "lifetime_ticks"), marker);
+        Seal seal = new Seal(id, p.getUUID(), p.serverLevel(), center, variant, stack.copyWithCount(1),
+                clock(p.getServer()) + r.ticks(lightning ? "lightning" : "snare", lightning ? "warning_ticks" : "lifetime_ticks"), marker);
         state.put(id, seal);
         if (!p.serverLevel().addFreshEntity(marker)) { state.remove(id); marker.discard(); return false; }
         if (!CultivationService.spendSpiritualPower(p, r.use("activation_power"))) { remove(state, seal); return refused(p, "激活符箓所需灵力不足"); }
         committed(p, stack);
-        p.displayClientMessage(net.minecraft.network.chat.Component.literal(kind == 0 ? "引雷符落定 · 雷光将至" : "镇步符已布下 · 潜行空手右击可收回"), true);
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal(lightning ? "引雷符落定 · 雷光将至" : "镇步符已布下 · 潜行空手右击可收回"), true);
         return true;
     }
     private static void committed(ServerPlayer p, ItemStack stack) {
+        var used = stack.getItem();
         stack.consume(1, p);
         cooldown(p);
+        if (!p.getCooldowns().isOnCooldown(used))
+            p.getCooldowns().addCooldown(used, TalismanRules.get().use("cooldown_ticks"));
     }
     public static boolean coolingDown(ServerPlayer p) {
         return p.getCooldowns().isOnCooldown(TalismanContent.LIGHTNING.get())
-                || p.getCooldowns().isOnCooldown(TalismanContent.SNARE.get()) || p.getCooldowns().isOnCooldown(TalismanContent.WARD.get())
-                || p.getCooldowns().isOnCooldown(TalismanContent.HOME.get()) || p.getCooldowns().isOnCooldown(TalismanContent.RECALL.get());
+                || p.getCooldowns().isOnCooldown(TalismanContent.SNARE.get())
+                || p.getCooldowns().isOnCooldown(TalismanContent.WARD.get())
+                || p.getCooldowns().isOnCooldown(TalismanContent.HOME.get())
+                || p.getCooldowns().isOnCooldown(TalismanContent.RECALL.get());
     }
     static boolean ready(ServerPlayer p) {
         boolean cooldown = coolingDown(p);
@@ -108,24 +125,26 @@ public final class TalismanRuntime {
     private static boolean refused(ServerPlayer p, String text) { p.displayClientMessage(net.minecraft.network.chat.Component.literal(text), true); return false; }
     private static long clock(MinecraftServer s) { return s.overworld().getGameTime(); }
     private static void tick(ServerTickEvent.Post e) {
+        long now = clock(e.getServer());
+        TalismanBattle.tick(e.getServer(), now);
         var state = STATES.get(e.getServer()); if (state == null) return;
-        long now = clock(e.getServer()); var r = TalismanRules.get();
+        var r = TalismanRules.get();
         for (Seal seal : List.copyOf(state.values())) {
             ServerPlayer p = e.getServer().getPlayerList().getPlayer(seal.owner());
             if (p == null || !p.isAlive() || p.isSpectator() || p.serverLevel() != seal.level()
                     || !inside(seal.level(), seal.center()) || seal.marker().isRemoved()) { remove(state, seal); continue; }
-            if (seal.kind() == 0 && now >= seal.expires()) {
+            if (seal.variant().form() == TalismanForm.LIGHTNING && now >= seal.expires()) {
                 remove(state, seal); strike(p, seal); continue;
             }
             if (now >= seal.expires()) { remove(state, seal); continue; }
             if (now % r.use("particle_ticks") == 0) {
                 for (int i = 0; i < 8; i++) {
-                    double a = i * Math.PI / 4, radius = r.radius(seal.kind() == 0 ? "lightning" : "snare");
-                    seal.level().sendParticles(seal.kind() == 0 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.ENCHANT,
+                    double a = i * Math.PI / 4, radius = radius(seal);
+                    seal.level().sendParticles(seal.variant().form() == TalismanForm.LIGHTNING ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.ENCHANT,
                             seal.center().x + Math.cos(a) * radius, seal.center().y + .02, seal.center().z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
                 }
             }
-            if (seal.kind() == 1) {
+            if (seal.variant().form() == TalismanForm.SNARE) {
                 var targets = seal.level().getEntitiesOfClass(LivingEntity.class, new AABB(seal.center(), seal.center()).inflate(r.radius("snare")),
                         t -> hostile(p, t) && visible(p, seal.center(), t.getBoundingBox().getCenter()) && ControlService.canControl(p, t));
                 targets.sort(Comparator.comparingDouble((LivingEntity t) -> t.distanceToSqr(seal.center())).thenComparingInt(Entity::getId));
@@ -138,6 +157,12 @@ public final class TalismanRuntime {
         }
         if (state.isEmpty()) STATES.remove(e.getServer());
     }
+    private static double radius(Seal seal) {
+        var rules = TalismanRules.get();
+        return seal.variant().form() == TalismanForm.LIGHTNING
+                ? rules.battle(TalismanForm.LIGHTNING, "radius", seal.variant().realm(), TalismanQuality.get(seal.stack()))
+                : rules.radius("snare");
+    }
     private static void strike(ServerPlayer p, Seal seal) {
         var r = TalismanRules.get(); var level = seal.level(); var center = seal.center();
         // Vanilla visualOnly lightning still powers rods and clears copper. Use particles only.
@@ -149,11 +174,13 @@ public final class TalismanRuntime {
         }
         level.sendParticles(ParticleTypes.FLASH, center.x, center.y + .2, center.z, 1, 0, 0, 0, 0);
         level.playSound(null, BlockPos.containing(center), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1F, 1F);
-        for (var target : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(r.radius("lightning")))) {
-            if (!hostile(p, target) || target.getBoundingBox().getCenter().distanceToSqr(center) > r.radius("lightning") * r.radius("lightning")
+        double radius = radius(seal);
+        float damage = (float) r.battle(TalismanForm.LIGHTNING, "amount", seal.variant().realm(), TalismanQuality.get(seal.stack()));
+        for (var target : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius))) {
+            if (!hostile(p, target) || target.getBoundingBox().getCenter().distanceToSqr(center) > radius * radius
                     || !visible(p, center, target.getBoundingBox().getCenter())) continue;
             // Shared derived scope: one StatsRuntime mitigation pass, no recursive offensive fate procs.
-            CombatDamageService.hurtDerived(p, target, level.damageSources().indirectMagic(p, p), r.damage(TalismanQuality.get(seal.stack())));
+            CombatDamageService.hurtDerived(p, target, level.damageSources().indirectMagic(p, p), damage);
         }
     }
     static boolean hostile(ServerPlayer p, LivingEntity t) {
@@ -175,7 +202,7 @@ public final class TalismanRuntime {
         for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) if (!l.hasChunk(x, z)) return false;
         return true;
     }
-    private static boolean visible(ServerPlayer p, Vec3 from, Vec3 to) {
+    static boolean visible(ServerPlayer p, Vec3 from, Vec3 to) {
         return loadedLine(p.serverLevel(), from, to) && p.serverLevel().clip(new ClipContext(from, to,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
     }
@@ -183,7 +210,7 @@ public final class TalismanRuntime {
         if (!(e.getEntity() instanceof ServerPlayer p) || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty()) return;
         var state = STATES.get(p.getServer()); if (state == null) return;
         Vec3 point = e.getHitVec().getLocation(); double reach = TalismanRules.get().use("reclaim_range");
-        Seal nearest = state.values().stream().filter(s -> s.kind() == 1 && s.owner().equals(p.getUUID()) && s.level() == p.serverLevel()
+        Seal nearest = state.values().stream().filter(s -> s.variant().form() == TalismanForm.SNARE && s.owner().equals(p.getUUID()) && s.level() == p.serverLevel()
                 && s.center().distanceToSqr(point) <= 1 && p.distanceToSqr(s.center()) <= reach * reach
                 && visible(p, p.getEyePosition(), s.center())).min(Comparator.comparingDouble(s -> s.center().distanceToSqr(point))).orElse(null);
         if (nearest == null) return;
@@ -205,6 +232,7 @@ public final class TalismanRuntime {
         if (seal != null && seal.marker() == e.getEntity()) state.remove(seal.id());
     }
     private static void stop(ServerStoppingEvent e) {
+        TalismanBattle.stop(e.getServer());
         var state = STATES.remove(e.getServer()); if (state != null) for (var s : state.values()) s.marker().discard();
     }
 }

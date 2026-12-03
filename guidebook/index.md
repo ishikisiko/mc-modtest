@@ -20,7 +20,7 @@ item_ids:
 - 获取装备：[锻造、玄铁甲与炼灵](./getting_started/forging.md)。安装 JEI 后，查看成品的「炼器」配方即可找到起坯主材。
 - 调整装备附魔：[扩展附魔台和篆纹阵](./getting_started/seal_array.md)、[仙纹图书馆](./getting_started/cangwen_array.md)。
 - 准备丹药：[丹炉与丹药](./getting_started/alchemy.md)、[青铜丹炉阵](./getting_started/alchemy_array.md)、[灵土与六味药材](./getting_started/spirit_farming.md)、[凝元果树与灵木](./getting_started/ningyuan_tree.md)。
-- 制作符箓：[朱纹制符案与三种符](./getting_started/talismans.md)。
+- 制作符箓：[朱纹制符案与战斗符](./getting_started/talismans.md)。
 - 战斗与远行：[高级武技](./getting_started/advanced_arts.md)、[太白剑脉绝技](./getting_started/locked_sword_arts.md)、[五行法修](./getting_started/elemental_arts.md)、[御剑飞行](./getting_started/flying_swords.md)。
 - 寻找城市和宗门：[舆图、宗门与居民交易](./getting_started/world_and_sects.md)、[探索、境界与城镇向导](./getting_started/exploration.md)。
 - 整理修炼物资：[灵石、灵石袋与兑换](./getting_started/spirit_stones.md)。

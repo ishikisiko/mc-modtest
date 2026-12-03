@@ -9,39 +9,68 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 
 public final class TalismanItem extends Item {
-    private final int kind;
-    public TalismanItem(Properties p, int kind) { super(p); this.kind = kind; }
+    private final TalismanContent.Variant variant;
+    public TalismanItem(Properties properties, TalismanContent.Variant variant) {
+        super(properties);
+        this.variant = variant;
+    }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack stack = p.getItemInHand(hand);
         if (level.isClientSide()) return InteractionResultHolder.success(stack);
         if (!(p instanceof ServerPlayer server)) return InteractionResultHolder.fail(stack);
-        boolean accepted = switch (kind) {
-            case 3 -> TalismanTravel.openHome(server, hand, 0);
-            case 4 -> p.isShiftKeyDown() ? TalismanTravel.mark(server, hand) : TalismanTravel.recall(server, hand);
-            default -> TalismanRuntime.use(server, stack, kind);
+        boolean accepted = switch (variant.form()) {
+            case HOME -> TalismanTravel.openHome(server, hand, 0);
+            case RECALL -> p.isShiftKeyDown() ? TalismanTravel.mark(server, hand) : TalismanTravel.recall(server, hand);
+            default -> TalismanRuntime.use(server, stack, variant);
         };
-        if (!accepted) return InteractionResultHolder.fail(stack);
-        return InteractionResultHolder.consume(stack);
+        return accepted ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
     }
     @Override public InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
-        if (kind < 3 || context.getPlayer() == null) return super.useOn(context);
+        if (context.getPlayer() == null || variant.form() != TalismanForm.HOME && variant.form() != TalismanForm.RECALL)
+            return super.useOn(context);
         return use(context.getLevel(), context.getPlayer(), context.getHand()).getResult();
     }
-    @Override public Component getName(ItemStack s) { return Component.empty().append(TalismanQuality.name(TalismanQuality.get(s))).append(" ").append(super.getName(s)); }
-    @Override public void appendHoverText(ItemStack s, TooltipContext c, List<Component> out, TooltipFlag flag) {
-        int q = TalismanQuality.get(s); var r = TalismanRules.get();
-        out.add(switch (kind) {
-            case 0 -> Component.literal("指向落点，预警后雷击一次 · 伤害 " + r.damage(q));
-            case 1 -> Component.literal("地符触发一次 · 定身 " + r.rootTicks(q) + " 刻；强敌缩短或免控");
-            case 2 -> Component.literal("自用护盾 " + r.shield(q) + " · " + r.ticks("ward", "duration_ticks") / 20 + " 秒；同源替换");
-            case 3 -> Component.literal("右键选择一块已激活的传送石碑，确认后传送");
-            default -> Component.literal("右键返回标记地点；Shift＋右键标记脚下位置");
-        });
-        if (kind == 1) out.add(Component.literal("潜行空手右击地符收回；离线/跨维度/到期消散"));
-        if (kind == 3) out.add(Component.literal("关闭列表不消耗；需要安装 Waystones"));
-        if (kind == 4) out.add(Component.literal("每人一个标记，重设会覆盖；标记不耗符，传送后保留"));
-        if (kind >= 3) out.add(Component.literal("各品质可前往相同地点；传送失败不消耗"));
-        out.add(Component.literal("激活消耗灵力 " + r.use("activation_power") + "；五种符共用间隔 " + r.use("cooldown_ticks") + " 刻"));
-        if (kind < 3) out.add(Component.literal("右键使用，可在渡劫中使用"));
+    @Override public Component getName(ItemStack stack) {
+        return Component.empty().append(TalismanQuality.name(TalismanQuality.get(stack))).append(" ").append(super.getName(stack));
+    }
+
+    public static String effectText(TalismanContent.Variant variant, int quality) {
+        var r = TalismanRules.get();
+        var form = variant.form();
+        var value = (java.util.function.Function<String, Double>) key -> r.battle(form, key, variant.realm(), quality);
+        return switch (form) {
+            case LIGHTNING -> "落雷伤害 " + number(value.apply("amount")) + "，半径 " + number(value.apply("radius")) + " 格";
+            case SNARE -> "地符触发一次，定身 " + r.rootTicks(quality) + " 刻";
+            case WARD -> "护盾 " + number(value.apply("amount")) + " 点，持续 " + number(r.ticks("ward", "duration_ticks") / 20d) + " 秒";
+            case HOME -> "传送至一处已激活的 Waystones 石碑";
+            case RECALL -> "右键返回，Shift＋右键标记脚下位置";
+            case BLADE -> "单体伤害 " + number(value.apply("amount")) + "，射程 " + number(value.apply("range")) + " 格";
+            case FLAME -> "火伤 " + number(value.apply("amount")) + "，扇面距离 " + number(value.apply("range")) + " 格";
+            case FROST -> "减速 " + number(r.setting("frost_slow", .01, .95) * 100) + "%，持续 "
+                    + number(value.apply("ticks") / 20) + " 秒，半径 " + number(value.apply("radius")) + " 格";
+            case REPEL -> "推开 " + number(value.apply("radius")) + " 格内的敌人";
+            case BREAK_SHIELD -> "削去至多 " + number(value.apply("amount")) + " 点灵力护盾";
+            case BREAK_ARMOR -> "降低 " + number(value.apply("amount")) + " 点护甲，持续 " + number(r.settingTicks("attribute_ticks") / 20d) + " 秒";
+            case IRON_SKIN -> "增加 " + number(value.apply("amount")) + " 点肉身防御，持续 " + number(r.settingTicks("attribute_ticks") / 20d) + " 秒";
+            case POISE -> "抵抗受击打断，持续 " + number(value.apply("ticks") / 20) + " 秒";
+            case UNBIND -> "缩短定身和减速各 " + number(value.apply("ticks") / 20) + " 秒";
+            case HEAL -> "立即回复 " + number(value.apply("amount")) + " 点生命";
+            case REGENERATION -> "每秒回复 " + number(value.apply("amount")) + " 点生命，持续 "
+                    + number(r.settingTicks("healing_pulses") * r.settingTicks("healing_interval") / 20d) + " 秒";
+        };
+    }
+
+    private static String number(double n) { return java.math.BigDecimal.valueOf(n).stripTrailingZeros().toPlainString(); }
+
+    @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> out, TooltipFlag flag) {
+        var r = TalismanRules.get();
+        out.add(Component.literal(effectText(variant, TalismanQuality.get(stack))));
+        if (variant.form() == TalismanForm.SNARE)
+            out.add(Component.literal("潜行空手右击收回未触发的地符，强敌可能免控"));
+        if (variant.form() == TalismanForm.HOME)
+            out.add(Component.literal("传送成功时付费，需要安装 Waystones"));
+        if (variant.form() == TalismanForm.RECALL)
+            out.add(Component.literal("每人保留一个标记，标记免费，传送后保留"));
+        out.add(Component.literal("激活消耗灵力 " + r.use("activation_power") + "，共用间隔 " + r.use("cooldown_ticks") + " 刻"));
     }
 }

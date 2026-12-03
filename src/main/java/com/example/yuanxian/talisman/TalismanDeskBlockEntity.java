@@ -57,9 +57,12 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
     public boolean button(ServerPlayer p, TalismanMenu menu, int button) {
         if (!valid(p) || p.containerMenu != menu || !menu.isFor(this) || !p.getUUID().equals(viewer)) return false;
         if (button == 11) { needsRelease = false; session.stop(); status = 0; return true; }
-        if (button >= 0 && button < TalismanContent.FORMULA_COUNT) {
+        int recipe = button < 5 ? button : button - TalismanMenu.SELECT_RECIPE;
+        if ((button < 5 || button >= TalismanMenu.SELECT_RECIPE)
+                && recipe >= 0 && recipe < TalismanContent.FORMULA_COUNT) {
             if (active()) return false;
-            selected = button; setChanged(); return true;
+            session.stop();
+            selected = recipe; setChanged(); return true;
         }
         if (button != 10 || corrupt || needsRelease) return false;
         if (batch != null && !batch.owner().equals(p.getUUID())) {
@@ -89,6 +92,7 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
         CultivationService.initializeCraftingAptitudes(p);
         var aptitude = CultivationService.craftingAptitudes(p);
         if (!aptitude.talismanInitialized() || CultivationService.getProfile(p).spiritualRoot().isEmpty()) { status = 5; return; }
+        if (!TalismanContent.VARIANTS.get(selected).allows(p)) { status = 9; return; }
         int quality = batch == null ? aptitude.qualityCap(CraftingAptitudes.Profession.TALISMAN, CraftingRules.get()) : batch.quality();
         ItemStack result = TalismanContent.result(batch == null ? selected : batch.recipe(), quality);
         if (!outputFits(result)) { status = 3; return; }

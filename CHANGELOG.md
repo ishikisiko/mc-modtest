@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.186.0
+
+- 朱纹制符案新增十一种战斗符，引雷符和护身符也按炼气至化神分档。成符品质取起笔时的制符资质。疗伤符立即回复生命，疗愈符在十秒内逐次回复。
+
 ## 0.185.2
 
 - 宗门蓝图共享相同的柱剖面，省城切片共享方块横排，炼器各阶段模型共用顶点、法线、贴图坐标与面索引。新增到这些资源族的内容在构建时自动整理和回读。

@@ -1,16 +1,46 @@
 package com.example.yuanxian.talisman;
 
 import com.google.gson.JsonObject;
+import java.util.List;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 /** 唯一数值来源是专属生成器发布的 rules.json。 */
 public final class TalismanRules {
+    public static final int REALM_COUNT = 5;
+    public record Realm(String id, String label) { }
     private final JsonObject root;
+    private final List<Realm> realms;
     private TalismanRules(JsonObject input) {
         root = input.deepCopy();
-        integer(root, "schema", 1, 1);
+        integer(root, "schema", 2, 2);
+        realms = root.getAsJsonObject("realms").entrySet().stream()
+                .map(e -> new Realm(e.getKey(), e.getValue().getAsString())).toList();
+        if (realms.size() != REALM_COUNT) throw new IllegalArgumentException("战斗符需要五重境界");
+        for (var form : TalismanForm.values()) {
+            for (var field : form.fields()) {
+                var table = root.getAsJsonObject("battle").getAsJsonObject(form.id()).getAsJsonArray(field);
+                if (table.size() != realms.size()) throw new IllegalArgumentException("制符境界数值无效：" + form.id());
+                for (var row : table) {
+                    if (row.getAsJsonArray().size() != 4) throw new IllegalArgumentException("制符品质数值必须有四档");
+                    double previous = 0;
+                    for (var cell : row.getAsJsonArray()) {
+                        double n = cell.getAsDouble();
+                        if (!Double.isFinite(n) || n <= 0 || n < previous || n > 10000
+                                || field.equals("ticks") && n != Math.rint(n))
+                            throw new IllegalArgumentException("制符品质数值无效：" + form.id() + "/" + field);
+                        previous = n;
+                    }
+                }
+            }
+        }
+        setting("frost_slow", 0.01, 0.95);
+        setting("repel_strength", 0.01, 4);
+        setting("flame_half_angle", 1, 90);
+        settingTicks("attribute_ticks");
+        settingTicks("healing_interval");
+        settingTicks("healing_pulses");
         int pulse = draw("pulse_ticks"), lease = draw("lease_ticks");
         if (draw("heartbeat_ticks") >= lease || lease >= pulse * 4 || draw("pulses") > 1000)
             throw new IllegalArgumentException("制符脉冲/租期无效");
@@ -18,7 +48,7 @@ public final class TalismanRules {
         use("activation_power"); use("cooldown_ticks"); use("max_per_player"); use("max_server"); use("particle_ticks"); use("reclaim_range"); use("range");
         for (int q = 1; q <= 4; q++) { damage(q); rootTicks(q); shield(q); }
         ticks("lightning", "warning_ticks"); ticks("snare", "lifetime_ticks"); ticks("ward", "duration_ticks");
-        radius("lightning"); radius("snare");
+        radius("snare");
         landingProbeBlocks();
     }
     private static final class Bundled { static final TalismanRules VALUE = load(); }
@@ -34,9 +64,21 @@ public final class TalismanRules {
     public int use(String key) { return integer(root.getAsJsonObject("use"), key, 1, 256); }
     public int ticks(String kind, String key) { return integer(root.getAsJsonObject(kind), key, 1, 72000); }
     public double radius(String kind) { return number(root.getAsJsonObject(kind), "radius", .1, 16); }
-    public float damage(int quality) { return (float) quality("lightning", "damage", quality); }
+    public List<Realm> realms() { return realms; }
+    public double battle(TalismanForm form, String field, int realm, int quality) {
+        TalismanQuality.require(quality);
+        return root.getAsJsonObject("battle").getAsJsonObject(form.id()).getAsJsonArray(field)
+                .get(realm - 1).getAsJsonArray().get(quality - 1).getAsDouble();
+    }
+    public double setting(String field, double min, double max) {
+        return number(root.getAsJsonObject("battle_settings"), field, min, max);
+    }
+    public int settingTicks(String field) {
+        return integer(root.getAsJsonObject("battle_settings"), field, 1, 1200);
+    }
+    public float damage(int quality) { return (float) battle(TalismanForm.LIGHTNING, "amount", 1, quality); }
     public int rootTicks(int quality) { return (int) quality("snare", "root_ticks", quality); }
-    public float shield(int quality) { return (float) quality("ward", "shield", quality); }
+    public float shield(int quality) { return (float) battle(TalismanForm.WARD, "amount", 1, quality); }
     public int landingProbeBlocks() { return integer(root.getAsJsonObject("home"), "landing_probe_blocks", 1, 2); }
     private double quality(String kind, String key, int quality) {
         TalismanQuality.require(quality);

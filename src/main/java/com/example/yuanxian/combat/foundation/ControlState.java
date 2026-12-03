@@ -62,6 +62,12 @@ public final class ControlState {
         return before - entries.size();
     }
 
+    public void shortenMovement(long now, int ticks) {
+        entries.replaceAll((key, entry) -> key.kind == Kind.POISE ? entry
+                : new Entry(Math.max(now, entry.until - ticks), entry.fraction));
+        expire(now);
+    }
+
     public int forgetCaster(UUID caster) {
         int before = entries.size();
         entries.keySet().removeIf(key -> key.caster.equals(caster));

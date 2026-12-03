@@ -22,11 +22,14 @@ import org.lwjgl.glfw.GLFW;
 /** 按住仅发送短租期心跳；纸面朱线完全按服务器脉冲绘制。 */
 public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> {
     public static final int HOLD_X = 110, HOLD_Y = 111, HOLD_W = 178, HOLD_H = 22;
-    private static final String[] NAMES = {"引雷符", "镇步符", "护身符", "回城符", "闪回符"};
+    private static final int PAGE_SIZE = 5;
     private final List<InkButton> recipes = new ArrayList<>();
     private InkButton hold;
     private boolean holding;
     private int heartbeat;
+    private int realm = 1, page, lastSelected = -1;
+    private List<Integer> visibleRecipes = List.of();
+    private InkButton previousPage, nextPage;
     public TalismanScreen(TalismanMenu m, Inventory i, Component t) {
         super(m, i, t); imageWidth = TalismanMenu.WIDTH; imageHeight = TalismanMenu.HEIGHT;
         inventoryLabelX = 110; inventoryLabelY = 144;
@@ -36,14 +39,43 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
     }
     @Override protected void init() {
         super.init(); recipes.clear(); holding = false;
-        for (int i = 0; i < NAMES.length; i++) {
-            final int id = i;
-            recipes.add(addRenderableWidget(new InkButton(leftPos + 8, topPos + 30 + i * 24, 88, 20, NAMES[i], () -> send(id))));
+        for (int i = 0; i < PAGE_SIZE; i++) {
+            final int index = i;
+            recipes.add(addRenderableWidget(new InkButton(leftPos + 8, topPos + 30 + i * 24, 88, 20, "", () -> {
+                int row = page * PAGE_SIZE + index;
+                if (row < visibleRecipes.size()) send(TalismanMenu.SELECT_RECIPE + visibleRecipes.get(row));
+            })));
         }
+        previousPage = addRenderableWidget(new InkButton(leftPos + 8, topPos + 151, 20, 18, "‹", () -> page--));
+        nextPage = addRenderableWidget(new InkButton(leftPos + 76, topPos + 151, 20, 18, "›", () -> page++));
+        addRenderableWidget(new InkButton(leftPos + 8, topPos + 175, 20, 18, "‹", () -> changeRealm(-1)));
+        addRenderableWidget(new InkButton(leftPos + 76, topPos + 175, 20, 18, "›", () -> changeRealm(1)));
+        syncSelection();
         hold = addRenderableWidget(new InkButton(leftPos + HOLD_X, topPos + HOLD_Y, HOLD_W, HOLD_H, "按住 · 注灵绘制", () -> {
             holding = true; heartbeat = 0; send(10);
         }));
     }
+    private void changeRealm(int step) {
+        realm = Math.floorMod(realm + step, TalismanRules.get().realms().size() + 1);
+        page = 0;
+        updateRecipes();
+    }
+
+    private void updateRecipes() {
+        visibleRecipes = java.util.stream.IntStream.range(0, TalismanContent.FORMULA_COUNT)
+                .filter(index -> TalismanContent.VARIANTS.get(index).realm() == realm).boxed().toList();
+    }
+
+    private int pageCount() { return (visibleRecipes.size() + PAGE_SIZE - 1) / PAGE_SIZE; }
+
+    private void syncSelection() {
+        if (lastSelected == menu.selected()) return;
+        lastSelected = menu.selected();
+        realm = TalismanContent.VARIANTS.get(lastSelected).realm();
+        updateRecipes();
+        page = visibleRecipes.indexOf(lastSelected) / PAGE_SIZE;
+    }
+
     private void stop() { if (holding) send(11); holding = false; }
     @Override protected void containerTick() {
         super.containerTick();
@@ -83,7 +115,7 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
         if (!completed.isEmpty()) {
             ResourceLocation item = BuiltInRegistries.ITEM.getKey(completed.getItem());
             icon = ResourceLocation.fromNamespaceAndPath(item.getNamespace(), "textures/item/" + item.getPath() + ".png");
-        } else icon = ResourceLocation.parse("yuanxian:textures/item/talisman_" + TalismanContent.formulaId(menu.selected()) + ".png");
+        } else icon = ResourceLocation.parse("yuanxian:textures/item/talisman_" + TalismanContent.VARIANTS.get(menu.selected()).form().id() + ".png");
         double fraction = !completed.isEmpty() ? 1 : menu.required() <= 0 ? 0 : (double) menu.progress() / menu.required();
         int height = (int) (32 * fraction);
         if (height > 0) g.blit(icon, paperX + 7, paperY + 3, 0, 0, 32, height, 32, 32);
@@ -96,7 +128,7 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
         CultivationInkTheme.text(g, font, "符纸", 114, 22, 34, CultivationInkTheme.MUTED);
         CultivationInkTheme.text(g, font, "灵墨", 150, 22, 34, CultivationInkTheme.MUTED);
         CultivationInkTheme.text(g, font, "成符", 258, 22, 34, CultivationInkTheme.MUTED);
-        String[] statuses = {"已暂停 · 按住继续", "朱纹渐成 · 持续注灵", "缺少符纸或朱砂灵墨", "输出满或品质不符 · 请取出", "灵力不足 · 已暂停", "尚未觉醒 · 无法注灵", "符稿属于另一位制符者", "符稿异常 · 保留待诊断", "成符 · 松开后可再绘"};
+        String[] statuses = {"已暂停 · 按住继续", "朱纹渐成 · 持续注灵", "缺少符纸或朱砂灵墨", "输出满或品质不符 · 请取出", "灵力不足 · 已暂停", "尚未觉醒 · 无法注灵", "符稿属于另一位制符者", "符稿异常 · 保留待诊断", "成符 · 松开后可再绘", "修为不足，无法绘制此符"};
         int status = Math.max(0, Math.min(statuses.length - 1, menu.status()));
         ItemStack completed = completedOutput();
         String statusText = completed.isEmpty() ? statuses[status] : "成符已入槽 · " + switch (status) {
@@ -104,9 +136,16 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
             case 3 -> "输出满或不兼容";
             case 4 -> "灵力不足";
             case 5 -> "尚未觉醒";
+            case 9 -> "修为不足";
             default -> "请取用";
         };
-        CultivationInkTheme.text(g, font, statusText, 110, 72, 178, status >= 2 && status <= 7 ? CultivationInkTheme.RED : CultivationInkTheme.INK);
+        CultivationInkTheme.text(g, font, TalismanContent.VARIANTS.get(menu.selected()).name().getString(),
+                110, 54, 80, CultivationInkTheme.INK);
+        CultivationInkTheme.text(g, font, statusText, 110, 72, 178,
+                status >= 2 && status != 8 ? CultivationInkTheme.RED : CultivationInkTheme.INK);
+        g.drawCenteredString(font, (page + 1) + "/" + pageCount(), 52, 156, CultivationInkTheme.INK);
+        String realmLabel = realm == 0 ? "通用" : TalismanRules.get().realms().get(realm - 1).label();
+        g.drawCenteredString(font, CultivationInkTheme.book(realmLabel), 52, 180, CultivationInkTheme.INK);
         String quality = menu.active() && menu.quality() >= 1 && menu.quality() <= 4 ? "冻结资质 " + menu.aptitude() + " · " + TalismanQuality.name(menu.quality()).getString() : "一纸一墨 · 灵力逐次支付";
         String readout = completed.isEmpty() ? quality + "  " + menu.progress() + "/" + menu.required()
                 : "成品 " + TalismanQuality.name(TalismanQuality.get(completed)).getString() + " ×" + completed.getCount()
@@ -116,9 +155,23 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
         CultivationInkTheme.text(g, font, "松开暂停，关闭后可继续绘制", 110, 135, 178, CultivationInkTheme.MUTED);
     }
     @Override public void render(GuiGraphics g, int mx, int my, float delta) {
+        syncSelection();
+        previousPage.active = page > 0;
+        nextPage.active = page + 1 < pageCount();
         for (int i = 0; i < recipes.size(); i++) {
-            recipes.get(i).active = !menu.active();
-            recipes.get(i).setMessage(CultivationInkTheme.book((menu.selected() == i ? "◆ " : "") + NAMES[i]));
+            var button = recipes.get(i);
+            int row = page * PAGE_SIZE + i;
+            button.visible = row < visibleRecipes.size();
+            button.active = button.visible && !menu.active();
+            if (button.visible) {
+                int selected = visibleRecipes.get(row);
+                var variant = TalismanContent.VARIANTS.get(selected);
+                String name = Component.translatable("item.yuanxian.talisman_" + variant.form().id()).getString();
+                if (variant.form().battle()) name = name.substring(name.indexOf('·') + 1);
+                button.setMessage(CultivationInkTheme.book((menu.selected() == selected ? "◆ " : "") + name));
+                button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.literal("下品：" + TalismanItem.effectText(variant, 1))));
+            }
         }
         if (hold != null) hold.setMessage(CultivationInkTheme.book(!completedOutput().isEmpty()
                 ? holding ? "已成符 · 松开后可再绘" : "按住 · 再绘一张"
