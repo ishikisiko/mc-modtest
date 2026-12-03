@@ -2,6 +2,7 @@ package com.example.yuanxian.forging;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.block.SpiritSoilBlock;
+import com.example.yuanxian.enchanting.SealRune;
 import com.example.yuanxian.item.ModDataComponents;
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -65,7 +66,8 @@ public final class WorkshopChainHarvest {
             this.initial=initial;
             this.rank=rank;
             this.ore=ore;
-            interval=ore==null ? WorkshopChainConfig.axeInterval(rank) : 0;
+            interval=ore==null ? Math.max(1,(int)Math.round(WorkshopChainConfig.axeInterval(rank)
+                    *(1-SealRune.KUAIFA.fraction(tool)))) : 0;
             nextTick=level.getGameTime()+interval;
         }
     }
@@ -82,7 +84,7 @@ public final class WorkshopChainHarvest {
         TagKey<Block> ore=null;
         if (tool.getItem() instanceof WorkshopTools.Pickaxe){
             ore=oreFamily(state);
-            if (ore==null || (WorkshopChainConfig.pickaxe(rank).count()==1
+            if (ore==null || (pickaxeLimits(rank, tool).count()==1
                     && !WorkshopToolSpecialties.has(tool,ForgeMark.SEEK_VEIN))) return;
         } else if (!wood(state) || WorkshopHarvestLedger.get(server).playerPlacedLog(pos)) return;
         var jobs=ACTIVE.computeIfAbsent(player.getUUID(),id -> new ArrayDeque<>());
@@ -93,6 +95,11 @@ public final class WorkshopChainHarvest {
     private static int rank(ItemStack tool){
         return WorkshopEquipment.craft(tool).flatMap(craft -> ForgingRules.get().recipe(craft.recipe()))
                 .map(recipe -> WorkshopChainConfig.rank(recipe.qualityTier())).orElse(-1);
+    }
+
+    private static WorkshopChainConfig.PickaxeLimits pickaxeLimits(int rank, ItemStack tool) {
+        var base = WorkshopChainConfig.pickaxe(rank);
+        return new WorkshopChainConfig.PickaxeLimits(base.radius(), Math.min(512, base.count() + SealRune.TUOMAI.integer(tool)));
     }
 
     private static boolean includes(Harvest job,ItemStack tool,BlockPos pos){
@@ -151,7 +158,7 @@ public final class WorkshopChainHarvest {
                 if (job.ore!=null){
                     if (WorkshopToolSpecialties.has(job.tool,ForgeMark.SEEK_VEIN))
                         job.tool.set(ModDataComponents.LAST_MINED_ORE_FAMILY.get(),job.ore.location());
-                    WorkshopHarvestSearch.mine(job.origin,WorkshopChainConfig.pickaxe(job.rank),pos -> {
+                    WorkshopHarvestSearch.mine(job.origin,pickaxeLimits(job.rank, job.tool),pos -> {
                         if (!job.level.hasChunkAt(pos)) return false;
                         BlockState state=job.level.getBlockState(pos);
                         return state.is(job.ore) && destroy(player,job,pos,state);

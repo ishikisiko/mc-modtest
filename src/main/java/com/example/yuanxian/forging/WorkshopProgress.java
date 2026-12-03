@@ -3,6 +3,7 @@ package com.example.yuanxian.forging;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
+import com.example.yuanxian.enchanting.SealRune;
 import com.example.yuanxian.equipment.EquipmentArmorItem;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.stats.runtime.RealmArmorRuntime;
@@ -70,12 +71,12 @@ public final class WorkshopProgress {
             case "shovel"->state.is(BlockTags.MINEABLE_WITH_SHOVEL);
             default->false;
         };
-        if(eligible&&WorkshopHarvestLedger.get(server).claim(pos))earn(stack,craft.get().work_experience());
+        if(eligible&&WorkshopHarvestLedger.get(server).claim(pos))earn(stack,SealRune.toolExperience(stack,craft.get().work_experience()));
     }
     public static void tilled(ItemStack stack,Level level,BlockPos pos,net.minecraft.world.entity.player.Player player){
         if(!(level instanceof ServerLevel server)||!(player instanceof ServerPlayer)||player.isCreative()||player.isSpectator())return;
         var craft=WorkshopEquipment.craft(stack);if(craft.isPresent()&&craft.get().kind().equals("hoe")&&WorkshopHarvestLedger.get(server).claim(pos))
-            earn(stack,craft.get().work_experience());
+            earn(stack,SealRune.toolExperience(stack,craft.get().work_experience()));
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void placed(BlockEvent.EntityPlaceEvent event){

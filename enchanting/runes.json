@@ -1,0 +1,29 @@
+{
+  "thresholds": [20, 40, 60, 80, 100],
+  "guard_min_qi": 0.5,
+  "resolve_max_health": 0.3,
+  "growth_radius": 3,
+  "growth_durability": 1,
+  "runes": {
+    "zhengfeng": {"name": "争锋", "target": "weapon", "values": [8, 16, 24, 32, 40], "description": "对大境界高于自己的敌对修士和妖兽提高伤害：%s%%。"},
+    "shouyuan": {"name": "守元", "target": "chest", "values": [5, 10, 15, 20, 25], "description": "灵力高于一半时，肉身防御提高 %s%%。"},
+    "zhenxin": {"name": "镇心", "target": "chest", "values": [3, 6, 9, 12, 15], "description": "生命低于三成时，物理抗性增加 %s 个百分点。"},
+    "juling": {"name": "聚灵", "target": "head", "values": [3, 6, 9, 12, 15], "description": "灵力上限提高 %s%%。"},
+    "huiyuan": {"name": "回元", "target": "head", "values": [6, 12, 18, 24, 30], "description": "自然回灵速度提高 %s%%。"},
+    "qiangshen": {"name": "强身", "target": "legs", "values": [3, 6, 9, 12, 15], "description": "生命上限提高 %s%%。", "attributes": ["minecraft:generic.max_health"], "operation": "add_multiplied_total"},
+    "yufa": {"name": "御法", "target": "legs", "values": [1.5, 3, 4.5, 6, 7.5], "description": "五系抗性各增加 %s 个百分点。", "attributes": ["yuanxian:metal_resistance", "yuanxian:wood_resistance", "yuanxian:water_resistance", "yuanxian:fire_resistance", "yuanxian:earth_resistance"], "operation": "add_value"},
+    "jixing": {"name": "疾行", "target": "feet", "values": [2, 4, 6, 8, 10], "description": "基础移速提高 %s%%。", "attributes": ["minecraft:generic.movement_speed"], "operation": "add_multiplied_base"},
+    "chenzu": {"name": "沉足", "target": "feet", "values": [5, 10, 15, 20, 25], "description": "击退抗性增加 %s 个百分点。", "attributes": ["minecraft:generic.knockback_resistance"], "operation": "add_value"},
+    "rongkuang": {"name": "熔矿", "target": "pickaxe", "values": [1, 2, 4, 6, -1], "description": "时运结算后，每块矿石掉出的粗矿最多自动熔炼 %s 份。", "full_description": "时运结算后，熔炼每块矿石实际掉出的所有可熔炼粗矿。"},
+    "tuomai": {"name": "拓脉", "target": "workshop_pickaxe", "values": [1, 2, 3, 4, 5], "description": "单次连锁采矿的上限增加 %s 块。"},
+    "kuaifa": {"name": "快伐", "target": "workshop_axe", "values": [10, 20, 30, 40, 50], "description": "连锁伐木间隔缩短 %s%%，最短一刻。"},
+    "fengcai": {"name": "丰材", "target": "axe", "values": [20, 40, 60, 80, 100], "description": "额外获得一根天然原木或一颗同品级凝元果的概率为 %s%%。手持斧头采果可生效。"},
+    "cuishu": {"name": "催熟", "target": "hoe", "values": [5, 10, 15, 20, 25], "description": "潜行右键未成熟的灵植。周围 7×7 内最多 %s 株各生长一阶段，每株消耗 1 点耐久。"},
+    "fengyao": {"name": "丰药", "target": "hoe", "values": [10, 20, 30, 40, 50], "description": "收获成熟灵植时，有 %s%% 的概率额外获得一份主药材。"},
+    "kuaicheng": {"name": "快成", "target": "hammer", "values": [8, 16, 24, 32, 40], "description": "每锤的有效成形点数提高 %s%%。"},
+    "jingduan": {"name": "精锻", "target": "hammer", "values": [4, 8, 12, 16, 20], "description": "手工锻打的工艺贡献提高 %s%%。"},
+    "jinggong": {"name": "精工", "target": "workshop_tools", "values": [10, 20, 30, 40, 50], "description": "器物历练收益提高 %s%%。"},
+    "guiku": {"name": "归库", "target": "harvest_tools", "values": [16, 32, 48, 64, 96], "description": "潜行右键乾坤核心绑定。采集产物送至 %s 格内已加载的绑定储存。"},
+    "jieling": {"name": "节灵", "target": "flight", "values": [5, 10, 15, 20, 25], "description": "飞行期间的持续耗灵降低 %s%%。"}
+  }
+}

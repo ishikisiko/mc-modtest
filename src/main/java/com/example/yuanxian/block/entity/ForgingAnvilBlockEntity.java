@@ -146,7 +146,7 @@ public final class ForgingAnvilBlockEntity extends BlockEntity {
         int reason = strikeReason();
         if (reason != 0) return refuse(smith, "workshop.yuanxian.status." + reason);
         var definition=((com.example.yuanxian.item.ForgingHammerItem)hammer.getItem()).definition();
-        var strike=WorkshopStriking.result(input(),storage.direction(),definition,ForgingSkill.level(smith),heat());
+        var strike=WorkshopStriking.result(input(),storage.direction(),definition,ForgingSkill.level(smith),heat(),hammer);
         var result=strike.stack();
         var costs = WorkshopStriking.costs(input());
         if (!costs.isEmpty()) {

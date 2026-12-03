@@ -1,5 +1,6 @@
 package com.example.yuanxian.orchard;
 
+import com.example.yuanxian.forging.SealToolDrops;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -7,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -71,11 +73,11 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
         var c=cycle(state);
         if(!c.ripe()) return InteractionResult.PASS;
-        if(!level.isClientSide) {
+        if(player instanceof ServerPlayer server) {
             var rules=OrchardRules.get();
             var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.enriched()?rules.highItem():rules.lowItem()));
-            level.setBlock(pos,withCycle(state,c.afterHarvest()),3);
-            popResource(level,pos,new ItemStack(item,rules.harvestCount()));
+            if (!level.mayInteract(server, pos) || !level.setBlock(pos,withCycle(state,c.afterHarvest()),3)) return InteractionResult.FAIL;
+            SealToolDrops.harvestFruit(server,pos,new ItemStack(item,rules.harvestCount()));
             level.playSound(null,pos,SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES,SoundSource.BLOCKS,1,1);
             level.gameEvent(GameEvent.BLOCK_CHANGE,pos,GameEvent.Context.of(player,state));
         }

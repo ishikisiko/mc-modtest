@@ -4,6 +4,7 @@ import com.example.yuanxian.cultivation.data.HeartMethod.DefenseAttributes;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.combat.runtime.CombatTargets;
+import com.example.yuanxian.enchanting.SealCombat;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.stats.DamageMath;
 import com.example.yuanxian.stats.BodyDefense;
@@ -300,13 +301,14 @@ public final class StatsRuntime {
             attack = attacker.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 0 : attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
         else attack = event.getAmount();
         if (!(attack > 0)) attack = event.getAmount();
-        var result = BodyDefense.calculate(attack, value(target, ModStatsAttributes.BODY_DEFENSE)
+        double defense = value(target, ModStatsAttributes.BODY_DEFENSE)
                 + com.example.yuanxian.cultivation.fate.JingangRuntime.defense(target, source)
-                + HeartTechniques.defenseExtra(target, source),
+                + HeartTechniques.defenseExtra(target, source);
+        var result = BodyDefense.calculate(attack, defense * SealCombat.bodyDefenseMultiplier(target),
                 attacker == null ? 0 : value(attacker, ModStatsAttributes.DEFENSE_PENETRATION),
                 attacker == null ? 0 : value(attacker, ModStatsAttributes.FLAT_DEFENSE_PENETRATION),
                 CultivationStatsRules.bundled());
-        double incoming = event.getAmount();
+        double incoming = event.getAmount() * SealCombat.attributedWeaponMultiplier(target, source);
         float defended = (float) (incoming * result.retainedFraction());
         event.setAmount(defended);
         BODY.put(event.getContainer(), new DefenseTrace(result, incoming, defended));
@@ -338,8 +340,10 @@ public final class StatsRuntime {
         if (type.isPresent()) {
             double penetration = source.getEntity() instanceof LivingEntity attacker
                     ? selectedPenetration(type.get(), attribute -> value(attacker, attribute)) : 0;
+            double resistance = value(target, resistance(type.get()));
+            if (type.get() == DamageType.PHYSICAL) resistance += SealCombat.physicalResistance(target);
             mitigation = DamageMath.mitigate(Math.max(0, postVanilla),
-                    value(target, resistance(type.get())), penetration, StatsRules.bundled());
+                    resistance, penetration, StatsRules.bundled());
             event.setNewDamage((float) mitigation.damage());
         }
         Scope scope = ACTIVE.get();

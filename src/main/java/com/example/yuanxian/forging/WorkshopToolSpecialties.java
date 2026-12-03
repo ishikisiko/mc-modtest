@@ -163,24 +163,29 @@ public final class WorkshopToolSpecialties {
         var growing = crop.getStateForAge(crop.getMaxAge() - 1);
         if (!growing.canSurvive(level, pos)) return;
         boolean instantBreak = mature.getDestroySpeed(level, pos) == 0;
+        var harvestingTool = tool.copy();
         var result = WorkshopToolWork.breakWithDrops(player, pos, mature);
         if (!result.broken()) return;
-        if (instantBreak && !tool.isEmpty()) tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        if (!level.getBlockState(pos).isAir() || !growing.canSurvive(level, pos)
-                || !level.setBlockAndUpdate(pos, growing)) return;
-        ImplementMotionEvents.worked(player, InteractionHand.MAIN_HAND, tool);
-        var rules = WorkshopSpecialtyRules.get();
-        int remaining = rules.herbsRetained();
-        var herb = crop.asItem();
-        for (var drop : result.drops()) {
-            if (remaining == 0 || !drop.isAlive() || !drop.getItem().is(herb)) continue;
-            int taken = Math.min(remaining, drop.getItem().getCount());
-            WorkshopToolWork.consumeDrop(drop, taken);
-            remaining -= taken;
-        }
-        if (remaining == 0 && level.random.nextDouble() < value(mark)) {
-            Block.popResource(level, pos, new ItemStack(herb, rules.herbsBonus()));
-            message(player, "herbs_bonus", rules.herbsBonus());
+        try {
+            if (instantBreak && !tool.isEmpty()) tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+            if (!level.getBlockState(pos).isAir() || !growing.canSurvive(level, pos)
+                    || !level.setBlockAndUpdate(pos, growing)) return;
+            ImplementMotionEvents.worked(player, InteractionHand.MAIN_HAND, tool);
+            var rules = WorkshopSpecialtyRules.get();
+            int remaining = rules.herbsRetained();
+            var herb = crop.asItem();
+            for (var drop : result.drops()) {
+                if (remaining == 0 || !drop.isAlive() || !drop.getItem().is(herb)) continue;
+                int taken = Math.min(remaining, drop.getItem().getCount());
+                WorkshopToolWork.consumeDrop(drop, taken);
+                remaining -= taken;
+            }
+            if (remaining == 0 && level.random.nextDouble() < value(mark)) {
+                SealToolDrops.popHarvest(player, harvestingTool, pos, new ItemStack(herb, rules.herbsBonus()));
+                message(player, "herbs_bonus", rules.herbsBonus());
+            }
+        } finally {
+            SealToolDrops.routeHarvest(player, harvestingTool, pos, result.drops());
         }
     }
 

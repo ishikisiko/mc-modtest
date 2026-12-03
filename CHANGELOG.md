@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.185.0
+
+- 篆纹阵新增二十种专属附魔，覆盖武器、防具、采集工具、炼器锤和御剑用飞剑。阵力每增加 20 点开放一级，最高 V 级，可在仙纹图书馆收录和重印。
+- 熔矿处理时运结算后的粗矿，丰材可增加成熟凝元果的收成。持有催熟锄时，可潜行右键灵植，消耗耐久让附近灵植生长。带归库的工具可将产物送进绑定的乾坤阵。
+
 ## 0.184.2
 
 - 铜背篆牒恢复为每片 5 点阵力。新增玄铁背篆牒，每片提供 8 点，可用玄铁锭和纸在工作台制作。两种篆牒可装在同一座篆纹阵中。

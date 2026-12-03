@@ -209,6 +209,64 @@ def starter_diagrams(source):
         yield name, starter_diagram(layout, layer, palette)
 
 
+def add_seal_runes(namespace, cfg, data, out, translations):
+    source = cfg / "runes.json"
+    rules = json.loads(source.read_text())
+    thresholds = rules["thresholds"]
+    assert thresholds == sorted(set(thresholds)) and len(thresholds) == 5
+    forging = data / "forging"
+    recipes = {r["id"]: r["output"] for r in json.loads((forging / "rules.json").read_text())["recipes"]}
+    crafts = json.loads((forging / "workshop.json").read_text())["crafts"]
+    tools = {kind: sorted({recipes[c["recipe"]] for c in crafts if c["kind"] == kind})
+             for kind in ("pickaxe", "axe", "hoe")}
+    hammers = json.loads((forging / "foundry.json").read_text())["hammers"]
+
+    groups = {
+        "weapon": ["#minecraft:enchantable/weapon", "#minecraft:enchantable/bow", "#minecraft:enchantable/crossbow",
+                   "#minecraft:enchantable/trident", f"{namespace}:zhaoshui_mirror", f"{namespace}:chiyu_gourd"],
+        "pickaxe": ["#minecraft:pickaxes"], "axe": ["#minecraft:axes"], "hoe": ["#minecraft:hoes"],
+        "workshop_pickaxe": tools["pickaxe"], "workshop_axe": tools["axe"],
+        "workshop_tools": sorted({item for group in tools.values() for item in group}),
+        "harvest_tools": ["#minecraft:pickaxes", "#minecraft:axes", "#minecraft:hoes"],
+        "hammer": [f"{namespace}:{h['id']}" for h in hammers],
+        "flight": [f"{namespace}:rideable_flying_sword", f"{namespace}:azure_cloud_flying_sword"],
+    }
+    armor = {"head": "head", "chest": "chest", "legs": "leg", "feet": "foot"}
+    groups.update({slot: [f"#minecraft:enchantable/{tag}_armor"] for slot, tag in armor.items()})
+    for target, items in groups.items():
+        assert items, target
+        out[data / f"tags/item/enchantable/seal/{target}.json"] = encoded({"replace": False, "values": items})
+
+    assert len(rules["runes"]) == 20
+    for name, rune in rules["runes"].items():
+        target = rune["target"]
+        values = rune["values"]
+        assert len(values) == len(thresholds) and target in groups
+        key = f"enchantment.{namespace}.{name}"
+        translations[key] = rune["name"]
+        for level, value in enumerate(values, 1):
+            translations[f"{key}.effect.{level}"] = rune["full_description"] if value == -1 else rune["description"] % value
+        effect = {
+            "description": {"translate": key},
+            "supported_items": f"#{namespace}:enchantable/seal/{target}",
+            "weight": 5, "max_level": len(thresholds), "anvil_cost": 4,
+            "min_cost": {"base": 1, "per_level_above_first": 10},
+            "max_cost": {"base": 46, "per_level_above_first": 10},
+            "slots": [target if target in armor else "mainhand"],
+        }
+        if "attributes" in rune:
+            for index, value in enumerate(values, 1):
+                assert value == values[0] * index, name
+            amount = {"type": "minecraft:linear", "base": values[0] / 100, "per_level_above_first": values[0] / 100}
+            effect["effects"] = {"minecraft:attributes": [
+                {"id": f"{namespace}:seal/{name}/{index}", "attribute": attribute,
+                 "amount": amount, "operation": rune["operation"]}
+                for index, attribute in enumerate(rune["attributes"])
+            ]}
+        out[data / f"enchantment/{name}.json"] = encoded(effect)
+    out[data / "enchanting/runes.json"] = source.read_bytes()
+
+
 def outputs(root, namespace):
     cfg = root / "enchanting"
     resource = root / "src/main/resources"
@@ -294,6 +352,8 @@ def outputs(root, namespace):
     out[data / "enchanting/discs.json"] = encoded(discs)
     for name in ("structures", "rules", "rings", "casket", "seal_rules"):
         out[data / f"enchanting/{name}.json"] = (cfg / f"{name}.json").read_bytes()
+    add_seal_runes(namespace, cfg, data, out, tr)
+    tr[f"enchantment.{namespace}.guiku.bound"] = "已绑定乾坤阵（%s，%s，%s）"
     lang = asset / "lang/zh_cn.json"
     prior = load_language(lang.read_text())
     out[lang] = language_text(prior, prior | tr).encode()

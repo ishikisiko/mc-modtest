@@ -7,14 +7,18 @@ import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.fml.loading.LoadingModList;
 import org.junit.jupiter.api.Test;
@@ -117,6 +121,39 @@ final class EnchantingTest {
         var book = RuneStorage.write(new ItemStack(Items.BOOK), Map.of(fortune, 7));
         assertEquals(7, RuneStorage.effects(book).get(fortune));
         assertEquals(64, RuneStorage.points(7));
+    }
+
+    @Test void sealRunesOpenAtTwentyPointIntervalsAndCanBeStoredAtFive() {
+        if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        var enchantments = VanillaRegistries.createLookup().lookupOrThrow(Registries.ENCHANTMENT);
+        var fixture = enchantments.getOrThrow(Enchantments.EFFICIENCY).value();
+        var runes = new MappedRegistry<>(Registries.ENCHANTMENT, com.mojang.serialization.Lifecycle.stable());
+        assertEquals(20, SealRune.values().length);
+        for (var rune : SealRune.values()) {
+            var definition = new Enchantment(Component.literal(rune.name()), fixture.definition(), fixture.exclusiveSet(), fixture.effects());
+            var holder = Registry.registerForHolder(runes, rune.id(), definition);
+            assertTrue(SealRules.drawable(holder, false));
+            assertFalse(RuneStorage.drawable(holder));
+            for (int level = 1; level <= 5; level++) {
+                assertEquals(level - 1, SealRules.RULES.level(holder, 20 * level - 1), rune.name());
+                assertEquals(level, SealRules.RULES.level(holder, 20 * level), rune.name());
+            }
+            assertTrue(RuneStorage.supported(holder, 5));
+            assertFalse(RuneStorage.supported(holder, 6));
+            var book = RuneStorage.write(new ItemStack(Items.BOOK), Map.of(holder, 5));
+            assertEquals(5, RuneStorage.effects(book).get(holder));
+        }
+        assertEquals(40, SealRune.ZHENGFENG.amount(5));
+        assertEquals(100, SealRune.FENGCAI.amount(5));
+        assertEquals(25, SealRune.CUISHU.amount(5));
+        assertEquals(96, SealRune.GUIKU.amount(5));
+
+        var holder = runes.getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, SealRune.JINGGONG.id()));
+        var tool = RuneStorage.write(new ItemStack(Items.DIAMOND_PICKAXE), Map.of(holder, 5));
+        assertEquals(1, SealRune.toolExperience(tool, 1));
+        assertEquals(2, SealRune.toolExperience(tool.copy(), 1));
     }
 
     @Test void frontAndRearDiscsControlTheirOwnDrawsAndTreasureRaisesRisk() {

@@ -1,0 +1,20 @@
+{
+  "description": {
+    "translate": "enchantment.yuanxian.fengcai"
+  },
+  "supported_items": "#yuanxian:enchantable/seal/axe",
+  "weight": 5,
+  "max_level": 5,
+  "anvil_cost": 4,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 46,
+    "per_level_above_first": 10
+  },
+  "slots": [
+    "mainhand"
+  ]
+}

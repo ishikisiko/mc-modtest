@@ -39,6 +39,8 @@ public final class RideableFlyingSwordEntity extends Entity {
     private int emptyTicks;
     private long prepaidTicks;
     private int cruiseMealRemainder;
+    private int sealDiscount;
+    private int sealRemainder;
     private boolean warned;
 
     private UUID ownerUuid;
@@ -56,7 +58,12 @@ public final class RideableFlyingSwordEntity extends Entity {
     }
 
     public void initializeFlight(ServerPlayer owner, boolean azure, FlyingSwordRules rules) {
+        initializeFlight(owner, azure, rules, 0);
+    }
+
+    public void initializeFlight(ServerPlayer owner, boolean azure, FlyingSwordRules rules, int sealDiscount) {
         this.rules = rules;
+        this.sealDiscount = sealDiscount;
         entityData.set(AZURE, azure);
         bindTo(owner);
     }
@@ -173,6 +180,11 @@ public final class RideableFlyingSwordEntity extends Entity {
                 } else {
                     cruiseMealRemainder = 0;
                 }
+            }
+            if (sealDiscount > 0) {
+                long partial = (rate % 100) * sealDiscount + sealRemainder;
+                rate -= rate / 100 * sealDiscount + partial / 100;
+                sealRemainder = (int) (partial % 100);
             }
             if (rate > 0 && !CultivationService.spendSpiritualPower(owner, rate)) {
                 landing = true;

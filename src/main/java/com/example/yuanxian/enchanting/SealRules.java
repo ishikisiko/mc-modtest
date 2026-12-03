@@ -73,10 +73,12 @@ public record SealRules(int strength_cap, Map<String, Integer> disc_strength, in
 
     static boolean drawable(Holder<Enchantment> rune, boolean treasure) {
         if (rune.is(EnchantmentTags.CURSE)) return false;
+        if (SealRune.of(rune) != null) return true;
         return SealRules.treasure(rune) ? treasure : RuneStorage.drawable(rune);
     }
 
     int level(Holder<Enchantment> rune, int strength) {
+        if (SealRune.of(rune) != null) return SealRune.maxLevel(strength);
         var thresholds = levels.get(EnchantingRules.key(rune));
         if (thresholds == null) return EnchantingRules.RULES.maxLevel(rune, strength);
         int level = 0;

@@ -63,6 +63,11 @@ public final class WorkshopToolWork {
         }
     }
 
+    static boolean capturing(ServerPlayer player, BlockPos pos) {
+        var capture = CAPTURING.get(player.getUUID());
+        return capture != null && capture.pos.equals(pos);
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void collectDrops(BlockDropsEvent event) {
         if (event.getBreaker() instanceof ServerPlayer player) {

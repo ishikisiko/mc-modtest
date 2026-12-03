@@ -21,6 +21,7 @@
     "EstatePhysicalMovementMixin",
     "EstatePlayerTeleportMixin",
     "CombatRulesMixin",
+    "CrossbowSealRuneMixin",
     "ArmorAttributeLimitsMixin",
     "ArmorSetFinalDamageMixin",
     "KitchenFoodDataMixin",

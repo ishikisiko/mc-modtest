@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "yuanxian:forged_pickaxe",
+    "yuanxian:huashen_dari_pickaxe",
+    "yuanxian:huashen_taixu_pickaxe",
+    "yuanxian:huashen_xuanji_pickaxe",
+    "yuanxian:jindan_jinwu_pickaxe",
+    "yuanxian:jindan_taiyin_pickaxe",
+    "yuanxian:jindan_zixiao_pickaxe",
+    "yuanxian:qi_chixia_pickaxe",
+    "yuanxian:qi_moqing_pickaxe",
+    "yuanxian:qi_tingyu_pickaxe",
+    "yuanxian:yuanying_jiuse_pickaxe",
+    "yuanxian:yuanying_qingdi_pickaxe",
+    "yuanxian:yuanying_xinghe_pickaxe",
+    "yuanxian:zhuji_baiqing_lingyun_pickaxe",
+    "yuanxian:zhuji_wuyao_yeque_pickaxe",
+    "yuanxian:zhuji_yuheng_yizhuang_pickaxe"
+  ]
+}

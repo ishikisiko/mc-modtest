@@ -1,5 +1,6 @@
 package com.example.yuanxian.forging;
 
+import com.example.yuanxian.enchanting.SealRune;
 import com.example.yuanxian.item.ModDataComponents;
 import net.minecraft.world.item.ItemStack;
 import java.util.Map;
@@ -35,9 +36,13 @@ public final class WorkshopStriking {
     }
     public record Strike(ItemStack stack,int points){}
     public static Strike result(ItemStack input,int direction,FoundryRules.Hammer hammer,int skill,int heat) {
+        return result(input,direction,hammer,skill,heat,ItemStack.EMPTY);
+    }
+    public static Strike result(ItemStack input,int direction,FoundryRules.Hammer hammer,int skill,int heat,ItemStack hammerStack) {
         if (WorkshopItems.valid(input)) {
             var before=input.get(ModDataComponents.WORKPIECE.get());
-            var contribution=FormingMath.contribution(WorkshopRules.get().formingPoints(before.recipe())-before.points(),hammer,skill,heat,FoundryRules.get());
+            var contribution=FormingMath.contribution(WorkshopRules.get().formingPoints(before.recipe())-before.points(),
+                    hammer,skill,heat,FoundryRules.get(),SealRune.KUAICHENG.fraction(hammerStack),SealRune.JINGDUAN.fraction(hammerStack));
             if(contribution.points()<1)throw new IllegalArgumentException("Cold or completed workpiece");
             var piece=before.work(contribution.points(),WorkshopRules.get());
             var result=WorkshopItems.advance(input,piece);

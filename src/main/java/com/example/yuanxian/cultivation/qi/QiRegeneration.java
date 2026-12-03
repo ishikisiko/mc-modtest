@@ -30,7 +30,7 @@ public final class QiRegeneration {
     }
 
     public long tick(QiRules rules, int coreFactorBasisPoints, int recoveryQuarters, boolean meditating, boolean full,
-                     int mealRecoveryPercent) {
+                     int bonusRecoveryPercent) {
         if (coreFactorBasisPoints < 0) throw new IllegalArgumentException("Core factor must be non-negative");
         if (recoveryQuarters < 0) throw new IllegalArgumentException("Fixed recovery must be non-negative");
         if (full) fraction = 0;
@@ -42,8 +42,8 @@ public final class QiRegeneration {
                 .multiply(BigInteger.valueOf(coreFactorBasisPoints))
                 .multiply(BigInteger.valueOf(meditating ? rules.meditationMultiplier() : 1))
                 .add(BigInteger.valueOf(recoveryQuarters).multiply(BigInteger.valueOf(125L * rules.regenIntervalTicks())));
-        if (mealRecoveryPercent > 0) {
-            scaled = scaled.multiply(BigInteger.valueOf(100L + mealRecoveryPercent)).divide(BigInteger.valueOf(100));
+        if (bonusRecoveryPercent > 0) {
+            scaled = scaled.multiply(BigInteger.valueOf(100L + bonusRecoveryPercent)).divide(BigInteger.valueOf(100));
         }
         BigInteger[] result = scaled.add(BigInteger.valueOf(fraction)).divideAndRemainder(UNIT);
         fraction = result[1].longValueExact();

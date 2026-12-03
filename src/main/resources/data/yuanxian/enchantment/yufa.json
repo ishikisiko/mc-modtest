@@ -1,0 +1,74 @@
+{
+  "description": {
+    "translate": "enchantment.yuanxian.yufa"
+  },
+  "supported_items": "#yuanxian:enchantable/seal/legs",
+  "weight": 5,
+  "max_level": 5,
+  "anvil_cost": 4,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 46,
+    "per_level_above_first": 10
+  },
+  "slots": [
+    "legs"
+  ],
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "id": "yuanxian:seal/yufa/0",
+        "attribute": "yuanxian:metal_resistance",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.015,
+          "per_level_above_first": 0.015
+        },
+        "operation": "add_value"
+      },
+      {
+        "id": "yuanxian:seal/yufa/1",
+        "attribute": "yuanxian:wood_resistance",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.015,
+          "per_level_above_first": 0.015
+        },
+        "operation": "add_value"
+      },
+      {
+        "id": "yuanxian:seal/yufa/2",
+        "attribute": "yuanxian:water_resistance",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.015,
+          "per_level_above_first": 0.015
+        },
+        "operation": "add_value"
+      },
+      {
+        "id": "yuanxian:seal/yufa/3",
+        "attribute": "yuanxian:fire_resistance",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.015,
+          "per_level_above_first": 0.015
+        },
+        "operation": "add_value"
+      },
+      {
+        "id": "yuanxian:seal/yufa/4",
+        "attribute": "yuanxian:earth_resistance",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.015,
+          "per_level_above_first": 0.015
+        },
+        "operation": "add_value"
+      }
+    ]
+  }
+}

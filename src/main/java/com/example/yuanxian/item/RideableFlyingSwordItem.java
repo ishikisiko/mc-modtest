@@ -1,5 +1,6 @@
 package com.example.yuanxian.item;
 
+import com.example.yuanxian.enchanting.SealRune;
 import com.example.yuanxian.entity.ModEntities;
 import com.example.yuanxian.entity.RideableFlyingSwordEntity;
 import com.example.yuanxian.entity.flight.*;
@@ -54,7 +55,7 @@ public final class RideableFlyingSwordItem extends Item {
                 || !serverLevel.getWorldBorder().isWithinBounds(sword.getBoundingBox())) {
             sword.discard(); return refuse(p, stack, "周围或头顶空间不足，无法唤剑。");
         }
-        sword.initializeFlight(p, azure, rules);
+        sword.initializeFlight(p, azure, rules, SealRune.JIELING.integer(stack));
         p.setShiftKeyDown(false);
         if (!serverLevel.addFreshEntity(sword) || !p.startRiding(sword, true)) {
             sword.discard(); return InteractionResultHolder.fail(stack);

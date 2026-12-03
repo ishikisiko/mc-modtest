@@ -183,7 +183,7 @@ public final class LegacyRuntime {
                             for(var target:targets(p,s.view.position(),s.art.radius())) {
                                 var owner=CombatTargets.owner(target);
                                 if(owner instanceof LivingEntity living&&!StaggerResistant.resists(living))living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,rules().ticks("ruler_slow_ticks"),rules().ticks("ruler_slow_amplifier"),false,false,true),p);
-                                if(hit(p,target,DamageType.EARTH,s.damage,s.art.damage()))awardMastery(p,s);
+                                if(hit(p,target,DamageType.EARTH,s.damage,s.art.damage(),s.held))awardMastery(p,s);
                             }
                         }
                     }
@@ -211,7 +211,7 @@ public final class LegacyRuntime {
         for(var e:contacts) {
             if(s.hit.size()>=rules().ticks("projection_targets"))break;
             if(!s.hit.add(CombatTargets.hitId(e)))continue;
-            if(hit(p,e,DamageType.METAL,s.damage,s.art.damage()))awardMastery(p,s);
+            if(hit(p,e,DamageType.METAL,s.damage,s.art.damage(),s.held))awardMastery(p,s);
         }
         Vec3 direction=end.subtract(from);s.view.setPos(end);s.view.setYRot((float)Math.toDegrees(Math.atan2(-direction.x,direction.z)));
         s.view.setXRot((float)-Math.toDegrees(Math.atan2(direction.y,direction.horizontalDistance())));
@@ -240,8 +240,13 @@ public final class LegacyRuntime {
         var h=p.level().clip(new ClipContext(a,b,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));return h.getType()==HitResult.Type.MISS?b:h.getLocation();
     }
     private static boolean hit(ServerPlayer p,Entity e,DamageType type,double base,double factor) {
+        return hit(p,e,type,base,factor,ItemStack.EMPTY);
+    }
+    private static boolean hit(ServerPlayer p,Entity e,DamageType type,double base,double factor,ItemStack weapon) {
         if(!legal(p,e))return false;
-        boolean hit=StatsRuntime.hurt(p,e,ElementalRules.source(p,type),StatsRuntime.outgoing(p,base,factor));
+        float damage = StatsRuntime.outgoing(p,base,factor);
+        damage *= (float) com.example.yuanxian.enchanting.SealCombat.weaponMultiplier(p,e,weapon);
+        boolean hit=StatsRuntime.hurt(p,e,ElementalRules.source(p,type),damage);
         if(hit)log(p,"hit",type.id()+" target="+e.getId());
         return hit;
     }
@@ -305,7 +310,7 @@ public final class LegacyRuntime {
         Set<Integer> seen=new HashSet<>();int n=0;
         for(var e:p.level().getEntities(p,new AABB(from,to).inflate(width),e->legal(p,e)).stream().sorted(Comparator.comparingDouble(e->e.distanceToSqr(from))).toList()) {
             if(!e.getBoundingBox().inflate(width).clip(from,to).isPresent()||!clear(p,from,e.getBoundingBox().getCenter())||!seen.add(CombatTargets.hitId(e)))continue;
-            hit(p,e,type,ElementalEffects.base(p,type),base/ElementalRules.number("base_damage",.1,100));if(++n>=rules().ticks("max_targets"))break;
+            hit(p,e,type,ElementalEffects.base(p,type),base/ElementalRules.number("base_damage",.1,100),p.getMainHandItem());if(++n>=rules().ticks("max_targets"))break;
         }
         LegacyEffects.emit(p,type==DamageType.FIRE?LegacyProjectionEntity.FIRE_JET:LegacyProjectionEntity.WATER_RAY,from,to,width,(int)rules().visual("ray_ticks"));
     }

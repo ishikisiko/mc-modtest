@@ -101,9 +101,11 @@ public final class SpiritualPowerRuntime {
             MeditationStatus status = MeditationManager.status(player);
             boolean meditating = status.state().meditating() && status.study().isEmpty() && status.practice().isEmpty();
             var recovery = HeartTechniques.recovery(player.registryAccess(), profile, WorldSimRuntime.data().map(data -> data.rules()));
-            int mealRecovery = meditating ? KitchenRuntime.percent(player, "kitchen_spirit_mushrooms") : 0;
+            int bonusRecovery = meditating ? KitchenRuntime.percent(player, "kitchen_spirit_mushrooms")
+                    : com.example.yuanxian.enchanting.SealRune.HUIYUAN.integer(
+                            player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
             long recovered = timer.tick(currentRules, recovery.basisPoints(), recovery.quarters(), meditating,
-                    profile.currentSpiritualPower() >= cap, mealRecovery);
+                    profile.currentSpiritualPower() >= cap, bonusRecovery);
             if (recovered > 0) {
                 long extra = (long) com.example.yuanxian.equipment.immortal.ArmorSetEquipment.two(player,
                         com.example.yuanxian.equipment.immortal.ArmorSetRules.Kind.XINGHE);
