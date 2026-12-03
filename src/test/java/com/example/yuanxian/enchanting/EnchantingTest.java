@@ -75,12 +75,19 @@ final class EnchantingTest {
         assertEquals(high, rules.price(100));
     }
 
-    @Test void installedCopperDiscsCanReachOneHundred() {
+    @Test void copperRetainsItsStrengthAndXuantieCanReachOneHundred() {
         var rules = SealRules.RULES;
-        var discs = SealProjection.SLOTS.stream().map(slot -> slot.role().equals("front") ? "copper" : "empty").toList();
-        assertEquals(100, rules.strength(4, discs));
-        assertEquals(100, rules.strength(15, discs));
-        assertEquals(20, rules.strength(4, List.of("copper", "crystal", "copper")));
+        var copper = SealProjection.SLOTS.stream().map(slot -> slot.role().equals("front") ? "copper" : "empty").toList();
+        var xuantie = SealProjection.SLOTS.stream().map(slot -> slot.role().equals("front") ? "xuantie" : "empty").toList();
+        assertEquals(64, rules.strength(4, copper));
+        assertEquals(75, rules.strength(15, copper));
+        assertEquals(100, rules.strength(4, xuantie));
+        assertEquals(100, rules.strength(15, xuantie));
+        assertEquals(17, rules.strength(4, List.of("copper", "crystal", "xuantie")));
+        assertTrue(SealDisc.keys().contains("xuantie"));
+        assertEquals("front", SealDisc.TYPES.get("xuantie").role());
+        assertEquals("增加 5 点阵力。", SealDisc.TYPES.get("copper").description());
+        assertEquals("增加 8 点阵力。", SealDisc.TYPES.get("xuantie").description());
     }
 
     @Test void everyExtendedEnchantmentReachesItsNewMaximumAtOneHundred() {

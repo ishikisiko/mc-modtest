@@ -6526,5 +6526,6 @@
   "item.yuanxian.dormant_golem": "未启灵的机关傀儡",
   "item.yuanxian.golem_wand": "傀儡魔杖",
   "block.yuanxian.golem_socket": "傀儡交互接口",
-  "itemGroup.yuanxian.workshop_golem": "源仙 · 机关傀儡"
+  "itemGroup.yuanxian.workshop_golem": "源仙 · 机关傀儡",
+  "item.yuanxian.seal_disc_xuantie": "玄铁背篆牒"
 }

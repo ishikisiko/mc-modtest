@@ -13,7 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 
-public record SealRules(int strength_cap, int copper_strength, int draw_slots, int max_draw_slots,
+public record SealRules(int strength_cap, Map<String, Integer> disc_strength, int draw_slots, int max_draw_slots,
         int direction_weight, int pairing_bonus, int treasure_weight, int risky_weight,
         int ordinary_risk, int treasure_risk, int risky_risk, List<Price> prices,
         Map<String, List<String>> directions, Map<String, List<Integer>> levels) {
@@ -47,7 +47,8 @@ public record SealRules(int strength_cap, int copper_strength, int draw_slots, i
     record Selection(int slots, String direction, String method, int pairing, boolean treasure, boolean first) {}
 
     public int strength(int base, List<String> discs) {
-        return Math.min(strength_cap, base + copper_strength * count(discs, "copper"));
+        int bonus = discs.stream().mapToInt(type -> disc_strength.getOrDefault(type, 0)).sum();
+        return Math.min(strength_cap, base + bonus);
     }
 
     Price price(int strength) {

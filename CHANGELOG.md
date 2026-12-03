@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.184.2
+
+- 铜背篆牒恢复为每片 5 点阵力。新增玄铁背篆牒，每片提供 8 点，可用玄铁锭和纸在工作台制作。两种篆牒可装在同一座篆纹阵中。
+
 ## 0.184.1
 
 - 篆纹阵阵力上限提高到 100，铜背篆牒每片提供 8 点。效率、锋利、力量、保护、耐久、时运和抢夺在 60、80、100 阵力各开放一级。31 至 100 阵力每次抽取消耗 1 个中品灵石。

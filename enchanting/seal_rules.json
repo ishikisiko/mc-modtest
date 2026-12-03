@@ -1,6 +1,6 @@
 {
   "strength_cap": 100,
-  "copper_strength": 8,
+  "disc_strength": {"copper": 5, "xuantie": 8},
   "draw_slots": 3,
   "max_draw_slots": 6,
   "direction_weight": 4,

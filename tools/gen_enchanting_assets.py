@@ -219,7 +219,10 @@ def outputs(root, namespace):
     casket = json.loads((cfg / "casket.json").read_text())
     discs = json.loads((cfg / "discs.json").read_text())
     seal_rules = json.loads((cfg / "seal_rules.json").read_text())
-    discs["copper"]["description"] = discs["copper"]["description"].format(copper_strength=seal_rules["copper_strength"])
+    for key, strength in seal_rules["disc_strength"].items():
+        disc = discs[key]
+        assert disc["role"] == "front" and strength > 0, key
+        disc["description"] = disc["description"].format(strength=strength)
     structures = json.loads((cfg / "structures.json").read_text())
     out = {}
     tr = {}

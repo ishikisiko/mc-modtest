@@ -5,9 +5,21 @@
     "color": "#e4ce9e",
     "motif": "M25 35 H75 V45 H60 V61 H49 V78 H64 V87 H37 V71 H39 V53 H25 Z",
     "edge": "M24 52 H33 M65 55 H75 V70 H66 M48 95 H53",
-    "description": "增加 8 点阵力。",
+    "description": "增加 5 点阵力。",
     "ingredients": [
       "minecraft:copper_ingot",
+      "minecraft:paper"
+    ]
+  },
+  "xuantie": {
+    "name": "玄铁背篆牒",
+    "role": "front",
+    "color": "#a8c2e3",
+    "motif": "M50 31 L70 54 L50 80 L30 54 Z M50 40 V71 M39 54 H61 M36 82 L50 96 L64 82",
+    "edge": "M24 44 V29 H40 M60 29 H76 V44 M24 71 V91 H36 M64 91 H76 V71",
+    "description": "增加 8 点阵力。",
+    "ingredients": [
+      "yuanxian:xuantie_ingot",
       "minecraft:paper"
     ]
   },
