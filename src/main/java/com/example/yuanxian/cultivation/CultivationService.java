@@ -264,13 +264,8 @@ public final class CultivationService {
     }
 
     private static long spiritualPowerCap(ServerPlayer player, CultivationProfile profile) {
-        long capacity = spiritualPowerCap(player.registryAccess(), profile,
-                com.example.yuanxian.cultivation.fate.FateService.state(player))
-                + com.example.yuanxian.equipment.immortal.ArmorSetEquipment.spiritBonus(player, profile);
-        double bonus = com.example.yuanxian.enchanting.SealRune.JULING.worn(player,
-                net.minecraft.world.entity.EquipmentSlot.HEAD);
-        long extra = (long) Math.floor(capacity * bonus);
-        return capacity + Math.min(extra, Long.MAX_VALUE - capacity);
+        return SpiritualPower.equippedCap(player.registryAccess(), profile,
+                com.example.yuanxian.cultivation.fate.FateService.state(player), player);
     }
 
     public static long spiritualPowerCap(RegistryAccess registries, CultivationProfile profile) {

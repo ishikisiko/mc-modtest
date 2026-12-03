@@ -4,8 +4,12 @@ import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.fate.FateState;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
+import com.example.yuanxian.enchanting.SealRune;
+import com.example.yuanxian.equipment.immortal.ArmorSetEquipment;
 import com.example.yuanxian.sim.cultivation.SpiritualPowerMath;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.OptionalLong;
 
@@ -38,6 +42,14 @@ public final class SpiritualPower {
                         .mapToDouble(definition -> definition.effect("power_cap_bonus")).sum()).orElse(0.0) : 0;
         return SpiritualPowerMath.capacity(stageCapacity(registries, profile),
                 bonus, HeartTechniques.spiritCapacity(registries, profile));
+    }
+
+    public static long equippedCap(RegistryAccess registries, CultivationProfile profile, FateState fates, LivingEntity wearer) {
+        long base = cap(registries, profile, fates);
+        if (wearer == null) return base;
+        long setBonus = ArmorSetEquipment.spiritBonus(wearer, profile);
+        long equipped = base + Math.min(setBonus, Long.MAX_VALUE - base);
+        return SpiritualPowerMath.capacity(equipped, SealRune.JULING.worn(wearer, EquipmentSlot.HEAD));
     }
 
     public static long clamp(long current, long cap) {

@@ -11,6 +11,7 @@ import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.meditation.MeditationStatus;
 import com.example.yuanxian.cultivation.meditation.StudyProgress;
 import com.example.yuanxian.cultivation.network.CultivationTimeSnapshotPayload;
+import com.example.yuanxian.cultivation.qi.SpiritualPower;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -68,8 +69,7 @@ public record PanelContext(
 
     public long spiritualPowerCap() {
         if (profile == null) return 0;
-        return com.example.yuanxian.cultivation.qi.SpiritualPower.cap(registries, profile, fates())
-                + com.example.yuanxian.equipment.immortal.ArmorSetEquipment.spiritBonus(minecraft.player, profile);
+        return SpiritualPower.equippedCap(registries, profile, fates(), minecraft.player);
     }
     public String text(String key, Object... arguments) {
         return Component.translatable(key, arguments).getString();
