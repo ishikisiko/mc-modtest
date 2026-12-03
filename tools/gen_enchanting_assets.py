@@ -245,7 +245,8 @@ def add_seal_runes(namespace, cfg, data, out, translations):
         key = f"enchantment.{namespace}.{name}"
         translations[key] = rune["name"]
         for level, value in enumerate(values, 1):
-            translations[f"{key}.effect.{level}"] = rune["full_description"] if value == -1 else rune["description"] % value
+            description = rune["full_description"] if value == -1 else rune["description"] % value
+            translations[f"{key}.effect.{level}"] = description.replace("%", "%%")
         effect = {
             "description": {"translate": key},
             "supported_items": f"#{namespace}:enchantable/seal/{target}",
