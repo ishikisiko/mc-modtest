@@ -1,6 +1,6 @@
 {
-  "strength_cap": 50,
-  "copper_strength": 5,
+  "strength_cap": 100,
+  "copper_strength": 8,
   "draw_slots": 3,
   "max_draw_slots": 6,
   "direction_weight": 4,
@@ -13,7 +13,7 @@
   "prices": [
     {"through": 15, "stones": 3, "grade": "low"},
     {"through": 30, "stones": 30, "grade": "low"},
-    {"through": 50, "stones": 1, "grade": "medium"}
+    {"through": 100, "stones": 1, "grade": "medium"}
   ],
   "directions": {
     "mineral": ["minecraft:fortune", "minecraft:silk_touch"],
@@ -21,12 +21,12 @@
     "weapon": ["minecraft:sharpness", "minecraft:smite", "minecraft:bane_of_arthropods", "minecraft:sweeping_edge", "minecraft:power", "minecraft:impaling", "minecraft:density", "minecraft:breach", "minecraft:wind_burst"]
   },
   "levels": {
-    "minecraft:efficiency": [0, 4, 8, 12, 15, 25, 45],
-    "minecraft:sharpness": [0, 4, 8, 12, 15, 25, 45],
-    "minecraft:power": [0, 4, 8, 12, 15, 25, 45],
-    "minecraft:protection": [0, 4, 8, 12, 30, 50],
-    "minecraft:unbreaking": [0, 6, 12, 25, 45],
-    "minecraft:fortune": [8, 12, 15, 40],
-    "minecraft:looting": [0, 6, 12, 40]
+    "minecraft:efficiency": [0, 4, 8, 12, 15, 25, 45, 60, 80, 100],
+    "minecraft:sharpness": [0, 4, 8, 12, 15, 25, 45, 60, 80, 100],
+    "minecraft:power": [0, 4, 8, 12, 15, 25, 45, 60, 80, 100],
+    "minecraft:protection": [0, 4, 8, 12, 30, 50, 60, 80, 100],
+    "minecraft:unbreaking": [0, 6, 12, 25, 45, 60, 80, 100],
+    "minecraft:fortune": [8, 12, 15, 40, 60, 80, 100],
+    "minecraft:looting": [0, 6, 12, 40, 60, 80, 100]
   }
 }

@@ -2,9 +2,21 @@ package com.example.yuanxian.enchanting;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
+import java.util.Map;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.neoforged.fml.loading.LoadingModList;
 import org.junit.jupiter.api.Test;
 
 final class EnchantingTest {
@@ -48,19 +60,56 @@ final class EnchantingTest {
         }
     }
 
-    @Test void sealPriceUsesTheInclusiveBoundariesAndCopperCapsAtFifty() {
+    @Test void sealPriceUsesTheInclusiveBoundariesThroughOneHundred() {
         var rules = SealRules.RULES;
         var low = new SealRules.Price(15, 3, SealRules.Grade.LOW);
         var middle = new SealRules.Price(30, 30, SealRules.Grade.LOW);
-        var high = new SealRules.Price(50, 1, SealRules.Grade.MEDIUM);
+        var high = new SealRules.Price(100, 1, SealRules.Grade.MEDIUM);
         assertEquals(low, rules.price(0));
         assertEquals(low, rules.price(15));
         assertEquals(middle, rules.price(16));
         assertEquals(middle, rules.price(30));
         assertEquals(high, rules.price(31));
         assertEquals(high, rules.price(50));
-        assertEquals(50, rules.strength(15, java.util.Collections.nCopies(12, "copper")));
-        assertEquals(14, rules.strength(4, java.util.List.of("copper", "crystal", "copper")));
+        assertEquals(high, rules.price(51));
+        assertEquals(high, rules.price(100));
+    }
+
+    @Test void installedCopperDiscsCanReachOneHundred() {
+        var rules = SealRules.RULES;
+        var discs = SealProjection.SLOTS.stream().map(slot -> slot.role().equals("front") ? "copper" : "empty").toList();
+        assertEquals(100, rules.strength(4, discs));
+        assertEquals(100, rules.strength(15, discs));
+        assertEquals(20, rules.strength(4, List.of("copper", "crystal", "copper")));
+    }
+
+    @Test void everyExtendedEnchantmentReachesItsNewMaximumAtOneHundred() {
+        if (LoadingModList.get() == null) {
+            LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        }
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        var enchantments = VanillaRegistries.createLookup().lookupOrThrow(Registries.ENCHANTMENT);
+        var maximums = Map.of("efficiency", 10, "sharpness", 10, "power", 10, "protection", 9,
+                "unbreaking", 8, "fortune", 7, "looting", 7);
+        maximums.forEach((id, maximum) -> {
+            var rune = enchantments.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT,
+                    ResourceLocation.withDefaultNamespace(id)));
+            var rules = SealRules.RULES;
+            assertEquals(maximum - 3, rules.level(rune, 59), id);
+            assertEquals(maximum - 2, rules.level(rune, 60), id);
+            assertEquals(maximum - 2, rules.level(rune, 79), id);
+            assertEquals(maximum - 1, rules.level(rune, 80), id);
+            assertEquals(maximum - 1, rules.level(rune, 99), id);
+            assertEquals(maximum.intValue(), rules.level(rune, 100), id);
+            assertTrue(RuneStorage.supported(rune, maximum), id);
+            assertFalse(RuneStorage.supported(rune, maximum + 1), id);
+        });
+        var fortune = enchantments.getOrThrow(Enchantments.FORTUNE);
+        assertEquals(3, EnchantingRules.RULES.maxLevel(fortune, 15));
+        var book = RuneStorage.write(new ItemStack(Items.BOOK), Map.of(fortune, 7));
+        assertEquals(7, RuneStorage.effects(book).get(fortune));
+        assertEquals(64, RuneStorage.points(7));
     }
 
     @Test void frontAndRearDiscsControlTheirOwnDrawsAndTreasureRaisesRisk() {

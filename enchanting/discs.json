@@ -5,7 +5,7 @@
     "color": "#e4ce9e",
     "motif": "M25 35 H75 V45 H60 V61 H49 V78 H64 V87 H37 V71 H39 V53 H25 Z",
     "edge": "M24 52 H33 M65 55 H75 V70 H66 M48 95 H53",
-    "description": "增加 5 点阵力。",
+    "description": "增加 {copper_strength} 点阵力。",
     "ingredients": [
       "minecraft:copper_ingot",
       "minecraft:paper"

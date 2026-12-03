@@ -219,6 +219,7 @@ def outputs(root, namespace):
     casket = json.loads((cfg / "casket.json").read_text())
     discs = json.loads((cfg / "discs.json").read_text())
     seal_rules = json.loads((cfg / "seal_rules.json").read_text())
+    discs["copper"]["description"] = discs["copper"]["description"].format(copper_strength=seal_rules["copper_strength"])
     structures = json.loads((cfg / "structures.json").read_text())
     out = {}
     tr = {}
@@ -287,7 +288,8 @@ def outputs(root, namespace):
     out[asset / "models/block/seal_member.json"] = encoded({
         "textures": {"particle": loc("block/enchanting/slate")}, "elements": []})
     out[data / "loot_table/blocks/seal_member.json"] = encoded({"type": "minecraft:block", "pools": []})
-    for name in ("structures", "rules", "rings", "casket", "discs", "seal_rules"):
+    out[data / "enchanting/discs.json"] = encoded(discs)
+    for name in ("structures", "rules", "rings", "casket", "seal_rules"):
         out[data / f"enchanting/{name}.json"] = (cfg / f"{name}.json").read_bytes()
     lang = asset / "lang/zh_cn.json"
     prior = load_language(lang.read_text())
@@ -301,8 +303,10 @@ def outputs(root, namespace):
         out[path] = encoded(tag)
     mineable = resource / "data/minecraft/tags/block/mineable/pickaxe.json"
     tag = json.loads(mineable.read_text())
-    tag["values"] = sorted(set(tag["values"]) | {loc("seal_member")}
-                           | {loc(part) for part in parts if part in FRONT or part.startswith(("library_", "seal_"))})
+    enchanting_blocks = {loc("seal_member")} | {
+        loc(part) for part in parts if part in FRONT or part.startswith(("library_", "seal_"))
+    }
+    tag["values"].extend(sorted(enchanting_blocks.difference(tag["values"])))
     out[mineable] = encoded(tag)
     layout = structures["seal"] + [[0, -1, 0, "enchanting_socket"], [0, 0, 0, "seal_table"]]
     assert len({tuple(row[:3]) for row in layout}) == len(layout)
