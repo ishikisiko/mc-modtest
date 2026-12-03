@@ -93,11 +93,13 @@ public final class TalismanContent {
     }
     public static void register(IEventBus bus) {
         BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus); COMPONENTS.register(bus); ATTACHMENTS.register(bus);
+        com.example.yuanxian.talisman.array.TalismanArrayContent.register(bus);
         TalismanRuntime.register();
         NeoForge.EVENT_BUS.addListener(TalismanCommands::register);
     }
     public static void creative(net.minecraft.world.item.CreativeModeTab.Output output) {
         output.accept(DESK_ITEM.get()); output.accept(PAPER.get()); output.accept(INK.get());
         FORMULAS.forEach(form -> output.accept(form.get()));
+        com.example.yuanxian.talisman.array.TalismanArrayContent.creative(output);
     }
 }

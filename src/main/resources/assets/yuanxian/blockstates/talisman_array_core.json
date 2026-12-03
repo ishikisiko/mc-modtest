@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "yuanxian:block/talisman_array_core"
+    },
+    "facing=east": {
+      "model": "yuanxian:block/talisman_array_core",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "yuanxian:block/talisman_array_core",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "yuanxian:block/talisman_array_core",
+      "y": 270
+    }
+  }
+}

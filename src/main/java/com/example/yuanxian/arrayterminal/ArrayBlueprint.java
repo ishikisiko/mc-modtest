@@ -8,6 +8,10 @@ import com.example.yuanxian.forging.array.ForgingArrayBlock;
 import com.example.yuanxian.forging.array.ForgingArrayContent;
 import com.example.yuanxian.forging.array.ForgingArrayPattern;
 import com.example.yuanxian.forging.array.ForgingArrayRules;
+import com.example.yuanxian.talisman.array.TalismanArrayBlock;
+import com.example.yuanxian.talisman.array.TalismanArrayContent;
+import com.example.yuanxian.talisman.array.TalismanArrayLayout;
+import com.example.yuanxian.talisman.array.TalismanArrayPattern;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -24,13 +28,15 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
     public static final int MAX_TIER = 3;
 
     public enum Family {
-        ALCHEMY, FORGING;
+        ALCHEMY, FORGING, TALISMAN;
 
         public static Family fromController(BlockState state) {
             if (state.getBlock() instanceof AlchemyArrayBlock block && block.role() == AlchemyArrayRules.Role.CONTROLLER)
                 return ALCHEMY;
             if (state.getBlock() instanceof ForgingArrayBlock block && block.role() == ForgingArrayRules.Role.CONTROLLER)
                 return FORGING;
+            if (state.getBlock() instanceof TalismanArrayBlock block && block.role() == TalismanArrayLayout.Part.CORE)
+                return TALISMAN;
             return null;
         }
     }
@@ -43,13 +49,17 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
         static Mark decode(int bits) { return VALUES[bits]; }
     }
 
-    public record Cell(BlockPos pos, BlockState state, boolean oriented, Direction optionalSocket) {
-        public Cell(BlockPos pos, BlockState state, boolean oriented) { this(pos, state, oriented, null); }
+    public record Cell(BlockPos pos, BlockState state, boolean oriented, Direction optionalSocket, Direction materialFace) {
+        public Cell(BlockPos pos, BlockState state, boolean oriented) { this(pos, state, oriented, null, null); }
+        public Cell(BlockPos pos, BlockState state, boolean oriented, Direction optionalSocket) {
+            this(pos, state, oriented, optionalSocket, null);
+        }
         public boolean air() { return state.isAir(); }
         public Item item() { return state.getBlock().asItem(); }
 
         public boolean matches(BlockState actual) {
             if (air()) return actual.isAir();
+            if (TalismanArrayPattern.matchesPort(actual, materialFace)) return true;
             if (optionalSocket != null && com.example.yuanxian.golem.GolemSocket.matches(actual, optionalSocket)) return true;
             return actual.is(state.getBlock()) && (!oriented
                     || actual.getValue(BlockStateProperties.HORIZONTAL_FACING)
@@ -77,25 +87,46 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
                         role == ForgingArrayRules.Role.CONTROLLER,
                         com.example.yuanxian.golem.GolemSocket.cell(cell.x(), cell.y(), cell.z()) ? front : null);
             }).toList();
+            case TALISMAN -> TalismanArrayLayout.form(tier).cells().stream().map(cell -> {
+                var pos = TalismanArrayLayout.world(root, front, cell.local());
+                var state = TalismanArrayContent.part(cell.part()).defaultBlockState();
+                boolean oriented = cell.part() == TalismanArrayLayout.Part.CORE;
+                return new Cell(pos, oriented ? state.setValue(TalismanArrayBlock.FACING, front) : state,
+                        oriented, null, cell.outward(front));
+            }).toList();
         };
     }
 
     public BlockPos center() {
+        if (family == Family.TALISMAN)
+            return TalismanArrayLayout.world(root, front, BlockPos.ZERO);
         return root.relative(front.getOpposite(), family == Family.ALCHEMY ? 1 : ForgingArrayRules.CENTER_Z);
     }
 
     public int radius(int tier) {
+        if (family == Family.TALISMAN) return TalismanArrayLayout.form(tier).width() / 2;
         return family == Family.ALCHEMY ? tier : ForgingArrayRules.get().layout(ForgingArrayRules.Tier.byIndex(tier)).radius();
+    }
+
+    public int depth(int tier) {
+        return family == Family.TALISMAN ? TalismanArrayLayout.form(tier).depth() : radius(tier) * 2 + 1;
     }
 
     public Component tierName(int tier) {
         if (tier == 0) return Component.translatable("screen.yuanxian.array_terminal.unformed");
+        if (family == Family.TALISMAN)
+            return Component.literal(switch (tier) {
+                case 1 -> "拓符阵";
+                case 2 -> "拓符阵·并行";
+                default -> "拓符阵·分流";
+            });
         if (family == Family.FORGING) return ForgingArrayRules.Tier.byIndex(tier).label();
         return Component.translatable("screen.yuanxian.array_terminal.alchemy." + tier);
     }
 
     int formed(Level level) {
         return switch (family) {
+            case TALISMAN -> TalismanArrayPattern.inspect(level, root, front, Map.of());
             case ALCHEMY -> AlchemyArrayPattern.inspect(level, root, front).tier().ordinal();
             case FORGING -> ForgingArrayPattern.check(level, root, front).tier().ordinal();
         };
@@ -103,6 +134,7 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
 
     int projected(Level level, Map<BlockPos, BlockState> additions) {
         return switch (family) {
+            case TALISMAN -> TalismanArrayPattern.inspect(level, root, front, additions);
             case ALCHEMY -> AlchemyArrayPattern.projectedTier(level, root, front, additions).ordinal();
             case FORGING -> ForgingArrayPattern.projectedTier(level, root, front, additions).ordinal();
         };
@@ -111,6 +143,8 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
     boolean usedByAnotherArray(Level level, Cell cell, Map<BlockPos, Integer> neighbors) {
         // Call only on a matching, pre-existing part. Reuse the same ownership candidates as rendering.
         return switch (family) {
+            case TALISMAN -> TalismanArrayPattern.occupiedByOther(level, root, cell.pos(),
+                    ((TalismanArrayBlock) level.getBlockState(cell.pos()).getBlock()).role());
             case ALCHEMY -> AlchemyArrayPattern.hasPresentationOwner(cell.pos(),
                     ((AlchemyArrayBlock) cell.state().getBlock()).role(),
                     (pos, direction, minimum) -> ownedTier(level, pos, direction, neighbors) >= minimum.ordinal());

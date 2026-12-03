@@ -132,7 +132,7 @@ above and link the relevant contract. Update only affected documentation.
 
 四组遗迹传承：[游剑妖、照影妖、吞火蟾、守碑石灵与秘籍、器物、原生遗迹](../features/legacy-encounters.md)。
 
-御剑、符箓与渡劫：[耗灵飞行与青霄飞剑](../features/flying-sword-demo.md)、[制符资质、持续注灵及回城／闪回符](../features/talismans.md)、[正式金丹雷劫](../features/tribulation.md)。飞剑入口亦见 KB27，资质见 KB50，金丹突破见 KB30。
+御剑、符箓与渡劫：[耗灵飞行与青霄飞剑](../features/flying-sword-demo.md)、[制符资质、拓符阵及回城／闪回符](../features/talismans.md)、[正式金丹雷劫](../features/tribulation.md)。飞剑入口亦见 KB27，资质见 KB50，金丹突破见 KB30。
 
 委托秘境：[六张地图的空间、作者输入与预览](../features/quest-realms-maps.md)、[五关战斗与一关纯解谜的完整玩法设计](../features/quest-realms-gameplay.md)、[保留的书院复玩方案与纯战斗候选](../features/quest-realms-candidates.md)、[山寨清剿与兽巢讨伐的完整关卡模型](../features/combat-quest-models.md)。两张纯战斗图从0.131.0起接入[江湖榜远征、地区境界、光照与有限刷怪](../features/combat-quest-runtime.md)，其余六图尚未接入。[0.131.0原生检查记录](../testing/2026-11-14-combat-quest-runtime.md)记录固定源与失败修复。既有主世界战斗遗迹见KB53。
 

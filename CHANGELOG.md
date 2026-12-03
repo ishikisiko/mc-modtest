@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.187.0
+
+- 新增拓符阵。可用多方块搭建终端查看三档阵图，逐档扩建。只有外露基石支持安装可设为进料或出料的物料口。
+- 拓符阵使用玩家授权的符式生产。初阶安装三个印头，并行档增加两个批量印头，分流档可按优先级执行工单、把成符送到指定出口，并为相邻的箱子或木桶补库存。
+
 ## 0.186.0
 
 - 朱纹制符案新增十一种战斗符，引雷符和护身符也按炼气至化神分档。成符品质取起笔时的制符资质。疗伤符立即回复生命，疗愈符在十秒内逐次回复。

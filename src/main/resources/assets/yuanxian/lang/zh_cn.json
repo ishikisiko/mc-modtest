@@ -6711,5 +6711,9 @@
   "item.yuanxian.talisman_poise_spirit_transformation": "化神·固身符",
   "item.yuanxian.talisman_unbind_spirit_transformation": "化神·解缚符",
   "item.yuanxian.talisman_heal_spirit_transformation": "化神·疗伤符",
-  "item.yuanxian.talisman_regeneration_spirit_transformation": "化神·疗愈符"
+  "item.yuanxian.talisman_regeneration_spirit_transformation": "化神·疗愈符",
+  "block.yuanxian.talisman_array_core": "拓符阵枢",
+  "block.yuanxian.talisman_array_base": "拓符基石",
+  "block.yuanxian.talisman_array_frame": "拓符阵架",
+  "block.yuanxian.talisman_array_port": "拓符物料口"
 }

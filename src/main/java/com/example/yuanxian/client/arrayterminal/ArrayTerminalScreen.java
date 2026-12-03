@@ -234,7 +234,7 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
         var target = menu.site().tierName(menu.selected());
         drawFitted(g, target, targetX, baseline, right - 57 - targetX, WARM);
         int sizeX = targetX + font.width(target) + 6;
-        var size = Component.literal(side + "×" + side);
+        var size = Component.literal(side + "×" + menu.site().depth(menu.selected()));
         if (sizeX + font.width(size) < right - 57) g.drawString(font, size, sizeX, baseline, QUIET, false);
         g.hLine(leftPos + 7, right - 8, topPos + 27, 0xFF566660);
 

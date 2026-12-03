@@ -151,12 +151,16 @@ def outputs():
                 out[ASSETS/f'models/item/{variant}.json']=encoded({'parent':f'yuanxian:item/{base}'})
     for name,recipe in read('recipes.json').items(): out[DATA/f'recipe/{name}.json']=encoded(recipe)
     out[DATA/'loot_table/blocks/talisman_desk.json']=encoded({'type':'minecraft:block','pools':[]})
+    from tools.talisman import array_assets
+    out.update(array_assets.outputs(SOURCE, ASSETS, DATA, encoded))
     # Only new keys are owned here; existing alchemy/forging translations keep their generator.
     for language in ('zh_cn','en_us'):
         langpath=ASSETS/f'lang/{language}.json'; lang=json.loads((ROOT/langpath).read_text())
         for name,label in rule['names'].items(): lang[('block' if name=='talisman_desk' else 'item')+'.yuanxian.'+name]=label
         lang.update({f'item.yuanxian.{item}': name for item,name in variant_names.items()})
         lang.update({'screen.yuanxian.crafting.talisman':'制符','screen.yuanxian.crafting.talisman_awaken':'前往测灵碑觉醒灵根，测定炼丹、炼器与制符天资。','screen.yuanxian.crafting.talisman_footer':'三项天资独立保存。制符案持续按住注灵，松开暂停；同一符式按品质增强。'})
+        if language == 'zh_cn':
+            lang.update({f'block.yuanxian.{part}': name for part, name in array_assets.PARTS.items()})
         out[langpath]=encoded(lang)
     return out
 

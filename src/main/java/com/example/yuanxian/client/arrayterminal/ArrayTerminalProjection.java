@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -106,6 +107,8 @@ public final class ArrayTerminalProjection {
                 var root = site.root();
                 pose.translate(root.getX(), root.getY(), root.getZ());
                 switch (site.family()) {
+                    case TALISMAN -> com.example.yuanxian.client.talisman.array.TalismanArrayRenderer
+                            .renderTerminalPreview(pose, buffers, site.front(), menu.selected());
                     case ALCHEMY -> AlchemyArrayRenderer.renderTerminalPreview(pose, buffers, site.front(),
                             AlchemyArrayRules.Tier.values()[menu.selected()]);
                     case FORGING -> ForgingArrayRenderer.renderTerminalPreview(pose, buffers, site.front(),
@@ -120,7 +123,7 @@ public final class ArrayTerminalProjection {
             Item selected = screen.chosenPart();
             boolean shortage = selected != null && screen.shortStock(selected);
             var center = site.center();
-            footprint(pose, out, center, site.radius(menu.selected()));
+            footprint(pose, out, center, site.front(), site.radius(menu.selected()), site.depth(menu.selected()));
             var projection = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
             int guiWidth = mc.getWindow().getGuiScaledWidth(), guiHeight = mc.getWindow().getGuiScaledHeight();
             var points = new ArrayList<Hit>();
@@ -197,12 +200,16 @@ public final class ArrayTerminalProjection {
         line(pose, out, x, y, z, x, z + .23, r, g, b, .37f);
     }
 
-    private static void footprint(PoseStack pose, VertexConsumer out, BlockPos center, int radius) {
-        double extent = radius + .54;
+    private static void footprint(PoseStack pose, VertexConsumer out, BlockPos center, Direction front, int radius, int depth) {
+        double width = radius + .54;
+        double length = depth * .5 + .04;
+        boolean northSouth = front.getAxis() == Direction.Axis.Z;
+        double extentX = northSouth ? width : length;
+        double extentZ = northSouth ? length : width;
         for (int dx : new int[]{-1, 1}) for (int dz : new int[]{-1, 1}) {
-            double x = center.getX() + .5 + dx * extent;
+            double x = center.getX() + .5 + dx * extentX;
             double y = center.getY() + .035;
-            double z = center.getZ() + .5 + dz * extent;
+            double z = center.getZ() + .5 + dz * extentZ;
             line(pose, out, x, y, z, x - dx * .7, z, .53f, .92f, .77f, .8f);
             line(pose, out, x, y, z, x, z - dz * .7, .53f, .92f, .77f, .8f);
         }

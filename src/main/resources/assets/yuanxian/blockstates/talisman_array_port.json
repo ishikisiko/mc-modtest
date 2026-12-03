@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,output=false": {
+      "model": "yuanxian:block/talisman_array_port"
+    },
+    "facing=north,output=true": {
+      "model": "yuanxian:block/talisman_array_port_output"
+    },
+    "facing=east,output=false": {
+      "model": "yuanxian:block/talisman_array_port",
+      "y": 90
+    },
+    "facing=east,output=true": {
+      "model": "yuanxian:block/talisman_array_port_output",
+      "y": 90
+    },
+    "facing=south,output=false": {
+      "model": "yuanxian:block/talisman_array_port",
+      "y": 180
+    },
+    "facing=south,output=true": {
+      "model": "yuanxian:block/talisman_array_port_output",
+      "y": 180
+    },
+    "facing=west,output=false": {
+      "model": "yuanxian:block/talisman_array_port",
+      "y": 270
+    },
+    "facing=west,output=true": {
+      "model": "yuanxian:block/talisman_array_port_output",
+      "y": 270
+    }
+  }
+}
