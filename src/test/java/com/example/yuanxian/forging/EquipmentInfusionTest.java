@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -39,7 +40,7 @@ class EquipmentInfusionTest {
         // Exercise the public API against the real authored recipe IDs. Standalone unit tests
         // bootstrap vanilla only, so provide damageable fixtures in bounded registry windows.
         var items=(MappedRegistry<Item>)BuiltInRegistries.ITEM;
-        var toolMaterials=WorkshopToolSets.materials().stream()
+        Map<String, Tier> toolMaterials=WorkshopToolSets.materials().stream()
                 .collect(Collectors.toMap(WorkshopToolSets.Material::prefix, WorkshopToolSets.Material::tier));
         synchronized(items) {
             items.unfreeze();
