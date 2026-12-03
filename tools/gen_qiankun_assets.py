@@ -60,11 +60,9 @@ INGREDIENTS = {
     "S": "minecraft:polished_deepslate",
     "B": "minecraft:copper_ingot",
     "J": "minecraft:prismarine_shard",
-    "C": "minecraft:compass",
     "A": "minecraft:amethyst_shard",
 }
 RECIPES = {
-    "core": (["JAJ", "BCB", "SSS"], 1),
     "floor": (["SSS", " B "], 12),
     "column": (["JSJ", " S ", " B "], 4),
     "beam": (["SSS", "JBJ"], 6),
@@ -201,13 +199,14 @@ def outputs():
             yield ASSETS + f"models/block/{name}_{index}.json", json_bytes(block_model(model))
         yield ASSETS + f"blockstates/{name}.json", json_bytes({"variants": variants})
         yield ASSETS + f"models/item/{name}.json", json_bytes({"parent": ref + "_0"})
-        pattern, count = RECIPES[part]
-        used = set("".join(pattern).replace(" ", ""))
-        yield DATA + f"recipe/{name}.json", json_bytes({
-            "type": "minecraft:crafting_shaped", "category": "building", "pattern": pattern,
-            "key": {key: {"item": INGREDIENTS[key]} for key in sorted(used)},
-            "result": {"id": "yuanxian:" + name, "count": count},
-        })
+        if part in RECIPES:
+            pattern, count = RECIPES[part]
+            used = set("".join(pattern).replace(" ", ""))
+            yield DATA + f"recipe/{name}.json", json_bytes({
+                "type": "minecraft:crafting_shaped", "category": "building", "pattern": pattern,
+                "key": {key: {"item": INGREDIENTS[key]} for key in sorted(used)},
+                "result": {"id": "yuanxian:" + name, "count": count},
+            })
         yield DATA + f"loot_table/blocks/{name}.json", json_bytes({
             "type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
                 {"type": "minecraft:item", "name": "yuanxian:" + name}

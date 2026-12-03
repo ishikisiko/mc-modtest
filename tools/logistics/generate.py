@@ -202,7 +202,6 @@ def array_files(art, handled_materials):
     recipes = {
         "ring": (["minecraft:smooth_stone", "minecraft:copper_ingot"], 2),
         "foot": (["yuanxian:space_array_stone", "minecraft:stone_bricks"], 1),
-        "core": (["yuanxian:space_array_stone", "minecraft:redstone", "yuanxian:medium_grade_spirit_stone"], 1),
         "post": (["yuanxian:space_array_pillar_base", "yuanxian:low_grade_spirit_stone"], 1),
         "focus": (["minecraft:amethyst_shard", "yuanxian:medium_grade_spirit_stone"], 1),
         "port": (["yuanxian:space_array_stone", "minecraft:hopper"], 1),
@@ -229,6 +228,8 @@ def array_files(art, handled_materials):
                 "entries": [{"type": "minecraft:item", "name": result}],
                 "conditions": [{"condition": "minecraft:survives_explosion"}]}],
         })
+        if role not in recipes:
+            continue
         ingredients, count = recipes[role]
         output[DATA / f"recipe/{block}.json"] = encode({
             "type": "minecraft:crafting_shapeless", "category": "redstone",

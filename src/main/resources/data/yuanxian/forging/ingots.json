@@ -236,6 +236,45 @@
   ],
   "utility_recipes": [
     {
+      "output": "yuanxian:forging_array_controller",
+      "count": 1,
+      "costs": {
+        "minecraft:copper_ingot": 2,
+        "minecraft:stone_bricks": 1,
+        "minecraft:redstone": 2,
+        "yuanxian:xuantie_ingot": 1,
+        "minecraft:iron_ingot": 3
+      }
+    },
+    {
+      "output": "yuanxian:alchemy_array_controller",
+      "count": 1,
+      "costs": {
+        "yuanxian:alchemy_array_casing": 4,
+        "yuanxian:alchemy_furnace": 1
+      }
+    },
+    {
+      "output": "yuanxian:qiankun_core",
+      "count": 1,
+      "costs": {
+        "minecraft:prismarine_shard": 2,
+        "minecraft:amethyst_shard": 1,
+        "minecraft:copper_ingot": 2,
+        "minecraft:compass": 1,
+        "minecraft:polished_deepslate": 3
+      }
+    },
+    {
+      "output": "yuanxian:space_array_core",
+      "count": 1,
+      "costs": {
+        "yuanxian:space_array_stone": 1,
+        "minecraft:redstone": 1,
+        "yuanxian:medium_grade_spirit_stone": 1
+      }
+    },
+    {
       "output": "yuanxian:array_terminal",
       "count": 1,
       "costs": {

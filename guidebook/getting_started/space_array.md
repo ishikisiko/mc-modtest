@@ -28,4 +28,4 @@ navigation:
 
 <Recipe id="yuanxian:spirit_stone_interface" />
 
-<Recipe id="yuanxian:space_array_core" />
+空间阵枢在普通炼器鼎的「炼锭 → 构件」制作，消耗阵纹基石、红石粉和中品灵石各一份。成型的高阶炼器鼎也能使用这条炉方。

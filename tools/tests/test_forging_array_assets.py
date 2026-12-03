@@ -85,7 +85,7 @@ class ForgingArrayAssetsTest(unittest.TestCase):
             data = ROOT/"src/main/resources/data/yuanxian"
             loot = json.loads(self.files[data/f"loot_table/blocks/{bid}.json"])
             self.assertEqual(f"yuanxian:{bid}",loot["pools"][0]["entries"][0]["name"])
-            if kind in gen.BASE_PARTS:
+            if kind in gen.config()["recipes"]:
                 recipe = json.loads(self.files[data/f"recipe/{bid}.json"])
                 self.assertEqual(f"yuanxian:{bid}",recipe["result"]["id"])
             else:

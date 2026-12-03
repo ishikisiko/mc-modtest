@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.185.1
+
+- 玄枢阵枢、丹炉阵炉心、乾坤核心和空间阵枢改为炼器鼎的构件炉方，保持原材料总量与一个产出。普通炼器鼎即可制作，成型的高阶炼器鼎也可使用。
+- 炉方的「扩建件」分类改为「构件」，继续提供搭建终端和各档扩建件。其余基础散件仍在工作台合成。
+
 ## 0.185.0
 
 - 篆纹阵新增二十种专属附魔，覆盖武器、防具、采集工具、炼器锤和御剑用飞剑。阵力每增加 20 点开放一级，最高 V 级，可在仙纹图书馆收录和重印。

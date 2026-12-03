@@ -21,6 +21,7 @@ from tools.forging_array.formed_model import build
 from tools.forging_array.expanded_model import EXPANDED_MATERIALS, build_expanded, material_tile
 
 BASE_PARTS = ("controller", "foundation", "casing", "hearth", "pylon")
+BENCH_PARTS = ("foundation", "casing", "hearth", "pylon")
 EXPANSION_PARTS = ("fire_seat", "fire_box", "star_column", "balance_beam")
 KINDS = BASE_PARTS + EXPANSION_PARTS
 TIERS = ("condensed", "stellar")
@@ -41,8 +42,8 @@ def config(root=ROOT):
     cfg = json.loads((Path(root)/"tools/forging_array/visual.json").read_text())
     if cfg["version"] != 1 or set(cfg["palette"]) != set(MATERIALS):
         raise ValueError("Forging array: expected sixteen RGB materials")
-    if set(cfg["names"]) != set(KINDS) or set(cfg["recipes"]) != set(BASE_PARTS):
-        raise ValueError("Forging array: expansion parts use furnace recipes")
+    if set(cfg["names"]) != set(KINDS) or set(cfg["recipes"]) != set(BENCH_PARTS):
+        raise ValueError("Forging array: controller and expansion parts use furnace recipes")
     if set(cfg["tier_names"]) != {"none", "base", *TIERS}:
         raise ValueError("Forging array: missing tier names")
     for color in cfg["palette"].values():

@@ -22,8 +22,8 @@ def language(root):
     }
     menu = {
         'title': '炉方',
-        'operation.0': '炼锭', 'operation.1': '压块', 'operation.2': '拆块', 'operation.3': '扩建件',
-        'action.0': '开炉炼锭', 'action.1': '压成锭块', 'action.2': '拆回金属锭', 'action.3': '炼制扩建件',
+        'operation.0': '炼锭', 'operation.1': '压块', 'operation.2': '拆块', 'operation.3': '构件',
+        'action.0': '开炉炼锭', 'action.1': '压成锭块', 'action.2': '拆回金属锭', 'action.3': '炼制构件',
         'station': '需要%s成型', 'result': '%s ×%s', 'realm': '需要%s境界', 'realm_array': '需要%s境界和完整玄枢鼎',
         'status.0': '从背包和灵石袋扣取所列材料',
         'status.1': '制作完成，请取出右侧产物',

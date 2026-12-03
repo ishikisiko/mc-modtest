@@ -27,6 +27,7 @@ FORMED_PARTS = ("shell", "shell_light", "shell_dark", "trim", "patina", "jade",
                 "fire", "soot", "stone", "ceramic", "copper", "ash",
                 "rivet", "rune", "ember", "gold")
 BASE_KINDS = ("controller", "casing", "input", "output", "fuel", "vent")
+BENCH_KINDS = ("casing", "input", "output", "fuel", "vent")
 KINDS = BASE_KINDS + ("retort", "return_pipe", "condenser", "sorting_tray")
 DIRECTIONS = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
 
@@ -35,8 +36,8 @@ def config(root=ROOT):
     cfg = json.loads((Path(root) / "tools/alchemy_array/visual.json").read_text())
     if cfg["version"] != 1 or set(cfg["palette"]) != set(PARTS):
         raise ValueError("Alchemy array visual palette schema")
-    if set(cfg["names"]) != set(KINDS) or set(cfg["recipes"]) != set(BASE_KINDS):
-        raise ValueError("Alchemy array names must close all block IDs; only base parts have bench recipes")
+    if set(cfg["names"]) != set(KINDS) or set(cfg["recipes"]) != set(BENCH_KINDS):
+        raise ValueError("Alchemy array names must close all block IDs; controller uses a furnace recipe")
     if set(cfg.get("formed_palette", {})) != set(FORMED_PARTS):
         raise ValueError("Alchemy array formed palette schema")
     if set(cfg["expansion_palette"]) != set(expanded_model.MATERIALS):
@@ -320,7 +321,7 @@ def outputs(root=ROOT):
         result[data / f"yuanxian/loot_table/blocks/{bid}.json"] = encode({"type": "minecraft:block", "pools": [{
             "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"yuanxian:{bid}"}],
             "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": f"yuanxian:blocks/{bid}"})
-        if kind not in BASE_KINDS:
+        if kind not in cfg["recipes"]:
             continue
         recipe = cfg["recipes"][kind]
         result[data / f"yuanxian/recipe/{bid}.json"] = encode({"type": "minecraft:crafting_shaped", "category": "misc",
