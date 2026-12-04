@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>药铺柜台交互原型 · 源仙</title>
+<style>
+  :root { color-scheme: light; --paper: #eef2eb; --ink: #25332b; --muted: #52615a; --jade: #185b47; --line: #d4ddd2; --game: #242c28; --game-inset: #303c33; --brass: #8c7850; --text: #e2d3a8; --cream: #dfe8d7; --hint: #c3c0a2; --inventory: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEABAMAAACuXLVVAAAAFVBMVEUAAAD////GxsaLi4tVVVU3NzcAAADfJpm/AAAAAXRSTlMAQObYZgAAAV9JREFUeNrt2k1qwkAYgOGs3DulPYDaAzjSG0gvIO4VSu5/hG6SZhGEaZPJ17TPuxokwoNJxs+fpmlrdGuK22xr9FIOuFcBpNs3ALsKHd7LAQkgHvB67Xq7PuhSGXDqem4fdAcAAAD4RYDxtpmXBQwH94sEALB+wH7bFQUYbm3XwDTA8FLmKMDXQwGAHA04hQNyNOAUDsiLAIZt86lfpH339BFgqYmoB+SoU9ADwq+BaMC/3wdW8F5QfyIaABETUeApGO+SyVgOABAOWHYi8i0ZAMDqAeUTUXmzT0TXrkvUKbh0RxwBAAAAAAAA/iRg/GFn3LFf+CcVQOWpeKZF/vFtONMiAQAAAAAAAIQDpk3F0xfJRAQAAAAAAABgIjIRAQAAAAAAAJiI/G4IYCoGAAAAAAAAMBWbCQF253LA5nCuUTmg+agCuJUDNm2NGkmSJEmSJEmSJEmSJEmSJElSaZ+zQHAU0NO5VQAAAABJRU5ErkJggg=="); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+  main { width: min(100% - 40px, 1200px); min-width: 920px; margin: auto; padding-bottom: 20px; }
+  h1, h2, h3, p { margin: 0; }
+  .masthead { border-bottom: 1px solid #bac9bb; display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 15px 0 11px; }
+  .masthead h1 { font-size: 28px; line-height: 1.24; }
+  .masthead p { margin-top: 4px; color: var(--muted); }
+  a { color: var(--jade); }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #79a58a; outline-offset: 2px; }
+  .layout { display: grid; grid-template-columns: minmax(618px, 1fr) minmax(260px, 338px); align-items: start; gap: 14px; margin-top: 13px; }
+  .stage { display: grid; justify-items: center; padding: 16px 14px; background: radial-gradient(ellipse at center, #39473e, #202923); border: 1px solid #415044; border-radius: 8px; }
+  .game { width: 100%; max-width: 720px; padding: 12px 13px 10px; border: 2px solid var(--brass); box-shadow: 0 0 0 2px #181e1a, 0 10px 24px #0005; background: var(--game); color: var(--cream); }
+  .game-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 8px; }
+  .game-head h2 { font-size: 23px; color: var(--text); }
+  .balances { display: flex; align-items: center; gap: 11px; color: #ccdebf; font-variant-numeric: tabular-nums; }
+  .money { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .icon { display: inline-block; flex: none; width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+  .money .icon { width: 20px; height: 20px; }
+  .tabs { display: flex; gap: 5px; border-bottom: 2px solid #6d6b52; margin-bottom: 8px; }
+  .game button { color: var(--text); background: #39453b; border: 1px solid #686e54; border-radius: 2px; box-shadow: inset 0 1px #d0c39724; }
+  .game button:hover:not(:disabled) { border-color: #c9b47d; background: #4b5a48; }
+  .game button:focus-visible, .game input:focus-visible, .game select:focus-visible { outline-color: #f0cb7a; }
+  .tabs button { min-width: 78px; min-height: 33px; }
+  .tabs button[aria-selected="true"] { border-color: #c8b481; background: #515944; color: #fff0ca; }
+  .work { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(238px, 1fr); gap: 9px; }
+  .listing { background: var(--game-inset); padding: 5px; min-height: 258px; height: 258px; overflow-y: auto; scrollbar-color: #727858 #26322a; scrollbar-width: thin; display: grid; align-content: start; gap: 4px; }
+  .game .listing button { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; text-align: left; align-items: center; gap: 6px; min-height: 45px; padding: 3px 6px; color: var(--cream); background: #27332b; border-color: #4b5849; }
+  .game .listing button[aria-pressed="true"] { background: #475447; border-color: #bcaa76; }
+  .game .listing button[aria-pressed="true"]:hover { background: #4e5c4a; }
+  .item-name { display: block; font-weight: 730; }
+  .listing small { display: block; color: var(--hint); font-size: 11px; }
+  .listing .quote { color: var(--text); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .detail { min-width: 0; background: #202922; border: 1px solid #4c5647; min-height: 258px; padding: 8px; display: flex; flex-direction: column; }
+  .detail-head { display: flex; justify-content: space-between; gap: 7px; align-items: baseline; }
+  .detail h3 { font-size: 17px; color: var(--text); }
+  .minor, .detail-head small { color: var(--hint); font-size: 12px; }
+  .detail-content { margin-top: 4px; }
+  .lines { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+  .lines th, .lines td { border-bottom: 1px solid #3e4b3f; padding: 3px 4px; }
+  .lines thead th { color: var(--hint); font-size: 11px; font-weight: 500; }
+  .checkout { margin-top: auto; }
+  .checkout-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px solid #475447; margin-top: 5px; padding-top: 5px; }
+  .checkout-line .money { font-size: 19px; color: #c2e5b9; font-weight: 800; }
+  .checkout-line .money small { font-size: 11px; color: #c3cdb5; }
+  .checkout .actions { display: flex; gap: 5px; margin-top: 5px; }
+  .actions button { min-height: 28px; padding: 2px 8px; }
+  .actions button.primary { flex: 1; background: #dfc48c; color: #252715; border-color: #f1d9a4; font-weight: 750; box-shadow: inset 0 -2px #92724670; }
+  .actions button.primary:hover:not(:disabled) { background: #eed29a; }
+  .actions button:disabled { background: #323c33; color: #b7b49b; border-color: #4e594c; box-shadow: none; }
+  .trade-fields { display: grid; gap: 7px; margin: 7px 0; }
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .field label { color: var(--text); }
+  .game select, .game input { color: var(--cream); background: #28362d; border: 1px solid #687056; border-radius: 2px; min-height: 27px; padding: 0 5px; }
+  .stepper { display: flex; align-items: center; gap: 3px; }
+  .stepper button { width: 26px; height: 27px; }
+  .stepper input { width: 44px; text-align: center; appearance: textfield; }
+  .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .status { min-height: 18px; margin-top: 4px; color: #c2e5b9; font-size: 12px; }
+  .status.blocked { color: #f1bb92; }
+  .bag-caption { color: var(--text); width: 352px; margin: 9px auto 2px; font-size: 12px; }
+  .inventory { width: 352px; height: 174px; position: relative; margin: 0 auto; background: var(--inventory) 0 -158px / 512px 512px no-repeat; image-rendering: pixelated; }
+  .pack-grid { position: absolute; left: 16px; top: 10px; display: grid; grid-template-columns: repeat(9, 36px); }
+  .toolbar-grid { position: absolute; left: 16px; top: 126px; display: grid; grid-template-columns: repeat(9, 36px); }
+  .slot { width: 36px; height: 36px; position: relative; padding: 0; }
+  .slot .count { position: absolute; right: 2px; bottom: 1px; color: white; font-size: 12px; font-weight: 780; line-height: 1; text-shadow: 1px 1px 1px #040504, -1px 0 1px #040504; pointer-events: none; }
+  .slot .pip { position: absolute; top: 2px; left: 2px; width: 5px; height: 5px; background: #75c3d4; box-shadow: 0 0 0 1px #262b26; }
+  .slot .pip.high { background: #c48aea; }
+  .slot .pip.maximum { background: #f2c866; }
+  .sidebar { display: grid; gap: 8px; }
+  .sidebar section { background: #fffefa; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .sidebar h2 { font-size: 16px; margin-bottom: 5px; }
+  .sidebar p { font-size: 13px; color: var(--muted); }
+  .scenarios { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-top: 7px; }
+  .sidebar button { padding: 4px 6px; min-height: 34px; border: 1px solid #c3d0c5; background: #f6f8f2; color: var(--jade); border-radius: 4px; }
+  .sidebar button:hover { background: #e6f0e7; }
+  .sidebar button[aria-pressed="true"] { border-color: #83a690; background: #deeee3; font-weight: 730; }
+  .review-day { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .review-day span { font-variant-numeric: tabular-nums; color: var(--jade); }
+  .annotation + .annotation { margin-top: 7px; border-top: 1px solid var(--line); padding-top: 7px; }
+  .annotation h3 { font-size: 14px; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div><h1>药铺柜台</h1><p>右键药铺伙计进入交易。下方展示拟新增的订单入口和限购提示。</p></div>
+    <a href="https://assets.ishiki333hhh.win/previews/early-herb-procurement/orders.html">查看订单和价格规则</a>
+  </header>
+
+  <div class="layout">
+    <div class="stage">
+      <section class="game" aria-label="东荒药铺游戏界面原型">
+        <header class="game-head">
+          <h2>东荒药铺</h2>
+          <div class="balances">
+            <span class="money" id="balance"></span><span id="reputation">江湖声望 80</span>
+          </div>
+        </header>
+        <nav class="tabs" role="tablist" aria-label="柜台">
+          <button type="button" role="tab" id="tab-buy" data-tab="buy" aria-controls="counter-content" aria-selected="false" tabindex="-1">买入</button>
+          <button type="button" role="tab" id="tab-sell" data-tab="sell" aria-controls="counter-content" aria-selected="false" tabindex="-1">卖出</button>
+          <button type="button" role="tab" id="tab-orders" data-tab="orders" aria-controls="counter-content" aria-selected="true">订单</button>
+        </nav>
+        <div id="counter-content" class="work" role="tabpanel" aria-labelledby="tab-orders">
+          <div class="listing" id="listing" role="group" aria-label="货品列表"></div>
+          <section class="detail" id="detail" aria-label="所选报价"></section>
+        </div>
+        <p class="bag-caption">物品栏</p>
+        <div class="inventory">
+          <div class="pack-grid" id="pack" role="group" aria-label="背包栏"></div>
+          <div class="toolbar-grid" id="quickbar" role="group" aria-label="快捷栏"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sidebar">
+      <section aria-labelledby="scene-title">
+        <h2 id="scene-title">网页试交场景</h2>
+        <p>切换场景会重置演示背包和库存。</p>
+        <div class="scenarios" id="scenarios">
+          <button type="button" data-scene="ready" aria-pressed="true">混交齐备</button>
+          <button type="button" data-scene="short" aria-pressed="false">丹药不足</button>
+          <button type="button" data-scene="full" aria-pressed="false">药仓满了</button>
+          <button type="button" data-scene="expired" aria-pressed="false">订单已到期</button>
+          <button type="button" data-scene="quota" aria-pressed="false">已买到限额</button>
+          <button type="button" data-scene="poor" aria-pressed="false">灵石不够</button>
+        </div>
+        <div class="review-day">
+          <span id="world-day">第 1 日</span>
+          <button type="button" id="advance">推进一日</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="layout-title">
+        <h2 id="layout-title">柜台操作</h2>
+        <div class="annotation"><h3>买入</h3><p>限购余量与库存同时显示。切换品质时继续使用同种同阶的个人额度。</p></div>
+        <div class="annotation"><h3>卖出</h3><p>普通收购按品质报价，玩家可以指定数量。</p></div>
+        <div class="annotation"><h3>订单</h3><p>备货时可查参考货款，齐货后可看各品质扣几颗和预计到账额。成交结果在原位置更新。</p></div>
+      </section>
+
+      <section aria-labelledby="source-title">
+        <h2 id="source-title">演示依据</h2>
+        <p>采用源仙现有物品图标和交易配色，背包区沿用游戏的原版槽位纹理。这里的库存、订单和结算为网页模拟。</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script>
+  "use strict";
+
+  const icons = {
+    leaf: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA40lEQVR42mNgGAUjAcirK/8H4QGxFITdOwLBmKaOQLYQ2VIQ7j+YSVsHgAxWDrZFsRTd8pHpgCuPJ6LwaeIAmOXoDkD2OckOQE9QyJjmDkBPwYQMwRb82Cwn2QG4DEE3CN0BFFmOHgKEHIEt+CmKe2xRsPNmJ15fITuAYsvxpQFcjsCV/8nOdvgSIT5HoOsjO88TygUgR6A7BOYAfNmV4ppsQIpYZMfgcgTM9zSvXnGFCk0cgC/o0fM/XRyAnvCQHUDTKhZXDhgwB6A7hKYOwJcQaRr/pDRA6G75qAMGtKczbAEAxvd5wAOJdDsAAAAASUVORK5CYII=", dew: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABDElEQVR42u2WPQ7CMAyFexOGDpyCGVbEpVhg5wrM3KMDa4cKViYmJIYgV7JkWXagje0KqZGeGrWp35fE+amqfy6LZZ0mMwZtDpeE9VBzMD5e2/6JCoGg5qhQCDCg5hzCdTqw97kR4CAmMDQYNZHMpXdFELzXUm85gFluSAknBX90p6/tRgNIQVFgzJXLjUEQWsLRwOnViABaUhbNP88DqfcoNwA+CrkpcFsF4QC/7H48+UxWwJjdz2wFDD2A6t3K74CCn9f7bXY3RAC3rZgCSKIAXLd3sgHQIOA7AGgQ5/uzVzEEB8E6BZCuaSYAGgiKAtCLqjmABsIBpLauN+McQMgldQaYFMA90eYSUT5sFJEyn7b+qwAAAABJRU5ErkJggg==", restore: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABf0lEQVR42u2XvUoDQRSF8wo2PoGlhY0QEEEQbA12oogIdhZBQRBrAxYBu1SSykLQ0spKrMQn0LfwCVbuwlnOHu7s7M9EU2TgkGb2ft+9O9lser3FWqyWa2l9M9P8GXj08ljKcDrJs397MzsRBr//fJWiEtvnF+lFGH7/+Vo5BUgk7x7wugLJpqAwL57A6uFJNpNDF4J7Ap2n0ESA4UkFrHis88vvjyKAJxWIBd2zwPLOII2AFY6BefQmkUzAFjpjmMaDW7TWysZaZmk8BRRXEYA9OHcP8O7VICyATd4GBXlhOLpnMFIpMJ4eF5s41g1OthcGo3sFW6x+pUD/aCvfBBGVscIKU7BCn96u43Ael0l4IhzvfcADM7xy/J4Ai9inJxIKwAqvJcASZ+O90jRUzovBWV5vZSsBvS2ckEjoHFV+523D6d1BHk8gBPICMOrVfgDB1C6qI8DRjhuBQxLcQQyu13T6DdCHEReGkLenVcddp/PwPCzy739a5kpm7tcvvLzm1vojXNQAAAAASUVORK5CYII=",
+    mend: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABiUlEQVR42u2XsUoDURBF8x+CjRaWgo0gglgLSiwFUUREsEgnYqEfYCBFKi20sRHt/AE7O7/A2s9YuQs33B1mXja7L5oiDy7Jwts5Z2Y3m6TTma/5arh2FhcKmz8Dfw57lbzfHJd5Ou9OT0TBxdd9JVbibn87v4jCv19uk1OgRPbuCa8rkG0KFubFE7jcXCumctNFcE+g9RRSAj8PZ2H3WQVQPOocEiqAY8KzCqQCKLtXgZOVpTwCKBzBCeXo8Z7dZxHAYndeUnDE1lreWC2QiacAQCRAOAUI1+4J3r3aiwW4ydvAO5sgHkeds3sFM0mB/uPRaJMG3RCCUMR2rd1bMIL6SYH1w61yE0WsDApbmAVb6OvH9Xi4jgsSnojG+z3ggRWeHL8noCJ49USiEGzhtQRU4qLfrUzDynkBXOXtpWwkYC+LJhKJ7qPkZx4bTgcHZTyBCOSFYNar/QCiKU6qI6CxHU8EjiS0g3Fwe06r7wD7MNLCFPL2NOq47XSe33qj/PuflpmSmfn1CzOw2vNvI09PAAAAAElFTkSuQmCC", heal: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABjElEQVR42u2XvUoDQRSF8xy22mspCuobqAErQWxERAtbERRsUgVsFKys7FZ8ACsRrAUrn0F9hpGzcMPZw53J/kw0RQYOuwmz8333zmaT9HqzMRstx/rcYtD8Gfj15qmS4uKuzO3h1eREGBw+vitRicvt4/wiDP8s3pJdMIns1Ru8rkC2LijMiydwtLITJnLTxeCeQOcuNBFgeFYBLO6BvwbPlWj1WQU0APK5havvz6/lEUBVWq1Xub226rMIYDCAj3yOqlkAcETXWlhdCkjjLhhAuxHef8p4cK7ewJtnW3EBm+RNsL3lvQbY3uO2c/UMtiQFhvf7o0kcVGMQhLugYKtewQjWTwos722Uk0xEZbCwwhSs0OLlfDyc2wUJT4Tj/R7wwAxPtt8TYBEcPZFYDKzwWgIscTLsV7qhcl4AZ3ndylYCui2cmEjsPkp+5jHh4Hq3jCcQA3kxsK1X+wFkpriojgBHK24EjklwBePgek2n7wB9GPHCJuTNaVVx1+48PJ6O8u9/WqZKZurHL4loCRnmixpLAAAAAElFTkSuQmCC", foundation: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABj0lEQVR42u2WsUoDQRRF8xFWfoGVnaAgNoKojaViIVsKFoKFlWAfFQsLW8XC2iJqaSkBawshH6Fgu3IXrry9vplZN7OCkIFLIMy8c97LZNleb7Imq+XaWJgqNX8GHj4c13J/vVfl5nSzOxELLt8HtajE+eFyfhELH71cRKdAiezdE64Cn68HrkC2KWi3XiCBWIGjYrbs5NKFxo9QggJjT+E3Arb7rAIonurcCmAKgGcV4HgV6nVPgd316TwCKBwSIFjh2QSwLMTedIVr90i25wCKU0D/bhaOEJ6l+5nF+XJw16+BCLO3XTtHcHYsKLO1X1Td8Ldl2LHt2nZvayRlLBRA5Onx8kdQWGEK1jOsF5XBlzYpGe99wIMqmHEF3oZnVTyR1GRCUAWTEZ0AN1kZW9DKhKAW7NVzBVa212rRw4hCvOgZ1JlbXfpOYwGVUaEQlHsttLFA/6SokpJ5vt2pJQVFWLvRBLg5JEPwx+iq+kxBkegEvAsZk4kJhKCtnowpmU6gbWQ6g6Zkok+3/7C+AN0KrXBM+MgZAAAAAElFTkSuQmCC", stone: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAAAAAAAAQCEeRdzAAACvklEQVR4nFVTTU8TYRDetGu8ePCncBPl4sVEItoWJFQkXkxa2iqWKFTUg0FAwAqaCG2JJoZYG+gHFhQDHozKVyBtaQsH0XIBlSCaQCP92JbHed9dFj1M3tnsPM/MPDMjSNqcIIk5Ia/NkGWFPPkSezUZofuTF84ZH/JiRshpsgKLzYtZHisxo1g5WAEwf986p19ir7iFiZUZLKwt4tF8CDxWlE1STAbvZ9dkuN85N4Ti3m8UiaBY2IQ52A+90wFJqU42uXKhIMoVSATOEfjP0awQ/R5H/EeSCDZhe+VCKLUEa9iN9OG03C5rh97CIaqgoJVZGXi19JfgiY5hIjWLntkxON6+QOBrAkEy+/gAFkpWDtoV5UrUklhfbVNeeJOTBEiqFtnewkhqGfdnhlHR5SBBd4V/W5GVVYTU99zC1clnBJDB0e1NxHYYwRJCq8swhQdwwlqLnHZXxagjYx+GnhY8ng9w8UKcYIsTMN9uv4yG189RduUiiZlRhVd3wPDAAduoB9ZRNyLri/B/ifPeg6kEESR4FfXBPpy6bcFx6wUcEFALbESx9Tii3xKwhT1opQVaJL/xzVNOcu+9DxYaJZCmmDgMD1uUKpQ90DtvIrIWQ0HaQOLnElppicY/T8MdHeXgNkYQciG2FkdyY5mT3/0wCFUDXbcD7VM+WEdcKO9oxI0mCwYI7ImEYRtxo6paT1MYwp13gzAN98Ma6AfDqFPQdTXDEuhD75wfJ9saEKMy64MutH70Ql95DnrDGXRM+3DJ2wuz/wmBm5FlLWiUFhhT+T077XsQp7uvw0RkOhK1o62JCM7Cfs0EY20VLH7KTHrtC3iwSKK822W2OpSYz8NEWQzOFtQYK9He3kwjNEFnqAD7nxHT8jXy42PXqFxXXrvL/Z0jaeGY2YjSeiPPVGOsRm1dNeREuf8ulsX/Bf5aedgHwkfEAAAAAElFTkSuQmCC"
+  };
+  const grades = ["下品", "中品", "上品", "极品"];
+  const reputationRequired = [0, 20, 60, 120];
+  const items = {
+    leaf: { name: "聚灵叶", bases: [2], sell: [2], capacity: 32 },
+    dew: { name: "凝露花", bases: [2], sell: [2], capacity: 32 },
+    restore: { name: "回灵丹", bases: [8, 12, 16, 24], sell: [6, 9, 12, 18], capacity: 16, limit: 2, window: 1 },
+    mend: { name: "养元丹", bases: [10, 15, 20, 30], sell: [6, 9, 12, 18], capacity: 16, limit: 2, window: 1 },
+    heal: { name: "回春丹", bases: [14, 21, 28, 42], sell: [6, 9, 12, 18], capacity: 16, limit: 2, window: 1 },
+    foundation: { name: "筑基丹", bases: [64], capacity: 4, limit: 2, window: 5 }
+  };
+  const catalog = ["mend", "restore", "heal", "foundation", "leaf", "dew"];
+  const quotes = {
+    leaf: { quantity: 8, due: 3 },
+    restore: { quantity: 8, due: 4 },
+    mend: { quantity: 8, due: 4 },
+    heal: { quantity: 8, due: 4 }
+  };
+  const byId = (id) => document.getElementById(id);
+  const tabButtons = [...document.querySelectorAll('[role="tab"]')];
+  const list = byId("listing");
+  const detail = byId("detail");
+  const scenarios = byId("scenarios");
+  const bagStart = { leaf: [12], dew: [4], restore: [3, 1, 0, 0], mend: [5, 2, 1, 0], heal: [2, 1, 0, 0], foundation: [0] };
+  const stockStart = { leaf: [16], dew: [16], restore: [4, 2, 1, 0], mend: [4, 2, 1, 0], heal: [4, 1, 0, 0], foundation: [2] };
+  let state;
+
+  function icon(id) {
+    return '<img class="icon" src="' + icons[id] + '" alt="">';
+  }
+  function money(value) {
+    return '<span class="money">' + icon("stone") + value + ' <small>下品灵石</small></span>';
+  }
+  function buyPrice(id, grade) {
+    const item = items[id];
+    return item.limit ? Math.ceil(item.bases[grade] * 33 / 20) : item.bases[grade];
+  }
+  function stockFor(id, selling) {
+    return selling && !items[id].limit ? state.herbs[id] : state.stock[id];
+  }
+  function key() {
+    return state.selected[state.mode];
+  }
+  function activeOrders() {
+    return Object.keys(quotes);
+  }
+  function orderDeadline(id) {
+    return state.stale === id ? state.day : quotes[id].due;
+  }
+  function quotaFor(id) {
+    const item = items[id];
+    if (!item.limit) return null;
+    const active = (state.bought[id] ?? []).filter((entry) => entry.day + item.window > state.day);
+    return {
+      remaining: Math.max(0, item.limit - active.reduce((sum, entry) => sum + entry.amount, 0)),
+      resume: active.length ? active[0].day + item.window : state.day
+    };
+  }
+
+  function reset(scene) {
+    state = {
+      scene, day: 1, coins: 80, mode: "orders", selected: { buy: "mend", sell: "leaf", orders: "mend" },
+      quality: 0, quantity: 1, bag: structuredClone(bagStart), stock: structuredClone(stockStart),
+      herbs: { leaf: [3], dew: [2] }, bought: {}, completed: {}, watching: new Set(),
+      notice: "", stale: null
+    };
+    if (scene === "short") state.bag.mend = [2, 1, 0, 0];
+    if (scene === "full") state.stock.mend = [16, 16, 16, 16];
+    if (scene === "expired") state.stale = "mend";
+    if (scene === "quota" || scene === "poor") state.mode = "buy";
+    if (scene === "quota") state.bought.mend = [{ day: 1, amount: 2 }];
+    if (scene === "poor") state.coins = 4;
+    render();
+  }
+
+  function orderPlan(id) {
+    const item = items[id];
+    const stock = stockFor(id, true);
+    const required = quotes[id].quantity;
+    let needed = required;
+    const parcels = [];
+    state.bag[id].forEach((quantity, grade) => {
+      const count = Math.min(needed, quantity, Math.max(0, item.capacity - stock[grade]));
+      if (!count) return;
+      parcels.push({ count, grade, unit: item.bases[grade] * 3 / 2 });
+      needed -= count;
+    });
+    const owned = state.bag[id].reduce((sum, count) => sum + count, 0);
+    const total = Math.floor(parcels.reduce((sum, entry) => sum + entry.count * entry.unit, 0));
+    return { required, parcels, needed, owned, total };
+  }
+
+  function gradeName(id, grade) {
+    return items[id].limit ? grades[grade] : "材料";
+  }
+
+  function describeOrder(id) {
+    if (state.completed[id]) return "已交付";
+    if (orderDeadline(id) <= state.day) return "已到期";
+    const unit = items[id].limit ? " 颗" : " 份";
+    return "收 " + quotes[id].quantity + unit + " · 第 " + orderDeadline(id) + " 日到期";
+  }
+
+  function payoutRange(id) {
+    const base = items[id].bases;
+    const quantity = quotes[id].quantity;
+    const low = Math.floor(base[0] * 3 * quantity / 2);
+    const high = Math.floor(base.at(-1) * 3 * quantity / 2);
+    return low === high ? String(low) : low + "–" + high;
+  }
+
+  function listOffers() {
+    if (state.mode === "orders") return activeOrders();
+    return state.mode === "buy" ? catalog : catalog.filter((id) => items[id].sell);
+  }
+
+  function renderList() {
+    list.innerHTML = listOffers().map((id) => {
+      const item = items[id];
+      const selected = key() === id;
+      const grade = selected ? state.quality : 0;
+      let summary;
+      let displayPrice;
+      if (state.mode === "orders") {
+        summary = describeOrder(id);
+        const plan = state.completed[id] ?? orderPlan(id);
+        displayPrice = state.completed[id] || orderDeadline(id) > state.day
+          ? (plan.needed === 0 ? plan.total : payoutRange(id)) : "";
+      } else if (state.mode === "buy") {
+        const quota = quotaFor(id);
+        summary = quota ? "库存 " + state.stock[id][grade] + " · 余限购 " + quota.remaining : "库存 " + state.stock[id][grade];
+        displayPrice = buyPrice(id, grade);
+      } else {
+        summary = "背包 " + state.bag[id][grade];
+        displayPrice = item.sell[grade];
+      }
+      return '<button type="button" id="list-' + id + '" data-item="' + id + '" aria-pressed="' + selected + '">' +
+        icon(id) + '<span><span class="item-name">' + item.name + '</span><small>' + summary +
+        '</small></span><span class="quote">' + (displayPrice === "" ? "" : money(displayPrice)) + '</span></button>';
+    }).join("");
+  }
+
+  function renderOrder(id) {
+    const paid = state.completed[id];
+    const plan = paid ?? orderPlan(id);
+    const expired = orderDeadline(id) <= state.day;
+    let reason = "";
+    if (!paid && expired) reason = "订单已到期";
+    else if (!paid && plan.owned < plan.required) reason = "背包还差 " + (plan.required - plan.owned) + (items[id].limit ? " 颗" : " 份");
+    else if (!paid && plan.needed) reason = "药仓空间不足";
+    const rows = plan.parcels.map(({ count, grade, unit }) =>
+      '<tr><th scope="row">' + gradeName(id, grade) + '</th><td>' + count + '</td><td>' + unit + '</td></tr>'
+    ).join("");
+    const follow = state.watching.has(id);
+    detail.innerHTML = '<div class="detail-head"><h3>' + items[id].name + '</h3><small>' + (paid ? "" : "背包 " + plan.owned + " / 需 " + plan.required) +
+      '</small></div><div class="detail-content">' +
+      (rows ? '<table class="lines"><thead><tr><th scope="col">品质</th><th scope="col">' + (paid ? "已交" : "拟交") +
+        '</th><th scope="col">单价</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="minor">当前没有可交的货品</p>') +
+      '</div><div class="checkout"><div class="checkout-line"><span>' + (paid ? "已收款" : plan.needed ? "参考货款" : "预计收款") + '</span>' +
+      (!paid && expired ? '<span class="minor">—</span>' : money(plan.needed ? payoutRange(id) : plan.total)) +
+      '</div><div class="actions"><button type="button" id="watch" aria-pressed="' + follow + '"' +
+      (expired || paid ? " disabled" : "") + '>' + (follow ? "已关注" : "关注") +
+      '</button><button type="button" class="primary" id="deliver"' + (reason || paid ? " disabled" : "") + '>' +
+      (paid ? "已交付" : "交付整批") + '</button></div><p class="status' + (reason && !paid ? " blocked" : "") +
+      '" role="status" id="status">' + reason + '</p></div>';
+  }
+
+  function tradeQuote(id) {
+    const buying = state.mode === "buy";
+    const grade = state.quality;
+    const item = items[id];
+    const quota = buying ? quotaFor(id) : null;
+    const quantity = state.quantity;
+    const unit = buying ? buyPrice(id, grade) : item.sell[grade];
+    const total = quantity * unit;
+    const stock = stockFor(id, !buying)[grade];
+    const gate = id === "foundation" ? 80 : item.limit ? reputationRequired[grade] : 0;
+    const owned = state.bag[id][grade];
+    let reason = "";
+    if (!quantity) reason = "请输入 1–64 的数量";
+    else if (buying && gate > 80) reason = "需要江湖声望 " + gate;
+    else if (quota && quantity > quota.remaining) reason = quota.remaining ? "只可再买 " + quota.remaining + " 颗" : "已达限购";
+    else if (buying && quantity > stock) reason = "货架库存不足";
+    else if (buying && total > state.coins) reason = "灵石不足，缺 " + (total - state.coins) + " 枚";
+    else if (!buying && quantity > owned) reason = "背包数量不足";
+    else if (!buying && stock + quantity > item.capacity) reason = "药仓空间不足";
+    return { total, reason, stock, quota, owned, unit };
+  }
+
+  function refreshTradeQuote() {
+    const quote = tradeQuote(key());
+    byId("trade-total").innerHTML = state.quantity ? money(quote.total) : "—";
+    byId("trade-action").disabled = Boolean(quote.reason);
+    const notice = byId("status");
+    notice.classList.toggle("blocked", !state.notice && Boolean(quote.reason));
+    notice.textContent = state.notice || quote.reason;
+    byId("less").disabled = state.quantity <= 1;
+    byId("more").disabled = state.quantity >= 64 || Boolean(quote.reason && state.quantity);
+  }
+
+  function renderTrade(id) {
+    const buying = state.mode === "buy";
+    const item = items[id];
+    const quote = tradeQuote(id);
+    const quality = item.bases.length > 1
+      ? '<div class="field"><label for="quality">品质</label><select id="quality">' + item.bases.map((_, index) =>
+        '<option value="' + index + '"' + (state.quality === index ? " selected" : "") + ">" + grades[index] + "</option>"
+      ).join("") + '</select></div>'
+      : "";
+    detail.innerHTML = '<div class="detail-head"><h3>' + item.name + '</h3><small>单价 ' + quote.unit + '</small></div>' +
+      '<p class="minor">' + (buying ? "库存 " + quote.stock : "背包 " + quote.owned) +
+      (quote.quota ? ' · 余限购 ' + quote.quota.remaining + ' / ' + item.limit : "") +
+      (quote.quota && !quote.quota.remaining ? " · 第 " + quote.quota.resume + " 日恢复" : "") + '</p>' +
+      '<div class="trade-fields">' + quality + '<div class="field"><label for="quantity">数量</label><div class="stepper">' +
+      '<button type="button" id="less" aria-label="减少数量">−</button><input id="quantity" type="number" min="1" max="64" value="' +
+      (state.quantity || "") + '"><button type="button" id="more" aria-label="增加数量">+</button></div></div></div>' +
+      '<div class="checkout"><div class="checkout-line"><span>' + (buying ? "本次支付" : "预计收款") +
+      '</span><span id="trade-total"></span></div><div class="actions"><button type="button" class="primary" id="trade-action">' +
+      (buying ? "确认购买" : "确认卖出") + '</button></div><p class="status" role="status" id="status"></p></div>';
+    refreshTradeQuote();
+  }
+
+  function splitStacks(name, grade, quantity) {
+    const stacks = [];
+    for (let remaining = quantity; remaining > 0; remaining -= 64) stacks.push({ name, grade, count: Math.min(remaining, 64) });
+    return stacks;
+  }
+
+  function inventorySlots(stacks, size) {
+    return Array.from({ length: size }, (_, slot) => {
+      const stack = stacks[slot];
+      if (!stack) return '<div class="slot" aria-hidden="true"></div>';
+      const { name, grade, count } = stack;
+      const label = name === "stone" ? "下品灵石" : (items[name].limit ? grades[grade] + " " : "") + items[name].name;
+      const qualityPip = grade > 0 ? '<span class="pip ' + (["", "", "high", "maximum"][grade]) + '" aria-hidden="true"></span>' : "";
+      return '<div class="slot" title="' + label + ' ×' + count + '">' + icon(name) + qualityPip +
+        (count > 1 ? '<span class="count">' + count + '</span>' : "") + '</div>';
+    }).join("");
+  }
+
+  function render() {
+    const focused = document.activeElement?.id;
+    tabButtons.forEach((button) => {
+      const open = button.dataset.tab === state.mode;
+      button.setAttribute("aria-selected", String(open));
+      button.tabIndex = open ? 0 : -1;
+    });
+    byId("counter-content").setAttribute("aria-labelledby", "tab-" + state.mode);
+    scenarios.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scene === state.scene)));
+    byId("world-day").textContent = "第 " + state.day + " 日";
+    byId("balance").innerHTML = money(state.coins);
+    renderList();
+    if (state.mode === "orders") renderOrder(key());
+    else renderTrade(key());
+    const supplies = Object.keys(state.bag).flatMap((name) => state.bag[name].flatMap((quantity, grade) => splitStacks(name, grade, quantity)));
+    byId("pack").innerHTML = inventorySlots(supplies, 27);
+    byId("quickbar").innerHTML = inventorySlots(splitStacks("stone", 0, state.coins), 9);
+    if (focused && document.activeElement === document.body) {
+      const target = byId(focused);
+      (target && !target.disabled ? target : byId("list-" + key())).focus({ preventScroll: true });
+    }
+  }
+
+  function selectTab(tab) {
+    state.mode = tab;
+    state.quality = 0;
+    state.quantity = 1;
+    state.notice = "";
+    render();
+  }
+
+  function transact() {
+    const id = key();
+    const quote = tradeQuote(id);
+    if (quote.reason) return;
+    const buying = state.mode === "buy";
+    const shelves = stockFor(id, !buying);
+    const quantity = state.quantity;
+    const grade = state.quality;
+    const change = buying ? quantity : -quantity;
+    state.bag[id][grade] += change;
+    shelves[grade] -= change;
+    state.coins += buying ? -quote.total : quote.total;
+    if (buying && quote.quota) (state.bought[id] ??= []).push({ day: state.day, amount: quantity });
+    state.notice = (buying ? "已购入，支付 " : "已卖出，收到 ") + quote.total + " 枚";
+    render();
+  }
+
+  function deliver() {
+    const id = key();
+    const plan = orderPlan(id);
+    if (plan.needed || state.completed[id] || orderDeadline(id) <= state.day) return;
+    const shelves = stockFor(id, true);
+    plan.parcels.forEach(({ grade, count }) => {
+      state.bag[id][grade] -= count;
+      shelves[grade] += count;
+    });
+    state.coins += plan.total;
+    state.completed[id] = plan;
+    render();
+  }
+
+  tabButtons.forEach((button, index) => {
+    button.addEventListener("click", () => selectTab(button.dataset.tab));
+    button.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      const shift = event.key === "ArrowLeft" ? -1 : 1;
+      const next = tabButtons[(index + shift + tabButtons.length) % tabButtons.length];
+      event.preventDefault();
+      selectTab(next.dataset.tab);
+      next.focus();
+    });
+  });
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-item]");
+    if (!button) return;
+    state.selected[state.mode] = button.dataset.item;
+    state.quality = 0;
+    state.quantity = 1;
+    state.notice = "";
+    render();
+  });
+  detail.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    if (button.id === "deliver") deliver();
+    if (button.id === "trade-action") transact();
+    if (button.id === "watch") {
+      const id = key();
+      if (state.watching.has(id)) state.watching.delete(id);
+      else state.watching.add(id);
+      render();
+    }
+    if (button.id === "less" || button.id === "more") {
+      state.quantity += button.id === "less" ? -1 : 1;
+      byId("quantity").value = state.quantity;
+      state.notice = "";
+      refreshTradeQuote();
+    }
+  });
+  detail.addEventListener("input", (event) => {
+    if (event.target.id !== "quantity") return;
+    const quantity = event.target.valueAsNumber;
+    state.quantity = Number.isInteger(quantity) && quantity >= 1 && quantity <= 64 ? quantity : 0;
+    state.notice = "";
+    refreshTradeQuote();
+  });
+  detail.addEventListener("change", (event) => {
+    if (event.target.id === "quantity") event.target.value = state.quantity || "";
+    if (event.target.id !== "quality") return;
+    state.quality = Number(event.target.value);
+    state.notice = "";
+    render();
+  });
+  scenarios.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-scene]");
+    if (button) reset(button.dataset.scene);
+  });
+  byId("advance").addEventListener("click", () => {
+    state.day++;
+    state.notice = "";
+    render();
+  });
+  reset("ready");
+</script>
+</body>
+</html>
