@@ -70,6 +70,7 @@
   .orders { margin-top:12px; scroll-margin-top:14px; }
   .orders .order-controls { display:flex; gap:9px; align-items:end; flex-wrap:wrap; padding:0 13px 9px; }
   .order-controls label { display:grid; gap:3px; min-width:115px; color:var(--muted); font-size:12px; }
+  .order-controls label[hidden] { display:none; }
   .order-controls output { padding:0 2px 5px; }
   .orders td,.orders th { padding:7px 10px; }
   .orders td:first-child,.orders th:first-child { padding-left:13px; }
@@ -142,6 +143,7 @@
     <div class="panel-head"><h2 id="orders-title">铁匠铺装备订单</h2><p>州城铁匠铺同时挂一张武器单和一张护甲单。下表用第 1 日挂牌试算两张订单。</p></div>
     <div class="order-controls">
       <label>州城<select id="order-region"></select></label>
+      <label id="order-variant-field" hidden>配方样例<select id="order-variant"><option value="typical">太阴霜华</option><option value="jinwu">日魄乌金</option></select></label>
       <label>护甲单形态<select id="armor-order"><option value="single">单部位</option><option value="set">四件套</option></select></label>
       <label>试算品质<select id="order-quality"></select></label>
       <output class="note" id="order-tier" aria-live="polite"></output>
@@ -474,7 +476,7 @@
   }
 
   const orderRegions = {东荒:0, 灵岳:1, 北原:1, 东海:2, 西漠:2, 南疆:3, 魔域:3, 中州:4};
-  const sampleSets = ["xuantie", "zhuji_baiqing_lingyun", "jindan_jinwu", "yuanying_xinghe", "huashen_taixu"];
+  const sampleSets = ["xuantie", "zhuji_baiqing_lingyun", "jindan_taiyin", "yuanying_xinghe", "huashen_taixu"];
 
   function orderTotal(items, grade) {
     return Math.floor(items.reduce((sum, item) =>
@@ -483,7 +485,9 @@
 
   function renderOrderBoard() {
     const tier = orderRegions[byId("order-region").value];
-    const setId = sampleSets[tier];
+    const comparesJinwu = tier === 2;
+    byId("order-variant-field").hidden = !comparesJinwu;
+    const setId = comparesJinwu && byId("order-variant").value === "jinwu" ? "jindan_jinwu" : sampleSets[tier];
     const sword = products.get("yuanxian:" + setId + "_sword");
     const isSet = byId("armor-order").value === "set";
     const grade = Number(byId("order-quality").value);
@@ -510,12 +514,18 @@
       ? "玄铁剑混交一把下品和一把上品，按 " + format(lower / quoteScale) + " + "
         + format(upper / quoteScale) + " 计算，整单实收 " + format(Math.floor((lower + upper) / quoteScale))
         + " 枚下品灵石。"
-      : "表中金额按所选品质试算。玩家提交时，铁匠按每件实际品质汇总并向下取整。";
+      : comparesJinwu
+        ? "太阴霜华用于常规比价。日魄乌金每炉四锭要消耗一枚上品灵石，可切换查看这笔原料成本对货款的影响。"
+        : "表中金额按所选品质试算。玩家提交时，铁匠按每件实际品质汇总并向下取整。";
   }
 
   Object.keys(orderRegions).forEach(name => option(byId("order-region"), name, name));
   qualities.forEach((name,index) => option(byId("order-quality"), index, name));
-  for (const id of ["order-region","armor-order","order-quality"]) {
+  byId("order-region").addEventListener("change", () => {
+    byId("order-variant").value = "typical";
+    renderOrderBoard();
+  });
+  for (const id of ["order-variant","armor-order","order-quality"]) {
     byId(id).addEventListener("change", renderOrderBoard);
   }
   renderOrderBoard();
