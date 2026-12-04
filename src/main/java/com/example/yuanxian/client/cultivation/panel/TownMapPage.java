@@ -132,11 +132,10 @@ public final class TownMapPage extends PanelPage {
         }
 
         title(g, font, shown.data().name(), x, y + 2, width);
-        text(g, font, "点击地图或列表选择建筑", x, y + 20, width, MUTED);
-        int bodyY = y + 36;
+        int bodyY = y + 20;
         boolean wide = sideBySide(width);
         int mapWidth = wide ? width - SIDEBAR - GAP : width;
-        int mapHeight = wide ? Math.max(112, viewport - 52) : Math.min(152, Math.max(116, mapWidth));
+        int mapHeight = wide ? Math.max(112, viewport - 38) : Math.min(152, Math.max(116, mapWidth));
         drawMap(g, font, new Box(x, bodyY, mapWidth, mapHeight));
 
         int detailsY = wide ? bodyY : bodyY + mapHeight + GAP;

@@ -212,7 +212,7 @@ public final class CultivationProfileScreen extends Screen {
 
         PanelContext context = PanelContext.capture(minecraft, font);
         drawHeader(graphics, context, right);
-        drawFooter(graphics, context, right, footerTop);
+        drawFooter(graphics, context, footerTop);
         pageShown = context.profile() != null || !pages.get(view).requiresProfile();
         if (!pageShown) {
             graphics.drawCenteredString(
@@ -296,11 +296,11 @@ public final class CultivationProfileScreen extends Screen {
                 textX, panelTop + 19, textWidth, CultivationInkTheme.MUTED);
     }
 
-    private void drawFooter(GuiGraphics g, PanelContext c, int right, int footerTop) {
+    private void drawFooter(GuiGraphics g, PanelContext c, int footerTop) {
         String hint = Component.translatable("screen.yuanxian.cultivation.close_hint",
                 ClientCultivationKeyMappings.OPEN_PROFILE.getTranslatedKeyMessage()).getString();
         String status = c.profile() == null ? c.unavailableText() : c.sessionText();
-        if (view == View.MEDITATION && c.meditation() != null && !c.meditation().state().active()) {
+        if (c.profile() != null && c.meditation() != null && !c.meditation().state().active()) {
             status = "";
         }
         CultivationInkTheme.pair(g, font, status, hint, panelLeft + 8, footerTop + 3,

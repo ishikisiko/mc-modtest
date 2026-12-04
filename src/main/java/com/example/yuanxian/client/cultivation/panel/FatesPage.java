@@ -20,12 +20,11 @@ public final class FatesPage extends PanelPage {
             CultivationInkTheme.centered(g,c.font(),c.text("awakening.yuanxian.visit_stele"),x,y+68,width,false,InkPanelTheme.MUTED);
             return 90;
         }
-        CultivationInkTheme.text(g,c.font(),c.text("fate.yuanxian.fixed"),x+3,y+2,width-6,InkPanelTheme.MUTED);
         List<String> selected=new ArrayList<>(c.fates().selected());
         int columns=width>=330?3:1,gap=7,cardWidth=(width-(columns-1)*gap)/columns,cardHeight=126;
         for(int i=0;i<selected.size();i++){
             String id=selected.get(i);FateDefinition def=c.fateDefinitions().get(id);
-            int left=x+(i%columns)*(cardWidth+gap),top=y+20+(i/columns)*(cardHeight+gap);
+            int left=x+(i%columns)*(cardWidth+gap),top=y+(i/columns)*(cardHeight+gap);
             int color=def==null?InkPanelTheme.RED:FatePresentation.color(def.tier());
             g.fill(left,top,left+cardWidth,top+cardHeight,InkPanelTheme.CARD);
             g.renderOutline(left,top,cardWidth,cardHeight,InkPanelTheme.CARD_BORDER);
@@ -40,7 +39,7 @@ public final class FatesPage extends PanelPage {
             for(int row=0;row<Math.min(3,lines.size());row++)g.drawString(c.font(),lines.get(row),left+8,top+76+row*11,InkPanelTheme.MUTED,false);
             if(px>=left&&px<left+cardWidth&&py>=top&&py<top+cardHeight)hovered=FatePresentation.description(def);
         }
-        int end=20+((selected.size()+columns-1)/columns)*(cardHeight+gap);
+        int end=((selected.size()+columns-1)/columns)*(cardHeight+gap);
         String school=com.example.yuanxian.client.cultivation.ClientCultivationState.snapshot()
                 .map(p -> p.schoolInsight().school()).orElse("");
         if(!school.isEmpty()) {

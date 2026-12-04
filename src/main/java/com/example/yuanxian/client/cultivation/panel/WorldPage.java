@@ -426,16 +426,10 @@ public final class WorldPage extends PanelPage {
         int chipWidth = Math.min(c.chipWidth(state), width - labelWidth - 6);
         int chipX = x + width - chipWidth;
         c.chip(state, chipX, cursor, chipWidth, o.paused() ? InkPanelTheme.RED : InkPanelTheme.JADE);
-        int pendingRight = chipX - 4;
-        c.textRight(text("screen.yuanxian.cultivation.world.pending", o.pendingDays()),
-                pendingRight, cursor + 2, pendingRight - (x + labelWidth + 6), InkPanelTheme.MUTED);
         cursor += InkPanelTheme.CHIP_HEIGHT + 2;
 
-        c.pair(text("screen.yuanxian.cultivation.world.tier"),
-                text("commands.yuanxian.world.tier." + o.tierId()), x, cursor, width, InkPanelTheme.TEXT);
-        cursor += ROW + 1;
         c.pair(text("screen.yuanxian.cultivation.world.population"),
-                o.population() + " / " + o.targetPopulation(), x, cursor, width, InkPanelTheme.TEXT);
+                Integer.toString(o.population()), x, cursor, width, InkPanelTheme.TEXT);
         cursor += ROW + 1;
         c.pair(text("screen.yuanxian.cultivation.world.dead"),
                 Integer.toString(o.deadCount()), x, cursor, width, InkPanelTheme.TEXT);

@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.188.2
+
+- 精简 H 面板、城镇地图、拍卖以及炼丹、炼器、拓符和机关傀儡界面的重复文字。拓符阵只在补货路线缺少有效接收容器时提示接箱子或木桶。
+
 ## 0.188.1
 
 - 精简 H 修炼页的常驻文字。移除重复状态、水墨图题字、达标标记和服丹说明。需要破境丹时按 N 查看丹名。

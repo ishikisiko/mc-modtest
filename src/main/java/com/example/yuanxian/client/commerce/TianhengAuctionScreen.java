@@ -255,12 +255,12 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
         String timing = switch (quote.state()) {
             case LIVE -> "竞价剩 " + quote.seconds() + " 秒";
             case PREVIEW -> quote.seconds() + " 秒后开拍";
-            case STARTABLE -> "选中拍品后可单件开拍";
+            case STARTABLE -> "";
             case SOLD -> "已成交";
             case PASSED -> "无人出价";
             default -> "待拍";
         };
-        text(g, timing, MARGIN, 72, width, quote.state() == LIVE ? JADE : MUTED);
+        if (!timing.isEmpty()) text(g, timing, MARGIN, 72, width, quote.state() == LIVE ? JADE : MUTED);
         text(g, row.name(), MARGIN, 88, width, INK);
         int iconX = leftPos + MARGIN, iconY = topPos + 104;
         g.fill(iconX, iconY, iconX + 32, iconY + 32, 0x33BCB89E);

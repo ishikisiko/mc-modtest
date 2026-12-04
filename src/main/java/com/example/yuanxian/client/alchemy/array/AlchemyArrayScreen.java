@@ -236,9 +236,8 @@ public final class AlchemyArrayScreen extends AbstractContainerScreen<AlchemyArr
         }
         if (tab == Tab.RECIPES && recipeButtons.stream().noneMatch(b -> b.visible))
             g.drawWordWrap(font, Component.literal("手持丹方使用，学会后可在此选择。"), 10, 69, 116, MUTED);
-        if (tab == Tab.SORTING)
-            g.drawWordWrap(font, Component.literal(menu.tier() == Tier.CONDENSING ? "点击品质，更换取丹口。"
-                    : "凝露丹炉成型后可配置。"), 10, 138, 122, MUTED);
+        if (tab == Tab.SORTING && menu.tier() != Tier.CONDENSING)
+            g.drawWordWrap(font, Component.literal("凝露丹炉成型后可配置。"), 10, 138, 122, MUTED);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, MUTED, false);
     }
 

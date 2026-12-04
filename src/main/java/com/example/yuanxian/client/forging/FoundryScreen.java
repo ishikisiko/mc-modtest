@@ -185,7 +185,6 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
         g.drawString(font,"伤害 "+number(attack(before))+" → "+number(attack(after))+"　速度 ×"+number(FoundryEquipment.speed(before))+" → ×"+number(FoundryEquipment.speed(after)),12,43,INK,false);
         g.drawString(font,"耐久 "+before.getMaxDamage()+" → "+after.getMaxDamage()+"　耗灵 "+ForgedEquipment.qiCost(before,100)+" → "+ForgedEquipment.qiCost(after,100),12,56,INK,false);
         if(craft.get().armor())g.drawString(font,"护甲防护随手工成形与辅助火改善。",12,68,MUTED,false);
-        else g.drawString(font,"悬停右侧预览器物，查看柄材效果与完整属性。",12,68,MUTED,false);
     }
     private static String number(double value){return java.math.BigDecimal.valueOf(value).setScale(2,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();}
     private static double attack(ItemStack stack){return 1+stack.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers().stream()

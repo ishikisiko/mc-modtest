@@ -28,11 +28,11 @@ public final class CraftingPage extends PanelPage {
 
     @Override public int render(GuiGraphics graphics, PanelContext context, int x, int y, int width, int viewportHeight) {
         int start = y;
-        boolean initialized = context.crafting().initialized();
-        boolean awaitingFates=!initialized&&context.profile()!=null&&context.profile().awakened();
-        y = text(graphics, context, Component.translatable(KEY + (initialized ? "meaning" : awaitingFates?"fates_pending":"talisman_awaken")),
-                x, y, width, initialized ? InkPanelTheme.MUTED : InkPanelTheme.GOLD_BRIGHT);
-        y += GAP;
+        if (!context.crafting().initialized()) {
+            boolean awaitingFates = context.profile() != null && context.profile().awakened();
+            y = text(graphics, context, Component.translatable(KEY + (awaitingFates ? "fates_pending" : "talisman_awaken")),
+                    x, y, width, InkPanelTheme.GOLD_BRIGHT) + GAP;
+        }
         var rows = CraftingReadouts.of(context.crafting(), context.alchemyQualityCap(), context.forgingQualityCap(), context.talismanQualityCap());
         if (width >= THREE_COLUMNS_AT) {
             int cardWidth = (width - GAP * 2) / 3;
@@ -67,7 +67,6 @@ public final class CraftingPage extends PanelPage {
                     + "，进度 " + course.progress() + " / " + course.required()), x, y, width, InkPanelTheme.GOLD_BRIGHT);
         }
         y = text(graphics, context, Component.literal("手持修炼指南向修士请教；潜行并用指南点选灵地可开始炼化。"), x, y, width, InkPanelTheme.MUTED);
-        y = text(graphics, context, Component.translatable(KEY + "talisman_footer"), x, y, width, InkPanelTheme.FAINT);
         return y - start;
     }
 
@@ -91,7 +90,6 @@ public final class CraftingPage extends PanelPage {
                 InkPanelTheme.JADE, InkPanelTheme.JADE_DARK);
         if(row.professionKey().endsWith("talisman"))
             InkPanelTheme.pair(graphics,font,context.text(KEY+"quality_cap"),context.text(row.qualityKey()),x+pad,y+98,innerWidth,row.initialized()?InkPanelTheme.GOLD_BRIGHT:InkPanelTheme.MUTED);
-        else graphics.drawString(font,row.professionKey().endsWith("alchemy")?"逐颗判定成败与品质":"逐件判定成败与品质",x+pad,y+98,InkPanelTheme.MUTED,false);
     }
 
     private static int text(GuiGraphics graphics, PanelContext context, Component text,

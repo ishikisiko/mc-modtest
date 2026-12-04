@@ -325,7 +325,7 @@
   "screen.yuanxian.cultivation.world.settlement": "Simulation",
   "screen.yuanxian.cultivation.world.pending": "%1$s days pending",
   "screen.yuanxian.cultivation.world.tier": "Scale",
-  "screen.yuanxian.cultivation.world.population": "Living / target",
+  "screen.yuanxian.cultivation.world.population": "Living",
   "screen.yuanxian.cultivation.world.dead": "Dead",
   "screen.yuanxian.cultivation.world.sects": "Sects",
   "screen.yuanxian.cultivation.world.sects_value": "%1$s active · %2$s fallen",

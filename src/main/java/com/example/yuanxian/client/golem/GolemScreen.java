@@ -7,6 +7,7 @@ import com.example.yuanxian.golem.GolemContent;
 import com.example.yuanxian.golem.GolemMenu;
 import com.example.yuanxian.golem.GolemOrders;
 import com.example.yuanxian.golem.GolemRules;
+import com.example.yuanxian.golem.WorkshopGolem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -182,7 +183,6 @@ public final class GolemScreen extends AbstractContainerScreen<GolemMenu> {
         string(draw, font.plainSubstrByWidth(selected().icon().getHoverName().getString(), 145), 158, 58, INK);
         draw.drawCenteredString(font, Integer.toString(menu.amount()), leftPos + 190, topPos + 99, INK);
         string(draw, "工单  " + menu.count() + (menu.count() > 4 ? "  ·  滚动查看" : ""), 158, 164, BRASS);
-        if (menu.count() == 0) string(draw, "等待添加工单", 158, 180, MUTED);
         for (int row = 0; row < 4 && row + queueScroll < menu.count(); row++) {
             var entry = menu.entry(row + queueScroll);
             int y = 176 + row * 11;
@@ -197,7 +197,8 @@ public final class GolemScreen extends AbstractContainerScreen<GolemMenu> {
             case 4 -> "当前无法撤回";
             default -> "";
         };
-        string(draw, menu.status().text, 9, 229, JADE);
+        var status = menu.status();
+        if (status != WorkshopGolem.Status.IDLE) string(draw, status.text, 9, 229, JADE);
         if (!feedback.isEmpty()) string(draw, feedback, 157, 229, BRASS);
     }
 

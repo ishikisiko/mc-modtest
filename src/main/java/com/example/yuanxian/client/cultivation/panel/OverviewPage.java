@@ -33,7 +33,7 @@ public final class OverviewPage extends PanelPage {
     private static final int ROW = InkPanelTheme.ROW;
     private static final int REALM_HEIGHT = 90;
     private static final int LIFESPAN_HEIGHT = 80;
-    private static final int ADVANCEMENT_HEIGHT = 76;
+    private static final int ADVANCEMENT_HEIGHT = 65;
     private static final int UNAWAKENED_ROOT_HEIGHT = 42;
     private static final int MAX_STRETCH = 24;
 
@@ -389,16 +389,6 @@ public final class OverviewPage extends PanelPage {
                 cursor,
                 InkPanelTheme.GOLD);
         cursor += 14;
-        InkPanelTheme.condition(
-                graphics,
-                font,
-                context.progressFull(),
-                context.text("screen.yuanxian.cultivation.condition_progress"),
-                context.progressValue(),
-                innerX,
-                cursor,
-                innerWidth);
-        cursor += ROW + 1;
         InkPanelTheme.condition(
                 graphics,
                 font,

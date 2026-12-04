@@ -119,8 +119,9 @@ public final class SkillBindingsPage extends PanelPage {
                 selectedTechnique==null?InkPanelTheme.MUTED:TechniqueTiles.palette(c,selectedTechnique).text());
         g.fill(dockX,dockY,dockX+width,dockY+1,InkPanelTheme.DIVIDER);
         var conflicts=ClientSkillBindings.conflicts(selectedSlot);var key=ClientCombatKeyMappings.SKILL_KEYS.get(selectedSlot);
-        String feedback=key.isUnbound()?"此槽尚未设置物理按键":!conflicts.isEmpty()?"按键冲突："+String.join("、",conflicts):"选择键位 · "+ClientSkillBindings.feedback();
-        CultivationInkTheme.text(g,c.font(),feedback,dockX+2,dockY+3,width-4,conflicts.isEmpty()?InkPanelTheme.MUTED:InkPanelTheme.RED);
+        String feedback=key.isUnbound()?"此槽尚未设置物理按键":!conflicts.isEmpty()?"按键冲突："+String.join("、",conflicts):ClientSkillBindings.feedback();
+        if(!feedback.isEmpty())
+            CultivationInkTheme.text(g,c.font(),feedback,dockX+2,dockY+3,width-4,conflicts.isEmpty()?InkPanelTheme.MUTED:InkPanelTheme.RED);
         var bindings=ClientSkillBindings.current();
         if(bindings!=null)for(int i=0;i<keys.size();i++){
             var button=keys.get(i);var id=bindings.slots().get(i);

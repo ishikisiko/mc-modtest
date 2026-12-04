@@ -61,6 +61,7 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
     private final Lane[] lanes = new Lane[LANES];
     private int tier, power, cursor;
     private long checkedAt = Long.MIN_VALUE;
+    private int stockRoutes;
 
     public TalismanArrayEntity(BlockPos pos, BlockState state) {
         super(TalismanArrayContent.CORE.get(), pos, state);
@@ -95,6 +96,7 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         int next = TalismanArrayPattern.inspect(level, worldPosition, front(), Map.of());
         if (tier != next) {
             tier = next;
+            stockRoutes = 0;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
         return tier;
@@ -110,6 +112,10 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         if (world.getGameTime() % 4 != 0) return;
 
         var targets = stockTargets(world, formed);
+        stockRoutes = 0;
+        for (int route = 1; route < targets.length; route++) {
+            if (targets[route] != null) stockRoutes |= 1 << route;
+        }
         for (int i = 0; i < active; i++) {
             var lane = lanes[i];
             if (!lane.paid.isEmpty() || !inventory.getStackInSlot(INPUTS + i).isEmpty()) continue;
@@ -279,6 +285,7 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
             case 8 -> order.priority;
             case 9 -> order.enabled ? 1 : 0;
             case 10 -> power;
+            case TalismanArrayMenu.STOCK_TARGET_READY -> (stockRoutes >>> order.route) & 1;
             default -> lanes[field - 11].ticks;
         };
     }

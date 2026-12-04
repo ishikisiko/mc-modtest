@@ -13,7 +13,8 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 public final class TalismanArrayMenu extends AbstractContainerMenu {
     public static final int RUN = 10, MODE = 11, AMOUNT = 12, QUALITY = 13, ROUTE = 14, PRIORITY = 15, RECIPE = 100;
-    private static final int DATA_SIZE = 11 + TalismanArrayEntity.LANES;
+    static final int STOCK_TARGET_READY = 11 + TalismanArrayEntity.LANES;
+    private static final int DATA_SIZE = STOCK_TARGET_READY + 1;
     private static final int ARRAY_SLOTS = TalismanArrayEntity.INPUTS + TalismanArrayEntity.LANES;
     private final TalismanArrayEntity core;
     private final ContainerData state;
@@ -45,6 +46,8 @@ public final class TalismanArrayMenu extends AbstractContainerMenu {
     }
 
     public int value(int field) { return state.get(field); }
+
+    public boolean hasStockTarget() { return state.get(STOCK_TARGET_READY) != 0; }
 
     @Override public boolean stillValid(Player player) { return core == null || TalismanArrayEntity.usable(core, player); }
 

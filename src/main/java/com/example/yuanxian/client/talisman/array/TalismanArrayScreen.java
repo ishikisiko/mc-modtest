@@ -93,6 +93,7 @@ final class TalismanArrayScreen extends AbstractContainerScreen<TalismanArrayMen
             label(button, (i == selection ? "◆" : "") + (i + 1));
         }
         label(realmButton, realm == 0 ? "通用符式" : TalismanRules.get().realms().get(realm - 1).label() + "符式");
+        previous.visible = next.visible = visible.size() > PAGE_SIZE;
         previous.active = page > 0;
         next.active = (page + 1) * PAGE_SIZE < visible.size();
         for (int row = 0; row < formulas.size(); row++) {
@@ -161,23 +162,19 @@ final class TalismanArrayScreen extends AbstractContainerScreen<TalismanArrayMen
 
     @Override protected void renderLabels(GuiGraphics g, int mx, int my) {
         int tier = menu.value(0);
-        String stage = switch (tier) {
-            case 1 -> "三印头";
-            case 2 -> "五印头";
-            case 3 -> "五印头 · 四路分流";
-            default -> "尚未成阵";
-        };
         CultivationInkTheme.text(g, font, "拓符阵", 10, 10, 95, LIGHT);
-        CultivationInkTheme.text(g, font, stage, 120, 10, 158, tier == 0 ? QUIET : JADE);
-        g.drawCenteredString(font, (page + 1) + "/" + Math.max(1, (visible.size() + PAGE_SIZE - 1) / PAGE_SIZE),
-                60, 107, QUIET);
+        if (tier == 0) CultivationInkTheme.text(g, font, "尚未成阵", 120, 10, 158, QUIET);
+        if (visible.size() > PAGE_SIZE)
+            g.drawCenteredString(font, (page + 1) + "/" + ((visible.size() + PAGE_SIZE - 1) / PAGE_SIZE),
+                    60, 107, QUIET);
         int mode = menu.value(4);
         String status = tier == 0 ? "可用搭建终端查看阵图" : switch (mode) {
-            case 0 -> menu.value(9) == 0 && menu.value(6) == 0 ? "等待下达定额" : "待投产 " + menu.value(6) + " 张";
-            case 2 -> menu.value(7) == 0 ? "请为工单选择一路出料" : "在该路唯一出口外接箱子或木桶";
-            default -> menu.value(9) == 0 ? "工单已暂停" : "持续生产，等待材料及出料";
+            case 0 -> menu.value(6) > 0 ? "待投产 " + menu.value(6) + " 张" : "";
+            case 2 -> menu.value(7) == 0 ? "请为工单选择一路出料"
+                    : menu.hasStockTarget() ? "" : "在该路唯一出口外接箱子或木桶";
+            default -> "";
         };
-        CultivationInkTheme.text(g, font, status, 120, 102, 157, QUIET);
+        if (!status.isEmpty()) CultivationInkTheme.text(g, font, status, 120, 102, 157, QUIET);
         CultivationInkTheme.text(g, font, "原料及预制材料", 15, 116, 135, LIGHT);
         CultivationInkTheme.text(g, font, "印头出料", 176, 116, 111, LIGHT);
         CultivationInkTheme.text(g, font, "物品栏", 15, 160, 55, QUIET);

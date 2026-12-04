@@ -25,7 +25,7 @@ public final class ClientSkillBindings {
         if(mc.player==null || mc.level==null || value.entityId()!=mc.player.getId()
                 || !value.dimension().equals(mc.level.dimension().location()))return;
         snapshot=value;
-        if(pending!=null && pending.equals(value.bindings())){pending=null;feedback="已保存";}
+        if(pending!=null && pending.equals(value.bindings())){pending=null;feedback="";}
     }
     public static SkillBindings current() {
         var mc=Minecraft.getInstance();
