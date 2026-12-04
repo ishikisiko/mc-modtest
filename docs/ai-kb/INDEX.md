@@ -113,6 +113,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 武器与穿戴装备定价提案：[独立试算网页](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html)与[网页源文件](../features/previews/forged-equipment-pricing.html)，列出现有成品的原料参考成本、按品质及耐久的报价，以及[铁匠铺订单](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html#orders)的种类、批量、期限和货款。
 
+炼器配方改稿：[去掉配方中的灵石](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html#recipes)，可对比白青灵金、日魄乌金的新旧炉方和成品价格。
+
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。

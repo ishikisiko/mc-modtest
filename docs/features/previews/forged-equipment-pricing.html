@@ -20,6 +20,15 @@
   .mast { display:flex; justify-content:space-between; align-items:end; gap:24px; border-bottom:1px solid var(--line); padding-bottom:14px; }
   .mast p { color:var(--muted); margin-top:5px; }
   .edition { text-align:right; white-space:nowrap; color:var(--muted); font-size:13px; }
+  .recipe-control { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12px; }
+  .recipe-control select { width:auto; }
+  .recipes { margin:12px 0; scroll-margin-top:14px; }
+  .recipes .panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .recipes .change-note { padding:7px 13px; }
+  .recipes td:first-child,.recipes th:first-child { padding-left:13px; }
+  .recipe-rule { padding:0 13px 10px; }
+  .recipe-rule ul { margin:6px 0; padding-left:20px; }
+  .recipe-rule li + li { margin-top:4px; }
   .rates { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #c5d3cc; background:#e3ede7; margin:12px 0; }
   .rates article { display:grid; grid-template-columns:auto 1fr; gap:0 14px; align-items:center; padding:9px 13px; }
   .rates article + article { border-left:1px solid #c5d3cc; }
@@ -93,8 +102,30 @@
 <main>
   <header class="mast">
     <div><h1>武器与穿戴装备定价</h1><p>按用料和加工费确定每件装备的下品基准价，再按实际品质、耐久和交易方式报价。</p></div>
-    <div class="edition">设计提案 · 价格以枚下品灵石计<br><a href="#orders">铁匠铺订单</a>　<a href="#pricing-rules">定价规则与验收</a>　<a href="#references">原料估价表</a></div>
+    <div class="edition">设计提案 · 价格以枚下品灵石计<br><a href="#recipes">配方改稿</a>　<a href="#orders">铁匠铺订单</a>　<a href="#pricing-rules">定价规则与验收</a>　<a href="#references">原料估价表</a></div>
   </header>
+  <article class="panel recipes" id="recipes" aria-labelledby="recipe-title">
+    <div class="panel-head">
+      <div><h2 id="recipe-title">炼器配方去掉灵石投入</h2><p>制作和加工配方都用物料。灵石用于买卖、收购和订单结算。以下是本轮炼器改稿。</p></div>
+      <label class="recipe-control">试算所用炉方<select id="recipe-version"><option value="proposal">去灵石配方</option><option value="current">当前游戏配方</option></select></label>
+    </div>
+    <table>
+      <thead><tr><th scope="col">炉方</th><th scope="col">现有变动项</th><th scope="col">建议换成</th><th scope="col">新炉方的全部用料</th><th scope="col" class="num">下品剑订单价</th></tr></thead>
+      <tbody id="recipe-changes"></tbody>
+    </table>
+    <p class="note change-note">每炉仍出四锭。泉钙珠沿用泉盏螺掉落，金丹妖丹接受任意稀有度，材料估价按普通妖丹的现有回收价。配方切换会同步更新下方装备和订单报价。</p>
+    <details class="recipe-rule" open>
+      <summary>其他炼器配方怎么改</summary>
+      <ul>
+        <li><b>起坯与成品</b>　现有起坯已经跳过灵石，改稿把原配置中被炼灵复用的灵石项从制作配方移除。起坯用量和加工耗材按现有规则结算。</li>
+        <li><b>工位与器谱</b>　普通鼎用锻造台和熔炉各 1 个。工作台器谱用书和已有对应样材各 1 份。鼎内使用书和套装锭制作的器谱已有物料配方。</li>
+        <li><b>炼灵、维修和造火</b>　炼灵用 1 份原主材及专长辅材。维修用 1 枚铁锭。制作三昧真火用 2 根烈焰棒、2 份烈焰粉，加现有的 300 点角色灵力。</li>
+        <li><b>构件</b>　空间阵枢用 1 块阵纹基石、1 份红石粉和 2 枚紫水晶碎片。</li>
+      </ul>
+      <p class="note">落地时在原配方入口复核物料扣除、产量和境界门槛，并检查生成的成品、器谱、工位及构件配方中没有灵石原料。参考价仍采用下品灵石等值。</p>
+    </details>
+    <p class="note recipe-rule">同一规则也适用于其他制作系统。当前工作台配方直接使用灵石的有 20 条器谱、29 条丹方、40 条秘籍和 39 条其他配方。卷轴可沿用已配置的书、药材和样材。聚灵阵等以灵石作为进阶门槛的配方，需要逐档核对可取得的替代料。</p>
+  </article>
   <section class="rates" aria-label="三种交易系数">
     <article><b>×0.80</b><span>玩家卖给铁匠</span><small>满耐久的常规收购比例</small></article>
     <article><b>×1.20</b><span>玩家按订单交货</span><small>常规收购金额的 1.5 倍</small></article>
@@ -183,7 +214,7 @@
       <section>
         <h3>铁匠买卖和订单收货</h3>
         <p>白天找在岗铁匠报价。常规收购按耐久折算，折系数 = 0.35 + 0.65 × 剩余耐久比例。无耐久条的装备按满耐久计。</p>
-        <p>铁匠的货架出售满耐久成品。收到二手货后，整备完成再上架。现有维修成本以铁锭和下品灵石计，高阶成品若按磨损低价零售，玩家可以修满后交单赚取差价。</p>
+        <p>铁匠的货架出售满耐久成品。收到二手货后，整备完成再上架。维修耗材便宜，高阶成品若按磨损低价零售，玩家可以修满后交单赚取差价。</p>
         <p>成器品质订单指定装备和件数，按实际品质付价，交满耐久成品。报价在挂牌时锁定。标准款可走普通柜台交易；只有具备成器品质的装备进入订单池。</p>
         <p>原物品的炼灵、再锻、柄材、附魔、历练和命名随交易保留，铁匠按本体和品质计价。器坯、掉落专属器物、工具、原版装备和其他未列项目留待单独定价。</p>
       </section>
@@ -337,6 +368,15 @@
   const fees = [8, 50, 150, 450, 1200];
   const channels = {sell:80, order:120, buy:150};
   const quoteScale = 100000000;
+  let recipeVersion = byId("recipe-version").value;
+  const goldenCore = "#yuanxian:forging_materials/core_golden_core";
+  const revisions = [
+    { id:"yuanxian:zhuji_baiqing_lingyun_ingot", sword:"yuanxian:zhuji_baiqing_lingyun_sword",
+      removed:"#c:spirit_stones/medium_grade", replacement:"yuanxian:spring_calcium_bead", add:1 },
+    { id:"yuanxian:jindan_jinwu_ingot", sword:"yuanxian:jindan_jinwu_sword",
+      removed:"#c:spirit_stones/high_grade", replacement:goldenCore, add:1 }
+  ];
+  data.raw[goldenCore] = ["金丹妖丹（任意稀有度）",160,"现有普通品回收价"];
   const products = new Map(data.gear.map(([id,name,realm,kind,costs,set,graded]) =>
     [id, {id,name,realm,kind,costs,set,graded}]));
   const pageSize = 12;
@@ -346,27 +386,36 @@
 
   function format(n) { return number.format(n); }
   function label(id) { return data.raw[id]?.[0] ?? data.ingots[id]?.[0] ?? products.get(id)?.name ?? id; }
-  function costOf(costs) {
-    return Object.entries(costs).reduce((sum,[id,count]) => sum + unitValue(id) * count, 0);
+  function ingotFormula(id, version) {
+    const original = data.ingots[id][1];
+    const change = revisions.find(revision => revision.id === id);
+    if (!change || version === "current") return original;
+    const next = {...original};
+    delete next[change.removed];
+    next[change.replacement] = (next[change.replacement] ?? 0) + change.add;
+    return next;
   }
-  function unitValue(id) {
+  function costOf(costs, version) {
+    return Object.entries(costs).reduce((sum,[id,count]) => sum + unitValue(id, version) * count, 0);
+  }
+  function unitValue(id, version = recipeVersion) {
     if (data.raw[id]) return data.raw[id][1];
-    if (data.ingots[id]) return Math.ceil(costOf(data.ingots[id][1]) / data.batch);
-    return standard(products.get(id)).base;
+    if (data.ingots[id]) return Math.ceil(costOf(ingotFormula(id, version), version) / data.batch);
+    return standard(products.get(id), version).base;
   }
-  function standard(product) {
-    const material = costOf(product.costs);
+  function standard(product, version = recipeVersion) {
+    const material = costOf(product.costs, version);
     const labor = Math.max(Math.ceil(material * 40 / 100), fees[product.realm]);
     return {material, labor, base:material + labor};
   }
-  function quoteNumerator(product, grade, mode, durability) {
+  function quoteNumerator(product, grade, mode, durability, version = recipeVersion) {
     const quality = product.graded ? qualityRates[grade] : 100;
     const condition = mode === "sell" ? 3500 + 65 * durability : 10000;
-    return standard(product).base * quality * channels[mode] * condition;
+    return standard(product, version).base * quality * channels[mode] * condition;
   }
-  function quote(product, grade, mode, durability = 100) {
+  function quote(product, grade, mode, durability = 100, version = recipeVersion) {
     if (mode === "order" && (!product.graded || durability !== 100)) return null;
-    const value = quoteNumerator(product, grade, mode, durability) / quoteScale;
+    const value = quoteNumerator(product, grade, mode, durability, version) / quoteScale;
     return mode === "buy" ? Math.ceil(value) : Math.floor(value);
   }
   function price(value) { return value === null ? "—" : format(value); }
@@ -507,7 +556,7 @@
     render("武器单", sword.name + " ×" + weaponCount, Array(weaponCount).fill(sword), days);
     render(isSet ? "护甲单 · 四件套" : "护甲单 · 单部位",
       armor.map(item => item.name + " ×1").join("、"), armor, days + (isSet ? 3 : 0));
-    byId("order-tier").textContent = "本州订单境界为" + realms[tier] + "。";
+    byId("order-tier").textContent = realms[tier] + " · " + (recipeVersion === "proposal" ? "去灵石配方" : "当前游戏配方");
     const lower = quoteNumerator(sword, 0, "order", 100);
     const upper = quoteNumerator(sword, 2, "order", 100);
     byId("order-mix").textContent = tier === 0
@@ -515,7 +564,9 @@
         + format(upper / quoteScale) + " 计算，整单实收 " + format(Math.floor((lower + upper) / quoteScale))
         + " 枚下品灵石。"
       : comparesJinwu
-        ? "太阴霜华用于常规比价。日魄乌金每炉四锭要消耗一枚上品灵石，可切换查看这笔原料成本对货款的影响。"
+        ? (recipeVersion === "proposal"
+          ? "改稿的日魄乌金用金丹妖丹入炉。太阴霜华所用的白青灵金锭也按新炉方核算。"
+          : "当前日魄乌金每炉四锭消耗一枚上品灵石。切到「去灵石配方」可查看改稿货款。")
         : "表中金额按所选品质试算。玩家提交时，铁匠按每件实际品质汇总并向下取整。";
   }
 
@@ -551,16 +602,39 @@
   });
   byId("prev").addEventListener("click", () => { page--; renderList(); });
   byId("next").addEventListener("click", () => { page++; renderList(); });
-  Object.entries(data.ingots).forEach(([id,[name,costs]]) => {
-    const text = document.createElement("div");
-    const title = document.createElement("strong");
-    const detail = document.createElement("div");
-    title.textContent = name;
-    detail.className = "note";
-    detail.textContent = inputList(costs) + "，每炉出 " + data.batch + " 锭";
-    text.append(title,detail);
-    row(byId("ingots"),[text,format(unitValue(id))]).cells[1].className = "num";
+  function renderIngots() {
+    const body = byId("ingots");
+    body.replaceChildren();
+    for (const [id,[name]] of Object.entries(data.ingots)) {
+      const text = document.createElement("div");
+      const title = document.createElement("strong");
+      const detail = document.createElement("div");
+      title.textContent = name;
+      detail.className = "note";
+      detail.textContent = inputList(ingotFormula(id, recipeVersion)) + "，每炉出 " + data.batch + " 锭";
+      text.append(title,detail);
+      row(body,[text,format(unitValue(id))]).cells[1].className = "num";
+    }
+  }
+  for (const change of revisions) {
+    const ingredient = label(change.replacement) + " + " + change.add;
+    const sword = products.get(change.sword);
+    const current = price(quote(sword, 0, "order", 100, "current"));
+    const proposal = price(quote(sword, 0, "order", 100, "proposal"));
+    const line = row(byId("recipe-changes"), [label(change.id),
+      label(change.removed) + " ×" + data.ingots[change.id][1][change.removed], ingredient,
+      inputList(ingotFormula(change.id, "proposal")), current + " → " + proposal]);
+    line.cells[2].classList.remove("num");
+    line.cells[3].classList.remove("num");
+  }
+  byId("recipe-version").addEventListener("change", (event) => {
+    recipeVersion = event.target.value;
+    renderList();
+    renderDetail();
+    renderOrderBoard();
+    renderIngots();
   });
+  renderIngots();
   Object.values(data.raw).forEach(([name,value,source]) => row(byId("raw"),[name,source,format(value)]));
   const example = products.get("yuanxian:xuantie_sword");
   const mixed = [0, 1, 2].map(grade => quoteNumerator(example, grade, "order", 100));
