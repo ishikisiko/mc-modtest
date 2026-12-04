@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>武器与工具本体特性 · 源仙</title>
+<style>
+  :root { color-scheme:light; --bg:#efeee6; --card:#fbfaf4; --ink:#202e28; --muted:#526457; --green:#245647; --line:#cbd3c6; --soft:#e6eee0; --brass:#825b34; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 "Microsoft YaHei","Noto Sans SC",system-ui,sans-serif; }
+  main { width:min(1510px,100% - 40px); min-width:962px; margin:auto; padding:20px 0 36px; }
+  h1,h2,h3,p { margin:0; }
+  h1 { font-size:31px; letter-spacing:.015em; line-height:1.22; }
+  h2 { font-size:19px; line-height:1.25; }
+  h3 { font-size:14px; }
+  a { color:inherit; }
+  button,select,input { font:inherit; color:inherit; }
+  button,select { cursor:pointer; }
+  :is(button,input,select,a):focus-visible { outline:2px solid #437962; outline-offset:2px; }
+  .mast { background:#223b31; color:#f7f4e8; padding:16px 19px; display:flex; justify-content:space-between; gap:15px; align-items:end; border-bottom:3px solid #a88452; }
+  .mast p { color:#d8e1d3; margin-top:4px; }
+  .mast nav { white-space:nowrap; font-size:13px; }
+  .mast nav a + a { margin-left:12px; }
+  .totals { display:grid; grid-template-columns:repeat(4,1fr); gap:0; background:#e2e9db; border:1px solid var(--line); margin:10px 0; }
+  .totals div { display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:9px; padding:6px 12px; }
+  .totals div + div { border-left:1px solid var(--line); }
+  .totals strong { color:var(--green); font-size:22px; font-variant-numeric:tabular-nums; }
+  .totals span { color:var(--muted); }
+  .workspace { display:grid; grid-template-columns:minmax(542px,1.35fr) minmax(365px,1fr); gap:12px; align-items:start; }
+  .panel { min-width:0; background:var(--card); border:1px solid var(--line); }
+  .panel-head { padding:10px 12px 7px; }
+  .panel-head p,.note { color:var(--muted); font-size:12px; }
+  .panel-head p { margin-top:3px; }
+  .filters { padding:0 12px 8px; display:grid; grid-template-columns:minmax(145px,1.35fr) minmax(100px,.8fr) minmax(108px,.9fr) auto; align-items:end; gap:7px; }
+  label { font-size:12px; color:var(--muted); }
+  .filters label { display:grid; gap:2px; }
+  input[type=search],select { width:100%; min-width:0; padding:4px 6px; border:1px solid #acbaaf; background:#fff; }
+  .button { min-height:29px; border:1px solid #9cb2a5; background:#edf1e8; color:var(--green); padding:3px 8px; }
+  .button:hover { background:#e3ebde; }
+  .button[aria-pressed=true] { background:#d5e5d3; border-color:#648774; }
+  .catalog-foot .button { min-height:23px; padding:1px 6px; }
+  .roll { max-height:435px; overflow:auto; scrollbar-gutter:stable; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  table { width:100%; border-collapse:collapse; }
+  .list { table-layout:fixed; font-size:13px; }
+  .list col:first-child { width:26%; }
+  .list col:nth-child(2) { width:14%; }
+  .list col:nth-child(3) { width:19%; }
+  th,td { text-align:left; vertical-align:top; padding:5px 7px; border-bottom:1px solid #e1e5db; }
+  th { color:#385449; background:#e7ede1; font-size:12px; }
+  .list thead { position:sticky; top:0; z-index:1; }
+  td:first-child,th:first-child { padding-left:12px; }
+  .list .item { border:0; padding:0; text-align:left; color:var(--green); font-weight:700; background:none; }
+  .list .item:hover { text-decoration:underline; }
+  .list tr.picked { background:#e4eee0; }
+  .list tr.picked td:first-child { box-shadow:inset 3px 0 #517b60; }
+  .catalog-foot { padding:6px 12px; display:flex; justify-content:space-between; }
+  .paper { padding:12px 14px; }
+  .paper > header { display:flex; justify-content:space-between; align-items:start; gap:10px; border-bottom:1px solid var(--line); padding-bottom:8px; }
+  .paper header h2 { font-size:22px; }
+  .paper header p { margin-top:2px; color:var(--muted); font-size:12px; }
+  .paper header span { font-size:12px; color:var(--brass); white-space:nowrap; padding-top:3px; }
+  .trait { font-size:17px; color:var(--green); margin-top:8px; }
+  dl { margin:8px 0; }
+  .rule { display:grid; grid-template-columns:60px 1fr; gap:5px 8px; }
+  dt { color:var(--muted); font-size:12px; padding-top:1px; }
+  dd { margin:0; }
+  .paper .sub { margin-top:10px; padding:8px 9px; border:1px solid #c7d7ca; background:#f0f4e9; }
+  .sub > p { margin-top:3px; }
+  .simulation label { display:flex; gap:7px; align-items:center; margin-top:6px; }
+  .simulation input[type=range] { flex:1; max-width:240px; accent-color:#3f7359; }
+  .simulation output { min-width:65px; text-align:center; font-variant-numeric:tabular-nums; color:var(--green); }
+  .bars { display:grid; grid-template-columns:72px 1fr 80px; gap:4px 6px; align-items:center; margin-top:7px; font-size:12px; }
+  .track { height:9px; background:#dde5d9; }
+  .track i { display:block; height:100%; background:#3f7359; transition:width .15s ease; }
+  .track.before i { background:#789186; }
+  .bar-number { text-align:right; font-variant-numeric:tabular-nums; }
+  .rules { margin-top:12px; }
+  .rules-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; border-top:1px solid var(--line); }
+  .rules-grid section { padding:10px 12px 12px; }
+  .rules-grid section + section { border-left:1px solid var(--line); }
+  .rules-grid p { margin-top:5px; }
+  .coverage { margin-top:12px; }
+  .coverage .panel-head { border-bottom:1px solid var(--line); }
+  .coverage td,.coverage th { text-align:right; }
+  .coverage th:first-child,.coverage td:first-child { text-align:left; }
+  .footer { margin:10px 0 0; color:var(--muted); font-size:12px; }
+  .is-empty { color:var(--muted); padding:14px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="mast">
+    <div><h1>武器与工具本体特性</h1><p>逐件定义装备自带的效果。主手器物参与原有动作，护甲套装按四个防具槽计件。</p></div>
+    <nav aria-label="页内导航"><a href="#catalogue">全目录</a><a href="#integration">实现规则</a><a href="#coverage">覆盖清单</a></nav>
+  </header>
+  <section class="totals" aria-label="目录数量">
+    <div><strong id="weapon-count"></strong><span>兵器、御剑与遗迹法器</span></div>
+    <div><strong id="tool-count"></strong><span>镐、斧、铲和锄</span></div>
+    <div><strong id="work-count"></strong><span>锻锤与专用器物</span></div>
+    <div><strong id="total-count"></strong><span>逐件设计</span></div>
+  </section>
+  <div class="workspace" id="catalogue">
+    <section class="panel" aria-labelledby="catalogue-title">
+      <div class="panel-head"><h2 id="catalogue-title">装备目录</h2><p>可按装备名、特性或具体动作检索。选中一件查看触发、收益及边界。</p></div>
+      <div class="filters">
+        <label>检索<input id="search" type="search" placeholder="青锋、开渠、格挡、灵植"></label>
+        <label>品阶<select id="realm"></select></label>
+        <label>器型<select id="kind"></select></label>
+        <button class="button" id="reset" type="button">清空筛选</button>
+      </div>
+      <div class="roll" id="list-scroll">
+        <table class="list"><colgroup><col><col><col><col></colgroup>
+          <thead><tr><th scope="col">装备</th><th scope="col">品阶</th><th scope="col">特性</th><th scope="col">生效时的变化</th></tr></thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+      <div class="catalog-foot note"><span id="visible-count" role="status"></span><button class="button" id="samples-only" type="button" aria-pressed="false">只看可试算的装备</button></div>
+    </section>
+    <section class="panel paper" id="details" aria-labelledby="item-title">
+      <header><div><h2 id="item-title"></h2><p id="item-meta"></p></div><span id="item-state"></span></header>
+      <h3 class="trait" id="trait-title"></h3>
+      <dl class="rule">
+        <dt>什么时候</dt><dd id="condition"></dd>
+        <dt>实际变化</dt><dd id="effect"></dd>
+        <dt>限制</dt><dd id="limit"></dd>
+      </dl>
+      <p class="note" id="item-id"></p>
+      <div class="sub" id="armor-link" hidden><h3>与防具搭配</h3><p id="armor-copy"></p></div>
+      <section class="sub simulation" id="simulation" aria-labelledby="sim-title" hidden>
+        <h3 id="sim-title">单次动作试算</h3>
+        <p class="note" id="sim-setup"></p>
+        <label id="sim-range"><span id="sim-label"></span><input id="sample" type="range"><output for="sample" id="sample-val"></output></label>
+        <label id="sim-check"><input id="condition-switch" type="checkbox" checked><span id="check-label"></span></label>
+        <div class="bars">
+          <span>原动作</span><div class="track before"><i id="bar-before"></i></div><b class="bar-number" id="value-before"></b>
+          <span>本体特性</span><div class="track"><i id="bar-after"></i></div><b class="bar-number" id="value-after"></b>
+        </div>
+        <p class="note" id="sim-detail" role="status"></p>
+      </section>
+    </section>
+  </div>
+
+  <section class="panel rules" id="integration">
+    <div class="panel-head"><h2>接入现有战斗、采集和工位</h2><p>本稿的范围是源仙专属兵器、法器及可操作工具。品阶取现有配方或使用阶段，专用器物按原用途列在一起。</p></div>
+    <div class="rules-grid">
+      <section>
+        <h3>武器与防具</h3>
+        <p>兵器按物品 ID 读取固定特性。品质、专长、阵纹与柄材沿用各自的属性来源。已登记剑式、枪式、拳式的动作和技能门槛继续由原规则执行。</p>
+        <p>套装仍数头、胸、腿、足。器物效果看实际动作和场地。例如听雨防具可让玩家更快到水中攻击的位置，听雨剑改变的是横斩判定的高度。</p>
+      </section>
+      <section>
+        <h3>时点和结算</h3>
+        <p>起手时冻结主手物品和动作序号。改变刃路的位置在相应有效帧结算，追加火雷等效果走已有减伤管线。附带命中按派生伤害记一次，沿用友军、无敌及命中去重。</p>
+        <p>采集仍以实际挖掘、右键放置、正确工具和真实掉落为依据。复用连锁队列总量。多操作逐块扣耐久与物料，失败即按条目边界停下，掉落只交给原有物流一次。</p>
+      </section>
+      <section>
+        <h3>重点验收</h3>
+        <p>攻击用同地点观察命中和落空、正架与背袭、墙前与有空位、霸体与普通敌人。附带命中还要核对其他词条的伤害和资源回执。</p>
+        <p>工具覆盖保护区、耐久末格、连锁中切手、两名玩家同块作业、作物与支撑缺失。流体延后恢复原更新，实体位移经原碰撞，存档只保留实际变化。</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel coverage" id="coverage">
+    <div class="panel-head"><h2>覆盖清单</h2><p>同名防具、种子、药品、符箓、存储袋、方块设备和原版物品沿用各自的现有目录。</p></div>
+    <table>
+      <thead><tr id="coverage-head"><th scope="col">现有品阶或来源</th></tr></thead>
+      <tbody id="coverage-body"></tbody>
+    </table>
+  </section>
+  <p class="footer">物品及配方取自 <code id="snapshot-id"></code>。数值和行为为设计提议，太初伴生灵剑一项记录现行效果。单次动作试算以右侧写明的条件为准。</p>
+</main>
+<script type="application/json" id="data">{"source":"82f7c4f61","entries":[
+["qingfeng_sword","青锋剑","sword",0,"炼器配方","命中后收锋","基础首段直刺有效命中一个目标。","收招尾段缩短 4 刻，可更早接横斩或退步。","保留起手、命中停顿和原连招输入下限。落空的直刺完整收招。",true],
+["xuantie_sword","玄铁剑","sword",0,"炼器配方","架刃稳身","双脚着地并用已有剑式的正面架守成功挡住近战。","此次架守所受的水平击退减少 60%，可以留在原地守住狭窄入口。","减伤与耗灵照常结算。侧后命中和投射物走原规则。",false],
+["xuanyue_zhenshan_sword","玄岳镇山剑","sword",0,"炼器配方","借高下斩","基础斜斩命中，比自身脚底低至少半格的落地目标。","在原本的有效硬直上增加 3 刻。","沿用目标霸体与首领抗打断判定。同一目标每招只加一次。",false],
+["chilian_lihuo_sword","赤炼离火剑","sword",0,"炼器配方","截取余焰","剑式直接命中尚有至少 20 刻燃烧的敌人。","消掉目标 20 刻燃烧并在受击处追加 1 点火伤。","每招至多作用于第一个合格目标，追加火伤走原抗性且为派生伤害。",true],
+["guiyan_sword","归燕剑","sword",0,"炼器配方","回锋护近","持此剑施展已学的《回锋御剑诀》，飞回到离持有者 2 格以内。","回程的有效判定向两侧各展宽 0.45 格，能扫到贴身侧翼。","沿用召回轨迹、受击名单和遮挡判定，贴墙或无效路径时仍及时收回。",false],
+["qi_moqing_sword","墨青巡霄剑","sword",0,"炼器配方","横步走刃","落地横斩起手时有侧移输入。","横斩期间保留正常侧移速度的 85%，沿斩击外侧调整站位。","沿用动作位移的速度上限，鞋底失去支撑或遇障碍时按原碰撞结算。",false],
+["qi_tingyu_sword","青铜听雨剑","sword",0,"炼器配方","水中走刃","持剑者双脚在水中施展基础横斩。","判定上沿提高 0.55 格，游到头顶的目标仍在刃路内。","水平距离沿用原招，将水面两侧的可见目标一并交给原命中筛选。",false],
+["qi_chixia_sword","赤霞护道剑","sword",0,"炼器配方","左右分敌","基础横斩同一动作击中正面左右两侧的不同敌人。","目标沿各自被扫中的侧向退开，原击退方向可偏转最多 25°。","总击退量沿用原招。遇墙停止，清出的是持剑者正前方的通道。",false],
+["zhuji_baiqing_lingyun_sword","白青灵金剑","sword",1,"炼器配方","轻落斜斩","下落中基础斜斩有效命中，距离可站地面不超过 1.5 格。","当刻下坠速度乘 0.6，便于在低台阶交战时稳住落点。","既有坠落累计仍照常结算，每次真实落地前最多一次。",false],
+["qingxiao_liuyun_sword","青霄流云剑","sword",1,"炼器配方","空中转锋","基础末段突刺处在前移阶段，持剑者在空中调整方向。","把尚未执行的原前移方向平滑偏转最多 25°。","只旋转剩余位移向量。总位移、命中数和空中资源沿用原招。",false],
+["zhuji_yuheng_yizhuang_sword","玉衡仪装剑","sword",1,"炼器配方","分锋留位","基础横斩一次命中至少两名敌人。","离持剑者最近的一名敌人按 50% 的原击退结算，其余照常。","同距取先命中者。正面混战中保留一个可持续压制的目标。",false],
+["zhuji_wuyao_yeque_sword","乌曜夜阙剑","sword",1,"炼器配方","压住起手","基础上挑命中处于可打断蓄力阶段的敌人。","让该次原有蓄力失败，目标进入其现有的中断恢复。","沿用架守、霸体和首领中断规则。每个动作只尝试一次。",false],
+["jindan_jinwu_sword","日魄乌金剑","sword",2,"炼器配方","斜斩散热","基础斜斩有效命中首个目标。","斩击同一刻对原刃路外侧 0.65 格内一名可见敌人造成 25% 本招未减免伤害的火伤。","火伤独立按原抗性结算一次，原刃路已命中者跳过，派生伤害不会再散热。",false],
+["jindan_taiyin_sword","太阴霜华剑","sword",2,"炼器配方","落刃霜面","基础斜斩击中站在实地的敌人。","受击目标脚下形成半径 1.25 格的霜面，持续 36 刻，踩在上面的敌人获得缓慢 I。","同一持剑者仅保留最近一处霜面。沿可站地面筛选，冰层只作瞬态表现。",false],
+["jindan_zixiao_sword","紫霄雷宸剑","sword",2,"炼器配方","直刺贯隙","基础首段直刺有效命中，沿刃尖余路还有第二个敌人。","对距首个受击点不超过 1.25 格且在同线内的第二个敌人补一次 40% 本招伤害的雷击。","只取同线第一名合法敌人，实体与地形遮挡照常检查，不形成跳链。",false],
+["yuanying_xinghe_sword","星河天衣剑","sword",3,"炼器配方","越阶斩线","基础斜斩的横向范围内，有比持有者脚底高或低至少半格的可见敌人。","该招判定按目标所在的台阶方向扩展至多 0.8 格。","横向范围和目标上限照旧，判定仍需越过台阶边沿的连通刃路。",false],
+["yuanying_jiuse_sword","九色琉光剑","sword",3,"炼器配方","刃面截流","基础横斩有效帧，迎面箭矢或小火球实际穿过原刃路。","让第一枚合格投射物向斜下方偏转 35°。","沿用投射物属性和归属，每动作一次。强制穿透、首领特殊投射物照旧。",false],
+["yuanying_qingdi_sword","青帝长生剑","sword",3,"炼器配方","根地掩护","站在天然草方块、苔藓块或暴露树根上，横斩命中正在贴身威胁队友的敌人。","为最近的被掩护队友提供持续 40 刻、吸收 2 点近战伤害的护持。","检查队伍和视线，范围 3 格，同一队友的护持取大值并刷新，不累加。",false],
+["huashen_taixu_sword","太虚无相剑","sword",4,"炼器配方","穿身收势","基础末段突刺撞到可穿过的第一个敌体，且其身后原前移方向有空位。","移动可越过该敌体，额外行程上限 1.5 格。","扫过体积须逐段通过实体与方块碰撞。敌体只结一次伤害，堵位时按原位停下。",true],
+["huashen_xuanji_sword","玄极天尊剑","sword",4,"炼器配方","守势合刃","回风剑阵的一个正面格挡窗承受近乎同时的两个不同攻击源。","第二个合格近战来袭所致踉跄并入该次守势，反击仍按一招结算。","受击相隔最多 3 刻。沿用各击伤害和格挡成本，每窗仅并入一次，霸体照旧。",false],
+["huashen_dari_sword","大日归墟剑","sword",4,"炼器配方","落日弧斩","站在地面完成基础斜斩，至少命中一个合法目标。","斩击余弧贴地向两侧各延伸 0.9 格，边缘最多额外命中两敌，伤害为本招 45%。","墙和一级以上台阶截断余弧。按同一动作去重，余弧不再产生余弧。",false],
+["lingxiao_spear","凌霄枪","spear",0,"炼器配方","举尖截跃","基础上挑瞄准已经离地的敌人。","枪尖的有效判定可再向上延伸 0.85 格，截住越过持枪者头顶的目标。","水平距离和原上挑次数照常。枪尖须有从起手点到目标的通路。",false],
+["xuantie_spear","玄铁枪","spear",0,"炼器配方","扎地顶枪","潜行且站稳时，基础直刺命中正向持枪者高速靠近的敌人。","削掉目标沿枪轴冲来的速度至多 0.25 格／刻。","只抵消接近分量，同一动作只处理首个命中。霸体与碰撞沿用原判定。",true],
+["qi_moqing_spear","墨青巡霄枪","spear",0,"炼器配方","扫过身侧","起手横扫时玩家向左或向右横移。","枪尾判定向该侧回收 0.45 格，可扫到贴侧的低位敌人。","复用原横扫的总目标额度，背向目标和遮挡继续由原判定筛除。",false],
+["qi_tingyu_spear","青铜听雨枪","spear",0,"炼器配方","涉水平刺","脚下浸水且近水平使用基础直刺。","沿水面把枪尖判定延长 0.65 格，穿过水面的连续碰撞路径照常有效。","高差不超过 0.35 格。沿用枪尖奖励的原距离段与水中移动。",false],
+["qi_chixia_spear","赤霞护道枪","spear",0,"炼器配方","阻敌冲阵","横扫实际命中一名正在冲向近旁队友的敌人。","优先抵消其冲向该队友的水平速度，最多 0.3 格／刻。","队友要在 4 格内，作用于本招第一个合格敌人，保留原击退大小。",false],
+["zhuji_baiqing_lingyun_spear","白青灵金枪","spear",1,"炼器配方","架杆落步","龙突前移经过一格落差，枪身前方仍有可站落点。","前移可继续到低一格的实地，保留该次龙突原定距离。","只沿表面尝试下一级台阶，深沟、碰撞或明显超距时原地截停。",false],
+["zhuji_yuheng_yizhuang_spear","玉衡仪装枪","spear",1,"炼器配方","横扫归中","横扫击中外侧两翼的敌人。","枪杆作用于各受击点的横向分量指向枪路正前中线，偏转最多 30°。","只改原击退方向。安全碰撞与原伤害不变。",false],
+["zhuji_wuyao_yeque_spear","乌曜夜阙枪","spear",1,"炼器配方","贴柱出尖","枪尖直刺前方有一侧被近处立柱挡住，另一侧保有可见通路。","沿空侧前移枪尖判定至多 0.35 格，可贴柱缝击中一名敌人。","枪身和目标条射线皆须避开墙面，窄缝自然限制到零效果。",false],
+["jindan_jinwu_spear","日魄乌金枪","spear",2,"炼器配方","曜尖卸甲","已有枪尖判定的刺中护甲敌人。","本击临时把护甲参与量减少 10%，在同一次减免计算中完成。","只处理同招第一段枪尖命中。与破甲增益共享合计上限。",false],
+["jindan_taiyin_spear","太阴霜华枪","spear",2,"炼器配方","砸地结霜","基础下压命中站在实地的敌人。","以枪尖受击点为中心，敌人前方出现长 1.75 格的霜带，持续 32 刻，踩过时水平行进慢 25%。","霜带贴着可通行地面，拦截前进路线。持枪者最多留一条霜带。",false],
+["jindan_zixiao_spear","紫霄雷宸枪","spear",2,"炼器配方","横杆断弹","横扫的杆部接触迎面飞来的可格挡投射物。","让杆部前的第一枚投射物当场失效。","与横扫伤害共用动作时间线。被挡弹体不产生所有权转移或第二批掉落。",false],
+["yuanying_xinghe_spear","星河天衣枪","spear",3,"炼器配方","挑开低空","基础上挑命中游离地面 0.5–2 格的飞行小型敌人。","在原击退上把目标拉低，垂直位移至多 0.65 格，拉到后续地面枪路附近。","撞地立即停止，体型或霸体不允许时仍走原招。",false],
+["yuanying_jiuse_spear","九色琉光枪","spear",3,"炼器配方","沿盾侧落点","龙突首段枪尖打在一名持续正面架守的敌人身上。","剩余推进沿其盾面外侧偏转至多 20°，让持枪者处理侧翼空位。","本击格挡照常生效。总行程和目标判定上限保持原招。",false],
+["yuanying_qingdi_spear","青帝长生枪","spear",3,"炼器配方","根上支撑","在原木树根、地面藤蔓或苔藓上站稳，使用基础下压。","先抵消本招原有向前的小幅滑步，把下压枪点固定在当前支撑面。","保留原命中数和距离。离地、落水或碰撞时恢复原动作。",false],
+["huashen_taixu_spear","太虚无相枪","spear",4,"炼器配方","长龙定线","基础龙突路径被低位障碍提前截断，剩余枪尖行程上方仍有空隙。","停止身体推进，继续只结算障碍上方实际通过的剩余枪尖扫掠。","受击点须可见且枪路逐段无阻。封闭墙体截断枪尖。",false],
+["huashen_xuanji_spear","玄极天尊枪","spear",4,"炼器配方","横枪截阵","基础横扫进入有效帧，正面有数枚普通投射物。","本招形成贴枪杆的截面，在 6 刻以内最多挡掉两枚实际碰到的箭矢。","只在前方 90° 与既有武器长度内有效，换手或动作结束时移除。",false],
+["huashen_dari_spear","大日归墟枪","spear",4,"炼器配方","枪尖推出","基础下压命中正面 1.25 格内的近身敌人。","符合移动条件的目标沿地面移至约 2 格的枪尖间距，增量最多 0.85 格。","保留原伤害次数。碰到障碍或玩家抗位移则截停，掉下高差前停止额外位移。",false],
+["xuantie_gauntlet","玄铁拳套","gauntlet",0,"现有成品","沉掌站稳","站地用现有拳系守势成功接住近身攻击。","本次守势省去 50% 的后退距离。","其他防御数值照常。侧袭、远程和空中守势不触发。",false],
+["qi_moqing_gauntlet","墨青巡霄拳套","gauntlet",0,"炼器配方","侧身接掌","基础横掌发动时正在横移。","允许在命中前沿已输入的侧向做不超过 0.4 格的短步。","只尝试一次安全移动。脚下要有可站表面，距离超限则保留原站位。",false],
+["qi_tingyu_gauntlet","青铜听雨拳套","gauntlet",0,"炼器配方","出水托击","游在水面附近时，上勾拳命中同样接触水面的敌人。","把原击退的一部分改成向上托举，垂直额外上限 0.35 格。","不扩大伤害判定。敌人体型、天花板和抗位移优先生效。",false],
+["qi_chixia_gauntlet","赤霞护道拳套","gauntlet",0,"炼器配方","挡在同伴前","横掌命中正在进行可中断近战动作且朝向近旁队友的敌人。","已有的打断判定额外覆盖其收尾前 2 刻。","距受威胁队友至多 2.5 格。霸体不受影响，同一动作取一名敌人。",false],
+["zhuji_baiqing_lingyun_gauntlet","白青灵金拳套","gauntlet",1,"现有成品","卸步回身","已有拳系闪身前移恰好绕过敌体时使用基础直拳。","按最近的合法交战目标自动调整躯干朝向至多 20°，期间继续执行原直拳。","读本次输入方向和同招判定范围。找不到合格敌人时沿原方向出拳。",false],
+["zhuji_yuheng_yizhuang_gauntlet","玉衡仪装拳套","gauntlet",1,"炼器配方","压腕收拳","直拳在 1 格内命中正面执武的敌人。","在当前已可中断的攻击执行中，压去原攻击最多 2 刻的剩余命中窗。","只缩短同一敌招的窗口，已发生的受击照常。无武器或霸体忽略。",false],
+["zhuji_wuyao_yeque_gauntlet","乌曜夜阙拳套","gauntlet",1,"炼器配方","低身越边","潜行而且落地，从半格高差边沿发动横掌。","该招可覆盖脚下半格内靠边敌人的受击点。","判定须有实际视线。脚下失去支撑按原移动，墙后仍不可打中。",false],
+["jindan_jinwu_gauntlet","日魄乌金拳套","gauntlet",2,"现有成品","火拳耗余焰","近身劈掌命中燃烧中且尚有 30 刻燃烧的首个敌人。","消耗其 30 刻燃烧，在掌与目标接触面加 2 点火伤。","一招上限一次。追加按火抗结算，旁边敌人沿原掌伤。",false],
+["jindan_taiyin_gauntlet","太阴霜华拳套","gauntlet",2,"炼器配方","贴掌凝住","近身劈掌命中已在地面的敌人。","把此次原击退的 40%换为目标水平减速，持续 14 刻。","仍受抗控限制，减速取最高效果，多次命中只刷新。",false],
+["jindan_zixiao_gauntlet","紫霄雷宸拳套","gauntlet",2,"炼器配方","短雷震臂","基础直拳与一枚普通投射物的路径在拳面实际相交。","将该投射物朝侧面拨离，不给予额外近战伤害。","每招至多一枚，只有投射物与有效帧同时成立时生效。",false],
+["yuanying_xinghe_gauntlet","星河天衣拳套","gauntlet",3,"炼器配方","落掌分力","跳下至少 0.75 格时劈掌有效落地命中。","按地面可达范围，把原击退分向命中的左右两敌，各限 0.7 格。","不人为抬高入空速度，上限两个目标，保留当前防坠落判定。",false],
+["yuanying_jiuse_gauntlet","九色琉光拳套","gauntlet",3,"炼器配方","反掌挠向","实际格挡来自正面的普通近战攻击时，持有者有侧移输入。","既有反击方向偏转最多 25°，可同时覆盖来袭者身侧的一名敌人。","沿用原反击伤害与可接招窗口，侧面候选通过原受击筛选。",false],
+["yuanying_qingdi_gauntlet","青帝长生拳套","gauntlet",3,"炼器配方","搀扶落地","使用基础横掌同时身旁有正在被击退的队友，且实际命中其追击者。","把该队友仍在发生的水平击退速度减少 25%，保留现有受伤结果。","队友距 2 格内，单招一次，敌友身份和速度经服务端校验。",false],
+["huashen_taixu_gauntlet","太虚无相拳套","gauntlet",4,"炼器配方","近身体位","末段踏步双击撞到首个被命中的小型敌体。","在本招原移动预算内可绕其左右侧到近身空位，最多侧移 0.65 格。","选择当前输入的一侧，逐段检查实地落脚。第二击仍按原生本段名额。",false],
+["huashen_xuanji_gauntlet","玄极天尊拳套","gauntlet",4,"炼器配方","稳住重击","落地时从正面承受正在架守中的有效近战。","防住第一下后，这一击的垂直抬升量最多保留 0.1 格／刻。","同次伤害和剩余水平位移照常。无法格挡的重击走现有规则。",false],
+["huashen_dari_gauntlet","大日归墟拳套","gauntlet",4,"炼器配方","地面震掌","站在实地用基础劈掌命中目标。","掌下余波贴地向两侧多覆盖各 0.5 格，额外至多打中两名敌人，各为本招伤害的 30%。","台阶、墙体、护栏会断开余波。原招已命中目标跳过，余波只执行一次。",false],
+["primordial_companion_sword","太初伴生灵剑","sword",0,"太初剑骨","认主和追剑斩","太初剑骨的持有者持其认主灵剑，按当前已解锁形态出招。","保留已有的认主、无耐久损耗、追剑斩及五境剑招增伤。炼气为 8%，以后依次 12%／16%／20%／25%。","沿用现有投剑和追击的真实位移、落点及原冷却。",false],
+["zhenyue_ruler","镇岳尺","artifact",0,"遗迹传承","稳立尺位","用已学的镇岳诀选定立尺地点，原落点正好踩在半砖、台阶或楼梯的边缘。","在原中心 0.4 格以内沿可站表面校正落脚点，减轻因边缘高度摆不下的情况。","原定范围、灵力、持续时间和抬尺流程照常；原中心不可见时不偏移。",false],
+["rideable_flying_sword","玄铁飞剑","flying_sword",0,"炼器配方","贴地收剑","已到筑基骑乘玄铁飞剑，停输方向后请求现有收剑。","在脚下 1.5 格内有安全实地时，将该次回收缓降速度由 0.18 提到 0.24 格／刻。","沿用现有碰撞、着地和耗灵，屋檐、实地落点不通过时按原缓降。",false],
+["azure_cloud_flying_sword","青霄飞剑","flying_sword",1,"工作台升级","转弯保速","筑基骑乘，巡航速度以上沿空路转弯且转向小于 45°。","小幅减轻转向时的速度损失，平滑保留入弯速度的 85%。","仍受原最高速度、加速费用及碰撞限制。直线与大角度急转按原飞行规则。",false],
+["zhaoshui_mirror","照水镜","artifact",0,"遗迹传承","顺势折射","照水镜按原窗口截住普通箭矢或小火球。","原水光发出前额外允许向当前镜面指向偏转最多 18°，侧身可调整原反制路线。","沿用原截取名额、视线、方向检验、伤害结算和冷却，不创建额外弹体。",false],
+["chiyu_gourd","赤玉葫芦","artifact",0,"遗迹传承","收余焰隔热","用赤玉葫芦成功收取吞火蟾已有的一团余焰。","本次收取立即消去持有者最多 20 刻的残余燃烧。","按原规则获得一次蓄火。持续踩在岩浆或火块上仍按环境规则重新着火。",false],
+["forged_pickaxe","精铁镐","pickaxe",0,"炼器配方","临坎稳镐","潜行挖露天岩壁或洞口岩石，且玩家脚底仍被实地方块支撑。","敲掘到进度结束前，横移沿有效支撑边缘截住，方便沿崖边清面。","支撑消失或玩家松开潜行即停止，任何高度的坠落照常。",false],
+["qi_moqing_pickaxe","墨青巡霄镐","pickaxe",0,"炼器配方","向内收矿","自然矿石在陡坡外缘被挖掉，掉落原位置下方 1 格内没有支撑。","把这批原掉落移至持有者一侧最近的可站表面，最多移动 1.5 格。","只处理本位置的真实掉落，挡墙或安全地面不足时在原位置生成。",false],
+["qi_tingyu_pickaxe","青铜听雨镐","pickaxe",0,"炼器配方","涉水采岩","双眼在水下，正常挖掘岩石或矿石。","把原有水下挖掘惩罚恢复一半。","已无水下惩罚时取原速，速度附魔及空中罚时仍走原算法。",false],
+["qi_chixia_pickaxe","赤霞护道镐","pickaxe",0,"炼器配方","护住热矿","自然矿石被挖掉，预计生成的余量会落进与矿面接触的熔岩。","将有效掉落的出生点移到开采侧最近的可容纳空隙。","只移动一次，距原矿面至多 1.5 格。正常掉落仍可被后续熔岩烧毁。",false],
+["zhuji_baiqing_lingyun_pickaxe","白青灵金镐","pickaxe",1,"炼器配方","剔开矿边","用镐从一面挖掉自然普通石，碎石背面露出原有矿石。","在岩面短时描出刚露出的可采矿石边线，持续 40 刻供操作者辨认。","只显示真正暴露给当前玩家且具备开采资格的矿面，沿视线复核。",false],
+["zhuji_yuheng_yizhuang_pickaxe","玉衡仪装镐","pickaxe",1,"炼器配方","修平轨床","潜行挖紧贴自家铁轨外侧的普通石，石下方有连续支撑面。","给同高度、沿轨方向的两块相邻普通石沿原版挖掘路径提交最多两次处理。","轨道和支撑层保留。工具耐久或权限不足时逐块停在失败处。",false],
+["zhuji_wuyao_yeque_pickaxe","乌曜夜阙镐","pickaxe",1,"炼器配方","点灯下矿","在亮度低于 5 的矿面完成自然矿首块挖掘，副手带普通火把。","尝试在矿面旁已有实地的一处表面放置副手那支火把。","放置成功扣 1 支，失败保留。每次起镐只试一次，连锁后续矿不点灯。",false],
+["jindan_jinwu_pickaxe","日魄乌金镐","pickaxe",2,"炼器配方","托住矿顶","破坏自然矿后，紧贴其上方的一块砂砾将因失去支撑立即下落。","将该块砂砾的第一次下落推迟 16 刻，留出退让时间。","只保持合格矿列上第一块，期满重新跑原版更新，不替换或复制方块。",false],
+["jindan_taiyin_pickaxe","太阴霜华镐","pickaxe",2,"炼器配方","留出退水时机","矿面挖开后有一股静水会直接回流到破口。","将这个破口收到的首次液体蔓延推迟 20 刻，操作者可趁空当撤步或放方块。","限单一破口一次。既有水源不移除，后续流体按原版恢复。",true],
+["jindan_zixiao_pickaxe","紫霄雷宸镐","pickaxe",2,"炼器配方","震落表层","潜行开采带两块相邻裸面粗矿的天然同种矿露头完成。","把当前面已可见的另外最多两块合并为同一次真实采掘队列，先处理最近的一块。","只认暴露且有视线的面。与原连锁共享总预算、掉落和耐久，不能重复处理。",false],
+["yuanying_xinghe_pickaxe","星河天衣镐","pickaxe",3,"炼器配方","凿直洞高","潜行敲向竖直岩壁的中间高度，实际破坏普通石或深板岩。","同一列上下一格各检查一块可掘裸露废石，成功后形成至多 3 格净高。","矿、容器和人工放置块保留；每块按正常耐久和许可，操作止于未加载区。",false],
+["yuanying_jiuse_pickaxe","九色琉光镐","pickaxe",3,"炼器配方","保全饰面","拆除已通过挖掘权限检查的非容器石质装饰块。","以该方块现有品类的完整物品形态掉落，便于拆建搬运。","仅适用明确允许回收原块的楼梯、墙和半砖，保留原掉落身份及附魔结算，收回一件。",false],
+["yuanying_qingdi_pickaxe","青帝长生镐","pickaxe",3,"炼器配方","护洞生苔","天然洞穴内挖掉紧贴苔藓的普通石。","矿面相邻的苔藓保留，原本会因失去支撑脱落时，尝试落至同一自然洞壁最近的可附着表面。","一次最多挪一块，原块先移除再放置。放不下时走原掉落。",false],
+["huashen_taixu_pickaxe","太虚无相镐","pickaxe",4,"炼器配方","开双肩","在能直视两侧岩面的天然窄洞中，潜行挖开正前方废石。","同高度两侧各尝试再挖一块符合条件的天然石，给双人通行留出横宽。","查三块各自权限、连通和耐久。遇到矿、空位、液体或结构件就跳过该侧。",false],
+["huashen_xuanji_pickaxe","玄极天尊镐","pickaxe",4,"炼器配方","承重停手","挖断已有楼梯、铁轨、火把或红石附着物的唯一支撑块。","在扣进度之前短暂高亮被影响的附着物并拒绝这次破坏，便于看清要保留的支点。","只检查紧邻支撑关系。按住潜行再挖可执行原版拆除。",false],
+["huashen_dari_pickaxe","大日归墟镐","pickaxe",4,"炼器配方","重锤修壁","从面上实际破坏一块带方形截面的天然普通岩石，且当前面无流体。","以该面中心清理同一层最多 4 块十字相邻废石，开出可工作凹面。","距离中心至多一格。每块走原掉落与磨损，矿脉、人工方块和支撑块保留。",false],
+["forged_axe","精铁斧","axe",0,"炼器配方","树根辨认","潜行持斧指向可直接碰到的天然树干。","在本次指向时描出此树可伐的根部，避免砍错邻树。","只读现有整树算法的根位与玩家可见边，不高亮挡墙后的根。",false],
+["qi_moqing_axe","墨青巡霄斧","axe",0,"炼器配方","顺倒收材","完成对天然树的一次实际采伐，树根旁有足够空地。","把同一棵树本次掉下的原木引到树根与操作者之间 2 格内的地面。","原木先逐块正常产出，尚未加载、隔墙或不安全地面时回落原点。",false],
+["qi_tingyu_axe","青铜听雨斧","axe",0,"炼器配方","打捞漂木","在浅水中切下涉水天然原木，其原掉落点向上可通水面。","使这份实物掉落沿同一水柱浮到水面，最多抬高 3 格。","经过方块碰撞，有堵塞时保留水中掉落。",false],
+["qi_chixia_axe","赤霞护道斧","axe",0,"炼器配方","贴皮成材","右键去皮时，操作者的落脚点旁有另一根同列天然原木。","一次沿竖列给正点击的木头和紧邻上方那根同种原木去皮。","最多两根，各走去皮权限与耐久，原木数量维持原样。",false],
+["zhuji_baiqing_lingyun_axe","白青灵金斧","axe",1,"炼器配方","留树剪枝","潜行在有地面支撑的枝杈处切天然原木，系统能辨明下方主干。","连锁只切目标以上由该枝相连的最多 5 根原木，留下下方主干。","交叉有多树归属或有玩家标记时只切手动一块。",true],
+["zhuji_yuheng_yizhuang_axe","玉衡仪装斧","axe",1,"炼器配方","木面修整","右键一根已去皮的可加工原木，副手持同款木板。","把这一块改为原版同树种的去皮全纹木头，保持轴向，适合做外露木梁。","只有存在对应原版去皮木头时生效。原块原地转换，实扣一片木板及一次耐久。",false],
+["zhuji_wuyao_yeque_axe","乌曜夜阙斧","axe",1,"炼器配方","地下伐菌","砍下原生下界菌柄，连锁确认其树冠是同一种巨型菌。","伐木队列先清理低位侧枝，主干由下至上仍照常执行。","利用原队列顺序改动，不扩大目标集。人造菌柄仍走单块。",false],
+["jindan_jinwu_axe","日魄乌金斧","axe",2,"炼器配方","枯冠先落","最后一根天然原木被砍掉，已经有叶片丧失原版叶距支撑。","让靠近树根的最多 6 块自然叶片立刻执行一次原版枯萎结算。","使用同块原掉落次数，未断根的叶簇和人工叶片保留。",false],
+["jindan_taiyin_axe","太阴霜华斧","axe",2,"炼器配方","修冰木台","浅雪覆盖的一根天然原木实际被砍掉，周围临时落料面结冰。","把这根木材的掉落送到最近未结冰的可站地面，最多 2 格。","原木掉落和耐久照常。涉及冰块本身保持原状态。",false],
+["jindan_zixiao_axe","紫霄雷宸斧","axe",2,"炼器配方","单击卸桩","潜行切下一棵 2×2 粗干的最底层一角，且四角属于同一树根。","同层其余最多三角进入队列的前面，清掉粗树根脚边挡路的部分。","队列仍按原权限、磨损及树归属；遇到其他树或实际阻挡的根停下。",false],
+["yuanying_xinghe_axe","星河天衣斧","axe",3,"炼器配方","高处落材","从高于根部至少 4 格的位置掘断枝条。","枝条原木掉落沿实际树干的一侧，落到根部旁可接住的实地。","投放距离至多 8 格，树冠或建筑隔开时保留原掉落。不处理非本枝木材。",false],
+["yuanying_jiuse_axe","九色琉光斧","axe",3,"炼器配方","还原木面","回收已有的普通栅栏门、木活板门或木质半砖。","同次成功拆除后把同品种、同堆叠条件的实际余料并到操作者可拾取的位置。","仅处理该块掉落。原生配方回收量照常，无折算成多余木板。",false],
+["yuanying_qingdi_axe","青帝长生斧","axe",3,"炼器配方","护好树苗","自然树采伐收尾时，原根附近已有同种小苗且没被这次采伐破坏。","修整一格苗旁的枯叶附着，使原幼苗取得一侧空位。","只移除实际阻挡的原生枯叶，按其原掉落结算，不补塞树苗或加速生长。",false],
+["huashen_taixu_axe","太虚无相斧","axe",4,"炼器配方","斜坡分段","在两棵树树冠相连的山坡进行整树伐木。","当同种木头跨越根区外一处可见鞍部时，把该空隙作为本次伐木的结束边界。","边界由现有根位及坡面决定，落单的玩家放置块仍受原账本约束。",false],
+["huashen_xuanji_axe","玄极天尊斧","axe",4,"炼器配方","护住宅木梁","天然树枝离玩家放置的木屋构件一格以内。","把会接触这些构件的树枝边放在采伐队列末段，优先清掉离屋的部分。","屋梁和放置原木均由原账本排除。玩家撤销则剩余队列照旧取消。",false],
+["huashen_dari_axe","大日归墟斧","axe",4,"炼器配方","宽冠卸枝","对天然 2×2 主干的同一棵冠伐木，原树搜索通过权限。","按高处枝层先收、主干后收重新排序，避免粗木在半空中挂住通路。","原速度、每批最大数量和实际掉落照常。",false],
+["forged_shovel","精铁铲","shovel",0,"炼器配方","沿面打平","对符合原版变路条件的地面潜行右键。","沿当前朝向额外尝试紧邻的一格同高度实地，适合修短直路。","两格分别查目标、上方空间和耐久。以首格为基准，第二格失败不耗额外耐久。",true],
+["qi_moqing_shovel","墨青巡霄铲","shovel",0,"炼器配方","贴坡修边","从坡顶挖掉一块堵住现有路径外缘的非矿泥土。","同次动作把掉落留在路径这一侧，免得滚到下面。","只修挖掘点至已有路径间的近距掉落，不改变方块形态。",false],
+["qi_tingyu_shovel","青铜听雨铲","shovel",0,"炼器配方","修浅水沟","从岸边挖掉和现有水面齐高的砂土。","若水面下面恰有原生粘土且取走后仍有底面，同次再清一格淤积。","只在点击列且水深不超过 1 格时生效，流体依原版重新更新。",false],
+["qi_chixia_shovel","赤霞护道铲","shovel",0,"炼器配方","截砂眼","挖掉一块会使上方自然沙子下落的底层普通沙。","让刚成形的第一块下落沙优先在原具备支撑的侧格停住。","侧格不空或未授权时按正常下落。真实沙块移位，无新掉落。",false],
+["zhuji_baiqing_lingyun_shovel","白青灵金铲","shovel",1,"炼器配方","走阶修路","对现有路面边沿右键，前方为半格高差的可行走地面。","尝试将前方一格转成原版土径，使侧向台阶路径接起来。","需要土径有效的底块，检查半格落脚和头部空间。",false],
+["zhuji_yuheng_yizhuang_shovel","玉衡仪装铲","shovel",1,"炼器配方","砾底垫轨","在现成铁轨旁挖掘一格砾石，副手带原版圆石。","把挖出的砾石退给操作者，同时用副手一块圆石接替该格的底层。","仅目标在原轨的侧下方且具备权限时执行。材料不足只挖原块。",false],
+["zhuji_wuyao_yeque_shovel","乌曜夜阙铲","shovel",1,"炼器配方","清雪留标","潜行在自然雪层上按道路方向铲雪。","与方向一致的两格相邻同高纯雪层一起清理，显出原底块纹样。","逐块耗磨损。埋在雪下的告示牌、路灯或石巷底块保持原样。",false],
+["jindan_jinwu_shovel","日魄乌金铲","shovel",2,"炼器配方","卸烫砂","在熔岩边缘挖掉天然普通沙或红沙，且水平方向有可站块。","原有移动惯性中的朝熔岩一侧分量在该次挖掘结束时减半。","仅挖掘时仍着地才见效，不能跨出支撑块或取消环境火伤。",false],
+["jindan_taiyin_shovel","太阴霜华铲","shovel",2,"炼器配方","冰边阶槽","单击开挖冻土边侧，具有一块露出水面以上的雪土。","在同层只清掉相接的两格雪土遮挡，露出通向水面的斜阶。","最大长度二格，普通冰、水源和人工标识不破坏。",false],
+["jindan_zixiao_shovel","紫霄雷宸铲","shovel",2,"炼器配方","开排水槽","潜行挖一段现有沟渠的泥土封头，前方有 1 格落差的开口。","本次允许按沟渠轴线切掉紧邻的 1 块可挖泥土，接通实地水路。","需沿已有空沟判定。检查土层和水流去向，水的更新按原版。",false],
+["yuanying_xinghe_shovel","星河天衣铲","shovel",3,"炼器配方","铺连续落脚","浅坡上沿既有土径潜行右键。","以该土径为起点处理同向最多 3 个合法路点，逐点跟随坡面。","任意相邻高差超过 1 格就停止，每个路点分别付耐久并核对实地。",false],
+["yuanying_jiuse_shovel","九色琉光铲","shovel",3,"炼器配方","收理可用方土","拆除玩家本人放置且有放置记录的泥土、砂或粘土。","把同次实物掉落拉到玩家可达位置并在短时提示三类数量。","记录匹配的实际方块每次只能回收一次。无法核实放置记录时走原掉落。",false],
+["yuanying_qingdi_shovel","青帝长生铲","shovel",3,"炼器配方","移带根草土","用铲破坏带悬根的天然带根泥土。","将实际悬根与其上方的带根土一起回收为原来的两份物品，便于搬入栽位。","相连悬根位置也须通过破坏检查，同一次只移除一条悬根，原掉落分别结算。",false],
+["huashen_taixu_shovel","太虚无相铲","shovel",4,"炼器配方","清开高低坑沿","潜行敲掉山坡上堵住可站斜面的一块天然土。","沿连续地表清掉挖点周围至多四块高出通路一层的凸土。","逐块检查视线、土层和支撑，水面、耕地、人工块和下面的岩层保持原状。",false],
+["huashen_xuanji_shovel","玄极天尊铲","shovel",4,"炼器配方","利落开渠","潜行右键已完工的沟槽边，副手放着可用原版防边石。","用副手材料逐块给两侧最多三个无遮拦的槽口补边。","实际放成才扣石和耐久，检查两侧各自能否访达。原渠深和水源不改。",false],
+["huashen_dari_shovel","大日归墟铲","shovel",4,"炼器配方","整开作业面","潜行用铲破坏自然沙坑边缘第一块泥沙。","依照坑底高度，从当前开口拓出同层的 3×2 作业面。","最多额外五块。每块取真实掉落，并保留供上方建筑真正承重的支撑层。",false],
+["forged_hoe","精铁锄","hoe",0,"炼器配方","识别湿土","持锄潜行指向需要耕作的裸土。","在该定位下描出相邻水将真实湿润的首条耕作边界。","按原版湿润范围和当前实地查询。开垦仍使用实际右键操作。",false],
+["qi_moqing_hoe","墨青巡霄锄","hoe",0,"炼器配方","齐行开垦","从自己面前连续裸土的开端正常右键开垦。","沿正前方再处理一格条件相同的裸土，形成两格直行。","有植物、已有耕地或无权操作时停在首格，额外成功才付耐久。",false],
+["qi_tingyu_hoe","青铜听雨锄","hoe",0,"炼器配方","给地保湿","用锄右键已湿润且仍在原水源范围内的一格耕地。","将这一格的湿润状态维持至少 60 刻，短时经过被搬开的水路也能完成播种。","临时保湿到期继续走原版规则。完全无水的土地不启动保护。",false],
+["qi_chixia_hoe","赤霞护道锄","hoe",0,"炼器配方","收掉衰草","潜行在现有田埂旁清掉一株可清除的杂草。","顺田埂连带清理最多两株挨着的同类杂草。","成熟灵植、正常农作物、装饰植物和私人区域均跳过，原掉落计一次。",false],
+["zhuji_baiqing_lingyun_hoe","白青灵金锄","hoe",1,"炼器配方","托苗换畦","空副手潜行右键有实际可搬运根系的未成熟灵植，旁边有合适灵土。","将该株原样移至紧邻一格的可栽空位，带过去已有生长阶段。","按原种植授权核对两处，目标成功才移除原株，移株动作不会产生收成。",true],
+["zhuji_yuheng_yizhuang_hoe","玉衡仪装锄","hoe",1,"炼器配方","沿田埂分畦","对现有田埂旁第一块裸土开垦。","按埂的实际走向补成邻接的两格短畦，保持通道不被误翻。","每个新增耕作块走原版确认，遇现有行间或有铺设方块就结束。",false],
+["zhuji_wuyao_yeque_hoe","乌曜夜阙锄","hoe",1,"炼器配方","原株疏枝","使用锄对同一田块的小范围苗期稠密植物执行一次标准养护。","仅移除遮住作物侧面的藤蔓和自然杂草，采集物归还操作者。","最多三块杂草。以当前苗所在有效土块为中心，作物状态不改。",false],
+["jindan_jinwu_hoe","日魄乌金锄","hoe",2,"炼器配方","灰土理苗","右键已经符合赤炉藤生长要求的空闲对应土壤，副手持赤炉藤。","沿当前播种行在至多三块相连合法土壤上顺序补种。","每株实扣一份副手药材和一格磨损。跨到不适配土就结束。",true],
+["jindan_taiyin_hoe","太阴霜华锄","hoe",2,"炼器配方","阴湿护地","对低光处的一株未成熟灵植做土层养护，旁边有能实际润土的水源。","这块地在后续真实生长检查里，短时按处在原水源范围内的湿地判定，持续 100 刻。","用水条件按开始时刻校验。生长阶段仍靠真实生长事件推进。",false],
+["jindan_zixiao_hoe","紫霄雷宸锄","hoe",2,"炼器配方","接通畦口","从空田的第一块正式翻地，同时边上已有连续润湿行。","沿原湿行补齐最多三格同高裸土，再在末端停止。","逐格走原版工具扣除。旁边缺水或出现错位时只耕首格。",false],
+["yuanying_xinghe_hoe","星河天衣锄","hoe",3,"炼器配方","错层播种","手持锄并在副手拿种子，右键已耕地的台阶边。","朝台阶实际坡向在两级总共最多三格匹配土块补种，允许一级落差。","每格查种类、头部空间及真实种子数量。空位权限失败即停。",false],
+["yuanying_jiuse_hoe","九色琉光锄","hoe",3,"炼器配方","成行理收","对已成熟的灵植做一次正常收割，同排有不同种作物。","按品种将本次合法同排收成分开归拢到近处可拾位置，操作者当场看见本批哪些成熟。","相邻最多三株，各用原采收和耐久。一株所得保留给该株的既有阵纹规则。",false],
+["yuanying_qingdi_hoe","青帝长生锄","hoe",3,"炼器配方","护主根收叶","用锄收获有留种能力的成熟灵植，且相邻有真实适种空地。","可以把本次实得的一份繁殖材料用于邻格补种，原株按正常采收退回其原状态。","只花掉本次落下的一份材料，种不上则保留。与留茬消耗分别从同一实收账核对。",false],
+["huashen_taixu_hoe","太虚无相锄","hoe",4,"炼器配方","穿阶理田","沿连续台田边缘对已符合条件的空地潜行翻土。","顺着可站田埂在 4 格长度内翻开至多五个可耕格，跨过一个天然高差。","超过一级高差、离开连续支撑或触达保护区就截停，各格单扣磨损。",false],
+["huashen_xuanji_hoe","玄极天尊锄","hoe",4,"炼器配方","护田止误挖","持锄踩上自己可以操作的现有耕地，步行动作触发原版踩坏判定。","在低于 0.75 格的落差内护住脚下这一块耕地。","只护当前主手操作者且接触点须有禾苗。冲落高台或切走锄后按原规则。",false],
+["huashen_dari_hoe","大日归墟锄","hoe",4,"炼器配方","整段收成熟株","从一排已成熟灵植开端发动原采收动作。","沿田间实际前向逐株收成熟作物，最多一段 5 格，各株独立掉落。","遇未熟、空地或不兼容同品种即停。保留种子与再种费用的真实账，所有增产效果按原单株上限。",false],
+["forging_hammer","锻铁锤","hammer",-1,"工坊工具","初锤定面","在实体锻台对粗坯打成形的第一个有效接触。","第一锤的可接触台面向四边各多宽 0.12 格，方便刚放坯时找准受力面。","出锤须命中该工件的扩展台面，成形点数、工艺值和损耗照常。",false],
+["xuantie_forging_hammer","玄铁锻锤","hammer",-1,"工坊工具","低温稳锤","工件达到可锻最低温、低于理想温度的一半，锤头有效接触。","本锤保持原成形量，将低温带来的工艺损失减半。","仍按原资格耗热及耗耐久，低于最低温时拒绝。",false],
+["chitong_forging_hammer","赤铜灵锤","hammer",-1,"工坊工具","余热回传","对处在理想温度及以上的工件，按原流程完成一次有效敲击。","本锤保留最多 10 点原本会耗掉的热量，便于完成随后必要的成形。","工件热度不得超过开锤时温度。保持实际点数、熟练度与耐久的原支付。",true],
+["netherite_forging_hammer","下界合金锻锤","hammer",-1,"工坊工具","收最后一锤","最后一锤的有效成形在目标点数附近且不需要继续敲。","把同一锤原本会溢出的最多 15 点成形用于边角修整，计入同锤工艺贡献。","只能在最后一个有效接触发生一次，取消或重开未完成工件不会额外获益。",false],
+["fire_capture_bottle","收火瓶","utility",-1,"专用器物","稳收余火","对按原规则允许收取的火源完成现有收火动作，现场火源块与操作者间有冷却水。","瓶身可在收取距离内从水面上方的可见空隙安全取得火种，无须贴到火口。","可见距离最多额外 0.5 格。火源资格、一次收火和容器消耗照常。",false],
+["array_terminal","多方块搭建终端","utility",-1,"专用器物","透出受阻顺序","指向已绑定阵体并查看其现有缺件列表。","把第一处实际堵住计划构件的非阵体方块与上层受影响构件连线显示，点击同一条目可定位。","只显示加载范围和角色有权查看的匹配结构，不自动拆块或改计划。",false],
+["demon_lure_pearl","引魔珠","utility",-1,"专用器物","离路投珠","用现有引魔珠在符合召引条件的落点启动召引。","优先在原搜索范围内挑离公共道路至少 2 格且和玩家互相可见的安全出生面。","现有放置、数量、冷却和消耗照常。选不到合适面按原失败反馈。",false]
+]}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const snapshot = JSON.parse(byId("data").textContent);
+const realms = ["炼气","筑基","金丹","元婴","化神"];
+const kinds = {
+  sword:"剑", spear:"枪", gauntlet:"拳套", flying_sword:"御剑", artifact:"遗迹法器",
+  pickaxe:"镐", axe:"斧", shovel:"铲", hoe:"锄", hammer:"锻锤", utility:"专用器物"
+};
+const countedWeapons = new Set(["sword","spear","gauntlet","flying_sword","artifact"]);
+const countedTools = new Set(["pickaxe","axe","shovel","hoe"]);
+const entries = snapshot.entries.map(([id,name,kind,realm,source,trait,condition,effect,limit,simulation]) =>
+  ({id,name,kind,realm,source,trait,condition,effect,limit,simulation}));
+const order = Object.keys(kinds);
+entries.sort((a,b) => (a.realm === -1 ? 5 : a.realm) - (b.realm === -1 ? 5 : b.realm)
+  || order.indexOf(a.kind) - order.indexOf(b.kind));
+const names = new Map(entries.map(entry => [entry.id,entry]));
+const armorExamples = {
+  qi_moqing_sword:"墨青巡霄护甲的冲刺移速帮助接近或换边。横步走刃只改变挥剑时可保留的侧移，单持剑时也生效。",
+  qi_tingyu_sword:"青铜听雨护甲的游泳速度便于在水面下调整高度。水中走刃只提高横斩判定上沿。",
+  qi_chixia_spear:"赤霞护道护甲提供生命上限，枪本身负责阻住冲向队友的敌人。是否穿着护甲不影响枪的判定。",
+  jindan_taiyin_sword:"太阴霜华护甲的水抗适合湿地。霜面以斜斩命中的目标脚下为中心，在干地也能生效。",
+  jindan_jinwu_hoe:"日魄乌金的护甲有火抗，去赤炉藤产地作业时能受益。锄只检查副手药材和每块土地的种植规则。"
+};
+
+const simulation = {
+  qingfeng_sword:{setup:"设原收招尾段为 10 刻，试算首段直刺的命中反馈。",label:"原收招尾段",min:4,max:16,initial:10,unit:"刻",check:"直刺有效命中",
+    evaluate:(n,yes)=>[n,yes?Math.max(0,n-4):n,yes?"缩短的是收招尾段。起手、击停和最早合法输入时间仍由原动作控制。":"落空按原动作结束。"]},
+  chilian_lihuo_sword:{setup:"设这一斩已命中一名敌人。",label:"目标剩余燃烧",min:0,max:60,initial:40,unit:"刻",
+    evaluate:n=>[n,n>=20?n-20:n,n>=20?"附带火伤 1 点，进入现有抗性结算。":"剩余余焰不足 20 刻，本次沿用普通伤害。"]},
+  xuantie_spear:{setup:"设持枪者潜行站稳，枪尖刚触到正面冲来的敌人。",label:"目标接近速度",min:.05,max:.5,step:.05,initial:.4,unit:"格／刻",
+    evaluate:n=>[n,Math.max(0,n-.25),"相碰只抵消向内速度，横向移动和原刺击照常。"]},
+  huashen_taixu_sword:{setup:"设原前移 2 格，绕过首个敌体需要至少 0.9 格的无障碍位置。",label:"实际空位长度",min:0,max:2,step:.1,initial:1.2,unit:"格",
+    evaluate:n=>[2,2+(n>=.9?Math.min(1.5,n):0),n>=.9?"每一小段继续检查方块、实体碰撞和支撑。":"空位不足，身体在原碰撞点停下。"]},
+  jindan_taiyin_pickaxe:{setup:"原型只计算首次回流延迟，静水及其源块按真实世界处理。",label:"静水会直接流入破口",unit:"刻",check:"首次回流符合条件",
+    evaluate:(_,yes)=>[0,yes?20:0,yes?"延迟届满重新调用原版液体更新。":"没有需要延迟的回流。"]},
+  zhuji_baiqing_lingyun_axe:{setup:"主干和树根已确认，操作者正潜行切枝。",label:"该枝上方合法原木",min:0,max:8,initial:6,unit:"块",
+    evaluate:n=>[1,1+Math.min(n,5),"保留下方主干。队列继续执行每块权限、掉落和耐久校验。"]},
+  forged_shovel:{setup:"右键首格成功，之后只尝试一个相邻同高格。",label:"连续可修整的相邻格",min:0,max:3,initial:2,unit:"格",
+    evaluate:n=>[1,1+Math.min(n,1),"额外成功一格才扣一格耐久。"]},
+  zhuji_baiqing_lingyun_hoe:{setup:"设原株还未成熟且能移栽，副手为空。",label:"相邻适生空位",unit:"株",check:"相邻一格实际可种且有权限",
+    evaluate:(_,yes)=>[0,yes?1:0,yes?"搬过去的是同一株，可见生长阶段随原株转移。":"原位置保留该株。"]},
+  chitong_forging_hammer:{setup:"设高于理想温度的工件已经遭遇一次有效击打，原接触耗热 40 点。",label:"开锤前热度",min:700,max:1000,step:10,initial:760,unit:"点",
+    evaluate:n=>[n-40,n-30,"图中为敲完后的温度。成形量、熟练度和耐久维持实际扣除。"]},
+  jindan_jinwu_hoe:{setup:"从一条已有的种植行开始，设三块相连的实地都适宜赤炉藤。",label:"副手赤炉藤",min:0,max:6,initial:3,unit:"份",
+    evaluate:n=>[Math.min(n,1),Math.min(n,3),"图中为实际播种株数。每株从副手实扣药材，按原操作核对磨损。"]}
+};
+let displayed = new Map();
+let selected = names.get(location.hash.slice(1)) ?? names.get("qingfeng_sword");
+const labelRealm = entry => entry.realm === -1 ? "专用" : realms[entry.realm];
+const fmt = new Intl.NumberFormat("zh-CN",{maximumFractionDigits:2});
+
+function choice(select,value,text) { select.add(new Option(text,value)); }
+function cell(row, value, header = false) {
+  const el = document.createElement(header?"th":"td");
+  if(header) el.scope="row";
+  if(value instanceof Node) el.append(value); else el.textContent=value;
+  row.append(el);
+  return el;
+}
+
+function markSelected() {
+  for (const [id,button] of displayed) {
+    button.setAttribute("aria-pressed",String(selected?.id===id));
+    button.closest("tr").classList.toggle("picked",selected?.id===id);
+  }
+}
+
+function renderList() {
+  const term = byId("search").value.trim().toLowerCase();
+  const kind = byId("kind").value;
+  const realm = byId("realm").value;
+  const examplesOnly = byId("samples-only").getAttribute("aria-pressed")==="true";
+  const matching = entries.filter(item => (kind===""||item.kind===kind) &&
+    (realm===""||item.realm===Number(realm)) &&
+    (!examplesOnly||item.simulation) &&
+    (!term||[item.id,item.name,item.trait,item.condition,item.effect].some(value=>value.toLowerCase().includes(term))));
+  const body = byId("list");
+  body.replaceChildren();
+  displayed = new Map();
+  if (!matching.some(item=>item===selected)) selected = matching[0];
+  for (const entry of matching) {
+    const row = body.insertRow();
+    const button = document.createElement("button");
+    button.className="item";
+    button.type="button";
+    button.textContent=entry.name;
+    button.addEventListener("click",()=>choose(entry));
+    displayed.set(entry.id,button);
+    cell(row,button);
+    cell(row,labelRealm(entry)+" · "+kinds[entry.kind]);
+    cell(row,entry.trait);
+    cell(row,entry.effect);
+  }
+  if (!matching.length) {
+    const message=cell(body.insertRow(),"没有符合当前筛选的装备。");
+    message.colSpan=4;
+    message.className="is-empty";
+  }
+  byId("visible-count").textContent=matching.length+" / "+entries.length+" 件";
+  markSelected();
+  renderDetails();
+}
+
+function choose(entry) {
+  selected = entry;
+  history.replaceState(null,"","#"+entry.id);
+  markSelected();
+  renderDetails();
+}
+
+function resetFilters() {
+  for (const id of ["search","realm","kind"]) byId(id).value="";
+  byId("samples-only").setAttribute("aria-pressed","false");
+}
+
+function openLinkedEntry() {
+  const entry = names.get(location.hash.slice(1));
+  if (!entry) return;
+  selected=entry;
+  if (!displayed.has(entry.id)) {
+    resetFilters();
+    renderList();
+  } else {
+    markSelected();
+    renderDetails();
+  }
+  const row = displayed.get(entry.id).closest("tr");
+  byId("list-scroll").scrollTop=Math.max(0,row.offsetTop-28);
+}
+
+function renderDetails() {
+  byId("details").hidden=!selected;
+  if(!selected) return;
+  const entry=selected;
+  byId("item-title").textContent=entry.name;
+  byId("item-meta").textContent=labelRealm(entry)+" · "+kinds[entry.kind]+" · "+entry.source;
+  byId("item-state").textContent=entry.id==="primordial_companion_sword"?"现有效果":"特性提案";
+  byId("trait-title").textContent=entry.trait;
+  byId("condition").textContent=entry.condition;
+  byId("effect").textContent=entry.effect;
+  byId("limit").textContent=entry.limit;
+  byId("item-id").textContent="物品 ID　yuanxian:"+entry.id;
+  byId("armor-link").hidden=!armorExamples[entry.id];
+  byId("armor-copy").textContent=armorExamples[entry.id]??"";
+  const sim=simulation[entry.id];
+  byId("simulation").hidden=!sim;
+  if(!sim)return;
+  const input=byId("sample");
+  byId("sim-setup").textContent=sim.setup;
+  byId("sim-label").textContent=sim.label;
+  byId("sim-range").hidden=sim.initial===undefined;
+  byId("sim-check").hidden=!sim.check;
+  byId("check-label").textContent=sim.check??"";
+  byId("condition-switch").checked=true;
+  if(sim.initial!==undefined) {
+    input.min=sim.min;
+    input.max=sim.max;
+    input.step=sim.step??1;
+    input.value=sim.initial;
+  }
+  renderSimulation();
+}
+
+function renderSimulation() {
+  const sim=simulation[selected?.id];
+  if(!sim)return;
+  const value=Number(byId("sample").value);
+  const [before,after,detail]=sim.evaluate(value,byId("condition-switch").checked);
+  const max=Math.max(before,after,1e-6);
+  byId("sample-val").textContent=fmt.format(value)+" "+sim.unit;
+  byId("value-before").textContent=fmt.format(before)+" "+sim.unit;
+  byId("value-after").textContent=fmt.format(after)+" "+sim.unit;
+  byId("bar-before").style.width=before/max*100+"%";
+  byId("bar-after").style.width=after/max*100+"%";
+  byId("sim-detail").textContent=detail;
+}
+
+function fillCoverage() {
+  const groupCounts=order.map(kind=>entries.filter(entry=>entry.kind===kind).length);
+  for (const label of order.map(key=>kinds[key]).concat("合计")) {
+    const th=document.createElement("th");
+    th.scope="col";
+    th.textContent=label;
+    byId("coverage-head").append(th);
+  }
+  for (const [index,realm] of realms.concat("专用").entries()) {
+    const counts=order.map(kind=>entries.filter(entry=>entry.kind===kind&&entry.realm===(index===5?-1:index)).length);
+    const row=byId("coverage-body").insertRow();
+    cell(row,realm,true);
+    counts.concat(counts.reduce((sum,n)=>sum+n,0)).forEach(value=>cell(row,value||"—"));
+  }
+  const total=byId("coverage-body").insertRow();
+  cell(total,"合计",true);
+  groupCounts.concat(entries.length).forEach(value=>cell(total,value));
+  byId("weapon-count").textContent=entries.filter(entry=>countedWeapons.has(entry.kind)).length;
+  byId("tool-count").textContent=entries.filter(entry=>countedTools.has(entry.kind)).length;
+  byId("work-count").textContent=entries.length-Number(byId("weapon-count").textContent)-Number(byId("tool-count").textContent);
+  byId("total-count").textContent=entries.length;
+}
+
+choice(byId("realm"),"","全部品阶");
+realms.forEach((name,index)=>choice(byId("realm"),index,name));
+choice(byId("realm"),-1,"专用器物");
+choice(byId("kind"),"","全部器型");
+Object.entries(kinds).forEach(([key,name])=>choice(byId("kind"),key,name));
+for (const id of ["search","realm","kind"]) {
+  byId(id).addEventListener("input",()=>{
+    byId("list-scroll").scrollTop=0;
+    renderList();
+  });
+}
+byId("reset").addEventListener("click",()=>{
+  resetFilters();
+  renderList();
+});
+byId("samples-only").addEventListener("click",event=>{
+  const button=event.currentTarget;
+  button.setAttribute("aria-pressed",String(button.getAttribute("aria-pressed")!=="true"));
+  byId("list-scroll").scrollTop=0;
+  renderList();
+});
+byId("sample").addEventListener("input",renderSimulation);
+byId("condition-switch").addEventListener("change",renderSimulation);
+byId("snapshot-id").textContent=snapshot.source;
+fillCoverage();
+renderList();
+window.addEventListener("hashchange",openLinkedEntry);
+openLinkedEntry();
+</script>
+</body>
+</html>
