@@ -213,8 +213,10 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
         CultivationInkTheme.text(g, font, menu.availableOrders() == 0 ? "尚未成阵" : "工单", 155, 8, 40, look.muted);
         if (pages() > 1)
             CultivationInkTheme.centered(g, font, (page + 1) + "/" + pages(), look == TalismanArrayLook.WORKBENCH ? 31 : 274, look == TalismanArrayLook.WORKBENCH ? 84 : 33, look == TalismanArrayLook.WORKBENCH ? 24 : 21, false, look.muted);
-        var name = TalismanContent.VARIANTS.get(menu.value(2)).name();
-        g.drawString(font, CultivationInkTheme.fit(font, name.getString(), look.name.w(), true), look.name.x(), look.name.y(), look.ink, false);
+        String name = TalismanContent.VARIANTS.get(menu.value(2)).name().getString();
+        if (look == TalismanArrayLook.PRESS)
+            name = name.substring(name.indexOf('·') + 1);
+        g.drawString(font, CultivationInkTheme.fit(font, name, look.name.w(), true), look.name.x(), look.name.y(), look.ink, false);
         String status = statusText();
         if (!status.isEmpty()) CultivationInkTheme.text(g, font, status, look == TalismanArrayLook.WORKBENCH ? 92 : 10, 98, look == TalismanArrayLook.WORKBENCH ? 209 : 290,
                 look == TalismanArrayLook.PAPER && (menu.value(4) == 2 || menu.value(0) == 0) ? SEAL : look.muted);
