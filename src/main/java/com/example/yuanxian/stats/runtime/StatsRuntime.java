@@ -10,6 +10,7 @@ import com.example.yuanxian.stats.DamageMath;
 import com.example.yuanxian.stats.BodyDefense;
 import com.example.yuanxian.stats.CultivationStatsRules;
 import com.example.yuanxian.stats.DamageType;
+import com.example.yuanxian.equipment.traits.InnateGearCombat;
 import com.example.yuanxian.stats.RealmKey;
 import com.example.yuanxian.stats.RealmStats;
 import com.example.yuanxian.stats.StatsRules;
@@ -337,15 +338,32 @@ public final class StatsRuntime {
         Optional<DamageType> type = mappedType(source);
         double postVanilla = event.getNewDamage();
         DamageMath.Mitigation mitigation = null;
+        double convertedShare = 0;
+        double recollected = 0;
         if (type.isPresent()) {
             double penetration = source.getEntity() instanceof LivingEntity attacker
                     ? selectedPenetration(type.get(), attribute -> value(attacker, attribute)) : 0;
             double resistance = value(target, resistance(type.get()));
             if (type.get() == DamageType.PHYSICAL) resistance += SealCombat.physicalResistance(target);
-            mitigation = DamageMath.mitigate(Math.max(0, postVanilla),
-                    resistance, penetration, StatsRules.bundled());
-            event.setNewDamage((float) mitigation.damage());
+            DamageType channel = type.get();
+            double requested = Math.max(0, postVanilla)
+                    * InnateGearCombat.incomingBoost(target, source, channel)
+                    * InnateGearCombat.outputFactor(target, source, channel);
+            double fire = InnateGearCombat.conversion(target, source, channel, DamageType.FIRE);
+            double metal = InnateGearCombat.conversion(target, source, channel, DamageType.METAL);
+            double elemental = fire + metal;
+            double bonus = InnateGearCombat.resistance(target, channel);
+            mitigation = DamageMath.mitigate(requested * (1 - elemental),
+                    boundedResistance(resistance + bonus), penetration, StatsRules.bundled());
+            double fireDamage = innateElementDamage(target, source, DamageType.FIRE, requested * fire);
+            double metalDamage = innateElementDamage(target, source, DamageType.METAL, requested * metal);
+            double total = mitigation.damage() + fireDamage + metalDamage;
+            convertedShare = total > 0 ? (fireDamage + metalDamage) / total : 0;
+            recollected = Math.max(0, DamageMath.mitigate(requested * (1 - elemental),
+                    boundedResistance(resistance + bonus - InnateGearCombat.memoryResistance(target, channel)), penetration, StatsRules.bundled()).damage() - mitigation.damage());
+            event.setNewDamage((float) total);
         }
+        InnateGearCombat.entered(event, type.orElse(null), convertedShare, recollected);
         Scope scope = ACTIVE.get();
         DamageMath.Trace calculation = scope != null && scope.target() == target && scope.source() == source
                 && scope.containerDepth() == RealmArmorRuntime.containerDepth(target)
@@ -362,12 +380,24 @@ public final class StatsRuntime {
         INCOMING.put(event.getContainer(), trace);
         LAST_DAMAGE.put(target, trace);
     }
+    private static double innateElementDamage(LivingEntity target, DamageSource source, DamageType type, double damage) {
+        if (damage <= 0) return 0;
+        double penetration = source.getEntity() instanceof LivingEntity owner
+                ? selectedPenetration(type, attribute -> value(owner, attribute)) : 0;
+        double resistance = value(target, resistance(type)) + InnateGearCombat.resistance(target, type);
+        return DamageMath.mitigate(damage, boundedResistance(resistance), penetration, StatsRules.bundled()).damage();
+    }
+    private static double boundedResistance(double value) {
+        var limits = StatsRules.bundled().limits();
+        return Math.clamp(value, limits.minResistance(), limits.maxResistance());
+    }
 
     private static void afterDamage(LivingDamageEvent.Post event) {
         if (event.getEntity().level().isClientSide()) {
             return;
         }
-        DamageTrace trace = INCOMING.remove(RealmArmorRuntime.currentContainer(event.getEntity()));
+        var container = RealmArmorRuntime.currentContainer(event.getEntity());
+        DamageTrace trace = INCOMING.remove(container);
         if (trace == null) {
             return;
         }
@@ -381,6 +411,7 @@ public final class StatsRuntime {
         com.example.yuanxian.equipment.immortal.ArmorSetCombat.received(event.getEntity(), event.getSource(),
                 Math.min(event.getNewDamage(), trace.healthBefore() - healthAfter));
         HeartTechniques.afterHealthLoss(event.getEntity(), event.getSource(), trace.healthBefore(), healthAfter);
+        InnateGearCombat.accepted(container, event);
     }
 
     /** Only explicitly mapped attack/fire sources participate; environmental/unknown damage does not. */

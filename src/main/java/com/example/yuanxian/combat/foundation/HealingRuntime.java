@@ -141,7 +141,9 @@ public final class HealingRuntime {
             multiplier = Math.min(multiplier, HealingRules.get().maximumHealingMultiplier());
         }
         double limit = matches(context, target) ? context.limit() : HealingRules.get().maximumHealingPerCall();
-        double amount = HealingMath.adjusted(event.getAmount(), multiplier, target.getHealth(), target.getMaxHealth(), limit);
+        double request = com.example.yuanxian.equipment.traits.InnateGearCombat.healFactor(
+                target, event.getAmount() * multiplier, limit);
+        double amount = HealingMath.adjusted(request, 1, target.getHealth(), target.getMaxHealth(), limit);
         if (amount <= 0) event.setCanceled(true);
         else event.setAmount(HealingMath.floorFloat(amount));
     }

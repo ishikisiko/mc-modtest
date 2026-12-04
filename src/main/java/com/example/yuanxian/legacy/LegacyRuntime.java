@@ -7,6 +7,8 @@ import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.stats.DamageType;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
+import com.example.yuanxian.equipment.traits.InnateGearCombat;
+import com.example.yuanxian.equipment.traits.InnateGearRules.Effect;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -49,6 +51,7 @@ public final class LegacyRuntime {
         Vec3 target;
         boolean returning;
         boolean masteryAwarded;
+        boolean rulerShielded;
         State(ServerPlayer p,LegacyRules.Art art,LegacyProjectionEntity view,Vec3 target) {
             this.art=art;this.view=view;this.target=target;held=p.getMainHandItem();slot=p.getInventory().selected;
             dimension=p.level().dimension().location();until=now(p)+art.duration();
@@ -179,10 +182,23 @@ public final class LegacyRuntime {
                 switch(s.art.mode()) {
                     case "sword" -> tickSword(p,s);
                     case "ruler" -> {
+                        var bounds = LegacyEffects.rulerBounds(s.view.position());
+                        for (var living : p.level().getEntitiesOfClass(LivingEntity.class, bounds, LivingEntity::isAlive)) {
+                            if (living == p || CombatActors.allied(p, living))
+                                InnateGearCombat.relicModifier(p, living, "zhenyue_ruler", 0, Effect.KNOCKBACK, null, false, 2);
+                            else if (legal(p, living))
+                                InnateGearCombat.relicModifier(p, living, "zhenyue_ruler", 1, Effect.SHIELD_BLOCK, null, false, 2);
+                        }
                         if(now(p)%rules().ticks("ruler_interval_ticks")==0) {
                             for(var target:targets(p,s.view.position(),s.art.radius())) {
                                 var owner=CombatTargets.owner(target);
-                                if(owner instanceof LivingEntity living&&!StaggerResistant.resists(living))living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,rules().ticks("ruler_slow_ticks"),rules().ticks("ruler_slow_amplifier"),false,false,true),p);
+                                if (owner instanceof LivingEntity living && !StaggerResistant.resists(living)) {
+                                    boolean slowed = living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+                                            rules().ticks("ruler_slow_ticks"), rules().ticks("ruler_slow_amplifier"),
+                                            false, false, true), p);
+                                    if (slowed && !s.rulerShielded)
+                                        s.rulerShielded = InnateGearCombat.relicShield(p, "zhenyue_ruler", 2);
+                                }
                                 if(hit(p,target,DamageType.EARTH,s.damage,s.art.damage(),s.held))awardMastery(p,s);
                             }
                         }
@@ -301,6 +317,7 @@ public final class LegacyRuntime {
             Vec3 end=clipped(p,p.getEyePosition(),p.getEyePosition().add(p.getLookAngle().scale(rules().number("gourd_range"))));
             castRay(p,rules().number("gourd_range"),DamageType.FIRE,rules().number("gourd_damage"));
             particles(p.serverLevel(),end,ParticleTypes.FLAME,18,.3);setCharges(stack,stored-1);log(p,"gourd_release",Integer.toString(stored-1));
+            if (stored == 1) InnateGearCombat.relicShield(p, "chiyu_gourd", 1);
         } else {message(p,"empty");return false;}
         cds.put(kind,now(p)+rules().ticks("gourd_cooldown_ticks"));return true;
     }
@@ -310,7 +327,12 @@ public final class LegacyRuntime {
         Set<Integer> seen=new HashSet<>();int n=0;
         for(var e:p.level().getEntities(p,new AABB(from,to).inflate(width),e->legal(p,e)).stream().sorted(Comparator.comparingDouble(e->e.distanceToSqr(from))).toList()) {
             if(!e.getBoundingBox().inflate(width).clip(from,to).isPresent()||!clear(p,from,e.getBoundingBox().getCenter())||!seen.add(CombatTargets.hitId(e)))continue;
-            hit(p,e,type,ElementalEffects.base(p,type),base/ElementalRules.number("base_damage",.1,100),p.getMainHandItem());if(++n>=rules().ticks("max_targets"))break;
+            var owner = CombatTargets.owner(e);
+            float previous = owner instanceof LivingEntity living ? living.getHealth() : 0;
+            hit(p,e,type,ElementalEffects.base(p,type),base/ElementalRules.number("base_damage",.1,100),p.getMainHandItem());
+            if (type == DamageType.WATER && owner instanceof LivingEntity living && living.getHealth() < previous)
+                InnateGearCombat.relicModifier(p, living, "zhaoshui_mirror", 1, Effect.RESIST, DamageType.WATER, false, 80);
+            if(++n>=rules().ticks("max_targets"))break;
         }
         LegacyEffects.emit(p,type==DamageType.FIRE?LegacyProjectionEntity.FIRE_JET:LegacyProjectionEntity.WATER_RAY,from,to,width,(int)rules().visual("ray_ticks"));
     }
@@ -326,6 +348,8 @@ public final class LegacyRuntime {
                 if(velocity.dot(p.getEyePosition().subtract(projectile.position()))<=0||!clear(p,p.getEyePosition(),projectile.position()))continue;
                 Vec3 at=p.getEyePosition().add(p.getLookAngle());
                 LegacyEffects.emit(p,LegacyProjectionEntity.MIRROR_HIT,at,at.add(p.getLookAngle()),rules().visual("mirror_capture_radius"),(int)rules().visual("flash_ticks"));
+                InnateGearCombat.relicModifier(p, p, "zhaoshui_mirror", 0, Effect.RESIST,
+                        projectile instanceof SmallFireball ? DamageType.FIRE : DamageType.PHYSICAL, false, 60);
                 projectile.discard();setCharges(m.stack(),1);if(m.view()!=null)m.view().discard();MIRRORS.remove(entry.getKey());message(p,"mirror_caught");log(p,"mirror_capture",net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).toString());break;
             }
         }

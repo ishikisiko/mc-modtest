@@ -223,6 +223,10 @@ public final class CombatDamageService {
                 : 0.0;
         Vec3 impulse = CombatReactionMath.impulse(
                 move.reaction(), reactionYaw, Math.max(0.0F, knockback) * 0.5, resistance);
+        if (target instanceof LivingEntity living && impulse.horizontalDistanceSqr() > 0) {
+            double factor = com.example.yuanxian.equipment.traits.InnateGearCombat.incomingKnockback(living, source, (float) primaryActualDamage);
+            impulse = impulse.multiply(factor, 1, factor);
+        }
         // A multipart box is not an independently movable body. Keep the part's true contact
         // receipt, but never move/freeze its parent to imitate an ordinary mob reaction.
         if (!elemental && target instanceof LivingEntity living) {

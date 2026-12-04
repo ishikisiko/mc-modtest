@@ -80,7 +80,7 @@ public final class CombatHotbarService {
                 var choice=CombatSkillActions.choice(p,id);if(choice.isEmpty())return locked(technique);
                 var view=CombatSkillActions.presentation(p,choice.get());
                 int state=view.charge()>=0?CHARGING:view.remaining()>0?RECOVERING:busy?BLOCKED:READY;
-                return slot(technique,state,power>=ForgedEquipment.qiCost(p.getMainHandItem(),view.cost()),
+                return slot(technique,state,power>=com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(p,view.cost()),
                         view.remaining(),view.total(),Math.max(0,view.charge()));
             }
             case MOVEMENT -> {

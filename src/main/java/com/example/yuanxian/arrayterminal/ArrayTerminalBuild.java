@@ -76,8 +76,8 @@ final class ArrayTerminalBuild {
                 marks.add(Mark.INSTALLED);
                 continue;
             }
-            if (!cell.air() && !pos.equals(root)) cost.merge(cell.item(), 1, Integer::sum);
             if (problem == null) {
+                if (!cell.air() && !pos.equals(root)) cost.merge(cell.item(), 1, Integer::sum);
                 marks.add(Mark.OPEN);
                 additions.add(cell);
                 proposed.put(pos, cell.state());

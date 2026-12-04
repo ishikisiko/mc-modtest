@@ -31,29 +31,20 @@ public final class DemonLurePearlItem extends Item {
         if(player.getCooldowns().isOnCooldown(this))return InteractionResult.FAIL;
         if(level.getDifficulty()==Difficulty.PEACEFUL)return reject(player,"peaceful");
         if(context.getClickedFace()!=Direction.UP)return reject(player,"ground");
-        BlockPos core=context.getClickedPos().above();int radius=config.radius();
-        if(!level.getWorldBorder().isWithinBounds(core.offset(-radius,0,-radius))
-                || !level.getWorldBorder().isWithinBounds(core.offset(radius,0,radius))
-                || level.isOutsideBuildHeight(core.below()) || level.isOutsideBuildHeight(core.above(config.height()-1)))
-            return reject(player,"ground");
-        if(!level.mayInteract(player,core) || !player.mayUseItemAt(core,Direction.UP,stack))return reject(player,"permission");
-        int gap=config.separation();
-        if(!level.hasChunksAt(core.offset(-gap,0,-gap),core.offset(gap,0,gap)))return reject(player,"loading");
-        // Search loaded chunk block entities, not an unbounded world-wide list or a cubic block scan.
-        for(int cx=(core.getX()-gap)>>4;cx<=(core.getX()+gap)>>4;cx++)
-            for(int cz=(core.getZ()-gap)>>4;cz<=(core.getZ()+gap)>>4;cz++)
-                for(var be:level.getChunk(cx,cz).getBlockEntities().values())
-                    if(be instanceof BattleCacheBlockEntity && be.getBlockPos().distSqr(core)<gap*gap)
-                        return reject(player,"nearby",gap);
-        for(var floor:BlockPos.betweenClosed(core.offset(-radius,-1,-radius),core.offset(radius,-1,radius))){
-            if(!level.getBlockState(floor).isCollisionShapeFullBlock(level,floor) || !level.getFluidState(floor).isEmpty())
-                return reject(player,"space",radius*2+1,config.height());
-            for(int dy=1;dy<=config.height();dy++){
-                var p=floor.above(dy);
-                if(!level.getBlockState(p).isAir() || !level.getFluidState(p).isEmpty())return reject(player,"space",radius*2+1,config.height());
-            }
+        BlockPos at = context.getClickedPos().above();
+        int radius = config.radius();
+        if (!level.mayInteract(player, at) || !player.mayUseItemAt(at, Direction.UP, stack)) return reject(player,"permission");
+        int roadGap = (int) com.example.yuanxian.equipment.traits.InnateGearRules.special("demon_lure_pearl", 0).value();
+        var layout = com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.generator(level).flatMap(g -> g.roads().snapshot()).orElse(null);
+        var loaded = new java.util.HashMap<Long, java.util.Set<Long>>();
+        var sites = new java.util.ArrayList<BlockPos>();
+        for (var candidate : BlockPos.betweenClosed(at.offset(-radius,0,-radius),at.offset(radius,0,radius))) {
+            if (candidate.distSqr(at) <= radius*radius) sites.add(candidate.immutable());
         }
-        if(!level.noCollision(new AABB(core)))return reject(player,"occupied");
+        sites.sort(java.util.Comparator.<BlockPos>comparingDouble(at::distSqr).thenComparingLong(BlockPos::asLong));
+        BlockPos core = sites.stream().filter(candidate -> clearOfRoad(candidate, roadGap, layout, loaded)
+                && validSite(player, candidate, config, stack)).findFirst().orElse(null);
+        if (core == null) return reject(player,"space",radius*2+1,config.height());
         var state=ModBlocks.DEMON_TRIAL_CORE.get().defaultBlockState();
         if(!level.setBlock(core,state,Block.UPDATE_ALL))return reject(player,"ground");
         if(!(level.getBlockEntity(core) instanceof BattleCacheBlockEntity trial) || !trial.summonTrial()){
@@ -66,6 +57,46 @@ public final class DemonLurePearlItem extends Item {
         player.displayClientMessage(Component.translatable("message.yuanxian.demon_trial.start"),true);
         return InteractionResult.CONSUME;
     }
+    private static boolean validSite(ServerPlayer player, BlockPos core, DemonTrialRules config, ItemStack pearl) {
+        var level = player.serverLevel();
+        int radius = config.radius();
+        int gap = config.separation();
+        if (!level.getWorldBorder().isWithinBounds(core.offset(-radius,0,-radius))
+                || !level.getWorldBorder().isWithinBounds(core.offset(radius,0,radius))
+                || level.isOutsideBuildHeight(core.below()) || level.isOutsideBuildHeight(core.above(config.height()-1))
+                || !level.mayInteract(player,core) || !player.mayUseItemAt(core,Direction.UP,pearl)
+                || !level.hasChunksAt(core.offset(-gap,0,-gap),core.offset(gap,0,gap))) return false;
+        for (var floor : BlockPos.betweenClosed(core.offset(-radius,-1,-radius), core.offset(radius,-1,radius))) {
+            if (!level.getBlockState(floor).isCollisionShapeFullBlock(level,floor) || !level.getFluidState(floor).isEmpty()) return false;
+            for (int y=1; y<=config.height(); y++) {
+                var cell = floor.above(y);
+                if (!level.getBlockState(cell).isAir() || !level.getFluidState(cell).isEmpty()) return false;
+            }
+        }
+        for (int x=(core.getX()-gap)>>4; x<=(core.getX()+gap)>>4; x++)
+            for (int z=(core.getZ()-gap)>>4; z<=(core.getZ()+gap)>>4; z++)
+                for (var entity : level.getChunk(x,z).getBlockEntities().values())
+                    if (entity instanceof BattleCacheBlockEntity && entity.getBlockPos().distSqr(core)<gap*gap) return false;
+        return level.noCollision(new AABB(core));
+    }
+
+    private static boolean clearOfRoad(BlockPos pos, int gap, com.example.yuanxian.worldplan.roads.RoadLayout layout,
+                                       java.util.Map<Long, java.util.Set<Long>> cache) {
+        if (layout == null) return true;
+        for (var near : BlockPos.betweenClosed(pos.offset(-gap,0,-gap),pos.offset(gap,0,gap))) {
+            if (near.distSqr(pos) >= gap*gap) continue;
+            long chunk = net.minecraft.world.level.ChunkPos.asLong(near.getX()>>4,near.getZ()>>4);
+            var road = cache.computeIfAbsent(chunk, key -> {
+                var slice = layout.slice(key);
+                if (slice == null) return java.util.Set.of();
+                return slice.cells().stream().map(column -> BlockPos.asLong(column.x(),0,column.z()))
+                        .collect(java.util.stream.Collectors.toUnmodifiableSet());
+            });
+            if (road.contains(BlockPos.asLong(near.getX(),0,near.getZ()))) return false;
+        }
+        return true;
+    }
+
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){
         var r=DemonTrialRules.get();
         lines.add(Component.translatable("tooltip.yuanxian.demon_lure_pearl",r.radius()*2+1,r.height()).withStyle(ChatFormatting.GRAY));

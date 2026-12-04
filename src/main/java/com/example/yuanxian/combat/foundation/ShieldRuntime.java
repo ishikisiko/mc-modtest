@@ -55,6 +55,7 @@ public final class ShieldRuntime {
         if (!usable(target) || source == null || !Float.isFinite(amount) || amount <= 0 || durationTicks <= 0)
             return false;
         long now = now(target);
+        amount *= (float) com.example.yuanxian.equipment.traits.InnateGearCombat.shieldGrantFactor(target);
         ShieldLedger ledger = LEDGERS.get(target);
         if (ledger == null) {
             prune();
@@ -77,6 +78,7 @@ public final class ShieldRuntime {
         if (!usable(target) || source == null || !Float.isFinite(amount) || amount <= 0 || durationTicks <= 0 || payment == null)
             return false;
         prune();
+        amount *= (float) com.example.yuanxian.equipment.traits.InnateGearCombat.shieldGrantFactor(target);
         ShieldLedger current = LEDGERS.get(target);
         if (current == null && LEDGERS.size() >= ShieldRules.get().maxTrackedEntities()) return false;
         ShieldLedger ledger = current == null ? new ShieldLedger(ShieldRules.get()) : current;
@@ -148,12 +150,17 @@ public final class ShieldRuntime {
         if (ledger == null) return;
         boolean elemental = com.example.yuanxian.combat.elemental.ElementalRules.type(event.getSource()).isPresent();
         var elementalShield = com.example.yuanxian.equipment.immortal.ArmorSetRules.Kind.JIUSE.source();
-        var result = ledger.absorb(event.getNewDamage(), now(target), bypassesShields(event.getSource()),
-                HeartPassives.shieldAbsorption(target), source -> elemental || !source.equals(elementalShield));
+        double pressure = com.example.yuanxian.equipment.traits.InnateGearCombat.shieldDamageFactor(event.getSource());
+        var result = ledger.absorb((float) (event.getNewDamage() * pressure), now(target), bypassesShields(event.getSource()),
+                HeartPassives.shieldAbsorption(target)
+                        * com.example.yuanxian.equipment.traits.InnateGearCombat.shieldAbsorptionFactor(target),
+                source -> (elemental || !source.equals(elementalShield))
+                        && com.example.yuanxian.equipment.traits.InnateGearCombat.shieldMatches(source, event.getSource()));
         if (ledger.isEmpty()) LEDGERS.remove(target);
         if (result.blocked() <= 0) return;
-        event.setNewDamage(result.damage());
+        event.setNewDamage((float) (result.damage() / pressure));
         reportAbsorbed(event.getContainer(), result.blocked());
+        com.example.yuanxian.equipment.traits.InnateGearCombat.shieldConsumed(event.getContainer(), result.consumed());
     }
 
     private static boolean serverThread(LivingEntity target) {

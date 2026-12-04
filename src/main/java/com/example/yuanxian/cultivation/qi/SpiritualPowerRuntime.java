@@ -104,7 +104,9 @@ public final class SpiritualPowerRuntime {
             int bonusRecovery = meditating ? KitchenRuntime.percent(player, "kitchen_spirit_mushrooms")
                     : com.example.yuanxian.enchanting.SealRune.HUIYUAN.integer(
                             player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
-            long recovered = timer.tick(currentRules, recovery.basisPoints(), recovery.quarters(), meditating,
+            int recoveryFactor = (int) Math.round(recovery.basisPoints() * (1
+                    + com.example.yuanxian.equipment.traits.InnateGearCombat.recoveryBonus(player)));
+            long recovered = timer.tick(currentRules, recoveryFactor, recovery.quarters(), meditating,
                     profile.currentSpiritualPower() >= cap, bonusRecovery);
             if (recovered > 0) {
                 long extra = (long) com.example.yuanxian.equipment.immortal.ArmorSetEquipment.two(player,

@@ -1,0 +1,616 @@
+{
+  "yuanxian:qingfeng_sword": [
+    {"name": "守灵","text": "发动剑系功法前，检查持剑者当前灵力是否高于上限的一半。满足时，这次的剑系灵力费用乘 0.94，再按费用规则取整。","signal": "COST","effect": "QI_COST","value": 0.06,"check": "HIGH_QI","threshold": 0.5},
+    {"name": "破防回气","text": "本次直接伤害同时耗尽目标原有护盾并降低其生命时，持剑者最多恢复 2 点灵力。两项由同一笔伤害完成，触发间隔为 6 秒。仅破盾而未扣血，或盾值自然消失时，保持回灵资格。","signal": "SHIELD_HIT","effect": "QI","value": 2,"check": "SHIELD_BROKEN","cooldown": 120,"secondary": 1}
+  ],
+  "yuanxian:xuantie_sword": [
+    {"name": "下盘稳固","text": "主手持剑时，在已有击退抗性上加 10 个百分点，击退抗性最多 100%。","signal": "HOLD","effect": "KNOCKBACK","value": 0.1,"check": "ANY"},
+    {"name": "余震缓冲","text": "一笔近战伤害实际扣血后开启 30 刻（1.5 秒）的 8% 近战减伤。该笔伤害照常扣除，后续处于期限内的近战待扣生命值乘 0.92。该笔受击同时开启 120 刻（6 秒）冷却。远程、持续状态等其他伤害照原值结算。窗口内的后续受击不刷新两个计时。冷却结束后由下一笔实际扣血的近战伤害重新触发。","signal": "HURT","effect": "MITIGATION","value": 0.08,"check": "MELEE","duration": 30,"cooldown": 120}
+  ],
+  "yuanxian:xuanyue_zhenshan_sword": [
+    {"name": "磨甲","text": "有效物理命中结算后，把目标物理抗性降低 3 个百分点，供后续伤害读取，持续 4 秒。重复施加时更新 4 秒期限。","signal": "HIT","effect": "RESIST","value": -0.03,"check": "PHYSICAL","element": "physical","duration": 80},
+    {"name": "压住重心","text": "主手持剑且自身有有效的移动减速时，击退抗性加 12 个百分点。移速照常读取减速修正，减速解除或离手时，这 12 个百分点立刻退出计算。","signal": "HOLD","effect": "KNOCKBACK","value": 0.12,"check": "SLOW"}
+  ],
+  "yuanxian:chilian_lihuo_sword": [
+    {"name": "剑刃带火","text": "主手持剑造成直接伤害时，从物理部分拆出 12% 作为火伤。物理余量和火伤各走原有减免，最后合并为同一次命中。","signal": "HOLD","effect": "CONVERT","value": 0.12,"check": "ANY","element": "fire"},
+    {"name": "余火附着","text": "这笔火伤实际扣血后，把敌人的燃烧剩余期延长至至少 2 秒。原来剩得更久则沿用，且仍按原版条件灭火。","signal": "HIT","effect": "IGNITE","value": 2,"check": "FIRE","duration": 40}
+  ],
+  "yuanxian:guiyan_sword": [
+    {"name": "压住伤口","text": "以本次受击前目标的当前生命除以上限。比例低于 30% 时，主手持剑造成的本次直接伤害在减免前乘 1.08。","signal": "HOLD","effect": "DAMAGE","value": 0.08,"check": "TARGET_BELOW","threshold": 0.3},
+    {"name": "得手回灵","text": "此剑的直接伤害使敌对生物死亡时，持剑者按灵力缺口回至多 3 点。触发后开始 8 秒冷却，同一击击杀多名时也只触发一次。","signal": "KILL","effect": "QI","value": 3,"check": "ANY","cooldown": 160}
+  ],
+  "yuanxian:qi_moqing_sword": [
+    {"name": "轻持","text": "持剑时增加 3% 地面移速。","signal": "HOLD","effect": "MOVE","value": 0.03,"check": "ANY"},
+    {"name": "脱开缠斗","text": "实际损失生命后，在轻持的 3% 上再增加 5 个百分点的地面移速加成，共 +8%，持续 2 秒。冷却 8 秒，从该次受伤触发起算。临时增益到期后，持剑者仍享有轻持的 3%。切换主手时这两项本体加成均结束。","signal": "HURT","effect": "MOVE","value": 0.05,"check": "ANY","duration": 40,"cooldown": 160}
+  ],
+  "yuanxian:qi_tingyu_sword": [
+    {"name": "水息","text": "主手持剑且身体浸水时，水抗增加 10 个百分点。身体离水时，水抗立即恢复成其余有效来源的计算结果。","signal": "HOLD","effect": "RESIST","value": 0.1,"check": "WATER","element": "water"},
+    {"name": "沾水","text": "实际伤害结算时目标如果浸水或被雨淋，其移动和游泳速度各乘 0.92，持续 3 秒。上岸或离开雨区只影响下一次施加资格，已施加状态到期结束。","signal": "HIT","effect": "MOVE","value": -0.08,"check": "TARGET_WET","duration": 60}
+  ],
+  "yuanxian:qi_chixia_sword": [
+    {"name": "近身护持","text": "持剑且有队友在 3 格内时，满足冷却即可在自身生成 2 点护盾。护盾保留 4 秒，10 秒冷却从生成时计算。","signal": "TICK","effect": "WARD","value": 2,"check": "NEAR_TEAM","duration": 80,"cooldown": 200,"range": 3},
+    {"name": "护盾转暖","text": "这面护盾被伤害实际耗尽时，检查 3 格内最近的受伤队友，为其治疗至多 1 点，每面盾只结一次。盾自然到期时直接移除剩余盾值。队友按当前缺血量实际受疗。","signal": "SHIELD_TAKE","effect": "HEAL_TEAM","value": 1,"check": "SHIELD_BROKEN","range": 3}
+  ],
+  "yuanxian:zhuji_baiqing_lingyun_sword": [
+    {"name": "灵金导息","text": "持剑施展剑系功法的灵力费用降低 8%，仍至少扣 1 点。","signal": "COST","effect": "QI_COST","value": 0.08,"check": "ANY"},
+    {"name": "余气护体","text": "持剑实际支付剑系功法费用，每累计 12 点扣去 12 点进度并加 1 点护盾，剩余费用继续累计。盾值最多 4 点，最后一次实付后 6 秒同时清除护盾和费用余数。","signal": "PAID","effect": "WARD","value": 1,"check": "ANY","duration": 120,"step": 12,"layers": 4,"secondary": 1}
+  ],
+  "yuanxian:qingxiao_liuyun_sword": [
+    {"name": "流云护幕","text": "交战中开始连续持剑且未扣血时计时。连续 6 秒达标并且效果可用时生成 4 点护盾，随后从生成刻算 14 秒冷却。持剑期间实际扣血会重置前置计时。","signal": "TICK","effect": "WARD","value": 4,"check": "COMBAT","threshold": 120,"duration": 80,"cooldown": 280},
+    {"name": "散幕回气","text": "流云护幕被伤害实际耗尽时，按缺口恢复至多 4 点灵力。盾到期或离手移除时清账。","signal": "SHIELD_TAKE","effect": "QI","value": 4,"check": "SHIELD_BROKEN"}
+  ],
+  "yuanxian:zhuji_yuheng_yizhuang_sword": [
+    {"name": "回流","text": "每累计受到 6 点真实生命伤害回 1 点灵力，累计余数在战斗结束或离手后清空。结算每满 6 点的完整份额，剩余进度留到下一次受伤。护盾抵住的部分不进入承伤账。","signal": "HURT","effect": "QI","value": 1,"check": "ANY","step": 6},
+    {"name": "持剑定神","text": "身上存在减益时，来自明确抽灵效果的实际灵力损失减少 20%。在抽灵扣款处乘 0.8，再按当前能支付的灵力实际扣除。自身主动施法沿用原费用。","signal": "SPECIAL","effect": "CUSTOM","value": 0.2,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_wuyao_yeque_sword": [
+    {"name": "暗蚀","text": "有效物理伤害使目标的受治疗量降低 12%，持续 4 秒。","signal": "HIT","effect": "HEAL_BLOCK","value": 0.12,"check": "PHYSICAL","duration": 80,"secondary": 0.25},
+    {"name": "失疗护皮","text": "以未施加暗蚀时本可到账的治疗量为基准，计算暗蚀实际减少了多少。每 2 秒汇总结算一次，该差额的 25% 计入持剑者护盾，盾值上限 4 点。分别按目标当前缺血量限制施加暗蚀前后的两笔理论治疗，比较可到账量。全被溢出吞掉的疗效差额计为零。","signal": "SPECIAL","effect": "CUSTOM","value": 0.25,"check": "ANY","threshold": 4,"duration": 40}
+  ],
+  "yuanxian:jindan_jinwu_sword": [
+    {"name": "物理转火","text": "持剑直接物理伤害的 20% 转为火伤，按原总量分账。","signal": "HOLD","effect": "CONVERT","value": 0.2,"check": "ANY","element": "fire"},
+    {"name": "灼蚀","text": "持剑造成有效火伤时，目标增加一层灼蚀，最多 4 层，层数在 5 秒后消退。每层降低 2 个百分点火抗。先按目标已有的灼蚀计算本次伤害，伤害结算后再加层并刷新 5 秒期限。","signal": "HIT","effect": "EXPOSURE","value": -0.02,"check": "FIRE","element": "fire","duration": 100,"step": 1,"layers": 4},
+    {"name": "灼蚀结清","text": "达到 4 层时清除自己的全部灼蚀，目标承受 4 点派生火伤。派生伤害进入原目标清层后的火抗结算。","signal": "HIT","effect": "BURST","value": 4,"check": "FIRE","element": "fire","duration": 100,"layers": 4,"secondary": 1}
+  ],
+  "yuanxian:jindan_taiyin_sword": [
+    {"name": "冰蚀","text": "直接有效伤害让目标减速 10%，持续 3 秒。","signal": "HIT","effect": "MOVE","value": -0.1,"check": "ANY","duration": 60},
+    {"name": "寒意","text": "持剑者直接伤害实际扣血后先施加冰蚀，再尝试记录一层寒意。每次成功加层刷新共同的 6 秒期限，最多保留 3 层。","signal": "HIT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 120,"layers": 3},
+    {"name": "冻伤","text": "达到 3 层后清除寒意，目标接下来 4 秒受治疗量降低 24%。效果期限取较长者。","signal": "HIT","effect": "HEAL_BLOCK","value": 0.24,"check": "ANY","duration": 80,"layers": 3,"secondary": 1}
+  ],
+  "yuanxian:jindan_zixiao_sword": [
+    {"name": "物理转雷","text": "持剑直接物理伤害的 15% 转为金伤，以雷电形式表现，按原总量分账。","signal": "HOLD","effect": "CONVERT","value": 0.15,"check": "ANY","element": "metal"},
+    {"name": "带电","text": "由此剑转出的金伤从第一笔起累计，达到 6 点或满 5 秒结一次。从首次实际扣除目标生命的金伤开始对该目标记账，之后只累加实扣部分。到阈值或到期后清账，下一笔有效金伤开新账。","signal": "HIT","effect": "EXPOSURE","value": 0,"check": "ELEMENT","element": "metal","duration": 100,"step": 6,"layers": 1},
+    {"name": "电荷旁泄","text": "结算时向 2 格内最近的另一名合法敌人释放至多 3 点金伤，金额为已蓄雷伤的 50%。附近无敌人时向原目标结。原目标也失效时结束本轮结算。","signal": "HIT","effect": "BURST","value": 3,"check": "ELEMENT","element": "metal","duration": 100,"step": 6,"range": 2,"secondary": 0.5,"layers": 1}
+  ],
+  "yuanxian:yuanying_xinghe_sword": [
+    {"name": "久持","text": "进入交战后只要主手仍持此剑，生命低于一半时获得 8 个百分点物理抗性。","signal": "HOLD","effect": "RESIST","value": 0.08,"check": "COMBAT","element": "physical","threshold": 0.5},
+    {"name": "星痕","text": "同一目标累计实际损失 12 点生命，获得一颗星痕。可存 3 颗，最后一颗后 8 秒清除。每结出一颗扣去 12 点进度，零头续记。星痕到期或结清时一并清除该目标的余量。","signal": "HIT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 160,"step": 12,"layers": 3},
+    {"name": "星痕散开","text": "到 3 颗时，对目标及 2 格内另一名敌人各造成 3 点物理派生伤害，随后归零。满层时清除该目标的星痕与余数，再给原目标和 2 格内最近的一名合法敌人各派发一次。没有第二个目标时只结原目标。","signal": "HIT","effect": "BURST","value": 3,"check": "ANY","element": "physical","layers": 3,"range": 2}
+  ],
+  "yuanxian:yuanying_jiuse_sword": [
+    {"name": "折色","text": "实际承受某一非物理伤害后，取得同元素抗性 12 个百分点，持续 6 秒，最多保留两种元素。每种抗性各自计时，同元素再次实际受伤时刷新；需要替换第三种时移除最早获得的那种。","signal": "HURT","effect": "RECOLLECT","value": 0.12,"check": "ELEMENT","duration": 120,"layers": 2},
+    {"name": "还色","text": "对原伤害来源造成有效直接伤害时，每层归光消耗并附带 1.5 点对应元素伤害，最多 4.5 点。命中其他敌人时保留原来源账。返还其中一种元素的层数后，该元素抗性仍按自己的期限生效。","signal": "HIT","effect": "BURST","value": 1.5,"check": "GUARD","duration": 160,"step": 5,"layers": 3},
+    {"name": "归光","text": "折色抗性每实际抵挡 5 点伤害，积 1 层归光，最多 3 层，持续 8 秒。按元素和原伤害来源分别归入账本，留存不足 5 点的部分。8 秒到期连同该来源的余量一起归零。","signal": "SPECIAL","effect": "CUSTOM","value": 5,"check": "ANY","duration": 160,"layers": 3}
+  ],
+  "yuanxian:yuanying_qingdi_sword": [
+    {"name": "持剑养伤","text": "主手持剑受疗时先把该笔应治值乘 1.12，再按缺失生命裁剪，并用实际恢复量入账。","signal": "HOLD","effect": "HEALING","value": 0.12,"check": "ANY"},
+    {"name": "生息","text": "持剑获得的真实治疗以 1 点记 1 点生息，最多存 8 点，最后一次治疗后持续 10 秒。","signal": "HEAL","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 200,"step": 8,"layers": 1},
+    {"name": "分养","text": "达到 8 点时自动为 5 格内生命比例最低的受伤队友治疗 4 点，随后归零，无目标时保留至下次有效检查。满额时在目标进入 5 格或原范围内有人受伤后复查，治疗实际发出后才清账。10 秒到期清账。","signal": "HEAL","effect": "HEAL_TEAM","value": 4,"check": "ANY","duration": 200,"step": 8,"range": 5}
+  ],
+  "yuanxian:huashen_taixu_sword": [
+    {"name": "稳住气机","text": "当前生命低于一半时，持剑者额外获得 8 个百分点五行抗性。","signal": "HOLD","effect": "RESIST","value": 0.08,"check": "BELOW","element": "all","threshold": 0.5},
+    {"name": "暂缓重伤","text": "单次生命伤害超过最大生命的 15% 时，暂缓超出部分的 30%，最多暂缓最大生命的 12%。随后 3 秒分三笔偿还，换手沿原时间表继续。先从待扣总数提取暂缓额并扣除其余。以触发刻起每过 1 秒扣一期，三期均分该笔暂缓额。","signal": "HURT","effect": "DELAY","value": 0.3,"check": "ANY","threshold": 0.15,"duration": 60,"layers": 3,"secondary": 0.12},
+    {"name": "偿清回灵","text": "一笔已暂缓伤害结清且实际偿还额不少于原值的一半时，恢复灵力上限的 3%，最多 15 点。每笔重伤独立记账，只计各期实际扣血之和。最后一笔结清时至多回灵一次。","signal": "HURT","effect": "QI","value": 0.03,"check": "GUARD","threshold": 15},
+    {"name": "抵账","text": "持剑的直接有效伤害按 15% 冲销自己的暂缓未付额，最多冲销最初账额的一半。抵扣从同笔账最晚一期往前扣，已经扣过的生命不返还。","signal": "HIT","effect": "SETTLE","value": 0.15,"check": "ANY","threshold": 0.5}
+  ],
+  "yuanxian:huashen_dari_sword": [
+    {"name": "大日化火","text": "持剑直接物理伤害的 25% 转为火伤。","signal": "HOLD","effect": "CONVERT","value": 0.25,"check": "ANY","element": "fire"},
+    {"name": "灼伤账","text": "同一目标的有效火伤累计至 16 点，每 4 点使目标火抗下降 2 个百分点，脱离伤害 6 秒归零。只记同一目标由此剑结出的实际火伤。清账前按当前完整的 4 点档位扣火抗，归零后立即撤去这些百分点。","signal": "HIT","effect": "EXPOSURE","value": -0.02,"check": "FIRE","element": "fire","duration": 120,"step": 4,"layers": 4},
+    {"name": "热衰","text": "累计值达到 8 点开始，目标受治疗量减少 20%。灼伤账归零后保留 2 秒，上限 5 秒。从首次达到 8 点开始计热衰总时长，清账后的尾段也算在 5 秒上限内。","signal": "HIT","effect": "HEAL_BLOCK","value": 0.2,"check": "FIRE","duration": 100,"layers": 2,"secondary": -1},
+    {"name": "归墟火","text": "累计至 16 点清账，形成一次派生火伤，每个目标取最大生命的 3%，最低 5 点、最高 25 点。最多同时作用于一名 2 格内的另一敌人，伤害不再记账。金额按每个目标各自的最大生命计算，邻敌从原目标的 2 格内取最近合格者。","signal": "HIT","effect": "BURST","value": 0.03,"check": "FIRE","element": "fire","threshold": 25,"layers": 4,"range": 2,"secondary": 5}
+  ],
+  "yuanxian:lingxiao_spear": [
+    {"name": "长锋威压","text": "持枪对物理抗性已高于 25% 的敌人，提高本次直接物理伤害 5%。抗性在这一笔伤害开始前读取，增伤先乘在直接物理基数上再交原减免。","signal": "HOLD","effect": "DAMAGE","value": 0.05,"check": "TARGET_RESIST","threshold": 0.25},
+    {"name": "冲劲衰减","text": "有效物理伤害使目标所能施加的击退降低 12%，持续 3 秒。被压制者主动给其他实体施加的击退乘 0.88，附加状态到期时移除。","signal": "HIT","effect": "IMPULSE","value": -0.12,"check": "PHYSICAL","duration": 60,"secondary": 1}
+  ],
+  "yuanxian:xuantie_spear": [
+    {"name": "持枪稳定","text": "主手持枪时，使自身受到的既定击退乘 0.90，离手时立即移除。","signal": "HOLD","effect": "IMPULSE","value": 0.1,"check": "ANY"},
+    {"name": "压步","text": "由该枪造成实际伤害后，该敌人移速乘 0.92，持续 3 秒。从施加起，同一目标在接下来的 4 秒内无法由此特性再次施加或续期。","signal": "HIT","effect": "MOVE","value": -0.08,"check": "ANY","duration": 60,"cooldown": 80}
+  ],
+  "yuanxian:qi_moqing_spear": [
+    {"name": "疾行引息","text": "持枪的地面移速增加 3%。","signal": "HOLD","effect": "MOVE","value": 0.03,"check": "ANY"},
+    {"name": "接敌护体","text": "持枪期间累计实际扣血；累计量达到自身最大生命的 12% 时支付该阈值进度，生成 2 点护盾，持续 4 秒。生成时启动 8 秒冷却。冷却届满后才重开承伤计量。","signal": "HURT","effect": "WARD","value": 2,"check": "ANY","duration": 80,"cooldown": 160,"step": 0.12,"secondary": -1}
+  ],
+  "yuanxian:qi_tingyu_spear": [
+    {"name": "雨裹枪身","text": "浸水或被雨淋时获得 8 个百分点水抗。","signal": "HOLD","effect": "RESIST","value": 0.08,"check": "WET","element": "water"},
+    {"name": "迟水","text": "对处于湿润状态的敌人造成实际伤害后，其护盾恢复量降低 15%，持续 4 秒。仅修正减益期内后续实际恢复的盾值，旧盾的剩余量继续按原账扣除。","signal": "HIT","effect": "SHIELD_BLOCK","value": 0.15,"check": "TARGET_WET","duration": 80}
+  ],
+  "yuanxian:qi_chixia_spear": [
+    {"name": "卸力","text": "此枪实际击伤敌人后，在该敌人身上施加 3 秒标记。标记有效时，该敌人对持枪者以外的玩家打出第一笔近战伤害，待扣额乘 0.92 并消耗标记。打向持枪者或使用远程伤害时保留标记。","signal": "HIT","effect": "OUTGOING","value": 0.08,"check": "MELEE","duration": 60,"secondary": 1},
+    {"name": "护友","text": "该减伤实际生效时，为被保护者回复 1 点生命，每 6 秒至多一次。治疗在这笔扣血之后按受保护者的生命缺口到账，冷却归持枪者。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY","cooldown": 120}
+  ],
+  "yuanxian:zhuji_baiqing_lingyun_spear": [
+    {"name": "灵息流转","text": "持枪时灵力自然恢复增加 10%。","signal": "HOLD","effect": "QI_RATE","value": 0.1,"check": "ANY"},
+    {"name": "盈息卸劲","text": "灵力高于 80% 时，承伤的首次击退降低 30%，实际付出 3 点灵力，每 6 秒一次。以该笔受击前的灵力比例判定，有击退且实扣 3 点后才乘 0.7。6 秒冷却从实付起算。","signal": "HOLD","effect": "IMPULSE","value": 0.3,"check": "HIGH_QI","threshold": 0.8,"cooldown": 120,"step": 3}
+  ],
+  "yuanxian:zhuji_yuheng_yizhuang_spear": [
+    {"name": "失衡","text": "使一面护盾实际耗尽后，目标 5 秒内新获得的护盾额度降低 20%。在上一面盾确实被这笔枪伤打空后开始计时，新盾额度乘 0.8。","signal": "SHIELD_HIT","effect": "SHIELD_BLOCK","value": 0.2,"check": "SHIELD_BROKEN","duration": 100},
+    {"name": "钎锋","text": "主手枪伤遇到已有护盾时，把原本分给护盾的伤害乘 1.15。实际扣盾以目标剩余盾值为上限，超出的加成量不会转入生命伤害。","signal": "SPECIAL","effect": "CUSTOM","value": 0.15,"check": "ANY"}
+  ],
+  "yuanxian:jindan_jinwu_spear": [
+    {"name": "枪身着火","text": "直接物理伤害的 15% 转火。","signal": "HOLD","effect": "CONVERT","value": 0.15,"check": "ANY","element": "fire"},
+    {"name": "护盾受热","text": "有效火伤让目标的后续护盾量降低 18%，持续 5 秒。施加后只修正未来新增的盾值，目标当时剩余的盾照原账扣除。","signal": "HIT","effect": "SHIELD_BLOCK","value": 0.18,"check": "FIRE","duration": 100},
+    {"name": "热压","text": "每实际削去盾值 4 点得 1 层热压，满 3 层清掉热压，对目标结 4 点火伤。不足 4 点的实扣盾量留在该目标的热压进度。满层时先清除层数，再结算火伤。","signal": "SHIELD_HIT","effect": "BURST","value": 4,"check": "ANY","element": "fire","step": 12,"layers": 0,"duration": 100}
+  ],
+  "yuanxian:jindan_taiyin_spear": [
+    {"name": "凝寒","text": "直接命中使敌人的移动和游泳速度降低 8%，持续 4 秒。后续有效直接命中刷新原有凝寒期限，同名幅度取较强值。","signal": "HIT","effect": "MOVE","value": -0.08,"check": "ANY","duration": 80,"secondary": 1},
+    {"name": "霜缚","text": "目标每承受一次合格直接伤害记 1 层，最多 4 层，持续 6 秒。","signal": "HIT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 120,"layers": 4},
+    {"name": "霜缚扩散","text": "满 4 层后目标及距其 2 格内最近另一敌人的移动速度下降 20%，持续 2 秒，清除本次层数。扩散仅改变移速。原目标在两种减速重叠时取 20%，扩散先到期时恢复到仍有期限的凝寒。","signal": "HIT","effect": "MOVE","value": -0.2,"check": "ANY","duration": 40,"layers": 4,"range": 2,"secondary": 2}
+  ],
+  "yuanxian:jindan_zixiao_spear": [
+    {"name": "金抗","text": "主手持枪增加 10 个百分点金抗。","signal": "HOLD","effect": "RESIST","value": 0.1,"check": "ANY","element": "metal"},
+    {"name": "雷感","text": "合格直接伤害给目标 1 层雷感，至多 3 层，持续 5 秒。","signal": "HIT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 100,"layers": 3},
+    {"name": "泄灵","text": "满 3 层后清层，扣除目标当前可付的至多 6 点灵力。持枪者回灵上限是 3 点，同时受目标实扣量和自身缺口限制。只有目标没有灵力栏时改结 2 点金伤。","signal": "HIT","effect": "QI_DRAIN","value": 6,"check": "ANY","threshold": 3,"layers": 3,"secondary": 2}
+  ],
+  "yuanxian:yuanying_xinghe_spear": [
+    {"name": "灵感","text": "持枪时灵力上限增加 5%。","signal": "HOLD","effect": "QI_CAP","value": 0.05,"check": "ANY"},
+    {"name": "牵引","text": "对敌人造成合格伤害时给它一层牵引，至多 2 层，持续 6 秒。","signal": "HIT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 120,"layers": 2},
+    {"name": "集中牵引","text": "当该枪对带牵引的目标造成的实际生命损失，在当前标记周期内累计达到其最大生命的 15%，检查该目标 3 格内最近的另一名带层敌人。找到时双方各清一层，各受 16% 受治疗减益 4 秒，清掉本次累计额。","signal": "HIT","effect": "HEAL_BLOCK","value": 0.16,"check": "ANY","threshold": 0.15,"duration": 80,"layers": 1,"range": 3,"secondary": -2}
+  ],
+  "yuanxian:yuanying_jiuse_spear": [
+    {"name": "蓄色","text": "受到元素伤害，持枪者获该类元素抗性 10 个百分点，维持 7 秒，最多两类。每类抗性独立计时。同类再受击刷新，第三种到来时顶替最早的一种。","signal": "HURT","effect": "RECOLLECT","value": 0.1,"check": "ELEMENT","duration": 140,"layers": 2},
+    {"name": "露色","text": "持枪造成物理实际伤害时，目标对最近蓄得元素抗性降低 8 个百分点，持续 5 秒。","signal": "HIT","effect": "RESIST","value": -0.08,"check": "PHYSICAL","element": "all","threshold": 0.4,"duration": 100,"secondary": 0.02},
+    {"name": "消除高抗","text": "若目标蓄色元素抗性原本超过 40%，在首次叠上露色时再削 2 个百分点，持续同期。以施加露色前的抗性判断。满足时两项合计减 10 个百分点，期限均为本次露色的 5 秒。","signal": "SPECIAL","effect": "CUSTOM","value": 0.02,"check": "ANY","threshold": 0.4}
+  ],
+  "yuanxian:yuanying_qingdi_spear": [
+    {"name": "护己","text": "持枪者生命值低于 50% 时，受治疗增加 15%。","signal": "HOLD","effect": "HEALING","value": 0.15,"check": "BELOW","threshold": 0.5},
+    {"name": "护根","text": "个人护盾每实际吸收 3 点伤害获 1 层，最多 4 层，持续 8 秒。只记个人护盾确实抵住的量，盾自然结束时剩余盾值不入账，护根余数随层数到期。","signal": "SHIELD_TAKE","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 160,"step": 3,"layers": 4},
+    {"name": "传护","text": "满 4 层且 4 格内有生命不足一半的队友时，给他 5 点护盾持续 5 秒，清层。有多名时取生命比例最低者；暂时没有人符合时等待有效目标直至层数到期。","signal": "SHIELD_TAKE","effect": "SHIELD_TEAM","value": 5,"check": "ANY","threshold": 0.5,"duration": 100,"step": 12,"range": 4}
+  ],
+  "yuanxian:huashen_taixu_spear": [
+    {"name": "持枪定息","text": "持枪施法灵力费用降低 10%，最少扣 1 点。","signal": "COST","effect": "QI_COST","value": 0.1,"check": "ANY"},
+    {"name": "空蚀","text": "合格物理伤害使目标受治疗量下降 22%，持续 5 秒。","signal": "HIT","effect": "HEAL_BLOCK","value": 0.22,"check": "PHYSICAL","threshold": 2,"duration": 100,"step": 10,"range": 5,"secondary": 0.5},
+    {"name": "余留","text": "空蚀减少的实际治疗按数值存量，最高 10 点，持续 8 秒。若降低的治疗本来也会溢出，以实际可到账差值记账。多个空蚀目标产生的差值汇入同一个持枪者存量。","signal": "SPECIAL","effect": "CUSTOM","value": 10,"check": "ANY","duration": 160},
+    {"name": "余留返灵","text": "到 10 点时清账，为持枪者恢复 5 点灵力，并为最靠近目标的合法队友恢复 2 点生命。附近没有受伤队友时，清账并结自己的回灵。","signal": "SPECIAL","effect": "CUSTOM","value": 5,"check": "ANY","secondary": 2}
+  ],
+  "yuanxian:huashen_xuanji_spear": [
+    {"name": "军列固守","text": "自身和 4 格内最多两名队友获得 6 个百分点击退抗性。同时超过两人时选距离最近者，离开 4 格或持枪结束后退出。","signal": "HOLD","effect": "KNOCKBACK","value": 0.06,"check": "ANY","layers": 2,"range": 4},
+    {"name": "压盾","text": "直接伤害使当前目标获得的护盾量降低 20%，持续 6 秒。仅从本次实伤结算结束后开始修正新获得的护盾。新盾面额乘 0.8。","signal": "HIT","effect": "SHIELD_BLOCK","value": 0.2,"check": "ANY","duration": 120},
+    {"name": "守阵","text": "受到影响的队友每合计损失 8 点生命记一层，最多三层，持续 8 秒。","signal": "TEAM_HURT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 160,"step": 8,"layers": 3,"range": 4},
+    {"name": "阵元","text": "到 3 层清除，用 4 点护盾护住携带者和生命比例最低的一名队友，持续 5 秒。自身与被选中的一人各获 4 点。范围内没有队友时结算自己的 4 点。","signal": "TEAM_HURT","effect": "SHIELD_TEAM","value": 4,"check": "ANY","duration": 100,"step": 24,"range": 4,"secondary": 1}
+  ],
+  "yuanxian:huashen_dari_spear": [
+    {"name": "主手传火","text": "持枪直接物理伤害的 22% 转火。","signal": "HOLD","effect": "CONVERT","value": 0.22,"check": "ANY","element": "fire"},
+    {"name": "裂盾","text": "被有效火伤的目标，后续护盾吸收效率降低 20%，持续 5 秒。受影响的护盾按原吸收量的 0.8 结算实际吸收，未吸收的部分继续进入原伤害流程。","signal": "HIT","effect": "SHIELD_BLOCK","value": 0.2,"check": "FIRE","duration": 100,"secondary": 1},
+    {"name": "火芒","text": "同一敌人的护盾实际吸收满 10 点，获得一层火芒，最多 2 层，持续 8 秒。从裂盾目标实际吸收的盾伤登记，完整的 10 点份额转层，余数随该目标账本一同保留。","signal": "SHIELD_HIT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 160,"step": 10,"layers": 2},
+    {"name": "落阳","text": "满 2 层后清层，追加 6 点火伤。目标未重新获得护盾时，已处于低火抗的邻近敌人也受 2 点火伤，每次最多一个。邻敌从原目标 2 格内取最近且火抗低于 0% 的一个。","signal": "SHIELD_HIT","effect": "BURST","value": 6,"check": "ANY","element": "fire","duration": 160,"step": 20,"range": 2,"secondary": 2}
+  ],
+  "yuanxian:xuantie_gauntlet": [
+    {"name": "拳骨稳固","text": "持拳套增加 8 个百分点击退抗性。","signal": "HOLD","effect": "KNOCKBACK","value": 0.08,"check": "ANY"},
+    {"name": "肉身抗压","text": "实际承受物理伤害后，2 秒内物理抗性增加 6 个百分点，每 8 秒一次。按触发后到期的时间读取物抗。第一笔已经扣血，物抗提高只参与之后的物理伤害。","signal": "HURT","effect": "RESIST","value": 0.06,"check": "PHYSICAL","element": "physical","duration": 40,"cooldown": 160}
+  ],
+  "yuanxian:qi_moqing_gauntlet": [
+    {"name": "持握轻快","text": "持拳套地面移速增加 3%。","signal": "HOLD","effect": "MOVE","value": 0.03,"check": "ANY"},
+    {"name": "护腕回息","text": "护盾被有效击破时回 3 点灵力，每 8 秒一次。由打在自己身上的伤害把当前护盾扣到零时结算，冷却从首次实际破盾起算。","signal": "SHIELD_TAKE","effect": "QI","value": 3,"check": "SHIELD_BROKEN","cooldown": 160}
+  ],
+  "yuanxian:qi_tingyu_gauntlet": [
+    {"name": "水伏","text": "持拳套浸水时增加 10 个百分点水抗。","signal": "HOLD","effect": "RESIST","value": 0.1,"check": "WATER","element": "water"},
+    {"name": "浸湿阻力","text": "有效近身伤害使湿润敌人的攻击速度降低 8%，持续 3 秒。有效期内把目标可修改的攻击速度乘 0.92。其湿润条件在施加的伤害结算刻读取。","signal": "HIT","effect": "ATTACK_RATE","value": -0.08,"check": "TARGET_WET","duration": 60}
+  ],
+  "yuanxian:qi_chixia_gauntlet": [
+    {"name": "体热护手","text": "主手持拳套时火抗增加 6 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.06,"check": "ANY","element": "fire"},
+    {"name": "热息","text": "每累计损失 8 点生命获得 2 点护盾，护盾持续 4 秒，每 6 秒最多一次。以护盾结算后的实际扣血计量，生成时开启 6 秒冷却。冷却完毕后才重新累计损失。","signal": "HURT","effect": "WARD","value": 2,"check": "ANY","duration": 80,"cooldown": 120,"step": 8}
+  ],
+  "yuanxian:zhuji_baiqing_lingyun_gauntlet": [
+    {"name": "玉质护腕","text": "单笔扣血低于最大生命的 8% 时，该击的击退减少 12%。当笔伤害先算出待扣生命量，然后把该笔击退乘 0.88。","signal": "HOLD","effect": "IMPULSE","value": 0.12,"check": "GUARD","threshold": 0.08},
+    {"name": "卸力","text": "近战受伤每累积 6 点获一层卸力，最多 2 层。到两层清除并获 4 点护盾。以实际扣除的生命累计，满额后生成护盾再清空余数。","signal": "HURT","effect": "WARD","value": 4,"check": "MELEE","step": 12}
+  ],
+  "yuanxian:zhuji_yuheng_yizhuang_gauntlet": [
+    {"name": "腕压","text": "有效物理伤害使目标的物理出伤减少 6%，持续 4 秒。","signal": "HIT","effect": "OUTGOING","value": 0.06,"check": "PHYSICAL","duration": 80,"step": 4,"secondary": 2},
+    {"name": "截力回护","text": "腕压实际阻止的伤害每达 4 点，持有者获 2 点护盾，存量于 8 秒后释放或清空。比较有无腕压在同一笔攻击实际造成的生命损失差异。每够 4 点结一次，余下未达阈值的进度到期清除。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 160,"step": 4}
+  ],
+  "yuanxian:zhuji_wuyao_yeque_gauntlet": [
+    {"name": "夜伏","text": "对处于至少两种战斗增益的目标提升 8% 直接物理伤害。在本次伤害前读取目标的增益类别，同类多层只算一类。满足时直接物理部分乘 1.08 后再减免。","signal": "HOLD","effect": "DAMAGE","value": 0.08,"check": "GUARD","threshold": 2},
+    {"name": "暗压","text": "合格目标受到拳套伤害时，其自然或技能治疗降低 12%，持续 4 秒。在拳套实际扣血后施加，期间的自然或技能治疗先乘 0.88，再按目标缺血量裁剪。","signal": "HIT","effect": "HEAL_BLOCK","value": 0.12,"check": "ANY","duration": 80}
+  ],
+  "yuanxian:jindan_jinwu_gauntlet": [
+    {"name": "赤骨","text": "持拳套时火抗增加 12 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.12,"check": "ANY","element": "fire"},
+    {"name": "烧心","text": "每实际损失 5 点生命得 1 层热量，最多 3 层，持续 7 秒。","signal": "HURT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 140,"step": 5,"layers": 3},
+    {"name": "火劲","text": "达到 3 层时下一笔实际近战伤害释放 4 点火伤并清层，冷却 5 秒。只由拳套下一次实际扣血的近战命中兑现，冷却从成功释放时计算。全被挡下的近战保留热量。","signal": "HIT","effect": "BURST","value": 4,"check": "MELEE","element": "fire","cooldown": 100,"layers": 3}
+  ],
+  "yuanxian:jindan_taiyin_gauntlet": [
+    {"name": "冷身","text": "生命低于一半时，持拳套者额外获得 12 个百分点水抗。","signal": "HOLD","effect": "RESIST","value": 0.12,"check": "BELOW","element": "water","threshold": 0.5},
+    {"name": "霜掌","text": "实际物理伤害使目标攻速降低 12%，持续 4 秒。","signal": "HIT","effect": "ATTACK_RATE","value": -0.12,"check": "ANY","duration": 80},
+    {"name": "冷透","text": "同一受霜掌目标对持有者累计造成 6 点生命损失时，自动生成 3 点护盾，持续 5 秒。只记录当前霜掌目标在该状态内实际扣掉的生命，每满 6 点结一次。状态到期时丢弃不足阈值的余量。","signal": "HURT","effect": "WARD","value": 3,"check": "GUARD","duration": 100,"step": 6}
+  ],
+  "yuanxian:jindan_zixiao_gauntlet": [
+    {"name": "雷骨","text": "持拳套时自身金抗增加 10 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.1,"check": "ANY","element": "metal"},
+    {"name": "回雷","text": "实际承受近战生命伤害时记一层，最多 3 层，持续 7 秒。","signal": "HURT","effect": "EXPOSURE","value": 0,"check": "MELEE","duration": 140,"layers": 3},
+    {"name": "回雷放电","text": "满 3 层清层，向最后一个有效攻击者放出 4 点金伤，以雷电形式表现。目标失效时清层并恢复 2 点灵力。攻击者需仍存活、同维度且保持敌对关系。派发的金伤使用原金抗减免。","signal": "HURT","effect": "BURST","value": 4,"check": "MELEE","element": "metal","layers": 3,"secondary": -2}
+  ],
+  "yuanxian:yuanying_xinghe_gauntlet": [
+    {"name": "星息","text": "持拳者的灵力上限增加 6%。","signal": "HOLD","effect": "QI_CAP","value": 0.06,"check": "ANY"},
+    {"name": "围压","text": "5 秒内每个不同的合法敌人首次确实伤害自己，记一层围压，最多 4 层。第一名符合条件的敌人开启固定 5 秒窗口；同一实体在该窗口反复击伤只占一层，窗口到期清除来源名单。","signal": "HURT","effect": "EXPOSURE","value": 0,"check": "GUARD","duration": 100,"layers": 4},
+    {"name": "分压","text": "围压满层后清除，产生 6 点持续 6 秒的护盾。护盾感到原攻击者的来袭时优先消耗自身额度。原名单内敌人的下一笔可吸收伤害优先用此盾。护盾随 6 秒期限独立消失。","signal": "HURT","effect": "WARD","value": 6,"check": "ANY","duration": 120,"layers": 4}
+  ],
+  "yuanxian:yuanying_jiuse_gauntlet": [
+    {"name": "换色护腕","text": "一次实际元素伤害后，对这种元素增加 12 个百分点抗性，持续 5 秒。由受击结算后的伤害属性生成，新的元素替换当前护腕元素并刷新期限。","signal": "HURT","effect": "RECOLLECT","value": 0.12,"check": "ELEMENT","duration": 100,"layers": 1},
+    {"name": "余彩","text": "护腕实际抵消掉的伤害按 1 点计 1 点余彩，最多 9 点，最后承伤后 8 秒清除。","signal": "HURT","effect": "EXPOSURE","value": 0,"check": "GUARD","duration": 160,"step": 9,"layers": 1},
+    {"name": "溢彩","text": "满 9 点后清除，获得 4 点自身护盾并使最近的一个敌人 3 秒内造成的非物理伤害降低 10%。从持有者 3 格内选最近的敌人。找不到敌人时照常获得自身护盾。","signal": "HURT","effect": "WARD","value": 4,"check": "GUARD","layers": 1,"range": 3,"secondary": 0.1}
+  ],
+  "yuanxian:yuanying_qingdi_gauntlet": [
+    {"name": "生枝","text": "自身生命低于 40% 时收到的治疗提高 18%。","signal": "HOLD","effect": "HEALING","value": 0.18,"check": "BELOW","threshold": 0.4},
+    {"name": "愈息","text": "真实治疗累计 4 点记一层愈息，最多三层，持续 10 秒。","signal": "HEAL","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 200,"step": 4,"layers": 3},
+    {"name": "枝护","text": "满 3 层时向 3 格内生命比例最低的受伤队友尝试结算 4 点治疗，实际结算后清空愈息。因该队友缺血不足而剩下的治疗量转为同一队友的护盾，上限 2 点，持续 4 秒。暂未找到队友时保留至层数到期。","signal": "HEAL","effect": "HEAL_TEAM","value": 4,"check": "ANY","duration": 200,"step": 12,"range": 3,"secondary": 2}
+  ],
+  "yuanxian:huashen_taixu_gauntlet": [
+    {"name": "虚身","text": "主手持拳时五行抗性各增加 6 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.06,"check": "ANY","element": "all"},
+    {"name": "重击拆账","text": "单击实际伤害超过最大生命 12% 时，把超出的 25% 拆到 2 秒后支付，最多延后最大生命的 10%。超过门槛的部分乘 0.25 后再取暂缓上限。先扣剩余生命伤害，换手后原暂缓额仍在 2 秒到期刻结清。","signal": "HURT","effect": "DELAY","value": 0.25,"check": "ANY","threshold": 0.12,"duration": 40,"layers": 1,"secondary": 0.1},
+    {"name": "回气","text": "持拳直接有效伤害累计 8 点记一层回气，最多 3 层，持续 8 秒。","signal": "HIT","effect": "EXPOSURE","value": 0,"check": "ANY","duration": 160,"step": 8,"layers": 3},
+    {"name": "偿账减免","text": "层数达到 3 后抵销最多 3 点剩余应付的延后伤害，随后清层。只从未扣的账中抵销，多笔并存时优先最先到期的一笔；无未付账时等待下一笔符合条件的暂缓伤害。","signal": "HIT","effect": "SETTLE","value": 3,"check": "ANY","threshold": 1,"layers": 3}
+  ],
+  "yuanxian:huashen_xuanji_gauntlet": [
+    {"name": "承压","text": "持拳时增加 12 个百分点击退抗性。","signal": "HOLD","effect": "KNOCKBACK","value": 0.12,"check": "ANY"},
+    {"name": "拳压","text": "有效物理伤害降低目标物理出伤 12%，持续 4 秒。","signal": "HIT","effect": "OUTGOING","value": 0.12,"check": "PHYSICAL","duration": 80},
+    {"name": "固势","text": "承受状态导致的真实生命损失每 6 点积 1 层，至多三层，持续 8 秒。只记持续负面状态本身实际扣去的生命，施加该状态的最初一击按其原伤害来源结算。","signal": "HURT","effect": "EXPOSURE","value": 0,"check": "GUARD","duration": 160,"step": 6,"layers": 3},
+    {"name": "护持","text": "到三层清层，自身获最大生命 6% 的护盾，至多 32 点。自身生命低于 40% 时给 3 格内一名受伤队友补 2 点护盾，均持续 5 秒。生命阈值在满层结算时读取，队友按生命比例从低到高选一人，队友盾不从自身额度扣除。","signal": "HURT","effect": "WARD","value": 0.06,"check": "GUARD","threshold": 32,"duration": 100,"layers": 3,"range": 3,"secondary": 2}
+  ],
+  "yuanxian:huashen_dari_gauntlet": [
+    {"name": "拳气入火","text": "直接物理伤害的 18% 转为火伤。","signal": "HOLD","effect": "CONVERT","value": 0.18,"check": "ANY","element": "fire"},
+    {"name": "炽骨","text": "持拳生命低于一半时火抗增加 14 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.14,"check": "BELOW","element": "fire","threshold": 0.5},
+    {"name": "热骨","text": "造成 4 点有效火伤加 1 层热骨，最多 4 层，维持 6 秒。热骨按同一目标记账，火伤的余数一并保留，到期或清层时归零。","signal": "HIT","effect": "EXPOSURE","value": 0,"check": "FIRE","element": "fire","duration": 120,"step": 4,"layers": 4},
+    {"name": "焚脉","text": "到 4 层时清层，对原目标及最多一个近邻各造成 4 点派生火伤并令受治量下降 20% 持续 4 秒。附带目标取原目标 2 格内最近的一名敌人；派生火伤也使用各自的火抗。","signal": "HIT","effect": "BURST","value": 4,"check": "ELEMENT","element": "fire","duration": 120,"step": 4,"layers": 4,"range": 2,"secondary": 0.2}
+  ],
+  "yuanxian:forged_pickaxe": [
+    {"name": "镐口稳固","text": "开采与工具等级匹配的石材时，实际矿物挖掘速度增加 5%。","signal": "MINE","effect": "MINING","value": 0.05,"check": "ROCK"},
+    {"name": "修整镐刃","text": "每开采 12 块不同位置的天然废岩，下一次天然矿石的正常磨损最多减 1 点，离手后清进度。只计当前连续作业实际拆下的废岩位置。取得抵扣后，下一笔成功的天然矿磨损有足够批次额度才结用；收工或离手时清空剩余进度。","signal": "HARVEST","effect": "DURABILITY","value": 1,"check": "ROCK","step": 12,"layers": 1}
+  ],
+  "yuanxian:qi_moqing_pickaxe": [
+    {"name": "贴壁稳身","text": "主手持镐、足底靠近可站立的平台边缘时，受水平击退降低 12%。立足格相邻一侧无可站实地才算边缘，生效时只把对应水平分量乘 0.88。","signal": "HOLD","effect": "IMPULSE","value": 0.12,"check": "GUARD"},
+    {"name": "向内接矿","text": "矿面下方 1 格无支撑时，原批掉落移至 1.5 格内靠操作者的实地。优先选择操作者一侧最近的可达实地，没有合格位置时按原落点生成，保持原物品与数量。","signal": "HARVEST","effect": "SAFE_DROP","value": 1.5,"check": "GUARD"}
+  ],
+  "yuanxian:qi_tingyu_pickaxe": [
+    {"name": "水下采岩","text": "水下挖掘速度惩罚恢复原惩罚量的一半，已有水下正常速度时维持该速度。先取干地与当前水下实际适用的挖速差，返还差额的一半。","signal": "MINE","effect": "WATER_MINING","value": 0.5,"check": "ANY"},
+    {"name": "随水浮矿","text": "天然矿的实物掉落位于水中，沿同一水柱检查向上 2 格。能直达水面时把原矿堆移到水面，中间被阻断或水面更高时保留原落点。","signal": "HARVEST","effect": "WATER_DROP","value": 2,"check": "ORE"}
+  ],
+  "yuanxian:qi_chixia_pickaxe": [
+    {"name": "镐头隔热","text": "主手持镐的火抗增加 6 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.06,"check": "ANY","element": "fire"},
+    {"name": "护住热矿","text": "预计落入熔岩的一批矿物优先在 1.5 格内最近的无液体实地点生成。只移会落入熔岩的实得物，承接面须无液体、有支撑且路径可达。范围内找不到合法面时保留原掉落规则。","signal": "HARVEST","effect": "SAFE_DROP","value": 1.5,"check": "FIRE_EDGE"}
+  ],
+  "yuanxian:zhuji_baiqing_lingyun_pickaxe": [
+    {"name": "整刃","text": "每正常采完 4 块不同位置的天然矿石获得一次抵 1 点耐久的整刃，最多存一次。抵扣从达到阈值后的下一笔成功磨损开始使用，产生额度的第四块仍按原值扣除。","signal": "HARVEST","effect": "DURABILITY","value": 1,"check": "ORE","step": 4,"layers": 1},
+    {"name": "明面识矿","text": "成功挖开石面后，已露出的可采矿石向操作者显示边线 4 秒。只读取此次打开且操作者可见的合法矿面，隔墙矿位不进入描边名单。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY","duration": 80}
+  ],
+  "yuanxian:zhuji_wuyao_yeque_pickaxe": [
+    {"name": "省耗灯具","text": "个人照明生效期间首块接续的同族矿物少扣 1 点耐久，每条连锁至多一次。读取续采成功时原提示是否还有效，并核对本批累计磨损额度。只允许第一次成功抵扣时使用。","signal": "HARVEST","effect": "DURABILITY","value": 1,"check": "ORE","duration": 120,"step": 1,"layers": 1},
+    {"name": "矿灯","text": "成功破坏天然矿石后，对该开采面的可见区域提供 6 秒的个人照明提示，半径 3 格。提示仅发给该矿的操作者，保持原世界光照值。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY","duration": 120}
+  ],
+  "yuanxian:jindan_jinwu_pickaxe": [
+    {"name": "耐热工作","text": "主手持镐时，处在生命低于最大值 30% 时，受到的火伤减少 8%。在应用现有火伤减免后，待扣火伤再乘 0.92。生命比例取该笔受击前的值。","signal": "HOLD","effect": "MITIGATION","value": 0.08,"check": "BELOW","element": "fire","threshold": 0.3},
+    {"name": "破碎分料","text": "该矿的会被烧毁的掉落在附近无障碍安全实地生成，最多偏移 2 格。逐堆确认原落点有烧毁风险，合格接料面超出范围时保留该堆原落点。","signal": "HARVEST","effect": "SAFE_DROP","value": 2,"check": "FIRE_EDGE"},
+    {"name": "托住酥层","text": "天然矿撤掉支撑后，紧贴上方的第一块砂砾延迟 16 刻再结算原下落。16 刻到期以当时的支撑重新验证。重获支撑时该块保留，其余砂砾按各自的支撑更新。","signal": "SPECIAL","effect": "CUSTOM","value": 16,"check": "ANY"}
+  ],
+  "yuanxian:jindan_taiyin_pickaxe": [
+    {"name": "减水阻","text": "持镐水下的挖掘惩罚减少 60%。当前水下挖速比同条件干地少多少，就把差额的 60% 加回。","signal": "MINE","effect": "WATER_MINING","value": 0.6,"check": "ANY"},
+    {"name": "积料浮出","text": "该块实际产物沿仍连着水源的水柱浮出到最近水面，最多 3 格。先确认水柱与水面仍连通、路径无阻，再移动原堆实物。范围外或路径中断时按原位置出料。","signal": "HARVEST","effect": "WATER_DROP","value": 3,"check": "ORE"},
+    {"name": "封住渗漏","text": "自然矿挖开后，首次直接流向破口的静水延迟 20 刻更新。延迟仅针对本次破口的首次直接入水更新，到期按当时水源与方块状态计算。","signal": "SPECIAL","effect": "CUSTOM","value": 20,"check": "ANY"}
+  ],
+  "yuanxian:jindan_zixiao_pickaxe": [
+    {"name": "矿脉顺接","text": "在触发连锁前，镐口对已经露出的对应矿物额外提高 8% 手动挖掘速度。","signal": "MINE","effect": "MINING","value": 0.08,"check": "ORE"},
+    {"name": "矿纹","text": "每成功破坏一个天然矿位置积 1 层，最多 6 层，同一队列结束时关闭。","signal": "HARVEST","effect": "EXPOSURE","value": 0,"check": "ORE","step": 6,"layers": 2},
+    {"name": "退一处磨损","text": "队列达到 6 层后抵销一格后续同队列的磨损，每条队列最多抵 2 格，可每 6 层清一次。一次满层清除这六层，产生下一个成功采矿格可用的抵扣。第二次抵扣成功后，当批继续采矿照常支付耐久。","signal": "HARVEST","effect": "DURABILITY","value": 1,"check": "ORE","step": 6,"layers": 2}
+  ],
+  "yuanxian:yuanying_xinghe_pickaxe": [
+    {"name": "深层稳料","text": "高度低于 0 的天然普通矿物，其掉落尽量聚到操作者侧合法实地。以被采矿块的高度为准，原掉落只在可达且合法的地面存在时才合堆移动。","signal": "HARVEST","effect": "SAFE_DROP","value": 2,"check": "ORE"},
+    {"name": "采掘回力","text": "同一自然连锁成功每 8 块累计一层，最多 2 层，队列结束即清。","signal": "HARVEST","effect": "EXPOSURE","value": 0,"check": "ORE","step": 8,"layers": 2},
+    {"name": "队尾整理","text": "每层抵销原队列队尾一格尚未结算的耐久损耗，额外抵销与其他节省效果合计最多 30%。只抵尚未扣费的后续队列位置。达到结算阈值后刚好收工时，未用层数直接清除。","signal": "HARVEST","effect": "DURABILITY","value": 1,"check": "ORE","step": 8,"layers": 2}
+  ],
+  "yuanxian:huashen_dari_pickaxe": [
+    {"name": "热面可达","text": "持镐时火抗增加 12 个百分点，同处熔岩边的实际矿石可自动移到实地。仅在原落点有熔岩风险而且能通到实地时移动原堆矿料。","signal": "HOLD","effect": "RESIST","value": 0.12,"check": "ANY","element": "fire"},
+    {"name": "同脉净选","text": "同族天然矿达到 10 块得一层，最多三层，队列结束清层。","signal": "HARVEST","effect": "EXPOSURE","value": 0,"check": "ORE","step": 10,"layers": 3},
+    {"name": "高产回护","text": "获得第三层时解锁本次队列的收尾抵扣，至多扣掉队尾尚未支付的 2 点磨损。","signal": "HARVEST","effect": "DURABILITY","value": 2,"check": "ORE","step": 30,"layers": 1},
+    {"name": "清除无用石屑","text": "每层能把相邻队列额外挖出的废岩按同类重新堆叠，矿石独立出料。只处理这次连锁已经取得的废岩，同类可叠加才并堆。粗矿走其原出料账。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:forged_axe": [
+    {"name": "稳木刃","text": "人工放置且已有普通木种规则的原木，单块速度增加 5%。以方块的实际放置记录和木种类别判断，符合条件时单次标准挖速乘 1.05。","signal": "MINE","effect": "MINING","value": 0.05,"check": "WOOD"},
+    {"name": "树脚集料","text": "同一根部一格内产生的两批实物木材合并为一个可拾取堆，同种且可堆叠时合并。比较真实掉落的物品身份和可堆叠组件，兼容才合并。超过堆叠上限的部分保留为另一堆。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:qi_moqing_axe": [
+    {"name": "轻松背木","text": "手持斧且背包内有本次实际砍得的原木时，地面移速增加 3%，持续至最后一块作业后 6 秒。读取本次采伐取得的原木是否仍在背包。转出全部本次原木或换下斧时立即失效。","signal": "HOLD","effect": "MOVE","value": 0.03,"check": "GUARD","duration": 120},
+    {"name": "靠根落料","text": "同棵树新掉原木尽量在根部 2 格内的合法实地归拢。从根部 2 格内找有支撑、无液体的最近可达实地。判定失败时用原掉落位置。","signal": "HARVEST","effect": "SAFE_DROP","value": 2,"check": "WOOD"}
+  ],
+  "yuanxian:qi_tingyu_axe": [
+    {"name": "湿木易削","text": "天然原木在浅水或被雨淋时，适用斧的原木采集速度增加 7%。","signal": "MINE","effect": "MINING","value": 0.07,"check": "WET"},
+    {"name": "打捞漂木","text": "该次实际原木沿有出口的水柱浮到水面，最多 3 格。至水面的水柱须连续可达。中间被堵或超过三格时保持原落点。","signal": "HARVEST","effect": "WATER_DROP","value": 3,"check": "WOOD"}
+  ],
+  "yuanxian:qi_chixia_axe": [
+    {"name": "护手防烫","text": "主手持斧火抗增加 6 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.06,"check": "ANY","element": "fire"},
+    {"name": "边枝干料","text": "正常砍下天然原木时，实际掉出的枯枝可折成一支等价木棍，连锁最多处理两份枯枝。从本次实际枯枝掉落中取至多两份，每生成一支木棍就扣去一份原枯枝。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_wuyao_yeque_axe": [
+    {"name": "下界木护手","text": "主手持斧在下界获得 8 个百分点火抗。","signal": "HOLD","effect": "RESIST","value": 0.08,"check": "NETHER","element": "fire"},
+    {"name": "菌根集材","text": "连锁实际砍下的菌柄由树根安全侧出料，距离根至多 2 格。从同根队列的正常掉落出料。安全侧承接不可用时，按原位置落下各堆菌柄。","signal": "HARVEST","effect": "SAFE_DROP","value": 2,"check": "WOOD"}
+  ],
+  "yuanxian:jindan_taiyin_axe": [
+    {"name": "雪地护手","text": "持斧时冷冻累积速度降低 20%。","signal": "TICK","effect": "FREEZE","value": 0.2,"check": "ANY"},
+    {"name": "木材脱冰","text": "实际掉落从可能滑飞的冰面移到 2 格内最近的非冰合法实地。","signal": "HARVEST","effect": "SAFE_DROP","value": 2,"check": "SNOW"},
+    {"name": "冻材保刃","text": "同棵树的首根天然冻木少扣 1 点耐久，每 10 秒至多一次。只有首根真实伐下且磨损额度允许时扣减。从抵扣成功时开始 10 秒冷却。","signal": "HARVEST","effect": "DURABILITY","value": 1,"check": "SNOW","cooldown": 200,"step": 1,"layers": 1}
+  ],
+  "yuanxian:forged_shovel": [
+    {"name": "松土省力","text": "泥土、砂和砾石的首格标准采集速度增加 5%。","signal": "MINE","effect": "MINING","value": 0.05,"check": "SOIL"},
+    {"name": "土料堆收","text": "同位置实际多份砂土掉落可合并落到身边实地，最多移动一格。把同类且可堆叠的实物移到最近有支撑的接料面。范围内找不到时按原落点交付。","signal": "HARVEST","effect": "SAFE_DROP","value": 1,"check": "SOIL"}
+  ],
+  "yuanxian:qi_moqing_shovel": [
+    {"name": "靠边稳步","text": "持铲并在现有土径上的地面移动速度增加 3%。","signal": "HOLD","effect": "MOVE","value": 0.03,"check": "TRAIL"},
+    {"name": "掉土收内","text": "坡边原掉落移到合法的道路一侧，最多 1.5 格，路径不可达时留原位置。路径和目标表面都复查，保留原泥土物品与堆叠数量。","signal": "HARVEST","effect": "SAFE_DROP","value": 1.5,"check": "TRAIL"}
+  ],
+  "yuanxian:qi_tingyu_shovel": [
+    {"name": "涉水铲土","text": "水下采砂、泥土或黏土时恢复一半额外的水下挖掘罚时。取当前水下有效挖速与同材料干地挖速的差额，再返还一半。","signal": "MINE","effect": "WATER_MINING","value": 0.5,"check": "SOIL"},
+    {"name": "水面落泥","text": "同列实采的泥砂若在浅水中掉落，沿原水列抬到不超过 2 格的水面。水面须可沿原水列直达，超出范围或有阻塞时保留原位置。","signal": "HARVEST","effect": "WATER_DROP","value": 2,"check": "SOIL"}
+  ],
+  "yuanxian:qi_chixia_shovel": [
+    {"name": "隔热铲柄","text": "持铲时增加 6 个百分点火抗。","signal": "HOLD","effect": "RESIST","value": 0.06,"check": "ANY","element": "fire"},
+    {"name": "暂缓落砂","text": "天然沙被挖松后，首块将下落的砂推迟 10 刻，届满正常坠落。仅对本次挖掘实际导致的第一块失支撑砂计时，到期用届时的方块状态复核支撑和下落。","signal": "SPECIAL","effect": "CUSTOM","value": 10,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_wuyao_yeque_shovel": [
+    {"name": "冷地稳步","text": "持铲在实雪地工作时，减缓 20% 冻结累积。","signal": "TICK","effect": "FREEZE","value": 0.2,"check": "SNOW"},
+    {"name": "雪堆出料","text": "天然薄雪原有掉落移至离当事人至多 2 格的现有路面，保持底块。使用实际可达的现有路面；无合格落点时薄雪掉落和底层都按原方块规则处理。","signal": "HARVEST","effect": "SAFE_DROP","value": 2,"check": "SNOW"}
+  ],
+  "yuanxian:jindan_jinwu_shovel": [
+    {"name": "灼地防护","text": "主手持铲火抗增加 10 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.1,"check": "ANY","element": "fire"},
+    {"name": "热砂处理","text": "同一自然砂区每 5 格实际挖掘记录一层，最多 3 层，连续 8 秒闲置清空。","signal": "SPECIAL","effect": "CUSTOM","value": 5,"check": "ANY","duration": 160,"layers": 3},
+    {"name": "有量才归并","text": "满层时清层，将这批实得沙集中到唯一合法善后点，抵 1 点后续磨损。抵扣只用于满层后仍未支付的磨损。若收工时没有后续挖掘，结束实物归并并释放该份抵扣。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:jindan_zixiao_shovel": [
+    {"name": "脉冲挖土","text": "在同一自然土层连续处理时，适合的土块挖速增加 8%。","signal": "MINE","effect": "MINING","value": 0.08,"check": "SOIL"},
+    {"name": "沟槽通畅","text": "连通两段实际有水的排水沟时记一层，最多 2 层，持续 15 秒。仅在两段水沟从断开转为实测连通时记一次，保持连通的每次刷新不再加层。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY","duration": 300,"layers": 2},
+    {"name": "余力","text": "每层只抵下一个实际的泥沙挖掘的首点磨损。已有耐久减免到达单次上限则保存层数。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:huashen_taixu_shovel": [
+    {"name": "连续土层","text": "同类天然废土无障碍相连时，当前工具的适用破坏速度增加 12%。","signal": "MINE","effect": "MINING","value": 0.12,"check": "SOIL"},
+    {"name": "土料存量","text": "同一次施工已有的实物掉落最多缓冲 12 份。待用土以实得份数计，超过 12 份的部分继续照原规则出料。","signal": "SPECIAL","effect": "CUSTOM","value": 12,"check": "ANY"},
+    {"name": "同土回填","text": "合法接收点是需要回填的天然坑沿时，可从真实余土里付料，最多每批回填 3 份。每处成功放置才扣一份对应土。候选突然被占时保留这一份，继续检查其他合法坑沿。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"},
+    {"name": "退余","text": "回填失败或结束，未用土按原存在方式还给操作者，禁止同一份土既放又掉。收工先按背包实际空余交付，再把无法交付的份额落地。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:huashen_dari_shovel": [
+    {"name": "热土轮作","text": "持铲且脚下为合法施工面时火抗增加 10 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.1,"check": "SOIL","element": "fire"},
+    {"name": "土方工作额","text": "连续实挖每 8 格天然土得一层，最多 4 层，离开工地 10 秒后清空。","signal": "SPECIAL","effect": "CUSTOM","value": 8,"check": "ANY","duration": 200,"layers": 4},
+    {"name": "换批卸料","text": "层数到 4 时以实际掉落聚合土方，按已有归库绑定转存一次。满层时清空工作层数，以仓库已接收的数量扣对应实物，其余退至工地落点。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "耗材回护","text": "转存成功最多抵 2 点原本会扣的磨损，余量无法入库时照常在作业处生成。先读取真实入库回执，再抵尚未扣除的磨损。无实物入库的批次按原磨损。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY"}
+  ],
+  "yuanxian:qi_moqing_hoe": [
+    {"name": "直田轻走","text": "主手持锄在本人有权耕作的已铺田埂上，地面移速增加 3%。","signal": "HOLD","effect": "MOVE","value": 0.03,"check": "TRAIL"},
+    {"name": "行末收种","text": "同一畦的最后一株成熟作物正常采下时，优先把实得的 1 份种材合并入副手已有的同种堆叠。实得种材、同种副手堆和空余位置都满足时才移动该一份，其余保持原掉落。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:qi_chixia_hoe": [
+    {"name": "火边作业","text": "持锄火抗增加 6 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.06,"check": "ANY","element": "fire"},
+    {"name": "保住熟料","text": "成熟作物实得的一批掉落如果会落进熔岩，可移至 1.5 格内合法实地。转移条件以实际掉落位置和可达的最近合法面为准。每项作物类别和原实收量保持不变。","signal": "HARVEST","effect": "SAFE_DROP","value": 1.5,"check": "FIRE_EDGE"}
+  ],
+  "yuanxian:jindan_jinwu_hoe": [
+    {"name": "耐热作业","text": "主手持锄火抗增加 10 个百分点。","signal": "HOLD","effect": "RESIST","value": 0.1,"check": "ANY","element": "fire"},
+    {"name": "护住熟果","text": "赤炉藤实际产物 2 秒内在合法实地点生成，避免立即烧掉。实物在生成后 2 秒维持可拾取，保护只涉及该次已取得的赤炉藤产物。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 40},
+    {"name": "副手批种","text": "合格种植行连续编入最多 3 株，按每块实扣一份赤炉藤和一格磨损。以副手真实库存和连续合法土位为限，每株实际落地成功后扣 1 份赤炉藤和 1 点耐久。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"}
+  ],
+  "yuanxian:jindan_taiyin_hoe": [
+    {"name": "回收水边收成","text": "成熟收获的物品沿可达水边回到 2 格内最近的合法接料点。只修改实得产物的位置，超过 2 格或没有可达岸边时留原落点。","signal": "HARVEST","effect": "SAFE_DROP","value": 2,"check": "WATER"},
+    {"name": "湿地续耕","text": "已真实湿润的耕地保持该水分效果至少额外 30 刻。失去最后一个有效水源后计算 30 刻续湿，到期重新查询水源。","signal": "SPECIAL","effect": "CUSTOM","value": 30,"check": "ANY"},
+    {"name": "护住阴湿","text": "原水源旁的幼苗可获 5 秒保湿，原生规则仍决定触发长一阶段。保湿只保留水分条件。幼苗仍须满足真实土壤、光照和原生阶段更新。","signal": "SPECIAL","effect": "CUSTOM","value": 100,"check": "ANY"}
+  ],
+  "yuanxian:azure_cloud_flying_sword": [
+    {"name": "巡航导流","text": "稳定巡航时，每次账期费用乘 0.88，加上上期不足 1 点的费用。按合计向下取整实扣，未扣的余数结转下一期。","signal": "SPECIAL","effect": "CUSTOM","value": 0.12,"check": "ANY"},
+    {"name": "浮光","text": "每完成一个真实付费的巡航账期积一层浮光，最多 3 层，安全落地或离手清空。账期实扣高于 0 时才能加层；每个账期至多积一层。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"},
+    {"name": "护体","text": "飞行中受到合格投射伤害时自动清浮光，按每层抵 0.8 点生命伤害。以原减免后的候选投射伤害为基数，以实际待扣量为上限，处理后清空这次使用的浮光。","signal": "SPECIAL","effect": "CUSTOM","value": 0.8,"check": "ANY"}
+  ],
+  "yuanxian:rideable_flying_sword": [
+    {"name": "巡航保底","text": "开始低灵力状态后，原耗灵每 20 刻最多扣 1，仍按原流程寻找落点。仍按剩余灵力实扣，耗尽时继续按飞剑原有缓降和寻找落点机制处理。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "临地防护","text": "在实际落地回收后，若曾因缺灵缓降，获得持续 3 秒的 2 点护盾，每 20 秒一次。由实际落地并回收的回执确认生成，20 秒冷却从这次生成起算。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 60,"cooldown": 400}
+  ],
+  "yuanxian:zhenyue_ruler": [
+    {"name": "稳住区域","text": "已有立尺场中合法盟友获得 10 个百分点击退抗性。区域有效时逐次读取范围与敌我关系，出圈时去掉这项抗性。","signal": "SPECIAL","effect": "CUSTOM","value": 0.1,"check": "ANY"},
+    {"name": "压阵","text": "原镇岳区域内的敌人受到的护盾恢复量降低 12%。有效期间新到账的恢复盾值乘 0.88，先前已有盾值保留。","signal": "SPECIAL","effect": "CUSTOM","value": 0.12,"check": "ANY"},
+    {"name": "镇压所得","text": "原有周期震击成功压低了一名敌人的移动能力时，为尺主保有 2 点护盾，每次立尺至多结一次。该次立尺只在首次有敌人受到有效减速时发盾。场地关闭后，这次发盾资格结束。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 80}
+  ],
+  "yuanxian:zhaoshui_mirror": [
+    {"name": "镜面余护","text": "原照水镜截弹成功后，3 秒内对该投射物的伤害属性增加 10 个百分点抗性。取已成功拦截的那枚投射物的原伤害属性，换成另一种属性时覆盖当前镜面余护。","signal": "SPECIAL","effect": "CUSTOM","value": 0.1,"check": "ANY","duration": 60},
+    {"name": "水光顺照","text": "原反制水光伤及敌人时，降低其水抗 6 个百分点，持续 4 秒。水光实际扣血后施加，只影响之后的水伤结算。","signal": "SPECIAL","effect": "CUSTOM","value": -0.06,"check": "ANY","duration": 80}
+  ],
+  "yuanxian:chiyu_gourd": [
+    {"name": "余热隔离","text": "葫芦中实际存有余焰且持有时，火抗增加 8 个百分点。库存读物品实际账本，最后一发放出后立即结束常驻火抗。","signal": "SPECIAL","effect": "CUSTOM","value": 0.08,"check": "ANY"},
+    {"name": "容器护体","text": "由原规则放出库存最后一发时，瓶中余热转成 2 点火伤护盾，持续 4 秒。同一发释放必须已经确认、真实库存降到零，才给持有者生成护盾。此盾只从火伤中扣额度。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","element": "fire","duration": 80}
+  ],
+  "yuanxian:fire_capture_bottle": [
+    {"name": "实际持火保护","text": "身上有来源明确的火种且正持可用收火瓶时，火抗增加 6 个百分点。","signal": "SPECIAL","effect": "CUSTOM","value": 0.06,"check": "ANY"},
+    {"name": "瓶外余火","text": "合法收火并消耗对应容器后，消去持有者最多 20 刻的既有燃烧时间。以原收火提交成功、容器扣除和火种实际入账为准。燃烧已少于 20 刻时清到零。","signal": "SPECIAL","effect": "CUSTOM","value": 20,"check": "ANY"}
+  ],
+  "yuanxian:forging_hammer": [
+    {"name": "锤面稳固","text": "工件成形进度低于 20% 时，把该笔有效成形考虑的低温工艺扣分乘 0.85。按敲击前的实际进度与温度判定。","signal": "SPECIAL","effect": "CUSTOM","value": 0.15,"check": "ANY","threshold": 0.2},
+    {"name": "初段成形返本","text": "前五分之一若一锤因工件不足成形温度而失败，工件照常冷却，锤头不额外耗一次有效磨损。只处理工件确因低温没有产生有效成形的那次敲击。温度变化继续走锻造原流程。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY","threshold": 0.2}
+  ],
+  "yuanxian:xuantie_forging_hammer": [
+    {"name": "低温稳锤","text": "达到最低温且低于半理想温度的有效工序，工艺损失减半。工件最低成形温度和理想温度从当期锻造工序读取，按实际敲击前温度比较。","signal": "SPECIAL","effect": "CUSTOM","value": 0.5,"check": "ANY","threshold": 0.5},
+    {"name": "余材磨损","text": "同一件工件的连续成功成形累计四次时，下一笔正常磨损抵 1 点，每件最多两次。连续成功四次后获得一个抵扣额度，下一次支付成功时使用。工件完结时清除剩余额度。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY","step": 4,"layers": 2}
+  ],
+  "yuanxian:chitong_forging_hammer": [
+    {"name": "余热回传","text": "工件高于理想温度时，成功成形的单次原耗热最多减 10 点。以敲击前温度判断。只从该笔原本应扣的热量里扣减，上限为 10 点。","signal": "SPECIAL","effect": "CUSTOM","value": 10,"check": "ANY"},
+    {"name": "持续保温","text": "实际减少的耗热累计 30 点记一层，最多两层，同一炉内有效。只有有效成形实际省下来的热量入账，完整的 30 点转层，余数留给同一炉的下一次有效成形。","signal": "SPECIAL","effect": "CUSTOM","value": 30,"check": "ANY","layers": 2},
+    {"name": "封炉保温","text": "满层后清层，刚敲过的工件暖区热度原位再保持 20 刻。取出或替换工件时结束。","signal": "SPECIAL","effect": "CUSTOM","value": 20,"check": "ANY"}
+  ],
+  "yuanxian:netherite_forging_hammer": [
+    {"name": "稳住末段","text": "敲击前工件的成形进度已达到 80% 时，该次低温工艺扣分乘 0.8。","signal": "SPECIAL","effect": "CUSTOM","value": 0.2,"check": "ANY","threshold": 0.8},
+    {"name": "打磨余量","text": "实际超过阶段成形上限的部分可留至多 15 点。","signal": "SPECIAL","effect": "CUSTOM","value": 15,"check": "ANY"},
+    {"name": "末锤修边","text": "成形阶段完成时，该工件仅结一次的余量补进工艺记录，炉次退出后不再重复提交。实际完工时先验证仍是这件工件，把剩余成形量折成至多 15 点后入账，随工件完工清掉临时量。","signal": "SPECIAL","effect": "CUSTOM","value": 15,"check": "ANY"}
+  ],
+  "yuanxian:huashen_xuanji_sword": [
+    {"name": "定神","text": "受有期限的负面状态时持续时间乘 0.78。在负面状态成功施加的时点对其期限乘 0.78，按整数刻向下取整，仍至少 1 刻。","signal": "SPECIAL","effect": "CUSTOM","value": 0.22,"check": "ANY"},
+    {"name": "守元","text": "由合法敌人或环境施加的一项负面状态实际被解除或自然结束，积 1 层，最多 3 层，持续 8 秒。同一状态实例只在结束时记一次，续期时保留该实例身份。换手按持有类规则处理。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY","duration": 160},
+    {"name": "护元","text": "守元到 3 层时自动生成 6 点护盾，随后清层，护盾持续 6 秒。","signal": "SPECIAL","effect": "CUSTOM","value": 6,"check": "ANY","duration": 120},
+    {"name": "破除压制","text": "护盾在第一个明确的抽灵或减速来源下，额外消去该来源余下的至多 2 秒，单次护盾执行一次。只缩短该来源实际剩余的有效时间，一次用完即结束该盾的附加结算。","signal": "SPECIAL","effect": "CUSTOM","value": 40,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_wuyao_yeque_spear": [
+    {"name": "夜幕抵抗","text": "持枪时，被施加的第一种减速类状态幅度减少 25%，每 9 秒至多一次。只缩减这次施加的减速幅度，持续时间照旧，以这次触发开始 9 秒冷却。","signal": "SPECIAL","effect": "CUSTOM","value": 0.25,"check": "ANY","cooldown": 180},
+    {"name": "迟缓反泄","text": "夜幕抵抗实际削弱一笔减速后，若来源是当前有效的敌人，向其施加固定 10% 移速减益 2 秒。","signal": "SPECIAL","effect": "CUSTOM","value": -0.1,"check": "ANY","duration": 40}
+  ],
+  "yuanxian:primordial_companion_sword": [
+    {"name": "认主","text": "服务器校验剑上的主人标记、唯一剑标记与玩家天命记录，三者一致时才开放本剑效果。使用形态取当前境界和已解锁剑形中的较低者。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "不损耗耐久","text": "物品带有不可破坏组件。正常攻击与追剑斩均无耐久支付。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "形态增伤","text": "从炼气到化神，直接剑伤增幅为 8%／12%／16%／20%／25%。只对本剑已确认归属的直接近战与追剑斩伤害计算。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "追剑斩","text": "首次施放须找到形态射程内已加载的地面，投影生成且实扣灵力后启动冷却。40 刻内可再次施放追击。炼气至化神的耗灵依次为 10／18／34／48／72 点，射程为 5／7／9／11／14 格，冷却为 200／280／400／520／680 刻，最多命中 1／2／3／3／4 名敌人。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"}
+  ],
+  "yuanxian:huashen_taixu_pickaxe": [
+    {"name": "深矿减耗","text": "同次连锁按成功采出的连续位置计数。头四格照常付费，之后每四格至多抵扣 1 点耐久，并计入当批总减免额度。","signal": "HARVEST","effect": "DURABILITY","value": 1,"check": "ORE","step": 4,"layers": 128},
+    {"name": "满仓缓冲","text": "绑定库装不下本批矿料时，把实际拒收的矿料存入待领取栏，最多 8 份，保留原种类与数量。超出 8 份的掉落继续按原路径出料。","signal": "SPECIAL","effect": "CUSTOM","value": 8,"check": "ANY"},
+    {"name": "复通归库","text": "库恢复可用空间后再次提交待领实物。实际接收多少份，待领栏就扣除多少份，其余物料继续保留。","signal": "SPECIAL","effect": "CUSTOM","value": 8,"check": "ANY"},
+    {"name": "收工退料","text": "切换工具、工具损坏或队列结束时，将待领实物转入背包，按实际接收量扣除。其余份数在收工位置掉落一次，并清空待领栏。","signal": "SPECIAL","effect": "CUSTOM","value": 8,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_yuheng_yizhuang_pickaxe": [
+    {"name": "清掉石屑","text": "同一次连锁里的废石与粗矿分开堆在合法落点，各保留原物品。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "定仓","text": "归库将本次最后一批真实矿石提交到已绑定仓库时，副产废岩保留在操作者一侧。以仓库实际接收数从粗矿账扣除，剩余粗矿按原途径进背包或落地，废岩不占用这次粗矿入库量。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_jiuse_axe": [
+    {"name": "工地缓冲","text": "本地归仓失败的最多 6 份原木由本次队列暂存，最后按背包再按世界掉落退回。暂存满六份后另有原木按原落点出料。收工按背包实收数及实际落地数清掉余账。","signal": "SPECIAL","effect": "CUSTOM","value": 6,"check": "ANY"},
+    {"name": "保松散木件","text": "非容器原木部件被合法拆除时保留其品种和原版开合属性允许保存的部分。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "同件集中","text": "一次拆建批里的同款木件自动合并，实物都走现有拾取或归库。可堆叠才合并。先按绑定仓实际接收量记账，未接收的库存依缓冲处理。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_baiqing_lingyun_hoe": [
+    {"name": "辨认幼根","text": "持锄可查看未成熟灵植当前阶段和相邻能栽种的实际土块。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "托苗移栽","text": "只把原株迁入紧邻的合格空位，保有原阶段，两位置同一事务校验，移栽不掉收成。在一次原子操作内复查原株阶段和目标为空。任一条件失效时保留原株，成功才清掉原位。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_yuheng_yizhuang_hoe": [
+    {"name": "看成熟批量","text": "持锄时仅显示当前朝向 3 格内已成熟且合法可采的同一畦。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"},
+    {"name": "翻地手感","text": "连续翻耕 4 个真实空地可抵下一格符合条件耕地的 1 点磨损，每轮最多抵一次。实记不同成功耕作位；前四格照常磨损。第五格成功且符合耐久额度时才扣抵扣资格，下一轮重新累计。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY","step": 4}
+  ],
+  "yuanxian:zhuji_wuyao_yeque_hoe": [
+    {"name": "暗畦根记","text": "持锄时显示低光且仍具真实生长资格的幼苗。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "回收种材","text": "成熟灵植若原有掉落含真实种材，则保留一份到约定落点，种材与商品分开留在实际物品账。保留量取本次原掉落中实际可繁殖部分，至多一份。可达接料位失效则改回原掉落。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:jindan_zixiao_hoe": [
+    {"name": "湿行可见","text": "按真实湿润地表识别同方向至多四块可再耕实地。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY"},
+    {"name": "耕作实量","text": "合法完成的播种与翻耕累计 6 块记一层，最多两层，过期 15 秒。","signal": "SPECIAL","effect": "CUSTOM","value": 6,"check": "ANY","duration": 300,"layers": 2},
+    {"name": "抵磨损","text": "每层只能抵随后一格实际可耕土的 1 点磨损，种材扣除照常。格子实际完成、磨损存在且未超过本批总减免时消费该层。种材和成功回执按原规则处理。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_xinghe_hoe": [
+    {"name": "识别错层","text": "持锄能看见同一方向附近至多两级、真实可用的耕地。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY"},
+    {"name": "实耕进度","text": "一段连续合格耕地累积 4 格可记层一次，最多 2 层。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY","step": 4,"layers": 2},
+    {"name": "划清实种量","text": "每层支持一个额外合法位的同批种植，合计至多 3 株，按各格实际支付种材和磨损。空位按前方相连梯田检查，额外种植成功的那一格才消费一层。队列实际成功几格就扣几份种材与对应磨损。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_qingdi_hoe": [
+    {"name": "护住活根","text": "成熟灵植实收后保留原版允许继续存在的植株状态。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "繁殖材料","text": "本次实得的繁殖料可优先保留，最多 2 份，存至同次采收结算。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY"},
+    {"name": "空位副种","text": "每份预留材料只可在一个合法相邻空位种下一株，失败按实物返回。以空位和实际种材同时可用为条件，一处成功落苗只扣一份，其余实物还回原收获批次。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:huashen_dari_hoe": [
+    {"name": "成片见熟","text": "显示当前会进入批次的同品种成熟段落，最长 5 格。","signal": "SPECIAL","effect": "CUSTOM","value": 5,"check": "ANY"},
+    {"name": "批采","text": "同段作物各走一次真实采收和耐久，受到阻塞时停。队列按同种成熟段逐格复查权限和成熟状态；成功采到一株扣 1 点磨损。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "种实预留","text": "每 3 株实际成功可优先留一份本批已有种材，至多两份。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY","layers": 2},
+    {"name": "先种后交","text": "需要种回的合法空位消耗所留种材，剩下实得商品走现有归库一次，满时落地。种成一株扣一份本批实际预留的材料，未用种材归还本批。商品以接收回执扣量，拒收或满仓的部分在作业处落下。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"}
+  ],
+  "yuanxian:huashen_xuanji_hoe": [
+    {"name": "护田","text": "主手持有者在实际低于 0.75 格的落差走过其有权操作的幼苗时，可维持耕地原形。落差以实际落地前后的高度计算，达阈值时仍由原版耕地规则处理。","signal": "SPECIAL","effect": "CUSTOM","value": 0.75,"check": "ANY"},
+    {"name": "成田账","text": "连续成熟的同种作物每 6 株记一层，最多三层，持续 10 秒。","signal": "SPECIAL","effect": "CUSTOM","value": 6,"check": "ANY","duration": 200,"layers": 3},
+    {"name": "护种","text": "每层保留实际掉落中一份可再播的种材到本人背包或实地，不增加产物。每个生效层在实得种材中划出一份，背包收不下就原地落下，未形成种材时没有这份出料。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "过水稳苗","text": "紧邻正常水源的一格幼苗有 4 秒保湿保护，仍需土壤可用。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY","duration": 80}
+  ],
+  "yuanxian:huashen_xuanji_pickaxe": [
+    {"name": "支撑可视","text": "可见的铁轨、火把、红石组件的唯一支撑块会向操作者显示。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "保护承重","text": "工具默认在实际承重处暂缓完成破坏，已有拆除权限且潜行可明确拆掉。在原支撑将移除时确认承重仍有效；重新提交动作时同时复查潜行状态、当前位置以及移除权限。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "工程余力","text": "每 12 块成功挖出且无结构承重的废岩得一层，最多两层，保留 20 秒。","signal": "SPECIAL","effect": "CUSTOM","value": 12,"check": "ANY","duration": 400,"layers": 2},
+    {"name": "支撑退料","text": "每层能把下一处已造好的非容器构件原掉落归拢并抵 1 点磨损。实际回收到合法构件且本批额度够时才抵耐久，份数由原掉落决定，失败保留这一层。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:huashen_xuanji_axe": [
+    {"name": "木构保护","text": "玩家放置的木梁和个人木料记录由原权限保持独立归属。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "承重提示","text": "当木梁实际支撑其他方块时，首次尝试移除显示紧邻负载，潜行且有权可拆。再次提交拆除时复查负载、潜行和权限。通过后由原结构规则处理随之失支撑的方块。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "余料分类","text": "同一合法队列每回收 6 个非功能木件记一层，最多三层。","signal": "SPECIAL","effect": "CUSTOM","value": 6,"check": "ANY","layers": 3},
+    {"name": "维修料归整","text": "满层后只在游戏存在回收等价规则的木件中归拢实物，每层抵一次轻磨损，实际扣费不得低于原值的 70%。用同批额度分拣真实木件。有几层、几项合规且尚待付的磨损，就按上限抵消几项。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:qi_tingyu_hoe": [
+    {"name": "湿畦识别","text": "持锄时已靠自然水源湿润的合法耕地高亮。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "土壤留水","text": "已有实际水源的作物土在水移出后，缓期 60 刻再做失湿判断，逾期恢复原更新。计时从最后一个有效水源移出时开始。60 刻后按届时水源状态决策。","signal": "SPECIAL","effect": "CUSTOM","value": 60,"check": "ANY"}
+  ],
+  "yuanxian:huashen_taixu_hoe": [
+    {"name": "阶田续湿","text": "合法梯田已经湿润的地块在原水源消失时延后 5 秒失湿。","signal": "SPECIAL","effect": "CUSTOM","value": 100,"check": "ANY"},
+    {"name": "苗期检查","text": "当前不同高度的连续出苗达到 4 株记一层，最多 3 层。按连续作业内已确认出苗的独立位置计算，达到一档后才加层。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY","layers": 3},
+    {"name": "失苗补种","text": "每层只允许为一株确已失去的合法位置尝试从背包取原种补种。补种必须满足原株确已失去、空位合法以及背包存在对应种材。成功补种才同时扣料和消费对应层数。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "清点","text": "5 秒无可补位置就停止，原种可用量不足时保留权威作物状态。从最后一次有效补种或最后一次检查仍有可补位置起算。到期清除剩余层数，只保留已经成功变更的作物。","signal": "SPECIAL","effect": "CUSTOM","value": 100,"check": "ANY"}
+  ],
+  "yuanxian:forged_hoe": [
+    {"name": "看湿土","text": "持锄观察已润湿耕地时显示原版水覆盖的实地边界。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "种实分开","text": "成熟采收的种材和果实分别从同一批落点归拢，便于保留种材。按原作物掉落分别归拢能繁殖的种材与其他商品，保持每类原实收份数。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:array_terminal": [
+    {"name": "显示可用量","text": "绑定阵体时只读取玩家权限范围内的已加载结构和库存。未加载或无查阅权限处标为待核实，当前缺量只用可核实部分。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "更新阻塞","text": "提交一次实物配料后，同源刷新最靠前且仍阻塞的缺件及其依赖，界面显示实际待补数量。实际入料成功后按现有依赖顺序重新计算，展示第一个还缺件的节点及真实数量。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"}
+  ],
+  "yuanxian:demon_lure_pearl": [
+    {"name": "安全出生面","text": "实例先在原合法搜寻范围找离公共道路至少 2 格且真实有支撑的位置。以原召引位置搜寻范围与道路标记为准，再查地面支撑、空间和出生权限；从符合条件的地点按原顺序尝试。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY"},
+    {"name": "成形确认","text": "珠子只在实体确认生成后按原消耗扣除，特殊遭遇的冷却从真实成功时间起算。仅实际确认实体生成才完成用量和冷却事务，无法生成时保留该珠与当前冷却。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_baiqing_lingyun_axe": [
+    {"name": "留主干","text": "连续砍大型树时，副手空、实际起点在根部以上一格的枝杈可只处理所连的至多 5 个上部枝块。从实际起点沿同一支叉入队，只处理可以确认归属的上部枝材。起点不符合时沿用原采伐入口。","signal": "SPECIAL","effect": "CUSTOM","value": 5,"check": "ANY"},
+    {"name": "护苗叶","text": "作业结束后现有苗旁最多两片原本会腐败的自然叶子延迟 6 秒再检查枯萎。只延后原本无支撑叶子的枯萎检查，到期以当时的叶距和树干决定结果。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY","duration": 120}
+  ],
+  "yuanxian:zhuji_yuheng_yizhuang_axe": [
+    {"name": "完整拆料","text": "可回收的木质门、活板门和半砖保留自身对应的原掉落身份。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "四面全纹","text": "去皮原木旁副手有同种板材时，可用一块板材支付原位全纹转换，保留原轴向。先验证原格可转换，实际替换成功才扣板材和正常磨损，未成功则保留板材和原朝向。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:jindan_jinwu_axe": [
+    {"name": "干冠","text": "已失去自然叶距支撑的叶簇可提前标记给伐木者，标记范围为树根 4 格内。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY"},
+    {"name": "枯枝","text": "每砍下 4 块同树天然原木，记录一份作业余量，最多 3 份。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY","layers": 3},
+    {"name": "落叶","text": "树干最后一块结束时每份余量让最多两块失去支撑的自然叶执行原版枯萎，原叶只掉一次。可更新的叶片须仍在树根 4 格内且已失支撑。超出额度保留现有枯萎检查时机。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY"}
+  ],
+  "yuanxian:jindan_zixiao_axe": [
+    {"name": "粗干稳定","text": "四根同根的天然巨型树干在原队列里显示实际待伐数量。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY"},
+    {"name": "粗根记录","text": "同层同根每成功取下一角记一层，最多四层。按四个实在位置去重，退出这一层时清空层数。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY"},
+    {"name": "四角齐料","text": "一层以上时，本层末角结束每层对应一份实得原木参与一次集中落料。满四层首次抵一格磨损。未凑齐四角只有实际采到的份数参与集中出料，耐久照队列正常执行。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_xinghe_axe": [
+    {"name": "高处持斧","text": "在同棵树的高枝上持斧，来自该树掉落木料与碰撞之外的环境击退减少 10%。","signal": "SPECIAL","effect": "CUSTOM","value": 0.1,"check": "ANY","threshold": 4},
+    {"name": "落材","text": "相对根部高出 4 格以上的实际产物沿可通的同一树干落至根部侧，最多下移 8 格。树干路径受遮挡或所需下移超出 8 格的实物保留原落点。","signal": "SPECIAL","effect": "CUSTOM","value": 8,"check": "ANY","threshold": 4},
+    {"name": "干枝余力","text": "该批高枝实得原木足 6 根时减少队列尾部 1 格磨损，每队列一次。六根以成功获得的原木数计，从足额后仍未支付的队尾磨损里抵扣。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY","step": 6}
+  ],
+  "yuanxian:yuanying_qingdi_axe": [
+    {"name": "留苗","text": "同棵树根部周围仍存的真实幼苗不受本次采伐队列影响。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "检种","text": "从本次树的正常掉落中提取至多一株可种小苗，原有空根位可用时种回。取本树实得的同种幼苗。先验证根位、幼苗及操作权限，位置真正种成才从本批掉落扣苗。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "护根","text": "根位被安置后，旁边一格已失去支撑的枯叶才走原版重新衰退。只复查新根旁 1 格已无自然支撑的叶。若未能安置幼苗，原枯萎流程继续。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:huashen_taixu_axe": [
+    {"name": "相邻树隔开","text": "树搜索按实际根簇归属截断，冠和另一棵树相连时仍分开认根。逐块按根簇验证队列成员，分不出归属的交回原单块规则。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "分冠","text": "成功处理同根每 8 个天然木块记一层，最多 3 层。","signal": "SPECIAL","effect": "CUSTOM","value": 8,"check": "ANY","layers": 3},
+    {"name": "落地分堆","text": "按层数从已有掉落中建立至多三处合法归拢点，每个实物只分发一次。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"},
+    {"name": "树形收工","text": "基础树干全处理成功时可返还最多 2 点已支付耐久，按本组实际磨损封顶。返还只以这批确实支付的磨损为基数，并计入当批减耗上限。工具已经损坏或树干未全部处理时结束结算。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY"}
+  ],
+  "yuanxian:huashen_dari_axe": [
+    {"name": "高冠有序","text": "同根巨树产出先落至采伐去向可达的根边。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY"},
+    {"name": "巨干实收","text": "每有 8 根实际入账的原木记录一层，最多 4 层。","signal": "SPECIAL","effect": "CUSTOM","value": 8,"check": "ANY","layers": 4},
+    {"name": "树冠疏落","text": "每层让三片已失去支撑的实际叶片执行原版枯萎。以结算时原版支撑关系为准，层数最多允许 12 片真实叶执行枯萎。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"},
+    {"name": "分出繁殖料","text": "从枯萎实际落下的同种苗中留出一株，不另造苗，同次余料接原归库。只从实际落出且与原树同种的苗里预留一株。结尾把剩余叶材、木料交给一次原归库。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_jiuse_pickaxe": [
+    {"name": "辨明构件","text": "能重新安装的非容器石质装饰块，符合工具资格时保有原部件身份。回收读取该构件可由原掉落保留的品种和属性。含库存容器走原交付流程。","signal": "SPECIAL","effect": "CUSTOM","value": 0,"check": "ANY"},
+    {"name": "拆建记录","text": "每成功回收四块有个人放置记录的装饰块记一层，最多两层，过期 20 秒。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY","duration": 400,"layers": 2},
+    {"name": "分批收回","text": "每层为下一批实际产出提供一次堆叠归拢，首个有空间的合法落点承接本批已回收物。确有同类产出归拢成功后才扣一层。无合法落点时留原掉落，未用层仍按 20 秒计时。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_qingdi_pickaxe": [
+    {"name": "护住苔面","text": "矿口邻接已有自然苔藓时，其掉落随原矿移到同层可站表面。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "保根","text": "本次开矿使紧邻矿面的原生苔藓失去支撑时，最多处理其中一块。在可达的相邻位置内寻找能重新附着的空位。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "生面恢复","text": "矿口的核心方块正常取出，移出的苔藓逐块复核权限，安放失败则掉落对应原物。先复核原块还在和目的位置可放，成功后完成迁移。候选被占或不许放置时改走一次原苔藓掉落。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_baiqing_lingyun_shovel": [
+    {"name": "地表稳住","text": "走在自己刚做但已有实际记账的土径上，地面移速增加 4%，离开即结束。","signal": "SPECIAL","effect": "CUSTOM","value": 0.04,"check": "ANY","duration": 200},
+    {"name": "分土备用","text": "每开挖 6 格天然同类土，下一份已有同种掉落可归拢到不同实地接料位。只用已经成功采出的真实土块计数。该份物料归入可达接料位后用完额度，原挖掘和耐久仍按批结算。","signal": "SPECIAL","effect": "CUSTOM","value": 6,"check": "ANY"}
+  ],
+  "yuanxian:zhuji_yuheng_yizhuang_shovel": [
+    {"name": "辨认垫层","text": "铁轨或土径旁的不同物料底层会提示实物种类。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "扣料垫修","text": "合法挖除的旧砾石保留原掉落，如有副手圆石可实扣 1 份放进原格，按实际放置扣磨损。挖与放分别读取成功回执。旧砾石已挖而回填被拒时，保留砾石的原出料和副手圆石。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:jindan_taiyin_shovel": [
+    {"name": "冻土稳走","text": "持铲时在自然冰边的水平滑动惯性降低 15%。","signal": "SPECIAL","effect": "CUSTOM","value": 0.15,"check": "ANY"},
+    {"name": "化开冻堆","text": "天然雪或冰周围掉落冷料时，保持可拾取状态 3 秒，避免沿坡滑走。防滑期间保留实物的正常拾取资格。期限届满恢复物品实体通常的运动。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY","duration": 60},
+    {"name": "冷条处理","text": "每实际挖完五格自然雪层，可在一次收运时把相同物品堆在雪线外第一格。只归并本批同类雪料，雪线外第一格须可达且能承接实物。","signal": "SPECIAL","effect": "CUSTOM","value": 5,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_xinghe_shovel": [
+    {"name": "成路后续","text": "成功铺成的连续道路最多 6 格按当前表面提示走向。","signal": "SPECIAL","effect": "CUSTOM","value": 6,"check": "ANY"},
+    {"name": "代收土方","text": "同一路段的同种泥沙实物可集中在工位边合格堆料点，搬运距离至多 4 格。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY"},
+    {"name": "路尾收清","text": "路段结束，按原背包剩余容量入包，满时回实地掉落，所有产出只记一次。按收工时实际可堆叠的空位分配背包，剩余份数只在实地生成一次。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_jiuse_shovel": [
+    {"name": "工地辨料","text": "当前人实际放置过的泥、砂或黏土可以明确显示原物料身份。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "余土登记","text": "合法回收六份具有放置记录的实体物料记一层，最多两层，持续 20 秒。","signal": "SPECIAL","effect": "CUSTOM","value": 6,"check": "ANY","duration": 400,"layers": 2},
+    {"name": "归整料面","text": "每层支持一次把同类实物集中到 3 格内合法接料点，没空间留原掉落。仅从已经取得的真实同类物料转移，成功保管或集中后扣相应一层。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_qingdi_shovel": [
+    {"name": "带根土保形","text": "带根泥土在正常工具资格下保持自身物料身份。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "收悬根","text": "合法摘下紧连的真实悬根后，与土分别出料，原两个位置只结算各一份。原土、悬根分别校验工具与权限。每个位置成功移除后调用各自原掉落表一次。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "实地保护","text": "移走带根土后，相邻植物只在下一次原生验证判定是否失去支撑。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ],
+  "yuanxian:huashen_xuanji_shovel": [
+    {"name": "稳住田埂","text": "与已有沟渠直接相邻的自然土不会在无授权时被特性扩展破坏。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "对岸支撑","text": "合法补边时提示两侧各自需要的实际垫材，副手可支付成本。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "成渠回力","text": "每完成四格实际垫边或同材拆料记一层，最多三层。计入合法处理成功的独立位置。不同垫材按各自实际物料类别入账。","signal": "SPECIAL","effect": "CUSTOM","value": 4,"check": "ANY","layers": 3},
+    {"name": "料耗减免","text": "满层后的下一处合法修渠操作最多抵两点已计划磨损，仍实扣石材。取实际尚需支付的磨损、本批耐久额度与 2 点三者的最小值。实际修渠完成后清掉满层进度。","signal": "SPECIAL","effect": "CUSTOM","value": 2,"check": "ANY"}
+  ],
+  "yuanxian:yuanying_jiuse_hoe": [
+    {"name": "看出收成","text": "同一排内已成熟商品和作物种材可分别显示。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"},
+    {"name": "实收分类","text": "每采到 3 株不同位置的合格成熟作物记一份处理额度，最多 2 份。","signal": "SPECIAL","effect": "CUSTOM","value": 3,"check": "ANY","layers": 2},
+    {"name": "分别归拢","text": "每份额度能让一批同种实物沿现有归库或背包入账，其他品种在实物生成处落下。按每个品种分别出账，归库或背包仅扣实际收进的份数。余量回原合法落点。","signal": "SPECIAL","effect": "CUSTOM","value": 1,"check": "ANY"}
+  ]
+}

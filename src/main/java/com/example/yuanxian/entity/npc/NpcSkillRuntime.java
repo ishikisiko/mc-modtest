@@ -238,7 +238,7 @@ public final class NpcSkillRuntime {
                 &&CombatArtActions.cooldownRemaining(npc,art)==0&&NpcCultivationRuntime.current(npc)>=CombatArtActions.cost(npc,art);
         var choice=CombatSkillActions.choice(npc,id).orElse(null);
         return choice!=null&&cooldown(npc,id)==0&&npc.distanceToSqr(target)<=choice.skill().range(255)*choice.skill().range(255)
-                &&NpcCultivationRuntime.current(npc)>=com.example.yuanxian.forging.ForgedEquipment.qiCost(npc.getMainHandItem(),
+                &&NpcCultivationRuntime.current(npc)>=com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(npc,
                     TechniqueGrowth.cost(choice.skill().qiCost(choice.baseCost(),255),multiplier(npc,id,TechniqueGrowthRules.Effect.QI_COST)));
     }
     public static boolean hasReadyOffense(NpcEntity npc,LivingEntity target) {
@@ -292,7 +292,7 @@ public final class NpcSkillRuntime {
                 var choice=com.example.yuanxian.combat.session.CombatSkillActions.choice(npc,id).orElse(null);
                 if(choice==null||cooldown(npc,id)>0||npc.distanceToSqr(target)>choice.skill().range(255)*choice.skill().range(255)
                         ||!npc.hasLineOfSight(target))continue;
-                long required=com.example.yuanxian.forging.ForgedEquipment.qiCost(npc.getMainHandItem(),
+                long required=com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(npc,
                         TechniqueGrowth.cost(choice.skill().qiCost(choice.baseCost(),255),multiplier(npc,id,TechniqueGrowthRules.Effect.QI_COST)));
                 if(NpcCultivationRuntime.current(npc)<required)continue;
                 if(CombatSessionManager.handleChargeIntent(npc,id))return true;

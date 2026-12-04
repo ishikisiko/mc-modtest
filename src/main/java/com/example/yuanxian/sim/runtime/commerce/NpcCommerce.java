@@ -42,13 +42,18 @@ public final class NpcCommerce {
             return true;
         }
         sim.registerPlayerActor(player.getUUID().toString(),player.getGameProfile().getName());
+        sim.refreshProductionOrders();
+        var orders = sim.productionOrders(life.siteId(), life.role());
         sim.rememberConversation(life.personId(),player.getUUID().toString());
         pause(player,npc,sim);dirty(player);
         long token=UUID.randomUUID().getLeastSignificantBits();
         var title=Component.translatable("screen.yuanxian.commerce.title",
                 sim.person(life.personId()).map(p->p.name()).orElse(""));
-        player.openMenu(new SimpleMenuProvider((id,inventory,viewer)->new CommerceMenu(id,inventory,npc,token,rules.currency(),rules.stockLimit(),offers),title),
-                buf->CommerceMenu.writeOpening(buf,token,rules.currency(),rules.stockLimit(),offers));
+        player.openMenu(new SimpleMenuProvider((id,inventory,viewer)->new CommerceMenu(id,inventory,npc,token,rules.currency(),rules.stockLimit(),offers,orders),title),
+                buf -> {
+                    CommerceMenu.writeOpening(buf, token, rules.currency(), rules.stockLimit(), offers);
+                    CommerceMenu.writeOrders(buf, orders);
+                });
         return true;
     }
     public static boolean valid(ServerPlayer player,NpcEntity npc,WorldSim sim) {

@@ -40,7 +40,12 @@ public final class WorkshopTools {
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){super.appendHoverText(stack,context,lines,flag);tooltip(stack,lines);}
         @Override public boolean shouldCauseReequipAnimation(ItemStack old,ItemStack next,boolean changed){return reequips(old,next);}
         @Override public boolean mineBlock(ItemStack stack,Level level,BlockState state,BlockPos pos,LivingEntity miner){
+            int before = stack.getDamageValue();
             boolean result=super.mineBlock(stack,level,state,pos,miner);
+            if (result) {
+                InnateToolWork.paid(stack, level, state, pos, miner, before);
+                if (miner instanceof ServerPlayer player) InnateGroundWork.cut(player, stack, pos, state, before);
+            }
             if(result&&!stack.isEmpty()){
                 WorkshopProgress.mined(stack,level,state,pos,miner);
                 WorkshopChainHarvest.start(stack,level,state,pos,miner);
@@ -59,7 +64,12 @@ public final class WorkshopTools {
             var result=super.useOn(context);changedBlock(context,before,result);return result;
         }
         @Override public boolean mineBlock(ItemStack stack,Level level,BlockState state,BlockPos pos,LivingEntity miner){
+            int before = stack.getDamageValue();
             boolean result=super.mineBlock(stack,level,state,pos,miner);
+            if (result) {
+                InnateToolWork.paid(stack, level, state, pos, miner, before);
+                if (miner instanceof ServerPlayer player) InnateGroundWork.cut(player, stack, pos, state, before);
+            }
             if(result&&!stack.isEmpty()){
                 WorkshopProgress.mined(stack,level,state,pos,miner);
                 WorkshopChainHarvest.start(stack,level,state,pos,miner);
@@ -75,10 +85,19 @@ public final class WorkshopTools {
         @Override public boolean shouldCauseReequipAnimation(ItemStack old,ItemStack next,boolean changed){return reequips(old,next);}
         @Override public InteractionResult useOn(UseOnContext context){
             var before=context.getLevel().getBlockState(context.getClickedPos());
-            var result=super.useOn(context);changedBlock(context,before,result);return result;
+            var result=super.useOn(context);
+            if (result.consumesAction() && context.getPlayer() instanceof ServerPlayer player)
+                InnateGroundWork.shape(player, context.getClickedPos(), before, player.level().getBlockState(context.getClickedPos()));
+            changedBlock(context,before,result);
+            return result;
         }
         @Override public boolean mineBlock(ItemStack stack,Level level,BlockState state,BlockPos pos,LivingEntity miner){
+            int before = stack.getDamageValue();
             boolean result=super.mineBlock(stack,level,state,pos,miner);
+            if (result) {
+                InnateToolWork.paid(stack, level, state, pos, miner, before);
+                if (miner instanceof ServerPlayer player) InnateGroundWork.cut(player, stack, pos, state, before);
+            }
             if(result&&!stack.isEmpty())WorkshopProgress.mined(stack,level,state,pos,miner);return result;
         }
     }
@@ -89,14 +108,22 @@ public final class WorkshopTools {
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag){super.appendHoverText(stack,context,lines,flag);tooltip(stack,lines);}
         @Override public boolean shouldCauseReequipAnimation(ItemStack old,ItemStack next,boolean changed){return reequips(old,next);}
         @Override public boolean mineBlock(ItemStack stack,Level level,BlockState state,BlockPos pos,LivingEntity miner){
+            int before = stack.getDamageValue();
             boolean result=super.mineBlock(stack,level,state,pos,miner);
+            if (result) {
+                InnateToolWork.paid(stack, level, state, pos, miner, before);
+                if (miner instanceof ServerPlayer player) InnateGroundWork.cut(player, stack, pos, state, before);
+            }
             if(result&&!stack.isEmpty())WorkshopProgress.mined(stack,level,state,pos,miner);return result;
         }
         @Override public InteractionResult useOn(UseOnContext context){
             var before=context.getLevel().getBlockState(context.getClickedPos());var stack=context.getItemInHand();
+            int previousDamage = stack.getDamageValue();
             var result=super.useOn(context);
-            if(!before.is(Blocks.FARMLAND)&&context.getLevel().getBlockState(context.getClickedPos()).is(Blocks.FARMLAND)&&!stack.isEmpty())
-                WorkshopProgress.tilled(stack,context.getLevel(),context.getClickedPos(),context.getPlayer());
+            if (!before.is(Blocks.FARMLAND) && context.getLevel().getBlockState(context.getClickedPos()).is(Blocks.FARMLAND) && !stack.isEmpty()) {
+                WorkshopProgress.tilled(stack, context.getLevel(), context.getClickedPos(), context.getPlayer());
+                if (context.getPlayer() instanceof ServerPlayer player) InnateCropWork.tilled(player, stack, previousDamage);
+            }
             changedBlock(context,before,result);
             return result;
         }

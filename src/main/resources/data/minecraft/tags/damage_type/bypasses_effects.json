@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "yuanxian:innate_gear_settlement",
     "yuanxian:armor_set_settlement"
   ]
 }

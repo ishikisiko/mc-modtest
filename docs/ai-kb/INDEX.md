@@ -117,7 +117,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 炼器配方改稿：[去掉配方中的灵石](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html#recipes)，可对比白青灵金、日魄乌金的新旧炉方和成品价格。
 
-[州城药铺与炼器交易预备改动](../features/herb-and-forge-commerce-preparation.md)汇总订单、限购、报价、去灵石配方和后续实现入口。
+[州城药铺与炼器交易](../features/herb-and-forge-commerce-preparation.md)记录 0.190.0 的订单、限购、报价和器物特性入口，也保留此前的配方备忘。
 
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 

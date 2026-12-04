@@ -132,7 +132,7 @@ public final class CombatSkillActions {
         if (e == null || !e.state().charging()) return Optional.empty();
         CombatSkillSession state = e.state();
         long now = CombatCaster.level(player).getGameTime();
-        long cost = com.example.yuanxian.forging.ForgedEquipment.qiCost(player.getMainHandItem(), state.costAt(now));
+        long cost = com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(player, state.costAt(now));
         if (!CombatCaster.spend(player, cost)) {
             send(player, state, Phase.REJECTED, player.position(), player.getLookAngle());
             stop(player, "POWER");

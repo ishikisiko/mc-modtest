@@ -46,8 +46,9 @@ public final class CommerceEngine {
     /** One bounded delivery per market, independent of bodies, menus, or daylight commands. */
     public static boolean advanceClock(SimContext ctx,long previous,long now,int oldDayTicks,int dayTicks,boolean paused) {
         long interval=restockInterval(ctx,dayTicks);
-        if(interval==0)return false;
-        boolean changed=false;
+        boolean changed = !paused && (previous < 0 || previous / oldDayTicks != now / dayTicks)
+                && ProductionOrders.refresh(ctx);
+        if(interval==0)return changed;
         for(var market:ctx.state.commerce.markets.values()) {
             if(market.nextRestockAt==0||previous<0) {
                 market.nextRestockAt=add(now,interval);changed=true;continue;
@@ -68,6 +69,16 @@ public final class CommerceEngine {
             for(var offer:ctx.data.commerceRules().offers())if(offer.restockStock()>0) {
                 int count=market.items.getOrDefault(offer.stockKey(),0);
                 if(count<offer.restockStock()) {market.items.put(offer.stockKey(),offer.restockStock());delivered=true;}
+            }
+            var book = ProductionOrderRules.get();
+            for (var offer : ctx.data.commerceRules().offers()) {
+                var pill = book.pills().get(offer.item());
+                if (pill == null || !offer.kind().equals("buy") || offer.pillQuality() > 1) continue;
+                int target = book.terms(pill).retailLimit();
+                if (market.items.getOrDefault(offer.stockKey(), 0) < target) {
+                    market.items.put(offer.stockKey(), target);
+                    delivered = true;
+                }
             }
             // Missed weeks do not accumulate goods. Keep the original delivery cadence.
             long untilNext=interval-Math.floorMod(now-market.nextRestockAt,interval);
@@ -136,12 +147,17 @@ public final class CommerceEngine {
             else count=1;
         } else {
             var s=ctx.state.life.supplies.get(site);
-            if(o.kind().equals("buy"))count=o.unlimited()?ctx.data.commerceRules().stockLimit():m.items.getOrDefault(o.stockKey(),0)/o.units();
+            if(o.kind().equals("buy")) {
+                count = o.unlimited() ? ctx.data.commerceRules().stockLimit() : m.items.getOrDefault(o.stockKey(), 0) / o.units();
+                int remaining = pillRemaining(ctx, o, player);
+                if (remaining < quantity && count >= quantity) reason = "purchase_limit";
+                count = Math.min(count, remaining);
+            }
             else count=o.recycling()?ctx.data.commerceRules().stockLimit():o.pool().equals("herbs")
                     ?Math.min(ProfessionEngine.stockCapacity(ctx,site)-s.stock,
                             o.capacity()-s.herbStock.getOrDefault(o.item(),0))/o.units()
                     :(o.capacity()-m.items.getOrDefault(o.stockKey(),0))/o.units();
-            if(count<quantity)reason=o.kind().equals("sell")?"cannot_buy":"out_of_stock";
+            if(count<quantity && reason.equals("ok"))reason=o.kind().equals("sell")?"cannot_buy":"out_of_stock";
         }
         return new Quote(reason,site,person,epoch,offerId,m==null?-1:m.revision,Math.max(0,count),
                 o==null||quantity<1||quantity>ctx.data.commerceRules().stockLimit()?0:o.price()*quantity,player,quantity);
@@ -167,7 +183,10 @@ public final class CommerceEngine {
                 ctx.state.commerce.restUntil.put(player,now>Long.MAX_VALUE-ctx.data.commerceRules().restCooldownTicks()
                         ?Long.MAX_VALUE:now+ctx.data.commerceRules().restCooldownTicks());
                 s.services++;
-            } else if(!o.unlimited())m.items.put(o.stockKey(),m.items.get(o.stockKey())-units);
+            } else {
+                if (!o.unlimited()) m.items.put(o.stockKey(), m.items.get(o.stockKey()) - units);
+                recordPillPurchase(ctx, o, player, units);
+            }
             if (ctx.data.commerceRules().currency().equals("yuanxian:low_grade_spirit_stone"))
                 m.shopStones.merge(o.role(), java.math.BigInteger.valueOf(fresh.price()), java.math.BigInteger::add);
         }
@@ -175,7 +194,27 @@ public final class CommerceEngine {
     }
     /** Compatibility hook: a shop clerk never prepares medicine or refills stock. */
     public static void restock(SimContext ctx,LifeResident r) { }
-    private static boolean hostile(SimContext ctx,int person,String player) {
+    private static int pillRemaining(SimContext ctx, CommerceRules.Offer offer, String player) {
+        var book = ProductionOrderRules.get();
+        var pill = book.pills().get(offer.item());
+        if (pill == null) return Integer.MAX_VALUE;
+        var receipt = ctx.state.commerce.pillPurchases.get(player + "/" + offer.item());
+        int used = receipt == null ? 0 : receipt.used(ProductionOrders.day(ctx));
+        return Math.max(0, book.terms(pill).retailLimit() - used) / offer.units();
+    }
+    private static void recordPillPurchase(SimContext ctx, CommerceRules.Offer offer, String player, int count) {
+        var book = ProductionOrderRules.get();
+        var pill = book.pills().get(offer.item());
+        if (pill == null) return;
+        String key = player + "/" + offer.item();
+        long day = ProductionOrders.day(ctx);
+        var old = ctx.state.commerce.pillPurchases.get(key);
+        var active = new ArrayList<Long>();
+        if (old != null) old.expiries().stream().filter(until -> until > day).forEach(active::add);
+        for (int i = 0; i < count; i++) active.add(day + book.terms(pill).retailDays());
+        ctx.state.commerce.pillPurchases.put(key, new ProductionOrders.Purchase(active));
+    }
+    static boolean hostile(SimContext ctx,int person,String player) {
         var p=ctx.state.persons.get(person);
         var personal=ctx.state.combat.grievances.get(person);
         var sect=p==null?null:ctx.state.combat.sectGrievances.get(p.sectId);

@@ -104,7 +104,7 @@ class WorldSimPlayerEconomyTest {
         sim = balance(sim, A, 0, 79); String offer = "buy_pill_zhuji";
         assertEquals(80, sim.commerceReputationRequired(offer)); assertEquals("reputation_low", commerce.quote(sim, offer, A).result());
         sim = balance(sim, A, 0, 80); var quote = commerce.quote(sim, offer, A); assertTrue(quote.ready());
-        assertEquals(64, quote.price()); int stock = commerce.market(sim).items().get("yuanxian:pill_zhuji");
+        assertEquals(106, quote.price()); int stock = commerce.market(sim).items().get("yuanxian:pill_zhuji");
         assertTrue(sim.commitCommerce(quote, A)); assertEquals(stock - 1, commerce.market(sim).items().get("yuanxian:pill_zhuji"));
         assertEquals(80, sim.jianghuReputation(A));
     }

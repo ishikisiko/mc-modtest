@@ -1,6 +1,9 @@
 package com.example.yuanxian.client.commerce;
 
 import com.example.yuanxian.sim.runtime.commerce.*;
+import com.example.yuanxian.client.workstation.MachineArt;
+import com.example.yuanxian.client.workstation.WorkstationScreen;
+import com.example.yuanxian.sim.commerce.ProductionOrders;
 import com.example.yuanxian.sim.runtime.economy.EconomyMenu;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,13 +21,16 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Shared buy/sell view. Only bounded quantity intentions leave the client. */
-public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> {
+public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
     private static final String KEY="screen.yuanxian.commerce.";
     private static final int ROW_Y=60,ROWS=3;
     private final List<Button> actions=new ArrayList<>();
     private List<Integer> visibleOffers=List.of();
     private int page,pending=-1;
-    private boolean selling;
+    private boolean selling, ordering;
+    private Button orderTab;
+    private final int[] choices = new int[ProductionOrders.MAX_ORDERS];
+    private final List<Button> chooseGoods = new ArrayList<>();
     private Button previous,next,buyTab,sellTab,minus,plus;
     private EditBox quantity;
     private String materialFamily="",materialRealm="";
@@ -35,14 +41,22 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
     }
     @Override protected void init() {
         String value=quantity==null?"1":quantity.getValue();
-        super.init();actions.clear();
+        super.init();actions.clear();chooseGoods.clear();
         for(int i=0;i<ROWS;i++) {
             final int row=i;
-            actions.add(addRenderableWidget(Button.builder(Component.empty(),b->send(row))
-                    .bounds(leftPos+244,topPos+ROW_Y+menu.filterOffset()+i*20,48,18).build()));
+            actions.add(control(MachineArt.Part.SEAL, 244, ROW_Y+menu.filterOffset()+i*20, 48, 18,
+                    Component.empty(), b -> send(row)));
+            chooseGoods.add(control(MachineArt.Part.SLIP, 182, ROW_Y+menu.filterOffset()+i*20, 58, 18,
+                    Component.literal("换款"), b -> chooseNext(row)));
         }
         buyTab=addRenderableWidget(Button.builder(Component.translatable(KEY+"buy"),b->tab(false)).bounds(leftPos+8,topPos+36,54,18).build());
         sellTab=addRenderableWidget(Button.builder(Component.translatable(KEY+"sell"),b->tab(true)).bounds(leftPos+64,topPos+36,54,18).build());
+        orderTab = control(MachineArt.Part.SLIP, 120, 36, 65, 18, Component.literal("订单"), b -> {
+            ordering = true;
+            selling = false;
+            page = 0;
+            update();
+        });
         minus=addRenderableWidget(Button.builder(Component.literal("−"),b->adjust(-1)).bounds(leftPos+190,topPos+36,18,18).build());
         quantity=new EditBox(font,leftPos+211,topPos+36,60,18,Component.translatable(KEY+"quantity"));
         quantity.setMaxLength(5);
@@ -72,7 +86,7 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
         update();
     }
     private void tab(boolean sell) {
-        selling=sell;page=0;quantity.setValue("1");update();
+        ordering=false;selling=sell;page=0;quantity.setValue("1");update();
     }
     private int amount() {
         if(quantity==null||quantity.getValue().isEmpty())return 0;
@@ -87,14 +101,15 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
     private void send(int row) {
         int index=index(row);
         if(index<0||pending==menu.sequence())return;
-        int count=menu.offers().get(index).kind().equals("rest")?1:amount();
+        int count=ordering ? choices[index]+1 : menu.offers().get(index).kind().equals("rest")?1:amount();
         if(count<1||count>menu.maxQuantity())return;
         pending=menu.sequence();
-        PacketDistributor.sendToServer(new CommerceIntentPayload(menu.containerId,menu.token(),pending,index,count));
+        PacketDistributor.sendToServer(new CommerceIntentPayload(menu.containerId,menu.token(),pending,ordering ? menu.offers().size()+index : index,count));
         update();
     }
     private void update() {
-        visibleOffers=java.util.stream.IntStream.range(0,menu.offers().size())
+        visibleOffers = ordering ? java.util.stream.IntStream.range(0, menu.orders().size()).boxed().toList()
+                : java.util.stream.IntStream.range(0,menu.offers().size())
                 .filter(i->menu.offers().get(i).kind().equals("sell")==selling)
                 .filter(i->!selling||com.example.yuanxian.drops.BeastMaterialRules.bundled().find(menu.offers().get(i).item())
                         .map(v->(materialFamily.isEmpty()||v.family().equals(materialFamily))&&(materialRealm.isEmpty()||v.realm().equals(materialRealm)))
@@ -104,9 +119,21 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
         if(realmFilter!=null){realmFilter.visible=selling;realmFilter.setMessage(materialRealm.isEmpty()?Component.literal("境界：全部"):
                 Component.translatable("world_sim.realm."+materialRealm.substring(materialRealm.indexOf(':')+1)));}
         page=Math.clamp(page,0,Math.max(0,(visibleOffers.size()-1)/ROWS));
+        orderTab.visible = !menu.orders().isEmpty();
+        orderTab.active = !ordering;
         for(int i=0;i<actions.size();i++) {
             int index=index(i);var b=actions.get(i);b.visible=index>=0;
+            var chooser = chooseGoods.get(i);
+            chooser.visible = ordering && index >= 0 && menu.orders().get(index).choices().size() > 1;
             if(!b.visible)continue;
+            if (ordering) {
+                int remaining = menu.orderDays(index);
+                b.active = remaining > 0 && pending != menu.sequence();
+                b.setMessage(Component.literal(remaining < 0 ? "已交付" : remaining == 0 ? "已截止" : "交货"));
+                b.setTooltip(Tooltip.create(orderGoods(index)));
+                if (chooser.visible) chooser.setMessage(Component.literal((choices[index] + 1) + "/" + menu.orders().get(index).choices().size()));
+                continue;
+            }
             var offer=menu.offers().get(index);int count=offer.kind().equals("rest")?1:amount();
             // Show a precise server refusal for insufficient stock instead of a silent disabled button.
             boolean locked=menu.reputation()<menu.reputationRequired(index);
@@ -117,8 +144,9 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
         }
         if(previous!=null) {
             previous.active=page>0;next.active=(page+1)*ROWS<visibleOffers.size();
-            buyTab.active=selling;sellTab.active=!selling;
-            boolean goods=visibleOffers.stream().anyMatch(i->!menu.offers().get(i).kind().equals("rest"));
+            buyTab.active=selling||ordering;sellTab.active=!selling;
+            quantity.visible = minus.visible = plus.visible = !ordering;
+            boolean goods=!ordering&&visibleOffers.stream().anyMatch(i->!menu.offers().get(i).kind().equals("rest"));
             quantity.setEditable(goods);quantity.active=goods;
             minus.active=goods&&amount()>1;plus.active=goods&&amount()<menu.maxQuantity();
         }
@@ -133,16 +161,46 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
         }
         return Component.translatable(KEY+"recycling_payout",amounts.toString());
     }
-    @Override protected void renderBg(GuiGraphics g,float delta,int mx,int my) {
+    private void chooseNext(int row) {
+        int index = index(row);
+        if (index < 0 || !ordering) return;
+        choices[index] = (choices[index] + 1) % menu.orders().get(index).choices().size();
+        update();
+    }
+    private Component orderGoods(int index) {
+        var order = menu.orders().get(index);
+        var selected = order.choices().get(choices[index]);
+        var goods = new StringJoiner("、");
+        for (var good : selected) goods.add(CommerceInventory.item(good.item()).getDescription().getString());
+        return Component.literal(goods + " ×" + order.quantity());
+    }
+    private String orderAmount(int index) {
+        var order = menu.orders().get(index);
+        var chosen = order.choices().get(choices[index]);
+        long min = chosen.stream().mapToLong(good -> good.prices().getFirst()).sum() * order.quantity() / ProductionOrders.PRICE_SCALE;
+        long max = chosen.stream().mapToLong(good -> good.prices().getLast()).sum() * order.quantity() / ProductionOrders.PRICE_SCALE;
+        return min == max ? Long.toString(min) : min + "–" + max;
+    }
+    @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my) {
         int x=leftPos,y=topPos;
-        g.fill(x-1,y-1,x+imageWidth+1,y+imageHeight+1,0xFF8C7850);
-        g.fill(x,y,x+imageWidth,y+imageHeight,0xFF242C28);
-        g.fill(x+6,y+57+menu.filterOffset(),x+imageWidth-6,y+121+menu.filterOffset(),0xFF333F37);
-        for(var s:menu.slots){g.fill(x+s.x-1,y+s.y-1,x+s.x+17,y+s.y+17,0xFF938570);g.fill(x+s.x,y+s.y,x+s.x+16,y+s.y+16,0xFF171E1A);}
-        if(visibleOffers.isEmpty())g.drawString(font,Component.translatable(KEY+"empty_tab"),x+12,y+70+menu.filterOffset(),0xFFBDB698,false);
+        casing(g, MachineArt.Face.WOOD);
+        MachineArt.face(g, MachineArt.Face.PAPER, x+6, y+57+menu.filterOffset(), imageWidth-12, 64);
+        if(visibleOffers.isEmpty())g.drawString(font,Component.translatable(KEY+"empty_tab"),x+12,y+70+menu.filterOffset(),MachineArt.MUTED,false);
         for(int row=0;row<ROWS;row++) {
             int index=index(row);if(index<0)break;
-            var o=menu.offers().get(index);int yy=y+ROW_Y+menu.filterOffset()+row*20;boolean rest=o.kind().equals("rest");
+            int yy=y+ROW_Y+menu.filterOffset()+row*20;
+            if (ordering) {
+                var order = menu.orders().get(index);
+                var good = order.choices().get(choices[index]).getFirst();
+                g.renderItem(new ItemStack(CommerceInventory.item(good.item())), x+10, yy);
+                String orderName = order.kind().equals("set") ? "同套护甲四件" : orderGoods(index).getString();
+                g.drawString(font, font.plainSubstrByWidth(orderName, 147), x+30, yy+1, MachineArt.INK, false);
+                int days = menu.orderDays(index);
+                g.drawString(font, orderAmount(index) + " 灵石" + (days > 0 ? "   余 " + days + " 日" : ""),
+                        x+30, yy+10, MachineArt.MUTED, false);
+                continue;
+            }
+            var o=menu.offers().get(index);boolean rest=o.kind().equals("rest");
             int count=rest?1:amount();String name;
             if(rest)name=Component.translatable(KEY+"rest_name").getString();
             else {
@@ -150,22 +208,30 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
                 name=icon.getHoverName().getString()+" ×"+((long)o.quantity()*count);
             }
             var material=com.example.yuanxian.drops.BeastMaterialRules.bundled().find(o.item());
-            g.drawString(font,font.plainSubstrByWidth(name,205),x+30,yy+1,material.map(v->0xFF000000|v.color()).orElse(0xFFDFE8D7),false);
+            g.drawString(font,font.plainSubstrByWidth(name,205),x+30,yy+1,material.map(v->0xFF000000|v.color()).orElse(MachineArt.INK),false);
             String detail=recycling(index)&&count>0?recyclingDetail(o.price()*count).getString():menu.stock(index)==-1
                     ?Component.translatable(KEY+(material.isPresent()?"batch_detail_recycling":"batch_detail_unlimited"),(long)o.price()*count).getString()
                     :Component.translatable(KEY+"batch_detail",(long)o.price()*count,menu.stock(index)).getString();
             if(menu.reputationRequired(index)>0)detail="声望 "+menu.reputationRequired(index)+(menu.reputation()<menu.reputationRequired(index)?"（未解锁）":"（已解锁）")+"；"+detail;
-            g.drawString(font,font.plainSubstrByWidth(detail,205),x+30,yy+10,0xFFBDB698,false);
+            g.drawString(font,font.plainSubstrByWidth(detail,205),x+30,yy+10,MachineArt.MUTED,false);
         }
     }
     @Override protected void renderLabels(GuiGraphics g,int mx,int my) {
-        g.drawString(font,font.plainSubstrByWidth(title.getString(),284),8,7,0xFFE2D3A8,false);
+        g.drawString(font,font.plainSubstrByWidth(title.getString(),284),8,7,MachineArt.INK,false);
         var coins=CommerceInventory.balance(com.example.yuanxian.spiritstone.SpiritStoneSources.open(minecraft.player).copies(),menu.currency());
-        g.drawString(font,font.plainSubstrByWidth(Component.translatable(KEY+"coins",coins.toString()).getString()+"   江湖声望："+menu.reputation(),284),8,23,0xFFCCDEBF,false);
-        g.drawString(font,Component.translatable(KEY+"quantity"),145,41,0xFFE2D3A8,false);
-        g.drawString(font,(page+1)+"/"+Math.max(1,(visibleOffers.size()+ROWS-1)/ROWS),235,127+menu.filterOffset(),0xFFE2D3A8,false);
-        String status=Component.translatable(KEY+"status."+(amount()==0&&quantity.active?"invalid_quantity":menu.status())).getString();
-        g.drawString(font,font.plainSubstrByWidth(status,284),8,142+menu.filterOffset(),0xFFD6C9AC,false);
+        g.drawString(font,font.plainSubstrByWidth(Component.translatable(KEY+"coins",coins.toString()).getString()+"   江湖声望："+menu.reputation(),284),8,23,MachineArt.MUTED,false);
+
+        g.drawString(font,(page+1)+"/"+Math.max(1,(visibleOffers.size()+ROWS-1)/ROWS),235,127+menu.filterOffset(),MachineArt.INK,false);
+        String state = amount()==0&&quantity.active ? "invalid_quantity" : menu.status();
+        String status = switch (state) {
+            case "purchase_limit" -> "已达个人限购数量";
+            case "order_filled" -> "这张订单已交付";
+            case "order_expired" -> "这张订单已截止";
+            case "order_delivered" -> "交货成功，灵石已到账";
+            case "ok" -> "";
+            default -> Component.translatable(KEY+"status."+state).getString();
+        };
+        g.drawString(font,font.plainSubstrByWidth(status,284),8,142+menu.filterOffset(),MachineArt.MUTED,false);
     }
     @Override public boolean keyPressed(int key,int scan,int modifiers) {
         // Inventory hotkeys must not close the shop while editing or pasting a quantity.
@@ -176,6 +242,12 @@ public final class CommerceScreen extends AbstractContainerScreen<CommerceMenu> 
         update();super.render(g,mx,my,delta);renderTooltip(g,mx,my);
         for(int row=0;row<ROWS;row++) {
             int index=index(row);if(index<0)break;
+            if (ordering) {
+                int y = topPos + ROW_Y + menu.filterOffset() + row * 20;
+                if (mx >= leftPos+10 && mx < leftPos+177 && my >= y && my < y+18)
+                    g.renderTooltip(font, orderGoods(index), mx, my);
+                continue;
+            }
             var o=menu.offers().get(index);
             if(!o.kind().equals("rest")&&mx>=leftPos+10&&mx<leftPos+26&&my>=topPos+ROW_Y+menu.filterOffset()+row*20&&my<topPos+ROW_Y+menu.filterOffset()+16+row*20)
                 g.renderTooltip(font,CommerceInventory.stack(o),mx,my);

@@ -62,7 +62,7 @@ class CommercePayloadTest {
         assertThrows(IllegalArgumentException.class,()->new CommerceIntentPayload(1,0,-1,0,1));
         assertThrows(IllegalArgumentException.class,()->new CommerceIntentPayload(1,0,30_001,0,1));
         assertThrows(IllegalArgumentException.class,()->new CommerceIntentPayload(1,0,1,-1,1));
-        assertThrows(IllegalArgumentException.class,()->new CommerceIntentPayload(1,0,1,CommerceRules.MAX_OFFERS,1));
+        assertThrows(IllegalArgumentException.class,()->new CommerceIntentPayload(1,0,1,CommerceIntentPayload.MAX_SELECTIONS,1));
     }
     @Test void openingSnapshotCarriesEveryDisplayedQualityAndItsServerPrice() throws Exception {
         var rules=CommerceRules.parse("test",JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/yuanxian/world_sim/commerce_rules.json"))).getAsJsonObject());

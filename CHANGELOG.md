@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.190.0
+
+- 州城药铺按境界发布药材和丹药订单。铁匠铺轮换收购武器器型、护甲部位、指定成品与整套护甲。订单挂牌即计时，交货按实物品质结算，店内购丹限额跨品质和州城累计。
+- 商铺增加订单页，保留现有买卖入口。柜面复用工位素材，背包和快捷栏读取当前材质包的原版纹理。
+- 武器与工具增加本体特性。查看装备提示可读固有规则，战斗、锻造、御剑和采集由服务端根据实际回执结算。
+
 ## 0.189.1
 
 - 重绘生产设备的炉身、器具和工单部件。大件用更细的像素贴图区分铸铁、铜、木和瓷，小图标加强轮廓。

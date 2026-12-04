@@ -23,6 +23,8 @@ public final class FireCaptureItem extends Item {
         if(player.getCooldowns().isOnCooldown(this)||!player.isAlive()||player.isSpectator())return false;
         var result=seed(kind,0,player.level().dimension().location().toString(),pos);
         bottle.shrink(1);player.getInventory().placeItemBackInInventory(result);player.getInventory().setChanged();
+        int removed = (int) com.example.yuanxian.equipment.traits.InnateGearRules.special("fire_capture_bottle", 1).value();
+        player.setRemainingFireTicks(Math.max(0, player.getRemainingFireTicks() - removed));
         player.getCooldowns().addCooldown(this,FoundryRules.get().fire().capture_cooldown_ticks());
         player.displayClientMessage(Component.translatable("foundry.yuanxian.captured",FoundryRules.get().flame(kind).name()),true);return true;
     }

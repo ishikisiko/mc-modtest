@@ -8,7 +8,7 @@ import java.util.*;
 public record CommerceRules(String currency, int stockLimit, int interactionRange, int stationRange,
         int restCooldownTicks, int restSafeTicks, int actionIntervalTicks, double restHealthFraction, double restQiFraction,
         List<Offer> offers, List<Staff> staff) {
-    public static final int MAX_OFFERS = 128;
+    public static final int MAX_OFFERS = 256;
     // stock_limit <= 20,000, so a bounded batch stays within signed int currency amounts.
     public static final int MAX_PRICE = 100_000;
     public static final Set<String> ROLES = Set.of("herbalist", "smith", "innkeeper");
@@ -77,6 +77,8 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
                     for(String kind:List.of("buy","sell")) {
                         String id=kind+"_"+item.substring(item.indexOf(':')+1)+(quality==1?"":"_q"+quality);
                         int price=multiplier.multiply(java.math.BigDecimal.valueOf(kind.equals("buy")?buyPrice:sellPrice)).intValueExact();
+                        if (kind.equals("buy") && ProductionOrderRules.get().pills().containsKey(item))
+                            price = ProductionOrderRules.get().retail(item, quality);
                         if(!id.matches("[a-z0-9_]{1,96}")||!ids.add(id)||price<1||price>10_000)throw new IllegalArgumentException("Invalid pill price");
                         offers.add(new Offer(id,"herbalist",kind,item,1,price,"items",1,quality==1?initial:0,capacity,0,quality,0,0));
                     }
@@ -102,9 +104,24 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
                         ||medicine>0&&(!kind.equals("buy")||!role.equals("herbalist"))) throw new IllegalArgumentException("Invalid commodity");
                 int target=kind.equals("buy")&&pool.equals("items")?targets.getOrDefault(item,0):0;
                 if(target>capacity||target>0&&(!role.equals("herbalist")||!restocked.add(item)))throw new IllegalArgumentException("Invalid restock offer");
-                offers.add(new Offer(id,role,kind,item,quantity,integer(o,"price",1,10_000),pool,units,initial,capacity,medicine,0,target>0?restockDays:0,target));
+                int price = integer(o, "price", 1, 10_000);
+                if (kind.equals("buy") && ProductionOrderRules.get().pills().containsKey(item)) {
+                    price = ProductionOrderRules.get().retail(item, 1);
+                    pillItems.add(item);
+                }
+                offers.add(new Offer(id,role,kind,item,quantity,price,pool,units,initial,capacity,medicine,0,target>0?restockDays:0,target));
             }
             if(!restocked.equals(targets.keySet()))throw new IllegalArgumentException("Restock requires matching shop offers");
+            var book = ProductionOrderRules.get();
+            for (var entry : book.pills().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
+                String item = entry.getKey();
+                if (pillItems.contains(item)) continue;
+                var terms = book.terms(entry.getValue());
+                String id = "buy_" + item.substring(item.indexOf(':') + 1);
+                if (!ids.add(id)) throw new IllegalArgumentException("Duplicate pill offer " + id);
+                offers.add(new Offer(id, "herbalist", "buy", item, 1, book.retail(item, 1),
+                        "items", 1, terms.retailLimit(), 16, 0, 1, 0, 0));
+            }
             for(var material:com.example.yuanxian.drops.BeastMaterialRules.bundled().variants()) {
                 String id="recycle_"+material.id().substring(material.id().indexOf(':')+1);
                 if(!ids.add(id)||material.price()>MAX_PRICE)throw new IllegalArgumentException("Invalid recycling offer");

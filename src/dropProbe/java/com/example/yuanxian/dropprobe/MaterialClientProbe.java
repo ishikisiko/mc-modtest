@@ -29,7 +29,7 @@ public final class MaterialClientProbe {
                 try(var stream=com.example.yuanxian.resources.BuiltinResources.open("data/yuanxian/world_sim/commerce_rules.json")) {
                     rules=CommerceRules.parse("client-render-fixture",JsonParser.parseString(new String(stream.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject());
                 }
-                var menu=new CommerceMenu(123,mc.player.getInventory(),null,123L,rules.currency(),rules.stockLimit(),rules.offers("smith"));
+                var menu=new CommerceMenu(123,mc.player.getInventory(),null,123L,rules.currency(),rules.stockLimit(),rules.offers("smith"),java.util.List.of());
                 for(int i=0;i<menu.offers().size();i++)menu.setData(i+2,menu.offers().get(i).recycling()?-1:16);
                 mc.setScreen(new CommerceScreen(menu,mc.player.getInventory(),Component.literal("城镇铁匠 · 妖兽材料回收")));
             }

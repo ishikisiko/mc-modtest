@@ -176,10 +176,11 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
         var cells = menu.cells();
         for (int i = 0; i < cells.size(); i++) {
             var cell = cells.get(i);
-            if (cell.air()) continue;
+            var mark = menu.mark(i);
+            if (cell.air() || mark == ArrayBlueprint.Mark.UNAVAILABLE || mark == ArrayBlueprint.Mark.BLOCKED) continue;
             int[] counts = parts.computeIfAbsent(cell.item(), item -> new int[2]);
             counts[0]++;
-            if (menu.mark(i) == ArrayBlueprint.Mark.INSTALLED || cell.pos().equals(menu.site().root())) counts[1]++;
+            if (mark == ArrayBlueprint.Mark.INSTALLED || cell.pos().equals(menu.site().root())) counts[1]++;
         }
         whole = parts.entrySet().stream().map(entry -> new Material(entry.getKey(), entry.getValue()[0],
                 entry.getValue()[1], menu.stock(entry.getKey()))).toList();

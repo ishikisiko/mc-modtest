@@ -49,7 +49,8 @@ public final class SpiritualPower {
         if (wearer == null) return base;
         long setBonus = ArmorSetEquipment.spiritBonus(wearer, profile);
         long equipped = base + Math.min(setBonus, Long.MAX_VALUE - base);
-        return SpiritualPowerMath.capacity(equipped, SealRune.JULING.worn(wearer, EquipmentSlot.HEAD));
+        return SpiritualPowerMath.capacity(equipped, SealRune.JULING.worn(wearer, EquipmentSlot.HEAD)
+                + com.example.yuanxian.equipment.traits.InnateGearCombat.capacityBonus(wearer));
     }
 
     public static long clamp(long current, long cap) {

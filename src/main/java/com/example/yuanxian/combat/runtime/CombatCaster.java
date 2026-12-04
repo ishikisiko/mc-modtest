@@ -44,7 +44,9 @@ public final class CombatCaster {
                 : com.example.yuanxian.entity.npc.NpcCultivationRuntime.cap((NpcEntity) actor);
     }
     public static boolean spend(LivingEntity actor, long amount) {
-        return com.example.yuanxian.cultivation.qi.SpiritualPowerRuntime.spend(actor, amount);
+        boolean spent = com.example.yuanxian.cultivation.qi.SpiritualPowerRuntime.spend(actor, amount);
+        if (spent) com.example.yuanxian.equipment.traits.InnateGearCombat.paid(actor, amount);
+        return spent;
     }
     public static boolean recover(LivingEntity actor, long amount) {
         return com.example.yuanxian.cultivation.fate.FateActors.recoverPower(actor, amount);

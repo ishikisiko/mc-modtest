@@ -468,7 +468,7 @@ public final class CombatArtActions {
         if ((art.goldenCore().isPresent() && GoldenCoreActions.recastReady(player, art))
                 || (art.earlyRealm().isPresent() && EarlyRealmEffects.recastReady(player, art))
                 || (art.ascendant().isPresent() && AscendantFields.recastReady(player, art))) return 0;
-        return art.elementType().isPresent()?art.qiCost():ForgedEquipment.qiCost(player.getMainHandItem(),art.qiCost());
+        return art.elementType().isPresent()?art.qiCost():com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(player,art.qiCost());
     }
     public static void syncCooldowns(LivingEntity player) {
         for (var art:ArtDefinition.all()) sendCooldown(player,art,COOLDOWNS.remaining(player.getUUID(),art.id().toString(),clock(player)));

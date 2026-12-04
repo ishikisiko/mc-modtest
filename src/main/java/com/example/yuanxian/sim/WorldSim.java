@@ -261,6 +261,18 @@ public final class WorldSim {
 
     public com.example.yuanxian.sim.commerce.CommerceRules commerceRules() { return ctx.data.commerceRules(); }
     public boolean initializeCommerce(String site) { return com.example.yuanxian.sim.commerce.CommerceEngine.initialize(ctx, site); }
+    public long commerceDay() { return com.example.yuanxian.sim.commerce.ProductionOrders.day(ctx); }
+    public java.util.List<com.example.yuanxian.sim.commerce.ProductionOrders.Order> productionOrders(String site, String role) {
+        var market = ctx.state.commerce.markets.get(site);
+        return market == null ? java.util.List.of() : market.orders.values().stream().filter(o -> o.role().equals(role)).toList();
+    }
+    public boolean refreshProductionOrders() {
+        return !ctx.state.scheduler.paused() && com.example.yuanxian.sim.commerce.ProductionOrders.refresh(ctx);
+    }
+    public boolean deliverProductionOrder(int person, long epoch, String player,
+            com.example.yuanxian.sim.commerce.ProductionOrders.Order order, java.util.Map<String, Integer> received) {
+        return com.example.yuanxian.sim.commerce.ProductionOrders.commit(ctx, person, epoch, player, order, received);
+    }
     public java.util.List<Integer> staffCommerce(String site) { return com.example.yuanxian.sim.commerce.CommerceEngine.staff(ctx, site); }
     public java.util.Optional<com.example.yuanxian.sim.commerce.CommerceView> commerce(String site) { return com.example.yuanxian.sim.commerce.CommerceEngine.view(ctx, site); }
     public com.example.yuanxian.sim.commerce.CommerceEngine.Quote quoteCommerce(int person,long epoch,String offer,String player) {

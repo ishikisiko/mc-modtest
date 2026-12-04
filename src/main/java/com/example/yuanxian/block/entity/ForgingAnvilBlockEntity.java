@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Persistent shared workpiece, temporary menu access and server-timed handheld hammer contacts. */
 public final class ForgingAnvilBlockEntity extends BlockEntity {
+    private static final String TOOL_WORK = "yuanxian:innate_hammer";
     private final WorkshopStorage storage = new WorkshopStorage();
     private final WorkshopStrikeCycle swing = new WorkshopStrikeCycle();
     private WorkshopMenu operator;
@@ -153,11 +154,11 @@ public final class ForgingAnvilBlockEntity extends BlockEntity {
             var source = SpiritStoneSources.open(smith); var plan = ForgingCosts.plan(source.copies(), costs);
             if (plan.isEmpty() || !source.commit(plan.get())) return refuse(smith, "workshop.yuanxian.status.4");
         }
-        ForgeHeat.set(result,Math.max(0,heat()-FoundryRules.get().heat().cost_per_strike()),level.getGameTime());
+        int hammerWear = applyInnateHammer(result, strike.points(), heat());
         contents().setItem(0, result); scheduled = result.copy(); hits++;
         if(strike.points()>0){var formed=result.get(ModDataComponents.WORKPIECE.get());
             ForgingSkill.award(smith,formed.points()-strike.points(),formed.points(),WorkshopRules.get().craft(formed.recipe()));}
-        hammer.hurtAndBreak(WorkshopRules.get().hammer_damage_per_strike(), smith, EquipmentSlot.MAINHAND);
+        if (hammerWear > 0) hammer.hurtAndBreak(hammerWear, smith, EquipmentSlot.MAINHAND);
         smith.getInventory().setChanged();
         var rules = WorkshopRules.get(); var feedback = ForgingDingVisuals.get().feedback();
         level.playSound(null, worldPosition, WorkshopSounds.get("strike"), SoundSource.BLOCKS, rules.sound_volume(),
@@ -169,6 +170,46 @@ public final class ForgingAnvilBlockEntity extends BlockEntity {
         smith.displayClientMessage(piece != null ? Component.translatable("workshop.yuanxian.formed", piece.points(), rules.formingPoints(piece.recipe()))
                 : Component.translatable("workshop.yuanxian.status.13"), true);
         return true;
+    }
+    private int applyInnateHammer(ItemStack result, int worked, int heat) {
+        int cost = FoundryRules.get().heat().cost_per_strike();
+        int wear = WorkshopRules.get().hammer_damage_per_strike();
+        long until = level.getGameTime();
+        if (worked > 0) {
+            var type = com.example.yuanxian.equipment.traits.InnateGearRules.id(hammer).getPath();
+            var customType = net.minecraft.core.component.DataComponents.CUSTOM_DATA;
+            var custom = result.getOrDefault(customType, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+            var receipt = custom.getCompound(TOOL_WORK);
+            if (type.equals("xuantie_forging_hammer")) {
+                var rule = com.example.yuanxian.equipment.traits.InnateGearRules.special(type, 1);
+                int strikes = receipt.getInt("strikes");
+                int spent = receipt.getInt("repairs");
+                if (strikes >= rule.step() && spent < rule.layers() && strikes * wear * 3 / 10 > spent) {
+                    wear = Math.max(0, wear - (int) rule.value());
+                    receipt.putInt("repairs", spent + 1);
+                    strikes = 0;
+                }
+                receipt.putInt("strikes", strikes + 1);
+            } else receipt.remove("strikes");
+            if (type.equals("chitong_forging_hammer") && heat > FoundryRules.get().heat().ideal()) {
+                int saving = Math.min(cost, (int) com.example.yuanxian.equipment.traits.InnateGearRules.special(type, 0).value());
+                cost -= saving;
+                int saved = receipt.getInt("saved_heat") + saving;
+                var layers = com.example.yuanxian.equipment.traits.InnateGearRules.special(type, 1);
+                int limit = (int) layers.value() * layers.layers();
+                if (saved >= limit) {
+                    until += (int) com.example.yuanxian.equipment.traits.InnateGearRules.special(type, 2).value();
+                    saved -= limit;
+                }
+                receipt.putInt("saved_heat", saved);
+            }
+            if (!receipt.isEmpty()) {
+                custom.put(TOOL_WORK, receipt);
+                result.set(customType, net.minecraft.world.item.component.CustomData.of(custom));
+            }
+        }
+        ForgeHeat.set(result, Math.max(0, heat - cost), until);
+        return wear;
     }
     private void cancelSwing() { swing.cancel(); smith = null; scheduled = ItemStack.EMPTY; hammer = ItemStack.EMPTY; }
     public static void serverTick(Level level, BlockPos pos, BlockState state, ForgingAnvilBlockEntity anvil) { anvil.tick(); }

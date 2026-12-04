@@ -136,6 +136,7 @@ public final class CombatEvents {
     private static void onServerTick(ServerTickEvent.Post event) {
         com.example.yuanxian.combat.runtime.CombatDisciplines.tick(event.getServer());
         com.example.yuanxian.combat.runtime.CombatTraitStates.tick();
+        com.example.yuanxian.equipment.traits.InnateGearCombat.tick(event.getServer());
         CombatSessionManager.tick(event.getServer());
         CombatReactionService.tick();
         CombatDodgeService.tick(event.getServer());
@@ -148,6 +149,7 @@ public final class CombatEvents {
         CombatReactionService.clearAll();
         CombatDodgeService.clearAll();
         CombatService.clearRuntime();
+        com.example.yuanxian.equipment.traits.InnateGearCombat.clear();
         com.example.yuanxian.entity.npc.NpcCombatRuntime.clear();
     }
 
@@ -157,6 +159,7 @@ public final class CombatEvents {
             event.setCanceled(true);
         } else {
             double factor = AscendantWards.knockbackFactor(event.getEntity());
+            factor *= com.example.yuanxian.equipment.traits.InnateGearCombat.incomingKnockback(event.getEntity(), null, 0);
             if (factor < 1) event.setStrength((float) (event.getStrength() * factor));
             if (event.getStrength() > 0 && com.example.yuanxian.cultivation.technique.HeartTechniques.shieldAgainstKnockback(event.getEntity()))
                 event.setCanceled(true);
@@ -171,6 +174,7 @@ public final class CombatEvents {
 
     private static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         if (!event.getLevel().isClientSide()) {
+            com.example.yuanxian.equipment.traits.InnateGearCombat.forget(event.getEntity());
             com.example.yuanxian.combat.runtime.CombatTraitStates.forget(event.getEntity());
             if (event.getEntity() instanceof com.example.yuanxian.entity.npc.NpcEntity npc)
                 com.example.yuanxian.entity.npc.NpcCombatRuntime.leaving(npc);

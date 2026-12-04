@@ -1,6 +1,7 @@
 package com.example.yuanxian.sim.runtime.commerce;
 
 import com.example.yuanxian.sim.commerce.CommerceRules;
+import com.example.yuanxian.sim.commerce.ProductionOrders;
 import com.example.yuanxian.spiritstone.SpiritStoneDenominations;
 import com.example.yuanxian.spiritstone.SpiritStoneStorage;
 import java.math.BigInteger;
@@ -16,6 +17,9 @@ import com.example.yuanxian.item.ModDataComponents;
 public final class CommerceInventory {
     public record Plan(String result,List<ItemStack> items) { public boolean ready(){return result.equals("ok");} }
     public record Payout(String item, int count) { }
+    public record OrderPlan(String result, List<ItemStack> items, Map<String, Integer> received, int price) {
+        public boolean ready() { return result.equals("ok"); }
+    }
     private CommerceInventory() { }
     public static Item item(String id) {
         ResourceLocation key=ResourceLocation.parse(id);
@@ -61,6 +65,47 @@ public final class CommerceInventory {
         return denominations.decompose(BigInteger.valueOf(price)).entrySet().stream()
                 .map(e->new Payout(denominations.tier(e.getKey()).item().toString(),e.getValue().intValueExact()))
                 .toList();
+    }
+    public static OrderPlan planOrder(List<ItemStack> original, String currency, ProductionOrders.Order order,
+                                      int choice, int storageSlots) {
+        if (choice < 0 || choice >= order.choices().size() || storageSlots < 0 || storageSlots > original.size())
+            return failedOrder("invalid_quantity");
+        var copies = original.stream().map(ItemStack::copy).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        var received = new TreeMap<String, Integer>();
+        long sum = 0;
+        for (var good : order.choices().get(choice)) {
+            var item = item(good.item());
+            int missing = order.quantity();
+            for (int grade = 1; grade <= 4 && missing > 0; grade++) {
+                for (int index = 0; index < storageSlots && missing > 0; index++) {
+                    var stack = copies.get(index);
+                    if (!stack.is(item) || orderGrade(stack, order.kind()) != grade) continue;
+                    int units = Math.min(stack.getCount(), missing);
+                    stack.shrink(units);
+                    missing -= units;
+                    sum += (long) units * good.prices().get(grade - 1);
+                    received.merge(good.item() + (grade == 1 ? "" : "#" + grade), units, Integer::sum);
+                }
+            }
+            if (missing != 0) return failedOrder("missing_items");
+        }
+        int price = Math.toIntExact(sum / ProductionOrders.PRICE_SCALE);
+        for (var payout : recyclingPayout(currency, price)) {
+            if (!insert(copies, new ItemStack(item(payout.item())), payout.count(), storageSlots, false))
+                return new OrderPlan("inventory_full", List.of(), Map.of(), price);
+        }
+        return new OrderPlan("ok", List.copyOf(copies), Map.copyOf(received), price);
+    }
+
+    private static OrderPlan failedOrder(String result) { return new OrderPlan(result, List.of(), Map.of(), 0); }
+
+    private static int orderGrade(ItemStack stack, String kind) {
+        return switch (kind) {
+            case "material" -> 1;
+            case "pill" -> stack.getOrDefault(ModDataComponents.PILL_QUALITY.get(), 1);
+            default -> stack.getDamageValue() == 0
+                    ? com.example.yuanxian.forging.ForgingQualityDisplay.quality(stack) : 0;
+        };
     }
     public static ItemStack stack(CommerceRules.Offer offer) {
         return stack(offer,offer.pillQuality()>0?ModDataComponents.PILL_QUALITY.get():null);

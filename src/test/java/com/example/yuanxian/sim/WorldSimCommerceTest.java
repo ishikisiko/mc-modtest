@@ -83,15 +83,45 @@ class WorldSimCommerceTest {
         var r=worker(sim,sim.commerceRules().offer(id).role());
         return sim.quoteCommerce(r.personId(),r.epoch(),id,player,count);
     }
+    @Test void provincialRequestsSurviveSaveAndOnlyOnePlayerCanDeliverThem() {
+        var sim = fresh();
+        sim.refreshProductionOrders();
+        var orders = sim.productionOrders(SITE, "herbalist");
+        var order = orders.stream().filter(o -> o.kind().equals("material")).findFirst().orElseThrow();
+        var required = order.choices().getFirst().getFirst();
+        var npc = worker(sim, "herbalist");
+        assertEquals(2, order.expires()-order.day());
+        assertEquals(30_000, required.prices().getFirst());
+        assertFalse(sim.deliverProductionOrder(npc.personId(), npc.epoch(), A, order, Map.of(required.item(), 1)));
+        var delivery = Map.of(required.item(), order.quantity());
+        assertTrue(sim.deliverProductionOrder(npc.personId(), npc.epoch(), A, order, delivery));
+        assertFalse(sim.deliverProductionOrder(npc.personId(), npc.epoch(), B, order, delivery));
+        var loaded = reload(sim);
+        var spent = loaded.productionOrders(SITE, "herbalist").stream().filter(o -> o.slot()==order.slot()).findFirst().orElseThrow();
+        assertTrue(spent.filled());
+        assertEquals(order.expires(), spent.expires());
+        loaded.advanceLife(DAY+1, DAY);
+        assertTrue(loaded.productionOrders(SITE,"herbalist").stream().anyMatch(o -> o.slot()==order.slot() && !o.filled() && o.day()==1));
+    }
+    @Test void prescriptionQuotaCrossesQualityAndPersistsAfterReload() {
+        var sim = fresh();
+        assertTrue(sim.commitCommerce(bulk(sim, BUY, A, 2), A));
+        assertTrue(sim.commitCommerce(quote(sim, "sell_pill_huiling_q2", B), B));
+        var loaded = reload(sim);
+        assertEquals("purchase_limit", quote(loaded, BUY, A).result());
+        assertEquals(1, market(loaded).items().get(PILL+"#2"));
+        assertTrue(quote(loaded, BUY, B).ready());
+    }
     @Test void batchIsOneReceiptAndCompetingBatchCannotPartiallyCommit() {
         var sim=fresh();var before=market(sim);
-        var alice=bulk(sim,BUY,A,3);var bob=bulk(sim,BUY,B,2);
-        assertTrue(alice.ready());assertEquals(24,alice.price());assertTrue(bob.ready());
+        var alice=bulk(sim,BUY,A,2);var bob=bulk(sim,BUY,B,2);
+        assertTrue(alice.ready());assertEquals(28,alice.price());assertTrue(bob.ready());
         assertTrue(sim.commitCommerce(alice,A));var after=market(sim);
-        assertEquals(1,after.items().get(PILL));assertEquals(before.treasury(),after.treasury());
+        assertEquals(2,after.items().get(PILL));assertEquals(before.treasury(),after.treasury());
         assertEquals(before.transactions()+1,after.transactions());
         assertFalse(sim.commitCommerce(bob,B));assertFalse(sim.commitCommerce(alice,A));assertEquals(after,market(sim));
-        assertEquals("out_of_stock",bulk(sim,BUY,B,2).result());
+        assertEquals("purchase_limit",quote(sim,BUY,A).result());
+        assertTrue(bulk(sim,BUY,B,2).ready());
         assertEquals(after,reload(sim).commerce(SITE).orElseThrow());
     }
 
@@ -179,7 +209,8 @@ class WorldSimCommerceTest {
     }
     @Test void legacySoldOutArmorPatternsRemainPurchasableWithoutRefillingSavedInventory() {
         for(int legacyStock:new int[]{0,4}) {
-            var original=fresh();assertTrue(original.commitCommerce(bulk(original,BUY,A,4),A));
+            var original=fresh();assertTrue(original.commitCommerce(bulk(original,BUY,A,2),A));
+            assertTrue(original.commitCommerce(bulk(original,BUY,B,2),B));
             var before=market(original);
             var root=JsonParser.parseString(new String(original.toBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
             var items=root.getAsJsonObject("commerce").getAsJsonObject("markets").getAsJsonObject(SITE).getAsJsonObject("items");
@@ -258,15 +289,15 @@ class WorldSimCommerceTest {
             root.getAsJsonObject("life").getAsJsonObject("supplies").getAsJsonObject(SITE).addProperty("treasury",treasury);
             var sim=WorldSim.fromBytes(root.toString().getBytes(StandardCharsets.UTF_8),SimFixtures.graph(SEED),SimFixtures.data());
             for(var r:sim.lifeResidents())sim.activateLife(r.personId());
-            assertEquals(4,quote(sim,BUY,A).available());
-            assertTrue(sim.commitCommerce(bulk(sim,BUY,A,3),A));
+            assertEquals(2,quote(sim,BUY,A).available());
+            assertTrue(sim.commitCommerce(bulk(sim,BUY,A,2),A));
             assertTrue(sim.commitCommerce(bulk(sim,"sell_spirit_leaf",A,3),A));
             assertTrue(sim.commitCommerce(quote(sim,"sell_pill_huiling_q4",B),B));
             assertTrue(sim.commitCommerce(quote(sim,"inn_rest",A),A));
             assertEquals(treasury,market(sim).treasury());
             assertEquals(treasury,market(reload(sim)).treasury());
             assertEquals(4,market(sim).transactions());
-            assertEquals(1,market(sim).items().get(PILL));
+            assertEquals(2,market(sim).items().get(PILL));
             assertEquals(1,market(sim).items().get(PILL+"#4"));
             assertEquals(3,sim.lifeSupply(SITE).orElseThrow().stock());
         }
@@ -283,11 +314,15 @@ class WorldSimCommerceTest {
         assertEquals(before,market(loaded));
     }
     @Test void lastItemCanOnlyBeCommittedOnceAcrossTwoPlayers() {
-        var sim=fresh();for(int i=0;i<3;i++)assertTrue(sim.commitCommerce(quote(sim,BUY,A),A));
-        var alice=quote(sim,BUY,A);var bob=quote(sim,BUY,B);assertEquals(1,alice.available());
-        assertFalse(sim.commitCommerce(alice,B),"a quote also binds its registered player");
-        assertTrue(sim.commitCommerce(alice,A));assertFalse(sim.commitCommerce(bob,B));assertFalse(sim.commitCommerce(alice,A));
-        assertEquals(0,market(sim).items().get(PILL));assertEquals(4,market(sim).transactions());
+        var sim=fresh();
+        assertTrue(sim.commitCommerce(bulk(sim,BUY,A,2),A));
+        assertTrue(sim.commitCommerce(quote(sim,BUY,B),B));
+        String third="00000000-0000-0000-0000-00000000000c";
+        sim.registerPlayerActor(third,"Chen");
+        var chen=quote(sim,BUY,third);var bob=quote(sim,BUY,B);assertEquals(1,chen.available());
+        assertFalse(sim.commitCommerce(chen,B),"a quote also binds its registered player");
+        assertTrue(sim.commitCommerce(chen,third));assertFalse(sim.commitCommerce(bob,B));assertFalse(sim.commitCommerce(chen,third));
+        assertEquals(0,market(sim).items().get(PILL));assertEquals(3,market(sim).transactions());
         assertEquals("out_of_stock",quote(sim,BUY,A).result());
     }
     @Test void playerTradesPreserveTownLifeTreasuryAndRespectFiniteHerbStorage() {
@@ -360,7 +395,7 @@ class WorldSimCommerceTest {
         var sim=fresh();var root=JsonParser.parseString(new String(sim.toBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
         var commerce=root.getAsJsonObject("commerce");commerce.getAsJsonObject("markets").getAsJsonObject(SITE).getAsJsonObject("items").addProperty(PILL,-1);
         assertThrows(SimFormatException.class,()->WorldSim.fromBytes(root.toString().getBytes(StandardCharsets.UTF_8),SimFixtures.graph(SEED),SimFixtures.data()));
-        commerce.getAsJsonObject("markets").getAsJsonObject(SITE).getAsJsonObject("items").addProperty(PILL,4);commerce.addProperty("schema",4);
+        commerce.getAsJsonObject("markets").getAsJsonObject(SITE).getAsJsonObject("items").addProperty(PILL,4);commerce.addProperty("schema",5);
         assertThrows(SimFormatException.class,()->WorldSim.fromBytes(root.toString().getBytes(StandardCharsets.UTF_8),SimFixtures.graph(SEED),SimFixtures.data()));
     }
     @Test void pausedWorldDoesNotTrade() {

@@ -2,6 +2,7 @@ package com.example.yuanxian.mixin;
 
 import com.example.yuanxian.equipment.immortal.ArmorSetCombat;
 import com.example.yuanxian.equipment.immortal.ArmorSetAbilities;
+import com.example.yuanxian.equipment.traits.InnateGearCombat;
 import com.example.yuanxian.stats.runtime.RealmArmorRuntime;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -21,7 +22,7 @@ public abstract class ArmorSetFinalDamageMixin {
     private float yuanxian$settlementAlreadyAbsorbed(float absorbed) {
         if (absorbed <= 0) return absorbed;
         var frame = RealmArmorRuntime.currentContainer((LivingEntity) (Object) this);
-        return frame != null && ArmorSetAbilities.settlement(frame.getSource()) ? 0 : absorbed;
+        return frame != null && (ArmorSetAbilities.settlement(frame.getSource()) || InnateGearCombat.settlement(frame.getSource())) ? 0 : absorbed;
     }
 
     @Redirect(method = "actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V",
@@ -31,7 +32,9 @@ public abstract class ArmorSetFinalDamageMixin {
             require = 1)
     private float yuanxian$finalArmorSetDamage(DamageContainer container) {
         float damage = container.getNewDamage();
-        float finalDamage = ArmorSetCombat.finalDamage((LivingEntity) (Object) this, container.getSource(), damage);
+        var target = (LivingEntity) (Object) this;
+        float finalDamage = InnateGearCombat.settlement(container.getSource()) ? damage
+                : InnateGearCombat.finalDamage(target, container.getSource(), ArmorSetCombat.finalDamage(target, container.getSource(), damage));
         if (finalDamage != damage) container.setNewDamage(finalDamage);
         return finalDamage;
     }

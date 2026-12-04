@@ -2,6 +2,7 @@ package com.example.yuanxian.forging;
 
 import com.example.yuanxian.enchanting.SealRune;
 import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.equipment.traits.InnateGearRules;
 import net.minecraft.world.item.ItemStack;
 import java.util.Map;
 
@@ -41,8 +42,7 @@ public final class WorkshopStriking {
     public static Strike result(ItemStack input,int direction,FoundryRules.Hammer hammer,int skill,int heat,ItemStack hammerStack) {
         if (WorkshopItems.valid(input)) {
             var before=input.get(ModDataComponents.WORKPIECE.get());
-            var contribution=FormingMath.contribution(WorkshopRules.get().formingPoints(before.recipe())-before.points(),
-                    hammer,skill,heat,FoundryRules.get(),SealRune.KUAICHENG.fraction(hammerStack),SealRune.JINGDUAN.fraction(hammerStack));
+            var contribution = formingContribution(before, hammer, skill, heat, hammerStack);
             if(contribution.points()<1)throw new IllegalArgumentException("Cold or completed workpiece");
             var piece=before.work(contribution.points(),WorkshopRules.get());
             var result=WorkshopItems.advance(input,piece);
@@ -55,5 +55,35 @@ public final class WorkshopStriking {
         result.set(ModDataComponents.TEMPER.get(), WorkshopEquipment.record(input).strike(direction, craft, WorkshopRules.get()));
         WorkshopEquipment.refresh(result);
         return new Strike(result,0);
+    }
+
+    private static FormingMath.Contribution formingContribution(Workpiece piece, FoundryRules.Hammer hammer,
+                                                                 int skill, int heat, ItemStack hammerStack) {
+        int goal = WorkshopRules.get().formingPoints(piece.recipe());
+        int remaining = goal - piece.points();
+        var tuning = FoundryRules.get();
+        double strength = SealRune.KUAICHENG.fraction(hammerStack);
+        double merit = SealRune.JINGDUAN.fraction(hammerStack);
+        var ordinary = FormingMath.contribution(remaining, hammer, skill, heat, tuning, strength, merit);
+        if (ordinary.points() == 0 || hammerStack.isEmpty()) return ordinary;
+        String id = InnateGearRules.id(hammerStack).getPath();
+        if (!java.util.Set.of("forging_hammer", "xuantie_forging_hammer", "netherite_forging_hammer").contains(id)) return ordinary;
+        var rule = InnateGearRules.special(id, 0);
+        double progress = piece.points() / (double) goal;
+        boolean warm = switch (id) {
+            case "forging_hammer" -> progress < rule.threshold();
+            case "xuantie_forging_hammer" -> heat < tuning.heat().ideal() * rule.threshold();
+            default -> progress >= rule.threshold();
+        };
+        int quality = ordinary.quality();
+        if (warm && heat < tuning.heat().ideal()) {
+            int ideal = FormingMath.contribution(remaining, hammer, skill, tuning.heat().ideal(), tuning, strength, merit).quality();
+            quality += (int) Math.round((ideal - quality) * rule.value());
+        }
+        if (id.equals("netherite_forging_hammer") && ordinary.points() == remaining) {
+            int raw = FormingMath.contribution(Integer.MAX_VALUE, hammer, skill, heat, tuning, strength, merit).points();
+            quality = Math.min(10_000, quality + Math.min(raw - remaining, (int) InnateGearRules.special(id, 2).value()));
+        }
+        return new FormingMath.Contribution(ordinary.points(), quality);
     }
 }
