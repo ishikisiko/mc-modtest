@@ -64,7 +64,7 @@ LANG = {
     "message.yuanxian.alchemy.stage_pill_required": ("手持%s，长按右键服用后开始突破。", "手持%s，长按右键服用后开始突破。"),
     "message.yuanxian.alchemy.stage_pill_busy": ("请先结束当前修炼或突破。", "请先结束当前修炼或突破。"),
     "message.yuanxian.alchemy.stage_pill_restore": ("补满修为后按 N 恢复原境界。", "补满修为后按 N 恢复原境界。"),
-    "message.yuanxian.alchemy.stage_pill_inapplicable": ("此丹不能用于当前阶段，请在 H 修炼页查看。", "此丹不能用于当前阶段，请在 H 修炼页查看。"),
+    "message.yuanxian.alchemy.stage_pill_inapplicable": ("此丹不适用于当前阶段。", "此丹不适用于当前阶段。"),
     "message.yuanxian.alchemy.stage_pill_changed": ("服用期间物品或所在维度发生变化，请重新服丹。", "服用期间物品或所在维度发生变化，请重新服丹。"),
     "tooltip.yuanxian.alchemy.stage_pill_use": ("长按右键服用，随后静止冲关。冲关中断会消耗丹药。", "长按右键服用，随后静止冲关。冲关中断会消耗丹药。"),
     "tooltip.yuanxian.alchemy.stage_pill_quality": ("品质：%s。各品级均可用于突破。", "品质：%s。各品级均可用于突破。"),

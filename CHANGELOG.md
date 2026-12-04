@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.188.1
+
+- 精简 H 修炼页的常驻文字。移除重复状态、水墨图题字、达标标记和服丹说明。需要破境丹时按 N 查看丹名。
+
 ## 0.188.0
 
 - 炼气三升四、六升七，以及筑基至化神各境的初升中、中升后改为服用该境界的破境丹。H 修炼页显示用药，取消通用突破按钮。无丹药要求的普通阶段继续按 N。

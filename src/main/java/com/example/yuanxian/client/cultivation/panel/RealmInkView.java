@@ -26,8 +26,8 @@ final class RealmInkView {
         var status = c.meditation();
         var mode = RealmInkMotion.mode(status == null ? null : status.state(), c.progressFull(), c.study().isPresent());
         double seconds = clock.sample(Util.getMillis(), mode.moving());
-        float size = Math.max(1, Math.min(width - 4, height - 28));
-        Box box = new Box(x + (width - size) / 2f, y + Math.max(0, (height - 28 - size) / 2f), size / 400f);
+        float size = Math.max(1, Math.min(width - 4, height - 8));
+        Box box = new Box(x + (width - size) / 2f, y + (height - size) / 2f, size / 400f);
         int color = switch (mode) {
             case SPIRIT -> 0xFF3A726F;
             case ADVANCING -> 0xFF977637;
@@ -54,14 +54,6 @@ final class RealmInkView {
                     Math.max(0, Math.min(1, progress)), CultivationInkTheme.GOLD, .35f);
             ring.end(false);
         }
-        CultivationInkTheme.centered(g, c.font(), CultivationInkTheme.tr(style.key() + ".title"),
-                x, y + height - 26, width, true, CultivationInkTheme.INK);
-        String flowKey = mode == RealmInkMotion.Mode.IDLE ? "flow.idle"
-                : mode.advancing() ? "flow.advancing"
-                : mode == RealmInkMotion.Mode.CONSOLIDATING ? "flow.consolidating"
-                : "flow." + style.key();
-        CultivationInkTheme.centered(g, c.font(), CultivationInkTheme.tr(flowKey),
-                x, y + height - 10, width, false, CultivationInkTheme.JADE);
     }
 
     private record Box(float x, float y, float scale) {

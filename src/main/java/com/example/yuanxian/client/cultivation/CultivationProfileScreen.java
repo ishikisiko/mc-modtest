@@ -299,8 +299,12 @@ public final class CultivationProfileScreen extends Screen {
     private void drawFooter(GuiGraphics g, PanelContext c, int right, int footerTop) {
         String hint = Component.translatable("screen.yuanxian.cultivation.close_hint",
                 ClientCultivationKeyMappings.OPEN_PROFILE.getTranslatedKeyMessage()).getString();
-        CultivationInkTheme.pair(g, font, c.profile() == null ? c.unavailableText() : c.sessionText(),
-                hint, panelLeft + 8, footerTop + 3, panelWidth - 16, CultivationInkTheme.MUTED);
+        String status = c.profile() == null ? c.unavailableText() : c.sessionText();
+        if (view == View.MEDITATION && c.meditation() != null && !c.meditation().state().active()) {
+            status = "";
+        }
+        CultivationInkTheme.pair(g, font, status, hint, panelLeft + 8, footerTop + 3,
+                panelWidth - 16, CultivationInkTheme.MUTED);
     }
 
     private <T extends AbstractWidget> T addPanelWidget(T widget) {
