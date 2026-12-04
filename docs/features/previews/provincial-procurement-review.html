@@ -22,9 +22,9 @@
   .row h2 { font-size: 17px; }
   .tag { font-size: 12px; color: var(--muted); }
   .controls { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-  button { min-height: 29px; padding: 3px 8px; border: 1px solid #bdcbbe; border-radius: 5px; background: var(--paper); color: var(--green); cursor: pointer; font: inherit; font-size: 12px; }
+  button, select { min-height: 29px; padding: 3px 8px; border: 1px solid #bdcbbe; border-radius: 5px; background: var(--paper); color: var(--green); cursor: pointer; font: inherit; font-size: 12px; }
   button:hover { background: var(--mint); }
-  button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  :is(button, select):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   button[aria-pressed="true"] { background: var(--mint); border-color: #92af9e; }
   button.primary { color: #fff; background: var(--green); border-color: var(--green); }
   button.primary:hover { background: #247359; }
@@ -91,11 +91,11 @@
           </div>
         </div>
         <table id="board">
-          <thead><tr><th scope="col">收购品</th><th scope="col">到期</th><th scope="col">整单货款</th><th scope="col">零售单价</th><th scope="col">操作</th></tr></thead>
+          <thead><tr><th scope="col">收购品</th><th scope="col">到期</th><th scope="col">参考货款</th><th scope="col">零售单价</th><th scope="col">操作</th></tr></thead>
           <tbody id="board-rows"></tbody>
         </table>
         <p class="small status" role="status" id="status"></p>
-        <p class="small">同种同阶的丹药可混交。养元丹单收 8 颗，交 5 下品＋2 中品＋1 上品，仍收 120 枚下品灵石。第 3 日到期表示只在第 1、2 日可交。</p>
+        <p class="small">同种同阶的丹药可混交。养元丹单收 8 颗，交 5 下品＋2 中品＋1 上品，整单为 75＋45＋30＝150 枚下品灵石。订单板的丹药零售栏展示下品价格。</p>
       </section>
 
       <section class="panel" aria-labelledby="quota-title">
@@ -117,7 +117,7 @@
         </section>
         <section class="panel">
           <h2>接取、交货与补位</h2>
-          <p>允许关注订单并回头查看。交货前显示各品质将扣几颗，优先选择有仓位的低品质丹药。服务端核对有效期、仓位和收款空间后整批结算。多人同时交同一单只结算一次。</p>
+          <p>允许关注订单并回头查看。交货前显示各品质将扣几颗和整单货款，优先选择有仓位的低品质丹药。服务端核对有效期、仓位和收款空间后整批结算。多人同时交同一单只结算一次。</p>
           <p>已成交位留空到次日，已过期的未成交单随换日清除，旧单照原期计算。</p>
         </section>
       </div>
@@ -126,26 +126,32 @@
     <div>
       <section class="panel" aria-labelledby="prices-title">
         <div class="row">
-          <h2 id="prices-title">丹药零售加价试算</h2>
+          <h2 id="prices-title">按品质试算价格</h2>
           <div class="controls" id="markup" role="group" aria-label="丹药零售在订单收货价上的加价">
+            <select id="price-quality" aria-label="试算丹药品质">
+              <option value="0">下品</option>
+              <option value="1">中品</option>
+              <option value="2">上品</option>
+              <option value="3">极品</option>
+            </select>
             <button type="button" data-percent="10" aria-pressed="true">+10%</button>
             <button type="button" data-percent="15" aria-pressed="false">+15%</button>
             <button type="button" data-percent="20" aria-pressed="false">+20%</button>
           </div>
         </div>
         <table class="price-table">
-          <thead><tr><th scope="col">商品</th><th scope="col">现行零售</th><th scope="col">订单收货</th><th scope="col">新零售</th><th scope="col">现买现交差额</th></tr></thead>
+          <thead><tr><th scope="col">商品</th><th scope="col">原零售基准</th><th scope="col">订单单价</th><th scope="col">新零售</th><th scope="col">单价差额</th></tr></thead>
           <tbody id="price-rows"></tbody>
         </table>
-        <p class="small">金额为下品灵石。订单各品质统一计价，表中丹药零售以同款下品为例。材料零售沿用现行价。</p>
-        <p class="guide"><b>丹药零售建议按该品质基准 ×1.5 后加 10%，向上取整。</b> 养元丹订单每颗给 15 枚，药铺下品零售为 17 枚。</p>
+        <p class="small">金额为下品灵石。订单单价的小数保留到整批结算，材料零售沿用现行价。</p>
+        <p class="guide"><b>每颗按实际品质的原零售基准 ×1.5 收货。</b> 养元丹下、中、上、极品依次收 15、22.5、30、45 枚。新零售按对应品质的订单单价加 10% 后向上取整，可切换试算。</p>
         <div class="rule">
           <h3>材料价与批量</h3>
           <p>基础材料单建议每批 8 份，挂 2 个游戏日。聚灵叶零售每份 2 枚，保留订单按基准 ×1.5 则收 3 枚。用柜台材料交满一单可赚 8 枚，受当期材料单数量和仓位限制。</p>
         </div>
         <div class="rule">
           <h3>基准价与取整</h3>
-          <p>丹药订单按同款下品的现行零售价作基准，乘 1.5 得到统一单价，整单向下取整。货架仍按实际品质定价，平时与挂单期同价。开脉丹、战备丹、凝元果等缺现成报价，配置基准和收货仓后再挂牌。</p>
+          <p>挂单时锁定该丹种各品质的原零售基准和倍率。各品质单价乘交货数量后相加，最终向下取整一次。筑基丹目前只有单一药铺报价，列表用下品试算，其他品质需补齐基准。开脉丹、战备丹和凝元果也需配置基准及收货仓后再挂牌。</p>
         </div>
       </section>
 
@@ -167,7 +173,7 @@
   <section class="panel checks">
     <h2>仓储与验收</h2>
     <p>材料进职业药仓，丹药按实际品质入仓。回复丹现有每品上限 16，有效仓位合计够 8 颗即可挂牌。筑基丹沿用总容量 4，按品质记数，仓存合计不高于 1 时可挂 3 颗单。</p>
-    <p>验收混交计价与分品入仓。交货时用背包和各品质空位核对整批，仓位不足则保留原交易状态。另检查个人购买额度跨品质、跨州共享，重启后能恢复。</p>
+    <p>验收按品质计价、整单取整与分品入仓。交货时核对各品质仓位，仓位不足则保留原交易状态。另检查个人购买额度跨品质、跨州共享，重启后能恢复。</p>
   </section>
 </main>
 
@@ -180,20 +186,23 @@
     combat: { title: "较难战备丹", example: "破障、护脉等", perWindow: 1, windowDays: 2, count: 4, days: 5 },
     breakthrough: { title: "高成本突破丹", example: "筑基丹", perWindow: 2, windowDays: 5, count: 3, days: 5 }
   };
+  const recoveryPriceFactors = [1, 1.5, 2, 3];
+  const recoveryPrices = (base) => recoveryPriceFactors.map((factor) => base * factor);
   const items = [
-    { id: "leaf", name: "聚灵叶", kind: "材料", count: 8, days: 2, retailBase: 2 },
-    { id: "dew", name: "凝露花", kind: "材料", count: 8, days: 2, retailBase: 2 },
-    { id: "sun", name: "赤阳根", kind: "材料", count: 8, days: 2, retailBase: 2 },
-    { id: "qi", name: "回灵丹", kind: "丹药", retailBase: 8, ...pillRules.recovery },
-    { id: "heal", name: "养元丹", kind: "丹药", retailBase: 10, ...pillRules.recovery },
-    { id: "burst", name: "回春丹", kind: "丹药", retailBase: 14, ...pillRules.recovery },
-    { id: "foundation", name: "筑基丹", kind: "丹药", retailBase: 64, ...pillRules.breakthrough }
+    { id: "leaf", name: "聚灵叶", kind: "材料", count: 8, days: 2, basePrices: [2] },
+    { id: "dew", name: "凝露花", kind: "材料", count: 8, days: 2, basePrices: [2] },
+    { id: "sun", name: "赤阳根", kind: "材料", count: 8, days: 2, basePrices: [2] },
+    { id: "qi", name: "回灵丹", kind: "丹药", basePrices: recoveryPrices(8), ...pillRules.recovery },
+    { id: "heal", name: "养元丹", kind: "丹药", basePrices: recoveryPrices(10), ...pillRules.recovery },
+    { id: "burst", name: "回春丹", kind: "丹药", basePrices: recoveryPrices(14), ...pillRules.recovery },
+    { id: "foundation", name: "筑基丹", kind: "丹药", basePrices: [64], ...pillRules.breakthrough }
   ];
   const dayLabel = document.getElementById("day");
   const log = document.getElementById("status");
   const rows = document.getElementById("board-rows");
   const priceRows = document.getElementById("price-rows");
   const markupPicker = document.getElementById("markup");
+  const priceQuality = document.getElementById("price-quality");
   const priceExamples = items.filter((item) => item.kind === "丹药" || item.id === "leaf");
   let day;
   let orders;
@@ -202,7 +211,7 @@
   function post(item) {
     return {
       item, posted: day, deadline: day + item.days, delivered: false, watched: false,
-      payout: Math.floor(item.retailBase * 3 * item.count / 2)
+      orderPrices: item.basePrices.map((base) => base * 3 / 2)
     };
   }
 
@@ -221,9 +230,8 @@
     return additions.length;
   }
 
-  function shopPrice(item) {
-    if (item.kind === "材料") return item.retailBase;
-    return Math.ceil(item.retailBase * 3 * (100 + markup) / 200);
+  function shopPrice(item, base) {
+    return item.kind === "材料" ? base : Math.ceil(base * 3 * (100 + markup) / 200);
   }
 
   function renderQuotas() {
@@ -238,14 +246,19 @@
   }
 
   function renderPrices() {
+    const grade = Number(priceQuality.value);
     priceRows.innerHTML = priceExamples.map((item) => {
-      const orderUnit = item.retailBase * 3 / 2;
-      const retail = shopPrice(item);
+      const base = item.basePrices[item.kind === "丹药" ? grade : 0];
+      if (base === undefined) {
+        return '<tr><th scope="row">' + item.name + '</th><td colspan="4" class="tag">该品质待配价</td></tr>';
+      }
+      const orderUnit = base * 3 / 2;
+      const retail = shopPrice(item, base);
       const difference = orderUnit - retail;
       const sign = difference > 0 ? "+" : "−";
       const gap = Math.abs(difference);
       const tone = difference > 0 ? "retail-gain" : "retail-loss";
-      return '<tr><th scope="row">' + item.name + '</th><td>' + item.retailBase +
+      return '<tr><th scope="row">' + item.name + '</th><td>' + base +
         '</td><td>' + orderUnit + '</td><td class="pick">' + retail +
         '</td><td><div class="delta ' + tone + '"><span>' + sign + gap +
         '</span><i aria-hidden="true" style="--delta:' + gap + '"></i></div></td></tr>';
@@ -263,6 +276,10 @@
       const left = order.deadline - day;
       const filled = Math.max(0, left) * 100 / item.days;
       const mixable = item.kind === "丹药" ? " · 可混交" : "";
+      const lowPay = Math.floor(order.orderPrices[0] * item.count);
+      const highPay = Math.floor(order.orderPrices.at(-1) * item.count);
+      let payout = lowPay !== highPay ? lowPay + '–' + highPay : String(lowPay);
+      if (item.kind === "丹药" && order.orderPrices.length === 1) payout += '<span class="duration">按下品试算</span>';
       const controls = open
         ? '<button type="button" aria-pressed="' + order.watched + '" data-action="watch" data-index="' + index + '">' +
           (order.watched ? "已关注" : "关注") + '</button><button class="primary" type="button" data-action="deliver" data-index="' + index + '">交货</button>'
@@ -272,7 +289,7 @@
         '<td class="deadline">第 ' + order.deadline + ' 日<span class="duration">挂牌第 ' + order.posted + ' 日' +
         (open ? " · 余 " + left + " 日" : "") + '</span>' +
         (open ? '<span class="timebar" aria-hidden="true"><i style="width:' + filled + '%"></i></span>' : "") +
-        '</td><td>' + order.payout + '</td><td class="pick">' + shopPrice(item) +
+        '</td><td>' + payout + '</td><td class="pick">' + shopPrice(item, item.basePrices[0]) +
         '</td><td><div class="actions">' + controls + '</div></td></tr>';
     }).join("");
   }
@@ -317,6 +334,7 @@
     renderPrices();
     render();
   });
+  priceQuality.addEventListener("change", renderPrices);
   renderQuotas();
   renderPrices();
   reset();
