@@ -113,7 +113,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 武器与穿戴装备定价提案：[独立试算网页](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html)与[网页源文件](../features/previews/forged-equipment-pricing.html)，列出现有成品的原料参考成本、按品质及耐久的报价，以及[铁匠铺订单](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html#orders)的种类、批量、期限和货款。
 
-武器与工具本体特性提案：[按物品查看特性和试算](https://assets.ishiki333hhh.win/previews/weapon-tool-traits/index.html)，覆盖源仙的战斗兵器、法器、镐斧铲锄和专用器物。[提案源文件](../features/previews/weapon-tool-traits.html)保留每件的触发、效果和实现边界。
+武器与工具本体特性提案：[按物品查看特性和试算](https://assets.ishiki333hhh.win/previews/weapon-tool-traits/index.html)，覆盖源仙的战斗兵器、法器、镐斧铲锄和专用器物。[提案源文件](../features/previews/weapon-tool-traits.html)记录每件的多项效果、层数和实物结算规则。
 
 炼器配方改稿：[去掉配方中的灵石](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html#recipes)，可对比白青灵金、日魄乌金的新旧炉方和成品价格。
 
