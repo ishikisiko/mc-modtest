@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>药铺柜台设计 · 源仙</title>
+<style>
+  :root {
+    color-scheme: light;
+    --wood: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAi0lEQVR42mN4dX3z/4HCOQG2/xkGyvJ9S+uwOwAkeH7nRJpgZDuwOgAkQGsHwOzAcABMgpYOQLYDwwG0shQXHrwOOLmpCy8eVCFAiSOHZxogFH3IoTOaCwa/A0iJz9EoGH4OoGURTJcQICbRkuwAaueG0UQ46oBRB4x2TAZXxwTEGQgMdgCyqwYCAwCTrBw75yPusgAAAABJRU5ErkJggg=="); --paper: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZElEQVR42mP4//nq/4HC3aXR/xkGyvKntw+iOuD90zN0xaMOGD4OePv4JBiPRsGoA0YdMOqAUQeMHAfAyn5y6wCSHUAtC4dmFKD7fuSFwKgDBl0iHI2C4esAEGcgMNgBIGIgMQBPMjcoMOxZZQAAAABJRU5ErkJggg=="); --inventory: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEABAMAAACuXLVVAAAAFVBMVEUAAAD////GxsaLi4tVVVU3NzcAAADfJpm/AAAAAXRSTlMAQObYZgAAAV9JREFUeNrt2k1qwkAYgOGs3DulPYDaAzjSG0gvIO4VSu5/hG6SZhGEaZPJ17TPuxokwoNJxs+fpmlrdGuK22xr9FIOuFcBpNs3ALsKHd7LAQkgHvB67Xq7PuhSGXDqem4fdAcAAAD4RYDxtpmXBQwH94sEALB+wH7bFQUYbm3XwDTA8FLmKMDXQwGAHA04hQNyNOAUDsiLAIZt86lfpH339BFgqYmoB+SoU9ADwq+BaMC/3wdW8F5QfyIaABETUeApGO+SyVgOABAOWHYi8i0ZAMDqAeUTUXmzT0TXrkvUKbh0RxwBAAAAAAAA/iRg/GFn3LFf+CcVQOWpeKZF/vFtONMiAQAAAAAAAIQDpk3F0xfJRAQAAAAAAABgIjIRAQAAAAAAAJiI/G4IYCoGAAAAAAAAMBWbCQF253LA5nCuUTmg+agCuJUDNm2NGkmSJEmSJEmSJEmSJEmSJElSaZ+zQHAU0NO5VQAAAABJRU5ErkJggg==");
+    --ink: #342a1d; --muted: #625644; --forest: #254d38; --line: #c9d0be;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #eaeee5; font: 14px/1.45 "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+  main { width: min(100% - 36px, 1300px); min-width: 968px; margin: 0 auto; padding-bottom: 18px; }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--forest); }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :is(button, input, select):focus-visible { outline: 2px solid #39734a; outline-offset: 2px; }
+  .heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding: 13px 0 10px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 27px; line-height: 1.25; }
+  .heading p { color: var(--muted); margin-top: 3px; }
+  .layout { display: grid; grid-template-columns: minmax(675px, 1fr) minmax(245px, 300px); gap: 12px; align-items: start; margin-top: 12px; }
+  .preview { padding: 14px; border: 1px solid #39453b; background: #28342d; }
+  .game-face {
+    border: 10px solid transparent; border-image: var(--wood) 5 fill / 10px stretch;
+    image-rendering: pixelated; padding: 0 5px 5px; box-shadow: 0 6px 16px #10150f88;
+  }
+  .game-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 2px solid #b19c77; margin-bottom: 8px; }
+  .game-head h2 { font-size: 20px; letter-spacing: .035em; }
+  .wallet { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; color: #403621; }
+  .wallet small { color: #645540; font-size: 11px; margin-left: 5px; }
+  .icon { width: 31px; height: 31px; object-fit: contain; image-rendering: pixelated; vertical-align: middle; flex: none; }
+  .wallet .icon { width: 24px; height: 24px; }
+  .counter { display: grid; grid-template-columns: minmax(154px, 1fr) minmax(240px, 1.45fr) minmax(132px, .78fr); gap: 8px; align-items: stretch; }
+  .heading-label { font-size: 15px; font-weight: 750; margin-bottom: 5px; text-shadow: 1px 1px #fff4d178; }
+  .rack { border: 4px solid #70543b; border-top-color: #ad8a57; border-bottom-color: #55412e; background: #8d6948; padding: 3px; box-shadow: inset 1px 1px #a27c54; }
+  .shelf-line { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-bottom: 6px solid #765533; box-shadow: inset 0 -2px #e2c68e; background: #cbb084; padding: 2px 2px 3px; }
+  .shelf-line + .shelf-line { margin-top: 3px; }
+  .goods { min-width: 0; min-height: 78px; padding: 3px 1px 1px; display: grid; justify-items: center; align-content: center; gap: 0; background: transparent; border: 1px solid transparent; border-radius: 0; }
+  .goods:hover, .goods[aria-pressed="true"] { background: #e8d2a4; border-color: #8e623b; }
+  .goods .icon { width: 39px; height: 39px; filter: drop-shadow(2px 2px #644b353f); }
+  .goods span { font-size: 12px; font-weight: 720; white-space: nowrap; }
+  .goods small { color: #61543a; font-size: 11px; white-space: nowrap; }
+  .work { min-height: 302px; display: flex; flex-direction: column; border: 7px solid transparent; border-image: var(--paper) 5 fill / 7px stretch; padding: 2px 5px 4px; }
+  .work-head { display: flex; justify-content: space-between; gap: 5px; align-items: baseline; border-bottom: 1px solid #b6a37e; padding-bottom: 4px; }
+  .work-head h3 { font-size: 18px; }
+  .mode { font-size: 12px; color: #63533d; white-space: nowrap; }
+  .tray {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: center;
+    min-height: 76px; padding: 4px; margin-top: 6px;
+    border: 5px solid #866244; border-top-color: #6d4d32; border-bottom-color: #a17b51;
+    background: #c09e6e; box-shadow: inset 0 2px #8c654a, inset 0 -2px #e0c48f;
+  }
+  .work.drag-ready .tray { outline: 2px solid #39734a; }
+  .parcel { min-height: 57px; display: grid; justify-items: center; align-content: center; gap: 0; box-shadow: inset 1px 1px #92724c, inset -1px -1px #d9bc8b; background: #b8996c; }
+  .parcel .icon { filter: drop-shadow(2px 2px #674d3b48); }
+  .parcel strong { font-size: 12px; white-space: nowrap; }
+  .parcel small { color: #57452d; font-size: 11px; white-space: nowrap; }
+  .tray-empty { grid-column: 1 / -1; color: #51432d; text-align: center; }
+  .context-line { min-height: 22px; font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 5px; align-items: center; margin-top: 4px; }
+  .trade-fields { display: flex; justify-content: space-between; gap: 6px; align-items: end; min-height: 31px; }
+  .field { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; }
+  .field input, .field select, .step { border: 1px solid #9b815a; border-radius: 0; min-height: 25px; background: #f5e8c9; padding: 1px 3px; }
+  .field input { width: 38px; text-align: center; appearance: textfield; }
+  .field input::-webkit-inner-spin-button { appearance: none; }
+  .step { width: 22px; padding: 0; }
+  .step:disabled { color: #867a62; }
+  .checkout { margin-top: auto; }
+  .settle-line { min-height: 35px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #baa783; margin-top: 5px; padding-top: 4px; }
+  .settle-line .amount { display: inline-flex; gap: 4px; align-items: center; color: #284f36; font-size: 21px; font-weight: 800; white-space: nowrap; }
+  .amount small { font-size: 11px; color: #53482f; font-weight: 400; }
+  .amount .icon { width: 24px; height: 24px; }
+  .actions { display: flex; gap: 5px; margin-top: 3px; min-height: 34px; }
+  .actions button { border-radius: 0; border: 1px solid #8f7454; background: #ebd7ab; color: #3d3020; min-height: 34px; padding: 1px 7px; }
+  .actions .confirm { display: inline-flex; justify-content: center; align-items: center; gap: 6px; flex: 1; background: #d9bb83; box-shadow: inset 0 1px #f3dcae, inset 0 -2px #a67b53; font-weight: 800; }
+  .actions .confirm img { width: 25px; height: 25px; }
+  .actions button:hover:not(:disabled) { background: #f6dfb4; }
+  .actions button:disabled { opacity: .58; box-shadow: none; }
+  .status { font-size: 12px; color: #7a3e25; min-height: 17px; margin-top: 3px; }
+  .status.success { color: #285940; }
+  .slips { display: grid; gap: 5px; }
+  .slip { display: flex; gap: 3px; text-align: left; align-items: center; min-height: 56px; padding: 4px 3px; background: #ebd9ab; border: 1px solid #9d8158; border-radius: 0; box-shadow: inset 1px 1px #fff2cc, 1px 2px #94785372; }
+  .slip[aria-pressed="true"], .slip:hover { border-color: #844d32; background: #f5e4bc; box-shadow: inset 3px 0 #a55d43, 1px 2px #94785372; }
+  .slip .icon { width: 28px; height: 28px; }
+  .slip strong, .slip small { display: block; }
+  .slip strong { font-size: 13px; }
+  .slip small { font-size: 11px; color: #645338; white-space: nowrap; }
+  .inventory-wrap { width: 352px; margin: 6px auto 0; }
+  .inventory-caption { color: #e6e7d9; font-size: 12px; margin-bottom: 2px; }
+  .inventory { width: 352px; height: 174px; position: relative; background: var(--inventory) 0 -158px / 512px 512px no-repeat; image-rendering: pixelated; }
+  .grid { position: absolute; left: 16px; display: grid; grid-template-columns: repeat(9, 36px); }
+  #pack { top: 10px; }
+  #quickbar { top: 126px; }
+  .slot { border: 0; padding: 0; background: transparent; width: 36px; height: 36px; position: relative; text-align: left; display: block; }
+  button.slot:hover { background: #ffffff4a; }
+  .slot .icon { width: 32px; height: 32px; }
+  .slot .count { position: absolute; right: 3px; bottom: 2px; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; text-shadow: 1px 1px #191919; pointer-events: none; }
+  .quality-pip { position: absolute; left: 2px; top: 2px; width: 5px; height: 5px; background: #69b6c9; outline: 1px solid #43402f; pointer-events: none; }
+  .quality-pip.upper { background: #bb86db; }
+  .quality-pip.rare { background: #f0c46a; }
+  .aside { display: grid; gap: 8px; }
+  .aside section { padding: 9px 11px; background: #fffdf4; border: 1px solid var(--line); border-radius: 6px; }
+  .aside h2 { font-size: 16px; margin-bottom: 5px; }
+  .aside p { color: var(--muted); font-size: 13px; }
+  .aside p + p { margin-top: 5px; }
+  .samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .aside button { background: #f1f3e8; color: var(--forest); border: 1px solid #b6c4b3; border-radius: 4px; padding: 4px 5px; min-height: 32px; }
+  .aside button:hover, .aside button[aria-pressed="true"] { background: #dfeade; border-color: #84a28c; }
+  .preview-clock { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="heading">
+    <div><h1>药铺柜台</h1><p>货架、收货盘和订单签交互样机</p></div>
+    <a href="https://assets.ishiki333hhh.win/previews/early-herb-procurement/orders.html">查看订单与定价</a>
+  </header>
+  <div class="layout">
+    <section class="preview" aria-label="药铺游戏界面样机">
+      <div class="game-face">
+        <header class="game-head">
+          <h2>东荒药铺</h2>
+          <span class="wallet" id="wallet"></span>
+        </header>
+        <div class="counter">
+          <section aria-labelledby="shelf-title">
+            <h3 class="heading-label" id="shelf-title">货架</h3>
+            <div class="rack" id="shelf"></div>
+          </section>
+          <section class="work" id="work" aria-label="柜面与收货盘" tabindex="-1"></section>
+          <section aria-labelledby="orders-title">
+            <h3 class="heading-label" id="orders-title">订单签</h3>
+            <div class="slips" id="slips"></div>
+          </section>
+        </div>
+      </div>
+      <div class="inventory-wrap">
+        <p class="inventory-caption">物品栏</p>
+        <div class="inventory">
+          <div class="grid" id="pack" role="group" aria-label="背包栏"></div>
+          <div class="grid" id="quickbar" role="group" aria-label="快捷栏"></div>
+        </div>
+      </div>
+    </section>
+    <aside class="aside" aria-label="样机说明">
+      <section>
+        <h2>试操作</h2>
+        <p><strong>买入</strong>　点货架上的丹药或药材，柜面显示单价、库存和剩余额度。</p>
+        <p><strong>卖出</strong>　点背包里的物品，也可以拖到收货盘。在柜面选数量后收款。</p>
+        <p><strong>交单</strong>　点订单签，按各品质看要交的数量和整单货款。</p>
+      </section>
+      <section>
+        <h2>切换场景</h2>
+        <div class="samples" id="scenarios">
+          <button type="button" data-scene="ready">混交齐备</button>
+          <button type="button" data-scene="short">丹药不足</button>
+          <button type="button" data-scene="full">药仓满了</button>
+          <button type="button" data-scene="expired">订单已到期</button>
+          <button type="button" data-scene="quota">已买到限额</button>
+          <button type="button" data-scene="poor">灵石不够</button>
+        </div>
+        <div class="preview-clock"><span id="day">第 1 日</span><button id="advance" type="button">推进一日</button></div>
+      </section>
+      <section>
+        <h2>版本范围</h2>
+        <p>样机使用现有工位的木面、纸面、印章和物品图标。库存、交易和时间为网页示例。</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<script>
+  "use strict";
+  // Frozen prototype data. The gameplay prices and stock still come from the commerce rules.
+  const icons = {
+    leaf: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA40lEQVR42mNgGAUjAcirK/8H4QGxFITdOwLBmKaOQLYQ2VIQ7j+YSVsHgAxWDrZFsRTd8pHpgCuPJ6LwaeIAmOXoDkD2OckOQE9QyJjmDkBPwYQMwRb82Cwn2QG4DEE3CN0BFFmOHgKEHIEt+CmKe2xRsPNmJ15fITuAYsvxpQFcjsCV/8nOdvgSIT5HoOsjO88TygUgR6A7BOYAfNmV4ppsQIpYZMfgcgTM9zSvXnGFCk0cgC/o0fM/XRyAnvCQHUDTKhZXDhgwB6A7hKYOwJcQaRr/pDRA6G75qAMGtKczbAEAxvd5wAOJdDsAAAAASUVORK5CYII=", dew: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABDElEQVR42u2WPQ7CMAyFexOGDpyCGVbEpVhg5wrM3KMDa4cKViYmJIYgV7JkWXagje0KqZGeGrWp35fE+amqfy6LZZ0mMwZtDpeE9VBzMD5e2/6JCoGg5qhQCDCg5hzCdTqw97kR4CAmMDQYNZHMpXdFELzXUm85gFluSAknBX90p6/tRgNIQVFgzJXLjUEQWsLRwOnViABaUhbNP88DqfcoNwA+CrkpcFsF4QC/7H48+UxWwJjdz2wFDD2A6t3K74CCn9f7bXY3RAC3rZgCSKIAXLd3sgHQIOA7AGgQ5/uzVzEEB8E6BZCuaSYAGgiKAtCLqjmABsIBpLauN+McQMgldQaYFMA90eYSUT5sFJEyn7b+qwAAAABJRU5ErkJggg==", restore: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABf0lEQVR42u2XvUoDQRSF8wo2PoGlhY0QEEEQbA12oogIdhZBQRBrAxYBu1SSykLQ0spKrMQn0LfwCVbuwlnOHu7s7M9EU2TgkGb2ft+9O9lser3FWqyWa2l9M9P8GXj08ljKcDrJs397MzsRBr//fJWiEtvnF+lFGH7/+Vo5BUgk7x7wugLJpqAwL57A6uFJNpNDF4J7Ap2n0ESA4UkFrHis88vvjyKAJxWIBd2zwPLOII2AFY6BefQmkUzAFjpjmMaDW7TWysZaZmk8BRRXEYA9OHcP8O7VICyATd4GBXlhOLpnMFIpMJ4eF5s41g1OthcGo3sFW6x+pUD/aCvfBBGVscIKU7BCn96u43Ael0l4IhzvfcADM7xy/J4Ai9inJxIKwAqvJcASZ+O90jRUzovBWV5vZSsBvS2ckEjoHFV+523D6d1BHk8gBPICMOrVfgDB1C6qI8DRjhuBQxLcQQyu13T6DdCHEReGkLenVcddp/PwPCzy739a5kpm7tcvvLzm1vojXNQAAAAASUVORK5CYII=",
+    mend: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABiUlEQVR42u2XsUoDURBF8x+CjRaWgo0gglgLSiwFUUREsEgnYqEfYCBFKi20sRHt/AE7O7/A2s9YuQs33B1mXja7L5oiDy7Jwts5Z2Y3m6TTma/5arh2FhcKmz8Dfw57lbzfHJd5Ou9OT0TBxdd9JVbibn87v4jCv19uk1OgRPbuCa8rkG0KFubFE7jcXCumctNFcE+g9RRSAj8PZ2H3WQVQPOocEiqAY8KzCqQCKLtXgZOVpTwCKBzBCeXo8Z7dZxHAYndeUnDE1lreWC2QiacAQCRAOAUI1+4J3r3aiwW4ydvAO5sgHkeds3sFM0mB/uPRaJMG3RCCUMR2rd1bMIL6SYH1w61yE0WsDApbmAVb6OvH9Xi4jgsSnojG+z3ggRWeHL8noCJ49USiEGzhtQRU4qLfrUzDynkBXOXtpWwkYC+LJhKJ7qPkZx4bTgcHZTyBCOSFYNar/QCiKU6qI6CxHU8EjiS0g3Fwe06r7wD7MNLCFPL2NOq47XSe33qj/PuflpmSmfn1CzOw2vNvI09PAAAAAElFTkSuQmCC", heal: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABjElEQVR42u2XvUoDQRSF8xy22mspCuobqAErQWxERAtbERRsUgVsFKys7FZ8ACsRrAUrn0F9hpGzcMPZw53J/kw0RQYOuwmz8333zmaT9HqzMRstx/rcYtD8Gfj15qmS4uKuzO3h1eREGBw+vitRicvt4/wiDP8s3pJdMIns1Ru8rkC2LijMiydwtLITJnLTxeCeQOcuNBFgeFYBLO6BvwbPlWj1WQU0APK5havvz6/lEUBVWq1Xub226rMIYDCAj3yOqlkAcETXWlhdCkjjLhhAuxHef8p4cK7ewJtnW3EBm+RNsL3lvQbY3uO2c/UMtiQFhvf7o0kcVGMQhLugYKtewQjWTwos722Uk0xEZbCwwhSs0OLlfDyc2wUJT4Tj/R7wwAxPtt8TYBEcPZFYDKzwWgIscTLsV7qhcl4AZ3ndylYCui2cmEjsPkp+5jHh4Hq3jCcQA3kxsK1X+wFkpriojgBHK24EjklwBePgek2n7wB9GPHCJuTNaVVx1+48PJ6O8u9/WqZKZurHL4loCRnmixpLAAAAAElFTkSuQmCC", foundation: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABj0lEQVR42u2WsUoDQRRF8xFWfoGVnaAgNoKojaViIVsKFoKFlWAfFQsLW8XC2iJqaSkBawshH6Fgu3IXrry9vplZN7OCkIFLIMy8c97LZNleb7Imq+XaWJgqNX8GHj4c13J/vVfl5nSzOxELLt8HtajE+eFyfhELH71cRKdAiezdE64Cn68HrkC2KWi3XiCBWIGjYrbs5NKFxo9QggJjT+E3Arb7rAIonurcCmAKgGcV4HgV6nVPgd316TwCKBwSIFjh2QSwLMTedIVr90i25wCKU0D/bhaOEJ6l+5nF+XJw16+BCLO3XTtHcHYsKLO1X1Td8Ldl2LHt2nZvayRlLBRA5Onx8kdQWGEK1jOsF5XBlzYpGe99wIMqmHEF3oZnVTyR1GRCUAWTEZ0AN1kZW9DKhKAW7NVzBVa212rRw4hCvOgZ1JlbXfpOYwGVUaEQlHsttLFA/6SokpJ5vt2pJQVFWLvRBLg5JEPwx+iq+kxBkegEvAsZk4kJhKCtnowpmU6gbWQ6g6Zkok+3/7C+AN0KrXBM+MgZAAAAAElFTkSuQmCC", stone: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAAAAAAAAQCEeRdzAAACvklEQVR4nFVTTU8TYRDetGu8ePCncBPl4sVEItoWJFQkXkxa2iqWKFTUg0FAwAqaCG2JJoZYG+gHFhQDHozKVyBtaQsH0XIBlSCaQCP92JbHed9dFj1M3tnsPM/MPDMjSNqcIIk5Ia/NkGWFPPkSezUZofuTF84ZH/JiRshpsgKLzYtZHisxo1g5WAEwf986p19ir7iFiZUZLKwt4tF8CDxWlE1STAbvZ9dkuN85N4Ti3m8UiaBY2IQ52A+90wFJqU42uXKhIMoVSATOEfjP0awQ/R5H/EeSCDZhe+VCKLUEa9iN9OG03C5rh97CIaqgoJVZGXi19JfgiY5hIjWLntkxON6+QOBrAkEy+/gAFkpWDtoV5UrUklhfbVNeeJOTBEiqFtnewkhqGfdnhlHR5SBBd4V/W5GVVYTU99zC1clnBJDB0e1NxHYYwRJCq8swhQdwwlqLnHZXxagjYx+GnhY8ng9w8UKcYIsTMN9uv4yG189RduUiiZlRhVd3wPDAAduoB9ZRNyLri/B/ifPeg6kEESR4FfXBPpy6bcFx6wUcEFALbESx9Tii3xKwhT1opQVaJL/xzVNOcu+9DxYaJZCmmDgMD1uUKpQ90DtvIrIWQ0HaQOLnElppicY/T8MdHeXgNkYQciG2FkdyY5mT3/0wCFUDXbcD7VM+WEdcKO9oxI0mCwYI7ImEYRtxo6paT1MYwp13gzAN98Ma6AfDqFPQdTXDEuhD75wfJ9saEKMy64MutH70Ql95DnrDGXRM+3DJ2wuz/wmBm5FlLWiUFhhT+T077XsQp7uvw0RkOhK1o62JCM7Cfs0EY20VLH7KTHrtC3iwSKK822W2OpSYz8NEWQzOFtQYK9He3kwjNEFnqAD7nxHT8jXy42PXqFxXXrvL/Z0jaeGY2YjSeiPPVGOsRm1dNeREuf8ulsX/Bf5aedgHwkfEAAAAAElFTkSuQmCC"
+  };
+  const grades = ["下品", "中品", "上品", "极品"];
+  const reputationRequired = [0, 20, 60, 120];
+  const items = {
+    leaf: { name: "聚灵叶", bases: [2], sell: [2], capacity: 32 },
+    dew: { name: "凝露花", bases: [2], sell: [2], capacity: 32 },
+    restore: { name: "回灵丹", bases: [8, 12, 16, 24], sell: [6, 9, 12, 18], capacity: 16, limit: 2, window: 1 },
+    mend: { name: "养元丹", bases: [10, 15, 20, 30], sell: [6, 9, 12, 18], capacity: 16, limit: 2, window: 1 },
+    heal: { name: "回春丹", bases: [14, 21, 28, 42], sell: [6, 9, 12, 18], capacity: 16, limit: 2, window: 1 },
+    foundation: { name: "筑基丹", bases: [64], capacity: 4, limit: 2, window: 5 }
+  };
+  const catalog = ["mend", "restore", "heal", "foundation", "leaf", "dew"];
+  const quotes = {
+    leaf: { quantity: 8, due: 3 },
+    restore: { quantity: 8, due: 4 },
+    mend: { quantity: 8, due: 4 },
+    heal: { quantity: 8, due: 4 }
+  };
+
+  const bagStart = { leaf: [12], dew: [4], restore: [3, 1, 0, 0], mend: [5, 2, 1, 0], heal: [2, 1, 0, 0], foundation: [0] };
+  const stockStart = { leaf: [16], dew: [16], restore: [4, 2, 1, 0], mend: [4, 2, 1, 0], heal: [4, 1, 0, 0], foundation: [2] };
+  const tokens = { slip: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABCklEQVR42u3ZPwrCMBQG8F5KLyAOgo5OHRR08QCCs6PY2cVdca9/LlBnT+Dg7BkiGQIx5KWBvDQtfA8+OpTI+/W1FtIsQ6FQQfW4nkRdpsO+aDVgOV+I83psjTwHAFd9qoMoVpO/+ALMdWYaa14e9fgCzHVmoiKo5nWAK3WAW5HHQ6gf/r5La3wB1HoF0BFsEP3KUw3I5nxCrZdRAIVgm4Z+27gaCI0OYEWkArAhUk+gUwDzwe4UwPbPBAAAbQfcjxvWYAIAANAw4HnZBgcTAACADgFeu5kz+1Gv/YAyH5ABAAAAIgNCEbLBurADUr0LAEiNiLLtTm2vxw7rlnsKBAA2RNPBx2wUiq4fJehCscJM4toAAAAASUVORK5CYII=", seal: "data:image/png;base64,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" };
+  const byId = (id) => document.getElementById(id);
+  const shelf = byId("shelf");
+  const slips = byId("slips");
+  const work = byId("work");
+  const pack = byId("pack");
+  const scenes = byId("scenarios");
+  let state;
+
+  function sprite(id) {
+    return '<img class="icon" src="' + (icons[id] ?? tokens[id]) + '" alt="" draggable="false">';
+  }
+
+  function money(value) {
+    return '<span class="amount">' + sprite("stone") + value + '<small>下品灵石</small></span>';
+  }
+
+  function buyPrice(id, grade) {
+    const item = items[id];
+    return item.limit ? Math.ceil(item.bases[grade] * 33 / 20) : item.bases[grade];
+  }
+
+  function stockFor(id, selling) {
+    return selling && !items[id].limit ? state.herbs[id] : state.stock[id];
+  }
+
+  function quotaFor(id) {
+    const item = items[id];
+    if (!item.limit) return null;
+    const live = (state.bought[id] ?? []).filter((entry) => entry.day + item.window > state.day);
+    const used = live.reduce((total, entry) => total + entry.amount, 0);
+    return { remaining: item.limit - used, next: live.length ? live[0].day + item.window : state.day };
+  }
+
+  function orderDue(id) {
+    return state.stale === id ? state.day : quotes[id].due;
+  }
+
+  function orderPlan(id) {
+    const item = items[id];
+    const required = quotes[id].quantity;
+    const parcels = [];
+    const stock = stockFor(id, true);
+    let missing = required;
+    state.bag[id].forEach((quantity, grade) => {
+      const count = Math.min(missing, quantity, Math.max(0, item.capacity - stock[grade]));
+      if (!count) return;
+      parcels.push({ count, grade, price: item.bases[grade] * 1.5 });
+      missing -= count;
+    });
+    return {
+      required, missing, parcels,
+      owned: state.bag[id].reduce((sum, value) => sum + value, 0),
+      total: Math.floor(parcels.reduce((sum, line) => sum + line.price * line.count, 0))
+    };
+  }
+
+  function priceRange(id) {
+    const base = items[id].bases;
+    const quantity = quotes[id].quantity;
+    const low = Math.floor(base[0] * 1.5 * quantity);
+    const high = Math.floor(base.at(-1) * 1.5 * quantity);
+    return low === high ? low : low + "–" + high;
+  }
+
+  function tradeQuote() {
+    const { id, grade, quantity, mode } = state;
+    const item = items[id];
+    const buying = mode === "buy";
+    const quota = buying ? quotaFor(id) : null;
+    const price = buying ? buyPrice(id, grade) : item.sell[grade];
+    const total = price * quantity;
+    const stock = stockFor(id, !buying)[grade];
+    const owned = state.bag[id][grade];
+    const gate = id === "foundation" ? 80 : item.limit ? reputationRequired[grade] : 0;
+    let reason = "";
+    if (!quantity) reason = "请输入 1–64 的数量";
+    else if (buying && gate > 80) reason = "需要江湖声望 " + gate;
+    else if (quota && quantity > quota.remaining) reason = quota.remaining ? "至多再买 " + quota.remaining + " 颗" : "已达限购";
+    else if (buying && quantity > stock) reason = "货架库存不足";
+    else if (buying && total > state.coins) reason = "灵石还差 " + (total - state.coins) + " 枚";
+    else if (!buying && quantity > owned) reason = "背包数量不足";
+    else if (!buying && stock + quantity > item.capacity) reason = "药仓空间不足";
+    return { quota, price, total, stock, owned, reason };
+  }
+
+  function renderShelf() {
+    const rows = [];
+    for (let offset = 0; offset < catalog.length; offset += 2) {
+      const cells = catalog.slice(offset, offset + 2).map((id) => {
+        const selected = state.mode === "buy" && state.id === id;
+        const grade = selected ? state.grade : 0;
+        return '<button type="button" class="goods" id="shelf-' + id + '" data-shelf="' + id +
+          '" aria-pressed="' + selected + '">' + sprite(id) + '<span>' + items[id].name +
+          '</span><small>' + buyPrice(id, grade) + ' 枚 · 库存 ' + state.stock[id][grade] + '</small></button>';
+      }).join("");
+      rows.push('<div class="shelf-line">' + cells + '</div>');
+    }
+    shelf.innerHTML = rows.join("");
+  }
+
+  function renderSlips() {
+    slips.innerHTML = Object.entries(quotes).map(([id, order]) => {
+      const selected = state.mode === "order" && state.id === id;
+      const status = state.completed[id] ? "已交付" : orderDue(id) <= state.day ? "已到期"
+        : order.quantity + (items[id].limit ? " 颗" : " 份") + " · 第 " + orderDue(id) + " 日到期";
+      return '<button type="button" class="slip" id="slip-' + id + '" data-order="' + id +
+        '" aria-pressed="' + selected + '">' + sprite("slip") + '<span><strong>' + items[id].name +
+        '</strong><small>' + status + '</small></span></button>';
+    }).join("");
+  }
+
+  function parcel(id, count, grade, price) {
+    const gradeLabel = items[id].limit ? grades[grade] : "材料";
+    return '<div class="parcel">' + sprite(id) + '<strong>' + gradeLabel + ' ×' + count +
+      '</strong><small>单价 ' + price + '</small></div>';
+  }
+
+  function traySlots(parcels, emptyLabel) {
+    if (!parcels.length) return '<p class="tray-empty">' + emptyLabel + '</p>';
+    return parcels.join("") + '<div class="parcel" aria-hidden="true"></div>'.repeat(4 - parcels.length);
+  }
+
+  function tray(content) {
+    return '<div class="tray" id="tray" aria-label="收货盘">' + content + '</div>';
+  }
+
+  function action(label, locked) {
+    return '<button type="button" class="confirm" id="confirm"' + (locked ? " disabled" : "") + '>' +
+      sprite("seal") + label + '</button>';
+  }
+
+  function finishMarkup(title, value, actions, status, success) {
+    return '<div class="checkout"><div class="settle-line"><span>' + title + '</span>' +
+      '<span id="money">' + value + '</span></div><div class="actions">' + actions +
+      '</div><p class="status' + (success ? " success" : "") + '" id="status" role="status">' + status + '</p></div>';
+  }
+
+  function renderOrder() {
+    const id = state.id;
+    const paid = state.completed[id];
+    const plan = paid ?? orderPlan(id);
+    const expired = orderDue(id) <= state.day;
+    let reason = "";
+    if (!paid && expired) reason = "订单已到期";
+    else if (!paid && plan.owned < plan.required) reason = "背包还差 " + (plan.required - plan.owned) + (items[id].limit ? " 颗" : " 份");
+    else if (!paid && plan.missing) reason = "药仓空间不足";
+    const interest = state.watching.has(id);
+    work.innerHTML = '<div class="work-head"><h3>' + items[id].name + '</h3><span class="mode">交货</span></div>' +
+      tray(traySlots(plan.parcels.map((line) => parcel(id, line.count, line.grade, line.price)), "盘中暂无可交物品")) +
+      '<div class="context-line"><span>' + (paid ? '本单已交 ' + plan.required : '可交 ' + (plan.required - plan.missing) + ' / ' + plan.required) +
+      '</span><span>' + (paid ? "" : '第 ' + orderDue(id) + ' 日到期') + '</span></div>' +
+      finishMarkup(paid ? "已收款" : plan.missing ? "参考货款" : "预计收款",
+        !paid && expired ? "—" : money(plan.missing ? priceRange(id) : plan.total),
+        '<button type="button" id="watch" aria-pressed="' + interest + '"' + (expired || paid ? " disabled" : "") +
+        '>' + (interest ? "已关注" : "关注") + '</button>' + action(paid ? "已交付" : "交付整批", paid || reason),
+        reason, Boolean(paid));
+  }
+
+  function refreshTrade() {
+    const quote = tradeQuote();
+    byId("money").innerHTML = state.quantity ? money(quote.total) : "—";
+    const parcels = state.quantity ? [parcel(state.id, state.quantity, state.grade, quote.price)] : [];
+    byId("tray").innerHTML = traySlots(parcels, "请输入数量");
+    byId("confirm").disabled = Boolean(quote.reason);
+    byId("less").disabled = state.quantity <= 1;
+    byId("more").disabled = state.quantity >= 64 || Boolean(quote.reason && state.quantity);
+    byId("status").textContent = state.notice || quote.reason;
+    byId("status").classList.toggle("success", Boolean(state.notice));
+  }
+
+  function renderTrade() {
+    const { id, grade, mode, quantity } = state;
+    const buying = mode === "buy";
+    const item = items[id];
+    const quote = tradeQuote();
+    const allowance = quote.quota;
+    const qualities = item.bases.length > 1
+      ? '<label class="field">品质<select id="quality">' + grades.map((name, index) => '<option value="' +
+        index + '"' + (grade === index ? " selected" : "") + '>' + name + '</option>').join("") + '</select></label>'
+      : "";
+    work.innerHTML = '<div class="work-head"><h3>' + item.name + '</h3><span class="mode">' + (buying ? "买入" : "卖出") +
+      '</span></div>' + tray("") + '<div class="context-line"><span>' + (buying ? "库存 " + quote.stock : "背包 " + quote.owned) +
+      '</span><span>' + (allowance ? "余限购 " + allowance.remaining + " / " + item.limit : "") +
+      (allowance && !allowance.remaining ? " · 第 " + allowance.next + " 日恢复" : "") + '</span></div>' +
+      '<div class="trade-fields">' + qualities + '<div class="field"><label for="quantity">数量</label>' +
+      '<button class="step" type="button" id="less" aria-label="减少数量">−</button><input id="quantity" type="number" min="1" max="64" value="' +
+      (quantity || "") + '"><button class="step" type="button" id="more" aria-label="增加数量">+</button></div></div>' +
+      finishMarkup(buying ? "本次支付" : "预计收款", "", action(buying ? "买入" : "卖出", false), "", false);
+    refreshTrade();
+  }
+
+  function splitStacks(id, grade, quantity) {
+    const output = [];
+    for (let count = quantity; count > 0; count -= 64) output.push({ id, grade, count: Math.min(count, 64) });
+    return output;
+  }
+
+  function slots(stacks, size) {
+    return Array.from({ length: size }, (_, index) => {
+      const stack = stacks[index];
+      if (!stack) return '<div class="slot" aria-hidden="true"></div>';
+      const { id, grade, count } = stack;
+      const item = items[id];
+      const title = (item?.limit ? grades[grade] + " " : "") + (item?.name ?? "下品灵石") + " ×" + count;
+      const tag = item?.sell ? "button" : "div";
+      const attrs = item?.sell ? ' type="button" id="slot-' + index + '" data-pack="' + id + '" data-grade="' + grade + '" draggable="true"' : '';
+      return '<' + tag + ' class="slot" title="' + title + '"' + attrs + '>' + sprite(id) +
+        (grade > 0 ? '<span class="quality-pip ' + ["", "", "upper", "rare"][grade] + '"></span>' : "") +
+        (count > 1 ? '<span class="count">' + count + '</span>' : "") + '</' + tag + '>';
+    }).join("");
+  }
+
+  function render() {
+    const focus = document.activeElement?.id;
+    byId("wallet").innerHTML = sprite("stone") + '<b>' + state.coins + '</b><span>下品灵石</span><small>江湖声望 80</small>';
+    byId("day").textContent = "第 " + state.day + " 日";
+    renderShelf();
+    renderSlips();
+    if (state.mode === "order") renderOrder();
+    else renderTrade();
+    const supplies = Object.entries(state.bag).flatMap(([id, counts]) => counts.flatMap((count, grade) => splitStacks(id, grade, count)));
+    pack.innerHTML = slots(supplies, 27);
+    byId("quickbar").innerHTML = slots(splitStacks("stone", 0, state.coins), 9);
+    scenes.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scene === state.scene)));
+    if (focus && document.activeElement === document.body) {
+      const prior = byId(focus);
+      const fallback = state.mode === "order" ? byId("slip-" + state.id) : work;
+      (prior && !prior.disabled ? prior : fallback).focus({ preventScroll: true });
+    }
+  }
+
+  function choose(mode, id, grade = 0) {
+    state.mode = mode;
+    state.id = id;
+    state.grade = grade;
+    state.quantity = 1;
+    state.notice = "";
+    render();
+  }
+
+  function reset(scene) {
+    state = {
+      scene, day: 1, coins: 80, mode: "order", id: "mend", grade: 0, quantity: 1,
+      bag: structuredClone(bagStart), stock: structuredClone(stockStart), herbs: { leaf: [3], dew: [2] },
+      bought: {}, completed: {}, watching: new Set(), notice: "", stale: null
+    };
+    if (scene === "short") state.bag.mend = [2, 1, 0, 0];
+    if (scene === "full") state.stock.mend = [16, 16, 16, 16];
+    if (scene === "expired") state.stale = "mend";
+    if (scene === "quota" || scene === "poor") state.mode = "buy";
+    if (scene === "quota") state.bought.mend = [{ day: 1, amount: 2 }];
+    if (scene === "poor") state.coins = 4;
+    render();
+  }
+
+  function settleOrder() {
+    const id = state.id;
+    const plan = orderPlan(id);
+    if (plan.missing || state.completed[id] || orderDue(id) <= state.day) return;
+    const stock = stockFor(id, true);
+    plan.parcels.forEach(({ grade, count }) => {
+      state.bag[id][grade] -= count;
+      stock[grade] += count;
+    });
+    state.coins += plan.total;
+    state.completed[id] = plan;
+    render();
+  }
+
+  function settleTrade() {
+    const quote = tradeQuote();
+    if (quote.reason) return;
+    const { id, grade, quantity, mode } = state;
+    const buying = mode === "buy";
+    const change = buying ? quantity : -quantity;
+    state.bag[id][grade] += change;
+    stockFor(id, !buying)[grade] -= change;
+    state.coins += buying ? -quote.total : quote.total;
+    if (buying && quote.quota) (state.bought[id] ??= []).push({ day: state.day, amount: quantity });
+    state.notice = (buying ? "已购入，支付 " : "已卖出，收到 ") + quote.total + " 枚";
+    render();
+  }
+
+  shelf.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-shelf]");
+    if (button) choose("buy", button.dataset.shelf);
+  });
+  slips.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-order]");
+    if (button) choose("order", button.dataset.order);
+  });
+  pack.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-pack]");
+    if (button) choose("sell", button.dataset.pack, Number(button.dataset.grade));
+  });
+  pack.addEventListener("dragstart", (event) => {
+    const button = event.target.closest("[data-pack]");
+    if (!button) return;
+    event.dataTransfer.effectAllowed = "copy";
+    event.dataTransfer.setData("application/x-yuanxian-counter", button.dataset.pack + ":" + button.dataset.grade);
+    work.classList.add("drag-ready");
+  });
+  pack.addEventListener("dragend", () => work.classList.remove("drag-ready"));
+  work.addEventListener("dragover", (event) => {
+    if (event.dataTransfer.types.includes("application/x-yuanxian-counter")) event.preventDefault();
+  });
+  work.addEventListener("drop", (event) => {
+    const data = event.dataTransfer.getData("application/x-yuanxian-counter");
+    if (!data) return;
+    event.preventDefault();
+    work.classList.remove("drag-ready");
+    const [id, quality] = data.split(":");
+    const grade = Number(quality);
+    if (Object.hasOwn(items, id) && items[id].sell && state.bag[id][grade] > 0) choose("sell", id, grade);
+  });
+  work.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    if (button.id === "confirm") {
+      if (state.mode === "order") settleOrder();
+      else settleTrade();
+    } else if (button.id === "watch") {
+      if (state.watching.has(state.id)) state.watching.delete(state.id);
+      else state.watching.add(state.id);
+      render();
+    } else if (button.id === "less" || button.id === "more") {
+      state.quantity += button.id === "less" ? -1 : 1;
+      state.notice = "";
+      byId("quantity").value = state.quantity;
+      refreshTrade();
+    }
+  });
+  work.addEventListener("input", (event) => {
+    if (event.target.id !== "quantity") return;
+    const amount = event.target.valueAsNumber;
+    state.quantity = Number.isInteger(amount) && amount >= 1 && amount <= 64 ? amount : 0;
+    state.notice = "";
+    refreshTrade();
+  });
+  work.addEventListener("change", (event) => {
+    if (event.target.id === "quantity") event.target.value = state.quantity || "";
+    if (event.target.id === "quality") {
+      state.grade = Number(event.target.value);
+      state.notice = "";
+      render();
+    }
+  });
+  scenes.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-scene]");
+    if (button) reset(button.dataset.scene);
+  });
+  byId("advance").addEventListener("click", () => {
+    state.day++;
+    state.notice = "";
+    render();
+  });
+  reset("ready");
+</script>
+</body>
+</html>
