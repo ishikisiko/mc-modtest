@@ -95,7 +95,7 @@
           <tbody id="board-rows"></tbody>
         </table>
         <p class="small status" role="status" id="status"></p>
-        <p class="small">「交货」模拟整批成交。关注只记在本人的列表里。第 3 日到期表示只在第 1、2 日可交。</p>
+        <p class="small">同种同阶的丹药可混交。养元丹单收 8 颗，交 5 下品＋2 中品＋1 上品，仍收 120 枚下品灵石。第 3 日到期表示只在第 1、2 日可交。</p>
       </section>
 
       <section class="panel" aria-labelledby="quota-title">
@@ -113,11 +113,11 @@
         <section class="panel">
           <h2>候选池按州配置</h2>
           <p>每个州按客群境界配置常用丹，也可收为进入下一境界准备的突破丹。例如东荒可列一阶回复丹、开脉丹及筑基丹。材料从当地生产和常用丹方筛选，药材与果实共用材料位。</p>
-          <p>城、日期和配置决定同一张订单板。按商品与丹阶去重，同种丹的多个品质共用一个品种位。候选充足时优先给常用回复丹留两席，有效 5 日的较难丹药同城最多挂一单。</p>
+          <p>城、日期和配置决定同一张订单板。丹药按丹种与丹阶占位，下、中、上、极品都能交同一单。候选充足时优先给常用回复丹留两席，有效 5 日的较难丹药同城最多挂一单。</p>
         </section>
         <section class="panel">
           <h2>接取、交货与补位</h2>
-          <p>允许关注订单并回头查看。玩家整批交货，服务端先核对仓位、有效期、物品和收款空间，再一并扣货、付款、记回执。多人同时交同一单只结算一次。</p>
+          <p>允许关注订单并回头查看。交货前显示各品质将扣几颗，优先选择有仓位的低品质丹药。服务端核对有效期、仓位和收款空间后整批结算。多人同时交同一单只结算一次。</p>
           <p>已成交位留空到次日，已过期的未成交单随换日清除，旧单照原期计算。</p>
         </section>
       </div>
@@ -137,15 +137,15 @@
           <thead><tr><th scope="col">商品</th><th scope="col">现行零售</th><th scope="col">订单收货</th><th scope="col">新零售</th><th scope="col">现买现交差额</th></tr></thead>
           <tbody id="price-rows"></tbody>
         </table>
-        <p class="small">价格以每份材料或每颗下品丹计，单位为下品灵石。切换加价可查看丹药的零售和差额，材料零售沿用现行价。</p>
-        <p class="guide"><b>丹药建议在订单收货价上加 10%，向上取整。</b> 养元丹订单一颗给 15 枚，玩家从药铺买一颗付 17 枚。</p>
+        <p class="small">金额为下品灵石。订单各品质统一计价，表中丹药零售以同款下品为例。材料零售沿用现行价。</p>
+        <p class="guide"><b>丹药零售建议按该品质基准 ×1.5 后加 10%，向上取整。</b> 养元丹订单每颗给 15 枚，药铺下品零售为 17 枚。</p>
         <div class="rule">
           <h3>材料价与批量</h3>
           <p>基础材料单建议每批 8 份，挂 2 个游戏日。聚灵叶零售每份 2 枚，保留订单按基准 ×1.5 则收 3 枚。用柜台材料交满一单可赚 8 枚，受当期材料单数量和仓位限制。</p>
         </div>
         <div class="rule">
           <h3>基准价与取整</h3>
-          <p>以现行零售价录入独立基准价。订单按基准 ×1.5，整单向下取整。丹药零售按订单价加成，单颗向上取整。每个品质使用自己的基准，平时与挂单期同价。开脉丹、战备丹、凝元果等缺现成报价，配置基准和收货仓后再挂牌。</p>
+          <p>丹药订单按同款下品的现行零售价作基准，乘 1.5 得到统一单价，整单向下取整。货架仍按实际品质定价，平时与挂单期同价。开脉丹、战备丹、凝元果等缺现成报价，配置基准和收货仓后再挂牌。</p>
         </div>
       </section>
 
@@ -166,8 +166,8 @@
 
   <section class="panel checks">
     <h2>仓储与验收</h2>
-    <p>材料进职业药仓，丹药进对应货仓。回复丹每品现有上限 16，单收 8，需仓存不高于 8。筑基丹货仓现有上限 4，单收 3，需仓存不高于 1。</p>
-    <p>检查跨品质、跨州和重启共用限额，失败购买保留额度。库存空位不足整批时暂缓挂牌，旧订单保留原截止时间。</p>
+    <p>材料进职业药仓，丹药按实际品质入仓。回复丹现有每品上限 16，有效仓位合计够 8 颗即可挂牌。筑基丹沿用总容量 4，按品质记数，仓存合计不高于 1 时可挂 3 颗单。</p>
+    <p>验收混交计价与分品入仓。交货时用背包和各品质空位核对整批，仓位不足则保留原交易状态。另检查个人购买额度跨品质、跨州共享，重启后能恢复。</p>
   </section>
 </main>
 
@@ -262,13 +262,13 @@
       const open = !order.delivered;
       const left = order.deadline - day;
       const filled = Math.max(0, left) * 100 / item.days;
-      const grade = item.kind === "丹药" ? " · 下品" : "";
+      const mixable = item.kind === "丹药" ? " · 可混交" : "";
       const controls = open
         ? '<button type="button" aria-pressed="' + order.watched + '" data-action="watch" data-index="' + index + '">' +
           (order.watched ? "已关注" : "关注") + '</button><button class="primary" type="button" data-action="deliver" data-index="' + index + '">交货</button>'
         : '<span class="tag">已成交</span>';
       return '<tr class="' + (open ? "" : "closed") + '"><th scope="row"><div class="order-goods"><span class="type">' +
-        item.kind + "</span>" + item.name + '<span class="batch">×' + item.count + grade + "</span></div></th>" +
+        item.kind + "</span>" + item.name + '<span class="batch">×' + item.count + mixable + "</span></div></th>" +
         '<td class="deadline">第 ' + order.deadline + ' 日<span class="duration">挂牌第 ' + order.posted + ' 日' +
         (open ? " · 余 " + left + " 日" : "") + '</span>' +
         (open ? '<span class="timebar" aria-hidden="true"><i style="width:' + filled + '%"></i></span>' : "") +
