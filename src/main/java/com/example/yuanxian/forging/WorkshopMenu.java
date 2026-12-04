@@ -26,7 +26,7 @@ import java.util.*;
 
 /** Server-owned operations. Only contact commits a strike; every other unpaid action is cancellable. */
 public class WorkshopMenu extends AbstractContainerMenu {
-    public static final int WIDTH=316,HEIGHT=234;
+    public static final int WIDTH=316,HEIGHT=240;
     public static final int START=0,HEAT=1,STRIKE=2,QUENCH=3,TEMPER=4,GRIND=5,ASSEMBLE=6,INFUSE=7,REPAIR=8,COPPER=9;
     public static final int RECIPE_BASE=100,TRAIT_BASE=60,PATH_BASE=80,TREATMENT_BASE=90;
     private static final List<String> ACTIONS=List.of("start","heat","strike","quench","temper","grind","assemble","infuse","repair");
@@ -66,8 +66,8 @@ public class WorkshopMenu extends AbstractContainerMenu {
         });
         addSlot(new Slot(work,1,infusion?104:188,infusion?98:104){@Override public boolean mayPlace(ItemStack stack){return false;}
             @Override public boolean mayPickup(Player player){return !shared();}});
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,144+col*18,151+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,144+col*18,209));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,144+col*18,158+row*18));
+        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,144+col*18,216));
         addDataSlots(data);
         for(var craft:WorkshopRules.get().crafts()){
             var slot=inventory.player instanceof ServerPlayer server?new DataSlot(){

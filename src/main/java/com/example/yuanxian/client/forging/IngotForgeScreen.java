@@ -65,14 +65,14 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
         rows.clear();
         for (int i = 0; i < ROWS; i++) {
             int row = i;
-            rows.add(button(10, 44 + row * 17, 145, Component.empty(), () -> {
+            rows.add(button(10, 41 + row * 16, 145, Component.empty(), () -> {
                 selectedRow = row;
                 submitted = false;
             }, () -> selectedRow == row));
         }
-        previous = button(10, 127, 24, Component.literal("‹"), () -> turnPage(-1), () -> false);
-        next = button(131, 127, 24, Component.literal("›"), () -> turnPage(1), () -> false);
-        start = button(168, 126, 79, Component.translatable(TEXT + "start"), this::submit, () -> false);
+        previous = button(10, 122, 24, Component.literal("‹"), () -> turnPage(-1), () -> false);
+        next = button(131, 122, 24, Component.literal("›"), () -> turnPage(1), () -> false);
+        start = button(168, 122, 79, Component.translatable(TEXT + "start"), this::submit, () -> false);
         updateButtons();
     }
 
@@ -164,7 +164,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
             renderRecipe(graphics, recipe);
         }
         int status = !menu.output().isEmpty() ? 1 : submitted && menu.status() > 1 ? menu.status() : 0;
-        graphics.drawString(font, Component.translatable(TEXT + "status." + status), 10, 143, INK, false);
+        graphics.drawString(font, Component.translatable(TEXT + "status." + status), 10, 139, INK, false);
     }
 
     private void renderRecipe(GuiGraphics graphics, IngotRecipes.Recipe recipe) {
@@ -186,7 +186,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                     165, y, INK, false);
             y += 9;
         }
-        graphics.drawCenteredString(font, (page + 1) + " / " + Math.ceilDiv(visibleRecipes.size(), ROWS), 82, 131, INK);
+        graphics.drawCenteredString(font, (page + 1) + " / " + Math.ceilDiv(visibleRecipes.size(), ROWS), 82, 125, INK);
     }
 
     @Override

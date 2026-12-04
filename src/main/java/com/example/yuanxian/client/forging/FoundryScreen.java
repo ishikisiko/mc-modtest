@@ -48,7 +48,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                     updateButtons();
                 });
             }
-            case ASSEMBLY->{first=button(118,113,78,"组装 / 换柄",0);cancel=button(205,113,78,"取消",1);}
+            case ASSEMBLY->{first=button(118,110,78,"组装 / 换柄",0);cancel=button(205,110,78,"取消",1);}
             case KILN->{}
         }
         updateButtons();
@@ -134,7 +134,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             case KILN->com.example.yuanxian.block.ModBlocks.HEATING_KILN.get().defaultBlockState();
             case ASSEMBLY->com.example.yuanxian.block.ModBlocks.ASSEMBLY_TABLE.get().defaultBlockState();
         };
-        StationPanel.station(g,x+10,y+153,48,72,state,partial);
+        StationPanel.station(g,x+7,y+153,45,72,state,partial);
         for (var slot : stationSlots) StationPanel.slot(g, x + slot.x, y + slot.y);
         if(menu.kind()==FoundryMenu.Kind.KILN){
             g.fill(x+32,y+61,x+278,y+69,0xFFB4A58C);
@@ -168,9 +168,9 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             var plan=AssemblyPlan.prepare(menu.input(),menu.material(),1);
             if(plan.valid())renderAssemblyPreview(g,plan.result());
         }
-        var lines=font.split(Component.literal(status()),278);if(!lines.isEmpty())g.drawString(font,lines.getFirst(),10,133,INK);
-        g.drawString(font,"熟练度",239,158,MUTED,false);g.drawString(font,menu.skill()+" 级",239,171,JADE,false);
-        g.drawString(font,"炼器资质",239,193,MUTED,false);g.drawString(font,Integer.toString(menu.aptitude()),239,207,INK,false);
+        var lines=font.split(Component.literal(status()),278);if(!lines.isEmpty())g.drawString(font,lines.getFirst(),10,130,INK);
+        g.drawString(font,"熟练度",245,158,MUTED,false);g.drawString(font,menu.skill()+" 级",245,171,JADE,false);
+        g.drawString(font,"炼器资质",245,193,MUTED,false);g.drawString(font,Integer.toString(menu.aptitude()),245,207,INK,false);
     }
     private void renderAssemblyPreview(GuiGraphics g,ItemStack after){
         var craft=WorkshopEquipment.craft(after);

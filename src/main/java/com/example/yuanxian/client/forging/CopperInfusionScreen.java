@@ -23,7 +23,7 @@ public final class CopperInfusionScreen extends WorkstationScreen<CopperInfusion
     private Button button(int x,int y,int width,int action,String key){return addRenderableWidget(new WorkshopScreen.InkButton(leftPos+x,topPos+y,width,18,text(key),b->send(action),()->false));}
     @Override protected void init(){
         super.init();button(204,6,88,CopperInfusionMenu.BACK,"back");
-        start=button(70,128,100,CopperInfusionMenu.START,"start");pause=button(178,128,100,CopperInfusionMenu.PAUSE,"pause");
+        start=button(70,124,100,CopperInfusionMenu.START,"start");pause=button(178,124,100,CopperInfusionMenu.PAUSE,"pause");
     }
     @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos;

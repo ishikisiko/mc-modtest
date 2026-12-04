@@ -153,7 +153,7 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         g.drawString(font,"辅助火",172,63,JADE,false);g.drawString(font,"温养材料",226,63,INK,false);
         String status=!menu.formed()&&!menu.active()?STATUS[2]:STATUS[Math.max(0,Math.min(STATUS.length-1,menu.status()))];
         var lines=font.split(Component.literal(status),162);
-        for(int i=0;i<Math.min(2,lines.size());i++)g.drawString(font,lines.get(i),144,141+i*10,INK,false);
+        for(int i=0;i<Math.min(2,lines.size());i++)g.drawString(font,lines.get(i),144,139+i*9,INK,false);
     }
     private net.minecraft.core.BlockPos worldPosition(ForgingArrayRules.Cell c){return ForgingArrayPattern.worldPos(menu.origin(),menu.facing(),c);}
     @Override public void render(GuiGraphics g,int mx,int my,float partial){super.render(g,mx,my,partial);renderTooltip(g,mx,my);

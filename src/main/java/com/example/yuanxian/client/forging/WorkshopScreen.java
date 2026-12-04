@@ -22,9 +22,9 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
     private InkButton quench,grind,repair;
     public WorkshopScreen(WorkshopMenu menu,Inventory inventory,Component title){super(menu,inventory,title);imageWidth=WorkshopMenu.WIDTH;imageHeight=WorkshopMenu.HEIGHT;}
     private void send(int action){if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}
-    private InkButton button(int x,int y,int width,String label,int action){return addRenderableWidget(new InkButton(leftPos+x,topPos+y,width,18,Component.literal(label).withStyle(BOOK),b->send(action),()->false));}
+    private InkButton button(int x,int y,int width,String label,int action){return addRenderableWidget(new InkButton(leftPos+x,topPos+y,width,16,Component.literal(label).withStyle(BOOK),b->send(action),()->false));}
     @Override protected void init(){
-        super.init();directions.clear();quench=button(12,115,65,"淬火",WorkshopMenu.QUENCH);grind=button(83,115,65,"精磨",WorkshopMenu.GRIND);repair=button(154,115,65,"修补",WorkshopMenu.REPAIR);
+        super.init();directions.clear();quench=button(12,121,65,"淬火",WorkshopMenu.QUENCH);grind=button(83,121,65,"精磨",WorkshopMenu.GRIND);repair=button(154,121,65,"修补",WorkshopMenu.REPAIR);
         for(int i=1;i<=3;i++){final int d=i;directions.add(addRenderableWidget(new InkButton(leftPos+12+(i-1)*67,topPos+85,62,18,
                 Component.translatable("workshop.yuanxian.path."+i).withStyle(BOOK),b->send(WorkshopMenu.PATH_BASE+d),()->menu.direction()==d)));}
         update();
@@ -53,7 +53,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
             case 2->"器坯已淬火，请送回加热窑进行回火。";case 3->"回火已完成，可以精磨。";default->"精磨已完成，请送到组装台装配。";};
         var lines=font.split(Component.literal(detail),292);for(int i=0;i<Math.min(2,lines.size());i++)g.drawString(font,lines.get(i),12,44+i*10,INK);
         g.drawString(font,"火候 "+menu.heat(),236,85,CINNABAR,false);
-        g.drawString(font,Component.translatable("workshop.yuanxian.status."+menu.status()),12,134,MUTED,false);
+        g.drawString(font,Component.translatable("workshop.yuanxian.status."+menu.status()),12,138,MUTED,false);
         if(!menu.input().isEmpty()){
             var craft=piece!=null?WorkshopRules.get().craft(piece.recipe()):WorkshopEquipment.craft(menu.input()).orElse(null);
             if(craft!=null){var record=FoundryEquipment.record(menu.input());g.drawString(font,"手工贡献",82,164,MUTED,false);g.drawString(font,WorkshopEquipment.amount(record.manualStrength(craft.forming_points())*100)+"%",82,178,INK,false);}
