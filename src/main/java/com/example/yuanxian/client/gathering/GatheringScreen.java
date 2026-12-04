@@ -39,9 +39,9 @@ public final class GatheringScreen extends WorkstationScreen<GatheringMenu> {
         start =
                 addRenderableWidget(
                         new MachineControl(
-                                leftPos + 218,
+                                leftPos + 244,
                                 topPos + 69,
-                                60,
+                                45,
                                 53,
                                 Part.CONDENSER,
                                 Component.literal("启阵"),
@@ -193,7 +193,7 @@ public final class GatheringScreen extends WorkstationScreen<GatheringMenu> {
                 103,
                 GREEN,
                 false);
-        g.drawString(font, menu.value(0) == 0 ? "启阵" : "停阵", 234, 122, MachineArt.INK, false);
+        g.drawString(font, menu.value(0) == 0 ? "启阵" : "停阵", 256, 122, MachineArt.INK, false);
     }
 
     @Override

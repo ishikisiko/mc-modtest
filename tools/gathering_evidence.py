@@ -106,7 +106,7 @@ class GatheringEvidence(AlchemyEvidence):
         self.rc(f'item replace entity {self.s.username} hotbar.0 with yuanxian:low_grade_spirit_stone {stones}')
         self.open(core);self.click(77,222,True)
         self.poll(lambda:self.inspect(core),lambda value:value['stones']==stones,5,'mapped stone insertion')
-        self.click(172,128)
+        self.click(267,94)
         self.poll(lambda:self.inspect(core),lambda value:value['enabled'],5,'mapped enable')
         self.close_menu()
 
@@ -148,7 +148,7 @@ class GatheringEvidence(AlchemyEvidence):
         used=self.benefit()
         profile=self.profile();base=profile['affinity'];gain=base+base*self.cfg['bonus_basis_points']//10000
         self.check('normal_gain_matches_exact_energy_debits',profile['progress']==used*gain,{'profile':profile,'batches':used,'gain':gain})
-        self.open();self.click(250,128);self.close_menu()
+        self.open();self.click(267,94);self.close_menu()
         self.check('mapped_stop_disables',not self.inspect()['enabled'],self.inspect())
 
     def economy(self):

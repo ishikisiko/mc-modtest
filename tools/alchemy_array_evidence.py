@@ -24,10 +24,10 @@ from tools.modal_runner.remote import select_array_cases
 
 ORIGIN = (0, -59, 3)
 VECTORS = {'north': (0, -1), 'east': (1, 0), 'south': (0, 1), 'west': (-1, 0)}
-MENU = (368, 250)
+MENU = (316, 238)
 # Updated with the screen implementation, all coordinates are GUI-local centres.
-POINTS = {'start': (193, 148), 'stop': (305, 148), 'recipe': (69, 60),
-          'recipe_tab': (38, 34), 'blueprint': (100, 34)}
+POINTS = {'start': (216, 84), 'stop': (216, 84), 'recipe': (19, 56),
+          'recipe_tab': (230, 12), 'blueprint': (263, 12)}
 
 
 def world_pos(origin, facing, cell):
@@ -172,6 +172,7 @@ class ArrayEvidence(AlchemyEvidence):
 
     def select(self):
         self.open()
+        self.click(*POINTS['recipe_tab'], label='open_formula_book')
         self.click(*POINTS['recipe'], label='select_learned_formula')
         self.poll(self.saved, lambda data: data.get('SelectedRecipe') == self.rules['recipes'][0]['id'],
                   8, 'selected learned recipe')
@@ -274,8 +275,8 @@ class ArrayEvidence(AlchemyEvidence):
         self.select()
         self.capture('mapped-selected-formula.png')
         self.click(*POINTS['blueprint'], label='blueprint_tab')
-        for layer,x in [('bottom',28),('middle',70),('top',112)]:
-            self.click(x,57,label='blueprint_'+layer)
+        for layer in ('top', 'bottom', 'middle'):
+            self.click(85,35,label='blueprint_'+layer)
             self.capture('mapped-blueprint-'+layer+'.png')
         self.close_menu(); self.materials(recipe, 2); self.start_batch()
         before = self.saved(); self.stop_next(); stopped = self.saved()
@@ -289,8 +290,8 @@ class ArrayEvidence(AlchemyEvidence):
     def controller_boundary(self):
         recipe=self.prepare(); self.select(); self.close_menu()
         self.open(); self.click(*POINTS['blueprint'],label='final_blueprint_orientation')
-        for layer,x in [('bottom',28),('middle',70),('top',112)]:
-            self.click(x,57,label='final_blueprint_'+layer)
+        for layer in ('top', 'bottom', 'middle'):
+            self.click(85,35,label='final_blueprint_'+layer)
             self.capture('final-blueprint-'+layer+'.png')
         self.close_menu()
         probe=self.one('yuanxian array port '+position(ORIGIN),'ALCHEMY_ARRAY_PORT')
@@ -564,8 +565,9 @@ class ArrayEvidence(AlchemyEvidence):
         self.poll(self.s.game.pointer_grabbed, lambda grabbed:grabbed is False, 8, 'legacy furnace menu')
         self.capture('legacy-single-furnace-menu.png')
         # Legacy selection and start points are read from its established screen.
-        self.click(54,50,label='legacy_select_learned_formula',dimensions=(304,222))
-        self.click(200,113,label='legacy_manual_start',dimensions=(304,222)); self.close_menu()
+        self.click(43,36,label='legacy_open_formula_book',dimensions=(304,222))
+        self.click(21,58,label='legacy_select_learned_formula',dimensions=(304,222))
+        self.click(203,69,label='legacy_manual_start',dimensions=(304,222)); self.close_menu()
         result = self.poll(lambda:read_data(self.rc('data get block 0 -60 0')),
                            lambda data:any(row['id']==recipe['output'] for row in data.get('Items',[])),
                            recipe['duration_ticks']/20+15,'legacy manual furnace output')

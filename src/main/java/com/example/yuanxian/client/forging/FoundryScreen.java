@@ -79,7 +79,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                                 b -> step(1));
                 first = tool(Part.HAMMER, 152, 28, 65, 26, "起坯", 0);
                 second = tool(Part.FIRE, 221, 28, 69, 26, "开炉", 1);
-                cancel = tool(Part.BACK, 221, 28, 69, 26, "撤炉", 3);
+                cancel = tool(Part.BACK, 101, 4, 20, 17, "撤炉", 3);
                 control(
                         Part.GEAR,
                         126,
@@ -113,7 +113,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             }
             case ASSEMBLY -> {
                 first = tool(Part.CLAMP, 132, 69, 48, 45, "组装或换柄", 0);
-                cancel = tool(Part.BACK, 133, 69, 47, 45, "取消组装", 1);
+                cancel = tool(Part.BACK, 247, 110, 31, 17, "取消组装", 1);
             }
             case KILN -> {}
         }
@@ -180,9 +180,6 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             stone.active = !menu.active();
         }
         if (cancel != null) cancel.visible = menu.active();
-        if (second != null) second.visible = !menu.active();
-        if (menu.kind() == FoundryMenu.Kind.ASSEMBLY && first != null)
-            first.visible = !menu.active();
         if (bag != null) bag.active = !menu.active();
         if (ingots != null) ingots.active = !menu.active();
         if (cancel != null) cancel.active = menu.active();
@@ -382,12 +379,13 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                                     .getString();
             if (font.width(name) > 84)
                 name = font.plainSubstrByWidth(name, 84 - font.width("…")) + "…";
-            g.drawCenteredString(
+            g.drawString(
                     font,
                     name,
-                    77,
+                    77 - font.width(name) / 2,
                     33,
-                    !showRecipe() ? MUTED : menu.knows(currentRecipe()) ? INK : 0xFF9B4A36);
+                    !showRecipe() ? MUTED : menu.knows(currentRecipe()) ? INK : 0xFF9B4A36,
+                    false);
             g.drawString(font, "器坯", 29, 80, INK, false);
             g.drawString(font, "标准成品", 190, 80, INK, false);
             g.drawString(font, "返还物", 250, 80, INK, false);
@@ -411,7 +409,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             if (plan.valid()) renderAssemblyPreview(g, plan.result());
         }
         var lines = font.split(Component.literal(status()), 278);
-        if (!lines.isEmpty()) g.drawString(font, lines.getFirst(), 10, 130, INK);
+        if (!lines.isEmpty()) g.drawString(font, lines.getFirst(), 10, 130, INK, false);
         if (menu.kind() != FoundryMenu.Kind.PREPARATION)
             g.drawString(
                     font,

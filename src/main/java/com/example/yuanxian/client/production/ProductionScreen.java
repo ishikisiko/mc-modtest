@@ -71,7 +71,39 @@ public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
                                 Part.LEVER,
                                 Component.literal("启停"),
                                 b -> send(ProductionMenu.TOGGLE),
-                                menu::enabled));
+                                menu::enabled) {
+                            @Override
+                            protected void renderWidget(GuiGraphics g, int mx, int my, float dt) {
+                                boolean mining = menu.kind().mining();
+                                int travel =
+                                        mining && menu.enabled()
+                                                ? Math.min(menu.progress(), 100 - menu.progress())
+                                                        / 12
+                                                : 0;
+                                MachineArt.part(
+                                        g,
+                                        mining ? Part.DRILL : Part.CONDENSER,
+                                        getX() + 1,
+                                        getY() + travel,
+                                        48,
+                                        menu.enabled());
+                                MachineArt.part(
+                                        g,
+                                        Part.LEVER,
+                                        getX() + 39,
+                                        getY() + 30,
+                                        22,
+                                        menu.enabled());
+                                if (active && isHoveredOrFocused())
+                                    MachineArt.mark(
+                                            g,
+                                            getX(),
+                                            getY(),
+                                            getWidth(),
+                                            getHeight(),
+                                            MachineArt.COPPER);
+                            }
+                        });
         mode = button(Part.WHEEL, 115, 92, 184, ProductionMenu.CHANGE_MODE, "生产模式");
         targetDown = button(Part.LEFT, 262, 110, 20, ProductionMenu.TARGET_DOWN, "降低目标");
         targetUp = button(Part.RIGHT, 286, 110, 20, ProductionMenu.TARGET_UP, "提高目标");
@@ -151,13 +183,6 @@ public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
                     MachineArt.WELL,
                     MachineArt.EDGE,
                     MachineArt.LIGHT);
-            MachineArt.part(
-                    g,
-                    menu.kind().mining() ? Part.DRILL : Part.CONDENSER,
-                    leftPos + 113,
-                    topPos + 87,
-                    48,
-                    false);
         }
         if (settings) MachineArt.face(g, Face.PAPER, leftPos + 111, topPos + 90, 198, 59);
         sockets(g);
@@ -176,9 +201,12 @@ public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, 9, 8, INK, false);
         if (plan) g.drawString(font, "北", 53, 29, INK, false);
-        else g.drawCenteredString(font, menu.enabled() ? "暂停" : "启动", 57, 117, MachineArt.INK);
+        else {
+            String action = menu.enabled() ? "暂停" : "启动";
+            g.drawString(font, action, 57 - font.width(action) / 2, 117, MachineArt.INK, false);
+        }
         if (menu.kind().mining()) g.drawString(font, "矿镐", 152, 34, INK, false);
-        g.drawString(font, "矿仓", 270, 34, INK, false);
+        g.drawString(font, menu.kind().mining() ? "矿仓" : "晶仓", 270, 34, INK, false);
         var status = menu.status();
         var detail = status.label().copy();
         if (status == ProductionMenu.Status.PART) detail.append(" ").append(menu.expectedPart());
@@ -189,7 +217,14 @@ public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
                         ? Component.literal(menu.oreType() == 1 ? "粗玄铁" : "粗铁")
                         : stone(menu.oreType());
         g.drawString(font, batch.copy().append(" " + menu.progress() + "%"), 114, 81, INK, false);
-        if (settings && menu.kind().mining()) {
+        if (!settings && menu.kind().mining()) {
+            g.drawString(
+                    font, "矿眼余量 " + menu.reserve() + " / " + menu.capacity(), 114, 110, INK, false);
+            MachineArt.trough(
+                    g, 114, 125, 94, 5, menu.reserve(), menu.capacity(), MachineArt.COPPER);
+        } else if (!settings && menu.kind().hasModes()) {
+            g.drawString(font, modeLabel(menu.kind()), 114, 111, INK, false);
+        } else if (settings && menu.kind().mining()) {
             g.drawString(font, "备货 " + menu.target() + " 份", 114, 116, INK, false);
             g.drawString(
                     font,

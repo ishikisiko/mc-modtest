@@ -415,12 +415,12 @@ class DemoEvidence:
 
     def load_desk_materials(self):
         # Centre of the first two hotbar slots on the desk's inventory tray.
-        for x in (126, 144):
+        for x in (85, 103):
             self.menu_click(x, 222, shift=True)
 
     def draw_hold(self, seconds, sample=None, game=None):
         game = game or self.s.game
-        px, py = menu_point(game.size, 199, 122)
+        px, py = menu_point(game.size, 209, 70)
         self.guard(game, menu=True)
         game.xdo('mousemove', '--sync', str(px), str(py))
         return self.hold([], seconds, game, mouse=1, menu=True, sample=sample)
@@ -436,7 +436,7 @@ class DemoEvidence:
         self.load_desk_materials()
         ready = self.talisman_status()
         self.check('drawing_inputs_inserted_by_mouse', [s['count'] for s in ready['inventory'][:2]] == [4, 4], ready)
-        self.menu_click(52, 64)  # 护身符在炼气符式的第二行。
+        self.menu_click(41, 55)  # 炼气符册第一行的护身符。
         self.draw_hold(2, sample=lambda: self.capture('drawing-in-progress'))
         paused = self.poll(self.talisman_status, lambda s: not s['holding'], label='release stops drawing')
         self.check('drawing_paid_partial_batch', paused['batch'] and 0 < paused['progress'] < paused['required']
@@ -466,8 +466,8 @@ class DemoEvidence:
             self.rc(f'yuanxian cultivation qi fill {u}')
             self.open_desk()
             if ident == 'talisman_snare':
-                self.menu_click(18, 184)  # 从炼气切换到通用符式。
-            self.menu_click(52, 40)
+                self.menu_click(17, 34)  # 从炼气切换到通用符式。
+            self.menu_click(21, 55)
             self.draw_hold(12)
             result = self.talisman_status()
             self.check('drawing_' + ident, result['inventory'][2]['item'] == 'yuanxian:' + ident

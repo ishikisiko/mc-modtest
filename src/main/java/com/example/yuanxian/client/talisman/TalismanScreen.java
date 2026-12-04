@@ -32,6 +32,7 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
             java.util.stream.IntStream.range(0, TalismanContent.FORMULA_COUNT)
                     .mapToObj(i -> TalismanContent.result(i, 1))
                     .toList();
+    private final Tooltip holdHint = Tooltip.create(Component.literal("按住符纸注灵，松开暂停"));
     private Button hold;
     private boolean holding;
     private int heartbeat, realm = 1, lastSelected = -1;
@@ -89,6 +90,7 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
                                 Component.literal("按住符纸注灵"),
                                 b -> {
                                     holding = true;
+                                    b.setTooltip(null);
                                     heartbeat = 0;
                                     send(10);
                                 },
@@ -112,7 +114,7 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
                                         holding);
                             }
                         });
-        hold.setTooltip(Tooltip.create(Component.literal("按住符纸注灵，松开暂停")));
+        hold.setTooltip(holdHint);
     }
 
     private void changeRealm(int step) {
@@ -120,7 +122,10 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
     }
 
     private void stop() {
-        if (holding) send(11);
+        if (holding) {
+            send(11);
+            hold.setTooltip(holdHint);
+        }
         holding = false;
     }
 
@@ -214,7 +219,7 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
         if (menu.active())
             g.drawString(
                     font,
-                    TalismanQuality.name(Math.clamp(menu.quality(), 1, 4)),
+                    TalismanQuality.name(Math.clamp(menu.quality(), 1, 4)).getString(),
                     107,
                     82,
                     MachineArt.MUTED,

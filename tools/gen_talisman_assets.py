@@ -2,7 +2,6 @@
 """制符专属模型/贴图/配方/规则/中文键；--preview 写 ignored reports。"""
 from __future__ import annotations
 import argparse
-import io
 import json
 from pathlib import Path
 import sys
@@ -221,7 +220,7 @@ def preview():
     from PIL import Image, ImageDraw
     target=ROOT/'reports/talisman-preview';target.mkdir(parents=True,exist_ok=True)
     # Exact model cuboids, isometric offline projection; no Minecraft process.
-    im=Image.new('RGB',(1440,850),(29,36,33));d=ImageDraw.Draw(im)
+    im=Image.new('RGB',(1440,580),(29,36,33));d=ImageDraw.Draw(im)
     d.text((32,24),'朱纹制符案资源预览',font=font(28),fill=(231,220,185))
     # Reuse the established Minecraft JSON-model rasterizer, including final UV textures and depth.
     if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
@@ -239,33 +238,15 @@ def preview():
     quads=[((q.pos-np.array([8,0,8]))/16,q.uv,q.tex,None) for idx,el in enumerate(resolved.elements) for q in pim.element_quads(assets,resolved,el,idx)]
     desk=render(quads,Frame((-1,.9,-1.3),520,560,460,(0,.4,0),ss=2),bg=(29,36,33),body_rot=180)
     desk.save(target/'desk_model.png');im.paste(desk,(10,120))
-    # Formal texture assets at enlarged nearest-neighbour resolution.
-    for i,kind in enumerate(('talisman_paper','spiritual_ink','talisman_lightning','talisman_snare','talisman_ward','talisman_home','talisman_recall')):
-        pic=Image.open(ROOT/ASSETS/f'textures/item/{kind}.png').resize((96,96),Image.Resampling.NEAREST)
-        im.paste(pic,(560+i*120,105),pic);d.text((560+i*120,210),read('rules.json')['names'][kind],font=font(18),fill=(220,204,165))
-    # Same GUI geometry as TalismanScreen, shown at 2x; a planning/readability check, not runtime evidence.
-    ui=Image.new('RGB',(300,238),(235,227,205));u=ImageDraw.Draw(ui)
-    u.rectangle((0,0,299,237),outline=(149,128,84));u.text((9,7),'朱纹制符案',font=font(11),fill=(41,61,51))
-    for i,label in enumerate(('引雷符','镇步符','护身符','回城符','闪回符')):
-        y=30+24*i;u.rectangle((8,y,96,y+20),fill=(225,211,177),outline=(156,121,60));u.text((20,y+3),label,font=font(11),fill=(41,61,51))
-    for x,label in ((116,'符纸'),(152,'灵墨'),(262,'成符')):
-        u.text((x-2,22),label,font=font(9),fill=(101,117,93));u.rectangle((x-1,33,x+17,51),outline=(156,121,60))
-    paper=Image.open(ROOT/ASSETS/'textures/item/talisman_ward.png');ui.paste(paper,(201,31),paper)
-    u.text((110,72),'朱纹渐成 · 持续注灵',font=font(11),fill=(41,61,51));u.text((110,86),'冻结资质 90 · 极品  24/40',font=font(10),fill=(101,117,93))
-    u.rectangle((110,100,288,103),fill=(193,189,162));u.rectangle((110,100,217,103),fill=(151,79,63))
-    u.rectangle((110,111,288,133),fill=(225,211,177),outline=(156,121,60));u.text((126,116),'持续注灵中 · 松开暂停',font=font(11),fill=(41,61,51))
-    u.rectangle((0,148,299,237),fill=(29,36,33))
-    u.rectangle((0,148,107,198),fill=(235,227,205))
-    inventory_texture = assets.read('assets/minecraft/textures/gui/container/inventory.png')
-    if inventory_texture is not None:
-        inventory = Image.open(io.BytesIO(inventory_texture)).convert('RGBA')
-        inventory = inventory.resize((256, 256), Image.Resampling.NEAREST).crop((0, 79, 176, 166))
-        ui.paste(inventory, (110, 151), inventory)
-    im.paste(ui.resize((600,476),Image.Resampling.NEAREST),(560,285))
-    d.text((32,700),'小型木案 / 深铜包边 / 朱纸墨池 / 青金灵光',font=font(19),fill=(204,191,161))
-    d.text((32,740),'离线资源与布局自查；游戏光照、手感、多人均未验证。',font=font(18),fill=(163,177,155))
-    im.save(target/'contact_sheet.png');ui.save(target/'layout.png')
-    (target/'manifest.json').write_bytes(encoded({'source':'generated block model + exact item textures + GUI geometry mockup','runtime':'not_verified','screen':[300,238],'hold':[110,111,178,22]}))
+    names = read('rules.json')['names']
+    items = [name for name in names if (ROOT/ASSETS/f'textures/item/{name}.png').is_file()]
+    for i, name in enumerate(items):
+        x, y = 555 + (i % 7) * 123, 89 + (i // 7) * 118
+        pic = Image.open(ROOT/ASSETS/f'textures/item/{name}.png').resize((70,70),Image.Resampling.NEAREST)
+        im.paste(pic,(x,y),pic)
+        d.text((x,y+72),names[name],font=font(16),fill=(231,220,185))
+    im.save(target/'contact_sheet.png')
+    (target/'manifest.json').write_bytes(encoded({'source':'generated block model and item textures','items':items,'runtime':'not_verified'}))
     print(target/'contact_sheet.png')
 
 def main():

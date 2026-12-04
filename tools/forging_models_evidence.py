@@ -5,6 +5,7 @@
 from pathlib import Path
 import argparse
 import hashlib
+import json
 import re
 import time
 import sys
@@ -18,9 +19,12 @@ TOOLS=['qingfeng_sword','lingxiao_spear','forged_pickaxe','forged_axe','forged_s
 ARMOR=['xuantie_helmet','xuantie_chestplate','xuantie_leggings','xuantie_boots']
 STAGES=['rough','shaped','quenched','tempered','ground']
 
-def spec(rid,stage):
- if stage==5:return 'yuanxian:'+rid
- return f'yuanxian:workpiece_{rid}_{STAGES[stage]}[yuanxian:workpiece={{recipe:"{rid}",stage:{stage},blows:{0 if stage==0 else 12},treatment:{2 if rid in ARMOR else 0}}}]'
+def spec(rid, stage):
+ if stage == 5: return 'yuanxian:' + rid
+ rules = json.loads((ROOT / 'src/main/resources/data/yuanxian/forging/workshop.json').read_text())
+ craft = next(c for c in rules['crafts'] if c['recipe'] == rid)
+ points = 0 if stage == 0 else craft['forming_points']
+ return f'yuanxian:workpiece_{rid}_{STAGES[stage]}[yuanxian:workpiece={{recipe:"{rid}",stage:{stage},points:{points},treatment:{2 if rid in ARMOR else 0}}}]'
 
 def fixture_slot(slot):return 'hotbar.'+str(slot) if slot<9 else 'inventory.'+str(slot-9)
 

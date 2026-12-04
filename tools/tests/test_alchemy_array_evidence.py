@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 import zipfile
 
 from tools.alchemy_array_evidence import (
-    ArrayEvidence, frozen_identity, menu_point, saved_items, world_pos,
+    ArrayEvidence, POINTS, frozen_identity, menu_point, saved_items, world_pos,
 )
 from tools.modal_runner import remote
 
@@ -68,9 +68,9 @@ class FixtureAndReadbackTests(unittest.TestCase):
         self.assertEqual(world_pos((0,-59,3),'south',cell), (-1,-60,2))
         self.assertEqual(world_pos((0,-59,3),'west',cell), (1,-60,2))
 
-    def test_menu_mouse_points_use_the_actual_368_pixel_menu(self):
-        self.assertEqual(menu_point((960,540),193,148), (498,316))
-        self.assertEqual(menu_point((960,540),200,113,(304,222)), (576,274))
+    def test_mouse_points_hit_the_array_and_single_furnace(self):
+        self.assertEqual(menu_point((960,540),*POINTS['start']), (596,200))
+        self.assertEqual(menu_point((960,540),203,69,(304,222)), (582,186))
 
     @staticmethod
     def active():

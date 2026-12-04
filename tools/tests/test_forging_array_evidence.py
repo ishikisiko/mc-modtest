@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 import zipfile
 
 from tools.forging_array_evidence import (
-    ROOT, CASES, ORIGIN, VECTORS, ForgingArrayEvidence, aim_candidates,
+    ROOT, CASES, ORIGIN, VECTORS, POINTS, ForgingArrayEvidence, aim_candidates,
     collision_boxes, frozen_identity, holdings, infusion_costs, ingredient_item,
     inventory_point, look_at, menu_point, mesh_pos, multiset, ray_distance,
     saved_items, select_cases, world_pos,
@@ -121,11 +121,12 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(mesh_pos(ORIGIN, 'east', (0, 0, 0)), (-1.5, -60, 3.5))
 
     def test_actual_menu_and_slot_centres(self):
-        self.assertEqual(menu_point((960, 540), 186, 128), (536, 278))
-        self.assertEqual(inventory_point(0), (152, 232))
-        self.assertEqual(inventory_point(8), (296, 232))
-        self.assertEqual(inventory_point(9), (152, 174))
-        self.assertEqual(inventory_point(35), (296, 210))
+        self.assertEqual(menu_point((960, 540), *POINTS['start']), (578, 116))
+        self.assertEqual(menu_point((960, 540), *POINTS['cancel']), (740, 280))
+        self.assertEqual(inventory_point(0), (86, 222))
+        self.assertEqual(inventory_point(8), (230, 222))
+        self.assertEqual(inventory_point(9), (86, 164))
+        self.assertEqual(inventory_point(35), (230, 200))
         for slot in (-1, 36, True):
             with self.assertRaises(ValueError):
                 inventory_point(slot)

@@ -68,7 +68,7 @@ class TierEvidence(GatheringEvidence):
         self.rc(f'item replace entity {self.s.username} hotbar.0 with {FUELS[fuel]} {stones}')
         self.open(core);self.click(77,222,True)
         self.poll(lambda:self.inspect(core),lambda d:d['stones']==stones and d['queued_grade']==fuel,5,'graded fuel insertion')
-        self.click(172,128)
+        self.click(267,94)
         self.poll(lambda:self.inspect(core),lambda d:d['enabled'],5,'graded activation')
         self.close_menu()
 

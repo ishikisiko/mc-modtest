@@ -31,9 +31,12 @@ def finish(name, palette):
     bevel(a,0,0,31,31,face,top,shadow)
     bevel(a,1,1,30,30,face,top,grain)
     rng=random.Random(name)
-    for _ in range(32 if name=='wood' else 14):
-        x,y=rng.randrange(4,25),rng.randrange(4,28)
-        a.line((x,y,x+rng.randrange(1,6),y),fill=rgb(grain))
+    strength = 0.36 if name == 'wood' else 0.23
+    fiber = tuple(round(base + (dark - base) * strength) for base, dark in zip(rgb(face), rgb(grain)))
+    for _ in range(9 if name == 'wood' else 5):
+        x, y = rng.randrange(4, 23), rng.randrange(4, 28)
+        length = rng.randrange(3, 8) if name == 'wood' else rng.randrange(1, 5)
+        a.line((x, y, x + length, y), fill=fiber)
     if name!='paper':
         for x,y in [(2,2),(27,2),(2,27),(27,27)]:
             bevel(a,x,y,x+2,y+2,grain,top,shadow)

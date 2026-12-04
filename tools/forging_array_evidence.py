@@ -31,9 +31,9 @@ from tools.combat_capture import procs, scene, session as cs
 CASES = ('structure', 'infusion', 'lifecycle', 'two_players', 'visual')
 ORIGIN = (0, -59, 3)
 VECTORS = {'north': (0, -1), 'east': (1, 0), 'south': (0, 1), 'west': (-1, 0)}
-MENU = (316, 248)
-POINTS = {'input': (158, 59), 'output': (276, 59), 'start': (186, 128),
-          'cancel': (269, 128), 'sharp': (170, 103), 'channeling': (225, 103),
+MENU = (316, 238)
+POINTS = {'input': (158, 50), 'output': (276, 50), 'start': (207, 42),
+          'cancel': (288, 124), 'sharp': (170, 103), 'channeling': (225, 103),
           'tough': (280, 103), 'layer_next': (122, 35)}
 MARK, TEMPER = 'yuanxian:forge_mark', 'yuanxian:temper'
 BAG, LEDGER = 'yuanxian:spirit_stone_bag', 'yuanxian:spirit_stone_balance'
@@ -74,8 +74,8 @@ def menu_point(size, x, y):
 def inventory_point(slot):
     if type(slot) is not int or not 0 <= slot <= 35:
         raise ValueError('Expected player inventory slot 0..35')
-    return ((152+18*slot, 232) if slot < 9 else
-            (152+18*((slot-9) % 9), 174+18*((slot-9)//9)))
+    return ((86+18*slot, 222) if slot < 9 else
+            (86+18*((slot-9) % 9), 164+18*((slot-9)//9)))
 
 
 def saved_items(data):

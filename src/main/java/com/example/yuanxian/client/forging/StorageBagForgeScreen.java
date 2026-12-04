@@ -64,9 +64,9 @@ public final class StorageBagForgeScreen extends WorkstationScreen<StorageBagFor
         start =
                 button(
                         Part.SHUTTLE,
-                        88,
+                        91,
                         48,
-                        48,
+                        41,
                         37,
                         Component.translatable(TEXT + "forge_start"),
                         StorageBagForgeMenu.START,

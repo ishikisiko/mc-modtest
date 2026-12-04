@@ -37,7 +37,8 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
                                             .getDefaultInstance())
                     .toList();
     private MachineControl fire, book, prev, next;
-    private int page, knownCount;
+    private int page, knownCount, hintRecipe = Integer.MIN_VALUE, hintAptitude = -1;
+    private boolean hintActive;
     private boolean browsing;
 
     public AlchemyScreen(AlchemyMenu menu, Inventory inv, Component title) {
@@ -55,6 +56,7 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
     protected void init() {
         super.init();
         recipes.clear();
+        hintRecipe = Integer.MIN_VALUE;
         book =
                 control(
                         Part.BOOK,
@@ -145,6 +147,34 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
                         && menu.outputsEmpty()
                         && menu.knows(menu.selectedRecipe());
         book.setMessage(Component.literal(browsing ? "合上丹方" : "丹方册"));
+        int selected = menu.selectedRecipe();
+        if (selected != hintRecipe
+                || menu.aptitude() != hintAptitude
+                || menu.active() != hintActive) {
+            hintRecipe = selected;
+            hintAptitude = menu.aptitude();
+            hintActive = menu.active();
+            if (selected < 0 || selected >= icons.size())
+                fire.setTooltip(Tooltip.create(Component.literal("先从册中选取丹方")));
+            else {
+                var recipe = AlchemyRules.get().recipes().get(selected);
+                fire.setTooltip(
+                        Tooltip.create(
+                                Component.literal(
+                                        (hintActive ? "正在炼制" : "开炉炼丹")
+                                                + "\n每炉 "
+                                                + recipe.outputCount()
+                                                + " 颗 · 灵石 "
+                                                + recipe.fuelCount()
+                                                + " 枚 · "
+                                                + recipe.durationTicks() / 20.0
+                                                + " 秒"
+                                                + "\n炼丹资质 "
+                                                + hintAptitude
+                                                + " · 难度 "
+                                                + recipe.difficulty())));
+            }
+        }
     }
 
     @Override

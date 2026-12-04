@@ -30,7 +30,8 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
     private static final String[] ROLE_NAMES = {
         "留空", "阵枢", "阵基", "鼎壁", "炉心", "阵柱", "导火角座", "凝火匣", "镇星柱", "悬衡梁"
     };
-    private static final String[] SYMBOLS = {"·", "枢", "基", "壁", "火", "柱", "座", "匣", "镇", "梁"};
+    private final Map<ForgingArrayRules.Role, net.minecraft.world.item.ItemStack> planIcons =
+            new EnumMap<>(ForgingArrayRules.Role.class);
     private static final int[] COLORS = {
         0xFFCDC6B0,
         0xFFA88750,
@@ -74,6 +75,9 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         super(menu, player, title);
         imageWidth = ForgingArrayMenu.WIDTH;
         imageHeight = ForgingArrayMenu.HEIGHT;
+        ForgingArrayContent.PARTS.forEach(
+                (role, block) ->
+                        planIcons.put(role, new net.minecraft.world.item.ItemStack(block.get())));
     }
 
     private void send(int action) {
@@ -144,8 +148,9 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
                             }));
         }
         start = control(Part.FIRE, 191, 26, 36, 31, Component.literal("引火炼灵"), b -> send(0));
-        cancel = control(Part.BACK, 191, 26, 36, 31, Component.literal("撤炉退料"), b -> send(1));
-        cancel.setTooltip(Tooltip.create(Component.literal("仅开炉者可撤炉。原器物留在槽内，暂存材料退回背包；满背包则掉落。")));
+        cancel = control(Part.BACK, 274, 116, 29, 18, Component.literal("撤炉退料"), b -> send(1));
+        cancel.setTooltip(
+                Tooltip.create(Component.literal("仅开炉者可撤炉。原器物留在槽内，暂存材料退回背包。背包已满时掉落在地上。")));
         control(
                 Part.GEAR,
                 288,
@@ -217,7 +222,6 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         updateBlueprintButton();
         prev.visible = next.visible = blueprintButton.visible = !toolsOpen;
         bag.visible = ingots.visible = nurture.visible = trueFire.visible = toolsOpen;
-        start.visible = !menu.active();
         cancel.visible = menu.active();
         var required = IngotRecipes.refiningTier(menu.input());
         var p =
@@ -322,6 +326,14 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
             if (cell.y() != layer) continue;
             int xx = x + tileX(cell, layout), yy = y + tileY(cell, layout);
             g.fill(xx, yy, xx + size, yy + size, COLORS[cell.role().ordinal()]);
+            switch (cell.role()) {
+                case AIR -> {}
+                case FOUNDATION, CASING -> {
+                    g.fill(xx, yy, xx + size, yy + 1, 0xFFB8B5A6);
+                    g.fill(xx, yy + 1, xx + 1, yy + size, 0xFFA4A69A);
+                }
+                default -> MachineArt.item(g, planIcons.get(cell.role()), xx, yy, size);
+            }
             if (planTier() == menu.tier().next() && i == menu.mismatchIndex()) {
                 int red = 0xFFB44433;
                 g.fill(xx, yy, xx + size, yy + 1, red);
@@ -329,12 +341,6 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
                 g.fill(xx, yy, xx + 1, yy + size, red);
                 g.fill(xx + size - 1, yy, xx + size, yy + size, red);
             }
-            g.drawCenteredString(
-                    font,
-                    SYMBOLS[cell.role().ordinal()],
-                    xx + size / 2,
-                    yy + Math.max(0, (size - 8) / 2),
-                    0xFFF4EDDB);
         }
     }
 
@@ -344,8 +350,8 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         g.drawString(font, "火种成熟度 " + menu.maturity(), 110, 8, MUTED, false);
         g.drawString(font, menu.tier().label(), 200, 8, menu.formed() ? JADE : 0xFF98452F, false);
         if (!toolsOpen) {
-            g.drawCenteredString(
-                    font, layer == -1 ? "底层阵基" : "第 " + (layer + 1) + " 层", 72, 45, INK);
+            String layerName = layer == -1 ? "底层阵基" : "第 " + (layer + 1) + " 层";
+            g.drawString(font, layerName, 72 - font.width(layerName) / 2, 45, INK, false);
             if (planTier() == menu.tier().next() && menu.mismatchCount() > 0)
                 g.drawString(
                         font,
@@ -366,7 +372,7 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
                 !menu.formed() && !menu.active()
                         ? STATUS[2]
                         : STATUS[Math.max(0, Math.min(STATUS.length - 1, menu.status()))];
-        var lines = font.split(Component.literal(status), 162);
+        var lines = font.split(Component.literal(status), menu.active() ? 126 : 162);
         for (int i = 0; i < Math.min(2, lines.size()); i++)
             g.drawString(font, lines.get(i), 144, 117 + i * 10, INK, false);
     }
