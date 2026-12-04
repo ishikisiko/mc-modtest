@@ -127,20 +127,12 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
     protected void renderStation(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         casing(graphics, MachineArt.Face.CLAY);
         MachineArt.face(graphics, MachineArt.Face.PAPER, leftPos + 8, topPos + 22, 216, 23);
-        MachineArt.bevel(
-                graphics, leftPos + 105, topPos + 87, 49, 24, 0xFF89624D, 0xFFBF9473, 0xFF59473F);
-        MachineArt.bevel(
-                graphics, leftPos + 112, topPos + 92, 34, 13, 0xFF49403C, 0xFF664D40, 0xFFB59072);
-        if (menu.value(STATUS) == COOKING) {
-            int flame = 5 + menu.value(PROGRESS) % 4;
-            graphics.fill(
-                    leftPos + 121,
-                    topPos + 103 - flame,
-                    leftPos + 126,
-                    topPos + 103,
-                    MachineArt.HEAT);
-            graphics.fill(leftPos + 128, topPos + 99, leftPos + 135, topPos + 103, 0xFFF3BA61);
-        }
+        MachineArt.firebox(
+                graphics,
+                leftPos + 105,
+                topPos + 87,
+                menu.value(STATUS) == COOKING,
+                menu.value(PROGRESS));
         sockets(graphics);
         var recipe = menu.recipe();
         for (int slot = 0; slot < INPUTS; slot++) {

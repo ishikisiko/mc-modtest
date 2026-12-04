@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.189.1
+
+- 重绘生产设备的炉身、器具和工单部件。大件用更细的像素贴图区分铸铁、铜、木和瓷，小图标加强轮廓。
+- 重画砖灶火门、制符案的绘符纸面，以及拓符阵的扳杆、符模座和压印头。
+
 ## 0.189.0
 
 - 重绘炼丹、炼器和铸造、附魔与刻纹、制符、灵膳、采矿、凝石与聚灵设备的制作界面。点炉体、工具或符纸直接操作，从丹方册、炉方和工单签选配方，进度由各设备的实际炉次、热度或笔画驱动。

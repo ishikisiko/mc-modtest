@@ -3,6 +3,7 @@ package com.example.yuanxian.client.talisman.array;
 import static com.example.yuanxian.client.talisman.array.TalismanArrayLook.*;
 
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
+import com.example.yuanxian.client.workstation.MachineArt;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.item.ModItems;
 import com.example.yuanxian.talisman.TalismanContent;
@@ -117,11 +118,8 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
                         13,
                         () -> open(drawer == Drawer.REALMS ? Drawer.FORMS : Drawer.CLOSED),
                         (g, x, y, hover) -> {
-                            int ink = hover ? SEAL : SHEET_INK;
-                            g.fill(x + 5, y + 6, x + 13, y + 8, ink);
-                            g.fill(x + 11, y + 3, x + 13, y + 7, ink);
-                            g.fill(x + 4, y + 5, x + 6, y + 9, ink);
-                            g.fill(x + 6, y + 4, x + 7, y + 10, ink);
+                            MachineArt.part(g, MachineArt.Part.BACK, x + 2, y, 13, false);
+                            if (hover) corner(g, x, y, 17, 13, SEAL);
                         });
         back.describe("返回");
         realm =
@@ -344,9 +342,7 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
     }
 
     private void ticket(GuiGraphics g, int x, int y, boolean hover) {
-        bevel(g, x + 1, y + 1, 86, 15, 0xFFEBDAB4, 0xFFFFF0D0, 0xFF826F54);
-        g.fill(x + 4, y + 1, x + 7, y + 8, 0xFFA38A62);
-        g.fill(x + 5, y + 1, x + 6, y + 6, 0xFFEAD4AA);
+        g.blitSprite(WORK_TICKET, x + 1, y + 1, 86, 15);
         String state = modeName() + (menu.value(4) == 1 ? "" : " " + menu.value(5));
         text(
                 g,
@@ -412,9 +408,12 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
             } else if (drawer == Drawer.ORDERS) {
                 g.fill(x + 135, y + 44, x + 255, y + 46, 0xFF8D7760);
             }
-        } else if (statusText().isEmpty()) {
-            bevel(g, x + 154, y + 83, 5, 18, 0xFFA9957D, 0xFFC9BAA5, 0xFF675D55);
-            bevel(g, x + 151, y + 98, 11, 4, 0xFF9B8B77, 0xFFC6B7A0, 0xFF605850);
+        } else {
+            g.blitSprite(DIE_BED, x + 135, y + 28, 44, 55);
+            if (statusText().isEmpty()) {
+                bevel(g, x + 154, y + 83, 5, 18, 0xFFA9957D, 0xFFC9BAA5, 0xFF675D55);
+                bevel(g, x + 151, y + 98, 11, 4, 0xFF9B8B77, 0xFFC6B7A0, 0xFF605850);
+            }
         }
         for (var slot : stationSlots) {
             int sx = x + slot.x, sy = y + slot.y, lane = slot.index - TalismanArrayMenu.INPUT_COUNT;
@@ -438,11 +437,10 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
     private void head(GuiGraphics g, int sx, int sy, int lane) {
         int duration = TalismanArrayLayout.settings().ticks(), remaining = menu.laneTicks(lane);
         int filled = remaining <= 0 ? 0 : Math.clamp(10 * (duration - remaining) / duration, 0, 10);
-        g.fill(sx + 4, sy - 16, sx + 12, sy - 5, 0xFF4B4948);
-        g.fill(sx + 6, sy - 16, sx + 10, sy - 5, 0xFF92908C);
-        if (remaining > 0) g.fill(sx + 6, sy - 16, sx + 10, sy - 15 + filled, 0xFFF5BD65);
+        g.blitSprite(PRESS_GUIDE, sx + 3, sy - 17, 10, 13);
+        if (remaining > 0) g.fill(sx + 7, sy - 15, sx + 9, sy - 14 + filled, 0xFFF5BD65);
         int end = sy - 11 + filled / 2;
-        bevel(g, sx + 1, end, 14, 5, 0xFFB49B7F, 0xFFE3CFAC, 0xFF5E5349);
+        g.blitSprite(PRESS_HEAD, sx, end, 16, 6);
     }
 
     @Override

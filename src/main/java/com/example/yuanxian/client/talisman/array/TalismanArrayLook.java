@@ -1,5 +1,7 @@
 package com.example.yuanxian.client.talisman.array;
 
+import com.example.yuanxian.client.workstation.MachineArt;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -13,7 +15,11 @@ enum TalismanArrayLook {
     static final int SHEET_INK = 0xFF40352C, SEAL = 0xFF984C37;
     static final ResourceLocation LEVER_UP = sprite("lever_up"),
             LEVER_DOWN = sprite("lever_down"),
-            GEAR = sprite("feed_gear");
+            GEAR = sprite("feed_gear"),
+            DIE_BED = sprite("die_bed"),
+            WORK_TICKET = sprite("work_ticket"),
+            PRESS_GUIDE = sprite("press_guide"),
+            PRESS_HEAD = sprite("press_head");
 
     TalismanArrayLook(String finish, int ink, int muted, int accent, int pocket) {
         chassis = sprite("console_" + finish);
@@ -49,8 +55,8 @@ enum TalismanArrayLook {
     }
 
     static void wheel(GuiGraphics g, int x, int y, boolean hover) {
-        bevel(g, x, y, 6, 10, 0xFFA88463, hover ? 0xFFFFDB9F : 0xFFE0BD90, 0xFF564839);
-        for (int i = 2; i < 9; i += 3) g.fill(x + 1, y + i, x + 5, y + i + 1, 0xFF725A44);
+        MachineArt.part(g, MachineArt.Part.WHEEL, x - 3, y - 1, 12, false);
+        if (hover) g.fill(x + 1, y + 1, x + 3, y + 2, 0xFFE3B477);
     }
 
     static void tooth(GuiGraphics g, int x, int y, boolean selected) {

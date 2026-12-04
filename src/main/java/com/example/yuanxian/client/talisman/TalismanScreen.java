@@ -190,7 +190,7 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
         int x = leftPos, y = topPos;
         casing(g, MachineArt.Face.WOOD);
         MachineArt.face(g, MachineArt.Face.PAPER, x + 6, y + 24, 91, 111);
-        MachineArt.face(g, MachineArt.Face.PAPER, x + HOLD_X, y + HOLD_Y, HOLD_W, HOLD_H);
+        MachineArt.drawingSheet(g, x + HOLD_X, y + HOLD_Y, HOLD_W, HOLD_H);
         sockets(g);
         var completed = completedOutput();
         int required = menu.required(), strokes = completed.isEmpty() ? menu.progress() : required;

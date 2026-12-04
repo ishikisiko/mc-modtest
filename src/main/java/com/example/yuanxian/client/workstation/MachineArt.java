@@ -59,6 +59,11 @@ public final class MachineArt {
     private static final ResourceLocation LEVER_DOWN =
             ResourceLocation.fromNamespaceAndPath("yuanxian", "talisman/lever_down");
 
+    private static final ResourceLocation SHEET = sprite("drawing_sheet");
+    private static final ResourceLocation FIREBOX = sprite("firebox");
+    private static final ResourceLocation FIREBOX_LOW = sprite("firebox_low");
+    private static final ResourceLocation FIREBOX_HIGH = sprite("firebox_high");
+
     private MachineArt() {}
 
     private static ResourceLocation sprite(String name) {
@@ -110,29 +115,21 @@ public final class MachineArt {
         g.fill(x + w - 1, y + h - 4, x + w, y + h, color);
     }
 
+    public static void drawingSheet(GuiGraphics g, int x, int y, int width, int height) {
+        g.blitSprite(SHEET, x, y, width, height);
+    }
+
+    public static void firebox(GuiGraphics g, int x, int y, boolean burning, int progress) {
+        var texture = !burning ? FIREBOX : progress % 4 < 2 ? FIREBOX_LOW : FIREBOX_HIGH;
+        g.blitSprite(texture, x, y, 49, 24);
+    }
+
     public static void part(GuiGraphics g, Part part, int x, int y, int size, boolean engaged) {
         switch (part) {
-            case LEVER -> g.blitSprite(engaged ? LEVER_UP : LEVER_DOWN, x, y, size, size);
-            case LEFT, RIGHT, BACK -> {
-                int cx = x + size / 2, cy = y + size / 2, step = part == Part.RIGHT ? -1 : 1;
-                g.fill(cx - 3, cy - 1, cx + 4, cy + 1, INK);
-                for (int i = 0; i < 3; i++) {
-                    int px = cx + (i - 2) * step;
-                    g.fill(px, cy - 1 - i, px + 2, cy + i + 1, COPPER);
-                }
-                if (part == Part.BACK) g.fill(cx + 3, cy - 4, cx + 5, cy + 1, INK);
-            }
-            case WHEEL -> {
-                int w = Math.max(5, size / 2), h = Math.max(8, size - 3);
-                int l = x + (size - w) / 2, t = y + (size - h) / 2;
-                bevel(g, l, t, w, h, 0xFFAC8764, 0xFFEBD0A4, 0xFF594A3D);
-                for (int i = 2; i < h - 1; i += 3)
-                    g.fill(l + 1, t + i, l + w - 1, t + i + 1, 0xFF765D48);
-            }
-            case SLIP -> {
-                bevel(g, x + 2, y + 2, size - 4, size - 3, 0xFFEBD8B0, 0xFFFFECCA, 0xFF9C8463);
-                g.fill(x + 5, y + 1, x + 8, y + 5, 0xFF8A7661);
-                g.fill(x + 5, y + size / 2, x + size - 4, y + size / 2 + 1, COPPER);
+            case LEVER -> {
+                int width = Math.max(1, size * 22 / 34);
+                g.blitSprite(
+                        engaged ? LEVER_UP : LEVER_DOWN, x + (size - width) / 2, y, width, size);
             }
             case MARK -> {
                 int cy = y + size / 2;

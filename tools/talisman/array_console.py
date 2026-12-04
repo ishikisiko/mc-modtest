@@ -16,13 +16,6 @@ def bevel(im, x, y, right, bottom, face, top, shadow):
     rectangle(im, x + 1, y + 1, right - 1, bottom - 1, face)
 
 
-def roller(im, x, y, w):
-    for dy, color in enumerate(('44372f', '996f49', 'eed0a0', 'cba16d', '97704a', '553e30')):
-        rectangle(im, x, y + dy, x + w - 1, y + dy, color)
-    for end in (x, x + w - 3):
-        bevel(im, end, y - 1, end + 2, y + 6, '68646a', 'c6bbb0', '33313a')
-
-
 def chassis(raster, style):
     im = raster(310, 149)
     face, rim, dark, lip, trim = {
@@ -51,12 +44,6 @@ def chassis(raster, style):
     rectangle(im, 127, 49, 134, 49, trim)
     rectangle(im, 131, 49, 131, 74, trim)
     rectangle(im, 127, 74, 131, 74, trim)
-    # The central steel bed carries the movable die, with two copper rollers.
-    bevel(im, 135, 28, 178, 82, trim, dark, rim)
-    bevel(im, 138, 32, 175, 79, '444348', 'a49c8e', '302f34')
-    bevel(im, 141, 36, 172, 75, '737273', '36373c', 'aea69a')
-    roller(im, 137, 31, 39)
-    roller(im, 137, 74, 39)
     # Fixed axle for the lever, and the sheet metal discharge rail below.
     bevel(im, 239, 37, 256, 72, trim, dark, rim)
     bevel(im, 242, 41, 253, 69, '413b38', '28282b', '9b9281')
@@ -68,38 +55,14 @@ def chassis(raster, style):
     return im
 
 
-def lever(raster, running):
-    im = raster(22, 34)
-    ax, ay = 11, 18
-    tx, ty = (15, 4) if running else (5, 27)
-    im.ellipse((7,14,15,22), fill=rgb('b89772'), outline=rgb('332f30'))
-    im.line((ax,ay,tx,ty), fill=rgb('302b2a'), width=4)
-    im.line((ax,ay,tx,ty), fill=rgb('c5a27c'), width=2)
-    bevel(im, tx-3, ty-2, tx+5, ty+2, 'ab573c', 'e69661', '4b302b')
-    rectangle(im, tx-1, ty-1, tx+2, ty-1, 'e3a26c')
-    return im
-
-
-def gear(raster):
-    im = raster(18,18)
-    mask = ('......##......','..##..##..##..','..##########..','...##....##...',
-            '..##..##..##..','###..####..###','###..####..###','..##..##..##..',
-            '...##....##...','..##########..','..##..##..##..','......##......')
-    for y,row in enumerate(mask):
-        for x,c in enumerate(row):
-            if c=='#':
-                im.point((x+2,y+4),rgb('433d3c'))
-    for y,row in enumerate(mask):
-        for x,c in enumerate(row):
-            if c=='#':
-                im.point((x+2,y+3),rgb('e3c28f' if y<4 else 'bc936c' if y<8 else '967459'))
-    return im
-
-
 def outputs(directory, raster, png):
+    from tools.workstation_icon_art import equipment
+    from tools.workstation_panel_art import TALISMAN, lever
     result = {directory/f'console_{style}.png': png(chassis(raster, style))
               for style in ('iron', 'paper', 'wood')}
     for state, running in (('up', True), ('down', False)):
         result[directory/f'lever_{state}.png'] = png(lever(raster, running))
-    result[directory/'feed_gear.png'] = png(gear(raster))
+    result[directory/'feed_gear.png'] = png(equipment(raster, 'gear'))
+    for name, draw in TALISMAN.items():
+        result[directory/f'{name}.png'] = png(draw(raster))
     return result

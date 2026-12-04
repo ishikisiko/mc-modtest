@@ -528,7 +528,8 @@ tasks.register('generateWorkstationGui', Exec) {
     workingDir projectDir
     executable = pythonExecutable.get()
     args 'tools/gen_workstation_gui.py'
-    inputs.files('tools/gen_workstation_gui.py', 'tools/gen_talisman_assets.py', 'tools/talisman/array_console.py')
+    inputs.files('tools/gen_workstation_gui.py', 'tools/gen_talisman_assets.py', 'tools/talisman/array_console.py',
+            'tools/workstation_icon_art.py', 'tools/workstation_panel_art.py')
     outputs.dir('src/main/resources/assets/yuanxian/textures/gui/sprites/workstation')
 }
 tasks.named('processResources') { dependsOn 'generateWorkstationGui' }
