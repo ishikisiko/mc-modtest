@@ -49,7 +49,6 @@
     "yuanxian:library_oblique",
     "yuanxian:library_outer",
     "yuanxian:library_port",
-    "yuanxian:low_street_lamp",
     "yuanxian:medium_grade_gathering_core",
     "yuanxian:medium_grade_gathering_node",
     "yuanxian:meteoric_iron_ore",
@@ -69,7 +68,6 @@
     "yuanxian:road_grey_setts_slab",
     "yuanxian:road_grey_setts_stairs",
     "yuanxian:road_stone_guardrail",
-    "yuanxian:rune_lamp",
     "yuanxian:seal_member",
     "yuanxian:seal_pivot",
     "yuanxian:seal_rack",
@@ -79,7 +77,6 @@
     "yuanxian:spirit_gathering_node",
     "yuanxian:spirit_stone_ore",
     "yuanxian:spirit_testing_stele",
-    "yuanxian:tall_street_lamp",
     "yuanxian:technique_inheritance_stele",
     "yuanxian:tin_ore",
     "yuanxian:xuantie_ore",
@@ -99,6 +96,9 @@
     "yuanxian:space_array_cargo_interface",
     "yuanxian:space_array_pillar",
     "yuanxian:space_array_focus",
-    "yuanxian:spirit_stone_interface"
+    "yuanxian:spirit_stone_interface",
+    "yuanxian:rune_lamp",
+    "yuanxian:tall_street_lamp",
+    "yuanxian:low_street_lamp"
   ]
 }

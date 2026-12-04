@@ -20,7 +20,7 @@ class LearnedFormulasTest {
         JsonArray invalid = new JsonArray(); invalid.add("../unknown");
         assertTrue(LearnedFormulas.CODEC.parse(JsonOps.INSTANCE, invalid).error().isPresent());
         assertThrows(IllegalArgumentException.class, () -> new LearnedFormulas(Set.of("")));
-        assertThrows(IllegalArgumentException.class, () -> new LearnedFormulas(java.util.stream.IntStream.range(0, 65)
+        assertThrows(IllegalArgumentException.class, () -> new LearnedFormulas(java.util.stream.IntStream.rangeClosed(0, LearnedFormulas.MAX_RECIPES)
                 .mapToObj(i -> "recipe_" + i).collect(java.util.stream.Collectors.toSet())));
         assertEquals(LearnedFormulas.EMPTY, LearnedFormulas.CODEC.parse(JsonOps.INSTANCE, new JsonArray()).getOrThrow());
     }
