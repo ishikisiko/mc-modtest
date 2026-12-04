@@ -6,14 +6,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.world.item.ItemStack;
 
+import static com.example.yuanxian.client.talisman.array.TalismanArrayPaper.*;
+
 final class TalismanArrayButton extends Button {
     enum Kind { FORMULA, REALM, PAGE, ORDER, SETTING, START }
 
-    static final int SIDEBAR = 0xFF263F3B, PAPER = 0xFFEEE4C8, INK = 0xFF303D32;
-    static final int MUTED = 0xFF655F4B, BONE = 0xFFF6EBCB, GOLD = 0xFFC9A76A;
-    static final int VERMILION = 0xFF994A37, JADE = 0xFF446D58;
-
     private final Kind kind;
+    TalismanArrayLook look = TalismanArrayLook.PAPER;
     ItemStack icon = ItemStack.EMPTY;
     boolean selected;
 
@@ -29,55 +28,53 @@ final class TalismanArrayButton extends Button {
     @Override protected void renderWidget(GuiGraphics g, int mx, int my, float delta) {
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         boolean hover = active && isHoveredOrFocused();
-        int textColor = INK;
+        if (look != TalismanArrayLook.PAPER) {
+            look.button(g, kind, this, hover);
+            return;
+        }
+        int color = active ? INK : FAINT;
         var font = PanelFonts.get();
         switch (kind) {
             case FORMULA -> {
-                if (selected || hover) g.fill(x, y, x + w, y + h, selected ? 0xFF4E6958 : 0xFF36534B);
-                if (selected) g.fill(x, y + 1, x + 2, y + h - 1, GOLD);
-                g.renderFakeItem(icon, x + 5, y + (h - 16) / 2);
-                var name = CultivationInkTheme.fit(font, getMessage().getString(), w - 27, false);
-                g.drawString(font, name, x + 25, y + (h - 8) / 2, selected || active ? BONE : 0xFFB1B9A4, false);
+                if (selected || hover) g.fill(x, y, x + w, y + h, selected ? WASH : 0xFFE9E4D9);
+                if (selected) g.fill(x + 1, y + h - 2, x + w - 1, y + h, SEAL);
+                g.renderFakeItem(icon, x + 1, y + (h - 16) / 2);
+                CultivationInkTheme.text(g, font, getMessage().getString(), x + 18, y + (h - 8) / 2,
+                        w - 19, selected ? SEAL : color);
                 return;
             }
-            case REALM, PAGE -> {
-                if (hover || kind == Kind.REALM) g.fill(x, y, x + w, y + h, hover ? 0xFF50685B : 0xFF354E47);
-                textColor = active ? BONE : 0xFF85968B;
-                if (kind == Kind.REALM) {
-                    g.drawString(font, getMessage(), x + 5, y + (h - 8) / 2, textColor, false);
-                    g.drawString(font, "›", x + w - 9, y + (h - 8) / 2, GOLD, false);
-                    return;
-                }
+            case REALM -> {
+                if (hover) g.fill(x, y, x + w, y + h, WASH);
+                g.drawString(font, getMessage(), x + 3, y + (h - 8) / 2, MUTED, false);
+                g.drawString(font, "›", x + w - 8, y + (h - 8) / 2, SEAL, false);
+                return;
+            }
+            case PAGE -> {
+                if (hover) g.fill(x, y, x + w, y + h, WASH);
+                color = active ? SEAL : FAINT;
             }
             case ORDER -> {
-                if (selected || hover) g.fill(x, y, x + w, y + h, selected ? SIDEBAR : 0xFFD0D0B7);
-                g.fill(x + 2, y + h - 1, x + w - 2, y + h, selected ? JADE : 0xFFBAAF8F);
-                textColor = selected ? BONE : MUTED;
+                if (selected) {
+                    g.fill(x, y, x + w, y + h, SEAL);
+                    color = PALE;
+                } else {
+                    if (hover) g.fill(x, y, x + w, y + h, WASH);
+                    g.fill(x + 2, y + h - 1, x + w - 2, y + h, RULE);
+                }
             }
             case SETTING -> {
-                g.fill(x, y, x + w, y + h, hover ? 0xFFCEC6A5 : 0xFFE1D8BA);
-                g.fill(x, y + h - 1, x + w, y + h, hover ? JADE : 0xFFBAAD8C);
-                textColor = active ? INK : 0xFF786F59;
+                if (hover) g.fill(x, y, x + w, y + h, WASH);
+                g.fill(x + 1, y + h - 1, x + w - 1, y + h, hover ? SEAL : RULE);
             }
             case START -> {
-                int face = !active ? 0xFFC8BFA7 : selected ? JADE : VERMILION;
-                g.fill(x, y + 1, x + w, y + h, 0xFF6C5B49);
+                int face = !active ? 0xFFD4CBC0 : selected ? 0xFF574842 : SEAL;
+                g.fill(x, y + 1, x + w, y + h, 0xFF74655B);
                 g.fill(x, y, x + w, y + h - 1, face);
-                if (hover) g.renderOutline(x + 1, y + 1, w - 2, h - 3, 0xFFDEBE8B);
-                textColor = active ? BONE : MUTED;
-                int sx = x + 7, sy = y + h / 2 - 3;
-                if (selected) {
-                    g.fill(sx, sy, sx + 2, sy + 6, textColor);
-                    g.fill(sx + 4, sy, sx + 6, sy + 6, textColor);
-                } else {
-                    g.fill(sx, sy, sx + 2, sy + 7, textColor);
-                    g.fill(sx + 2, sy + 1, sx + 4, sy + 6, textColor);
-                    g.fill(sx + 4, sy + 2, sx + 6, sy + 5, textColor);
-                }
-                x += 11;
-                w -= 11;
+                g.renderOutline(x + 2, y + 2, w - 4, h - 5, hover ? PALE : 0x66E8D6C3);
+                color = active ? PALE : MUTED;
             }
         }
-        CultivationInkTheme.centered(g, font, getMessage().getString(), x + 1, y + (h - 8) / 2, w - 2, false, textColor);
+        CultivationInkTheme.centered(g, font, getMessage().getString(), x + 1, y + (h - 8) / 2,
+                w - 2, false, color);
     }
 }

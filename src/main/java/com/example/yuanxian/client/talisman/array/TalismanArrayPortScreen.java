@@ -14,13 +14,13 @@ final class TalismanArrayPortScreen extends AbstractContainerScreen<TalismanArra
     TalismanArrayPortScreen(TalismanArrayPortMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 204;
-        imageHeight = 84;
+        imageHeight = 54;
     }
 
     @Override protected void init() {
         super.init();
-        mode = addRenderableWidget(new TalismanArrayButton(TalismanArrayButton.Kind.SETTING, leftPos + 12, topPos + 52, 84, 19, "", () -> send(0)));
-        route = addRenderableWidget(new TalismanArrayButton(TalismanArrayButton.Kind.SETTING, leftPos + 104, topPos + 52, 87, 19, "", () -> send(1)));
+        mode = addRenderableWidget(new TalismanArrayButton(TalismanArrayButton.Kind.SETTING, leftPos + 12, topPos + 27, 84, 19, "", () -> send(0)));
+        route = addRenderableWidget(new TalismanArrayButton(TalismanArrayButton.Kind.SETTING, leftPos + 104, topPos + 27, 87, 19, "", () -> send(1)));
     }
 
     private void send(int id) {
@@ -37,14 +37,13 @@ final class TalismanArrayPortScreen extends AbstractContainerScreen<TalismanArra
     }
 
     @Override protected void renderBg(GuiGraphics g, float delta, int mx, int my) {
-        g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, TalismanArrayButton.PAPER);
-        g.renderOutline(leftPos, topPos, imageWidth, imageHeight, TalismanArrayButton.SIDEBAR);
-        g.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + 26, TalismanArrayButton.SIDEBAR);
+        TalismanArrayPaper.sheet(g, leftPos, topPos, imageWidth, imageHeight);
+        g.fill(leftPos + 10, topPos + 22, leftPos + imageWidth - 10, topPos + 23, TalismanArrayPaper.RULE);
     }
 
     @Override protected void renderLabels(GuiGraphics g, int mx, int my) {
-        CultivationInkTheme.text(g, font, "拓符物料口", 12, 11, 180, 0xFFE6DDC1);
-        CultivationInkTheme.text(g, font, menu.value(2) == 0 ? "请装在拓符阵外露的基石位并朝外"
-                : "管线或漏斗接到物料口的外侧", 12, 33, 180, TalismanArrayButton.MUTED);
+        CultivationInkTheme.text(g, font, "拓符物料口", 12, 9, 55, TalismanArrayPaper.INK);
+        if (menu.value(2) == 0)
+            CultivationInkTheme.text(g, font, "请装在外露基石上，端口朝外", 73, 9, 121, TalismanArrayPaper.SEAL);
     }
 }
