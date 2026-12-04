@@ -141,6 +141,11 @@ public final class InnateToolWork {
                 || player.isCreative() || player.isSpectator() || event.getDrops().isEmpty()) return;
         var pos = event.getPos();
         var state = event.getState();
+        if (InnateGearRules.id(event.getTool()).getPath().equals("huashen_dari_pickaxe")
+                && state.is(Tags.Blocks.ORES) && nearLava(event.getLevel(), pos)) {
+            var safe = ground(player, pos, 3);
+            if (safe != null) move(event.getDrops(), Vec3.atBottomCenterOf(safe).add(0, .08, 0));
+        }
         for (var rule : InnateGearRules.traits(event.getTool())) {
             if (rule.signal() != Signal.HARVEST || !matches(rule.check(), event.getLevel(), pos, state)) continue;
             if (rule.effect() == Effect.WATER_DROP) {
@@ -152,6 +157,15 @@ public final class InnateToolWork {
                 if (next != null) move(event.getDrops(), Vec3.atBottomCenterOf(next).add(0, .08, 0));
             }
         }
+    }
+
+    private static boolean nearLava(Level level, BlockPos pos) {
+        if (level.getFluidState(pos).is(FluidTags.LAVA)) return true;
+        for (var face : Direction.values()) {
+            var adjacent = pos.relative(face);
+            if (level.hasChunkAt(adjacent) && level.getFluidState(adjacent).is(FluidTags.LAVA)) return true;
+        }
+        return false;
     }
 
     private static void move(List<ItemEntity> drops, Vec3 pos) {
