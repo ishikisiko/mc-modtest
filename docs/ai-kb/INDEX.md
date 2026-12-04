@@ -111,7 +111,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 多方块自动化与经济定位：[讨论前提、聚灵阵与工坊分工、对外订单和待逐项设计清单](../features/automation-economy-brief.md)。药铺收购见[初期收购方案](https://assets.ishiki333hhh.win/previews/early-herb-procurement/index.html)和[州城多订单评审](https://assets.ishiki333hhh.win/previews/early-herb-procurement/orders.html)。评审网页[源文件](../features/previews/provincial-procurement-review.html)含补位、期限及价格试算。[药铺柜台交互样机](https://assets.ishiki333hhh.win/previews/early-herb-procurement/pharmacy-counter.html)展示买入、卖出和交单，[源文件](../features/previews/pharmacy-counter.html)。
 
-武器与穿戴装备定价提案：[独立试算网页](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html)与[网页源文件](../features/previews/forged-equipment-pricing.html)，列出现有成品的原料参考成本、按品质及耐久的报价和铁匠交易规则。
+武器与穿戴装备定价提案：[独立试算网页](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html)与[网页源文件](../features/previews/forged-equipment-pricing.html)，列出现有成品的原料参考成本、按品质及耐久的报价，以及[铁匠铺订单](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html#orders)的种类、批量、期限和货款。
 
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 

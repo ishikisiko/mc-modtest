@@ -67,6 +67,15 @@
   details small { color:var(--muted); }
   summary { color:var(--teal); font-weight:700; }
   .detail details { margin-top:7px; }
+  .orders { margin-top:12px; scroll-margin-top:14px; }
+  .orders .order-controls { display:flex; gap:9px; align-items:end; flex-wrap:wrap; padding:0 13px 9px; }
+  .order-controls label { display:grid; gap:3px; min-width:115px; color:var(--muted); font-size:12px; }
+  .order-controls output { padding:0 2px 5px; }
+  .orders td,.orders th { padding:7px 10px; }
+  .orders td:first-child,.orders th:first-child { padding-left:13px; }
+  .orders td:nth-child(3),.orders td:nth-child(4) { white-space:nowrap; }
+  .orders .order-range { padding:7px 13px; border-bottom:1px solid var(--line); }
+  .orders .payment { color:var(--teal); font-weight:750; }
   .spec { margin-top:12px; }
   .spec .panel-head { border-bottom:1px solid var(--line); }
   .spec-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
@@ -83,7 +92,7 @@
 <main>
   <header class="mast">
     <div><h1>武器与穿戴装备定价</h1><p>按用料和加工费确定每件装备的下品基准价，再按实际品质、耐久和交易方式报价。</p></div>
-    <div class="edition">设计提案 · 价格以枚下品灵石计<br><a href="#pricing-rules">定价规则与验收</a>　<a href="#references">原料估价表</a></div>
+    <div class="edition">设计提案 · 价格以枚下品灵石计<br><a href="#orders">铁匠铺订单</a>　<a href="#pricing-rules">定价规则与验收</a>　<a href="#references">原料估价表</a></div>
   </header>
   <section class="rates" aria-label="三种交易系数">
     <article><b>×0.80</b><span>玩家卖给铁匠</span><small>满耐久的常规收购比例</small></article>
@@ -129,6 +138,37 @@
       </details>
     </section>
   </div>
+  <article class="panel orders" id="orders" aria-labelledby="orders-title">
+    <div class="panel-head"><h2 id="orders-title">铁匠铺装备订单</h2><p>州城铁匠铺同时挂一张武器单和一张护甲单。下表用第 1 日挂牌试算两张订单。</p></div>
+    <div class="order-controls">
+      <label>州城<select id="order-region"></select></label>
+      <label>护甲单形态<select id="armor-order"><option value="single">单部位</option><option value="set">四件套</option></select></label>
+      <label>试算品质<select id="order-quality"></select></label>
+      <output class="note" id="order-tier" aria-live="polite"></output>
+    </div>
+    <table>
+      <thead><tr><th scope="col">订单</th><th scope="col">要交的装备</th><th scope="col">交付条件</th><th scope="col">有效期</th><th scope="col" class="num">整单实收 · 下品等值</th></tr></thead>
+      <tbody id="order-board"></tbody>
+    </table>
+    <p class="note order-range" id="order-mix" aria-live="polite"></p>
+    <div class="spec-grid">
+      <section>
+        <h3>州城抽什么</h3>
+        <p>沿用天衡殿的州城境界映射，从本州这一境界的器物里抽。武器单收 1 件，炼气的玄铁剑、玄铁枪可抽到 2 件。护甲单抽头、胸、腿、足中的一个部位，收 1 件。</p>
+        <p>护甲位每四轮有一轮抽同套四件，头、胸、腿、足各 1 件。其他轮次收单部位。一座城同时最多有两张有效订单。</p>
+      </section>
+      <section>
+        <h3>什么时候换单</h3>
+        <p>普通单从炼气到化神分别挂 4、5、6、7、8 个游戏日。套装单在同阶基础上多 3 日。以挂牌日加有效天数为截止日，到该日开始时换单。</p>
+        <p>每个位置各自计时，交完的订单标为「已交付」，到了原定截止日再补位。例如第 1 日挂出的炼气普通单，即使第 2 日交完，第 5 日才换单。</p>
+      </section>
+      <section>
+        <h3>玩家怎么交货</h3>
+        <p>白天右键在岗铁匠，在订单签上查看需求、截止日和货款。全城共享订单，备齐时直接整批交货。符合款式的满耐久成品可混品质，套装按四个部位各自计价。</p>
+        <p>挂牌时锁定每件四品报价，确认前展示实际扣除物品和实收金额。若别人已交、订单到期、装备缺件或收款失败，都保留玩家原物品。</p>
+      </section>
+    </div>
+  </article>
   <article class="panel spec" id="pricing-rules">
     <div class="panel-head"><h2>定价规则与交易条件</h2><p>装备、用料、成器品质和灵石折算取自现有实现。交易比例、缺价原料的参考值与可交易条件为本次提议。</p></div>
     <div class="spec-grid">
@@ -432,6 +472,53 @@
     if (keepFocus) [...byId("catalog").querySelectorAll("button")].find(node =>
       node.dataset.item === product.id)?.focus({preventScroll:true});
   }
+
+  const orderRegions = {东荒:0, 灵岳:1, 北原:1, 东海:2, 西漠:2, 南疆:3, 魔域:3, 中州:4};
+  const sampleSets = ["xuantie", "zhuji_baiqing_lingyun", "jindan_jinwu", "yuanying_xinghe", "huashen_taixu"];
+
+  function orderTotal(items, grade) {
+    return Math.floor(items.reduce((sum, item) =>
+      sum + quoteNumerator(item, grade, "order", 100), 0) / quoteScale);
+  }
+
+  function renderOrderBoard() {
+    const tier = orderRegions[byId("order-region").value];
+    const setId = sampleSets[tier];
+    const sword = products.get("yuanxian:" + setId + "_sword");
+    const isSet = byId("armor-order").value === "set";
+    const grade = Number(byId("order-quality").value);
+    const weaponCount = tier === 0 ? 2 : 1;
+    const armor = isSet ? [...products.values()].filter(p => p.set === setId)
+      : [products.get("yuanxian:" + setId + "_chestplate")];
+    const days = 4 + tier;
+    const body = byId("order-board");
+    body.replaceChildren();
+    const render = (name, description, items, duration) => {
+      const line = row(body, [name, description, "满耐久 · 四品均收",
+        duration + " 日 · 第 " + (1 + duration) + " 日截止", format(orderTotal(items, grade))]);
+      line.cells[2].classList.remove("num");
+      line.cells[3].classList.remove("num");
+      line.cells[4].classList.add("payment");
+    };
+    render("武器单", sword.name + " ×" + weaponCount, Array(weaponCount).fill(sword), days);
+    render(isSet ? "护甲单 · 四件套" : "护甲单 · 单部位",
+      armor.map(item => item.name + " ×1").join("、"), armor, days + (isSet ? 3 : 0));
+    byId("order-tier").textContent = "本州订单境界为" + realms[tier] + "。";
+    const lower = quoteNumerator(sword, 0, "order", 100);
+    const upper = quoteNumerator(sword, 2, "order", 100);
+    byId("order-mix").textContent = tier === 0
+      ? "玄铁剑混交一把下品和一把上品，按 " + format(lower / quoteScale) + " + "
+        + format(upper / quoteScale) + " 计算，整单实收 " + format(Math.floor((lower + upper) / quoteScale))
+        + " 枚下品灵石。"
+      : "表中金额按所选品质试算。玩家提交时，铁匠按每件实际品质汇总并向下取整。";
+  }
+
+  Object.keys(orderRegions).forEach(name => option(byId("order-region"), name, name));
+  qualities.forEach((name,index) => option(byId("order-quality"), index, name));
+  for (const id of ["order-region","armor-order","order-quality"]) {
+    byId(id).addEventListener("change", renderOrderBoard);
+  }
+  renderOrderBoard();
 
   option(byId("realm"), "", "全部境界");
   realms.forEach((name,index) => option(byId("realm"), index, name));
