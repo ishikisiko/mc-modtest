@@ -144,21 +144,21 @@ class WorldSimCommerceTest {
         assertFalse(sim.canBidAtAuction(clerk));
         assertFalse(sim.holdAuctionFunds(lotus, 12, denominations));
 
-        var receipt = bulk(sim, BUY, A, 3);
-        assertEquals(24, receipt.price());
+        var receipt = bulk(sim, BUY, A, 2);
+        assertEquals(28, receipt.price());
         assertTrue(sim.commitCommerce(receipt, A));
-        assertEquals(Map.of("low", BigInteger.valueOf(24)), sim.auctionBalance(lotus));
+        assertEquals(Map.of("low", BigInteger.valueOf(28)), sim.auctionBalance(lotus));
         assertTrue(sim.holdAuctionFunds(lotus, 12, denominations));
         sim = reload(sim);
-        assertEquals(Map.of("low", BigInteger.valueOf(12)), sim.auctionBalance(lotus));
-        assertFalse(sim.holdAuctionFunds(lotus, 13, denominations));
+        assertEquals(Map.of("low", BigInteger.valueOf(16)), sim.auctionBalance(lotus));
+        assertFalse(sim.holdAuctionFunds(lotus, 17, denominations));
         sim.refundAuctionFunds(lotus, 12);
-        assertEquals(Map.of("low", BigInteger.valueOf(24)), sim.auctionBalance(lotus));
+        assertEquals(Map.of("low", BigInteger.valueOf(28)), sim.auctionBalance(lotus));
         assertTrue(sim.holdAuctionFunds(lotus, 14, denominations));
         assertTrue(sim.deliverAuctionPurchase(lotus));
         sim = reload(sim);
         assertEquals(Map.of("yuanxian:calm_lotus", 1), sim.professionSupply(SITE).orElseThrow().herbs());
-        assertEquals(Map.of("low", BigInteger.TEN), sim.auctionBalance(lotus));
+        assertEquals(Map.of("low", BigInteger.valueOf(14)), sim.auctionBalance(lotus));
         assertTrue(sim.npcStipend(4).isEmpty());
     }
 
