@@ -152,8 +152,8 @@ class CultivationMeditationValidationTest(unittest.TestCase):
 
         self.assert_error_contains(result, "switching H tabs must not send a meditation intent")
 
-    def test_second_action_button_on_another_page_is_rejected(self) -> None:
-        relative = "src/main/java/com/example/yuanxian/client/cultivation/panel/OverviewPage.java"
+    def test_second_stop_action_in_meditation_is_rejected(self) -> None:
+        relative = "src/main/java/com/example/yuanxian/client/cultivation/panel/MeditationPage.java"
         path = self.fixture_root / relative
         text = path.read_text(encoding="utf-8")
         path.write_text(
@@ -165,6 +165,14 @@ class CultivationMeditationValidationTest(unittest.TestCase):
         result = self.validate()
 
         self.assert_error_contains(result, "must bind exactly one button to STOP, got 2")
+
+    def test_meditation_page_cannot_begin_a_breakthrough(self) -> None:
+        self.mutate(
+            "src/main/java/com/example/yuanxian/client/cultivation/panel/MeditationPage.java",
+            "MeditationIntentAction.START_SPIRIT",
+            "MeditationIntentAction.START_BREAKTHROUGH",
+        )
+        self.assert_error_contains(self.validate(), "H meditation page must not start a breakthrough")
 
     def test_action_button_removed_from_meditation_page_is_rejected(self) -> None:
         self.mutate(

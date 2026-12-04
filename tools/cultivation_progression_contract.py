@@ -31,6 +31,11 @@ TERMINAL = PLAYABLE_CHAIN[-1]
 TARGETS = dict(zip(PLAYABLE_CHAIN, PLAYABLE_CHAIN[1:]))
 BOTTLENECKS = frozenset({'yuanxian:qi_refining_3', 'yuanxian:qi_refining_6',
                          'yuanxian:qi_refining_9', 'yuanxian:foundation_late', 'yuanxian:nascent_late'})
+STAGE_PILLS = {
+    **{stage: 'yuanxian:pill_stage_qi' for stage in ('yuanxian:qi_refining_3', 'yuanxian:qi_refining_6')},
+    **{f'yuanxian:{stage}_{phase}': f'yuanxian:pill_stage_{stage}'
+       for stage in ('foundation', 'golden', 'nascent', 'spirit') for phase in ('early', 'middle')},
+}
 # Accepted legacy tuning only. New stage tuning is read from authored realm JSON.
 BASELINE_ROWS = (
     ('yuanxian:mortal_qi_sensed', 1000, 1, 'ordinary', 100, 0),
@@ -163,8 +168,12 @@ def validate_progression(root: Path, *, cross_files: bool = False) -> tuple[list
         if not isinstance(rule, dict):
             error(path, 'PROGRESSION_RULE', f'{sid} must declare advancement metadata')
             continue
-        if set(rule) != ADVANCEMENT_FIELDS:
-            error(path, 'PROGRESSION_RULE', f'{sid} advancement fields must be exactly {sorted(ADVANCEMENT_FIELDS)}')
+        expected_pill = STAGE_PILLS.get(sid)
+        expected_fields = ADVANCEMENT_FIELDS | ({'breakthrough_pill'} if expected_pill else set())
+        if set(rule) != expected_fields:
+            error(path, 'PROGRESSION_RULE', f'{sid} advancement fields must be exactly {sorted(expected_fields)}')
+        if rule.get('breakthrough_pill') != expected_pill:
+            error(path, 'PROGRESSION_PILL', f'{sid} breakthrough_pill must be {expected_pill!r}')
         target = rule.get('target_stage')
         expected_target = TARGETS[sid]
         if (rule.get('target_realm'), target) != (STAGE_OWNERS[expected_target], expected_target):
@@ -188,8 +197,11 @@ def validate_progression(root: Path, *, cross_files: bool = False) -> tuple[list
                 error(path, 'PROGRESSION_STABILITY', f'{sid} required_stability must equal half of cultivation_cap')
             if rule.get('stability_cost') != required - required // 2:
                 error(path, 'PROGRESSION_RETENTION', f'{sid} stability_cost must retain half of required stability')
-        if sid in BASELINE_ADVANCEMENTS and rule != BASELINE_ADVANCEMENTS[sid]:
-            error(path, 'PROGRESSION_BASELINE', f'{sid} advancement must be {BASELINE_ADVANCEMENTS[sid]!r}, got {rule!r}')
+        if sid in BASELINE_ADVANCEMENTS:
+            expected = BASELINE_ADVANCEMENTS[sid]
+            timing = {key: value for key, value in rule.items() if key != 'breakthrough_pill'}
+            if timing != expected:
+                error(path, 'PROGRESSION_BASELINE', f'{sid} advancement must be {expected!r}, got {timing!r}')
     if sinks != [TERMINAL]:
         error(REALMS, 'PROGRESSION_TERMINAL', f'only {TERMINAL} may terminate the playable chain; found {sinks}')
     visited: set[str] = set()

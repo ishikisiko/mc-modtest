@@ -111,7 +111,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 多方块自动化与经济定位：[讨论前提、聚灵阵与工坊分工、对外订单和待逐项设计清单](features/automation-economy-brief.md)。
 
-小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、H 交互调整与分境界实施计划](features/stage-breakthrough-pills-plan.md)（计划，未实施）。
+小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
 

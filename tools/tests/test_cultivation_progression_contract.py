@@ -60,6 +60,14 @@ class CultivationProgressionContractTest(unittest.TestCase):
         self.assertEqual(set(stages) - {'yuanxian:mortal_unawakened'}, set(route))
         self.assertEqual(21, sum('advancement' in s for s in stages.values()))
 
+    def test_stage_pill_requires_exact_source_and_matching_realm(self):
+        self.mutate_stage('yuanxian:qi_refining_6', lambda s: s['advancement'].pop('breakthrough_pill'))
+        self.mutate_stage('yuanxian:qi_refining_9', lambda s: s['advancement'].update(breakthrough_pill='yuanxian:pill_stage_qi'))
+        self.mutate_stage('yuanxian:golden_middle', lambda s: s['advancement'].update(breakthrough_pill='yuanxian:pill_stage_foundation'))
+        errors = self.errors()
+        for stage in ('qi_refining_6', 'qi_refining_9', 'golden_middle'):
+            self.assertTrue(any(f'PROGRESSION_PILL: yuanxian:{stage} ' in error for error in errors))
+
     def test_every_missing_edge_is_a_premature_terminal(self):
         for sid in contract.PLAYABLE_CHAIN[:-1]:
             with self.subTest(sid=sid):

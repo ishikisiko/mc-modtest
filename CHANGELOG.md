@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.188.0
+
+- 炼气三升四、六升七，以及筑基至化神各境的初升中、中升后改为服用该境界的破境丹。H 修炼页显示用药，取消通用突破按钮。无丹药要求的普通阶段继续按 N。
+- 新增开脉、拓基、淬金、育婴、炼神五种丹和对应丹方。可用普通丹炉炼制，也可用对应档位的丹炉阵连续生产。
+
 ## 0.187.0
 
 - 新增拓符阵。可用多方块搭建终端查看三档阵图，逐档扩建。只有外露基石支持安装可设为进料或出料的物料口。

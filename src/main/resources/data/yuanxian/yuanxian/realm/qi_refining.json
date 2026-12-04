@@ -48,7 +48,8 @@
         "duration_ticks": 200,
         "required_stability": 650,
         "stability_cost": 325,
-        "interruption_stability_loss": 5
+        "interruption_stability_loss": 5,
+        "breakthrough_pill": "yuanxian:pill_stage_qi"
       }
     },
     {
@@ -96,7 +97,8 @@
         "duration_ticks": 240,
         "required_stability": 800,
         "stability_cost": 400,
-        "interruption_stability_loss": 5
+        "interruption_stability_loss": 5,
+        "breakthrough_pill": "yuanxian:pill_stage_qi"
       }
     },
     {

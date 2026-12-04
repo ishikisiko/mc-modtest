@@ -27,6 +27,9 @@ final class MeditationSession {
     private int advancementTicks;
     int foundationQuality;
     boolean foundationSuccess;
+    StageDose stageDose;
+
+    record StageDose(ResourceLocation item, int quality) {}
     private BasicBreathingSettlement.Remainders settlementRemainders =
             BasicBreathingSettlement.Remainders.ZERO;
     private long lastDuplicateFeedbackTick = Long.MIN_VALUE;

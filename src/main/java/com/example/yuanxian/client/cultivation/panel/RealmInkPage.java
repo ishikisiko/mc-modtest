@@ -3,6 +3,8 @@ package com.example.yuanxian.client.cultivation.panel;
 import com.example.yuanxian.cultivation.data.AdvancementDefinition;
 import com.example.yuanxian.cultivation.data.RealmStageDefinition;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.example.yuanxian.cultivation.CultivationRecovery;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -13,8 +15,7 @@ final class RealmInkPage {
     private final RealmInkView view = new RealmInkView();
     // The stage ordinal needs its full book-font line below the ladder.
     private static final int HEADER = 36;
-    // Fits the 134-GUI-pixel body left by two rows of controls at 320x240.
-    private static final int INFO_HEIGHT = 134;
+    private static final int INFO_HEIGHT = 148;
     private int pointerX = -1, pointerY = -1;
     private boolean showDetails;
 
@@ -125,12 +126,27 @@ final class RealmInkPage {
                 CultivationInkTheme.tr(c.progressFull() ? "progress_met" : "progress_short"),
                 CultivationInkTheme.tr(stable ? "stability_met" : "stability_short"), x, ay + 17, width,
                 c.progressFull() && stable ? CultivationInkTheme.JADE : CultivationInkTheme.RED);
-        CultivationInkTheme.text(g, c.font(),
-                com.example.yuanxian.alchemy.FoundationRules.get().source(c.profile()) ? "服筑基丹开始突破，需静候 "+advancement.durationTicks()/20+" 秒" : CultivationInkTheme.tr("advance_hint", advancement.durationTicks() / 20.0),
-                x, ay + 29, width, CultivationInkTheme.MUTED);
+        int hintY = ay + 29;
+        String hint;
+        if (CultivationRecovery.canRestore(c.registries(), c.profile())) {
+            hint = "补满修为后按 " + com.example.yuanxian.client.cultivation.ClientCultivationKeyMappings
+                    .START_ADVANCEMENT.getTranslatedKeyMessage().getString() + " 恢复原境界";
+        } else if (advancement.breakthroughPill().isPresent()) {
+            var pill = BuiltInRegistries.ITEM.get(advancement.breakthroughPill().orElseThrow());
+            String pillName = pill.getDescription().getString();
+            CultivationInkTheme.text(g, c.font(), "所需丹药  " + pillName,
+                    x, hintY, width, CultivationInkTheme.GOLD);
+            hintY += 12;
+            hint = "手持丹药长按右键，再静候 " + advancement.durationTicks() / 20.0 + " 秒";
+        } else if (com.example.yuanxian.alchemy.FoundationRules.get().source(c.profile())) {
+            hint = "服筑基丹开始突破，需静候 " + advancement.durationTicks() / 20.0 + " 秒";
+        } else {
+            hint = CultivationInkTheme.tr("advance_hint", advancement.durationTicks() / 20.0);
+        }
+        CultivationInkTheme.text(g, c.font(), hint, x, hintY, width, CultivationInkTheme.MUTED);
         if (advancement.interruptionStabilityLoss() > 0) {
             CultivationInkTheme.text(g, c.font(), CultivationInkTheme.tr("interruption_loss", advancement.interruptionStabilityLoss()),
-                    x, ay + 41, width, CultivationInkTheme.RED);
+                    x, hintY + 12, width, CultivationInkTheme.RED);
         }
     }
 }

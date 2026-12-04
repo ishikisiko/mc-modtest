@@ -19,5 +19,10 @@
   "ningying": {"name":"凝婴丹", "support":"casket", "body":{"base":"715296", "light":"efe0f7", "vein":"d7a9cf", "motif":"orbit"}},
   "xuying": {"name":"续婴丹", "support":"dish", "body":{"base":"439579", "light":"d3f0c4", "vein":"b3d17a", "motif":"mend"}},
   "ningjin": {"name":"凝金丹", "support":"casket", "body":{"base":"b06724", "light":"fff4b6", "vein":"ffcc43", "motif":"orbit"}},
-  "huashen": {"name":"化神丹", "support":"casket", "body":{"base":"263d8a", "light":"f1f3ff", "vein":"83d8fb", "motif":"fissure"}}
+  "huashen": {"name":"化神丹", "support":"casket", "body":{"base":"263d8a", "light":"f1f3ff", "vein":"83d8fb", "motif":"fissure"}},
+  "stage_qi": {"name":"开脉丹", "support":"leaf", "body":{"base":"658c44", "light":"edffbe", "vein":"e1ad55", "motif":"branches"}},
+  "stage_foundation": {"name":"拓基丹", "support":"dish", "body":{"base":"ad5240", "light":"ffe3aa", "vein":"ffe490", "motif":"ring"}},
+  "stage_golden": {"name":"淬金丹", "support":"dish", "body":{"base":"bd881b", "light":"fff7bd", "vein":"fff8df", "motif":"flame", "accents":["furnace"]}},
+  "stage_nascent": {"name":"育婴丹", "support":"casket", "body":{"base":"a05793", "light":"ffe4ec", "vein":"a5f1dd", "motif":"cloud", "accents":["lotus"]}},
+  "stage_spirit": {"name":"炼神丹", "support":"casket", "body":{"base":"247c9d", "light":"d9ffff", "vein":"fff8ca", "motif":"stream", "accents":["star"]}}
 }

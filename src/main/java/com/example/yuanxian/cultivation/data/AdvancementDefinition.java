@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Objects;
+import java.util.Optional;
 
 public record AdvancementDefinition(
         ResourceLocation targetRealm,
@@ -14,7 +15,8 @@ public record AdvancementDefinition(
         int durationTicks,
         int requiredStability,
         int stabilityCost,
-        int interruptionStabilityLoss) {
+        int interruptionStabilityLoss,
+        Optional<ResourceLocation> breakthroughPill) {
     private static final Codec<SerializedAdvancement> SERIALIZED_CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     ResourceLocation.CODEC.fieldOf("target_realm")
@@ -30,16 +32,25 @@ public record AdvancementDefinition(
                     Codec.INT.fieldOf("stability_cost")
                             .forGetter(SerializedAdvancement::stabilityCost),
                     Codec.INT.fieldOf("interruption_stability_loss")
-                            .forGetter(SerializedAdvancement::interruptionStabilityLoss)
+                            .forGetter(SerializedAdvancement::interruptionStabilityLoss),
+                    ResourceLocation.CODEC.optionalFieldOf("breakthrough_pill")
+                            .forGetter(SerializedAdvancement::breakthroughPill)
             ).apply(instance, SerializedAdvancement::new));
 
     public static final Codec<AdvancementDefinition> CODEC = SERIALIZED_CODEC
             .comapFlatMap(SerializedAdvancement::decode, AdvancementDefinition::serialize);
 
+    public AdvancementDefinition(ResourceLocation targetRealm, ResourceLocation targetStage, AdvancementKind kind,
+            int durationTicks, int requiredStability, int stabilityCost, int interruptionStabilityLoss) {
+        this(targetRealm, targetStage, kind, durationTicks, requiredStability, stabilityCost, interruptionStabilityLoss,
+                Optional.empty());
+    }
+
     public AdvancementDefinition {
         Objects.requireNonNull(targetRealm, "targetRealm");
         Objects.requireNonNull(targetStage, "targetStage");
         Objects.requireNonNull(kind, "kind");
+        Objects.requireNonNull(breakthroughPill, "breakthroughPill");
         if (durationTicks <= 0) {
             throw new IllegalArgumentException(
                     "Advancement duration_ticks must be positive, got " + durationTicks);
@@ -51,6 +62,10 @@ public record AdvancementDefinition(
             throw new IllegalArgumentException(
                     "Advancement stability_cost must not exceed required_stability");
         }
+    }
+
+    public boolean acceptsBreakthroughPill(ResourceLocation item, int quality) {
+        return quality >= 1 && quality <= 4 && breakthroughPill.filter(item::equals).isPresent();
     }
 
     private static void requireNonNegative(int value, String name) {
@@ -68,7 +83,8 @@ public record AdvancementDefinition(
                 durationTicks,
                 requiredStability,
                 stabilityCost,
-                interruptionStabilityLoss);
+                interruptionStabilityLoss,
+                breakthroughPill);
     }
 
     private record SerializedAdvancement(
@@ -78,7 +94,8 @@ public record AdvancementDefinition(
             int durationTicks,
             int requiredStability,
             int stabilityCost,
-            int interruptionStabilityLoss) {
+            int interruptionStabilityLoss,
+            Optional<ResourceLocation> breakthroughPill) {
         private DataResult<AdvancementDefinition> decode() {
             try {
                 return DataResult.success(new AdvancementDefinition(
@@ -88,7 +105,8 @@ public record AdvancementDefinition(
                         durationTicks,
                         requiredStability,
                         stabilityCost,
-                        interruptionStabilityLoss));
+                        interruptionStabilityLoss,
+                        breakthroughPill));
             } catch (IllegalArgumentException | NullPointerException exception) {
                 return DataResult.error(exception::getMessage);
             }

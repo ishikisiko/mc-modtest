@@ -31,7 +31,6 @@ public final class MeditationPage extends PanelPage {
 
     private PanelButton normalButton;
     private PanelButton spiritButton;
-    private PanelButton advancementButton;
     private PanelButton stopButton;
 
     @Override
@@ -43,33 +42,23 @@ public final class MeditationPage extends PanelPage {
         Component spirit = label(
                 "screen.yuanxian.cultivation.button.spirit",
                 ClientCultivationKeyMappings.START_SPIRIT_MEDITATION);
-        Component advancement = label(
-                "screen.yuanxian.cultivation.button.advancement",
-                ClientCultivationKeyMappings.START_ADVANCEMENT);
         Component stop = label(
                 "screen.yuanxian.cultivation.button.stop",
                 ClientCultivationKeyMappings.STOP_MEDITATION);
-        int widest = Math.max(
-                Math.max(font.width(normal), font.width(spirit)),
-                Math.max(font.width(advancement), font.width(stop))) + 12;
-        int columns = widest * 4 + GAP * 3 <= width ? 4 : 2;
-        int rows = 4 / columns;
-        int dock = GAP + rows * BUTTON_HEIGHT + (rows - 1) * GAP;
+        int widest = Math.max(Math.max(font.width(normal), font.width(spirit)), font.width(stop)) + 12;
+        boolean singleRow = widest * 3 + GAP * 2 <= width;
+        int columns = singleRow ? 3 : 2;
+        int dock = singleRow ? GAP + BUTTON_HEIGHT : 2 * (GAP + BUTTON_HEIGHT);
         int top = y + height - dock + GAP;
         int cell = (width - GAP * (columns - 1)) / columns;
-        int secondRow = top + (rows - 1) * (BUTTON_HEIGHT + GAP);
-        int[] columnX = new int[4];
-        for (int index = 0; index < 4; index++) {
-            columnX[index] = x + (index % columns) * (cell + GAP);
-        }
         normalButton = action(normal, PanelTheme.JADE, MeditationIntentAction.START_NORMAL,
-                columnX[0], top, cell, widgets);
+                x, top, cell, widgets);
         spiritButton = action(spirit, PanelTheme.JADE, MeditationIntentAction.START_SPIRIT,
-                columnX[1], top, cell, widgets);
-        advancementButton = action(advancement, PanelTheme.GOLD_BRIGHT, MeditationIntentAction.START_BREAKTHROUGH,
-                columnX[2], secondRow, cell, widgets);
+                x + cell + GAP, top, cell, widgets);
         stopButton = action(stop, PanelTheme.RED, MeditationIntentAction.STOP,
-                columnX[3], secondRow, cell, widgets);
+                singleRow ? x + 2 * (cell + GAP) : x,
+                singleRow ? top : top + BUTTON_HEIGHT + GAP,
+                singleRow ? cell : width, widgets);
         return dock;
     }
 
@@ -96,12 +85,7 @@ public final class MeditationPage extends PanelPage {
                 width,
                 BUTTON_HEIGHT,
                 label,
-                pressed -> {
-                    if(action==MeditationIntentAction.START_BREAKTHROUGH
-                            &&com.example.yuanxian.client.cultivation.ClientCultivationEvents.opensBreakthroughChoices())
-                        Minecraft.getInstance().setScreen(com.example.yuanxian.client.cultivation.CultivationProfileScreen.breakthroughs());
-                    else ClientCultivationIntentSender.send(action);
-                });
+                pressed -> ClientCultivationIntentSender.send(action));
         button.setInk(true);
         widgets.accept(button);
         return button;
@@ -112,7 +96,6 @@ public final class MeditationPage extends PanelPage {
         if (!visible) inkPage.hidden();
         normalButton.visible = visible;
         spiritButton.visible = visible;
-        advancementButton.visible = visible;
         stopButton.visible = visible;
     }
 
@@ -124,25 +107,12 @@ public final class MeditationPage extends PanelPage {
         boolean recovering = com.example.yuanxian.client.tribulation.TribulationClient.recovering();
         var phase = com.example.yuanxian.client.cultivation.ClientCultivationEvents.nascent().phase();
         boolean nascent = phase != com.example.yuanxian.cultivation.nascent.NascentTrial.Phase.INACTIVE;
-        boolean restoring = context.profile() != null && com.example.yuanxian.cultivation.CultivationRecovery
-                .canRestore(context.registries(), context.profile());
         boolean activeSession = tribulation || nascent || (synchronizedStatus && status.state().active());
-        advancementButton.setMessage(tribulation
-                ? Component.literal("雷劫进行中")
-                : restoring ? Component.literal("恢复原境界")
-                : phase == com.example.yuanxian.cultivation.nascent.NascentTrial.Phase.READY ? Component.literal("自行碎丹")
-                : com.example.yuanxian.client.cultivation.ClientCultivationEvents.opensBreakthroughChoices()
-                ? Component.literal("选择突破 [" + ClientCultivationKeyMappings.START_ADVANCEMENT.getTranslatedKeyMessage().getString() + "]")
-                : label("screen.yuanxian.cultivation.button.advancement", ClientCultivationKeyMappings.START_ADVANCEMENT));
         boolean eligible = context.profile() != null && context.profile().awakened()
                 && context.profile().learnedTechniques().containsKey(ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID)
                 && context.currentStage().flatMap(RealmStageDefinition::stabilityCap).isPresent();
         normalButton.active = visible && synchronizedStatus && !activeSession && !recovering && eligible;
         spiritButton.active = normalButton.active && context.currentStage().flatMap(RealmStageDefinition::cultivationCap).isPresent();
-        advancementButton.active = visible && phase == com.example.yuanxian.cultivation.nascent.NascentTrial.Phase.READY
-                || normalButton.active && context.progressFull()
-                && context.currentStage().flatMap(RealmStageDefinition::advancement)
-                .map(a -> restoring || context.profile().stability() >= a.requiredStability()).orElse(false);
         stopButton.active = visible && (tribulation ? com.example.yuanxian.client.tribulation.TribulationClient.preparing() : activeSession);
     }
 

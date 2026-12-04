@@ -1,5 +1,6 @@
 package com.example.yuanxian.item;
 
+import com.example.yuanxian.cultivation.meditation.StageBreakthroughPillItem;
 import com.example.yuanxian.arrayterminal.ArrayTerminalItem;
 
 import com.example.yuanxian.YuanxianMod;
@@ -374,6 +375,27 @@ public final class ModItems {
     public static final DeferredItem<FormulaItem> FORMULA_NINGSHEN_3 = ITEMS.registerItem("formula_ningshen_3", props -> new FormulaItem(props, "ningshen_3"));
     public static final DeferredItem<AlchemyPillItem> PILL_NINGSHEN_3 = ITEMS.registerItem("pill_ningshen_3", props -> new AlchemyPillItem(props, "ningshen_3"));
 
+    public static final DeferredItem<FormulaItem> FORMULA_STAGE_QI = ITEMS.registerItem("formula_stage_qi",
+            props -> new FormulaItem(props, "stage_qi"));
+    public static final DeferredItem<StageBreakthroughPillItem> PILL_STAGE_QI = ITEMS.registerItem("pill_stage_qi",
+            StageBreakthroughPillItem::new);
+    public static final DeferredItem<FormulaItem> FORMULA_STAGE_FOUNDATION = ITEMS.registerItem("formula_stage_foundation",
+            props -> new FormulaItem(props, "stage_foundation"));
+    public static final DeferredItem<StageBreakthroughPillItem> PILL_STAGE_FOUNDATION = ITEMS.registerItem("pill_stage_foundation",
+            StageBreakthroughPillItem::new);
+    public static final DeferredItem<FormulaItem> FORMULA_STAGE_GOLDEN = ITEMS.registerItem("formula_stage_golden",
+            props -> new FormulaItem(props, "stage_golden"));
+    public static final DeferredItem<StageBreakthroughPillItem> PILL_STAGE_GOLDEN = ITEMS.registerItem("pill_stage_golden",
+            StageBreakthroughPillItem::new);
+    public static final DeferredItem<FormulaItem> FORMULA_STAGE_NASCENT = ITEMS.registerItem("formula_stage_nascent",
+            props -> new FormulaItem(props, "stage_nascent"));
+    public static final DeferredItem<StageBreakthroughPillItem> PILL_STAGE_NASCENT = ITEMS.registerItem("pill_stage_nascent",
+            StageBreakthroughPillItem::new);
+    public static final DeferredItem<FormulaItem> FORMULA_STAGE_SPIRIT = ITEMS.registerItem("formula_stage_spirit",
+            props -> new FormulaItem(props, "stage_spirit"));
+    public static final DeferredItem<StageBreakthroughPillItem> PILL_STAGE_SPIRIT = ITEMS.registerItem("pill_stage_spirit",
+            StageBreakthroughPillItem::new);
+
     public static final DeferredItem<FormulaItem> FORMULA_ZHUJI_LOW = ITEMS.registerItem("formula_zhuji_low", props -> new FormulaItem(props, "zhuji_low"));
     public static final DeferredItem<FormulaItem> FORMULA_ZHUJI_MIDDLE = ITEMS.registerItem("formula_zhuji_middle", props -> new FormulaItem(props, "zhuji_middle"));
     public static final DeferredItem<FormulaItem> FORMULA_ZHUJI_HIGH = ITEMS.registerItem("formula_zhuji_high", props -> new FormulaItem(props, "zhuji_high"));
@@ -676,6 +698,18 @@ public final class ModItems {
                         output.accept(PILL_HUILING_3.get());
                         output.accept(PILL_YANGYUAN_3.get());
                         output.accept(PILL_NINGSHEN_3.get());
+                        for (var formula : java.util.List.of(FORMULA_STAGE_QI, FORMULA_STAGE_FOUNDATION,
+                                FORMULA_STAGE_GOLDEN, FORMULA_STAGE_NASCENT, FORMULA_STAGE_SPIRIT)) {
+                            output.accept(formula.get());
+                        }
+                        for (var item : java.util.List.of(PILL_STAGE_QI, PILL_STAGE_FOUNDATION,
+                                PILL_STAGE_GOLDEN, PILL_STAGE_NASCENT, PILL_STAGE_SPIRIT)) {
+                            for (int quality = 1; quality <= 4; quality++) {
+                                var stack = new net.minecraft.world.item.ItemStack(item.get());
+                                com.example.yuanxian.alchemy.PillQuality.apply(stack, quality);
+                                output.accept(stack);
+                            }
+                        }
                         output.accept(FORMULA_ZHUJI_LOW.get());
                         output.accept(FORMULA_ZHUJI_MIDDLE.get());
                         output.accept(FORMULA_ZHUJI_HIGH.get());

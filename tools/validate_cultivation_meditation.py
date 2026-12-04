@@ -354,13 +354,17 @@ class CultivationMeditationValidator:
             for view in ("PROFILE", "MEDITATION"):
                 if view not in screen:
                     self.error(screen_path, f"H screen must expose the {view.title()} tab")
-            for action in ("START_NORMAL", "START_SPIRIT", "STOP", "START_BREAKTHROUGH"):
-                occurrences = len(re.findall(rf"\b{action}\b", screen))
+            meditation_path = (self.root / screen_path).parent / "panel/MeditationPage.java"
+            meditation_page = client_sources.get(meditation_path, "")
+            for action in ("START_NORMAL", "START_SPIRIT", "STOP"):
+                occurrences = len(re.findall(rf"\b{action}\b", meditation_page))
                 if occurrences != 1:
                     self.error(
-                        screen_path,
+                        meditation_path,
                         f"H meditation controls must bind exactly one button to {action}, got {occurrences}",
                     )
+            if re.search(r"\bSTART_BREAKTHROUGH\b", meditation_page):
+                self.error(meditation_path, "H meditation page must not start a breakthrough")
             if not re.search(
                 r"(?:ClientCultivationIntentSender\.send|PacketDistributor\.sendToServer)\s*\(",
                 screen,
@@ -386,10 +390,6 @@ class CultivationMeditationValidator:
                 ("normalButton.active", "H screen must expose advisory normal-button state"),
                 ("spiritButton.active", "H screen must expose advisory spirit-button state"),
                 ("stopButton.active", "H screen must expose advisory stop-button state"),
-                (
-                    "advancementButton.active",
-                    "H screen must expose advisory advancement-button state",
-                ),
             ):
                 if marker not in screen:
                     self.error(screen_path, message)

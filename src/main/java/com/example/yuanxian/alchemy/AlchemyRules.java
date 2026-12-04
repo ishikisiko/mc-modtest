@@ -14,10 +14,10 @@ public final class AlchemyRules {
     public static final String FUEL = com.example.yuanxian.item.SpiritStoneTags.LOW_GRADE_REFERENCE;
     public record Recipe(String id, String formula, List<String> ingredients, int fuelCount,
                          int durationTicks, String output, int outputCount, List<Integer> ingredientCounts,
-                         int minimumAptitude, String qualityTier, int difficulty) {
+                         int minimumAptitude, String qualityTier, int difficulty, boolean stageBreakthrough) {
         public Recipe { ingredients = List.copyOf(ingredients); ingredientCounts = List.copyOf(ingredientCounts); }
         public Recipe(String id,String formula,List<String> ingredients,int fuelCount,int durationTicks,String output,int outputCount) {
-            this(id,formula,ingredients,fuelCount,durationTicks,output,outputCount,Collections.nCopies(ingredients.size(),1),0,"yuanxian:qi_refining",0);
+            this(id,formula,ingredients,fuelCount,durationTicks,output,outputCount,Collections.nCopies(ingredients.size(),1),0,"yuanxian:qi_refining",0,false);
         }
         public boolean matches(String formulaId, String first, String second) {
             return ingredients.size()==2 && formula.equals(formulaId) && ((ingredients.get(0).equals(first) && ingredients.get(1).equals(second))
@@ -98,6 +98,10 @@ public final class AlchemyRules {
             JsonObject r = object(value, "recipe");
             JsonObject core = r.deepCopy();
             core.remove("ingredient_counts"); core.remove("minimum_aptitude"); core.remove("scroll_quality");
+            JsonElement stageBreakthrough = core.remove("stage_breakthrough");
+            if (stageBreakthrough != null && (!stageBreakthrough.isJsonPrimitive()
+                    || !stageBreakthrough.getAsJsonPrimitive().isBoolean()))
+                throw invalid("stage_breakthrough", "boolean required");
             fields(core, "id", "formula", "ingredients", "fuel_count", "duration_ticks", "output", "output_count", "quality_tier", "difficulty");
             String id = string(r, "id"), formula = item(r, "formula"), output = item(r, "output");
             if (!id.matches("[a-z0-9_]+") || !ids.add(id) || !formulas.add(formula))
@@ -117,7 +121,7 @@ public final class AlchemyRules {
             int difficulty=integer(r,"difficulty",0,qualityRules.maximumDifficulty());
             if(r.has("scroll_quality"))integer(r,"scroll_quality",0,4);
             result.add(new Recipe(id, formula, ingredients, integer(r, "fuel_count", 1, 64),
-                    integer(r, "duration_ticks", 1, 32767), output, integer(r, "output_count", 1, 16), counts, minimum, tier, difficulty));
+                    integer(r, "duration_ticks", 1, 32767), output, integer(r, "output_count", 1, 16), counts, minimum, tier, difficulty, stageBreakthrough != null && stageBreakthrough.getAsBoolean()));
         }
         Set<String> herbs = Set.of("spirit_leaf", "dew_blossom", "sunroot", "blood_berry", "cloud_fungus",
                 "calm_lotus", "ningyuan_fruit_low", "ningyuan_fruit_high", "red_furnace_vine", "star_dew_grass");
@@ -126,7 +130,7 @@ public final class AlchemyRules {
             for(String herb:r.ingredients())if(!herb.startsWith("yuanxian:")||(!herbs.contains(herb.substring("yuanxian:".length())) && !com.example.yuanxian.wilderness.ExpeditionRules.get().isMaterial(herb)))throw invalid("ingredients","unknown herb");
             if(com.example.yuanxian.wilderness.ExpeditionRules.get().isMedicine(r.id()) && (!r.output().equals("yuanxian:pill_"+r.id()) || r.ingredients().size()!=3))throw invalid("recipe","invalid expedition formula");
             boolean foundation = r.output().equals("yuanxian:pill_zhuji") || r.output().equals("yuanxian:pill_buji");
-            boolean realmPill = Set.of("ningying", "xuying", "ningjin", "huashen").contains(r.id());
+            boolean realmPill = r.stageBreakthrough() || Set.of("ningying", "xuying", "ningjin", "huashen").contains(r.id());
             if ((foundation || realmPill) && (r.ingredients().size() != 3
                     || realmPill && !r.output().equals("yuanxian:pill_" + r.id())))
                 throw invalid("recipe", "breakthrough or repair recipe needs three herbs and the matching output");

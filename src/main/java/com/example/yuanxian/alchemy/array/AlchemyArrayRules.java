@@ -1,5 +1,6 @@
 package com.example.yuanxian.alchemy.array;
 
+import com.example.yuanxian.alchemy.AlchemyRules;
 import com.google.gson.*;
 import com.google.gson.stream.*;
 import java.io.*;
@@ -33,7 +34,7 @@ public final class AlchemyArrayRules {
     private final double ringSpeedDegrees, coreSpeedDegrees, coreBob;
     private AlchemyArrayRules(JsonObject root) {
         fields(root,"version","smoke_interval_ticks","light_level","ring_speed_degrees",
-                "assembly_ticks","core_speed_degrees","core_bob","cells","expansions");
+                "assembly_ticks","core_speed_degrees","core_bob","cells","bronze_recipes","expansions");
         integer(root,"version",2,2);
         smokeIntervalTicks=integer(root,"smoke_interval_ticks",1,200);
         lightLevel=integer(root,"light_level",0,15);
@@ -55,7 +56,12 @@ public final class AlchemyArrayRules {
         JsonObject expansions = root.getAsJsonObject("expansions");
         fields(expansions, "return_flame", "condensing");
         var extraCells = new EnumMap<Tier, List<Cell>>(Tier.class);
-        var upgradedRecipes = new HashMap<String, Tier>();
+        var configuredRecipes = new HashMap<String, Tier>();
+        for (JsonElement value : root.getAsJsonArray("bronze_recipes")) {
+            String id = value.getAsString();
+            if (AlchemyRules.get().recipe(id).isEmpty() || configuredRecipes.putIfAbsent(id, Tier.BRONZE) != null)
+                throw new IllegalArgumentException("Unknown or duplicate array recipe " + id);
+        }
         var complete = new ArrayList<>(cells);
         for (Tier tier : List.of(Tier.RETURN_FLAME, Tier.CONDENSING)) {
             JsonObject expansion = expansions.getAsJsonObject(tier.name().toLowerCase(Locale.ROOT));
@@ -69,8 +75,8 @@ public final class AlchemyArrayRules {
                 throw new IllegalArgumentException("Expansion ports must be on opposite sides");
             for (JsonElement value : expansion.getAsJsonArray("recipes")) {
                 String id = value.getAsString();
-                if (com.example.yuanxian.alchemy.AlchemyRules.get().recipe(id).isEmpty()
-                        || upgradedRecipes.putIfAbsent(id, tier) != null)
+                if (AlchemyRules.get().recipe(id).isEmpty()
+                        || configuredRecipes.putIfAbsent(id, tier) != null)
                     throw new IllegalArgumentException("Unknown or duplicate array recipe " + id);
             }
             extraCells.put(tier, extra);
@@ -80,7 +86,11 @@ public final class AlchemyArrayRules {
             if (seen.contains(corridor)) throw new IllegalArgumentException("Blocked array access at " + corridor);
         allCells = List.copyOf(complete);
         additions = Map.copyOf(extraCells);
-        recipeTiers = Map.copyOf(upgradedRecipes);
+        for (var recipe : AlchemyRules.get().recipes()) {
+            if (recipe.stageBreakthrough() && !configuredRecipes.containsKey(recipe.id()))
+                throw new IllegalArgumentException("Missing array tier for stage breakthrough recipe " + recipe.id());
+        }
+        recipeTiers = Map.copyOf(configuredRecipes);
     }
 
     private static List<Cell> parseCells(JsonArray source, int radius, Set<String> seen) {

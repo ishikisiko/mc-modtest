@@ -1,6 +1,7 @@
 package com.example.yuanxian.item;
 
 import com.example.yuanxian.alchemy.PillQuality;
+import com.example.yuanxian.cultivation.meditation.StageBreakthroughPillItem;
 import com.example.yuanxian.forging.ForgeMark;
 import com.example.yuanxian.forging.ForgedEquipment;
 import com.example.yuanxian.forging.ForgingRules;
@@ -42,7 +43,7 @@ public final class QualityPicker {
 
     public static boolean allows(Item item, int quality) {
         if(item instanceof FoundationPillItem pill)return pill.allows(quality);
-        if (item instanceof AlchemyPillItem || item instanceof NascentPillItem || item instanceof TribulationPillItem)
+        if (item instanceof StageBreakthroughPillItem || item instanceof AlchemyPillItem || item instanceof NascentPillItem || item instanceof TribulationPillItem)
             return quality >= 1 && quality <= 4;
         return quality == 0 || (!traits(item).isEmpty() && quality >= 1 && quality <= 4);
     }
@@ -50,7 +51,7 @@ public final class QualityPicker {
     public static ItemStack create(Item item, int quality, int trait, boolean fullStack) {
         if (!allows(item, quality) || trait < 0 || trait >= ForgeMark.TRAITS.size()) return ItemStack.EMPTY;
         ItemStack result = new ItemStack(item);
-        if (item instanceof AlchemyPillItem || item instanceof FoundationPillItem
+        if (item instanceof StageBreakthroughPillItem || item instanceof AlchemyPillItem || item instanceof FoundationPillItem
                 || item instanceof NascentPillItem || item instanceof TribulationPillItem) {
             if (trait != 0) return ItemStack.EMPTY;
             PillQuality.apply(result, quality);

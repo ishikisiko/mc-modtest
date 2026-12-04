@@ -1,8 +1,10 @@
 package com.example.yuanxian.cultivation.meditation;
 
+import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.combat.session.CombatStopReason;
 import com.example.yuanxian.cultivation.CultivationProfile;
+import com.example.yuanxian.cultivation.CultivationRecovery;
 import com.example.yuanxian.cultivation.CultivationService;
 import net.minecraft.network.chat.Component;
 import com.example.yuanxian.cultivation.data.AdvancementDefinition;
@@ -29,6 +31,8 @@ import com.example.yuanxian.sim.SimData;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.sim.runtime.player.WorldSimPlayers;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -272,6 +276,12 @@ public final class MeditationManager {
                 definition = resolved.stage().advancement().orElseThrow();
             }
         }
+        if (rejection == MeditationStopReason.NONE && definition.breakthroughPill().isPresent()) {
+            var pill = BuiltInRegistries.ITEM.get(definition.breakthroughPill().orElseThrow());
+            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_required",
+                    pill.getDescription()), true);
+            return status(player);
+        }
         if (rejection == MeditationStopReason.NONE && !targetExists(player, definition)) {
             rejection = MeditationStopReason.ADVANCEMENT_TARGET_UNAVAILABLE;
         }
@@ -300,11 +310,68 @@ public final class MeditationManager {
                 player.getZ(),
                 player.level().dimension());
         if(foundation){session.foundationQuality=pillQuality;session.foundationSuccess=com.example.yuanxian.alchemy.FoundationRules.get().succeeds(pillQuality,player.getRandom().nextInt(100));}
-        CombatSessionManager.interrupt(player, CombatStopReason.CULTIVATION_STARTED, true);
-        SESSIONS.put(player.getUUID(), session);
-        MeditationStatus accepted = session.status(MeditationStopReason.ADVANCEMENT_ACCEPTED);
-        notifyStatus(player, accepted);
-        return accepted;
+        return begin(player, session, MeditationStopReason.ADVANCEMENT_ACCEPTED);
+    }
+
+    /** Shared by the start and finish of the ordinary item-use cycle. Never starts a session. */
+    static Optional<AdvancementContext> checkStagePill(ServerPlayer player, ItemStack stack) {
+        if (active(player)) {
+            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_busy"), true);
+            return Optional.empty();
+        }
+        CultivationProfile profile = CultivationService.getProfile(player);
+        if (CultivationRecovery.canRestore(player.registryAccess(), profile)) {
+            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_restore"), true);
+            return Optional.empty();
+        }
+        MeditationStopReason rejection = eligibilityFailure(player);
+        if (rejection != MeditationStopReason.NONE) {
+            reject(player, rejection);
+            return Optional.empty();
+        }
+
+        var resolved = resolveCurrentStage(player, profile).orElse(null);
+        if (resolved == null || resolved.stage().cultivationCap().isEmpty()
+                || resolved.stage().advancement().isEmpty()) {
+            reject(player, MeditationStopReason.ADVANCEMENT_UNAVAILABLE);
+            return Optional.empty();
+        }
+        var definition = resolved.stage().advancement().orElseThrow();
+        if (stack.isEmpty() || !(stack.getItem() instanceof StageBreakthroughPillItem)
+                || !definition.acceptsBreakthroughPill(BuiltInRegistries.ITEM.getKey(stack.getItem()), PillQuality.get(stack))) {
+            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_inapplicable"), true);
+            return Optional.empty();
+        }
+        var context = new AdvancementContext(profile.realmId(), profile.stageId(),
+                resolved.stage().cultivationCap().orElseThrow(), definition);
+        rejection = finalAdvancementFailure(player, profile, context);
+        if (rejection != MeditationStopReason.NONE) {
+            reject(player, rejection);
+            return Optional.empty();
+        }
+        return Optional.of(context);
+    }
+
+    static void finishStagePill(ServerPlayer player, ItemStack stack, AdvancementContext expected) {
+        var checked = checkStagePill(player, stack);
+        if (checked.isEmpty()) return;
+        var context = checked.orElseThrow();
+        if (!context.equals(expected)) {
+            reject(player, MeditationStopReason.ADVANCEMENT_INVALIDATED);
+            return;
+        }
+        var session = MeditationSession.advancement(context, player.getX(), player.getY(), player.getZ(),
+                player.level().dimension());
+        session.stageDose = new MeditationSession.StageDose(context.definition().breakthroughPill().orElseThrow(),
+                PillQuality.get(stack));
+        // Validation, debit and publication run together on the server thread.
+        begin(player, session, MeditationStopReason.ADVANCEMENT_ACCEPTED);
+        stack.shrink(1);
+    }
+
+    public static boolean stagePillAdvancing(ServerPlayer player) {
+        var session = SESSIONS.get(player.getUUID());
+        return session != null && session.stageDose != null && session.state().advancing();
     }
 
     public static boolean requestStop(ServerPlayer player, MeditationStopReason reason) {

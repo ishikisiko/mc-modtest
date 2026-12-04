@@ -428,7 +428,12 @@
       "quality_tier": "yuanxian:golden_core",
       "difficulty": 1,
       "scroll_quality": 2
-    }
+    },
+    {"id": "stage_qi", "formula": "yuanxian:formula_stage_qi", "ingredients": ["yuanxian:spirit_leaf", "yuanxian:sunroot", "yuanxian:dew_blossom"], "ingredient_counts": [2, 1, 1], "fuel_count": 3, "duration_ticks": 320, "output": "yuanxian:pill_stage_qi", "output_count": 2, "minimum_aptitude": 0, "quality_tier": "yuanxian:qi_refining", "difficulty": 0, "scroll_quality": 0, "stage_breakthrough": true},
+    {"id": "stage_foundation", "formula": "yuanxian:formula_stage_foundation", "ingredients": ["yuanxian:ningyuan_fruit_low", "yuanxian:blood_berry", "yuanxian:calm_lotus"], "ingredient_counts": [1, 2, 2], "fuel_count": 10, "duration_ticks": 520, "output": "yuanxian:pill_stage_foundation", "output_count": 2, "minimum_aptitude": 50, "quality_tier": "yuanxian:qi_refining", "difficulty": 1, "scroll_quality": 1, "stage_breakthrough": true},
+    {"id": "stage_golden", "formula": "yuanxian:formula_stage_golden", "ingredients": ["yuanxian:ningyuan_fruit_high", "yuanxian:red_furnace_vine", "yuanxian:sunroot"], "ingredient_counts": [1, 1, 3], "fuel_count": 24, "duration_ticks": 760, "output": "yuanxian:pill_stage_golden", "output_count": 2, "minimum_aptitude": 120, "quality_tier": "yuanxian:foundation_establishment", "difficulty": 1, "scroll_quality": 2, "stage_breakthrough": true},
+    {"id": "stage_nascent", "formula": "yuanxian:formula_stage_nascent", "ingredients": ["yuanxian:ningyuan_fruit_high", "yuanxian:star_dew_grass", "yuanxian:calm_lotus"], "ingredient_counts": [1, 1, 3], "fuel_count": 40, "duration_ticks": 960, "output": "yuanxian:pill_stage_nascent", "output_count": 2, "minimum_aptitude": 200, "quality_tier": "yuanxian:golden_core", "difficulty": 2, "scroll_quality": 3, "stage_breakthrough": true},
+    {"id": "stage_spirit", "formula": "yuanxian:formula_stage_spirit", "ingredients": ["yuanxian:star_dew_grass", "yuanxian:cloud_fungus", "yuanxian:dew_blossom"], "ingredient_counts": [2, 4, 4], "fuel_count": 64, "duration_ticks": 1240, "output": "yuanxian:pill_stage_spirit", "output_count": 2, "minimum_aptitude": 300, "quality_tier": "yuanxian:nascent_soul", "difficulty": 2, "scroll_quality": 4, "stage_breakthrough": true}
   ],
   "effects": {
     "huiling": {

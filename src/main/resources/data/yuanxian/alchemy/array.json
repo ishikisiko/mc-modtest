@@ -170,13 +170,15 @@
       "role": "casing"
     }
   ],
+  "bronze_recipes": ["stage_qi", "stage_foundation"],
   "expansions": {
     "return_flame": {
       "recipes": [
         "huiling_2",
         "yangyuan_2",
         "ningshen_2",
-        "ningjin"
+        "ningjin",
+        "stage_golden"
       ],
       "cells": [
         {
@@ -284,7 +286,9 @@
         "ningshen_3",
         "ningying",
         "xuying",
-        "huashen"
+        "huashen",
+        "stage_nascent",
+        "stage_spirit"
       ],
       "cells": [
         {

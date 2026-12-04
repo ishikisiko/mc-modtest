@@ -26,7 +26,8 @@ ITEM_IDS = ("alchemy_furnace", *HERBS, *(f"formula_{x}" for x in MEDICINES), *(f
 FOUNDATION_FORMULAS = ('zhuji_low', 'zhuji_middle', 'zhuji_high', 'buji_middle', 'buji_high')
 FOUNDATION_ITEMS = ("ningyuan_fruit_low", "ningyuan_fruit_high", "pill_zhuji", "pill_buji", *("formula_"+x for x in FOUNDATION_FORMULAS))
 REALM_FORMULAS = ("ningying", "xuying", "ningjin", "huashen")
-REALM_ITEMS = tuple(f"{prefix}_{kind}" for kind in REALM_FORMULAS for prefix in ("pill", "formula"))
+STAGE_FORMULAS = ("stage_qi", "stage_foundation", "stage_golden", "stage_nascent", "stage_spirit")
+REALM_ITEMS = tuple(f"{prefix}_{kind}" for kind in (*REALM_FORMULAS, *STAGE_FORMULAS) for prefix in ("pill", "formula"))
 RELICS = ("five_color_golden_lotus",)
 ITEM_IDS += FOUNDATION_ITEMS + REALM_ITEMS + RELICS
 NAMES = {
@@ -47,7 +48,26 @@ for prefix, tier in (("赤炉", 2), ("星露", 3)):
             name = prefix + NAMES[f"{item}_{kind}"][1]
             NAMES[f"{item}_{kind}_{tier}"] = (name, name)
 
+STAGE_PILLS = {
+    "stage_qi": ("开脉丹", "炼气三层升四层、六层升七层"),
+    "stage_foundation": ("拓基丹", "筑基初期升中期、中期升后期"),
+    "stage_golden": ("淬金丹", "金丹初期升中期、中期升后期"),
+    "stage_nascent": ("育婴丹", "元婴初期升中期、中期升后期"),
+    "stage_spirit": ("炼神丹", "化神初期升中期、中期升后期"),
+}
+for kind, (name, stages) in STAGE_PILLS.items():
+    NAMES[f"pill_{kind}"] = (name, name)
+    NAMES[f"formula_{kind}"] = (name + "方", name + "方")
+
 LANG = {
+    **{f"item.yuanxian.pill_{kind}.stages": (stages, stages) for kind, (_, stages) in STAGE_PILLS.items()},
+    "message.yuanxian.alchemy.stage_pill_required": ("手持%s，长按右键服用后开始突破。", "手持%s，长按右键服用后开始突破。"),
+    "message.yuanxian.alchemy.stage_pill_busy": ("请先结束当前修炼或突破。", "请先结束当前修炼或突破。"),
+    "message.yuanxian.alchemy.stage_pill_restore": ("补满修为后按 N 恢复原境界。", "补满修为后按 N 恢复原境界。"),
+    "message.yuanxian.alchemy.stage_pill_inapplicable": ("此丹不能用于当前阶段，请在 H 修炼页查看。", "此丹不能用于当前阶段，请在 H 修炼页查看。"),
+    "message.yuanxian.alchemy.stage_pill_changed": ("服用期间物品或所在维度发生变化，请重新服丹。", "服用期间物品或所在维度发生变化，请重新服丹。"),
+    "tooltip.yuanxian.alchemy.stage_pill_use": ("长按右键服用，随后静止冲关。冲关中断会消耗丹药。", "长按右键服用，随后静止冲关。冲关中断会消耗丹药。"),
+    "tooltip.yuanxian.alchemy.stage_pill_quality": ("品质：%s。各品级均可用于突破。", "品质：%s。各品级均可用于突破。"),
     "alchemy.yuanxian.quality.1": ("Lower", "下品"),
     "alchemy.yuanxian.quality.2": ("Middle", "中品"),
     "alchemy.yuanxian.quality.3": ("Upper", "上品"),
@@ -370,8 +390,9 @@ def outputs(root=ROOT):
                                   "yuanxian:spirit_leaf", "yuanxian:calm_lotus", "#c:spirit_stones/low_grade"])
     shapeless("formula_xuying", ["minecraft:book", "yuanxian:ningyuan_fruit_low",
                                 "yuanxian:spirit_leaf", "yuanxian:calm_lotus", "#c:spirit_stones/low_grade"])
-    for kind in ("ningjin", "huashen"):
-        shapeless("formula_" + kind, ["minecraft:book", *recipe(kind, root)["ingredients"], "#c:spirit_stones/low_grade"])
+    for kind in ("ningjin", "huashen", *STAGE_FORMULAS):
+        sheet = "minecraft:paper" if kind == "stage_qi" else "minecraft:book"
+        shapeless("formula_" + kind, [sheet, *recipe(kind, root)["ingredients"], "#c:spirit_stones/low_grade"])
     result[data/"yuanxian/recipe/alchemy_furnace.json"]=encode({"type":"minecraft:crafting_shaped","category":"misc","pattern":["CIC","CFC","C C"],"key":{"C":{"item":"minecraft:copper_ingot"},"I":{"item":"minecraft:iron_ingot"},"F":{"item":"minecraft:furnace"}},"result":{"id":"yuanxian:alchemy_furnace","count":1}})
     result[data/"yuanxian/loot_table/blocks/alchemy_furnace.json"]=encode({"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"yuanxian:alchemy_furnace"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}],"random_sequence":"yuanxian:blocks/alchemy_furnace"})
     return result
@@ -391,7 +412,7 @@ def merged_outputs(root=ROOT):
             obj.update(ZH_EXTRA)
             definitions=json.loads((root/"src/main/resources/data/yuanxian/alchemy/rules.json").read_text())
             for recipe in definitions["recipes"]:
-                if recipe["id"] in (*MEDICINES,*FOUNDATION_FORMULAS,*REALM_FORMULAS):
+                if recipe["id"] in (*MEDICINES,*FOUNDATION_FORMULAS,*REALM_FORMULAS,*STAGE_FORMULAS):
                     key="item."+recipe["formula"].replace(":",".")
                     base=ZH_FOUNDATION.get("formula_"+recipe["id"],NAMES.get("formula_"+recipe["id"],("",""))[1])
                     obj[key]=f"{base}（难度{recipe['difficulty']}）"

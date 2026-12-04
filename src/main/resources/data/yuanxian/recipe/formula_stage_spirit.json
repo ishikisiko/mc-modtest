@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "yuanxian:star_dew_grass"
+    },
+    {
+      "item": "yuanxian:cloud_fungus"
+    },
+    {
+      "item": "yuanxian:dew_blossom"
+    },
+    {
+      "tag": "c:spirit_stones/low_grade"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:formula_stage_spirit",
+    "count": 1
+  }
+}

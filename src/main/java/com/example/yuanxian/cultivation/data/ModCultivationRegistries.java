@@ -1,5 +1,8 @@
 package com.example.yuanxian.cultivation.data;
 
+import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.cultivation.meditation.StageBreakthroughPillItem;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.example.yuanxian.YuanxianMod;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -223,6 +226,16 @@ public final class ModCultivationRegistries {
                     errors.add("stage " + stage.id() + " has cultivation_cap without spirit_stone_cost");
                 }
                 stage.advancement().ifPresent(advancement -> {
+                    advancement.breakthroughPill().ifPresent(pill -> {
+                        if (!realmId.equals(advancement.targetRealm())) {
+                            errors.add("stage " + stage.id() + " requires a stage pill across realms");
+                        }
+                        if (!(BuiltInRegistries.ITEM.get(pill) instanceof StageBreakthroughPillItem)
+                                || AlchemyRules.get().recipes().stream().noneMatch(recipe ->
+                                        recipe.stageBreakthrough() && recipe.output().equals(pill.toString()))) {
+                            errors.add("stage " + stage.id() + " references an unknown stage pill " + pill);
+                        }
+                    });
                     if (stage.cultivationCap().isEmpty()) {
                         errors.add("stage " + stage.id() + " has advancement without cultivation_cap");
                     }
