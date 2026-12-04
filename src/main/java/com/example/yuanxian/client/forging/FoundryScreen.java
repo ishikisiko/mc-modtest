@@ -424,46 +424,44 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
         var craft = WorkshopEquipment.craft(after);
         if (craft.isEmpty()) {
             g.drawString(font, after.getHoverName(), 12, 29, JADE, false);
-            g.drawString(font, "使用普通木柄装配，成器品质由炼器资质判定。", 12, 43, INK, false);
             return;
         }
         var before = baseline();
+        boolean armor = craft.get().armor();
         g.drawString(
-                font,
-                craft.get().armor() ? "护甲装配" : FoundryEquipment.handle(after).name(),
-                12,
-                29,
-                JADE,
-                false);
-        g.drawString(
-                font,
-                "伤害 "
-                        + number(attack(before))
-                        + " → "
-                        + number(attack(after))
-                        + "　速度 ×"
-                        + number(FoundryEquipment.speed(before))
-                        + " → ×"
-                        + number(FoundryEquipment.speed(after)),
-                12,
-                43,
-                INK,
-                false);
-        g.drawString(
-                font,
+                font, armor ? "护甲装配" : FoundryEquipment.handle(after).name(), 12, 29, JADE, false);
+        var attribute =
+                armor
+                        ? net.minecraft.world.entity.ai.attributes.Attributes.ARMOR
+                        : net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+        String stats =
+                (armor ? "护甲 " : "伤害 ")
+                        + comparison(
+                                number(attributeValue(before, attribute, armor ? 0 : 1)),
+                                number(attributeValue(after, attribute, armor ? 0 : 1)));
+        if (!armor)
+            stats +=
+                    "　速度 "
+                            + comparison(
+                                    "×" + number(FoundryEquipment.speed(before)),
+                                    "×" + number(FoundryEquipment.speed(after)));
+        g.drawString(font, stats, 12, 43, INK, false);
+        String durability =
                 "耐久 "
-                        + before.getMaxDamage()
-                        + " → "
-                        + after.getMaxDamage()
-                        + "　耗灵 "
-                        + ForgedEquipment.qiCost(before, 100)
-                        + " → "
-                        + ForgedEquipment.qiCost(after, 100),
-                12,
-                56,
-                INK,
-                false);
-        if (craft.get().armor()) g.drawString(font, "护甲防护随手工成形与辅助火改善。", 12, 68, MUTED, false);
+                        + comparison(
+                                Integer.toString(before.getMaxDamage()),
+                                Integer.toString(after.getMaxDamage()));
+        if (!armor)
+            durability +=
+                    "　耗灵 "
+                            + comparison(
+                                    ForgedEquipment.qiCost(before, 100) + "%",
+                                    ForgedEquipment.qiCost(after, 100) + "%");
+        g.drawString(font, durability, 12, 56, INK, false);
+    }
+
+    private static String comparison(String before, String after) {
+        return before.equals(after) ? after : before + " → " + after;
     }
 
     private static String number(double value) {
@@ -473,8 +471,11 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                 .toPlainString();
     }
 
-    private static double attack(ItemStack stack) {
-        return 1
+    private static double attributeValue(
+            ItemStack stack,
+            net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+            int base) {
+        return base
                 + stack
                         .getOrDefault(
                                 net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
@@ -483,11 +484,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                         .stream()
                         .filter(
                                 e ->
-                                        e.attribute()
-                                                        .equals(
-                                                                net.minecraft.world.entity.ai
-                                                                        .attributes.Attributes
-                                                                        .ATTACK_DAMAGE)
+                                        e.attribute().equals(attribute)
                                                 && e.modifier().operation()
                                                         == net.minecraft.world.entity.ai.attributes
                                                                 .AttributeModifier.Operation
