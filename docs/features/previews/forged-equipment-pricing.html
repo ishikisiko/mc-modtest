@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>武器与穿戴装备定价方案 · 源仙</title>
+<style>
+  :root { color-scheme: light; --text:#242c2d; --muted:#536264; --line:#d5dcda; --teal:#245a52; --pale:#e8f1ed; --paper:#fffef9; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eef1ee; color:var(--text); font:14px/1.5 "Microsoft YaHei","Noto Sans SC",system-ui,sans-serif; }
+  main { width:min(100% - 42px,1540px); min-width:970px; margin:auto; padding:22px 0 36px; }
+  h1,h2,h3,p { margin:0; }
+  h1 { font-size:32px; letter-spacing:-.025em; line-height:1.2; }
+  h2 { font-size:19px; line-height:1.3; }
+  h3 { font-size:15px; }
+  a { color:var(--teal); }
+  button,input,select { font:inherit; color:inherit; }
+  :is(button,input,select,summary):focus-visible { outline:2px solid #337668; outline-offset:2px; }
+  button,select,summary { cursor:pointer; }
+  .mast { display:flex; justify-content:space-between; align-items:end; gap:24px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+  .mast p { color:var(--muted); margin-top:5px; }
+  .edition { text-align:right; white-space:nowrap; color:var(--muted); font-size:13px; }
+  .rates { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #c5d3cc; background:#e3ede7; margin:12px 0; }
+  .rates article { display:grid; grid-template-columns:auto 1fr; gap:0 14px; align-items:center; padding:9px 13px; }
+  .rates article + article { border-left:1px solid #c5d3cc; }
+  .rates b { grid-row:span 2; font-size:24px; color:var(--teal); font-variant-numeric:tabular-nums; }
+  .rates span { font-weight:700; }
+  .rates small { color:var(--muted); white-space:nowrap; }
+  .columns { display:grid; grid-template-columns:minmax(580px,1.65fr) minmax(355px,1fr); gap:12px; align-items:start; }
+  .panel { background:var(--paper); border:1px solid var(--line); min-width:0; }
+  .panel-head { padding:11px 13px 9px; }
+  .panel-head p,.note { font-size:12px; color:var(--muted); }
+  .panel-head p { margin-top:3px; }
+  .filters { display:grid; grid-template-columns:minmax(114px,1fr) minmax(102px,.72fr) minmax(94px,.65fr) minmax(85px,.6fr); gap:7px; padding:0 13px 9px; }
+  .filters label { display:grid; gap:3px; min-width:0; color:var(--muted); font-size:12px; }
+  :is(input[type=search],select) { min-width:0; width:100%; border:1px solid #bcc9c5; border-radius:3px; padding:5px 6px; color:var(--text); background:white; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th,td { border-bottom:1px solid #e3e8e4; padding:5px 8px; text-align:left; }
+  thead th { color:#405452; background:#edf2ed; font-size:12px; white-space:nowrap; }
+  td.num,th.num { text-align:right; white-space:nowrap; }
+  .catalog th:first-child,.catalog td:first-child { padding-left:13px; }
+  .catalog th:last-child,.catalog td:last-child { padding-right:13px; }
+  .catalog td { padding-top:3px; padding-bottom:3px; }
+  .catalog tbody tr.selected { background:var(--pale); }
+  .name { border:0; background:none; color:var(--teal); text-align:left; font-weight:700; padding:2px 0; }
+  .name:hover { text-decoration:underline; }
+  .minor { color:var(--muted); font-size:12px; white-space:nowrap; }
+  .pages { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 13px; }
+  .buttons { display:flex; gap:5px; flex-wrap:wrap; }
+  .quiet { background:#f0f4f0; border:1px solid #bdcdc5; border-radius:3px; padding:2px 7px; font-size:12px; color:var(--teal); }
+  .quiet:hover:not(:disabled) { background:#dcece3; }
+  .quiet:disabled { opacity:.48; cursor:default; }
+  .detail { padding:11px 13px; }
+  .detail-top { display:flex; justify-content:space-between; align-items:baseline; column-gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:7px; }
+  .detail .buttons { margin:7px 0; }
+  .cost { display:grid; grid-template-columns:repeat(3,1fr); margin:9px 0 6px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .cost div { padding:6px 4px; }
+  .cost span { display:block; color:var(--muted); font-size:12px; }
+  .cost strong { font-size:20px; color:var(--teal); font-variant-numeric:tabular-nums; }
+  .range { display:flex; align-items:center; gap:7px; font-size:12px; margin:7px 0; }
+  .range input { flex:1; accent-color:var(--teal); max-width:300px; }
+  .range output { min-width:36px; text-align:right; }
+  .detail table { font-size:13px; }
+  .detail th,.detail td { padding:4px 6px; }
+  .detail tr.selected { background:var(--pale); }
+  .detail .note { margin-top:7px; min-height:18px; }
+  details small { color:var(--muted); }
+  summary { color:var(--teal); font-weight:700; }
+  .detail details { margin-top:7px; }
+  .spec { margin-top:12px; }
+  .spec .panel-head { border-bottom:1px solid var(--line); }
+  .spec-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+  .spec-grid section { padding:10px 13px; }
+  .spec-grid section + section { border-left:1px solid var(--line); }
+  .spec-grid p { margin-top:5px; }
+  .references { margin-top:12px; padding:10px 13px; }
+  .tables { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:9px; align-items:start; }
+  .tables h3 { margin:0 0 5px; }
+  footer { margin-top:10px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="mast">
+    <div><h1>武器与穿戴装备定价</h1><p>按用料和加工费确定每件装备的下品基准价，再按实际品质、耐久和交易方式报价。</p></div>
+    <div class="edition">设计提案 · 价格以枚下品灵石计<br><a href="#pricing-rules">定价规则与验收</a>　<a href="#references">原料估价表</a></div>
+  </header>
+  <section class="rates" aria-label="三种交易系数">
+    <article><b>×0.80</b><span>玩家卖给铁匠</span><small>满耐久的常规收购比例</small></article>
+    <article><b>×1.20</b><span>玩家按订单交货</span><small>常规收购金额的 1.5 倍</small></article>
+    <article><b>×1.50</b><span>玩家在店铺买入</span><small>全新成品的零售比例</small></article>
+  </section>
+  <div class="columns">
+    <section class="panel" aria-labelledby="catalog-title">
+      <div class="panel-head"><h2 id="catalog-title">装备价格表</h2><p>点装备名查看用料和四品报价。列表按满耐久显示。</p></div>
+      <div class="filters">
+        <label>装备名称<input id="search" type="search" placeholder="例如 玄铁、日魄"></label>
+        <label>境界<select id="realm"></select></label>
+        <label>器型或部位<select id="kind"></select></label>
+        <label>报价品质<select id="grade"></select></label>
+      </div>
+      <table class="catalog">
+        <thead><tr><th scope="col">装备</th><th scope="col">境界 · 器型</th><th class="num" scope="col">基准价</th><th class="num" scope="col">店收</th><th class="num" scope="col">交单</th><th class="num" scope="col">店售</th></tr></thead>
+        <tbody id="catalog"></tbody>
+      </table>
+      <div class="pages"><span class="note" id="count" aria-live="polite"></span><div class="buttons"><button class="quiet" id="prev" type="button">上一页</button><button class="quiet" id="next" type="button">下一页</button></div></div>
+    </section>
+    <section class="panel detail" aria-labelledby="picked-name">
+      <div class="detail-top"><h2 id="picked-name"></h2><span class="minor" id="picked-type"></span></div>
+      <div class="buttons" id="examples" aria-label="选择代表装备"></div>
+      <div class="cost">
+        <div><span>原料参考成本</span><strong id="material"></strong></div>
+        <div><span>加工费</span><strong id="labor"></strong></div>
+        <div><span id="base-label">下品基准价</span><strong id="base"></strong></div>
+      </div>
+      <div class="range"><label for="durability">剩余耐久</label><input id="durability" type="range" min="0" max="100" value="100"><output id="percent" for="durability">100%</output><button class="quiet" id="reset" type="button">恢复满耐久</button></div>
+      <table>
+        <thead><tr><th scope="col">品质</th><th class="num" scope="col">店铺收购</th><th class="num" scope="col">订单交货</th><th class="num" scope="col">满耐久零售</th></tr></thead>
+        <tbody id="matrix"></tbody>
+      </table>
+      <p class="note" id="quote-note" role="status"></p>
+      <details open>
+        <summary>成本明细</summary>
+        <p class="note" id="materials"></p>
+      </details>
+      <details id="set" hidden>
+        <summary>同套四件合计</summary>
+        <p class="note" id="set-total"></p>
+      </details>
+    </section>
+  </div>
+  <article class="panel spec" id="pricing-rules">
+    <div class="panel-head"><h2>定价规则与交易条件</h2><p>装备、用料、成器品质和灵石折算取自现有实现。交易比例、缺价原料的参考值与可交易条件为本次提议。</p></div>
+    <div class="spec-grid">
+      <section>
+        <h3>基准价怎么计算</h3>
+        <p>基准价 = 原料参考成本 + 加工费。以普通鼎从原料自动制作的投入为参照，计入起坯主材、燃料、精磨与装配。水桶返还，按净耗水计 0；器谱是一次学习成本。</p>
+        <p>加工费取原料成本的 40%（向上取整）和境界起步费两者的较高值。炼气到化神的起步费依次为 8、50、150、450、1,200。</p>
+        <p>成品品质倍率依次为下品 1、中品 1.25、上品 1.60、极品 2.10。四件套按每件报价相加，各自结算取整。青霄飞剑和玄铁拳套按现有工作台配方给标准价。</p>
+      </section>
+      <section>
+        <h3>铁匠买卖和订单收货</h3>
+        <p>白天找在岗铁匠报价。常规收购按耐久折算，折系数 = 0.35 + 0.65 × 剩余耐久比例。无耐久条的装备按满耐久计。</p>
+        <p>铁匠的货架出售满耐久成品。收到二手货后，整备完成再上架。现有维修成本以铁锭和下品灵石计，高阶成品若按磨损低价零售，玩家可以修满后交单赚取差价。</p>
+        <p>成器品质订单指定装备和件数，按实际品质付价，交满耐久成品。报价在挂牌时锁定。标准款可走普通柜台交易；只有具备成器品质的装备进入订单池。</p>
+        <p>原物品的炼灵、再锻、柄材、附魔、历练和命名随交易保留，铁匠按本体和品质计价。器坯、掉落专属器物、工具、原版装备和其他未列项目留待单独定价。</p>
+      </section>
+      <section>
+        <h3>结算和验收</h3>
+        <p>卖出和交单先合计整笔货款，再向下取整一次。买入向上取整。货款用下品等值记账，大额按现有 100、10,000 的倍率显示中品和上品。</p>
+        <p>服务端核对原物品、品质、耐久、货架状态或订单期限，再一并扣货和支付。订单入库记数，NPC 的物品栏容量不参与校验。余额、背包或收款空间不足时保留交易前状态。</p>
+        <p>验收包括同品满耐久买入再交单的差价、二手折价、混合品质整单取整、单件装备数据保留，以及多人交同一张订单时只结一次。</p>
+        <p id="mixed-example"></p>
+      </section>
+    </div>
+  </article>
+  <section class="panel references" id="references">
+    <h2>原料参考价</h2>
+    <p class="note">组合锭按一炉实际配方的原料总值除以产量，单锭向上取整。标签材料采用标签中的最低现有回收价，另一类热源标签使用提议值。青霄飞剑的玄铁飞剑按其下品基准计。</p>
+    <div class="tables">
+      <section><h3>组合锭</h3><table><thead><tr><th scope="col">套装锭及原料</th><th scope="col" class="num">每锭</th></tr></thead><tbody id="ingots"></tbody></table></section>
+      <section><h3>原料与灵石</h3><table><thead><tr><th scope="col">物品</th><th scope="col">估值依据</th><th scope="col" class="num">每份</th></tr></thead><tbody id="raw"></tbody></table></section>
+    </div>
+  </section>
+  <footer>样机使用 <code id="source"></code> 上的器谱、普通鼎、合成配方、商铺和灵石数据。页面报价用于评审。</footer>
+</main>
+<script type="application/json" id="snapshot">{"commit":"7f0b7099f","batch":4,"raw":{"minecraft:charcoal":["木炭或煤炭",1,"提议"],"minecraft:stick":["木棍",1,"提议"],"minecraft:diamond":["钻石",14,"提议"],"minecraft:leather":["皮革",3,"提议"],"minecraft:blaze_powder":["烈焰粉",5,"提议"],"minecraft:flint":["燧石",1,"提议"],"minecraft:water_bucket":["水（空桶返还）",0,"提议"],"minecraft:gold_ingot":["金锭",6,"提议"],"minecraft:obsidian":["黑曜石",4,"提议"],"minecraft:amethyst_shard":["紫水晶碎片",3,"提议"],"minecraft:lapis_lazuli":["青金石",2,"提议"],"minecraft:glass":["玻璃",1,"提议"],"minecraft:prismarine_crystals":["海晶砂粒",8,"提议"],"minecraft:glowstone_dust":["荧石粉",4,"提议"],"minecraft:shulker_shell":["潜影壳",72,"提议"],"minecraft:netherite_scrap":["下界合金碎片",120,"提议"],"yuanxian:sword_spirit_core":["古剑灵核",56,"提议"],"yuanxian:green_vein_jade":["青纹玉",9,"提议"],"yuanxian:edge_tempering_sand":["淬锋砂",4,"提议"],"yuanxian:tin_ingot":["锡锭",4,"提议"],"yuanxian:ochre_boar_clay_plate":["赭背泥甲",12,"提议"],"yuanxian:chitong_ingot":["赤铜锭",11,"提议"],"yuanxian:redplate_scale":["赤甲片",36,"提议"],"yuanxian:sunroot":["赤阳根",3,"提议"],"yuanxian:xuantie_ingot":["玄铁锭",14,"提议"],"yuanxian:blood_berry":["血朱果",9,"提议"],"yuanxian:springcup_shell":["泉盏螺壳",36,"提议"],"yuanxian:spring_calcium_bead":["泉钙珠",48,"提议"],"yuanxian:spiritual_ink":["朱砂灵墨",10,"提议"],"yuanxian:red_furnace_vine":["赤炉藤",12,"提议"],"yuanxian:saltbill_crystal":["盐喙结晶",85,"提议"],"yuanxian:frost_plume":["寒翎",90,"提议"],"yuanxian:tide_salt_sac":["潮蟹盐囊",75,"提议"],"yuanxian:talisman_lightning":["炼气·引雷符",45,"提议"],"yuanxian:tide_shrimp_spring_joint":["锤虾蓄力节",85,"提议"],"yuanxian:meteoric_iron_ingot":["陨星铁锭",90,"提议"],"yuanxian:star_dew_grass":["星露草",24,"提议"],"yuanxian:echo_beast_crystal_chips":["晶棘碎片",160,"提议"],"yuanxian:ningyuan_log":["凝元原木",8,"提议"],"yuanxian:buttress_mantis_resin":["镰背树脂",160,"提议"],"yuanxian:ningyuan_fruit_high":["上品凝元果",24,"提议"],"yuanxian:echo_beast_whole_spike":["完整啸棘",420,"提议"],"yuanxian:river_guard_pivot_tenon":["渡卫转榫",380,"提议"],"#yuanxian:forging_materials/sun_amber_heat":["阳珀热源（标签）",360,"提议"],"minecraft:iron_ingot":["铁锭",3,"现有零售"],"minecraft:copper_ingot":["铜锭",2,"现有零售"],"yuanxian:dew_blossom":["凝露花",2,"现有零售"],"#c:spirit_stones/low_grade":["下品灵石",1,"现有折算"],"#c:spirit_stones/medium_grade":["中品灵石",100,"现有折算"],"#c:spirit_stones/high_grade":["上品灵石",10000,"现有折算"],"#yuanxian:forging_materials/bone_qi_refining":["炼气妖兽骨（标签）",3,"同标签最低回收价"],"#yuanxian:forging_materials/bone_foundation_establishment":["筑基妖兽骨（标签）",12,"同标签最低回收价"],"#yuanxian:forging_materials/core_nascent_soul":["元婴妖丹（标签）",640,"同标签最低回收价"]},
+"ingots":{"yuanxian:qi_moqing_ingot":["折云方玉墨钢锭",{"minecraft:iron_ingot":4,"minecraft:charcoal":2,"yuanxian:green_vein_jade":1,"yuanxian:edge_tempering_sand":1}],"yuanxian:qi_tingyu_ingot":["方雨窗青铜锭",{"minecraft:copper_ingot":3,"yuanxian:tin_ingot":1,"yuanxian:ochre_boar_clay_plate":1,"yuanxian:dew_blossom":1}],"yuanxian:qi_chixia_ingot":["霞阶方髓赤铜锭",{"yuanxian:chitong_ingot":4,"yuanxian:redplate_scale":2,"yuanxian:sunroot":1}],"yuanxian:blood_spirit_ingot":["血灵锭",{"yuanxian:xuantie_ingot":4,"yuanxian:blood_berry":2,"#yuanxian:forging_materials/bone_qi_refining":1}],"yuanxian:zhuji_baiqing_lingyun_ingot":["凝云白青灵金锭",{"yuanxian:chitong_ingot":4,"yuanxian:springcup_shell":2,"yuanxian:spring_calcium_bead":1,"#c:spirit_stones/medium_grade":2}],"yuanxian:zhuji_yuheng_yizhuang_ingot":["承衡青璧玉金锭",{"yuanxian:qi_tingyu_ingot":2,"minecraft:gold_ingot":2,"yuanxian:green_vein_jade":2,"yuanxian:spiritual_ink":1}],"yuanxian:zhuji_wuyao_yeque_ingot":["封阙乌曜玄金锭",{"yuanxian:xuantie_ingot":3,"yuanxian:blood_spirit_ingot":1,"minecraft:obsidian":1,"#yuanxian:forging_materials/bone_foundation_establishment":1}],"yuanxian:jindan_jinwu_ingot":["日魄乌金锭",{"yuanxian:xuantie_ingot":2,"minecraft:gold_ingot":2,"yuanxian:red_furnace_vine":2,"yuanxian:saltbill_crystal":1,"#c:spirit_stones/high_grade":1}],"yuanxian:jindan_taiyin_ingot":["霜华月髓锭",{"yuanxian:zhuji_baiqing_lingyun_ingot":2,"yuanxian:xuantie_ingot":2,"yuanxian:frost_plume":2,"yuanxian:tide_salt_sac":1}],"yuanxian:jindan_zixiao_ingot":["紫霄雷髓锭",{"yuanxian:xuantie_ingot":2,"yuanxian:chitong_ingot":2,"minecraft:amethyst_shard":2,"yuanxian:talisman_lightning":1,"yuanxian:tide_shrimp_spring_joint":1}],"yuanxian:yuanying_xinghe_ingot":["凝星夜河锭",{"yuanxian:meteoric_iron_ingot":4,"minecraft:lapis_lazuli":2,"yuanxian:star_dew_grass":1,"#yuanxian:forging_materials/core_nascent_soul":1}],"yuanxian:yuanying_jiuse_ingot":["九曜涵光锭",{"yuanxian:zhuji_baiqing_lingyun_ingot":2,"minecraft:glass":2,"yuanxian:echo_beast_crystal_chips":2,"minecraft:prismarine_crystals":2,"minecraft:glowstone_dust":1}],"yuanxian:yuanying_qingdi_ingot":["神木长生锭",{"minecraft:copper_ingot":3,"yuanxian:tin_ingot":1,"yuanxian:ningyuan_log":1,"yuanxian:buttress_mantis_resin":2,"yuanxian:ningyuan_fruit_high":1}],"yuanxian:huashen_taixu_ingot":["无相凝虚锭",{"yuanxian:yuanying_xinghe_ingot":2,"yuanxian:meteoric_iron_ingot":2,"minecraft:shulker_shell":1,"yuanxian:echo_beast_whole_spike":1}],"yuanxian:huashen_xuanji_ingot":["玄极沉曜锭",{"yuanxian:zhuji_wuyao_yeque_ingot":2,"yuanxian:meteoric_iron_ingot":2,"yuanxian:green_vein_jade":2,"yuanxian:river_guard_pivot_tenon":1}],"yuanxian:huashen_dari_ingot":["归墟日珀锭",{"yuanxian:jindan_jinwu_ingot":2,"yuanxian:meteoric_iron_ingot":1,"minecraft:netherite_scrap":1,"yuanxian:buttress_mantis_resin":2,"#yuanxian:forging_materials/sun_amber_heat":1}]},
+"gear":[["yuanxian:qingfeng_sword","青锋剑",0,"sword",{"minecraft:diamond":2,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:lingxiao_spear","凌霄枪",0,"spear",{"minecraft:diamond":3,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:xuantie_helmet","玄铁盔",0,"helmet",{"yuanxian:xuantie_ingot":5,"minecraft:leather":2,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1},"xuantie",true],
+["yuanxian:xuantie_chestplate","玄铁胸甲",0,"chestplate",{"yuanxian:xuantie_ingot":8,"minecraft:leather":3,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1},"xuantie",true],
+["yuanxian:xuantie_leggings","玄铁护腿",0,"leggings",{"yuanxian:xuantie_ingot":7,"minecraft:leather":3,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1},"xuantie",true],
+["yuanxian:xuantie_boots","玄铁靴",0,"boots",{"yuanxian:xuantie_ingot":4,"minecraft:leather":2,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1},"xuantie",true],
+["yuanxian:rideable_flying_sword","玄铁飞剑",0,"flying_sword",{"yuanxian:xuantie_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:xuantie_sword","玄铁剑",0,"sword",{"yuanxian:xuantie_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:xuantie_spear","玄铁枪",0,"spear",{"yuanxian:xuantie_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:zhuji_baiqing_lingyun_sword","白青灵金剑",1,"sword",{"yuanxian:zhuji_baiqing_lingyun_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:zhuji_baiqing_lingyun_spear","白青灵金枪",1,"spear",{"yuanxian:zhuji_baiqing_lingyun_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:jindan_jinwu_sword","日魄乌金剑",2,"sword",{"yuanxian:jindan_jinwu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:jindan_jinwu_spear","日魄乌金枪",2,"spear",{"yuanxian:jindan_jinwu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:xuanyue_zhenshan_sword","玄岳镇山剑",0,"sword",{"yuanxian:xuantie_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:chilian_lihuo_sword","赤炼离火剑",0,"sword",{"yuanxian:chitong_ingot":4,"minecraft:blaze_powder":1,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:qingxiao_liuyun_sword","青霄流云剑",1,"sword",{"yuanxian:zhuji_baiqing_lingyun_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:guiyan_sword","归燕剑",0,"sword",{"minecraft:iron_ingot":1,"yuanxian:sword_spirit_core":1,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:qi_moqing_helmet","折云平檐冠",0,"helmet",{"yuanxian:qi_moqing_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_moqing",true],
+["yuanxian:qi_moqing_chestplate","月领巡霄方袖甲",0,"chestplate",{"yuanxian:qi_moqing_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_moqing",true],
+["yuanxian:qi_moqing_leggings","斜云短袍护裳",0,"leggings",{"yuanxian:qi_moqing_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_moqing",true],
+["yuanxian:qi_moqing_boots","墨底折云方履",0,"boots",{"yuanxian:qi_moqing_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_moqing",true],
+["yuanxian:qi_tingyu_helmet","方山听雨冠",0,"helmet",{"yuanxian:qi_tingyu_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_tingyu",true],
+["yuanxian:qi_tingyu_chestplate","温铜雨窗宽袖衣",0,"chestplate",{"yuanxian:qi_tingyu_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_tingyu",true],
+["yuanxian:qi_tingyu_leggings","涵露方口长裳",0,"leggings",{"yuanxian:qi_tingyu_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_tingyu",true],
+["yuanxian:qi_tingyu_boots","青釉踏雨方履",0,"boots",{"yuanxian:qi_tingyu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_tingyu",true],
+["yuanxian:qi_chixia_helmet","朝霞低方脊冠",0,"helmet",{"yuanxian:qi_chixia_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_chixia",true],
+["yuanxian:qi_chixia_chestplate","赤霞方胸窄袖礼甲",0,"chestplate",{"yuanxian:qi_chixia_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_chixia",true],
+["yuanxian:qi_chixia_leggings","绛霞方口前护裳",0,"leggings",{"yuanxian:qi_chixia_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_chixia",true],
+["yuanxian:qi_chixia_boots","金脊踏霞高方靴",0,"boots",{"yuanxian:qi_chixia_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"qi_chixia",true],
+["yuanxian:zhuji_baiqing_lingyun_helmet","凌云折方冠",1,"helmet",{"yuanxian:zhuji_baiqing_lingyun_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_baiqing_lingyun",true],
+["yuanxian:zhuji_baiqing_lingyun_chestplate","白青凌云交领甲",1,"chestplate",{"yuanxian:zhuji_baiqing_lingyun_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_baiqing_lingyun",true],
+["yuanxian:zhuji_baiqing_lingyun_leggings","前短后长分云裳",1,"leggings",{"yuanxian:zhuji_baiqing_lingyun_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_baiqing_lingyun",true],
+["yuanxian:zhuji_baiqing_lingyun_boots","踏岚方履",1,"boots",{"yuanxian:zhuji_baiqing_lingyun_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_baiqing_lingyun",true],
+["yuanxian:zhuji_yuheng_yizhuang_helmet","承衡桥玉冠",1,"helmet",{"yuanxian:zhuji_yuheng_yizhuang_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_yuheng_yizhuang",true],
+["yuanxian:zhuji_yuheng_yizhuang_chestplate","玉衡连肩仪衣",1,"chestplate",{"yuanxian:zhuji_yuheng_yizhuang_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_yuheng_yizhuang",true],
+["yuanxian:zhuji_yuheng_yizhuang_leggings","青璧垂仪长裳",1,"leggings",{"yuanxian:zhuji_yuheng_yizhuang_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_yuheng_yizhuang",true],
+["yuanxian:zhuji_yuheng_yizhuang_boots","含璧承仪履",1,"boots",{"yuanxian:zhuji_yuheng_yizhuang_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_yuheng_yizhuang",true],
+["yuanxian:zhuji_wuyao_yeque_helmet","封阙乌曜夜冠",1,"helmet",{"yuanxian:zhuji_wuyao_yeque_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_wuyao_yeque",true],
+["yuanxian:zhuji_wuyao_yeque_chestplate","乌曜斜襟守夜甲",1,"chestplate",{"yuanxian:zhuji_wuyao_yeque_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_wuyao_yeque",true],
+["yuanxian:zhuji_wuyao_yeque_leggings","斜阙分夜下裳",1,"leggings",{"yuanxian:zhuji_wuyao_yeque_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_wuyao_yeque",true],
+["yuanxian:zhuji_wuyao_yeque_boots","敛曜方筒履",1,"boots",{"yuanxian:zhuji_wuyao_yeque_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"zhuji_wuyao_yeque",true],
+["yuanxian:jindan_jinwu_helmet","扶桑方日冠盔",2,"helmet",{"yuanxian:jindan_jinwu_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_jinwu",true],
+["yuanxian:jindan_jinwu_chestplate","横日合璧战甲",2,"chestplate",{"yuanxian:jindan_jinwu_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_jinwu",true],
+["yuanxian:jindan_jinwu_leggings","赤旸短仪袴",2,"leggings",{"yuanxian:jindan_jinwu_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_jinwu",true],
+["yuanxian:jindan_jinwu_boots","踏日乌金方履",2,"boots",{"yuanxian:jindan_jinwu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_jinwu",true],
+["yuanxian:jindan_taiyin_helmet","缺月方折冠",2,"helmet",{"yuanxian:jindan_taiyin_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_taiyin",true],
+["yuanxian:jindan_taiyin_chestplate","霜华阔袖法衣",2,"chestplate",{"yuanxian:jindan_taiyin_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_taiyin",true],
+["yuanxian:jindan_taiyin_leggings","望舒开衩长裳",2,"leggings",{"yuanxian:jindan_taiyin_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_taiyin",true],
+["yuanxian:jindan_taiyin_boots","步月沉青短履",2,"boots",{"yuanxian:jindan_taiyin_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_taiyin",true],
+["yuanxian:jindan_zixiao_helmet","紫霄折山冠",2,"helmet",{"yuanxian:jindan_zixiao_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_zixiao",true],
+["yuanxian:jindan_zixiao_chestplate","雷府异袖战仪",2,"chestplate",{"yuanxian:jindan_zixiao_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_zixiao",true],
+["yuanxian:jindan_zixiao_leggings","斜敕分襟云裳",2,"leggings",{"yuanxian:jindan_zixiao_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_zixiao",true],
+["yuanxian:jindan_zixiao_boots","镇雷乌银履",2,"boots",{"yuanxian:jindan_zixiao_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"jindan_zixiao",true],
+["yuanxian:yuanying_xinghe_helmet","太微方斗冠",3,"helmet",{"yuanxian:yuanying_xinghe_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_xinghe",true],
+["yuanxian:yuanying_xinghe_chestplate","垂象星河袍",3,"chestplate",{"yuanxian:yuanying_xinghe_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_xinghe",true],
+["yuanxian:yuanying_xinghe_leggings","分河夜穹裳",3,"leggings",{"yuanxian:yuanying_xinghe_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_xinghe",true],
+["yuanxian:yuanying_xinghe_boots","踏斗方纹履",3,"boots",{"yuanxian:yuanying_xinghe_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_xinghe",true],
+["yuanxian:yuanying_jiuse_helmet","映界折光冠",3,"helmet",{"yuanxian:yuanying_jiuse_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_jiuse",true],
+["yuanxian:yuanying_jiuse_chestplate","九曜方领衣",3,"chestplate",{"yuanxian:yuanying_jiuse_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_jiuse",true],
+["yuanxian:yuanying_jiuse_leggings","涵光短襟袴",3,"leggings",{"yuanxian:yuanying_jiuse_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_jiuse",true],
+["yuanxian:yuanying_jiuse_boots","凝露琉方靴",3,"boots",{"yuanxian:yuanying_jiuse_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_jiuse",true],
+["yuanxian:yuanying_qingdi_helmet","扶桑方枝冠",3,"helmet",{"yuanxian:yuanying_qingdi_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_qingdi",true],
+["yuanxian:yuanying_qingdi_chestplate","青帝含章衣",3,"chestplate",{"yuanxian:yuanying_qingdi_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_qingdi",true],
+["yuanxian:yuanying_qingdi_leggings","万岁玉萼裳",3,"leggings",{"yuanxian:yuanying_qingdi_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_qingdi",true],
+["yuanxian:yuanying_qingdi_boots","盘根含玉靴",3,"boots",{"yuanxian:yuanying_qingdi_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"yuanying_qingdi",true],
+["yuanxian:huashen_taixu_helmet","无相璇冠",4,"helmet",{"yuanxian:huashen_taixu_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_taixu",true],
+["yuanxian:huashen_taixu_chestplate","凝虚天衣",4,"chestplate",{"yuanxian:huashen_taixu_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_taixu",true],
+["yuanxian:huashen_taixu_leggings","不系云裳",4,"leggings",{"yuanxian:huashen_taixu_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_taixu",true],
+["yuanxian:huashen_taixu_boots","步寂仙履",4,"boots",{"yuanxian:huashen_taixu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_taixu",true],
+["yuanxian:huashen_xuanji_helmet","万象悬衡冕",4,"helmet",{"yuanxian:huashen_xuanji_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_xuanji",true],
+["yuanxian:huashen_xuanji_chestplate","玄极御宸甲",4,"chestplate",{"yuanxian:huashen_xuanji_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_xuanji",true],
+["yuanxian:huashen_xuanji_leggings","镇象玄绶裳",4,"leggings",{"yuanxian:huashen_xuanji_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_xuanji",true],
+["yuanxian:huashen_xuanji_boots","定极承天靴",4,"boots",{"yuanxian:huashen_xuanji_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_xuanji",true],
+["yuanxian:huashen_dari_helmet","日莲照神冠",4,"helmet",{"yuanxian:huashen_dari_ingot":5,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_dari",true],
+["yuanxian:huashen_dari_chestplate","大日光明衣",4,"chestplate",{"yuanxian:huashen_dari_ingot":8,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_dari",true],
+["yuanxian:huashen_dari_leggings","归一莲华裳",4,"leggings",{"yuanxian:huashen_dari_ingot":7,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_dari",true],
+["yuanxian:huashen_dari_boots","金莲承曦履",4,"boots",{"yuanxian:huashen_dari_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"huashen_dari",true],
+["yuanxian:qi_moqing_sword","墨青巡霄剑",0,"sword",{"yuanxian:qi_moqing_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:qi_moqing_spear","墨青巡霄枪",0,"spear",{"yuanxian:qi_moqing_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:qi_moqing_gauntlet","墨青巡霄拳套",0,"gauntlet",{"yuanxian:qi_moqing_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:qi_tingyu_sword","青铜听雨剑",0,"sword",{"yuanxian:qi_tingyu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:qi_tingyu_spear","青铜听雨枪",0,"spear",{"yuanxian:qi_tingyu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:qi_tingyu_gauntlet","青铜听雨拳套",0,"gauntlet",{"yuanxian:qi_tingyu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:qi_chixia_sword","赤霞护道剑",0,"sword",{"yuanxian:qi_chixia_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:qi_chixia_spear","赤霞护道枪",0,"spear",{"yuanxian:qi_chixia_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:qi_chixia_gauntlet","赤霞护道拳套",0,"gauntlet",{"yuanxian:qi_chixia_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:zhuji_yuheng_yizhuang_sword","玉衡仪装剑",1,"sword",{"yuanxian:zhuji_yuheng_yizhuang_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:zhuji_yuheng_yizhuang_spear","玉衡仪装枪",1,"spear",{"yuanxian:zhuji_yuheng_yizhuang_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:zhuji_yuheng_yizhuang_gauntlet","玉衡仪装拳套",1,"gauntlet",{"yuanxian:zhuji_yuheng_yizhuang_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:zhuji_wuyao_yeque_sword","乌曜夜阙剑",1,"sword",{"yuanxian:zhuji_wuyao_yeque_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:zhuji_wuyao_yeque_spear","乌曜夜阙枪",1,"spear",{"yuanxian:zhuji_wuyao_yeque_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:zhuji_wuyao_yeque_gauntlet","乌曜夜阙拳套",1,"gauntlet",{"yuanxian:zhuji_wuyao_yeque_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:jindan_taiyin_sword","太阴霜华剑",2,"sword",{"yuanxian:jindan_taiyin_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:jindan_taiyin_spear","太阴霜华枪",2,"spear",{"yuanxian:jindan_taiyin_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:jindan_taiyin_gauntlet","太阴霜华拳套",2,"gauntlet",{"yuanxian:jindan_taiyin_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:jindan_zixiao_sword","紫霄雷宸剑",2,"sword",{"yuanxian:jindan_zixiao_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:jindan_zixiao_spear","紫霄雷宸枪",2,"spear",{"yuanxian:jindan_zixiao_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:jindan_zixiao_gauntlet","紫霄雷宸拳套",2,"gauntlet",{"yuanxian:jindan_zixiao_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:yuanying_xinghe_sword","星河天衣剑",3,"sword",{"yuanxian:yuanying_xinghe_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:yuanying_xinghe_spear","星河天衣枪",3,"spear",{"yuanxian:yuanying_xinghe_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:yuanying_xinghe_gauntlet","星河天衣拳套",3,"gauntlet",{"yuanxian:yuanying_xinghe_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:yuanying_jiuse_sword","九色琉光剑",3,"sword",{"yuanxian:yuanying_jiuse_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:yuanying_jiuse_spear","九色琉光枪",3,"spear",{"yuanxian:yuanying_jiuse_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:yuanying_jiuse_gauntlet","九色琉光拳套",3,"gauntlet",{"yuanxian:yuanying_jiuse_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:yuanying_qingdi_sword","青帝长生剑",3,"sword",{"yuanxian:yuanying_qingdi_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:yuanying_qingdi_spear","青帝长生枪",3,"spear",{"yuanxian:yuanying_qingdi_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:yuanying_qingdi_gauntlet","青帝长生拳套",3,"gauntlet",{"yuanxian:yuanying_qingdi_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:huashen_taixu_sword","太虚无相剑",4,"sword",{"yuanxian:huashen_taixu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:huashen_taixu_spear","太虚无相枪",4,"spear",{"yuanxian:huashen_taixu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:huashen_taixu_gauntlet","太虚无相拳套",4,"gauntlet",{"yuanxian:huashen_taixu_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:huashen_xuanji_sword","玄极天尊剑",4,"sword",{"yuanxian:huashen_xuanji_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:huashen_xuanji_spear","玄极天尊枪",4,"spear",{"yuanxian:huashen_xuanji_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:huashen_xuanji_gauntlet","玄极天尊拳套",4,"gauntlet",{"yuanxian:huashen_xuanji_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:huashen_dari_sword","大日归墟剑",4,"sword",{"yuanxian:huashen_dari_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:huashen_dari_spear","大日归墟枪",4,"spear",{"yuanxian:huashen_dari_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:stick":2},"",true],
+["yuanxian:huashen_dari_gauntlet","大日归墟拳套",4,"gauntlet",{"yuanxian:huashen_dari_ingot":4,"minecraft:charcoal":2,"minecraft:water_bucket":1,"minecraft:flint":1,"minecraft:leather":1},"",true],
+["yuanxian:xuantie_gauntlet","玄铁拳套",0,"gauntlet",{"yuanxian:xuantie_ingot":4},"",false],
+["yuanxian:azure_cloud_flying_sword","青霄飞剑",0,"flying_sword",{"minecraft:diamond":4,"yuanxian:rideable_flying_sword":1},"",false]]}</script>
+<script>
+  "use strict";
+  const byId = (id) => document.getElementById(id);
+  const data = JSON.parse(byId("snapshot").textContent);
+  const realms = ["炼气", "筑基", "金丹", "元婴", "化神"];
+  const kinds = {sword:"战斗剑", spear:"枪", gauntlet:"拳套", flying_sword:"御剑", helmet:"头部", chestplate:"胸部", leggings:"腿部", boots:"足部"};
+  const qualities = ["下品", "中品", "上品", "极品"];
+  const qualityRates = [100, 125, 160, 210];
+  const fees = [8, 50, 150, 450, 1200];
+  const channels = {sell:80, order:120, buy:150};
+  const quoteScale = 100000000;
+  const products = new Map(data.gear.map(([id,name,realm,kind,costs,set,graded]) =>
+    [id, {id,name,realm,kind,costs,set,graded}]));
+  const pageSize = 12;
+  const number = new Intl.NumberFormat("zh-CN");
+  let selected = products.get("yuanxian:xuantie_sword");
+  let page = 0;
+
+  function format(n) { return number.format(n); }
+  function label(id) { return data.raw[id]?.[0] ?? data.ingots[id]?.[0] ?? products.get(id)?.name ?? id; }
+  function costOf(costs) {
+    return Object.entries(costs).reduce((sum,[id,count]) => sum + unitValue(id) * count, 0);
+  }
+  function unitValue(id) {
+    if (data.raw[id]) return data.raw[id][1];
+    if (data.ingots[id]) return Math.ceil(costOf(data.ingots[id][1]) / data.batch);
+    return standard(products.get(id)).base;
+  }
+  function standard(product) {
+    const material = costOf(product.costs);
+    const labor = Math.max(Math.ceil(material * 40 / 100), fees[product.realm]);
+    return {material, labor, base:material + labor};
+  }
+  function quoteNumerator(product, grade, mode, durability) {
+    const quality = product.graded ? qualityRates[grade] : 100;
+    const condition = mode === "sell" ? 3500 + 65 * durability : 10000;
+    return standard(product).base * quality * channels[mode] * condition;
+  }
+  function quote(product, grade, mode, durability = 100) {
+    if (mode === "order" && (!product.graded || durability !== 100)) return null;
+    const value = quoteNumerator(product, grade, mode, durability) / quoteScale;
+    return mode === "buy" ? Math.ceil(value) : Math.floor(value);
+  }
+  function price(value) { return value === null ? "—" : format(value); }
+  function splitMoney(value) {
+    const tokens = [Math.floor(value / 10000), Math.floor(value % 10000 / 100), value % 100];
+    return tokens.map((amount,index) => amount ? format(amount) + " " + ["上品","中品","下品"][index] : "")
+      .filter(Boolean).join(" + ") || "0 下品";
+  }
+  function inputList(costs, prices = false) {
+    return Object.entries(costs).map(([id,count]) =>
+      label(id) + " ×" + count + (prices ? "（" + format(unitValue(id) * count) + "）" : "")).join("、");
+  }
+  function option(select, value, label) { select.add(new Option(label, value)); }
+  function row(parent, values) {
+    const tr = parent.insertRow();
+    values.forEach((value,index) => {
+      const td = tr.insertCell();
+      if (value instanceof Node) td.append(value);
+      else td.textContent = value;
+      if (index >= 2) td.classList.add("num");
+    });
+    return tr;
+  }
+  function button(label, action, className) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.textContent = label;
+    el.className = className;
+    el.addEventListener("click", action);
+    return el;
+  }
+  function currentGrade() { return Number(byId("grade").value); }
+
+  function renderList() {
+    const term = byId("search").value.trim().toLowerCase();
+    const realm = byId("realm").value;
+    const kind = byId("kind").value;
+    const grade = currentGrade();
+    const filtered = [...products.values()].filter(p =>
+      (realm === "" || Number(realm) === p.realm) && (kind === "" || kind === p.kind)
+      && (p.name.includes(term) || p.id.includes(term)));
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    page = Math.min(page, pages - 1);
+    const body = byId("catalog");
+    body.replaceChildren();
+    filtered.slice(page * pageSize, (page + 1) * pageSize).forEach((product) => {
+      const action = button(product.name, () => selectProduct(product, true), "name");
+      action.dataset.item = product.id;
+      action.setAttribute("aria-pressed", String(selected === product));
+      const tr = row(body, [action, realms[product.realm] + " · " + kinds[product.kind], format(standard(product).base),
+        ...Object.keys(channels).map(mode => price(quote(product, grade, mode)))]);
+      tr.classList.toggle("selected", selected === product);
+      tr.cells[1].className = "minor";
+    });
+    if (!filtered.length) {
+      const empty = row(body, ["没有符合条件的装备"]);
+      empty.cells[0].colSpan = 6;
+    }
+    byId("count").textContent = filtered.length + " 件 · 第 " + (page + 1) + " / " + pages + " 页";
+    byId("prev").disabled = page === 0;
+    byId("next").disabled = page + 1 === pages;
+  }
+
+  function renderDetail() {
+    const p = selected;
+    const grade = currentGrade();
+    const canWear = p.kind !== "flying_sword";
+    const slider = byId("durability");
+    const durability = canWear ? Number(slider.value) : 100;
+    const cost = standard(p);
+    byId("picked-name").textContent = p.name;
+    byId("picked-type").textContent = realms[p.realm] + " · " + kinds[p.kind];
+    slider.disabled = !canWear;
+    byId("reset").disabled = !canWear;
+    byId("percent").textContent = canWear ? durability + "%" : "无耐久条";
+    byId("base-label").textContent = p.graded ? "下品基准价" : "标准基准价";
+    for (const [id,value] of Object.entries(cost)) byId(id).textContent = format(value);
+    byId("materials").textContent = inputList(p.costs, true);
+    const matrix = byId("matrix");
+    matrix.replaceChildren();
+    (p.graded ? qualities : ["标准款"]).forEach((label,index) => {
+      const line = row(matrix, [label, ...Object.keys(channels).map(mode => price(quote(p, index, mode, durability)))]);
+      line.cells[1].classList.add("num");
+      line.classList.toggle("selected", index === grade || !p.graded);
+    });
+    const shown = quote(p, grade, "order", durability);
+    byId("quote-note").textContent = !p.graded ? "标准款走常规买卖。"
+      : shown === null ? "订单要求满耐久。"
+      : "当前选中品质的订单货款折算为 " + splitMoney(shown) + "。";
+    const set = byId("set");
+    set.hidden = !p.set;
+    if (p.set) {
+      const pieces = [...products.values()].filter(piece => piece.set === p.set);
+      const sell = pieces.reduce((sum,piece) => sum + quote(piece, grade, "sell", durability), 0);
+      const buy = pieces.reduce((sum,piece) => sum + quote(piece, grade, "buy"), 0);
+      byId("set-total").textContent = pieces.map(piece => piece.name).join("、")
+        + "。店铺按当前耐久逐件收购共 " + format(sell) + "，同品质满耐久零售共 " + format(buy) + "。";
+    }
+  }
+
+  function selectProduct(product, keepFocus) {
+    selected = product;
+    renderList();
+    renderDetail();
+    if (keepFocus) [...byId("catalog").querySelectorAll("button")].find(node =>
+      node.dataset.item === product.id)?.focus({preventScroll:true});
+  }
+
+  option(byId("realm"), "", "全部境界");
+  realms.forEach((name,index) => option(byId("realm"), index, name));
+  option(byId("kind"), "", "全部类别");
+  Object.entries(kinds).forEach(([key,name]) => option(byId("kind"), key, name));
+  qualities.forEach((name,index) => option(byId("grade"), index, name));
+  for (const suffix of ["xuantie_sword","xuantie_chestplate","zhuji_baiqing_lingyun_sword","jindan_jinwu_sword"]) {
+    const product = products.get("yuanxian:" + suffix);
+    byId("examples").append(button(product.name, () => selectProduct(product, false), "quiet"));
+  }
+  for (const id of ["search","realm","kind","grade"]) byId(id).addEventListener("input", () => {
+    page = 0;
+    renderList();
+    renderDetail();
+  });
+  byId("durability").addEventListener("input", renderDetail);
+  byId("reset").addEventListener("click", () => {
+    byId("durability").value = 100;
+    renderDetail();
+  });
+  byId("prev").addEventListener("click", () => { page--; renderList(); });
+  byId("next").addEventListener("click", () => { page++; renderList(); });
+  Object.entries(data.ingots).forEach(([id,[name,costs]]) => {
+    const text = document.createElement("div");
+    const title = document.createElement("strong");
+    const detail = document.createElement("div");
+    title.textContent = name;
+    detail.className = "note";
+    detail.textContent = inputList(costs) + "，每炉出 " + data.batch + " 锭";
+    text.append(title,detail);
+    row(byId("ingots"),[text,format(unitValue(id))]).cells[1].className = "num";
+  });
+  Object.values(data.raw).forEach(([name,value,source]) => row(byId("raw"),[name,source,format(value)]));
+  const example = products.get("yuanxian:xuantie_sword");
+  const mixed = [0, 1, 2].map(grade => quoteNumerator(example, grade, "order", 100));
+  const mixedTotal = mixed.reduce((sum,value) => sum + value, 0) / quoteScale;
+  byId("mixed-example").textContent = "玄铁剑下、中、上品各交一把，"
+    + mixed.map(value => format(value / quoteScale)).join(" + ") + " = " + format(mixedTotal)
+    + "，整单收 " + format(Math.floor(mixedTotal)) + " 枚下品灵石。";
+  byId("source").textContent = data.commit;
+  renderList();
+  renderDetail();
+</script>
+</body>
+</html>
