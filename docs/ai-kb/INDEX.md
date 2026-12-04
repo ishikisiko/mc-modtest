@@ -109,6 +109,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 乾坤阵：[搭建和扩建](../../guidebook/getting_started/alchemy_array.md#用终端搭建乾坤阵)。搭建终端按相连的阵段生成蓝图，服务端登记阵段及核心归属。
 
+多方块自动化与经济定位：[讨论前提、聚灵阵与工坊分工、对外订单和待逐项设计清单](features/automation-economy-brief.md)。
+
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
 
 ## Technical contracts and maintenance
