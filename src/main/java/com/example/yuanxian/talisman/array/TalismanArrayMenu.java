@@ -14,10 +14,13 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public final class TalismanArrayMenu extends AbstractContainerMenu {
     public static final int RUN = 10, MODE = 11, AMOUNT = 12, QUALITY = 13, ROUTE = 14, PRIORITY = 15, RECIPE = 100;
     public static final int INPUT_COUNT = TalismanArrayEntity.INPUTS, ORDER_COUNT = TalismanArrayEntity.LANES;
-    private static final int[] INPUT_X = {12, 33, 54, 75, 116, 137};
+    private static final int[] INPUT_X = {55, 55, 77, 77, 109, 109};
+    private static final int[] INPUT_Y = {41, 66, 66, 41, 41, 66};
     private static final int INVENTORY_X = 75, INVENTORY_Y = 157;
     static final int STOCK_TARGET_READY = 11 + TalismanArrayEntity.LANES;
-    private static final int DATA_SIZE = STOCK_TARGET_READY + 1;
+    static final int ORDER_RECIPES = STOCK_TARGET_READY + 1;
+    static final int ENABLED_ORDERS = ORDER_RECIPES + ORDER_COUNT;
+    private static final int DATA_SIZE = ENABLED_ORDERS + 1;
     private static final int ARRAY_SLOTS = TalismanArrayEntity.INPUTS + TalismanArrayEntity.LANES;
     private final TalismanArrayEntity core;
     private final ContainerData state;
@@ -37,8 +40,9 @@ public final class TalismanArrayMenu extends AbstractContainerMenu {
         var materials = core == null ? new ItemStackHandler(ARRAY_SLOTS) : core.inventory;
         for (int i = 0; i < ARRAY_SLOTS; i++) {
             final int slot = i;
-            int x = i < INPUT_COUNT ? INPUT_X[i] : 189 + (i - INPUT_COUNT) * 23;
-            addSlot(new SlotItemHandler(materials, i, x, 123) {
+            int x = i < INPUT_COUNT ? INPUT_X[i] : 80 + (i - INPUT_COUNT) * 34;
+            int y = i < INPUT_COUNT ? INPUT_Y[i] : 120;
+            addSlot(new SlotItemHandler(materials, i, x, y) {
                 @Override public boolean mayPlace(ItemStack item) { return TalismanArrayEntity.accepts(slot, item); }
             });
         }
@@ -53,6 +57,8 @@ public final class TalismanArrayMenu extends AbstractContainerMenu {
     public boolean hasStockTarget() { return state.get(STOCK_TARGET_READY) != 0; }
     public int availableOrders() { return TalismanArrayEntity.laneCount(value(0)); }
     public int laneTicks(int lane) { return value(11 + lane); }
+    public int orderRecipe(int order) { return value(ORDER_RECIPES + order); }
+    public boolean orderEnabled(int order) { return (value(ENABLED_ORDERS) & (1 << order)) != 0; }
 
     @Override public boolean stillValid(Player player) { return core == null || TalismanArrayEntity.usable(core, player); }
 

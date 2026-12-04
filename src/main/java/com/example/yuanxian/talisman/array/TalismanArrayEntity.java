@@ -272,6 +272,13 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
     private static int quantity(Order order) { return TalismanArrayLayout.settings().quantities().get(order.amount); }
 
     int data(int selection, int field) {
+        if (field == TalismanArrayMenu.ENABLED_ORDERS) {
+            int enabled = 0;
+            for (int i = 0; i < orders.length; i++) if (orders[i].enabled) enabled |= 1 << i;
+            return enabled;
+        }
+        if (field >= TalismanArrayMenu.ORDER_RECIPES)
+            return orders[field - TalismanArrayMenu.ORDER_RECIPES].recipe;
         var order = orders[selection];
         return switch (field) {
             case 0 -> tier;

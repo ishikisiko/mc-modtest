@@ -5,7 +5,6 @@ import argparse
 import io
 import json
 from pathlib import Path
-import random
 import sys
 import struct
 import zlib
@@ -74,43 +73,6 @@ def print_sheet():
     for x, y, length in ((6, 9, 2), (15, 7, 1), (20, 15, 3), (10, 18, 1), (7, 24, 2), (23, 25, 1)):
         sheet.line((x, y, x + length, y), fill=(241, 236, 227))
     return sheet
-
-def print_press():
-    w, h = 310, 149
-    im = Raster(w, h)
-    edge, bevel, bronze = (40, 29, 25), (110, 75, 50), (171, 127, 79)
-    im.rectangle((1, 0, w - 2, h - 1), fill=edge)
-    im.rectangle((0, 1, w - 1, h - 2), fill=edge)
-    im.rectangle((2, 2, w - 3, h - 3), fill=(70, 48, 37), outline=bevel)
-    rng = random.Random(4202)
-    for y in range(4, h - 4):
-        x = 4 + rng.randrange(12)
-        while x < w - 5:
-            length = rng.randrange(3, 22)
-            value = rng.choice((-5, -3, 2, 4))
-            im.line((x, y, min(x + length, w - 5), y),
-                    fill=(70 + value, 48 + value, 37 + value))
-            x += length + rng.randrange(3, 18)
-    im.line((4, 22, w - 5, 22), fill=(38, 26, 23))
-    im.line((4, 23, w - 5, 23), fill=bevel)
-    # Platen, bronze transverse rails and the recessed bed under the current talisman.
-    im.rectangle((7, 28, 131, 94), fill=(37, 27, 23), outline=(28, 22, 19))
-    im.rectangle((9, 30, 129, 92), fill=(81, 60, 45), outline=bevel)
-    im.rectangle((14, 35, 63, 85), fill=(38, 31, 28), outline=(140, 103, 70))
-    im.rectangle((18, 38, 61, 82), fill=(91, 72, 59), outline=(119, 92, 68))
-    for rail_y in (30, 86):
-        im.rectangle((10, rail_y, 128, rail_y + 5), fill=(98, 70, 44), outline=edge)
-        im.line((12, rail_y+1, 126, rail_y+1), fill=bronze)
-        im.line((13, rail_y+2, 125, rail_y+2), fill=(142, 100, 62))
-    # The feed and discharge wells sit in a separate wooden tray.
-    im.rectangle((5, 108, 304, 145), fill=(59, 43, 34), outline=(41, 30, 26))
-    im.line((7, 109, 302, 109), fill=(128, 91, 62))
-    im.line((7, 144, 302, 144), fill=(90, 64, 46))
-    for x,y in ((5,5),(304,5),(5,143),(304,143),(12,30),(124,30),(12,86),(124,86)):
-        im.rectangle((x,y,x+2,y+2),fill=(81, 57, 38))
-        im.line((x,y,x+1,y),fill=(207, 165, 105))
-        im.point((x+1,y+1),(153, 114, 74))
-    return im
 
 def read(name): return json.loads((SOURCE/name).read_text())
 def font(size):
@@ -212,7 +174,8 @@ def outputs():
     rule=read('rules.json');desk=read('desk.json');out={DATA/'talisman/rules.json':encoded({k:v for k,v in rule.items() if k!='names'})}
     sheet = ASSETS / 'textures/gui/sprites/talisman/print_sheet.png'
     out[sheet] = png(print_sheet())
-    out[sheet.with_name('print_press.png')] = png(print_press())
+    from tools.talisman import array_console
+    out.update(array_console.outputs(sheet.parent, Raster, png))
     out[sheet.with_suffix('.png.mcmeta')] = encoded({
         'gui': {'scaling': {'type': 'nine_slice', 'width': 32, 'height': 32, 'border': 5}}
     })
