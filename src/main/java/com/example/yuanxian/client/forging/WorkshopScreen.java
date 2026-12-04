@@ -1,79 +1,250 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.client.workstation.MachineArt;
+import com.example.yuanxian.client.workstation.MachineArt.Face;
+import com.example.yuanxian.client.workstation.MachineArt.Part;
+import com.example.yuanxian.client.workstation.MachineControl;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.*;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
+
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
-/** Physical anvil finishing and existing equipment training. Preparation, heating and assembly have dedicated stations. */
+/**
+ * Physical anvil finishing and existing equipment training. Preparation, heating and assembly have
+ * dedicated stations.
+ */
 public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
-    private static final Style BOOK=Style.EMPTY;
-    private static final int INK=0xFF273B35,MUTED=0xFF605B4B,CINNABAR=0xFF8C4031;
-    private final List<InkButton> directions=new ArrayList<>();
-    private InkButton quench,grind,repair;
-    public WorkshopScreen(WorkshopMenu menu,Inventory inventory,Component title){super(menu,inventory,title);imageWidth=WorkshopMenu.WIDTH;imageHeight=WorkshopMenu.HEIGHT;}
-    private void send(int action){if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}
-    private InkButton button(int x,int y,int width,String label,int action){return addRenderableWidget(new InkButton(leftPos+x,topPos+y,width,16,Component.literal(label).withStyle(BOOK),b->send(action),()->false));}
-    @Override protected void init(){
-        super.init();directions.clear();quench=button(12,121,65,"淬火",WorkshopMenu.QUENCH);grind=button(83,121,65,"精磨",WorkshopMenu.GRIND);repair=button(154,121,65,"修补",WorkshopMenu.REPAIR);
-        for(int i=1;i<=3;i++){final int d=i;directions.add(addRenderableWidget(new InkButton(leftPos+12+(i-1)*67,topPos+85,62,18,
-                Component.translatable("workshop.yuanxian.path."+i).withStyle(BOOK),b->send(WorkshopMenu.PATH_BASE+d),()->menu.direction()==d)));}
+    private static final Style BOOK = Style.EMPTY;
+    private static final int INK = 0xFF273B35, MUTED = 0xFF605B4B, CINNABAR = 0xFF8C4031;
+    private final List<MachineControl> directions = new ArrayList<>();
+    private MachineControl quench, grind, repair;
+
+    public WorkshopScreen(WorkshopMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        imageWidth = WorkshopMenu.WIDTH;
+        imageHeight = WorkshopMenu.HEIGHT;
+    }
+
+    private void send(int action) {
+        if (minecraft != null && minecraft.gameMode != null)
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, action);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        directions.clear();
+        quench =
+                control(
+                        Part.CRUCIBLE,
+                        15,
+                        118,
+                        72,
+                        19,
+                        Component.literal("淬火"),
+                        b -> send(WorkshopMenu.QUENCH));
+        grind =
+                control(
+                        Part.RUNE,
+                        103,
+                        118,
+                        71,
+                        19,
+                        Component.literal("精磨"),
+                        b -> send(WorkshopMenu.GRIND));
+        repair =
+                control(
+                        Part.HAMMER,
+                        182,
+                        115,
+                        75,
+                        22,
+                        Component.literal("修补"),
+                        b -> send(WorkshopMenu.REPAIR));
+        for (int i = 1; i <= 3; i++) {
+            int d = i;
+            directions.add(
+                    addRenderableWidget(
+                            new MachineControl(
+                                    leftPos + 12 + (i - 1) * 67,
+                                    topPos + 84,
+                                    62,
+                                    16,
+                                    Part.WHEEL,
+                                    Component.translatable("workshop.yuanxian.path." + i),
+                                    b -> send(WorkshopMenu.PATH_BASE + d),
+                                    () -> menu.direction() == d)));
+        }
         update();
     }
-    private void update(){
-        quench.active=!menu.busy()&&menu.reason(WorkshopMenu.QUENCH)==0;grind.active=!menu.busy()&&menu.reason(WorkshopMenu.GRIND)==0;repair.active=!menu.busy()&&menu.reason(WorkshopMenu.REPAIR)==0;
-        for(int i=0;i<directions.size();i++){var b=directions.get(i);b.visible=menu.piece()==null&&!menu.input().isEmpty();b.active=!menu.busy()&&menu.trainingDirection(i+1);}
+
+    private void update() {
+        quench.visible = menu.piece() != null && menu.piece().stage() < 2;
+        grind.visible = menu.piece() != null && menu.piece().stage() >= 2;
+        repair.visible = menu.piece() == null;
+        quench.active = !menu.busy() && menu.reason(WorkshopMenu.QUENCH) == 0;
+        grind.active = !menu.busy() && menu.reason(WorkshopMenu.GRIND) == 0;
+        repair.active = !menu.busy() && menu.reason(WorkshopMenu.REPAIR) == 0;
+        for (int i = 0; i < directions.size(); i++) {
+            var b = directions.get(i);
+            b.visible = menu.piece() == null && !menu.input().isEmpty();
+            b.active = !menu.busy() && menu.trainingDirection(i + 1);
+        }
         quench.setTooltip(Tooltip.create(Component.literal("成形完成且器坯有热度时，在相邻有水的淬火槽中淬火。")));
         grind.setTooltip(Tooltip.create(Component.literal("回火后的器坯消耗燧石进行精磨，再送到组装台。")));
     }
-    @Override protected void containerTick(){super.containerTick();update();}
-    @Override protected void renderStation(GuiGraphics g,float partial,int mx,int my){
-        int x=leftPos,y=topPos;StationPanel.paper(g,x,y,imageWidth,workHeight());
-        workSide(g, false, imageHeight, 0xff293935, 0xffe5dbc1);
-        var state=com.example.yuanxian.block.ModBlocks.FORGING_ANVIL.get().defaultBlockState()
-                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT,menu.heat()>0);
-        StationPanel.station(g,x+11,y+153,64,72,state,partial);
-        for (var slot : stationSlots) StationPanel.slot(g, x + slot.x, y + slot.y);
-        int heat=Math.min(menu.heat(),FoundryRules.get().heat().capacity());g.fill(x+12,y+66,x+304,y+71,0xFFB7A78B);g.fill(x+12,y+66,x+12+292*heat/FoundryRules.get().heat().capacity(),y+71,0xFFB06E3F);
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        update();
     }
-    @Override protected void renderLabels(GuiGraphics g,int mx,int my){
-        g.drawString(font,title,12,9,INK,false);g.drawString(font,"台面器物由右键放置，空手右键取回。",12,28,MUTED,false);
-        var piece=menu.piece();String detail;
-        if(piece==null)detail=menu.input().isEmpty()?"在普通炼器鼎起坯，再送入加热窑。":"持锻锤右键台面再锻；方向沿用器物原有成长规则。";
-        else detail=switch(piece.stage()){case 0,1->"成形进度 "+piece.points()+" / "+WorkshopRules.get().formingPoints(piece.recipe())+"；持锤右键锻打。";
-            case 2->"器坯已淬火，请送回加热窑进行回火。";case 3->"回火已完成，可以精磨。";default->"精磨已完成，请送到组装台装配。";};
-        var lines=font.split(Component.literal(detail),292);for(int i=0;i<Math.min(2,lines.size());i++)g.drawString(font,lines.get(i),12,44+i*10,INK);
-        g.drawString(font,"火候 "+menu.heat(),236,85,CINNABAR,false);
-        g.drawString(font,Component.translatable("workshop.yuanxian.status."+menu.status()),12,138,MUTED,false);
-        if(!menu.input().isEmpty()){
-            var craft=piece!=null?WorkshopRules.get().craft(piece.recipe()):WorkshopEquipment.craft(menu.input()).orElse(null);
-            if(craft!=null){var record=FoundryEquipment.record(menu.input());g.drawString(font,"手工贡献",82,164,MUTED,false);g.drawString(font,WorkshopEquipment.amount(record.manualStrength(craft.forming_points())*100)+"%",82,178,INK,false);}
+
+    @Override
+    protected void renderStation(GuiGraphics g, float partial, int mx, int my) {
+        int x = leftPos, y = topPos;
+        casing(g, Face.IRON);
+        var state =
+                com.example.yuanxian.block.ModBlocks.FORGING_ANVIL
+                        .get()
+                        .defaultBlockState()
+                        .setValue(
+                                net.minecraft.world.level.block.state.properties
+                                        .BlockStateProperties.LIT,
+                                menu.heat() > 0);
+        StationPanel.station(g, x + 16, y + 28, 63, 48, state, partial);
+        MachineArt.part(g, Part.HAMMER, x + 131, y + 76, 33, false);
+        MachineArt.bevel(
+                g, x + 106, y + 110, 83, 4, MachineArt.WELL, MachineArt.LIGHT, MachineArt.EDGE);
+        MachineArt.trough(
+                g,
+                x + 91,
+                y + 66,
+                201,
+                6,
+                menu.heat(),
+                FoundryRules.get().heat().capacity(),
+                MachineArt.HEAT);
+        sockets(g);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mx, int my) {
+        g.drawString(font, title, 12, 9, INK, false);
+        var piece = menu.piece();
+        String detail;
+        if (piece == null)
+            detail = menu.input().isEmpty() ? "在普通炼器鼎起坯，再送入加热窑。" : "持锻锤右键台面再锻；方向沿用器物原有成长规则。";
+        else
+            detail =
+                    switch (piece.stage()) {
+                        case 0, 1 ->
+                                "成形进度 "
+                                        + piece.points()
+                                        + " / "
+                                        + WorkshopRules.get().formingPoints(piece.recipe())
+                                        + "；持锤右键锻打。";
+                        case 2 -> "器坯已淬火，请送回加热窑进行回火。";
+                        case 3 -> "回火已完成，可以精磨。";
+                        default -> "精磨已完成，请送到组装台装配。";
+                    };
+        var lines = font.split(Component.literal(detail), 196);
+        for (int i = 0; i < Math.min(2, lines.size()); i++)
+            g.drawString(font, lines.get(i), 92, 32 + i * 11, INK);
+        g.drawString(font, "火候 " + menu.heat(), 236, 85, CINNABAR, false);
+        g.drawString(
+                font,
+                Component.translatable("workshop.yuanxian.status." + menu.status()),
+                12,
+                138,
+                MUTED,
+                false);
+        if (!menu.input().isEmpty()) {
+            var craft =
+                    piece != null
+                            ? WorkshopRules.get().craft(piece.recipe())
+                            : WorkshopEquipment.craft(menu.input()).orElse(null);
+            if (craft != null) {
+                var record = FoundryEquipment.record(menu.input());
+                g.drawString(
+                        font,
+                        "手工贡献 "
+                                + WorkshopEquipment.amount(
+                                        record.manualStrength(craft.forming_points()) * 100)
+                                + "%",
+                        204,
+                        8,
+                        MUTED,
+                        false);
+            }
         }
     }
-    @Override public void render(GuiGraphics g,int mx,int my,float partial){super.render(g,mx,my,partial);renderTooltip(g,mx,my);}
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        renderTooltip(g, mx, my);
+    }
+
     static final class InkButton extends Button {
         private final BooleanSupplier selected;
-        InkButton(int x,int y,int width,int height,Component text,OnPress press,BooleanSupplier selected){super(x,y,width,height,text,press,DEFAULT_NARRATION);this.selected=selected;}
-        @Override public void playDownSound(SoundManager manager){} // The committed tool contact supplies the sound.
-        @Override protected void renderWidget(GuiGraphics g,int mx,int my,float delta){
-            int x=getX(),y=getY();boolean current=selected.getAsBoolean();
-            int background=!active?0xFFD9D2BC:current||isHoveredOrFocused()?0xFFCEDDC3:0xFFD0C4A5;
-            g.fill(x,y,x+width,y+height,background);
-            g.fill(x,y,x+width,y+1,current?0xFF68917E:0xFF9E8B63);
-            g.fill(x,y+height-1,x+width,y+height,0xFF938161);
-            if(current)g.fill(x,y+2,x+2,y+height-2,CINNABAR);
-            var font=Minecraft.getInstance().font;var message=getMessage();
-            if(font.width(message)>width-7)message=Component.literal(font.getSplitter().plainHeadByWidth(message.getString(),width-13,BOOK)+"…").withStyle(BOOK);
-            g.drawString(font,message,x+(width-font.width(message))/2,y+(height-10)/2,active?INK:0xFF827458,false);
+
+        InkButton(
+                int x,
+                int y,
+                int width,
+                int height,
+                Component text,
+                OnPress press,
+                BooleanSupplier selected) {
+            super(x, y, width, height, text, press, DEFAULT_NARRATION);
+            this.selected = selected;
+        }
+
+        @Override
+        public void playDownSound(
+                SoundManager manager) {} // The committed tool contact supplies the sound.
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mx, int my, float delta) {
+            int x = getX(), y = getY();
+            boolean current = selected.getAsBoolean();
+            int background =
+                    !active
+                            ? 0xFFD9D2BC
+                            : current || isHoveredOrFocused() ? 0xFFCEDDC3 : 0xFFD0C4A5;
+            g.fill(x, y, x + width, y + height, background);
+            g.fill(x, y, x + width, y + 1, current ? 0xFF68917E : 0xFF9E8B63);
+            g.fill(x, y + height - 1, x + width, y + height, 0xFF938161);
+            if (current) g.fill(x, y + 2, x + 2, y + height - 2, CINNABAR);
+            var font = Minecraft.getInstance().font;
+            var message = getMessage();
+            if (font.width(message) > width - 7)
+                message =
+                        Component.literal(
+                                        font.getSplitter()
+                                                        .plainHeadByWidth(
+                                                                message.getString(),
+                                                                width - 13,
+                                                                BOOK)
+                                                + "…")
+                                .withStyle(BOOK);
+            g.drawString(
+                    font,
+                    message,
+                    x + (width - font.width(message)) / 2,
+                    y + (height - 10) / 2,
+                    active ? INK : 0xFF827458,
+                    false);
         }
     }
 }

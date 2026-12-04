@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Vanilla button packets carry only a bounded action; identity and costs are server-owned. */
 public final class ForgingArrayMenu extends AbstractContainerMenu {
-    public static final int WIDTH=316,HEIGHT=248;
+    public static final int WIDTH=316,HEIGHT=238;
     private final Container inventory;private final ContainerData data;
     private final DataSlot cap;
     public ForgingArrayMenu(int id,Inventory player){this(id,player,new SimpleContainer(4),new SimpleContainerData(ForgingArrayBlockEntity.DATA_COUNT));}
@@ -33,8 +33,8 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
             @Override public boolean mayPlace(ItemStack stack){return !active()&&FoundryRules.get().fires().stream().anyMatch(f->ForgingIngredients.matches(f.nurture_item(),stack));}
             @Override public boolean mayPickup(Player p){return !active();}
         });
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(player,9+row*9+col,144+col*18,166+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(player,col,144+col*18,224));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(player,9+row*9+col,78+col*18,156+row*18));
+        for(int col=0;col<9;col++)addSlot(new Slot(player,col,78+col*18,214));
         addDataSlots(data);
         cap=player.player instanceof ServerPlayer server?new DataSlot(){public int get(){return EquipmentInfusion.qualityCap(server);}public void set(int value){}}:DataSlot.standalone();addDataSlot(cap);
     }

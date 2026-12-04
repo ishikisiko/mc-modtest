@@ -2,12 +2,15 @@ package com.example.yuanxian.client.talisman;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
+import com.example.yuanxian.client.workstation.MachineArt;
+import com.example.yuanxian.client.workstation.MachineArt.Part;
+import com.example.yuanxian.client.workstation.MachineControl;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.talisman.*;
-import java.util.ArrayList;
-import java.util.List;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -15,185 +18,247 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
 import org.lwjgl.glfw.GLFW;
 
-/** 按住仅发送短租期心跳；纸面朱线完全按服务器脉冲绘制。 */
+import java.util.ArrayList;
+import java.util.List;
+
+/** 按住案上的符纸发送原有的短租期心跳，朱纹只随服务器确认的笔画显现。 */
 public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
-    public static final int HOLD_X = 110, HOLD_Y = 111, HOLD_W = 178, HOLD_H = 22;
-    private static final int PAGE_SIZE = 5;
-    private final List<InkButton> recipes = new ArrayList<>();
-    private InkButton hold;
+    public static final int HOLD_X = 180, HOLD_Y = 33, HOLD_W = 58, HOLD_H = 69;
+    private final List<MachineControl> recipes = new ArrayList<>();
+    private final List<ItemStack> icons =
+            java.util.stream.IntStream.range(0, TalismanContent.FORMULA_COUNT)
+                    .mapToObj(i -> TalismanContent.result(i, 1))
+                    .toList();
+    private Button hold;
     private boolean holding;
-    private int heartbeat;
-    private int realm = 1, page, lastSelected = -1;
-    private List<Integer> visibleRecipes = List.of();
-    private InkButton previousPage, nextPage;
-    public TalismanScreen(TalismanMenu m, Inventory i, Component t) {
-        super(m, i, t); imageWidth = TalismanMenu.WIDTH; imageHeight = TalismanMenu.HEIGHT;
+    private int heartbeat, realm = 1, lastSelected = -1;
+
+    public TalismanScreen(TalismanMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        imageWidth = TalismanMenu.WIDTH;
+        imageHeight = TalismanMenu.HEIGHT;
     }
-    private void send(int id) {
-        if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+
+    private void send(int action) {
+        if (minecraft != null && minecraft.gameMode != null)
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, action);
     }
-    @Override protected void init() {
-        super.init(); recipes.clear(); holding = false;
-        for (int i = 0; i < PAGE_SIZE; i++) {
-            final int index = i;
-            recipes.add(addRenderableWidget(new InkButton(leftPos + 8, topPos + 30 + i * 24, 88, 20, "", () -> {
-                int row = page * PAGE_SIZE + index;
-                if (row < visibleRecipes.size()) send(TalismanMenu.SELECT_RECIPE + visibleRecipes.get(row));
-            })));
+
+    @Override
+    protected void init() {
+        super.init();
+        recipes.clear();
+        holding = false;
+        control(Part.LEFT, 9, 26, 17, 16, Component.literal("上一境界"), b -> changeRealm(-1));
+        control(Part.RIGHT, 78, 26, 17, 16, Component.literal("下一境界"), b -> changeRealm(1));
+        for (int i = 0; i < icons.size(); i++) {
+            int id = i;
+            var part =
+                    new MachineControl(
+                                    0,
+                                    0,
+                                    19,
+                                    19,
+                                    Part.SLIP,
+                                    TalismanContent.VARIANTS.get(i).name(),
+                                    b -> send(TalismanMenu.SELECT_RECIPE + id),
+                                    () -> menu.selected() == id)
+                            .item(() -> icons.get(id));
+            part.setTooltip(
+                    Tooltip.create(
+                            TalismanContent.VARIANTS
+                                    .get(i)
+                                    .name()
+                                    .copy()
+                                    .append(
+                                            "\n"
+                                                    + TalismanItem.effectText(
+                                                            TalismanContent.VARIANTS.get(id), 1))));
+            recipes.add(addRenderableWidget(part));
         }
-        previousPage = addRenderableWidget(new InkButton(leftPos + 8, topPos + 151, 20, 18, "‹", () -> page--));
-        nextPage = addRenderableWidget(new InkButton(leftPos + 76, topPos + 151, 20, 18, "›", () -> page++));
-        addRenderableWidget(new InkButton(leftPos + 8, topPos + 175, 20, 18, "‹", () -> changeRealm(-1)));
-        addRenderableWidget(new InkButton(leftPos + 76, topPos + 175, 20, 18, "›", () -> changeRealm(1)));
-        syncSelection();
-        hold = addRenderableWidget(new InkButton(leftPos + HOLD_X, topPos + HOLD_Y, HOLD_W, HOLD_H, "按住 · 注灵绘制", () -> {
-            holding = true; heartbeat = 0; send(10);
-        }));
-        hold.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("关闭后可回到此案继续绘制。")));
+        hold =
+                addRenderableWidget(
+                        new Button(
+                                leftPos + HOLD_X,
+                                topPos + HOLD_Y,
+                                HOLD_W,
+                                HOLD_H,
+                                Component.literal("按住符纸注灵"),
+                                b -> {
+                                    holding = true;
+                                    heartbeat = 0;
+                                    send(10);
+                                },
+                                java.util.function.Supplier::get) {
+                            @Override
+                            protected void renderWidget(GuiGraphics g, int mx, int my, float dt) {
+                                if (isHoveredOrFocused())
+                                    MachineArt.mark(
+                                            g,
+                                            getX(),
+                                            getY(),
+                                            getWidth(),
+                                            getHeight(),
+                                            MachineArt.COPPER);
+                                MachineArt.part(
+                                        g,
+                                        Part.BRUSH,
+                                        getX() + 37,
+                                        getY() + (holding ? 28 : 42),
+                                        24,
+                                        holding);
+                            }
+                        });
+        hold.setTooltip(Tooltip.create(Component.literal("按住符纸注灵，松开暂停")));
     }
+
     private void changeRealm(int step) {
         realm = Math.floorMod(realm + step, TalismanRules.get().realms().size() + 1);
-        page = 0;
-        updateRecipes();
     }
 
-    private void updateRecipes() {
-        visibleRecipes = java.util.stream.IntStream.range(0, TalismanContent.FORMULA_COUNT)
-                .filter(index -> TalismanContent.VARIANTS.get(index).realm() == realm).boxed().toList();
+    private void stop() {
+        if (holding) send(11);
+        holding = false;
     }
 
-    private int pageCount() { return (visibleRecipes.size() + PAGE_SIZE - 1) / PAGE_SIZE; }
-
-    private void syncSelection() {
-        if (lastSelected == menu.selected()) return;
-        lastSelected = menu.selected();
-        realm = TalismanContent.VARIANTS.get(lastSelected).realm();
-        updateRecipes();
-        page = visibleRecipes.indexOf(lastSelected) / PAGE_SIZE;
-    }
-
-    private void stop() { if (holding) send(11); holding = false; }
-    @Override protected void containerTick() {
+    @Override
+    protected void containerTick() {
         super.containerTick();
         if (!holding) return;
-        if (minecraft == null || !minecraft.isWindowActive()
-                || GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS) {
-            stop(); return;
+        if (minecraft == null
+                || !minecraft.isWindowActive()
+                || GLFW.glfwGetMouseButton(
+                                minecraft.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT)
+                        != GLFW.GLFW_PRESS) {
+            stop();
+            return;
         }
-        if (++heartbeat >= TalismanRules.get().draw("heartbeat_ticks")) { heartbeat = 0; send(10); }
+        if (++heartbeat >= TalismanRules.get().draw("heartbeat_ticks")) {
+            heartbeat = 0;
+            send(10);
+        }
     }
-    @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+
+    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         if (holding && !hold.isMouseOver(x, y)) stop();
         return super.mouseDragged(x, y, button, dx, dy);
     }
-    @Override public void mouseMoved(double x, double y) { if (holding && !hold.isMouseOver(x, y)) stop(); super.mouseMoved(x, y); }
-    @Override public boolean mouseReleased(double x, double y, int button) { if (button == 0) stop(); return super.mouseReleased(x, y, button); }
-    @Override public void onClose() { stop(); super.onClose(); }
-    @Override public void removed() { stop(); super.removed(); }
+
+    @Override
+    public void mouseMoved(double x, double y) {
+        if (holding && !hold.isMouseOver(x, y)) stop();
+        super.mouseMoved(x, y);
+    }
+
+    @Override
+    public boolean mouseReleased(double x, double y, int button) {
+        if (button == 0) stop();
+        return super.mouseReleased(x, y, button);
+    }
+
+    @Override
+    public void onClose() {
+        stop();
+        super.onClose();
+    }
+
+    @Override
+    public void removed() {
+        stop();
+        super.removed();
+    }
+
     /** 完成展示读取同步的真实产物，不把已经清零的批次误显示为未完成。 */
     private ItemStack completedOutput() {
         ItemStack output = menu.getSlot(2).getItem();
-        return !menu.active() && !output.isEmpty() && output.getItem() instanceof TalismanItem ? output : ItemStack.EMPTY;
+        return !menu.active() && !output.isEmpty() && output.getItem() instanceof TalismanItem
+                ? output
+                : ItemStack.EMPTY;
     }
-    @Override protected void renderStation(GuiGraphics g, float delta, int mx, int my) {
+
+    @Override
+    protected void renderStation(GuiGraphics g, float dt, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.fill(x - 3, y - 3, x + imageWidth + 3, y + workHeight() + 1, 0xFF433A30);
-        CultivationInkTheme.paper(g, x, y, imageWidth, workHeight());
-        workSide(g, false, 199, 0xFF948463, CultivationInkTheme.PAPER);
-        g.fill(x + 103, y + 24, x + 292, y + 105, 0x189C793C);
-        for (var slot : stationSlots) {
-            g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF9C793C);
-            g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFFDBD2B6);
-        }
-        int paperX = x + 194, paperY = y + 29;
-        g.fill(paperX, paperY, paperX + 45, paperY + 39, 0xFFF6E5B7);
-        ItemStack completed = completedOutput();
-        double fraction = !completed.isEmpty() ? 1 : menu.required() <= 0 ? 0 : (double) menu.progress() / menu.required();
-        int height = Math.clamp((int) (32 * fraction), 0, 32);
+        casing(g, MachineArt.Face.WOOD);
+        MachineArt.face(g, MachineArt.Face.PAPER, x + 6, y + 24, 91, 111);
+        MachineArt.face(g, MachineArt.Face.PAPER, x + HOLD_X, y + HOLD_Y, HOLD_W, HOLD_H);
+        sockets(g);
+        var completed = completedOutput();
+        int required = menu.required(), strokes = completed.isEmpty() ? menu.progress() : required;
+        int height = required <= 0 ? 0 : Math.clamp(46 * strokes / required, 0, 46);
+        g.renderOutline(x + 190, y + 40, 35, 48, 0x558B6752);
         if (height > 0) {
-            var item = completed.isEmpty() ? TalismanContent.result(menu.selected(), Math.clamp(menu.quality(), 1, 4)) : completed;
-            g.enableScissor(paperX + 7, paperY + 3, paperX + 39, paperY + 3 + height);
-            g.pose().pushPose();
-            g.pose().translate(paperX + 7, paperY + 3, 0);
-            g.pose().scale(2.0f, 2.0f, 1.0f);
-            g.renderFakeItem(item, 0, 0);
-            g.pose().popPose();
+            var result = completed.isEmpty() ? icons.get(menu.selected()) : completed;
+            g.enableScissor(x + 185, y + 40, x + 231, y + 40 + height);
+            MachineArt.item(g, result, x + 185, y + 40, 46);
             g.disableScissor();
-        } else g.renderOutline(paperX + 10, paperY + 4, 25, 30, 0x35A94635);
-        CultivationInkTheme.bar(g, x + 110, y + 100, 178, fraction, CultivationInkTheme.RED);
+        }
+        MachineArt.trough(g, x + 177, y + 106, 64, 5, strokes, required, 0xFFAA5841);
     }
-    @Override protected void renderLabels(GuiGraphics g, int mx, int my) {
-        CultivationInkTheme.title(g, font, "朱纹制符案", 9, 9, 282);
-        CultivationInkTheme.text(g, font, "符式", 9, 20, 88, CultivationInkTheme.MUTED);
-        CultivationInkTheme.text(g, font, "符纸", 114, 22, 34, CultivationInkTheme.MUTED);
-        CultivationInkTheme.text(g, font, "灵墨", 150, 22, 34, CultivationInkTheme.MUTED);
-        CultivationInkTheme.text(g, font, "成符", 258, 22, 34, CultivationInkTheme.MUTED);
-        String[] statuses = {"已暂停 · 按住继续", "朱纹渐成 · 持续注灵", "缺少符纸或朱砂灵墨", "输出满或品质不符 · 请取出", "灵力不足 · 已暂停", "尚未觉醒 · 无法注灵", "符稿属于另一位制符者", "符稿异常 · 保留待诊断", "成符 · 松开后可再绘", "修为不足，无法绘制此符"};
-        int status = Math.max(0, Math.min(statuses.length - 1, menu.status()));
-        ItemStack completed = completedOutput();
-        String statusText = completed.isEmpty() ? statuses[status] : "成符已入槽 · " + switch (status) {
-            case 2 -> "缺少符纸或灵墨";
-            case 3 -> "输出满或不兼容";
-            case 4 -> "灵力不足";
-            case 5 -> "尚未觉醒";
-            case 9 -> "修为不足";
-            default -> "请取用";
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mx, int my) {
+        g.drawString(font, title, 10, 8, MachineArt.INK, false);
+        String label = realm == 0 ? "通用" : TalismanRules.get().realms().get(realm - 1).label();
+        CultivationInkTheme.centered(g, font, label, 24, 30, 55, false, MachineArt.INK);
+        g.drawString(font, "符纸", 112, 25, MachineArt.MUTED, false);
+        g.drawString(font, "灵墨", 147, 25, MachineArt.MUTED, false);
+        g.drawString(font, "成符", 258, 25, MachineArt.MUTED, false);
+        String full = TalismanContent.VARIANTS.get(menu.selected()).name().getString();
+        CultivationInkTheme.text(
+                g, font, full.substring(full.indexOf('·') + 1), 107, 65, 68, MachineArt.INK);
+        if (menu.active())
+            g.drawString(
+                    font,
+                    TalismanQuality.name(Math.clamp(menu.quality(), 1, 4)),
+                    107,
+                    82,
+                    MachineArt.MUTED,
+                    false);
+        String[] status = {
+            "", "绘制中", "缺少符纸或灵墨", "出符槽已满或不兼容", "灵力不足", "尚未觉醒", "此符稿由他人起笔", "符稿异常", "成符待取", "修为不足"
         };
-        String shownName = completed.isEmpty() ? TalismanContent.VARIANTS.get(menu.selected()).name().getString()
-                : completed.getItem().getDescription().getString();
-        CultivationInkTheme.text(g, font, shownName,
-                110, 54, 80, CultivationInkTheme.INK);
-        CultivationInkTheme.text(g, font, statusText, 110, 72, 178,
-                status >= 2 && status != 8 ? CultivationInkTheme.RED : CultivationInkTheme.INK);
-        g.drawCenteredString(font, (page + 1) + "/" + pageCount(), 52, 156, CultivationInkTheme.INK);
-        String realmLabel = realm == 0 ? "通用" : TalismanRules.get().realms().get(realm - 1).label();
-        g.drawCenteredString(font, CultivationInkTheme.book(realmLabel), 52, 180, CultivationInkTheme.INK);
-        String quality = menu.active() && menu.quality() >= 1 && menu.quality() <= 4 ? "冻结资质 " + menu.aptitude() + " · " + TalismanQuality.name(menu.quality()).getString() : "一纸一墨 · 灵力逐次支付";
-        String readout = completed.isEmpty() ? quality + "  " + menu.progress() + "/" + menu.required()
-                : "成品 " + TalismanQuality.name(TalismanQuality.get(completed)).getString() + " ×" + completed.getCount()
-                        + " · " + menu.required() + "/" + menu.required();
-        CultivationInkTheme.text(g, font, readout, 110, 86, 178, CultivationInkTheme.MUTED);
+        if (menu.status() > 1 && menu.status() < status.length)
+            CultivationInkTheme.text(
+                    g, font, status[menu.status()], 108, 121, 177, MachineArt.MUTED);
+        if (menu.active())
+            g.drawString(
+                    font,
+                    menu.progress() + "/" + menu.required(),
+                    190,
+                    114,
+                    MachineArt.MUTED,
+                    false);
     }
-    @Override public void render(GuiGraphics g, int mx, int my, float delta) {
-        syncSelection();
-        previousPage.active = page > 0;
-        nextPage.active = page + 1 < pageCount();
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float dt) {
+        if (lastSelected != menu.selected()) {
+            lastSelected = menu.selected();
+            realm = TalismanContent.VARIANTS.get(lastSelected).realm();
+        }
+        int slot = 0;
         for (int i = 0; i < recipes.size(); i++) {
-            var button = recipes.get(i);
-            int row = page * PAGE_SIZE + i;
-            button.visible = row < visibleRecipes.size();
-            button.active = button.visible && !menu.active();
-            if (button.visible) {
-                int selected = visibleRecipes.get(row);
-                var variant = TalismanContent.VARIANTS.get(selected);
-                String name = Component.translatable("item.yuanxian.talisman_" + variant.form().id()).getString();
-                if (variant.form().battle()) name = name.substring(name.indexOf('·') + 1);
-                button.setMessage(CultivationInkTheme.book((menu.selected() == selected ? "◆ " : "") + name));
-                button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
-                        Component.literal("下品：" + TalismanItem.effectText(variant, 1))));
+            var b = recipes.get(i);
+            b.visible = TalismanContent.VARIANTS.get(i).realm() == realm;
+            b.active = !menu.active();
+            if (b.visible) {
+                b.setPosition(leftPos + 12 + 20 * (slot % 4), topPos + 45 + 20 * (slot / 4));
+                slot++;
             }
         }
-        if (hold != null) hold.setMessage(CultivationInkTheme.book(!completedOutput().isEmpty()
-                ? holding ? "已成符 · 松开后可再绘" : "按住 · 再绘一张"
-                : holding ? "持续注灵中 · 松开暂停" : "按住 · 注灵绘制"));
-        super.render(g, mx, my, delta); renderTooltip(g, mx, my);
+        super.render(g, mx, my, dt);
+        renderTooltip(g, mx, my);
     }
-    private final class InkButton extends Button {
-        InkButton(int x, int y, int w, int h, String label, Runnable action) {
-            super(x, y, w, h, CultivationInkTheme.book(label), ignored -> action.run(), DEFAULT_NARRATION);
-        }
-        @Override protected void renderWidget(GuiGraphics g, int mx, int my, float delta) {
-            g.fill(getX(), getY(), getX() + width, getY() + height, isHoveredOrFocused() ? 0xFFE1D2AA : 0xFFE8DFC5);
-            g.renderOutline(getX(), getY(), width, height, active ? CultivationInkTheme.GOLD : CultivationInkTheme.RULE);
-            g.drawCenteredString(font, getMessage(), getX() + width / 2, getY() + (height - 8) / 2,
-                    active ? CultivationInkTheme.INK : CultivationInkTheme.FAINT);
-        }
-    }
+
     @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)
     public static final class Events {
-        @SubscribeEvent public static void screens(RegisterMenuScreensEvent e) {
+        @SubscribeEvent
+        public static void screens(RegisterMenuScreensEvent e) {
             e.register(TalismanContent.MENU.get(), TalismanScreen::new);
             e.register(TalismanContent.TRAVEL_MENU.get(), TalismanTravelScreen::new);
         }

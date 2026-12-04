@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.189.0
+
+- 重绘炼丹、炼器和铸造、附魔与刻纹、制符、灵膳、采矿、凝石与聚灵设备的制作界面。点炉体、工具或符纸直接操作，从丹方册、炉方和工单签选配方，进度由各设备的实际炉次、热度或笔画驱动。
+- 拓符阵用符模选符、用扳杆启停，各印头对应自己的出符槽。机关傀儡的工单和生产供料接口也改用设备部件，带物品栏的工位沿用当前材质包的背包和快捷栏。
+
 ## 0.188.3
 
 - 重排拓符阵的工单、符式和原料槽，加入成符预览。重绘十六种符箓、素符纸和朱砂灵墨，五个境界使用不同的符头印记。

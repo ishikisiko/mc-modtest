@@ -13,14 +13,14 @@ import net.minecraft.world.item.ItemStack;
 
 /** Private knowledge comes from the server; controls send bounded vanilla button intents. */
 public final class AlchemyArrayMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 368, HEIGHT = 250;
+    public static final int WIDTH = 316, HEIGHT = 238;
     public static final int START = 0, STOP = 1, FIRST_RECIPE = 2;
     public static final int SECOND_RECIPE = FIRST_RECIPE + AlchemyRules.get().recipes().size();
     public static final int QUOTA = SECOND_RECIPE + AlchemyRules.get().recipes().size(), ROUTE = QUOTA + 4;
     public static final int MAX_BATCHES = AlchemyArrayBlockEntity.MAX_BATCHES;
     private static final int[][] MACHINE_SLOTS = {
-        {148, 40}, {166, 40}, {236, 40}, {276, 40}, {294, 40}, {312, 40}, {330, 40},
-        {184, 40}, {148, 76}, {166, 76}, {184, 76}
+        {124, 40}, {143, 40}, {207, 40}, {254, 40}, {274, 40}, {254, 60}, {274, 60},
+        {162, 40}, {124, 76}, {143, 76}, {162, 76}
     };
     private static final int PLAYER_START = AlchemyArrayBlockEntity.SLOT_COUNT, HOTBAR_START = PLAYER_START + 27,
             PLAYER_END = HOTBAR_START + 9;
@@ -51,8 +51,8 @@ public final class AlchemyArrayMenu extends AbstractContainerMenu {
             });
         }
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
-            addSlot(new Slot(inventory, 9 + row * 9 + col, 100 + col * 18, 168 + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 100 + col * 18, 226));
+            addSlot(new Slot(inventory, 9 + row * 9 + col, 78 + col * 18, 156 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 78 + col * 18, 214));
 
         addDataSlots(data);
         for (var recipe : AlchemyRules.get().recipes()) {

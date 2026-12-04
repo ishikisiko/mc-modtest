@@ -2,110 +2,244 @@ package com.example.yuanxian.client.alchemy;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.alchemy.*;
+import com.example.yuanxian.client.workstation.MachineArt;
+import com.example.yuanxian.client.workstation.MachineArt.Face;
+import com.example.yuanxian.client.workstation.MachineArt.Part;
+import com.example.yuanxian.client.workstation.MachineControl;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
+
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
 import java.util.ArrayList;
 import java.util.List;
 
-/** Per-viewer learned recipes and server-owned transfers, carried by vanilla menu button intents. */
+/** 丹方册补料，炉腹显示火候；出丹格和背包始终可用。 */
 public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
     private static final String KEY = "screen.yuanxian.alchemy.";
-    private Button startButton, previousPage, nextPage;
-    private int page;
-    private final List<Button> recipes = new ArrayList<>();
-    public AlchemyScreen(AlchemyMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title); imageWidth = AlchemyMenu.WIDTH; imageHeight = AlchemyMenu.HEIGHT;
+    private static final int PER_PAGE = 12;
+    private final List<MachineControl> recipes = new ArrayList<>();
+    private final List<ItemStack> icons =
+            AlchemyRules.get().recipes().stream()
+                    .map(
+                            r ->
+                                    BuiltInRegistries.ITEM
+                                            .get(ResourceLocation.parse(r.output()))
+                                            .getDefaultInstance())
+                    .toList();
+    private MachineControl fire, book, prev, next;
+    private int page, knownCount;
+    private boolean browsing;
+
+    public AlchemyScreen(AlchemyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        imageWidth = AlchemyMenu.WIDTH;
+        imageHeight = AlchemyMenu.HEIGHT;
     }
-    private void send(int button) {
+
+    private void send(int id) {
         if (minecraft != null && minecraft.gameMode != null)
-            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
     }
-    @Override protected void init() {
-        super.init(); recipes.clear();
-        var definitions = AlchemyRules.get().recipes();
-        for (int i = 0; i < definitions.size(); i++) {
-            final int index = i;
-            var recipe = definitions.get(i);
-            var button = Button.builder(pillName(i), ignored -> send(index + 1))
-                    .bounds(leftPos + 8, topPos + 40, 92, 20).build();
-            button.setTooltip(Tooltip.create(RecipeText.tooltip(recipe)));
-            recipes.add(addRenderableWidget(button));
+
+    @Override
+    protected void init() {
+        super.init();
+        recipes.clear();
+        book =
+                control(
+                        Part.BOOK,
+                        11,
+                        25,
+                        82,
+                        22,
+                        Component.literal("丹方册"),
+                        b -> {
+                            browsing = !browsing;
+                            refresh();
+                        });
+        var rules = AlchemyRules.get().recipes();
+        for (int i = 0; i < rules.size(); i++) {
+            int id = i;
+            var part =
+                    control(
+                                    Part.SLIP,
+                                    12,
+                                    50,
+                                    19,
+                                    19,
+                                    RecipeText.name(rules.get(i)),
+                                    b -> {
+                                        send(id + 1);
+                                        browsing = false;
+                                        refresh();
+                                    })
+                            .item(() -> icons.get(id));
+            part.setTooltip(
+                    Tooltip.create(
+                            icons.get(i)
+                                    .getHoverName()
+                                    .copy()
+                                    .append("\n")
+                                    .append(RecipeText.tooltip(rules.get(i)))));
+            recipes.add(part);
         }
-        startButton = addRenderableWidget(Button.builder(Component.translatable(KEY + "start"), button -> send(0))
-                .bounds(leftPos + 112, topPos + 104, 176, 18).build());
-        previousPage=addRenderableWidget(Button.builder(Component.literal("‹"),b->page=Math.max(0,page-1)).bounds(leftPos+42,topPos+108,28,18).build());
-        nextPage=addRenderableWidget(Button.builder(Component.literal("›"),b->page++).bounds(leftPos+72,topPos+108,28,18).build());
-        updateButtons();
+        prev =
+                control(
+                        Part.LEFT,
+                        15,
+                        108,
+                        16,
+                        17,
+                        Component.literal("上一页"),
+                        b -> {
+                            page--;
+                            refresh();
+                        });
+        next =
+                control(
+                        Part.RIGHT,
+                        74,
+                        108,
+                        16,
+                        17,
+                        Component.literal("下一页"),
+                        b -> {
+                            page++;
+                            refresh();
+                        });
+        fire = control(Part.FIRE, 179, 46, 48, 46, Component.literal("开炉炼丹"), b -> send(0));
+        refresh();
     }
-    private Component pillName(int index) {
-        return RecipeText.name(AlchemyRules.get().recipes().get(index));
-    }
-    private void updateButtons() {
-        if (startButton == null) return;
-        startButton.active = !menu.active() && (menu.status()==5||menu.status()==6||menu.status()==7)&&menu.outputsEmpty() && menu.knows(menu.selectedRecipe());
-        startButton.setMessage(Component.translatable(KEY + (menu.active() ? "locked" : "start")));
-        int count=0;for(int i=0;i<recipes.size();i++)if(menu.knows(i))count++;
-        page=Math.min(page,Math.max(0,(count-1)/3));previousPage.active=page>0;nextPage.active=(page+1)*3<count;
+
+    private void refresh() {
+        int known = 0;
+        for (int i = 0; i < recipes.size(); i++) if (menu.knows(i)) known++;
+        knownCount = known;
+        page = Math.clamp(page, 0, Math.max(0, (known - 1) / PER_PAGE));
         int row = 0;
         for (int i = 0; i < recipes.size(); i++) {
-            var button = recipes.get(i);
-            button.visible = menu.knows(i) && row/3==page; button.active = !menu.active();
-            if (button.visible) button.setY(topPos + 40 + (row%3) * 22);
-            if(menu.knows(i))row++;
-            button.setMessage(Component.literal(menu.selectedRecipe() == i ? "• " : "").append(pillName(i)));
+            var part = recipes.get(i);
+            part.visible = browsing && menu.knows(i) && row / PER_PAGE == page;
+            part.active = !menu.active();
+            if (part.visible)
+                part.setPosition(
+                        leftPos + 12 + row % 4 * 20, topPos + 48 + row % PER_PAGE / 4 * 19);
+            if (menu.knows(i)) row++;
         }
+        prev.visible = next.visible = browsing && known > PER_PAGE;
+        prev.active = page > 0;
+        next.active = (page + 1) * PER_PAGE < known;
+        fire.active =
+                !menu.active()
+                        && (menu.status() == 5 || menu.status() == 6 || menu.status() == 7)
+                        && menu.outputsEmpty()
+                        && menu.knows(menu.selectedRecipe());
+        book.setMessage(Component.literal(browsing ? "合上丹方" : "丹方册"));
     }
-    @Override protected void renderStation(GuiGraphics graphics, float delta, int mouseX, int mouseY) {
-        int x = leftPos, y = topPos;
-        graphics.fill(x - 2, y - 2, x + imageWidth + 2, y + workHeight() + 2, 0xFF786346);
-        graphics.fill(x, y, x + imageWidth, y + workHeight(), 0xFF252823);
-        graphics.fill(x + 106, y + 24, x + imageWidth - 8, y + 122, 0xFF343A31);
-        for (var slot : stationSlots) if (slot.isActive()) {
-            graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF8B826C);
-            graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFF171D18);
-        }
-        graphics.fill(x + 112, y + 60, x + 236, y + 65, 0xFF171D18);
-        int progress = menu.duration() == 0 ? 0 : 124 * menu.progress() / menu.duration();
-        graphics.fill(x + 112, y + 60, x + 112 + progress, y + 65, 0xFFD9B568);
-    }
-    @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 10, 8, 0xFFE5D5AF, false);
-        graphics.drawString(font, Component.translatable(KEY + "learned"), 8, 26, 0xFFD9B568, false);
-        if (recipes.stream().noneMatch(button -> button.visible))
-            graphics.drawWordWrap(font, Component.translatable(KEY + "learn_hint"), 8, 42, 92, 0xFFC5C6B7);
 
-        String[] labels = {"herbs", "fuel", "output"}; int[] xs = {116, 204, 248};
-        for (int i = 0; i < labels.length; i++) graphics.drawString(font, Component.translatable(KEY + labels[i]), xs[i], 26, 0xFFC5C6B7, false);
-        Component status = !menu.active() && menu.selectedRecipe() >= 0 && !menu.knows(menu.selectedRecipe())
-                ? Component.translatable(KEY + "not_learned") : Component.translatable(KEY + "status." + menu.status());
-        if(menu.status()<6)graphics.drawString(font,status,112,69,0xFFE5D5AF,false);
-        Component info=Component.literal("炼丹资质 "+menu.aptitude()+" · 每颗判定");
-        if(menu.selectedRecipe()>=0){var r=AlchemyRules.get().recipes().get(menu.selectedRecipe());info=Component.literal("资质 "+menu.aptitude()+" · 丹方难度 "+r.difficulty());}
-        graphics.drawString(font,info,112,80,0xFFD9B568,false);
-        if(menu.status()==6||menu.status()==7)graphics.drawString(font,"炼成 "+menu.successes()+" 颗，失败 "+menu.failures()+" 颗",112,69,0xFFE5D5AF,false);
-        int selected = menu.selectedRecipe(); var definitions = AlchemyRules.get().recipes();
-        if (selected >= 0 && selected < definitions.size()) {
-            var recipe = definitions.get(selected);
-            String seconds = java.math.BigDecimal.valueOf(recipe.durationTicks()).divide(java.math.BigDecimal.valueOf(20))
-                    .stripTrailingZeros().toPlainString();
-            graphics.drawString(font, Component.translatable(KEY + "batch", recipe.fuelCount(), recipe.outputCount(), seconds), 112, 91, 0xFFC5C6B7, false);
+    @Override
+    protected void renderStation(GuiGraphics g, float dt, int mx, int my) {
+        int x = leftPos, y = topPos;
+        casing(g, Face.BRONZE);
+        MachineArt.face(g, Face.PAPER, x + 7, y + 24, 89, workHeight() - 28);
+        if (!browsing && menu.selectedRecipe() >= 0)
+            MachineArt.item(g, icons.get(menu.selectedRecipe()), x + 35, y + 52, 31);
+        MachineArt.bevel(g, x + 174, y + 64, 63, 6, 0xFFA38A69, MachineArt.LIGHT, MachineArt.EDGE);
+        MachineArt.trough(
+                g, x + 177, y + 94, 57, 6, menu.progress(), menu.duration(), MachineArt.HEAT);
+        sockets(g);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mx, int my) {
+        g.drawString(font, title, 11, 8, MachineArt.INK, false);
+        g.drawString(font, "药材", 108, 25, MachineArt.MUTED, false);
+        g.drawString(font, "灵石", 124, 73, MachineArt.MUTED, false);
+        g.drawString(font, "出丹", 249, 27, MachineArt.MUTED, false);
+        int sel = menu.selectedRecipe();
+        boolean selected = sel >= 0 && menu.knows(sel);
+        if (!browsing && selected) {
+            g.drawString(
+                    font,
+                    font.plainSubstrByWidth(icons.get(sel).getHoverName().getString(), 81),
+                    12,
+                    88,
+                    MachineArt.INK,
+                    false);
+            g.drawString(
+                    font,
+                    "难度 " + AlchemyRules.get().recipes().get(sel).difficulty(),
+                    12,
+                    104,
+                    MachineArt.MUTED,
+                    false);
+        } else if (!selected && (!browsing || recipes.stream().noneMatch(b -> b.visible))) {
+            g.drawWordWrap(
+                    font,
+                    Component.literal(knownCount == 0 ? "使用丹方可学会炼法" : "从册中选取丹方"),
+                    13,
+                    53,
+                    75,
+                    MachineArt.MUTED);
         }
+        if (browsing && (prev.visible || next.visible))
+            g.drawCenteredString(font, Integer.toString(page + 1), 51, 113, MachineArt.INK);
+        Component status =
+                menu.status() == 6 || menu.status() == 7
+                        ? Component.literal(
+                                "炼成 " + menu.successes() + " 颗，失败 " + menu.failures() + " 颗")
+                        : Component.translatable(KEY + "status." + menu.status());
+        if (sel >= 0 && !menu.knows(sel) && !menu.active())
+            status = Component.translatable(KEY + "not_learned");
+        g.drawString(
+                font,
+                font.plainSubstrByWidth(status.getString(), 188),
+                104,
+                114,
+                MachineArt.INK,
+                false);
+        if (menu.active() && menu.duration() > 0)
+            g.drawString(
+                    font,
+                    (100 * menu.progress() / menu.duration()) + "%",
+                    199,
+                    102,
+                    MachineArt.MUTED,
+                    false);
     }
-    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        updateButtons(); super.render(graphics, mouseX, mouseY, delta); renderTooltip(graphics, mouseX, mouseY);
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float dt) {
+        refresh();
+        super.render(g, mx, my, dt);
+        renderTooltip(g, mx, my);
     }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (key == 256 && browsing) {
+            browsing = false;
+            refresh();
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
+    }
+
     @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)
     public static final class Events {
-        @SubscribeEvent public static void screens(RegisterMenuScreensEvent event) { event.register(AlchemyMenus.FURNACE.get(), AlchemyScreen::new); }
+        @SubscribeEvent
+        public static void screens(RegisterMenuScreensEvent event) {
+            event.register(AlchemyMenus.FURNACE.get(), AlchemyScreen::new);
+        }
     }
 }

@@ -28,8 +28,8 @@ final class StationPanel {
     static void station(GuiGraphics g, int x, int y, int width, int height, BlockState state, float partial) {
         var minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return;
-        g.fill(x, y, x + width, y + height, 0xff213433);
-        g.renderOutline(x, y, width, height, 0xff83795f);
+        g.fill(x, y, x + width, y + height, 0xFF96928C);
+        g.renderOutline(x, y, width, height, 0xFF716960);
         g.enableScissor(x + 2, y + 2, x + width - 2, y + height - 2);
         var pose = g.pose();
         pose.pushPose();

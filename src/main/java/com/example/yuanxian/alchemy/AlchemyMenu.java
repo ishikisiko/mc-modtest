@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 /** Three ingredient slots, fuel, and four extraction-only outputs. */
 public final class AlchemyMenu extends AbstractContainerMenu {
     public static final int WIDTH=304,HEIGHT=222;
-    public static final int[][] FURNACE_SLOTS={{116,38},{140,38},{164,38},{208,38},{248,38},{272,38},{248,62},{272,62}};
+    public static final int[][] FURNACE_SLOTS={{108,38},{130,38},{152,38},{131,86},{247,42},{269,42},{247,66},{269,66}};
     private static final int PLAYER_START=8,PLAYER_END=44,HOTBAR_START=35;
     private final Container container;
     private final ContainerData data;

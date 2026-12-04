@@ -2,6 +2,7 @@ package com.example.yuanxian.client.workstation;
 
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
@@ -43,6 +44,19 @@ public abstract class WorkstationScreen<M extends AbstractContainerMenu> extends
     }
 
     protected abstract void renderStation(GuiGraphics graphics, float partialTick, int mouseX, int mouseY);
+
+    protected final MachineControl control(MachineArt.Part part, int x, int y, int width, int height,
+                                           Component label, Button.OnPress press) {
+        return addRenderableWidget(new MachineControl(leftPos + x, topPos + y, width, height, part, label, press));
+    }
+
+    protected final void casing(GuiGraphics g, MachineArt.Face face) {
+        MachineArt.casework(g, face, leftPos, topPos, imageWidth, workHeight());
+    }
+
+    protected final void sockets(GuiGraphics g) {
+        for (Slot slot : stationSlots) if (slot.isActive()) MachineArt.socket(g, leftPos + slot.x, topPos + slot.y);
+    }
 
     @Override
     protected final void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
