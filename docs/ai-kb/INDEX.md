@@ -115,6 +115,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 炼器配方改稿：[去掉配方中的灵石](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html#recipes)，可对比白青灵金、日魄乌金的新旧炉方和成品价格。
 
+[州城药铺与炼器交易预备改动](../features/herb-and-forge-commerce-preparation.md)汇总订单、限购、报价、去灵石配方和后续实现入口。
+
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
