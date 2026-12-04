@@ -116,7 +116,13 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
                         17,
                         13,
                         () -> open(drawer == Drawer.REALMS ? Drawer.FORMS : Drawer.CLOSED),
-                        (g, x, y, h) -> text(g, "↩", x + 3, y + 2, 13, h ? SEAL : SHEET_INK));
+                        (g, x, y, hover) -> {
+                            int ink = hover ? SEAL : SHEET_INK;
+                            g.fill(x + 5, y + 6, x + 13, y + 8, ink);
+                            g.fill(x + 11, y + 3, x + 13, y + 7, ink);
+                            g.fill(x + 4, y + 5, x + 6, y + 9, ink);
+                            g.fill(x + 6, y + 4, x + 7, y + 10, ink);
+                        });
         back.describe("返回");
         realm =
                 part(
@@ -406,6 +412,9 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
             } else if (drawer == Drawer.ORDERS) {
                 g.fill(x + 135, y + 44, x + 255, y + 46, 0xFF8D7760);
             }
+        } else if (statusText().isEmpty()) {
+            bevel(g, x + 154, y + 83, 5, 18, 0xFFA9957D, 0xFFC9BAA5, 0xFF675D55);
+            bevel(g, x + 151, y + 98, 11, 4, 0xFF9B8B77, 0xFFC6B7A0, 0xFF605850);
         }
         for (var slot : stationSlots) {
             int sx = x + slot.x, sy = y + slot.y, lane = slot.index - TalismanArrayMenu.INPUT_COUNT;
@@ -432,13 +441,13 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
         g.fill(sx + 4, sy - 16, sx + 12, sy - 5, 0xFF4B4948);
         g.fill(sx + 6, sy - 16, sx + 10, sy - 5, 0xFF92908C);
         if (remaining > 0) g.fill(sx + 6, sy - 16, sx + 10, sy - 15 + filled, 0xFFF5BD65);
-        int end = sy - 9 + filled / 3;
+        int end = sy - 11 + filled / 2;
         bevel(g, sx + 1, end, 14, 5, 0xFFB49B7F, 0xFFE3CFAC, 0xFF5E5349);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, CultivationInkTheme.brush("拓符阵"), 55, 9, look.ink, false);
+        text(g, "拓符阵", 55, 10, 76, look.ink);
         text(g, "原料", 55, 29, 46, look.muted);
         text(g, "符材", 105, 29, 26, look.muted);
         text(g, "出符", 50, 121, 28, look.muted);
