@@ -82,51 +82,80 @@ def texture(kind):
         d.rectangle((2,2,29,29),outline=(158,58,42));d.line((16,4,12,10,20,13,11,18,19,21,15,28),fill=(158,58,42),width=2)
     return im
 
-# 新符沿用黄纸、朱框和像素纹理，以朱线笔形区分用途。
-SIGILS = {
-    'blade': [(12,21,19,8),(15,9,19,8,20,12),(11,17,16,19)],
-    'flame': [(16,8,19,13,18,16,21,15,19,22,13,22,11,17,14,18,16,8)],
-    'frost': [(16,8,16,23),(11,12,21,19),(21,12,11,19),(14,10,16,12,18,10),(14,21,16,19,18,21)],
-    'repel': [(14,11,11,15,14,19),(18,11,21,15,18,19),(16,10,16,21)],
-    'break_shield': [(14,9,11,12,11,17,14,21),(19,10,21,12,20,19,17,22),(18,9,13,16,18,16,15,22)],
-    'break_armor': [(11,10,21,10),(11,15,14,15),(18,15,21,15),(11,20,21,20),(17,9,14,15,18,15,15,22)],
-    'iron_skin': [(12,11,15,8,17,11,18,11,20,8,22,11,20,16,19,15,19,22,13,22,13,15,12,16,10,12)],
-    'poise': [(11,21,21,21),(13,18,16,11,19,18),(16,8,16,19),(12,11,20,11)],
-    'unbind': [(12,10,18,10,18,15,12,15,12,10),(14,18,14,22,20,22,20,18),(18,19,21,16)],
-    'heal': [(16,9,16,22),(11,15,21,15),(14,9,18,9),(14,22,18,22)],
-    'regeneration': [(11,16,13,16,15,11,17,20,19,15,21,15),(12,22,20,22),(12,9,20,9)],
+# Folded mulberry paper, two-pixel seal strokes and a separate rank binding.
+# Each pair of source pixels remains a legible mark in a 16-pixel inventory slot.
+SEALS = {
+    'lightning': ('ember', ('....###.', '...###..', '..###...', '.######.', '....##..', '...##...', '..##....', '.#......')),
+    'snare': ('jade', ('...##...', '.######.', '.#.##.#.', '.######.', '...##...', '.######.', '...##...', '...##...')),
+    'ward': ('jade', ('..####..', '.######.', '.##..##.', '.#.++.#.', '.#....#.', '..#..#..', '...##...', '...++...')),
+    'home': ('earth', ('...##...', '..####..', '.##..##.', '########', '..#..#..', '..#++#..', '.##++##.', '########')),
+    'recall': ('plum', ('..####..', '.##..##.', '.#....#.', '....###.', '...###..', '.#.##...', '#####...', '.###....')),
+    'blade': ('slate', ('......##', '.....###', '....##+.', '...##+..', '.###....', '..###...', '.##..#..', '##......')),
+    'flame': ('ember', ('....#...', '...##...', '.#.###..', '.#####..', '###++##.', '.##+###.', '..####..', '...##...')),
+    'frost': ('slate', ('.#.#..#.', '..###...', '#..#..#.', '.#####..', '...#....', '.#####..', '#..#..#.', '...#....')),
+    'repel': ('earth', ('..#..#..', '..##.##.', '...##.##', '#...#..#', '#...#..#', '...##.##', '..##.##.', '..#..#..')),
+    'break_shield': ('plum', ('.###.##.', '##.#..##', '#...#.##', '#..#...#', '##..#..#', '.#...###', '..##..#.', '...#....')),
+    'break_armor': ('ember', ('##...###', '.##.#...', '####.###', '...##...', '###.####', '..##....', '.##.####', '##......')),
+    'iron_skin': ('slate', ('.##..##.', '###..###', '########', '#.####.#', '..#++#..', '..####..', '..####..', '..####..')),
+    'poise': ('earth', ('...##...', '..####..', '.##..##.', '..####..', '...##...', '.#.##.#.', '.######.', '########')),
+    'unbind': ('plum', ('.###....', '##.##...', '#...#..+', '.#.#..+.', '..+.#.#.', '.+.#...#', '...##.##', '....###.')),
+    'heal': ('jade', ('...##...', '...##...', '.######.', '.######.', '...##...', '...##...', '.++.....', '..++++..')),
+    'regeneration': ('jade', ('.....###', '....##.#', '.##.###.', '##.###..', '.####...', '...#.++.', '..##++..', '.##.....')),
 }
+# Paper, ink and accent. The glyph also identifies every form without colour.
+SEAL_PALETTES = {
+    'ember': ((244,200,124), (142,47,34), (218,103,42)),
+    'jade':  ((230,217,162), (32,95,76), (124,160,103)),
+    'slate': ((234,224,187), (50,78,110), (98,156,162)),
+    'plum':  ((238,204,160), (104,53,87), (176,100,114)),
+    'earth': ((236,199,132), (109,64,39), (182,113,43)),
+}
+RANK_CORD = [(146,68,49), (42,109,85), (155,103,21), (76,76,141), (98,43,69)]
+
+def rank_binding(d, rank):
+    d.rectangle((6, 3, 19, 6), fill=RANK_CORD[rank-1])
+    for notch in range(rank):
+        x = 7 + notch * 2
+        d.line((x, 4, x, 5), fill=(255,230,162))
 
 def icon(kind):
-    im=Raster();d=im
-    if kind=='spiritual_ink':
-        d.polygon([(8,7),(24,7),(27,23),(22,27),(8,27),(5,22)],fill=(106,76,51),outline=(169,128,71))
-        d.ellipse((8,6,24,14),fill=(50,48,40),outline=(186,141,78));d.ellipse((11,8,21,12),fill=(152,44,35))
-        d.line((25,5,20,21),fill=(96,136,126),width=2);return im
-    d.polygon([(8,2),(24,3),(25,28),(21,30),(7,28)],fill=(237,212,148),outline=(161,119,61))
-    d.line((10,4,22,5),fill=(255,237,188));d.line((9,26,22,27),fill=(198,154,88))
-    if kind=='talisman_paper': return im
-    red=(164,49,36); glow=(82,146,139)
-    d.rectangle((10,6,21,24),outline=red)
-    if kind.endswith('lightning'): d.line((18,7,13,13,19,13,12,23),fill=red,width=2)
-    elif kind.endswith('snare'):
-        d.rectangle((12,10,19,18),outline=red,width=2);d.line((16,7,16,23),fill=red,width=2);d.line((11,21,21,21),fill=red,width=2)
-    elif kind=='talisman_home':
-        d.line((12,12,16,8,20,12),fill=red)
-        d.line((12,13,12,21,20,21,20,13),fill=red)
-        d.line((15,21,15,15,17,15,17,21),fill=red)
-        d.line((12,23,20,23),fill=red)
-    elif kind=='talisman_recall':
-        d.polygon([(16,8),(20,12),(16,18),(12,12)],outline=red)
-        d.rectangle((15,11,17,13),fill=red)
-        d.line((20,18,20,22,12,22,12,19),fill=red)
-        d.line((11,20,12,19,14,20),fill=red)
-    elif kind.removeprefix('talisman_') in SIGILS:
-        for stroke in SIGILS[kind.removeprefix('talisman_')]:
-            d.line(stroke,fill=glow if kind in ('talisman_frost','talisman_heal','talisman_regeneration') else red)
-    else:
-        d.polygon([(16,8),(20,12),(19,19),(16,23),(12,19),(11,12)],outline=red);d.line((16,10,16,20),fill=red,width=2)
-    d.point((11,4),fill=glow);d.point((23,17),fill=glow);return im
+    d = Raster()
+    edge, shadow, light = (99,67,41), (156,112,64), (255,238,189)
+    if kind == 'spiritual_ink':
+        d.polygon([(5,15),(10,11),(22,11),(26,16),(26,25),(22,29),(8,28),(4,24)], fill=(52,72,64), outline=(35,45,42))
+        d.polygon([(6,18),(12,20),(12,26),(7,24)], fill=(82,112,97))
+        d.rectangle((14,20,23,23), fill=(208,180,117))
+        d.rectangle((16,20,19,23), fill=(156,53,38))
+        d.ellipse((5,10,25,19), fill=(75,42,35), outline=(185,146,86))
+        d.ellipse((9,12,21,16), fill=(164,57,39))
+        d.line((15,14,25,3), fill=(68,54,38), width=3)
+        d.line((17,12,26,3), fill=(211,167,95), width=2)
+        d.line((14,16,17,11), fill=(224,117,67), width=2)
+        return d
+    if kind == 'talisman_paper':
+        d.polygon([(3,8),(21,5),(26,25),(7,30)], fill=(200,166,101), outline=edge)
+        d.polygon([(7,3),(25,5),(24,27),(5,25)], fill=(230,202,139), outline=shadow)
+        d.polygon([(10,2),(23,3),(27,8),(24,25),(7,23)], fill=light, outline=edge)
+        d.polygon([(22,3),(27,8),(22,8)], fill=(211,171,99), outline=shadow)
+        d.line((10,20,18,21), fill=(228,201,144))
+        return d
+    palette, glyph = SEALS[kind.removeprefix('talisman_')]
+    paper, ink, accent = SEAL_PALETTES[palette]
+    d.polygon([(6,1),(22,1),(27,6),(27,28),(24,30),(5,29),(4,26),(4,4)], fill=shadow, outline=edge)
+    d.polygon([(6,2),(21,2),(25,6),(25,27),(23,28),(6,27)], fill=paper)
+    d.line((6,7,6,25), fill=light)
+    d.line((24,8,24,24), fill=shadow)
+    d.polygon([(21,2),(26,7),(21,7)], fill=light, outline=shadow)
+    rank_binding(d, 1)
+    for y, row in enumerate(glyph):
+        for x, mark in enumerate(row):
+            if mark != '.':
+                px, py = 7 + x*2, 8 + y*2
+                d.rectangle((px, py, px+1, py+1), fill=ink if mark == '#' else accent)
+    d.line((8,25,15,25), fill=accent)
+    d.rectangle((19,25,22,27), fill=(157,57,42))
+    d.point((21,26), fill=light)
+    return d
 
 def outputs():
     rule=read('rules.json');desk=read('desk.json');out={DATA/'talisman/rules.json':encoded({k:v for k,v in rule.items() if k!='names'})}
@@ -143,12 +172,16 @@ def outputs():
         out[ASSETS/f'models/item/{kind}.json']=encoded({'parent':'minecraft:item/generated','textures':{'layer0':f'yuanxian:item/{kind}'}})
     variant_names={}
     for index,(realm,label) in enumerate(rule['realms'].items()):
+        if index:
+            binding = Raster()
+            rank_binding(binding, index + 1)
+            out[ASSETS/f'textures/item/talisman_binding_{realm}.png'] = png(binding)
         for form in rule['battle']:
             base=f'talisman_{form}'
             variant=base if index==0 else f'{base}_{realm}'
             variant_names[variant]=f"{label}·{rule['names'][base]}"
             if index:
-                out[ASSETS/f'models/item/{variant}.json']=encoded({'parent':f'yuanxian:item/{base}'})
+                out[ASSETS/f'models/item/{variant}.json']=encoded({'parent':f'yuanxian:item/{base}', 'textures':{'layer1':f'yuanxian:item/talisman_binding_{realm}'}})
     for name,recipe in read('recipes.json').items(): out[DATA/f'recipe/{name}.json']=encoded(recipe)
     out[DATA/'loot_table/blocks/talisman_desk.json']=encoded({'type':'minecraft:block','pools':[]})
     from tools.talisman import array_assets
@@ -201,10 +234,11 @@ def preview():
     u.text((110,72),'朱纹渐成 · 持续注灵',font=font(11),fill=(41,61,51));u.text((110,86),'冻结资质 90 · 极品  24/40',font=font(10),fill=(101,117,93))
     u.rectangle((110,100,288,103),fill=(193,189,162));u.rectangle((110,100,217,103),fill=(151,79,63))
     u.rectangle((110,111,288,133),fill=(225,211,177),outline=(156,121,60));u.text((126,116),'持续注灵中 · 松开暂停',font=font(11),fill=(41,61,51))
-    u.text((110,135),'松开暂停，关闭后可继续绘制',font=font(10),fill=(101,117,93));u.text((110,144),'物品栏',font=font(9),fill=(101,117,93))
+    u.text((110,135),'松开暂停，关闭后可继续绘制',font=font(10),fill=(101,117,93));u.text((118,144),'物品栏',font=font(9),fill=(101,117,93))
+    u.rectangle((114,152,281,233),fill=(70,88,91),outline=(29,42,48))
     for row in range(4):
         for col in range(9):
-            x,y=70+col*18,156+row*18+(4 if row==3 else 0);u.rectangle((x-1,y-1,x+16,y+16),outline=(156,121,60))
+            x,y=118+col*18,156+row*18+(4 if row==3 else 0);u.rectangle((x-1,y-1,x+16,y+16),fill=(54,70,75),outline=(101,117,114))
     im.paste(ui.resize((600,476),Image.Resampling.NEAREST),(560,285))
     d.text((32,700),'小型木案 / 深铜包边 / 朱纸墨池 / 青金灵光',font=font(19),fill=(204,191,161))
     d.text((32,740),'离线资源与布局自查；游戏光照、手感、多人均未验证。',font=font(18),fill=(163,177,155))

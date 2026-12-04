@@ -7,18 +7,18 @@ import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Cell;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
 import com.example.yuanxian.client.alchemy.RecipeText;
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-public final class AlchemyArrayScreen extends AbstractContainerScreen<AlchemyArrayMenu> {
+public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu> {
     private static final int INK = 0xFF232C27, PANEL = 0xFF303D32, COPPER = 0xFF907650;
     private static final int PAPER = 0xFFE6D8B7, MUTED = 0xFFBAC4AF, GOLD = 0xFFD7B66F, ALERT = 0xFFE6A17D;
     private static final String[] LANES = {"甲", "乙"};
@@ -180,14 +180,14 @@ public final class AlchemyArrayScreen extends AbstractContainerScreen<AlchemyArr
         };
     }
 
-    @Override protected void renderBg(GuiGraphics g, float delta, int mouseX, int mouseY) {
+    @Override protected void renderStation(GuiGraphics g, float delta, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
         g.fill(x - 2, y - 2, x + imageWidth + 2, y + imageHeight + 2, COPPER);
         g.fill(x, y, x + imageWidth, y + imageHeight, INK);
         g.fill(x + 4, y + 21, x + 134, y + 157, PANEL);
         g.fill(x + 136, y + 21, x + imageWidth - 6, y + 158, PANEL);
         g.fill(x + 8, y + 19, x + imageWidth - 8, y + 20, COPPER);
-        for (var slot : menu.slots) if (slot.isActive()) {
+        for (var slot : stationSlots) if (slot.isActive()) {
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, COPPER);
             g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFF141F18);
         }

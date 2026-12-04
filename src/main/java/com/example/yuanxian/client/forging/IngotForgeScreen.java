@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.ForgingIngredients;
 import com.example.yuanxian.forging.IngotForgeMenu;
 import com.example.yuanxian.forging.IngotRecipes;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
@@ -19,7 +19,7 @@ import java.util.function.BooleanSupplier;
 
 import static com.example.yuanxian.forging.IngotForgeMenu.TEXT;
 
-public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMenu> {
+public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     private static final int INK = 0xff353b32;
     private static final int ROWS = 5;
     private final List<Button> rows = new ArrayList<>();
@@ -149,9 +149,9 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partial, int mouseX, int mouseY) {
+    protected void renderStation(GuiGraphics graphics, float partial, int mouseX, int mouseY) {
         StationPanel.paper(graphics, leftPos, topPos, imageWidth, imageHeight);
-        for (var slot : menu.slots) StationPanel.slot(graphics, leftPos + slot.x, topPos + slot.y);
+        for (var slot : stationSlots) StationPanel.slot(graphics, leftPos + slot.x, topPos + slot.y);
     }
 
     @Override
@@ -164,7 +164,7 @@ public final class IngotForgeScreen extends AbstractContainerScreen<IngotForgeMe
             renderRecipe(graphics, recipe);
         }
         int status = !menu.output().isEmpty() ? 1 : submitted && menu.status() > 1 ? menu.status() : 0;
-        graphics.drawString(font, Component.translatable(TEXT + "status." + status), 10, 148, INK, false);
+        graphics.drawString(font, Component.translatable(TEXT + "status." + status), 10, 146, INK, false);
     }
 
     private void renderRecipe(GuiGraphics graphics, IngotRecipes.Recipe recipe) {

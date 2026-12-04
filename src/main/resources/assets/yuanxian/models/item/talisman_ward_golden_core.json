@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/talisman_ward"
+  "parent": "yuanxian:item/talisman_ward",
+  "textures": {
+    "layer1": "yuanxian:item/talisman_binding_golden_core"
+  }
 }

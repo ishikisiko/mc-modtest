@@ -8,6 +8,25 @@ ROOT = Path(__file__).resolve().parents[2]
 JAVA = ROOT/'src/main/java/com/example/yuanxian'
 
 class TalismanAssetsTest(unittest.TestCase):
+    def test_seals_remain_distinct_in_slots_and_each_realm_uses_its_binding(self):
+        names = gen.read('rules.json')['names']
+        forms = [key for key in names if key.startswith('talisman_') and key not in ('talisman_desk', 'talisman_paper')]
+        silhouettes = set()
+        for form in forms:
+            image = gen.icon(form)
+            # Compare ink marks alone at inventory resolution so paper colour cannot mask a duplicate.
+            _, ink, accent = gen.SEAL_PALETTES[gen.SEALS[form.removeprefix('talisman_')][0]]
+            silhouettes.add(tuple(pixel[:3] in (ink, accent)
+                                  for row in image.rows[9:24:2] for pixel in row[8:23:2]))
+        self.assertEqual(len(forms), len(silhouettes))
+        rules = gen.read('rules.json')
+        for realm in list(rules['realms'])[1:]:
+            binding = f'talisman_binding_{realm}'
+            self.assertTrue((ROOT / gen.ASSETS / f'textures/item/{binding}.png').is_file())
+            for kind in rules['battle']:
+                model = json.loads((ROOT / gen.ASSETS / f'models/item/talisman_{kind}_{realm}.json').read_text())
+                self.assertEqual('yuanxian:item/' + binding, model['textures']['layer1'])
+
     def test_every_owned_output_matches_generator_and_recipes_have_real_inputs(self):
         for path, data in gen.outputs().items():
             with self.subTest(path=path): self.assertEqual(data, (ROOT/path).read_bytes())

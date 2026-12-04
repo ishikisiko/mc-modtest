@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/talisman_poise"
+  "parent": "yuanxian:item/talisman_poise",
+  "textures": {
+    "layer1": "yuanxian:item/talisman_binding_nascent_soul"
+  }
 }

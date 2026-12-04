@@ -1,11 +1,11 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.*;
@@ -15,7 +15,7 @@ import java.util.*;
 import java.util.function.BooleanSupplier;
 
 /** Physical anvil finishing and existing equipment training. Preparation, heating and assembly have dedicated stations. */
-public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
+public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
     private static final Style BOOK=Style.EMPTY;
     private static final int INK=0xFF273B35,MUTED=0xFF605B4B,CINNABAR=0xFF8C4031;
     private final List<InkButton> directions=new ArrayList<>();
@@ -36,17 +36,14 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         grind.setTooltip(Tooltip.create(Component.literal("回火后的器坯消耗燧石进行精磨，再送到组装台。")));
     }
     @Override protected void containerTick(){super.containerTick();update();}
-    @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
+    @Override protected void renderStation(GuiGraphics g,float partial,int mx,int my){
         int x=leftPos,y=topPos;StationPanel.paper(g,x,y,imageWidth,imageHeight);
         var state=com.example.yuanxian.block.ModBlocks.FORGING_ANVIL.get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT,menu.heat()>0);
         StationPanel.station(g,x+11,y+153,64,72,state,partial);
-        for(int[] p:new int[][]{{94,104},{188,104}})slot(g,x+p[0],y+p[1]);
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)slot(g,x+144+col*18,y+151+row*18);
-        for(int col=0;col<9;col++)slot(g,x+144+col*18,y+209);
+        for (var slot : stationSlots) StationPanel.slot(g, x + slot.x, y + slot.y);
         int heat=Math.min(menu.heat(),FoundryRules.get().heat().capacity());g.fill(x+12,y+66,x+304,y+71,0xFFB7A78B);g.fill(x+12,y+66,x+12+292*heat/FoundryRules.get().heat().capacity(),y+71,0xFFB06E3F);
     }
-    private static void slot(GuiGraphics g,int x,int y){StationPanel.slot(g,x,y);}
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         g.drawString(font,title,12,9,INK,false);g.drawString(font,"台面器物由右键放置，空手右键取回。",12,28,MUTED,false);
         var piece=menu.piece();String detail;
@@ -55,7 +52,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             case 2->"器坯已淬火，请送回加热窑进行回火。";case 3->"回火已完成，可以精磨。";default->"精磨已完成，请送到组装台装配。";};
         var lines=font.split(Component.literal(detail),292);for(int i=0;i<Math.min(2,lines.size());i++)g.drawString(font,lines.get(i),12,44+i*10,INK);
         g.drawString(font,"火候 "+menu.heat(),236,85,CINNABAR,false);
-        g.drawString(font,Component.translatable("workshop.yuanxian.status."+menu.status()),12,140,MUTED,false);
+        g.drawString(font,Component.translatable("workshop.yuanxian.status."+menu.status()),12,137,MUTED,false);
         if(!menu.input().isEmpty()){
             var craft=piece!=null?WorkshopRules.get().craft(piece.recipe()):WorkshopEquipment.craft(menu.input()).orElse(null);
             if(craft!=null){var record=FoundryEquipment.record(menu.input());g.drawString(font,"手工贡献",82,164,MUTED,false);g.drawString(font,WorkshopEquipment.amount(record.manualStrength(craft.forming_points())*100)+"%",82,178,INK,false);}

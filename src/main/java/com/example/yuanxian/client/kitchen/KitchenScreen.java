@@ -1,13 +1,13 @@
 package com.example.yuanxian.client.kitchen;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.kitchen.KitchenContent;
 import com.example.yuanxian.kitchen.KitchenMenu;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.kitchen.KitchenStoveBlockEntity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 import static com.example.yuanxian.kitchen.KitchenStoveBlockEntity.*;
 
-public final class KitchenScreen extends AbstractContainerScreen<KitchenMenu> {
+public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
     private static final int INK = 0xFF33281B;
     private static final int MUTED = 0xFF64533F;
     private Button cook;
@@ -61,11 +61,11 @@ public final class KitchenScreen extends AbstractContainerScreen<KitchenMenu> {
         renderTooltip(graphics, mouseX, mouseY);
     }
 
-    @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    @Override protected void renderStation(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF514332);
         graphics.fill(leftPos + 2, topPos + 2, leftPos + imageWidth - 2, topPos + imageHeight - 2, 0xFFECE0C1);
         graphics.fill(leftPos + 7, topPos + 44, leftPos + imageWidth - 7, topPos + 119, 0xFFDCCCAD);
-        for (var slot : menu.slots) {
+        for (var slot : stationSlots) {
             int x = leftPos + slot.x, y = topPos + slot.y;
             graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF917C5D);
             graphics.fill(x, y, x + 16, y + 16, 0xFFF1E6CC);

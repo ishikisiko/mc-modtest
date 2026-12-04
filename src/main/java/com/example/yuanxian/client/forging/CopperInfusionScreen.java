@@ -1,16 +1,16 @@
 package com.example.yuanxian.client.forging;
 
 import com.example.yuanxian.client.cultivation.ClientCultivationState;
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Inventory;
 
 /** The same private infusion batch, presented as a page in the workshop. */
-public final class CopperInfusionScreen extends AbstractContainerScreen<CopperInfusionMenu> {
+public final class CopperInfusionScreen extends WorkstationScreen<CopperInfusionMenu> {
     private static final String KEY="screen.yuanxian.infusion.";
     private static final Style BOOK=Style.EMPTY;
     private static final int INK=0xFF353B32;
@@ -25,13 +25,13 @@ public final class CopperInfusionScreen extends AbstractContainerScreen<CopperIn
         super.init();button(204,6,88,CopperInfusionMenu.BACK,"back");
         start=button(70,128,100,CopperInfusionMenu.START,"start");pause=button(178,128,100,CopperInfusionMenu.PAUSE,"pause");
     }
-    @Override protected void renderBg(GuiGraphics g,float delta,int mx,int my){
+    @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos;
         StationPanel.paper(g,x,y,imageWidth,imageHeight);
         var state=com.example.yuanxian.block.ModBlocks.FORGING_TABLE.get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT,menu.running());
         StationPanel.station(g,x+10,y+30,72,91,state,delta);
-        for(var slot:menu.slots)StationPanel.slot(g,x+slot.x,y+slot.y);
+        for(var slot:stationSlots)StationPanel.slot(g,x+slot.x,y+slot.y);
         int paid=Math.min(menu.paidQi(),InfusionRules.get().qiPerIngot());
         g.fill(x+101,y+82,x+281,y+85,0xFF928367);
         g.fill(x+101,y+82,x+101+180*paid/InfusionRules.get().qiPerIngot(),y+85,0xFFA65B3C);

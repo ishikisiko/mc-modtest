@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/talisman_break_shield"
+  "parent": "yuanxian:item/talisman_break_shield",
+  "textures": {
+    "layer1": "yuanxian:item/talisman_binding_spirit_transformation"
+  }
 }

@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.188.3
+
+- 重排拓符阵的工单、符式和原料槽，加入成符预览。重绘十六种符箓、素符纸和朱砂灵墨，五个境界使用不同的符头印记。
+- 炼丹、制符、炼器、附魔、灵膳和生产阵等制作界面使用独立的玩家背包底板。朱纹制符案的翻页按钮和境界选择与背包槽分开。
+
 ## 0.188.2
 
 - 精简 H 面板、城镇地图、拍卖以及炼丹、炼器、拓符和机关傀儡界面的重复文字。拓符阵只在补货路线缺少有效接收容器时提示接箱子或木桶。

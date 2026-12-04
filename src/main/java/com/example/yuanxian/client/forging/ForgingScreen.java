@@ -1,11 +1,11 @@
 package com.example.yuanxian.client.forging;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -17,7 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import java.util.*;
 
-public final class ForgingScreen extends AbstractContainerScreen<ForgingMenu> {
+public final class ForgingScreen extends WorkstationScreen<ForgingMenu> {
     private static final String KEY="screen.yuanxian.forging.";
     private final List<Button> recipes=new ArrayList<>(),traits=new ArrayList<>();
     private Button forge,repair;
@@ -68,12 +68,12 @@ public final class ForgingScreen extends AbstractContainerScreen<ForgingMenu> {
         }
         forge.active=menu.canForge();repair.active=menu.canRepair();
     }
-    @Override protected void renderBg(GuiGraphics g,float delta,int mx,int my){
+    @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos;
         g.fill(x-2,y-2,x+imageWidth+2,y+imageHeight+2,0xFF786346);
         g.fill(x,y,x+imageWidth,y+imageHeight,0xFF252823);
         g.fill(x+108,y+24,x+296,y+124,0xFF343A31);
-        for(var s:menu.slots){g.fill(x+s.x-1,y+s.y-1,x+s.x+17,y+s.y+17,0xFF8B826C);g.fill(x+s.x,y+s.y,x+s.x+16,y+s.y+16,0xFF171D18);}
+        for(var s:stationSlots){g.fill(x+s.x-1,y+s.y-1,x+s.x+17,y+s.y+17,0xFF8B826C);g.fill(x+s.x,y+s.y,x+s.x+16,y+s.y+16,0xFF171D18);}
         int i=0;
         for(var e:ForgingRules.get().costs(menu.recipe(),menu.trait()).entrySet()){
             var inventory=com.example.yuanxian.spiritstone.SpiritStoneSources.open(minecraft.player).copies();

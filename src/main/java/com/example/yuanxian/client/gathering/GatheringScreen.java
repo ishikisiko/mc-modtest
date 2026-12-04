@@ -1,14 +1,14 @@
 package com.example.yuanxian.client.gathering;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.gathering.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public final class GatheringScreen extends AbstractContainerScreen<GatheringMenu> {
+public final class GatheringScreen extends WorkstationScreen<GatheringMenu> {
     private static final int PAPER=0xFFE5DECB, INK=0xFF283D33, GREEN=0xFF60816C, EDGE=0xFF978660;
     private Button start, stop, layers;
     private int layer=1;
@@ -41,7 +41,7 @@ public final class GatheringScreen extends AbstractContainerScreen<GatheringMenu
             layers.setTooltip(Tooltip.create(list));
         }
     }
-    @Override protected void renderBg(GuiGraphics g,float delta,int mouseX,int mouseY) {
+    @Override protected void renderStation(GuiGraphics g,float delta,int mouseX,int mouseY) {
         int x=leftPos,y=topPos;
         g.fill(x-2,y-2,x+imageWidth+2,y+imageHeight+2,EDGE);
         g.fill(x,y,x+imageWidth,y+imageHeight,PAPER);
@@ -59,7 +59,7 @@ public final class GatheringScreen extends AbstractContainerScreen<GatheringMenu
             g.fill(px,pz,px+cell-2,pz+cell-2,color);
             if(menu.value(4)!=0&&menu.value(5)==dx&&menu.value(7)==dz&&(menu.value(6)==layer||menu.value(6)==0)) g.renderOutline(px-1,pz-1,cell,cell,0xFFB14E38);
         }
-        for(var slot:menu.slots){
+        for(var slot:stationSlots){
             g.fill(x+slot.x-1,y+slot.y-1,x+slot.x+17,y+slot.y+17,EDGE);
             g.fill(x+slot.x,y+slot.y,x+slot.x+16,y+slot.y+16,0xFFBFC7B6);
         }

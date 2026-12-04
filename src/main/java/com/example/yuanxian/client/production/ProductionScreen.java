@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.production;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.gathering.GatheringRules;
 import com.example.yuanxian.gathering.GatheringTier;
 import com.example.yuanxian.production.ProductionKind;
@@ -7,14 +8,13 @@ import com.example.yuanxian.production.ProductionMenu;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public final class ProductionScreen extends AbstractContainerScreen<ProductionMenu> {
+public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
     private static final int PAPER = 0xFFE5DECB, INK = 0xFF263B34, EDGE = 0xFF9D8A65, FILLED = 0xFF537D68, WARN = 0xFF994631;
     private Button toggle, mode, layerButton, targetDown, targetUp, reserveDown, reserveUp, mediumDown, mediumUp;
     private int layer = 1;
@@ -78,12 +78,12 @@ public final class ProductionScreen extends AbstractContainerScreen<ProductionMe
 
     private Component stone(int grade) { return BuiltInRegistries.ITEM.get(menu.stoneId(grade)).getDescription(); }
 
-    @Override protected void renderBg(GuiGraphics g, float delta, int mouseX, int mouseY) {
+    @Override protected void renderStation(GuiGraphics g, float delta, int mouseX, int mouseY) {
         g.fill(leftPos - 2, topPos - 2, leftPos + imageWidth + 2, topPos + imageHeight + 2, EDGE);
         g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PAPER);
         g.fill(leftPos + 8, topPos + 20, leftPos + imageWidth - 8, topPos + 21, EDGE);
         g.fill(leftPos + 8, topPos + 26, leftPos + 107, topPos + 146, 0xFFD0D5C3);
-        for (var slot : menu.slots) if (slot.isActive()) {
+        for (var slot : stationSlots) if (slot.isActive()) {
             int x = leftPos + slot.x, y = topPos + slot.y;
             g.fill(x - 1, y - 1, x + 17, y + 17, EDGE);
             g.fill(x, y, x + 16, y + 16, 0xFFBCC6B4);

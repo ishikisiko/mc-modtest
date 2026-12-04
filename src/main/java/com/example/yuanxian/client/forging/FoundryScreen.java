@@ -1,10 +1,10 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
 import com.example.yuanxian.item.ModDataComponents;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +15,7 @@ import java.util.stream.IntStream;
 import org.lwjgl.glfw.GLFW;
 
 /** Paper/bronze panels show actual requirements and preview the same server-owned assembly plan. */
-public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
+public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
     private static final int INK=0xFF353B32,PAPER=0xFFE1D6B9,GOLD=0xFF9B7B49,JADE=0xFF397C6F,MUTED=0xFF766B55;
     private Button first,second,cancel,stone,bag,ingots;
     private Button previous,next;
@@ -125,7 +125,7 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
             return search.keyPressed(key,scan,modifiers);
         return super.keyPressed(key,scan,modifiers);
     }
-    @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my){
+    @Override protected void renderStation(GuiGraphics g,float partial,int mx,int my){
         int x=leftPos,y=topPos;StationPanel.paper(g,x,y,imageWidth,imageHeight);
         var state=switch(menu.kind()) {
             case PREPARATION->com.example.yuanxian.block.ModBlocks.FORGING_TABLE.get().defaultBlockState();
@@ -133,9 +133,7 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
             case ASSEMBLY->com.example.yuanxian.block.ModBlocks.ASSEMBLY_TABLE.get().defaultBlockState();
         };
         StationPanel.station(g,x+10,y+153,48,72,state,partial);
-        for(int[] p:new int[][]{{32,92},{96,92},{202,92},{258,92}})slot(g,x+p[0],y+p[1]);
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)slot(g,x+69+col*18,y+151+row*18);
-        for(int col=0;col<9;col++)slot(g,x+69+col*18,y+209);
+        for (var slot : stationSlots) StationPanel.slot(g, x + slot.x, y + slot.y);
         if(menu.kind()==FoundryMenu.Kind.KILN){
             g.fill(x+32,y+61,x+278,y+69,0xFFB4A58C);
             g.fill(x+32,y+61,x+32+246*Math.min(menu.heat(),FoundryRules.get().heat().capacity())/FoundryRules.get().heat().capacity(),y+69,0xFFB66F3F);
@@ -146,7 +144,6 @@ public final class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
             var plan=AssemblyPlan.prepare(menu.input(),menu.material(),1);if(plan.valid())g.renderItem(plan.result(),x+202,y+92);
         }
     }
-    private static void slot(GuiGraphics g,int x,int y){StationPanel.slot(g,x,y);}
     private static String assemblyStatus(int status){return switch(status){case 1->"放入精磨器坯，或需要换柄的成品。";case 2->"器坯尚未完成精磨。";case 3->"放入柄材，护甲和拳套装配使用皮革。";case 4->"当前已经使用这种柄材。";case 5->"先取走成品和返还物。";case 6->"正在组装。";case 7->"装配状态异常，请取消并取回原件。";case 8->"组装完成。";case 9->"玄铁飞剑使用普通木柄。";default->"放入器坯与柄材，确认预览后组装。";};}
     private String status(){return switch(menu.kind()){
         case ASSEMBLY->assemblyStatus(menu.status());

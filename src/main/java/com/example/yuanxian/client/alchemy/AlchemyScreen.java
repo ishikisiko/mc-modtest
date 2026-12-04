@@ -2,10 +2,10 @@ package com.example.yuanxian.client.alchemy;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.alchemy.*;
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Per-viewer learned recipes and server-owned transfers, carried by vanilla menu button intents. */
-public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
+public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
     private static final String KEY = "screen.yuanxian.alchemy.";
     private Button startButton, previousPage, nextPage;
     private int page;
@@ -66,12 +66,12 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
             button.setMessage(Component.literal(menu.selectedRecipe() == i ? "• " : "").append(pillName(i)));
         }
     }
-    @Override protected void renderBg(GuiGraphics graphics, float delta, int mouseX, int mouseY) {
+    @Override protected void renderStation(GuiGraphics graphics, float delta, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
         graphics.fill(x - 2, y - 2, x + imageWidth + 2, y + imageHeight + 2, 0xFF786346);
         graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFF252823);
         graphics.fill(x + 106, y + 24, x + imageWidth - 8, y + 122, 0xFF343A31);
-        for (var slot : menu.slots) if (slot.isActive()) {
+        for (var slot : stationSlots) if (slot.isActive()) {
             graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF8B826C);
             graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFF171D18);
         }

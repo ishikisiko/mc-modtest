@@ -1,12 +1,12 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.ForgingIngredients;
 import com.example.yuanxian.storagebag.StorageBagForgeMenu;
 import com.example.yuanxian.storagebag.StorageBagRules.Kind;
 import com.example.yuanxian.storagebag.StorageBagRules.Station;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -16,7 +16,7 @@ import java.util.Map;
 
 import static com.example.yuanxian.client.forging.StorageBagScreen.TEXT;
 
-public final class StorageBagForgeScreen extends AbstractContainerScreen<StorageBagForgeMenu> {
+public final class StorageBagForgeScreen extends WorkstationScreen<StorageBagForgeMenu> {
     private static final int INK = 0xff353b32;
     private final List<Button> kinds = new ArrayList<>();
     private Button start;
@@ -63,9 +63,9 @@ public final class StorageBagForgeScreen extends AbstractContainerScreen<Storage
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
+    protected void renderStation(GuiGraphics g, float partial, int mouseX, int mouseY) {
         StationPanel.paper(g, leftPos, topPos, imageWidth, imageHeight);
-        for (var slot : menu.slots) StationPanel.slot(g, leftPos + slot.x, topPos + slot.y);
+        for (var slot : stationSlots) StationPanel.slot(g, leftPos + slot.x, topPos + slot.y);
     }
 
     @Override

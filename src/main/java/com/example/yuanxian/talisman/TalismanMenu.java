@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 public final class TalismanMenu extends AbstractContainerMenu {
     public static final int SELECT_RECIPE = 16;
     public static final int WIDTH = 300, HEIGHT = 238;
+    public static final int INVENTORY_X = 118;
     private final Container container;
     private final ContainerData data;
     public TalismanMenu(int id, Inventory inv) { this(id, inv, new SimpleContainer(3), new SimpleContainerData(7)); }
@@ -23,8 +24,8 @@ public final class TalismanMenu extends AbstractContainerMenu {
                 public boolean mayPickup(Player p) { return index == 2 || !active(); }
             });
         }
-        for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inv, 9 + row * 9 + col, 70 + col * 18, 156 + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, 70 + col * 18, 214));
+        for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inv, 9 + row * 9 + col, INVENTORY_X + col * 18, 156 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, INVENTORY_X + col * 18, 214));
         addDataSlots(d);
     }
     private boolean accepts(int i, ItemStack s) { return i == 0 && s.is(TalismanContent.PAPER.get()) || i == 1 && s.is(TalismanContent.INK.get()); }

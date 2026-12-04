@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.enchanting;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import static com.example.yuanxian.enchanting.EnchantingMenu.*;
 import static com.example.yuanxian.enchanting.EnchantingRules.RULES;
 
@@ -14,11 +15,10 @@ import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public final class EnchantingScreen extends AbstractContainerScreen<EnchantingMenu> {
+public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
     private static final int INK = 0xff273b35;
     private static final int MUTED = 0xff605b4b;
     private static final int PAPER = 0xffe5dbc1;
@@ -191,7 +191,7 @@ public final class EnchantingScreen extends AbstractContainerScreen<EnchantingMe
         }
     }
 
-    @Override protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
+    @Override protected void renderStation(GuiGraphics g, float partial, int mx, int my) {
         int x = leftPos, y = topPos;
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xff273734);
         g.renderOutline(x + 2, y + 2, imageWidth - 4, imageHeight - 4, GOLD);
@@ -199,7 +199,7 @@ public final class EnchantingScreen extends AbstractContainerScreen<EnchantingMe
         g.fill(x + 10, y + 25, x + 294, y + 26, GOLD);
         g.fill(x + 10, y + 31, x + 123, y + 95, 0xff233634);
         g.renderOutline(x + 10, y + 31, 113, 64, 0xff798b72);
-        for (var slot : menu.slots) {
+        for (var slot : stationSlots) {
             if (slot.index < 5 && !visibleSlot(slot.index)) continue;
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xff9e8d69);
             g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xffc5baa1);
@@ -262,7 +262,7 @@ public final class EnchantingScreen extends AbstractContainerScreen<EnchantingMe
         print(g, info, 293 - font.width(info), 11, MUTED);
         String status = menu.status();
         if (layout == Mode.SEAL) status = font.plainSubstrByWidth(status, 132);
-        print(g, status, 10, layout == Mode.SEAL ? 150 : 144, MUTED);
+        print(g, status, 10, layout == Mode.SEAL ? 146 : 144, MUTED);
         print(g, "行囊", 10, 164, MUTED);
         print(g, layout == Mode.STONE ? "阵材" : "器物", 24, 100, MUTED);
         if (layout != Mode.STONE) {
@@ -273,7 +273,7 @@ public final class EnchantingScreen extends AbstractContainerScreen<EnchantingMe
             var curse = menu.negative();
             String warning = curse == null ? "下次负面概率 " + menu.risk() + "%"
                     : "本轮附带 " + curse.value().description().getString();
-            print(g, warning, 294 - font.width(warning), 150, curse == null ? MUTED : 0xff8a3b49);
+            print(g, warning, 294 - font.width(warning), 146, curse == null ? MUTED : 0xff8a3b49);
         } else if (layout == Mode.LIBRARY) {
             print(g, "玉简", 102, 100, MUTED);
             print(g, "出书", 78, 138, MUTED);

@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.forging.array;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
 import com.example.yuanxian.forging.array.*;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
@@ -8,12 +9,11 @@ import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /** Compact Chinese blueprint and manual infusion screen. Structure and costs are never invented by the UI. */
-public final class ForgingArrayScreen extends AbstractContainerScreen<ForgingArrayMenu> {
+public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu> {
     private static final int PAPER=0xFFE0D6BB,INK=0xFF343C35,GOLD=0xFF82643B,JADE=0xFF347F74,MUTED=0xFF716E60;
     private static final String[] ROLE_NAMES={"留空","阵枢","阵基","鼎壁","炉心","阵柱","导火角座","凝火匣","镇星柱","悬衡梁"};
     private static final String[] SYMBOLS={"·","枢","基","壁","火","柱","座","匣","镇","梁"};
@@ -104,17 +104,19 @@ public final class ForgingArrayScreen extends AbstractContainerScreen<ForgingArr
         }
     }
     @Override protected void containerTick(){super.containerTick();updateButtons();}
-    @Override protected void renderBg(GuiGraphics g,float partial,int mouseX,int mouseY){
+    @Override protected void renderStation(GuiGraphics g,float partial,int mouseX,int mouseY){
         int x=leftPos,y=topPos;
         g.fill(x,y,x+imageWidth,y+imageHeight,INK);g.fill(x+2,y+2,x+imageWidth-2,y+imageHeight-2,PAPER);
         g.fill(x+8,y+21,x+308,y+22,GOLD);g.fill(x+137,y+27,x+138,y+239,0xFFB3A78B);
         g.fill(x+144,y+28,x+307,y+90,0xFFCFCCB8);
-        for(int[] slot:new int[][]{{150,42},{268,42},{177,74},{236,74}}){g.fill(x+slot[0]-1,y+slot[1]-1,x+slot[0]+17,y+slot[1]+17,INK);g.fill(x+slot[0],y+slot[1],x+slot[0]+16,y+slot[1]+16,0xFFBEBCA8);}
+        for (var slot : stationSlots) {
+            int sx = x + slot.x, sy = y + slot.y;
+            g.fill(sx - 1, sy - 1, sx + 17, sy + 17, INK);
+            g.fill(sx, sy, sx + 16, sy + 16, 0xFFBEBCA8);
+        }
         g.fill(x+177,y+47,x+256,y+53,0xFF9A9A87);
         int width=menu.duration()>0?Math.min(79,79*menu.progress()/menu.duration()):0;
         g.fill(x+177,y+47,x+177+width,y+53,menu.active()?JADE:GOLD);
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)slot(g,x+144+col*18,y+166+row*18);
-        for(int col=0;col<9;col++)slot(g,x+144+col*18,y+224);
         var layout=blueprint();
         int size=tileSize(layout)-1;
         for(int i=0;i<layout.cells().size();i++){
@@ -130,7 +132,6 @@ public final class ForgingArrayScreen extends AbstractContainerScreen<ForgingArr
             g.drawCenteredString(font,SYMBOLS[cell.role().ordinal()],xx+size/2,yy+Math.max(0,(size-8)/2),0xFFF4EDDB);
         }
     }
-    private static void slot(GuiGraphics g,int x,int y){g.fill(x-1,y-1,x+17,y+17,0xFF99937F);g.fill(x,y,x+16,y+16,0xFFC6C1A9);}
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         g.drawString(font,title,10,8,INK,false);
         g.drawString(font,"火种成熟度 "+menu.maturity(),110,8,MUTED,false);

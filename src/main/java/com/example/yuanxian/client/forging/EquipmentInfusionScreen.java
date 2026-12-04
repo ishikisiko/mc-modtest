@@ -1,9 +1,9 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Dedicated ding page: only compatible affinities, with full-height paging controls. */
-public final class EquipmentInfusionScreen extends AbstractContainerScreen<EquipmentInfusionMenu> {
+public final class EquipmentInfusionScreen extends WorkstationScreen<EquipmentInfusionMenu> {
     private static final Style BOOK=Style.EMPTY;
     private static final int INK=0xFF353B32,MUTED=0xFF756A52,RED=0xFF8C4031,PER_PAGE=6;
     private final List<WorkshopScreen.InkButton> traits=new ArrayList<>();
@@ -57,13 +57,13 @@ public final class EquipmentInfusionScreen extends AbstractContainerScreen<Equip
         if(!menu.input().isEmpty())menu.costs(WorkshopMenu.INFUSE).forEach((key,n)->hint.append("\n").append(ForgingIngredients.description(key)).append(" ×"+n));
         infuse.setTooltip(Tooltip.create(hint));
     }
-    @Override protected void renderBg(GuiGraphics g,float delta,int mx,int my){
+    @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos;
         StationPanel.paper(g,x,y,imageWidth,imageHeight);
         var state=com.example.yuanxian.block.ModBlocks.FORGING_TABLE.get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT,menu.busy());
         StationPanel.station(g,x+11,y+43,122,38,state,delta);
-        for(var slot:menu.slots)StationPanel.slot(g,x+slot.x,y+slot.y);
+        for(var slot:stationSlots)StationPanel.slot(g,x+slot.x,y+slot.y);
         if(menu.busy()){int w=(int)(124*(1-menu.remaining()/(double)menu.duration(menu.action())));g.fill(x+10,y+143,x+10+w,y+145,RED);}
     }
     private void line(GuiGraphics g,Component text,int x,int y,int width,int color){

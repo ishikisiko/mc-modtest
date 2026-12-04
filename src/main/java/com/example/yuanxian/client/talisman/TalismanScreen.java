@@ -2,15 +2,13 @@ package com.example.yuanxian.client.talisman;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
+import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.talisman.*;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -20,7 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import org.lwjgl.glfw.GLFW;
 
 /** 按住仅发送短租期心跳；纸面朱线完全按服务器脉冲绘制。 */
-public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> {
+public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
     public static final int HOLD_X = 110, HOLD_Y = 111, HOLD_W = 178, HOLD_H = 22;
     private static final int PAGE_SIZE = 5;
     private final List<InkButton> recipes = new ArrayList<>();
@@ -32,7 +30,7 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
     private InkButton previousPage, nextPage;
     public TalismanScreen(TalismanMenu m, Inventory i, Component t) {
         super(m, i, t); imageWidth = TalismanMenu.WIDTH; imageHeight = TalismanMenu.HEIGHT;
-        inventoryLabelX = 110; inventoryLabelY = 144;
+        inventoryLabelX = TalismanMenu.INVENTORY_X; inventoryLabelY = 144;
     }
     private void send(int id) {
         if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
@@ -99,27 +97,30 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
         ItemStack output = menu.getSlot(2).getItem();
         return !menu.active() && !output.isEmpty() && output.getItem() instanceof TalismanItem ? output : ItemStack.EMPTY;
     }
-    @Override protected void renderBg(GuiGraphics g, float delta, int mx, int my) {
+    @Override protected void renderStation(GuiGraphics g, float delta, int mx, int my) {
         int x = leftPos, y = topPos;
         g.fill(x - 3, y - 3, x + imageWidth + 3, y + imageHeight + 3, 0xFF433A30);
         CultivationInkTheme.paper(g, x, y, imageWidth, imageHeight);
         g.fill(x + 103, y + 24, x + 292, y + 105, 0x189C793C);
-        for (var slot : menu.slots) {
+        for (var slot : stationSlots) {
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF9C793C);
             g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFFDBD2B6);
         }
         int paperX = x + 194, paperY = y + 29;
         g.fill(paperX, paperY, paperX + 45, paperY + 39, 0xFFF6E5B7);
         ItemStack completed = completedOutput();
-        ResourceLocation icon;
-        if (!completed.isEmpty()) {
-            ResourceLocation item = BuiltInRegistries.ITEM.getKey(completed.getItem());
-            icon = ResourceLocation.fromNamespaceAndPath(item.getNamespace(), "textures/item/" + item.getPath() + ".png");
-        } else icon = ResourceLocation.parse("yuanxian:textures/item/talisman_" + TalismanContent.VARIANTS.get(menu.selected()).form().id() + ".png");
         double fraction = !completed.isEmpty() ? 1 : menu.required() <= 0 ? 0 : (double) menu.progress() / menu.required();
-        int height = (int) (32 * fraction);
-        if (height > 0) g.blit(icon, paperX + 7, paperY + 3, 0, 0, 32, height, 32, 32);
-        else g.renderOutline(paperX + 10, paperY + 4, 25, 30, 0x35A94635);
+        int height = Math.clamp((int) (32 * fraction), 0, 32);
+        if (height > 0) {
+            var item = completed.isEmpty() ? TalismanContent.result(menu.selected(), Math.clamp(menu.quality(), 1, 4)) : completed;
+            g.enableScissor(paperX + 7, paperY + 3, paperX + 39, paperY + 3 + height);
+            g.pose().pushPose();
+            g.pose().translate(paperX + 7, paperY + 3, 0);
+            g.pose().scale(2.0f, 2.0f, 1.0f);
+            g.renderFakeItem(item, 0, 0);
+            g.pose().popPose();
+            g.disableScissor();
+        } else g.renderOutline(paperX + 10, paperY + 4, 25, 30, 0x35A94635);
         CultivationInkTheme.bar(g, x + 110, y + 100, 178, fraction, CultivationInkTheme.RED);
     }
     @Override protected void renderLabels(GuiGraphics g, int mx, int my) {

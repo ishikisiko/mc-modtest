@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/talisman_repel"
+  "parent": "yuanxian:item/talisman_repel",
+  "textures": {
+    "layer1": "yuanxian:item/talisman_binding_spirit_transformation"
+  }
 }

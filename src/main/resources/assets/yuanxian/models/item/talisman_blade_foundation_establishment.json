@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/talisman_blade"
+  "parent": "yuanxian:item/talisman_blade",
+  "textures": {
+    "layer1": "yuanxian:item/talisman_binding_foundation_establishment"
+  }
 }

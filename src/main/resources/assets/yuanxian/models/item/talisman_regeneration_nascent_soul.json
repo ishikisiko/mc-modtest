@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/talisman_regeneration"
+  "parent": "yuanxian:item/talisman_regeneration",
+  "textures": {
+    "layer1": "yuanxian:item/talisman_binding_nascent_soul"
+  }
 }

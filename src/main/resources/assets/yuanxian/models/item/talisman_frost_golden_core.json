@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/talisman_frost"
+  "parent": "yuanxian:item/talisman_frost",
+  "textures": {
+    "layer1": "yuanxian:item/talisman_binding_golden_core"
+  }
 }
