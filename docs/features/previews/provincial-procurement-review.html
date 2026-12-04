@@ -45,6 +45,7 @@
   .timebar i { display: block; height: 100%; background: #4c856d; }
   .actions { display: flex; gap: 3px; justify-content: end; white-space: nowrap; }
   .retail-loss { color: var(--amber); }
+  .retail-gain { color: var(--green); }
   .small { font-size: 12px; color: var(--muted); }
   .status { min-height: 20px; margin-top: 6px; }
   .price-table { margin-top: 6px; }
@@ -52,6 +53,7 @@
   .delta { display: flex; align-items: center; gap: 5px; }
   .delta span { min-width: 2em; }
   .delta i { display: block; width: calc(var(--delta) * 4px); height: 5px; border-radius: 2px; background: #b06a3b; }
+  .retail-gain i { background: #4c856d; }
   .pick { color: var(--green); font-weight: 700; }
   .rule { margin-top: 8px; }
   .rule h3 { font-size: 14px; margin-bottom: 2px; }
@@ -59,13 +61,15 @@
   .guide b { color: var(--green); }
   .levels td:first-child { white-space: nowrap; }
   .levels tr:last-child > * { border-bottom: 0; }
+  .quota-table { margin-top: 4px; }
+  .quota-table th[scope="row"] { line-height: 1.25; }
+  .quota-table .detail { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .quota-note { margin-top: 6px; }
   .handbook { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
   .handbook .panel { margin-top: 0; }
   .handbook h2, .checks h2 { font-size: 15px; margin-bottom: 4px; }
   .handbook p + p { margin-top: 4px; }
   .checks { display: grid; grid-template-columns: max-content 1fr 1fr; gap: 12px; margin-top: 9px; align-items: baseline; }
-  .key { color: var(--green); font-weight: 730; }
-  .nowrap { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -79,7 +83,7 @@
     <div>
       <section class="panel" aria-labelledby="board-title">
         <div class="row">
-          <h2 id="board-title">东荒订单板 <span class="tag">批量为演示值</span></h2>
+          <h2 id="board-title">东荒订单板 <span class="tag">按建议批量试算</span></h2>
           <div class="controls">
             <b id="day">第 1 日</b>
             <button type="button" id="advance">推进一日</button>
@@ -94,24 +98,22 @@
         <p class="small">「交货」模拟整批成交。关注只记在本人的列表里。第 3 日到期表示只在第 1、2 日可交。</p>
       </section>
 
-      <section class="panel" aria-labelledby="slots-title">
-        <div class="row"><h2 id="slots-title">各州同时挂牌目标</h2><span class="tag">分档及区间为建议值</span></div>
-        <table class="levels">
-          <thead><tr><th scope="col">州城</th><th scope="col">州阶</th><th scope="col">材料单</th><th scope="col">丹药单</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">东荒</th><td>8</td><td>1</td><td>2–3</td></tr>
-            <tr><th scope="row">灵岳、北原</th><td>9–10</td><td>1–2</td><td>2–3</td></tr>
-            <tr><th scope="row">东海、西漠、南疆、魔域、中州</th><td>12–20</td><td>2</td><td>3–4</td></tr>
-          </tbody>
+      <section class="panel" aria-labelledby="quota-title">
+        <div class="row"><h2 id="quota-title">丹药限购和单批数量</h2><span class="tag">有零售库存时适用</span></div>
+        <table class="quota-table">
+          <thead><tr><th scope="col">种类</th><th scope="col">每人限购</th><th scope="col">每单收</th><th scope="col">有效期</th><th scope="col">期内最多现买</th><th scope="col">至少另备</th></tr></thead>
+          <tbody id="quota-rows"></tbody>
         </table>
-        <p class="small">每个命簿日换日时抽取当日目标，只补空位。有效旧单继续保留，完成后等下次换日再补。缺少可收品种或仓位时可以少挂。</p>
+        <p class="quota-note small">每个丹种及丹阶独立计算，同种同阶的所有品质和州城共用个人额度。常用丹按命簿换日刷新，其余看最近指定天数的已购量。成功购买才占额度，存档保留已购记录。</p>
+        <p class="quota-note small">期内最多现买按货架一直有货、挂牌时满额度估算，实际还要看库存与购买条件。「另备」可以来自已有存货、自炼或玩家交易。订单期限从挂牌算，零售限购按自己的时钟计算。</p>
+        <p class="quota-note small">开脉丹对应炼气的两次冲关，零售留两颗额度。下品筑基丹成功率为 40%，同样保留两次购买机会。</p>
       </section>
 
       <div class="handbook">
         <section class="panel">
           <h2>候选池按州配置</h2>
           <p>每个州按客群境界配置常用丹，也可收为进入下一境界准备的突破丹。例如东荒可列一阶回复丹、开脉丹及筑基丹。材料从当地生产和常用丹方筛选，药材与果实共用材料位。</p>
-          <p>城、日期和配置决定同一张订单板。按商品与丹阶去重，同种丹的多个品质共用一个品种位。</p>
+          <p>城、日期和配置决定同一张订单板。按商品与丹阶去重，同种丹的多个品质共用一个品种位。候选充足时优先给常用回复丹留两席，有效 5 日的较难丹药同城最多挂一单。</p>
         </section>
         <section class="panel">
           <h2>接取、交货与补位</h2>
@@ -124,8 +126,8 @@
     <div>
       <section class="panel" aria-labelledby="prices-title">
         <div class="row">
-          <h2 id="prices-title">玩家零售加价试算</h2>
-          <div class="controls" id="markup" role="group" aria-label="零售在订单收货价上的加价">
+          <h2 id="prices-title">丹药零售加价试算</h2>
+          <div class="controls" id="markup" role="group" aria-label="丹药零售在订单收货价上的加价">
             <button type="button" data-percent="10" aria-pressed="true">+10%</button>
             <button type="button" data-percent="15" aria-pressed="false">+15%</button>
             <button type="button" data-percent="20" aria-pressed="false">+20%</button>
@@ -135,52 +137,57 @@
           <thead><tr><th scope="col">商品</th><th scope="col">现行零售</th><th scope="col">订单收货</th><th scope="col">新零售</th><th scope="col">现买现交差额</th></tr></thead>
           <tbody id="price-rows"></tbody>
         </table>
-        <p class="small">价格以每份材料或每颗下品丹计，单位为下品灵石。切换加价可查看新零售和差额，订单货款固定。</p>
-        <p class="guide"><b>建议在订单收货价上加 10%，零售向上取整。</b> 养元丹收 15、卖 17，已有 2 枚差额。筑基丹加 20% 会从 106 涨到 116，首版加 10% 对零售支出更温和。</p>
+        <p class="small">价格以每份材料或每颗下品丹计，单位为下品灵石。切换加价可查看丹药的零售和差额，材料零售沿用现行价。</p>
+        <p class="guide"><b>丹药建议在订单收货价上加 10%，向上取整。</b> 养元丹订单一颗给 15 枚，玩家从药铺买一颗付 17 枚。</p>
         <div class="rule">
-          <h3>基础药材会涨多少</h3>
-          <p>聚灵叶从现行 2 涨到 4，三档取整后都一样。用药铺材料炼一炉回灵丹，药材加炉火从 5 枚涨到 9 枚。常购药材最容易感到这次涨价。</p>
+          <h3>材料价与批量</h3>
+          <p>基础材料单建议每批 8 份，挂 2 个游戏日。聚灵叶零售每份 2 枚，保留订单按基准 ×1.5 则收 3 枚。用柜台材料交满一单可赚 8 枚，受当期材料单数量和仓位限制。</p>
         </div>
         <div class="rule">
           <h3>基准价与取整</h3>
-          <p>以现行零售价录入独立基准价。订单按基准 ×1.5，整单向下取整。新零售按基准 ×1.5 ×1.10，单件向上取整。每个品质沿用自己的基准。纳入订单池的商品在有无挂单时都按配置零售，避免先按旧价囤货等单。</p>
-          <p>开脉丹、凝元果等缺现成报价，配置基准价和收货仓后再加入候选。</p>
+          <p>以现行零售价录入独立基准价。订单按基准 ×1.5，整单向下取整。丹药零售按订单价加成，单颗向上取整。每个品质使用自己的基准，平时与挂单期同价。开脉丹、战备丹、凝元果等缺现成报价，配置基准和收货仓后再挂牌。</p>
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="timing-title">
-        <div class="row"><h2 id="timing-title">难度与有效期</h2><span class="tag">从挂牌开始</span></div>
+      <section class="panel" aria-labelledby="slots-title">
+        <div class="row"><h2 id="slots-title">各州同时挂牌目标</h2><span class="tag">分档及区间为建议值</span></div>
         <table class="levels">
-          <thead><tr><th scope="col">订单类型</th><th scope="col">游戏日</th><th scope="col">默认时长</th><th scope="col">示例</th></tr></thead>
+          <thead><tr><th scope="col">州城</th><th scope="col">州阶</th><th scope="col">材料单</th><th scope="col">丹药单</th></tr></thead>
           <tbody>
-            <tr><th scope="row">简单材料</th><td>2</td><td>40 分钟</td><td>聚灵叶、凝露花</td></tr>
-            <tr><th scope="row">简单丹药</th><td>3</td><td>60 分钟</td><td>一阶常用回复丹</td></tr>
-            <tr><th scope="row">较难丹药</th><td>5</td><td>100 分钟</td><td>材料较难备的突破丹</td></tr>
+            <tr><th scope="row">东荒</th><td>8</td><td>1</td><td>2–3</td></tr>
+            <tr><th scope="row">灵岳、北原</th><td>9–10</td><td>1–2</td><td>2–3</td></tr>
+            <tr><th scope="row">东海、西漠、南疆、魔域、中州</th><td>12、16、20</td><td>2</td><td>3–4</td></tr>
           </tbody>
         </table>
-        <p class="small">按命簿生活时钟及世界配置的日长计算。接取、交货和重开界面均沿用原订单的到期时间。</p>
+        <p class="small">每个命簿日换日时抽取当日目标，只补空位。到期沿用挂牌日期，按世界日长换算，有效 2／3／5 日默认是 40／60／100 分钟。</p>
       </section>
     </div>
   </div>
 
   <section class="panel checks">
     <h2>仓储与验收</h2>
-    <p>材料进职业药仓，已有成品收购品进对应货仓。仓满时等待足够仓位再补同类订单。新增收购品在配置接收仓库与报价后加入候选。</p>
-    <p>检查到期边界、跨日补位、售完不重抽、跨城各自抽取及重启后沿用挂牌时间和报价。</p>
+    <p>材料进职业药仓，丹药进对应货仓。回复丹每品现有上限 16，单收 8，需仓存不高于 8。筑基丹货仓现有上限 4，单收 3，需仓存不高于 1。</p>
+    <p>检查跨品质、跨州和重启共用限额，失败购买保留额度。库存空位不足整批时暂缓挂牌，旧订单保留原截止时间。</p>
   </section>
 </main>
 
 <script>
   "use strict";
 
+  const pillRules = {
+    recovery: { title: "常用回复丹", example: "回灵、养元、回春", perWindow: 2, windowDays: 1, count: 8, days: 3 },
+    opening: { title: "初期冲关丹", example: "开脉丹", perWindow: 2, windowDays: 3, count: 4, days: 3 },
+    combat: { title: "较难战备丹", example: "破障、护脉等", perWindow: 1, windowDays: 2, count: 4, days: 5 },
+    breakthrough: { title: "高成本突破丹", example: "筑基丹", perWindow: 2, windowDays: 5, count: 3, days: 5 }
+  };
   const items = [
     { id: "leaf", name: "聚灵叶", kind: "材料", count: 8, days: 2, retailBase: 2 },
     { id: "dew", name: "凝露花", kind: "材料", count: 8, days: 2, retailBase: 2 },
     { id: "sun", name: "赤阳根", kind: "材料", count: 8, days: 2, retailBase: 2 },
-    { id: "qi", name: "回灵丹", kind: "丹药", count: 4, days: 3, retailBase: 8 },
-    { id: "heal", name: "养元丹", kind: "丹药", count: 4, days: 3, retailBase: 10 },
-    { id: "burst", name: "回春丹", kind: "丹药", count: 4, days: 3, retailBase: 14 },
-    { id: "foundation", name: "筑基丹", kind: "丹药", count: 1, days: 5, retailBase: 64 }
+    { id: "qi", name: "回灵丹", kind: "丹药", retailBase: 8, ...pillRules.recovery },
+    { id: "heal", name: "养元丹", kind: "丹药", retailBase: 10, ...pillRules.recovery },
+    { id: "burst", name: "回春丹", kind: "丹药", retailBase: 14, ...pillRules.recovery },
+    { id: "foundation", name: "筑基丹", kind: "丹药", retailBase: 64, ...pillRules.breakthrough }
   ];
   const dayLabel = document.getElementById("day");
   const log = document.getElementById("status");
@@ -215,17 +222,32 @@
   }
 
   function shopPrice(item) {
+    if (item.kind === "材料") return item.retailBase;
     return Math.ceil(item.retailBase * 3 * (100 + markup) / 200);
+  }
+
+  function renderQuotas() {
+    document.getElementById("quota-rows").innerHTML = Object.values(pillRules).map((rule) => {
+      const maxBought = Math.ceil(rule.days / rule.windowDays) * rule.perWindow;
+      const extra = rule.count - maxBought;
+      return '<tr><th scope="row">' + rule.title + '<span class="detail">' + rule.example +
+        '</span></th><td>' + rule.perWindow + ' 颗／' + rule.windowDays + ' 日</td><td>' +
+        rule.count + ' 颗</td><td>' + rule.days + ' 日</td><td>' + maxBought +
+        ' 颗</td><td class="pick">' + extra + ' 颗</td></tr>';
+    }).join("");
   }
 
   function renderPrices() {
     priceRows.innerHTML = priceExamples.map((item) => {
       const orderUnit = item.retailBase * 3 / 2;
       const retail = shopPrice(item);
-      const gap = retail - orderUnit;
+      const difference = orderUnit - retail;
+      const sign = difference > 0 ? "+" : "−";
+      const gap = Math.abs(difference);
+      const tone = difference > 0 ? "retail-gain" : "retail-loss";
       return '<tr><th scope="row">' + item.name + '</th><td>' + item.retailBase +
         '</td><td>' + orderUnit + '</td><td class="pick">' + retail +
-        '</td><td><div class="delta retail-loss"><span>−' + gap +
+        '</td><td><div class="delta ' + tone + '"><span>' + sign + gap +
         '</span><i aria-hidden="true" style="--delta:' + gap + '"></i></div></td></tr>';
     }).join("");
     markupPicker.querySelectorAll("button").forEach((button) => {
@@ -295,6 +317,7 @@
     renderPrices();
     render();
   });
+  renderQuotas();
   renderPrices();
   reset();
 </script>
