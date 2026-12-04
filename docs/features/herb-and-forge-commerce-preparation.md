@@ -97,6 +97,17 @@
 - 普通单从炼气到化神依次有效 4、5、6、7、8 个游戏日，套装单各加 3 日。每个位置从各自挂牌起计时。提前交完标记已交付，到了原定截止日再补同一位置。
 - 满耐久且款式符合即可交，同一批可混不同品质。套装要求同一套的四个部位，分别按实物品质计价。按挂牌时锁定的四品报价，整单合计后取整。按最新试算，东荒收 2 把下品玄铁剑付 124，收 1 件下品玄铁胸甲付 128。
 
+## UI 参考
+
+| 参考 | 开发时取用的内容 |
+|---|---|
+| [0.189.1 砖灶实机图](https://assets.ishiki333hhh.win/previews/production-workstations-0.189.1/kitchen.png)、[制符案实机图](https://assets.ishiki333hhh.win/previews/production-workstations-0.189.1/desk.png) | 用设备部件承载操作，浅色木面和纸面给物品图标留对比度。沿用当前材质包的原版物品栏，按[新版工位记录](../../CHANGELOG.md)复用这一方向。 |
+| [药铺柜台样机源文件](previews/pharmacy-counter.html) | 左侧木货架买入，右侧纸签看订单，背包物品可点选或拖进中央收货盘卖出。三种操作在同一柜面显示金额和确认键。对照样机检查品质、数量、限购和交单反馈，按本备忘的规则处理入库。 |
+| [装备定价和铁匠订单试算源文件](previews/forged-equipment-pricing.html#orders) | 保留武器单、护甲单和整套交付的字段及报价示例。铁匠铺游戏内的柜台布局待定，可参考药铺如何用订单签选单和用柜面确认交货。 |
+| [现行商铺界面](../../src/main/java/com/example/yuanxian/client/commerce/CommerceScreen.java)、[商铺菜单](../../src/main/java/com/example/yuanxian/sim/runtime/commerce/CommerceMenu.java) | 核对现有的会话、购买数量、报价更新和交易反馈。新版商人界面按工位式布局组织。 |
+
+实现时从[工位基类](../../src/main/java/com/example/yuanxian/client/workstation/WorkstationScreen.java)查原版背包的绘制和间距，从[工位材质绘制](../../src/main/java/com/example/yuanxian/client/workstation/MachineArt.java)和[现有工位素材](../../src/main/resources/assets/yuanxian/textures/gui/sprites/workstation/)查木面、纸面、订单签和印章。保留当前操作位置，状态变化在原处反馈。常驻文字只留物品、数量、价格、期限和操作所需信息，缺货、过期和限购提示在相应状态出现时显示。
+
 ## 实现入口与验收
 
 - 价格、货单和状态先看[现行商业配置](../../src/main/resources/data/yuanxian/world_sim/commerce_rules.json)、[州别和拍卖配置](../../src/main/resources/data/yuanxian/world_sim/tianheng_trade.json)和[药铺交易与商业知识库](../ai-kb/58_yunshan_living_city.md)。交易修改走 `WorldSim` 门面，服务端持有订单、挂单日、截止日、冻结报价、完成回执和个人限购时钟。客户端只提交与当前菜单绑定的交货意图。
