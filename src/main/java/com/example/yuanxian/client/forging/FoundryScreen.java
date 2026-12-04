@@ -48,7 +48,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                     updateButtons();
                 });
             }
-            case ASSEMBLY->{first=button(118,117,78,"组装 / 换柄",0);cancel=button(205,117,78,"取消",1);}
+            case ASSEMBLY->{first=button(118,113,78,"组装 / 换柄",0);cancel=button(205,113,78,"取消",1);}
             case KILN->{}
         }
         updateButtons();
@@ -126,7 +126,9 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
         return super.keyPressed(key,scan,modifiers);
     }
     @Override protected void renderStation(GuiGraphics g,float partial,int mx,int my){
-        int x=leftPos,y=topPos;StationPanel.paper(g,x,y,imageWidth,imageHeight);
+        int x=leftPos,y=topPos;StationPanel.paper(g,x,y,imageWidth,workHeight());
+        workSide(g, false, imageHeight, 0xff293935, 0xffe5dbc1);
+        workSide(g, true, imageHeight, 0xff293935, 0xffe5dbc1);
         var state=switch(menu.kind()) {
             case PREPARATION->com.example.yuanxian.block.ModBlocks.FORGING_TABLE.get().defaultBlockState();
             case KILN->com.example.yuanxian.block.ModBlocks.HEATING_KILN.get().defaultBlockState();
@@ -166,7 +168,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             var plan=AssemblyPlan.prepare(menu.input(),menu.material(),1);
             if(plan.valid())renderAssemblyPreview(g,plan.result());
         }
-        var lines=font.split(Component.literal(status()),278);if(!lines.isEmpty())g.drawString(font,lines.getFirst(),10,138,INK);
+        var lines=font.split(Component.literal(status()),278);if(!lines.isEmpty())g.drawString(font,lines.getFirst(),10,133,INK);
         g.drawString(font,"熟练度",239,158,MUTED,false);g.drawString(font,menu.skill()+" 级",239,171,JADE,false);
         g.drawString(font,"炼器资质",239,193,MUTED,false);g.drawString(font,Integer.toString(menu.aptitude()),239,207,INK,false);
     }

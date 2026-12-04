@@ -22,7 +22,7 @@ import net.minecraft.world.item.Items;
 import static com.example.yuanxian.client.talisman.array.TalismanArrayButton.*;
 
 final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
-    private static final int PAGE_SIZE = 5, WORK_HEIGHT = 149, SIDEBAR_WIDTH = 96;
+    private static final int PAGE_SIZE = 5, SIDEBAR_WIDTH = 96;
     private static final int PREVIEW_X = 105, PREVIEW_Y = 28, PREVIEW_SIZE = 37;
     private final List<TalismanArrayButton> formulas = new ArrayList<>(), orders = new ArrayList<>();
     private final List<ItemStack> formulaIcons = IntStream.range(0, TalismanContent.FORMULA_COUNT)
@@ -155,10 +155,11 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
 
     @Override protected void renderStation(GuiGraphics g, float delta, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + WORK_HEIGHT, 0xFF25372F);
-        g.fill(x + 1, y + 1, x + imageWidth - 1, y + WORK_HEIGHT - 1, PAPER);
-        g.fill(x + 1, y + 1, x + SIDEBAR_WIDTH, y + WORK_HEIGHT - 1, SIDEBAR);
-        g.fill(x + SIDEBAR_WIDTH, y + 1, x + SIDEBAR_WIDTH + 2, y + WORK_HEIGHT - 1, GOLD);
+        int bottom = y + workHeight();
+        g.fill(x, y, x + imageWidth, bottom, 0xFF25372F);
+        g.fill(x + 1, y + 1, x + imageWidth - 1, bottom - 1, PAPER);
+        g.fill(x + 1, y + 1, x + SIDEBAR_WIDTH, bottom - 1, SIDEBAR);
+        g.fill(x + SIDEBAR_WIDTH, y + 1, x + SIDEBAR_WIDTH + 2, bottom - 1, GOLD);
         g.fill(x + 6, y + 21, x + 90, y + 22, 0xFF526557);
         g.fill(x + 103, y + 23, x + 304, y + 24, 0xFFBAAF91);
         g.fill(x + 101, y + 102, x + 307, y + 146, 0xFFE1D8BD);
@@ -185,8 +186,7 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
             g.fill(sx - 1, sy - 1, sx + 17, sy + 17, output ? 0xFF71816A : 0xFFAD9C79);
             g.fill(sx, sy, sx + 16, sy + 16, output ? 0xFFC3CEB3 : 0xFFD4C7A7);
             if (!output && !slot.hasItem()) {
-                g.renderFakeItem(inputIcons.get(slot.index), sx, sy);
-                g.fill(sx, sy, sx + 16, sy + 16, 0x99D4C7A7);
+                ingredientHint(g, slot, inputIcons.get(slot.index), 0x8FD4C7A7);
             }
             if (output && lane < menu.availableOrders()) {
                 int ticks = menu.laneTicks(lane);
@@ -194,10 +194,6 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
                 if (ticks > 0) g.fill(sx, sy + 18, sx + 16 * (duration - ticks) / duration, sy + 20, JADE);
             }
         }
-        // The inventory tag adjoins the detached pocket. The work surface ends above the gap.
-        int tagX = x + TalismanArrayMenu.INVENTORY_X - 39, tagY = y + TalismanArrayMenu.INVENTORY_Y - 4;
-        g.fill(tagX, tagY, tagX + 35, tagY + 17, 0xFF34454A);
-        g.fill(tagX, tagY, tagX + 2, tagY + 17, GOLD);
     }
 
     @Override protected void renderLabels(GuiGraphics g, int mx, int my) {
@@ -213,8 +209,6 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
         CultivationInkTheme.text(g, font, "原料", 103, 108, 70, MUTED);
         CultivationInkTheme.text(g, font, "符材", 178, 108, 34, MUTED);
         CultivationInkTheme.text(g, font, "出符", 217, 108, 84, JADE);
-        CultivationInkTheme.centered(g, font, playerInventoryTitle.getString(),
-                TalismanArrayMenu.INVENTORY_X - 36, TalismanArrayMenu.INVENTORY_Y + 1, 31, false, BONE);
     }
 
     private String statusText() {

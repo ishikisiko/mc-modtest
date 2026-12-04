@@ -30,7 +30,6 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
     private InkButton previousPage, nextPage;
     public TalismanScreen(TalismanMenu m, Inventory i, Component t) {
         super(m, i, t); imageWidth = TalismanMenu.WIDTH; imageHeight = TalismanMenu.HEIGHT;
-        inventoryLabelX = TalismanMenu.INVENTORY_X; inventoryLabelY = 144;
     }
     private void send(int id) {
         if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
@@ -52,6 +51,7 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
         hold = addRenderableWidget(new InkButton(leftPos + HOLD_X, topPos + HOLD_Y, HOLD_W, HOLD_H, "按住 · 注灵绘制", () -> {
             holding = true; heartbeat = 0; send(10);
         }));
+        hold.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("关闭后可回到此案继续绘制。")));
     }
     private void changeRealm(int step) {
         realm = Math.floorMod(realm + step, TalismanRules.get().realms().size() + 1);
@@ -99,8 +99,9 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
     }
     @Override protected void renderStation(GuiGraphics g, float delta, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.fill(x - 3, y - 3, x + imageWidth + 3, y + imageHeight + 3, 0xFF433A30);
-        CultivationInkTheme.paper(g, x, y, imageWidth, imageHeight);
+        g.fill(x - 3, y - 3, x + imageWidth + 3, y + workHeight() + 1, 0xFF433A30);
+        CultivationInkTheme.paper(g, x, y, imageWidth, workHeight());
+        workSide(g, false, 199, 0xFF948463, CultivationInkTheme.PAPER);
         g.fill(x + 103, y + 24, x + 292, y + 105, 0x189C793C);
         for (var slot : stationSlots) {
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF9C793C);
@@ -140,7 +141,9 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
             case 9 -> "修为不足";
             default -> "请取用";
         };
-        CultivationInkTheme.text(g, font, TalismanContent.VARIANTS.get(menu.selected()).name().getString(),
+        String shownName = completed.isEmpty() ? TalismanContent.VARIANTS.get(menu.selected()).name().getString()
+                : completed.getItem().getDescription().getString();
+        CultivationInkTheme.text(g, font, shownName,
                 110, 54, 80, CultivationInkTheme.INK);
         CultivationInkTheme.text(g, font, statusText, 110, 72, 178,
                 status >= 2 && status != 8 ? CultivationInkTheme.RED : CultivationInkTheme.INK);
@@ -152,8 +155,6 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
                 : "成品 " + TalismanQuality.name(TalismanQuality.get(completed)).getString() + " ×" + completed.getCount()
                         + " · " + menu.required() + "/" + menu.required();
         CultivationInkTheme.text(g, font, readout, 110, 86, 178, CultivationInkTheme.MUTED);
-        CultivationInkTheme.text(g, font, "物品栏", inventoryLabelX, inventoryLabelY, 160, CultivationInkTheme.MUTED);
-        CultivationInkTheme.text(g, font, "松开暂停，关闭后可继续绘制", 110, 135, 178, CultivationInkTheme.MUTED);
     }
     @Override public void render(GuiGraphics g, int mx, int my, float delta) {
         syncSelection();

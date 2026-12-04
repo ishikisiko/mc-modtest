@@ -79,8 +79,8 @@ public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
     private Component stone(int grade) { return BuiltInRegistries.ITEM.get(menu.stoneId(grade)).getDescription(); }
 
     @Override protected void renderStation(GuiGraphics g, float delta, int mouseX, int mouseY) {
-        g.fill(leftPos - 2, topPos - 2, leftPos + imageWidth + 2, topPos + imageHeight + 2, EDGE);
-        g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PAPER);
+        g.fill(leftPos - 2, topPos - 2, leftPos + imageWidth + 2, topPos + workHeight() + 2, EDGE);
+        g.fill(leftPos, topPos, leftPos + imageWidth, topPos + workHeight(), PAPER);
         g.fill(leftPos + 8, topPos + 20, leftPos + imageWidth - 8, topPos + 21, EDGE);
         g.fill(leftPos + 8, topPos + 26, leftPos + 107, topPos + 146, 0xFFD0D5C3);
         for (var slot : stationSlots) if (slot.isActive()) {
@@ -95,7 +95,6 @@ public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
 
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, 9, 8, INK, false);
-        g.drawString(font, playerInventoryTitle, 78, 151, INK, false);
         g.drawString(font, "北", 53, 29, INK, false);
         if (menu.kind().mining()) g.drawString(font, "矿镐", 152, 34, INK, false);
         g.drawString(font, "矿仓", 270, 34, INK, false);

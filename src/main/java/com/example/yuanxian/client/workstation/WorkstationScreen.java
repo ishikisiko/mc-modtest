@@ -2,28 +2,44 @@ package com.example.yuanxian.client.workstation;
 
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
-/** A work surface with a separate, consistently drawn pocket for the player's real slots. */
+/** Only the work surface is themed. Player slots use the active pack's InventoryScreen artwork. */
 public abstract class WorkstationScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
+    private static final ResourceLocation INVENTORY_TEXTURE =
+            ResourceLocation.withDefaultNamespace("textures/gui/container/inventory.png");
+    // Vanilla 1.21.1: the first player slot is (8,84), the hotbar starts at y=142.
+    // The contiguous region from y=79 to y=166 includes both grids, their margins and bottom corners.
+    private static final int INVENTORY_U = 0, INVENTORY_V = 79, INVENTORY_WIDTH = 176, INVENTORY_HEIGHT = 87;
     protected final List<Slot> stationSlots;
-    private final List<Slot> playerSlots;
-    private final ScreenRectangle pocket;
+    private final int packX, packY;
 
     protected WorkstationScreen(M menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         stationSlots = menu.slots.stream().filter(slot -> slot.container != inventory).toList();
-        playerSlots = menu.slots.stream().filter(slot -> slot.container == inventory).toList();
-        int left = playerSlots.stream().mapToInt(slot -> slot.x).min().orElseThrow() - 4;
-        int top = playerSlots.stream().mapToInt(slot -> slot.y).min().orElseThrow() - 4;
-        int right = playerSlots.stream().mapToInt(slot -> slot.x).max().orElseThrow() + 20;
-        int bottom = playerSlots.stream().mapToInt(slot -> slot.y).max().orElseThrow() + 20;
-        pocket = new ScreenRectangle(left, top, right - left, bottom - top);
+        Slot first = menu.slots.stream().filter(slot -> slot.container == inventory && slot.getContainerSlot() == 9)
+                .findFirst().orElseThrow();
+        packX = first.x - 8;
+        packY = first.y - (84 - INVENTORY_V);
+    }
+
+    /** Lower edge of the work surface, leaving a gap above the unmodified inventory texture. */
+    protected final int workHeight() { return packY - 3; }
+
+    /** A side column for work controls which extend alongside the bag. */
+    protected final void workSide(GuiGraphics g, boolean right, int bottom, int edge, int face) {
+        int x1 = leftPos + (right ? packX + INVENTORY_WIDTH + 2 : 0);
+        int x2 = leftPos + (right ? imageWidth : packX - 2);
+        int y1 = topPos + workHeight() - 1, y2 = topPos + bottom;
+        g.fill(x1, y1, x2, y2, edge);
+        g.fill(x1 + 2, y1 + 1, x2 - 2, y2 - 2, face);
     }
 
     protected abstract void renderStation(GuiGraphics graphics, float partialTick, int mouseX, int mouseY);
@@ -31,20 +47,18 @@ public abstract class WorkstationScreen<M extends AbstractContainerMenu> extends
     @Override
     protected final void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         renderStation(graphics, partialTick, mouseX, mouseY);
-        int x = leftPos + pocket.left(), y = topPos + pocket.top();
-        int right = x + pocket.width(), bottom = y + pocket.height();
-        graphics.fill(x, y, right, bottom, 0xFF1D2A30);
-        graphics.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF59696B);
-        graphics.fill(x + 2, y + 2, right - 2, bottom - 2, 0xFF46585B);
-        for (Slot slot : playerSlots) {
-            if (!slot.isActive()) continue;
-            int sx = leftPos + slot.x, sy = topPos + slot.y;
-            boolean hotbar = slot.getContainerSlot() < 9;
-            graphics.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0xFF657572);
-            graphics.fill(sx - 1, sy - 1, sx + 16, sy + 16, 0xFF253439);
-            graphics.fill(sx, sy, sx + 16, sy + 16, hotbar ? 0xFF425353 : 0xFF36464B);
-            if (slot.getContainerSlot() == 0)
-                graphics.fill(x + 3, sy - 3, right - 3, sy - 2, 0xFFB09971);
-        }
+        graphics.blit(INVENTORY_TEXTURE, leftPos + packX, topPos + packY, INVENTORY_U, INVENTORY_V,
+                INVENTORY_WIDTH, INVENTORY_HEIGHT, 256, 256);
+    }
+
+    /** A smaller, faded sample belongs to an empty ingredient slot on the work surface. */
+    protected final void ingredientHint(GuiGraphics g, Slot slot, ItemStack display, int shade) {
+        int x = leftPos + slot.x, y = topPos + slot.y;
+        g.pose().pushPose();
+        g.pose().translate(x + 2, y + 2, 0);
+        g.pose().scale(0.75f, 0.75f, 1.0f);
+        g.renderFakeItem(display, 0, 0);
+        g.pose().popPose();
+        g.fill(RenderType.guiOverlay(), x, y, x + 16, y + 16, 170, shade);
     }
 }

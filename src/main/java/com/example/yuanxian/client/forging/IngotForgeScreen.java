@@ -70,8 +70,8 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                 submitted = false;
             }, () -> selectedRow == row));
         }
-        previous = button(10, 130, 24, Component.literal("‹"), () -> turnPage(-1), () -> false);
-        next = button(131, 130, 24, Component.literal("›"), () -> turnPage(1), () -> false);
+        previous = button(10, 127, 24, Component.literal("‹"), () -> turnPage(-1), () -> false);
+        next = button(131, 127, 24, Component.literal("›"), () -> turnPage(1), () -> false);
         start = button(168, 126, 79, Component.translatable(TEXT + "start"), this::submit, () -> false);
         updateButtons();
     }
@@ -150,7 +150,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
 
     @Override
     protected void renderStation(GuiGraphics graphics, float partial, int mouseX, int mouseY) {
-        StationPanel.paper(graphics, leftPos, topPos, imageWidth, imageHeight);
+        StationPanel.paper(graphics, leftPos, topPos, imageWidth, workHeight());
         for (var slot : stationSlots) StationPanel.slot(graphics, leftPos + slot.x, topPos + slot.y);
     }
 
@@ -164,7 +164,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
             renderRecipe(graphics, recipe);
         }
         int status = !menu.output().isEmpty() ? 1 : submitted && menu.status() > 1 ? menu.status() : 0;
-        graphics.drawString(font, Component.translatable(TEXT + "status." + status), 10, 146, INK, false);
+        graphics.drawString(font, Component.translatable(TEXT + "status." + status), 10, 143, INK, false);
     }
 
     private void renderRecipe(GuiGraphics graphics, IngotRecipes.Recipe recipe) {
@@ -186,7 +186,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                     165, y, INK, false);
             y += 9;
         }
-        graphics.drawCenteredString(font, (page + 1) + " / " + Math.ceilDiv(visibleRecipes.size(), ROWS), 82, 134, INK);
+        graphics.drawCenteredString(font, (page + 1) + " / " + Math.ceilDiv(visibleRecipes.size(), ROWS), 82, 131, INK);
     }
 
     @Override

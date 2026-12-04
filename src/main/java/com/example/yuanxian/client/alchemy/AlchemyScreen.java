@@ -25,7 +25,6 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
     private final List<Button> recipes = new ArrayList<>();
     public AlchemyScreen(AlchemyMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title); imageWidth = AlchemyMenu.WIDTH; imageHeight = AlchemyMenu.HEIGHT;
-        inventoryLabelX = 70; inventoryLabelY = 128;
     }
     private void send(int button) {
         if (minecraft != null && minecraft.gameMode != null)
@@ -68,8 +67,8 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
     }
     @Override protected void renderStation(GuiGraphics graphics, float delta, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        graphics.fill(x - 2, y - 2, x + imageWidth + 2, y + imageHeight + 2, 0xFF786346);
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFF252823);
+        graphics.fill(x - 2, y - 2, x + imageWidth + 2, y + workHeight() + 2, 0xFF786346);
+        graphics.fill(x, y, x + imageWidth, y + workHeight(), 0xFF252823);
         graphics.fill(x + 106, y + 24, x + imageWidth - 8, y + 122, 0xFF343A31);
         for (var slot : stationSlots) if (slot.isActive()) {
             graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF8B826C);
@@ -101,7 +100,6 @@ public final class AlchemyScreen extends WorkstationScreen<AlchemyMenu> {
                     .stripTrailingZeros().toPlainString();
             graphics.drawString(font, Component.translatable(KEY + "batch", recipe.fuelCount(), recipe.outputCount(), seconds), 112, 91, 0xFFC5C6B7, false);
         }
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFFC5C6B7, false);
     }
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         updateButtons(); super.render(graphics, mouseX, mouseY, delta); renderTooltip(graphics, mouseX, mouseY);

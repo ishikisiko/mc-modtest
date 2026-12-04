@@ -41,8 +41,6 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         super(menu, inventory, title);
         imageWidth = AlchemyArrayMenu.WIDTH;
         imageHeight = AlchemyArrayMenu.HEIGHT;
-        inventoryLabelX = 100;
-        inventoryLabelY = 156;
     }
 
     private void send(int id) {
@@ -182,8 +180,8 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
 
     @Override protected void renderStation(GuiGraphics g, float delta, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x - 2, y - 2, x + imageWidth + 2, y + imageHeight + 2, COPPER);
-        g.fill(x, y, x + imageWidth, y + imageHeight, INK);
+        g.fill(x - 2, y - 2, x + imageWidth + 2, y + workHeight() + 2, COPPER);
+        g.fill(x, y, x + imageWidth, y + workHeight(), INK);
         g.fill(x + 4, y + 21, x + 134, y + 157, PANEL);
         g.fill(x + 136, y + 21, x + imageWidth - 6, y + 158, PANEL);
         g.fill(x + 8, y + 19, x + imageWidth - 8, y + 20, COPPER);
@@ -194,7 +192,10 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         g.fill(x + 140, y + 99, x + 356, y + 103, 0xFF121D16);
         int progress = menu.duration() <= 0 ? 0 : Math.clamp(216 * menu.progress() / menu.duration(), 0, 216);
         g.fill(x + 140, y + 99, x + 140 + progress, y + 103, GOLD);
-        if (tab == Tab.BLUEPRINT) drawBlueprint(g);
+        if (tab == Tab.BLUEPRINT) {
+            workSide(g, false, imageHeight, COPPER, INK);
+            drawBlueprint(g);
+        }
     }
 
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
@@ -238,7 +239,6 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
             g.drawWordWrap(font, Component.literal("手持丹方使用，学会后可在此选择。"), 10, 69, 116, MUTED);
         if (tab == Tab.SORTING && menu.tier() != Tier.CONDENSING)
             g.drawWordWrap(font, Component.literal("凝露丹炉成型后可配置。"), 10, 138, 122, MUTED);
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, MUTED, false);
     }
 
     private int cellX(Cell cell) { return leftPos + 30 + (3 - cell.x()) * BLUEPRINT_CELL; }

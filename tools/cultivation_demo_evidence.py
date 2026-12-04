@@ -413,6 +413,11 @@ class DemoEvidence:
         self.right(game)
         self.poll(game.pointer_grabbed, lambda v: v is False, label='mapped desk opens')
 
+    def load_desk_materials(self):
+        # Centre of the first two hotbar slots on the desk's inventory tray.
+        for x in (126, 144):
+            self.menu_click(x, 222, shift=True)
+
     def draw_hold(self, seconds, sample=None, game=None):
         game = game or self.s.game
         px, py = menu_point(game.size, 199, 122)
@@ -428,11 +433,10 @@ class DemoEvidence:
         self.rc(f'give {u} yuanxian:spiritual_ink 4')
         self.open_desk()
         self.start_video('drawing')
-        self.menu_click(78, 222, shift=True)
-        self.menu_click(96, 222, shift=True)
+        self.load_desk_materials()
         ready = self.talisman_status()
         self.check('drawing_inputs_inserted_by_mouse', [s['count'] for s in ready['inventory'][:2]] == [4, 4], ready)
-        self.menu_click(52, 88)  # 护身符
+        self.menu_click(52, 64)  # 护身符在炼气符式的第二行。
         self.draw_hold(2, sample=lambda: self.capture('drawing-in-progress'))
         paused = self.poll(self.talisman_status, lambda s: not s['holding'], label='release stops drawing')
         self.check('drawing_paid_partial_batch', paused['batch'] and 0 < paused['progress'] < paused['required']
@@ -458,10 +462,12 @@ class DemoEvidence:
         self.close_menu()
         self.check('drawing_product_received', self.count('yuanxian:talisman_ward') == 1, self.inventory())
         self.rc(f'yuanxian cultivation crafting set {u} talisman 90')
-        for index, ident in [(0, 'talisman_lightning'), (1, 'talisman_snare')]:
+        for ident in ('talisman_lightning', 'talisman_snare'):
             self.rc(f'yuanxian cultivation qi fill {u}')
             self.open_desk()
-            self.menu_click(52, 40 + index * 24)
+            if ident == 'talisman_snare':
+                self.menu_click(18, 184)  # 从炼气切换到通用符式。
+            self.menu_click(52, 40)
             self.draw_hold(12)
             result = self.talisman_status()
             self.check('drawing_' + ident, result['inventory'][2]['item'] == 'yuanxian:' + ident
@@ -664,8 +670,7 @@ class DemoEvidence:
         self.rc(f'give {u} yuanxian:talisman_paper')
         self.rc(f'give {u} yuanxian:spiritual_ink')
         self.open_desk()
-        self.menu_click(78, 222, shift=True)
-        self.menu_click(96, 222, shift=True)
+        self.load_desk_materials()
         self.draw_hold(2)
         self.close_menu()
         batch = self.talisman_status()
@@ -726,8 +731,7 @@ class DemoEvidence:
             self.configure(guest.username)
             self.rc(f'tp {guest.username} -1.5 -60 1.5 -45 21.6')
             self.open_desk()
-            self.menu_click(78, 222, shift=True)
-            self.menu_click(96, 222, shift=True)
+            self.load_desk_materials()
             self.draw_hold(1)
             owner = self.talisman_status()
             self.right(guest.game)

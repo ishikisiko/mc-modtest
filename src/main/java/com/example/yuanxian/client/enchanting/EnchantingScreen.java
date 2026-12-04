@@ -82,9 +82,9 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
         if (seal) {
             button(136, 131, 61, () -> "抽取 " + menu.price() + menu.priceGrade(), DRAW,
                     () -> menu.formed() && !menu.input().isEmpty(), "每次抽取按阵力消耗对应品级的灵石，可从灵石袋支付。");
-            button(199, 131, 48, () -> menu.treasures() ? "宝藏 开" : "宝藏 关", TREASURE, menu::formed,
+            button(199, 127, 48, () -> menu.treasures() ? "宝藏 开" : "宝藏 关", TREASURE, menu::formed,
                     "开启后，适用的宝藏附魔加入候选，附带负面词条的概率升高。再抽一次即可采用当前设置。");
-            button(249, 131, 46, () -> "刻写 " + menu.cost(), WRITE, () -> menu.mask() != 0, "刻写消耗按钮所示的灵墨。");
+            button(249, 127, 46, () -> "刻写 " + menu.cost(), WRITE, () -> menu.mask() != 0, "刻写消耗按钮所示的灵墨。");
             chooser(10, 131, 113);
             button(77, 111, 22, () -> "升", UPGRADE, () -> menu.existing() > 0, "将选中的已有附魔升一级。");
             button(101, 111, 22, () -> "洗", WASH, () -> menu.existing() > 0, "用灵墨洗去选中的已有附魔。");
@@ -96,9 +96,9 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
         button(136, 123, 16, "‹", PREVIOUS, () -> !menu.catalogue().isEmpty());
         button(279, 123, 16, "›", NEXT, () -> !menu.catalogue().isEmpty());
         chooser(123);
-        button(136, 140, 51, () -> menu.preferred() ? "已定向" : "定向", FOCUS, menu::focused, "定向书架会提高这一词条的抽取权重");
-        button(190, 140, 47, "升一级", UPGRADE, () -> menu.existing() > 0);
-        button(240, 140, 55, "洗去", WASH, () -> menu.existing() > 0);
+        button(136, 136, 51, () -> menu.preferred() ? "已定向" : "定向", FOCUS, menu::focused, "定向书架会提高这一词条的抽取权重");
+        button(190, 136, 47, "升一级", UPGRADE, () -> menu.existing() > 0);
+        button(240, 136, 55, "洗去", WASH, () -> menu.existing() > 0);
     }
 
     private void library() {
@@ -193,9 +193,9 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
 
     @Override protected void renderStation(GuiGraphics g, float partial, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, 0xff273734);
-        g.renderOutline(x + 2, y + 2, imageWidth - 4, imageHeight - 4, GOLD);
-        g.fill(x + 4, y + 4, x + imageWidth - 4, y + imageHeight - 4, PAPER);
+        g.fill(x, y, x + imageWidth, y + workHeight(), 0xff273734);
+        g.renderOutline(x + 2, y + 2, imageWidth - 4, workHeight() - 4, GOLD);
+        g.fill(x + 4, y + 4, x + imageWidth - 4, y + workHeight() - 4, PAPER);
         g.fill(x + 10, y + 25, x + 294, y + 26, GOLD);
         g.fill(x + 10, y + 31, x + 123, y + 95, 0xff233634);
         g.renderOutline(x + 10, y + 31, 113, 64, 0xff798b72);
@@ -262,8 +262,7 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
         print(g, info, 293 - font.width(info), 11, MUTED);
         String status = menu.status();
         if (layout == Mode.SEAL) status = font.plainSubstrByWidth(status, 132);
-        print(g, status, 10, layout == Mode.SEAL ? 146 : 144, MUTED);
-        print(g, "行囊", 10, 164, MUTED);
+        print(g, status, 10, 142, MUTED);
         print(g, layout == Mode.STONE ? "阵材" : "器物", 24, 100, MUTED);
         if (layout != Mode.STONE) {
             print(g, "灵墨", 50, 100, MUTED);
@@ -273,7 +272,7 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
             var curse = menu.negative();
             String warning = curse == null ? "下次负面概率 " + menu.risk() + "%"
                     : "本轮附带 " + curse.value().description().getString();
-            print(g, warning, 294 - font.width(warning), 146, curse == null ? MUTED : 0xff8a3b49);
+            print(g, warning, 294 - font.width(warning), 142, curse == null ? MUTED : 0xff8a3b49);
         } else if (layout == Mode.LIBRARY) {
             print(g, "玉简", 102, 100, MUTED);
             print(g, "出书", 78, 138, MUTED);

@@ -27,7 +27,7 @@ public final class CopperInfusionScreen extends WorkstationScreen<CopperInfusion
     }
     @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos;
-        StationPanel.paper(g,x,y,imageWidth,imageHeight);
+        StationPanel.paper(g,x,y,imageWidth,workHeight());
         var state=com.example.yuanxian.block.ModBlocks.FORGING_TABLE.get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT,menu.running());
         StationPanel.station(g,x+10,y+30,72,91,state,delta);
@@ -44,7 +44,6 @@ public final class CopperInfusionScreen extends WorkstationScreen<CopperInfusion
         int remaining=Math.max(0,InfusionRules.get().qiPerIngot()-menu.paidQi())*menu.count();
         var remainingText=text("remaining",remaining);g.drawString(font,remainingText,191-font.width(remainingText)/2,93,INK,false);
         var status=text("status."+menu.status());g.drawString(font,status,191-font.width(status)/2,109,INK,false);
-        g.drawString(font,playerInventoryTitle.copy().withStyle(BOOK),10,158,INK,false);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         start.active=menu.ready()&&!menu.running();pause.active=menu.running();super.render(g,mx,my,delta);renderTooltip(g,mx,my);

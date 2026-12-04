@@ -15,7 +15,7 @@ public final class TalismanArrayMenu extends AbstractContainerMenu {
     public static final int RUN = 10, MODE = 11, AMOUNT = 12, QUALITY = 13, ROUTE = 14, PRIORITY = 15, RECIPE = 100;
     public static final int INPUT_COUNT = TalismanArrayEntity.INPUTS, ORDER_COUNT = TalismanArrayEntity.LANES;
     private static final int[] INPUT_X = {103, 121, 139, 157, 178, 196};
-    public static final int INVENTORY_X = 90, INVENTORY_Y = 161;
+    private static final int INVENTORY_X = 75, INVENTORY_Y = 157;
     static final int STOCK_TARGET_READY = 11 + TalismanArrayEntity.LANES;
     private static final int DATA_SIZE = STOCK_TARGET_READY + 1;
     private static final int ARRAY_SLOTS = TalismanArrayEntity.INPUTS + TalismanArrayEntity.LANES;

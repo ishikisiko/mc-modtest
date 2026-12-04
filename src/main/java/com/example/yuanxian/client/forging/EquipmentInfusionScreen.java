@@ -59,7 +59,8 @@ public final class EquipmentInfusionScreen extends WorkstationScreen<EquipmentIn
     }
     @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos;
-        StationPanel.paper(g,x,y,imageWidth,imageHeight);
+        StationPanel.paper(g,x,y,imageWidth,workHeight());
+        workSide(g, false, imageHeight, 0xff293935, 0xffe5dbc1);
         var state=com.example.yuanxian.block.ModBlocks.FORGING_TABLE.get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT,menu.busy());
         StationPanel.station(g,x+11,y+43,122,38,state,delta);

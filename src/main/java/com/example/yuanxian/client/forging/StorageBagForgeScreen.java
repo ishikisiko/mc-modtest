@@ -64,7 +64,7 @@ public final class StorageBagForgeScreen extends WorkstationScreen<StorageBagFor
 
     @Override
     protected void renderStation(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        StationPanel.paper(g, leftPos, topPos, imageWidth, imageHeight);
+        StationPanel.paper(g, leftPos, topPos, imageWidth, workHeight());
         for (var slot : stationSlots) StationPanel.slot(g, leftPos + slot.x, topPos + slot.y);
     }
 
@@ -91,7 +91,6 @@ public final class StorageBagForgeScreen extends WorkstationScreen<StorageBagFor
         int status = menu.status();
         if (status == 0 && recipe == null && menu.input().isEmpty()) status = 6;
         g.drawString(font, Component.translatable(TEXT + "status." + status), 14, 121, INK, false);
-        g.drawString(font, playerInventoryTitle, StorageBagForgeMenu.INVENTORY_X, 128, INK, false);
     }
 
     @Override

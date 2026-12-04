@@ -106,8 +106,9 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
     @Override protected void containerTick(){super.containerTick();updateButtons();}
     @Override protected void renderStation(GuiGraphics g,float partial,int mouseX,int mouseY){
         int x=leftPos,y=topPos;
-        g.fill(x,y,x+imageWidth,y+imageHeight,INK);g.fill(x+2,y+2,x+imageWidth-2,y+imageHeight-2,PAPER);
-        g.fill(x+8,y+21,x+308,y+22,GOLD);g.fill(x+137,y+27,x+138,y+239,0xFFB3A78B);
+        g.fill(x,y,x+imageWidth,y+workHeight(),INK);g.fill(x+2,y+2,x+imageWidth-2,y+workHeight()-2,PAPER);
+        workSide(g, false, imageHeight, INK, PAPER);
+        g.fill(x+8,y+21,x+308,y+22,GOLD);g.fill(x+137,y+27,x+138,y+workHeight()-2,0xFFB3A78B);
         g.fill(x+144,y+28,x+307,y+90,0xFFCFCCB8);
         for (var slot : stationSlots) {
             int sx = x + slot.x, sy = y + slot.y;

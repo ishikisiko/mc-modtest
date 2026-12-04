@@ -234,11 +234,13 @@ def preview():
     u.text((110,72),'朱纹渐成 · 持续注灵',font=font(11),fill=(41,61,51));u.text((110,86),'冻结资质 90 · 极品  24/40',font=font(10),fill=(101,117,93))
     u.rectangle((110,100,288,103),fill=(193,189,162));u.rectangle((110,100,217,103),fill=(151,79,63))
     u.rectangle((110,111,288,133),fill=(225,211,177),outline=(156,121,60));u.text((126,116),'持续注灵中 · 松开暂停',font=font(11),fill=(41,61,51))
-    u.text((110,135),'松开暂停，关闭后可继续绘制',font=font(10),fill=(101,117,93));u.text((118,144),'物品栏',font=font(9),fill=(101,117,93))
-    u.rectangle((114,152,281,233),fill=(70,88,91),outline=(29,42,48))
-    for row in range(4):
-        for col in range(9):
-            x,y=118+col*18,156+row*18+(4 if row==3 else 0);u.rectangle((x-1,y-1,x+16,y+16),fill=(54,70,75),outline=(101,117,114))
+    u.rectangle((0,148,299,237),fill=(29,36,33))
+    u.rectangle((0,148,107,198),fill=(235,227,205))
+    inventory_texture = assets.read('assets/minecraft/textures/gui/container/inventory.png')
+    if inventory_texture is not None:
+        inventory = Image.open(io.BytesIO(inventory_texture)).convert('RGBA')
+        inventory = inventory.resize((256, 256), Image.Resampling.NEAREST).crop((0, 79, 176, 166))
+        ui.paste(inventory, (110, 151), inventory)
     im.paste(ui.resize((600,476),Image.Resampling.NEAREST),(560,285))
     d.text((32,700),'小型木案 / 深铜包边 / 朱纸墨池 / 青金灵光',font=font(19),fill=(204,191,161))
     d.text((32,740),'离线资源与布局自查；游戏光照、手感、多人均未验证。',font=font(18),fill=(163,177,155))

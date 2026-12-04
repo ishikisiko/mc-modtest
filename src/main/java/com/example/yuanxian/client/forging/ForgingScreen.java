@@ -24,7 +24,6 @@ public final class ForgingScreen extends WorkstationScreen<ForgingMenu> {
     private int recipePage,traitPage;
     public ForgingScreen(ForgingMenu menu,Inventory inventory,Component title){
         super(menu,inventory,title);imageWidth=ForgingMenu.WIDTH;imageHeight=ForgingMenu.HEIGHT;
-        inventoryLabelX=8;inventoryLabelY=160;
     }
     private void send(int action){if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}
     private Component itemName(String id){return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)).getDescription();}
@@ -70,8 +69,8 @@ public final class ForgingScreen extends WorkstationScreen<ForgingMenu> {
     }
     @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos;
-        g.fill(x-2,y-2,x+imageWidth+2,y+imageHeight+2,0xFF786346);
-        g.fill(x,y,x+imageWidth,y+imageHeight,0xFF252823);
+        g.fill(x-2,y-2,x+imageWidth+2,y+workHeight()+2,0xFF786346);
+        g.fill(x,y,x+imageWidth,y+workHeight(),0xFF252823);
         g.fill(x+108,y+24,x+296,y+124,0xFF343A31);
         for(var s:stationSlots){g.fill(x+s.x-1,y+s.y-1,x+s.x+17,y+s.y+17,0xFF8B826C);g.fill(x+s.x,y+s.y,x+s.x+16,y+s.y+16,0xFF171D18);}
         int i=0;
@@ -90,7 +89,6 @@ public final class ForgingScreen extends WorkstationScreen<ForgingMenu> {
         g.drawString(font,Component.translatable(KEY+"costs"),112,40,0xFFC5C6B7,false);
         g.drawWordWrap(font,Component.translatable(KEY+"status."+menu.status()),112,86,116,0xFFE5D5AF);
         g.drawString(font,Component.translatable(KEY+"slots"),240,84,0xFFC5C6B7,false);
-        g.drawString(font,playerInventoryTitle,inventoryLabelX,inventoryLabelY,0xFFC5C6B7,false);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         updateButtons();super.render(g,mx,my,delta);renderTooltip(g,mx,my);

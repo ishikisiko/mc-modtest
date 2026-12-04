@@ -16,7 +16,6 @@ public final class GatheringScreen extends WorkstationScreen<GatheringMenu> {
     public GatheringScreen(GatheringMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth=GatheringMenu.WIDTH; imageHeight=GatheringMenu.HEIGHT;
-        inventoryLabelX=69; inventoryLabelY=144;
     }
     private void send(int button) { if(minecraft!=null&&minecraft.gameMode!=null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId,button); }
     @Override protected void init() {
@@ -43,8 +42,9 @@ public final class GatheringScreen extends WorkstationScreen<GatheringMenu> {
     }
     @Override protected void renderStation(GuiGraphics g,float delta,int mouseX,int mouseY) {
         int x=leftPos,y=topPos;
-        g.fill(x-2,y-2,x+imageWidth+2,y+imageHeight+2,EDGE);
-        g.fill(x,y,x+imageWidth,y+imageHeight,PAPER);
+        g.fill(x-2,y-2,x+imageWidth+2,y+workHeight()+2,EDGE);
+        g.fill(x,y,x+imageWidth,y+workHeight(),PAPER);
+        workSide(g, false, imageHeight, EDGE, PAPER);
         g.fill(x+8,y+21,x+imageWidth-8,y+22,EDGE);
         g.fill(x+8,y+26,x+124,y+139,0xFFCDD3C0);
         var geometry=GatheringRules.get().tier(menu.tier());
@@ -81,13 +81,12 @@ public final class GatheringScreen extends WorkstationScreen<GatheringMenu> {
         int issue=Math.clamp(menu.value(4),0,issues.length-1);
         String status=issues[issue];
         if(issue>0)status+=" ("+menu.value(5)+","+menu.value(6)+","+menu.value(7)+")";
-        g.drawString(font,status,10,144-1,issue>0?0xFF9B4935:INK,false);
+        g.drawString(font,status,10,139,issue>0?0xFF9B4935:INK,false);
         g.drawString(font,queued==null?"待放入可用灵石":"下一枚"+queued.label+" +"+menu.value(13)/100.0+"%",136,103,GREEN,false);
-        g.drawString(font,"随身物品",10,162,INK,false);
         g.drawString(font,"空闲不耗能",10,180,GREEN,false);
         g.drawString(font,"固本不耗能",10,193,GREEN,false);
         var geometry=GatheringRules.get().tier(menu.tier());
-        g.drawString(font,(geometry.innerRadius()*2+1)+"×"+(geometry.innerRadius()*2+1)+" 生效",10,206,GREEN,false);
+        g.drawWordWrap(font, Component.literal((geometry.innerRadius()*2+1)+"×"+(geometry.innerRadius()*2+1)+" 生效"), 10, 206, 46, GREEN);
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float delta){
         refreshBlueprint();

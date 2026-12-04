@@ -27,7 +27,7 @@ public final class StorageBagForgeMenu extends AbstractContainerMenu {
     public static final int SELECT_KIND = 1;
     public static final int WIDTH = 230, HEIGHT = 220;
     public static final int INPUT_X = 32, OUTPUT_X = 182, WORK_Y = 59;
-    public static final int INVENTORY_X = 34, INVENTORY_Y = 141;
+    public static final int INVENTORY_X = 34, INVENTORY_Y = 137;
 
     public record Recipe(StorageBagRules.Kind kind, int tierIndex) {
         public StorageBagRules.Tier tier() { return StorageBagRules.tiers().get(tierIndex); }

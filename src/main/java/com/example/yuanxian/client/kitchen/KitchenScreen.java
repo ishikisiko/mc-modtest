@@ -28,8 +28,6 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
         super(menu, inventory, title);
         imageWidth = KitchenMenu.WIDTH;
         imageHeight = KitchenMenu.HEIGHT;
-        inventoryLabelX = 36;
-        inventoryLabelY = 133;
     }
 
     @Override protected void init() {
@@ -62,8 +60,8 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
     }
 
     @Override protected void renderStation(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF514332);
-        graphics.fill(leftPos + 2, topPos + 2, leftPos + imageWidth - 2, topPos + imageHeight - 2, 0xFFECE0C1);
+        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + workHeight(), 0xFF514332);
+        graphics.fill(leftPos + 2, topPos + 2, leftPos + imageWidth - 2, topPos + workHeight() - 2, 0xFFECE0C1);
         graphics.fill(leftPos + 7, topPos + 44, leftPos + imageWidth - 7, topPos + 119, 0xFFDCCCAD);
         for (var slot : stationSlots) {
             int x = leftPos + slot.x, y = topPos + slot.y;
@@ -87,8 +85,7 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
         var slot = menu.getSlot(index);
         int x = leftPos + slot.x, y = topPos + slot.y;
         if (slot.hasItem()) return;
-        graphics.renderFakeItem(display, x, y);
-        graphics.fill(x, y, x + 16, y + 16, 0x72E9DFC2);
+        ingredientHint(graphics, slot, display, 0x8FE9DFC2);
         if (display.getCount() > 1)
             graphics.drawString(font, Integer.toString(display.getCount()), x + 9, y + 8, INK, false);
     }
@@ -103,7 +100,6 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
         graphics.drawString(font, text("bowls"), 17, 84, MUTED, false);
         graphics.drawString(font, text("fuel"), 58, 84, MUTED, false);
         graphics.drawString(font, text("status." + menu.value(STATUS)), 13, 121, MUTED, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, INK, false);
     }
 
     @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)
