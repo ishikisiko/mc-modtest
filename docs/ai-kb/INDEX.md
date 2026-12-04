@@ -109,7 +109,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 乾坤阵：[搭建和扩建](../../guidebook/getting_started/alchemy_array.md#用终端搭建乾坤阵)。搭建终端按相连的阵段生成蓝图，服务端登记阵段及核心归属。
 
-多方块自动化与经济定位：[讨论前提、聚灵阵与工坊分工、对外订单和待逐项设计清单](../features/automation-economy-brief.md)。[初期药铺收购订单设计](../features/early-herb-procurement.md)覆盖首单、日常收购、交货结算与验收条件。
+多方块自动化与经济定位：[讨论前提、聚灵阵与工坊分工、对外订单和待逐项设计清单](../features/automation-economy-brief.md)。初期药铺收购订单见[交互方案](../features/previews/early-herb-procurement.html)及[功能设计草案](../features/early-herb-procurement.md)。
 
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
