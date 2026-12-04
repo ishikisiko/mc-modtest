@@ -168,6 +168,8 @@ public final class CombatEvents {
 
     /** Unload, removal and dimension change all leave the level; drop any freeze or stun. */
     private static void onEntityJoinLevel(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.LivingEntity actor)
+            com.example.yuanxian.equipment.traits.InnateGearCombat.resumed(actor);
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof com.example.yuanxian.entity.npc.NpcEntity npc)
             com.example.yuanxian.entity.npc.NpcCombatRuntime.joined(npc);
     }

@@ -47,6 +47,7 @@ import static com.example.yuanxian.equipment.traits.InnateGearRules.*;
 public final class InnateGearCombat {
     private static final int COMBAT_TICKS = 200, HOLD_SHIELD_TICKS = 80, MAX_COUNTERS = 128;
     private static final String PREFIX = "innate_gear/";
+    private static final String DEFERRED_NBT = "yuanxian:innate_gear_deferred";
     private static final ResourceLocation MOVE = id("movement"), KNOCKBACK = id("knockback"), ATTACK = id("attack_speed");
     private static final ResourceKey<net.minecraft.world.damagesource.DamageType> SETTLEMENT = ResourceKey.create(
             Registries.DAMAGE_TYPE, ResourceLocation.parse("yuanxian:innate_gear_settlement"));
@@ -132,7 +133,7 @@ public final class InnateGearCombat {
     }
 
     private static State state(LivingEntity actor) {
-        var state = STATES.computeIfAbsent(actor, unused -> new State());
+        var state = STATES.computeIfAbsent(actor, InnateGearCombat::readState);
         var held = actor.getMainHandItem();
         if (state.held != held) {
             state.held = held;
@@ -313,6 +314,7 @@ public final class InnateGearCombat {
                     bonus.map(t -> (long)t.threshold()).orElse(0L), item.layers());
             for (int i = 1; i <= item.layers(); i++)
                 state.debts.add(new Repayment(target, delayed / item.layers(), now(target) + item.duration() * i / item.layers(), account));
+            saveDebts(target, state);
             damage -= (float) delayed;
         }
         return Math.max(0, damage);
@@ -774,11 +776,63 @@ public final class InnateGearCombat {
             }
             case SETTLE -> {
                 if (state.debts.isEmpty()) return false;
-                return settle(state, rule, state.lastDealt);
+                boolean settled = settle(state, rule, state.lastDealt);
+                if (settled) saveDebts(actor, state);
+                return settled;
             }
             default -> { return false; }
         }
         return true;
+    }
+
+    public static void resumed(LivingEntity actor) {
+        if (readyActor(actor) && actor.getPersistentData().contains(DEFERRED_NBT)) state(actor);
+    }
+
+    private static State readState(LivingEntity actor) {
+        var state = new State();
+        var data = actor.getPersistentData().getList(DEFERRED_NBT, net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(32, data.size()); i++) {
+            var saved = data.getCompound(i);
+            var entries = saved.getList("payments", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            double amount = saved.getDouble("original");
+            if (!(amount > 0) || !Double.isFinite(amount) || entries.isEmpty() || entries.size() > 3
+                    || state.debts.size() + entries.size() > 32) continue;
+            var account = new Account(amount, Math.clamp(saved.getDouble("refund"), 0, 1),
+                    Math.clamp(saved.getLong("refund_cap"), 0, 100_000), entries.size());
+            account.paid = Math.clamp(saved.getDouble("paid"), 0, amount);
+            account.offset = Math.clamp(saved.getDouble("offset"), 0, amount);
+            for (int j = 0; j < entries.size(); j++) {
+                var entry = entries.getCompound(j);
+                state.debts.add(new Repayment(actor, Math.clamp(entry.getDouble("amount"), 0, amount),
+                        Math.max(0, entry.getLong("tick")), account));
+            }
+        }
+        return state;
+    }
+
+    private static void saveDebts(LivingEntity actor, State state) {
+        var data = actor.getPersistentData();
+        if (!actor.isAlive() || state.debts.isEmpty()) { data.remove(DEFERRED_NBT); return; }
+        var receipts = new java.util.LinkedHashMap<Account, net.minecraft.nbt.ListTag>();
+        for (var payment : state.debts) {
+            var entry = new net.minecraft.nbt.CompoundTag();
+            entry.putDouble("amount", payment.amount);
+            entry.putLong("tick", payment.tick);
+            receipts.computeIfAbsent(payment.account, unused -> new net.minecraft.nbt.ListTag()).add(entry);
+        }
+        var saved = new net.minecraft.nbt.ListTag();
+        receipts.forEach((account, payments) -> {
+            var receipt = new net.minecraft.nbt.CompoundTag();
+            receipt.putDouble("original", account.original);
+            receipt.putDouble("refund", account.refund);
+            receipt.putLong("refund_cap", account.maxRefund);
+            receipt.putDouble("paid", account.paid);
+            receipt.putDouble("offset", account.offset);
+            receipt.put("payments", payments);
+            saved.add(receipt);
+        });
+        data.put(DEFERRED_NBT, saved);
     }
 
     private static boolean settle(State state, Trait rule, double dealt) {
@@ -880,7 +934,7 @@ public final class InnateGearCombat {
 
     public static void tick(net.minecraft.server.MinecraftServer server) {
         for (var player : server.getPlayerList().getPlayers())
-            if (readyActor(player) && !traits(player.getMainHandItem()).isEmpty()) state(player);
+            if (readyActor(player) && (!traits(player.getMainHandItem()).isEmpty() || player.getPersistentData().contains(DEFERRED_NBT))) state(player);
         for (var actor : List.copyOf(STATES.keySet())) {
             if (!readyActor(actor)) { forget(actor); continue; }
             var state = state(actor);
@@ -906,9 +960,11 @@ public final class InnateGearCombat {
             }
             state.cooldowns.entrySet().removeIf(e -> e.getValue() <= now);
             state.colors.values().removeIf(e -> e.until <= now);
+            boolean repaid = false;
             for (var debt : List.copyOf(state.debts)) {
                 if (debt.tick > now) continue;
                 state.debts.remove(debt);
+                repaid = true;
                 Account account = debt.account;
                 if (debt.amount > 0) {
                     var holder = actor.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SETTLEMENT);
@@ -922,6 +978,7 @@ public final class InnateGearCombat {
                 if (--account.outstanding == 0 && account.paid + 1e-5 >= account.original / 2 && qiServer(actor))
                     restore(actor, Math.min(account.maxRefund, (long) (CombatCaster.capacity(actor) * account.refund)));
             }
+            if (repaid) saveDebts(actor, state);
             statusEnds(actor, state);
             var rules = traits(actor.getMainHandItem());
             int index = 0;
