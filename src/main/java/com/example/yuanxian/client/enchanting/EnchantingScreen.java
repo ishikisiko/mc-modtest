@@ -16,8 +16,11 @@ import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +36,16 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
     private final List<Control> controls = new ArrayList<>();
     private static final int RUNES_PER_PAGE = 6;
     private final List<Button> catalogue = new ArrayList<>();
+    private final ItemStack tableIcon = Items.ENCHANTING_TABLE.getDefaultInstance();
+    private final ItemStack bookIcon = Items.ENCHANTED_BOOK.getDefaultInstance();
+    private final List<ItemStack> stoneIcons =
+            RULES.stones().stream()
+                    .map(
+                            stone ->
+                                    BuiltInRegistries.ITEM
+                                            .get(EnchantingRules.id(stone.id()))
+                                            .getDefaultInstance())
+                    .toList();
     private Mode layout;
     private boolean choosing, adjusting;
     private static final int CHOOSE = -1;
@@ -184,9 +197,9 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
             button(243, y, 14, "＋", RAISE + i, () -> menu.level(row) > 0);
             if (seal)
                 button(
-                        261,
+                        257,
                         y,
-                        34,
+                        39,
                         () -> menu.heldIndex() == row && menu.canHold() ? "已锁" : "锁定",
                         HOLD + i,
                         () -> menu.level(row) > 0 && menu.canHold(),
@@ -210,9 +223,9 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
                     menu::formed,
                     "开启后，适用的宝藏附魔加入候选，附带负面词条的概率升高。再抽一次即可采用当前设置。");
             button(
-                    249,
+                    195,
                     127,
-                    46,
+                    97,
                     () -> "刻写 " + menu.cost(),
                     WRITE,
                     () -> menu.mask() != 0,
@@ -223,8 +236,8 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
             return;
         }
         button(136, 104, 48, "青金石", DRAW, () -> !menu.input().isEmpty());
-        button(187, 104, 49, "经验 ×3", XP, () -> !menu.input().isEmpty());
-        button(239, 104, 56, () -> "刻写 " + menu.cost() + "墨", WRITE, () -> menu.mask() != 0, "");
+        button(139, 104, 74, "经验 ×3", XP, () -> !menu.input().isEmpty());
+        button(218, 104, 76, () -> "刻写 " + menu.cost() + "墨", WRITE, () -> menu.mask() != 0, "");
         button(136, 123, 16, "‹", PREVIOUS, () -> !menu.catalogue().isEmpty());
         button(279, 123, 16, "›", NEXT, () -> !menu.catalogue().isEmpty());
         chooser(123);
@@ -436,10 +449,20 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
     private void scene(GuiGraphics g, int x, int y, float partial) {
         if (minecraft == null || minecraft.level == null) return;
         float time = minecraft.level.getGameTime() % 72000 + partial;
+        if (layout == Mode.TABLE) {
+            MachineArt.item(g, tableIcon, x + 40, y + 45, 52);
+            MachineArt.item(g, bookIcon, x + 54, y + 34, 23);
+            return;
+        }
+        if (layout == Mode.STONE) {
+            MachineArt.part(g, Part.CLAMP, x + 42, y + 53, 43, false);
+            MachineArt.item(g, stoneIcons.get(menu.selection()), x + 49, y + 34, 33);
+            return;
+        }
         var pose = g.pose();
         g.enableScissor(x + 12, y + 33, x + 121, y + 93);
         pose.pushPose();
-        pose.translate(x + 65, y + 84, 90);
+        pose.translate(x + 65, y + (layout == Mode.LIBRARY ? 84 : 73), 90);
         float scale = layout == Mode.LIBRARY ? 4.15f : 6.2f;
         pose.scale(scale, -scale, scale);
         pose.mulPose(Axis.XP.rotationDegrees(24));
@@ -461,25 +484,9 @@ public final class EnchantingScreen extends WorkstationScreen<EnchantingMenu> {
                         "bronze",
                         FULL_LIGHT);
             EnchantingRenderer.library(pose, buffers, FULL_LIGHT, time);
-        } else if (layout == Mode.SEAL) {
+        } else {
             CasketRenderer.render(
                     pose, buffers, FULL_LIGHT, menu.mask() == 0 ? 1 : 2, 1, List.of(), -1);
-        } else {
-            EnchantingRenderer.box(
-                    pose, buffers, -2.5f, -.3f, -2.5f, 5, .3f, 5, "slate", FULL_LIGHT);
-            EnchantingRenderer.box(
-                    pose,
-                    buffers,
-                    -.5f,
-                    0,
-                    -.5f,
-                    1,
-                    .75f,
-                    1,
-                    layout == Mode.STONE ? "bronze" : "rose",
-                    FULL_LIGHT);
-            EnchantingRenderer.box(
-                    pose, buffers, -.30f, .75f, -.20f, .60f, .08f, .40f, "ivory", FULL_LIGHT);
         }
         g.flush();
         pose.popPose();
