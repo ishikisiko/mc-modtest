@@ -119,18 +119,30 @@ class PlayerAffairsTest {
     }
 
     @Test
-    void contributionBarHoldsAtRegistration() {
-        var ctx = ctx();
+    void contributionBarHoldsAtRegistration() throws IOException {
+        Path resources = Path.of("src/main/resources");
+        var rules = com.google.gson.JsonParser.parseString(Files.readString(resources.resolve(SimData.DIRECTORY + "rules.json")))
+                .getAsJsonObject();
+        rules.getAsJsonObject("player").getAsJsonObject("promotion").getAsJsonObject("inner")
+                .addProperty("contribution", 5);
+        var custom = WorldSim.loadData(path -> {
+            if (path.equals(SimData.DIRECTORY + "rules.json")) {
+                return new java.io.ByteArrayInputStream(rules.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            Path file = resources.resolve(path);
+            return Files.isRegularFile(file) ? Files.newInputStream(file) : null;
+        });
+        var ctx = new SimContext(StateCodec.fromBytes(genesis, custom.realms()), custom, graph, DPY);
         var sect = home(ctx);
         PlayerAffairs.join(ctx, ALICE, "Alice", sect.id, ABLE);
         var m = ctx.state.playerMembers.get(ALICE);
-        var inner = data.rules().player().promotion().inner();
+        var inner = custom.rules().player().promotion().inner();
         m.realmId = inner.stage().realm();
         m.stageIndex = inner.stage().stage();
-        m.contribution = inner.contribution() - 1;
+        m.setContribution(inner.contribution() - 1);
         SectTournaments.advanceMonth(ctx, 0);
         assertEquals(Enrollment.BELOW_THRESHOLD, SectTournaments.eligibility(ctx, sect.id, ALICE));
-        m.contribution = inner.contribution();
+        m.setContribution(inner.contribution());
         assertEquals(Enrollment.ENTERED, SectTournaments.eligibility(ctx, sect.id, ALICE));
         assertEquals("outer", m.rank);
     }
