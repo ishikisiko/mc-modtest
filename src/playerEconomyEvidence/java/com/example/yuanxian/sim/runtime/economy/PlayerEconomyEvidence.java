@@ -214,7 +214,7 @@ public final class PlayerEconomyEvidence {
         var menu = open(owner, counter);
         var procurement = sim().sectProcurement(sect);
         var order = procurement.orders().get(1);
-        owner.getInventory().add(new ItemStack(CommerceInventory.item(order.item()), order.personal()));
+        giveSupplyEquipment(owner, order.item(), order.personal());
         int saleRow = row(menu, "proc/" + procurement.month() + "/1");
         menu.act(owner, new EconomyIntentPayload(menu.containerId, menu.token, menu.sequence(), saleRow, order.personal()));
         check("actual_procurement_progress", sim().sectProcurement(sect).orders().get(1).filled() == order.personal(),
@@ -267,6 +267,113 @@ public final class PlayerEconomyEvidence {
         var xyz=expected.getAsJsonArray("broken_board");var root=new BlockPos(xyz.get(0).getAsInt(),xyz.get(1).getAsInt(),xyz.get(2).getAsInt());server.overworld().getChunk(root);
         check("broken_board_is_not_regenerated_on_restart",server.overworld().getBlockState(root).isAir(),root);finish(server);
     }
+    private static void giveSupplyEquipment(ServerPlayer player, String item, int count) {
+        for (int i = 0; i < count; i++) {
+            var stack = new ItemStack(CommerceInventory.item(item));
+            stack.set(ModDataComponents.FORGE_MARK.get(), com.example.yuanxian.forging.ForgeMark.uninfused(1));
+            check("equipment_fixture_inserted_" + checks.size(), player.getInventory().add(stack), item);
+        }
+    }
+
+    private static void supply(MinecraftServer server) throws Exception {
+        if (stage == 0) {
+            owner = actor(server, OWNER, "EconomyOwner", false);
+            other = actor(server, OTHER, "EconomyOther", false);
+            WorldSimRuntime.setPaused(false);
+            var chosen = sim().sects(false).stream().filter(s -> s.tierId().equals("main")).findFirst().orElseThrow();
+            sect = chosen.id();
+            sim().joinSect(id(), "EconomyOwner", sect, WorldSimPlayers.qualification(owner), true);
+            var plot = WorldPlanRuntime.generator(server.overworld()).orElseThrow().plan()
+                    .sectAtGate(chosen.gateX(), chosen.gateZ()).orElseThrow();
+            var blueprint = SectBlueprint.get(plot.blueprintId());
+            var origin = new BlockPos(plot.x(), plot.baseY(), plot.z());
+            counter = origin.offset(blueprint.linlangCounter);
+            counterReader = origin.offset(blueprint.linlangReader);
+            load(server.overworld(), new BlockPos(plot.gateX(), plot.gateY(), plot.gateZ()));
+            load(server.overworld(), counter);
+            for (var scriptureShelf : blueprint.shelves) load(server.overworld(), origin.offset(scriptureShelf.position()));
+            GateRealizer.bindLoaded(server.overworld(), sim());
+            stage = 1;
+            nextTick = server.getTickCount() + 6;
+            return;
+        }
+
+        check("actual_sect_counter", server.overworld().getBlockState(counter).is(ModBlocks.LINLANG_COUNTER.get()), counter);
+        var list = sim().sectProcurement(sect);
+        var before = list.orders().get(1);
+        var item = CommerceInventory.item(before.item());
+        for (var player : List.of(owner, other)) {
+            visit(player, counterReader);
+            giveSupplyEquipment(player, before.item(), before.personal());
+            var menu = open(player, counter);
+            int sale = row(menu, "proc/" + list.month() + "/1");
+            var request = new EconomyIntentPayload(menu.containerId, menu.token, menu.sequence(), sale, before.personal());
+            menu.act(player, request);
+            check("equipment_removed_" + player.getGameProfile().getName(), count(player, item) == 0, menu.status());
+            var committed = sim().sectProcurement(sect).orders().get(1);
+            check("personal_delivery_recorded_" + player.getGameProfile().getName(),
+                    committed.delivered().get(player.getUUID().toString()) == before.personal(), committed);
+            menu.act(player, request);
+            check("replay_preserves_shared_count_" + player.getGameProfile().getName(),
+                    committed.equals(sim().sectProcurement(sect).orders().get(1)), committed);
+        }
+        var committed = sim().sectProcurement(sect).orders().get(1);
+        check("both_players_share_filled_quota", committed.filled() == committed.total(), committed);
+        check("personal_contribution_separated",
+                sim().sectSupplyAccount(id(), sect).contribution() > 0
+                        && sim().sectSupplyAccount(OTHER.toString(), sect).contribution() == 0, committed);
+        check("outsider_received_standing_and_reputation",
+                sim().sectSupplyAccount(OTHER.toString(), sect).points() > 0
+                        && sim().sectSupplyAccount(OTHER.toString(), sect).standing() > 0, committed);
+
+        var offers = sim().sectSupplyOffers(id(), sect);
+        int index = java.util.stream.IntStream.range(0, offers.size()).filter(i -> offers.get(i).tier() == 1)
+                .boxed().min(Comparator.comparingInt(i -> offers.get(i).goods().contribution())).orElseThrow();
+        EconomyRuntime.openSupply(owner, counter, "shelf/" + index / 3);
+        var menu = (EconomyMenu) owner.containerMenu;
+        var goods = offers.get(index).goods();
+        int previousContribution = sim().sectSupplyAccount(id(), sect).contribution();
+        int previousGoods = count(owner, CommerceInventory.item(goods.item()));
+        act(owner, menu, "shelf/" + index);
+        int spent = sim().sectSupplyAccount(id(), sect).contribution();
+        check("real_shelf_exchange", spent == previousContribution - goods.contribution()
+                && count(owner, CommerceInventory.item(goods.item())) == previousGoods + 1, menu.status());
+
+        owner.closeContainer();
+        other.closeContainer();
+        Files.createDirectories(OUT);
+        var expected = new JsonObject();
+        expected.addProperty("sect", sect);
+        expected.addProperty("month", list.month());
+        expected.addProperty("filled", committed.filled());
+        expected.addProperty("contribution", spent);
+        expected.addProperty("owner_points", sim().sectSupplyAccount(id(), sect).points());
+        expected.addProperty("other_points", sim().sectSupplyAccount(OTHER.toString(), sect).points());
+        expected.addProperty("item", goods.item());
+        expected.addProperty("items", previousGoods + 1);
+        Files.writeString(OUT.resolve("expected-supply.json"), expected.toString());
+        server.getPlayerList().saveAll();
+        WorldSimSavedData.get(server.overworld()).setDirty();
+        finish(server);
+    }
+
+    private static void supplyRestart(MinecraftServer server) throws Exception {
+        var expected = JsonParser.parseString(Files.readString(OUT.resolve("expected-supply.json"))).getAsJsonObject();
+        int target = expected.get("sect").getAsInt();
+        owner = actor(server, OWNER, "EconomyOwner", true);
+        other = actor(server, OTHER, "EconomyOther", true);
+        var procurement = sim().sectProcurement(target);
+        var account = sim().sectSupplyAccount(id(), target);
+        check("procurement_resumes_after_restart", procurement.month() == expected.get("month").getAsLong()
+                && procurement.orders().get(1).filled() == expected.get("filled").getAsInt(), procurement);
+        check("personal_supply_and_contribution_resume", account.points() == expected.get("owner_points").getAsInt()
+                && account.contribution() == expected.get("contribution").getAsInt()
+                && sim().sectSupplyAccount(OTHER.toString(), target).points() == expected.get("other_points").getAsInt(), account);
+        check("exchanged_item_survives_restart", count(owner, CommerceInventory.item(expected.get("item").getAsString()))
+                == expected.get("items").getAsInt(), expected.get("item"));
+        finish(server);
+    }
+
     private static void finish(MinecraftServer server) throws Exception {
         // 测试驻留只服务于跨城观察；停服前释放，并让正常 tick 完成在途区块与卸载。
         var level=server.overworld();
@@ -283,6 +390,8 @@ public final class PlayerEconomyEvidence {
         if(server.getTickCount()<80||server.getTickCount()<nextTick)return;
         try {
             if(PHASE.equals("restart")){restart(server);return;}
+            if(PHASE.equals("supply")){supply(server);return;}
+            if(PHASE.equals("supply-restart")){supplyRestart(server);return;}
             switch(stage){case 0->begin(server);case 1->inspectCities(server);case 2->fullInventory(server);case 3->completeTown(server);case 4->takeSectTask(server);case 5->turnInSect(server);case 6->exchangeGoods(server);default->freeManualAndSave(server);}
         } catch(Throwable error) { error.printStackTrace();failures.add(error.toString());try{finish(server);}catch(Exception nested){server.halt(false);} }
     }
