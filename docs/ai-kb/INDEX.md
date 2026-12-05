@@ -121,6 +121,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [城镇与宗门供货声誉及高级物资功法解锁设计](../features/supply-reputation-unlocks.md)记录 0.191.0 的八城统一商行信誉 0–20 档（`5 境界 × 4 品质` 交错排列，上境天阶高于下境黄阶）、八城四阶特供货架、天衡殿按 `tierOf(r, g)` 准入与定向寻书，以及分宗 4 档/总舵 8 档/主宗 12 档月度分批采购、细化琳琅阁和外宗客卿传法。
 
+[灵石用途拓展与高阶炉鼎注灵方案](../features/spirit-stone-expansion-plan.md)记录 2026-12-05 玩家侧灵石消耗方向，以及金丹起丹炉阵/玄枢鼎灵石供能拓展模块的三层搭配、纯 1:1 平加定价规则与装备注灵数值表（设计提案，尚未实现）。
+
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
