@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.193.0
+
+- 丹炉阵、炼器鼎和拓符阵共用通用功能舱。舱门在机体成型时使用所在部位的材质，主控左侧可直接打开已装的进料、出料和供灵舱。
+- 金丹及以上器谱改为在炼器鼎用锭锻造成品，可在开炉前选择注灵工艺。蕴灵舱按上、中、下品分类存放灵石。
+- 搭建终端支持三类机体升级和拆除。升级时保留主控库存和仍合用的舱室，被替换的结构件及库存返还。拆除时背包放不下的物品掉在玩家身边。
+
 ## 0.192.0
 
 - 重做青铜、回焰和凝露丹炉阵。三档采用方形承台、可换舱室及炉腹火窗，搭建终端读取对应的完整蓝图。

@@ -51,6 +51,7 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
         // 从鼎口上方取环境光，避免控制器被鼎壁包围而使整座鼎漆黑。
         light = LevelRenderer.getLightColor(level, block.getBlockPos().relative(back, offset).above(rules.layout(tier).top() + 1));
 
+        com.example.yuanxian.client.machine.ChamberRenderer.drawApron(block, pose, buffers, light, overlay);
         pose.pushPose();
         pose.translate(cx, -1, cz);
         // 北向为网格原朝向：局部 +x 为右，+z 为后。
@@ -86,6 +87,8 @@ public final class ForgingArrayRenderer implements BlockEntityRenderer<ForgingAr
                                              Direction facing, ForgingArrayRules.Tier tier) {
         var appearance = ForgingArrayMesh.INSTANCE.get(tier);
         if (appearance == null) return;
+        com.example.yuanxian.client.machine.ChamberRenderer.previewApron(facing, tier, pose, buffers, FULL_BRIGHT,
+                OverlayTexture.NO_OVERLAY);
         var back = facing.getOpposite();
         int offset = ForgingArrayRules.CENTER_Z;
         pose.pushPose();

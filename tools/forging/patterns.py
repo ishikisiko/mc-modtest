@@ -46,7 +46,7 @@ class PatternArt:
         return self.textures[ref]
 
     def emblem(self, recipe):
-        if recipe in self.equipment and recipe not in self.emblems:
+        if (recipe in self.equipment or recipe == "jindan_jinwu_gauntlet") and recipe not in self.emblems:
             path = self.root / f'src/main/resources/assets/yuanxian/textures/item/{recipe}.png'
             with Image.open(path) as icon:
                 rgba = icon.convert('RGBA')

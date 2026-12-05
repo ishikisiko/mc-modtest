@@ -14,36 +14,17 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
-/**
- * Compact Chinese blueprint and manual infusion screen. Structure and costs are never invented by
- * the UI.
- */
+/** The ding controls both direct crafting and its installed chamber views. */
 public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu> {
     private static final int PAPER = 0xFFE0D6BB,
             INK = 0xFF343C35,
             GOLD = 0xFF82643B,
             JADE = 0xFF905838,
             MUTED = 0xFF716E60;
-    private static final String[] ROLE_NAMES = {
-        "留空", "阵枢", "阵基", "鼎壁", "炉心", "阵柱", "导火角座", "凝火匣", "镇星柱", "悬衡梁"
-    };
-    private final Map<ForgingArrayRules.Role, net.minecraft.world.item.ItemStack> planIcons =
-            new EnumMap<>(ForgingArrayRules.Role.class);
-    private static final int[] COLORS = {
-        0xFFCDC6B0,
-        0xFFA88750,
-        0xFF969889,
-        0xFF64716D,
-        0xFFB67A4C,
-        0xFF4D9688,
-        0xFF9C7942,
-        0xFFA55A42,
-        0xFF576E91,
-        0xFF756C8D
-    };
     private static final String[] STATUS = {
         "放入成品，选择专长后开炉",
         "炉心炼灵中",
@@ -62,22 +43,30 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         "温养材料不足，或火种已成熟",
         "火种温养完成",
         "熟练度不足，暂不能凝练真火",
-        "本炉需要更高档的鼎，扩建成型后可继续"
+        "本炉需要更高档的鼎，扩建成型后可继续",
+        "尚未研习此器谱",
+        "请装配进料舱与出料舱",
+        "蕴灵舱中品灵石不足",
+        "锻造失败"
     };
-    private Button start, cancel, nurture, trueFire, nextTraits, blueprintButton;
+    private Button start, cancel, nurture, trueFire, nextTraits;
     private final List<Button> traits = new ArrayList<>();
-    private Tier pinnedBlueprint;
-    private int layer = -1, traitPage;
+    private int traitPage, recipePage;
+    private boolean recipePicker;
+    private final com.example.yuanxian.client.machine.ChamberStrip chambers = new com.example.yuanxian.client.machine.ChamberStrip(5, 3);
+    private Button picker, directStart, directCancel, recipePrev, recipeNext, viewSwitch;
+    private final List<Button> methods = new ArrayList<>();
+    private final List<Button> recipeButtons = new ArrayList<>();
+    private List<Integer> knownRecipes = List.of();
+    private static final int RECIPE_PAGE_SIZE = 14;
     private boolean toolsOpen;
-    private Button prev, next, bag, ingots;
+    private Button bag, ingots;
 
     public ForgingArrayScreen(ForgingArrayMenu menu, Inventory player, Component title) {
         super(menu, player, title);
         imageWidth = ForgingArrayMenu.WIDTH;
         imageHeight = ForgingArrayMenu.HEIGHT;
-        ForgingArrayContent.PARTS.forEach(
-                (role, block) ->
-                        planIcons.put(role, new net.minecraft.world.item.ItemStack(block.get())));
+
     }
 
     private void send(int action) {
@@ -93,36 +82,6 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
     protected void init() {
         super.init();
         traits.clear();
-        prev =
-                button(
-                        Part.LEFT,
-                        10,
-                        26,
-                        22,
-                        "‹",
-                        b -> layer = layer == -1 ? blueprint().top() : layer - 1);
-        next =
-                button(
-                        Part.RIGHT,
-                        111,
-                        26,
-                        22,
-                        "›",
-                        b -> layer = layer == blueprint().top() ? -1 : layer + 1);
-        blueprintButton =
-                button(
-                        Part.BOOK,
-                        35,
-                        26,
-                        73,
-                        "",
-                        b -> {
-                            var current = planTier();
-                            pinnedBlueprint = current == Tier.STELLAR ? Tier.BASE : current.next();
-                            layer = Math.min(layer, blueprint().top());
-                            updateBlueprintButton();
-                        });
-        blueprintButton.setTooltip(Tooltip.create(Component.literal("点击切换三档阵图，左右箭头切换楼层。")));
         nextTraits =
                 button(
                         Part.RIGHT,
@@ -173,33 +132,35 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
                         "储物袋",
                         b -> send(com.example.yuanxian.storagebag.StorageBagForgeMenu.OPEN_BUTTON));
         ingots = button(Part.CRUCIBLE, 12, 83, 113, "炉方", b -> send(IngotForgeMenu.OPEN_BUTTON));
+        viewSwitch = button(Part.WHEEL, 252, 3, 33, "", b -> send(ForgingArrayMenu.VIEW_BUTTON));
+        picker = button(Part.BOOK, 142, 24, 45, "器谱", b -> recipePicker = !recipePicker);
+        directStart = control(Part.FIRE, 195, 24, 48, 24, Component.literal("开炉锻造"),
+                b -> send(DingCrafting.START_BUTTON));
+        directCancel = button(Part.BACK, 268, 113, 33, "撤炉", b -> send(DingCrafting.CANCEL_BUTTON));
+        methods.clear();
+        for (int i = 0; i < 3; i++) {
+            final int process = i;
+            methods.add(button(Part.RUNE, 141 + i * 54, 84, 51, DingCrafting.process(i).label(),
+                    b -> send(DingCrafting.PROCESS_BUTTON + process)));
+        }
+        recipeButtons.clear();
+        for (int i = 0; i < RECIPE_PAGE_SIZE; i++) {
+            final int index = i;
+            var choice = control(Part.SLIP, 143 + i % 7 * 22, 70 + i / 7 * 22, 20, 19, Component.empty(), b -> {
+                int at = recipePage * RECIPE_PAGE_SIZE + index;
+                if (at < knownRecipes.size()) {
+                    send(DingCrafting.RECIPE_BUTTON + knownRecipes.get(at));
+                    recipePicker = false;
+                }
+            }).item(() -> {
+                int at = recipePage * RECIPE_PAGE_SIZE + index;
+                return at < knownRecipes.size() ? DingCrafting.recipes().get(knownRecipes.get(at)).icon() : ItemStack.EMPTY;
+            });
+            recipeButtons.add(choice);
+        }
+        recipePrev = button(Part.LEFT, 144, 116, 21, "‹", b -> recipePage--);
+        recipeNext = button(Part.RIGHT, 272, 116, 21, "›", b -> recipePage++);
         updateButtons();
-    }
-
-    private Tier planTier() {
-        return pinnedBlueprint == null ? menu.tier().next() : pinnedBlueprint;
-    }
-
-    private ForgingArrayRules.Layout blueprint() {
-        return ForgingArrayRules.get().layout(planTier());
-    }
-
-    private void updateBlueprintButton() {
-        var tier = planTier();
-        int width = blueprint().radius() * 2 + 1;
-        blueprintButton.setMessage(tier.label().copy().append(" " + width + "×" + width));
-    }
-
-    private static int tileSize(ForgingArrayRules.Layout layout) {
-        return Math.min(15, 80 / (layout.radius() * 2 + 1));
-    }
-
-    private static int tileX(ForgingArrayRules.Cell cell, ForgingArrayRules.Layout layout) {
-        return 72 + cell.x() * tileSize(layout) - tileSize(layout) / 2;
-    }
-
-    private static int tileY(ForgingArrayRules.Cell cell, ForgingArrayRules.Layout layout) {
-        return 54 + (cell.z() - ForgingArrayRules.CENTER_Z + layout.radius()) * tileSize(layout);
     }
 
     private List<String> traitChoices() {
@@ -218,11 +179,11 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
     }
 
     private void updateButtons() {
-        layer = Math.min(layer, blueprint().top());
-        updateBlueprintButton();
-        prev.visible = next.visible = blueprintButton.visible = !toolsOpen;
+        updateDirectButtons();
+        boolean legacy = !menu.showsDirect();
+        start.visible = legacy;
+        cancel.visible = legacy && menu.active();
         bag.visible = ingots.visible = nurture.visible = trueFire.visible = toolsOpen;
-        cancel.visible = menu.active();
         var required = IngotRecipes.refiningTier(menu.input());
         var p =
                 AuxiliaryRefining.prepare(
@@ -276,11 +237,11 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         var choices = traitChoices();
         int pages = pages(choices);
         traitPage = Math.min(traitPage, pages - 1);
-        nextTraits.visible = pages > 1;
+        nextTraits.visible = legacy && pages > 1;
         for (int i = 0; i < traits.size(); i++) {
             int index = traitPage * 3 + i;
             var b = traits.get(i);
-            b.visible = index < choices.size();
+            b.visible = legacy && index < choices.size();
             if (!b.visible) continue;
             String trait = choices.get(index);
             b.setMessage(
@@ -302,6 +263,42 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         }
     }
 
+    private void updateDirectButtons() {
+        boolean show = menu.showsDirect();
+        viewSwitch.visible = menu.highDing();
+        viewSwitch.active = !menu.active();
+        viewSwitch.setMessage(Component.literal(show ? "炼灵" : "锻造"));
+        if (!show || menu.active()) recipePicker = false;
+        var spec = DingCrafting.recipes().get(menu.directRecipe());
+        picker.visible = directStart.visible = show;
+        picker.active = !menu.active();
+        directStart.active = !menu.active() && !recipePicker && menu.tier().atLeast(spec.tier());
+        directStart.setTooltip(Tooltip.create(Component.literal("开炉锻造").append("\n").append(spec.icon().getHoverName())));
+        directCancel.visible = show && menu.directBusy();
+        for (int i = 0; i < methods.size(); i++) {
+            var button = methods.get(i);
+            button.visible = show && !recipePicker;
+            button.active = !menu.active() && menu.directProcess() != i;
+            int stones = DingCrafting.cost(menu.directRecipe(), i);
+            button.setTooltip(Tooltip.create(Component.literal(stones == 0 ? "常规锻造" : "中品灵石 ×" + stones)));
+        }
+        knownRecipes = java.util.stream.IntStream.range(0, DingCrafting.recipes().size())
+                .filter(menu::knowsDirect).boxed().toList();
+        recipePage = Math.clamp(recipePage, 0, Math.max(0, (knownRecipes.size() - 1) / RECIPE_PAGE_SIZE));
+        recipePrev.visible = recipeNext.visible = show && recipePicker && knownRecipes.size() > RECIPE_PAGE_SIZE;
+        recipePrev.active = recipePage > 0;
+        recipeNext.active = (recipePage + 1) * RECIPE_PAGE_SIZE < knownRecipes.size();
+        for (int i = 0; i < recipeButtons.size(); i++) {
+            int at = recipePage * RECIPE_PAGE_SIZE + i;
+            var button = recipeButtons.get(i);
+            button.visible = show && recipePicker && at < knownRecipes.size();
+            if (button.visible) {
+                var entry = DingCrafting.recipes().get(knownRecipes.get(at));
+                button.setTooltip(Tooltip.create(entry.icon().getHoverName().copy().append("\n需要").append(entry.tier().label())));
+            }
+        }
+    }
+
     @Override
     protected void containerTick() {
         super.containerTick();
@@ -318,29 +315,9 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         MachineArt.trough(
                 g, x + 171, y + 57, 91, 5, menu.progress(), menu.duration(), MachineArt.HEAT);
         sockets(g);
-        if (toolsOpen) return;
-        var layout = blueprint();
-        int size = tileSize(layout) - 1;
-        for (int i = 0; i < layout.cells().size(); i++) {
-            var cell = layout.cells().get(i);
-            if (cell.y() != layer) continue;
-            int xx = x + tileX(cell, layout), yy = y + tileY(cell, layout);
-            g.fill(xx, yy, xx + size, yy + size, COLORS[cell.role().ordinal()]);
-            switch (cell.role()) {
-                case AIR -> {}
-                case FOUNDATION, CASING -> {
-                    g.fill(xx, yy, xx + size, yy + 1, 0xFFB8B5A6);
-                    g.fill(xx, yy + 1, xx + 1, yy + size, 0xFFA4A69A);
-                }
-                default -> MachineArt.item(g, planIcons.get(cell.role()), xx, yy, size);
-            }
-            if (planTier() == menu.tier().next() && i == menu.mismatchIndex()) {
-                int red = 0xFFB44433;
-                g.fill(xx, yy, xx + size, yy + 1, red);
-                g.fill(xx, yy + size - 1, xx + size, yy + size, red);
-                g.fill(xx, yy, xx + 1, yy + size, red);
-                g.fill(xx + size - 1, yy, xx + size, yy + size, red);
-            }
+        if (!toolsOpen) {
+            chambers.refresh(menu.origin());
+            chambers.render(g, x + 10, y + 32, mouseX, mouseY);
         }
     }
 
@@ -349,17 +326,27 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         g.drawString(font, title, 10, 8, INK, false);
         g.drawString(font, "火种成熟度 " + menu.maturity(), 110, 8, MUTED, false);
         g.drawString(font, menu.tier().label(), 200, 8, menu.formed() ? JADE : 0xFF98452F, false);
-        if (!toolsOpen) {
-            String layerName = layer == -1 ? "底层阵基" : "第 " + (layer + 1) + " 层";
-            g.drawString(font, layerName, 72 - font.width(layerName) / 2, 45, INK, false);
-            if (planTier() == menu.tier().next() && menu.mismatchCount() > 0)
-                g.drawString(
-                        font,
-                        menu.mismatchIndex() < 0 ? "炉阵范围重叠" : "还有 " + menu.mismatchCount() + " 格不符",
-                        13,
-                        130,
-                        MachineArt.COPPER,
-                        false);
+        if (menu.showsDirect()) {
+            var spec = DingCrafting.recipes().get(menu.directRecipe());
+            g.drawString(font, "成品", 268, 31, INK, false);
+            if (!recipePicker) {
+                var material = spec.ingredients().entrySet().iterator().next();
+                String count = ForgingIngredients.description(material.getKey()).getString() + " ×" + material.getValue();
+                g.drawString(font, font.plainSubstrByWidth(spec.icon().getHoverName().getString(), 150), 144, 67, INK, false);
+                g.drawString(font, font.plainSubstrByWidth(count, 147), 144, 105, MUTED, false);
+                int code = menu.status();
+                String status = switch (code) {
+                    case 0 -> "";
+                    case 1 -> "炉内锻造中";
+                    case 4 -> "锻造完成";
+                    case 7 -> "进料舱缺少配方用锭";
+                    default -> code >= 0 && code < STATUS.length ? STATUS[code] : "";
+                };
+                g.drawString(font, font.plainSubstrByWidth(status, 160), 144, 128, INK, false);
+            } else if (knownRecipes.isEmpty()) {
+                g.drawString(font, "用器谱解锁锻造配方", 144, 80, MUTED, false);
+            }
+            return;
         }
         g.drawString(font, "炼灵产物", 258, 29, INK, false);
         var shown = menu.input().isEmpty() ? menu.output() : menu.input();
@@ -377,41 +364,14 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
             g.drawString(font, lines.get(i), 144, 117 + i * 10, INK, false);
     }
 
-    private net.minecraft.core.BlockPos worldPosition(ForgingArrayRules.Cell c) {
-        return ForgingArrayPattern.worldPos(menu.origin(), menu.facing(), c);
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        if (!toolsOpen && chambers.click(leftPos + 10, topPos + 32, x, y, button, this::send)) return true;
+        return super.mouseClicked(x, y, button);
     }
 
-    @Override
-    public void render(GuiGraphics g, int mx, int my, float partial) {
+    @Override public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
         renderTooltip(g, mx, my);
-        if (toolsOpen) return;
-        int localX = mx - leftPos, localY = my - topPos;
-        var layout = blueprint();
-        int size = tileSize(layout) - 1;
-        for (var cell : layout.cells())
-            if (cell.y() == layer) {
-                int x = tileX(cell, layout), y = tileY(cell, layout);
-                if (localX >= x && localX < x + size && localY >= y && localY < y + size) {
-                    var p = worldPosition(cell);
-                    var role = cell.role();
-                    long count = layout.cells().stream().filter(c -> c.role() == role).count();
-                    g.renderTooltip(
-                            font,
-                            Component.literal(
-                                    ROLE_NAMES[cell.role().ordinal()]
-                                            + "（共 "
-                                            + count
-                                            + " 格）  "
-                                            + p.getX()
-                                            + ", "
-                                            + p.getY()
-                                            + ", "
-                                            + p.getZ()),
-                            mx,
-                            my);
-                    break;
-                }
-            }
+        if (!toolsOpen) chambers.tooltip(g, leftPos + 10, topPos + 32, mx, my);
     }
 }

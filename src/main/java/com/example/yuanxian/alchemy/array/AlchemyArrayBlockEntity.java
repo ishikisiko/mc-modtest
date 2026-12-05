@@ -5,6 +5,7 @@ import com.example.yuanxian.golem.GolemSocket;
 import com.example.yuanxian.alchemy.*;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
+import com.example.yuanxian.machine.*;
 import com.example.yuanxian.aptitude.AptitudeRuntime;
 import com.example.yuanxian.block.entity.AlchemyFurnaceBlockEntity;
 import com.example.yuanxian.cultivation.CultivationService;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** The controller owns both herb lanes, the shared output and the frozen batch. */
-public final class AlchemyArrayBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+public final class AlchemyArrayBlockEntity extends BlockEntity implements WorldlyContainer, ChamberHost {
     private final GolemFurnace golemFurnace = new GolemFurnace();
 
     public GolemFurnace golemFurnace() { return golemFurnace; }
@@ -235,6 +236,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
             }
         }
         var recipe = recipe(lane);
+        refillChamberFuel(recipe);
         if (!ingredients(recipe, lane) || !fuel(recipe)) return false;
         authorizer = player.getUUID();
         score = aptitude;
@@ -341,6 +343,36 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
         array.tick();
     }
 
+    @Override public List<ChamberHost.Seat> chamberSeats(boolean validate) {
+        if (validate) freshCheck();
+        return AlchemyArrayPattern.chamberSeats(worldPosition, facing(), tier);
+    }
+
+    @Override public int chamberRoutes() { return tier == Tier.CONDENSING ? 2 : 0; }
+
+    @Override public net.neoforged.neoforge.items.IItemHandler chamberItems(ChamberEntity.Mode mode, int route) {
+        if (mode == ChamberEntity.Mode.OUTPUT)
+            return new ChamberInventory(this, slot -> !outputForPort(slot, route, tier).isEmpty(), 3, 4, 5, 6);
+        if (mode == ChamberEntity.Mode.INPUT)
+            return tier == Tier.BRONZE ? new ChamberInventory(this, slot -> !locked(slot, active() ? lane : -1), 0, 1, 7)
+                    : new ChamberInventory(this, slot -> !locked(slot, active() ? lane : -1), 0, 1, 7, 8, 9, 10);
+        return null;
+    }
+
+    private void refillChamberFuel(AlchemyRules.Recipe recipe) {
+        if (recipe == null || tier == Tier.NONE || !ingredients(recipe, lane)) return;
+        int need = recipe.fuelCount() - getItem(FUEL_SLOT).getCount();
+        if (need <= 0) return;
+        for (var chamber : spiritChambers()) {
+            var stones = chamber.takeStone(2, need, true);
+            if (stones.isEmpty()) continue;
+            int accepted = stones.getCount() - insertPort(FUEL_SLOT, stones, true).getCount();
+            if (accepted > 0) insertPort(FUEL_SLOT, chamber.takeStone(2, accepted, false), false);
+            need -= accepted;
+            if (need == 0) return;
+        }
+    }
+
     private void tick() {
         freshCheck();
         var port = GolemSocket.position(worldPosition, facing());
@@ -349,6 +381,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
         if (golemHeating) { golemFurnace.tick(workTier); setChanged(); }
         var recipe = recipe(lane);
         duration = recipe == null ? 0 : recipe.durationTicks();
+        if (!golemFurnace.busy() && level.getGameTime() % 5 == 0) refillChamberFuel(recipe);
         status = golemFurnace.busy() ? 7 : process(recipe);
         boolean lit = golemHeating || active() && (status == 4 || status == 7);
         BlockState state = getBlockState();

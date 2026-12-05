@@ -159,6 +159,8 @@ def main():
         else:path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
     from tools.forging.tool_models import retired_tool_meshes
     retired=[] if a.lang_only else list(materials.retired_paths(ROOT))+workshop.retired_paths(ROOT)+list(retired_tool_meshes(ROOT))
+    if not a.lang_only:
+        retired.append(ROOT/'src/main/resources/data/yuanxian/recipe/jindan_jinwu_gauntlet.json')
     crafts=json.loads((ROOT/'src/main/resources/data/yuanxian/forging/workshop.json').read_text())['crafts']
     for craft in ([] if a.lang_only else crafts):
         rid=craft['recipe']

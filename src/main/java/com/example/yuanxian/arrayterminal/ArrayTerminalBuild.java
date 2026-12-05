@@ -12,10 +12,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,7 +35,7 @@ final class ArrayTerminalBuild {
     private static final int UPDATE = Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS;
 
     record Plan(int built, Status status, List<Mark> marks, List<Cell> additions, Map<Item, Integer> cost,
-                Map<Item, Integer> backpack) { }
+                Map<Item, Integer> backpack, Map<BlockPos, BlockState> replaced) { }
 
     private record Debit(int slot, ItemStack before, int count) { }
 
@@ -44,10 +47,23 @@ final class ArrayTerminalBuild {
         var backpack = count(player.getInventory());
         if (reaches(site, built, tier)) {
             return new Plan(built, Status.COMPLETE, Collections.nCopies(cells.size(), Mark.INSTALLED),
-                    List.of(), Map.of(), backpack);
+                    List.of(), Map.of(), backpack, Map.of());
         }
 
-        return inspectCells(player, site.root(), cells, terminal, built, backpack, Set.of(), false,
+        var targetCells = new HashMap<BlockPos, Cell>();
+        for (var cell : cells) targetCells.put(cell.pos(), cell);
+        var replaced = new LinkedHashMap<BlockPos, BlockState>();
+        if (built > 0 && tier > built) for (var cell : site.cells(built)) {
+            if (cell.air() || !level.hasChunkAt(cell.pos()) || cell.pos().equals(site.root())) continue;
+            var current = level.getBlockState(cell.pos());
+            var target = targetCells.get(cell.pos());
+            if (cell.matches(current) && (target == null || !target.matches(current)))
+                replaced.put(cell.pos(), current);
+        }
+        var extra = new ArrayList<Cell>();
+        for (var pos : replaced.keySet()) if (!targetCells.containsKey(pos))
+            extra.add(new Cell(pos, Blocks.AIR.defaultBlockState(), false));
+        return inspectCells(player, site.root(), cells, terminal, built, backpack, Set.of(), false, replaced, extra,
                 proposed -> reaches(site, site.projected(level, proposed), tier));
     }
 
@@ -57,13 +73,14 @@ final class ArrayTerminalBuild {
 
     static Plan inspectCells(ServerPlayer player, BlockPos root, List<Cell> cells, ItemStack terminal,
                              Set<BlockPos> shared) {
-        return inspectCells(player, root, cells, terminal, 0, count(player.getInventory()), shared, true,
+        return inspectCells(player, root, cells, terminal, 0, count(player.getInventory()), shared, true, Map.of(), List.of(),
                 proposed -> true);
     }
 
     private static Plan inspectCells(ServerPlayer player, BlockPos root, List<Cell> cells, ItemStack terminal,
                                      int built, Map<Item, Integer> backpack, Set<BlockPos> shared,
-                                     boolean protectInstalled, Predicate<Map<BlockPos, BlockState>> projected) {
+                                     boolean protectInstalled, Map<BlockPos, BlockState> replaced, List<Cell> extra,
+                                     Predicate<Map<BlockPos, BlockState>> projected) {
         var level = player.serverLevel();
         var marks = new ArrayList<Mark>(cells.size());
         var additions = new ArrayList<Cell>();
@@ -72,7 +89,7 @@ final class ArrayTerminalBuild {
         Status obstruction = null;
         for (var cell : cells) {
             var pos = cell.pos();
-            var problem = shared.contains(pos) ? Status.SHARED : problem(player, level, cell, terminal);
+            var problem = shared.contains(pos) ? Status.SHARED : problem(player, level, cell, terminal, replaced.containsKey(pos));
             if (problem == null && protectInstalled && !pos.equals(root) && cell.matches(level.getBlockState(pos))
                     && (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, terminal)))
                 problem = Status.FORBIDDEN;
@@ -90,6 +107,12 @@ final class ArrayTerminalBuild {
                 if (obstruction == null) obstruction = problem;
             }
         }
+        for (var cell : extra) {
+            var problem = problem(player, level, cell, terminal, true);
+            if (problem != null && obstruction == null) obstruction = problem;
+            additions.add(cell);
+            proposed.put(cell.pos(), cell.state());
+        }
         Status status = obstruction;
         if (status == null) {
             if (!projected.test(proposed)) status = Status.SHARED;
@@ -97,19 +120,19 @@ final class ArrayTerminalBuild {
                 status = Status.SHORT;
             else status = Status.READY;
         }
-        return new Plan(built, status, List.copyOf(marks), List.copyOf(additions), Map.copyOf(cost), backpack);
+        return new Plan(built, status, List.copyOf(marks), List.copyOf(additions), Map.copyOf(cost), backpack, Map.copyOf(replaced));
     }
 
-    private static Status problem(ServerPlayer player, ServerLevel level, Cell cell, ItemStack terminal) {
+    private static Status problem(ServerPlayer player, ServerLevel level, Cell cell, ItemStack terminal, boolean replacing) {
         var pos = cell.pos();
         if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)) return Status.FORBIDDEN;
         if (!level.hasChunkAt(pos)) return Status.UNLOADED;
         var existing = level.getBlockState(pos);
         if (cell.matches(existing)) return null;
-        if (cell.air() || !existing.isAir()) return Status.BLOCKED;
+        if (!replacing && (cell.air() || !existing.isAir())) return Status.BLOCKED;
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, terminal))
             return Status.FORBIDDEN;
-        if (!level.isUnobstructed(cell.state(), pos, CollisionContext.empty())) return Status.OCCUPIED;
+        if (!cell.air() && !level.isUnobstructed(cell.state(), pos, CollisionContext.empty())) return Status.OCCUPIED;
         return null;
     }
 
@@ -149,7 +172,37 @@ final class ArrayTerminalBuild {
             if (!cell.air() && !cell.pos().equals(site.root()) && plan.marks().get(i) == Mark.INSTALLED
                     && site.usedByAnotherArray(level, cell, neighbors)) return Status.SHARED;
         }
+        if (!plan.replaced().isEmpty()) for (var cell : site.cells(plan.built())) {
+            if (plan.replaced().containsKey(cell.pos()) && site.usedByAnotherArray(level, cell, neighbors))
+                return Status.SHARED;
+        }
         return place(player, plan, plan.additions(), stillValid, () -> reaches(site, site.formed(level), tier), () -> { });
+    }
+
+    static Status dismantle(ServerPlayer player, ArrayBlueprint site, ItemStack terminal, BooleanSupplier stillValid) {
+        var level = player.serverLevel();
+        int tier = site.formed(level);
+        if (tier == 0) return Status.REJECTED;
+        var removed = new ArrayList<Cell>();
+        var replaced = new LinkedHashMap<BlockPos, BlockState>();
+        var neighbors = new HashMap<BlockPos, Integer>();
+        for (var cell : site.cells(tier)) {
+            if (cell.air()) continue;
+            var pos = cell.pos();
+            if (!level.hasChunkAt(pos)) return Status.UNLOADED;
+            var actual = level.getBlockState(pos);
+            if (!cell.matches(actual)) return Status.BLOCKED;
+            if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, terminal))
+                return Status.FORBIDDEN;
+            if (!pos.equals(site.root()) && site.usedByAnotherArray(level, cell, neighbors)) return Status.SHARED;
+            replaced.put(pos, actual);
+            removed.add(new Cell(pos, Blocks.AIR.defaultBlockState(), false));
+        }
+        // Keep the controller and its inventory alive until all other edits have been staged.
+        removed.sort(java.util.Comparator.comparing(cell -> cell.pos().equals(site.root())));
+        var plan = new Plan(tier, Status.READY, List.of(), List.copyOf(removed), Map.of(),
+                count(player.getInventory()), Map.copyOf(replaced));
+        return place(player, plan, removed, stillValid, () -> level.getBlockState(site.root()).isAir(), () -> { });
     }
 
     static Status place(ServerPlayer player, Plan plan, List<Cell> protectedCells,
@@ -168,23 +221,36 @@ final class ArrayTerminalBuild {
                 return Status.FORBIDDEN;
         }
 
+        for (var entry : plan.replaced().entrySet()) {
+            if (!level.hasChunkAt(entry.getKey()) || level.getBlockState(entry.getKey()) != entry.getValue())
+                return Status.BLOCKED;
+            var event = new BlockEvent.BreakEvent(level, entry.getKey(), entry.getValue(), player);
+            if (NeoForge.EVENT_BUS.post(event).isCanceled()) return Status.FORBIDDEN;
+        }
+        if (!stillValid.getAsBoolean()) return Status.REJECTED;
+        var restoredItems = new ArrayList<ItemStack>();
         var changed = new ArrayList<BlockSnapshot>();
         boolean paid = false;
         level.captureBlockSnapshots = true;
         try {
             for (var cell : plan.additions()) {
                 var pos = cell.pos();
-                if (!level.getBlockState(pos).isAir()) return Status.BLOCKED;
+                var current = level.getBlockState(pos);
+                var prior = plan.replaced().get(pos);
+                if (prior == null ? !current.isAir() : current != prior) return Status.BLOCKED;
                 var original = BlockSnapshot.create(level.dimension(), level, pos, UPDATE);
-                if (!level.setBlock(pos, cell.state(), UPDATE)) return Status.REJECTED;
+                if (prior != null) restoredItems.addAll(ArrayRecovery.contents(level, pos));
+                if (!ArrayRecovery.set(level, pos, cell.state(), UPDATE)) return Status.REJECTED;
                 changed.add(original);
             }
             level.captureBlockSnapshots = false;
             level.capturedBlockSnapshots.clear();
-            boolean cancelled = !changed.isEmpty() && (changed.size() == 1
-                    ? EventHooks.onBlockPlace(player, changed.getFirst(), Direction.UP)
-                    : EventHooks.onMultiBlockPlace(player, changed, Direction.UP));
-            if (cancelled || !stillValid.getAsBoolean()) return Status.REJECTED;
+            var placements = changed.stream().filter(snapshot -> !level.getBlockState(snapshot.getPos()).isAir()).toList();
+            boolean cancelled = !placements.isEmpty() && (placements.size() == 1
+                    ? EventHooks.onBlockPlace(player, placements.getFirst(), Direction.UP)
+                    : EventHooks.onMultiBlockPlace(player, placements, Direction.UP));
+            boolean dismantling = placements.isEmpty() && !plan.replaced().isEmpty();
+            if (cancelled || (!dismantling && !stillValid.getAsBoolean())) return Status.REJECTED;
             if (plan.additions().stream().anyMatch(cell -> !cell.matches(level.getBlockState(cell.pos())))
                     || !formed.getAsBoolean()) return Status.REJECTED;
             for (var debit : debits) {
@@ -201,6 +267,7 @@ final class ArrayTerminalBuild {
                 state.onPlace(level, pos, original.getState(), false);
                 level.markAndNotifyBlock(pos, level.getChunkAt(pos), original.getState(), state, UPDATE, 512);
             }
+            for (var stack : restoredItems) player.getInventory().placeItemBackInInventory(stack);
             player.inventoryMenu.broadcastChanges();
             return Status.COMPLETE;
         } finally {

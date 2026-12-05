@@ -3,8 +3,6 @@ package com.example.yuanxian.client.alchemy.array;
 import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.alchemy.PillQuality;
 import com.example.yuanxian.alchemy.array.*;
-import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Cell;
-import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
 import com.example.yuanxian.client.alchemy.RecipeText;
 import com.example.yuanxian.client.workstation.MachineArt;
@@ -16,8 +14,6 @@ import com.example.yuanxian.client.workstation.WorkstationScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +28,6 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
             ALERT = 0xFF983F2D;
     private static final String[] LANES = {"甲", "乙"};
     private static final String[] OUTLETS = {"总出丹口", "左分丹盘", "右分丹盘"};
-    private static final String[] BLUEPRINT_NAMES = {"青铜", "回焰", "凝露"};
     private static final String[] STATUS = {
         "请选择丹方",
         "待补药材",
@@ -45,10 +40,11 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         "炉体等级不足，等待修复"
     };
 
+    private final com.example.yuanxian.client.machine.ChamberStrip chambers = new com.example.yuanxian.client.machine.ChamberStrip(4, 3);
+
     private enum Tab {
         FURNACE,
         RECIPES,
-        BLUEPRINT,
         SORTING
     }
 
@@ -66,10 +62,9 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
     private final Button[] laneButtons = new Button[2],
             quotas = new Button[4],
             routes = new Button[4];
-    private Button start, previousPage, nextPage, tierWheel, layerWheel;
+    private Button start, previousPage, nextPage;
     private Tab tab = Tab.FURNACE;
-    private Tier blueprintTier = Tier.BRONZE;
-    private int lane, layer, page;
+    private int lane, page;
 
     public AlchemyArrayScreen(AlchemyArrayMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -84,10 +79,6 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
 
     private void toggle(Tab page) {
         tab = tab == page ? Tab.FURNACE : page;
-        if (tab == Tab.BLUEPRINT && menu.formed() && blueprintTier != menu.tier()) {
-            blueprintTier = menu.tier();
-            layer = 0;
-        }
         updateButtons();
     }
 
@@ -96,7 +87,7 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         super.init();
         recipeButtons.clear();
         control(Part.BOOK, 220, 3, 22, 18, Component.literal("丹方册"), b -> toggle(Tab.RECIPES));
-        control(Part.RUNE, 252, 3, 22, 18, Component.literal("阵图"), b -> toggle(Tab.BLUEPRINT));
+        control(Part.RUNE, 252, 3, 22, 18, Component.literal("舱室"), b -> toggle(Tab.FURNACE));
         control(Part.GEAR, 284, 3, 22, 18, Component.literal("分丹设置"), b -> toggle(Tab.SORTING));
         for (int i = 0; i < 2; i++) {
             int n = i;
@@ -149,30 +140,6 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         }
         previousPage = control(Part.LEFT, 12, 115, 18, 17, Component.literal("上一页"), b -> page--);
         nextPage = control(Part.RIGHT, 85, 115, 18, 17, Component.literal("下一页"), b -> page++);
-        tierWheel =
-                control(
-                        Part.WHEEL,
-                        9,
-                        26,
-                        53,
-                        18,
-                        Component.empty(),
-                        b -> {
-                            blueprintTier = Tier.values()[1 + blueprintTier.ordinal() % 3];
-                            layer = 0;
-                            updateButtons();
-                        });
-        layerWheel =
-                control(
-                        Part.WHEEL,
-                        62,
-                        26,
-                        48,
-                        18,
-                        Component.empty(),
-                        b -> {
-                            layer = layer >= AlchemyArrayRules.get().height(blueprintTier) ? -1 : layer + 1;
-                        });
         for (int i = 0; i < 4; i++) {
             int n = i;
             boolean down = i % 2 == 0;
@@ -237,21 +204,6 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         previousPage.visible = nextPage.visible = tab == Tab.RECIPES && count > 15;
         previousPage.active = page > 0;
         nextPage.active = (page + 1) * 15 < count;
-        tierWheel.visible = layerWheel.visible = tab == Tab.BLUEPRINT;
-        if (tierWheel.visible) {
-            tierWheel.setMessage(Component.literal(BLUEPRINT_NAMES[blueprintTier.ordinal() - 1]));
-            var list =
-                    Component.literal(
-                            tierName(blueprintTier)
-                                    + " · "
-                                    + "完整用料");
-            for (var entry : materials())
-                list.append("\n")
-                        .append(roleItem(entry.getKey()).getHoverName())
-                        .append(" ×" + entry.getValue());
-            tierWheel.setTooltip(Tooltip.create(list));
-            layerWheel.setMessage(Component.literal(layer == -1 ? "地基下层" : "第 " + (layer + 1) + " 层"));
-        }
         for (int i = 0; i < 4; i++) {
             int which = i / 2, v = menu.quota(which);
             quotas[i].visible = tab == Tab.RECIPES && menu.showSecondLane();
@@ -312,12 +264,9 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         int x = leftPos, y = topPos;
         casing(g, Face.BRONZE);
         MachineArt.face(g, tab == Tab.FURNACE ? Face.CLAY : Face.PAPER, x + 6, y + 24, 105, 118);
-        if (tab == Tab.BLUEPRINT) drawBlueprint(g);
-        else if (tab == Tab.FURNACE) {
-            MachineArt.part(g, Part.RETORT, x + 14, y + 43, 60, menu.active());
-            int which = menu.active() ? menu.lane() : lane;
-            int selected = menu.selectedRecipe(which);
-            if (selected >= 0) MachineArt.item(g, icons.get(selected), x + 72, y + 59, 25);
+        if (tab == Tab.FURNACE) {
+            chambers.refresh(menu.controllerPos());
+            chambers.render(g, x + 12, y + 31, mx, my);
         }
         MachineArt.bevel(
                 g, x + 178, y + 47, 68, 4, MachineArt.WELL, MachineArt.LIGHT, MachineArt.EDGE);
@@ -356,17 +305,6 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
                             + status;
         line(g, status, 121, 126, 186, menu.status() == 3 || menu.status() >= 6 ? ALERT : INK);
         if (tab == Tab.FURNACE) {
-            int selected = menu.selectedRecipe(menu.active() ? menu.lane() : lane);
-            if (selected >= 0) {
-                line(g, icons.get(selected).getHoverName().getString(), 12, 105, 92, INK);
-                line(
-                        g,
-                        "每炉灵石 " + AlchemyRules.get().recipes().get(selected).fuelCount(),
-                        12,
-                        119,
-                        90,
-                        MUTED);
-            } else line(g, "未装丹方", 19, 111, 80, MUTED);
             if (menu.successes() + menu.failures() > 0)
                 line(g, "上炉成 " + menu.successes() + " 败 " + menu.failures(), 235, 91, 72, MUTED);
         } else if (tab == Tab.RECIPES) {
@@ -378,139 +316,12 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         } else if (tab == Tab.SORTING) {
             line(g, "分丹盘", 12, 29, 90, INK);
             if (menu.tier() != Tier.CONDENSING) line(g, "需凝露丹炉", 12, 129, 93, ALERT);
-        } else {
-            var bad = mismatch();
-            String hint =
-                    menu.mismatchCount(blueprintTier) == 0
-                            ? "阵图吻合"
-                            : bad == null
-                                    ? "相邻炉阵占用"
-                                    : "缺件 "
-                                            + menu.mismatchCount(blueprintTier)
-                                            + " 处 "
-                                            + coordinates(world(bad));
-            line(g, hint, 121, 139, 185, ALERT);
         }
     }
 
-    private int gridSize() {
-        return 2 * AlchemyArrayRules.get().radius(blueprintTier) + 1;
-    }
-
-    private int cellSize() { return 77 / gridSize(); }
-
-    private int cellX(Cell cell) {
-        int size = gridSize();
-        return leftPos + 53 - size * cellSize() / 2 + (size / 2 - cell.x()) * cellSize();
-    }
-
-    private int cellY(Cell cell) {
-        return topPos + 48 + (gridSize() - 1 - cell.z()) * cellSize();
-    }
-
-    private void drawBlueprint(GuiGraphics g) {
-        var rules = AlchemyArrayRules.get();
-        Cell mismatch = mismatch();
-        int size = cellSize();
-        for (var cell : rules.cells(blueprintTier)) {
-            if (cell.y() != layer) continue;
-            int x = cellX(cell), y = cellY(cell);
-            int border = cell.equals(mismatch) ? ALERT : cell.modular() ? GOLD : 0xFF53665A;
-            g.fill(x, y, x + size, y + size, border);
-            g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0xFF17241D);
-            if (cell.role() == Role.AIR) {
-                g.fill(x + size / 2, y + size / 2, x + size / 2 + 1, y + size / 2 + 1, MUTED);
-            } else {
-                g.pose().pushPose();
-                g.pose().translate(x + 1, y + 1, 0);
-                float scale = (size - 2) / 16f;
-                g.pose().scale(scale, scale, 1f);
-                g.renderItem(roleItem(cell.role()), 0, 0);
-                g.pose().popPose();
-            }
-        }
-        g.drawString(font, "↓ 炉前 · " + direction(menu.facing()), leftPos + 20, topPos + 131, INK, false);
-    }
-
-    private List<Map.Entry<Role, Integer>> materials() {
-        var counts = new EnumMap<Role, Integer>(Role.class);
-        for (var cell : AlchemyArrayRules.get().cells(blueprintTier))
-            if (cell.role() != Role.AIR) counts.merge(cell.role(), 1, Integer::sum);
-        return List.copyOf(counts.entrySet());
-    }
-
-    private Cell mismatch() {
-        int i = menu.mismatchIndex(blueprintTier);
-        var cells = AlchemyArrayRules.get().cells(blueprintTier);
-        return i >= 0 && i < cells.size() ? cells.get(i) : null;
-    }
-
-    private BlockPos world(Cell cell) {
-        return AlchemyArrayPattern.worldPos(menu.controllerPos(), menu.facing(), cell);
-    }
-
-    private static String coordinates(BlockPos pos) {
-        return "(" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + ")";
-    }
-
-    private static String direction(Direction direction) {
-        return switch (direction) {
-            case NORTH -> "北";
-            case SOUTH -> "南";
-            case EAST -> "东";
-            case WEST -> "西";
-            default -> "?";
-        };
-    }
-
-    private static ItemStack roleItem(Role role) {
-        return new ItemStack(AlchemyArrayContent.PARTS.get(role).get());
-    }
-
-    private static Component roleName(Role role) {
-        return role == Role.AIR ? Component.literal("留空") : roleItem(role).getHoverName();
-    }
-
-    private String installation(Cell cell) {
-        return switch (cell.role()) {
-            case AIR -> "此格留空";
-            case INPUT, FUEL ->
-                    "接口朝"
-                            + direction(AlchemyArrayPattern.outward(menu.facing(), cell))
-                            + "，从炉外接入漏斗";
-            case RETORT ->
-                    "药胆"
-                            + (cell.x() > 0 ? "甲" : "乙")
-                            + "，接口朝"
-                            + direction(AlchemyArrayPattern.outward(menu.facing(), cell));
-            case OUTPUT, SORTING_TRAY ->
-                    "接口朝"
-                            + direction(AlchemyArrayPattern.outward(menu.facing(), cell))
-                            + "，下方可装取丹漏斗";
-            case CONTROLLER -> "炉心正面朝" + direction(menu.facing());
-            case CASING -> "炉壁朝向不限";
-            case VENT, RETURN_PIPE, CONDENSER -> cell.modular()
-                    ? "舱面朝" + direction(AlchemyArrayPattern.outward(menu.facing(), cell))
-                    : "固定炉身构件，朝向不限";
-        };
-    }
-
-    private void blueprintTooltip(GuiGraphics g, int mx, int my) {
-        for (var cell : AlchemyArrayRules.get().cells(blueprintTier)) {
-            if (cell.y() == layer
-                    && inside(mx, my, cellX(cell), cellY(cell), cellSize(), cellSize())) {
-                var details = new ArrayList<>(List.of(roleName(cell.role()),
-                        Component.literal("世界坐标 " + coordinates(world(cell))),
-                        Component.literal(installation(cell))));
-                if (cell.modular()) details.add(Component.literal("可用炉壁封住此舱位"));
-                g.renderComponentTooltip(font, details, mx, my);
-                return;
-            }
-        }
-    }
-
-    private static boolean inside(int mx, int my, int x, int y, int width, int height) {
-        return mx >= x && mx < x + width && my >= y && my < y + height;
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        if (tab == Tab.FURNACE && chambers.click(leftPos + 12, topPos + 31, x, y, button, this::send)) return true;
+        return super.mouseClicked(x, y, button);
     }
 
     @Override
@@ -518,6 +329,6 @@ public final class AlchemyArrayScreen extends WorkstationScreen<AlchemyArrayMenu
         updateButtons();
         super.render(g, mouseX, mouseY, delta);
         renderTooltip(g, mouseX, mouseY);
-        if (tab == Tab.BLUEPRINT) blueprintTooltip(g, mouseX, mouseY);
+        if (tab == Tab.FURNACE) chambers.tooltip(g, leftPos + 12, topPos + 31, mouseX, mouseY);
     }
 }

@@ -33,7 +33,7 @@ import java.util.function.Supplier;
 
 public final class ArrayTerminalMenu extends AbstractContainerMenu {
     public static final String TEXT = "screen.yuanxian.array_terminal.";
-    public static final int BUILD = 4;
+    public static final int BUILD = 4, DISMANTLE = 8;
     private static final int UPDATE_INTERVAL = 5;
     private static final int FEEDBACK_TICKS = 50;
     private static final int MARKS_PER_FIELD = 8;
@@ -155,6 +155,15 @@ public final class ArrayTerminalMenu extends AbstractContainerMenu {
                 data.set(FEEDBACK, result == Status.COMPLETE ? Status.LOADING.ordinal() : result.ordinal());
                 feedbackUntil = player.level().getGameTime() + FEEDBACK_TICKS;
             }
+        } else if (button == DISMANTLE) {
+            var result = ArrayTerminalBuild.dismantle(server, site, terminal, () -> stillValid(server));
+            if (result == Status.COMPLETE) {
+                server.closeContainer();
+                server.displayClientMessage(Component.translatable(TEXT + "dismantled"), true);
+                return true;
+            }
+            data.set(FEEDBACK, result.ordinal());
+            feedbackUntil = player.level().getGameTime() + FEEDBACK_TICKS;
         } else {
             return false;
         }

@@ -5,6 +5,7 @@ import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
 import net.minecraft.core.*;
 import net.minecraft.nbt.*;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.*;
 import net.minecraft.world.*;
@@ -71,7 +72,12 @@ public final class PreparationBlockEntity extends FoundryBlockEntity {
             if(!WorkshopItems.valid(items.get(0)))return refuse(3);
             recipe=WorkshopRules.get().crafts().indexOf(WorkshopRules.get().craft(items.get(0).get(ModDataComponents.WORKPIECE.get()).recipe()));
         }
-        var craft=selected();if(craft.requires_pattern()&&!ForgingKnowledge.knows(player,craft.recipe()))return refuse(4);
+        var craft=selected();
+        if (com.example.yuanxian.forging.array.DingCrafting.usesDing(craft.recipe())) {
+            player.displayClientMessage(Component.literal("此器谱须在成型的炼器鼎直接锻造。"), true);
+            return false;
+        }
+        if(craft.requires_pattern()&&!ForgingKnowledge.knows(player,craft.recipe()))return refuse(4);
         boolean raw=items.get(0).isEmpty();if(button==0&&!raw)return refuse(1);
         var blank=raw?WorkshopItems.blank(new Workpiece(craft.recipe(),0,0,craft.armor()?2:0)):items.get(0).copy();
         var piece=blank.get(ModDataComponents.WORKPIECE.get());

@@ -54,7 +54,7 @@ public final class ForgingArrayBlock extends Block implements EntityBlock {
         return ForgingArrayCollision.shape(view, pos, role, false);
     }
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moved){
-        if(!state.is(next.getBlock())&&!level.isClientSide()&&level.getBlockEntity(pos) instanceof ForgingArrayBlockEntity root){
+        if(!state.is(next.getBlock())&&!level.isClientSide() && !com.example.yuanxian.arrayterminal.ArrayRecovery.staged(level, pos)&&level.getBlockEntity(pos) instanceof ForgingArrayBlockEntity root){
             Containers.dropContents(level,pos,root.dropSnapshot());root.clearContent();
         }
         super.onRemove(state,level,pos,next,moved);

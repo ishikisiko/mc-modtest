@@ -4,6 +4,7 @@ import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.crafting.CraftingAptitudes;
 import com.example.yuanxian.cultivation.crafting.CraftingRules;
 import com.example.yuanxian.item.SpiritStoneTags;
+import com.example.yuanxian.machine.*;
 import com.example.yuanxian.talisman.TalismanContent;
 import com.example.yuanxian.talisman.TalismanRules;
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-public final class TalismanArrayEntity extends BlockEntity implements MenuProvider {
+public final class TalismanArrayEntity extends BlockEntity implements ChamberHost {
     static final int INPUTS = 6;
     static final int LANES = 5;
     static final int QUOTA = 0, CONTINUOUS = 1, STOCK = 2;
@@ -49,7 +50,7 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
     }
 
     private static final class Lane {
-        ItemStack paid = ItemStack.EMPTY;
+        ItemStack paid = ItemStack.EMPTY, paperHeld = ItemStack.EMPTY, inkHeld = ItemStack.EMPTY;
         int ticks, route, outputRoute, order = -1, paperCost, inkCost;
     }
 
@@ -102,6 +103,35 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         return tier;
     }
 
+    @Override public List<ChamberHost.Seat> chamberSeats(boolean validate) {
+        int formed = validate ? currentTier() : tier;
+        if (formed == 0) return List.of();
+        return TalismanArrayLayout.form(formed).sockets().stream().map(cell -> new ChamberHost.Seat(
+                TalismanArrayLayout.world(worldPosition, front(), cell.local()), cell.outward(front()))).toList();
+    }
+
+    @Override public int chamberRoutes() { return tier == 3 ? TalismanArrayLayout.settings().routes() : 0; }
+
+    @Override public IItemHandler chamberItems(ChamberEntity.Mode mode, int route) {
+        if (mode == ChamberEntity.Mode.INPUT)
+            return new ChamberInventory(inventory, slot -> true, RAW_PAPER, REDSTONE, INK_SAC, PAPER, INK);
+        if (mode == ChamberEntity.Mode.OUTPUT)
+            return new ChamberInventory(inventory, slot -> slot - INPUTS < laneCount(tier) && routeFor(slot - INPUTS) == route,
+                    INPUTS, INPUTS + 1, INPUTS + 2, INPUTS + 3, INPUTS + 4);
+        return null;
+    }
+
+    private void refillStone() {
+        if (!inventory.getStackInSlot(STONE).isEmpty()) return;
+        for (var chamber : spiritChambers()) {
+            var stack = chamber.takeStone(2, 1, false);
+            if (!stack.isEmpty()) {
+                inventory.setStackInSlot(STONE, stack);
+                return;
+            }
+        }
+    }
+
     void tick(ServerLevel world) {
         int formed = currentTier();
         if (formed == 0) return;
@@ -111,6 +141,7 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         for (int i = 0; i < active; i++) complete(i);
         if (world.getGameTime() % 4 != 0) return;
 
+        refillStone();
         var targets = stockTargets(world, formed);
         stockRoutes = 0;
         for (int route = 1; route < targets.length; route++) {
@@ -147,7 +178,7 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         if (lane.ticks != 0 || !inventory.getStackInSlot(INPUTS + index).isEmpty()) return;
         inventory.setStackInSlot(INPUTS + index, lane.paid);
         lane.outputRoute = lane.route;
-        lane.paid = ItemStack.EMPTY;
+        lane.paid = lane.paperHeld = lane.inkHeld = ItemStack.EMPTY;
         lane.order = -1;
         setChanged();
     }
@@ -172,6 +203,7 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
                 TalismanArrayLayout.settings().paperYield())) return false;
         if (!prepare(INK, INK_SAC, REDSTONE, TalismanContent.INK.get().getDefaultInstance(), ink * count,
                 TalismanArrayLayout.settings().inkYield())) return false;
+        refillStone();
         int stoneYield = TalismanArrayLayout.settings().stoneYield();
         count = Math.min(count, inventory.getStackInSlot(PAPER).getCount() / paper);
         count = Math.min(count, inventory.getStackInSlot(INK).getCount() / ink);
@@ -181,13 +213,13 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         int stones = Math.max(0, (count - power + stoneYield - 1) / stoneYield);
         consume(STONE, stones);
         power += stones * stoneYield - count;
-        consume(PAPER, paper * count);
-        consume(INK, ink * count);
+        var lane = lanes[laneIndex];
+        lane.paperHeld = inventory.extractItem(PAPER, paper * count, false);
+        lane.inkHeld = inventory.extractItem(INK, ink * count, false);
         if (order.mode == QUOTA) {
             order.remaining -= count;
             if (order.remaining == 0) order.enabled = false;
         }
-        var lane = lanes[laneIndex];
         lane.paid = result.copyWithCount(count);
         lane.ticks = TalismanArrayLayout.settings().ticks();
         lane.route = order.route;
@@ -202,8 +234,10 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         ItemStack input = inventory.getStackInSlot(slot);
         if (!input.isEmpty() && !ItemStack.isSameItemSameComponents(input, product)) return true;
         while (input.getCount() < need && input.getCount() + yield <= inventory.getSlotLimit(slot)
-                && !inventory.getStackInSlot(raw).isEmpty() && !inventory.getStackInSlot(STONE).isEmpty()
+                && !inventory.getStackInSlot(raw).isEmpty()
                 && (extra < 0 || !inventory.getStackInSlot(extra).isEmpty())) {
+            refillStone();
+            if (inventory.getStackInSlot(STONE).isEmpty()) break;
             consume(raw, 1);
             consume(STONE, 1);
             if (extra >= 0) consume(extra, 1);
@@ -223,8 +257,13 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         boolean[] seen = new boolean[targets.length];
         for (var cell : TalismanArrayLayout.form(formed).sockets()) {
             var pos = TalismanArrayLayout.world(worldPosition, front(), cell.local());
-            if (!(world.getBlockEntity(pos) instanceof TalismanArrayPort port) || !port.output()) continue;
-            int route = port.route();
+            int route = switch (world.getBlockEntity(pos)) {
+                case TalismanArrayPort port when port.output() -> port.route();
+                case ChamberEntity chamber when chamber.mode() == ChamberEntity.Mode.OUTPUT
+                        && chamber.owner() == this -> chamber.route();
+                default -> -1;
+            };
+            if (route < 0) continue;
             if (formed < 3 && route != 0) continue;
             var direction = cell.outward(front());
             var target = pos.relative(direction);
@@ -361,16 +400,26 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
         return usable(this, player) ? new TalismanArrayMenu(id, items, this) : null;
     }
 
-    List<ItemStack> drain() {
+    public List<ItemStack> recoveryContents() {
         var drops = new ArrayList<ItemStack>();
-        for (int i = 0; i < inventory.getSlots(); i++) drops.add(inventory.extractItem(i, Integer.MAX_VALUE, false));
-        // Paid work is cancelled when the controller is broken. The paper and ink remain recoverable.
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            var stack = inventory.getStackInSlot(i);
+            if (!stack.isEmpty()) drops.add(stack.copy());
+        }
         for (var lane : lanes) {
             if (lane.paid.isEmpty()) continue;
-            addDrops(drops, new ItemStack(TalismanContent.PAPER.get()), lane.paperCost);
-            addDrops(drops, new ItemStack(TalismanContent.INK.get()), lane.inkCost);
-            lane.paid = ItemStack.EMPTY;
+            if (!lane.paperHeld.isEmpty()) drops.add(lane.paperHeld.copy());
+            else addDrops(drops, new ItemStack(TalismanContent.PAPER.get()), lane.paperCost);
+            if (!lane.inkHeld.isEmpty()) drops.add(lane.inkHeld.copy());
+            else addDrops(drops, new ItemStack(TalismanContent.INK.get()), lane.inkCost);
         }
+        return drops;
+    }
+
+    List<ItemStack> drain() {
+        var drops = recoveryContents();
+        for (int i = 0; i < inventory.getSlots(); i++) inventory.setStackInSlot(i, ItemStack.EMPTY);
+        for (var lane : lanes) lane.paid = lane.paperHeld = lane.inkHeld = ItemStack.EMPTY;
         return drops;
     }
 
@@ -397,6 +446,8 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
             entry.putIntArray("Lane", new int[]{lane.ticks, lane.route, lane.outputRoute, lane.order,
                     lane.paperCost, lane.inkCost});
             entry.put("Paid", lane.paid.saveOptional(registries));
+            if (!lane.paperHeld.isEmpty()) entry.put("PaperHeld", lane.paperHeld.save(registries));
+            if (!lane.inkHeld.isEmpty()) entry.put("InkHeld", lane.inkHeld.save(registries));
             list.add(entry);
         }
         tag.put("Work", list);
@@ -433,6 +484,8 @@ public final class TalismanArrayEntity extends BlockEntity implements MenuProvid
                 lane.paperCost = Math.clamp(l[4], 0, TalismanRules.get().draw("paper_count") * settings.batch());
                 lane.inkCost = Math.clamp(l[5], 0, TalismanRules.get().draw("ink_count") * settings.batch());
                 lane.paid = ItemStack.parseOptional(registries, entry.getCompound("Paid"));
+                lane.paperHeld = ItemStack.parseOptional(registries, entry.getCompound("PaperHeld"));
+                lane.inkHeld = ItemStack.parseOptional(registries, entry.getCompound("InkHeld"));
             }
         }
     }

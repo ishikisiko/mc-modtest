@@ -58,6 +58,24 @@ def configs(root, forging, workshop):
             "recipe": rid, "kind": kind, "requires_pattern": True, "max_strikes": 60,
             "work_experience": 0, "forming_points": spec["points"], "grade": spec["level"] + 1,
         })
+    # This gauntlet has its own registered mesh and item; its existing four-ingot
+    # crafting-table recipe moves into the same ding workflow as the other gold implements.
+    catalogue = read(root / DATA / "immortal_equipment/catalogue.json")["sets"]
+    sun = next(suite for suite in catalogue if suite["id"] == "jindan_jinwu")
+    rank = read(root / "equipment/immortal/implements.json")["ranks"][sun["level"] - 1]
+    ingot = sun["ingot"]["id"]
+    realm = next(tier["realm"] for tier in read(root / DATA / "forging/ingots.json")["tiers"] if ingot in tier["recipes"])
+    sun_fist = "jindan_jinwu_gauntlet"
+    recipe = {
+        "id": sun_fist, "pattern": "yuanxian:pattern_" + sun_fist, "output": "yuanxian:" + sun_fist,
+        "costs": {ingot: 4, spirit: rank["spirit"]},
+        "traits": ["sharp", "channeling", "tough"], "quality_tier": realm, "infusion_material": ingot,
+    }
+    recipes = [entry for entry in recipes if entry["id"] != sun_fist] + [recipe]
+    crafts = [entry for entry in crafts if entry["recipe"] != sun_fist] + [{
+        "recipe": sun_fist, "kind": "gauntlet", "requires_pattern": True, "max_strikes": 60,
+        "work_experience": 0, "forming_points": rank["forming"], "grade": sun["level"] + 1,
+    }]
     return {**forging, "recipes": recipes}, {**workshop, "crafts": crafts}
 
 def weapons(root=ROOT):
@@ -84,4 +102,5 @@ def lang(root, stages, stage_names):
         result["item.yuanxian.pattern_" + rid] = name + "器谱"
         for stage, (_, label) in zip(stages, stage_names):
             result[f"item.yuanxian.workpiece_{rid}_{stage}"] = name + "·" + label
+    result["item.yuanxian.pattern_jindan_jinwu_gauntlet"] = "日魄乌金拳套器谱"
     return result

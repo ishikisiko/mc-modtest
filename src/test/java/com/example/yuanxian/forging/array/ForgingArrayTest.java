@@ -37,6 +37,33 @@ class ForgingArrayTest {
         }
     }
 
+    @Test void chamberMustStayOnTheOutwardFaceOfTheCurrentRing() {
+        var origin = new BlockPos(5, 81, -17);
+        for (var direction : Direction.Plane.HORIZONTAL) {
+            for (var tier : Tier.FORMED) {
+                var grid = new Grid();
+                grid.add(origin, direction, tier);
+                var seats = ForgingArrayPattern.chamberSeats(origin, direction, tier);
+                assertEquals(8 * ForgingArrayRules.get().layout(tier).radius(), seats.size());
+                for (var seat : seats)
+                    grid.parts.put(seat.pos(), new ForgingArrayPattern.Part(Role.FOUNDATION, seat.face(), false, true));
+                assertEquals(tier, ForgingArrayPattern.check(grid, origin, direction).tier());
+                var seat = seats.getFirst();
+                grid.parts.put(seat.pos(), new ForgingArrayPattern.Part(Role.FOUNDATION, seat.face().getOpposite(), false, true));
+                assertNotEquals(tier, ForgingArrayPattern.check(grid, origin, direction).tier());
+                if (tier != Tier.BASE) {
+                    var old = ForgingArrayPattern.chamberSeats(origin, direction, tier.lower()).getFirst();
+                    grid = new Grid();
+                    grid.add(origin, direction, tier);
+                    grid.parts.put(old.pos(), new ForgingArrayPattern.Part(Role.FOUNDATION, old.face(), false, true));
+                    var structure = ForgingArrayPattern.check(grid, origin, direction);
+                    assertEquals(tier.lower(), structure.tier());
+                    assertEquals(1, structure.mismatchCount());
+                }
+            }
+        }
+    }
+
     @Test void fourFacingsMapEveryBlueprintCoordinateToTheExpectedWorldPosition() {
         BlockPos root = new BlockPos(-16, 80, 15);
         for (Direction facing : Direction.Plane.HORIZONTAL) {

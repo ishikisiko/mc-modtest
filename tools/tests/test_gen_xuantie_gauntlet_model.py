@@ -72,7 +72,14 @@ class GauntletModelTest(unittest.TestCase):
             self.assertEqual(weapon["family"], "fist")
             self.assertEqual(weapon["style"], "yuanxian:basic_fist")
             self.assertEqual(weapon["first_person_rig"], "yuanxian:combat/xuantie_gauntlet_first_person.json")
-            recipe = json.loads((data / f"recipe/{item}.json").read_text())
+            path = data / f"recipe/{item}.json"
+            if item == gen.JINWU:
+                self.assertFalse(path.exists())
+                rules = json.loads((data / "forging/rules.json").read_text())
+                recipe = next(row for row in rules["recipes"] if row["id"] == item)
+                self.assertEqual(recipe["costs"]["yuanxian:jindan_jinwu_ingot"], 4)
+                continue
+            recipe = json.loads(path.read_text())
             self.assertEqual(recipe["pattern"], ["II", "II"])
             self.assertEqual(recipe["key"]["I"]["item"], "yuanxian:" + item.replace("_gauntlet", "_ingot"))
             self.assertEqual(recipe["result"], {"id": "yuanxian:" + item, "count": 1})

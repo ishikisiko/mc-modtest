@@ -2767,6 +2767,22 @@
       ],
       "quality_tier": "yuanxian:spirit_transformation",
       "infusion_material": "yuanxian:huashen_dari_ingot"
+    },
+    {
+      "id": "jindan_jinwu_gauntlet",
+      "pattern": "yuanxian:pattern_jindan_jinwu_gauntlet",
+      "output": "yuanxian:jindan_jinwu_gauntlet",
+      "costs": {
+        "yuanxian:jindan_jinwu_ingot": 4,
+        "#c:spirit_stones/low_grade": 3
+      },
+      "traits": [
+        "sharp",
+        "channeling",
+        "tough"
+      ],
+      "quality_tier": "yuanxian:golden_core",
+      "infusion_material": "yuanxian:jindan_jinwu_ingot"
     }
   ],
   "traits": {

@@ -1,5 +1,7 @@
 package com.example.yuanxian.alchemy.array;
 
+import com.example.yuanxian.machine.ChamberHost;
+
 import com.example.yuanxian.alchemy.AlchemyKnowledge;
 import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
@@ -115,6 +117,8 @@ public final class AlchemyArrayMenu extends AbstractContainerMenu {
     @Override public boolean clickMenuButton(Player player, int button) {
         if (!(player instanceof ServerPlayer server) || player.containerMenu != this
                 || !(container instanceof AlchemyArrayBlockEntity root)) return false;
+        if (button >= ChamberHost.CHAMBER_BUTTON)
+            return stillValid(player) && root.openChamber(server, button - ChamberHost.CHAMBER_BUTTON);
         if (button == START) return root.enable(server, this);
         if (button == STOP) return root.stop(server, this);
         if (button >= FIRST_RECIPE && button < FIRST_RECIPE + learned.size())

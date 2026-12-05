@@ -39,6 +39,16 @@ final class ForgingArrayCollision {
         return Holder.SHAPES.get(tier).get(facing).getOrDefault(relativePart, Shapes.empty());
     }
 
+    private static VoxelShape apron(Direction direction) {
+        return switch (direction) {
+            case NORTH -> Shapes.box(0, 0, 0, 1, .98, .0625);
+            case SOUTH -> Shapes.box(0, 0, .9375, 1, .98, 1);
+            case WEST -> Shapes.box(0, 0, 0, .0625, .98, 1);
+            case EAST -> Shapes.box(.9375, 0, 0, 1, .98, 1);
+            default -> Shapes.empty();
+        };
+    }
+
     private static Map<Tier, Map<Direction, Map<BlockPos, VoxelShape>>> load() {
         var result = new EnumMap<Tier, Map<Direction, Map<BlockPos, VoxelShape>>>(Tier.class);
         for (var tier : Tier.FORMED) result.put(tier, load(tier));
@@ -57,6 +67,9 @@ final class ForgingArrayCollision {
                 var shapes = new HashMap<BlockPos, VoxelShape>();
                 var right = facing.getClockWise();
                 var back = facing.getOpposite();
+                var seats = new HashMap<BlockPos, com.example.yuanxian.machine.ChamberHost.Seat>();
+                for (var seat : ForgingArrayPattern.chamberSeats(BlockPos.ZERO, facing, tier))
+                    seats.put(seat.pos(), seat);
                 for (var cell : layout.cells()) {
                     if (cell.role() == ForgingArrayRules.Role.AIR) continue;
                     VoxelShape shape = Shapes.empty();
@@ -78,7 +91,11 @@ final class ForgingArrayCollision {
                         shape = Shapes.or(shape, Shapes.box(Math.min(ax, bx), y0, Math.min(az, bz),
                                 Math.max(ax, bx), y1, Math.max(az, bz)));
                     }
-                    if (!shape.isEmpty()) shapes.put(ForgingArrayPattern.worldPos(BlockPos.ZERO, facing, cell), shape.optimize());
+                    var pos = ForgingArrayPattern.worldPos(BlockPos.ZERO, facing, cell);
+                    var seat = seats.get(pos);
+                    if (seat != null) for (Direction side : Direction.Plane.HORIZONTAL)
+                        if (seat.faces(side)) shape = Shapes.or(shape, apron(side));
+                    if (!shape.isEmpty()) shapes.put(pos, shape.optimize());
                 }
                 all.put(facing, Map.copyOf(shapes));
             }

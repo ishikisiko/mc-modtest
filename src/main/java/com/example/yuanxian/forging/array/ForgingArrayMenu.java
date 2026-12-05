@@ -1,5 +1,7 @@
 package com.example.yuanxian.forging.array;
 
+import com.example.yuanxian.machine.ChamberHost;
+
 import com.example.yuanxian.forging.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,24 +14,30 @@ import net.minecraft.world.item.ItemStack;
 public final class ForgingArrayMenu extends AbstractContainerMenu {
     public static final int WIDTH=316,HEIGHT=238;
     private final Container inventory;private final ContainerData data;
+    public static final int VIEW_BUTTON = 1205;
     private final DataSlot cap;
+    private final DataSlot manual = DataSlot.standalone();
+    private final java.util.List<DataSlot> patterns = new java.util.ArrayList<>();
     public ForgingArrayMenu(int id,Inventory player){this(id,player,new SimpleContainer(4),new SimpleContainerData(ForgingArrayBlockEntity.DATA_COUNT));}
     public ForgingArrayMenu(int id,Inventory player,Container inventory,ContainerData data){
         super(ForgingArrayContent.MENU.get(),id);this.inventory=inventory;this.data=data;
         checkContainerSize(inventory,4);checkContainerDataCount(data,ForgingArrayBlockEntity.DATA_COUNT);
         if(!player.player.level().isClientSide()&&!(inventory instanceof ForgingArrayBlockEntity))throw new IllegalArgumentException("Controller required");
         addSlot(new Slot(inventory,0,150,42){
-            @Override public boolean mayPlace(ItemStack stack){return !active()&&WorkshopEquipment.craft(stack).isPresent();}
+            @Override public boolean isActive(){return !showsDirect() || hasItem();}
+            @Override public boolean mayPlace(ItemStack stack){return !active()&&!showsDirect()&&WorkshopEquipment.craft(stack).isPresent();}
             @Override public boolean mayPickup(Player p){return !active();}
             @Override public int getMaxStackSize(){return 1;}
         });
         addSlot(new Slot(inventory,1,268,42){@Override public boolean mayPlace(ItemStack stack){return false;}});
         addSlot(new Slot(inventory,2,177,74){
+            @Override public boolean isActive(){return !showsDirect() || hasItem();}
             @Override public boolean mayPlace(ItemStack stack){return !active()&&AuxiliaryRefining.validSeed(stack);}
             @Override public boolean mayPickup(Player p){return !active();}
             @Override public int getMaxStackSize(){return 1;}
         });
         addSlot(new Slot(inventory,3,236,74){
+            @Override public boolean isActive(){return !showsDirect() || hasItem();}
             @Override public boolean mayPlace(ItemStack stack){return !active()&&FoundryRules.get().fires().stream().anyMatch(f->ForgingIngredients.matches(f.nurture_item(),stack));}
             @Override public boolean mayPickup(Player p){return !active();}
         });
@@ -37,6 +45,15 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
         for(int col=0;col<9;col++)addSlot(new Slot(player,col,78+col*18,214));
         addDataSlots(data);
         cap=player.player instanceof ServerPlayer server?new DataSlot(){public int get(){return EquipmentInfusion.qualityCap(server);}public void set(int value){}}:DataSlot.standalone();addDataSlot(cap);
+        addDataSlot(manual);
+        for (var recipe : DingCrafting.recipes()) {
+            var known = player.player instanceof ServerPlayer server ? new DataSlot() {
+                @Override public int get() { return recipe.known(server) ? 1 : 0; }
+                @Override public void set(int value) {}
+            } : DataSlot.standalone();
+            patterns.add(known);
+            addDataSlot(known);
+        }
     }
     public int progress(){return data.get(0);}public int duration(){return data.get(1);}public int status(){return data.get(2);}
     public ForgingArrayRules.Tier tier(){return ForgingArrayRules.Tier.byIndex(data.get(3));}
@@ -47,11 +64,25 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
     public BlockPos origin(){return new BlockPos((data.get(10)&65535)|(data.get(11)<<16),(data.get(12)&65535)|(data.get(13)<<16),(data.get(14)&65535)|(data.get(15)<<16));}
     public ItemStack input(){return inventory.getItem(0);}public ItemStack output(){return inventory.getItem(1);}
     public ItemStack fire(){return inventory.getItem(2);}public ItemStack nurtureMaterial(){return inventory.getItem(3);}
+    public boolean knowsDirect(int index) { return patterns.get(index).get() != 0; }
+    public int directRecipe() { return data.get(18); }
+    public int directProcess() { return data.get(19); }
+    public boolean directBusy() { return data.get(20) != 0; }
+    public boolean showsDirect() { return directBusy() || highDing() && manual.get() == 0; }
+    public boolean highDing() { return data.get(21) != 0; }
     public int maturity(){return data.get(16);}
     public boolean isFor(ForgingArrayBlockEntity controller){return inventory==controller;}
     @Override public boolean stillValid(Player player){return inventory.stillValid(player);}
     @Override public boolean clickMenuButton(Player player,int button){
         if(!(player instanceof ServerPlayer server)||!(inventory instanceof ForgingArrayBlockEntity root)||player.containerMenu!=this)return false;
+        if(button >= ChamberHost.CHAMBER_BUTTON)
+            return stillValid(player) && root.openChamber(server, button - ChamberHost.CHAMBER_BUTTON);
+        if (button == VIEW_BUTTON && highDing() && !active() && stillValid(player)) {
+            manual.set(1 - manual.get());
+            return true;
+        }
+        if(button >= DingCrafting.RECIPE_BUTTON && button <= DingCrafting.CANCEL_BUTTON)
+            return root.directAction(server, this, button);
         if(button==com.example.yuanxian.storagebag.StorageBagForgeMenu.OPEN_BUTTON){
             return com.example.yuanxian.storagebag.StorageBagForgeMenu.open(server,root);
         }
@@ -64,7 +95,7 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
         if(!slot.hasItem()||!slot.mayPickup(player))return ItemStack.EMPTY;
         var stack=slot.getItem();var original=stack.copy();
         if(index<4){if(!moveItemStackTo(stack,4,40,true))return ItemStack.EMPTY;}
-        else if(WorkshopEquipment.craft(stack).isPresent()) {if(active()||!moveItemStackTo(stack,0,1,false))return ItemStack.EMPTY;}
+        else if(!showsDirect()&&WorkshopEquipment.craft(stack).isPresent()) {if(active()||!moveItemStackTo(stack,0,1,false))return ItemStack.EMPTY;}
         else if(AuxiliaryRefining.validSeed(stack)){if(active()||!moveItemStackTo(stack,2,3,false))return ItemStack.EMPTY;}
         else if(FoundryRules.get().fires().stream().anyMatch(f->ForgingIngredients.matches(f.nurture_item(),stack))){if(active()||!moveItemStackTo(stack,3,4,false))return ItemStack.EMPTY;}
         else if(index<31){if(!moveItemStackTo(stack,31,40,false))return ItemStack.EMPTY;}

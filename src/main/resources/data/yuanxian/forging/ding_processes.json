@@ -1,0 +1,7 @@
+{
+  "processes": [
+    {"name": "常规锻造", "medium_stones": [0, 0, 0], "mean_shift": 0},
+    {"name": "稳锻", "medium_stones": [1, 3, 8], "mean_shift": 6},
+    {"name": "精锻", "medium_stones": [3, 8, 20], "mean_shift": 12}
+  ]
+}

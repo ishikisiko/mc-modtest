@@ -1,6 +1,7 @@
 package com.example.yuanxian.talisman.array;
 
 import com.example.yuanxian.talisman.array.TalismanArrayLayout.Cell;
+import com.example.yuanxian.machine.ChamberBlock;
 import com.example.yuanxian.talisman.array.TalismanArrayLayout.Part;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -38,8 +39,10 @@ public final class TalismanArrayPattern {
     }
 
     public static boolean matchesPort(BlockState state, Direction outward) {
-        return outward != null && state.is(TalismanArrayContent.part(Part.PORT))
-                && state.getValue(TalismanArrayBlock.FACING) == outward;
+        return outward != null && ((state.getBlock() instanceof ChamberBlock
+                && state.getValue(ChamberBlock.FACING) == outward)
+                || (state.is(TalismanArrayContent.part(Part.PORT))
+                && state.getValue(TalismanArrayBlock.FACING) == outward));
     }
 
     private static boolean matchesCell(TalismanArrayEntity core, BlockPos pos, Part part, boolean fresh) {

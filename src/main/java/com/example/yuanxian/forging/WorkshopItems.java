@@ -21,9 +21,12 @@ public final class WorkshopItems {
     }
     public static Map<String,DeferredItem<WorkpieceItem>> register(DeferredRegister.Items register){
         Map<String,DeferredItem<WorkpieceItem>> result=new LinkedHashMap<>();
-        for(var craft:WorkshopRules.get().crafts())for(int stage=0;stage<STAGES.size();stage++){
+        for (var craft : WorkshopRules.get().crafts()) {
+            if (com.example.yuanxian.forging.array.DingCrafting.usesDing(craft.recipe())) continue;
+            for (int stage = 0; stage < STAGES.size(); stage++) {
             final int n=stage;String id="workpiece_"+craft.recipe()+"_"+STAGES.get(stage);
-            result.put(id,register.registerItem(id,props->new WorkpieceItem(props,craft.recipe(),n)));
+                result.put(id,register.registerItem(id,props->new WorkpieceItem(props,craft.recipe(),n)));
+            }
         }
         return Collections.unmodifiableMap(result);
     }

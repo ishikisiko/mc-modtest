@@ -34,6 +34,28 @@ class AlchemyArrayTest {
             }
         }
     }
+    @Test void everyExposedPlatformCellExceptTheControllerAcceptsAUniversalChamber() {
+        var origin = new BlockPos(5, 75, -12);
+        int[] sizes = {15, 31, 43};
+        for (var dir : Direction.Plane.HORIZONTAL) for (var tier : AlchemyArrayRules.FORMATIONS) {
+            var grid = new Grid();
+            grid.add(origin, dir, tier);
+            var seats = AlchemyArrayPattern.chamberSeats(origin, dir, tier);
+            assertEquals(sizes[tier.ordinal() - 1], seats.size());
+            for (var seat : seats) {
+                assertEquals(origin.getY(), seat.pos().getY());
+                assertNotEquals(origin, seat.pos());
+                assertFalse(grid.parts.containsKey(seat.pos().relative(seat.face())));
+                grid.parts.put(seat.pos(), new AlchemyArrayPattern.Part(AlchemyArrayRules.Role.CASING, seat.face(), false, true));
+            }
+            assertEquals(tier, AlchemyArrayPattern.inspect(grid, origin, dir).tier());
+            var seat = seats.getFirst();
+            grid.parts.put(seat.pos(), new AlchemyArrayPattern.Part(AlchemyArrayRules.Role.CASING,
+                    seat.face().getOpposite(), false, true));
+            assertFalse(AlchemyArrayPattern.inspect(grid, origin, dir).check(tier).formed());
+        }
+    }
+
     @Test void allThreeBlueprintsFormInEveryRotationWithAccessiblePorts() {
         var rules = AlchemyArrayRules.get();
         var root = new BlockPos(15, 70, -16);

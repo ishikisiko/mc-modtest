@@ -1,6 +1,9 @@
 package com.example.yuanxian.client.forging.jei;
 
 import com.example.yuanxian.block.ModBlocks;
+import com.example.yuanxian.forging.array.DingCrafting;
+import com.example.yuanxian.forging.array.ForgingArrayContent;
+import com.example.yuanxian.forging.array.ForgingArrayRules;
 import java.util.Arrays;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -25,10 +28,11 @@ public final class ForgingJeiCategory implements IRecipeCategory<ForgingJeiRecip
     public static final RecipeType<ForgingJeiRecipe> TYPE =
             RecipeType.create("yuanxian", "forging", ForgingJeiRecipe.class);
     private final IDrawable ding;
-    private final IDrawable arrow;
+    private final IDrawable arrow, array;
 
     public ForgingJeiCategory(IGuiHelper gui) {
         ding = gui.createDrawableItemLike(ModBlocks.FORGING_TABLE.get());
+        array = gui.createDrawableItemLike(ForgingArrayContent.PARTS.get(ForgingArrayRules.Role.CONTROLLER).get());
         arrow = gui.getRecipeArrow();
     }
 
@@ -58,7 +62,8 @@ public final class ForgingJeiCategory implements IRecipeCategory<ForgingJeiRecip
         }
         builder.addSlot(RecipeIngredientRole.OUTPUT, 150, 38).setOutputSlotBackground()
                 .addItemStack(stack(recipe.output()))
-                .addRichTooltipCallback((slot, tooltip) -> tooltip.add(text("quality")));
+                .addRichTooltipCallback((slot, tooltip) -> tooltip.add(DingCrafting.usesDing(recipe.id())
+                        ? Component.literal("开炉时按炼器资质和锻造工艺判定品质。") : text("quality")));
         if (!recipe.pattern().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.CATALYST, 86, 81).setStandardSlotBackground()
                     .addItemStack(stack(recipe.pattern()))
@@ -70,15 +75,16 @@ public final class ForgingJeiCategory implements IRecipeCategory<ForgingJeiRecip
     public void draw(ForgingJeiRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics,
             double mouseX, double mouseY) {
         var font = Minecraft.getInstance().font;
-        graphics.drawString(font, text("materials"), 4, 5, 0x404040, false);
+        boolean direct = DingCrafting.usesDing(recipe.id());
+        graphics.drawString(font, direct ? Component.literal("投锭") : text("materials"), 4, 5, 0x404040, false);
         graphics.drawString(font, text("output"), 146, 5, 0x404040, false);
         graphics.pose().pushPose();
         graphics.pose().translate(80, 26, 0);
         graphics.pose().scale(2, 2, 1);
-        ding.draw(graphics);
+        (direct ? array : ding).draw(graphics);
         graphics.pose().popPose();
         arrow.draw(graphics, 120, 38);
-        graphics.drawString(font, text("workshop"), 72, 63, 0x606060, false);
+        graphics.drawString(font, direct ? Component.literal("鼎内锻造") : text("workshop"), 72, 63, 0x606060, false);
         graphics.drawString(font, text(recipe.pattern().isEmpty() ? "no_pattern" : "pattern"),
                 4, 85, 0x606060, false);
     }
@@ -87,8 +93,14 @@ public final class ForgingJeiCategory implements IRecipeCategory<ForgingJeiRecip
     public void getTooltip(ITooltipBuilder tooltip, ForgingJeiRecipe recipe, IRecipeSlotsView slots,
             double mouseX, double mouseY) {
         if (mouseX >= 72 && mouseX < 114 && mouseY >= 22 && mouseY < 76) {
-            tooltip.add(text("overview"));
-            tooltip.add(text("auxiliaries"));
+            if (DingCrafting.usesDing(recipe.id())) {
+                DingCrafting.recipes().stream().filter(entry -> entry.definition().id().equals(recipe.id())).findFirst()
+                        .ifPresent(entry -> tooltip.add(Component.literal("所需炉鼎 ").append(entry.tier().label())));
+                tooltip.add(Component.literal("从进料舱投锭，在阵枢选工艺，从出料舱取成品。"));
+            } else {
+                tooltip.add(text("overview"));
+                tooltip.add(text("auxiliaries"));
+            }
         }
     }
 

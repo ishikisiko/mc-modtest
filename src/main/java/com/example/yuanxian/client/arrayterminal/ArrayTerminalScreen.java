@@ -47,7 +47,7 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
     private boolean drawerOpen, fullList, inspectInstalled, appearance;
     private boolean looking, dragged;
     private int drawerX, drawerY, drawerWidth, drawerRows;
-    private TerminalButton build, listButton, pendingButton, fullButton, viewButton, trayBack, trayNext, drawerBack, drawerNext;
+    private TerminalButton dismantle, build, listButton, pendingButton, fullButton, viewButton, trayBack, trayNext, drawerBack, drawerNext;
 
     public ArrayTerminalScreen(ArrayTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -75,6 +75,7 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
             button.setTooltip(Tooltip.create(menu.site().tierName(tier)));
         }
         listButton = widget(right - 54, topPos + 7, 47, 15, text("list"), this::toggleDrawer, () -> drawerOpen);
+        dismantle = widget(right - 99, topPos + 7, 40, 15, text("dismantle"), this::confirmDismantle, () -> false);
         build = widget(right - 7 - ACTION, topPos + 44, ACTION, 19, text("build"),
                 () -> send(ArrayTerminalMenu.BUILD + menu.selected()), () -> false);
         viewButton = widget(width - 72, 8, 65, 16, text("formed_view"), () -> appearance = !appearance, () -> appearance);
@@ -195,9 +196,19 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
         updateControls();
     }
 
+    private void confirmDismantle() {
+        if (minecraft == null) return;
+        minecraft.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(accepted -> {
+            minecraft.setScreen(this);
+            if (accepted) send(ArrayTerminalMenu.DISMANTLE);
+        }, text("dismantle_title"), text("dismantle_detail")));
+    }
+
     private void updateControls() {
         build.active = menu.status() == Status.READY;
-        build.setMessage(text(menu.status() == Status.COMPLETE ? "built" : "build"));
+        dismantle.active = menu.formed() > 0;
+        build.setMessage(text(menu.status() == Status.COMPLETE ? "built" :
+                menu.formed() > 0 && menu.selected() > menu.formed() ? "upgrade" : "build"));
         viewButton.setMessage(text(appearance ? "layout_view" : "formed_view"));
         boolean scrollTray = tray.size() < needed.size();
         trayBack.visible = trayNext.visible = scrollTray;

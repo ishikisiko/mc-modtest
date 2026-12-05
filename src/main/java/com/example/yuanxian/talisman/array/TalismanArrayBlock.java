@@ -95,7 +95,7 @@ public class TalismanArrayBlock extends Block {
         }
 
         @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
-            if (!next.is(this) && !level.isClientSide() && level.getBlockEntity(pos) instanceof TalismanArrayEntity core) {
+            if (!next.is(this) && !level.isClientSide() && !com.example.yuanxian.arrayterminal.ArrayRecovery.staged(level, pos) && level.getBlockEntity(pos) instanceof TalismanArrayEntity core) {
                 for (var stack : core.drain()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
             }
             super.onRemove(state, level, pos, next, moved);

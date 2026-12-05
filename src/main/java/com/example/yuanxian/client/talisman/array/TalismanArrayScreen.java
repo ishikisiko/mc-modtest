@@ -26,6 +26,8 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
+    private final com.example.yuanxian.client.machine.ChamberStrip chambers = new com.example.yuanxian.client.machine.ChamberStrip(2, 3);
+
     private enum Drawer {
         CLOSED,
         FORMS,
@@ -401,6 +403,8 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
     protected void renderStation(GuiGraphics g, float delta, int mx, int my) {
         int x = leftPos, y = topPos;
         g.blitSprite(look.chassis, x, y, 310, 149);
+        chambers.refresh(menu.controllerPos());
+        chambers.render(g, x + 6, y + 26, mx, my);
         if (drawer != Drawer.CLOSED) {
             TalismanArrayPaper.sheet(g, x + 130, y + 25, 130, 65);
             if (drawer == Drawer.FORMS) {
@@ -487,10 +491,16 @@ final class TalismanArrayScreen extends WorkstationScreen<TalismanArrayMenu> {
         };
     }
 
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        if (chambers.click(leftPos + 6, topPos + 26, x, y, button, this::send)) return true;
+        return super.mouseClicked(x, y, button);
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
         super.render(g, mx, my, delta);
         renderTooltip(g, mx, my);
+        chambers.tooltip(g, leftPos + 6, topPos + 26, mx, my);
         if (hoveredSlot != null
                 && !hoveredSlot.hasItem()
                 && hoveredSlot.index < ingredients.size()) {

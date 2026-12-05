@@ -5,6 +5,7 @@ import com.example.yuanxian.golem.GolemSocket;
 import com.example.yuanxian.forging.*;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
+import com.example.yuanxian.machine.*;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.nbt.*;
@@ -21,12 +22,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Shared persistent single batch. Only this controller owns real items and escrow. */
-public final class ForgingArrayBlockEntity extends BlockEntity implements WorldlyContainer,MenuProvider {
+public final class ForgingArrayBlockEntity extends BlockEntity implements WorldlyContainer, ChamberHost {
     private final GolemFurnace golemFurnace = new GolemFurnace();
+    private final DingCrafting direct = new DingCrafting(this);
 
     public GolemFurnace golemFurnace() { return golemFurnace; }
 
-    public static final int DATA_COUNT=18;
+    public static final int DATA_COUNT=22;
     // Status: idle, refining, incomplete, output blocked, completed, no equipment,
     // not awakened, insufficient materials, already active, wrong trait, denied, recovery required.
     private NonNullList<ItemStack> items=NonNullList.withSize(4,ItemStack.EMPTY);
@@ -39,12 +41,13 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     private boolean invalidBatch;
     public final ContainerData data=new ContainerData(){
         public int get(int i){return switch(i){
-            case 0->progress;case 1->duration;case 2->status;case 3->tier.ordinal();case 4->locked()?1:0;
-            case 5->trait;case 6->quality;case 7->mismatch+1;case 8->missing;
+            case 0->direct.duration()>0?direct.progress():progress;case 1->direct.duration()>0?direct.duration():duration;case 2->status;case 3->tier.ordinal();case 4->locked()?1:0;
+            case 5->trait;case 6->direct.duration()>0?direct.quality():quality;case 7->mismatch+1;case 8->missing;
             case 9->getBlockState().getValue(ForgingArrayBlock.FACING).get3DDataValue();
             case 10->worldPosition.getX()&65535;case 11->worldPosition.getX()>>>16;
             case 12->worldPosition.getY()&65535;case 13->worldPosition.getY()>>>16;
-            case 14->worldPosition.getZ()&65535;case 15->worldPosition.getZ()>>>16;case 16->items.get(2).get(com.example.yuanxian.item.ModDataComponents.FIRE_SEED.get())==null?0:items.get(2).get(com.example.yuanxian.item.ModDataComponents.FIRE_SEED.get()).maturity();case 17->pulses;default->0;
+            case 14->worldPosition.getZ()&65535;case 15->worldPosition.getZ()>>>16;case 16->items.get(2).get(com.example.yuanxian.item.ModDataComponents.FIRE_SEED.get())==null?0:items.get(2).get(com.example.yuanxian.item.ModDataComponents.FIRE_SEED.get()).maturity();case 17->pulses;case 18->direct.recipe();case 19->direct.process();
+            case 20->direct.busy()?1:0;case 21->tier.atLeast(Tier.CONDENSED)?1:0;default->0;
         };}
         public void set(int i,int value){}public int getCount(){return DATA_COUNT;}
     };
@@ -52,7 +55,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     public Tier tier(){return tier;}
     public boolean formed(){return tier != Tier.NONE;}
     public boolean active(){return !frozen.isEmpty();}
-    public boolean locked(){return golemFurnace.busy()||active()||invalidBatch||!reserved.isEmpty();}
+    public boolean locked(){return golemFurnace.busy()||direct.busy()||active()||invalidBatch||!reserved.isEmpty();}
     public boolean running(){return getBlockState().getValue(ForgingArrayBlock.LIT);}
     public int progress(){return progress;}public int duration(){return duration;}public int status(){return status;}
     public int quality(){return quality;}public int trait(){return trait;}public UUID authorizer(){return authorizer;}
@@ -141,6 +144,52 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         for(var stack:refund)player.getInventory().placeItemBackInInventory(stack.copy());
         return true;
     }
+    @Override public List<ChamberHost.Seat> chamberSeats(boolean validate) {
+        if (validate) freshCheck();
+        return ForgingArrayPattern.chamberSeats(worldPosition, getBlockState().getValue(ForgingArrayBlock.FACING), tier);
+    }
+
+    boolean hasChamber(ChamberEntity.Mode mode) {
+        for (var seat : chamberSeats(false)) {
+            if (level.hasChunkAt(seat.pos()) && level.getBlockEntity(seat.pos()) instanceof ChamberEntity chamber
+                    && chamber.mode() == mode && seat.faces(chamber.outward()) && chamber.owner() == this) return true;
+        }
+        return false;
+    }
+
+    @Override public net.neoforged.neoforge.items.IItemHandler chamberItems(ChamberEntity.Mode mode, int route) {
+        return switch (mode) {
+            case INPUT -> direct.ingots;
+            case OUTPUT -> new ChamberInventory(this, 1);
+            case SPIRIT -> null;
+        };
+    }
+
+    boolean directAction(ServerPlayer player, ForgingArrayMenu menu, int button) {
+        if (!actor(player, menu)) return false;
+        if (button == DingCrafting.CANCEL_BUTTON && direct.busy()) {
+            if (!direct.cancel(player)) return reject(10);
+            status = 0;
+            setChanged();
+            sync();
+            return true;
+        }
+        if (locked()) return false;
+        if (button >= DingCrafting.RECIPE_BUTTON && button < DingCrafting.PROCESS_BUTTON) {
+            int index = button - DingCrafting.RECIPE_BUTTON;
+            if (index >= DingCrafting.recipes().size() || !DingCrafting.recipes().get(index).known(player)) return reject(18);
+            return direct.chooseRecipe(index);
+        }
+        if (button >= DingCrafting.PROCESS_BUTTON && button < DingCrafting.START_BUTTON)
+            return direct.chooseProcess(button - DingCrafting.PROCESS_BUTTON);
+        if (button != DingCrafting.START_BUTTON) return false;
+        if (!items.get(0).isEmpty() || !items.get(1).isEmpty()) return reject(3);
+        status = direct.start(player, freshCheck().tier());
+        setChanged();
+        sync();
+        return status == 1;
+    }
+
     public void serverTick(){
         if(level==null||level.isClientSide())return;
         freshCheck();
@@ -151,6 +200,14 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         if (advancing) { golemFurnace.tick(workTier); setChanged(); }
         if (golemFurnace.busy()) {
             status = advancing ? 1 : golemFurnace.ready() ? 3 : 2;
+        } else if (direct.busy()) {
+            status = direct.tick(tier);
+            advancing = status == 1;
+            setChanged();
+            if (status == 4 || status == 21) {
+                level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, .5f, 1.25f);
+                sync();
+            }
         } else if(locked()){
             if(invalidBatch||!ItemStack.matches(snapshot,items.get(0))||!ItemStack.matches(frozenFire,items.get(2))){status=11;invalidBatch=true;}
             else if(!formed())status=2;
@@ -181,8 +238,12 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     }
     private void sync(){if(level!=null&&!level.isClientSide())level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
     public SimpleContainer dropSnapshot(){
-        var out=new SimpleContainer(4+reserved.size());for(int i=0;i<4;i++)out.setItem(i,items.get(i).copy());
-        for(int i=0;i<reserved.size();i++)out.setItem(i+4,reserved.get(i).copy());return golemFurnace.withDrops(out);
+        var directDrops = direct.drops();
+        var out = new SimpleContainer(4 + reserved.size() + directDrops.size());
+        for (int i = 0; i < 4; i++) out.setItem(i, items.get(i).copy());
+        for (int i = 0; i < reserved.size(); i++) out.setItem(i + 4, reserved.get(i).copy());
+        for (int i = 0; i < directDrops.size(); i++) out.setItem(i + 4 + reserved.size(), directDrops.get(i).copy());
+        return golemFurnace.withDrops(out);
     }
     /** A loaded batch must still own exactly its paid material identities and quantities. */
     static boolean escrowMatches(List<ItemStack> escrow,Map<String,Integer> costs){
@@ -212,6 +273,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries){
         super.saveAdditional(tag,registries);
         golemFurnace.save(tag, registries);
+        direct.save(tag, registries);
         ContainerHelper.saveAllItems(tag,items,registries);tag.putInt("Version",2);
         tag.putInt("Trait",trait);tag.putInt("Quality",quality);tag.putInt("Progress",progress);tag.putInt("Duration",duration);
         tag.putInt("Pulses",pulses);if(!frozenFire.isEmpty())tag.put("FrozenFire",frozenFire.save(registries));
@@ -222,6 +284,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries){
         super.loadAdditional(tag,registries);
         golemFurnace.load(tag, registries);
+        direct.load(tag, registries);
         items=NonNullList.withSize(4,ItemStack.EMPTY);ContainerHelper.loadAllItems(tag,items,registries);
         trait=Math.max(0,Math.min(ForgeMark.TRAITS.size()-1,tag.getInt("Trait")));quality=tag.getInt("Quality");
         progress=tag.getInt("Progress");duration=tag.getInt("Duration");authorizer=tag.hasUUID("Authorizer")?tag.getUUID("Authorizer"):null;

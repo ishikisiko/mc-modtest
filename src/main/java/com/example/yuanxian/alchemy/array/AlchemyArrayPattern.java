@@ -4,6 +4,7 @@ import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Cell;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
 import com.example.yuanxian.golem.GolemSocket;
+import com.example.yuanxian.machine.*;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,8 +31,9 @@ public final class AlchemyArrayPattern {
         }
         public int fittedBays() { return tier == Tier.NONE ? 0 : check(tier).fittedBays(); }
     }
-    public record Part(Role role, Direction facing, boolean socket) {
-        public Part(Role role, Direction facing) { this(role, facing, false); }
+    public record Part(Role role, Direction facing, boolean socket, boolean chamber) {
+        public Part(Role role, Direction facing) { this(role, facing, false, false); }
+        public Part(Role role, Direction facing, boolean socket) { this(role, facing, socket, false); }
     }
     public record Port(AlchemyArrayBlockEntity controller, Cell cell, Tier tier) { }
     public interface View {
@@ -73,6 +75,8 @@ public final class AlchemyArrayPattern {
             public Part part(BlockPos pos) {
                 var state = proposed.get(pos);
                 if (state == null) state = level.getBlockState(pos);
+                if (state.getBlock() instanceof ChamberBlock)
+                    return new Part(Role.CASING, state.getValue(ChamberBlock.FACING), false, true);
                 if (state.getBlock() instanceof GolemSocket)
                     return new Part(Role.CASING, state.getValue(AlchemyArrayBlock.FACING), true);
                 if (state.isAir()) return new Part(Role.AIR, Direction.NORTH);
@@ -113,6 +117,50 @@ public final class AlchemyArrayPattern {
         };
     }
 
+    private static final class SeatGeometry {
+        static final Map<Tier, Map<BlockPos, List<Direction>>> BY_TIER = build();
+
+        private static Map<Tier, Map<BlockPos, List<Direction>>> build() {
+            var result = new EnumMap<Tier, Map<BlockPos, List<Direction>>>(Tier.class);
+            for (Tier tier : AlchemyArrayRules.FORMATIONS) {
+                var floor = new LinkedHashMap<BlockPos, Cell>();
+                for (var cell : AlchemyArrayRules.get().cells(tier)) {
+                    if (cell.y() == 0 && cell.role() != Role.AIR) floor.put(new BlockPos(cell.x(), 0, cell.z()), cell);
+                }
+                var exposed = new LinkedHashMap<BlockPos, List<Direction>>();
+                floor.forEach((pos, cell) -> {
+                    if (cell.role() == Role.CONTROLLER) return;
+                    var faces = new ArrayList<Direction>(2);
+                    for (Direction dir : Direction.Plane.HORIZONTAL)
+                        if (!floor.containsKey(pos.relative(dir))) faces.add(dir);
+                    if (!faces.isEmpty()) exposed.put(pos, List.copyOf(faces));
+                });
+                result.put(tier, Collections.unmodifiableMap(exposed));
+            }
+            return result;
+        }
+    }
+
+    private static Direction rotateSeat(Direction front, Direction local) {
+        return switch (local) {
+            case NORTH -> front;
+            case SOUTH -> front.getOpposite();
+            case EAST -> front.getClockWise();
+            case WEST -> front.getCounterClockWise();
+            default -> throw new IllegalArgumentException("Vertical chamber face");
+        };
+    }
+
+    public static List<ChamberHost.Seat> chamberSeats(BlockPos origin, Direction facing, Tier tier) {
+        var geometry = SeatGeometry.BY_TIER.get(tier);
+        if (geometry == null) return List.of();
+        var seats = new ArrayList<ChamberHost.Seat>(geometry.size());
+        geometry.forEach((pos, faces) -> seats.add(new ChamberHost.Seat(
+                origin.relative(facing.getClockWise(), pos.getX()).relative(facing.getOpposite(), pos.getZ()),
+                rotateSeat(facing, faces.getFirst()), faces.size() == 2 ? rotateSeat(facing, faces.getLast()) : null)));
+        return List.copyOf(seats);
+    }
+
     public static Check raw(View view, BlockPos origin, Direction facing) {
         return raw(view, origin, facing, Tier.BRONZE);
     }
@@ -124,6 +172,12 @@ public final class AlchemyArrayPattern {
             var cell = cells.get(i);
             var pos = worldPos(origin, facing, cell);
             Part state = view.loaded(pos) ? view.part(pos) : null;
+            if (state != null && state.chamber()) {
+                var sides = SeatGeometry.BY_TIER.get(tier).get(new BlockPos(cell.x(), cell.y(), cell.z()));
+                Direction door = state.facing();
+                if (sides != null && sides.stream().anyMatch(dir -> rotateSeat(facing, dir) == door)) continue;
+                state = null;
+            }
             if (state != null && cell.modular() && state.role() == Role.CASING && !state.socket()) continue;
             boolean valid = state != null && state.role() == cell.role()
                     && (!state.socket() || GolemSocket.cell(cell.x(), cell.y(), cell.z()) && state.facing() == facing)

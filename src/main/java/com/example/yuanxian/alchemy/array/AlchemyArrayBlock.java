@@ -42,7 +42,7 @@ public final class AlchemyArrayBlock extends Block implements EntityBlock {
         return role==AlchemyArrayRules.Role.CONTROLLER?InteractionResult.sidedSuccess(l.isClientSide()):InteractionResult.PASS;
     }
     @Override protected void onRemove(BlockState state,Level l,BlockPos p,BlockState next,boolean moved) {
-        if(!state.is(next.getBlock())&&!l.isClientSide()&&l.getBlockEntity(p) instanceof AlchemyArrayBlockEntity array){
+        if(!state.is(next.getBlock())&&!l.isClientSide() && !com.example.yuanxian.arrayterminal.ArrayRecovery.staged(l, p)&&l.getBlockEntity(p) instanceof AlchemyArrayBlockEntity array){
             AlchemyArrayPattern.invalidatePorts(l,p,state.getValue(FACING));
             Containers.dropContents(l,p,array.dropSnapshot());array.clearContent();l.updateNeighbourForOutputSignal(p,this);
         }

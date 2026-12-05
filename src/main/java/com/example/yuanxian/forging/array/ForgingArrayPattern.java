@@ -4,6 +4,7 @@ import com.example.yuanxian.forging.array.ForgingArrayRules.Cell;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Role;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.example.yuanxian.golem.GolemSocket;
+import com.example.yuanxian.machine.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -20,8 +21,9 @@ public final class ForgingArrayPattern {
     public record Check(Tier tier, int mismatchIndex, int mismatchCount) {
         public boolean formed() { return tier != Tier.NONE; }
     }
-    public record Part(Role role, Direction facing, boolean socket) {
-        public Part(Role role, Direction facing) { this(role, facing, false); }
+    public record Part(Role role, Direction facing, boolean socket, boolean chamber) {
+        public Part(Role role, Direction facing) { this(role, facing, false, false); }
+        public Part(Role role, Direction facing, boolean socket) { this(role, facing, socket, false); }
     }
 
     public interface View {
@@ -56,6 +58,8 @@ public final class ForgingArrayPattern {
             @Override public Part part(BlockPos pos) {
                 var state = proposed.get(pos);
                 if (state == null) state = level.getBlockState(pos);
+                if (state.getBlock() instanceof ChamberBlock)
+                    return new Part(Role.FOUNDATION, state.getValue(ChamberBlock.FACING), false, true);
                 if (state.getBlock() instanceof GolemSocket)
                     return new Part(Role.FOUNDATION, state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), true);
                 if (state.isAir()) return AIR;
@@ -92,10 +96,36 @@ public final class ForgingArrayPattern {
                 .relative(facing.getOpposite(), cell.z());
     }
 
-    private static boolean matches(View level, BlockPos origin, Direction facing, Cell cell) {
+    private static ChamberHost.Seat chamberSeat(BlockPos pos, Direction facing, Cell cell, int radius) {
+        if (cell.y() != -1 || cell.role() != Role.FOUNDATION) return null;
+        Direction side = cell.x() == radius ? facing.getClockWise()
+                : cell.x() == -radius ? facing.getCounterClockWise() : null;
+        int depth = cell.z() - ForgingArrayRules.CENTER_Z;
+        Direction line = depth == radius ? facing.getOpposite() : depth == -radius ? facing : null;
+        return side == null && line == null ? null : side == null ? new ChamberHost.Seat(pos, line)
+                : new ChamberHost.Seat(pos, side, line);
+    }
+
+    public static List<ChamberHost.Seat> chamberSeats(BlockPos origin, Direction facing, Tier tier) {
+        if (tier == Tier.NONE) return List.of();
+        var layout = ForgingArrayRules.get().layout(tier);
+        var seats = new ArrayList<ChamberHost.Seat>(8 * layout.radius());
+        for (var cell : layout.cells()) {
+            if (cell.y() != -1) break;
+            var seat = chamberSeat(worldPos(origin, facing, cell), facing, cell, layout.radius());
+            if (seat != null) seats.add(seat);
+        }
+        return List.copyOf(seats);
+    }
+
+    private static boolean matches(View level, BlockPos origin, Direction facing, Cell cell, int radius) {
         var pos = worldPos(origin, facing, cell);
         if (!level.loaded(pos)) return false;
         var state = level.part(pos);
+        if (state != null && state.chamber()) {
+            var seat = chamberSeat(pos, facing, cell, radius);
+            return seat != null && seat.faces(state.facing());
+        }
         return state != null && state.role() == cell.role()
                 && (!state.socket() || GolemSocket.cell(cell.x(), cell.y(), cell.z()) && state.facing() == facing)
                 && (cell.role() != Role.CONTROLLER || state.facing() == facing);
@@ -110,11 +140,16 @@ public final class ForgingArrayPattern {
         int first = -1;
         int missing = 0;
         for (var tier : Tier.FORMED) {
-            for (var entry : ForgingArrayRules.get().layout(tier).additions()) {
-                if (!matches(level, origin, facing, entry.cell())) {
+            var layout = ForgingArrayRules.get().layout(tier);
+            for (var entry : layout.additions()) {
+                if (!matches(level, origin, facing, entry.cell(), layout.radius())) {
                     if (first < 0) first = entry.index();
                     missing++;
                 }
+            }
+            if (missing == 0 && built != Tier.NONE) {
+                first = interiorChamber(level, origin, facing, layout);
+                if (first >= 0) missing = 1;
             }
             if (missing != 0) break;
             built = tier;
@@ -130,12 +165,25 @@ public final class ForgingArrayPattern {
         Tier built = Tier.NONE;
         for (var tier : Tier.FORMED) {
             if (!cap.atLeast(tier)) break;
-            for (var entry : ForgingArrayRules.get().layout(tier).additions()) {
-                if (!matches(level, origin, facing, entry.cell())) return built;
+            var layout = ForgingArrayRules.get().layout(tier);
+            for (var entry : layout.additions()) {
+                if (!matches(level, origin, facing, entry.cell(), layout.radius())) return built;
             }
+            if (built != Tier.NONE && interiorChamber(level, origin, facing, layout) >= 0) return built;
             built = tier;
         }
         return built;
+    }
+
+    private static int interiorChamber(View level, BlockPos origin, Direction facing, ForgingArrayRules.Layout layout) {
+        for (int i = 0; i < layout.cells().size(); i++) {
+            var cell = layout.cells().get(i);
+            if (cell.y() != -1) break;
+            var pos = worldPos(origin, facing, cell);
+            var part = level.loaded(pos) ? level.part(pos) : null;
+            if (part != null && part.chamber() && chamberSeat(pos, facing, cell, layout.radius()) == null) return i;
+        }
+        return -1;
     }
 
     private static BlockPos center(BlockPos root, Direction facing) {

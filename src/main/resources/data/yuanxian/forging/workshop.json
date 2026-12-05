@@ -1675,6 +1675,15 @@
       "work_experience": 0,
       "forming_points": 830,
       "grade": 6
+    },
+    {
+      "recipe": "jindan_jinwu_gauntlet",
+      "kind": "gauntlet",
+      "requires_pattern": true,
+      "max_strikes": 60,
+      "work_experience": 0,
+      "forming_points": 620,
+      "grade": 4
     }
   ],
   "treatment_attack": 0.15,

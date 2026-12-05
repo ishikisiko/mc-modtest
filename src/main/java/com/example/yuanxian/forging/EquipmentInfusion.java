@@ -26,7 +26,8 @@ public final class EquipmentInfusion {
 
     public static Preparation prepare(ItemStack input, String trait, int cap) {
         var craft=WorkshopEquipment.craft(input);
-        if(input.getCount()!=1||craft.isEmpty()||ForgedEquipment.infused(input))return rejected(2);
+        if(input.getCount()!=1||craft.isEmpty()||ForgedEquipment.infused(input)
+                || com.example.yuanxian.forging.array.DingCrafting.usesDing(craft.get().recipe()))return rejected(2);
         if(cap<1||cap>4)return rejected(7);
         var completed=input.get(ModDataComponents.FORGE_MARK.get());
         if(completed==null)return rejected(20);

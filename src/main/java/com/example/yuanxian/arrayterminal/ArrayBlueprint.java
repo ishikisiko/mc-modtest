@@ -12,6 +12,9 @@ import com.example.yuanxian.talisman.array.TalismanArrayBlock;
 import com.example.yuanxian.talisman.array.TalismanArrayContent;
 import com.example.yuanxian.talisman.array.TalismanArrayLayout;
 import com.example.yuanxian.talisman.array.TalismanArrayPattern;
+import com.example.yuanxian.machine.ChamberBlock;
+import com.example.yuanxian.machine.ChamberEntity;
+import com.example.yuanxian.machine.ChamberHost;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -50,16 +53,18 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
     }
 
     public record Cell(BlockPos pos, BlockState state, boolean oriented, Direction optionalSocket,
-                       Direction materialFace, boolean alchemyCover) {
-        public Cell(BlockPos pos, BlockState state, boolean oriented) { this(pos, state, oriented, null, null, false); }
+                       Direction materialFace, boolean alchemyCover, ChamberHost.Seat chamberSeat) {
+        public Cell(BlockPos pos, BlockState state, boolean oriented) { this(pos, state, oriented, null, null, false, null); }
         public Cell(BlockPos pos, BlockState state, boolean oriented, Direction optionalSocket) {
-            this(pos, state, oriented, optionalSocket, null, false);
+            this(pos, state, oriented, optionalSocket, null, false, null);
         }
         public boolean air() { return state.isAir(); }
         public Item item() { return state.getBlock().asItem(); }
 
         public boolean matches(BlockState actual) {
             if (air()) return actual.isAir();
+            if (actual.getBlock() instanceof ChamberBlock)
+                return chamberSeat != null && chamberSeat.faces(actual.getValue(ChamberBlock.FACING));
             if (alchemyCover && actual.is(AlchemyArrayContent.PARTS.get(AlchemyArrayRules.Role.CASING).get())) return true;
             if (TalismanArrayPattern.matchesPort(actual, materialFace)) return true;
             if (optionalSocket != null && com.example.yuanxian.golem.GolemSocket.matches(actual, optionalSocket)) return true;
@@ -70,6 +75,17 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
     }
 
     public List<Cell> cells(int tier) {
+        var sockets = new java.util.HashMap<BlockPos, ChamberHost.Seat>();
+        switch (family) {
+            case ALCHEMY -> AlchemyArrayPattern.chamberSeats(root, front, AlchemyArrayRules.Tier.values()[tier])
+                    .forEach(seat -> sockets.put(seat.pos(), seat));
+            case FORGING -> ForgingArrayPattern.chamberSeats(root, front, ForgingArrayRules.Tier.byIndex(tier))
+                    .forEach(seat -> sockets.put(seat.pos(), seat));
+            case TALISMAN -> TalismanArrayLayout.form(tier).sockets().forEach(cell -> {
+                var pos = TalismanArrayLayout.world(root, front, cell.local());
+                sockets.put(pos, new ChamberHost.Seat(pos, cell.outward(front)));
+            });
+        }
         return switch (family) {
             case ALCHEMY -> AlchemyArrayRules.get().cells(AlchemyArrayRules.Tier.values()[tier]).stream().map(cell -> {
                 var pos = AlchemyArrayPattern.worldPos(root, front, cell);
@@ -79,7 +95,7 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
                 return new Cell(pos, block.defaultBlockState().setValue(AlchemyArrayBlock.FACING,
                         AlchemyArrayPattern.outward(front, cell)), cell.oriented(),
                         com.example.yuanxian.golem.GolemSocket.cell(cell.x(), cell.y(), cell.z()) ? front : null,
-                        null, cell.modular());
+                        null, cell.modular(), sockets.get(pos));
             }).toList();
             case FORGING -> ForgingArrayRules.get().layout(ForgingArrayRules.Tier.byIndex(tier)).cells().stream().map(cell -> {
                 var pos = ForgingArrayPattern.worldPos(root, front, cell);
@@ -88,14 +104,15 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
                 var block = ForgingArrayContent.PARTS.get(role).get();
                 return new Cell(pos, block.defaultBlockState().setValue(ForgingArrayBlock.FACING, front),
                         role == ForgingArrayRules.Role.CONTROLLER,
-                        com.example.yuanxian.golem.GolemSocket.cell(cell.x(), cell.y(), cell.z()) ? front : null);
+                        com.example.yuanxian.golem.GolemSocket.cell(cell.x(), cell.y(), cell.z()) ? front : null,
+                        null, false, sockets.get(pos));
             }).toList();
             case TALISMAN -> TalismanArrayLayout.form(tier).cells().stream().map(cell -> {
                 var pos = TalismanArrayLayout.world(root, front, cell.local());
                 var state = TalismanArrayContent.part(cell.part()).defaultBlockState();
                 boolean oriented = cell.part() == TalismanArrayLayout.Part.CORE;
                 return new Cell(pos, oriented ? state.setValue(TalismanArrayBlock.FACING, front) : state,
-                        oriented, null, cell.outward(front), false);
+                        oriented, null, cell.outward(front), false, sockets.get(pos));
             }).toList();
         };
     }
@@ -144,6 +161,11 @@ public record ArrayBlueprint(Family family, BlockPos root, Direction front) {
     }
 
     boolean usedByAnotherArray(Level level, Cell cell, Map<BlockPos, Integer> neighbors) {
+        if (level.getBlockEntity(cell.pos()) instanceof ChamberEntity chamber) {
+            var owner = chamber.owner();
+            return owner instanceof net.minecraft.world.level.block.entity.BlockEntity entity
+                    && !root.equals(entity.getBlockPos());
+        }
         // Call only on a matching, pre-existing part. Reuse the same ownership candidates as rendering.
         return switch (family) {
             case TALISMAN -> TalismanArrayPattern.occupiedByOther(level, root, cell.pos(),

@@ -90,26 +90,31 @@ public final class TalismanArrayRenderer implements BlockEntityRenderer<Talisman
         var level = core.getLevel();
         if (tier == 0 || level == null || ArrayTerminalProjection.showingOtherForm(core.getBlockPos())) return;
         var ports = new HashSet<BlockPos>();
+        var fitted = new HashSet<BlockPos>();
         for (var cell : TalismanArrayLayout.form(tier).sockets()) {
             var at = TalismanArrayLayout.world(core.getBlockPos(), core.front(), cell.local());
-            if (TalismanArrayPattern.matchesPort(level.getBlockState(at), cell.outward(core.front()))) ports.add(cell.local());
+            var state = level.getBlockState(at);
+            if (!TalismanArrayPattern.matchesPort(state, cell.outward(core.front()))) continue;
+            if (state.getBlock() instanceof com.example.yuanxian.machine.ChamberBlock) fitted.add(cell.local());
+            else ports.add(cell.local());
         }
-        draw(pose, buffers.getBuffer(OPAQUE), core.front(), tier, ports, light, overlay, 255);
+        draw(pose, buffers.getBuffer(OPAQUE), core.front(), tier, ports, fitted, light, overlay, 255);
     }
 
     public static void renderTerminalPreview(PoseStack pose, MultiBufferSource.BufferSource buffers, Direction front, int tier) {
-        draw(pose, buffers.getBuffer(PREVIEW), front, tier, Set.of(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 174);
+        draw(pose, buffers.getBuffer(PREVIEW), front, tier, Set.of(), Set.of(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 174);
         buffers.endBatch(PREVIEW);
     }
 
-    private static void draw(PoseStack pose, VertexConsumer out, Direction front, int tier, Set<BlockPos> ports,
+    private static void draw(PoseStack pose, VertexConsumer out, Direction front, int tier, Set<BlockPos> ports, Set<BlockPos> fitted,
                              int light, int overlay, int alpha) {
         var meshes = forms;
         if (tier < 1 || tier > meshes.size()) return;
         var right = front.getCounterClockWise();
         int rx = right.getStepX(), rz = right.getStepZ(), fx = front.getStepX(), fz = front.getStepZ();
         for (var face : meshes.get(tier - 1)) {
-            if (face.socket() != null && ports.contains(face.socket())) continue;
+            if (face.socket() != null && (ports.contains(face.socket()) || fitted.contains(face.socket())
+                    && face.material() != 1 && face.material() != 2 && face.material() != 6)) continue;
             var n = face.normal();
             int shade = (int) (255 * Math.clamp(.83f + .14f * n.y() - .06f * n.z(), .62f, 1f));
             int packedLight = face.material() >= 8 && face.material() <= 10 ? Math.max(light, 0xB000B0) : light;
