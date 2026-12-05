@@ -16,13 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.gen_alchemy_assets import Canvas, encode, png
-from tools.alchemy_array.formed_model import build as formed_mesh
+from tools.alchemy_array import castings
 from tools.alchemy_array import expanded_model
 
 PARTS = ("bronze", "edge", "patina", "dark", "fire", "jade", "ceramic", "rivet")
-# The formed controller is rendered as a single continuous furnace shell.  Keep
-# its material sheet separate so changing the presentation can never alter the
-# six component block models or their existing atlas.
+# Swatches retained in the loose expansion component atlas.
 FORMED_PARTS = ("shell", "shell_light", "shell_dark", "trim", "patina", "jade",
                 "fire", "soot", "stone", "ceramic", "copper", "ash",
                 "rivet", "rune", "ember", "gold")
@@ -84,7 +82,7 @@ def _nudge(color, amount):
 
 
 def formed_canvas(cfg):
-    """A 4x4, 32px patinated-bronze sheet for the continuous formed shell.
+    """The original bronze swatches used by the loose expansion atlas.
 
     The bronze tiles have quiet oxidation without repeating panel seams.
     Geometry carries the vessel silhouette, meanders and raised details.
@@ -288,13 +286,8 @@ def outputs(root=ROOT):
     data = root / "src/main/resources/data"
     original = formed_canvas(cfg)
     result = {assets / "textures/block/alchemy_array.png": texture(cfg),
-              assets / "textures/block/alchemy_array_formed.png": png(original.rows),
-              assets / "textures/block/alchemy_array_expanded.png": expanded_texture(cfg, original),
-              assets / "alchemy_array/formed_mesh.json": (json.dumps(formed_mesh(), separators=(",", ":")) + "\n").encode()}
-    layout = structure(root)
-    for tier in ("return_flame", "condensing"):
-        mesh = expanded_model.build(layout, tier)
-        result[assets / f"alchemy_array/formed_mesh_{tier}.json"] = (json.dumps(mesh, separators=(",", ":")) + "\n").encode()
+              assets / "textures/block/alchemy_array_expanded.png": expanded_texture(cfg, original)}
+    result.update(castings.outputs(root, assets, data, encode))
     for kind in KINDS:
         bid = block_id(kind)
         atlas = "yuanxian:block/alchemy_array" if kind in BASE_KINDS else "yuanxian:block/alchemy_array_expanded"
@@ -400,38 +393,27 @@ def preview(root=ROOT):
         sheet.paste(im, (x, y))
         draw.text((x + 200, y + 397), cfg["names"][kind], font=font, fill=(232, 214, 171), anchor="mm")
     sheet.save(out / "components.png")
-    # array.json schema is shared with the Java runtime (no duplicate layout).
-    spec = structure(root)
-    cells = spec["cells"]
+    # The assembly diagram uses the same coordinates and facing as the controller.
+    layout = structure(root)["layouts"]["bronze"]
+    radius = layout["radius"]
     whole = []
-    for cell in cells:
+    for cell in layout["cells"]:
         kind = cell["role"]
-        if kind == "air":
-            continue
-        offset = (cell["x"], cell["y"] + 1, cell["z"] - 1)
-        # Outward local orientations match the runtime role semantics. Layout
-        # positions themselves come only from the runtime's cells list.
-        angle = {"input": 270, "output": 90, "fuel": 180}.get(kind, 0)
-        whole.extend(quads(kind, True, angle, offset))
-    for name, camera in (("front", (-1, .75, -1.3)), ("rear", (1, .75, 1.3)), ("top", (-.65, 1.6, -1.0))):
-        render(whole, Frame(camera, 1000, 900, 200, (0, 1.7, 0), ss=1), bg=(25, 34, 31), body_rot=180).save(out / f"assembly_{name}.png")
-    blue = Image.new("RGB", (1200, 510), (25, 34, 31))
-    d = ImageDraw.Draw(blue)
-    labels = {"casing": "炉壁", "controller": "炉心↓", "input": "进药→", "output": "←出丹", "fuel": "灵石↑", "vent": "排气盖", "air": "空气"}
-    for column, level in enumerate((-1, 0, 1)):
-        ox = column * 400 + 45
-        d.text((column * 400 + 200, 30), ("底层", "中层", "顶层")[column], font=font, fill=(232, 214, 171), anchor="mm")
-        for cell in cells:
-            if cell["y"] != level:
-                continue
-            x, y = ox + (1 - cell["x"]) * 103, 90 + (2 - cell["z"]) * 103
-            k = cell["role"]
-            color = (53, 86, 73) if k not in ("casing", "air") else (84, 70, 46) if k == "casing" else (22, 27, 25)
-            d.rectangle((x, y, x + 98, y + 98), fill=color, outline=(166, 143, 90), width=2)
-            d.text((x + 49, y + 49), labels[k], font=font, fill=(236, 220, 181), anchor="mm")
-        d.text((column * 400 + 200, 435), "前方 / 面向炉心 ↑", font=font, fill=(170, 192, 177), anchor="mm")
-    blue.save(out / "blueprint.png")
-    (out / "index.html").write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>青铜丹炉阵 · 模型预览</title><style>body{background:#19221f;color:#e8d6ab;font:17px system-ui;max-width:1200px;margin:28px auto;padding:0 16px}p{line-height:1.8;color:#b7c6b9}img{width:100%}.views{display:grid;grid-template-columns:1fr 1fr}figure{margin:8px}figcaption{padding:8px}a{color:#d5bd7e}</style><h1>青铜丹炉阵</h1><p>三乘三乘三 · 青铜铆接炉壁、铜绿箍带、火窗炉心、药叶进药口、承丹嘴、菱形灵石印、阶式排气盖。以下读取正式游戏模型与贴图离线渲染，结构读取运行时同一 array.json。不是游戏截图；粒子、光环旋转、实机光照、玩家视觉及手感保持 not_verified。</p><div class="views"><figure><img src="assembly_front.png"><figcaption>正面与进药口</figcaption></figure><figure><img src="assembly_rear.png"><figcaption>背面灵石口与出丹口</figcaption></figure></div><img src="assembly_top.png"><h2>六种独立组件</h2><img src="components.png"><h2>三层蓝图</h2><p>每层从上方看；上方为炉后，下方为炉前。中层中心保持空气，端口箭头向外。炉壁共二十一块，其余五个专用组件各一块。</p><img src="blueprint.png"></html>''', encoding="utf-8")
+        if kind != "air":
+            offset = (cell["x"], cell["y"], cell["z"] - radius)
+            angle = {"left": 90, "right": 270, "back": 180, "front": 0}[cell["face"]]
+            whole.extend(quads(kind, False, angle, offset))
+    for name, camera in (("front", (-1, .75, -1.3)), ("rear", (1, .75, 1.3)), ("top", (-.65, 1.6, -1))):
+        frame = Frame(camera, 1000, 900, 85, (0, 2.7, 0), ss=1)
+        render(whole, frame, bg=(25, 34, 31), body_rot=180).save(out / f"assembly_{name}.png")
+    (out / "index.html").write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width"><title>丹炉阵散件与搭建图</title>
+<style>body{background:#19221f;color:#e8d6ab;font:17px system-ui;max-width:1200px;margin:28px auto;padding:0 16px}
+img{width:100%}.views{display:grid;grid-template-columns:1fr 1fr}figure{margin:8px}</style>
+<h1>青铜丹炉阵的散件与搭建图</h1><div class="views">
+<figure><img src="assembly_front.png"><figcaption>炉前</figcaption></figure>
+<figure><img src="assembly_rear.png"><figcaption>炉后</figcaption></figure>
+</div><img src="assembly_top.png"><h2>构件</h2><img src="components.png"></html>''', encoding="utf-8")
     print(f"Preview: {out / 'index.html'}")
 
 

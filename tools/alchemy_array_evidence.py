@@ -41,9 +41,9 @@ def position(pos):
     return ' '.join(str(n) for n in pos)
 
 
-def outward(facing, role):
+def outward(facing, cell):
     names = list(VECTORS)
-    offset = {'input': -1, 'output': 1, 'fuel': 2}.get(role, 0)
+    offset = {'right': -1, 'left': 1, 'back': 2, 'front': 0}[cell['face']]
     return names[(names.index(facing)+offset) % 4]
 
 
@@ -74,7 +74,7 @@ class ArrayEvidence(AlchemyEvidence):
     def __init__(self, out, cases):
         super().__init__(out, 'zh_cn')
         self.cases = cases
-        self.layout = json.loads((ROOT/'src/main/resources/data/yuanxian/alchemy/array.json').read_text())
+        self.layout = json.loads((ROOT/'src/main/resources/data/yuanxian/alchemy/array.json').read_text())['layouts']['bronze']
         self.recorders = []
         self.report.update(kind='alchemy_array', selected=cases, completed=[], unrun=list(cases),
                            mapped_input=[], native_fixtures=[],
@@ -139,15 +139,18 @@ class ArrayEvidence(AlchemyEvidence):
     def place_fixture(self, origin=ORIGIN, facing='north', omit=None):
         """Administrative placement is explicitly separate from mapped placement."""
         self.close_menu()
-        x, y, z = origin
-        self.rc(f'fill {x-4} {y-1} {z-4} {x+4} {y+3} {z+4} minecraft:air')
-        self.rc(f'fill {x-4} {y-2} {z-4} {x+4} {y-2} {z+4} minecraft:smooth_stone')
+        y = origin[1]
+        points = [world_pos(origin, facing, cell) for cell in self.layout['cells']]
+        x0, x1 = min(p[0] for p in points) - 2, max(p[0] for p in points) + 2
+        z0, z1 = min(p[2] for p in points) - 2, max(p[2] for p in points) + 2
+        self.rc(f'fill {x0} {y-1} {z0} {x1} {y+self.layout["height"]} {z1} minecraft:air')
+        self.rc(f'fill {x0} {y-2} {z0} {x1} {y-2} {z1} minecraft:smooth_stone')
         for cell in self.layout['cells']:
             role = cell['role'].lower()
             if role == 'air' or (cell['x'], cell['y'], cell['z']) == omit:
                 continue
             block = 'yuanxian:alchemy_array_'+role
-            self.rc(f'setblock {position(world_pos(origin, facing, cell))} {block}[facing={outward(facing,role)}]')
+            self.rc(f'setblock {position(world_pos(origin, facing, cell))} {block}[facing={outward(facing,cell)}]')
         self.report['native_fixtures'].append({'origin': origin, 'facing': facing, 'omitted': omit})
 
     def prepare(self):
@@ -205,33 +208,36 @@ class ArrayEvidence(AlchemyEvidence):
 
     def structure(self):
         # This case proves native world structure queries, never player placement.
+        air = next(cell for cell in self.layout['cells'] if cell['role'] == 'air')
         for i, facing in enumerate(VECTORS):
             origin = (12+12*i, -59, 3)
             self.place_fixture(origin, facing)
             state = self.poll(lambda: self.inspect(origin), lambda data: data['formed'], 10, facing+' fixture')
             self.check('native_four_direction_'+facing, state['formed'], state)
-            self.rc('setblock '+position(world_pos(origin, facing, {'x':0,'y':0,'z':1}))+' minecraft:stone')
+            self.rc('setblock '+position(world_pos(origin, facing, air))+' minecraft:stone')
             state = self.poll(lambda: self.inspect(origin), lambda data: not data['formed'], 10, 'blocked chamber')
             self.check('native_blocked_chamber_'+facing, not state['formed'], state)
-            self.rc('setblock '+position(world_pos(origin, facing, {'x':0,'y':0,'z':1}))+' minecraft:air')
+            self.rc('setblock '+position(world_pos(origin, facing, air))+' minecraft:air')
             self.poll(lambda: self.inspect(origin), lambda data: data['formed'], 10, 'chamber repaired')
-            missing = world_pos(origin, facing, {'x':-1,'y':1,'z':0})
+            missing = world_pos(origin, facing, {'x':-1,'y':0,'z':0})
             self.rc('setblock '+position(missing)+' minecraft:air')
             state = self.poll(lambda: self.inspect(origin), lambda data: not data['formed'], 10, 'missing casing')
             self.check('native_missing_casing_'+facing, not state['formed'], state)
         self.place_fixture()
         self.poll(self.inspect,lambda data:data['formed'],10,'main probe structure')
-        for role,local in (('input',{'x':-1,'y':0,'z':1}), ('fuel',{'x':0,'y':0,'z':2}),
-                           ('output',{'x':1,'y':-1,'z':1})):
+        for local in self.layout['cells']:
+            role = local['role']
+            if role not in ('input', 'fuel', 'output'):
+                continue
             port = world_pos(ORIGIN, 'north', local)
             probe = self.one('yuanxian array port '+position(port), 'ALCHEMY_ARRAY_PORT')
             self.check('native_capability_probe_'+position(port), probe.get('bound') is True
                        and probe.get('simulation_unchanged') is True
                        and {side['side'] for side in probe['sides'] if side.get('available')}
-                       == ({outward('north',role),'down'} if role=='output' else {outward('north',role)})
+                       == ({outward('north',local),'down'} if role=='output' else {outward('north',local)})
                        and all(row['minecraft:cobblestone']==0 for side in probe['sides']
                                for row in side.get('probes',[])), probe)
-        stale=self.one('yuanxian array stale -1 -59 4','ALCHEMY_ARRAY_STALE')
+        stale=self.one('yuanxian array stale 3 -59 5','ALCHEMY_ARRAY_STALE')
         self.check('native_cached_handler_cannot_bypass_replacement',
                    all(stale.get(key) is True for key in
                        ('broken_rejected','replacement_rejected','unused_replacement_rejected','fresh_accepted','restored')),stale)
@@ -262,14 +268,13 @@ class ArrayEvidence(AlchemyEvidence):
         self.close_menu()
         # Correct one actual missing casing using the mapped use key and verify
         # the exact new block, rather than accepting an animation or command plan.
-        self.rc('setblock -1 -58 3 minecraft:air')
+        self.rc('setblock -1 -59 3 minecraft:air')
         self.poll(self.inspect, lambda data: not data['formed'], 10, 'missing mapped target')
         self.rc(f'item replace entity {self.s.username} hotbar.0 with yuanxian:alchemy_array_casing')
-        self.rc('setblock -1 -58 1 minecraft:smooth_stone')
-        self.rc(f'tp {self.s.username} -.5 -57 1.5 0 52.64')
+        self.rc(f'tp {self.s.username} -.5 -60 1.5 0 3')
         self.s.game.key('1'); time.sleep(.5); self.s.game.xdo('click', '3')
-        self.report['mapped_input'].append({'kind':'place_missing_casing','position':[-1,-58,3]})
-        self.poll(lambda:self.rc('execute if block -1 -58 3 yuanxian:alchemy_array_casing'),
+        self.report['mapped_input'].append({'kind':'place_missing_casing','position':[-1,-59,3]})
+        self.poll(lambda:self.rc('execute if block -1 -59 3 yuanxian:alchemy_array_casing'),
                   lambda reply:'Test passed' in reply, 8, 'real casing placement')
         self.poll(self.inspect, lambda data:data['formed'], 10, 'mapped repaired array')
         self.select()
@@ -336,27 +341,27 @@ class ArrayEvidence(AlchemyEvidence):
     def hopper_feed(self, recipe, batches=1):
         """Administrator puts supply into donors; real hoppers perform transfer."""
         for i,item in enumerate(recipe['ingredients']):
-            self.rc(f'item replace block -2 -59 4 container.{i} with {item} {batches}')
-        self.rc(f'item replace block 0 -59 6 container.0 with yuanxian:low_grade_spirit_stone {recipe["fuel_count"]*batches}')
+            self.rc(f'item replace block 4 -59 5 container.{i} with {item} {batches}')
+        self.rc(f'item replace block -4 -59 5 container.0 with yuanxian:low_grade_spirit_stone {recipe["fuel_count"]*batches}')
 
     def chest_products(self):
-        return quality_stacks(self.rc('data get block 1 -62 4 Items'))
+        return quality_stacks(self.rc('data get block 3 -61 7 Items'))
 
     def automation_stores(self):
         """Read every owned donor, receiver, output hopper and controller slot."""
         stores={'controller':saved_items(self.saved())}
-        for label,location in (('herb_hopper','-2 -59 4'),('fuel_hopper','0 -59 6'),
-                               ('output_hopper','1 -61 4'),('chest','1 -62 4')):
+        for label,location in (('herb_hopper','4 -59 5'),('fuel_hopper','-4 -59 5'),
+                               ('output_hopper','3 -60 7'),('chest','3 -61 7')):
             stores[label]=quality_stacks(self.rc('data get block '+location+' Items'))
         return stores
 
     def automation(self):
         recipe = self.prepare()
         self.select(); self.close_menu()
-        self.rc('setblock -2 -59 4 minecraft:hopper[facing=east]')
-        self.rc('setblock 0 -59 6 minecraft:hopper[facing=north]')
-        self.rc('setblock 1 -62 4 minecraft:chest')
-        self.rc('setblock 1 -61 4 minecraft:hopper[facing=down]')
+        self.rc('setblock 4 -59 5 minecraft:hopper[facing=west]')
+        self.rc('setblock -4 -59 5 minecraft:hopper[facing=east]')
+        self.rc('setblock 3 -61 7 minecraft:chest')
+        self.rc('setblock 3 -60 7 minecraft:hopper[facing=down]')
         self.hopper_feed(recipe)
         self.poll(self.saved,lambda data:all(saved_items(data).get(i,{}).get('count')==1 for i in (0,1))
                   and saved_items(data).get(2,{}).get('count')==recipe['fuel_count'],15,'first real hopper supply')
@@ -428,9 +433,9 @@ class ArrayEvidence(AlchemyEvidence):
                    {'before':before,'after':after})
         # Drain through a real hopper. Snapshot all stores under tick freeze so
         # transfer between two readbacks cannot masquerade as loss or gain.
-        self.rc('setblock 1 -62 4 minecraft:air')
-        self.rc('setblock 1 -62 4 minecraft:chest')
-        self.rc('setblock 1 -61 4 minecraft:hopper[facing=down]')
+        self.rc('setblock 3 -61 7 minecraft:air')
+        self.rc('setblock 3 -61 7 minecraft:chest')
+        self.rc('setblock 3 -60 7 minecraft:hopper[facing=down]')
         try:
             self.rc('tick rate 80')
             self.poll(self.saved,lambda data:'Batch' not in data
@@ -438,7 +443,7 @@ class ArrayEvidence(AlchemyEvidence):
                       recipe['duration_ticks']/80+20,'blocked batch resumes after real hopper extraction')
             self.rc('tick freeze')
             total=sum(row['count'] for row in saved_items(self.saved()).values())
-            total+=sum(row['count'] for row in quality_stacks(self.rc('data get block 1 -61 4 Items')).values())
+            total+=sum(row['count'] for row in quality_stacks(self.rc('data get block 3 -60 7 Items')).values())
             total+=sum(row['count'] for row in self.chest_products().values())
             self.check('unblocked_output_finishes_once_without_loss',total==256+recipe['output_count'],
                        {'total_finished_items':total,'initial_finished_items':256,'batch_output':recipe['output_count']})
@@ -449,7 +454,7 @@ class ArrayEvidence(AlchemyEvidence):
         recipe = self.prepare(); self.materials(recipe,2); self.start_batch(); self.stop_next(); self.close_menu()
         before = self.poll(self.saved, lambda data:data.get('Progress',0)>5, 8, 'active progress')
         identity = frozen_identity(before)
-        self.rc('setblock -1 -58 3 minecraft:air')
+        self.rc('setblock -1 -59 3 minecraft:air')
         self.poll(self.inspect, lambda data:not data['formed'], 8, 'broken structure pause')
         paused = self.saved(); time.sleep(1); still = self.saved()
         self.check('broken_array_pauses_frozen_batch', frozen_identity(still)==identity and
@@ -458,7 +463,7 @@ class ArrayEvidence(AlchemyEvidence):
         restored = self.saved()
         self.check('real_restart_keeps_batch_and_authorization', frozen_identity(restored)==identity and
                    restored['Progress']==paused['Progress'] and saved_items(restored)==saved_items(paused), restored)
-        self.rc('setblock -1 -58 3 yuanxian:alchemy_array_casing[facing=north]')
+        self.rc('setblock -1 -59 3 yuanxian:alchemy_array_casing[facing=north]')
         self.poll(self.inspect, lambda data:data['formed'], 8, 'repaired restart structure')
         done = self.await_output(recipe)
         outputs = [s for i,s in saved_items(done).items() if i>=3]
@@ -493,11 +498,11 @@ class ArrayEvidence(AlchemyEvidence):
         time.sleep(.4)
         # The formed shell is intentionally reversible: break one casing, then
         # capture the same camera while it re-assembles after the real repair.
-        self.rc('setblock -1 -58 3 minecraft:air')
+        self.rc('setblock -1 -59 3 minecraft:air')
         self.poll(self.inspect, lambda data:not data['formed'], 8, 'visual broken shell')
         time.sleep(.3); self.capture('array-unformed.png')
         recording = self.record('array-assembly.mp4',4)
-        self.rc('setblock -1 -58 3 yuanxian:alchemy_array_casing[facing=north]')
+        self.rc('setblock -1 -59 3 yuanxian:alchemy_array_casing[facing=north]')
         self.poll(self.inspect, lambda data:data['formed'], 8, 'visual assembled shell')
         time.sleep(.12); self.capture('array-assembling-early.png')
         time.sleep(.4); self.capture('array-assembling-mid.png')
@@ -599,19 +604,19 @@ class ArrayEvidence(AlchemyEvidence):
         # Leave a working showcase instead of the missing-block native fixtures.
         recipe=self.prepare(); self.select(); self.close_menu(); self.materials(recipe,8)
         # Replace the buried test chest with an accessible, preconnected output.
-        for command in ('setblock 1 -62 4 minecraft:stone',
-                        'setblock 2 -61 4 minecraft:chest',
-                        'setblock 1 -61 4 minecraft:hopper[facing=east]',
-                        'setblock -2 -59 4 minecraft:hopper[facing=east]',
-                        'setblock -2 -58 4 minecraft:chest',
-                        'setblock 0 -59 6 minecraft:hopper[facing=north]',
-                        'setblock 0 -58 6 minecraft:chest',
+        for command in ('setblock 3 -61 7 minecraft:stone',
+                        'setblock 4 -60 7 minecraft:chest',
+                        'setblock 3 -60 7 minecraft:hopper[facing=east]',
+                        'setblock 4 -59 5 minecraft:hopper[facing=west]',
+                        'setblock 4 -58 5 minecraft:chest',
+                        'setblock -4 -59 5 minecraft:hopper[facing=east]',
+                        'setblock -4 -58 5 minecraft:chest',
                         'kill @e[type=minecraft:item]'):
             self.rc(command)
         self.rc('setblock 3 -60 0 minecraft:chest')
         for index,(item,count) in enumerate([(recipe['formula'],1),
                 *[(item,32) for item in recipe['ingredients']],('yuanxian:low_grade_spirit_stone',32),
-                ('yuanxian:alchemy_array_casing',21),('yuanxian:alchemy_array_controller',1),
+                ('yuanxian:alchemy_array_casing',sum(cell['role'] == 'casing' for cell in self.layout['cells'])),('yuanxian:alchemy_array_controller',1),
                 ('yuanxian:alchemy_array_input',1),('yuanxian:alchemy_array_output',1),
                 ('yuanxian:alchemy_array_fuel',1),('yuanxian:alchemy_array_vent',1),('minecraft:hopper',8)]):
             self.rc(f'item replace block 3 -60 0 container.{index} with {item} {count}')
@@ -634,9 +639,9 @@ class ArrayEvidence(AlchemyEvidence):
                    and len(quality_stacks(self.rc('data get block -6 -60 4 Items')))==len(supplies),
                    {'testing_stele':[-6,-60,0],'inheritance_stele':[-6,-60,2],'supplies':[-6,-60,4]})
         self.check('showcase_is_formed_with_accessible_output_chest',self.inspect()['formed']
-                   and 'Test passed' in self.rc('execute if block 1 -61 4 minecraft:hopper[facing=east]')
-                   and 'Test passed' in self.rc('execute if block 2 -61 4 minecraft:chest'),
-                   {'herb_chest':[-2,-58,4],'fuel_chest':[0,-58,6],'output_chest':[2,-61,4]})
+                   and 'Test passed' in self.rc('execute if block 3 -60 7 minecraft:hopper[facing=east]')
+                   and 'Test passed' in self.rc('execute if block 4 -60 7 minecraft:chest'),
+                   {'herb_chest':[4,-58,5],'fuel_chest':[-4,-58,5],'output_chest':[4,-60,7]})
         self.rc('setworldspawn 0 -60 -1 0'); self.rc('save-all flush'); self.stop()
         self.export_world(); self.report['status']='pass'; self.save()
 

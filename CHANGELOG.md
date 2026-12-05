@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.192.0
+
+- 重做青铜、回焰和凝露丹炉阵。三档采用方形承台、可换舱室及炉腹火窗，搭建终端读取对应的完整蓝图。
+- 炼制时火窗点燃，回焰炉外有一条金龙盘旋，凝露炉有上下两条反向盘旋的龙。
+
 ## 0.191.0
 
 - 八州主城共用 20 档商行信誉。药铺和铁匠铺按订单境界与实交品质结算，开放四阶特供及跨州共享限购。

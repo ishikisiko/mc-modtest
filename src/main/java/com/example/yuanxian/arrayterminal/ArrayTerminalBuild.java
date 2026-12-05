@@ -42,13 +42,17 @@ final class ArrayTerminalBuild {
         var level = player.serverLevel();
         int built = site.formed(level);
         var backpack = count(player.getInventory());
-        if (built >= tier) {
+        if (reaches(site, built, tier)) {
             return new Plan(built, Status.COMPLETE, Collections.nCopies(cells.size(), Mark.INSTALLED),
                     List.of(), Map.of(), backpack);
         }
 
         return inspectCells(player, site.root(), cells, terminal, built, backpack, Set.of(), false,
-                proposed -> site.projected(level, proposed) >= tier);
+                proposed -> reaches(site, site.projected(level, proposed), tier));
+    }
+
+    private static boolean reaches(ArrayBlueprint site, int built, int target) {
+        return site.family() == ArrayBlueprint.Family.ALCHEMY ? built == target : built >= target;
     }
 
     static Plan inspectCells(ServerPlayer player, BlockPos root, List<Cell> cells, ItemStack terminal,
@@ -145,7 +149,7 @@ final class ArrayTerminalBuild {
             if (!cell.air() && !cell.pos().equals(site.root()) && plan.marks().get(i) == Mark.INSTALLED
                     && site.usedByAnotherArray(level, cell, neighbors)) return Status.SHARED;
         }
-        return place(player, plan, plan.additions(), stillValid, () -> site.formed(level) >= tier, () -> { });
+        return place(player, plan, plan.additions(), stillValid, () -> reaches(site, site.formed(level), tier), () -> { });
     }
 
     static Status place(ServerPlayer player, Plan plan, List<Cell> protectedCells,

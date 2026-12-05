@@ -36,7 +36,7 @@ final class AlchemyArrayComponentModel extends BakedModelWrapper<BakedModel> {
                         && block.role() == AlchemyArrayRules.Role.CONTROLLER
                         && root.getValue(AlchemyArrayBlock.FACING) == facing
                         && view.getBlockEntity(origin) instanceof AlchemyArrayBlockEntity controller
-                        && !controller.isRemoved() && controller.tier().supports(required);
+                        && !controller.isRemoved() && controller.tier() == required;
             });
         }
         return originalModel.getModelData(view, pos, state, data).derive().with(FORMED, hidden).build();

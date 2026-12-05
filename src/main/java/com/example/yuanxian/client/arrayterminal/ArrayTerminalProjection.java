@@ -122,7 +122,7 @@ public final class ArrayTerminalProjection {
             var out = buffers.getBuffer(LINES);
             Item selected = screen.chosenPart();
             boolean shortage = selected != null && screen.shortStock(selected);
-            var center = site.center();
+            var center = site.center(menu.selected());
             footprint(pose, out, center, site.front(), site.radius(menu.selected()), site.depth(menu.selected()));
             var projection = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
             int guiWidth = mc.getWindow().getGuiScaledWidth(), guiHeight = mc.getWindow().getGuiScaledHeight();

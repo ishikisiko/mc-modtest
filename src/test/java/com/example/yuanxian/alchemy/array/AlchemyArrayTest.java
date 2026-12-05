@@ -22,6 +22,10 @@ class AlchemyArrayTest {
         final Map<BlockPos,AlchemyArrayPattern.Part> parts=new HashMap<>();final Set<BlockPos> unloaded=new HashSet<>();
         public boolean loaded(BlockPos p){return !unloaded.contains(p);}
         public AlchemyArrayPattern.Part part(BlockPos p){assertTrue(loaded(p),"Must not query unloaded position");return parts.getOrDefault(p,new AlchemyArrayPattern.Part(AlchemyArrayRules.Role.AIR,Direction.NORTH));}
+        public Iterable<BlockPos> controllers(BlockPos min, BlockPos max) {
+            return parts.entrySet().stream().filter(e -> e.getValue() != null
+                    && e.getValue().role() == AlchemyArrayRules.Role.CONTROLLER).map(Map.Entry::getKey).toList();
+        }
         void add(BlockPos origin,Direction facing){add(origin, facing, Tier.BRONZE);}
         void add(BlockPos origin, Direction facing, Tier tier) {
             for (var cell : AlchemyArrayRules.get().cells(tier)) {
@@ -30,119 +34,118 @@ class AlchemyArrayTest {
             }
         }
     }
-    @Test void fourRotationsPreserveAll27CellsAndOutwardPorts(){
-        for(Direction facing:Direction.Plane.HORIZONTAL){Grid g=new Grid();BlockPos root=new BlockPos(-16,80,15);g.add(root,facing);
-            assertEquals(27,g.parts.size());assertTrue(AlchemyArrayPattern.check(g,root,facing).formed());
-            var output=AlchemyArrayRules.get().cells().stream().filter(c->c.role()==AlchemyArrayRules.Role.OUTPUT).findFirst().orElseThrow();
-            assertEquals(-1,output.y(),"Output must allow a vanilla hopper below the array");
-            assertEquals(facing.getClockWise(),g.part(AlchemyArrayPattern.worldPos(root,facing,output)).facing());
-        }
-    }
-    @Test void missingCasingBlockedAirWrongPortAndUnloadedBoundaryRejectWithoutReadingUnloadedBlocks(){
-        BlockPos root=new BlockPos(15,70,15);Direction facing=Direction.NORTH;
-        for(var cell:AlchemyArrayRules.get().cells()){
-            Grid g=new Grid();g.add(root,facing);BlockPos p=AlchemyArrayPattern.worldPos(root,facing,cell);
-            g.unloaded.add(p);assertFalse(AlchemyArrayPattern.check(g,root,facing).formed());
-            g.unloaded.clear();g.parts.put(p,new AlchemyArrayPattern.Part(cell.role()==AlchemyArrayRules.Role.AIR?AlchemyArrayRules.Role.CASING:AlchemyArrayRules.Role.AIR,facing));
-            var check=AlchemyArrayPattern.raw(g,root,facing);assertFalse(check.formed());assertEquals(1,check.mismatchCount());assertEquals(cell,AlchemyArrayRules.get().cells().get(check.mismatchIndex()));
-        }
-        Grid wrong=new Grid();wrong.add(root,facing);var in=AlchemyArrayRules.get().cells().stream().filter(c->c.role()==AlchemyArrayRules.Role.INPUT).findFirst().orElseThrow();
-        wrong.parts.put(AlchemyArrayPattern.worldPos(root,facing,in),new AlchemyArrayPattern.Part(in.role(),facing));assertFalse(AlchemyArrayPattern.check(wrong,root,facing).formed());
-    }
-    @Test void adjacentIndependentRotationsDoNotTriggerFalseSharedOwnership(){
-        for(Direction facing:Direction.Plane.HORIZONTAL)for(Direction other:Direction.Plane.HORIZONTAL){
-            Grid grid=new Grid();BlockPos first=new BlockPos(0,64,0),second=new BlockPos(5,64,0);grid.add(first,facing);grid.add(second,other);
-            assertTrue(AlchemyArrayPattern.check(grid,first,facing).formed());assertTrue(AlchemyArrayPattern.check(grid,second,other).formed());
-        }
-    }
-    @Test void presentationLookupRequiresASyncedOwnerAndStaysWithinTheBakingRegion() {
-        BlockPos root=new BlockPos(15,70,15);
-        for(Direction facing:Direction.Plane.HORIZONTAL) for(var cell:AlchemyArrayRules.get().allCells()) {
-            if(cell.role()==AlchemyArrayRules.Role.AIR)continue;
-            BlockPos part=AlchemyArrayPattern.worldPos(root,facing,cell);
-            assertTrue(AlchemyArrayPattern.hasPresentationOwner(part,cell.role(),
-                    (candidate,direction,required)->candidate.equals(root)&&direction==facing
-                            && required == AlchemyArrayRules.get().tier(cell)));
-            assertFalse(AlchemyArrayPattern.hasPresentationOwner(part,cell.role(),(candidate,direction,required)-> {
-                assertTrue(Math.abs(candidate.getX()-part.getX())<=4);
-                assertTrue(Math.abs(candidate.getY()-part.getY())<=1);
-                assertTrue(Math.abs(candidate.getZ()-part.getZ())<=4);
-                return false; // Missing/removed/unsynchronized controllers leave loose blocks visible.
-            }));
-        }
-        assertFalse(AlchemyArrayPattern.hasPresentationOwner(root,AlchemyArrayRules.Role.AIR,(p,d,t)->true));
-    }
-    @Test void everyRotationKeepsAccessOpenAndFallsBackWhenAnExpansionLosesItsPort() {
+    @Test void allThreeBlueprintsFormInEveryRotationWithAccessiblePorts() {
         var rules = AlchemyArrayRules.get();
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
+        var root = new BlockPos(15, 70, -16);
+        for (Direction facing : Direction.Plane.HORIZONTAL) for (Tier tier : AlchemyArrayRules.FORMATIONS) {
             Grid grid = new Grid();
-            var root = new BlockPos(15, 70, -16);
-            grid.add(root, facing, Tier.CONDENSING);
-            for (var cell : rules.allCells()) {
-                if (!cell.role().port()) continue;
+            grid.add(root, facing, tier);
+            assertEquals(tier.ordinal() * 2 + 1, rules.radius(tier));
+            assertEquals(rules.cells(tier).size(), grid.parts.size());
+            for (var cell : rules.cells(tier)) {
+                if (!cell.modular()) continue;
                 var pos = AlchemyArrayPattern.worldPos(root, facing, cell);
-                Direction side = AlchemyArrayPattern.outward(facing, cell);
-                if (!cell.role().output()) grid.parts.put(pos.relative(side), null); // A hopper on the active side.
-                else grid.parts.put(pos.below(), null); // Extract through the floor.
-                assertEquals(Tier.CONDENSING, AlchemyArrayPattern.inspect(grid, root, facing).tier());
+                var side = AlchemyArrayPattern.outward(facing, cell);
+                assertFalse(grid.parts.containsKey(pos.relative(side)), "The socket face must be accessible");
+                if (cell.role().output()) assertFalse(grid.parts.containsKey(pos.below()));
             }
-            for (Tier tier : List.of(Tier.CONDENSING, Tier.RETURN_FLAME)) {
-                var port = rules.additions(tier).stream().filter(c -> c.role().port()).findFirst().orElseThrow();
-                var pos = AlchemyArrayPattern.worldPos(root, facing, port);
-                grid.parts.put(pos, new AlchemyArrayPattern.Part(port.role(), AlchemyArrayPattern.outward(facing, port).getOpposite()));
-                var check = AlchemyArrayPattern.inspect(grid, root, facing);
-                assertEquals(Tier.values()[tier.ordinal() - 1], check.tier());
-                assertEquals(1, check.check(tier).mismatchCount());
-                assertEquals(port, rules.allCells().get(check.check(tier).mismatchIndex()));
-            }
+            var assembly = AlchemyArrayPattern.inspect(grid, root, facing);
+            assertEquals(tier, assembly.tier());
+            assertEquals((1 << switch (tier) {
+                case BRONZE -> 4;
+                case RETURN_FLAME -> 8;
+                case CONDENSING -> 14;
+                default -> 0;
+            }) - 1, assembly.fittedBays());
         }
     }
-    @Test void baseHasPriorityOverASharedExpansionAndTwoSharedExpansionsBothFallBack() {
-        Grid conflict = new Grid();
-        var root = new BlockPos(0, 70, 0);
-        var other = root.offset(1, 0, -3);
-        var north = Direction.NORTH;
-        conflict.add(root, north, Tier.RETURN_FLAME);
-        conflict.add(other, north, Tier.BRONZE);
-        assertEquals(Tier.BRONZE, AlchemyArrayPattern.inspect(conflict, root, north).tier());
-        assertEquals(Tier.BRONZE, AlchemyArrayPattern.inspect(conflict, other, north).tier());
 
-        Grid twoExpansions = new Grid();
-        var distant = root.offset(1, 0, -4);
-        twoExpansions.add(root, north, Tier.RETURN_FLAME);
-        twoExpansions.add(distant, north, Tier.RETURN_FLAME);
-        assertEquals(Tier.BRONZE, AlchemyArrayPattern.inspect(twoExpansions, root, north).tier());
-        assertEquals(Tier.BRONZE, AlchemyArrayPattern.inspect(twoExpansions, distant, north).tier());
+    @Test void unloadedWrongFacingObstructedAndMissingPartsAreRejected() {
+        var rules = AlchemyArrayRules.get();
+        var origin = new BlockPos(15, 70, 15);
+        var facing = Direction.NORTH;
+        for (Tier tier : AlchemyArrayRules.FORMATIONS) {
+            var cells = rules.cells(tier);
+            for (var role : List.of(AlchemyArrayRules.Role.CASING, AlchemyArrayRules.Role.AIR)) {
+                Grid grid = new Grid();
+                grid.add(origin, facing, tier);
+                var cell = cells.stream().filter(c -> c.role() == role).findFirst().orElseThrow();
+                var pos = AlchemyArrayPattern.worldPos(origin, facing, cell);
+                grid.unloaded.add(pos);
+                assertFalse(AlchemyArrayPattern.inspect(grid, origin, facing).check(tier).formed());
+                grid.unloaded.clear();
+                var wrong = role == AlchemyArrayRules.Role.AIR ? AlchemyArrayRules.Role.CASING : AlchemyArrayRules.Role.AIR;
+                grid.parts.put(pos, new AlchemyArrayPattern.Part(wrong, facing));
+                var check = AlchemyArrayPattern.inspect(grid, origin, facing).check(tier);
+                assertFalse(check.formed());
+                assertEquals(1, check.mismatchCount());
+                assertEquals(cell, cells.get(check.mismatchIndex()));
+            }
+            for (var anchor : cells) {
+                if (anchor.modular() || (anchor.role() != AlchemyArrayRules.Role.RETURN_PIPE
+                        && anchor.role() != AlchemyArrayRules.Role.CONDENSER)) continue;
+                Grid capped = new Grid();
+                capped.add(origin, facing, tier);
+                capped.parts.put(AlchemyArrayPattern.worldPos(origin, facing, anchor),
+                        new AlchemyArrayPattern.Part(AlchemyArrayRules.Role.CASING, facing));
+                assertFalse(AlchemyArrayPattern.inspect(capped, origin, facing).check(tier).formed());
+            }
+            Grid grid = new Grid();
+            grid.add(origin, facing, tier);
+            var bay = cells.stream().filter(AlchemyArrayRules.Cell::modular).findFirst().orElseThrow();
+            var pos = AlchemyArrayPattern.worldPos(origin, facing, bay);
+            grid.parts.put(pos, new AlchemyArrayPattern.Part(bay.role(),
+                    AlchemyArrayPattern.outward(facing, bay).getOpposite()));
+            assertFalse(AlchemyArrayPattern.inspect(grid, origin, facing).check(tier).formed());
+            grid.parts.put(pos, new AlchemyArrayPattern.Part(AlchemyArrayRules.Role.CASING, facing));
+            var covered = AlchemyArrayPattern.inspect(grid, origin, facing);
+            assertEquals(tier, covered.tier());
+            assertEquals(0, covered.fittedBays() & 1 << bay.bay());
+        }
     }
-    @Test void continuousRecipeTiersAndExpansionCastingUseTheAuthoredRules() throws IOException {
+
+    @Test void completeFurnacesCannotShareTheirBases() {
+        Grid grid = new Grid();
+        var origin = new BlockPos(0, 70, 0);
+        var north = Direction.NORTH;
+        for (var root : List.of(origin, origin.east(6))) {
+            grid.add(root, north);
+            for (var bay : AlchemyArrayRules.get().cells().stream().filter(AlchemyArrayRules.Cell::modular).toList())
+                grid.parts.put(AlchemyArrayPattern.worldPos(root, north, bay),
+                        new AlchemyArrayPattern.Part(AlchemyArrayRules.Role.CASING, north));
+        }
+        assertEquals(Tier.NONE, AlchemyArrayPattern.inspect(grid, origin, north).tier());
+        assertEquals(Tier.NONE, AlchemyArrayPattern.inspect(grid, origin.east(6), north).tier());
+
+        Grid independent = new Grid();
+        independent.add(origin, north);
+        independent.add(origin.east(7), north);
+        assertEquals(Tier.BRONZE, AlchemyArrayPattern.inspect(independent, origin, north).tier());
+        assertEquals(Tier.BRONZE, AlchemyArrayPattern.inspect(independent, origin.east(7), north).tier());
+    }
+
+    @Test void componentAndCoverLookupUseTheMatchingSyncedTier() {
+        var root = new BlockPos(15, 70, 15);
+        for (Direction front : Direction.Plane.HORIZONTAL) for (Tier tier : AlchemyArrayRules.FORMATIONS) {
+            var cell = AlchemyArrayRules.get().cells(tier).stream().filter(AlchemyArrayRules.Cell::modular)
+                    .findFirst().orElseThrow();
+            var part = AlchemyArrayPattern.worldPos(root, front, cell);
+            assertTrue(AlchemyArrayPattern.hasPresentationOwner(part, cell.role(),
+                    (candidate, direction, required) -> candidate.equals(root) && direction == front && required == tier));
+            assertTrue(AlchemyArrayPattern.hasPresentationOwner(part, AlchemyArrayRules.Role.CASING,
+                    (candidate, direction, required) -> candidate.equals(root) && direction == front && required == tier));
+            assertFalse(AlchemyArrayPattern.hasPresentationOwner(part, cell.role(), (p, d, t) -> false));
+        }
+        assertFalse(AlchemyArrayPattern.hasPresentationOwner(root, AlchemyArrayRules.Role.AIR, (p, d, t) -> true));
+    }
+
+    @Test void recipeTiersStillFollowTheAuthoredRules() {
         var rules = AlchemyArrayRules.get();
         assertEquals(Tier.BRONZE, rules.tier("pozhang"));
         assertEquals(Tier.RETURN_FLAME, rules.tier("ningjin"));
         assertEquals(Tier.CONDENSING, rules.tier("huashen"));
-        var resource = AlchemyArrayTest.class.getResourceAsStream("/data/yuanxian/forging/ingots.json");
-        JsonArray casting;
-        try (var reader = new InputStreamReader(Objects.requireNonNull(resource), StandardCharsets.UTF_8)) {
-            // Registry-backed parsing is exercised in the server. This test compares the authored quantities.
-            casting = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("expansion_recipes");
-        }
-        var ingots = new HashMap<String, JsonObject>();
-        casting.forEach(element -> {
-            var entry = element.getAsJsonObject();
-            ingots.put(entry.get("output").getAsString(), entry);
-        });
-        for (Tier tier : List.of(Tier.RETURN_FLAME, Tier.CONDENSING)) {
-            var extra = rules.additions(tier);
-            for (var role : extra.stream().map(AlchemyArrayRules.Cell::role).distinct().toList()) {
-                if (role == AlchemyArrayRules.Role.CASING) continue;
-                String id = "yuanxian:alchemy_array_" + role.name().toLowerCase(Locale.ROOT);
-                var recipe = ingots.get(id);
-                assertNotNull(recipe, id);
-                assertEquals(extra.stream().filter(c -> c.role() == role).count(), recipe.get("count").getAsInt());
-                assertEquals(tier == Tier.RETURN_FLAME ? "base" : "condensed",
-                        recipe.get("array_tier").getAsString());
-            }
-        }
     }
+
     @Test void outputPlanningPreservesComponentsConservesCountsAndNeverPartiallyMutates(){
         ItemStack base=new ItemStack(Items.APPLE,63),special=new ItemStack(Items.APPLE,62);special.set(DataComponents.CUSTOM_NAME,Component.literal("上品"));
         ItemStack result=special.copyWithCount(4);List<ItemStack> outputs=List.of(base,special,ItemStack.EMPTY,ItemStack.EMPTY);
@@ -159,20 +162,22 @@ class AlchemyArrayTest {
     }
     @Test void malformedSchemaDuplicateCoordinatesFractionalIntervalsAndUnknownFieldsReject()throws Exception{
         String text;try(var stream=AlchemyArrayTest.class.getResourceAsStream("/data/yuanxian/alchemy/array.json")){text=new String(Objects.requireNonNull(stream).readAllBytes(),StandardCharsets.UTF_8);}
-        assertEquals(27,AlchemyArrayRules.parse(new StringReader(text)).cells().size());
-        JsonObject original=JsonParser.parseString(text).getAsJsonObject();
-        for(String field:List.of("version","smoke_interval_ticks","light_level","assembly_ticks")){
-            JsonObject bad=original.deepCopy();bad.addProperty(field,1.5);assertThrows(IllegalArgumentException.class,()->AlchemyArrayRules.parse(new StringReader(bad.toString())));
+        assertFalse(AlchemyArrayRules.parse(new StringReader(text)).cells().isEmpty());
+        var original = JsonParser.parseString(text).getAsJsonObject();
+        for (String field : List.of("version", "light_level", "assembly_ticks")) {
+            var bad = original.deepCopy();
+            bad.addProperty(field, 1.5);
+            assertThrows(IllegalArgumentException.class, () -> AlchemyArrayRules.parse(new StringReader(bad.toString())));
         }
-        for(String field:List.of("ring_speed_degrees","core_speed_degrees","core_bob")){
-            JsonObject bad=original.deepCopy();bad.addProperty(field,-0.01);assertThrows(IllegalArgumentException.class,()->AlchemyArrayRules.parse(new StringReader(bad.toString())));
-            JsonObject wrongType=original.deepCopy();wrongType.addProperty(field,"fast");assertThrows(IllegalArgumentException.class,()->AlchemyArrayRules.parse(new StringReader(wrongType.toString())));
-        }
-        JsonObject tooFast=original.deepCopy();tooFast.addProperty("core_speed_degrees",20.01);assertThrows(IllegalArgumentException.class,()->AlchemyArrayRules.parse(new StringReader(tooFast.toString())));
-        JsonObject tooHigh=original.deepCopy();tooHigh.addProperty("core_bob",0.26);assertThrows(IllegalArgumentException.class,()->AlchemyArrayRules.parse(new StringReader(tooHigh.toString())));
-        JsonObject duplicate=original.deepCopy();duplicate.getAsJsonArray("cells").set(1,duplicate.getAsJsonArray("cells").get(0));assertThrows(IllegalArgumentException.class,()->AlchemyArrayRules.parse(new StringReader(duplicate.toString())));
-        JsonObject unknown=original.deepCopy();unknown.addProperty("extra",1);assertThrows(IllegalArgumentException.class,()->AlchemyArrayRules.parse(new StringReader(unknown.toString())));
-        assertThrows(IllegalArgumentException.class,()->AlchemyArrayRules.parse(new StringReader(text.replace("\"version\": 2","\"version\": 2, \"version\": 2"))));
+        var duplicate = original.deepCopy();
+        var cells = duplicate.getAsJsonObject("layouts").getAsJsonObject("bronze").getAsJsonArray("cells");
+        cells.set(1, cells.get(0));
+        assertThrows(IllegalArgumentException.class, () -> AlchemyArrayRules.parse(new StringReader(duplicate.toString())));
+        var unknown = original.deepCopy();
+        unknown.addProperty("extra", 1);
+        assertThrows(IllegalArgumentException.class, () -> AlchemyArrayRules.parse(new StringReader(unknown.toString())));
+        assertThrows(IllegalArgumentException.class, () -> AlchemyArrayRules.parse(
+                new StringReader(text.replace("\"version\": 3", "\"version\": 3, \"version\": 3"))));
     }
     @Test void mixedQualityPlanIsAtomicAndAnAllFailedBatchNeedsNoOutputSpace(){
         var ordinary=new ItemStack(Items.APPLE,3);var special=ordinary.copyWithCount(2);special.set(DataComponents.CUSTOM_NAME,Component.literal("极品"));

@@ -315,7 +315,7 @@ public final class QualityPickerArrays {
                     var pos = AlchemyArrayPattern.worldPos(controller, front, cell);
                     cells.add(new Cell(pos, direction -> cell.role() == AlchemyArrayRules.Role.AIR ? Blocks.AIR.defaultBlockState()
                             : facing(AlchemyArrayContent.PARTS.get(cell.role()).get(), direction),
-                            AlchemyArrayPattern.outward(front, cell.role())));
+                            AlchemyArrayPattern.outward(front, cell)));
                 }
             }
             case FORGING -> {

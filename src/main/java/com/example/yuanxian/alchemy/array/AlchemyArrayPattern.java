@@ -3,71 +3,100 @@ package com.example.yuanxian.alchemy.array;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Cell;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Role;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules.Tier;
-import java.util.*;
 import com.example.yuanxian.golem.GolemSocket;
-import net.minecraft.core.*;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
-/** Formation uses loaded blocks only. An expansion cannot claim another complete furnace's parts. */
+/** Formation uses loaded blocks and exclusively owns the parts of its selected tier. */
 public final class AlchemyArrayPattern {
-    private static final Check COMPLETE = new Check(true, -1, 0);
-    private static final Check SHARED_PART = new Check(false, -1, 1);
-    public record Check(boolean formed, int mismatchIndex, int mismatchCount) { }
+    private static final Check SHARED_PART = new Check(false, -1, 1, 0);
+
+    public record Check(boolean formed, int mismatchIndex, int mismatchCount, int fittedBays) {
+        public Check(boolean formed, int mismatchIndex, int mismatchCount) { this(formed, mismatchIndex, mismatchCount, 0); }
+    }
     public record Assembly(Tier tier, Check bronze, Check returnFlame, Check condensing) {
-        /** For a requested tier, report the first layer that prevents it from forming. */
         public Check check(Tier target) {
-            if (!bronze.formed() || target == Tier.BRONZE) return bronze;
-            if (!returnFlame.formed() || target == Tier.RETURN_FLAME) return returnFlame;
-            return condensing;
+            return switch (target) {
+                case NONE, BRONZE -> bronze;
+                case RETURN_FLAME -> returnFlame;
+                case CONDENSING -> condensing;
+            };
         }
+        public int fittedBays() { return tier == Tier.NONE ? 0 : check(tier).fittedBays(); }
     }
     public record Part(Role role, Direction facing, boolean socket) {
         public Part(Role role, Direction facing) { this(role, facing, false); }
     }
     public record Port(AlchemyArrayBlockEntity controller, Cell cell, Tier tier) { }
-    public interface View { boolean loaded(BlockPos pos); Part part(BlockPos pos); }
+    public interface View {
+        boolean loaded(BlockPos pos);
+        Part part(BlockPos pos);
+        Iterable<BlockPos> controllers(BlockPos min, BlockPos max);
+    }
     @FunctionalInterface
-    public interface PresentationOwner { boolean test(BlockPos origin, Direction facing, Tier required); }
+    public interface PresentationOwner { boolean test(BlockPos origin, Direction facing, Tier tier); }
+
+    private record PartOffset(BlockPos offset, Direction facing, Tier tier, Cell cell) { }
+
+    private static final class Offsets {
+        static final Map<Role, List<PartOffset>> BY_ROLE = build();
+        static final int REACH = AlchemyArrayRules.get().radius(Tier.CONDENSING) * 4;
+        static final int HEIGHT = AlchemyArrayRules.get().height(Tier.CONDENSING) + 1;
+
+        private static Map<Role, List<PartOffset>> build() {
+            var result = new EnumMap<Role, List<PartOffset>>(Role.class);
+            for (Tier tier : AlchemyArrayRules.FORMATIONS) for (var cell : AlchemyArrayRules.get().cells(tier)) {
+                if (cell.role() == Role.AIR) continue;
+                for (Direction facing : Direction.Plane.HORIZONTAL) {
+                    var offset = new PartOffset(worldPos(BlockPos.ZERO, facing, cell), facing, tier, cell);
+                    result.computeIfAbsent(cell.role(), ignored -> new ArrayList<>()).add(offset);
+                    if (cell.modular()) result.computeIfAbsent(Role.CASING, ignored -> new ArrayList<>()).add(offset);
+                }
+            }
+            result.replaceAll((role, offsets) -> List.copyOf(offsets));
+            return Map.copyOf(result);
+        }
+    }
 
     private AlchemyArrayPattern() { }
-
-    private static View view(Level level) {
-        return view(level, Map.of());
-    }
 
     private static View view(Level level, Map<BlockPos, BlockState> proposed) {
         return new View() {
             public boolean loaded(BlockPos pos) { return level.hasChunkAt(pos); }
+
             public Part part(BlockPos pos) {
                 var state = proposed.get(pos);
                 if (state == null) state = level.getBlockState(pos);
                 if (state.getBlock() instanceof GolemSocket)
-                    return new Part(Role.CASING, state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING), true);
+                    return new Part(Role.CASING, state.getValue(AlchemyArrayBlock.FACING), true);
                 if (state.isAir()) return new Part(Role.AIR, Direction.NORTH);
                 return state.getBlock() instanceof AlchemyArrayBlock b
                         ? new Part(b.role(), state.getValue(AlchemyArrayBlock.FACING)) : null;
             }
-        };
-    }
 
-    private static final class Candidates {
-        static final Map<Direction, List<BlockPos>> BASE_OFFSETS = build(Tier.BRONZE);
-        static final Map<Direction, List<BlockPos>> EXPANDED_OFFSETS = build(Tier.CONDENSING);
-
-        private static Map<Direction, List<BlockPos>> build(Tier tier) {
-            Map<Direction, List<BlockPos>> result = new EnumMap<>(Direction.class);
-            var cells = AlchemyArrayRules.get().cells(tier);
-            for (Direction own : Direction.Plane.HORIZONTAL) {
-                Set<BlockPos> offsets = new HashSet<>();
-                for (var a : cells) for (Direction other : Direction.Plane.HORIZONTAL) for (var b : cells)
-                    if (a.role() != Role.AIR && a.role() == b.role())
-                        offsets.add(worldPos(BlockPos.ZERO, own, a).subtract(worldPos(BlockPos.ZERO, other, b)));
-                offsets.remove(BlockPos.ZERO);
-                result.put(own, List.copyOf(offsets));
+            public Iterable<BlockPos> controllers(BlockPos min, BlockPos max) {
+                var result = new ArrayList<BlockPos>();
+                for (int x = SectionPos.blockToSectionCoord(min.getX()); x <= SectionPos.blockToSectionCoord(max.getX()); x++) {
+                    for (int z = SectionPos.blockToSectionCoord(min.getZ()); z <= SectionPos.blockToSectionCoord(max.getZ()); z++) {
+                        if (!(level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false) instanceof LevelChunk chunk))
+                            continue;
+                        chunk.getBlockEntities().forEach((pos, entity) -> {
+                            if (entity instanceof AlchemyArrayBlockEntity
+                                    && pos.getX() >= min.getX() && pos.getX() <= max.getX()
+                                    && pos.getY() >= min.getY() && pos.getY() <= max.getY()
+                                    && pos.getZ() >= min.getZ() && pos.getZ() <= max.getZ()) result.add(pos);
+                        });
+                    }
+                }
+                return result;
             }
-            return Map.copyOf(result);
-        }
+        };
     }
 
     public static BlockPos worldPos(BlockPos origin, Direction facing, Cell cell) {
@@ -75,18 +104,13 @@ public final class AlchemyArrayPattern {
                 .relative(facing.getOpposite(), cell.z());
     }
 
-    public static Direction outward(Direction facing, Role role) {
-        return switch (role) {
-            case INPUT -> facing.getCounterClockWise();
-            case OUTPUT -> facing.getClockWise();
-            case FUEL -> facing.getOpposite();
-            default -> facing;
-        };
-    }
-
     public static Direction outward(Direction facing, Cell cell) {
-        if (cell.role() != Role.RETORT && cell.role() != Role.SORTING_TRAY) return outward(facing, cell.role());
-        return cell.x() > 0 ? facing.getClockWise() : facing.getCounterClockWise();
+        return switch (cell.face()) {
+            case FRONT -> facing;
+            case BACK -> facing.getOpposite();
+            case LEFT -> facing.getClockWise();
+            case RIGHT -> facing.getCounterClockWise();
+        };
     }
 
     public static Check raw(View view, BlockPos origin, Direction facing) {
@@ -94,77 +118,75 @@ public final class AlchemyArrayPattern {
     }
 
     private static Check raw(View view, BlockPos origin, Direction facing, Tier tier) {
-        int first = -1, count = 0;
-        var rules = AlchemyArrayRules.get();
-        var cells = rules.additions(tier);
-        int offset = rules.cells(tier).size() - cells.size();
+        int first = -1, count = 0, fitted = 0;
+        var cells = AlchemyArrayRules.get().cells(tier);
         for (int i = 0; i < cells.size(); i++) {
             var cell = cells.get(i);
             var pos = worldPos(origin, facing, cell);
             Part state = view.loaded(pos) ? view.part(pos) : null;
+            if (state != null && cell.modular() && state.role() == Role.CASING && !state.socket()) continue;
             boolean valid = state != null && state.role() == cell.role()
-                    && (!state.socket() || GolemSocket.cell(cell.x(), cell.y(), cell.z()) && state.facing() == facing);
-            if (valid && (cell.role().port() || cell.role() == Role.CONTROLLER))
-                valid = state.facing() == outward(facing, cell);
+                    && (!state.socket() || GolemSocket.cell(cell.x(), cell.y(), cell.z()) && state.facing() == facing)
+                    && (!cell.oriented() || state.facing() == outward(facing, cell));
             if (!valid) {
-                if (first < 0) first = offset + i;
+                if (first < 0) first = i;
                 count++;
+            } else if (cell.modular()) {
+                fitted |= 1 << cell.bay();
             }
         }
-        return count == 0 ? COMPLETE : new Check(false, first, count);
+        return new Check(count == 0, first, count, fitted);
     }
 
     public static Check check(Level level, BlockPos origin, Direction facing) {
-        return inspect(level, origin, facing).bronze();
+        return check(view(level, Map.of()), origin, facing);
     }
 
     public static Check check(View view, BlockPos origin, Direction facing) {
-        return inspect(view, origin, facing).bronze();
+        var assembly = inspect(view, origin, facing);
+        return assembly.check(assembly.tier());
     }
 
     public static Assembly inspect(Level level, BlockPos origin, Direction facing) {
-        return inspect(view(level), origin, facing);
+        return inspect(view(level, Map.of()), origin, facing);
     }
 
     public static Assembly inspect(View view, BlockPos origin, Direction facing) {
-        Check bronze = raw(view, origin, facing, Tier.BRONZE);
-        if (!bronze.formed()) return new Assembly(Tier.NONE, bronze, bronze, bronze);
-        Check flame = raw(view, origin, facing, Tier.RETURN_FLAME);
-        Check dew = flame.formed() ? raw(view, origin, facing, Tier.CONDENSING) : flame;
-        Tier built = !flame.formed() ? Tier.BRONZE : dew.formed() ? Tier.CONDENSING : Tier.RETURN_FLAME;
+        Check[] checks = new Check[Tier.values().length];
+        Tier formed = Tier.NONE;
+        for (Tier tier : AlchemyArrayRules.FORMATIONS) {
+            var check = raw(view, origin, facing, tier);
+            if (check.formed() && shared(view, origin, facing, tier)) check = SHARED_PART;
+            if (check.formed()) formed = tier;
+            checks[tier.ordinal()] = check;
+        }
+        return new Assembly(formed, checks[1], checks[2], checks[3]);
+    }
 
+    private static boolean shared(View view, BlockPos origin, Direction facing, Tier tier) {
         var rules = AlchemyArrayRules.get();
-        Map<BlockPos, Tier> occupied = null;
-        var offsets = built == Tier.BRONZE ? Candidates.BASE_OFFSETS : Candidates.EXPANDED_OFFSETS;
-        for (BlockPos offset : offsets.get(facing)) {
-            BlockPos other = origin.offset(offset);
-            Part state = view.loaded(other) ? view.part(other) : null;
+        var own = new HashSet<BlockPos>();
+        for (var cell : rules.cells(tier)) {
+            if (cell.role() != Role.AIR) own.add(worldPos(origin, facing, cell));
+        }
+        int reach = Offsets.REACH, height = Offsets.HEIGHT;
+        for (var other : view.controllers(origin.offset(-reach, -height, -reach), origin.offset(reach, height, reach))) {
+            if (other.equals(origin) || !view.loaded(other)) continue;
+            var state = view.part(other);
             if (state == null || state.role() != Role.CONTROLLER) continue;
             Direction direction = state.facing();
-            if (!raw(view, other, direction, Tier.BRONZE).formed()) continue;
-            if (occupied == null) {
-                occupied = new HashMap<>();
-                for (var cell : rules.cells(built)) if (cell.role() != Role.AIR)
-                    occupied.put(worldPos(origin, facing, cell), rules.tier(cell));
-            }
-            Tier otherTier = Tier.BRONZE;
-            if (built.supports(Tier.RETURN_FLAME) && raw(view, other, direction, Tier.RETURN_FLAME).formed()) {
-                otherTier = raw(view, other, direction, Tier.CONDENSING).formed() ? Tier.CONDENSING : Tier.RETURN_FLAME;
-            }
-            for (var cell : rules.cells(otherTier)) {
-                var ownTier = occupied.get(worldPos(other, direction, cell));
-                if (cell.role() == Role.AIR || ownTier == null) continue;
-                if (ownTier == Tier.BRONZE) {
-                    if (rules.tier(cell) == Tier.BRONZE)
-                        return new Assembly(Tier.NONE, SHARED_PART, SHARED_PART, SHARED_PART);
-                    continue; // A finished base is allowed to keep its own blocks.
+            for (Tier alternate : AlchemyArrayRules.FORMATIONS) {
+                boolean intersects = false;
+                for (var cell : rules.cells(alternate)) {
+                    if (cell.role() != Role.AIR && own.contains(worldPos(other, direction, cell))) {
+                        intersects = true;
+                        break;
+                    }
                 }
-                if (ownTier == Tier.RETURN_FLAME) flame = SHARED_PART;
-                if (ownTier == Tier.CONDENSING) dew = SHARED_PART;
+                if (intersects && raw(view, other, direction, alternate).formed()) return true;
             }
         }
-        Tier formed = !flame.formed() ? Tier.BRONZE : dew.formed() ? Tier.CONDENSING : Tier.RETURN_FLAME;
-        return new Assembly(formed, bronze, flame, dew);
+        return false;
     }
 
     public static Tier projectedTier(Level level, BlockPos origin, Direction facing, Map<BlockPos, BlockState> proposed) {
@@ -172,12 +194,8 @@ public final class AlchemyArrayPattern {
     }
 
     public static boolean hasPresentationOwner(BlockPos part, Role role, PresentationOwner synced) {
-        if (role == Role.AIR) return false;
-        var rules = AlchemyArrayRules.get();
-        for (Direction facing : Direction.Plane.HORIZONTAL) for (var cell : rules.allCells()) {
-            if (cell.role() != role) continue;
-            BlockPos origin = part.subtract(worldPos(BlockPos.ZERO, facing, cell));
-            if (synced.test(origin, facing, rules.tier(cell))) return true;
+        for (var offset : Offsets.BY_ROLE.getOrDefault(role, List.of())) {
+            if (synced.test(part.subtract(offset.offset()), offset.facing(), offset.tier())) return true;
         }
         return false;
     }
@@ -191,25 +209,25 @@ public final class AlchemyArrayPattern {
         if (!level.hasChunkAt(port)) return null;
         var state = level.getBlockState(port);
         if (!(state.getBlock() instanceof AlchemyArrayBlock block) || !block.role().port()) return null;
-        var rules = AlchemyArrayRules.get();
         Port found = null;
-        for (Direction facing : Direction.Plane.HORIZONTAL) for (var cell : rules.allCells()) {
-            if (cell.role() != block.role() || state.getValue(AlchemyArrayBlock.FACING) != outward(facing, cell)) continue;
-            BlockPos origin = port.subtract(worldPos(BlockPos.ZERO, facing, cell));
-            if (!level.hasChunkAt(origin)) continue;
-            if (level.getBlockEntity(origin) instanceof AlchemyArrayBlockEntity array
-                    && array.getBlockState().getValue(AlchemyArrayBlock.FACING) == facing) {
-                Tier tier = inspect(level, origin, facing).tier();
-                if (!tier.supports(rules.tier(cell))) continue;
+        for (var offset : Offsets.BY_ROLE.get(block.role())) {
+            var cell = offset.cell();
+            var facing = offset.facing();
+            if (state.getValue(AlchemyArrayBlock.FACING) != outward(facing, cell)) continue;
+            BlockPos origin = port.subtract(offset.offset());
+            if (level.hasChunkAt(origin) && level.getBlockEntity(origin) instanceof AlchemyArrayBlockEntity array
+                    && array.getBlockState().getValue(AlchemyArrayBlock.FACING) == facing
+                    && inspect(level, origin, facing).tier() == offset.tier()) {
                 if (found != null) return null;
-                found = new Port(array, cell, tier);
+                found = new Port(array, cell, offset.tier());
             }
         }
         return found;
     }
 
     public static void invalidatePorts(Level level, BlockPos origin, Direction facing) {
-        for (var cell : AlchemyArrayRules.get().allCells()) if (cell.role().port()) {
+        for (Tier tier : AlchemyArrayRules.FORMATIONS) for (var cell : AlchemyArrayRules.get().cells(tier)) {
+            if (!cell.role().port()) continue;
             BlockPos port = worldPos(origin, facing, cell);
             if (level.hasChunkAt(port)) level.invalidateCapabilities(port);
         }

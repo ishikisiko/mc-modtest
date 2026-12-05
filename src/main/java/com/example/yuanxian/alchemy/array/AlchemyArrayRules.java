@@ -25,104 +25,86 @@ public final class AlchemyArrayRules {
         public boolean supports(Tier required) { return ordinal() >= required.ordinal(); }
     }
 
-    public record Cell(int x, int y, int z, Role role) { }
-    private final List<Cell> cells;
-    private final List<Cell> allCells;
-    private final Map<Tier, List<Cell>> additions;
+    public enum Face { FRONT, BACK, LEFT, RIGHT }
+
+    public record Cell(int x, int y, int z, Role role, Face face, int bay) {
+        public boolean modular() { return bay >= 0; }
+        public boolean oriented() { return modular() || role == Role.CONTROLLER; }
+    }
+
+    private record Layout(int radius, int height, List<Cell> cells) { }
+    public static final List<Tier> FORMATIONS = List.of(Tier.BRONZE, Tier.RETURN_FLAME, Tier.CONDENSING);
+    private final Map<Tier, Layout> layouts;
     private final Map<String, Tier> recipeTiers;
-    private final int smokeIntervalTicks, lightLevel, assemblyTicks;
-    private final double ringSpeedDegrees, coreSpeedDegrees, coreBob;
+    private final int lightLevel, assemblyTicks;
+
     private AlchemyArrayRules(JsonObject root) {
-        fields(root,"version","smoke_interval_ticks","light_level","ring_speed_degrees",
-                "assembly_ticks","core_speed_degrees","core_bob","cells","bronze_recipes","expansions");
-        integer(root,"version",2,2);
-        smokeIntervalTicks=integer(root,"smoke_interval_ticks",1,200);
-        lightLevel=integer(root,"light_level",0,15);
-        ringSpeedDegrees=decimal(root,"ring_speed_degrees",0,20,false);
-        assemblyTicks=integer(root,"assembly_ticks",1,100);
-        coreSpeedDegrees=decimal(root,"core_speed_degrees",0,20,true);
-        coreBob=decimal(root,"core_bob",0,0.25,true);
-        Set<String> seen = new HashSet<>();
-        cells = parseCells(root.getAsJsonArray("cells"), 1, seen);
-        requireRoles(cells, Map.of(Role.CASING, 21, Role.AIR, 1, Role.CONTROLLER, 1, Role.INPUT, 1,
-                Role.OUTPUT, 1, Role.FUEL, 1, Role.VENT, 1));
-        if (!cells.contains(new Cell(0, 0, 0, Role.CONTROLLER))
-                || !cells.contains(new Cell(0, 0, 1, Role.AIR))
-                || !cells.contains(new Cell(-1, 0, 1, Role.INPUT))
-                || !cells.contains(new Cell(1, -1, 1, Role.OUTPUT))
-                || !cells.contains(new Cell(0, 0, 2, Role.FUEL))
-                || !cells.contains(new Cell(0, 1, 1, Role.VENT)))
-            throw new IllegalArgumentException("Invalid base alchemy ports or core");
-        JsonObject expansions = root.getAsJsonObject("expansions");
-        fields(expansions, "return_flame", "condensing");
-        var extraCells = new EnumMap<Tier, List<Cell>>(Tier.class);
+        fields(root, "version", "light_level", "assembly_ticks", "layouts");
+        integer(root, "version", 3, 3);
+        lightLevel = integer(root, "light_level", 0, 15);
+        assemblyTicks = integer(root, "assembly_ticks", 1, 100);
+        var configuredLayouts = new EnumMap<Tier, Layout>(Tier.class);
         var configuredRecipes = new HashMap<String, Tier>();
-        for (JsonElement value : root.getAsJsonArray("bronze_recipes")) {
-            String id = value.getAsString();
-            if (AlchemyRules.get().recipe(id).isEmpty() || configuredRecipes.putIfAbsent(id, Tier.BRONZE) != null)
-                throw new IllegalArgumentException("Unknown or duplicate array recipe " + id);
-        }
-        var complete = new ArrayList<>(cells);
-        for (Tier tier : List.of(Tier.RETURN_FLAME, Tier.CONDENSING)) {
-            JsonObject expansion = expansions.getAsJsonObject(tier.name().toLowerCase(Locale.ROOT));
-            fields(expansion, "cells", "recipes");
-            List<Cell> extra = parseCells(expansion.getAsJsonArray("cells"), tier.ordinal(), seen);
-            requireRoles(extra, tier == Tier.RETURN_FLAME ? Map.of(Role.CASING, 12, Role.RETORT, 2, Role.RETURN_PIPE, 2)
-                    : Map.of(Role.CASING, 18, Role.CONDENSER, 4, Role.SORTING_TRAY, 2));
-            Role pair = tier == Tier.RETURN_FLAME ? Role.RETORT : Role.SORTING_TRAY;
-            if (extra.stream().filter(c -> c.role() == pair && c.x() > 0).count() != 1
-                    || extra.stream().filter(c -> c.role() == pair && c.x() < 0).count() != 1)
-                throw new IllegalArgumentException("Expansion ports must be on opposite sides");
-            for (JsonElement value : expansion.getAsJsonArray("recipes")) {
+        var forms = root.getAsJsonObject("layouts");
+        fields(forms, "bronze", "return_flame", "condensing");
+        for (Tier tier : FORMATIONS) {
+            var form = forms.getAsJsonObject(tier.name().toLowerCase(Locale.ROOT));
+            fields(form, "radius", "height", "recipes", "cells");
+            int radius = integer(form, "radius", 1, 7);
+            int height = integer(form, "height", 1, 14);
+            var cells = parseCells(form.getAsJsonArray("cells"), radius, height);
+            configuredLayouts.put(tier, new Layout(radius, height, cells));
+            for (JsonElement value : form.getAsJsonArray("recipes")) {
                 String id = value.getAsString();
-                if (AlchemyRules.get().recipe(id).isEmpty()
-                        || configuredRecipes.putIfAbsent(id, tier) != null)
+                if (AlchemyRules.get().recipe(id).isEmpty() || configuredRecipes.putIfAbsent(id, tier) != null)
                     throw new IllegalArgumentException("Unknown or duplicate array recipe " + id);
             }
-            extraCells.put(tier, extra);
-            complete.addAll(extra);
         }
-        for (String corridor : List.of("-2,0,1", "2,-1,1", "1,-2,1", "0,0,3", "0,0,-1"))
-            if (seen.contains(corridor)) throw new IllegalArgumentException("Blocked array access at " + corridor);
-        allCells = List.copyOf(complete);
-        additions = Map.copyOf(extraCells);
         for (var recipe : AlchemyRules.get().recipes()) {
             if (recipe.stageBreakthrough() && !configuredRecipes.containsKey(recipe.id()))
                 throw new IllegalArgumentException("Missing array tier for stage breakthrough recipe " + recipe.id());
         }
+        layouts = Map.copyOf(configuredLayouts);
         recipeTiers = Map.copyOf(configuredRecipes);
     }
 
-    private static List<Cell> parseCells(JsonArray source, int radius, Set<String> seen) {
-        List<Cell> parsed = new ArrayList<>();
+    private static List<Cell> parseCells(JsonArray source, int radius, int height) {
+        var parsed = new ArrayList<Cell>();
+        var seen = new HashSet<String>();
+        int bays = 0, controllers = 0;
         for (JsonElement value : source) {
             JsonObject c = value.getAsJsonObject();
-            fields(c,"x","y","z","role");
+            fields(c, "x", "y", "z", "role", "face", "bay");
             int x = integer(c, "x", -radius, radius);
-            int y = integer(c, "y", -1, 1);
-            int z = integer(c, "z", 1 - radius, 1 + radius);
-            if ((radius > 1 && Math.max(Math.abs(x), Math.abs(z - 1)) != radius)
-                    || !seen.add(x + "," + y + "," + z)) throw new IllegalArgumentException("Invalid array cell");
-            parsed.add(new Cell(x, y, z, Role.valueOf(c.get("role").getAsString().toUpperCase(Locale.ROOT))));
+            int y = integer(c, "y", -1, height);
+            int z = integer(c, "z", 0, radius * 2);
+            int bay = integer(c, "bay", -1, 15);
+            var role = Role.valueOf(c.get("role").getAsString().toUpperCase(Locale.ROOT));
+            var face = Face.valueOf(c.get("face").getAsString().toUpperCase(Locale.ROOT));
+            if (!seen.add(x + "," + y + "," + z)) throw new IllegalArgumentException("Duplicate array cell");
+            if (role == Role.CONTROLLER) {
+                if (x != 0 || y != 0 || z != 0 || face != Face.FRONT)
+                    throw new IllegalArgumentException("Invalid array controller");
+                controllers++;
+            }
+            if (bay >= 0) {
+                if (role == Role.CASING || role == Role.CONTROLLER || role == Role.AIR || (bays & 1 << bay) != 0)
+                    throw new IllegalArgumentException("Invalid array bay");
+            } else if (role.port() || role == Role.VENT) {
+                throw new IllegalArgumentException("Array outlet requires a replaceable bay");
+            }
+            if (bay >= 0) bays |= 1 << bay;
+            parsed.add(new Cell(x, y, z, role, face, bay));
         }
-        parsed.sort(Comparator.comparingInt(Cell::y).thenComparingInt(Cell::z).thenComparingInt(Cell::x));
+        if (controllers != 1 || bays == 0 || (bays & (bays + 1)) != 0)
+            throw new IllegalArgumentException("Incomplete array layout");
         return List.copyOf(parsed);
     }
 
-    private static void requireRoles(List<Cell> cells, Map<Role, Integer> expected) {
-        var counts = new EnumMap<Role, Integer>(Role.class);
-        cells.forEach(c -> counts.merge(c.role(), 1, Integer::sum));
-        if (!counts.equals(expected)) throw new IllegalArgumentException("Invalid array role counts");
-    }
     private static int integer(JsonObject o,String name,int min,int max) {
         JsonElement e=o.get(name);if(!e.isJsonPrimitive()||!e.getAsJsonPrimitive().isNumber())throw new IllegalArgumentException(name);
         int n=e.getAsBigDecimal().intValueExact();
         if(n<min||n>max) throw new IllegalArgumentException(name); return n;
-    }
-    private static double decimal(JsonObject o,String name,double min,double max,boolean allowMin) {
-        JsonElement e=o.get(name);if(!e.isJsonPrimitive()||!e.getAsJsonPrimitive().isNumber())throw new IllegalArgumentException(name);
-        double n=e.getAsDouble();
-        if(!Double.isFinite(n)||n<min||n>max||(!allowMin&&n==min)) throw new IllegalArgumentException(name); return n;
     }
     private static class Holder { static final AlchemyArrayRules INSTANCE=load(); }
     public static AlchemyArrayRules get(){return Holder.INSTANCE;}
@@ -149,26 +131,11 @@ public final class AlchemyArrayRules {
         };
     }
     private static void fields(JsonObject obj,String... expected){if(!obj.keySet().equals(Set.of(expected)))throw new IllegalArgumentException("Unexpected array fields");}
-    public List<Cell> cells(){return cells;}
-    public List<Cell> allCells() { return allCells; }
-    public List<Cell> cells(Tier tier) {
-        return switch (tier) {
-            case NONE -> List.of();
-            case BRONZE -> cells;
-            case RETURN_FLAME -> allCells.subList(0, cells.size() + additions.get(tier).size());
-            case CONDENSING -> allCells;
-        };
-    }
-    public List<Cell> additions(Tier tier) { return tier == Tier.BRONZE ? cells : additions.getOrDefault(tier, List.of()); }
-    public Tier tier(Cell cell) {
-        int radius = Math.max(Math.abs(cell.x()), Math.abs(cell.z() - 1));
-        return radius <= 1 ? Tier.BRONZE : Tier.values()[radius];
-    }
+    public List<Cell> cells() { return cells(Tier.BRONZE); }
+    public List<Cell> cells(Tier tier) { return tier == Tier.NONE ? List.of() : layouts.get(tier).cells(); }
+    public int radius(Tier tier) { return layouts.get(tier).radius(); }
+    public int height(Tier tier) { return layouts.get(tier).height(); }
     public Tier tier(String recipe) { return recipeTiers.getOrDefault(recipe, Tier.BRONZE); }
-    public int smokeIntervalTicks(){return smokeIntervalTicks;}
-    public int lightLevel(){return lightLevel;}
-    public double ringSpeedDegrees(){return ringSpeedDegrees;}
-    public int assemblyTicks(){return assemblyTicks;}
-    public double coreSpeedDegrees(){return coreSpeedDegrees;}
-    public double coreBob(){return coreBob;}
+    public int lightLevel() { return lightLevel; }
+    public int assemblyTicks() { return assemblyTicks; }
 }

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 final class QualityPickerArraysTest {
     @Test void everyRotationKeepsTheFloorAndUsesOneRectangularClearance() {
         var floor = new BlockPos(14, 72, -15);
-        var sizes = Map.of(ALCHEMY, new int[]{3, 3, 3, 27}, FORGING, new int[]{5, 5, 5, 125},
+        var sizes = Map.of(ALCHEMY, new int[]{7, 8, 7, AlchemyArrayRules.get().cells().size()}, FORGING, new int[]{5, 5, 5, 125},
                 SEAL, new int[]{13, 7, 13, 133}, LIBRARY, new int[]{11, 13, 11, 345});
 
         for (Direction front : Direction.Plane.HORIZONTAL) for (var specimen : sizes.entrySet()) {
@@ -45,12 +45,7 @@ final class QualityPickerArraysTest {
                     QualityPickerArrays.Cell::direction));
             for (var cell : AlchemyArrayRules.get().cells()) {
                 var pos = AlchemyArrayPattern.worldPos(alchemy.controller(), front, cell);
-                switch (cell.role()) {
-                    case INPUT -> assertEquals(front.getCounterClockWise(), facing.get(pos));
-                    case OUTPUT -> assertEquals(front.getClockWise(), facing.get(pos));
-                    case FUEL -> assertEquals(front.getOpposite(), facing.get(pos));
-                    default -> assertEquals(front, facing.get(pos));
-                }
+                assertEquals(AlchemyArrayPattern.outward(front, cell), facing.get(pos));
             }
             var library = QualityPickerArrays.blueprint(LIBRARY, floor, front);
             assertEquals(floor.above(2), library.controller());

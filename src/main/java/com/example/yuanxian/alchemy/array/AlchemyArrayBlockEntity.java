@@ -54,6 +54,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     private boolean enabled;
     private volatile Tier tier = Tier.NONE; // Read by client chunk baking threads.
     private AlchemyArrayPattern.Assembly structure;
+    private int fittedBays;
 
     public final ContainerData data = new ContainerData() {
         @Override public int get(int i) {
@@ -100,6 +101,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     public boolean enabled() { return enabled; }
     public boolean formed() { return tier != Tier.NONE; }
     public Tier tier() { return tier; }
+    public int fittedBays() { return fittedBays; }
     public boolean running() { return getBlockState().getValue(AlchemyArrayBlock.LIT); }
     public int progress() { return progress; }
     public int duration() { return duration; }
@@ -142,12 +144,14 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
         if (level == null) return mismatch(Tier.BRONZE);
         structure = AlchemyArrayPattern.inspect(level, worldPosition, facing());
         Tier before = tier;
+        int previousBays = fittedBays;
         tier = structure.tier();
-        if (before != tier && !level.isClientSide()) {
+        fittedBays = structure.fittedBays();
+        if (!level.isClientSide() && (before != tier || previousBays != fittedBays)) {
             AlchemyArrayPattern.invalidatePorts(level, worldPosition, facing());
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
-        return structure.bronze();
+        return structure.check(tier);
     }
 
     private boolean validActor(ServerPlayer player, AlchemyArrayMenu menu) {
@@ -350,14 +354,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
         BlockState state = getBlockState();
         if (state.getValue(AlchemyArrayBlock.LIT) != lit)
             level.setBlock(worldPosition, state.setValue(AlchemyArrayBlock.LIT, lit), Block.UPDATE_ALL);
-        for (var cell : AlchemyArrayRules.get().cells()) if (cell.role() == Role.VENT) {
-            BlockPos vent = AlchemyArrayPattern.worldPos(worldPosition, facing(), cell);
-            if (!level.hasChunkAt(vent)) break;
-            BlockState v = level.getBlockState(vent);
-            if (v.getBlock() instanceof AlchemyArrayBlock part && part.role() == Role.VENT && v.getValue(AlchemyArrayBlock.LIT) != lit)
-                level.setBlock(vent, v.setValue(AlchemyArrayBlock.LIT, lit), Block.UPDATE_ALL);
-            break;
-        }
+
     }
 
     static boolean accepts(AlchemyRules.Recipe recipe, int slot, ItemStack stack) {
@@ -559,13 +556,18 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var tag = new CompoundTag();
         tag.putInt("Tier", tier.ordinal());
+        tag.putInt("FittedBays", fittedBays);
         return tag;
     }
 
     @Override public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         Tier before = tier;
         tier = Tier.values()[Math.clamp(tag.getInt("Tier"), 0, Tier.CONDENSING.ordinal())];
-        if (before != tier) refreshComponentMeshes(before.supports(tier) ? before : tier);
+        fittedBays = tag.getInt("FittedBays");
+        if (before != tier) {
+            refreshComponentMeshes(before);
+            refreshComponentMeshes(tier);
+        }
     }
 
     private void refreshComponentMeshes(Tier affected) {
@@ -582,6 +584,7 @@ public final class AlchemyArrayBlockEntity extends BlockEntity implements Worldl
     private void resetPresentation() {
         Tier affected = tier;
         tier = Tier.NONE;
+        fittedBays = 0;
         refreshComponentMeshes(affected);
     }
 

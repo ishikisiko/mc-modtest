@@ -158,7 +158,7 @@ public final class AlchemyArrayCommands {
         // A separately created handle must be safe even if nobody used it before replacement.
         var dormantHandler = level.getCapability(Capabilities.ItemHandler.BLOCK, portPos, side);
         if (dormantHandler == null) return 0;
-        var casingCell = AlchemyArrayRules.get().cells().stream()
+        var casingCell = AlchemyArrayRules.get().cells(original.tier()).stream()
                 .filter(cell -> cell.role() == AlchemyArrayRules.Role.CASING).findFirst().orElseThrow();
         var casingPos = AlchemyArrayPattern.worldPos(origin, facing, casingCell);
         var casingState = level.getBlockState(casingPos);
@@ -191,10 +191,7 @@ public final class AlchemyArrayCommands {
                     restored.setChanged();
                 }
             }
-            for (var cell : AlchemyArrayRules.get().cells()) {
-                var pos = AlchemyArrayPattern.worldPos(origin, facing, cell);
-                if (level.hasChunkAt(pos)) level.invalidateCapabilities(pos);
-            }
+            AlchemyArrayPattern.invalidatePorts(level, origin, facing);
         }
         result.addProperty("restored", level.getBlockEntity(origin) instanceof AlchemyArrayBlockEntity restored
                 && saved.equals(restored.saveWithFullMetadata(source.registryAccess()))
