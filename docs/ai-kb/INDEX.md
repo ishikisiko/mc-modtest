@@ -119,6 +119,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [州城药铺与炼器交易](../features/herb-and-forge-commerce-preparation.md)记录 0.190.0 的订单、限购、报价和器物特性入口，也保留此前的配方备忘。
 
+[城镇与宗门供货声誉及高级物资功法解锁设计](../features/supply-reputation-unlocks.md)定稿州城商誉 0–5 档、八城特供货架、天衡殿商誉门槛与寻书定向订购，以及宗门月度分批采购、三级琳琅阁和外宗高门槛客卿传法方案。
+
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
