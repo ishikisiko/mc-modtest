@@ -29,7 +29,21 @@ public final class PlayerMember {
     public long joinedDay = -1;
     /** The player's master (a person id), or -1. */
     public int masterId = -1;
-    public int contribution;
+    public final TreeMap<Integer, Integer> sectContributions = new TreeMap<>();
+    public int townSupplyRep;
+    public final TreeMap<Integer, Integer> sectSupplyRep = new TreeMap<>();
+    public final TreeMap<String, com.example.yuanxian.sim.commerce.ProductionOrders.Purchase> supplyQuotas = new TreeMap<>();
+    public final java.util.TreeSet<String> onceSupplyGoods = new java.util.TreeSet<>();
+    public com.example.yuanxian.sim.commerce.TownSupplyEngine.BookOrder bookOrder;
+    public final java.util.TreeSet<String> commissionedManuals = new java.util.TreeSet<>();
+    public final java.util.TreeSet<String> guestManuals = new java.util.TreeSet<>();
+    public final TreeMap<Integer, com.example.yuanxian.sim.economy.SectSupplyEngine.MonthCredit> sectMonthlyContrib = new TreeMap<>();
+
+    public int contribution() { return sectContributions.getOrDefault(sectId, 0); }
+    public void setContribution(int value) {
+        if (!inSect() || value < 0) throw new IllegalArgumentException("宗门贡献无效");
+        sectContributions.put(sectId, value);
+    }
     public int jianghuReputation;
     public com.example.yuanxian.sim.economy.TaskReward taskReward;
     public com.example.yuanxian.sim.economy.TownAssignment townTask;

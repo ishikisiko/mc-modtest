@@ -17,7 +17,9 @@ class WorldSimPlayerEconomyTest {
         boolean found = false;
         for (var element : root.getAsJsonArray("player_members")) {
             var p = element.getAsJsonObject(); if (!p.get("player").getAsString().equals(player)) continue;
-            p.addProperty("contribution", merit); p.addProperty("jianghu_reputation", rep); found = true;
+            int sect = p.get("sect").getAsInt();
+            if (sect >= 0) p.getAsJsonObject("sect_contributions").addProperty(Integer.toString(sect), merit);
+            p.addProperty("jianghu_reputation", rep); found = true;
         }
         assertTrue(found); var loaded = WorldSim.fromBytes(root.toString().getBytes(StandardCharsets.UTF_8), SimFixtures.graph(SEED), SimFixtures.data());
         for (var resident : loaded.lifeResidents()) loaded.activateLife(resident.personId());
@@ -44,15 +46,6 @@ class WorldSimPlayerEconomyTest {
         assertFalse(sim.rewardExpedition(A,"Alice",reward,()->false));assertEquals(0,sim.jianghuReputation(A));
         assertTrue(sim.rewardExpedition(A,"Alice",reward,()->true));assertEquals(15,sim.jianghuReputation(A));assertEquals(task,sim.townTask(A).orElseThrow());
         assertEquals(15,restore(sim).jianghuReputation(A));
-    }
-    @Test void linlangChecksMembershipRankAndFundsBeforeCallingInventoryAndDebitsOnce() {
-        var sim = balance(member(), A, 20, 0); int sect = sim.playerMember(A).orElseThrow().sectId(); var called = new AtomicInteger();
-        assertThrows(IllegalArgumentException.class, () -> sim.buyLinlang(B, sect, "huiling", () -> { called.incrementAndGet(); return true; }));
-        assertThrows(IllegalArgumentException.class, () -> sim.buyLinlang(A, sect, "armor_pattern", () -> { called.incrementAndGet(); return true; })); assertEquals(0, called.get());
-        assertFalse(sim.buyLinlang(A, sect, "huiling", () -> false)); assertEquals(20, sim.playerMember(A).orElseThrow().contribution());
-        assertTrue(sim.buyLinlang(A, sect, "huiling", () -> true)); assertEquals(16, sim.playerMember(A).orElseThrow().contribution());
-        assertEquals(16, restore(sim).playerMember(A).orElseThrow().contribution());
-        var poor = balance(sim, A, 0, 0); assertEquals("insufficient_contribution", assertThrows(IllegalArgumentException.class, () -> poor.buyLinlang(A, sect, "huiling", () -> true)).getMessage());
     }
     @Test void manualExchangeSupportsFreeAndPaidRowsAndAnInventoryFailureKeepsBothRecords() {
         var sim = member(); int sect = sim.playerMember(A).orElseThrow().sectId(); sim.promotePlayer(A, "Alice", "elder");

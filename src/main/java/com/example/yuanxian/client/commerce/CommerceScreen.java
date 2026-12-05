@@ -4,6 +4,7 @@ import com.example.yuanxian.sim.runtime.commerce.*;
 import com.example.yuanxian.client.workstation.MachineArt;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
+import com.example.yuanxian.sim.commerce.SupplyRules;
 import com.example.yuanxian.sim.runtime.economy.EconomyMenu;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,8 +28,8 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
     private final List<Button> actions=new ArrayList<>();
     private List<Integer> visibleOffers=List.of();
     private int page,pending=-1;
-    private boolean selling, ordering;
-    private Button orderTab;
+    private boolean selling, ordering, special;
+    private Button orderTab, supplyTab;
     private final int[] choices = new int[ProductionOrders.MAX_ORDERS];
     private final List<Button> chooseGoods = new ArrayList<>();
     private Button previous,next,buyTab,sellTab,minus,plus;
@@ -49,11 +50,18 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
             chooseGoods.add(control(MachineArt.Part.SLIP, 182, ROW_Y+menu.filterOffset()+i*20, 58, 18,
                     Component.literal("换款"), b -> chooseNext(row)));
         }
-        buyTab=addRenderableWidget(Button.builder(Component.translatable(KEY+"buy"),b->tab(false)).bounds(leftPos+8,topPos+36,54,18).build());
-        sellTab=addRenderableWidget(Button.builder(Component.translatable(KEY+"sell"),b->tab(true)).bounds(leftPos+64,topPos+36,54,18).build());
-        orderTab = control(MachineArt.Part.SLIP, 120, 36, 65, 18, Component.literal("订单"), b -> {
+        buyTab=addRenderableWidget(Button.builder(Component.translatable(KEY+"buy"),b->tab(false)).bounds(leftPos+8,topPos+36,44,18).build());
+        sellTab=addRenderableWidget(Button.builder(Component.translatable(KEY+"sell"),b->tab(true)).bounds(leftPos+53,topPos+36,44,18).build());
+        orderTab = control(MachineArt.Part.SLIP, 98, 36, 44, 18, Component.literal("订单"), b -> {
+            special = false;
             ordering = true;
             selling = false;
+            page = 0;
+            update();
+        });
+        supplyTab = control(MachineArt.Part.SLIP, 143, 36, 44, 18, Component.literal("特供"), b -> {
+            special = true;
+            selling = ordering = false;
             page = 0;
             update();
         });
@@ -86,7 +94,7 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
         update();
     }
     private void tab(boolean sell) {
-        ordering=false;selling=sell;page=0;quantity.setValue("1");update();
+        special=ordering=false;selling=sell;page=0;quantity.setValue("1");update();
     }
     private int amount() {
         if(quantity==null||quantity.getValue().isEmpty())return 0;
@@ -101,14 +109,15 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
     private void send(int row) {
         int index=index(row);
         if(index<0||pending==menu.sequence())return;
-        int count=ordering ? choices[index]+1 : menu.offers().get(index).kind().equals("rest")?1:amount();
+        int count=ordering ? choices[index]+1 : special ? amount() : menu.offers().get(index).kind().equals("rest")?1:amount();
         if(count<1||count>menu.maxQuantity())return;
         pending=menu.sequence();
-        PacketDistributor.sendToServer(new CommerceIntentPayload(menu.containerId,menu.token(),pending,ordering ? menu.offers().size()+index : index,count));
+        PacketDistributor.sendToServer(new CommerceIntentPayload(menu.containerId,menu.token(),pending,ordering ? menu.offers().size()+index : special ? menu.offers().size()+menu.orders().size()+index : index,count));
         update();
     }
     private void update() {
         visibleOffers = ordering ? java.util.stream.IntStream.range(0, menu.orders().size()).boxed().toList()
+                : special ? java.util.stream.IntStream.range(0, menu.supply().size()).boxed().toList()
                 : java.util.stream.IntStream.range(0,menu.offers().size())
                 .filter(i->menu.offers().get(i).kind().equals("sell")==selling)
                 .filter(i->!selling||com.example.yuanxian.drops.BeastMaterialRules.bundled().find(menu.offers().get(i).item())
@@ -121,6 +130,8 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
         page=Math.clamp(page,0,Math.max(0,(visibleOffers.size()-1)/ROWS));
         orderTab.visible = !menu.orders().isEmpty();
         orderTab.active = !ordering;
+        supplyTab.visible = !menu.supply().isEmpty();
+        supplyTab.active = !special;
         for(int i=0;i<actions.size();i++) {
             int index=index(i);var b=actions.get(i);b.visible=index>=0;
             var chooser = chooseGoods.get(i);
@@ -134,6 +145,15 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
                 if (chooser.visible) chooser.setMessage(Component.literal((choices[index] + 1) + "/" + menu.orders().get(index).choices().size()));
                 continue;
             }
+            if (special) {
+                var offer = menu.supply().get(index);
+                boolean locked = menu.supplyTier() < offer.tier();
+                b.active = !locked && amount() > 0 && amount() <= menu.supplyRemaining(index) && pending != menu.sequence();
+                b.setMessage(Component.literal(locked ? "未解锁" : menu.supplyRemaining(index) == 0 ? "已限购" : "购买"));
+                b.setTooltip(Tooltip.create(Component.literal(locked ? "需 " + SupplyRules.townLabel(offer.tier())
+                        : "可购 " + menu.supplyRemaining(index) + " 份")));
+                continue;
+            }
             var offer=menu.offers().get(index);int count=offer.kind().equals("rest")?1:amount();
             // Show a precise server refusal for insufficient stock instead of a silent disabled button.
             boolean locked=menu.reputation()<menu.reputationRequired(index);
@@ -144,9 +164,9 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
         }
         if(previous!=null) {
             previous.active=page>0;next.active=(page+1)*ROWS<visibleOffers.size();
-            buyTab.active=selling||ordering;sellTab.active=!selling;
+            buyTab.active=selling||ordering||special;sellTab.active=!selling;
             quantity.visible = minus.visible = plus.visible = !ordering;
-            boolean goods=!ordering&&visibleOffers.stream().anyMatch(i->!menu.offers().get(i).kind().equals("rest"));
+            boolean goods=special||!ordering&&visibleOffers.stream().anyMatch(i->!menu.offers().get(i).kind().equals("rest"));
             quantity.setEditable(goods);quantity.active=goods;
             minus.active=goods&&amount()>1;plus.active=goods&&amount()<menu.maxQuantity();
         }
@@ -200,6 +220,18 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
                         x+30, yy+10, MachineArt.MUTED, false);
                 continue;
             }
+            if (special) {
+                var offer = menu.supply().get(index);
+                var icon = CommerceMenu.supplyStack(offer.goods());
+                g.renderItem(icon, x+10, yy);
+                boolean locked = menu.supplyTier() < offer.tier();
+                g.drawString(font, font.plainSubstrByWidth(icon.getHoverName().getString(), 205),
+                        x+30, yy+1, locked ? MachineArt.MUTED : MachineArt.INK, false);
+                String detail = locked ? "需 " + SupplyRules.townLabel(offer.tier())
+                        : offer.goods().price() + " 灵石/份   可购 " + menu.supplyRemaining(index);
+                g.drawString(font, detail, x+30, yy+10, MachineArt.MUTED, false);
+                continue;
+            }
             var o=menu.offers().get(index);boolean rest=o.kind().equals("rest");
             int count=rest?1:amount();String name;
             if(rest)name=Component.translatable(KEY+"rest_name").getString();
@@ -217,13 +249,27 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
         }
     }
     @Override protected void renderLabels(GuiGraphics g,int mx,int my) {
-        g.drawString(font,font.plainSubstrByWidth(title.getString(),284),8,7,MachineArt.INK,false);
+        int titleWidth = menu.supply().isEmpty() ? 284
+                : 276 - font.width("商行 " + SupplyRules.townLabel(menu.supplyTier()));
+        g.drawString(font,font.plainSubstrByWidth(title.getString(),titleWidth),8,7,MachineArt.INK,false);
+        if (!menu.supply().isEmpty()) {
+            int tier = menu.supplyTier();
+            var tiers = SupplyRules.get().townTiers();
+            String label = "商行 " + SupplyRules.townLabel(tier);
+            g.drawString(font, label, 292-font.width(label), 7, MachineArt.INK, false);
+            int from = tiers.get(tier).points();
+            int to = tiers.get(Math.min(tier+1, tiers.size()-1)).points();
+            int width = to == from ? 82 : Math.clamp(82 * (menu.supplyPoints()-from)/(to-from), 0, 82);
+            g.fill(210, 31, 292, 34, 0xFFBBA37D);
+            g.fill(210, 31, 210+width, 34, 0xFF547654);
+        }
         var coins=CommerceInventory.balance(com.example.yuanxian.spiritstone.SpiritStoneSources.open(minecraft.player).copies(),menu.currency());
         g.drawString(font,font.plainSubstrByWidth(Component.translatable(KEY+"coins",coins.toString()).getString()+"   江湖声望："+menu.reputation(),284),8,23,MachineArt.MUTED,false);
 
         g.drawString(font,(page+1)+"/"+Math.max(1,(visibleOffers.size()+ROWS-1)/ROWS),235,127+menu.filterOffset(),MachineArt.INK,false);
         String state = amount()==0&&quantity.active ? "invalid_quantity" : menu.status();
         String status = switch (state) {
+            case "supply_locked" -> "商行信誉未达要求";
             case "purchase_limit" -> "已达个人限购数量";
             case "order_filled" -> "这张订单已交付";
             case "order_expired" -> "这张订单已截止";
@@ -246,6 +292,12 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
                 int y = topPos + ROW_Y + menu.filterOffset() + row * 20;
                 if (mx >= leftPos+10 && mx < leftPos+177 && my >= y && my < y+18)
                     g.renderTooltip(font, orderGoods(index), mx, my);
+                continue;
+            }
+            if (special) {
+                int y = topPos + ROW_Y + menu.filterOffset() + row * 20;
+                if (mx >= leftPos+10 && mx < leftPos+26 && my >= y && my < y+16)
+                    g.renderTooltip(font, CommerceMenu.supplyStack(menu.supply().get(index).goods()), mx, my);
                 continue;
             }
             var o=menu.offers().get(index);

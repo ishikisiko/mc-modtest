@@ -119,7 +119,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [州城药铺与炼器交易](../features/herb-and-forge-commerce-preparation.md)记录 0.190.0 的订单、限购、报价和器物特性入口，也保留此前的配方备忘。
 
-[城镇与宗门供货声誉及高级物资功法解锁设计](../features/supply-reputation-unlocks.md)定稿八城统一商行信誉 0–20 档（`5 境界 × 4 品质` 交错排列，上境天阶高于下境黄阶）、八城四阶特供货架、天衡殿按 `tierOf(r, g)` 准入与定向寻书，以及分宗 4 档/总舵 8 档/主宗 12 档月度分批采购、细化琳琅阁和外宗高门槛客卿传法方案。
+[城镇与宗门供货声誉及高级物资功法解锁设计](../features/supply-reputation-unlocks.md)记录 0.191.0 的八城统一商行信誉 0–20 档（`5 境界 × 4 品质` 交错排列，上境天阶高于下境黄阶）、八城四阶特供货架、天衡殿按 `tierOf(r, g)` 准入与定向寻书，以及分宗 4 档/总舵 8 档/主宗 12 档月度分批采购、细化琳琅阁和外宗客卿传法。
 
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 

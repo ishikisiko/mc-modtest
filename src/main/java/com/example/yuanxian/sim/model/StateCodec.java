@@ -22,7 +22,7 @@ import java.util.List;
 public final class StateCodec {
     public static final String FORMAT = "yuanxian:world_sim";
     /** 19：商铺灵石收入和命簿修士竞得的秘籍。 */
-    public static final int VERSION = 19;
+    public static final int VERSION = 20;
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
@@ -120,7 +120,15 @@ public final class StateCodec {
         o.addProperty("rank", m.rank);
         o.addProperty("joined_day", m.joinedDay);
         o.addProperty("master", m.masterId);
-        o.addProperty("contribution", m.contribution);
+        o.add("sect_contributions", GSON.toJsonTree(m.sectContributions));
+        o.addProperty("town_supply_rep", m.townSupplyRep);
+        o.add("sect_supply_rep", GSON.toJsonTree(m.sectSupplyRep));
+        o.add("supply_quotas", GSON.toJsonTree(m.supplyQuotas));
+        o.add("once_supply_goods", GSON.toJsonTree(m.onceSupplyGoods));
+        if (m.bookOrder != null) o.add("book_order", GSON.toJsonTree(m.bookOrder));
+        o.add("commissioned_manuals", GSON.toJsonTree(m.commissionedManuals));
+        o.add("guest_manuals", GSON.toJsonTree(m.guestManuals));
+        o.add("sect_monthly_contrib", GSON.toJsonTree(m.sectMonthlyContrib));
         o.addProperty("jianghu_reputation", m.jianghuReputation);
         if (m.taskReward != null) o.add("task_reward", reward(m.taskReward));
         JsonArray taskDays = new JsonArray();
@@ -182,6 +190,7 @@ public final class StateCodec {
         o.addProperty("master", s.masterId);
         o.addProperty("master_since", s.masterSinceDay);
         o.addProperty("resources", s.resources);
+        if (s.procurement != null) o.add("procurement", GSON.toJsonTree(s.procurement));
         o.addProperty("prestige", s.prestige);
         o.addProperty("signature_technique", s.signatureTechniqueId);
         o.addProperty("basic_technique", s.basicTechniqueId);
@@ -453,6 +462,12 @@ public final class StateCodec {
         }
         for (Obj mo : o.optObjects("player_members")) {
             PlayerMember m = readPlayerMember(mo);
+            for (var entry : m.sectSupplyRep.entrySet()) {
+                Sect target = s.sects.get(entry.getKey());
+                if (target == null || entry.getValue() > com.example.yuanxian.sim.commerce.SupplyRules.get()
+                        .sectTiers().get(target.tierId).getLast().points())
+                    throw new SimFormatException("宗门供货信誉超出档位");
+            }
             if (s.playerMembers.put(m.playerId, m) != null) {
                 throw new SimFormatException("player_members lists player \"" + m.playerId + "\" twice");
             }
@@ -508,9 +523,23 @@ public final class StateCodec {
         m.rank = o.optStr("rank", "outer");
         m.joinedDay = o.optLong("joined_day", -1);
         m.masterId = o.optInt("master", -1);
-        m.contribution = o.optInt("contribution", 0);
+        readSectLedger(o.obj("sect_contributions"), m.sectContributions);
+        m.townSupplyRep = o.integer("town_supply_rep");
+        int maxRep = com.example.yuanxian.sim.commerce.SupplyRules.get().townTiers().getLast().points();
+        if (m.townSupplyRep < 0 || m.townSupplyRep > maxRep) throw new SimFormatException("商行信誉无效");
+        readSectLedger(o.obj("sect_supply_rep"), m.sectSupplyRep);
+        o.obj("supply_quotas").json.entrySet().forEach(entry -> m.supplyQuotas.put(entry.getKey(), GSON.fromJson(
+                entry.getValue(), com.example.yuanxian.sim.commerce.ProductionOrders.Purchase.class)));
+        if (o.has("book_order")) m.bookOrder = GSON.fromJson(o.obj("book_order").json,
+                com.example.yuanxian.sim.commerce.TownSupplyEngine.BookOrder.class);
+        o.arr("once_supply_goods").forEach(value -> m.onceSupplyGoods.add(value.getAsString()));
+        o.arr("commissioned_manuals").forEach(value -> m.commissionedManuals.add(value.getAsString()));
+        o.arr("guest_manuals").forEach(value -> m.guestManuals.add(value.getAsString()));
+        o.obj("sect_monthly_contrib").json.entrySet().forEach(entry -> m.sectMonthlyContrib.put(
+                Integer.parseInt(entry.getKey()), GSON.fromJson(entry.getValue(),
+                        com.example.yuanxian.sim.economy.SectSupplyEngine.MonthCredit.class)));
         m.jianghuReputation = o.integer("jianghu_reputation");
-        if (m.contribution < 0 || m.jianghuReputation < 0) throw new SimFormatException("负贡献或声望");
+        if (m.jianghuReputation < 0) throw new SimFormatException("负贡献或声望");
         if (o.has("task_reward")) m.taskReward = readReward(o.obj("task_reward"));
         for (var row : o.objects("town_task_days")) {
             String site = row.str("site"); long day = row.lng("day");
@@ -540,6 +569,15 @@ public final class StateCodec {
         m.taskTargetSectId = o.optInt("task_target", -1);
         m.taskYear = o.optLong("task_year", -1);
         return m;
+    }
+
+    private static void readSectLedger(Obj source, java.util.Map<Integer, Integer> target) {
+        for (var entry : source.json.entrySet()) {
+            int sect = Integer.parseInt(entry.getKey());
+            int value = source.integer(entry.getKey());
+            if (sect < 0 || value < 0 || target.putIfAbsent(sect, value) != null)
+                throw new SimFormatException("宗门供货账本无效");
+        }
     }
 
     private static Sect readSect(Obj o) {
@@ -578,6 +616,8 @@ public final class StateCodec {
             rel.lastChampionB = r.optInt("last_champion_b", -1);
             s.relations.put(rel.other, rel);
         }
+        if (o.has("procurement")) s.procurement = GSON.fromJson(o.obj("procurement").json,
+                com.example.yuanxian.sim.economy.SectSupplyEngine.Procurement.class);
         s.state = o.str("state");
         s.destroyedDay = o.optLong("destroyed_day", -1);
         s.parentSectId = o.optInt("parent", -1);

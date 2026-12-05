@@ -8,14 +8,6 @@
     "courier_letter": {"contribution_bonus": [0, 7], "reputation": [0, 0], "stones": {"low": [4, 8]}}
   },
   "manual_overrides": {"jianqi_jue": 0},
-  "linlang": [
-    {"id": "huiling", "name": "回灵丹", "item": "yuanxian:pill_huiling", "quantity": 1, "contribution": 4, "rank": "outer", "pill_quality": 1},
-    {"id": "yangyuan", "name": "养元丹", "item": "yuanxian:pill_yangyuan", "quantity": 1, "contribution": 5, "rank": "outer", "pill_quality": 1},
-    {"id": "ningshen", "name": "回春丹", "item": "yuanxian:pill_ningshen", "quantity": 1, "contribution": 7, "rank": "outer", "pill_quality": 1},
-    {"id": "spirit_leaf", "name": "灵叶三份", "item": "yuanxian:spirit_leaf", "quantity": 3, "contribution": 3, "rank": "outer", "pill_quality": 0},
-    {"id": "middle_huiling", "name": "中品回灵丹", "item": "yuanxian:pill_huiling", "quantity": 1, "contribution": 10, "rank": "inner", "pill_quality": 2},
-    {"id": "armor_pattern", "name": "玄铁甲衣器谱", "item": "yuanxian:pattern_xuantie_chestplate", "quantity": 1, "contribution": 18, "rank": "inner", "pill_quality": 0}
-  ],
   "town_tasks": [
     {"id": "clear_beasts", "name": "巡查城郊", "brief": "在本城所在地区击败三只妖兽或敌对怪物，再回此榜交付。", "kind": "hunt", "item": "minecraft:air", "count": 3,
       "reward": {"contribution": [0, 0], "reputation": [8, 12], "stones": {"low": [3, 6]}}},

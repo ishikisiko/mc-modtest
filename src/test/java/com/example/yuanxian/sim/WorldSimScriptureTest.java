@@ -41,8 +41,11 @@ class WorldSimScriptureTest {
     /** 此用例检查整条传承的身份权限；为已开放的收费经书准备精确贡献预算。 */
     private static WorldSim funded(WorldSim sim, String player, int contribution) {
         var json = JsonParser.parseString(new String(sim.toBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-        for (var row : json.getAsJsonArray("player_members")) if (row.getAsJsonObject().get("player").getAsString().equals(player))
-            row.getAsJsonObject().addProperty("contribution", contribution);
+        for (var row : json.getAsJsonArray("player_members")) {
+            var member = row.getAsJsonObject();
+            if (member.get("player").getAsString().equals(player))
+                member.getAsJsonObject("sect_contributions").addProperty(member.get("sect").getAsString(), contribution);
+        }
         return WorldSim.fromBytes(json.toString().getBytes(StandardCharsets.UTF_8), SimFixtures.graph(SEED), SimFixtures.data());
     }
 

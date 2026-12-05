@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.commerce;
 
+import com.example.yuanxian.sim.commerce.SupplyRules;
 import static com.example.yuanxian.client.cultivation.panel.CultivationInkTheme.INK;
 import static com.example.yuanxian.client.cultivation.panel.CultivationInkTheme.JADE;
 import static com.example.yuanxian.client.cultivation.panel.CultivationInkTheme.MUTED;
@@ -189,7 +190,9 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
         regular.active = ready && (choosing || regularState == STARTABLE);
         theme.setSelected(choosing || !ordinary);
         theme.active = ready && (themeState == RESUME_THEME || themeState == PICK_THEME && !options.isEmpty());
-        if (themeState == THEME_ELSEWHERE && theme.getTooltip() == null) {
+        if (themeState == LOCKED) {
+            theme.setTooltip(Tooltip.create(Component.literal("需 " + SupplyRules.townLabel(menu.auctionQuote(themeRow).next()))));
+        } else if (themeState == THEME_ELSEWHERE) {
             String detail = menu.rows.get(themeRow).detail();
             theme.setTooltip(Tooltip.create(Component.literal(detail.isEmpty() ? "本月专场设在另一座城。" : detail)));
         } else if (themeState != THEME_ELSEWHERE) theme.setTooltip(null);
@@ -202,7 +205,9 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
         boolean targetable = quote != null && quote.state() == STARTABLE;
         main.visible = !choosing && (live || targetable);
         main.setMessage(Component.literal(live ? quote.next() > 0 ? "出价 " + quote.next() : "已到报价上限" : "只拍这件"));
-        main.active = ready && (live ? quote.next() > 0 && quote.leader() != YOU : targetable);
+        boolean locked = featured >= 0 && menu.rows.get(featured).requiredTier() > menu.supplyTier();
+        if (locked && main.visible) main.setMessage(Component.literal("未解锁"));
+        main.active = ready && !locked && (live ? quote.next() > 0 && quote.leader() != YOU : targetable);
         skip.visible = !choosing && quote != null && (live || quote.state() == PREVIEW);
         skip.active = skip.visible;
         startAll.visible = !choosing && menu.auctionQuote(openRow).state() == STARTABLE;
@@ -260,6 +265,8 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
             case PASSED -> "无人出价";
             default -> "待拍";
         };
+        if (row.requiredTier() > menu.supplyTier() && quote.state() != SOLD && quote.state() != PASSED)
+            timing = "需 " + SupplyRules.townLabel(row.requiredTier());
         if (!timing.isEmpty()) text(g, timing, MARGIN, 72, width, quote.state() == LIVE ? JADE : MUTED);
         text(g, row.name(), MARGIN, 88, width, INK);
         int iconX = leftPos + MARGIN, iconY = topPos + 104;
@@ -301,9 +308,12 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
                 case PASSED -> "流拍";
                 default -> Integer.toString(menu.rows.get(index).cost());
             };
+            boolean locked = menu.rows.get(index).requiredTier() > menu.supplyTier()
+                    && quote.state() != SOLD && quote.state() != PASSED;
+            if (locked) status = "需 " + menu.rows.get(index).requiredTier() + " 档";
             int end = imageWidth - MARGIN - 3;
             int statusWidth = PanelFonts.get().width(status);
-            text(g, menu.rows.get(index).name(), LIST_X + 21, y + 3, end - statusWidth - LIST_X - 26, INK);
+            text(g, menu.rows.get(index).name(), LIST_X + 21, y + 3, end - statusWidth - LIST_X - 26, locked ? MUTED : INK);
             text(g, status, end - statusWidth, y + 3, statusWidth, quote.state() == LIVE ? JADE : MUTED);
             if (index + 1 < openRow) rule(g, y + 16, LIST_X, imageWidth - MARGIN);
         }
@@ -312,6 +322,7 @@ final class TianhengAuctionScreen extends AbstractContainerScreen<EconomyMenu> {
     private void drawFooter(GuiGraphics g) {
         rule(g, FOOTER_Y, MARGIN, imageWidth - MARGIN);
         String status = switch (menu.status()) {
+            case "supply_locked" -> "商行信誉未达要求。";
             case "bid_placed" -> "已出价，灵石由拍卖厅保管。";
             case "claimed" -> "已领取。";
             case "inventory_full" -> "背包空间不足。";

@@ -36,17 +36,6 @@ public final class PlayerEconomy {
         if (def == null) throw new IllegalArgumentException("not_borrowable");
         return ctx.rules.player().scriptureHall().borrowCostByGrade().getOrDefault(Integer.toString(def.gradeRank() + 1), 0);
     }
-    public static boolean purchase(SimContext ctx, String player, int sectId, String offerId, BooleanSupplier inventoryCommit) {
-        var m = ctx.state.playerMembers.get(player); var sect = ctx.sect(sectId);
-        if (m == null || m.sectId != sectId || sect == null || !sect.active()) throw new IllegalArgumentException("not_member");
-        var offer = ctx.data.playerEconomy().offer(offerId);
-        if (PlayerAffairs.RANKS.indexOf(m.rank) < PlayerAffairs.RANKS.indexOf(offer.rank())) throw new IllegalArgumentException("rank_too_low");
-        if (m.contribution < offer.cost()) throw new IllegalArgumentException("insufficient_contribution");
-        int before = m.contribution;
-        if (!inventoryCommit.getAsBoolean()) return false;
-        if (m.contribution != before) throw new IllegalStateException("兑换提交期间贡献发生变化");
-        m.contribution -= offer.cost(); return true;
-    }
     private static PlayerMember ensure(SimContext ctx, String player, String name) {
         if (player == null || player.isBlank() || player.length() > 96) throw new IllegalArgumentException("invalid_player");
         var m = ctx.state.playerMembers.computeIfAbsent(player, key -> { var v = new PlayerMember(); v.playerId = key; return v; });
@@ -90,7 +79,7 @@ public final class PlayerEconomy {
     }
     public static void validate(SimContext ctx) {
         for (var m : ctx.state.playerMembers.values()) {
-            if (m.contribution < 0 || m.jianghuReputation < 0 || m.townTaskDays.size() > 512
+            if (m.contribution() < 0 || m.jianghuReputation < 0 || m.townTaskDays.size() > 512
                     || m.townTaskDays.entrySet().stream().anyMatch(e -> !e.getKey().matches("[a-z0-9_]{1,96}") || e.getValue() < 0))
                 throw new com.example.yuanxian.sim.SimFormatException("玩家贡献、声望或任务日期无效");
             if (m.townTask != null) {

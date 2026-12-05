@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.191.0
+
+- 八州主城共用 20 档商行信誉。药铺和铁匠铺按订单境界与实交品质结算，开放四阶特供及跨州共享限购。
+- 州城琳琅阁与拍卖厅按功法品阶校验信誉。琳琅阁可办理寻访和指名订购，回下单州城领书。
+- 宗门按月分批采买，交货增加交情并向命簿注入宗门物资。琳琅阁开设分级货架和客卿传法，宗门贡献按宗门记账。
+
 ## 0.190.0
 
 - 州城药铺按境界发布药材和丹药订单。铁匠铺轮换收购武器器型、护甲部位、指定成品与整套护甲。订单挂牌即计时，交货按实物品质结算，店内购丹限额跨品质和州城累计。

@@ -10,6 +10,8 @@ import com.example.yuanxian.item.TechniqueManualItem;
 import com.example.yuanxian.npc.NpcDialogueText;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
+import com.example.yuanxian.sim.commerce.SupplyRules;
+import com.example.yuanxian.sim.commerce.ProductionOrderRules;
 import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -64,7 +66,7 @@ final class TianhengMarkets {
         var result = new ArrayList<Goods>();
         String ceiling = rules().regions().get(region);
         if (ceiling == null) return result;
-        var manuals = catalogue(registry);
+        var manuals = catalogue(registry).stream().filter(m -> !legacy(m.id())).toList();
         var starter = commerce.offer("buy_starter_manual_innkeeper");
         if (starter != null) ModCultivationRegistries.technique(registry, BREATHING).ifPresent(definition ->
                 result.add(new Goods(BREATHING.toString(), NpcDialogueText.of(Component.translatable(definition.translationKey())),
@@ -103,6 +105,8 @@ final class TianhengMarkets {
         var goods = stock(player.registryAccess(), region, day, sim.commerceRules()).stream()
                 .filter(candidate -> candidate.id().equals(row.id()) && candidate.price() == row.cost()).findFirst().orElse(null);
         if (goods == null) return "stale";
+        if (sim.townSupplyTier(player.getUUID().toString()) < required(player.registryAccess(), region, goods))
+            return "supply_locked";
         var plan = EconomyInventory.tianhengPayment(player, goods.price(), goods.stack());
         return plan.ready() ? plan.commit() ? "purchased" : "stale" : plan.result();
     }
@@ -154,7 +158,7 @@ final class TianhengMarkets {
     }
 
     private static boolean auctionableIn(Manual manual, ResourceLocation realm) {
-        return manual.realm().equals(realm) && ArtDefinition.find(manual.id()).flatMap(ArtDefinition::realmTimeline)
+        return manual.realm().equals(realm) && !legacy(manual.id()) && ArtDefinition.find(manual.id()).flatMap(ArtDefinition::realmTimeline)
                 .filter(spec -> spec.realm() == 4).isEmpty();
     }
 
@@ -184,12 +188,38 @@ final class TianhengMarkets {
         return List.copyOf(selected);
     }
 
-    private static int price(Manual manual, Band band) {
+    static boolean legacy(ResourceLocation id) { return SupplyRules.get().bookCommissions().legacyIds().contains(id.toString()); }
+
+    static int manualRealm(Manual manual) { return SupplyRules.REALMS.indexOf(manual.realm().getPath()); }
+
+    static boolean finalArt(ResourceLocation id) {
+        return ArtDefinition.find(id).flatMap(ArtDefinition::realmTimeline).filter(spec -> spec.realm() == 4).isPresent();
+    }
+
+    static int required(RegistryAccess registry, String region, Goods goods) {
+        if (goods.kind().equals("manual")) {
+            if (goods.id().equals(BREATHING.toString())) return 0;
+            return ModCultivationRegistries.technique(registry, ResourceLocation.parse(goods.id()))
+                    .map(def -> SupplyRules.tierOf(SupplyRules.REALMS.indexOf(
+                            def.requirements().minimumRealm().orElseThrow().getPath()), def.grade())).orElse(20);
+        }
+        int realm = ProductionOrderRules.realm(region);
+        if (realm < 0) return 20;
+        int local = java.util.stream.Stream.of("herbalist", "smith").flatMap(role -> SupplyRules.get().townOffers(region, role, 0).stream())
+                .filter(offer -> offer.goods().item().equals(goods.id())).mapToInt(SupplyRules.Offer::tier).min().orElse(-1);
+        if (local >= 0) return local;
+        var variant = com.example.yuanxian.drops.BeastMaterialRules.bundled().find(goods.id());
+        if (variant.isPresent()) return SupplyRules.tierOf(realm, goods.id().endsWith("_rare") ? 3 : 2);
+        if (goods.id().startsWith("yuanxian:formula_")) return SupplyRules.tierOf(realm, 1);
+        return 0;
+    }
+
+    static int price(Manual manual, Band band) {
         return manual.definition().effects().flatMap(TechniqueEffects::core).map(TechniqueEffects.Core::manualPrice)
                 .filter(price -> price > 0).orElse(band.fallback() * (manual.definition().grade() > band.shopGrade() ? 2 : 1));
     }
 
-    private static Goods goods(RegistryAccess registry, Manual manual, int price, boolean showSchool) {
+    static Goods goods(RegistryAccess registry, Manual manual, int price, boolean showSchool) {
         var stack = TechniqueManualItem.manualFor(registry, manual.id());
         var realm = registry.registryOrThrow(ModCultivationRegistries.REALMS).get(manual.realm());
         var type = switch (manual.definition().category()) {
@@ -211,12 +241,12 @@ final class TianhengMarkets {
         return new Goods(id, NpcDialogueText.of(stack.getHoverName()), kind.equals("herb") ? "药材或丹方" : "炼器材料", kind, stack, price);
     }
 
-    private static int realmOrder(RegistryAccess registry, ResourceLocation id) {
+    static int realmOrder(RegistryAccess registry, ResourceLocation id) {
         var realm = registry.registryOrThrow(ModCultivationRegistries.REALMS).get(id);
         return realm == null ? Integer.MAX_VALUE : realm.sortOrder();
     }
 
-    private static List<Manual> catalogue(RegistryAccess registry) {
+    static List<Manual> catalogue(RegistryAccess registry) {
         var manuals = new ArrayList<Manual>();
         var exclusive = registry.registryOrThrow(ModCultivationRegistries.HERITAGES).stream()
                 .filter(heritage -> heritage.exclusive()).flatMap(heritage -> heritage.techniques().stream())

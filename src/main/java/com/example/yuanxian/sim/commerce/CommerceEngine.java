@@ -214,7 +214,7 @@ public final class CommerceEngine {
         for (int i = 0; i < count; i++) active.add(day + book.terms(pill).retailDays());
         ctx.state.commerce.pillPurchases.put(key, new ProductionOrders.Purchase(active));
     }
-    static boolean hostile(SimContext ctx,int person,String player) {
+    public static boolean hostile(SimContext ctx,int person,String player) {
         var p=ctx.state.persons.get(person);
         var personal=ctx.state.combat.grievances.get(person);
         var sect=p==null?null:ctx.state.combat.sectGrievances.get(p.sectId);

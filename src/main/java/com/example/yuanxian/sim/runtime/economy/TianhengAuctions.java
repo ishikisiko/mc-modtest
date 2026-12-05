@@ -2,6 +2,8 @@ package com.example.yuanxian.sim.runtime.economy;
 
 import com.example.yuanxian.cultivation.time.CultivationServerConfig;
 import com.example.yuanxian.sim.WorldSim;
+import com.example.yuanxian.sim.commerce.SupplyRules;
+import com.example.yuanxian.sim.commerce.ProductionOrderRules;
 import com.example.yuanxian.sim.life.LifeResidentView;
 import com.example.yuanxian.sim.life.LifeSite;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
@@ -25,6 +27,7 @@ public final class TianhengAuctions {
     public static final String OPEN = "start", CLAIM = "claim", REGULAR = "regular", THEME = "theme", ACTIVE = "active";
     public static final String SCHOOL_PREFIX = "school/", LOT_PREFIX = "lot/";
     public static final int IDLE = 0, PREVIEW = 1, LIVE = 2, SOLD = 3, PASSED = 4, STARTABLE = 5, CLAIMABLE = 6;
+    public static final int LOCKED = 12;
     public static final int QUEUED = 7, PICK_THEME = 9, RESUME_THEME = 10, THEME_ELSEWHERE = 11;
     public static final int YOU = 1, OTHER_PLAYER = 2, NPC = 3, FORMER_NPC = 5;
     static final long DEFAULT_VIEW = 0, REGULAR_VIEW = -1;
@@ -49,9 +52,10 @@ public final class TianhengAuctions {
             run = regular(player, data, siteId);
         }
         var rows = new ArrayList<EconomyMenu.Row>();
+        String region = WorldSimRuntime.sim().orElseThrow().lifeSite(siteId).orElseThrow().regionId();
         for (int i = 0; i < run.lots.size(); i++) {
             var row = run.lots.get(i).goods.row();
-            rows.add(new EconomyMenu.Row(LOT_PREFIX + i, row.name(), row.item(), row.count(), 0, row.cost(), row.detail()));
+            rows.add(new EconomyMenu.Row(LOT_PREFIX + i, row.name(), row.item(), row.count(), 0, row.cost(), row.detail(), TianhengMarkets.required(player.registryAccess(), region, run.lots.get(i).goods)));
         }
         String name = run.school == null ? "普通场" : TianhengMarkets.schoolName(player.registryAccess(), run.school) + "专场";
         rows.add(action(OPEN, name, ""));
@@ -63,7 +67,6 @@ public final class TianhengAuctions {
                         .map(LifeSite::name).orElse(reserved.site) + "。";
         rows.add(action(THEME, "流派专场", reservation));
         rows.add(action(ACTIVE, "正在拍卖", ""));
-        String region = WorldSimRuntime.sim().orElseThrow().lifeSite(siteId).orElseThrow().regionId();
         for (var school : TianhengMarkets.schools(player.registryAccess(), region)) {
             if (rows.size() == EconomyMenu.MAX_ROWS) break;
             rows.add(action(SCHOOL_PREFIX + school, TianhengMarkets.schoolName(player.registryAccess(), school), ""));
@@ -107,6 +110,7 @@ public final class TianhengAuctions {
         if (index >= 0) return bid(player, data, run, index, intent.quote());
         if (intent.quote() != 0) return "stale";
         if (action.startsWith(SCHOOL_PREFIX)) {
+            if (!canTheme(player, site)) return "supply_locked";
             var previous = data.theme(player.getUUID());
             if (themeUsed(previous, month(player))) return "theme_used";
             var school = ResourceLocation.tryParse(action.substring(SCHOOL_PREFIX.length()));
@@ -142,7 +146,7 @@ public final class TianhengAuctions {
     }
 
     private static boolean canStart(ServerPlayer player, TianhengAuctionData data, Run run) {
-        if (run == null || run.active >= 0 || run.firstUnsettled() < 0 || data.running(run.site) != null) return false;
+        if (run == null || run.owner != null && !canTheme(player, run.site) || run.active >= 0 || run.firstUnsettled() < 0 || data.running(run.site) != null) return false;
         return run.owner == null ? run.day == EconomyRuntime.day(player)
                 : run.owner.equals(player.getUUID()) && run.month == month(player);
     }
@@ -150,6 +154,7 @@ public final class TianhengAuctions {
     private static String start(ServerPlayer player, TianhengAuctionData data, Run run, int index, boolean continuous) {
         if (run != null && data.running(run.site) != null) return "auction_in_progress";
         if (!canStart(player, data, run) || index < 0 || index >= run.lots.size() || run.lots.get(index).settled) return "stale";
+        if (!continuous && !canBid(player, run, run.lots.get(index))) return "supply_locked";
         var sim = WorldSimRuntime.sim().orElseThrow();
         var bidders = invite(sim, player.registryAccess(), run, run.lots.get(index));
         long opensAt = player.serverLevel().getGameTime() + TianhengMarkets.rules().previewTicks();
@@ -185,6 +190,7 @@ public final class TianhengAuctions {
         long now = player.serverLevel().getGameTime();
         if (!live(run, index, now)) return "stale";
         var lot = run.lots.get(index);
+        if (!canBid(player, run, lot)) return "supply_locked";
         int cost = next(lot);
         if (price != cost || cost <= 0 || player.getUUID().equals(lot.player)) return "stale";
         var payment = EconomyInventory.tianhengPayment(player, cost, ItemStack.EMPTY);
@@ -212,7 +218,9 @@ public final class TianhengAuctions {
                 }
                 case OPEN -> { return Quote.status(startable ? STARTABLE : IDLE); }
                 case REGULAR -> { return Quote.status(regularState); }
-                case THEME -> { return Quote.status(themeState); }
+                case THEME -> {
+                    return themeState == LOCKED ? new Quote(LOCKED, 0, themeTier(player, site), 0, 0) : Quote.status(themeState);
+                }
                 case ACTIVE -> { return Quote.status(activeState); }
                 default -> { }
             }
@@ -236,10 +244,25 @@ public final class TianhengAuctions {
         var running = data.running(site);
         long day = EconomyRuntime.day(player);
         int regularState = run == null || run.owner != null || run.day < day && run.active < 0 ? STARTABLE : IDLE;
-        int themeState = !themeUsed(reserved, month(player)) ? PICK_THEME
+        int themeState = !themeUsed(reserved, month(player)) ? canTheme(player, site) ? PICK_THEME : LOCKED
                 : reserved == run ? IDLE : reserved.site.equals(site) ? RESUME_THEME : THEME_ELSEWHERE;
         return new View(player, data, site, run, canStart(player, data, run), regularState, themeState,
                 running != null && running != run ? STARTABLE : IDLE, player.serverLevel().getGameTime());
+    }
+
+    private static int themeTier(ServerPlayer player, String site) {
+        String region = WorldSimRuntime.sim().orElseThrow().lifeSite(site).orElseThrow().regionId();
+        return SupplyRules.tierOf(ProductionOrderRules.realm(region), 3);
+    }
+
+    private static boolean canTheme(ServerPlayer player, String site) {
+        return WorldSimRuntime.sim().orElseThrow().townSupplyTier(player.getUUID().toString()) >= themeTier(player, site);
+    }
+
+    private static boolean canBid(ServerPlayer player, Run run, Lot lot) {
+        var sim = WorldSimRuntime.sim().orElseThrow();
+        String region = sim.lifeSite(run.site).orElseThrow().regionId();
+        return sim.townSupplyTier(player.getUUID().toString()) >= TianhengMarkets.required(player.registryAccess(), region, lot.goods);
     }
 
     private static int leader(Run run, Lot lot, ServerPlayer player) {

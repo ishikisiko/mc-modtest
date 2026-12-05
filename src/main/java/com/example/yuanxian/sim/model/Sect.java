@@ -7,6 +7,7 @@ import java.util.TreeMap;
  * the single source of truth. The gate coordinate is fixed at founding and never recomputed.
  */
 public final class Sect {
+    public com.example.yuanxian.sim.economy.SectSupplyEngine.Procurement procurement;
     public static final String ACTIVE = "active";
     public static final String DESTROYED = "destroyed";
 

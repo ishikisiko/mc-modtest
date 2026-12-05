@@ -174,7 +174,7 @@ class WorldSimSocialTest {
         member.playerId = ALICE;
         member.playerName = "OldName";
         member.sectId = 7;
-        member.contribution = 23;
+        member.setContribution(23);
         member.joinedDay = 0;
         world.playerMembers.put(ALICE, member);
         SocialState social = SocialCodec.read(null);
@@ -184,7 +184,7 @@ class WorldSimSocialTest {
         assertFalse(SocialEngine.backfillMembers(social, world));
         assertEquals("NewName", SocialEngine.actor(social, world, ActorRef.player(ALICE)).orElseThrow().name());
         assertEquals("OldName", member.playerName);
-        assertEquals(23, member.contribution);
+        assertEquals(23, member.contribution());
         assertEquals(1, world.playerMembers.size());
     }
 

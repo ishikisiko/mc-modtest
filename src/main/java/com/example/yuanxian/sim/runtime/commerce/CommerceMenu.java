@@ -3,6 +3,8 @@ package com.example.yuanxian.sim.runtime.commerce;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
+import com.example.yuanxian.sim.commerce.SupplyRules;
+import com.example.yuanxian.sim.runtime.economy.EconomyInventory;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.sim.runtime.avatar.WorldSimAvatars;
 import java.util.*;
@@ -19,7 +21,7 @@ public final class CommerceMenu extends AbstractContainerMenu {
     public static final List<String> STATUS=List.of("ok","bought","sold","rested","off_duty","unavailable",
             "out_of_stock","cannot_buy","insufficient_funds","missing_items","inventory_full","rest_cooldown",
             "no_recovery","stale","paused","treasury_full","no_room","hostile","busy","invalid_quantity","reputation_low",
-            "purchase_limit","order_filled","order_expired","order_delivered");
+            "purchase_limit","order_filled","order_expired","order_delivered","supply_locked");
     private final Inventory inventory;
     private final NpcEntity npc;
     private final long token;
@@ -29,33 +31,45 @@ public final class CommerceMenu extends AbstractContainerMenu {
     private final int filterOffset;
     private List<Integer> reputationRequired;
     private List<ProductionOrders.Order> orders;
+    private List<SupplyRules.Offer> supply;
     private final ContainerData data;
     private int lastActionTick = Integer.MIN_VALUE;
     public CommerceMenu(int id,Inventory inventory,RegistryFriendlyByteBuf buf) {
-        this(id,inventory,null,buf.readLong(),buf.readUtf(160),buf.readVarInt(),readOffers(buf),List.of());
+        this(id,inventory,null,buf.readLong(),buf.readUtf(160),buf.readVarInt(),readOffers(buf),List.of(),List.of());
         var required = new ArrayList<Integer>();
         for(int i=0;i<offers.size();i++) { int value=buf.readVarInt();if(value<0||value>1_000_000_000)throw new IllegalArgumentException("声望门槛无效");required.add(value); }
         reputationRequired=List.copyOf(required);
         orders = readOrders(buf);
+        supply = readSupply(buf);
+    }
+    public CommerceMenu(int id, Inventory inventory, NpcEntity npc, long token, String currency, int maxQuantity,
+                        List<CommerceRules.Offer> offers, List<ProductionOrders.Order> orders) {
+        this(id, inventory, npc, token, currency, maxQuantity, offers, orders, List.of());
     }
     public CommerceMenu(int id,Inventory inventory,NpcEntity npc,long token,String currency,int maxQuantity,
-                        List<CommerceRules.Offer> offers, List<ProductionOrders.Order> orders) {
+                        List<CommerceRules.Offer> offers, List<ProductionOrders.Order> orders, List<SupplyRules.Offer> supply) {
         super(CommerceMenus.SHOP.get(),id);this.inventory=inventory;this.npc=npc;this.token=token;
         this.currency=currency;this.offers=List.copyOf(offers);
         this.orders = List.copyOf(orders);
+        this.supply = List.copyOf(supply);
         this.filterOffset=offers.stream().anyMatch(o->com.example.yuanxian.drops.BeastMaterialRules.bundled().find(o.item()).isPresent())?24:0;
         reputationRequired=offers.stream().map(o->WorldSimRuntime.sim().map(s->s.commerceReputationRequired(o.id())).orElse(0)).toList();
         if(maxQuantity<1||maxQuantity>CommerceIntentPayload.MAX_QUANTITY)throw new IllegalArgumentException("Quantity limit");
         this.maxQuantity=maxQuantity;
         if(!inventory.player.level().isClientSide()&&npc==null)throw new IllegalArgumentException("Server commerce requires a real NPC");
         if(offers.isEmpty()||offers.size()>CommerceRules.MAX_OFFERS)throw new IllegalArgumentException("Offer limit");
-        data=new SimpleContainerData(offers.size()+4+ProductionOrders.MAX_ORDERS);addDataSlots(data);
+        data=new SimpleContainerData(offers.size()+5+ProductionOrders.MAX_ORDERS+SupplyRules.MAX_TOWN_OFFERS);addDataSlots(data);
         for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,69+col*18,155+filterOffset()+row*18));
         for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,69+col*18,213+filterOffset()));
     }
     public List<CommerceRules.Offer> offers(){return offers;}
     public List<ProductionOrders.Order> orders() { return orders; }
     public int orderDays(int index) { return data.get(offers.size() + 4 + index); }
+    public List<SupplyRules.Offer> supply() { return supply; }
+    private int supplyOffset() { return offers.size() + 4 + ProductionOrders.MAX_ORDERS; }
+    public int supplyPoints() { return data.get(supplyOffset()); }
+    public int supplyTier() { return SupplyRules.townTier(supplyPoints()); }
+    public int supplyRemaining(int index) { return data.get(supplyOffset() + 1 + index); }
     public int filterOffset(){return filterOffset;}
     public int height(){return HEIGHT+filterOffset();}
     public String currency(){return currency;}
@@ -71,7 +85,7 @@ public final class CommerceMenu extends AbstractContainerMenu {
             ||player instanceof ServerPlayer server&&NpcCommerce.valid(server,npc,WorldSimRuntime.sim().orElse(null)));}
     public void act(ServerPlayer player,CommerceIntentPayload intent) {
         if(player!=inventory.player||player.containerMenu!=this||intent.menuId()!=containerId
-                ||intent.token()!=token||intent.sequence()!=sequence()||intent.offer()>=offers.size()+orders.size())return;
+                ||intent.token()!=token||intent.sequence()!=sequence()||intent.offer()>=offers.size()+orders.size()+supply.size() || intent.quantity()>maxQuantity)return;
         if(sequence()>=30_000){player.closeContainer();return;}
         // Each received intent is single-use even when it fails. Replays cannot spend or recover twice.
         data.set(0,sequence()+1);
@@ -81,6 +95,11 @@ public final class CommerceMenu extends AbstractContainerMenu {
             result("busy");broadcastChanges();return;
         }
         lastActionTick=player.tickCount;
+        if (intent.offer() >= offers.size() + orders.size()) {
+            actSupply(player, sim, intent.offer() - offers.size() - orders.size(), intent.quantity());
+            broadcastChanges();
+            return;
+        }
         if (intent.offer() >= offers.size()) {
             actOrder(player, sim, intent.offer() - offers.size(), intent.quantity() - 1);
             broadcastChanges();
@@ -114,12 +133,32 @@ public final class CommerceMenu extends AbstractContainerMenu {
         var payment = com.example.yuanxian.spiritstone.SpiritStoneSources.open(player);
         var planned = CommerceInventory.planOrder(payment.copies(), currency, order, choice, 36);
         if (!planned.ready()) { result(planned.result()); return; }
-        if (!payment.current() || !sim.deliverProductionOrder(npc.ledgerPersonId(), WorldSimAvatars.lifeEpoch(npc),
-                player.getUUID().toString(), order, planned.received())) { result("stale"); return; }
-        if (!payment.commit(planned.items())) throw new IllegalStateException("Order inventory changed inside ledger commit");
+        if (!sim.deliverProductionOrder(npc.ledgerPersonId(), WorldSimAvatars.lifeEpoch(npc),
+                player.getUUID().toString(), order, planned.received(), () -> payment.commit(planned.items()))) { result("stale"); return; }
         inventory.setChanged();
         NpcCommerce.dirty(player);
         result("order_delivered");
+    }
+    private void actSupply(ServerPlayer player, com.example.yuanxian.sim.WorldSim sim, int index, int count) {
+        var offer = supply.get(index);
+        String owner = player.getUUID().toString();
+        int tier = sim.townSupplyTier(owner);
+        if (tier < offer.tier()) { result("supply_locked"); return; }
+        if (count > supplyRemaining(index)) { result("purchase_limit"); return; }
+        var goods = offer.goods();
+        var stack = supplyStack(goods);
+        stack.setCount(count);
+        var plan = EconomyInventory.tianhengPayment(player, Math.multiplyExact(goods.price(), count), stack);
+        if (!plan.ready()) { result(plan.result().equals("missing_items") ? "insufficient_funds" : plan.result()); return; }
+        if (!sim.buyTownSupply(owner, npc.ledgerPersonId(), WorldSimAvatars.lifeEpoch(npc), index, count,
+                sim.commerceDay(), plan::commit)) { result("stale"); return; }
+        NpcCommerce.dirty(player);
+        result("bought");
+    }
+    public static ItemStack supplyStack(SupplyRules.Goods goods) {
+        var stack = new ItemStack(CommerceInventory.item(goods.item()));
+        if (goods.quality() > 0) stack.set(com.example.yuanxian.item.ModDataComponents.PILL_QUALITY.get(), goods.quality());
+        return stack;
     }
     @Override public void broadcastChanges() {
         if(inventory.player instanceof ServerPlayer player) {
@@ -144,6 +183,16 @@ public final class CommerceMenu extends AbstractContainerMenu {
                         data.set(offers.size() + 4 + i, remaining);
                     }
                 }
+                if (!supply.isEmpty()) {
+                    String owner = player.getUUID().toString();
+                    int points = sim.townSupplyPoints(owner);
+                    data.set(supplyOffset(), points);
+                    var life = sim.life(npc.ledgerPersonId()).orElseThrow();
+                    var region = sim.lifeSite(life.siteId()).orElseThrow().regionId();
+                    var live = SupplyRules.get().townOffers(region, life.role(), SupplyRules.townTier(points));
+                    for (int i = 0; i < live.size(); i++)
+                        data.set(supplyOffset() + 1 + i, sim.townSupplyRemaining(owner, live.get(i), sim.commerceDay()));
+                }
                 NpcCommerce.pause(player,npc,sim);
             } else for(int i=0;i<offers.size();i++)data.set(i+2,0);
         }
@@ -164,6 +213,19 @@ public final class CommerceMenu extends AbstractContainerMenu {
             buf.writeVarInt(o.quantity());buf.writeVarInt(o.price());buf.writeVarInt(o.pillQuality());
         }
         for(var o:offers)buf.writeVarInt(WorldSimRuntime.sim().map(s->s.commerceReputationRequired(o.id())).orElse(0));
+    }
+    public static void writeSupply(RegistryFriendlyByteBuf buf, List<SupplyRules.Offer> offers) {
+        buf.writeVarInt(offers.size());
+        var gson = new com.google.gson.Gson();
+        for (var offer : offers) buf.writeUtf(gson.toJson(offer), 512);
+    }
+    private static List<SupplyRules.Offer> readSupply(RegistryFriendlyByteBuf buf) {
+        int size = buf.readVarInt();
+        if (size < 0 || size > SupplyRules.MAX_TOWN_OFFERS) throw new IllegalArgumentException("特供货架越界");
+        var gson = new com.google.gson.Gson();
+        var offers = new ArrayList<SupplyRules.Offer>();
+        for (int i = 0; i < size; i++) offers.add(gson.fromJson(buf.readUtf(512), SupplyRules.Offer.class));
+        return List.copyOf(offers);
     }
     public static void writeOrders(RegistryFriendlyByteBuf buf, List<ProductionOrders.Order> orders) {
         buf.writeVarInt(orders.size());

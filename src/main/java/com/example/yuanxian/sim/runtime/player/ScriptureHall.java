@@ -137,6 +137,16 @@ public final class ScriptureHall {
             return;
         }
         ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID, techniqueId);
+        if (sim.earlyManual(playerId, techniqueId)) {
+            var required = ModCultivationRegistries.technique(player.registryAccess(), rl)
+                    .flatMap(def -> def.requirements().minimumRealm());
+            var realms = player.registryAccess().registryOrThrow(ModCultivationRegistries.REALMS);
+            var current = realms.get(com.example.yuanxian.cultivation.CultivationService.getProfile(player).realmId());
+            if (current == null || required.filter(id -> realms.get(id).sortOrder() > current.sortOrder()).isPresent()) {
+                player.displayClientMessage(Component.literal("提前借阅需要达到该秘籍的修炼境界。"), true);
+                return;
+            }
+        }
         ItemStack manual = TechniqueManualItem.manualFor(player.registryAccess(), rl);
         if (manual.isEmpty()) {
             refuse(player, sectId, techniqueId, ScriptureHallList.NO_MANUAL, checked.hall(), pos);
@@ -234,7 +244,7 @@ public final class ScriptureHall {
             }
             entries = ScriptureHallList.entries(borrowable, id -> def(player, id),
                     id -> sim.hasBorrowed(playerId, id), cost).stream().map(e -> new ScriptureHallPayload.Entry(
-                            e.techniqueId(), e.name(), e.grade(), e.category(), e.borrowed(), sim.manualContributionCost(e.techniqueId()))).toList();
+                            e.techniqueId(), e.name(), e.grade(), e.category(), e.borrowed(), sim.manualContributionCost(playerId, e.techniqueId()))).toList();
         }
         return new ScriptureHallPayload(pos, sect.id(),
                 ScriptureHallPayload.clip(sect.name(), ScriptureHallPayload.MAX_NAME),

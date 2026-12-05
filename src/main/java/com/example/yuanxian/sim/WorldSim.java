@@ -30,6 +30,9 @@ import com.example.yuanxian.sim.social.SocialEngine;
 import com.example.yuanxian.sim.social.SocialRelationView;
 import com.example.yuanxian.sim.model.Person;
 import com.example.yuanxian.sim.model.PlayerMember;
+import com.example.yuanxian.sim.commerce.SupplyRules;
+import com.example.yuanxian.sim.commerce.TownSupplyEngine;
+import com.example.yuanxian.sim.economy.SectSupplyEngine;
 import com.example.yuanxian.sim.model.Relation;
 import com.example.yuanxian.sim.model.Sect;
 import com.example.yuanxian.sim.model.SectRelation;
@@ -271,8 +274,152 @@ public final class WorldSim {
     }
     public boolean deliverProductionOrder(int person, long epoch, String player,
             com.example.yuanxian.sim.commerce.ProductionOrders.Order order, java.util.Map<String, Integer> received) {
-        return com.example.yuanxian.sim.commerce.ProductionOrders.commit(ctx, person, epoch, player, order, received);
+        return deliverProductionOrder(person, epoch, player, order, received, () -> true);
     }
+
+    public boolean deliverProductionOrder(int person, long epoch, String player,
+            com.example.yuanxian.sim.commerce.ProductionOrders.Order order, java.util.Map<String, Integer> received,
+            BooleanSupplier inventoryCommit) {
+        return com.example.yuanxian.sim.commerce.ProductionOrders.commit(ctx, person, epoch, player, order, received, inventoryCommit);
+    }
+    public int townSupplyPoints(String player) { return TownSupplyEngine.points(ctx, player); }
+    public int townSupplyTier(String player) { return SupplyRules.townTier(townSupplyPoints(player)); }
+
+    public int townSupplyRemaining(String player, SupplyRules.Offer offer, long day) {
+        return TownSupplyEngine.remaining(ctx.state.playerMembers.get(player), offer.goods().item(), offer, day);
+    }
+
+    public boolean buyTownSupply(String player, int person, long epoch, int index, int count, long day, BooleanSupplier commit) {
+        var resident = ctx.state.life.residents.get(person);
+        if (ctx.state.scheduler.paused() || resident == null || resident.epoch != epoch || !resident.embodied
+                || !resident.activity.equals("work") || !resident.phase.equals("working")
+                || !resident.targetId.equals(resident.workId) || ctx.state.combat.engaged.contains(person)
+                || !com.example.yuanxian.sim.life.LifeEngine.merchantDaytime(ctx)
+                || com.example.yuanxian.sim.commerce.CommerceEngine.hostile(ctx, person, player)) return false;
+        var site = ctx.state.life.sites.get(resident.siteId);
+        if (site == null || !ctx.state.commerce.markets.containsKey(resident.siteId)
+                || !"available".equals(ctx.state.life.availability.get(
+                        com.example.yuanxian.sim.life.LifeState.placeKey(resident.siteId, resident.workId)))) return false;
+        int tier = townSupplyTier(player);
+        var offers = SupplyRules.get().townOffers(site.regionId(), resident.role, tier);
+        if (index < 0 || index >= offers.size()) return false;
+        var offer = offers.get(index);
+        return tier >= offer.tier() && buySupply(player, offer.goods().item(), offer, day, count, commit);
+    }
+
+    private boolean buySupply(String player, String key, SupplyRules.Offer offer, long day, int count,
+                              BooleanSupplier commit) {
+        var member = ctx.state.playerMembers.get(player);
+        if (member == null) {
+            member = new PlayerMember();
+            member.playerId = player;
+        }
+        if (!TownSupplyEngine.purchase(member, key, offer, day, count, commit)) return false;
+        ctx.state.playerMembers.putIfAbsent(player, member);
+        return true;
+    }
+
+    public java.util.Optional<TownSupplyEngine.BookOrder> townBookOrder(String player) {
+        var member = ctx.state.playerMembers.get(player);
+        return java.util.Optional.ofNullable(member == null ? null : member.bookOrder);
+    }
+
+    public boolean supplyManualCommissioned(String player, String id) {
+        var member = ctx.state.playerMembers.get(player);
+        return member != null && member.commissionedManuals.contains(id);
+    }
+
+    public boolean placeTownBookOrder(String player, TownSupplyEngine.BookOrder order, int tier, BooleanSupplier commit) {
+        if (ctx.state.scheduler.paused() || townSupplyTier(player) < tier || townBookOrder(player).isPresent()
+                || !order.mode().equals("search") && supplyManualCommissioned(player, order.manuals().getFirst())
+                || !commit.getAsBoolean()) return false;
+        TownSupplyEngine.ensure(ctx, player).bookOrder = order;
+        return true;
+    }
+
+    public boolean settleTownBookOrder(String player, String site, TownSupplyEngine.BookOrder order,
+                                       int choice, long day, BooleanSupplier commit) {
+        var member = ctx.state.playerMembers.get(player);
+        if (ctx.state.scheduler.paused() || member == null || !order.equals(member.bookOrder) || !order.site().equals(site)
+                || choice >= order.manuals().size() || choice < -1
+                || (choice == -1 ? !order.mode().equals("search") : day < order.readyDay())
+                || !commit.getAsBoolean()) return false;
+        if (choice >= 0 && !order.mode().equals("search")) member.commissionedManuals.add(order.manuals().get(choice));
+        member.bookOrder = null;
+        return true;
+    }
+
+    public SectSupplyEngine.Account sectSupplyAccount(String player, int sect) {
+        return SectSupplyEngine.account(ctx, player, sect);
+    }
+
+    public SectSupplyEngine.Procurement sectProcurement(int sect) { return SectSupplyEngine.procurement(ctx, sect); }
+
+    public boolean deliverSectProcurement(String player, int sect, long month, int slot, java.util.Map<String, Integer> received,
+                                          BooleanSupplier commit) {
+        return SectSupplyEngine.deliver(ctx, player, sect, month, slot, received, commit);
+    }
+
+    public java.util.List<SupplyRules.Offer> sectSupplyOffers(String player, int sect) {
+        var s = ctx.sect(sect);
+        if (s == null || !s.active()) return java.util.List.of();
+        return SupplyRules.get().sectOffers(s.tierId, s.homeRegionId, sectSupplyAccount(player, sect).tier());
+    }
+
+    private static String sectSupplyKey(int sect, SupplyRules.Offer offer) {
+        return sect + ":" + offer.tier() + ":" + offer.goods().stockKey();
+    }
+
+    public int sectSupplyRemaining(String player, int sect, SupplyRules.Offer offer, long day) {
+        return TownSupplyEngine.remaining(ctx.state.playerMembers.get(player), sectSupplyKey(sect, offer), offer, day);
+    }
+
+    public boolean buySectSupply(String player, int sect, int index, long day, BooleanSupplier commit) {
+        var account = sectSupplyAccount(player, sect);
+        if (ctx.state.scheduler.paused() || account.hostile() || account.standing() < 0) return false;
+        var offers = sectSupplyOffers(player, sect);
+        if (index < 0 || index >= offers.size()) return false;
+        var offer = offers.get(index);
+        if (account.tier() < offer.tier() || account.member() && account.contribution() < offer.goods().contribution()
+                || !buySupply(player, sectSupplyKey(sect, offer), offer, day, 1, commit)) return false;
+        if (account.member()) ctx.state.playerMembers.get(player).setContribution(account.contribution() - offer.goods().contribution());
+        return true;
+    }
+
+    public java.util.Optional<SupplyRules.Offer> sectBarter(String player, int sect) {
+        var target = ctx.sect(sect);
+        if (target == null || !target.active() || !target.tierId.equals("main")) return java.util.Optional.empty();
+        var barter = SupplyRules.get().sectBarter();
+        int multiplier = sectSupplyAccount(player, sect).tier() >= barter.tier() ? 2 : 1;
+        return java.util.Optional.of(new SupplyRules.Offer(barter.tier(), barter.goods(), barter.goods().limit() * multiplier));
+    }
+
+    public boolean tradeSectBarter(String player, int sect, long day, BooleanSupplier commit) {
+        var account = sectSupplyAccount(player, sect);
+        var offer = sectBarter(player, sect).orElse(null);
+        return !ctx.state.scheduler.paused() && !account.hostile() && account.standing() >= 0 && offer != null
+                && account.tier() >= offer.tier() && buySupply(player, sectSupplyKey(sect, offer), offer, day, 1, commit);
+    }
+
+    public java.util.List<SectSupplyEngine.Guest> sectGuestManuals(int sect) {
+        return SectSupplyEngine.manuals(ctx, sect);
+    }
+
+    public boolean guestManualClaimed(String player, String id) {
+        var member = ctx.state.playerMembers.get(player);
+        return member != null && member.guestManuals.contains(id);
+    }
+
+    public boolean claimGuestManual(String player, int sect, SectSupplyEngine.Guest guest,
+                                    SectSupplyEngine.Qualifications qualifications, BooleanSupplier commit) {
+        var account = sectSupplyAccount(player, sect);
+        if (ctx.state.scheduler.paused() || account.hostile() || account.member() || account.standing() < guest.standing()
+                || account.tier() < guest.tier() || guestManualClaimed(player, guest.technique())
+                || !sectGuestManuals(sect).contains(guest) || !qualifications.qualifies(guest) || !commit.getAsBoolean()) return false;
+        TownSupplyEngine.ensure(ctx, player).guestManuals.add(guest.technique());
+        return true;
+    }
+
     public java.util.List<Integer> staffCommerce(String site) { return com.example.yuanxian.sim.commerce.CommerceEngine.staff(ctx, site); }
     public java.util.Optional<com.example.yuanxian.sim.commerce.CommerceView> commerce(String site) { return com.example.yuanxian.sim.commerce.CommerceEngine.view(ctx, site); }
     public com.example.yuanxian.sim.commerce.CommerceEngine.Quote quoteCommerce(int person,long epoch,String offer,String player) {
@@ -940,6 +1087,14 @@ public final class WorldSim {
         return PlayerAffairs.borrow(ctx, playerId, playerName, techniqueId);
     }
 
+    public int manualContributionCost(String player, String techniqueId) {
+        return PlayerAffairs.manualCost(ctx, player, techniqueId);
+    }
+
+    public boolean earlyManual(String player, String techniqueId) {
+        return PlayerAffairs.earlyManuals(ctx, player).contains(techniqueId);
+    }
+
     public int manualContributionCost(String techniqueId) { return com.example.yuanxian.sim.economy.PlayerEconomy.manualCost(ctx, techniqueId); }
     public boolean exchangeManual(String player, String name, String technique, BooleanSupplier inventoryCommit) {
         return PlayerAffairs.borrow(ctx, player, name, technique, inventoryCommit) != null;
@@ -951,9 +1106,6 @@ public final class WorldSim {
     }
     public int commerceReputationRequired(String offer) {
         var row = ctx.data.commerceRules().offer(offer); return row == null ? 0 : ctx.data.playerEconomy().reputationFor(row);
-    }
-    public boolean buyLinlang(String player, int sect, String offer, BooleanSupplier inventoryCommit) {
-        return com.example.yuanxian.sim.economy.PlayerEconomy.purchase(ctx, player, sect, offer, inventoryCommit);
     }
     public com.example.yuanxian.sim.economy.TaskReward sectTaskReward(String player) { return com.example.yuanxian.sim.economy.PlayerEconomy.openSectReward(ctx, player); }
     public com.example.yuanxian.sim.economy.TaskReward sectTaskOfferReward(String player) {
@@ -1069,7 +1221,7 @@ public final class WorldSim {
 
     private PlayerMemberView playerMemberView(PlayerMember m) {
         return new PlayerMemberView(m.playerId, m.playerName, m.sectId, m.sectId < 0 ? "" : ctx.sectName(m.sectId),
-                m.rank, m.joinedDay, m.masterId, m.masterId < 0 ? "" : ctx.nameOf(m.masterId), m.contribution,
+                m.rank, m.joinedDay, m.masterId, m.masterId < 0 ? "" : ctx.nameOf(m.masterId), m.contribution(),
                 m.borrowed, m.standings, m.leftSectId, m.leftDay, m.realmId, m.stageIndex, m.awakened,
                 m.rootPeak, m.taskId, m.taskProgress, m.taskTargetSectId, m.taskYear);
     }
@@ -1088,7 +1240,10 @@ public final class WorldSim {
     public boolean validTournamentFixture(Fixture fixture) { return SectTournaments.eligibleFixture(ctx, fixture); }
     public boolean recordTournamentResult(Ticket ticket, Outcome outcome) { return SectTournaments.record(ctx, ticket, outcome); }
     public boolean simulateTournamentFixture(Fixture fixture) { return SectTournaments.simulate(ctx, fixture); }
-    public boolean settleSectMonth(long month) { return com.example.yuanxian.sim.engine.SectBenefits.observeMonth(ctx, month); }
+    public boolean settleSectMonth(long month) {
+        boolean changed = com.example.yuanxian.sim.engine.SectBenefits.observeMonth(ctx, month);
+        return SectSupplyEngine.refresh(ctx) || changed;
+    }
     public java.util.Map<String, java.math.BigInteger> pendingStipend(String playerId) {
         return com.example.yuanxian.sim.engine.SectBenefits.pending(ctx, playerId);
     }

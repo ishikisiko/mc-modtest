@@ -11,7 +11,7 @@ public record CommerceIntentPayload(int menuId,long token,int sequence,int offer
     // Wire safety bound; the server further limits quantity by authored stock_limit.
     public static final int MAX_QUANTITY=20_000;
     public static final int MAX_SELECTIONS = com.example.yuanxian.sim.commerce.CommerceRules.MAX_OFFERS
-            + com.example.yuanxian.sim.commerce.ProductionOrders.MAX_ORDERS;
+            + com.example.yuanxian.sim.commerce.ProductionOrders.MAX_ORDERS + com.example.yuanxian.sim.commerce.SupplyRules.MAX_TOWN_OFFERS;
     public static final Type<CommerceIntentPayload> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("yuanxian","commerce_intent"));
     public static final StreamCodec<RegistryFriendlyByteBuf,CommerceIntentPayload> STREAM_CODEC=StreamCodec.composite(
             ByteBufCodecs.VAR_INT,CommerceIntentPayload::menuId,ByteBufCodecs.VAR_LONG,CommerceIntentPayload::token,

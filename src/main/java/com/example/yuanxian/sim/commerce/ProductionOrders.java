@@ -69,7 +69,7 @@ public final class ProductionOrders {
             var market = entry.getValue();
             for (int slot = 0; slot < MAX_ORDERS; slot++) {
                 var old = market.orders.get(slot);
-                long renew = old == null ? 0 : slot < 6 && old.filled() ? market.pillRefillDays.getOrDefault(slot, old.expires()) : old.expires();
+                long renew = old == null ? 0 : old.filled() ? market.pillRefillDays.getOrDefault(slot, old.expires()) : old.expires();
                 if (renew > day || slot == 1 && realm == 0 || slot == 5 && realm < 2) continue;
                 int round = old == null ? 1 : old.round() + 1;
                 var order = select(rules, market, ctx.state.seed ^ entry.getKey().hashCode(), day, realm, slot, round);
@@ -154,7 +154,7 @@ public final class ProductionOrders {
     private static Good good(ProductionOrderRules book, String item) { return new Good(item, book.prices(item)); }
 
     public static boolean commit(SimContext ctx, int person, long epoch, String player, Order order,
-                                 Map<String, Integer> received) {
+                                 Map<String, Integer> received, java.util.function.BooleanSupplier inventoryCommit) {
         var resident = ctx.state.life.residents.get(person);
         if (resident == null || !resident.role.equals(order.role()) || resident.epoch != epoch || !resident.embodied
                 || ctx.state.scheduler.paused() || !com.example.yuanxian.sim.life.LifeEngine.merchantDaytime(ctx)
@@ -167,8 +167,15 @@ public final class ProductionOrders {
                 || !"available".equals(ctx.state.life.availability.get(
                         com.example.yuanxian.sim.life.LifeState.placeKey(resident.siteId, resident.workId)))
                 || !validDelivery(order, received)) return false;
+        int points = TownSupplyEngine.score(TownSupplyEngine.points(ctx, player), order, received);
+        String kind = TownSupplyEngine.orderKind(order);
+        int refill = order.slot() < 6 ? 1 : SupplyRules.get().townOrderPoints().refill()
+                .get(kind.equals("special") || kind.equals("set") ? 1 : 0);
+        if (!inventoryCommit.getAsBoolean()) return false;
+        var member = TownSupplyEngine.ensure(ctx, player);
+        member.townSupplyRep = points;
         market.orders.put(order.slot(), order.deliver());
-        if (order.slot() < 6) market.pillRefillDays.put(order.slot(), day(ctx) + 1);
+        market.pillRefillDays.put(order.slot(), day(ctx) + refill);
         received.forEach((item, count) -> market.orderIntake.merge(item, BigInteger.valueOf(count), BigInteger::add));
         market.revision++;
         market.transactions++;
@@ -179,6 +186,8 @@ public final class ProductionOrders {
         var counts = new TreeMap<String, Integer>();
         for (var entry : received.entrySet()) {
             if (entry.getValue() <= 0 || entry.getValue() > order.quantity()) return false;
+            if (!entry.getKey().matches("[a-z0-9_.-]+:[a-z0-9_./-]+(#[1-4])?")) return false;
+            if (order.kind().equals("material") && CommerceRules.stockQuality(entry.getKey()) != 1) return false;
             counts.merge(CommerceRules.stockItem(entry.getKey()), entry.getValue(), Integer::sum);
         }
         return order.choices().stream().anyMatch(choice -> choice.size() == counts.size()

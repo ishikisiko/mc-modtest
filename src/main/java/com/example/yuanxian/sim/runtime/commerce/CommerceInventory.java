@@ -99,7 +99,7 @@ public final class CommerceInventory {
 
     private static OrderPlan failedOrder(String result) { return new OrderPlan(result, List.of(), Map.of(), 0); }
 
-    private static int orderGrade(ItemStack stack, String kind) {
+    public static int orderGrade(ItemStack stack, String kind) {
         return switch (kind) {
             case "material" -> 1;
             case "pill" -> stack.getOrDefault(ModDataComponents.PILL_QUALITY.get(), 1);

@@ -78,6 +78,12 @@ public final class EconomyRuntime {
         open(player, pos, TianhengAuctions.DEFAULT_VIEW);
     }
     static void open(ServerPlayer player, BlockPos pos, long auctionView) {
+        open(player, pos, auctionView, "");
+    }
+    static void openSupply(ServerPlayer player, BlockPos pos, String view) {
+        open(player, pos, TianhengAuctions.DEFAULT_VIEW, view);
+    }
+    private static void open(ServerPlayer player, BlockPos pos, long auctionView, String view) {
         if (!player.serverLevel().isLoaded(pos)) return;
         if (player.serverLevel().getBlockState(pos).is(ModBlocks.JIANGHU_BOARD.get())) SettlementNoticeBoard.bindAt(player, pos);
         var context = resolve(player, pos).orElse(null);
@@ -88,15 +94,12 @@ public final class EconomyRuntime {
         var rows = new ArrayList<EconomyMenu.Row>();
         final long today = day;
         List<String> bidders = List.of();
+        String marketView;
         if (context.sect() == TOWN_STORE) {
-            var site = sim.lifeSite(context.site()).orElseThrow();
-            TianhengMarkets.stock(player.registryAccess(), site.regionId(), day, sim.commerceRules())
-                    .forEach(goods -> rows.add(goods.row()));
-            if (rows.isEmpty()) {
-                player.displayClientMessage(Component.literal("琳琅阁今日没有可售秘籍。"), true);
-                return;
-            }
+            marketView = view.isEmpty() ? "store" : view;
+            rows.addAll(SupplyCounters.townRows(player, sim, context.site(), marketView, day));
         } else if (context.sect() == AUCTION) {
+            marketView = "";
             try {
                 var opening = TianhengAuctions.opening(player, context.site(), auctionView);
                 rows.addAll(opening.rows());
@@ -107,10 +110,14 @@ public final class EconomyRuntime {
                 return;
             }
         } else if (context.linlang()) {
-            if (sim.playerMember(owner).filter(m -> m.sectId() == context.sect()).isEmpty()) { player.displayClientMessage(Component.literal("琳琅阁只向本宗弟子开放。"), true); return; }
-            for (var offer : sim.playerEconomyRules().linlang()) rows.add(new EconomyMenu.Row(offer.id(), offer.name(), offer.item(), offer.quantity(), offer.pillQuality(), offer.cost(),
-                    "需" + switch (offer.rank()) { case "outer" -> "外门"; case "inner" -> "内门"; default -> "长老"; } + "身份；花费宗门贡献 " + offer.cost() + "。"));
+            marketView = view.isEmpty() ? SupplyCounters.PROCURE : view;
+            if (sim.sectSupplyAccount(owner, context.sect()).hostile()) {
+                player.displayClientMessage(Component.literal("该宗门当前拒绝与你交易。"), true);
+                return;
+            }
+            rows.addAll(SupplyCounters.sectRows(player, sim, context.sect(), marketView, day));
         } else {
+            marketView = "";
             var active = sim.townTask(owner);
             if (active.isPresent() && !active.get().siteId().equals(context.site())) {
                 player.displayClientMessage(Component.literal("你还有其他城镇的事务，请先回" + sim.lifeSite(active.get().siteId()).map(s -> s.name()).orElse(active.get().siteId()) + "江湖榜交付。远征可另行办理。"), false);
@@ -133,8 +140,8 @@ public final class EconomyRuntime {
         long token = UUID.randomUUID().getLeastSignificantBits();
         long openingId = day;
         List<String> openingBidders = bidders;
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EconomyMenu(id, inventory, pos, context.linlang(), context.site(), context.sect(), openingId, token, rows, openingBidders), Component.literal(context.title())),
-                buf -> EconomyMenu.writeOpening(buf, pos, context.linlang(), context.site(), context.sect(), openingId, token, rows, openingBidders));
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EconomyMenu(id, inventory, pos, context.linlang(), context.site(), context.sect(), openingId, token, rows, openingBidders, marketView), Component.literal(context.title())),
+                buf -> EconomyMenu.writeOpening(buf, pos, context.linlang(), context.site(), context.sect(), openingId, token, rows, openingBidders, marketView));
     }
     private static void death(LivingDeathEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)

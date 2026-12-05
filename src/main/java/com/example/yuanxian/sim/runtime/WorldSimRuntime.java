@@ -101,6 +101,14 @@ public final class WorldSimRuntime {
             return;
         }
         try {
+            var supply = com.example.yuanxian.sim.commerce.SupplyRules.get();
+            for (var goods : supply.allGoods())
+                com.example.yuanxian.sim.runtime.commerce.CommerceInventory.item(goods.item());
+            com.example.yuanxian.sim.runtime.commerce.CommerceInventory.item(supply.sectBarter().item());
+            for (var materials : supply.sectMaterialPrices())
+                materials.keySet().forEach(com.example.yuanxian.sim.runtime.commerce.CommerceInventory::item);
+            supply.tribute().values().forEach(template ->
+                    com.example.yuanxian.sim.runtime.commerce.CommerceInventory.item(template.getFirst()));
             SimData.ResourceOpener input=opener(server.getResourceManager());
             var planned=com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.generator(overworld);
             if(planned.isPresent()&&planned.get().rules().capitals!=null)

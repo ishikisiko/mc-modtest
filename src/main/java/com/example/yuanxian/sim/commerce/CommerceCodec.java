@@ -71,7 +71,7 @@ public final class CommerceCodec {
                     }
                     o.getAsJsonObject("pill_refill_days").entrySet().forEach(refill -> {
                         int slot = Integer.parseInt(refill.getKey());
-                        if (slot < 0 || slot > 5 || !m.orders.containsKey(slot)) throw new IllegalArgumentException("refill slot");
+                        if (slot < 0 || slot >= ProductionOrders.MAX_ORDERS || !m.orders.containsKey(slot)) throw new IllegalArgumentException("refill slot");
                         m.pillRefillDays.put(slot, number(refill.getValue(), 0, Long.MAX_VALUE));
                     });
                     o.getAsJsonObject("order_intake").entrySet().forEach(receipt -> {

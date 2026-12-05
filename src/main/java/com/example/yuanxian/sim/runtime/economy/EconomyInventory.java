@@ -37,7 +37,7 @@ public final class EconomyInventory {
         var access = SpiritStoneSources.open(player); var copies = access.copies();
         return new Prepared(access, copies, insert(copies, stack, count, false) ? "ok" : "inventory_full");
     }
-    static Prepared tianhengPayment(ServerPlayer player, int cost, ItemStack goods) {
+    public static Prepared tianhengPayment(ServerPlayer player, int cost, ItemStack goods) {
         var access = SpiritStoneSources.open(player);
         var copies = access.copies();
         String result = collectStones(copies, cost);
@@ -54,8 +54,8 @@ public final class EconomyInventory {
         return new Prepared(access, copies, ready ? "ok" : "inventory_full");
     }
 
-    private static String collectStones(List<ItemStack> copies, int cost) {
-        if (cost <= 0) throw new IllegalArgumentException("invalid_offer");
+    static String collectStones(List<ItemStack> copies, int cost) {
+        if (cost < 0) throw new IllegalArgumentException("invalid_offer");
         var remaining = BigInteger.valueOf(cost);
         var tiers = SpiritStoneDenominations.get().tiers();
         for (var tier : tiers.reversed()) {
@@ -77,7 +77,7 @@ public final class EconomyInventory {
         return "missing_items";
     }
 
-    private static boolean returnStones(List<ItemStack> copies, BigInteger value) {
+    static boolean returnStones(List<ItemStack> copies, BigInteger value) {
         var denominations = SpiritStoneDenominations.get();
         for (var change : denominations.decompose(value).entrySet()) {
             var money = new ItemStack(CommerceInventory.item(denominations.tier(change.getKey()).item().toString()));

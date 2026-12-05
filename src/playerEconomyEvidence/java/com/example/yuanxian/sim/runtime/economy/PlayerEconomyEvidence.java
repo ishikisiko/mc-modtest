@@ -1,5 +1,7 @@
 package com.example.yuanxian.sim.runtime.economy;
 
+import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
+
 import com.example.yuanxian.block.*;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.sect.*;
@@ -52,7 +54,7 @@ public final class PlayerEconomyEvidence {
     private static EconomyIntentPayload firstIntent;
     private static com.example.yuanxian.sim.economy.TownAssignment firstTask;
     private static com.example.yuanxian.sim.economy.TaskReward questReward;
-    private static int beforeContribution, beforeRep, beforePills;
+    private static int beforeContribution, beforeRep;
     private static BigInteger beforeLow;
     private static WorldSim sim() { return WorldSimRuntime.sim().orElseThrow(); }
     private static String id() { return OWNER.toString(); }
@@ -198,15 +200,43 @@ public final class PlayerEconomyEvidence {
         method.invoke(null,owner,sect);check("sect_task_replay_pays_once_"+questCount,low(owner).equals(expected),low(owner));
         questCount++;
         int manualBudget=sim().borrowable(id()).stream().mapToInt(sim()::manualContributionCost).filter(c->c>0).min().orElseThrow();
-        int required=Math.addExact(manualBudget,sim().playerEconomyRules().offer("huiling").cost());
+        int shelfBudget = sim().sectSupplyOffers(id(), sect).stream().filter(o -> o.tier() == 1)
+                .mapToInt(o -> o.goods().contribution()).min().orElseThrow();
+        int required = Math.addExact(manualBudget, shelfBudget);
         check("task_budget_is_bounded_"+questCount,questCount<=32,required);
         stage=questCount<2||sim().playerMember(id()).orElseThrow().contribution()<required?4:6;nextTick=server.getTickCount()+6;
     }
     private static void exchangeGoods(MinecraftServer server) {
-        visit(owner,counterReader);var menu=open(owner,counter);beforeContribution=sim().playerMember(id()).orElseThrow().contribution();beforePills=pills(owner);
-        var intent=new EconomyIntentPayload(menu.containerId,menu.token,menu.sequence(),row(menu,"huiling"));menu.act(owner,intent);
-        check("linlang_spends_contribution_and_gives_real_item",sim().playerMember(id()).orElseThrow().contribution()==beforeContribution-4&&pills(owner)==beforePills+1,menu.status());
-        menu.act(owner,intent);check("linlang_nonce_prevents_duplicate_purchase",sim().playerMember(id()).orElseThrow().contribution()==beforeContribution-4&&pills(owner)==beforePills+1,pills(owner));
+        WorldSimRuntime.setPaused(false);
+        sim().settleSectMonth(Math.max(0, EconomyRuntime.day(owner)
+                / com.example.yuanxian.cultivation.time.CultivationServerConfig.scale().daysPerMonth()));
+        visit(owner, counterReader);
+        var menu = open(owner, counter);
+        var procurement = sim().sectProcurement(sect);
+        var order = procurement.orders().get(1);
+        owner.getInventory().add(new ItemStack(CommerceInventory.item(order.item()), order.personal()));
+        int saleRow = row(menu, "proc/" + procurement.month() + "/1");
+        menu.act(owner, new EconomyIntentPayload(menu.containerId, menu.token, menu.sequence(), saleRow, order.personal()));
+        check("actual_procurement_progress", sim().sectProcurement(sect).orders().get(1).filled() == order.personal(),
+                sim().sectProcurement(sect).orders());
+        check("procurement_unlocks_shelf", sim().sectSupplyAccount(id(), sect).tier() >= 1, sim().sectSupplyAccount(id(), sect));
+        var offers = sim().sectSupplyOffers(id(), sect);
+        int index = java.util.stream.IntStream.range(0, offers.size()).filter(i -> offers.get(i).tier() == 1)
+                .boxed().min(Comparator.comparingInt(i -> offers.get(i).goods().contribution())).orElseThrow();
+        EconomyRuntime.openSupply(owner, counter, "shelf/" + index / 3);
+        menu = (EconomyMenu) owner.containerMenu;
+        beforeContribution = sim().playerMember(id()).orElseThrow().contribution();
+        var good = offers.get(index).goods();
+        var item = CommerceInventory.item(good.item());
+        int beforeGoods = count(owner, item);
+        var intent = new EconomyIntentPayload(menu.containerId, menu.token, menu.sequence(), row(menu, "shelf/" + index));
+        menu.act(owner, intent);
+        check("linlang_spends_contribution_and_gives_real_item", sim().playerMember(id()).orElseThrow().contribution()
+                == beforeContribution - good.contribution() && count(owner, item) == beforeGoods + 1, menu.status());
+        menu.act(owner, intent);
+        check("linlang_nonce_prevents_duplicate_purchase", sim().playerMember(id()).orElseThrow().contribution()
+                == beforeContribution - good.contribution() && count(owner, item) == beforeGoods + 1, count(owner, item));
+        WorldSimRuntime.setPaused(true);
         paidManual=sim().borrowable(id()).stream().filter(t->sim().manualContributionCost(t)>0).min(Comparator.comparingInt(t->sim().manualContributionCost(t))).orElseThrow();
         visit(owner,shelf.north());beforeContribution=sim().playerMember(id()).orElseThrow().contribution();ScriptureHall.handleBorrow(owner,new ScriptureBorrowPayload(shelf,paidManual));
         check("scripture_exchanges_paid_manual",sim().hasBorrowed(id(),paidManual)&&sim().playerMember(id()).orElseThrow().contribution()==beforeContribution-sim().manualContributionCost(paidManual),paidManual);

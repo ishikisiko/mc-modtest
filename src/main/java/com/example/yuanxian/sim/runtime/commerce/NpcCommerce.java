@@ -44,15 +44,18 @@ public final class NpcCommerce {
         sim.registerPlayerActor(player.getUUID().toString(),player.getGameProfile().getName());
         sim.refreshProductionOrders();
         var orders = sim.productionOrders(life.siteId(), life.role());
+        var supply = sim.lifeSite(life.siteId()).map(site -> com.example.yuanxian.sim.commerce.SupplyRules.get()
+                .townOffers(site.regionId(), life.role(), 0)).orElse(java.util.List.of());
         sim.rememberConversation(life.personId(),player.getUUID().toString());
         pause(player,npc,sim);dirty(player);
         long token=UUID.randomUUID().getLeastSignificantBits();
         var title=Component.translatable("screen.yuanxian.commerce.title",
                 sim.person(life.personId()).map(p->p.name()).orElse(""));
-        player.openMenu(new SimpleMenuProvider((id,inventory,viewer)->new CommerceMenu(id,inventory,npc,token,rules.currency(),rules.stockLimit(),offers,orders),title),
+        player.openMenu(new SimpleMenuProvider((id,inventory,viewer)->new CommerceMenu(id,inventory,npc,token,rules.currency(),rules.stockLimit(),offers,orders,supply),title),
                 buf -> {
                     CommerceMenu.writeOpening(buf, token, rules.currency(), rules.stockLimit(), offers);
                     CommerceMenu.writeOrders(buf, orders);
+                    CommerceMenu.writeSupply(buf, supply);
                 });
         return true;
     }

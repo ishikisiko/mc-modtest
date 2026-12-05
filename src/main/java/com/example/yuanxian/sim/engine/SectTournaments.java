@@ -40,7 +40,7 @@ public final class SectTournaments {
         if (standing(ctx, sectId, player).isPresent()) return Enrollment.ALREADY_ENTERED;
         if (!member.rank.equals(PlayerAffairs.OUTER)) return Enrollment.NOT_OUTER;
         var bar = threshold(ctx, sect);
-        if (member.contribution < bar.contribution()
+        if (member.contribution() < bar.contribution()
                 || !PlayerAffairs.reached(ctx.realms, member.realmId, member.stageIndex, bar.stage())) return Enrollment.BELOW_THRESHOLD;
         return Enrollment.ENTERED;
     }
@@ -208,7 +208,7 @@ public final class SectTournaments {
             var m = ctx.state.playerMembers.get(entry.player());
             var bar = threshold(ctx, sect);
             return m != null && m.sectId == sect.id && m.joinedDay == entry.joined() && m.rank.equals(PlayerAffairs.OUTER)
-                    && m.realmId.equals(entry.realm()) && m.contribution >= bar.contribution()
+                    && m.realmId.equals(entry.realm()) && m.contribution() >= bar.contribution()
                     && PlayerAffairs.reached(ctx.realms, m.realmId, m.stageIndex, bar.stage());
         }
         Person p = ctx.state.persons.get(entry.person());

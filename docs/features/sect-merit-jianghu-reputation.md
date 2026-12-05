@@ -39,7 +39,7 @@
 | 宗务额外贡献范围与灵石范围 | `world_sim/player_economy.json` 的 `sect_task_rewards`；`contribution_bonus` 加到原任务基础贡献上 |
 | 经书品阶费用 | `world_sim/rules.json` 的 `player.scripture_hall.borrow_cost_by_grade` |
 | 单本经书费用与免费覆盖 | `world_sim/player_economy.json` 的 `manual_overrides` |
-| 琳琅阁商品、贡献价格和身份 | `world_sim/player_economy.json` 的 `linlang` |
+| 琳琅阁商品、兑换价格与供货档位 | [供货与传法](supply-reputation-unlocks.md)和 `world_sim/supply_unlocks.json` |
 | 江湖任务、数量与奖励范围 | 同文件的 `town_tasks` |
 | 品质门槛、具体商品门槛 | 同文件的 `pill_quality_reputation`、`offer_reputation`，同时存在时取较高值 |
 | 商铺灵石价格、库存与补货 | `world_sim/commerce_rules.json` |

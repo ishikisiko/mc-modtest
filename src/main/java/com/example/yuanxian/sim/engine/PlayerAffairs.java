@@ -10,6 +10,8 @@ import com.example.yuanxian.sim.data.RealmTable;
 import com.example.yuanxian.sim.data.Rules;
 import com.example.yuanxian.sim.model.Person;
 import com.example.yuanxian.sim.model.PlayerMember;
+import com.example.yuanxian.sim.commerce.SupplyRules;
+import com.example.yuanxian.sim.economy.SectSupplyEngine;
 import com.example.yuanxian.sim.model.Sect;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -173,6 +175,7 @@ public final class PlayerAffairs {
         m.rank = OUTER;
         m.masterId = -1;
         clearTask(m);
+        m.sectSupplyRep.computeIfPresent(old, (sectId, points) -> points - points / 2);
         addStanding(m, old, ctx.rules.player().leave().standingPenalty());
         long id = ctx.chronicle.event("player_leave", 2).sects(old).region(sect == null ? "" : sect.homeRegionId)
                 .say(TextKeys.PLAYER_LEAVE, playerName, sect == null ? "" : sect.name);
@@ -214,7 +217,61 @@ public final class PlayerAffairs {
         if (m == null || !m.inSect()) {
             return List.of();
         }
-        return borrowable(ctx, ctx.sect(m.sectId), m.rank);
+        var sect = ctx.sect(m.sectId);
+        var base = borrowable(ctx, sect, m.rank);
+        if (sect == null || !sect.active()) return base;
+        var account = SectSupplyEngine.account(ctx, playerId, sect.id);
+        if (account.hostile() || account.standing() < 0) return base;
+        var result = new LinkedHashSet<>(base);
+        var perks = SupplyRules.get().sectHallPerks().get(sect.tierId);
+        if (account.tier() >= perks.extraTier()) {
+            var source = ctx.heritageSource(sect);
+            var lineage = ctx.data.heritage(source.heritageId);
+            var config = SupplyRules.get();
+            var directed = lineage == null ? null : config.schoolHallManuals().get(lineage.school());
+            var reference = ctx.data.technique(source.basicTechniqueId);
+            if (directed != null) result.add(directed.technique());
+            else if (reference != null) ctx.data.techniques().stream()
+                    .filter(t -> t.element().equals(reference.element()) && t.gradeRank() <= reference.gradeRank()
+                            && !result.contains(t.id()) && !t.id().equals(BASIC_BREATHING)
+                            && ctx.data.heritageOfTechnique(t.id()) == null)
+                    .map(ContentTables.Technique::id).sorted().findFirst().ifPresent(result::add);
+        }
+        result.addAll(earlyManuals(ctx, playerId));
+        return List.copyOf(result);
+    }
+
+    public static Set<String> earlyManuals(SimContext ctx, String playerId) {
+        var m = ctx.state.playerMembers.get(playerId);
+        if (m == null || !m.inSect() || !m.rank.equals(INNER)) return Set.of();
+        var sect = ctx.sect(m.sectId);
+        if (sect == null || !sect.active()) return Set.of();
+        var account = SectSupplyEngine.account(ctx, playerId, sect.id);
+        if (account.hostile() || account.standing() < 0) return Set.of();
+        var perks = SupplyRules.get().sectHallPerks().get(sect.tierId);
+        var heritage = ctx.data.heritage(ctx.heritageSource(sect).heritageId);
+        if (heritage == null || perks.earlyTier() == 0 || account.tier() < perks.earlyTier()) return Set.of();
+        var result = new LinkedHashSet<String>();
+        var chain = heritage.techniques();
+        if (chain.size() >= perks.earlyVolume()) result.add(chain.get(perks.earlyVolume() - 1));
+        if (perks.lastTier() > 0 && account.tier() >= perks.lastTier()) result.add(chain.getLast());
+        return java.util.Collections.unmodifiableSet(result);
+    }
+
+    public static int manualCost(SimContext ctx, String player, String technique) {
+        var directed = SupplyRules.get().schoolHallManuals().values().stream()
+                .filter(manual -> manual.technique().equals(technique)).findFirst().orElse(null);
+        int base = directed == null ? com.example.yuanxian.sim.economy.PlayerEconomy.manualCost(ctx, technique) : directed.cost();
+        var m = ctx.state.playerMembers.get(player);
+        if (m == null || !m.inSect()) return base;
+        var sect = ctx.sect(m.sectId);
+        var account = SectSupplyEngine.account(ctx, player, m.sectId);
+        if (account.hostile() || account.standing() < 0) return base;
+        var config = SupplyRules.get();
+        if (earlyManuals(ctx, player).contains(technique)) return base * config.hallEarlyPercent() / 100;
+        if ((!m.rank.equals(ELDER) || sect.tierId.equals("main")) && account.tier() >= config.sectHallPerks().get(sect.tierId).discountTier())
+            return (base * config.hallDiscountPercent() + 99) / 100;
+        return base;
     }
 
     static List<String> borrowable(SimContext ctx, Sect sect, String rank) {
@@ -269,15 +326,17 @@ public final class PlayerAffairs {
         if (m.borrowed.contains(techniqueId)) {
             throw new IllegalArgumentException(ALREADY_BORROWED);
         }
-        int cost = com.example.yuanxian.sim.economy.PlayerEconomy.manualCost(ctx, techniqueId);
-        if (m.contribution < cost) throw new IllegalArgumentException("insufficient_contribution");
+        int cost = manualCost(ctx, playerId, techniqueId);
+        if (m.contribution() < cost) throw new IllegalArgumentException("insufficient_contribution");
         if (!inventoryCommit.getAsBoolean()) return null;
         Sect sect = ctx.sect(m.sectId);
         m.playerName = playerName;
-        m.contribution -= cost;
+        m.setContribution(m.contribution() - cost);
         m.borrowed.add(techniqueId);
         ContentTables.Technique t = ctx.data.technique(techniqueId);
-        String techniqueName = t == null ? techniqueId : t.name();
+        String techniqueName = t == null ? SupplyRules.get().schoolHallManuals().values().stream()
+                .filter(manual -> manual.technique().equals(techniqueId)).map(SupplyRules.HallManual::name)
+                .findFirst().orElse(techniqueId) : t.name();
         long id = ctx.chronicle.event("player_borrow", 2).sects(sect.id).region(sect.homeRegionId)
                 .say(TextKeys.PLAYER_BORROW, playerName, sect.name, techniqueName);
         return closeDay(ctx, id);
@@ -421,12 +480,12 @@ public final class PlayerAffairs {
             throw new IllegalArgumentException(NOT_READY);
         }
         var reward = com.example.yuanxian.sim.economy.PlayerEconomy.openSectReward(ctx, playerId);
-        int contribution = Math.addExact(m.contribution, reward.contribution());
+        int contribution = Math.addExact(m.contribution(), reward.contribution());
         int reputation = Math.addExact(m.jianghuReputation, reward.reputation());
         if (!inventoryCommit.getAsBoolean()) return null;
         Sect sect = ctx.sect(m.sectId);
         m.playerName = playerName;
-        m.contribution = contribution;
+        m.setContribution(contribution);
         m.jianghuReputation = reputation;
         clearTask(m);
         long id = ctx.chronicle.event("player_task_done", 2).sects(m.sectId)
@@ -471,7 +530,7 @@ public final class PlayerAffairs {
         if (!sect.tierId.equals("branch")) return "本次考核只适用于分宗晋升长老。";
         if (!m.rank.equals(INNER)) return "内门弟子才能申请长老考核。";
         var bar = ctx.rules.player().promotion().elder();
-        if (!reached(ctx.realms, m.realmId, m.stageIndex, bar.stage()) || m.contribution < bar.contribution())
+        if (!reached(ctx.realms, m.realmId, m.stageIndex, bar.stage()) || m.contribution() < bar.contribution())
             return "达到筑基期后可以申请长老考核。";
         if (m.elderTrial != null) return "已有尚未结束的长老考核。";
         return "";
@@ -523,7 +582,7 @@ public final class PlayerAffairs {
             var promotion = ctx.rules.sectProgression().promotion(sect.tierId, rules.promotion());
             var bar = promotion.elder();
             if (m.rank.equals(INNER) && reached(ctx.realms, m.realmId, m.stageIndex, bar.stage())
-                    && m.contribution >= bar.contribution() && (!sect.tierId.equals("branch") || m.elderTrialPassed)) {
+                    && m.contribution() >= bar.contribution() && (!sect.tierId.equals("branch") || m.elderTrialPassed)) {
                 m.rank = ELDER;
                 promotionEvent(ctx, m, sect);
             }
