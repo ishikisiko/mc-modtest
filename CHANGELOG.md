@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.193.2
+
+- JEI 新增炉方、器物改造、炼丹、制符、灵膳、储物袋炼制和炼制阵石七类查询。补铸、精炼可从原器或耗锭反查，炉方会显示炼锭、器谱与构件的用料和炉体要求。
+- 《修行入门录》新增配方与材料索引、州城和宗门交易章，补齐功能舱、物流、装备改造和当前突破条件。现有英文入门页同步到化神后期。
+
 ## 0.193.1
 
 - 炼器鼎的「炉方」新增兵器改造。套装锭兵器达到累计历练门槛后可补铸一次，获得高一境同类兵器的基础数值，并继承已经完成的强化。兵器也可精炼一项本体特性，补铸前后均可操作。

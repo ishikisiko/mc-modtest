@@ -198,7 +198,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             ---
             # 修行入门录
             先测灵唤醒灵根，再传承吐纳诀。之后依次积累进度、巩固稳定度并确定性冲关。
-            当前可通过炼气九层和筑基初中后期修炼至金丹后期；金丹后期是发布上限，元婴尚未开放，属于后续内容。
+            当前可通过炼气九层和筑基初中后期修炼至化神后期。
             [入门仪式](getting_started/initiation.md)
             [打坐与冲关](getting_started/cultivation_loop.md)
             <SubPages icons={true} />
@@ -214,7 +214,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             # Cultivation Primer
             Awaken a spiritual root, inherit Basic Breathing, fill progress, consolidate stability,
             and use deterministic advancement through Qi Refining IX and Foundation Establishment.
-            Golden Core late is the release ceiling. Nascent Soul is deferred and not yet playable.
+            Spirit Transformation late is the release ceiling.
             [Initiation](getting_started/initiation.md)
             [Cultivation Loop](getting_started/cultivation_loop.md)
             <SubPages icons={true} />
@@ -268,7 +268,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             阶段灵石成本为 1 / 1 / 2 / 3。进度达到上限后才增加稳定度。
             上限依次为 1000/500、1100/550、1200/600、1300/650；冲关时长 100/100/120/200。
             成功后稳定度整数除以 2；最后一次中断损失 5。凡人寿元 80，炼气寿元 120。
-            移动、跳跃、受伤或互动会中断。寿元耗尽会阻止开始。金丹后期是当前上限。
+            移动、跳跃、受伤或互动会中断。寿元耗尽会阻止开始。化神后期是当前上限。
             <ItemLink id="yuanxian:low_grade_spirit_stone" />
             <Row><BlockImage id="yuanxian:spirit_stone_ore" />
             <BlockImage id="yuanxian:deepslate_spirit_stone_ore" /></Row>
@@ -291,7 +291,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             Progress must be full before stability grows. Caps are 1000/500, 1100/550, 1200/600,
             and 1300/650; durations are 100/100/120/200. Success retains integer-floor half stability.
             The last interruption costs 5. Mortal lifespan is 80 and Qi Refining lifespan is 120.
-            Movement, jumping, damage, or interaction interrupts the session. Golden Core late is the ceiling.
+            Movement, jumping, damage, or interaction interrupts the session. Spirit Transformation late is the ceiling.
             <ItemLink id="yuanxian:low_grade_spirit_stone" />
             <Row><BlockImage id="yuanxian:spirit_stone_ore" />
             <BlockImage id="yuanxian:deepslate_spirit_stone_ore" /></Row>
@@ -390,6 +390,9 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             ):
                 if entry != omit:
                     archive.writestr(entry, b"class")
+            for entry, data in overrides.items():
+                if entry.startswith("data/yuanxian/recipe/") and entry != omit:
+                    archive.writestr(entry, data)
             if embed_guideme:
                 archive.writestr("guideme/GuidesCommon.class", b"class")
                 archive.writestr("META-INF/jarjar/guideme-21.1.17.jar", b"jar")
@@ -417,13 +420,13 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
         self.assertEqual((), result.errors)
 
     def test_current_terminal_is_required_in_both_languages(self) -> None:
-        for relative, terminal in (("guidebook/index.md", "金丹后期"),
-                                   ("guidebook/_en_us/index.md", "Golden Core late")):
+        for relative, terminal in (("guidebook/index.md", "化神后期"),
+                                   ("guidebook/_en_us/index.md", "Spirit Transformation late")):
             with self.subTest(relative=relative):
                 path = self.root / relative
                 original = path.read_text(encoding="utf-8")
                 path.write_text(original.replace(terminal, "unknown terminal"), encoding="utf-8")
-                self.assert_error_contains(self.validate(), "Golden Core late release ceiling")
+                self.assert_error_contains(self.validate(), "Late Spirit Transformation release ceiling")
                 path.write_text(original, encoding="utf-8")
 
     def test_new_terminal_cannot_coexist_with_stale_old_ceiling_claim(self) -> None:
@@ -434,7 +437,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
     def test_english_terminal_word_order_matches_the_actual_guide(self) -> None:
         for relative in ("guidebook/_en_us/index.md", "guidebook/_en_us/getting_started/cultivation_loop.md"):
             path = self.root / relative
-            path.write_text(path.read_text(encoding="utf-8").replace("Golden Core late", "Late Golden Core"), encoding="utf-8")
+            path.write_text(path.read_text(encoding="utf-8").replace("Spirit Transformation late", "Late Spirit Transformation"), encoding="utf-8")
         self.assertEqual((), self.validate().errors)
 
     def test_local_jar_dependency_is_rejected(self) -> None:
@@ -496,6 +499,17 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
         self.write("src/main/java/com/example/yuanxian/cultivation/tribulation/TribulationManager.java", "class TribulationManager {}")
         self.add_chinese_page("金丹雷劫尚未实现。")
         self.assert_error_contains(self.validate(), "implemented Golden Core tribulation is unavailable")
+
+    def test_generated_recipe_requires_packaged_entry_only_when_inspecting_jar(self) -> None:
+        self.write("tools/logistics/space_array_shapes.json",
+                   '{"parts":{"fuel":{"id":"spirit_stone_interface"}}}')
+        self.add_chinese_page('<Recipe id="yuanxian:spirit_stone_interface" />')
+        self.assertEqual((), self.validate().errors)
+        entry = "data/yuanxian/recipe/spirit_stone_interface.json"
+        self.assert_error_contains(self.validate(jar=self.build_jar()), f"missing packaged entry {entry}")
+        self.assertEqual((), self.validate(jar=self.build_jar(overrides={entry: b"{}"})).errors)
+        self.add_chinese_page('<Recipe id="yuanxian:missing_logistics_recipe" />')
+        self.assert_error_contains(self.validate(), "Recipe references missing recipe yuanxian:missing_logistics_recipe")
 
     def test_broken_internal_link_is_rejected(self) -> None:
         path = self.root / "guidebook/index.md"

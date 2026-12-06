@@ -115,7 +115,11 @@ public final class WeaponUpgrade {
     }
 
     public static ItemStack base(ItemStack stack) {
-        var entry = recast(stack) ? entry(stack) : null;
+        return recast(stack) ? recastReference(stack) : stack.getItem().getDefaultInstance();
+    }
+
+    public static ItemStack recastReference(ItemStack stack) {
+        var entry = entry(stack);
         return entry == null || entry.target == null ? stack.getItem().getDefaultInstance()
                 : BuiltInRegistries.ITEM.get(id(entry.target)).getDefaultInstance();
     }

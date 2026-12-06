@@ -1,0 +1,230 @@
+package com.example.yuanxian.client.forging.jei;
+
+import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
+import com.example.yuanxian.enchanting.EnchantingRules;
+import com.example.yuanxian.forging.ForgingRules;
+import com.example.yuanxian.forging.FoundryRules;
+import com.example.yuanxian.forging.IngotRecipes;
+import com.example.yuanxian.forging.WeaponUpgrade;
+import com.example.yuanxian.forging.WorkshopRules;
+import com.example.yuanxian.forging.array.DingCrafting;
+import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
+import com.example.yuanxian.kitchen.KitchenRules;
+import com.example.yuanxian.storagebag.StorageBagRules;
+import com.example.yuanxian.talisman.TalismanContent;
+import com.example.yuanxian.talisman.TalismanRules;
+import com.example.yuanxian.talisman.array.TalismanArrayLayout;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+
+final class WorkstationJeiCatalog {
+    static final String DING = "yuanxian:forging_table";
+    static final String ARRAY = "yuanxian:forging_array_controller";
+    private static final String ANVIL = "yuanxian:forging_anvil";
+    private static final String ASSEMBLY = "yuanxian:assembly_table";
+    private static final String DESK = "yuanxian:talisman_desk";
+    private static final String PRESS = "yuanxian:talisman_array_core";
+
+    private WorkstationJeiCatalog() {}
+
+    static List<WorkstationJeiRecipe> recipes(WorkstationJeiCategory.Station station) {
+        return switch (station) {
+            case FURNACE -> furnace();
+            case UPGRADE -> improvements();
+            case ALCHEMY -> alchemy();
+            case TALISMAN -> talismans();
+            case KITCHEN -> kitchen();
+            case STORAGE -> bags();
+            case ENCHANTING -> stones();
+        };
+    }
+
+    static Component realm(ResourceLocation id) {
+        return Component.translatable("cultivation.realm." + id.getNamespace() + "." + id.getPath());
+    }
+
+    private static MutableComponent text(String value) { return Component.literal(value); }
+
+    private static ItemStack stack(String item) { return ForgingJeiCategory.stack(item); }
+
+    private static String path(String item) { return ResourceLocation.parse(item).getPath(); }
+
+    private static String furnace(Tier tier) { return tier == Tier.NONE ? DING : ARRAY; }
+
+    private static Component tier(Tier tier) {
+        return tier == Tier.NONE ? text("可用普通炼器鼎") : text("最低炉体 ").append(tier.label());
+    }
+
+    private static WorkstationJeiRecipe entry(String id, String operation, Map<String, Integer> costs,
+                                               ItemStack result, String station, Component... notes) {
+        return new WorkstationJeiRecipe(id, text(operation), costs, result, station, "", List.of(notes));
+    }
+
+    private static LinkedHashMap<String, Integer> withInput(String item, Map<String, Integer> materials) {
+        var costs = new LinkedHashMap<String, Integer>();
+        costs.put(item, 1);
+        materials.forEach((key, amount) -> costs.merge(key, amount, Integer::sum));
+        return costs;
+    }
+
+    private static List<WorkstationJeiRecipe> furnace() {
+        return IngotRecipes.all().stream().map(recipe -> {
+            String operation = switch (recipe.operation()) {
+                case MELT -> "炼锭";
+                case PACK -> "压块";
+                case UNPACK -> "拆块";
+                case EXPAND -> "铸造构件";
+                case PATTERN -> "制作器谱";
+            };
+            var notes = new ArrayList<Component>();
+            notes.add(tier(recipe.minimumTier()));
+            recipe.realm().ifPresent(id -> notes.add(text("所需境界 ").append(realm(id))));
+            if (recipe.operation() == IngotRecipes.Operation.PATTERN) notes.add(text("手持器谱右键研读"));
+            return new WorkstationJeiRecipe(recipe.operation().name().toLowerCase(java.util.Locale.ROOT)
+                    + "/" + recipe.output().getPath(), text(operation), recipe.costs(), recipe.result(),
+                    furnace(recipe.minimumTier()), "", notes);
+        }).toList();
+    }
+
+    private static List<WorkstationJeiRecipe> improvements() {
+        var entries = new ArrayList<WorkstationJeiRecipe>();
+        var rules = WorkshopRules.get();
+        var handles = FoundryRules.get().handles().stream().map(handle -> stack("yuanxian:" + handle.id() + "_handle")).toList();
+        for (var spec : DingCrafting.recipes()) {
+            var recipe = spec.definition();
+            String item = recipe.output();
+            addUpgrade(entries, item, WeaponUpgrade.RECAST);
+            addUpgrade(entries, item, WeaponUpgrade.REFINE);
+            if (!spec.craft().flyingSword() && !DingCrafting.requiresDing(recipe.id())) {
+                for (String trait : recipe.traits()) {
+                    entries.add(entry("infuse/" + recipe.id() + "/" + trait, "成品炼灵",
+                            withInput(item, rules.infusionCosts(recipe, trait)), stack(item), DING,
+                            Component.translatable("forging.yuanxian.trait." + trait),
+                            tier(spec.tier()), text("原品质继承。可在完整鼎中同时使用辅助火。")));
+                }
+            }
+            if (!spec.craft().flyingSword()) {
+                entries.add(entry("repair/" + recipe.id(), "修补", withInput(item, ForgingRules.get().repairCosts()),
+                        stack(item), ANVIL, text("放入已磨损的成品，修补量取决于耐久和专长。")));
+                entries.add(entry("temper/" + recipe.id(), "再锻", withInput(item, rules.training_cost()),
+                        stack(item), ANVIL, text("加热后持锤敲击，按累计再锻次数消耗器物历练。")));
+            }
+            if (spec.craft().usesHandle() && !spec.craft().flyingSword()) {
+                entries.add(new WorkstationJeiRecipe("handle/" + recipe.id(), text("更换柄材"), Map.of(item, 1),
+                        stack(item), ASSEMBLY, "", List.of(text("选用一种不同的柄材。原工艺、强化与磨损比例保留，旧柄返还。")), handles));
+            }
+        }
+        return List.copyOf(entries);
+    }
+
+    private static void addUpgrade(List<WorkstationJeiRecipe> entries, String item, int action) {
+        var offer = WeaponUpgrade.offer(stack(item), action);
+        if (offer == null) return;
+        boolean recast = action == WeaponUpgrade.RECAST;
+        var metal = offer.metal();
+        var costs = withInput(item, Map.of(metal.output().toString(), offer.count()));
+        var detail = recast
+                ? text("累计历练至少 " + WeaponUpgrade.requiredExperience() + "（已用于再锻的也算）。每件一次。")
+                : text(offer.trait() + "  " + offer.before() + " → " + offer.after());
+        var notes = new ArrayList<Component>();
+        notes.add(text(recast ? "升至 " : "所需境界 ").append(realm(metal.realm().orElseThrow()))
+                .append(" · ").append(tier(metal.minimumTier())));
+        notes.add(detail);
+        if (recast) notes.add(text("基础数值按 ").append(WeaponUpgrade.recastReference(stack(item)).getHoverName())
+                .append("，保留原器物、本体特性和已完成的强化。"));
+        entries.add(new WorkstationJeiRecipe((recast ? "recast/" : "refine/") + path(item), text(recast ? "补铸" : "精炼"),
+                costs, stack(item), furnace(metal.minimumTier()), "", notes));
+    }
+
+    private static List<WorkstationJeiRecipe> alchemy() {
+        return AlchemyRules.get().recipes().stream().map(recipe -> {
+            var costs = new LinkedHashMap<String, Integer>();
+            for (int i = 0; i < recipe.ingredients().size(); i++) costs.merge(recipe.ingredients().get(i), recipe.count(i), Integer::sum);
+            costs.put(AlchemyRules.FUEL, recipe.fuelCount());
+            String array = switch (AlchemyArrayRules.get().tier(recipe.id())) {
+                case RETURN_FLAME -> "回焰丹炉";
+                case CONDENSING -> "凝露丹炉";
+                default -> "青铜丹炉阵";
+            };
+            return new WorkstationJeiRecipe(recipe.id(), text("炼制丹药"), costs,
+                    stack(recipe.output()).copyWithCount(recipe.outputCount()), "yuanxian:alchemy_furnace",
+                    recipe.formula(), List.of(text("普通丹炉 · 连续生产最低用" + array),
+                    text("炼丹资质 ≥ " + recipe.requiredAptitude() + "，每炉尝试 " + recipe.outputCount() + " 颗，逐颗判定成败和品质。")));
+        }).toList();
+    }
+
+    private static List<WorkstationJeiRecipe> talismans() {
+        var rules = TalismanRules.get();
+        var costs = Map.of("yuanxian:talisman_paper", rules.draw("paper_count"),
+                "yuanxian:spiritual_ink", rules.draw("ink_count"));
+        var results = new ArrayList<WorkstationJeiRecipe>();
+        for (var variant : TalismanContent.VARIANTS) {
+            var result = stack("yuanxian:" + variant.itemId());
+            var level = variant.realm() == 0 ? text("通用符式") : text("所需境界 " + rules.realms().get(variant.realm() - 1).label());
+            int energy = rules.draw("pulses") * rules.draw("power_per_pulse");
+            results.add(entry("draw/" + variant.itemId(), "制符案手绘", costs, result, DESK,
+                    level, text("每张消耗 " + energy + " 点自身灵力。品质取制符资质。")));
+            results.add(entry("press/" + variant.itemId(), "拓符阵印制", costs, result, PRESS,
+                    level, text("每枚下品灵石提供 " + TalismanArrayLayout.settings().stoneYield() + " 点阵内灵力。印制每张耗 1 点。")));
+        }
+        return List.copyOf(results);
+    }
+
+    private static List<WorkstationJeiRecipe> kitchen() {
+        var rules = KitchenRules.get();
+        return java.util.stream.Stream.concat(rules.preparations.stream(), rules.meals.stream().map(KitchenRules.Meal::recipe))
+                .filter(recipe -> recipe.station() != KitchenRules.Station.TABLE)
+                .map(recipe -> {
+                    var costs = new LinkedHashMap<String, Integer>();
+                    for (var ingredient : recipe.ingredients()) costs.put(ingredient.item().toString(), ingredient.count());
+                    String station = switch (recipe.station()) {
+                        case BOARD -> "kitchen_board";
+                        case MILL -> "kitchen_mill";
+                        case TABLE, STOVE -> "kitchen_stove";
+                    };
+                    String operation = switch (recipe.station()) {
+                        case BOARD -> "砧板切配";
+                        case MILL -> "石磨研磨";
+                        case TABLE, STOVE -> "砖灶烹饪";
+                    };
+                    var detail = recipe.station() == KitchenRules.Station.STOVE
+                            ? text("每块木炭供 " + rules.charcoalBatches + " 炉。")
+                            : recipe.station() == KitchenRules.Station.BOARD ? text("切配需使用厨刀。") : text("");
+                    return entry(recipe.id(), operation, costs, recipe.result(), "yuanxian:" + station, detail);
+                }).toList();
+    }
+
+    private static List<WorkstationJeiRecipe> bags() {
+        var entries = new ArrayList<WorkstationJeiRecipe>();
+        var tiers = StorageBagRules.tiers();
+        for (var kind : StorageBagRules.Kind.values()) {
+            for (int index = 0; index < tiers.size(); index++) {
+                var target = tiers.get(index);
+                String id = target.itemId(kind);
+                var costs = index == 0 ? target.costs()
+                        : withInput("yuanxian:" + tiers.get(index - 1).itemId(kind), target.costs());
+                entries.add(entry(id, index == 0 ? "炼制储物袋" : "储物袋扩容",
+                        costs, stack("yuanxian:" + id), target.station() == StorageBagRules.Station.DING ? DING : ARRAY,
+                        text("所需境界 ").append(realm(target.realm())).append(" · " + target.capacity() + " 格"),
+                        index == 0 ? text("从炼器鼎打开「储物袋」。") : text("原存货、名称和拾取设置随扩容保留。")));
+            }
+        }
+        return List.copyOf(entries);
+    }
+
+    private static List<WorkstationJeiRecipe> stones() {
+        return EnchantingRules.RULES.stones().stream().map(stone ->
+                entry(stone.id(), "炼制阵石", Map.of(stone.ingredient(), stone.count()),
+                        stack("yuanxian:" + stone.id()), DING,
+                        text("阵力 " + stone.strength() + "，消耗 " + stone.progress() + " 点修为。"),
+                        text("所需小境界 ").append(Component.translatable("cultivation.stage.yuanxian." + stone.stage()))))
+                .toList();
+    }
+}

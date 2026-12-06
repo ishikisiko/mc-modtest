@@ -32,6 +32,12 @@ navigation:
 <Recipe id="yuanxian:logistics_capacity" />
 
 
+## 管线连接的生产设备
+
+- 在[丹炉阵](./alchemy_array.md)或[炼器鼎](./forging.md)给通用功能舱选好进料、出料或供灵，再把物流接口对准舱门的外面。拓符阵的走线见[制符章](./talismans.md)。
+- [空间法阵](./space_array.md)用供灵接口取石，货口按路由和过滤规则跨维运输。[乾坤阵](./alchemy_array.md#用终端搭建乾坤阵)提供可扩建库存，也是高阶傀儡的供料和派单入口。
+- [采掘站](./mine_station.md)按天然矿眼和矿镐供矿，[凝晶匣](./spirit_condensation.md)随成型聚灵阵持续凝石。布置好出口后可把矿材送到炼器鼎，把灵石送到各工位。
+
 ## 机关傀儡
 
 <Recipe id="yuanxian:dormant_golem" />

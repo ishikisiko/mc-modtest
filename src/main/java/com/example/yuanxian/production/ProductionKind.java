@@ -22,6 +22,8 @@ public enum ProductionKind {
 
     public boolean mining() { return this == MINE; }
     public String id() { return id; }
+    public String controllerId() { return controller.id; }
+    public int condensationRate() { return ProductionRules.get().rate(this); }
     public int gradeCount() { return mining() ? 1 : ordinal(); }
     public boolean hasModes() { return lastMode != 0; }
 

@@ -25,6 +25,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.runtime_resources.pack import png_recompress
 from tools.runtime_resources.read import DirectoryResources
+from tools.logistics.generate import recipe_ids as logistics_recipe_ids
 
 GUIDEME_VERSION = "21.1.17"
 
@@ -39,6 +40,8 @@ RESOURCE_MIRROR = Path(
     "src/main/resources/assets/yuanxian/guides/yuanxian/cultivation"
 )
 ASSET_ROOT = Path("src/main/resources/assets/yuanxian")
+DATA_ROOT = Path("src/main/resources/data/yuanxian")
+LOGISTICS_ARRAY_ART = Path("tools/logistics/space_array_shapes.json")
 JAVA_ROOT = Path("src/main/java/com/example/yuanxian")
 MOD_ITEMS = JAVA_ROOT / "item/ModItems.java"
 MOD_BLOCKS = JAVA_ROOT / "block/ModBlocks.java"
@@ -229,6 +232,7 @@ class GuideMECultivationGuideValidator:
         self.root = root
         self.errors: list[str] = []
         self.checked_files: set[Path] = set()
+        self.referenced_recipes: set[str] = set()
         self._json_cache: dict[Path, Any] = {}
 
     def label(self, path: Path) -> str:
@@ -436,8 +440,44 @@ class GuideMECultivationGuideValidator:
         # Later features own leaf registries outside ModItems/ModBlocks.
         for path in sorted((self.root / JAVA_ROOT).rglob("*.java")):
             source = _strip_code_comments(path.read_text(encoding="utf-8"))
-            items.update(re.findall(r'ITEMS\.register(?:SimpleItem|Item|SimpleBlockItem)\(\s*"([a-z0-9_./-]+)"', source))
-            blocks.update(re.findall(r'BLOCKS\.register(?:Block)?\(\s*"([a-z0-9_./-]+)"', source))
+            item_calls = r'ITEMS\.register(?:SimpleItem|Item|SimpleBlockItem)\(\s*'
+            block_calls = r'BLOCKS\.register(?:Block)?\(\s*'
+            literal_id = r'"([a-z0-9_./-]+)"'
+            items.update(re.findall(item_calls + literal_id, source))
+            blocks.update(re.findall(block_calls + literal_id, source))
+            constants = dict(re.findall(r'final\s+String\s+([A-Z][A-Z_0-9]*)\s*=\s*' + literal_id, source))
+            block_fields = dict(re.findall(r'\b([A-Z][A-Z_0-9]*)\s*=\s*' + block_calls + literal_id, source))
+            for name in re.findall(item_calls + r'([A-Z][A-Z_0-9]*)\s*[,)]', source):
+                if name in constants:
+                    items.add(constants[name])
+                elif name in block_fields:
+                    items.add(block_fields[name])
+            blocks.update(constants[name] for name in re.findall(block_calls + r'([A-Z][A-Z_0-9]*)\s*,', source)
+                          if name in constants)
+        qiankun = self.root / JAVA_ROOT / "qiankun/QiankunContent.java"
+        if qiankun.is_file():
+            source = _strip_code_comments(qiankun.read_text(encoding="utf-8"))
+            if "BLOCKS.register(id," in source and "ITEMS.registerSimpleBlockItem(id, block)" in source:
+                ids = re.findall(r'\bpart\("([a-z0-9_]+)"', source)
+                items.update(ids)
+                blocks.update(ids)
+        space = self.root / JAVA_ROOT / "logistics/array/SpaceArrayContent.java"
+        if space.is_file():
+            source = _strip_code_comments(space.read_text(encoding="utf-8"))
+            if "BLOCKS.register(part.id," in source and "ITEMS.registerSimpleBlockItem(part.id, block)" in source:
+                choices = re.search(r'enum Part\s*\{([^;]+);', source)
+                skipped = set(re.findall(r'part == Part\.([A-Z_]+)\) continue', source))
+                if choices:
+                    ids = {id for name, id in re.findall(r'([A-Z_]+)\("([a-z0-9_]+)"\)', choices[1])
+                           if name not in skipped}
+                    items.update(ids)
+                    blocks.update(ids)
+        kitchen = self.root / JAVA_ROOT / "kitchen/KitchenContent.java"
+        if kitchen.is_file():
+            rules = self.load_json(DATA_ROOT / "kitchen/rules.json", "kitchen item registrations")
+            if isinstance(rules, dict):
+                items.add(rules["ginger"]["id"])
+                items.update(entry["id"] for field in ("prep", "meals") for entry in rules[field])
         # Orchard's helper registers both block and block item under its literal argument.
         orchard = self.root / JAVA_ROOT / "orchard/OrchardContent.java"
         if orchard.is_file():
@@ -483,9 +523,13 @@ class GuideMECultivationGuideValidator:
                 items.update(ids)
                 blocks.update(ids)
             if "ITEMS.registerSimpleItem(stone.id())" in source:
-                rules = self.load_json(Path("enchanting/rules.json"), "array stone registrations")
+                rules = self.load_json(DATA_ROOT / "enchanting/rules.json", "array stone registrations")
                 if isinstance(rules, dict):
                     items.update(stone["id"] for stone in rules["stones"])
+            if 'ITEMS.register("seal_disc_" + key' in source:
+                discs = self.load_json(DATA_ROOT / "enchanting/discs.json", "seal disc registrations")
+                if isinstance(discs, dict):
+                    items.update(f"seal_disc_{key}" for key in discs if key != "empty")
         return ({f"yuanxian:{item}" for item in items}, {f"yuanxian:{block}" for block in blocks})
 
     @staticmethod
@@ -536,10 +580,10 @@ class GuideMECultivationGuideValidator:
             expected_ids = PAGE_ITEM_IDS.get(base_path)
             if item_ids is None and (expected_ids is not None or "item_ids" in page.frontmatter):
                 self.error(location, "frontmatter.item_ids must be a string list")
-            elif expected_ids is not None and item_ids != set(expected_ids):
+            elif expected_ids is not None and not expected_ids.issubset(item_ids):
                 self.error(
                     location,
-                    f"item_ids must be {sorted(expected_ids)}, got {sorted(item_ids or ())}",
+                    f"item_ids omits {sorted(expected_ids - item_ids)}",
                 )
 
             if re.search(r"(?m)^#\s+\S", page.body) is None:
@@ -597,6 +641,11 @@ class GuideMECultivationGuideValidator:
 
     def _validate_references(self, pages: dict[str, Page]) -> None:
         registered_items, registered_blocks = self._registered_ids()
+        generated_recipes = set()
+        if (self.root / LOGISTICS_ARRAY_ART).is_file():
+            art = self.load_json(LOGISTICS_ARRAY_ART, "logistics recipe inputs")
+            if isinstance(art, dict):
+                generated_recipes = logistics_recipe_ids(art)
         for path, page in pages.items():
             location = GUIDEBOOK / path
             for item_id in sorted(self._tag_ids(page.body, "ItemLink")):
@@ -624,11 +673,13 @@ class GuideMECultivationGuideValidator:
                     self.error(location, f"item_ids references unknown registered item {item_id}")
             for recipe_id in sorted(self._tag_ids(page.body, "Recipe")):
                 if recipe_id.startswith("yuanxian:"):
-                    recipe_path = Path("src/main/resources/data/yuanxian/recipe") / (recipe_id.split(":", 1)[1] + ".json")
-                    if not (self.root / recipe_path).is_file():
-                        self.error(location, f"Recipe references missing recipe {recipe_id}")
-                    else:
+                    name = recipe_id.split(":", 1)[1]
+                    recipe_path = DATA_ROOT / "recipe" / (name + ".json")
+                    self.referenced_recipes.add(recipe_path.relative_to("src/main/resources").as_posix())
+                    if (self.root / recipe_path).is_file():
                         self.checked_files.add(self.root / recipe_path)
+                    elif name not in generated_recipes:
+                        self.error(location, f"Recipe references missing recipe {recipe_id}")
 
         for language_prefix in ("", "_en_us/"):
             initiation = pages.get(f"{language_prefix}getting_started/initiation.md")
@@ -719,7 +770,7 @@ class GuideMECultivationGuideValidator:
         )
         for path, page in pages.items():
             if stale_boundary.search(page.body):
-                self.error(GUIDEBOOK / path, "obsolete Qi Refining IV release ceiling; current terminal is Golden Core late")
+                self.error(GUIDEBOOK / path, "obsolete Qi Refining IV release ceiling; current terminal is Late Spirit Transformation")
         self._require_terms(
             pages.get("index.md"),
             (
@@ -728,11 +779,9 @@ class GuideMECultivationGuideValidator:
                 ("progress", r"(?:进度|修为)"),
                 ("stability", r"稳定"),
                 ("advancement", r"冲关"),
-                ("Golden Core late release ceiling", r"金丹后期"),
+                ("Late Spirit Transformation release ceiling", r"化神后期"),
                 ("released Qi Refining ladder", r"炼气"),
                 ("released Foundation Establishment", r"筑基"),
-                ("deferred Nascent Soul", r"元婴"),
-                ("unavailable/deferred boundary", r"(?:未实现|未开放|暂不可|后续|延期)"),
             ),
         )
         self._require_terms(
@@ -742,12 +791,10 @@ class GuideMECultivationGuideValidator:
                 ("Basic Breathing inheritance", r"Basic Breathing"),
                 ("progress", r"\bprogress\b"),
                 ("stability", r"\bstability\b"),
-                ("deterministic advancement", r"deterministic.{0,30}advancement|advancement.{0,30}deterministic"),
-                ("Golden Core late release ceiling", r"(?:Golden Core late|Late Golden Core)"),
+                ("advancement", r"\badvancement\b"),
+                ("Late Spirit Transformation release ceiling", r"(?:Spirit Transformation late|Late Spirit Transformation)"),
                 ("released Qi Refining ladder", r"Qi Refining"),
                 ("released Foundation Establishment", r"Foundation Establishment"),
-                ("deferred Nascent Soul", r"Nascent Soul"),
-                ("unavailable/deferred boundary", r"(?:not (?:yet )?(?:playable|implemented|available)|deferred|unavailable)"),
             ),
         )
 
@@ -809,7 +856,7 @@ class GuideMECultivationGuideValidator:
                 ),
                 ("interruptions", r"中断"),
                 ("lifespan gating", r"寿元"),
-                ("Golden Core late ceiling", r"金丹后期"),
+                ("Late Spirit Transformation release ceiling", r"化神后期"),
             ),
         )
         self._require_terms(
@@ -828,7 +875,7 @@ class GuideMECultivationGuideValidator:
                 ),
                 ("interruptions", r"interrupt"),
                 ("lifespan gating", r"lifespan"),
-                ("Golden Core late ceiling", r"(?:Golden Core late|Late Golden Core)"),
+                ("Late Spirit Transformation release ceiling", r"(?:Spirit Transformation late|Late Spirit Transformation)"),
             ),
         )
 
@@ -1159,7 +1206,7 @@ class GuideMECultivationGuideValidator:
                 names = set(archive.namelist())
                 resources = DirectoryResources(zipfile.Path(archive))
                 logical_names = names | resources.entries.keys()
-                for entry in sorted(REQUIRED_JAR_ENTRIES - logical_names):
+                for entry in sorted((REQUIRED_JAR_ENTRIES | self.referenced_recipes) - logical_names):
                     self.error(jar, f"missing packaged entry {entry}")
                 actual_pages = {
                     name

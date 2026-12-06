@@ -3,6 +3,9 @@ package com.example.yuanxian.client.forging.jei;
 import com.example.yuanxian.forging.array.DingCrafting;
 import com.example.yuanxian.forging.array.ForgingArrayContent;
 import com.example.yuanxian.forging.array.ForgingArrayRules;
+import com.example.yuanxian.forging.ForgingIngredients;
+import com.example.yuanxian.forging.PreparationBlockEntity;
+import com.example.yuanxian.forging.Workpiece;
 import java.util.Arrays;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -94,6 +97,17 @@ public final class ForgingJeiCategory implements IRecipeCategory<ForgingJeiRecip
                     .ifPresent(entry -> tooltip.add(Component.literal("所需炉鼎 ").append(entry.tier().label())));
             if (!DingCrafting.requiresDing(recipe.id())) {
                 tooltip.add(Component.literal("也可用单方块工位起坯、手工加工和装配。"));
+                tooltip.add(Component.literal("普通鼎自动制作每件实付"));
+                PreparationBlockEntity.automaticCosts(new Workpiece(recipe.id(), 0, 0, 0), true).forEach(
+                        (id, count) -> tooltip.add(ForgingIngredients.description(id).copy().append(" ×" + count)));
+            } else {
+                var definitions = DingCrafting.recipes();
+                for (int i = 0; i < definitions.size(); i++) {
+                    if (!definitions.get(i).definition().id().equals(recipe.id())) continue;
+                    for (int method = 1; method < 3; method++) tooltip.add(Component.literal(
+                            DingCrafting.process(method).label() + " · 中品灵石 ×" + DingCrafting.cost(i, method)));
+                    break;
+                }
             }
         }
     }

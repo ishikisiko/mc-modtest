@@ -20,19 +20,33 @@ public final class ForgingJeiPlugin implements IModPlugin {
         return ResourceLocation.fromNamespaceAndPath("yuanxian", "forging");
     }
     @Override public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new ForgingJeiCategory(registration.getJeiHelpers().getGuiHelper()));
+        var gui = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(new ForgingJeiCategory(gui));
+        for (var station : WorkstationJeiCategory.Station.values())
+            registration.addRecipeCategories(new WorkstationJeiCategory(gui, station));
     }
     @Override public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(ForgingJeiCategory.TYPE,
                 ForgingJeiRecipe.create(ForgingRules.get(), WorkshopRules.get()));
+        for (var station : WorkstationJeiCategory.Station.values())
+            registration.addRecipes(station.type, WorkstationJeiCatalog.recipes(station));
+        AcquisitionJei.register(registration);
     }
     @Override public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.FORGING_ANVIL.get()), ForgingJeiCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.FORGING_TABLE.get()), ForgingJeiCategory.TYPE);
+        registration.addRecipeCatalyst(ForgingJeiCategory.stack(WorkstationJeiCatalog.ARRAY), ForgingJeiCategory.TYPE);
+        for (var station : WorkstationJeiCategory.Station.values())
+            for (String catalyst : station.catalysts)
+                registration.addRecipeCatalyst(ForgingJeiCategory.stack(catalyst), station.type);
     }
     @Override public void onRuntimeAvailable(IJeiRuntime runtime) {
         var recipes = runtime.getRecipeManager().createRecipeLookup(ForgingJeiCategory.TYPE).get().toList();
         LoggerFactory.getLogger(ForgingJeiPlugin.class).info("FORGING_JEI recipes={} outputs={}",
                 recipes.size(), recipes.stream().map(ForgingJeiRecipe::output).toList());
+        for (var station : WorkstationJeiCategory.Station.values()) {
+            var entries = runtime.getRecipeManager().createRecipeLookup(station.type).get().toList();
+            LoggerFactory.getLogger(ForgingJeiPlugin.class).info("WORKSTATION_JEI {} recipes={}", station.id, entries.size());
+        }
     }
 }

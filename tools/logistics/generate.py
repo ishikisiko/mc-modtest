@@ -193,20 +193,27 @@ def array_orientation(rows, facing):
                *(abs(hi - lo) for lo, hi in zip(a, b, strict=True)), material]
 
 
+ARRAY_RECIPES = {
+    "ring": (["minecraft:smooth_stone", "minecraft:copper_ingot"], 2),
+    "foot": (["yuanxian:space_array_stone", "minecraft:stone_bricks"], 1),
+    "post": (["yuanxian:space_array_pillar_base", "yuanxian:low_grade_spirit_stone"], 1),
+    "focus": (["minecraft:amethyst_shard", "yuanxian:medium_grade_spirit_stone"], 1),
+    "port": (["yuanxian:space_array_stone", "minecraft:hopper"], 1),
+    "fuel": (["minecraft:smooth_stone", "minecraft:hopper", "yuanxian:low_grade_spirit_stone"], 1),
+}
+
+
+def recipe_ids(array_art):
+    return set(BLOCKS) | PLUGINS.keys() | {
+        part["id"] for role, part in array_art["parts"].items() if role in ARRAY_RECIPES
+    }
+
+
 def array_files(art, handled_materials):
     output = {}
     for i, (name, palette) in enumerate(art["material"].items()):
         if name not in handled_materials:
             output[ASSETS / f"textures/block/logistics/{name.lower()}.png"] = texture(name, palette, i)
-
-    recipes = {
-        "ring": (["minecraft:smooth_stone", "minecraft:copper_ingot"], 2),
-        "foot": (["yuanxian:space_array_stone", "minecraft:stone_bricks"], 1),
-        "post": (["yuanxian:space_array_pillar_base", "yuanxian:low_grade_spirit_stone"], 1),
-        "focus": (["minecraft:amethyst_shard", "yuanxian:medium_grade_spirit_stone"], 1),
-        "port": (["yuanxian:space_array_stone", "minecraft:hopper"], 1),
-        "fuel": (["minecraft:smooth_stone", "minecraft:hopper", "yuanxian:low_grade_spirit_stone"], 1),
-    }
     directions = ("south", "west", "north", "east", "up", "down")
     for role, part in art["parts"].items():
         block = part["id"]
@@ -228,9 +235,9 @@ def array_files(art, handled_materials):
                 "entries": [{"type": "minecraft:item", "name": result}],
                 "conditions": [{"condition": "minecraft:survives_explosion"}]}],
         })
-        if role not in recipes:
+        if role not in ARRAY_RECIPES:
             continue
-        ingredients, count = recipes[role]
+        ingredients, count = ARRAY_RECIPES[role]
         output[DATA / f"recipe/{block}.json"] = encode({
             "type": "minecraft:crafting_shapeless", "category": "redstone",
             "ingredients": [{"item": item} for item in ingredients], "result": {"id": result, "count": count},
