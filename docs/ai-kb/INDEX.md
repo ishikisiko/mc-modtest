@@ -125,6 +125,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [全功法通用成长与长期使用方案](../features/technique-universal-growth-plan.md)记录 2026-12-07 面向全目录 381 门功法的五阶段修习、主动招式圆满时解锁的四类派生、主动招式与身法的随境升炼、三栏心法的传承衔接，以及 H 菜单「修习」页和分期计划（设计提案，尚未实现）。
 
+[兵器招式圆满派生方案](../features/weapon-technique-mastery-variants.md)列出剑、枪、拳套在四种招式样式下的派生参数、61 门兵器招式的归属，以及遗迹功法和配套法器的结算规则（设计提案，尚未实现）。
+
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
