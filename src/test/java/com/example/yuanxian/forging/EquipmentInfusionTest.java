@@ -59,6 +59,13 @@ class EquipmentInfusionTest {
                             Registry.register(items, id, WorkshopToolSets.create(kind,tier,new Item.Properties()));
                             continue;
                         }
+                        if (recipe.id().equals("qi_tingyu_sword") || recipe.id().equals("zhuji_yuheng_yizhuang_sword")) {
+                            boolean foundation = recipe.id().equals("zhuji_yuheng_yizhuang_sword");
+                            var tier = foundation ? Tiers.DIAMOND : Tiers.IRON;
+                            var attributes = net.minecraft.world.item.SwordItem.createAttributes(tier, foundation ? 5 : 3, -2.4F);
+                            Registry.register(items, id, new Item(new Item.Properties().durability(tier.getUses()).attributes(attributes)));
+                            continue;
+                        }
                         var armor=com.example.yuanxian.equipment.EquipmentCatalogue.bundled().stream().filter(a->a.id().equals(id)).findFirst();
                         Registry.register(items,id,armor.<Item>map(a->new com.example.yuanxian.equipment.EquipmentArmorItem(new Item.Properties(),a))
                                 .orElseGet(()->new Item(new Item.Properties().durability(250))));
@@ -76,6 +83,10 @@ class EquipmentInfusionTest {
                 var temper=ModDataComponents.TEMPER.getId();
                 if(!components.containsKey(temper))Registry.register(components,temper,DataComponentType.<TemperRecord>builder()
                         .persistent(TemperRecord.CODEC).networkSynchronized(TemperRecord.STREAM_CODEC).build());
+                var upgrades = ModDataComponents.WEAPON_UPGRADES.getId();
+                if (!components.containsKey(upgrades)) Registry.register(components, upgrades, DataComponentType.<Integer>builder()
+                        .persistent(com.mojang.serialization.Codec.intRange(0, 3))
+                        .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
                 var craft=ModDataComponents.FORGE_CRAFT.getId();
                 if(!components.containsKey(craft))Registry.register(components,craft,DataComponentType.<ForgeCraft>builder().persistent(ForgeCraft.CODEC).networkSynchronized(ForgeCraft.STREAM_CODEC).build());
                 var heat=ModDataComponents.FORGE_HEAT.getId();

@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.193.1
+
+- 炼器鼎的「炉方」新增兵器改造。套装锭兵器达到累计历练门槛后可补铸一次，获得高一境同类兵器的基础数值，并继承已经完成的强化。兵器也可精炼一项本体特性，补铸前后均可操作。
+
 ## 0.193.0-fix1
 
 - 炼气和筑基器谱可在玄枢多方块鼎内直接锻造成品，也能通过单方块工位手工炼制。

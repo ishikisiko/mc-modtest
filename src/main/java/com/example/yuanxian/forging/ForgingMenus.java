@@ -34,6 +34,6 @@ public final class ForgingMenus {
     }
 
     private static void validateIngotRecipes(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> { IngotRecipes.all(); });
+        event.enqueueWork(() -> { IngotRecipes.all(); WeaponUpgrade.validate(); });
     }
 }

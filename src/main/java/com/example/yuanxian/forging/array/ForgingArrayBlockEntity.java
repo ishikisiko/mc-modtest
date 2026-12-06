@@ -81,6 +81,8 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
         var structure = freshCheck();
         if (!structure.formed()) return reject(2);
         if (!structure.tier().atLeast(IngotRecipes.refiningTier(items.get(0)))) return reject(17);
+        var recastMetal = WeaponUpgrade.recastMetal(items.get(0));
+        if (recastMetal != null && !IngotForgeMenu.reachedRealm(player, recastMetal)) return reject(22);
         if(!items.get(1).isEmpty())return reject(3);
         int cap=EquipmentInfusion.qualityCap(player);
         if(!usableFire())return reject(12);

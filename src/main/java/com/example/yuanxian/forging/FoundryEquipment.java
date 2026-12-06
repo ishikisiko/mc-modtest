@@ -66,7 +66,8 @@ public final class FoundryEquipment {
         var before=stack.getAttributeModifiers();
         var entries=new ArrayList<>(before.modifiers());
         entries.removeIf(e->e.modifier().id().getNamespace().equals("yuanxian")&&MODIFIERS.contains(e.modifier().id().getPath()));
-        var defaults=stack.getItem().getDefaultInstance().getAttributeModifiers();
+        var baseItem=WeaponUpgrade.base(stack);
+        var defaults=baseItem.getAttributeModifiers();
         if(!armor){
             double base=1+defaults.modifiers().stream().filter(e->e.attribute().equals(Attributes.ATTACK_DAMAGE)&&e.modifier().operation()==AttributeModifier.Operation.ADD_VALUE).mapToDouble(e->e.modifier().amount()).sum();
             double ordinary=base+entries.stream().filter(e->e.attribute().equals(Attributes.ATTACK_DAMAGE)
@@ -86,7 +87,7 @@ public final class FoundryEquipment {
         }
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS,new ItemAttributeModifiers(entries,before.showInTooltip()));
         // WorkshopEquipment has just rebuilt the mundane/treatment durability from its immutable base.
-        double cap=stack.getItem().getDefaultInstance().getMaxDamage()*(1+FoundryRules.get().caps().durability());
+        double cap=baseItem.getMaxDamage()*(1+FoundryRules.get().caps().durability());
         stack.set(DataComponents.MAX_DAMAGE,Math.max(1,(int)Math.ceil(Math.min(cap,WorkshopEquipment.baseDurability(stack)*(1+benefits.durability())*(armor?1:h.durability())))));
     }
     private static void add(List<ItemAttributeModifiers.Entry> entries,net.minecraft.core.Holder<Attribute> attribute,String id,double value,EquipmentSlotGroup slot){add(entries,attribute,id,value,slot,AttributeModifier.Operation.ADD_VALUE);}

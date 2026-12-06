@@ -57,6 +57,12 @@ public final class WorkshopEquipment {
         if(craft.weapon()){
             var before=stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY);
             var entries=new ArrayList<>(before.modifiers());entries.removeIf(e->e.modifier().id().equals(ATTACK));
+            if (WeaponUpgrade.recast(stack)) {
+                var base = WeaponUpgrade.base(stack).getAttributeModifiers().modifiers();
+                entries.removeIf(entry -> base.stream().anyMatch(replacement ->
+                        replacement.attribute().equals(entry.attribute()) && replacement.modifier().id().equals(entry.modifier().id())));
+                entries.addAll(base);
+            }
             double attack=r.edge()*rules.attack_per_strike()+edgeTreatment(r)*rules.treatment_attack();
             if(attack>0)entries.add(new ItemAttributeModifiers.Entry(Attributes.ATTACK_DAMAGE,
                     new AttributeModifier(ATTACK,attack,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND));
@@ -66,7 +72,7 @@ public final class WorkshopEquipment {
     }
     public static int baseDurability(ItemStack stack){
         var r=record(stack);var rules=WorkshopRules.get();
-        int base=stack.getItem().getDefaultInstance().getMaxDamage();
+        int base=WeaponUpgrade.base(stack).getMaxDamage();
         var mark=stack.get(ModDataComponents.FORGE_MARK.get());
         double forged=mark!=null&&mark.trait().equals("tough")?ForgingRules.get().trait("tough").value(mark.quality()):1;
         double durability=1+r.endurance()*rules.durability_per_strike()+toughTreatment(r)*rules.treatment_durability();
@@ -80,6 +86,11 @@ public final class WorkshopEquipment {
     public static void tooltip(ItemStack stack,List<Component> lines){
         var craft=craft(stack);if(craft.isEmpty())return;
         var r=record(stack);var rules=WorkshopRules.get();
+        var upgraded = WeaponUpgrade.recastMetal(stack);
+        if (upgraded != null) upgraded.realm().ifPresent(realm -> lines.add(Component.translatable(
+                IngotForgeMenu.TEXT + "upgrades.recast_tooltip",
+                Component.translatable("cultivation.realm." + realm.getNamespace() + "." + realm.getPath()))));
+        if (WeaponUpgrade.refined(stack)) lines.add(Component.translatable(IngotForgeMenu.TEXT + "upgrades.refined"));
         var work=FoundryEquipment.record(stack);var benefits=FoundryEquipment.benefits(stack);
         lines.add(Component.translatable("foundry.yuanxian.bonus_detail",amount(benefits.attack()*100),amount(benefits.speed()*100),amount(benefits.durability()*100),amount(benefits.armor()*100),amount(-benefits.qiDiscount()*100)).withStyle(net.minecraft.ChatFormatting.AQUA));
         if(!craft.get().armor())lines.add(Component.translatable("foundry.yuanxian.handle",FoundryEquipment.handle(stack).name()).withStyle(net.minecraft.ChatFormatting.GRAY));

@@ -44,11 +44,14 @@ public final class InnateGearRules {
     private InnateGearRules() { }
 
     public static ResourceLocation id(ItemStack stack) { return BuiltInRegistries.ITEM.getKey(stack.getItem()); }
-    public static List<Trait> traits(ItemStack stack) { return traits(id(stack)); }
+    public static List<Trait> traits(ItemStack stack) { return com.example.yuanxian.forging.WeaponUpgrade.traits(stack, traits(id(stack))); }
     public static List<Trait> traits(ResourceLocation id) { return Data.GEAR.getOrDefault(id, List.of()); }
     public static Trait special(String item, int index) {
         return traits(ResourceLocation.fromNamespaceAndPath("yuanxian", item)).stream()
                 .filter(r -> r.signal() == Signal.SPECIAL).skip(index).findFirst().orElseThrow();
+    }
+    public static Trait special(ItemStack stack, int index) {
+        return traits(stack).stream().filter(rule -> rule.signal() == Signal.SPECIAL).skip(index).findFirst().orElseThrow();
     }
     public static Map<ResourceLocation, List<Trait>> entries() { return Data.GEAR; }
 

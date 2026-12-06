@@ -47,7 +47,8 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
         "尚未研习此器谱",
         "请装配进料舱与出料舱",
         "蕴灵舱中品灵石不足",
-        "锻造失败"
+        "锻造失败",
+        "修为还没达到此兵器补铸后的境界"
     };
     private Button start, cancel, nurture, trueFire, nextTraits;
     private final List<Button> traits = new ArrayList<>();

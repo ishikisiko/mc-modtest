@@ -39,6 +39,10 @@ public final class ModDataComponents {
                     .persistent(com.example.yuanxian.forging.TemperRecord.CODEC)
                     .networkSynchronized(com.example.yuanxian.forging.TemperRecord.STREAM_CODEC));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WEAPON_UPGRADES =
+            DATA_COMPONENTS.registerComponentType("weapon_upgrades", builder -> builder
+                    .persistent(Codec.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** The technique a manual teaches. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> TECHNIQUE =
             DATA_COMPONENTS.registerComponentType("technique", builder -> builder

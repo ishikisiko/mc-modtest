@@ -22,7 +22,7 @@ public final class AuxiliaryRefining {
         EquipmentInfusion.Preparation base;
         if(completed.infused()){
             var recipe=ForgingRules.get().recipe(WorkshopEquipment.craft(input).orElseThrow().recipe()).orElseThrow();
-            base=new EquipmentInfusion.Preparation(0,input.copy(),WorkshopRules.get().infusionCosts(recipe,completed.trait()));
+            base=new EquipmentInfusion.Preparation(0,input.copy(),EquipmentInfusion.costs(input,recipe,completed.trait()));
         }else base=EquipmentInfusion.prepare(input,trait,cap);
         if(!base.valid())return base;
         var result=base.result().copy();var seed=fire.get(ModDataComponents.FIRE_SEED.get());

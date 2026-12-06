@@ -24,7 +24,7 @@ public final class IngotRecipes {
         public ItemStack result() { return new ItemStack(BuiltInRegistries.ITEM.get(output), count); }
     }
 
-    private record Config(JsonObject data, Map<ResourceLocation, Tier> realmTiers) { }
+    private record Config(JsonObject data, Map<ResourceLocation, Tier> realmTiers, List<ResourceLocation> realmOrder) { }
     private static final class Definition { private static final Config CONFIG = readConfig(); }
     private static final class Builtin { private static final List<Recipe> RECIPES = load(); }
 
@@ -32,7 +32,21 @@ public final class IngotRecipes {
 
     public static List<Recipe> all() { return Builtin.RECIPES; }
 
+    static Recipe metal(String item) {
+        var id = ResourceLocation.parse(item);
+        return all().stream().filter(recipe -> recipe.operation() == Operation.MELT && recipe.output().equals(id))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown weapon upgrade metal " + item));
+    }
+
+    static boolean nextRealm(ResourceLocation original, ResourceLocation target) {
+        var order = Definition.CONFIG.realmOrder();
+        int index = order.indexOf(original);
+        return index >= 0 && index + 1 < order.size() && order.get(index + 1).equals(target);
+    }
+
     public static Tier refiningTier(ItemStack equipment) {
+        var recast = WeaponUpgrade.recastMetal(equipment);
+        if (recast != null) return recast.minimumTier() == Tier.NONE ? Tier.BASE : recast.minimumTier();
         return WorkshopEquipment.craft(equipment)
                 .flatMap(craft -> ForgingRules.get().recipe(craft.recipe()))
                 .map(IngotRecipes::refiningTier).orElse(Tier.BASE);
@@ -56,7 +70,7 @@ public final class IngotRecipes {
                 if (realmTiers.putIfAbsent(realm, minimumTier(tier)) != null)
                     throw new IllegalArgumentException("Duplicate furnace realm " + realm);
             }
-            return new Config(data, Map.copyOf(realmTiers));
+            return new Config(data, Map.copyOf(realmTiers), List.copyOf(realmTiers.keySet()));
         } catch (Exception failure) {
             throw new IllegalStateException("Cannot load " + RESOURCE, failure);
         }

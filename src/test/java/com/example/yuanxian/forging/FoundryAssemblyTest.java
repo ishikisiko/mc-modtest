@@ -16,6 +16,33 @@ class FoundryAssemblyTest {
         piece.set(ModDataComponents.FORGE_CRAFT.get(),ForgeCraft.EMPTY.work(target,quality));return piece;
     }
     private ItemStack handle(String id){return new ItemStack(ModItems.FOUNDRY_ITEMS.get(id+"_handle").get());}
+    @Test void recastAndRefinementUseTheHigherBaseAndKeepInvestmentInEitherOrder() {
+        var original = AssemblyPlan.prepare(ground("qi_tingyu_sword", 6500), handle("bamboo"), 3).result();
+        original.set(ModDataComponents.TEMPER.get(), new TemperRecord(0, 8, 0, 0, 0));
+        original = EquipmentInfusion.prepare(original, "sharp", 4).result();
+        original.setDamageValue(original.getMaxDamage() / 3);
+        original.set(DataComponents.CUSTOM_NAME, Component.literal("听雨旧剑"));
+        assertEquals(48, WeaponUpgrade.lifetimeExperience(original));
+        var upgraded = WeaponUpgrade.apply(WeaponUpgrade.apply(original, WeaponUpgrade.RECAST), WeaponUpgrade.REFINE);
+        var reverse = WeaponUpgrade.apply(WeaponUpgrade.apply(original, WeaponUpgrade.REFINE), WeaponUpgrade.RECAST);
+        assertTrue(ItemStack.matches(upgraded, reverse));
+        assertSame(original.getItem(), upgraded.getItem());
+        assertEquals(1561, WeaponUpgrade.base(upgraded).getMaxDamage());
+        assertEquals(9, attack(WeaponUpgrade.base(upgraded)), 0.00001);
+        assertEquals(original.getHoverName(), upgraded.getHoverName());
+        assertEquals(WorkshopEquipment.record(original), WorkshopEquipment.record(upgraded));
+        assertEquals(original.get(ModDataComponents.FORGE_MARK.get()), upgraded.get(ModDataComponents.FORGE_MARK.get()));
+        assertEquals(FoundryEquipment.record(original), FoundryEquipment.record(upgraded));
+        assertEquals(original.getDamageValue() / (double) original.getMaxDamage(),
+                upgraded.getDamageValue() / (double) upgraded.getMaxDamage(), 1.0 / upgraded.getMaxDamage());
+        var wet = com.example.yuanxian.equipment.traits.InnateGearRules.traits(upgraded).get(1);
+        assertEquals(80, wet.duration());
+        assertEquals(-0.08, wet.value());
+        var registry = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        var saved = ItemStack.parse(registry, upgraded.save(registry)).orElseThrow();
+        WorkshopEquipment.refresh(saved);
+        assertTrue(ItemStack.matches(upgraded, saved));
+    }
     @Test void everyMaterialHasARealDistinctAssemblyAndDefaultAutomaticHandleIsWood(){
         var blank=ground("qingfeng_sword",5000);var before=blank.copy();
         for(var h:FoundryRules.get().handles()){

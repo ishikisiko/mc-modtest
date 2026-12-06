@@ -403,7 +403,7 @@ public final class InnateGearCombat {
         int duration = effect.getDuration();
         boolean softened = false;
         if (xuanji) {
-            duration = Math.max(1, (int) Math.floor(duration * (1 - special("huashen_xuanji_sword", 0).value())));
+            duration = Math.max(1, (int) Math.floor(duration * (1 - special(actor.getMainHandItem(), 0).value())));
             var shield = id("huashen_xuanji_sword/2");
             softened = !state.usedWard && effect.getEffect().equals(MobEffects.MOVEMENT_SLOWDOWN) && sourceShield(actor, shield) > 0;
             if (softened) duration = Math.max(0, duration - (int) special("huashen_xuanji_sword", 3).value());
@@ -423,7 +423,7 @@ public final class InnateGearCombat {
         if (wuye) {
             var key = new Key(id("night_spear_slow"), null);
             if (state.cooldowns.getOrDefault(key, 0L) <= now(actor)) {
-                var rule = special("zhuji_wuyao_yeque_spear", 0);
+                var rule = special(actor.getMainHandItem(), 0);
                 double reduction = Math.min(.9, .15 * (effect.getAmplifier() + 1));
                 double compensation = reduction * rule.value() / (1 - reduction);
                 apply(actor, new Timed(Effect.MOVE, null, compensation, now(actor) + duration, actor, true,

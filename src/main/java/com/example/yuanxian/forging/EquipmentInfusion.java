@@ -27,7 +27,7 @@ public final class EquipmentInfusion {
     public static Preparation prepare(ItemStack input, String trait, int cap) {
         var craft=WorkshopEquipment.craft(input);
         if(input.getCount()!=1||craft.isEmpty()||ForgedEquipment.infused(input)
-                || com.example.yuanxian.forging.array.DingCrafting.requiresDing(craft.get().recipe()))return rejected(2);
+                || !WeaponUpgrade.recast(input) && com.example.yuanxian.forging.array.DingCrafting.requiresDing(craft.get().recipe()))return rejected(2);
         if(cap<1||cap>4)return rejected(7);
         var completed=input.get(ModDataComponents.FORGE_MARK.get());
         if(completed==null)return rejected(20);
@@ -36,8 +36,19 @@ public final class EquipmentInfusion {
 
         var result=input.copyWithCount(1);
         ForgedEquipment.apply(result,new ForgeMark(trait,completed.quality()));
-        if(result.has(ModDataComponents.TEMPER.get()))WorkshopEquipment.refresh(result);
-        return new Preparation(0,result,WorkshopRules.get().infusionCosts(recipe,trait));
+        if(result.has(ModDataComponents.TEMPER.get()) || WeaponUpgrade.recast(result))WorkshopEquipment.refresh(result);
+        return new Preparation(0,result,costs(input,recipe,trait));
+    }
+
+    static Map<String, Integer> costs(ItemStack stack, ForgingRules.Recipe recipe, String trait) {
+        var costs = WorkshopRules.get().infusionCosts(recipe,trait);
+        var metal = WeaponUpgrade.recastMetal(stack);
+        if (metal != null) {
+            costs = new java.util.TreeMap<>(costs);
+            costs.computeIfPresent(recipe.infusionMaterial(), (key, count) -> count == 1 ? null : count - 1);
+            costs.merge(metal.output().toString(), 1, Integer::sum);
+        }
+        return costs;
     }
 
     private static Preparation rejected(int reason) {

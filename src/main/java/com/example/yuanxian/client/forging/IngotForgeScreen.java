@@ -10,6 +10,7 @@ import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.ForgingIngredients;
 import com.example.yuanxian.forging.IngotForgeMenu;
 import com.example.yuanxian.forging.IngotRecipes;
+import com.example.yuanxian.forging.WeaponUpgrade;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,7 +33,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     private IngotRecipes.Operation operation = IngotRecipes.Operation.MELT;
     private List<IngotRecipes.Recipe> visibleRecipes;
     private EditBox search;
-    private Button start, book;
+    private Button start, book, upgradeView, recast, refine;
     private final List<Button> modes = new ArrayList<>();
     private boolean choosingMode;
     private Button previous;
@@ -53,7 +54,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
         super.init();
         String query = search == null ? "" : search.getValue();
         var hint = Component.translatable(TEXT + "search");
-        search = addRenderableWidget(new EditBox(font, leftPos + 164, topPos + 6, 142, 14, hint));
+        search = addRenderableWidget(new EditBox(font, leftPos + 128, topPos + 6, 102, 14, hint));
         search.setHint(hint);
         search.setMaxLength(64);
         search.setValue(query);
@@ -130,6 +131,12 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                         35,
                         Component.translatable(TEXT + "start"),
                         b -> submit());
+        upgradeView = control(Part.HAMMER, 236, 3, 75, 18, Component.empty(),
+                b -> send(IngotForgeMenu.UPGRADE_VIEW));
+        recast = control(Part.CRUCIBLE, 12, 114, 86, 19, Component.translatable(TEXT + "upgrades.recast"),
+                b -> send(IngotForgeMenu.RECAST_BUTTON));
+        refine = control(Part.RUNE, 166, 114, 85, 19, Component.translatable(TEXT + "upgrades.refine"),
+                b -> send(IngotForgeMenu.REFINE_BUTTON));
         updateButtons();
     }
 
@@ -168,10 +175,14 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
 
     private void submit() {
         var recipe = selected();
-        if (recipe != null && minecraft != null && minecraft.gameMode != null) {
+        if (recipe != null) send(recipes.indexOf(recipe));
+    }
+
+    private void send(int button) {
+        if (minecraft != null && minecraft.gameMode != null) {
             submitted = true;
-            minecraft.gameMode.handleInventoryButtonClick(
-                    menu.containerId, recipes.indexOf(recipe));
+            choosingMode = false;
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
         }
     }
 
@@ -199,10 +210,27 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     protected void containerTick() {
         super.containerTick();
         refreshStart();
+        if (recast.visible != menu.upgrades()) updateButtons();
     }
 
     private void refreshStart() {
+        boolean upgrades = menu.upgrades();
+        book.visible = start.visible = !upgrades;
+        search.setVisible(!upgrades && operation == IngotRecipes.Operation.PATTERN);
+        upgradeView.setMessage(Component.translatable(TEXT + (upgrades ? "upgrades.back" : "upgrades.open")));
+        recast.visible = refine.visible = upgrades;
+        if (upgrades) {
+            previous.visible = next.visible = false;
+            for (var row : rows) row.visible = false;
+            for (var mode : modes) mode.visible = false;
+            recast.active = menu.output().isEmpty() && offer(WeaponUpgrade.RECAST) != null;
+            refine.active = menu.output().isEmpty() && offer(WeaponUpgrade.REFINE) != null;
+        }
         start.active = !visibleRecipes.isEmpty() && menu.output().isEmpty();
+    }
+
+    private WeaponUpgrade.Offer offer(int action) {
+        return menu.weapon().isEmpty() ? null : WeaponUpgrade.offer(menu.weapon(), action);
     }
 
     @Override
@@ -238,8 +266,10 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, 10, 8, INK, false);
-        var recipe = selected();
-        if (recipe == null) {
+        var recipe = menu.upgrades() ? null : selected();
+        if (menu.upgrades()) {
+            renderUpgrades(graphics);
+        } else if (recipe == null) {
             graphics.drawString(
                     font, Component.translatable(TEXT + "no_match"), 12, 48, INK, false);
         } else {
@@ -250,6 +280,43 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
         if (status != 0)
             graphics.drawString(
                     font, Component.translatable(TEXT + "status." + status), 10, 139, INK, false);
+    }
+
+    private void renderUpgrades(GuiGraphics graphics) {
+        if (menu.weapon().isEmpty()) {
+            if (menu.output().isEmpty()) graphics.drawString(font,
+                    Component.translatable(TEXT + "upgrades.insert"), 13, 45, INK, false);
+            return;
+        }
+        var recastOffer = offer(WeaponUpgrade.RECAST);
+        if (recastOffer != null) {
+            renderOffer(graphics, recastOffer, 12, 33);
+            graphics.drawString(font, Component.translatable(TEXT + "upgrades.experience",
+                    WeaponUpgrade.lifetimeExperience(menu.weapon()), WeaponUpgrade.requiredExperience()), 58, 69, INK, false);
+        } else {
+            graphics.drawString(font, Component.translatable(TEXT + "upgrades.no_recast"), 12, 42, INK, false);
+        }
+        var refineOffer = offer(WeaponUpgrade.REFINE);
+        if (refineOffer != null) {
+            renderOffer(graphics, refineOffer, 166, 33);
+            var effect = Component.literal(refineOffer.trait() + "  " + refineOffer.before() + " → " + refineOffer.after());
+            int y = 77;
+            for (var line : font.split(effect, 139)) {
+                graphics.drawString(font, line, 166, y, INK, false);
+                y += 10;
+            }
+        } else {
+            graphics.drawString(font, Component.translatable(TEXT + "upgrades.refined"), 166, 42, INK, false);
+        }
+    }
+
+    private void renderOffer(GuiGraphics graphics, WeaponUpgrade.Offer offer, int x, int y) {
+        graphics.drawString(font, ForgingIngredients.description(offer.metal().output().toString())
+                .copy().append(" ×" + offer.count()), x, y, INK, false);
+        offer.metal().realm().ifPresent(realm -> graphics.drawString(font, Component.translatable(TEXT + "realm",
+                Component.translatable("cultivation.realm." + realm.getNamespace() + "." + realm.getPath())), x, y + 11, INK, false));
+        if (offer.metal().minimumTier() != Tier.NONE) graphics.drawString(font,
+                Component.translatable(TEXT + "station", offer.metal().minimumTier().label()), x, y + 22, INK, false);
     }
 
     private void renderRecipe(GuiGraphics graphics, IngotRecipes.Recipe recipe) {
