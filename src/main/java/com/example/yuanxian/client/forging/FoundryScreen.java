@@ -204,7 +204,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                         WorkshopItems.valid(menu.input())
                                 ? menu.input().get(ModDataComponents.WORKPIECE.get())
                                 : new Workpiece(craft.recipe(), 0, 0, craft.armor() ? 2 : 0);
-                String assembly = craft.usesLining() ? "使用皮革装配。" : "使用普通木柄。";
+                String assembly = craft.usesHandle() ? "使用普通木柄。" : "";
                 second.setTooltip(
                         costs(
                                 PreparationBlockEntity.automaticCosts(
@@ -329,14 +329,14 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
         return switch (status) {
             case 1 -> "放入精磨器坯，或需要换柄的成品。";
             case 2 -> "器坯尚未完成精磨。";
-            case 3 -> "放入柄材，护甲和拳套装配使用皮革。";
+            case 3 -> "检查柄材槽。装配护甲或拳套时留空。";
             case 4 -> "当前已经使用这种柄材。";
             case 5 -> "先取走成品和返还物。";
             case 6 -> "正在组装。";
             case 7 -> "装配状态异常，请取消并取回原件。";
             case 8 -> "组装完成。";
             case 9 -> "玄铁飞剑使用普通木柄。";
-            default -> "待装入器坯和柄材";
+            default -> "待装入器坯";
         };
     }
 
@@ -402,7 +402,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
 
         } else {
             g.drawString(font, "器坯 / 成品", 15, 80, INK, false);
-            g.drawString(font, "柄 / 皮革", 85, 80, INK, false);
+            g.drawString(font, "柄材", 85, 80, INK, false);
             g.drawString(font, "预览 / 成品", 186, 80, INK, false);
             g.drawString(font, "旧柄", 255, 80, INK, false);
             var plan = AssemblyPlan.prepare(menu.input(), menu.material(), 1);

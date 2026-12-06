@@ -129,7 +129,7 @@ public class WorkshopMenu extends AbstractContainerMenu {
         if(action==STRIKE)return 17;
         if(!output().isEmpty())return 1;
         if ((action == START || action == ASSEMBLE || action == INFUSE)
-                && com.example.yuanxian.forging.array.DingCrafting.usesDing(recipe().id())) return 21;
+                && com.example.yuanxian.forging.array.DingCrafting.requiresDing(recipe().id())) return 21;
         if(action==START)return !input().isEmpty()?9:!knows(recipeIndex())?8:0;
         if(input().isEmpty())return 9;
         var piece=piece();boolean equipment=WorkshopEquipment.craft(input()).isPresent();

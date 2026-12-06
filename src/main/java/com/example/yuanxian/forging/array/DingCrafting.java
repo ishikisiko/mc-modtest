@@ -23,12 +23,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-/** Direct high-realm item making. The paid inputs and the sampled result are kept in the ding until resolution. */
+/** Direct equipment crafting. The paid inputs and the sampled result are kept in the ding until resolution. */
 public final class DingCrafting {
     public static final int RECIPE_BUTTON = 1000, PROCESS_BUTTON = 1200, START_BUTTON = 1203, CANCEL_BUTTON = 1204;
     public record Recipe(ForgingRules.Recipe definition, WorkshopRules.Craft craft, Map<String, Integer> ingredients,
                          ForgingArrayRules.Tier tier, int realm) {
         public ItemStack icon() { return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(definition.output()))); }
+        public boolean supportsInfusion() { return realm >= 0; }
         public boolean known(ServerPlayer player) { return !craft.requires_pattern() || ForgingKnowledge.knows(player, craft.recipe()); }
     }
     public record Process(String label, double shift, int[] stones) {}
@@ -41,7 +42,7 @@ public final class DingCrafting {
     private static final List<String> REALMS =
             List.of("yuanxian:golden_core", "yuanxian:nascent_soul", "yuanxian:spirit_transformation");
 
-    public static boolean usesDing(String id) {
+    public static boolean requiresDing(String id) {
         return ForgingRules.get().recipe(id).map(recipe -> REALMS.contains(recipe.qualityTier())).orElse(false);
     }
 
@@ -51,11 +52,10 @@ public final class DingCrafting {
         for (var craft : WorkshopRules.get().crafts()) {
             var definition = ForgingRules.get().recipe(craft.recipe()).orElseThrow();
             int realm = REALMS.indexOf(definition.qualityTier());
-            if (realm < 0) continue;
             var costs = WorkshopRules.get().blankCosts(definition);
-            if (costs.size() != 1) throw new IllegalStateException("锻造器谱应有一种主锭 " + craft.recipe());
+            if (costs.isEmpty()) throw new IllegalStateException("锻造器谱缺少材料 " + craft.recipe());
             ingredients.addAll(costs.keySet());
-            var tier = realm == 0 ? ForgingArrayRules.Tier.CONDENSED : ForgingArrayRules.Tier.STELLAR;
+            var tier = IngotRecipes.refiningTier(definition);
             recipes.add(new Recipe(definition, craft, costs, tier, realm));
         }
         if (recipes.isEmpty() || recipes.size() >= PROCESS_BUTTON - RECIPE_BUTTON)
@@ -85,7 +85,10 @@ public final class DingCrafting {
 
     public static List<Recipe> recipes() { return Definitions.VALUE.recipes(); }
     public static Process process(int index) { return Definitions.VALUE.processes().get(index); }
-    public static int cost(int recipe, int process) { return process(process).stones()[recipes().get(recipe).realm()]; }
+    public static int cost(int recipe, int process) {
+        var spec = recipes().get(recipe);
+        return spec.supportsInfusion() ? process(process).stones()[spec.realm()] : 0;
+    }
     public static boolean ingredient(ItemStack stack) {
         return Definitions.VALUE.ingredients().stream().anyMatch(key -> ForgingIngredients.matches(key, stack));
     }
@@ -112,12 +115,14 @@ public final class DingCrafting {
     boolean chooseRecipe(int index) {
         if (index < 0 || index >= recipes().size()) return false;
         recipe = index;
+        if (!recipes().get(index).supportsInfusion()) process = 0;
         root.setChanged();
         return true;
     }
 
     boolean chooseProcess(int index) {
         if (index < 0 || index >= Definitions.VALUE.processes().size()) return false;
+        if (index != 0 && !recipes().get(recipe).supportsInfusion()) return false;
         process = index;
         root.setChanged();
         return true;
@@ -127,7 +132,7 @@ public final class DingCrafting {
         var spec = recipes().get(recipe);
         if (!tier.atLeast(spec.tier())) return 17;
         if (!spec.known(player)) return 18;
-        if (EquipmentInfusion.qualityCap(player) < 1) return 6;
+        if (spec.supportsInfusion() && EquipmentInfusion.qualityCap(player) < 1) return 6;
         if (!root.hasChamber(ChamberEntity.Mode.INPUT) || !root.hasChamber(ChamberEntity.Mode.OUTPUT)) return 19;
         var supply = new ArrayList<ItemStack>(ingots.getSlots());
         for (int i = 0; i < ingots.getSlots(); i++) supply.add(ingots.getStackInSlot(i).copy());
@@ -226,7 +231,7 @@ public final class DingCrafting {
         for (int i = 0; i < recipes().size(); i++)
             if (recipes().get(i).craft().recipe().equals(tag.getString("Recipe"))) { selected = i; break; }
         recipe = Math.max(0, selected);
-        process = Math.clamp(tag.getInt("Process"), 0, 2);
+        process = recipes().get(recipe).supportsInfusion() ? Math.clamp(tag.getInt("Process"), 0, 2) : 0;
         var input = new ArrayList<ItemStack>();
         for (var entry : tag.getList("Paid", Tag.TAG_COMPOUND)) {
             var stack = ItemStack.parseOptional(registries, (CompoundTag) entry);

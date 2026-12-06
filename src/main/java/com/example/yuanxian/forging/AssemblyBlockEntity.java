@@ -17,7 +17,7 @@ public final class AssemblyBlockEntity extends FoundryBlockEntity {
     @Override public FoundryMenu.Kind kind(){return FoundryMenu.Kind.ASSEMBLY;}
     @Override public boolean active(){return owner!=null||invalid;}
     @Override public boolean canPlaceItem(int slot,ItemStack stack){return !active()&&(slot==0&&(WorkshopItems.valid(stack)||WorkshopEquipment.craft(stack).isPresent())
-            ||slot==1&&(stack.getItem() instanceof FoundryMaterialItem p&&!p.flame()||ForgingIngredients.matches(FoundryRules.get().assembly().armor_material(),stack)));}
+            ||slot==1&&stack.getItem() instanceof FoundryMaterialItem p&&!p.flame());}
     @Override public boolean action(ServerPlayer player,FoundryMenu menu,int button){
         if(!actor(player,menu))return false;
         if(button==1&&active()&&(owner==null||owner.equals(player.getUUID())||player.hasPermissions(2))){reset();setChanged();return true;}
@@ -37,7 +37,7 @@ public final class AssemblyBlockEntity extends FoundryBlockEntity {
         if(invalid||!ItemStack.matches(snapshot,items.get(0))||!ItemStack.matches(material,items.get(1))){invalid=true;status=7;return;}
         if(!items.get(2).isEmpty()||!items.get(3).isEmpty()){status=5;return;}
         progress++;setChanged();if(progress<duration)return;
-        items.set(0,ItemStack.EMPTY);items.get(1).shrink(1);items.set(2,frozen);items.set(3,returned);
+        items.set(0,ItemStack.EMPTY);if(!material.isEmpty())items.get(1).shrink(1);items.set(2,frozen);items.set(3,returned);
         var actor=owner==null?null:((net.minecraft.server.level.ServerLevel)level).getServer().getPlayerList().getPlayer(owner);
         if(!frozen.isEmpty()&&com.example.yuanxian.aptitude.AptitudeRuntime.nearStation(actor,level,worldPosition))com.example.yuanxian.aptitude.AptitudeRuntime.equipmentCompleted(actor,frozen,false);
         if(quality==0&&actor!=null)actor.displayClientMessage(net.minecraft.network.chat.Component.literal("炼器失败，材料已消耗。"),false);

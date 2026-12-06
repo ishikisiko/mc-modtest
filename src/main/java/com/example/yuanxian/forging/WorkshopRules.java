@@ -24,7 +24,7 @@ public record WorkshopRules(int version, int shape_percent, int strike_ticks,
         public boolean treatment(int choice){return choice>=0&&choice<=2&&(!armor()||choice==2);}
         public boolean training(int choice){return choice>=1&&choice<=3&&(!armor()||choice==2);}
         public boolean flyingSword(){return kind.equals("flying_sword");}
-        public boolean usesLining(){return armor()||kind.equals("gauntlet");}
+        public boolean usesHandle(){return !armor()&&!kind.equals("gauntlet");}
         public boolean weapon(){return kind.equals("sword")||kind.equals("spear")||kind.equals("gauntlet");}
         public boolean tool(){return TOOL_KINDS.contains(kind);}
         public String modelKey(){

@@ -87,9 +87,17 @@ class FoundryAssemblyTest {
         assertFalse(AssemblyPlan.prepare(item,new ItemStack(Items.DIRT),4).valid());
         assertFalse(AssemblyPlan.prepare(item.copyWithCount(2),handle("bamboo"),4).valid());
     }
-    @Test void armorRequiresItsAssemblyMaterialAndCannotReceiveAWeaponHandle(){
-        var blank=ground("xuantie_chestplate",5000);assertFalse(AssemblyPlan.prepare(blank,handle("chitong"),3).valid());
-        assertTrue(AssemblyPlan.prepare(blank,new ItemStack(Items.LEATHER),3).valid());
+    @Test void armorAndGauntletsAssembleWithoutAnExtraMaterial(){
+        for (var recipe : java.util.List.of("xuantie_chestplate", "qi_moqing_gauntlet")) {
+            var blank = ground(recipe, 5000);
+            assertTrue(AssemblyPlan.prepare(blank, ItemStack.EMPTY, 3).valid());
+            assertFalse(AssemblyPlan.prepare(blank, handle("chitong"), 3).valid());
+            assertFalse(AssemblyPlan.prepare(blank, new ItemStack(Items.LEATHER), 3).valid());
+            var rules = ForgingRules.get().recipe(recipe).orElseThrow();
+            assertFalse(WorkshopRules.get().blankCosts(rules).containsKey("minecraft:leather"));
+            assertFalse(PreparationBlockEntity.automaticCosts(
+                    blank.get(ModDataComponents.WORKPIECE.get()), true).containsKey("minecraft:leather"));
+        }
     }
     @Test void handworkImprovesAllApplicableBenefitsWhileAutomaticProductionKeepsItsBaseline(){
         var manual=AssemblyPlan.prepare(ground("qingfeng_sword",8000),handle("wood"),2).result();
@@ -98,13 +106,13 @@ class FoundryAssemblyTest {
         assertTrue(manual.getMaxDamage()>automatic.getMaxDamage());assertTrue(FoundryEquipment.speed(manual)>FoundryEquipment.speed(automatic));
         assertTrue(ForgedEquipment.qiCost(manual,100)<ForgedEquipment.qiCost(automatic,100));
         assertEquals(0,FoundryEquipment.benefits(automatic).attack());
-        var armor=AssemblyPlan.prepare(ground("xuantie_chestplate",8000),new ItemStack(Items.LEATHER),2).result();assertTrue(FoundryEquipment.benefits(armor).armor()>0);
+        var armor=AssemblyPlan.prepare(ground("xuantie_chestplate",8000),ItemStack.EMPTY,2).result();assertTrue(FoundryEquipment.benefits(armor).armor()>0);
     }
     @Test void trainingHandlesHandworkAndFireShareTheRemainingFinalStatCaps(){
         var caps=FoundryRules.get().caps();
         for(String recipe:new String[]{"qingfeng_sword","forged_pickaxe","xuantie_chestplate"}){
             var craft=WorkshopRules.get().craft(recipe);var blank=ground(recipe,10000);
-            ItemStack item=AssemblyPlan.prepare(blank,craft.armor()?new ItemStack(Items.LEATHER):handle("xuantie"),4).result();
+            ItemStack item=AssemblyPlan.prepare(blank,craft.usesHandle()?handle("xuantie"):ItemStack.EMPTY,4).result();
             var refinement=AuxiliaryRefining.prepare(item,FireCaptureItem.seed("samadhi",1000,"",net.minecraft.core.BlockPos.ZERO),craft.weapon()?"sharp":"tough",4);
             assertTrue(refinement.valid(),recipe);item=refinement.result();
             int max=craft.max_strikes();item.set(ModDataComponents.TEMPER.get(),new TemperRecord(0,craft.armor()?0:max,craft.armor()?max:0,0,craft.armor()?2:0));WorkshopEquipment.refresh(item);
@@ -135,7 +143,7 @@ class FoundryAssemblyTest {
     @Test void allFourArmorPiecesCanContributeWithoutCollidingInThePlayersAttributeMap(){
         var ids=new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
         for(String kind:java.util.List.of("helmet","chestplate","leggings","boots")){
-            var item=AssemblyPlan.prepare(ground("xuantie_"+kind,8000),new ItemStack(Items.LEATHER),2).result();
+            var item=AssemblyPlan.prepare(ground("xuantie_"+kind,8000),ItemStack.EMPTY,2).result();
             var modifiers=item.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers().stream()
                     .filter(e->e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)&&e.modifier().id().getNamespace().equals("yuanxian")).toList();
             assertEquals(1,modifiers.size(),kind);assertTrue(modifiers.getFirst().modifier().amount()>0);

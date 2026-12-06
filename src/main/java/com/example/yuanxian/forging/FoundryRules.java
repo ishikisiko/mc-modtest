@@ -27,7 +27,7 @@ public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Ca
                             int samadhi_skill_level,int samadhi_creation_qi,Map<String,Integer> samadhi_creation_cost,int samadhi_interval_ticks) {}
     public record HandleEffects(int nurture_idle_ticks,double nurture_min_power_fraction,int nurture_repair) {}
     public record Worldgen(int search_radius,int earth_attempts,int cold_attempts,int earth_min_y,int earth_max_y,int cold_min_y,int cold_max_y) {}
-    public record Assembly(int ticks,int repair_grace_ticks,int handle_cooldown_ticks,String armor_material) {}
+    public record Assembly(int ticks,int repair_grace_ticks,int handle_cooldown_ticks) {}
     public FoundryRules {
         hammers=List.copyOf(hammers);handles=List.copyOf(handles);fires=List.copyOf(fires);palette=Map.copyOf(palette);affinity_items=Map.copyOf(affinity_items);
         if(version!=1||heat.capacity()<1||heat.capacity()>30000||heat.minimum()<1||heat.ideal()<heat.minimum()

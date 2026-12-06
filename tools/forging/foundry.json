@@ -242,8 +242,7 @@
   "assembly": {
     "ticks": 20,
     "repair_grace_ticks": 100,
-    "handle_cooldown_ticks": 100,
-    "armor_material": "minecraft:leather"
+    "handle_cooldown_ticks": 100
   },
   "palette": {
     "brick": "#66514a",

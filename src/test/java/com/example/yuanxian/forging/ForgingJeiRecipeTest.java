@@ -28,8 +28,8 @@ class ForgingJeiRecipeTest {
         var armor = recipes.stream().filter(r -> r.id().equals("xuantie_chestplate")).findFirst().orElseThrow();
         assertEquals("yuanxian:xuantie_chestplate", armor.output());
         assertEquals("yuanxian:pattern_xuantie_chestplate", armor.pattern());
-        assertEquals(Map.of("#yuanxian:forging_materials/xuantie", 8, "minecraft:leather", 2), armor.materials());
-        assertEquals(4, recipes.stream().filter(r -> WorkshopRules.get().craft(r.id()).armor()).count());
+        assertEquals(Map.of("#yuanxian:forging_materials/xuantie", 8), armor.materials());
+        assertEquals(4, recipes.stream().filter(r -> r.id().startsWith("xuantie_") && WorkshopRules.get().craft(r.id()).armor()).count());
     }
 
     @Test void displayFollowsChangedAuthorCostsWithoutACopiedRecipeTable() throws Exception {

@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.193.0-fix1
+
+- 炼气和筑基器谱可在玄枢多方块鼎内直接锻造成品，也能通过单方块工位手工炼制。
+- 玄铁四件起坯去掉皮革，全部护甲和拳套装配免皮革。赤炼离火剑去掉烈焰粉，归燕剑仍使用古剑灵核。
+
 ## 0.193.0
 
 - 丹炉阵、炼器鼎和拓符阵共用通用功能舱。舱门在机体成型时使用所在部位的材质，主控左侧可直接打开已装的进料、出料和供灵舱。

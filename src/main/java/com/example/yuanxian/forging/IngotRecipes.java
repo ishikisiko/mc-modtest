@@ -24,36 +24,55 @@ public final class IngotRecipes {
         public ItemStack result() { return new ItemStack(BuiltInRegistries.ITEM.get(output), count); }
     }
 
-    private record Recipes(List<Recipe> entries, Map<ResourceLocation, Tier> realmTiers) { }
-    private static final class Builtin { private static final Recipes RECIPES = load(); }
+    private record Config(JsonObject data, Map<ResourceLocation, Tier> realmTiers) { }
+    private static final class Definition { private static final Config CONFIG = readConfig(); }
+    private static final class Builtin { private static final List<Recipe> RECIPES = load(); }
 
     private IngotRecipes() { }
 
-    public static List<Recipe> all() { return Builtin.RECIPES.entries(); }
+    public static List<Recipe> all() { return Builtin.RECIPES; }
 
     public static Tier refiningTier(ItemStack equipment) {
         return WorkshopEquipment.craft(equipment)
                 .flatMap(craft -> ForgingRules.get().recipe(craft.recipe()))
-                .map(recipe -> Builtin.RECIPES.realmTiers().get(ResourceLocation.parse(recipe.qualityTier())))
-                .filter(tier -> tier.atLeast(Tier.BASE)).orElse(Tier.BASE);
+                .map(IngotRecipes::refiningTier).orElse(Tier.BASE);
     }
 
-    private static Recipes load() {
-        var recipes = new ArrayList<Recipe>();
-        var outputs = new HashSet<ResourceLocation>();
-        var realmTiers = new LinkedHashMap<ResourceLocation, Tier>();
+    public static Tier refiningTier(ForgingRules.Recipe recipe) {
+        var tier = Definition.CONFIG.realmTiers().getOrDefault(ResourceLocation.parse(recipe.qualityTier()), Tier.BASE);
+        return tier == Tier.NONE ? Tier.BASE : tier;
+    }
+
+    private static Config readConfig() {
         var stream = Objects.requireNonNull(IngotRecipes.class.getResourceAsStream(RESOURCE), RESOURCE);
         try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             var data = JsonParser.parseReader(reader).getAsJsonObject();
             if (data.get("version").getAsBigDecimal().intValueExact() != 2)
                 throw new IllegalArgumentException("Invalid furnace recipe version");
+            var realmTiers = new LinkedHashMap<ResourceLocation, Tier>();
+            for (var element : data.getAsJsonArray("tiers")) {
+                var tier = element.getAsJsonObject();
+                var realm = ResourceLocation.parse(tier.get("realm").getAsString());
+                if (realmTiers.putIfAbsent(realm, minimumTier(tier)) != null)
+                    throw new IllegalArgumentException("Duplicate furnace realm " + realm);
+            }
+            return new Config(data, Map.copyOf(realmTiers));
+        } catch (Exception failure) {
+            throw new IllegalStateException("Cannot load " + RESOURCE, failure);
+        }
+    }
+
+    private static List<Recipe> load() {
+        var recipes = new ArrayList<Recipe>();
+        var outputs = new HashSet<ResourceLocation>();
+        var data = Definition.CONFIG.data();
+        var realmTiers = Definition.CONFIG.realmTiers();
+        try {
             int batch = count(data, "batch_size");
             for (var element : data.getAsJsonArray("tiers")) {
                 var tier = element.getAsJsonObject();
                 var realm = ResourceLocation.parse(tier.get("realm").getAsString());
-                var minimum = minimumTier(tier);
-                if (realmTiers.putIfAbsent(realm, minimum) != null)
-                    throw new IllegalArgumentException("Duplicate furnace realm " + realm);
+                var minimum = realmTiers.get(realm);
                 for (var entry : tier.getAsJsonObject("recipes").entrySet()) {
                     recipes.add(make(Operation.MELT, entry.getKey(), batch, realm, minimum,
                             entry.getValue().getAsJsonObject(), outputs));
@@ -97,7 +116,7 @@ public final class IngotRecipes {
             recipes.add(new Recipe(Operation.UNPACK, pair.ingot(), STORAGE_SIZE, Optional.empty(), Tier.NONE,
                     Map.of(pair.block().toString(), 1)));
         }
-        return new Recipes(List.copyOf(recipes), Map.copyOf(realmTiers));
+        return List.copyOf(recipes);
     }
 
     private static Recipe pattern(ForgingRules.Recipe recipe, int books, int ingots,

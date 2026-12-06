@@ -28,7 +28,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
 
     public GolemFurnace golemFurnace() { return golemFurnace; }
 
-    public static final int DATA_COUNT=22;
+    public static final int DATA_COUNT=21;
     // Status: idle, refining, incomplete, output blocked, completed, no equipment,
     // not awakened, insufficient materials, already active, wrong trait, denied, recovery required.
     private NonNullList<ItemStack> items=NonNullList.withSize(4,ItemStack.EMPTY);
@@ -47,7 +47,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
             case 10->worldPosition.getX()&65535;case 11->worldPosition.getX()>>>16;
             case 12->worldPosition.getY()&65535;case 13->worldPosition.getY()>>>16;
             case 14->worldPosition.getZ()&65535;case 15->worldPosition.getZ()>>>16;case 16->items.get(2).get(com.example.yuanxian.item.ModDataComponents.FIRE_SEED.get())==null?0:items.get(2).get(com.example.yuanxian.item.ModDataComponents.FIRE_SEED.get()).maturity();case 17->pulses;case 18->direct.recipe();case 19->direct.process();
-            case 20->direct.busy()?1:0;case 21->tier.atLeast(Tier.CONDENSED)?1:0;default->0;
+            case 20->direct.busy()?1:0;default->0;
         };}
         public void set(int i,int value){}public int getCount(){return DATA_COUNT;}
     };

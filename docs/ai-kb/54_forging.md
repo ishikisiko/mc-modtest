@@ -585,6 +585,6 @@ validation for this delivery; gameplay/UI/multiplayer acceptance is `not_verifie
 
 ## 五境套装兵器和工具
 
-`equipment/immortal/implements.json` 持有境界基础值和各器型用料。`tools/immortal_implements/` 维护定稿网格，拳套使用三款原有露掌模型的佩戴基准。用 `python3 -m tools.gen_forged_arms` 同步战斗目录，再用 `python3 -m tools.gen_forging_assets` 导出器物、器谱和锻造工件。新器谱由鼎提供，境界与鼎阶随套装锭。拳套以皮革装配，并按兵器结算品质和历练。
+`equipment/immortal/implements.json` 持有境界基础值和各器型用料。`tools/immortal_implements/` 维护定稿网格，拳套使用三款原有露掌模型的佩戴基准。用 `python3 -m tools.gen_forged_arms` 同步战斗目录，再用 `python3 -m tools.gen_forging_assets` 导出器物、器谱和锻造工件。新器谱由鼎提供，境界与鼎阶随套装锭。低阶拳套手工装配时将柄材槽留空。拳套按兵器结算品质和历练。
 
 `node tools/immortal_implements/export_motion.mjs` 导出材料动效时间轴，并从成品模型取出刃部、拳背和工具头的附着点。普通持握与佩戴拳套各自在实际绘制模型的局部坐标中播放循环动效。服务器确认命中或作业后，向追踪者同步操作者、手槽和物品 ID，该手槽正在绘制的器物短暂亮起。显示范围属于特效数据。

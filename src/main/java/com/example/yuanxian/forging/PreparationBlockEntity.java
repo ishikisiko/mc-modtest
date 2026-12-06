@@ -32,7 +32,7 @@ public final class PreparationBlockEntity extends FoundryBlockEntity {
         if(piece.stage()<2){rules.fuel_cost().forEach((key,n)->add(costs,key,n));add(costs,"minecraft:water_bucket",1);}
         if(piece.stage()<3)rules.fuel_cost().forEach((key,n)->add(costs,key,n));
         if(piece.stage()<4)rules.grind_cost().forEach((key,n)->add(costs,key,n));
-        if(craft.usesLining())add(costs,FoundryRules.get().assembly().armor_material(),1);else add(costs,"minecraft:stick",2);
+        if(craft.usesHandle())add(costs,"minecraft:stick",2);
         return Collections.unmodifiableMap(costs);
     }
     public static ItemStack standard(ItemStack input,int quality){
@@ -73,7 +73,7 @@ public final class PreparationBlockEntity extends FoundryBlockEntity {
             recipe=WorkshopRules.get().crafts().indexOf(WorkshopRules.get().craft(items.get(0).get(ModDataComponents.WORKPIECE.get()).recipe()));
         }
         var craft=selected();
-        if (com.example.yuanxian.forging.array.DingCrafting.usesDing(craft.recipe())) {
+        if (com.example.yuanxian.forging.array.DingCrafting.requiresDing(craft.recipe())) {
             player.displayClientMessage(Component.literal("此器谱须在成型的炼器鼎直接锻造。"), true);
             return false;
         }

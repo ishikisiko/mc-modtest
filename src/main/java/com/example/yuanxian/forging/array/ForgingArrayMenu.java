@@ -68,8 +68,7 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
     public int directRecipe() { return data.get(18); }
     public int directProcess() { return data.get(19); }
     public boolean directBusy() { return data.get(20) != 0; }
-    public boolean showsDirect() { return directBusy() || highDing() && manual.get() == 0; }
-    public boolean highDing() { return data.get(21) != 0; }
+    public boolean showsDirect() { return directBusy() || formed() && !active() && manual.get() == 0; }
     public int maturity(){return data.get(16);}
     public boolean isFor(ForgingArrayBlockEntity controller){return inventory==controller;}
     @Override public boolean stillValid(Player player){return inventory.stillValid(player);}
@@ -77,7 +76,7 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
         if(!(player instanceof ServerPlayer server)||!(inventory instanceof ForgingArrayBlockEntity root)||player.containerMenu!=this)return false;
         if(button >= ChamberHost.CHAMBER_BUTTON)
             return stillValid(player) && root.openChamber(server, button - ChamberHost.CHAMBER_BUTTON);
-        if (button == VIEW_BUTTON && highDing() && !active() && stillValid(player)) {
+        if (button == VIEW_BUTTON && formed() && !active() && stillValid(player)) {
             manual.set(1 - manual.get());
             return true;
         }

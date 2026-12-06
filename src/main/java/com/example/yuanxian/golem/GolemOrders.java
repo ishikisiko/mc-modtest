@@ -214,11 +214,11 @@ public final class GolemOrders {
         var craft = WorkshopRules.get().craft(order.recipe.id);
         var paid = ForgingCosts.reserve(items, blankCosts(craft.recipe())).orElse(null);
         if (paid == null) return null;
-        var output = com.example.yuanxian.forging.array.DingCrafting.usesDing(craft.recipe())
+        var output = com.example.yuanxian.forging.array.DingCrafting.requiresDing(craft.recipe())
                 ? com.example.yuanxian.forging.array.DingCrafting.complete(craft, 1)
                 : PreparationBlockEntity.standard(WorkshopItems.blank(
                         new Workpiece(craft.recipe(), 0, 0, craft.armor() ? 2 : 0)), 1);
-        if (!craft.usesLining() && !craft.flyingSword()) {
+        if (craft.usesHandle() && !craft.flyingSword()) {
             String handle = craft.tool() ? order.handle : "golem_wood";
             output.set(ModDataComponents.FORGE_CRAFT.get(), FoundryEquipment.record(output).withHandle(handle));
             WorkshopEquipment.refresh(output);

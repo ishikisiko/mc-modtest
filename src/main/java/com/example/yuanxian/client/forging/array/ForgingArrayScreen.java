@@ -265,19 +265,21 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
 
     private void updateDirectButtons() {
         boolean show = menu.showsDirect();
-        viewSwitch.visible = menu.highDing();
+        viewSwitch.visible = menu.formed();
         viewSwitch.active = !menu.active();
         viewSwitch.setMessage(Component.literal(show ? "炼灵" : "锻造"));
         if (!show || menu.active()) recipePicker = false;
         var spec = DingCrafting.recipes().get(menu.directRecipe());
         picker.visible = directStart.visible = show;
         picker.active = !menu.active();
-        directStart.active = !menu.active() && !recipePicker && menu.tier().atLeast(spec.tier());
-        directStart.setTooltip(Tooltip.create(Component.literal("开炉锻造").append("\n").append(spec.icon().getHoverName())));
+        directStart.active = !menu.active() && !recipePicker && menu.knowsDirect(menu.directRecipe()) && menu.tier().atLeast(spec.tier());
+        var startTip = spec.icon().getHoverName().copy();
+        spec.ingredients().forEach((key, amount) -> startTip.append("\n").append(ForgingIngredients.description(key)).append(" ×" + amount));
+        directStart.setTooltip(Tooltip.create(startTip));
         directCancel.visible = show && menu.directBusy();
         for (int i = 0; i < methods.size(); i++) {
             var button = methods.get(i);
-            button.visible = show && !recipePicker;
+            button.visible = show && !recipePicker && spec.supportsInfusion();
             button.active = !menu.active() && menu.directProcess() != i;
             int stones = DingCrafting.cost(menu.directRecipe(), i);
             button.setTooltip(Tooltip.create(Component.literal(stones == 0 ? "常规锻造" : "中品灵石 ×" + stones)));
@@ -330,16 +332,19 @@ public final class ForgingArrayScreen extends WorkstationScreen<ForgingArrayMenu
             var spec = DingCrafting.recipes().get(menu.directRecipe());
             g.drawString(font, "成品", 268, 31, INK, false);
             if (!recipePicker) {
-                var material = spec.ingredients().entrySet().iterator().next();
-                String count = ForgingIngredients.description(material.getKey()).getString() + " ×" + material.getValue();
                 g.drawString(font, font.plainSubstrByWidth(spec.icon().getHoverName().getString(), 150), 144, 67, INK, false);
-                g.drawString(font, font.plainSubstrByWidth(count, 147), 144, 105, MUTED, false);
+                int materialY = spec.supportsInfusion() ? 105 : 93;
+                for (var material : spec.ingredients().entrySet()) {
+                    String count = ForgingIngredients.description(material.getKey()).getString() + " ×" + material.getValue();
+                    g.drawString(font, font.plainSubstrByWidth(count, 147), 144, materialY, MUTED, false);
+                    materialY += 11;
+                }
                 int code = menu.status();
                 String status = switch (code) {
                     case 0 -> "";
                     case 1 -> "炉内锻造中";
                     case 4 -> "锻造完成";
-                    case 7 -> "进料舱缺少配方用锭";
+                    case 7 -> "进料舱缺少配方材料";
                     default -> code >= 0 && code < STATUS.length ? STATUS[code] : "";
                 };
                 g.drawString(font, font.plainSubstrByWidth(status, 160), 144, 128, INK, false);

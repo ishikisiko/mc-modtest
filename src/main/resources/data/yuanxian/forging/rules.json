@@ -117,7 +117,6 @@
       "output": "yuanxian:xuantie_helmet",
       "costs": {
         "#yuanxian:forging_materials/xuantie": 5,
-        "minecraft:leather": 1,
         "#c:spirit_stones/low_grade": 2
       },
       "traits": [
@@ -132,7 +131,6 @@
       "output": "yuanxian:xuantie_chestplate",
       "costs": {
         "#yuanxian:forging_materials/xuantie": 8,
-        "minecraft:leather": 2,
         "#c:spirit_stones/low_grade": 2
       },
       "traits": [
@@ -147,7 +145,6 @@
       "output": "yuanxian:xuantie_leggings",
       "costs": {
         "#yuanxian:forging_materials/xuantie": 7,
-        "minecraft:leather": 2,
         "#c:spirit_stones/low_grade": 2
       },
       "traits": [
@@ -162,7 +159,6 @@
       "output": "yuanxian:xuantie_boots",
       "costs": {
         "#yuanxian:forging_materials/xuantie": 4,
-        "minecraft:leather": 1,
         "#c:spirit_stones/low_grade": 2
       },
       "traits": [
@@ -300,8 +296,7 @@
       "output": "yuanxian:chilian_lihuo_sword",
       "costs": {
         "yuanxian:chitong_ingot": 4,
-        "#c:spirit_stones/low_grade": 2,
-        "minecraft:blaze_powder": 1
+        "#c:spirit_stones/low_grade": 2
       },
       "traits": [
         "sharp",
