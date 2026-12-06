@@ -123,6 +123,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [灵石用途拓展与高阶炉鼎注灵方案](../features/spirit-stone-expansion-plan.md)记录 2026-12-05 玩家侧灵石消耗方向，以及金丹起丹炉阵/玄枢鼎灵石供能拓展模块的三层搭配、纯 1:1 平加定价规则与装备注灵数值表（设计提案，尚未实现）。
 
+[全功法通用成长与长期使用方案](../features/technique-universal-growth-plan.md)记录 2026-12-07 面向全目录 381 门功法的五阶段熟能生巧、按招式样式的几何与手感成长、主动招式与身法圆满随境升炼及 4 类形态派生，以及三栏心法自动传承衔接与分期落地计划（设计提案，尚未实现）。
+
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
