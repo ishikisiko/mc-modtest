@@ -14,10 +14,13 @@ import java.util.*;
 public final class LockedSwordTargets {
     private LockedSwordTargets() {}
     public static Optional<Entity> acquire(LivingEntity player,CombatSession session,LockedSwordDefinition lock) {
+        return acquire(player, session, lock, lock.range());
+    }
+    public static Optional<Entity> acquire(LivingEntity player,CombatSession session,LockedSwordDefinition lock, double range) {
         Vec3 eye=player.getEyePosition(),look=player.getLookAngle();
-        return CombatCaster.level(player).getEntities(player,player.getBoundingBox().inflate(lock.range()),
+        return CombatCaster.level(player).getEntities(player,player.getBoundingBox().inflate(range),
                 e -> CombatHitResolver.legalTarget(player,e,session)).stream()
-                .filter(e -> within(player,e,lock.range()) && lock.inCone(direction(eye,e).dot(look)) && visible(player,e))
+                .filter(e -> within(player,e,range) && lock.inCone(direction(eye,e).dot(look)) && visible(player,e))
                 .sorted(Comparator.<Entity>comparingDouble(e -> -direction(eye,e).dot(look))
                         .thenComparingDouble(e -> e.distanceToSqr(player)).thenComparingInt(Entity::getId)).findFirst();
     }

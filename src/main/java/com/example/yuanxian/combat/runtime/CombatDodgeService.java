@@ -7,7 +7,8 @@ import com.example.yuanxian.combat.network.CombatDodgeStartPayload;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.CultivationService;
-import com.example.yuanxian.cultivation.TechniqueProgress;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
@@ -165,7 +166,7 @@ public final class CombatDodgeService {
         if (choice.isEmpty()) {
             return reject(player, now, Rejection.NO_TECHNIQUE);
         }
-        TechniqueEffects.Movement movement = choice.get().movement();
+        TechniqueEffects.Movement movement = TechniqueCombatGrowth.of(player, choice.get().id()).dodge(choice.get().movement());
 
         // 3. Cooldown.
         DodgeState previous = STATES.get(player.getUUID());
@@ -222,16 +223,7 @@ public final class CombatDodgeService {
                 techniqueId));
 
         // 7. Mastery.
-        CultivationService.Result mastery = CultivationService.updateProfile(player, current -> {
-            TechniqueProgress progress = current.learnedTechniques().get(techniqueId);
-            long points = progress == null ? 0L : progress.masteryPoints();
-            return com.example.yuanxian.cultivation.fate.SchoolInsightRuntime.boost(player,current,
-                    current.withTechniqueMastery(techniqueId, nextMastery(points)));
-        });
-        if (!mastery.success()) {
-            LOGGER.warn("Dodge mastery for {} on {} not raised: {}",
-                    player.getGameProfile().getName(), techniqueId, mastery.message());
-        }
+        TechniqueGrowthRuntime.award(player, techniqueId);
 
         // 8. Presentation.
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(
@@ -266,7 +258,7 @@ public final class CombatDodgeService {
                 ||def.effects().flatMap(TechniqueEffects::movement).isEmpty()
                 ||!CombatSessionManager.canDodgeCancel(npc)
                 ||com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc,id)>0||!WindStepRuntime.cooldownReady(npc))return false;
-        var movement=def.effects().flatMap(TechniqueEffects::movement).orElseThrow();
+        var movement=TechniqueCombatGrowth.of(npc,id).dodge(def.effects().flatMap(TechniqueEffects::movement).orElseThrow());
         float yaw=Mth.wrapDegrees(direction.worldYaw(npc.getYRot()));var forward=forward(yaw);
         double distance=CombatStepService.safeDistance(npc,forward,movement.dashDistance(),SUPPORT_DEPTH);
         if(!(distance>0)||!CombatSessionManager.tryDodgeCancel(npc))return false;

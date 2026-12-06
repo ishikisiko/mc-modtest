@@ -67,8 +67,25 @@ public final class HeartTechniques {
                 .filter(definition -> method(definition).map(HeartMethod::slot).orElse(null) == slot);
     }
 
+    public static double growthScale(RegistryAccess access, CultivationProfile profile, Slot slot) {
+        var id = profile.equippedHeart(slot).orElse(null);
+        if (id == null || TechniqueGrowthRules.bundled().find(id).isPresent()) return 1;
+        var progress = profile.learnedTechniques().get(id);
+        var data = com.example.yuanxian.cultivation.growth.TechniqueTrainingData.get();
+        return progress == null ? 1 : ModCultivationRegistries.technique(access, id).flatMap(data::defaults)
+                .map(t -> 1 + data.stage("heart", t.stage(progress.masteryPoints())) / (double) TechniqueGrowthRules.UNIT)
+                .orElse(1.0);
+    }
+
     public static Optional<HeartMethod.Spirit> spirit(RegistryAccess access, CultivationProfile profile) {
-        return equipped(access, profile, Slot.SPIRIT).flatMap(HeartTechniques::method).map(HeartMethod.Spirit.class::cast);
+        double scale = growthScale(access, profile, Slot.SPIRIT);
+        return equipped(access, profile, Slot.SPIRIT).flatMap(HeartTechniques::method).map(HeartMethod.Spirit.class::cast)
+                .map(heart -> {
+                    int normal = (int) Math.round(heart.cultivation() * scale);
+                    int stone = (int) Math.round((heart.cultivation() + heart.stoneExtra()) * scale);
+                    return new HeartMethod.Spirit(heart.direction(), (int) Math.round(heart.capacity() * scale),
+                            (int) Math.round(heart.recoveryQuarters() * scale), normal, stone - normal);
+                });
     }
 
     /** A combat heart left in the primary slot by an earlier profile gives no spirit bonus. */
@@ -116,8 +133,11 @@ public final class HeartTechniques {
             defense = com.example.yuanxian.cultivation.fate.FateService.has(entity, com.example.yuanxian.cultivation.fate.SacredHeart.FATE)
                     ? com.example.yuanxian.cultivation.fate.SacredHeart.defense(profile) : null;
         }
-        return new BaseCombat(attack == null ? 0 : attack.attack(), attack == null ? 0 : attack.flatPenetration(),
-                defense == null ? 0 : defense.defense(), defense == null ? 0 : defense.maxHealth(),
+        double attackScale = growthScale(access, profile, Slot.ATTACK);
+        double defenseScale = growthScale(access, profile, Slot.DEFENSE);
+        return new BaseCombat(attack == null ? 0 : attack.attack() * attackScale,
+                attack == null ? 0 : attack.flatPenetration() * attackScale,
+                defense == null ? 0 : defense.defense() * defenseScale, defense == null ? 0 : defense.maxHealth() * defenseScale,
                 defense == null ? HeartMethod.DefenseAttributes.NONE : defense.attributes());
     }
 
@@ -148,7 +168,7 @@ public final class HeartTechniques {
         if (shield != null && shield.crossesThreshold(before, after, target.getMaxHealth())
                 && cooldowns.remaining(owner, DEFENSE_SHIELD, now) == 0
                 && ShieldRuntime.grant(target, DEFENSE_SHIELD,
-                    shield.amount() + HeartTraitRuntime.ancestralRemainder(target, technique, DEFENSE_SHIELD),
+                    ((float) (shield.amount() * growthScale(target.registryAccess(), profile, Slot.DEFENSE))) + HeartTraitRuntime.ancestralRemainder(target, technique, DEFENSE_SHIELD),
                     shield.durationTicks())) {
             cooldowns.start(owner, DEFENSE_SHIELD, now, shield.cooldownTicks());
             CombatCaster.message(target, Component.translatable(definition.translationKey()).append("的护盾已生效"));
@@ -169,7 +189,7 @@ public final class HeartTechniques {
         if (!supports(actor)) return 0;
         return equipped(actor.registryAccess(), CombatCaster.profile(actor), Slot.ATTACK)
                 .map(definition -> attackExtra(definition, (HeartMethod.Attack) method(definition).orElseThrow(),
-                        weapon, spell, art, paid)).orElse(0.0);
+                        weapon, spell, art, paid)).orElse(0.0) * growthScale(actor.registryAccess(), CombatCaster.profile(actor), Slot.ATTACK);
     }
 
     static double attackExtra(TechniqueDefinition definition, HeartMethod.Attack method, String weapon,
@@ -197,7 +217,7 @@ public final class HeartTechniques {
                                 || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.STING));
                     boolean ranged = source.is(DamageTypeTags.IS_PROJECTILE) || ElementalRules.type(source).isPresent();
                     return defenseExtra(definition, method, weapon, StatsRuntime.mappedType(source).orElse(null), melee, ranged);
-                }).orElse(0.0);
+                }).orElse(0.0) * growthScale(entity.registryAccess(), CombatCaster.profile(entity), Slot.DEFENSE);
     }
 
     static double defenseExtra(TechniqueDefinition definition, HeartMethod.Defense method, String weapon,

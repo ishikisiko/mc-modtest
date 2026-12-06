@@ -22,6 +22,12 @@ import com.example.yuanxian.cultivation.study.StudyStep;
 import com.example.yuanxian.cultivation.technique.CoreTechniqueFactor;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.Effect;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowth;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules;
+import com.example.yuanxian.cultivation.growth.TechniqueRefinement;
+import com.example.yuanxian.aptitude.AptitudeRuntime;
+import com.example.yuanxian.cultivation.fate.SchoolInsightRuntime;
 import com.example.yuanxian.cultivation.time.CultivationServerConfig;
 import com.example.yuanxian.cultivation.time.CultivationTimeMath;
 import com.example.yuanxian.cultivation.time.CultivationTimeRuntime;
@@ -167,10 +173,32 @@ public final class MeditationManager {
                 com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.bundled(), technique,
                 CultivationService.getProfile(player), com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.lookup(player));
         if (plan.isEmpty()) return reject(player, MeditationStopReason.PRACTICE_COMPLETE);
-        if (!InventoryBatchRemoval.has(player, SpiritStoneTags.LOW_GRADE_SPIRIT_STONE, plan.get().stoneCost()))
+        if (!InventoryBatchRemoval.hasGrowthPrice(player, plan.get().stoneCost()))
             return reject(player, MeditationStopReason.PRACTICE_RESOURCES_EXHAUSTED);
         return begin(player, MeditationSession.practice(technique, player.getX(), player.getY(), player.getZ(), player.level().dimension()),
                 MeditationStopReason.PRACTICE_ACCEPTED);
+    }
+
+    public static MeditationStatus requestRefinement(ServerPlayer player, ResourceLocation technique, long revision) {
+        var existing = SESSIONS.get(player.getUUID());
+        if (existing != null) return duplicateStatus(player, existing);
+        var rejection = eligibilityFailure(player);
+        if (rejection != MeditationStopReason.NONE) return reject(player, rejection);
+        if (!TechniqueGrowthRuntime.eligible(player, technique) || player.containerMenu != player.inventoryMenu
+                || CombatSessionManager.hudBusy(player)) return reject(player, MeditationStopReason.PRACTICE_UNAVAILABLE);
+        var profile = CultivationService.getProfile(player);
+        var offer = TechniqueRefinement.offer(player.registryAccess(), profile, technique, key -> AptitudeRuntime.score(player, key)).orElse(null);
+        if (profile.learnedTechniques().get(technique).revision() != revision || offer == null || !offer.ready()) {
+            TechniqueGrowthRuntime.message(player, offer != null && offer.shortage() != null
+                    ? offer.shortage().message().getString() : "升炼条件不足，请检查当前境界及已学参证。");
+            return reject(player, MeditationStopReason.PRACTICE_UNAVAILABLE);
+        }
+        if (!InventoryBatchRemoval.hasGrowthPrice(player, offer.price().stones()))
+            return reject(player, MeditationStopReason.PRACTICE_RESOURCES_EXHAUSTED);
+        var session = MeditationSession.practice(technique, player.getX(), player.getY(), player.getZ(), player.level().dimension());
+        session.refinementRevision = revision;
+        session.refinementDuration = offer.price().ticks();
+        return begin(player, session, MeditationStopReason.PRACTICE_ACCEPTED);
     }
 
     /** True while the player has any session (preparing, meditating, studying or advancing). */
@@ -699,28 +727,47 @@ public final class MeditationManager {
     }
 
     private static void settlePractice(ServerPlayer player, MeditationSession session) {
-        var rules = com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.bundled();
-        if (!session.advancePracticeBatch(rules.practiceTicks())) return;
+        var rules = TechniqueGrowthRules.bundled();
+        if (!session.advancePracticeBatch(session.refining() ? session.refinementDuration : rules.practiceTicks())) {
+            if (session.refining()) notifyStatus(player, session.status(MeditationStopReason.NONE));
+            return;
+        }
         UUID playerId = player.getUUID();
         if (!beginSettlement(playerId)) return;
         try {
             ResourceLocation id = session.practiceTarget().orElseThrow();
-            if (!com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.eligible(player, id)) {
-                requestStop(player, MeditationStopReason.PRACTICE_UNAVAILABLE); return;
+            if (!TechniqueGrowthRuntime.eligible(player, id)) {
+                requestStop(player, MeditationStopReason.PRACTICE_UNAVAILABLE);
+                return;
             }
             var before = CultivationService.getProfile(player);
-            var plan = com.example.yuanxian.cultivation.growth.TechniqueGrowth.practice(rules, id,
-                    before, com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.lookup(player)).orElse(null);
+            if (session.refining()) {
+                var progress = before.learnedTechniques().get(id);
+                var offer = TechniqueRefinement.offer(player.registryAccess(), before, id,
+                        key -> AptitudeRuntime.score(player, key)).orElse(null);
+                if (progress.revision() != session.refinementRevision || offer == null || !offer.ready()
+                        || offer.price().ticks() != session.refinementDuration) {
+                    requestStop(player, MeditationStopReason.PRACTICE_UNAVAILABLE);
+                } else if (!InventoryBatchRemoval.payForProfile(player, offer.price().stones(),
+                        before.withTechniqueProgress(id, progress.refine()))) {
+                    requestStop(player, MeditationStopReason.PRACTICE_RESOURCES_EXHAUSTED);
+                } else {
+                    TechniqueGrowthRuntime.message(player, "功法升炼完成。");
+                    requestStop(player, MeditationStopReason.PRACTICE_COMPLETE);
+                }
+                return;
+            }
+            var lookup = TechniqueGrowthRuntime.lookup(player);
+            var plan = TechniqueGrowth.practice(rules, id, before, lookup,
+                    SchoolInsightRuntime.bonus(player, lookup.apply(id), "school_mastery")).orElse(null);
             if (plan == null) { requestStop(player, MeditationStopReason.PRACTICE_COMPLETE); return; }
-            var boosted = com.example.yuanxian.cultivation.fate.SchoolInsightRuntime.boost(player,before,plan.replacement());
-            plan = new com.example.yuanxian.cultivation.growth.TechniqueGrowth.Practice(boosted,plan.stoneCost(),
-                    boosted.learnedTechniques().get(id).masteryPoints()-before.learnedTechniques().get(id).masteryPoints());
             if (!InventoryBatchRemoval.payForProfile(player, plan.stoneCost(), plan.replacement())) {
-                requestStop(player, MeditationStopReason.PRACTICE_RESOURCES_EXHAUSTED); return;
+                requestStop(player, MeditationStopReason.PRACTICE_RESOURCES_EXHAUSTED);
+                return;
             }
             LOGGER.info("TECHNIQUE_GROWTH player={} technique={} gained={} mastery={} stones={}", player.getGameProfile().getName(),
                     id, plan.gained(), plan.replacement().learnedTechniques().get(id).masteryPoints(), plan.stoneCost());
-            if (com.example.yuanxian.cultivation.growth.TechniqueGrowth.mastered(rules.find(id).orElseThrow(),
+            if (TechniqueGrowth.mastered(TechniqueGrowth.definition(rules, id, lookup).orElseThrow(),
                     plan.replacement().learnedTechniques().get(id))) requestStop(player, MeditationStopReason.PRACTICE_COMPLETE);
         } finally { endSettlement(playerId); }
     }

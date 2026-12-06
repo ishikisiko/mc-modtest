@@ -1,5 +1,10 @@
 package com.example.yuanxian.legacy;
 
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime;
+import com.example.yuanxian.cultivation.growth.TechniqueVariantData;
+import com.example.yuanxian.combat.runtime.CombatDamageService;
+import com.example.yuanxian.combat.foundation.ShieldRuntime;
 import com.example.yuanxian.combat.*;
 import com.example.yuanxian.combat.elemental.*;
 import com.example.yuanxian.combat.runtime.*;
@@ -34,6 +39,10 @@ import org.slf4j.LoggerFactory;
 /** Persistent items retain only bounded charges. All active effects belong to the combat manager. */
 public final class LegacyRuntime {
     private static final Map<UUID,List<State>> STATES=new HashMap<>();
+    private static final ResourceLocation SHADOW_MASTERY = ResourceLocation.parse("yuanxian:shadow_mastery");
+    private record SeedBurst(ItemStack held, net.minecraft.resources.ResourceKey<Level> world, Vec3 position,
+                             double base, double multiplier, long due, Object cast) { }
+    private static final Map<UUID, SeedBurst> SEED_BURSTS = new HashMap<>();
     private static final Map<UUID,Mirror> MIRRORS=new HashMap<>();
     private static final Map<UUID,Map<String,Long>> ITEM_COOLDOWNS=new HashMap<>();
     private LegacyRuntime() {}
@@ -47,16 +56,23 @@ public final class LegacyRuntime {
         final LegacyProjectionEntity view;
         final long until;
         final double damage;
+        final TechniqueCombatGrowth growth;
         final Set<Integer> hit=new HashSet<>();
         Vec3 target;
         boolean returning;
         boolean masteryAwarded;
+        boolean variantFired;
         boolean rulerShielded;
         State(ServerPlayer p,LegacyRules.Art art,LegacyProjectionEntity view,Vec3 target) {
             this.art=art;this.view=view;this.target=target;held=p.getMainHandItem();slot=p.getInventory().selected;
             dimension=p.level().dimension().location();until=now(p)+art.duration();
             damage=ElementalEffects.base(p,element(art.mode()));
+            growth=TechniqueCombatGrowth.of(p, art.id());
         }
+        double radius() {
+            return art.mode().equals("sword") ? growth.width(art.radius()) : growth.radius(art.radius());
+        }
+        double factor() { return art.damage() * growth.damage(); }
         boolean valid(ServerPlayer p) {
             return alive(p)&&p.containerMenu==p.inventoryMenu&&p.getMainHandItem()==held&&p.getInventory().selected==slot
                     &&p.level().dimension().location().equals(dimension)&&!view.isRemoved()&&now(p)<until
@@ -86,6 +102,7 @@ public final class LegacyRuntime {
     public static Optional<Plan> prepare(ServerPlayer p,ResourceLocation id) {
         var art=rules().art(id).orElse(null);
         if(art==null||!allowedItem(p,id)||!alive(p)||p.containerMenu!=p.inventoryMenu)return Optional.empty();
+        double reach = TechniqueCombatGrowth.of(p, art.id()).reach(art.range());
         var own=states(p).stream().filter(s->s.art.id().equals(id)&&s.valid(p)).toList();
         if(own.stream().anyMatch(s->s.returning))return refused(p,"blocked");
         boolean recast=(!art.mode().equals("fire")||p.isShiftKeyDown())&&!own.isEmpty();
@@ -101,17 +118,17 @@ public final class LegacyRuntime {
             case "shadow" -> {
                 if(com.example.yuanxian.combat.foundation.ControlService.isRooted(p))return refused(p,"blocked");
                 Vec3 dir=p.getLookAngle().multiply(1,0,1).normalize();
-                double distance=CombatStepService.safeDistance(p,dir,art.range(),.35);
+                double distance=CombatStepService.safeDistance(p,dir,reach,.35);
                 if(distance<1)return refused(p,"blocked");
                 destination=origin.add(dir.scale(distance));
             }
             case "sword" -> {
                 Vec3 start=p.getEyePosition().add(0,-.25,0);
-                destination=clipped(p,start,start.add(p.getLookAngle().scale(art.range())));
+                destination=clipped(p,start,start.add(p.getLookAngle().scale(reach)));
                 if(destination.distanceToSqr(start)<1)return refused(p,"blocked");
             }
             default -> {
-                var hit=p.level().clip(new ClipContext(p.getEyePosition(),p.getEyePosition().add(p.getLookAngle().scale(art.range())),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
+                var hit=p.level().clip(new ClipContext(p.getEyePosition(),p.getEyePosition().add(p.getLookAngle().scale(reach)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
                 if(hit.getType()!=HitResult.Type.BLOCK||hit.getDirection()!=net.minecraft.core.Direction.UP)return refused(p,"blocked");
                 destination=hit.getLocation().add(0,.05,0);
                 if(!p.serverLevel().hasChunkAt(BlockPos.containing(destination))||!p.level().getWorldBorder().isWithinBounds(BlockPos.containing(destination)))return refused(p,"blocked");
@@ -132,9 +149,47 @@ public final class LegacyRuntime {
             if(own.isEmpty())return false;
             switch(art.mode()) {
                 case "sword" -> {var s=own.getFirst();s.returning=true;s.view.phase(1);s.hit.clear();}
-                case "shadow" -> {if(!safeReturn(p,plan.destination()))return false;Vec3 from=p.position();p.teleportTo(plan.destination().x,plan.destination().y,plan.destination().z);p.fallDistance=0;LegacyEffects.emit(p,LegacyProjectionEntity.SHADOW_PATH,from,plan.destination(),p.getBbWidth(),(int)rules().visual("shadow_trace_ticks"));remove(p,own.getFirst());}
-                case "ruler" -> remove(p,own.getFirst());
-                case "fire" -> {for(var s:own){if(area(p,s.view.position(),s.art.radius(),DamageType.FIRE,s.damage,s.art.damage(),true))awardMastery(p,s);remove(p,s);}}
+                case "shadow" -> {
+                    if (!safeReturn(p, plan.destination())) return false;
+                    var state = own.getFirst();
+                    Vec3 from = p.position();
+                    p.teleportTo(plan.destination().x, plan.destination().y, plan.destination().z);
+                    p.fallDistance = 0;
+                    LegacyEffects.emit(p, LegacyProjectionEntity.SHADOW_PATH, from, plan.destination(),
+                            p.getBbWidth(), (int) rules().visual("shadow_trace_ticks"));
+                    if (state.growth.mastered()) {
+                        var variant = TechniqueVariantData.legacy("shadow");
+                        ShieldRuntime.grant(p, SHADOW_MASTERY, (float) Math.clamp(p.getMaxHealth() * variant.get("shield_fraction"),
+                                variant.get("minimum_shield"), variant.get("maximum_shield")), variant.whole("duration"));
+                    }
+                    awardMastery(p, state);
+                    remove(p, state);
+                }
+                case "ruler" -> {
+                    var state = own.getFirst();
+                    if (state.growth.mastered()) {
+                        var variant = TechniqueVariantData.legacy("ruler");
+                        secondary(p, state.view.position(), Math.min(state.radius() + variant.get("extra"), variant.get("cap")),
+                                DamageType.EARTH, state.damage, state.factor(), variant, state);
+                    }
+                    remove(p, state);
+                }
+                case "fire" -> {
+                    var nearest = own.stream().min(Comparator.comparingDouble(s -> p.distanceToSqr(s.view))).orElseThrow();
+                    var variant = TechniqueVariantData.legacy("seed");
+                    if (nearest.growth.mastered()) SEED_BURSTS.put(p.getUUID(),
+                            new SeedBurst(p.getMainHandItem(), p.level().dimension(), nearest.view.position(),
+                                    nearest.damage, nearest.factor(), now(p) + variant.whole("delay"), nearest));
+                    final boolean[] hit = {false};
+                    TechniqueGrowthRuntime.withCombatAction(nearest, () -> {
+                        for (var state : own) {
+                            hit[0] |= area(p, state.view.position(), state.radius(), DamageType.FIRE,
+                                    state.damage, state.factor(), true);
+                            remove(p, state);
+                        }
+                    });
+                    if (hit[0]) awardMastery(p, nearest);
+                }
                 default -> {return false;}
             }
             log(p,"recast",art.mode());return true;
@@ -144,14 +199,16 @@ public final class LegacyRuntime {
         var view=new LegacyProjectionEntity(LegacyContent.PROJECTION.get(),p.level());
         Vec3 at=kind==LegacyProjectionEntity.SWORD?p.getEyePosition().add(0,-.25,0):kind==LegacyProjectionEntity.SHADOW?plan.origin():plan.destination();
         view.setPos(at);view.setYRot(p.getYRot());view.initialize(kind,p,visual,art.duration());
-        view.visual(Vec3.ZERO,art.radius());
+        var growth = TechniqueCombatGrowth.of(p, art.id());
+        double visualRadius = art.mode().equals("sword") ? growth.width(art.radius()) : growth.radius(art.radius());
+        view.visual(Vec3.ZERO, visualRadius);
         if(!p.serverLevel().addFreshEntity(view))return false;
         if(kind==LegacyProjectionEntity.SHADOW) {
             if(!safePath(p,plan.destination(),false)){view.discard();return false;}
             p.teleportTo(plan.destination().x,plan.destination().y,plan.destination().z);p.fallDistance=0;
             LegacyEffects.emit(p,LegacyProjectionEntity.SHADOW_PATH,plan.origin(),plan.destination(),p.getBbWidth(),(int)rules().visual("shadow_trace_ticks"));
         }
-        if(kind==LegacyProjectionEntity.RULER)LegacyEffects.emit(p,LegacyProjectionEntity.EARTH_IMPACT,at,at,art.radius(),(int)rules().visual("impact_ticks"));
+        if(kind==LegacyProjectionEntity.RULER)LegacyEffects.emit(p,LegacyProjectionEntity.EARTH_IMPACT,at,at,visualRadius,(int)rules().visual("impact_ticks"));
         STATES.computeIfAbsent(p.getUUID(),id->new ArrayList<>()).add(new State(p,art,view,plan.destination()));
         p.playSound(kind==LegacyProjectionEntity.FIRE?SoundEvents.FIRECHARGE_USE:kind==LegacyProjectionEntity.RULER?SoundEvents.STONE_PLACE:SoundEvents.AMETHYST_BLOCK_CHIME,.7F,1.1F);
         log(p,"cast",art.mode());return true;
@@ -190,7 +247,7 @@ public final class LegacyRuntime {
                                 InnateGearCombat.relicModifier(p, living, "zhenyue_ruler", 1, Effect.SHIELD_BLOCK, null, false, 2);
                         }
                         if(now(p)%rules().ticks("ruler_interval_ticks")==0) {
-                            for(var target:targets(p,s.view.position(),s.art.radius())) {
+                            for(var target:targets(p,s.view.position(),s.radius())) {
                                 var owner=CombatTargets.owner(target);
                                 if (owner instanceof LivingEntity living && !StaggerResistant.resists(living)) {
                                     boolean slowed = living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
@@ -199,12 +256,27 @@ public final class LegacyRuntime {
                                     if (slowed && !s.rulerShielded)
                                         s.rulerShielded = InnateGearCombat.relicShield(p, "zhenyue_ruler", 2);
                                 }
-                                if(hit(p,target,DamageType.EARTH,s.damage,s.art.damage(),s.held))awardMastery(p,s);
+                                TechniqueGrowthRuntime.withCombatAction(s, () -> {
+                                    if (hit(p,target,DamageType.EARTH,s.damage,s.factor(),s.held)) awardMastery(p,s);
+                                });
                             }
                         }
                     }
                     case "fire","shadow" -> {}
                 }
+            }
+        }
+        for (var entry : List.copyOf(SEED_BURSTS.entrySet())) {
+            var player = server.getPlayerList().getPlayer(entry.getKey());
+            var burst = entry.getValue();
+            if (player == null || !alive(player) || player.getMainHandItem() != burst.held()
+                    || !player.level().dimension().equals(burst.world())) {
+                SEED_BURSTS.remove(entry.getKey());
+            } else if (now(player) >= burst.due()) {
+                SEED_BURSTS.remove(entry.getKey());
+                var variant = TechniqueVariantData.legacy("seed");
+                secondary(player, burst.position(), variant.get("radius"), DamageType.FIRE,
+                        burst.base(), burst.multiplier(), variant, burst.cast());
             }
         }
         tickMirrors(server);
@@ -221,13 +293,23 @@ public final class LegacyRuntime {
         if(!p.serverLevel().hasChunkAt(BlockPos.containing(next))){remove(p,s);return;}
         Vec3 end=clipped(p,from,next);boolean wall=end.distanceToSqr(next)>.0001;
         final Vec3 segmentEnd=end;
-        var contacts=p.serverLevel().getEntities(p,new AABB(from,end).inflate(s.art.radius()),e->legal(p,e)&&!s.hit.contains(CombatTargets.hitId(e))).stream()
-                .filter(e->e.getBoundingBox().inflate(s.art.radius()).contains(from)||e.getBoundingBox().inflate(s.art.radius()).clip(from,segmentEnd).isPresent())
-                .sorted(Comparator.comparingDouble((Entity e)->e.getBoundingBox().inflate(s.art.radius()).clip(from,segmentEnd).map(from::distanceToSqr).orElse(0.))).toList();
+        var contacts=p.serverLevel().getEntities(p,new AABB(from,end).inflate(s.radius()),e->legal(p,e)&&!s.hit.contains(CombatTargets.hitId(e))).stream()
+                .filter(e->e.getBoundingBox().inflate(s.radius()).contains(from)||e.getBoundingBox().inflate(s.radius()).clip(from,segmentEnd).isPresent())
+                .sorted(Comparator.comparingDouble((Entity e)->e.getBoundingBox().inflate(s.radius()).clip(from,segmentEnd).map(from::distanceToSqr).orElse(0.))).toList();
         for(var e:contacts) {
             if(s.hit.size()>=rules().ticks("projection_targets"))break;
             if(!s.hit.add(CombatTargets.hitId(e)))continue;
-            if(hit(p,e,DamageType.METAL,s.damage,s.art.damage(),s.held))awardMastery(p,s);
+            TechniqueGrowthRuntime.withCombatAction(s, () -> {
+                if (hit(p,e,DamageType.METAL,s.damage,s.factor(),s.held)) {
+                    awardMastery(p,s);
+                    if (s.returning && s.growth.mastered() && !s.variantFired) {
+                        s.variantFired = true;
+                        var variant = TechniqueVariantData.legacy("return_sword");
+                        secondary(p, e.getBoundingBox().getCenter(), variant.get("radius"), DamageType.METAL,
+                                s.damage, s.factor(), variant, s);
+                    }
+                }
+            });
         }
         Vec3 direction=end.subtract(from);s.view.setPos(end);s.view.setYRot((float)Math.toDegrees(Math.atan2(-direction.x,direction.z)));
         s.view.setXRot((float)-Math.toDegrees(Math.atan2(direction.y,direction.horizontalDistance())));
@@ -262,14 +344,33 @@ public final class LegacyRuntime {
         if(!legal(p,e))return false;
         float damage = StatsRuntime.outgoing(p,base,factor);
         damage *= (float) com.example.yuanxian.enchanting.SealCombat.weaponMultiplier(p,e,weapon);
+        var owner = CombatTargets.owner(e);
+        float before = owner instanceof LivingEntity victim ? victim.getHealth() : 0;
         boolean hit=StatsRuntime.hurt(p,e,ElementalRules.source(p,type),damage);
         if(hit)log(p,"hit",type.id()+" target="+e.getId());
-        return hit;
+        return hit && owner instanceof LivingEntity victim && victim.getHealth() < before;
     }
     private static void awardMastery(ServerPlayer p,State s) {
         if(s.masteryAwarded)return;s.masteryAwarded=true;
         com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(p,s.art.id());
     }
+    private static void secondary(ServerPlayer p, Vec3 at, double radius, DamageType type, double base,
+                                  double multiplier, TechniqueVariantData.Rule variant, Object cast) {
+        if (!alive(p)) return;
+        var source = ElementalRules.source(p, type);
+        float damage = StatsRuntime.outgoing(p, base, multiplier * variant.get("damage"));
+        TechniqueGrowthRuntime.withCombatAction(cast, () -> {
+            for (var target : targets(p, at, radius).stream().limit(variant.whole("targets")).toList())
+                CombatDamageService.hurtElementalTick(p, target, source, damage);
+        });
+        LegacyEffects.emit(p, type == DamageType.FIRE ? LegacyProjectionEntity.FIRE_BURST : LegacyProjectionEntity.EARTH_IMPACT,
+                at, at, radius, (int) rules().visual("impact_ticks"));
+    }
+
+    private static boolean mastered(ServerPlayer p, String id) {
+        return TechniqueCombatGrowth.of(p, ResourceLocation.fromNamespaceAndPath("yuanxian", id)).mastered();
+    }
+
     private static boolean area(ServerPlayer p,Vec3 at,double radius,DamageType type,double base,double factor,boolean burst) {
         boolean hit=false;for(var e:targets(p,at,radius))hit=hit(p,e,type,base,factor)||hit;
         LegacyEffects.emit(p,type==DamageType.FIRE?LegacyProjectionEntity.FIRE_BURST:LegacyProjectionEntity.EARTH_IMPACT,at,at,radius,(int)rules().visual(type==DamageType.FIRE?"fire_burst_ticks":"impact_ticks"));
@@ -281,7 +382,7 @@ public final class LegacyRuntime {
         for(int i=0;i<24;i++){double a=i*Math.PI/12;particles(level,at.add(Math.cos(a)*radius,.12,Math.sin(a)*radius),type,1,0);}
     }
     private static void remove(ServerPlayer p,State s) {s.view.discard();var list=STATES.get(p.getUUID());if(list!=null){list.remove(s);if(list.isEmpty())STATES.remove(p.getUUID());}}
-    public static void forget(UUID id) {var states=STATES.remove(id);if(states!=null)states.forEach(s->s.view.discard());var mirror=MIRRORS.remove(id);if(mirror!=null&&mirror.view()!=null)mirror.view().discard();}
+    public static void forget(UUID id) { SEED_BURSTS.remove(id);var states=STATES.remove(id);if(states!=null)states.forEach(s->s.view.discard());var mirror=MIRRORS.remove(id);if(mirror!=null&&mirror.view()!=null)mirror.view().discard();}
     public static void clearAll() {List.copyOf(STATES.keySet()).forEach(LegacyRuntime::forget);MIRRORS.clear();ITEM_COOLDOWNS.clear();}
     public static int charges(ItemStack stack,int maximum) {return Math.clamp(stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt("yuanxian_legacy_charge"),0,maximum);}
     private static void setCharges(ItemStack stack,int value) {
@@ -302,7 +403,8 @@ public final class LegacyRuntime {
                 if(prior!=null&&prior.view()!=null)prior.view().discard();
                 message(p,"mirror_ready");cds.put(kind,now(p)+rules().ticks("mirror_cooldown_ticks"));return true;
             }
-            castRay(p,rules().number("mirror_range"),DamageType.WATER,rules().number("mirror_damage"));setCharges(stack,0);
+            castRay(p,rules().number("mirror_range"),DamageType.WATER,rules().number("mirror_damage"),
+                    mastered(p,"fenying_bu") ? "mirror" : null);setCharges(stack,0);
             cds.put(kind,now(p)+rules().ticks("mirror_cooldown_ticks"));log(p,"mirror_release","");return true;
         }
         if(!kind.equals("gourd"))return false;
@@ -315,24 +417,35 @@ public final class LegacyRuntime {
             ember.discard();setCharges(stack,stored+1);log(p,"ember_collected",Integer.toString(stored+1));
         } else if(stored>0) {
             Vec3 end=clipped(p,p.getEyePosition(),p.getEyePosition().add(p.getLookAngle().scale(rules().number("gourd_range"))));
-            castRay(p,rules().number("gourd_range"),DamageType.FIRE,rules().number("gourd_damage"));
+            castRay(p,rules().number("gourd_range"),DamageType.FIRE,rules().number("gourd_damage"),
+                    stored == 1 && mastered(p,"fuhuo_jue") ? "gourd" : null);
             particles(p.serverLevel(),end,ParticleTypes.FLAME,18,.3);setCharges(stack,stored-1);log(p,"gourd_release",Integer.toString(stored-1));
             if (stored == 1) InnateGearCombat.relicShield(p, "chiyu_gourd", 1);
         } else {message(p,"empty");return false;}
         cds.put(kind,now(p)+rules().ticks("gourd_cooldown_ticks"));return true;
     }
-    private static void castRay(ServerPlayer p,double range,DamageType type,double base) {
+    private static void castRay(ServerPlayer p,double range,DamageType type,double base, String variantKey) {
         Vec3 from=p.getEyePosition(),to=clipped(p,from,from.add(p.getLookAngle().scale(range)));
         double width=type==DamageType.FIRE?rules().number("gourd_radius"):rules().number("mirror_ray_radius");
         Set<Integer> seen=new HashSet<>();int n=0;
+        Object cast = new Object();
+        Vec3 first = null;
+        double baseDamage = ElementalEffects.base(p, type);
+        double factor = base / ElementalRules.number("base_damage",.1,100);
         for(var e:p.level().getEntities(p,new AABB(from,to).inflate(width),e->legal(p,e)).stream().sorted(Comparator.comparingDouble(e->e.distanceToSqr(from))).toList()) {
             if(!e.getBoundingBox().inflate(width).clip(from,to).isPresent()||!clear(p,from,e.getBoundingBox().getCenter())||!seen.add(CombatTargets.hitId(e)))continue;
             var owner = CombatTargets.owner(e);
             float previous = owner instanceof LivingEntity living ? living.getHealth() : 0;
-            hit(p,e,type,ElementalEffects.base(p,type),base/ElementalRules.number("base_damage",.1,100),p.getMainHandItem());
+            TechniqueGrowthRuntime.withCombatAction(cast, () -> hit(p,e,type,baseDamage,factor,p.getMainHandItem()));
+            if (first == null && owner instanceof LivingEntity living && living.getHealth() < previous)
+                first = e.getBoundingBox().getCenter();
             if (type == DamageType.WATER && owner instanceof LivingEntity living && living.getHealth() < previous)
                 InnateGearCombat.relicModifier(p, living, "zhaoshui_mirror", 1, Effect.RESIST, DamageType.WATER, false, 80);
             if(++n>=rules().ticks("max_targets"))break;
+        }
+        if (first != null && variantKey != null) {
+            var variant = TechniqueVariantData.legacy(variantKey);
+            secondary(p, first, variant.get("radius"), type, baseDamage, factor, variant, cast);
         }
         LegacyEffects.emit(p,type==DamageType.FIRE?LegacyProjectionEntity.FIRE_JET:LegacyProjectionEntity.WATER_RAY,from,to,width,(int)rules().visual("ray_ticks"));
     }

@@ -84,24 +84,29 @@ public final class CombatDamageService {
 
     private static DamageResult apply(LivingEntity attacker, Entity target,
             AttackMoveDefinition move, CombatSession session, float reactionYaw, boolean derived, double fraction) {
-        return apply(attacker,target,move,session,reactionYaw,derived,fraction,null,0,true);
+        return apply(attacker,target,move,session,reactionYaw,derived,fraction,null,0,true,false);
     }
 
     /** Typed spell hits retain multipart routing and the one vanilla mitigation path, without weapon bonuses. */
     public static DamageResult applyElemental(LivingEntity attacker,Entity target,AttackMoveDefinition move,
             CombatSession session,DamageSource source,double base) {
-        return apply(attacker,target,move,session,session.facingYaw(),false,1,source,base,true);
+        return apply(attacker,target,move,session,session.facingYaw(),false,1,source,base,true,false);
     }
 
     /** Realm arts provide their own spacing multipliers and uses the existing damage transaction. */
     public static DamageResult applyRealmArt(LivingEntity attacker, Entity target, AttackMoveDefinition move,
             CombatSession session, double fraction, DamageSource source, double base) {
-        return apply(attacker, target, move, session, session.facingYaw(), false, fraction, source, base, false);
+        return apply(attacker, target, move, session, session.facingYaw(), false, fraction, source, base, false,false);
+    }
+
+    public static DamageResult applyMasteryVariant(LivingEntity attacker, Entity target, AttackMoveDefinition move,
+            CombatSession session, double fraction, DamageSource source, double base) {
+        return apply(attacker, target, move, session, session.facingYaw(), true, fraction, source, base, false, true);
     }
 
     private static DamageResult apply(LivingEntity attacker, Entity target,
             AttackMoveDefinition move, CombatSession session, float reactionYaw, boolean derived, double fraction,
-            DamageSource elementalSource, double elementalBase, boolean automaticSpearTip) {
+            DamageSource elementalSource, double elementalBase, boolean automaticSpearTip, boolean masteryVariant) {
         boolean elemental=elementalSource!=null;
         if (!Float.isFinite(reactionYaw)) throw new IllegalArgumentException("Non-finite reaction yaw");
         Entity owner = CombatTargets.owner(target);
@@ -213,6 +218,8 @@ public final class CombatDamageService {
         // 保留上面的旧生命差供剑势／流派／火灵体使用，不因吸血修复重调它们的基数。
         if (!derived && owner instanceof LivingEntity living)
             HealingRuntime.primaryHit(attacker, living, attribution.healing.consume());
+
+        if (masteryVariant) return new DamageResult(true, damage, (float) primaryActualDamage);
 
         // Vanilla sources (ATTACK_KNOCKBACK attribute, Knockback enchantments) keep contributing
         // in vanilla units: knockback strength k moves a target at k * 0.5 blocks per tick.

@@ -22,6 +22,8 @@ import java.util.*;
 public final class ElementalActions {
     private static final net.minecraft.resources.ResourceLocation WOOD_SEED =
             net.minecraft.resources.ResourceLocation.parse("yuanxian:lingzhong_shu");
+    private static final com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth BASE_GROWTH =
+            new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(0, 0, 10000, 10000);
     public static final class Cast {
         public final Vec3 eye,anchor,direction;
         final Entity target;
@@ -33,6 +35,9 @@ public final class ElementalActions {
         int pulse;
         boolean charged;
         boolean masteryAwarded;
+        private com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth growth = BASE_GROWTH;
+        public Entity variantContact;
+        public double variantBase() { return base + directBonus; }
         Cast(Vec3 eye,Vec3 anchor,Vec3 direction,Entity target,int charges,double base,double directBonus,
              boolean sneakingAtStart,boolean fullPowerAtStart) {
             this.eye=eye;this.anchor=anchor;this.direction=direction;this.target=target;this.charges=charges;this.base=base;
@@ -44,6 +49,16 @@ public final class ElementalActions {
     private ElementalActions() {}
     public static Cast begin(LivingEntity p,CombatSession session,ElementalSpell spell,boolean paid,
                              boolean fullPowerAtStart) {
+        return begin(p, session, spell, paid, fullPowerAtStart, BASE_GROWTH);
+    }
+
+    public static Cast begin(LivingEntity p, CombatSession session, ElementalSpell spell, boolean paid,
+                             boolean fullPowerAtStart, com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth growth) {
+        return beginGrown(p, session, spell.grown(growth), paid, fullPowerAtStart, growth);
+    }
+
+    private static Cast beginGrown(LivingEntity p, CombatSession session, ElementalSpell spell, boolean paid,
+                                   boolean fullPowerAtStart, com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth growth) {
         Vec3 eye=p.getEyePosition(),look=p.getLookAngle();
         Entity target=spell.shape().equals("self")?null:CombatCaster.level(p).getEntities(p,p.getBoundingBox().inflate(spell.range()),
                 e->CombatHitResolver.legalTarget(p,e,session)).stream()
@@ -63,7 +78,9 @@ public final class ElementalActions {
                 p, "", spell.element(), true, paid);
         LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} t={} result=cast element={} role={} charges={} base={}",
                 CombatCaster.name(p),CombatCaster.level(p).getGameTime(),spell.element().id(),spell.role(),charges,base);
-        return new Cast(eye,anchor,direction,target,charges,base,directBonus,p.isShiftKeyDown(),fullPowerAtStart);
+        var cast = new Cast(eye,anchor,direction,target,charges,base,directBonus,p.isShiftKeyDown(),fullPowerAtStart);
+        cast.growth = growth;
+        return cast;
     }
     public static Vec3 origin(LivingEntity player,ElementalSpell spell,Cast cast) {
         return spell.casterCentered()?player.position():cast.anchor;
@@ -73,7 +90,8 @@ public final class ElementalActions {
                 ?(float)Math.toDegrees(Math.atan2(-cast.direction.x,cast.direction.z)):fallback;
     }
     public static boolean resolve(LivingEntity p,CombatSession session,ArtDefinition art,Cast cast,int age) {
-        var spell=art.elemental().orElseThrow();if(!spell.due(age,cast.pulse))return false;
+        var spell=art.elemental().orElseThrow().grown(cast.growth);if(!spell.due(age,cast.pulse))return false;
+        cast.variantContact = null;
         int pulse=cast.pulse++;
         if(spell.role().equals("ward")) {
             ElementalEffects.ward(p,spell,cast.charges,art.red(),art.green(),art.blue());
@@ -87,7 +105,7 @@ public final class ElementalActions {
                     ElementalRules.number("charge_bonus", 0, 1));
             scale = ElementalCharge.multiplier(cast.charges, bonus);
         }
-        AttackMoveDefinition move=art.move(0,1);
+        AttackMoveDefinition move=CombatDisciplines.scale(art.move(0,1), cast.growth.damage(), 0);
         int successes=0;
         for(var target:targets(p,session,spell,cast)) {
             double harvest=spell.harvest()?ElementalEffects.harvestDamage(p,target,spell.element()):0;
@@ -101,6 +119,7 @@ public final class ElementalActions {
                 traits.accepted(p, target, cast.base);
                 if(!cast.masteryAwarded){cast.masteryAwarded=true;
                     com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(p,art.id());}
+                if (cast.variantContact == null) cast.variantContact = target;
                 successes++;
                 if(spell.harvest())ElementalEffects.harvest(p,target,spell.element());
                 boolean converted = cast.sneakingAtStart && art.id().equals(WOOD_SEED)
@@ -137,13 +156,14 @@ public final class ElementalActions {
             return LockedSwordTargets.inArray(p,session,cast.anchor,spell.radius(),spell.targets());
         }
         if(spell.shape().equals("cone"))return LockedSwordTargets.inArray(p,session,p.position(),spell.footprintRadius(),spell.targets(),
-                e->spell.acceptsConeDot(e.getBoundingBox().getCenter().subtract(p.getEyePosition()).normalize().dot(cast.direction)));
+                e->e.getBoundingBox().getCenter().subtract(p.getEyePosition()).normalize().dot(cast.direction)
+                        >= Math.cos(Math.toRadians(cast.growth.angle(120) / 2)) - 1e-8);
         // Fixed initial ray, bounded by actual block collision at resolution as well as per-target LOS.
         Vec3 end=cast.eye.add(cast.direction.scale(spell.range()));
         var wall=p.level().clip(new ClipContext(cast.eye,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         if(wall.getType()==HitResult.Type.BLOCK)end=wall.getLocation();
         final Vec3 finalEnd=end;
-        double width=ElementalRules.number("aim_width",.05,2);
+        double width=cast.growth.width(ElementalRules.number("aim_width",.05,2));
         var list=CombatCaster.level(p).getEntities(p,new AABB(cast.eye,end).inflate(width+1),e->CombatHitResolver.legalTarget(p,e,session)).stream()
                 .filter(e->LockedSwordTargets.within(p,e,spell.range())&&LockedSwordTargets.visible(p,e)
                         && e.getBoundingBox().inflate(width).clip(cast.eye,finalEnd).isPresent()

@@ -1,14 +1,12 @@
 # 全功法通用成长与长期使用方案
 
-2026-12-07 设计提案。本页记录面向全目录功法的通用五阶段熟能生巧、按招式样式的空间与手感成长、主动招式达到圆满时解锁的派生、主动招式与身法的随境升炼，以及三栏心法的跨境界衔接规则（尚未实现，后续按分期计划落地）。
-
-本提案的默认闭关价格、熟练度阈值和升炼公式见 §2.1、§3.2。表中数值用于后续落地和验证。
+2026-12-07。全目录五阶段修习、圆满派生、随境升炼和心法衔接已接入服务器，玩家可从 H「修习」页查看。默认闭关价格、熟练度阈值和升炼公式见 §2.1、§3.2，对应运行时配置为 [technique_training.json](../../src/main/resources/data/yuanxian/cultivation/technique_training.json)。
 
 ---
 
-## 一、现状核对与设计前提
+## 一、功法目录与设计前提
 
-### 1.1 功法目录与数据结构现状
+### 1.1 功法目录与实施前的基础
 
 全仓库 `data/yuanxian/yuanxian/technique/` 下共有 **381 门**功法：
 - **心法（`core`，213 门）**：全部带有明确的三栏归属——攻心法 88 门、防守心法 68 门、灵力与修炼心法 57 门，覆盖炼气至化神五境与黄／玄／地／天四品（另含凡人《基础吐纳诀》）。
@@ -16,10 +14,10 @@
 - **身法（`movement`，2 门）**：流云步为炼气黄阶，踏雪无痕为炼气玄阶，两门的最低学习境界均为炼气。
 - 其中 **159 门** 已有 `lineage.previous` 前后篇传承关系，**167 门** 带有 `school` 流派归属。
 
-现有代码底座已具备以下能力：
+实施前已有以下能力：
 - `TechniqueProgress` 持久化了 `mastery_points`、`insight`、`insight_spent`、`growth_revision` 和 `mastery_remainder`。
 - 所有主动招式执行器在有效命中时已调用 `TechniqueGrowthRuntime.hit` 记账（未单独配置者按 `default_active_hit_gain = 1` 累加），身法在 `CombatDodgeService` 成功闪避时加 1；天命「流派悟性」已通过 `SchoolInsightRuntime` 对同流派自然熟练度乘以 `1.4`。
-- 完整成长逻辑目前仅在 `data/yuanxian/cultivation/technique_growth.json` 中对 4 门样例（《基础吐纳诀》《青木长春功》《乙木生华诀》《剑气诀》）生效，其余 377 门只记录熟练点数，未参与数值、空间或手感计算（见 [KB69](../ai-kb/69_technique_growth_sample.md)）。
+- 此前完整成长逻辑仅在 `data/yuanxian/cultivation/technique_growth.json` 中对 4 门样例（《基础吐纳诀》《青木长春功》《乙木生华诀》《剑气诀》）生效，其余 377 门只记录熟练点数，未参与数值、空间或手感计算（见 [KB69](../ai-kb/69_technique_growth_sample.md)）。
 
 ### 1.2 长期使用中的核心问题
 
@@ -164,7 +162,7 @@
 
 ## 五、H 菜单独立新页 UI 设计（功法修习页）
 
-在现有 H 面板（`CultivationProfileScreen`）左侧页签栏中新增一个独立一级页签，暂定名为**「修习」**（紧跟在「功法」页签之后），布局随面板正文尺寸与 GUI 缩放自适应，不写死固定像素值。
+在现有 H 面板（`CultivationProfileScreen`）左侧页签栏中新增一个独立一级页签，名为**「修习」**（紧跟在「功法」页签之后），布局随面板正文尺寸与 GUI 缩放自适应，不写死固定像素值。
 
 ### 5.1 导航与入口衔接
 
@@ -221,22 +219,16 @@
 
 ---
 
-## 六、兼容边界与分期落地规划
+## 六、数据与执行入口
 
-### 6.1 数据、界面与样例兼容
+### 6.1 数据、界面与样例
 
-- **持久化字段**：`TechniqueProgress` 仅需新增 1 个可选整型字段 `refined_realm_steps`（范围 `0..4`，默认 `0`），现有存档无需迁移即可兼容。
-- **现有 4 门样例兼容**：规则加载改为「通用默认表 + 特例覆写」。《基础吐纳诀》《青木长春功》《乙木生华诀》《剑气诀》继续保留特例覆写，并可通过新「修习」页顶区入口打开原有活卷参悟视图；其余 377 门统一在新「修习」页完成查看、闭关与随境升炼。
+- **持久化字段**：`TechniqueProgress` 保存一个可选整型字段 `refined_realm_steps`（范围 `0..4`，默认 `0`），现有存档无需迁移即可兼容。
+- **现有 4 门样例兼容**：规则加载时优先使用单门配置，其余功法按境界和品阶取通用配置。《基础吐纳诀》《青木长春功》《乙木生华诀》《剑气诀》继续保留特例覆写，并可通过新「修习」页顶区入口打开原有活卷参悟视图；其余 377 门统一在新「修习」页完成查看、闭关与随境升炼。
 - **服务器权威**：熟练度累计、同次攻击去重、几何放大后的命中判定、随境升炼扣费与参证校验全部由服务器执行；客户端只提交有界意图并按服务器同步状态渲染特效与面板。
 
-### 6.2 建议分期
+### 6.2 代码入口
 
-1. **第一期：通用五阶段底座 + H 新「修习」页 + 几何／特效同步**
-   - 升级 `TechniqueGrowthRules` 与生成器为「`(境界 × 品阶)` 阈值表 + 类别／样式收益模板 + 样例覆写」。
-   - 在 `CultivationProfileScreen` 新增一级页签「修习」（独立 `PanelPage`），实现左栏常用选单、右栏五阶段进度、俯视范围示意图、数值对照表、闭关操作及「功法」页联动跳转，保留 4 门样例的活卷入口。
-   - 接入 `HeartTechniques`（三栏心法数值放大，攻心法随攻击、防守心法随受击增长）、`MeditationManager`（全灵修心法打坐时钟与全功法闭关）、`CombatDodgeService`（身法收益），以及全部主动招式执行器（`CombatArtActions`、`CombatSkillActions`、`ElementalActions`、`EarlyRealmActions`、`GoldenCoreActions`、`AscendantArts`、`RealmArtCast`）的伤害、耗灵、冷却与几何参数同步放大。
-   - 补齐客户端特效／预警几何读取。
-2. **第二期：圆满派生、随境升炼与心法自动衔接**
-   - 新增 `refined_realm_steps` 字段与同步协议、随境升炼事务（资质、灵石、同系高境法理参证校验），在新「修习」页底区接入升炼条件核对与虚线范围预览。
-   - 实现熟练度圆满时解锁的 4 类通用派生，按[兵器和遗迹规则](weapon-technique-mastery-variants.md)读取各自参数。
-   - 接通基于 `lineage.previous` 的自动传承承接和同栏位圆满底蕴助读。
+- `TechniqueGrowth` 读取通用和单门修习规则。`TechniqueGrowthRuntime` 负责自然修习结算，`MeditationManager` 负责闭关和升炼会话，`TechniqueRefinement` 计算参证、资质、标价和资格。
+- `TechniqueCombatGrowth` 基于起手档案计算招式和身法参数。`MasteryVariants` 处理圆满兵器派生，遗迹招式和法器规则在 `LegacyRuntime` 结算。
+- `TechniqueTrainingPage` 提供 H「修习」页；`TechniqueGrowthPage` 提供原有四门活卷和专属参悟操作。

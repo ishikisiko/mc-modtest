@@ -18,7 +18,7 @@ public record MeditationStatus(
         int advancementDurationTicks,
         int advancementTicksRemaining,
         Optional<StudyProgress> study,
-        Optional<net.minecraft.resources.ResourceLocation> practice) {
+        Optional<net.minecraft.resources.ResourceLocation> practice, int refinementDuration, int refinementRemaining) {
     public MeditationStatus {
         Objects.requireNonNull(state, "state");
         Objects.requireNonNull(reason, "reason");
@@ -27,6 +27,9 @@ public record MeditationStatus(
         practice = Objects.requireNonNull(practice, "practice");
         if (practice.isPresent() && (study.isPresent() || state != MeditationState.PREPARING_NORMAL
                 && state != MeditationState.MEDITATING_NORMAL)) throw new IllegalArgumentException("Invalid practice session status");
+        if (refinementDuration < 0 || refinementRemaining < 0 || refinementRemaining > refinementDuration
+                || refinementDuration > 24000 || (refinementDuration > 0 && practice.isEmpty()))
+            throw new IllegalArgumentException("Invalid refinement timing");
         if (preparationTicksRemaining < 0
                 || preparationTicksRemaining > MeditationManager.PREPARATION_TICKS) {
             throw new IllegalArgumentException(
@@ -69,13 +72,26 @@ public record MeditationStatus(
 
     public MeditationStatus(MeditationState state, int preparationTicksRemaining, MeditationStopReason reason,
             Optional<AdvancementKind> advancementKind, int advancementDurationTicks, int advancementTicksRemaining,
+            Optional<StudyProgress> study, Optional<net.minecraft.resources.ResourceLocation> practice) {
+        this(state, preparationTicksRemaining, reason, advancementKind, advancementDurationTicks, advancementTicksRemaining,
+                study, practice, 0, 0);
+    }
+
+    public MeditationStatus(MeditationState state, int preparationTicksRemaining, MeditationStopReason reason,
+            Optional<AdvancementKind> advancementKind, int advancementDurationTicks, int advancementTicksRemaining,
             Optional<StudyProgress> study) {
         this(state, preparationTicksRemaining, reason, advancementKind, advancementDurationTicks, advancementTicksRemaining, study, Optional.empty());
     }
 
     public static MeditationStatus practice(MeditationState state, int preparing, MeditationStopReason reason,
             net.minecraft.resources.ResourceLocation technique) {
-        return new MeditationStatus(state, preparing, reason, Optional.empty(), 0, 0, Optional.empty(), Optional.of(technique));
+        return practice(state, preparing, reason, technique, 0, 0);
+    }
+
+    public static MeditationStatus practice(MeditationState state, int preparing, MeditationStopReason reason,
+            net.minecraft.resources.ResourceLocation technique, int duration, int remaining) {
+        return new MeditationStatus(state, preparing, reason, Optional.empty(), 0, 0, Optional.empty(),
+                Optional.of(technique), duration, remaining);
     }
 
     public MeditationStatus(

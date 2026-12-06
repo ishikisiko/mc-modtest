@@ -398,6 +398,9 @@ public final class StatsRuntime {
         }
         var container = RealmArmorRuntime.currentContainer(event.getEntity());
         DamageTrace trace = INCOMING.remove(container);
+        com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.damageReceipt(event.getEntity(), event.getSource(),
+                trace == null ? event.getNewDamage() > 0 : event.getEntity().getHealth() < trace.healthBefore(),
+                event.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ABSORPTION) > 0);
         if (trace == null) {
             return;
         }

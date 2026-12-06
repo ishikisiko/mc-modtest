@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import java.util.Objects;
 
-/** Action 0 practices; 1/2 choose an authored insight. No client costs or gains are accepted. */
+/** Action 0 practices; 1/2 choose an authored insight; 3 refines once. No client costs or gains are accepted. */
 public record TechniqueGrowthIntentPayload(ResourceLocation technique, int action, long revision) implements CustomPacketPayload {
     public static final Type<TechniqueGrowthIntentPayload> TYPE = new Type<>(ResourceLocation.parse("yuanxian:technique_growth_intent"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TechniqueGrowthIntentPayload> STREAM_CODEC = new StreamCodec<>() {
@@ -19,7 +19,7 @@ public record TechniqueGrowthIntentPayload(ResourceLocation technique, int actio
     };
     public TechniqueGrowthIntentPayload {
         Objects.requireNonNull(technique);
-        if (action < 0 || action > 2 || revision < 0) throw new IllegalArgumentException("Invalid growth intent");
+        if (action < 0 || action > 3 || revision < 0) throw new IllegalArgumentException("Invalid growth intent");
     }
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 }

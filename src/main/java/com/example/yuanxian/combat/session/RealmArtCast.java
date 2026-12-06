@@ -17,6 +17,8 @@ import com.example.yuanxian.combat.runtime.CombatHitResolver;
 import com.example.yuanxian.combat.runtime.CombatTargets;
 import com.example.yuanxian.combat.runtime.SwordArmorBreak;
 import com.example.yuanxian.stats.DamageType;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
+import com.example.yuanxian.cultivation.growth.TechniqueVariantData;
 import com.example.yuanxian.wilderness.ExpeditionCombat;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -63,6 +65,10 @@ final class RealmArtCast {
     private final Set<Integer> dots = new HashSet<>();
     private final double elementalBase;
     private final boolean mirroredStep;
+    final TechniqueCombatGrowth growth;
+    private final TechniqueVariantData.Route variant;
+    private final double moveFactor;
+    private boolean variantUsed;
     private final Reflection reflection;
     private Vec3 stillPosition;
     private Vec3 throwTo;
@@ -78,6 +84,14 @@ final class RealmArtCast {
         this.art = art;
         this.spec = art.realmTimeline().orElseThrow();
         this.session = session;
+        this.growth = TechniqueCombatGrowth.of(caster, art.id());
+        var terminal = spec.phases().get(spec.strikes().getLast().phase());
+        variant = MasteryVariants.route(art, terminal.area().form() == Form.RING
+                || terminal.area().form() == Form.DISC, spec.strikes().size() > 1);
+        double total = 0;
+        for (int i = 1; i < spec.movement().size(); i++)
+            total += spec.movement().get(i).subtract(spec.movement().get(i - 1)).horizontalDistance();
+        moveFactor = total > 1e-6 ? growth.step(total) / total : 1;
         start = new RealmArtGeometry.Plane(caster.position(), caster.getYRot());
         stillPosition = start.origin();
         elementalBase = art.elementType().map(element -> RealmArtCombat.base(caster, element, paid)).orElse(0.0);
@@ -131,7 +145,7 @@ final class RealmArtCast {
     }
 
     private Vec3 moveSample(int frame) {
-        Vec3 base = spec.movement().get(Math.clamp(frame, 0, spec.movement().size() - 1));
+        Vec3 base = spec.movement().get(Math.clamp(frame, 0, spec.movement().size() - 1)).multiply(moveFactor, 1, moveFactor);
         return mirroredStep ? new Vec3(-base.x, base.y, base.z) : base;
     }
 
@@ -222,35 +236,41 @@ final class RealmArtCast {
         } else if (reflection != null && strike.phase() == 0) {
             parts = List.of(reflection.forward());
         }
-        return RealmArtGeometry.at(plane, phase, parts, strike.exclude(), low, high);
+        var footprints = parts.isEmpty() ? List.of(phase.area()) : parts;
+        return new RealmArtGeometry.Area(plane, footprints.stream().map(growth::footprint).toList(),
+                strike.exclude().stream().map(growth::footprint).toList(), low, high);
     }
 
     private void strike(Strike strike, Phase phase) {
         if (named("zhelang_shu") && strike.phase() == 1 && reflection == null
                 || named("guojian_shuai") && strike.group() == 1 && throwTo == null) return;
-        if (strike.trigger() != Trigger.TIMED && hits.size() >= spec.targets()) return;
+        if (strike.trigger() != Trigger.TIMED && hits.size() >= growth.targets(spec.targets())) return;
         var area = area(strike, phase);
         if (named("jiandu_wuguan") && movedIntoWall
                 && area.plane().local(caster.position()).z + 1.5 < area.parts().getFirst().center().z) return;
         var contacts = contacts(area, strike, phase);
         int accepted = 0, peaks = 0;
+        Contact firstHit = null;
+        Entity firstTip = null;
         Set<Integer> attempted = new HashSet<>();
         var perGroup = groupHits.computeIfAbsent(strike.group(), ignored -> new HashMap<>());
         for (var contact : contacts) {
-            if (accepted >= strike.targets() || !session.hasActiveAction()) return;
+            if (accepted >= growth.targets(strike.targets()) || !session.hasActiveAction()) break;
             var target = contact.target();
             int id = CombatTargets.hitId(target);
             int count = hits.getOrDefault(id, 0);
             if (count >= spec.perEnemy() || perGroup.getOrDefault(id, 0) >= strike.perEnemy()
-                    || count == 0 && hits.size() >= spec.targets() || !attempted.add(id)) continue;
+                    || count == 0 && hits.size() >= growth.targets(spec.targets()) || !attempted.add(id)) continue;
             boolean peak = contact.peak() && peaks < strike.peakTargets();
             int percent = peak ? strike.peak() : strike.base();
-            float damage = RealmArtCombat.hit(caster, target, art, session, percent / 100.0, elementalBase, !anyDamage);
+            float damage = RealmArtCombat.hit(caster, target, art, session, percent / 100.0 * growth.damage(), elementalBase, !anyDamage);
             if (!(damage > 0) || !session.hasActiveAction()) continue;
             hits.put(id, count + 1);
             perGroup.merge(id, 1, Integer::sum);
             accepted++;
             if (peak) peaks++;
+            if (firstHit == null) firstHit = contact;
+            if (peak && firstTip == null && art.family().equals("spear")) firstTip = target;
             anyDamage = true;
             if (spec.dot() && (!named("lihuo_weichang") || strike.group() == 0) && dots.add(id)) {
                 ElementalEffects.seed(caster, target, DamageType.FIRE,
@@ -264,6 +284,19 @@ final class RealmArtCast {
                 if ((named("guojian_shuai") || named("jinao_fanshen")) && strike.group() == 0) throwTarget(victim);
             }
             cue(CombatArtStatePayload.HIT, strike.phase(), contact.point(), caster.getYRot(), currentFrame);
+        }
+        if (!variantUsed && growth.mastered() && strike == spec.strikes().getLast() && session.hasActiveAction()) {
+            var footprint = area.parts().getFirst();
+            boolean field = variant != null && variant.form().equals("field");
+            Vec3 center = area.plane().world(field ? footprint.center() : footprint.start());
+            Vec3 direction = area.plane().world(footprint.start().add(footprint.forward()))
+                    .subtract(area.plane().world(footprint.start()));
+            Vec3 impact = firstHit == null ? (caster.onGround() && (field || phase.effect().equals("shock")) ? center : null)
+                    : firstHit.point();
+            variantUsed = MasteryVariants.fire(caster, art, session, growth, variant, center, direction, footprint.a(),
+                    footprint.form() == Form.FAN ? footprint.b() : 0, Math.min(4.5, phase.height()),
+                    spec.targets() == 1, firstHit == null ? null : firstHit.target(), impact, firstTip,
+                    strike.base() / 100.0 * growth.damage(), elementalBase);
         }
     }
 
@@ -499,6 +532,6 @@ final class RealmArtCast {
     private void cue(int kind, int phase, Vec3 at, float yaw, int age) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new CombatArtStatePayload(
                 caster.getId(), art.id(), kind, phase, age, session.revision(),
-                CombatCaster.level(caster).getGameTime(), at, yaw, 0));
+                CombatCaster.level(caster).getGameTime(), at, yaw, 0, growth.stage(), growth.steps()));
     }
 }

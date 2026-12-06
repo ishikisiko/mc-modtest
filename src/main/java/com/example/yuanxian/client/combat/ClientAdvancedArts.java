@@ -118,7 +118,8 @@ public final class ClientAdvancedArts {
         if(old!=null && old.entity()==caster && (p.revision()<old.revision() || (p.revision()==old.revision()
                 && (p.serverTick()<old.tick() || (p.serverTick()==old.tick() && p.kind()==old.kind()))))) return;
         STAMPS.put(p.entityId(),new Stamp(caster,p.revision(),p.serverTick(),p.kind(),art,p.phase()));
-        var phase=art.phases().get(p.phase());
+        var growth = new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(p.masteryStage(), p.refinementSteps(), 10000, 10000);
+        var phase=growth.phase(art.phases().get(p.phase()));
         if(self) {
             if(p.kind()==CombatArtStatePayload.START) {
                 localRevision=p.revision();pendingUntil=Long.MIN_VALUE;
@@ -151,8 +152,8 @@ public final class ClientAdvancedArts {
         if(!ward)GLOWS.removeIf(g -> g.entity()==p.entityId() && !g.ward() && g.art().id().equals(art.id()));
         if(GLOWS.size()>=64) GLOWS.removeFirst();
         GLOWS.add(new Glow(p.entityId(),art,p.origin(),p.yaw(),now,life,ward,
-                art.elemental().isPresent()?ElementalShape.mesh(art.elemental().get(),ward,p.age(),art.particleCount()):
-                art.lock().isPresent()?LockedSwordShape.mesh(art.lock().get(),ward,p.age()):
+                art.elemental().isPresent()?ElementalShape.mesh(art.elemental().get().grown(growth),ward,p.age(),art.particleCount()):
+                art.lock().isPresent()?LockedSwordShape.mesh(art.lock().get(),ward,p.age(),growth.radius(art.lock().get().radius())):
                         ArtRibbonShape.mesh(phase.fx(),phase.reach(),phase.shape().equals("ring")?360:phase.arc(),
                         phase.height(),phase.width(),art.particleCount(),ward)));
         if(particleTick!=now) { particleTick=now;particleBudget=128; }

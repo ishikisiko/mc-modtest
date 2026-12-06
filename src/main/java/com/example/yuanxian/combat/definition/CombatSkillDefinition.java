@@ -18,7 +18,7 @@ public record CombatSkillDefinition(ResourceLocation id, ResourceLocation school
                 || !bounded(halfHeight, 0, 8) || !bounded(damageMultiplier, 0, 100)
                 || !bounded(chargeScale, 0, 4) || chargeScale < 1
                 || !bounded(movementMultiplier, 0, 1) || !bounded(launchHeight, 0, 3)
-                || range * chargeScale > 64 || range * chargeScale / speed > 1200) {
+                || range * chargeScale > 96 || range * chargeScale / speed > 1200) {
             throw new IllegalArgumentException("Skill numbers exceed bounded wave limits");
         }
     }

@@ -51,6 +51,45 @@ class TechniqueGrowthTest {
         return TechniqueGrowth.choose(RULES, QING, 0, 0, p, TECHNIQUES::get).orElseThrow().replacement();
     }
 
+    @Test void catalogueDefaultsAndRefinementAreSharedAndPersisted() {
+        var id = id("cuobu_zhan");
+        var definition = TechniqueDefinition.CODEC.parse(JsonOps.INSTANCE,
+                json("yuanxian/technique/cuobu_zhan.json")).getOrThrow();
+        var spec = TechniqueGrowth.definition(RULES, id, ignored -> definition).orElseThrow();
+        assertEquals(List.of(0, 20, 40, 80, 120), spec.thresholds());
+        var profile = profile().learnTechnique(id, definition).withTechniqueMastery(id, 120);
+        var growth = TechniqueCombatGrowth.of(profile, id, definition);
+        assertTrue(growth.mastered());
+        assertEquals(6.30, growth.reach(5.25), .00001);
+        var progress = profile.learnedTechniques().get(id);
+        for (int i = 0; i < 4; i++) progress = progress.refine();
+        var encoded = TechniqueProgress.CODEC.encodeStart(JsonOps.INSTANCE, progress).getOrThrow();
+        assertEquals(progress, TechniqueProgress.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow());
+        growth = TechniqueCombatGrowth.of(profile.withTechniqueProgress(id, progress), id, definition);
+        assertEquals(8.505, growth.reach(5.25), .00001);
+        assertEquals(15, TechniqueGrowth.cost(10, growth.costMultiplier()));
+        assertEquals(141, growth.cooldown(160));
+        assertEquals(7, growth.targets(3));
+        assertEquals(1, growth.targets(1));
+        assertEquals(.28, TechniqueVariantData.rule(TechniqueVariantData.route(id).orElseThrow()).get("damage"), .00001);
+    }
+
+    @Test void crossLineagePracticeCarriesFractionsUntilTheLearnedStage() {
+        var target = id("fusang_shenmu_lu");
+        var techniques = new HashMap<>(TECHNIQUES);
+        var definition = TechniqueDefinition.CODEC.parse(JsonOps.INSTANCE,
+                json("yuanxian/technique/fusang_shenmu_lu.json")).getOrThrow();
+        techniques.put(target, definition);
+        var before = mastered(profile(), QING);
+        assertEquals(1500, TechniqueGrowth.support(RULES, target, before, techniques::get).orElseThrow().studyBonusBp());
+        var current = TechniqueGrowth.learn(RULES, target, before, techniques::get);
+        assertEquals(0, current.learnedTechniques().get(target).masteryPoints());
+        for (long expected : List.of(11L, 23L, 34L, 46L, 56L)) {
+            current = TechniqueGrowth.practice(RULES, target, current, techniques::get).orElseThrow().replacement();
+            assertEquals(expected, current.learnedTechniques().get(target).masteryPoints());
+        }
+    }
+
     @Test void fiveStagesComeFromTheSameBoundedConfigAsEffectsAndCosts() {
         assertEquals(4, RULES.techniques().size());
         for (var entry : RULES.techniques().entrySet()) {
@@ -157,7 +196,7 @@ class TechniqueGrowthTest {
         p = mastered(p, QING);
         assertEquals(Optional.of(StudyStart.Refusal.PREVIOUS_INSIGHT_REQUIRED), refusal(p));
         p = qingReady(); assertTrue(refusal(p).isEmpty());
-        assertEquals(Optional.of(StudyStart.Refusal.REALM_TOO_LOW), refusal(p.withRealmAndStage(id("qi_refining"), id("qi_refining_1"))));
+        assertEquals(Optional.of(StudyStart.Refusal.REALM_TOO_LOW), refusal(p.withRealmAndStage(id("mortal"), id("mortal_qi_sensed"))));
         assertEquals(Optional.of(StudyStart.Refusal.AFFINITY_TOO_LOW), refusal(p.withSpiritualRoot(Optional.of(new SpiritualRoot(Map.of(id("metal"), 10000))))));
         assertEquals(Optional.of(StudyStart.Refusal.NOT_AWAKENED), refusal(p.withSpiritualRoot(Optional.empty())));
     }

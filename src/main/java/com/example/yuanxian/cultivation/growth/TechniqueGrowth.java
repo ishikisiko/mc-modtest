@@ -3,6 +3,9 @@ package com.example.yuanxian.cultivation.growth;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.TechniqueProgress;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
+import com.example.yuanxian.cultivation.data.TechniqueCategory;
+import com.example.yuanxian.cultivation.fate.SchoolInsight;
+import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.Effect;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.Technique;
 import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.Transfer;
@@ -20,7 +23,9 @@ public final class TechniqueGrowth {
     public static Optional<Technique> definition(TechniqueGrowthRules rules, ResourceLocation id,
             Function<ResourceLocation, TechniqueDefinition> lookup) {
         TechniqueDefinition actual = lookup.apply(id);
-        return rules.find(id).filter(t -> actual != null && actual.category() == t.category());
+        if (actual == null) return Optional.empty();
+        return rules.find(id).filter(t -> actual.category() == t.category())
+                .or(() -> TechniqueTrainingData.get().defaults(actual));
     }
 
     public static boolean mastered(Technique spec, TechniqueProgress progress) {
@@ -40,10 +45,21 @@ public final class TechniqueGrowth {
 
     public static Optional<Practice> practice(TechniqueGrowthRules rules, ResourceLocation id,
             CultivationProfile profile, Function<ResourceLocation, TechniqueDefinition> lookup) {
+        return practice(rules, id, profile, lookup, 0);
+    }
+
+    public static Optional<Practice> practice(TechniqueGrowthRules rules, ResourceLocation id,
+            CultivationProfile profile, Function<ResourceLocation, TechniqueDefinition> lookup, int fateBonus) {
         var spec = definition(rules, id, lookup).orElse(null);
         var progress = profile.learnedTechniques().get(id);
         if (spec == null || progress == null || mastered(spec, progress)) return Optional.empty();
-        TechniqueProgress next = gain(spec, progress, spec.practiceGain());
+        int assistance = spec.stage(progress.masteryPoints()) == 0
+                && support(rules, id, profile, lookup).map(t -> t.inheritedMastery() == 0
+                    && !spec.transfers().contains(t)).orElse(false)
+                ? TechniqueTrainingData.get().crossLineage() : 0;
+        int bonus = (int) ((long) (TechniqueGrowthRules.UNIT + assistance)
+                * (TechniqueGrowthRules.UNIT + fateBonus) / TechniqueGrowthRules.UNIT) - TechniqueGrowthRules.UNIT;
+        TechniqueProgress next = SchoolInsight.gain(progress, spec.practiceGain(), bonus, spec.cap());
         return Optional.of(new Practice(profile.withTechniqueProgress(id, next), spec.practiceStones(),
                 next.masteryPoints() - progress.masteryPoints()));
     }
@@ -52,24 +68,48 @@ public final class TechniqueGrowth {
             CultivationProfile profile, Function<ResourceLocation, TechniqueDefinition> lookup) {
         var spec = definition(rules, target, lookup).orElse(null);
         if (spec == null) return Optional.empty();
-        return spec.transfers().stream().filter(link -> {
+        var authored = spec.transfers().stream().filter(link -> {
             var source = definition(rules, link.source(), lookup).orElse(null);
             return source != null && source.category() == spec.category()
                     && mastered(source, profile.learnedTechniques().get(link.source()));
         }).sorted(Comparator.comparingInt(Transfer::studyBonusBp).reversed()
                 .thenComparing(t -> t.source().toString())).findFirst();
+        if (authored.isPresent() || spec.category() != TechniqueCategory.CORE) return authored;
+
+        var actual = lookup.apply(target);
+        var training = TechniqueTrainingData.get();
+        var previous = actual.previous().orElse(null);
+        if (previous != null && spec.transfers().stream().noneMatch(link -> link.source().equals(previous))
+                && definition(rules, previous, lookup)
+                    .filter(t -> t.category() == TechniqueCategory.CORE)
+                    .filter(t -> mastered(t, profile.learnedTechniques().get(previous))).isPresent())
+            return Optional.of(new Transfer(previous, training.sameLineage(), 0, spec.thresholds().get(1), false));
+        int realm = training.originalRealm(actual);
+        return profile.learnedTechniques().entrySet().stream()
+                .filter(e -> !e.getKey().equals(previous))
+                .filter(e -> {
+                    var source = lookup.apply(e.getKey());
+                    return source != null && source.isCore() && training.originalRealm(source) < realm
+                            && HeartTechniques.slot(source) == HeartTechniques.slot(actual)
+                            && definition(rules, e.getKey(), lookup).filter(t -> mastered(t, e.getValue())).isPresent();
+                })
+                .max(Comparator.<java.util.Map.Entry<ResourceLocation, TechniqueProgress>>comparingInt(e ->
+                        training.originalRealm(lookup.apply(e.getKey())))
+                        .thenComparingInt(e -> lookup.apply(e.getKey()).grade()).thenComparing(e -> e.getKey().toString()))
+                .map(e -> new Transfer(e.getKey(), training.crossLineage(), 0, 0, false));
     }
 
     /** Redirect the existing meditation mastery clock to the sampled running core, with a cap. */
     public static CultivationProfile meditationMastery(TechniqueGrowthRules rules, CultivationProfile before,
             CultivationProfile settled, long earned, Function<ResourceLocation, TechniqueDefinition> lookup) {
         var basic = com.example.yuanxian.cultivation.data.ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID;
-        ResourceLocation target = before.activeCoreTechnique().orElse(basic);
+        ResourceLocation target = before.equippedHeart(com.example.yuanxian.cultivation.data.HeartMethod.Slot.SPIRIT).orElse(basic);
         var spec = definition(rules, target, lookup).orElse(null);
         var progress = before.learnedTechniques().get(target);
         if (spec == null || spec.category() != com.example.yuanxian.cultivation.data.TechniqueCategory.CORE || progress == null) return settled;
-        return settled.withTechniqueProgress(basic, before.learnedTechniques().get(basic))
-                .withTechniqueProgress(target, gain(spec, progress, earned));
+        var originalBreathing = before.learnedTechniques().get(basic);
+        var restored = originalBreathing == null ? settled : settled.withTechniqueProgress(basic, originalBreathing);
+        return restored.withTechniqueProgress(target, gain(spec, progress, earned));
     }
 
     public static int firstInsightCost(TechniqueGrowthRules rules, ResourceLocation id,
@@ -112,12 +152,16 @@ public final class TechniqueGrowth {
         return TechniqueGrowthRules.UNIT + bonus(rules, id, profile, effect);
     }
 
-    public static int bonus(TechniqueGrowthRules rules, ResourceLocation id, CultivationProfile profile, Effect effect) {
-        var spec = rules.find(id).orElse(null);
-        var progress = profile.learnedTechniques().get(id);
+    public static int bonus(Technique spec, TechniqueProgress progress, Effect effect) {
         if (spec == null || progress == null) return 0;
         int insight = spec.insight(progress.insight()).map(i -> i.bonuses().getOrDefault(effect, 0)).orElse(0);
         return spec.bonus(effect, progress.masteryPoints()) + insight;
+    }
+
+    public static int bonus(TechniqueGrowthRules rules, ResourceLocation id, CultivationProfile profile, Effect effect) {
+        var spec = rules.find(id).orElse(null);
+        var progress = profile.learnedTechniques().get(id);
+        return bonus(spec, progress, effect);
     }
 
     /** Costs round up, remain positive, and overflow fails before any payment is made. */

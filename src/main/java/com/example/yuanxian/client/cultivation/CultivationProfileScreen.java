@@ -10,6 +10,7 @@ import com.example.yuanxian.client.cultivation.panel.PanelFonts;
 import com.example.yuanxian.client.cultivation.panel.PanelAssets;
 import net.minecraft.client.gui.components.AbstractWidget;
 import com.example.yuanxian.client.cultivation.panel.TechniquesPage;
+import com.example.yuanxian.client.cultivation.panel.TechniqueTrainingPage;
 import com.example.yuanxian.client.cultivation.panel.WorldPage;
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
 import com.example.yuanxian.cultivation.CultivationProfile;
@@ -69,6 +70,7 @@ public final class CultivationProfileScreen extends Screen {
         PROFILE("screen.yuanxian.cultivation.tab.profile"),
         MEDITATION("screen.yuanxian.cultivation.tab.meditation"),
         TECHNIQUES("screen.yuanxian.cultivation.tab.techniques"),
+        TRAINING(""),
         SKILLS("screen.yuanxian.cultivation.tab.skills"),
         WORLD("screen.yuanxian.cultivation.tab.world"),
         FATES("screen.yuanxian.cultivation.tab.fates"),
@@ -78,6 +80,7 @@ public final class CultivationProfileScreen extends Screen {
 
         Component title() {
             return switch (this) {
+                case TRAINING -> Component.literal("修习");
                 case JOURNEY -> Component.literal("行迹");
                 case TOWN_MAP -> Component.literal("城镇地图");
                 default -> Component.translatable(titleKey);
@@ -119,9 +122,14 @@ public final class CultivationProfileScreen extends Screen {
         docks.clear();
         pages.put(View.PROFILE, new OverviewPage());
         pages.put(View.MEDITATION, new MeditationPage());
+        var training = new TechniqueTrainingPage();
+        pages.put(View.TRAINING, training);
         pages.put(View.TECHNIQUES, new TechniquesPage(id -> {
             ((com.example.yuanxian.client.cultivation.panel.SkillBindingsPage) pages.get(View.SKILLS)).selectTechnique(id);
             setView(View.SKILLS);
+        }, id -> {
+            training.select(id);
+            setView(View.TRAINING);
         }));
         pages.put(View.SKILLS, new com.example.yuanxian.client.cultivation.panel.SkillBindingsPage());
         pages.put(View.WORLD, new WorldPage());
@@ -186,7 +194,7 @@ public final class CultivationProfileScreen extends Screen {
             tab.getValue().setSelected(open);
             tab.getValue().setInk(true);
             tab.getValue().setIcon(PanelAssets.navigation(switch(tab.getKey()) {
-                case PROFILE -> "profile"; case MEDITATION -> "meditation"; case TECHNIQUES -> "techniques";
+                case PROFILE -> "profile"; case MEDITATION -> "meditation"; case TECHNIQUES, TRAINING -> "techniques";
                 case SKILLS -> "skills"; case WORLD -> "world"; case FATES -> "fates"; case CRAFTING -> "crafting"; case JOURNEY -> "techniques"; case TOWN_MAP -> "world";
             }));
             tab.getValue().active = !open;
@@ -319,6 +327,7 @@ public final class CultivationProfileScreen extends Screen {
                 && mouseX < bodyX + bodyWidth + 4
                 && mouseY >= bodyY + pages.get(view).topInset()
                 && mouseY < bodyY + pages.get(view).topInset() + viewport;
+        if (overBody && pageShown && pages.get(view).mouseScrolled(mouseX, mouseY, scrollY)) return true;
         if (overBody && contentHeight > viewport) {
             int maxScroll = contentHeight - viewport;
             int scroll = scrolls.getOrDefault(view, 0) - (int) Math.signum(scrollY) * SCROLL_STEP;

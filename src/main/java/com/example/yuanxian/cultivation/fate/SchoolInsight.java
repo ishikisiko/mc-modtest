@@ -36,6 +36,6 @@ public final class SchoolInsight {
         var parts = total.divideAndRemainder(BigInteger.valueOf(UNIT));
         long whole = parts[0].min(BigInteger.valueOf(room)).longValueExact();
         int remainder = parts[0].compareTo(BigInteger.valueOf(room)) >= 0 ? 0 : parts[1].intValueExact();
-        return new TechniqueProgress(before.masteryPoints()+whole,before.insight(),before.insightSpent(),before.revision(),remainder);
+        return new TechniqueProgress(before.masteryPoints()+whole,before.insight(),before.insightSpent(),before.revision(), remainder, before.refinedRealmSteps());
     }
 }

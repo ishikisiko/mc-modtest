@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import com.example.yuanxian.combat.runtime.CombatCaster;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +28,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.*;
 import com.example.yuanxian.legacy.LegacyRuntime;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowth;
 
 /** Metadata subordinate to CombatSessionManager. Never ticks/moves an independent attack session. */
 public final class CombatArtActions {
@@ -47,6 +50,10 @@ public final class CombatArtActions {
         final CombatSession.HeartContact heartContact;
         final boolean paidArt;
         final boolean sneakingAtStart;
+        final TechniqueCombatGrowth growth;
+        boolean variantUsed;
+        Entity terminalVictim, terminalTip;
+        Vec3 terminalPoint;
         int phase;
         boolean counter;
         boolean masteryAwarded;
@@ -68,6 +75,7 @@ public final class CombatArtActions {
             this.dimension=player.level().dimension().location();this.session=session;
             this.paidArt=spiritSpent>0;
             this.sneakingAtStart=player.isShiftKeyDown();
+            this.growth=TechniqueCombatGrowth.of(player, art.id());
         }
     }
     private static long clock(LivingEntity player) { return CombatCaster.level(player).getServer().overworld().getGameTime(); }
@@ -111,7 +119,8 @@ public final class CombatArtActions {
         }
         net.minecraft.world.entity.Entity target=null;
         if(art.lock().isPresent()) {
-            target=LockedSwordTargets.acquire(player,session,art.lock().get()).orElse(null);
+            target=LockedSwordTargets.acquire(player,session,art.lock().get(),
+                    TechniqueCombatGrowth.of(player, art.id()).reach(art.lock().get().range())).orElse(null);
             if(target==null) {refuse(player,"no_target",Component.empty());return Optional.empty();}
         }
         var goldenAim = art.goldenCore().isPresent() ? GoldenCoreActions.prepare(player, session, art) : null;
@@ -133,10 +142,12 @@ public final class CombatArtActions {
             if(cost>0)CombatCaster.recover(player,cost);
             return Optional.empty();
         }
-        if(legacyPlan.isEmpty()||!legacyPlan.get().recast())COOLDOWNS.start(player.getUUID(),art.id().toString(),clock(player),art.cooldownTicks());
-        if (player instanceof com.example.yuanxian.entity.npc.NpcEntity npc)
-            com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc, art.id(), clock(player) + art.cooldownTicks());
         Entry e=new Entry(player,art,session,cost);ENTRIES.put(player.getUUID(),e);
+        int cooldown = e.growth.cooldown(art.cooldownTicks());
+        if (legacyPlan.isEmpty() || !legacyPlan.get().recast())
+            COOLDOWNS.start(player.getUUID(), art.id().toString(), clock(player), cooldown);
+        if (player instanceof com.example.yuanxian.entity.npc.NpcEntity npc)
+            com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc, art.id(), clock(player) + cooldown);
         if (art.realmTimeline().isPresent()) {
             e.realmCast = new RealmArtCast(player, art, session, cost > 0);
             e.lockAnchor = e.realmCast.start.origin();
@@ -155,7 +166,7 @@ public final class CombatArtActions {
         }
         if(art.elemental().isPresent()) {
             var spell=art.elemental().get();
-            e.elementalCast=ElementalActions.begin(player,session,spell,e.paidArt,fullPowerAtStart);
+            e.elementalCast=ElementalActions.begin(player,session,spell,e.paidArt,fullPowerAtStart,e.growth);
             e.lockAnchor=e.elementalCast.anchor;
             if(spell.role().equals("ward")) {
                 int shared=ElementalRules.integer("ward_shared_cooldown_ticks",20,1200);
@@ -180,11 +191,25 @@ public final class CombatArtActions {
     }
     private static CombatSession.StartEvent beginPhase(LivingEntity player,Entry e) {
         AttackMoveDefinition move=e.art.move(e.phase,1);
+        if (e.art.realmTimeline().isEmpty() && e.art.lock().isEmpty() && e.art.elemental().isEmpty()
+                && !e.art.family().equals("legacy")) {
+            var phase = e.growth.phase(e.art.phases().get(e.phase));
+            move = phase.move(CombatStyles.bundled(), 1);
+            if (e.phase == e.art.phases().size() - 1 && e.art.phases().size() > 1) {
+                int total = Math.max(move.activeEndTick() + 1,
+                        Math.max(move.chainTick() + 1, move.activeEndTick() + 1 + e.growth.recovery(move.totalTicks() - move.activeEndTick() - 1)));
+                move = new AttackMoveDefinition(move.id(), move.displayKey(), move.kind(), total, move.activeStartTick(),
+                        move.activeEndTick(), move.damageMultiplier(), move.maximumTargets(), move.range(), move.bufferStartTick(),
+                        move.chainTick(), move.reaction(), move.animation(), move.hitbox(), move.step(), move.feedback(), move.camera(), move.trail());
+            }
+        }
         float facing = player.getYRot();
         Vec3 direction = e.goldenCast != null ? e.goldenCast.aim.direction()
                 : e.earlyCast != null ? e.earlyCast.aim.forward()
                 : e.ascendantCast != null ? e.ascendantCast.aim.forward() : null;
         if (direction != null) facing = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
+        e.terminalVictim = e.terminalTip = null;
+        e.terminalPoint = null;
         var start=e.session.startExternal(move,CombatCaster.level(player).getGameTime(),
                 BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()),e.dimension,facing,e.paidArt,e.heartContact);
         if (e.earlyCast != null) e.earlyCast.revision = e.session.revision();
@@ -243,18 +268,28 @@ public final class CombatArtActions {
             var spell=e.art.elemental().get();
             if(age<spell.lastStrike() && age%ElementalRules.integer("telegraph_interval_ticks",1,20)==0)
                 send(player,e,CombatArtStatePayload.WARD,ElementalActions.origin(player,spell,e.elementalCast));
-            if(ElementalActions.resolve(player,session,e.art,e.elementalCast,age))
-                send(player,e,CombatArtStatePayload.PULSE,ElementalActions.origin(player,spell,e.elementalCast));
+            if (ElementalActions.resolve(player,session,e.art,e.elementalCast,age)) {
+                var origin = ElementalActions.origin(player, spell, e.elementalCast);
+                send(player,e,CombatArtStatePayload.PULSE,origin);
+                if (!e.variantUsed && !spell.role().equals("ward") && age >= spell.lastStrike() && session.hasActiveAction()) {
+                    boolean field = spell.shape().equals("field") || spell.shape().equals("burst");
+                    var target = e.elementalCast.variantContact;
+                    e.variantUsed = MasteryVariants.fire(player, e.art, session, e.growth,
+                            MasteryVariants.route(e.art, field, spell.pulses() > 1), origin, e.elementalCast.direction,
+                            field ? e.growth.radius(spell.radius()) : e.growth.reach(spell.range()), spell.arc(), 1.5,
+                            spell.targets() == 1, target, origin, null, spell.damage() * e.growth.damage(), e.elementalCast.variantBase());
+                }
+            }
             return;
         }
         if(e.art.lock().isPresent()) {resolveLocked(player,e);return;}
         int age=session.actionTick(CombatCaster.level(player).getGameTime());
-        ArtDefinition.Phase phase=e.art.phases().get(e.phase);
+        ArtDefinition.Phase phase=e.growth.phase(e.art.phases().get(e.phase));
         Vec3 origin=step.map(s -> s.originAt(age)).orElseGet(player::position);
         if (ArtMath.guarding(e.phase,age,session.currentMove().activeStartTick(),e.art.guardReduction()) && age%2==0)
             send(player,e,CombatArtStatePayload.WARD,origin);
         if (!session.currentMove().isActiveTick(age)) return;
-        AttackMoveDefinition damageMove=phase.move(CombatStyles.bundled(),e.disciplineMultiplier*(e.counter?e.art.counterMultiplier():1));
+        AttackMoveDefinition damageMove=phase.move(CombatStyles.bundled(),e.growth.damage()*e.disciplineMultiplier*(e.counter?e.art.counterMultiplier():1));
         List<CombatHitResolver.TargetContact> successful=new ArrayList<>();
         for (var contact:ArtHitResolver.resolve(player,session,phase,origin)) {
             if (!session.markAttempted(CombatTargets.hitId(contact.target()))) continue;
@@ -265,12 +300,18 @@ public final class CombatArtActions {
             var traits = TechniqueContactTraits.prepare(player, contact.target(), e.art.id(),
                     !e.masteryAwarded, !e.spearForceSpent);
             var appliedMove = traits.multiplier() == 1 ? damageMove : CombatDisciplines.scale(damageMove, traits.multiplier(), 0);
+            boolean tip = e.art.family().equals("spear") && CombatDisciplines.spearTip(player, contact.target());
             var damage=CombatDamageService.apply(player,contact.target(),appliedMove,session,reactionYaw);
             // Thorns and other synchronous callbacks can remove this entry during hurt().
             if (ENTRIES.get(player.getUUID())!=e || !session.hasActiveAction()) return;
             if (damage.successful()) {
                 successful.add(contact);
                 if (damage.actualDamage() > 0) {
+                    if (e.terminalVictim == null) {
+                        e.terminalVictim = contact.target();
+                        e.terminalPoint = contact.target().getBoundingBox().getCenter();
+                    }
+                    if (tip && e.terminalTip == null) e.terminalTip = contact.target();
                     traits.accepted(player, contact.target(), 0);
                     if (traits.spend() == TechniqueTraits.ContactState.SPEAR_FORCE) e.spearForceSpent = true;
                     awardMastery(player,e);
@@ -278,6 +319,15 @@ public final class CombatArtActions {
             }
         }
         CombatFeedbackService.hit(player,damageMove,session.revision(),successful);
+        if (!e.variantUsed && e.phase == e.art.phases().size() - 1 && age == session.currentMove().activeEndTick()) {
+            var victim = e.terminalVictim;
+            var impact = victim == null ? phase.shape().equals("ring") && player.onGround() ? origin : null : e.terminalPoint;
+            e.variantUsed = MasteryVariants.fire(player, e.art, session, e.growth,
+                    MasteryVariants.route(e.art, phase.shape().equals("ring"), e.art.phases().size() > 1),
+                    origin, Vec3.directionFromRotation(0, session.facingYaw()), phase.reach(),
+                    phase.shape().equals("fan") ? phase.arc() : 0, phase.height(), phase.targets() == 1, victim,
+                    impact, e.terminalTip, phase.damage() * e.growth.damage(), 0);
+        }
         send(player,e,CombatArtStatePayload.PULSE,origin);
     }
 
@@ -287,11 +337,13 @@ public final class CombatArtActions {
         var target=e.lockTarget;
         // Losing visibility, range, identity or permissions ends the lock; never snap to a new victim.
         boolean array=lock.mode().equals("array");
-        if(array && player.position().distanceToSqr(e.lockAnchor)>lock.range()*lock.range()) {
+        double reach=e.growth.reach(lock.range());
+        double radius=e.growth.radius(lock.radius());
+        if(array && player.position().distanceToSqr(e.lockAnchor)>reach*reach) {
             e.nextStrike=lock.strikes();return;
         }
         if(!array && (target==null || !CombatHitResolver.legalTarget(player,target,e.session)
-                || !LockedSwordTargets.within(player,target,lock.range()) || !LockedSwordTargets.visible(player,target))) {
+                || !LockedSwordTargets.within(player,target,reach) || !LockedSwordTargets.visible(player,target))) {
             if(e.nextStrike<lock.strikes()) LOG.info("LOCKED_SWORD player={} result=lost art={}",CombatCaster.name(player),e.art.id());
             e.nextStrike=lock.strikes();return;
         }
@@ -299,7 +351,7 @@ public final class CombatArtActions {
         if(e.nextStrike<lock.strikes() && age%lock.telegraphInterval()==0) {
             send(player,e,CombatArtStatePayload.WARD,origin);
             if(array && lock.slowTicks()>0) for(var candidate:LockedSwordTargets.inArray(player,e.session,origin,
-                    lock.radius(),e.art.phases().getFirst().targets())) {
+                    radius,e.growth.targets(e.art.phases().getFirst().targets()))) {
                 var owner=CombatTargets.owner(candidate);
                 if(owner instanceof net.minecraft.world.entity.LivingEntity living
                         && !CombatDodgeService.isDodging(living))
@@ -313,10 +365,10 @@ public final class CombatArtActions {
         boolean focus = e.art.id().equals(SWORD_JUDGMENT) && e.sneakingAtStart && target != null
                 && CombatTraitStates.active(player, target, CombatTraitStates.Kind.PURSUIT);
         List<net.minecraft.world.entity.Entity> targets=array
-                ?LockedSwordTargets.inArray(player,e.session,origin,lock.radius(),phase.targets())
+                ?LockedSwordTargets.inArray(player,e.session,origin,radius,e.growth.targets(phase.targets()))
                 :lock.hasSplash() && !focus
-                        ?LockedSwordTargets.impact(player,e.session,target,origin,lock.radius(),phase.targets()):List.of(target);
-        var move=e.art.move(0, lock.pulseMultiplier(pulse)
+                        ?LockedSwordTargets.impact(player,e.session,target,origin,radius,e.growth.targets(phase.targets())):List.of(target);
+        var move=e.art.move(0, lock.pulseMultiplier(pulse) * e.growth.damage()
                 * (focus ? TechniqueTraits.number("pursuit_focus_multiplier") : 1));
         List<CombatHitResolver.TargetContact> successes=new ArrayList<>();
         for(var victim:targets) {
@@ -324,7 +376,7 @@ public final class CombatArtActions {
             double fraction=owner instanceof LivingEntity living?CombatDodgeService.lockedArtDamageFraction(living):1;
             // An invulnerable hit goes through the existing cancellation hook for dodge/fate receipts.
             double impactScale=lock.targetMultiplier(CombatTargets.hitId(victim)==CombatTargets.hitId(target));
-            var victimMove=impactScale==1?move:e.art.move(0,lock.pulseMultiplier(pulse)*impactScale);
+            var victimMove=impactScale==1?move:e.art.move(0,lock.pulseMultiplier(pulse)*impactScale*e.growth.damage());
             var result=CombatDamageService.applyMitigated(player,victim,victimMove,e.session,fraction==0?1:fraction);
             if(ENTRIES.get(player.getUUID())!=e || !e.session.hasActiveAction())return;
             if(result.successful() && result.actualDamage()>0) {
@@ -345,6 +397,15 @@ public final class CombatArtActions {
                     fraction,result.successful(),result.actualDamage());
         }
         CombatFeedbackService.hit(player,move,e.session.revision(),successes);
+        if (!e.variantUsed && e.nextStrike == lock.strikes()) {
+            var victim = successes.isEmpty() ? null : successes.getFirst().target();
+            boolean direct = !array && !lock.hasSplash();
+            Vec3 from = direct ? player.position() : origin;
+            e.variantUsed = MasteryVariants.fire(player, e.art, e.session, e.growth,
+                    MasteryVariants.route(e.art, !direct, lock.strikes() > 1), from,
+                    Vec3.directionFromRotation(0, e.session.facingYaw()), direct ? reach : radius,
+                    0, phase.height(), direct || focus, victim, origin, null, move.damageMultiplier(), 0);
+        }
         send(player,e,CombatArtStatePayload.PULSE,origin);
     }
     private static void awardMastery(LivingEntity player,Entry e) {
@@ -433,6 +494,7 @@ public final class CombatArtActions {
         return e.art.interruptOnDamage();
     }
     static void stop(LivingEntity player,String reason) {
+        MasteryVariants.forget(player.getUUID());
         Entry e=ENTRIES.remove(player.getUUID());if(e==null)return;
         send(player,e,CombatArtStatePayload.STOP,player.position());
         LOG.info("ADVANCED_ART player={} result=stop art={} reason={}",CombatCaster.name(player),e.art.id(),reason);
@@ -442,10 +504,12 @@ public final class CombatArtActions {
         return entry == null ? null : entry.ascendantCast;
     }
     static void remove(UUID player) {
+        MasteryVariants.forget(player);
         ENTRIES.remove(player);LAST_REQUEST.remove(player); GoldenCoreActions.forget(player); EarlyRealmEffects.forget(player);
         AscendantFields.forget(player); AscendantWards.forget(player);
     }
     static void clear() {
+        MasteryVariants.clear();
         ENTRIES.clear();LAST_REQUEST.clear();COOLDOWNS.clear(); GoldenCoreActions.clear(); EarlyRealmEffects.clearAll();
         AscendantFields.clearAll(); AscendantWards.clearAll();
     }
@@ -464,11 +528,13 @@ public final class CombatArtActions {
         return own;
     }
     public static long cost(LivingEntity player,ArtDefinition art) {
-        if(art.family().equals("legacy"))return player instanceof ServerPlayer user && LegacyRuntime.recast(user,art.id())?0:art.qiCost();
+        if(art.family().equals("legacy") && player instanceof ServerPlayer user && LegacyRuntime.recast(user,art.id())) return 0;
         if ((art.goldenCore().isPresent() && GoldenCoreActions.recastReady(player, art))
                 || (art.earlyRealm().isPresent() && EarlyRealmEffects.recastReady(player, art))
                 || (art.ascendant().isPresent() && AscendantFields.recastReady(player, art))) return 0;
-        return art.elementType().isPresent()?art.qiCost():com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(player,art.qiCost());
+        long base = art.elementType().isPresent() || art.family().equals("legacy") ? art.qiCost()
+                : com.example.yuanxian.equipment.traits.InnateGearCombat.artCost(player,art.qiCost());
+        return TechniqueGrowth.cost(base, TechniqueCombatGrowth.of(player, art.id()).costMultiplier());
     }
     public static void syncCooldowns(LivingEntity player) {
         for (var art:ArtDefinition.all()) sendCooldown(player,art,COOLDOWNS.remaining(player.getUUID(),art.id().toString(),clock(player)));
@@ -484,7 +550,7 @@ public final class CombatArtActions {
                 .orElse(e.session.facingYaw());
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,new CombatArtStatePayload(player.getId(),e.art.id(),
                 kind,e.phase,age,e.session.revision(),CombatCaster.level(player).getGameTime(),origin,yaw,
-                COOLDOWNS.remaining(player.getUUID(),e.art.id().toString(),clock(player))));
+                COOLDOWNS.remaining(player.getUUID(),e.art.id().toString(),clock(player)),e.growth.stage(),e.growth.steps()));
     }
     private static void refuse(LivingEntity player,String why,Component detail) {
         LOG.info("ADVANCED_ART player={} result=rejected reason={}",CombatCaster.name(player),why);

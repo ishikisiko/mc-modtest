@@ -277,6 +277,7 @@ public final class CombatSessionManager {
         NpcCombatRuntime.tick(server);
         com.example.yuanxian.cultivation.fate.SwordObsessionRuntime.tick(server);
         com.example.yuanxian.combat.runtime.DerivedSwordWaves.tick(server);
+        MasteryVariants.tick(server);
         com.example.yuanxian.combat.runtime.SwordArmorBreak.tick(server);
         com.example.yuanxian.combat.elemental.ElementalEffects.tick(server);
         for (UUID playerId : SESSIONS.keySet().toArray(UUID[]::new)) {
@@ -599,6 +600,13 @@ public final class CombatSessionManager {
         return CombatSkillActions.has(player) || CombatArtActions.has(player)
                 || (session!=null && session.hasActiveAction())
                 || player.serverLevel().getGameTime()<BLOCKED_UNTIL_TICKS.getOrDefault(player.getUUID(),Long.MIN_VALUE);
+    }
+
+    public static Object masteryContact(LivingEntity attacker) {
+        var skill = CombatSkillActions.masteryContact(attacker);
+        if (skill != null) return skill;
+        var session = SESSIONS.get(attacker.getUUID());
+        return session == null ? null : session.heartContact();
     }
 
     public static long currentRevision(UUID playerId) {

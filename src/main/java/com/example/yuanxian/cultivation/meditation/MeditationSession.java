@@ -15,6 +15,10 @@ final class MeditationSession {
     private final StudyTarget study;
     private final ResourceLocation practice;
     private int practiceTicks;
+    long refinementRevision = -1;
+    int refinementDuration;
+
+    boolean refining() { return refinementRevision >= 0; }
     private StudyProgress studyProgress;
     private final ResourceLocation sourceRealm;
     private final ResourceLocation sourceStage;
@@ -285,7 +289,8 @@ final class MeditationSession {
     }
 
     MeditationStatus status(MeditationStopReason reason) {
-        if (practice != null) return MeditationStatus.practice(state, preparationTicksRemaining(), reason, practice);
+        if (practice != null) return MeditationStatus.practice(state, preparationTicksRemaining(), reason, practice,
+                refinementDuration, refinementDuration == 0 ? 0 : refinementDuration - practiceTicks);
         if (state.advancing()) {
             return new MeditationStatus(
                     state,

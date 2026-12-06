@@ -47,7 +47,7 @@ public final class ClientSwordQi {
     static int releaseAnimationOffset(int entityId, long revision) {
         var release = RELEASES.get(entityId);
         if (release == null || release.revision() != revision) return 0;
-        return CombatStyles.bundled().skill(release.skillId())
+        return CombatStyles.bundled().skill(release.skillId()).map(release::grown)
                 .map(skill -> skill.releaseAnimationOffset(release.chargeLevel())).orElse(0);
     }
 
@@ -221,7 +221,7 @@ public final class ClientSwordQi {
     static java.util.Optional<com.example.yuanxian.combat.definition.AttackMoveDefinition> releasedMove(int entityId, long revision) {
         var payload = RELEASES.get(entityId);
         if (payload == null || payload.revision() != revision) return java.util.Optional.empty();
-        return CombatStyles.bundled().skill(payload.skillId())
+        return CombatStyles.bundled().skill(payload.skillId()).map(payload::grown)
                 .map(skill -> skill.releaseMove(CombatStyles.bundled(), payload.chargeLevel()));
     }
 

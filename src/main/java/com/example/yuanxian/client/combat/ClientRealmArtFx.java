@@ -2,6 +2,7 @@ package com.example.yuanxian.client.combat;
 
 import com.example.yuanxian.combat.art.RealmArtTimeline;
 import com.example.yuanxian.combat.network.CombatArtStatePayload;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
@@ -31,8 +32,11 @@ final class ClientRealmArtFx {
     private record Transform(Vec3 at, float yaw, boolean visible) {}
     private record Impact(Vec3 point, int rgb, int realm, double start, int style) {}
     private record Draw(Transform transform, RealmArtMeshes.Frame a, RealmArtMeshes.Frame b,
-                        double blend, double alpha, double distance) {}
-    private record Basis(Vec3 offset, double sin, double cos) {
+                        double blend, double alpha, double distance,
+                        RealmArtTimeline.Footprint original, RealmArtTimeline.Footprint grown) {}
+    private record Basis(Vec3 offset, double sin, double cos,
+                         RealmArtTimeline.Footprint original, RealmArtTimeline.Footprint grown,
+                         double dirX, double dirZ, double lenScale, double widthScale) {
         Vec3 position(ByteBuffer a, ByteBuffer b, int at, double f) {
             return position(a, b, at, at, f);
         }
@@ -40,6 +44,25 @@ final class ClientRealmArtFx {
             double x = coordinate(a, b, from, to, f);
             double y = coordinate(a, b, from + 2, to + 2, f);
             double z = coordinate(a, b, from + 4, to + 4, f);
+            if (original != null) {
+                double dx = x - original.x(), dz = z - original.z();
+                double along = dx * dirX + dz * dirZ;
+                double side = dx * dirZ - dz * dirX;
+                if (original.form() == RealmArtTimeline.Form.FAN && widthScale != 1) {
+                    double angle = Math.atan2(side, along);
+                    double half = Math.toRadians(original.b() / 2);
+                    if (Math.abs(angle) <= half) angle *= widthScale;
+                    else angle = Math.copySign(Math.min(Math.PI, Math.abs(angle) + Math.toRadians((grown.b() - original.b()) / 2)), angle);
+                    double distance = Math.hypot(along, side) * lenScale;
+                    along = Math.cos(angle) * distance;
+                    side = Math.sin(angle) * distance;
+                } else {
+                    along *= lenScale;
+                    side *= widthScale;
+                }
+                x = original.x() + along * dirX + side * dirZ;
+                z = original.z() + along * dirZ - side * dirX;
+            }
             return offset.add(x * cos - z * sin, y, x * sin + z * cos);
         }
         private static double coordinate(ByteBuffer a, ByteBuffer b, int from, int to, double f) {
@@ -57,12 +80,14 @@ final class ClientRealmArtFx {
         final Transform initial;
         final Transform[] phases;
         final boolean followsCaster;
+        final TechniqueCombatGrowth growth;
         int sounded;
         double lastImpactSound = -100;
 
         Cast(Entity caster, RealmArtTimeline art, CombatArtStatePayload payload) {
             this.caster = caster;
             this.art = art;
+            growth = new TechniqueCombatGrowth(payload.masteryStage(), payload.refinementSteps(), 10000, 10000);
             revision = payload.revision();
             started = ClientCombatClock.ticks() - ClientCombatClock.elapsedSinceServer(payload.serverTick());
             mesh = RealmArtMeshes.get(art);
@@ -177,7 +202,9 @@ final class ClientRealmArtFx {
                 int lo = (int) sample;
                 var from = frames.get(lo);
                 var to = frames.get(Math.min(lo + 1, frames.size() - 1));
-                draws.add(new Draw(tx, from, to, sample - lo, 1, dist));
+                var original = phase.area();
+                var grown = cast.growth.footprint(original);
+                draws.add(new Draw(tx, from, to, sample - lo, 1, dist, original, grown));
             }
         }
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
@@ -213,7 +240,7 @@ final class ClientRealmArtFx {
         int index = (int) sample;
         var from = frames.get(index);
         var to = frames.get(Math.min(index + 1, frames.size() - 1));
-        var draw = new Draw(new Transform(Vec3.ZERO, 0, true), from, to, sample - index, opacity, 0);
+        var draw = new Draw(new Transform(Vec3.ZERO, 0, true), from, to, sample - index, opacity, 0, null, null);
         int used = triangles(out, draw, camera, false, budget);
         return used + filaments(out, draw, camera, horizontal, vertical, budget - used);
     }
@@ -226,7 +253,18 @@ final class ClientRealmArtFx {
 
     private static Basis basis(Draw draw, Vec3 camera) {
         double angle = Math.toRadians(draw.transform().yaw());
-        return new Basis(draw.transform().at().subtract(camera), Math.sin(angle), Math.cos(angle));
+        var from = draw.original();
+        var to = draw.grown();
+        if (from == null || from.equals(to))
+            return new Basis(draw.transform().at().subtract(camera), Math.sin(angle), Math.cos(angle), null, null, 0, 1, 1, 1);
+        var direction = from.forward();
+        double length = from.a() == 0 ? 1 : to.a() / from.a();
+        double width = switch (from.form()) {
+            case LINE, FAN -> from.b() == 0 ? 1 : to.b() / from.b();
+            default -> length;
+        };
+        return new Basis(draw.transform().at().subtract(camera), Math.sin(angle), Math.cos(angle),
+                from, to, direction.x, direction.z, length, width);
     }
 
     private static int triangles(VertexConsumer out, Draw draw, Vec3 camera, boolean solid, int budget) {

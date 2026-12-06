@@ -2,6 +2,7 @@ package com.example.yuanxian.combat.session;
 
 import com.example.yuanxian.combat.definition.CombatSkillDefinition;
 import com.example.yuanxian.cultivation.qi.OpenMeridians;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import java.util.Objects;
@@ -25,6 +26,8 @@ public final class CombatSkillSession {
     private boolean masteryClaimed;
     private final int growthCostBp;
     private final int growthDamageBp;
+    private final int masteryStage;
+    private final int refinementSteps;
 
     public CombatSkillSession(CombatSkillDefinition skill, ResourceLocation technique, int baseCost,
                               long chargeStart, long revision) {
@@ -32,19 +35,33 @@ public final class CombatSkillSession {
     }
     public CombatSkillSession(CombatSkillDefinition skill, ResourceLocation technique, int baseCost, long chargeStart,
             long revision, int growthCostBp, int growthDamageBp) {
+        this(skill, technique, baseCost, chargeStart, revision, growthCostBp, growthDamageBp, 0, 0);
+    }
+    public CombatSkillSession(CombatSkillDefinition skill, ResourceLocation technique, int baseCost, long chargeStart,
+            long revision, TechniqueCombatGrowth growth) {
+        this(growth.wave(skill, technique), technique, baseCost, chargeStart, revision, growth.costMultiplier(),
+                (int) Math.round(growth.damage() * 10000), growth.stage(), growth.steps());
+    }
+    private CombatSkillSession(CombatSkillDefinition skill, ResourceLocation technique, int baseCost, long chargeStart,
+            long revision, int growthCostBp, int growthDamageBp, int masteryStage, int refinementSteps) {
         if (growthCostBp <= 0 || growthDamageBp <= 0) throw new IllegalArgumentException("Invalid frozen growth effects");
         this.growthCostBp = growthCostBp; this.growthDamageBp = growthDamageBp;
+        this.masteryStage = masteryStage; this.refinementSteps = refinementSteps;
         this.skill = Objects.requireNonNull(skill); this.technique = Objects.requireNonNull(technique);
         if (baseCost < 0 || chargeStart < 0 || revision < 1) throw new IllegalArgumentException("Invalid skill start");
         this.baseCost = baseCost; this.chargeStart = chargeStart; this.revision = revision;
     }
+    public int masteryStage() { return masteryStage; }
+    public int refinementSteps() { return refinementSteps; }
     public CombatSkillDefinition skill() { return skill; }
     public ResourceLocation technique() { return technique; }
     public long revision() { return revision; }
     public boolean charging() { return releaseTick < 0; }
     public boolean full(long tick) { return tick - chargeStart >= skill.chargeTicks(); }
     public int levelAt(long tick) { return charging() ? skill.chargeLevel(tick - chargeStart) : chargeLevel; }
-    public long costAt(long tick) { return com.example.yuanxian.cultivation.growth.TechniqueGrowth.cost(skill.qiCost(baseCost, levelAt(tick)), growthCostBp); }
+    public long costAt(long tick) {
+        return (long) Math.ceil(baseCost * skill.scale(levelAt(tick)) * growthCostBp / 10000.0);
+    }
     public double growthDamageMultiplier() { return growthDamageBp / 10000.0; }
     /** Only a successful direct hit claims this; multi-target and multi-tick casts earn once. */
     public boolean claimMastery() {

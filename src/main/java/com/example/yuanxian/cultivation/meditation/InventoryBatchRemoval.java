@@ -25,11 +25,43 @@ public final class InventoryBatchRemoval {
             com.example.yuanxian.cultivation.CultivationProfile replacement) {
         if (stones < 0) throw new IllegalArgumentException("Negative growth cost");
         if (stones == 0) return com.example.yuanxian.cultivation.CultivationService.replaceProfile(player, replacement).success();
-        var result = transact(() -> remove(player, com.example.yuanxian.item.SpiritStoneTags.LOW_GRADE_SPIRIT_STONE, stones),
-                batch -> restore(player, batch),
+        var result = transact(() -> removeGrowthPrice(player, stones),
+                batch -> restorePrice(player, batch),
                 () -> com.example.yuanxian.cultivation.CultivationService.replaceProfile(player, replacement).success(),
                 () -> com.example.yuanxian.cultivation.CultivationService.getProfile(player).equals(replacement));
         return result.committed() || result.state() == TransactionState.INSTALL_FAILED_AFTER_COMMIT;
+    }
+
+    public static boolean hasGrowthPrice(Player player, int stones) {
+        var units = com.example.yuanxian.spiritstone.SpiritStoneDenominations.get();
+        return units.decompose(java.math.BigInteger.valueOf(stones)).entrySet().stream()
+                .allMatch(e -> e.getValue().signum() == 0
+                        || has(player, units.tier(e.getKey()).tag(), e.getValue().intValueExact()));
+    }
+
+    private static Optional<List<Removal>> removeGrowthPrice(Player player, int stones) {
+        if (!hasGrowthPrice(player, stones)) return Optional.empty();
+        var units = com.example.yuanxian.spiritstone.SpiritStoneDenominations.get();
+        var removed = new ArrayList<Removal>();
+        try {
+            for (var entry : units.decompose(java.math.BigInteger.valueOf(stones)).entrySet()) {
+                if (entry.getValue().signum() == 0) continue;
+                var next = remove(player, units.tier(entry.getKey()).tag(), entry.getValue().intValueExact());
+                if (next.isEmpty()) {
+                    restorePrice(player, removed);
+                    return Optional.empty();
+                }
+                removed.add(next.get());
+            }
+        } catch (RuntimeException failure) {
+            restorePrice(player, removed);
+            throw failure;
+        }
+        return Optional.of(List.copyOf(removed));
+    }
+
+    private static void restorePrice(Player player, List<Removal> removed) {
+        for (var removal : removed.reversed()) restore(player, removal);
     }
 
     static boolean has(Player player, TagKey<Item> item, int requiredCount) {

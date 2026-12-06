@@ -48,6 +48,10 @@ public abstract class PanelPage {
         return false;
     }
 
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
+        return false;
+    }
+
     /**
      * Returns true once when the page's content has changed enough that the body should scroll
      * back to the top (the screen asks before drawing the page).

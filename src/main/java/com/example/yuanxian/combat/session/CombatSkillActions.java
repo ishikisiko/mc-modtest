@@ -44,6 +44,11 @@ public final class CombatSkillActions {
     private record Entry(CombatSkillSession state, ItemStack held, int slot, ResourceLocation dimension) {}
 
     static boolean has(LivingEntity player) { return ENTRIES.containsKey(player.getUUID()); }
+    static Object masteryContact(LivingEntity player) {
+        Entry entry = ENTRIES.get(player.getUUID());
+        return entry == null || entry.state().charging() ? null : entry.state();
+    }
+
     static boolean charging(LivingEntity player) {
         Entry e = ENTRIES.get(player.getUUID()); return e != null && e.state().charging();
     }
@@ -87,8 +92,7 @@ public final class CombatSkillActions {
         Entry e=ENTRIES.get(player.getUUID());
         if(e==null || !e.state().technique().equals(choice.technique()))
             return new Presentation(0,0,-1,com.example.yuanxian.cultivation.growth.TechniqueGrowth.cost(choice.baseCost(),
-                    com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.multiplier(player,choice.technique(),
-                            com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.Effect.QI_COST)));
+                    com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(player, choice.technique()).costMultiplier()));
         var state=e.state();long now=CombatCaster.level(player).getGameTime();
         if(state.charging())return new Presentation(0,0,
                 (int)Math.clamp((now-state.chargeStartTick())*100/state.skill().chargeTicks(),0,100),state.costAt(now));
@@ -104,8 +108,7 @@ public final class CombatSkillActions {
         Choice c = choice.get();
         long now = CombatCaster.level(player).getGameTime();
         CombatSkillSession state = new CombatSkillSession(c.skill(), c.technique(), c.baseCost(), now, session.nextRevision(),
-                com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.multiplier(player,c.technique(),com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.Effect.QI_COST),
-                com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.multiplier(player,c.technique(),com.example.yuanxian.cultivation.growth.TechniqueGrowthRules.Effect.DAMAGE));
+                com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(player, c.technique()));
         ENTRIES.put(player.getUUID(), new Entry(state, player.getMainHandItem(), CombatCaster.slot(player),
                 player.level().dimension().location()));
         player.setSprinting(false);
@@ -169,13 +172,23 @@ public final class CombatSkillActions {
                 state.nextPosition(), extents, state.skill().maximumTargets());
         var move = session.currentMove();
         List<CombatHitResolver.TargetContact> successful = new ArrayList<>();
+        var variant = com.example.yuanxian.cultivation.growth.TechniqueVariantData.route(state.technique())
+                .filter(r -> state.masteryStage() == 4 && r.form().equals("projectile") && !r.family().equals("fist"))
+                .map(com.example.yuanxian.cultivation.growth.TechniqueVariantData::rule).orElse(null);
         for (CombatWaveResolver.Contact contact : result.contacts()) {
+            boolean extra = variant != null && session.attemptedTargetCount() >= state.skill().maximumTargets() - 1;
             if (!session.markAttempted(CombatTargets.hitId(contact.target()))) continue;
-            CombatDamageService.DamageResult damage = CombatDamageService.apply(player, contact.target(), move, session);
+            var extraMove = extra ? com.example.yuanxian.combat.runtime.CombatDisciplines.scale(
+                    state.skill().releaseMove(CombatStyles.bundled(), state.chargeLevel()),
+                    variant.get("damage") * state.growthDamageMultiplier(), 0) : null;
+            CombatDamageService.DamageResult damage = extra
+                    ? CombatDamageService.applyMasteryVariant(player, contact.target(), extraMove, session, 1, null, 0)
+                    : CombatDamageService.apply(player, contact.target(), move, session);
             // Enchantment retaliation/death can synchronously interrupt the owner inside hurt().
             if (ENTRIES.get(player.getUUID()) != e || !session.hasActiveAction()) return;
             if (damage.successful()) {
-                if (state.claimMastery()) com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(player, state.technique());
+                if (extra) continue;
+                if (damage.actualDamage() > 0 && state.claimMastery()) com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(player, state.technique());
                 long refund = state.claimHitRefund();
                 if (refund > 0) {
                     long beforeRefund = CombatCaster.power(player);
@@ -219,6 +232,6 @@ public final class CombatSkillActions {
     private static void send(LivingEntity player, CombatSkillSession state, Phase phase, Vec3 origin, Vec3 direction) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new CombatSkillStatePayload(player.getId(),
                 state.skill().id(), state.revision(), CombatCaster.level(player).getGameTime(), phase, origin, direction,
-                state.levelAt(CombatCaster.level(player).getGameTime())));
+                state.levelAt(CombatCaster.level(player).getGameTime()), state.masteryStage(), state.refinementSteps()));
     }
 }

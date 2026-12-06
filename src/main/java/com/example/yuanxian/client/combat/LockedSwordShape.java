@@ -8,9 +8,12 @@ import static com.example.yuanxian.client.combat.ArtRibbonShape.*;
 public final class LockedSwordShape {
     private LockedSwordShape() {}
     public static List<Quad> mesh(LockedSwordDefinition lock,boolean warning,int age) {
+        return mesh(lock, warning, age, lock.radius());
+    }
+
+    public static List<Quad> mesh(LockedSwordDefinition lock, boolean warning, int age, double radius) {
         List<Quad> out=new ArrayList<>();
         var v=lock.visual();
-        double radius=lock.radius();
         int count=lock.mode().equals("array")?lock.strikes():1;
         if(warning) {
             ring(out,radius,.07,v.ringWidth(),v.segments());

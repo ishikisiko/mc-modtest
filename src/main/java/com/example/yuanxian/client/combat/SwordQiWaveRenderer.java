@@ -30,7 +30,7 @@ final class SwordQiWaveRenderer {
     private SwordQiWaveRenderer() { }
 
     static void update(CombatSkillStatePayload payload) {
-        var skill = CombatStyles.bundled().skill(payload.skillId()).orElse(null);
+        var skill = CombatStyles.bundled().skill(payload.skillId()).map(payload::grown).orElse(null);
         if (skill == null) return;
         var prior = WAVES.get(key(payload));
         double now = ClientCombatClock.ticks();

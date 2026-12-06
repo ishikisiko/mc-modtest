@@ -28,15 +28,11 @@ import java.util.function.Consumer;
 public final class TechniquesPage extends PanelPage {
     private static final int FILTER_HEIGHT = 42;
     private static final int DOCK_HEIGHT = TechniqueGrowthPage.DOCK;
-    private final Consumer<ResourceLocation> openSkills;
+    private final Consumer<ResourceLocation> openSkills, openTraining;
     private final List<PanelButton> filters = new ArrayList<>();
     private final List<TechniqueTiles.Hit> hits = new ArrayList<>();
-    private final TechniqueGrowthPage growth = new TechniqueGrowthPage(() -> {
-        detail = false;
-        scrollToTop = true;
-    });
     private PanelButton action, growthButton, realmButton, slotButton, focusButton;
-    private boolean detail, visible, scrollToTop;
+    private boolean visible, scrollToTop;
     private TechniqueCategory filter;
     private List<TechniqueCategory> filterCategories = TechniqueShelf.ORDER;
     private ResourceLocation realm, selected, hovered;
@@ -44,10 +40,12 @@ public final class TechniquesPage extends PanelPage {
     private Slot slot;
     private int px = -1, py = -1, x, width, top, dockY;
 
-    public TechniquesPage(Consumer<ResourceLocation> openSkills) { this.openSkills = openSkills; }
+    public TechniquesPage(Consumer<ResourceLocation> openSkills, Consumer<ResourceLocation> openTraining) {
+        this.openSkills = openSkills;
+        this.openTraining = openTraining;
+    }
 
-    @Override public int topInset() { return detail ? 18 : FILTER_HEIGHT; }
-    @Override public int dockHeight(int initializedHeight) { return detail ? 0 : initializedHeight; }
+    @Override public int topInset() { return FILTER_HEIGHT; }
 
     @Override public int init(int x, int y, int width, int height, Consumer<AbstractWidget> widgets) {
         this.x = x;
@@ -98,13 +96,10 @@ public final class TechniquesPage extends PanelPage {
         growthButton = new PanelButton(PanelButton.Style.ACTION, InkPanelTheme.JADE, x, dockY + 33,
                 86, 20, Component.literal("修习与参悟"), button -> {
                     if (selected == null) return;
-                    growth.select(selected);
-                    detail = true;
-                    scrollToTop = true;
+                    openTraining.accept(selected);
                 });
         growthButton.setInk(true);
         widgets.accept(growthButton);
-        growth.init(x, y, width, height, widgets);
         return DOCK_HEIGHT;
     }
 
@@ -139,23 +134,21 @@ public final class TechniquesPage extends PanelPage {
 
     @Override public void setVisible(boolean value) {
         visible = value;
-        boolean listing = value && !detail;
-        filters.forEach(button -> button.visible = listing);
-        realmButton.visible = slotButton.visible = focusButton.visible = listing;
-        action.visible = growthButton.visible = listing;
-        growth.setVisible(value && detail);
+        filters.forEach(button -> button.visible = value);
+        realmButton.visible = slotButton.visible = focusButton.visible = value;
+        action.visible = growthButton.visible = value;
     }
 
     @Override public boolean takeScrollToTop() {
         boolean value = scrollToTop;
         scrollToTop = false;
-        return growth.takeScrollToTop() || value;
+        return value;
     }
 
     @Override public void pointer(int x, int y) { px = x; py = y; }
 
     @Override public boolean mouseClicked(double x, double y, int button) {
-        if (detail || button != 0) return false;
+        if (button != 0) return false;
         for (var hit : hits) {
             if (hit.contains(x, y)) {
                 selected = hit.id();
@@ -166,10 +159,6 @@ public final class TechniquesPage extends PanelPage {
     }
 
     @Override public void refresh(PanelContext context, boolean shown) {
-        if (detail) {
-            growth.refresh(context, shown);
-            return;
-        }
         if (!shown || context.profile() == null) return;
         for (int i = 0; i < filters.size(); i++) {
             TechniqueCategory category = i == 0 ? null : filterCategories.get(i - 1);
@@ -197,11 +186,10 @@ public final class TechniquesPage extends PanelPage {
         action.active = learned && (equippable && !equipped || cast);
         action.setMessage(Component.literal(!learned ? "未选择"
                 : equippable ? equipped ? "已装备" : "装备心法" : cast ? "分配按键" : "无需施放"));
-        growthButton.active = learned && TechniqueGrowthRules.bundled().find(selected).isPresent();
+        growthButton.active = learned && com.example.yuanxian.cultivation.growth.TechniqueGrowth.definition(TechniqueGrowthRules.bundled(), selected, ignored -> definition).isPresent();
     }
 
     @Override public int render(GuiGraphics graphics, PanelContext context, int x, int y, int width, int viewport) {
-        if (detail) return growth.render(graphics, context, x, y, width, viewport);
         hits.clear();
         hovered = null;
         var ids = context.profile().learnedTechniques().keySet();
@@ -240,10 +228,6 @@ public final class TechniquesPage extends PanelPage {
     }
 
     @Override public void renderOverlay(GuiGraphics g, PanelContext c, int mouseX, int mouseY) {
-        if (detail) {
-            growth.renderOverlay(g, c, mouseX, mouseY);
-            return;
-        }
         if (!visible) return;
         g.fill(x, dockY, x + width, dockY + 1, InkPanelTheme.DIVIDER);
         if (selected != null) {

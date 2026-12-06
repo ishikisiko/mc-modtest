@@ -160,6 +160,8 @@ public final class ShieldRuntime {
         if (result.blocked() <= 0) return;
         event.setNewDamage((float) (result.damage() / pressure));
         reportAbsorbed(event.getContainer(), result.blocked());
+        if (event.getNewDamage() <= 0)
+            com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.damageReceipt(target, event.getSource(), false, true);
         com.example.yuanxian.equipment.traits.InnateGearCombat.shieldConsumed(event.getContainer(), result.consumed());
     }
 

@@ -37,6 +37,11 @@ public record ElementalSpell(DamageType element,String role,String shape,int win
         if(!o.has(key)||!o.get(key).isJsonPrimitive()||!o.getAsJsonPrimitive(key).isBoolean())throw new IllegalArgumentException(key);
         return o.get(key).getAsBoolean();
     }
+    public ElementalSpell grown(com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth growth) {
+        return new ElementalSpell(element, role, shape, windup, interval, pulses, recovery, growth.reach(range),
+                growth.angle(arc), growth.radius(radius), growth.targets(targets), damage, slowTicks, slowAmplifier,
+                armorBreak, armorTicks, push, dot, harvest, wardFraction, wardTicks, wardPerCharge, healPerCharge, speedBonus);
+    }
     public AttackMoveDefinition move(AttackMoveDefinition base) {
         return new AttackMoveDefinition(base.id(),base.displayKey(),base.kind(),totalTicks(),windup,lastStrike(),
                 damage,targets,range,lastStrike()+1,totalTicks(),ReactionDefinition.NONE,

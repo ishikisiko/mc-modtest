@@ -29,7 +29,7 @@ public final class SchoolInsightRuntime {
             if (old==null || e.getValue().masteryPoints()<=old.masteryPoints()) continue;
             var definition=ModCultivationRegistries.technique(p.registryAccess(),e.getKey()).orElse(null);
             int bp=bonus(p,definition,"school_mastery");if(bp<=0)continue;
-            long cap=TechniqueGrowthRules.bundled().find(e.getKey()).map(t -> (long)t.cap()).orElse(Long.MAX_VALUE);
+            long cap=com.example.yuanxian.cultivation.growth.TechniqueGrowth.definition(TechniqueGrowthRules.bundled(), e.getKey(), key -> definition).map(t -> (long)t.cap()).orElse(Long.MAX_VALUE);
             var next=SchoolInsight.gain(old,e.getValue().masteryPoints()-old.masteryPoints(),bp,cap);
             result=result.withTechniqueProgress(e.getKey(),next);
         }
