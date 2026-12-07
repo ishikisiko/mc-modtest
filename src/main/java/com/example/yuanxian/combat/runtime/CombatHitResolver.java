@@ -57,7 +57,7 @@ public final class CombatHitResolver {
         List<CombatGeometry.WorldSample> worldSamples = new ArrayList<>(
                 hitbox.samplesAt(actionTick).stream()
                         .map(sample -> CombatGeometry.transform(
-                                sample, origin, session.facingYaw()))
+                                sample, origin, session.facingYaw(), session.attackPitch()))
                         .toList());
         if (move.step().isPresent() && stepSweep.isPresent()
                 && stepSweep.orElseThrow().distance() >= LUNGE_BODY_SWEEP_DISTANCE) {

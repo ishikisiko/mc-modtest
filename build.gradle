@@ -934,6 +934,23 @@ tasks.register('generateRealmArtAssets', Exec) {
 sourceSets.main.resources.srcDir(realmArtResources)
 tasks.named('processResources') { dependsOn 'generateRealmArtAssets' }
 
+def combatTargetingResources = layout.buildDirectory.dir('generated/combat_targeting/resources')
+tasks.register('generateCombatTargeting', Exec) {
+    workingDir projectDir
+    executable pythonExecutable.get()
+    args 'tools/combat_targeting/generate.py', '--out', combatTargetingResources.get().asFile.absolutePath
+    inputs.files(fileTree('tools/combat_targeting'), fileTree('tools/realm_arts_runtime') { include '*.py' },
+            fileTree('tools/realm_arts_preview') { include '*.py', 'arts/*.txt' },
+            fileTree('src/main/resources/data/yuanxian/yuanxian/technique') { include '*.json' },
+            fileTree('src/main/resources/data/yuanxian/combat/style') { include '*.json' },
+            'tools/early_realm_arts/arts.json', 'tools/golden_core_arts/arts.json',
+            'tools/ascendant_arts/arts.json', 'tools/elemental_arts/arts.json')
+    outputs.dir(combatTargetingResources)
+}
+sourceSets.main.resources.srcDir(combatTargetingResources)
+tasks.named('processResources') { dependsOn 'generateCombatTargeting' }
+
+
 // 正式包写完后按实际 ZIP 字节报告三类资源的占用，报告单独存放在构建目录。
 def structuralJar = tasks.named('jar', Jar)
 def structuralSizeReport = tasks.register('reportRuntimeResourceSize', Exec) {

@@ -1171,7 +1171,7 @@ RECORD_PATTERN = re.compile(r"\brecord\s+(\w+)\s*\((.*?)\)\s*(?:implements\b|\{)
 REGISTRATION_PATTERN = re.compile(r"\b(playToServer|playToClient|playBidirectional)\s*\(\s*(\w+)\s*\.\s*TYPE\b")
 # Record component types a serverbound combat payload may carry: quantised player input with no
 # authority over timing, distance, damage or protection (the dodge direction is one byte).
-INPUT_ONLY_COMPONENT_TYPES = frozenset({"DodgeDirection"})
+INPUT_ONLY_COMPONENT_TYPES = frozenset({"DodgeDirection", "TargetSelection"})
 
 
 def input_only_components(components: str) -> bool:

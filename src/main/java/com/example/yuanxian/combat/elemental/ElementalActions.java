@@ -27,6 +27,7 @@ public final class ElementalActions {
     public static final class Cast {
         public final Vec3 eye,anchor,direction;
         final Entity target;
+        private CombatSeekingShot shot;
         final int charges;
         final double base;
         final double directBonus;
@@ -66,10 +67,17 @@ public final class ElementalActions {
                         && e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look)>=Math.cos(Math.toRadians(spell.arc()/2)))
                 .min(Comparator.<Entity>comparingDouble(e->-e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look))
                         .thenComparingDouble(e->e.distanceToSqr(p)).thenComparingInt(Entity::getId)).orElse(null);
+        if (!spell.shape().equals("self")) {
+            Entity locked = CombatTargetLock.preferred(p, session, spell.shape().equals("cone")
+                    ? spell.footprintRadius() : spell.range());
+            if (CombatTargetLock.hasSelection(p)) target = locked;
+        }
         Vec3 endpoint=eye.add(look.scale(spell.range()));
         var hit=p.level().clip(new ClipContext(eye,endpoint,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         if(hit.getType()==HitResult.Type.BLOCK)endpoint=hit.getLocation();
-        Vec3 anchor=spell.casterCentered()?p.position():target==null?endpoint:target.position();
+        boolean surface = hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == net.minecraft.core.Direction.UP;
+        boolean area = spell.shape().equals("field") || spell.shape().equals("burst");
+        Vec3 anchor=spell.casterCentered()?p.position():target==null || area && surface ? endpoint:target.position();
         Vec3 direction=target==null?look:target.getBoundingBox().getCenter().subtract(eye).normalize();
         int charges=spell.consumes()?ElementalEffects.consume(p,spell.element()):0;
         double base=ElementalEffects.base(p,spell.element())
@@ -83,7 +91,7 @@ public final class ElementalActions {
         return cast;
     }
     public static Vec3 origin(LivingEntity player,ElementalSpell spell,Cast cast) {
-        return spell.casterCentered()?player.position():cast.anchor;
+        return cast.shot != null ? cast.shot.position() : spell.casterCentered()?player.position():cast.anchor;
     }
     public static float facingYaw(ElementalSpell spell,Cast cast,float fallback) {
         return spell.shape().equals("cone") && cast.direction.horizontalDistanceSqr()>1e-8
@@ -91,6 +99,25 @@ public final class ElementalActions {
     }
     public static boolean resolve(LivingEntity p,CombatSession session,ArtDefinition art,Cast cast,int age) {
         var spell=art.elemental().orElseThrow().grown(cast.growth);if(!spell.due(age,cast.pulse))return false;
+        var rule = CombatTargetingRules.phase(art.id(), 0);
+        List<Entity> contacts;
+        if (spell.shape().equals("bolt") && !rule.has(CombatTargetingRules.Mode.LOCK)) {
+            if (cast.shot == null) {
+                var tuning = CombatTargetingRules.tuning(cast.growth.steps());
+                if (!rule.has(CombatTargetingRules.Mode.GUIDE))
+                    tuning = new CombatTargetingRules.Tuning(tuning.halfAngle(), 1, 0);
+                double width = cast.growth.width(ElementalRules.number("aim_width", .05, 2)) * .6;
+                var color = new org.joml.Vector3f(art.red(), art.green(), art.blue());
+                cast.shot = new CombatSeekingShot(cast.eye, cast.direction, cast.target, spell.range(), width,
+                        Math.max(1, spell.recovery() - 1), spell.range(), tuning,
+                        new net.minecraft.core.particles.DustParticleOptions(color, 1.1F));
+            }
+            var flight = cast.shot.advance(p, session, spell.targets());
+            contacts = flight.contacts().stream().map(CombatWaveResolver.Contact::target).toList();
+            if (contacts.isEmpty() && !cast.shot.finished() && age < spell.totalTicks() - 2) return false;
+        } else {
+            contacts = spell.role().equals("ward") ? List.of() : targets(p, session, spell, cast);
+        }
         cast.variantContact = null;
         int pulse=cast.pulse++;
         if(spell.role().equals("ward")) {
@@ -107,7 +134,7 @@ public final class ElementalActions {
         }
         AttackMoveDefinition move=CombatDisciplines.scale(art.move(0,1), cast.growth.damage(), 0);
         int successes=0;
-        for(var target:targets(p,session,spell,cast)) {
+        for(var target:contacts) {
             double harvest=spell.harvest()?ElementalEffects.harvestDamage(p,target,spell.element()):0;
             // Harvest is folded into this one hit, so defenses and i-frames are resolved exactly once.
             double base=(cast.base+cast.directBonus)*scale+harvest/Math.max(.01,move.damageMultiplier());

@@ -67,6 +67,7 @@ public final class CombatService {
     }
 
     public static void onPlayerRemoved(UUID playerId) {
+        com.example.yuanxian.combat.runtime.CombatTargetLock.forget(playerId);
         LAST_TOGGLE_TICKS.remove(playerId);
         com.example.yuanxian.combat.runtime.SkillBindingService.forget(playerId);
         com.example.yuanxian.cultivation.observation.ObservationRuntime.forget(playerId);

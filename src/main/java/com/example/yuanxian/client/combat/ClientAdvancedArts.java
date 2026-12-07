@@ -31,7 +31,7 @@ import java.util.*;
 /** Presentation only. Accepted server cues create meshes; local key presses create no hits or motion. */
 public final class ClientAdvancedArts {
     private record Stamp(net.minecraft.world.entity.Entity entity,long revision,long tick,int kind,ArtDefinition art,int phase) {}
-    private record Glow(int entity,ArtDefinition art,Vec3 origin,float yaw,double born,double lifetime,boolean ward,
+    private record Glow(int entity,ArtDefinition art,Vec3 origin,float yaw,float pitch,double born,double lifetime,boolean ward,
                         List<ArtRibbonShape.Quad> mesh) {}
     private static final Map<Integer,Stamp> STAMPS=new HashMap<>();
     private static final List<Glow> GLOWS=new ArrayList<>();
@@ -151,7 +151,7 @@ public final class ClientAdvancedArts {
         // A repeated active-frame receipt refreshes the same pulse, rather than stacking opaque meshes.
         if(!ward)GLOWS.removeIf(g -> g.entity()==p.entityId() && !g.ward() && g.art().id().equals(art.id()));
         if(GLOWS.size()>=64) GLOWS.removeFirst();
-        GLOWS.add(new Glow(p.entityId(),art,p.origin(),p.yaw(),now,life,ward,
+        GLOWS.add(new Glow(p.entityId(),art,p.origin(),p.yaw(),p.pitch(),now,life,ward,
                 art.elemental().isPresent()?ElementalShape.mesh(art.elemental().get().grown(growth),ward,p.age(),art.particleCount()):
                 art.lock().isPresent()?LockedSwordShape.mesh(art.lock().get(),ward,p.age(),growth.radius(art.lock().get().radius())):
                         ArtRibbonShape.mesh(phase.fx(),phase.reach(),phase.shape().equals("ring")?360:phase.arc(),
@@ -187,10 +187,12 @@ public final class ClientAdvancedArts {
         buffers.endBatch(CombatRenderTypes.WEAPON_TRAIL_TRANSLUCENT);
     }
     private static void vertex(VertexConsumer out,ArtRibbonShape.Point v,Vec3 origin,Glow glow,float alpha,boolean core) {
-        double yaw=Math.toRadians(glow.yaw()),x=v.x()*Math.cos(yaw)-v.z()*Math.sin(yaw),
-                z=v.x()*Math.sin(yaw)+v.z()*Math.cos(yaw);
+        double yaw = Math.toRadians(glow.yaw());
+        Vec3 local = com.example.yuanxian.combat.runtime.CombatAim.tilt(new Vec3(v.x(), v.y() - 1, v.z()), glow.pitch());
+        double x = local.x * Math.cos(yaw) - local.z * Math.sin(yaw);
+        double z = local.x * Math.sin(yaw) + local.z * Math.cos(yaw);
         float mix=core?.8F:0;
-        out.addVertex((float)(origin.x+x),(float)(origin.y+v.y()),(float)(origin.z+z))
+        out.addVertex((float)(origin.x+x),(float)(origin.y+local.y+1),(float)(origin.z+z))
                 .setColor(Math.round(255*(glow.art().red()*(1-mix)+mix)),
                         Math.round(255*(glow.art().green()*(1-mix)+mix)),
                         Math.round(255*(glow.art().blue()*(1-mix)+mix)),Math.round(255*alpha));

@@ -4,6 +4,7 @@ import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
+import com.example.yuanxian.combat.runtime.CombatTargetLock;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.combat.session.AscendantWards;
 import com.example.yuanxian.combat.session.CombatSessionManager;
@@ -64,6 +65,7 @@ public final class CombatEvents {
         CombatSessionManager.clearAll(event.getServer(), CombatStopReason.SERVER_STOPPING);
         CombatReactionService.clearAll();
         CombatDodgeService.clearAll();
+        CombatTargetLock.clearAll();
         CombatStyles styles = CombatStyles.bundled();
         LOGGER.info(
                 "Combat foundation registered: attachment={}, styles={} ({} moves), weapons={} {}",
@@ -97,6 +99,7 @@ public final class CombatEvents {
             CombatSessionManager.interrupt(player, CombatStopReason.DIMENSION_CHANGED, false);
             CombatSessionManager.removeRuntime(player.getUUID(), true);
             CombatDodgeService.clear(player.getUUID());
+            CombatTargetLock.clear(player);
             CombatService.syncToClient(player);
         }
     }
@@ -124,6 +127,7 @@ public final class CombatEvents {
             CombatSessionManager.interrupt(player, CombatStopReason.DEATH, false);
             CombatSessionManager.removeRuntime(player.getUUID(), true);
             CombatDodgeService.clear(player.getUUID());
+            CombatTargetLock.clear(player);
         }
     }
 
@@ -140,6 +144,7 @@ public final class CombatEvents {
         CombatSessionManager.tick(event.getServer());
         CombatReactionService.tick();
         CombatDodgeService.tick(event.getServer());
+        CombatTargetLock.tick(event.getServer());
         com.example.yuanxian.combat.runtime.CombatHotbarService.tick(event.getServer());
     }
 
@@ -148,6 +153,7 @@ public final class CombatEvents {
         CombatSessionManager.clearAll(event.getServer(), CombatStopReason.SERVER_STOPPING);
         CombatReactionService.clearAll();
         CombatDodgeService.clearAll();
+        CombatTargetLock.clearAll();
         CombatService.clearRuntime();
         com.example.yuanxian.equipment.traits.InnateGearCombat.clear();
         com.example.yuanxian.entity.npc.NpcCombatRuntime.clear();

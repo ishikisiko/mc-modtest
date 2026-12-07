@@ -31,6 +31,7 @@ public final class CombatSession {
     private ResourceLocation weaponId;
     private ResourceLocation worldId;
     private float facingYaw;
+    private float attackPitch;
     private CombatStopReason lastStopReason = CombatStopReason.COMPLETED;
 
     public CombatSession(CombatStyleDefinition style) {
@@ -278,6 +279,9 @@ public final class CombatSession {
         return worldId;
     }
 
+    public float attackPitch() { return attackPitch; }
+    void attackPitch(float pitch) { attackPitch = pitch; }
+
     public float facingYaw() {
         return facingYaw;
     }
@@ -340,6 +344,7 @@ public final class CombatSession {
         weaponId = currentWeaponId;
         worldId = currentWorldId;
         facingYaw = serverFacingYaw;
+        attackPitch = 0;
         revision = revision == Long.MAX_VALUE ? 1L : revision + 1L;
         lastStopReason = CombatStopReason.COMPLETED;
         return new StartEvent(currentMove(),actionStartTick,revision,weaponId,worldId,facingYaw,(float)actionSpeed);

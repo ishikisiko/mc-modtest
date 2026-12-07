@@ -83,6 +83,7 @@ public final class ClientCombatEvents {
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
+        ClientCombatTarget.keys(minecraft);
         while (ClientCombatKeyMappings.TOGGLE_COMBAT_MODE.consumeClick()) {
             if (player != null && player.isAlive() && minecraft.screen == null) {
                 PacketDistributor.sendToServer(CombatModeTogglePayload.INSTANCE);

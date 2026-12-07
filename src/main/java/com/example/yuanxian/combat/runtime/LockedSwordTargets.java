@@ -17,6 +17,8 @@ public final class LockedSwordTargets {
         return acquire(player, session, lock, lock.range());
     }
     public static Optional<Entity> acquire(LivingEntity player,CombatSession session,LockedSwordDefinition lock, double range) {
+        Entity locked = CombatTargetLock.preferred(player, session, range);
+        if (CombatTargetLock.hasSelection(player)) return Optional.ofNullable(locked);
         Vec3 eye=player.getEyePosition(),look=player.getLookAngle();
         return CombatCaster.level(player).getEntities(player,player.getBoundingBox().inflate(range),
                 e -> CombatHitResolver.legalTarget(player,e,session)).stream()

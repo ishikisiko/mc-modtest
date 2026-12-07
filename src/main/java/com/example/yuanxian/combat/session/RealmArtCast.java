@@ -13,6 +13,15 @@ import com.example.yuanxian.combat.foundation.ControlService;
 import com.example.yuanxian.combat.network.CombatArtStatePayload;
 import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatCaster;
+import com.example.yuanxian.combat.runtime.CombatAim;
+import com.example.yuanxian.combat.runtime.CombatSeekingShot;
+import com.example.yuanxian.combat.runtime.CombatTargetLock;
+import com.example.yuanxian.combat.runtime.CombatTargetingRules;
+import com.example.yuanxian.combat.runtime.CombatWaveResolver;
+import net.minecraft.core.particles.DustParticleOptions;
+import org.joml.Vector3f;
+
+import static com.example.yuanxian.combat.runtime.CombatTargetingRules.Mode.*;
 import com.example.yuanxian.combat.runtime.CombatHitResolver;
 import com.example.yuanxian.combat.runtime.CombatTargets;
 import com.example.yuanxian.combat.runtime.SwordArmorBreak;
@@ -51,7 +60,7 @@ final class RealmArtCast {
     private static final Set<String> SCREENS = Set.of("shield", "dome", "mirror", "bell", "returnMirror",
             "swordwall", "hangingRoof", "ridgeDoor", "scabbard");
     private record Contact(Entity target, Footprint part, Vec3 point, boolean peak, double order) {}
-    private record Reflection(RealmArtGeometry.Plane plane, Footprint forward) {}
+    private record Reflection(RealmArtGeometry.Plane outgoing, RealmArtGeometry.Plane returning, Footprint forward) {}
     final LivingEntity caster;
     final ArtDefinition art;
     final RealmArtTimeline spec;
@@ -70,6 +79,12 @@ final class RealmArtCast {
     private final double moveFactor;
     private boolean variantUsed;
     private final Reflection reflection;
+    private final RealmArtTargeting targeting;
+    private final List<Flight> flights = new ArrayList<>();
+    private final Map<Integer, Vec3> endpoints = new HashMap<>();
+    private final Set<Integer> warnedPhases = new HashSet<>();
+    private record Flight(Strike strike, Phase phase, RealmArtGeometry.Area area, CombatSeekingShot shot,
+                          Set<Integer> attempted) {}
     private Vec3 stillPosition;
     private Vec3 throwTo;
     private boolean movedIntoWall;
@@ -94,6 +109,7 @@ final class RealmArtCast {
         moveFactor = total > 1e-6 ? growth.step(total) / total : 1;
         start = new RealmArtGeometry.Plane(caster.position(), caster.getYRot());
         stillPosition = start.origin();
+        targeting = new RealmArtTargeting(caster, spec, growth);
         elementalBase = art.elementType().map(element -> RealmArtCombat.base(caster, element, paid)).orElse(0.0);
         mirroredStep = named("cuobu_zhan") && caster.isShiftKeyDown();
         groundedAtStart = caster.onGround();
@@ -111,8 +127,11 @@ final class RealmArtCast {
     void begin() {
         if (named("zhelang_shu")) {
             // The return wave uses the actual wall and reflection normal.
-            cue(CombatArtStatePayload.PHASE_FRAME, 1, reflection == null ? start.origin() : reflection.plane().origin(),
-                    reflection == null ? caster.getYRot() : (float) reflection.plane().yaw(), reflection == null ? 0 : 1);
+            if (reflection == null) cue(CombatArtStatePayload.PHASE_FRAME, 1, start.origin(), caster.getYRot(), 0);
+            else {
+                phaseCue(0, reflection.outgoing());
+                phaseCue(1, reflection.returning());
+            }
         }
     }
 
@@ -122,6 +141,8 @@ final class RealmArtCast {
         currentFrame = frame;
         if (spec.ride() && frame > 0 && frame < spec.movement().size()) locomotion(frame);
         phasePositions(frame);
+        prepareTargeting(frame);
+        advanceFlights();
         for (int i = 0; i < spec.phases().size(); i++) {
             Phase phase = spec.phases().get(i);
             if (!phase.active(frame)) continue;
@@ -138,7 +159,11 @@ final class RealmArtCast {
             Phase phase = spec.phases().get(strike.phase());
             if (strike.tick() == frame || (phase.active(frame) && (strike.trigger() == Trigger.AIR_NET
                     || strike.trigger() == Trigger.MOVING_WALL))) {
-                strike(strike, phase);
+                if (targeting.rule(strike.phase()).has(GUIDE) && strike.trigger() == Trigger.TIMED) {
+                    launch(strike, phase);
+                } else {
+                    strike(strike, phase);
+                }
             }
         }
         return anyDamage;
@@ -181,9 +206,17 @@ final class RealmArtCast {
     }
 
     private RealmArtGeometry.Plane plane(Phase phase) {
+        var basic = basePlane(phase);
+        if (reflection != null && spec.phases().indexOf(phase) == 1) return basic;
+        int ordinal = spec.phases().indexOf(phase);
+        var aim = targeting.phase(ordinal);
+        return aim == null ? basic : aim.apply(basic);
+    }
+
+    private RealmArtGeometry.Plane basePlane(Phase phase) {
         if (displacedPhases.containsKey(phase)) return displacedPhases.get(phase);
         if (named("rishi_jianlun")) return new RealmArtGeometry.Plane(caster.position(), start.yaw());
-        if (reflection != null && spec.phases().indexOf(phase) == 1) return reflection.plane();
+        if (reflection != null && spec.phases().indexOf(phase) == 1) return reflection.returning();
         if (!spec.ride()) return start;
         if (named("yiqiang_pingguan") || named("cuobu_zhan") || named("tiejian_kao")
                 || named("baoshi_huishen") && phase.mode() != Mode.GUARD
@@ -199,23 +232,32 @@ final class RealmArtCast {
 
     private Reflection planReflection() {
         Phase first = spec.phases().getFirst();
-        Vec3 from = start.world(first.area().start()).add(0, .85, 0);
-        Vec3 to = start.world(first.area().at(first.area().a(), 0)).add(0, .85, 0);
+        var out = new RealmArtGeometry.Plane(start.origin(), start.yaw(), Math.clamp(caster.getXRot(), -80, 80));
+        Vec3 from = out.world(first.area().start().add(0, .85, 0));
+        Vec3 to = out.world(first.area().at(first.area().a(), 0).add(0, .85, 0));
         var wall = GoldenCoreGeometry.clip(caster, from, to);
-        if (wall == null || wall.getType() != HitResult.Type.BLOCK || wall.getDirection().getAxis().isVertical()) return null;
-        Vec3 point = wall.getLocation().add(0, -.85, 0);
+        if (wall == null || wall.getType() != HitResult.Type.BLOCK) return null;
         Vec3 normal = Vec3.atLowerCornerOf(wall.getDirection().getNormal());
         Vec3 reflected = GoldenCoreGeometry.reflectedDirection(to.subtract(from).normalize(), normal);
         Phase second = spec.phases().get(1);
         double yaw = Math.toDegrees(Math.atan2(-reflected.x, reflected.z)) + second.area().turn();
-        var origin = new RealmArtGeometry.Plane(point, yaw);
-        Vec3 translation = origin.world(second.area().start()).subtract(point);
-        return new Reflection(new RealmArtGeometry.Plane(point.subtract(translation).add(normal.scale(.06)), yaw),
-                RealmArtGeometry.strip(first.area().start(), start.local(point), first.area().b()));
+        double pitch = CombatAim.pitch(reflected);
+        var origin = new RealmArtGeometry.Plane(wall.getLocation(), yaw, pitch);
+        Vec3 translation = origin.world(second.area().start().add(0, .85, 0)).subtract(wall.getLocation());
+        return new Reflection(out, new RealmArtGeometry.Plane(wall.getLocation().subtract(translation).add(normal.scale(.06)), yaw, pitch),
+                RealmArtGeometry.strip(first.area().start(), out.local(wall.getLocation()), first.area().b()));
     }
 
     private RealmArtGeometry.Area area(Strike strike, Phase phase) {
         var plane = plane(phase);
+        var aim = targeting.get(strike);
+        if (aim != null && !(reflection != null && strike.phase() == 1)) plane = aim.apply(basePlane(phase));
+        var rule = targeting.rule(strike.phase());
+        var end = endpoints.get(strike.phase() - 1);
+        if (end != null && rule.geometry() == CombatTargetingRules.Geometry.ENDPOINT) {
+            Vec3 delta = end.subtract(plane.world(phase.area().center()));
+            plane = new RealmArtGeometry.Plane(plane.origin().add(delta), plane.yaw());
+        }
         var parts = strike.parts();
         double low = -.65;
         double high = TOP_DOWN.contains(phase.effect()) ? phase.height() : Math.min(phase.height(), 4.5);
@@ -234,8 +276,10 @@ final class RealmArtCast {
         } else if (named("guojian_shuai") && strike.group() == 1 && throwTo != null) {
             plane = new RealmArtGeometry.Plane(throwTo.subtract(start.world(phase.area().center()).subtract(start.origin())), start.yaw());
         } else if (reflection != null && strike.phase() == 0) {
+            plane = reflection.outgoing();
             parts = List.of(reflection.forward());
         }
+        if (rule.height() > 0) high = rule.height();
         var footprints = parts.isEmpty() ? List.of(phase.area()) : parts;
         return new RealmArtGeometry.Area(plane, footprints.stream().map(growth::footprint).toList(),
                 strike.exclude().stream().map(growth::footprint).toList(), low, high);
@@ -248,7 +292,10 @@ final class RealmArtCast {
         var area = area(strike, phase);
         if (named("jiandu_wuguan") && movedIntoWall
                 && area.plane().local(caster.position()).z + 1.5 < area.parts().getFirst().center().z) return;
-        var contacts = contacts(area, strike, phase);
+        damage(strike, phase, area, contacts(area, strike, phase), true);
+    }
+
+    private void damage(Strike strike, Phase phase, RealmArtGeometry.Area area, List<Contact> contacts, boolean terminal) {
         int accepted = 0, peaks = 0;
         Contact firstHit = null;
         Entity firstTip = null;
@@ -269,7 +316,12 @@ final class RealmArtCast {
             perGroup.merge(id, 1, Integer::sum);
             accepted++;
             if (peak) peaks++;
-            if (firstHit == null) firstHit = contact;
+            if (firstHit == null) {
+                firstHit = contact;
+                if (targeting.rule(strike.phase()).geometry() == CombatTargetingRules.Geometry.ENDPOINT
+                        || named("yuanshen_zhaiyue")) endpoints.put(strike.phase(), contact.point());
+            }
+            targeting.contact(target);
             if (peak && firstTip == null && art.family().equals("spear")) firstTip = target;
             anyDamage = true;
             if (spec.dot() && (!named("lihuo_weichang") || strike.group() == 0) && dots.add(id)) {
@@ -285,7 +337,7 @@ final class RealmArtCast {
             }
             cue(CombatArtStatePayload.HIT, strike.phase(), contact.point(), caster.getYRot(), currentFrame);
         }
-        if (!variantUsed && growth.mastered() && strike == spec.strikes().getLast() && session.hasActiveAction()) {
+        if (terminal && !variantUsed && growth.mastered() && strike == spec.strikes().getLast() && session.hasActiveAction()) {
             var footprint = area.parts().getFirst();
             boolean field = variant != null && variant.form().equals("field");
             Vec3 center = area.plane().world(field ? footprint.center() : footprint.start());
@@ -312,6 +364,18 @@ final class RealmArtCast {
             boolean peak = qualifies(strike, part, area, target, point);
             Vec3 orderOrigin = area.plane().world(part.form() == Form.LINE ? part.start() : part.center());
             results.add(new Contact(target, part, point, peak, orderOrigin.distanceToSqr(point)));
+        }
+        var aim = targeting.get(strike);
+        if (targeting.rule(strike.phase()).has(LOCK) && aim != null
+                && CombatTargetLock.visible(caster, aim.enemy(), targeting.range())) {
+            var main = aim.enemy();
+            var part = area.contact(main);
+            boolean bounded = named("xuanzhong_duanliu") || named("tiandeng_huajiao") || named("jiuyuan_daohai");
+            if ((part != null || !bounded) && CombatHitResolver.legalTarget(caster, main, session)) {
+                results.removeIf(contact -> CombatTargets.hitId(contact.target()) == CombatTargets.hitId(main));
+                results.add(new Contact(main, part == null ? area.parts().getFirst() : part,
+                        GoldenCoreGeometry.point(main), true, -1));
+            }
         }
         results.sort(Comparator.comparing(Contact::peak).reversed().thenComparingDouble(Contact::order)
                 .thenComparingInt(c -> c.target().getId()));
@@ -522,11 +586,141 @@ final class RealmArtCast {
         for (int i = 0; i < spec.phases().size(); i++) {
             var phase = spec.phases().get(i);
             if (phase.startTick() != frame || !spec.ride() || named("rishi_jianlun")) continue;
-            var adjusted = plane(phase);
+            var adjusted = basePlane(phase);
             displacedPhases.put(phase, adjusted);
+            adjusted = plane(phase);
             if (!adjusted.origin().equals(start.origin()))
-                cue(CombatArtStatePayload.PHASE_FRAME, i, adjusted.origin(), (float) start.yaw(), 1);
+                phaseCue(i, adjusted);
         }
+    }
+
+    private void prepareTargeting(int frame) {
+        for (int i = 0; i < spec.phases().size(); i++) {
+            var phase = spec.phases().get(i);
+            var rule = targeting.rule(i);
+            final int index = i;
+            if ((!rule.findsEnemy() && !rule.tilted() && !rule.has(INHERIT) && !rule.has(ALLY))
+                    || phase.startTick() > frame || targeting.phase(i) != null
+                    || spec.strikes().stream().anyMatch(strike -> strike.phase() == index)) continue;
+            var aim = targeting.prepare(null, i, basePlane(phase));
+            phaseCue(i, aim.apply(basePlane(phase)));
+        }
+        for (var strike : spec.strikes()) {
+            if (!targeting.due(strike, frame)) continue;
+            int i = strike.phase();
+            var phase = spec.phases().get(i);
+            var rule = targeting.rule(i);
+            if (!rule.findsEnemy() && !rule.tilted() && !rule.has(INHERIT)) continue;
+            var basic = basePlane(phase);
+            var aim = targeting.prepare(strike, i, basic);
+            var actual = aim.apply(basic);
+            if (warnedPhases.add(i) && !(reflection != null && i <= 1)) phaseCue(i, actual);
+            if (rule.has(SPLIT) || rule.has(REAIM) || rule.has(LOCK)) {
+                warnStrike(strike, phase, actual, aim);
+            }
+        }
+    }
+
+    private void warnStrike(Strike strike, Phase phase, RealmArtGeometry.Plane plane, RealmArtTargeting.Frame frame) {
+        var particles = dust(.8F);
+        if (targeting.rule(strike.phase()).has(LOCK) && frame.point() != null) {
+            Vec3 at = frame.point();
+            CombatCaster.level(caster).sendParticles(particles, at.x, at.y, at.z, 8, .25, .3, .25, 0);
+        }
+        var geometry = area(strike, phase);
+        int remaining = 48;
+        for (var border : geometry.parts()) {
+            for (int k = 0; k < 8 && remaining-- > 0; k++) {
+                double ratio = k / 8.0;
+                Vec3 local = switch (border.form()) {
+                    case LINE -> border.at(border.a() * (k % 4) / 3, border.b() * (k < 4 ? .5 : -.5));
+                    case FAN -> border.at(Math.cos((ratio - .5) * Math.toRadians(border.b())) * border.a(),
+                            Math.sin((ratio - .5) * Math.toRadians(border.b())) * border.a());
+                    default -> border.start().add(Math.cos(ratio * 2 * Math.PI) * border.a(), 0,
+                            Math.sin(ratio * 2 * Math.PI) * border.a());
+                };
+                Vec3 at = plane.world(local.add(0, .2, 0));
+                if (caster.level().hasChunkAt(BlockPos.containing(at)))
+                    CombatCaster.level(caster).sendParticles(particles, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+            }
+        }
+    }
+
+    private DustParticleOptions dust(float size) {
+        return new DustParticleOptions(new Vector3f(art.red(), art.green(), art.blue()), size);
+    }
+
+    private void launch(Strike strike, Phase phase) {
+        if (flights.size() >= 12) return;
+        var aim = targeting.get(strike);
+        var area = area(strike, phase);
+        var part = area.parts().getFirst();
+        var rule = targeting.rule(strike.phase());
+        boolean flock = named("muya_huilin") || named("fusang_kaijing") || named("lihuo_weichang");
+        boolean leader = named("wanjian_guifeng") || named("chiyu_xuncheng") || named("yanhui_dengzhen");
+        var attempted = new HashSet<Integer>();
+        var from = area.plane().world(part.start().add(0, 1.05, 0));
+        List<Entity> enemies = flock ? targeting.splitCandidates(strike, strike.phase(), basePlane(phase)).stream()
+                .filter(enemy -> CombatTargetLock.visible(caster, enemy, targeting.range()) && area.contact(enemy) != null)
+                .limit(Math.min(4, growth.targets(strike.targets()))).toList()
+                : aim != null && aim.enemy() != null ? List.of(aim.enemy()) : List.of();
+        if (leader) {
+            // The rest of the wave keeps its announced footprint. One slot is reserved for its pursuing projectile.
+            var lead = enemies.isEmpty() ? null : enemies.getFirst();
+            var fixed = contacts(area, strike, phase).stream().filter(contact -> lead == null
+                    || CombatTargets.hitId(contact.target()) != CombatTargets.hitId(lead))
+                    .limit(Math.max(0, growth.targets(strike.targets()) - 1)).toList();
+            for (var contact : fixed) attempted.add(CombatTargets.hitId(contact.target()));
+            damage(strike, phase, area, fixed, false);
+        }
+        if (!session.hasActiveAction()) return;
+        double distance = Math.min(targeting.range(), part.a());
+        for (int i = 0, count = Math.max(1, enemies.size()); i < count && flights.size() < 12; i++) {
+            Entity enemy = enemies.isEmpty() ? null : enemies.get(i);
+            Vec3 direction = enemy != null ? CombatTargetLock.point(enemy).subtract(from).normalize()
+                    : area.plane().world(part.forward()).subtract(area.plane().origin()).normalize();
+            double width = Math.clamp(part.form() == Form.LINE ? part.b() * .16 : .35, .2, 1.8);
+            var shot = new CombatSeekingShot(from, direction, enemy, distance, width,
+                    Math.min(targeting.tuning().guideTicks(), Math.max(1, spec.length() - currentFrame - 2)),
+                    targeting.range(), targeting.tuning(), dust(1.2F));
+            flights.add(new Flight(strike, phase, area, shot, attempted));
+        }
+        advanceFlights(currentFrame, strike);
+    }
+
+    private void advanceFlights() { advanceFlights(currentFrame, null); }
+
+    private void advanceFlights(int frame, Strike justLaunched) {
+        for (var flight : List.copyOf(flights)) {
+            if (justLaunched != null && flight.strike() != justLaunched) continue;
+            var result = flight.shot().advance(caster, session, growth.targets(flight.strike().targets()));
+            var part = flight.area().parts().getFirst();
+            List<Contact> contacts = new ArrayList<>();
+            for (var contact : result.contacts()) {
+                if (flight.attempted().size() >= growth.targets(flight.strike().targets())) break;
+                int target = CombatTargets.hitId(contact.target());
+                if (!flight.attempted().add(target)) continue;
+                if ((targeting.rule(flight.strike().phase()).has(SPLIT)
+                        || named("tiandeng_huajiao") || named("qinglong_juanhe") || named("xingqiao_duanjie"))
+                        && flight.area().contact(contact.target()) == null) continue;
+                contacts.add(new Contact(contact.target(), part, contact.position(), false, contact.fraction()));
+            }
+            boolean end = flight.shot().finished() || flight.attempted().size() >= growth.targets(flight.strike().targets())
+                    || frame >= spec.length() - 2;
+            if (end) {
+                endpoints.put(flight.strike().phase(), flight.shot().position());
+                flights.remove(flight);
+            }
+            if (session.hasActiveAction()) damage(flight.strike(), flight.phase(), flight.area(), contacts,
+                    end || !contacts.isEmpty() && flight.strike() == spec.strikes().getLast());
+        }
+    }
+
+    private void phaseCue(int phase, RealmArtGeometry.Plane transform) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new CombatArtStatePayload(
+                caster.getId(), art.id(), CombatArtStatePayload.PHASE_FRAME, phase, 1, session.revision(),
+                CombatCaster.level(caster).getGameTime(), transform.origin(), (float) transform.yaw(), 0,
+                growth.stage(), growth.steps(), (float) transform.pitch()));
     }
 
     private void cue(int kind, int phase, Vec3 at, float yaw, int age) {

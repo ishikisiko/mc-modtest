@@ -29,12 +29,12 @@ final class ClientRealmArtFx {
     private static final Map<Integer, Cast> CASTS = new LinkedHashMap<>();
     private static final List<Impact> IMPACTS = new ArrayList<>();
 
-    private record Transform(Vec3 at, float yaw, boolean visible) {}
+    private record Transform(Vec3 at, float yaw, float pitch, boolean visible) {}
     private record Impact(Vec3 point, int rgb, int realm, double start, int style) {}
     private record Draw(Transform transform, RealmArtMeshes.Frame a, RealmArtMeshes.Frame b,
                         double blend, double alpha, double distance,
                         RealmArtTimeline.Footprint original, RealmArtTimeline.Footprint grown) {}
-    private record Basis(Vec3 offset, double sin, double cos,
+    private record Basis(Vec3 offset, double sin, double cos, double pitch,
                          RealmArtTimeline.Footprint original, RealmArtTimeline.Footprint grown,
                          double dirX, double dirZ, double lenScale, double widthScale) {
         Vec3 position(ByteBuffer a, ByteBuffer b, int at, double f) {
@@ -63,7 +63,9 @@ final class ClientRealmArtFx {
                 x = original.x() + along * dirX + side * dirZ;
                 z = original.z() + along * dirZ - side * dirX;
             }
-            return offset.add(x * cos - z * sin, y, x * sin + z * cos);
+            double py = y * Math.cos(pitch) - z * Math.sin(pitch);
+            double pz = y * Math.sin(pitch) + z * Math.cos(pitch);
+            return offset.add(x * cos - pz * sin, py, x * sin + pz * cos);
         }
         private static double coordinate(ByteBuffer a, ByteBuffer b, int from, int to, double f) {
             short value = a.getShort(from);
@@ -91,7 +93,7 @@ final class ClientRealmArtFx {
             revision = payload.revision();
             started = ClientCombatClock.ticks() - ClientCombatClock.elapsedSinceServer(payload.serverTick());
             mesh = RealmArtMeshes.get(art);
-            initial = new Transform(payload.origin(), payload.yaw(), true);
+            initial = new Transform(payload.origin(), payload.yaw(), payload.pitch(), true);
             phases = new Transform[art.phases().size()];
             java.util.Arrays.fill(phases, initial);
             followsCaster = art.id().getPath().equals("rishi_jianlun");
@@ -122,7 +124,7 @@ final class ClientRealmArtFx {
         if (payload.kind() == CombatArtStatePayload.STOP) {
             CASTS.remove(caster.getId());
         } else if (payload.kind() == CombatArtStatePayload.PHASE_FRAME && payload.phase() < cast.phases.length) {
-            cast.phases[payload.phase()] = new Transform(payload.origin(), payload.yaw(), payload.age() != 0);
+            cast.phases[payload.phase()] = new Transform(payload.origin(), payload.yaw(), payload.pitch(), payload.age() != 0);
         } else if (payload.kind() == CombatArtStatePayload.HIT) {
             if (IMPACTS.size() >= MAX_IMPACTS) IMPACTS.removeFirst();
             double now = ClientCombatClock.ticks();
@@ -231,7 +233,7 @@ final class ClientRealmArtFx {
 
     private static Transform transform(Cast cast, int phase, float partial) {
         var original = cast.phases[phase];
-        return cast.followsCaster ? new Transform(cast.caster.getPosition(partial), original.yaw(), original.visible()) : original;
+        return cast.followsCaster ? new Transform(cast.caster.getPosition(partial), original.yaw(), original.pitch(), original.visible()) : original;
     }
 
     static int renderLocalMotion(VertexConsumer out, List<RealmArtMeshes.Frame> frames, double progress, Vec3 camera,
@@ -240,13 +242,14 @@ final class ClientRealmArtFx {
         int index = (int) sample;
         var from = frames.get(index);
         var to = frames.get(Math.min(index + 1, frames.size() - 1));
-        var draw = new Draw(new Transform(Vec3.ZERO, 0, true), from, to, sample - index, opacity, 0, null, null);
+        var draw = new Draw(new Transform(Vec3.ZERO, 0, 0, true), from, to, sample - index, opacity, 0, null, null);
         int used = triangles(out, draw, camera, false, budget);
         return used + filaments(out, draw, camera, horizontal, vertical, budget - used);
     }
 
     private static Vec3 world(Transform transform, Vec3 local) {
         double yaw = Math.toRadians(transform.yaw());
+        local = com.example.yuanxian.combat.runtime.CombatAim.tilt(local, transform.pitch());
         return transform.at().add(local.x * Math.cos(yaw) - local.z * Math.sin(yaw), local.y,
                 local.x * Math.sin(yaw) + local.z * Math.cos(yaw));
     }
@@ -256,7 +259,7 @@ final class ClientRealmArtFx {
         var from = draw.original();
         var to = draw.grown();
         if (from == null || from.equals(to))
-            return new Basis(draw.transform().at().subtract(camera), Math.sin(angle), Math.cos(angle), null, null, 0, 1, 1, 1);
+            return new Basis(draw.transform().at().subtract(camera), Math.sin(angle), Math.cos(angle), Math.toRadians(draw.transform().pitch()), null, null, 0, 1, 1, 1);
         var direction = from.forward();
         double length = from.a() == 0 ? 1 : to.a() / from.a();
         double width = switch (from.form()) {
@@ -264,7 +267,7 @@ final class ClientRealmArtFx {
             default -> length;
         };
         return new Basis(draw.transform().at().subtract(camera), Math.sin(angle), Math.cos(angle),
-                from, to, direction.x, direction.z, length, width);
+                Math.toRadians(draw.transform().pitch()), from, to, direction.x, direction.z, length, width);
     }
 
     private static int triangles(VertexConsumer out, Draw draw, Vec3 camera, boolean solid, int budget) {

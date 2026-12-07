@@ -14,13 +14,17 @@ public final class CombatGeometry {
     }
 
     public static WorldSample transform(HitboxSample sample, Vec3 feetOrigin, float yawDegrees) {
+        return transform(sample, feetOrigin, yawDegrees, 0);
+    }
+
+    public static WorldSample transform(HitboxSample sample, Vec3 feetOrigin, float yawDegrees, float pitch) {
         double yaw = Math.toRadians(yawDegrees);
         Vec3 right = new Vec3(Math.cos(yaw), 0.0, Math.sin(yaw));
         Vec3 forward = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
-        Vec3 start = localToWorld(
-                feetOrigin, right, forward, sample.startX(), sample.startY(), sample.startZ());
-        Vec3 end = localToWorld(
-                feetOrigin, right, forward, sample.endX(), sample.endY(), sample.endZ());
+        Vec3 start = CombatAim.tilt(new Vec3(sample.startX(), sample.startY() - 1.05, sample.startZ()), pitch);
+        Vec3 end = CombatAim.tilt(new Vec3(sample.endX(), sample.endY() - 1.05, sample.endZ()), pitch);
+        start = localToWorld(feetOrigin, right, forward, start.x, start.y + 1.05, start.z);
+        end = localToWorld(feetOrigin, right, forward, end.x, end.y + 1.05, end.z);
         return new WorldSample(
                 start, end, sample.horizontalRadius(), sample.verticalRadius());
     }

@@ -4,6 +4,7 @@ import com.example.yuanxian.combat.art.RealmArtTimeline.Footprint;
 import com.example.yuanxian.combat.art.RealmArtTimeline.Form;
 import com.example.yuanxian.combat.art.RealmArtTimeline.Phase;
 import com.example.yuanxian.combat.runtime.CombatCaster;
+import com.example.yuanxian.combat.runtime.CombatAim;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -16,18 +17,34 @@ import net.minecraft.world.phys.Vec3;
 final class RealmArtGeometry {
     private RealmArtGeometry() {}
 
-    record Plane(Vec3 origin, double yaw) {
+    record Plane(Vec3 origin, double yaw, double pitch) {
+        Plane(Vec3 origin, double yaw) { this(origin, yaw, 0); }
+
         Vec3 world(Vec3 local) {
+            Vec3 tilted = CombatAim.tilt(local, pitch);
             double radians = Math.toRadians(yaw);
-            return origin.add(local.x * Math.cos(radians) - local.z * Math.sin(radians), local.y,
-                    local.x * Math.sin(radians) + local.z * Math.cos(radians));
+            return origin.add(tilted.x * Math.cos(radians) - tilted.z * Math.sin(radians), tilted.y,
+                    tilted.x * Math.sin(radians) + tilted.z * Math.cos(radians));
         }
 
         Vec3 local(Vec3 world) {
             Vec3 delta = world.subtract(origin);
             double radians = Math.toRadians(yaw);
-            return new Vec3(delta.x * Math.cos(radians) + delta.z * Math.sin(radians), delta.y,
-                    delta.z * Math.cos(radians) - delta.x * Math.sin(radians));
+            return CombatAim.tilt(new Vec3(delta.x * Math.cos(radians) + delta.z * Math.sin(radians), delta.y,
+                    delta.z * Math.cos(radians) - delta.x * Math.sin(radians)), -pitch);
+        }
+
+        AABB bounds(AABB box, boolean toWorld) {
+            AABB bounds = null;
+            for (double x : new double[]{box.minX, box.maxX})
+                for (double y : new double[]{box.minY, box.maxY})
+                    for (double z : new double[]{box.minZ, box.maxZ}) {
+                        Vec3 corner = new Vec3(x, y, z);
+                        Vec3 at = toWorld ? world(corner) : local(corner);
+                        var point = new AABB(at, at);
+                        bounds = bounds == null ? point : bounds.minmax(point);
+                    }
+            return bounds;
         }
     }
 
@@ -35,18 +52,19 @@ final class RealmArtGeometry {
         AABB bounds() {
             AABB result = null;
             for (var part : parts) {
-                Vec3 center = plane.world(part.center());
+                Vec3 center = part.center();
                 double r = part.radius() + .15;
                 var bounds = new AABB(center.x - r, center.y + lower, center.z - r,
                         center.x + r, center.y + upper, center.z + r);
                 result = result == null ? bounds : result.minmax(bounds);
             }
-            return result;
+            return result == null ? new AABB(plane.origin(), plane.origin()) : plane.bounds(result, true);
         }
 
         Footprint contact(Entity entity) {
             AABB box = entity.getBoundingBox();
-            if (box.minY > plane.origin().y + upper || box.maxY < plane.origin().y + lower) return null;
+            AABB localBox = plane.pitch() == 0 ? box.move(plane.origin().scale(-1)) : plane.bounds(box, false);
+            if (localBox.minY > upper || localBox.maxY < lower) return null;
             double padding = Math.min(2, (box.getXsize() + box.getZsize()) * .25);
             Vec3 local = plane.local(box.getCenter());
             if (gaps.stream().anyMatch(g -> g.contains(local, 0))) return null;

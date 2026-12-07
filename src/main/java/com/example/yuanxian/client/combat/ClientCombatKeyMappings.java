@@ -34,15 +34,29 @@ public final class ClientCombatKeyMappings {
     public static final KeyMapping SKILL_M=new KeyMapping("key.yuanxian.skill_m",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_M,"key.categories.yuanxian");
     public static final java.util.List<KeyMapping> SKILL_KEYS=java.util.List.of(ART_PRIMARY,ART_SECONDARY,SKILL_I,SKILL_J,SKILL_K,SKILL_M);
 
+    public static final KeyMapping TARGET_LOCK = new KeyMapping("key.yuanxian.target_lock",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.yuanxian");
+    public static final KeyMapping TARGET_LEFT = new KeyMapping("key.yuanxian.target_left",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, "key.categories.yuanxian");
+    public static final KeyMapping TARGET_RIGHT = new KeyMapping("key.yuanxian.target_right",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, "key.categories.yuanxian");
+    public static final KeyMapping TARGET_CAMERA = new KeyMapping("key.yuanxian.target_camera",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, "key.categories.yuanxian");
+
     public ClientCombatKeyMappings(IEventBus modEventBus) {
         ClientAdvancedArts.install(modEventBus);
         ClientSkillBindings.install();
+        ClientCombatTarget.install();
         modEventBus.addListener(ClientCombatKeyMappings::registerKeyMappings);
     }
 
     private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_COMBAT_MODE);
         event.register(DODGE);
+        event.register(TARGET_LOCK);
+        event.register(TARGET_LEFT);
+        event.register(TARGET_RIGHT);
+        event.register(TARGET_CAMERA);
         event.register(ART_PRIMARY);
         event.register(ART_SECONDARY);
         event.register(SKILL_I);event.register(SKILL_J);event.register(SKILL_K);event.register(SKILL_M);

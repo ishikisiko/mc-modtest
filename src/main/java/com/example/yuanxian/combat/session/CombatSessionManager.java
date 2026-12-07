@@ -567,6 +567,12 @@ public final class CombatSessionManager {
      * sprinting ends (as vanilla melee does), and movement is committed.
      */
     private static void beginAction(LivingEntity player, CombatSession.StartEvent start) {
+        var session = SESSIONS.get(player.getUUID());
+        if (session != null && !session.isExternal()) {
+            var rule = com.example.yuanxian.combat.runtime.CombatTargetingRules.phase(start.move().id(), 0);
+            var later = com.example.yuanxian.combat.runtime.CombatTargetingRules.phase(start.move().id(), 1);
+            session.attackPitch(rule.tilted() || later.tilted() ? Math.clamp(player.getXRot(), -45, 45) : 0);
+        }
         if(player instanceof ServerPlayer p)com.example.yuanxian.legacy.LegacyBeastEntity.observeAttack(p);
         player.setYBodyRot(start.facingYaw());
         player.setYHeadRot(start.facingYaw());

@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.194.0
+
+- 修行战斗中，G 键锁定或解除敌人，左右方括号切换目标。U 可开关背后第三人称跟镜，短时转头或按住使用键时先让出视角。
+- 绝技按阶段选择主敌、重瞄、分配多路攻击或引导弹道。玩家切敌只影响后续施放，已亮出的攻击范围和正在飞行的弹体沿各自规则结算。
+- 支持仰射的武技与部分基础兵器招式使用三维方向，金丹及以上的部分高空招式增加实际垂直判定。
+
 ## 0.193.2
 
 - JEI 新增炉方、器物改造、炼丹、制符、灵膳、储物袋炼制和炼制阵石七类查询。补铸、精炼可从原器或耗锭反查，炉方会显示炼锭、器谱与构件的用料和炉体要求。

@@ -46,8 +46,10 @@ final class MasteryVariants {
         String shape = rule.shape();
         if (shape.isEmpty() || shape.equals("impact") && impactPoint == null) return false;
         Vec3 from = shape.equals("impact") ? impactPoint : origin;
-        if (from == null || direction.horizontalDistanceSqr() < 1e-9) return false;
-        Vec3 forward = direction.multiply(1, 0, 1).normalize();
+        if (from == null || direction.lengthSqr() < 1e-9) return false;
+        boolean directed = !route.family().equals("fist") && route.form() != null && !route.form().equals("field");
+        Vec3 forward = directed ? direction.normalize() : direction.multiply(1, 0, 1).normalize();
+        if (forward.lengthSqr() < 1e-9) return false;
         double yaw = Math.toDegrees(Math.atan2(-forward.x, forward.z));
         double reach = shape.equals("impact") ? rule.get("radius") : Math.min(rule.get("cap"), originalRange + rule.get("extra"));
         if (reach <= 0) return false;
@@ -163,7 +165,7 @@ final class MasteryVariants {
             };
         }
         void area() {
-            var plane = new RealmArtGeometry.Plane(origin, yaw);
+            var plane = new RealmArtGeometry.Plane(origin, yaw, com.example.yuanxian.combat.runtime.CombatAim.pitch(direction));
             double lower = rule.shape().equals("impact") || route.family().equals("fist") ? -height * .5 : -.25;
             double upper = lower < -.25 ? height * .5 : height;
             var area = new RealmArtGeometry.Area(plane, parts(), List.of(), lower, upper);
