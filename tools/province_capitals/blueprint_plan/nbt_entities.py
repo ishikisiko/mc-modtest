@@ -93,7 +93,7 @@ def block_entities(path):
     return {pos: {"block": palette[state]["Name"], "payload": payload} for pos, state, payload in rows}
 
 
-def write_tile(path, cells, height, entities, *, size=None):
+def write_tile(path, cells, height, entities, *, size=None, market_horses=()):
     """保持原编码与排序；逐分块缓冲后压缩，不为每个字段调用 gzip。"""
     preserved = {p: row for p, row in entities.items()
                  if p in cells and cells[p][0].split("[", 1)[0] == row["block"]}
@@ -119,6 +119,9 @@ def write_tile(path, cells, height, entities, *, size=None):
                 stream.write(preserved[pos]["payload"])
             stream.write(bytes([nbt.TAG_END]))
         nbt._write_named_tag(stream, "entities", nbt.ListTag(nbt.TAG_COMPOUND, []))
+        if market_horses:
+            nbt._write_named_tag(stream, "market_horses", nbt.ListTag(nbt.TAG_LIST, [
+                nbt.ListTag(nbt.TAG_INT, [nbt.Int(value) for value in horse]) for horse in market_horses]))
         stream.write(bytes([nbt.TAG_END]))
         with Path(path).open("wb") as raw:
             with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:

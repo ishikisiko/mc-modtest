@@ -1,0 +1,594 @@
+{
+  "blocks": {
+    "market_counter": [
+      "街市长柜",
+      "counter",
+      "#794c33",
+      0
+    ],
+    "market_shelf": [
+      "街市层架",
+      "shelf",
+      "#744730",
+      0
+    ],
+    "market_provision_sack": [
+      "粮食布袋",
+      "sack",
+      "#b19660",
+      0
+    ],
+    "market_paper_bales": [
+      "捆扎符纸",
+      "bales",
+      "#dbc9a0",
+      0
+    ],
+    "market_ceramic_jars": [
+      "青釉货罐",
+      "jars",
+      "#6b9a85",
+      0
+    ],
+    "market_food_serving": [
+      "熟食碗碟",
+      "bowls",
+      "#a8b8a2",
+      0
+    ],
+    "market_candy_rack": [
+      "糖画展架",
+      "candy",
+      "#dd8849",
+      0
+    ],
+    "market_awning_red": [
+      "丹布挑檐",
+      "awning",
+      "#a54a3e",
+      0
+    ],
+    "market_awning_indigo": [
+      "靛布挑檐",
+      "awning",
+      "#395778",
+      0
+    ],
+    "market_awning_teal": [
+      "黛青布挑檐",
+      "awning",
+      "#465f54",
+      0
+    ],
+    "market_fish_lamp": [
+      "鱼形花灯",
+      "fish",
+      "#df9644",
+      12
+    ],
+    "market_paper_lamp": [
+      "素纸方灯",
+      "lamp",
+      "#e1cd98",
+      12
+    ],
+    "market_red_lamp": [
+      "绛纱宫灯",
+      "lamp",
+      "#c35448",
+      14
+    ],
+    "market_celadon_lamp": [
+      "青釉提灯",
+      "lamp",
+      "#93ba9e",
+      13
+    ]
+  },
+  "foods": {
+    "market_chili_noodles": {
+      "name": "山椒汤面",
+      "nutrition": 6,
+      "effect": "yuanxian:market_chili_noodles",
+      "seconds": 45,
+      "remove": [],
+      "thaw": false,
+      "tint": "#a5482f",
+      "kind": "meal",
+      "attribute": "minecraft:generic.attack_damage",
+      "amount": 2,
+      "operation": "add_value",
+      "description": "近战攻击力 +2，持续 45 秒"
+    },
+    "market_egg_noodles": {
+      "name": "葱油煎蛋面",
+      "nutrition": 6,
+      "effect": "yuanxian:market_egg_noodles",
+      "seconds": 90,
+      "remove": [],
+      "thaw": false,
+      "tint": "#e3bb64",
+      "kind": "meal",
+      "attribute": "minecraft:player.block_break_speed",
+      "amount": 0.12,
+      "operation": "add_multiplied_total",
+      "description": "破坏方块速度 +12%，持续 90 秒"
+    },
+    "market_mushroom_noodles": {
+      "name": "山菌汤面",
+      "nutrition": 5,
+      "effect": "yuanxian:market_mushroom_noodles",
+      "seconds": 55,
+      "remove": [],
+      "thaw": false,
+      "tint": "#9b744e",
+      "kind": "meal",
+      "attribute": "minecraft:generic.movement_speed",
+      "amount": 0.08,
+      "operation": "add_multiplied_total",
+      "description": "移动速度 +8%，持续 55 秒"
+    },
+    "market_fish_candy": {
+      "name": "鱼灯糖画",
+      "nutrition": 2,
+      "effect": "minecraft:night_vision",
+      "seconds": 180,
+      "remove": [],
+      "thaw": false,
+      "tint": "#efa842",
+      "kind": "candy",
+      "description": "获得 3 分钟夜视"
+    },
+    "market_plum_candy": {
+      "name": "酸梅糖串",
+      "nutrition": 2,
+      "effect": "minecraft:speed",
+      "seconds": 35,
+      "remove": [],
+      "thaw": false,
+      "tint": "#ae4969",
+      "kind": "candy",
+      "description": "获得 35 秒速度"
+    },
+    "market_honey_crisp": {
+      "name": "桂蜜脆片",
+      "nutrition": 3,
+      "effect": "minecraft:saturation",
+      "seconds": 1,
+      "remove": [],
+      "thaw": false,
+      "tint": "#d47f30",
+      "kind": "candy",
+      "description": "短暂获得饱和效果"
+    },
+    "market_salt_candy": {
+      "name": "薄荷盐糖",
+      "nutrition": 1,
+      "effect": "",
+      "seconds": 0,
+      "remove": [
+        "minecraft:nausea"
+      ],
+      "thaw": false,
+      "tint": "#7eac93",
+      "kind": "candy",
+      "description": "解除反胃"
+    },
+    "market_sesame_candy": {
+      "name": "芝麻薄糖",
+      "nutrition": 3,
+      "effect": "",
+      "seconds": 0,
+      "remove": [],
+      "thaw": false,
+      "tint": "#865037",
+      "kind": "candy"
+    },
+    "market_ginger_tea": {
+      "name": "姜枣茶",
+      "nutrition": 1,
+      "effect": "",
+      "seconds": 0,
+      "remove": [],
+      "thaw": true,
+      "tint": "#b76435",
+      "kind": "tea",
+      "description": "清除当前冻伤积累"
+    },
+    "market_clear_tea": {
+      "name": "醒神茶",
+      "nutrition": 1,
+      "effect": "",
+      "seconds": 0,
+      "remove": [
+        "minecraft:blindness",
+        "minecraft:nausea"
+      ],
+      "thaw": false,
+      "tint": "#8aab69",
+      "kind": "tea",
+      "description": "解除失明和反胃"
+    },
+    "market_plum_tea": {
+      "name": "乌梅饮",
+      "nutrition": 1,
+      "effect": "minecraft:fire_resistance",
+      "seconds": 45,
+      "remove": [],
+      "thaw": false,
+      "tint": "#a35685",
+      "kind": "tea",
+      "description": "获得 45 秒抗火"
+    },
+    "market_bamboo_tea": {
+      "name": "竹叶茶",
+      "nutrition": 1,
+      "effect": "minecraft:water_breathing",
+      "seconds": 45,
+      "remove": [],
+      "thaw": false,
+      "tint": "#639b82",
+      "kind": "tea",
+      "description": "获得 45 秒水下呼吸"
+    },
+    "market_mint_tea": {
+      "name": "青薄荷茶",
+      "nutrition": 1,
+      "effect": "minecraft:speed",
+      "seconds": 50,
+      "remove": [],
+      "thaw": false,
+      "tint": "#87bb9f",
+      "kind": "tea",
+      "description": "获得 50 秒速度"
+    },
+    "market_honey_tea": {
+      "name": "槐蜜茶",
+      "nutrition": 2,
+      "effect": "minecraft:regeneration",
+      "seconds": 4,
+      "remove": [],
+      "thaw": false,
+      "tint": "#cb9b4f",
+      "kind": "tea",
+      "description": "获得 4 秒生命恢复"
+    }
+  },
+  "shops": {
+    "noodles": {
+      "name": "驿院折街面档",
+      "offers": [
+        [
+          "yuanxian:kitchen_beef_noodles",
+          1,
+          4
+        ],
+        [
+          "yuanxian:market_chili_noodles",
+          1,
+          5
+        ],
+        [
+          "yuanxian:market_egg_noodles",
+          1,
+          4
+        ],
+        [
+          "yuanxian:market_mushroom_noodles",
+          1,
+          5
+        ],
+        [
+          "yuanxian:kitchen_pumpkin_pancake",
+          1,
+          3
+        ],
+        [
+          "yuanxian:kitchen_cod_cakes",
+          1,
+          4
+        ],
+        [
+          "yuanxian:kitchen_spirit_mushrooms",
+          1,
+          5
+        ],
+        [
+          "yuanxian:kitchen_salmon_soup",
+          1,
+          5
+        ]
+      ]
+    },
+    "candy": {
+      "name": "鱼灯糖摊",
+      "offers": [
+        [
+          "yuanxian:market_fish_candy",
+          1,
+          2
+        ],
+        [
+          "yuanxian:market_plum_candy",
+          2,
+          3
+        ],
+        [
+          "yuanxian:market_honey_crisp",
+          2,
+          3
+        ],
+        [
+          "yuanxian:market_salt_candy",
+          2,
+          2
+        ],
+        [
+          "yuanxian:market_sesame_candy",
+          3,
+          2
+        ],
+        [
+          "yuanxian:kitchen_honey_apples",
+          1,
+          3
+        ],
+        [
+          "minecraft:honey_bottle",
+          1,
+          2
+        ],
+        [
+          "minecraft:sugar",
+          8,
+          2
+        ]
+      ]
+    },
+    "tea": {
+      "name": "街角茶棚",
+      "offers": [
+        [
+          "yuanxian:market_ginger_tea",
+          1,
+          3
+        ],
+        [
+          "yuanxian:market_clear_tea",
+          1,
+          4
+        ],
+        [
+          "yuanxian:market_plum_tea",
+          1,
+          4
+        ],
+        [
+          "yuanxian:market_bamboo_tea",
+          1,
+          3
+        ],
+        [
+          "yuanxian:market_mint_tea",
+          1,
+          3
+        ],
+        [
+          "yuanxian:market_honey_tea",
+          1,
+          4
+        ],
+        [
+          "minecraft:glass_bottle",
+          2,
+          1
+        ],
+        [
+          "minecraft:honey_bottle",
+          2,
+          4
+        ]
+      ]
+    },
+    "lamps": {
+      "name": "鱼灯灯彩铺",
+      "offers": [
+        [
+          "yuanxian:market_fish_lamp",
+          1,
+          9
+        ],
+        [
+          "yuanxian:market_paper_lamp",
+          1,
+          4
+        ],
+        [
+          "yuanxian:market_red_lamp",
+          1,
+          5
+        ],
+        [
+          "yuanxian:market_celadon_lamp",
+          1,
+          6
+        ],
+        [
+          "minecraft:candle",
+          4,
+          2
+        ],
+        [
+          "minecraft:chain",
+          4,
+          3
+        ],
+        [
+          "minecraft:glowstone_dust",
+          4,
+          5
+        ],
+        [
+          "minecraft:lantern",
+          2,
+          3
+        ]
+      ]
+    },
+    "grain": {
+      "name": "驿路粮行",
+      "offers": [
+        [
+          "yuanxian:kitchen_flour",
+          8,
+          3
+        ],
+        [
+          "yuanxian:kitchen_raw_noodles",
+          8,
+          4
+        ],
+        [
+          "minecraft:wheat",
+          8,
+          2
+        ],
+        [
+          "minecraft:wheat_seeds",
+          12,
+          1
+        ],
+        [
+          "minecraft:beetroot_seeds",
+          12,
+          2
+        ],
+        [
+          "minecraft:carrot",
+          8,
+          3
+        ],
+        [
+          "minecraft:potato",
+          8,
+          3
+        ],
+        [
+          "minecraft:pumpkin",
+          4,
+          3
+        ],
+        [
+          "yuanxian:kitchen_ginger",
+          4,
+          4
+        ],
+        [
+          "yuanxian:kitchen_dough",
+          4,
+          3
+        ]
+      ]
+    },
+    "paper": {
+      "name": "桥头纸墨铺",
+      "offers": [
+        [
+          "yuanxian:talisman_paper",
+          8,
+          3
+        ],
+        [
+          "yuanxian:spiritual_ink",
+          4,
+          3
+        ],
+        [
+          "minecraft:paper",
+          12,
+          2
+        ],
+        [
+          "minecraft:ink_sac",
+          4,
+          2
+        ],
+        [
+          "minecraft:book",
+          3,
+          4
+        ],
+        [
+          "minecraft:writable_book",
+          1,
+          3
+        ],
+        [
+          "minecraft:feather",
+          8,
+          2
+        ],
+        [
+          "minecraft:sugar_cane",
+          8,
+          2
+        ],
+        [
+          "minecraft:red_dye",
+          6,
+          2
+        ]
+      ]
+    },
+    "general": {
+      "name": "桥头杂货铺",
+      "offers": [
+        [
+          "minecraft:torch",
+          8,
+          1
+        ],
+        [
+          "minecraft:glass_bottle",
+          3,
+          2
+        ],
+        [
+          "minecraft:bucket",
+          1,
+          5
+        ],
+        [
+          "minecraft:lead",
+          2,
+          4
+        ],
+        [
+          "minecraft:ladder",
+          8,
+          2
+        ],
+        [
+          "minecraft:oak_boat",
+          1,
+          3
+        ],
+        [
+          "minecraft:shears",
+          1,
+          4
+        ],
+        [
+          "minecraft:compass",
+          1,
+          8
+        ],
+        [
+          "minecraft:item_frame",
+          2,
+          3
+        ]
+      ]
+    }
+  }
+}

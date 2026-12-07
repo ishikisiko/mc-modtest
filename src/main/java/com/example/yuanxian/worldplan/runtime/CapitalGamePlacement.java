@@ -13,6 +13,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -111,10 +114,38 @@ public final class CapitalGamePlacement {
                 }else if(cell.contains("nbt",Tag.TAG_COMPOUND))throw new IllegalStateException("Capital block entity without matching block "+file);
                 if(!value.getFluidState().isEmpty()||value.hasPostProcess(level,at))chunk.markPosForPostprocessing(at);
             }
+            placeMarketHorses(root, city, level, wx, wz);
             com.example.yuanxian.compat.waystones.WaystonesBootstrap.placeCapitalStones(city, level, chunk);
             Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
         }catch(IOException e){throw new IllegalStateException("Cannot decode production capital slice "+file,e);}
     }
+    private static void placeMarketHorses(CompoundTag root, CapitalCity city, WorldGenLevel level, int wx, int wz) {
+        if (!root.contains("market_horses")) return;
+        var horses = root.getList("market_horses", Tag.TAG_LIST);
+        if (!city.bundle().cityId.equals("capital_donghuang") || horses.isEmpty() || horses.size() > 3) {
+            throw new IllegalStateException("Market horses outside the East capital template");
+        }
+        for (int i = 0; i < horses.size(); i++) {
+            var row = horses.getList(i);
+            int x = row.getInt(0), y = row.getInt(1), z = row.getInt(2);
+            int variant = row.getInt(3), saddle = row.getInt(4);
+            if (row.size() != 5 || row.getElementType() != Tag.TAG_INT
+                    || x < 0 || x >= 16000 || z < 0 || z >= 16000 || y < 1000 || y >= city.bundle().height * 1000
+                    || (variant != 2 && variant != 513 && variant != 4) || saddle < 0 || saddle > 1) {
+                throw new IllegalStateException("Invalid East capital horse record");
+            }
+            var horse = Objects.requireNonNull(EntityType.HORSE.create(level.getLevel()));
+            var appearance = new CompoundTag();
+            appearance.putInt("Variant", variant);
+            horse.readAdditionalSaveData(appearance);
+            horse.setPersistenceRequired();
+            horse.setTamed(true);
+            if (saddle != 0) horse.equipSaddle(new ItemStack(Items.SADDLE), null);
+            horse.moveTo(wx + x / 1000.0, city.originY() + y / 1000.0, wz + z / 1000.0, 0, 0);
+            if (!level.addFreshEntity(horse)) throw new IllegalStateException("Cannot place East capital horse");
+        }
+    }
+
     /** Verify data-pack replacements once per city/reload, then hashes still guard each requested tile. */
     public static void verify(ServerLevel level,CapitalGameBundle bundle) {
         synchronized(VERIFIED) {

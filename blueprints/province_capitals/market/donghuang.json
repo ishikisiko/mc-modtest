@@ -1,0 +1,13 @@
+{
+  "street": "replan_06",
+  "stable": {"origin": [93,354], "shorten_rows": [8,9], "public_square": "relay_square"},
+  "shops": {
+    "noodles": {"origin":[85,371],"size":[8,7],"facing":"north","floors":1,"awning":"red","wares":["food_serving","ceramic_jars"],"light":"paper_lamp"},
+    "candy": {"origin":[95,371],"size":[6,4],"facing":"north","floors":0,"awning":"red","wares":["candy_rack","food_serving"],"light":"red_lamp"},
+    "tea": {"origin":[106,372],"size":[9,7],"facing":"north","floors":2,"awning":"teal","wares":["ceramic_jars","food_serving"],"light":"celadon_lamp"},
+    "lamps": {"origin":[117,371],"size":[9,6],"facing":"north","floors":1,"awning":"red","wares":["paper_lamp","red_lamp","fish_lamp","celadon_lamp"],"light":"fish_lamp"},
+    "grain": {"origin":[141,362],"size":[8,4],"facing":"south","floors":1,"awning":"teal","wares":["provision_sack","provision_sack"],"light":"paper_lamp"},
+    "paper": {"origin":[87,359],"size":[5,6],"facing":"south","floors":1,"awning":"indigo","wares":["paper_bales","ceramic_jars"],"light":"paper_lamp"},
+    "general": {"public_square":true,"origin":[113,360],"size":[6,5],"facing":"south","floors":1,"awning":"teal","wares":["ceramic_jars","paper_bales"],"light":"red_lamp"}
+  }
+}

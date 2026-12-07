@@ -53,6 +53,7 @@ public final class KitchenRuntime {
     }
 
     public static void rememberMeal(ServerPlayer player) {
+        com.example.yuanxian.market.MarketContent.clearMeals(player);
         for (var meal : MEALS.values()) {
             var effect = KitchenContent.effect(meal.id());
             if (player.hasEffect(effect)) player.removeEffect(effect);

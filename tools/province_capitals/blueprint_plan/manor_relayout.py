@@ -712,6 +712,10 @@ class ManorPlanner:
             from housing.town_plan import reserve,emit,connect_plot,landscape
             self.prepare_buildings();self.validate_passages();self.prepare_manor();reserve(self);self.prepare_roads();self.emit_structures();emit(self);self.grade_gardens()
             self.connect_buildings();self.connect_manor();self.complete_gardens();connect_plot(self);landscape(self);self.emit_walls();self.audit()
+            self.market = None
+            if 'market' in self.spec['sources']:
+                from .market import add_market
+                self.market = add_market(self)
             self.built=True
         return self.data()
 

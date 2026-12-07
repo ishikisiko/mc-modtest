@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.195.0
+
+- 东荒新生成的南驿横街开设驿院面档、糖摊、茶棚、灯彩铺、粮行、纸墨铺与杂货铺。右键柜台用下品灵石购买，各店合计提供 60 项货品。
+- 街边马厩随东荒区块生成三匹原版马。新增的柜架、布檐、货品陈列和四种灯具注册为方块，可在「折街街市」创造栏取用。
+
 ## 0.194.0
 
 - 修行战斗中，G 键锁定或解除敌人，左右方括号切换目标。U 可开关背后第三人称跟镜，短时转头或按住使用键时先让出视角。
