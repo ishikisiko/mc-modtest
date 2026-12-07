@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.195.0-fix1
+
+- 补齐折街面档三种新汤面的菜效图标。
+
 ## 0.195.0
 
 - 东荒新生成的南驿横街开设驿院面档、糖摊、茶棚、灯彩铺、粮行、纸墨铺与杂货铺。右键柜台用下品灵石购买，各店合计提供 60 项货品。

@@ -68,6 +68,10 @@ def icon(id, food):
         draw.line((7,5,9,3,12,4),fill=light)
         draw.point((12,5),fill=base)
     save(image,ASSETS / f"textures/item/market/{id}.png")
+    if food["kind"] == "meal":
+        effect_icon = Image.new("RGBA", (18, 18))
+        effect_icon.paste(image, (1, 1))
+        save(effect_icon, ASSETS / f"textures/mob_effect/{id}.png")
     write(ASSETS / f"models/item/{id}.json",{"parent":"minecraft:item/generated","textures":{"layer0":f"yuanxian:item/market/{id}"}})
 
 def main():
