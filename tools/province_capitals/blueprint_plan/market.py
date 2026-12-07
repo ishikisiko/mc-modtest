@@ -1,8 +1,15 @@
 """将折街的铺面与马栏落在东荒正式街路，产出逐格结构及出生记录。"""
 from collections import deque
+import gzip
 import io
 import json
 import statistics
+from pathlib import Path
+
+import numpy as np
+from buildgen.nbtread import read_gzipped_nbt, state_string
+from province_capitals.game.compile import resource_file, sha, write
+from .nbt_entities import block_entities, write_tile
 
 import json_to_nbt as nbt
 from .manor_relayout import ROOT, read, AIR
@@ -16,46 +23,150 @@ CATALOG = 'src/main/resources/data/yuanxian/market/catalog.json'
 STABLE = 'blueprints/province_capitals/market/stable.json'
 
 
-def add_market(planner):
-    p = planner
-    layout = read(p.spec['sources']['market'])
+LAYOUT = 'blueprints/province_capitals/market/donghuang.json'
+
+
+def area(bounds):
+    x,z,X,Z = bounds
+    return {(a,b) for a in range(x,X) for b in range(z,Z)}
+
+
+class FinalCity:
+    def __init__(self, out, manifest):
+        self.out = out
+        self.data = manifest
+        w,self.height,d = manifest['size']
+        self.terrain = resource_file(out, manifest['terrain']['resource'])
+        self.grade = np.frombuffer(gzip.decompress(self.terrain.read_bytes()), dtype='<i2').reshape(d,w).copy()
+        self.tiles = {(row['x']//16,row['z']//16):row for row in manifest['tiles']}
+        self.cache = {}
+        self.touched = set()
+
+    def ground(self, x, z):
+        return int(self.grade[z,x])
+
+    def tile(self, tx, tz):
+        key = tx,tz
+        if key not in self.cache:
+            ref = self.tiles[key]
+            path = resource_file(self.out, ref['template'], template=True)
+            _,d = read_gzipped_nbt(path)
+            palette = [state_string(state) for state in d['palette']]
+            cells = {tuple(row['pos']):(palette[row['state']],'city','source') for row in d['blocks']}
+            self.cache[key] = cells,block_entities(path)
+        return self.cache[key]
+
+    def get(self, pos):
+        x,y,z = pos
+        if not (0 <= z < self.grade.shape[0] and 0 <= x < self.grade.shape[1] and 0 <= y < self.height):
+            return AIR
+        if (x//16,z//16) in self.tiles:
+            row = self.tile(x//16,z//16)[0].get((x%16,y,z%16))
+            if row is not None:
+                return row[0]
+        return AIR if y > self.ground(x,z) else self.data['terrain']['top_block']
+
+    def set(self, pos, state, tag):
+        x,y,z = pos
+        key = x//16,z//16
+        if key not in self.tiles or not 0 <= y < self.height:
+            raise ValueError(f'折街切片或高度越界 {tag} {pos}')
+        self.tile(*key)[0][x%16,y,z%16] = state,tag,'market'
+        self.touched.add(key)
+
+    def clear(self, pos, height):
+        x,y,z = pos
+        return all(self.get((x,y+dy,z)) == AIR for dy in range(height))
+
+    def walkable(self, pos):
+        x,y,z = pos
+        return self.clear(pos,2) and self.get((x,y-1,z)) not in (AIR,'minecraft:water[level=0]')
+
+    def export(self, result):
+        horses = {}
+        for x,y,z,variant,saddle in result['horses']:
+            tx,tz = int(x)//16,int(z)//16
+            horses.setdefault((tx,tz),[]).append([round((x-tx*16)*1000),round(y*1000),
+                round((z-tz*16)*1000),variant,int(saddle)])
+        for (x,y,z),nbt_data in result['signs'].items():
+            self.tile(x//16,z//16)[1][x%16,y,z%16] = nbt_data
+        states = set(self.data['palette_states'])
+        for key in self.touched:
+            cells,entities = self.tile(*key)
+            ref = self.tiles[key]
+            path = resource_file(self.out,ref['template'],template=True)
+            horse_rows = horses.get(key,[])
+            count,colors,_ = write_tile(path,cells,self.height,entities,market_horses=horse_rows)
+            _,decoded = read_gzipped_nbt(path)
+            palette = [state_string(row) for row in decoded['palette']]
+            if {tuple(r['pos']):palette[r['state']] for r in decoded['blocks']} != {p:s[0] for p,s in cells.items()}:
+                raise ValueError('折街切片方块回读不同')
+            if decoded.get('market_horses',[]) != horse_rows:
+                raise ValueError('折街切片马匹回读不同')
+            if block_entities(path) != entities:
+                raise ValueError('折街切片方块实体回读不同')
+            states.update(palette)
+            ref.update(bytes=path.stat().st_size,sha256=sha(path.read_bytes()),block_count=count,palette_count=colors)
+        self.terrain.write_bytes(gzip.compress(self.grade.astype('<i2').tobytes(),mtime=0))
+        self.data['terrain']['sha256'] = sha(self.terrain.read_bytes())
+        self.data['coverage']['recorded_blocks'] = sum(tile['block_count'] for tile in self.data['tiles'])
+        self.data['palette_states'] = sorted(states)
+        self.data['market'] = result['sites']
+
+
+def integrate(out):
+    path = out/'data/yuanxian/capitals/v4/capital_donghuang/city.json'
+    city = json.loads(path.read_text())
+    fingerprints = {key:sha((ROOT/key).read_bytes()) for key in (LAYOUT,STABLE,CATALOG,str(Path(__file__).relative_to(ROOT)))}
+    if 'market_inputs' in city:
+        if city['market_inputs'] != fingerprints:
+            raise ValueError('折街输入已变，须重新导出东荒街坊')
+        return
+    p = FinalCity(out,city)
+    p.export(add_market(p))
+    city['market_inputs'] = fingerprints
+    write(path,city)
+    print('东荒折街：七家店、八个入口、三匹马，正式街坊切片回读通过',flush=True)
+
+
+def add_market(p):
+    layout = read(LAYOUT)
     catalogue = read(CATALOG)
     if set(catalogue['shops']) != set(layout['shops']):
         raise ValueError("每家街市柜台都须有且只有一个铺址")
-    protected = p.core | set(p.building_columns) | set(p.private_owner) | p.housing_waystones
-    road = {(x,z) for (x,z), owners in p.road_owners.items() if layout['street'] in owners}
+    protected = set()
+    for b in p.data['buildings']:
+        lo,hi = b['bounds']['min'], b['bounds']['max']
+        protected.update(area((lo[0],lo[2],hi[0]+1,hi[2]+1)))
+    for land in p.data['player_housing']:
+        protected.update(area(land['bounds']))
+    for g in p.data['blueprint']['gardens']:
+        a,b,A,B = g['bounds']
+        protected.update(area((a,b,A+1,B+1)))
+    for station in p.data['waystones']:
+        x,_,z = station['position']
+        protected.update(area((x-4,z-4,x+5,z+5)))
+    road = set().union(*(area(b) for b in layout['public_lanes']))
     touched, anchors, signs, horses = set(), [], {}, []
-    square_id = layout['stable']['public_square']
-    square_plot = next(g for g in p.layout['gardens'] if g['id'] == square_id)
-    square = square_plot['box']
 
-    def plot(key, origin, size, permit_plaza=False):
+    def plot(key, origin, size):
         x,z = origin
         w,d = size
-        cells = {(i,j) for i in range(x,x+w) for j in range(z,z+d)}
-        if cells & (protected | set(p.road_field) | touched):
-            clash = sorted(cells & (protected | set(p.road_field) | touched))
+        cells = area((x,z,x+w,z+d))
+        clash = sorted(cells & (protected | road | touched))
+        if clash:
             raise ValueError(f'折街 {key} 侵入已占地格 {clash[:10]}')
-        if cells & p.public_garden_columns and (not permit_plaza or
-                any(not (square[0] <= i < square[2] and square[1] <= j < square[3])
-                    for i,j in cells & p.public_garden_columns)):
-            raise ValueError(f'折街 {key} 侵占公共庭院')
         heights = [p.ground(i,j) for i,j in cells]
-        y = square_plot['y']-1 if permit_plaza else statistics.median_low(heights)
-        if max(abs(h-y) for h in heights) > 1 or any(p.is_wet(i,j) for i,j in cells):
-            raise ValueError(f'折街 {key} 地面或水位不满足铺址')
+        y = statistics.median_low(heights)
+        if max(abs(h-y) for h in heights) > 1:
+            raise ValueError(f'折街 {key} 地面不满足铺址')
         for i,j in sorted(cells):
             ground = p.ground(i,j)
+            if not p.clear((i,ground+1,j),12):
+                raise ValueError(f'折街 {key} 会覆盖既有地物 {(i,ground+1,j)}')
             if ground > y:
-                p.set((i,ground,j),AIR,key,'clearance')
-            for yy in range(y+1,y+4):
-                if not p.clear((i,yy,j),1):
-                    record = p.model.construction.record_at((i,yy,j))
-                    if permit_plaza and record and record[1:] == (square_id,'garden_wall'):
-                        p.set((i,yy,j),AIR,key,'clearance')
-                        continue
-                    raise ValueError(f'折街 {key} 会覆盖既有地物 {(i,yy,j)}')
-            p.set_ground(i,j,y)
+                p.set((i,ground,j),AIR,key)
+            p.grade[j,i] = y
             p.set((i,y,j),FLOOR,key)
         touched.update(cells)
         return y+1
@@ -75,7 +186,7 @@ def add_market(planner):
     removed = layout['stable']['shorten_rows']
     w,_,depth = stable['size']
     depth -= len(removed)
-    y = plot('stable',(x,z),(w,depth),True)
+    y = plot('stable',(x,z),(w,depth))
     # Keep the original 19-wide roof, pen dividers, gate and horse positions.
     def shortened(v):
         return v - sum(v > row for row in removed)
@@ -94,7 +205,8 @@ def add_market(planner):
         p.set((x+a,y+h-1,z+shortened(b)),state,'stable')
     for i,(a,h,b,variant) in enumerate(stable['horses']):
         horses.append([x+a,y+h-1,z+shortened(b),variant,i==0])
-    anchors.append({'id':'stable','name':'折街马厩','position':[x+w//2,y,z+depth]})
+    anchors.append({'id':'stable','name':'折街马厩','position':[x+w//2,y,z+depth],
+                    'bounds':[x,z,x+w,z+depth]})
     # A street-facing plaque hangs on a pier beside the pen gate.
     p.set((x+7,y+1,z+depth-1), FRAME,'stable')
     sign((x+7,y+1,z+depth),'south','折街马厩','stable')
@@ -102,7 +214,7 @@ def add_market(planner):
     for key, shop in layout['shops'].items():
         x,z = shop['origin']
         w,d = shop['size']
-        y = plot(key,(x,z),(w,d),shop.get('public_square',False))
+        y = plot(key,(x,z),(w,d))
         facing = shop['facing']
         floors = shop['floors']
         edge = 1 if facing=='north' else -1
@@ -156,7 +268,8 @@ def add_market(planner):
         if not floors:
             set_(mid,2,1,FRAME)
         sign(xyz(mid,3 if floors else 2,0),facing,catalogue['shops'][key]['name'],key)
-        anchors.append({'id':key,'name':catalogue['shops'][key]['name'],'position':list(xyz(mid,0,0))})
+        anchors.append({'id':key,'name':catalogue['shops'][key]['name'],'position':list(xyz(mid,0,0)),
+                        'counter':list(xyz(mid,0,1)),'bounds':[x,z,x+w,z+d]})
 
     # Check pavement-to-counter paths after the last shop has been built.
     for site in anchors:
@@ -165,7 +278,7 @@ def add_market(planner):
         visited={start}
         while queue:
             (x,y,z),distance=queue.popleft()
-            if (x,z) in road:
+            if (x,z) in road and p.get((x,y-1,z)).startswith(('yuanxian:manor_town_','yuanxian:road_')):
                 break
             if distance==12:
                 continue

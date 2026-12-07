@@ -66,18 +66,12 @@ def export(region,out):
     atomic=collect(planner,planner.native_rules,read(planner.native_rules['furniture_source']))+pillar_groups(planner)
     from housing.town_plan import entities,bundle_fields
     extra_entities=entities(planner)
-    market=planner.market
-    if market:
-        extra_entities.update(market['signs'])
     for tx,tz in sorted(model.construction.by_tile,key=lambda p:(p[1],p[0])):
         if not(0<=tx<model.width//16 and 0<=tz<model.depth//16):raise ValueError('默认主城切片越出所属城市')
         cells=model.construction.tile(tx,tz)
         if not cells:continue
         local_entities={(x%16,y,z%16):entity for(x,y,z),entity in extra_entities.items()if x//16==tx and z//16==tz}
-        market_horses=[(round((x-tx*16)*1000),round(y*1000),round((z-tz*16)*1000),variant,int(saddle))
-                       for x,y,z,variant,saddle in market['horses'] if int(x)//16==tx and int(z)//16==tz] if market else []
-        path=structures/f'tile_{tx}_{tz}.nbt'
-        blocks,colors,_=write_tile(path,cells,model.height,local_entities,market_horses=market_horses)
+        path=structures/f'tile_{tx}_{tz}.nbt';blocks,colors,_=write_tile(path,cells,model.height,local_entities)
         if colors>4096:raise ValueError('默认主城切片超出既有 palette 边界')
         check_tile(path,cells);palette.update(v[0] for v in cells.values())
         tiles.append({'x':tx*16,'z':tz*16,'template':f'yuanxian:province_capitals/v4/{city_id}/'+path.stem,
@@ -112,8 +106,6 @@ def export(region,out):
             'status':{'generation':'completed','nbt_roundtrip':'pass','palette':'pass','minecraft':'not_run',
                       'owner_appearance':'not_verified','fps':'not_verified','multiplayer':'not_verified'}}
     bundle.update(bundle_fields(planner))
-    if market:
-        bundle['market']=market['sites']
     life_inputs(bundle,model.width,model.height,model.depth,192)
     if inputs!=source_hashes(spec_path,spec):raise ValueError('默认主城生成期间输入变化；保留失败产物')
     write(data_dir/'city.json',bundle)

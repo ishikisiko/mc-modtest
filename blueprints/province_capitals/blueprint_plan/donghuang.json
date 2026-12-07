@@ -7,7 +7,6 @@
     "environment": "blueprints/province_capitals/environment_v3/cities/donghuang.json",
     "landmarks": "blueprints/province_capitals/environment_design/catalog.json",
     "native_rules": "blueprints/province_capitals/blueprint_plan/native_rules.json",
-    "market": "blueprints/province_capitals/market/donghuang.json",
     "layout": "blueprints/province_capitals/blueprint_plan/layouts/donghuang.json",
     "manor": "blueprints/lord_manors/cities/donghuang.json",
     "manor_manifest": "src/main/resources/data/yuanxian/lord_manors/donghuang.json"
