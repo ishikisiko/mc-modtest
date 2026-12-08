@@ -31,19 +31,23 @@ async function displayCity(){
     const [x,y,z]=g.door;
     return createDoor({...g,door:[x+.5,y,z+.5]},version==='study');
   });
+  const changedRegion=region!==regionShown;
+  const previous=cityShown?.sights[siteIndex]?.name;
   cityShown=city;
-  if(region!==regionShown){
-    regionShown=region;
-    nav.replaceChildren();
-    for(const [i,name] of ['整城',...city.sights.map(s=>s.name)].entries()){
-      const button=document.createElement('button');
-      button.textContent=name;
-      button.onclick=()=>focusSite(i-1);
-      nav.append(button);
-    }
-    focusSite(-1);
-    history.replaceState(null,'','#'+region);
+  regionShown=region;
+  nav.replaceChildren();
+  for(const [i,name] of ['整城',...city.sights.map(s=>s.name)].entries()){
+    const button=document.createElement('button');
+    button.textContent=name;
+    button.onclick=()=>focusSite(i-1);
+    nav.append(button);
   }
+  if(changedRegion)focusSite(-1);
+  else {
+    siteIndex=city.sights.findIndex(site=>site.name===previous);
+    nav.children[siteIndex+1].setAttribute('aria-pressed','true');
+  }
+  history.replaceState(null,'',location.pathname+location.search+'#'+region);
   updateShutter();
   document.title=city.name+' · 整城预览';
   document.querySelector('#info').textContent=city.size[0]+' × '+city.size[2]+' 格';

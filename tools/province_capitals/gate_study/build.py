@@ -26,9 +26,9 @@ from runtime_resources.read import DirectoryResources
 
 
 def crop(city,res,jar,van,gate,region,filename,out):
-    gid,cx,cz,facing,grade=gate
-    cfg=json.loads(runtime.SOURCE.read_text())[region]
-    cx,cz=round(cx*cfg['scale']),round(cz*cfg['scale'])
+    mechanism=next(g for g in city['city_gates'] if g['id']==gate[0])
+    cx,grade,cz=mechanism['door']
+    facing=mechanism['facing']
     bounds=city['size']
     x0,x1=max(0,cx-57),min(bounds[0],cx+58)
     z0,z1=max(0,cz-87),min(bounds[2],cz+88)
@@ -78,9 +78,8 @@ def crop(city,res,jar,van,gate,region,filename,out):
         shadow=i+count
         atlas.paste(ImageEnhance.Brightness(tile).enhance(.84),(shadow%cols*16,shadow//cols*16))
     atlas.save(out/(filename+'.png'));atlas.resize((cols,cols),Image.Resampling.BOX).save(out/(filename+'-colors.png'))
-    mechanism=next(g for g in city['city_gates'] if g['id']==gid)
     x,y,z=mechanism['door']
-    return dict(cols=cols,point=[cx-x0,grade+cfg['lift']+12,cz-z0],facing=facing,
+    return dict(cols=cols,point=[cx-x0,grade+12,cz-z0],facing=facing,
                 door=[x-x0+.5,y,z-z0+.5],span=mechanism['span'],height=mechanism['height'])
 
 
@@ -107,21 +106,18 @@ def main():
                 runtime.export(args.donors,region,tmp/'candidate')
             path=f'data/yuanxian/capitals/v4/capital_{region}/city.json'
             before=json.loads(release.read(path));after=json.loads(candidate.read(path))
-            for key in ('city_gates','terrain','town_wall','entries','market','life'):
-                if before[key]!=after[key]:raise ValueError((region,key))
             binding=bindings[region]
             definition=dict(city_id=after['city_id'],region_id=region,resource_version='v4')
             new_binding,_=inspect_city(tmp/'candidate',definition,frozen['life_places_limit'],accepted_versions={'v4'})
-            if new_binding['bundle_sha256']==binding['bundle_sha256']:
-                raise ValueError(f'{region} 城门改稿未进入整城数据')
             cities[region]={}
             for label,source,ref in [('current',release,binding),('study',candidate,new_binding)]:
                 stats=export_city(source,van,ref,args.out/label,materials=release)
-                stats['gates']=after['city_gates']
+                stats['gates']=(before if label=='current' else after)['city_gates']
                 cities[region][label]=stats
             for record in cfg[region]['gates']:
                 gid=record[0];row={'name':gates[gid]['name']}
                 for label,source,city in [('current',release,before),('study',candidate,after)]:
+                    if not any(g['id']==gid for g in city['city_gates']):continue
                     row[label]=crop(city,source,release,van,record,region,gid+'-'+label,args.out)
                 meta['gates'][gid]=row
     (args.out/'cities.json').write_text(json.dumps(cities,ensure_ascii=False))

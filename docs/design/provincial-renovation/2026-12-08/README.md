@@ -2,7 +2,7 @@
 
 **实施进度。** 0.196.0 先将东荒、灵岳的地形、街区、闭合城墙和三座绞盘城门接入新世界。两座地标随整城落下外形。其余城镇与地标交互、特效仍按设计稿推进。归档保留可继续修改的整城研究稿和八件地标样件。
 
-工作台「城镇预览」默认打开含新门楼的整城大图，可在同一机位对照游戏现版。东荒含南、北两门，灵岳含南门。[整城大图](https://assets.ishiki333hhh.win/previews/city-gate-full-20261209/whole.html)
+工作台「城镇预览」默认打开含新门楼的整城大图，可在同一机位对照游戏现版。东荒含南、北两门，灵岳含南门。[整城大图](https://assets.ishiki333hhh.win/previews/towns/whole.html)
 
 [东荒和灵岳的游戏生成预览](https://assets.ishiki333hhh.win/previews/capital-generated-0.196.1/index.html)直接从发行包读取高度场和 NBT 切片，可切换整城、城门和街市视角。[导出方法](../../../../tools/province_capitals/web_review/README.md)
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=检查两座州城的生成输入
+
+[Timer]
+OnStartupSec=20s
+OnUnitInactiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

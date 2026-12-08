@@ -12,7 +12,13 @@ function aim(mode){
   controls.update();
 }
 async function display(reset){
-  const key=select.value, shot=gates[key][version];
+  const key=select.value;
+  if(!gates[key][version])version='study';
+  for(const b of nav.children){
+    b.disabled=!gates[key][b.dataset.version];
+    b.setAttribute('aria-pressed',String(b.dataset.version===version));
+  }
+  const shot=gates[key][version];
   if(!await loadSurface(key+'-'+version,shot))return;
   door?.dispose();
   door=createDoor(shot,version==='study');
@@ -33,7 +39,7 @@ async function study(){
   gates=(await (await get('study.json')).json()).gates;
   for(const [key,row] of Object.entries(gates))select.add(new Option(row.name,key));
   if(Object.hasOwn(gates,location.hash.slice(1)))select.value=location.hash.slice(1);
-  select.onchange=()=>{history.replaceState(null,'','#'+select.value);display(true).catch(failed);};
+  select.onchange=()=>{history.replaceState(null,'',location.pathname+location.search+'#'+select.value);display(true).catch(failed);};
   for(const b of nav.children)b.onclick=()=>{
     version=b.dataset.version;
     for(const other of nav.children)other.setAttribute('aria-pressed',String(other===b));

@@ -1,0 +1,8 @@
+[Unit]
+Description=发布东荒和灵岳整城预览
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/code/mc/mc-modtest
+ExecStart=/bin/bash -o pipefail -c 'git show refs/heads/main:tools/province_capitals/gate_study/publish.py | %h/miniforge3/bin/python3 - %h/.config/yuanxian-town-preview.json'
+Nice=8
