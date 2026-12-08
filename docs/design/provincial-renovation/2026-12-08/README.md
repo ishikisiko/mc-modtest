@@ -21,6 +21,10 @@
 
 东荒以正在评审的 272 × 448 格三驿长谷城建模。现稿的西山侧缘可沿地表进入西坡坊巷，东侧也可接入粮道。贴崖合围稿在西侧商院后和东侧府台后嵌墙，在缓坡设墙和山楼；双翼登山稿将两翼外推到高脊。两稿均接南北关，溪流的两次穿界均留水关。三格宽走线包住除两座陆关外的 77 处既有地块。两案处于比较阶段，随整城继续调整。[走线和高度场归档](donghuang-enclosure.zip) · [两案平面](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/donghuang-walls/index.html) · [城内三维试放](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/donghuang-walls/model.html)
 
+## 七州城门
+
+本轮七城总图标出的九处对外陆门已换成大门台。门洞正对进城道路，值房放到城墙内侧的路边。东荒南北两关和灵岳石阶南关已放入现有整城模型；北原、东海、西漠、南疆和魔域可从总图打开各门的独立体素样件。各城完成后统一接入游戏。[城门样件](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/gates/index.html) · [全部实景图](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/gates/gallery.html) · [造型源和落位说明](gates/README.md)
+
 ## 八州地标
 
 下表给出本批的造型和表现方向。地标在城中的职责沿用[八州地标与生活环境设计](../../../province-capitals-environment-design.md)及[原设计目录](../../../../blueprints/province_capitals/environment_design/catalog.json)。
