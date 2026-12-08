@@ -98,6 +98,22 @@ class Masonry:
                 elif right-left>=4:
                     f(a,b,y+2,y+2,inset,inset,'wood')
 
+        if closed:
+            # 山面板壁夹在两排檐柱之间，两端各留一扇窄窗。高望楼的腰梁从窗下穿过。
+            for x in (x0+1,x1-1):
+                f(x,x,y+1,y+1,cz-depth+1,cz+depth-1,'wood')
+                f(x,x,y+height-1,y+height,cz-depth+1,cz+depth-1,'wood')
+                f(x,x,y+2,y+height-2,cz,cz,'wood')
+            for side in (-1,1):
+                screen=cz+side*(depth-1)
+                for a,b in ((columns[0],columns[1]),(columns[-2],columns[-1])):
+                    # 边间的窗楣下凹一格。两片矮裙板和靠柱窗梃围住真正的窗洞。
+                    f(cx+a+1,cx+b-1,y+height-1,y+height-1,screen,screen,'wood')
+                    if height>=5:
+                        f(cx+a+1,cx+b-1,y+2,y+2,screen,screen,'wood')
+            if height>=6:
+                f(x0,x1,y+2,y+2,cz+depth,cz+depth,'wood')
+
     def parapet(self,a,b,y,z):
         self.fill(a,b,y,y,z,z,'stone')
         for x in range(a,b+1,4):
