@@ -24,7 +24,8 @@ uniform float cols;
 varying vec2 tileUV;
 varying float tileID, shade;
 void main(){
-  vec2 origin=vec2(mod(tileID,cols),floor(tileID/cols));
+  float id=floor(tileID+.5);
+  vec2 origin=vec2(mod(id,cols),floor(id/cols));
   vec2 pixel=clamp(vec2(fract(tileUV.x),1.-fract(tileUV.y)),.032,.968);
   vec3 rgb=texture2D(atlas,(origin+pixel)/cols).rgb;
   float footprint=max(length(dFdx(tileUV)),length(dFdy(tileUV)));
@@ -105,9 +106,8 @@ async function get(path) {
   if(!response.ok) throw Error(path+' '+response.status);
   return response;
 }
-async function loadCity() {
-  const active=++revision, region=select.value, city=manifest.cities[region];
-  location.hash=region;
+async function loadSurface(region,city) {
+  const active=++revision;
   statusText.textContent='正在载入方块…';
   const [data,atlas,colors]=await Promise.all([
     get(region+'.faces.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
@@ -133,6 +133,12 @@ async function loadCity() {
   if(model){scene.remove(model);model.geometry.dispose();model.material.uniforms.atlas.value.dispose();model.material.uniforms.colors.value.dispose();model.material.dispose();}
   model=new THREE.Mesh(geometry,material);
   model.frustumCulled=false;scene.add(model);
+  return true;
+}
+async function loadCity() {
+  const region=select.value, city=manifest.cities[region];
+  location.hash=region;
+  if (!await loadSurface(region,city)) return;
   document.title=city.name+' · 游戏生成预览';
   document.querySelector('#info').textContent=city.size[0]+' × '+city.size[2]+' 格 · '+city.tiles+' 个建筑切片 · '+manifest.jar.replace(/^yuanxian-|\.jar$/g,'');
   nav.replaceChildren();
@@ -146,7 +152,7 @@ async function loadCity() {
   viewpoint(city,null);renderer.render(scene,camera);statusText.textContent='';
 }
 function failed(e){statusText.textContent='预览加载失败：'+e.message;}
-async function start() {
+function initializeViewer() {
   renderer=new THREE.WebGLRenderer({canvas,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
   scene.background=new THREE.Color(0xcbd8d4);
@@ -155,6 +161,9 @@ async function start() {
   controls.addEventListener('change',()=>renderer.render(scene,camera));
   enableKeyboardMovement();
   addEventListener('resize',resize);resize();
+}
+async function start() {
+  initializeViewer();
   manifest=await (await get('manifest.json')).json();
   for(const [key,c] of Object.entries(manifest.cities))select.add(new Option(c.name,key));
   const initial=location.hash.slice(1);
@@ -162,4 +171,4 @@ async function start() {
   select.onchange=()=>loadCity().catch(failed);
   await loadCity();
 }
-start().catch(failed);
+if (!canvas.hasAttribute('data-study')) start().catch(failed);

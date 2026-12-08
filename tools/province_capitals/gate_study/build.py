@@ -1,0 +1,118 @@
+"""把外门改稿试放到两座正式州城。输出只供网页评审。"""
+import argparse
+import gzip
+import hashlib
+import io
+import json
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from zipfile import ZipFile, Path as ZipPath
+
+import numpy as np
+from PIL import Image, ImageEnhance
+from architecture import redesign
+
+HERE=Path(__file__).resolve().parent
+TOOLS=HERE.parents[1]
+sys.path[:0]=[str(TOOLS.parent),str(TOOLS)]
+from buildgen.nbtread import read_gzipped_nbt
+from province_capitals.renovation import runtime, defences
+from province_capitals.web_review.export import visible_runs, texture, checked
+from runtime_resources.read import DirectoryResources
+
+
+def crop(city,res,jar,van,gate,region,filename,out):
+    gid,cx,cz,facing,grade=gate
+    cfg=json.loads(runtime.SOURCE.read_text())[region]
+    cx,cz=round(cx*cfg['scale']),round(cz*cfg['scale'])
+    bounds=city['size']
+    x0,x1=max(0,cx-57),min(bounds[0],cx+58)
+    z0,z1=max(0,cz-87),min(bounds[2],cz+88)
+    terrain=city['terrain']
+    heights=np.frombuffer(gzip.decompress(checked(res,'data/'+terrain['resource'].replace(':','/',1),terrain['sha256'])),'<i2').reshape(bounds[2],bounds[0])[z0:z1,x0:x1].T
+    volume=np.zeros((x1-x0,bounds[1],z1-z0),np.uint16)
+    palette={}
+    def code(name):
+        if name in ('minecraft:air','minecraft:light','minecraft:structure_void','yuanxian:city_gate_passage'):return 0
+        return palette.setdefault(name,len(palette)+1)
+    for y in range(bounds[1]):
+        d=heights-y
+        volume[:,y,:]=np.select([d==0,(d>0)&(d<=terrain['subsurface_depth']),d>0],
+                                [code(terrain[k]) for k in ('top_block','subsurface_block','fill_block')])
+    for row in city['tiles']:
+        x,z=row['x'],row['z']
+        if x+16<=x0 or x>=x1 or z+16<=z0 or z>=z1:continue
+        path='data/'+row['template'].replace(':','/structure/',1)+'.nbt'
+        _,nbt=read_gzipped_nbt(io.BytesIO(checked(res,path,row['sha256'])))
+        ids=[code(s['Name']) for s in nbt['palette']]
+        for b in nbt['blocks']:
+            dx,y,dz=b['pos']
+            if x0<=x+dx<x1 and z0<=z+dz<z1:volume[x+dx-x0,y,z+dz-z0]=ids[b['state']]
+    # 以邻近实体方块估算投影，门廊与深檐下的阴影在两版使用同一算法。
+    shade=np.zeros_like(volume,dtype=bool)
+    solid=volume!=0
+    sign=1 if facing=='south' else -1
+    for dy in range(2,19):
+        dx=round(-.55*dy)*sign
+        dz=round(.80*dy)*sign
+        shifted=np.roll(solid,(-dx,-dy,-dz),(0,1,2))
+        shifted[:,-dy:,:]=False
+        if dx>0:shifted[-dx:,:,:]=False
+        elif dx<0:shifted[:-dx,:,:]=False
+        if dz>0:shifted[:,:,-dz:]=False
+        elif dz<0:shifted[:,:,:-dz]=False
+        shade|=shifted
+    count=len(palette)
+    volume[shade&solid]+=count
+    with gzip.GzipFile(str(out/(filename+'.faces.gz')),'wb',mtime=0) as f:
+        for data in visible_runs(volume):f.write(data)
+    cols=int(np.ceil(np.sqrt(2*count+1)))
+    atlas=Image.new('RGB',(cols*16,cols*16))
+    for name,i in palette.items():
+        tile=texture(name,jar,van)
+        atlas.paste(tile,(i%cols*16,i//cols*16))
+        shadow=i+count
+        atlas.paste(ImageEnhance.Brightness(tile).enhance(.84),(shadow%cols*16,shadow//cols*16))
+    atlas.save(out/(filename+'.png'));atlas.resize((cols,cols),Image.Resampling.BOX).save(out/(filename+'-colors.png'))
+    mechanism=next(g for g in city['city_gates'] if g['id']==gid)
+    x,y,z=mechanism['door']
+    return dict(cols=cols,point=[cx-x0,grade+cfg['lift']+12,cz-z0],facing=facing,
+                door=[x-x0+.5,y,z-z0+.5],span=mechanism['span'],height=mechanism['height'])
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for arg in ('donors','jar','vanilla','out'):p.add_argument(arg,type=Path)
+    args=p.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    old=json.loads((defences.DESIGN/'gates/gates.json').read_text())
+    gates={g['id']:g for g in old}
+    cfg=json.loads(runtime.SOURCE.read_text())
+    models=[redesign(gates[row[0]]) for region in cfg.values() for row in region['gates']]
+    meta={'jar':args.jar.name,'sha256':hashlib.sha256(args.jar.read_bytes()).hexdigest(),'gates':{}}
+    with TemporaryDirectory() as temp, ZipFile(args.jar) as archive, ZipFile(args.vanilla) as van:
+        tmp=Path(temp);(tmp/'gates').mkdir();(tmp/'gates/gates.json').write_text(json.dumps(models))
+        release=DirectoryResources(ZipPath(archive));candidate=DirectoryResources(tmp/'candidate')
+        for material,name in [('manor_town_forged_iron','iron'),('manor_town_chestnut_frame','plank')]:
+            texture('yuanxian:'+material,release,van).save(args.out/(name+'.png'))
+        for region in cfg:
+            with patch.object(defences,'DESIGN',tmp):
+                runtime.export(args.donors,region,tmp/'candidate')
+            path=f'data/yuanxian/capitals/v4/capital_{region}/city.json'
+            before=json.loads(release.read(path));after=json.loads(candidate.read(path))
+            for key in ('city_gates','terrain','town_wall','entries','market','life'):
+                if before[key]!=after[key]:raise ValueError((region,key))
+            for record in cfg[region]['gates']:
+                gid=record[0];row={'name':gates[gid]['name']}
+                for label,source,city in [('current',release,before),('study',candidate,after)]:
+                    row[label]=crop(city,source,release,van,record,region,gid+'-'+label,args.out)
+                meta['gates'][gid]=row
+    (args.out/'study.json').write_text(json.dumps(meta,ensure_ascii=False))
+    (args.out/'gate-designs.json').write_text(json.dumps(models,ensure_ascii=False))
+    for name in ('three.min.js','OrbitControls.js'):shutil.copyfile(TOOLS/'web'/name,args.out/name)
+    for name in ('index.html','study.js'):shutil.copyfile(HERE/name,args.out/name)
+    shutil.copyfile(HERE.parent/'web_review/viewer.js',args.out/'viewer.js')
+
+if __name__=='__main__':main()
