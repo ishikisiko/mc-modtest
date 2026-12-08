@@ -110,16 +110,39 @@ async function get(path) {
   if(!response.ok) throw Error(path+' '+response.status);
   return response;
 }
+async function loadFittings(prefix){
+  const [raw,map]=await Promise.all([
+    get(prefix+'.parts.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
+    new THREE.TextureLoader().loadAsync(prefix+'.parts.png')
+  ]);
+  map.flipY=false;map.minFilter=THREE.NearestFilter;map.magFilter=THREE.NearestFilter;
+  const vertices=new Float32Array(raw),count=vertices.length/6;
+  const colors=new Float32Array(count*3),index=[];
+  for(let i=0;i<count;i++){
+    colors.fill(vertices[i*6+5],i*3,i*3+3);
+    if(i%4===0)index.push(i,i+1,i+2,i,i+2,i+3);
+  }
+  const geometry=new THREE.BufferGeometry(),buffer=new THREE.InterleavedBuffer(vertices,6);
+  geometry.setAttribute('position',new THREE.InterleavedBufferAttribute(buffer,3,0));
+  geometry.setAttribute('uv',new THREE.InterleavedBufferAttribute(buffer,2,3));
+  geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  geometry.setIndex(index);
+  return new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map,vertexColors:true,alphaTest:.45,side:THREE.DoubleSide}));
+}
+function disposeFittings(mesh){
+  if(mesh){mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose();}
+}
 async function loadSurface(region,city) {
   const active=++revision;
   statusText.textContent='正在载入方块…';
-  const [data,atlas,colors,medium]=await Promise.all([
+  const [data,atlas,colors,medium,parts]=await Promise.all([
     get(region+'.faces.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
     new THREE.TextureLoader().loadAsync(region+'.png'),
     new THREE.TextureLoader().loadAsync(region+'-colors.png'),
-    city.tileSize>16?new THREE.TextureLoader().loadAsync(region+'-medium.png'):null
+    city.tileSize>16?new THREE.TextureLoader().loadAsync(region+'-medium.png'):null,
+    city.parts?loadFittings(region):null
   ]);
-  if(active!==revision){atlas.dispose();colors.dispose();medium?.dispose();return;}
+  if(active!==revision){atlas.dispose();colors.dispose();medium?.dispose();disposeFittings(parts);return;}
   colors.flipY=false;colors.minFilter=THREE.NearestFilter;colors.magFilter=THREE.NearestFilter;
   if(medium){medium.flipY=false;medium.minFilter=THREE.LinearFilter;medium.magFilter=THREE.LinearFilter;medium.generateMipmaps=false;}
   atlas.flipY=false;
@@ -136,8 +159,9 @@ async function loadSurface(region,city) {
   geometry.instanceCount=rows.length/6;
   const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,extensions:{derivatives:true},
     uniforms:{atlas:{value:atlas},mediumAtlas:{value:medium||atlas},tilePixels:{value:city.tileSize||16},colors:{value:colors},cols:{value:city.cols}}});
-  if(model){const maps=model.material.uniforms;if(maps.mediumAtlas.value!==maps.atlas.value)maps.mediumAtlas.value.dispose();scene.remove(model);model.geometry.dispose();model.material.uniforms.atlas.value.dispose();model.material.uniforms.colors.value.dispose();model.material.dispose();}
+  if(model){disposeFittings(model.children[0]);const maps=model.material.uniforms;if(maps.mediumAtlas.value!==maps.atlas.value)maps.mediumAtlas.value.dispose();scene.remove(model);model.geometry.dispose();model.material.uniforms.atlas.value.dispose();model.material.uniforms.colors.value.dispose();model.material.dispose();}
   model=new THREE.Mesh(geometry,material);
+  if(parts)model.add(parts);
   model.frustumCulled=false;scene.add(model);
   return true;
 }

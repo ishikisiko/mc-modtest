@@ -106,7 +106,7 @@ def save_atlas(atlas, out, name, cols, tile_size):
         atlas.resize((cols*16,cols*16),Image.Resampling.BOX).save(out/f'{name}-medium.png')
 
 
-def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, vary_tiles=None):
+def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, vary_tiles=None, fittings=None):
     path = 'data/' + binding['resource'].replace(':','/',1)
     city = json.loads(res.read(path))
     if digest(canonical(identity(city))) != binding['manifest_sha256']:
@@ -131,8 +131,9 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
         for b in nbt['blocks']:
             x,y,z = b['pos']
             volume[row['x']+x,y,row['z']+z] = palette[b['state']]
-    extra = vary_tiles(volume,codes) if vary_tiles else {}
     region = city['region_id']
+    parts = fittings.export(volume,(0,0,0),out,region) if fittings else False
+    extra = vary_tiles(volume,codes) if vary_tiles else {}
     with gzip.GzipFile(str(out/f'{region}.faces.gz'),'wb',mtime=0) as buf:
         for batch in visible_runs(volume):
             buf.write(batch)
@@ -147,7 +148,7 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
     if city.get('market'):
         sights.append({'name':'街市','point':city['market'][0]['position']})
     return dict(name=city['display_name'],size=[w,h,d],cols=cols,sights=sights,
-                tiles=len(city['tiles']),bundle=binding['bundle_sha256'],**({'tileSize':tile_size} if tile_size>16 else {}))
+                tiles=len(city['tiles']),bundle=binding['bundle_sha256'],**({'tileSize':tile_size} if tile_size>16 else {}),**({'parts':True} if parts else {}))
 
 
 def main():

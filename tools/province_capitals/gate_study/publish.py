@@ -21,6 +21,7 @@ PATHS = [
     'tools/province_capitals/game', 'tools/province_capitals/blueprint_plan/nbt_entities.py',
     'tools/province_capitals/central/game_models.py', 'tools/buildgen', 'tools/runtime_resources',
     'tools/qianji', 'tools/gen_town_maps.py', 'tools/gen_meridian_figure.py', 'tools/road_port_sources.py',
+    'tools/combat_preview/item_model.py','tools/combat_preview/env.py','tools/combat_preview/sheets.py','tools/combat_data.py',
     'tools/json_to_nbt.py', 'tools/web/three.min.js', 'tools/web/OrbitControls.js',
     *CITY_INPUTS,
 ]
