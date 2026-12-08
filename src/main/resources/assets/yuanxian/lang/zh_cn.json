@@ -6792,5 +6792,6 @@
   "tooltip.yuanxian.market_plum_tea": "获得 45 秒抗火",
   "tooltip.yuanxian.market_bamboo_tea": "获得 45 秒水下呼吸",
   "tooltip.yuanxian.market_mint_tea": "获得 50 秒速度",
-  "tooltip.yuanxian.market_honey_tea": "获得 4 秒生命恢复"
+  "tooltip.yuanxian.market_honey_tea": "获得 4 秒生命恢复",
+  "block.yuanxian.manor_town_forged_iron": "乌铁包板"
 }
