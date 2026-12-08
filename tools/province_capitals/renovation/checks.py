@@ -1,0 +1,78 @@
+"""从施工格检验门扇、设施和成圈的实体墙段。"""
+from collections import deque
+import numpy as np
+from PIL import Image,ImageDraw,ImageFilter
+from .terrain import PAVE
+
+def fixture_checks(w):
+    c=w.city
+    def state(x,y,z):
+        i=w.blocks[y,z,x]
+        return w.states[i].split('[')[0] if i else 'minecraft:stone' if y<=w.ground[z,x] else 'minecraft:air'
+    def floor(x,y,z):
+        return state(x,y-1,z) not in ('minecraft:air','minecraft:water','minecraft:lava')
+    def clear(x,y,z):
+        return all(state(x,y+i,z)=='minecraft:air' for i in (0,1))
+    def landing(p):
+        x,y,z=p
+        w.ground[z,x]=min(w.ground[z,x],y-1)
+        w.set(x,y-1,z,PAVE);w.blocks[y:y+2,z,x]=0
+    for row in c['player_housing']:
+        landing(row['entry']);landing(row['steward'])
+    for row in c['npc_housing']:landing(row['outside'])
+    # 琳琅阁低矮柜脚占用原模型读者格；正式交互脚点留足两格。
+    for key in ('store','auction'):landing(c['tianheng'][key]['reader'])
+    for row in c['life']['places']:
+        x,y,z=row['pos'];block=row.get('block')
+        if block and state(*row['block_pos'])!=block:raise ValueError(('功能方块丢失',row))
+        if not floor(x,y,z) or not clear(x,y,z):
+            if row['id'].endswith('_social') and not block:landing(row['pos'])
+            else:
+                near=sorted(([u,k,v] for u in range(x-3,x+4) for v in range(z-3,z+4) for k in range(y-3,y+4)
+                             if floor(u,k,v) and clear(u,k,v)),key=lambda p:sum(abs(a-b)for a,b in zip(p,(x,y,z))))
+                if not near:raise ValueError(('生活岗位无站位',row))
+                row['pos']=near[0]
+                if not block:row['block_pos']=near[0]
+    for shop in c.get('market',[]):
+        if 'counter' in shop and state(*shop['counter'])!='yuanxian:market_trade_'+shop['id']:raise ValueError(('柜台丢失',shop))
+    if w.city['region_id']=='donghuang' and len(w.horses)!=3:raise ValueError('马栏内需要三匹实体马')
+    for g in c['city_gates']:
+        x,y,z=g['door'];h=g['span']//2
+        if state(*g['controller'])!='yuanxian:city_gate_winch':raise ValueError(('缺少绞盘',g))
+        for px in range(x-h,x+h+1):
+            if not floor(px,y,z):raise ValueError(('门槛悬空',g['id'],px))
+            for yy in range(y,y+g['height']):
+                if state(px,yy,z)!='yuanxian:city_gate_passage':raise ValueError(('门槽不连续',g['id'],px,yy))
+    for p in w.horses:
+        x,y,z=map(int,p[:3])
+        if not floor(x,y,z) or not clear(x,y,z):raise ValueError(('马栏实体脚点受阻',p,state(x,y,z)))
+    # 用实际门台、侧墙、门槽和水关作闭合检查。八向洪泛会暴露斜角的单格缺口。
+    mask=Image.new('L',(w.w,w.d));ImageDraw.Draw(mask).line([tuple(p) for p in c['town_wall']['points']],fill=1,width=3)
+    band=np.array(mask.filter(ImageFilter.MaxFilter(25)),bool)
+    z,x=np.where(band);base=w.ground[z,x]
+    tall=np.zeros_like(band)
+    for off in (1,2,3):
+        layer=w.blocks[base+off,z,x]
+        if off==1:solid=layer!=0
+        else:solid&=layer!=0
+    tall[z,x]=solid
+    for g in c['city_gates']:
+        gx,gy,gz=g['door'];h=g['span']//2
+        tall[gz,gx-h:gx+h+1]=True
+    # 多源 BFS 只需到达城中央样点即可判定漏围。
+    visited=np.zeros_like(tall);queue=deque()
+    for xx in range(w.w):
+        for zz in (0,w.d-1):
+            if not tall[zz,xx]:visited[zz,xx]=True;queue.append((xx,zz))
+    for zz in range(w.d):
+        for xx in (0,w.w-1):
+            if not tall[zz,xx]:visited[zz,xx]=True;queue.append((xx,zz))
+    while queue:
+        x,z=queue.popleft()
+        for u,v in ((x+1,z),(x-1,z),(x,z+1),(x,z-1),(x-1,z-1),(x+1,z+1),(x-1,z+1),(x+1,z-1)):
+            if 0<=u<w.w and 0<=v<w.d and not visited[v,u] and not tall[v,u]:
+                visited[v,u]=True;queue.append((u,v))
+    for g in c['city_gates']:
+        x,y,z=g['door'];s=1 if g['facing']=='south' else -1
+        if visited[z-s*18,x]:raise ValueError(('陆门两翼未闭合',g['id']))
+    c['status']['renovation_checks']={'closed_perimeter':True,'functional_stands':len(c['life']['places']),'gates':len(c['city_gates']),'horses':len(w.horses)}

@@ -118,6 +118,8 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     place_tianheng(out)
     from province_capitals.blueprint_plan.market import integrate as place_market
     place_market(out)
+    from province_capitals.renovation.runtime import integrate as renovate_capitals
+    renovate_capitals(out)
     if out.resolve()==source.resolve() and not refresh_current:raise ValueError('V11 不能覆盖 V10 资源')
     spec=json.loads(RULES.read_text());path=source/('data/yuanxian/worldplan/frozen_v11.json' if refresh_current else 'data/yuanxian/worldplan/frozen_v10.json');original=old.read_bounded(path,4*1024*1024);base=json.loads(original)
     if (spec.get('schema'),spec.get('algorithm'),spec.get('base'),base['algorithm'])!=(1,'yuanxian:worldplan_v11','frozen_v10.json','yuanxian:worldplan_v11' if refresh_current else 'yuanxian:worldplan_v10'):raise ValueError('V11 必须继承完整 V10')

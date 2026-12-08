@@ -552,6 +552,8 @@ tasks.register('generateProvinceCapitalV11Assets', Exec) {
     workingDir = projectDir
     executable = pythonExecutable.get()
     args 'tools/province_capitals/game/compile_v11.py', '--skip-base-export'
+    inputs.files(fileTree('blueprints/province_capitals/renovation'), fileTree('tools/province_capitals/renovation') { include '**/*.py' },
+            fileTree('docs/design/provincial-renovation/2026-12-08') { include '*.zip', 'gates/gates.json' })
     inputs.files(files('tools/player_economy_sites.py','blueprints/economy/town_boards.json'),
             fileTree('blueprints/tianheng'),fileTree('tools/tianheng') { exclude '**/__pycache__/**', '**/*.pyc' })
     inputs.files(fileTree('blueprints/wilderness'),fileTree('tools/wilderness_habitats'),fileTree('tools/wilderness_landmarks') { exclude '**/__pycache__/**', '**/*.pyc' },fileTree('src/main/resources/data/yuanxian/worldgen/region_profile'))

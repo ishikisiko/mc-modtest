@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.196.0
+
+- 东荒三驿长谷城沿赤崖和溪流重新落位。南北关接入贴崖城墙，折街七家铺面、马栏、琳琅阁和拍卖厅随新址生成。
+- 灵岳沿断台布置下市、浮岛双桥和上城，东崖回折道可通车。城墙沿外围山肩闭合，石阶南关连接官道。
+- 三座陆门各设一套城内绞盘。右键绞盘同时启闭两扇包铁木门，关闭时挡住玩家和生物，遇阻退回。
+
 ## 0.195.0-fix1
 
 - 补齐折街面档三种新汤面的菜效图标。

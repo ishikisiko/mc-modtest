@@ -25,7 +25,7 @@ class CitySource:
             self.cache[key]=blocks
         return self.cache[key].get((x%16,y,z%16),'minecraft:stone' if y<=self.terrain[z*self.w+x] else 'minecraft:air')
     @staticmethod
-    def empty(state):return state.split('[')[0] in EMPTY or 'sign' in state.split('[')[0]
+    def empty(state):return (state.startswith('yuanxian:city_gate_passage[') and 'fill=0' in state) or state.split('[')[0] in EMPTY or 'sign' in state.split('[')[0]
     def floor(self,x,z,probe,clearance):
         if not(0<=x<self.w and 0<=z<self.d):return None
         key=x,z

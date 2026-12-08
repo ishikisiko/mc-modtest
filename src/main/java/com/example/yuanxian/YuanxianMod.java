@@ -151,6 +151,7 @@ public final class YuanxianMod {
         com.example.yuanxian.storagebag.StorageBagContent.register(modEventBus);
         ModItems.register(modEventBus);
         com.example.yuanxian.kitchen.KitchenContent.register(modEventBus);
+        com.example.yuanxian.citygate.CityGateContent.register(modEventBus);
         com.example.yuanxian.market.MarketContent.register(modEventBus);
         com.example.yuanxian.item.BeastMaterialContent.register(modEventBus);
         com.example.yuanxian.equipment.EquipmentContent.register(modEventBus);

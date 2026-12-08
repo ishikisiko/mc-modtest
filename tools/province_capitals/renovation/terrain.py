@@ -1,0 +1,117 @@
+"""把总图的地表、浮岛上下表面和市街构件转换成游戏格。"""
+import gzip
+import io
+import json
+import math
+from zipfile import ZipFile
+import numpy as np
+from PIL import Image,ImageDraw
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[3]
+DESIGN=ROOT/'docs/design/provincial-renovation/2026-12-08'
+SOURCE=ROOT/'blueprints/province_capitals/renovation/cities.json'
+FRAME='yuanxian:manor_town_chestnut_frame'
+STONE='yuanxian:manor_town_grey_ashlar'
+PAVE='yuanxian:manor_town_grey_flagstone'
+WARM='yuanxian:manor_town_warm_setts'
+LAMP='yuanxian:market_paper_lamp'
+WATER='minecraft:water[level=0]'
+
+def load_inputs(region):
+    if region=='donghuang':
+        with ZipFile(DESIGN/'donghuang-enclosure.zip') as z:
+            g=np.load(io.BytesIO(z.read('data/ground.npz')))
+            return dict(plan=json.loads(z.read('data/plan.json')),scene=json.loads(z.read('data/scene.json')),
+                        wall=json.loads(z.read('routes.json'))['A'],field={k:g[k] for k in g.files})
+    with ZipFile(DESIGN/'town-studies.zip') as z:
+        with ZipFile(io.BytesIO(z.read('reference/seven-city-layouts.zip'))) as ref:
+            old=json.loads(ref.read('lingyue/plan.json'))['objects']
+        return dict(plan=json.loads(z.read('lingyue/plan.json')),old={o['id']:o for o in old},
+                    land=gzip.decompress(z.read('lingyue/land.gz')))
+
+def base(world,cfg,data,region):
+    scale,lift=cfg['scale'],cfg['lift'];zz,xx=np.indices((world.d,world.w))
+    if region=='donghuang':
+        f=data['field'];h=np.rint(f['h']).astype('i2')+lift;wet=f['water']
+        h[wet]=np.floor(f['bed'][wet]-2).astype('i2')+lift
+        world.ground=h
+        cliff=(f['h']-f['bed']>7)
+        for n in range(11):
+            z,x=np.where(cliff)
+            levels=h[z,x]-n
+            ids=np.where((levels//3)%3==0,world.code('minecraft:terracotta'),world.code('minecraft:orange_terracotta'))
+            world.blocks[levels,z,x]=ids
+        bank=(f['waterdist']<10) if 'waterdist' in f else wet
+        for mask,state in ((bank&~wet,'minecraft:gravel'),(f['lanes']|f['roads'],WARM),(f['main'],WARM)):
+            z,x=np.where(mask);world.blocks[h[z,x],z,x]=world.code(state)
+        z,x=np.where(wet)
+        for layer in (1,2):world.blocks[h[z,x]+layer,z,x]=world.code(WATER)
+        # 建筑内的商院由正式多方块模板提供。林木、溪桥、护栏取整城构件。
+        mat={v:k for k,v in data['scene']['materials'].items()}
+        for x,y,z,w,hh,d,m,t in data['scene']['extra']:
+            name=mat.get(m)
+            if name in ('leaf','leaf2','beam','oak','trim','stone') and y>=0:
+                if (z<25 or z>425) and name not in ('leaf','leaf2','beam'):continue
+                state={'leaf':'minecraft:oak_leaves[persistent=true]','leaf2':'minecraft:oak_leaves[persistent=true]',
+                       'beam':'minecraft:stripped_spruce_log','oak':'minecraft:spruce_planks','trim':'minecraft:spruce_fence','stone':STONE}[name]
+                world.box(x+w/2,y+lift,z+d/2,w,hh,d,state,t)
+        world.routes=[(r['name'],r['width'],r['points']) for r in data['plan']['routes']]
+    else:
+        dt=np.dtype([('p','<i2',(3,)),('s','<i2',(2,)),('k','u1'),('c','u1',(3,))])
+        rows=np.frombuffer(data['land'],dt); rows=rows[rows['k']==0]
+        shape=(204,195);levels=np.zeros((3,*shape),np.float32);count=np.zeros(shape,np.uint8);water=np.zeros(shape,bool)
+        for (px,py,pz),_,_,col in rows:
+            i,j=int(pz)//32,int(px)//32;layer=int(count[i,j]);levels[layer,i,j]=py/16;count[i,j]+=1
+            if layer==0:water[i,j]=int(col[2])-int(col[0])>26 and abs(int(col[1])-int(col[2]))<15
+        iz=np.minimum((zz/(2*scale)).astype(int),203);ix=np.minimum((xx/(2*scale)).astype(int),194)
+        h=np.rint(levels[0,iz,ix]).astype('i2')+lift
+        world.ground=h;wet=water[iz,ix];z,x=np.where(wet);h[z,x]-=1;world.blocks[h[z,x]+1,z,x]=world.code(WATER)
+        isle=count[iz,ix]==3;z,x=np.where(isle)
+        bottom=np.floor(levels[2,iz[z,x],ix[z,x]]).astype(int)+lift
+        top=np.rint(levels[1,iz[z,x],ix[z,x]]).astype(int)+lift
+        for y in range(int(bottom.min()),int(top.max())+1):
+            k=(bottom<=y)&(y<=top);world.blocks[y,z[k],x[k]]=world.code('minecraft:andesite')
+        world.blocks[top,z,x]=world.code('minecraft:grass_block')
+        world.routes=[(k,6 if k=='主路' else 4,v) for k,v in data['plan']['routes'].items() if k!='逛下市']
+        scenery(world,cfg,data['plan'])
+    world.route_rows=[]
+    for name,width,points in world.routes:
+        row=[]
+        for a,b in zip(points,points[1:]):
+            count=max(1,int(math.ceil(max(abs(a[0]-b[0]),abs(a[2]-b[2]))*scale)))
+            for t in np.arange(count)/count:
+                x,y,z=np.rint((np.array(a)*(1-t)+np.array(b)*t)*[scale,1,scale]).astype(int);y=int(y)+lift
+                if not row or row[-1]!=[x,y,z]:row.append([int(x),int(y),int(z)])
+        x,y,z=points[-1];row.append([round(x*scale),round(y)+lift,round(z*scale)])
+        world.route_rows.append(dict(id=name,width=width,points=row))
+
+def scenery(world,cfg,plan):
+    s,lift=cfg['scale'],cfg['lift']
+    # 从样件的像素色板选取有实际游戏模型的同材质方块。
+    colors={'526064':'minecraft:deepslate_tiles','424952':'minecraft:polished_deepslate','6a4934':FRAME,
+            '4e6d4b':'minecraft:spruce_leaves[persistent=true]','a09b87':PAVE,'d6ba8c':'yuanxian:manor_town_warm_plaster',
+            '9e7650':'minecraft:spruce_planks','ad4437':'yuanxian:market_awning_red','28757c':'yuanxian:market_awning_teal',
+            '69833b':'minecraft:oak_leaves[persistent=true]','ecb251':LAMP,'94816e':STONE,'343336':'minecraft:polished_blackstone',
+            '5a9ca8':'minecraft:cyan_stained_glass','ded19c':'minecraft:smooth_sandstone','996c95':'minecraft:purple_wool'}
+    rgb=lambda c:np.array(tuple(bytes.fromhex(c)))
+    known=list(colors);palette={c:colors[min(known,key=lambda k:np.sum((rgb(k)-rgb(c))**2))] for *_,c,a in plan['boxes']}
+    for c in ('a79e85','a49d87','aca38d'):palette[c]=PAVE
+    for c in ('a67c4d',):palette[c]='minecraft:spruce_planks'
+    for x,y,z,w,h,d,col,angle in plan['boxes']:
+        state=palette[col]
+        if min(w,h,d)<.2 and max(w,h,d)<.85:continue
+        world.box((x+w/2)*s,y+lift,(z+d/2)*s,w*s,h,d*s,state,angle)
+
+def public_path(world,start,end,width=3):
+    """铺设连续的逐格台阶，沿用开敞地段现有的表面高程。"""
+    x0,y0,z0=start;x1,y1,z1=end
+    n=max(abs(x1-x0),abs(z1-z0),1)
+    for i in range(n+1):
+        t=i/n;x=round(x0+(x1-x0)*t);y=round(y0+(y1-y0)*t);z=round(z0+(z1-z0)*t)
+        for u in range(x-width//2,x+width//2+1):
+            for v in range(z-width//2,z+width//2+1):
+                if 0<=u<world.w and 0<=v<world.d:
+                    world.blocks[max(0,y-1):y+1,v,u]=world.code(PAVE)
+                    world.blocks[y+1:y+4,v,u]=0
+                    if world.ground[v,u]>y:world.ground[v,u]=y
