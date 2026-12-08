@@ -19,18 +19,22 @@ void main(){
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
 const fragment = `
-uniform sampler2D atlas, colors;
+uniform sampler2D atlas, colors, mediumAtlas;
+uniform float tilePixels;
 uniform float cols;
 varying vec2 tileUV;
 varying float tileID, shade;
 void main(){
   float id=floor(tileID+.5);
   vec2 origin=vec2(mod(id,cols),floor(id/cols));
-  vec2 pixel=clamp(vec2(fract(tileUV.x),1.-fract(tileUV.y)),.032,.968);
+  vec2 uv=vec2(fract(tileUV.x),1.-fract(tileUV.y));
+  vec2 pixel=clamp(uv,.5/tilePixels,1.-.5/tilePixels);
   vec3 rgb=texture2D(atlas,(origin+pixel)/cols).rgb;
   float footprint=max(length(dFdx(tileUV)),length(dFdy(tileUV)));
+  vec3 middle=texture2D(mediumAtlas,(origin+clamp(uv,.03125,.96875))/cols).rgb;
+  rgb=mix(rgb,middle,smoothstep(1./tilePixels,.085,footprint));
   vec3 average=texture2D(colors,(origin+.5)/cols).rgb;
-  gl_FragColor=vec4(mix(rgb,average,smoothstep(.06,.65,footprint))*shade,1.);
+  gl_FragColor=vec4(mix(rgb,average,smoothstep(.12,.9,footprint))*shade,1.);
 }`;
 
 function resize() {
@@ -109,13 +113,15 @@ async function get(path) {
 async function loadSurface(region,city) {
   const active=++revision;
   statusText.textContent='正在载入方块…';
-  const [data,atlas,colors]=await Promise.all([
+  const [data,atlas,colors,medium]=await Promise.all([
     get(region+'.faces.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
     new THREE.TextureLoader().loadAsync(region+'.png'),
-    new THREE.TextureLoader().loadAsync(region+'-colors.png')
+    new THREE.TextureLoader().loadAsync(region+'-colors.png'),
+    city.tileSize>16?new THREE.TextureLoader().loadAsync(region+'-medium.png'):null
   ]);
-  if(active!==revision){atlas.dispose();colors.dispose();return;}
+  if(active!==revision){atlas.dispose();colors.dispose();medium?.dispose();return;}
   colors.flipY=false;colors.minFilter=THREE.NearestFilter;colors.magFilter=THREE.NearestFilter;
+  if(medium){medium.flipY=false;medium.minFilter=THREE.LinearFilter;medium.magFilter=THREE.LinearFilter;medium.generateMipmaps=false;}
   atlas.flipY=false;
   atlas.minFilter=THREE.LinearFilter;
   atlas.magFilter=THREE.NearestFilter;
@@ -129,8 +135,8 @@ async function loadSurface(region,city) {
   geometry.setAttribute('runData',new THREE.InterleavedBufferAttribute(buffer,3,3));
   geometry.instanceCount=rows.length/6;
   const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,extensions:{derivatives:true},
-    uniforms:{atlas:{value:atlas},colors:{value:colors},cols:{value:city.cols}}});
-  if(model){scene.remove(model);model.geometry.dispose();model.material.uniforms.atlas.value.dispose();model.material.uniforms.colors.value.dispose();model.material.dispose();}
+    uniforms:{atlas:{value:atlas},mediumAtlas:{value:medium||atlas},tilePixels:{value:city.tileSize||16},colors:{value:colors},cols:{value:city.cols}}});
+  if(model){const maps=model.material.uniforms;if(maps.mediumAtlas.value!==maps.atlas.value)maps.mediumAtlas.value.dispose();scene.remove(model);model.geometry.dispose();model.material.uniforms.atlas.value.dispose();model.material.uniforms.colors.value.dispose();model.material.dispose();}
   model=new THREE.Mesh(geometry,material);
   model.frustumCulled=false;scene.add(model);
   return true;

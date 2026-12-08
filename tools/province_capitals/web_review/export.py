@@ -51,7 +51,7 @@ def visible_runs(volume):
                                     ends - starts, surface[rows, starts]), axis=1).astype('<u2').tobytes()
 
 
-def texture(block, resources, vanilla):
+def texture(block, resources, vanilla, size=16):
     ns, name = block.split(':')
     def read(domain, path):
         key = f'assets/{domain}/{path}'
@@ -86,8 +86,9 @@ def texture(block, resources, vanilla):
             img = Image.open(io.BytesIO(read(domain, f'textures/{tex}.png'))).convert('RGBA')
         except (KeyError, FileNotFoundError):
             continue
-        tile = img.crop((0, 0, img.width, min(img.height,img.width))).resize((16,16),Image.Resampling.NEAREST)
-        base = Image.new('RGB',(16,16),ink(block,True))
+        frame = img.crop((0, 0, img.width, min(img.height,img.width)))
+        tile = frame.resize((size,size),Image.Resampling.BOX if size>16 and size<frame.width else Image.Resampling.NEAREST)
+        base = Image.new('RGB',(size,size),ink(block,True))
         base.paste(tile,mask=tile.getchannel('A'))
         if 'leaves' in name or name == 'grass_block' or name == 'water':
             tint = (106,150,82) if name != 'water' else (65,145,185)
@@ -95,10 +96,17 @@ def texture(block, resources, vanilla):
             if np.mean(np.ptp(arr,axis=2)) < 18:
                 base = Image.fromarray((arr*np.array(tint)/215).clip(0,255).astype('uint8'))
         return base
-    return Image.new('RGB',(16,16),ink(block,True))
+    return Image.new('RGB',(size,size),ink(block,True))
 
 
-def export_city(res, vanilla, binding, out, *, materials=None):
+def save_atlas(atlas, out, name, cols, tile_size):
+    atlas.save(out/f'{name}.png')
+    atlas.resize((cols,cols),Image.Resampling.BOX).save(out/f'{name}-colors.png')
+    if tile_size>16:
+        atlas.resize((cols*16,cols*16),Image.Resampling.BOX).save(out/f'{name}-medium.png')
+
+
+def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, vary_tiles=None):
     path = 'data/' + binding['resource'].replace(':','/',1)
     city = json.loads(res.read(path))
     if digest(canonical(identity(city))) != binding['manifest_sha256']:
@@ -123,21 +131,23 @@ def export_city(res, vanilla, binding, out, *, materials=None):
         for b in nbt['blocks']:
             x,y,z = b['pos']
             volume[row['x']+x,y,row['z']+z] = palette[b['state']]
+    extra = vary_tiles(volume,codes) if vary_tiles else {}
     region = city['region_id']
     with gzip.GzipFile(str(out/f'{region}.faces.gz'),'wb',mtime=0) as buf:
         for batch in visible_runs(volume):
             buf.write(batch)
-    cols = int(np.ceil(np.sqrt(len(codes)+1)))
-    atlas = Image.new('RGB',(cols*16,cols*16))
+    cols = int(np.ceil(np.sqrt(len(codes)+len(extra)+1)))
+    atlas = Image.new('RGB',(cols*tile_size,cols*tile_size))
     for block,i in codes.items():
-        atlas.paste(texture(block,materials if materials is not None else res,vanilla),(i%cols*16,i//cols*16))
-    atlas.save(out/f'{region}.png')
-    atlas.resize((cols,cols),Image.Resampling.BOX).save(out/f'{region}-colors.png')
+        atlas.paste(texture(block,materials if materials is not None else res,vanilla,tile_size),(i%cols*tile_size,i//cols*tile_size))
+    for i,tile in extra.items():
+        atlas.paste(tile,(i%cols*tile_size,i//cols*tile_size))
+    save_atlas(atlas,out,region,cols,tile_size)
     sights = [{'name': '南门' if g['facing']=='south' else '北门','point':g['door'],'facing':g['facing']} for g in city.get('city_gates',[])]
     if city.get('market'):
         sights.append({'name':'街市','point':city['market'][0]['position']})
     return dict(name=city['display_name'],size=[w,h,d],cols=cols,sights=sights,
-                tiles=len(city['tiles']),bundle=binding['bundle_sha256'])
+                tiles=len(city['tiles']),bundle=binding['bundle_sha256'],**({'tileSize':tile_size} if tile_size>16 else {}))
 
 
 def main():

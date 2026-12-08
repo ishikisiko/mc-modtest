@@ -15,3 +15,11 @@ python3 tools/province_capitals/gate_study/build.py <两城改造前的正式设
 主机配置文件 `~/.config/yuanxian-town-preview.json` 保存四个绝对路径。`donors` 指向改造前的两城正式设施目录，`jar` 指向对照用源仙包，`vanilla` 指向原版客户端包，`public` 指向静态站的 `www/previews`。更换上游设施或对照包后，定时器也会重新生成。运行需要 Python 3.11 或以上、NumPy、Pillow 和 Git。服务文件中的工作目录与 Python 路径使用当前发布主机的位置。
 
 将同目录的 service 和 timer 安装到 `~/.config/systemd/user/` 后运行 `systemctl --user daemon-reload`、`systemctl --user enable --now yuanxian-town-preview.timer`。用 `journalctl --user -u yuanxian-town-preview.service` 查看运行记录。`/previews/towns/release.json` 记录当前发布使用的提交和输入摘要。
+
+## 城关材质
+
+东荒南门为双阙门，北门由高石塔与侧梯衔接山墙。灵岳以三跨石券承托通长廊屋。门址、门扇行程和通行尺度来自两城的机关配置。
+
+材质母图在 `art/gate-surfaces.png`。自动发布将其制成 64×64 的暖砂岩、青灰层岩、栗木与筒瓦，石基及两州的瓦色从对应母材派生。整城、门前近景和资源包使用同组像素。墙石的三种切面共享层高，网页按根城局部坐标选取，整城和裁切近景能对上。资源包由 Minecraft 按放置位置选择切面。
+
+[城关材质包](https://assets.ishiki333hhh.win/previews/towns/gate-surfaces.zip)面向装有源仙的 Minecraft 1.21.1。启用后，共用这八种方块的城墙和府邸也会显示新材质。资源包只携带外观资源，城门布局仍以当前网页改稿供评审。

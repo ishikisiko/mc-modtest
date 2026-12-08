@@ -4,6 +4,13 @@ let door;
 function aim(mode){
   const shot=gates[select.value][version], sign=shot.facing==='north'?-1:1;
   const [x,y,z]=shot.point;
+  if(mode==='masonry'){
+    // 镜头靠近门洞侧肩，仍可用鼠标和 WASD 环视墙面。
+    controls.target.set(x+sign*(shot.span/2+2),shot.door[1]+4,z+sign*9);
+    camera.position.copy(controls.target).add(new THREE.Vector3(sign*3,1,sign*7));
+    controls.update();
+    return;
+  }
   const offsets={front:[.3,.23,1],inside:[-.51,.48,-1],wide:[.85,.92,.74]};
   const [dx,dy,dz]=offsets[mode];
   const dist=(mode==='wide'?83:64)/Math.min(1,camera.aspect);
@@ -45,7 +52,7 @@ async function study(){
     for(const other of nav.children)other.setAttribute('aria-pressed',String(other===b));
     display(false).catch(failed);
   };
-  for(const id of ['front','inside','wide'])document.getElementById(id).onclick=()=>aim(id);
+  for(const id of ['front','inside','wide','masonry'])document.getElementById(id).onclick=()=>aim(id);
   await display(true);
 }
 study().catch(failed);

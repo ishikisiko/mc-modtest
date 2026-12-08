@@ -14,27 +14,31 @@ from zipfile import ZipFile, Path as ZipPath
 import numpy as np
 from PIL import Image, ImageEnhance
 from architecture import redesign
+from surface_pack import TILE_SIZE, make_pack, vary_masonry
 
 HERE=Path(__file__).resolve().parent
 TOOLS=HERE.parents[1]
 sys.path[:0]=[str(TOOLS.parent),str(TOOLS)]
 from buildgen.nbtread import read_gzipped_nbt
 from province_capitals.renovation import runtime, defences
-from province_capitals.web_review.export import visible_runs, texture, checked, export_city
+from province_capitals.web_review.export import visible_runs, texture, checked, export_city, save_atlas
 from province_capitals.game.compile_v10 import inspect_city
 from runtime_resources.read import DirectoryResources
 
 
 class StudyMaterials:
-    def __init__(self, release):
+    def __init__(self, release, surface_files):
         self.release=release
+        self.surface_files=surface_files
 
     def read(self, key):
+        if key in self.surface_files:
+            return self.surface_files[key]
         path=TOOLS.parent/'src/main/resources'/key
         return path.read_bytes() if path.is_file() else self.release.read(key)
 
 
-def crop(city,res,materials,van,gate,filename,out):
+def crop(city,res,materials,van,gate,filename,out,tile_size,variants):
     mechanism=next(g for g in city['city_gates'] if g['id']==gate[0])
     cx,grade,cz=mechanism['door']
     facing=mechanism['facing']
@@ -61,6 +65,7 @@ def crop(city,res,materials,van,gate,filename,out):
         for b in nbt['blocks']:
             dx,y,dz=b['pos']
             if x0<=x+dx<x1 and z0<=z+dz<z1:volume[x+dx-x0,y,z+dz-z0]=ids[b['state']]
+    extra=vary_masonry(volume,palette,variants,(x0,0,z0))
     # 以邻近实体方块估算投影，门廊与深檐下的阴影在两版使用同一算法。
     shade=np.zeros_like(volume,dtype=bool)
     solid=volume!=0
@@ -75,20 +80,20 @@ def crop(city,res,materials,van,gate,filename,out):
         if dz>0:shifted[:,:,-dz:]=False
         elif dz<0:shifted[:,:,:-dz]=False
         shade|=shifted
-    count=len(palette)
+    count=len(palette)+len(extra)
     volume[shade&solid]+=count
     with gzip.GzipFile(str(out/(filename+'.faces.gz')),'wb',mtime=0) as f:
         for data in visible_runs(volume):f.write(data)
     cols=int(np.ceil(np.sqrt(2*count+1)))
-    atlas=Image.new('RGB',(cols*16,cols*16))
-    for name,i in palette.items():
-        tile=texture(name,materials,van)
-        atlas.paste(tile,(i%cols*16,i//cols*16))
+    atlas=Image.new('RGB',(cols*tile_size,cols*tile_size))
+    tiles={i:texture(name,materials,van,tile_size) for name,i in palette.items()}
+    for i,tile in (tiles|extra).items():
+        atlas.paste(tile,(i%cols*tile_size,i//cols*tile_size))
         shadow=i+count
-        atlas.paste(ImageEnhance.Brightness(tile).enhance(.84),(shadow%cols*16,shadow//cols*16))
-    atlas.save(out/(filename+'.png'));atlas.resize((cols,cols),Image.Resampling.BOX).save(out/(filename+'-colors.png'))
+        atlas.paste(ImageEnhance.Brightness(tile).enhance(.84),(shadow%cols*tile_size,shadow//cols*tile_size))
+    save_atlas(atlas,out,filename,cols,tile_size)
     x,y,z=mechanism['door']
-    return dict(cols=cols,point=[cx-x0,grade+12,cz-z0],facing=facing,
+    return dict(cols=cols,tileSize=tile_size,point=[cx-x0,grade+12,cz-z0],facing=facing,
                 door=[x-x0+.5,y,z-z0+.5],span=mechanism['span'],height=mechanism['height'])
 
 
@@ -106,10 +111,13 @@ def main():
     with TemporaryDirectory() as temp, ZipFile(args.jar) as archive, ZipFile(args.vanilla) as van:
         tmp=Path(temp);(tmp/'gates').mkdir();(tmp/'gates/gates.json').write_text(json.dumps(models))
         release=DirectoryResources(ZipPath(archive));candidate=DirectoryResources(tmp/'candidate')
-        materials={'current':release,'study':StudyMaterials(release)}
+        files,study_variants=make_pack(args.out)
+        materials={'current':release,'study':StudyMaterials(release,files)}
+        variants={'current':{},'study':study_variants}
+        resolution={'current':16,'study':TILE_SIZE}
         for label,src in materials.items():
             for material,name in [('manor_town_forged_iron','iron'),('manor_town_chestnut_frame','plank')]:
-                texture('yuanxian:'+material,src,van).save(args.out/(label+'-'+name+'.png'))
+                texture('yuanxian:'+material,src,van,resolution[label]).save(args.out/(label+'-'+name+'.png'))
         frozen=json.loads(release.read('data/yuanxian/worldplan/frozen_v11.json'))['capitals']
         bindings={entry['region_id']:entry for entry in frozen['bundles']}
         for region in cfg:
@@ -122,14 +130,15 @@ def main():
             new_binding,_=inspect_city(tmp/'candidate',definition,frozen['life_places_limit'],accepted_versions={'v4'})
             cities[region]={}
             for label,source,ref in [('current',release,binding),('study',candidate,new_binding)]:
-                stats=export_city(source,van,ref,args.out/label,materials=materials[label])
+                stats=export_city(source,van,ref,args.out/label,materials=materials[label],tile_size=resolution[label],
+                                  vary_tiles=(lambda vol,codes:vary_masonry(vol,codes,variants[label],(0,0,0))))
                 stats['gates']=(before if label=='current' else after)['city_gates']
                 cities[region][label]=stats
             for record in cfg[region]['gates']:
                 gid=record[0];row={'name':gates[gid]['name']}
                 for label,source,city in [('current',release,before),('study',candidate,after)]:
                     if not any(g['id']==gid for g in city['city_gates']):continue
-                    row[label]=crop(city,source,materials[label],van,record,gid+'-'+label,args.out)
+                    row[label]=crop(city,source,materials[label],van,record,gid+'-'+label,args.out,resolution[label],variants[label])
                 meta['gates'][gid]=row
     (args.out/'cities.json').write_text(json.dumps(cities,ensure_ascii=False))
     (args.out/'study.json').write_text(json.dumps(meta,ensure_ascii=False))

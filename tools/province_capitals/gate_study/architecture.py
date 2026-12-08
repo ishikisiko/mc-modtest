@@ -56,22 +56,53 @@ class Masonry:
                         course(0,2 if y==9 else 1,z,z,ring)
         f(-outer,outer,top,top,-depth-1,depth+1,'stone')
 
-    def guard_window(self,x,depth):
-        """门房朝来路的木窗隐在石龛内，灯挂在窗楣的一端。"""
+    def watchtower(self,cx,cz,radius,depth,height):
+        """削角墩台下宽上收，正面与两山各有内窄外宽的瞭望口。"""
         f=self.fill
-        f(x-3,x+3,8,8,depth-1,depth,'wood')
-        for jamb in (x-2,x+2):
-            f(jamb,jamb,4,7,depth-1,depth-1,'wood')
-        f(x-2,x+2,3,3,depth-1,depth-1,'wood')
-        inner=x+(1 if x<0 else -1)
-        f(inner,inner,7,7,depth-1,depth-1,'wood')
-        f(inner,inner,6,6,depth-1,depth-1,'lamp')
+        for y in range(-8,height+1):
+            foot=int(y<=2)
+            r=radius+foot
+            d=depth+foot
+            material='accent' if y<=1 else 'stone'
+            for dz in range(-d,d+1):
+                cut=max(0,abs(dz)-d+2)
+                left,right=cx-r+cut,cx+r-cut
+                z=cz+dz
+                if height-7<=y<=height-3 and dz>=d-1:
+                    slit=1 if dz==d else 0
+                    f(left,cx-slit-1,y,y,z,z,material)
+                    f(cx+slit+1,right,y,y,z,z,material)
+                elif height-7<=y<=height-3 and dz==0:
+                    f(left+2,right-2,y,y,z,z,material)
+                else:
+                    f(left,right,y,y,z,z,material)
+        for dz in range(-depth-1,depth+2):
+            cut=max(0,abs(dz)-depth+1)
+            f(cx-radius-1+cut,cx+radius+1-cut,height+1,height+1,cz+dz,cz+dz,'stone')
 
-    def battered_pier(self,x0,x1,depth):
-        """高望楼下的墩脚逐层放坡，使承台接到关外地面。"""
-        for low,high,spread,projection in ((-3,1,2,4),(2,3,1,3),(4,6,0,2),(7,8,0,1)):
-            self.fill(x0-spread,x1+spread,low,high,depth,depth+projection,
-                      'accent' if high<=1 else 'stone')
+    def stair_wing(self,side,start,count,y,z,depth):
+        """沿墙的石阶朝门楼逐级升高，靠外的一边同材做矮护墙。"""
+        for i in range(count):
+            x=side*(start-i)
+            top=y+i
+            self.fill(x,x,-5,top,z,z+depth-1,'stone')
+            self.fill(x,x,top+1,top+1,z+depth-1,z+depth-1,'stone')
+
+    def bridge_pier(self,side):
+        """侧跨的拱洞从高台上起券，三个券洞共承一条完整的廊面。"""
+        f=self.fill
+        for y in range(-5,14):
+            gap=0 if y<4 or y>11 else {9:3,10:2,11:1}.get(y,4)
+            material='accent' if y<=1 else 'stone'
+            for x in range(8,23):
+                if gap and abs(x-15)<gap:continue
+                u=side*x
+                projection=2 if x>=20 or x<=10 else 0
+                f(u,u,y,y,-3-projection,3+projection,material)
+                if gap and abs(x-15)==gap:
+                    f(u,u,y,y,4,4,'cut')
+        a,b=sorted((side*8,side*22))
+        f(a,b,13,13,-6,6,'cut')
 
     def roof(self,cx,cz,y,width,depth,hip=3):
         """四面落水。前后坡延伸至翼角，山面的坡从侧檐一直收至正脊。"""
@@ -141,11 +172,6 @@ class Masonry:
             if height>=6:
                 f(x0,x1,y+2,y+2,cz+depth,cz+depth,'wood')
 
-    def parapet(self,a,b,y,z):
-        self.fill(a,b,y,y,z,z,'stone')
-        for x in range(a,b+1,4):
-            self.fill(x,min(x+1,b),y+1,y+1,z,z,'stone')
-
     def finish(self,y,z):
         self.fill(-2,2,y,y,z,z,'wood')
         self.gate['plaque']=[0,y,z]
@@ -155,34 +181,40 @@ class Masonry:
 def redesign(original):
     m=Masonry(original)
     if original['id']=='donghuang-south':
-        bay=(12,(3,)*6)
-        m.arch(18,4,4,11,(bay,bay))
-        for x in (-12,12):m.guard_window(x,4)
-        # 上檐统领谷口，下檐在前脸和两山各挑出两格。
-        m.hall(0,0,12,[-13,-8,-3,3,8,13],3,5,True)
-        m.roof(0,0,19,17,6,4)
-        m.hall(0,0,22,[-9,-4,4,9],2,5,True)
-        m.roof(0,0,29,13,5,3)
-        for a,b in ((-20,-15),(15,20)):m.parapet(a,b,10,3)
-        return m.finish(11,5)
+        # 两座削角门阙前出到路口，中间的正楼退在两阙之间。
+        bay=(8,(1,)*4)
+        m.arch(10,4,2,12,(bay,bay))
+        for x in (-15,15):
+            m.watchtower(x,0,5,4,16)
+            m.hall(x,0,18,[-4,0,4],3,4)
+            m.roof(x,0,24,7,5,3)
+        m.hall(0,-2,13,[-9,-4,4,9],3,4,True)
+        m.roof(0,-2,19,12,6,4)
+        return m.finish(11,3)
     if original['id']=='donghuang-north':
-        m.arch(14,3,3,10,((8,(1,)*5),(9,(2,2,2,2,1))))
-        m.battered_pier(-14,-11,3)
-        # 高楼压在靠崖的左墩，路上方的低廊通到另一侧巡墙口。
-        m.hall(-9,-1,11,[-4,0,4],3,7,True)
-        m.roof(-9,-1,20,7,5,3)
-        m.hall(4,0,11,[-6,-2,2,6],2,3)
-        m.roof(4,0,16,8,3,2)
-        m.parapet(11,17,9,3)
+        # 高墩上的望楼独占靠崖一翼，另一翼为可辨认的露天登墙梯。
+        m.arch(9,3,3,10,((7,(1,)*4),(7,(1,)*4)))
+        m.watchtower(-13,1,5,5,19)
+        m.hall(-13,1,21,[-4,0,4],3,5,True)
+        m.roof(-13,1,28,7,5,3)
+        m.hall(0,-1,11,[-6,0,6],2,4)
+        m.roof(0,-1,17,8,4,3)
+        # 梯脚落在城内岸线上。楼梯沿墙折回平台，前端止于石驳岸。
+        for i in range(15):
+            z=-18+i
+            m.fill(8,11,-7,i-4,z,z,'stone')
+            m.fill(11,11,i-3,i-3,z,z,'stone')
+        m.fill(7,11,-6,10,-3,2,'stone')
+        m.fill(12,13,-6,6,-2,2,'accent')
         return m.finish(10,4)
     if original['id']=='lingyue':
-        bay=(12,(3,3,3,3,2,1))
-        m.arch(18,4,4,10,(bay,bay),ring='cut')
-        # 中跨抬高一层；两侧连廊顺着门台落低。
-        for x in (-13,13):
-            m.hall(x,-1,11,[-4,0,4],2,4)
-            m.roof(x,-1,17,6,3,2)
-        m.hall(0,-1,11,[-7,-3,3,7],3,8)
-        m.roof(0,-1,21,10,5,3)
-        return m.finish(10,5)
+        # 两侧的高位券洞与中央通行门洞连成桥台，上覆一条贯通的长廊。
+        bay=(7,(1,)*4)
+        m.arch(9,4,4,13,(bay,bay),ring='cut')
+        for side in (-1,1):
+            m.bridge_pier(side)
+            m.stair_wing(side,28,7,0,1,4)
+        m.hall(0,0,14,[-21,-15,-9,-4,4,9,15,21],3,5)
+        m.roof(0,0,21,24,6,4)
+        return m.finish(11,5)
     raise ValueError(original['id'])
