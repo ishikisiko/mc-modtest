@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.196.2
+
+- 筑基辟谷后取消脱战自动回血。吐纳打坐每秒恢复 1.5% 最大生命，凝露羊肉汤将调息回血速度提高 20%。
+- 睡床跳过黑夜时恢复生命。客栈疗养一次补满生命和灵力，仍需支付 5 枚下品灵石。
+
 ## 0.196.1
 
 - 东荒南北关和灵岳南关改用深栗漆木门板和乌铁包板，门楼保留本州石料、瓦和旗布。深栗漆木、乌铁包板和青石墙基可制作。

@@ -8,6 +8,7 @@ import com.example.yuanxian.cultivation.tribulation.SpiritTrial;
 import com.example.yuanxian.cultivation.network.CultivationSnapshotPayload;
 import com.example.yuanxian.cultivation.qi.SpiritualPowerRuntime;
 import com.example.yuanxian.cultivation.time.CultivationTimeRuntime;
+import com.example.yuanxian.kitchen.KitchenRuntime;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import com.example.yuanxian.stats.runtime.RealmHealthPolicy;
 import net.minecraft.server.level.ServerPlayer;
@@ -144,6 +145,7 @@ public final class CultivationEvents {
         event.getServer().getPlayerList().getPlayers().forEach(player -> {
             NascentTrial.tick(player);
             SpiritTrial.tick(player);
+            KitchenRuntime.meditationRecovery(player);
         });
         SpiritualPowerRuntime.tick(event.getServer());
     }

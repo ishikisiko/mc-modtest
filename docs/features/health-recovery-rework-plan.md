@@ -1,10 +1,10 @@
 # 筑基后取消自动回血与全境界恢复途径调整方案
 
-2026-12-09 设计方案，尚未实现。本文记录筑基进入辟谷后取消脱战自动缓回，并将打坐调息、睡床过夜、客栈疗养与丹药整理为全境界恢复途径的规则、数值与实现入口。
+2026-12-09 设计，0.196.2 实施。本文记录筑基进入辟谷后取消脱战自动缓回，以及打坐调息、睡床过夜、客栈疗养与丹药的规则、数值与实现入口。
 
 ---
 
-## 一、现状核对
+## 一、调整前的机制
 
 1. **辟谷与饱食度回血**：
    - [KitchenFoodDataMixin.java](../../src/main/java/com/example/yuanxian/mixin/KitchenFoodDataMixin.java) 在玩家处于筑基及以上（`KitchenRuntime.fasting(server)`）时取消 `FoodData.tick`，锁定饱食度为 20 并清空饱和度与疲劳度。
@@ -40,7 +40,7 @@
 ### 3.1 取消辟谷自动缓回并改为全境界打坐调息回血
 
 1. **普通打坐判定**：
-   - 与 [SpiritualPowerRuntime.java](../../src/main/java/com/example/yuanxian/cultivation/qi/SpiritualPowerRuntime.java) 保持一致：读取 `MeditationManager.status(player)`，仅当 `status.state().meditating() && status.study().isEmpty() && status.practice().isEmpty()` 为真时判定为普通打坐调息。
+   - [CultivationEvents.java](../../src/main/java/com/example/yuanxian/cultivation/CultivationEvents.java) 在处理当 tick 的打坐中断和试炼后调用回血入口。判定与 [SpiritualPowerRuntime.java](../../src/main/java/com/example/yuanxian/cultivation/qi/SpiritualPowerRuntime.java) 一致，普通打坐和灵石吐纳均须满足 `status.state().meditating() && status.study().isEmpty() && status.practice().isEmpty()`。
    - 准备期（`PREPARATION_TICKS`）、研读秘籍、修习/升炼招式、大境界试炼及冲关突破均不触发此回血。
 2. **结算方式与数据来源**：
    - 复用 [kitchen/rules.json](../../src/main/resources/data/yuanxian/kitchen/rules.json) 中的 `recovery_interval_ticks`（保持 `20`）与 `recovery_fraction`（从 `0.0033333333333333335` 调整为 `0.015`，位于 [KitchenRules.java](../../src/main/java/com/example/yuanxian/kitchen/KitchenRules.java) 既有的 `[0.00001, 0.1]` 合法区间内）。
@@ -57,7 +57,7 @@
    - 监听 NeoForge `SleepFinishedTimeEvent`（在 `ServerLevel` 确认玩家睡满整夜并推进至天亮前触发一次）。
    - 该事件不会在玩家提前按 Esc 起床、受到攻击惊醒或床铺被拆时触发，能够直接防止反复点床刷血。
 2. **结算范围与行为**：
-   - 遍历 `ServerLevel.players()`，仅对事件触发瞬间满足 `player.isSleeping() && player.isAlive() && !player.isSpectator() && player.isHurt()` 的玩家调用 `HealingRuntime.heal(player, player.getMaxHealth(), SLEEP_HEAL)`（来源 ID 例如 `yuanxian:kitchen/sleep_recovery`）。
+   - 确认事件将推进日光时间，然后遍历当前维度玩家。对仍躺在有效床上、存活、非旁观且生命未满的玩家调用 `HealingRuntime.heal(player, player.getMaxHealth(), SLEEP_HEAL)`（来源 `yuanxian:kitchen/sleep_recovery`）。
    - 全境界（含凡人、炼气及筑基以上）统一生效。
    - 只恢复生命，不改动现有睡觉跳过黑夜与共享日历分离的规则。
 
@@ -67,7 +67,7 @@
    - 将 [commerce_rules.json](../../src/main/resources/data/yuanxian/world_sim/commerce_rules.json) 中的 `rest_health_fraction` 从 `0.25` 改为 `1.0`，`rest_qi_fraction` 从 `0.25` 改为 `1.0`。
    - [CommerceRules.java](../../src/main/java/com/example/yuanxian/sim/commerce/CommerceRules.java) 已将两项比例上限校验为 `[0, 1]`，直接支持 `1.0`。
 2. **服务端恢复入口**：
-   - [NpcCommerce.java](../../src/main/java/com/example/yuanxian/sim/runtime/commerce/NpcCommerce.java) 中的 `restore` 方法计算 `player.getMaxHealth() * rules.restHealthFraction()` 恢复生命（建议统一改为通过 `HealingRuntime.heal` 并带独立来源 ID 结算），并通过 `CultivationService.recoverSpiritualPower` 补满灵力（`SpiritualPower.recover` 内部已按灵力上限截断）。
+   - [NpcCommerce.java](../../src/main/java/com/example/yuanxian/sim/runtime/commerce/NpcCommerce.java) 中的 `restore` 方法通过 `HealingRuntime.heal` 结算生命恢复（来源 `yuanxian:commerce/inn_rest`），并通过 `CultivationService.recoverSpiritualPower` 补满已有的灵力。睡床与疗养按最大生命提交治疗量，实际回血受治疗修饰和生命上限约束。
    - 现有营业、空客床、距离视线、近期未受击、未燃烧、价格 5 下品灵石与 2400 tick 冷却保持不变（实现背景见 [KB58](../ai-kb/58_yunshan_living_city.md)）。
 
 ### 3.4 全境界丹药恢复边界
@@ -80,9 +80,9 @@
 
 ---
 
-## 四、后续实施涉及文件与最小检查
+## 四、实施文件与检查项
 
-### 4.1 预计改动文件
+### 4.1 改动文件
 
 - `src/main/java/com/example/yuanxian/kitchen/KitchenRuntime.java`：移除辟谷脱战自动缓回；新增全境界普通打坐调息回血与 `SleepFinishedTimeEvent` 睡床过夜回满逻辑。
 - `src/main/resources/data/yuanxian/kitchen/rules.json`：将 `recovery_fraction` 更新为打坐调息每秒回血比例（`0.015`）。

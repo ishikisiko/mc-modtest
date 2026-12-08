@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.runtime.commerce;
 
+import com.example.yuanxian.combat.foundation.HealingRuntime;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.entity.npc.NpcCombatRuntime;
@@ -12,11 +13,14 @@ import com.example.yuanxian.sim.runtime.avatar.WorldSimAvatars;
 import com.example.yuanxian.sim.runtime.life.NpcLifeSites;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 
 /** Real-body authorization, independent of the client opening a screen or knowing a person ID. */
 public final class NpcCommerce {
+    private static final ResourceLocation INN_REST_HEAL = ResourceLocation.fromNamespaceAndPath("yuanxian", "commerce/inn_rest");
+
     private NpcCommerce() { }
     public static boolean open(ServerPlayer player,NpcEntity npc) {
         if(player.isShiftKeyDown())return false; // Preserve the existing conversation/sect interface.
@@ -91,7 +95,7 @@ public final class NpcCommerce {
     }
     public static void restore(ServerPlayer player,WorldSim sim) {
         var rules=sim.commerceRules();
-        player.heal((float)(player.getMaxHealth()*rules.restHealthFraction()));
+        HealingRuntime.heal(player, (float) (player.getMaxHealth() * rules.restHealthFraction()), INN_REST_HEAL);
         if(CultivationService.getProfile(player).awakened())
             CultivationService.recoverSpiritualPower(player,(long)(CultivationService.spiritualPowerCap(player)*rules.restQiFraction()));
     }

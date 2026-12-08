@@ -5,7 +5,7 @@
   "charcoal_batches": 8,
   "combat_delay_ticks": 240,
   "recovery_interval_ticks": 20,
-  "recovery_fraction": 0.0033333333333333335,
+  "recovery_fraction": 0.015,
   "food_use_seconds": 1.6,
   "vanilla_reference_health": 20,
   "ginger": {

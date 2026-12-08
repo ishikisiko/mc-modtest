@@ -32,7 +32,7 @@ TOOLTIPS = {
     "salmon_soup": "水下空气消耗 −%s%%，持续 %s 分钟",
     "cod_cakes": "鱼咬钩前的等待时间 −%s%%，持续 %s 分钟",
     "honey_pork": "受到的近战命中伤害 −%s%%，持续 %s 分钟",
-    "dew_lamb": "脱战自然回血速度 +%s%%，持续 %s 分钟",
+    "dew_lamb": "脱战自然回血和打坐调息的回血速度 +%s%%，持续 %s 分钟",
     "spirit_mushrooms": "打坐时自然回灵速度 +%s%%，持续 %s 分钟",
     "honey_apples": "御剑普通巡航耗灵 −%s%%，持续 %s 分钟",
 }

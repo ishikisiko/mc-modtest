@@ -4,11 +4,13 @@ import com.example.yuanxian.combat.foundation.HealingRuntime;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.meditation.MeditationManager;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -17,21 +19,23 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class KitchenRuntime {
     private static final ResourceLocation GROUND_SPEED = KitchenRules.id("kitchen/ground_speed");
-    private static final ResourceLocation FASTING_HEAL = KitchenRules.id("kitchen/fasting_recovery");
+    private static final ResourceLocation MEDITATION_HEAL = KitchenRules.id("kitchen/meditation_recovery");
+    private static final ResourceLocation SLEEP_HEAL = KitchenRules.id("kitchen/sleep_recovery");
     private static final ResourceLocation QI_REFINING = KitchenRules.id("qi_refining");
     private static final TagKey<Block> MINING = TagKey.create(Registries.BLOCK, KitchenRules.id("kitchen_mining"));
     private static final Map<ServerPlayer, Long> LAST_COMBAT = new WeakHashMap<>();
@@ -42,6 +46,7 @@ public final class KitchenRuntime {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(KitchenRuntime::tick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, KitchenRuntime::sleepFinished);
         NeoForge.EVENT_BUS.addListener(KitchenRuntime::attacked);
         NeoForge.EVENT_BUS.addListener(KitchenRuntime::damaged);
         NeoForge.EVENT_BUS.addListener(KitchenRuntime::melee);
@@ -114,12 +119,29 @@ public final class KitchenRuntime {
         boolean walking = player.onGround() && !player.isPassenger() && !player.isShiftKeyDown()
                 && !player.isSwimming() && !player.isFallFlying() && !player.getAbilities().flying;
         groundSpeed(player, safe && walking ? percent(player, "kitchen_beef_noodles") : 0);
+    }
+
+    public static void meditationRecovery(ServerPlayer player) {
         var rules = KitchenRules.get();
-        if (!safe || !player.isHurt() || player.tickCount % rules.recoveryInterval != 0
-                || !player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION) || !fasting(player)) return;
+        if (player.tickCount % rules.recoveryInterval != 0
+                || !player.isAlive() || player.isSpectator() || !player.isHurt()) return;
+        var status = MeditationManager.status(player);
+        if (!status.state().meditating() || status.study().isPresent() || status.practice().isPresent()) return;
         float amount = player.getMaxHealth() * rules.recoveryFraction;
         amount *= 1 + percent(player, "kitchen_dew_lamb") / 100.0F;
-        HealingRuntime.heal(player, amount, FASTING_HEAL);
+        HealingRuntime.heal(player, amount, MEDITATION_HEAL);
+    }
+
+    private static void sleepFinished(SleepFinishedTimeEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || event.getNewTime() <= level.getDayTime()) return;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSleeping() || !player.isAlive() || player.isSpectator() || !player.isHurt()) continue;
+            // The level can skip the night before this player's tick notices a broken bed.
+            var bed = player.getSleepingPos().orElse(null);
+            if (bed != null && level.getBlockState(bed).isBed(level, bed, player)) {
+                HealingRuntime.heal(player, player.getMaxHealth(), SLEEP_HEAL);
+            }
+        }
     }
 
     private static void groundSpeed(ServerPlayer player, int percent) {

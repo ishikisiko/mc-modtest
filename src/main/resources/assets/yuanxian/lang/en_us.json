@@ -2765,7 +2765,7 @@
   "tooltip.yuanxian.kitchen_honey_pork": "受到的近战命中伤害 −%s%%，持续 %s 分钟",
   "item.yuanxian.kitchen_dew_lamb": "凝露羊肉汤",
   "effect.yuanxian.kitchen_dew_lamb": "凝露羊肉汤",
-  "tooltip.yuanxian.kitchen_dew_lamb": "脱战自然回血速度 +%s%%，持续 %s 分钟",
+  "tooltip.yuanxian.kitchen_dew_lamb": "脱战自然回血和打坐调息的回血速度 +%s%%，持续 %s 分钟",
   "item.yuanxian.kitchen_spirit_mushrooms": "聚灵叶菌菇汤",
   "effect.yuanxian.kitchen_spirit_mushrooms": "聚灵叶菌菇汤",
   "tooltip.yuanxian.kitchen_spirit_mushrooms": "打坐时自然回灵速度 +%s%%，持续 %s 分钟",
