@@ -186,7 +186,7 @@ above and link the relevant contract. Update only affected documentation.
 
 妖兽材料与回收：[三类材料、境界与稀有度、统一掉落配置及铁匠持续收购](../features/beast-materials.md)。
 
-[州城改造设计归档](../design/provincial-renovation/2026-12-08/README.md)保存七城总图和八州多方块地标。东荒、灵岳的整城与闭合城防已接入 0.196.0 的新世界生成。
+[州城改造设计归档](../design/provincial-renovation/2026-12-08/README.md)保存七城总图和八州多方块地标。东荒、灵岳的整城与闭合城防已接入新世界生成。[城门与城主府的营造方块](../design/provincial-renovation/2026-12-08/building-materials.md)记录共用材料、州别用料和配方。
 
 千机阁屋顶与城镇地面：[现行建筑和屋面修复](../features/qianji-halls.md)、[七城完整围院与已生成的结构切片](../features/qianji-walled-wards.md)、[早期入城与地面分区草案](../features/qianji-city-layout-study.md)、[七城玩家宅田区域规划](../features/player-land-plan.md)。
 
