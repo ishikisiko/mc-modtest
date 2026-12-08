@@ -1,0 +1,111 @@
+'use strict';
+const canvas = document.querySelector('canvas'), statusText = document.querySelector('#status');
+const select = document.querySelector('select'), nav = document.querySelector('nav');
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .15, 4500);
+let renderer, controls, model, manifest, revision = 0;
+const vertex = `
+attribute vec3 rowData, runData;
+varying vec2 tileUV;
+varying float tileID, shade;
+void main(){
+  float face=rowData.x, plane=rowData.y, row=rowData.z, start=runData.x, len=runData.y;
+  float a=row+position.x, b=start+position.y*len;
+  vec3 p;
+  if(face<2.){p=vec3(plane,a,b);tileUV=vec2(b,a);}
+  else if(face<4.){p=vec3(a,plane,b);tileUV=vec2(a,-b);}
+  else{p=vec3(a,b,plane);tileUV=vec2(a,b);}
+  shade=face<1.?0.77:face<2.?0.87:face<3.?0.58:face<4.?1.03:face<5.?0.79:0.93;
+  tileID=runData.z;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+}`;
+const fragment = `
+uniform sampler2D atlas, colors;
+uniform float cols;
+varying vec2 tileUV;
+varying float tileID, shade;
+void main(){
+  vec2 origin=vec2(mod(tileID,cols),floor(tileID/cols));
+  vec2 pixel=clamp(vec2(fract(tileUV.x),1.-fract(tileUV.y)),.032,.968);
+  vec3 rgb=texture2D(atlas,(origin+pixel)/cols).rgb;
+  float footprint=max(length(dFdx(tileUV)),length(dFdy(tileUV)));
+  vec3 average=texture2D(colors,(origin+.5)/cols).rgb;
+  gl_FragColor=vec4(mix(rgb,average,smoothstep(.06,.65,footprint))*shade,1.);
+}`;
+
+function resize() {
+  renderer.setSize(innerWidth,innerHeight,false);
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.render(scene,camera);
+}
+function viewpoint(city, site) {
+  const [w,h,d]=city.size;
+  const point=site?site.point:[w/2,h*.25,d/2];
+  controls.target.fromArray(point);
+  const distance=site?47:Math.max(w,d)/Math.min(1,camera.aspect);
+  const direction=site?(site.facing==='north'?[-.32,.39,-1]:[.32,.39,1]):[.64,.96,1.14];
+  camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(...direction),distance);
+  controls.update();
+}
+async function get(path) {
+  const response=await fetch(path);
+  if(!response.ok) throw Error(path+' '+response.status);
+  return response;
+}
+async function loadCity() {
+  const active=++revision, region=select.value, city=manifest.cities[region];
+  location.hash=region;
+  statusText.textContent='正在载入方块…';
+  const [data,atlas,colors]=await Promise.all([
+    get(region+'.faces.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
+    new THREE.TextureLoader().loadAsync(region+'.png'),
+    new THREE.TextureLoader().loadAsync(region+'-colors.png')
+  ]);
+  if(active!==revision){atlas.dispose();colors.dispose();return;}
+  colors.flipY=false;colors.minFilter=THREE.NearestFilter;colors.magFilter=THREE.NearestFilter;
+  atlas.flipY=false;
+  atlas.minFilter=THREE.LinearFilter;
+  atlas.magFilter=THREE.NearestFilter;
+  atlas.generateMipmaps=false;
+  const rows=new Uint16Array(data);
+  const buffer=new THREE.InstancedInterleavedBuffer(rows,6,1);
+  const geometry=new THREE.InstancedBufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,1,0,0,1,1,0,0,1,0],3));
+  geometry.setIndex([0,1,2,0,2,3]);
+  geometry.setAttribute('rowData',new THREE.InterleavedBufferAttribute(buffer,3,0));
+  geometry.setAttribute('runData',new THREE.InterleavedBufferAttribute(buffer,3,3));
+  geometry.instanceCount=rows.length/6;
+  const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,extensions:{derivatives:true},
+    uniforms:{atlas:{value:atlas},colors:{value:colors},cols:{value:city.cols}}});
+  if(model){scene.remove(model);model.geometry.dispose();model.material.uniforms.atlas.value.dispose();model.material.uniforms.colors.value.dispose();model.material.dispose();}
+  model=new THREE.Mesh(geometry,material);
+  model.frustumCulled=false;scene.add(model);
+  document.title=city.name+' · 游戏生成预览';
+  document.querySelector('#info').textContent=city.size[0]+' × '+city.size[2]+' 格 · '+city.tiles+' 个建筑切片 · '+manifest.jar.replace(/^yuanxian-|\.jar$/g,'');
+  nav.replaceChildren();
+  [null,...city.sights].forEach(site=>{
+    const button=document.createElement('button');
+    button.textContent=site?site.name:'整城';
+    button.setAttribute('aria-pressed',String(!site));
+    button.onclick=()=>{for(const b of nav.children)b.setAttribute('aria-pressed',String(b===button));viewpoint(city,site);};
+    nav.append(button);
+  });
+  viewpoint(city,null);renderer.render(scene,camera);statusText.textContent='';
+}
+function failed(e){statusText.textContent='预览加载失败：'+e.message;}
+async function start() {
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  scene.background=new THREE.Color(0xcbd8d4);
+  controls=new THREE.OrbitControls(camera,canvas);
+  controls.maxPolarAngle=Math.PI*.49;controls.minDistance=2;controls.maxDistance=2800;
+  controls.addEventListener('change',()=>renderer.render(scene,camera));
+  addEventListener('resize',resize);resize();
+  manifest=await (await get('manifest.json')).json();
+  for(const [key,c] of Object.entries(manifest.cities))select.add(new Option(c.name,key));
+  const initial=location.hash.slice(1);
+  if(Object.hasOwn(manifest.cities,initial))select.value=initial;
+  select.onchange=()=>loadCity().catch(failed);
+  await loadCity();
+}
+start().catch(failed);
