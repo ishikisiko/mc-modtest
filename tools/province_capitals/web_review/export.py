@@ -98,7 +98,7 @@ def texture(block, resources, vanilla):
     return Image.new('RGB',(16,16),ink(block,True))
 
 
-def export_city(res, vanilla, binding, out):
+def export_city(res, vanilla, binding, out, *, materials=None):
     path = 'data/' + binding['resource'].replace(':','/',1)
     city = json.loads(res.read(path))
     if digest(canonical(identity(city))) != binding['manifest_sha256']:
@@ -130,7 +130,7 @@ def export_city(res, vanilla, binding, out):
     cols = int(np.ceil(np.sqrt(len(codes)+1)))
     atlas = Image.new('RGB',(cols*16,cols*16))
     for block,i in codes.items():
-        atlas.paste(texture(block,res,vanilla),(i%cols*16,i//cols*16))
+        atlas.paste(texture(block,materials if materials is not None else res,vanilla),(i%cols*16,i//cols*16))
     atlas.save(out/f'{region}.png')
     atlas.resize((cols,cols),Image.Resampling.BOX).save(out/f'{region}-colors.png')
     sights = [{'name': '南门' if g['facing']=='south' else '北门','point':g['door'],'facing':g['facing']} for g in city.get('city_gates',[])]

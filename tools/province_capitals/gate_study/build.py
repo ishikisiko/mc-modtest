@@ -20,7 +20,8 @@ TOOLS=HERE.parents[1]
 sys.path[:0]=[str(TOOLS.parent),str(TOOLS)]
 from buildgen.nbtread import read_gzipped_nbt
 from province_capitals.renovation import runtime, defences
-from province_capitals.web_review.export import visible_runs, texture, checked
+from province_capitals.web_review.export import visible_runs, texture, checked, export_city
+from province_capitals.game.compile_v10 import inspect_city
 from runtime_resources.read import DirectoryResources
 
 
@@ -92,11 +93,15 @@ def main():
     cfg=json.loads(runtime.SOURCE.read_text())
     models=[redesign(gates[row[0]]) for region in cfg.values() for row in region['gates']]
     meta={'jar':args.jar.name,'sha256':hashlib.sha256(args.jar.read_bytes()).hexdigest(),'gates':{}}
+    cities={}
+    for version in ('study','current'):(args.out/version).mkdir(exist_ok=True)
     with TemporaryDirectory() as temp, ZipFile(args.jar) as archive, ZipFile(args.vanilla) as van:
         tmp=Path(temp);(tmp/'gates').mkdir();(tmp/'gates/gates.json').write_text(json.dumps(models))
         release=DirectoryResources(ZipPath(archive));candidate=DirectoryResources(tmp/'candidate')
         for material,name in [('manor_town_forged_iron','iron'),('manor_town_chestnut_frame','plank')]:
             texture('yuanxian:'+material,release,van).save(args.out/(name+'.png'))
+        frozen=json.loads(release.read('data/yuanxian/worldplan/frozen_v11.json'))['capitals']
+        bindings={entry['region_id']:entry for entry in frozen['bundles']}
         for region in cfg:
             with patch.object(defences,'DESIGN',tmp):
                 runtime.export(args.donors,region,tmp/'candidate')
@@ -104,15 +109,26 @@ def main():
             before=json.loads(release.read(path));after=json.loads(candidate.read(path))
             for key in ('city_gates','terrain','town_wall','entries','market','life'):
                 if before[key]!=after[key]:raise ValueError((region,key))
+            binding=bindings[region]
+            definition=dict(city_id=after['city_id'],region_id=region,resource_version='v4')
+            new_binding,_=inspect_city(tmp/'candidate',definition,frozen['life_places_limit'],accepted_versions={'v4'})
+            if new_binding['bundle_sha256']==binding['bundle_sha256']:
+                raise ValueError(f'{region} 城门改稿未进入整城数据')
+            cities[region]={}
+            for label,source,ref in [('current',release,binding),('study',candidate,new_binding)]:
+                stats=export_city(source,van,ref,args.out/label,materials=release)
+                stats['gates']=after['city_gates']
+                cities[region][label]=stats
             for record in cfg[region]['gates']:
                 gid=record[0];row={'name':gates[gid]['name']}
                 for label,source,city in [('current',release,before),('study',candidate,after)]:
                     row[label]=crop(city,source,release,van,record,region,gid+'-'+label,args.out)
                 meta['gates'][gid]=row
+    (args.out/'cities.json').write_text(json.dumps(cities,ensure_ascii=False))
     (args.out/'study.json').write_text(json.dumps(meta,ensure_ascii=False))
     (args.out/'gate-designs.json').write_text(json.dumps(models,ensure_ascii=False))
     for name in ('three.min.js','OrbitControls.js'):shutil.copyfile(TOOLS/'web'/name,args.out/name)
-    for name in ('index.html','study.js'):shutil.copyfile(HERE/name,args.out/name)
+    for name in ('index.html','study.js','doors.js','whole.html','whole.js'):shutil.copyfile(HERE/name,args.out/name)
     shutil.copyfile(HERE.parent/'web_review/viewer.js',args.out/'viewer.js')
 
 if __name__=='__main__':main()

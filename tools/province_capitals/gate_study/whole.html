@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>州城生成预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:#f8f5eb;background:#cad6d0}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}header,footer{position:fixed;left:18px;background:#233632f2;border:1px solid #58736a;border-radius:8px;padding:12px 16px;max-width:calc(100% - 36px)}header{top:16px}footer{bottom:16px;font-size:.8rem;color:#e5ebe5}h1{font-family:serif;font-size:1.35rem;margin:4px 0 10px}select,button{background:#354c45;color:inherit;border:1px solid #758a7c;padding:6px 9px;border-radius:4px;font:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#d9c69c;color:#23352e}nav{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}small{display:block;margin-top:8px;color:#d3ded7}#status{position:fixed;right:18px;bottom:18px;background:#253c34;padding:7px 12px}details{font-size:.8rem;margin-top:6px;max-width:230px}summary{cursor:pointer}#status:empty{display:none}
+</style>
+<canvas data-study tabindex="0" aria-describedby="movement-help" aria-label="东荒与灵岳整城三维预览"></canvas><header>
+<select aria-label="选择城镇"></select>
+<select id="version" aria-label="选择城门版本"><option value="study">城门改稿</option><option value="current">游戏现版 · 0.196.1</option></select>
+<nav aria-label="选择视角"></nav><button id="shut" hidden>关门</button>
+<small id="info"></small></header>
+<footer id="movement-help">拖动旋转，滚轮缩放。点击画面后可用 WASD 移动。</footer><span id="status" role="status">正在读取整城数据…</span>
+<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="viewer.js"></script><script src="doors.js"></script><script src="whole.js"></script></html>
