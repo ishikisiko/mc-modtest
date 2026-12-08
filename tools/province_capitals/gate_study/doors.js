@@ -31,9 +31,15 @@ function createDoor(shot,study){
     }
     box('iron',-side*(half/2-.12),0,0,study?.14:.22,h,.68);
     if(study){
-      // 中缝两半合成一枚八角门钉盘，分扇后随各自门叶收入石槽。
-      for(const [dy,width] of [[0,.33],[.21,.55],[.53,.33]])
-        box('iron',-side*(half/2-width/2),3.9+dy,0,width,.24,.78);
+      const stile=-side*(half/2-.22);
+      box('plank',stile,0,0,.44,h,.60);
+      // 吊环向门板前方凸出，底部留空，可看见后面的木纹。
+      const handleX=-side*(half/2-.68);
+      box('iron',handleX,3.88,.32,.35,.42,.15);
+      box('iron',handleX,3.90,.43,.15,.15,.24);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.052,4,8),doorMaterials['study-iron']);
+      ring.position.set(handleX,3.71,.51);
+      leaf.add(ring);
     }
   }
   scene.add(leaves);
