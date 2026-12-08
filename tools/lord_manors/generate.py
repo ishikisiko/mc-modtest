@@ -46,7 +46,7 @@ class Writer:
     def json(self,path,value):self.put(path,encoded(value))
     def finish(self):
         owned=[]
-        for base in (ASSET/'textures/block/lord_manors',DATA/'structure/lord_manors',DATA/'lord_manors'):
+        for base in (ASSET/'textures/block/lord_manors',DATA/'structure/lord_manors',DATA/'lord_manors',DATA/'recipe/manor_materials'):
             owned.extend(p for p in (ROOT/base).rglob('*') if p.is_file())
         for base in (ASSET/'models/block',ASSET/'models/item',ASSET/'blockstates',DATA/'loot_table/blocks'):
             for path in (ROOT/base).glob('manor_*'):
@@ -312,7 +312,11 @@ def main():
     marker={'id':'manor_survey_stone','role':'stone_dark','color':'5a6266','name':'府邸样板界石','collides':True,'opaque':True,'sound':'stone'}
     base_resources(writer,marker,cfg,names);materials.append(marker)
     for m in town_materials.load():
+        recipe=m.pop('recipe',None)
         base_resources(writer,m,cfg,names);materials.append(m)
+        if recipe:
+            writer.json(DATA/f"recipe/manor_materials/{m['id']}.json",
+                        {**recipe,'group':'yuanxian_manor_materials','result':{'id':'yuanxian:'+m['id'],'count':1}})
     catalog={'schema':1,'strength':cfg['strength'],'explosion_resistance':cfg['explosion_resistance'],'gallery':cfg['gallery'],
              'materials':materials,'banks':banks,'manors':manors}
     writer.json(DATA/'lord_manors/catalog.json',catalog)

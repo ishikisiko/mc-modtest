@@ -43,7 +43,7 @@ public final class ManorContent {
             .build());
     private static BlockBehaviour.Properties baseProperties(){var c=ManorCatalog.get();return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(c.strength,c.resistance).sound(SoundType.STONE);}
     private static BlockBehaviour.Properties materialProperties(ManorCatalog.Material m) {
-        var p=baseProperties().sound(switch(m.sound()){case "wood"->SoundType.WOOD;case "glass"->SoundType.GLASS;case "grass"->SoundType.GRASS;case "sand"->SoundType.SAND;case "gravel"->SoundType.GRAVEL;default->SoundType.STONE;});
+        var p=baseProperties().sound(switch(m.sound()){case "metal"->SoundType.METAL;case "wood"->SoundType.WOOD;case "glass"->SoundType.GLASS;case "grass"->SoundType.GRASS;case "sand"->SoundType.SAND;case "gravel"->SoundType.GRAVEL;default->SoundType.STONE;});
         if(!m.opaque())p.noOcclusion();if(!m.collides())p.noCollission();return p;
     }
     public static void register(IEventBus bus){BLOCKS.register(bus);ITEMS.register(bus);TABS.register(bus);}

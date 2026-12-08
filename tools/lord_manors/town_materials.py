@@ -57,6 +57,11 @@ def texture(material,size):
                 if y%tile<joint:shade-=rules['mortar_shade']
             elif kind=='plaster':
                 shade=noise*.45+math.sin(x*.13+y*.1)*rules['plaster_mottle']
+            elif kind=='hammered_iron':
+                span=rules['iron_hammer_span']
+                stagger=(y//span%2)*(span//2)
+                facet=((x+stagger)//span*5+y//span*3)%7-3
+                shade=noise*.55+facet*rules['iron_hammer_shade']/3
             elif kind=='wood':
                 shade+=rules['wood_grain']*math.sin(x*.38+math.sin(y*.14))
                 if x%rules['wood_board_span']==0:shade-=rules['wood_seam']

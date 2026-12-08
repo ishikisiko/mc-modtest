@@ -64,9 +64,9 @@ def draw(world,cfg,data,region,plots):
         for z,x in zip(*np.where(mask)):
             if abs(x-cx)<=g['span']//2 and abs(z-cz)<12:
                 world.blocks[world.ground[z,x]+1:,z,x]=0
-        materials={'wood':FRAME,'flag':'minecraft:red_wool','metal':'minecraft:polished_blackstone',
-                   'cut':STONE,'trim':'minecraft:cut_copper','tile':'yuanxian:manor_'+region+'_roof',
-                   'stone':'yuanxian:manor_'+region+'_stone','accent':'minecraft:prismarine','lamp':LAMP}
+        materials={'wood':FRAME,'flag':'yuanxian:manor_'+region+'_cloth','metal':'yuanxian:manor_town_forged_iron',
+                   'cut':STONE,'trim':'yuanxian:manor_town_forged_iron','tile':'yuanxian:manor_'+region+'_roof',
+                   'stone':'yuanxian:manor_'+region+'_stone','accent':wall,'lamp':LAMP}
         for x,y,z,w,h,d,mat in g['boxes']:
             world.box(*point(x,y+1,z),w,h,d,materials[mat])
         py=round(g['plaque'][1])+1;pz=min(round(g['plaque'][2]), world.d-cz-2 if sign==1 else cz-1)

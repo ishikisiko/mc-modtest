@@ -16,7 +16,9 @@
     "plaster_mottle": 1.3,
     "wood_grain": 3.5,
     "wood_board_span": 32,
-    "wood_seam": 7
+    "wood_seam": 7,
+    "iron_hammer_span": 8,
+    "iron_hammer_shade": 3.0
   },
   "materials": [
     {
@@ -251,6 +253,7 @@
       "name": "深栗漆木",
       "color": "52382c",
       "role": "town_wood",
+      "recipe": {"type":"minecraft:crafting_shapeless","ingredients":[{"item":"minecraft:dark_oak_planks"},{"item":"minecraft:brown_dye"}]},
       "sound": "wood",
       "directional": false,
       "pattern": {
@@ -270,6 +273,7 @@
     },
     {
       "id": "manor_town_grey_ashlar",
+      "recipe": {"type":"minecraft:stonecutting","ingredient":{"item":"minecraft:stone_bricks"}},
       "name": "青石墙基",
       "color": "929888",
       "role": "town_paving",
@@ -278,6 +282,16 @@
       "pattern": {
         "kind": "ashlar"
       }
+    },
+    {
+      "id": "manor_town_forged_iron",
+      "name": "乌铁包板",
+      "color": "494b49",
+      "role": "town_metal",
+      "sound": "metal",
+      "directional": false,
+      "pattern": {"kind":"hammered_iron"},
+      "recipe": {"type":"minecraft:crafting_shapeless","ingredients":[{"item":"minecraft:iron_ingot"},{"item":"minecraft:charcoal"}]}
     }
   ]
 }

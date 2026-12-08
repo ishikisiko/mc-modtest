@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.196.1
+
+- 东荒南北关和灵岳南关改用深栗漆木门板和乌铁包板，门楼保留本州石料、瓦和旗布。深栗漆木、乌铁包板和青石墙基可制作。
+
 ## 0.196.0
 
 - 东荒三驿长谷城沿赤崖和溪流重新落位。南北关接入贴崖城墙，折街七家铺面、马栏、琳琅阁和拍卖厅随新址生成。
