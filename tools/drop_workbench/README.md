@@ -4,6 +4,8 @@
 
 工作台选择当前 Minecraft 1.21.1 与源仙资源中的物品，编辑后自动写回正式源码仓库的 `src/main/resources/data/yuanxian/drops/monster_drops.json`。下一次编译将这份表打入模组；正在运行的游戏继续使用已加载的规则，游戏中的外置覆盖及热重载见[怪物掉落说明](../../docs/features/monster-drops.md)。
 
+[城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)是独立标签页，当前可在东荒与灵岳的正式生成结果之间切换。后续接入顺序见[城镇改造进度](../../docs/design/provincial-renovation/2026-12-08/README.md)。
+
 ## 页面功能
 
 - 「功法」分为心法、绝技和身法，可按中文名、ID、流派、五行、品阶和最低大境界查找。心法可另按栏位筛选，详情列出基础加值、额外结算及触发条件，并显示学习和研读条件。攻心法的固定破防以点数列入基础加值。

@@ -4,6 +4,12 @@
 
 [东荒和灵岳的游戏生成预览](https://assets.ishiki333hhh.win/previews/capital-generated-0.196.0/index.html)直接从发行包读取高度场和 NBT 切片，可切换整城、城门和街市视角。[导出方法](../../../../tools/province_capitals/web_review/README.md)
 
+## 当前改造进度（2026-12-09）
+
+东荒三驿长谷城、灵岳错台山城已接入 0.196.0，整城、闭合城墙及三座机关城门已完成新档服务端检查。两城正式生成预览已接入[源仙工作台的「城镇预览」](https://assets.ishiki333hhh.win/drop-workbench/#towns)。下一步继续细化这两座城，调整后用对应版本的正式生成数据更新预览。
+
+北原、东海、西漠、南疆、魔域五城的本轮改造暂缓，现有设计稿保留。各城改造完成后再加入工作台。
+
 ## 设计与源文件
 
 | 归档 | 保存内容 | 预览 |

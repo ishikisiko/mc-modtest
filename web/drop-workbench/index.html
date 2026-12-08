@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>源仙工作台</title><meta name="description" content="查阅源仙的功法和学习条件，浏览并编辑怪物掉落。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237ed7b8' d='M8 18 32 5l24 13v28L32 59 8 46z'/%3E%3Cpath fill='%23172022' d='m32 12 17 10-17 10-17-10zm-3 26v13L15 43V30zm6 0 14-8v13l-14 8z'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/style.css"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/techniques.css"><script defer src="https://assets.ishiki333hhh.win/drop-workbench/app.js"></script><script defer src="https://assets.ishiki333hhh.win/drop-workbench/techniques.js"></script></head>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>源仙工作台</title><meta name="description" content="查阅源仙的功法和学习条件，浏览并编辑怪物掉落，查看州城的游戏生成结果。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237ed7b8' d='M8 18 32 5l24 13v28L32 59 8 46z'/%3E%3Cpath fill='%23172022' d='m32 12 17 10-17 10-17-10zm-3 26v13L15 43V30zm6 0 14-8v13l-14 8z'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/style.css"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/techniques.css"><script defer src="https://assets.ishiki333hhh.win/drop-workbench/app.js"></script><script defer src="https://assets.ishiki333hhh.win/drop-workbench/techniques.js"></script></head>
 <body>
 <header class="topbar">
   <a class="brand" href="#drops"><span class="brand-mark" aria-hidden="true">源</span><b>源仙工作台</b></a>
   <nav class="workbench-nav" aria-label="工作台功能">
     <a id="nav-drops" href="#drops" aria-current="page">怪物掉落</a>
     <a id="nav-techniques" href="#techniques">功法</a>
+    <a id="nav-towns" href="#towns">城镇预览</a>
   </nav>
   <div id="drop-actions" class="top-actions"><span id="save-state" class="status"><i></i>正在连接统一掉落表</span><button id="refresh" class="quiet">刷新规则</button><button id="history" class="quiet">历史版本</button><button id="unlock" class="primary">解锁编辑</button></div></header>
 <div id="drop-view">
@@ -74,5 +75,9 @@
     </div>
     <p class="technique-source">目录取自模组内置配置。基础加值在功法生效时常驻。</p>
   </div>
+</main>
+<main id="town-view" aria-label="城镇预览" hidden>
+  <div class="town-heading"><h1>城镇预览</h1><a id="town-source" href="https://assets.ishiki333hhh.win/previews/capital-generated-0.196.0/index.html" target="_blank" rel="noopener">独立打开预览 ↗</a></div>
+  <iframe id="town-frame" title="东荒和灵岳的游戏生成预览" allowfullscreen></iframe>
 </main>
 </body></html>

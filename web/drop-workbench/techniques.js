@@ -212,15 +212,18 @@
     }
 
     function updateView() {
-        const showTechniques = location.hash === '#techniques' || location.hash.startsWith('#techniques?');
-        view.hidden = !showTechniques;
-        get('drop-view').hidden = showTechniques;
-        get('drop-actions').hidden = showTechniques;
-        for (const [link, active] of [['nav-drops', !showTechniques], ['nav-techniques', showTechniques]]) {
-            if (active) get(link).setAttribute('aria-current', 'page');
-            else get(link).removeAttribute('aria-current');
+        const section = workbenchSection();
+        view.hidden = section !== 'techniques';
+        get('drop-view').hidden = section !== 'drops';
+        get('drop-actions').hidden = section !== 'drops';
+        get('town-view').hidden = section !== 'towns';
+        for (const link of document.querySelectorAll('.workbench-nav a')) {
+            if (link.hash === '#' + section) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
         }
-        if (showTechniques) {
+        const frame = get('town-frame');
+        if (section === 'towns' && !frame.hasAttribute('src')) frame.src = get('town-source').href;
+        if (section === 'techniques') {
             if (catalogue) selectRoute();
             else loadCatalogue();
         }
