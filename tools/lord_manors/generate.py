@@ -46,7 +46,8 @@ class Writer:
     def json(self,path,value):self.put(path,encoded(value))
     def finish(self):
         owned=[]
-        for base in (ASSET/'textures/block/lord_manors',DATA/'structure/lord_manors',DATA/'lord_manors',DATA/'recipe/manor_materials'):
+        for base in (ASSET/'textures/block/lord_manors',DATA/'structure/lord_manors',DATA/'lord_manors',DATA/'recipe/manor_materials',
+                     DATA/'advancement/recipes/manor_materials'):
             owned.extend(p for p in (ROOT/base).rglob('*') if p.is_file())
         for base in (ASSET/'models/block',ASSET/'models/item',ASSET/'blockstates',DATA/'loot_table/blocks'):
             for path in (ROOT/base).glob('manor_*'):
@@ -207,6 +208,20 @@ def base_resources(writer,m,cfg,names):
     names['block.yuanxian.'+ident]=m['name']
 
 
+def material_recipe(writer,ident,recipe):
+    path=f'manor_materials/{ident}.json'
+    writer.json(DATA/'recipe'/path,{**recipe,'group':'yuanxian_manor_materials',
+                                    'result':{'id':'yuanxian:'+ident,'count':1}})
+    ingredient=recipe['ingredient'] if 'ingredient' in recipe else recipe['ingredients'][0]
+    rid='yuanxian:manor_materials/'+ident
+    writer.json(DATA/'advancement/recipes'/path,{
+        'parent':'minecraft:recipes/root',
+        'criteria':{'has_material':{'trigger':'minecraft:inventory_changed',
+                                   'conditions':{'items':[{'items':ingredient['item']}]}},
+                    'has_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipe':rid}}},
+        'requirements':[['has_material','has_recipe']], 'rewards':{'recipes':[rid]}})
+
+
 def bank_resources(writer,bank,definitions,city,names,model_factory=model,*,asset_root=ASSET,data_root=DATA):
     ident=bank['id'];states={};overrides=[];children=[]
     for i,profile in enumerate(bank['profiles']):
@@ -315,8 +330,7 @@ def main():
         recipe=m.pop('recipe',None)
         base_resources(writer,m,cfg,names);materials.append(m)
         if recipe:
-            writer.json(DATA/f"recipe/manor_materials/{m['id']}.json",
-                        {**recipe,'group':'yuanxian_manor_materials','result':{'id':'yuanxian:'+m['id'],'count':1}})
+            material_recipe(writer,m['id'],recipe)
     catalog={'schema':1,'strength':cfg['strength'],'explosion_resistance':cfg['explosion_resistance'],'gallery':cfg['gallery'],
              'materials':materials,'banks':banks,'manors':manors}
     writer.json(DATA/'lord_manors/catalog.json',catalog)
