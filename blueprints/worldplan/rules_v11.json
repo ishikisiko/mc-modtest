@@ -13,8 +13,8 @@
     "core_blend": 640,
     "inner_radius": [2550, 3000],
     "outer_radius": [4080, 4800],
-    "ring_min": 3720,
-    "ring_max": 3830,
+    "ring_min": 3640,
+    "ring_max": 3750,
     "compact_capitals": true
   },
   "sect_placement": {
