@@ -127,6 +127,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [兵器招式圆满派生方案](../features/weapon-technique-mastery-variants.md)列出剑、枪、拳套在四种招式样式下的派生参数、61 门兵器招式的归属，以及遗迹功法和配套法器的结算规则。
 
+[筑基后取消自动回血与全境界恢复途径调整方案](../features/health-recovery-rework-plan.md)记录 2026-12-09 取消辟谷期脱战自动缓回，并将打坐调息、睡床过夜、客栈疗养回满及丹药整理为全境界恢复途径的规则与实施入口（设计方案，尚未实现）。
+
 小阶段破境丹药与服丹突破：[五种境界丹药、十处进阶、丹炉与炉阵档位](../features/stage-breakthrough-pills-plan.md)。
 
 空间法阵：[阵台成型与灵石补给](../../guidebook/getting_started/space_array.md)。阵台位置规则来自 `data/yuanxian/space_array/pattern.json`，公共灵石接口自身暂存灵石，阵枢只取成型结构中唯一归属的接口库存。
