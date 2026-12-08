@@ -8,7 +8,7 @@ def fixture_checks(w):
     c=w.city
     def state(x,y,z):
         i=w.blocks[y,z,x]
-        return w.states[i].split('[')[0] if i else 'minecraft:stone' if y<=w.ground[z,x] else 'minecraft:air'
+        return w.states[i].split('[')[0] if i else 'minecraft:stone' if y<=w.ground[z,x] and (x%16,y,z%16) not in w.cuts.get((x//16,z//16),()) else 'minecraft:air'
     def floor(x,y,z):
         return state(x,y-1,z) not in ('minecraft:air','minecraft:water','minecraft:lava')
     def clear(x,y,z):
@@ -46,6 +46,21 @@ def fixture_checks(w):
     for p in w.horses:
         x,y,z=map(int,p[:3])
         if not floor(x,y,z) or not clear(x,y,z):raise ValueError(('马栏实体脚点受阻',p,state(x,y,z)))
+    # 检查铺完的街面，不把第一格路肩的高度沿整条街复制。
+    source_rise=np.ptp([p[1] for p in w.routes[0][2]])
+    rise=np.ptp([p[1] for p in c['roads'][0]['points']])
+    if rise+2<source_rise:raise ValueError(('主街丢失地形高差',source_rise,rise))
+    def walk_air(block):
+        return block in ('minecraft:air','minecraft:short_grass','yuanxian:city_gate_passage') or 'sign' in block
+    for road in c['roads']:
+        previous=None
+        for x,y,z in road['points']:
+            options=[v for v in (y,y+1,y-1,y+2,y-2) if not walk_air(state(x,v,z))
+                     and state(x,v,z) not in ('minecraft:water','minecraft:lava')
+                     and all(walk_air(state(x,v+dy,z)) for dy in (1,2))]
+            if previous is not None:options=[v for v in options if abs(v-previous)<=1]
+            if not options:raise ValueError(('街面缺少可步行台阶',road['id'],x,y,z))
+            previous=min(options,key=lambda v:abs(v-(previous if previous is not None else y)))
     # 用实际门台、侧墙、门槽和水关作闭合检查。八向洪泛会暴露斜角的单格缺口。
     mask=Image.new('L',(w.w,w.d));ImageDraw.Draw(mask).line([tuple(p) for p in c['town_wall']['points']],fill=1,width=3)
     band=np.array(mask.filter(ImageFilter.MaxFilter(25)),bool)

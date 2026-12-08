@@ -87,15 +87,25 @@ def draw(world,cfg,data,region,plots):
         # 用官道端点的实际高度修整靠城一段。出城后沿缓坡过渡到地图边。
         inner=point(0,0,-depth-2); outer=point(0,0,depth+1)
         endz=world.d-1 if sign==1 else 0
-        outside=[cx,int(world.ground[endz,cx]),endz]
+        distance=abs(endz-outer[2]);outside=[cx,max(floor-distance,min(floor+distance,int(world.ground[endz,cx]))),endz]
         public_path(world,outer,outside,5)
         for zz in range(min(outer[2],endz),max(outer[2],endz)+1):
             t=abs(zz-outer[2])/max(1,abs(endz-outer[2]));height=round(floor+(outside[1]-floor)*t)
             for xx in range(cx-2,cx+3):
                 world.ground[zz,xx]=height;world.set(xx,height,zz,PAVE)
                 world.blocks[height+1:height+5,zz,xx]=0
-        primary=world.route_rows[0]['points'];goal=min((p for p in primary if (p[2]-cz)*sign < -depth-4),key=lambda p:(p[0]-inner[0])**2+(p[2]-inner[2])**2)
+        primary=world.route_rows[0]['points'];goal=min((p for p in primary if (p[2]-cz)*sign <= -depth-5-abs(p[1]-floor)),key=lambda p:(p[0]-inner[0])**2+(p[2]-inner[2])**2)
         public_path(world,inner,goal,5)
+        for p in primary:
+            if abs(p[0]-cx)>2 or (p[2]-goal[2])*sign<0:continue
+            if (p[2]-outer[2])*sign>=0:
+                t=abs(p[2]-outer[2])/max(1,distance);p[1]=round(floor+(outside[1]-floor)*t)
+            elif (p[2]-inner[2])*sign<0:
+                t=(p[2]-inner[2])/(goal[2]-inner[2]);p[1]=round(floor+(goal[1]-floor)*t)
+            else:p[1]=floor
+            for u in range(cx-2,cx+3):
+                world.ground[p[2],u]=p[1];world.set(u,p[1],p[2],PAVE)
+                world.blocks[p[1]+1:p[1]+4,p[2],u]=0
         # 门前坡和连路完成后写入门槛与整幅碰撞面，防止铺路挖掉下排门槽。
         for x in range(-half,half+1):
             u,v,b=point(x,0,plane);world.ground[b,u]=v;world.set(u,v,b,PAVE)
