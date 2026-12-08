@@ -1,6 +1,7 @@
 {
   "donghuang": {
     "size":[272,144,448],"scale":1,"lift":8,
+    "manor_frontage":{"road":"府门前阶","crossing":"东岸粮道","parcel":"donghuang_player_land","parcel_path_width":3,"shoulder_width":3},
     "gates":[["donghuang-south",124,441,"south",4],["donghuang-north",149,11,"north",14]],
     "market_centres":{"stable":[103,305,1],"noodles":[84,331,1],"candy":[85,323,1],"tea":[82,316,1],"lamps":[83,307,1],"grain":[82,298,1],"paper":[82,277,1],"general":[101,277,3]}
   },

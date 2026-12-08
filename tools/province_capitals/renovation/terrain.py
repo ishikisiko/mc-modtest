@@ -6,6 +6,7 @@ import math
 from zipfile import ZipFile
 import numpy as np
 from PIL import Image,ImageDraw
+from .frontage import scene_flight
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[3]
@@ -43,7 +44,14 @@ def base(world,cfg,data,region):
             ids=np.where((levels//3)%3==0,world.code('minecraft:terracotta'),world.code('minecraft:orange_terracotta'))
             world.blocks[levels,z,x]=ids
         bank=(f['waterdist']<10) if 'waterdist' in f else wet
-        for mask,state in ((bank&~wet,'minecraft:gravel'),(f['lanes']|f['roads'],WARM),(f['main'],WARM)):
+        axis,start,end,stair_width=scene_flight(data['plan'],cfg['manor_frontage']['road'])
+        parcel=next(s for s in data['plan']['sites'] if s['id']=='player_land')
+        road_mask=f['lanes']|f['roads']|f['main']
+        # 府前公共路段完全交给道路生成器，原地表色带也不能残留在新路的坡肩上。
+        west=min(parcel['entry'][0],axis)-stair_width
+        east=max(parcel['entry'][0],axis)+stair_width
+        road_mask[start:end,west:east+1]=False
+        for mask,state in ((bank&~wet,'minecraft:gravel'),(road_mask,WARM)):
             z,x=np.where(mask);world.blocks[h[z,x],z,x]=world.code(state)
         z,x=np.where(wet)
         for layer in (1,2):world.blocks[h[z,x]+layer,z,x]=world.code(WATER)
@@ -51,6 +59,8 @@ def base(world,cfg,data,region):
         mat={v:k for k,v in data['scene']['materials'].items()}
         for x,y,z,w,hh,d,m,t in data['scene']['extra']:
             name=mat.get(m)
+            # 整城样件保存了这段阶梯的逐排石条，正式路网按府门和粮道的标高铺设。
+            if name=='stone' and start<=z<end and x+w/2==axis and w==stair_width and d==1 and t==0:continue
             if name in ('leaf','leaf2','beam','oak','trim','stone') and y>=0:
                 if (z<25 or z>425) and name not in ('leaf','leaf2','beam'):continue
                 state={'leaf':'minecraft:oak_leaves[persistent=true]','leaf2':'minecraft:oak_leaves[persistent=true]',

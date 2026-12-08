@@ -18,6 +18,10 @@ function focusSite(index){
     controls.target.y+=12;
     camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(sign*.31,.27,sign),67/Math.min(1,camera.aspect));
     controls.update();
+  }else if(site?.offset){
+    controls.target.fromArray(site.point);
+    camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(...site.offset),1/Math.min(1,camera.aspect));
+    controls.update();
   }else viewpoint(cityShown,site);
   for(const [i,button] of Array.from(nav.children).entries())button.setAttribute('aria-pressed',String(i===index+1));
   updateShutter();
@@ -42,7 +46,10 @@ async function displayCity(){
     button.onclick=()=>focusSite(i-1);
     nav.append(button);
   }
-  if(changedRegion)focusSite(-1);
+  if(changedRegion){
+    const key=new URLSearchParams(location.search).get('site');
+    focusSite(city.sights.findIndex(site=>site.key===key));
+  }
   else {
     siteIndex=city.sights.findIndex(site=>site.name===previous);
     nav.children[siteIndex+1].setAttribute('aria-pressed','true');

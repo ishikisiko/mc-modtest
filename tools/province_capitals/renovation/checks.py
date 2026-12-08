@@ -61,6 +61,13 @@ def fixture_checks(w):
             if previous is not None:options=[v for v in options if abs(v-previous)<=1]
             if not options:raise ValueError(('街面缺少可步行台阶',road['id'],x,y,z))
             previous=min(options,key=lambda v:abs(v-(previous if previous is not None else y)))
+    if hasattr(w,'frontage_paving'):
+        crest=max(y for y,_ in w.frontage_paving.values())
+        for (x,z),(y,expected) in w.frontage_paving.items():
+            if w.states[w.blocks[y,z,x]]!=expected or not floor(x,y,z):
+                raise ValueError(('府阶踏面或下方承托缺失',x,y,z))
+            if any(state(x,k,z)!='minecraft:air' for k in range(y+1,max(crest+2,y+3))):
+                raise ValueError(('府阶上方还有其他路层或遮挡',x,y,z))
     # 用实际门台、侧墙、门槽和水关作闭合检查。八向洪泛会暴露斜角的单格缺口。
     mask=Image.new('L',(w.w,w.d));ImageDraw.Draw(mask).line([tuple(p) for p in c['town_wall']['points']],fill=1,width=3)
     band=np.array(mask.filter(ImageFilter.MaxFilter(25)),bool)

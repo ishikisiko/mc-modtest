@@ -4,6 +4,7 @@ import heapq
 import math
 import numpy as np
 from .terrain import PAVE,FRAME,WARM
+from . import frontage
 
 def surface(w,x,y,z,material):
     if w.ground[z,x]>y:w.ground[z,x]=y
@@ -31,7 +32,9 @@ def connect(w,cfg,moves,plots,region):
                 if new>=seen.get(v,1e10):continue
                 seen[v]=new;via[v]=u;heapq.heappush(q,(new+abs(v[0]-goal[0])+abs(v[1]-goal[1]),new,v))
         raise ValueError(('街巷无法绕过地块',region,start,goal))
+    approach=cfg.get('manor_frontage')
     for r in w.route_rows:
+        if approach and r['id']==approach['road']:continue
         kept=[(x,y,z) for x,y,z in r['points'] if available(x,z)]
         if not kept:continue
         joined=[kept[0]]
@@ -65,6 +68,7 @@ def connect(w,cfg,moves,plots,region):
             if 1<gap<5:w.blocks[int(w.ground[z,x])+1:y,z,x]=w.code(PAVE)
             elif gap>=5 and x%8==0 and z%6==0:w.blocks[int(w.ground[z,x])+1:y,z,x]=w.code(FRAME)
         r['points']=[list(p)for p in joined]
+    if approach:frontage.build(w,approach,deck,private)
     # 从每个建筑的原入口向外寻找公共地块边沿。宅田与商院也共用这个入口。
     buildings={b['id']:b for b in w.city['buildings']}
     candidates=[(b['entrance'],b.get('facing','south'),b['bounds']) for b in buildings.values() if b.get('entrance')]

@@ -32,7 +32,8 @@ def install(world, cells):
         world.set(x,y,z,state)
 
 
-def read_fittings(source, city, cells):
+def read_fittings(source, city, cells, stair_cells):
+    cells=cells|stair_cells
     tiles={(x//16*16,z//16*16) for x,_,z in cells}
     found={}
     for row in city['tiles']:
@@ -47,14 +48,20 @@ def read_fittings(source, city, cells):
             if pos in cells:found[pos]=names[b['state']]
     if found!=cells:
         raise ValueError(('门楼构件与结构切片不一致',next(p for p,v in cells.items() if found.get(p)!=v)))
-    return {p:v for p,v in found.items() if v.startswith('minecraft:')}
+    return {p:v for p,v in found.items() if v.startswith('minecraft:') or p in stair_cells}
 
 
 class ModelAssets(Assets):
-    def __init__(self, jar):
+    def __init__(self, jar, resources):
         super().__init__([],None)
         self.jar=jar
+        self.resources=resources
         self.textures={}
+
+    def read(self,path):
+        if path.startswith('assets/minecraft/'):return super().read(path)
+        try:return self.resources.read(path)
+        except (KeyError,FileNotFoundError):return None
 
     def texture(self, ref):
         if ref not in self.textures:
@@ -69,15 +76,16 @@ def matches(test, props):
 
 
 class Fittings:
-    def __init__(self, jar, cells):
-        self.assets=ModelAssets(jar)
+    def __init__(self, jar, cells, resources):
+        self.assets=ModelAssets(jar,resources)
         self.cells=cells
         self.models={state:self.bake(state) for state in sorted(set(cells.values()))}
 
     def bake(self,state):
         name,props=state[:-1].split('[')
         props=dict(kv.split('=') for kv in props.split(','))
-        data=json.loads(self.assets.read('assets/minecraft/blockstates/'+name.split(':')[1]+'.json'))
+        ns,block=name.split(':')
+        data=json.loads(self.assets.read(f'assets/{ns}/blockstates/{block}.json'))
         if 'variants' in data:
             refs=[ref for key,ref in data['variants'].items() if matches(dict(kv.split('=') for kv in key.split(',') if kv),props)]
             if len(refs)!=1:raise ValueError(state)

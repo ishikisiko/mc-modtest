@@ -21,6 +21,7 @@ TOOLS=HERE.parents[1]
 sys.path[:0]=[str(TOOLS.parent),str(TOOLS)]
 from buildgen.nbtread import read_gzipped_nbt
 from province_capitals.renovation import runtime, defences
+from province_capitals.renovation.frontage import STAIRS
 from province_capitals.web_review.export import visible_runs, texture, checked, export_city, save_atlas
 from province_capitals.game.compile_v10 import inspect_city
 from runtime_resources.read import DirectoryResources
@@ -125,9 +126,12 @@ def main():
         designs={m['id']:m for m in models}
         for region in cfg:
             cells=placements(cfg[region],designs)
+            stair_cells={}
             def draw_candidate(world,*args):
                 defences.draw(world,*args)
                 install(world,cells)
+                stair_cells.update({(x,y,z):state for (x,z),(y,state) in getattr(world,'frontage_paving',{}).items()
+                                    if state==STAIRS})
             with patch.object(defences,'DESIGN',tmp), patch.object(runtime,'draw',draw_candidate):
                 runtime.export(args.donors,region,tmp/'candidate')
             path=f'data/yuanxian/capitals/v4/capital_{region}/city.json'
@@ -135,13 +139,18 @@ def main():
             binding=bindings[region]
             definition=dict(city_id=after['city_id'],region_id=region,resource_version='v4')
             new_binding,_=inspect_city(tmp/'candidate',definition,frozen['life_places_limit'],accepted_versions={'v4'})
-            shapes=Fittings(van,read_fittings(candidate,after,cells))
+            shapes=Fittings(van,read_fittings(candidate,after,cells,stair_cells),materials['study'])
             cities[region]={}
             for label,source,ref in [('current',release,binding),('study',candidate,new_binding)]:
                 stats=export_city(source,van,ref,args.out/label,materials=materials[label],tile_size=resolution[label],
                                   vary_tiles=(lambda vol,codes:vary_masonry(vol,codes,variants[label],(0,0,0))),
                                   fittings=shapes if label=='study' else None)
-                stats['gates']=(before if label=='current' else after)['city_gates']
+                city=before if label=='current' else after
+                stats['gates']=city['city_gates']
+                if approach:=cfg[region].get('manor_frontage'):
+                    road=next(r for r in city['roads'] if r['id']==approach['road'])
+                    x,y,z=road['points'][len(road['points'])//2]
+                    stats['sights'].append(dict(key='manor-steps',name=road['id'],point=[x,y+3,z],offset=[5,5,33]))
                 cities[region][label]=stats
             for record in cfg[region]['gates']:
                 gid=record[0];row={'name':gates[gid]['name']}
