@@ -15,13 +15,16 @@ def replace(text, old, new):
 
 def apply(root):
     out=root/'gates';out.mkdir(exist_ok=True)
-    for n in ('gates.json','gate-model.js','index.html','gallery.html'):
+    for n in ('gates.json','gate-drive.js','gate-drive.webp','gate-model.js','index.html','gallery.html'):
         if (HERE/n).resolve()!=(out/n).resolve():
             copyfile(HERE/n,out/n)
     for folder,html,script in [('city','index.html','view.js'),('donghuang-walls','model.html','study.js'),('lingyue','index.html','viewer.js')]:
         f=root/folder/html;h=f.read_text();i=h.rindex('<script src=')
         if 'gate-model.js' not in h:
             h=h[:i]+'<script src="../gates/gate-model.js"></script>'+h[i:]
+        h=replace(h,'<script src="../gates/gate-model.js">','<script src="../gates/gate-drive.js"></script><script src="../gates/gate-model.js">')
+        anchor='<button id="oldbi"' if folder=='lingyue' else '<button id="roads"'
+        h=replace(h,anchor,'<button type="button" id="gate-toggle" hidden>关门</button> '+anchor)
         f.write_text(h)
         f=root/folder/script;s=f.read_text()
         if folder=='lingyue':
@@ -47,6 +50,20 @@ data.extra=data.extra.filter(b=>!(treeMaterials.includes(b[6])&&gatePlant(b[0]+b
             s=replace(s,"rect.onclick=()=>{mode='site';","rect.onclick=()=>{if(o.id==='gate'||o.id==='north_gate'){choose(o.id==='gate'?'southgate':'northgate');return}mode='site';")
             if folder=='donghuang-walls':
                 s=replace(s,"['whole','top','westwall'","['southgate','northgate','whole','top','westwall'")
+        if folder=='donghuang-walls':
+            s=replace(s,"'south','north'].includes(id)", "'south','north','road'].includes(id)")
+        if folder=='lingyue':
+            s=replace(s,'function goto(id){',"""const selectDrive=ProvinceGateDrive.controls(scene,cam,canvas,$('gate-toggle'),draw);
+let lastWalkFraction=0;
+function goto(id){lastWalkFraction=0;selectDrive(id==='southgate'?'lingyue':null);""")
+            s=replace(s,"const f=Number($('range').value)/1000,pts=","const wanted=Number($('range').value)/1000,pts=")
+            s=replace(s,"],here=routePoint(pts,f)", """],f=ProvinceGateDrive.limitWalk(scene,pts,lastWalkFraction,wanted),here=routePoint(pts,f)""")
+            s=replace(s,"$('pct').value=Math.round(f*100)+'%';","lastWalkFraction=f;$('range').value=Math.round(f*1000);$('pct').value=Math.round(f*100)+'%';")
+        else:
+            s=replace(s,'function choose(id){mode=id;',"""const selectDrive=ProvinceGateDrive.controls(S,C,canvas,el('gate-toggle'),paint);
+function choose(id){selectDrive(id==='southgate'?'donghuang-south':id==='northgate'?'donghuang-north':null);mode=id;""")
+            s=replace(s,"walkT=Math.max(0,Math.min(1,t));","walkT=ProvinceGateDrive.limitWalk(S,path,walkT,Math.max(0,Math.min(1,t)),true);")
+            s=replace(s,"mode='site';controls.enabled=true;", "mode='site';controls.enabled=true;selectDrive(null);")
         f.write_text(s)
     # 从候选防线中删去被新门台接管的墙身与旧闸板，保留山肩和两处溪关。
     f=root/'donghuang-walls/walls.json'

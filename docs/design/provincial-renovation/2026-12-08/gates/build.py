@@ -70,10 +70,6 @@ def build(row):
             block(x,spring+j,0,reach,1,depth,'stone')
             for end in (-1,1):
                 block(sign*(half-reach+.58),spring+j,end*(face+.18),1.48,1,.81,'cut')
-        # 两扇城门贴在门洞内壁。木扇边带与门钉压在门厚之内。
-        block(sign*(half-.19),0,-.5,.38,spring+.2,min(depth-1,half),'wood')
-        for j in (1,spring-1):
-            block(sign*(half-.38),j,-.5,.12,.27,min(depth-1,half),'metal')
         # 敌台从主墙向城外凸出，宽基向上收分，垛口绕转角。
         bx = sign * (width/2-3.4)
         for j,(ww,dd) in enumerate([(8,3.9),(7.4,3.2),(6.8,2.6)]):

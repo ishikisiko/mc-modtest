@@ -3,7 +3,7 @@
   const T = window.THREE;
   const vertex = `varying vec3 point, face, shade; varying float kind;
     attribute vec3 tint; attribute float surface;
-    void main(){vec4 p=instanceMatrix*vec4(position,1.0);point=p.xyz;face=normal;shade=tint;kind=surface;
+    void main(){vec4 p=instanceMatrix*vec4(position,1.0);point=p.xyz;face=normalize(mat3(instanceMatrix)*normal);shade=tint;kind=surface;
     gl_Position=projectionMatrix*modelViewMatrix*p;}`;
   const fragment = `varying vec3 point,face,shade; varying float kind;
     float rand(vec2 p){return fract(sin(dot(p,vec2(24.57,53.81)))*4375.31);}
@@ -17,22 +17,23 @@
     else{tone=.96+.06*grain;}
     float light=.80+dot(face,normalize(vec3(-.36,.90,.53)))*.20;
     gl_FragColor=vec4(shade*tone*light,1.);}`;
-  const rowNames=['stone','cut','wood','tile','trim','accent','metal','lamp','plaster','soil','grass','road','flag'];
+  const rowNames=['stone','cut','wood','tile','trim','accent','metal','lamp','plaster','soil','grass','road','flag','copper','plank'];
   function gateFlag(palette){return ({'986b53':'8b4839','89634e':'594c58','554c50':'824037','657680':'475b68','738786':'375e65'})[palette[0]]||'796144'}
   function parts(group,boxes,palette) {
     const geometry=new T.BoxGeometry(1,1,1);
     const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment});
     const mesh=new T.InstancedMesh(geometry,material,boxes.length);
     const tint=[],kinds=[],m=new T.Matrix4(),scale=new T.Vector3(),rotation=new T.Quaternion(),pos=new T.Vector3();
-    const colors=[...palette,palette[4],'60574d','f1bc71','cab99e','857862','818763','b2a087',gateFlag(palette)];
+    const colors=[...palette,palette[4],'60574d','f1bc71','cab99e','857862','818763','b2a087',gateFlag(palette),'ba8a57','71503a'];
+    const zAxis=new T.Vector3(0,0,1);
     for(let i=0;i<boxes.length;i++){
-      const [x,y,z,w,h,d,role]=boxes[i],id=rowNames.indexOf(role),hex=parseInt(colors[id],16);
+      const [x,y,z,w,h,d,role,angle=0]=boxes[i],id=rowNames.indexOf(role),hex=parseInt(colors[id],16);
       tint.push((hex>>16)/255,((hex>>8)&255)/255,(hex&255)/255);
-      kinds.push(id<4?id:4);pos.set(x,y+h/2,z);scale.set(w,h,d);m.compose(pos,rotation,scale);mesh.setMatrixAt(i,m);
+      kinds.push(role==='plank'?2:id<4?id:4);pos.set(x,y+h/2,z);scale.set(w,h,d);rotation.setFromAxisAngle(zAxis,angle);m.compose(pos,rotation,scale);mesh.setMatrixAt(i,m);
     }
     geometry.setAttribute('tint',new T.InstancedBufferAttribute(new Float32Array(tint),3));
     geometry.setAttribute('surface',new T.InstancedBufferAttribute(new Float32Array(kinds),1));
-    mesh.frustumCulled=false;group.add(mesh);
+    mesh.frustumCulled=false;group.add(mesh);return mesh;
   }
   function plaque(group,gate) {
     const c=document.createElement('canvas');c.width=512;c.height=112;const pen=c.getContext('2d');
@@ -97,7 +98,7 @@
         }
       }
     }
-    parts(group,b,gate.palette);plaque(group,gate);scene.add(group);return group;
+    parts(group,b,gate.palette);ProvinceGateDrive.install(group,gate,(node,boxes)=>parts(node,boxes,gate.palette));plaque(group,gate);scene.add(group);return group;
   }
   let pending;
   function load(url){if(!pending)pending=fetch(url).then(r=>{if(!r.ok)throw Error('城门数据 '+r.status);return r.json()});return pending;}

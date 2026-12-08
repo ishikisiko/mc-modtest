@@ -23,7 +23,7 @@
 
 ## 七州城门
 
-本轮七城总图标出的九处对外陆门已换成大门台。门洞正对进城道路，值房放到城墙内侧的路边。东荒南北两关和灵岳石阶南关已放入现有整城模型；北原、东海、西漠、南疆和魔域可从总图打开各门的独立体素样件。各城完成后统一接入游戏。[城门样件](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/gates/index.html) · [全部实景图](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/gates/gallery.html) · [造型源和落位说明](gates/README.md)
+本轮七城总图标出的九处对外陆门已换成大门台。门洞正对进城道路，值房放到城墙内侧的路边。每处陆门都有一套内侧绞盘，带动两扇包铁木门横移启闭。东荒南北两关和灵岳石阶南关已放入现有整城模型；北原、东海、西漠、南疆和魔域可从总图打开各门的独立体素样件。各城完成后统一接入游戏。[城门样件](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/gates/index.html) · [全部实景图](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/gates/gallery.html) · [造型源和落位说明](gates/README.md)
 
 ## 八州地标
 
