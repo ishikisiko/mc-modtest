@@ -134,6 +134,12 @@ def populate(w,cfg,data,region):
         key={'lord_manor':'manor'}.get(e['id'],e['id'])
         if key in moves:entries.append(transform_fields(e,moves[key][1]))
     c.update(buildings=buildings,entries=entries,roads=w.route_rows,access_paths=[],paving=[],districts=[])
-    c['life']['places']=places;c['blueprint']['gardens']=[]
+    c['life']['places']=places
+    gardens=[]
+    for dest,(src,m) in moves.items():
+        if src in source and source[src].get('type')=='garden':
+            a,b,A,B=m.bounds(m.old);gardens.append(dict(id=dest,name=source[src]['name'],access='public',bounds=[a,b,A-1,B-1],y=int(w.ground[b,a])+1))
+    c['blueprint']['gardens']=gardens
+    c['housing_landscape']['public_courts']=gardens
     c['coverage'].update(houses=sum(b['role']=='house' for b in buildings),buildings=len(buildings))
     return moves,placed

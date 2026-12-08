@@ -28,6 +28,7 @@ def export(out,region,destination=None):
     moves,plots=populate(w,cfg,data,region);connect(w,cfg,moves,plots,region);draw(w,cfg,data,region,plots)
     if region=='lingyue':dress(w,cfg,data['plan'],plots)
     fixture_checks(w)
+    c['source']={'generator':str(Path(__file__).relative_to(ROOT)),'donor':c['source'],'inputs':inputs}
     c['renovation_inputs']=inputs;c['coverage']['life_places']=len(c['life']['places'])
     life_inputs(c,*cfg['size'],192)
     (dst/rel.parent).mkdir(parents=True,exist_ok=True);w.export(dst)

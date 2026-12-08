@@ -63,6 +63,15 @@ def draw(world,cfg,data,region,plots):
         offset=round(g['span']*.75+1.34)
         core=point(-offset,3,plane-2);width=g['span']
         world.set(*core,f'yuanxian:city_gate_winch[facing={facing},span={width}]')
+        # 门扇退入两座石槽，背板在移动平面之后，手轮位于城内可触及的一面。
+        for side in (-1,1):
+            for dx in range(half+1,width+2):
+                u,_,b=point(side*dx,0,plane-1)
+                low=min(int(world.ground[b,u])+1,floor+1)
+                world.blocks[low:floor+high+1,b,u]=world.code(materials['stone'])
+                world.set(u,floor+high+1,b,STONE)
+            u,_,b=point(side*(width+1),0,plane)
+            world.blocks[min(int(world.ground[b,u])+1,floor+1):floor+high+1,b,u]=world.code(STONE)
         # 内侧值房及可操作的绞盘前地坪。
         hut={'donghuang-south':(4,-18),'donghuang-north':(-6,-27),'lingyue':(10,-13)}[gid]
         u,_,b=point(*[hut[0],0,hut[1]]);v=int(world.ground[b,u])

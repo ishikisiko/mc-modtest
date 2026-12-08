@@ -44,7 +44,7 @@ class Volume:
         self.entities={};self.horses=[];self.tiles={}
         w,h,d=city['size']
         self.old=np.zeros((h,d,w),np.uint16)
-        self.old_entities={};self.old_horses=[]
+        self.old_entities={};self.old_horses=[];self.old_cuts=defaultdict(list);self.cuts=defaultdict(set)
         self.original_ground=np.frombuffer(gzip.decompress(resource_file(resources,city['terrain']['resource']).read_bytes()),'<i2').reshape(d,w)
         for ref in city['tiles']:
             f=resource_file(resources,ref['template'],template=True)
@@ -56,7 +56,10 @@ class Volume:
             coords=np.array([r['pos'] for r in tile['blocks']],dtype=np.int32)
             if len(coords):
                 u,y,v=coords.T
-                self.old[y,v+z,u+x]=palette[[r['state'] for r in tile['blocks']]]
+                codes=palette[[r['state'] for r in tile['blocks']]]
+                self.old[y,v+z,u+x]=codes
+                for i in np.flatnonzero((codes==0)&(y<=self.original_ground[v+z,u+x])):
+                    self.old_cuts[x//16,z//16].append((int(u[i]+x),int(y[i]),int(v[i]+z)))
             if any('nbt' in r for r in tile['blocks']):
                 for (u,y,v),tag in block_entities(f).items():self.old_entities[x+u,y,z+v]=tag
             for u,y,v,variant,saddle in tile.get('market_horses',[]):self.old_horses.append([x+u/1000,y/1000,z+v/1000,variant,saddle])
@@ -91,15 +94,21 @@ class Volume:
         self.ground[z:Z,x:X]=ground
         self.blocks[:,z:Z,x:X]=0
         zz,xx=np.ogrid[z:Z,x:X];self.blocks[ground,zz,xx]=self.code(self.city['terrain']['top_block'])
-        lo=max(0,-m.dy,int(floor.min())-1)
+        lo=max(0,-m.dy)
         hi=min(self.old.shape[0],self.h-m.dy)
         cells=self.old[lo:hi,b:B,a:A]
-        y,v,u=np.nonzero((cells!=0)&(np.arange(lo,hi)[:,None,None]>=floor-1))
+        y,v,u=np.nonzero(cells)
         lut=np.arange(len(self.states),dtype=np.uint16)
         if m.turn:
             for idx in np.unique(cells):lut[idx]=self.code(rotate_state(self.states[idx],m.turn))
         dx,dz=((u,v),(B-b-1-v,u),(A-a-1-u,B-b-1-v),(v,A-a-1-u))[m.turn]
         self.blocks[y+lo+m.dy,z+dz,x+dx]=lut[cells[y,v,u]]
+        # 少数原生地基在地表以下显式挖空。用稀疏空气覆盖高度场，保留地下室与门阶。
+        for tx in range(a//16,(A-1)//16+1):
+            for tz in range(b//16,(B-1)//16+1):
+                for pos in self.old_cuts[tx,tz]:
+                    if a<=pos[0]<A and b<=pos[2]<B and lo<=pos[1]<hi:
+                        u,y,v=m.point(pos);self.cuts[u//16,v//16].add((u%16,y,v%16))
         for pos,tag in self.old_entities.items():
             if a<=pos[0]<A and b<=pos[2]<B and lo<=pos[1]<hi:
                 self.entities[tuple(m.point(pos))]=tag
@@ -121,12 +130,16 @@ class Volume:
                 tile=self.blocks[:,z:z+16,x:x+16];yy,zz,xx=np.nonzero(tile)
                 if not len(yy):continue
                 cells={(int(u),int(y),int(v)):(self.states[idx],'renovation','') for u,y,v,idx in zip(xx,yy,zz,tile[yy,zz,xx])}
-                key=x//16,z//16;name=f'tile_{key[0]}_{key[1]}';path=folder/(name+'.nbt')
+                key=x//16,z//16
+                for u,y,v in self.cuts[key]:
+                    if not tile[y,v,u] and y<=self.ground[z+v,x+u]:cells[u,y,v]=(AIR,'renovation','basement')
+                name=f'tile_{key[0]}_{key[1]}';path=folder/(name+'.nbt')
                 n,k,_=write_tile(path,cells,self.h,tags[key],market_horses=horses[key]);total+=n
                 rows.append(dict(x=x,z=z,template=f"yuanxian:province_capitals/v4/{city['city_id']}/{name}",sha256=sha(path.read_bytes()),bytes=path.stat().st_size,block_count=n,palette_count=k))
                 palette.update(self.states[i] for i in np.unique(tile) if i)
+                if self.cuts[key]:palette.add(AIR)
         names={r['template'].split('/')[-1]+'.nbt' for r in rows}
         for path in folder.glob('tile_*.nbt'):
             if path.name not in names:path.unlink()
         city.update(tiles=rows,size=[self.w,self.h,self.d],palette_states=sorted(palette))
-        city['coverage'].update(templates=len(rows),recorded_blocks=total,explicit_air=0)
+        city['coverage'].update(templates=len(rows),recorded_blocks=total,explicit_air=sum(len(vals) for vals in self.cuts.values()))
