@@ -64,6 +64,21 @@ def base(world,cfg,data,region):
         for (px,py,pz),_,_,col in rows:
             i,j=int(pz)//32,int(px)//32;layer=int(count[i,j]);levels[layer,i,j]=py/16;count[i,j]+=1
             if layer==0:water[i,j]=int(col[2])-int(col[0])>26 and abs(int(col[1])-int(col[2]))<15
+        # 预览在山体轮廓处裁边。游戏中把断面接成山脚与低谷，防止裁掉的部分变成矩形平场。
+        missing=count==0
+        known=~missing;lower=levels[0].copy()
+        vz,vx=np.indices(shape)
+        toe=6+3*np.sin(vx*.12+vz*.04)+2*np.cos(vz*.095-vx*.06)+1.6*np.sin(vx*.17-vz*.13)
+        step=0
+        while not known.all():
+            step+=1
+            padded=np.pad(np.where(known,lower,-1000),1,constant_values=-1000)
+            neighbours=np.maximum.reduce([padded[0:-2,1:-1],padded[2:,1:-1],padded[1:-1,0:-2],padded[1:-1,2:]])
+            front=~known&(neighbours>-999)
+            diff=toe[front]-neighbours[front]
+            lower[front]=neighbours[front]+np.clip(diff,-2.5,min(1,step*.22))
+            known[front]=True
+        levels[0,missing]=lower[missing]
         iz=np.minimum((zz/(2*scale)).astype(int),203);ix=np.minimum((xx/(2*scale)).astype(int),194)
         h=np.rint(levels[0,iz,ix]).astype('i2')+lift
         world.ground=h;wet=water[iz,ix];z,x=np.where(wet);h[z,x]-=1;world.blocks[h[z,x]+1,z,x]=world.code(WATER)
