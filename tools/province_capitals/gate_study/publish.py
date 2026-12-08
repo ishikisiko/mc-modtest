@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 DESIGN = 'docs/design/provincial-renovation/2026-12-08/'
 SOURCE = 'tools/province_capitals/gate_study'
 CITY_INPUTS = [
+    *('src/main/resources/assets/yuanxian/' + directory for directory in ('blockstates', 'models/block', 'textures/block')),
     'blueprints/province_capitals/renovation',
     *(DESIGN + file for file in ('gates/gates.json', 'donghuang-enclosure.zip', 'town-studies.zip', 'landmarks.zip')),
 ]

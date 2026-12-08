@@ -25,7 +25,16 @@ from province_capitals.game.compile_v10 import inspect_city
 from runtime_resources.read import DirectoryResources
 
 
-def crop(city,res,jar,van,gate,region,filename,out):
+class StudyMaterials:
+    def __init__(self, release):
+        self.release=release
+
+    def read(self, key):
+        path=TOOLS.parent/'src/main/resources'/key
+        return path.read_bytes() if path.is_file() else self.release.read(key)
+
+
+def crop(city,res,materials,van,gate,filename,out):
     mechanism=next(g for g in city['city_gates'] if g['id']==gate[0])
     cx,grade,cz=mechanism['door']
     facing=mechanism['facing']
@@ -73,7 +82,7 @@ def crop(city,res,jar,van,gate,region,filename,out):
     cols=int(np.ceil(np.sqrt(2*count+1)))
     atlas=Image.new('RGB',(cols*16,cols*16))
     for name,i in palette.items():
-        tile=texture(name,jar,van)
+        tile=texture(name,materials,van)
         atlas.paste(tile,(i%cols*16,i//cols*16))
         shadow=i+count
         atlas.paste(ImageEnhance.Brightness(tile).enhance(.84),(shadow%cols*16,shadow//cols*16))
@@ -97,8 +106,10 @@ def main():
     with TemporaryDirectory() as temp, ZipFile(args.jar) as archive, ZipFile(args.vanilla) as van:
         tmp=Path(temp);(tmp/'gates').mkdir();(tmp/'gates/gates.json').write_text(json.dumps(models))
         release=DirectoryResources(ZipPath(archive));candidate=DirectoryResources(tmp/'candidate')
-        for material,name in [('manor_town_forged_iron','iron'),('manor_town_chestnut_frame','plank')]:
-            texture('yuanxian:'+material,release,van).save(args.out/(name+'.png'))
+        materials={'current':release,'study':StudyMaterials(release)}
+        for label,src in materials.items():
+            for material,name in [('manor_town_forged_iron','iron'),('manor_town_chestnut_frame','plank')]:
+                texture('yuanxian:'+material,src,van).save(args.out/(label+'-'+name+'.png'))
         frozen=json.loads(release.read('data/yuanxian/worldplan/frozen_v11.json'))['capitals']
         bindings={entry['region_id']:entry for entry in frozen['bundles']}
         for region in cfg:
@@ -111,14 +122,14 @@ def main():
             new_binding,_=inspect_city(tmp/'candidate',definition,frozen['life_places_limit'],accepted_versions={'v4'})
             cities[region]={}
             for label,source,ref in [('current',release,binding),('study',candidate,new_binding)]:
-                stats=export_city(source,van,ref,args.out/label,materials=release)
+                stats=export_city(source,van,ref,args.out/label,materials=materials[label])
                 stats['gates']=(before if label=='current' else after)['city_gates']
                 cities[region][label]=stats
             for record in cfg[region]['gates']:
                 gid=record[0];row={'name':gates[gid]['name']}
                 for label,source,city in [('current',release,before),('study',candidate,after)]:
                     if not any(g['id']==gid for g in city['city_gates']):continue
-                    row[label]=crop(city,source,release,van,record,region,gid+'-'+label,args.out)
+                    row[label]=crop(city,source,materials[label],van,record,gid+'-'+label,args.out)
                 meta['gates'][gid]=row
     (args.out/'cities.json').write_text(json.dumps(cities,ensure_ascii=False))
     (args.out/'study.json').write_text(json.dumps(meta,ensure_ascii=False))

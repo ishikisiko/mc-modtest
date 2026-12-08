@@ -2,7 +2,7 @@
 const doorMaterials={};
 
 async function prepareDoors(){
-  for(const id of ['iron','plank']){
+  for(const id of ['study-iron','study-plank','current-iron','current-plank']){
     const map=await new THREE.TextureLoader().loadAsync(id+'.png');
     map.magFilter=THREE.NearestFilter;
     doorMaterials[id]=new THREE.MeshLambertMaterial({map});
@@ -20,7 +20,7 @@ function createDoor(shot,study){
   for(const side of [-1,1]){
     const leaf=new THREE.Group();leaf.userData.side=side;leaves.add(leaf);
     const box=(mat,x,y,z,w,height,d)=>{
-      const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,height,d),doorMaterials[mat]);
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,height,d),doorMaterials[(study?'study-':'current-')+mat]);
       mesh.position.set(x,y+height/2,z);leaf.add(mesh);
     };
     const n=Math.ceil(half),pitch=half/n;
