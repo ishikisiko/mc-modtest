@@ -8,9 +8,9 @@
 
 ## 东荒的折街街市
 
-新生成的东荒州城在回车驿院北侧的南驿横街设七家街铺，柜台右键打开购买界面，使用下品灵石。驿院面档供应熟食，客栈休整仍在回车驿院前堂。各柜台的货品、规格、售价和新食物效果见 [铺面货单](../../src/main/resources/data/yuanxian/market/catalog.json)。新增汤面与既有灵膳共用菜效位置，茶饮和糖食使用自身的短时效果。柜架、布檐、陈列件与灯具的模型和碰撞读取同一份形状定义，由 `tools/market/generate.py` 导出资源。
+东荒折街在南驿设七家街铺，柜台右键打开购买界面，使用下品灵石。驿院面档供应熟食，客栈休整仍在回车驿院前堂。各柜台的货品、规格、售价和新食物效果见 [铺面货单](../../src/main/resources/data/yuanxian/market/catalog.json)。新增汤面与既有灵膳共用菜效位置，茶饮和糖食使用自身的短时效果。柜架、布檐、陈列件与灯具的模型和碰撞读取同一份形状定义，由 `tools/market/generate.py` 导出资源。
 
-[正式铺址](../../blueprints/province_capitals/market/donghuang.json)与正式整城蓝图共用道路和地坪。马厩沿用预览的分栏和双扇门，三匹持久化原版马只在各自所属区块的生成阶段加入。街市模板和铺面坐标随现行 V11/v4 资源打包。
+[东荒铺体蓝图](../../blueprints/province_capitals/market/donghuang.json)定义店面、柜架、布檐和陈列。自 0.196.0 起，七店和马栏按[两城落位配置](../../blueprints/province_capitals/renovation/cities.json)排入新街区。马厩沿用预览的分栏和双扇门，三匹持久化原版马只在各自所属区块的生成阶段加入。街市模板和铺面坐标随现行 V11/v4 资源打包。七城的改造方向、两城街市的可交易范围和待完成事项见[整城与街市进度](../design/provincial-renovation/2026-12-08/README.md)。
 
 ## 地区强度与并列档位（0.132.0）
 
