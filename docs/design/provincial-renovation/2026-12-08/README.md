@@ -1,6 +1,6 @@
 # 州城改造归档 · 2026 年 12 月 8 日
 
-**实施进度。** 0.196.0 先将东荒、灵岳的地形、街区、闭合城墙和三座绞盘城门接入新世界。两座地标随整城落下外形。其余城镇与地标交互、特效仍按设计稿推进。目前保存的是设计稿和可继续修改的源文件。灵岳整城稿与八件独立地标分别存放，合并落位属于后续实施。
+**实施进度。** 0.196.0 先将东荒、灵岳的地形、街区、闭合城墙和三座绞盘城门接入新世界。两座地标随整城落下外形。其余城镇与地标交互、特效仍按设计稿推进。归档保留可继续修改的整城研究稿和八件地标样件。
 
 ## 设计与源文件
 
@@ -13,13 +13,13 @@
 
 东荒改造稿已撤去东岸粮道旁的旧折街主市前场。原址随河岸放坡，近水处露出碎石，草坡接回粮道。[河岸近景](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/city/index.html#riverbank)
 
-东荒此前已有街铺、交易与真实马匹的游戏实现（`d77790621`、`4173eb139`）。本轮待统一实施的是后续整城改造及新增地标设计。正式东荒铺位可查[现行街市输入](../../../../blueprints/province_capitals/market/donghuang.json)。
+东荒七家店与三匹马在 0.196.0 随折街搬迁，柜台、马栏和原生经营设施一起落位。[商铺构造](../../../../blueprints/province_capitals/market/donghuang.json) · [两城落位参数](../../../../blueprints/province_capitals/renovation/cities.json)。
 
 ## 城防补充 · 东荒走线讨论
 
 **本轮七州改造要求整个城周有完整闭合的城防兜底。** 走线由各城的新地形和地块决定。墙段、山楼、陆关、水关与山体的衔接要能首尾合拢。V10 城墙记录属于此前版本，本轮走线以当前改造稿为底。
 
-东荒以正在评审的 272 × 448 格三驿长谷城建模。现稿的西山侧缘可沿地表进入西坡坊巷，东侧也可接入粮道。贴崖合围稿在西侧商院后和东侧府台后嵌墙，在缓坡设墙和山楼；双翼登山稿将两翼外推到高脊。两稿均接南北关，溪流的两次穿界均留水关。三格宽走线包住除两座陆关外的 77 处既有地块。两案处于比较阶段，随整城继续调整。[走线和高度场归档](donghuang-enclosure.zip) · [两案平面](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/donghuang-walls/index.html) · [城内三维试放](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/donghuang-walls/model.html)
+东荒以正在评审的 272 × 448 格三驿长谷城建模。现稿的西山侧缘可沿地表进入西坡坊巷，东侧也可接入粮道。贴崖合围稿在西侧商院后和东侧府台后嵌墙，在缓坡设墙和山楼；双翼登山稿将两翼外推到高脊。两稿均接南北关，溪流的两次穿界均留水关。三格宽走线包住除两座陆关外的 77 处既有地块。0.196.0 的游戏世界采用贴崖合围路线，双翼登山稿留作造型对照。[走线和高度场归档](donghuang-enclosure.zip) · [两案平面](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/donghuang-walls/index.html) · [城内三维试放](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/donghuang-walls/model.html)
 
 ## 七州城门
 
