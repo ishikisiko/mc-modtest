@@ -49,7 +49,7 @@ class WorldSimMerchantDutyTest {
 
     @Test void solarCommandsCannotAdvanceMoneyOrRestCooldown() {
         var sim = fixtures.fresh();sim.observeLifeDaylight(.25);
-        String offer = sim.commerceRules().offers("innkeeper").getFirst().id();
+        String offer = "inn_rest";
         assertTrue(sim.commitCommerce(fixtures.quote(sim,offer,WorldSimCommerceTest.A),WorldSimCommerceTest.A));
         byte[] saved = sim.toBytes();long clock = sim.lifeClockTicks();
         sim.observeLifeDaylight(.75);sim.observeLifeDaylight(.25);
