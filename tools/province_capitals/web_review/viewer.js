@@ -47,6 +47,59 @@ function viewpoint(city, site) {
   camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(...direction),distance);
   controls.update();
 }
+function enableKeyboardMovement() {
+  const bindings = new Set(['KeyW','KeyA','KeyS','KeyD']);
+  const held = new Set();
+  const offset = new THREE.Vector3();
+  let frame = null, previous = 0;
+
+  function move(now) {
+    const elapsed = Math.min(Math.max(0, now - previous), 100) / 1000;
+    previous = now;
+    const forward = Number(held.has('KeyW')) - Number(held.has('KeyS'));
+    const right = Number(held.has('KeyD')) - Number(held.has('KeyA'));
+    if (!elapsed || (!forward && !right)) return;
+    const angle = controls.getAzimuthalAngle();
+    const sin = Math.sin(angle), cos = Math.cos(angle);
+    const speed = Math.max(8, camera.position.distanceTo(controls.target) * .32);
+    offset.set(right*cos - forward*sin, 0, -right*sin - forward*cos)
+      .normalize().multiplyScalar(speed * elapsed);
+    camera.position.add(offset);
+    controls.target.add(offset);
+    controls.update();
+  }
+
+  function tick() {
+    move(performance.now());
+    frame = requestAnimationFrame(tick);
+  }
+  function stop() {
+    held.clear();
+    cancelAnimationFrame(frame);
+    frame = null;
+  }
+  canvas.addEventListener('keydown', event => {
+    if (!bindings.has(event.code) || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || !model) return;
+    event.preventDefault();
+    if (held.has(event.code)) return;
+    const now = performance.now();
+    if (frame === null) {
+      previous = now;
+      frame = requestAnimationFrame(tick);
+    } else move(now);
+    held.add(event.code);
+  });
+  canvas.addEventListener('keyup', event => {
+    if (!held.has(event.code)) return;
+    move(performance.now());
+    held.delete(event.code);
+    if (!held.size) stop();
+  });
+  canvas.addEventListener('blur', stop);
+  window.addEventListener('blur', stop);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+}
+
 async function get(path) {
   const response=await fetch(path);
   if(!response.ok) throw Error(path+' '+response.status);
@@ -100,6 +153,7 @@ async function start() {
   controls=new THREE.OrbitControls(camera,canvas);
   controls.maxPolarAngle=Math.PI*.49;controls.minDistance=2;controls.maxDistance=2800;
   controls.addEventListener('change',()=>renderer.render(scene,camera));
+  enableKeyboardMovement();
   addEventListener('resize',resize);resize();
   manifest=await (await get('manifest.json')).json();
   for(const [key,c] of Object.entries(manifest.cities))select.add(new Option(c.name,key));
