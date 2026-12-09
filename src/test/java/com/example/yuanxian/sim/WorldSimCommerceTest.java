@@ -390,8 +390,8 @@ class WorldSimCommerceTest {
             assertNotNull(rules);
             graph = new WorldPlan(SEED, new WorldPlanRules(new String(rules.readAllBytes(), StandardCharsets.UTF_8))).graph();
         }
-        var prices = Map.of("donghuang", 5, "lingyue", 10, "beiyuan", 25, "donghai", 50,
-                "ximo", 50, "nanjiang", 85, "moyu", 85, "zhongzhou", 130);
+        var prices = Map.of("donghuang", 5, "lingyue", 21, "beiyuan", 41, "donghai", 69,
+                "ximo", 69, "nanjiang", 105, "moyu", 105, "zhongzhou", 149);
         for (var entry : prices.entrySet()) {
             var sim = fresh(graph, entry.getKey());
             var rest = quote(sim, "inn_rest", A);

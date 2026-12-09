@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.196.4
+
+- 东荒客栈疗养保留 5 枚下品灵石。其余州按 `5 + 4(x + 1)²` 计算，档位序号从灵岳的 1 算起。
+
 ## 0.196.3
 
 - 客栈疗养按客栈所在州收费。东荒起价 5 枚下品灵石，随州档位按二次曲线递增，同档同价。

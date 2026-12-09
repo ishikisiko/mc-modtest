@@ -170,8 +170,10 @@ public final class CommerceEngine {
         var site = ctx.state.life.sites.get(siteId);
         if (site == null) return offer.price();
         int tier = ctx.region(site.regionId()).tier();
-        int rung = Math.max(0, RungLadder.ladder(ctx.graph).indexOf(tier));
-        long price = offer.price() + (long) ctx.data.commerceRules().restPriceQuadratic() * rung * rung;
+        int rung = RungLadder.ladder(ctx.graph).indexOf(tier);
+        if (rung <= 0) return offer.price();
+        int rungNumber = rung + 1;
+        long price = offer.price() + (long) ctx.data.commerceRules().restPriceQuadratic() * rungNumber * rungNumber;
         return (int) Math.min(price, CommerceRules.MAX_PRICE);
     }
     /** Caller first prepares a complete inventory replacement, then commits this receipt once. */
