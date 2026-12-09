@@ -44,11 +44,11 @@ node --check web/drop-workbench/techniques.js
 
 ## 部署与持久运行
 
-部署机已有 `cloudflared`、静态 HTTPS 域名及用户 systemd。密码通过私密文件提供，不写入命令参数值、源码或网站。安装前先生成完整网站。部署命令中的源码仓库路径应指向日后实际编译的正式仓库。
+部署机已有 `cloudflared`、静态 HTTPS 域名及用户 systemd。密码通过私密文件提供，不写入命令参数值、源码或网站。安装前先生成完整网站。`--repo` 指向用于正式编译的长期主工作区，服务从该目录读取和保存掉落表。
 
 ```bash
 python3 -m tools.drop_workbench.install \
-  --repo /tmp/mc-female-npc-polish \
+  --repo /home/ubuntu/code/mc/mc-modtest \
   --site reports/drop-workbench/site \
   --password-file /home/ubuntu/.local/state/myvillage-drop-workbench/access-password
 systemctl --user status myvillage-drop-workbench.service

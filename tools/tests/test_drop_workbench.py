@@ -141,6 +141,20 @@ class HttpTest(WorkbenchTest):
     def test_no_password_or_token_in_public_state(self):
         status,data=self.call('/api/state');self.assertEqual(200,status);self.assertNotIn('fixture-password',json.dumps(data));self.assertEqual(SOURCE.as_posix(),data['path']);self.assertFalse(self.call('/api/health')[1]['authenticated'])
 
+    def test_missing_drop_table_returns_readable_error_and_recovers(self):
+        self.file.unlink()
+        request = urllib.request.Request(self.base + '/api/state', headers={'Origin': ORIGIN})
+        with self.assertLogs(level='ERROR') as logs, self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(request).close()
+        with caught.exception as response:
+            self.assertEqual(503, response.code)
+            self.assertEqual(ORIGIN, response.headers['Access-Control-Allow-Origin'])
+            self.assertIn('无法读取统一掉落表', json.load(response)['error'])
+        self.assertIn('FileNotFoundError', logs.output[0])
+
+        self.file.write_bytes(self.original)
+        self.assertEqual(self.data, self.call('/api/state')[1]['config'])
+
 class NativeLootAndCategoriesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

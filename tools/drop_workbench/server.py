@@ -1,6 +1,6 @@
 """独立工作台API：只写统一掉落表，提供权限、校验、备份和并发冲突保护。"""
 from __future__ import annotations
-import argparse,base64,fcntl,hashlib,hmac,json,os,secrets,tempfile,threading,time
+import argparse,base64,fcntl,hashlib,hmac,json,logging,os,secrets,tempfile,threading,time
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -62,7 +62,13 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if not self.origin_allowed():return self.reply(403,{'error':'来源不允许'})
         if path=='/api/health':return self.reply(200,{'status':'ok','authenticated':self.server.allowed(self.headers.get('Authorization',''))})
-        if path=='/api/state':return self.reply(200,self.server.store.read())
+        if path=='/api/state':
+            try:
+                state = self.server.store.read()
+            except (OSError, Invalid):
+                logging.exception('无法读取统一掉落表 %s', self.server.store.file)
+                return self.reply(503, {'error': '服务端无法读取统一掉落表，请联系管理员检查配置。'})
+            return self.reply(200, state)
         if path=='/api/history':
             if not self.server.allowed(self.headers.get('Authorization','')):return self.reply(401,{'error':'请先解锁编辑'})
             records=sorted((self.server.store.state/'history').glob('*.json'),key=lambda p:(p.stat().st_mtime,p.name),reverse=True)[:40]
