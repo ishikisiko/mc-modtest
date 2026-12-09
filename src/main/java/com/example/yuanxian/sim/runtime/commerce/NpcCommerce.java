@@ -34,18 +34,23 @@ public final class NpcCommerce {
         if(!valid(player,npc,sim)) {
             player.displayClientMessage(Component.translatable("message.yuanxian.commerce.off_duty"),true);return true;
         }
-        var rules=sim.commerceRules();var offers=rules.offers(life.role());
-        if(offers.isEmpty())return false;
+        var rules=sim.commerceRules();var catalogue=rules.offers(life.role());
+        if(catalogue.isEmpty())return false;
         // Fail explicitly before opening a menu or mutating an inventory on invalid pack items.
         try {
             CommerceInventory.item(rules.currency());
-            offers.forEach(o->{if(!o.kind().equals("rest"))CommerceInventory.item(o.item());});
+            catalogue.forEach(o->{if(!o.kind().equals("rest"))CommerceInventory.item(o.item());});
         } catch (IllegalArgumentException invalidPack) {
             org.slf4j.LoggerFactory.getLogger(NpcCommerce.class).warn("NPC commerce item definition unavailable", invalidPack);
             player.displayClientMessage(Component.translatable("screen.yuanxian.commerce.status.unavailable"),true);
             return true;
         }
         sim.registerPlayerActor(player.getUUID().toString(),player.getGameProfile().getName());
+        var offers = catalogue.stream().map(offer -> {
+            if (!offer.kind().equals("rest")) return offer;
+            var quote = sim.quoteCommerce(life.personId(), WorldSimAvatars.lifeEpoch(npc), offer.id(), player.getUUID().toString());
+            return offer.withPrice(quote.price());
+        }).toList();
         sim.refreshProductionOrders();
         var orders = sim.productionOrders(life.siteId(), life.role());
         var supply = sim.lifeSite(life.siteId()).map(site -> com.example.yuanxian.sim.commerce.SupplyRules.get()

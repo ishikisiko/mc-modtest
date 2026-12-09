@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.196.3
+
+- 客栈疗养按客栈所在州收费。东荒起价 5 枚下品灵石，随州档位按二次曲线递增，同档同价。
+- 凝露羊肉汤使脱战自然回血和打坐调息回血速度翻倍。喝汤后打坐每秒恢复 3% 最大生命。
+
 ## 0.196.2
 
 - 筑基辟谷后取消脱战自动回血。吐纳打坐每秒恢复 1.5% 最大生命，凝露羊肉汤将调息回血速度提高 20%。

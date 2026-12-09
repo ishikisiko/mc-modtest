@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.commerce;
 
+import com.example.yuanxian.region.runtime.RungLadder;
 import com.example.yuanxian.sim.engine.SimContext;
 import com.example.yuanxian.sim.life.*;
 import com.example.yuanxian.sim.profession.ProfessionEngine;
@@ -160,7 +161,18 @@ public final class CommerceEngine {
             if(count<quantity && reason.equals("ok"))reason=o.kind().equals("sell")?"cannot_buy":"out_of_stock";
         }
         return new Quote(reason,site,person,epoch,offerId,m==null?-1:m.revision,Math.max(0,count),
-                o==null||quantity<1||quantity>ctx.data.commerceRules().stockLimit()?0:o.price()*quantity,player,quantity);
+                o==null||quantity<1||quantity>ctx.data.commerceRules().stockLimit()?0:unitPrice(ctx,site,o)*quantity,
+                player,quantity);
+    }
+
+    private static int unitPrice(SimContext ctx, String siteId, CommerceRules.Offer offer) {
+        if (!offer.kind().equals("rest")) return offer.price();
+        var site = ctx.state.life.sites.get(siteId);
+        if (site == null) return offer.price();
+        int tier = ctx.region(site.regionId()).tier();
+        int rung = Math.max(0, RungLadder.ladder(ctx.graph).indexOf(tier));
+        long price = offer.price() + (long) ctx.data.commerceRules().restPriceQuadratic() * rung * rung;
+        return (int) Math.min(price, CommerceRules.MAX_PRICE);
     }
     /** Caller first prepares a complete inventory replacement, then commits this receipt once. */
     public static boolean commit(SimContext ctx,Quote expected,String player) {

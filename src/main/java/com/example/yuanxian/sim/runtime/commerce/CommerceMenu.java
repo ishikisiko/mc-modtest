@@ -108,6 +108,11 @@ public final class CommerceMenu extends AbstractContainerMenu {
         var offer=offers.get(intent.offer());
         var quote=sim.quoteCommerce(npc.ledgerPersonId(),WorldSimAvatars.lifeEpoch(npc),offer.id(),player.getUUID().toString(),intent.quantity());
         if(!quote.ready()){result(quote.result());broadcastChanges();return;}
+        if (quote.price() != offer.price() * intent.quantity()) {
+            result("stale");
+            broadcastChanges();
+            return;
+        }
         if(offer.kind().equals("rest")) {
             String refusal=NpcCommerce.restRefusal(player,npc,sim);
             if(!refusal.equals("ok")){result(refusal);broadcastChanges();return;}

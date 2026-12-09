@@ -7,7 +7,7 @@ import java.util.*;
 /** Authored offers; player payments are independent of the town's NPC life budget. */
 public record CommerceRules(String currency, int stockLimit, int interactionRange, int stationRange,
         int restCooldownTicks, int restSafeTicks, int actionIntervalTicks, double restHealthFraction, double restQiFraction,
-        List<Offer> offers, List<Staff> staff) {
+        int restPriceQuadratic, List<Offer> offers, List<Staff> staff) {
     public static final int MAX_OFFERS = 256;
     // stock_limit <= 20,000, so a bounded batch stays within signed int currency amounts.
     public static final int MAX_PRICE = 100_000;
@@ -22,11 +22,15 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
         public boolean unlimited() { return pool.equals("unlimited"); }
         public boolean recycling() { return pool.equals("recycle"); }
         public String stockKey() { return pillQuality > 1 ? item + "#" + pillQuality : item; }
+        public Offer withPrice(int price) {
+            return new Offer(id, role, kind, item, quantity, price, pool, units, initialStock, capacity,
+                    medicineCost, pillQuality, restockDays, restockStock);
+        }
     }
     public record Staff(String role, String home, String work) { }
     public CommerceRules { offers=List.copyOf(offers); staff=List.copyOf(staff); }
     /** Old pure simulation fixtures deliberately have no new economy. */
-    public static CommerceRules disabled() { return new CommerceRules("yuanxian:low_grade_spirit_stone",1,4,3,1200,100,4,.25,.25,List.of(),List.of()); }
+    public static CommerceRules disabled() { return new CommerceRules("yuanxian:low_grade_spirit_stone",1,4,3,1200,100,4,.25,.25,0,List.of(),List.of()); }
     public List<Offer> offers(String role) { return offers.stream().filter(o->o.role().equals(role)).toList(); }
     public Offer offer(String id) { return offers.stream().filter(o->o.id().equals(id)).findFirst().orElse(null); }
     public static String stockItem(String key) { int at=key.indexOf('#');return at<0?key:key.substring(0,at); }
@@ -40,7 +44,7 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
         try {
             fields(root,"schema","currency","stock_limit","interaction_range","station_range","rest_cooldown_ticks",
                     "rest_safe_ticks","action_interval_ticks","rest_health_fraction","rest_qi_fraction","offers","staff",
-                    "pill_trading","herb_restock","starter_manual");
+                    "pill_trading","herb_restock","starter_manual","rest_price_quadratic");
             integer(root,"schema",1,1);
             int limit=integer(root,"stock_limit",1,20_000);
             List<Offer> offers=new ArrayList<>(); Set<String> ids=new HashSet<>();
@@ -163,7 +167,9 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
             if(currency.equals("minecraft:air"))throw new IllegalArgumentException("Invalid currency");
             return new CommerceRules(currency,limit,integer(root,"interaction_range",2,8),
                     integer(root,"station_range",1,8),integer(root,"rest_cooldown_ticks",200,240_000),
-                    integer(root,"rest_safe_ticks",0,2400),integer(root,"action_interval_ticks",1,40),decimal(root,"rest_health_fraction",0,1),decimal(root,"rest_qi_fraction",0,1),offers,staff);
+                    integer(root,"rest_safe_ticks",0,2400),integer(root,"action_interval_ticks",1,40),
+                    decimal(root,"rest_health_fraction",0,1),decimal(root,"rest_qi_fraction",0,1),
+                    integer(root,"rest_price_quadratic",1,MAX_PRICE),offers,staff);
         } catch(RuntimeException e) { throw new SimDataException(file,"commerce",e.getMessage()); }
     }
     private static void fields(JsonObject o,String... keys) {

@@ -1,10 +1,13 @@
 package com.example.yuanxian.sim;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.example.yuanxian.region.runtime.RegionGraph;
 import com.example.yuanxian.sim.commerce.*;
 import com.example.yuanxian.sim.combat.NpcCombatProfile;
 import com.example.yuanxian.sim.life.*;
 import com.example.yuanxian.sim.model.*;
+import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.*;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
@@ -44,8 +47,12 @@ class WorldSimCommerceTest {
         assertTrue(bulk(sim,id,B,1).ready());assertEquals(before.items(),market(sim).items());
     }
     WorldSim fresh() {
+        var graph = SimFixtures.graph(SEED);
+        return fresh(graph, graph.regions().getFirst().id());
+    }
+
+    private WorldSim fresh(RegionGraph graph, String region) {
         var state=new WorldState();state.seed=SEED;state.tierId="small";state.genesisDaysPerYear=24;
-        var graph=SimFixtures.graph(SEED);String region=graph.regions().getFirst().id();
         for(var r:graph.regions())state.regions.put(r.id(),new RegionState(r.id()));
         for(int id=1;id<=4;id++) {
             var p=new Person();p.id=id;p.surname="林";p.given="商"+id;p.regionId=region;p.homeRegionId=region;
@@ -377,6 +384,26 @@ class WorldSimCommerceTest {
         sim.setLifePlaceAvailability(SITE,r.workId(),"blocked");assertEquals("off_duty",quote(sim,BUY,A).result());
         assertFalse(sim.commitCommerce(old,A));assertEquals(before,market(sim));
     }
+    @Test void innRestUsesTheSiteProvinceAndSharedProgressionTiers() throws Exception {
+        RegionGraph graph;
+        try (var rules = WorldPlanRules.class.getResourceAsStream(WorldPlanRules.RESOURCE)) {
+            assertNotNull(rules);
+            graph = new WorldPlan(SEED, new WorldPlanRules(new String(rules.readAllBytes(), StandardCharsets.UTF_8))).graph();
+        }
+        var prices = Map.of("donghuang", 5, "lingyue", 10, "beiyuan", 25, "donghai", 50,
+                "ximo", 50, "nanjiang", 85, "moyu", 85, "zhongzhou", 130);
+        for (var entry : prices.entrySet()) {
+            var sim = fresh(graph, entry.getKey());
+            var rest = quote(sim, "inn_rest", A);
+            assertTrue(rest.ready(), entry.getKey());
+            assertEquals(entry.getValue().intValue(), rest.price(), entry.getKey());
+            assertTrue(sim.commitCommerce(rest, A), entry.getKey());
+            assertEquals("rest_cooldown", quote(sim, "inn_rest", A).result(), entry.getKey());
+            var manuals = sim.commerceRules().offers("innkeeper").getFirst();
+            assertEquals(10, quote(sim, manuals.id(), A).price(), entry.getKey());
+        }
+    }
+
     @Test void innCooldownSurvivesNormalSaveAndIsSharedPerPlayer() {
         var sim=fresh();String rest=sim.commerceRules().offers("innkeeper").stream().filter(o->o.kind().equals("rest")).findFirst().orElseThrow().id();
         assertTrue(sim.commitCommerce(quote(sim,rest,A),A));assertEquals("rest_cooldown",quote(sim,rest,A).result());

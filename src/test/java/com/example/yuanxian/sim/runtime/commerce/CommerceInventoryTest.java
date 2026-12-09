@@ -61,8 +61,16 @@ class CommerceInventoryTest {
     }
     @Test void paidRestOnlyRemovesCurrencyAndRejectsUnknownOrAirCurrency() {
         var rest=new CommerceRules.Offer("inn_rest","innkeeper","rest","minecraft:air",0,5,"service",0,0,1,0,0,0,0);
-        var bag=List.of(new ItemStack(Items.EMERALD,9));var plan=CommerceInventory.plan(bag,"minecraft:emerald",rest);
-        assertTrue(plan.ready());assertEquals(4,plan.items().get(0).getCount());assertEquals(9,bag.get(0).getCount());
+        var bag = List.of(new ItemStack(Items.EMERALD, 64), new ItemStack(Items.EMERALD, 64),
+                new ItemStack(Items.EMERALD, 6));
+        var plan = CommerceInventory.plan(bag, "minecraft:emerald", rest.withPrice(130));
+        assertTrue(plan.ready());
+        assertTrue(plan.items().get(0).isEmpty());
+        assertTrue(plan.items().get(1).isEmpty());
+        assertEquals(4, plan.items().get(2).getCount());
+        assertEquals(64, bag.get(0).getCount());
+        assertEquals("insufficient_funds", CommerceInventory.plan(bag.subList(0, 2), "minecraft:emerald",
+                rest.withPrice(130)).result());
         assertThrows(IllegalArgumentException.class,()->CommerceInventory.item("yuanxian:unknown_test_item"));
         assertThrows(IllegalArgumentException.class,()->CommerceInventory.item("minecraft:air"));
     }

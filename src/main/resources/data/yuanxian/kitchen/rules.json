@@ -348,7 +348,7 @@
       "name": "凝露羊肉汤",
       "nutrition": 9,
       "saturation": 11,
-      "percent": 20,
+      "percent": 100,
       "ingredients": [
         {
           "item": "minecraft:mutton",
