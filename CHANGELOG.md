@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.196.5
+
+- 东荒镇谷古剑和灵岳镇岳玄璧按多方块造型重建。古剑采用连续的剑刃和卷云纹，玄璧有贯通的璧孔、青玉山纹和云纹浮雕。
+- 古剑暖光沿卷云纹缓缓下行，玄璧青光从孔沿两侧上升并点亮云纹。两座在新生成的城镇中使用新版地标。
+
 ## 0.196.4
 
 - 东荒客栈疗养保留 5 枚下品灵石。其余州按 `5 + 4(x + 1)²` 计算，档位序号从灵岳的 1 算起。

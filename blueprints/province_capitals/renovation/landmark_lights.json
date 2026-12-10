@@ -1,0 +1,14 @@
+{
+  "donghuang": {
+    "period_seconds": 16,
+    "motes": 9,
+    "colors": ["ffd17b", "86f9cf"],
+    "flow": {"start": 0.9, "duration": 10.9, "fade_start": 11.0, "fade_end": 13.3}
+  },
+  "lingyue": {
+    "period_seconds": 20,
+    "motes": 11,
+    "colors": ["80ffd4", "a5ffdd", "80ffd4"],
+    "flow": {"start": 0.8, "duration": 12.2, "fade_start": 14.1, "fade_end": 18.2}
+  }
+}

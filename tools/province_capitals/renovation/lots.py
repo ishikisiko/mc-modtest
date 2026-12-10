@@ -2,9 +2,9 @@
 from copy import deepcopy
 import json
 import numpy as np
-from .terrain import DESIGN,FRAME,PAVE,STONE,WARM,LAMP,public_path
+from .terrain import FRAME,PAVE,WARM,LAMP,public_path
 from .volume import Move,FACES
-from zipfile import ZipFile
+from .landmarks import stamp as stamp_landmark
 
 def grade(w,b):
     x,z,X,Z=b
@@ -116,16 +116,7 @@ def populate(w,cfg,data,region):
     if region=='donghuang':
         b=landmark['new'];mx,mz=(b[0]+b[2])//2,(b[1]+b[3])//2;y=round(landmark['y'])+lift
     else:_,mx,y,mz=landmark;mx,mz,y=round(mx*sc),round(mz*sc),round(y)+lift
-    with ZipFile(DESIGN/'landmarks.zip') as arch:lm=json.loads(arch.read(region+'.plan.json'))
-    choices={'bronze':'minecraft:cut_copper','brass':'minecraft:exposed_cut_copper','timber':FRAME,'leaf':'minecraft:azalea_leaves[persistent=true]','stone':STONE,'basalt':'minecraft:polished_basalt','metal':'minecraft:cut_copper','jade':'minecraft:prismarine',
-             'glow':'minecraft:sea_lantern','wood':FRAME,'gold':'minecraft:cut_copper'}
-    for x,yy,z,n,mid,_ in lm['runs']:
-        mat=lm['materials'][mid-1];state=choices.get(mat['tile'],STONE)
-        if any(s in mat['key'] for s in ('jade','teal')):state='minecraft:prismarine'
-        state={'redrock':'minecraft:red_terracotta','ochre':'minecraft:terracotta','steel':'minecraft:iron_block','silver':'minecraft:iron_block','patina':'minecraft:oxidized_cut_copper','jade2':'minecraft:prismarine_bricks','jade4':'minecraft:dark_prismarine','gold':'minecraft:gold_block','incise':'minecraft:dark_prismarine'}.get(mat['key'],state)
-        if any(s in mat['key'] for s in ('glow','light')):state='minecraft:sea_lantern'
-        w.blocks[y+1+yy,mz+z,mx+x:mx+x+n]=w.code(state)
-    bb=[mx+lm['minimum'][0],mz+lm['minimum'][2],mx+lm['maximum'][0],mz+lm['maximum'][2]]
+    bb=stamp_landmark(w,region,(mx,y+1,mz))
     c['blueprint']['landmark'].update(bounds=bb,origin=[mx,y+1,mz]);spot=[mx,y+1,bb[3]+2]
     w.set(spot[0],y,spot[2],PAVE)
     places.append(dict(id='landmark_cultivation',kind='cultivate',building_id='main_landmark',pos=spot,block_pos=spot,block='',capacity=3))
