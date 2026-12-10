@@ -34,7 +34,8 @@ public final class ModPayloads {
     // 向玩家同步附近省城的地图身份与实际落点。
     // 协议96增加服务器同步的药效图标。
     // 协议104扩充器谱同步，并移开锻器台的器谱按钮区间。
-    public static final String PROTOCOL_VERSION = "113";
+    // 协议114增加东荒剑坪熟练度转移。
+    public static final String PROTOCOL_VERSION = "114";
 
     private ModPayloads() {
     }
@@ -45,6 +46,7 @@ public final class ModPayloads {
 
     private static void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        com.example.yuanxian.worldplan.landmark.DonghuangTransferIntent.register(registrar);
         com.example.yuanxian.exploration.treasure.FragmentFocusPayload.register(registrar);
         registrar.playToClient(MedicineEffectsPayload.TYPE, MedicineEffectsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> MedicineEffectsPayload.receive(payload)));

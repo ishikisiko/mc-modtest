@@ -3,6 +3,7 @@ package com.example.yuanxian.client.landmark;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.worldplan.landmark.CapitalLandmarkContent;
 import com.example.yuanxian.worldplan.landmark.LandmarkSurfaceBlock;
+import com.example.yuanxian.worldplan.landmark.DonghuangTransferMenu;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.RenderType;
@@ -20,6 +21,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +46,11 @@ public final class CapitalLandmarkClient {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(CapitalLandmarkContent.ENTITY.get(),LandmarkLights::new);
+    }
+
+    @SubscribeEvent
+    public static void screens(RegisterMenuScreensEvent event) {
+        event.register(DonghuangTransferMenu.TYPE.get(), DonghuangTransferScreen::new);
     }
 
     private static BakedQuad bake(LandmarkMesh.Face face, TextureAtlasSprite sprite) {

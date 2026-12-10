@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.196.7
+
+- 东荒镇谷古剑的两块拓纹石可打开熟练度转移界面，选择两门原始学习境界与品阶相同的已学功法。
+- 转出方扣除实际转入的点数，转入方到圆满停收。结算后暖光从左侧拓纹石沿剑脊走向右侧。
+
 ## 0.196.6
 
 - 四类通用秘籍重绘为 64×64 贴图。可研读的秘籍按功法显示 17 种细分造型，覆盖兵器、五行、遗迹传承、三栏心法和两门身法。

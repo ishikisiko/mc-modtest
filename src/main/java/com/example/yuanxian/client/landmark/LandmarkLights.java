@@ -3,6 +3,7 @@ package com.example.yuanxian.client.landmark;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.landmark.CapitalLandmarkContent.LightAnchor;
+import com.example.yuanxian.worldplan.landmark.DonghuangStones;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -20,11 +21,13 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 final class LandmarkLights implements BlockEntityRenderer<LightAnchor> {
     private static final ResourceLocation MOTE = resource("textures/block/sword_qi_mote.png");
     private static final double TAU = Math.PI*2;
     private static final float LIFT = .007f;
+    private static final double TRANSFER_SECONDS = 3.6;
     private final List<Lighting> lights = LandmarkMesh.LANDMARKS.stream().map(art -> Lighting.read(art.id())).toList();
 
     LandmarkLights(BlockEntityRendererProvider.Context context) {}
@@ -65,7 +68,50 @@ final class LandmarkLights implements BlockEntityRenderer<LightAnchor> {
                 }
             }
         }
-        motes(jade,pose,buffers.getBuffer(RenderType.entityTranslucentEmissive(MOTE,false)),overlay,seconds,settings);
+        var motes = buffers.getBuffer(RenderType.entityTranslucentEmissive(MOTE,false));
+        motes(jade,pose,motes,overlay,seconds,settings);
+        if (!jade && anchor.transferTick() >= 0) {
+            double elapsed = (anchor.getLevel().getGameTime() - anchor.transferTick() + partial) / 20.0;
+            if (elapsed >= 0 && elapsed < TRANSFER_SECONDS) transfer(pose, motes, overlay, elapsed);
+        }
+    }
+
+    private static void transfer(PoseStack pose, VertexConsumer out, int overlay, double elapsed) {
+        Vec3 left = DonghuangStones.center(0);
+        Vec3 right = DonghuangStones.center(1);
+        pad(pose, out, overlay, left, 0xffcc79, pulse(elapsed - .28, .26));
+        pad(pose, out, overlay, right, 0xffe4ab, pulse(elapsed - 3.19, .29));
+        for (int i = 5; i >= 0; i--) {
+            double t = elapsed - i * .066;
+            if (t < .21 || t > 3.4) continue;
+            Vec3 p = transferPoint(left, right, t);
+            double fade = smooth(.21, .45, t) * (1 - smooth(2.99, 3.4, t));
+            float size = .53f - .055f * i;
+            int color = i == 0 ? 0xfff1cc : 0xffc875;
+            int alpha = (int) (fade * (240 - i * 34));
+            drawMote(pose, out, overlay, p.x, p.y, p.z, size, color, alpha);
+        }
+    }
+
+    private static Vec3 transferPoint(Vec3 left, Vec3 right, double t) {
+        Vec3 rise = new Vec3(-.5, 23, 3.71);
+        Vec3 spine = new Vec3(1.0, 32, 3.74);
+        Vec3 fall = new Vec3(.25, 17, 3.68);
+        if (t < 1.1) return left.add(0, .16, 0).lerp(rise, smooth(.21, 1.1, t));
+        if (t < 1.75) return rise.lerp(spine, smooth(1.1, 1.75, t));
+        if (t < 2.5) return spine.lerp(fall, smooth(1.75, 2.5, t));
+        return fall.lerp(right.add(0, .16, 0), smooth(2.5, 3.28, t));
+    }
+
+    private static void pad(PoseStack pose, VertexConsumer out, int overlay, Vec3 center, int color, double glow) {
+        if (glow < .02) return;
+        float x = (float) center.x, y = (float) center.y + .015f, z = (float) center.z;
+        float extent = 1.9f;
+        int alpha = (int) (188 * glow);
+        put(pose, out, x - extent, y, z - extent, 0, 0, color, alpha, overlay, 0, 1, 0);
+        put(pose, out, x - extent, y, z + extent, 0, 1, color, alpha, overlay, 0, 1, 0);
+        put(pose, out, x + extent, y, z + extent, 1, 1, color, alpha, overlay, 0, 1, 0);
+        put(pose, out, x + extent, y, z - extent, 1, 0, color, alpha, overlay, 0, 1, 0);
     }
 
     private static double intensity(boolean jade, int layer, double x, double y, double t, Flow flow) {
@@ -109,17 +155,22 @@ final class LandmarkLights implements BlockEntityRenderer<LightAnchor> {
             int alpha = (int)(88*fade);
             if (alpha<2) continue;
             float size = .18f+.095f*(i*3%7)/6;
-            pose.pushPose();
-            pose.translate(x,y,z);
-            for (int plane = 0; plane < 2; plane++) {
-                if (plane==1) pose.mulPose(Axis.YP.rotationDegrees(90));
-                put(pose,out,-size,-size,0,0,1,color,alpha,overlay,0,0,1);
-                put(pose,out,size,-size,0,1,1,color,alpha,overlay,0,0,1);
-                put(pose,out,size,size,0,1,0,color,alpha,overlay,0,0,1);
-                put(pose,out,-size,size,0,0,0,color,alpha,overlay,0,0,1);
-            }
-            pose.popPose();
+            drawMote(pose, out, overlay, x, y, z, size, color, alpha);
         }
+    }
+
+    private static void drawMote(PoseStack pose, VertexConsumer out, int overlay, double x, double y, double z,
+                                 float size, int color, int alpha) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        for (int plane = 0; plane < 2; plane++) {
+            if (plane == 1) pose.mulPose(Axis.YP.rotationDegrees(90));
+            put(pose, out, -size, -size, 0, 0, 1, color, alpha, overlay, 0, 0, 1);
+            put(pose, out, size, -size, 0, 1, 1, color, alpha, overlay, 0, 0, 1);
+            put(pose, out, size, size, 0, 1, 0, color, alpha, overlay, 0, 0, 1);
+            put(pose, out, -size, size, 0, 0, 0, color, alpha, overlay, 0, 0, 1);
+        }
+        pose.popPose();
     }
 
     private static void put(PoseStack pose, VertexConsumer out, float x, float y, float z, float u, float v,
