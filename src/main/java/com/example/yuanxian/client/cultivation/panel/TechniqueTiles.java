@@ -2,6 +2,7 @@ package com.example.yuanxian.client.cultivation.panel;
 
 import com.example.yuanxian.cultivation.technique.DefenseHeartText;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
+import com.example.yuanxian.client.cultivation.ManualIcons;
 import com.example.yuanxian.combat.SkillBindingRules;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.cultivation.data.HeartMethod;
@@ -47,7 +48,10 @@ final class TechniqueTiles {
     static PanelAssets.Icon icon(PanelContext c, ResourceLocation id) {
         if (ObservationRules.ID.equals(id) || FateAbilityDefinition.find(id).isPresent() || ArmorSetRules.skill(id).isPresent())
             return PanelAssets.category(TechniqueCategory.ACTIVE);
-        return PanelAssets.technique(id,c.technique(id).map(TechniqueDefinition::category).orElse(null));
+        var technique = c.technique(id).orElse(null);
+        if (technique == null) return PanelAssets.technique(id, null);
+        var texture = ManualIcons.texture(id, technique);
+        return texture != null ? new PanelAssets.Icon(texture, ManualIcons.SIZE) : PanelAssets.technique(id, technique.category());
     }
     static void draw(GuiGraphics g, PanelContext c, Hit hit, boolean selected, boolean hovered) {
         var f = c.font();var d = c.technique(hit.id()).orElse(null);var p = palette(c,hit.id());

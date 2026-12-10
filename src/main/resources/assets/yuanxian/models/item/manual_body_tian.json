@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/manual_body"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yuanxian:item/technique_manuals/tian/body"
+  }
 }

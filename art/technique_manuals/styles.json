@@ -1,0 +1,23 @@
+[
+  {"name": "core", "category": "core"},
+  {"name": "active", "category": "active"},
+  {"name": "movement", "category": "movement"},
+  {"name": "body", "category": "body"},
+  {"name": "sword", "category": "active", "school": "yuanxian:sword"},
+  {"name": "spear", "category": "active", "school": "yuanxian:spear"},
+  {"name": "fist", "category": "active", "school": "yuanxian:fist"},
+  {"name": "metal", "category": "active", "school": "yuanxian:metal_arts"},
+  {"name": "wood", "category": "active", "school": "yuanxian:wood_arts"},
+  {"name": "water", "category": "active", "school": "yuanxian:water_arts"},
+  {"name": "fire", "category": "active", "school": "yuanxian:fire_arts"},
+  {"name": "earth", "category": "active", "school": "yuanxian:earth_arts"},
+  {"name": "return", "category": "active", "technique": "yuanxian:huifeng_yujian_jue"},
+  {"name": "shade", "category": "active", "technique": "yuanxian:fenying_bu"},
+  {"name": "ember", "category": "active", "technique": "yuanxian:fuhuo_jue"},
+  {"name": "ruler", "category": "active", "technique": "yuanxian:zhenyue_jue"},
+  {"name": "attack", "category": "core", "heart": "attack"},
+  {"name": "guard", "category": "core", "heart": "defense"},
+  {"name": "spirit", "category": "core", "heart": "spirit"},
+  {"name": "cloud_step", "category": "movement", "technique": "yuanxian:liuyun_bu"},
+  {"name": "snow_step", "category": "movement", "technique": "yuanxian:taxue_wuhen"}
+]

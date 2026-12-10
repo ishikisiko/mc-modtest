@@ -1,276 +1,155 @@
 #!/usr/bin/env python3
-"""Generate the technique-manual (秘籍) item textures: four 16x16 pixel-art icons, two layers each.
-
-One icon per technique category, shared by the four grades of that category:
-
-  manual_core      线装书  a thread-bound book: tinted cover, paper title slip, stitched spine, page block
-  manual_active    卷轴    a rolled scroll lying diagonally: tinted silk wrap, wooden roller knobs, red tie cord
-  manual_movement  折页    an accordion-folded book standing in a zigzag: tinted covers, inked paper panels
-  manual_body      玉简    a jade slip: tinted jade tablet with grain and inscription, red cord and tassel
-
-Each icon is written as two files the item model stacks (``minecraft:item/generated``):
-
-  textures/item/manual_<category>.png       layer0, untinted: outline, paper, ink, thread, wood, cord, glints
-  textures/item/manual_<category>_tint.png  layer1, tint index 1: white (or grey, for shading) where the
-                                            grade colour (YuanxianClient) multiplies in; alpha 0 elsewhere
-
-The two layers never overlap: a pixel belongs to exactly one of them, so the line art is never hidden
-under the tint layer. The art is the character grids below; edit them and rerun, never the PNGs.
-
-Usage: python3 tools/gen_manual_textures.py [--check] [--preview DIR]
-  (no flag)  write the eight PNGs.
-  --check    exit non-zero if any PNG on disk differs from what would be generated.
-  --preview  also write DIR/manual_textures_preview.png: every icon in all four grade colours, 16x
-             nearest-neighbour, for review (not a release artefact).
-
-Standard library only (zlib + struct), as tools/gen_meridian_figure.py.
-"""
+"""Export the authored 64-pixel manual textures and their item model overrides."""
 from __future__ import annotations
 
 import argparse
-import struct
-import sys
-import zlib
+import io
+import json
 from pathlib import Path
+import sys
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXTURE_DIR = ROOT / "src" / "main" / "resources" / "assets" / "yuanxian" / "textures" / "item"
-DEFAULT_PREVIEW_DIR = ROOT / "out" / "preview" / "technique_manuals"
-SIZE = 16
+NAMESPACE = json.loads((ROOT / "tools/branding.json").read_text())["namespace"]
+ASSETS = ROOT / "src/main/resources/assets" / NAMESPACE
+ART = ROOT / "art/technique_manuals"
+TEXTURE_DIR = ASSETS / "textures/item"
+MODEL_DIR = ASSETS / "models/item"
 CATEGORIES = ("core", "active", "movement", "body")
-
-# Grade colours, as YuanxianClient registers them (黄 玄 地 天); used only for the preview.
-GRADE_COLORS = (0xC9A227, 0x3F6FB5, 0x8B5A2B, 0xE8D9A0)
-
-# Untinted line-art palette (layer0).
-DETAIL = {
-    "o": (0x1E, 0x17, 0x12),  # outline, warm near-black
-    "p": (0xF0, 0xE6, 0xC8),  # paper
-    "P": (0xC9, 0xB8, 0x92),  # paper in shadow / page edges
-    "k": (0x2E, 0x27, 0x20),  # ink, engraving
-    "w": (0xEC, 0xE3, 0xCB),  # silk binding thread
-    "W": (0xB0, 0xA4, 0x88),  # thread in shadow
-    "K": (0x7A, 0x52, 0x2E),  # wooden roller knob
-    "J": (0x4B, 0x31, 0x1B),  # knob in shadow
-    "L": (0xA8, 0x7A, 0x48),  # knob highlight
-    "r": (0xB0, 0x34, 0x2A),  # red cord, tassel
-    "R": (0x6E, 0x1E, 0x19),  # cord in shadow
-    "g": (0xFF, 0xFA, 0xEC),  # glint
-}
-# Tint mask levels (layer1): the grade colour times level/255.
-TINT = {
-    "H": 255,  # lit
-    "T": 228,  # body
-    "t": 172,  # shade
-    "d": 128,  # deep shade
-}
-
-ART = {
-    # 线装书: cover facing us, spine (and the four-hole stitching) on the right as in a Chinese book,
-    # the title slip at the upper left, the page block showing below and to the right.
-    "core": (
-        ".oooooooooooo...",
-        ".oHHHHHHHHwtoo..",
-        ".oHppppTTTwwopo.",
-        ".oHpkkpTTTwtoPo.",
-        ".oHpppPTTTwtopo.",
-        ".oHpkkpTTTwwoPo.",
-        ".oHpkkpTTTwtopo.",
-        ".oTpppPTTTwtoPo.",
-        ".oTPPPPTTTwwopo.",
-        ".oTTTTTTTTwtoPo.",
-        ".oTTTTTTTTwtopo.",
-        ".oTTTTTTTTwwoPo.",
-        ".ottttttttWtopo.",
-        ".oooooooooooopo.",
-        "..oPpPpPpPpPpPo.",
-        "..ooooooooooooo.",
-    ),
-    # 卷轴: a rolled scroll from lower left to upper right, lit from the upper left; knobs at both
-    # ends, a red cord tied round the middle with its ends hanging down.
-    "active": (
-        ".............oo.",
-        "............oLKo",
-        "............oKJo",
-        "..........ooooo.",
-        ".........oHTTto.",
-        "........oHTTto..",
-        ".......orrTto...",
-        "......oHrrRo....",
-        ".....oHTTRor....",
-        "....oHTTto.rr...",
-        "...oHTTto..r.r..",
-        "..oHTTto...R.R..",
-        ".oooooo.........",
-        "oLKo............",
-        "oKJo............",
-        ".oo.............",
-    ),
-    # 折页: an accordion book standing in a zigzag; the front and back covers tinted, the inner
-    # panels paper with columns of text, near folds taller than far ones.
-    "movement": (
-        "....o.......o...",
-        "...oHo.....oto..",
-        "..oHHpo...oPtto.",
-        ".oHHHppo.oPPttto",
-        "oHHHHpkpoPkPtto.",
-        "oHHHHppkPPPPtto.",
-        "oHTHHpkpPkPPtto.",
-        "oHTHHppkPPkPtto.",
-        "oHTHHpkpPkPPtto.",
-        "oHTHHppkPPPPtto.",
-        "oHHHHpppPPPPtto.",
-        ".oHHHppo.oPPttto",
-        "..oHHpo...oPtto.",
-        "...oHo.....oto..",
-        "....o.......o...",
-        "................",
-    ),
-    # 玉简: a jade tablet with a carved border, a column of inscription, light grain and a glint;
-    # a red cord through the hole at the top, its tassel hanging to the right.
-    "body": (
-        ".....oooooo.....",
-        "....oHgHHTto....",
-        "....oHHTTTto....",
-        "....oHTddTto....",
-        "....oHTTdTto....",
-        "....oHTTTTto....",
-        "....oHTddTto....",
-        "....oHTdTTto....",
-        "....oHTTTTto....",
-        "....oHTddTto....",
-        "....oHTTdTto....",
-        "....otttttdo....",
-        ".....oooooo.....",
-        "......orro......",
-        ".....orrRRo.....",
-        ".....rRrRrR.....",
-    ),
-}
+GRADES = ("huang", "xuan", "di", "tian")
+SIZE = 64
+FOLDER = "technique_manuals"
+PREDICATE = f"{NAMESPACE}:manual_style"
+# 1.21.1 clamps item properties to [0, 1]. Binary fractions avoid rounding at a threshold.
+STYLE_STEPS = 32
 
 
-def layers(category: str) -> tuple[list[bytes], list[bytes]]:
-    """The (detail, tint) RGBA rows of one icon."""
-    grid = ART[category]
-    if len(grid) != SIZE or any(len(row) != SIZE for row in grid):
-        raise ValueError(f"{category}: the grid must be {SIZE}x{SIZE}")
-    detail_rows: list[bytes] = []
-    tint_rows: list[bytes] = []
-    for y, row in enumerate(grid):
-        detail = bytearray()
-        tint = bytearray()
-        for x, char in enumerate(row):
-            if char == ".":
-                detail += bytes(4)
-                tint += bytes(4)
-            elif char in DETAIL:
-                detail += bytes((*DETAIL[char], 255))
-                tint += bytes(4)
-            elif char in TINT:
-                detail += bytes(4)
-                level = TINT[char]
-                tint += bytes((level, level, level, 255))
+def json_bytes(data) -> bytes:
+    return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
+
+
+def png(image: Image.Image) -> bytes:
+    stream = io.BytesIO()
+    image.save(stream, "PNG")
+    return stream.getvalue()
+
+
+def load_png(path: Path) -> Image.Image:
+    with Image.open(path) as image:
+        if image.size != (SIZE, SIZE) or image.mode != "RGBA":
+            raise ValueError(f"Expected {SIZE}×{SIZE} RGBA: {path}")
+        if not set(image.getchannel("A").getdata()) <= {0, 255}:
+            raise ValueError(f"Expected binary alpha: {path}")
+        return image.copy()
+
+
+def compose(base: Image.Image, tint: Image.Image, color: str) -> Image.Image:
+    rgb = tuple(bytes.fromhex(color))
+    layer = Image.new("RGBA", tint.size)
+    layer.putdata([
+        tuple(value * factor // 255 for value, factor in zip(pixel[:3], rgb)) + (pixel[3],)
+        for pixel in tint.getdata()
+    ])
+    return Image.alpha_composite(base, layer)
+
+
+def variant_styles() -> list[dict]:
+    styles = json.loads((ART / "styles.json").read_text())
+    if [style["name"] for style in styles[:len(CATEGORIES)]] != list(CATEGORIES):
+        raise ValueError("Manual artwork needs the four category defaults")
+    if len(set(style["name"] for style in styles)) != len(styles):
+        raise ValueError("Duplicate manual artwork")
+    variants = [s for s in styles if s["name"] not in CATEGORIES]
+    if len(variants) >= STYLE_STEPS:
+        raise ValueError("Manual style predicates exceed the supported range")
+    return styles
+
+
+def outputs(assets: Path = ASSETS, texture_dir: Path | None = None) -> dict[Path, bytes]:
+    styles = variant_styles()
+    colors = json.loads((ASSETS / "cultivation_panel.json").read_text())["grades"]
+    textures = texture_dir if texture_dir is not None else assets / "textures/item"
+    models = assets / "models/item"
+    files = {}
+    indexed = {art["name"]: i / STYLE_STEPS for i, art in enumerate(styles[len(CATEGORIES):], start=1)}
+
+    for art in styles:
+        name = art["name"]
+        base, tint = (load_png(ART / f"{name}{suffix}.png") for suffix in ("", "_tint"))
+        for rank, grade in enumerate(GRADES, start=1):
+            path = f"{FOLDER}/{grade}/{name}"
+            if rank <= 2:
+                texture = png(compose(base, tint, colors[rank]["color"]))
             else:
-                raise ValueError(f"{category}: unknown character {char!r} at {x},{y}")
-        detail_rows.append(bytes(detail))
-        tint_rows.append(bytes(tint))
-    return detail_rows, tint_rows
+                source = ART / f"{name}_{grade}.png"
+                load_png(source)
+                texture = source.read_bytes()
+            files[textures / f"{path}.png"] = texture
 
+            if texture_dir is not None:
+                continue
+            model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NAMESPACE}:item/{path}"}}
+            if name in CATEGORIES:
+                overrides = [
+                    {"predicate": {PREDICATE: indexed[variant["name"]]},
+                     "model": f"{NAMESPACE}:item/{FOLDER}/{grade}/{variant['name']}"}
+                    for variant in styles if variant["category"] == name and variant["name"] in indexed
+                ]
+                if overrides:
+                    model["overrides"] = overrides
+                files[models / f"manual_{name}_{grade}.json"] = json_bytes(model)
+            else:
+                files[models / f"{path}.json"] = json_bytes(model)
 
-def encode_png(rows: list[bytes], width: int, height: int) -> bytes:
-    raw = bytearray()
-    for row in rows:
-        raw.append(0)
-        raw.extend(row)
-
-    def chunk(kind: bytes, data: bytes) -> bytes:
-        body = kind + data
-        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
-
-    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    return (b"\x89PNG\r\n\x1a\n"
-            + chunk(b"IHDR", header)
-            + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
-            + chunk(b"IEND", b""))
-
-
-def outputs(texture_dir: Path = TEXTURE_DIR) -> dict[Path, bytes]:
-    """Every generated file and its bytes."""
-    files: dict[Path, bytes] = {}
-    for category in CATEGORIES:
-        detail, tint = layers(category)
-        files[texture_dir / f"manual_{category}.png"] = encode_png(detail, SIZE, SIZE)
-        files[texture_dir / f"manual_{category}_tint.png"] = encode_png(tint, SIZE, SIZE)
+    basic = compose(load_png(ART / "core.png"), load_png(ART / "core_tint.png"), "FFFFFF")
+    files[textures / "basic_breathing_manual.png"] = png(basic)
+    if texture_dir is None:
+        files[models / "basic_breathing_manual.json"] = json_bytes({
+            "parent": "minecraft:item/generated",
+            "textures": {"layer0": f"{NAMESPACE}:item/basic_breathing_manual"},
+        })
+        files[assets / "manual_art.json"] = json_bytes([
+            {**style, "value": indexed[style["name"]]} for style in styles if style["name"] in indexed
+        ])
     return files
 
 
-def composite(category: str, color: int) -> list[list[tuple[int, int, int, int]]]:
-    """The icon as the game draws it: layer0, then layer1 multiplied by ``color`` on top."""
-    detail, tint = layers(category)
-    tint_rgb = ((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF)
-    pixels: list[list[tuple[int, int, int, int]]] = []
-    for y in range(SIZE):
-        row = []
-        for x in range(SIZE):
-            d = detail[y][x * 4:x * 4 + 4]
-            t = tint[y][x * 4:x * 4 + 4]
-            if t[3]:
-                row.append(tuple(t[i] * tint_rgb[i] // 255 for i in range(3)) + (255,))
-            else:
-                row.append(tuple(d))
-        pixels.append(row)
-    return pixels
-
-
-def preview(scale: int = 16, gap: int = 2) -> tuple[list[bytes], int, int]:
-    """Rows of a sheet: one row per category, one column per grade colour, on a slot-grey background."""
-    cell = SIZE + gap
-    width = (len(GRADE_COLORS) * cell + gap) * scale
-    height = (len(CATEGORIES) * cell + gap) * scale
-    background = (0x8B, 0x8B, 0x8B)
-    canvas = [[background for _ in range(width // scale)] for _ in range(height // scale)]
-    for row_index, category in enumerate(CATEGORIES):
-        for column_index, color in enumerate(GRADE_COLORS):
-            pixels = composite(category, color)
-            ox = gap + column_index * cell
-            oy = gap + row_index * cell
-            for y in range(SIZE):
-                for x in range(SIZE):
-                    r, g, b, a = pixels[y][x]
-                    if a:
-                        canvas[oy + y][ox + x] = (r, g, b)
-    rows: list[bytes] = []
-    for line in canvas:
-        scaled = bytearray()
-        for r, g, b in line:
-            scaled += bytes((r, g, b, 255)) * scale
-        rows.extend([bytes(scaled)] * scale)
-    return rows, width, height
+def preview(files: dict[Path, bytes], target: Path) -> None:
+    styles = variant_styles()
+    gap = 4
+    grid = SIZE + gap
+    sheet = Image.new("RGBA", (grid * len(GRADES) + gap, grid * len(styles) + gap), "#8b8b8b")
+    for y, style in enumerate(styles):
+        for x, grade in enumerate(GRADES):
+            path = TEXTURE_DIR / FOLDER / grade / (style["name"] + ".png")
+            with Image.open(io.BytesIO(files[path])) as art:
+                sheet.alpha_composite(art, (x * grid + gap, y * grid + gap))
+    target.mkdir(parents=True, exist_ok=True)
+    path = target / "manual_textures_preview.png"
+    sheet.save(path)
+    print(f"wrote {path}")
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--preview", type=Path, nargs="?", const=DEFAULT_PREVIEW_DIR)
-    parser.add_argument("--texture-dir", type=Path, default=TEXTURE_DIR)
+    parser.add_argument("--preview", type=Path, nargs="?", const=ROOT / "out/preview/technique_manuals")
+    parser.add_argument("--texture-dir", type=Path, help="export just the textures to a different directory")
     args = parser.parse_args(argv)
-    files = outputs(args.texture_dir)
+    files = outputs(texture_dir=args.texture_dir)
     if args.preview:
-        rows, width, height = preview()
-        args.preview.mkdir(parents=True, exist_ok=True)
-        target = args.preview / "manual_textures_preview.png"
-        target.write_bytes(encode_png(rows, width, height))
-        print(f"wrote {target}")
+        preview(outputs() if args.texture_dir is not None else files, args.preview)
+    stale = [path for path, data in files.items() if not path.is_file() or path.read_bytes() != data]
     if args.check:
-        stale = [path for path, data in files.items() if not path.is_file() or path.read_bytes() != data]
         for path in stale:
             print(f"{path} is out of date; run tools/gen_manual_textures.py", file=sys.stderr)
-        return 1 if stale else 0
-    for path, data in files.items():
+        return int(bool(stale))
+    for path in stale:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.is_file() or path.read_bytes() != data:
-            path.write_bytes(data)
-            print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
+        path.write_bytes(files[path])
+    if stale:
+        print(f"wrote {len(stale)} manual artwork files")
     return 0
 
 

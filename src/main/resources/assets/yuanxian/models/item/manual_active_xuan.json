@@ -1,3 +1,80 @@
 {
-  "parent": "yuanxian:item/manual_active"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yuanxian:item/technique_manuals/xuan/active"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.03125
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/sword"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.0625
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/spear"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.09375
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/fist"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.125
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/metal"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.15625
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/wood"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.1875
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/water"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.21875
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/fire"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.25
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/earth"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.28125
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/return"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.3125
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/shade"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.34375
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/ember"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.375
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/ruler"
+    }
+  ]
 }

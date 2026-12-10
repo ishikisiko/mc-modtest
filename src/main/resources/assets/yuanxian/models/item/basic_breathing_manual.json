@@ -1,3 +1,6 @@
 {
-  "parent": "yuanxian:item/manual_core"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yuanxian:item/basic_breathing_manual"
+  }
 }

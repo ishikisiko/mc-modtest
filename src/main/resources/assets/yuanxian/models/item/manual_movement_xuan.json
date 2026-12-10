@@ -1,3 +1,20 @@
 {
-  "parent": "yuanxian:item/manual_movement"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yuanxian:item/technique_manuals/xuan/movement"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.5
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/cloud_step"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.53125
+      },
+      "model": "yuanxian:item/technique_manuals/xuan/snow_step"
+    }
+  ]
 }

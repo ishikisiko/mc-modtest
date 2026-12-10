@@ -33,7 +33,7 @@ There is no capability spec for it; this note and the code are the reference.
 | `basic_breathing` (grade 0, 凡阶) | `data/yuanxian/yuanxian/technique/basic_breathing.json`, hand-written | never touched by the generator |
 | Grade multipliers, element bonus, `switch_progress_loss`, `roots.element_threshold_bp`, `genesis.heritage_chance` | `data/yuanxian/world_sim/rules.json` | the ledger, `CoreTechniqueFactor`, `CultivationService.switchCoreTechnique`, the study element bonus (`StudyRules`) |
 | Study points, gates and gate cost per grade (0.38.0) | `tools/technique_catalogue/rules.json` `study_by_grade` | the generator writes each technique's `study` block |
-| Manual item art (0.38.0) | `tools/gen_manual_textures.py` (character grids in the script) | the eight `textures/item/manual_<category>[_tint].png` |
+| 秘籍图标（0.196.6） | `art/technique_manuals/`，由 `tools/gen_manual_textures.py` 导出 | `textures/item/technique_manuals/`、物品模型、`manual_art.json` |
 
 Generator outputs, never edited by hand (`--check` fails on any difference):
 `data/yuanxian/yuanxian/technique/*.json` except the hand-written ids,
@@ -231,15 +231,11 @@ falls back to it. Details: [37_cultivation_panel.md](37_cultivation_panel.md).
   registered technique of grade 1..4 (131 since 0.40.0), by category, grade, id
   (`TechniqueManualItem.creativeStacks`, read from the tab's
   `HolderLookup.Provider`).
-- Art: four 16x16 icons, one per category (`manual_core` 线装书,
-  `manual_active` 卷轴, `manual_movement` 折页, `manual_body` 玉简), each an
-  untinted detail layer `manual_<category>.png` and a tint mask
-  `manual_<category>_tint.png`; a shared model per category (`layer0` detail,
-  `layer1` mask), the 16 item models parent to it. `YuanxianClient` tints
-  layer 1 by grade (黄 `0xC9A227`, 玄 `0x3F6FB5`, 地 `0x8B5A2B`, 天 `0xE8D9A0`).
-  The PNGs come only from `tools/gen_manual_textures.py` (standard library;
-  `--check` is the release-gate step `gen-manual-textures-check`, `--preview
-  DIR` draws every icon in the four colours); never edit them by hand.
+- 秘籍图标为 64×64。通用形制和 17 种细分稿的作者输入位于
+  `art/technique_manuals/`。黄、玄阶由底图和遮罩叠色，地、天阶采用各自的材质和构件贴图。
+  `ManualIcons` 优先查单门功法图，再按绝技流派或心法栏位取图。
+  背包以物品品阶匹配模型，H 菜单以功法品阶匹配同一张图。空白秘籍和残损秘籍使用物品类别的通用图。
+  `python3 tools/gen_manual_textures.py --check` 核对导出，`--preview DIR` 输出品阶对照。
 - Command `/yuanxian cultivation|xiulian manual|miji <target> <technique_id>`
   (permission 2) gives the manual of that technique (into the inventory, else
   dropped at the target); an unknown technique or grade 0 is refused. Vanilla

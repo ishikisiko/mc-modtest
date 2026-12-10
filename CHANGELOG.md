@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.196.6
+
+- 四类通用秘籍重绘为 64×64 贴图。可研读的秘籍按功法显示 17 种细分造型，覆盖兵器、五行、遗迹传承、三栏心法和两门身法。
+- 地阶秘籍使用深漆和铸铜构件，天阶使用牙白绢、描金和玉扣。背包与 H 菜单的功法、技能和修习列表共用这套图案。
+
 ## 0.196.5
 
 - 东荒镇谷古剑和灵岳镇岳玄璧按多方块造型重建。古剑采用连续的剑刃和卷云纹，玄璧有贯通的璧孔、青玉山纹和云纹浮雕。

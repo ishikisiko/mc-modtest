@@ -1,0 +1,104 @@
+[
+  {
+    "name": "sword",
+    "category": "active",
+    "school": "yuanxian:sword",
+    "value": 0.03125
+  },
+  {
+    "name": "spear",
+    "category": "active",
+    "school": "yuanxian:spear",
+    "value": 0.0625
+  },
+  {
+    "name": "fist",
+    "category": "active",
+    "school": "yuanxian:fist",
+    "value": 0.09375
+  },
+  {
+    "name": "metal",
+    "category": "active",
+    "school": "yuanxian:metal_arts",
+    "value": 0.125
+  },
+  {
+    "name": "wood",
+    "category": "active",
+    "school": "yuanxian:wood_arts",
+    "value": 0.15625
+  },
+  {
+    "name": "water",
+    "category": "active",
+    "school": "yuanxian:water_arts",
+    "value": 0.1875
+  },
+  {
+    "name": "fire",
+    "category": "active",
+    "school": "yuanxian:fire_arts",
+    "value": 0.21875
+  },
+  {
+    "name": "earth",
+    "category": "active",
+    "school": "yuanxian:earth_arts",
+    "value": 0.25
+  },
+  {
+    "name": "return",
+    "category": "active",
+    "technique": "yuanxian:huifeng_yujian_jue",
+    "value": 0.28125
+  },
+  {
+    "name": "shade",
+    "category": "active",
+    "technique": "yuanxian:fenying_bu",
+    "value": 0.3125
+  },
+  {
+    "name": "ember",
+    "category": "active",
+    "technique": "yuanxian:fuhuo_jue",
+    "value": 0.34375
+  },
+  {
+    "name": "ruler",
+    "category": "active",
+    "technique": "yuanxian:zhenyue_jue",
+    "value": 0.375
+  },
+  {
+    "name": "attack",
+    "category": "core",
+    "heart": "attack",
+    "value": 0.40625
+  },
+  {
+    "name": "guard",
+    "category": "core",
+    "heart": "defense",
+    "value": 0.4375
+  },
+  {
+    "name": "spirit",
+    "category": "core",
+    "heart": "spirit",
+    "value": 0.46875
+  },
+  {
+    "name": "cloud_step",
+    "category": "movement",
+    "technique": "yuanxian:liuyun_bu",
+    "value": 0.5
+  },
+  {
+    "name": "snow_step",
+    "category": "movement",
+    "technique": "yuanxian:taxue_wuhen",
+    "value": 0.53125
+  }
+]

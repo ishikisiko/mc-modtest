@@ -1,3 +1,26 @@
 {
-  "parent": "yuanxian:item/manual_core"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yuanxian:item/technique_manuals/di/core"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.40625
+      },
+      "model": "yuanxian:item/technique_manuals/di/attack"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.4375
+      },
+      "model": "yuanxian:item/technique_manuals/di/guard"
+    },
+    {
+      "predicate": {
+        "yuanxian:manual_style": 0.46875
+      },
+      "model": "yuanxian:item/technique_manuals/di/spirit"
+    }
+  ]
 }

@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "yuanxian:item/manual_core",
-    "layer1": "yuanxian:item/manual_core_tint"
-  }
-}
