@@ -20,6 +20,7 @@ from buildgen.nbtread import read_gzipped_nbt
 from gen_town_maps import ink
 from province_capitals.game.compile import canonical, identity
 from runtime_resources.read import DirectoryResources
+from province_capitals.web_review.landmark import PREFIX, SKIN, add_landmark, cell_surface
 
 
 def digest(data):
@@ -116,7 +117,8 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
     heights = np.frombuffer(gzip.decompress(checked(res,'data/'+ground['resource'].replace(':','/',1),ground['sha256'])), '<i2').reshape(d,w).T
     codes = {}
     def code(name):
-        if name in ('minecraft:air','minecraft:cave_air','minecraft:void_air','minecraft:structure_void','minecraft:light','yuanxian:city_gate_passage'):
+        if name in ('minecraft:air','minecraft:cave_air','minecraft:void_air','minecraft:structure_void',
+                     'minecraft:light','yuanxian:city_gate_passage',PREFIX+'surface'):
             return 0
         return codes.setdefault(name, len(codes)+1)
     volume = np.zeros((w,h,d), dtype=np.uint16)
@@ -124,15 +126,20 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
         depth = heights-y
         volume[:,y,:] = np.select([depth==0,(depth>0)&(depth<=ground['subsurface_depth']),depth>0],
                                   [code(ground[k]) for k in ('top_block','subsurface_block','fill_block')])
+    has_landmark=False
     for row in city['tiles']:
         tile = 'data/'+row['template'].replace(':','/structure/',1)+'.nbt'
         _, nbt = read_gzipped_nbt(io.BytesIO(checked(res,tile,row['sha256'])))
-        palette = [code(b['Name']) for b in nbt['palette']]
+        has_landmark |= any(b['Name']==PREFIX+'surface' for b in nbt['palette'])
+        palette = [code(cell_surface(b)) for b in nbt['palette']]
         for b in nbt['blocks']:
             x,y,z = b['pos']
             volume[row['x']+x,y,row['z']+z] = palette[b['state']]
     region = city['region_id']
     parts = fittings.export(volume,(0,0,0),out,region) if fittings else False
+    if has_landmark:
+        add_landmark(res,city,out,region,parts)
+        parts=True
     extra = vary_tiles(volume,codes) if vary_tiles else {}
     with gzip.GzipFile(str(out/f'{region}.faces.gz'),'wb',mtime=0) as buf:
         for batch in visible_runs(volume):
@@ -140,11 +147,24 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
     cols = int(np.ceil(np.sqrt(len(codes)+len(extra)+1)))
     atlas = Image.new('RGB',(cols*tile_size,cols*tile_size))
     for block,i in codes.items():
-        atlas.paste(texture(block,materials if materials is not None else res,vanilla,tile_size),(i%cols*tile_size,i//cols*tile_size))
+        if block.startswith((PREFIX+'finish/',PREFIX+'display/')):
+            key,index=block.removeprefix('yuanxian:').split('/')
+            prop='finish' if key.endswith('_finish') else 'kind'
+            states=json.loads(res.read(f'assets/yuanxian/blockstates/{key}.json'))
+            model=states['variants'][f'{prop}={index}']['model']
+            image=Image.open(io.BytesIO(res.read(SKIN+model.rsplit('/',1)[1]+'.png'))).convert('RGB')
+            tile=image.resize((tile_size,tile_size),Image.Resampling.BOX)
+        else:
+            tile=texture(block,materials if materials is not None else res,vanilla,tile_size)
+        atlas.paste(tile,(i%cols*tile_size,i//cols*tile_size))
     for i,tile in extra.items():
         atlas.paste(tile,(i%cols*tile_size,i//cols*tile_size))
     save_atlas(atlas,out,region,cols,tile_size)
     sights = [{'name': '南门' if g['facing']=='south' else '北门','point':g['door'],'facing':g['facing']} for g in city.get('city_gates',[])]
+    if has_landmark:
+        landmark=city['blueprint']['landmark']
+        x,y,z=landmark['origin']
+        sights.append({'key':'landmark','name':landmark['name'],'point':[x,y+21,z],'offset':[19,9,71]})
     if city.get('market'):
         sights.append({'name':'街市','point':city['market'][0]['position']})
     return dict(name=city['display_name'],size=[w,h,d],cols=cols,sights=sights,

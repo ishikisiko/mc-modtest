@@ -22,6 +22,7 @@ sys.path[:0]=[str(TOOLS.parent),str(TOOLS)]
 from buildgen.nbtread import read_gzipped_nbt
 from province_capitals.renovation import runtime, defences
 from province_capitals.renovation.frontage import STAIRS
+from province_capitals.renovation.landmarks import emit as emit_landmarks
 from province_capitals.web_review.export import visible_runs, texture, checked, export_city, save_atlas
 from province_capitals.game.compile_v10 import inspect_city
 from runtime_resources.read import DirectoryResources
@@ -114,6 +115,7 @@ def main():
     with TemporaryDirectory() as temp, ZipFile(args.jar) as archive, ZipFile(args.vanilla) as van:
         tmp=Path(temp);(tmp/'gates').mkdir();(tmp/'gates/gates.json').write_text(json.dumps(models))
         release=DirectoryResources(ZipPath(archive));candidate=DirectoryResources(tmp/'candidate')
+        emit_landmarks(tmp/'candidate')
         files,study_variants=make_pack(args.out)
         materials={'current':release,'study':StudyMaterials(release,files)}
         variants={'current':{},'study':study_variants}
