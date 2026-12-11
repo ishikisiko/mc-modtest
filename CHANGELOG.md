@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.197.3
+
+- 管理员可用 `/yuanxian beast_tide start [波次]` 手动开启正式兽潮，保留正式战损、首领额外掉落和战后结算。
+
 ## 0.197.2
 
 - 正式兽潮首领被击杀后，除原有传说兽材外，额外掉落一张与首领大境界对应的地阶或天阶功法残卷。

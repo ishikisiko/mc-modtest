@@ -20,6 +20,8 @@ import com.example.yuanxian.sim.runtime.WorldSimSavedData;
 import com.example.yuanxian.sim.runtime.avatar.WorldSimAvatars;
 import com.example.yuanxian.worldplan.capital.CapitalCity;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -242,24 +244,26 @@ public final class BeastTideRuntime {
             var city = site == null ? currentCity(player) : city(level, site);
             if (city.isEmpty() || !city.get().regionId().equals(
                     WorldPlanRuntime.context(level, player.getBlockX(), player.getBlockZ()).map(c -> c.regionId()).orElse(""))) continue;
-            prepare(level, data, city.get(), false);
-            data.lastYear = year;
-            data.setDirty();
+            prepare(level, data, city.get(), false, 1, TideRules.get().warningDays());
             return;
         }
     }
 
-    private static void prepare(ServerLevel level, TideSavedData data, CapitalCity city, boolean trial) {
+    private static void prepare(ServerLevel level, TideSavedData data, CapitalCity city, boolean trial,
+                                int firstWave, int warningDays) {
+        long today = day(level);
         var battle = new TideSavedData.Battle();
         battle.trial = trial;
         battle.city = city.cityId();
-        battle.year = day(level) / CultivationServerConfig.scale().daysPerYear();
-        battle.warningEnds = day(level) + TideRules.get().warningDays();
+        battle.year = today / CultivationServerConfig.scale().daysPerYear();
+        battle.warningEnds = today + warningDays;
+        battle.wave = firstWave;
         battle.wall = TideRules.get().wallHealth();
         battle.wallMax = battle.wall;
         TideFront.locate(battle, city);
         TideEnemies.prepare(battle, city.regionId());
         data.battle = battle;
+        if (!trial) data.lastYear = Math.max(data.lastYear, battle.year);
         data.setDirty();
         var forecast = Component.literal(city.bundle().displayName + "兽潮将至，防线在 " + BlockPos.of(battle.gate).toShortString());
         var visitors = battle.enemies.stream().filter(TideSavedData.Enemy::foreign).map(TideSavedData.Enemy::species).distinct().toList();
@@ -621,10 +625,8 @@ public final class BeastTideRuntime {
                     }).orElseGet(() -> fail(c.getSource(), "请先进入一座州城。"));
                 }))
                 .then(Commands.literal("supply").executes(c -> supply(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("preview").requires(c -> c.hasPermission(2)).executes(c -> {
-                    return preview(c.getSource(), 1);
-                }).then(Commands.argument("wave", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
-                        .executes(c -> preview(c.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "wave")))))
+                .then(launchCommand("preview", true))
+                .then(launchCommand("start", false))
                 .then(Commands.literal("stop_preview").requires(c -> c.hasPermission(2)).executes(c -> {
                     var level = c.getSource().getServer().overworld();
                     var data = TideSavedData.get(level);
@@ -634,20 +636,34 @@ public final class BeastTideRuntime {
                 }))));
     }
 
-    private static int preview(CommandSourceStack source, int wave) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static LiteralArgumentBuilder<CommandSourceStack> launchCommand(String name, boolean trial) {
+        return Commands.literal(name).requires(source -> source.hasPermission(2))
+                .executes(c -> launch(c.getSource(), 1, trial))
+                .then(Commands.argument("wave", IntegerArgumentType.integer(1))
+                        .executes(c -> launch(c.getSource(), IntegerArgumentType.getInteger(c, "wave"), trial)));
+    }
+
+    private static int launch(CommandSourceStack source, int wave, boolean trial)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         var player = source.getPlayerOrException();
         var level = source.getServer().overworld();
         var data = TideSavedData.get(level);
         if (player.serverLevel() != level || data.battle != null)
-            return fail(source, "请在主世界试演，且同时只能进行一场兽潮。");
+            return fail(source, "请在主世界启动兽潮，且同时只能进行一场。");
+        if (!trial && level.getDifficulty() == Difficulty.PEACEFUL)
+            return fail(source, "请先切换到非和平难度。");
         if (wave > TideRules.get().waves().size()) return fail(source, "没有这一波。");
         var place = currentCity(player).or(() -> WorldPlanRuntime.context(level, player.getBlockX(), player.getBlockZ())
                 .flatMap(context -> city(level, context.regionId())));
         if (place.isEmpty()) return fail(source, "当前世界没有可用的州城。");
-        prepare(level, data, place.get(), true);
-        data.battle.trialOwner = player.getUUID();
-        data.battle.wave = wave;
-        data.setDirty();
+        prepare(level, data, place.get(), trial, wave, 0);
+        if (trial) {
+            data.battle.trialOwner = player.getUUID();
+            data.setDirty();
+        } else {
+            source.sendSuccess(() -> Component.literal("正式兽潮已启动，生存或冒险模式的玩家到城外防线后开始第 "
+                    + wave + " 波。"), false);
+        }
         TideReports.send(player, TideReports.live(data.battle, place.get().bundle().displayName, day(level), false));
         return 1;
     }
