@@ -1,9 +1,10 @@
-"""在 V11 冻结前，以终态设施模板组装东荒长谷城和灵岳断台城。"""
+"""在 V11 冻结前，以终态设施模板组装改造后的州城。"""
 import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
 from .volume import Volume
+from . import beiyuan
 from .terrain import base,load_inputs,DESIGN,SOURCE,ROOT
 from .lots import populate
 from .streets import connect
@@ -14,7 +15,7 @@ from .landmarks import LIGHTS, emit as emit_landmarks
 from province_capitals.game.compile import life_inputs,write
 
 def identity():
-    files=[SOURCE,LIGHTS,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',DESIGN/'landmarks.zip',DESIGN/'gates/gates.json',*sorted(Path(__file__).parent.glob('*.py'))]
+    files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',DESIGN/'landmarks.zip',DESIGN/'gates/gates.json',*sorted(Path(__file__).parent.glob('*.py'))]
     return {str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files}
 
 def export(out,region,destination=None):
@@ -24,10 +25,16 @@ def export(out,region,destination=None):
     if 'renovation_inputs' in c:
         if inputs!=c['renovation_inputs']:raise ValueError('城镇输入已变，需要从完整施工链重新构建')
         return
-    cfg=json.loads(SOURCE.read_text())[region];data=load_inputs(region)
-    w=Volume(out,c,cfg['size']);base(w,cfg,data,region)
+    cfg=json.loads(SOURCE.read_text())[region]
+    w=Volume(out,c,cfg['size'])
+    if region=='beiyuan':
+        data=beiyuan.layout(w,cfg)
+    else:
+        data=load_inputs(region)
+        base(w,cfg,data,region)
     moves,plots=populate(w,cfg,data,region);connect(w,cfg,moves,plots,region);draw(w,cfg,data,region,plots)
     if region=='lingyue':dress(w,cfg,data['plan'],plots)
+    if region=='beiyuan':beiyuan.dress(w,cfg,data)
     fixture_checks(w)
     c['source']={'generator':str(Path(__file__).relative_to(ROOT)),'donor':c['source'],'inputs':inputs}
     c['renovation_inputs']=inputs;c['coverage']['life_places']=len(c['life']['places'])
@@ -41,5 +48,5 @@ def integrate(out):
     emit_landmarks(out)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('out',type=Path);p.add_argument('region',choices=('donghuang','lingyue'))
+    p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('out',type=Path);p.add_argument('region',choices=json.loads(SOURCE.read_text()))
     a=p.parse_args();export(a.source,a.region,a.out)

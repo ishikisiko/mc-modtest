@@ -21,16 +21,26 @@ ART = {
     'donghuang': (sword_field, (-13, 3, -4, 17, 57, 5), (960, 1728), (2, 3, 4, 5), 'redrock'),
     'lingyue': (jade_field, (-17, 7, -3, 18, 40, 4), (1120, 1056), (4, 5), 'slate2'),
 }
-PINE = {
+DIRECT_BLOCKS = {
+    'snow': 'minecraft:snow_block',
+    'ices': 'minecraft:packed_ice',
+    'basalt': 'minecraft:polished_basalt',
+    'coal': 'minecraft:polished_blackstone',
+    'ember': 'minecraft:shroomlight',
+    'palegold': 'minecraft:cut_sandstone',
+    'scale': 'minecraft:oxidized_cut_copper',
+    'scale2': 'minecraft:dark_prismarine',
     'bark2': 'minecraft:spruce_log[axis=y]',
     'leaf2': 'minecraft:spruce_leaves[persistent=true,distance=1,waterlogged=false]',
     'leaf3': 'minecraft:spruce_leaves[persistent=true,distance=1,waterlogged=false]',
 }
-FINISH_KEYS = tuple(key for key in MATERIALS if key not in PINE)
+FINISH_KEYS = tuple(key for key in MATERIALS if key not in DIRECT_BLOCKS)
 QUARTERS = 4
 
 
 def finish(key, x, y, z):
+    if key in DIRECT_BLOCKS:
+        return DIRECT_BLOCKS[key]
     variant = ((x // 3) * 17 + (y // 3) * 11 + (z // 3) * 7) % 4
     return f'{FINISH}[finish={FINISH_KEYS.index(key)*4+variant}]'
 
@@ -42,6 +52,11 @@ def voxel_data(region):
     axes = [((np.arange(a*4, b*4)+.5)/4).reshape(
         [1 if i != dim else -1 for i in range(3)]) for dim, (a,b) in enumerate(zip(start,end))]
     body = field(*axes)
+    draft, base = foundation(region, removed_parts)
+    return draft, start, body, base
+
+
+def foundation(region, removed_parts=()):
     with ZipFile(DESIGN / 'landmarks.zip') as archive:
         draft = json.loads(archive.read(region+'.plan.json'))
     base = {}
@@ -49,7 +64,7 @@ def voxel_data(region):
         if part not in removed_parts:
             for i in range(x,x+length):
                 base[i,y,z] = draft['materials'][material-1]['key']
-    return draft, start, body, base
+    return draft, base
 
 
 def rectangles(mask):
@@ -106,16 +121,24 @@ def design_parts():
     return {region:tuple(parts(region)) for region in ART}
 
 
-def stamp(world, region, origin):
-    draft, _, _, base = voxel_data(region)
-    x0,y0,z0 = origin
+def carved_body(region):
     table = design_parts()
     indices = sum(len(values) for key,values in table.items() if key < region)
     body = {(x,y,z):f'{SURFACE}[part={indices+i}]'
             for i,((x,y,z),_,_) in enumerate(table[region])}
-    data = {pos:PINE[key] if key in PINE else finish(key,*pos) for pos,key in base.items()}
-    data.update(body)
-    data[0,0,0] = f'{DISPLAY}[kind={list(ART).index(region)}]'
+    body[0,0,0] = f'{DISPLAY}[kind={list(ART).index(region)}]'
+    return body
+
+
+def stamp(world, region, origin):
+    if region in ART:
+        draft, _, _, base = voxel_data(region)
+    else:
+        draft, base = foundation(region)
+    x0,y0,z0 = origin
+    data = {pos:finish(key,*pos) for pos,key in base.items()}
+    if region in ART:
+        data.update(carved_body(region))
     for (x,y,z),state in data.items():
         wx,wy,wz = x0+x,y0+y,z0+z
         if not (0<=wx<world.w and 0<=wy<world.h and 0<=wz<world.d):

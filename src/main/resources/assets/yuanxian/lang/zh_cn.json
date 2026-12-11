@@ -6824,5 +6824,9 @@
   "screen.yuanxian.donghuang_transfer.problem.stale": "熟练度已更新，请核对点数后再次确认",
   "screen.yuanxian.donghuang_transfer.problem.invalid": "无法结算这次转移，请重新选择点数",
   "screen.yuanxian.donghuang_transfer.result": "已向%2$s转入 %1$s 点熟练度",
-  "screen.yuanxian.donghuang_transfer.result_full": "已向%2$s转入 %1$s 点熟练度，达到圆满"
+  "screen.yuanxian.donghuang_transfer.result_full": "已向%2$s转入 %1$s 点熟练度，达到圆满",
+  "block.yuanxian.market_trade_soup": "羊汤铺",
+  "block.yuanxian.market_trade_fur": "毡布摊",
+  "block.yuanxian.market_trade_wood": "炭薪摊",
+  "block.yuanxian.market_trade_skewer": "炙肉摊"
 }

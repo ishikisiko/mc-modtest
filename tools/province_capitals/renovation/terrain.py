@@ -100,6 +100,9 @@ def base(world,cfg,data,region):
         world.blocks[top,z,x]=world.code('minecraft:grass_block')
         world.routes=[(k,6 if k=='主路' else 4,v) for k,v in data['plan']['routes'].items() if k!='逛下市']
         scenery(world,cfg,data['plan'])
+    route_rows(world,scale,lift)
+
+def route_rows(world,scale,lift):
     world.route_rows=[]
     for name,width,points in world.routes:
         row=[]

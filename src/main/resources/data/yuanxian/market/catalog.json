@@ -589,6 +589,106 @@
           3
         ]
       ]
+    },
+    "soup": {
+      "name": "羊汤铺",
+      "offers": [
+        [
+          "yuanxian:kitchen_dew_lamb",
+          1,
+          5
+        ],
+        [
+          "yuanxian:kitchen_salmon_soup",
+          1,
+          5
+        ],
+        [
+          "minecraft:rabbit_stew",
+          1,
+          4
+        ],
+        [
+          "minecraft:bread",
+          2,
+          2
+        ]
+      ]
+    },
+    "fur": {
+      "name": "毡布摊",
+      "offers": [
+        [
+          "minecraft:white_wool",
+          4,
+          3
+        ],
+        [
+          "minecraft:gray_wool",
+          4,
+          3
+        ],
+        [
+          "minecraft:blue_carpet",
+          6,
+          3
+        ],
+        [
+          "minecraft:leather",
+          3,
+          4
+        ]
+      ]
+    },
+    "wood": {
+      "name": "炭薪摊",
+      "offers": [
+        [
+          "minecraft:charcoal",
+          8,
+          3
+        ],
+        [
+          "minecraft:spruce_log",
+          8,
+          3
+        ],
+        [
+          "minecraft:campfire",
+          1,
+          3
+        ],
+        [
+          "minecraft:torch",
+          8,
+          1
+        ]
+      ]
+    },
+    "skewer": {
+      "name": "炙肉摊",
+      "offers": [
+        [
+          "minecraft:cooked_mutton",
+          2,
+          3
+        ],
+        [
+          "minecraft:cooked_beef",
+          2,
+          4
+        ],
+        [
+          "minecraft:cooked_chicken",
+          2,
+          3
+        ],
+        [
+          "minecraft:baked_potato",
+          3,
+          2
+        ]
+      ]
     }
   }
 }

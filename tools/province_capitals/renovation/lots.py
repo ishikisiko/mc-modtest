@@ -16,7 +16,7 @@ def transform_fields(row,m):
         if key in ('position','reader','entry','entrance','outside','steward','store_pos','block_pos','pos','origin','board_pos') and isinstance(val,list) and len(val)==3:result[key]=m.point(val)
         elif key=='bounds' and isinstance(val,list) and len(val)==4:result[key]=m.bounds(val)
         elif key=='facing':result[key]=m.facing(val)
-        elif key in ('seats','door_positions','street') and isinstance(val,list):result[key]=[m.point(v) for v in val]
+        elif key in ('seats','door_positions','street','targets') and isinstance(val,list) and val and isinstance(val[0],list):result[key]=[m.point(v) for v in val]
         elif key in ('base_y','floor_y') and isinstance(val,int):result[key]=val+m.dy
         elif isinstance(val,dict):result[key]=transform_fields(val,m)
         elif isinstance(val,list) and val and isinstance(val[0],dict):result[key]=[transform_fields(v,m) for v in val]
@@ -31,7 +31,7 @@ def populate(w,cfg,data,region):
         if key=='tianheng':return c['tianheng']['bounds']
         if key.startswith('market:'):return next(v['bounds'] for v in c['market'] if v['id']==key[7:])
         return source[key]['box']
-    def put(key,cx,cz,y,q=0,repeat='',island=False):
+    def put(key,cx,cz,y,q=0,repeat='',island=False,source_grade=None):
         box=bounds(key);wid=box[2]-box[0];dep=box[3]-box[1]
         if q%2:wid,dep=dep,wid
         x,z=round(cx-wid/2),round(cz-dep/2)
@@ -42,7 +42,7 @@ def populate(w,cfg,data,region):
             if not fits(0,0):
                 dx,dz=min(((i,j)for i in range(-64,65,2) for j in range(-64,65,2) if fits(i,j)),key=lambda v:v[0]**2+v[1]**2)
                 x+=dx;z+=dz
-        m=Move(box,x,z,round(y)-grade(w,box),q);a,b,A,B=m.bounds(box)
+        m=Move(box,x,z,round(y)-(grade(w,box) if source_grade is None else source_grade),q);a,b,A,B=m.bounds(box)
         if island:
             below=w.blocks[:round(y)-2,b:B,a:A].copy();under=w.ground[b:B,a:A].copy()
         w.stamp(m)
@@ -79,6 +79,16 @@ def populate(w,cfg,data,region):
         for x in range(88,96):
             for z in range(280,299):
                 if data['field']['water'][z,x]:w.set(x,round(7+lift),z,'minecraft:spruce_planks')
+    elif region=='beiyuan':
+        homes={h['id']:h for h in c['npc_housing']}
+        for key,x,z,y,q in data['sites']:
+            box=bounds(key)
+            width,depth=box[2]-box[0],box[3]-box[1]
+            if q%2:width,depth=depth,width
+            if any(x<A and x+width>a and z<B and z+depth>b for a,b,A,B in placed):
+                raise ValueError(('北原建筑地块重叠',key))
+            # 总图标注的是门外路面，府邸的入口另有一级门阶。
+            put(key,x+width/2,z+depth/2,y+lift,q,source_grade=source[key]['entry_y']-1)
     else:
         native=cfg['native_sites'];seen=set()
         for i,(_,x,y,z) in enumerate(data['plan']['sites']):
@@ -95,6 +105,10 @@ def populate(w,cfg,data,region):
     c['player_economy']['board']=c['qianji']['board']
     c['tianheng']=transform_fields(c['tianheng'],moves['tianheng'][1])
     c['player_housing']=[transform_fields(v,moves['player_land'][1]) for v in c['player_housing']]
+    if region=='beiyuan':
+        plot,=c['player_housing']
+        x,z,_,_=plot['bounds']
+        plot.update(entry=[x-1,plot['floor_y'],z+33],steward=[x-4,plot['floor_y'],z+29])
     c['waystones']=[transform_fields(v,moves[v['id']][1]) for v in c['waystones']]
     c['npc_housing']=[transform_fields(v,moves[k][1]) for k,v in homes.items()]
     buildings=[];places=[]
@@ -112,10 +126,13 @@ def populate(w,cfg,data,region):
             places.append(row)
     manor=moves['manor'][1];b=manor.bounds(manor.old);md=c['blueprint']['manor']
     md.update(bounds=[b[0],b[1],b[2]-1,b[3]-1],origin=[b[0],md['origin'][1]+manor.dy,b[1]],rotation_quarters=(md['rotation_quarters']+manor.turn)%4)
-    landmark=next(v for v in data['plan']['sites'] if (isinstance(v,dict) and v['id']=='landmark') or (isinstance(v,list) and v[0]=='镇岳玄璧'))
-    if region=='donghuang':
-        b=landmark['new'];mx,mz=(b[0]+b[2])//2,(b[1]+b[3])//2;y=round(landmark['y'])+lift
-    else:_,mx,y,mz=landmark;mx,mz,y=round(mx*sc),round(mz*sc),round(y)+lift
+    if region=='beiyuan':
+        mx,mz=data['landmark'];y=int(w.ground[mz,mx])
+    else:
+        landmark=next(v for v in data['plan']['sites'] if (isinstance(v,dict) and v['id']=='landmark') or (isinstance(v,list) and v[0]=='镇岳玄璧'))
+        if region=='donghuang':
+            b=landmark['new'];mx,mz=(b[0]+b[2])//2,(b[1]+b[3])//2;y=round(landmark['y'])+lift
+        else:_,mx,y,mz=landmark;mx,mz,y=round(mx*sc),round(mz*sc),round(y)+lift
     bb=stamp_landmark(w,region,(mx,y+1,mz))
     c['blueprint']['landmark'].update(bounds=bb,origin=[mx,y+1,mz]);spot=[mx,y+1,bb[3]+2]
     w.set(spot[0],y,spot[2],PAVE)
@@ -123,7 +140,10 @@ def populate(w,cfg,data,region):
     entries=[]
     for e in c['entries']:
         key={'lord_manor':'manor'}.get(e['id'],e['id'])
-        if key in moves:entries.append(transform_fields(e,moves[key][1]))
+        if key in moves:
+            entry=transform_fields(e,moves[key][1])
+            if key=='player_land':entry['position']=c['player_housing'][0]['entry']
+            entries.append(entry)
     c.update(buildings=buildings,entries=entries,roads=w.route_rows,access_paths=[],paving=[],districts=[])
     c['life']['places']=places
     gardens=[]

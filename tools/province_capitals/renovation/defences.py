@@ -9,7 +9,9 @@ from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,public_path
 def draw(world,cfg,data,region,plots):
     sc,lift=cfg['scale'],cfg['lift']
     models={r['id']:r for r in json.loads((DESIGN/'gates/gates.json').read_text())}
-    if region=='donghuang':
+    if region=='beiyuan':
+        points=[tuple(p) for p in data['wall']]
+    elif region=='donghuang':
         points=[tuple(p) for p in data['wall']['xy_points']]
         towers=[(x,z) for x,_,z in data['wall']['towers_xyz']]
     else:
@@ -23,37 +25,9 @@ def draw(world,cfg,data,region,plots):
         if not enclosed[b:B,a:A].all():raise ValueError(('城防线须包住地块',region,[a,b,A,B]))
     image=Image.new('L',image.size);ImageDraw.Draw(image).line(points,fill=1,width=3,joint='curve')
     mask=np.array(image,bool);wall='yuanxian:manor_'+region+'_stone_dark'
-    # 先沿整圈纵断面定标高，再把台阶摊到墙宽。陡坡的高点向两侧逐格收坡。
-    center=[]
-    for (x,z),(X,Z) in zip(points,points[1:]):
-        n=max(abs(X-x),abs(Z-z))
-        for j in range(n):
-            k=(round(x+(X-x)*j/n),round(z+(Z-z)*j/n))
-            if not center or k!=center[-1]:center.append(k)
-    heights=np.array([int(world.ground[max(0,z-3):z+4,max(0,x-3):x+4].max())+5 for x,z in center])
-    while True:
-        prev=heights;heights=np.maximum.reduce([prev,np.roll(prev,1)-1,np.roll(prev,-1)-1])
-        if np.array_equal(prev,heights):break
-    crown=np.zeros_like(world.ground)
-    for (x,z),y in zip(center,heights):
-        patch=crown[max(0,z-2):z+3,max(0,x-2):x+3];np.maximum(patch,y,out=patch)
-    for (x,z),y in zip(center,heights):crown[z,x]=y
-    centers=set(center)
-    # 每一列从地脚起砌，压过邻侧坡肩。溪流穿界处只在墙桥下留带栅水孔。
-    for z,x in zip(*np.where(mask)):
-        y=int(world.ground[z,x]);top=int(crown[z,x])
-        world.blocks[y+1:top+1,z,x]=world.code(wall)
-        if region=='donghuang' and data['field']['water'][z,x]:
-            world.blocks[y+1:top-1,z,x]=world.code('minecraft:iron_bars[east=true,north=true,south=true,west=true,waterlogged=true]')
-        world.set(x,top,z,PAVE)
-        if (x,z) not in centers and not enclosed[z,x] and (x+z)%4<2:world.set(x,top+1,z,STONE)
-    for x,z in towers:
-        y=int(crown[max(0,z-3):z+4,max(0,x-3):x+4].max())
-        bottom=int(world.ground[max(0,z-3):z+4,max(0,x-3):x+4].min())
-        world.box(x,bottom,z,5,y-bottom+1,5,wall)
-        for sx in (-2,2):
-            for sz in (-2,2):world.box(x+sx,y+1,z+sz,1,3,1,FRAME)
-        world.box(x,y+4,z,7,1,7,STONE);world.box(x,y+5,z,5,1,5,wall)
+    # 北原的巡墙道、角楼和湖闸已包含在整城体素图里；南关仍使用共用门机。
+    if region!='beiyuan':
+        build_wall(world,data,region,points,towers,mask,wall,enclosed)
     entries=[];passages=[];cores=[]
     for gid,px,pz,facing,grade in cfg['gates']:
         g=models[gid];cx,cz=round(px*sc),round(pz*sc);floor=grade+lift
@@ -94,7 +68,7 @@ def draw(world,cfg,data,region,plots):
             u,_,b=point(side*(width+1),0,plane)
             world.blocks[min(int(world.ground[b,u])+1,floor+1):floor+high+1,b,u]=world.code(STONE)
         # 内侧值房及可操作的绞盘前地坪。
-        hut={'donghuang-south':(4,-18),'donghuang-north':(-6,-27),'lingyue':(10,-13)}[gid]
+        hut={'donghuang-south':(4,-18),'donghuang-north':(-6,-27),'lingyue':(10,-13),'beiyuan':(-11,-15)}[gid]
         u,_,b=point(*[hut[0],0,hut[1]]);v=int(world.ground[b,u])
         world.box(u,v,b,7,1,5,STONE)
         for end in (-1,1):world.box(u+end*3,v+1,b,1,3,5,FRAME)
@@ -158,3 +132,36 @@ def draw(world,cfg,data,region,plots):
     world.city['blueprint']['public_passages']=passages
     world.city['town_wall']=dict(points=[list(p)for p in points],material=wall,height=5)
     world.city['city_gates']=cores
+
+def build_wall(world,data,region,points,towers,mask,wall,enclosed):
+    # 先沿整圈纵断面定标高，再把台阶摊到墙宽。陡坡的高点向两侧逐格收坡。
+    center=[]
+    for (x,z),(X,Z) in zip(points,points[1:]):
+        n=max(abs(X-x),abs(Z-z))
+        for j in range(n):
+            k=(round(x+(X-x)*j/n),round(z+(Z-z)*j/n))
+            if not center or k!=center[-1]:center.append(k)
+    heights=np.array([int(world.ground[max(0,z-3):z+4,max(0,x-3):x+4].max())+5 for x,z in center])
+    while True:
+        prev=heights;heights=np.maximum.reduce([prev,np.roll(prev,1)-1,np.roll(prev,-1)-1])
+        if np.array_equal(prev,heights):break
+    crown=np.zeros_like(world.ground)
+    for (x,z),y in zip(center,heights):
+        patch=crown[max(0,z-2):z+3,max(0,x-2):x+3];np.maximum(patch,y,out=patch)
+    for (x,z),y in zip(center,heights):crown[z,x]=y
+    centers=set(center)
+    # 每一列从地脚起砌，压过邻侧坡肩。溪流穿界处只在墙桥下留带栅水孔。
+    for z,x in zip(*np.where(mask)):
+        y=int(world.ground[z,x]);top=int(crown[z,x])
+        world.blocks[y+1:top+1,z,x]=world.code(wall)
+        if region=='donghuang' and data['field']['water'][z,x]:
+            world.blocks[y+1:top-1,z,x]=world.code('minecraft:iron_bars[east=true,north=true,south=true,west=true,waterlogged=true]')
+        world.set(x,top,z,PAVE)
+        if (x,z) not in centers and not enclosed[z,x] and (x+z)%4<2:world.set(x,top+1,z,STONE)
+    for x,z in towers:
+        y=int(crown[max(0,z-3):z+4,max(0,x-3):x+4].max())
+        bottom=int(world.ground[max(0,z-3):z+4,max(0,x-3):x+4].min())
+        world.box(x,bottom,z,5,y-bottom+1,5,wall)
+        for sx in (-2,2):
+            for sz in (-2,2):world.box(x+sx,y+1,z+sz,1,3,1,FRAME)
+        world.box(x,y+4,z,7,1,7,STONE);world.box(x,y+5,z,5,1,5,wall)

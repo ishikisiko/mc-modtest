@@ -1,4 +1,8 @@
 {
+  "beiyuan": {
+    "size":[416,144,384],"scale":1,"lift":8,
+    "gates":[["beiyuan",130,335,"south",11]]
+  },
   "donghuang": {
     "size":[272,144,448],"scale":1,"lift":8,
     "manor_frontage":{"road":"府门前阶","crossing":"东岸粮道","parcel":"donghuang_player_land","parcel_path_width":3,"shoulder_width":3},

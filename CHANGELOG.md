@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.198.0
+
+- 北原朔仓城沿雪岭和冰湖重建，南关可用绞盘开合。城主府、千机阁、天衡殿、玩家宅田、院宅和两座传送亭随街道重新布置。
+- 西市夜间点亮跨街灯串，八处摊位可交易。城内街巷、码头、角楼、墙头和墙脚也补上了照明。
+
 ## 0.197.4
 
 - 八座州城和湾口台地集的占地内不再自动刷出怪物，包括屋顶、地下和刷怪笼。城外兽潮、动物、居民和手动召唤不受影响。
