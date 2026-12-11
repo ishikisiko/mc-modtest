@@ -22,14 +22,12 @@ final class TideSavedData extends SavedData {
         UUID id = UUID.randomUUID();
         String city;
         long year, warningEnds;
-        long gate, inner;
-        Long winch;
+        long gate;
         String outward;
-        boolean trial, started, lost;
+        boolean trial, started;
         int wave = 1;
         int nextWaveDelay;
-        int stage;
-        int wall, core;
+        int wall;
         int leaderTime, exitTime;
         boolean departing;
         final List<Enemy> enemies = new ArrayList<>();

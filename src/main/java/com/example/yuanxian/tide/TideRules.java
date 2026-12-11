@@ -11,7 +11,7 @@ public record TideRules(List<Integer> waves, int warningDays, int foreignPercent
                         int guardCandidates, int maxGuards, int fieldRadius, int spawnDistance,
                         int intermissionTicks, int leaderWave, double leaderScale, double leaderHealth,
                         int leaderBattleTicks, int leaderExitTicks, int earlyYears, int wallHealth,
-                        int innerHealth, double damageScale, int repairDays, double guardRetreatFraction,
+                        double damageScale, int repairDays, double guardRetreatFraction,
                         int reserveCap, List<Integer> developmentThresholds, List<Integer> retailPercent,
                         List<Integer> extraOrders, List<Integer> rareManualChance, int orderGrowth,
                         int victoryGrowth, int reputationReward, List<String> common,
@@ -24,7 +24,7 @@ public record TideRules(List<Integer> waves, int warningDays, int foreignPercent
                 || developmentThresholds.size() != 4 || retailPercent.size() != 4 || extraOrders.size() != 4
                 || rareManualChance.size() != 4 || reserveCap < 1 || reserveCap > 64 || common.isEmpty()
                 || warningDays < 1 || leaderScale <= 0 || leaderHealth < 1 || wallHealth < 1
-                || innerHealth < 1 || repairDays < 1 || leaderBattleTicks < 1 || leaderExitTicks < 1
+                || repairDays < 1 || leaderBattleTicks < 1 || leaderExitTicks < 1
                 || fieldRadius < spawnDistance || spawnDistance < 8 || damageScale <= 0
                 || orderGrowth < 0 || victoryGrowth < 0 || reputationReward < 0) {
             throw new IllegalArgumentException("兽潮配置超出范围");

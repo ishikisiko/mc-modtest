@@ -30,7 +30,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -112,6 +111,13 @@ public final class BeastTideRuntime {
         return entity.getPersistentData().hasUUID(TideEnemies.EVENT);
     }
 
+    public static Vec3 limitAttackerMovement(BeastEntity beast, Vec3 travel) {
+        if (!(beast.level() instanceof ServerLevel level) || !isAttacker(beast)) return travel;
+        var battle = active(level);
+        if (!encounter(battle, beast)) return travel;
+        return TideFront.limitMovement(battle, beast.position(), beast.getBbWidth(), travel);
+    }
+
     public static boolean isGuard(NpcEntity npc) {
         if (!npc.isLedgerAvatar() || !(npc.level() instanceof ServerLevel level)) return false;
         var battle = active(level);
@@ -131,9 +137,16 @@ public final class BeastTideRuntime {
     }
 
     private static void incoming(LivingIncomingDamageEvent event) {
-        if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != event.getEntity()
-                && allied(attacker, event.getEntity()))
+        var victim = event.getEntity();
+        if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) return;
+        if (allied(attacker, victim)) {
             event.setCanceled(true);
+        } else if (isAttacker(attacker) && attacker.level() instanceof ServerLevel level) {
+            var battle = active(level);
+            if (encounter(battle, attacker) && (battle.wall <= 0 || !TideFront.outside(battle, victim.position()))) {
+                event.setCanceled(true);
+            }
+        }
     }
 
     private static void retaliate(LivingDamageEvent.Post event) {
@@ -142,6 +155,7 @@ public final class BeastTideRuntime {
                 || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         var battle = active(level);
         if (!encounter(battle, beast) || !TideFront.near(battle, attacker.position())
+                || !TideFront.outside(battle, attacker.position())
                 || !CombatActors.mayHarm(beast, attacker) || !(attacker instanceof NpcEntity || attacker instanceof ServerPlayer)) return;
         beast.getPersistentData().putUUID("TideProvokedBy", attacker.getUUID());
     }
@@ -152,13 +166,9 @@ public final class BeastTideRuntime {
                 || !(event.getSource().getEntity() instanceof BeastEntity source) || !isAttacker(source)) return;
         var battle = active(level);
         if (!encounter(battle, source)) return;
-        boolean atRisk = isGuard(npc) || battle.stage > 0 && TideFront.near(battle, npc.position())
-                && WorldSimRuntime.sim().flatMap(sim -> sim.life(npc.ledgerPersonId()))
-                        .filter(resident -> resident.siteId().equals(battle.city)).isPresent();
-        if (atRisk) {
+        if (isGuard(npc)) {
             event.setCanceled(true);
             npc.setHealth(1);
-            if (!isGuard(npc)) NpcCombatRuntime.disengage(npc);
         }
     }
 
@@ -194,6 +204,12 @@ public final class BeastTideRuntime {
             event.setCanceled(true);
             return;
         }
+        if (!TideFront.outside(battle, beast.position())) {
+            battle.results.put(beast.getUUID(), WITHDRAWN);
+            TideSavedData.get(level).setDirty();
+            event.setCanceled(true);
+            return;
+        }
         beast.targetSelector.removeAllGoals(goal -> true);
         beast.getPersistentData().remove("TideImpact");
     }
@@ -222,7 +238,6 @@ public final class BeastTideRuntime {
         battle.year = day(level) / CultivationServerConfig.scale().daysPerYear();
         battle.warningEnds = day(level) + TideRules.get().warningDays();
         battle.wall = TideRules.get().wallHealth();
-        battle.core = TideRules.get().innerHealth();
         TideFront.locate(battle, city);
         TideEnemies.prepare(battle, city.regionId());
         data.battle = battle;
@@ -253,6 +268,10 @@ public final class BeastTideRuntime {
             data.setDirty();
         }
         var battle = data.battle;
+        if (battle != null && battle.started && battle.wall <= 0) {
+            finish(level, data, false);
+            return;
+        }
         if (battle == null || level.getDifficulty() == Difficulty.PEACEFUL) {
             clearBar();
             return;
@@ -276,10 +295,6 @@ public final class BeastTideRuntime {
                 dirtySim(level);
             }
             data.setDirty();
-        }
-        if (battle.lost) {
-            finish(level, data, false);
-            return;
         }
         for (ServerPlayer player : watchers)
             if (!battle.participants.contains(player.getUUID())) {
@@ -334,26 +349,28 @@ public final class BeastTideRuntime {
         if (sim != null) guards(level, data, sim, mobs);
         if (now % 20 == 0) watchers.forEach(p -> p.displayClientMessage(Component.literal(
                 "兽潮 " + battle.wave + "/" + TideRules.get().waves().size() + "　城防 "
-                + (battle.stage == 0 ? battle.wall : battle.core) + "　守军 " + battle.guards.size()), true));
+                + battle.wall + "　守军 " + battle.guards.size()), true));
     }
 
     private static void steer(ServerLevel level, TideSavedData.Battle battle, BeastEntity beast) {
         if (battle.departing && beast.getAttribute(Attributes.MAX_HEALTH).hasModifier(TideEnemies.HEALTH)) return;
-        if (beast.isMoveRunning()) return;
         var stored = beast.getPersistentData();
         LivingEntity opponent = stored.hasUUID("TideProvokedBy") &&
                 level.getEntity(stored.getUUID("TideProvokedBy")) instanceof LivingEntity living ? living : null;
         if (opponent != null && TideFront.near(battle, opponent.position()) && CombatActors.mayHarm(beast, opponent)
+                && TideFront.outside(battle, opponent.position())
                 && beast.distanceToSqr(opponent) < 28 * 28 && beast.hasLineOfSight(opponent)) {
             beast.setTarget(opponent);
             return;
         }
         stored.remove("TideProvokedBy");
         beast.setTarget(null);
-        var front = TideFront.target(battle);
+        if (beast.isMoveRunning()) return;
+        var front = BlockPos.of(battle.gate);
         var outward = TideFront.outward(battle);
         int lane = Math.floorMod(beast.getUUID().getLeastSignificantBits(), 5) - 2;
-        var stand = front.relative(outward, 2).relative(outward.getClockWise(), lane);
+        int standOff = Math.max(2, (int)Math.ceil(.5 + beast.getBbWidth() * .5));
+        var stand = front.relative(outward, standOff).relative(outward.getClockWise(), lane);
         var floor = TideFront.ground(level, stand, 3);
         if (beast.tryStartSiegeMove(Vec3.atBottomCenterOf(front))) return;
         if (floor != null && beast.distanceToSqr(Vec3.atBottomCenterOf(floor)) > 1.2)
@@ -368,8 +385,9 @@ public final class BeastTideRuntime {
         if (!isAttacker(beast) || !(beast.level() instanceof ServerLevel level)) return;
         var data = TideSavedData.get(level);
         var battle = data.battle;
-        if (!encounter(battle, beast) || battle.lost || battle.departing && beast.getAttribute(Attributes.MAX_HEALTH).hasModifier(TideEnemies.HEALTH)) return;
-        var at = TideFront.target(battle);
+        if (!encounter(battle, beast) || battle.wall <= 0 || !TideFront.outside(battle, beast.position())
+                || battle.departing && beast.getAttribute(Attributes.MAX_HEALTH).hasModifier(TideEnemies.HEALTH)) return;
+        var at = BlockPos.of(battle.gate);
         if (!level.isPositionEntityTicking(at) || !BeastGeometry.hitOverlaps(move.hit(), beast.getX(), beast.getY(), beast.getZ(),
                 yaw, new AABB(at).expandTowards(0, 2, 0))) return;
         var clip = level.clip(new ClipContext(beast.getEyePosition(), Vec3.atCenterOf(at),
@@ -380,23 +398,12 @@ public final class BeastTideRuntime {
         nbt.putLong("TideImpact", beast.siegeMoveSequence());
         int hit = Math.max(1, (int)Math.round(beast.getAttributeValue(Attributes.ATTACK_DAMAGE)
                 * move.damageMultiplier() * TideRules.get().damageScale()));
-        int before = battle.stage == 0 ? battle.wall : battle.core;
-        int after = Math.max(0, before - hit);
-        if (battle.stage == 0) battle.wall = after; else battle.core = after;
+        int before = battle.wall;
+        battle.wall = Math.max(0, before - hit);
         data.setDirty();
-        int threshold = (battle.stage == 0 ? TideRules.get().wallHealth() : TideRules.get().innerHealth()) / 4;
-        if (!battle.trial && (before > 0 && after == 0 || before > threshold && after <= threshold)) {
+        int threshold = TideRules.get().wallHealth() / 4;
+        if (!battle.trial && (battle.wall == 0 || before > threshold && battle.wall <= threshold)) {
             city(level, battle.city).ifPresent(city -> TideFront.damage(level, city, data, at, day(level)));
-        }
-        if (after == 0) {
-            if (battle.stage == 0) {
-                TideFront.openGate(level, battle);
-                battle.stage = 1;
-                BlockPos inner = TideFront.ground(level, BlockPos.of(battle.inner), 7);
-                if (inner != null) battle.inner = inner.asLong();
-            } else {
-                battle.lost = true;
-            }
         }
     }
 
@@ -520,7 +527,7 @@ public final class BeastTideRuntime {
         for (var slot : battle.enemies) if (level.getEntity(slot.id()) instanceof BeastEntity beast) beast.discard();
         battle.guards.keySet().forEach(WorldSimAvatars::releaseTideGuard);
         if (!battle.trial) WorldSimRuntime.sim().ifPresent(sim -> {
-            long recovery = battle.stage == 0 ? 0 : day(level) + TideRules.get().repairDays();
+            long recovery = battle.wall > 0 ? 0 : day(level) + TideRules.get().repairDays();
             if (data.damage.stream().anyMatch(edit -> edit.getString("city").equals(battle.city))
                     && sim.townReserve(battle.city, "building", -1, () -> true)) {
                 if (recovery > 0) recovery--;

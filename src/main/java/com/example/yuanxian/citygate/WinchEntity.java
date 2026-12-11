@@ -40,9 +40,6 @@ public final class WinchEntity extends BlockEntity {
         level.playSound(null,worldPosition,SoundEvents.CHAIN_PLACE,SoundSource.BLOCKS,.9f,.8f);
         level.scheduleTick(worldPosition,getBlockState().getBlock(),1);
     }
-    public void openFromBreach(ServerLevel level) {
-        if (closing) toggle(level);
-    }
     private void sync(ServerLevel level){
         lastSync=level.getGameTime();setChanged();level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),2);
     }

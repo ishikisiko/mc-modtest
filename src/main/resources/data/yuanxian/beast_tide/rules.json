@@ -15,7 +15,6 @@
   "leaderExitTicks": 240,
   "earlyYears": 1,
   "wallHealth": 150,
-  "innerHealth": 120,
   "damageScale": 0.5,
   "repairDays": 4,
   "guardRetreatFraction": 0.3,

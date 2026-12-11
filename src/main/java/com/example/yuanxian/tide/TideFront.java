@@ -30,7 +30,6 @@ final class TideFront {
                 + (city.z() + city.bundle().depth * .5 - gate.getZ()) * outward.getStepZ();
         if (towardCentre > 0) outward = outward.getOpposite();
         battle.gate = gate.asLong();
-        battle.inner = gate.relative(outward.getOpposite(), 13).asLong();
         battle.outward = outward.getName();
     }
 
@@ -51,22 +50,31 @@ final class TideFront {
             }
         }
         if (best != null) {
-            battle.winch = best.getBlockPos().asLong();
             battle.gate = best.door().asLong();
             battle.outward = best.front().getName();
-            battle.inner = best.door().relative(best.front().getOpposite(), 13).asLong();
         }
-    }
-
-    static void openGate(ServerLevel level, TideSavedData.Battle battle) {
-        if (battle.winch != null && level.getBlockEntity(BlockPos.of(battle.winch))
-                instanceof com.example.yuanxian.citygate.WinchEntity winch) winch.openFromBreach(level);
     }
 
     static Direction outward(TideSavedData.Battle battle) { return Direction.byName(battle.outward); }
 
-    static BlockPos target(TideSavedData.Battle battle) {
-        return BlockPos.of(battle.stage == 0 ? battle.gate : battle.inner);
+    private static double outsideDistance(TideSavedData.Battle battle, Vec3 point) {
+        var centre = Vec3.atCenterOf(BlockPos.of(battle.gate));
+        var direction = outward(battle);
+        return (point.x - centre.x) * direction.getStepX() + (point.z - centre.z) * direction.getStepZ();
+    }
+
+    static boolean outside(TideSavedData.Battle battle, Vec3 point) {
+        return outsideDistance(battle, point) >= .5;
+    }
+
+    /** Clamp inward travel at the outer face, including attack lunges and knockback. */
+    static Vec3 limitMovement(TideSavedData.Battle battle, Vec3 point, double width, Vec3 travel) {
+        Direction direction = outward(battle);
+        double inward = -(travel.x * direction.getStepX() + travel.z * direction.getStepZ());
+        double room = Math.max(0, outsideDistance(battle, point) - .5 - width * .5);
+        if (inward <= room) return travel;
+        double rejected = inward - room;
+        return travel.add(rejected * direction.getStepX(), 0, rejected * direction.getStepZ());
     }
 
     static boolean near(TideSavedData.Battle battle, Vec3 at) {
@@ -101,9 +109,9 @@ final class TideFront {
         for (BlockPos pos : positions) {
             if (!level.isPositionEntityTicking(pos) || protectedLand(level, pos)) continue;
             var state = level.getBlockState(pos);
-            var replacement = damaged == 0 && pos.getY() >= impact.getY()
-                    ? Blocks.AIR.defaultBlockState() : Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+            var replacement = Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
             if (authored.get(pos) != state || state.isAir() || state.hasBlockEntity() || state == replacement
+                    || state.is(com.example.yuanxian.citygate.CityGateContent.PASSAGE.get())
                     || !state.getFluidState().isEmpty() || !state.isCollisionShapeFullBlock(level, pos)
                     || data.damage.stream().anyMatch(edit -> edit.getLong("pos") == pos.asLong())) continue;
             var snapshot = new CompoundTag();

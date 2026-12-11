@@ -5,6 +5,7 @@ import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.combat.runtime.StaggerResistant;
 import com.example.yuanxian.stats.StatsRules;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
+import com.example.yuanxian.tide.BeastTideRuntime;
 import com.example.yuanxian.wilderness.BeastBirth;
 import net.minecraft.nbt.CompoundTag;
 import java.util.Arrays;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -315,6 +317,11 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
             animationTickedAt = tickCount;
             idleAnimationState.startIfStopped(animationTicks);
         }
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 travel) {
+        super.move(type, BeastTideRuntime.limitAttackerMovement(this, travel));
     }
 
     /**
