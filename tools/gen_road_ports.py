@@ -29,16 +29,25 @@ def generate(root: Path = ROOT) -> str:
         formal=city.city.get('blueprint',{}).get('public_passages')
         if formal is not None and city.city['blueprint']['layout']!=binding['layout']:raise ValueError('城门与正式城市作者输入不一致')
         if formal is None and city.city.get('qianji',{}).get('source_dimensions',city.city['size'])!=layout['dimensions']:raise ValueError('门洞与当前城市尺寸不一致')
-        matches = [p for p in(formal if formal is not None else layout['public_passages'])if p['id']==binding['passage']]
-        if len(matches) != 1 or binding['facing'] not in ['south','north','east','west']:
-            raise ValueError('出口必须绑定唯一正式公共门洞及四向朝向')
+        matches = [p for p in layout['public_passages'] if p['id']==binding['passage']]
+        if len(matches) != 1:
+            raise ValueError('出口必须绑定唯一蓝图门洞')
+        if formal is not None:
+            # 街坊模板按蓝图门洞接路。整城改造后门楼可转向，按门楼归属找它的实际门洞。
+            owner = matches[0]['owner']
+            matches = [p for p in formal if p['owner']==owner]
+            if len(matches) != 1:
+                raise ValueError(f"{binding['region']} 的 {owner} 需要唯一的施工门洞")
         passage = matches[0]
+        facing = passage.get('facing',binding['facing'])
+        if facing not in ('south','north','east','west'):
+            raise ValueError('门洞须标明四向朝向')
         gate_width = binding['port_width']
         if gate_width < 3 or gate_width > width or gate_width % 2 != 1:
             raise ValueError('门洞净宽必须显式声明，且不能超过城外路幅')
         x0, z0, x1, z1 = passage['bounds']
         dimensions = city.city['size']
-        facing=binding['facing'];x=(x0+x1)//2;z=(z0+z1)//2
+        x=(x0+x1)//2;z=(z0+z1)//2
         if facing=='south':z=z0
         elif facing=='north':z=z1-1
         elif facing=='east':x=x0
@@ -53,7 +62,7 @@ def generate(root: Path = ROOT) -> str:
         except ValueError as e:raise ValueError(binding['region']+'：'+str(e)) from e
         ports.append({
             'region': binding['region'], 'city': layout['city_id'], 'passage': passage['id'],
-            'x': x, 'z': z, 'feet_y': passage['y'], 'facing': binding['facing'],
+            'x': x, 'z': z, 'feet_y': passage['y'], 'facing': facing,
             'bounds': passage['bounds'], 'dimensions': dimensions,
             'port_width': gate_width,
             'layout': binding['layout'], 'layout_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),

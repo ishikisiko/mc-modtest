@@ -86,14 +86,14 @@
     {
       "region": "ximo",
       "layout": "blueprints/province_capitals/blueprint_plan/layouts/ximo.json",
-      "passage": "gate_entry_passage",
-      "facing": "north",
+      "passage": "gate_caravan_spine_passage",
+      "facing": "south",
       "port_width": 5
     },
     {
       "region": "beiyuan",
       "layout": "blueprints/province_capitals/blueprint_plan/layouts/beiyuan.json",
-      "passage": "gate_entry_passage",
+      "passage": "gate_avenue_passage",
       "facing": "south",
       "port_width": 3
     },
@@ -121,8 +121,8 @@
     {
       "region": "donghai",
       "layout": "blueprints/province_capitals/blueprint_plan/layouts/donghai.json",
-      "passage": "gate_entry_passage",
-      "facing": "south",
+      "passage": "gate_land_road_passage",
+      "facing": "west",
       "port_width": 5
     },
     {

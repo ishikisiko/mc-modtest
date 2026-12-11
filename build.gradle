@@ -552,6 +552,7 @@ tasks.register('generateProvinceCapitalV11Assets', Exec) {
     workingDir = projectDir
     executable = pythonExecutable.get()
     args 'tools/province_capitals/game/compile_v11.py', '--skip-base-export'
+    inputs.file('config/roads/prototype.json')
     inputs.files(fileTree('blueprints/province_capitals/renovation'), fileTree('tools/province_capitals/renovation') { include '**/*.py' },
             fileTree('docs/design/provincial-renovation/2026-12-08') { include '*.zip', 'gates/gates.json' })
     inputs.files(files('tools/player_economy_sites.py','blueprints/economy/town_boards.json'),

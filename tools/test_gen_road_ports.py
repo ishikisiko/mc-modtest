@@ -69,10 +69,16 @@ class RoadPortsTest(unittest.TestCase):
         for port in ports.values():
             city = json.loads((capitals / port['city'] / 'city.json').read_text())
             self.assertEqual(city['size'], port['dimensions'])
+            if 'renovation_inputs' in city:
+                main = next(p for p in city['blueprint']['public_passages'] if p['owner']=='gate')
+                self.assertEqual((port['passage'], port['facing'], port['bounds']),
+                                 (main['id'], main['facing'], main['bounds']))
             x0, z0, x1, z1 = port['bounds']
-            if port['facing'] == 'south':
-                self.assertEqual(((x0 + x1) // 2, z0), (port['x'], port['z']))
-                row = {x for x, z, _ in port['gate_cells'] if z == city['size'][2] - 1}
+            if port['facing'] in ('south','north'):
+                south = port['facing'] == 'south'
+                self.assertEqual(((x0 + x1) // 2, z0 if south else z1-1), (port['x'], port['z']))
+                edge = city['size'][2]-1 if south else 0
+                row = {x for x, z, _ in port['gate_cells'] if z == edge}
                 radius = port['port_width'] // 2
                 self.assertTrue(set(range(port['x'] - radius, port['x'] + radius + 1)) <= row)
         self.assertEqual(ports['nanjiang']['port_width'], 3)
