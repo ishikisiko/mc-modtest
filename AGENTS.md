@@ -59,7 +59,7 @@
 
 ## 按需查阅
 
-设计、改版或评审游戏内玩家界面时，参阅[源仙游戏 UI 设计](.codex/skills/yuanxian-game-ui/SKILL.md)。
+设计、改版或评审游戏内玩家界面时，先按[源仙游戏 UI 设计](.codex/skills/yuanxian-game-ui/SKILL.md)核对游戏内入口、玩家操作和画面布局，再制作预览或实装。
 
 | 范围 | 技术约束 | 主要实现说明 |
 |---|---|---|
