@@ -238,6 +238,7 @@ public final class BeastTideRuntime {
         battle.year = day(level) / CultivationServerConfig.scale().daysPerYear();
         battle.warningEnds = day(level) + TideRules.get().warningDays();
         battle.wall = TideRules.get().wallHealth();
+        battle.wallMax = battle.wall;
         TideFront.locate(battle, city);
         TideEnemies.prepare(battle, city.regionId());
         data.battle = battle;
@@ -276,14 +277,25 @@ public final class BeastTideRuntime {
             clearBar();
             return;
         }
+        var capital = city(level, battle.city).orElse(null);
+        if (capital == null) return;
+        if (!battle.started && now % 20 == 0) {
+            var forecast = TideReports.live(battle, capital.bundle().displayName, day(level), false);
+            for (var player : level.players()) {
+                if ((battle.trial || activePlayer(player)) && (TideFront.near(battle, player.position())
+                        || battle.city.equals(data.settlements.get(player.getUUID()))
+                        || capital.regionId().equals(WorldPlanRuntime.context(level, player.getBlockX(), player.getBlockZ())
+                                .map(context -> context.regionId()).orElse("")))) {
+                    TideReports.send(player, forecast);
+                }
+            }
+        }
         var watchers = level.players().stream().filter(p -> (battle.trial ? p.isAlive() && !p.isSpectator() : activePlayer(p))
                 && TideFront.near(battle, p.position())).toList();
         if (watchers.isEmpty()) {
             clearBar();
             return;
         }
-        var capital = city(level, battle.city).orElse(null);
-        if (capital == null) return;
         var sim = WorldSimRuntime.sim().orElse(null);
         if (!battle.started) {
             if (!battle.trial && day(level) < battle.warningEnds) return;
@@ -292,6 +304,7 @@ public final class BeastTideRuntime {
             if (sim != null) enlist(sim, battle, capital.regionId());
             if (!battle.trial && sim != null && sim.townReserve(battle.city, "military", -1, () -> true)) {
                 battle.wall += TideRules.get().wallHealth() / 4;
+                battle.wallMax = battle.wall;
                 dirtySim(level);
             }
             data.setDirty();
@@ -347,9 +360,10 @@ public final class BeastTideRuntime {
         }
         for (var beast : mobs) steer(level, battle, beast);
         if (sim != null) guards(level, data, sim, mobs);
-        if (now % 20 == 0) watchers.forEach(p -> p.displayClientMessage(Component.literal(
-                "兽潮 " + battle.wave + "/" + TideRules.get().waves().size() + "　城防 "
-                + battle.wall + "　守军 " + battle.guards.size()), true));
+        if (now % 20 == 0) {
+            var frame = TideReports.live(battle, capital.bundle().displayName, day(level), false);
+            watchers.forEach(player -> TideReports.send(player, frame));
+        }
     }
 
     private static void steer(ServerLevel level, TideSavedData.Battle battle, BeastEntity beast) {
@@ -521,12 +535,27 @@ public final class BeastTideRuntime {
     }
 
     private static void finish(ServerLevel level, TideSavedData data, boolean win) {
+        finish(level, data, win, false);
+    }
+
+    private static void finish(ServerLevel level, TideSavedData data, boolean win, boolean stopped) {
         var battle = data.battle;
         data.battle = null;
         clearBar();
         for (var slot : battle.enemies) if (level.getEntity(slot.id()) instanceof BeastEntity beast) beast.discard();
         battle.guards.keySet().forEach(WorldSimAvatars::releaseTideGuard);
-        if (!battle.trial) WorldSimRuntime.sim().ifPresent(sim -> {
+        String cityName = city(level, battle.city).map(c -> c.bundle().displayName).orElse(battle.city);
+        if (battle.trial) {
+            var phase = stopped ? TideViewFrame.Phase.STOPPED : win ? TideViewFrame.Phase.WON : TideViewFrame.Phase.LOST;
+            var report = TideReports.trialEnd(battle, cityName, phase);
+            for (var player : level.players()) {
+                if (player.getUUID().equals(battle.trialOwner) || battle.participants.contains(player.getUUID())
+                        || TideFront.near(battle, player.position())) {
+                    TideReports.send(player, report);
+                }
+            }
+        } else WorldSimRuntime.sim().ifPresent(sim -> {
+            long today = day(level);
             long recovery = battle.wall > 0 ? 0 : day(level) + TideRules.get().repairDays();
             if (data.damage.stream().anyMatch(edit -> edit.getString("city").equals(battle.city))
                     && sim.townReserve(battle.city, "building", -1, () -> true)) {
@@ -535,16 +564,28 @@ public final class BeastTideRuntime {
                     edit.putLong("day", Math.max(day(level), edit.getLong("day") - 1));
             }
             sim.settleBeastTide(battle.city, win, recovery);
+            var rewarded = new ArrayList<UUID>();
             if (win) for (UUID member : battle.participants) {
                 var player = level.getServer().getPlayerList().getPlayer(member);
                 String name = player == null ? sim.actor(com.example.yuanxian.sim.social.ActorRef.player(member.toString()))
                         .map(a -> a.name()).orElse("守城修士") : player.getGameProfile().getName();
-                sim.rewardExpedition(member.toString(), name, new TaskReward(0, TideRules.get().reputationReward(), Map.of()), () -> true);
+                if (sim.rewardExpedition(member.toString(), name,
+                        new TaskReward(0, TideRules.get().reputationReward(), Map.of()), () -> true)) rewarded.add(member);
+            }
+            var report = new TideReports.Result(battle.id, battle.city, TideReports.muster(battle).asLong(), win,
+                    battle.wall, TideReports.wallMax(battle), recovery, TideRules.get().reputationReward(), rewarded);
+            data.reports.put(battle.city, report);
+            int rank = sim.townProsperity(battle.city).rank(today) + 1;
+            for (var player : level.players()) {
+                if (battle.participants.contains(player.getUUID()) || TideFront.near(battle, player.position())) {
+                    TideReports.send(player, TideReports.result(report, cityName, today, rank, player.getUUID(), false));
+                }
             }
             dirtySim(level);
         });
         data.setDirty();
-        level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(win ? "兽潮已击退。" : "城镇防线失守，战后开始修缮。"), false);
+        level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(stopped ? "兽潮试演已结束。"
+                : win ? "兽潮已击退。" : "城镇防线失守，战后开始修缮。"), false);
     }
 
     private static void dirtySim(ServerLevel level) { WorldSimSavedData.get(level).setDirty(); }
@@ -552,6 +593,7 @@ public final class BeastTideRuntime {
     private static void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(ModCommands.root().then(Commands.literal("beast_tide")
                 .executes(c -> status(c.getSource()))
+                .then(Commands.literal("report").executes(c -> openReport(c.getSource())))
                 .then(Commands.literal("settle").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     return currentCity(p).map(city -> {
@@ -569,7 +611,7 @@ public final class BeastTideRuntime {
                     var level = c.getSource().getServer().overworld();
                     var data = TideSavedData.get(level);
                     if (data.battle == null || !data.battle.trial) return fail(c.getSource(), "当前没有试演。");
-                    finish(level, data, true);
+                    finish(level, data, true, true);
                     return 1;
                 }))));
     }
@@ -585,8 +627,36 @@ public final class BeastTideRuntime {
                 .flatMap(context -> city(level, context.regionId())));
         if (place.isEmpty()) return fail(source, "当前世界没有可用的州城。");
         prepare(level, data, place.get(), true);
+        data.battle.trialOwner = player.getUUID();
         data.battle.wave = wave;
         data.setDirty();
+        TideReports.send(player, TideReports.live(data.battle, place.get().bundle().displayName, day(level), false));
+        return 1;
+    }
+
+    private static int openReport(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        var level = source.getServer().overworld();
+        if (player.serverLevel() != level) return fail(source, "请在主世界查看兽潮。");
+        var data = TideSavedData.get(level);
+        var here = currentCity(player).or(() -> WorldPlanRuntime.context(level, player.getBlockX(), player.getBlockZ())
+                .flatMap(context -> city(level, context.regionId())));
+        var battle = data.battle;
+        if (battle != null && (TideFront.near(battle, player.position())
+                || !battle.started && (battle.city.equals(data.settlements.get(player.getUUID()))
+                || here.filter(c -> c.cityId().equals(battle.city)).isPresent()))) {
+            String name = city(level, battle.city).map(c -> c.bundle().displayName).orElse(battle.city);
+            TideReports.send(player, TideReports.live(battle, name, day(level), true));
+            return 1;
+        }
+        var home = here.filter(c -> data.reports.containsKey(c.cityId()))
+                .or(() -> city(level, data.settlements.getOrDefault(player.getUUID(), "")));
+        if (home.isEmpty()) return fail(source, "这里没有可查的兽潮。");
+        var report = data.reports.get(home.get().cityId());
+        if (report == null) return fail(source, "这座城还没有兽潮结算。");
+        long today = day(level);
+        int rank = WorldSimRuntime.sim().map(sim -> sim.townProsperity(report.city()).rank(today) + 1).orElse(0);
+        TideReports.send(player, TideReports.result(report, home.get().bundle().displayName, today, rank, player.getUUID(), true));
         return 1;
     }
 

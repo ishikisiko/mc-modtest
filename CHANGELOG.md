@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.197.1
+
+- 兽潮预警使用朱缎军帖，开战后显示青玉关令。按 F7 可定位城外防线、查看实时守军与战后结算。
+
 ## 0.197.0-fix1
 
 - 兽潮全程在城外。城防耐久归零直接结算失守，城门不会被兽潮打开，妖兽也不会追进玩家已打开的城门。

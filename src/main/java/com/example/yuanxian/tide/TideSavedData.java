@@ -20,6 +20,7 @@ final class TideSavedData extends SavedData {
 
     static final class Battle {
         UUID id = UUID.randomUUID();
+        UUID trialOwner;
         String city;
         long year, warningEnds;
         long gate;
@@ -27,7 +28,7 @@ final class TideSavedData extends SavedData {
         boolean trial, started;
         int wave = 1;
         int nextWaveDelay;
-        int wall;
+        int wall, wallMax;
         int leaderTime, exitTime;
         boolean departing;
         final List<Enemy> enemies = new ArrayList<>();
@@ -41,6 +42,7 @@ final class TideSavedData extends SavedData {
     long lastYear = -1;
     Battle battle;
     final Map<UUID, String> settlements = new LinkedHashMap<>();
+    final Map<String, TideReports.Result> reports = new LinkedHashMap<>();
     final List<CompoundTag> damage = new ArrayList<>();
 
     static TideSavedData get(ServerLevel level) {
@@ -52,6 +54,10 @@ final class TideSavedData extends SavedData {
         TideSavedData data = new TideSavedData();
         if (tag.contains("year")) data.lastYear = tag.getLong("year");
         if (tag.contains("battle")) data.battle = JSON.fromJson(tag.getString("battle"), Battle.class);
+        var reports = tag.getCompound("reports");
+        for (String city : reports.getAllKeys()) {
+            data.reports.put(city, JSON.fromJson(reports.getString(city), TideReports.Result.class));
+        }
         CompoundTag homes = tag.getCompound("settlements");
         for (String key : homes.getAllKeys()) data.settlements.put(UUID.fromString(key), homes.getString(key));
         for (Tag snapshot : tag.getList("damage", Tag.TAG_COMPOUND)) data.damage.add((CompoundTag) snapshot);
@@ -62,6 +68,9 @@ final class TideSavedData extends SavedData {
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putLong("year", lastYear);
         if (battle != null) tag.putString("battle", JSON.toJson(battle));
+        var records = new CompoundTag();
+        reports.forEach((city, result) -> records.putString(city, JSON.toJson(result)));
+        tag.put("reports", records);
         CompoundTag homes = new CompoundTag();
         settlements.forEach((uuid, city) -> homes.putString(uuid.toString(), city));
         tag.put("settlements", homes);

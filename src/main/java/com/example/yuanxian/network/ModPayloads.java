@@ -35,7 +35,8 @@ public final class ModPayloads {
     // 协议96增加服务器同步的药效图标。
     // 协议104扩充器谱同步，并移开锻器台的器谱按钮区间。
     // 协议114增加东荒剑坪熟练度转移。
-    public static final String PROTOCOL_VERSION = "114";
+    // 协议115增加军帖、战况及战后关令的只读同步。
+    public static final String PROTOCOL_VERSION = "115";
 
     private ModPayloads() {
     }
@@ -46,6 +47,9 @@ public final class ModPayloads {
 
     private static void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToClient(com.example.yuanxian.tide.TideViewFrame.TYPE,
+                com.example.yuanxian.tide.TideViewFrame.STREAM_CODEC,
+                (frame, context) -> context.enqueueWork(() -> com.example.yuanxian.tide.TideViewFrame.receive(frame)));
         com.example.yuanxian.worldplan.landmark.DonghuangTransferIntent.register(registrar);
         com.example.yuanxian.exploration.treasure.FragmentFocusPayload.register(registrar);
         registrar.playToClient(MedicineEffectsPayload.TYPE, MedicineEffectsPayload.STREAM_CODEC,
