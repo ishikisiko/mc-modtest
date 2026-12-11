@@ -10,7 +10,7 @@ import java.util.Objects;
 public record TideRules(List<Integer> waves, int warningDays, int foreignPercent, int maxBeasts,
                         int guardCandidates, int maxGuards, int fieldRadius, int spawnDistance,
                         int intermissionTicks, int leaderWave, double leaderScale, double leaderHealth,
-                        int leaderBattleTicks, int leaderExitTicks, int earlyYears, int wallHealth,
+                        int leaderBattleTicks, int leaderExitTicks, int leaderFragmentCount, int earlyYears, int wallHealth,
                         double damageScale, int repairDays, double guardRetreatFraction,
                         int reserveCap, List<Integer> developmentThresholds, List<Integer> retailPercent,
                         List<Integer> extraOrders, List<Integer> rareManualChance, int orderGrowth,
@@ -24,6 +24,7 @@ public record TideRules(List<Integer> waves, int warningDays, int foreignPercent
                 || developmentThresholds.size() != 4 || retailPercent.size() != 4 || extraOrders.size() != 4
                 || rareManualChance.size() != 4 || reserveCap < 1 || reserveCap > 64 || common.isEmpty()
                 || warningDays < 1 || leaderScale <= 0 || leaderHealth < 1 || wallHealth < 1
+                || leaderFragmentCount < 0 || leaderFragmentCount > 64
                 || repairDays < 1 || leaderBattleTicks < 1 || leaderExitTicks < 1
                 || fieldRadius < spawnDistance || spawnDistance < 8 || damageScale <= 0
                 || orderGrowth < 0 || victoryGrowth < 0 || reputationReward < 0) {

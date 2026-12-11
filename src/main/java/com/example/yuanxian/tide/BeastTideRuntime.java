@@ -2,6 +2,7 @@ package com.example.yuanxian.tide;
 
 import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.command.ModCommands;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.time.CultivationCalendarSavedData;
 import com.example.yuanxian.cultivation.time.CultivationServerConfig;
 import com.example.yuanxian.drops.BeastMaterialRules;
@@ -10,6 +11,7 @@ import com.example.yuanxian.entity.beast.BeastGeometry;
 import com.example.yuanxian.entity.beast.BeastMoveDefinition;
 import com.example.yuanxian.entity.npc.NpcCombatRuntime;
 import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.exploration.treasure.TechniqueFragmentItem;
 import com.example.yuanxian.sim.PersonView;
 import com.example.yuanxian.sim.WorldSim;
 import com.example.yuanxian.sim.economy.TaskReward;
@@ -194,6 +196,22 @@ public final class BeastTideRuntime {
                 .filter(v -> v.family().equals(family) && v.realm().equals(realm) && v.rarity().equals("legendary"))
                 .findFirst().ifPresent(v -> event.getDrops().add(new ItemEntity(level, beast.getX(), beast.getY(), beast.getZ(),
                         new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(v.id()))))));
+        dropLeaderFragment(event, beast, level, ResourceLocation.parse(realm));
+    }
+
+    private static void dropLeaderFragment(LivingDropsEvent event, BeastEntity beast, ServerLevel level,
+                                           ResourceLocation realm) {
+        int count = TideRules.get().leaderFragmentCount();
+        if (count == 0) return;
+        var techniques = level.registryAccess().registryOrThrow(ModCultivationRegistries.TECHNIQUES);
+        var pool = techniques.entrySet().stream()
+                .filter(entry -> entry.getValue().requirements().minimumRealm().filter(realm::equals).isPresent()
+                        && TechniqueFragmentItem.eligible(entry.getKey().location(), entry.getValue()))
+                .map(entry -> entry.getKey().location()).toList();
+        if (pool.isEmpty()) return;
+        var stack = TechniqueFragmentItem.of(pool.get(beast.getRandom().nextInt(pool.size())));
+        stack.setCount(count);
+        event.getDrops().add(new ItemEntity(level, beast.getX(), beast.getY(), beast.getZ(), stack));
     }
 
     private static void joined(EntityJoinLevelEvent event) {

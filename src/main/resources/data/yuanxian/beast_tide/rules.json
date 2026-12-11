@@ -13,6 +13,7 @@
   "leaderHealth": 2.5,
   "leaderBattleTicks": 2400,
   "leaderExitTicks": 240,
+  "leaderFragmentCount": 1,
   "earlyYears": 1,
   "wallHealth": 150,
   "damageScale": 0.5,
