@@ -123,7 +123,16 @@ public final class WorldPlan {
     public City city(){if(city==null)throw new IllegalStateException("V8 has eight capitals; use cities()/capitalOf instead of a legacy city");return city;}
     public List<CapitalCity> cities(){return cities;}
     public Optional<CapitalCity> capitalOf(String region){return cities.stream().filter(c->c.regionId().equals(region)||c.cityId().equals(region)).findFirst();}
-    public Optional<CapitalCity> capitalAt(int x,int z){return cities.stream().filter(c->c.contains(x,z,0)).findFirst();}
+    public Optional<CapitalCity> capitalAt(int x, int z) {
+        for (var capital : cities) if (capital.contains(x, z, 0)) return Optional.of(capital);
+        return Optional.empty();
+    }
+    public Optional<Settlement> settlementAt(int x, int z) {
+        for (var site : settlements) {
+            if (intersects(site, 0, rules.settlements.size, x, z, x, z)) return Optional.of(site);
+        }
+        return Optional.empty();
+    }
     public Optional<CapitalCity> capitalTerrainAt(int x,int z){return cities.stream().filter(c->c.distance(x,z)<c.bundle().blendMargin).findFirst();}
     public Spawn spawn(){return spawn;}
     public List<Settlement> settlements(){return settlements;}

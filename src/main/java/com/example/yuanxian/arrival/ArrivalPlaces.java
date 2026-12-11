@@ -19,9 +19,8 @@ public final class ArrivalPlaces {
                 if (name.startsWith(regionName + "·")) name = name.substring(regionName.length() + 1);
                 return new ArrivalLocation(region, regionName, capital.cityId(), name);
             }
-            int size = plan.rules().settlements.size;
-            for (var site : plan.settlements()) {
-                if (x < site.x() || z < site.z() || x >= site.x() + size || z >= site.z() + size) continue;
+            var site = plan.settlementAt(x, z).orElse(null);
+            if (site != null) {
                 String name = ArrivalRules.INSTANCE.settlementNames().get(site.layout());
                 if (name != null) return new ArrivalLocation(region, regionName, site.id(), name);
             }

@@ -38,4 +38,26 @@ class ArrivalPlacesTest {
         }
         assertEquals(ArrivalLocation.EMPTY, ArrivalPlaces.at(plan.graph(), plan, 100000, 100000));
     }
+
+    @Test void townFootprintsIncludeLastBlockButNotTheTerrainBlendOrStructureBuffer() {
+        for (var city : plan.cities()) {
+            int x = city.x(), z = city.z();
+            int endX = x + city.bundle().width, endZ = z + city.bundle().depth;
+            assertSame(city, plan.capitalAt(x, z).orElseThrow());
+            assertSame(city, plan.capitalAt(endX - 1, endZ - 1).orElseThrow());
+            assertTrue(plan.capitalAt(x - 1, z).isEmpty());
+            assertTrue(plan.capitalAt(x, z - 1).isEmpty());
+            assertTrue(plan.capitalAt(endX, z).isEmpty());
+            assertTrue(plan.capitalAt(x, endZ).isEmpty());
+        }
+        for (var town : plan.settlements()) {
+            int x = town.x(), z = town.z(), size = plan.rules().settlements.size;
+            assertSame(town, plan.settlementAt(x, z).orElseThrow());
+            assertSame(town, plan.settlementAt(x + size - 1, z + size - 1).orElseThrow());
+            assertTrue(plan.settlementAt(x - 1, z).isEmpty());
+            assertTrue(plan.settlementAt(x, z - 1).isEmpty());
+            assertTrue(plan.settlementAt(x + size, z).isEmpty());
+            assertTrue(plan.settlementAt(x, z + size).isEmpty());
+        }
+    }
 }

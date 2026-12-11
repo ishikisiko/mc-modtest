@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.197.4
+
+- 八座州城和湾口台地集的占地内不再自动刷出怪物，包括屋顶、地下和刷怪笼。城外兽潮、动物、居民和手动召唤不受影响。
+
 ## 0.197.3
 
 - 管理员可用 `/yuanxian beast_tide start [波次]` 手动开启正式兽潮，保留正式战损、首领额外掉落和战后结算。

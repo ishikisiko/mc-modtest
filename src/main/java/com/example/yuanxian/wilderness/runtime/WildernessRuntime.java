@@ -55,6 +55,7 @@ public final class WildernessRuntime {
     private WildernessRuntime() { }
     public static void register() {
         WildernessRules.bundled();
+        TownMonsterSpawns.register();
         VanillaMonsterRealms.register();
         NeoForge.EVENT_BUS.addListener(WildernessRuntime::onFinalizeSpawn);
         NeoForge.EVENT_BUS.addListener(WildernessRuntime::onCommands);
