@@ -1104,6 +1104,20 @@ public final class WorldSim {
     public boolean rewardExpedition(String player, String name, com.example.yuanxian.sim.economy.TaskReward reward, BooleanSupplier inventoryCommit) {
         return com.example.yuanxian.sim.economy.PlayerEconomy.rewardExpedition(ctx, player, name, reward, inventoryCommit);
     }
+    public com.example.yuanxian.sim.commerce.TownProsperity townProsperity(String site) {
+        var market = ctx.state.commerce.markets.get(site);
+        return market == null ? com.example.yuanxian.sim.commerce.TownProsperity.EMPTY : market.prosperity;
+    }
+    public boolean townReserve(String site, String kind, int delta, BooleanSupplier commit) {
+        var market = ctx.state.commerce.markets.get(site);
+        return market != null && com.example.yuanxian.sim.commerce.TownProsperity.changeReserve(market, kind, delta, commit);
+    }
+    public void settleBeastTide(String site, boolean victory, long damagedUntil) {
+        var market = ctx.state.commerce.markets.get(site);
+        if (market == null) return;
+        if (victory) market.prosperity = market.prosperity.develop(com.example.yuanxian.tide.TideRules.get().victoryGrowth());
+        if (damagedUntil > 0) market.prosperity = market.prosperity.damage(damagedUntil);
+    }
     public int commerceReputationRequired(String offer) {
         var row = ctx.data.commerceRules().offer(offer); return row == null ? 0 : ctx.data.playerEconomy().reputationFor(row);
     }

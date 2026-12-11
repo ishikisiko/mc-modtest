@@ -44,7 +44,7 @@ public final class LanternCarrierEntity extends FoldedRidgeBeast {
         goalSelector.addGoal(2, new BeastAttackGoal(this));
         goalSelector.addGoal(5, new ReturnToPost());
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, this::wildOpponent));
     }
 
     @Override

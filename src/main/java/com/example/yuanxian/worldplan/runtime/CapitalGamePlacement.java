@@ -1,6 +1,7 @@
 package com.example.yuanxian.worldplan.runtime;
 
 import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.example.yuanxian.worldplan.capital.CapitalCity;
 import com.example.yuanxian.worldplan.capital.CapitalGameBundle;
 import com.google.gson.JsonParser;
@@ -144,6 +145,40 @@ public final class CapitalGamePlacement {
             horse.moveTo(wx + x / 1000.0, city.originY() + y / 1000.0, wz + z / 1000.0, 0, 0);
             if (!level.addFreshEntity(horse)) throw new IllegalStateException("Cannot place East capital horse");
         }
+    }
+
+    /** Read only the source cells of a small public work site. The caller still checks current block state. */
+    public static Map<BlockPos, BlockState> authoredStates(ServerLevel level, CapitalCity city, List<BlockPos> positions) {
+        Map<WorldPlanRules.Tile, Map<Integer,BlockPos>> tiles = new HashMap<>();
+        for (BlockPos at : positions) {
+            int y = at.getY() - city.originY();
+            if (!city.contains(at.getX(), at.getZ(), 0) || y < 0 || y >= city.bundle().height) continue;
+            int x = at.getX() & 15, z = at.getZ() & 15;
+            city.bundle().tile((at.getX() & ~15) - city.x(), (at.getZ() & ~15) - city.z()).ifPresent(tile ->
+                    tiles.computeIfAbsent(tile, k -> new HashMap<>()).put((y * 16 + z) * 16 + x, at));
+        }
+        Map<BlockPos,BlockState> result = new HashMap<>();
+        for (var entry : tiles.entrySet()) {
+            var tile = entry.getKey();
+            String file = CapitalGameBundle.templateFile(tile.template());
+            byte[] raw = read(level, file, MAX_TILE_BYTES);
+            CapitalGameBundle.requireHash(raw, tile.sha256(), file);
+            try {
+                var root = NbtIo.readCompressed(new ByteArrayInputStream(raw), NbtAccounter.create(32L * 1024 * 1024));
+                var palette = root.getList("palette", Tag.TAG_COMPOUND);
+                for (Tag tag : root.getList("blocks", Tag.TAG_COMPOUND)) {
+                    CompoundTag cell = (CompoundTag) tag;
+                    ListTag pos = cell.getList("pos", Tag.TAG_INT);
+                    BlockPos at = entry.getValue().get((pos.getInt(1) * 16 + pos.getInt(2)) * 16 + pos.getInt(0));
+                    if (at != null && !cell.contains("nbt"))
+                        result.put(at, NbtUtils.readBlockState(level.registryAccess().lookupOrThrow(Registries.BLOCK),
+                                palette.getCompound(cell.getInt("state"))));
+                }
+            } catch (IOException error) {
+                throw new IllegalStateException("Cannot read authored front " + file, error);
+            }
+        }
+        return result;
     }
 
     /** Verify data-pack replacements once per city/reload, then hashes still guard each requested tile. */

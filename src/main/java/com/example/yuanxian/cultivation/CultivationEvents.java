@@ -39,6 +39,15 @@ public final class CultivationEvents {
     }
 
     public static void register() {
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
+                (net.neoforged.neoforge.event.level.SleepFinishedTimeEvent event) -> {
+                    if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
+                            && level == level.getServer().overworld()
+                            && event.getNewTime() > level.getDayTime()) {
+                        com.example.yuanxian.cultivation.time.CultivationCalendarSavedData.get(level)
+                                .skipNight(event.getNewTime() - level.getDayTime());
+                    }
+                });
         com.example.yuanxian.cultivation.fate.SteleAwakeningSessions.register();
         com.example.yuanxian.cultivation.fate.FateRuntime.register();
         com.example.yuanxian.entity.npc.NpcNascentRuntime.register();

@@ -141,6 +141,7 @@ public final class WorldSimAvatars {
         TOURNAMENT_POSTS.clear();
         CELLS.clear();
         WILD_RETRY_CURSORS.clear();
+        TIDE_PROJECTIONS.clear();
         NpcLifeInteraction.clear();
         ticks = 0;
         coloursFailureLogged = false;
@@ -568,6 +569,47 @@ public final class WorldSimAvatars {
     }
 
     /** Read-only access to the existing shared executor, never a second body lookup or spawn. */
+    private static final Set<Integer> TIDE_PROJECTIONS = new HashSet<>();
+
+    public static java.util.Optional<NpcEntity> tideGuard(ServerLevel level, WorldSim sim, int id, BlockPos rally) {
+        var current = AVATARS.get(id);
+        if (current != null) {
+            var npc = current.entity();
+            double radius = com.example.yuanxian.tide.TideRules.get().fieldRadius();
+            if (npc.level() != level || !npc.isAlive() || npc.isRemoved()
+                    || npc.distanceToSqr(Vec3.atBottomCenterOf(rally)) > radius * radius) return java.util.Optional.empty();
+            NpcCombatRuntime.engage(npc, true);
+            return java.util.Optional.of(npc);
+        }
+        var person = sim.person(id).filter(PersonView::alive).orElse(null);
+        if (person == null || sim.combatLeased(id) || !WorldSimServerConfig.avatarsEnabled()) return java.util.Optional.empty();
+        var selection = new Selection(List.of(), -1, sim.realmIds(), sim.day(), WorldSimRuntime.daysPerYear());
+        var life = sim.life(id).orElse(null);
+        if (life != null && life.embodied()) return java.util.Optional.empty();
+        long epoch = life == null ? -1 : sim.activateLife(id);
+        boolean spawned = spawn(level, person, -1, rally, role(person, -1), selection,
+                life == null ? person.regionId() : null, life == null ? null : life.siteId(), epoch, false);
+        if (!spawned) {
+            if (life != null) sim.releaseLife(id, epoch, life.x(), life.y(), life.z());
+            return java.util.Optional.empty();
+        }
+        if (life == null) TIDE_PROJECTIONS.add(id);
+        if (life != null) markLifeDirty(level.getServer());
+        var body = AVATARS.get(id).entity();
+        NpcCombatRuntime.engage(body, true);
+        return java.util.Optional.of(body);
+    }
+
+    public static void releaseTideGuard(int id) {
+        Avatar avatar = AVATARS.get(id);
+        if (avatar == null) return;
+        NpcCombatRuntime.disengage(avatar.entity());
+        if (TIDE_PROJECTIONS.remove(id)) {
+            AVATARS.remove(id);
+            avatar.entity().discard();
+        }
+    }
+
     public static java.util.Optional<NpcEntity> managedLifeEntity(int personId) {
         Avatar avatar = AVATARS.get(personId);
         return avatar != null && avatar.life() && !avatar.entity().isRemoved() && avatar.entity().isAlive()
@@ -862,7 +904,7 @@ public final class WorldSimAvatars {
         Iterator<Avatar> it = AVATARS.values().iterator();
         while (it.hasNext()) {
             Avatar a = it.next();
-            if (!a.wild()) continue;
+            if (!a.wild() || com.example.yuanxian.tide.BeastTideRuntime.isGuard(a.entity())) continue;
             PersonView person = sim.person(a.personId()).orElse(null);
             Optional<WildernessRules.Region> region = rules.region(a.wildRegion());
             boolean eligible = person != null && sim.life(a.personId()).isEmpty() && region.isPresent()

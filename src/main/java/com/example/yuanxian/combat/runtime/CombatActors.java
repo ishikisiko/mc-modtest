@@ -31,7 +31,8 @@ public final class CombatActors {
     }
 
     public static boolean allied(LivingEntity actor, Entity target) {
-        if (actor == target || actor.isAlliedTo(target) || target.isAlliedTo(actor)) return true;
+        if (actor == target || actor.isAlliedTo(target) || target.isAlliedTo(actor)
+                || com.example.yuanxian.tide.BeastTideRuntime.allied(actor, target)) return true;
         var sim = WorldSimRuntime.sim().orElse(null);
         if (sim == null) return false;
         int sourceSect = sect(actor, sim);

@@ -114,6 +114,7 @@ public final class HousingRuntime {
             if(title!=null){offer(p,site,"这块宅地已经有房契。");return;}
             if(!pay(p,HousingConfig.CLAIM_COST.get(),HousingConfig.CURRENCY.get())){offer(p,site,"灵石不足，宅地尚未领取。");return;}
             data.titles.put(site.key(),new HousingSavedData.Title(p.getUUID(),p.getGameProfile().getName()));data.setDirty();
+            com.example.yuanxian.tide.BeastTideRuntime.settle(p, site.city().cityId());
             offer(p,site,"宅地已记在你名下。可以选择住宅模板，也可以保留空地自行搭建和种植。");return;
         }
         if(title==null||!title.owner.equals(p.getUUID())){offer(p,site,"建房需要这块宅地的房契。");return;}

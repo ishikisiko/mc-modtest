@@ -176,7 +176,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, this::wildOpponent));
     }
 
     @Override
@@ -456,6 +456,32 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
      * it short): waiting out the clip as well lets a player who keeps swinging re-stun the beast
      * before it can ever answer.
      */
+    private @Nullable Vec3 siegeAim;
+
+    public boolean tryStartSiegeMove(Vec3 point) {
+        if (!com.example.yuanxian.tide.BeastTideRuntime.nearDefense(this, point)
+                || isMoveRunning() || !canLaunchMove() || CombatReactionService.isStaggered(this)) return false;
+        var moves = definition().moves();
+        double distance = BeastGeometry.horizontalDistance(getX(), getZ(), point.x, point.z);
+        long[] eligible = readyAt.clone();
+        for (int i = 0; i < moves.size(); i++)
+            if (!siegeEligible(moves.get(i))) eligible[i] = Long.MAX_VALUE;
+        int index = BeastMoveSelector.select(moves, distance, beastTicks, eligible, lastMoveEnd, moveGapTicks(), random::nextInt);
+        if (index == BeastMoveSelector.NONE) return false;
+        startMove(index);
+        siegeAim = point;
+        faceYaw(BeastGeometry.yawToward(point.x - getX(), point.z - getZ()));
+        return true;
+    }
+
+    protected boolean siegeEligible(BeastMoveDefinition move) { return true; }
+
+    public long siegeMoveSequence() { return moveSequence; }
+
+    public void stopSiegeMove() {
+        if (com.example.yuanxian.tide.BeastTideRuntime.isAttacker(this)) cancelCurrentMove(definition().chase().cancelledCooldownTicks());
+    }
+
     public boolean tryStartMove(LivingEntity target) {
         if (isMoveRunning() || !canLaunchMove() || CombatReactionService.isStaggered(this)
                 || !getSensing().hasLineOfSight(target)) {
@@ -534,6 +560,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     }
 
     private void startMove(int index) {
+        siegeAim = null;
         staggerShowTicks = 0;
         entityData.set(DATA_STAGGERED, false);
         moveIndex = index;
@@ -573,6 +600,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         onMoveTick(move, moveTick);
         if (moveIndex == NO_MOVE) return;
         if (move.activeAt(moveTick)) {
+            com.example.yuanxian.tide.BeastTideRuntime.impact(this, move, impactYaw(move));
             strike(move, target);
         }
         if (moveTick + 1 >= move.totalTicks()) {
@@ -589,7 +617,9 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
 
     private void lockAim(BeastMoveDefinition move, @Nullable LivingEntity target) {
         lockedYaw = getYRot();
-        if (target != null) {
+        if (siegeAim != null) {
+            aimPoint = siegeAim;
+        } else if (target != null) {
             aimPoint = target.position();
         } else {
             Vec3 forward = BeastGeometry.forward(lockedYaw);
@@ -639,14 +669,20 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         return victims.size() < move.maximumTargets() && victims.add(victim.getId());
     }
 
-    /** The current target, any attackable player, and any mob that is fighting this beast. */
+    protected boolean wildOpponent(LivingEntity candidate) {
+        return (candidate instanceof Player || candidate instanceof com.example.yuanxian.entity.npc.NpcEntity)
+                && com.example.yuanxian.combat.runtime.CombatActors.mayHarm(this, candidate)
+                && !candidate.isInvulnerable();
+    }
+
+    /** The current target, enemy cultivators and mobs that are fighting this beast. */
     protected boolean isVictim(LivingEntity candidate, @Nullable LivingEntity target) {
         if (!candidate.isAlive() || !candidate.isAttackable() || isAlliedTo(candidate) || !canAttack(candidate)
                 || !com.example.yuanxian.combat.runtime.CombatActors.mayHarm(this, candidate)) {
             return false;
         }
         return candidate == target
-                || candidate instanceof Player
+                || wildOpponent(candidate)
                 || candidate instanceof Mob mob && mob.getTarget() == this;
     }
 

@@ -89,7 +89,9 @@ public final class TianhengAuctions {
         var location = WorldSimRuntime.sim().orElseThrow().lifeSite(site).orElseThrow();
         long month = month(player);
         long seed = player.serverLevel().getSeed() ^ site.hashCode();
-        var goods = TianhengMarkets.lots(player.registryAccess(), location.regionId(), seed, school == null ? day : month, school);
+        var prosperity = WorldSimRuntime.sim().orElseThrow().townProsperity(site);
+        int rare = com.example.yuanxian.tide.TideRules.get().rareManualChance().get(prosperity.rank(day));
+        var goods = TianhengMarkets.lots(player.registryAccess(), location.regionId(), seed, school == null ? day : month, school, rare);
         if (goods.size() != TianhengMarkets.LOTS) throw new IllegalArgumentException("unavailable");
         var run = data.prepare(site, day, month, school == null ? null : player.getUUID(), school, goods);
         EconomyRuntime.dirty(player);

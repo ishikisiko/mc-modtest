@@ -24,6 +24,7 @@ public final class CommerceCodec {
             o.add("orders", GSON.toJsonTree(m.orders.values()));
             o.add("pill_refill_days", GSON.toJsonTree(m.pillRefillDays));
             o.add("order_intake", GSON.toJsonTree(m.orderIntake));
+            if (!m.prosperity.equals(TownProsperity.EMPTY)) o.add("prosperity", GSON.toJsonTree(m.prosperity));
             JsonArray roles=new JsonArray();m.staffedRoles.forEach(roles::add);o.add("staffed_roles",roles);markets.add(id,o);
         });out.add("markets",markets);
         JsonObject rest=new JsonObject();state.restUntil.forEach(rest::addProperty);out.add("rest_until",rest);
@@ -44,9 +45,11 @@ public final class CommerceCodec {
                 var o=entry.getValue().getAsJsonObject();
                 var marketFields = new HashSet<>(Set.of("revision","transactions","next_restock_at","items","staffed_roles","shop_stones"));
                 if (schema == 4) marketFields.addAll(Set.of("orders", "pill_refill_days", "order_intake"));
+                if (o.has("prosperity")) marketFields.add("prosperity");
                 if (!o.keySet().equals(marketFields)) throw new IllegalArgumentException("market fields");
                 var m=new CommerceState.Market();m.revision=number(o.get("revision"),0,Long.MAX_VALUE);
                 m.transactions=number(o.get("transactions"),0,m.revision);
+                if (o.has("prosperity")) m.prosperity = java.util.Objects.requireNonNull(GSON.fromJson(o.get("prosperity"), TownProsperity.class));
                 m.nextRestockAt=number(o.get("next_restock_at"),0,Long.MAX_VALUE);
                 var items=o.getAsJsonObject("items");if(items.size()>CommerceState.MAX_ITEMS)throw new IllegalArgumentException("item limit");
                 for(var item:items.entrySet()) {

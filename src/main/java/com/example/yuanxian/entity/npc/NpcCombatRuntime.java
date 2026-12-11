@@ -161,6 +161,12 @@ public final class NpcCombatRuntime {
                 && CombatActors.mayHarm(npc, target)) selectOpponent(npc, target);
     }
 
+    public static void selectTideOpponent(NpcEntity npc, LivingEntity target) {
+        if (canAct(npc) && com.example.yuanxian.tide.BeastTideRuntime.isGuard(npc)
+                && com.example.yuanxian.tide.BeastTideRuntime.isAttacker(target) && CombatActors.mayHarm(npc, target))
+            selectOpponent(npc, target);
+    }
+
     private static void selectOpponent(NpcEntity npc, LivingEntity target) {
         if (npc.getTarget() == target) return;
         npc.combatAnchor = npc.position();

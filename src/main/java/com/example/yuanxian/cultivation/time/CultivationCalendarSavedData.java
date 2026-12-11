@@ -35,6 +35,12 @@ public final class CultivationCalendarSavedData extends SavedData {
         elapsedCalendarTicks = CultivationTimeMath.saturatingAdd(elapsedCalendarTicks, 1);
     }
 
+    public void skipNight(long ticks) {
+        if (ticks <= 0) return;
+        elapsedCalendarTicks = CultivationTimeMath.saturatingAdd(elapsedCalendarTicks, ticks);
+        setDirty();
+    }
+
     public void checkpoint() {
         setDirty();
     }

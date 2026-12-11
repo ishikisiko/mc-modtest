@@ -69,13 +69,14 @@ public final class CommerceEngine {
             boolean delivered=false;
             for(var offer:ctx.data.commerceRules().offers())if(offer.restockStock()>0) {
                 int count=market.items.getOrDefault(offer.stockKey(),0);
-                if(count<offer.restockStock()) {market.items.put(offer.stockKey(),offer.restockStock());delivered=true;}
+                int target = market.prosperity.retail(offer.restockStock(), ProductionOrders.day(ctx));
+                if(count<target) {market.items.put(offer.stockKey(),target);delivered=true;}
             }
             var book = ProductionOrderRules.get();
             for (var offer : ctx.data.commerceRules().offers()) {
                 var pill = book.pills().get(offer.item());
                 if (pill == null || !offer.kind().equals("buy") || offer.pillQuality() > 1) continue;
-                int target = book.terms(pill).retailLimit();
+                int target = market.prosperity.retail(book.terms(pill).retailLimit(), ProductionOrders.day(ctx));
                 if (market.items.getOrDefault(offer.stockKey(), 0) < target) {
                     market.items.put(offer.stockKey(), target);
                     delivered = true;
@@ -150,7 +151,7 @@ public final class CommerceEngine {
             var s=ctx.state.life.supplies.get(site);
             if(o.kind().equals("buy")) {
                 count = o.unlimited() ? ctx.data.commerceRules().stockLimit() : m.items.getOrDefault(o.stockKey(), 0) / o.units();
-                int remaining = pillRemaining(ctx, o, player);
+                int remaining = pillRemaining(ctx, o, player, m.prosperity);
                 if (remaining < quantity && count >= quantity) reason = "purchase_limit";
                 count = Math.min(count, remaining);
             }
@@ -208,13 +209,13 @@ public final class CommerceEngine {
     }
     /** Compatibility hook: a shop clerk never prepares medicine or refills stock. */
     public static void restock(SimContext ctx,LifeResident r) { }
-    private static int pillRemaining(SimContext ctx, CommerceRules.Offer offer, String player) {
+    private static int pillRemaining(SimContext ctx, CommerceRules.Offer offer, String player, TownProsperity prosperity) {
         var book = ProductionOrderRules.get();
         var pill = book.pills().get(offer.item());
         if (pill == null) return Integer.MAX_VALUE;
         var receipt = ctx.state.commerce.pillPurchases.get(player + "/" + offer.item());
         int used = receipt == null ? 0 : receipt.used(ProductionOrders.day(ctx));
-        return Math.max(0, book.terms(pill).retailLimit() - used) / offer.units();
+        return Math.max(0, Math.min(64, prosperity.retail(book.terms(pill).retailLimit(), ProductionOrders.day(ctx))) - used) / offer.units();
     }
     private static void recordPillPurchase(SimContext ctx, CommerceRules.Offer offer, String player, int count) {
         var book = ProductionOrderRules.get();

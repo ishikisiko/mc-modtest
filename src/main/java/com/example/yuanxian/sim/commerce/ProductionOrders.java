@@ -13,7 +13,8 @@ import java.util.TreeMap;
 
 /** A provincial order retains its requirements and price even after a content reload. */
 public final class ProductionOrders {
-    public static final int MAX_ORDERS = 8;
+    public static final int BASE_ORDERS = 8;
+    public static final int MAX_ORDERS = 10;
     public static final int PRICE_SCALE = 10_000;
     public record Good(String item, List<Integer> prices) {
         public Good {
@@ -34,7 +35,7 @@ public final class ProductionOrders {
                 throw new IllegalArgumentException("Invalid production order");
             }
         }
-        public String role() { return slot >= 6 ? "smith" : "herbalist"; }
+        public String role() { return slot == 6 || slot == 7 || slot == 9 ? "smith" : "herbalist"; }
         public Order deliver() { return new Order(slot, round, day, expires, kind, realm, quantity, choices, true); }
     }
     public record Purchase(List<Long> expiries) {
@@ -67,10 +68,17 @@ public final class ProductionOrders {
             int realm = ProductionOrderRules.realm(ctx.state.life.sites.get(entry.getKey()).regionId());
             if (realm < 0) continue;
             var market = entry.getValue();
+            int rank = market.prosperity.rank(day);
+            int capacity = BASE_ORDERS + com.example.yuanxian.tide.TideRules.get().extraOrders().get(rank);
             for (int slot = 0; slot < MAX_ORDERS; slot++) {
                 var old = market.orders.get(slot);
                 long renew = old == null ? 0 : old.filled() ? market.pillRefillDays.getOrDefault(slot, old.expires()) : old.expires();
                 if (renew > day || slot == 1 && realm == 0 || slot == 5 && realm < 2) continue;
+                if (slot >= capacity) {
+                    changed |= market.orders.remove(slot) != null;
+                    market.pillRefillDays.remove(slot);
+                    continue;
+                }
                 int round = old == null ? 1 : old.round() + 1;
                 var order = select(rules, market, ctx.state.seed ^ entry.getKey().hashCode(), day, realm, slot, round);
                 if (order != null) {
@@ -90,11 +98,11 @@ public final class ProductionOrders {
     private static Order select(ProductionOrderRules book, CommerceState.Market market,
                                 long seed, long day, int realm, int slot, int round) {
         Random random = new Random(seed + slot * 31_327L + round * 62_989L + day);
-        if (slot < 6) {
+        if (slot < 6 || slot == 8) {
             var used = new HashSet<String>();
             boolean difficult = false;
             for (var order : market.orders.values()) {
-                if (order.slot() == slot || order.slot() >= 6 || order.filled() || order.expires() <= day) continue;
+                if (order.slot() == slot || order.role().equals("smith") || order.filled() || order.expires() <= day) continue;
                 used.add(order.choices().getFirst().getFirst().item());
                 difficult |= order.kind().equals("pill") && order.expires() - order.day() == 5;
             }
@@ -119,7 +127,7 @@ public final class ProductionOrders {
             return single(book, picked.getKey(), day, slot, round, picked.getValue().realm(), "pill", terms.quantity(), terms.days());
         }
         boolean special = round % book.specialEvery() == 0;
-        String kind = slot == 6 ? ProductionOrderRules.WEAPONS.get(random.nextInt(3))
+        String kind = slot != 7 ? ProductionOrderRules.WEAPONS.get(random.nextInt(3))
                 : ProductionOrderRules.ARMOR.get(random.nextInt(4));
         var sets = new TreeMap<String, Map<String, String>>();
         var candidates = new ArrayList<String>();
@@ -179,6 +187,13 @@ public final class ProductionOrders {
         received.forEach((item, count) -> market.orderIntake.merge(item, BigInteger.valueOf(count), BigInteger::add));
         market.revision++;
         market.transactions++;
+        if (resident.siteId.startsWith("capital_")) {
+            var rules = com.example.yuanxian.tide.TideRules.get();
+            market.prosperity = market.prosperity.develop(rules.orderGrowth());
+            String reserve = order.role().equals("smith") ? "military" : order.kind().equals("pill") ? "medicine" : "building";
+            if (market.prosperity.reserve(reserve) < rules.reserveCap())
+                TownProsperity.changeReserve(market, reserve, 1, () -> true);
+        }
         return true;
     }
 

@@ -93,7 +93,7 @@ public final class ProvincialEnemy extends BeastEntity {
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, this::wildOpponent));
     }
 
     @Override public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
@@ -167,8 +167,11 @@ public final class ProvincialEnemy extends BeastEntity {
         boolean flying = rule().behavior() == Behavior.WING;
         if (dy > move.hit().high() + .6
                 || dy + target.getBbHeight() < move.hit().low() - (flying ? 1.6 : .30)) return false;
-        var context = rule().moveContexts().get(move.id());
-        return switch (context) {
+        return siegeEligible(move);
+    }
+
+    @Override protected boolean siegeEligible(BeastMoveDefinition move) {
+        return switch (rule().moveContexts().get(move.id())) {
             case FREE -> true;
             case NEAR_LAVA, NEAR_CRYSTAL -> nearNativeTerrain();
             case AWAY_LAVA, AWAY_CRYSTAL -> !nearNativeTerrain();

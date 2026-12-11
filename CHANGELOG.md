@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.197.0
+
+- 加入州城年度兽潮、出战守军、按命中结算的防线损伤、当地妖兽首领与撤退。管理员可用 `/yuanxian beast_tide preview` 试演。
+- 州城供货、守城和物资储备关联繁荣，影响零售、订单与功法拍品。成功睡觉跳夜时共享修炼历同步推进。
+
 ## 0.196.7
 
 - 东荒镇谷古剑的两块拓纹石可打开熟练度转移界面，选择两门原始学习境界与品阶相同的已学功法。

@@ -86,6 +86,7 @@ public final class EstateRuntime {
             });
             if (result == EstateTitles.Result.PURCHASED) {
                 data.setDirty(); player.containerMenu.broadcastChanges();
+                com.example.yuanxian.tide.BeastTideRuntime.settle(player, site.city().cityId());
                 return Optional.of(page("房契已经记在道友名下。整座庄园现已向所有人开放。"));
             }
             if (result == EstateTitles.Result.PAYMENT_FAILED)

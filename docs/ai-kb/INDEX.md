@@ -203,3 +203,5 @@ above and link the relevant contract. Update only affected documentation.
 NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代理与独立上下文 Astra max 各规划三套；六套均已在正式城镇中使用。
 
 玩家可选房屋的[六套较大住宅设计](../../tools/complex_houses/README.md)：主代理和独立 Astra max 各三套，六套均可由宅地执事建造。[七城住宅与玩家宅田](../features/housing-integration.md)。
+
+州城兽潮：[试演、守军、战损与繁荣说明](../features/beast-tide.md)。

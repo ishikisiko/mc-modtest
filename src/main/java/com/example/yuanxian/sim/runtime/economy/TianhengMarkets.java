@@ -112,6 +112,10 @@ final class TianhengMarkets {
     }
 
     static List<Goods> lots(RegistryAccess registry, String region, long seed, long period, ResourceLocation school) {
+        return lots(registry, region, seed, period, school, 0);
+    }
+
+    static List<Goods> lots(RegistryAccess registry, String region, long seed, long period, ResourceLocation school, int rareChance) {
         String ceiling = rules().regions().get(region);
         var band = rules().bands().get(ceiling);
         if (band == null) return List.of();
@@ -123,6 +127,13 @@ final class TianhengMarkets {
             var goods = goods(registry, manual, price(manual, band), true);
             if (!goods.stack().isEmpty()) lots.add(goods);
         }
+        if (rareChance > 0 && new Random(seed ^ Long.rotateLeft(period, 17) ^ 0xB35A7L).nextInt(100) < rareChance) eligible.stream()
+                .filter(manual -> manual.definition().grade() >= 3)
+                .filter(manual -> lots.stream().noneMatch(lot -> lot.id().equals(manual.id().toString())))
+                .findFirst().ifPresent(manual -> {
+                    var special = goods(registry, manual, price(manual, band), true);
+                    if (!special.stack().isEmpty()) lots.add(special);
+                });
         var herbs = new ArrayList<>(band.herbs());
         var metals = new ArrayList<>(band.metals());
         // Keep the established first material of each trade in the catalogue.

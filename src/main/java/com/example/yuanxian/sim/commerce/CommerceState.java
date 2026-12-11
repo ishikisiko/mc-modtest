@@ -15,6 +15,7 @@ public final class CommerceState {
         public long revision;
         public long transactions;
         public long nextRestockAt;
+        public TownProsperity prosperity = TownProsperity.EMPTY;
         public final TreeMap<String,Integer> items=new TreeMap<>();
         public final TreeMap<Integer, ProductionOrders.Order> orders = new TreeMap<>();
         public final TreeMap<Integer, Long> pillRefillDays = new TreeMap<>();
