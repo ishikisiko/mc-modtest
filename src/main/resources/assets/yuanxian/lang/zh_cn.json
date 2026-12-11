@@ -6828,5 +6828,9 @@
   "block.yuanxian.market_trade_soup": "羊汤铺",
   "block.yuanxian.market_trade_fur": "毡布摊",
   "block.yuanxian.market_trade_wood": "炭薪摊",
-  "block.yuanxian.market_trade_skewer": "炙肉摊"
+  "block.yuanxian.market_trade_skewer": "炙肉摊",
+  "block.yuanxian.capital_street_donghai": "潮港街坊",
+  "block.yuanxian.capital_street_ximo": "泉驿街坊",
+  "block.yuanxian.capital_street_nanjiang": "双岸水坊",
+  "block.yuanxian.capital_street_moyu": "裂谷炉街"
 }

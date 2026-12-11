@@ -79,14 +79,14 @@ def populate(w,cfg,data,region):
         for x in range(88,96):
             for z in range(280,299):
                 if data['field']['water'][z,x]:w.set(x,round(7+lift),z,'minecraft:spruce_planks')
-    elif region=='beiyuan':
+    elif region=='beiyuan' or cfg.get('streetscape'):
         homes={h['id']:h for h in c['npc_housing']}
         for key,x,z,y,q in data['sites']:
             box=bounds(key)
             width,depth=box[2]-box[0],box[3]-box[1]
             if q%2:width,depth=depth,width
             if any(x<A and x+width>a and z<B and z+depth>b for a,b,A,B in placed):
-                raise ValueError(('北原建筑地块重叠',key))
+                raise ValueError(('建筑地块重叠',region,key))
             # 总图标注的是门外路面，府邸的入口另有一级门阶。
             put(key,x+width/2,z+depth/2,y+lift,q,source_grade=source[key]['entry_y']-1)
     else:
@@ -126,7 +126,9 @@ def populate(w,cfg,data,region):
             places.append(row)
     manor=moves['manor'][1];b=manor.bounds(manor.old);md=c['blueprint']['manor']
     md.update(bounds=[b[0],b[1],b[2]-1,b[3]-1],origin=[b[0],md['origin'][1]+manor.dy,b[1]],rotation_quarters=(md['rotation_quarters']+manor.turn)%4)
-    if region=='beiyuan':
+    if cfg.get('streetscape'):
+        mx,feet,mz=data['landmark'];y=feet-1
+    elif region=='beiyuan':
         mx,mz=data['landmark'];y=int(w.ground[mz,mx])
     else:
         landmark=next(v for v in data['plan']['sites'] if (isinstance(v,dict) and v['id']=='landmark') or (isinstance(v,list) and v[0]=='镇岳玄璧'))
@@ -134,7 +136,8 @@ def populate(w,cfg,data,region):
             b=landmark['new'];mx,mz=(b[0]+b[2])//2,(b[1]+b[3])//2;y=round(landmark['y'])+lift
         else:_,mx,y,mz=landmark;mx,mz,y=round(mx*sc),round(mz*sc),round(y)+lift
     bb=stamp_landmark(w,region,(mx,y+1,mz))
-    c['blueprint']['landmark'].update(bounds=bb,origin=[mx,y+1,mz]);spot=[mx,y+1,bb[3]+2]
+    c['blueprint']['landmark'].update(bounds=bb,origin=[mx,y+1,mz])
+    spot=data.get('offering',[mx,y+1,bb[3]+2])
     w.set(spot[0],y,spot[2],PAVE)
     places.append(dict(id='landmark_cultivation',kind='cultivate',building_id='main_landmark',pos=spot,block_pos=spot,block='',capacity=3))
     entries=[]

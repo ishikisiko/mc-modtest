@@ -51,7 +51,7 @@ public final class LandmarkSurfaceBlock extends Block {
             Map<Long, VoxelShape> shared = new HashMap<>();
             try (var reader = new DataInputStream(new ByteArrayInputStream(data))) {
                 for (int i = 0; i < shapes.length; i++) {
-                    shapes[i] = shared.computeIfAbsent(reader.readLong(), LandmarkSurfaceBlock::shape);
+                    shapes[i] = shared.computeIfAbsent(reader.readLong(), LandmarkSurfaceBlock::quarterShape);
                 }
             }
             return shapes;
@@ -60,7 +60,8 @@ public final class LandmarkSurfaceBlock extends Block {
         }
     }
 
-    private static VoxelShape shape(long mask) {
+    /** 地标与街坊共用 4×4×4 子格，位序为 x、y、z。 */
+    public static VoxelShape quarterShape(long mask) {
         if (mask == -1L) return Shapes.block();
         if (mask == 0) throw new IllegalArgumentException("地标构件不可用空碰撞占一格");
         VoxelShape shape = Shapes.empty();

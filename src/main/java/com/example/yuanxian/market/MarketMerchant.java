@@ -19,18 +19,19 @@ import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 final class MarketMerchant implements Merchant {
     private final MerchantOffers offers = new MerchantOffers();
     private final ServerLevel level;
     private final BlockPos pos;
-    private final Block block;
+    private final BlockState counter;
     private Player customer;
 
     static void open(ServerPlayer player, BlockPos pos, Block block, MarketContent.Shop shop) {
-        var merchant = new MarketMerchant(player, pos, block, shop);
-        var title = Component.translatable(block.getDescriptionId());
+        var merchant = new MarketMerchant(player, pos, shop);
+        var title = block instanceof StreetBlock ? Component.literal(shop.name()) : Component.translatable(block.getDescriptionId());
         player.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> new MerchantMenu(id, inventory, merchant) {
             @Override
             public ItemStack quickMoveStack(Player player, int index) {
@@ -50,11 +51,11 @@ final class MarketMerchant implements Merchant {
         }, title)).ifPresent(id -> player.sendMerchantOffers(id, merchant.offers, 1, 0, false, false));
     }
 
-    private MarketMerchant(ServerPlayer player, BlockPos pos, Block block, MarketContent.Shop shop) {
+    private MarketMerchant(ServerPlayer player, BlockPos pos, MarketContent.Shop shop) {
         this.customer = player;
         this.level = player.serverLevel();
         this.pos = pos.immutable();
-        this.block = block;
+        this.counter = level.getBlockState(pos);
         for (var row : shop.offers()) {
             var id = ResourceLocation.parse(row.get(0).getAsString());
             var item = BuiltInRegistries.ITEM.get(id);
@@ -66,7 +67,7 @@ final class MarketMerchant implements Merchant {
     @Override public void setTradingPlayer(Player player) { customer = player; }
     @Override public Player getTradingPlayer() {
         if (customer == null || !customer.isAlive() || customer.level() != level
-                || customer.distanceToSqr(Vec3.atCenterOf(pos)) > 64 || !level.getBlockState(pos).is(block)) return null;
+                || customer.distanceToSqr(Vec3.atCenterOf(pos)) > 64 || level.getBlockState(pos) != counter) return null;
         return customer;
     }
     @Override public MerchantOffers getOffers() { return offers; }

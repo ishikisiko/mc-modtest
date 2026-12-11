@@ -132,8 +132,10 @@ def integrate(out):
 def add_market(p):
     layout = read(LAYOUT)
     catalogue = read(CATALOG)
-    if set(catalogue['shops']) != set(layout['shops']):
-        raise ValueError("每家街市柜台都须有且只有一个铺址")
+    # 北原等地也使用这份目录。折街只负责自己的铺址。
+    missing = layout['shops'].keys() - catalogue['shops'].keys()
+    if missing:
+        raise ValueError(f"东荒柜台缺少商品目录：{sorted(missing)}")
     protected = set()
     for b in p.data['buildings']:
         lo,hi = b['bounds']['min'], b['bounds']['max']

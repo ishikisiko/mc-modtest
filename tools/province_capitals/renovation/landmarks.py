@@ -33,6 +33,23 @@ DIRECT_BLOCKS = {
     'bark2': 'minecraft:spruce_log[axis=y]',
     'leaf2': 'minecraft:spruce_leaves[persistent=true,distance=1,waterlogged=false]',
     'leaf3': 'minecraft:spruce_leaves[persistent=true,distance=1,waterlogged=false]',
+    'aqua': 'minecraft:sea_lantern',
+    'deep': 'minecraft:dark_prismarine',
+    'ceram': 'minecraft:smooth_sandstone',
+    'water': 'minecraft:cyan_stained_glass',
+    'glaze': 'minecraft:prismarine_bricks',
+    'glazedk': 'minecraft:dark_prismarine',
+    'glazelt': 'minecraft:oxidized_copper',
+    'sand': 'minecraft:cut_sandstone',
+    'bark': 'minecraft:jungle_log[axis=y]',
+    'heart': 'minecraft:stripped_jungle_log[axis=y]',
+    'dirt': 'minecraft:rooted_dirt',
+    'bud': 'minecraft:shroomlight',
+    'leaf': 'minecraft:jungle_leaves[persistent=true,distance=1,waterlogged=false]',
+    'leaf4': 'minecraft:azalea_leaves[persistent=true,distance=1,waterlogged=false]',
+    'basalt2': 'minecraft:polished_basalt',
+    'cind': 'minecraft:red_nether_bricks',
+    'fire': 'minecraft:shroomlight',
 }
 FINISH_KEYS = tuple(key for key in MATERIALS if key not in DIRECT_BLOCKS)
 QUARTERS = 4

@@ -44,11 +44,13 @@ public final class MarketContent {
     private record Food(String name, int nutrition, String effect, int seconds, List<String> remove,
                         String tint, String kind, boolean thaw, String description, String attribute, double amount, String operation) { }
     record Shop(String name, List<JsonArray> offers) { }
-    private record Catalog(Map<String, JsonArray> blocks, Map<String, Food> foods, Map<String, Shop> shops) { }
+    private record Catalog(Map<String, JsonArray> blocks, Map<String, Food> foods, Map<String, Shop> shops,
+                           Map<String, List<JsonArray>> street_offers) { }
     private static final Catalog CATALOG = load();
     private static final Map<String, List<int[]>> SHAPES = loadShapes();
 
     static {
+        StreetBlock.register(BLOCKS);
         CATALOG.blocks().forEach((id, spec) -> addBlock(id, spec.get(1).getAsString(), spec.get(3).getAsInt(), null));
         CATALOG.shops().forEach((id, shop) -> addBlock("market_trade_" + id, "counter", 0, shop));
         CATALOG.foods().forEach((id, food) -> {
@@ -64,6 +66,13 @@ public final class MarketContent {
         TABS.register("market", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.yuanxian.market"))
                 .icon(() -> new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("yuanxian:market_fish_lamp"))))
                 .displayItems((params, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get()))).build());
+    }
+
+    static Shop streetShop(String name, String category) {
+        Shop existing = CATALOG.shops().get(category);
+        List<JsonArray> offers = existing == null ? CATALOG.street_offers().get(category) : existing.offers();
+        if (offers == null || offers.isEmpty()) throw new IllegalArgumentException("街铺缺少商品：" + name);
+        return new Shop(name, offers);
     }
 
     private static Item foodItem(String id, Food food, Item.Properties properties) {

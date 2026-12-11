@@ -1,4 +1,20 @@
 {
+  "donghai": {
+    "size":[528,144,464],"scale":1,"lift":-1,"anchor_y":12,"streetscape":"潮港街坊",
+    "gates":[["donghai",151,429,"south",34]]
+  },
+  "ximo": {
+    "size":[528,160,496],"scale":1,"lift":-1,"anchor_y":32,"streetscape":"泉驿街坊",
+    "gates":[["ximo",256,42,"north",36]]
+  },
+  "nanjiang": {
+    "size":[560,144,512],"scale":1,"lift":-1,"anchor_y":14,"streetscape":"双岸水坊",
+    "gates":[["nanjiang",107,463,"south",19]]
+  },
+  "moyu": {
+    "size":[544,176,512],"scale":1,"lift":-1,"anchor_y":42,"streetscape":"裂谷炉街",
+    "gates":[["moyu-south",137,461,"south",42],["moyu-north",350,49,"north",66]]
+  },
   "beiyuan": {
     "size":[416,144,384],"scale":1,"lift":8,
     "gates":[["beiyuan",130,335,"south",11]]

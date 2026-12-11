@@ -690,5 +690,219 @@
         ]
       ]
     }
+  },
+  "street_offers": {
+    "silk": [
+      ["minecraft:string", 12, 3],
+      ["minecraft:white_wool", 4, 3],
+      ["minecraft:cyan_wool", 4, 4],
+      ["minecraft:pink_wool", 4, 4],
+      ["minecraft:purple_carpet", 6, 4],
+      ["minecraft:light_blue_banner", 1, 6]
+    ],
+    "cloth": [
+      ["minecraft:white_wool", 4, 3],
+      ["minecraft:red_wool", 4, 4],
+      ["minecraft:blue_wool", 4, 4],
+      ["minecraft:green_wool", 4, 4],
+      ["minecraft:brown_wool", 4, 4],
+      ["minecraft:loom", 1, 5]
+    ],
+    "dye": [
+      ["minecraft:blue_dye", 6, 3],
+      ["minecraft:cyan_dye", 6, 3],
+      ["minecraft:purple_dye", 6, 3],
+      ["minecraft:orange_dye", 6, 3],
+      ["minecraft:red_dye", 6, 2],
+      ["minecraft:green_dye", 6, 2],
+      ["minecraft:loom", 1, 5]
+    ],
+    "carpet": [
+      ["minecraft:yellow_carpet", 6, 3],
+      ["minecraft:red_carpet", 6, 3],
+      ["minecraft:light_blue_carpet", 6, 3],
+      ["minecraft:blue_carpet", 6, 3],
+      ["minecraft:orange_carpet", 6, 3],
+      ["minecraft:magenta_carpet", 6, 4]
+    ],
+    "baker": [
+      ["yuanxian:kitchen_pumpkin_pancake", 1, 3],
+      ["minecraft:bread", 3, 2],
+      ["minecraft:cookie", 6, 2],
+      ["minecraft:pumpkin_pie", 1, 3],
+      ["yuanxian:kitchen_dough", 4, 3]
+    ],
+    "fresh_fish": [
+      ["minecraft:cod", 4, 3],
+      ["minecraft:salmon", 3, 3],
+      ["minecraft:tropical_fish", 2, 3],
+      ["yuanxian:kitchen_cod_mince", 4, 4],
+      ["minecraft:kelp", 12, 2]
+    ],
+    "dried_fish": [
+      ["minecraft:cooked_cod", 3, 3],
+      ["minecraft:dried_kelp", 12, 2],
+      ["minecraft:cooked_salmon", 2, 3],
+      ["minecraft:dried_kelp_block", 2, 3]
+    ],
+    "salted": [
+      ["yuanxian:market_salt_candy", 2, 2],
+      ["minecraft:dried_kelp", 12, 2],
+      ["yuanxian:kitchen_cod_cakes", 1, 4],
+      ["minecraft:cooked_cod", 3, 3],
+      ["yuanxian:kitchen_stock", 2, 3]
+    ],
+    "seafood": [
+      ["yuanxian:kitchen_salmon_soup", 1, 5],
+      ["yuanxian:kitchen_cod_cakes", 1, 4],
+      ["minecraft:cooked_salmon", 2, 3],
+      ["minecraft:cooked_cod", 3, 3],
+      ["yuanxian:kitchen_ginger", 4, 4]
+    ],
+    "coral": [
+      ["minecraft:prismarine_crystals", 3, 5],
+      ["minecraft:prismarine_shard", 4, 4],
+      ["minecraft:brain_coral_block", 2, 6],
+      ["minecraft:tube_coral_block", 2, 6],
+      ["minecraft:bubble_coral_block", 2, 6],
+      ["minecraft:sea_pickle", 3, 3]
+    ],
+    "tackle": [
+      ["minecraft:fishing_rod", 1, 4],
+      ["minecraft:string", 10, 2],
+      ["minecraft:lead", 2, 4],
+      ["minecraft:barrel", 1, 3],
+      ["minecraft:oak_boat", 1, 3],
+      ["minecraft:bucket", 1, 5]
+    ],
+    "glassware": [
+      ["minecraft:glass_bottle", 3, 2],
+      ["minecraft:tinted_glass", 3, 6],
+      ["minecraft:green_stained_glass", 8, 4],
+      ["minecraft:light_blue_stained_glass", 8, 4],
+      ["minecraft:yellow_stained_glass", 8, 4],
+      ["minecraft:glass_pane", 12, 3]
+    ],
+    "pottery": [
+      ["minecraft:flower_pot", 4, 2],
+      ["minecraft:decorated_pot", 1, 4],
+      ["minecraft:brick", 8, 3],
+      ["minecraft:cyan_glazed_terracotta", 4, 4],
+      ["minecraft:white_glazed_terracotta", 4, 4],
+      ["minecraft:black_glazed_terracotta", 4, 4]
+    ],
+    "orchard": [
+      ["minecraft:apple", 5, 3],
+      ["minecraft:sweet_berries", 10, 2],
+      ["minecraft:glow_berries", 6, 3],
+      ["minecraft:melon_slice", 8, 2],
+      ["minecraft:honey_bottle", 1, 2],
+      ["yuanxian:kitchen_honey_apples", 1, 3]
+    ],
+    "melon": [
+      ["minecraft:melon", 2, 2],
+      ["minecraft:melon_slice", 10, 2],
+      ["minecraft:melon_seeds", 10, 2],
+      ["minecraft:pumpkin", 4, 3],
+      ["yuanxian:kitchen_pumpkin_pancake", 1, 3]
+    ],
+    "spice": [
+      ["yuanxian:kitchen_ginger", 4, 4],
+      ["yuanxian:kitchen_ginger_mince", 6, 4],
+      ["minecraft:cocoa_beans", 8, 3],
+      ["minecraft:sugar", 8, 2],
+      ["minecraft:honey_bottle", 1, 2],
+      ["minecraft:brown_mushroom", 4, 3]
+    ],
+    "teahouse": [
+      ["yuanxian:market_plum_tea", 1, 4],
+      ["yuanxian:market_honey_tea", 1, 4],
+      ["yuanxian:market_ginger_tea", 1, 3],
+      ["minecraft:honey_bottle", 1, 2],
+      ["minecraft:glass_bottle", 3, 2]
+    ],
+    "diner": [
+      ["yuanxian:kitchen_beef_stew", 1, 6],
+      ["yuanxian:kitchen_carrot_eggs", 1, 3],
+      ["yuanxian:kitchen_honey_pork", 1, 5],
+      ["yuanxian:kitchen_pumpkin_pancake", 1, 3],
+      ["yuanxian:kitchen_spirit_mushrooms", 1, 5]
+    ],
+    "fungi": [
+      ["minecraft:brown_mushroom", 6, 3],
+      ["minecraft:red_mushroom", 6, 3],
+      ["minecraft:mushroom_stew", 1, 3],
+      ["yuanxian:market_mushroom_noodles", 1, 5],
+      ["yuanxian:kitchen_spirit_mushrooms", 1, 5]
+    ],
+    "bamboo": [
+      ["minecraft:bamboo", 24, 2],
+      ["minecraft:bamboo_planks", 12, 3],
+      ["minecraft:scaffolding", 8, 3],
+      ["minecraft:bamboo_mosaic", 8, 3],
+      ["minecraft:bamboo_raft", 1, 4],
+      ["minecraft:bamboo_trapdoor", 4, 4]
+    ],
+    "garden": [
+      ["minecraft:lily_of_the_valley", 4, 2],
+      ["minecraft:pink_petals", 10, 2],
+      ["minecraft:blue_orchid", 4, 2],
+      ["minecraft:peony", 4, 2],
+      ["minecraft:flower_pot", 4, 2],
+      ["minecraft:azalea", 3, 3]
+    ],
+    "herbs": [
+      ["yuanxian:kitchen_ginger", 4, 4],
+      ["yuanxian:market_ginger_tea", 1, 3],
+      ["yuanxian:market_mint_tea", 1, 3],
+      ["yuanxian:market_bamboo_tea", 1, 3],
+      ["minecraft:fern", 6, 2],
+      ["minecraft:glass_bottle", 3, 2]
+    ],
+    "copper": [
+      ["minecraft:copper_ingot", 3, 6],
+      ["minecraft:lightning_rod", 1, 6],
+      ["minecraft:cut_copper", 4, 7],
+      ["minecraft:copper_grate", 3, 7],
+      ["minecraft:copper_bulb", 1, 8]
+    ],
+    "ironwork": [
+      ["minecraft:iron_nugget", 6, 3],
+      ["minecraft:chain", 4, 3],
+      ["minecraft:iron_bars", 6, 4],
+      ["minecraft:shears", 1, 4],
+      ["minecraft:bucket", 1, 5],
+      ["minecraft:iron_trapdoor", 1, 6]
+    ],
+    "stone": [
+      ["minecraft:polished_blackstone", 12, 3],
+      ["minecraft:polished_basalt", 12, 3],
+      ["minecraft:chiseled_tuff_bricks", 8, 4],
+      ["minecraft:polished_deepslate", 12, 3],
+      ["minecraft:grindstone", 1, 4]
+    ],
+    "crystal": [
+      ["minecraft:amethyst_shard", 3, 4],
+      ["minecraft:amethyst_block", 2, 6],
+      ["minecraft:amethyst_cluster", 1, 8],
+      ["minecraft:calcite", 12, 3],
+      ["minecraft:tinted_glass", 3, 6]
+    ],
+    "forge": [
+      ["minecraft:charcoal", 8, 3],
+      ["minecraft:flint", 8, 2],
+      ["minecraft:furnace", 1, 3],
+      ["minecraft:grindstone", 1, 4],
+      ["minecraft:smithing_table", 1, 7],
+      ["minecraft:stonecutter", 1, 5]
+    ],
+    "metalware": [
+      ["minecraft:lantern", 2, 3],
+      ["minecraft:soul_lantern", 2, 4],
+      ["minecraft:tripwire_hook", 4, 3],
+      ["minecraft:chain", 4, 3],
+      ["minecraft:heavy_weighted_pressure_plate", 1, 4],
+      ["minecraft:item_frame", 2, 3]
+    ]
   }
 }

@@ -81,6 +81,10 @@ def main():
         im.putdata([tuple(max(0,min(255,c+n)) for c in rgb) for n in (rng.randrange(-11,13) for _ in range(256))])
         save(im, ASSETS / f"textures/block/market/{name}.png")
     names={"itemGroup.yuanxian.market":"折街街市"}
+    cities = read(ROOT.parents[2] / "blueprints/province_capitals/renovation/cities.json")
+    for region, city in cities.items():
+        if city.get("streetscape"):
+            names[f"block.yuanxian.capital_street_{region}"] = city["streetscape"]
     for id,(name,shape,color,_) in catalog["blocks"].items():
         block(id,shape,shapes[shape],color)
         names[f"block.yuanxian.{id}"]=name

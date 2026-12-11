@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.199.0
+
+- 东海、西漠、南疆、魔域按整城体素稿重建。盐市和渔港、泉边驼队、两岸雨廊和跨谷炉街随新区块生成；城主府、千机阁、天衡殿、宅田和传送亭随街道重新落位。
+- 四城共有 116 处铺摊。右击临街柜台或柜上的货品可用下品灵石交易。街市人物只作近景演出，实际居民仍由世界模拟管理。
+- 五座陆门可用内侧绞盘启闭，东海和南疆共三座水门可通船。街道、桥埠、角楼及城墙内外均有照明。官道按现行城门位置接入，包括北原南关。
+
 ## 0.198.0
 
 - 北原朔仓城沿雪岭和冰湖重建，南关可用绞盘开合。城主府、千机阁、天衡殿、玩家宅田、院宅和两座传送亭随街道重新布置。

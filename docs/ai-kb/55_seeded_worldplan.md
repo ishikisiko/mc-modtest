@@ -157,4 +157,8 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 0.196.0 的东荒和灵岳在 V11 聚合前由 [两城施工器](../../tools/province_capitals/renovation/runtime.py) 根据整城研究稿及完整原生建筑模板重新组装。正式地形、入口、岗位、交易柜台、马匹与绞盘门槽同批生成。两城布置参数位于[施工输入](../../blueprints/province_capitals/renovation/cities.json)。
 
+0.198.0 接入北原朔仓城。0.199.0 接入东海、西漠、南疆和魔域。四城的 [街坊施工器](../../tools/province_capitals/renovation/streetscape.py) 读取同名 JSON（墙线、设施、街路、门前接巷与店种）及 NPZ（地表、景物、1/64 格构件、材质与近景人物），从 V11 现有原生模板搬移功能建筑和岗位。总图的高度为脚底，地形文件记最高承托格。官道入口取正式门洞，东海南门、西漠北门、南疆南门、魔域南关与北原南关均按当前城域接路。
+
+[细部施工器](../../tools/province_capitals/renovation/street_details.py) 按实际游戏格切分表面。规划器把城址对齐到 16 格；[街坊方块](../../src/main/java/com/example/yuanxian/market/StreetBlock.java) 在每个页号中用区块内的列号定位碰撞和交易柜，[区块模型](../../src/main/java/com/example/yuanxian/client/market/StreetModel.java) 用同一地址读取外露面。柜身与陈列共用一个铺号，货物见 [catalog.json](../../src/main/resources/data/yuanxian/market/catalog.json) 的 `shops` 和 `street_offers`。人物布景只在客户端附近显示，正式生活岗位仍绑定 WorldSim。
+
 0.196.5 起，东荒镇谷古剑和灵岳镇岳玄璧由[地标施工器](../../tools/province_capitals/renovation/landmarks.py)在原址组装。主雕面以四分之一格生成，按方块拆成碰撞与区块静态模型，共用整件的剑面或玉面纹理。底座方块实体仅负责客户端常驻动效，周期与颜色由[流光配置](../../blueprints/province_capitals/renovation/landmark_lights.json)提供。正式新世界继续从当前 V11 城镇切片加载两座地标。

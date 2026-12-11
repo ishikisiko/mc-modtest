@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from .volume import Volume
-from . import beiyuan
+from . import beiyuan, streetscape
 from .terrain import base,load_inputs,DESIGN,SOURCE,ROOT
 from .lots import populate
 from .streets import connect
@@ -12,27 +12,37 @@ from .defences import draw
 from .checks import fixture_checks
 from .frontages import dress
 from .landmarks import LIGHTS, emit as emit_landmarks
+from .street_details import emit_index
 from province_capitals.game.compile import life_inputs,write
 
-def identity():
+def identity(region, cfg):
     files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',DESIGN/'landmarks.zip',DESIGN/'gates/gates.json',*sorted(Path(__file__).parent.glob('*.py'))]
+    if cfg.get('streetscape'):
+        files.extend(streetscape.inputs(region))
     return {str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files}
 
 def export(out,region,destination=None):
     dst=destination or out
     rel=Path('data/yuanxian/capitals/v4/capital_'+region+'/city.json');c=json.loads((out/rel).read_text())
-    inputs=identity()
+    cfg=json.loads(SOURCE.read_text())[region]
+    inputs=identity(region,cfg)
     if 'renovation_inputs' in c:
         if inputs!=c['renovation_inputs']:raise ValueError('城镇输入已变，需要从完整施工链重新构建')
         return
-    cfg=json.loads(SOURCE.read_text())[region]
     w=Volume(out,c,cfg['size'])
-    if region=='beiyuan':
+    if cfg.get('streetscape'):
+        data=streetscape.layout(w,cfg,region)
+    elif region=='beiyuan':
         data=beiyuan.layout(w,cfg)
     else:
         data=load_inputs(region)
         base(w,cfg,data,region)
-    moves,plots=populate(w,cfg,data,region);connect(w,cfg,moves,plots,region);draw(w,cfg,data,region,plots)
+    moves,plots=populate(w,cfg,data,region)
+    if not cfg.get('streetscape'):
+        connect(w,cfg,moves,plots,region)
+    draw(w,cfg,data,region,plots)
+    if cfg.get('streetscape'):
+        streetscape.build(w,data,dst)
     if region=='lingyue':dress(w,cfg,data['plan'],plots)
     if region=='beiyuan':beiyuan.dress(w,cfg,data)
     fixture_checks(w)
@@ -45,6 +55,7 @@ def export(out,region,destination=None):
 
 def integrate(out):
     for region in json.loads(SOURCE.read_text()):export(out,region)
+    emit_index(out)
     emit_landmarks(out)
 
 if __name__=='__main__':

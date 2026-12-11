@@ -9,7 +9,8 @@ from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,public_path
 def draw(world,cfg,data,region,plots):
     sc,lift=cfg['scale'],cfg['lift']
     models={r['id']:r for r in json.loads((DESIGN/'gates/gates.json').read_text())}
-    if region=='beiyuan':
+    detailed=cfg.get('streetscape',False)
+    if region=='beiyuan' or detailed:
         points=[tuple(p) for p in data['wall']]
     elif region=='donghuang':
         points=[tuple(p) for p in data['wall']['xy_points']]
@@ -26,7 +27,7 @@ def draw(world,cfg,data,region,plots):
     image=Image.new('L',image.size);ImageDraw.Draw(image).line(points,fill=1,width=3,joint='curve')
     mask=np.array(image,bool);wall='yuanxian:manor_'+region+'_stone_dark'
     # 北原的巡墙道、角楼和湖闸已包含在整城体素图里；南关仍使用共用门机。
-    if region!='beiyuan':
+    if region!='beiyuan' and not detailed:
         build_wall(world,data,region,points,towers,mask,wall,enclosed)
     entries=[];passages=[];cores=[]
     for gid,px,pz,facing,grade in cfg['gates']:
@@ -41,14 +42,16 @@ def draw(world,cfg,data,region,plots):
         materials={'wood':FRAME,'flag':'yuanxian:manor_'+region+'_cloth','metal':'yuanxian:manor_town_forged_iron',
                    'cut':STONE,'trim':'yuanxian:manor_town_forged_iron','tile':'yuanxian:manor_'+region+'_roof',
                    'stone':'yuanxian:manor_'+region+'_stone','accent':wall,'lamp':LAMP}
-        for x,y,z,w,h,d,mat in g['boxes']:
-            world.box(*point(x,y+1,z),w,h,d,materials[mat])
-        py=round(g['plaque'][1])+1;pz=min(round(g['plaque'][2]), world.d-cz-2 if sign==1 else cz-1)
-        backing=point(0,py,pz);label=tuple(point(0,py,pz+1))
-        world.set(*backing,FRAME);world.set(*label,'minecraft:dark_oak_wall_sign[facing='+facing+',waterlogged=false]')
-        world.entities[label]={'block':'minecraft:dark_oak_wall_sign','payload':sign_payload(g['name'])}
+        if not detailed:
+            for x,y,z,w,h,d,mat in g['boxes']:
+                world.box(*point(x,y+1,z),w,h,d,materials[mat])
+            py=round(g['plaque'][1])+1;pz=min(round(g['plaque'][2]), world.d-cz-2 if sign==1 else cz-1)
+            backing=point(0,py,pz);label=tuple(point(0,py,pz+1))
+            world.set(*backing,FRAME);world.set(*label,'minecraft:dark_oak_wall_sign[facing='+facing+',waterlogged=false]')
+            world.entities[label]={'block':'minecraft:dark_oak_wall_sign','payload':sign_payload(g['name'])}
         half=g['span']//2;depth=g['depth']//2
-        plane=-depth-1;high=g['spring']+3
+        # 绞盘每列移动九格，魔域南关较高的拱顶另用固定门楣封口。
+        plane=-depth-1;high=9
         # 机关收进内墙的两个槽。门扇碰撞格从门槛至券顶连续铺满。
         # 门内外沿同一标高通过；在门身范围以外才接回原坡度。
         for zz in range(-depth-2,depth+2):
@@ -68,12 +71,13 @@ def draw(world,cfg,data,region,plots):
             u,_,b=point(side*(width+1),0,plane)
             world.blocks[min(int(world.ground[b,u])+1,floor+1):floor+high+1,b,u]=world.code(STONE)
         # 内侧值房及可操作的绞盘前地坪。
-        hut={'donghuang-south':(4,-18),'donghuang-north':(-6,-27),'lingyue':(10,-13),'beiyuan':(-11,-15)}[gid]
-        u,_,b=point(*[hut[0],0,hut[1]]);v=int(world.ground[b,u])
-        world.box(u,v,b,7,1,5,STONE)
-        for end in (-1,1):world.box(u+end*3,v+1,b,1,3,5,FRAME)
-        world.box(u,v+1,b-2,7,3,1,'yuanxian:manor_town_warm_plaster')
-        for j in range(3):world.box(u,v+4+j,b,9-j*2,1,7-j*2,materials['tile'])
+        if not detailed:
+            hut={'donghuang-south':(4,-18),'donghuang-north':(-6,-27),'lingyue':(10,-13),'beiyuan':(-11,-15)}[gid]
+            u,_,b=point(hut[0],0,hut[1]);v=int(world.ground[b,u])
+            world.box(u,v,b,7,1,5,STONE)
+            for end in (-1,1):world.box(u+end*3,v+1,b,1,3,5,FRAME)
+            world.box(u,v+1,b-2,7,3,1,'yuanxian:manor_town_warm_plaster')
+            for j in range(3):world.box(u,v+4+j,b,9-j*2,1,7-j*2,materials['tile'])
         u,v,b=core
         for i in range(3):
             world.set(u,v-3,b-sign*i,PAVE);world.ground[b-sign*i,u]=v-3
@@ -89,7 +93,12 @@ def draw(world,cfg,data,region,plots):
             for xx in range(cx-2,cx+3):
                 world.ground[zz,xx]=height;world.set(xx,height,zz,PAVE)
                 world.blocks[height+1:height+5,zz,xx]=0
-        primary=world.route_rows[0]['points'];goal=min((p for p in primary if (p[2]-cz)*sign <= -depth-5-abs(p[1]-floor)),key=lambda p:(p[0]-inner[0])**2+(p[2]-inner[2])**2)
+        # 跨江桥可能排在路线表最前；双关也各有一条自己的门街。
+        primary=world.route_rows[0]['points']
+        if detailed:
+            primary=min((r['points'] for r in world.route_rows),key=lambda path:min(
+                (x-cx)**2+(z-cz)**2 for x,_,z in path))
+        goal=min((p for p in primary if (p[2]-cz)*sign <= -depth-5-abs(p[1]-floor)),key=lambda p:(p[0]-inner[0])**2+(p[2]-inner[2])**2)
         public_path(world,inner,goal,5)
         for p in primary:
             if abs(p[0]-cx)>2 or (p[2]-goal[2])*sign<0:continue
@@ -123,7 +132,7 @@ def draw(world,cfg,data,region,plots):
                     world.blocks[min(ground+1,floor+1):max(ground+5,floor+high+1),b,u]=world.code(materials['stone'])
         surface=[point(x,1,z) for z in range(-depth-2,depth+2) for x in range(-2,3)]
         entries.append(dict(id=gate_id,position=entry,facing=facing))
-        passage_id=(gate_id+'_relay_passage') if region=='donghuang' else 'gate_entry_passage'
+        passage_id=gate_id+('_relay_passage' if region=='donghuang' else '_entry_passage')
         passages.append(dict(id=passage_id,owner=gate_id,facing=facing,entry=entry,width=5,height=5,y=floor+1,
                              bounds=[cx-half,cz-depth-2,cx+half,cz+depth+2],surface_columns=surface))
         cores.append(dict(id=gid,controller=core,door=point(0,1,plane),span=width,height=high,facing=facing))
@@ -132,6 +141,9 @@ def draw(world,cfg,data,region,plots):
     world.city['blueprint']['public_passages']=passages
     world.city['town_wall']=dict(points=[list(p)for p in points],material=wall,height=5)
     world.city['city_gates']=cores
+    if detailed:
+        world.city['water_gates']=[dict(name=name,center=[x,y,z],axis='x' if q%2 else 'z',span=span)
+                                   for x,z,y,q,span,name in data['water_gates']]
 
 def build_wall(world,data,region,points,towers,mask,wall,enclosed):
     # 先沿整圈纵断面定标高，再把台阶摊到墙宽。陡坡的高点向两侧逐格收坡。
