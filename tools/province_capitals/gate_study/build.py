@@ -107,7 +107,9 @@ def main():
     args=p.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     old=json.loads((defences.DESIGN/'gates/gates.json').read_text())
     gates={g['id']:g for g in old}
-    cfg=json.loads(runtime.SOURCE.read_text())
+    # 评审稿只为东荒两关和灵岳南关提供了替换门楼，施工目录还包含其他州城。
+    cities_config=json.loads(runtime.SOURCE.read_text())
+    cfg={region:cities_config[region] for region in ('donghuang','lingyue')}
     models=[redesign(gates[row[0]]) for region in cfg.values() for row in region['gates']]
     meta={'jar':args.jar.name,'sha256':hashlib.sha256(args.jar.read_bytes()).hexdigest(),'gates':{}}
     cities={}
