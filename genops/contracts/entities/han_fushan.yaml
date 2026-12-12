@@ -1,0 +1,89 @@
+schema_version: 1
+project:
+  mod_id: yuanxian
+  java_package: com.example.yuanxian
+  minecraft_version: 1.21.1
+  neoforge_version: 21.1.233
+  java_version: 21
+data_sources:
+  server_data: data/yuanxian/beast/han_fushan.json
+  roster: blueprints/beasts/human_bosses/roster.json
+entity:
+  id: han_fushan
+  resource_location: yuanxian:han_fushan
+  display_name:
+    zh_cn: 韩伏山
+  mob_category: monster
+  kind: monster
+  base_class: com.example.yuanxian.entity.beast.BeastEntity
+  java_class: com.example.yuanxian.entity.beast.HumanBossEntity
+  temperament: boss
+physical:
+  collider_source: data/yuanxian/beast/human_bosses.json#body
+  model_source: art/entities/human_bosses/rig.cjs
+  summonable: true
+  saveable: true
+attributes:
+  source: data/yuanxian/beast/han_fushan.json#attributes
+  encounter_realm_source: data/yuanxian/beast/human_bosses.json#fighters/han_fushan
+  registered:
+    - max_health
+    - attack_damage
+    - movement_speed
+    - follow_range
+    - armor
+    - knockback_resistance
+    - step_height
+behavior:
+  goals: 韩伏山用肩撞拉近距离。直拳、横肘和蓄力拳风按固定节奏出手，近身能震出一圈气浪，对空可打出上挑拳影。
+  target_goals: 主动寻找可攻击的玩家；取物器召唤时遵守测试阵营。当前招式只在规定的时机瞄准起手目标。
+  combat:
+    source: data/yuanxian/beast/han_fushan.json#moves
+    timing: 服务端按招式时钟处理移动、分段命中、碰撞和收势。上一击未命中时后续动作仍可发生。
+  moves:
+    - id: yuanxian:triple_break
+      animation: triple_break
+    - id: yuanxian:shoulder_rush
+      animation: shoulder_rush
+    - id: yuanxian:bronze_wave
+      animation: bronze_wave
+    - id: yuanxian:sky_punch
+      animation: sky_punch
+  stagger:
+    animation: stagger
+  synchronization: 同步招式索引、时点和轨迹锚点，按需同步已消耗的丹药格。
+  persistence: 保存气血、境界与用丹进度。重载后结束未完成的招式。
+rendering:
+  renderer: HumanBossRenderer
+  generator: tools/beastgen/human.py
+  source: art/entities/human_bosses/rig.cjs
+  provenance: 复用已选体素样稿的硬边几何、像素绘制和肢体姿势。使用共用骨骼网格渲染器。
+  clips:
+    - id: idle
+    - id: walk
+    - id: run
+    - id: stagger
+    - id: hurt
+    - id: death
+    - id: triple_break
+    - id: shoulder_rush
+    - id: bronze_wave
+    - id: sky_punch
+sound:
+  source: 原版动作与受击声音
+loot:
+  pools: []
+items:
+  primary_color: "6D3026"
+  secondary_color: "EF9B30"
+spawn:
+  natural: false
+  biome_modifier: null
+  spawn_placement: null
+  spawn_egg: yuanxian:han_fushan_spawn_egg
+  policy: 使用召唤指令、生成蛋或取物器放置。首领不占用命簿人物或战台位置。
+acceptance:
+  human_verdict_status: human_review_pending
+validation:
+  - 核对角色与全部动作对应的模型、动画、材质和招式时长。
+  - 检查实际攻击轨迹、收势、受击打断、重载和客户端表现。

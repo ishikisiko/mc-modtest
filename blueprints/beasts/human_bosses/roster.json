@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "body": {
+    "width": 0.6, "height": 1.9, "eye_height": 1.67, "shadow": 0.34,
+    "tracking": 10, "observers": 32, "check_ticks": 10, "max_targets": 6
+  },
+  "sweep": {"degrees": 150, "return_yaw": 126},
+  "stars": {"flight_ticks": 15, "spread": 1.0625, "wing_height": 2.16, "center_height": 2.75, "behind": 0.19},
+  "combo": {"jab_reach": 1.05, "elbow_reach": 0.98, "elbow_arc": 128, "melee_radius": 0.31, "tap_push": 0.08},
+  "uppercut": {"degrees": 35, "lift_start": 0.55, "lift_reach": 0.77, "high_target": 0.72},
+  "lotus": {"petals": 6, "bloom_range": 2.0, "seed_radius": 0.16},
+  "wisps": {"start_radius": 0.86, "bob": 0.135},
+  "mist": {"width": 3.5, "start_width": 0.625, "strips": 13, "curvature": 0.375},
+  "pill": {"thresholds": [0.65, 0.30], "restore": 0.08},
+  "sounds": {
+    "draw": {"event": "item.armor.equip_iron", "volume": 0.82, "pitch": 0.88},
+    "cut": {"event": "entity.player.attack.sweep", "volume": 1, "pitch": 1.3},
+    "return": {"event": "entity.player.attack.sweep", "volume": 1, "pitch": 0.75},
+    "moon": {"event": "entity.player.attack.sweep", "volume": 1, "pitch": 0.98},
+    "star_1": {"event": "item.trident.throw", "volume": 0.8, "pitch": 1.09},
+    "star_2": {"event": "item.trident.throw", "volume": 0.8, "pitch": 1.28},
+    "star_3": {"event": "item.trident.throw", "volume": 0.8, "pitch": 1.47},
+    "brace": {"event": "block.chain.hit", "volume": 0.85, "pitch": 0.84},
+    "jab": {"event": "entity.player.attack.strong", "volume": 0.9, "pitch": 1.12},
+    "gather": {"event": "block.chain.place", "volume": 0.9, "pitch": 0.67},
+    "strike": {"event": "entity.iron_golem.attack", "volume": 1, "pitch": 0.69},
+    "shoulder": {"event": "entity.iron_golem.attack", "volume": 1, "pitch": 0.9},
+    "ring": {"event": "block.bell.use", "volume": 0.8, "pitch": 0.67},
+    "prepare": {"event": "block.amethyst_block.chime", "volume": 0.85, "pitch": 0.84},
+    "blossom": {"event": "item.firecharge.use", "volume": 1, "pitch": 0.9},
+    "wisp": {"event": "item.firecharge.use", "volume": 0.8, "pitch": 1.14},
+    "vapor": {"event": "block.fire.extinguish", "volume": 0.65, "pitch": 1.1},
+    "swallow": {"event": "entity.generic.drink", "volume": 0.72, "pitch": 1.18}
+  },
+  "fighters": {
+    "lu_tingzhou": {
+      "name": "陆停舟", "role": "剑修", "realm": "yuanxian:golden_core", "stage": 1,
+      "egg": ["243755", "A3D2EE"],
+      "spacing": 2.1, "sidestep": 1.5,
+      "attributes": {"max_health": 386, "attack_damage": 7, "movement_speed": 0.305, "follow_range": 30, "armor": 6, "knockback_resistance": 0.32, "step_height": 1},
+      "chase": {"speed_modifier": 1.08, "move_gap_ticks": 7, "cancelled_cooldown_ticks": 28},
+      "moves": [
+        {
+          "id": "lingering_cut", "name": "留锋斩",
+          "cues": ["draw", null, "cut", null, "return", null],
+          "ticks": 53, "beats": [9, 12, 21, 33, 37], "active": [12, 36], "poise": [12, 21],
+          "use": [0.7, 4.25], "cooldown": 69, "weight": 7,
+          "steps": [{"start": 12, "end": 21, "distance": 4}],
+          "damage": [0.84, 1.12], "reach": 4, "radius": 0.49, "height": 0.94, "push": [0.18, 0.07]
+        },
+        {
+          "id": "returning_wind", "name": "回风双斩",
+          "cues": ["draw", "cut", null, "return", null],
+          "ticks": 51, "beats": [9, 18, 24, 37], "active": [9, 37], "poise": [24, 33],
+          "use": [0, 2.02], "cooldown": 42, "weight": 5,
+          "damage": [0.83, 0.99], "reach": 1.75, "radius": 0.19, "height": 1.2, "push": [0.15, 0.06]
+        },
+        {
+          "id": "swallow_return", "name": "燕返",
+          "cues": ["draw", null, "moon", null, null],
+          "ticks": 47, "beats": [10, 16, 32, 36], "active": [16, 32], "poise": [15, 19],
+          "use": [0, 3.8], "cooldown": 60, "weight": 4,
+          "steps": [{"start": 12, "end": 25, "distance": -2}],
+          "damage": [1.16], "reach": 6, "radius": 0.34, "height": 1.09, "offset": 0.72, "push": [0.28, 0.1]
+        },
+        {
+          "id": "star_swords", "name": "悬星剑",
+          "cues": ["draw", null, "star_1", "star_2", "star_3"],
+          "ticks": 59, "beats": [11, 19, 27, 35], "active": [19, 50], "poise": [18, 20],
+          "use": [1.55, 5.95], "cooldown": 78, "weight": 5,
+          "damage": [0.78, 0.78, 0.78], "reach": 6, "radius": 0.17, "height": 1.06, "push": [0.12, 0.04]
+        }
+      ]
+    },
+    "han_fushan": {
+      "name": "韩伏山", "role": "拳修", "realm": "yuanxian:foundation_establishment", "stage": 2,
+      "egg": ["6D3026", "EF9B30"],
+      "spacing": 1.15, "sidestep": 0.45,
+      "attributes": {"max_health": 344, "attack_damage": 10, "movement_speed": 0.31, "follow_range": 28, "armor": 7, "knockback_resistance": 0.58, "step_height": 1},
+      "chase": {"speed_modifier": 1.08, "move_gap_ticks": 6, "cancelled_cooldown_ticks": 23},
+      "moves": [
+        {
+          "id": "triple_break", "name": "三叠崩拳",
+          "cues": ["brace", null, "jab", "jab", "gather", "strike", null],
+          "ticks": 70, "beats": [6, 11, 20, 31, 41, 54], "active": [11, 54], "poise": [38, 43],
+          "use": [0, 3.6], "cooldown": 52, "weight": 8,
+          "steps": [{"start": 6, "end": 11, "distance": 0.4375}, {"start": 14, "end": 20, "distance": 0.375}, {"start": 37, "end": 41, "distance": 0.40625}],
+          "damage": [0.73, 0.88, 1.34], "reach": 4, "radius": 0.47, "height": 1.04, "offset": 0.89, "push": [0.39, 0.13]
+        },
+        {
+          "id": "shoulder_rush", "name": "铁山靠",
+          "cues": ["brace", null, "shoulder", null, null],
+          "ticks": 45, "beats": [9, 13, 23, 30], "active": [13, 23], "poise": [12, 23],
+          "use": [1.7, 4.9], "cooldown": 44, "weight": 6,
+          "steps": [{"start": 13, "end": 23, "distance": 4}],
+          "damage": [1.2], "reach": 4, "radius": 0.57, "height": 0.98, "offset": 0.43, "push": [0.88, 0.19]
+        },
+        {
+          "id": "bronze_wave", "name": "振环",
+          "cues": ["brace", null, "ring", null],
+          "ticks": 47, "beats": [11, 16, 31], "active": [16, 31], "poise": [14, 21],
+          "use": [0, 2.77], "cooldown": 63, "weight": 4,
+          "damage": [1.13], "reach": 2.5, "radius": 0.19, "height": 1.03, "offset": 0.40625, "push": [0.47, 0.08]
+        },
+        {
+          "id": "sky_punch", "name": "托天拳",
+          "cues": ["brace", null, "strike", null],
+          "ticks": 52, "beats": [11, 17, 33], "active": [13, 33], "poise": [13, 19],
+          "use": [0, 4.1], "cooldown": 49, "weight": 4,
+          "steps": [{"start": 11, "end": 19, "distance": 0.625}],
+          "damage": [1.28], "reach": 4, "radius": 0.39, "height": 1.78, "offset": 0.52, "push": [0.31, 0.58]
+        }
+      ]
+    },
+    "wen_jiansu": {
+      "name": "温见素", "role": "丹修", "realm": "yuanxian:golden_core", "stage": 0,
+      "egg": ["235F52", "E6AB9C"],
+      "spacing": 3, "sidestep": 1.1,
+      "attributes": {"max_health": 310, "attack_damage": 6, "movement_speed": 0.282, "follow_range": 28, "armor": 5, "knockback_resistance": 0.25, "step_height": 1},
+      "chase": {"speed_modifier": 1.04, "move_gap_ticks": 8, "cancelled_cooldown_ticks": 30},
+      "moves": [
+        {
+          "id": "fire_lotus", "name": "火莲散",
+          "cues": ["prepare", null, null, null, "blossom", null],
+          "ticks": 59, "beats": [8, 13, 24, 33, 47], "active": [33, 47], "poise": [12, 15],
+          "use": [0.85, 5], "cooldown": 52, "weight": 7,
+          "damage": [1.24], "reach": 3, "radius": 0.32, "height": 1.125, "offset": 0.75, "push": [0.27, 0.12]
+        },
+        {
+          "id": "twin_flames", "name": "双萤绕身",
+          "cues": ["prepare", null, "wisp", "wisp", null],
+          "ticks": 72, "beats": [9, 15, 37, 59], "active": [15, 59], "poise": [13, 22],
+          "use": [0, 2.65], "cooldown": 55, "weight": 5,
+          "damage": [0.86, 0.91], "reach": 2.25, "radius": 0.27, "height": 1.125, "push": [0.2, 0.07]
+        },
+        {
+          "id": "jade_mist", "name": "碧烟掌",
+          "cues": ["prepare", null, "vapor", null, null],
+          "ticks": 67, "beats": [9, 15, 27, 54], "active": [15, 54], "poise": [14, 18],
+          "use": [0, 4.86], "cooldown": 50, "weight": 4,
+          "damage": [1.07], "reach": 4, "radius": 0.22, "height": 1.06, "offset": 0.625, "push": [0.19, 0.05]
+        },
+        {
+          "id": "restore_pill", "name": "归元丹",
+          "cues": ["prepare", null, "swallow", null, null],
+          "ticks": 57, "beats": [9, 20, 29, 41], "active": [29, 29], "poise": [29, 29],
+          "use": [0, 28], "cooldown": 135, "weight": 120,
+          "damage": [1], "reach": 0.2, "radius": 0.1, "height": 1.5, "push": [0, 0]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "entity": "yuanxian:han_fushan",
+  "attributes": {
+    "max_health": 344,
+    "attack_damage": 10,
+    "movement_speed": 0.31,
+    "follow_range": 28,
+    "armor": 7,
+    "knockback_resistance": 0.58,
+    "step_height": 1
+  },
+  "chase": {
+    "speed_modifier": 1.08,
+    "move_gap_ticks": 6,
+    "cancelled_cooldown_ticks": 23
+  },
+  "stagger": {
+    "animation": "stagger"
+  },
+  "moves": [
+    {
+      "id": "yuanxian:triple_break",
+      "animation": "triple_break",
+      "total_ticks": 70,
+      "windup_ticks": 11,
+      "turn_lock_tick": 6,
+      "active_ticks": [
+        11,
+        54
+      ],
+      "immune_ticks": [
+        38,
+        43
+      ],
+      "damage_multiplier": 0.73,
+      "maximum_targets": 6,
+      "use_range": [
+        0,
+        3.6
+      ],
+      "cooldown_ticks": 52,
+      "weight": 8,
+      "lunge": {
+        "tick": 6,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          4
+        ],
+        "half_width": 0.47,
+        "height": [
+          0.57,
+          1.51
+        ]
+      },
+      "knockback": {
+        "strength": 0.39,
+        "lift": 0.13
+      }
+    },
+    {
+      "id": "yuanxian:shoulder_rush",
+      "animation": "shoulder_rush",
+      "total_ticks": 45,
+      "windup_ticks": 13,
+      "turn_lock_tick": 9,
+      "active_ticks": [
+        13,
+        23
+      ],
+      "immune_ticks": [
+        12,
+        23
+      ],
+      "damage_multiplier": 1.2,
+      "maximum_targets": 6,
+      "use_range": [
+        1.7,
+        4.9
+      ],
+      "cooldown_ticks": 44,
+      "weight": 6,
+      "lunge": {
+        "tick": 9,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          4
+        ],
+        "half_width": 0.57,
+        "height": [
+          0.41,
+          1.55
+        ]
+      },
+      "knockback": {
+        "strength": 0.88,
+        "lift": 0.19
+      }
+    },
+    {
+      "id": "yuanxian:bronze_wave",
+      "animation": "bronze_wave",
+      "total_ticks": 47,
+      "windup_ticks": 16,
+      "turn_lock_tick": 11,
+      "active_ticks": [
+        16,
+        31
+      ],
+      "immune_ticks": [
+        14,
+        21
+      ],
+      "damage_multiplier": 1.13,
+      "maximum_targets": 6,
+      "use_range": [
+        0,
+        2.77
+      ],
+      "cooldown_ticks": 63,
+      "weight": 4,
+      "lunge": {
+        "tick": 11,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          2.5
+        ],
+        "half_width": 0.19,
+        "height": [
+          0.84,
+          1.22
+        ]
+      },
+      "knockback": {
+        "strength": 0.47,
+        "lift": 0.08
+      }
+    },
+    {
+      "id": "yuanxian:sky_punch",
+      "animation": "sky_punch",
+      "total_ticks": 52,
+      "windup_ticks": 13,
+      "turn_lock_tick": 11,
+      "active_ticks": [
+        13,
+        33
+      ],
+      "immune_ticks": [
+        13,
+        19
+      ],
+      "damage_multiplier": 1.28,
+      "maximum_targets": 6,
+      "use_range": [
+        0,
+        4.1
+      ],
+      "cooldown_ticks": 49,
+      "weight": 4,
+      "lunge": {
+        "tick": 11,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          4
+        ],
+        "half_width": 0.39,
+        "height": [
+          1.39,
+          2.17
+        ]
+      },
+      "knockback": {
+        "strength": 0.31,
+        "lift": 0.58
+      }
+    }
+  ]
+}

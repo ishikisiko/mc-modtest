@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "entity": "yuanxian:lu_tingzhou",
+  "attributes": {
+    "max_health": 386,
+    "attack_damage": 7,
+    "movement_speed": 0.305,
+    "follow_range": 30,
+    "armor": 6,
+    "knockback_resistance": 0.32,
+    "step_height": 1
+  },
+  "chase": {
+    "speed_modifier": 1.08,
+    "move_gap_ticks": 7,
+    "cancelled_cooldown_ticks": 28
+  },
+  "stagger": {
+    "animation": "stagger"
+  },
+  "moves": [
+    {
+      "id": "yuanxian:lingering_cut",
+      "animation": "lingering_cut",
+      "total_ticks": 53,
+      "windup_ticks": 12,
+      "turn_lock_tick": 9,
+      "active_ticks": [
+        12,
+        36
+      ],
+      "immune_ticks": [
+        12,
+        21
+      ],
+      "damage_multiplier": 0.84,
+      "maximum_targets": 6,
+      "use_range": [
+        0.7,
+        4.25
+      ],
+      "cooldown_ticks": 69,
+      "weight": 7,
+      "lunge": {
+        "tick": 9,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          4
+        ],
+        "half_width": 0.49,
+        "height": [
+          0.45,
+          1.43
+        ]
+      },
+      "knockback": {
+        "strength": 0.18,
+        "lift": 0.07
+      }
+    },
+    {
+      "id": "yuanxian:returning_wind",
+      "animation": "returning_wind",
+      "total_ticks": 51,
+      "windup_ticks": 9,
+      "turn_lock_tick": 9,
+      "active_ticks": [
+        9,
+        37
+      ],
+      "immune_ticks": [
+        24,
+        33
+      ],
+      "damage_multiplier": 0.83,
+      "maximum_targets": 6,
+      "use_range": [
+        0,
+        2.02
+      ],
+      "cooldown_ticks": 42,
+      "weight": 5,
+      "lunge": {
+        "tick": 9,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          1.75
+        ],
+        "half_width": 0.19,
+        "height": [
+          1.01,
+          1.39
+        ]
+      },
+      "knockback": {
+        "strength": 0.15,
+        "lift": 0.06
+      }
+    },
+    {
+      "id": "yuanxian:swallow_return",
+      "animation": "swallow_return",
+      "total_ticks": 47,
+      "windup_ticks": 16,
+      "turn_lock_tick": 10,
+      "active_ticks": [
+        16,
+        32
+      ],
+      "immune_ticks": [
+        15,
+        19
+      ],
+      "damage_multiplier": 1.16,
+      "maximum_targets": 6,
+      "use_range": [
+        0,
+        3.8
+      ],
+      "cooldown_ticks": 60,
+      "weight": 4,
+      "lunge": {
+        "tick": 10,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          6
+        ],
+        "half_width": 0.34,
+        "height": [
+          0.75,
+          1.43
+        ]
+      },
+      "knockback": {
+        "strength": 0.28,
+        "lift": 0.1
+      }
+    },
+    {
+      "id": "yuanxian:star_swords",
+      "animation": "star_swords",
+      "total_ticks": 59,
+      "windup_ticks": 19,
+      "turn_lock_tick": 11,
+      "active_ticks": [
+        19,
+        50
+      ],
+      "immune_ticks": [
+        18,
+        20
+      ],
+      "damage_multiplier": 0.78,
+      "maximum_targets": 6,
+      "use_range": [
+        1.55,
+        5.95
+      ],
+      "cooldown_ticks": 78,
+      "weight": 5,
+      "lunge": {
+        "tick": 11,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          6
+        ],
+        "half_width": 0.17,
+        "height": [
+          0.89,
+          1.23
+        ]
+      },
+      "knockback": {
+        "strength": 0.12,
+        "lift": 0.04
+      }
+    }
+  ]
+}

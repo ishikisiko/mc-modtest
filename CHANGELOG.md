@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.201.0
+
+- 新增三位与普通修士同等大小的首领：剑修陆停舟、拳修韩伏山、丹修温见素。每人有四招，能自行发起，前一击落空仍会继续出招。
+- 首领的动作、剑痕、拳风和丹火按服务器的招式时点播放。归元丹会消耗腰间的药格，重进世界保留剩余数量。
+- 可用生成蛋、取物器或召唤指令试打，三人暂不在野外自然生成。
+
 ## 0.200.2
 
 - GuideME《修行入门录》新增「州城兽潮与城门」，说明各城防线、绞盘、战报定位、首领掉落、补给、修缮和试演指令。

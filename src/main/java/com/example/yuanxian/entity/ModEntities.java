@@ -11,6 +11,7 @@ import com.example.yuanxian.entity.beast.LanternSporelingEntity;
 import com.example.yuanxian.entity.beast.DemonWolfEntity;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
 import com.example.yuanxian.entity.beast.LotusGuardEntity;
+import com.example.yuanxian.entity.beast.HumanBossEntity;
 import com.example.yuanxian.entity.beast.LanternCarrierEntity;
 import com.example.yuanxian.entity.beast.CliffRayEntity;
 import com.example.yuanxian.entity.beast.FieldAmbientBeast;
@@ -107,6 +108,8 @@ public final class ModEntities {
             ProvincialFauna.register(ENTITY_TYPES);
     public static final java.util.Map<String, DeferredHolder<EntityType<?>, EntityType<ProvincialEnemy>>> PROVINCIAL_ENEMIES =
             ProvincialHostiles.register(ENTITY_TYPES);
+    public static final java.util.Map<String, DeferredHolder<EntityType<?>, EntityType<HumanBossEntity>>> HUMAN_BOSSES =
+            HumanBossEntity.register(ENTITY_TYPES);
 
     private static <T extends com.example.yuanxian.entity.beast.BeastEntity>
             DeferredHolder<EntityType<?>, EntityType<T>> fieldBeast(String name, EntityType.EntityFactory<T> factory, int tracking) {

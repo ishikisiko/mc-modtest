@@ -167,6 +167,17 @@ public final class ModItems {
             ITEMS.registerItem("stele_ape_spawn_egg",
                     props -> new DeferredSpawnEggItem(ModEntities.STELE_APE, 0x8C664B, 0x41372D, props));
     private static final java.util.List<DeferredItem<? extends Item>> PROVINCIAL_ENCOUNTER_ITEMS = provincialEncounterItems();
+    private static final java.util.List<DeferredItem<DeferredSpawnEggItem>> HUMAN_BOSS_EGGS = humanBossEggs();
+
+    private static java.util.List<DeferredItem<DeferredSpawnEggItem>> humanBossEggs() {
+        var eggs = new java.util.ArrayList<DeferredItem<DeferredSpawnEggItem>>();
+        ModEntities.HUMAN_BOSSES.forEach((name, type) -> {
+            var colors = com.example.yuanxian.entity.beast.HumanBossRules.get().fighter(type.getId()).egg();
+            eggs.add(ITEMS.registerItem(name + "_spawn_egg", props ->
+                    new DeferredSpawnEggItem(type, colors.getFirst(), colors.getLast(), props)));
+        });
+        return java.util.List.copyOf(eggs);
+    }
 
     private static java.util.List<DeferredItem<? extends Item>> provincialEncounterItems() {
         var items = new java.util.ArrayList<DeferredItem<? extends Item>>();
@@ -571,6 +582,7 @@ public final class ModItems {
                         output.accept(DEMON_WOLF_SPAWN_EGG.get());
                         output.accept(THUNDER_TIGER_SPAWN_EGG.get());
                         output.accept(LOTUS_GUARD_SPAWN_EGG.get());
+                        HUMAN_BOSS_EGGS.forEach(egg -> output.accept(egg.get()));
                         output.accept(LANTERN_CARRIER_SPAWN_EGG.get());
                         output.accept(CLIFF_RAY_SPAWN_EGG.get());
                         output.accept(TIDE_MUD_CRAB_SPAWN_EGG.get());

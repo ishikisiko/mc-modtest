@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "entity": "yuanxian:wen_jiansu",
+  "attributes": {
+    "max_health": 310,
+    "attack_damage": 6,
+    "movement_speed": 0.282,
+    "follow_range": 28,
+    "armor": 5,
+    "knockback_resistance": 0.25,
+    "step_height": 1
+  },
+  "chase": {
+    "speed_modifier": 1.04,
+    "move_gap_ticks": 8,
+    "cancelled_cooldown_ticks": 30
+  },
+  "stagger": {
+    "animation": "stagger"
+  },
+  "moves": [
+    {
+      "id": "yuanxian:fire_lotus",
+      "animation": "fire_lotus",
+      "total_ticks": 59,
+      "windup_ticks": 33,
+      "turn_lock_tick": 8,
+      "active_ticks": [
+        33,
+        47
+      ],
+      "immune_ticks": [
+        12,
+        15
+      ],
+      "damage_multiplier": 1.24,
+      "maximum_targets": 6,
+      "use_range": [
+        0.85,
+        5
+      ],
+      "cooldown_ticks": 52,
+      "weight": 7,
+      "lunge": {
+        "tick": 8,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          3
+        ],
+        "half_width": 0.32,
+        "height": [
+          0.805,
+          1.445
+        ]
+      },
+      "knockback": {
+        "strength": 0.27,
+        "lift": 0.12
+      }
+    },
+    {
+      "id": "yuanxian:twin_flames",
+      "animation": "twin_flames",
+      "total_ticks": 72,
+      "windup_ticks": 15,
+      "turn_lock_tick": 9,
+      "active_ticks": [
+        15,
+        59
+      ],
+      "immune_ticks": [
+        13,
+        22
+      ],
+      "damage_multiplier": 0.86,
+      "maximum_targets": 6,
+      "use_range": [
+        0,
+        2.65
+      ],
+      "cooldown_ticks": 55,
+      "weight": 5,
+      "lunge": {
+        "tick": 9,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          2.25
+        ],
+        "half_width": 0.27,
+        "height": [
+          0.855,
+          1.395
+        ]
+      },
+      "knockback": {
+        "strength": 0.2,
+        "lift": 0.07
+      }
+    },
+    {
+      "id": "yuanxian:jade_mist",
+      "animation": "jade_mist",
+      "total_ticks": 67,
+      "windup_ticks": 15,
+      "turn_lock_tick": 9,
+      "active_ticks": [
+        15,
+        54
+      ],
+      "immune_ticks": [
+        14,
+        18
+      ],
+      "damage_multiplier": 1.07,
+      "maximum_targets": 6,
+      "use_range": [
+        0,
+        4.86
+      ],
+      "cooldown_ticks": 50,
+      "weight": 4,
+      "lunge": {
+        "tick": 9,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          4
+        ],
+        "half_width": 0.22,
+        "height": [
+          0.84,
+          1.28
+        ]
+      },
+      "knockback": {
+        "strength": 0.19,
+        "lift": 0.05
+      }
+    },
+    {
+      "id": "yuanxian:restore_pill",
+      "animation": "restore_pill",
+      "total_ticks": 57,
+      "windup_ticks": 29,
+      "turn_lock_tick": 9,
+      "active_ticks": [
+        29,
+        29
+      ],
+      "immune_ticks": [
+        29,
+        29
+      ],
+      "damage_multiplier": 1,
+      "maximum_targets": 6,
+      "use_range": [
+        0,
+        28
+      ],
+      "cooldown_ticks": 135,
+      "weight": 120,
+      "lunge": {
+        "tick": 9,
+        "forward_min": 0,
+        "forward_max": 0,
+        "up": 0
+      },
+      "hit": {
+        "forward": [
+          0,
+          0.2
+        ],
+        "half_width": 0.1,
+        "height": [
+          1.4,
+          1.6
+        ]
+      },
+      "knockback": {
+        "strength": 0,
+        "lift": 0
+      }
+    }
+  ]
+}

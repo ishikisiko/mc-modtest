@@ -1,0 +1,443 @@
+{
+  "schema": 1,
+  "body": {
+    "width": 0.6,
+    "height": 1.9,
+    "eye_height": 1.67,
+    "shadow": 0.34,
+    "tracking": 10,
+    "observers": 32,
+    "check_ticks": 10,
+    "max_targets": 6
+  },
+  "sweep": {
+    "degrees": 150,
+    "return_yaw": 126
+  },
+  "stars": {
+    "flight_ticks": 15,
+    "spread": 1.0625,
+    "wing_height": 2.16,
+    "center_height": 2.75,
+    "behind": 0.19
+  },
+  "combo": {
+    "jab_reach": 1.05,
+    "elbow_reach": 0.98,
+    "elbow_arc": 128,
+    "melee_radius": 0.31,
+    "tap_push": 0.08
+  },
+  "uppercut": {
+    "degrees": 35,
+    "lift_start": 0.55,
+    "lift_reach": 0.77,
+    "high_target": 0.72
+  },
+  "lotus": {
+    "petals": 6,
+    "bloom_range": 2.0,
+    "seed_radius": 0.16
+  },
+  "wisps": {
+    "start_radius": 0.86,
+    "bob": 0.135
+  },
+  "mist": {
+    "width": 3.5,
+    "start_width": 0.625,
+    "strips": 13,
+    "curvature": 0.375
+  },
+  "pill": {
+    "thresholds": [
+      0.65,
+      0.3
+    ],
+    "restore": 0.08
+  },
+  "sounds": {
+    "draw": {
+      "event": "item.armor.equip_iron",
+      "volume": 0.82,
+      "pitch": 0.88
+    },
+    "cut": {
+      "event": "entity.player.attack.sweep",
+      "volume": 1,
+      "pitch": 1.3
+    },
+    "return": {
+      "event": "entity.player.attack.sweep",
+      "volume": 1,
+      "pitch": 0.75
+    },
+    "moon": {
+      "event": "entity.player.attack.sweep",
+      "volume": 1,
+      "pitch": 0.98
+    },
+    "star_1": {
+      "event": "item.trident.throw",
+      "volume": 0.8,
+      "pitch": 1.09
+    },
+    "star_2": {
+      "event": "item.trident.throw",
+      "volume": 0.8,
+      "pitch": 1.28
+    },
+    "star_3": {
+      "event": "item.trident.throw",
+      "volume": 0.8,
+      "pitch": 1.47
+    },
+    "brace": {
+      "event": "block.chain.hit",
+      "volume": 0.85,
+      "pitch": 0.84
+    },
+    "jab": {
+      "event": "entity.player.attack.strong",
+      "volume": 0.9,
+      "pitch": 1.12
+    },
+    "gather": {
+      "event": "block.chain.place",
+      "volume": 0.9,
+      "pitch": 0.67
+    },
+    "strike": {
+      "event": "entity.iron_golem.attack",
+      "volume": 1,
+      "pitch": 0.69
+    },
+    "shoulder": {
+      "event": "entity.iron_golem.attack",
+      "volume": 1,
+      "pitch": 0.9
+    },
+    "ring": {
+      "event": "block.bell.use",
+      "volume": 0.8,
+      "pitch": 0.67
+    },
+    "prepare": {
+      "event": "block.amethyst_block.chime",
+      "volume": 0.85,
+      "pitch": 0.84
+    },
+    "blossom": {
+      "event": "item.firecharge.use",
+      "volume": 1,
+      "pitch": 0.9
+    },
+    "wisp": {
+      "event": "item.firecharge.use",
+      "volume": 0.8,
+      "pitch": 1.14
+    },
+    "vapor": {
+      "event": "block.fire.extinguish",
+      "volume": 0.65,
+      "pitch": 1.1
+    },
+    "swallow": {
+      "event": "entity.generic.drink",
+      "volume": 0.72,
+      "pitch": 1.18
+    }
+  },
+  "fighters": {
+    "lu_tingzhou": {
+      "realm": "yuanxian:golden_core",
+      "stage": 1,
+      "egg": [
+        2373461,
+        10736366
+      ],
+      "spacing": 2.1,
+      "sidestep": 1.5,
+      "arts": {
+        "lingering_cut": {
+          "kind": "LINGERING_CUT",
+          "beats": [
+            9,
+            12,
+            21,
+            33,
+            37
+          ],
+          "steps": [
+            {
+              "start": 12,
+              "end": 21,
+              "distance": 4
+            }
+          ],
+          "offset": 0,
+          "followups": [
+            1.12
+          ],
+          "cues": {
+            "0": "draw",
+            "12": "cut",
+            "33": "return"
+          }
+        },
+        "returning_wind": {
+          "kind": "RETURNING_WIND",
+          "beats": [
+            9,
+            18,
+            24,
+            37
+          ],
+          "steps": [],
+          "offset": 0,
+          "followups": [
+            0.99
+          ],
+          "cues": {
+            "0": "draw",
+            "9": "cut",
+            "24": "return"
+          }
+        },
+        "swallow_return": {
+          "kind": "SWALLOW_RETURN",
+          "beats": [
+            10,
+            16,
+            32,
+            36
+          ],
+          "steps": [
+            {
+              "start": 12,
+              "end": 25,
+              "distance": -2
+            }
+          ],
+          "offset": 0.72,
+          "followups": [],
+          "cues": {
+            "0": "draw",
+            "16": "moon"
+          }
+        },
+        "star_swords": {
+          "kind": "STAR_SWORDS",
+          "beats": [
+            11,
+            19,
+            27,
+            35
+          ],
+          "steps": [],
+          "offset": 0,
+          "followups": [
+            0.78,
+            0.78
+          ],
+          "cues": {
+            "0": "draw",
+            "19": "star_1",
+            "27": "star_2",
+            "35": "star_3"
+          }
+        }
+      }
+    },
+    "han_fushan": {
+      "realm": "yuanxian:foundation_establishment",
+      "stage": 2,
+      "egg": [
+        7155750,
+        15702832
+      ],
+      "spacing": 1.15,
+      "sidestep": 0.45,
+      "arts": {
+        "triple_break": {
+          "kind": "TRIPLE_BREAK",
+          "beats": [
+            6,
+            11,
+            20,
+            31,
+            41,
+            54
+          ],
+          "steps": [
+            {
+              "start": 6,
+              "end": 11,
+              "distance": 0.4375
+            },
+            {
+              "start": 14,
+              "end": 20,
+              "distance": 0.375
+            },
+            {
+              "start": 37,
+              "end": 41,
+              "distance": 0.40625
+            }
+          ],
+          "offset": 0.89,
+          "followups": [
+            0.88,
+            1.34
+          ],
+          "cues": {
+            "0": "brace",
+            "11": "jab",
+            "20": "jab",
+            "31": "gather",
+            "41": "strike"
+          }
+        },
+        "shoulder_rush": {
+          "kind": "SHOULDER_RUSH",
+          "beats": [
+            9,
+            13,
+            23,
+            30
+          ],
+          "steps": [
+            {
+              "start": 13,
+              "end": 23,
+              "distance": 4
+            }
+          ],
+          "offset": 0.43,
+          "followups": [],
+          "cues": {
+            "0": "brace",
+            "13": "shoulder"
+          }
+        },
+        "bronze_wave": {
+          "kind": "BRONZE_WAVE",
+          "beats": [
+            11,
+            16,
+            31
+          ],
+          "steps": [],
+          "offset": 0.40625,
+          "followups": [],
+          "cues": {
+            "0": "brace",
+            "16": "ring"
+          }
+        },
+        "sky_punch": {
+          "kind": "SKY_PUNCH",
+          "beats": [
+            11,
+            17,
+            33
+          ],
+          "steps": [
+            {
+              "start": 11,
+              "end": 19,
+              "distance": 0.625
+            }
+          ],
+          "offset": 0.52,
+          "followups": [],
+          "cues": {
+            "0": "brace",
+            "17": "strike"
+          }
+        }
+      }
+    },
+    "wen_jiansu": {
+      "realm": "yuanxian:golden_core",
+      "stage": 0,
+      "egg": [
+        2318162,
+        15117212
+      ],
+      "spacing": 3,
+      "sidestep": 1.1,
+      "arts": {
+        "fire_lotus": {
+          "kind": "FIRE_LOTUS",
+          "beats": [
+            8,
+            13,
+            24,
+            33,
+            47
+          ],
+          "steps": [],
+          "offset": 0.75,
+          "followups": [],
+          "cues": {
+            "0": "prepare",
+            "33": "blossom"
+          }
+        },
+        "twin_flames": {
+          "kind": "TWIN_FLAMES",
+          "beats": [
+            9,
+            15,
+            37,
+            59
+          ],
+          "steps": [],
+          "offset": 0,
+          "followups": [
+            0.91
+          ],
+          "cues": {
+            "0": "prepare",
+            "15": "wisp",
+            "37": "wisp"
+          }
+        },
+        "jade_mist": {
+          "kind": "JADE_MIST",
+          "beats": [
+            9,
+            15,
+            27,
+            54
+          ],
+          "steps": [],
+          "offset": 0.625,
+          "followups": [],
+          "cues": {
+            "0": "prepare",
+            "15": "vapor"
+          }
+        },
+        "restore_pill": {
+          "kind": "RESTORE_PILL",
+          "beats": [
+            9,
+            20,
+            29,
+            41
+          ],
+          "steps": [],
+          "offset": 0,
+          "followups": [],
+          "cues": {
+            "0": "prepare",
+            "20": "swallow"
+          }
+        }
+      }
+    }
+  }
+}

@@ -18,6 +18,9 @@ DEFINITIONS = ("demon_wolf", "thunder_tiger", "lotus_guard", "lantern_carrier", 
 
 
 def definition(name):
+    from . import human
+    if name in human.NAMES:
+        return human.definition(name)
     from . import field
     if name in field.NAMES:
         return field.definition(name)

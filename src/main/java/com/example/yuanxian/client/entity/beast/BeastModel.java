@@ -2,6 +2,7 @@ package com.example.yuanxian.client.entity.beast;
 
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.LotusGuardEntity;
+import com.example.yuanxian.entity.beast.HumanBossEntity;
 import com.example.yuanxian.entity.beast.ThunderTigerEntity;
 import java.util.Map;
 import java.util.Optional;
@@ -87,6 +88,14 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
         return root;
     }
 
+    /** Attachment point of an animated surface joint, in the model's unscaled block coordinates. */
+    org.joml.Vector3f socket(String name) {
+        PoseStack poses = new PoseStack();
+        root.translateAndRotate(poses);
+        for (var bone : surfaceChains.get(name)) bone.translateAndRotate(poses);
+        return poses.last().pose().getTranslation(new org.joml.Vector3f());
+    }
+
     /**
      * Bones by their model-file name. Vanilla's lookup short-cuts {@code "root"} to the mesh root,
      * which would send a bone named {@code root} to the wrong pivot.
@@ -102,6 +111,13 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
         ThunderTigerEntity tiger = beast instanceof ThunderTigerEntity value ? value : null;
         boolean presentation = tiger != null && (tiger.isPresentationShown() || tiger.isHurtShown())
                 || beast instanceof LotusGuardEntity lotus && lotus.isPresentationShown();
+        if (beast instanceof HumanBossEntity boss) {
+            presentation |= boss.isPresentationShown() || boss.isMoveShown();
+            if (bones.containsKey("dose_0")) {
+                bones.get("dose_0").visible = boss.dosesUsed() < 2;
+                bones.get("dose_1").visible = boss.dosesUsed() < 1;
+            }
+        }
         if (beast instanceof com.example.yuanxian.entity.beast.FieldEncounterBoss boss) {
             ModelPart stele = bones.get("stele");
             if (stele != null) stele.visible = !boss.steleSet();

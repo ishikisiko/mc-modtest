@@ -1254,7 +1254,11 @@ def validate_beast(root: Path, entity_id: str, errors: list[str], provincial_ene
 
 
 def check_individual_beast(root: Path, entity_id: str, data: dict, found: list[str]) -> None:
+    from tools.beastgen.human import NAMES as HUMAN_BOSSES
     _, name = split_id(entity_id)
+    if name in HUMAN_BOSSES:
+        check_human_boss(root, entity_id, data, found)
+        return
     const = constant_name(name)
     java_root = root / JAVA_ROOT
     beastgen = root / "tools/beastgen"
@@ -1291,6 +1295,46 @@ def check_individual_beast(root: Path, entity_id: str, data: dict, found: list[s
 
     # Spawn declarations must match the registered placement, biome modifier and biome tag.
     found.extend(check_no_natural_spawning(root, entity_id, contract, "beast"))
+
+
+def check_human_boss(root: Path, entity_id: str, data: dict, found: list[str]) -> None:
+    """The human roster shares a single registered class and renderer, with individual assets."""
+    _, name = split_id(entity_id)
+    resources = root / RESOURCE_ROOT
+    java = root / JAVA_ROOT
+    lang, loot = check_entity_resources(root, entity_id, found, ("zh_cn",))
+    contract = require_text(root / f"genops/contracts/entities/{name}.yaml",
+                            ["java_class: com.example.yuanxian.entity.beast.HumanBossEntity",
+                             "collider_source: data/yuanxian/beast/human_bosses.json#body"], found)
+    found.extend(check_beast_contract(contract, entity_id, data, lang))
+    found.extend(check_no_natural_spawning(root, entity_id, contract, "beast"))
+    if loot and loot.get("pools") != []:
+        found.append(f"unexpected_human_boss_loot:{entity_id}")
+    rules = require_json(resources / "data/yuanxian/beast/human_bosses.json", found)
+    fighter = (rules or {}).get("fighters", {}).get(name, {})
+    arts = fighter.get("arts", {})
+    if set(arts) != {move["animation"] for move in data.get("moves", [])}:
+        found.append(f"human_boss_move_directory:{entity_id}")
+    for move in data.get("moves", []):
+        key = move["animation"]
+        if not lang["zh_cn"].get("move.yuanxian." + key):
+            found.append(f"missing_human_boss_move_name:{key}")
+        if arts.get(key, {}).get("kind") != key.upper():
+            found.append(f"human_boss_trajectory:{key}")
+    colors = [yaml_scalar(yaml_block(contract, "items"), key) for key in ("primary_color", "secondary_color")]
+    if [f"{value:06X}" for value in fighter.get("egg", [])] != colors:
+        found.append(f"human_boss_egg_colors:{name}")
+    require_text(root / "tools/beastgen/build.py", ["return human.definition(name)"], found)
+    require_text(java / "entity/ModEntities.java", ["HumanBossEntity.register(ENTITY_TYPES)"], found)
+    require_text(java / "entity/beast/HumanBossEntity.java",
+                 ["extends BeastEntity", "HumanBossRules.get().fighters().keySet()", "MobCategory.MONSTER",
+                  ".sized(body.width(), body.height())", ".eyeHeight(body.eyeHeight())", ".updateInterval(1)"], found)
+    require_text(java / "entity/ModEntityEvents.java", ["ModEntities.HUMAN_BOSSES.values()",
+                 "HumanBossRules.get().check(definition)", "BeastEntity.createAttributes(definition)"], found)
+    require_text(java / "item/ModItems.java", ["ModEntities.HUMAN_BOSSES.forEach", "new DeferredSpawnEggItem(type,",
+                 "HUMAN_BOSS_EGGS.forEach(egg -> output.accept(egg.get()))"], found)
+    require_text(java / "client/YuanxianClient.java", ["value = Dist.CLIENT", "ModEntities.HUMAN_BOSSES.values()",
+                 "new HumanBossRenderer(context, type.getId())", "BeastRenderer.registerLayer(event, type.getId())"], found)
 
 
 def npc_definition_names(root: Path) -> list[str]:

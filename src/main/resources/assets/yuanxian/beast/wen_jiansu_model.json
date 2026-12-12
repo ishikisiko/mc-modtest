@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "id": "yuanxian:wen_jiansu",
+  "texture": {"width": 256, "height": 256},
+  "look": {"bone": "head", "max_yaw": 40, "max_pitch": 25},
+  "shadow_radius": 0.34,
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "pivot": [0.0, 24.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "stance",
+      "parent": "root",
+      "pivot": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "body",
+      "parent": "stance",
+      "pivot": [0.0, -14.105, 0.0],
+      "rotation": [0.0, -11.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_2",
+      "parent": "body",
+      "pivot": [0.0, 14.5, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "boot_r",
+      "parent": "stance",
+      "pivot": [-2.1, 0.0, 1.215],
+      "rotation": [0.0, 8.392, 0.0],
+      "cubes": [
+        {
+          "origin": [-1.5, -1.0, -2.0],
+          "size": [3.0, 1.0, 4.0],
+          "uv": [14, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "joint_9",
+      "parent": "stance",
+      "pivot": [-1.932, -5.3473, 0.313],
+      "rotation": [-22.7231, 0.0, -175.5264],
+      "cubes": []
+    },
+    {
+      "name": "joint_10",
+      "parent": "stance",
+      "pivot": [-1.8145, -10.7998, -0.2945],
+      "rotation": [-5.0911, 0.0, -0.8754],
+      "cubes": []
+    },
+    {
+      "name": "joint_11",
+      "parent": "stance",
+      "pivot": [-2.005, -14.63, -0.21],
+      "rotation": [-3.5219, 4.0, 5.56],
+      "cubes": []
+    },
+    {
+      "name": "joint_18",
+      "parent": "stance",
+      "pivot": [-2.09, -14.965, 2.605],
+      "rotation": [16.0, 0.0, 9.28],
+      "cubes": []
+    },
+    {
+      "name": "boot_l",
+      "parent": "stance",
+      "pivot": [2.1, 0.0, -1.215],
+      "rotation": [0.0, -8.392, 0.0],
+      "cubes": [
+        {
+          "origin": [-1.5, -1.0, -2.0],
+          "size": [3.0, 1.0, 4.0],
+          "uv": [0, 0],
+          "inflate": 0.0,
+          "mirror": false
+        }
+      ]
+    },
+    {
+      "name": "joint_28",
+      "parent": "stance",
+      "pivot": [1.932, -5.3473, -1.5824],
+      "rotation": [-9.6802, 0.0, 175.5264],
+      "cubes": []
+    },
+    {
+      "name": "joint_29",
+      "parent": "stance",
+      "pivot": [1.8145, -10.7998, -0.9749],
+      "rotation": [-16.4321, 0.0, 0.8754],
+      "cubes": []
+    },
+    {
+      "name": "joint_30",
+      "parent": "stance",
+      "pivot": [2.005, -14.63, -0.21],
+      "rotation": [-17.1077, -4.0, -5.56],
+      "cubes": []
+    },
+    {
+      "name": "joint_37",
+      "parent": "stance",
+      "pivot": [2.09, -14.965, 2.605],
+      "rotation": [16.0, 0.0, -9.28],
+      "cubes": []
+    },
+    {
+      "name": "joint_68",
+      "parent": "joint_2",
+      "pivot": [2.16, -15.715, -3.06],
+      "rotation": [-9.0, 0.0, -11.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_97",
+      "parent": "joint_2",
+      "pivot": [5.305, -14.285, 3.79],
+      "rotation": [11.0, 0.0, -24.0],
+      "cubes": []
+    },
+    {
+      "name": "dose_0",
+      "parent": "joint_2",
+      "pivot": [-2.84, -14.995, -4.295],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "dose_1",
+      "parent": "joint_2",
+      "pivot": [-0.945, -14.995, -4.295],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "head",
+      "parent": "joint_2",
+      "pivot": [0.0, -24.0, 0.0],
+      "rotation": [0.0, 12.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_200",
+      "parent": "joint_2",
+      "pivot": [0.0, -25.82, 3.19],
+      "rotation": [8.0, 3.0, -2.0],
+      "cubes": []
+    },
+    {
+      "name": "grip_r",
+      "parent": "joint_2",
+      "pivot": [-6.0, -17.08, -7.14],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "grip_l",
+      "parent": "joint_2",
+      "pivot": [6.03, -13.21, -3.385],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_212",
+      "parent": "joint_2",
+      "pivot": [-6.1689, -19.9638, -0.8682],
+      "rotation": [20.0809, 0.0, -158.9271],
+      "cubes": []
+    },
+    {
+      "name": "joint_213",
+      "parent": "joint_2",
+      "pivot": [-7.0229, -17.7476, -1.7365],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_214",
+      "parent": "joint_2",
+      "pivot": [-6.6035, -17.4739, -3.9519],
+      "rotation": [77.2621, 0.0, 123.1324],
+      "cubes": []
+    },
+    {
+      "name": "joint_215",
+      "parent": "joint_2",
+      "pivot": [-6.3478, -17.307, -5.3028],
+      "rotation": [77.2621, 0.0, 123.1324],
+      "cubes": []
+    },
+    {
+      "name": "joint_216",
+      "parent": "joint_2",
+      "pivot": [-6.4603, -17.3804, -4.7084],
+      "rotation": [77.2621, 0.0, 123.1324],
+      "cubes": []
+    },
+    {
+      "name": "joint_217",
+      "parent": "joint_2",
+      "pivot": [-6.2762, -17.2603, -5.681],
+      "rotation": [77.2621, 0.0, 123.1324],
+      "cubes": []
+    },
+    {
+      "name": "joint_218",
+      "parent": "joint_2",
+      "pivot": [-6.0921, -17.1401, -6.6537],
+      "rotation": [77.2621, 0.0, 123.1324],
+      "cubes": []
+    },
+    {
+      "name": "joint_219",
+      "parent": "joint_2",
+      "pivot": [-6.0, -17.08, -7.14],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_220",
+      "parent": "joint_2",
+      "pivot": [-4.875, -17.26, -7.355],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_221",
+      "parent": "joint_2",
+      "pivot": [-7.0229, -17.7476, -1.7365],
+      "rotation": [9.0, 0.0, 8.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_224",
+      "parent": "joint_2",
+      "pivot": [6.133, -19.7481, 0.2412],
+      "rotation": [-5.3715, 0.0, 161.4096],
+      "cubes": []
+    },
+    {
+      "name": "joint_225",
+      "parent": "joint_2",
+      "pivot": [6.951, -17.3162, 0.4825],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_226",
+      "parent": "joint_2",
+      "pivot": [6.5734, -15.6326, -1.1032],
+      "rotation": [42.5843, 0.0, -167.3586],
+      "cubes": []
+    },
+    {
+      "name": "joint_227",
+      "parent": "joint_2",
+      "pivot": [6.3431, -14.6061, -2.0701],
+      "rotation": [42.5843, 0.0, -167.3586],
+      "cubes": []
+    },
+    {
+      "name": "joint_228",
+      "parent": "joint_2",
+      "pivot": [6.4444, -15.0578, -1.6446],
+      "rotation": [42.5843, 0.0, -167.3586],
+      "cubes": []
+    },
+    {
+      "name": "joint_229",
+      "parent": "joint_2",
+      "pivot": [6.2787, -14.3187, -2.3408],
+      "rotation": [42.5843, 0.0, -167.3586],
+      "cubes": []
+    },
+    {
+      "name": "joint_230",
+      "parent": "joint_2",
+      "pivot": [6.1129, -13.5796, -3.0369],
+      "rotation": [42.5843, 0.0, -167.3586],
+      "cubes": []
+    },
+    {
+      "name": "joint_231",
+      "parent": "joint_2",
+      "pivot": [6.03, -13.21, -3.385],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_232",
+      "parent": "joint_2",
+      "pivot": [4.905, -13.39, -3.6],
+      "rotation": [0.0, 0.0, 0.0],
+      "cubes": []
+    },
+    {
+      "name": "joint_233",
+      "parent": "joint_2",
+      "pivot": [6.951, -17.3162, 0.4825],
+      "rotation": [9.0, 0.0, -8.0],
+      "cubes": []
+    }
+  ],
+  "surface_mesh": "yuanxian:beast/wen_jiansu_surface.json"
+}

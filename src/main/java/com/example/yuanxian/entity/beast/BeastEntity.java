@@ -276,6 +276,11 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         return syncedMoveValue() != 0;
     }
 
+    /** Sample world effects on the same clock as the current skeletal clip. */
+    public final float shownMoveTime(float partialTick) {
+        return isMoveShown() ? Math.max(0, clipTime(partialTick) - moveClipStartedAt) : 0;
+    }
+
     public boolean isStaggerShown() {
         return entityData.get(DATA_STAGGERED);
     }
@@ -433,7 +438,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
             startMove(index);
         }
         if (moveIndex != NO_MOVE) {
-            tickMove(target);
+            tickMove(moveTarget(target));
         }
         updatePoise();
     }
@@ -512,7 +517,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         BeastDefinition definition = definition();
         double distance = BeastGeometry.horizontalDistance(getX(), getZ(), target.getX(), target.getZ());
         int index = BeastMoveSelector.select(
-                definition.moves(), distance, beastTicks, eligibleReadyAt(target), lastMoveEnd,
+                definition.moves(), distance, beastTicks, eligibleReadyAt(target, distance), lastMoveEnd,
                 moveGapTicks(), random::nextInt);
         if (index == BeastMoveSelector.NONE) {
             return false;
@@ -545,6 +550,9 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     /** Optional specialised eligibility; ordinary beasts retain their original selection. */
     protected boolean moveEligible(BeastMoveDefinition move, LivingEntity target) { return true; }
 
+    /** Optional priority among otherwise ready moves. Range, cooldown and global gap still apply. */
+    protected boolean prefersMove(BeastMoveDefinition move, LivingEntity target) { return false; }
+
     protected int moveGapTicks() { return definition().chase().moveGapTicks(); }
 
     protected boolean chase(LivingEntity target) {
@@ -559,12 +567,26 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     /** Local impact axis once the body has locked; it is also the horizontal push direction. */
     protected float impactYaw(BeastMoveDefinition move) { return lockedYaw; }
 
-    private long[] eligibleReadyAt(LivingEntity target) {
+    /** Multi-part moves may retain the original opponent while the goal selects its next one. */
+    protected @Nullable LivingEntity moveTarget(@Nullable LivingEntity current) { return current; }
+
+    protected final void redirectMove(float yaw) {
+        lockedYaw = yaw;
+        faceYaw(yaw);
+    }
+
+    private long[] eligibleReadyAt(LivingEntity target, double distance) {
         long[] eligible = readyAt;
         for (int index = 0; index < eligible.length; index++) {
-            if (!moveEligible(definition().move(index), target)) {
+            var move = definition().move(index);
+            if (!moveEligible(move, target)) {
                 if (eligible == readyAt) eligible = readyAt.clone();
                 eligible[index] = Long.MAX_VALUE;
+            } else if (prefersMove(move, target) && BeastMoveSelector.candidate(move, distance, beastTicks, readyAt[index])) {
+                long[] preferred = new long[readyAt.length];
+                Arrays.fill(preferred, Long.MAX_VALUE);
+                preferred[index] = readyAt[index];
+                return preferred;
             }
         }
         return eligible;
@@ -711,8 +733,14 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
 
     /** A normal mob attack (shields, armour and enchantments apply) with the move's own knockback. */
     protected void hitVictim(BeastMoveDefinition move, LivingEntity victim) {
+        hitVictim(move, victim, move.damageMultiplier(), move.knockback(), impactYaw(move));
+    }
+
+    /** Scheduled hits can supply their own coefficient and direction without duplicating mitigation. */
+    protected final boolean hitVictim(BeastMoveDefinition move, LivingEntity victim, double multiplier,
+                                      BeastMoveDefinition.Knockback knockback, float yaw) {
         DamageSource source = damageSources().mobAttack(this);
-        float damage = StatsRuntime.outgoing(this, getAttributeValue(Attributes.ATTACK_DAMAGE), move.damageMultiplier());
+        float damage = StatsRuntime.outgoing(this, getAttributeValue(Attributes.ATTACK_DAMAGE), multiplier);
         ServerLevel serverLevel = (ServerLevel) level();
         damage = EnchantmentHelper.modifyDamage(serverLevel, getWeaponItem(), victim, source, damage);
         Vec3 before = victim.getDeltaMovement();
@@ -721,11 +749,12 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         debug("hit {} with {} at move tick {}: damage {} accepted={} hp {} -> {}", EntityType.getKey(victim.getType()),
                 move.id(), moveTick, damage, hurt, health, victim.getHealth());
         if (!hurt) {
-            return;
+            return false;
         }
-        knockBack(victim, move.knockback(), impactYaw(move), before);
+        knockBack(victim, knockback, yaw, before);
         EnchantmentHelper.doPostAttackEffects(serverLevel, victim, source);
         setLastHurtMob(victim);
+        return true;
     }
 
     /**

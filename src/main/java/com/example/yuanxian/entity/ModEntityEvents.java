@@ -10,6 +10,7 @@ import com.example.yuanxian.entity.beast.LotusGuardEntity;
 import com.example.yuanxian.entity.beast.LanternCarrierEntity;
 import com.example.yuanxian.entity.beast.CliffRayEntity;
 import com.example.yuanxian.entity.beast.LotusGuardRules;
+import com.example.yuanxian.entity.beast.HumanBossRules;
 import com.example.yuanxian.entity.beast.ProvincialEnemy;
 import com.example.yuanxian.entity.beast.ProvincialHostiles;
 import com.example.yuanxian.entity.npc.CultivatorEntity;
@@ -64,6 +65,11 @@ public final class ModEntityEvents {
         var lotus = BeastDefinitions.bundled().require(LotusGuardEntity.ID);
         LotusGuardRules.validateMoves(lotus);
         event.put(ModEntities.LOTUS_GUARD.get(), BeastEntity.createAttributes(lotus).build());
+        for (var type : ModEntities.HUMAN_BOSSES.values()) {
+            var definition = BeastDefinitions.bundled().require(type.getId());
+            HumanBossRules.get().check(definition);
+            event.put(type.get(), BeastEntity.createAttributes(definition).build());
+        }
         for (var type : java.util.List.of(ModEntities.TIDE_MUD_CRAB.get(), ModEntities.HOOK_JAW_SCORPION.get(),
                 ModEntities.TIDE_DRAGON.get(), ModEntities.STELE_APE.get())) {
             var definition = BeastDefinitions.bundled().require(net.minecraft.world.entity.EntityType.getKey(type));
