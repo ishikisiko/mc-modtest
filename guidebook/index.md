@@ -22,7 +22,8 @@ item_ids:
 - 准备丹药：[丹炉与丹药](./getting_started/alchemy.md)、[青铜丹炉阵](./getting_started/alchemy_array.md)、[灵土与六味药材](./getting_started/spirit_farming.md)、[凝元果树与灵木](./getting_started/ningyuan_tree.md)。
 - 制作符箓：[朱纹制符案与战斗符](./getting_started/talismans.md)。
 - 战斗与远行：[高级武技](./getting_started/advanced_arts.md)、[太白剑脉绝技](./getting_started/locked_sword_arts.md)、[五行法修](./getting_started/elemental_arts.md)、[御剑飞行](./getting_started/flying_swords.md)。
-- 寻找城市和宗门：[舆图、宗门与居民交易](./getting_started/world_and_sects.md)、[订单、特供与寻书](./getting_started/commerce.md)、[探索、境界与城镇向导](./getting_started/exploration.md)。
+- 寻找城市和宗门：[舆图、宗门与居民交易](./getting_started/world_and_sects.md)、[探索、境界与城镇向导](./getting_started/exploration.md)。
+- 到达州城后：[八州地标](./getting_started/capital_landmarks.md)、[街市、订单、特供与寻书](./getting_started/commerce.md)、[州城兽潮与城门](./getting_started/beast_tide.md)。
 - 整理修炼物资：[灵石、灵石袋与兑换](./getting_started/spirit_stones.md)。
 - 生产与物流：[灵膳与厨房](./getting_started/kitchen.md)、[采掘站](./getting_started/mine_station.md)、[凝晶](./getting_started/spirit_condensation.md)、[物流与傀儡](./getting_started/logistics.md)、[空间法阵](./getting_started/space_array.md)。
 - 辨认敌人：[野外历练与战利品](./getting_started/wilderness_roster.md)、[行尸与骸弓](./getting_started/undead_roster.md)。
@@ -36,5 +37,5 @@ item_ids:
 
 - 测灵与传功是两个独立步骤，学习功法不会自动增加修为或稳定度。
 - 普通打坐与灵石修炼都由服务端结算；修为未满时先增加修为，修为圆满后的下一批次才开始增加稳定度。
-- 修为和稳定度都达到当前阶段要求后才能冲关。炼气九层可以服用[筑基丹](./getting_started/foundation_pills.md)完成地道筑基，或选择[天道筑基雷劫](./getting_started/tribulation.md)；筑基后期可以选择下、中、上品金丹雷劫。指定的小阶段要服用对应的[破境丹](./getting_started/alchemy.md)，按 N 会提示丹名。
-- 玩家可以逐阶从炼气修到化神后期。在 H 的「功法」图鉴可以按境界查看心法、换取秘籍和装备。
+- 修为和稳定度都达到当前阶段要求后才能冲关。炼气九层可以服用[筑基丹](./getting_started/foundation_pills.md)完成地道筑基，或选择[天道筑基雷劫](./getting_started/tribulation.md)；筑基后期可以选择下、中、上品金丹雷劫。指定的小阶段要服用对应的[破境丹](./getting_started/alchemy.md)，按 <KeyBind id="key.yuanxian.start_advancement" /> 会提示丹名。
+- 玩家可以逐阶从炼气修到化神后期。按 <KeyBind id="key.yuanxian.open_cultivation_profile" /> 打开修仙面板，在「功法」图鉴按境界查看心法、换取秘籍和装备。

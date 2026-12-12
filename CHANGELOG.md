@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.200.2
+
+- GuideME《修行入门录》新增「州城兽潮与城门」，说明各城防线、绞盘、战报定位、首领掉落、补给、修缮和试演指令。
+- 「八州地标」独立成章，列出相对城镇地图服务点的方位、材料、等待时间和费用。同步街市、订单与繁荣的说明，并从相关制作章节链接到各州地标。
+
 ## 0.200.1
 
 - 七座改造州城的兽潮只从主陆门外的指定道路生成。预警、F7 和开战使用同一座门，东荒南门外的官道保留平整接坡。

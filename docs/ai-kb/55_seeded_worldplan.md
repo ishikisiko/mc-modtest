@@ -167,4 +167,4 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 [地标格表](../../src/main/java/com/example/yuanxian/worldplan/landmark/LandmarkPattern.java)按页号和区块内列号定位构件。服务器每座只用一个[核心](../../src/main/java/com/example/yuanxian/worldplan/landmark/LandmarkAnchor.java)，缓存已加载分块的核对结果。换件后复查所在组，打开和结算时复读整座。缺件时显示整格原料；分块未载入时暂停结算，保留已知形态。稳定雕面交给区块编网，修复成形时按多方块丹炉的成形时长短暂绘制整件。古剑、玄璧沿用[流光配置](../../blueprints/province_capitals/renovation/landmark_lights.json)。
 
-玩法见[游戏指南](../../guidebook/getting_started/world_and_sects.md#八州地标怎么用)，费用、间隔及恢复量见[地标规则](../../src/main/resources/data/yuanxian/capital_landmark/rules.json)。北原、南疆的成品和西漠凝露计时存入玩家附件。中州只移动 `AptitudeRuntime.add` 实际增加的点数，培养额度随资质一起转移，不动未结算的实践进度和已选天命。地标物品与中文名由 `python3 -m tools.gen_landmark_items` 导出。
+玩法见[游戏指南](../../guidebook/getting_started/capital_landmarks.md)，费用、间隔及恢复量见[地标规则](../../src/main/resources/data/yuanxian/capital_landmark/rules.json)。北原、南疆的成品和西漠凝露计时存入玩家附件。中州只移动 `AptitudeRuntime.add` 实际增加的点数，培养额度随资质一起转移，不动未结算的实践进度和已选天命。地标物品与中文名由 `python3 -m tools.gen_landmark_items` 导出。

@@ -80,7 +80,7 @@
 
 ## 八座地标的实际玩法（0.200.0）
 
-[游戏内操作说明](../../../../guidebook/getting_started/world_and_sects.md#八州地标怎么用) · [当前调参文件](../../../../src/main/resources/data/yuanxian/capital_landmark/rules.json)
+[游戏内操作说明](../../../../guidebook/getting_started/capital_landmarks.md) · [当前调参文件](../../../../src/main/resources/data/yuanxian/capital_landmark/rules.json)
 
 - **东荒镇谷古剑**。两侧拓纹石仍在原位。品阶和原始学习境界相同的两门已学功法可以跨类转移熟练度，等额扣减，目标到圆满停收。服务器复查交互距离、点数和地标完整性。
 - **灵岳镇岳玄璧**。左铜托放两张其他功法的残卷，可以同名。右铜托放一张想凑齐的残卷作引样。三张残卷须同境界、同品阶，结算后保留引样，另给一张同名残卷。

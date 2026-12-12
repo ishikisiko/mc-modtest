@@ -24,5 +24,6 @@ navigation:
 - 地下矿材先看[套装锭的原料产地](./forging.md#套装锭的原料产地)和[天然矿眼与采掘站](./mine_station.md)。灵草的种法、收成和再次播种见[灵土与六味药材](./spirit_farming.md)。
 - 州域生物材料的 JEI「信息」页显示默认掉落的生物和对应群系。展开[探索与城镇向导](./exploration.md)可以先看从哪州出发，再找相近地标和野外敌人。
 - [州城和宗门交易](./commerce.md)说明药铺、铁匠铺、琳琅阁和客卿传法的入口。当前库存、价格和等待期直接看柜台。
-- 找秘籍时，也可在修仙面板「功法」页选「寻卷」。[舆图与居民交易](./world_and_sects.md)说明怎样开个人宝箱、找同名残卷和换取整本秘籍。
+- 找秘籍时，可在修仙面板「功法」页选「寻卷」。[野外宝箱](./world_and_sects.md)和[正式兽潮首领](./beast_tide.md#怎样守住城门)都能提供功法残卷。已有一张引样时，去[灵岳镇岳玄璧](./capital_landmarks.md#灵岳镇岳玄璧)换同名残卷。
+- [八州地标](./capital_landmarks.md)列出了 <ItemLink id="yuanxian:heavenly_dew" /> 和 <ItemLink id="yuanxian:tide_spirit_water" /> 的接取条件，以及 <ItemLink id="yuanxian:double_warm_meal" /> 的用料。
 - 查灵石时可在 JEI 的信息页看到能产此品级的设备。[聚灵阵凝晶扩展](./spirit_condensation.md)说明如何放置凝晶匣、选择产物和接出石口。
