@@ -2,21 +2,31 @@
 const canvas = document.querySelector('canvas'), statusText = document.querySelector('#status');
 const select = document.querySelector('select'), nav = document.querySelector('nav');
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .15, 4500);
-let renderer, controls, model, manifest, revision = 0;
+let renderer, controls, model, manifest, surfaceRequest;
+// 与 StreetModel 相同的六个外法向和逆时针角点。角点低三位依次选择 X、Y、Z 上界。
+const corners = [[0,4,6,2],[5,1,3,7],[0,1,5,4],[6,7,3,2],[1,0,2,3],[4,5,7,6]];
 const vertex = `
-attribute vec3 rowData, runData;
+attribute float tileFace;
 varying vec2 tileUV;
 varying float tileID, shade;
+#ifdef STREET
+  attribute vec2 localUV;
+#endif
 void main(){
-  float face=rowData.x, plane=rowData.y, row=rowData.z, start=runData.x, len=runData.y;
-  float a=row+position.x, b=start+position.y*len;
-  vec3 p;
-  if(face<2.){p=vec3(plane,a,b);tileUV=vec2(b,a);}
-  else if(face<4.){p=vec3(a,plane,b);tileUV=vec2(a,-b);}
-  else{p=vec3(a,b,plane);tileUV=vec2(a,b);}
+  float face=mod(tileFace,8.);
+  tileID=floor(tileFace/8.);
+  #ifdef STREET
+    vec2 uv=localUV/(64.*255.);
+    if(face==1. || face==4.)uv.x=1.-uv.x;
+    vec2 origin=vec2(mod(tileID,16.),floor(tileID/16.))*40.;
+    tileUV=(origin+4.+vec2(uv.x,1.-uv.y)*32.)/640.;
+  #else
+    if(face<2.)tileUV=position.zy;
+    else if(face<4.)tileUV=vec2(position.x,-position.z);
+    else tileUV=position.xy;
+  #endif
   shade=face<1.?0.77:face<2.?0.87:face<3.?0.58:face<4.?1.03:face<5.?0.79:0.93;
-  tileID=runData.z;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 }`;
 const fragment = `
 uniform sampler2D atlas, colors, mediumAtlas;
@@ -37,20 +47,90 @@ void main(){
   gl_FragColor=vec4(mix(rgb,average,smoothstep(.12,.9,footprint))*shade,1.);
 }`;
 
-function resize() {
-  renderer.setSize(innerWidth,innerHeight,false);
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
+let preset, pendingFrame, drawFence;
+
+// 慢设备上保留最新机位和门扇位置，上一帧未完成时不积压整城绘制。
+function drawScene() {
+  if(pendingFrame)return;
+  const gl=renderer.getContext();
+  if(gl.isContextLost())return;
+  if(drawFence){
+    if(gl.clientWaitSync(drawFence,0,0)===gl.TIMEOUT_EXPIRED){
+      pendingFrame=requestAnimationFrame(()=>{
+        pendingFrame=null;
+        drawScene();
+      });
+      return;
+    }
+    gl.deleteSync(drawFence);
+  }
   renderer.render(scene,camera);
+  if(gl.fenceSync){
+    drawFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+    gl.flush();
+  }
 }
-function viewpoint(city, site) {
-  const [w,h,d]=city.size;
-  const point=site?site.point:[w/2,h*.25,d/2];
-  controls.target.fromArray(point);
-  const distance=site?47:Math.max(w,d)/Math.min(1,camera.aspect);
-  const direction=site?(site.facing==='north'?[-.32,.39,-1]:[.32,.39,1]):[.64,.96,1.14];
-  camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(...direction),distance);
-  controls.update();
+
+function resize(draw=true) {
+  const {clientWidth:width,clientHeight:height}=canvas;
+  if(!width || !height)return;
+  const scale=renderer.getPixelRatio();
+  if(canvas.width!==Math.floor(width*scale) || canvas.height!==Math.floor(height*scale)){
+    renderer.setSize(width,height,false);
+  }
+  camera.aspect=width/height;
+  camera.updateProjectionMatrix();
+  if(!draw)return;
+  if(preset)viewpoint(preset.city,preset.site);
+  else drawScene();
+}
+
+function wholeCityOffset() {
+  // 从八个角点求透视投影的上下界和左右界，给近处的城墙也留出边距。
+  const bounds=model.userData.bounds;
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  const sideView=(size.z>size.x)===(camera.aspect>1);
+  canvas.classList.toggle('side-view',sideView && camera.aspect>1);
+  const front=(sideView?new THREE.Vector3(1.14,1.38,.55):new THREE.Vector3(.6,1.18,1.14)).normalize();
+  const right=new THREE.Vector3().crossVectors(camera.up,front).normalize();
+  const up=new THREE.Vector3().crossVectors(front,right);
+  const points=[];
+  for(const x of [bounds.min.x,bounds.max.x]){
+    for(const y of [bounds.min.y,bounds.max.y]){
+      for(const z of [bounds.min.z,bounds.max.z])points.push(new THREE.Vector3(x,y,z).sub(center));
+    }
+  }
+  controls.target.copy(center);
+  function fit(axis,slope) {
+    const farEdge=sign=>Math.max(...points.map(p=>p.dot(front)+sign*p.dot(axis)/slope));
+    const lo=farEdge(-1),hi=farEdge(1);
+    controls.target.addScaledVector(axis,(hi-lo)*slope/2);
+    return (lo+hi)/2;
+  }
+  const slope=Math.tan(camera.fov*Math.PI/360)*.91;
+  return front.multiplyScalar(Math.max(fit(right,slope*camera.aspect),fit(up,slope)));
+}
+
+function viewpoint(city,site) {
+  preset={city,site};
+  camera.fov=site?.fov || 40;
+  let offset;
+  if(site){
+    canvas.classList.remove('side-view');
+    controls.target.fromArray(site.point);
+    offset=new THREE.Vector3(...site.offset);
+    // 窄屏扩大视野，保持机位，避免后退进屋檐和山壁。
+    if(camera.aspect<1.15){
+      const slope=Math.tan(camera.fov*Math.PI/360)*1.15/camera.aspect;
+      camera.fov=Math.min(110,Math.atan(slope)*360/Math.PI);
+    }
+  }else offset=wholeCityOffset();
+  controls.maxDistance=Math.max(2800,offset.length()*1.4);
+  camera.far=controls.maxDistance+Math.hypot(...city.size);
+  camera.updateProjectionMatrix();
+  camera.position.copy(controls.target).add(offset);
+  if(!controls.update())drawScene();
 }
 function enableKeyboardMovement() {
   const bindings = new Set(['KeyW','KeyA','KeyS','KeyD']);
@@ -86,6 +166,7 @@ function enableKeyboardMovement() {
   canvas.addEventListener('keydown', event => {
     if (!bindings.has(event.code) || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || !model) return;
     event.preventDefault();
+    preset=null;
     if (held.has(event.code)) return;
     const now = performance.now();
     if (frame === null) {
@@ -105,66 +186,201 @@ function enableKeyboardMovement() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 }
 
-async function get(path) {
-  const response=await fetch(path);
+async function get(path,signal) {
+  const response=await fetch(path,{signal});
   if(!response.ok) throw Error(path+' '+response.status);
   return response;
 }
-async function loadFittings(prefix){
-  const [raw,map]=await Promise.all([
-    get(prefix+'.parts.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
-    new THREE.TextureLoader().loadAsync(prefix+'.parts.png')
-  ]);
-  map.flipY=false;map.minFilter=THREE.NearestFilter;map.magFilter=THREE.NearestFilter;
-  const vertices=new Float32Array(raw),count=vertices.length/6;
-  const colors=new Float32Array(count*3),index=[];
-  for(let i=0;i<count;i++){
-    colors.fill(vertices[i*6+5],i*3,i*3+3);
-    if(i%4===0)index.push(i,i+1,i+2,i,i+2,i+3);
+
+async function unpack(path,signal) {
+  const response=await get(path,signal);
+  const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).arrayBuffer();
+}
+
+// 每批的顶点数不超过 16 位索引范围。同一材质共用索引，避免为每个小面发起实例绘制。
+const quadsPerBatch = 16383;
+const quadIndex = new Uint16Array(quadsPerBatch * 6);
+for (let i = 0; i < quadsPerBatch; i++) {
+  const v = i * 4;
+  quadIndex.set([v, v+1, v+2, v, v+2, v+3], i * 6);
+}
+
+function batchQuads(vertices, material, layout, batchSize = quadsPerBatch) {
+  const group = new THREE.Group();
+  const index = new THREE.BufferAttribute(quadIndex, 1);
+  const stride = Object.values(layout).reduce((sum, size) => sum + size, 0);
+  const step = batchSize * 4 * stride;
+  for (let first = 0; first < vertices.length; first += step) {
+    const data = new THREE.InterleavedBuffer(vertices.subarray(first, first + step), stride);
+    const geometry = new THREE.BufferGeometry();
+    let offset = 0;
+    for (const [name, size] of Object.entries(layout)) {
+      geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(data, size, offset));
+      offset += size;
+    }
+    geometry.setIndex(index);
+    geometry.setDrawRange(0, data.count / 4 * 6);
+    group.add(new THREE.Mesh(geometry, material));
   }
-  const geometry=new THREE.BufferGeometry(),buffer=new THREE.InterleavedBuffer(vertices,6);
-  geometry.setAttribute('position',new THREE.InterleavedBufferAttribute(buffer,3,0));
-  geometry.setAttribute('uv',new THREE.InterleavedBufferAttribute(buffer,2,3));
-  geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
-  geometry.setIndex(index);
-  return new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map,vertexColors:true,alphaTest:.45,side:THREE.DoubleSide}));
+  return group;
 }
-function disposeFittings(mesh){
-  if(mesh){mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose();}
+
+const detailFragment = `
+uniform sampler2D atlas;
+varying vec2 tileUV;
+varying float shade;
+void main(){
+  vec4 color=texture2D(atlas,tileUV);
+  if(color.a<.45)discard;
+  gl_FragColor=vec4(color.rgb*shade,1.);
+}`;
+
+function buildFittings(raw, atlas) {
+  atlas.flipY = false;
+  atlas.minFilter = THREE.NearestFilter;
+  atlas.magFilter = THREE.NearestFilter;
+  atlas.generateMipmaps = false;
+  const material = new THREE.ShaderMaterial({
+    vertexShader: `
+      attribute float light;
+      varying vec2 tileUV;
+      varying float shade;
+      void main(){
+        tileUV=uv;
+        shade=light;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: detailFragment,
+    side: THREE.DoubleSide,
+    uniforms: {atlas: {value: atlas}}
+  });
+  return batchQuads(new Float32Array(raw), material, {position: 3, uv: 2, light: 1});
 }
-async function loadSurface(region,city) {
-  const active=++revision;
-  statusText.textContent='正在载入方块…';
-  const [data,atlas,colors,medium,parts]=await Promise.all([
-    get(region+'.faces.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
-    new THREE.TextureLoader().loadAsync(region+'.png'),
-    new THREE.TextureLoader().loadAsync(region+'-colors.png'),
-    city.tileSize>16?new THREE.TextureLoader().loadAsync(region+'-medium.png'):null,
-    city.parts?loadFittings(region):null
-  ]);
-  if(active!==revision){atlas.dispose();colors.dispose();medium?.dispose();disposeFittings(parts);return;}
+
+function buildStreet(raw, atlas) {
+  atlas.flipY = false;
+  atlas.magFilter = THREE.NearestFilter;
+  const boxes = new Uint16Array(raw);
+  let faces = 0;
+  for (let i = 3; i < boxes.length; i += 14) {
+    for (let mask = boxes[i] >> 10; mask; mask >>= 1) faces += mask & 1;
+  }
+  const vertices = new Uint16Array(faces * 4 * 6);
+  let offset = 0;
+  for (let i = 0; i < boxes.length; i += 14) {
+    const flags = boxes[i + 3];
+    for (let face = 0; face < 6; face++) {
+      if (!(flags & (1024 << face))) continue;
+      const letter = (flags & 512) && face !== 2 && face !== 3;
+      for (const corner of corners[face]) {
+        const highX = corner & 1, highY = (corner >> 1) & 1, highZ = corner >> 2;
+        const x = boxes[i + 4 + 3 * highX];
+        const y = boxes[i + 5 + 3 * highY];
+        const z = boxes[i + 6 + 3 * highZ];
+        vertices[offset++] = boxes[i] * 64 + x;
+        vertices[offset++] = boxes[i + 1] * 64 + y;
+        vertices[offset++] = boxes[i + 2] * 64 + z;
+        vertices[offset++] = (flags & 511) * 8 + face;
+        // 局部格距为 1/64，跨格招牌的字面坐标为 1/255，用同一分母保留两种精度。
+        if (letter) {
+          vertices[offset++] = boxes[i + 10 + (face < 2 ? highZ : highX)] * 64;
+          vertices[offset++] = boxes[i + 12 + highY] * 64;
+        } else {
+          vertices[offset++] = (face < 2 ? z : x) * 255;
+          vertices[offset++] = (face === 2 ? z : face === 3 ? 64 - z : y) * 255;
+        }
+      }
+    }
+  }
+  const material = new THREE.ShaderMaterial({
+    defines: {STREET: 1}, vertexShader: vertex, fragmentShader: detailFragment,
+    uniforms: {atlas: {value: atlas}}
+  });
+  const group = batchQuads(vertices, material, {position: 3, tileFace: 1, localUV: 2}, 4096);
+  group.scale.setScalar(1 / 64);
+  return group;
+}
+
+function buildSurface(data,atlas,colors,medium,city) {
   colors.flipY=false;colors.minFilter=THREE.NearestFilter;colors.magFilter=THREE.NearestFilter;
   if(medium){medium.flipY=false;medium.minFilter=THREE.LinearFilter;medium.magFilter=THREE.LinearFilter;medium.generateMipmaps=false;}
   atlas.flipY=false;
   atlas.minFilter=THREE.LinearFilter;
   atlas.magFilter=THREE.NearestFilter;
   atlas.generateMipmaps=false;
-  const rows=new Uint16Array(data);
-  const buffer=new THREE.InstancedInterleavedBuffer(rows,6,1);
-  const geometry=new THREE.InstancedBufferGeometry();
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,1,0,0,1,1,0,0,1,0],3));
-  geometry.setIndex([0,1,2,0,2,3]);
-  geometry.setAttribute('rowData',new THREE.InterleavedBufferAttribute(buffer,3,0));
-  geometry.setAttribute('runData',new THREE.InterleavedBufferAttribute(buffer,3,3));
-  geometry.instanceCount=rows.length/6;
-  const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,extensions:{derivatives:true},
-    uniforms:{atlas:{value:atlas},mediumAtlas:{value:medium||atlas},tilePixels:{value:city.tileSize||16},colors:{value:colors},cols:{value:city.cols}}});
-  if(model){disposeFittings(model.children[0]);const maps=model.material.uniforms;if(maps.mediumAtlas.value!==maps.atlas.value)maps.mediumAtlas.value.dispose();scene.remove(model);model.geometry.dispose();model.material.uniforms.atlas.value.dispose();model.material.uniforms.colors.value.dispose();model.material.dispose();}
-  model=new THREE.Mesh(geometry,material);
-  if(parts)model.add(parts);
-  model.frustumCulled=false;scene.add(model);
+  const rows = new Uint16Array(data);
+  const vertices = new Uint16Array(rows.length / 6 * 4 * 4);
+  let offset = 0;
+  for (let i = 0; i < rows.length; i += 6) {
+    const face = rows[i], plane = rows[i+1], row = rows[i+2], start = rows[i+3], len = rows[i+4];
+    // visible_runs 在同一平面沿第二轴合并。这里展开四个角，贴图仍按每格重复。
+    for (const corner of corners[face]) {
+      const highX = corner & 1, highY = (corner >> 1) & 1, highZ = corner >> 2;
+      vertices[offset++] = face < 2 ? plane : row + highX;
+      if (face < 2) vertices[offset++] = row + highY;
+      else if (face < 4) vertices[offset++] = plane;
+      else vertices[offset++] = start + len * highY;
+      vertices[offset++] = face < 4 ? start + len * highZ : plane;
+      vertices[offset++] = rows[i+5] * 8 + face;
+    }
+  }
+  const material = new THREE.ShaderMaterial({
+    vertexShader: vertex, fragmentShader: fragment, extensions: {derivatives: true},
+    uniforms: {
+      atlas: {value: atlas}, mediumAtlas: {value: medium || atlas}, tilePixels: {value: city.tileSize || 16},
+      colors: {value: colors}, cols: {value: city.cols}
+    }
+  });
+  return batchQuads(vertices, material, {position: 3, tileFace: 1});
+}
+
+async function loadSurface(prefix,city) {
+  surfaceRequest?.abort();
+  surfaceRequest=new AbortController();
+  const {signal}=surfaceRequest;
+  statusText.textContent=city.name?'正在载入'+city.name+'…':'正在载入方块…';
+  const image=suffix=>new THREE.TextureLoader().loadAsync(prefix+suffix);
+  const files=await Promise.allSettled([
+    unpack(prefix+'.faces.gz',signal),image('.png'),image('-colors.png'),
+    city.tileSize>16?image('-medium.png'):null,
+    city.parts?unpack(prefix+'.parts.gz',signal):null,city.parts?image('.parts.png'):null,
+    city.street?unpack(prefix+'.street.gz',signal):null,city.street?image('.street.png'):null
+  ]);
+  const values=files.map(file=>file.value);
+  const textures=values.filter(value=>value?.isTexture);
+  const error=files.find(file=>file.status==='rejected');
+  if(signal.aborted || error){
+    for(const texture of textures)texture.dispose();
+    if(signal.aborted)return false;
+    throw error.reason;
+  }
+  const [data,atlas,colors,medium,parts,partMap,street,streetMap]=values;
+  if(street && street.byteLength!==city.street.boxes*28){
+    for(const texture of textures)texture.dispose();
+    throw new Error('街坊模型与城镇数据不符');
+  }
+  const next=buildSurface(data,atlas,colors,medium,city);
+  next.userData.textures=textures;
+  if(parts)next.add(buildFittings(parts,partMap));
+  if(street)next.add(buildStreet(street,streetMap));
+  next.userData.bounds=new THREE.Box3().setFromObject(next);
+  if(model){
+    scene.remove(model);
+    const materials=new Set();
+    model.traverse(part=>{
+      if(!part.isMesh)return;
+      part.geometry.dispose();
+      materials.add(part.material);
+    });
+    for(const material of materials)material.dispose();
+    for(const texture of model.userData.textures)texture.dispose();
+  }
+  model=next;
+  scene.add(model);
   return true;
 }
+
 async function loadCity() {
   const region=select.value, city=manifest.cities[region];
   location.hash=region;
@@ -179,7 +395,7 @@ async function loadCity() {
     button.onclick=()=>{for(const b of nav.children)b.setAttribute('aria-pressed',String(b===button));viewpoint(city,site);};
     nav.append(button);
   });
-  viewpoint(city,null);renderer.render(scene,camera);statusText.textContent='';
+  viewpoint(city,null);statusText.textContent='';
 }
 function failed(e){statusText.textContent='预览加载失败：'+e.message;}
 function initializeViewer() {
@@ -188,7 +404,9 @@ function initializeViewer() {
   scene.background=new THREE.Color(0xcbd8d4);
   controls=new THREE.OrbitControls(camera,canvas);
   controls.maxPolarAngle=Math.PI*.49;controls.minDistance=2;controls.maxDistance=2800;
-  controls.addEventListener('change',()=>renderer.render(scene,camera));
+  controls.addEventListener('start',()=>{preset=null;});
+  controls.addEventListener('change',drawScene);
+  canvas.addEventListener('webglcontextrestored',()=>{drawFence=null;drawScene();});
   enableKeyboardMovement();
   addEventListener('resize',resize);resize();
 }

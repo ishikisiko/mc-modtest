@@ -38,7 +38,7 @@ async function display(reset){
   document.getElementById('shut').textContent='关门';
   document.getElementById('shut').disabled=false;
   if(reset)aim('front');
-  renderer.render(scene,camera);
+  drawScene();
   document.title=gates[key].name+' · 城门改稿';
   statusText.textContent='';
 }

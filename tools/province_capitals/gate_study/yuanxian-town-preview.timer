@@ -1,5 +1,5 @@
 [Unit]
-Description=检查两座州城的生成输入
+Description=检查工作台城镇预览的生成输入
 
 [Timer]
 OnStartupSec=20s

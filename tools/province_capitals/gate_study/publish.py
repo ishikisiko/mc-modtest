@@ -40,15 +40,12 @@ def identify(commit, inputs):
     return digest.hexdigest()
 
 
-def publish(inputs, public):
-    commit = subprocess.check_output(['git', 'rev-parse', 'refs/heads/main'], text=True).strip()
+def prepare(commit, inputs, public):
+    """从固定提交生成可单独验看的版本，尚不切换工作台入口。"""
     key = identify(commit, inputs)
     releases = public / 'town-builds'
     releases.mkdir(exist_ok=True)
     target = releases / key
-    current = public / 'towns'
-    if current.resolve() == target and (target / 'release.json').is_file():
-        return
     if not target.exists():
         with TemporaryDirectory() as source_dir, TemporaryDirectory(dir=releases) as staging:
             source = Path(source_dir)
@@ -62,15 +59,31 @@ def publish(inputs, public):
                 path = site / page
                 html = path.read_text().replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="/previews/town-builds/{key}/">', 1)
                 path.write_text(html)
-            (site / 'release.json').write_text(json.dumps(dict(commit=commit, inputs=key)))
+            meta = json.loads((site / 'study.json').read_text())
+            cities = json.loads((site / 'cities.json').read_text())
+            release = dict(commit=commit, inputs=key, jar=meta['jar'], sha256=meta['sha256'], regions=list(cities))
+            (site / 'release.json').write_text(json.dumps(release))
             if identify(commit, inputs) != key:
                 raise RuntimeError("生成期间输入发生变动，下次重新生成")
             site.rename(target)
+    if json.loads((target / 'release.json').read_text())['inputs'] != key:
+        raise RuntimeError('预览版本与输入摘要不符')
+    return target
+
+
+def publish(inputs, public):
+    commit = subprocess.check_output(['git', 'rev-parse', 'refs/heads/main'], text=True).strip()
+    target = prepare(commit, inputs, public)
+    current = public / 'towns'
+    if current.resolve() == target:
+        return
+    if identify('refs/heads/main', inputs) != target.name:
+        raise RuntimeError('发布前生成输入已改变，下次重新生成')
     with TemporaryDirectory(dir=public) as tmp:
         link = Path(tmp) / 'current'
         link.symlink_to(target.relative_to(public))
         os.replace(link, current)
-    print('已发布城镇预览', commit, key, flush=True)
+    print('已发布城镇预览', commit, target.name, flush=True)
 
 
 def main():

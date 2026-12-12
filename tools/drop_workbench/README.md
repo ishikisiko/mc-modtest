@@ -4,7 +4,7 @@
 
 工作台选择当前 Minecraft 1.21.1 与源仙资源中的物品，编辑后自动写回正式源码仓库的 `src/main/resources/data/yuanxian/drops/monster_drops.json`。下一次编译将这份表打入模组；正在运行的游戏继续使用已加载的规则，游戏中的外置覆盖及热重载见[怪物掉落说明](../../docs/features/monster-drops.md)。
 
-[城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)是独立标签页，当前可在东荒与灵岳的正式生成结果之间切换。后续接入顺序见[城镇改造进度](../../docs/design/provincial-renovation/2026-12-08/README.md)。
+[城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)展示东荒、灵岳、北原、东海、西漠、南疆和魔域的正式州城。选择地标、街市或城主府后，切换城镇可以继续看同类地点。陆门可试开合，水门保留通航视角。东荒和灵岳还能对照城门改稿。复制工作台网址或打开整城大图会保留城镇、地点和版本，例如[东海的镇海巨盘](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=donghai&site=landmark)。[生成与发布方式](../province_capitals/gate_study/README.md) · [城镇改造进度](../../docs/design/provincial-renovation/2026-12-08/README.md)
 
 ## 页面功能
 

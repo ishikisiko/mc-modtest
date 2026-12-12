@@ -211,6 +211,46 @@
         }
     }
 
+    const townFrame = get('town-frame');
+    const townSource = get('town-source');
+    const townGate = get('town-gate');
+    const townPage = townSource.href;
+
+    function reflectTown(target) {
+        townSource.href = target.href;
+        if (workbenchSection() !== 'towns' || !target.hash) return;
+        const params = new URLSearchParams({region: target.hash.slice(1)});
+        for (const key of ['site', 'version']) {
+            if (target.searchParams.has(key)) params.set(key, target.searchParams.get(key));
+        }
+        history.replaceState(null, '', '#towns?' + params);
+    }
+
+    function openTown() {
+        const params = new URLSearchParams(location.hash.slice('#towns?'.length));
+        if (!params.size && townFrame.hasAttribute('src')) {
+            reflectTown(new URL(townSource.href));
+            return;
+        }
+        const target = new URL(townPage);
+        target.hash = params.get('region') || '';
+        for (const key of ['site', 'version']) {
+            if (params.get(key)) target.searchParams.set(key, params.get(key));
+        }
+        if (!townFrame.hasAttribute('src')) townFrame.src = target.href;
+        else if (townSource.href !== target.href) townFrame.contentWindow.location.replace(target.href);
+        townSource.href = target.href;
+    }
+
+    // 只接收同域整城画面完成选景的通知。分享工作台链接或打开大图时仍然看同一处。
+    window.addEventListener('message', event => {
+        if (event.origin !== location.origin || event.source !== townFrame.contentWindow ||
+                event.data?.type !== 'yuanxian:town-view') return;
+        townGate.hidden = !event.data.gate;
+        townGate.hash = event.data.gate || '';
+        reflectTown(new URL(townFrame.contentWindow.location.href));
+    });
+
     function updateView() {
         const section = workbenchSection();
         view.hidden = section !== 'techniques';
@@ -221,8 +261,7 @@
             if (link.hash === '#' + section) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         }
-        const frame = get('town-frame');
-        if (section === 'towns' && !frame.hasAttribute('src')) frame.src = get('town-source').href;
+        if (section === 'towns') openTown();
         if (section === 'techniques') {
             if (catalogue) selectRoute();
             else loadCatalogue();

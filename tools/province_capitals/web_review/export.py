@@ -20,7 +20,10 @@ from buildgen.nbtread import read_gzipped_nbt
 from gen_town_maps import ink
 from province_capitals.game.compile import canonical, identity
 from runtime_resources.read import DirectoryResources
-from province_capitals.web_review.landmark import PREFIX, add_landmark
+from province_capitals.renovation.landmarks import DISPLAY, SURFACE
+from province_capitals.web_review.landmark import add_landmark
+from province_capitals.web_review.sights import sights
+from province_capitals.web_review.street import export_street
 
 
 def digest(data):
@@ -110,15 +113,18 @@ def save_atlas(atlas, out, name, cols, tile_size):
 def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, vary_tiles=None, fittings=None):
     path = 'data/' + binding['resource'].replace(':','/',1)
     city = json.loads(res.read(path))
-    if digest(canonical(identity(city))) != binding['manifest_sha256']:
+    if (city['region_id'] != binding['region_id'] or city['city_id'] != binding['city_id']
+            or digest(canonical(identity(city))) != binding['manifest_sha256']):
         raise ValueError(path)
+    region = city['region_id']
+    street_block = 'yuanxian:capital_street_' + region
     w,h,d = city['size']
     ground = city['terrain']
     heights = np.frombuffer(gzip.decompress(checked(res,'data/'+ground['resource'].replace(':','/',1),ground['sha256'])), '<i2').reshape(d,w).T
     codes = {}
     def code(name):
         if name in ('minecraft:air','minecraft:cave_air','minecraft:void_air','minecraft:structure_void',
-                     'minecraft:light','yuanxian:city_gate_passage',PREFIX+'surface',PREFIX+'display'):
+                     'minecraft:light','yuanxian:city_gate_passage',SURFACE,DISPLAY,street_block):
             return 0
         return codes.setdefault(name, len(codes)+1)
     volume = np.zeros((w,h,d), dtype=np.uint16)
@@ -126,20 +132,44 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
         depth = heights-y
         volume[:,y,:] = np.select([depth==0,(depth>0)&(depth<=ground['subsurface_depth']),depth>0],
                                   [code(ground[k]) for k in ('top_block','subsurface_block','fill_block')])
-    has_landmark=False
+    files = {ground['resource']: ground['sha256']}
+    landmark_cells = {}
+    street_cells = {}
     for row in city['tiles']:
-        tile = 'data/'+row['template'].replace(':','/structure/',1)+'.nbt'
+        resource = row['template'].replace(':', ':structure/', 1) + '.nbt'
+        tile = 'data/' + resource.replace(':', '/', 1)
         _, nbt = read_gzipped_nbt(io.BytesIO(checked(res,tile,row['sha256'])))
-        has_landmark |= any(b['Name']==PREFIX+'surface' for b in nbt['palette'])
+        files[resource] = row['sha256']
         palette = [code(b['Name']) for b in nbt['palette']]
+        detailed = fittings.detailed_states(nbt['palette']) if fittings else {}
+        special = {i: state for i, state in enumerate(nbt['palette'])
+                   if state['Name'] in (street_block, SURFACE, DISPLAY)}
         for b in nbt['blocks']:
-            x,y,z = b['pos']
-            volume[row['x']+x,y,row['z']+z] = palette[b['state']]
-    region = city['region_id']
+            dx, y, dz = b['pos']
+            x, z = row['x'] + dx, row['z'] + dz
+            index = b['state']
+            volume[x, y, z] = palette[index]
+            if index in detailed:
+                fittings.cells[x, y, z] = detailed[index]
+            if index not in special:
+                continue
+            state = special[index]
+            if state['Name'] == street_block:
+                page = int(state['Properties']['page'])
+                address = page * 256 + (z & 15) * 16 + (x & 15)
+                if address in street_cells:
+                    raise ValueError(f'{region} 街坊地址重复：{address}')
+                street_cells[address] = (x, y, z)
+            else:
+                landmark_cells[x, y, z] = state
+    bundle = digest(canonical({'manifest_sha256': binding['manifest_sha256'], 'files': files}))
+    if bundle != binding['bundle_sha256']:
+        raise ValueError(f'{region} 城镇资源与冻结清单不符')
     parts = fittings.export(volume,(0,0,0),out,region) if fittings else False
-    if has_landmark:
-        add_landmark(res,city,out,region,parts)
-        parts=True
+    if landmark_cells or city.get('blueprint', {}).get('landmark'):
+        add_landmark(res, city, out, region, parts, landmark_cells)
+        parts = True
+    street = export_street(res, city, street_cells, out)
     extra = vary_tiles(volume,codes) if vary_tiles else {}
     with gzip.GzipFile(str(out/f'{region}.faces.gz'),'wb',mtime=0) as buf:
         for batch in visible_runs(volume):
@@ -152,15 +182,9 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
     for i,tile in extra.items():
         atlas.paste(tile,(i%cols*tile_size,i//cols*tile_size))
     save_atlas(atlas,out,region,cols,tile_size)
-    sights = [{'name': '南门' if g['facing']=='south' else '北门','point':g['door'],'facing':g['facing']} for g in city.get('city_gates',[])]
-    if has_landmark:
-        landmark=city['blueprint']['landmark']
-        x,y,z=landmark['origin']
-        sights.append({'key':'landmark','name':landmark['name'],'point':[x,y+21,z],'offset':[19,9,71]})
-    if city.get('market'):
-        sights.append({'name':'街市','point':city['market'][0]['position']})
-    return dict(name=city['display_name'],size=[w,h,d],cols=cols,sights=sights,
-                tiles=len(city['tiles']),bundle=binding['bundle_sha256'],**({'tileSize':tile_size} if tile_size>16 else {}),**({'parts':True} if parts else {}))
+    return dict(name=city['display_name'], size=city['size'], cols=cols, sights=sights(city),
+                gates=city.get('city_gates', []), landmarkCells=len(landmark_cells), street=street,
+                tiles=len(city['tiles']), bundle=bundle, tileSize=tile_size, parts=parts)
 
 
 def main():

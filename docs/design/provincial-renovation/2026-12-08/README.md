@@ -12,6 +12,8 @@
 
 **0.199.0** 已将中州以外七座州城接入新世界生成。东荒、灵岳和北原沿用各自已交付的城体。中州保留原有布局。七城的总图、剖面和分区依据保存在[城镇改造研究包](town-studies.zip)，[四城体素预览](https://assets.ishiki333hhh.win/previews/four-capitals-20261212/index.html#donghai/market)保留东海、西漠、南疆和魔域的设计机位。
 
+[工作台城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)已接入 **0.200.0** 发行包中的七座改造州城，中州暂不加入工作台。选择地标、街市或城主府后，切到另一座城可以继续看同类地点。九处陆门可以试开合，三处水门可以查看船道。东荒和灵岳另有城门改稿，可在同一机位对照。[东海镇海巨盘](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=donghai&site=landmark) · [南疆灯市](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=nanjiang&site=market)
+
 | 州城 | 地形怎样决定城形和街市 | 当前进度 |
 |---|---|---|
 | 东荒 | 两道赤崖夹住溪谷，南驿宽处留给客栈、马厩与折街；往北经过溪桥、古剑坪和北坊，东侧粮道连仓院和府台。 | 已生成整城、闭合城墙和南北绞盘门。府门前阶与粮道共用水平路口。门楼改稿仍在工作台。 |

@@ -1,5 +1,5 @@
 [Unit]
-Description=发布东荒和灵岳整城预览
+Description=发布七座州城的整城预览和三处城门改稿
 
 [Service]
 Type=oneshot

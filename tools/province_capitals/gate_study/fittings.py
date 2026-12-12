@@ -81,9 +81,26 @@ class Fittings:
         self.cells=cells
         self.models={state:self.bake(state) for state in sorted(set(cells.values()))}
 
+    def detailed_states(self, palette):
+        """从正式切片读取铺面、灯串、门窗和台阶的实际模型与朝向。"""
+        result = {}
+        for index, entry in enumerate(palette):
+            name = entry['Name']
+            vanilla = name.startswith('minecraft:') and (
+                name.endswith(('_slab', '_stairs', '_door', '_trapdoor', '_fence', '_pane'))
+                or name in ('minecraft:chain', 'minecraft:iron_bars', 'minecraft:lantern',
+                            'minecraft:ladder', 'minecraft:lightning_rod'))
+            road = name.startswith('yuanxian:road_') and name.endswith(('_slab', '_stairs'))
+            if vanilla or road or name.startswith('yuanxian:market_'):
+                state = state_string(entry)
+                if state not in self.models:
+                    self.models[state] = self.bake(state)
+                result[index] = state
+        return result
+
     def bake(self,state):
-        name,props=state[:-1].split('[')
-        props=dict(kv.split('=') for kv in props.split(','))
+        name,_,properties=state.partition('[')
+        props=dict(kv.split('=') for kv in properties.rstrip(']').split(',') if kv)
         ns,block=name.split(':')
         data=json.loads(self.assets.read(f'assets/{ns}/blockstates/{block}.json'))
         if 'variants' in data:
@@ -124,16 +141,24 @@ class Fittings:
         for i,(ref,tile) in enumerate(sorted(textures.items())):
             offsets[ref]=np.array((i%cols,i//cols))
             atlas.paste(tile.resize((16,16),Image.Resampling.NEAREST),(i%cols*16,i//cols*16))
+        # 同一状态的几何和 UV 只转换一次，再按城内坐标平移。
+        local = {}
         faces=[]
         for pos,state in self.cells.items():
             x,y,z=(a-b for a,b in zip(pos,origin))
             if not (0<=x<volume.shape[0] and 0<=y<volume.shape[1] and 0<=z<volume.shape[2]):continue
             volume[x,y,z]=0
-            for vertices,uv,shade,tex in self.models[state]:
-                coords=(offsets[tex]+np.clip(uv,.002,.998))/cols
-                faces.append(np.column_stack((vertices+(x,y,z),coords,np.full(4,shade))))
+            if state not in local:
+                quads=[]
+                for vertices,uv,shade,tex in self.models[state]:
+                    coords=(offsets[tex]+np.clip(uv,.002,.998))/cols
+                    quads.append(np.column_stack((vertices,coords,np.full(4,shade))))
+                local[state]=np.asarray(quads,dtype='<f4')
+            placed=local[state].copy()
+            placed[:,:,:3]+=(x,y,z)
+            faces.append(placed)
         if not faces:return False
         atlas.save(out/(slug+'.parts.png'))
-        raw=np.asarray(faces,dtype='<f4').tobytes()
-        (out/(slug+'.parts.gz')).write_bytes(gzip.compress(raw,mtime=0))
+        raw=np.concatenate(faces).tobytes()
+        (out/(slug+'.parts.gz')).write_bytes(gzip.compress(raw,compresslevel=6,mtime=0))
         return True

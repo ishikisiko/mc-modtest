@@ -1,9 +1,11 @@
 # 从发行包预览州城
 
-在仓库根目录运行以下命令。最后两个参数选择州域，输出目录可放到现有静态资源服务。
+在仓库根目录运行以下命令，输出目录后列出需要查看的州域。工作台使用同一导出器，发布方式见[七座州城预览与城门改稿](../gate_study/README.md)。
 
 ```bash
-python3 tools/province_capitals/web_review/export.py yuanxian-0.196.0.jar minecraft_1.21.1_client.jar /tmp/capital-review donghuang lingyue
+python3 tools/province_capitals/web_review/export.py yuanxian-0.200.0.jar minecraft_1.21.1_client.jar /tmp/capital-review donghuang lingyue beiyuan donghai ximo nanjiang moyu
 ```
 
-导出器按 V11 冻结清单核对城镇、地形和每个 NBT 切片的摘要，重建游戏基础地层，再逐格覆盖切片。浏览器绘制外露的体素表面，每种方块选取一种贴图，无法解析时用地图配色。台阶、栏杆等按占格显示。活动门扇、实体、粒子与城界外的种子地形需要游戏运行时渲染。重新生成城镇后，用新 JAR 重跑即可。
+导出器按 V11 冻结清单核对城镇、地形、每个 NBT 切片和整城资源摘要，重建基础地层后逐格覆盖切片。地标按核心和构件页号核对占格，绘制完整成形后的雕面。东海、西漠、南疆和魔域的街坊按页号和区块内位置查找模型，保留柜台、陈列和跨格招牌的纹理。
+
+普通方块每种选取一种贴图，无法解析时用地图配色，台阶、栏杆等按占格显示。独立导出页只含静态城体。工作台另提供陆门开合演示；实体、粒子和城界外的种子地形需进游戏查看。

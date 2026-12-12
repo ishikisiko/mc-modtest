@@ -1,11 +1,77 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>州城生成预览</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>州城生成预览</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:#f8f5eb;background:#cad6d0}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}header,footer{position:fixed;left:18px;background:#233632f2;border:1px solid #58736a;border-radius:8px;padding:12px 16px;max-width:calc(100% - 36px)}header{top:16px}footer{bottom:16px;font-size:.8rem;color:#e5ebe5}h1{font-family:serif;font-size:1.35rem;margin:4px 0 10px}select,button{background:#354c45;color:inherit;border:1px solid #758a7c;padding:6px 9px;border-radius:4px;font:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#d9c69c;color:#23352e}nav{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}small{display:block;margin-top:8px;color:#d3ded7}#status{position:fixed;right:18px;bottom:18px;background:#253c34;padding:7px 12px}details{font-size:.8rem;margin-top:6px;max-width:230px}summary{cursor:pointer}#status:empty{display:none}
+  * { box-sizing:border-box }
+  body { margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#cad6d0;color:#f3f5ee;font:15px/1.4 system-ui,sans-serif }
+  header,.editions,nav { display:flex;align-items:center;gap:6px;flex-wrap:wrap }
+  header { padding:10px 14px;gap:9px 14px;background:#233632;border-bottom:1px solid #476357 }
+  select,button { font:inherit;border:1px solid #6c877b;border-radius:5px;color:inherit;background:#314b43;cursor:pointer;padding:6px 10px }
+  select { font-weight:550;max-width:100% }
+  select:focus-visible,button:focus-visible { outline:2px solid #f6d993;outline-offset:2px }
+  button { border:1px solid transparent;background:transparent }
+  button:hover,select:hover { background:#3a574d }
+  button[aria-pressed=true] { background:#e4d2a8;color:#203630 }
+  button:disabled { opacity:.55;cursor:wait }
+  #shut,#retry { border-color:#90b5a4 }
+  #info { margin-left:auto;font-size:13px;color:#c7d9d2;white-space:nowrap;font-variant-numeric:tabular-nums }
+  main { position:relative;flex:1;min-height:0 }
+  canvas { width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px }
+  footer,.message { position:absolute;bottom:12px;background:#1b322ee8;border-radius:6px;padding:8px 12px }
+  footer { left:12px;font-size:13px;pointer-events:none }
+  canvas.side-view + footer { left:auto;right:12px }
+  main:has(#status:not(:empty)) footer { display:none }
+  .message { right:12px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);overflow-wrap:anywhere }
+  .message:has(#status:empty) { display:none }
+  .touch { display:none }
+  @media(pointer:coarse) {
+    .touch { display:inline }
+    .mouse { display:none }
+  }
+  @media(max-width:1020px) {
+    header { padding:8px 10px;gap:7px 10px }
+    nav { order:3;width:100%;gap:3px }
+    #info { margin-left:auto }
+    button,select { padding:5px 8px;font-size:14px }
+  }
+  @media(max-width:620px) {
+    .editions { gap:4px }
+    header { gap:6px }
+    #info { display:none }
+    footer { bottom:8px;left:8px;padding:5px 8px;font-size:12px }
+    .message { bottom:44px }
+    button,select { padding:5px 6px;font-size:13px }
+  }
 </style>
-<canvas data-study tabindex="0" aria-describedby="movement-help" aria-label="东荒与灵岳整城三维预览"></canvas><header>
-<select aria-label="选择城镇"></select>
-<select id="version" aria-label="选择城门版本"><option value="study">城门改稿</option><option value="current">发行包对照</option></select>
-<nav aria-label="选择视角"></nav><button id="shut" hidden>关门</button>
-<small id="info"></small></header>
-<footer id="movement-help">拖动旋转，滚轮缩放。点击画面后可用 WASD 移动。</footer><span id="status" role="status">正在读取整城数据…</span>
-<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="viewer.js"></script><script src="doors.js"></script><script src="whole.js"></script></html>
+</head>
+<body>
+<header>
+  <div class="editions">
+    <select id="region" aria-label="选择城镇"></select>
+    <select id="version" aria-label="选择城门版本" hidden>
+      <option value="current">游戏现版</option>
+      <option value="study">城门改稿</option>
+    </select>
+  </div>
+  <nav aria-label="选择视角"></nav>
+  <button id="shut" hidden>关门</button>
+  <span id="info"></span>
+</header>
+<main>
+  <canvas data-study tabindex="0" aria-label="州城三维预览" aria-describedby="movement-help"></canvas>
+  <footer id="movement-help">
+    <span class="mouse">拖动旋转，滚轮缩放。点击画面后可用 WASD 移动。</span>
+    <span class="touch">单指旋转，双指缩放或平移。</span>
+  </footer>
+  <div class="message"><span id="status" role="status">正在读取城镇列表…</span><button id="retry" hidden>重试</button></div>
+</main>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="viewer.js"></script>
+<script src="doors.js"></script>
+<script src="whole.js"></script>
+</body>
+</html>

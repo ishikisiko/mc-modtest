@@ -51,7 +51,7 @@ function createDoor(shot,study){
   function tick(now,prev){
     travel=Math.min(1,Math.max(0,travel+(closed?1:-1)*(now-prev)/2100));
     position();
-    renderer.render(scene,camera);
+    drawScene();
     animation=travel===(closed?1:0)?null:requestAnimationFrame(t=>tick(t,now));
   }
   return {

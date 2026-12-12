@@ -1,4 +1,4 @@
-"""把外门改稿试放到两座正式州城。输出只供网页评审。"""
+"""导出发行包的七座改造州城，另为东荒、灵岳生成城门改稿对照。"""
 import argparse
 import gzip
 import hashlib
@@ -22,7 +22,7 @@ sys.path[:0]=[str(TOOLS.parent),str(TOOLS)]
 from buildgen.nbtread import read_gzipped_nbt
 from province_capitals.renovation import runtime, defences
 from province_capitals.renovation.frontage import STAIRS
-from province_capitals.renovation.landmarks import emit as emit_landmarks
+from province_capitals.renovation.landmarks import REGIONS, emit as emit_landmarks
 from province_capitals.web_review.export import visible_runs, texture, checked, export_city, save_atlas
 from province_capitals.game.compile_v10 import inspect_city
 from runtime_resources.read import DirectoryResources
@@ -107,10 +107,11 @@ def main():
     args=p.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     old=json.loads((defences.DESIGN/'gates/gates.json').read_text())
     gates={g['id']:g for g in old}
-    # 评审稿只为东荒两关和灵岳南关提供了替换门楼，施工目录还包含其他州城。
+    # 工作台只列入七城改造目录。地标的游戏注册顺序用于排序，不扩大预览范围。
     cities_config=json.loads(runtime.SOURCE.read_text())
-    cfg={region:cities_config[region] for region in ('donghuang','lingyue')}
-    models=[redesign(gates[row[0]]) for region in cfg.values() for row in region['gates']]
+    regions=[region for region in REGIONS if region in cities_config]
+    studies={region:cities_config[region] for region in ('donghuang','lingyue')}
+    models=[redesign(gates[row[0]]) for region in studies.values() for row in region['gates']]
     meta={'jar':args.jar.name,'sha256':hashlib.sha256(args.jar.read_bytes()).hexdigest(),'gates':{}}
     cities={}
     for version in ('study','current'):(args.out/version).mkdir(exist_ok=True)
@@ -128,8 +129,21 @@ def main():
         frozen=json.loads(release.read('data/yuanxian/worldplan/frozen_v11.json'))['capitals']
         bindings={entry['region_id']:entry for entry in frozen['bundles']}
         designs={m['id']:m for m in models}
-        for region in cfg:
-            cells=placements(cfg[region],designs)
+        if set(cities_config) != set(regions) or not set(regions) <= bindings.keys():
+            raise ValueError('改造目录中的州城缺少地标或正式切片')
+        for region in regions:
+            current_shapes=Fittings(van,{},release)
+            current=export_city(release,van,bindings[region],args.out/'current',fittings=current_shapes)
+            if not current['landmarkCells']:
+                raise ValueError(f'{region} 缺少完整地标，请检查发行包')
+            cities[region]={'current':current}
+            print(region, '正式切片', current['tiles'], '地标占格', current['landmarkCells'], flush=True)
+            if region not in studies:
+                continue
+            path='data/'+bindings[region]['resource'].replace(':','/',1)
+            before=json.loads(release.read(path))
+            cfg=studies[region]
+            cells=placements(cfg,designs)
             stair_cells={}
             def draw_candidate(world,*args):
                 defences.draw(world,*args)
@@ -138,29 +152,24 @@ def main():
                                     if state==STAIRS})
             with patch.object(defences,'DESIGN',tmp), patch.object(runtime,'draw',draw_candidate):
                 runtime.export(args.donors,region,tmp/'candidate')
-            path=f'data/yuanxian/capitals/v4/capital_{region}/city.json'
-            before=json.loads(release.read(path));after=json.loads(candidate.read(path))
-            binding=bindings[region]
+            after=json.loads(candidate.read(path))
             definition=dict(city_id=after['city_id'],region_id=region,resource_version='v4')
             new_binding,_=inspect_city(tmp/'candidate',definition,frozen['life_places_limit'],accepted_versions={'v4'})
             shapes=Fittings(van,read_fittings(candidate,after,cells,stair_cells),materials['study'])
-            cities[region]={}
-            for label,source,ref in [('current',release,binding),('study',candidate,new_binding)]:
-                stats=export_city(source,van,ref,args.out/label,materials=materials[label],tile_size=resolution[label],
-                                  vary_tiles=(lambda vol,codes:vary_masonry(vol,codes,variants[label],(0,0,0))),
-                                  fittings=shapes if label=='study' else None)
-                city=before if label=='current' else after
-                stats['gates']=city['city_gates']
-                if approach:=cfg[region].get('manor_frontage'):
+            cities[region]['study']=export_city(
+                candidate,van,new_binding,args.out/'study',materials=materials['study'],tile_size=TILE_SIZE,
+                vary_tiles=lambda vol,codes: vary_masonry(vol,codes,study_variants,(0,0,0)),fittings=shapes)
+            if approach:=cfg.get('manor_frontage'):
+                for label,city in [('current',before),('study',after)]:
                     road=next(r for r in city['roads'] if r['id']==approach['road'])
                     x,y,z=road['points'][len(road['points'])//2]
-                    stats['sights'].append(dict(key='manor-steps',name=road['id'],point=[x,y+3,z],offset=[5,5,33]))
-                cities[region][label]=stats
-            for record in cfg[region]['gates']:
+                    cities[region][label]['sights'].append(
+                        dict(key='manor-steps',name=road['id'],point=[x,y+3,z],offset=[5,5,33]))
+            for record in cfg['gates']:
                 gid=record[0];row={'name':gates[gid]['name']}
                 for label,source,city in [('current',release,before),('study',candidate,after)]:
                     if not any(g['id']==gid for g in city['city_gates']):continue
-                    row[label]=crop(city,source,materials[label],van,record,gid+'-'+label,args.out,resolution[label],variants[label],shapes if label=='study' else None)
+                    row[label]=crop(city,source,materials[label],van,record,gid+'-'+label,args.out,resolution[label],variants[label],shapes if label=='study' else current_shapes)
                 meta['gates'][gid]=row
     (args.out/'cities.json').write_text(json.dumps(cities,ensure_ascii=False))
     (args.out/'study.json').write_text(json.dumps(meta,ensure_ascii=False))
