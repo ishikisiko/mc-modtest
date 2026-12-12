@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.200.0
+
+- 八座州城地标改用一体化雕面。服务器按分块识别整座结构，缺件时暂停交互，补齐后重新成形。东荒镇谷古剑仍可通过两侧拓纹石转移功法熟练度。
+- 灵岳可用两张同境界、同品阶的残卷换取引样同名残卷。北原能合煨两道不同的灵膳，南疆能把三颗同种同品质的丹药温润成一颗高一品的丹药。暖炉和祭龛按玩家分别寄存成品。
+- 西漠可用玻璃瓶接取天露，让一株灵植生长一阶段。东海满潮时可用玻璃瓶和灵石接取定潮灵水，饮用后恢复灵力，不占用回灵丹的冷却。
+- 魔域可单独洗去炼灵专长或辅助火；中州可在五行灵根之间或剑术、枪术、拳掌之间转移培养获得的点数。
+
 ## 0.199.0
 
 - 东海、西漠、南疆、魔域按整城体素稿重建。盐市和渔港、泉边驼队、两岸雨廊和跨谷炉街随新区块生成；城主府、千机阁、天衡殿、宅田和传送亭随街道重新落位。

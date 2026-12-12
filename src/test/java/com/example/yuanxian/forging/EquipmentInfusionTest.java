@@ -163,6 +163,45 @@ class EquipmentInfusionTest {
         assertTrue(ItemStack.matches(expected,result));assertTrue(ItemStack.matches(before,input));
     }
 
+    @Test void landmarkWashSeparatesTraitAndFireAndPreservesUnrelatedEquipment() {
+        var sword = decoratedSword();
+        var plain = EquipmentInfusion.prepare(sword,"channeling",4).result();
+        assertTrue(ItemStack.matches(sword,ForgedEquipment.wash(plain,false)));
+        var temper = new TemperRecord(123,2,3,1,2);
+        var craft = new ForgeCraft(1,8100,"chitong","thunder",640);
+        sword.set(ModDataComponents.TEMPER.get(),temper);
+        sword.set(ModDataComponents.FORGE_CRAFT.get(),craft);
+        WorkshopEquipment.refresh(sword);
+        var infused = EquipmentInfusion.prepare(sword,"sharp",4).result();
+        assertFalse(infused.isEmpty());
+        var before = infused.copy();
+        var noTrait = ForgedEquipment.wash(infused,false);
+        assertTrue(ItemStack.matches(before,infused));
+        assertEquals(ForgeMark.uninfused(4),noTrait.get(ModDataComponents.FORGE_MARK.get()));
+        assertEquals(craft,noTrait.get(ModDataComponents.FORGE_CRAFT.get()));
+        assertTrue(noTrait.getAttributeModifiers().modifiers().stream()
+                .noneMatch(e -> e.modifier().id().toString().equals("yuanxian:forging_sharp")));
+        assertTrue(ForgedEquipment.wash(noTrait,false).isEmpty());
+        assertTrue(EquipmentInfusion.prepare(noTrait,"channeling",4).valid());
+        var noFire = ForgedEquipment.wash(infused,true);
+        assertEquals(new ForgeMark("sharp",4),noFire.get(ModDataComponents.FORGE_MARK.get()));
+        assertEquals(new ForgeCraft(1,8100,"chitong","",0),noFire.get(ModDataComponents.FORGE_CRAFT.get()));
+        assertTrue(ForgedEquipment.wash(noFire,true).isEmpty());
+        for (var result : List.of(noTrait,noFire)) {
+            assertEquals(temper,result.get(ModDataComponents.TEMPER.get()));
+            assertEquals(37,result.getDamageValue());
+            assertEquals(sword.get(DataComponents.ENCHANTMENTS),result.get(DataComponents.ENCHANTMENTS));
+            assertEquals(sword.get(DataComponents.CUSTOM_NAME),result.get(DataComponents.CUSTOM_NAME));
+            assertEquals(sword.get(DataComponents.CUSTOM_DATA),result.get(DataComponents.CUSTOM_DATA));
+            assertEquals(sword.get(DataComponents.LORE),result.get(DataComponents.LORE));
+        }
+        var tool = equipment("forged_pickaxe",3);
+        tool.set(ModDataComponents.TEMPER.get(),temper);
+        WorkshopEquipment.refresh(tool);
+        var tough = EquipmentInfusion.prepare(tool,"tough",4).result();
+        assertEquals(tool.getMaxDamage(),ForgedEquipment.wash(tough,false).getMaxDamage());
+    }
+
     @Test void repeatedInfusionIsRejectedWithoutChangingTheExistingMark() {
         var first=EquipmentInfusion.prepare(equipment("qingfeng_sword"),"sharp",2);
         assertTrue(first.valid());rejected(first.result(),"tough",4,2);

@@ -28,6 +28,7 @@ public final class LandmarkAnchor extends BlockEntity {
 
     private final Map<Long, Check> checked = new HashMap<>();
     private long nextSurvey;
+    private long lastFresh = Long.MIN_VALUE;
     private int cursor;
     private boolean surveyed;
     private boolean verified;
@@ -90,20 +91,18 @@ public final class LandmarkAnchor extends BlockEntity {
 
     void tick() {
         if (level == null) return;
-        if (level.isClientSide()) {
-            if (assemblyStart >= 0 && level.getGameTime() - assemblyStart >= AlchemyArrayRules.get().assemblyTicks()) {
-                assemblyStart = -1;
-                rebuild();
-            }
-        } else if (dirty || level.getGameTime() >= nextSurvey) {
-            inspect(false);
+        if (assemblyStart >= 0 && level.getGameTime() - assemblyStart >= AlchemyArrayRules.get().assemblyTicks()) {
+            assemblyStart = -1;
+            rebuild();
         }
+        if (!level.isClientSide() && (dirty || level.getGameTime() >= nextSurvey)) inspect(false);
     }
 
     /** 打开界面及实际结算时复读现场，界面保活只查变化和区块身份。 */
     boolean ready(boolean committing) {
         if (level == null || level.isClientSide() || isRemoved()) return false;
-        if (committing || dirty || level.getGameTime() >= nextSurvey) inspect(committing);
+        if (dirty || level.getGameTime() >= nextSurvey || committing && lastFresh != level.getGameTime())
+            inspect(committing);
         return verified && formed;
     }
 
@@ -135,6 +134,7 @@ public final class LandmarkAnchor extends BlockEntity {
             broken |= !check.intact();
         }
         dirty = false;
+        if (fresh) lastFresh = level.getGameTime();
         nextSurvey = level.getGameTime() + 20;
         verified = complete && !broken;
         if (!complete && !broken) return;

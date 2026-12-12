@@ -161,4 +161,10 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 [细部施工器](../../tools/province_capitals/renovation/street_details.py) 按实际游戏格切分表面。规划器把城址对齐到 16 格；[街坊方块](../../src/main/java/com/example/yuanxian/market/StreetBlock.java) 在每个页号中用区块内的列号定位碰撞和交易柜，[区块模型](../../src/main/java/com/example/yuanxian/client/market/StreetModel.java) 用同一地址读取外露面。柜身与陈列共用一个铺号，货物见 [catalog.json](../../src/main/resources/data/yuanxian/market/catalog.json) 的 `shops` 和 `street_offers`。人物布景只在客户端附近显示，正式生活岗位仍绑定 WorldSim。
 
-0.196.5 起，东荒镇谷古剑和灵岳镇岳玄璧由[地标施工器](../../tools/province_capitals/renovation/landmarks.py)在原址组装。主雕面以四分之一格生成，按方块拆成碰撞与区块静态模型，共用整件的剑面或玉面纹理。底座方块实体仅负责客户端常驻动效，周期与颜色由[流光配置](../../blueprints/province_capitals/renovation/landmark_lights.json)提供。正式新世界继续从当前 V11 城镇切片加载两座地标。
+## 0.200.0 八座地标与多方块识别
+
+[地标施工器](../../tools/province_capitals/renovation/landmarks.py)读取[一体化蓝图](../../blueprints/province_capitals/renovation/landmarks.zip)。每条 `.cells` 记录依次是有符号的局部格坐标、构件角色及按 X、Y、Z 排列的 4×4×4 个材质编号，0 为空气。原点由 `index.json` 标注。`.engraving` 收录古剑与玄璧的跨格纹样。中州只替换原悬桥上浑仪的占格；另七城完成街坊布置后复核每一格。
+
+[地标格表](../../src/main/java/com/example/yuanxian/worldplan/landmark/LandmarkPattern.java)按页号和区块内列号定位构件。服务器每座只用一个[核心](../../src/main/java/com/example/yuanxian/worldplan/landmark/LandmarkAnchor.java)，缓存已加载分块的核对结果。换件后复查所在组，打开和结算时复读整座。缺件时显示整格原料；分块未载入时暂停结算，保留已知形态。稳定雕面交给区块编网，修复成形时按多方块丹炉的成形时长短暂绘制整件。古剑、玄璧沿用[流光配置](../../blueprints/province_capitals/renovation/landmark_lights.json)。
+
+玩法见[游戏指南](../../guidebook/getting_started/world_and_sects.md#八州地标怎么用)，费用、间隔及恢复量见[地标规则](../../src/main/resources/data/yuanxian/capital_landmark/rules.json)。北原、南疆的成品和西漠凝露计时存入玩家附件。中州只移动 `AptitudeRuntime.add` 实际增加的点数，培养额度随资质一起转移，不动未结算的实践进度和已选天命。地标物品与中文名由 `python3 -m tools.gen_landmark_items` 导出。

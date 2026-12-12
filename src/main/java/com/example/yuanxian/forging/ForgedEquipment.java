@@ -59,7 +59,12 @@ public final class ForgedEquipment {
                 output.set(DataComponents.ATTRIBUTE_MODIFIERS, new ItemAttributeModifiers(kept, before.showInTooltip()));
             }
         }
-        WorkshopEquipment.refresh(output);
+        if (output.has(ModDataComponents.TEMPER.get()) || output.has(ModDataComponents.FORGE_CRAFT.get())
+                || WeaponUpgrade.recast(output)) {
+            WorkshopEquipment.refresh(output);
+        } else if (mark.trait().equals("tough")) {
+            output.set(DataComponents.MAX_DAMAGE,WeaponUpgrade.base(output).getMaxDamage());
+        }
         return output;
     }
 
