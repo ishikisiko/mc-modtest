@@ -10,45 +10,40 @@ PREFIX = 'yuanxian:capital_landmark_'
 SKIN = 'assets/yuanxian/textures/block/capital_landmark/'
 
 
-def cell_surface(state):
-    name = state['Name']
-    if name == PREFIX+'finish':
-        return PREFIX + 'finish/' + state['Properties']['finish']
-    if name == PREFIX+'display':
-        return PREFIX + 'display/' + state['Properties']['kind']
-    return name
-
-
 def add_landmark(resources, city, out, slug, combine):
-    region = city['region_id']
-    target = ('donghuang','lingyue').index(region)
-    data = gzip.decompress(resources.read('assets/yuanxian/capital_landmark/mesh.bin.gz'))
-    if data[:5] != b'YLM1\x02':
+    """直接读取游戏的页表和烘焙面，不再为网页维护一份造型。"""
+    assembly = io.BytesIO(gzip.decompress(resources.read('data/yuanxian/capital_landmark/assembly.bin.gz')))
+    data = io.BytesIO(gzip.decompress(resources.read('assets/yuanxian/capital_landmark/mesh.bin.gz')))
+    tag,_,regions = struct.unpack('>4sHB',assembly.read(7))
+    model,width,height,_ = struct.unpack('>4sHHI',data.read(12))
+    if tag != b'YXL2' or model != b'YLM2':
         raise ValueError('州城地标模型格式无效')
-    cursor = 5
-    for kind in range(target+1):
-        x0,y0,x1,y1,count = struct.unpack_from('>bbbbH',data,cursor)
-        cursor += 6
-        rows = []
-        for _ in range(count):
-            x,y,z,faces = struct.unpack_from('>bbbB',data,cursor)
-            cursor += 5  # 跳过游戏内流光遮罩位。
-            end = cursor+faces*6
-            if kind==target:
-                for direction,plane,a,b,c,d in struct.iter_unpack('>6B',data[cursor:end]):
-                    axis=direction//2
-                    f=plane*.25
-                    uv=np.array([(a,c),(b,c),(b,d),(a,d)])*.25
-                    first,second=uv.T
-                    fixed=np.full(4,f)
-                    points=np.column_stack(((fixed,first,second),(first,fixed,second),(first,second,fixed))[axis])
-                    points+=np.array([x,y,z])+city['blueprint']['landmark']['origin']
-                    local=points[:,:2]-city['blueprint']['landmark']['origin'][:2]
-                    texture=(local-[x0,y0])/[x1-x0,y1-y0]
-                    light=(.75,.85,.60,1.06,.80,.98)[direction]
-                    rows.append(np.column_stack((points,texture,np.full(4,light))))
-            cursor=end
-    appearance=Image.open(io.BytesIO(resources.read(SKIN+region+'.png'))).convert('RGBA')
+    data.seek(16*4,1)  # 未成形材质不进入城镇全景。
+    rows = []
+    origin = city['blueprint']['landmark']['origin']
+    for _ in range(regions):
+        name = assembly.read(int.from_bytes(assembly.read(2),'big')).decode()
+        _,_,count = struct.unpack('>BBI',assembly.read(6))
+        for x,y,z,_,_,_ in struct.iter_unpack('>bbbBHQ',assembly.read(count*14)):
+            _,faces = data.read(2)
+            block = data.read(faces*6)
+            if name != city['region_id']:
+                continue
+            for code,bounds,u,v in struct.iter_unpack('>BBHH',block):
+                direction,plane = divmod(code,5)
+                a,h = divmod(bounds>>4,4)
+                c,w = divmod(bounds&15,4)
+                uv = np.array([(0,0),(h+1,0),(h+1,w+1),(0,w+1)])
+                first,second = ((uv+[a,c])*.25).T
+                fixed = np.full(4,plane*.25)
+                points = np.column_stack(((fixed,first,second),(first,fixed,second),(first,second,fixed))[direction//2])
+                points += np.array([x,y,z])+origin
+                texture = (uv*4+[u,v])/[width,height]
+                light = (.75,.85,.60,1.06,.80,.98)[direction]
+                rows.append(np.column_stack((points,texture,np.full(4,light))))
+        if rows:
+            break
+    appearance=Image.open(io.BytesIO(resources.read(SKIN+'atlas.png'))).convert('RGBA')
     path=out/(slug+'.parts.png')
     mesh_path=out/(slug+'.parts.gz')
     native=np.vstack(rows).astype('<f4')

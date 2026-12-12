@@ -20,7 +20,7 @@ from buildgen.nbtread import read_gzipped_nbt
 from gen_town_maps import ink
 from province_capitals.game.compile import canonical, identity
 from runtime_resources.read import DirectoryResources
-from province_capitals.web_review.landmark import PREFIX, SKIN, add_landmark, cell_surface
+from province_capitals.web_review.landmark import PREFIX, add_landmark
 
 
 def digest(data):
@@ -118,7 +118,7 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
     codes = {}
     def code(name):
         if name in ('minecraft:air','minecraft:cave_air','minecraft:void_air','minecraft:structure_void',
-                     'minecraft:light','yuanxian:city_gate_passage',PREFIX+'surface'):
+                     'minecraft:light','yuanxian:city_gate_passage',PREFIX+'surface',PREFIX+'display'):
             return 0
         return codes.setdefault(name, len(codes)+1)
     volume = np.zeros((w,h,d), dtype=np.uint16)
@@ -131,7 +131,7 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
         tile = 'data/'+row['template'].replace(':','/structure/',1)+'.nbt'
         _, nbt = read_gzipped_nbt(io.BytesIO(checked(res,tile,row['sha256'])))
         has_landmark |= any(b['Name']==PREFIX+'surface' for b in nbt['palette'])
-        palette = [code(cell_surface(b)) for b in nbt['palette']]
+        palette = [code(b['Name']) for b in nbt['palette']]
         for b in nbt['blocks']:
             x,y,z = b['pos']
             volume[row['x']+x,y,row['z']+z] = palette[b['state']]
@@ -147,15 +147,7 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
     cols = int(np.ceil(np.sqrt(len(codes)+len(extra)+1)))
     atlas = Image.new('RGB',(cols*tile_size,cols*tile_size))
     for block,i in codes.items():
-        if block.startswith((PREFIX+'finish/',PREFIX+'display/')):
-            key,index=block.removeprefix('yuanxian:').split('/')
-            prop='finish' if key.endswith('_finish') else 'kind'
-            states=json.loads(res.read(f'assets/yuanxian/blockstates/{key}.json'))
-            model=states['variants'][f'{prop}={index}']['model']
-            image=Image.open(io.BytesIO(res.read(SKIN+model.rsplit('/',1)[1]+'.png'))).convert('RGB')
-            tile=image.resize((tile_size,tile_size),Image.Resampling.BOX)
-        else:
-            tile=texture(block,materials if materials is not None else res,vanilla,tile_size)
+        tile=texture(block,materials if materials is not None else res,vanilla,tile_size)
         atlas.paste(tile,(i%cols*tile_size,i//cols*tile_size))
     for i,tile in extra.items():
         atlas.paste(tile,(i%cols*tile_size,i//cols*tile_size))

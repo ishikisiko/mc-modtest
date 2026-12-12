@@ -11,12 +11,12 @@ from .streets import connect
 from .defences import draw
 from .checks import fixture_checks
 from .frontages import dress
-from .landmarks import LIGHTS, emit as emit_landmarks
+from .landmarks import LIGHTS, SCULPTURES, emit as emit_landmarks, stamp_armillary, verify_placed
 from .street_details import emit_index
 from province_capitals.game.compile import life_inputs,write
 
 def identity(region, cfg):
-    files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',DESIGN/'landmarks.zip',DESIGN/'gates/gates.json',*sorted(Path(__file__).parent.glob('*.py'))]
+    files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',*sorted(Path(__file__).parent.glob('*.py'))]
     if cfg.get('streetscape'):
         files.extend(streetscape.inputs(region))
     return {str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files}
@@ -45,6 +45,7 @@ def export(out,region,destination=None):
         streetscape.build(w,data,dst)
     if region=='lingyue':dress(w,cfg,data['plan'],plots)
     if region=='beiyuan':beiyuan.dress(w,cfg,data)
+    verify_placed(w, region)
     fixture_checks(w)
     c['source']={'generator':str(Path(__file__).relative_to(ROOT)),'donor':c['source'],'inputs':inputs}
     c['renovation_inputs']=inputs;c['coverage']['life_places']=len(c['life']['places'])
@@ -55,6 +56,7 @@ def export(out,region,destination=None):
 
 def integrate(out):
     for region in json.loads(SOURCE.read_text()):export(out,region)
+    stamp_armillary(out)
     emit_index(out)
     emit_landmarks(out)
 
