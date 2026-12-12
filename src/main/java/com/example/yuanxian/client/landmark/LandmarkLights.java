@@ -16,7 +16,10 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -34,6 +37,22 @@ final class LandmarkLights implements BlockEntityRenderer<LandmarkAnchor> {
     private static final ResourceLocation SKIN = resource("textures/block/capital_landmark/atlas.png");
     private final List<Lighting> lights = List.of(Lighting.read("donghuang"), Lighting.read("lingyue"));
     private final LandmarkMesh mesh = LandmarkMesh.INSTANCE;
+    private final Map<LandmarkAnchor, Handoff> handoffs = new WeakHashMap<>();
+
+    // 分块编网和上传跨越多个渲染帧。待队列连续空闲再撤下动画的最后一帧。
+    private static final class Handoff {
+        private long lastAnimated;
+        private int idleFrames;
+
+        boolean pending(long now) {
+            // 其他区域持续加载时也要结束交接，避免让整件留在逐帧绘制路径。
+            long elapsed = now - lastAnimated;
+            if (elapsed > AlchemyArrayRules.get().assemblyTicks()) return false;
+            if (Minecraft.getInstance().levelRenderer.hasRenderedAllSections()) idleFrames++;
+            else idleFrames = 0;
+            return elapsed <= 4 || idleFrames <= 2;
+        }
+    }
 
     LandmarkLights(BlockEntityRendererProvider.Context context) {}
 
@@ -56,10 +75,24 @@ final class LandmarkLights implements BlockEntityRenderer<LandmarkAnchor> {
                                  int light, int overlay) {
         if (anchor.getLevel()==null || anchor.isRemoved()) return;
         int kind = anchor.landmark();
-        if (anchor.form() == LandmarkAnchor.Form.ROUGH) return;
-        if (anchor.form() == LandmarkAnchor.Form.ASSEMBLING) {
-            assemble(anchor,partial,pose,buffers,overlay);
+        if (anchor.form() == LandmarkAnchor.Form.ROUGH) {
+            handoffs.remove(anchor);
             return;
+        }
+        if (anchor.form() == LandmarkAnchor.Form.ASSEMBLING) {
+            var handoff = handoffs.computeIfAbsent(anchor, ignored -> new Handoff());
+            handoff.lastAnimated = anchor.getLevel().getGameTime();
+            handoff.idleFrames = 0;
+            assemble(anchor,partial,pose,buffers,overlay,false);
+            return;
+        }
+        var handoff = handoffs.get(anchor);
+        if (handoff != null) {
+            if (handoff.pending(anchor.getLevel().getGameTime())) {
+                assemble(anchor,partial,pose,buffers,overlay,true);
+            } else {
+                handoffs.remove(anchor);
+            }
         }
         if (kind >= lights.size()) return;
         var settings = lights.get(kind);
@@ -97,17 +130,27 @@ final class LandmarkLights implements BlockEntityRenderer<LandmarkAnchor> {
     }
 
     /** 只在修复后短暂绘制整件；稳定时地标随区块编网。 */
-    private void assemble(LandmarkAnchor anchor, float partial, PoseStack pose, MultiBufferSource buffers, int overlay) {
+    private void assemble(LandmarkAnchor anchor, float partial, PoseStack pose, MultiBufferSource buffers,
+                          int overlay, boolean backdrop) {
         var level = anchor.getLevel();
         if (level == null) return;
-        float t = Mth.clamp((level.getGameTime()-anchor.assemblyStart()+partial)
-                / AlchemyArrayRules.get().assemblyTicks(), 0, 1);
-        float scale = Mth.lerp(t*t*(3-2*t), .90f, 1f);
         int light = LevelRenderer.getLightColor(level, anchor.getBlockPos().above(anchor.pattern().height()));
         pose.pushPose();
-        pose.translate(.5,0,.5);
-        pose.scale(scale,1,scale);
-        pose.translate(-.5,0,-.5);
+        if (backdrop) {
+            // 绕相机等比放大，投影不动，深度略后移。已上传的区块会自然盖住对应的雕面。
+            var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            var origin = Vec3.atLowerCornerOf(anchor.getBlockPos()).subtract(camera);
+            float extra = .001f;
+            pose.translate(origin.x*extra,origin.y*extra,origin.z*extra);
+            pose.scale(1+extra,1+extra,1+extra);
+        } else {
+            float t = Mth.clamp((level.getGameTime()-anchor.assemblyStart()+partial)
+                    / AlchemyArrayRules.get().assemblyTicks(), 0, 1);
+            float scale = Mth.lerp(t*t*(3-2*t), .90f, 1f);
+            pose.translate(.5,0,.5);
+            pose.scale(scale,1,scale);
+            pose.translate(-.5,0,-.5);
+        }
         var out = buffers.getBuffer(RenderType.entityCutout(SKIN));
         for (var part : anchor.pattern().cells()) {
             for (int at = mesh.start(part.index()); at < mesh.end(part.index()); at += LandmarkMesh.FACE_BYTES) {
