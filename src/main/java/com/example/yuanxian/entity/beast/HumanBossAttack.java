@@ -69,6 +69,9 @@ final class HumanBossAttack {
                 Vec3 proposed = previousFeet.add(delta);
                 if (insideWorld(proposed)) {
                     owner.move(MoverType.SELF, delta);
+                    // MoveControl ticks after the attack. Its old hold point is now behind us,
+                    // which would turn the body back toward the start of a forward step.
+                    owner.getMoveControl().setWantedPosition(owner.getX(), owner.getY(), owner.getZ(), 0);
                     stepBlocked = owner.position().subtract(proposed).horizontalDistanceSqr() > 1e-7;
                 } else {
                     stepBlocked = true;
