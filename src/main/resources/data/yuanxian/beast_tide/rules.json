@@ -7,6 +7,74 @@
   "maxGuards": 6,
   "fieldRadius": 52,
   "spawnDistance": 23,
+  "approach": {
+    "musterDistance": 5,
+    "segmentLength": 5,
+    "laneRadius": 2,
+    "speed": 1.05,
+    "flightHeight": 0.5,
+    "waypointTolerance": 0.4,
+    "standOff": 2.2,
+    "margin": 0.075,
+    "progress": 0.5,
+    "repathTicks": 60,
+    "changeLaneTicks": 160,
+    "blockedTicks": 900,
+    "fronts": {
+      "donghuang": {
+        "gate": "donghuang-south",
+        "normal": [{"from": 14, "to": 16, "minSide": -1, "maxSide": 1}],
+        "leader": [{"from": 14, "to": 15, "minSide": 0, "maxSide": 0}]
+      },
+      "lingyue": {
+        "gate": "lingyue",
+        "normal": [
+          {"from": 15, "to": 15, "minSide": -1, "maxSide": 1},
+          {"from": 17, "to": 18, "minSide": -1, "maxSide": 1},
+          {"from": 20, "to": 20, "minSide": -1, "maxSide": 1},
+          {"from": 22, "to": 23, "minSide": -1, "maxSide": 1}
+        ],
+        "leader": [
+          {"from": 15, "to": 15, "minSide": -1, "maxSide": 1},
+          {"from": 17, "to": 18, "minSide": -1, "maxSide": 1}
+        ]
+      },
+      "beiyuan": {
+        "gate": "beiyuan",
+        "normal": [{"from": 18, "to": 23, "minSide": -4, "maxSide": 4}],
+        "leader": [{"from": 18, "to": 20, "minSide": -2, "maxSide": 2}]
+      },
+      "donghai": {
+        "gate": "donghai",
+        "normal": [{"from": 17, "to": 23, "minSide": -2, "maxSide": 2}],
+        "leader": [{"from": 17, "to": 19, "minSide": 0, "maxSide": 1}]
+      },
+      "ximo": {
+        "gate": "ximo",
+        "normal": [
+          {"from": 17, "to": 18, "minSide": -1, "maxSide": 1},
+          {"from": 19, "to": 23, "minSide": -2, "maxSide": 2}
+        ],
+        "leader": [{"from": 17, "to": 18, "minSide": -1, "maxSide": 1}]
+      },
+      "nanjiang": {
+        "gate": "nanjiang",
+        "normal": [
+          {"from": 18, "to": 20, "minSide": -2, "maxSide": 2},
+          {"from": 21, "to": 23, "minSide": -1, "maxSide": 1}
+        ],
+        "leader": [{"from": 18, "to": 20, "minSide": -1, "maxSide": 0}]
+      },
+      "moyu": {
+        "gate": "moyu-south",
+        "normal": [
+          {"from": 17, "to": 18, "minSide": -5, "maxSide": 5},
+          {"from": 19, "to": 23, "minSide": -2, "maxSide": 2}
+        ],
+        "leader": [{"from": 17, "to": 19, "minSide": 0, "maxSide": 1}]
+      }
+    }
+  },
   "intermissionTicks": 160,
   "leaderWave": 3,
   "leaderScale": 2.0,

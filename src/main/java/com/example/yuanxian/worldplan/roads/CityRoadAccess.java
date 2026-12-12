@@ -1,6 +1,7 @@
 package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.capital.CapitalCity;
 import java.util.*;
 import static com.example.yuanxian.worldplan.roads.RoadAStar.Point;
 import static com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
@@ -20,6 +21,14 @@ record CityRoadAccess(WorldRoadPlanner.Exit exit,List<Point> centerline,List<Cel
     static CityRoadAccess plan(WorldPlan world,RoadRules rules,WorldRoadPlanner.Exit exit) {
         return plan(world,rules,exit,List.of());
     }
+
+    // A gate ending at the very last column of its city (the valley's south gate)
+    // has no authored forecourt. The first full road cross-section supplies it.
+    static boolean atBoundary(CapitalCity city, RoadPortGeometry.Frame frame) {
+        var entry = city.entrance();
+        return entry.x() == frame.edgeX() - frame.dx() && entry.z() == frame.edgeZ() - frame.dz();
+    }
+
     static CityRoadAccess plan(WorldPlan world,RoadRules rules,WorldRoadPlanner.Exit exit,List<WorldRoadPlanner.Box> obstacles) {
         var start=exit.frame().outside(rules.width/2);
         var fixed=RoadNetworkGeometry.index(exit.existing());
@@ -35,6 +44,13 @@ record CityRoadAccess(WorldRoadPlanner.Exit exit,List<Point> centerline,List<Cel
             if(!field.allowed(start.x(),start.z())||field.minimumFeet2(start.x(),start.z())>field.maximumFeet2(start.x(),start.z()))
                 throw new IllegalStateException("省城出门处的完整路幅或固定地坪不可行："+exit.region()+" "+start);
             var anchors=new ArrayList<>(exit.existing());anchors.add(new Cell(end.x(),end.z(),endFeet,false));
+            if (atBoundary(world.capitalOf(exit.region()).orElseThrow(), exit.frame())) {
+                int radius = rules.width / 2;
+                for (int x = -radius; x <= radius; x++) {
+                    for (int z = -radius; z <= radius; z++)
+                        anchors.add(new Cell(start.x() + x, start.z() + z, exit.feet2(), false));
+                }
+            }
             try {
                 var geometry=RoadReplanner.findVia("公共接坡 "+exit.region(),List.of(start,end),field,rules.gridStep,budget,rules.cost,
                     path->RoadGeometry.build(path,rules.width,rules.smoothRadius,exit.feet2(),endFeet,field::height,field::column,rules.maxEarthwork,rules.maxColumns,anchors,rules.style.carriageLift2()));

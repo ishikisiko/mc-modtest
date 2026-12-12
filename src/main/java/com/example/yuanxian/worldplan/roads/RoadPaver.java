@@ -70,7 +70,21 @@ public final class RoadPaver {
         boolean bridge=world.rules().seaLevel-ground>rules.maxWaterDepth;
         boolean pier=Math.floorMod(c.x(),rules.bridgePierSpacing)==0||Math.floorMod(c.z(),rules.bridgePierSpacing)==0;
         return bridge&&!pier?c.floorY()-rules.foundationDepth:Math.min(ground-rules.foundationDepth,c.floorY()-rules.foundationDepth);}
-    static int high(WorldPlan world,RoadRules rules,RoadPlan.Cell c){return Math.max(world.surfaceY(c.x(),c.z())+rules.clearance,c.floorY()+rules.clearance+1);}
+    static int high(WorldPlan world, RoadRules rules, RoadPlan.Cell c) {
+        int high = Math.max(world.surfaceY(c.x(), c.z()) + rules.clearance, c.floorY() + rules.clearance + 1);
+        if (high >= c.floorY() + rules.width) return high;
+        for (var city : world.cities()) {
+            if (!city.contains(c.x(), c.z(), rules.width)) continue;
+            var port = rules.ports.get(city.regionId());
+            if (port == null) continue;
+            var frame = RoadPortGeometry.frame(port, city.x(), city.z(), city.margin(), rules.width, rules.gridStep);
+            if (!CityRoadAccess.atBoundary(city, frame)) continue;
+            var center = frame.outside(rules.width / 2);
+            if (Math.max(Math.abs(c.x() - center.x()), Math.abs(c.z() - center.z())) <= rules.width / 2)
+                return c.floorY() + rules.width;
+        }
+        return high;
+    }
     private static int low(ServerLevel level,WorldPlan world,RoadRules rules,RoadSavedData.Job job,RoadPlan.Cell c){var old=job.before.get(c.key());return old==null?low(world,rules,c):Math.min(low(world,rules,c),low(world,rules,old));}
     private static int high(ServerLevel level,WorldPlan world,RoadRules rules,RoadSavedData.Job job,RoadPlan.Cell c){var old=job.before.get(c.key());return old==null?high(world,rules,c):Math.max(high(world,rules,c),high(world,rules,old));}
     private static void permission(WorldPlan world,RoadRules rules,Map<Long,RoadPlan> owners,RoadPlan.Cell c) {

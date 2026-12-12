@@ -15,7 +15,7 @@ final class TideReports {
     private TideReports() {}
 
     static BlockPos muster(TideSavedData.Battle battle) {
-        return BlockPos.of(battle.gate).relative(TideFront.outward(battle), 5);
+        return BlockPos.of(battle.gate).relative(TideFront.outward(battle), TideRules.get().approach().musterDistance());
     }
 
     static int wallMax(TideSavedData.Battle battle) {
@@ -43,8 +43,8 @@ final class TideReports {
                 result.wall(), result.wallMax(), 0, 0, rank, reputation);
     }
 
-    static TideViewFrame trialEnd(TideSavedData.Battle battle, String city, TideViewFrame.Phase phase) {
-        return new TideViewFrame(battle.id, phase, city, muster(battle), true, false,
+    static TideViewFrame endFrame(TideSavedData.Battle battle, String city, TideViewFrame.Phase phase) {
+        return new TideViewFrame(battle.id, phase, city, muster(battle), battle.trial, false,
                 0, 0, 0, 0, 0, battle.wall, wallMax(battle), 0, 0, 0, 0);
     }
 

@@ -15,6 +15,7 @@ public final class CapitalGameBundle {
     private static final List<String> IDENTITY_KEYS = List.of("schema", "format", "city_id", "region_id",
             "display_name", "layout_family_id", "size", "source_offset", "placement", "terrain", "tiles", "entries", "life");
     public record Entry(String id, int x, int y, int z, String facing) { }
+    public record Gate(Entry door, Entry controller) {}
     public record QianjiOffice(String variant,String name,String scale,Entry entry,Entry board,Entry reader) { }
     public record Household(String home,String work){}
     /** 只读提示消费实际施工的三维范围，不参与选址或世界生成。 */
@@ -28,6 +29,7 @@ public final class CapitalGameBundle {
     public final int width, height, depth, anchorY, blendMargin, subsurfaceDepth;
     public final List<WorldPlanRules.Tile> tiles;
     public final List<Entry> entries;
+    public final Map<String, Gate> gates;
     public final List<CapitalWaystone> waystones;
     public final Optional<ManorSite> manorSite;
     public final QianjiOffice qianji;
@@ -107,7 +109,9 @@ public final class CapitalGameBundle {
             if (!entryIds.add(id) || !Set.of("north", "south", "east", "west").contains(facing)) throw new IllegalArgumentException("Capital entry");
             points.add(new Entry(id, pos[0], pos[1], pos[2], facing));
         }
-        entries = List.copyOf(points); life = root.getAsJsonObject("life").deepCopy();
+        entries = List.copyOf(points);
+        gates = readGates(root);
+        life = root.getAsJsonObject("life").deepCopy();
         lifeLayout = text(life, "layout_id");
         if (!lifeLayout.matches("[a-z0-9_]{1,96}") || life.getAsJsonArray("places").isEmpty() || life.getAsJsonArray("places").size() > 256)
             throw new IllegalArgumentException("Capital life layout");
@@ -243,6 +247,22 @@ public final class CapitalGameBundle {
     private static JsonArray pickArray(JsonArray root,String fields) {
         JsonArray selected=new JsonArray();for(var item:root)selected.add(pick(item.getAsJsonObject(),fields));return selected;
     }
+    private Map<String, Gate> readGates(JsonObject root) {
+        if (!root.has("city_gates")) return Map.of();
+        var result = new HashMap<String, Gate>();
+        for (var element : root.getAsJsonArray("city_gates")) {
+            var gate = element.getAsJsonObject();
+            String id = text(gate, "id"), facing = text(gate, "facing");
+            int[] door = localPoint(gate.getAsJsonArray("door"));
+            int[] winch = localPoint(gate.getAsJsonArray("controller"));
+            var pair = new Gate(new Entry(id, door[0], door[1], door[2], facing),
+                    new Entry(id, winch[0], winch[1], winch[2], facing));
+            if (!Set.of("north", "south", "east", "west").contains(facing) || result.putIfAbsent(id, pair) != null)
+                throw new IllegalArgumentException("城门方向或编号无效：" + id);
+        }
+        return Map.copyOf(result);
+    }
+
     public JsonObject life() { return life.deepCopy(); }
     public int topSolid(int x, int z) { return topSolid[Math.clamp(z, 0, depth - 1) * width + Math.clamp(x, 0, width - 1)]; }
     public Optional<WorldPlanRules.Tile> tile(int x, int z) { return Optional.ofNullable(tileIndex.get(key(x, z))); }

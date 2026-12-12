@@ -1,6 +1,7 @@
 package com.example.yuanxian.tide;
 
 import com.example.yuanxian.estate.EstateRuntime;
+import com.example.yuanxian.citygate.WinchEntity;
 import com.example.yuanxian.housing.HousingRuntime;
 import com.example.yuanxian.worldplan.capital.CapitalCity;
 import com.example.yuanxian.worldplan.runtime.CapitalGamePlacement;
@@ -21,6 +22,18 @@ final class TideFront {
     private TideFront() {}
 
     static void locate(TideSavedData.Battle battle, CapitalCity city) {
+        var plan = TideRules.get().approach().fronts().get(city.regionId());
+        if (plan != null) {
+            var gate = city.bundle().gates.get(plan.gate());
+            if (gate == null) throw new IllegalStateException("蓝图缺少兽潮陆门：" + plan.gate());
+            var door = gate.door();
+            BlockPos center = new BlockPos(city.x() + door.x(), city.originY() + door.y(), city.z() + door.z());
+            battle.gate = center.asLong();
+            battle.outward = door.facing();
+            battle.assault = new TideAssault(city, gate, plan, center, outward(battle));
+            return;
+        }
+        if (!city.bundle().gates.isEmpty()) throw new IllegalStateException("州城缺少兽潮防线：" + city.cityId());
         var entry = city.bundle().entrance();
         var at = city.entrance();
         BlockPos gate = new BlockPos(at.x(), at.y(), at.z());
@@ -33,31 +46,17 @@ final class TideFront {
         battle.outward = outward.getName();
     }
 
-    static void bindGate(ServerLevel level, TideSavedData.Battle battle) {
-        var gate = BlockPos.of(battle.gate);
-        com.example.yuanxian.citygate.WinchEntity best = null;
-        double nearest = 32 * 32;
-        for (int x = (gate.getX() - 32) >> 4; x <= (gate.getX() + 32) >> 4; x++) {
-            for (int z = (gate.getZ() - 32) >> 4; z <= (gate.getZ() + 32) >> 4; z++) {
-                var chunk = level.getChunkSource().getChunkNow(x, z);
-                if (chunk == null) continue;
-                for (var body : chunk.getBlockEntities().values()) {
-                    if (body instanceof com.example.yuanxian.citygate.WinchEntity winch) {
-                        double distance = winch.door().distSqr(gate);
-                        if (distance < nearest) { nearest = distance; best = winch; }
-                    }
-                }
-            }
-        }
-        if (best != null) {
-            battle.gate = best.door().asLong();
-            battle.outward = best.front().getName();
-        }
+    static boolean bindGate(ServerLevel level, TideSavedData.Battle battle) {
+        if (battle.assault == null) return true;
+        var at = battle.assault.controller;
+        return level.isPositionEntityTicking(at)
+                && level.getBlockEntity(at) instanceof WinchEntity winch
+                && winch.door().asLong() == battle.gate && winch.front() == outward(battle);
     }
 
     static Direction outward(TideSavedData.Battle battle) { return Direction.byName(battle.outward); }
 
-    private static double outsideDistance(TideSavedData.Battle battle, Vec3 point) {
+    static double outsideDistance(TideSavedData.Battle battle, Vec3 point) {
         var centre = Vec3.atCenterOf(BlockPos.of(battle.gate));
         var direction = outward(battle);
         return (point.x - centre.x) * direction.getStepX() + (point.z - centre.z) * direction.getStepZ();

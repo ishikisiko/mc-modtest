@@ -3,6 +3,7 @@ package com.example.yuanxian.tide;
 import com.google.gson.Gson;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -16,7 +17,54 @@ public record TideRules(List<Integer> waves, int warningDays, int foreignPercent
                         List<Integer> extraOrders, List<Integer> rareManualChance, int orderGrowth,
                         int victoryGrowth, int reputationReward, List<String> common,
                         Map<String,List<String>> local, List<String> medicine, List<String> military,
-                        List<String> building) {
+                        List<String> building, Approach approach) {
+    /** Measured from the moving door. Positive side is left when looking into the city. */
+    public record Cell(int distance, int side) {}
+
+    public record Band(int from, int to, int minSide, int maxSide) {
+        public Band {
+            if (from < 1 || to < from || to > 64 || minSide < -16 || maxSide > 16 || minSide > maxSide)
+                throw new IllegalArgumentException("兽潮出生区越界");
+        }
+    }
+
+    public record Front(String gate, List<Band> normal, List<Band> leader) {
+        public Front {
+            normal = List.copyOf(normal);
+            leader = List.copyOf(leader);
+            if (gate.isBlank() || !cells(normal).containsAll(cells(leader)))
+                throw new IllegalArgumentException("首领出生点必须在本门的出生区内");
+        }
+
+        static List<Cell> cells(List<Band> bands) {
+            if (bands.isEmpty() || bands.size() > 32) throw new IllegalArgumentException("兽潮出生区段数无效");
+            var cells = new LinkedHashSet<Cell>();
+            for (var band : bands) {
+                for (int d = band.from(); d <= band.to(); d++) {
+                    for (int s = band.minSide(); s <= band.maxSide(); s++) {
+                        if (!cells.add(new Cell(d, s))) throw new IllegalArgumentException("兽潮出生区重叠");
+                    }
+                }
+            }
+            return List.copyOf(cells);
+        }
+    }
+
+    public record Approach(int musterDistance, int segmentLength, int laneRadius, double speed,
+                           double flightHeight, double waypointTolerance,
+                           double standOff, double margin, double progress, int repathTicks,
+                           int changeLaneTicks, int blockedTicks, Map<String, Front> fronts) {
+        public Approach {
+            fronts = Map.copyOf(fronts);
+            if (fronts.isEmpty() || segmentLength < 2 || segmentLength > 12 || laneRadius < 0 || laneRadius > 4
+                    || !(speed > 0 && speed <= 3) || !(margin > 0 && margin < .5)
+                    || !(flightHeight > 0 && flightHeight <= 1) || !(waypointTolerance > 0 && waypointTolerance < 1)
+                    || !(standOff > .5 && standOff < musterDistance) || !(progress > 0 && progress <= 1)
+                    || repathTicks < 1 || changeLaneTicks <= repathTicks || blockedTicks <= changeLaneTicks)
+                throw new IllegalArgumentException("兽潮攻门配置无效");
+        }
+    }
+
     public TideRules {
         if (waves.isEmpty() || waves.size() > 12 || waves.stream().anyMatch(n -> n < 1 || n > 64)
                 || leaderWave < 1 || leaderWave > waves.size() || maxGuards < 1 || maxGuards > guardCandidates
@@ -29,6 +77,12 @@ public record TideRules(List<Integer> waves, int warningDays, int foreignPercent
                 || fieldRadius < spawnDistance || spawnDistance < 8 || damageScale <= 0
                 || orderGrowth < 0 || victoryGrowth < 0 || reputationReward < 0) {
             throw new IllegalArgumentException("兽潮配置超出范围");
+        }
+        for (var front : approach.fronts().values()) {
+            for (var band : front.normal()) {
+                if (band.to() > spawnDistance || band.from() <= approach.musterDistance())
+                    throw new IllegalArgumentException("兽潮出生区与防线距离不符：" + front.gate());
+            }
         }
         waves = List.copyOf(waves);
         developmentThresholds = List.copyOf(developmentThresholds);

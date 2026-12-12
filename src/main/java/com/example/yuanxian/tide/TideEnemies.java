@@ -69,26 +69,16 @@ final class TideEnemies {
         var entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("yuanxian:" + slot.species()));
         if (!(entityType.create(level) instanceof BeastEntity beast)) return null;
         var direction = TideFront.outward(battle);
-        int spawnDistance = TideRules.get().spawnDistance();
         if (slot.leader()) {
             beast.getAttribute(Attributes.SCALE).setBaseValue(TideRules.get().leaderScale());
             beast.refreshDimensions();
             beast.setCustomName(name(slot.species()).copy().append("首领"));
             beast.setCustomNameVisible(true);
         }
-        BlockPos point = null;
         var random = new Random(slot.id().getLeastSignificantBits() ^ level.getGameTime() / 10);
-        for (int i = 0; i < 16; i++) {
-            BlockPos beside = BlockPos.of(battle.gate).relative(direction, spawnDistance - random.nextInt(13))
-                    .relative(direction.getClockWise(), random.nextInt(19) - 9);
-            var at = TideFront.ground(level, beside, 10);
-            if (at == null) continue;
-            beast.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, direction.getOpposite().toYRot(), 0);
-            if (level.noCollision(beast) && level.getEntities(beast, beast.getBoundingBox().inflate(.25)).isEmpty()) {
-                point = at;
-                break;
-            }
-        }
+        beast.setYRot(direction.getOpposite().toYRot());
+        BlockPos point = battle.assault != null ? battle.assault.place(level, beast, slot, random)
+                : placeAtOpenEntrance(level, battle, beast, random);
         if (point == null) return null;
         beast.setUUID(slot.id());
         beast.getPersistentData().putUUID(EVENT, battle.id);
@@ -105,5 +95,20 @@ final class TideEnemies {
         }
         beast.setHealth(beast.getMaxHealth());
         return beast;
+    }
+
+    // Zhongzhou has a public entrance but no moving gate or authored assault area.
+    private static BlockPos placeAtOpenEntrance(ServerLevel level, TideSavedData.Battle battle,
+                                                 BeastEntity beast, Random random) {
+        var direction = TideFront.outward(battle);
+        for (int i = 0; i < 16; i++) {
+            BlockPos beside = BlockPos.of(battle.gate).relative(direction, TideRules.get().spawnDistance() - random.nextInt(13))
+                    .relative(direction.getClockWise(), random.nextInt(19) - 9);
+            var at = TideFront.ground(level, beside, 10);
+            if (at == null) continue;
+            beast.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, beast.getYRot(), 0);
+            if (level.noCollision(beast) && level.getEntities(beast, beast.getBoundingBox().inflate(.25)).isEmpty()) return at;
+        }
+        return null;
     }
 }

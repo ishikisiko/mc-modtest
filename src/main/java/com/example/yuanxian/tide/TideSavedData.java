@@ -31,6 +31,8 @@ final class TideSavedData extends SavedData {
         int wall, wallMax;
         int leaderTime, exitTime;
         boolean departing;
+        int blockedTicks;
+        transient TideAssault assault;
         final List<Enemy> enemies = new ArrayList<>();
         final Map<UUID, Integer> results = new LinkedHashMap<>();
         final List<Integer> candidates = new ArrayList<>();

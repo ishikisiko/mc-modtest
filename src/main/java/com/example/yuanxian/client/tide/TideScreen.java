@@ -130,7 +130,7 @@ final class TideScreen extends Screen {
         return switch (f.phase()) {
             case WON -> "兽潮已击退";
             case LOST -> "守城失败";
-            case STOPPED -> "试演已结束";
+            case STOPPED -> f.trial() ? "试演已结束" : "兽潮已中止";
             default -> "";
         };
     }

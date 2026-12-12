@@ -466,13 +466,28 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     private @Nullable Vec3 siegeAim;
 
     public boolean tryStartSiegeMove(Vec3 point) {
+        return tryStartSiegeMove(point, null);
+    }
+
+    /** Estimate contact without crediting a lunge. Damage still requires an actual active-frame hit. */
+    public boolean siegeReaches(BeastMoveDefinition move, Vec3 feet, Vec3 point, AABB gate) {
+        return move.useRange().contains(BeastGeometry.horizontalDistance(feet.x, feet.z, point.x, point.z))
+                && BeastGeometry.hitOverlaps(move.hit(), feet.x, feet.y, feet.z,
+                        BeastGeometry.yawToward(point.x - feet.x, point.z - feet.z), gate)
+                && siegeEligible(move);
+    }
+
+    public boolean tryStartSiegeMove(Vec3 point, @Nullable AABB gate) {
         if (!com.example.yuanxian.tide.BeastTideRuntime.nearDefense(this, point)
                 || isMoveRunning() || !canLaunchMove() || CombatReactionService.isStaggered(this)) return false;
         var moves = definition().moves();
         double distance = BeastGeometry.horizontalDistance(getX(), getZ(), point.x, point.z);
         long[] eligible = readyAt.clone();
-        for (int i = 0; i < moves.size(); i++)
-            if (!siegeEligible(moves.get(i))) eligible[i] = Long.MAX_VALUE;
+        for (int i = 0; i < moves.size(); i++) {
+            var move = moves.get(i);
+            if (gate == null ? !siegeEligible(move) : !siegeReaches(move, position(), point, gate))
+                eligible[i] = Long.MAX_VALUE;
+        }
         int index = BeastMoveSelector.select(moves, distance, beastTicks, eligible, lastMoveEnd, moveGapTicks(), random::nextInt);
         if (index == BeastMoveSelector.NONE) return false;
         startMove(index);
@@ -626,6 +641,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         lockedYaw = getYRot();
         if (siegeAim != null) {
             aimPoint = siegeAim;
+            lockedYaw = BeastGeometry.yawToward(aimPoint.x - getX(), aimPoint.z - getZ());
         } else if (target != null) {
             aimPoint = target.position();
         } else {

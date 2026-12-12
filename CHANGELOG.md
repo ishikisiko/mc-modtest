@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.200.1
+
+- 七座改造州城的兽潮只从主陆门外的指定道路生成。预警、F7 和开战使用同一座门，东荒南门外的官道保留平整接坡。
+- 妖兽按实际体型沿路进攻，到门前按可用招式选择站位。受阻时会重新寻路和换位，全线长期无法通行时中止事件，不判胜负。保留原有波次、守军、战损和击杀奖励。
+
 ## 0.200.0
 
 - 八座州城地标改用一体化雕面。服务器按分块识别整座结构，缺件时暂停交互，补齐后重新成形。东荒镇谷古剑仍可通过两侧拓纹石转移功法熟练度。

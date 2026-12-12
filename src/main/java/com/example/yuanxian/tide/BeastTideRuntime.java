@@ -23,6 +23,7 @@ import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -42,11 +43,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -182,6 +182,8 @@ public final class BeastTideRuntime {
         var data = TideSavedData.get(level);
         if (!encounter(data.battle, entity) || data.battle.results.getOrDefault(entity.getUUID(), 0) != LIVE) return;
         data.battle.results.put(entity.getUUID(), KILLED);
+        data.battle.blockedTicks = 0;
+        if (data.battle.assault != null) data.battle.assault.release(entity.getUUID());
         data.setDirty();
     }
 
@@ -231,6 +233,8 @@ public final class BeastTideRuntime {
             return;
         }
         beast.targetSelector.removeAllGoals(goal -> true);
+        if (battle.assault != null || city(level, battle.city).filter(c -> !c.bundle().gates.isEmpty()).isPresent())
+            beast.goalSelector.removeAllGoals(goal -> goal instanceof RandomStrollGoal);
         beast.getPersistentData().remove("TideImpact");
     }
 
@@ -265,7 +269,7 @@ public final class BeastTideRuntime {
         data.battle = battle;
         if (!trial) data.lastYear = Math.max(data.lastYear, battle.year);
         data.setDirty();
-        var forecast = Component.literal(city.bundle().displayName + "兽潮将至，防线在 " + BlockPos.of(battle.gate).toShortString());
+        var forecast = Component.literal(city.bundle().displayName + "兽潮将至，防线在 " + TideReports.muster(battle).toShortString());
         var visitors = battle.enemies.stream().filter(TideSavedData.Enemy::foreign).map(TideSavedData.Enemy::species).distinct().toList();
         if (!visitors.isEmpty()) {
             forecast.append("。外州妖兽：");
@@ -301,6 +305,7 @@ public final class BeastTideRuntime {
         }
         var capital = city(level, battle.city).orElse(null);
         if (capital == null) return;
+        if (battle.assault == null && !capital.bundle().gates.isEmpty()) TideFront.locate(battle, capital);
         if (!battle.started && now % 20 == 0) {
             var forecast = TideReports.live(battle, capital.bundle().displayName, day(level), false);
             for (var player : level.players()) {
@@ -318,10 +323,15 @@ public final class BeastTideRuntime {
             clearBar();
             return;
         }
+        if (!battle.started && !battle.trial && day(level) < battle.warningEnds) return;
+        if (battle.assault != null && !battle.assault.loaded(level)) return;
+        if (!TideFront.bindGate(level, battle)) {
+            if (++battle.blockedTicks >= TideRules.get().approach().blockedTicks()) stopBlocked(level, data);
+            return;
+        }
         var sim = WorldSimRuntime.sim().orElse(null);
         if (!battle.started) {
-            if (!battle.trial && day(level) < battle.warningEnds) return;
-            TideFront.bindGate(level, battle);
+            battle.blockedTicks = 0;
             battle.started = true;
             if (sim != null) enlist(sim, battle, capital.regionId());
             if (!battle.trial && sim != null && sim.townReserve(battle.city, "military", -1, () -> true)) {
@@ -357,6 +367,9 @@ public final class BeastTideRuntime {
         } else {
             clearBar();
         }
+        if (now % 10 == 0) for (var beast : mobs) steer(level, battle, beast);
+        boolean blocked = battle.assault != null && battle.assault.advance(level, battle, mobs,
+                mobs.size() == alive, !pending.isEmpty());
         if (now % 10 != 0) return;
         if (alive == 0 && pending.isEmpty()) {
             if (battle.wave >= TideRules.get().waves().size()) {
@@ -369,22 +382,42 @@ public final class BeastTideRuntime {
             }
             data.setDirty();
         }
-        if (battle.nextWaveDelay == 0) {
-            int remaining = Math.min(2, TideRules.get().maxBeasts() - alive);
-            for (int i = 0; i < Math.min(remaining, pending.size()); i++) {
-                var slot = pending.get(i);
-                var beast = TideEnemies.create(level, battle, slot, capital.regionId());
-                if (beast == null) continue;
-                battle.results.put(slot.id(), LIVE);
-                if (!level.addFreshEntity(beast)) battle.results.remove(slot.id());
-                else data.setDirty();
-            }
+        if (battle.nextWaveDelay == 0 && !pending.isEmpty() && alive < TideRules.get().maxBeasts()) {
+            admit(level, data, capital.regionId(), pending, alive, blocked);
         }
-        for (var beast : mobs) steer(level, battle, beast);
+        if (blocked && battle.blockedTicks >= TideRules.get().approach().blockedTicks()) {
+            stopBlocked(level, data);
+            return;
+        }
         if (sim != null) guards(level, data, sim, mobs);
         if (now % 20 == 0) {
             var frame = TideReports.live(battle, capital.bundle().displayName, day(level), false);
             watchers.forEach(player -> TideReports.send(player, frame));
+        }
+    }
+
+    private static void admit(ServerLevel level, TideSavedData data, String region,
+                              List<TideSavedData.Enemy> pending, int alive, boolean recheck) {
+        var battle = data.battle;
+        int left = Math.min(2, TideRules.get().maxBeasts() - alive);
+        // Do not let an occupied slot starve the rest of the wave. Keep the leader first.
+        var ordinary = pending.getFirst().leader() ? pending.subList(1, pending.size()) : pending;
+        if (battle.assault != null && ordinary.size() > 1)
+            Collections.rotate(ordinary, -battle.assault.nextPending(ordinary.size()));
+        int attempts = recheck ? pending.size() : Math.min(left, pending.size());
+        for (int i = 0; i < attempts && left > 0; i++) {
+            var slot = pending.get(i);
+            var beast = TideEnemies.create(level, battle, slot, region);
+            if (beast == null) continue;
+            battle.results.put(slot.id(), LIVE);
+            if (!level.addFreshEntity(beast)) {
+                battle.results.remove(slot.id());
+                if (battle.assault != null) battle.assault.release(slot.id());
+                continue;
+            }
+            left--;
+            battle.blockedTicks = 0;
+            data.setDirty();
         }
     }
 
@@ -401,7 +434,7 @@ public final class BeastTideRuntime {
         }
         stored.remove("TideProvokedBy");
         beast.setTarget(null);
-        if (beast.isMoveRunning()) return;
+        if (battle.assault != null || beast.isMoveRunning()) return;
         var front = BlockPos.of(battle.gate);
         var outward = TideFront.outward(battle);
         int lane = Math.floorMod(beast.getUUID().getLeastSignificantBits(), 5) - 2;
@@ -426,12 +459,12 @@ public final class BeastTideRuntime {
         var at = BlockPos.of(battle.gate);
         if (!level.isPositionEntityTicking(at) || !BeastGeometry.hitOverlaps(move.hit(), beast.getX(), beast.getY(), beast.getZ(),
                 yaw, new AABB(at).expandTowards(0, 2, 0))) return;
-        var clip = level.clip(new ClipContext(beast.getEyePosition(), Vec3.atCenterOf(at),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, beast));
-        if (clip.getType() != HitResult.Type.MISS && !clip.getBlockPos().closerThan(at, 1.5)) return;
+        if (!TideRoutes.sight(level, beast, beast.getEyePosition(), at)) return;
         var nbt = beast.getPersistentData();
         if (nbt.getLong("TideImpact") == beast.siegeMoveSequence()) return;
         nbt.putLong("TideImpact", beast.siegeMoveSequence());
+        battle.blockedTicks = 0;
+        if (battle.assault != null) battle.assault.hit(beast.getUUID());
         int hit = Math.max(1, (int)Math.round(beast.getAttributeValue(Attributes.ATTACK_DAMAGE)
                 * move.damageMultiplier() * TideRules.get().damageScale()));
         int before = battle.wall;
@@ -556,6 +589,14 @@ public final class BeastTideRuntime {
         data.setDirty();
     }
 
+    private static void stopBlocked(ServerLevel level, TideSavedData data) {
+        var battle = data.battle;
+        org.slf4j.LoggerFactory.getLogger(BeastTideRuntime.class).warn(
+                "兽潮防线无法通行：城镇 {}，第 {} 波，城门 {}，事件 {}", battle.city, battle.wave,
+                BlockPos.of(battle.gate), battle.id);
+        finish(level, data, false, true);
+    }
+
     private static void finish(ServerLevel level, TideSavedData data, boolean win) {
         finish(level, data, win, false);
     }
@@ -567,9 +608,9 @@ public final class BeastTideRuntime {
         for (var slot : battle.enemies) if (level.getEntity(slot.id()) instanceof BeastEntity beast) beast.discard();
         battle.guards.keySet().forEach(WorldSimAvatars::releaseTideGuard);
         String cityName = city(level, battle.city).map(c -> c.bundle().displayName).orElse(battle.city);
-        if (battle.trial) {
+        if (battle.trial || stopped) {
             var phase = stopped ? TideViewFrame.Phase.STOPPED : win ? TideViewFrame.Phase.WON : TideViewFrame.Phase.LOST;
-            var report = TideReports.trialEnd(battle, cityName, phase);
+            var report = TideReports.endFrame(battle, cityName, phase);
             for (var player : level.players()) {
                 if (player.getUUID().equals(battle.trialOwner) || battle.participants.contains(player.getUUID())
                         || TideFront.near(battle, player.position())) {
@@ -606,7 +647,8 @@ public final class BeastTideRuntime {
             dirtySim(level);
         });
         data.setDirty();
-        level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(stopped ? "兽潮试演已结束。"
+        level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(stopped
+                ? (win ? "兽潮试演已结束。" : "城门外的进攻路线受阻，兽潮已中止。")
                 : win ? "兽潮已击退。" : "城镇防线失守，战后开始修缮。"), false);
     }
 
@@ -700,7 +742,7 @@ public final class BeastTideRuntime {
         if (data.battle == null) source.sendSuccess(() -> Component.literal("当前没有兽潮。"), false);
         else {
             var battle = data.battle;
-            source.sendSuccess(() -> Component.literal(battle.city + "防线 " + BlockPos.of(battle.gate).toShortString()
+            source.sendSuccess(() -> Component.literal(battle.city + "防线 " + TideReports.muster(battle).toShortString()
                     + (battle.started ? "，第 " + battle.wave + " 波" : "，正在预警")), false);
         }
         if (player != null) currentCity(player).ifPresent(city -> WorldSimRuntime.sim().ifPresent(sim -> {
