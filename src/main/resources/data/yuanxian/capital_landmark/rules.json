@@ -1,0 +1,15 @@
+{
+  "dew_interval_ticks": 6000,
+  "dew_limit": 3,
+  "tide_period_ticks": 12000,
+  "high_tide_ticks": 2400,
+  "tide_limit": 3,
+  "tide_stones": 8,
+  "tide_recovery_percent": 40,
+  "drink_ticks": 20,
+  "stew_ticks": 600,
+  "pill_ticks": 1200,
+  "wash_trait_stones": 24,
+  "wash_fire_stones": 16,
+  "aptitude_points_per_stone": 1
+}

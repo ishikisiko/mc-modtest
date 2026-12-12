@@ -12,6 +12,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /** Effects are derived once for new stacks; repairs preserve the whole component patch. */
 public final class ForgedEquipment {
+    private static final ResourceLocation SHARP = ResourceLocation.fromNamespaceAndPath("yuanxian", "forging_sharp");
     private ForgedEquipment(){}
     public static boolean supported(ItemStack stack){
         return supported(stack, ForgingRules.get());
@@ -33,13 +34,35 @@ public final class ForgedEquipment {
         if(mark.trait().equals("sharp")){
             var attributes=stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY);
             stack.set(DataComponents.ATTRIBUTE_MODIFIERS,attributes.withModifierAdded(Attributes.ATTACK_DAMAGE,
-                    new AttributeModifier(ResourceLocation.fromNamespaceAndPath("yuanxian","forging_sharp"),value,
+                    new AttributeModifier(SHARP,value,
                             AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND));
         }else if(mark.trait().equals("tough")){
             stack.set(DataComponents.MAX_DAMAGE,(int)Math.ceil(stack.getMaxDamage()*value));
         }
         stack.set(type,mark);
     }
+    /** 地火玄鼎只移除选中的来源。耐久和属性从保留的锻造记录重新求值。 */
+    public static ItemStack wash(ItemStack input, boolean removeFire) {
+        if (input.getCount() != 1 || !FoundryEquipment.valid(input)) return ItemStack.EMPTY;
+        var mark = input.get(ModDataComponents.FORGE_MARK.get());
+        var work = FoundryEquipment.record(input);
+        if (mark == null || (removeFire ? work.fire().isEmpty() : !mark.infused())) return ItemStack.EMPTY;
+        var output = input.copy();
+        if (removeFire) {
+            output.set(ModDataComponents.FORGE_CRAFT.get(), new ForgeCraft(
+                    work.manualPoints(), work.merit(), work.handle(), "", 0));
+        } else {
+            output.set(ModDataComponents.FORGE_MARK.get(), ForgeMark.uninfused(mark.quality()));
+            if (mark.trait().equals("sharp")) {
+                var before = output.getAttributeModifiers();
+                var kept = before.modifiers().stream().filter(e -> !SHARP.equals(e.modifier().id())).toList();
+                output.set(DataComponents.ATTRIBUTE_MODIFIERS, new ItemAttributeModifiers(kept, before.showInTooltip()));
+            }
+        }
+        WorkshopEquipment.refresh(output);
+        return output;
+    }
+
     public static boolean infused(ItemStack stack){
         var mark=stack.get(ModDataComponents.FORGE_MARK.get());return mark!=null&&mark.infused();
     }

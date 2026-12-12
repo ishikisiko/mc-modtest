@@ -33,7 +33,7 @@ public final class DonghuangTransferMenu extends AbstractContainerMenu {
     private final BlockPos stone;
     private final BlockPos root;
     private final long session;
-    private final @Nullable CapitalLandmarkContent.LightAnchor anchor;
+    private final @Nullable LandmarkAnchor anchor;
     private final SimpleContainerData feedback = new SimpleContainerData(2);
     private boolean committed;
 
@@ -46,7 +46,7 @@ public final class DonghuangTransferMenu extends AbstractContainerMenu {
     }
 
     private DonghuangTransferMenu(int id, Inventory inventory, BlockPos stone, BlockPos root, long session,
-                                  @Nullable CapitalLandmarkContent.LightAnchor anchor) {
+                                  @Nullable LandmarkAnchor anchor) {
         super(TYPE.get(), id);
         viewer = inventory.player;
         this.stone = stone;
@@ -59,8 +59,8 @@ public final class DonghuangTransferMenu extends AbstractContainerMenu {
     static boolean open(ServerPlayer player, BlockPos stone, BlockPos root) {
         var level = player.serverLevel();
         if (!player.isAlive() || player.isSpectator() || !player.canInteractWithBlock(stone, 0)
-                || !(level.getBlockEntity(root) instanceof CapitalLandmarkContent.LightAnchor light)
-                || light.isRemoved() || light.landmark() != 0) return false;
+                || !(level.getBlockEntity(root) instanceof LandmarkAnchor light)
+                || light.isRemoved() || light.landmark() != 0 || !light.ready(false)) return false;
 
         long session = player.getRandom().nextLong();
         CultivationService.syncToClient(player);
@@ -104,7 +104,7 @@ public final class DonghuangTransferMenu extends AbstractContainerMenu {
 
     void transfer(ServerPlayer player, DonghuangTransferIntent request) {
         if (request.container() != containerId || request.session() != session || player.containerMenu != this
-                || !stillValid(player)) return;
+                || !stillValid(player) || anchor == null || !anchor.ready(true)) return;
         var profile = CultivationService.getProfile(player);
         var from = MasteryTransfer.entry(player.registryAccess(), profile, request.from());
         var to = MasteryTransfer.entry(player.registryAccess(), profile, request.to());

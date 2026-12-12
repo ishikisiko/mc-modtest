@@ -2,7 +2,10 @@ package com.example.yuanxian.client.landmark;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.resources.BuiltinResources;
-import com.example.yuanxian.worldplan.landmark.CapitalLandmarkContent.LightAnchor;
+import com.example.yuanxian.worldplan.landmark.LandmarkAnchor;
+import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.util.Mth;
 import com.example.yuanxian.worldplan.landmark.DonghuangStones;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,31 +26,42 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-final class LandmarkLights implements BlockEntityRenderer<LightAnchor> {
+final class LandmarkLights implements BlockEntityRenderer<LandmarkAnchor> {
     private static final ResourceLocation MOTE = resource("textures/block/sword_qi_mote.png");
     private static final double TAU = Math.PI*2;
     private static final float LIFT = .007f;
     private static final double TRANSFER_SECONDS = 3.6;
-    private final List<Lighting> lights = LandmarkMesh.LANDMARKS.stream().map(art -> Lighting.read(art.id())).toList();
+    private static final ResourceLocation SKIN = resource("textures/block/capital_landmark/atlas.png");
+    private final List<Lighting> lights = List.of(Lighting.read("donghuang"), Lighting.read("lingyue"));
+    private final LandmarkMesh mesh = LandmarkMesh.INSTANCE;
 
     LandmarkLights(BlockEntityRendererProvider.Context context) {}
 
-    @Override public AABB getRenderBoundingBox(LightAnchor anchor) {
-        var art = LandmarkMesh.LANDMARKS.get(anchor.landmark());
+    @Override public AABB getRenderBoundingBox(LandmarkAnchor anchor) {
+        var pattern = anchor.pattern();
         var p = anchor.getBlockPos();
-        return new AABB(p.getX()+art.minX()-2,p.getY(),p.getZ()-9,
-                p.getX()+art.maxX()+2,p.getY()+art.maxY()+3,p.getZ()+10);
+        int r = pattern.radius()+2;
+        return new AABB(p.getX()-r,p.getY(),p.getZ()-r, p.getX()+r+1,p.getY()+pattern.height()+3,p.getZ()+r+1);
+    }
+
+    @Override public boolean shouldRenderOffScreen(LandmarkAnchor anchor) {
+        return true;
     }
 
     @Override public int getViewDistance() {
         return 128;
     }
 
-    @Override public void render(LightAnchor anchor, float partial, PoseStack pose, MultiBufferSource buffers,
+    @Override public void render(LandmarkAnchor anchor, float partial, PoseStack pose, MultiBufferSource buffers,
                                  int light, int overlay) {
         if (anchor.getLevel()==null || anchor.isRemoved()) return;
         int kind = anchor.landmark();
-        var art = LandmarkMesh.LANDMARKS.get(kind);
+        if (anchor.form() == LandmarkAnchor.Form.ROUGH) return;
+        if (anchor.form() == LandmarkAnchor.Form.ASSEMBLING) {
+            assemble(anchor,partial,pose,buffers,overlay);
+            return;
+        }
+        if (kind >= lights.size()) return;
         var settings = lights.get(kind);
         int ticks = Math.round(settings.seconds()*20);
         double seconds = (Math.floorMod(anchor.getLevel().getGameTime(),ticks)+partial)/20.0;
@@ -55,24 +69,73 @@ final class LandmarkLights implements BlockEntityRenderer<LightAnchor> {
         for (int layer = 0; layer < settings.texture().size(); layer++) {
             var out = buffers.getBuffer(settings.texture().get(layer));
             int color = settings.colors().get(layer);
-            for (var part : art.glowing()) {
-                if ((part.glowLayers() & (1<<layer)) == 0) continue;
-                for (var face : part.faces()) {
+            for (var part : mesh.glowing(kind)) {
+                if ((mesh.glow(part.index()) & (1<<layer)) == 0) continue;
+                for (int at = mesh.start(part.index()); at < mesh.end(part.index()); at += LandmarkMesh.FACE_BYTES) {
+                    var face = mesh.face(at);
+                    if (face.direction().getStepZ() == 0) continue;
                     var normal = face.direction();
-                    for (var vertex : face.vertices()) {
+                    for (int i = 0; i < 4; i++) {
+                        var vertex = face.vertex(i);
                         float x = part.x()+vertex.x(), y = part.y()+vertex.y(), z = part.z()+vertex.z();
                         int alpha = (int)(255*intensity(jade,layer,x,y,seconds,settings.flow()));
                         put(pose,out,x+normal.getStepX()*LIFT,y+normal.getStepY()*LIFT,z+normal.getStepZ()*LIFT,
-                                vertex.u(),vertex.v(),color,alpha,overlay,normal.getStepX(),normal.getStepY(),normal.getStepZ());
+                                (x+31.5f)/64f,y/64f,color,alpha,overlay,normal.getStepX(),normal.getStepY(),normal.getStepZ());
                     }
                 }
             }
         }
         var motes = buffers.getBuffer(RenderType.entityTranslucentEmissive(MOTE,false));
         motes(jade,pose,motes,overlay,seconds,settings);
-        if (!jade && anchor.transferTick() >= 0) {
+        if (anchor.transferTick() >= 0) {
             double elapsed = (anchor.getLevel().getGameTime() - anchor.transferTick() + partial) / 20.0;
-            if (elapsed >= 0 && elapsed < TRANSFER_SECONDS) transfer(pose, motes, overlay, elapsed);
+            if (elapsed >= 0 && elapsed < TRANSFER_SECONDS) {
+                if (jade) exchange(pose,motes,overlay,elapsed);
+                else transfer(pose,motes,overlay,elapsed);
+            }
+        }
+    }
+
+    /** 只在修复后短暂绘制整件；稳定时地标随区块编网。 */
+    private void assemble(LandmarkAnchor anchor, float partial, PoseStack pose, MultiBufferSource buffers, int overlay) {
+        var level = anchor.getLevel();
+        if (level == null) return;
+        float t = Mth.clamp((level.getGameTime()-anchor.assemblyStart()+partial)
+                / AlchemyArrayRules.get().assemblyTicks(), 0, 1);
+        float scale = Mth.lerp(t*t*(3-2*t), .90f, 1f);
+        int light = LevelRenderer.getLightColor(level, anchor.getBlockPos().above(anchor.pattern().height()));
+        pose.pushPose();
+        pose.translate(.5,0,.5);
+        pose.scale(scale,1,scale);
+        pose.translate(-.5,0,-.5);
+        var out = buffers.getBuffer(RenderType.entityCutout(SKIN));
+        for (var part : anchor.pattern().cells()) {
+            for (int at = mesh.start(part.index()); at < mesh.end(part.index()); at += LandmarkMesh.FACE_BYTES) {
+                var face = mesh.face(at);
+                var normal = face.direction();
+                for (int i = 0; i < 4; i++) {
+                    var vertex = face.vertex(i);
+                    out.addVertex(pose.last(),part.x()+vertex.x(),part.y()+vertex.y(),part.z()+vertex.z())
+                            .setColor(-1).setUv(vertex.u(),vertex.v()).setOverlay(overlay).setLight(light)
+                            .setNormal(pose.last(),normal.getStepX(),normal.getStepY(),normal.getStepZ());
+                }
+            }
+        }
+        pose.popPose();
+    }
+
+    private static void exchange(PoseStack pose, VertexConsumer out, int overlay, double seconds) {
+        for (int side = -1; side <= 1; side += 2) {
+            Vec3 tray = new Vec3(.5+side*9.81,4.74,7.57);
+            Vec3 rim = new Vec3(.5,15.92,3.72);
+            pad(pose,out,overlay,tray,0xffe0a0,pulse(seconds-.24,.27));
+            for (int i = 0; i < 6; i++) {
+                double t = smooth(.24,2.9,seconds-i*.08);
+                double bend = Math.sin(t*Math.PI);
+                Vec3 point = tray.lerp(rim,t).add(side*2.1*bend,3.3*bend,1.12*bend);
+                int alpha = (int)((228-i*30)*smooth(.14,.39,seconds)*(1-smooth(3,TRANSFER_SECONDS,seconds)));
+                drawMote(pose,out,overlay,point.x,point.y,point.z,1.36f-i*.16f,0xffe6a4,alpha);
+            }
         }
     }
 

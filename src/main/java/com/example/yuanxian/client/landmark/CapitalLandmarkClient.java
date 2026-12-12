@@ -2,8 +2,13 @@ package com.example.yuanxian.client.landmark;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.worldplan.landmark.CapitalLandmarkContent;
-import com.example.yuanxian.worldplan.landmark.LandmarkSurfaceBlock;
 import com.example.yuanxian.worldplan.landmark.DonghuangTransferMenu;
+import com.example.yuanxian.worldplan.landmark.LandmarkAnchor;
+import com.example.yuanxian.worldplan.landmark.LandmarkMenu;
+import com.example.yuanxian.worldplan.landmark.LandmarkPattern;
+import com.example.yuanxian.worldplan.landmark.LandmarkSurfaceBlock;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.RenderType;
@@ -12,9 +17,11 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,23 +31,25 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.Nullable;
 
 @EventBusSubscriber(modid=YuanxianMod.MOD_ID,value=Dist.CLIENT)
 public final class CapitalLandmarkClient {
+    private static final ModelProperty<Integer> CELL = new ModelProperty<>();
+    private static final Direction[] SIDES = {Direction.WEST, Direction.EAST, Direction.DOWN,
+            Direction.UP, Direction.NORTH, Direction.SOUTH};
+
     @SubscribeEvent
     public static void models(ModelEvent.ModifyBakingResult event) {
-        List<List<BakedQuad>> pieces = new ArrayList<>(LandmarkSurfaceBlock.partCount());
-        for (var art : LandmarkMesh.LANDMARKS) {
-            var location = ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID,"block/capital_landmark/"+art.id());
-            var sprite = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS,location));
-            for (var part : art.parts()) {
-                pieces.add(part.faces().stream().map(face -> bake(face,sprite)).toList());
-            }
-        }
-        List<List<BakedQuad>> quads = List.copyOf(pieces);
-        event.getModels().replaceAll((key,model) -> key.id().equals(CapitalLandmarkContent.SURFACE.getId())
-                ? new SurfaceModel(model,quads) : model);
+        var location = ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID, "block/capital_landmark/atlas");
+        var sprite = event.getTextureGetter().apply(new Material(TextureAtlas.LOCATION_BLOCKS, location));
+        var models = new java.util.HashMap<ResourceLocation, SurfaceModel>();
+        event.getModels().replaceAll((key,model) -> {
+            if (!key.id().equals(CapitalLandmarkContent.SURFACE.getId())
+                    && !key.id().equals(CapitalLandmarkContent.DISPLAY.getId())) return model;
+            return models.computeIfAbsent(key.id(), ignored -> new SurfaceModel(model,sprite));
+        });
     }
 
     @SubscribeEvent
@@ -51,6 +60,7 @@ public final class CapitalLandmarkClient {
     @SubscribeEvent
     public static void screens(RegisterMenuScreensEvent event) {
         event.register(DonghuangTransferMenu.TYPE.get(), DonghuangTransferScreen::new);
+        event.register(LandmarkMenu.TYPE.get(), LandmarkScreen::create);
     }
 
     private static BakedQuad bake(LandmarkMesh.Face face, TextureAtlasSprite sprite) {
@@ -59,7 +69,7 @@ public final class CapitalLandmarkClient {
         int packedNormal = (normal.getStepX()*127 & 255)
                 | (normal.getStepY()*127 & 255)<<8 | (normal.getStepZ()*127 & 255)<<16;
         for (int vertex = 0; vertex < 4; vertex++) {
-            var point = face.vertices().get(vertex);
+            var point = face.vertex(vertex);
             int index = vertex*8;
             values[index] = Float.floatToRawIntBits(point.x());
             values[index+1] = Float.floatToRawIntBits(point.y());
@@ -72,23 +82,53 @@ public final class CapitalLandmarkClient {
         return new BakedQuad(values,-1,normal,sprite,true,false);
     }
 
-    /** 整件纹理按世界方块分格，交给原生区块渲染。 */
     private static final class SurfaceModel extends BakedModelWrapper<BakedModel> {
-        private final List<List<BakedQuad>> pieces;
+        private final TextureAtlasSprite atlas;
+        private final LandmarkMesh mesh = LandmarkMesh.INSTANCE;
+        private final Cache<Integer,List<BakedQuad>> pieces = CacheBuilder.newBuilder().maximumSize(4096).build();
 
-        private SurfaceModel(BakedModel original, List<List<BakedQuad>> pieces) {
+        private SurfaceModel(BakedModel original, TextureAtlasSprite sprite) {
             super(original);
-            this.pieces = pieces;
+            atlas = sprite;
         }
 
-        @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
-            if (state == null || side != null) return List.of();
-            return pieces.get(state.getValue(LandmarkSurfaceBlock.PART));
+        @Override public ModelData getModelData(BlockAndTintGetter world, BlockPos pos, BlockState state, ModelData data) {
+            var cell = LandmarkPattern.cell(state, pos);
+            if (cell == null) return data;
+            var form = LandmarkAnchor.clientForm(cell,pos);
+            if (form == LandmarkAnchor.Form.ASSEMBLING) return data;
+            if (form == LandmarkAnchor.Form.FORMED) {
+                if (mesh.start(cell.index()) == mesh.end(cell.index())) return data;
+                return data.derive().with(CELL,cell.index()).build();
+            }
+            // 未成形时露出原料整格，包括被移去的方块周围原本没有雕面的侧壁。
+            int exposed = 0;
+            for (int i = 0; i < SIDES.length; i++) {
+                if (!(world.getBlockState(pos.relative(SIDES[i])).getBlock() instanceof LandmarkSurfaceBlock))
+                    exposed |= 1 << i;
+            }
+            return exposed == 0 ? data : data.derive().with(CELL, -((cell.role() << 6) | exposed)).build();
         }
 
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                                                   RandomSource random, ModelData data, @Nullable RenderType layer) {
-            return getQuads(state,side,random);
+            Integer index = data.get(CELL);
+            if (side != null || index == null) return List.of();
+            return pieces.asMap().computeIfAbsent(index,this::build);
+        }
+
+        private List<BakedQuad> build(int index) {
+            var quads = new ArrayList<BakedQuad>();
+            if (index >= 0) {
+                for (int at = mesh.start(index); at < mesh.end(index); at += LandmarkMesh.FACE_BYTES)
+                    quads.add(bake(mesh.face(at),atlas));
+            } else {
+                int key = -index;
+                for (int i = 0; i < SIDES.length; i++) {
+                    if ((key & (1 << i)) != 0) quads.add(bake(mesh.rough(key >> 6,i),atlas));
+                }
+            }
+            return List.copyOf(quads);
         }
     }
 

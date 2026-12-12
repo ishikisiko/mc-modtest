@@ -25,6 +25,16 @@ public record AptitudeState(boolean initialized, AptitudeValues scores, Map<Stri
     }
     public AptitudeState withScores(AptitudeValues next) { return new AptitudeState(true, next, progress, receipts, training); }
     public AptitudeState withTraining(Optional<AptitudeTraining> next) { return new AptitudeState(initialized, scores, progress, receipts, next); }
+    /** 培养获得且还留在该项的点数。初始抽取值与尚未结算的实践进度都不计入。 */
+    public int trained(String id, int total) {
+        return Math.clamp(progress.getOrDefault("trained/" + id, 0L), 0, total);
+    }
+
+    public AptitudeState withTrained(String id, int value) {
+        if (value < 0 || !AptitudeRules.get().valid(id)) throw new IllegalArgumentException("无效的培养点数");
+        return counter(false, "trained/" + id, value);
+    }
+
     public AptitudeState counter(boolean receipt, String key, long value) {
         var next = new java.util.TreeMap<>(receipt ? receipts : progress); next.put(key, value);
         return new AptitudeState(initialized, scores, receipt ? progress : next, receipt ? next : receipts, training);

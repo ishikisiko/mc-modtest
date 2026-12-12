@@ -68,6 +68,11 @@ public final class AptitudeRuntime {
     public static boolean add(ServerPlayer player, String id, int amount, String source) {
         int old = score(player, id), next = AptitudeRules.add(old, amount);
         if (next == old || !set(player, id, next)) return false;
+        if (AptitudeRules.get().elements().contains(id) || AptitudeRules.get().weapons().contains(id)) {
+            var state = CultivationService.aptitudes(player);
+            int trained = state.trained(id, old) + (next - old);
+            CultivationService.replaceAptitudes(player, state.withTrained(id, trained), false);
+        }
         player.displayClientMessage(Component.literal(name(id) + "资质 +" + (next - old) + "（" + source + "），当前 " + next), false);
         return true;
     }

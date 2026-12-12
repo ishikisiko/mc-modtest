@@ -557,6 +557,7 @@ public final class ModItems {
                         output.accept(LEGENDARY_TREASURE_CHEST.get());
                         output.accept(DRYING_RACK_ITEM.get());
                         output.accept(CULTIVATION_HANDBOOK.get());
+                        com.example.yuanxian.worldplan.landmark.LandmarkItems.creative(output);
                         var aptitudeRules = com.example.yuanxian.aptitude.AptitudeRules.get();
                         for (String topic : aptitudeRules.ids()) output.accept(com.example.yuanxian.aptitude.AptitudeContent.create(
                                 aptitudeRules.elements().contains(topic) ? "fruit" : "book", topic, 1));

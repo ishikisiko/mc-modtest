@@ -1,94 +1,126 @@
 package com.example.yuanxian.client.landmark;
 
 import com.example.yuanxian.resources.BuiltinResources;
-import com.example.yuanxian.worldplan.landmark.LandmarkSurfaceBlock;
-import java.io.DataInputStream;
+import com.example.yuanxian.worldplan.landmark.LandmarkPattern;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.zip.GZIPInputStream;
 import net.minecraft.core.Direction;
 
+/** 客户端只常驻六字节的矩形描述，按正在编网的区块展开。 */
 final class LandmarkMesh {
-    private static final Direction[] DIRECTIONS = {
+    private static final Direction[] NORMALS = {
             Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH
     };
-    static final List<Art> LANDMARKS = read();
+    static final int FACE_BYTES = 6;
+    static final LandmarkMesh INSTANCE = read();
+
+    private final byte[] data;
+    private final int width;
+    private final int height;
+    private final int[] offsets;
+    private final List<List<LandmarkPattern.Cell>> glowing = new ArrayList<>();
+
+    private static LandmarkMesh read() {
+        String path = "assets/yuanxian/capital_landmark/mesh.bin.gz";
+        try (var stream = new GZIPInputStream(BuiltinResources.open(path))) {
+            int limit = 16 * 1024 * 1024;
+            byte[] bytes = stream.readNBytes(limit + 1);
+            if (bytes.length > limit || bytes.length < 76) throw new IOException("地标雕面长度异常");
+            return new LandmarkMesh(bytes);
+        } catch (IOException error) {
+            throw new UncheckedIOException("无法读取地标雕面", error);
+        }
+    }
+
+    private LandmarkMesh(byte[] bytes) throws IOException {
+        data = bytes;
+        var input = ByteBuffer.wrap(bytes);
+        if (input.getInt() != 0x594c4d32) throw new IOException("地标雕面版本无效");
+        width = Short.toUnsignedInt(input.getShort());
+        height = Short.toUnsignedInt(input.getShort());
+        int count = input.getInt();
+        if (width == 0 || height == 0 || count != LandmarkPattern.count())
+            throw new IOException("地标格表与雕面不符");
+        offsets = new int[count];
+        input.position(12 + 16 * 4);
+        for (var pattern : LandmarkPattern.all()) {
+            var lights = new ArrayList<LandmarkPattern.Cell>();
+            for (var cell : pattern.cells()) {
+                int index = cell.index();
+                if (input.remaining() < 2) throw new IOException("缺少地标构件");
+                int layers = input.get() & 255;
+                int faces = input.get() & 255;
+                if (layers != 0 && faces != 0) lights.add(cell);
+                offsets[index] = input.position();
+                if (faces * FACE_BYTES > input.remaining()) throw new IOException("缺少地标切面");
+                for (int i = 0; i < faces; i++) {
+                    int code = input.get() & 255;
+                    int rect = input.get() & 255;
+                    int u = Short.toUnsignedInt(input.getShort());
+                    int v = Short.toUnsignedInt(input.getShort());
+                    int du = ((rect >> 4) & 3) + 1;
+                    int dv = (rect & 3) + 1;
+                    if (code >= 30 || (rect >> 6) + du > 4 || (rect >> 2 & 3) + dv > 4
+                            || u + du * 4 > width || v + dv * 4 > height)
+                        throw new IOException("地标切面越界");
+                }
+            }
+            glowing.add(List.copyOf(lights));
+        }
+        if (input.hasRemaining()) throw new IOException("地标雕面末尾有多余数据");
+    }
+
+    List<LandmarkPattern.Cell> glowing(int kind) {
+        return glowing.get(kind);
+    }
+
+    int glow(int index) {
+        return data[offsets[index] - 2] & 255;
+    }
+
+    int start(int index) {
+        return offsets[index];
+    }
+
+    int end(int index) {
+        return offsets[index] + (data[offsets[index] - 1] & 255) * FACE_BYTES;
+    }
+
+    private int pixel(int at) {
+        return (data[at] & 255) << 8 | (data[at+1] & 255);
+    }
+
+    Face face(int at) {
+        return new Face(data[at], data[at+1] & 255, pixel(at+2), pixel(at+4));
+    }
+
+    Face rough(int role, int direction) {
+        int at = 12 + (role - 1) * 4;
+        return new Face(direction * 5 + (direction & 1) * 4, 0x33, pixel(at), pixel(at+2));
+    }
 
     record Vertex(float x, float y, float z, float u, float v) {}
-    record Face(Direction direction, List<Vertex> vertices) {}
-    record Part(int x, int y, int z, int glowLayers, List<Face> faces) {}
-    record Art(String id, int minX, int maxX, int maxY, List<Part> parts, List<Part> glowing) {}
 
-    private static List<Art> read() {
-        String path = "assets/yuanxian/capital_landmark/mesh.bin.gz";
-        try (var stream = Objects.requireNonNull(BuiltinResources.open(path), path);
-             var input = new DataInputStream(new GZIPInputStream(stream))) {
-            if (input.readInt() != 0x594c4d31 || input.readUnsignedByte() != 2) {
-                throw new IOException("省城地标模型格式无效");
-            }
-            List<Art> arts = new ArrayList<>();
-            int parts = 0;
-            for (String id : List.of("donghuang", "lingyue")) {
-                int minX = input.readByte(), minY = input.readByte();
-                int maxX = input.readByte(), maxY = input.readByte();
-                int count = input.readUnsignedShort();
-                if (minX >= maxX || minY >= maxY || count < 1 || count + parts > LandmarkSurfaceBlock.partCount()) {
-                    throw new IOException("省城地标模型范围无效");
-                }
-                List<Part> entries = new ArrayList<>(count);
-                List<Part> glowing = new ArrayList<>();
-                for (int i = 0; i < count; i++) {
-                    int x = input.readByte(), y = input.readByte(), z = input.readByte();
-                    int faces = input.readUnsignedByte(), layers = input.readUnsignedByte();
-                    if (x < minX || x >= maxX || y < minY || y >= maxY) {
-                        throw new IOException("省城地标构件越界");
-                    }
-                    List<Face> quads = new ArrayList<>(faces);
-                    for (int j = 0; j < faces; j++) {
-                        int direction = input.readUnsignedByte(), plane = input.readUnsignedByte();
-                        int a = input.readUnsignedByte(), b = input.readUnsignedByte();
-                        int c = input.readUnsignedByte(), d = input.readUnsignedByte();
-                        if (direction >= 6 || plane > 4 || a >= b || c >= d || b > 4 || d > 4) {
-                            throw new IOException("省城地标模型切面无效");
-                        }
-                        quads.add(quad(direction,plane,a,b,c,d,x,y,minX,minY,maxX,maxY));
-                    }
-                    Part part = new Part(x,y,z,layers,List.copyOf(quads));
-                    entries.add(part);
-                    if (layers != 0 && !quads.isEmpty()) glowing.add(part);
-                }
-                parts += count;
-                arts.add(new Art(id,minX,maxX,maxY,List.copyOf(entries),List.copyOf(glowing)));
-            }
-            if (parts != LandmarkSurfaceBlock.partCount() || input.read() != -1) {
-                throw new IOException("省城地标模型与碰撞索引不一致");
-            }
-            return List.copyOf(arts);
-        } catch (IOException error) {
-            throw new UncheckedIOException("无法读取省城地标模型", error);
+    record Face(int code, int rect, int u, int v) {
+        Direction direction() {
+            return NORMALS[code / 5];
+        }
+
+        Vertex vertex(int corner) {
+            int side = code / 5, axis = side / 2;
+            boolean forward = ((side & 1) == 1) != (axis == 1);
+            int j = forward ? corner : (4 - corner) % 4;
+            int du = j == 1 || j == 2 ? (rect >> 4 & 3) + 1 : 0;
+            int dv = j >= 2 ? (rect & 3) + 1 : 0;
+            float fixed = code % 5 * .25f;
+            float first = ((rect >> 6) + du) * .25f;
+            float second = ((rect >> 2 & 3) + dv) * .25f;
+            return new Vertex(axis == 0 ? fixed : first, axis == 0 ? first : axis == 1 ? fixed : second,
+                    axis == 2 ? fixed : second, (u + 4f * du) / INSTANCE.width, (v + 4f * dv) / INSTANCE.height);
         }
     }
-
-    private static Face quad(int direction, int plane, int a, int b, int c, int d,
-                             int x, int y, int minX, int minY, int maxX, int maxY) {
-        int axis = direction / 2;
-        boolean forward = ((direction & 1) == 1) != (axis == 1);
-        List<Vertex> vertices = new ArrayList<>(4);
-        for (int i = 0; i < 4; i++) {
-            int j = forward ? i : (4-i)%4;
-            float first = (j == 0 || j == 3 ? a : b)*.25f;
-            float second = (j < 2 ? c : d)*.25f;
-            float fixed = plane*.25f;
-            float px = axis == 0 ? fixed : first;
-            float py = axis == 0 ? first : axis == 1 ? fixed : second;
-            float pz = axis == 2 ? fixed : second;
-            vertices.add(new Vertex(px,py,pz,(x+px-minX)/(maxX-minX),(y+py-minY)/(maxY-minY)));
-        }
-        return new Face(DIRECTIONS[direction],List.copyOf(vertices));
-    }
-
-    private LandmarkMesh() {}
 }
