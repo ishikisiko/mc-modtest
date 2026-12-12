@@ -29,10 +29,12 @@ final class ArtVoxels {
         this.origin = origin;
     }
 
-    private void vertex(Vec3 p, int color, float u, float v, Vec3 normal) {
+    private void vertex(Vec3 p, int color, float u, float v) {
+        // The emissive entity shader still applies directional lighting. Faces have their
+        // own tint below, so use a common lit normal to keep the signal bright from the side.
         vertices.addVertex(pose, (float) p.x, (float) p.y, (float) p.z)
                 .setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT).setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
+                .setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
     }
 
     private void face(Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 normal, int rgb, double alpha) {
@@ -41,10 +43,10 @@ final class ArtVoxels {
                 | ((int) (((rgb >> 16) & 255) * shade) << 16)
                 | ((int) (((rgb >> 8) & 255) * shade) << 8)
                 | (int) ((rgb & 255) * shade);
-        vertex(a, color, 0, 0, normal);
-        vertex(b, color, 1, 0, normal);
-        vertex(c, color, 1, 1, normal);
-        vertex(d, color, 0, 1, normal);
+        vertex(a, color, 0, 0);
+        vertex(b, color, 1, 0);
+        vertex(c, color, 1, 1);
+        vertex(d, color, 0, 1);
     }
 
     void beam(Vec3 a, Vec3 b, double width, int color, double alpha) {
@@ -81,10 +83,10 @@ final class ArtVoxels {
     }
 
     void edge(Vec3 from, Vec3 to, double width, Tint c) {
-        beam(from, to, width, c.mid, .92);
-        double lift = width * .4;
-        beam(from.add(0, lift, 0), to.add(0, lift, 0), width * .39, c.core, 1);
-        beam(from.add(0, -lift, 0), to.add(0, -lift, 0), width * .48, c.deep, .82);
+        beam(from, to, width * 1.25, c.mid, .24);
+        beam(from, to, width * .48, c.core, 1);
+        double lift = width * .37;
+        beam(from.add(0, -lift, 0), to.add(0, -lift, 0), width * .28, c.deep, .58);
     }
 
     static Vec3 radial(Vec3 center, Vec3 u, Vec3 v, double radius, double angle) {

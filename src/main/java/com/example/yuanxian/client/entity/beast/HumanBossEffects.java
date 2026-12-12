@@ -314,15 +314,15 @@ final class HumanBossEffects {
             Vec3 center = pose.mist(move, art, i, tick);
             double height = .109 * Math.sin(i * 1.41 + tick * .25);
             Vec3 at = center.add(0, height, 0);
-            mesh.cube(at, .24 + .076 * Math.sin(i * 1.7 + tick * .29), JADE.mid(), .73);
+            mesh.cube(at, .24 + .076 * Math.sin(i * 1.7 + tick * .29), JADE.mid(), .32);
             Vec3 crest = at.add(0, .155, 0);
-            if (previous != null) mesh.beam(crest, previous, .066, JADE.core(), .87);
+            if (previous != null) mesh.beam(crest, previous, .056, JADE.core(), .66);
             previous = crest;
             for (int j = 0; j < 5; j++) {
                 double age = (tick * .068 + i * .37 + j * .2) % 1;
                 Vec3 p = center.subtract(pose.forward().scale(age * .83))
                         .add(0, Math.sin(i * 2.71 + j) * age * .73 + .23, 0);
-                mesh.cube(p, .21 * (1 - age), j % 2 == 0 ? JADE.core() : JADE.mid(), .77 * (1 - age));
+                mesh.cube(p, .21 * (1 - age), j % 2 == 0 ? JADE.core() : JADE.mid(), .46 * (1 - age));
             }
         }
     }
