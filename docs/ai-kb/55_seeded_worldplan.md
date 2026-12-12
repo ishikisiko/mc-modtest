@@ -163,7 +163,7 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 ## 0.200.0 八座地标与多方块识别
 
-[地标施工器](../../tools/province_capitals/renovation/landmarks.py)读取[一体化蓝图](../../blueprints/province_capitals/renovation/landmarks.zip)。每条 `.cells` 记录依次是有符号的局部格坐标、构件角色及按 X、Y、Z 排列的 4×4×4 个材质编号，0 为空气。原点由 `index.json` 标注。`.engraving` 收录古剑与玄璧的跨格纹样。中州只替换原悬桥上浑仪的占格；另七城完成街坊布置后复核每一格。
+[八件雕塑的建模源](../../tools/landmark_sculptures/__main__.py)各自维护体素场，共用材料表和跨格刻纹。美术改稿后用 `python3 -m tools.landmark_sculptures` 导出，附加 `--check` 可核对逐格数据、纹样和索引。导出需要 NumPy 和 SciPy，会检查从基座上方截取的主体是否连通。日常构建由[地标施工器](../../tools/province_capitals/renovation/landmarks.py)读取[一体化蓝图](../../blueprints/province_capitals/renovation/landmarks.zip)。每条 `.cells` 记录依次是有符号的局部格坐标、构件角色及按 X、Y、Z 排列的 4×4×4 个材质编号，0 为空气。原点由 `index.json` 标注。`.engraving` 收录古剑与玄璧的跨格纹样。中州只替换原悬桥上浑仪的占格；另七城完成街坊布置后复核每一格。
 
 [地标格表](../../src/main/java/com/example/yuanxian/worldplan/landmark/LandmarkPattern.java)按页号和区块内列号定位构件。服务器每座只用一个[核心](../../src/main/java/com/example/yuanxian/worldplan/landmark/LandmarkAnchor.java)，缓存已加载分块的核对结果。换件后复查所在组，打开和结算时复读整座。缺件时显示整格原料；分块未载入时暂停结算，保留已知形态。稳定雕面交给区块编网，修复成形时按多方块丹炉的成形时长短暂绘制整件。古剑、玄璧沿用[流光配置](../../blueprints/province_capitals/renovation/landmark_lights.json)。
 
