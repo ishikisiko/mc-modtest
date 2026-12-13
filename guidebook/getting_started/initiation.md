@@ -14,7 +14,7 @@ item_ids:
 
 先测灵觉醒，再使用传功碑或《基础吐纳诀》秘籍。
 
-普通生存玩家可以从修仙面板进入个人阡镇秘境，在药庐院内使用这两块碑。打开面板：<KeyBind id="key.yuanxian.open_cultivation_profile" /> →「行迹」→「进入阡镇秘境」。详细入口见[开局与阡镇学徒](./first_steps.md)。进入秘境不会自动接受任务。
+普通生存玩家可以从修仙面板进入个人阡镇秘境，在药庐院内使用这两块碑。打开面板：<KeyBind id="key.yuanxian.open_cultivation_profile" /> →「行迹」→「进入阡镇秘境」。详细入口见[开局与入门任务](./first_steps.md)。进入秘境不会自动接受任务。
 
 <Row>
   <BlockImage id="yuanxian:spirit_testing_stele" scale="1.5" />

@@ -1,5 +1,7 @@
 package com.example.yuanxian.forging.array;
 
+import com.example.yuanxian.story.craft.FirstCraft;
+import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.machine.ChamberHost;
 
 import com.example.yuanxian.forging.*;
@@ -29,7 +31,7 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
             @Override public boolean mayPickup(Player p){return !active();}
             @Override public int getMaxStackSize(){return 1;}
         });
-        addSlot(new Slot(inventory,1,268,42){@Override public boolean mayPlace(ItemStack stack){return false;}});
+        addSlot(new FirstCraftOutput(inventory, 1, 268, 42, FirstCraft.PICKAXE));
         addSlot(new Slot(inventory,2,177,74){
             @Override public boolean isActive(){return !showsDirect() || hasItem();}
             @Override public boolean mayPlace(ItemStack stack){return !active()&&AuxiliaryRefining.validSeed(stack);}
@@ -100,6 +102,6 @@ public final class ForgingArrayMenu extends AbstractContainerMenu {
         else if(index<31){if(!moveItemStackTo(stack,31,40,false))return ItemStack.EMPTY;}
         else if(!moveItemStackTo(stack,4,31,false))return ItemStack.EMPTY;
         if(stack.isEmpty())slot.setByPlayer(ItemStack.EMPTY);else slot.setChanged();
-        if(stack.getCount()==original.getCount())return ItemStack.EMPTY;slot.onTake(player,stack);return original;
+        if(stack.getCount()==original.getCount())return ItemStack.EMPTY;slot.onTake(player,original);return original;
     }
 }

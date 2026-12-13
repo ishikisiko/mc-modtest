@@ -29,6 +29,7 @@ public final class StoryClient {
         NeoForge.EVENT_BUS.addListener(ClientStory::logout);
         NeoForge.EVENT_BUS.addListener(ClientTownMap::logout);
         NeoForge.EVENT_BUS.addListener(StoryMarker::capture);
+        NeoForge.EVENT_BUS.addListener(CraftCues::crafting);
     }
     private static void keys(RegisterKeyMappingsEvent event) { event.register(TRACKER); event.register(JOURNAL); }
 }

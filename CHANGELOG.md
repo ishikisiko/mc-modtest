@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.202.0
+
+- 在「行迹 → 入门任务」中可追踪第一把精铁镐、第一炉回灵丹或第一张镇步符。只在追踪时提示下一步，并标出工位、按钮或槽位。
+- 亲手制作并从工位取出成品后，可在任务页领取一次奖励。取消追踪不影响完成记录。背包放不下时可整理后再领。
+- 新增行迹追踪和领奖消息，客户端与服务端需一同更新。沿用源仙现有前置。
+
 ## 0.201.0
 
 - 新增三位与普通修士同等大小的首领：剑修陆停舟、拳修韩伏山、丹修温见素。每人有四招，能自行发起，前一击落空仍会继续出招。

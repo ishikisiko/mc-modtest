@@ -1,5 +1,6 @@
 package com.example.yuanxian.talisman;
 
+import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.crafting.CraftingAptitudes;
 import com.example.yuanxian.cultivation.crafting.CraftingRules;
@@ -30,13 +31,16 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
             case 0 -> selected; case 1 -> batch == null ? 0 : batch.pulses();
             case 2 -> batch == null ? TalismanRules.get().draw("pulses") : batch.required();
             case 3 -> status; case 4 -> batch == null ? 0 : batch.quality();
-            case 5 -> active() ? 1 : 0; case 6 -> batch == null ? 0 : batch.aptitude(); default -> 0;
+            case 5 -> active() ? 1 : 0; case 6 -> batch == null ? 0 : batch.aptitude();
+            case 7 -> batch != null && batch.owner().equals(viewer) ? 1 : 0;
+            default -> 0;
         }; }
         public void set(int i, int value) { }
-        public int getCount() { return 7; }
+        public int getCount() { return 8; }
     };
     public TalismanDeskBlockEntity(BlockPos p, BlockState s) { super(TalismanContent.DESK_ENTITY.get(), p, s); }
     public boolean active() { return batch != null || corrupt; }
+    public boolean hasDraft(UUID player) { return batch != null && batch.owner().equals(player); }
     private ServerPlayer liveViewer() {
         if (level == null || level.getServer() == null || viewer == null) return null;
         ServerPlayer p = level.getServer().getPlayerList().getPlayer(viewer);
@@ -107,6 +111,7 @@ public final class TalismanDeskBlockEntity extends BlockEntity implements Worldl
             if (batch == null) { items.get(0).shrink(r.draw("paper_count")); items.get(1).shrink(r.draw("ink_count")); }
             batch = next.advance(); status = 1;
             if (batch.pulses() == batch.required()) {
+                FirstCraftOutput.draw(this, batch.owner(), result, items.get(2));
                 if (items.get(2).isEmpty()) items.set(2, result); else items.get(2).grow(result.getCount());
                 com.example.yuanxian.aptitude.AptitudeRuntime.crafted(p, "talisman", Integer.toString(batch.recipe()), batch.quality(), result);
                 batch = null; needsRelease = true; session.stop(); status = 8;

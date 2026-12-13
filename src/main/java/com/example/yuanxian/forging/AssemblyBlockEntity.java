@@ -1,5 +1,7 @@
 package com.example.yuanxian.forging;
 
+import com.example.yuanxian.story.craft.FirstCraft;
+import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.block.ModBlockEntities;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
@@ -38,6 +40,7 @@ public final class AssemblyBlockEntity extends FoundryBlockEntity {
         if(!items.get(2).isEmpty()||!items.get(3).isEmpty()){status=5;return;}
         progress++;setChanged();if(progress<duration)return;
         items.set(0,ItemStack.EMPTY);if(!material.isEmpty())items.get(1).shrink(1);items.set(2,frozen);items.set(3,returned);
+        FirstCraftOutput.replace(this, FirstCraft.PICKAXE, WorkshopItems.valid(snapshot) ? owner : null, frozen);
         var actor=owner==null?null:((net.minecraft.server.level.ServerLevel)level).getServer().getPlayerList().getPlayer(owner);
         if(!frozen.isEmpty()&&com.example.yuanxian.aptitude.AptitudeRuntime.nearStation(actor,level,worldPosition))com.example.yuanxian.aptitude.AptitudeRuntime.equipmentCompleted(actor,frozen,false);
         if(quality==0&&actor!=null)actor.displayClientMessage(net.minecraft.network.chat.Component.literal("炼器失败，材料已消耗。"),false);

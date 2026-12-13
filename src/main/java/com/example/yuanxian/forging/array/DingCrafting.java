@@ -1,5 +1,7 @@
 package com.example.yuanxian.forging.array;
 
+import com.example.yuanxian.story.craft.FirstCraft;
+import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.cultivation.crafting.CraftingQualityRules;
 import com.example.yuanxian.cultivation.crafting.CraftingTalents;
 import com.example.yuanxian.forging.*;
@@ -173,6 +175,7 @@ public final class DingCrafting {
         if (!root.getItem(1).isEmpty() || !root.hasChamber(ChamberEntity.Mode.OUTPUT)) return 3;
         if (++progress < duration) return 1;
         root.setItem(1, finished);
+        FirstCraftOutput.replace(root, FirstCraft.PICKAXE, authorizer, finished);
         var player = root.getLevel().getServer().getPlayerList().getPlayer(authorizer);
         if (player != null) {
             if (finished.isEmpty()) ForgingCompletion.failed(player);

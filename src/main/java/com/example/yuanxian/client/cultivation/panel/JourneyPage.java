@@ -2,7 +2,9 @@ package com.example.yuanxian.client.cultivation.panel;
 
 import com.example.yuanxian.client.story.ClientStory;
 import com.example.yuanxian.client.story.JourneyView;
-import com.example.yuanxian.client.story.OpeningGuidePreview;
+import com.example.yuanxian.client.story.ClientFirstCrafts;
+import com.example.yuanxian.client.story.FirstCraftList;
+import com.example.yuanxian.client.story.FirstCraftScreen;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,6 +15,7 @@ import net.minecraft.network.chat.Component;
 public final class JourneyPage extends PanelPage {
     private PanelButton travel;
     private PanelButton tutorial;
+    private FirstCraftList tasks;
     private PanelButton questStatus,questTravel;
     private boolean questRealm(){var mc=Minecraft.getInstance();return mc.level!=null&&mc.level.dimension().location().toString().startsWith("yuanxian:expedition/");}
     private static void command(String command){var mc=Minecraft.getInstance();if(mc.getConnection()!=null)mc.getConnection().sendCommand(command);if(mc.screen!=null)mc.screen.onClose();}
@@ -24,13 +27,15 @@ public final class JourneyPage extends PanelPage {
                 mc.level==null?"":mc.level.dimension().location().toString());
     }
     @Override public boolean requiresProfile(){return false;}
-    @Override public int topInset(){return 24;}
+    private boolean showTasks() {
+        var story = ClientStory.snapshot();
+        return !questRealm() && (story == null || !story.available());
+    }
+    @Override public int topInset(){return showTasks() ? 0 : 24;}
     @Override public int init(int x,int y,int width,int height,Consumer<AbstractWidget> widgets) {
+        tasks = new FirstCraftList(x, y, width, height - 52, widgets);
         tutorial = new PanelButton(PanelButton.Style.ACTION, CultivationInkTheme.JADE, x, y + 1, width, 19,
-                Component.literal("入门教学预览"), button -> {
-                    var minecraft = Minecraft.getInstance();
-                    OpeningGuidePreview.open(minecraft.screen);
-                });
+                Component.literal("入门任务"), button -> FirstCraftScreen.open(Minecraft.getInstance().screen));
         tutorial.setInk(true);
         tutorial.setPrimary(true);
         widgets.accept(tutorial);
@@ -51,12 +56,15 @@ public final class JourneyPage extends PanelPage {
     }
     @Override public void setVisible(boolean value) {
         if(!value){reported=null;reportedQuest=null;}
-        if(tutorial!=null)tutorial.visible=value;
+        boolean inline = value && showTasks();
+        if(tasks!=null)tasks.setVisible(inline);
+        if(tutorial!=null)tutorial.visible=value && !inline;
         if(travel!=null)travel.visible=value && model().travel()!=JourneyView.Travel.NONE;
         if(questStatus!=null){questStatus.visible=value;questTravel.visible=value;}
     }
     @Override public void refresh(PanelContext context,boolean showing) {
         if(travel==null)return;
+        tutorial.setMessage(Component.literal(ClientFirstCrafts.hasReward() ? "入门任务（有奖励可领）" : "入门任务"));
         var action=model().travel();travel.visible=showing && action!=JourneyView.Travel.NONE;
         travel.active=travel.visible;travel.setMessage(Component.literal(action.label));
         questStatus.visible=showing;questTravel.visible=showing;questTravel.setMessage(Component.literal(questRealm()?"暂离远征":"进入远征"));
@@ -79,7 +87,12 @@ public final class JourneyPage extends PanelPage {
     }
     private static void logQuest(String action,PanelButton button,double sx,double sy){org.slf4j.LoggerFactory.getLogger(JourneyPage.class).info("QUEST_JOURNAL action={} x={} y={} w={} h={} page=H_JOURNEY",action,Math.round(button.getX()*sx),Math.round(button.getY()*sy),Math.round(button.getWidth()*sx),Math.round(button.getHeight()*sy));}
     @Override public int render(GuiGraphics g,PanelContext c,int x,int y,int width,int viewportHeight) {
+        if (showTasks()) {
+            tasks.render(g);
+            return viewportHeight;
+        }
         int start=y;var data=model();
+        y += 5;
         if(questRealm()){
             CultivationInkTheme.title(g,c.font(),"委托远征",x+3,y,width-6);y+=21;
             y=text(g,c,"清除沿途守敌后，前往出口磁石验核。上方进度条显示必经守敌的清剿进度。",x+3,y,width-6,CultivationInkTheme.INK)+9;

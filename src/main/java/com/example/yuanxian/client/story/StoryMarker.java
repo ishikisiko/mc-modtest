@@ -5,6 +5,7 @@ import com.example.yuanxian.client.cultivation.panel.PanelFonts;
 import com.example.yuanxian.client.townmap.ClientTownMap;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.story.net.StorySnapshotPayload;
+import com.example.yuanxian.story.craft.CraftHint;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.GuiGraphics;
@@ -52,20 +53,42 @@ final class StoryMarker {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         frame = null;
         if (!gameplayHudVisible()) return;
-        var building = OpeningGuidePreview.previewTarget();
-        if (building == null) building = ClientTownMap.targetInWorld();
+        var hint = ClientFirstCrafts.hint();
+        var building = ClientTownMap.targetInWorld();
         var snapshot = ClientStory.snapshot();
-        if (building == null && !eligible(snapshot)) return;
+        if (hint.target() == null && building == null && !eligible(snapshot)) return;
         var mc = Minecraft.getInstance();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Vec3 feet = building == null ? target(snapshot, partial, false) : building.position();
-        Vec3 marker = building == null ? target(snapshot, partial, true) : feet.add(0, 1.7, 0);
+        Object source;
+        Vec3 feet, marker;
+        if (hint.target() != null) {
+            source = hint;
+            feet = marker = hint.target().getCenter();
+        } else if (building != null) {
+            source = building;
+            feet = building.position();
+            marker = feet.add(0, 1.7, 0);
+        } else {
+            source = snapshot;
+            feet = target(snapshot, partial, false);
+            marker = target(snapshot, partial, true);
+        }
         var position = marker.subtract(event.getCamera().getPosition());
         var clip = new Vector4f((float)position.x, (float)position.y, (float)position.z, 1);
         event.getModelViewMatrix().transform(clip);
         event.getProjectionMatrix().transform(clip);
-        frame = new Frame(mc.level, building == null ? snapshot : building, clip.x, clip.y, clip.w,
+        frame = new Frame(mc.level, source, clip.x, clip.y, clip.w,
                 mc.player.position().distanceTo(feet));
+    }
+
+    static void workstation(GuiGraphics g, CraftHint hint) {
+        var current = frame;
+        if (hint.target() == null || current == null || current.source() != hint
+                || current.level() != Minecraft.getInstance().level) return;
+        var point = StoryMarkerProjection.project(current.x(), current.y(), current.w(), g.guiWidth(), g.guiHeight());
+        if (point == null || point.edge()) return;
+        int half = Math.clamp((int) (g.guiHeight() * .31 / current.w()), 10, 42);
+        CraftCues.corners(g, (int) Math.round(point.x()) - half, (int) Math.round(point.y()) - half, half * 2, half * 2);
     }
 
     static void render(GuiGraphics g, ClientTownMap.Target building, StoryLayout.Rect tracker, int trackerBottom) {

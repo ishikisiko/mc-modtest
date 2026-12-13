@@ -111,8 +111,8 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        // The seal draw quote now synchronizes the spirit-stone grade.
-        assertEquals("96", ModPayloads.PROTOCOL_VERSION);
+        // All payloads share a protocol; the journal now carries first-craft intents and progress.
+        assertEquals("116", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test

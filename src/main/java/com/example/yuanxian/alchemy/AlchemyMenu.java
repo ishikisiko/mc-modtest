@@ -1,5 +1,7 @@
 package com.example.yuanxian.alchemy;
 
+import com.example.yuanxian.story.craft.FirstCraft;
+import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.item.SpiritStoneTags;
 import com.example.yuanxian.block.entity.AlchemyFurnaceBlockEntity;
 import net.minecraft.world.*;
@@ -17,15 +19,18 @@ public final class AlchemyMenu extends AbstractContainerMenu {
     private final ContainerData data;
     private final java.util.List<DataSlot> learned=new java.util.ArrayList<>();
     private final DataSlot currentAptitude;
+    private final DataSlot myResult;
     public AlchemyMenu(int id,Inventory inventory){this(id,inventory,new SimpleContainer(AlchemyFurnaceBlockEntity.SLOT_COUNT),new SimpleContainerData(AlchemyFurnaceBlockEntity.DATA_COUNT));}
     public AlchemyMenu(int id,Inventory inventory,Container container,ContainerData data){
         super(AlchemyMenus.FURNACE.get(),id);checkContainerSize(container,8);checkContainerDataCount(data,8);
         if(!inventory.player.level().isClientSide()&&!(container instanceof AlchemyFurnaceBlockEntity))throw new IllegalArgumentException("A real furnace is required");
         this.container=container;this.data=data;
-        for(int i=0;i<8;i++){final int index=i;addSlot(new Slot(container,i,FURNACE_SLOTS[i][0],FURNACE_SLOTS[i][1]){
+        for(int i=0;i<4;i++){final int index=i;addSlot(new Slot(container,i,FURNACE_SLOTS[i][0],FURNACE_SLOTS[i][1]){
             @Override public boolean mayPlace(ItemStack stack){return !inputLocked(index)&&accepts(index,stack);}
             @Override public boolean mayPickup(Player player){return !inputLocked(index);}
         });}
+        for (int i = 4; i < PLAYER_START; i++)
+            addSlot(new FirstCraftOutput(container, i, FURNACE_SLOTS[i][0], FURNACE_SLOTS[i][1], FirstCraft.PILL));
         for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,70+col*18,140+row*18));
         for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,70+col*18,198));
         addDataSlots(data);
@@ -37,7 +42,9 @@ public final class AlchemyMenu extends AbstractContainerMenu {
         currentAptitude=inventory.player instanceof ServerPlayer p?new DataSlot(){
             public int get(){return com.example.yuanxian.cultivation.CultivationService.craftingAptitudes(p).alchemy();}public void set(int value){}
         }:DataSlot.standalone();addDataSlot(currentAptitude);
+        myResult = addDataSlot(FirstCraftOutput.forViewer(container, inventory.player));
     }
+    public boolean myResult() { return myResult.get() != 0; }
     private static boolean accepts(int index,ItemStack stack){
         return index>=0&&index<3?AlchemyRules.get().isHerb(AlchemyFurnaceBlockEntity.id(stack)):index==3&&SpiritStoneTags.isLowGrade(stack);
     }
@@ -67,6 +74,6 @@ public final class AlchemyMenu extends AbstractContainerMenu {
         else if(index<HOTBAR_START){if(!moveItemStackTo(stack,HOTBAR_START,PLAYER_END,false))return ItemStack.EMPTY;}
         else if(!moveItemStackTo(stack,PLAYER_START,HOTBAR_START,false))return ItemStack.EMPTY;
         if(stack.getCount()==before.getCount())return ItemStack.EMPTY;
-        if(stack.isEmpty())slot.setByPlayer(ItemStack.EMPTY);else slot.setChanged();slot.onTake(player,stack);return before;
+        if(stack.isEmpty())slot.setByPlayer(ItemStack.EMPTY);else slot.setChanged();slot.onTake(player,before);return before;
     }
 }

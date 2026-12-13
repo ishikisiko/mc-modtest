@@ -1,7 +1,14 @@
 package com.example.yuanxian.client.talisman;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.client.cultivation.ClientCultivationState;
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
+import com.example.yuanxian.client.story.ClientFirstCrafts;
+import com.example.yuanxian.client.story.CraftCues;
+import com.example.yuanxian.cultivation.qi.SpiritualPower;
+import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.story.craft.CraftHint;
+import com.example.yuanxian.story.craft.FirstCraft;
 import com.example.yuanxian.client.workstation.MachineArt;
 import com.example.yuanxian.client.workstation.MachineArt.Part;
 import com.example.yuanxian.client.workstation.MachineControl;
@@ -34,6 +41,7 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
                     .toList();
     private final Tooltip holdHint = Tooltip.create(Component.literal("按住符纸注灵，松开暂停"));
     private Button hold;
+    private MachineControl previousRealm, nextRealm;
     private boolean holding;
     private int heartbeat, realm = 1, lastSelected = -1;
 
@@ -53,8 +61,8 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
         super.init();
         recipes.clear();
         holding = false;
-        control(Part.LEFT, 9, 26, 17, 16, Component.literal("上一境界"), b -> changeRealm(-1));
-        control(Part.RIGHT, 78, 26, 17, 16, Component.literal("下一境界"), b -> changeRealm(1));
+        previousRealm = control(Part.LEFT, 9, 26, 17, 16, Component.literal("上一境界"), b -> changeRealm(-1));
+        nextRealm = control(Part.RIGHT, 78, 26, 17, 16, Component.literal("下一境界"), b -> changeRealm(1));
         for (int i = 0; i < icons.size(); i++) {
             int id = i;
             var part =
@@ -227,7 +235,10 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
         String[] status = {
             "", "绘制中", "缺少符纸或灵墨", "出符槽已满或不兼容", "灵力不足", "尚未觉醒", "此符稿由他人起笔", "符稿异常", "成符待取", "修为不足"
         };
-        if (menu.status() > 1 && menu.status() < status.length)
+        boolean tracking = ClientFirstCrafts.tracking(FirstCraft.TALISMAN);
+        if (tracking && menu.selected() == TalismanForm.SNARE.ordinal() && menu.getSlot(2).getItem().isEmpty())
+            drawPower(g);
+        if (!tracking && menu.status() > 1 && menu.status() < status.length)
             CultivationInkTheme.text(
                     g, font, status[menu.status()], 108, 121, 177, MachineArt.MUTED);
         if (menu.active())
@@ -257,7 +268,72 @@ public final class TalismanScreen extends WorkstationScreen<TalismanMenu> {
             }
         }
         super.render(g, mx, my, dt);
+        if (ClientFirstCrafts.tracking(FirstCraft.TALISMAN)) guideSheet(g);
         renderTooltip(g, mx, my);
+    }
+
+    private void drawPower(GuiGraphics g) {
+        var snapshot = ClientCultivationState.snapshot().orElse(null);
+        if (snapshot == null) return;
+        var profile = snapshot.profile();
+        long max = SpiritualPower.equippedCap(minecraft.level.registryAccess(), profile, snapshot.fates(), minecraft.player);
+        if (max <= 0) return;
+        long power = profile.currentSpiritualPower();
+        CultivationInkTheme.text(g, font, "灵力 " + power + "/" + max, 107, 100, 67, MachineArt.INK);
+        CultivationInkTheme.bar(g, 107, 113, 60, (double) power / max, CultivationInkTheme.JADE);
+    }
+
+    private void guideSheet(GuiGraphics g) {
+        var result = menu.getSlot(2).getItem();
+        int target = TalismanForm.SNARE.ordinal();
+        var cue = ClientFirstCrafts.hint().step();
+        if (!result.isEmpty()) {
+            guideSlot(g, 2);
+            guide(g, menu.myResult() && FirstCraft.TALISMAN.matches(result) ? "取走镇步符" : "先把原来的符取走", result);
+        } else if (menu.status() == 7) {
+            guide(g, "符稿异常，换一张制符案", ItemStack.EMPTY);
+        } else if (menu.active() && !menu.myDraft()) {
+            guide(g, "这张符要由起笔的人续画", ItemStack.EMPTY);
+        } else if (menu.active() && menu.selected() != target) {
+            guide(g, "先画完案上的符", icons.get(menu.selected()));
+        } else if (cue.needsStele() || menu.status() == 5) {
+            guide(g, cue.needsStele() ? cue.text : CraftHint.Step.AWAKEN.text, ModItems.SPIRIT_TESTING_STELE_ITEM.get().getDefaultInstance());
+        } else if (menu.selected() != target && realm != 0) {
+            int count = TalismanRules.get().realms().size() + 1;
+            CraftCues.mark(g, realm <= count / 2 ? previousRealm : nextRealm);
+            guide(g, "把符册翻到「通用」", icons.get(target));
+        } else if (menu.selected() != target) {
+            CraftCues.mark(g, recipes.get(target));
+            guide(g, "选镇步符", icons.get(target));
+        } else {
+            guideDrawing(g, icons.get(target));
+        }
+    }
+
+    private void guideDrawing(GuiGraphics g, ItemStack icon) {
+        var rules = TalismanRules.get();
+        if (!menu.active()) {
+            int paper = rules.draw("paper_count") - menu.getSlot(0).getItem().getCount();
+            int ink = rules.draw("ink_count") - menu.getSlot(1).getItem().getCount();
+            if (paper > 0) {
+                guideIngredient(g, 0, TalismanContent.PAPER.get().getDefaultInstance(),
+                        s -> s.is(TalismanContent.PAPER.get()), paper, "素符纸");
+                return;
+            }
+            if (ink > 0) {
+                guideIngredient(g, 1, TalismanContent.INK.get().getDefaultInstance(),
+                        s -> s.is(TalismanContent.INK.get()), ink, "朱砂灵墨");
+                return;
+            }
+        }
+        boolean low = ClientCultivationState.latest()
+                .map(p -> p.currentSpiritualPower() < rules.draw("power_per_pulse")).orElse(false);
+        if (low || menu.status() == 4) {
+            guide(g, holding ? "灵力不足，先松开鼠标" : "等灵力恢复后再画", ItemStack.EMPTY);
+        } else if (!holding) {
+            CraftCues.mark(g, hold);
+            guide(g, menu.active() ? "按住符纸继续画" : "在符纸上按住左键", icon);
+        }
     }
 
     @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)

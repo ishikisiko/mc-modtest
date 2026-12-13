@@ -1,11 +1,16 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.client.story.ClientFirstCrafts;
+import com.example.yuanxian.client.story.CraftCues;
 import com.example.yuanxian.client.workstation.MachineArt;
 import com.example.yuanxian.client.workstation.MachineArt.Face;
 import com.example.yuanxian.client.workstation.MachineArt.Part;
 import com.example.yuanxian.client.workstation.MachineControl;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
+import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.story.craft.CraftGuidance;
+import com.example.yuanxian.story.craft.FirstCraft;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,6 +19,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.*;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Items;
 
 import java.util.*;
 import java.util.function.BooleanSupplier;
@@ -141,8 +147,11 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         g.drawString(font, title, 12, 9, INK, false);
         var piece = menu.piece();
+        boolean guiding = ClientFirstCrafts.tracking(FirstCraft.PICKAXE) && CraftGuidance.pickaxe(menu.input()) != null;
         String detail;
-        if (piece == null)
+        if (guiding)
+            detail = "成形进度 " + piece.points() + " / " + WorkshopRules.get().formingPoints(piece.recipe());
+        else if (piece == null)
             detail = menu.input().isEmpty() ? "在普通炼器鼎起坯，再送入加热窑。" : "持锻锤右键台面再锻；方向沿用器物原有成长规则。";
         else
             detail =
@@ -181,8 +190,8 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
                                 + WorkshopEquipment.amount(
                                         record.manualStrength(craft.forming_points()) * 100)
                                 + "%",
-                        204,
-                        8,
+                        guiding ? 92 : 204,
+                        guiding ? 46 : 8,
                         MUTED,
                         false);
             }
@@ -192,7 +201,30 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
+        if (ClientFirstCrafts.tracking(FirstCraft.PICKAXE) && !menu.busy()) {
+            var piece = CraftGuidance.pickaxe(menu.input());
+            if (piece != null) guideWork(g, piece);
+        }
         renderTooltip(g, mx, my);
+    }
+
+    private void guideWork(GuiGraphics g, Workpiece piece) {
+        if (piece.stage() == 4) {
+            guide(g, "空手右键取下镐坯，送到组装台", ModItems.ASSEMBLY_TABLE.get().getDefaultInstance());
+        } else if (piece.stage() == 3) {
+            CraftCues.mark(g, grind);
+            guide(g, "用燧石精磨", Items.FLINT.getDefaultInstance());
+        } else if (piece.stage() == 2 || menu.heat() < CraftGuidance.requiredHeat(piece)) {
+            guide(g, piece.stage() == 2 ? "把镐坯放回加热窑回火" : "镐坯冷了，送回加热窑",
+                    ModItems.HEATING_KILN.get().getDefaultInstance());
+        } else if (CraftGuidance.needsStrikes(piece)) {
+            guide(g, "关掉面板，持锤右键敲打镐坯", ModItems.FORGING_HAMMER.get().getDefaultInstance());
+        } else if (quench.active) {
+            CraftCues.mark(g, quench);
+            guide(g, "点「淬火」", Items.WATER_BUCKET.getDefaultInstance());
+        } else {
+            guide(g, "锻器台旁要有装满水的淬火水槽", ModItems.QUENCHING_TROUGH.get().getDefaultInstance());
+        }
     }
 
     static final class InkButton extends Button {

@@ -1,5 +1,7 @@
 package com.example.yuanxian.forging;
 
+import com.example.yuanxian.story.craft.FirstCraft;
+import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.block.*;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.spiritstone.SpiritStoneSources;
@@ -102,6 +104,7 @@ public final class PreparationBlockEntity extends FoundryBlockEntity {
         if(progress>=duration){
             boolean bucket=automaticCosts(snapshot.get(ModDataComponents.WORKPIECE.get()),paidRaw).containsKey("minecraft:water_bucket");
             items.set(0,ItemStack.EMPTY);items.set(2,frozen);if(bucket)items.set(3,new ItemStack(Items.BUCKET));
+            FirstCraftOutput.replace(this, FirstCraft.PICKAXE, owner, frozen);
             var actor=owner==null?null:((net.minecraft.server.level.ServerLevel)level).getServer().getPlayerList().getPlayer(owner);
             if(!frozen.isEmpty()&&com.example.yuanxian.aptitude.AptitudeRuntime.nearStation(actor,level,worldPosition))
                 com.example.yuanxian.aptitude.AptitudeRuntime.equipmentCompleted(actor,frozen,false);

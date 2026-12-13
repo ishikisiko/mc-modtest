@@ -1,5 +1,7 @@
 package com.example.yuanxian.talisman;
 
+import com.example.yuanxian.story.craft.FirstCraft;
+import com.example.yuanxian.story.craft.FirstCraftOutput;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.*;
@@ -12,21 +14,24 @@ public final class TalismanMenu extends AbstractContainerMenu {
     public static final int INVENTORY_X = 77;
     private final Container container;
     private final ContainerData data;
-    public TalismanMenu(int id, Inventory inv) { this(id, inv, new SimpleContainer(3), new SimpleContainerData(7)); }
+    private final DataSlot myResult;
+    public TalismanMenu(int id, Inventory inv) { this(id, inv, new SimpleContainer(3), new SimpleContainerData(8)); }
     public TalismanMenu(int id, Inventory inv, Container c, ContainerData d) {
-        super(TalismanContent.MENU.get(), id); checkContainerSize(c, 3); checkContainerDataCount(d, 7);
+        super(TalismanContent.MENU.get(), id); checkContainerSize(c, 3); checkContainerDataCount(d, 8);
         if (!inv.player.level().isClientSide() && !(c instanceof TalismanDeskBlockEntity)) throw new IllegalArgumentException("制符案菜单需要真实方块");
         container = c; data = d;
         int[] xs = {116, 152, 262};
-        for (int i = 0; i < 3; i++) { final int index = i;
+        for (int i = 0; i < 2; i++) { final int index = i;
             addSlot(new Slot(c, i, xs[i], 34) {
                 public boolean mayPlace(ItemStack stack) { return !active() && accepts(index, stack); }
-                public boolean mayPickup(Player p) { return index == 2 || !active(); }
+                public boolean mayPickup(Player p) { return !active(); }
             });
         }
+        addSlot(new FirstCraftOutput(c, 2, xs[2], 34, FirstCraft.TALISMAN));
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inv, 9 + row * 9 + col, INVENTORY_X + col * 18, 156 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, INVENTORY_X + col * 18, 214));
         addDataSlots(d);
+        myResult = addDataSlot(FirstCraftOutput.forViewer(c, inv.player));
     }
     private boolean accepts(int i, ItemStack s) { return i == 0 && s.is(TalismanContent.PAPER.get()) || i == 1 && s.is(TalismanContent.INK.get()); }
     public int selected() { return data.get(0); }
@@ -36,6 +41,8 @@ public final class TalismanMenu extends AbstractContainerMenu {
     public int quality() { return data.get(4); }
     public boolean active() { return data.get(5) != 0; }
     public int aptitude() { return data.get(6); }
+    public boolean myDraft() { return data.get(7) != 0; }
+    public boolean myResult() { return myResult.get() != 0; }
     public boolean isFor(TalismanDeskBlockEntity d) { return container == d; }
     @Override public boolean stillValid(Player p) { return container.stillValid(p); }
     @Override public boolean clickMenuButton(Player p, int button) {
@@ -59,6 +66,6 @@ public final class TalismanMenu extends AbstractContainerMenu {
         else if (!moveItemStackTo(stack, 3, 30, false)) return ItemStack.EMPTY;
         if (stack.getCount() == copy.getCount()) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
-        slot.onTake(p, stack); return copy;
+        slot.onTake(p, copy); return copy;
     }
 }

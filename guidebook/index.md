@@ -9,13 +9,13 @@ item_ids:
 
 # 修行入门录
 
-这本手册介绍当前已经可以使用的玩法。初来时先读[开局与阡镇学徒](./getting_started/first_steps.md)：你会留在主世界，可以自行生存，也可以从修仙面板的「行迹」进入个人阡镇秘境。
+想试试炼器、炼丹或制符，可以先到「行迹」选择[入门任务](./getting_started/first_steps.md)。点「追踪」后，工位上会标出下一步要用的按钮或槽位。
 
 修行从[入门仪式](./getting_started/initiation.md)开始：测灵并确认天命，传承《基础吐纳诀》，随后[打坐积累修为与稳定度，再冲关](./getting_started/cultivation_loop.md)。本书中的按键组件显示你的当前设置；设置过自定义键位后，应以组件显示为准。
 
 ## 按需要查找
 
-- 开始修行：[开局与阡镇学徒](./getting_started/first_steps.md)、[入门仪式](./getting_started/initiation.md)、[天命、技艺与技能分配](./getting_started/fates_and_skills.md)。
+- 开始修行：[开局与入门任务](./getting_started/first_steps.md)、[入门仪式](./getting_started/initiation.md)、[天命、技艺与技能分配](./getting_started/fates_and_skills.md)。
 - 提升境界：[打坐与冲关](./getting_started/cultivation_loop.md)、[筑基与补全根基](./getting_started/foundation_pills.md)、[天道筑基与金丹雷劫](./getting_started/tribulation.md)。
 - 查物品和装备：[查询配方与材料来源](./getting_started/finding_items.md)、[锻造、补铸与炼灵](./getting_started/forging.md)、[储物袋](./getting_started/storage_bags.md)。
 - 调整装备附魔：[扩展附魔台和篆纹阵](./getting_started/seal_array.md)、[仙纹图书馆](./getting_started/cangwen_array.md)。

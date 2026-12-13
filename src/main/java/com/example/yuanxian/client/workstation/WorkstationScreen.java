@@ -1,6 +1,8 @@
 package com.example.yuanxian.client.workstation;
 
+import com.example.yuanxian.client.story.CraftCues;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -56,6 +58,32 @@ public abstract class WorkstationScreen<M extends AbstractContainerMenu> extends
 
     protected final void sockets(GuiGraphics g) {
         for (Slot slot : stationSlots) if (slot.isActive()) MachineArt.socket(g, leftPos + slot.x, topPos + slot.y);
+    }
+
+    /** A single tracked action in the free part of the title bar. Render before tooltips. */
+    protected final void guide(GuiGraphics g, String action, ItemStack icon) {
+        int end = leftPos + imageWidth - 10;
+        int start = leftPos + 18 + font.width(title) + (icon.isEmpty() ? 0 : 18);
+        String label = font.plainSubstrByWidth(action, Math.max(0, end - start));
+        int x = end - font.width(label);
+        if (!icon.isEmpty()) MachineArt.item(g, icon, x - 18, topPos + 4, 14);
+        g.drawString(font, label, x, topPos + 8, MachineArt.INK, false);
+    }
+
+    protected final void guideSlot(GuiGraphics g, int index) {
+        CraftCues.mark(g, leftPos, topPos, menu.getSlot(index));
+    }
+
+    protected final void guideIngredient(GuiGraphics g, int index, ItemStack sample, Predicate<ItemStack> accepts,
+                                         int missing, String name) {
+        var destination = menu.getSlot(index);
+        if (!destination.hasItem()) ingredientHint(g, destination, sample, 0x809D958B);
+        guideSlot(g, index);
+        boolean carrying = accepts.test(menu.getCarried());
+        var source = menu.slots.stream().filter(slot -> slot.container == minecraft.player.getInventory()
+                && accepts.test(slot.getItem())).findFirst().orElse(null);
+        if (!carrying && source != null) CraftCues.mark(g, leftPos, topPos, source);
+        guide(g, !carrying && source == null ? "还缺" + name + " ×" + missing : "放入" + name, sample);
     }
 
     @Override

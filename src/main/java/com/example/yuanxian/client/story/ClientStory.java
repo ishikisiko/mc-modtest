@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.story;
 
 import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.story.net.FirstCraftViewPayload;
 import com.example.yuanxian.story.net.StoryDialoguePayload;
 import com.example.yuanxian.story.net.StorySnapshotPayload;
 import net.minecraft.client.Minecraft;
@@ -20,6 +21,9 @@ public final class ClientStory {
     private static StoryLayout.TrackerMode mode = StoryLayout.TrackerMode.COMPACT;
     private ClientStory() { }
     static void install() {
+        FirstCraftViewPayload.installReceiver(view -> {
+            if (currentWorld()) ClientFirstCrafts.receive(view);
+        });
         StorySnapshotPayload.installReceiver(ClientStory::receiveSnapshot);
         StoryDialoguePayload.installReceiver(ClientStory::receiveDialogue);
     }
@@ -40,9 +44,10 @@ public final class ClientStory {
         snapshotPlayer = null;
         level = null;
         StoryMarker.clear();
-        OpeningGuidePreview.clear();
+        ClientFirstCrafts.clear();
         var mc = Minecraft.getInstance();
-        if (mc.screen instanceof StoryDialogueScreen dialogue) dialogue.dismiss();
+        if (mc.screen instanceof FirstCraftScreen) mc.setScreen(null);
+        else if (mc.screen instanceof StoryDialogueScreen dialogue) dialogue.dismiss();
         else if (mc.screen instanceof com.example.yuanxian.client.cultivation.CultivationProfileScreen panel && panel.journeyOpen()) mc.setScreen(null);
     }
     static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
@@ -99,15 +104,13 @@ public final class ClientStory {
         if (mc.screen instanceof StoryDialogueScreen open && !valid(open)) open.dismiss();
         while (StoryClient.TRACKER.consumeClick()) {
             if (mc.screen == null) {
-                if (OpeningGuidePreview.cycleTracker()) continue;
+                if (ClientFirstCrafts.toggleHud()) continue;
                 mode = mode.next();
                 LOGGER.info("QIANZHEN_STORY_TRACKER mode={}", mode);
             }
         }
         while (StoryClient.JOURNAL.consumeClick()) {
-            if (mc.screen == null && mc.player.isAlive() && !OpeningGuidePreview.reopenTracker()) {
-                mc.setScreen(com.example.yuanxian.client.cultivation.CultivationProfileScreen.journey());
-            }
+            if (mc.screen == null && mc.player.isAlive()) ClientFirstCrafts.journal();
         }
     }
 }

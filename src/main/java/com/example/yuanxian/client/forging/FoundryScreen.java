@@ -1,11 +1,17 @@
 package com.example.yuanxian.client.forging;
 
+import com.example.yuanxian.client.story.ClientFirstCrafts;
+import com.example.yuanxian.client.story.CraftCues;
 import com.example.yuanxian.client.workstation.MachineArt;
 import com.example.yuanxian.client.workstation.MachineArt.Face;
 import com.example.yuanxian.client.workstation.MachineArt.Part;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
 import com.example.yuanxian.forging.*;
 import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.story.craft.CraftGuidance;
+import com.example.yuanxian.story.craft.CraftHint;
+import com.example.yuanxian.story.craft.FirstCraft;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
@@ -14,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import org.lwjgl.glfw.GLFW;
 
@@ -408,6 +415,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             var plan = AssemblyPlan.prepare(menu.input(), menu.material(), 1);
             if (plan.valid()) renderAssemblyPreview(g, plan.result());
         }
+        if (guiding()) return;
         var lines = font.split(Component.literal(status()), 278);
         if (!lines.isEmpty()) g.drawString(font, lines.getFirst(), 10, 130, INK, false);
         if (menu.kind() != FoundryMenu.Kind.PREPARATION)
@@ -509,6 +517,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
+        if (guiding()) guidePickaxe(g);
         renderTooltip(g, mx, my);
         if (menu.kind() == FoundryMenu.Kind.PREPARATION
                 && showRecipe()
@@ -522,6 +531,102 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
                     g.renderTooltip(font, Component.literal("成败与品质在开始装配时按炼器资质随机判定。"), mx, my);
                 else g.renderTooltip(font, plan.result(), mx, my);
             }
+        }
+    }
+
+    private boolean guiding() {
+        return ClientFirstCrafts.tracking(FirstCraft.PICKAXE) && !menu.active()
+                && (menu.input().isEmpty() || CraftGuidance.pickaxe(menu.input()) != null)
+                && (menu.output().isEmpty() || FirstCraft.PICKAXE.matches(menu.output()));
+    }
+
+    private void guidePickaxe(GuiGraphics g) {
+        if (!menu.output().isEmpty() || menu.getSlot(3).hasItem()) {
+            int index = menu.output().isEmpty() ? 3 : 2;
+            guideSlot(g, index);
+            String message = index == 3 ? "取走返还物" : menu.myResult() ? "取走精铁镐" : "先取走原来的镐";
+            if (menu.kind() == FoundryMenu.Kind.PREPARATION) preparationHint(g, message);
+            else guide(g, message, menu.getSlot(index).getItem());
+            return;
+        }
+        switch (menu.kind()) {
+            case PREPARATION -> guidePreparation(g);
+            case KILN -> guideKiln(g);
+            case ASSEMBLY -> guideAssembly(g);
+        }
+    }
+
+    // The ordinary ding has a search field in the title bar. Use its existing status line.
+    private void preparationHint(GuiGraphics g, String text) {
+        g.drawString(font, text, leftPos + 10, topPos + 130, INK, false);
+    }
+
+    private void guidePreparation(GuiGraphics g) {
+        if (!menu.input().isEmpty()) {
+            guideSlot(g, 0);
+            preparationHint(g, "取出镐坯，送到加热窑");
+            return;
+        }
+        var rules = WorkshopRules.get();
+        int target = rules.crafts().indexOf(rules.craft(FirstCraft.PICKAXE.id));
+        if (!matches.contains(target)) {
+            CraftCues.mark(g, search);
+            preparationHint(g, "搜索「精铁镐」");
+        } else if (currentRecipe() != target) {
+            CraftCues.mark(g, currentRecipe() < target ? next : previous);
+            preparationHint(g, "翻到精铁镐的器谱");
+        } else {
+            var recipe = ForgingRules.get().recipe(FirstCraft.PICKAXE.id).orElseThrow();
+            for (var cost : rules.blankCosts(recipe).entrySet()) {
+                var available = ForgingIngredients.available(cost.getKey(), minecraft.player.getInventory().items);
+                if (available.compareTo(java.math.BigInteger.valueOf(cost.getValue())) < 0) {
+                    preparationHint(g, "起坯还缺" + ForgingIngredients.description(cost.getKey()).getString()
+                            + " ×" + (cost.getValue() - available.intValue()));
+                    return;
+                }
+            }
+            CraftCues.mark(g, first);
+            preparationHint(g, menu.status() == 5 ? "材料不足，鼠标移到按钮上查看用量" : "点「起坯」手工锻打，或点「开炉」自动制作");
+        }
+    }
+
+    private void guideKiln(GuiGraphics g) {
+        var piece = CraftGuidance.pickaxe(menu.input());
+        if (piece == null) {
+            guideSlot(g, 0);
+            guide(g, "把镐坯放进加热窑", ModItems.HEATING_KILN.get().getDefaultInstance());
+        } else if (piece.stage() >= 3) {
+            guideSlot(g, 0);
+            guide(g, piece.stage() == 3 ? "取出镐坯，送回锻器台精磨" : "取出镐坯，送到组装台", menu.input());
+        } else if (piece.stage() < 2 && menu.heat() >= FoundryRules.get().heat().minimum()
+                && (menu.heat() >= FoundryRules.get().heat().ideal() || menu.fuel() == 0)) {
+            if (ClientFirstCrafts.hint().step() == CraftHint.Step.TRANSFER)
+                guide(g, "关掉面板，持锤右键旁边的锻器台", ModItems.FORGING_HAMMER.get().getDefaultInstance());
+            else {
+                guideSlot(g, 0);
+                guide(g, "取出热坯，放到锻器台上", menu.input());
+            }
+        } else if (menu.fuel() <= 0 && menu.material().isEmpty()) {
+            guideIngredient(g, 1, Items.COAL.getDefaultInstance(), HeatingKilnBlockEntity::isFuel, 1, "燃料");
+        } else {
+            guide(g, piece.stage() == 2 ? "等镐坯回火" : "等镐坯烧热", menu.input());
+        }
+    }
+
+    private void guideAssembly(GuiGraphics g) {
+        var piece = CraftGuidance.pickaxe(menu.input());
+        if (piece == null || piece.stage() != 4) {
+            guideSlot(g, 0);
+            guide(g, piece == null ? "放入精磨好的镐坯" : "先把镐坯加工到精磨", menu.input());
+        } else if (menu.material().isEmpty()) {
+            var wood = ModItems.FOUNDRY_ITEMS.get("wood_handle").get().getDefaultInstance();
+            guideIngredient(g, 1, wood, s -> s.getItem() instanceof FoundryMaterialItem h && !h.flame(), 1, "柄材");
+        } else if (first.active) {
+            CraftCues.mark(g, first);
+            guide(g, "点夹具装上镐柄", FirstCraft.PICKAXE.product().getDefaultInstance());
+        } else {
+            guideSlot(g, 1);
+            guide(g, assemblyStatus(AssemblyPlan.prepare(menu.input(), menu.material(), 1).reason()), menu.material());
         }
     }
 }

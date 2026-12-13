@@ -1,5 +1,7 @@
 package com.example.yuanxian.block.entity;
 
+import com.example.yuanxian.story.craft.FirstCraft;
+import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.alchemy.*;
 import com.example.yuanxian.alchemy.array.AlchemyArrayTransactions;
 import com.example.yuanxian.block.AlchemyFurnaceBlock;
@@ -39,6 +41,9 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity implements Cont
     public AlchemyFurnaceBlockEntity(BlockPos pos,BlockState state){super(ModBlockEntities.ALCHEMY_FURNACE.get(),pos,state);}
     public static String id(ItemStack stack){return stack.isEmpty()?"":net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();}
     public boolean active(){return batch!=null;}
+    public boolean brewingFor(ServerPlayer player, String recipe) {
+        return active() && batch.brewer().equals(player.getUUID()) && selectedRecipe.equals(recipe);
+    }
     public static boolean outputSlot(int slot){return slot>=OUTPUT_START&&slot<OUTPUT_END;}
     private int recipeIndex(){
         var recipes=AlchemyRules.get().recipes();
@@ -65,7 +70,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity implements Cont
         selectedRecipe=recipe.id();completed=false;captureInputChanges();super.setChanged();
         player.getInventory().setChanged();updateIdleStatus();menu.broadcastChanges();return true;
     }
-    private boolean outputEmpty(){for(int i=OUTPUT_START;i<OUTPUT_END;i++)if(!items.get(i).isEmpty())return false;return true;}
+    public boolean outputEmpty(){for(int i=OUTPUT_START;i<OUTPUT_END;i++)if(!items.get(i).isEmpty())return false;return true;}
     private boolean hasFuel(AlchemyRules.Recipe r){return r!=null&&SpiritStoneTags.isLowGrade(items.get(3))&&items.get(3).getCount()>=r.fuelCount();}
     private void updateIdleStatus(){
         var r=matching();duration=AlchemyRules.get().recipe(selectedRecipe).map(AlchemyRules.Recipe::durationTicks).orElse(0);
@@ -102,14 +107,18 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity implements Cont
             status=plan==null?3:4;
             finished=progress.advance(r.id(),duration,false,plan!=null);
             if(finished){
+                var brewerId = batch.brewer();
                 for(int i=0;i<3;i++)items.get(i).shrink(r.count(i));items.get(3).shrink(r.fuelCount());
                 for(int i=OUTPUT_START;i<OUTPUT_END;i++)items.set(i,plan.get(i-OUTPUT_START));
                 lastSuccess=batch.successfulCount();lastFailures=batch.failures();lastScore=batch.score();
-                var brewer=((net.minecraft.server.level.ServerLevel)level).getServer().getPlayerList().getPlayer(batch.brewer());
+                var brewer=((net.minecraft.server.level.ServerLevel)level).getServer().getPlayerList().getPlayer(brewerId);
                 if(lastSuccess>0&&com.example.yuanxian.aptitude.AptitudeRuntime.nearStation(brewer,level,worldPosition))
                     com.example.yuanxian.aptitude.AptitudeRuntime.crafted(brewer,"alchemy",r.id(),batch.bestQuality(),results.getLast());
                 if(brewer!=null)brewer.displayClientMessage(Component.literal("本炉炼成 "+lastSuccess+" 颗，失败 "+lastFailures+" 颗。"),false);
                 clearBatch();captureInputChanges();completed=true;status=lastSuccess==0?7:6;
+                // Updating a block attachment calls setChanged(), which also checks our ingredient snapshot.
+                FirstCraftOutput.replace(this, FirstCraft.PILL, brewerId,
+                        lastSuccess > 0 ? results.getFirst() : ItemStack.EMPTY);
             }
         }
         boolean lit=active()&&status==4;

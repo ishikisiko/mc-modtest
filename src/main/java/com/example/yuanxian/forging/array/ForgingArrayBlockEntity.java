@@ -228,6 +228,7 @@ public final class ForgingArrayBlockEntity extends BlockEntity implements Worldl
                 }
                 if(progress>=duration){
                     items.set(0,ItemStack.EMPTY);items.set(1,frozen);frozen=ItemStack.EMPTY;snapshot=ItemStack.EMPTY;
+                    com.example.yuanxian.story.craft.FirstCraftOutput.clear(this);
                     if(AuxiliaryRefining.validSeed(items.get(2))){var grown=items.get(2).get(com.example.yuanxian.item.ModDataComponents.FIRE_SEED.get());
                         items.get(2).set(com.example.yuanxian.item.ModDataComponents.FIRE_SEED.get(),grown.grow(FoundryRules.get().fire().completed_gain()));}
                     frozenFire=ItemStack.EMPTY;reserved=new ArrayList<>();progress=duration;status=4;advancing=false;

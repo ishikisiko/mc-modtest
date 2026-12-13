@@ -36,7 +36,7 @@ public final class ModPayloads {
     // 协议104扩充器谱同步，并移开锻器台的器谱按钮区间。
     // 协议114增加东荒剑坪熟练度转移。
     // 协议115增加军帖、战况及战后关令的只读同步。
-    public static final String PROTOCOL_VERSION = "115";
+    public static final String PROTOCOL_VERSION = "116";
 
     private ModPayloads() {
     }

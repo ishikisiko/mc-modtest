@@ -1,0 +1,12 @@
+{
+  "forged_pickaxe": [
+    { "item": "yuanxian:low_grade_spirit_stone", "count": 2 }
+  ],
+  "pill_huiling": [
+    { "item": "yuanxian:spirit_leaf", "count": 1 },
+    { "item": "yuanxian:dew_blossom", "count": 1 }
+  ],
+  "talisman_snare": [
+    { "item": "yuanxian:spiritual_ink", "count": 4 }
+  ]
+}

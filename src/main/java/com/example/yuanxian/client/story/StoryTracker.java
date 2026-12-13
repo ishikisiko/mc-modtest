@@ -26,13 +26,11 @@ final class StoryTracker {
         var building = ClientTownMap.targetInWorld();
         boolean arrival = com.example.yuanxian.client.arrival.ArrivalClient.occupiesRightSide();
         var box = StoryLayout.tracker(g.guiWidth(), g.guiHeight());
-        if (!arrival) {
-            int tutorialBottom = OpeningGuidePreview.drawTracker(g, box);
-            if (tutorialBottom > box.y()) {
-                var previewTarget = OpeningGuidePreview.previewTarget();
-                if (previewTarget != null) StoryMarker.render(g, previewTarget, box, tutorialBottom);
-                return;
-            }
+        if (!arrival && ClientFirstCrafts.progress().tracked() != null) {
+            var hint = ClientFirstCrafts.hint();
+            StoryMarker.workstation(g, hint);
+            CraftCues.world(g, hint);
+            return;
         }
         boolean story = !arrival && snapshot != null && snapshot.available()
                 && mode != StoryLayout.TrackerMode.HIDDEN;
