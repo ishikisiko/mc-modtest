@@ -25,7 +25,15 @@ public final class QianjiContent {
     }
     private static void registerArchitecture(QianjiCatalog c){
         for(var m:c.materials){var b=BLOCKS.register(m.id(),()->new Block(material(m)));MATERIALS.put(m.id(),b);ITEMS.registerSimpleBlockItem(b);}
-        for(var bank:c.banks){var b=BLOCKS.register(bank.id(),()->new QianjiComponentBlock(bank,properties().lightLevel(s->bank.lights().get(s.getValue(QianjiComponentBlock.SHAPE)))));ITEMS.registerSimpleBlockItem(b);}
+        for (var bank : c.banks) {
+            var block = BLOCKS.register(bank.id(), () -> {
+                var properties = properties().lightLevel(state -> bank.lights().get(state.getValue(QianjiComponentBlock.SHAPE)));
+                // 瀑布会冲掉没有整格碰撞的栏杆和细梁。仅改古迹构件的挡水判定，碰撞仍取切片原形。
+                if (c == QianjiCatalog.dungeons()) properties.forceSolidOn();
+                return new QianjiComponentBlock(bank,properties);
+            });
+            ITEMS.registerSimpleBlockItem(block);
+        }
     }
     public static final DeferredBlock<QianjiAtmosphereBlock> ANCHOR=BLOCKS.register("qianji_atmosphere_anchor",()->new QianjiAtmosphereBlock(properties()));
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<QianjiAtmosphereEntity>> ENTITY=ENTITIES.register("qianji_atmosphere_anchor",()->BlockEntityType.Builder.of(QianjiAtmosphereEntity::new,ANCHOR.get()).build(null));
