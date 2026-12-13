@@ -35,7 +35,7 @@ public final class WorldPlanExporter {
         }
         ImageIO.write(terrain,"png",directory.resolve("terrain.png").toFile());ImageIO.write(political,"png",directory.resolve("regions.png").toFile());ImageIO.write(spirit,"png",directory.resolve("qi.png").toFile());
         ByteArrayOutputStream png=new ByteArrayOutputStream();ImageIO.write(terrain,"png",png);
-        String image="data:image/png;base64,"+Base64.getEncoder().encodeToString(png.toByteArray());String svg=svg(plan,image,radius);write(directory.resolve("atlas.svg"),svg);
+        String image="data:image/png;base64,"+Base64.getEncoder().encodeToString(png.toByteArray());String svg=svg(plan,image,radius,dungeons);write(directory.resolve("atlas.svg"),svg);
         JsonObject data=new JsonObject();data.addProperty("resolution",n);data.addProperty("radius",radius);data.add("height",WorldPlanRules.JSON.toJsonTree(heights));
         data.add("region",WorldPlanRules.JSON.toJsonTree(regions));data.add("qi",WorldPlanRules.JSON.toJsonTree(qi));data.add("legend",WorldPlanRules.JSON.toJsonTree(legend));
         JsonObject manifest=plan.manifest();
@@ -57,7 +57,28 @@ public final class WorldPlanExporter {
     private static String xml(String s){return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;");}
     private static double map(double v,int radius){return 40+(v+radius)*920/(2.0*radius);}
     private static String point(WorldPlan plan,WorldPlan.Point p,int radius){double[] q=plan.geometry().unwarp(p.x(),p.z());return String.format(Locale.ROOT,"%.2f,%.2f",map(q[0],radius),map(q[1],radius));}
-    private static String svg(WorldPlan p,String image,int radius){
+    private static void markDungeons(StringBuilder svg, JsonObject dungeons, int radius) {
+        if (dungeons == null) return;
+        for (var item : dungeons.getAsJsonArray("sites")) {
+            JsonObject site = item.getAsJsonObject();
+            var point = site.getAsJsonArray("entrance");
+            int x = point.get(0).getAsInt(), y = point.get(1).getAsInt(), z = point.get(2).getAsInt();
+            String type = site.get("structure").getAsString();
+            String symbol = switch (type) {
+                case "pagoda" -> "塔";
+                case "tomb" -> "陵";
+                case "fort" -> "寨";
+                default -> throw new IllegalArgumentException("未登记的古迹 " + type);
+            };
+            String name = site.get("region_name").getAsString() + " · " + site.get("name").getAsString();
+            svg.append(String.format(Locale.ROOT,
+                    "<g transform=\"translate(%.2f %.2f)\"><title>%s：%d, %d, %d</title>"
+                            + "<circle r=\"11\" fill=\"#152529\" stroke=\"#efc786\"/>"
+                            + "<text y=\"5\" font-size=\"14\" text-anchor=\"middle\">%s</text></g>",
+                    map(x,radius),map(z,radius),xml(name),x,y,z,symbol));
+        }
+    }
+    private static String svg(WorldPlan p,String image,int radius,JsonObject dungeons){
         StringBuilder s=new StringBuilder("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 1100\" role=\"img\"><rect width=\"1000\" height=\"1100\" fill=\"#14212a\"/><style>text{font-family:system-ui,'Noto Sans CJK SC',sans-serif;fill:#f2e9d2}.label{paint-order:stroke;stroke:#15232b;stroke-width:4px;stroke-linejoin:round}</style>");
         s.append("<image x=\"40\" y=\"40\" width=\"920\" height=\"920\" href=\"").append(image).append("\"/>");
         s.append(String.format(Locale.ROOT,"<circle cx=\"500\" cy=\"500\" r=\"%.2f\" fill=\"none\" stroke=\"#eadfbf\" stroke-dasharray=\"8 6\"/>",p.rules().coreRadius*920.0/(2*radius)));
@@ -76,6 +97,7 @@ public final class WorldPlanExporter {
             var c=city.bundle();s.append(String.format(Locale.ROOT,"<rect x=\"%.2f\" y=\"%.2f\" width=\"%.2f\" height=\"%.2f\" fill=\"#f6d274\"/><text class=\"label\" x=\"%.2f\" y=\"%.2f\" font-size=\"12\">%s</text>",map(city.x(),radius),map(city.z(),radius),c.width*920.0/(2*radius),c.depth*920.0/(2*radius),map(city.x(),radius)+12,map(city.z(),radius)+14,xml(c.displayName)));
         }else{var c=p.city();s.append(String.format(Locale.ROOT,"<rect x=\"%.2f\" y=\"%.2f\" width=\"%.2f\" height=\"%.2f\" fill=\"#f6d274\"/><text class=\"label\" x=\"%.2f\" y=\"%.2f\" font-size=\"12\">云山街区</text>",map(c.x(),radius),map(c.z(),radius),c.width()*920.0/(2*radius),c.depth()*920.0/(2*radius),map(c.x(),radius)+12,map(c.z(),radius)+14));}
         s.append(String.format(Locale.ROOT,"<circle cx=\"%.2f\" cy=\"%.2f\" r=\"5\" fill=\"#fff\"/><text class=\"label\" x=\"%.2f\" y=\"%.2f\" font-size=\"12\">初入仙途</text>",map(p.spawn().x(),radius),map(p.spawn().z(),radius),map(p.spawn().x(),radius)+10,map(p.spawn().z(),radius)+4));
+        markDungeons(s,dungeons,radius);
         s.append("<text x=\"40\" y=\"994\" font-size=\"25\">修仙大陆 · 种子 ").append(p.seed()).append("</text><text x=\"40\" y=\"1021\" font-size=\"14\">核心半径 ").append(p.rules().coreRadius).append(" 格；边缘渐变接入无限外域。北为 -Z，东为 +X。</text><text x=\"40\" y=\"1045\" font-size=\"13\">实线是州界 / 山海屏障；金色虚线是交通关系，不代表已经铺设的道路。</text><text x=\"40\" y=\"1069\" font-size=\"12\">显示同源地形场，不含树冠、建筑、洞穴或玩家改建。规划：").append(p.fingerprint().substring(0,16)).append("</text></svg>");return s.toString();
     }
     private static String html(WorldPlan p,JsonObject data,String raw,String svg){
@@ -95,6 +117,9 @@ const RAW=
 `.trim();const tip=document.querySelector('#tip'),svg=document.querySelector('#map svg');
 document.querySelector('#summary').textContent=`种子 ${SEED} · ${D.graph.count} 个核心州域 · 无限外域 · 预览半径 ${A.radius} 格`;
 document.querySelector('#sites').textContent=D.cities?D.cities.map(c=>`${c.display_name}：${c.entry.x}, ${c.entry.y}, ${c.entry.z}`).join('\\n'):`云山街区：${D.city.host}\n西北角：${D.city.x}, ${D.city.baseY}, ${D.city.z}\n尺寸：${D.city.width} × ${D.city.depth}\n出生点：${D.spawn.x}, ${D.spawn.y}, ${D.spawn.z}\n出生州：${D.spawn.regionId}`;
+if(D.dungeons?.sites.length){
+  document.querySelector('#sites').textContent+='\\n\\n古迹入口\\n'+D.dungeons.sites.map(s=>s.region_name+' · '+s.name+'：'+s.entrance.join(', ')).join('\\n');
+}
 document.querySelector('#hash').textContent='规划校验 '+D.plan_sha256;
 svg.addEventListener('pointermove',e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const t=p.matrixTransform(svg.getScreenCTM().inverse());if(t.x<40||t.x>960||t.y<40||t.y>960)return;const x=Math.min(A.resolution-1,Math.max(0,Math.round((t.x-40)/920*(A.resolution-1)))),z=Math.min(A.resolution-1,Math.max(0,Math.round((t.y-40)/920*(A.resolution-1)))),i=z*A.resolution+x,r=A.legend[A.region[i]],wx=Math.round(-A.radius+x*2*A.radius/(A.resolution-1)),wz=Math.round(-A.radius+z*2*A.radius/(A.resolution-1));tip.textContent=`${r.displayName}\n坐标 ${wx}, ${wz}\n区域阶层 ${r.tier} · 灵气约 ${(A.qi[i]/10).toFixed(1)}\n地表第一空气格 Y=${A.height[i]}\n${r.core?'核心文明圈':'程序生成外域'}\n精查：/yuanxian worldplan at ${wx} ${wz}`;});
 document.querySelector('#save').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([RAW],{type:'application/json'}));a.href=u;a.download=`worldplan_${SEED}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};

@@ -172,6 +172,7 @@ class World:
         self.bits = 0
         self.terrain = np.zeros(self.cells.shape[1:], dtype=np.uint8)
         self.parts = []
+        self.standards = {}
         self.treasure = []
         self.rng = random.Random(seed)
         self.entry = None

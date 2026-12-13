@@ -76,9 +76,11 @@ public final class DungeonRules {
         }
     }
     public record Chest(String name, String tier, BlockPos pos, int face) {}
+    public record FlagCell(BlockPos pos, int raised, int lowered) {}
     public record Form(String id, String title, String boss, int routeCount, List<String> objectives, List<String> secret,
                        List<Integer> red, List<Integer> study, List<String> supplies, List<String> drops,
-                       Guard lampGuard, Map<String,List<BlockPos>> signals, List<Room> rooms, BlockPos entry, List<Chest> chests,
+                       Guard lampGuard, Map<String,List<BlockPos>> signals, Map<String,List<FlagCell>> standards,
+                       List<Room> rooms, BlockPos entry, List<Chest> chests,
                        List<Integer> size, List<Integer> origin, List<String> palette,
                        String columnsSha256, int blockCount) {
         public Form {
@@ -91,6 +93,8 @@ public final class DungeonRules {
             rooms = List.copyOf(rooms);
             signals = signals.entrySet().stream().collect(Collectors.toUnmodifiableMap(
                     Map.Entry::getKey, entryPair -> List.copyOf(entryPair.getValue())));
+            standards = standards.entrySet().stream().collect(Collectors.toUnmodifiableMap(
+                    Map.Entry::getKey, pair -> List.copyOf(pair.getValue())));
             chests = List.copyOf(chests);
             size = List.copyOf(size);
             origin = List.copyOf(origin);
@@ -115,6 +119,13 @@ public final class DungeonRules {
                     || !new HashSet<>(red).equals(Set.of(15,16,17)) || study.size() != 3
                     || study.stream().anyMatch(n -> n < 9 || n > 14))
                 throw new IllegalArgumentException("古迹模板或箱位清单无效 " + id);
+            if (!standards.keySet().equals(rooms.stream().filter(r -> r.reserve() != null)
+                    .map(Room::id).collect(Collectors.toSet()))) throw new IllegalArgumentException("哨旗与援兵不匹配");
+            for (var changes : standards.values()) {
+                if (changes.isEmpty() || changes.stream().anyMatch(c -> c.raised() <= 0 || c.raised() >= palette.size()
+                        || c.lowered() < 0 || c.lowered() >= palette.size() || c.raised() == c.lowered()))
+                    throw new IllegalArgumentException("哨旗构件索引无效");
+            }
             Set<String> keys = new HashSet<>();
             Set<Integer> jade = new HashSet<>();
             for (Room room : rooms) {

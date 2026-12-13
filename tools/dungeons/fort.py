@@ -192,7 +192,7 @@ def braces(g, x0, base, z0, x1, z1, h, wood="log", double=True, size=0.56):
         g.beam(wood, (x1, base, z1), (x0, base + h, z0), size)
 
 
-def mast(g, x, y, z, h=8, side=False, black=False):
+def mast(g, x, y, z, h=8, side=False, black=False, signal=None):
     g.box("log", x, y, z, 0.36, h, 0.36)
     g.box("iron", x, y + h - 0.57, z, 0.48, 1.18, 0.48)
     for a in (0.9, h - 1.4):
@@ -201,8 +201,20 @@ def mast(g, x, y, z, h=8, side=False, black=False):
         g.box("pole", x, y + h - 1, z + 1.69, 0.17, 0.14, 3.73)
         flag(g, x + 0.16, y + h - 1, z + 1.98, 2.57, 4.75, side=True, black=black)
     else:
+        start = len(g.parts)
         g.box("pole", x + 1.69, y + h - 1, z, 3.73, 0.14, 0.17)
         flag(g, x + 1.98, y + h - 1, z - 0.16, 2.57, 4.75, black=black)
+        if signal:
+            # 哨楼失守后横杆降至檐上，旗面收卷。两种形态共用桅杆和屋面。
+            end = len(g.parts)
+            low = y + h - 4.78
+            g.box("pole", x + 1.62, low, z, 3.26, 0.14, 0.17)
+            for offset in (0.28, 0.55, 0.82):
+                g.box("ink" if black else "drape", x + 1.98, low - offset, z - 0.16, 2.57, 0.24, 0.14)
+            for delta in (-0.84, 0.84):
+                g.box("brass", x + 1.98 + delta, low - 0.84, z - 0.16, 0.14, 0.97, 0.19)
+            g.standards[signal] = (start, end, g.parts[end:])
+            del g.parts[end:]
 
 
 def log_wall(g, x0, z0, x1, z1, y, h=3):
@@ -273,7 +285,7 @@ def crossing(g):
         flag(g, x + s * 4.77, 21.75, -46.5, 3.66, 6, True)
 
 
-def watch(g, x, y, z, size=5, extra=0):
+def watch(g, signal, x, y, z, size=5, extra=0):
     # 底层为石砌值房，平台用整圈挑梁托住。
     r = size
     top = y + 9
@@ -335,10 +347,10 @@ def watch(g, x, y, z, size=5, extra=0):
             rail(g, x + 4 * s, z - 4, x + 4 * s, z + 4, top + 6, "log")
         hip_roof(g, x, top + 5.67, z, r, r, 1.43, 2, "shed", belt=2)
         hip_roof(g, x, top + 10.65, z, 3, 3, 3.89, 2, "fort")
-        mast(g, x - 0.2, top + 14.63, z, 7.24)
+        mast(g, x - 0.2, top + 14.63, z, 7.24, signal=signal)
     else:
         hip_roof(g, x, top + 5.79, z, r, r, 5.24, 2, "fort")
-        mast(g, x - 1, top + 11.78, z, 6.23, black=x > 0)
+        mast(g, x - 1, top + 11.78, z, 6.23, black=x > 0, signal=signal)
     if y == 24:
         g.chest(0, x + 2, y, z + 2, ("东" if x > 0 else "西") + "角楼哨室")
         g.chest(1, x - 2, top, z - 2, ("东" if x > 0 else "西") + "角楼守台")
@@ -433,12 +445,12 @@ def rampart(g):
     g.stair(4, 24, -14, 9, 3, "pole", direction=-1, solid=1)
     g.floor("wood", 2, 33, -23, 6, -23)
     g.chest(0, x, 33, -26, "寨门绞盘楼")
-    watch(g, -34, 24, -26, 5, 1)
-    watch(g, 32, 24, -25, 5)
+    watch(g, "wpost", -34, 24, -26, 5, 1)
+    watch(g, "epost", 32, 24, -25, 5)
     for s in (-1, 1):
         log_wall(g, s * 40, -19, s * 40, 6, 24, 3.32)
         log_wall(g, s * 40, 10, s * 40, 32, 34, 3.78)
-    watch(g, 37, 34, 20, 4, 1)
+    watch(g, "npost", 37, 34, 20, 4, 1)
 
 
 def flank(g):

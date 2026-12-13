@@ -50,7 +50,7 @@ def apron(scene, margin):
     return np.rint(heights).astype(np.uint8), weight
 
 
-def encode_site(scene, form, parts, indices, margin, out):
+def encode_site(scene, form, parts, standards, indices, margin, out):
     palette = {"minecraft:air": 0}
 
     def code(name):
@@ -73,6 +73,19 @@ def encode_site(scene, form, parts, indices, margin, out):
     for chest in form["chests"]:
         facing = components.DIRECTIONS[chest["face"]]
         put(chest["pos"], f"yuanxian:{chest['tier']}_treasure_chest[facing={facing}]")
+
+    form["standards"] = {}
+    for key, changes in standards.items():
+        slots = []
+        for pos, lowered in changes.items():
+            x, y, z = pos
+            raised = int(states[y, z - scene.z0, x - scene.x0])
+            replacement = 0
+            if lowered is not None:
+                profile, turn = lowered
+                replacement = code(components.carved_state(indices[profile], turn))
+            slots.append({"pos": pos, "raised": raised, "lowered": replacement})
+        form["standards"][key] = slots
 
     if len(palette) > 65535:
         raise ValueError("单座结构的状态表超过 16 位")
@@ -128,7 +141,12 @@ def generate(directory: Path, write_language=False):
                 if not scene.get(*at) or tuple(at) in reserved:
                     raise ValueError(("印记位置不在实体表面", key, at))
                 reserved.add(tuple(at))
-        loaded.append((scene, form, parts))
+        standards = components.lowered_standards(scene, parts)
+        if standards.keys() != {r["id"] for r in form["rooms"] if r.get("reserve")}:
+            raise ValueError("楼顶令旗与增援路线未一一对应")
+        for entries in standards.values():
+            bank.update(item[0] for item in entries.values() if item)
+        loaded.append((scene, form, parts, standards))
         bank.update(p for p, turn in parts.values())
         roles.update(
             PALETTE[n][0]
@@ -138,8 +156,8 @@ def generate(directory: Path, write_language=False):
     roles.update(b[6] for p in bank for b in p)
     bank = sorted(bank)
     indices = {p: i for i, p in enumerate(bank)}
-    for scene, form, parts in loaded:
-        encode_site(scene, form, parts, indices, config["placement"]["skirt"], out)
+    for scene, form, parts, standards in loaded:
+        encode_site(scene, form, parts, standards, indices, config["placement"]["skirt"], out)
     components.export(out, bank, roles, settings, write_language)
     config["components_sha256"] = digest((directory / BASE / "components/catalog.json").read_bytes())
     rules = encode(config)

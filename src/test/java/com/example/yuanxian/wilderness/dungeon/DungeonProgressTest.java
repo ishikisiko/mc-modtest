@@ -103,6 +103,30 @@ class DungeonProgressTest {
         assertTrue(DungeonProgress.missing(site,Set.of("wpost","npost"),16).isEmpty());
     }
 
+    @Test void loweringAStandardOnlyReplacesItsOwnExistingRoofParts() {
+        var fort = site("fort").form();
+        var volume = rules.volume(fort);
+        assertEquals(Set.copyOf(fort.objectives()),fort.standards().keySet());
+        var occupied = new HashSet<BlockPos>();
+        for (var cells : fort.standards().values()) {
+            assertTrue(cells.stream().anyMatch(c -> c.lowered() == 0));
+            assertTrue(cells.stream().anyMatch(c -> c.lowered() != 0));
+            for (var cell : cells) {
+                var pos = cell.pos();
+                assertTrue(occupied.add(pos));
+                int offset = volume.offset(pos.getX(),pos.getZ());
+                assertTrue(pos.getY() >= volume.start(offset) && pos.getY() < volume.end(offset));
+                assertEquals(cell.raised(),volume.state(offset + 4 + 2 * (pos.getY()-volume.start(offset))));
+            }
+        }
+    }
+
+    @Test void aGuardCannotTrackAPlayerOnTheNextFloorThroughTheCeiling() {
+        var tower = site("pagoda").form();
+        assertFalse(tower.room("mirror").contains(tower.room("boss").marker().above(),rules.combat().leash()));
+        assertFalse(tower.room("arrow").contains(tower.room("floor1").marker().above(),rules.combat().leash()));
+    }
+
     @Test void roundTripKeepsOutstandingAndDeadIdentitiesAndThePinnedBookSeparate() {
         var data = new DungeonData();
         var site = site("pagoda");

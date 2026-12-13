@@ -50,6 +50,18 @@ final class DungeonSignals {
         for (Room room : site.form().rooms()) {
             if (state.cleared.contains(room.id())) extinguish(level,site.block(room.marker()));
         }
+        site.form().standards().forEach((key,changes) -> {
+            if (!state.cleared.contains(key)) return;
+            var volume = DungeonRuntime.layout(level).rules().volume(site.form());
+            var palette = volume.states(level.registryAccess(),site.rotation());
+            for (var cell : changes) {
+                var pos = site.block(cell.pos());
+                if (level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4) == null) continue;
+                // A broken mast or a replacement placed by a player is not part of the lowering operation.
+                if (level.getBlockState(pos) == palette[cell.raised()])
+                    level.setBlock(pos,palette[cell.lowered()],Block.UPDATE_CLIENTS);
+            }
+        });
         site.form().signals().forEach((key,points) -> {
             var room = source(site,key);
             if (state.cleared.contains(room.id()) || room.reserve() != null && state.cleared.contains(room.reserve()))

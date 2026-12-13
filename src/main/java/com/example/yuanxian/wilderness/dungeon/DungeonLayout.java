@@ -89,6 +89,7 @@ public final class DungeonLayout {
             var row = new JsonObject();
             row.addProperty("id",site.id());
             row.addProperty("region",site.region());
+            row.addProperty("region_name",world.rules().profile(site.region()).name());
             row.addProperty("structure",site.form().id());
             row.addProperty("name",site.form().title());
             row.addProperty("rotation",site.rotation().name());

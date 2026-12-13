@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import copy
 from math import ceil
 from pathlib import Path
 
@@ -81,6 +82,34 @@ def profiles(scene):
             if not 1 <= len(profile) <= 128:
                 raise ValueError((scene.key, pos, "细部体积数越界", len(profile)))
             result[pos] = (profile, turn)
+    return result
+
+
+def lowered_standards(scene, raised):
+    """单独编译落旗后的格子，连同同格的屋脊、桅杆一并保留。"""
+    if not scene.standards:
+        return {}
+    lowered = copy(scene)
+    lowered.cells = scene.cells.copy()
+    lowered.parts = scene.parts.copy()
+    owners = {}
+    for key, (start, end, folded) in reversed(scene.standards.items()):
+        group = copy(scene)
+        group.parts = scene.parts[start:end] + folded
+        for pos in cells({"boxes": boxes(group)}):
+            owners[pos] = key
+        lowered.parts[start:end] = folded
+    folded_parts = profiles(lowered)
+    result = {key: {} for key in scene.standards}
+    for pos in sorted(raised.keys() | folded_parts.keys()):
+        new = folded_parts.get(pos)
+        if raised.get(pos) == new:
+            continue
+        if pos not in raised or pos not in owners:
+            raise ValueError(("落旗超出原有构件", pos, "覆盖空位" if pos not in raised else "改动无关结构"))
+        result[owners[pos]][pos] = new
+    if not all(result.values()):
+        raise ValueError("哨楼缺少可降下的旗帜")
     return result
 
 
