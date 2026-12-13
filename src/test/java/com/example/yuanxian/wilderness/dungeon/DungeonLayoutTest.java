@@ -32,6 +32,20 @@ class DungeonLayoutTest {
         }
     }
 
+    @Test void shoreRisesFromTheBedAndRetainsAnAboveWaterApproach() {
+        for (int bed : List.of(21,40,62)) {
+            int last = bed;
+            for (int weight = 0; weight <= 255; weight++) {
+                int value = DungeonPlacement.slope(bed,63,72,weight);
+                assertTrue(value >= last && value <= 72);
+                last = value;
+            }
+            assertEquals(63,DungeonPlacement.slope(bed,63,72,128));
+            assertEquals(72,last);
+        }
+        assertEquals(78,DungeonPlacement.slope(78,63,89,0));
+    }
+
     @Test void allPresetsUseOneCompleteGroupPerProvince() throws Exception {
         for (String name : List.of("cultivation_small","cultivation_medium","cultivation")) {
             var rules = preset(name);
@@ -61,6 +75,10 @@ class DungeonLayoutTest {
         }
         for (var site : layout.sites()) {
             int x = site.origin().getX(), z = site.origin().getZ(), r = site.radius();
+            assertTrue(world.ownsCoreRectangle(world.coreRegionAt(x,z).orElseThrow(),x-r,z-r,x+r,z+r));
+            var entrance = site.entrance();
+            var arrival = terrain.surface(entrance.getX(),entrance.getZ());
+            assertTrue(entrance.getY() >= arrival.liquidY());
             assertFalse(world.intersectsCity(x-r,z-r,x+r,z+r));
             assertFalse(world.intersectsSects(x-r,z-r,x+r,z+r));
             assertFalse(world.intersectsSettlements(x-r,z-r,x+r,z+r));

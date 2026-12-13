@@ -15,8 +15,10 @@ import java.util.SplittableRandom;
 
 /** One immutable placement per province and form. Runtime, chest checks and commands use the same index. */
 public final class DungeonLayout {
+    public enum Approach { LAND, SHORE, WATER }
+
     public record Site(String id, String region, DungeonRules.Form form, BlockPos origin,
-                       Rotation rotation, int radius, int minimumY, List<String> objectives) {
+                       Rotation rotation, int radius, int minimumY, Approach approach, List<String> objectives) {
         public BlockPos block(BlockPos local) { return origin.offset(local.rotate(rotation)); }
         public BlockPos local(BlockPos world) {
             Rotation inverse = switch (rotation) {
@@ -94,6 +96,7 @@ public final class DungeonLayout {
             row.addProperty("name",site.form().title());
             row.addProperty("rotation",site.rotation().name());
             row.addProperty("radius",site.radius());
+            row.addProperty("approach",site.approach().name());
             row.add("entrance",coordinates(site.entrance()));
             row.add("origin",coordinates(site.origin()));
             row.add("objectives",WorldPlanRules.JSON.toJsonTree(site.objectives()));

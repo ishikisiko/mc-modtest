@@ -30,5 +30,5 @@
 
 - [建筑编译器](../../tools/dungeons/compile.py)把三个体素模型切成按列读取的方块与细部构件。编译时按碰撞网格检查入口、箱前落脚、战区站位和收旗范围。局部检查用 `python3 -m tools.dungeons.compile`，新增材质或构件组时用 `--language` 同步中文名称。
 - [战区配置](../../blueprints/wilderness/dungeons/encounters.json)维护间距、接坡、守卫名册、触发条件、首领动作和奖励位置。[个人奖励表](../../src/main/resources/data/yuanxian/exploration/personal_treasure.json)维护各州灵石、物资、残卷和寻卷规则。
-- [选址器](../../src/main/java/com/example/yuanxian/wilderness/dungeon/DungeonPlanner.java)读取最终的城市、聚落、宗门、道路和野外设施预留。按整片建筑、接坡和缓冲区检查州界；抽样不足时在州内扩大搜索。区块施工、战区、个人箱与地图都读取这批落点。
+- [选址器](../../src/main/java/com/example/yuanxian/wilderness/dungeon/DungeonPlanner.java)读取最终的城市、聚落、宗门、道路和野外设施预留。按整片建筑、接坡和缓冲区检查州界；抽样不足时按网格补查全州，优先选择三处陆地。干地不足时先找朝陆地开门的岸坡，最后才考虑从水上抵达。临水地基从水底接到岸线，入口高于水面。区块施工、战区、个人箱与地图都读取这批落点。
 - [战斗运行时](../../src/main/java/com/example/yuanxian/wilderness/dungeon/DungeonRuntime.java)在服务器记录各座建筑的守卫、个人战果与选定功法，击败凭据使用已有的 `BattleReceipts`。实际物品仍由个人宝箱方块实体保存。

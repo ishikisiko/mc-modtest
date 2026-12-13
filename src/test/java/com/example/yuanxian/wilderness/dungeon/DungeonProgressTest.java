@@ -26,7 +26,7 @@ class DungeonProgressTest {
 
     private static Site site(String id) {
         var form = rules.forms().stream().filter(f -> f.id().equals(id)).findFirst().orElseThrow();
-        return new Site(id,"donghuang",form,BlockPos.ZERO,Rotation.NONE,100,0,DungeonLayout.objectives(form,42,id));
+        return new Site(id,"donghuang",form,BlockPos.ZERO,Rotation.NONE,100,0,DungeonLayout.Approach.LAND,DungeonLayout.objectives(form,42,id));
     }
 
     @Test void aLateVisitorCanRechallengeWithoutClearingAnyoneElsesRewards() {
@@ -59,7 +59,7 @@ class DungeonProgressTest {
         for (int seed = 0; seed < 128; seed++) pairs.add(DungeonLayout.objectives(form,seed,"tomb"));
         assertEquals(9,pairs.size());
         for (var pair : pairs) {
-            Site site = new Site("tomb","lingyue",form,BlockPos.ZERO,Rotation.NONE,100,0,pair);
+            Site site = new Site("tomb","lingyue",form,BlockPos.ZERO,Rotation.NONE,100,0,DungeonLayout.Approach.LAND,pair);
             var state = new DungeonProgress();
             for (String room : pair) {
                 assertFalse(state.canSummon(site,player));

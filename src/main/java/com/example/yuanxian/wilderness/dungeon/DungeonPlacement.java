@@ -27,23 +27,28 @@ public final class DungeonPlacement {
             int offset = volume.offset(local.getX(),local.getZ());
             if (offset < 0 || volume.weight(offset) == 0) continue;
             int start = volume.start(offset), end = volume.end(offset);
-            int natural = terrain.height(x,z);
+            var surface = terrain.surface(x,z);
+            int natural = surface.height();
+            boolean wet = natural < surface.liquidY() && !surface.lava();
             int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG,dx,dz) + 1;
             boolean core = volume.weight(offset) == 255;
-            int floor = core ? base+start : natural + Math.round(
-                    (base + volume.ground(offset) - natural) * volume.weight(offset) / 255f);
+            int floor = core ? base+start : slope(natural,surface.liquidY(),base+volume.ground(offset),
+                    volume.weight(offset));
             if (!core && end == 0 && floor == natural) continue;
             // Fill under the cut face, including the tapered lower rim of the authored mountain.
             int bottom = Math.max(chunk.getMinBuildHeight(),Math.min(natural,floor) - foundation);
             for (int y = bottom; y < floor; y++) {
                 BlockState state = Blocks.STONE.defaultBlockState();
                 if (!core && y >= floor-3) {
-                    state = y == floor-1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState();
+                    if (wet && floor <= surface.liquidY()) state = Blocks.GRAVEL.defaultBlockState();
+                    else state = y == floor-1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState();
                 }
                 put(chunk,cursor.set(x,y,z),state);
             }
             for (int y = floor; y < top; y++) {
-                if (y < base+start || y >= base+end) put(chunk,cursor.set(x,y,z),Blocks.AIR.defaultBlockState());
+                if (y >= base+start && y < base+end) continue;
+                var block = wet && y < surface.liquidY() ? Blocks.WATER : Blocks.AIR;
+                put(chunk,cursor.set(x,y,z),block.defaultBlockState());
             }
             int index = offset + 4;
             for (int y = start; y < end; y++, index += 2) {
@@ -58,6 +63,16 @@ public final class DungeonPlacement {
             }
         }
         DungeonSignals.place(site,chunk);
+    }
+
+    /** Submerged columns meet sea level halfway up the skirt, independent of the depth of the seabed. */
+    static int slope(int natural, int sea, int target, int weight) {
+        float t = weight / 255f;
+        if (natural < sea && target > sea) {
+            if (t < .5f) return natural + Math.round((sea-natural)*t*2);
+            return sea + Math.round((target-sea)*(t*2-1));
+        }
+        return natural + Math.round((target-natural)*t);
     }
 
     private static void put(ChunkAccess chunk, BlockPos pos, BlockState state) {
