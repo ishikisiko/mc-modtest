@@ -2,6 +2,8 @@
 
 模组显示名为“源仙”。输入主指令 `/yuanxian` 或快捷入口 `/yx` 可查看自己有权限使用的子命令，也可以加上 `帮助`。模组及资源 ID 使用 `yuanxian`，服务端配置位于 `config/yuanxian/`。从 0.134.0 之前的旧命名空间更新时，需要新建世界。自 0.172.2 起，Java 实现包与 Gradle 组名统一为 `com.example.yuanxian`，相关标识由 `tools/branding.json` 维护。[名称、指令与权限说明](docs/features/yuanxian-name.md)
 
+八州古迹（0.203.0）。新建修仙大陆并开启结构生成后，每州分散生成一座塔院、一座古陵和一座山寨，三档地图都是 24 座。普通玩家用 `/yuanxian dungeon` 查本州方位或所在古迹的开箱条件，管理员用 `/yuanxian worldplan dungeons` 查入口坐标。每座有 17 只个人宝箱，三只赤匣各给一张同名功法残卷。[首领、夺哨、寻灯与同行补战](docs/features/provincial-dungeons.md)
+
 修仙大陆地图大小（0.156.2）。新建世界时，在「世界 → 世界类型」可选小地图 6000 格、中地图 8000 格或默认的大地图 10000 格。数字表示八州核心区半径，选定的规则随存档保存。专服使用 `level-type` 指定预设，小地图为 `yuanxian:cultivation_small`，中地图为 `yuanxian:cultivation_medium`，大地图为 `yuanxian:cultivation`。
 
 从 0.157.0 起，三档修仙大陆都会在新档生成 20 座命簿宗门，并预留分宗、总舵、主宗创宗位各一处。至少两组宗门按主宗、总舵、分宗建立隶属关系。下属宗门沿用主宗名和同一建筑系列的对应蓝图，并从主宗读取传承。

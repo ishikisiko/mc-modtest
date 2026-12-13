@@ -180,6 +180,8 @@ above and link the relevant contract. Update only affected documentation.
 
 东荒生态群落：[巢穴、巡猎与巡逻、群体冲突和按月恢复](../features/east-wilderness.md)。
 
+八州古迹：[塔院、古陵、山寨的选址、分房战斗、同行和个人宝箱](../features/provincial-dungeons.md)。
+
 野外行旅与观光：[十八种小结构、B 档加额外野外落点、使用方式、个人奖励箱和功法残卷](../features/wilderness-landmarks.md)。
 
 怪物掉落：[默认随模组更新、显式外置覆盖、管理员热重载、场景条件与查询导出](../features/monster-drops.md)。[源仙工作台](../../tools/drop_workbench/README.md)可编辑统一掉落表，也可按类别查阅功法效果与学习条件。
