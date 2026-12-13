@@ -5,7 +5,7 @@ import com.example.yuanxian.wilderness.dungeon.DungeonLayout.Site;
 import com.example.yuanxian.wilderness.dungeon.DungeonProgress.Fight;
 import com.example.yuanxian.wilderness.dungeon.DungeonRules.Combat;
 import com.example.yuanxian.wilderness.dungeon.DungeonRules.Room;
-import com.example.yuanxian.wilderness.runtime.WildernessRuntime;
+import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -229,7 +229,7 @@ public final class DungeonRuntime {
         var pos = site.local(event.getPos());
         if (site.form().number(pos) != 0) return;
         for (Room room : site.form().rooms()) {
-            if (!room.marker().equals(pos) && !DungeonSignals.relic(room,pos)) continue;
+            if (!room.marker().equals(pos) && !room.atRelic(pos)) continue;
             var data = DungeonData.get(level);
             start(level,site,room,data.visit(site.id()),data,layout(level).rules().combat(),player,true);
             event.setCancellationResult(InteractionResult.SUCCESS);
@@ -241,7 +241,8 @@ public final class DungeonRuntime {
     private static int directions(ServerPlayer player) {
         var level = player.serverLevel();
         var layout = layout(level);
-        var region = WildernessRuntime.regionAt(level,player.blockPosition());
+        var region = WorldPlanRuntime.context(level,player.getBlockX(),player.getBlockZ())
+                .filter(WorldPlan.Context::core).map(WorldPlan.Context::profileId);
         if (layout == null || region.isEmpty()) {
             player.sendSystemMessage(Component.literal("在开启结构生成的修仙大陆州内可以打听古迹方位。"));
             return 0;

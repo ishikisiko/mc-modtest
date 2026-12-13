@@ -91,7 +91,12 @@ final class DungeonGuards {
         mob.getPersistentData().putString(ROOM,fight.room);
         mob.setPersistenceRequired();
         mob.setCanPickUpLoot(false);
-        mob.restrictTo(pos,rules.leash());
+        var room = site.form().room(fight.room);
+        BlockPos center = room.marker().above();
+        var bounds = room.bounds();
+        int dx = Math.max(center.getX()-bounds.get(0),bounds.get(3)-center.getX());
+        int dz = Math.max(center.getZ()-bounds.get(2),bounds.get(5)-center.getZ());
+        mob.restrictTo(site.block(center),(int)Math.ceil(Math.hypot(dx,dz))+rules.leash());
         for (var equipment : EquipmentSlot.values()) mob.setDropChance(equipment,0);
         RealmKey realm = realm(level.getSeed(),site,slot);
         if (mob instanceof BeastEntity beast) {
@@ -142,16 +147,20 @@ final class DungeonGuards {
         boolean incoming = !slot.source.equals(room.id());
         int first = incoming ? 0 : slot.index % points.size();
         BlockPos best = null;
-        int closest = Integer.MAX_VALUE;
+        double closest = Double.POSITIVE_INFINITY;
+        boolean atAltar = slot.guard.rank() == Rank.BOSS && !room.relic().isEmpty();
         for (int i = 0; i < points.size(); i++) {
             BlockPos local = points.get((i+first)%points.size());
             BlockPos world = site.block(local);
             if (fight.slots.stream().anyMatch(s -> s.warning > 0 && BlockPos.of(s.position).distSqr(world) < 4)) continue;
             if (!safe(level,world,type,rules.spawnDistance())) continue;
-            if (!incoming) return world;
-            // 由前门赶到的援兵优先占用门侧的空位。
-            int depth = local.getZ() - room.bounds().get(2);
-            if (depth < closest) { closest = depth; best = world; }
+            if (!incoming && !atAltar) return world;
+            // 援兵从前门赶到，首领在主坛一侧出场。
+            double distance = incoming ? local.getZ()-room.bounds().get(2) : room.relicDistanceSquared(local);
+            if (distance < closest) {
+                closest = distance;
+                best = world;
+            }
         }
         return best;
     }

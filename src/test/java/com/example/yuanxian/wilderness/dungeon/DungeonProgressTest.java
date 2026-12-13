@@ -103,6 +103,14 @@ class DungeonProgressTest {
         assertTrue(DungeonProgress.missing(site,Set.of("wpost","npost"),16).isEmpty());
     }
 
+    @Test void onlySteppingOntoTheDaisStartsTheFortBossAutomatically() {
+        var boss = site("fort").form().room("boss");
+        assertFalse(boss.automatic(boss.marker().above(2)));
+        assertFalse(boss.automatic(new BlockPos(0,46,41))); // 跳过殿门时仍在地毯上方。
+        assertTrue(boss.automatic(new BlockPos(0,46,49)));
+        assertTrue(boss.automatic(new BlockPos(0,48,51)));
+    }
+
     @Test void loweringAStandardOnlyReplacesItsOwnExistingRoofParts() {
         var fort = site("fort").form();
         var volume = rules.volume(fort);

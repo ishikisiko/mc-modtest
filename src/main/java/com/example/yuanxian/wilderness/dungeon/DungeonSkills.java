@@ -1,6 +1,7 @@
 package com.example.yuanxian.wilderness.dungeon;
 
 import com.example.yuanxian.combat.runtime.CombatActors;
+import com.example.yuanxian.entity.npc.RidgeReaverEntity;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import com.example.yuanxian.wilderness.dungeon.DungeonLayout.Site;
 import com.example.yuanxian.wilderness.dungeon.DungeonProgress.Fight;
@@ -12,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -57,10 +59,15 @@ final class DungeonSkills {
         forget(fight);
         for (Slot slot : fight.slots) {
             if (slot.spawned && !slot.dead && level.getEntity(slot.id) instanceof Mob mob && mob.isAlive()) {
-                if (mob.isNoAi()) mob.setNoAi(false);
+                if (mob.isNoAi()) release(mob);
                 if (mob.getTarget() != null) returnHome(level,mob,slot);
             }
         }
+    }
+
+    private static void release(Mob mob) {
+        if (mob instanceof RidgeReaverEntity reaver) reaver.guard(false,1);
+        mob.setNoAi(false);
     }
 
     void tick(ServerLevel level, Site site, DungeonProgress progress, Fight fight, Combat rules, List<ServerPlayer> players) {
@@ -69,6 +76,9 @@ final class DungeonSkills {
             if (!slot.spawned || slot.dead || !(level.getEntity(slot.id) instanceof Mob mob) || !mob.isAlive()) continue;
             var local = site.local(mob.blockPosition());
             if (!room.contains(local,rules.leash())) {
+                casts.remove(slot.id);
+                dashes.remove(slot.id);
+                if (mob.isNoAi()) release(mob);
                 returnHome(level,mob,slot);
                 continue;
             }
@@ -84,7 +94,8 @@ final class DungeonSkills {
                 default -> false;
             };
             if (locked) mob.getNavigation().stop();
-            if (mob.isNoAi() != locked) mob.setNoAi(locked);
+            if (!mob.isNoAi() && locked) mob.setNoAi(true);
+            else if (mob.isNoAi() && !locked) release(mob);
         }
     }
 
@@ -229,9 +240,11 @@ final class DungeonSkills {
         if (cast == null) return false;
         face(mob,cast.direction);
         int age = cast.age++;
+        if (mob instanceof RidgeReaverEntity reaver) reaver.guard(age < spec.guard(),spec.guardRatio());
         if (age < spec.guard()) {
             if (age%5 == 0) trace(level,cast.start,cast.direction,spec.reach());
         } else if ((age-spec.guard()) % spec.strikeDelay() == 0) {
+            mob.swing(InteractionHand.MAIN_HAND);
             for (var p : players) if (fan(mob.position(),cast.direction,p.position(),spec.reach(),spec.arc())) hit(mob,p,rules);
             if (age >= spec.guard()+(spec.strikes()-1)*spec.strikeDelay()) casts.remove(id);
         }
@@ -246,9 +259,7 @@ final class DungeonSkills {
         Cast cast = DungeonData.get(level).skills.casts.get(mob.getUUID());
         if (cast == null || cast.stagger != 0 || attacker.position().subtract(mob.position()).dot(cast.direction) <= 0) return;
         var config = DungeonRuntime.layout(level).rules().combat();
-        if (cast.move == Move.GUARD && cast.age <= config.fort().guard())
-            event.setAmount((float)(event.getAmount()*config.fort().guardRatio()));
-        else if (cast.move == Move.CHARGE && cast.age <= config.tomb().warning()
+        if (cast.move == Move.CHARGE && cast.age <= config.tomb().warning()
                 && !mob.getPersistentData().getString(DungeonGuards.ROOM).equals("boss"))
             event.setAmount((float)(event.getAmount()*config.tomb().guardRatio()));
     }

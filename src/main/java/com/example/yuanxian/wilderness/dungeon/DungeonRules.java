@@ -57,7 +57,8 @@ public final class DungeonRules {
             bounds = List.copyOf(bounds);
             stands = List.copyOf(stands);
             relic = relic == null ? List.of() : List.copyOf(relic);
-            if (bounds.size() != 6 || band < 0 || band > 2 || waves.isEmpty() || stands.isEmpty()
+            if (bounds.size() != 6 || activation != null && (!Set.of("touch","throne").contains(activation) || relic.size() != 6)
+                    || band < 0 || band > 2 || waves.isEmpty() || stands.isEmpty()
                     || waves.size() > 8 || stands.size() > 32 || !id.matches("[a-z0-9_]+"))
                 throw new IllegalArgumentException("古迹战区无效 " + name);
         }
@@ -72,7 +73,19 @@ public final class DungeonRules {
         public boolean automatic(BlockPos p) {
             if (!contains(p, 0)) return false;
             if (activation == null) return true;
-            return activation.equals("throne") && p.getY() >= bounds.get(1) + 1;
+            return activation.equals("throne") && atRelic(p);
+        }
+
+        double relicDistanceSquared(BlockPos p) {
+            double dx = p.getX() - (relic.get(0)+relic.get(3))*.5;
+            double dz = p.getZ() - (relic.get(2)+relic.get(5))*.5;
+            return dx*dx + dz*dz;
+        }
+
+        public boolean atRelic(BlockPos p) {
+            return !relic.isEmpty() && p.getX() >= relic.get(0) && p.getX() <= relic.get(3)
+                    && p.getY() >= relic.get(1) && p.getY() <= relic.get(4)
+                    && p.getZ() >= relic.get(2) && p.getZ() <= relic.get(5);
         }
     }
     public record Chest(String name, String tier, BlockPos pos, int face) {}

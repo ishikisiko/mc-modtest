@@ -15,14 +15,6 @@ import java.util.UUID;
 final class DungeonSignals {
     private DungeonSignals() {}
 
-    static boolean relic(Room room, BlockPos local) {
-        if (room.relic().isEmpty()) return false;
-        var area = room.relic();
-        return local.getX() >= area.get(0) && local.getX() <= area.get(3)
-                && local.getY() >= area.get(1) && local.getY() <= area.get(4)
-                && local.getZ() >= area.get(2) && local.getZ() <= area.get(5);
-    }
-
     private static Room source(Site site, String key) {
         // Both inscriptions and the two altar lamps use the same seed-selected pair.
         String id = switch (key) {
