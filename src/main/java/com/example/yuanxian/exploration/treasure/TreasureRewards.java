@@ -7,12 +7,15 @@ import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.spiritstone.SpiritStoneDenominations;
 import com.example.yuanxian.storagebag.StorageBagItem;
+import com.example.yuanxian.wilderness.dungeon.DungeonChest;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -30,12 +33,39 @@ public final class TreasureRewards {
 
     private TreasureRewards() {}
 
-    static void fill(SimpleContainer inventory, ServerPlayer player, Tier tier, String provinceId) {
+    static boolean fill(SimpleContainer inventory, ServerPlayer player, Tier tier, String provinceId,
+                        DungeonChest ticket) {
         var rules = TreasureRules.INSTANCE;
         var reward = rules.tiers().get(tier.getSerializedName());
         var province = rules.province(provinceId);
         var search = FragmentSearch.of(player);
-        Map<ResourceLocation, Integer> held = heldFragments(player);
+        var random = player.getRandom();
+        boolean ordinary = ticket == null || ticket.study();
+        Roll result = ordinary || ticket.setPiece() ? fragment(player,ticket,search,reward,rules,random)
+                : new Roll(null,search.misses());
+        if (ticket != null && ticket.setPiece() && result.fragment() == null) {
+            player.displayClientMessage(Component.literal("本州没有符合条件的残卷，这只赤匣仍可稍后领取。"),true);
+            return false;
+        }
+        if (result.fragment() != null) inventory.setItem(1, TechniqueFragmentItem.of(result.fragment().id()));
+        int stones = random.nextIntBetweenInclusive(province.stoneUnits(reward.minStones()),
+                province.stoneUnits(reward.maxStones()));
+        var denominations = SpiritStoneDenominations.get();
+        denominations.decompose(BigInteger.valueOf(stones)).forEach((id, quantity) ->
+                add(inventory, denominations.tier(id).item(), quantity.intValueExact()));
+        var supply = ticket == null ? null : ticket.supply();
+        for (var item : supplies(province,reward,random,supply)) add(inventory,item,1);
+        if (ordinary) new FragmentSearch(search.focus(), result.misses()).save(player);
+        if (ticket != null) ticket.opened(player,result.fragment() == null ? null : result.fragment().id());
+        return true;
+    }
+
+    private static Roll fragment(ServerPlayer player, DungeonChest ticket, FragmentSearch search,
+                                 TreasureRules.Reward reward, TreasureRules rules, RandomSource random) {
+        boolean set = ticket != null && ticket.setPiece();
+        var pinned = set ? ticket.technique() : null;
+        var realm = set ? ticket.realm() : null;
+        Map<ResourceLocation, Integer> held = set ? Map.of() : heldFragments(player);
         var registry = player.registryAccess().registryOrThrow(ModCultivationRegistries.TECHNIQUES);
         var known = CultivationService.getProfile(player).learnedTechniques().keySet();
         List<Candidate> pool = new ArrayList<>();
@@ -43,28 +73,47 @@ public final class TreasureRewards {
             var id = entry.getKey().location();
             TechniqueDefinition definition = entry.getValue();
             if (!TechniqueFragmentItem.eligible(id, definition)) continue;
+            if (set && definition.requirements().minimumRealm().filter(realm::equals).isEmpty()) continue;
             int count = held.getOrDefault(id, 0);
             pool.add(new Candidate(id, definition.grade(), search.focus().matches(definition),
                     known.contains(id) || count >= rules.fragments() ? 0 : count));
         }
         pool.sort(Comparator.comparing(Candidate::id));
-        var random = player.getRandom();
-        Roll result = roll(pool, search, reward, rules, random);
-        if (result.fragment() != null) inventory.setItem(1, TechniqueFragmentItem.of(result.fragment().id()));
-        int stones = random.nextIntBetweenInclusive(province.stoneUnits(reward.minStones()),
-                province.stoneUnits(reward.maxStones()));
-        var denominations = SpiritStoneDenominations.get();
-        denominations.decompose(BigInteger.valueOf(stones)).forEach((id, quantity) ->
-                add(inventory, denominations.tier(id).item(), quantity.intValueExact()));
-        for (var item : supplies(province, reward, random)) add(inventory, item, 1);
-        new FragmentSearch(search.focus(), result.misses()).save(player);
+        if (!set) return roll(pool,search,reward,rules,random);
+        return new Roll(setFragment(pool,known,pinned,reward,rules,random),search.misses());
+    }
+
+    static Candidate setFragment(List<Candidate> pool, Set<ResourceLocation> known, ResourceLocation pinned,
+                                 TreasureRules.Reward reward, TreasureRules rules, RandomSource random) {
+        if (pool.isEmpty()) return null;
+        if (pinned != null) return pool.stream().filter(c -> pinned.equals(c.id())).findFirst().orElse(null);
+        var unlearned = pool.stream().filter(c -> !known.contains(c.id())).toList();
+        var eligible = unlearned.isEmpty() ? pool : unlearned;
+        var focus = eligible.stream().filter(Candidate::focused).toList();
+        var candidates = !focus.isEmpty() && random.nextInt(100) < rules.focusPercent() ? focus : eligible;
+        return chooseGrade(candidates,reward,random);
+    }
+
+    private static Candidate chooseGrade(List<Candidate> candidates,TreasureRules.Reward reward,RandomSource random) {
+        int grade = random.nextInt(100) < reward.heavenPercent() ? 4 : 3;
+        var graded = candidates.stream().filter(c -> c.grade() == grade).toList();
+        return choose(graded.isEmpty() ? candidates : graded,random);
     }
 
     static List<ResourceLocation> supplies(TreasureRules.Province province, TreasureRules.Reward reward,
                                            RandomSource random) {
+        return supplies(province,reward,random,null);
+    }
+
+    static List<ResourceLocation> supplies(TreasureRules.Province province, TreasureRules.Reward reward,
+                                           RandomSource random, ResourceLocation fixed) {
         List<ResourceLocation> chosen = new ArrayList<>();
         var regular = new ArrayList<>(province.supplies());
-        for (int i = 0; i < reward.supplyRolls() && !regular.isEmpty(); i++)
+        if (fixed != null) {
+            chosen.add(fixed);
+            regular.remove(fixed);
+        }
+        for (int i = chosen.size(); i < reward.supplyRolls() && !regular.isEmpty(); i++)
             chosen.add(regular.remove(random.nextInt(regular.size())));
         if (reward.premiumRolls() > 0 && !province.premium().isEmpty())
             chosen.add(choose(province.premium(), random));
@@ -97,9 +146,7 @@ public final class TreasureRewards {
         } else {
             boolean direct = due || random.nextInt(100) < rules.focusPercent();
             var candidates = direct ? preferred : pool;
-            int grade = random.nextInt(100) < reward.heavenPercent() ? 4 : 3;
-            var graded = candidates.stream().filter(c -> c.grade() == grade).toList();
-            result = choose(graded.isEmpty() ? candidates : graded, random);
+            result = chooseGrade(candidates,reward,random);
         }
         boolean advanced = preferred.contains(result) && (best == 0 || result.held() == best);
         return new Roll(result, due || advanced ? 0 : next);

@@ -463,6 +463,7 @@ final class AscendantArts {
     static float heal(Cast cast, LivingEntity friend, double amount) {
         float healed = HealingRuntime.healCapped(friend, (float) amount, cast.art.id());
         if (healed > 0) {
+            com.example.yuanxian.wilderness.dungeon.DungeonRuntime.supported(cast.actor,friend);
             markTarget(cast.actor, cast.art, friend, false);
             award(cast);
         }

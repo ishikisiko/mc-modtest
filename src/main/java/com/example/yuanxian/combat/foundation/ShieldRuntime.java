@@ -158,6 +158,7 @@ public final class ShieldRuntime {
                         && com.example.yuanxian.equipment.traits.InnateGearCombat.shieldMatches(source, event.getSource()));
         if (ledger.isEmpty()) LEDGERS.remove(target);
         if (result.blocked() <= 0) return;
+        com.example.yuanxian.wilderness.dungeon.DungeonRuntime.participated(target,event.getSource().getEntity());
         event.setNewDamage((float) (result.damage() / pressure));
         reportAbsorbed(event.getContainer(), result.blocked());
         if (event.getNewDamage() <= 0)

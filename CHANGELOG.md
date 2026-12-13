@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.0
+
+- 新建修仙大陆时，每州分散生成镇妖浮屠塔院、沉渊古陵地宫、黑风悬崖大寨各一座。三种地图共用选址与施工规则，管理员可用 `/yuanxian worldplan dungeons` 查询入口。
+- 守卫按房间出战。登塔破印、古陵寻灯和山寨夺哨会改变首领战。每座有 17 个个人箱位，三只赤漆镇印匣各给同一门功法的一张残卷。用 `/yuanxian dungeon` 查看战果和邀请方式。
+
 ## 0.202.0
 
 - 在「行迹 → 入门任务」中可追踪第一把精铁镐、第一炉回灵丹或第一张镇步符。只在追踪时提示下一步，并标出工位、按钮或槽位。

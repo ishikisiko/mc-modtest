@@ -1,6 +1,7 @@
 package com.example.yuanxian.block;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.wilderness.dungeon.DungeonSealBlock;
 import com.example.yuanxian.streetfurniture.DryingRackBlock;
 import com.example.yuanxian.streetfurniture.RuneLampBlock;
 import com.example.yuanxian.streetfurniture.TallStreetLampBlock;
@@ -61,6 +62,12 @@ public final class ModBlocks {
             p -> new com.example.yuanxian.worldplan.wonder.EncounterTemporaryBlock(p, true),
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(-1,3600000).noLootTable()
                     .sound(SoundType.STONE).pushReaction(PushReaction.BLOCK));
+
+    public static final DeferredBlock<DungeonSealBlock> DUNGEON_SEAL = BLOCKS.registerBlock(
+            "dungeon_seal", DungeonSealBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000F)
+                    .noLootTable().sound(SoundType.STONE).pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> state.getValue(DungeonSealBlock.LIT) ? 11 : 0));
 
     public static final DeferredBlock<BattleCacheBlock> BATTLE_CACHE = BLOCKS.registerBlock("battle_cache", BattleCacheBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000F).noOcclusion().noLootTable()

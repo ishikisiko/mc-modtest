@@ -112,16 +112,11 @@ def native_model(profile, materials, name):
 
 
 def surface(role, color, kind, settings):
-    if role.startswith("glyph_") or role == "seal":
-        im = Image.new("RGB", (64, 64), "#24262a" if role != "seal" else "#214645")
+    if role.startswith("glyph_"):
+        im = Image.new("RGB", (64, 64), "#24262a")
         brush = ImageDraw.Draw(im)
-        if role == "seal":
-            for r, paint in ((29, "#b99053"), (23, "#c4a663"), (14, "#8be5d4")):
-                brush.regular_polygon((32, 32, r), 8, rotation=22.5, outline=paint, width=2)
-            brush.line([(25, 34), (32, 24), (39, 34), (32, 42), (25, 34)], "#ffe6a5", width=3)
-        else:
-            font = ImageFont.truetype(str(ROOT / settings["font"]), 58)
-            brush.text((32, 32), role[-1], font=font, anchor="mm", fill="#f3ce82")
+        font = ImageFont.truetype(str(ROOT / settings["font"]), 58)
+        brush.text((32, 32), role[-1], font=font, anchor="mm", fill="#f3ce82")
         return png(im)
     name = kind.removeprefix("qianji_")
     kind = {
@@ -167,10 +162,45 @@ def patterned_surface(color, kind, size):
     return png(image)
 
 
+def signal_models(out, settings):
+    """战区印石、守灯线索和哨楼旗纹；换状态不改变通道的碰撞。"""
+    variants = {}
+    font = ImageFont.truetype(str(ROOT / settings["font"]), 40)
+    glyphs = settings["glyphs"]
+    if len(glyphs) != 12 or len(set(glyphs)) != 12:
+        raise ValueError("印石图案有缺失或重复")
+    for index, glyph in enumerate([""] + glyphs):
+        for lit in (False, True):
+            name = f"dungeon_seal_{index}_{int(lit)}"
+            color = "#214645" if lit else "#393e3f"
+            if glyph in ("西", "东", "高") and lit:
+                color = "#67251c"
+            ink = "#ffdd93" if lit else "#87847b"
+            im = Image.new("RGB", (64, 64), color)
+            brush = ImageDraw.Draw(im)
+            for r in (30, 26):
+                brush.regular_polygon((32, 32, r), 8, rotation=22.5, outline=ink, width=2)
+            if glyph:
+                brush.text((32, 32), glyph, font=font, anchor="mm", fill=ink)
+            else:
+                brush.regular_polygon((32, 32, 15), 8, rotation=22.5, outline=ink, width=2)
+                brush.line([(25, 34), (32, 24), (39, 34), (32, 42), (25, 34)], ink, width=3)
+            out.put(ASSETS / f"textures/block/dungeon/{name}.png", png(im))
+            out.json(
+                ASSETS / f"models/block/{name}.json",
+                {"parent": "minecraft:block/cube_all", "textures": {"all": "yuanxian:block/dungeon/" + name}},
+            )
+            for turn, facing in enumerate(DIRECTIONS):
+                key = f"facing={facing},lit={str(lit).lower()},rune={index}"
+                variants[key] = {"model": "yuanxian:block/" + name, "y": (turn * 90 + 180) % 360}
+    out.json(ASSETS / "blockstates/dungeon_seal.json", {"variants": variants})
+
+
 def export(out: Output, bank, roles, settings, write_language):
-    names = {}
+    names = {"block.yuanxian.dungeon_seal": settings["names"]["seal"]}
+    signal_models(out, settings)
     materials = {}
-    palette = PALETTE[1:] + [("seal", "214645", "stone", 1)]
+    palette = PALETTE[1:]
     for role, color, kind, light in palette:
         if role not in roles:
             continue

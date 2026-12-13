@@ -506,7 +506,10 @@ public final class AscendantFields {
         double length = Math.min(cast.shape.step(), Math.max(0, horizontalDistance(at, cast.actor.position()) - 1));
         step(ally, horizontal(cast.actor.position().subtract(at)), length);
         float amount = (float) (Math.min(cast.actor.getMaxHealth(), ally.getMaxHealth()) * cast.effect.budget());
-        if (ShieldRuntime.grant(ally, cast.art.id(), amount, cast.time.statusTicks())) award(cast);
+        if (ShieldRuntime.grant(ally, cast.art.id(), amount, cast.time.statusTicks())) {
+            com.example.yuanxian.wilderness.dungeon.DungeonRuntime.supported(cast.actor,ally);
+            award(cast);
+        }
         return true;
     }
 

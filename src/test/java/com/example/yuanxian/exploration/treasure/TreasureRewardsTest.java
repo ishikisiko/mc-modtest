@@ -24,6 +24,31 @@ class TreasureRewardsTest {
     private static TreasureRewards.Candidate book(String path, int grade, boolean focus, int held) {
         return new TreasureRewards.Candidate(ResourceLocation.parse("yuanxian:" + path), grade, focus, held);
     }
+    @Test void dungeonRedBoxesKeepTheFirstUnlearnedChoiceEvenAfterChangingFocus() {
+        var known = book("known",4,true,0);
+        var newBook = book("unlearned",3,false,0);
+        var available = List.of(known,newBook);
+        var random = RandomSource.create(35L);
+        var red = RULES.tiers().get("legendary");
+        assertEquals(newBook,TreasureRewards.setFragment(available,Set.of(known.id()),null,red,RULES,random));
+        assertEquals(newBook,TreasureRewards.setFragment(available,Set.of(newBook.id()),newBook.id(),red,RULES,random));
+        assertNotNull(TreasureRewards.setFragment(available,Set.of(known.id(),newBook.id()),null,red,RULES,random));
+        assertNull(TreasureRewards.setFragment(List.of(),Set.of(),null,red,RULES,random));
+        assertNull(TreasureRewards.setFragment(List.of(known),Set.of(),newBook.id(),red,RULES,random));
+    }
+
+    @Test void roomItemReplacesOneRollAndExcludesItselfFromTheRegionalPool() {
+        var random = RandomSource.create(38L);
+        for (var province : RULES.provinces().values()) {
+            for (var fixed : province.supplies()) {
+                var result = TreasureRewards.supplies(province,RULES.tiers().get("rare"),random,fixed);
+                assertEquals(2,result.size());
+                assertEquals(fixed,result.getFirst());
+                assertNotEquals(fixed,result.getLast());
+                assertTrue(province.supplies().contains(result.getLast()));
+            }
+        }
+    }
     private static TechniqueDefinition definition(String id) throws Exception {
         try (var reader = new InputStreamReader(Objects.requireNonNull(TreasureRewardsTest.class.getResourceAsStream(
                 "/data/yuanxian/yuanxian/technique/" + id + ".json")), StandardCharsets.UTF_8)) {

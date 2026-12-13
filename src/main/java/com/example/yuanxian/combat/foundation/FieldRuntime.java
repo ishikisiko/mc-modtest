@@ -146,7 +146,10 @@ public final class FieldRuntime {
                     switch (spec.effectType()) {
                         case ROOT -> ControlService.root(owner, target, spec.effect(), spec.effectTicks());
                         case SLOW -> ControlService.slow(owner, target, spec.effect(), spec.effectTicks(), spec.magnitude());
-                        case HEAL -> HealingRuntime.heal(target, spec.magnitude(), spec.effect());
+                        case HEAL -> {
+                            if (HealingRuntime.heal(target, spec.magnitude(), spec.effect()) > 0)
+                                com.example.yuanxian.wilderness.dungeon.DungeonRuntime.supported(owner,target);
+                        }
                     }
                 }
             }

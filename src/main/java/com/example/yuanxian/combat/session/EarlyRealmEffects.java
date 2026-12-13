@@ -179,6 +179,7 @@ public final class EarlyRealmEffects {
         double bonus = 1 + charges * TechniqueTraits.number("branch_heal_bonus_per_charge");
         float amount = (float) (Math.min(ally.getMaxHealth(), cast.caster.getMaxHealth()) * cast.spec.potency() * bonus);
         if (!(HealingRuntime.heal(ally, amount, cast.art.id()) > 0)) return false;
+        com.example.yuanxian.wilderness.dungeon.DungeonRuntime.supported(cast.caster,ally);
         if (charges > 0) ElementalEffects.consume(cast.caster, DamageType.WOOD);
         markTarget(cast.caster, cast.art, ally, false);
         EarlyRealmActions.award(cast);
@@ -221,6 +222,7 @@ public final class EarlyRealmEffects {
                         .thenComparingInt(f -> f.cast.caster.getId())).orElse(null);
         if (field == null) return;
         event.setAmount((float) (event.getAmount() * (1 - field.cast.spec.potency())));
+        com.example.yuanxian.wilderness.dungeon.DungeonRuntime.participated(field.cast.caster,attacker);
         field.charges = 0;
         if (victim == field.cast.caster)
             GUARDS.put(victim.getUUID(), new GuardReceipt(source, field.cast.now(), field.cast.session.revision()));

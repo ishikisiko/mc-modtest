@@ -46,20 +46,22 @@ public final class PersonalTreasureChest extends BlockEntity {
     public void open(ServerPlayer player) {
         if (player.isSpectator() || !player.isAlive() || !Container.stillValidBlockEntity(this, player)) return;
         var type = (TreasureChestBlock) getBlockState().getBlock();
+        var ticket = com.example.yuanxian.wilderness.dungeon.DungeonChest.at(player,getBlockPos());
+        if (ticket != null && !openedBy(player) && !ticket.allowed(player,type.tier())) return;
         player.openMenu(new SimpleMenuProvider((menuId, inventory, viewer) -> {
             if (viewer != player || !Container.stillValidBlockEntity(this, player)) return null;
             SimpleContainer contents = inventories.get(player.getUUID());
             if (contents == null) {
                 contents = inventoryFor(player.getUUID());
                 var province = WildernessRuntime.regionAt(player.serverLevel(), getBlockPos()).orElse("");
-                TreasureRewards.fill(contents, player, type.tier(), province);
+                if (!TreasureRewards.fill(contents,player,type.tier(),province,ticket)) return null;
                 inventories.put(player.getUUID(), contents);
                 setChanged();
                 sendViewed(player);
             }
             return ChestMenu.threeRows(menuId, inventory, contents);
         }, type.getName()));
-        player.playNotifySound(SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, .5f, 1f);
+        if (openedBy(player)) player.playNotifySound(SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, .5f, 1f);
     }
 
     private SimpleContainer inventoryFor(UUID owner) {

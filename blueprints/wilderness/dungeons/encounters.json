@@ -22,6 +22,11 @@
     "active_rooms": 2,
     "party_limit": 4,
     "party_timeout": 2400,
+    "invite_ticks": 1200,
+    "invite_range": 32,
+    "leash": 8,
+    "hint_interval": 100,
+    "attack_factor": 1.0,
     "health_by_party": [1.0, 1.6, 2.1, 2.6],
     "elite_health": 1.35,
     "boss_health": 3.0,
@@ -32,6 +37,9 @@
       "period": 180,
       "cast": [0, 60, 120],
       "dash": 10,
+      "dash_period": 120,
+      "dash_speed": 0.74,
+      "return_delay": 12,
       "pause": 40,
       "reach": 13,
       "arc": 85,
@@ -42,6 +50,8 @@
       "period": 240,
       "warning": 40,
       "charge": 22,
+      "charge_speed": 0.85,
+      "charge_reach": 2.5,
       "stun": 80,
       "shock_radius": 6,
       "guard_ratio": 0.45
@@ -51,6 +61,7 @@
       "guard": 36,
       "period": 150,
       "strike_delay": 12,
+      "strikes": 2,
       "reach": 4.5,
       "arc": 104,
       "guard_ratio": 0.4
@@ -59,6 +70,7 @@
   "forms": [
     {
       "id": "pagoda",
+      "route_count": 3,
       "boss": "镇塔剑灵",
       "objectives": ["arrow", "blade", "mirror"],
       "secret": ["cellar"],
@@ -136,7 +148,8 @@
           "waves": [
             ["demon_wolf", "demon_wolf", "bone_archer", "+bone_archer"]
           ],
-          "boxes": [11]
+          "boxes": [11],
+          "glyph": "箭"
         },
         {
           "id": "talisman",
@@ -167,7 +180,8 @@
             ["demon_wolf", "demon_wolf"],
             ["+wandering_sword"]
           ],
-          "boxes": [12]
+          "boxes": [12],
+          "glyph": "剑"
         },
         {
           "id": "scripture",
@@ -188,7 +202,8 @@
             ["frostplume_pheasant", "frostplume_pheasant"],
             ["+mirror_wraith"]
           ],
-          "boxes": [14]
+          "boxes": [14],
+          "glyph": "镜"
         },
         {
           "id": "boss",
@@ -198,7 +213,8 @@
           "waves": [
             ["@wandering_sword"]
           ],
-          "activation": "touch"
+          "activation": "touch",
+          "relic": [-3, 77, 16, 3, 82, 18]
         },
         {
           "id": "cellar",
@@ -209,12 +225,25 @@
             ["redplate_lizard", "demon_wolf", "demon_wolf"],
             ["+stele_guardian"]
           ],
-          "activation": "touch"
+          "activation": "touch",
+          "relic": [-3, 6, 11, 3, 10, 13]
         }
-      ]
+      ],
+      "signals": {
+        "arrow": [
+          [-2, 75, 14]
+        ],
+        "blade": [
+          [0, 75, 14]
+        ],
+        "mirror": [
+          [2, 75, 14]
+        ]
+      }
     },
     {
       "id": "tomb",
+      "route_count": 2,
       "boss": "负棺石君",
       "objectives": ["camp", "library", "grave", "sluice", "garden", "kiln"],
       "secret": ["east", "west"],
@@ -274,7 +303,8 @@
             ["corpse", "corpse", "bone_archer"]
           ],
           "boxes": [6],
-          "clue": "营床"
+          "clue": "营床",
+          "glyph": "榻"
         },
         {
           "id": "library",
@@ -286,7 +316,8 @@
           ],
           "boxes": [12],
           "clue": "书架",
-          "loft": [-47, 25, 19]
+          "loft": [-47, 25, 19],
+          "glyph": "书"
         },
         {
           "id": "grave",
@@ -297,7 +328,8 @@
             ["bone_archer", "bone_archer", "wandering_sword"]
           ],
           "boxes": [13],
-          "clue": "断碑"
+          "clue": "断碑",
+          "glyph": "碑"
         },
         {
           "id": "sluice",
@@ -308,7 +340,8 @@
             ["corpse", "corpse", "bone_archer"]
           ],
           "boxes": [7],
-          "clue": "水轮"
+          "clue": "水轮",
+          "glyph": "轮"
         },
         {
           "id": "garden",
@@ -319,7 +352,8 @@
             ["lantern_sporeling", "lantern_sporeling", "thornback_badger"]
           ],
           "boxes": [8],
-          "clue": "枯树"
+          "clue": "枯树",
+          "glyph": "树"
         },
         {
           "id": "kiln",
@@ -330,7 +364,8 @@
             ["redplate_lizard", "redplate_lizard", "ember_toad"]
           ],
           "boxes": [14],
-          "clue": "火炉"
+          "clue": "火炉",
+          "glyph": "炉"
         },
         {
           "id": "east",
@@ -360,13 +395,45 @@
           "waves": [
             ["@stele_guardian"]
           ],
-          "activation": "touch"
+          "activation": "touch",
+          "relic": [-3, 8, -43, 3, 10, -40]
         }
       ],
-      "lamp_guard": "+corpse"
+      "lamp_guard": "+corpse",
+      "signals": {
+        "camp": [
+          [-30, 18, -9]
+        ],
+        "library": [
+          [-30, 18, 19]
+        ],
+        "grave": [
+          [-30, 18, 47]
+        ],
+        "sluice": [
+          [30, 18, -9]
+        ],
+        "garden": [
+          [30, 18, 19]
+        ],
+        "kiln": [
+          [30, 18, 47]
+        ],
+        "west_lamp": [
+          [-5, 35, 0],
+          [-2, 32, 6],
+          [-3, 6, -38]
+        ],
+        "east_lamp": [
+          [5, 35, 0],
+          [2, 32, 6],
+          [3, 6, -38]
+        ]
+      }
     },
     {
       "id": "fort",
+      "route_count": 2,
       "boss": "黑风寨主",
       "objectives": ["wpost", "epost", "npost"],
       "secret": ["wing", "vault"],
@@ -455,7 +522,8 @@
             ["ridge_reaver", "ash_talismanist"]
           ],
           "boxes": [9],
-          "reserve": "barrack"
+          "reserve": "barrack",
+          "glyph": "西"
         },
         {
           "id": "epost",
@@ -466,7 +534,8 @@
             ["ridge_reaver", "ridge_reaver", "ash_talismanist"]
           ],
           "boxes": [10],
-          "reserve": "smith"
+          "reserve": "smith",
+          "glyph": "东"
         },
         {
           "id": "npost",
@@ -477,7 +546,8 @@
             ["ridge_reaver", "ridge_reaver", "+ash_talismanist"]
           ],
           "boxes": [11],
-          "reserve": "yard"
+          "reserve": "yard",
+          "glyph": "高"
         },
         {
           "id": "yard",
@@ -526,7 +596,8 @@
           "waves": [
             ["@ridge_reaver", "ridge_reaver", "ash_talismanist"]
           ],
-          "activation": "throne"
+          "activation": "throne",
+          "relic": [-4, 46, 49, 4, 54, 54]
         },
         {
           "id": "vault",
@@ -538,7 +609,24 @@
             ["+ridge_reaver", "ash_talismanist"]
           ]
         }
-      ]
+      ],
+      "signals": {
+        "wpost": [
+          [-1, 44, 39],
+          [-34, 32, -24],
+          [-28, 23, -7]
+        ],
+        "epost": [
+          [0, 44, 39],
+          [32, 32, -23],
+          [22, 23, -5]
+        ],
+        "npost": [
+          [1, 44, 39],
+          [37, 42, 22],
+          [-1, 33, 12]
+        ]
+      }
     }
   ]
 }

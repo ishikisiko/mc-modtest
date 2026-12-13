@@ -57,6 +57,7 @@ public final class DungeonPlacement {
                 }
             }
         }
+        DungeonSignals.place(site,chunk);
     }
 
     private static void put(ChunkAccess chunk, BlockPos pos, BlockState state) {

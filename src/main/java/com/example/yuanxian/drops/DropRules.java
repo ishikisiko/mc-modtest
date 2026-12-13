@@ -14,7 +14,7 @@ public final class DropRules {
     public static final int MAX_BYTES=1024*1024;
     static final int REALM_RANK_STRIDE=16;
     public enum Mode { INHERIT, APPEND, REPLACE, DISABLED }
-    public enum Scene { NORMAL, HABITAT, QUEST_REALM, SECT_TRIAL, APTITUDE_TRIAL, BATTLE_RUIN;
+    public enum Scene { NORMAL, HABITAT, QUEST_REALM, SECT_TRIAL, APTITUDE_TRIAL, BATTLE_RUIN, DUNGEON;
         public String id(){return name().toLowerCase(Locale.ROOT);}
         public static Scene parse(String id){try{return valueOf(id.toUpperCase(Locale.ROOT));}catch(Exception e){throw bad("scene","未知场景："+id);}}
     }
@@ -63,6 +63,8 @@ public final class DropRules {
     public Set<String> entities(){return configuredEntities;}
     public static int realmLevel(Integer rank){return rank==null?0:Math.floorDiv(rank,REALM_RANK_STRIDE)+1;}
     public Resolution resolve(Context c){
+        if(c.scene()==Scene.DUNGEON)
+            return new Resolution("dungeon/sites.json",new Policy(Mode.REPLACE,List.of()),List.of());
         Policy selected=entities.getOrDefault(c.entity(),defaults);String origin=entities.containsKey(c.entity())?"entities."+c.entity():"defaults";
         for(var rule:overrides)if(rule.when().matches(c)){selected=rule.policy();origin="overrides."+rule.id();break;}
         if(selected.mode()==Mode.DISABLED)return new Resolution(origin,selected,List.of());

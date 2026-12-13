@@ -132,7 +132,10 @@ public final class AscendantWards {
                 double amount = intercept ? incoming : Math.min(ward.left,
                         incoming * (plate ? 1 : ward.cast.effect.control()));
                 if (strongest == null || amount > strongest.amount()) {
-                    strongest = new Protection(amount, used -> spend(ward, used));
+                    strongest = new Protection(amount, used -> {
+                        spend(ward, used);
+                        com.example.yuanxian.wilderness.dungeon.DungeonRuntime.participated(ward.cast.actor,attacker);
+                    });
                 }
             }
         }
@@ -144,6 +147,7 @@ public final class AscendantWards {
             if (strongest == null || amount > strongest.amount()) {
                 strongest = new Protection(amount, used -> {
                     field.shield -= used;
+                    com.example.yuanxian.wilderness.dungeon.DungeonRuntime.participated(cast.actor,attacker);
                     markTarget(cast.actor, cast.art, victim, false);
                     award(cast);
                 });

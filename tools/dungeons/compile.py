@@ -109,7 +109,7 @@ def generate(directory: Path, write_language=False):
     settings = json.loads((components.AUTHOR / "materials.json").read_text())
     out = Output(directory)
     loaded = []
-    roles = {"seal"}
+    roles = set()
     bank = set()
     for module, form in zip(MODELS, config["forms"], strict=True):
         scene = module.build()
@@ -117,6 +117,17 @@ def generate(directory: Path, write_language=False):
             raise ValueError("战区与建筑顺序不符")
         parts = components.profiles(scene)
         bind(scene, form, parts)
+        for room in form["rooms"]:
+            if "glyph" in room:
+                room["rune"] = settings["glyphs"].index(room.pop("glyph")) + 1
+        reserved = {tuple(room["marker"]) for room in form["rooms"]}
+        for key, marks in form["signals"].items():
+            if key not in form["objectives"] and key not in ("west_lamp", "east_lamp"):
+                raise ValueError(("印记缺少对应战区", key))
+            for at in marks:
+                if not scene.get(*at) or tuple(at) in reserved:
+                    raise ValueError(("印记位置不在实体表面", key, at))
+                reserved.add(tuple(at))
         loaded.append((scene, form, parts))
         bank.update(p for p, turn in parts.values())
         roles.update(

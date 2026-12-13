@@ -207,6 +207,7 @@ public final class YuanxianMod {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.example.yuanxian.ruins.BattleReceipts::death);
         NeoForge.EVENT_BUS.addListener(com.example.yuanxian.ruins.BattleReceipts::leave);
         NeoForge.EVENT_BUS.addListener(com.example.yuanxian.ruins.BattleReceipts::conversion);
+        com.example.yuanxian.wilderness.dungeon.DungeonRuntime.register();
         com.example.yuanxian.quest.QuestRuntime.register();
         com.example.yuanxian.drops.DropRuntime.register();
         ModCommands.register();

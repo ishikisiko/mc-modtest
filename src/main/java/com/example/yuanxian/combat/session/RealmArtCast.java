@@ -510,7 +510,12 @@ final class RealmArtCast {
                 ally -> ally.isAlive() && !ally.isSpectator() && CombatActors.allied(caster, ally)
                         && area.contact(ally) != null && RealmArtGeometry.clear(caster, caster.getEyePosition(), ally.getEyePosition()));
         var ordered = allies.stream().sorted(Comparator.comparingDouble(ally -> ally.distanceToSqr(caster))).limit(6).toList();
-        for (var ally : ordered) ally.heal(Math.min(8, ally.getMaxHealth() * (.05F + .012F * spec.realm())));
+        for (var ally : ordered) {
+            float before = ally.getHealth();
+            ally.heal(Math.min(8, ally.getMaxHealth() * (.05F + .012F * spec.realm())));
+            if (ally.getHealth() > before)
+                com.example.yuanxian.wilderness.dungeon.DungeonRuntime.supported(caster,ally);
+        }
     }
 
     private void controlOnly(Phase phase) {
@@ -544,6 +549,7 @@ final class RealmArtCast {
                 if (recipients.size() >= maximum || !recipients.add(event.getEntity().getUUID())) continue;
             }
             event.setAmount(event.getAmount() * (.76F - spec.realm() * .064F));
+            com.example.yuanxian.wilderness.dungeon.DungeonRuntime.participated(caster,attacker);
             if (event.getEntity() instanceof ServerPlayer player && player == caster) ExpeditionCombat.guarded(player);
             return true;
         }

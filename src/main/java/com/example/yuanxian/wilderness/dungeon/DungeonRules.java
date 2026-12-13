@@ -22,13 +22,16 @@ public final class DungeonRules {
     public record Placement(int skirt, int buffer, int preferredDistance, int minimumDistance,
                             int samples, int grid, int maximumRelief, int preferredRelief,
                             int entranceRelief, int foundation) {}
-    public record Pagoda(int period, List<Integer> cast, int dash, int pause, double reach,
+    public record Pagoda(int period, List<Integer> cast, int dash, int dashPeriod, double dashSpeed,
+                         int returnDelay, int pause, double reach,
                          double arc, double width, double echoRadius) {}
-    public record Tomb(int period, int warning, int charge, int stun, double shockRadius, double guardRatio) {}
-    public record Fort(List<Integer> calls, int guard, int period, int strikeDelay,
+    public record Tomb(int period, int warning, int charge, double chargeSpeed, double chargeReach,
+                       int stun, double shockRadius, double guardRatio) {}
+    public record Fort(List<Integer> calls, int guard, int period, int strikeDelay, int strikes,
                        double reach, double arc, double guardRatio) {}
     public record Combat(int warning, int wavePause, int retreat, int spawnDistance, int roomLimit,
-                         int siteLimit, int activeRooms, int partyLimit, int partyTimeout,
+                         int siteLimit, int activeRooms, int partyLimit, int partyTimeout, int inviteTicks, double inviteRange,
+                         int leash, int hintInterval, double attackFactor,
                          List<Double> healthByParty, double eliteHealth, double bossHealth,
                          int commonDropPercent, int eliteDropPercent, int skillWarning,
                          Pagoda pagoda, Tomb tomb, Fort fort) {}
@@ -47,12 +50,13 @@ public final class DungeonRules {
     }
     public record Room(String id, String name, List<Integer> bounds, int band, List<List<Guard>> waves,
                        List<Integer> boxes, String activation, String reserve, String clue,
-                       BlockPos marker, List<BlockPos> stands) {
+                       BlockPos marker, List<BlockPos> stands, int rune, List<Integer> relic) {
         public Room {
             boxes = boxes == null ? List.of() : List.copyOf(boxes);
             waves = waves.stream().map(List::copyOf).toList();
             bounds = List.copyOf(bounds);
             stands = List.copyOf(stands);
+            relic = relic == null ? List.of() : List.copyOf(relic);
             if (bounds.size() != 6 || band < 0 || band > 2 || waves.isEmpty() || stands.isEmpty()
                     || waves.size() > 8 || stands.size() > 32 || !id.matches("[a-z0-9_]+"))
                 throw new IllegalArgumentException("古迹战区无效 " + name);
@@ -70,9 +74,9 @@ public final class DungeonRules {
         }
     }
     public record Chest(String name, String tier, BlockPos pos, int face) {}
-    public record Form(String id, String title, String boss, List<String> objectives, List<String> secret,
+    public record Form(String id, String title, String boss, int routeCount, List<String> objectives, List<String> secret,
                        List<Integer> red, List<Integer> study, List<String> supplies, List<String> drops,
-                       Guard lampGuard, List<Room> rooms, BlockPos entry, List<Chest> chests,
+                       Guard lampGuard, Map<String,List<BlockPos>> signals, List<Room> rooms, BlockPos entry, List<Chest> chests,
                        List<Integer> size, List<Integer> origin, List<String> palette,
                        String columnsSha256, int blockCount) {
         public Form {
@@ -83,6 +87,8 @@ public final class DungeonRules {
             supplies = List.copyOf(supplies);
             drops = List.copyOf(drops);
             rooms = List.copyOf(rooms);
+            signals = signals.entrySet().stream().collect(Collectors.toUnmodifiableMap(
+                    Map.Entry::getKey, entryPair -> List.copyOf(entryPair.getValue())));
             chests = List.copyOf(chests);
             size = List.copyOf(size);
             origin = List.copyOf(origin);
@@ -117,7 +123,7 @@ public final class DungeonRules {
                 for (int n : room.boxes()) if (n > 8 && !jade.add(n))
                     throw new IllegalArgumentException("青玉匣重复分配 " + n);
             }
-            if (!keys.contains("boss") || !keys.containsAll(objectives) || !keys.containsAll(secret)
+            if (routeCount < 1 || routeCount > objectives.size() || !keys.contains("boss") || !keys.containsAll(objectives) || !keys.containsAll(secret)
                     || !jade.equals(Set.of(9,10,11,12,13,14))
                     || rooms.stream().anyMatch(r -> r.reserve() != null && !keys.contains(r.reserve())))
                 throw new IllegalArgumentException("古迹战果条件缺失 " + id);

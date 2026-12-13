@@ -35,6 +35,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import com.example.yuanxian.wilderness.dungeon.DungeonRuntime;
 import net.neoforged.neoforge.event.server.*;
 import org.slf4j.LoggerFactory;
 
@@ -71,6 +72,7 @@ public final class DropRuntime {
     }
     public static DropConfigStore.Snapshot snapshot(MinecraftServer server){var store=STORES.get(server);if(store==null)throw new IllegalStateException("掉落配置尚未就绪");return store.active();}
     public static DropRules.Scene scene(LivingEntity entity){
+        if(DungeonRuntime.tagged(entity))return DropRules.Scene.DUNGEON;
         var tag=entity.getPersistentData();
         if(tag.hasUUID("yuanxian_memory_owner"))return DropRules.Scene.APTITUDE_TRIAL;
         if(tag.hasUUID("yuanxian:elder_trial_owner"))return DropRules.Scene.SECT_TRIAL;
@@ -86,6 +88,10 @@ public final class DropRuntime {
     }
     private static void drops(LivingDropsEvent event){
         if(!(event.getEntity().level() instanceof ServerLevel level))return;
+        if(DungeonRuntime.tagged(event.getEntity())){
+            DungeonRuntime.drops(event,level);
+            return;
+        }
         if (event.getEntity() instanceof com.example.yuanxian.entity.beast.FieldEncounterBoss boss
                 && !boss.rewardsAllowed()) {
             event.getDrops().clear();

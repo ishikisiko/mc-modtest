@@ -56,6 +56,14 @@ final class TownMonsterSpawns {
         int x = pos.getX(), z = pos.getZ();
         if (generator != null) {
             var plan = generator.plan();
+            if ((reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)
+                    && level.getServer().getWorldData().worldGenOptions().generateStructures()) {
+                var site = generator.dungeons().at(pos);
+                if (site != null) {
+                    var local = site.local(pos);
+                    if (site.form().rooms().stream().anyMatch(room -> room.contains(local,0))) return true;
+                }
+            }
             return plan.capitalAt(x, z).isPresent() || plan.settlementAt(x, z).isPresent();
         }
 
