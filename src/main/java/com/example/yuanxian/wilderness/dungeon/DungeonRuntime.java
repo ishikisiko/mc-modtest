@@ -5,6 +5,7 @@ import com.example.yuanxian.wilderness.dungeon.DungeonLayout.Site;
 import com.example.yuanxian.wilderness.dungeon.DungeonProgress.Fight;
 import com.example.yuanxian.wilderness.dungeon.DungeonRules.Combat;
 import com.example.yuanxian.wilderness.dungeon.DungeonRules.Room;
+import com.example.yuanxian.wilderness.runtime.WildernessRuntime;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,9 +37,9 @@ import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /** Overworld encounters use the chunk generator's actual locations. No ticket or client supplied progress. */
 public final class DungeonRuntime {
@@ -80,10 +81,15 @@ public final class DungeonRuntime {
         var data = DungeonData.get(level);
         var rules = layout.rules().combat();
         data.parties.tick(level,layout);
+        var visitors = new IdentityHashMap<Site,List<ServerPlayer>>();
+        for (var player : level.players()) {
+            if (!playing(player)) continue;
+            var site = layout.at(player.blockPosition());
+            if (site != null) visitors.computeIfAbsent(site,ignored -> new ArrayList<>()).add(player);
+        }
         for (Site site : layout.sites()) {
             var progress = data.find(site.id());
-            var players = level.players().stream().filter(DungeonRuntime::playing)
-                    .filter(p -> layout.at(p.blockPosition()) == site).toList();
+            var players = visitors.getOrDefault(site,List.of());
             if (players.isEmpty() && (progress == null || progress.fights.isEmpty())) continue;
             if (progress == null) progress = data.visit(site.id());
             if (!progress.fights.isEmpty()) advance(level,site,progress,data,rules,players);
@@ -134,7 +140,7 @@ public final class DungeonRuntime {
             if (notify) hint(player,"你已经取得这里的战果。");
             return;
         }
-        if (current == null && room.boss() && !progress.canSummon(site,player.getUUID())) {
+        if (room.boss() && !progress.canSummon(site,player.getUUID())) {
             if (notify) hint(player,DungeonSignals.clues(site,progress,player.getUUID()));
             return;
         }
@@ -175,9 +181,14 @@ public final class DungeonRuntime {
                 continue;
             }
             data.setDirty();
-            if (level.getDifficulty() == Difficulty.PEACEFUL) continue;
+            if (level.getDifficulty() == Difficulty.PEACEFUL) {
+                data.skills.forget(fight);
+                DungeonGuards.rest(level,fight);
+                continue;
+            }
             var nearby = players.stream().filter(p -> room.contains(site.local(p.blockPosition()),rules.leash())).toList();
             if (nearby.isEmpty()) {
+                data.skills.disengage(level,fight);
                 if (++fight.idle >= rules.retreat()) {
                     data.skills.forget(fight);
                     DungeonGuards.rest(level,fight);
@@ -187,7 +198,7 @@ public final class DungeonRuntime {
             fight.idle = 0;
             if (fight.delay > 0) fight.delay--;
             capacity = DungeonGuards.deploy(level,site,fight,room,rules,nearby,capacity);
-            if (!room.boss() || fight.bossAlive()) {
+            if (room.boss() ? fight.bossAlive() : fight.slots.stream().anyMatch(s -> s.spawned && !s.dead)) {
                 fight.time++;
                 if (room.boss() && site.form().id().equals("fort"))
                     signal(level,site,progress,rules,fight);
@@ -227,22 +238,41 @@ public final class DungeonRuntime {
         }
     }
 
-    static int status(ServerPlayer player) {
-        var site = site(player);
-        if (site == null) {
-            player.sendSystemMessage(Component.literal("进入塔院、古陵或山寨后可以查看探索进度。"));
+    private static int directions(ServerPlayer player) {
+        var level = player.serverLevel();
+        var layout = layout(level);
+        var region = WildernessRuntime.regionAt(level,player.blockPosition());
+        if (layout == null || region.isEmpty()) {
+            player.sendSystemMessage(Component.literal("在开启结构生成的修仙大陆州内可以打听古迹方位。"));
             return 0;
         }
+        var headings = List.of("东","东南","南","西南","西","西北","北","东北");
+        int count = 0;
+        for (var site : layout.sites()) {
+            if (!site.region().equals(region.get())) continue;
+            int dx = site.entrance().getX()-player.getBlockX();
+            int dz = site.entrance().getZ()-player.getBlockZ();
+            int octant = (int)Math.round(Math.atan2(dz,dx)*4/Math.PI);
+            long distance = Math.round(Math.hypot(dx,dz)/100)*100;
+            String relative = distance == 0 ? "入口就在附近" : "往"+headings.get(Math.floorMod(octant,8))+"约 "+distance+" 格";
+            player.sendSystemMessage(Component.literal(site.form().title()+"："+relative+"。"));
+            count++;
+        }
+        return count;
+    }
+
+    static int status(ServerPlayer player) {
+        var site = site(player);
+        if (site == null) return directions(player);
         var state = DungeonData.get(player.serverLevel()).visit(site.id());
-        Set<String> victories = state.visitor(player.getUUID()).victories;
-        player.sendSystemMessage(Component.literal(site.form().title()+" · 已完成 "+victories.size()+" 处。"
+        var visitor = state.visitor(player.getUUID());
+        player.sendSystemMessage(Component.literal(site.form().title()+" · 已完成 "+visitor.victories.size()+" 处。"
                 +"右击各处印石可补战，使用 /yuanxian dungeon invite 玩家名 邀请同行。"));
         if (site.form().lampGuard() != null)
             player.sendSystemMessage(Component.literal(DungeonSignals.clues(site,state,player.getUUID())));
         for (int n : site.form().red()) {
-            var missing = DungeonProgress.missing(site,victories,n);
-            String goal = missing.isEmpty() ? "已解封" : missing.stream().map(id -> site.form().room(id).name())
-                    .collect(Collectors.joining("、"));
+            String goal = DungeonChest.requirement(site,visitor.victories,n);
+            if (goal.isEmpty()) goal = visitor.opened.contains(n) ? "已开启" : "已解封";
             player.sendSystemMessage(Component.literal(site.form().chest(n).name()+"："+goal));
         }
         return 1;
@@ -259,7 +289,7 @@ public final class DungeonRuntime {
                 .equals(b.getPersistentData().getString(DungeonGuards.TAG));
     }
 
-    public static boolean tagged(Entity e) { return e.getPersistentData().contains(DungeonGuards.TAG); }
+    public static boolean tagged(Entity e) { return e instanceof Mob && e.getPersistentData().contains(DungeonGuards.TAG); }
 
     private static void joined(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || !tagged(mob)) return;
@@ -286,7 +316,12 @@ public final class DungeonRuntime {
     private static void target(LivingChangeTargetEvent event) {
         var target = event.getNewAboutToBeSetTarget();
         if (target == null || !tagged(event.getEntity())) return;
-        if (!(target instanceof ServerPlayer player) || !playing(player)) event.setNewAboutToBeSetTarget(null);
+        var binding = DungeonGuards.binding(event.getEntity());
+        if (binding == null || binding.fight().paused || !(target instanceof ServerPlayer player) || !playing(player)
+                || !binding.site().form().room(binding.fight().room).contains(binding.site().local(player.blockPosition()),
+                layout(player.serverLevel()).rules().combat().leash())) {
+            event.setNewAboutToBeSetTarget(null);
+        }
     }
 
     public static void participated(LivingEntity actor, Entity guard) {

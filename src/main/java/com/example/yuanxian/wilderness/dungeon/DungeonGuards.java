@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -79,11 +80,9 @@ final class DungeonGuards {
         };
     }
 
-    private static Mob create(ServerLevel level, Site site, Slot slot) {
-        var type = ResourceLocation.fromNamespaceAndPath("yuanxian",type(site,slot));
-        var entity = BuiltInRegistries.ENTITY_TYPE.getOptional(type).orElseThrow().create(level);
-        if (!(entity instanceof Mob mob)) throw new IllegalStateException("古迹守卫类型无效 " + type);
-        return mob;
+    private static EntityType<?> entityType(Site site, Slot slot) {
+        var key = ResourceLocation.fromNamespaceAndPath("yuanxian",type(site,slot));
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElseThrow();
     }
 
     private static void prepare(ServerLevel level, Site site, Combat rules, Fight fight, Mob mob, Slot slot, BlockPos pos) {
@@ -121,23 +120,24 @@ final class DungeonGuards {
         mob.setHealth(slot.health > 0 ? Math.min(slot.health,mob.getMaxHealth()) : mob.getMaxHealth());
     }
 
-    private static boolean safe(ServerLevel level, BlockPos pos, Mob mob, int distance) {
+    private static boolean safe(ServerLevel level, BlockPos pos, EntityType<?> type, int distance) {
         if (!level.isPositionEntityTicking(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
         Vec3 feet = Vec3.atBottomCenterOf(pos);
         for (var player : level.players()) {
             if (!player.isSpectator() && player.distanceToSqr(feet) < (double)distance*distance) return false;
         }
-        AABB box = mob.getBoundingBox().move(feet.subtract(mob.position()));
+        AABB box = type.getDimensions().makeBoundingBox(feet);
         for (int cx = ((int)Math.floor(box.minX)-1)>>4; cx <= ((int)Math.floor(box.maxX)+1)>>4; cx++)
             for (int cz = ((int)Math.floor(box.minZ)-1)>>4; cz <= ((int)Math.floor(box.maxZ)+1)>>4; cz++)
                 if (level.getChunkSource().getChunkNow(cx,cz) == null || !level.areEntitiesLoaded(ChunkPos.asLong(cx,cz)))
                     return false;
         return level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)
-                && level.noCollision(mob,box) && !level.containsAnyLiquid(box)
+                && level.noCollision(box) && !level.containsAnyLiquid(box)
                 && level.getEntitiesOfClass(LivingEntity.class,box,LivingEntity::isAlive).isEmpty();
     }
 
-    private static BlockPos choose(ServerLevel level, Site site, Combat rules, Room room, Fight fight, Slot slot, Mob mob) {
+    private static BlockPos choose(ServerLevel level, Site site, Combat rules, Room room, Fight fight, Slot slot) {
+        var type = entityType(site,slot);
         var points = room.stands();
         boolean incoming = !slot.source.equals(room.id());
         int first = incoming ? 0 : slot.index % points.size();
@@ -147,7 +147,7 @@ final class DungeonGuards {
             BlockPos local = points.get((i+first)%points.size());
             BlockPos world = site.block(local);
             if (fight.slots.stream().anyMatch(s -> s.warning > 0 && BlockPos.of(s.position).distSqr(world) < 4)) continue;
-            if (!safe(level,world,mob,rules.spawnDistance())) continue;
+            if (!safe(level,world,type,rules.spawnDistance())) continue;
             if (!incoming) return world;
             // 由前门赶到的援兵优先占用门侧的空位。
             int depth = local.getZ() - room.bounds().get(2);
@@ -169,8 +169,7 @@ final class DungeonGuards {
             if (slot.dead || slot.spawned) continue;
             if (slot.warning == 0) {
                 if (roomSpace <= 0 || available <= 0 || fight.delay > rules.warning()) continue;
-                if (fight.delay == 0 && fight.idle > 0) continue;
-                var pos = choose(level,site,rules,room,fight,slot,create(level,site,slot));
+                var pos = choose(level,site,rules,room,fight,slot);
                 if (pos == null) {
                     if (level.getGameTime()%rules.hintInterval() == 0)
                         for (var p : players) DungeonRuntime.hint(p,room.name()+"的守位受阻，请离开印石附近并清出空地。");
@@ -185,8 +184,9 @@ final class DungeonGuards {
             if (slot.warning % 5 == 0) level.sendParticles(ParticleTypes.SOUL,pos.getX()+.5,pos.getY()+.3,
                     pos.getZ()+.5,6,.38,.18,.38,.015);
             if (--slot.warning != 0) continue;
-            var mob = create(level,site,slot);
-            if (!safe(level,pos,mob,rules.spawnDistance())) continue;
+            var type = entityType(site,slot);
+            if (!safe(level,pos,type,rules.spawnDistance())) continue;
+            if (!(type.create(level) instanceof Mob mob)) throw new IllegalStateException("古迹守卫类型无效 " + type);
             mob.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
             prepare(level,site,rules,fight,mob,slot,pos);
             var receipts = BattleReceipts.get(level);
@@ -221,9 +221,11 @@ final class DungeonGuards {
 
     // Deliberately withdraw only observed survivors. A missing UUID may be in an unloaded chunk.
     static void rest(ServerLevel level, Fight fight) {
+        if (!fight.paused) DungeonData.get(level).setDirty();
         for (Slot slot : fight.slots) {
             slot.warning = 0;
             if (slot.spawned && !slot.dead && level.getEntity(slot.id) instanceof Mob mob && mob.isAlive()) {
+                DungeonData.get(level).setDirty();
                 slot.health = mob.getHealth();
                 slot.spawned = false;
                 BattleReceipts.get(level).forget(slot.id);

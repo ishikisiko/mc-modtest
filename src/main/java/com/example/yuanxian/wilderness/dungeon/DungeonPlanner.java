@@ -179,7 +179,8 @@ public final class DungeonPlanner {
             if (site.x()+r >= x0 && site.x()-r <= x1 && site.z()+r >= z0 && site.z()-r <= z1) return true;
         }
         for (int cx=x0>>4; cx<=x1>>4; cx++) for (int cz=z0>>4; cz<=z1>>4; cz++) {
-            if (roads.slice(ChunkPos.asLong(cx,cz)) != null) return true;
+            long chunk = ChunkPos.asLong(cx,cz);
+            if (roads.slice(chunk) != null || roads.foundingChunks().contains(chunk)) return true;
         }
         return false;
     }

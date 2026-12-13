@@ -40,16 +40,22 @@ public final class DungeonChest {
             DungeonRuntime.hint(player,"这只箱子已经结算，不能重新生成奖励。");
             return false;
         }
-        var missing = DungeonProgress.missing(site,visitor.victories,number);
-        if (missing.isEmpty()) return true;
+        String message = requirement(site,visitor.victories,number);
+        if (message.isEmpty()) return true;
+        DungeonRuntime.hint(player,message+"。已清过的房间可右击印石补战。");
+        return false;
+    }
+
+    static String requirement(Site site, Set<String> victories, int number) {
+        var form = site.form();
+        var missing = DungeonProgress.missing(site,victories,number);
+        if (missing.isEmpty()) return "";
         String rooms = missing.stream().map(id -> form.room(id).name()).collect(Collectors.joining("、"));
-        String message = "还需清理："+rooms+"。";
         if (number == form.red().getFirst() && form.routeCount() < site.objectives().size()) {
             int need = form.routeCount() - (site.objectives().size()-missing.size());
-            message = "还需占领 "+need+" 处哨楼，可选："+rooms+"。";
+            return "还需占领 "+need+" 处哨楼，可选："+rooms;
         }
-        DungeonRuntime.hint(player,message+"如果守卫已被击败，可在原处右击印石补战。");
-        return false;
+        return "还需清理："+rooms;
     }
 
     public boolean study() { return site.form().study().contains(number); }

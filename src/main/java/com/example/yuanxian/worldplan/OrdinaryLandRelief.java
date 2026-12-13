@@ -3,9 +3,7 @@ package com.example.yuanxian.worldplan;
 import com.example.yuanxian.worldplan.roads.RoadLayout;
 import com.example.yuanxian.worldplan.wonder.FoldedRidge;
 import com.example.yuanxian.worldplan.wonder.LotusMountain;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import net.minecraft.world.level.ChunkPos;
 
 import static com.example.yuanxian.region.runtime.RegionGeometry.noise;
 import static com.example.yuanxian.region.runtime.RegionGeometry.smooth;
@@ -14,22 +12,13 @@ final class OrdinaryLandRelief {
     private final FieldBiomeLayout base;
     private final LotusMountain lotus;
     private final FoldedRidge ridge;
-    private final LongSet foundingRoadChunks = new LongOpenHashSet();
+    private final LongSet foundingRoadChunks;
 
     OrdinaryLandRelief(FieldBiomeLayout base, RoadLayout roads, LotusMountain lotus, FoldedRidge ridge) {
         this.base = base;
         this.lotus = lotus;
         this.ridge = ridge;
-        for (var road : roads.foundingRoutes()) {
-            int width = road.width / 2;
-            for (var p : road.points()) {
-                for (int cz = (p.z() - width) >> 4; cz <= (p.z() + width) >> 4; cz++) {
-                    for (int cx = (p.x() - width) >> 4; cx <= (p.x() + width) >> 4; cx++) {
-                        foundingRoadChunks.add(ChunkPos.asLong(cx, cz));
-                    }
-                }
-            }
-        }
+        foundingRoadChunks = roads.foundingChunks();
     }
 
     int height(int x, int z, int height, double exposed) {

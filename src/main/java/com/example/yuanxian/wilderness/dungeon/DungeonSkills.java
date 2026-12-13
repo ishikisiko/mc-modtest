@@ -53,6 +53,16 @@ final class DungeonSkills {
         }
     }
 
+    void disengage(ServerLevel level, Fight fight) {
+        forget(fight);
+        for (Slot slot : fight.slots) {
+            if (slot.spawned && !slot.dead && level.getEntity(slot.id) instanceof Mob mob && mob.isAlive()) {
+                if (mob.isNoAi()) mob.setNoAi(false);
+                if (mob.getTarget() != null) returnHome(level,mob,slot);
+            }
+        }
+    }
+
     void tick(ServerLevel level, Site site, DungeonProgress progress, Fight fight, Combat rules, List<ServerPlayer> players) {
         var room = site.form().room(fight.room);
         for (Slot slot : fight.slots) {
@@ -62,6 +72,7 @@ final class DungeonSkills {
                 returnHome(level,mob,slot);
                 continue;
             }
+            if (mob.getTarget() != null && !players.contains(mob.getTarget())) mob.setTarget(null);
             if (slot.guard.rank() == Rank.REGULAR) continue;
             ServerPlayer target = players.stream().filter(p -> mob.hasLineOfSight(p))
                     .min(Comparator.comparingDouble(p -> mob.distanceToSqr(p))).orElse(null);

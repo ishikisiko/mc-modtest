@@ -6,6 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
+import net.minecraft.world.level.ChunkPos;
 import java.io.*;
 import net.minecraft.core.Direction;
 import java.nio.charset.StandardCharsets;
@@ -69,6 +73,7 @@ public final class RoadLayout {
     private final List<Slice> slices;
     private final List<Route> routes;
     private final List<Route> foundingRoutes;
+    private final LongSet foundingChunks;
     private final List<RoadJunctionPlanner.Hub> hubs;
     private final Long2ObjectMap<Slice> chunks;
     private final int columns;
@@ -98,6 +103,7 @@ public final class RoadLayout {
         this.worldHash=world;this.rulesHash=rules;this.slices=List.copyOf(by.values());this.routes=routes.stream().sorted(Comparator.comparing(Route::id)).toList();this.hubs=hubs.stream().sorted(Comparator.comparingInt(RoadJunctionPlanner.Hub::x).thenComparingInt(RoadJunctionPlanner.Hub::z)).toList();this.chunks=Long2ObjectMaps.unmodifiable(new Long2ObjectOpenHashMap<>(by));columns=total;
         this.foundingRoutes=foundingRoutes.stream().sorted(Comparator.comparing(Route::id)).toList();
         for(var h:this.hubs)for(var c:RoadJunctionPlanner.pad(h,limits.junctions.cornerCut())){var actual=at(c.x(),c.z());if(actual==null||actual.band()>=2||actual.rail()!=-1||actual.feet2()!=h.feet2())throw new IllegalArgumentException("道路缓存缺少完整平坦枢纽");}
+        this.foundingChunks = indexFoundingChunks();
         hash=digest();
     }
     public static RoadLayout empty(WorldPlan world,RoadRules rules){return new RoadLayout(world.fingerprint(),rules.fingerprint,List.of(),List.of());}
@@ -166,6 +172,24 @@ public final class RoadLayout {
     }
     public String worldHash(){return worldHash;}public String rulesHash(){return rulesHash;}public String hash(){return hash;}public int columns(){return columns;}public List<Slice> slices(){return slices;}public List<Route> routes(){return routes;}public List<RoadJunctionPlanner.Hub> hubs(){return hubs;}
     public List<Route> foundingRoutes(){return foundingRoutes;}
+
+    /** Founding spurs are built later and therefore absent from the initially paved slices. */
+    private LongSet indexFoundingChunks() {
+        LongSet foundingRoadChunks = new LongOpenHashSet();
+        for (var road : foundingRoutes) {
+            int width = road.width / 2;
+            for (var p : road.points()) {
+                for (int cz = (p.z() - width) >> 4; cz <= (p.z() + width) >> 4; cz++) {
+                    for (int cx = (p.x() - width) >> 4; cx <= (p.x() + width) >> 4; cx++) {
+                        foundingRoadChunks.add(ChunkPos.asLong(cx, cz));
+                    }
+                }
+            }
+        }
+        return LongSets.unmodifiable(foundingRoadChunks);
+    }
+
+    public LongSet foundingChunks() { return foundingChunks; }
     public Slice slice(long key){return chunks.get(key);}
     public RoadPlan.Cell at(int x,int z){Slice s=chunks.get((Math.floorDiv(x,16)&0xffffffffL)|((long)Math.floorDiv(z,16)<<32));return s==null?null:s.at(x,z);}
     public boolean reserved(WorldPlan world,RoadRules rules,int x,int y,int z){var c=at(x,z);return c!=null&&y>=RoadPaver.low(world,rules,c)&&y<=RoadPaver.high(world,rules,c);}

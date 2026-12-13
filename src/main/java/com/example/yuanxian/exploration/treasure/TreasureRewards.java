@@ -41,7 +41,8 @@ public final class TreasureRewards {
         var search = FragmentSearch.of(player);
         var random = player.getRandom();
         boolean ordinary = ticket == null || ticket.study();
-        Roll result = ordinary || ticket.setPiece() ? fragment(player,ticket,search,reward,rules,random)
+        boolean rollsFragment = ordinary || (ticket != null && ticket.setPiece());
+        Roll result = rollsFragment ? fragment(player,ticket,search,reward,rules,random)
                 : new Roll(null,search.misses());
         if (ticket != null && ticket.setPiece() && result.fragment() == null) {
             player.displayClientMessage(Component.literal("本州没有符合条件的残卷，这只赤匣仍可稍后领取。"),true);

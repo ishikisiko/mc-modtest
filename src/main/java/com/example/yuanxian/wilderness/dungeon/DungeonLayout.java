@@ -2,6 +2,7 @@ package com.example.yuanxian.wilderness.dungeon;
 
 import com.example.yuanxian.wilderness.WildernessRules;
 import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;

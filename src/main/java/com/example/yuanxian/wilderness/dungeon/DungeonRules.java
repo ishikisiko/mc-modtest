@@ -62,8 +62,10 @@ public final class DungeonRules {
                 throw new IllegalArgumentException("古迹战区无效 " + name);
         }
         public boolean contains(BlockPos p, int margin) {
+            // Keep the chase on this floor even when the horizontal leash extends past a doorway.
+            int vertical = Math.min(1,margin);
             return p.getX() >= bounds.get(0) - margin && p.getX() <= bounds.get(3) + margin
-                    && p.getY() >= bounds.get(1) - margin && p.getY() <= bounds.get(4) + margin
+                    && p.getY() >= bounds.get(1) - vertical && p.getY() <= bounds.get(4) + vertical
                     && p.getZ() >= bounds.get(2) - margin && p.getZ() <= bounds.get(5) + margin;
         }
         public boolean boss() { return id.equals("boss"); }
