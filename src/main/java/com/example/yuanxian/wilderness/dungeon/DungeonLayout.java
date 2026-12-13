@@ -7,18 +7,27 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 
 import java.util.List;
+import java.util.Map;
 import java.util.SplittableRandom;
 
-/** One immutable placement per province and form. Runtime, chest checks and commands use the same index. */
+/** Each copy has its own placement, encounter ledger and shared chest layout. */
 public final class DungeonLayout {
     public enum Approach { LAND, SHORE, WATER }
 
-    public record Site(String id, String region, DungeonRules.Form form, BlockPos origin,
+    public record Site(String id, String region, int group, DungeonRules.Form form, BlockPos origin,
                        Rotation rotation, int radius, int minimumY, Approach approach, List<String> objectives) {
+        public String title() { return form.title() + (group == 1 ? "（甲）" : "（乙）"); }
+        public Map<Integer,String> sharedChests() { return form.sharedChests().get(group - 1); }
+        public ResourceLocation sharedTable(BlockPos pos) {
+            String role = sharedChests().get(form.number(local(pos)));
+            return role == null ? null : ResourceLocation.fromNamespaceAndPath("yuanxian","chests/dungeons/" + region + "/" + role);
+        }
+
         public BlockPos block(BlockPos local) { return origin.offset(local.rotate(rotation)); }
         public BlockPos local(BlockPos world) {
             Rotation inverse = switch (rotation) {
@@ -93,7 +102,10 @@ public final class DungeonLayout {
             row.addProperty("region",site.region());
             row.addProperty("region_name",world.rules().profile(site.region()).name());
             row.addProperty("structure",site.form().id());
-            row.addProperty("name",site.form().title());
+            row.addProperty("group",site.group());
+            row.addProperty("name",site.title());
+            row.addProperty("shared_chests",site.sharedChests().size());
+            row.addProperty("personal_chests",site.form().chests().size()-site.sharedChests().size());
             row.addProperty("rotation",site.rotation().name());
             row.addProperty("radius",site.radius());
             row.addProperty("approach",site.approach().name());

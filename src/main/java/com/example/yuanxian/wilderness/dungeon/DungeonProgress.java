@@ -108,7 +108,7 @@ final class DungeonProgress {
     /** An unlocked box never consumes a prerequisite, even if opened before the other two. */
     static List<String> missing(Site site, Set<String> victories, int number) {
         var form = site.form();
-        if (number <= 8) return List.of();
+        if (number <= 8 || site.sharedChests().containsKey(number)) return List.of();
         if (number <= 14) {
             var owner = form.rooms().stream().filter(r -> r.boxes().contains(number)).findFirst().orElseThrow();
             return victories.contains(owner.id()) ? List.of() : List.of(owner.id());

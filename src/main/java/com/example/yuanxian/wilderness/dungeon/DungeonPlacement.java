@@ -1,10 +1,17 @@
 package com.example.yuanxian.wilderness.dungeon;
 
+import com.example.yuanxian.block.TreasureChestBlock;
+import com.example.yuanxian.wilderness.WildernessRules;
 import com.example.yuanxian.worldplan.FieldBiomeLayout;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -54,7 +61,15 @@ public final class DungeonPlacement {
             for (int y = start; y < end; y++, index += 2) {
                 BlockState state = states[volume.state(index)];
                 if (!core && state.isAir() && base+y < floor) continue;
-                put(chunk,cursor.set(x,base+y,z),state);
+                cursor.set(x,base+y,z);
+                if (state.getBlock() instanceof TreasureChestBlock) {
+                    var table = site.sharedTable(cursor);
+                    if (table != null) {
+                        placeShared(chunk,cursor.immutable(),state,table,level.getSeed());
+                        continue;
+                    }
+                }
+                put(chunk,cursor,state);
                 if (state.getBlock() instanceof EntityBlock factory) {
                     var entity = factory.newBlockEntity(cursor.immutable(),state);
                     if (entity == null) throw new IllegalStateException("无法放置古迹箱体 " + cursor);
@@ -63,6 +78,18 @@ public final class DungeonPlacement {
             }
         }
         DungeonSignals.place(site,chunk);
+    }
+
+    // The template already has the correct rotation. Only this instance changes, never its shared palette.
+    private static void placeShared(ChunkAccess chunk, BlockPos pos, BlockState template,
+                                    ResourceLocation table, long seed) {
+        var state = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,template.getValue(ChestBlock.FACING));
+        put(chunk,pos,state);
+        var chest = new ChestBlockEntity(pos,state);
+        long lootSeed = WildernessRules.mix(seed ^ pos.asLong());
+        // Vanilla treats zero as an unspecified seed when the inventory is first read.
+        chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,table),lootSeed == 0 ? 1L : lootSeed);
+        chunk.setBlockEntity(chest);
     }
 
     /** Submerged columns meet sea level halfway up the skirt, independent of the depth of the seabed. */

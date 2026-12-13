@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Only live encounters and earned qualifications are stored. Inventories stay in PersonalTreasureChest. */
+/** Only encounters and earned qualifications are stored. Both chest types own their own inventory. */
 final class DungeonData extends SavedData {
     private static final Gson JSON = new GsonBuilder().disableHtmlEscaping().create();
     private final Map<String,DungeonProgress> sites = new HashMap<>();

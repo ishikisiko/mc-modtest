@@ -25,10 +25,18 @@ public final class DungeonChest {
         visitor = data.visit(site.id()).visitor(player.getUUID());
     }
 
-    public static DungeonChest at(ServerPlayer player, BlockPos pos) {
+    private static Site siteAt(ServerPlayer player, BlockPos pos) {
         var layout = DungeonRuntime.layout(player.serverLevel());
-        if (layout == null) return null;
-        var site = layout.at(pos);
+        return layout == null ? null : layout.at(pos);
+    }
+
+    public static boolean isSharedReward(ServerPlayer player, BlockPos pos, ResourceLocation table) {
+        var site = siteAt(player,pos);
+        return site != null && table.equals(site.sharedTable(pos));
+    }
+
+    public static DungeonChest at(ServerPlayer player, BlockPos pos) {
+        var site = siteAt(player,pos);
         if (site == null) return null;
         int number = site.form().number(site.local(pos));
         return number == 0 ? null : new DungeonChest(site,number,player);
@@ -36,6 +44,10 @@ public final class DungeonChest {
 
     public boolean allowed(ServerPlayer player, Tier tier) {
         var form = site.form();
+        if (site.sharedChests().containsKey(number)) {
+            DungeonRuntime.hint(player,"这是共用箱位，无法领取个人奖励。");
+            return false;
+        }
         if (!form.chest(number).tier().equals(tier.getSerializedName()) || visitor.opened.contains(number)) {
             DungeonRuntime.hint(player,"这只箱子已经结算，不能重新生成奖励。");
             return false;
@@ -78,7 +90,7 @@ public final class DungeonChest {
             visitor.technique = result.toString();
             var rest = site.form().red().stream().filter(n -> !visitor.opened.contains(n))
                     .map(n -> site.form().chest(n).name()).toList();
-            player.sendSystemMessage(Component.literal(site.form().title()+" · ")
+            player.sendSystemMessage(Component.literal(site.title()+" · ")
                     .append(Component.translatable(result.toLanguageKey("cultivation.technique")))
                     .append(rest.isEmpty() ? " 的三张残卷已发放，同名叠放后右击合卷。"
                             : " 的其余残卷在"+String.join("、",rest)+"。"));

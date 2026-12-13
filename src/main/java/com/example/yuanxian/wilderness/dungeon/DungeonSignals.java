@@ -81,7 +81,7 @@ final class DungeonSignals {
                 || site.form().room("well").contains(pos,0) || site.form().room("boss").contains(pos,0))) {
             if (!progress.canSummon(site,player.getUUID())) DungeonRuntime.hint(player,clues(site,progress,player.getUUID()));
         } else if (pos.distSqr(site.form().entry()) <= 64) {
-            DungeonRuntime.hint(player,site.form().title()+" · 使用 /yuanxian dungeon 查看进度或邀请同行。");
+            DungeonRuntime.hint(player,site.title()+" · 使用 /yuanxian dungeon 查看进度或邀请同行。");
         }
     }
 

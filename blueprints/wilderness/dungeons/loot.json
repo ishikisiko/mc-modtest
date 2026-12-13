@@ -1,0 +1,60 @@
+{
+  "stone_variation_percent": 25,
+  "roles": {
+    "pantry":   {"stone_units": 3, "supply": "meals",     "bonus": {"pills": 35, "materials": 65}},
+    "medicine": {"stone_units": 3, "supply": "pills",     "bonus": {"meals": 45, "materials": 55}},
+    "stores":   {"stone_units": 3, "supply": "materials", "bonus": {"ingots": 5,  "meals": 55, "pills": 40}},
+    "foundry":  {"stone_units": 3, "supply": "materials", "bonus": {"ingots": 35, "meals": 25, "pills": 40}},
+    "vault":    {"stone_units": 6, "supply": "materials", "bonus": {"ingots": 25, "meals": 30, "pills": 45}}
+  },
+  "provinces": {
+    "donghuang": {
+      "ingot_realm": "qi_refining",
+      "meals": ["kitchen_beef_noodles", "kitchen_pumpkin_pancake", "kitchen_carrot_eggs"],
+      "pills": ["pill_huiling", "pill_ningshen", "pill_yangyuan"],
+      "materials": ["green_vein_jade", "redplate_scale", "ochre_boar_clay_plate", "edge_tempering_sand", "dew_blossom"]
+    },
+    "lingyue": {
+      "ingot_realm": "foundation_establishment",
+      "meals": ["kitchen_spirit_mushrooms", "kitchen_carrot_eggs", "kitchen_honey_apples"],
+      "pills": ["pill_huiling_2", "pill_ningshen_2", "pill_qingshen", "pill_pozhang"],
+      "materials": ["spring_calcium_bead", "springcup_shell", "green_vein_jade", "spiritual_ink", "red_furnace_vine"]
+    },
+    "beiyuan": {
+      "ingot_realm": "foundation_establishment",
+      "meals": ["kitchen_dew_lamb", "kitchen_beef_stew", "kitchen_honey_pork"],
+      "pills": ["pill_yangyuan_2", "pill_huiling_2", "pill_ningshen_2", "pill_humai"],
+      "materials": ["frost_plume", "springcup_shell", "green_vein_jade", "thorn_bone", "spiritual_ink"]
+    },
+    "donghai": {
+      "ingot_realm": "golden_core",
+      "meals": ["kitchen_cod_cakes", "kitchen_salmon_soup", "kitchen_carrot_eggs"],
+      "pills": ["pill_huiling_3", "pill_ningshen_3", "pill_yangyuan_3", "pill_qingshen"],
+      "materials": ["saltbill_crystal", "tide_salt_sac", "tide_shrimp_spring_joint", "springcup_shell", "frost_plume"]
+    },
+    "ximo": {
+      "ingot_realm": "golden_core",
+      "meals": ["kitchen_honey_pork", "kitchen_beef_noodles", "kitchen_beef_stew"],
+      "pills": ["pill_huiling_3", "pill_ningshen_3", "pill_yangyuan_3", "pill_yuyan"],
+      "materials": ["reaver_grit", "red_furnace_vine", "redplate_scale", "talisman_ash", "saltbill_crystal"]
+    },
+    "nanjiang": {
+      "ingot_realm": "nascent_soul",
+      "meals": ["kitchen_spirit_mushrooms", "kitchen_dew_lamb", "kitchen_honey_apples"],
+      "pills": ["pill_qingzhang", "pill_huiling_3", "pill_yangyuan_3", "pill_ningshen_3"],
+      "materials": ["buttress_mantis_resin", "star_dew_grass", "lantern_spore", "ningyuan_fruit_high", "ningyuan_log"]
+    },
+    "moyu": {
+      "ingot_realm": "nascent_soul",
+      "meals": ["kitchen_honey_pork", "kitchen_dew_lamb", "kitchen_pumpkin_pancake"],
+      "pills": ["pill_dingshen", "pill_huiling_3", "pill_ningshen_3", "pill_yuyan"],
+      "materials": ["echo_beast_crystal_chips", "buttress_mantis_resin", "star_dew_grass", "red_furnace_vine", "reaver_grit"]
+    },
+    "zhongzhou": {
+      "ingot_realm": "spirit_transformation",
+      "meals": ["kitchen_honey_apples", "kitchen_spirit_mushrooms", "kitchen_salmon_soup", "kitchen_dew_lamb"],
+      "pills": ["pill_huiling_3", "pill_ningshen_3", "pill_yangyuan_3", "pill_humai", "pill_dingshen"],
+      "materials": ["echo_beast_whole_spike", "river_guard_pivot_tenon", "buttress_mantis_resin", "star_dew_grass", "echo_beast_crystal_chips"]
+    }
+  }
+}

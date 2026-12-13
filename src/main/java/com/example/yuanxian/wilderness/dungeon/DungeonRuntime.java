@@ -38,6 +38,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 
@@ -248,18 +249,19 @@ public final class DungeonRuntime {
             return 0;
         }
         var headings = List.of("东","东南","南","西南","西","西北","北","东北");
-        int count = 0;
-        for (var site : layout.sites()) {
-            if (!site.region().equals(region.get())) continue;
+        var nearby = layout.sites().stream().filter(site -> site.region().equals(region.get()))
+                .sorted(Comparator.comparingDouble(site -> Math.hypot(
+                        site.entrance().getX()-player.getBlockX(),site.entrance().getZ()-player.getBlockZ())))
+                .toList();
+        for (var site : nearby) {
             int dx = site.entrance().getX()-player.getBlockX();
             int dz = site.entrance().getZ()-player.getBlockZ();
             int octant = (int)Math.round(Math.atan2(dz,dx)*4/Math.PI);
             long distance = Math.round(Math.hypot(dx,dz)/100)*100;
             String relative = distance == 0 ? "入口就在附近" : "往"+headings.get(Math.floorMod(octant,8))+"约 "+distance+" 格";
-            player.sendSystemMessage(Component.literal(site.form().title()+"："+relative+"。"));
-            count++;
+            player.sendSystemMessage(Component.literal(site.title()+"："+relative+"。"));
         }
-        return count;
+        return nearby.size();
     }
 
     static int status(ServerPlayer player) {
@@ -267,7 +269,7 @@ public final class DungeonRuntime {
         if (site == null) return directions(player);
         var state = DungeonData.get(player.serverLevel()).visit(site.id());
         var visitor = state.visitor(player.getUUID());
-        player.sendSystemMessage(Component.literal(site.form().title()+" · 已完成 "+visitor.victories.size()+" 处。"
+        player.sendSystemMessage(Component.literal(site.title()+" · 已完成 "+visitor.victories.size()+" 处。"
                 +"右击各处印石可补战，使用 /yuanxian dungeon invite 玩家名 邀请同行。"));
         if (site.form().lampGuard() != null)
             player.sendSystemMessage(Component.literal(DungeonSignals.clues(site,state,player.getUUID())));

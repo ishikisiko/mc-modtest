@@ -4,6 +4,7 @@ import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.exploration.ExplorationRules;
 import com.example.yuanxian.ruins.BattleCacheBlockEntity;
+import com.example.yuanxian.wilderness.dungeon.DungeonChest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -101,8 +102,10 @@ public final class FateSenses {
         if (entity instanceof com.example.yuanxian.exploration.treasure.PersonalTreasureChest chest)
             return !chest.openedBy(player);
         if (entity instanceof BattleCacheBlockEntity cache) return cache.hasTreasureHint();
-        return entity instanceof RandomizableContainerBlockEntity box && box.getLootTable() != null
-                && ExplorationRules.get().lootTables().containsKey(box.getLootTable().location().toString());
+        if (!(entity instanceof RandomizableContainerBlockEntity box) || box.getLootTable() == null) return false;
+        var table = box.getLootTable().location();
+        return ExplorationRules.get().lootTables().containsKey(table.toString())
+                || DungeonChest.isSharedReward(player,box.getBlockPos(),table);
     }
 
     private static boolean visible(ServerPlayer player, Vec3 position) {

@@ -88,7 +88,7 @@ final class DungeonParties {
             return;
         }
         invitations.put(other.getUUID(),new Invite(player.getUUID(),site.id(),player.level().getGameTime()+rules.inviteTicks()));
-        other.sendSystemMessage(Component.literal(player.getGameProfile().getName()+" 邀你一起探索"+site.form().title()+"。")
+        other.sendSystemMessage(Component.literal(player.getGameProfile().getName()+" 邀你一起探索"+site.title()+"。")
                 .append(Component.literal("[加入]").withStyle(style -> style.withColor(0x83C9AE)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/yuanxian dungeon accept")))));
         player.sendSystemMessage(Component.literal("已邀请 "+other.getGameProfile().getName()+"。"));

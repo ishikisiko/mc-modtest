@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -46,7 +47,7 @@ class DungeonLayoutTest {
         assertEquals(78,DungeonPlacement.slope(78,63,89,0));
     }
 
-    @Test void allPresetsUseOneCompleteGroupPerProvince() throws Exception {
+    @Test void allPresetsUseTwoCompleteGroupsPerProvince() throws Exception {
         for (String name : List.of("cultivation_small","cultivation_medium","cultivation")) {
             var rules = preset(name);
             long[] seeds = name.equals("cultivation_small") ? new long[]{0,42,173,-1} : new long[]{42};
@@ -63,15 +64,25 @@ class DungeonLayoutTest {
         var terrain = new FieldBiomeLayout(world,roads,mines,habitats).withProvincial(List.of(),null,null);
         var layout = new DungeonPlanner(world,terrain,roads,mines,habitats,null,null,List.of(),
                 LandmarkLayout.empty(),-64,320).plan();
-        assertEquals(24,layout.sites().size());
+        assertEquals(48,layout.sites().size());
+        assertEquals(48,layout.sites().stream().map(DungeonLayout.Site::id).distinct().count());
+        assertEquals(48,layout.manifest(world,true).getAsJsonArray("sites").size());
+        assertTrue(layout.manifest(world,false).getAsJsonArray("sites").isEmpty());
         var replay = new DungeonPlanner(world,terrain,roads,mines,habitats,null,null,List.of(),
                 LandmarkLayout.empty(),-64,320).plan();
         assertEquals(layout.sites(),replay.sites());
         var positions = new HashSet<>();
+        var tables = new HashSet<>();
         for (var region : world.regions()) {
-            var kinds = layout.sites().stream().filter(s -> s.region().equals(region.id()))
-                    .map(s -> s.form().id()).collect(Collectors.toSet());
-            assertEquals(Set.of("pagoda","tomb","fort"),kinds);
+            var sites = layout.sites().stream().filter(s -> s.region().equals(region.id())).toList();
+            assertEquals(6,sites.size());
+            for (int group : List.of(1,2)) {
+                var kinds = sites.stream().filter(s -> s.group() == group)
+                        .map(s -> s.form().id()).collect(Collectors.toSet());
+                assertEquals(Set.of("pagoda","tomb","fort"),kinds);
+            }
+            assertEquals(6,sites.stream().map(DungeonLayout.Site::title).distinct().count());
+            assertEquals(51,sites.stream().mapToInt(s -> s.sharedChests().size()).sum());
         }
         for (var site : layout.sites()) {
             int x = site.origin().getX(), z = site.origin().getZ(), r = site.radius();
@@ -92,6 +103,15 @@ class DungeonLayoutTest {
                 assertSame(site,layout.at(pos));
                 assertEquals(chest.pos(),site.local(pos));
                 assertEquals(site.region(),world.coreRegionAt(pos.getX(),pos.getZ()).orElseThrow().id());
+                int number = site.form().number(chest.pos());
+                var table = site.sharedTable(pos);
+                if (site.sharedChests().containsKey(number)) {
+                    assertNotNull(table);
+                    assertEquals("chests/dungeons/" + site.region() + "/" + site.sharedChests().get(number),table.getPath());
+                    if (tables.add(table)) {
+                        assertNotNull(getClass().getResource("/data/" + table.getNamespace() + "/loot_table/" + table.getPath() + ".json"));
+                    }
+                } else assertNull(table);
             }
             if (site.form().lampGuard() != null) {
                 assertEquals(2,site.objectives().size());
@@ -100,6 +120,27 @@ class DungeonLayoutTest {
                 assertTrue(rooms.subList(3,6).contains(site.objectives().getLast()));
             }
         }
-        assertEquals(408,positions.size());
+        assertEquals(816,positions.size());
+        assertEquals(40,tables.size());
+    }
+
+    @Test void sharedSlotsKeepAllThreePersonalTiersAndNeverConsumeAStudyOrSetPiece() throws Exception {
+        var rules = preset("cultivation_small").dungeons;
+        for (var form : rules.forms()) {
+            assertEquals(17,form.sharedChests().stream().mapToInt(Map::size).sum());
+            for (var shared : form.sharedChests()) {
+                Set<String> tiers = new HashSet<>();
+                for (int n = 1; n <= form.chests().size(); n++) {
+                    if (!shared.containsKey(n)) {
+                        tiers.add(form.chest(n).tier());
+                        continue;
+                    }
+                    assertFalse(form.study().contains(n) || form.red().contains(n));
+                    for (int other : shared.keySet()) if (other != n)
+                        assertTrue(form.chest(n).pos().distManhattan(form.chest(other).pos()) > 1);
+                }
+                assertEquals(Set.of("common","rare","legendary"),tiers);
+            }
+        }
     }
 }

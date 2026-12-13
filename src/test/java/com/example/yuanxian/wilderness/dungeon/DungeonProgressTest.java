@@ -26,7 +26,7 @@ class DungeonProgressTest {
 
     private static Site site(String id) {
         var form = rules.forms().stream().filter(f -> f.id().equals(id)).findFirst().orElseThrow();
-        return new Site(id,"donghuang",form,BlockPos.ZERO,Rotation.NONE,100,0,DungeonLayout.Approach.LAND,DungeonLayout.objectives(form,42,id));
+        return new Site(id,"donghuang",1,form,BlockPos.ZERO,Rotation.NONE,100,0,DungeonLayout.Approach.LAND,DungeonLayout.objectives(form,42,id));
     }
 
     @Test void aLateVisitorCanRechallengeWithoutClearingAnyoneElsesRewards() {
@@ -59,7 +59,7 @@ class DungeonProgressTest {
         for (int seed = 0; seed < 128; seed++) pairs.add(DungeonLayout.objectives(form,seed,"tomb"));
         assertEquals(9,pairs.size());
         for (var pair : pairs) {
-            Site site = new Site("tomb","lingyue",form,BlockPos.ZERO,Rotation.NONE,100,0,DungeonLayout.Approach.LAND,pair);
+            Site site = new Site("tomb","lingyue",1,form,BlockPos.ZERO,Rotation.NONE,100,0,DungeonLayout.Approach.LAND,pair);
             var state = new DungeonProgress();
             for (String room : pair) {
                 assertFalse(state.canSummon(site,player));
@@ -176,7 +176,7 @@ class DungeonProgressTest {
             }
             assertEquals(id.equals("pagoda") ? 39 : 44,total);
             for (int n=1; n<=17; n++) {
-                assertEquals(n<=8,DungeonProgress.missing(site,Set.of(),n).isEmpty());
+                assertEquals(n<=8 || site.sharedChests().containsKey(n),DungeonProgress.missing(site,Set.of(),n).isEmpty());
                 assertTrue(DungeonProgress.missing(site,all,n).isEmpty());
             }
         }

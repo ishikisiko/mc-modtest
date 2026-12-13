@@ -16,6 +16,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.SplittableRandom;
@@ -24,9 +26,9 @@ import java.util.SplittableRandom;
 public final class DungeonPlanner {
     private record Candidate(int x, int z, int floor, Rotation rotation, int relief,
                              Approach approach, int wetSamples, int depth) {
-        boolean apart(int otherX, int otherZ, int distance) {
-            long dx = x - otherX, dz = z - otherZ;
-            return dx * dx + dz * dz >= (long) distance * distance;
+        long distanceSquared(Candidate other) {
+            long dx = x - other.x, dz = z - other.z;
+            return dx * dx + dz * dz;
         }
     }
 
@@ -66,12 +68,18 @@ public final class DungeonPlanner {
     public DungeonLayout plan() {
         for (WorldPlan.Region region : world.regions()) {
             List<Candidate> sites = choose(region);
+            // 绕六处落点的中心排一圈，同类建筑占相对的两个位置。各州轮换起点。
+            double cx = sites.stream().mapToInt(Candidate::x).average().orElseThrow();
+            double cz = sites.stream().mapToInt(Candidate::z).average().orElseThrow();
+            sites.sort(Comparator.comparingDouble(c -> StrictMath.atan2(c.z() - cz, c.x() - cx)));
+            Collections.rotate(sites, Math.floorMod(WildernessRules.mix(world.seed() ^ region.id().hashCode()), sites.size()));
             for (int i = 0; i < sites.size(); i++) {
-                var form = rules.forms().get(i);
+                int group = i / rules.forms().size() + 1;
+                var form = rules.forms().get(i % rules.forms().size());
                 var site = sites.get(i);
-                String id = region.id() + "_" + form.id();
+                String id = region.id() + "_" + form.id() + "_" + group;
                 var origin = new BlockPos(site.x(),site.floor()-form.entry().getY(),site.z());
-                selected.add(new DungeonLayout.Site(id,region.id(),form,origin,site.rotation(),
+                selected.add(new DungeonLayout.Site(id,region.id(),group,form,origin,site.rotation(),
                         form.radius()+limits.skirt(),origin.getY()-limits.foundation(),site.approach(),
                         DungeonLayout.objectives(form,world.seed(),id)));
             }
@@ -122,19 +130,29 @@ public final class DungeonPlanner {
     }
 
     private List<Candidate> group(List<Candidate> candidates, int spacing, Approach last) {
+        int count = limits.setsPerRegion() * rules.forms().size();
         int size = 0;
         while (size < candidates.size() && candidates.get(size).approach().compareTo(last) <= 0) size++;
-        for (int a = 0; a < size; a++) {
-            Candidate first = candidates.get(a);
-            for (int b = a+1; b < size; b++) {
-                Candidate second = candidates.get(b);
-                if (!first.apart(second.x(),second.z(),spacing)) continue;
-                for (int c = b+1; c < size; c++) {
-                    Candidate third = candidates.get(c);
-                    if (first.apart(third.x(),third.z(),spacing) && second.apart(third.x(),third.z(),spacing))
-                        return List.of(first,second,third);
+        if (size < count) return null;
+        // 只更新候选到最近已选点的距离，避免在全州网格上枚举六元组。
+        // 首轮达到理想间距后按地形择优；失败则换起点，始终取最远的可用位置。
+        long minimum = (long) spacing * spacing;
+        long[] nearest = new long[size];
+        for (int attempt = 0; attempt < count; attempt++) {
+            Arrays.fill(nearest, attempt == 0 ? (long) limits.preferredDistance() * limits.preferredDistance() : Long.MAX_VALUE);
+            var choice = new ArrayList<Candidate>(count);
+            choice.add(candidates.get(attempt * size / count));
+            while (choice.size() < count) {
+                Candidate added = choice.getLast();
+                int farthest = 0;
+                for (int i = 0; i < size; i++) {
+                    nearest[i] = Math.min(nearest[i], added.distanceSquared(candidates.get(i)));
+                    if (nearest[i] > nearest[farthest]) farthest = i;
                 }
+                if (nearest[farthest] < minimum) break;
+                choice.add(candidates.get(farthest));
             }
+            if (choice.size() == count) return choice;
         }
         return null;
     }

@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.1
+
+- 新建修仙大陆时，每州分散生成两座塔院、两座古陵和两座山寨。用 `/yuanxian dungeon` 按距离查看本州六处入口，甲、乙两处各自记录战果和领箱进度。
+- 古迹中有一半箱位改为原版共用箱。粮仓、药房、杂物库、锻坊和内库按州出产灵石、灵膳、丹药、材料与对应境界的锭。个人箱仍有三档，每座的三只寻卷匣和三只赤匣都保留。
+
 ## 0.203.0
 
 - 新建修仙大陆时，每州分散生成镇妖浮屠塔院、沉渊古陵地宫、黑风悬崖大寨各一座。三种地图共用选址与施工规则，管理员可用 `/yuanxian worldplan dungeons` 查询入口。

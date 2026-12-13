@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "placement": {
+    "sets_per_region": 2,
     "skirt": 26,
     "buffer": 12,
     "preferred_distance": 1250,
@@ -76,6 +77,10 @@
       "secret": ["cellar"],
       "red": [15, 16, 17],
       "study": [9, 10, 13],
+      "shared_chests": [
+        {"2": "pantry", "3": "stores", "4": "medicine", "5": "stores", "6": "foundry", "7": "medicine", "12": "vault", "14": "stores"},
+        {"1": "stores", "2": "pantry", "3": "stores", "4": "medicine", "5": "pantry", "6": "foundry", "8": "stores", "11": "medicine", "12": "vault"}
+      ],
       "supplies": ["talisman_ash", "edge_tempering_sand", "pill_qingshen", "pill_pozhang", "spiritual_ink", "pill_huiling"],
       "drops": ["talisman_ash", "thorn_bone"],
       "rooms": [
@@ -249,6 +254,10 @@
       "secret": ["east", "west"],
       "red": [16, 17, 15],
       "study": [10, 12, 13],
+      "shared_chests": [
+        {"1": "stores", "2": "stores", "4": "medicine", "5": "foundry", "6": "pantry", "7": "stores", "9": "vault", "14": "foundry"},
+        {"1": "stores", "2": "pantry", "3": "medicine", "5": "foundry", "6": "pantry", "7": "stores", "8": "medicine", "11": "vault", "14": "foundry"}
+      ],
       "supplies": ["redplate_scale", "pill_huiling", "pill_humai", "spiritual_ink", "edge_tempering_sand", "pill_yuyan"],
       "drops": ["spirit_leaf", "dew_blossom"],
       "rooms": [
@@ -439,6 +448,10 @@
       "secret": ["wing", "vault"],
       "red": [16, 15, 17],
       "study": [12, 13, 14],
+      "shared_chests": [
+        {"1": "stores", "3": "pantry", "5": "pantry", "6": "medicine", "7": "foundry", "8": "stores", "9": "stores", "11": "vault"},
+        {"1": "stores", "2": "pantry", "3": "medicine", "4": "stores", "5": "pantry", "6": "pantry", "7": "foundry", "10": "medicine", "11": "vault"}
+      ],
       "supplies": ["pill_qingshen", "pill_humai", "pill_dingshen", "reaver_grit", "talisman_ash", "edge_tempering_sand"],
       "drops": ["reaver_grit", "talisman_ash"],
       "rooms": [

@@ -560,6 +560,12 @@ tasks.register('generateProvinceCapitalV11Assets', Exec) {
     inputs.files(fileTree('blueprints/wilderness'),fileTree('tools/wilderness_habitats'),fileTree('tools/wilderness_landmarks') { exclude '**/__pycache__/**', '**/*.pyc' },fileTree('src/main/resources/data/yuanxian/worldgen/region_profile'))
     inputs.files(fileTree('tools/dungeons') { include '**/*.py' },
             fileTree('tools/lord_manors') { include '**/*.py' },
+            files('src/main/resources/data/yuanxian/wilderness/rules.json',
+                    'src/main/resources/data/yuanxian/exploration/personal_treasure.json',
+                    'src/main/resources/data/yuanxian/spirit_stones/denominations.json',
+                    'src/main/resources/data/yuanxian/forging/ingots.json',
+                    'src/main/resources/data/yuanxian/alchemy/rules.json',
+                    'src/main/resources/data/yuanxian/kitchen/rules.json'),
             files('src/main/resources/assets/yuanxian/font/brush.ttf'))
     inputs.files(fileTree('blueprints/worldplan/lotus_mountain'), fileTree('tools/lotus_mountain'))
     inputs.files(fileTree('blueprints/worldplan/folded_ridge'), fileTree('tools/folded_ridge') { include '**/*.py' },

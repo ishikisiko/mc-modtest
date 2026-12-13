@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 /** The preset stores the digest of both the authored encounters and their geometry. */
 public final class DungeonRules {
     static final String ROOT = "/data/yuanxian/dungeon/";
-    public record Placement(int skirt, int buffer, int preferredDistance, int minimumDistance,
+    public record Placement(int setsPerRegion, int skirt, int buffer, int preferredDistance, int minimumDistance,
                             int samples, int grid, int maximumRelief, int preferredRelief,
                             int entranceRelief, int foundation) {}
     public record Pagoda(int period, List<Integer> cast, int dash, int dashPeriod, double dashSpeed,
@@ -91,7 +91,8 @@ public final class DungeonRules {
     public record Chest(String name, String tier, BlockPos pos, int face) {}
     public record FlagCell(BlockPos pos, int raised, int lowered) {}
     public record Form(String id, String title, String boss, int routeCount, List<String> objectives, List<String> secret,
-                       List<Integer> red, List<Integer> study, List<String> supplies, List<String> drops,
+                       List<Integer> red, List<Integer> study, List<Map<Integer,String>> sharedChests,
+                       List<String> supplies, List<String> drops,
                        Guard lampGuard, Map<String,List<BlockPos>> signals, Map<String,List<FlagCell>> standards,
                        List<Room> rooms, BlockPos entry, List<Chest> chests,
                        List<Integer> size, List<Integer> origin, List<String> palette,
@@ -101,6 +102,7 @@ public final class DungeonRules {
             secret = List.copyOf(secret);
             red = List.copyOf(red);
             study = List.copyOf(study);
+            sharedChests = sharedChests.stream().map(Map::copyOf).toList();
             supplies = List.copyOf(supplies);
             drops = List.copyOf(drops);
             rooms = List.copyOf(rooms);
@@ -125,13 +127,19 @@ public final class DungeonRules {
             return Math.max(Math.max(-origin.get(0), origin.get(0) + size.get(0) - 1),
                     Math.max(-origin.get(1), origin.get(1) + size.get(2) - 1));
         }
-        private void check(Combat combat) {
+        private void check(Combat combat, int setsPerRegion) {
             if (size.size() != 3 || origin.size() != 2 || size.stream().anyMatch(n -> n < 1 || n > 192)
                     || palette.isEmpty() || !palette.getFirst().equals("minecraft:air") || palette.size() > 65535
                     || chests.size() != 17 || supplies.size() != 6 || drops.size() != 2
-                    || !new HashSet<>(red).equals(Set.of(15,16,17)) || study.size() != 3
+                    || !new HashSet<>(red).equals(Set.of(15,16,17)) || new HashSet<>(study).size() != 3
+                    || sharedChests.size() != setsPerRegion
                     || study.stream().anyMatch(n -> n < 9 || n > 14))
                 throw new IllegalArgumentException("古迹模板或箱位清单无效 " + id);
+            for (var shared : sharedChests) {
+                if (shared.keySet().stream().anyMatch(n -> n < 1 || n > 14 || study.contains(n))
+                        || shared.values().stream().anyMatch(role -> !role.matches("[a-z0-9_]+")))
+                    throw new IllegalArgumentException("古迹共享箱不能占用寻卷匣或赤匣 " + id);
+            }
             if (!standards.keySet().equals(rooms.stream().filter(r -> r.reserve() != null)
                     .map(Room::id).collect(Collectors.toSet()))) throw new IllegalArgumentException("哨旗与援兵不匹配");
             for (var changes : standards.values()) {
@@ -188,13 +196,14 @@ public final class DungeonRules {
         forms = List.copyOf(catalog.forms());
         if (catalog.schema() != 1 || !catalog.componentsSha256().equals(WorldPlanRules.sha256(text("components/catalog.json", 8 << 20)))
                 || !forms.stream().map(Form::id).toList().equals(List.of("pagoda","tomb","fort"))
+                || placement.setsPerRegion() != 2 || placement.preferredDistance() < placement.minimumDistance()
                 || placement.skirt() < 1 || placement.skirt() > 64 || placement.grid() < 16
                 || placement.minimumDistance() <= 2 * (placement.skirt() + 96 + placement.buffer())
                 || placement.samples() < 1 || placement.foundation() < 1 || combat.activeRooms() < 1
                 || combat.partyLimit() != combat.healthByParty().size() || combat.fort().calls().size() != 3
                 || combat.pagoda().cast().size() != 3 || combat.roomLimit() > combat.siteLimit())
             throw new IllegalArgumentException("古迹生成或战斗配置无效");
-        forms.forEach(form -> form.check(combat));
+        forms.forEach(form -> form.check(combat,placement.setsPerRegion()));
         volumes = forms.stream().collect(Collectors.toUnmodifiableMap(Form::id, f -> DungeonVolume.read(f,placement.skirt())));
     }
 
