@@ -114,10 +114,10 @@ final class DungeonSkills {
         var pattern = rules.pagoda();
         int tick = (fight.time-1) % pattern.period();
         int index = pattern.cast().indexOf(tick);
+        if (!boss) index = tick == 0 ? site.objectives().indexOf(fight.room) : -1;
         if (target != null && index >= 0) {
             String key = site.objectives().get(index);
-            boolean enabled = boss ? !(fight.replay ? progress.earned(fight.starter,key) : progress.cleared.contains(key))
-                    : key.equals(fight.room);
+            boolean enabled = !boss || !(fight.replay ? progress.earned(fight.starter,key) : progress.cleared.contains(key));
             if (enabled) {
                 var move = switch (index) {
                     case 0 -> Move.FAN;

@@ -86,6 +86,7 @@ final class DungeonProgress {
             int count = definition.waves().size() + (site.hasLamp(room) ? 1 : 0);
             if (!complete() || wave+1 >= count) return false;
             wave++;
+            time = 0;
             delay = pause;
             prepareWave(site,definition);
             return true;

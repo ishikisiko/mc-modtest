@@ -66,7 +66,9 @@ class DungeonProgressTest {
                 var fight = state.start(site,form.room(room),player,1);
                 fight.participants.add(player);
                 fight.slots.forEach(slot -> slot.dead = true);
+                fight.time = 73;
                 assertTrue(fight.nextWave(site,rules.combat().wavePause()));
+                assertEquals(0,fight.time);
                 assertEquals(1,fight.slots.size());
                 assertEquals(DungeonRules.Rank.ELITE,fight.slots.getFirst().guard.rank());
                 fight.slots.getFirst().dead = true;
