@@ -1,0 +1,111 @@
+package com.example.yuanxian.wilderness.dungeon;
+
+import com.example.yuanxian.wilderness.WildernessRules;
+import com.example.yuanxian.worldplan.WorldPlan;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
+
+import java.util.List;
+import java.util.SplittableRandom;
+
+/** One immutable placement per province and form. Runtime, chest checks and commands use the same index. */
+public final class DungeonLayout {
+    public record Site(String id, String region, DungeonRules.Form form, BlockPos origin,
+                       Rotation rotation, int radius, int minimumY, List<String> objectives) {
+        public BlockPos block(BlockPos local) { return origin.offset(local.rotate(rotation)); }
+        public BlockPos local(BlockPos world) {
+            Rotation inverse = switch (rotation) {
+                case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+                case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+                default -> rotation;
+            };
+            return world.subtract(origin).rotate(inverse);
+        }
+        public BlockPos entrance() { return block(form.entry()); }
+        public int maximumY() { return origin.getY() + form.size().get(1) - 1; }
+        public boolean contains(int x, int y, int z) {
+            return Math.abs(x-origin.getX()) <= radius && Math.abs(z-origin.getZ()) <= radius
+                    && y >= minimumY && y <= maximumY();
+        }
+        public boolean intersects(int x0, int y0, int z0, int x1, int y1, int z1) {
+            return origin.getX()-radius <= x1 && origin.getX()+radius >= x0
+                    && origin.getZ()-radius <= z1 && origin.getZ()+radius >= z0
+                    && minimumY <= y1 && maximumY() >= y0;
+        }
+        public boolean hasLamp(String room) { return form.lampGuard() != null && objectives.contains(room); }
+    }
+
+    private final DungeonRules rules;
+    private final List<Site> sites;
+    private final Long2ObjectOpenHashMap<Site> chunks = new Long2ObjectOpenHashMap<>();
+
+    DungeonLayout(DungeonRules rules, List<Site> sites) {
+        this.rules = rules;
+        this.sites = List.copyOf(sites);
+        for (Site site : sites) {
+            int x = site.origin().getX(), z = site.origin().getZ(), r = site.radius();
+            for (int cx = (x-r)>>4; cx <= (x+r)>>4; cx++)
+                for (int cz = (z-r)>>4; cz <= (z+r)>>4; cz++)
+                    if (chunks.put(ChunkPos.asLong(cx,cz),site) != null)
+                        throw new IllegalArgumentException("古迹预留区冲突 " + site.id());
+        }
+    }
+
+    public static DungeonLayout empty() { return new DungeonLayout(null,List.of()); }
+    public DungeonRules rules() { return rules; }
+    public List<Site> sites() { return sites; }
+    public Site chunk(ChunkPos pos) { return chunks.get(pos.toLong()); }
+    public Site at(BlockPos pos) {
+        Site site = chunks.get(ChunkPos.asLong(pos));
+        return site != null && site.contains(pos.getX(),pos.getY(),pos.getZ()) ? site : null;
+    }
+    public boolean reserved(BlockPos pos) { return at(pos) != null; }
+    public boolean intersects(int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (Site site : sites) if (site.intersects(x0,y0,z0,x1,y1,z1)) return true;
+        return false;
+    }
+
+    static List<String> objectives(DungeonRules.Form form, long seed, String siteId) {
+        if (form.lampGuard() == null) return form.objectives();
+        var random = new SplittableRandom(WildernessRules.mix(seed ^ WildernessRules.mix(siteId.hashCode())));
+        var rooms = form.objectives();
+        int side = rooms.size() / 2;
+        return List.of(rooms.get(random.nextInt(side)),rooms.get(side + random.nextInt(side)));
+    }
+
+    public JsonObject manifest(WorldPlan world, boolean enabled) {
+        var result = new JsonObject();
+        result.addProperty("seed",Long.toString(world.seed()));
+        result.addProperty("plan_sha256",world.fingerprint());
+        result.addProperty("core_radius",world.rules().coreRadius);
+        result.addProperty("structures_enabled",enabled);
+        var rows = new JsonArray();
+        if (enabled) for (Site site : sites) {
+            var row = new JsonObject();
+            row.addProperty("id",site.id());
+            row.addProperty("region",site.region());
+            row.addProperty("structure",site.form().id());
+            row.addProperty("name",site.form().title());
+            row.addProperty("rotation",site.rotation().name());
+            row.addProperty("radius",site.radius());
+            row.add("entrance",coordinates(site.entrance()));
+            row.add("origin",coordinates(site.origin()));
+            row.add("objectives",WorldPlanRules.JSON.toJsonTree(site.objectives()));
+            rows.add(row);
+        }
+        result.add("sites",rows);
+        return result;
+    }
+
+    private static JsonArray coordinates(BlockPos point) {
+        var xyz = new JsonArray();
+        xyz.add(point.getX());
+        xyz.add(point.getY());
+        xyz.add(point.getZ());
+        return xyz;
+    }
+}

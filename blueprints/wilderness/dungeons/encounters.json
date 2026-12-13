@@ -1,0 +1,544 @@
+{
+  "schema": 1,
+  "placement": {
+    "skirt": 26,
+    "buffer": 12,
+    "preferred_distance": 1250,
+    "minimum_distance": 640,
+    "samples": 180,
+    "grid": 96,
+    "maximum_relief": 36,
+    "preferred_relief": 15,
+    "entrance_relief": 9,
+    "foundation": 6
+  },
+  "combat": {
+    "warning": 30,
+    "wave_pause": 60,
+    "retreat": 400,
+    "spawn_distance": 4,
+    "room_limit": 6,
+    "site_limit": 8,
+    "active_rooms": 2,
+    "party_limit": 4,
+    "party_timeout": 2400,
+    "health_by_party": [1.0, 1.6, 2.1, 2.6],
+    "elite_health": 1.35,
+    "boss_health": 3.0,
+    "common_drop_percent": 20,
+    "elite_drop_percent": 100,
+    "skill_warning": 30,
+    "pagoda": {
+      "period": 180,
+      "cast": [0, 60, 120],
+      "dash": 10,
+      "pause": 40,
+      "reach": 13,
+      "arc": 85,
+      "width": 1.35,
+      "echo_radius": 2.1
+    },
+    "tomb": {
+      "period": 240,
+      "warning": 40,
+      "charge": 22,
+      "stun": 80,
+      "shock_radius": 6,
+      "guard_ratio": 0.45
+    },
+    "fort": {
+      "calls": [100, 260, 420],
+      "guard": 36,
+      "period": 150,
+      "strike_delay": 12,
+      "reach": 4.5,
+      "arc": 104,
+      "guard_ratio": 0.4
+    }
+  },
+  "forms": [
+    {
+      "id": "pagoda",
+      "boss": "镇塔剑灵",
+      "objectives": ["arrow", "blade", "mirror"],
+      "secret": ["cellar"],
+      "red": [15, 16, 17],
+      "study": [9, 10, 13],
+      "supplies": ["talisman_ash", "edge_tempering_sand", "pill_qingshen", "pill_pozhang", "spiritual_ink", "pill_huiling"],
+      "drops": ["talisman_ash", "thorn_bone"],
+      "rooms": [
+        {
+          "id": "gate",
+          "name": "拱桥后院",
+          "bounds": [-12, 14, -32, 12, 18, -22],
+          "band": 0,
+          "waves": [
+            ["demon_wolf", "demon_wolf", "thornback_badger"]
+          ],
+          "boxes": [1, 2]
+        },
+        {
+          "id": "drum",
+          "name": "西鼓楼",
+          "bounds": [-39, 15, -25, -27, 20, -13],
+          "band": 0,
+          "waves": [
+            ["thornback_badger", "demon_wolf"]
+          ],
+          "boxes": [3]
+        },
+        {
+          "id": "bell",
+          "name": "东钟楼",
+          "bounds": [27, 15, -25, 39, 20, -13],
+          "band": 0,
+          "waves": [
+            ["frostplume_pheasant", "frostplume_pheasant"]
+          ],
+          "boxes": [5]
+        },
+        {
+          "id": "west",
+          "name": "西符阁前厅",
+          "bounds": [-45, 19, 3, -30, 25, 19],
+          "band": 0,
+          "waves": [
+            ["lantern_sporeling", "demon_wolf"]
+          ],
+          "boxes": [4]
+        },
+        {
+          "id": "east",
+          "name": "东剑阁前厅",
+          "bounds": [30, 19, 3, 45, 25, 19],
+          "band": 0,
+          "waves": [
+            ["redplate_lizard", "demon_wolf"]
+          ],
+          "boxes": [6]
+        },
+        {
+          "id": "floor1",
+          "name": "一层伏妖殿",
+          "bounds": [-11, 20, 0, 11, 27, 22],
+          "band": 0,
+          "waves": [
+            ["demon_wolf", "demon_wolf", "demon_wolf"],
+            ["thornback_badger"]
+          ],
+          "boxes": [7]
+        },
+        {
+          "id": "arrow",
+          "name": "二层弓阵回廊",
+          "bounds": [-11, 30, 0, 11, 36, 22],
+          "band": 1,
+          "waves": [
+            ["demon_wolf", "demon_wolf", "bone_archer", "+bone_archer"]
+          ],
+          "boxes": [11]
+        },
+        {
+          "id": "talisman",
+          "name": "三层西符阁",
+          "bounds": [-44, 39, 5, -32, 44, 17],
+          "band": 1,
+          "waves": [
+            ["lantern_sporeling", "lantern_sporeling", "+mirror_wraith"]
+          ],
+          "boxes": [9]
+        },
+        {
+          "id": "sword",
+          "name": "三层东剑阁",
+          "bounds": [32, 39, 5, 44, 44, 17],
+          "band": 1,
+          "waves": [
+            ["demon_wolf", "demon_wolf", "+wandering_sword"]
+          ],
+          "boxes": [10]
+        },
+        {
+          "id": "blade",
+          "name": "四层试剑殿",
+          "bounds": [-9, 48, 2, 9, 54, 20],
+          "band": 1,
+          "waves": [
+            ["demon_wolf", "demon_wolf"],
+            ["+wandering_sword"]
+          ],
+          "boxes": [12]
+        },
+        {
+          "id": "scripture",
+          "name": "五层藏经阁",
+          "bounds": [-8, 57, 3, 8, 63, 19],
+          "band": 2,
+          "waves": [
+            ["mirror_wraith", "lantern_sporeling", "lantern_sporeling"]
+          ],
+          "boxes": [13]
+        },
+        {
+          "id": "mirror",
+          "name": "六层观风台",
+          "bounds": [-7, 66, 4, 7, 72, 18],
+          "band": 2,
+          "waves": [
+            ["frostplume_pheasant", "frostplume_pheasant"],
+            ["+mirror_wraith"]
+          ],
+          "boxes": [14]
+        },
+        {
+          "id": "boss",
+          "name": "七层镇塔主坛",
+          "bounds": [-7, 75, 4, 7, 85, 18],
+          "band": 2,
+          "waves": [
+            ["@wandering_sword"]
+          ],
+          "activation": "touch"
+        },
+        {
+          "id": "cellar",
+          "name": "塔底石室",
+          "bounds": [-11, 4, 0, 11, 10, 22],
+          "band": 2,
+          "waves": [
+            ["redplate_lizard", "demon_wolf", "demon_wolf"],
+            ["+stele_guardian"]
+          ],
+          "activation": "touch"
+        }
+      ]
+    },
+    {
+      "id": "tomb",
+      "boss": "负棺石君",
+      "objectives": ["camp", "library", "grave", "sluice", "garden", "kiln"],
+      "secret": ["east", "west"],
+      "red": [16, 17, 15],
+      "study": [10, 12, 13],
+      "supplies": ["redplate_scale", "pill_huiling", "pill_humai", "spiritual_ink", "edge_tempering_sand", "pill_yuyan"],
+      "drops": ["spirit_leaf", "dew_blossom"],
+      "rooms": [
+        {
+          "id": "offering",
+          "name": "一层祭殿",
+          "bounds": [-13, 33, -17, 13, 40, -1],
+          "band": 0,
+          "waves": [
+            ["corpse", "corpse", "bone_archer"],
+            ["corpse", "corpse"]
+          ],
+          "boxes": [3, 4]
+        },
+        {
+          "id": "alchemy",
+          "name": "一层八角丹室",
+          "bounds": [-49, 33, -19, -27, 42, 1],
+          "band": 0,
+          "waves": [
+            ["ember_toad", "ember_toad", "+redplate_lizard"]
+          ],
+          "boxes": [10]
+        },
+        {
+          "id": "arsenal",
+          "name": "一层镇兵甲库",
+          "bounds": [27, 33, -19, 49, 42, 1],
+          "band": 0,
+          "waves": [
+            ["corpse", "corpse", "corpse"],
+            ["bone_archer", "+bone_archer"]
+          ],
+          "boxes": [5, 11]
+        },
+        {
+          "id": "well",
+          "name": "二层西浮桥口",
+          "bounds": [-20, 19, 9, -8, 24, 26],
+          "band": 1,
+          "waves": [
+            ["corpse", "bone_archer", "bone_archer"]
+          ],
+          "boxes": [2]
+        },
+        {
+          "id": "camp",
+          "name": "西南侧守墓营",
+          "bounds": [-50, 19, -18, -30, 27, 0],
+          "band": 1,
+          "waves": [
+            ["corpse", "corpse", "bone_archer"]
+          ],
+          "boxes": [6],
+          "clue": "营床"
+        },
+        {
+          "id": "library",
+          "name": "西中侧藏经阁",
+          "bounds": [-50, 19, 10, -30, 28, 28],
+          "band": 1,
+          "waves": [
+            ["corpse", "bone_archer", "mirror_wraith"]
+          ],
+          "boxes": [12],
+          "clue": "书架",
+          "loft": [-47, 25, 19]
+        },
+        {
+          "id": "grave",
+          "name": "西北侧剑冢",
+          "bounds": [-50, 19, 38, -30, 27, 56],
+          "band": 1,
+          "waves": [
+            ["bone_archer", "bone_archer", "wandering_sword"]
+          ],
+          "boxes": [13],
+          "clue": "断碑"
+        },
+        {
+          "id": "sluice",
+          "name": "东南侧水闸房",
+          "bounds": [30, 19, -18, 50, 27, 0],
+          "band": 1,
+          "waves": [
+            ["corpse", "corpse", "bone_archer"]
+          ],
+          "boxes": [7],
+          "clue": "水轮"
+        },
+        {
+          "id": "garden",
+          "name": "东中侧枯灵药圃",
+          "bounds": [30, 19, 10, 50, 27, 28],
+          "band": 1,
+          "waves": [
+            ["lantern_sporeling", "lantern_sporeling", "thornback_badger"]
+          ],
+          "boxes": [8],
+          "clue": "枯树"
+        },
+        {
+          "id": "kiln",
+          "name": "东北侧蓄火炉室",
+          "bounds": [30, 19, 38, 50, 27, 56],
+          "band": 1,
+          "waves": [
+            ["redplate_lizard", "redplate_lizard", "ember_toad"]
+          ],
+          "boxes": [14],
+          "clue": "火炉"
+        },
+        {
+          "id": "east",
+          "name": "三层东殉器室",
+          "bounds": [26, 4, -38, 42, 12, -18],
+          "band": 2,
+          "waves": [
+            ["corpse", "corpse", "+bone_archer"]
+          ],
+          "boxes": [9]
+        },
+        {
+          "id": "west",
+          "name": "三层西殉器室",
+          "bounds": [-42, 4, -38, -26, 12, -18],
+          "band": 2,
+          "waves": [
+            ["corpse", "corpse", "mirror_wraith"],
+            ["+stele_guardian"]
+          ]
+        },
+        {
+          "id": "boss",
+          "name": "主墓祭台",
+          "bounds": [-18, 4, -44, 18, 14, -10],
+          "band": 2,
+          "waves": [
+            ["@stele_guardian"]
+          ],
+          "activation": "touch"
+        }
+      ],
+      "lamp_guard": "+corpse"
+    },
+    {
+      "id": "fort",
+      "boss": "黑风寨主",
+      "objectives": ["wpost", "epost", "npost"],
+      "secret": ["wing", "vault"],
+      "red": [16, 15, 17],
+      "study": [12, 13, 14],
+      "supplies": ["pill_qingshen", "pill_humai", "pill_dingshen", "reaver_grit", "talisman_ash", "edge_tempering_sand"],
+      "drops": ["reaver_grit", "talisman_ash"],
+      "rooms": [
+        {
+          "id": "gate",
+          "name": "吊桥与绞盘楼",
+          "bounds": [-14, 24, -32, 2, 30, -20],
+          "band": 0,
+          "waves": [
+            ["ridge_reaver", "ridge_reaver", "ash_talismanist"],
+            ["ridge_reaver", "ridge_reaver"]
+          ],
+          "boxes": [1]
+        },
+        {
+          "id": "west",
+          "name": "西角楼哨室",
+          "bounds": [-38, 24, -30, -30, 29, -22],
+          "band": 0,
+          "waves": [
+            ["demon_wolf", "ridge_reaver"]
+          ],
+          "boxes": [2]
+        },
+        {
+          "id": "east",
+          "name": "东角楼哨室",
+          "bounds": [28, 24, -29, 36, 29, -21],
+          "band": 0,
+          "waves": [
+            ["ash_talismanist", "ridge_reaver"]
+          ],
+          "boxes": [3]
+        },
+        {
+          "id": "barrack",
+          "name": "哨兵长屋",
+          "bounds": [-35, 24, -14, -21, 29, -6],
+          "band": 0,
+          "waves": [
+            ["ridge_reaver", "ridge_reaver"]
+          ],
+          "boxes": [5]
+        },
+        {
+          "id": "store",
+          "name": "丹棚粮仓",
+          "bounds": [-37, 24, -2, -21, 29, 6],
+          "band": 0,
+          "waves": [
+            ["ash_talismanist", "ridge_reaver"]
+          ],
+          "boxes": [6]
+        },
+        {
+          "id": "smith",
+          "name": "外寨锻坊",
+          "bounds": [15, 24, -14, 29, 30, -4],
+          "band": 0,
+          "waves": [
+            ["ridge_reaver", "ash_talismanist"]
+          ],
+          "boxes": [7]
+        },
+        {
+          "id": "prison",
+          "name": "东院地牢",
+          "bounds": [9, 19, -2, 20, 22, 5],
+          "band": 1,
+          "waves": [
+            ["demon_wolf", "demon_wolf", "ridge_reaver"]
+          ],
+          "boxes": [8]
+        },
+        {
+          "id": "wpost",
+          "name": "西角楼守台",
+          "bounds": [-39, 33, -31, -29, 39, -21],
+          "band": 1,
+          "waves": [
+            ["ridge_reaver", "ash_talismanist"]
+          ],
+          "boxes": [9],
+          "reserve": "barrack"
+        },
+        {
+          "id": "epost",
+          "name": "东角楼守台",
+          "bounds": [27, 33, -30, 37, 39, -20],
+          "band": 1,
+          "waves": [
+            ["ridge_reaver", "ridge_reaver", "ash_talismanist"]
+          ],
+          "boxes": [10],
+          "reserve": "smith"
+        },
+        {
+          "id": "npost",
+          "name": "东北高台哨楼",
+          "bounds": [32, 43, 15, 42, 48, 25],
+          "band": 2,
+          "waves": [
+            ["ridge_reaver", "ridge_reaver", "+ash_talismanist"]
+          ],
+          "boxes": [11],
+          "reserve": "yard"
+        },
+        {
+          "id": "yard",
+          "name": "中寨校场",
+          "bounds": [-12, 34, 11, 10, 40, 21],
+          "band": 1,
+          "waves": [
+            ["ridge_reaver", "ridge_reaver"]
+          ]
+        },
+        {
+          "id": "left",
+          "name": "西护法堂",
+          "bounds": [-31, 34, 15, -15, 40, 27],
+          "band": 2,
+          "waves": [
+            ["+ridge_reaver", "ash_talismanist", "ash_talismanist"]
+          ],
+          "boxes": [12]
+        },
+        {
+          "id": "right",
+          "name": "东护法堂",
+          "bounds": [12, 34, 15, 26, 40, 27],
+          "band": 2,
+          "waves": [
+            ["ridge_reaver", "ridge_reaver", "+ash_talismanist"]
+          ],
+          "boxes": [13]
+        },
+        {
+          "id": "wing",
+          "name": "聚义堂西厢",
+          "bounds": [-16, 45, 37, -9, 52, 56],
+          "band": 2,
+          "waves": [
+            ["ridge_reaver", "ash_talismanist", "+ridge_reaver"]
+          ],
+          "boxes": [14]
+        },
+        {
+          "id": "boss",
+          "name": "聚义堂主座",
+          "bounds": [-8, 45, 38, 12, 55, 56],
+          "band": 2,
+          "waves": [
+            ["@ridge_reaver", "ridge_reaver", "ash_talismanist"]
+          ],
+          "activation": "throne"
+        },
+        {
+          "id": "vault",
+          "name": "东崖库楼",
+          "bounds": [36, 45, 38, 50, 52, 52],
+          "band": 2,
+          "waves": [
+            ["ridge_reaver", "ash_talismanist"],
+            ["+ridge_reaver", "ash_talismanist"]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -64,7 +64,8 @@ public final class WorldPlanRuntime {
     public static void export(ServerLevel level,int resolution)throws IOException{
         var generator = generator(level).orElseThrow(() -> new IllegalArgumentException("Not a cultivation world"));
         WorldPlan plan = generator.plan();
-        WorldPlanExporter.export(plan,directory(level),resolution,plan.rules().coreRadius+2*plan.rules().coreBlend,generator::sample);
+        WorldPlanExporter.export(plan,directory(level),resolution,plan.rules().coreRadius+2*plan.rules().coreBlend,
+                generator::sample,generator.dungeons().manifest(plan,level.getServer().getWorldData().worldGenOptions().generateStructures()));
     }
     private static void createSpawn(LevelEvent.CreateSpawnPosition event){
         if(!(event.getLevel() instanceof ServerLevel level))return;

@@ -35,6 +35,7 @@ public final class WorldPlanCommands {
                 .then(Commands.literal("info").executes(c->info(c.getSource())))
                 .then(Commands.literal("mine").executes(c->mine(c.getSource())))
                 .then(Commands.literal("landmarks").executes(c->landmarks(c.getSource())))
+                .then(Commands.literal("dungeons").executes(c->dungeons(c.getSource())))
                 .then(Commands.literal("folded_ridge").executes(c->foldedRidge(c.getSource()))
                     .then(Commands.literal("sample").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(c->foldedRidgeSample(c.getSource(),BlockPosArgument.getLoadedBlockPos(c,"pos"))))))
@@ -72,6 +73,14 @@ public final class WorldPlanCommands {
     }
     private static int reply(CommandSourceStack s,JsonObject o){s.sendSuccess(()->Component.literal("WORLDPLAN "+WorldPlanRules.JSON.toJson(o)),false);return 1;}
     private static int fail(CommandSourceStack s,Exception e){s.sendFailure(Component.literal("大陆蓝图："+e.getMessage()));return 0;}
+    private static int dungeons(CommandSourceStack source) {
+        try {
+            var g = generator(source);
+            return reply(source,g.dungeons().manifest(g.plan(),source.getServer().getWorldData().worldGenOptions().generateStructures()));
+        } catch (Exception error) {
+            return fail(source,error);
+        }
+    }
     private static int landmarks(CommandSourceStack source){try{
         var generator=generator(source);
         var layout=generator.landmarks();

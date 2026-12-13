@@ -1,0 +1,184 @@
+package com.example.yuanxian.wilderness.dungeon;
+
+import com.example.yuanxian.worldplan.WorldPlanRules;
+import com.google.gson.FieldNamingPolicy;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonObject;
+import net.minecraft.core.BlockPos;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/** The preset stores the digest of both the authored encounters and their geometry. */
+public final class DungeonRules {
+    static final String ROOT = "/data/yuanxian/dungeon/";
+    public record Placement(int skirt, int buffer, int preferredDistance, int minimumDistance,
+                            int samples, int grid, int maximumRelief, int preferredRelief,
+                            int entranceRelief, int foundation) {}
+    public record Pagoda(int period, List<Integer> cast, int dash, int pause, double reach,
+                         double arc, double width, double echoRadius) {}
+    public record Tomb(int period, int warning, int charge, int stun, double shockRadius, double guardRatio) {}
+    public record Fort(List<Integer> calls, int guard, int period, int strikeDelay,
+                       double reach, double arc, double guardRatio) {}
+    public record Combat(int warning, int wavePause, int retreat, int spawnDistance, int roomLimit,
+                         int siteLimit, int activeRooms, int partyLimit, int partyTimeout,
+                         List<Double> healthByParty, double eliteHealth, double bossHealth,
+                         int commonDropPercent, int eliteDropPercent, int skillWarning,
+                         Pagoda pagoda, Tomb tomb, Fort fort) {}
+    public enum Rank { REGULAR, ELITE, BOSS }
+    public record Guard(String type, Rank rank) {
+        public static Guard parse(String token) {
+            Rank rank = switch (token.charAt(0)) {
+                case '@' -> Rank.BOSS;
+                case '+' -> Rank.ELITE;
+                default -> Rank.REGULAR;
+            };
+            String type = rank == Rank.REGULAR ? token : token.substring(1);
+            if (!type.matches("[a-z0-9_]+")) throw new IllegalArgumentException("无效的守卫类型 " + token);
+            return new Guard(type, rank);
+        }
+    }
+    public record Room(String id, String name, List<Integer> bounds, int band, List<List<Guard>> waves,
+                       List<Integer> boxes, String activation, String reserve, String clue,
+                       BlockPos marker, List<BlockPos> stands) {
+        public Room {
+            boxes = boxes == null ? List.of() : List.copyOf(boxes);
+            waves = waves.stream().map(List::copyOf).toList();
+            bounds = List.copyOf(bounds);
+            stands = List.copyOf(stands);
+            if (bounds.size() != 6 || band < 0 || band > 2 || waves.isEmpty() || stands.isEmpty()
+                    || waves.size() > 8 || stands.size() > 32 || !id.matches("[a-z0-9_]+"))
+                throw new IllegalArgumentException("古迹战区无效 " + name);
+        }
+        public boolean contains(BlockPos p, int margin) {
+            return p.getX() >= bounds.get(0) - margin && p.getX() <= bounds.get(3) + margin
+                    && p.getY() >= bounds.get(1) - margin && p.getY() <= bounds.get(4) + margin
+                    && p.getZ() >= bounds.get(2) - margin && p.getZ() <= bounds.get(5) + margin;
+        }
+        public boolean boss() { return id.equals("boss"); }
+        public boolean automatic(BlockPos p) {
+            if (!contains(p, 0)) return false;
+            if (activation == null) return true;
+            return activation.equals("throne") && p.getY() >= bounds.get(1) + 1;
+        }
+    }
+    public record Chest(String name, String tier, BlockPos pos, int face) {}
+    public record Form(String id, String title, String boss, List<String> objectives, List<String> secret,
+                       List<Integer> red, List<Integer> study, List<String> supplies, List<String> drops,
+                       Guard lampGuard, List<Room> rooms, BlockPos entry, List<Chest> chests,
+                       List<Integer> size, List<Integer> origin, List<String> palette,
+                       String columnsSha256, int blockCount) {
+        public Form {
+            objectives = List.copyOf(objectives);
+            secret = List.copyOf(secret);
+            red = List.copyOf(red);
+            study = List.copyOf(study);
+            supplies = List.copyOf(supplies);
+            drops = List.copyOf(drops);
+            rooms = List.copyOf(rooms);
+            chests = List.copyOf(chests);
+            size = List.copyOf(size);
+            origin = List.copyOf(origin);
+            palette = List.copyOf(palette);
+        }
+        public Room room(String key) {
+            return rooms.stream().filter(r -> r.id().equals(key)).findFirst().orElseThrow();
+        }
+        public Chest chest(int number) { return chests.get(number - 1); }
+        public int number(BlockPos local) {
+            for (int i = 0; i < chests.size(); i++) if (chests.get(i).pos().equals(local)) return i + 1;
+            return 0;
+        }
+        public int radius() {
+            return Math.max(Math.max(-origin.get(0), origin.get(0) + size.get(0) - 1),
+                    Math.max(-origin.get(1), origin.get(1) + size.get(2) - 1));
+        }
+        private void check(Combat combat) {
+            if (size.size() != 3 || origin.size() != 2 || size.stream().anyMatch(n -> n < 1 || n > 192)
+                    || palette.isEmpty() || !palette.getFirst().equals("minecraft:air") || palette.size() > 65535
+                    || chests.size() != 17 || supplies.size() != 6 || drops.size() != 2
+                    || !new HashSet<>(red).equals(Set.of(15,16,17)) || study.size() != 3
+                    || study.stream().anyMatch(n -> n < 9 || n > 14))
+                throw new IllegalArgumentException("古迹模板或箱位清单无效 " + id);
+            Set<String> keys = new HashSet<>();
+            Set<Integer> jade = new HashSet<>();
+            for (Room room : rooms) {
+                if (!keys.add(room.id()) || !room.contains(room.marker().above(), 0)
+                        || room.stands().stream().anyMatch(p -> !room.contains(p, 0))
+                        || room.waves().stream().anyMatch(w -> w.isEmpty() || w.size() > combat.roomLimit()))
+                    throw new IllegalArgumentException("守卫落点或名册无效 " + room.name());
+                for (int n : room.boxes()) if (n > 8 && !jade.add(n))
+                    throw new IllegalArgumentException("青玉匣重复分配 " + n);
+            }
+            if (!keys.contains("boss") || !keys.containsAll(objectives) || !keys.containsAll(secret)
+                    || !jade.equals(Set.of(9,10,11,12,13,14))
+                    || rooms.stream().anyMatch(r -> r.reserve() != null && !keys.contains(r.reserve())))
+                throw new IllegalArgumentException("古迹战果条件缺失 " + id);
+        }
+    }
+    private record Catalog(int schema, Placement placement, Combat combat, List<Form> forms, String componentsSha256) {}
+    private static final class Holder { private static final DungeonRules BUNDLED = new DungeonRules(); }
+
+    private final String hash;
+    private final Placement placement;
+    private final Combat combat;
+    private final List<Form> forms;
+    private final Map<String, DungeonVolume> volumes;
+
+    public static DungeonRules read(JsonObject reference) {
+        DungeonRules rules = Holder.BUNDLED;
+        if (!rules.hash.equals(reference.get("sha256").getAsString()))
+            throw new IllegalArgumentException("古迹规则与世界预设摘要不符");
+        return rules;
+    }
+
+    private DungeonRules() {
+        String raw = text("sites.json", 4 << 20);
+        hash = WorldPlanRules.sha256(raw);
+        JsonDeserializer<BlockPos> positions = (element, type, context) -> {
+            var a = element.getAsJsonArray();
+            if (a.size() != 3) throw new IllegalArgumentException("无效的古迹坐标");
+            return new BlockPos(a.get(0).getAsInt(),a.get(1).getAsInt(),a.get(2).getAsInt());
+        };
+        JsonDeserializer<Guard> guards = (element, type, context) -> Guard.parse(element.getAsString());
+        Catalog catalog = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .registerTypeAdapter(BlockPos.class, positions).registerTypeAdapter(Guard.class, guards)
+                .create().fromJson(raw, Catalog.class);
+        placement = catalog.placement();
+        combat = catalog.combat();
+        forms = List.copyOf(catalog.forms());
+        if (catalog.schema() != 1 || !catalog.componentsSha256().equals(WorldPlanRules.sha256(text("components/catalog.json", 8 << 20)))
+                || !forms.stream().map(Form::id).toList().equals(List.of("pagoda","tomb","fort"))
+                || placement.skirt() < 1 || placement.skirt() > 64 || placement.grid() < 16
+                || placement.minimumDistance() <= 2 * (placement.skirt() + 96 + placement.buffer())
+                || placement.samples() < 1 || placement.foundation() < 1 || combat.activeRooms() < 1
+                || combat.partyLimit() != combat.healthByParty().size() || combat.fort().calls().size() != 3
+                || combat.pagoda().cast().size() != 3 || combat.roomLimit() > combat.siteLimit())
+            throw new IllegalArgumentException("古迹生成或战斗配置无效");
+        forms.forEach(form -> form.check(combat));
+        volumes = forms.stream().collect(Collectors.toUnmodifiableMap(Form::id, f -> DungeonVolume.read(f,placement.skirt())));
+    }
+
+    private static String text(String name, int limit) {
+        try (InputStream in = DungeonRules.class.getResourceAsStream(ROOT + name)) {
+            if (in == null) throw new IOException("缺少 " + name);
+            byte[] bytes = in.readNBytes(limit + 1);
+            if (bytes.length > limit) throw new IOException("超过大小限制 " + name);
+            return new String(bytes, StandardCharsets.UTF_8);
+        } catch (IOException error) {
+            throw new IllegalStateException("无法读取古迹资源 " + name, error);
+        }
+    }
+
+    public List<Form> forms() { return forms; }
+    public Placement placement() { return placement; }
+    public Combat combat() { return combat; }
+    DungeonVolume volume(Form form) { return volumes.get(form.id()); }
+}

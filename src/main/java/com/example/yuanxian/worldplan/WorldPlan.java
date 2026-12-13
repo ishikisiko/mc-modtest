@@ -372,7 +372,7 @@ public final class WorldPlan {
                 int m=bundle.blendMargin+rules.capitals.structureBuffer;
                 // Every warp displacement lies in [-amplitude,+amplitude]^2. A half-plane is
                 // linear, so all four expanded corners prove ownership of the COMPLETE rectangle.
-                if(!ownsCapitalRectangle(host,x-m,z-m,x+bundle.width+m-1,z+bundle.depth+m-1))continue;
+                if(!ownsCoreRectangle(host,x-m,z-m,x+bundle.width+m-1,z+bundle.depth+m-1))continue;
                 int naturalSurface=(int)StrictMath.floor(naturalValues(x+bundle.width/2.0,z+bundle.depth/2.0).height);
                 int origin=switch(bundle.verticalMode) {
                     case "absolute" -> bundle.anchorY;
@@ -393,7 +393,7 @@ public final class WorldPlan {
         if(selected.size()!=8)throw new IllegalArgumentException("Incomplete V8 capitals");
         return List.copyOf(selected);
     }
-    private boolean ownsCapitalRectangle(Region host,int minX,int minZ,int maxX,int maxZ) {
+    public boolean ownsCoreRectangle(Region host,int minX,int minZ,int maxX,int maxZ) {
         double warp=rules.warpAmplitude;
         for(double x:new double[]{minX-warp,maxX+warp})for(double z:new double[]{minZ-warp,maxZ+warp}) {
             if(StrictMath.hypot(x,z)>=rules.coreRadius-rules.coreBlend)return false;

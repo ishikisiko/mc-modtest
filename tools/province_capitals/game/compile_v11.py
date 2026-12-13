@@ -139,6 +139,8 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     frozen['habitats']={'resource_sha256':sha(resource)}
     from tools.wilderness_landmarks.compile import generate as landmark_templates
     frozen['wilderness_landmarks']={'sha256':landmark_templates(out)}
+    from tools.dungeons.compile import generate as dungeon_templates
+    frozen['dungeons']={'sha256':dungeon_templates(out)}
     lotus_resource='data/yuanxian/worldplan/lotus_mountain.bin.gz'
     lotus = gzip.compress(subprocess.check_output(
         ['node', str(ROOT/'tools/lotus_mountain/compile.cjs')], cwd=ROOT), mtime=0)

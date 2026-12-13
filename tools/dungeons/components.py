@@ -1,0 +1,253 @@
+"""将小于一格的构件交给与城主府、天衡殿相同的烘焙与碰撞管线。"""
+
+from __future__ import annotations
+
+from math import ceil
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from tools.language_assets import language_text, load_language
+from tools.lord_manors.generate import bank_resources, model
+from tools.lord_manors.geometry import FULL, canonical, cells
+from tools.qianji.generate_assets import png, texture
+from tools.tianheng.components import ASSETS, DATA, Output
+
+from .geometry import MATERIAL, PALETTE
+
+ROOT = Path(__file__).resolve().parents[2]
+AUTHOR = ROOT / "blueprints/wilderness/dungeons"
+LANGUAGE = ROOT / "src/main/resources" / ASSETS / "lang/zh_cn.json"
+DIRECTIONS = ("north", "east", "south", "west")
+WATER = ("water", "stream", "pond", "deepwater", "foam")
+NATURAL = {
+    "rock": "stone",
+    "rock2": "andesite",
+    "shale": "tuff",
+    "slate": "deepslate",
+    "crag": "diorite",
+    "ocher": "dripstone_block",
+    "silt": "dirt",
+    "grass": "grass_block",
+    "moss": "moss_block",
+    "bark": "spruce_log",
+    **dict.fromkeys(WATER, "water"),
+}
+
+
+# 避免同一座山每根弯枝都产生独有的模型。斜撑和绳链以 1/4 格沿最长轴分段。
+def boxes(scene):
+    for part in scene.parts:
+        role = PALETTE[part[0] & 255][0]
+        if len(part) == 7:
+            _, x, y, z, w, h, d = part
+            yield x + 0.5, y + h / 2, z + 0.5, w, h, d, role, scene.key
+            continue
+        start, end, width, depth = part[1:4], part[4:7], part[7], part[8]
+        delta = [b - a for a, b in zip(start, end)]
+        grid = 2 if role == "bark" else 4
+        steps = max(1, ceil(max(map(abs, delta)) * grid))
+        last = [round(v * grid) for v in start]
+        for i in range(1, steps + 1):
+            point = [round((v + dv * i / steps) * grid) for v, dv in zip(start, delta)]
+            if last != point:
+                mid = [(a + b) / (2 * grid) for a, b in zip(last, point)]
+                size = [
+                    abs(a - b) / grid + max(0.125, round(w * 8) / 8)
+                    for a, b, w in zip(last, point, (width, depth, width))
+                ]
+                yield mid[0] + 0.5, mid[1], mid[2] + 0.5, *size, role, scene.key
+            last = point
+
+
+def profiles(scene):
+    glyphs = [key for key in MATERIAL if key.startswith("glyph_")]
+    pieces = cells({"boxes": boxes(scene)}, engraved_roles=glyphs)
+    result = {}
+    # 预留箱盖掀起的空间；垂根和斜梁在切格时不能占用这一格。
+    chests = {(x, y + offset, z) for x, y, z in (c["pos"] for c in scene.treasure) for offset in (0, 1)}
+    for pos, parts in pieces.items():
+        x, y, z = pos
+        if (
+            pos in chests
+            or scene.get(x, y, z)
+            or not (0 <= y < scene.h and scene.x0 <= x <= scene.x1 and scene.z0 <= z <= scene.z1)
+        ):
+            continue
+        profile, turn = canonical(tuple(parts))
+        if len(profile) == 1 and profile[0][:6] == FULL and len(profile[0]) == 7:
+            scene.set(profile[0][6], x, y, z)
+        else:
+            if not 1 <= len(profile) <= 128:
+                raise ValueError((scene.key, pos, "细部体积数越界", len(profile)))
+            result[pos] = (profile, turn)
+    return result
+
+
+def collision(profile):
+    # 细绳、垂穗和一像素压线不挡路。半格踏步、檐瓦、梁柱和护栏参与碰撞。
+    return [
+        box[:6]
+        for box in profile
+        if min(box[i + 3] - box[i] for i in range(3)) >= 2 and box[6] not in ("fern", "sprig", "foam", "aqua")
+    ]
+
+
+def identifier(role):
+    return "dungeon_" + ("glyph_" + format(ord(role[-1]), "x") if role.startswith("glyph_") else role)
+
+
+def solid_state(role):
+    return "minecraft:" + NATURAL[role] if role in NATURAL else "yuanxian:" + identifier(role)
+
+
+def carved_state(index, turn):
+    return f"yuanxian:dungeon_carved_{index // 32}[facing={DIRECTIONS[turn]},shape={index % 32}]"
+
+
+def native_model(profile, materials, name):
+    value = model(profile, materials, name)
+    value["textures"] = {k: v.replace("/lord_manors/", "/dungeon/") for k, v in value["textures"].items()}
+    return value
+
+
+def surface(role, color, kind, settings):
+    if role.startswith("glyph_") or role == "seal":
+        im = Image.new("RGB", (64, 64), "#24262a" if role != "seal" else "#214645")
+        brush = ImageDraw.Draw(im)
+        if role == "seal":
+            for r, paint in ((29, "#b99053"), (23, "#c4a663"), (14, "#8be5d4")):
+                brush.regular_polygon((32, 32, r), 8, rotation=22.5, outline=paint, width=2)
+            brush.line([(25, 34), (32, 24), (39, 34), (32, 42), (25, 34)], "#ffe6a5", width=3)
+        else:
+            font = ImageFont.truetype(str(ROOT / settings["font"]), 58)
+            brush.text((32, 32), role[-1], font=font, anchor="mm", fill="#f3ce82")
+        return png(im)
+    name = kind.removeprefix("qianji_")
+    kind = {
+        "bark": "wood",
+        "wood_dark": "wood",
+        "wood_red": "wood",
+        "floor": "planks",
+        "roof": "tile",
+        "shingle": "tile",
+        "bronze": "metal",
+        "bronze_dark": "metal",
+        "ridge": "tile",
+        "books": "book",
+        "slats": "planks",
+    }.get(name, name)
+    if name in {"lattice", "frieze", "engrave", "leaves", "carpet", "cloth", "rock", "earth", "grass"}:
+        return patterned_surface(color, name, settings["texture_resolution"])
+    return texture(role, {role: ("#" + color, kind)}, settings, {})
+
+
+def patterned_surface(color, kind, size):
+    rgb = bytes.fromhex(color)
+    image = Image.new("RGB", (size, size))
+    for y in range(size):
+        for x in range(size):
+            noise = ((x * 73 + y * 37 + x * y * 7) % 23 - 11) / 110
+            shade = 1 + noise
+            if kind in ("frieze", "engrave"):
+                if y % 16 in (1, 14) or (x + y) % 16 == 0 or (x - y) % 16 == 0:
+                    shade *= 1.5 if kind == "frieze" else 0.55
+            elif kind == "lattice":
+                if x % 8 < 2 or y % 8 < 2 or ((x + y) % 16 == 0 or (x - y) % 16 == 0):
+                    image.putpixel((x, y), (74, 43, 33))
+                    continue
+                shade *= 1.14
+            elif kind in ("cloth", "carpet"):
+                shade *= 1.07 if (x + y) % 2 else 0.96
+            elif kind == "leaves":
+                shade += ((x // 3 * 17 + y // 3 * 31 + x // 2 * (y // 4)) % 11 - 5) * 0.046
+            else:
+                shade += ((x // 5 * 7 + y // 3 * 19 + x // 2 * (y // 6)) % 9 - 4) * 0.024
+            image.putpixel((x, y), tuple(min(255, round(v * shade)) for v in rgb))
+    return png(image)
+
+
+def export(out: Output, bank, roles, settings, write_language):
+    names = {}
+    materials = {}
+    palette = PALETTE[1:] + [("seal", "214645", "stone", 1)]
+    for role, color, kind, light in palette:
+        if role not in roles:
+            continue
+        ident = identifier(role)
+        sound = (
+            "wood"
+            if "wood" in kind or kind in ("bark", "slats", "books", "qianji_floor")
+            else ("grass" if kind in ("grass", "leaves") else "stone")
+        )
+        name = "题匾·" + role[-1] if role.startswith("glyph_") else settings["names"][role]
+        mat = dict(
+            id=ident,
+            name=name,
+            role=role,
+            collides=True,
+            opaque=True,
+            sound=sound,
+            light_level=min(settings["max_light"], round(light * settings["max_light"])),
+        )
+        materials[role] = mat
+        names["block.yuanxian." + ident] = name
+        ref = "yuanxian:block/" + ident
+        out.put(ASSETS / f"textures/block/dungeon/{ident}.png", surface(role, color, kind, settings))
+        out.json(ASSETS / f"blockstates/{ident}.json", {"variants": {"": {"model": ref}}})
+        out.json(
+            ASSETS / f"models/block/{ident}.json",
+            {"parent": "minecraft:block/cube_all", "textures": {"all": "yuanxian:block/dungeon/" + ident}},
+        )
+        out.json(ASSETS / f"models/item/{ident}.json", {"parent": ref})
+        out.json(
+            DATA / f"loot_table/blocks/{ident}.json",
+            {
+                "type": "minecraft:block",
+                "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "yuanxian:" + ident}]}],
+            },
+        )
+    banks = []
+    for offset in range(0, len(bank), 32):
+        pieces = bank[offset : offset + 32]
+        pieces += pieces[:1] * (32 - len(pieces))
+        group = dict(id=f"dungeon_carved_{offset // 32}", name="古迹建筑构件", profiles=pieces)
+        bank_resources(
+            out,
+            group,
+            materials,
+            "dungeon",
+            names,
+            model_factory=native_model,
+            asset_root=ASSETS,
+            data_root=DATA,
+        )
+        group["profiles"] = [
+            dict(
+                boxes=[p[:7] for p in parts],
+                collision=collision(parts),
+                occlusion=[],
+                translucent={},
+                light_level=max(materials[p[6]]["light_level"] for p in parts),
+            )
+            for parts in pieces
+        ]
+        banks.append(group)
+    out.json(
+        DATA / "dungeon/components/catalog.json",
+        dict(
+            schema=1,
+            materials=list(materials.values()),
+            banks=banks,
+            layout={},
+            strength=settings["strength"],
+            explosion_resistance=settings["resistance"],
+        ),
+    )
+    original = load_language(LANGUAGE.read_text())
+    wanted = {k: v for k, v in original.items() if not k.startswith("block.yuanxian.dungeon_")}
+    wanted.update(names)
+    if write_language:
+        LANGUAGE.write_text(language_text(original, wanted))
+    elif original != wanted:
+        raise ValueError("古迹构件名称有变化，请执行 python3 -m tools.dungeons.compile --language")

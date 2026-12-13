@@ -21,6 +21,7 @@ public final class QianjiContent {
     static {
         registerArchitecture(QianjiCatalog.get());
         registerArchitecture(QianjiCatalog.tianheng());
+        registerArchitecture(QianjiCatalog.dungeons());
     }
     private static void registerArchitecture(QianjiCatalog c){
         for(var m:c.materials){var b=BLOCKS.register(m.id(),()->new Block(material(m)));MATERIALS.put(m.id(),b);ITEMS.registerSimpleBlockItem(b);}

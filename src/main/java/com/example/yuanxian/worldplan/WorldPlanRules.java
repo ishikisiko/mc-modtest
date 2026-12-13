@@ -94,6 +94,7 @@ public final class WorldPlanRules {
     public final List<List<String>> progressionLevels;
     public final com.example.yuanxian.wilderness.habitat.HabitatRules habitats;
     public final com.example.yuanxian.wilderness.landmark.LandmarkRules landmarks;
+    public final com.example.yuanxian.wilderness.dungeon.DungeonRules dungeons;
     public final LotusMountain.Rules lotusMountain;
     public final FoldedRidge.Rules foldedRidge;
     public final FieldBiomeRules fieldBiomes;
@@ -224,6 +225,7 @@ public final class WorldPlanRules {
         habitats = new com.example.yuanxian.wilderness.habitat.HabitatRules(r.getAsJsonObject("habitats"));
         landmarks = r.has("wilderness_landmarks")
             ? new com.example.yuanxian.wilderness.landmark.LandmarkRules(r.getAsJsonObject("wilderness_landmarks")) : null;
+        dungeons = com.example.yuanxian.wilderness.dungeon.DungeonRules.read(r.getAsJsonObject("dungeons"));
         JsonObject lotus = r.getAsJsonObject("lotus_mountain");
         String lotusRegion = text(lotus, "region");
         profile(lotusRegion);

@@ -35,8 +35,10 @@ public final class QianjiCatalog {
     }
     private static final class Holder {static final QianjiCatalog INSTANCE=read("qianji");}
     private static final class TianhengHolder {static final QianjiCatalog INSTANCE=read("tianheng");}
+    private static final class DungeonHolder {static final QianjiCatalog INSTANCE=read("dungeon");}
     public static QianjiCatalog get(){return Holder.INSTANCE;}
     public static QianjiCatalog tianheng(){return TianhengHolder.INSTANCE;}
+    static QianjiCatalog dungeons(){return DungeonHolder.INSTANCE;}
     private static QianjiCatalog read(String place){
         try(var in=QianjiCatalog.class.getResourceAsStream("/data/yuanxian/"+place+"/components/catalog.json")){
             if(in==null)throw new IllegalStateException("缺少建筑构件目录 "+place);return new QianjiCatalog(JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject());

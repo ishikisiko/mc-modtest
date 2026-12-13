@@ -17,6 +17,11 @@ public final class WorldPlanExporter {
 
     public static void export(WorldPlan plan,Path directory,int resolution,int radius,
                               java.util.function.BiFunction<Integer,Integer,WorldPlan.Context> sample)throws IOException{
+        export(plan,directory,resolution,radius,sample,null);
+    }
+
+    public static void export(WorldPlan plan,Path directory,int resolution,int radius,
+                              java.util.function.BiFunction<Integer,Integer,WorldPlan.Context> sample,JsonObject dungeons)throws IOException{
         if(resolution<64||resolution>512||radius<1000||radius>100000)throw new IllegalArgumentException("Atlas bounds");
         Files.createDirectories(directory);int n=resolution;
         int[] heights=new int[n*n],regions=new int[n*n],qi=new int[n*n];
@@ -33,7 +38,9 @@ public final class WorldPlanExporter {
         String image="data:image/png;base64,"+Base64.getEncoder().encodeToString(png.toByteArray());String svg=svg(plan,image,radius);write(directory.resolve("atlas.svg"),svg);
         JsonObject data=new JsonObject();data.addProperty("resolution",n);data.addProperty("radius",radius);data.add("height",WorldPlanRules.JSON.toJsonTree(heights));
         data.add("region",WorldPlanRules.JSON.toJsonTree(regions));data.add("qi",WorldPlanRules.JSON.toJsonTree(qi));data.add("legend",WorldPlanRules.JSON.toJsonTree(legend));
-        String raw=WorldPlanRules.JSON.toJson(plan.manifest());write(directory.resolve("worldplan.json"),raw+"\n");
+        JsonObject manifest=plan.manifest();
+        if(dungeons!=null)manifest.add("dungeons",dungeons);
+        String raw=WorldPlanRules.JSON.toJson(manifest);write(directory.resolve("worldplan.json"),raw+"\n");
         write(directory.resolve("atlas.html"),html(plan,data,raw,svg));
     }
     private static void write(Path target,String data)throws IOException{
