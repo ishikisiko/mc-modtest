@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.1-fix1
+
+- 修复临岸古迹门前干地与水下地基相交时出现的断坡。东海塔院的回程可沿原路走回沙洲，古迹位置、箱位与战利品表保持不变。
+
 ## 0.203.1
 
 - 新建修仙大陆时，每州分散生成两座塔院、两座古陵和两座山寨。用 `/yuanxian dungeon` 按距离查看本州六处入口，甲、乙两处各自记录战果和领箱进度。

@@ -37,14 +37,34 @@ class DungeonLayoutTest {
         for (int bed : List.of(21,40,62)) {
             int last = bed;
             for (int weight = 0; weight <= 255; weight++) {
-                int value = DungeonPlacement.slope(bed,63,72,weight);
+                int value = DungeonPlacement.slope(bed,63,72,weight,true);
                 assertTrue(value >= last && value <= 72);
                 last = value;
             }
-            assertEquals(63,DungeonPlacement.slope(bed,63,72,128));
+            assertEquals(63,DungeonPlacement.slope(bed,63,72,128,true));
             assertEquals(72,last);
         }
-        assertEquals(78,DungeonPlacement.slope(78,63,89,0));
+        assertEquals(78,DungeonPlacement.slope(78,63,89,0,false));
+    }
+
+    @Test void aDrySandbarDoesNotMakeAStepAtTheSecondCoastalTower() throws Exception {
+        var rules = preset("cultivation_small").dungeons;
+        var tower = rules.forms().getFirst();
+        var volume = rules.volume(tower);
+        // Seed 42: the dry strip ends 21 blocks before the door. It previously rose to 67 then fell to 63.
+        int last = 63;
+        for (int distance = 32; distance > 0; distance--) {
+            var point = tower.entry().north(distance);
+            int offset = volume.offset(point.getX(),point.getZ());
+            int weight = volume.weight(offset);
+            if (weight == 255) break;
+            int natural = distance >= 21 ? 63 : 62;
+            int height = DungeonPlacement.slope(natural,63,72,weight,true);
+            assertTrue(Math.abs(height-last) <= 1,"distance=" + distance);
+            last = height;
+        }
+        assertEquals(72,last);
+        assertEquals(67,DungeonPlacement.slope(63,63,72,106,false));
     }
 
     @Test void allPresetsUseTwoCompleteGroupsPerProvince() throws Exception {

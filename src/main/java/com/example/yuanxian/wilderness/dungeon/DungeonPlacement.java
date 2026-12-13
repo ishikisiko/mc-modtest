@@ -26,6 +26,7 @@ public final class DungeonPlacement {
         var volume = layout.rules().volume(site.form());
         var states = volume.states(level.registryAccess(),site.rotation());
         int foundation = layout.rules().placement().foundation();
+        boolean coastal = site.approach() != DungeonLayout.Approach.LAND;
         var cursor = new BlockPos.MutableBlockPos();
         int base = site.origin().getY();
         for (int dz = 0; dz < 16; dz++) for (int dx = 0; dx < 16; dx++) {
@@ -40,7 +41,7 @@ public final class DungeonPlacement {
             int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG,dx,dz) + 1;
             boolean core = volume.weight(offset) == 255;
             int floor = core ? base+start : slope(natural,surface.liquidY(),base+volume.ground(offset),
-                    volume.weight(offset));
+                    volume.weight(offset),coastal);
             if (!core && end == 0 && floor == natural) continue;
             // Fill under the cut face, including the tapered lower rim of the authored mountain.
             int bottom = Math.max(chunk.getMinBuildHeight(),Math.min(natural,floor) - foundation);
@@ -92,12 +93,13 @@ public final class DungeonPlacement {
         chunk.setBlockEntity(chest);
     }
 
-    /** Submerged columns meet sea level halfway up the skirt, independent of the depth of the seabed. */
-    static int slope(int natural, int sea, int target, int weight) {
+    /** At a shoreline, dry and submerged columns share the same ramp above sea level. */
+    static int slope(int natural, int sea, int target, int weight, boolean coastal) {
         float t = weight / 255f;
-        if (natural < sea && target > sea) {
-            if (t < .5f) return natural + Math.round((sea-natural)*t*2);
-            return sea + Math.round((target-sea)*(t*2-1));
+        if (target > sea && natural < target && (coastal || natural < sea)) {
+            // Raising a dry sandbar from the outer edge leaves a cliff where it meets the seabed.
+            if (t < .5f) return natural + Math.round(Math.max(0,sea-natural)*t*2);
+            return Math.max(natural,sea + Math.round((target-sea)*(t*2-1)));
         }
         return natural + Math.round((target-natural)*t);
     }
