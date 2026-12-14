@@ -32,6 +32,21 @@ class QuestGameTest(unittest.TestCase):
         kinds = {fail['kind'] for fail in audit(model)['failures']}
         self.assertIn('布局还原结果与独立施工的方块网格不一致', kinds)
         self.assertIn('归程台磁石不可操作', kinds)
+
+    def test_tree_by_the_gate_has_support_after_the_forecourt_is_levelled(self):
+        source = read('bandit_stronghold')
+        x,z = 128,40
+        ground = next(area['y'] for area in source['terrain']['platforms']
+                      for u,v,w,d in [area['rect']] if u <= x < u+w and v <= z < v+d)
+        for model in layouts(self.maps['bandit_stronghold']):
+            column = ['minecraft:air'] * model['size'][1]
+            for runs in (model['runs'], model.get('changes', [])):
+                for u,y,v,h,m in runs:
+                    if (u,v) == (x,z):
+                        column[y:y+h] = [model['palette'][m]] * h
+            self.assertEqual('minecraft:coarse_dirt', column[ground-1])
+            self.assertEqual('minecraft:dark_oak_wood', column[ground])
+
     def test_solid_block_at_a_guard_spawn_is_detected(self):
         model=deepcopy(self.maps['bandit_stronghold']);x,y,z=model['encounters'][0]['actors'][0]['pos']
         model['runs'].append([x,y,z,2,model['palette'].index('minecraft:stone')])

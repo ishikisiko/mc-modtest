@@ -379,11 +379,13 @@ class CombatScene(Scene):
 
 
 class StrongholdScene(CombatScene):
+    COVER_HEIGHT = .7
+
     def cuts(self, x, z, h):
         for platform in self.spec['terrain']['platforms']:
             px, pz, w, d = platform['rect']
             if px <= x <= px + w and pz <= z <= pz + d:
-                h = platform['y'] - .7
+                h = platform['y'] - self.COVER_HEIGHT
         # 装饰与寨墙不承担整地；只对主路和建筑地基塑形。
         distance, feet, _ = self.walk_level(x, z)
         if distance < 4.6:
@@ -407,7 +409,13 @@ class StrongholdScene(CombatScene):
                     if px <= x + cell / 2 <= px + w and pz <= z + cell / 2 <= pz + d:
                         mat = p.get('cover', mat)
                 self.box(x, 0, z, cell, h, cell, t['rock'], 'geology')
-                self.box(x, h, z, cell, .7, cell, mat, 'ground')
+                self.box(x, h, z, cell, self.COVER_HEIGHT, cell, mat, 'ground')
+
+    def tree(self, x, y, z, h, pine=False):
+        # 寨门和侧院先削平台；仍按自然山坡高度落树会让树根悬在路面上方。
+        cell = self.spec['terrain']['surface_cell']
+        ground = self.surface[x - x % cell, z - z % cell] + self.COVER_HEIGHT
+        super().tree(x, ground, z, h, pine)
 
     def path_tile_allowed(self, x, z, feet):
         return not any(s['kind'] == 'combat_house' and abs(feet - s['pos'][1]) < .1
