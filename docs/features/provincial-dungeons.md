@@ -59,7 +59,7 @@
 
 - [建筑编译器](../../tools/dungeons/compile.py)把三个体素模型切成按列读取的方块与细部构件。编译时按碰撞网格检查入口、箱前落脚、战区站位和收旗范围。局部检查用 `python3 -m tools.dungeons.compile`，新增材质或构件组时用 `--language` 同步中文名称。
 - [古陵布局](../../tools/dungeons/tomb_layouts.py)读取[墓室位置、标高与路径](../../blueprints/wilderness/dungeons/tomb_layouts.json)，将整间房的雕件、箱位与朝向一起旋转，接入[各陵主厅](../../tools/dungeons/tomb_landmarks.py)。编译器从祭殿出发，遍历经两间守灯房到主墓的两种顺序。乙陵抽到重复守灯房时，优先保留另一间，再选择与原路线长度接近的组合。
-- 各陵共用接坡、列边界和材质表。基图包含显式空气，另三份按完整施工列保存压缩异或差量。加载时逐份还原并校验长度、SHA-256、方块数与调色板索引。运行时每区块只放置选中的一套方块。
+- 各陵共用接坡、列边界和材质表。开天井时，最高构件与原地表之间也写入空气，避免海岸原有的水源留在桥面上方。基图包含显式空气，另三份按完整施工列保存压缩异或差量。加载时逐份还原并校验长度、SHA-256、方块数与调色板索引。运行时每区块只放置选中的一套方块。
 - [战区配置](../../blueprints/wilderness/dungeons/encounters.json)维护间距、接坡、守卫名册、触发条件和首领动作。`shared_chests` 依次列出甲、乙的原版箱号及用途。未列出的箱位继续使用[个人奖励表](../../src/main/resources/data/yuanxian/exploration/personal_treasure.json)。
 - [原版箱配置](../../blueprints/wilderness/dungeons/loot.json)维护各州物资和各类箱位的抽取比例。[战利品编译器](../../tools/dungeons/loot.py)读取锭配方、灵膳、炼丹规则、灵石面额及州别倍率，生成 `yuanxian:chests/dungeons/<州>/<用途>`。这些箱子不参与寻卷保底。
 - [选址器](../../src/main/java/com/example/yuanxian/wilderness/dungeon/DungeonPlanner.java)读取最终的城市、聚落、宗门、道路和野外设施预留。按整片建筑、接坡和缓冲区检查州界；抽样不足时按网格补查全州。每次选点都考虑与已选地点的距离，再把同类建筑安排在六处落点的相对两侧。干地不足时先找朝陆地开门的岸坡，最后才考虑从水上抵达。区块施工、战区、宝箱与地图都读取这批落点。

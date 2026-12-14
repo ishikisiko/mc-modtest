@@ -109,6 +109,10 @@ def encode_site(layers, grids, margin, out):
                 filled = np.flatnonzero(occupied[:, z, x])
                 if filled.size:
                     start, end = int(filled[0]), int(filled[-1]) + 1
+                # 古陵开天井时会挖掉原来的山顶。井口到原地表仍属于模板，
+                # 否则临海落点会在最后一块桥板上方保留天然水源。
+                if scene.key == "tomb":
+                    end = max(end, int(scene.terrain[z, x]))
             header = (
                 terrain[z + margin, x + margin],
                 weight[z + margin, x + margin],

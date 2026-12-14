@@ -115,6 +115,31 @@ class DungeonLayoutTest {
         assertEquals(0, grid.state(column + 4 + 2 * (y - grid.start(column))));
     }
 
+    @Test void openShaftOwnsTheAirAboveItsBridgeAndDoesNotPourWaterOntoTheWalkway() throws Exception {
+        var rules = preset("cultivation_small").dungeons;
+        for (var form : rules.tombs()) {
+            var grid = rules.volume(form);
+            for (int z = 0; z < form.size().get(2); z++) for (int x = 0; x < form.size().get(0); x++) {
+                int column = grid.offset(x + form.origin().get(0),z + form.origin().get(1));
+                if (grid.weight(column) == 255) assertTrue(grid.end(column) >= grid.ground(column));
+            }
+            if (form.layout().equals("rift")) {
+                // 种子 0 的东海断谷原来在第 59、60 层残留海水。
+                int column = grid.offset(-3,23);
+                for (int y = 59; y <= 60; y++) {
+                    assertEquals(0, grid.state(column + 4 + 2 * (y - grid.start(column))));
+                }
+            }
+            if (form.layout().equals("well")) {
+                int column = grid.offset(11,23);
+                for (int y = 59; y <= 70; y++) {
+                    int state = grid.state(column + 4 + 2 * (y - grid.start(column)));
+                    assertEquals("yuanxian:dungeon_aqua", form.palette().get(state));
+                }
+            }
+        }
+    }
+
     @Test void lampDrawsNeverRepeatEitherRoomAcrossTheTwelveOrderedPairsOfTombs() throws Exception {
         var forms = preset("cultivation_small").dungeons.tombs();
         for (var a : forms) for (var b : forms) {

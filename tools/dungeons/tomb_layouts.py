@@ -11,7 +11,7 @@ import numpy as np
 from tools.lord_manors.geometry import canonical
 
 from . import components, navigation, tomb, tomb_landmarks
-from .geometry import MATERIAL, TIERS, World
+from .geometry import LAND, MATERIAL, TIERS, World
 
 
 def moved(pos, turn=0, start=(0, 0, 0), target=(0, 0, 0)):
@@ -267,10 +267,11 @@ def stair_treads(cells, theme):
 
 
 def seal_water(g):
-    """水面仍是原版水。竖直落水和通道切出的池沿用碧水灯和石材封边。"""
-    cells = g.cells[: g.entry[1] - 11]
-    cells[cells & 255 == MATERIAL["stream"]] = MATERIAL["aqua"]
-    liquid = np.isin(cells & 255, [MATERIAL[k] for k in components.WATER])
+    """井壁落水要封到源头，池沿封住下面和侧面；保留山体外的天然瀑布。"""
+    cells = g.cells
+    authored = (cells & LAND) == 0
+    cells[authored & ((cells & 255) == MATERIAL["stream"])] = MATERIAL["aqua"]
+    liquid = authored & np.isin(cells & 255, [MATERIAL[k] for k in components.WATER])
     exposed = np.roll(cells == 0, 1, axis=0)
     for axis in (1, 2):
         for shift in (-1, 1):
