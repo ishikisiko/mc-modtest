@@ -78,10 +78,15 @@ public final class DungeonPlanner {
                 var form = rules.forms().get(i % rules.forms().size());
                 var site = sites.get(i);
                 String id = region.id() + "_" + form.id() + "_" + group;
+                var objectives = DungeonLayout.objectives(form,world.seed(),id);
+                if (group == 2 && form.id().equals("tomb")) {
+                    var first = selected.get(selected.size() - rules.forms().size());
+                    form = rules.secondTomb();
+                    objectives = rules.pairedObjectives(first.objectives(), objectives);
+                }
                 var origin = new BlockPos(site.x(),site.floor()-form.entry().getY(),site.z());
                 selected.add(new DungeonLayout.Site(id,region.id(),group,form,origin,site.rotation(),
-                        form.radius()+limits.skirt(),origin.getY()-limits.foundation(),site.approach(),
-                        DungeonLayout.objectives(form,world.seed(),id)));
+                        form.radius()+limits.skirt(),origin.getY()-limits.foundation(),site.approach(),objectives));
             }
         }
         return new DungeonLayout(rules,selected);

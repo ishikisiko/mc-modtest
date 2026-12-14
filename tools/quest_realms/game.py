@@ -9,7 +9,11 @@ import json
 import math
 from pathlib import Path
 
-from .model import ROOT, SOURCE, build, read
+import numpy as np
+
+from tools.structure_variants import changes
+from .layouts import combinations
+from .model import build, read
 from .combat import SCENES
 
 
@@ -18,10 +22,14 @@ def encode(value):
 
 
 class Voxels:
-    def __init__(self,size):
+    def __init__(self,size,palette=None):
         self.w,self.h,self.d=size
-        self.palette=['minecraft:air'];self.ids={'minecraft:air':0}
+        self.palette = ['minecraft:air'] if palette is None else palette
+        self.ids = {name: index for index, name in enumerate(self.palette)}
         self.data=array('H',[0])*(self.w*self.h*self.d)
+
+    def grid(self):
+        return np.frombuffer(self.data, dtype=np.uint16).reshape(self.h, self.d, self.w)
 
     def material(self,state):
         if state not in self.ids:
@@ -59,9 +67,10 @@ class Voxels:
         return result
 
 
-def compile_map(ident,rules):
-    model=build(ident);spec=model['spec'];catalog=read('catalog');scene=SCENES[spec['construction']](spec,catalog)
-    vox=Voxels(spec['size']);order={key:i for i,key in enumerate(rules['geometry_layers'])}
+def compile_layout(spec, rules, palette):
+    ident=spec['id']
+    model=build(ident, spec);catalog=read('catalog');scene=SCENES[spec['construction']](spec,catalog)
+    vox=Voxels(spec['size'], palette);order={key:i for i,key in enumerate(rules['geometry_layers'])}
     for b in sorted(model['boxes'],key=lambda box:order.get(box[7],-1)):
         if b[7] in rules['ignored_layers'] or b[8]:continue
         if b[7] not in order:raise ValueError('未登记的正式构件层：'+b[7])
@@ -146,10 +155,31 @@ def compile_map(ident,rules):
     exit_structure=next(s for s in spec['structures'] if s['kind']=='combat_exit')
     exit_pos=[round(exit_structure['pos'][0]),round(exit_structure['pos'][1])+1,round(exit_structure['pos'][2])]
     vox.put(*exit_pos,'minecraft:lodestone')
-    result=dict(schema=1,id=ident,name=spec['name'],size=spec['size'],origin=rules['origin'],entry=anchors[spec['entry']],
-                exit=exit_pos,anchors=anchors,routes=model['routes'],encounters=encounters,palette=vox.palette,runs=vox.runs(),
-                lighting_probes=[list(p) for p in sorted(probes)],lighting_sources=len(lights),**rules['map_rules'][ident])
-    return result
+    return vox, dict(layout=spec['layout'], layout_name=spec['layout_name'], exit_name=spec['exit_name'],
+                     entry=anchors[spec['entry']], exit=exit_pos, anchors=anchors, routes=model['routes'],
+                     encounters=encounters, lighting_probes=[list(p) for p in sorted(probes)],
+                     lighting_sources=len(lights), grid_sha256=hashlib.sha256(vox.grid().astype('>u2')).hexdigest())
+
+
+def compile_map(ident, rules):
+    source = read(ident)
+    layouts = combinations(source, read('layouts')[ident])
+    palette = ['minecraft:air']
+    base, main = compile_layout(next(layouts), rules, palette)
+    variants = []
+    for spec in layouts:
+        vox, layout = compile_layout(spec, rules, palette)
+        layout['changes'] = changes(base.grid(), vox.grid())
+        variants.append(layout)
+    return dict(schema=2, id=ident, name=source['name'], size=source['size'], origin=rules['origin'],
+                palette=palette, runs=base.runs(), variants=variants, **main, **rules['map_rules'][ident])
+
+
+def layouts(model):
+    """核验和原生采集按签发的布局读取同一组锚点、点位和通路。"""
+    yield model
+    for variant in model['variants']:
+        yield dict(model, **variant)
 
 
 def export(out):
@@ -158,7 +188,8 @@ def export(out):
     for ident in rules['maps']:
         model=compile_map(ident,rules);payload=gzip.compress(encode(model),mtime=0)
         (folder/(ident+'.json.gz')).write_bytes(payload)
-        manifest[ident]=dict(name=model['name'],sha256=hashlib.sha256(payload).hexdigest(),runs=len(model['runs']),blocks=sum(r[3] for r in model['runs']),light_probes=len(model['lighting_probes']))
+        manifest[ident]=dict(name=model['name'],sha256=hashlib.sha256(payload).hexdigest(),runs=len(model['runs']),blocks=sum(r[3] for r in model['runs']),light_probes=len(model['lighting_probes']),
+                             layouts=[item['layout'] for item in layouts(model)])
         print(ident,manifest[ident],flush=True)
     (folder/'rules.json').write_bytes(encode(dict(rules,manifest=manifest)))
     for relative,value in {

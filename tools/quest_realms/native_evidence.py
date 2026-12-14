@@ -15,6 +15,7 @@ from tools.alchemy_quality_evidence import read_data
 from tools.yunshan.game_evidence import aim
 from tools.combat_capture import procs
 from tools.combat_capture.scene import parse_combat_mode
+from tools.quest_realms.game import layouts
 
 CASES=['board_accept','issuing_region_frozen','party_admission','native_lighting','finite_spawns',
        'mapped_combat','mapped_stairs','pause_resume','normal_restart','exit_reward_once','beast_solo','foreign_refusal','rescue','reclaim',
@@ -89,8 +90,10 @@ class Evidence:
         reply=self.server.cmd(command);self.report['commands'].append(dict(command=command,reply=reply));self.save();return reply
     def state(self,client):return one(self.rc('yuanxian quest status '+client.name),'QUEST_STATUS ')
     def map(self,client):
-        name=self.state(client)['instance']['map']
-        return json.loads(gzip.decompress((ROOT/f'build/resources/main/data/yuanxian/expedition/{name}.json.gz').read_bytes()))
+        instance=self.state(client)['instance']
+        name=instance['map']
+        model=json.loads(gzip.decompress((ROOT/f'build/resources/main/data/yuanxian/expedition/{name}.json.gz').read_bytes()))
+        return next(layout for layout in layouts(model) if layout['layout']==instance['layout'])
     def fixture(self,client,position,target):
         client.close_screen();yaw,pitch=aim(position,target);dim=self.state(client)['dimension']
         self.rc(f'execute in {dim} run tp {client.name} '+' '.join(f'{x:.6f}' for x in [*position,yaw,pitch]));time.sleep(.7)
@@ -146,9 +149,10 @@ class Evidence:
         self.check('mapped_clear_'+group,not remaining(),self.state(client))
     def stairs(self,client):
         model=self.map(client);edge=next(e for e in model['routes'] if e['a']=='cart_yard' and e['b']=='inner_gate')
-        self.check('straight_stair_fixture',all(p[0]==edge['points'][0][0] for p in edge['points']),edge)
-        start=[edge['points'][0][i]+model['origin'][i]+(.5 if i!=1 else 0) for i in range(3)]
-        end=[edge['points'][-1][i]+model['origin'][i]+(.5 if i!=1 else 0) for i in range(3)]
+        low,high=next((a,b) for a,b in zip(edge['points'],edge['points'][1:]) if b[1]>a[1])
+        self.check('straight_stair_fixture',low[0]==high[0],edge)
+        start=[low[i]+model['origin'][i]+(.5 if i!=1 else 0) for i in range(3)]
+        end=[high[i]+model['origin'][i]+(.5 if i!=1 else 0) for i in range(3)]
         self.fixture(client,start,end);client.guard();client.game.xdo('keydown','w');self.action('mapped_walk_start',player=client.name,start=start,target=end,jump=False)
         samples=[];deadline=time.monotonic()+15
         try:

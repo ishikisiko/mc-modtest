@@ -667,8 +667,11 @@ FORMS={
 }
 
 
-def build(ident):
-    catalog=read('catalog');spec=read(ident);checks=validate(spec,catalog)
+def build(ident, spec=None):
+    catalog=read('catalog')
+    if spec is None:
+        spec=read(ident)
+    checks=validate(spec,catalog)
     scene_type=Scene
     if 'construction' in spec:
         from .combat import SCENES

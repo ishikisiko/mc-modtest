@@ -1,8 +1,10 @@
 package com.example.yuanxian.wilderness.dungeon;
 
+import com.example.yuanxian.resources.BlockRun;
 import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
@@ -10,6 +12,8 @@ import net.minecraft.core.BlockPos;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -90,7 +94,7 @@ public final class DungeonRules {
     }
     public record Chest(String name, String tier, BlockPos pos, int face) {}
     public record FlagCell(BlockPos pos, int raised, int lowered) {}
-    public record Form(String id, String title, String boss, int routeCount, List<String> objectives, List<String> secret,
+    public record Form(String id, String layout, String title, String boss, int routeCount, List<String> objectives, List<String> secret,
                        List<Integer> red, List<Integer> study, List<Map<Integer,String>> sharedChests,
                        List<String> supplies, List<String> drops,
                        Guard lampGuard, Map<String,List<BlockPos>> signals, Map<String,List<FlagCell>> standards,
@@ -163,7 +167,23 @@ public final class DungeonRules {
                 throw new IllegalArgumentException("古迹战果条件缺失 " + id);
         }
     }
-    private record Catalog(int schema, Placement placement, Combat combat, List<Form> forms, String componentsSha256) {}
+    private record PairedTomb(String layout, List<String> objectives, Map<String,List<String>> pairs,
+                              Map<String,Room> rooms, Map<String,List<BlockPos>> signals, Map<Integer,Chest> chests,
+                              JsonArray changes, String columnsSha256, int blockCount) {
+        Form apply(Form base) {
+            var movedRooms = base.rooms().stream().map(room -> rooms.getOrDefault(room.id(), room)).toList();
+            var movedChests = new ArrayList<>(base.chests());
+            chests.forEach((number, chest) -> movedChests.set(number - 1, chest));
+            var movedSignals = new HashMap<>(base.signals());
+            movedSignals.putAll(signals);
+            return new Form(base.id(), layout, base.title(), base.boss(), base.routeCount(), objectives, base.secret(),
+                    base.red(), base.study(), base.sharedChests(), base.supplies(), base.drops(), base.lampGuard(),
+                    movedSignals, base.standards(), movedRooms, base.entry(), movedChests, base.size(), base.origin(),
+                    base.palette(), columnsSha256, blockCount);
+        }
+    }
+    private record Catalog(int schema, Placement placement, Combat combat, List<Form> forms,
+                           PairedTomb pairedTomb, String componentsSha256) {}
     private static final class Holder { private static final DungeonRules BUNDLED = new DungeonRules(); }
 
     private final String hash;
@@ -171,6 +191,9 @@ public final class DungeonRules {
     private final Combat combat;
     private final List<Form> forms;
     private final Map<String, DungeonVolume> volumes;
+    private final Form secondTomb;
+    private final DungeonVolume secondVolume;
+    private final Map<String, List<String>> lampPairs;
 
     public static DungeonRules read(JsonObject reference) {
         DungeonRules rules = Holder.BUNDLED;
@@ -194,7 +217,7 @@ public final class DungeonRules {
         placement = catalog.placement();
         combat = catalog.combat();
         forms = List.copyOf(catalog.forms());
-        if (catalog.schema() != 1 || !catalog.componentsSha256().equals(WorldPlanRules.sha256(text("components/catalog.json", 8 << 20)))
+        if (catalog.schema() != 2 || !catalog.componentsSha256().equals(WorldPlanRules.sha256(text("components/catalog.json", 8 << 20)))
                 || !forms.stream().map(Form::id).toList().equals(List.of("pagoda","tomb","fort"))
                 || placement.setsPerRegion() != 2 || placement.preferredDistance() < placement.minimumDistance()
                 || placement.skirt() < 1 || placement.skirt() > 64 || placement.grid() < 16
@@ -205,6 +228,15 @@ public final class DungeonRules {
             throw new IllegalArgumentException("古迹生成或战斗配置无效");
         forms.forEach(form -> form.check(combat,placement.setsPerRegion()));
         volumes = forms.stream().collect(Collectors.toUnmodifiableMap(Form::id, f -> DungeonVolume.read(f,placement.skirt())));
+        var base = forms.stream().filter(form -> form.id().equals("tomb")).findFirst().orElseThrow();
+        var variant = catalog.pairedTomb();
+        secondTomb = variant.apply(base);
+        secondTomb.check(combat,placement.setsPerRegion());
+        var size = base.size();
+        var changes = BlockRun.read(variant.changes(), size.get(0), size.get(1), size.get(2), base.palette().size(), true);
+        secondVolume = volumes.get(base.id()).overlay(secondTomb, placement.skirt(), changes);
+        lampPairs = variant.pairs().entrySet().stream().collect(Collectors.toUnmodifiableMap(
+                Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
     }
 
     private static String text(String name, int limit) {
@@ -221,5 +253,11 @@ public final class DungeonRules {
     public List<Form> forms() { return forms; }
     public Placement placement() { return placement; }
     public Combat combat() { return combat; }
-    DungeonVolume volume(Form form) { return volumes.get(form.id()); }
+    Form secondTomb() { return secondTomb; }
+    List<String> pairedObjectives(List<String> first, List<String> drawn) {
+        var result = lampPairs.get(String.join("/", first) + "/" + String.join("/", drawn));
+        if (result == null) throw new IllegalStateException("古陵守灯配对缺失");
+        return result;
+    }
+    DungeonVolume volume(Form form) { return form == secondTomb ? secondVolume : volumes.get(form.id()); }
 }

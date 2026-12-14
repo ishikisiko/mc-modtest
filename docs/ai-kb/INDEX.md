@@ -180,7 +180,7 @@ above and link the relevant contract. Update only affected documentation.
 
 东荒生态群落：[巢穴、巡猎与巡逻、群体冲突和按月恢复](../features/east-wilderness.md)。
 
-八州古迹：[每州两套塔院、古陵和山寨的选址、分房战斗、同行、原版箱战利品与个人奖励](../features/provincial-dungeons.md)。
+八州古迹：[每州两套塔院、古陵和山寨的选址、古陵换室与守灯配对、分房战斗、同行、原版箱战利品与个人奖励](../features/provincial-dungeons.md)。江湖榜战斗秘境的分轮布局与恢复见[每轮布局](../features/combat-quest-runtime.md#每轮布局)。
 
 野外行旅与观光：[十八种小结构、B 档加额外野外落点、使用方式、个人奖励箱和功法残卷](../features/wilderness-landmarks.md)。
 

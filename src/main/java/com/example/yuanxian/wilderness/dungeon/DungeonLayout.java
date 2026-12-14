@@ -102,6 +102,7 @@ public final class DungeonLayout {
             row.addProperty("region",site.region());
             row.addProperty("region_name",world.rules().profile(site.region()).name());
             row.addProperty("structure",site.form().id());
+            row.addProperty("layout",site.form().layout());
             row.addProperty("group",site.group());
             row.addProperty("name",site.title());
             row.addProperty("shared_chests",site.sharedChests().size());

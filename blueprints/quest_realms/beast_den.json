@@ -26,7 +26,7 @@
     {"id":"boss_west","name":"巢厅西侧通路","pos":[82,14,175],"role":"route","text":"侧路绕过天然岩柱，回到前坡或首领后方。"},
     {"id":"boss_east","name":"巢厅东侧通路","pos":[127,14,176],"role":"route","text":"侧向路径接近后部归程台。"},
     {"id":"nest","name":"后部巢床","pos":[104,14,190],"role":"optional","text":"大型巢床、散落兽骨与抓痕集中在远离主路的位置。"},
-    {"id":"exit","name":"巢厅归程台","pos":[130,14,190],"role":"route","text":"胜利后从巢厅直接离开，当前仅展示位置。"},
+    {"id":"exit","name":"巢厅归程台","pos":[130,14,190],"role":"route","text":"击败首领后，在巢床东侧的归程台验核。"},
     {"id":"link_w","name":"西洞回环","pos":[74,15,138],"role":"route","text":"连接岩柱厅与深层汇合处。"},
     {"id":"link_e","name":"东洞回环","pos":[143,15,138],"role":"route","text":"连接侧厅与采光泉台。"}
   ],
@@ -73,7 +73,7 @@
     {"name":"完整洞窟构造","done":[],"text":"全景以移除顶盖的建筑剖视展示洞室；玩家视角恢复完整岩顶。"},
     {"name":"入口兽群清除","done":["wolves_clear"],"text":"洞口岩块分隔追击路线，左右支路都能绕行。"},
     {"name":"岩柱守兽清除","done":["wolves_clear","guardian_clear"],"text":"宽阔岩柱厅有多条侧向通路，洞道回环到深层汇合处。"},
-    {"name":"首领目标完成","done":["wolves_clear","guardian_clear","boss_clear"],"text":"首领巢厅就近布置出口，当前尚未接入游戏战斗与结算。"}
+    {"name":"首领目标完成","done":["wolves_clear","guardian_clear","boss_clear"],"text":"按进度条提示找到归程台，右击磁石验核。"}
   ],
   "terrain":{
     "seed":6111302,"base":30,"rock":"rock_dark","cover":"grass","trees":38,"tree_species":"oak",
@@ -107,11 +107,11 @@
     {"kind":"den_rock","name":"首领厅东侧掩体","pos":[131,14,166],"size":[6,4,7]},
     {"kind":"den_nest","name":"大型首领巢床","pos":[105,14,197],"size":[14,2,8]},
     {"kind":"den_bones","name":"巢厅大型兽骨","pos":[87,14,195],"size":[10,5,6]},
-    {"kind":"combat_exit","name":"巢厅归程台","pos":[136,14,192],"size":[5,4,5]}
+    {"kind":"combat_exit","name":"巢厅归程台","pos":[133,14,186],"size":[5,4,5]}
   ],
   "encounters":[
     {"id":"wolves_clear","name":"入口妖狼群","actors":[{"kind":"wolf","pos":[98,18,74]},{"kind":"wolf","pos":[112,18,69]},{"kind":"wolf","pos":[98,18,63]}]},
-    {"id":"guardian_clear","name":"岩柱厅守兽","actors":[{"kind":"badger","pos":[64,16,122]},{"kind":"badger","pos":[47,16,119]}]},
+    {"id":"guardian_clear","name":"西岩柱厅守兽","actors":[{"kind":"badger","pos":[64,16,122]},{"kind":"badger","pos":[47,16,119]}]},
     {"id":"side_optional","name":"赤甲蜥支路","actors":[{"kind":"lizard","pos":[155,16,120]},{"kind":"lizard","pos":[147,16,111]}]},
     {"id":"boss_clear","name":"深处首领","actors":[{"kind":"wolf_boss","pos":[105,14,180]}]}
   ],

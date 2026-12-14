@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.2
+
+- 同州第二座沉渊古陵交换了剑冢和蓄火炉室的位置，守卫、印石和宝箱跟着房间移动。两座各有一东一西两名掌灯校尉，四人分守不同房间，也不会占用相同的墓室位置。
+- 山寨清剿和兽巢讨伐各有四种布局。粮车场、岩柱厅、支路和归程台随本轮委托确定。队员共用同一张图，暂离或正常重启后仍可继续。自己再接同一委托时会避开上次的布局。
+- 兽巢东侧的归程台已移出岩壁。完成必经战斗后，进度条会提示本轮归程台的位置。
+
 ## 0.203.1-fix1
 
 - 修复临岸古迹门前干地与水下地基相交时出现的断坡。东海塔院的回程可沿原路走回沙洲，古迹位置、箱位与战利品表保持不变。

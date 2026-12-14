@@ -128,7 +128,7 @@ public final class QuestRuntime {
         Path folder=DimensionType.getStorageFolder(dimension,server.getWorldPath(LevelResource.ROOT));
         try{
             if(fresh&&Files.exists(folder))throw new IllegalStateException("远征目录已存在，未覆盖");
-            if(!fresh&&(!Files.isRegularFile(folder.resolve(MARKER))||!Files.readString(folder.resolve(MARKER)).equals(run.id+"\n"+run.hash)))throw new IllegalStateException("远征目录标记无效");
+            if(!fresh&&(!Files.isRegularFile(folder.resolve(MARKER))||!Files.readString(folder.resolve(MARKER)).equals(run.marker())))throw new IllegalStateException("远征目录标记无效");
             var template=server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(ResourceLocation.parse("yuanxian:expedition_template"));
             if(template==null||!(template.generator() instanceof FlatLevelSource flat))throw new IllegalStateException("远征模板缺失");
             var worldData=new DerivedLevelData(server.getWorldData(),server.getWorldData().overworldData()){
@@ -137,10 +137,10 @@ public final class QuestRuntime {
             };
             var level=new ServerLevel(server,Util.backgroundExecutor(),((RealmServerAccess)server).yuanxian$storage(),worldData,dimension,
                     new LevelStem(template.type(),freshGenerator(flat)),NO_PROGRESS,false,server.overworld().getSeed(),List.of(),false,null);
-            var map=QuestMap.get(run.map);level.getWorldBorder().setCenter(map.origin()[0]+map.size()[0]/2.0,map.origin()[2]+map.size()[2]/2.0);
+            var map=QuestMap.get(run);level.getWorldBorder().setCenter(map.origin()[0]+map.size()[0]/2.0,map.origin()[2]+map.size()[2]/2.0);
             level.getWorldBorder().setSize(Math.max(map.size()[0],map.size()[2])+2);level.setSpawnSettings(false,false);
             server.forgeGetWorldMap().put(dimension,level);server.markWorldsDirty();NeoForge.EVENT_BUS.post(new LevelEvent.Load(level));
-            Files.createDirectories(folder);if(fresh)Files.writeString(folder.resolve(MARKER),run.id+"\n"+run.hash,StandardOpenOption.CREATE_NEW);
+            Files.createDirectories(folder);if(fresh)Files.writeString(folder.resolve(MARKER),run.marker(),StandardOpenOption.CREATE_NEW);
             return level;
         }catch(Exception failure){throw new IllegalStateException("无法准备远征世界",failure);}
     }
@@ -183,9 +183,9 @@ public final class QuestRuntime {
         var old=member(p);if(old!=null&&(old.pendingReward||old.claiming)){claim(p);return;}
         if(current(p)!=null&&old.result.equals("ACTIVE")){status(p);return;}
         var sim=WorldSimRuntime.sim().orElseThrow();var source=sim.lifeSite(site).orElseThrow();
-        var def=QuestMap.get(mapId);var region=WildernessRules.bundled().region(source.regionId()).orElseThrow(()->new IllegalArgumentException("unavailable"));
-        var range=def.realmPool().equals("rogue")?region.rogue():region.beast();
-        var run=state(p.getServer()).issue(p.getUUID(),mapId,site,source.name(),source.regionId(),p.getServer().overworld().getRandom().nextLong(),range,region.encounterMax(),def,rules().hash(mapId));
+        var run = state(p.getServer()).issue(p.getUUID(), mapId, site, source.name(), source.regionId(),
+                p.getServer().overworld().getRandom().nextLong());
+        var def = QuestMap.get(run);
         member(p).outside=location(p);save(p.getServer());p.closeContainer();
         say(p,"已接取"+def.name()+"，签发地："+source.name()+"。"+rangeLabel(run.region,def.realmPool())+"。可以单人进入，或先邀请附近队友。");status(p);
     }
@@ -203,7 +203,7 @@ public final class QuestRuntime {
         }
         if(r.state.equals("BUILDING")||r.state.equals("LIGHTING")){WAITING.add(p.getUUID());say(p,"关卡仍在准备，请稍候。");return false;}
         var level=p.getServer().getLevel(key(r.id));if(level==null||!allowed(p,level)){say(p,"本轮远征尚未就绪或已失效，可放弃后重新接取。");return false;}
-        var map=QuestMap.get(r.map);m.outside=location(p);QuestState.Place at=m.inside;
+        var map=QuestMap.get(r);m.outside=location(p);QuestState.Place at=m.inside;
         if(at==null||!entrySpace(level,at.x,at.y,at.z))at=entry(level,map);
         if(at==null){say(p,"入口没有安全站位，未传送。");return false;}
         save(p.getServer());boolean moved=p.teleportTo(level,at.x,at.y,at.z,Set.of(),at.yaw,at.pitch);
@@ -247,7 +247,8 @@ public final class QuestRuntime {
         var r=current(p);var m=member(p);
         if(m!=null&&m.pendingReward){say(p,"远征已完成，报酬尚未领取。请到任一登记的千机阁江湖榜办理远征。");button(p,"领取报酬","/expedition claim");return;}
         if(r==null){say(p,"尚未接取远征。可到千机阁江湖榜第二页选择山寨清剿或兽巢讨伐。");return;}
-        say(p,QuestMap.get(r.map).name()+"，签发地："+r.sourceName+"。"+rangeLabel(r.region,QuestMap.get(r.map).realmPool())+"。队伍 "+r.party.size()+" 人，剩余救援 "+Math.max(0,rules().integer("rescue_count")-m.rescues)+" 次。"+stateLabel(r.state));
+        var map = QuestMap.get(r);
+        say(p,map.name()+"（"+map.layoutName()+"），签发地："+r.sourceName+"。"+rangeLabel(r.region,map.realmPool())+"。队伍 "+r.party.size()+" 人，剩余救援 "+Math.max(0,rules().integer("rescue_count")-m.rescues)+" 次。"+stateLabel(r.state));
         if(!realm(p.serverLevel()))button(p,r.state.equals("FORMING")?"开始远征":"继续远征","/expedition enter");
         else {button(p,"暂离并保留","/expedition leave");if(r.state.equals("GOAL"))button(p,"出口验核","/expedition finish");}
         button(p,"放弃本轮","/expedition abandon");
@@ -270,7 +271,7 @@ public final class QuestRuntime {
         var chunks=new HashSet<ChunkPos>();for(int x=0;x<map.size()[0];x+=16)for(int z=0;z<map.size()[2];z+=16)chunks.add(new ChunkPos(map.origin()[0]+x>>4,map.origin()[2]+z>>4));return chunks;
     }
     private static void build(ServerLevel level,QuestState.Instance r){
-        var map=QuestMap.get(r.map);tickets(level,r,allChunks(map));
+        var map=QuestMap.get(r);tickets(level,r,allChunks(map));
         var palette=PALETTES.computeIfAbsent(r.id,id->map.palette().stream().map(s->{try{return BlockStateParser.parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK),s,false).blockState();}catch(Exception error){throw new IllegalArgumentException("远征方块状态无效："+s,error);}}).toList());
         int remaining=rules().integer("blocks_per_tick");
         while(remaining>0&&r.buildRun<map.runs().size()){
@@ -284,7 +285,7 @@ public final class QuestRuntime {
     }
     private static void lighting(ServerLevel level,QuestState.Instance r){
         long age=level.getServer().getTickCount()-r.lightingAt;if(age<rules().light("settle_ticks"))return;
-        var map=QuestMap.get(r.map);int min=15;
+        var map=QuestMap.get(r);int min=15;
         for(var probe:map.lightProbes())min=Math.min(min,level.getBrightness(LightLayer.BLOCK,pos(map,probe)));
         r.lightMinimum=min;
         if(min<rules().light("minimum_light")){
@@ -314,7 +315,7 @@ public final class QuestRuntime {
     }
     private static boolean spawn(ServerLevel level,QuestState.Instance r,QuestState.Slot slot,QuestMap.Actor actor){
         if(level.getDifficulty()==Difficulty.PEACEFUL)return false;
-        var map=QuestMap.get(r.map);var at=pos(map,actor.pos());
+        var map=QuestMap.get(r);var at=pos(map,actor.pos());
         var type=BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(actor.entity()));var entity=type.create(level);
         if(!(entity instanceof Mob mob))throw new IllegalStateException("远征守敌类型无效："+actor.entity());
         mob.setUUID(slot.id);mob.moveTo(at.getX()+.5,at.getY(),at.getZ()+.5,180,0);
@@ -337,7 +338,7 @@ public final class QuestRuntime {
         return true;
     }
     private static void encounters(ServerLevel level,QuestState.Instance r,List<ServerPlayer> players){
-        var map=QuestMap.get(r.map);var receipts=BattleReceipts.get(level);boolean changed=false;
+        var map=QuestMap.get(r);var receipts=BattleReceipts.get(level);boolean changed=false;
         for(var slot:r.slots)if(slot.spawned&&!slot.dead){
             String receipt=receipts.status(slot.id);
             if(receipt.equals("dead")){state(level.getServer()).killed(r.id,slot.id);receipts.forget(slot.id);changed=true;}
@@ -374,13 +375,13 @@ public final class QuestRuntime {
                 if(spawn(level,r,slot,group.actors().get(slot.index))){alive++;changed=true;}
             }
         }
-        if(state(level.getServer()).goal(r,map)&&!r.state.equals("GOAL")){r.state="GOAL";notify(level.getServer(),r,"必经守敌已清除。请前往出口磁石验核，领取本轮报酬。");changed=true;}
+        if(state(level.getServer()).goal(r,map)&&!r.state.equals("GOAL")){r.state="GOAL";notify(level.getServer(),r,"必经守敌已清除。请到"+map.exitName()+"点击磁石验核。");changed=true;}
         if(changed)save(level.getServer());
         var bar=BARS.computeIfAbsent(r.id,id->new ServerBossEvent(Component.literal(map.name()),BossEvent.BossBarColor.GREEN,BossEvent.BossBarOverlay.PROGRESS));
         bar.removeAllPlayers();players.forEach(bar::addPlayer);
         long total=r.slots.stream().filter(s->map.groups().stream().anyMatch(g->g.id().equals(s.group)&&g.required())).count();
         long dead=r.slots.stream().filter(s->s.dead&&map.groups().stream().anyMatch(g->g.id().equals(s.group)&&g.required())).count();
-        String next=map.groups().stream().filter(QuestMap.Group::required).filter(g->!groupDone(r,g.id())).min(Comparator.comparingInt(QuestMap.Group::stage)).map(QuestMap.Group::name).orElse("前往出口验核");
+        String next=map.groups().stream().filter(QuestMap.Group::required).filter(g->!groupDone(r,g.id())).min(Comparator.comparingInt(QuestMap.Group::stage)).map(QuestMap.Group::name).orElse("前往"+map.exitName()+"验核");
         if(level.getDifficulty()==Difficulty.PEACEFUL&&!r.state.equals("GOAL"))next="和平难度已暂停守敌生成";
         bar.setName(Component.literal(map.name()+"："+dead+"/"+total+"；"+next));bar.setProgress(total==0?0:(float)dead/total);
     }
@@ -389,7 +390,7 @@ public final class QuestRuntime {
         for(var entry:new HashMap<>(RESCUE).entrySet()){
             var p=server.getPlayerList().getPlayer(entry.getKey());RESCUE.remove(entry.getKey());if(p==null)continue;
             if(entry.getValue()<0){leaveNow(p,"FAILED");continue;}
-            var r=current(p);var level=r==null?null:server.getLevel(key(r.id));var at=level==null?null:entry(level,QuestMap.get(r.map));
+            var r=current(p);var level=r==null?null:server.getLevel(key(r.id));var at=level==null?null:entry(level,QuestMap.get(r));
             if(at==null){leaveNow(p,"FAILED");continue;}
             p.teleportTo(level,at.x,at.y,at.z,Set.of(),at.yaw,at.pitch);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;p.setHealth(Math.max(1,(float)(p.getMaxHealth()*rules().number("rescue_health_fraction"))));p.invulnerableTime=rules().integer("rescue_protection_ticks");
             say(p,"已送回入口，剩余救援 "+Math.max(0,rules().integer("rescue_count")-member(p).rescues)+"次。");
@@ -412,9 +413,9 @@ public final class QuestRuntime {
                 }
                 if(!players.isEmpty()){
                     r.expiresAt=0;
-                    if(!Set.of("RUNNING","GOAL").contains(r.state))r.state=state(server).goal(r,QuestMap.get(r.map))?"GOAL":"RUNNING";
+                    if(!Set.of("RUNNING","GOAL").contains(r.state))r.state=state(server).goal(r,QuestMap.get(r))?"GOAL":"RUNNING";
                     encounters(level,r,players);
-                    for(var p:players){remember(p);if(p.getY()<QuestMap.get(r.map).origin()[1]-4){RESCUE.put(p.getUUID(),-1);}}
+                    for(var p:players){remember(p);if(p.getY()<QuestMap.get(r).origin()[1]-4){RESCUE.put(p.getUUID(),-1);}}
                 }else if(!Set.of("BUILDING","LIGHTING").contains(r.state)){
                     if(r.state.equals("RUNNING"))r.state="SUSPENDED";
                     if(r.expiresAt==0)r.expiresAt=System.currentTimeMillis()+rules().integer("retention_millis");
@@ -440,8 +441,8 @@ public final class QuestRuntime {
         var bar=r==null?null:BARS.get(r.id);if(bar!=null)bar.removePlayer(p);
     }
     private static void finish(ServerPlayer p){
-        var r=current(p);var m=member(p);if(r==null||m==null||!realm(p.serverLevel())||!m.result.equals("ACTIVE")||!state(p.getServer()).goal(r,QuestMap.get(r.map))){say(p,"本轮必经守敌尚未全部清除。");return;}
-        var map=QuestMap.get(r.map);if(p.distanceToSqr(Vec3.atCenterOf(pos(map,map.exit())))>Math.pow(rules().integer("exit_range"),2)){say(p,"请到出口磁石附近验核。");return;}
+        var r=current(p);var m=member(p);if(r==null||m==null||!realm(p.serverLevel())||!m.result.equals("ACTIVE")||!state(p.getServer()).goal(r,QuestMap.get(r))){say(p,"本轮必经守敌尚未全部清除。");return;}
+        var map=QuestMap.get(r);if(p.distanceToSqr(Vec3.atCenterOf(pos(map,map.exit())))>Math.pow(rules().integer("exit_range"),2)){say(p,"请到出口磁石附近验核。");return;}
         if(!m.participated){say(p,"尚无本轮参战记录，无法登记报酬。");return;}
         m.ascendantManual = state(p.getServer()).earnsAscendantManual(r, map);
         m.stones=map.stones();m.reputation=map.reputation();m.pendingReward=true;save(p.getServer());leaveNow(p,"SUCCESS");
@@ -509,14 +510,16 @@ public final class QuestRuntime {
     private static void invite(ServerPlayer p,ServerPlayer other){
         var r=current(p);if(r==null||!r.state.equals("FORMING")||!r.leader.equals(p.getUUID())||r.party.size()>=rules().integer("max_party")){say(p,"只有尚未开始且未满员的队伍可以由接单者邀请。");return;}
         if(other==p||other.level()!=p.level()||p.distanceToSqr(other)>Math.pow(rules().integer("invite_range"),2)){say(p,"请邀请附近的玩家。");return;}
-        INVITES.put(other.getUUID(),new Invitation(r.id,System.currentTimeMillis()+rules().integer("invite_seconds")*1000L));say(other,p.getGameProfile().getName()+"邀请你参加"+QuestMap.get(r.map).name()+"。"+rangeLabel(r.region,QuestMap.get(r.map).realmPool())+"。");button(other,"加入远征","/expedition accept");say(p,"邀请已发出。");
+        INVITES.put(other.getUUID(),new Invitation(r.id,System.currentTimeMillis()+rules().integer("invite_seconds")*1000L));say(other,p.getGameProfile().getName()+"邀请你参加"+QuestMap.get(r).name()+"。"+rangeLabel(r.region,QuestMap.get(r).realmPool())+"。");button(other,"加入远征","/expedition accept");say(p,"邀请已发出。");
     }
     private static void accept(ServerPlayer p){
         var invitation=INVITES.remove(p.getUUID());var r=invitation==null?null:state(p.getServer()).instances.get(invitation.instance);var old=member(p);
         if(r==null||invitation.until<System.currentTimeMillis()||!r.state.equals("FORMING")||r.party.size()>=rules().integer("max_party")||old!=null&&(old.pendingReward||old.claiming||current(p)!=null&&old.result.equals("ACTIVE"))){say(p,"邀请已失效，或你仍有未处理的远征。");return;}
         var leader=p.getServer().getPlayerList().getPlayer(r.leader);
         if(leader==null||leader.level()!=p.level()||p.distanceToSqr(leader)>Math.pow(rules().integer("invite_range"),2)){say(p,"请在接单者附近加入。");return;}
-        r.party.add(p.getUUID());var m=new QuestState.Member();m.instance=r.id;m.outside=location(p);state(p.getServer()).members.put(p.getUUID(),m);save(p.getServer());notify(p.getServer(),r,p.getGameProfile().getName()+"已加入，当前 "+r.party.size()+"人。");status(p);
+        var m=state(p.getServer()).register(r,p.getUUID());
+        m.outside=location(p);
+        save(p.getServer());notify(p.getServer(),r,p.getGameProfile().getName()+"已加入，当前 "+r.party.size()+"人。");status(p);
     }
     private static void reclaim(MinecraftServer server,QuestState.Instance r)throws Exception{
         var level=server.getLevel(key(r.id));if(level!=null&&!level.players().isEmpty())return;
@@ -527,7 +530,7 @@ public final class QuestRuntime {
         if(!folder.equals(expected)||!folder.startsWith(root)||Files.isSymbolicLink(folder))throw new IllegalStateException("远征回收路径无效");
         if(Files.exists(folder)){
             if(!folder.toRealPath().equals(folder))throw new IllegalStateException("远征回收路径含重定向，保留目录");
-            if(!Files.isRegularFile(folder.resolve(MARKER))||!Files.readString(folder.resolve(MARKER)).equals(r.id+"\n"+r.hash))throw new IllegalStateException("远征回收标记无效，保留目录");
+            if(!Files.isRegularFile(folder.resolve(MARKER))||!Files.readString(folder.resolve(MARKER)).equals(r.marker()))throw new IllegalStateException("远征回收标记无效，保留目录");
             try(var paths=Files.walk(folder)){for(Path path:paths.sorted(Comparator.reverseOrder()).toList()){if(Files.isSymbolicLink(path))throw new IllegalStateException("远征目录含符号链接");Files.delete(path);}}
         }
         for(UUID id:r.party){var m=state(server).members.get(id);if(m!=null&&m.instance.equals(r.id)&&m.result.equals("ACTIVE"))m.result="FAILED";}
@@ -578,7 +581,11 @@ public final class QuestRuntime {
     private static void explosion(ExplosionEvent.Detonate e){if(e.getLevel() instanceof ServerLevel level&&realm(level))e.getAffectedBlocks().clear();}
     private static void interact(PlayerInteractEvent.RightClickBlock e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!realm(p.serverLevel()))return;
-        e.setCanceled(true);var r=current(p);if(r!=null&&e.getPos().equals(pos(QuestMap.get(r.map),QuestMap.get(r.map).exit())))finish(p);
+        e.setCanceled(true);
+        var run=current(p);
+        if (run == null) return;
+        var map=QuestMap.get(run);
+        if (e.getPos().equals(pos(map,map.exit()))) finish(p);
     }
     private static void sleep(CanPlayerSleepEvent e){if(realm(e.getEntity().serverLevel()))e.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);}
 }

@@ -78,7 +78,7 @@
     {"name":"门后守敌清除","done":["gate_clear"],"text":"门后场地约26×20格，两侧有矮墙和侧院入口。"},
     {"name":"粮车场清除","done":["gate_clear","cart_clear"],"text":"车场中央与营房、粮仓侧路互通。"},
     {"name":"内院清除","done":["gate_clear","cart_clear","court_clear"],"text":"宽阶和两侧廊道连接主厅。"},
-    {"name":"主厅目标完成","done":["gate_clear","cart_clear","court_clear","chief_clear"],"text":"后寨出口就近布置；当前尚未接入游戏战斗与结算。"}
+    {"name":"主厅目标完成","done":["gate_clear","cart_clear","court_clear","chief_clear"],"text":"在后寨归程台右击磁石验核，随后回榜领取报酬。"}
   ],
   "terrain": {
     "seed": 6111301,"base":18,"rock":"cave_rock","cover":"forest_grass","trees":45,"tree_species":"spruce","surface_cell":1,

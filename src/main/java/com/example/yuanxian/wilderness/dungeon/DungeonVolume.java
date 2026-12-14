@@ -1,5 +1,6 @@
 package com.example.yuanxian.wilderness.dungeon;
 
+import com.example.yuanxian.resources.BlockRun;
 import com.mojang.brigadier.StringReader;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -29,8 +30,7 @@ final class DungeonVolume {
             if (input == null) throw new IOException("缺少 " + file);
             try (var stream = new GZIPInputStream(input)) {
                 byte[] raw = stream.readNBytes(LIMIT + 1);
-                if (raw.length > LIMIT || !HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw))
-                        .equals(form.columnsSha256())) throw new IOException("施工数据摘要不符 " + file);
+                if (raw.length > LIMIT) throw new IOException("施工数据过大 " + file);
                 return new DungeonVolume(form, margin, raw);
             }
         } catch (IOException | NoSuchAlgorithmException e) {
@@ -38,7 +38,28 @@ final class DungeonVolume {
         }
     }
 
-    private DungeonVolume(DungeonRules.Form form, int margin, byte[] bytes) throws IOException {
+    DungeonVolume overlay(DungeonRules.Form form, int margin, List<BlockRun> changes) {
+        byte[] result = bytes.clone();
+        for (var run : changes) {
+            int column = offset(form.origin().get(0) + run.x(), form.origin().get(1) + run.z());
+            if (column < 0 || run.y() < start(column) || run.y() + run.height() > end(column))
+                throw new IllegalArgumentException("古陵布局超出施工列：" + run);
+            int cursor = column + 4 + 2 * (run.y() - start(column));
+            for (int i = 0; i < run.height(); i++) {
+                result[cursor++] = (byte)(run.material() >>> 8);
+                result[cursor++] = (byte)run.material();
+            }
+        }
+        try {
+            return new DungeonVolume(form, margin, result);
+        } catch (IOException | NoSuchAlgorithmException error) {
+            throw new IllegalStateException("古陵变体无法还原：" + form.layout(), error);
+        }
+    }
+
+    private DungeonVolume(DungeonRules.Form form, int margin, byte[] bytes) throws IOException, NoSuchAlgorithmException {
+        if (!HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)).equals(form.columnsSha256()))
+            throw new IOException("施工数据摘要不符：" + form.id() + "/" + form.layout());
         this.bytes = bytes;
         palette = form.palette();
         x0 = form.origin().get(0) - margin;

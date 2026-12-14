@@ -14,6 +14,16 @@ from .geometry import MATERIAL, TIERS
 DIRECTIONS = ((0, -1), (1, 0), (0, 1), (-1, 0))
 
 
+def step_clear(scene, blocked, here, there):
+    x, y, z = here
+    u, h, v = there
+    if h > y:
+        return not blocked[y + 2, z - scene.z0, x - scene.x0]
+    if h < y:
+        return not blocked[y + 1, v - scene.z0, u - scene.x0]
+    return True
+
+
 def walkable(scene, parts):
     values = scene.cells & 255
     floor = (values != 0) & ~np.isin(values, [MATERIAL[key] for key in WATER])
@@ -59,9 +69,7 @@ def walkable(scene, parts):
                 point = u, y + dy, v
                 if point in visited or not can_stand(*point):
                     continue
-                if dy == 1 and blocked[y + 2, z - scene.z0, x - scene.x0]:
-                    continue
-                if dy == -1 and blocked[y + 1, v - scene.z0, u - scene.x0]:
+                if not step_clear(scene, blocked, (x, y, z), point):
                     continue
                 visited.add(point)
                 queue.append(point)
@@ -148,3 +156,4 @@ def bind(scene, form, parts):
         choose_stands(scene, room, visited, occupied)
     print(f"{scene.title}：入口可达 {len(visited)} 处，17 只箱，{len(form['rooms'])} 个战区")
     form.update(title=scene.title, entry=scene.entry, chests=scene.treasure)
+    return visited, occupied

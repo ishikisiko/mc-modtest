@@ -67,6 +67,51 @@ class DungeonLayoutTest {
         assertEquals(67,DungeonPlacement.slope(63,63,72,106,false));
     }
 
+    @Test void exchangedRoomsCarryTheirGuardsSignalsAndChestsAndAllDrawsStayDistinct() throws Exception {
+        var rules = preset("cultivation_small").dungeons;
+        var base = rules.forms().stream().filter(form -> form.id().equals("tomb")).findFirst().orElseThrow();
+        var other = rules.secondTomb();
+        assertEquals(base.entry(), other.entry());
+        assertEquals(base.sharedChests(), other.sharedChests());
+        assertEquals(base.study(), other.study());
+        assertNotEquals(base.columnsSha256(), other.columnsSha256());
+        for (String id : base.objectives()) {
+            String before = switch (id) {
+                case "grave" -> "kiln";
+                case "kiln" -> "grave";
+                default -> id;
+            };
+            var room = other.room(id);
+            assertEquals(base.room(before).bounds(), room.bounds());
+            assertEquals(base.signals().get(before), other.signals().get(id));
+            assertEquals(base.room(id).waves(), room.waves());
+            assertEquals(base.room(id).boxes(), room.boxes());
+            for (int n : room.boxes()) {
+                var chest = other.chest(n);
+                assertTrue(room.contains(chest.pos(), 0));
+                assertEquals(base.chest(n).name(), chest.name());
+                var grid = rules.volume(other);
+                int offset = grid.offset(chest.pos().getX(), chest.pos().getZ());
+                int cell = offset + 4 + 2 * (chest.pos().getY() - grid.start(offset));
+                assertTrue(other.palette().get(grid.state(cell)).startsWith("yuanxian:" + chest.tier() + "_treasure_chest["));
+            }
+        }
+        var possible = new HashSet<List<String>>();
+        var order = base.objectives();
+        for (String west : order.subList(0,3))
+            for (String east : order.subList(3,6)) possible.add(List.of(west,east));
+        for (var first : possible) for (var desired : possible) {
+            var chosen = rules.pairedObjectives(first, desired);
+            assertEquals(2, chosen.size());
+            assertTrue(other.objectives().subList(0,3).contains(chosen.getFirst()));
+            assertTrue(other.objectives().subList(3,6).contains(chosen.getLast()));
+            for (String id : chosen) {
+                assertFalse(first.contains(id));
+                assertTrue(first.stream().noneMatch(old -> base.room(old).bounds().equals(other.room(id).bounds())));
+            }
+        }
+    }
+
     @Test void allPresetsUseTwoCompleteGroupsPerProvince() throws Exception {
         for (String name : List.of("cultivation_small","cultivation_medium","cultivation")) {
             var rules = preset(name);
@@ -96,6 +141,17 @@ class DungeonLayoutTest {
         for (var region : world.regions()) {
             var sites = layout.sites().stream().filter(s -> s.region().equals(region.id())).toList();
             assertEquals(6,sites.size());
+            var tombs = sites.stream().filter(s -> s.form().id().equals("tomb")).toList();
+            var a = tombs.getFirst();
+            var b = tombs.getLast();
+            assertEquals("base", a.form().layout());
+            assertSame(layout.rules().secondTomb(), b.form());
+            assertEquals(DungeonLayout.objectives(a.form(),world.seed(),a.id()), a.objectives());
+            assertTrue(a.objectives().stream().noneMatch(b.objectives()::contains));
+            if (world.seed() == 0 && region.id().equals("ximo")) {
+                assertEquals(List.of("camp","kiln"), a.objectives());
+                assertEquals(List.of("library","sluice"), b.objectives());
+            }
             for (int group : List.of(1,2)) {
                 var kinds = sites.stream().filter(s -> s.group() == group)
                         .map(s -> s.form().id()).collect(Collectors.toSet());

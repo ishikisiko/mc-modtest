@@ -1,0 +1,119 @@
+{
+  "bandit_stronghold": [
+    {
+      "id": "west_depot", "label": "西仓粮道", "default": "中庭粮车",
+      "swap": ["granary", "barracks"],
+      "nodes": {
+        "granary": {"name":"西粮仓"},
+        "barracks": {"name":"东营房"},
+        "west_lane": {"name":"粮仓后巷","text":"绕过粮车，沿粮仓后墙登上内寨。"},
+        "east_lane": {"name":"营房外廊","text":"穿过营房，从转运棚后方接近粮车。"},
+        "cart_yard": {"name":"西仓粮道","pos":[82,14,83],"text":"粮车停在西仓和转运棚之间，棚后有一条路绕到守军背面。"}
+      },
+      "edges": {
+        "gate_yard/cart_yard": {"via":[[82,14,69]]},
+        "west_lane/cart_yard": {"via":[]},
+        "east_lane/cart_yard": {"via":[[116,14,98],[84,14,98]]},
+        "cart_yard/inner_gate": {"via":[[84,14,99],[84,20,113]]}
+      },
+      "structures": {
+        "西营房": {"name":"西粮仓","use":"depot","roof_material":"tile_dark"},
+        "东粮仓": {"name":"东营房","use":"barracks"},
+        "西侧粮车": {"pos":[76,14,75],"size":[4,4,8]},
+        "东侧粮车": {"pos":[90,14,90],"size":[4,4,9]}
+      },
+      "add_structures": [
+        {"name":"粮秣转运棚","kind":"combat_house","pos":[103,14,85],"size":[16,7,14],"use":"depot","open_front":true,"doors":["west","east"],"roof_material":"thatch"}
+      ],
+      "encounters": {
+        "cart_clear": {"name":"西仓粮道守敌","positions":[[87,14,74],[78,14,93],[91,14,99]]}
+      }
+    },
+    {
+      "id": "west_gate", "label": "西廊归程台", "default": "东院归程台",
+      "nodes": {
+        "rear_gate": {"name":"主厅西后门","pos":[64,26,186],"text":"主厅西侧门外的廊道通往归程台。"},
+        "store": {"text":"物资屋的东门通往栈道，西门接寨主大堂。"}
+      },
+      "edges": {
+        "chief/rear_gate": {"via":[[64,26,176]]},
+        "rear_gate/store": {"a":"chief","via":[[123,26,176]]}
+      },
+      "add_edges": [
+        {"a":"kitchen","b":"west_gallery","kind":"stairs","via":[[52,20,136],[68,20,138],[68,26,156]],"requires":[]}
+      ],
+      "structures": {
+        "后寨归程台": {"pos":[64,26,189]},
+        "演武场西矮墙": {"pos":[78,20,127]}
+      },
+      "add_structures": [
+        {"name":"西廊望楼","kind":"combat_tower","pos":[61,26,163],"size":[10,14,10]},
+        {"name":"主厅西廊货箱","kind":"combat_cover","pos":[71,26,185],"size":[4,2,6],"material":"planks"}
+      ],
+      "encounters": {
+        "chief_clear": {"positions":[[89,26,174]]}
+      }
+    }
+  ],
+  "beast_den": [
+    {
+      "id": "east_pillars", "label": "东岩柱厅", "default": "西岩柱厅",
+      "swap": ["badger_hall", "lizard_hall"],
+      "nodes": {
+        "west_pass": {"name":"西侧窄洞","text":"转弯处能看见赤甲蜥的草窝。"},
+        "east_pass": {"name":"东侧折洞","text":"绕过前方的岩壁可以看见岩柱和守兽。"},
+        "link_e": {"text":"连接岩柱厅与采光泉台。"},
+        "link_w": {"text":"连接侧厅与深层汇合处。"}
+      },
+      "edges": {
+        "split/east_pass": {"via":[[118,16,86],[133,16,84]]},
+        "split/west_pass": {"via":[[87,16,101]]}
+      },
+      "rooms": {
+        "east": {"height":23,"radius":[26,26],"skylight":5},
+        "west": {"height":16,"radius":[23,24]}
+      },
+      "structures": {
+        "岩柱厅前柱": {"pos":[155,16,106],"size":[6,20,7]},
+        "岩柱厅后柱": {"pos":[159,16,131],"size":[7,20,7]},
+        "岩厅侧石": {"pos":[138,16,118]},
+        "赤甲蜥窝": {"pos":[48,16,111]},
+        "侧厅岩柱": {"pos":[52,16,129]}
+      },
+      "encounters": {
+        "guardian_clear": {"name":"东岩柱厅守兽","positions":[[146,16,112],[163,16,119]]},
+        "side_optional": {"name":"西洞赤甲蜥","positions":[[58,16,112],[47,16,120]]}
+      }
+    },
+    {
+      "id": "west_spring", "label": "西侧天井归程台", "default": "东侧巢床归程台",
+      "nodes": {
+        "exit": {"pos":[56,14,170],"name":"天井归程台","text":"沿巢厅西侧的苔石甬道进入天井，从归程台离开。"}
+      },
+      "edges": {
+        "boss_east/exit": {"a":"boss_west","via":[[72,14,163]]},
+        "exit/nest": {"via":[[63,14,188],[82,14,188]]}
+      },
+      "add_edges": [
+        {"a":"boss_east","b":"nest","kind":"tunnel","via":[[128,14,190]],"requires":[]}
+      ],
+      "add_rooms": [
+        {"id":"well","center":[55,14,172],"radius":[14,14],"height":17,"skylight":6}
+      ],
+      "structures": {
+        "巢厅归程台": {"pos":[54,14,174]},
+        "首领西前岩柱": {"pos":[88,14,164]},
+        "首领东后岩柱": {"pos":[116,14,179]},
+        "首领厅西侧掩体": {"pos":[78,14,186]}
+      },
+      "add_structures": [
+        {"name":"天井口苔岩","kind":"den_rock","pos":[63,14,174],"size":[6,4,5],"material":"moss"},
+        {"name":"天井断岩","kind":"den_pillar","pos":[50,14,164],"size":[4,11,4]},
+        {"name":"天井苔岩","kind":"den_rock","pos":[47,14,179],"size":[6,3,6],"material":"moss"}
+      ],
+      "encounters": {
+        "boss_clear": {"positions":[[97,14,180]]}
+      }
+    }
+  ]
+}

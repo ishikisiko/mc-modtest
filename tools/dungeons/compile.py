@@ -11,9 +11,10 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+from tools.structure_variants import changes
 from tools.tianheng.components import DATA, Output, encode
 
-from . import components, fort, loot, pagoda, tomb
+from . import components, fort, loot, pagoda, paired_tomb, tomb
 from .geometry import PALETTE
 from .navigation import bind
 
@@ -50,9 +51,7 @@ def apron(scene, margin):
     return np.rint(heights).astype(np.uint8), weight
 
 
-def encode_site(scene, form, parts, standards, indices, margin, out):
-    palette = {"minecraft:air": 0}
-
+def state_grid(scene, form, parts, standards, indices, palette):
     def code(name):
         return palette.setdefault(name, len(palette))
 
@@ -89,11 +88,16 @@ def encode_site(scene, form, parts, standards, indices, margin, out):
 
     if len(palette) > 65535:
         raise ValueError("单座结构的状态表超过 16 位")
+    return states
+
+
+def encode_site(scene, form, states, margin, out, alt):
     height, depth, width = states.shape
     terrain, weight = apron(scene, margin)
     # 径向渐变写在列头。模板内保留从地基到屋脊之间的显式空气（地下室、天井、连廊）。
     columns = bytearray()
     cells = 0
+    other = bytearray()
     for z in range(-margin, depth + margin):
         for x in range(-margin, width + margin):
             start = end = 0
@@ -103,7 +107,15 @@ def encode_site(scene, form, parts, standards, indices, margin, out):
                 if filled.size:
                     start, end = int(filled[0]), int(filled[-1]) + 1
                     cells += len(filled)
-            columns.extend((terrain[z + margin, x + margin], weight[z + margin, x + margin], start, end))
+            header = (terrain[z + margin, x + margin], weight[z + margin, x + margin], start, end)
+            columns.extend(header)
+            if alt is not None:
+                other.extend(header)
+                if 0 <= z < depth and 0 <= x < width:
+                    patched = alt[:, z, x]
+                    if patched[:start].any() or patched[end:].any():
+                        raise ValueError(f"变体超出原有施工列：{x}, {z}")
+                    other.extend(patched[start:end].astype(">u2", copy=False).tobytes())
             if end:
                 columns.extend(line[start:end].astype(">u2", copy=False).tobytes())
     raw = bytes(columns)
@@ -111,10 +123,30 @@ def encode_site(scene, form, parts, standards, indices, margin, out):
     form.update(
         size=[width, height, depth],
         origin=[scene.x0, scene.z0],
-        palette=list(palette),
         block_count=cells,
         columns_sha256=digest(raw),
     )
+    return digest(other) if alt is not None else None
+
+
+def prepare(scene, form, parts, settings, pairing=None):
+    walk = bind(scene, form, parts)
+    for room in form["rooms"]:
+        if "glyph" in room:
+            room["rune"] = settings["glyphs"].index(room.pop("glyph")) + 1
+    reserved = {tuple(room["marker"]) for room in form["rooms"]}
+    for key, marks in form["signals"].items():
+        if key not in form["objectives"] and key not in ("west_lamp", "east_lamp"):
+            raise ValueError(("印记缺少对应战区", key))
+        for at in marks:
+            if not scene.get(*at) or tuple(at) in reserved:
+                raise ValueError(("印记位置不在实体表面", key, at))
+            reserved.add(tuple(at))
+    standards = components.lowered_standards(scene, parts)
+    if standards.keys() != {r["id"] for r in form["rooms"] if r.get("reserve")}:
+        raise ValueError("楼顶令旗与增援路线未一一对应")
+    paths = paired_tomb.paths(scene, form, walk, pairing) if pairing else None
+    return standards, paths
 
 
 def generate(directory: Path, write_language=False):
@@ -130,24 +162,17 @@ def generate(directory: Path, write_language=False):
         if form["id"] != scene.key:
             raise ValueError("战区与建筑顺序不符")
         parts = components.profiles(scene)
-        bind(scene, form, parts)
-        for room in form["rooms"]:
-            if "glyph" in room:
-                room["rune"] = settings["glyphs"].index(room.pop("glyph")) + 1
-        reserved = {tuple(room["marker"]) for room in form["rooms"]}
-        for key, marks in form["signals"].items():
-            if key not in form["objectives"] and key not in ("west_lamp", "east_lamp"):
-                raise ValueError(("印记缺少对应战区", key))
-            for at in marks:
-                if not scene.get(*at) or tuple(at) in reserved:
-                    raise ValueError(("印记位置不在实体表面", key, at))
-                reserved.add(tuple(at))
-        standards = components.lowered_standards(scene, parts)
-        if standards.keys() != {r["id"] for r in form["rooms"] if r.get("reserve")}:
-            raise ValueError("楼顶令旗与增援路线未一一对应")
+        form["layout"] = "base"
+        spec = config.pop("paired_tomb") if module is tomb else None
+        twin = None
+        if spec:
+            other, alt, rotated = paired_tomb.exchange(scene, form, parts, spec)
+            _, new_paths = prepare(other, alt, rotated, settings, spec)
+            twin = other, alt, rotated, new_paths
+        standards, paths = prepare(scene, form, parts, settings, spec)
         for entries in standards.values():
             bank.update(item[0] for item in entries.values() if item)
-        loaded.append((scene, form, parts, standards))
+        loaded.append((scene, form, parts, standards, paths, twin))
         bank.update(p for p, turn in parts.values())
         roles.update(
             PALETTE[n][0]
@@ -157,8 +182,24 @@ def generate(directory: Path, write_language=False):
     roles.update(b[6] for p in bank for b in p)
     bank = sorted(bank)
     indices = {p: i for i, p in enumerate(bank)}
-    for scene, form, parts, standards in loaded:
-        encode_site(scene, form, parts, standards, indices, config["placement"]["skirt"], out)
+    for scene, form, parts, standards, paths, twin in loaded:
+        palette = {"minecraft:air": 0}
+        states = state_grid(scene, form, parts, standards, indices, palette)
+        variant = None
+        if twin:
+            other, alt, rotated, new_paths = twin
+            variant = state_grid(other, alt, rotated, {}, indices, palette)
+        form["palette"] = list(palette)
+        sha = encode_site(scene, form, states, config["placement"]["skirt"], out, variant)
+        if twin:
+            config["paired_tomb"] = dict(
+                layout=alt["layout"], objectives=alt["objectives"],
+                pairs=paired_tomb.pairings(form, alt, paths, new_paths),
+                signals={k: v for k, v in alt["signals"].items() if v != form["signals"][k]},
+                rooms={r["id"]: r for r in alt["rooms"] if r not in form["rooms"]},
+                chests={i: c for i, c in enumerate(alt["chests"], 1) if form["chests"][i-1] != c},
+                changes=changes(states, variant), columns_sha256=sha, block_count=int(np.count_nonzero(variant)),
+            )
     components.export(out, bank, roles, settings, write_language)
     config["components_sha256"] = digest((directory / BASE / "components/catalog.json").read_bytes())
     rules = encode(config)

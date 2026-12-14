@@ -37,7 +37,7 @@ public final class QuestEvidence {
                 }throw new IllegalStateException("没有安全停靠站位");
             })))
             .then(Commands.literal("camp").then(Commands.argument("player",EntityArgument.player()).executes(c->{
-                var p=EntityArgument.getPlayer(c,"player");var state=QuestSaves.get(p.getServer()).state;var run=state.instances.get(state.members.get(p.getUUID()).instance);var map=QuestMap.get(run.map);var at=map.entry();
+                var p=EntityArgument.getPlayer(c,"player");var state=QuestSaves.get(p.getServer()).state;var run=state.instances.get(state.members.get(p.getUUID()).instance);var map=QuestMap.get(run);var at=map.entry();
                 p.teleportTo(p.serverLevel(),map.origin()[0]+at[0]+.5,map.origin()[1]+at[1],map.origin()[2]+at[2]+.5,java.util.Set.of(),0,0);return 1;
             })))
             .then(Commands.literal("board").then(Commands.argument("player",EntityArgument.player()).then(Commands.argument("region",StringArgumentType.word()).executes(c->{
@@ -51,7 +51,7 @@ public final class QuestEvidence {
             }))))
             .then(Commands.literal("approach").then(Commands.argument("player",EntityArgument.player()).then(Commands.argument("group",StringArgumentType.word()).executes(c->{
                 var p=EntityArgument.getPlayer(c,"player");var run=QuestSaves.get(p.getServer()).state.instances.get(QuestSaves.get(p.getServer()).state.members.get(p.getUUID()).instance);
-                var map=QuestMap.get(run.map);var group=map.groups().stream().filter(g->g.id().equals(StringArgumentType.getString(c,"group"))).findFirst().orElseThrow();var center=group.actors().getFirst().pos();
+                var map=QuestMap.get(run);var group=map.groups().stream().filter(g->g.id().equals(StringArgumentType.getString(c,"group"))).findFirst().orElseThrow();var center=group.actors().getFirst().pos();
                 for(int r=12;r<=16;r++)for(int[] direction:new int[][]{{0,-1},{-1,0},{1,0},{0,1}})for(int dy=0;dy<=2;dy++){
                     double x=map.origin()[0]+center[0]+direction[0]*r+.5,y=map.origin()[1]+center[1]+dy,z=map.origin()[2]+center[2]+direction[1]*r+.5;
                     var body=new net.minecraft.world.phys.AABB(x-.3,y,z-.3,x+.3,y+1.8,z+.3);var level=p.serverLevel();
