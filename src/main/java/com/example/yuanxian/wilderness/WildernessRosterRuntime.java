@@ -4,6 +4,7 @@ import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.entity.beast.RosterBeastEntity;
 import com.example.yuanxian.entity.npc.RidgeReaverEntity;
 import com.example.yuanxian.wilderness.runtime.WildernessRuntime;
+import com.example.yuanxian.wilderness.habitat.HabitatRuntime;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -21,11 +22,13 @@ public final class WildernessRosterRuntime {
     public static <T extends Mob> boolean checkSpawn(EntityType<T> type,ServerLevelAccessor level,MobSpawnType reason,BlockPos pos,RandomSource random){
         return level.getLevel().dimension()==Level.OVERWORLD&&WildernessRuntime.regionAt(level.getLevel(),pos).isPresent()
                 && level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL
-                && (MobSpawnType.ignoresLightRequirements(reason)||Monster.isDarkEnoughToSpawn(level,pos,random))
+                && (MobSpawnType.ignoresLightRequirements(reason)
+                    || reason == MobSpawnType.NATURAL && HabitatRuntime.allowsHabitatSpawn(type, level, pos)
+                    || Monster.isDarkEnoughToSpawn(level,pos,random))
                 && Mob.checkMobSpawnRules(type,level,reason,pos,random);
     }
     @SubscribeEvent public static void birth(FinalizeSpawnEvent e){
-        var mob=e.getEntity();if(!(mob instanceof RosterBeastEntity||mob instanceof RidgeReaverEntity))return;
+        var mob=e.getEntity();if(!(mob instanceof RosterBeastEntity||mob instanceof RidgeReaverEntity)||HabitatRuntime.tagged(mob))return;
         if(e.getSpawnType()!=MobSpawnType.NATURAL&&e.getSpawnType()!=MobSpawnType.CHUNK_GENERATION)return;
         var level=e.getLevel().getLevel();var pos=mob.blockPosition();var region=WildernessRuntime.regionAt(level,pos);
         if(region.isEmpty()){e.setSpawnCancelled(true);return;}

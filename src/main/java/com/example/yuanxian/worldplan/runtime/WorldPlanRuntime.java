@@ -7,6 +7,9 @@ import com.example.yuanxian.worldplan.WorldPlanExporter;
 import com.example.yuanxian.worldplan.wonder.FieldArenaEncounter;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -78,6 +81,25 @@ public final class WorldPlanRuntime {
             // First creation only; restarts and custom administrator spawns are never overwritten.
             event.setCanceled(true);
         });
+    }
+    /** Retain the authored street Y. Vanilla's heightmap search can pick a nearby roof. */
+    public static BlockPos streetSpawn(ServerLevel level, ServerPlayer player, BlockPos requested) {
+        var generator = generator(level).orElse(null);
+        if (generator == null || !requested.equals(level.getSharedSpawnPos())) return null;
+        var spawn = generator.plan().spawn();
+        if (requested.getX()!=spawn.x() || requested.getY()!=spawn.y() || requested.getZ()!=spawn.z()) return null;
+        var dimensions = player.getDimensions(Pose.STANDING);
+        for (int r=0;r<=2;r++) for (int dz=-r;dz<=r;dz++) for (int dx=-r;dx<=r;dx++) {
+            if (Math.max(Math.abs(dx),Math.abs(dz))!=r) continue;
+            var at = requested.offset(dx,0,dz);
+            var floor = at.below();
+            var base = level.getBlockState(floor);
+            var box = dimensions.makeBoundingBox(at.getBottomCenter());
+            if (base.isFaceSturdy(level,floor,Direction.UP) && level.getFluidState(floor).isEmpty()
+                    && level.isEmptyBlock(at) && level.isEmptyBlock(at.above())
+                    && level.getWorldBorder().isWithinBounds(box) && level.noCollision(player,box)) return at;
+        }
+        return null;
     }
     private static void started(ServerStartedEvent event){
         ServerLevel level=event.getServer().overworld();generator(level).ifPresent(g->{

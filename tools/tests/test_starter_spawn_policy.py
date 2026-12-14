@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 class StarterSpawnPolicyTests(unittest.TestCase):
     def setUp(self):
         self.base={'profiles':[{'id':'donghai','role':'peripheral','tier':1},
-                               {'id':'beiyuan','role':'peripheral','tier':2},
+                               {'id':'donghuang','role':'peripheral','tier':2},
                                {'id':'moyu','role':'walled','tier':3}],
                    'spawn':{'minimum_y':72},'capitals':{'bundles':['sea','land','walled']}}
 
@@ -21,12 +21,14 @@ class StarterSpawnPolicyTests(unittest.TestCase):
         previous=copy.deepcopy(self.base)
         apply_spawn_policy(self.base,source['spawn'])
         self.assertEqual(['donghai'],self.base['spawn'].pop('excluded_regions'))
+        self.assertEqual(source['spawn']['street'],self.base['spawn'].pop('street'))
         self.assertEqual(previous,self.base)
 
     def test_invalid_policies_fail_without_mutating_frozen_rules(self):
-        for policy in [None,{}, {'excluded_regions':['missing']}, {'excluded_regions':['donghai','donghai']},
-                       {'excluded_regions':['donghai','beiyuan']}, {'excluded_regions':[1]},
-                       {'excluded_regions':['donghai'],'fallback':'moyu'}]:
+        street={'region':'donghuang','road':'三驿主街','local':[91,325]}
+        malformed=[None,{}, {'excluded_regions':['donghai'],'street':dict(street,local=[91,1])}]
+        for policy in malformed + [{'excluded_regions':excluded,'street':street} for excluded in
+                                    (['missing'], ['donghai','donghai'], ['donghai','donghuang'], [1])]:
             with self.subTest(policy=policy):
                 value=copy.deepcopy(self.base)
                 with self.assertRaises(ValueError):apply_spawn_policy(value,policy)

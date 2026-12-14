@@ -10,6 +10,18 @@ public final class AdvancementProfileTransition {
     private AdvancementProfileTransition() {
     }
 
+    static boolean automaticQiStage(AdvancementContext context) {
+        var definition = context.definition();
+        return context.sourceRealm().equals(com.example.yuanxian.cultivation.data.ModCultivationRegistries.QI_REFINING_REALM_ID)
+                && definition.targetRealm().equals(context.sourceRealm())
+                && definition.kind() == AdvancementKind.ORDINARY && definition.breakthroughPill().isEmpty();
+    }
+
+    static boolean full(CultivationProfile profile, AdvancementContext context, int stabilityCap) {
+        return profile.cultivationProgress() >= context.cultivationCap()
+                && profile.stability() >= Math.max(stabilityCap, context.definition().requiredStability());
+    }
+
     public static CultivationProfile successReplacement(
             CultivationProfile current, AdvancementContext context) {
         requireSource(current, context);

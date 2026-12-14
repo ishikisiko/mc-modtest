@@ -34,6 +34,7 @@ public final class ClientCombatBootstrap {
         modEventBus.addListener(ClientCombatBootstrap::onRegisterParticleProviders);
         modEventBus.addListener(PairedWeaponLayer::onAddLayers);
         modEventBus.addListener(com.example.yuanxian.client.cultivation.QiBarLayer::register);
+        modEventBus.addListener(com.example.yuanxian.client.cultivation.MeditationProgressLayer::register);
         modEventBus.addListener(HealthBarLayer::register);
         HealthBarLayer.install();
         ClientSwordQi.install();

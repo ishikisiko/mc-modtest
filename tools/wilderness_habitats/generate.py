@@ -10,7 +10,7 @@ def generate():
         blocks={}
         def put(x,y,z,state):blocks[(x,y,z)]=state
         radius=data['site_radius']
-        # 明确的施工包络和净空；月度刷新只更新生物，不重放模板。
+        # 施工净空与自然生成使用同一范围，世界生成时只铺一次。
         for x in range(-radius,radius+1):
             for z in range(-radius,radius+1):
                 if x*x+z*z>radius*radius+(x*13+z*7)%7-3:continue
@@ -34,10 +34,11 @@ def generate():
             if ident=='wolf_den':
                 put(4,0,4,'minecraft:bone_block[axis=x]');put(5,0,3,'minecraft:bone_block[axis=z]')
         else:
-            for x,z in [(-4,-3),(3,-4),(-3,4),(4,3)]:
+            for x,z in [(-7,-4),(4,-7),(-4,7),(7,4),(-8,1),(2,8)]:
                 put(x,0,z,'minecraft:dark_oak_log[axis=y]');put(x,1,z,'minecraft:brown_mushroom')
             put(0,0,0,'minecraft:shroomlight')
-        for z in range(3,8):put(0,-1,z,'minecraft:gravel')
+        for z in range(3,radius+1):
+            if (0,-1,z) in blocks:put(0,-1,z,'minecraft:gravel')
         templates[ident]=[dict(x=x,y=y,z=z,block=state)for(x,y,z),state in sorted(blocks.items())]
     data['templates']=templates
     return data

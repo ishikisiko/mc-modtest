@@ -331,6 +331,11 @@ public final class MeditationManager {
         if(!foundation && pillQuality!=0)return reject(player,MeditationStopReason.ADVANCEMENT_UNAVAILABLE);
         AdvancementContext context = new AdvancementContext(
                 profile.realmId(), profile.stageId(), cap, definition);
+        if (AdvancementProfileTransition.automaticQiStage(context)) {
+            if (!AdvancementProfileTransition.full(profile, context, resolved.stage().stabilityCap().orElseThrow()))
+                return reject(player, MeditationStopReason.ADVANCEMENT_STABILITY_REQUIRED);
+            return completeOrdinaryQiStage(player, profile, context, null);
+        }
         MeditationSession session = MeditationSession.advancement(
                 context,
                 player.getX(),
@@ -689,6 +694,29 @@ public final class MeditationManager {
             // A notification failure after installation must not refund an earned array bonus.
             gathering.finish(CultivationService.getProfile(player).equals(plan.replacement()));
         }
+        // Advance only after the current stage's payment, practice and array bonus have settled.
+        var profile = CultivationService.getProfile(player);
+        if (SESSIONS.get(player.getUUID()) != session || !profile.realmId().equals(current.realmId())
+                || !profile.stageId().equals(current.stageId()) || cap == 0) return;
+        var advance = resolved.stage().advancement().orElse(null);
+        if (advance == null) return;
+        var context = new AdvancementContext(profile.realmId(), profile.stageId(), cap, advance);
+        if (AdvancementProfileTransition.automaticQiStage(context)
+                && AdvancementProfileTransition.full(profile, context, resolved.stage().stabilityCap().orElseThrow())
+                && !CultivationRecovery.canRestore(player.registryAccess(), profile)
+                && finalAdvancementFailure(player, profile, context) == MeditationStopReason.NONE) {
+            completeOrdinaryQiStage(player, profile, context, session);
+        }
+    }
+
+    private static MeditationStatus completeOrdinaryQiStage(ServerPlayer player, CultivationProfile profile,
+            AdvancementContext context, MeditationSession session) {
+        var result = CultivationService.replaceProfile(player, AdvancementProfileTransition.successReplacement(profile, context));
+        var reason = result.success() ? MeditationStopReason.ADVANCEMENT_COMPLETED : MeditationStopReason.ADVANCEMENT_INVALIDATED;
+        var status = session == null || SESSIONS.get(player.getUUID()) != session
+                ? MeditationStatus.idle(reason) : session.status(reason);
+        notifyStatus(player, status);
+        return status;
     }
 
     private static void settleReformation(ServerPlayer player, CultivationProfile current) {

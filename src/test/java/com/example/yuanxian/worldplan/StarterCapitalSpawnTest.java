@@ -17,8 +17,12 @@ class StarterCapitalSpawnTest {
             assertEquals(expected.id(),world.spawn().regionId(),"seed="+seed);
             assertNotEquals("donghai",world.spawn().regionId());assertEquals(8,world.cities().size());
             assertTrue(world.capitalOf("donghai").isPresent());
-            var entry=world.capitalOf(expected.id()).orElseThrow().entrance();
-            assertEquals(entry,new WorldPlan.Position(world.spawn().x(),world.spawn().y(),world.spawn().z()));
+            var city=world.capitalOf(expected.id()).orElseThrow();
+            var spawn=world.spawn();
+            assertEquals(rules.spawnStreet.x(),spawn.x()-city.x());
+            assertEquals(rules.spawnStreet.z(),spawn.z()-city.z());
+            assertEquals(city.surface(spawn.x(),spawn.z()),spawn.y());
+            assertTrue(Math.abs(city.entrance().z()-spawn.z())>=64);
             var restored=new WorldPlan(seed,new WorldPlanRules(FrozenRulesEncoding.decode(FrozenRulesEncoding.encode(rules.json()))));
             assertEquals(world.spawn(),restored.spawn());assertEquals(world.fingerprint(),restored.fingerprint());
         }

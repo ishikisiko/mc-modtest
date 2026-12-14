@@ -44,23 +44,21 @@ public final class DropProbe {
     private static int spawn(CommandSourceStack source,String id,String scene,int stage){
         clean();ServerLevel level=source.getServer().overworld();var type=BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id));
         if(!(type.create(level) instanceof Mob mob))throw new IllegalArgumentException("探针仅创建Mob");
-        int x=level.getSharedSpawnPos().getX()+12,z=level.getSharedSpawnPos().getZ()+12;long generation=-1;String siteId=null;
+        int x=level.getSharedSpawnPos().getX()+12,z=level.getSharedSpawnPos().getZ()+12;String siteId=null;
         if(scene.equals("habitat")){
             var layout=HabitatRuntime.layout(level);if(layout==null)throw new IllegalArgumentException("需要修仙大陆才能建立据点身份夹具");
             var site=layout.sites().stream().filter(s->s.kind().equals("wolf_den")).findFirst().orElseThrow();
-            var data=HabitatSavedData.get(level);var round=data.state.site(site.id());
-            if(round.generation<0)data.state.refresh(round,HabitatRuntime.month(level),layout.rules().integer("refresh_months"),true,layout.rules().kind(site.kind()),level.getSeed());
-            var member=round.members.stream().filter(m->!m.dead&&!m.spawned).findFirst().orElseThrow();
-            if(!member.entity.equals(id.substring(id.indexOf(':')+1)))throw new IllegalArgumentException("据点夹具实体须匹配名单");
-            mob.setUUID(member.id);member.spawned=true;generation=round.generation;siteId=site.id();x=site.x();z=site.z();data.setDirty();
+            if (!layout.rules().kind(site.kind()).spawns().containsKey(id.substring(id.indexOf(':')+1)))
+                throw new IllegalArgumentException("据点夹具实体须匹配群落种类");
+            siteId=site.id();x=site.x();z=site.z();
         }
         level.setChunkForced(x>>4,z>>4,true);level.getChunk(x>>4,z>>4);int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z)+4;
         mob.moveTo(x+.5,y,z+.5,0,0);mob.setNoAi(true);mob.setPersistenceRequired();mob.setSilent(true);
         if(stage>=0)StatsRuntime.applyRealm(mob,"yuanxian:qi_refining",stage);
-        if(siteId!=null){var tag=new net.minecraft.nbt.CompoundTag();tag.putString("site",siteId);tag.putLong("generation",generation);mob.getPersistentData().put("yuanxian_habitat",tag);}
+        if(siteId!=null){var tag=new net.minecraft.nbt.CompoundTag();tag.putString("site",siteId);mob.getPersistentData().put("yuanxian_habitat",tag);}
         if(!level.addFreshEntity(mob))throw new IllegalArgumentException("探针实体加入失败");
         var fake=FakePlayerFactory.getMinecraft(level);
-        switch(scene){case "quest_realm"->mob.getPersistentData().putUUID("yuanxian:quest_instance",UUID.randomUUID());case "sect_trial"->mob.getPersistentData().putUUID("yuanxian:elder_trial_owner",fake.getUUID());case "aptitude_trial"->mob.getPersistentData().putUUID("yuanxian_memory_owner",fake.getUUID());case "stale_habitat"->{var tag=new net.minecraft.nbt.CompoundTag();tag.putString("site","invalid");tag.putLong("generation",999);mob.getPersistentData().put("yuanxian_habitat",tag);}default->{}}
+        switch(scene){case "quest_realm"->mob.getPersistentData().putUUID("yuanxian:quest_instance",UUID.randomUUID());case "sect_trial"->mob.getPersistentData().putUUID("yuanxian:elder_trial_owner",fake.getUUID());case "aptitude_trial"->mob.getPersistentData().putUUID("yuanxian_memory_owner",fake.getUUID());default->{}}
         target=mob.getUUID();lastLevel=level;area=new AABB(x-8,y-16,z-8,x+9,y+16,z+9);last=new JsonObject();last.addProperty("uuid",target.toString());last.addProperty("entity",id);last.addProperty("fixture_scene",scene);last.add("spawn_context",JSON.toJsonTree(DropRuntime.context(mob,true)));reply(source);return 1;
     }
     private static int finish(CommandSourceStack source,int looting,boolean captured){

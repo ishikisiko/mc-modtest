@@ -77,7 +77,8 @@ public final class SectTerrain {
     public double weight(int x,int z){
         int i=index(x,z);if(i<0)return 0;
         int distance=Math.max(0,Math.max(Math.max(-x,x-width+1),Math.max(-z,z-depth+1)));
-        return Byte.toUnsignedInt(influence[i])/255.0*Math.max(0,1-distance/(double)margin);
+        double skirt=Math.clamp(1-distance/(double)margin,0,1);
+        return Byte.toUnsignedInt(influence[i])/255.0*skirt*skirt*(3-2*skirt);
     }
     public int firstAir(int baseY,int x,int z,int natural){
         int floor=(int)Math.round(natural+(baseY+ground(x,z)+1-natural)*weight(x,z));

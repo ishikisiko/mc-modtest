@@ -73,6 +73,7 @@ public final class CultivationProfileScreen extends Screen {
         TRAINING(""),
         SKILLS("screen.yuanxian.cultivation.tab.skills"),
         WORLD("screen.yuanxian.cultivation.tab.world"),
+        ATLAS("screen.yuanxian.atlas.tab"),
         FATES("screen.yuanxian.cultivation.tab.fates"),
         CRAFTING("screen.yuanxian.cultivation.tab.crafting"),
         JOURNEY(""),
@@ -141,7 +142,8 @@ public final class CultivationProfileScreen extends Screen {
 
         int tabY = panelTop + HEADER_HEIGHT + BODY_GAP;
         int tabCount = View.values().length;
-        int tabHeight = Math.clamp((bodyHeight - TAB_GAP * (tabCount - 1)) / tabCount, 9, TAB_HEIGHT);
+        int tabGap = Math.clamp((bodyHeight - 14 * tabCount) / (tabCount - 1), 0, TAB_GAP);
+        int tabHeight = Math.clamp((bodyHeight - tabGap * (tabCount - 1)) / tabCount, 1, TAB_HEIGHT);
         for (View candidate : View.values()) {
             tabs.put(candidate, addPanelWidget(new PanelButton(
                     PanelButton.Style.NAV,
@@ -152,7 +154,7 @@ public final class CultivationProfileScreen extends Screen {
                     tabHeight,
                     candidate.title(),
                     button -> setView(candidate))));
-            tabY += tabHeight + TAB_GAP;
+            tabY += tabHeight + tabGap;
         }
         for (Map.Entry<View, PanelPage> page : pages.entrySet()) {
             docks.put(page.getKey(), page.getValue().init(
@@ -178,6 +180,10 @@ public final class CultivationProfileScreen extends Screen {
     }
 
     private void setView(View newView) {
+        if (newView == View.ATLAS) {
+            minecraft.setScreen(new com.example.yuanxian.client.atlas.WorldAtlasScreen(this));
+            return;
+        }
         view = newView;
         lastView = newView;
         refreshWidgets(PanelContext.capture(minecraft, font));
@@ -195,7 +201,8 @@ public final class CultivationProfileScreen extends Screen {
             tab.getValue().setInk(true);
             tab.getValue().setIcon(PanelAssets.navigation(switch(tab.getKey()) {
                 case PROFILE -> "profile"; case MEDITATION -> "meditation"; case TECHNIQUES, TRAINING -> "techniques";
-                case SKILLS -> "skills"; case WORLD -> "world"; case FATES -> "fates"; case CRAFTING -> "crafting"; case JOURNEY -> "techniques"; case TOWN_MAP -> "world";
+                case SKILLS -> "skills"; case WORLD, ATLAS, TOWN_MAP -> "world";
+                case FATES -> "fates"; case CRAFTING -> "crafting"; case JOURNEY -> "techniques";
             }));
             tab.getValue().active = !open;
         }

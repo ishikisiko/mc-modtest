@@ -67,8 +67,7 @@ public final class WorldPage extends PanelPage {
         SECTS("screen.yuanxian.cultivation.world.view.sects"),
         PEOPLE("screen.yuanxian.cultivation.world.view.people"),
         CHRONICLE("screen.yuanxian.cultivation.world.view.chronicle"),
-        HERE("screen.yuanxian.cultivation.world.view.here"),
-        ATLAS("screen.yuanxian.atlas.tab");
+        HERE("screen.yuanxian.cultivation.world.view.here");
 
         private final String titleKey;
 
@@ -208,10 +207,6 @@ public final class WorldPage extends PanelPage {
     // --- navigation -------------------------------------------------------------------------
 
     private static void open(Section target) {
-        if(target==Section.ATLAS){
-            Minecraft.getInstance().setScreen(new com.example.yuanxian.client.atlas.WorldAtlasScreen(Minecraft.getInstance().screen));
-            return;
-        }
         section = target;
         detail = null;
         BACK.clear();
@@ -263,7 +258,6 @@ public final class WorldPage extends PanelPage {
             case PEOPLE -> searchText.isBlank() ? null : WorldSimQuery.personSearch(searchText);
             case CHRONICLE -> WorldSimQuery.chronicle();
             case HERE -> WorldSimQuery.here();
-            case ATLAS -> WorldSimQuery.atlas();
         };
     }
 

@@ -7,7 +7,12 @@ class HabitatAssetsTest(unittest.TestCase):
     def test_export_matches_authority(self):
         self.assertEqual(generate(),json.loads((ROOT/'src/main/resources/data/yuanxian/wilderness/habitats.json').read_text()))
     def test_templates_cover_spawn_space_have_readable_landmarks_and_stay_in_bounds(self):
-        cfg=generate();self.assertEqual('donghuang',cfg['region']);self.assertEqual(1,cfg['refresh_months'])
+        cfg=generate();self.assertEqual('donghuang',cfg['region'])
+        self.assertGreaterEqual(cfg['site_radius'], 1.5 * 7)
+        self.assertFalse({'refresh_months', 'spawn_per_tick', 'max_active_members'} & cfg.keys())
+        for kind in cfg['kinds']:
+            self.assertNotIn('members',kind)
+            self.assertTrue(all(weight > 0 for weight in kind['spawns'].values()))
         self.assertEqual({'wolf_den','lizard_shelf','spore_grove','bandit_camp'},set(cfg['templates']))
         for name,template in cfg['templates'].items():
             with self.subTest(name=name):

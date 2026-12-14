@@ -20,6 +20,18 @@ public record CapitalCity(CapitalGameBundle bundle, int x, int originY, int z, i
         return StrictMath.hypot(dx, dz);
     }
     public int surface(int wx, int wz) { return originY + bundle.topSolid(wx - x, wz - z) + 1; }
+    /** A broad shoulder outside the mapped city. Fine detail along the edge fades out with distance. */
+    public double blendedEdgeSurface(int wx, int wz) {
+        double distance = distance(wx, wz);
+        if (distance == 0) return surface(wx,wz);
+        int reach = (int)Math.ceil(Math.min(distance,bundle.blendMargin)*.5);
+        double center = surface(wx,wz);
+        int edgeX = Math.clamp(wx,x,x+bundle.width-1), edgeZ = Math.clamp(wz,z,z+bundle.depth-1);
+        double nearby = (surface(edgeX-reach,edgeZ)+surface(edgeX+reach,edgeZ)
+                +surface(edgeX,edgeZ-reach)+surface(edgeX,edgeZ+reach)+4*center)*.125;
+        double t = Math.clamp(2*distance/bundle.blendMargin,0,1);
+        return center+(nearby-center)*t*t*(3-2*t);
+    }
     public WorldPlan.Position entrance() {
         var e = bundle.entrance(); return new WorldPlan.Position(x + e.x(), originY + e.y(), z + e.z());
     }

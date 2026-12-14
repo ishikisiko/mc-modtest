@@ -78,7 +78,10 @@ public final class WildernessRuntime {
     public static boolean checkWolfSpawnRules(EntityType<DemonWolfEntity> type, ServerLevelAccessor level,
                                                MobSpawnType reason, BlockPos pos, RandomSource random) {
         return regionAt(level.getLevel(), pos).isPresent()
-                && Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
+                && (reason == MobSpawnType.NATURAL && level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL
+                    && com.example.yuanxian.wilderness.habitat.HabitatRuntime.allowsHabitatSpawn(type, level, pos)
+                    && net.minecraft.world.entity.Mob.checkMobSpawnRules(type, level, reason, pos, random)
+                    || Monster.checkMonsterSpawnRules(type, level, reason, pos, random));
     }
     private static void onFinalizeSpawn(FinalizeSpawnEvent event) {
         if (!(event.getEntity() instanceof DemonWolfEntity beast)) return;

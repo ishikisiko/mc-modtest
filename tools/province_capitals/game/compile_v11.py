@@ -17,8 +17,8 @@ RULES=ROOT/'blueprints/worldplan/rules_v11.json'
 
 
 def apply_spawn_policy(frozen, policy):
-    if not isinstance(policy,dict) or set(policy)!={'excluded_regions'}:
-        raise ValueError('初始城规则必须显式声明排除的地区')
+    if not isinstance(policy,dict) or set(policy)!={'excluded_regions','street'}:
+        raise ValueError('初始城规则必须声明排除地区和出生街道')
     values=policy['excluded_regions']
     profiles={p['id']:p for p in frozen['profiles']}
     if (not isinstance(values,list) or any(not isinstance(v,str) or v not in profiles for v in values)
@@ -26,7 +26,13 @@ def apply_spawn_policy(frozen, policy):
         raise ValueError('初始城排除名单包含未知或重复地区')
     if not any(p['role']!='walled' and key not in values for key,p in profiles.items()):
         raise ValueError('初始城排除名单不能移除全部开放地区')
-    frozen['spawn']['excluded_regions']=list(values)
+    street=policy['street']
+    if (not isinstance(street,dict) or set(street)!={'region','road','local'} or street['region'] not in profiles
+            or street['region'] in values or profiles[street['region']]['role']=='walled'
+            or not isinstance(street['road'],str) or not street['road'] or not isinstance(street['local'],list)
+            or len(street['local'])!=2 or any(type(v) is not int or not 2<=v<=2045 for v in street['local'])):
+        raise ValueError('初始城出生街道配置错误')
+    frozen['spawn'].update(copy.deepcopy(policy))
 
 
 def apply_region_progression(frozen, policy):
@@ -124,6 +130,9 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     spec=json.loads(RULES.read_text());path=source/('data/yuanxian/worldplan/frozen_v11.json' if refresh_current else 'data/yuanxian/worldplan/frozen_v10.json');original=old.read_bounded(path,4*1024*1024);base=json.loads(original)
     if (spec.get('schema'),spec.get('algorithm'),spec.get('base'),base['algorithm'])!=(1,'yuanxian:worldplan_v11','frozen_v10.json','yuanxian:worldplan_v11' if refresh_current else 'yuanxian:worldplan_v10'):raise ValueError('V11 必须继承完整 V10')
     definitions=spec['assets']['cities'];regions={p['id'] for p in base['profiles']}
+    from province_capitals.game.market_support import repair, verify_spawn_street
+    print('灵岳下市清理失去支撑的装饰格',repair(out,spec['lingyue_lower_market_bounds']),flush=True)
+    verify_spawn_street(out,spec['spawn']['street'])
     if spec['assets']['accepted_versions']!=['v4'] or len(definitions)!=8 or {d['region_id'] for d in definitions}!=regions or len({d['city_id'] for d in definitions})!=8:raise ValueError('V11 必须八城齐全并只使用 v4')
     refs=[];summaries=[]
     for definition in sorted(definitions,key=lambda d:d['city_id']):
@@ -158,6 +167,7 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     frozen.update(policy)
     apply_region_progression(frozen,spec.get('region_progression'))
     apply_spawn_policy(frozen,spec.get('spawn'))
+    frozen['settled_ecotone']=spec['settled_ecotone']
     sect_root=ROOT/'build/generated/sect_blueprints/resources'
     sim_rules=json.loads((ROOT/'src/main/resources/data/yuanxian/world_sim/rules.json').read_text())
     frozen['sects']=sect_references(sect_root,sim_rules['sect_progression'])

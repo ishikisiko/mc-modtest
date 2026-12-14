@@ -17,7 +17,7 @@ def scene_groups(root):
     beasts = sorted({
         f'yuanxian:{member}'
         for kind in habitats['kinds'] if kind['faction'] == 'beast'
-        for member in kind['members']
+        for member in kind['spawns']
     })
     groups = [{
         'id': 'beast_habitat', 'name': '野外兽群聚落', 'scene': 'habitat',

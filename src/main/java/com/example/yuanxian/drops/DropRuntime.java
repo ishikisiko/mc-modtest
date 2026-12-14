@@ -77,7 +77,7 @@ public final class DropRuntime {
         if(tag.hasUUID("yuanxian_memory_owner"))return DropRules.Scene.APTITUDE_TRIAL;
         if(tag.hasUUID("yuanxian:elder_trial_owner"))return DropRules.Scene.SECT_TRIAL;
         if(tag.hasUUID("yuanxian:quest_instance"))return DropRules.Scene.QUEST_REALM;
-        if(tag.contains("yuanxian_habitat"))return DropRules.Scene.HABITAT;
+        if(HabitatRuntime.tagged(entity))return DropRules.Scene.HABITAT;
         if(entity.level() instanceof ServerLevel level&&!com.example.yuanxian.ruins.BattleReceipts.get(level).status(entity.getUUID()).equals("unknown"))return DropRules.Scene.BATTLE_RUIN;
         return DropRules.Scene.NORMAL;
     }
@@ -103,8 +103,6 @@ public final class DropRuntime {
         var snapshot=store.active();var context=context(entity,event.getSource().getEntity() instanceof ServerPlayer);
         if(context.scene()==DropRules.Scene.NORMAL&&!(entity instanceof net.minecraft.world.entity.monster.Enemy)
                 &&entity.getType().getCategory()!=MobCategory.MONSTER&&!snapshot.rules().entities().contains(context.entity()))return;
-        // Epoch/identity validation remains a server invariant, separate from editable reward amounts.
-        if(entity.getPersistentData().contains("yuanxian_habitat")&&!HabitatRuntime.validLootReceipt(entity)){event.getDrops().clear();return;}
         var resolution=snapshot.rules().resolve(context);
         if(resolution.policy().mode()==DropRules.Mode.REPLACE||resolution.policy().mode()==DropRules.Mode.DISABLED)event.getDrops().clear();
         if(resolution.policy().mode()==DropRules.Mode.DISABLED)return;

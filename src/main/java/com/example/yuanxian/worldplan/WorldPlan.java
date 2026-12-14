@@ -408,8 +408,13 @@ public final class WorldPlan {
     private Spawn chooseCapitalSpawn() {
         Region first=regions.stream().filter(r->!walled(r)&&!rules.spawnExcludedRegions.contains(r.id()))
             .min(Comparator.comparingInt(Region::tier).thenComparing(Region::id)).orElseThrow();
-        var entry=capitalOf(first.id()).orElseThrow().entrance();
-        return new Spawn(entry.x(),entry.y(),entry.z(),first.id(),false);
+        var capital = capitalOf(first.id()).orElseThrow();
+        var street = rules.spawnStreet;
+        if (!street.region().equals(first.id()) || street.x()<2 || street.z()<2
+                || street.x()>=capital.bundle().width-2 || street.z()>=capital.bundle().depth-2)
+            throw new IllegalArgumentException("初始城街道出生点越界或与开局州序不符");
+        int x = capital.x()+street.x(), z = capital.z()+street.z();
+        return new Spawn(x,capital.surface(x,z),z,first.id(),false);
     }
     private Spawn chooseSpawn(RegionGraph queryGraph) {
         Region region=regions.stream().filter(r->!walled(r)&&!rules.spawnExcludedRegions.contains(r.id()))
@@ -439,7 +444,8 @@ public final class WorldPlan {
             if(terrain.reserves(lx,y-s.baseY(),lz,naturalSurfaceY(x,z)-s.baseY()))return true;
         }
         if(rules.capitals!=null) {
-            for(var c:cities)if(c.contains(x,z,c.bundle().blendMargin)&&y>=rules.capitals.minY&&y<rules.capitals.maxY)return true;
+            // Keep construction free of native features; the graded skirt is still countryside.
+            for(var c:cities)if(c.contains(x,z,0)&&y>=rules.capitals.minY&&y<rules.capitals.maxY)return true;
         }
         if(qianzhen!=null&&x>=qianzhen.x&&x<qianzhen.x+rules.qianzhen.size&&z>=qianzhen.z&&z<qianzhen.z+rules.qianzhen.size&&y>=qianzhen.groundY)return true;
         if(rules.settlements!=null)for(var site:settlements){
@@ -610,7 +616,7 @@ public final class WorldPlan {
             h=Math.clamp(h,rules.minHeight,rules.maxHeight);
             for(var c:cities) {
                 double pad=1-smooth(c.distance(x,z)/c.bundle().blendMargin);
-                if(pad>0)h=lerp(h,c.surface((int)StrictMath.floor(x),(int)StrictMath.floor(z)),pad);
+                if(pad>0)h=lerp(h,c.blendedEdgeSurface((int)StrictMath.floor(x),(int)StrictMath.floor(z)),pad);
             }
         } else {
         double dx=Math.max(Math.max(city.x-x,x-(city.x+city.width-1)),0),dz=Math.max(Math.max(city.z-z,z-(city.z+city.depth-1)),0);
@@ -625,10 +631,11 @@ public final class WorldPlan {
         // V8 starts at a real authored entry; a synthetic spawn pad must not flatten its streets.
         if(rules.capitals!=null){
             Values v=baseValues(x,z);
-            if(builtSectSites!=null)for(var s:builtSectSites)if(s.intersects((int)x,(int)z,(int)x,(int)z,0)){
-                int lx=(int)StrictMath.floor(x)-s.x(),lz=(int)StrictMath.floor(z)-s.z();
+            int wx=(int)StrictMath.floor(x), wz=(int)StrictMath.floor(z);
+            if(builtSectSites!=null)for(var s:builtSectSites)if(s.intersects(wx,wz,wx,wz,0)){
+                int lx=wx-s.x(),lz=wz-s.z();
                 var terrain=rules.sects.layout(s.blueprintId()).terrain;
-                if(terrain.affects(lx,lz))return new Values(terrain.firstAir(s.baseY(),lx,lz,naturalSurfaceY((int)x,(int)z)),v.qi,v.danger);
+                if(terrain.affects(lx,lz))return new Values(terrain.firstAir(s.baseY(),lx,lz,(int)StrictMath.floor(v.height)),v.qi,v.danger);
             }
             return v;
         }
@@ -653,10 +660,27 @@ public final class WorldPlan {
         int surface=(int)StrictMath.floor(height);
         if(surface<rules.seaLevel-8)return "minecraft:deep_ocean";
         if(surface<rules.seaLevel)return "minecraft:ocean";
+        String settled = settledBiome(x, z);
+        if (settled != null) return settled;
         if(surface<=rules.seaLevel+2)return "minecraft:beach";
         if(rules.ecotone!=null)return rules.ecotone.apply(x,z,originalLandBiome(profile,x,z),this::originalBiomeAt);
         if(rules.ecology!=null)return rules.ecology.biome(climate(x,z,height));
         return originalLandBiome(profile,x,z);
+    }
+    /** One regional foothill biome carries the completed surface across the blueprint edge. */
+    String settledBiome(int x, int z) {
+        var edge = rules.settledEcotone;
+        double width = edge.outerWidth() + edge.edgeWarp() * noise(seed ^ 0x1695DA72L,
+                x/(double)edge.edgeScale(), z/(double)edge.edgeScale());
+        for (var c : cities) if (c.distance(x,z) <= c.bundle().blendMargin + width)
+            return rules.profile(c.regionId()).biomes().get(1);
+        for (var s : settlements) {
+            if (intersects(s, rules.settlements.margin + (int)width, rules.settlements.size, x,z,x,z))
+                return rules.profile(s.host()).biomes().get(1);
+        }
+        if (builtSectSites!=null) for (var s : builtSectSites)
+            if (s.intersects(x,z,x,z,(int)width)) return rules.profile(s.regionId()).biomes().get(1);
+        return null;
     }
     private String originalLandBiome(WorldPlanRules.Profile p,int x,int z){
         double n=noise(seed^mix(p.id().hashCode())^43,x/(rules.terrainScale*2),z/(rules.terrainScale*2));

@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.4
+
+- 新建世界默认选择小型修仙大陆和修仙战斗。玩家从东荒城内三驿主街入世；按住攻击键可持续出招。
+- 舆图移到 H 面板左侧。打坐时可在游戏画面查看当前进度，无须服丹的炼气小阶段在修为与稳定度达标后自动突破。
+- 平缓衔接城镇、宗门外缘与野外地表，清理灵岳下市失去支撑的灯笼和棚布。
+- 扩大东荒四类刷怪群落，由自然刷怪持续生成，保留群落巡逻、呼援和掉落规则。
+
 ## 0.203.3
 
 - 首次进世界时，随熟牛排发放下品玄铁甲四件、玄铁剑、玄铁枪和精铁镐斧铲锄。玩家可以照常修补装备；赠品不能交供货订单，服务器可关闭装备发放。

@@ -156,6 +156,9 @@
     "walled_pass_chance": 1.0
   },
   "spawn": {
-    "excluded_regions": ["donghai"]
-  }
+    "excluded_regions": ["donghai"],
+    "street": {"region": "donghuang", "road": "三驿主街", "local": [91, 325]}
+  },
+  "settled_ecotone": {"outer_width": 48, "edge_warp": 22, "edge_scale": 64},
+  "lingyue_lower_market_bounds": [106, 30, 390, 288, 52, 555]
 }

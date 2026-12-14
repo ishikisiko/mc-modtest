@@ -22,7 +22,7 @@ public record CombatPreference(CombatMode combatMode, SkillBindings skillBinding
     public CombatPreference(CombatMode mode){this(mode,SkillBindings.defaults());}
 
     public static CombatPreference defaultPreference() {
-        return new CombatPreference(CombatMode.VANILLA);
+        return new CombatPreference(CombatMode.CULTIVATION);
     }
 
     public CombatPreference toggled() {

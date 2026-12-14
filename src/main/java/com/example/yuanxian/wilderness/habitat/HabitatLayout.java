@@ -9,7 +9,19 @@ import java.util.function.Predicate;
 
 /** 同世界、同规则及同路网得到同一批据点；规划从不读取或加载区块。 */
 public record HabitatLayout(HabitatRules rules,List<Site> sites,Map<String,String> shortfalls) {
-    public record Site(String id,String kind,int x,int y,int z) {}
+    public record Site(String id,String kind,int x,int y,int z) {
+        boolean contains(int wx, int wz, int radius) {
+            long dx = (long) wx - x, dz = (long) wz - z;
+            return Math.abs(dx) <= radius && Math.abs(dz) <= radius
+                    && dx*dx + dz*dz <= radius*radius + Math.floorMod(dx*13 + dz*7, 7) - 3;
+        }
+    }
+
+    Site spawningAt(int x, int y, int z) {
+        int radius = rules.integer("site_radius");
+        for (var site : sites) if (y == site.y() && site.contains(x, z, radius)) return site;
+        return null;
+    }
     public HabitatLayout {sites=List.copyOf(sites);shortfalls=Collections.unmodifiableMap(new LinkedHashMap<>(shortfalls));}
     public static HabitatLayout plan(WorldPlan world,RoadLayout roads,StarterMineGeneration mines){
         var rules=world.rules().habitats;
@@ -62,5 +74,5 @@ public record HabitatLayout(HabitatRules rules,List<Site> sites,Map<String,Strin
             .warn("东荒生态据点有缺位，主世界继续生成：seed={}，缺位={}",world.seed(),shortfalls);
         return new HabitatLayout(rules,result,shortfalls);
     }
-    public boolean reserved(int x,int y,int z){int radius=rules.integer("site_radius");return sites.stream().anyMatch(s->Math.abs(x-s.x())<=radius&&Math.abs(z-s.z())<=radius&&y>=s.y()-rules.integer("maximum_slope")-1&&y<=s.y()+5);}
+    public boolean reserved(int x,int y,int z){int radius=rules.integer("site_radius");return sites.stream().anyMatch(s->s.contains(x,z,radius)&&y>=s.y()-rules.integer("maximum_slope")-1&&y<=s.y()+5);}
 }

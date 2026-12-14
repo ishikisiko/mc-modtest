@@ -107,6 +107,11 @@ public final class ClientCombatEvents {
             CombatWorldTrails.stop(player.getId());
             ClientCombatState.rejectPrediction();
         }
+        if (minecraft.options.keyAttack.isDown() && minecraft.mouseHandler.isMouseGrabbed()
+                && attackControlAvailable(minecraft, player) && !ClientCultivationState.meditation()
+                        .map(status -> status.state().active()).orElse(false)) {
+            CombatStyles.bundled().styleFor(player.getMainHandItem()).ifPresent(style -> attack(player, style, tick));
+        }
         predictChainedMove(player, tick);
         playLocalCues(tick);
         if (CombatAnimationController.thirdPersonProbeHeld(player)) {
@@ -172,10 +177,7 @@ public final class ClientCombatEvents {
         LocalPlayer player = minecraft.player;
         if (!event.isAttack()
                 || event.getHand() != InteractionHand.MAIN_HAND
-                || player == null
-                || !player.isAlive()
-                || minecraft.screen != null
-                || ClientCombatState.mode() != CombatMode.CULTIVATION) {
+                || !attackControlAvailable(minecraft, player)) {
             return;
         }
         Optional<CombatStyleDefinition> heldStyle = CombatStyles.bundled().styleFor(player.getMainHandItem());
@@ -185,33 +187,26 @@ public final class ClientCombatEvents {
 
         event.setCanceled(true);
         event.setSwingHand(false);
-        if (minecraft.level == null) {
-            return;
-        }
-        long tick = ClientCombatClock.ticks();
-        if (lastAttackIntentTick != Long.MIN_VALUE
-                && tick - lastAttackIntentTick < CLIENT_INTENT_INTERVAL_TICKS) {
-            return;
-        }
+        attack(player, heldStyle.get(), ClientCombatClock.ticks());
+    }
+
+    private static boolean attackControlAvailable(Minecraft minecraft, LocalPlayer player) {
+        return player != null && minecraft.level != null && player.isAlive() && !player.isSpectator()
+                && !player.isUsingItem() && !player.isHandsBusy() && minecraft.screen == null
+                && ClientAdvancedArts.canStartBoundSkill() && ClientCombatState.mode() == CombatMode.CULTIVATION;
+    }
+
+    private static void attack(LocalPlayer player, CombatStyleDefinition style, long tick) {
+        int interval = Math.max(CLIENT_INTENT_INTERVAL_TICKS, style.minimumIntentIntervalTicks());
+        if (lastAttackIntentTick != Long.MIN_VALUE && tick - lastAttackIntentTick < interval
+                || ClientCombatState.localDodgeProtects(tick) || ClientCombatState.predictionPending()) return;
+        boolean chaining = ClientCombatState.localActionActive();
+        if (chaining && (!style.equals(ClientCombatState.localStyle()) || !ClientCombatState.bufferClick(tick, style))) return;
         lastAttackIntentTick = tick;
         PacketDistributor.sendToServer(SwordAttackIntentPayload.INSTANCE);
-        if (ClientCombatState.localDodgeProtects(tick)) {
-            // The server rejects attacks inside the dodge's window: send, but do not predict.
-            return;
-        }
-
-        if (ClientCombatState.localActionActive() || ClientCombatState.predictionPending()) {
-            // The server holds one click from the move's bufferStartTick; remember it here too so
-            // the chained move can be predicted at the chain tick instead of waiting a round trip.
-            CombatStyleDefinition localStyle = ClientCombatState.localStyle();
-            if (localStyle != null) {
-                ClientCombatState.bufferClick(tick, localStyle);
-            }
-            return;
-        }
+        if (chaining || ClientCultivationState.meditation().map(s -> s.state().active()).orElse(false)) return;
         player.swing(InteractionHand.MAIN_HAND, false);
         player.setSprinting(false);
-        CombatStyleDefinition style = heldStyle.get();
         int predictedIndex = ClientCombatState.preparePrediction(tick, style);
         AttackMoveDefinition move = style.move(predictedIndex);
         CombatAnimationController.play(player,move.animation().animationId(),0.0F,(float)Math.clamp(com.example.yuanxian.forging.FoundryEquipment.speed(player.getMainHandItem()),0.5,2));
