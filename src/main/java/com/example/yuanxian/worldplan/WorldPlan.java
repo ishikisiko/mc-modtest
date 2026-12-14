@@ -674,7 +674,8 @@ public final class WorldPlan {
                 x/(double)edge.edgeScale(), z/(double)edge.edgeScale());
         for (var c : cities) if (c.distance(x,z) <= c.bundle().blendMargin + width)
             return rules.profile(c.regionId()).biomes().get(1);
-        for (var s : settlements) {
+        // Settlement candidates sample the underlying biome before the settlement list exists.
+        if (settlements!=null) for (var s : settlements) {
             if (intersects(s, rules.settlements.margin + (int)width, rules.settlements.size, x,z,x,z))
                 return rules.profile(s.host()).biomes().get(1);
         }
