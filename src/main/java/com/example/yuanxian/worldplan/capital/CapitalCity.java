@@ -32,6 +32,25 @@ public record CapitalCity(CapitalGameBundle bundle, int x, int originY, int z, i
         double t = Math.clamp(2*distance/bundle.blendMargin,0,1);
         return center+(nearby-center)*t*t*(3-2*t);
     }
+    public int perimeterCliffDepth(int wx, int wz, long seed) {
+        var cliff = bundle.perimeterCliff;
+        if (cliff == null) return 0;
+        int lx = wx-x, lz = wz-z;
+        double d = distance(wx,wz);
+        if (d<=0 || d>=bundle.blendMargin) return 0;
+        double noise = com.example.yuanxian.region.runtime.RegionGeometry.noise(seed ^ 0x62ABF561L, wx/38.0, wz/38.0);
+        double fade = Math.clamp(d / (bundle.blendMargin*(.82+noise*.18)),0,1);
+        int spread = (int)(d*.45);
+        double rock = 0;
+        if (lz<0 || lz>=bundle.depth) rock = support(cliff.edges().get(lz<0?0:1),lx,spread);
+        if (lx<0 || lx>=bundle.width) rock = Math.max(rock,support(cliff.edges().get(lx<0?2:3),lz,spread));
+        return (int)Math.round(cliff.depth()*rock*(1-fade*fade*(3-2*fade)));
+    }
+    private static double support(String edge, int p, int span) {
+        int i = Math.clamp(p,0,edge.length()-1);
+        int a = Math.clamp(p-span,0,edge.length()-1), b = Math.clamp(p+span,0,edge.length()-1);
+        return (2*(edge.charAt(i)-'0')+(edge.charAt(a)-'0')+(edge.charAt(b)-'0'))*.25;
+    }
     public WorldPlan.Position entrance() {
         var e = bundle.entrance(); return new WorldPlan.Position(x + e.x(), originY + e.y(), z + e.z());
     }

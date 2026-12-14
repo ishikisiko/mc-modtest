@@ -133,6 +133,9 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     from province_capitals.game.market_support import repair, verify_spawn_street
     print('灵岳下市清理失去支撑的装饰格',repair(out,spec['lingyue_lower_market_bounds']),flush=True)
     verify_spawn_street(out,spec['spawn']['street'])
+    from province_capitals.game.capital_perimeter import compile_cliff
+    for seam in spec['capital_perimeter_cliffs']:
+        print(seam['city'],'成品边缘岩层接续格',compile_cliff(out,seam),flush=True)
     if spec['assets']['accepted_versions']!=['v4'] or len(definitions)!=8 or {d['region_id'] for d in definitions}!=regions or len({d['city_id'] for d in definitions})!=8:raise ValueError('V11 必须八城齐全并只使用 v4')
     refs=[];summaries=[]
     for definition in sorted(definitions,key=lambda d:d['city_id']):

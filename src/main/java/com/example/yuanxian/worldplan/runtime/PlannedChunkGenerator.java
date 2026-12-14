@@ -299,8 +299,9 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
         var capital=world.capitalTerrainAt(x,z).orElse(null);
         var ground=capital==null?null:CapitalGamePlacement.foundation(capital.bundle());
         boolean inside=capital!=null&&capital.contains(x,z,0);
+        int cliffDepth=capital==null?0:capital.perimeterCliffDepth(x,z,world.seed());
         for(int y=min;y<max;y++)states[y-min]=capital!=null&&y>=min+5
-            ?CapitalGamePlacement.column(ground,inside,y,target,rules.seaLevel,nativeColumn.getBlock(y))
+            ?CapitalGamePlacement.column(ground,inside,y,target,rules.seaLevel,nativeColumn.getBlock(y),cliffDepth,capital.originY())
             :columnBlock(nativeColumn.getBlock(y),y,target,nativeFloor,liquid,fluid);
         for(var site:world.builtSectSites()){
             if(!site.intersects(x,z,x,z,0))continue;

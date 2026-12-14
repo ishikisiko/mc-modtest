@@ -27,14 +27,18 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class CapitalGamePlacement {
     private static final Map<ServerLevel, Set<String>> VERIFIED = Collections.synchronizedMap(new WeakHashMap<>());
     private static final int MAX_TILE_BYTES = 8 * 1024 * 1024;
-    public record Foundation(BlockState top,BlockState fill,BlockState subsurface,int depth) { }
+    public record Foundation(BlockState top,BlockState fill,BlockState subsurface,int depth,
+                             List<BlockState> strata,int bandHeight) { }
     private CapitalGamePlacement() { }
     public static void clear() { VERIFIED.clear(); }
 
     /** A solid foundation through the entire column; the heightfield value is the TOP SOLID block. */
-    public static BlockState column(Foundation ground,boolean inside,int y,int firstAir,int seaLevel,BlockState original) {
+    public static BlockState column(Foundation ground,boolean inside,int y,int firstAir,int seaLevel,
+                                    BlockState original,int cliffDepth,int originY) {
         if (y >= firstAir) return !inside && y < seaLevel ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
         if (!inside) {
+            if (cliffDepth>0 && y>=firstAir-cliffDepth)
+                return ground.strata().get(Math.floorMod(Math.floorDiv(y-originY,ground.bandHeight()),ground.strata().size()));
             // Preserve native surface materials in the transition; only replace voids with fill.
             if (y >= firstAir - 4 && !original.isAir() && original.getFluidState().isEmpty()) return original;
             return Blocks.STONE.defaultBlockState();
@@ -44,7 +48,9 @@ public final class CapitalGamePlacement {
         return ground.fill();
     }
     public static Foundation foundation(CapitalGameBundle bundle) {
-        return new Foundation(block(bundle.topBlock),block(bundle.fillBlock),block(bundle.subsurfaceBlock),bundle.subsurfaceDepth);
+        var cliff=bundle.perimeterCliff;
+        return new Foundation(block(bundle.topBlock),block(bundle.fillBlock),block(bundle.subsurfaceBlock),bundle.subsurfaceDepth,
+                cliff==null?List.of():cliff.strata().stream().map(CapitalGamePlacement::block).toList(),cliff==null?1:cliff.bandHeight());
     }
     private static BlockState block(String id) {
         ResourceLocation name=ResourceLocation.parse(id);
@@ -61,11 +67,12 @@ public final class CapitalGamePlacement {
             var city=plan.capitalTerrainAt(wx,wz).orElse(null);if(city==null)continue;
             Foundation ground=materials.computeIfAbsent(city.bundle(),CapitalGamePlacement::foundation);
             boolean inside=city.contains(wx,wz,0);
+            int cliffDepth=city.perimeterCliffDepth(wx,wz,plan.seed());
             int target=plan.surfaceY(wx,wz),source=chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG,x,z)+1;
             int max=Math.min(chunk.getMaxBuildHeight(),Math.max(Math.max(source,target),plan.rules().seaLevel));
             for(int y=chunk.getMinBuildHeight()+5;y<max;y++) {
                 at.set(wx,y,wz);var original=chunk.getBlockState(at);
-                var next=column(ground,inside,y,target,plan.rules().seaLevel,original);
+                var next=column(ground,inside,y,target,plan.rules().seaLevel,original,cliffDepth,city.originY());
                 if(next!=original)chunk.setBlockState(at,next,false);
             }
         }

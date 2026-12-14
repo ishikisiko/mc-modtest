@@ -4,6 +4,23 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CapitalPerimeterTest {
+    @Test void authoredEastCliffContinuesPastTheBlueprintAndTapersIntoNaturalGround() throws Exception {
+        var world = new WorldPlan(42, WorldPlanTest.rules());
+        var city = world.capitalOf("donghuang").orElseThrow();
+        var cliff = city.bundle().perimeterCliff;
+        assertNotNull(cliff);
+        boolean continuous=false;
+        for (int dz=0;dz<city.bundle().depth;dz++) {
+            int wx=city.x()-1, wz=city.z()+dz;
+            if (cliff.edges().get(2).charAt(dz)=='1') {
+                assertEquals(cliff.depth(), city.perimeterCliffDepth(wx,wz,world.seed()));
+                continuous=true;
+            }
+            assertEquals(0,city.perimeterCliffDepth(city.x()-city.bundle().blendMargin,wz,world.seed()));
+        }
+        assertTrue(continuous,"东荒西侧成品山坡须有可以接续的陶瓦层");
+    }
+
     @Test void foothillBiomeCoversBothSidesOfPlannedCapitalAndSectEdges() throws Exception {
         var world = new WorldPlan(42, WorldPlanTest.rules());
         for (var city : world.cities()) {

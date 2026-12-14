@@ -16,6 +16,7 @@ public final class CapitalGameBundle {
             "display_name", "layout_family_id", "size", "source_offset", "placement", "terrain", "tiles", "entries", "life");
     public record Entry(String id, int x, int y, int z, String facing) { }
     public record Gate(Entry door, Entry controller) {}
+    public record PerimeterCliff(int depth, int bandHeight, List<String> strata, List<String> edges) {}
     public record QianjiOffice(String variant,String name,String scale,Entry entry,Entry board,Entry reader) { }
     public record Household(String home,String work){}
     /** 只读提示消费实际施工的三维范围，不参与选址或世界生成。 */
@@ -27,6 +28,7 @@ public final class CapitalGameBundle {
     public final String cityId, regionId, displayName, layoutFamily, resource, resourceVersion, manifestHash, bundleHash;
     public final String verticalMode, terrainResource, terrainHash, topBlock, fillBlock, subsurfaceBlock, lifeLayout;
     public final int width, height, depth, anchorY, blendMargin, subsurfaceDepth;
+    public final PerimeterCliff perimeterCliff;
     public final List<WorldPlanRules.Tile> tiles;
     public final List<Entry> entries;
     public final Map<String, Gate> gates;
@@ -71,6 +73,7 @@ public final class CapitalGameBundle {
             throw new IllegalArgumentException("Capital heightfield contract");
         topBlock = blockId(terrain, "top_block"); fillBlock = blockId(terrain, "fill_block");
         subsurfaceBlock = blockId(terrain, "subsurface_block"); subsurfaceDepth = integer(terrain, "subsurface_depth", 0, 16);
+        perimeterCliff = readPerimeterCliff(terrain.getAsJsonObject("perimeter_cliff"));
         byte[] packed = readResource(terrainResource, 16 * 1024 * 1024);
         requireHash(packed, terrainHash, terrainResource);
         int length = Math.multiplyExact(width, depth) * 2;
@@ -267,6 +270,17 @@ public final class CapitalGameBundle {
     public int topSolid(int x, int z) { return topSolid[Math.clamp(z, 0, depth - 1) * width + Math.clamp(x, 0, width - 1)]; }
     public Optional<WorldPlanRules.Tile> tile(int x, int z) { return Optional.ofNullable(tileIndex.get(key(x, z))); }
     public Entry entrance() { return entries.stream().filter(e -> e.id().equals("main_gate")).findFirst().orElse(entries.getFirst()); }
+    private PerimeterCliff readPerimeterCliff(JsonObject cliff) {
+        if (cliff == null) return null;
+        var edges = cliff.getAsJsonArray("edges").asList().stream().map(JsonElement::getAsString).toList();
+        if (edges.size()!=4) throw new IllegalArgumentException("城郊岩层需要四条边缘");
+        for (int i=0;i<4;i++) if (edges.get(i).length()!=(i<2?width:depth) || !edges.get(i).matches("[01]+"))
+            throw new IllegalArgumentException("城郊岩层边缘范围错误");
+        var palette = cliff.getAsJsonArray("strata").asList().stream().map(JsonElement::getAsString).toList();
+        if (palette.isEmpty() || palette.size()>8 || palette.stream().anyMatch(id -> !id.matches("minecraft:[a-z0-9_]+")))
+            throw new IllegalArgumentException("城郊岩层用料错误");
+        return new PerimeterCliff(integer(cliff,"depth",1,32),integer(cliff,"band_height",1,8),palette,edges);
+    }
     public static String templateFile(String template) { return "yuanxian:structure/" + template.substring("yuanxian:".length()) + ".nbt"; }
     private int[] localPoint(JsonArray data) {
         int[] p = point(data);

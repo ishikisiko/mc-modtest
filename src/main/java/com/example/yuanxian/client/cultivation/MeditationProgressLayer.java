@@ -32,7 +32,8 @@ public final class MeditationProgressLayer {
         }
         var profile = ClientCultivationState.latest().orElse(null);
         if (profile == null) return;
-        ModCultivationRegistries.realm(mc.level.registryAccess(), profile.realmId())
+        mc.level.registryAccess().registry(ModCultivationRegistries.REALMS)
+                .flatMap(registry -> registry.getOptional(profile.realmId()))
                 .flatMap(realm -> realm.stages().stream().filter(stage -> stage.id().equals(profile.stageId())).findFirst())
                 .ifPresent(stage -> {
                     long cap = stage.cultivationCap().orElse(0L);
