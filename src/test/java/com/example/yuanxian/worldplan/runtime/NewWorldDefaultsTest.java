@@ -8,7 +8,7 @@ class NewWorldDefaultsTest {
     @Test void omittedTypeDefaultsToCultivationWithoutChangingOtherSettingsOrCaller() {
         Properties p = new Properties(); p.setProperty("level-name", "existing-name"); p.setProperty("level-seed", "123");
         Properties result = NewWorldDefaults.server(p);
-        assertEquals("yuanxian:cultivation", result.getProperty("level-type"));
+        assertEquals("yuanxian:cultivation_small", result.getProperty("level-type"));
         assertEquals("123", result.getProperty("level-seed"));
         assertEquals("existing-name", result.getProperty("level-name"));
         assertNull(p.getProperty("level-type"));

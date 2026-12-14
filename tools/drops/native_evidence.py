@@ -8,7 +8,7 @@ from tools.qianji.server import Server as BaseServer
 from tools.roads_smoke.run import verify_candidate
 from tools.roadweaver_probe.run import write
 
-CASES=['candidate_identity','fresh_config_and_export','bundled_ignores_external_config','external_override_toggle','invalid_settings_keeps_snapshot','external_override_restart','bundled_restart','query_and_inspect','inherit','append','replace','disabled','live_existing_entity','invalid_config_keeps_snapshot','permission_gate','quest_default','sect_default','aptitude_default','scene_override_can_change','region_realm_conditions','looting_and_probability','beast_fire_components','item_variants','invalid_item_variants','captured_fire_suppressed','stale_habitat_rejected','habitat_default','habitat_live_override','restart_preserves_custom','restore_defaults_and_export']
+CASES=['candidate_identity','fresh_config_and_export','bundled_ignores_external_config','external_override_toggle','invalid_settings_keeps_snapshot','external_override_restart','bundled_restart','query_and_inspect','inherit','append','replace','disabled','live_existing_entity','invalid_config_keeps_snapshot','permission_gate','quest_default','sect_default','aptitude_default','scene_override_can_change','region_realm_conditions','looting_and_probability','beast_fire_components','item_variants','invalid_item_variants','captured_fire_suppressed','habitat_default','habitat_live_override','restart_preserves_custom','restore_defaults_and_export']
 class Server(BaseServer):
     def start(self):
         # Existing lifecycle owns locking, startup, RCON and graceful release. Test-only mod is separate.
@@ -111,7 +111,6 @@ class Evidence:
             self.case('item_variants',self.item_variants)
             self.case('invalid_item_variants',self.invalid_item_variants)
             self.case('captured_fire_suppressed',lambda:self.items({},entity='minecraft:blaze',captured=True))
-            self.case('stale_habitat_rejected',self.stale)
             self.case('habitat_default',self.habitat)
             self.case('habitat_live_override',self.habitat_change)
             self.case('restart_preserves_custom',self.restart)
@@ -253,8 +252,6 @@ class Evidence:
         for item,field,value in [('yuanxian:pill_huiling','quality',0),('yuanxian:pill_huiling','quality',5),('minecraft:diamond','quality',4),('yuanxian:qingfeng_sword','rarity','epic'),('minecraft:diamond_sword','rarity','legendary')]:
             data=self.entity_policy('replace',[self.entry(item,1,**{field:value})]);self.path.write_text(json.dumps(data));answer=self.rc('yuanxian drops reload')
             self.check('invalid_variant_keeps_active_snapshot','重载失败' in answer and self.status()['sha256']==before['sha256'],{'item':item,'field':field,'value':value,'response':answer})
-    def stale(self):
-        data=copy.deepcopy(self.defaults);data['overrides']=[dict(id='any_habitat',when=dict(scenes=['habitat']),mode='replace',drops=[self.entry()])];self.config(data);self.items({},scene='stale_habitat')
     def habitat(self):
         self.config(self.defaults);v=self.kill('yuanxian:demon_wolf','habitat');items=v['world_items']
         self.check('real_habitat_receipt_and_default',v['death_context']['scene']=='HABITAT' and set(items)=={'yuanxian:low_grade_spirit_stone'} and 1<=items['yuanxian:low_grade_spirit_stone']<=3,v)

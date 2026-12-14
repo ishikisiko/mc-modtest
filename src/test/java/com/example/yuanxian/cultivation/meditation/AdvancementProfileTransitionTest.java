@@ -12,6 +12,8 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AdvancementProfileTransitionTest {
     @Test
@@ -88,6 +90,25 @@ class AdvancementProfileTransitionTest {
                                 .withCultivationProgress(1000)
                                 .withStability(500),
                         context));
+    }
+
+    @Test
+    void sameRealmQiNeedsBothFullBarsAndAStepWithoutAPill() {
+        var realm = ModCultivationRegistries.QI_REFINING_REALM_ID;
+        var source = ModCultivationRegistries.QI_REFINING_1_STAGE_ID;
+        var target = ModCultivationRegistries.QI_REFINING_2_STAGE_ID;
+        var advance = new AdvancementDefinition(realm, target, AdvancementKind.ORDINARY, 100, 500, 250, 0);
+        var step = new AdvancementContext(realm, source, 1000, advance);
+        var full = sensedProfile().withRealmAndStage(realm, source).withCultivationProgress(1000).withStability(600);
+        assertTrue(AdvancementProfileTransition.automaticQiStage(step));
+        assertTrue(AdvancementProfileTransition.full(full, step, 600));
+        assertFalse(AdvancementProfileTransition.full(full.withStability(599), step, 600));
+        assertFalse(AdvancementProfileTransition.full(full.withCultivationProgress(999), step, 600));
+        assertEquals(target, AdvancementProfileTransition.successReplacement(full, step).stageId());
+        var pill = new AdvancementDefinition(realm, target, AdvancementKind.ORDINARY, 100, 500, 250, 0,
+                java.util.Optional.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("yuanxian", "kaimai_dan")));
+        assertFalse(AdvancementProfileTransition.automaticQiStage(new AdvancementContext(realm, source, 1000, pill)));
+        assertFalse(AdvancementProfileTransition.automaticQiStage(ordinaryContext()));
     }
 
     private static AdvancementContext ordinaryContext() {
