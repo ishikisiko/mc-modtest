@@ -713,8 +713,8 @@ public final class MeditationManager {
             AdvancementContext context, MeditationSession session) {
         var result = CultivationService.replaceProfile(player, AdvancementProfileTransition.successReplacement(profile, context));
         var reason = result.success() ? MeditationStopReason.ADVANCEMENT_COMPLETED : MeditationStopReason.ADVANCEMENT_INVALIDATED;
-        var status = session == null || SESSIONS.get(player.getUUID()) != session
-                ? MeditationStatus.idle(reason) : session.status(reason);
+        if (session != null) SESSIONS.remove(player.getUUID(), session);
+        var status = MeditationStatus.idle(reason);
         notifyStatus(player, status);
         return status;
     }
