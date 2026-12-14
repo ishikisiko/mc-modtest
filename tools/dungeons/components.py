@@ -61,16 +61,17 @@ def boxes(scene):
             last = point
 
 
-def profiles(scene):
+def profiles(scene, *, clearance=()):
     glyphs = [key for key in MATERIAL if key.startswith("glyph_")]
     pieces = cells({"boxes": boxes(scene)}, engraved_roles=glyphs)
     result = {}
-    # 预留箱盖掀起的空间；垂根和斜梁在切格时不能占用这一格。
-    chests = {(x, y + offset, z) for x, y, z in (c["pos"] for c in scene.treasure) for offset in (0, 1)}
+    # 在细部合并成整块之前排除通道和箱盖，避免梁柱重新封住已挖通的阶道。
+    reserved = {(x, y + offset, z) for x, y, z in (c["pos"] for c in scene.treasure) for offset in (0, 1)}
+    reserved.update(clearance)
     for pos, parts in pieces.items():
         x, y, z = pos
         if (
-            pos in chests
+            pos in reserved
             or scene.get(x, y, z)
             or not (0 <= y < scene.h and scene.x0 <= x <= scene.x1 and scene.z0 <= z <= scene.z1)
         ):

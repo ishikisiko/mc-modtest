@@ -140,6 +140,32 @@ class DungeonLayoutTest {
         }
     }
 
+    @Test void mainStairsKeepAllFiveLanesOpenAfterCarvingAndRestoringTheVolume() throws Exception {
+        var rules = preset("cultivation_small").dungeons;
+        for (var form : rules.tombs()) {
+            var grid = rules.volume(form);
+            for (int lane = -2; lane <= 2; lane++) {
+                // 实机曾在桥头铜桩、上闸转角和藏楼檐柱处被挡住。
+                switch (form.layout()) {
+                    case "rift" -> assertPassage(form, grid, lane, 46, 14, null);
+                    case "tide" -> assertPassage(form, grid, 3, 56, 7 + lane, "west");
+                    case "spire" -> assertPassage(form, grid, -13, 50, 10 + lane, "east");
+                }
+            }
+        }
+    }
+
+    private static void assertPassage(DungeonRules.Form form, DungeonVolume grid, int x, int y, int z, String uphill) {
+        int column = grid.offset(x, z);
+        assertTrue(grid.start(column) < y && grid.end(column) >= y + 4);
+        int feet = column + 4 + 2 * (y - grid.start(column));
+        assertNotEquals(0, grid.state(feet - 2));
+        String state = form.palette().get(grid.state(feet));
+        if (uphill == null) assertEquals("minecraft:air", state);
+        else assertTrue(state.startsWith("yuanxian:dungeon_carved_") && state.contains("facing=" + uphill), state);
+        for (int dy = 1; dy <= 3; dy++) assertEquals(0, grid.state(feet + 2 * dy));
+    }
+
     @Test void lampDrawsNeverRepeatEitherRoomAcrossTheTwelveOrderedPairsOfTombs() throws Exception {
         var forms = preset("cultivation_small").dungeons.tombs();
         for (var a : forms) for (var b : forms) {

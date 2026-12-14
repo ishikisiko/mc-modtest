@@ -180,8 +180,9 @@ def rift(g):
             for i in (-1, 1):
                 g.box("ember", cx + i * 2.83, 33.9, z, 0.32, 1.15, 0.91)
         for z in (14, 22):
-            suspended(g, (side * 20, 63, z), (0, 50, z), 3.2, "iron", 0.35)
-            g.box("bronze", 0, 45, z, 1.15, 5.64, 1.15)
+            # 铜桩分列桥头，给五格宽的长阶留出正面出口。
+            suspended(g, (side * 20, 63, z), (side * 3, 50, z), 3.2, "iron", 0.35)
+            g.box("bronze", side * 3, 45, z, 1.15, 5.64, 1.15)
         g.fill("basalt", side * 24 - 2, 20, 16, side * 24 + 2, 37, 20)
         tomb.column(g, side * 21, 38, 13, 23, 1.67)
         g.fill("granite", side * 6, 20, 12, side * 7, 23, 22)
@@ -321,7 +322,7 @@ def spire(g):
         g.oct("brass", 0, y, 20, r, height=2)
     g.box("jade", 0, 63.9, 20, 1.18, 4, 1.18)
     for x in (-14, 14):
-        for z in (9, 31, 40):
+        for z in (6, 31, 40):
             tomb.column(g, x, 20, z, 32, 2.3)
         for z in (15, 26):
             g.box("lacquer", x, 46, z, 1.2, 1.8, 19)

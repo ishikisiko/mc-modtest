@@ -169,9 +169,10 @@ def relocate(g, source, room, slot):
 def surface_material(layout, x, y, z):
     if layout == "rift" and y >= 32 and 14 <= z <= 25:
         return "cedar", "bronze"
-    if layout == "tide" and z > 6:
+    # 上闸长阶跨过水岸分界，五格宽的踏面都用栈道木料。
+    if layout == "tide" and (z > 6 or (y >= 35 and x >= -2 and z >= 5)):
         return "oak", "heart"
-    if layout == "spire" and (y >= 32 or y == 11 and 29 <= x <= 31 and abs(z) == 14):
+    if layout == "spire" and (y >= 32 or (y == 11 and 29 <= x <= 31 and 12 <= abs(z) <= 16)):
         return "wood", "wine"
     return "flag", "jade2"
 
@@ -311,10 +312,12 @@ def create(source, shell, raw, layout):
     paths = cut_paths(g, layout)
     finish_paths(g, paths, layout["id"])
     seal_water(g)
-    parts = components.profiles(g)
-    for x, y, z in paths:
-        for h in range(y, y + 4):
-            parts.pop((x, h, z), None)
+    clearance = {(x, y + dy, z) for x, y, z in paths for dy in range(4)}
+    parts = components.profiles(g, clearance=clearance)
+    chests = {tuple(chest["pos"]) for chest in g.treasure}
+    for pos in clearance:
+        if g.get(*pos) or pos in parts or pos in chests:
+            raise ValueError((layout["id"], "阶道净空被占用", pos))
     parts.update(stair_treads(paths, layout["id"]))
     return g, form, parts
 
