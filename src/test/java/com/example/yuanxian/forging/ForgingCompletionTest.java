@@ -2,6 +2,8 @@ package com.example.yuanxian.forging;
 
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.item.QualityDisplay;
+import com.example.yuanxian.player.StarterGear;
+import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 import java.util.List;
@@ -33,6 +35,27 @@ class ForgingCompletionTest {
             assertEquals(100,ForgedEquipment.qiCost(result,100));
         }
     }
+    @Test void starterGearIsFullDurabilityLowerGradeAndKeepsItsOrderExclusionOnDisk(){
+        var kit = StarterGear.create();
+        assertEquals(List.of("forged_pickaxe", "forged_axe", "forged_shovel", "forged_hoe",
+                "xuantie_sword", "xuantie_spear", "xuantie_helmet", "xuantie_chestplate",
+                "xuantie_leggings", "xuantie_boots"), kit.stream()
+                .map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).toList());
+        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        for (var stack : kit) {
+            assertEquals(1, stack.getCount());
+            assertFalse(stack.isDamaged());
+            assertTrue(WorkshopEquipment.craft(stack).isPresent());
+            assertEquals(ForgeMark.uninfused(1), stack.get(ModDataComponents.FORGE_MARK.get()));
+            var restored = ItemStack.parse(registries, stack.save(registries)).orElseThrow();
+            assertTrue(StarterGear.isIssued(restored));
+            assertEquals(0, CommerceInventory.orderGrade(restored, "chestplate"));
+            var forged = new ItemStack(stack.getItem());
+            ForgingCompletion.stamp(forged, 1);
+            assertEquals(1, CommerceInventory.orderGrade(forged, "chestplate"));
+        }
+    }
+
     @Test void unfinishedStagesAndInvalidQualityCannotComplete(){
         for(int stage=0;stage<4;stage++){
             var piece=new Workpiece("qingfeng_sword",stage,0,0);

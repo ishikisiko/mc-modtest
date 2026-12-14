@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.runtime.commerce;
 
+import com.example.yuanxian.player.StarterGear;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
 import com.example.yuanxian.spiritstone.SpiritStoneDenominations;
@@ -103,7 +104,7 @@ public final class CommerceInventory {
         return switch (kind) {
             case "material" -> 1;
             case "pill" -> stack.getOrDefault(ModDataComponents.PILL_QUALITY.get(), 1);
-            default -> stack.getDamageValue() == 0
+            default -> stack.getDamageValue() == 0 && !StarterGear.isIssued(stack)
                     ? com.example.yuanxian.forging.ForgingQualityDisplay.quality(stack) : 0;
         };
     }

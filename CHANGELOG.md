@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.3
+
+- 首次进世界时，随熟牛排发放下品玄铁甲四件、玄铁剑、玄铁枪和精铁镐斧铲锄。玩家可以照常修补装备；赠品不能交供货订单，服务器可关闭装备发放。
+
 ## 0.203.2
 
 - 沉渊古陵新增悬棺断谷、归潮水宫和九门藏楼，保留原有的照井环陵。每州生成两种不同的布局。三种新布局从祭殿到主墓的落差为 53 格，守灯房的位置、进出路线和交战空间随布局改变。临海古陵会清除天井中原有的海水，井壁落水不再漫上回廊。

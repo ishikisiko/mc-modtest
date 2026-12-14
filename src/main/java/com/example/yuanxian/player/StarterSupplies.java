@@ -1,6 +1,7 @@
 package com.example.yuanxian.player;
 
 import com.mojang.serialization.Codec;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,11 +25,14 @@ public final class StarterSupplies {
                     .serialize(Codec.BOOL).copyOnDeath().build());
     private static final ModConfigSpec SPEC;
     private static final ModConfigSpec.IntValue COOKED_BEEF_COUNT;
+    private static final ModConfigSpec.BooleanValue STARTER_GEAR_ENABLED;
 
     static {
         var builder = new ModConfigSpec.Builder();
         COOKED_BEEF_COUNT = builder.comment("每名玩家首次进入这个世界时获得的熟牛排数量。")
                 .defineInRange("cookedBeefCount", 16, 1, 64);
+        STARTER_GEAR_ENABLED = builder.comment("首次发放物资时附带一套开局装备。")
+                .define("starterGearEnabled", true);
         SPEC = builder.build();
     }
 
@@ -42,8 +46,10 @@ public final class StarterSupplies {
 
     private static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.getData(RECEIVED)) return;
+        List<ItemStack> gear = STARTER_GEAR_ENABLED.get() ? StarterGear.create() : List.of();
         player.setData(RECEIVED, true);
         // 原版背包入口会把放不下的余量掉在玩家脚边，不覆盖已有物品。
+        gear.forEach(player.getInventory()::placeItemBackInInventory);
         player.getInventory().placeItemBackInInventory(new ItemStack(Items.COOKED_BEEF, COOKED_BEEF_COUNT.get()));
     }
 }
