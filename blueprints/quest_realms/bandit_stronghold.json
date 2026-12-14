@@ -85,7 +85,7 @@
     "ridges":[[21,125,34,95,54],[177,143,31,85,62],[95,202,78,34,50]],
     "valleys":[{"points":[[96,0],[96,40],[96,95],[96,147],[96,193]],"floor":12,"width":20}],
     "pools":[],"waterfalls":[],
-    "platforms":[{"rect":[79,5,34,25],"y":12},{"rect":[37,38,119,64],"y":14,"cover":"dirt_path"},{"rect":[40,108,117,33],"y":20,"cover":"dirt_path"},{"rect":[53,153,104,43],"y":26,"cover":"dirt_path"}]
+    "platforms":[{"id":"entry","rect":[79,5,34,25],"y":12},{"id":"outer","rect":[37,38,119,64],"y":14,"cover":"dirt_path"},{"id":"inner","rect":[40,108,117,33],"y":20,"cover":"dirt_path"},{"id":"upper","rect":[53,153,104,43],"y":26,"cover":"dirt_path"}]
   },
   "structures": [
     {"kind":"combat_retaining","name":"内寨挡土墙","pos":[98,14,108],"size":[116,6,2]},
@@ -113,8 +113,8 @@
     {"kind":"combat_cover","name":"演武场西矮墙","pos":[84,20,127],"size":[3,2,7],"material":"stone"},
     {"kind":"combat_cover","name":"演武场东箱堆","pos":[108,20,135],"size":[4,3,5],"material":"planks"},
     {"kind":"combat_weapons","name":"内院兵器架","pos":[126,20,137],"size":[8,4,3]},
-    {"kind":"combat_dummy","name":"演武木桩","pos":[78,20,132],"size":[3,3,3]},
-    {"kind":"combat_dummy","name":"演武木桩","pos":[118,20,126],"size":[3,3,3]},
+    {"kind":"combat_dummy","name":"演武西木桩","pos":[78,20,132],"size":[3,3,3]},
+    {"kind":"combat_dummy","name":"演武东木桩","pos":[118,20,126],"size":[3,3,3]},
     {"kind":"combat_exit","name":"后寨归程台","pos":[130,26,190],"size":[6,4,5]}
   ],
   "encounters": [

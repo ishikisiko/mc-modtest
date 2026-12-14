@@ -54,7 +54,9 @@ def landscape(g):
                 n = noise(x, z, 7, 53)
                 v = noise(x, z, 2.8, 13)
                 r = (abs(x / 63) ** 3.2 + abs((z + 4) / 70) ** 3.2) ** 0.3125
-                if r > 1.018 + 0.042 * n and not (abs(x) < 8 and z < -69):
+                # 转角外墙与室内空气都须归入地宫，接坡不能从墓室内穿过。
+                basement = abs(x) <= 54 and -48 <= z <= 60 and (z >= -32 or abs(x) >= 27)
+                if not basement and r > 1.018 + 0.042 * n and not (abs(x) < 8 and z < -69):
                     continue
                 h = 47 + round(3 * n + 1.5 * v)
                 for a, b, H, R in peaks:
@@ -82,7 +84,7 @@ def landscape(g):
                     cap = "rock2"
                 if h < 43:
                     cap = "shale"
-                bottom = max(0, int((r - 0.84) * 120))
+                bottom = 0 if basement else max(0, int((r - 0.84) * 120))
                 ground(g, x, z, h, cap, "shale", bottom)
                 if h < 43:
                     g.fill("pond", x, h, z, x, 42, z)

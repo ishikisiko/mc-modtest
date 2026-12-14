@@ -21,7 +21,10 @@ public final class DungeonLayout {
 
     public record Site(String id, String region, int group, DungeonRules.Form form, BlockPos origin,
                        Rotation rotation, int radius, int minimumY, Approach approach, List<String> objectives) {
-        public String title() { return form.title() + (group == 1 ? "（甲）" : "（乙）"); }
+        public String title() {
+            String label = form.title() + (group == 1 ? "（甲）" : "（乙）");
+            return form.lampGuard() == null ? label : label + " · " + form.layoutName();
+        }
         public Map<Integer,String> sharedChests() { return form.sharedChests().get(group - 1); }
         public ResourceLocation sharedTable(BlockPos pos) {
             String role = sharedChests().get(form.number(local(pos)));
@@ -89,6 +92,33 @@ public final class DungeonLayout {
         return List.of(rooms.get(random.nextInt(side)),rooms.get(side + random.nextInt(side)));
     }
 
+    /** 乙陵不能复用甲陵的守灯房。先保留抽到的房间，必须换房时尽量保留原路线的长度。 */
+    static List<String> pairedObjectives(List<String> first, DungeonRules.Form form, List<String> drawn) {
+        var rooms = form.objectives();
+        int side = rooms.size() / 2;
+        int target = form.routes().get(rooms.indexOf(drawn.getFirst()) * side + rooms.indexOf(drawn.getLast()) - side);
+        int bestChanges = Integer.MAX_VALUE;
+        int bestDistance = Integer.MAX_VALUE;
+        List<String> best = null;
+        for (int w = 0; w < side; w++) {
+            String west = rooms.get(w);
+            if (first.contains(west)) continue;
+            for (int e = 0; e < side; e++) {
+                String east = rooms.get(side + e);
+                if (first.contains(east)) continue;
+                int changes = (west.equals(drawn.getFirst()) ? 0 : 1) + (east.equals(drawn.getLast()) ? 0 : 1);
+                int distance = Math.abs(form.routes().get(w * side + e) - target);
+                if (changes < bestChanges || changes == bestChanges && distance < bestDistance) {
+                    best = List.of(west, east);
+                    bestChanges = changes;
+                    bestDistance = distance;
+                }
+            }
+        }
+        if (best == null) throw new IllegalStateException("古陵守灯房无法配对 " + form.layout());
+        return best;
+    }
+
     public JsonObject manifest(WorldPlan world, boolean enabled) {
         var result = new JsonObject();
         result.addProperty("seed",Long.toString(world.seed()));
@@ -103,6 +133,7 @@ public final class DungeonLayout {
             row.addProperty("region_name",world.rules().profile(site.region()).name());
             row.addProperty("structure",site.form().id());
             row.addProperty("layout",site.form().layout());
+            row.addProperty("layout_name",site.form().layoutName());
             row.addProperty("group",site.group());
             row.addProperty("name",site.title());
             row.addProperty("shared_chests",site.sharedChests().size());

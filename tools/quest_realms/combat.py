@@ -209,6 +209,40 @@ def dummy(scene, s):
     scene.box(x - .7, y + 2.4, z - .7, 1.4, 1.2, 1.4, 'thatch', 'prop')
 
 
+def trestle(scene, s):
+    """两岸各立一座桥门。桥下只立排架，拉索分段垂至桥身。"""
+    x, y, z = s['pos']
+    length, height, width = s['size']
+    start = x - length // 2
+    front = z - width // 2
+    scene.box(start, y - 1, front, length, 1, width, 'spruce_planks', 'floor')
+    for edge in (front, front + width - 1):
+        scene.box(start, y - 2, edge, length, 2, 1, 'darkwood', 'beam')
+        scene.box(start, y, edge, length, 1, 1, 'wood', 'rail')
+        for u in range(start, start + length, 4):
+            scene.box(u, y, edge, 1, 2, 1, 'bark', 'rail')
+        for i in range(2, length - 2):
+            # 两端锚入门柱；每隔六格用垂索承接横梁。
+            height_above = 2 + round(
+                (height - 4) * ((i - length / 2) / (length / 2 - 2)) ** 2
+            )
+            scene.box(start + i, y + height_above, edge, 1, 1, 1, 'darkwood', 'rail')
+            if (i - 2) % 6 == 0:
+                scene.box(
+                    start + i, y + 1, edge, 1, height_above, 1, 'spruce_log', 'rail'
+                )
+                scene.box(start + i, y + 1, edge, 1, 1, 1, 'lamp', 'lamp')
+    for u in (start + 2, start + length - 3):
+        for w in (front, front + width - 1):
+            scene.box(u - 1, y - height, w - 1, 3, height, 3, 'rock_dark', 'support')
+            scene.box(u - 1, y, w, 3, height, 1, 'bark', 'beam')
+            scene.box(u - 1, y + height - 3, w, 3, 1, 1, 'bronze', 'beam')
+        scene.box(u - 1, y + height - 2, front - 1, 3, 2, width + 2, 'redwood', 'beam')
+        gable(scene, u - 3, y + height, front - 2, 7, width + 4, 'tile_dark')
+    for u in range(start + 4, start + length - 2, 6):
+        scene.box(u, y - 2, front - 1, 1, 1, width + 2, 'bark', 'beam')
+
+
 def exit_stand(scene, s):
     x, y, z = s['pos']
     scene.box(x - 1.5, y, z - 1.5, 3, .8, 3, 'stone', 'detail')
@@ -236,15 +270,89 @@ def pillar(scene, s):
     scene.box(x - w / 2 - 1, y, z - d / 2 - 1, w + 2, .7, d + 2, 'cave_moss', 'cave_detail')
 
 
+def grotto(scene, s):
+    """从矮台长出一簇石笋，苔坡边缘有发光菌盖。"""
+    x, y, z = s['pos']
+    width, height, depth = s['size']
+    material = s['material']
+    for row in range(-depth // 2, depth // 2):
+        span = round(width * 0.5 * math.sqrt(max(0.2, 1 - (row * 2 / depth) ** 2)))
+        scene.box(x - span, y, z + row, 2 * span, 1, 1, material, 'cave_detail')
+    for dx, dz, ratio in ((-2, 0, 0.65), (1, -1, 1), (3, 1, 0.5)):
+        h = round(height * ratio)
+        for level in range(1, h):
+            size = 3 if level < h / 2 else 2 if level < h - 2 else 1
+            scene.box(
+                x + dx - size // 2,
+                y + level,
+                z + dz - size // 2,
+                size,
+                1,
+                size,
+                'cave_tuff',
+                'cave_detail',
+            )
+        if material == 'cave_moss':
+            scene.box(
+                x + dx - 1, y + h, z + dz - 1, 3, 1, 3, 'cave_moss', 'cave_detail'
+            )
+            scene.box(x + dx, y + h - 1, z + dz, 1, 1, 1, 'lamp', 'lamp')
+    scene.box(x - 3, y + 1, z + 2, 2, 1, 1, 'lamp', 'lamp')
+
+
+def ribs(scene, s):
+    """一排外翻的肋骨在通道上方合拢，中央保留五格宽的净空。"""
+    x, y, z = s['pos']
+    width, height, depth = s['size']
+    for dx in range(-width // 2 + 1, width // 2, 3):
+        h = height - round(abs(dx) * 0.4)
+        for side in (-1, 1):
+            for level in range(h):
+                reach = (depth / 2 - 1) * math.sqrt(1 - (level / h) ** 2)
+                scene.box(
+                    x + dx,
+                    y + level,
+                    z + side * reach - 1,
+                    1.5,
+                    1.4,
+                    2,
+                    'bone',
+                    'cave_detail',
+                )
+            scene.box(
+                x + dx,
+                y + h - 1,
+                z + (0 if side > 0 else -3),
+                2,
+                1,
+                3,
+                'bone',
+                'cave_detail',
+            )
+        scene.box(x + dx - 1, y + h - 1, z - 1, 4, 2, 2, 'bone', 'cave_detail')
+
+
 def nest(scene, s):
     x, y, z = s['pos']
     w, h, d = s['size']
-    scene.box(x - w / 2, y, z - d / 2, w, .25, d, 'earth', 'cave_detail')
-    for i in range(3):
-        scene.box(x - w / 2 + i, y + .25 + i * .18, z - d / 2 + i * .6,
-                  w - i * 2, .25, d - i * 1.2, 'thatch', 'cave_detail')
-    for dx in (-w / 2, w / 2 - .5):
-        scene.box(x + dx, y, z - d / 2, .5, min(h, .8), d, 'bark', 'cave_detail')
+    for ix in range(-w // 2, w // 2):
+        for iz in range(-d // 2, d // 2):
+            radius = math.hypot((ix + 0.5) * 2 / w, (iz + 0.5) * 2 / d)
+            if radius > 1.02:
+                continue
+            rim = radius > 0.76
+            scene.box(
+                x + ix,
+                y,
+                z + iz,
+                1,
+                h if rim else 1,
+                1,
+                'bark' if rim else 'thatch',
+                'cave_detail',
+            )
+    for dx in (-w // 4, 0, w // 4):
+        scene.box(x + dx, y + 1, z, 1, 1 if dx else 2, 2, 'plaster', 'cave_detail')
 
 
 def bones(scene, s):
@@ -260,10 +368,10 @@ def bones(scene, s):
 
 
 FORMS = {
-    'combat_house': house, 'combat_gate': gate, 'combat_tower': tower,
+    'combat_bridge': trestle, 'combat_house': house, 'combat_gate': gate, 'combat_tower': tower,
     'combat_stockade': stockade, 'combat_retaining': retaining, 'combat_cover': cover, 'combat_cart': cart,
     'combat_weapons': weapons, 'combat_dummy': dummy, 'combat_exit': exit_stand,
-    'den_rock': rock, 'den_pillar': pillar, 'den_nest': nest, 'den_bones': bones,
+    'den_grotto': grotto, 'den_ribs': ribs, 'den_rock': rock, 'den_pillar': pillar, 'den_nest': nest, 'den_bones': bones,
 }
 
 
@@ -355,7 +463,7 @@ class CombatScene(Scene):
             _, feet, edge = self.walk_level(x + .25, z + .25)
             if not self.path_tile_allowed(x + .25, z + .25, feet):
                 continue
-            mat = 'cave_floor' if edge['kind'] == 'tunnel' else 'stone' if edge['kind'] == 'stairs' else 'dirt_path'
+            mat = {'bridge': 'floor', 'tunnel': 'cave_floor', 'stairs': 'stone'}.get(edge['kind'], 'dirt_path')
             rows.setdefault((feet, iz, mat), []).append(ix)
         for (feet, iz, mat), xs in rows.items():
             start = last = xs[0]
@@ -382,18 +490,46 @@ class StrongholdScene(CombatScene):
     COVER_HEIGHT = .7
 
     def cuts(self, x, z, h):
-        for platform in self.spec['terrain']['platforms']:
+        terrain = self.spec['terrain']
+        material = terrain['cover']
+        for platform in terrain['platforms']:
             px, pz, w, d = platform['rect']
-            if px <= x <= px + w and pz <= z <= pz + d:
-                h = platform['y'] - self.COVER_HEIGHT
+            if not (px <= x <= px + w and pz <= z <= pz + d):
+                continue
+            h = platform['y'] - self.COVER_HEIGHT
+            material = platform.get('cover', terrain['cover'])
+            if 'banks' in platform:
+                # 水道中央能游到石阶，岸边用退台消解直切的平台边缘。
+                east = x > px + w / 2
+                edge = px + w - x if east else x - px
+                phase = z * (0.18 if east else 0.23)
+                shelf = w * (
+                    0.27 + 0.055 * math.sin(phase) + 0.04 * math.cos(phase * 1.75)
+                )
+                if edge < shelf:
+                    rise = math.ceil(
+                        platform['banks'][int(east)] * (1 - edge / shelf) ** 1.65
+                    )
+                    h += rise
+                    material = (
+                        'cave_moss'
+                        if rise <= 2
+                        else 'cave_tuff'
+                        if rise <= 5
+                        else 'cave_rock'
+                    )
         # 装饰与寨墙不承担整地；只对主路和建筑地基塑形。
         distance, feet, _ = self.walk_level(x, z)
         if distance < 4.6:
             h = min(h, feet - 1.2)
         for s in self.spec['structures']:
-            if s['kind'] == 'combat_house' and abs(x - s['pos'][0]) < s['size'][0] / 2 + .5 and abs(z - s['pos'][2]) < s['size'][2] / 2 + .5:
+            if (
+                s['kind'] == 'combat_house'
+                and abs(x - s['pos'][0]) < s['size'][0] / 2 + 0.5
+                and abs(z - s['pos'][2]) < s['size'][2] / 2 + 0.5
+            ):
                 h = min(h, s['pos'][1] - 1.5)
-        return max(1, h), []
+        return max(1, h), material
 
     def terrain(self):
         t = self.spec['terrain']
@@ -401,13 +537,8 @@ class StrongholdScene(CombatScene):
         width, _, depth = self.spec['size']
         for x in range(0, width, cell):
             for z in range(0, depth, cell):
-                h, _ = self.cuts(x + cell / 2, z + cell / 2, self.natural(x + cell / 2, z + cell / 2))
+                h, mat = self.cuts(x + cell / 2, z + cell / 2, self.natural(x + cell / 2, z + cell / 2))
                 self.surface[x, z] = h
-                mat = t['cover']
-                for p in t['platforms']:
-                    px, pz, w, d = p['rect']
-                    if px <= x + cell / 2 <= px + w and pz <= z + cell / 2 <= pz + d:
-                        mat = p.get('cover', mat)
                 self.box(x, 0, z, cell, h, cell, t['rock'], 'geology')
                 self.box(x, h, z, cell, self.COVER_HEIGHT, cell, mat, 'ground')
 
@@ -425,9 +556,9 @@ class StrongholdScene(CombatScene):
 
     def paths_geometry(self):
         super().paths_geometry()
-        # 整段台阶填实到地形，避免台地之间留下悬浮薄板。
+        # 除木桥外，台阶填实到地形。横跨水道的桥面由桥门和排架支承。
         for b in self.boxes.copy():
-            if b[7] == 'path':
+            if b[7] == 'path' and self.materials[b[6]] != 'floor':
                 cell = self.spec['terrain']['surface_cell']
                 low = min(b[1], self.surface.get((math.floor(b[0] / cell) * cell, math.floor(b[2] / cell) * cell), b[1]))
                 if b[1] > low:
@@ -445,6 +576,16 @@ def merge_spans(spans):
 
 
 class DenScene(CombatScene):
+    def ground_role(self, x, z):
+        for room in self.spec['terrain']['rooms']:
+            cx, _, cz = room['center']
+            rx, rz = room['radius']
+            radius = math.hypot((x - cx) / rx, (z - cz) / rz)
+            if radius <= 1 and 'rim' in room:
+                edge = 0.68 + 0.08 * math.sin(x * 0.3) + 0.08 * math.cos(z * 0.29)
+                return room['rim'] if radius > edge else 'cave_floor'
+        return 'cave_tuff' if math.sin(x*.1) + math.cos(z*.13) > .5 else 'cave_floor'
+
     def voids(self, x, z):
         terrain = self.spec['terrain']
         spans, floor_candidates, nearest = [], [], (float('inf'), 14)
@@ -504,14 +645,36 @@ class DenScene(CombatScene):
                     floor, ceiling = spans[0]
                     self.floor_surface[x, z] = floor
                     self.box(x, 0, z, cell, floor - .25, cell, 'cave_rock', 'geology')
-                    self.box(x, floor - .25, z, cell, .25, cell, 'cave_tuff' if math.sin(x * .1) + math.cos(z * .13) > .5 else 'cave_floor', 'cave_floor')
+                    self.box(x, floor - .25, z, cell, .25, cell, self.ground_role(cx,cz), 'cave_floor')
                     ceiling = math.floor(ceiling)
                     if ceiling < h:
                         self.box(x, ceiling, z, cell, h - ceiling, cell, 'cave_rock', 'cave_roof')
                         if (x * 7 + z * 3) % 59 == 0:
-                            self.box(x, ceiling - 1.5, z, cell, 1.5, cell, 'cave_tuff', 'cave_roof')
+                            self.box(
+                                x,
+                                ceiling - 1.5,
+                                z,
+                                cell,
+                                1.5,
+                                cell,
+                                'cave_tuff',
+                                'cave_roof',
+                            )
                 if not skylight and (not spans or spans[0][1] < h):
-                    self.box(x, h, z, cell, .6, cell, 'forest_grass', 'cave_roof')
+                    self.box(x, h, z, cell, 0.6, cell, 'forest_grass', 'cave_roof')
+        for room in t['rooms']:
+            if 'moat' not in room:
+                continue
+            cx, y, cz = room['center']
+            rx, rz = room['radius']
+            inner, outer = room['moat']
+            for x in range(cx - rx, cx + rx):
+                for z in range(cz - rz, cz + rz):
+                    radius = math.hypot((x + 0.5 - cx) / rx, (z + 0.5 - cz) / rz)
+                    if inner < radius < outer and not self.close_to_route(
+                        x + 0.5, z + 0.5, 3.4
+                    ):
+                        self.box(x, y - 0.3, z, 1, 0.3, 1, 'water', 'water')
         for pool in t['pools']:
             x, z, ww, dd = pool['rect']
             self.box(x, pool['y'] - .3, z, ww, .3, dd, 'water', 'water')
@@ -536,12 +699,19 @@ class DenScene(CombatScene):
             rx, rz = room['radius']
             for j in range(12):
                 angle = j * math.tau / 12
-                xx, zz = x + math.cos(angle) * rx * .88, z + math.sin(angle) * rz * .88
+                xx, zz = (
+                    x + math.cos(angle) * rx * 0.88,
+                    z + math.sin(angle) * rz * 0.88,
+                )
                 if self.close_to_route(xx, zz, 6):
                     continue
-                self.box(xx, y + .1, zz, 2, .3, 2, 'moss', 'prop')
+                # 苔石沿洞壁延伸，避免立在通道或出入口中央。
+                self.box(
+                    xx - 1, y, zz - 1, 3, 1, 3, room.get('rim', 'cave_tuff'), 'prop'
+                )
                 if j % 3 == 0:
-                    self.box(xx, y + 2, zz, .5, max(2, room['height'] / 3), .5, 'bark', 'cave_roof')
+                    self.box(xx, y + 1, zz, 1, 2, 1, 'cave_tuff', 'prop')
+                    self.box(xx, y+3, zz, 1, 1, 1, 'lamp', 'prop')
 
 
 SCENES = {'bandit_stronghold': StrongholdScene, 'beast_den': DenScene}

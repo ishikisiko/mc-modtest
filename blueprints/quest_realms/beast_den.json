@@ -78,18 +78,23 @@
   "terrain":{
     "seed":6111302,"base":30,"rock":"rock_dark","cover":"grass","trees":38,"tree_species":"oak",
     "ridges":[[104,115,100,92,53],[46,105,44,70,28],[166,139,44,61,30]],
-    "valleys":[{"points":[[104,0],[104,30],[104,48]],"floor":17,"width":15}],
-    "pools":[{"rect":[157,128,9,8],"y":16,"drained_y":16,"natural":true},{"rect":[128,145,8,7],"y":14,"drained_y":14,"natural":true}],
+    "valleys":[{"id":"entrance","points":[[104,0],[104,30],[104,48]],"floor":17,"width":15}],
+    "pools":[{"id":"east","rect":[157,128,9,8],"y":16,"drained_y":16,"natural":true},{"id":"spring","rect":[128,145,8,7],"y":14,"drained_y":14,"natural":true}],
     "waterfalls":[],"cave_cell":1,"passage_radius":5,"passage_height":8,"section_wall_height":4,"section_wall_band":6,"section_base_y":6,
     "rooms":[
-      {"id":"mouth","center":[104,18,65],"radius":[27,24],"height":19},
-      {"id":"west","center":[57,16,118],"radius":[25,27],"height":20},
-      {"id":"east","center":[152,16,118],"radius":[24,24],"height":18},
-      {"id":"spring","center":[126,14,141],"radius":[17,16],"height":25,"skylight":7},
-      {"id":"boss","center":[104,14,175],"radius":[36,28],"height":29}
+      {"id":"mouth","center":[104,18,65],"radius":[27,24],"height":19,"rim":"cave_moss"},
+      {"id":"west","center":[57,16,118],"radius":[25,27],"height":20,"rim":"cave_dark"},
+      {"id":"east","center":[152,16,118],"radius":[24,24],"height":18,"rim":"earth"},
+      {"id":"spring","center":[126,14,141],"radius":[17,16],"height":25,"rim":"cave_moss","skylight":7},
+      {"id":"boss","center":[104,14,175],"radius":[36,28],"height":29,"rim":"cave_dark"}
     ]
   },
   "structures":[
+    {"kind":"den_grotto","name":"洞口苔坡","pos":[90,18,79],"size":[11,6,7],"material":"cave_moss"},
+    {"kind":"den_grotto","name":"岩柱厅石笋","pos":[73,16,121],"size":[9,9,7],"material":"cave_dark"},
+    {"kind":"den_grotto","name":"赤蜥坡","pos":[162,16,101],"size":[10,7,6],"material":"earth"},
+    {"kind":"den_grotto","name":"巢床藤架","pos":[118,14,197],"size":[9,6,7],"material":"cave_moss"},
+    {"kind":"den_grotto","name":"主巢石笋","pos":[77,14,166],"size":[9,8,7],"material":"cave_dark"},
     {"kind":"den_pillar","name":"入口西岩柱","pos":[92,18,61],"size":[6,13,6]},
     {"kind":"den_rock","name":"入口东侧掩体","pos":[116,18,77],"size":[7,3,5]},
     {"kind":"den_nest","name":"西侧小兽窝","pos":[83,18,75],"size":[8,1,6]},

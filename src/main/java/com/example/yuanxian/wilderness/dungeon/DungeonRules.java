@@ -1,10 +1,8 @@
 package com.example.yuanxian.wilderness.dungeon;
 
-import com.example.yuanxian.resources.BlockRun;
 import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
@@ -94,7 +92,8 @@ public final class DungeonRules {
     }
     public record Chest(String name, String tier, BlockPos pos, int face) {}
     public record FlagCell(BlockPos pos, int raised, int lowered) {}
-    public record Form(String id, String layout, String title, String boss, int routeCount, List<String> objectives, List<String> secret,
+    public record Form(String id, String layout, String layoutName, String title, String boss, int routeCount,
+                       List<String> objectives, List<Integer> routes, List<String> secret,
                        List<Integer> red, List<Integer> study, List<Map<Integer,String>> sharedChests,
                        List<String> supplies, List<String> drops,
                        Guard lampGuard, Map<String,List<BlockPos>> signals, Map<String,List<FlagCell>> standards,
@@ -103,6 +102,7 @@ public final class DungeonRules {
                        String columnsSha256, int blockCount) {
         public Form {
             objectives = List.copyOf(objectives);
+            routes = List.copyOf(routes);
             secret = List.copyOf(secret);
             red = List.copyOf(red);
             study = List.copyOf(study);
@@ -119,6 +119,8 @@ public final class DungeonRules {
             origin = List.copyOf(origin);
             palette = List.copyOf(palette);
         }
+        private String volumeKey() { return id + "/" + layout; }
+
         public Room room(String key) {
             return rooms.stream().filter(r -> r.id().equals(key)).findFirst().orElseThrow();
         }
@@ -132,6 +134,15 @@ public final class DungeonRules {
                     Math.max(-origin.get(1), origin.get(1) + size.get(2) - 1));
         }
         private void check(Combat combat, int setsPerRegion) {
+            if (!layout.matches("[a-z0-9_]+") || layoutName.isBlank())
+                throw new IllegalArgumentException("古迹布局名称无效 " + id);
+            if (lampGuard != null) {
+                int side = objectives.size()/2;
+                if (side < 2 || objectives.size() != side*2 || new HashSet<>(objectives).size() != objectives.size()
+                        || routes.size() != side*side || routes.stream().anyMatch(length -> length <= 0)
+                        || !signals.keySet().containsAll(objectives))
+                    throw new IllegalArgumentException("古陵守灯路线无效 " + layout);
+            }
             if (size.size() != 3 || origin.size() != 2 || size.stream().anyMatch(n -> n < 1 || n > 192)
                     || palette.isEmpty() || !palette.getFirst().equals("minecraft:air") || palette.size() > 65535
                     || chests.size() != 17 || supplies.size() != 6 || drops.size() != 2
@@ -167,23 +178,18 @@ public final class DungeonRules {
                 throw new IllegalArgumentException("古迹战果条件缺失 " + id);
         }
     }
-    private record PairedTomb(String layout, List<String> objectives, Map<String,List<String>> pairs,
-                              Map<String,Room> rooms, Map<String,List<BlockPos>> signals, Map<Integer,Chest> chests,
-                              JsonArray changes, String columnsSha256, int blockCount) {
+    private record TombLayout(String layout, String layoutName, List<String> objectives, List<Integer> routes,
+                              List<Room> rooms, Map<String,List<BlockPos>> signals, List<Chest> chests,
+                              String columnsSha256, int blockCount) {
         Form apply(Form base) {
-            var movedRooms = base.rooms().stream().map(room -> rooms.getOrDefault(room.id(), room)).toList();
-            var movedChests = new ArrayList<>(base.chests());
-            chests.forEach((number, chest) -> movedChests.set(number - 1, chest));
-            var movedSignals = new HashMap<>(base.signals());
-            movedSignals.putAll(signals);
-            return new Form(base.id(), layout, base.title(), base.boss(), base.routeCount(), objectives, base.secret(),
-                    base.red(), base.study(), base.sharedChests(), base.supplies(), base.drops(), base.lampGuard(),
-                    movedSignals, base.standards(), movedRooms, base.entry(), movedChests, base.size(), base.origin(),
+            return new Form(base.id(), layout, layoutName, base.title(), base.boss(), base.routeCount(), objectives,
+                    routes, base.secret(), base.red(), base.study(), base.sharedChests(), base.supplies(), base.drops(),
+                    base.lampGuard(), signals, base.standards(), rooms, base.entry(), chests, base.size(), base.origin(),
                     base.palette(), columnsSha256, blockCount);
         }
     }
     private record Catalog(int schema, Placement placement, Combat combat, List<Form> forms,
-                           PairedTomb pairedTomb, String componentsSha256) {}
+                           List<TombLayout> tombLayouts, String componentsSha256) {}
     private static final class Holder { private static final DungeonRules BUNDLED = new DungeonRules(); }
 
     private final String hash;
@@ -191,9 +197,7 @@ public final class DungeonRules {
     private final Combat combat;
     private final List<Form> forms;
     private final Map<String, DungeonVolume> volumes;
-    private final Form secondTomb;
-    private final DungeonVolume secondVolume;
-    private final Map<String, List<String>> lampPairs;
+    private final List<Form> tombs;
 
     public static DungeonRules read(JsonObject reference) {
         DungeonRules rules = Holder.BUNDLED;
@@ -217,7 +221,7 @@ public final class DungeonRules {
         placement = catalog.placement();
         combat = catalog.combat();
         forms = List.copyOf(catalog.forms());
-        if (catalog.schema() != 2 || !catalog.componentsSha256().equals(WorldPlanRules.sha256(text("components/catalog.json", 8 << 20)))
+        if (catalog.schema() != 3 || !catalog.componentsSha256().equals(WorldPlanRules.sha256(text("components/catalog.json", 8 << 20)))
                 || !forms.stream().map(Form::id).toList().equals(List.of("pagoda","tomb","fort"))
                 || placement.setsPerRegion() != 2 || placement.preferredDistance() < placement.minimumDistance()
                 || placement.skirt() < 1 || placement.skirt() > 64 || placement.grid() < 16
@@ -227,16 +231,22 @@ public final class DungeonRules {
                 || combat.pagoda().cast().size() != 3 || combat.roomLimit() > combat.siteLimit())
             throw new IllegalArgumentException("古迹生成或战斗配置无效");
         forms.forEach(form -> form.check(combat,placement.setsPerRegion()));
-        volumes = forms.stream().collect(Collectors.toUnmodifiableMap(Form::id, f -> DungeonVolume.read(f,placement.skirt())));
+        var loaded = new HashMap<String, DungeonVolume>();
+        for (var form : forms) loaded.put(form.volumeKey(), DungeonVolume.read(form, placement.skirt()));
         var base = forms.stream().filter(form -> form.id().equals("tomb")).findFirst().orElseThrow();
-        var variant = catalog.pairedTomb();
-        secondTomb = variant.apply(base);
-        secondTomb.check(combat,placement.setsPerRegion());
-        var size = base.size();
-        var changes = BlockRun.read(variant.changes(), size.get(0), size.get(1), size.get(2), base.palette().size(), true);
-        secondVolume = volumes.get(base.id()).overlay(secondTomb, placement.skirt(), changes);
-        lampPairs = variant.pairs().entrySet().stream().collect(Collectors.toUnmodifiableMap(
-                Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
+        var layouts = new ArrayList<Form>();
+        layouts.add(base);
+        for (var variant : catalog.tombLayouts()) {
+            var form = variant.apply(base);
+            form.check(combat, placement.setsPerRegion());
+            if (loaded.containsKey(form.volumeKey()) || !Set.copyOf(form.objectives()).equals(Set.copyOf(base.objectives())))
+                throw new IllegalArgumentException("古陵布局重复或守灯房不齐 " + form.layout());
+            loaded.put(form.volumeKey(), loaded.get(base.volumeKey()).overlay(form, placement.skirt()));
+            layouts.add(form);
+        }
+        if (layouts.size() < placement.setsPerRegion()) throw new IllegalArgumentException("同州缺少不同的古陵布局");
+        tombs = List.copyOf(layouts);
+        volumes = Map.copyOf(loaded);
     }
 
     private static String text(String name, int limit) {
@@ -253,11 +263,6 @@ public final class DungeonRules {
     public List<Form> forms() { return forms; }
     public Placement placement() { return placement; }
     public Combat combat() { return combat; }
-    Form secondTomb() { return secondTomb; }
-    List<String> pairedObjectives(List<String> first, List<String> drawn) {
-        var result = lampPairs.get(String.join("/", first) + "/" + String.join("/", drawn));
-        if (result == null) throw new IllegalStateException("古陵守灯配对缺失");
-        return result;
-    }
-    DungeonVolume volume(Form form) { return form == secondTomb ? secondVolume : volumes.get(form.id()); }
+    List<Form> tombs() { return tombs; }
+    DungeonVolume volume(Form form) { return volumes.get(form.volumeKey()); }
 }

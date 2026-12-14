@@ -91,7 +91,8 @@ def compile_layout(spec, rules, palette):
                 feet=scene.walk_level(x+.5,z+.5)[1]
                 probes.add((x,math.ceil(feet),z))
                 if j%rules['lighting']['route_spacing']==0:lights.add((x,math.ceil(feet)+rules['lighting']['height'],z))
-    heights={cell:math.ceil(scene.walk_level(cell[0]+.5,cell[1]+.5)[1]) for cell in route_cells}
+    surfaces={cell:scene.walk_level(cell[0]+.5,cell[1]+.5) for cell in route_cells}
+    heights={cell:math.ceil(surface[1]) for cell,surface in surfaces.items()}
     for x,z in sorted(route_cells):
         yy=heights[x,z]
         for y in range(yy,yy+4):vox.put(x,y,z,'minecraft:air')
@@ -103,7 +104,8 @@ def compile_layout(spec, rules, palette):
             vox.put(x,yy-1,z,f'minecraft:stone_brick_stairs[facing={facing},half=bottom,shape=straight,waterlogged=false]')
         else:
             inside=any(s['kind']=='combat_house' and abs(x+.5-s['pos'][0])<s['size'][0]/2-1 and abs(z+.5-s['pos'][2])<s['size'][2]/2-1 for s in spec['structures'])
-            vox.put(x,yy-1,z,'minecraft:spruce_planks' if inside else 'minecraft:andesite' if ident=='beast_den' else 'minecraft:coarse_dirt')
+            bridge=surfaces[x,z][2]['kind']=='bridge'
+            vox.put(x,yy-1,z,'minecraft:spruce_planks' if inside or bridge else 'minecraft:andesite' if ident=='beast_den' else 'minecraft:coarse_dirt')
     # 每个命名节点和实际出生点保留明确的平整落脚处。
     anchors={n['id']:n['pos'] for n in spec['nodes']}
     actors=[]

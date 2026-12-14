@@ -1,4 +1,5 @@
 """从固定构件组合战斗路线。节点与守敌的身份保留，远征进度按原 ID 结算。"""
+
 from copy import deepcopy
 from itertools import product
 
@@ -11,27 +12,32 @@ def _one(items, key, value):
 
 
 def _apply(spec, module):
-    nodes = spec['nodes']
-    if 'swap' in module:
-        first, second = module['swap']
-        a, b = (_one(nodes, 'id', key) for key in (first, second))
-        a['pos'], b['pos'] = b['pos'], a['pos']
-        rename = {first: second, second: first}
-        for edge in spec['edges']:
-            for key in ('a', 'b'):
-                edge[key] = rename.get(edge[key], edge[key])
-
-    for section, field in (('nodes', 'id'), ('structures', 'name'), ('rooms', 'id')):
+    for section, field in (
+        ('nodes', 'id'),
+        ('structures', 'name'),
+        ('cameras', 'name'),
+        ('rooms', 'id'),
+        ('platforms', 'id'),
+        ('pools', 'id'),
+        ('valleys', 'id'),
+    ):
         if section not in module and 'add_' + section not in module:
             continue
-        items = spec['terrain']['rooms'] if section == 'rooms' else spec[section]
+        source = (
+            spec if section in ('nodes', 'structures', 'cameras') else spec['terrain']
+        )
+        items = source[section]
         for name, changes in module.get(section, {}).items():
             _one(items, field, name).update(changes)
         items.extend(module.get('add_' + section, []))
 
+    # 先按原接缝查找，允许在同一模块内更换多条边的终点。
+    edges = {(item['a'], item['b']): item for item in spec['edges']}
+    if len(edges) != len(spec['edges']):
+        raise ValueError('重复的路线起止点')
     for key, values in module.get('edges', {}).items():
         a, b = key.split('/')
-        _one([edge for edge in spec['edges'] if edge['a'] == a], 'b', b).update(values)
+        edges[a, b].update(values)
     spec['edges'].extend(module.get('add_edges', []))
 
     for group, changes in module.get('encounters', {}).items():

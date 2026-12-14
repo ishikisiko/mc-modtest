@@ -1,6 +1,5 @@
 package com.example.yuanxian.wilderness.dungeon;
 
-import com.example.yuanxian.resources.BlockRun;
 import com.mojang.brigadier.StringReader;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -25,35 +24,29 @@ final class DungeonVolume {
     private final BlockState[][] rotated = new BlockState[4][];
 
     static DungeonVolume read(DungeonRules.Form form, int margin) {
-        String file = DungeonRules.ROOT + form.id() + ".bin.gz";
+        return decode(form, margin, form.id() + ".bin.gz", null);
+    }
+
+    DungeonVolume overlay(DungeonRules.Form form, int margin) {
+        return decode(form, margin, form.id() + "_" + form.layout() + ".xor.gz", bytes);
+    }
+
+    private static DungeonVolume decode(DungeonRules.Form form, int margin, String name, byte[] base) {
+        String file = DungeonRules.ROOT + name;
         try (var input = DungeonVolume.class.getResourceAsStream(file)) {
             if (input == null) throw new IOException("缺少 " + file);
             try (var stream = new GZIPInputStream(input)) {
                 byte[] raw = stream.readNBytes(LIMIT + 1);
                 if (raw.length > LIMIT) throw new IOException("施工数据过大 " + file);
+                if (base != null) {
+                    if (raw.length != base.length) throw new IOException("古陵差量长度与基图不符");
+                    // 原图保持不变；只在解压后的数组内还原包括显式空气在内的施工列。
+                    for (int i = 0; i < raw.length; i++) raw[i] ^= base[i];
+                }
                 return new DungeonVolume(form, margin, raw);
             }
         } catch (IOException | NoSuchAlgorithmException e) {
             throw new IllegalStateException("古迹施工数据无法读取 " + file, e);
-        }
-    }
-
-    DungeonVolume overlay(DungeonRules.Form form, int margin, List<BlockRun> changes) {
-        byte[] result = bytes.clone();
-        for (var run : changes) {
-            int column = offset(form.origin().get(0) + run.x(), form.origin().get(1) + run.z());
-            if (column < 0 || run.y() < start(column) || run.y() + run.height() > end(column))
-                throw new IllegalArgumentException("古陵布局超出施工列：" + run);
-            int cursor = column + 4 + 2 * (run.y() - start(column));
-            for (int i = 0; i < run.height(); i++) {
-                result[cursor++] = (byte)(run.material() >>> 8);
-                result[cursor++] = (byte)run.material();
-            }
-        }
-        try {
-            return new DungeonVolume(form, margin, result);
-        } catch (IOException | NoSuchAlgorithmException error) {
-            throw new IllegalStateException("古陵变体无法还原：" + form.layout(), error);
         }
     }
 

@@ -230,13 +230,14 @@ class Scene:
 
     def trees(self):
         t=self.spec['terrain'];width,_,depth=self.spec['size'];placed=[]
+        water = [*t['pools'], *(p for p in t.get('platforms', []) if p.get('cover') == 'water')]
         for _ in range(t['trees']*20):
             if len(placed)>=t['trees']:break
             x=self.rng.randrange(10,width-10);z=self.rng.randrange(12,depth-10)
             if self.close_to_route(x,z,9):continue
             if any(abs(x-s['pos'][0])<s['size'][0]/2+8 and abs(z-s['pos'][2])<s['size'][2]/2+8 for s in self.spec['structures']):continue
             if any(math.hypot(x-a,z-b)<11 for a,b in placed):continue
-            if any(p['rect'][0]-4<x<p['rect'][0]+p['rect'][2]+4 and p['rect'][1]-4<z<p['rect'][1]+p['rect'][3]+4 for p in t['pools']):continue
+            if any(p['rect'][0]-4<x<p['rect'][0]+p['rect'][2]+4 and p['rect'][1]-4<z<p['rect'][1]+p['rect'][3]+4 for p in water):continue
             if any(abs(x-f['pos'][0])<f['width']+6 and abs(z-f['pos'][2])<12 for f in t['waterfalls']):continue
             if any(distance_segment(x,z,a,b)[0]<c['width']+3 for c in t.get('watercourses',[])for a,b in zip(c['points'],c['points'][1:])):continue
             y=self.natural(x,z)+1

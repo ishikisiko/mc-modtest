@@ -66,7 +66,13 @@ public final class DungeonPlanner {
     }
 
     public DungeonLayout plan() {
-        for (WorldPlan.Region region : world.regions()) {
+        // 每轮每种布局各作一次甲陵和乙陵。后一轮改变配对间隔，八州可见四种古陵的全部六种组合。
+        var tombs = new ArrayList<>(rules.tombs());
+        var random = new SplittableRandom(WildernessRules.mix(world.seed()));
+        for (int i = tombs.size() - 1; i > 0; i--) Collections.swap(tombs, i, random.nextInt(i + 1));
+        for (int regionIndex = 0; regionIndex < world.regions().size(); regionIndex++) {
+            var region = world.regions().get(regionIndex);
+            int spacing = 1 + regionIndex / tombs.size() % (tombs.size() - 1);
             List<Candidate> sites = choose(region);
             // 绕六处落点的中心排一圈，同类建筑占相对的两个位置。各州轮换起点。
             double cx = sites.stream().mapToInt(Candidate::x).average().orElseThrow();
@@ -78,11 +84,14 @@ public final class DungeonPlanner {
                 var form = rules.forms().get(i % rules.forms().size());
                 var site = sites.get(i);
                 String id = region.id() + "_" + form.id() + "_" + group;
+                if (form.id().equals("tomb")) {
+                    int index = regionIndex + (group - 1) * spacing;
+                    form = tombs.get(index % tombs.size());
+                }
                 var objectives = DungeonLayout.objectives(form,world.seed(),id);
-                if (group == 2 && form.id().equals("tomb")) {
+                if (group == 2 && form.lampGuard() != null) {
                     var first = selected.get(selected.size() - rules.forms().size());
-                    form = rules.secondTomb();
-                    objectives = rules.pairedObjectives(first.objectives(), objectives);
+                    objectives = DungeonLayout.pairedObjectives(first.objectives(), form, objectives);
                 }
                 var origin = new BlockPos(site.x(),site.floor()-form.entry().getY(),site.z());
                 selected.add(new DungeonLayout.Site(id,region.id(),group,form,origin,site.rotation(),

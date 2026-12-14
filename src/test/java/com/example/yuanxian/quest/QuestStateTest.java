@@ -87,14 +87,42 @@ class QuestStateTest {
         }
     }
 
+    @Test void repeatContractsVisitAllFourLayoutsBeforeStartingANewCycle() {
+        for (String id : QuestRules.get().maps()) {
+            var player = UUID.randomUUID();
+            var state = new QuestState();
+            QuestMap previous = null;
+            for (int cycle = 0; cycle < 3; cycle++) {
+                var seen = new HashSet<String>();
+                for (int i = 0; i < 4; i++) {
+                    var run = issue(state, id, "ximo", player);
+                    var map = QuestMap.get(run);
+                    assertTrue(seen.add(map.layout()));
+                    if (previous != null) {
+                        assertNotEquals(previous.layout(), map.layout());
+                        if (i == 1 || i == 3) {
+                            assertFalse(Arrays.equals(previous.entry(), map.entry()));
+                            assertFalse(Arrays.equals(previous.exit(), map.exit()));
+                        }
+                    }
+                    state.instances.remove(run.id);
+                    state.members.get(player).result = "ABANDONED";
+                    state = QuestState.decode(state.encode());
+                    previous = map;
+                }
+                assertEquals(QuestMap.layouts(id).keySet(), seen);
+            }
+        }
+    }
+
     @Test void invalidLayoutMarkerOrBuildCursorNeverFallsBackToTheBaseMap() {
         var state = new QuestState();
         var run = issue(state, "beast_den", "ximo", UUID.randomUUID());
         String actual = run.layout;
         String marker = run.marker();
-        run.layout = "west_depot";
+        run.layout = "ravine";
         assertThrows(IllegalStateException.class, state::validate);
-        run.layout = QuestMap.choose(run.map, run.seed, actual).layout();
+        run.layout = QuestMap.choose(run.map, run.seed, List.of(actual)).layout();
         assertNotEquals(marker, run.marker());
         assertThrows(IllegalStateException.class, state::validate);
         run.layout = actual;

@@ -1,6 +1,8 @@
 """正式关卡方块导出必须能发现出生点占用、失去支撑和缺失光源。"""
 from copy import deepcopy
 import unittest
+
+import numpy as np
 from tools.quest_realms.game import compile_map, layouts
 from tools.quest_realms.game_audit import audit
 from tools.quest_realms.model import read
@@ -39,13 +41,33 @@ class QuestGameTest(unittest.TestCase):
         ground = next(area['y'] for area in source['terrain']['platforms']
                       for u,v,w,d in [area['rect']] if u <= x < u+w and v <= z < v+d)
         for model in layouts(self.maps['bandit_stronghold']):
-            column = ['minecraft:air'] * model['size'][1]
-            for runs in (model['runs'], model.get('changes', [])):
-                for u,y,v,h,m in runs:
-                    if (u,v) == (x,z):
-                        column[y:y+h] = [model['palette'][m]] * h
-            self.assertEqual('minecraft:coarse_dirt', column[ground-1])
-            self.assertEqual('minecraft:dark_oak_wood', column[ground])
+            w,h,d = model['size']
+            grid = np.zeros((h,d,w), dtype=np.uint16)
+            for runs in (model['runs'],model.get('changes',[])):
+                for u,y,v,n,m in runs:
+                    grid[y:y+n,v,u] = m
+            # 旧寨门前的固定样本。新寨门挪到了西岸，改为检查每棵树的树根。
+            wood = model['palette'].index('minecraft:dark_oak_wood')
+            if model['layout'] == 'base':
+                self.assertEqual('minecraft:coarse_dirt', model['palette'][grid[ground-1,z,x]])
+                self.assertEqual(wood, grid[ground,z,x])
+            trunk = grid == wood
+            leaves = next(i for i,state in enumerate(model['palette']) if state.startswith('minecraft:oak_leaves'))
+            # 松树主干在栅格中占 2×2，四格之后进入树冠；排除一格宽的侧根与门楼横梁。
+            stems = trunk[1:-4] & trunk[2:-3] & trunk[3:-2] & trunk[4:-1] & (grid[5:] == leaves)
+            roots = stems[:,:-1,:-1] & stems[:,1:,:-1] & stems[:,:-1,1:] & stems[:,1:,1:]
+            self.assertTrue(roots.any())
+            self.assertFalse((grid[:-5,:-1,:-1][roots] == 0).any(), model['layout'])
+
+    def test_route_modules_move_the_entry_fights_and_exit(self):
+        for name,base in self.maps.items():
+            plans = list(layouts(base))
+            self.assertEqual(2, len({tuple(m['entry']) for m in plans}))
+            for group in base['encounters']:
+                positions = {tuple(tuple(a['pos']) for a in g['actors']) for m in plans
+                             for g in m['encounters'] if g['id']==group['id']}
+                self.assertEqual(2,len(positions), (name,group['id']))
+            self.assertEqual(4,len({(tuple(m['entry']),tuple(m['exit'])) for m in plans}))
 
     def test_solid_block_at_a_guard_spawn_is_detected(self):
         model=deepcopy(self.maps['bandit_stronghold']);x,y,z=model['encounters'][0]['actors'][0]['pos']

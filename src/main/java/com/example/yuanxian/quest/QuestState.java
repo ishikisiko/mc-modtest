@@ -33,7 +33,7 @@ public final class QuestState {
         public RealmKey key(){return new RealmKey(realm,stage);}
     }
     public static final class Member {
-        public Map<String,String> lastLayouts = new LinkedHashMap<>();
+        public Map<String,List<String>> recentLayouts = new LinkedHashMap<>();
         public UUID instance;public Place outside,inside;public String result="ACTIVE";
         public int rescues,stones,reputation;public boolean participated,pendingReward,claiming,claimed,ascendantManual;
     }
@@ -46,9 +46,14 @@ public final class QuestState {
     Member register(Instance run, UUID player) {
         Member previous = members.get(player);
         var member = new Member();
-        if (previous != null) member.lastLayouts.putAll(previous.lastLayouts);
+        if (previous != null) member.recentLayouts.putAll(previous.recentLayouts);
         member.instance = run.id;
-        member.lastLayouts.put(run.map, run.layout);
+        var recent = new ArrayList<>(member.recentLayouts.getOrDefault(run.map, List.of()));
+        if (recent.size() == QuestMap.layouts(run.map).size()) recent.clear();
+        // 跟队时沿用队长签发的地图，已见的布局只调整顺序。
+        recent.remove(run.layout);
+        recent.add(run.layout);
+        member.recentLayouts.put(run.map, List.copyOf(recent));
         run.party.add(player);
         members.put(player, member);
         return member;
@@ -59,8 +64,8 @@ public final class QuestState {
         if (existing != null && (existing.pendingReward || existing.claiming
                 || instances.containsKey(existing.instance) && existing.result.equals("ACTIVE")))
             throw new IllegalArgumentException("你还有未结束的远征或待领报酬。");
-        String previous = existing == null ? null : existing.lastLayouts.get(map);
-        var definition = QuestMap.choose(map, seed, previous);
+        List<String> recent = existing == null ? List.of() : existing.recentLayouts.getOrDefault(map, List.of());
+        var definition = QuestMap.choose(map, seed, recent);
         var source = WildernessRules.bundled().region(region).orElseThrow();
         var range = definition.realmPool().equals("rogue") ? source.rogue() : source.beast();
         var run = new Instance();
@@ -129,13 +134,16 @@ public final class QuestState {
         }
         for(var e:members.entrySet()){
             var m=e.getValue();if(e.getKey()==null||m==null||m.instance==null||m.rescues<0||m.stones<0||m.reputation<0||m.outside!=null&&(!m.outside.valid()||reserved(m.outside.dimension))||m.inside!=null&&!m.inside.valid())throw new IllegalStateException("远征玩家记录无效");
-            if (m.lastLayouts == null || !QuestRules.get().maps().containsAll(m.lastLayouts.keySet()))
+            if (m.recentLayouts == null || !QuestRules.get().maps().containsAll(m.recentLayouts.keySet()))
                 throw new IllegalStateException("远征布局记录无效");
-            m.lastLayouts.forEach((map, layout) -> {
-                if (!QuestMap.layouts(map).containsKey(layout)) throw new IllegalStateException("远征布局记录无效");
+            m.recentLayouts.forEach((map, list) -> {
+                if (list == null || list.isEmpty() || list.size() != new HashSet<>(list).size()
+                        || !QuestMap.layouts(map).keySet().containsAll(list))
+                    throw new IllegalStateException("远征布局记录无效");
             });
             var active = instances.get(m.instance);
-            if (active != null && !active.layout.equals(m.lastLayouts.get(active.map)))
+            if (active != null && (!m.recentLayouts.containsKey(active.map)
+                    || !active.layout.equals(m.recentLayouts.get(active.map).getLast())))
                 throw new IllegalStateException("队伍布局与远征记录不符");
             if(!Set.of("ACTIVE","SUCCESS","FAILED","ABANDONED").contains(m.result)||m.claimed&&(m.pendingReward||m.claiming)||m.claiming&&(!m.pendingReward||!m.result.equals("SUCCESS"))||m.ascendantManual&&!m.pendingReward&&!m.claimed)throw new IllegalStateException("远征回执无效");
         }

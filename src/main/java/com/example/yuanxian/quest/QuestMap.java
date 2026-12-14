@@ -35,8 +35,19 @@ public record QuestMap(String id, String name, String layout, String layoutName,
         return map;
     }
 
-    static QuestMap choose(String id, long seed, String previous) {
-        var choices = layouts(id).values().stream().filter(map -> !map.layout.equals(previous)).toList();
+    /** 同类悬赏一轮抽完再重排。可以同时换入口和归程台时，优先换掉两段路线。 */
+    static QuestMap choose(String id, long seed, List<String> recent) {
+        var all = layouts(id);
+        var last = recent.isEmpty() ? null : all.get(recent.getLast());
+        var choices = all.values().stream().filter(map -> !recent.contains(map.layout)).toList();
+        if (choices.isEmpty()) {
+            // 新一轮不紧接着重走上一局；保留随机性，避免只在两个对角组合之间循环。
+            choices = all.values().stream().filter(map -> map != last).toList();
+        } else if (last != null) {
+            var different = choices.stream().filter(map ->
+                    !Arrays.equals(map.entry, last.entry) && !Arrays.equals(map.exit, last.exit)).toList();
+            if (!different.isEmpty()) choices = different;
+        }
         if (choices.isEmpty()) return get(id);
         return choices.get(new SplittableRandom(seed).nextInt(choices.size()));
     }

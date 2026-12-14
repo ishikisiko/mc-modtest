@@ -67,47 +67,66 @@ class DungeonLayoutTest {
         assertEquals(67,DungeonPlacement.slope(63,63,72,106,false));
     }
 
-    @Test void exchangedRoomsCarryTheirGuardsSignalsAndChestsAndAllDrawsStayDistinct() throws Exception {
+    private static List<List<String>> lampPairs(DungeonRules.Form form) {
+        var order = form.objectives();
+        return order.subList(0,3).stream().flatMap(west ->
+                order.subList(3,6).stream().map(east -> List.of(west, east))).toList();
+    }
+
+    @Test void tombOverlaysMoveBothFloorsAndCarryTheRoomsGuardsRunesAndChestNumbers() throws Exception {
         var rules = preset("cultivation_small").dungeons;
-        var base = rules.forms().stream().filter(form -> form.id().equals("tomb")).findFirst().orElseThrow();
-        var other = rules.secondTomb();
-        assertEquals(base.entry(), other.entry());
-        assertEquals(base.sharedChests(), other.sharedChests());
-        assertEquals(base.study(), other.study());
-        assertNotEquals(base.columnsSha256(), other.columnsSha256());
-        for (String id : base.objectives()) {
-            String before = switch (id) {
-                case "grave" -> "kiln";
-                case "kiln" -> "grave";
-                default -> id;
-            };
-            var room = other.room(id);
-            assertEquals(base.room(before).bounds(), room.bounds());
-            assertEquals(base.signals().get(before), other.signals().get(id));
-            assertEquals(base.room(id).waves(), room.waves());
-            assertEquals(base.room(id).boxes(), room.boxes());
-            for (int n : room.boxes()) {
-                var chest = other.chest(n);
-                assertTrue(room.contains(chest.pos(), 0));
-                assertEquals(base.chest(n).name(), chest.name());
-                var grid = rules.volume(other);
-                int offset = grid.offset(chest.pos().getX(), chest.pos().getZ());
+        var base = rules.tombs().getFirst();
+        assertEquals(Set.of("well", "rift", "tide", "spire"),
+                rules.tombs().stream().map(DungeonRules.Form::layout).collect(Collectors.toSet()));
+        var digests = new HashSet<String>();
+        var landings = new HashSet<List<Integer>>();
+        var vaults = new HashSet<List<Integer>>();
+        for (var form : rules.tombs()) {
+            assertTrue(digests.add(form.columnsSha256()));
+            assertTrue(landings.add(form.room("well").bounds()));
+            assertTrue(vaults.add(form.room("boss").relic()));
+            assertEquals(base.entry(), form.entry());
+            assertEquals(base.sharedChests(), form.sharedChests());
+            assertEquals(base.study(), form.study());
+            assertEquals(9,form.routes().size());
+            var grid = rules.volume(form);
+            for (String id : form.objectives()) {
+                var room = form.room(id);
+                assertEquals(base.room(id).waves(), room.waves());
+                assertEquals(base.room(id).boxes(), room.boxes());
+                assertTrue(room.contains(form.signals().get(id).getFirst().above(), 0));
+                for (int n : room.boxes()) assertTrue(room.contains(form.chest(n).pos(), 0));
+            }
+            for (int n = 1; n <= 17; n++) {
+                var chest = form.chest(n);
+                assertEquals(base.chest(n).tier(), chest.tier());
+                int offset = grid.offset(chest.pos().getX(),chest.pos().getZ());
                 int cell = offset + 4 + 2 * (chest.pos().getY() - grid.start(offset));
-                assertTrue(other.palette().get(grid.state(cell)).startsWith("yuanxian:" + chest.tier() + "_treasure_chest["));
+                assertTrue(form.palette().get(grid.state(cell)).startsWith("yuanxian:" + chest.tier() + "_treasure_chest["));
+                // 神道东阙后方的箱子就是该列的顶格。
+                if (chest.pos().getY()+1 < grid.end(offset)) assertEquals(0, grid.state(cell+2));
             }
         }
-        var possible = new HashSet<List<String>>();
-        var order = base.objectives();
-        for (String west : order.subList(0,3))
-            for (String east : order.subList(3,6)) possible.add(List.of(west,east));
-        for (var first : possible) for (var desired : possible) {
-            var chosen = rules.pairedObjectives(first, desired);
-            assertEquals(2, chosen.size());
-            assertTrue(other.objectives().subList(0,3).contains(chosen.getFirst()));
-            assertTrue(other.objectives().subList(3,6).contains(chosen.getLast()));
-            for (String id : chosen) {
-                assertFalse(first.contains(id));
-                assertTrue(first.stream().noneMatch(old -> base.room(old).bounds().equals(other.room(id).bounds())));
+        // 东荒临水落点曾在剑冢内保留海水。室内的空气必须由模板负责。
+        var grid = rules.volume(base);
+        int column = grid.offset(-43,58);
+        assertEquals(255, grid.weight(column));
+        int y = base.room("grave").marker().getY() + 1;
+        assertEquals(0, grid.state(column + 4 + 2 * (y - grid.start(column))));
+    }
+
+    @Test void lampDrawsNeverRepeatEitherRoomAcrossTheTwelveOrderedPairsOfTombs() throws Exception {
+        var forms = preset("cultivation_small").dungeons.tombs();
+        for (var a : forms) for (var b : forms) {
+            if (a == b) continue;
+            for (var first : lampPairs(a)) for (var desired : lampPairs(b)) {
+                var chosen = DungeonLayout.pairedObjectives(first, b, desired);
+                assertTrue(lampPairs(b).contains(chosen));
+                for (String id : chosen) {
+                    assertFalse(first.contains(id));
+                    assertTrue(first.stream().noneMatch(old -> a.room(old).bounds().equals(b.room(id).bounds())));
+                }
+                if (first.stream().noneMatch(desired::contains)) assertEquals(desired, chosen);
             }
         }
     }
@@ -138,20 +157,19 @@ class DungeonLayoutTest {
         assertEquals(layout.sites(),replay.sites());
         var positions = new HashSet<>();
         var tables = new HashSet<>();
+        var combinations = new HashSet<Set<String>>();
         for (var region : world.regions()) {
             var sites = layout.sites().stream().filter(s -> s.region().equals(region.id())).toList();
             assertEquals(6,sites.size());
             var tombs = sites.stream().filter(s -> s.form().id().equals("tomb")).toList();
             var a = tombs.getFirst();
             var b = tombs.getLast();
-            assertEquals("base", a.form().layout());
-            assertSame(layout.rules().secondTomb(), b.form());
+            assertNotEquals(a.form().layout(), b.form().layout());
+            combinations.add(Set.of(a.form().layout(), b.form().layout()));
             assertEquals(DungeonLayout.objectives(a.form(),world.seed(),a.id()), a.objectives());
             assertTrue(a.objectives().stream().noneMatch(b.objectives()::contains));
-            if (world.seed() == 0 && region.id().equals("ximo")) {
-                assertEquals(List.of("camp","kiln"), a.objectives());
-                assertEquals(List.of("library","sluice"), b.objectives());
-            }
+            assertEquals(DungeonLayout.pairedObjectives(a.objectives(), b.form(),
+                    DungeonLayout.objectives(b.form(),world.seed(),b.id())), b.objectives());
             for (int group : List.of(1,2)) {
                 var kinds = sites.stream().filter(s -> s.group() == group)
                         .map(s -> s.form().id()).collect(Collectors.toSet());
@@ -195,6 +213,10 @@ class DungeonLayoutTest {
                 assertTrue(rooms.subList(0,3).contains(site.objectives().getFirst()));
                 assertTrue(rooms.subList(3,6).contains(site.objectives().getLast()));
             }
+        }
+        assertEquals(6,combinations.size());
+        for (var form : layout.rules().tombs()) {
+            assertEquals(4, layout.sites().stream().filter(site -> site.form() == form).count());
         }
         assertEquals(816,positions.size());
         assertEquals(40,tables.size());

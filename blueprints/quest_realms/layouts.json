@@ -1,119 +1,313 @@
 {
   "bandit_stronghold": [
     {
-      "id": "west_depot", "label": "西仓粮道", "default": "中庭粮车",
-      "swap": ["granary", "barracks"],
-      "nodes": {
-        "granary": {"name":"西粮仓"},
-        "barracks": {"name":"东营房"},
-        "west_lane": {"name":"粮仓后巷","text":"绕过粮车，沿粮仓后墙登上内寨。"},
-        "east_lane": {"name":"营房外廊","text":"穿过营房，从转运棚后方接近粮车。"},
-        "cart_yard": {"name":"西仓粮道","pos":[82,14,83],"text":"粮车停在西仓和转运棚之间，棚后有一条路绕到守军背面。"}
+      "id":"ravine", "label":"断涧粮道", "default":"中庭粮车",
+      "platforms":{
+        "entry":{"rect":[34,5,36,20],"y":12},
+        "outer":{"rect":[16,32,64,70],"y":21}
       },
-      "edges": {
-        "gate_yard/cart_yard": {"via":[[82,14,69]]},
-        "west_lane/cart_yard": {"via":[]},
-        "east_lane/cart_yard": {"via":[[116,14,98],[84,14,98]]},
-        "cart_yard/inner_gate": {"via":[[84,14,99],[84,20,113]]}
-      },
-      "structures": {
-        "西营房": {"name":"西粮仓","use":"depot","roof_material":"tile_dark"},
-        "东粮仓": {"name":"东营房","use":"barracks"},
-        "西侧粮车": {"pos":[76,14,75],"size":[4,4,8]},
-        "东侧粮车": {"pos":[90,14,90],"size":[4,4,9]}
-      },
-      "add_structures": [
-        {"name":"粮秣转运棚","kind":"combat_house","pos":[103,14,85],"size":[16,7,14],"use":"depot","open_front":true,"doors":["west","east"],"roof_material":"thatch"}
+      "add_platforms":[
+        {"id":"east_bank","rect":[111,40,64,62],"y":14,"cover":"dirt_path"},
+        {"id":"stream","rect":[80,14,31,87],"y":5,"cover":"water","banks":[14,8]},
+        {"id":"outer_step","rect":[31,25,42,7],"y":18,"cover":"grass"}
       ],
-      "encounters": {
-        "cart_clear": {"name":"西仓粮道守敌","positions":[[87,14,74],[78,14,93],[91,14,99]]}
+      "nodes":{
+        "entry":{"pos":[52,12,14],"text":"从西侧山口上行，寨门在石阶顶端。"},
+        "approach":{"pos":[52,21,34]},
+        "gate":{"pos":[52,21,45]},
+        "gate_yard":{"pos":[52,21,61],"name":"西岸外寨","text":"穿过门洞，向右过桥可到粮车场。"},
+        "barracks":{"pos":[43,21,84],"text":"从营房东门沿山坡下行，可以绕过吊桥。"},
+        "west_lane":{"pos":[68,21,85],"name":"涧边岔口","text":"沿山壁下到溪边，或者直接前往内寨。"},
+        "granary":{"pos":[150,14,87],"name":"东崖粮仓","text":"粮仓建在山涧对岸，门前停着两辆粮车。"},
+        "east_lane":{"pos":[128,14,87],"name":"溪谷东岸","text":"溪边石道从这里通往粮仓与车场。"},
+        "cart_yard":{"pos":[142,14,61],"name":"东岸车场","text":"从吊桥下坡，或从溪边绕到粮车侧后。"},
+        "west_watch":{"pos":[26,29,53],"name":"西岸哨楼","text":"哨楼可以俯瞰外寨与吊桥。"}
+      },
+      "add_nodes":[
+        {"id":"bridge_w","name":"西桥门","pos":[76,21,66],"role":"route","text":"桥面通向东岸。"},
+        {"id":"bridge_e","name":"东桥门","pos":[116,21,66],"role":"route","text":"桥头斜坡通到车场。"},
+        {"id":"ford","name":"溪上汀步","pos":[96,6,85],"role":"route","text":"这条路从桥下穿过山涧。"}
+      ],
+      "edges":{
+        "gate_yard/cart_yard":{"b":"bridge_w","via":[[65,21,61],[65,21,66]]},
+        "gate_yard/barracks":{"via":[[43,21,61]]},
+        "barracks/west_lane":{"via":[[68,21,84]]},
+        "west_lane/cart_yard":{"b":"ford","kind":"stairs","via":[[70,21,85],[94,6,85]]},
+        "gate_yard/granary":{"a":"cart_yard","via":[[150,14,61]]},
+        "granary/east_lane":{"via":[]},
+        "east_lane/cart_yard":{"via":[[128,14,61]]},
+        "cart_yard/inner_gate":{"via":[[128,14,61],[128,14,92],[128,20,103],[96,20,103]]},
+        "west_lane/west_steps":{"via":[[68,21,97],[76,21,97]]},
+        "approach/west_watch":{"via":[[23,21,34],[23,29,47],[23,29,53]]}
+      },
+      "add_edges":[
+        {"a":"bridge_w","b":"bridge_e","kind":"bridge","via":[],"requires":[]},
+        {"a":"bridge_e","b":"cart_yard","kind":"stairs","via":[[128,14,66],[142,14,66]],"requires":[]},
+        {"a":"ford","b":"east_lane","kind":"stairs","via":[[105,6,85],[119,14,85],[128,14,85]],"requires":[]}
+      ],
+      "structures":{
+        "完整寨门与门楼":{"pos":[52,21,45]},
+        "西门楼":{"pos":[26,21,53]},
+        "西营房":{"pos":[43,21,84]},
+        "东粮仓":{"pos":[150,14,87],"size":[26,9,20]},
+        "西前栅墙":{"pos":[18,21,45],"size":[4,9,2]},
+        "东前栅墙":{"pos":[75,21,45],"size":[10,9,2]},
+        "外寨西墙":{"pos":[17,21,75],"size":[2,8,54]},
+        "外寨东墙":{"pos":[173,14,71],"size":[2,8,58]},
+        "门后西矮墙":{"pos":[34,21,67],"size":[10,2,3]},
+        "门后东矮墙":{"pos":[62,21,73],"size":[7,2,3]},
+        "西侧粮车":{"pos":[135,14,53],"size":[6,4,9]},
+        "东侧粮车":{"pos":[156,14,69],"size":[5,4,8]}
+      },
+      "add_structures":[
+        {"name":"横涧吊桥","kind":"combat_bridge","pos":[96,21,66],"size":[40,10,10]},
+        {"name":"东岸转运棚","kind":"combat_house","pos":[157,14,50],"size":[22,8,14],"use":"depot","open_front":true,"doors":["north","west"],"roof_material":"tile_dark"},
+        {"name":"东仓护墙","kind":"combat_stockade","pos":[129,14,43],"size":[34,7,2]},
+        {"name":"桥头木垛","kind":"combat_cover","pos":[73,21,57],"size":[7,3,4],"material":"planks"}
+      ],
+      "encounters":{
+        "gate_clear":{"name":"西岸门后守敌","positions":[[46,21,66],[59,21,58]]},
+        "cart_clear":{"name":"东岸粮队","positions":[[138,14,68],[144,14,54],[157,14,62]]}
+      },
+      "cameras":{
+        "寨门外仰望门楼":{"eye":[52,22.62,34],"target":[52,27,48]},
+        "粮车场与两侧营房":{"name":"桥头望向东岸","eye":[72,22.62,66],"target":[127,19,66]},
+        "门楼看向外寨":{"eye":[26,30.62,53],"target":[75,21,65]}
       }
     },
     {
-      "id": "west_gate", "label": "西廊归程台", "default": "东院归程台",
-      "nodes": {
-        "rear_gate": {"name":"主厅西后门","pos":[64,26,186],"text":"主厅西侧门外的廊道通往归程台。"},
-        "store": {"text":"物资屋的东门通往栈道，西门接寨主大堂。"}
+      "id":"peaks","label":"双峰寨西楼","default":"后寨东院",
+      "platforms":{
+        "inner":{"rect":[32,108,141,42],"y":20},
+        "upper":{"rect":[28,150,53,50],"y":34}
       },
-      "edges": {
-        "chief/rear_gate": {"via":[[64,26,176]]},
-        "rear_gate/store": {"a":"chief","via":[[123,26,176]]}
-      },
-      "add_edges": [
-        {"a":"kitchen","b":"west_gallery","kind":"stairs","via":[[52,20,136],[68,20,138],[68,26,156]],"requires":[]}
+      "add_platforms":[
+        {"id":"east_peak","rect":[110,150,66,50],"y":34,"cover":"dirt_path"},
+        {"id":"inner_ravine","rect":[81,147,29,57],"y":6,"cover":"water","banks":[25,25]}
       ],
-      "structures": {
-        "后寨归程台": {"pos":[64,26,189]},
-        "演武场西矮墙": {"pos":[78,20,127]}
+      "nodes":{
+        "training":{"pos":[57,20,141],"name":"西峰山脚校场","text":"从校场向西峰上行，正殿在对岸。"},
+        "armory":{"pos":[120,20,138]},
+        "ramp":{"pos":[57,27,151],"name":"西峰登山道","text":"石阶分两段上行，到西峰后转向东面过桥。"},
+        "boss_court":{"pos":[141,34,154],"name":"东峰大堂前坪","text":"东面山脊和西面吊桥都通向此处。"},
+        "chief":{"pos":[141,34,177],"name":"东峰寨主堂","text":"从堂前正门或侧门入内。"},
+        "west_gallery":{"pos":[116,34,177],"name":"大堂西侧石坪","text":"从大堂侧门去后桥。"},
+        "rear_gate":{"pos":[44,34,181],"name":"西峰吊脚楼","text":"归程台在西楼里，击败寨主后可从后桥前往。"},
+        "return_path":{"pos":[171,27,148],"name":"东壁长阶","text":"从修械棚东面的山阶直上大堂背后。"},
+        "east_watch":{"pos":[171,20,121],"name":"东峰山脚","text":"修械棚外有一条绕上主峰的路。"},
+        "store":{"pos":[66,34,187],"name":"西峰储粮间","text":"过后桥穿过储粮间可以回到归程台。"}
       },
-      "add_structures": [
-        {"name":"西廊望楼","kind":"combat_tower","pos":[61,26,163],"size":[10,14,10]},
-        {"name":"主厅西廊货箱","kind":"combat_cover","pos":[71,26,185],"size":[4,2,6],"material":"planks"}
+      "add_nodes":[
+        {"id":"stream_bed","name":"涧底石滩","role":"optional","text":"沿南侧的石阶可以回到校场。","pos":[96,6,158]},
+        {"id":"fore_w","name":"西峰前桥","role":"route","text":"桥下是山涧。","pos":[74,34,163]},
+        {"id":"fore_e","name":"东峰前桥","role":"route","text":"前方是主厅侧墙。","pos":[116,34,163]},
+        {"id":"back_e","name":"东峰后桥","role":"route","text":"从这里返回西峰。","pos":[116,34,187]},
+        {"id":"back_w","name":"西峰后桥","role":"route","text":"穿过储粮间抵达归程台。","pos":[76,34,187]}
       ],
-      "encounters": {
-        "chief_clear": {"positions":[[89,26,174]]}
+      "edges":{
+        "kitchen/training":{"via":[[52,20,141]]},
+        "inner_gate/training":{"via":[[96,20,132],[72,20,132],[72,20,141]]},
+        "forge/armory":{"via":[[141,20,138]]},
+        "armory/training":{"via":[[78,20,138],[78,20,141]]},
+        "ramp/boss_court":{"b":"fore_w","via":[[57,34,163]]},
+        "boss_court/west_gallery":{"via":[[116,34,154]]},
+        "west_gallery/chief":{"via":[]},
+        "chief/rear_gate":{"a":"fore_e","b":"west_gallery","via":[]},
+        "rear_gate/store":{"via":[[56,34,181],[56,34,187]]},
+        "store/return_path":{"a":"chief","via":[[171,34,177],[171,34,160]]},
+        "return_path/east_watch":{"via":[[171,20,135]]},
+        "east_watch/forge":{"via":[[171,20,120]]}
+      },
+      "add_edges":[
+        {"a":"armory","b":"stream_bed","kind":"stairs","via":[[96,20,138]],"requires":[]},
+        {"a":"fore_w","b":"fore_e","kind":"bridge","via":[],"requires":[]},
+        {"a":"fore_e","b":"boss_court","kind":"path","via":[[116,34,154]],"requires":[]},
+        {"a":"back_e","b":"back_w","kind":"bridge","via":[],"requires":[]},
+        {"a":"back_w","b":"store","kind":"path","via":[],"requires":[]},
+        {"a":"fore_w","b":"rear_gate","kind":"path","via":[[44,34,163]],"requires":[]},
+        {"a":"west_gallery","b":"back_e","kind":"path","via":[[116,34,183]],"requires":[]}
+      ],
+      "structures":{
+        "主厅挡土墙":{"pos":[41,20,150],"size":[26,14,2]},
+        "寨主大堂":{"pos":[141,34,177],"size":[42,13,36]},
+        "后寨物资屋":{"pos":[66,34,187],"size":[16,9,20],"doors":["east","west","south"]},
+        "内寨西墙":{"pos":[33,20,127],"size":[2,8,38]},
+        "内寨东墙":{"pos":[171,20,126],"size":[2,8,36],"gaps":[[112,144]]},
+        "后寨北墙":{"pos":[143,34,199],"size":[66,8,2]},
+        "后寨西墙":{"pos":[29,34,176],"size":[2,8,43]},
+        "演武场西矮墙":{"pos":[39,20,140],"size":[4,3,9]},
+        "演武场东箱堆":{"pos":[68,20,131]},
+        "内院兵器架":{"pos":[120,20,145]},
+        "演武西木桩":{"pos":[47,20,146]},
+        "演武东木桩":{"pos":[64,20,146]},
+        "后寨归程台":{"pos":[44,34,186]}
+      },
+      "add_structures":[
+        {"name":"西峰归程楼","kind":"combat_house","pos":[44,34,183],"size":[22,10,22],"use":"workshop","doors":["south","north","east"],"roof_material":"tile_dark"},
+        {"name":"前山飞桥","kind":"combat_bridge","pos":[95,34,163],"size":[36,11,10]},
+        {"name":"后山廊桥","kind":"combat_bridge","pos":[96,34,187],"size":[36,8,10]},
+        {"name":"东峰护坡","kind":"combat_retaining","pos":[138,20,150],"size":[56,14,2]},
+        {"name":"西峰挡土墙","kind":"combat_retaining","pos":[71,20,150],"size":[20,14,2]},
+        {"name":"西麓栅墙","kind":"combat_stockade","pos":[54,34,199],"size":[50,7,2]},
+        {"name":"校场望楼","kind":"combat_tower","pos":[157,20,141],"size":[14,22,14]}
+      ],
+      "encounters":{
+        "court_clear":{"name":"西峰校场守敌","positions":[[45,20,135],[66,20,141],[78,20,133]]},
+        "chief_clear":{"name":"东峰寨主","positions":[[141,34,181]]}
+      },
+      "cameras":{
+        "内院望向主厅":{"name":"西峰望向主厅","eye":[68,35.62,163],"target":[141,40,177]},
+        "主厅实际内部":{"eye":[141,35.62,164],"target":[141,37,187]}
       }
     }
   ],
   "beast_den": [
     {
-      "id": "east_pillars", "label": "东岩柱厅", "default": "西岩柱厅",
-      "swap": ["badger_hall", "lizard_hall"],
-      "nodes": {
-        "west_pass": {"name":"西侧窄洞","text":"转弯处能看见赤甲蜥的草窝。"},
-        "east_pass": {"name":"东侧折洞","text":"绕过前方的岩壁可以看见岩柱和守兽。"},
-        "link_e": {"text":"连接岩柱厅与采光泉台。"},
-        "link_w": {"text":"连接侧厅与深层汇合处。"}
+      "id":"fangs","label":"折牙岩道","default":"双岔岩厅",
+      "valleys":{"entrance":{"points":[[36,0],[36,26],[49,47]],"floor":21,"width":19}},
+      "rooms":{
+        "mouth":{"center":[54,22,60],"radius":[29,21],"height":23},
+        "west":{"center":[160,12,93],"radius":[30,27],"height":27,"skylight":8,"rim":"cave_moss"},
+        "east":{"center":[44,28,116],"radius":[22,19],"height":19}
       },
-      "edges": {
-        "split/east_pass": {"via":[[118,16,86],[133,16,84]]},
-        "split/west_pass": {"via":[[87,16,101]]}
+      "add_rooms":[
+        {"id":"fangs","center":[113,12,66],"radius":[18,14],"height":27,"skylight":5,"rim":"cave_dark"},
+        {"id":"crawl","center":[91,18,112],"radius":[13,11],"height":12,"rim":"earth"},
+        {"id":"fang_tail","center":[157,12,121],"radius":[13,11],"height":13,"rim":"cave_dark"}
+      ],
+      "pools":{"east":{"rect":[31,118,11,9],"y":28,"drained_y":28}},
+      "nodes":{
+        "entry":{"pos":[36,22,14],"text":"从西侧林谷走到狼群栖息的洞厅。"},
+        "approach":{"pos":[36,22,30]},
+        "mouth":{"pos":[49,22,45]},
+        "wolf_hall":{"pos":[58,22,63],"name":"西口狼窝"},
+        "west_niche":{"pos":[36,22,66]},
+        "east_shelf":{"pos":[74,22,57]},
+        "split":{"pos":[77,22,80],"name":"上下岔口","text":"向东下到巨骨廊，向西上到赤甲蜥栖息的热泉洞。"},
+        "west_pass":{"pos":[110,12,66],"name":"巨骨廊","text":"长阶尽头的巨兽骨架横跨岩道。"},
+        "badger_hall":{"pos":[161,12,92],"name":"天窗守兽厅"},
+        "stone_loop":{"pos":[175,12,85],"name":"天窗后侧"},
+        "west_cache":{"pos":[137,12,65],"name":"旧猎人岩棚"},
+        "east_pass":{"pos":[54,28,97],"name":"热泉上坡"},
+        "lizard_hall":{"pos":[45,28,115],"name":"热泉蜥窝"},
+        "wet_niche":{"pos":[34,28,122],"name":"热泉西岸"},
+        "link_e":{"pos":[77,25,112],"name":"长坡回洞","text":"沿着石坡下降，坡底通到巨骨廊。"},
+        "link_w":{"pos":[157,12,121],"name":"天窗后洞","text":"从后洞可下到采光泉台，也可沿岩脊到汇合处。"}
       },
-      "rooms": {
-        "east": {"height":23,"radius":[26,26],"skylight":5},
-        "west": {"height":16,"radius":[23,24]}
+      "edges":{
+        "west_niche/mouth":{"via":[[32,22,53]]},
+        "east_shelf/split":{"via":[[83,22,65],[83,22,80]]},
+        "wolf_hall/split":{"via":[[58,22,80]]},
+        "split/west_pass":{"via":[[86,22,80],[110,12,80]]},
+        "west_pass/badger_hall":{"via":[[128,12,66],[128,12,92]]},
+        "stone_loop/west_cache":{"via":[[165,12,62]]},
+        "badger_hall/link_w":{"via":[[157,12,102]]},
+        "stone_loop/link_w":{"via":[[180,12,109],[175,12,121]]},
+        "link_w/merge":{"via":[[133,12,121],[110,14,121]]},
+        "split/east_pass":{"via":[[68,22,80],[68,28,97]]},
+        "east_pass/lizard_hall":{"via":[[45,28,97]]},
+        "wet_niche/link_e":{"via":[[61,28,128],[77,25,128]]},
+        "lizard_hall/link_e":{"via":[[61,28,112]]},
+        "link_e/spring":{"b":"west_pass","via":[[104,12,112],[110,12,100]]}
       },
-      "structures": {
-        "岩柱厅前柱": {"pos":[155,16,106],"size":[6,20,7]},
-        "岩柱厅后柱": {"pos":[159,16,131],"size":[7,20,7]},
-        "岩厅侧石": {"pos":[138,16,118]},
-        "赤甲蜥窝": {"pos":[48,16,111]},
-        "侧厅岩柱": {"pos":[52,16,129]}
+      "add_edges":[
+        {"a":"link_w","b":"spring","kind":"tunnel","via":[[157,12,141],[142,14,141]],"requires":[]}
+      ],
+      "structures":{
+        "洞口苔坡":{"pos":[61,22,47]},
+        "岩柱厅石笋":{"pos":[166,12,81]},
+        "赤蜥坡":{"pos":[30,28,111]},
+        "入口西岩柱":{"pos":[43,22,56],"size":[7,19,7]},
+        "入口东侧掩体":{"pos":[67,22,53]},
+        "西侧小兽窝":{"pos":[37,22,71]},
+        "洞口旧骨堆":{"pos":[56,22,44]},
+        "岩柱厅前柱":{"pos":[146,12,81],"size":[7,23,8]},
+        "岩柱厅后柱":{"pos":[170,12,104],"size":[8,25,7]},
+        "岩厅侧石":{"pos":[142,12,100]},
+        "旧猎人遗物边骨":{"pos":[141,12,69]},
+        "赤甲蜥窝":{"pos":[51,28,120]},
+        "侧厅岩柱":{"pos":[39,28,106]}
       },
-      "encounters": {
-        "guardian_clear": {"name":"东岩柱厅守兽","positions":[[146,16,112],[163,16,119]]},
-        "side_optional": {"name":"西洞赤甲蜥","positions":[[58,16,112],[47,16,120]]}
+      "add_structures":[
+        {"name":"横洞巨骨","kind":"den_ribs","pos":[114,12,66],"size":[14,11,16]},
+        {"name":"天窗巨石","kind":"den_rock","pos":[156,12,75],"size":[12,6,9],"material":"cave_tuff"},
+        {"name":"石脊望柱","kind":"den_pillar","pos":[153,12,108],"size":[5,22,7]},
+        {"name":"洞顶落石","kind":"den_rock","pos":[92,18,105],"size":[6,5,5],"material":"moss"}
+      ],
+      "encounters":{
+        "wolves_clear":{"name":"西洞狼群","positions":[[48,22,70],[66,22,68],[56,22,56]]},
+        "guardian_clear":{"name":"天窗守兽","positions":[[153,12,88],[167,12,96]]},
+        "side_optional":{"name":"热泉赤甲蜥","positions":[[54,28,110],[42,28,120]]}
+      },
+      "cameras":{
+        "林缘望向洞口":{"eye":[36,23.62,30],"target":[51,27,51]},
+        "狼群厅实际岩顶":{"eye":[51,23.62,48],"target":[60,26,70]},
+        "岩柱厅与侧向空间":{"name":"天窗守兽厅","eye":[138,13.62,92],"target":[161,18,94]}
       }
     },
     {
-      "id": "west_spring", "label": "西侧天井归程台", "default": "东侧巢床归程台",
-      "nodes": {
-        "exit": {"pos":[56,14,170],"name":"天井归程台","text":"沿巢厅西侧的苔石甬道进入天井，从归程台离开。"}
+      "id":"river","label":"暗河天井","default":"巢床归程台",
+      "rooms":{
+        "boss":{"center":[49,10,171],"radius":[39,31],"height":34,"skylight":11,"rim":"cave_moss","moat":[0.48,0.78]}
       },
-      "edges": {
-        "boss_east/exit": {"a":"boss_west","via":[[72,14,163]]},
-        "exit/nest": {"via":[[63,14,188],[82,14,188]]}
+      "add_rooms":[
+        {"id":"shoal","center":[86,11,156],"radius":[14,10],"height":15},
+        {"id":"river","center":[109,10,185],"radius":[21,14],"height":19,"rim":"cave_dark"},
+        {"id":"outcrop","center":[158,20,181],"radius":[21,21],"height":29,"skylight":10,"rim":"cave_moss"}
+      ],
+      "add_pools":[
+        {"rect":[95,177,26,14],"y":10,"drained_y":10,"natural":true},
+        {"rect":[149,171,7,6],"y":20,"drained_y":20,"natural":true}
+      ],
+      "nodes":{
+        "ante":{"pos":[86,11,156],"name":"浅滩前室","text":"沿左侧岩阶下到暗河，河心的石台上有巨兽。"},
+        "boss":{"pos":[49,10,171],"name":"暗河巢岛","text":"水环绕着西侧巢岛，两道石梁都通向岛心。"},
+        "boss_west":{"pos":[25,10,166],"name":"巢岛西堤","text":"沿着外岸绕到巢床后方。"},
+        "boss_east":{"pos":[74,10,184],"name":"东侧出水口","text":"从巢岛出来沿着水道东行，可以找到通往洞口的斜坡。"},
+        "nest":{"pos":[43,10,191],"name":"深洞巢床"},
+        "exit":{"pos":[158,20,181],"name":"天井归程台","text":"走出暗河，在东侧天井使用归程台。"}
       },
-      "add_edges": [
-        {"a":"boss_east","b":"nest","kind":"tunnel","via":[[128,14,190]],"requires":[]}
+      "add_nodes":[
+        {"id":"spine","name":"水中石梁","pos":[109,10,185],"role":"route","text":"沿露出水面的石梁向东。"},
+        {"id":"climb","name":"东岸斜洞","pos":[140,20,185],"role":"route","text":"石阶通往天井。"}
       ],
-      "add_rooms": [
-        {"id":"well","center":[55,14,172],"radius":[14,14],"height":17,"skylight":6}
-      ],
-      "structures": {
-        "巢厅归程台": {"pos":[54,14,174]},
-        "首领西前岩柱": {"pos":[88,14,164]},
-        "首领东后岩柱": {"pos":[116,14,179]},
-        "首领厅西侧掩体": {"pos":[78,14,186]}
+      "edges":{
+        "merge/ante":{"via":[[104,14,149],[86,11,149]]},
+        "ante/boss":{"via":[[86,11,171],[76,10,171]]},
+        "ante/boss_west":{"via":[[74,10,156],[52,10,148],[29,10,152]]},
+        "boss_west/nest":{"via":[[23,10,187]]},
+        "ante/boss_east":{"a":"boss_west","b":"boss","via":[[35,10,171]]},
+        "boss_east/exit":{"b":"spine","via":[]},
+        "exit/nest":{"a":"boss_east","via":[[64,10,191]]},
+        "boss_east/boss":{"via":[[59,10,184]]}
       },
-      "add_structures": [
-        {"name":"天井口苔岩","kind":"den_rock","pos":[63,14,174],"size":[6,4,5],"material":"moss"},
-        {"name":"天井断岩","kind":"den_pillar","pos":[50,14,164],"size":[4,11,4]},
-        {"name":"天井苔岩","kind":"den_rock","pos":[47,14,179],"size":[6,3,6],"material":"moss"}
+      "add_edges":[
+        {"a":"spine","b":"climb","kind":"tunnel","via":[[120,10,185]],"requires":[]},
+        {"a":"climb","b":"exit","kind":"tunnel","via":[],"requires":[]},
+        {"a":"spine","b":"spring","kind":"tunnel","via":[[109,10,167],[126,14,160]],"requires":[]}
       ],
-      "encounters": {
-        "boss_clear": {"positions":[[97,14,180]]}
-      }
+      "structures":{
+        "巢床藤架":{"pos":[57,10,197]},
+        "主巢石笋":{"pos":[43,10,161]},
+        "首领西前岩柱":{"pos":[37,10,160],"size":[7,26,6]},
+        "首领东后岩柱":{"pos":[67,10,163],"size":[8,24,7]},
+        "首领厅西侧掩体":{"pos":[18,10,176]},
+        "首领厅东侧掩体":{"pos":[76,10,175]},
+        "大型首领巢床":{"pos":[45,10,197],"size":[14,2,6]},
+        "巢厅大型兽骨":{"pos":[31,10,194]},
+        "巢厅归程台":{"pos":[161,20,184]}
+      },
+      "add_structures":[
+        {"name":"天井藤架","kind":"den_grotto","pos":[146,20,191],"size":[11,7,8],"material":"cave_moss"},
+        {"name":"深潭石笋","kind":"den_rock","pos":[54,10,155],"size":[6,7,8],"material":"cave_tuff"},
+        {"name":"巢岛后柱","kind":"den_pillar","pos":[64,10,196],"size":[5,17,6]},
+        {"name":"暗河肋骨","kind":"den_ribs","pos":[111,10,185],"size":[15,11,16]},
+        {"name":"天井悬柱","kind":"den_pillar","pos":[163,20,169],"size":[7,21,6]},
+        {"name":"地下巢床","kind":"den_nest","pos":[167,20,191],"size":[11,2,7]},
+        {"name":"泉眼苔石","kind":"den_rock","pos":[149,20,172],"size":[5,4,6],"material":"moss"}
+      ],
+      "encounters":{"boss_clear":{"name":"暗河巢主","positions":[[48,10,175]]}},
+      "cameras":{"首领巢厅实际空间":{"name":"巢岛与环水","eye":[79,11.62,171],"target":[49,16,171]}}
     }
   ]
 }

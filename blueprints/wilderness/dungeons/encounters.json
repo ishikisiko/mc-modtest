@@ -1,13 +1,5 @@
 {
-  "schema": 2,
-  "paired_tomb": {
-    "layout": "octagon_exchange",
-    "rooms": {"grave": "东北侧剑冢", "kiln": "西北侧蓄火炉室"},
-    "half_span": 9,
-    "height": 12,
-    "floor_range": [17, 28],
-    "start": "well"
-  },
+  "schema": 3,
   "placement": {
     "sets_per_region": 2,
     "skirt": 26,

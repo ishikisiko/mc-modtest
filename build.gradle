@@ -558,7 +558,6 @@ tasks.register('generateProvinceCapitalV11Assets', Exec) {
     inputs.files(files('tools/player_economy_sites.py','blueprints/economy/town_boards.json'),
             fileTree('blueprints/tianheng'),fileTree('tools/tianheng') { exclude '**/__pycache__/**', '**/*.pyc' })
     inputs.files(fileTree('blueprints/wilderness'),fileTree('tools/wilderness_habitats'),fileTree('tools/wilderness_landmarks') { exclude '**/__pycache__/**', '**/*.pyc' },fileTree('src/main/resources/data/yuanxian/worldgen/region_profile'))
-    inputs.file('tools/structure_variants.py')
     inputs.files(fileTree('tools/dungeons') { include '**/*.py' },
             fileTree('tools/lord_manors') { include '**/*.py' },
             files('src/main/resources/data/yuanxian/wilderness/rules.json',

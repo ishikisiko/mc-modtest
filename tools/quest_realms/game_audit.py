@@ -13,8 +13,9 @@ from .combat import SCENES
 def reachable(vox, entry, empty):
     """在最终方块上从入口行走，跨一格台阶时上、下两侧都要有头部空间。"""
     free = np.array([empty(state) for state in vox.palette])[vox.grid()]
+    floor = np.array([not empty(state) and not state.startswith('minecraft:water') for state in vox.palette])[vox.grid()]
     stands = np.zeros_like(free)
-    stands[1:-1] = ~free[:-2] & free[1:-1] & free[2:]
+    stands[1:-1] = floor[:-2] & free[1:-1] & free[2:]
     reached = {tuple(entry)}
     queue = deque(reached)
     while queue:
@@ -59,7 +60,9 @@ def audit(model):
     def stand(p,tag):
         nonlocal checks
         x,y,z=map(round,p);checks+=1
-        if empty(vox.get(x,y-1,z)):failures.append({'kind':'没有足下支撑','at':p,'tag':tag})
+        support = vox.get(x,y-1,z)
+        if empty(support) or support.startswith('minecraft:water'):
+            failures.append({'kind':'没有足下支撑','at':p,'tag':tag})
         for yy in (y,y+1):
             if not empty(vox.get(x,yy,z)):failures.append({'kind':'站立空间被占用','at':[x,yy,z],'tag':tag,'block':vox.get(x,yy,z)})
     def access(p, tag):
@@ -68,7 +71,12 @@ def audit(model):
             failures.append({'kind':'从入口无法到达','at':p,'tag':tag})
     for key,p in model['anchors'].items():access(p,key)
     for group in model['encounters']:
-        for actor in group['actors']:access(actor['pos'],group['id'])
+        for actor in group['actors']:
+            access(actor['pos'],group['id'])
+            x,y,z = actor['pos']
+            if any(not empty(vox.get(u,h,v)) for h in range(y,y+4)
+                   for u in range(x-1,x+2) for v in range(z-1,z+2)):
+                failures.append({'kind':'守敌落点净空不足','at':actor['pos'],'tag':group['id']})
     for x,y,z in model['lighting_probes']:
         checks+=1
         if not any(vox.get(x,yy,z).startswith('minecraft:light[') for yy in (y,y+1,y+2)):
