@@ -228,6 +228,9 @@ class Scene:
     def close_to_route(self,x,z,distance):
         return any(distance_segment(x,z,a,b)[0]<distance for a,b,_ in self.segments)
 
+    def tree_level(self, x, z):
+        return self.natural(x, z) + 1
+
     def trees(self):
         t=self.spec['terrain'];width,_,depth=self.spec['size'];placed=[]
         water = [*t['pools'], *(p for p in t.get('platforms', []) if p.get('cover') == 'water')]
@@ -240,8 +243,9 @@ class Scene:
             if any(p['rect'][0]-4<x<p['rect'][0]+p['rect'][2]+4 and p['rect'][1]-4<z<p['rect'][1]+p['rect'][3]+4 for p in water):continue
             if any(abs(x-f['pos'][0])<f['width']+6 and abs(z-f['pos'][2])<12 for f in t['waterfalls']):continue
             if any(distance_segment(x,z,a,b)[0]<c['width']+3 for c in t.get('watercourses',[])for a,b in zip(c['points'],c['points'][1:])):continue
-            y=self.natural(x,z)+1
-            if y<t['base']-2:continue
+            y = self.tree_level(x, z)
+            if y is None or y < t['base'] - 2:
+                continue
             placed.append((x,z));self.tree(x,y,z,self.rng.randrange(10,18),pine=t['tree_species']=='spruce')
         self.tree_count=len(placed)
 

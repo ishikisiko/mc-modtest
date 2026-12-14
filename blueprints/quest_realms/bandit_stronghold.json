@@ -103,7 +103,7 @@
     {"kind":"combat_stockade","name":"外寨西墙","pos":[39,14,82],"size":[2,8,46]},
     {"kind":"combat_stockade","name":"外寨东墙","pos":[154,14,80],"size":[2,8,58],"gaps":[[98,106]]},
     {"kind":"combat_stockade","name":"内寨西墙","pos":[40,20,124],"size":[2,8,34]},
-    {"kind":"combat_stockade","name":"内寨东墙","pos":[156,20,125],"size":[2,8,32]},
+    {"kind":"combat_stockade","name":"内寨东墙","pos":[156,20,125],"size":[2,8,32],"gaps":[[109,126]]},
     {"kind":"combat_stockade","name":"后寨北墙","pos":[106,26,195],"size":[104,8,2]},
     {"kind":"combat_stockade","name":"后寨西墙","pos":[54,26,175],"size":[2,8,40]},
     {"kind":"combat_cover","name":"门后西矮墙","pos":[84,14,74],"size":[9,2,2],"material":"stone"},
@@ -112,7 +112,7 @@
     {"kind":"combat_cart","name":"东侧粮车","pos":[107,14,82],"size":[5,4,8]},
     {"kind":"combat_cover","name":"演武场西矮墙","pos":[84,20,127],"size":[3,2,7],"material":"stone"},
     {"kind":"combat_cover","name":"演武场东箱堆","pos":[108,20,135],"size":[4,3,5],"material":"planks"},
-    {"kind":"combat_weapons","name":"内院兵器架","pos":[126,20,137],"size":[8,4,3]},
+    {"kind":"combat_weapons","name":"内院兵器架","pos":[129,20,139],"size":[8,4,3]},
     {"kind":"combat_dummy","name":"演武西木桩","pos":[78,20,132],"size":[3,3,3]},
     {"kind":"combat_dummy","name":"演武东木桩","pos":[118,20,126],"size":[3,3,3]},
     {"kind":"combat_exit","name":"后寨归程台","pos":[130,26,190],"size":[6,4,5]}

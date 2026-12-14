@@ -33,6 +33,35 @@ def reachable(vox, entry, empty):
     return reached
 
 
+def unsupported_block(vox, empty):
+    """从地底沿六个面检查连接。水、隐形光源和世界边界都不能托住实物。"""
+    solid = np.array([
+        not empty(state) and state != "minecraft:barrier" and not state.startswith("minecraft:water")
+        for state in vox.palette
+    ])
+    padded = np.pad(solid[vox.grid()], 1)
+    pending = bytearray(padded.tobytes())
+    row = padded.shape[2]
+    layer = row * padded.shape[1]
+    offsets = (1, -1, row, -row, layer, -layer)
+    queue = deque(layer + int(cell) for cell in np.flatnonzero(padded[1]))
+    for cell in queue:
+        pending[cell] = 0
+    while queue:
+        cell = queue.popleft()
+        for offset in offsets:
+            neighbor = cell + offset
+            if pending[neighbor]:
+                pending[neighbor] = 0
+                queue.append(neighbor)
+    cell = pending.find(1)
+    if cell < 0:
+        return None
+    y, within = divmod(cell, layer)
+    z, x = divmod(within, row)
+    return [x - 1, y - 1, z - 1]
+
+
 def audit(model):
     vox=Voxels(model['size'], model['palette'])
     grid=vox.grid()
@@ -42,6 +71,9 @@ def audit(model):
     failures=[];checks=0
     if hashlib.sha256(grid.astype('>u2')).hexdigest() != model['grid_sha256']:
         failures.append({'kind':'布局还原结果与独立施工的方块网格不一致'})
+    floating = unsupported_block(vox, empty)
+    if floating is not None:
+        failures.append({'kind': '实体构件悬空', 'at': floating, 'block': vox.get(*floating)})
     reached = reachable(vox, model['entry'], empty)
     x,y,z = model['exit']
     # 磁石侧面必须露出，且玩家能从入口走到同一侧直接点击。

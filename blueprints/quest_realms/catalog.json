@@ -170,6 +170,8 @@
       "file": "rockery_block/swatch_mossy.png",
       "color": "#6e8060"
     },
+    "river_cap": {"namespace":"minecraft","file":"warped_wart_block.png","color":"#287d74"},
+    "ember_cap": {"namespace":"minecraft","file":"nether_wart_block.png","color":"#991f26"},
     "bone": {
       "namespace":"minecraft",
       "file": "bone_block_side.png",

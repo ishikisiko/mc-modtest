@@ -3,19 +3,9 @@ from __future__ import annotations
 
 import math
 
+from . import den_landmarks
+from .fort_landmarks import gable, peak_hall, watermill
 from .model import Scene, distance_segment
-
-
-def gable(scene, x, y, z, w, d, material):
-    pitch = .42
-    for i in range(math.ceil(w / 2)):
-        width = w - i * 2
-        if width <= 0:
-            break
-        scene.box(x + i, y + i * pitch, z, width, .7, d, material, 'roof')
-        for end in (z, z + d - .7):
-            scene.box(x + i, y + i * pitch - .4, end, width, .5, .7, 'darkwood', 'roof')
-    scene.box(x + w / 2 - .5, y + math.ceil(w / 2) * pitch, z - .5, 1, .8, d + 1, 'darkwood', 'roof')
 
 
 def timber_wall(scene, s, side):
@@ -63,7 +53,10 @@ def house(scene, s):
         scene.box(xx, y + h - 1, z, .7, .8, d, 'darkwood', 'beam')
     for xx in (x, x + w - 1):
         scene.box(xx, y + h - 1.5, z, 1, 1.5, d, 'bark', 'beam')
-    gable(scene, x - 1.5, y + h, z - 1.5, w + 3, d + 3, s.get('roof_material', 'thatch'))
+    if s.get('loft'):
+        peak_hall(scene, s)
+    else:
+        gable(scene, x - 1.5, y + h, z - 1.5, w + 3, d + 3, s.get('roof_material', 'thatch'))
     porch = min(28, w - 4)
     scene.box(cx - porch / 2, y - .3, z - 4, porch, .3, 4, 'floor', 'floor')
     for xx in (cx - porch / 2, cx + porch / 2 - .7):
@@ -95,10 +88,12 @@ def house(scene, s):
         scene.table(x + 4, y + .7, z + d - 7, 7, 3)
         for xx in (x + 3, x + w - 5):
             for zz in (z + 5, z + d - 6):
+                scene.box(xx - .5, y, zz - .5, 1, 2, 1, 'darkwood', 'support')
                 scene.lantern(xx, y + 2, zz)
         for xx in (cx - 7, cx + 7):
             scene.box(xx, y + h - 4, z + d - 1.4, 3.5, 3, .3, 'redwood', 'detail')
     for xx in (x + 2, x + w - 3):
+        scene.box(xx - .5, y, z - 1.5, 1, 2, 1, 'darkwood', 'support')
         scene.lantern(xx, y + 2, z - 1)
 
 
@@ -221,12 +216,14 @@ def trestle(scene, s):
         scene.box(start, y, edge, length, 1, 1, 'wood', 'rail')
         for u in range(start, start + length, 4):
             scene.box(u, y, edge, 1, 2, 1, 'bark', 'rail')
+        last = height - 2
         for i in range(2, length - 2):
             # 两端锚入门柱；每隔六格用垂索承接横梁。
             height_above = 2 + round(
                 (height - 4) * ((i - length / 2) / (length / 2 - 2)) ** 2
             )
-            scene.box(start + i, y + height_above, edge, 1, 1, 1, 'darkwood', 'rail')
+            scene.box(start + i, y + min(last, height_above), edge, 1, abs(last - height_above) + 1, 1, 'darkwood', 'rail')
+            last = height_above
             if (i - 2) % 6 == 0:
                 scene.box(
                     start + i, y + 1, edge, 1, height_above, 1, 'spruce_log', 'rail'
@@ -371,6 +368,8 @@ FORMS = {
     'combat_bridge': trestle, 'combat_house': house, 'combat_gate': gate, 'combat_tower': tower,
     'combat_stockade': stockade, 'combat_retaining': retaining, 'combat_cover': cover, 'combat_cart': cart,
     'combat_weapons': weapons, 'combat_dummy': dummy, 'combat_exit': exit_stand,
+    'combat_wheel': watermill,
+    'den_skull': den_landmarks.skull, 'den_roots': den_landmarks.root_arch, 'den_fungus': den_landmarks.fungus,
     'den_grotto': grotto, 'den_ribs': ribs, 'den_rock': rock, 'den_pillar': pillar, 'den_nest': nest, 'den_bones': bones,
 }
 
@@ -492,6 +491,16 @@ class StrongholdScene(CombatScene):
     def cuts(self, x, z, h):
         terrain = self.spec['terrain']
         material = terrain['cover']
+        # 陡坡先向寨外逐级退让，再按各院和溪床的精确标高整地。
+        for platform in terrain['platforms']:
+            if 'slope' not in platform:
+                continue
+            px, pz, w, d = platform['rect']
+            distance = math.hypot(max(px-x, x-px-w, 0), max(pz-z, z-pz-d, 0))
+            if 0 < distance < platform['slope']:
+                curve = 0.14 + 0.04 * math.sin(z * .24 + x * .13)
+                shelf = math.ceil(distance * (.38 + distance * curve))
+                h = min(h, platform['y'] + shelf - self.COVER_HEIGHT)
         for platform in terrain['platforms']:
             px, pz, w, d = platform['rect']
             if not (px <= x <= px + w and pz <= z <= pz + d):
@@ -576,6 +585,36 @@ def merge_spans(spans):
 
 
 class DenScene(CombatScene):
+    def tree_level(self, x, z):
+        cell = self.spec['terrain']['cave_cell']
+        ground = self.surface.get((x - x % cell, z - z % cell))
+        return None if ground is None else ground + 0.6
+
+    def roof(self, columns, cell):
+        """从山体向内连接洞顶。天窗内零散的薄片没有支撑，也不能在上面种树。"""
+        connected = {pos for pos, (low, _) in columns.items() if low == 0}
+        queue = list(connected)
+        while queue:
+            x, z = queue.pop()
+            low, high = columns[x, z]
+            for pos in ((x - cell, z), (x + cell, z), (x, z - cell), (x, z + cell)):
+                if pos in connected or pos not in columns:
+                    continue
+                bottom, top = columns[pos]
+                if max(low, bottom) < min(high, top):
+                    connected.add(pos)
+                    queue.append(pos)
+
+        for (x, z), (ceiling, h) in columns.items():
+            if (x, z) not in connected:
+                continue
+            self.surface[x, z] = h
+            if ceiling:
+                self.box(x, ceiling, z, cell, h - ceiling, cell, 'cave_rock', 'cave_roof')
+                if (x * 7 + z * 3) % 59 == 0:
+                    self.box(x, ceiling - 1.5, z, cell, 1.5, cell, 'cave_tuff', 'cave_roof')
+            self.box(x, h, z, cell, 0.6, cell, 'forest_grass', 'cave_roof')
+
     def ground_role(self, x, z):
         for room in self.spec['terrain']['rooms']:
             cx, _, cz = room['center']
@@ -583,6 +622,8 @@ class DenScene(CombatScene):
             radius = math.hypot((x - cx) / rx, (z - cz) / rz)
             if radius <= 1 and 'rim' in room:
                 edge = 0.68 + 0.08 * math.sin(x * 0.3) + 0.08 * math.cos(z * 0.29)
+                if 'moat' in room:
+                    return 'cave_moss' if radius < room['moat'][0] - 0.03 else 'cave_dark'
                 return room['rim'] if radius > edge else 'cave_floor'
         return 'cave_tuff' if math.sin(x*.1) + math.cos(z*.13) > .5 else 'cave_floor'
 
@@ -629,13 +670,14 @@ class DenScene(CombatScene):
         w, _, d = self.spec['size']
         self.cave_cells = 0
         self.floor_surface = {}
+        roofs = {}
         for x in range(0, w, cell):
             for z in range(0, d, cell):
                 cx, cz = x + cell / 2, z + cell / 2
                 h = self.natural(cx, cz)
                 spans, nearby_floor, skylight, wall_distance = self.voids(cx, cz)
-                self.surface[x, z] = h
                 if not spans:
+                    roofs[x, z] = (0, h)
                     section_top = min(h, nearby_floor + t['section_wall_height'] if wall_distance < t['section_wall_band'] else t['section_base_y'])
                     self.box(x, 0, z, cell, section_top, cell, 'cave_rock', 'geology')
                     self.box(x, section_top, z, cell, h - section_top, cell, 'cave_rock', 'cave_roof')
@@ -646,34 +688,28 @@ class DenScene(CombatScene):
                     self.floor_surface[x, z] = floor
                     self.box(x, 0, z, cell, floor - .25, cell, 'cave_rock', 'geology')
                     self.box(x, floor - .25, z, cell, .25, cell, self.ground_role(cx,cz), 'cave_floor')
-                    ceiling = math.floor(ceiling)
-                    if ceiling < h:
-                        self.box(x, ceiling, z, cell, h - ceiling, cell, 'cave_rock', 'cave_roof')
-                        if (x * 7 + z * 3) % 59 == 0:
-                            self.box(
-                                x,
-                                ceiling - 1.5,
-                                z,
-                                cell,
-                                1.5,
-                                cell,
-                                'cave_tuff',
-                                'cave_roof',
-                            )
-                if not skylight and (not spans or spans[0][1] < h):
-                    self.box(x, h, z, cell, 0.6, cell, 'forest_grass', 'cave_roof')
+                    if not skylight and ceiling < h:
+                        roofs[x, z] = (math.floor(ceiling), h)
+        self.roof(roofs, cell)
         for room in t['rooms']:
+            if 'ledges' in room:
+                den_landmarks.ledges(self, room)
             if 'moat' not in room:
                 continue
             cx, y, cz = room['center']
             rx, rz = room['radius']
             inner, outer = room['moat']
+            banks = [
+                (s['pos'][0], s['pos'][2], min(s['size'][0], s['size'][2]) / 2)
+                for s in self.spec['structures']
+                if s['kind'] == 'den_fungus' and s['pos'][1] == y
+            ]
             for x in range(cx - rx, cx + rx):
                 for z in range(cz - rz, cz + rz):
                     radius = math.hypot((x + 0.5 - cx) / rx, (z + 0.5 - cz) / rz)
-                    if inner < radius < outer and not self.close_to_route(
-                        x + 0.5, z + 0.5, 3.4
-                    ):
+                    if not inner < radius < outer or self.close_to_route(x + 0.5, z + 0.5, 3.4):
+                        continue
+                    if not any(math.hypot(x - a, z - b) <= r for a, b, r in banks):
                         self.box(x, y - 0.3, z, 1, 0.3, 1, 'water', 'water')
         for pool in t['pools']:
             x, z, ww, dd = pool['rect']
@@ -703,7 +739,7 @@ class DenScene(CombatScene):
                     x + math.cos(angle) * rx * 0.88,
                     z + math.sin(angle) * rz * 0.88,
                 )
-                if self.close_to_route(xx, zz, 6):
+                if self.floor_surface.get((math.floor(xx), math.floor(zz))) != y or self.close_to_route(xx, zz, 6):
                     continue
                 # 苔石沿洞壁延伸，避免立在通道或出入口中央。
                 self.box(

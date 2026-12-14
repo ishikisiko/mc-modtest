@@ -12,8 +12,8 @@
 
 入场、继续远征和救援都会避开已有玩家的身体占位。保存的位置已被队友占据时，服务器重新寻找入口附近的安全站位。
 
-- 山寨依次清理寨门、车场、校场和寨主。中庭的粮车在两排营房之间；断涧粮道的粮车在东岸，可从高桥或溪谷过去。后山若是双峰，寨主在东峰，归程台在西峰楼内；否则沿主厅后门去东院。
-- 兽巢依次清理狼群、守兽和巢主。双岔岩厅的守兽在西洞；折牙岩道向东穿过巨骨廊，守兽在天窗下。赤甲蜥所在的支路可选。遇到暗河时，巢主在西侧巢岛，归程台在石梁对岸的东侧天井；普通巢厅的归程台在巢床东侧。
+- 山寨依次清理寨门、车场、校场和寨主。中庭的粮车在两排营房之间；断涧粮道的粮车在东岸水碾旁，可从高桥或溪谷过去。后山若是双峰，寨主在东峰，堂内两侧楼梯经后方旗廊相通，归程台在西峰楼内；否则沿主厅后门去东院。
+- 兽巢依次清理狼群、守兽和巢主。双岔岩厅的守兽在西洞；折牙岩道从断牙间穿过巨骨廊，守兽在长满赤芝的东侧天窗下。赤甲蜥所在的支路可选。遇到暗河时，巢主在长着青色巨菌的西侧巢岛，沿着树根拱起的水道向东走，天井里的归程台就是出口；普通巢厅的归程台在巢床东侧。
 - 靠近当前敌群后出现出生预告；服务器检查站位和玩家距离后生成有限名单。进度条显示必经守敌数量与下一处目标。
 - 必经守敌全部击败后，在出口磁石附近右键或执行`/expedition finish`验核。具备本轮参战记录的成员分别结算，然后返回江湖榜办理远征领取报酬。
 
@@ -51,7 +51,7 @@
 
 - `python3 -m unittest tools.tests.test_quest_game`：正式方块的站位、楼梯、支撑、光源及故障注入检查。
 - `python3 -m tools.quest_realms.game --out build/generated/quest_realms/resources`：同源导出；Gradle的`processResources`自动依赖该任务。
-- `python3 -m tools.quest_realms.game_audit --resources build/generated/quest_realms/resources --out reports/quest-runtime/voxel-audit.json`：检查导出后的实际方块数据。
+- `python3 -m tools.quest_realms.game_audit --resources build/generated/quest_realms/resources --out reports/quest-runtime/voxel-audit.json`：检查各布局导出的通路、出生点、光源和出口。检查构件支撑时，从地底按六个面搜索相连的实物，水、隐形光源和维度边界不计入支撑。
 - `QuestStateTest`与`WorldSimPlayerEconomyTest`覆盖八地境界冻结、名单完整性、死亡回执、归属和经济门面。
 - `QuestGeneratorTest`重现原生平坦生成器会修改空气层的行为，检查前一实例生成后，下一实例仍能独立生成。
 - 管理员`/yuanxian quest status 玩家名`只读回服务器实例、敌人、规则和报酬状态。

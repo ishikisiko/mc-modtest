@@ -76,6 +76,13 @@ class QuestGameTest(unittest.TestCase):
     def test_removing_spawn_support_is_detected(self):
         model=deepcopy(self.maps['beast_den']);x,y,z=model['encounters'][0]['actors'][0]['pos'];model['runs'].append([x,y-1,z,1,0])
         self.assertTrue(any(f['kind']=='没有足下支撑' for f in audit(model)['failures']))
+    def test_boundary_does_not_support_a_detached_beam(self):
+        model = deepcopy(self.maps['bandit_stronghold'])
+        pos = [2, model['size'][1] - 2, 2]
+        model['runs'].append([*pos, 1, model['palette'].index('minecraft:dark_oak_wood')])
+        failure = next(f for f in audit(model)['failures'] if f['kind'] == '实体构件悬空')
+        self.assertEqual(pos, failure['at'])
+
     def test_missing_lighting_is_detected(self):
         model=deepcopy(self.maps['beast_den']);model['lighting_probes'].append([2,75,2])
         self.assertTrue(any(f['kind']=='检查点缺少直接补光' for f in audit(model)['failures']))

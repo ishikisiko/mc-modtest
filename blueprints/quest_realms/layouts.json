@@ -4,10 +4,10 @@
       "id":"ravine", "label":"断涧粮道", "default":"中庭粮车",
       "platforms":{
         "entry":{"rect":[34,5,36,20],"y":12},
-        "outer":{"rect":[16,32,64,70],"y":21}
+        "outer":{"rect":[16,32,64,70],"y":21,"slope":16}
       },
       "add_platforms":[
-        {"id":"east_bank","rect":[111,40,64,62],"y":14,"cover":"dirt_path"},
+        {"id":"east_bank","rect":[111,40,64,62],"y":14,"slope":16,"cover":"dirt_path"},
         {"id":"stream","rect":[80,14,31,87],"y":5,"cover":"water","banks":[14,8]},
         {"id":"outer_step","rect":[31,25,42,7],"y":18,"cover":"grass"}
       ],
@@ -60,6 +60,7 @@
         "东侧粮车":{"pos":[156,14,69],"size":[5,4,8]}
       },
       "add_structures":[
+        {"name":"东仓水碾","kind":"combat_wheel","pos":[102,5,50],"size":[5,17,17]},
         {"name":"横涧吊桥","kind":"combat_bridge","pos":[96,21,66],"size":[40,10,10]},
         {"name":"东岸转运棚","kind":"combat_house","pos":[157,14,50],"size":[22,8,14],"use":"depot","open_front":true,"doors":["north","west"],"roof_material":"tile_dark"},
         {"name":"东仓护墙","kind":"combat_stockade","pos":[129,14,43],"size":[34,7,2]},
@@ -78,11 +79,11 @@
     {
       "id":"peaks","label":"双峰寨西楼","default":"后寨东院",
       "platforms":{
-        "inner":{"rect":[32,108,141,42],"y":20},
-        "upper":{"rect":[28,150,53,50],"y":34}
+        "inner":{"rect":[32,108,141,42],"y":20,"slope":18},
+        "upper":{"rect":[28,150,53,50],"y":34,"slope":18}
       },
       "add_platforms":[
-        {"id":"east_peak","rect":[110,150,66,50],"y":34,"cover":"dirt_path"},
+        {"id":"east_peak","rect":[110,150,66,50],"y":34,"slope":18,"cover":"dirt_path"},
         {"id":"inner_ravine","rect":[81,147,29,57],"y":6,"cover":"water","banks":[25,25]}
       ],
       "nodes":{
@@ -98,6 +99,7 @@
         "store":{"pos":[66,34,187],"name":"西峰储粮间","text":"过后桥穿过储粮间可以回到归程台。"}
       },
       "add_nodes":[
+        {"id":"chief_loft","name":"堂后旗廊","role":"optional","text":"沿两侧木梯上楼，旗廊可以绕到寨主身后。","pos":[141,40,188]},
         {"id":"stream_bed","name":"涧底石滩","role":"optional","text":"沿南侧的石阶可以回到校场。","pos":[96,6,158]},
         {"id":"fore_w","name":"西峰前桥","role":"route","text":"桥下是山涧。","pos":[74,34,163]},
         {"id":"fore_e","name":"东峰前桥","role":"route","text":"前方是主厅侧墙。","pos":[116,34,163]},
@@ -119,6 +121,8 @@
         "east_watch/forge":{"via":[[171,20,120]]}
       },
       "add_edges":[
+        {"a":"chief","b":"chief_loft","kind":"bridge","via":[[128,34,177],[128,40,188]],"requires":[]},
+        {"a":"chief_loft","b":"chief","kind":"bridge","via":[[154,40,188],[154,34,177]],"requires":[]},
         {"a":"armory","b":"stream_bed","kind":"stairs","via":[[96,20,138]],"requires":[]},
         {"a":"fore_w","b":"fore_e","kind":"bridge","via":[],"requires":[]},
         {"a":"fore_e","b":"boss_court","kind":"path","via":[[116,34,154]],"requires":[]},
@@ -129,7 +133,7 @@
       ],
       "structures":{
         "主厅挡土墙":{"pos":[41,20,150],"size":[26,14,2]},
-        "寨主大堂":{"pos":[141,34,177],"size":[42,13,36]},
+        "寨主大堂":{"pos":[141,34,177],"size":[42,15,36],"loft":"chief_loft"},
         "后寨物资屋":{"pos":[66,34,187],"size":[16,9,20],"doors":["east","west","south"]},
         "内寨西墙":{"pos":[33,20,127],"size":[2,8,38]},
         "内寨东墙":{"pos":[171,20,126],"size":[2,8,36],"gaps":[[112,144]]},
@@ -166,12 +170,12 @@
       "id":"fangs","label":"折牙岩道","default":"双岔岩厅",
       "valleys":{"entrance":{"points":[[36,0],[36,26],[49,47]],"floor":21,"width":19}},
       "rooms":{
-        "mouth":{"center":[54,22,60],"radius":[29,21],"height":23},
-        "west":{"center":[160,12,93],"radius":[30,27],"height":27,"skylight":8,"rim":"cave_moss"},
-        "east":{"center":[44,28,116],"radius":[22,19],"height":19}
+        "mouth":{"center":[54,22,60],"radius":[29,21],"height":23,"ledges":5,"rim":"earth"},
+        "west":{"center":[160,12,93],"radius":[30,27],"height":27,"ledges":8,"skylight":10,"rim":"cave_moss"},
+        "east":{"center":[44,28,116],"radius":[22,19],"height":19,"ledges":6,"rim":"cave_dark"}
       },
       "add_rooms":[
-        {"id":"fangs","center":[113,12,66],"radius":[18,14],"height":27,"skylight":5,"rim":"cave_dark"},
+        {"id":"fangs","center":[113,12,66],"radius":[23,17],"height":28,"ledges":7,"skylight":6,"rim":"cave_dark"},
         {"id":"crawl","center":[91,18,112],"radius":[13,11],"height":12,"rim":"earth"},
         {"id":"fang_tail","center":[157,12,121],"radius":[13,11],"height":13,"rim":"cave_dark"}
       ],
@@ -196,9 +200,9 @@
       },
       "edges":{
         "west_niche/mouth":{"via":[[32,22,53]]},
-        "east_shelf/split":{"via":[[83,22,65],[83,22,80]]},
+        "east_shelf/split":{"via":[[81,22,65],[81,22,80]]},
         "wolf_hall/split":{"via":[[58,22,80]]},
-        "split/west_pass":{"via":[[86,22,80],[110,12,80]]},
+        "split/west_pass":{"via":[[80,22,80],[94,12,80],[94,12,66]]},
         "west_pass/badger_hall":{"via":[[128,12,66],[128,12,92]]},
         "stone_loop/west_cache":{"via":[[165,12,62]]},
         "badger_hall/link_w":{"via":[[157,12,102]]},
@@ -208,7 +212,7 @@
         "east_pass/lizard_hall":{"via":[[45,28,97]]},
         "wet_niche/link_e":{"via":[[61,28,128],[77,25,128]]},
         "lizard_hall/link_e":{"via":[[61,28,112]]},
-        "link_e/spring":{"b":"west_pass","via":[[104,12,112],[110,12,100]]}
+        "link_e/spring":{"b":"west_pass","via":[[104,12,112],[94,12,100],[94,12,66]]}
       },
       "add_edges":[
         {"a":"link_w","b":"spring","kind":"tunnel","via":[[157,12,141],[142,14,141]],"requires":[]}
@@ -229,7 +233,15 @@
         "侧厅岩柱":{"pos":[39,28,106]}
       },
       "add_structures":[
-        {"name":"横洞巨骨","kind":"den_ribs","pos":[114,12,66],"size":[14,11,16]},
+        {"name":"巨兽上颌","kind":"den_skull","pos":[110,12,66],"size":[15,21,25]},
+        {"name":"横洞巨骨","kind":"den_ribs","pos":[119,12,66],"size":[13,13,17]},
+        {"name":"狼窝赤芝","kind":"den_fungus","pos":[45,22,57],"size":[11,16,9],"material":"ember_cap"},
+        {"name":"林口根桥","kind":"den_roots","pos":[69,22,63],"size":[3,12,21]},
+        {"name":"侧洞岩芝","kind":"den_fungus","pos":[64,22,73],"size":[7,10,7],"material":"ember_cap","lean":-1},
+        {"name":"天窗盘根","kind":"den_roots","pos":[164,12,93],"size":[4,18,40]},
+        {"name":"天窗赤芝","kind":"den_fungus","pos":[150,12,105],"size":[13,20,9],"material":"ember_cap"},
+        {"name":"岩台赤芝","kind":"den_fungus","pos":[181,12,81],"size":[9,11,9],"material":"ember_cap","lean":-1},
+        {"name":"热泉红伞","kind":"den_fungus","pos":[35,28,103],"size":[9,11,7],"material":"ember_cap"},
         {"name":"天窗巨石","kind":"den_rock","pos":[156,12,75],"size":[12,6,9],"material":"cave_tuff"},
         {"name":"石脊望柱","kind":"den_pillar","pos":[153,12,108],"size":[5,22,7]},
         {"name":"洞顶落石","kind":"den_rock","pos":[92,18,105],"size":[6,5,5],"material":"moss"}
@@ -248,12 +260,12 @@
     {
       "id":"river","label":"暗河天井","default":"巢床归程台",
       "rooms":{
-        "boss":{"center":[49,10,171],"radius":[39,31],"height":34,"skylight":11,"rim":"cave_moss","moat":[0.48,0.78]}
+        "boss":{"center":[49,10,171],"radius":[39,31],"height":34,"skylight":11,"rim":"cave_moss","moat":[0.38,0.86],"ledges":8}
       },
       "add_rooms":[
         {"id":"shoal","center":[86,11,156],"radius":[14,10],"height":15},
-        {"id":"river","center":[109,10,185],"radius":[21,14],"height":19,"rim":"cave_dark"},
-        {"id":"outcrop","center":[158,20,181],"radius":[21,21],"height":29,"skylight":10,"rim":"cave_moss"}
+        {"id":"river","center":[109,10,185],"radius":[21,14],"height":19,"rim":"cave_dark","ledges":7},
+        {"id":"outcrop","center":[158,20,181],"radius":[21,21],"height":29,"ledges":9,"skylight":10,"rim":"cave_moss"}
       ],
       "add_pools":[
         {"rect":[95,177,26,14],"y":10,"drained_y":10,"natural":true},
@@ -288,9 +300,9 @@
       ],
       "structures":{
         "巢床藤架":{"pos":[57,10,197]},
-        "主巢石笋":{"pos":[43,10,161]},
-        "首领西前岩柱":{"pos":[37,10,160],"size":[7,26,6]},
-        "首领东后岩柱":{"pos":[67,10,163],"size":[8,24,7]},
+        "主巢石笋":{"pos":[41,10,161]},
+        "首领西前岩柱":{"kind":"den_fungus","pos":[37,10,160],"size":[15,21,13],"material":"river_cap"},
+        "首领东后岩柱":{"kind":"den_fungus","pos":[66,10,162],"size":[13,17,11],"material":"river_cap","lean":-1},
         "首领厅西侧掩体":{"pos":[18,10,176]},
         "首领厅东侧掩体":{"pos":[76,10,175]},
         "大型首领巢床":{"pos":[45,10,197],"size":[14,2,6]},
@@ -301,7 +313,13 @@
         {"name":"天井藤架","kind":"den_grotto","pos":[146,20,191],"size":[11,7,8],"material":"cave_moss"},
         {"name":"深潭石笋","kind":"den_rock","pos":[54,10,155],"size":[6,7,8],"material":"cave_tuff"},
         {"name":"巢岛后柱","kind":"den_pillar","pos":[64,10,196],"size":[5,17,6]},
-        {"name":"暗河肋骨","kind":"den_ribs","pos":[111,10,185],"size":[15,11,16]},
+        {"name":"暗河盘根","kind":"den_roots","pos":[117,10,185],"size":[4,12,20]},
+        {"name":"暗河沿岸青芝","kind":"den_fungus","pos":[101,10,193],"size":[9,11,7],"material":"river_cap"},
+        {"name":"巢岛盘根","kind":"den_roots","pos":[36,10,171],"size":[5,22,28]},
+        {"name":"巢后菌台","kind":"den_fungus","pos":[62,10,196],"size":[15,24,13],"material":"river_cap"},
+        {"name":"西堤小青芝","kind":"den_fungus","pos":[16,10,182],"size":[9,13,7],"material":"river_cap"},
+        {"name":"天井青芝","kind":"den_fungus","pos":[168,20,171],"size":[13,19,11],"material":"river_cap"},
+        {"name":"泉口树拱","kind":"den_roots","pos":[156,20,181],"size":[4,19,27]},
         {"name":"天井悬柱","kind":"den_pillar","pos":[163,20,169],"size":[7,21,6]},
         {"name":"地下巢床","kind":"den_nest","pos":[167,20,191],"size":[11,2,7]},
         {"name":"泉眼苔石","kind":"den_rock","pos":[149,20,172],"size":[5,4,6],"material":"moss"}
