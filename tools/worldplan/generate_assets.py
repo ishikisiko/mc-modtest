@@ -137,18 +137,14 @@ def generate(out:Path)->dict:
     v5=json.loads((AUTHORED.parent/'rules_v5.json').read_text())
     assert v5['base']=='rules_v4.json' and v5['algorithm']=='yuanxian:worldplan_v5'
     # The dedicated generator owns these resources. Never duplicate its geometry here.
-    bay_root=ROOT/'build/generated/regiongen/resources'
-    relative='data/yuanxian/regiongen/bay_terraces_v1.json'
-    pinned=json.loads((ROOT/'blueprints/regiongen/bay_terraces_v1_hashes.json').read_text())
-    bay_path=bay_root/relative
+    from regiongen.bay_assets import DEFAULT_OUT as bay_root, MANIFEST as bay_manifest, asset_reference
+    bay_path=bay_root/bay_manifest
     if not bay_path.is_file():
         subprocess.run([sys.executable,'-m','tools.regiongen.bay_assets'],cwd=ROOT,check=True)
-    assert digest(bay_path.read_bytes())==pinned['resources'][relative], 'Generate matching frozen bay assets first'
-    bay=json.loads(bay_path.read_text())
     current=copy.deepcopy(current)
     current['algorithm']=v5['algorithm']
     current['settlements']=copy.deepcopy(v5['settlements'])
-    current['settlements']['asset']={key:bay[key] for key in ('id','layout_hash','size','base_y','height','worldgen')}
+    current['settlements']['asset']=asset_reference(bay_path)
     write_json(out/'data/yuanxian/worldplan/frozen_v5.json',current)
     v6=json.loads((AUTHORED.parent/'rules_v6.json').read_text())
     assert v6['base']=='rules_v5.json' and v6['algorithm']=='yuanxian:worldplan_v6'

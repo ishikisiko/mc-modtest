@@ -226,7 +226,10 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
     @Override public void applyCarvers(WorldGenRegion region,long seed,RandomState ignored,BiomeManager biomes,StructureManager structures,ChunkAccess chunk,GenerationStep.Carving step){
         if(!plan().intersectsCity(chunk.getPos().getMinBlockX(),chunk.getPos().getMinBlockZ(),chunk.getPos().getMaxBlockX(),chunk.getPos().getMaxBlockZ())&&!plan().intersectsBuiltSects(chunk.getPos().getMinBlockX(),chunk.getPos().getMinBlockZ(),chunk.getPos().getMaxBlockX(),chunk.getPos().getMaxBlockZ()))terrain.applyCarvers(region,seed,terrainState(),biomes,structures,chunk,step);
         if(step==GenerationStep.Carving.AIR)PlannedSectPlacement.carve(plan(),chunk);
-        if(step==GenerationStep.Carving.AIR&&region.getLevel().getServer().getWorldData().worldGenOptions().generateStructures())StarterMineCaveCarver.carve(plan(),starterMine,chunk);
+        if(step==GenerationStep.Carving.AIR&&region.getLevel().getServer().getWorldData().worldGenOptions().generateStructures()){
+            PlannedSettlement.prepareTerrain(plan(),region,chunk,this);
+            StarterMineCaveCarver.carve(plan(),starterMine,chunk);
+        }
         if(step==GenerationStep.Carving.AIR&&lotusMountain!=null)lotusMountain.place(chunk);
         if(step==GenerationStep.Carving.AIR&&foldedRidge!=null)foldedRidge.place(chunk);
     }
@@ -259,7 +262,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
             if(structuresEnabled){
                 PlannedCity.placeSlice(plan(),level,chunk);
                 CapitalGamePlacement.placeSlice(plan(),level,chunk);
-                PlannedSettlement.placeSlice(plan(),level,chunk,structures,this);
+                PlannedSettlement.placeSlice(plan(),level,chunk);
                 PlannedQianzhen.placeSlice(plan(),level,chunk,this);
                 PlannedSectPlacement.placeSlice(plan(),level,chunk);
                 StarterMinePlacement.place(plan(),starterMine,roads.await(),level,chunk);

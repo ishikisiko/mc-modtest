@@ -159,42 +159,6 @@
   "entry": {
     "node": "arrival"
   },
-  "vegetation": {
-    "count": 155,
-    "edge_margin": 24,
-    "spacing": 7,
-    "path_clearance": 4,
-    "pad_clearance": 3,
-    "attempts": 6000,
-    "height_min": 6,
-    "height_max": 9,
-    "canopy_layers": [
-      [
-        -4,
-        3
-      ],
-      [
-        -3,
-        3
-      ],
-      [
-        -2,
-        2
-      ],
-      [
-        -1,
-        2
-      ],
-      [
-        0,
-        1
-      ],
-      [
-        1,
-        0
-      ]
-    ]
-  },
   "construction": {
     "soil_depth": 3,
     "bridge_pier_spacing": 7,

@@ -1,5 +1,6 @@
 package com.example.yuanxian.worldplan.runtime;
 
+import com.example.yuanxian.regiongen.BayTerracesGuard;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,7 +19,8 @@ public final class WorldPlanTreePlacement {
     private WorldPlanTreePlacement() {}
 
     public static boolean grow(WorldGenRegion world, BooleanSupplier placeCore) {
-        if (!(world.getLevel().getChunkSource().getGenerator() instanceof PlannedChunkGenerator)) {
+        if (!(world.getLevel().getChunkSource().getGenerator() instanceof PlannedChunkGenerator)
+                && !BayTerracesGuard.hasReservations(world)) {
             return placeCore.getAsBoolean();
         }
         var previous = ACTIVE.get();

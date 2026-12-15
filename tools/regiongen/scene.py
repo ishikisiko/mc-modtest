@@ -112,29 +112,30 @@ def build(plan, assets):
                 for z in (zcenter-2,zcenter+2):
                     for y in range(int(heights[z,x]),deck_y):put((x,y,z),'minecraft:stripped_spruce_log[axis=y]')
 
-    # Stable scenery outside all pads and route clearance; no floating decor.
-    rng = random.Random(plan['seed'] ^ 0x56414c4c4559)
-    v=recipe['vegetation']; road_xy=[(r['x'],r['z']) for r in plan['roads']]
+    # 独立河谷样板仍可预览林木；正式湾口只输出施工块，外围由群系装饰。
     trees=[]
-    for _ in range(v['attempts']):
-        if len(trees)>=v['count']: break
-        x=rng.randrange(v['edge_margin'],n-v['edge_margin']);z=rng.randrange(v['edge_margin'],n-v['edge_margin'])
-        y=int(heights[z,x])
-        if y<=water_y+1 or kinds[z,x]:continue
-        if any((x-a)**2+(z-b)**2<v['path_clearance']**2 for a,b in road_xy):continue
-        if any(b['pad'][0]-v['pad_clearance']<=x<=b['pad'][2]+v['pad_clearance'] and b['pad'][1]-v['pad_clearance']<=z<=b['pad'][3]+v['pad_clearance'] for b in plan['buildings']):continue
-        if any((x-t[0])**2+(z-t[2])**2<v['spacing']**2 for t in trees):continue
-        h=rng.randint(v['height_min'],v['height_max']);tree={}
-        for dy in range(h):tree[x,y+dy,z]='minecraft:spruce_log[axis=y]'
-        for offset,radius in v['canopy_layers']:
-            dy=h+offset
-            for dx in range(-radius,radius+1):
-                for dz in range(-radius,radius+1):
-                    if abs(dx)+abs(dz)>radius+1 or (dx==0 and dz==0 and dy<h):continue
-                    tree[x+dx,y+dy,z+dz]='minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false]'
-        if any(grid[p[1]-base_y,p[2],p[0]]!=0 for p in tree):continue
-        for p,s in tree.items():put(p,s)
-        trees.append([x,y,z,h])
+    if v:=recipe.get('vegetation'):
+        rng = random.Random(plan['seed'] ^ 0x56414c4c4559)
+        road_xy=[(r['x'],r['z']) for r in plan['roads']]
+        for _ in range(v['attempts']):
+            if len(trees)>=v['count']: break
+            x=rng.randrange(v['edge_margin'],n-v['edge_margin']);z=rng.randrange(v['edge_margin'],n-v['edge_margin'])
+            y=int(heights[z,x])
+            if y<=water_y+1 or kinds[z,x]:continue
+            if any((x-a)**2+(z-b)**2<v['path_clearance']**2 for a,b in road_xy):continue
+            if any(b['pad'][0]-v['pad_clearance']<=x<=b['pad'][2]+v['pad_clearance'] and b['pad'][1]-v['pad_clearance']<=z<=b['pad'][3]+v['pad_clearance'] for b in plan['buildings']):continue
+            if any((x-t[0])**2+(z-t[2])**2<v['spacing']**2 for t in trees):continue
+            h=rng.randint(v['height_min'],v['height_max']);tree={}
+            for dy in range(h):tree[x,y+dy,z]='minecraft:spruce_log[axis=y]'
+            for offset,radius in v['canopy_layers']:
+                dy=h+offset
+                for dx in range(-radius,radius+1):
+                    for dz in range(-radius,radius+1):
+                        if abs(dx)+abs(dz)>radius+1 or (dx==0 and dz==0 and dy<h):continue
+                        tree[x+dx,y+dy,z+dz]='minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false]'
+            if any(grid[p[1]-base_y,p[2],p[0]]!=0 for p in tree):continue
+            for p,s in tree.items():put(p,s)
+            trees.append([x,y,z,h])
 
     # Show the final terrain body, retaining true one-block template recesses.
     render_ground=[]

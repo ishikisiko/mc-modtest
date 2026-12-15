@@ -437,20 +437,31 @@ public final class WorldPlan {
         if(x<0||z<0||x>=city.width||z>=city.depth)return Optional.empty();
         return Optional.ofNullable(tileIndex.get((x<<32) ^ (z&0xffffffffL)));
     }
-    public boolean reserved(int x,int y,int z) {
+    public boolean reserved(int x,int y,int z) { return reserved(x,y,z,false); }
+    public boolean decorationReserved(int x,int y,int z) { return reserved(x,y,z,true); }
+    private boolean reserved(int x,int y,int z,boolean decoration) {
         if(builtSectSites!=null)for(var s:builtSectSites)if(s.intersects(x,z,x,z,0)){
             var terrain=rules.sects.layout(s.blueprintId()).terrain;
             int lx=x-s.x(),lz=z-s.z();
             if(terrain.reserves(lx,y-s.baseY(),lz,naturalSurfaceY(x,z)-s.baseY()))return true;
         }
         if(rules.capitals!=null) {
-            // Keep construction free of native features; the graded skirt is still countryside.
-            for(var c:cities)if(c.contains(x,z,0)&&y>=rules.capitals.minY&&y<rules.capitals.maxY)return true;
+            for(var c:cities)if(c.contains(x,z,0)&&y>=rules.capitals.minY&&y<rules.capitals.maxY){
+                // 城外开阔地可自然装饰；既有整地、矿脉与大型结构的约束仍按原范围。
+                if(!decoration||y<c.surface(x,z)-1||c.bundle().decorationColumns.contains(x-c.x(),z-c.z()))return true;
+            }
         }
         if(qianzhen!=null&&x>=qianzhen.x&&x<qianzhen.x+rules.qianzhen.size&&z>=qianzhen.z&&z<qianzhen.z+rules.qianzhen.size&&y>=qianzhen.groundY)return true;
         if(rules.settlements!=null)for(var site:settlements){
             var r=rules.settlements;
-            if(x>=site.x+r.inset&&x<site.x+r.size-r.inset&&z>=site.z+r.inset&&z<site.z+r.size-r.inset&&y>=site.offsetY+r.baseY)return true;
+            if(x>=site.x+r.inset&&x<site.x+r.size-r.inset&&z>=site.z+r.inset&&z<site.z+r.size-r.inset&&y>=site.offsetY+r.baseY){
+                if(!decoration)return true;
+                int lx=x-site.x,lz=z-site.z;
+                for(int turn=0;turn<site.rotation;turn++){
+                    int next=lz;lz=r.size-1-lx;lx=next;
+                }
+                if(r.decorationColumns.contains(lx,lz))return true;
+            }
         }
         return(city!=null&&city.contains(x,z,rules.city.margin())&&y>=city.baseY-rules.surfaceSeal&&y<city.baseY+city.height)
             ||(Math.abs((long)x-spawn.x)<=rules.spawnPadRadius&&Math.abs((long)z-spawn.z)<=rules.spawnPadRadius&&y>=spawn.y-1

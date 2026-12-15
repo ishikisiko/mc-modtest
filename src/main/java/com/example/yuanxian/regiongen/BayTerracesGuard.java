@@ -3,6 +3,7 @@ package com.example.yuanxian.regiongen;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
@@ -13,7 +14,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** Reservations exist only during decoration. Player writes never pass through this guard. */
 public final class BayTerracesGuard {
-    public record Reservation(int minX, int minY, int minZ, int maxX, int maxZ) {
+    public record Reservation(int minX, int minY, int minZ, int maxX, int maxZ, Predicate<BlockPos> decoration) {
+        public Reservation(int minX, int minY, int minZ, int maxX, int maxZ) {
+            this(minX,minY,minZ,maxX,maxZ,at->true);
+        }
         public boolean contains(BlockPos at) {
             return at.getX() >= minX && at.getX() <= maxX && at.getZ() >= minZ && at.getZ() <= maxZ && at.getY() >= minY;
         }
@@ -58,12 +62,17 @@ public final class BayTerracesGuard {
         OwnedSlice own = OWNED.get();
         if (own != null && own.world == level) return own.clip.isInside(at);
         Scope scope = DECORATING.get();
-        return scope == null || scope.world != level || !scope.contains(at);
+        return scope == null || scope.world != level || !scope.contains(at,true);
+    }
+
+    public static boolean hasReservations(WorldGenRegion level) {
+        Scope scope = DECORATING.get();
+        return scope != null && scope.world == level && !scope.reservations.isEmpty();
     }
 
     public static boolean allowsOre(BlockPos at) {
         Scope scope = DECORATING.get();
-        return scope == null || !scope.contains(at);
+        return scope == null || !scope.contains(at,false);
     }
 
     public static OwnedSlice ownSlice(WorldGenLevel world, BoundingBox clip) {
@@ -77,8 +86,8 @@ public final class BayTerracesGuard {
         private Scope(WorldGenLevel world, List<Reservation> reservations, Scope previous) {
             this.world=world;this.reservations=reservations;this.previous=previous;
         }
-        private boolean contains(BlockPos at) {
-            for (int i=0;i<reservations.size();i++) if (reservations.get(i).contains(at)) return true;
+        private boolean contains(BlockPos at, boolean decoration) {
+            for (var r:reservations) if (r.contains(at) && (!decoration || r.decoration().test(at))) return true;
             return false;
         }
         @Override public void close() { if (previous == null) DECORATING.remove();else DECORATING.set(previous); }

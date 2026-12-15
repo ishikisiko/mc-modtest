@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.4-fix2
+
+- 移除州城城墙外及湾口台地集的预置树。州城、聚落和宗门外围有生长条件的空地由当地群系生成树木，保留院内景观、道路、建筑和原有地形。
+
 ## 0.203.4-fix1
 
 - 新生成的州城、聚落和宗门沿用当地群系，保留地基整平、缓坡和东荒城边的陶瓦岩层接续。规划世界中，原版树的树干、树冠或根系碰到道路等施工保留区时会跳过，这棵树不会在边缘留下残枝。

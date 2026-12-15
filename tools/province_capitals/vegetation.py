@@ -56,7 +56,8 @@ def prune_tree_scenery(blocks, palette, ground, inside):
                             pending.remove(p)
                             group.append(p)
         roots = [(z,x) for y,z,x in group if (y,z,x) in stems and y <= ground[z,x]+1]
-        if all(inside[z,x] for z,x in (roots or [(z,x) for _,z,x in group])):
+        locations = roots if roots else ((z,x) for _,z,x in group)
+        if all(inside[z,x] for z,x in locations):
             continue
         for y,z,x in group:
             blocks[y,z,x] = 0

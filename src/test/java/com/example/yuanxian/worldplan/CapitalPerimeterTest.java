@@ -33,6 +33,49 @@ class CapitalPerimeterTest {
         }
     }
 
+    @Test void decorationCanReachOpenLandInsideTheExportRectangle() throws Exception {
+        var world=new WorldPlan(42,WorldPlanTest.rules());
+        for(var city:world.cities()) {
+            var bundle=city.bundle();
+            int open=0,occupied=0;
+            for(int dz=0;dz<bundle.depth;dz+=5)for(int dx=0;dx<bundle.width;dx+=5){
+                int x=city.x()+dx,z=city.z()+dz;
+                int y=city.surface(x,z)+1;
+                if(y>=world.rules().capitals.maxY)continue;
+                assertTrue(world.reserved(x,y,z));
+                if(bundle.decorationColumns.contains(dx,dz)) {
+                    assertTrue(world.decorationReserved(x,y,z));
+                    occupied++;
+                } else {
+                    assertFalse(world.decorationReserved(x,y,z));
+                    assertTrue(world.decorationReserved(x,y-3,z));
+                    open++;
+                }
+            }
+            assertTrue(open>0&&occupied>0,city.regionId());
+        }
+    }
+
+    @Test void bayAllowsNaturalDecorationInUnbuiltColumnsAfterRotation() throws Exception {
+        var world=new WorldPlan(42,WorldPlanTest.rules());
+        var rules=world.rules().settlements;
+        var layout=com.example.yuanxian.regiongen.BayTerracesLayout.current();
+        assertFalse(world.settlements().isEmpty());
+        for(var site:world.settlements()) {
+            int open=0,occupied=0;
+            for(int z=rules.inset;z<rules.size-rules.inset;z+=5)for(int x=rules.inset;x<rules.size-rules.inset;x+=5){
+                var rotated=layout.rotate(x,z,site.rotation());
+                int wx=site.x()+rotated.x(),wz=site.z()+rotated.z();
+                int y=site.offsetY()+layout.sourceHeight(x,z)+2;
+                assertTrue(world.reserved(wx,y,wz));
+                boolean authored=layout.decorationColumns.contains(x,z);
+                assertEquals(authored,world.decorationReserved(wx,y,wz),site.id()+" "+x+","+z);
+                if(authored)occupied++;else open++;
+            }
+            assertTrue(open>0&&occupied>0);
+        }
+    }
+
     @Test void constructionEdgesInheritTheUnchangedRegionalBiomeSelection() throws Exception {
         var rules=WorldPlanTest.rules();
         assertNotNull(rules.ecotone);

@@ -1,5 +1,6 @@
 package com.example.yuanxian.worldplan.capital;
 
+import com.example.yuanxian.worldplan.DecorationColumns;
 import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.*;
 import java.io.*;
@@ -40,6 +41,7 @@ public final class CapitalGameBundle {
     public final List<Household> npcHouseholds;
     private final Map<Long, WorldPlanRules.Tile> tileIndex;
     private final short[] topSolid;
+    public final DecorationColumns decorationColumns;
     private final JsonObject life;
 
     public CapitalGameBundle(JsonObject frozen) {
@@ -74,6 +76,7 @@ public final class CapitalGameBundle {
         topBlock = blockId(terrain, "top_block"); fillBlock = blockId(terrain, "fill_block");
         subsurfaceBlock = blockId(terrain, "subsurface_block"); subsurfaceDepth = integer(terrain, "subsurface_depth", 0, 16);
         perimeterCliff = readPerimeterCliff(terrain.getAsJsonObject("perimeter_cliff"));
+        decorationColumns = new DecorationColumns(width, depth, text(terrain, "decoration_columns"));
         byte[] packed = readResource(terrainResource, 16 * 1024 * 1024);
         requireHash(packed, terrainHash, terrainResource);
         int length = Math.multiplyExact(width, depth) * 2;
@@ -230,7 +233,7 @@ public final class CapitalGameBundle {
             projection.add(key, root.get(key));
         }
         projection.add("placement",pick(root.getAsJsonObject("placement"),"vertical_mode anchor_y rotation_quarters blend_margin"));
-        projection.add("terrain",pick(root.getAsJsonObject("terrain"),"resource sha256 encoding width depth top_block fill_block subsurface_block subsurface_depth"));
+        projection.add("terrain",pick(root.getAsJsonObject("terrain"),"resource sha256 encoding width depth top_block fill_block subsurface_block subsurface_depth decoration_columns"));
         projection.add("tiles",pickArray(root.getAsJsonArray("tiles"),"x z template sha256"));
         projection.add("entries",pickArray(root.getAsJsonArray("entries"),"id position facing"));
         if (root.has("waystones")) projection.add("waystones",pickArray(root.getAsJsonArray("waystones"),"id name position facing block"));

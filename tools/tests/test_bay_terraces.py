@@ -31,6 +31,11 @@ class BayTerracesTests(unittest.TestCase):
         self.assertEqual(self.report['checks']['all_route_points_connected']['detail']['total'],
                          self.report['checks']['all_route_points_connected']['detail']['visited'])
 
+    def test_planned_bay_leaves_natural_vegetation_to_the_biome(self):
+        self.assertEqual(0,self.preview['trees'])
+        states={self.preview['palette'][i] for *_,i in self.preview['blocks']}
+        self.assertNotIn('minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false]', states)
+
     def test_junction_cannot_have_two_incompatible_fixed_heights(self):
         recipe=json.loads(RECIPE.read_text())
         paths=[('short',[(10,10),(11,10),(12,10)])]

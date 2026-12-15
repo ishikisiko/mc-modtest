@@ -1,5 +1,6 @@
 package com.example.yuanxian.regiongen;
 
+import com.example.yuanxian.worldplan.DecorationColumns;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -19,6 +20,7 @@ public final class BayTerracesLayout {
     private final int[] heights, kinds, sampleOffsets;
     private final Map<Long, Tile> tiles;
     private final Map<String, String> materials;
+    public final DecorationColumns decorationColumns;
 
     private static final class Holder {
         private static final BayTerracesLayout INSTANCE = load();
@@ -60,6 +62,7 @@ public final class BayTerracesLayout {
         maxSurface = integer(settings, "max_surface", anchorLevel, 240);
         salt = integer(settings, "salt", 0, Integer.MAX_VALUE);
         sampleOffsets = array(settings, "sample_offsets", 3, -size / 2, size / 2);
+        decorationColumns = new DecorationColumns(size,size,root.get("decoration_columns").getAsString());
         heights = array(root, "heights", size * size, baseY + 1, baseY + height - 1);
         kinds = array(root, "kinds", size * size, 0, 2);
         Map<String, String> materialMap = new HashMap<>();

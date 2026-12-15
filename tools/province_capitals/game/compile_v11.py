@@ -143,8 +143,10 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     for seam in spec['capital_perimeter_cliffs']:
         print(seam['city'],'成品边缘岩层接续格',compile_cliff(out,seam),flush=True)
     if spec['assets']['accepted_versions']!=['v4'] or len(definitions)!=8 or {d['region_id'] for d in definitions}!=regions or len({d['city_id'] for d in definitions})!=8:raise ValueError('V11 必须八城齐全并只使用 v4')
+    from province_capitals.game.capital_vegetation import compile_columns
     refs=[];summaries=[]
     for definition in sorted(definitions,key=lambda d:d['city_id']):
+        print(definition['city_id'], '开放给群系装饰的列', compile_columns(out, definition), flush=True)
         ref,summary=old.inspect_city(out,definition,base['capitals']['life_places_limit'],accepted_versions=frozenset(('v4',)))
         refs.append(ref);summaries.append(summary)
     frozen=copy.deepcopy(base);frozen['algorithm']=spec['algorithm'];frozen['capitals']['assets']=spec['assets'];frozen['capitals']['bundles']=refs
@@ -155,6 +157,8 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     habitat=habitat_rules()
     resource=(json.dumps(habitat,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
     frozen['habitats']={'resource_sha256':sha(resource)}
+    from tools.regiongen.bay_assets import DEFAULT_OUT as bay_root, MANIFEST as bay_manifest, asset_reference
+    frozen['settlements']['asset']=asset_reference(bay_root/bay_manifest)
     from tools.wilderness_landmarks.compile import generate as landmark_templates
     frozen['wilderness_landmarks']={'sha256':landmark_templates(out)}
     from tools.dungeons.compile import generate as dungeon_templates

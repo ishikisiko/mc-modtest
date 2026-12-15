@@ -40,6 +40,8 @@ def identity(city):
     if 'npc_households'in city:projected['npc_households']=city['npc_households']
     projected['placement'] = pick(city['placement'], 'vertical_mode anchor_y rotation_quarters blend_margin')
     projected['terrain'] = pick(city['terrain'], 'resource sha256 encoding width depth top_block fill_block subsurface_block subsurface_depth')
+    if 'decoration_columns' in city['terrain']:
+        projected['terrain']['decoration_columns'] = city['terrain']['decoration_columns']
     projected['tiles'] = [pick(tile, 'x z template sha256') for tile in city['tiles']]
     projected['entries'] = [pick(entry, 'id position facing') for entry in city['entries']]
     if 'waystones' in city:

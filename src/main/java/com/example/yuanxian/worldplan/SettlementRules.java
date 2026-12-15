@@ -10,6 +10,7 @@ public final class SettlementRules {
     public final int size, margin, inset, baseY, height, anchorLevel, maxRelief, minAboveSea, maxSurface, salt;
     public final boolean allowWalled;
     private final int[] sampleOffsets;
+    public final DecorationColumns decorationColumns;
     public final List<String> biomes;
 
     public SettlementRules(JsonObject root) {
@@ -31,6 +32,7 @@ public final class SettlementRules {
         margin = integer(siting,"margin",0,64);
         inset = integer(siting,"blend_width",margin+16,size/2)-margin;
         if (size%16!=0 || margin%16!=0 || size+2*margin>256) throw new IllegalArgumentException("Settlement chunk bounds");
+        decorationColumns = new DecorationColumns(size, size, asset.get("decoration_columns").getAsString());
         anchorLevel = integer(siting,"anchor_level",baseY,baseY+height-1);
         maxRelief = integer(siting,"max_relief",1,64); minAboveSea = integer(siting,"min_above_sea",0,32);
         maxSurface = integer(siting,"max_surface",anchorLevel,240); salt = integer(siting,"salt",0,Integer.MAX_VALUE);

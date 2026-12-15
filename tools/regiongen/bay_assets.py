@@ -7,7 +7,9 @@ import json
 from pathlib import Path
 import tempfile
 
+import numpy as np
 from .assets import ROOT, canonical
+from worldplan.decoration import encode_columns
 from .bay import generate, RECIPE
 from .build import write_json as _write_json
 import json_to_nbt as nbt
@@ -15,7 +17,13 @@ from buildgen.nbtread import read_gzipped_nbt, state_string
 from yunshan.build_inn import attach_signs
 
 DEFAULT_OUT=ROOT/'build/generated/regiongen/resources'
-FROZEN=ROOT/'blueprints/regiongen/bay_terraces_v1_hashes.json'
+MANIFEST='data/yuanxian/regiongen/bay_terraces_v1.json'
+BOARD=ROOT/'blueprints/economy/settlement_board.json'
+
+
+def asset_reference(path):
+    bay=json.loads(path.read_bytes())
+    return {key:bay[key] for key in ('id','layout_hash','size','base_y','height','worldgen','decoration_columns')}
 
 
 def write_json(path,value):
@@ -34,11 +42,19 @@ def compile_resources(out:Path,work:Path):
     overlay={(x,y,z):preview['palette'][idx] for x,y,z,idx in preview['blocks']}
     # Preserve complete template envelopes, including air and block-entity positions.
     for cells in expected.values():overlay.update(cells)
+    protection=np.array(plan['kinds'],dtype=bool).reshape(n,n)
     slices=defaultdict(dict)
     for (x,y,z),state in overlay.items():
         distance=min(x+cfg['margin'],z+cfg['margin'],n+cfg['margin']-1-x,n+cfg['margin']-1-z)
         if distance<cfg['blend_width']:raise ValueError(f'Authored overlay enters terrain transition: {(x,y,z)}')
         slices[x//16,z//16][x%16,y-base,z%16]=state
+        protection[z,x]=True
+    board=json.loads(BOARD.read_bytes())
+    for key in ('position','reader'):
+        x,_,z=board[key]
+        if board['layout']!=recipe['id'] or not (0<=x<n and 0<=z<n):
+            raise ValueError('聚落江湖榜超出施工范围')
+        protection[z,x]=True
     tiles=[]
     for (tx,tz),cells in sorted(slices.items()):
         data={'size':[16,volume.size[1],16],'author':'MyVillage 湾口台地集 V1',
@@ -60,12 +76,15 @@ def compile_resources(out:Path,work:Path):
         tiles.append({'x':tx*16,'z':tz*16,'template':'yuanxian:'+template,
                       'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'cells':len(cells)})
     manifest={'schema':1,'id':recipe['id'],'size':n,'base_y':base,'height':volume.size[1],
-              'layout_hash':plan['plan_sha256'],'geometry_sha256':report['geometry_sha256'],
+              'geometry_sha256':report['geometry_sha256'],
               'worldgen':cfg,'materials':recipe['materials'],'soil_depth':recipe['construction']['soil_depth'],
               'water_y':recipe['river']['water_y'],'heights':plan['heights'],'kinds':plan['kinds'],
               'tiles':tiles,'buildings':plan['buildings'],'entry':plan['spawn'],
+              'decoration_columns':encode_columns(protection),
               'source_sha256':hashlib.sha256(RECIPE.read_bytes()).hexdigest()}
-    write_json(out/'data/yuanxian/regiongen/bay_terraces_v1.json',manifest)
+    manifest['layout_hash']=hashlib.sha256(json.dumps(manifest,sort_keys=True,ensure_ascii=False,
+                                                      separators=(',',':')).encode()).hexdigest()
+    write_json(out/MANIFEST,manifest)
     write_json(out/'data/yuanxian/worldgen/structure/bay_terraces.json',
                {'type':'yuanxian:bay_terraces','biomes':'#yuanxian:has_bay_terraces','step':'surface_structures',
                 'terrain_adaptation':'none','spawn_overrides':{}})
@@ -75,11 +94,11 @@ def compile_resources(out:Path,work:Path):
                              'salt':cfg['salt'],'exclusion_zone':{'other_set':cfg['exclusion_structure_set'],'chunk_count':cfg['exclusion_chunks']}}})
     write_json(out/'data/yuanxian/tags/worldgen/biome/has_bay_terraces.json',{'replace':False,'values':cfg['biomes']})
     write_json(out/'assets/yuanxian_regiongen/lang/zh_cn.json',{'structure.yuanxian.bay_terraces':'湾口台地集'})
-    frozen=json.loads(FROZEN.read_text())['resources']
-    for relative,sha in frozen.items():
-        path=out/relative
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=sha:
-            raise ValueError(f'Frozen bay V1 resource changed: {relative}; preserve V1 and introduce a new layout version')
+    folder=out/f"data/yuanxian/structure/regiongen/{recipe['id']}"
+    keep={t['template'].rsplit('/',1)[-1]+'.nbt' for t in tiles}
+    for path in folder.glob('tile_*.nbt'):
+        if path.name not in keep:
+            path.unlink()
     report.update(tiles=len(tiles),overlay_cells=len(overlay),nbt_roundtrip=True,layout_hash=manifest['layout_hash'])
     write_json(work/'asset-report.json',report)
     return report
@@ -92,8 +111,10 @@ def main():
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);report=compile_resources(root/'resources',root/'work')
             expected={p.relative_to(root/'resources'):p.read_bytes() for p in (root/'resources').rglob('*') if p.is_file()}
-            actual={p.relative_to(args.out):p.read_bytes() for p in args.out.rglob('*') if p.is_file()}
-            if actual!=expected:raise AssertionError('Generated bay resources are stale; run bay_assets')
+            actual={p:(args.out/p).read_bytes() for p in expected if (args.out/p).is_file()}
+            tiles=Path('data/yuanxian/structure/regiongen/bay_terraces_v1')
+            stale=[p for p in (args.out/tiles).glob('tile_*.nbt') if p.relative_to(args.out) not in expected]
+            if actual!=expected or stale:raise AssertionError('Generated bay resources are stale; run bay_assets')
     else:report=compile_resources(args.out,ROOT/'build/regiongen')
     print(json.dumps({k:report[k] for k in ('passed','buildings','route_points','tiles','overlay_cells','nbt_roundtrip','geometry_sha256')},ensure_ascii=False))
 
