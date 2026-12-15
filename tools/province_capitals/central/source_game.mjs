@@ -91,7 +91,7 @@ function riverX(z){
 const falls=[{id:'feiyun',x:SITE.fallX,z:-392,width:20,top:SITE.fallLipY,bottom:SITE.poolY}];
 for(let i=0;i<POOLS.length-1;i++)falls.push({id:`river_drop_${i+1}`,x:riverX(POOLS[i].zN),z:POOLS[i].zN,width:14,top:POOLS[i+1].level,bottom:POOLS[i].level});
 falls.push({id:'south_outlet',x:50,z:440,width:12,top:38,bottom:-205});
-const result={schema:1,defs,buildings,trees,lamps,tree_models:treeModels,paths,walls,falls,pools:POOLS,
+const result={schema:1,defs,buildings,trees,lamps,tree_models:treeModels,paths,walls,falls,pools:POOLS,city_polygon:plan.cityPoly,
   site:SITE,river:plan.paths.river,omitted,terrain_range:[min,max],lot_count:plan.lotCount,
   note:'正式导出输入；非预览exchange；source原坐标，Python统一归零。'};
 writeFileSync(resolve(out,'source.json'),JSON.stringify(result));

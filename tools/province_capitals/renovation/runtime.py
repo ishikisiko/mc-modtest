@@ -16,7 +16,7 @@ from .street_details import emit_index
 from province_capitals.game.compile import life_inputs,write
 
 def identity(region, cfg):
-    files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',*sorted(Path(__file__).parent.glob('*.py'))]
+    files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
     if cfg.get('streetscape'):
         files.extend(streetscape.inputs(region))
     return {str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files}

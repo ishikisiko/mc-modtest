@@ -5,7 +5,7 @@ import json
 import math
 from zipfile import ZipFile
 import numpy as np
-from PIL import Image,ImageDraw
+from province_capitals.vegetation import enclosed_columns, scenery_boxes
 from .frontage import scene_flight
 from pathlib import Path
 
@@ -31,6 +31,16 @@ def load_inputs(region):
         return dict(plan=json.loads(z.read('lingyue/plan.json')),old={o['id']:o for o in old},
                     land=gzip.decompress(z.read('lingyue/land.gz')))
 
+def wall_points(cfg, data, region):
+    if region=='beiyuan' or cfg.get('streetscape'):
+        points=[tuple(p) for p in data['wall']]
+    elif region=='donghuang':
+        points=[tuple(p) for p in data['wall']['xy_points']]
+    else:
+        points=[(round(x*cfg['scale']),round(z*cfg['scale'])) for x,z in cfg['wall']]
+    return points if points[-1]==points[0] else points+[points[0]]
+
+
 def base(world,cfg,data,region):
     scale,lift=cfg['scale'],cfg['lift'];zz,xx=np.indices((world.d,world.w))
     if region=='donghuang':
@@ -55,9 +65,13 @@ def base(world,cfg,data,region):
             z,x=np.where(mask);world.blocks[h[z,x],z,x]=world.code(state)
         z,x=np.where(wet)
         for layer in (1,2):world.blocks[h[z,x]+layer,z,x]=world.code(WATER)
-        # 建筑内的商院由正式多方块模板提供。林木、溪桥、护栏取整城构件。
+        # 商院由正式模板提供。景观只导入城内树，溪桥和护栏按原稿施工。
         mat={v:k for k,v in data['scene']['materials'].items()}
-        for x,y,z,w,hh,d,m,t in data['scene']['extra']:
+        inside=enclosed_columns(world.w,world.d,wall_points(cfg,data,region))
+        boxes=scenery_boxes(data['scene']['extra'],inside,
+                            lambda b: mat.get(b[6])=='beam' and b[3]==b[5]==1 and b[4]>=3,
+                            lambda b: mat.get(b[6]) in ('leaf','leaf2'))
+        for x,y,z,w,hh,d,m,t in boxes:
             name=mat.get(m)
             # 整城样件保存了这段阶梯的逐排石条，正式路网按府门和粮道的标高铺设。
             if name=='stone' and start<=z<end and x+w/2==axis and w==stair_width and d==1 and t==0:continue
@@ -99,7 +113,7 @@ def base(world,cfg,data,region):
             k=(bottom<=y)&(y<=top);world.blocks[y,z[k],x[k]]=world.code('minecraft:andesite')
         world.blocks[top,z,x]=world.code('minecraft:grass_block')
         world.routes=[(k,6 if k=='主路' else 4,v) for k,v in data['plan']['routes'].items() if k!='逛下市']
-        scenery(world,cfg,data['plan'])
+        scenery(world,cfg,data['plan'],wall_points(cfg,data,region))
     route_rows(world,scale,lift)
 
 def route_rows(world,scale,lift):
@@ -114,7 +128,7 @@ def route_rows(world,scale,lift):
         x,y,z=points[-1];row.append([round(x*scale),round(y)+lift,round(z*scale)])
         world.route_rows.append(dict(id=name,width=width,points=row))
 
-def scenery(world,cfg,plan):
+def scenery(world,cfg,plan,boundary):
     s,lift=cfg['scale'],cfg['lift']
     # 从样件的像素色板选取有实际游戏模型的同材质方块。
     colors={'526064':'minecraft:deepslate_tiles','424952':'minecraft:polished_deepslate','6a4934':FRAME,
@@ -126,7 +140,12 @@ def scenery(world,cfg,plan):
     known=list(colors);palette={c:colors[min(known,key=lambda k:np.sum((rgb(k)-rgb(c))**2))] for *_,c,a in plan['boxes']}
     for c in ('a79e85','a49d87','aca38d'):palette[c]=PAVE
     for c in ('a67c4d',):palette[c]='minecraft:spruce_planks'
-    for x,y,z,w,h,d,col,angle in plan['boxes']:
+    # 这些色号专属于整城稿 build.py 里的树干和树冠；浮岛根须、廊柱及盆栽另用材质。
+    foliage={'365c49','456948','4c7053','466a53','507656','5a7c59',
+             'be9ca2','ccafb3','aa8f9b','68905b','769065','8a9e6a'}
+    boxes=scenery_boxes(plan['boxes'],enclosed_columns(world.w,world.d,boundary),
+                        lambda b: b[6]=='645741',lambda b: b[6] in foliage,scale=s)
+    for x,y,z,w,h,d,col,angle in boxes:
         state=palette[col]
         if min(w,h,d)<.2 and max(w,h,d)<.85:continue
         world.box((x+w/2)*s,y+lift,(z+d/2)*s,w*s,h,d*s,state,angle)

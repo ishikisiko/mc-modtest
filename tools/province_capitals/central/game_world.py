@@ -13,6 +13,7 @@ import struct
 import sys
 
 import json_to_nbt as nbt
+from province_capitals.vegetation import enclosed_columns
 
 AIR='minecraft:air'
 NONE=-32768
@@ -135,7 +136,8 @@ class World:
         self.materials=bytearray(gzip.decompress((folder/'materials.bin.gz').read_bytes()))
         self.owners=array('i',[0])*(self.w*self.d)
         self.roads={};self.routes=[];self.access=[];self.waterworks=[];self.wall_columns=set()
-        self.cropped_trees=0;self.omitted_trees=0;self.tree_count=0;self.lamp_count=0
+        self.city_polygon=[(x,z) for x,_,z in (self.local((px,0,pz)) for px,pz in source['city_polygon'])]
+        self.cropped_trees=0;self.outside_trees=0;self.omitted_trees=0;self.tree_count=0;self.lamp_count=0
 
     def index(self,x,z):return z*self.w+x
     def inside(self,x,z):return 0<=x<self.w and 0<=z<self.d
@@ -383,9 +385,11 @@ class World:
 
     def landscape(self,transform_tree):
         leaf={'pine':'spruce','cypress':'spruce','broad':'oak','blossom':'cherry','maple':'azalea','willow':'mangrove','bamboo':'jungle'}
+        enclosed=enclosed_columns(self.w,self.d,self.city_polygon)
         for tree in self.source['trees']:
             x,_,z=self.local((tree['x'],0,tree['z']))
             if not self.inside(x,z):self.cropped_trees+=1;continue
+            if not enclosed[z,x]:self.outside_trees+=1;continue
             i=self.index(x,z)
             near=False
             for dz in range(-2,3):

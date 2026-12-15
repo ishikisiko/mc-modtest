@@ -6,7 +6,8 @@ import numpy as np
 
 from .beiyuan import native_sites
 from .street_details import install
-from .terrain import FRAME, LAMP, PAVE, ROOT, SOURCE, STONE, WATER, route_rows
+from .terrain import FRAME, LAMP, PAVE, ROOT, SOURCE, STONE, WATER, route_rows, wall_points
+from province_capitals.vegetation import enclosed_columns, prune_tree_scenery
 
 CATALOG = ROOT / 'src/main/resources/data/yuanxian/market/catalog.json'
 DIRECTIONS = ('south', 'east', 'north', 'west')
@@ -56,19 +57,26 @@ def layout(w, cfg, region):
     blocks = materials(region)
     with np.load(field, allow_pickle=False) as grid:
         w.ground = grid['ground']
-        lookup = np.array([w.code(blocks[name]) for name in grid['palette']], np.uint16)
+        palette = grid['palette'].tolist()
+        lookup = np.array([w.code(blocks[name]) for name in palette], np.uint16)
         scenery = grid['scenery']
         if scenery.shape != w.blocks.shape or w.ground.shape != w.blocks.shape[1:]:
             raise ValueError(('整城体素图尺寸不符', region))
         z, x = np.indices(w.ground.shape)
         w.blocks[w.ground,z,x] = lookup[grid['surface']]
+        inside = enclosed_columns(w.w, w.d, wall_points(cfg, data, region))
+        prune_tree_scenery(scenery, palette, w.ground, inside)
         y, z, x = np.nonzero(scenery)
         w.blocks[y,z,x] = lookup[scenery[y,z,x]]
         for x,z in grid['grass'].tolist():
+            if not inside[z,x]:
+                continue
             y = int(w.ground[z,x])+1
             if not w.blocks[y,z,x]:
                 w.set(x,y,z,'minecraft:short_grass')
         for x,z,height in grid['bamboo'].tolist():
+            if not inside[z,x]:
+                continue
             y = int(w.ground[z,x])+1
             if w.blocks[y:y+height,z,x].any():
                 continue

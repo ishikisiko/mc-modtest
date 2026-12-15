@@ -5,7 +5,8 @@ from math import hypot
 import numpy as np
 
 from qianji.runtime_export import sign_payload
-from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WARM, route_rows
+from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WARM, route_rows, wall_points
+from province_capitals.vegetation import enclosed_columns, prune_tree_scenery
 
 PLAN = SOURCE.with_name('beiyuan.json')
 FIELD = SOURCE.with_name('beiyuan.npz')
@@ -62,6 +63,8 @@ def layout(w, cfg):
         z, x = np.indices(w.ground.shape)
         w.blocks[w.ground, z, x] = palette[np.pad(field['surface'], pad, mode='edge')]
         scenery = field['scenery']
+        inside = enclosed_columns(w.w, w.d, wall_points(cfg, plan, 'beiyuan'))
+        prune_tree_scenery(scenery, field['palette'].tolist(), ground, inside)
         y, z, x = np.nonzero(scenery)
         w.blocks[y+lift, z, x] = palette[scenery[y, z, x]]
     w.routes = [(name, width, [[x, int(w.ground[z, x])-lift, z] for x, z in path])

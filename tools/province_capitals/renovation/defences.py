@@ -4,27 +4,23 @@ import math
 import numpy as np
 from PIL import Image,ImageDraw
 from qianji.runtime_export import sign_payload
-from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,public_path
+from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,public_path,wall_points
+from province_capitals.vegetation import enclosed_columns
 
 def draw(world,cfg,data,region,plots):
     sc,lift=cfg['scale'],cfg['lift']
     models={r['id']:r for r in json.loads((DESIGN/'gates/gates.json').read_text())}
     detailed=cfg.get('streetscape',False)
-    if region=='beiyuan' or detailed:
-        points=[tuple(p) for p in data['wall']]
-    elif region=='donghuang':
-        points=[tuple(p) for p in data['wall']['xy_points']]
+    points=wall_points(cfg,data,region)
+    if region=='donghuang':
         towers=[(x,z) for x,_,z in data['wall']['towers_xyz']]
-    else:
-        points=[(round(x*sc),round(z*sc)) for x,z in cfg['wall']]
+    elif not detailed and region!='beiyuan':
         towers=[(round(x*sc),round(z*sc)) for x,z in cfg['towers']]
-    if points[-1]!=points[0]:points.append(points[0])
-    image=Image.new('L',(world.w,world.d));pen=ImageDraw.Draw(image)
-    pen.polygon(points,fill=1)
-    enclosed=np.array(image)
+    enclosed=enclosed_columns(world.w,world.d,points)
+    image=Image.new('L',(world.w,world.d))
     for a,b,A,B in plots:
         if not enclosed[b:B,a:A].all():raise ValueError(('城防线须包住地块',region,[a,b,A,B]))
-    image=Image.new('L',image.size);ImageDraw.Draw(image).line(points,fill=1,width=3,joint='curve')
+    ImageDraw.Draw(image).line(points,fill=1,width=3,joint='curve')
     mask=np.array(image,bool);wall='yuanxian:manor_'+region+'_stone_dark'
     # 北原的巡墙道、角楼和湖闸已包含在整城体素图里；南关仍使用共用门机。
     if region!='beiyuan' and not detailed:
