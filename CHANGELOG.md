@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.5
+
+- 新生成的东荒城谷口南关改用原版石砖门台，两侧翼墙降低，门洞上增设云杉木廊。关匾、车道、门槽和绞盘位置保持原样。
+- 东荒围墙沿近处地面定高，水洞铁栏止于水面上方一格。十三处角台统一改为石砖台身、挑檐垛口台面及板岩瓦角亭。
+
 ## 0.203.4-fix2
 
 - 移除州城城墙外及湾口台地集的预置树。州城、聚落和宗门外围有生长条件的空地由当地群系生成树木，保留院内景观、道路、建筑和原有地形。

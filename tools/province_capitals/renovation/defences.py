@@ -1,11 +1,19 @@
 """闭合墙线、随地势分台的山楼和与真实绞盘共用的门洞。"""
+from itertools import product
 import json
-import math
 import numpy as np
 from PIL import Image,ImageDraw
 from qianji.runtime_export import sign_payload
-from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,public_path,wall_points
+from . import corner_tower, gate_gallery
+from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,WATER,public_path,wall_points
 from province_capitals.vegetation import enclosed_columns
+
+WALL_HEIGHT = 5
+
+
+def culvert_bars(waterlogged):
+    return gate_gallery.block('iron_bars', east='true', north='true', south='true', west='true',
+                              waterlogged='true' if waterlogged else 'false')
 
 def draw(world,cfg,data,region,plots):
     sc,lift=cfg['scale'],cfg['lift']
@@ -23,15 +31,17 @@ def draw(world,cfg,data,region,plots):
     ImageDraw.Draw(image).line(points,fill=1,width=3,joint='curve')
     mask=np.array(image,bool);wall='yuanxian:manor_'+region+'_stone_dark'
     # 北原的巡墙道、角楼和湖闸已包含在整城体素图里；南关仍使用共用门机。
+    culverts={}
     if region!='beiyuan' and not detailed:
-        build_wall(world,data,region,points,towers,mask,wall,enclosed)
+        # 东荒以较低陆门的铺地标高作为平地墙的起算面。
+        flat_grade = min(row[-1] for row in cfg['gates']) + lift if region=='donghuang' else None
+        culverts=build_wall(world,data,points,towers,mask,wall,enclosed,flat_grade=flat_grade)
     entries=[];passages=[];cores=[]
     for gid,px,pz,facing,grade in cfg['gates']:
         g=models[gid];cx,cz=round(px*sc),round(pz*sc);floor=grade+lift
         sign=1 if facing=='south' else -1
         def point(x,y,z):return [cx+sign*x,floor+y,cz+sign*z]
         # 原围墙在门心的格由门台负责。内外短墙覆盖通过门洞两侧的旧走线。
-        extent=g['width']//2
         for z,x in zip(*np.where(mask)):
             if abs(x-cx)<=g['span']//2 and abs(z-cz)<12:
                 world.blocks[world.ground[z,x]+1:,z,x]=0
@@ -132,44 +142,110 @@ def draw(world,cfg,data,region,plots):
         passages.append(dict(id=passage_id,owner=gate_id,facing=facing,entry=entry,width=5,height=5,y=floor+1,
                              bounds=[cx-half,cz-depth-2,cx+half,cz+depth+2],surface_columns=surface))
         cores.append(dict(id=gid,controller=core,door=point(0,1,plane),span=width,height=high,facing=facing))
+        if gid=='donghuang-south':
+            gate_gallery.apply(world,point,label,backing,cores[-1],passages[-1],plane)
         world.city['life']['places'].append(dict(id=gate_id+'_entry',kind='entry',pos=entry,block_pos=entry,building_id=gate_id,block='',capacity=1))
+    if culverts:
+        # 长谷北关的翼墙搭到邻近的水洞。门台完工后再开孔，保留水面上的最后一格铁栏。
+        install_culverts(world,culverts,wall)
     world.city['entries'][:0]=entries
     world.city['blueprint']['public_passages']=passages
-    world.city['town_wall']=dict(points=[list(p)for p in points],material=wall,height=5)
+    world.city['town_wall']=dict(points=[list(p)for p in points],material=wall,height=WALL_HEIGHT)
     world.city['city_gates']=cores
     if detailed:
         world.city['water_gates']=[dict(name=name,center=[x,y,z],axis='x' if q%2 else 'z',span=span)
                                    for x,z,y,q,span,name in data['water_gates']]
 
-def build_wall(world,data,region,points,towers,mask,wall,enclosed):
-    # 先沿整圈纵断面定标高，再把台阶摊到墙宽。陡坡的高点向两侧逐格收坡。
+def wall_centers(points):
     center=[]
     for (x,z),(X,Z) in zip(points,points[1:]):
         n=max(abs(X-x),abs(Z-z))
         for j in range(n):
             k=(round(x+(X-x)*j/n),round(z+(Z-z)*j/n))
             if not center or k!=center[-1]:center.append(k)
-    heights=np.array([int(world.ground[max(0,z-3):z+4,max(0,x-3):x+4].max())+5 for x,z in center])
-    while True:
-        prev=heights;heights=np.maximum.reduce([prev,np.roll(prev,1)-1,np.roll(prev,-1)-1])
-        if np.array_equal(prev,heights):break
-    crown=np.zeros_like(world.ground)
+    return center
+
+
+def crown_heights(ground, center, flat_grade):
+    # 东荒只取墙心 3×3 里的最高地面，避免崖顶标高延伸到谷底。其他城保留巡道的逐格收坡。
+    radius=1 if flat_grade is not None else 3
+    heights=np.array([int(ground[max(0,z-radius):z+radius+1,max(0,x-radius):x+radius+1].max())+WALL_HEIGHT
+                      for x,z in center])
+    if flat_grade is not None:
+        heights=np.maximum(heights,flat_grade+WALL_HEIGHT)
+    else:
+        while True:
+            prev=heights;heights=np.maximum.reduce([prev,np.roll(prev,1)-1,np.roll(prev,-1)-1])
+            if np.array_equal(prev,heights):break
+    crown=np.zeros_like(ground)
     for (x,z),y in zip(center,heights):
         patch=crown[max(0,z-2):z+3,max(0,x-2):x+3];np.maximum(patch,y,out=patch)
     for (x,z),y in zip(center,heights):crown[z,x]=y
+    return crown
+
+
+def culvert_surfaces(world, wet_wall):
+    """每处连片水洞取其四格范围内的最高静水格，分别确定南北河口的水位。"""
+    pending=set(zip(*np.nonzero(wet_wall)))
+    surfaces={}
+    water=world.code(WATER)
+    neighbors=tuple(product((-1,0,1),repeat=2))
+    while pending:
+        cells=[pending.pop()]
+        for z,x in cells:
+            for dz,dx in neighbors:
+                pos=(z+dz,x+dx)
+                if pos in pending:
+                    pending.remove(pos);cells.append(pos)
+        zs,xs=zip(*cells)
+        area=world.blocks[:,max(0,min(zs)-4):max(zs)+5,max(0,min(xs)-4):max(xs)+5]
+        levels=np.flatnonzero((area==water).any(axis=(1,2)))
+        if not levels.size:
+            raise ValueError(f'东荒水洞附近没有静水：{min(xs)}, {min(zs)}')
+        surfaces.update(dict.fromkeys(cells,int(levels[-1])))
+    return surfaces
+
+
+def build_wall(world,data,points,towers,mask,wall,enclosed,*,flat_grade=None):
+    center=wall_centers(points)
+    crown=crown_heights(world.ground,center,flat_grade)
     centers=set(center)
-    # 每一列从地脚起砌，压过邻侧坡肩。溪流穿界处只在墙桥下留带栅水孔。
+    donghuang=flat_grade is not None
+    surfaces=culvert_surfaces(world,mask & data['field']['water']) if donghuang else {}
+    body=world.code(wall)
     for z,x in zip(*np.where(mask)):
         y=int(world.ground[z,x]);top=int(crown[z,x])
-        world.blocks[y+1:top+1,z,x]=world.code(wall)
-        if region=='donghuang' and data['field']['water'][z,x]:
-            world.blocks[y+1:top-1,z,x]=world.code('minecraft:iron_bars[east=true,north=true,south=true,west=true,waterlogged=true]')
+        if donghuang:
+            if not top:raise ValueError(f'东荒墙列离墙心过远：{x}, {z}')
+            top=max(top,y+2)
+        if (z,x) in surfaces and not y < surfaces[z,x] <= top-2:
+            raise ValueError(f'东荒水洞没有留出水孔和上部砌体：{x}, {z}')
+        world.blocks[y+1:top,z,x]=body
         world.set(x,top,z,PAVE)
         if (x,z) not in centers and not enclosed[z,x] and (x+z)%4<2:world.set(x,top+1,z,STONE)
     for x,z in towers:
+        if donghuang:
+            corner_tower.build(world,x,z,crown,enclosed)
+            continue
         y=int(crown[max(0,z-3):z+4,max(0,x-3):x+4].max())
         bottom=int(world.ground[max(0,z-3):z+4,max(0,x-3):x+4].min())
         world.box(x,bottom,z,5,y-bottom+1,5,wall)
         for sx in (-2,2):
             for sz in (-2,2):world.box(x+sx,y+1,z+sz,1,3,1,FRAME)
         world.box(x,y+4,z,7,1,7,STONE);world.box(x,y+5,z,5,1,5,wall)
+    return surfaces
+
+
+def install_culverts(world, surfaces, wall):
+    body=world.ids[wall]
+    dry,wet=(world.code(culvert_bars(value)) for value in (False,True))
+    masonry={wall} | gate_gallery.STONE_FACES
+    for (z,x),surface in surfaces.items():
+        low=int(world.ground[z,x])+1
+        # 只在已砌成的墙身上开孔。洞顶紧贴墙帽时，完整的墙帽方块就是洞顶。
+        if (low>surface or not np.all(world.blocks[low:surface+1,z,x]==body)
+                or world.states[world.blocks[surface+1,z,x]] not in masonry
+                or world.states[world.blocks[surface+2,z,x]] not in masonry | {PAVE}):
+            raise ValueError(f'东荒水洞与非墙身方块重合或缺少洞顶：{x}, {z}')
+        world.blocks[low:surface+1,z,x]=wet
+        world.blocks[surface+1,z,x]=dry

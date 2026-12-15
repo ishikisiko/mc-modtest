@@ -10,11 +10,15 @@
 - 长谷北关将露天角台放在崖侧，闸楼横跨进城路，登墙梯在河岸内侧落地。
 - 灵岳石阶南关从来路经两道折墙入院，院底山面和门洞正对行进方向，吊灯从墙头向内挑出。
 
-三座门沿用已能启闭的机关门址。工作台里的薄檐、梯步、窗扇和吊灯按实际方块状态显示；可用「从来路看」和 WASD 检查人走近时的比例与视线。当前游戏包仍采用 0.196.1 的门体。后续收口事项见[整城与街市进度](../README.md)。[工作台整城](https://assets.ishiki333hhh.win/previews/towns/whole.html) · [三座门近景](https://assets.ishiki333hhh.win/previews/towns/index.html) · [生成与发布](../../../../../tools/province_capitals/gate_study/README.md)
+三座门沿用已能启闭的机关门址。工作台里的薄檐、梯步、窗扇和吊灯按实际方块状态显示；可用「从来路看」和 WASD 检查人走近时的比例与视线。这一轮工作台方案用于对照；谷口南关的正式改造见下。后续收口事项见[整城与街市进度](../README.md)。[工作台整城](https://assets.ishiki333hhh.win/previews/towns/whole.html) · [三座门近景](https://assets.ishiki333hhh.win/previews/towns/index.html) · [生成与发布](../../../../../tools/province_capitals/gate_study/README.md)
 
 ## 谷口南关的石砖试放
 
 [东荒谷口南关三维对照](https://assets.ishiki333hhh.win/previews/donghuang-south-gate-stonework/index.html)取 `0.203.4-fix2` 正式切片，在同一机位比较原门、保持轮廓只换石砖、压低两翼并改为带栅栏的木廊三版。[相邻普通城墙纹理试放](https://assets.ishiki333hhh.win/previews/donghuang-south-wall-masonry/index.html#wall)沿用木廊版的形状，将整石描边的上一稿、原版石砖、带窄压边的暖灰砌石放在同一机位比较。试放均保留门洞净空、道路和绞盘。[西端角台试放](https://assets.ishiki333hhh.win/previews/donghuang-south-west-corner/index.html#corner)改砌谷口崖脚的一段：墙顶贴地面起落，不再从崖顶斜降；河口改为低水洞；正式的墙料方柱加平板换成石砖角台和攒尖角亭。[重建与检查](../../../../../tools/province_capitals/south_gate_review/README.md)
+
+## 0.203.5 谷口南关和东荒城墙
+
+正式生成采用石砖门台、低翼墙和木廊。进城道路、门洞、关匾、门槽和绞盘沿用原位。东荒整圈城墙按墙心周围 3×3 地面的最高格加五格，平地墙高从标高较低的陆门路面起算。两处水洞沿各自水面砌铁栏至水面上方一格，接着砌墙。十三处角台共用石砖台身、垛口台面与四柱云杉角亭，亭栏开口朝城内。角台仍未增设从墙头登台的踏步。普通墙身、墙帽和垛口沿用正式方块，薄压顶贴图仅留在网页对照中。
 
 ## 城门绞盘
 
