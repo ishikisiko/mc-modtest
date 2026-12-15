@@ -26,6 +26,7 @@ from runtime_resources.read import DirectoryResources
 
 GATE_ID = 'donghuang-south'
 TILE = 64
+WALL_VARIANTS = ('-wall', '-wall-vanilla', '-wall-masonry')
 AIR = design.AIR
 INVISIBLE = {AIR, 'minecraft:cave_air', 'minecraft:void_air', 'minecraft:light',
              'minecraft:structure_void', 'yuanxian:city_gate_passage'}
@@ -211,23 +212,23 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
             palette[code] = name
     slots, top_slots = {}, {}
 
-    def wall_slot(source, prior, refined):
-        key = (source, prior, refined)
+    def wall_slot(source, material):
+        key = (source, material)
         code = slots.setdefault(key, len(codes) + len(slots))
         palette[code] = palette[source]
         return code
 
     if wall_faces:
-        # 各版共用同一套面和阴影。墙帽的顶面另用平砌石面，不带侧面的收边线。
-        for source, mask, prior, refined, top in wall_texture.trial_slots(wall_faces):
+        # 各版共用同一套面和阴影。上表面可与侧面分开绘制。
+        for source, mask, material, top in wall_texture.trial_slots(wall_faces):
             if not mask.any():
                 continue
             if not np.all(volume[mask] == source):
                 raise ValueError('木廊改稿与城墙纹理试放重叠')
-            code = wall_slot(source, prior, refined)
+            code = wall_slot(source, material)
             volume[mask] = code
             if top:
-                top_slots[code] = wall_slot(source, prior, top)
+                top_slots[code] = wall_slot(source, top)
     shade = shadows(volume != 0)
     parts = fits.export(volume, (0, 0, 0), out, slug)
     count = len(codes) + len(slots)
@@ -252,9 +253,19 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
     save_atlas(atlas, out, slug, cols, TILE)
     if slots:
         geometry = ('.faces.gz', '.parts.gz', '.parts.png') if parts else ('.faces.gz',)
-        for alternate, variant in [(slug+'-wall-old', 1), (slug+'-wall', 2)]:
-            for key, code in slots.items():
-                paint(code, wall_texture.tile(key[variant], TILE))
+        bricks = texture('minecraft:stone_bricks', res, vanilla, 16)
+        stone = texture('minecraft:stone', res, vanilla, 16)
+        masonry = wall_texture.masonry_tiles(bricks, stone, TILE)
+        vanilla_bricks = bricks.resize((TILE, TILE), Image.Resampling.NEAREST)
+        wall_tiles = {
+            '-wall': lambda name: wall_texture.previous_tile(name, TILE),
+            '-wall-vanilla': lambda _: vanilla_bricks,
+            '-wall-masonry': masonry.__getitem__,
+        }
+        for suffix in WALL_VARIANTS:
+            alternate = slug + suffix
+            for (_, name), code in slots.items():
+                paint(code, wall_tiles[suffix](name))
             save_atlas(atlas, out, alternate, cols, TILE)
             for suffix in geometry:
                 shutil.copyfile(out / (slug+suffix), out / (alternate+suffix))
@@ -284,7 +295,7 @@ def main():
             assets = write_sample(args.out, slug, volume, ids, shot, res, vanilla, wall_faces=trial)
             meta['samples'][slug] = dict(**assets, changed=changed)
             if trial:
-                for suffix in ('-wall-old', '-wall'):
+                for suffix in WALL_VARIANTS:
                     meta['samples'][slug+suffix] = meta['samples'][slug]
         for material, name in [('manor_town_forged_iron', 'iron'), ('manor_town_chestnut_frame', 'plank')]:
             for prefix in ('current', 'study'):

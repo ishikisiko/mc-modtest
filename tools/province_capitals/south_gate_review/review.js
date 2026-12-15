@@ -43,7 +43,7 @@ async function startReview() {
     statusText.textContent = '';
     drawScene();
   }
-  await show('gallery-wall');
+  await show(sampleButtons.find(button => button.getAttribute('aria-pressed') === 'true').dataset.sample);
   aim(Object.hasOwn(shot.views, location.hash.slice(1)) ? location.hash.slice(1) : 'oblique');
   for (const button of sampleButtons) {
     button.disabled = false;

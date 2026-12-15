@@ -3,16 +3,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 SIZE = 32
-# 墙身每层露出一格宽的长条石，第二层错缝。旧稿也用它处理墙顶。
+# 留下被评审的平面描边稿，便于在同一段墙上比较。
 COURSES = ((0, -1), (14, 1))
-PALETTES = {
-    'body': ((84, 79, 70), (103, 97, 85), (129, 121, 106), (145, 136, 119)),
-    'crown': ((96, 92, 82), (121, 115, 104), (150, 144, 130), (166, 159, 145)),
-}
 
 
-def coursed_tile(kind):
-    joint, shadow, face, edge = PALETTES[kind]
+def coursed_tile():
+    joint, shadow, face, edge = (84, 79, 70), (103, 97, 85), (129, 121, 106), (145, 136, 119)
     pixels = Image.new('RGB', (SIZE, SIZE))
     course_height = SIZE // 2
     for row, (offset, tone) in enumerate(COURSES):
@@ -67,9 +63,9 @@ def dressed_stone(top):
     return pixels
 
 
-def tile(kind, size):
-    if kind in PALETTES:
-        pixels = coursed_tile(kind)
+def previous_tile(kind, size):
+    if kind == 'body':
+        pixels = coursed_tile()
     elif kind in ('coping', 'coping_joint'):
         pixels = coping_side(kind == 'coping_joint')
     elif kind in ('parapet', 'top'):
@@ -79,17 +75,56 @@ def tile(kind, size):
     return pixels.resize((size, size), Image.Resampling.NEAREST)
 
 
+def masonry_tiles(bricks, stone, size):
+    """原版 16 像素的结粒与阴影为底，墙身、薄压顶和垛口用各自的砌缝。"""
+    base = np.array(bricks.convert('L'), dtype=float) - 128
+    grain = (np.array(stone.convert('L'), dtype=float) - 127) * .68
+
+    def tile(bumps):
+        rgb = np.clip(np.rint(bumps[..., None] + (134, 128, 118)), 0, 255).astype(np.uint8)
+        return Image.fromarray(rgb).resize((size, size), Image.Resampling.NEAREST)
+
+    def coping(join):
+        surface = (np.roll(grain, 7, axis=1) if join else grain).copy()
+        # 窄压边沿着墙走，下面接一层较高的条石。暗边收在压顶底部。
+        surface[:5] += np.array([13, 6, 5, -25, -10])[:, None]
+        surface[5:-1] += np.linspace(4, -9, 10)[:, None]
+        surface[-1] -= 18
+        if join:
+            surface[:3, 7] -= 15
+            surface[4:11, 6] -= 29
+            surface[11:, 5] -= 29
+            surface[5:11, 7] += 7
+        return surface
+
+    parapet = np.roll(grain, 4, axis=1)
+    # 垛口用宽石咬缝。接头放在面内，留出完整、无描边的直角。
+    parapet[:8, 10] -= 21
+    parapet[8:, 3] -= 21
+    parapet[0] += 5
+    parapet[7] -= 19
+    parapet[8] += 4
+    parapet[-1] -= 14
+    return {
+        'body': tile(base),
+        'coping_joint': tile(coping(True)),
+        'coping': tile(coping(False)),
+        'parapet': tile(parapet),
+        'top': tile(np.roll(grain, 6, axis=0) + 5),
+    }
+
+
 def trial_slots(faces):
-    """每项依次给出原方块、占格、上一稿材面、新侧面及可选的新顶面。"""
+    """每项给出原方块、占格、面材及可选顶面材。"""
     code, body = faces['body']
-    yield code, body, 'body', 'body', None
+    yield code, body, 'body', None
     code, cap = faces['coping']
     x, _, z = cap.shape
     join = (np.arange(x)[:, None, None] + np.arange(z)[None, None, :]) % 2 == 0
-    yield code, cap & join, 'crown', 'coping_joint', 'top'
-    yield code, cap & ~join, 'crown', 'coping', 'top'
+    yield code, cap & join, 'coping_joint', 'top'
+    yield code, cap & ~join, 'coping', 'top'
     code, teeth = faces['parapet']
-    yield code, teeth, 'crown', 'parapet', 'top'
+    yield code, teeth, 'parapet', 'top'
 
 
 def wall_cells(volume, bounds_origin, gate_x, gate_half_width, points, *, body, coping, parapet):

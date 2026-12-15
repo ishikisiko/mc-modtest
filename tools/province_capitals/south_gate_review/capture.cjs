@@ -7,6 +7,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const out = resolve(process.argv[2]);
 const keys = ['current', 'stone', 'gallery'];
+const walls = ['gallery-wall', 'gallery-wall-vanilla', 'gallery-wall-masonry'];
 async function main() {
   const browser = await chromium.launch({executablePath:process.env.CHROME_BIN, args:[
     '--allow-file-access-from-files','--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader',
@@ -36,9 +37,9 @@ async function main() {
       }
     };
     await capture('road', keys);
-    await capture('oblique', [...keys, 'gallery-wall-old', 'gallery-wall']);
-    await capture('wall', ['gallery', 'gallery-wall-old', 'gallery-wall']);
-    await capture('wall-top', ['gallery-wall-old', 'gallery-wall']);
+    await capture('oblique', [...keys, ...walls]);
+    await capture('wall', ['gallery', ...walls]);
+    await capture('wall-top', walls);
     await capture('near', ['gallery']);
     await page.locator('#door').click();
     await page.waitForFunction(() => {

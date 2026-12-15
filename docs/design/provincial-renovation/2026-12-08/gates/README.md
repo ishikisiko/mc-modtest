@@ -14,7 +14,7 @@
 
 ## 谷口南关的石砖试放
 
-[东荒谷口南关三维对照](https://assets.ishiki333hhh.win/previews/donghuang-south-gate-stonework/index.html)取 `0.203.4-fix2` 正式切片，在同一机位比较原门、保持轮廓只换石砖、压低两翼并改为带栅栏的木廊三版。[相邻普通城墙纹理试放](https://assets.ishiki333hhh.win/previews/donghuang-south-wall-coping/index.html#wall)沿用木廊版，两侧墙身铺暖灰错缝条石，墙帽与垛口可对照同砌缝的上一稿和独立凿面稿。试放均保留门洞净空、道路和绞盘。[重建与检查](../../../../../tools/province_capitals/south_gate_review/README.md)
+[东荒谷口南关三维对照](https://assets.ishiki333hhh.win/previews/donghuang-south-gate-stonework/index.html)取 `0.203.4-fix2` 正式切片，在同一机位比较原门、保持轮廓只换石砖、压低两翼并改为带栅栏的木廊三版。[相邻普通城墙纹理试放](https://assets.ishiki333hhh.win/previews/donghuang-south-wall-masonry/index.html#wall)沿用木廊版的形状，将整石描边的上一稿、原版石砖、带窄压边的暖灰砌石放在同一机位比较。试放均保留门洞净空、道路和绞盘。[重建与检查](../../../../../tools/province_capitals/south_gate_review/README.md)
 
 ## 城门绞盘
 
