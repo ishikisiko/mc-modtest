@@ -70,29 +70,36 @@ public final class ClientSpiritBodies {
         return entity.getUUID().equals(EMBERS.get(entity.getId()))
                 ||entity==Minecraft.getInstance().player&&status!=null&&status.mode()==3;
     }
+    /** 先天页的凤凰灵体卡：火种储量或余烬耐久，外加两行说明。 */
+    public record PhoenixReadout(String label,String value,double fraction,List<String> notes) { }
     public static List<Component> details() {
-        var p=status();if(p==null||p.mode()==0)return List.of();
+        var p=status();if(p==null||p.mode()!=1)return List.of();
         var lines=new ArrayList<Component>();
-        if(p.mode()==1) {
-            double total=p.adaptation().stream().mapToDouble(Double::doubleValue).sum();
-            lines.add(Component.literal(String.format(Locale.ROOT,"适应容量 %.1f / %.0f",total,p.adaptationCapacity())));
-            for(var c:AdaptationCategory.values()) {
-                double points=p.adaptation().get(c.ordinal());if(points<=0)continue;
-                lines.add(Component.literal(String.format(Locale.ROOT,"%s适应 %.1f，对应肉身防御 +%.2f",c.label(),points,points*p.bodyDefense()*p.defensePerPoint())));
-            }
-            if(total<=0)lines.add(Component.literal("承受敌方有效攻击后，肉身逐渐形成适应。"));
-        } else if(p.mode()==2) {
-            lines.add(Component.literal(String.format(Locale.ROOT,"火种 %.1f / %.0f，%s",p.reserve(),p.reserveCapacity(),p.reserve()>=p.rebirthThreshold()?"可以涅槃":"正在温养")));
-            lines.add(Component.literal(String.format(Locale.ROOT,"自动自愈保留 %.0f 点火种。",p.rebirthThreshold())));
-        } else {
-            lines.add(Component.literal(String.format(Locale.ROOT,"余烬耐久 %.1f / %.1f",p.emberHealth(),p.emberMaximum())));
-            lines.add(Component.literal(String.format(Locale.ROOT,"还需凝聚 %.1f 秒，可以缓慢移动。",p.remaining()/20.0)));
+        double total=p.adaptation().stream().mapToDouble(Double::doubleValue).sum();
+        lines.add(Component.literal(String.format(Locale.ROOT,"适应容量 %.1f / %.0f",total,p.adaptationCapacity())));
+        for(var c:AdaptationCategory.values()) {
+            double points=p.adaptation().get(c.ordinal());if(points<=0)continue;
+            lines.add(Component.literal(String.format(Locale.ROOT,"%s适应 %.1f，对应肉身防御 +%.2f",c.label(),points,points*p.bodyDefense()*p.defensePerPoint())));
         }
+        if(total<=0)lines.add(Component.literal("承受敌方有效攻击后，肉身逐渐形成适应。"));
         return List.copyOf(lines);
+    }
+    public static PhoenixReadout phoenix() {
+        var p=status();if(p==null||(p.mode()!=2&&p.mode()!=3))return null;
+        if(p.mode()==2) {
+            return new PhoenixReadout(p.reserve()>=p.rebirthThreshold()?"火种充足，可以涅槃":"火种温养中",
+                    String.format(Locale.ROOT,"%.1f / %.0f",p.reserve(),p.reserveCapacity()),
+                    p.reserveCapacity()<=0?0:p.reserve()/p.reserveCapacity(),
+                    List.of(String.format(Locale.ROOT,"自动自愈保留 %.0f 点火种。",p.rebirthThreshold())));
+        }
+        return new PhoenixReadout("余烬凝聚中",String.format(Locale.ROOT,"%.1f / %.1f",p.emberHealth(),p.emberMaximum()),
+                p.emberMaximum()<=0?0:p.emberHealth()/p.emberMaximum(),
+                List.of(String.format(Locale.ROOT,"还需凝聚 %.1f 秒，可以缓慢移动。",p.remaining()/20.0),"浸水会熄灭火种。"));
     }
     private static void render(GuiGraphics g,DeltaTracker delta) {
         var mc=Minecraft.getInstance();var p=status();
-        if(p==null||p.mode()==0||mc.player==null||mc.options.hideGui||mc.player.isSpectator())return;
+        // 凤凰火种只在人物面板的先天页显示；化为余烬的几秒内仍在主界面提示剩余时间。
+        if(p==null||p.mode()==0||p.mode()==2||mc.player==null||mc.options.hideGui||mc.player.isSpectator())return;
         int x=12,y=g.guiHeight()-106,w=190,color=p.mode()==1?0xffe8c275:0xffefab77;
         if(p.mode()==1) {
             var categories=new ArrayList<AdaptationCategory>(List.of(AdaptationCategory.values()));

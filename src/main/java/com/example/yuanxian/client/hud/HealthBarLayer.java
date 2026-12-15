@@ -49,7 +49,7 @@ public final class HealthBarLayer {
             if (visible()) Minecraft.getInstance().gui.leftHeight = Math.max(Minecraft.getInstance().gui.leftHeight, reservedHeight);
         });
         event.wrapLayer(VanillaGuiLayers.FOOD_LEVEL, original -> (g, delta) -> {
-            if (!QiBarLayer.usesHotbar()) original.render(g, delta);
+            if (!QiBarLayer.hidesFood()) original.render(g, delta);
             if (visible()) {
                 var gui = Minecraft.getInstance().gui;
                 gui.rightHeight = Math.max(gui.rightHeight, reservedHeight);
@@ -57,7 +57,7 @@ public final class HealthBarLayer {
         });
     }
 
-    private static boolean visible() {
+    public static boolean visible() {
         var mc = Minecraft.getInstance();
         return mc.level != null && mc.player != null && mc.gameMode != null && mc.gameMode.canHurtPlayer()
                 && !mc.options.hideGui && !mc.player.isSpectator() && mc.getCameraEntity() instanceof Player;
@@ -67,7 +67,7 @@ public final class HealthBarLayer {
         if (!visible()) return;
         var mc = Minecraft.getInstance();
         var player = (Player)mc.getCameraEntity();
-        boolean qiBesideHealth = QiBarLayer.usesHotbar();
+        boolean qiBesideHealth = QiBarLayer.besideHealth();
         var box = HealthBarLayout.at(g.guiWidth(), g.guiHeight(), Math.max(mc.gui.leftHeight, mc.gui.rightHeight),
                 qiBesideHealth);
         reservedHeight = box.reservedHeight();

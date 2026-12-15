@@ -2,6 +2,7 @@ package com.example.yuanxian.client.cultivation;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.client.combat.ClientSwordQi;
+import com.example.yuanxian.client.hud.HealthBarLayer;
 import com.example.yuanxian.cultivation.qi.SpiritualPower;
 import com.example.yuanxian.kitchen.KitchenRuntime;
 import net.minecraft.client.Minecraft;
@@ -12,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** Read-only display of the synchronized profile and realm-stage cap. */
+/** Read-only display of the synchronized profile and realm-stage cap; the corner frame only serves views without the health row. */
 public final class QiBarLayer {
     private static long previous = Long.MIN_VALUE;
     private static long changedAt = Long.MIN_VALUE;
@@ -29,8 +30,16 @@ public final class QiBarLayer {
         changedAt = Long.MIN_VALUE;
     }
 
-    /** The local player gains the bottom-row Qi slot when the food icons disappear. */
-    public static boolean usesHotbar() {
+    /** From Qi Refining on, the survival HUD draws Qi in the bottom row beside health. */
+    public static boolean besideHealth() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.getCameraEntity() != mc.player || !HealthBarLayer.visible()) return false;
+        return ClientCultivationState.snapshot().map(snapshot -> SpiritualPower.equippedCap(
+                mc.level.registryAccess(), snapshot.profile(), snapshot.fates(), mc.player) > 0).orElse(false);
+    }
+
+    /** The food icons disappear only once the local player no longer needs to eat. */
+    public static boolean hidesFood() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && mc.level != null && mc.getCameraEntity() == mc.player
                 && ClientCultivationState.latest().map(profile ->
@@ -41,7 +50,7 @@ public final class QiBarLayer {
     public static boolean isCornerVisible() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()
-                || usesHotbar()) return false;
+                || besideHealth()) return false;
         var snapshot = ClientCultivationState.snapshot().orElse(null);
         if (snapshot == null) return false;
         var profile = snapshot.profile();

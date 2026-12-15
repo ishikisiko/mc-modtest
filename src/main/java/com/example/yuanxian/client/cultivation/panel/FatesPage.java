@@ -70,6 +70,19 @@ public final class FatesPage extends PanelPage {
                 end += 3;
             }
         }
+        var phoenix=com.example.yuanxian.client.cultivation.ClientSpiritBodies.phoenix();
+        if(phoenix!=null) {
+            int pad=InkPanelTheme.CARD_PADDING,top=y+end;
+            int height=InkPanelTheme.CARD_TITLE_HEIGHT+1+InkPanelTheme.METER_HEIGHT+phoenix.notes().size()*11+4;
+            InkPanelTheme.card(g,c.font(),x,top,width,height,Component.translatable("fate.yuanxian.phoenix_body"));
+            int row=top+InkPanelTheme.CARD_TITLE_HEIGHT+1;
+            InkPanelTheme.meter(g,c.font(),phoenix.label(),phoenix.value(),x+pad,row,width-pad*2,phoenix.fraction(),0xFFE39A4E,0xFFB4532B);
+            row+=InkPanelTheme.METER_HEIGHT;
+            for(String note:phoenix.notes()) {
+                g.drawString(c.font(),InkPanelTheme.fit(c.font(),note,width-pad*2),x+pad,row,InkPanelTheme.MUTED,false);row+=11;
+            }
+            end+=height+4;
+        }
         for(var line:com.example.yuanxian.client.cultivation.ClientSpiritBodies.details()) {
             for(var row:c.font().split(line,width-6)) { g.drawString(c.font(),row,x+3,y+end,InkPanelTheme.TEXT,false);end+=11; }
             end+=3;
