@@ -3,6 +3,7 @@ import json
 from collections import deque
 import unittest
 from tools import gen_combat_ruins as gen
+from tools.buildgen.nbtread import read_gzipped_nbt, state_string
 
 class CombatRuinsTest(unittest.TestCase):
     @classmethod
@@ -21,6 +22,27 @@ class CombatRuinsTest(unittest.TestCase):
             self.assertEqual(pool['elements'][0]['element']['override_liquid_settings'],'ignore_waterlogging')
             self.assertGreater(structure['size'],0);self.assertEqual(structure['start_height']['absolute'],-r['surface_y'])
             for path in [f'worldgen/template_pool/{name}.json',f'worldgen/structure_set/{name}.json',f'tags/worldgen/biome/has_{name}.json']:self.assertIn(gen.DATA/path,files)
+    def test_fuyao_checkerboard_and_roof_opening_are_already_in_the_native_template(self):
+        _, template = read_gzipped_nbt(gen.DATA / 'structure' / 'fuyao_ruin.nbt')
+        palette = [state_string(entry).split('[')[0] for entry in template['palette']]
+        blocks = {tuple(block['pos']): palette[block['state']] for block in template['blocks']}
+        for x in range(20, 25):
+            for z in range(28, 33):
+                state = 'chiseled_deepslate' if (x + z) % 2 else 'oxidized_copper'
+                self.assertEqual(blocks[x, 4, z], 'minecraft:' + state)
+        for pos in [(15, 4, 30), (29, 4, 30), (17, 6, 39), (27, 6, 39)]:
+            self.assertEqual(blocks[pos], 'minecraft:oxidized_cut_copper' if pos[1] == 4 else 'minecraft:soul_lantern')
+        # 两格在同一模板分块内；右侧台阶和墙体的断口已经写成空气。
+        self.assertEqual(blocks[27, 16, 24], 'minecraft:deepslate_tile_stairs')
+        self.assertEqual(blocks[28, 16, 24], 'minecraft:air')
+        self.assertEqual(blocks[30, 11, 23], 'minecraft:tuff_bricks')
+        self.assertEqual(blocks[30, 12, 23], 'minecraft:air')
+        self.assertEqual(blocks[30, 21, 36], 'minecraft:deepslate_tile_stairs')
+
+    def test_native_combat_ruins_reserve_their_air_carved_footprints_from_large_vegetation(self):
+        tag = gen.DATA / 'tags/worldgen/structure/vegetation_clearance.json'
+        self.assertEqual(set(json.loads(tag.read_text())['values']), {f'yuanxian:{name}' for name in gen.IDS})
+
     def test_entry_every_spawn_and_cache_reachable_without_breaking_blocks(self):
         for name,(r,d,b,e) in self.sites.items():
             blocks={tuple(v['pos']):v['state'] for v in d['blocks']}

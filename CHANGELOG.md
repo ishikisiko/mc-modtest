@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.6
+
+- 巨型红蘑菇和棕蘑菇生成前会检查整株方块，碰到施工区或实心障碍时跳过。树木和巨菇会避开断戈营垒、伏妖残殿的施工空间，伏妖残殿保留原有的屋面塌口。
+- 炼气一层等无需服丹的小阶段，在打坐达到要求后自动结算并收功。已达标的角色开始打坐时立即结算；死亡回退后，原本可自动突破的小阶段补满修为即可自动复境。
+
 ## 0.203.5
 
 - 新生成的东荒城谷口南关改用原版石砖门台，两侧翼墙降低，门洞上增设云杉木廊。关匾、车道、门槽和绞盘位置保持原样。

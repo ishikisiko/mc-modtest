@@ -6,6 +6,8 @@ players activate each stage in order; skipping to the visible cache does not gra
 three-wave demon-wolf trial. No puzzle, consumable entry key, time limit or separate dimension.
 Both are native Overworld jigsaw structures, found in newly generated chunks via `/locate`.
 
+伏妖残殿下殿的屋面和东侧墙体在模板里留有塌口，可以看到氧化铜棋格和两盏魂灯。两处战斗遗迹上方的施工空间由 `yuanxian:vegetation_clearance` 保护；相邻区块先装饰时，整棵原版树或整株巨菇也会避开后来要放置方块和清空空气的部件。
+
 ## Ownership and resources
 
 `data/yuanxian/ruins/{duange_ruin,fuyao_ruin}.json` owns enemy definitions, realms, spawn and

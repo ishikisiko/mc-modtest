@@ -120,6 +120,10 @@ public final class MeditationManager {
         if (rejection != MeditationStopReason.NONE) {
             return reject(player, rejection);
         }
+        if (mode == MeditationMode.NORMAL || mode == MeditationMode.SPIRIT) {
+            var ready = AdvancementProfileTransition.automaticReplacement(player.registryAccess(), profile, resolved.stage());
+            if (ready.isPresent()) return completeOrdinaryStage(player, ready.orElseThrow(), null);
+        }
 
         MeditationSession session = new MeditationSession(
                 mode == MeditationMode.SPIRIT && resolved.stage().cultivationCap().isEmpty() ? MeditationMode.NORMAL : mode,
@@ -254,10 +258,12 @@ public final class MeditationManager {
         var target = new com.example.yuanxian.cultivation.CultivationMemory.Stage(advance.targetRealm(), advance.targetStage());
         if (!com.example.yuanxian.cultivation.CultivationRecovery.covers(player.registryAccess(), profile, target))
             return reject(player, MeditationStopReason.ADVANCEMENT_TARGET_UNAVAILABLE);
-        if (profile.cultivationProgress() < current.stage().cultivationCap().orElseThrow())
+        long cap = current.stage().cultivationCap().orElseThrow();
+        if (profile.cultivationProgress() < cap)
             return reject(player, MeditationStopReason.ADVANCEMENT_PROGRESS_REQUIRED);
-        var result = CultivationService.replaceProfile(player, profile.withRealmAndStage(target.realm(), target.id())
-                .withCultivationProgress(0).withStability(0));
+        var context = new AdvancementContext(profile.realmId(), profile.stageId(), cap, advance);
+        var result = CultivationService.replaceProfile(player,
+                AdvancementProfileTransition.restorationReplacement(profile, context));
         var restored = MeditationStatus.idle(result.success() ? MeditationStopReason.ADVANCEMENT_COMPLETED
                 : MeditationStopReason.ADVANCEMENT_INVALIDATED);
         if (result.success()) player.sendSystemMessage(Component.literal("已恢复这个小境界，沿用原有突破品级。"));
@@ -331,10 +337,10 @@ public final class MeditationManager {
         if(!foundation && pillQuality!=0)return reject(player,MeditationStopReason.ADVANCEMENT_UNAVAILABLE);
         AdvancementContext context = new AdvancementContext(
                 profile.realmId(), profile.stageId(), cap, definition);
-        if (AdvancementProfileTransition.automaticQiStage(context)) {
+        if (AdvancementProfileTransition.automaticStage(context)) {
             if (!AdvancementProfileTransition.full(profile, context, resolved.stage().stabilityCap().orElseThrow()))
                 return reject(player, MeditationStopReason.ADVANCEMENT_STABILITY_REQUIRED);
-            return completeOrdinaryQiStage(player, profile, context, null);
+            return completeOrdinaryStage(player, AdvancementProfileTransition.successReplacement(profile, context), null);
         }
         MeditationSession session = MeditationSession.advancement(
                 context,
@@ -696,24 +702,22 @@ public final class MeditationManager {
         }
         // Advance only after the current stage's payment, practice and array bonus have settled.
         var profile = CultivationService.getProfile(player);
-        if (SESSIONS.get(player.getUUID()) != session || !profile.realmId().equals(current.realmId())
-                || !profile.stageId().equals(current.stageId()) || cap == 0) return;
-        var advance = resolved.stage().advancement().orElse(null);
-        if (advance == null) return;
-        var context = new AdvancementContext(profile.realmId(), profile.stageId(), cap, advance);
-        if (AdvancementProfileTransition.automaticQiStage(context)
-                && AdvancementProfileTransition.full(profile, context, resolved.stage().stabilityCap().orElseThrow())
-                && !CultivationRecovery.canRestore(player.registryAccess(), profile)
-                && finalAdvancementFailure(player, profile, context) == MeditationStopReason.NONE) {
-            completeOrdinaryQiStage(player, profile, context, session);
-        }
+        if (SESSIONS.get(player.getUUID()) != session || !session.matchesSource(profile.realmId(), profile.stageId())) return;
+        AdvancementProfileTransition.automaticReplacement(player.registryAccess(), profile, resolved.stage())
+                .ifPresent(replacement -> completeOrdinaryStage(player, replacement, session));
     }
 
-    private static MeditationStatus completeOrdinaryQiStage(ServerPlayer player, CultivationProfile profile,
-            AdvancementContext context, MeditationSession session) {
-        var result = CultivationService.replaceProfile(player, AdvancementProfileTransition.successReplacement(profile, context));
-        var reason = result.success() ? MeditationStopReason.ADVANCEMENT_COMPLETED : MeditationStopReason.ADVANCEMENT_INVALIDATED;
+    private static MeditationStatus completeOrdinaryStage(ServerPlayer player, CultivationProfile replacement,
+            MeditationSession session) {
         if (session != null) SESSIONS.remove(player.getUUID(), session);
+        var reason = MeditationStopReason.ADVANCEMENT_INVALIDATED;
+        try {
+            var result = CultivationService.replaceProfile(player, replacement);
+            if (result.success()) reason = MeditationStopReason.ADVANCEMENT_COMPLETED;
+            else LOGGER.warn("Ordinary advancement commit failed for {}: {}", player.getGameProfile().getName(), result.message());
+        } catch (RuntimeException exception) {
+            LOGGER.error("Ordinary advancement commit threw for {}", player.getGameProfile().getName(), exception);
+        }
         var status = MeditationStatus.idle(reason);
         notifyStatus(player, status);
         return status;

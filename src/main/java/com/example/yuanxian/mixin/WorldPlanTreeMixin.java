@@ -1,6 +1,6 @@
 package com.example.yuanxian.mixin;
 
-import com.example.yuanxian.worldplan.runtime.WorldPlanTreePlacement;
+import com.example.yuanxian.worldplan.runtime.WorldPlanVegetationPlacement;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.function.BiConsumer;
@@ -27,7 +27,7 @@ public abstract class WorldPlanTreeMixin {
             BiConsumer<BlockPos, BlockState> roots, BiConsumer<BlockPos, BlockState> trunk,
             FoliagePlacer.FoliageSetter foliage, TreeConfiguration config, Operation<Boolean> original) {
         if (level instanceof WorldGenRegion region) {
-            return WorldPlanTreePlacement.grow(region,
+            return WorldPlanVegetationPlacement.grow(region,
                     () -> original.call(tree, level, random, origin, roots, trunk, foliage, config));
         }
         return original.call(tree, level, random, origin, roots, trunk, foliage, config);

@@ -1,20 +1,56 @@
 package com.example.yuanxian.cultivation.meditation;
 
+import com.example.yuanxian.cultivation.CultivationMemory;
 import com.example.yuanxian.cultivation.CultivationProfile;
+import com.example.yuanxian.cultivation.CultivationRecovery;
 import com.example.yuanxian.cultivation.data.AdvancementDefinition;
 import com.example.yuanxian.cultivation.data.AdvancementKind;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.data.RealmStageDefinition;
+import net.minecraft.core.RegistryAccess;
 
 import java.util.Objects;
+import java.util.Optional;
 
 public final class AdvancementProfileTransition {
     private AdvancementProfileTransition() {
     }
 
-    static boolean automaticQiStage(AdvancementContext context) {
+    static boolean automaticStage(AdvancementContext context) {
         var definition = context.definition();
-        return context.sourceRealm().equals(com.example.yuanxian.cultivation.data.ModCultivationRegistries.QI_REFINING_REALM_ID)
-                && definition.targetRealm().equals(context.sourceRealm())
+        return definition.targetRealm().equals(context.sourceRealm())
                 && definition.kind() == AdvancementKind.ORDINARY && definition.breakthroughPill().isEmpty();
+    }
+
+    /** 身处普通小阶段时，同一套规则处理打坐前已达标和本轮刚达标的档案。 */
+    static Optional<CultivationProfile> automaticReplacement(
+            RegistryAccess access, CultivationProfile profile, RealmStageDefinition source) {
+        var definition = source.advancement().orElse(null);
+        long cap = source.cultivationCap().orElse(0L);
+        if (!profile.stageId().equals(source.id()) || definition == null || cap == 0
+                || profile.cultivationProgress() < cap) return Optional.empty();
+        var context = new AdvancementContext(profile.realmId(), profile.stageId(), cap, definition);
+        if (!automaticStage(context)) return Optional.empty();
+        if (CultivationRecovery.canRestore(access, profile)) {
+            var target = new CultivationMemory.Stage(definition.targetRealm(), definition.targetStage());
+            return CultivationRecovery.covers(access, profile, target)
+                    ? Optional.of(restorationReplacement(profile, context)) : Optional.empty();
+        }
+        if (!full(profile, context, source.stabilityCap().orElseThrow())) return Optional.empty();
+        var targetRealm = access.registry(ModCultivationRegistries.REALMS)
+                .map(realms -> realms.get(definition.targetRealm())).orElse(null);
+        return targetRealm != null && targetRealm.containsStage(definition.targetStage())
+                ? Optional.of(successReplacement(profile, context)) : Optional.empty();
+    }
+
+    static CultivationProfile restorationReplacement(CultivationProfile current, AdvancementContext context) {
+        requireSource(current, context);
+        if (current.cultivationProgress() < context.cultivationCap()) {
+            throw new IllegalArgumentException("Restoration progress requirement is not satisfied");
+        }
+        var definition = context.definition();
+        return current.withRealmAndStage(definition.targetRealm(), definition.targetStage())
+                .withCultivationProgress(0).withStability(0);
     }
 
     static boolean full(CultivationProfile profile, AdvancementContext context, int stabilityCap) {
