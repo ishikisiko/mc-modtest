@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东荒谷口南关试放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#c3d4dc;color:#f3f3ec;font:15px/1.5 system-ui,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}header,footer,#status:not(:empty){position:fixed;background:#212c2cf0;border-radius:8px;padding:9px 12px}header{top:10px;left:12px;max-width:calc(100% - 24px);display:grid;gap:7px}h1{font-size:17px;margin:0}nav,.views{display:flex;flex-wrap:wrap;align-items:center;gap:5px}button{min-height:34px;padding:3px 9px;color:inherit;font:inherit;background:#364644;border:1px solid #71847d;border-radius:4px;cursor:pointer}button:disabled{cursor:wait;opacity:.65}button[aria-pressed=true]{background:#e3d2ad;border-color:#e3d2ad;color:#1d2825}footer{bottom:10px;left:12px;max-width:calc(100% - 24px);font-size:12px}#status{right:12px;bottom:54px;max-width:calc(100% - 24px)}summary{cursor:pointer}footer p{margin:5px 0 0;max-width:40ch}@media(max-width:600px){header{left:8px;max-width:calc(100% - 16px)}footer{left:8px}button{padding-inline:7px}}
+</style>
+<canvas data-study tabindex="0" aria-label="谷口南关三维试放"></canvas>
+<header>
+  <h1>东荒谷口南关试放</h1>
+  <nav aria-label="选择版本">
+    <button data-sample="current" aria-pressed="false" disabled>正式版</button>
+    <button data-sample="stone" aria-pressed="false" disabled>只换石砖</button>
+    <button data-sample="gallery" aria-pressed="true" disabled>低翼墙和木廊</button>
+  </nav>
+  <div class="views" aria-label="观察位置">
+    <button data-view="road" disabled>官道正面</button>
+    <button data-view="oblique" disabled>从侧面看</button>
+    <button data-view="near" disabled>靠近门洞</button>
+    <button id="door" disabled>关门</button>
+  </div>
+</header>
+<footer><details><summary>查看操作与范围</summary>
+  <p>拖动旋转、滚轮缩放；点画面后可用 WASD。切换版本时保留机位及门扇状态。切片外的前景路面为示意。门扇可以演示开合。</p>
+</details></footer>
+<p id="status" role="status">正在载入谷口南关…</p>
+<script src="three.min.js"></script><script src="OrbitControls.js"></script><script src="viewer.js"></script>
+<script src="doors.js"></script><script src="review.js"></script>
+</html>

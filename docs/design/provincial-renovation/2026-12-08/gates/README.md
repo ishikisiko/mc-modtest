@@ -12,6 +12,10 @@
 
 三座门沿用已能启闭的机关门址。工作台里的薄檐、梯步、窗扇和吊灯按实际方块状态显示；可用「从来路看」和 WASD 检查人走近时的比例与视线。当前游戏包仍采用 0.196.1 的门体。后续收口事项见[整城与街市进度](../README.md)。[工作台整城](https://assets.ishiki333hhh.win/previews/towns/whole.html) · [三座门近景](https://assets.ishiki333hhh.win/previews/towns/index.html) · [生成与发布](../../../../../tools/province_capitals/gate_study/README.md)
 
+## 谷口南关的石砖试放
+
+[东荒谷口南关三维对照](https://assets.ishiki333hhh.win/previews/donghuang-south-gate-stonework/index.html)取 `0.203.4-fix2` 正式切片，在同一机位依次比较原门、保持轮廓只换石砖、压低两翼并改为带栅栏的木廊三版。试放仅更改预览中的门体，门洞净空、道路和绞盘照旧。[重建与检查](../../../../../tools/province_capitals/south_gate_review/README.md)
+
 ## 城门绞盘
 
 每座外门各设一套机关。绞盘装在城内一侧，手轮带动侧边的传动链，上轴带动门楣处的环链。两片门扇分别扣在环链的上边和下边，转动同一根轴时就会相向合拢。反转手轮，两扇门分别退入左右门槽。门扇关到底时在中线搭接，盖住整个拱口。外侧券石、门匾和车道沿用本轮城门造型。
