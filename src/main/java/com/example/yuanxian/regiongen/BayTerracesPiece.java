@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.IntBinaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -75,8 +76,12 @@ public final class BayTerracesPiece extends StructurePiece {
         if(clip==null)return;
         try (var scope = BayTerracesGuard.ownSlice(level, clip)) {
             // /place structure uses the live level and does not pass through the carver stage.
-            if (!(level instanceof WorldGenRegion))
-                placeTerrain(level,generator,clip,(at,state)->level.setBlock(at,state,FLAGS));
+            if (!(level instanceof WorldGenRegion)) {
+                var noise=level.getLevel().getChunkSource().randomState();
+                placeTerrain(level,generator.getSeaLevel(),clip,
+                        (x,z)->generator.getBaseHeight(x,z,Heightmap.Types.WORLD_SURFACE_WG,level,noise),
+                        (at,state)->level.setBlock(at,state,FLAGS));
+            }
             placeOverlay(level,clip,chunk);
         }
     }
@@ -85,10 +90,13 @@ public final class BayTerracesPiece extends StructurePiece {
     public void prepareTerrain(WorldGenLevel level, ChunkGenerator generator, ChunkAccess chunk) {
         var clip=ownedBounds(boundingBox,chunk.getPos());
         if(clip==null)return;
-        placeTerrain(level,generator,clip,(at,state)->{
-            chunk.setBlockState(at,state,false);
-            if (!state.getFluidState().isEmpty()) chunk.markPosForPostprocessing(at);
-        });
+        // NOISE 和 SURFACE 已生成当前列。使用装饰前的实际地表接坡，免去逐列重算原版噪声。
+        placeTerrain(level,generator.getSeaLevel(),clip,
+                (x,z)->chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG,x&15,z&15)+1,
+                (at,state)->{
+                    chunk.setBlockState(at,state,false);
+                    if (!state.getFluidState().isEmpty()) chunk.markPosForPostprocessing(at);
+                });
         Heightmap.primeHeightmaps(chunk,java.util.EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
     }
 
@@ -117,10 +125,9 @@ public final class BayTerracesPiece extends StructurePiece {
         return minX>maxX||minZ>maxZ ? null : new BoundingBox(minX,box.minY(),minZ,maxX,box.maxY(),maxZ);
     }
 
-    private void placeTerrain(WorldGenLevel level, ChunkGenerator generator, BoundingBox clip,
+    private void placeTerrain(WorldGenLevel level, int seaLevel, BoundingBox clip, IntBinaryOperator surfaceBeforeGrading,
                               BiConsumer<BlockPos,BlockState> write) {
         var layout = BayTerracesLayout.current();
-        var noise = level.getLevel().getChunkSource().randomState();
         Map<String, BlockState> materials = new HashMap<>();
         for (String name : new String[]{"ground", "soil", "rock", "bank", "court", "road", "water"}) {
             String id = layout.material(name);
@@ -133,11 +140,9 @@ public final class BayTerracesPiece extends StructurePiece {
             var local = layout.inverse(x - origin.getX(), z - origin.getZ(), rotation);
             double weight=layout.weight(local.x(),local.z());
             if (weight == 0) continue;
-            // Query unmodified generator terrain, not a neighbour's feature output or this world's edit state.
-            int natural = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, noise);
+            int natural = surfaceBeforeGrading.applyAsInt(x,z);
             int surface = layout.surface(local.x(), local.z(), natural, origin.getY());
-            int waterY = weight == 1
-                    ? layout.waterY + origin.getY() : generator.getSeaLevel();
+            int waterY = weight == 1 ? layout.waterY + origin.getY() : seaLevel;
             BlockState top = materials.get(layout.surfaceMaterial(local.x(), local.z(), surface, origin.getY()));
             int bottom = Math.max(level.getMinBuildHeight(), Math.min(natural, surface) - layout.soilDepth);
             int ceiling = Math.min(level.getMaxBuildHeight() - 1,
