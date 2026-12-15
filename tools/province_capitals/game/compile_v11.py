@@ -58,6 +58,12 @@ def apply_region_progression(frozen, policy):
     frozen['region_progression']=copy.deepcopy(policy)
 
 
+def apply_surface_relief(frozen, spec):
+    # A V11 rebuild may start from a previously generated rules file.
+    frozen.pop('settled_ecotone', None)
+    frozen['surface_relief'] = copy.deepcopy(spec['surface_relief'])
+
+
 def write_presets(out, preset, frozen, spec):
     presets = {'cultivation': frozen}
     for size in ('medium', 'small'):
@@ -161,7 +167,7 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     frozen['lotus_mountain']={**spec['lotus_mountain'], 'sha256':sha(lotus)}
     from tools.folded_ridge.compile import compile_assets as compile_folded_ridge
     frozen['folded_ridge'] = {**spec['folded_ridge'], 'sha256': compile_folded_ridge(out)}
-    frozen['surface_relief'] = spec['surface_relief']
+    apply_surface_relief(frozen, spec)
     frozen['field_biomes'] = spec['field_biomes']
     from tools.field_encounters.provincial import geography
     frozen['provincial_biomes'] = geography()
@@ -170,7 +176,6 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     frozen.update(policy)
     apply_region_progression(frozen,spec.get('region_progression'))
     apply_spawn_policy(frozen,spec.get('spawn'))
-    frozen['settled_ecotone']=spec['settled_ecotone']
     sect_root=ROOT/'build/generated/sect_blueprints/resources'
     sim_rules=json.loads((ROOT/'src/main/resources/data/yuanxian/world_sim/rules.json').read_text())
     frozen['sects']=sect_references(sect_root,sim_rules['sect_progression'])
@@ -219,8 +224,36 @@ def refresh_habitat_reference(out:Path):
             'old_habitats':before.get('habitats'),'habitats':frozen['habitats']}
 
 
+def refresh_surface_policy(out: Path, spec):
+    """Regenerate the rules family using an already verified current V11 export."""
+    path = out/'data/yuanxian/worldplan/frozen_v11.json'
+    preset_path = out/'data/yuanxian/worldgen/world_preset/cultivation.json'
+    index_path = out/'data/yuanxian/capitals/v4/index.json'
+    frozen = json.loads(old.read_bounded(path, 4*1024*1024))
+    preset = json.loads(preset_path.read_bytes())
+    index = json.loads(index_path.read_bytes())
+    before = sha(canonical(frozen))
+    generator = preset['dimensions']['minecraft:overworld']['generator']
+    if (frozen['algorithm'] != spec['algorithm'] or generator['type'] != 'yuanxian:planned_v11'
+            or index['frozen_rules_sha256'] != before):
+        raise ValueError('地表规则刷新需要摘要匹配的 V11 预设和州城索引')
+    apply_surface_relief(frozen, spec)
+    write_presets(out, preset, frozen, spec)
+    write(path, frozen)
+    after = sha(canonical(frozen))
+    index['frozen_rules_sha256'] = after
+    write(index_path, index)
+    return {'before': before, 'after': after}
+
+
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,default=OUT);parser.add_argument('--v10-out',type=Path,default=V10);parser.add_argument('--v9-out',type=Path,default=V9);parser.add_argument('--legacy-out',type=Path,default=LEGACY);parser.add_argument('--skip-base-export',action='store_true');parser.add_argument('--aggregate-only',action='store_true');parser.add_argument('--refresh-current',action='store_true',help='从当前 V11 导出资源重建冻结规则，不重导出未变城市');parser.add_argument('--refresh-habitat-only',action='store_true',help='仅刷新当前冻结规则的生态资源引用');a=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,default=OUT);parser.add_argument('--v10-out',type=Path,default=V10);parser.add_argument('--v9-out',type=Path,default=V9);parser.add_argument('--legacy-out',type=Path,default=LEGACY);parser.add_argument('--skip-base-export',action='store_true');parser.add_argument('--aggregate-only',action='store_true')
+    refresh=parser.add_mutually_exclusive_group()
+    refresh.add_argument('--refresh-current',action='store_true',help='从当前 V11 导出资源重建冻结规则，不重导出未变城市')
+    refresh.add_argument('--refresh-habitat-only',action='store_true',help='仅刷新当前冻结规则的生态资源引用')
+    refresh.add_argument('--refresh-surface-only',action='store_true',help='仅重生成当前 V11 地表规则、三档预设和索引摘要')
+    a=parser.parse_args()
+    if a.refresh_surface_only:print(json.dumps(refresh_surface_policy(a.out,json.loads(RULES.read_text())),ensure_ascii=False));return
     if a.refresh_habitat_only:print(json.dumps(refresh_habitat_reference(a.out),ensure_ascii=False));return
     if not a.aggregate_only and not a.refresh_current:
         if not a.skip_base_export:subprocess.run([sys.executable,str(Path(__file__).with_name('compile_v10.py')),'--out',str(a.v10_out),'--v9-out',str(a.v9_out),'--legacy-out',str(a.legacy_out)],check=True)

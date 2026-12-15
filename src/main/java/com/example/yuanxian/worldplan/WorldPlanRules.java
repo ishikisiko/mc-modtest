@@ -85,8 +85,6 @@ public final class WorldPlanRules {
     public final Set<String> spawnExcludedRegions;
     public record SpawnStreet(String region, int x, int z) {}
     public final SpawnStreet spawnStreet;
-    public record SettledEcotone(int outerWidth, int edgeWarp, int edgeScale) {}
-    public final SettledEcotone settledEcotone;
     public final double anchorJitter, innerMin, innerMax, outerMin, outerMax, angularJitter;
     public final double extraRouteChance, walledPassChance, seaSeparatorChance;
     public final double warpScale, warpAmplitude, terrainBlend, boundaryWidth, ridgeLift, channelDepth, passWidth;
@@ -202,10 +200,6 @@ public final class WorldPlanRules {
         if (local == null || local.size()!=2) throw new IllegalArgumentException("初始城街道需要两维坐标");
         spawnStreet = new SpawnStreet(streetRegion, boundedInt(local.get(0), 2, 2045, "local x"),
                 boundedInt(local.get(1), 2, 2045, "local z"));
-        var transition = r.getAsJsonObject("settled_ecotone");
-        int width = integer(transition, "outer_width", 16, 128);
-        settledEcotone = new SettledEcotone(width, integer(transition,"edge_warp", 1, width-8),
-                integer(transition,"edge_scale", 16, 256));
         if (ps.size() < maxCount || ps.stream().filter(p -> p.role.equals("anchor")).count() != 1
                 || ps.stream().filter(p -> p.role.equals("walled")).count() != 1)
             throw new IllegalArgumentException("Catalog needs one anchor, one walled region and enough peripherals");

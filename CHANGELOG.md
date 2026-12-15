@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.4-fix1
+
+- 新生成的州城、聚落和宗门沿用当地群系，保留地基整平、缓坡和东荒城边的陶瓦岩层接续。规划世界中，原版树的树干、树冠或根系碰到道路等施工保留区时会跳过，这棵树不会在边缘留下残枝。
+
 ## 0.203.4
 
 - 新建世界默认选择小型修仙大陆和修仙战斗。玩家从东荒城内三驿主街入世；按住攻击键可持续出招。

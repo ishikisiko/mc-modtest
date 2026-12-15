@@ -41,6 +41,7 @@
     "ExplorationBossHealthMixin",
     "WitherChargeHealingMixin",
     "WorldPlanReservationMixin",
+    "WorldPlanTreeMixin",
     "WorldPlanOreMixin",
     "BayTerracesDecorationMixin",
     "ShulkerReproductionMixin",

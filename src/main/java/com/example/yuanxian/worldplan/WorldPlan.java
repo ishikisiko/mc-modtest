@@ -660,28 +660,10 @@ public final class WorldPlan {
         int surface=(int)StrictMath.floor(height);
         if(surface<rules.seaLevel-8)return "minecraft:deep_ocean";
         if(surface<rules.seaLevel)return "minecraft:ocean";
-        String settled = settledBiome(x, z);
-        if (settled != null) return settled;
         if(surface<=rules.seaLevel+2)return "minecraft:beach";
         if(rules.ecotone!=null)return rules.ecotone.apply(x,z,originalLandBiome(profile,x,z),this::originalBiomeAt);
         if(rules.ecology!=null)return rules.ecology.biome(climate(x,z,height));
         return originalLandBiome(profile,x,z);
-    }
-    /** One regional foothill biome carries the completed surface across the blueprint edge. */
-    String settledBiome(int x, int z) {
-        var edge = rules.settledEcotone;
-        double width = edge.outerWidth() + edge.edgeWarp() * noise(seed ^ 0x1695DA72L,
-                x/(double)edge.edgeScale(), z/(double)edge.edgeScale());
-        for (var c : cities) if (c.distance(x,z) <= c.bundle().blendMargin + width)
-            return rules.profile(c.regionId()).biomes().get(1);
-        // Settlement candidates sample the underlying biome before the settlement list exists.
-        if (settlements!=null) for (var s : settlements) {
-            if (intersects(s, rules.settlements.margin + (int)width, rules.settlements.size, x,z,x,z))
-                return rules.profile(s.host()).biomes().get(1);
-        }
-        if (builtSectSites!=null) for (var s : builtSectSites)
-            if (s.intersects(x,z,x,z,(int)width)) return rules.profile(s.regionId()).biomes().get(1);
-        return null;
     }
     private String originalLandBiome(WorldPlanRules.Profile p,int x,int z){
         double n=noise(seed^mix(p.id().hashCode())^43,x/(rules.terrainScale*2),z/(rules.terrainScale*2));
