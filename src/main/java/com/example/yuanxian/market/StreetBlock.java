@@ -37,7 +37,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** 街坊细部随区块存放。城址对齐区块，页号加区块内列号能唯一定位构件，不依赖世界种子和高度。 */
 public final class StreetBlock extends Block {
     private static final int COLUMNS = 16 * 16;
-    private static final long LOWEST_HORIZONTAL_QUARTERS = 0x000F000F000F000FL;
     private static final Map<String, Index> CITIES = loadCities();
     private static final IntegerProperty PAGE = IntegerProperty.create("page", 0,
             CITIES.values().stream().mapToInt(index -> index.lights.length).max().orElseThrow() - 1);
@@ -140,18 +139,26 @@ public final class StreetBlock extends Block {
         for (int i = 0; i < shapes.length; i++) {
             long occupied = data.readLong();
             shapes[i] = shared.computeIfAbsent(occupied, LandmarkSurfaceBlock::quarterShape);
-            for (int layer = 0; layer < 4; layer++) {
-                long tread = LOWEST_HORIZONTAL_QUARTERS << (layer * 4);
-                if ((occupied & tread) == tread) {
-                    solidTreads.set(i);
-                    break;
-                }
-            }
+            if (TreadMask.isSolid(occupied)) solidTreads.set(i);
         }
         byte[] counters = new byte[shapes.length];
         data.readFully(counters);
         for (byte shop : counters) if (Byte.toUnsignedInt(shop) > count) throw new IOException("街铺索引越界");
         if (data.read() != -1) throw new IOException("街坊页尾有多余数据");
         return new Index(lights, shapes, solidTreads, counters, shops);
+    }
+
+    static final class TreadMask {
+        private static final long LOWEST_HORIZONTAL_QUARTERS = 0x000F000F000F000FL;
+
+        private TreadMask() { }
+
+        static boolean isSolid(long occupied) {
+            for (int layer = 0; layer < 4; layer++) {
+                long tread = LOWEST_HORIZONTAL_QUARTERS << (layer * 4);
+                if ((occupied & tread) == tread) return true;
+            }
+            return false;
+        }
     }
 }
