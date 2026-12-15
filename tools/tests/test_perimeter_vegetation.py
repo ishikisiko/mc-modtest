@@ -51,8 +51,10 @@ class PerimeterVegetationTest(unittest.TestCase):
                   (3, 60, 0): ('minecraft:stone_bricks',),
                   (4, 63, 0): ('minecraft:air',),
                   (5, 59, 0): ('minecraft:stone',),
-                  (6, 68, 0): ('minecraft:oak_log',)}
-        actual = protect_columns(inside, 'minecraft:grass_block', lambda x,z: 60, [(tile, None, blocks, None)])
+                  (6, 68, 0): ('minecraft:oak_log',),
+                  (7, 60, 0): ('minecraft:mud',),
+                  (8, 60, 0): ('minecraft:deepslate',)}
+        actual = protect_columns(inside, 'minecraft:deepslate', lambda x,z: 60, [(tile, None, blocks, None)])
         self.assertEqual({(0, 3), (0, 4), (0, 6), (2, 5)}, set(map(tuple, np.argwhere(actual))))
         self.assertEqual((1 << 3) | (1 << 4) | (1 << 6), gzip.decompress(base64.b64decode(encode_columns(actual)))[0])
         self.assertEqual(0, inside[:1].sum())

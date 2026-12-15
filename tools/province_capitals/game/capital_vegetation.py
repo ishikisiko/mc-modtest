@@ -9,14 +9,16 @@ from worldplan.decoration import encode_columns
 
 def protect_columns(inside, top_block, ground, slices):
     mask = inside.copy()
+    # 施工图会用草地和泥地表现地表斑块，即使所在城市的默认地基材质是石头。
+    natural_tops = {top_block, 'minecraft:grass_block', 'minecraft:mud'}
     for ref, _, cells, _ in slices:
         tx, tz = ref['x'], ref['z']
         for (u,y,v), row in cells.items():
             x,z = tx+u,tz+v
             if not mask[z,x]:
                 top = ground(x,z)
-                # 结构占格、显式净空及异材铺地都归施工器。与基底相同的草方块不会阻断外坡。
-                if y > top or (y == top and row[0] != top_block):
+                # 保护结构占格、显式净空及铺地。自然表层和地基可以承托群系装饰。
+                if y > top or (y == top and row[0].partition('[')[0] not in natural_tops):
                     mask[z,x] = True
     return mask
 
