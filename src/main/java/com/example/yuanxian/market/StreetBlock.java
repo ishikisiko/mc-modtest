@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -16,6 +17,7 @@ import java.util.zip.GZIPInputStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -34,11 +37,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** 街坊细部随区块存放。城址对齐区块，页号加区块内列号能唯一定位构件，不依赖世界种子和高度。 */
 public final class StreetBlock extends Block {
     private static final int COLUMNS = 16 * 16;
+    private static final long LOWEST_HORIZONTAL_QUARTERS = 0x000F000F000F000FL;
     private static final Map<String, Index> CITIES = loadCities();
     private static final IntegerProperty PAGE = IntegerProperty.create("page", 0,
             CITIES.values().stream().mapToInt(index -> index.lights.length).max().orElseThrow() - 1);
 
-    private record Index(byte[] lights, VoxelShape[] shapes, byte[] counters, MarketContent.Shop[] shops) {
+    private record Index(byte[] lights, VoxelShape[] shapes, BitSet solidTreads, byte[] counters,
+                         MarketContent.Shop[] shops) {
         int light(BlockState state) {
             int page = state.getValue(PAGE);
             return page < lights.length ? lights[page] : 0;
@@ -78,6 +83,14 @@ public final class StreetBlock extends Block {
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = address(state, pos);
         return index != null && cell < index.shapes.length ? index.shapes[cell] : Shapes.empty();
+    }
+
+    @Override
+    public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, Mob mob) {
+        // 与半砖一样把踏面所在格识别为支撑；上方节点仍使用实测碰撞高度。
+        // 使用真实区块列号，不能由 EmptyBlockGetter 的零号列推断本格地面。
+        if (index != null && index.solidTreads.get(address(state, pos))) return PathType.BLOCKED;
+        return super.getBlockPathType(state, level, pos, mob);
     }
 
     @Override
@@ -123,13 +136,22 @@ public final class StreetBlock extends Block {
             shops[i] = MarketContent.streetShop(name, category);
         }
         VoxelShape[] shapes = new VoxelShape[pages * COLUMNS];
+        BitSet solidTreads = new BitSet(shapes.length);
         for (int i = 0; i < shapes.length; i++) {
-            shapes[i] = shared.computeIfAbsent(data.readLong(), LandmarkSurfaceBlock::quarterShape);
+            long occupied = data.readLong();
+            shapes[i] = shared.computeIfAbsent(occupied, LandmarkSurfaceBlock::quarterShape);
+            for (int layer = 0; layer < 4; layer++) {
+                long tread = LOWEST_HORIZONTAL_QUARTERS << (layer * 4);
+                if ((occupied & tread) == tread) {
+                    solidTreads.set(i);
+                    break;
+                }
+            }
         }
         byte[] counters = new byte[shapes.length];
         data.readFully(counters);
         for (byte shop : counters) if (Byte.toUnsignedInt(shop) > count) throw new IOException("街铺索引越界");
         if (data.read() != -1) throw new IOException("街坊页尾有多余数据");
-        return new Index(lights, shapes, counters, shops);
+        return new Index(lights, shapes, solidTreads, counters, shops);
     }
 }

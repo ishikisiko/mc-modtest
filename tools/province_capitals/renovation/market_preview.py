@@ -41,6 +41,9 @@ BRIDGE = (87.5, 280.5, 95.5, 295.5)
 BRIDGE_PARTS = ('street', 'stone', 'brick', 'ridge')
 BRIDGE_SHIFT = (1, 1)
 MARKET = (69.5, 269.5, 112.5, 345.5)
+# 预览在折街北端还有两幢临溪铺面，墙身和整幅屋面伸出铺街范围。
+# 只延伸构件导入；铺装、人物和已有铺址仍以 MARKET 为准。
+NORTH_FRONTAGE_DETAILS = ((72.5, 264.75, 80.5, 269.5), (97.5, 261.75, 106.5, 269.5))
 ROLE = {'walker':0, 'stall':1}
 
 
@@ -311,7 +314,7 @@ def build(source):
             if part:
                 box = (box[0]+BRIDGE_SHIFT[0], box[1], box[2]+BRIDGE_SHIFT[1], w, h, d)
             cx, cz = box[0]+w/2, box[2]+d/2
-            if not inside(MARKET, cx, cz):
+            if not inside(MARKET, cx, cz) and not any(inside(bounds, cx, cz) for bounds in NORTH_FRONTAGE_DETAILS):
                 dropped['outside'] += 1
                 continue
             if inside(STABLE, cx, cz):
