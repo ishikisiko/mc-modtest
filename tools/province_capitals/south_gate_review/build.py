@@ -114,6 +114,15 @@ def load_gate(resources):
     sign_text = json.loads(entities[design.SIGN]['front_text']['messages'][0])['text']
     for x in range(low, high):
         volume[x, ground_y, z1-z0:] = volume[x, ground_y, z1-z0-1]
+    # 游戏在 perimeter_cliff 标出的城缘把裸露岩层往城外接。示意前景在这些列沿用最后一排的地层，
+    # 避免崖面在切边处断成草土。
+    if z1 != d:
+        raise ValueError('切片没有到达城南边缘，无法按城缘岩层接续前景')
+    south = terrain['perimeter_cliff']['edges'][1][x0:x1]
+    edge = z1 - z0 - 1
+    for x in (i for i, flag in enumerate(south) if flag == '1'):
+        top = int(heights[x, edge + 1]) + 1
+        volume[x, :top, edge+1:] = volume[x, :top, edge, None]
 
     # 保住实际机械平面及门槽，逐格对照道路表面的方块和其上方已声明的可走空间。
     track = [local((x, y, door_z)) for x, y in product(range(x_first, x_last+1),
