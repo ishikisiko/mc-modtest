@@ -41,6 +41,8 @@ async function main() {
     await capture('wall', ['gallery', ...walls]);
     await capture('wall-top', walls);
     await capture('near', ['gallery']);
+    await capture('corner', ['gallery-wall-masonry', 'corner']);
+    for (const view of ['corner-near', 'corner-top', 'corner-inside']) await capture(view, ['corner']);
     await page.locator('#door').click();
     await page.waitForFunction(() => {
       const leaves = scene.children.find(c=>c.isGroup && c.children.length===2 && c.children.every(p=>p.userData.side));
@@ -58,7 +60,7 @@ async function main() {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await page.locator('#status').innerText(), '');
     assert.deepEqual(errors, []);
-    console.log('城门与墙面均已截取同机位对照；门扇完成开合，切换版本保留状态，移动端无横向溢出。');
+    console.log('城门、墙面与西端角台均已截取同机位对照；门扇完成开合，切换版本保留状态，移动端无横向溢出。');
   } finally {
     await browser.close();
   }

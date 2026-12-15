@@ -20,7 +20,7 @@ from buildgen.nbtread import read_gzipped_nbt, state_string
 from province_capitals.gate_study.fittings import Fittings
 from province_capitals.game.compile import canonical, identity
 from province_capitals.renovation.terrain import PAVE, STONE
-from province_capitals.south_gate_review import design, wall_texture
+from province_capitals.south_gate_review import design, wall_texture, west_end
 from province_capitals.web_review.export import checked, digest, save_atlas, texture, visible_runs
 from runtime_resources.read import DirectoryResources
 
@@ -58,7 +58,8 @@ def load_gate(resources):
     if (entry['facing'], mechanism['facing'], door_z - cz, cx, x_last - x_first + 1, entry['y']) != (
             'south', 'south', design.BACK - 1, (x_first + x_last) // 2, mechanism['span'], gate_y):
         raise ValueError('谷口南关的门址或方向已变动，请按新的切片核对试放范围')
-    x0, x1 = max(0, cx - 66), min(w, cx + 67)
+    # 西边包进谷口崖壁和登崖墙，好看清角台、水洞与崖脚的关系。
+    x0, x1 = max(0, cx - 108), min(w, cx + 67)
     z0, z1 = max(0, cz - 74), min(d, cz + design.FRONT + 1)
     # 机位在城市切片以外，沿实际出口标高与铺面增加三版共用的示意前景。
     z_end = z1 + 56
@@ -142,11 +143,16 @@ def load_gate(resources):
                     'near': dict(eye=[x-7.5, y+2.62, z+18.5], target=[x+.5, y+7.5, z+.5], fov=55),
                     'wall': dict(eye=[x+40.5, y+4.62, z+15.5], target=[x+30.5, y+3.4, z-1.5], fov=40),
                     'wall-top': dict(eye=[x+39.5, y+17, z+14.5], target=[x+30.5, y+4.4, z-1.5], fov=42),
+                    'corner': dict(eye=[x-21.5, y+8, z+32.5], target=[x-31.5, y+5, z-9.5], fov=62),
+                    'corner-near': dict(eye=[x-37.5, y+5, z+12.5], target=[x-61.5, y+8, z-13.5], fov=55),
+                    'corner-top': dict(eye=[x-30.5, y+42, z+34.5], target=[x-66.5, y+12, z-21.5], fov=48),
+                    'corner-inside': dict(eye=[x-40.5, y+14, z-30.5], target=[x-60.5, y+8, z-10.5], fov=50),
                 })
     wall = city['town_wall']
     wall_faces = wall_texture.wall_cells(volume, (x0, z0), x, design.GATE_WIDTH, wall['points'],
                                          body=ids[wall['material']], coping=ids[PAVE], parapet=ids[STONE])
-    return volume, ids, near, to_volume, protected, shot, used_tiles, row['bundle_sha256'], wall_faces
+    west = dict(origin=(x0, z0), heights=heights, points=wall['points'], wall=wall['material'])
+    return volume, ids, near, to_volume, protected, shot, used_tiles, row['bundle_sha256'], wall_faces, west
 
 
 def state_at(volume, ids, positions):
@@ -186,7 +192,8 @@ def use_top_tiles(run, ids):
     return faces.tobytes()
 
 
-def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=None):
+def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=None, wall_style=None):
+    """wall_style 为空时另存三种墙面图集；给定时墙面直接用该样式画进本版图集。"""
     fits = Fittings(vanilla, {}, res)
     # 保留台阶、栅栏、梯子和吊灯的真实几何，不把这些构件按整块画出来。
     unique = set(map(int, np.unique(volume)))
@@ -250,9 +257,7 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
 
     for code, name in palette.items():
         paint(code, texture(name, res, vanilla, TILE))
-    save_atlas(atlas, out, slug, cols, TILE)
     if slots:
-        geometry = ('.faces.gz', '.parts.gz', '.parts.png') if parts else ('.faces.gz',)
         bricks = texture('minecraft:stone_bricks', res, vanilla, 16)
         stone = texture('minecraft:stone', res, vanilla, 16)
         masonry = wall_texture.masonry_tiles(bricks, stone, TILE)
@@ -262,6 +267,12 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
             '-wall-vanilla': lambda _: vanilla_bricks,
             '-wall-masonry': masonry.__getitem__,
         }
+        if wall_style:
+            for (_, name), code in slots.items():
+                paint(code, wall_tiles[wall_style](name))
+    save_atlas(atlas, out, slug, cols, TILE)
+    if slots and not wall_style:
+        geometry = ('.faces.gz', '.parts.gz', '.parts.png') if parts else ('.faces.gz',)
         for suffix in WALL_VARIANTS:
             alternate = slug + suffix
             for (_, name), code in slots.items():
@@ -282,7 +293,7 @@ def main():
         sha256 = hashlib.file_digest(handle, 'sha256').hexdigest()
     with ZipFile(args.jar) as archive, ZipFile(args.vanilla) as vanilla:
         res = DirectoryResources(ArchivePath(archive))
-        base, ids, current, transform, protected, shot, tiles, bundle, wall_faces = load_gate(res)
+        base, ids, current, transform, protected, shot, tiles, bundle, wall_faces, west = load_gate(res)
         stone = design.stone_test(current)
         gallery = design.gallery_test(stone)
         design.check_samples(current, stone, gallery)
@@ -292,11 +303,26 @@ def main():
         for slug, sample in [('current', current), ('stone', stone), ('gallery', gallery)]:
             volume, changed = sample_volume(base, ids, current, sample, transform, protected)
             trial = wall_faces if slug == 'gallery' else None
+            if trial:
+                corner, corner_changed = west_end.rebuild(volume, ids, west['origin'], west['heights'],
+                                                          west['points'], west['wall'])
+                if any(corner[p] != volume[p] for p in protected):
+                    raise ValueError('西端试放改到了门洞、门槽或绞盘')
             assets = write_sample(args.out, slug, volume, ids, shot, res, vanilla, wall_faces=trial)
             meta['samples'][slug] = dict(**assets, changed=changed)
             if trial:
                 for suffix in WALL_VARIANTS:
                     meta['samples'][slug+suffix] = meta['samples'][slug]
+        # 西端版在木廊和薄压顶墙面之上重砌角台以西的墙，墙面识别不再避让旧角台。
+        x0, z0 = west['origin']
+        corner_faces = wall_texture.wall_cells(
+            corner, (x0, z0), int(transform((0, 0, 0))[0]), design.GATE_WIDTH, west['points'],
+            body=ids[west['wall']], coping=ids[PAVE], parapet=ids[STONE], west_end=None)
+        assets = write_sample(args.out, 'corner', corner, ids, shot, res, vanilla,
+                              wall_faces=corner_faces, wall_style='-wall-masonry')
+        meta['samples']['corner'] = dict(**assets, changed=corner_changed + meta['samples']['gallery']['changed'])
+        meta['westEnd'] = dict(tower=west_end.TOWER, wallTop=west_end.WALL_TOP, deck=west_end.DECK,
+                               wallTextureCells={k: int(m.sum()) for k, (_, m) in corner_faces.items()})
         for material, name in [('manor_town_forged_iron', 'iron'), ('manor_town_chestnut_frame', 'plank')]:
             for prefix in ('current', 'study'):
                 texture('yuanxian:'+material, res, vanilla).save(args.out / f'{prefix}-{name}.png')
@@ -311,6 +337,7 @@ def main():
     print(f'{tiles} 个已校验切片；{len(protected)} 格道路、门槽、绞盘及匾额未变；'
           f'换材 {meta["samples"]["stone"]["changed"]} 格，木廊稿 {meta["samples"]["gallery"]["changed"]} 格。')
     print(f'相邻墙体试纹理 {sum(meta["wallTextureCells"].values())} 格，共用木廊版几何。')
+    print(f'西端角台版在木廊版之外改动 {corner_changed} 格。')
 
 
 if __name__ == '__main__':

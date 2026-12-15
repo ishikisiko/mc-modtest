@@ -127,7 +127,7 @@ def trial_slots(faces):
     yield code, teeth, 'parapet', 'top'
 
 
-def wall_cells(volume, bounds_origin, gate_x, gate_half_width, points, *, body, coping, parapet):
+def wall_cells(volume, bounds_origin, gate_x, gate_half_width, points, *, body, coping, parapet, west_end=68):
     """按正式墙线找墙身及其上方的墙帽、垛口。相同方块在其他位置照旧。"""
     x0, z0 = bounds_origin
     w, _, d = volume.shape
@@ -136,8 +136,9 @@ def wall_cells(volume, bounds_origin, gate_x, gate_half_width, points, *, body, 
     columns = np.array(line, dtype=bool).T.copy()
     # 两端与门台搭接的列仍按实际墙身方块识别，避免留一条旧墙皮。
     columns[gate_x-gate_half_width+1:gate_x+gate_half_width] = False
-    # 西侧 x=64 角台挑檐到 x=67；试样从角台旁的墙段开始。
-    columns[:max(0, 68-x0)] = False
+    # 正式西角台在 x=64，挑檐到 x=67；试样从角台旁的墙段开始。重砌西端的版本传 None。
+    if west_end is not None:
+        columns[:max(0, west_end-x0)] = False
     wall = columns[:, None, :] & (volume == body)
     cap = np.zeros_like(wall)
     cap[:, 1:, :] = (volume[:, 1:, :] == coping) & wall[:, :-1, :]
