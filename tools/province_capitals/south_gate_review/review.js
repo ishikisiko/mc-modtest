@@ -43,8 +43,8 @@ async function startReview() {
     statusText.textContent = '';
     drawScene();
   }
-  await show('gallery');
-  aim(Object.hasOwn(shot.views, location.hash.slice(1)) ? location.hash.slice(1) : 'road');
+  await show('gallery-wall');
+  aim(Object.hasOwn(shot.views, location.hash.slice(1)) ? location.hash.slice(1) : 'oblique');
   for (const button of sampleButtons) {
     button.disabled = false;
     button.onclick = () => show(button.dataset.sample).catch(failed);

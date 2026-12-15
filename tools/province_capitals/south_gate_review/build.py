@@ -1,4 +1,4 @@
-"""只读发行包的谷口南关切片，导出原样、石砖与木廊三版离线对照。"""
+"""只读发行包的谷口南关切片，导出城门与相邻城墙纹理的离线对照。"""
 import argparse
 import gzip
 import hashlib
@@ -19,7 +19,8 @@ sys.path[:0] = [str(TOOLS), str(TOOLS.parent)]
 from buildgen.nbtread import read_gzipped_nbt, state_string
 from province_capitals.gate_study.fittings import Fittings
 from province_capitals.game.compile import canonical, identity
-from province_capitals.south_gate_review import design
+from province_capitals.renovation.terrain import PAVE, STONE
+from province_capitals.south_gate_review import design, wall_texture
 from province_capitals.web_review.export import checked, digest, save_atlas, texture, visible_runs
 from runtime_resources.read import DirectoryResources
 
@@ -138,8 +139,12 @@ def load_gate(resources):
                     'road': dict(eye=[x+.5, y+2.62, z+49.5], target=[x+.5, y+9.5, z+.5], fov=39),
                     'oblique': dict(eye=[x+34.5, y+11.5, z+35.5], target=[x+.5, y+8, z+.5], fov=42),
                     'near': dict(eye=[x-7.5, y+2.62, z+18.5], target=[x+.5, y+7.5, z+.5], fov=55),
+                    'wall': dict(eye=[x+40.5, y+4.62, z+15.5], target=[x+30.5, y+3.4, z-1.5], fov=40),
                 })
-    return volume, ids, near, to_volume, protected, shot, used_tiles, row['bundle_sha256']
+    wall = city['town_wall']
+    wall_faces = wall_texture.wall_cells(volume, (x0, z0), x, design.GATE_WIDTH, wall['points'],
+                                         body=ids[wall['material']], coping=ids[PAVE], parapet=ids[STONE])
+    return volume, ids, near, to_volume, protected, shot, used_tiles, row['bundle_sha256'], wall_faces
 
 
 def state_at(volume, ids, positions):
@@ -172,7 +177,7 @@ def shadows(solid):
     return shadow
 
 
-def write_sample(out, slug, volume, codes, shot, res, vanilla):
+def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=None):
     fits = Fittings(vanilla, {}, res)
     # 保留台阶、栅栏、梯子和吊灯的真实几何，不把这些构件按整块画出来。
     unique = set(map(int, np.unique(volume)))
@@ -196,21 +201,40 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla):
             fits.cells.update((tuple(p), detailed[0]) for p in np.argwhere(mask))
         else:
             palette[code] = name
+    overrides = {}
+    if wall_faces:
+        # 为邻墙在图集单列取样。两版共用同一套几何和阴影，只替换这些图块。
+        for code, (source, mask, material) in enumerate(wall_faces.values(), start=len(codes)):
+            if not np.all(volume[mask] == source):
+                raise ValueError('木廊改稿与城墙纹理试放重叠')
+            volume[mask] = code
+            palette[code] = palette[source]
+            overrides[code] = wall_texture.tile(material, TILE)
     shade = shadows(volume != 0)
     parts = fits.export(volume, (0, 0, 0), out, slug)
-    count = len(codes)
+    count = len(codes) + len(overrides)
     volume[shade & (volume != 0)] += count
     with gzip.GzipFile(out / f'{slug}.faces.gz', 'wb', mtime=0) as result:
         for run in visible_runs(volume):
             result.write(run)
     cols = int(np.ceil(np.sqrt(2*count)))
     atlas = Image.new('RGB', (cols*TILE, cols*TILE))
-    for code, name in palette.items():
-        tile = texture(name, res, vanilla, TILE)
+
+    def paint(code, tile):
         atlas.paste(tile, (code % cols*TILE, code // cols*TILE))
         shade_id = code + count
         atlas.paste(ImageEnhance.Brightness(tile).enhance(.81), (shade_id % cols*TILE, shade_id // cols*TILE))
+
+    for code, name in palette.items():
+        paint(code, texture(name, res, vanilla, TILE))
     save_atlas(atlas, out, slug, cols, TILE)
+    if overrides:
+        for code, tile in overrides.items():
+            paint(code, tile)
+        alternate = slug + '-wall'
+        save_atlas(atlas, out, alternate, cols, TILE)
+        for suffix in ('.faces.gz', '.parts.gz', '.parts.png') if parts else ('.faces.gz',):
+            shutil.copyfile(out / (slug+suffix), out / (alternate+suffix))
     return dict(**shot, parts=parts, cols=cols, tileSize=TILE)
 
 
@@ -224,15 +248,20 @@ def main():
         sha256 = hashlib.file_digest(handle, 'sha256').hexdigest()
     with ZipFile(args.jar) as archive, ZipFile(args.vanilla) as vanilla:
         res = DirectoryResources(ArchivePath(archive))
-        base, ids, current, transform, protected, shot, tiles, bundle = load_gate(res)
+        base, ids, current, transform, protected, shot, tiles, bundle, wall_faces = load_gate(res)
         stone = design.stone_test(current)
         gallery = design.gallery_test(stone)
         design.check_samples(current, stone, gallery)
         meta = dict(jar=args.jar.name, sha256=sha256, bundle=bundle, tiles=tiles,
-                    protected=len(protected), samples={})
+                    protected=len(protected), samples={},
+                    wallTextureCells={key: int(mask.sum()) for key, (_, mask, _) in wall_faces.items()})
         for slug, sample in [('current', current), ('stone', stone), ('gallery', gallery)]:
             volume, changed = sample_volume(base, ids, current, sample, transform, protected)
-            meta['samples'][slug] = dict(**write_sample(args.out, slug, volume, ids, shot, res, vanilla), changed=changed)
+            trial = wall_faces if slug == 'gallery' else None
+            assets = write_sample(args.out, slug, volume, ids, shot, res, vanilla, wall_faces=trial)
+            meta['samples'][slug] = dict(**assets, changed=changed)
+            if trial:
+                meta['samples'][slug+'-wall'] = meta['samples'][slug]
         for material, name in [('manor_town_forged_iron', 'iron'), ('manor_town_chestnut_frame', 'plank')]:
             for prefix in ('current', 'study'):
                 texture('yuanxian:'+material, res, vanilla).save(args.out / f'{prefix}-{name}.png')
@@ -246,6 +275,7 @@ def main():
     (args.out / 'review.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2)+'\n')
     print(f'{tiles} 个已校验切片；{len(protected)} 格道路、门槽、绞盘及匾额未变；'
           f'换材 {meta["samples"]["stone"]["changed"]} 格，木廊稿 {meta["samples"]["gallery"]["changed"]} 格。')
+    print(f'相邻墙体试纹理 {sum(meta["wallTextureCells"].values())} 格，共用木廊版几何。')
 
 
 if __name__ == '__main__':

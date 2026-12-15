@@ -26,14 +26,18 @@ async function main() {
         await page.locator(`button[data-sample="${variant}"]`).click();
         await page.waitForFunction(id => document.documentElement.dataset.sample === id, variant);
         assert.deepEqual(await pose(), start, `切换到 ${variant} 时机位发生变化`);
-        await page.evaluate(() => renderer.getContext().finish());
+        await page.evaluate(() => {
+          renderer.render(scene, camera);
+          renderer.getContext().finish();
+        });
         await page.locator('canvas').screenshot({
           path:join(out, `${view}-${variant}.png`), style:'header, footer, #status { visibility: hidden }',
         });
       }
     };
     await capture('road', keys);
-    await capture('oblique', keys);
+    await capture('oblique', [...keys, 'gallery-wall']);
+    await capture('wall', ['gallery', 'gallery-wall']);
     await capture('near', ['gallery']);
     await page.locator('#door').click();
     await page.waitForFunction(() => {
@@ -52,7 +56,7 @@ async function main() {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await page.locator('#status').innerText(), '');
     assert.deepEqual(errors, []);
-    console.log('三版正面和侧面同机位，木廊近景已截取；门扇演示完成开合，切换版本保留状态，移动端无横向溢出。');
+    console.log('城门与墙面均已截取同机位对照；门扇完成开合，切换版本保留状态，移动端无横向溢出。');
   } finally {
     await browser.close();
   }
