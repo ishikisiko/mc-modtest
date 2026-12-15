@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.7
+
+- 东荒折街的七家铺子改照 12 月 7 日体素预览落成细木作：两层铺面、柜台陈列、灯串、竖匾和横匾、24 个街坊人物都按预览尺寸摆放，不再用整格方块搭铺。街面换成预览里的暖色方石，巷道铺碎石，溪边铺子的台基压到水面时补砌灰石板驳岸。
+- 三驿主街过溪的石堤换成预览里的拱桥。桥面一级级升起，两侧有边石、砖缘和石栏，桥下通水，人和车照常从桥上走。
+
 ## 0.203.6
 
 - 巨型红蘑菇和棕蘑菇生成前会检查整株方块，碰到施工区或实心障碍时跳过。树木和巨菇会避开断戈营垒、伏妖残殿的施工空间，伏妖残殿保留原有的屋面塌口。

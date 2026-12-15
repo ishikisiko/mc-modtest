@@ -41,9 +41,12 @@ def exempt(w):
     for row in c['waystones']:
         x,y,z = row['position']
         mask[y:y+3,z-2:z+3,x-2:x+3] = True
+    # 拱桥桥面本身就是路面，过桥的道路不再给桥面留净空。
+    decks = getattr(w,'decks',{})
     for route in c['roads']:
         for x,y,z in route['points']:
-            mask[y+1:y+3,z,x] = True
+            if (x,z) not in decks:
+                mask[y+1:y+3,z,x] = True
     for (x,z),y in w.walkways.items():
         mask[y:y+3,z,x] = True
     for x,y,z in [p['pos'] for p in c['life']['places']] + [p['outside'] for p in c['npc_housing']]:
@@ -168,7 +171,8 @@ def install(w,field,targets,out):
     trades = bytearray(n)
     parts = [b'']*n
     block = 'capital_street_'+region
-    labels = city['market']
+    # 马厩等没有柜面的铺位不进入街铺编号。
+    labels = [shop for shop in city['market'] if 'counter' in shop]
     used = {}
     for pos,(level,index,col) in pages.items():
         page = index+offsets[level]
@@ -212,5 +216,5 @@ def install(w,field,targets,out):
 
 def emit_index(out):
     cities = json.loads(SOURCE.read_text())
-    regions = [name for name,cfg in cities.items() if cfg.get('streetscape')]
+    regions = [name for name,cfg in cities.items() if cfg.get('streetscape') or cfg.get('street_details')]
     write_json(out/'data/yuanxian/capital_street/index.json',regions)

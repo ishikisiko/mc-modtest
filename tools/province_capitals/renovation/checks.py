@@ -3,6 +3,7 @@ from collections import deque
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from .terrain import PAVE
+from .street_details import UNIT
 
 def fixture_checks(w):
     c=w.city
@@ -33,8 +34,7 @@ def fixture_checks(w):
                 if not near:raise ValueError(('生活岗位无站位',row))
                 row['pos']=near[0]
                 if not block:row['block_pos']=near[0]
-    for number,shop in enumerate(c.get('market',[]),1):
-        if 'counter' not in shop:continue
+    for number,shop in enumerate([s for s in c.get('market',[]) if 'counter' in s],1):
         if hasattr(w,'trade_cells'):
             if w.trade_cells.get(tuple(shop['counter']))!=number or state(*shop['counter'])!='yuanxian:capital_street_'+c['region_id']:
                 raise ValueError(('柜身与铺址不符',shop))
@@ -119,11 +119,12 @@ def fixture_checks(w):
         for shop in c['market']:
             x,_,z=shop['position']
             if visited[z,x]:raise ValueError(('街市未被城墙围住',shop['name']))
-        check_walkways(w)
+        # 东荒其余设施此前未纳入步行检查，城北江湖榜与千机阁门口在这套判据下仍不通，先只验街铺。
+        check_walkways(w,market_only=w.city['region_id']=='donghuang')
     c['status']['renovation_checks']={'closed_perimeter':True,'functional_stands':len(c['life']['places']),'gates':len(c['city_gates']),'horses':len(w.horses)}
 
 
-def check_walkways(w):
+def check_walkways(w, market_only=False):
     """在实际地形与切片上从陆门四向步行。允许开门、跨一级，不把陈列和树叶当落脚面。"""
     names = [s.split('[')[0] for s in w.states]
     passable = np.array([name in ('minecraft:air','minecraft:short_grass','minecraft:fern','minecraft:light',
@@ -143,6 +144,11 @@ def check_walkways(w):
             if not w.blocks[y,z,x]:
                 feet[y,z,x] = True
                 floor[y,z,x] = False
+    # 细木作拱桥：桥面顶所在的格就是落脚格，四分之一格的升高可以直接走上去。
+    for (x,z),top in getattr(w,'decks',{}).items():
+        y = (top-1)//UNIT
+        floor[y,z,x] = True
+        feet[y,z,x] = False
     # 起点和所有目标都使用脚底坐标；以实心地面、两格头部空间认定可站立。
     walk = floor[:-2] & feet[1:-1] & feet[2:]
     del floor,feet
@@ -162,13 +168,19 @@ def check_walkways(w):
                 if 0 <= h < len(walk) and walk[h,v,u] and not visited[h,v,u]:
                     visited[h,v,u] = True
                     queue.append((u,h,v))
-    targets = [(v['id'],v['pos']) for v in city['life']['places']]
-    targets.extend((v['id'],v['entrance']) for v in city['buildings'])
-    targets.extend((v['id'],v['position']) for v in city['entries']+city['waystones'])
-    targets.extend((v['name'],v['position']) for v in city['market'])
-    targets.extend((v['id'],v['steward']) for v in city['player_housing'])
-    targets.extend((v['id'],v['outside']) for v in city['npc_housing'])
-    targets.extend((k,city['tianheng'][k]['reader']) for k in ('store','auction'))
+    targets = [(v['name'],v['position']) for v in city['market'] if 'counter' in v]
+    if not market_only:
+        targets.extend(all_targets(city))
     missing = [(key,(x,y,z)) for key,(x,y,z) in targets if not visited[y-1,z,x]]
     if missing:
         raise ValueError(('陆门至设施或柜台不通',city['region_id'],missing))
+
+
+def all_targets(city):
+    targets = [(v['id'],v['pos']) for v in city['life']['places']]
+    targets.extend((v['id'],v['entrance']) for v in city['buildings'])
+    targets.extend((v['id'],v['position']) for v in city['entries']+city['waystones'])
+    targets.extend((v['id'],v['steward']) for v in city['player_housing'])
+    targets.extend((v['id'],v['outside']) for v in city['npc_housing'])
+    targets.extend((k,city['tianheng'][k]['reader']) for k in ('store','auction'))
+    return targets

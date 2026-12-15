@@ -2,8 +2,8 @@
 from copy import deepcopy
 import json
 import numpy as np
-from .terrain import FRAME,PAVE,WARM,LAMP,public_path
-from .volume import Move,FACES
+from .terrain import PAVE
+from .volume import Move
 from .landmarks import stamp as stamp_landmark
 
 def grade(w,b):
@@ -57,28 +57,18 @@ def populate(w,cfg,data,region):
             box=o['new'];put(key,(box[0]+box[2])/2,(box[1]+box[3])/2,o['y']+lift)
         markets=[]
         for row in c['market']:
-            key=row['id'];x,z,q=cfg['market_centres'][key]
-            if 'counter'in row:
-                px,_,pz=row['position'];u,_,v=row['counter'];face=FACES[(0 if pz<v else 2) if pz!=v else (3 if px<u else 1)]
-                q=(FACES.index('west' if x>91 else 'east')-FACES.index(face))%4
+            key=row['id']
+            if 'counter' in row:
+                # 街铺、灯串与行人改由折街体素预览落成细木作，柜面和站位在 donghuang_market 中确定。
+                markets.append(row);continue
+            x,z,q=cfg['market_centres'][key]
             m=put('market:'+key,x,z,7+lift,q)
             new=transform_fields(row,m)
-            if 'counter' in row:new['counter']=m.point(row['counter'])
-            else:
-                for hx,hy,hz,variant,saddle in w.old_horses:
-                    u,y,v=m.point([hx-.5,hy,hz-.5]);w.horses.append([u+.5,y,v+.5,variant,saddle])
+            for hx,hy,hz,variant,saddle in w.old_horses:
+                u,y,v=m.point([hx-.5,hy,hz-.5]);w.horses.append([u+.5,y,v+.5,variant,saddle])
             markets.append(new)
-            pos=new['position'];px,y,pz=pos
-            if key!='stable':public_path(w,[px,y-1,pz],[91,7+lift,pz],1)
+        # 溪上拱桥随折街细木作落成，桥头驳岸在 donghuang_market.bridge 中砌。
         c['market']=markets
-        # 灯串高过货车，跨街处照亮柜台与溪桥。
-        for z in (275,316,331,342):
-            for x in (87,96):w.box(x,7+lift,z,1,6,1,FRAME)
-            w.box(91.5,12+lift,z,10,1,1,'minecraft:spruce_slab[type=top]')
-            for x in (89,93):w.set(x,11+lift,z,LAMP)
-        for x in range(88,96):
-            for z in range(280,299):
-                if data['field']['water'][z,x]:w.set(x,round(7+lift),z,'minecraft:spruce_planks')
     elif region=='beiyuan' or cfg.get('streetscape'):
         homes={h['id']:h for h in c['npc_housing']}
         for key,x,z,y,q in data['sites']:

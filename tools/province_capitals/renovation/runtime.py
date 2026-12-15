@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from .volume import Volume
-from . import beiyuan, streetscape
+from . import beiyuan, donghuang_market, streetscape
 from .terrain import base,load_inputs,DESIGN,SOURCE,ROOT
 from .lots import populate
 from .streets import connect
@@ -19,6 +19,8 @@ def identity(region, cfg):
     files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
     if cfg.get('streetscape'):
         files.extend(streetscape.inputs(region))
+    if cfg.get('street_details'):
+        files.append(donghuang_market.FIELD)
     return {str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files}
 
 def export(out,region,destination=None):
@@ -43,6 +45,7 @@ def export(out,region,destination=None):
     draw(w,cfg,data,region,plots)
     if cfg.get('streetscape'):
         streetscape.build(w,data,dst)
+    if region=='donghuang':donghuang_market.dress(w,cfg,dst)
     if region=='lingyue':dress(w,cfg,data['plan'],plots)
     if region=='beiyuan':beiyuan.dress(w,cfg,data)
     verify_placed(w, region)

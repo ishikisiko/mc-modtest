@@ -161,6 +161,8 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 [细部施工器](../../tools/province_capitals/renovation/street_details.py) 按实际游戏格切分表面。规划器把城址对齐到 16 格；[街坊方块](../../src/main/java/com/example/yuanxian/market/StreetBlock.java) 在每个页号中用区块内的列号定位碰撞和交易柜，[区块模型](../../src/main/java/com/example/yuanxian/client/market/StreetModel.java) 用同一地址读取外露面。柜身与陈列共用一个铺号，货物见 [catalog.json](../../src/main/resources/data/yuanxian/market/catalog.json) 的 `shops` 和 `street_offers`。人物布景只在客户端附近显示，正式生活岗位仍绑定 WorldSim。
 
+0.203.7 起，东荒折街也交给细部施工器落成。[预览转换脚本](../../tools/province_capitals/renovation/market_preview.py)把 12 月 7 日体素预览里的铺面、灯串、匾额、拱桥和人物换算到城坐标，结果存为 [donghuang_market.npz](../../blueprints/province_capitals/renovation/donghuang_market.npz)。预览改稿后要手动重跑这个脚本。施工时 [donghuang_market.py](../../tools/province_capitals/renovation/donghuang_market.py) 照预览铺街面，再从预览柜面中心认出柜格和买家站位。预览里的溪是一条东西向的直流，游戏里的溪却斜穿街西，所以落地构件压到水面的列会补砌灰石板驳岸，整件落在水上的溪石和草药则不放。预览拱桥平移一格，对上三驿主街，原来过溪的石堤拆掉，桥下通水；道路净空和步行检查都以桥面为准。马厩仍用整格蓝图。
+
 ## 0.200.0 八座地标与多方块识别
 
 [八件雕塑的建模源](../../tools/landmark_sculptures/__main__.py)各自维护体素场，共用材料表和跨格刻纹。美术改稿后用 `python3 -m tools.landmark_sculptures` 导出，附加 `--check` 可核对逐格数据、纹样和索引。导出需要 NumPy 和 SciPy，会检查从基座上方截取的主体是否连通。日常构建由[地标施工器](../../tools/province_capitals/renovation/landmarks.py)读取[一体化蓝图](../../blueprints/province_capitals/renovation/landmarks.zip)。每条 `.cells` 记录依次是有符号的局部格坐标、构件角色及按 X、Y、Z 排列的 4×4×4 个材质编号，0 为空气。原点由 `index.json` 标注。`.engraving` 收录古剑与玄璧的跨格纹样。中州只替换原悬桥上浑仪的占格；另七城完成街坊布置后复核每一格。
