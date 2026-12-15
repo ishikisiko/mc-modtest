@@ -140,6 +140,7 @@ def load_gate(resources):
                     'oblique': dict(eye=[x+34.5, y+11.5, z+35.5], target=[x+.5, y+8, z+.5], fov=42),
                     'near': dict(eye=[x-7.5, y+2.62, z+18.5], target=[x+.5, y+7.5, z+.5], fov=55),
                     'wall': dict(eye=[x+40.5, y+4.62, z+15.5], target=[x+30.5, y+3.4, z-1.5], fov=40),
+                    'wall-top': dict(eye=[x+39.5, y+17, z+14.5], target=[x+30.5, y+4.4, z-1.5], fov=42),
                 })
     wall = city['town_wall']
     wall_faces = wall_texture.wall_cells(volume, (x0, z0), x, design.GATE_WIDTH, wall['points'],
@@ -177,6 +178,13 @@ def shadows(solid):
     return shadow
 
 
+def use_top_tiles(run, ids):
+    faces = np.frombuffer(run, dtype='<u2').reshape(-1, 6).copy()
+    upwards = faces[:, 0] == 3  # visible_runs 的 +Y 面
+    faces[upwards, 5] = ids[faces[upwards, 5]]
+    return faces.tobytes()
+
+
 def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=None):
     fits = Fittings(vanilla, {}, res)
     # 保留台阶、栅栏、梯子和吊灯的真实几何，不把这些构件按整块画出来。
@@ -201,22 +209,36 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
             fits.cells.update((tuple(p), detailed[0]) for p in np.argwhere(mask))
         else:
             palette[code] = name
-    overrides = {}
+    slots, top_slots = {}, {}
+
+    def wall_slot(source, prior, refined):
+        key = (source, prior, refined)
+        code = slots.setdefault(key, len(codes) + len(slots))
+        palette[code] = palette[source]
+        return code
+
     if wall_faces:
-        # 为邻墙在图集单列取样。两版共用同一套几何和阴影，只替换这些图块。
-        for code, (source, mask, material) in enumerate(wall_faces.values(), start=len(codes)):
+        # 各版共用同一套面和阴影。墙帽的顶面另用平砌石面，不带侧面的收边线。
+        for source, mask, prior, refined, top in wall_texture.trial_slots(wall_faces):
+            if not mask.any():
+                continue
             if not np.all(volume[mask] == source):
                 raise ValueError('木廊改稿与城墙纹理试放重叠')
+            code = wall_slot(source, prior, refined)
             volume[mask] = code
-            palette[code] = palette[source]
-            overrides[code] = wall_texture.tile(material, TILE)
+            if top:
+                top_slots[code] = wall_slot(source, prior, top)
     shade = shadows(volume != 0)
     parts = fits.export(volume, (0, 0, 0), out, slug)
-    count = len(codes) + len(overrides)
+    count = len(codes) + len(slots)
     volume[shade & (volume != 0)] += count
+    top_ids = np.arange(2*count, dtype='<u2')
+    for side, top in top_slots.items():
+        top_ids[side] = top
+        top_ids[side+count] = top+count
     with gzip.GzipFile(out / f'{slug}.faces.gz', 'wb', mtime=0) as result:
         for run in visible_runs(volume):
-            result.write(run)
+            result.write(use_top_tiles(run, top_ids) if top_slots else run)
     cols = int(np.ceil(np.sqrt(2*count)))
     atlas = Image.new('RGB', (cols*TILE, cols*TILE))
 
@@ -228,13 +250,14 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
     for code, name in palette.items():
         paint(code, texture(name, res, vanilla, TILE))
     save_atlas(atlas, out, slug, cols, TILE)
-    if overrides:
-        for code, tile in overrides.items():
-            paint(code, tile)
-        alternate = slug + '-wall'
-        save_atlas(atlas, out, alternate, cols, TILE)
-        for suffix in ('.faces.gz', '.parts.gz', '.parts.png') if parts else ('.faces.gz',):
-            shutil.copyfile(out / (slug+suffix), out / (alternate+suffix))
+    if slots:
+        geometry = ('.faces.gz', '.parts.gz', '.parts.png') if parts else ('.faces.gz',)
+        for alternate, variant in [(slug+'-wall-old', 1), (slug+'-wall', 2)]:
+            for key, code in slots.items():
+                paint(code, wall_texture.tile(key[variant], TILE))
+            save_atlas(atlas, out, alternate, cols, TILE)
+            for suffix in geometry:
+                shutil.copyfile(out / (slug+suffix), out / (alternate+suffix))
     return dict(**shot, parts=parts, cols=cols, tileSize=TILE)
 
 
@@ -254,14 +277,15 @@ def main():
         design.check_samples(current, stone, gallery)
         meta = dict(jar=args.jar.name, sha256=sha256, bundle=bundle, tiles=tiles,
                     protected=len(protected), samples={},
-                    wallTextureCells={key: int(mask.sum()) for key, (_, mask, _) in wall_faces.items()})
+                    wallTextureCells={key: int(mask.sum()) for key, (_, mask) in wall_faces.items()})
         for slug, sample in [('current', current), ('stone', stone), ('gallery', gallery)]:
             volume, changed = sample_volume(base, ids, current, sample, transform, protected)
             trial = wall_faces if slug == 'gallery' else None
             assets = write_sample(args.out, slug, volume, ids, shot, res, vanilla, wall_faces=trial)
             meta['samples'][slug] = dict(**assets, changed=changed)
             if trial:
-                meta['samples'][slug+'-wall'] = meta['samples'][slug]
+                for suffix in ('-wall-old', '-wall'):
+                    meta['samples'][slug+suffix] = meta['samples'][slug]
         for material, name in [('manor_town_forged_iron', 'iron'), ('manor_town_chestnut_frame', 'plank')]:
             for prefix in ('current', 'study'):
                 texture('yuanxian:'+material, res, vanilla).save(args.out / f'{prefix}-{name}.png')

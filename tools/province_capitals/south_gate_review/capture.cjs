@@ -36,8 +36,9 @@ async function main() {
       }
     };
     await capture('road', keys);
-    await capture('oblique', [...keys, 'gallery-wall']);
-    await capture('wall', ['gallery', 'gallery-wall']);
+    await capture('oblique', [...keys, 'gallery-wall-old', 'gallery-wall']);
+    await capture('wall', ['gallery', 'gallery-wall-old', 'gallery-wall']);
+    await capture('wall-top', ['gallery-wall-old', 'gallery-wall']);
     await capture('near', ['gallery']);
     await page.locator('#door').click();
     await page.waitForFunction(() => {

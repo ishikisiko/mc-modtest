@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 SIZE = 32
-# 每层露出一格宽的长条石，第二层错缝。只用同一组明暗刻画凿边。
+# 墙身每层露出一格宽的长条石，第二层错缝。旧稿也用它处理墙顶。
 COURSES = ((0, -1), (14, 1))
 PALETTES = {
     'body': ((84, 79, 70), (103, 97, 85), (129, 121, 106), (145, 136, 119)),
@@ -11,7 +11,7 @@ PALETTES = {
 }
 
 
-def tile(kind, size):
+def coursed_tile(kind):
     joint, shadow, face, edge = PALETTES[kind]
     pixels = Image.new('RGB', (SIZE, SIZE))
     course_height = SIZE // 2
@@ -33,7 +33,63 @@ def tile(kind, size):
                     if 10 + row <= y <= 12 + row and 3 + 13*row + y % 2 <= x < 12 + 13*row:
                         delta += 6
                 pixels.putpixel(((x + offset) % SIZE, row*course_height + y), tuple(c+delta for c in color))
+    return pixels
+
+
+def coping_side(join):
+    """边缘连续出线，中间整面切平；只有每两格的接头带一道竖缝。"""
+    face = (151, 145, 132)
+    pixels = Image.new('RGB', (SIZE, SIZE), face)
+    draw = ImageDraw.Draw(pixels)
+    draw.rectangle((0, 0, 31, 1), fill=(171, 164, 150))
+    draw.rectangle((0, 2, 31, 5), fill=(160, 153, 140))
+    draw.rectangle((0, 25, 31, 27), fill=(132, 126, 114))
+    draw.rectangle((0, 28, 31, 31), fill=(111, 106, 96))
+    draw.rectangle((8, 13, 24, 14), fill=(147, 141, 129))
+    draw.rectangle((10, 15, 21, 15), fill=(147, 141, 129))
+    if join:
+        draw.line((0, 1, 0, 31), fill=(105, 100, 91))
+        draw.line((1, 6, 1, 24), fill=(139, 134, 122))
+    return pixels
+
+
+def dressed_stone(top):
+    """垛口每格一块方石，保留完整石面；上面不沿用压顶石侧边的亮线。"""
+    pixels = Image.new('RGB', (SIZE, SIZE), (153, 147, 135) if top else (149, 143, 131))
+    draw = ImageDraw.Draw(pixels)
+    draw.rectangle((2, 2, 29, 2), fill=(161, 155, 143))
+    draw.line((31, 1, 31, 31), fill=(111, 106, 96))
+    draw.line((30, 3, 30, 30), fill=(134, 128, 116))
+    draw.line((1, 31, 31, 31), fill=(111, 106, 96))
+    draw.line((3, 30, 30, 30), fill=(134, 128, 116))
+    draw.polygon([(5, 5), (12, 5), (12, 6), (9, 6), (9, 8), (5, 8)], fill=(144, 138, 125))
+    draw.polygon([(17, 22), (26, 22), (26, 24), (21, 24), (21, 25), (17, 25)], fill=(156, 150, 138))
+    return pixels
+
+
+def tile(kind, size):
+    if kind in PALETTES:
+        pixels = coursed_tile(kind)
+    elif kind in ('coping', 'coping_joint'):
+        pixels = coping_side(kind == 'coping_joint')
+    elif kind in ('parapet', 'top'):
+        pixels = dressed_stone(kind == 'top')
+    else:
+        raise ValueError(f'未定义的城墙贴图：{kind}')
     return pixels.resize((size, size), Image.Resampling.NEAREST)
+
+
+def trial_slots(faces):
+    """每项依次给出原方块、占格、上一稿材面、新侧面及可选的新顶面。"""
+    code, body = faces['body']
+    yield code, body, 'body', 'body', None
+    code, cap = faces['coping']
+    x, _, z = cap.shape
+    join = (np.arange(x)[:, None, None] + np.arange(z)[None, None, :]) % 2 == 0
+    yield code, cap & join, 'crown', 'coping_joint', 'top'
+    yield code, cap & ~join, 'crown', 'coping', 'top'
+    code, teeth = faces['parapet']
+    yield code, teeth, 'crown', 'parapet', 'top'
 
 
 def wall_cells(volume, bounds_origin, gate_x, gate_half_width, points, *, body, coping, parapet):
@@ -54,4 +110,4 @@ def wall_cells(volume, bounds_origin, gate_x, gate_half_width, points, *, body, 
     teeth[:, 1:, :] = (volume[:, 1:, :] == parapet) & cap[:, :-1, :]
     if any(not mask.any() for mask in (wall, cap, teeth)):
         raise ValueError('试放范围内缺少实际城墙、墙帽或垛口')
-    return {'body': (body, wall, 'body'), 'coping': (coping, cap, 'crown'), 'parapet': (parapet, teeth, 'crown')}
+    return {'body': (body, wall), 'coping': (coping, cap), 'parapet': (parapet, teeth)}
