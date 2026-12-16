@@ -1,22 +1,28 @@
 {
   "donghai": {
     "size":[528,144,464],"scale":1,"lift":-1,"anchor_y":12,"streetscape":"潮港街坊",
+    "masonry":{"body":"yuanxian:manor_town_harbour_bricks","foot":"minecraft:tuff_bricks","cap":"minecraft:polished_andesite","corbel":"polished_andesite"},
     "gates":[["donghai",151,429,"south",34]]
   },
   "ximo": {
     "size":[528,160,496],"scale":1,"lift":-1,"anchor_y":32,"streetscape":"泉驿街坊",
+    "masonry":{"body":"yuanxian:manor_town_sandstone_bricks","foot":"yuanxian:manor_ximo_stone_dark","cap":"minecraft:cut_sandstone","corbel":"smooth_sandstone"},
     "gates":[["ximo",256,42,"north",36]]
   },
   "nanjiang": {
     "size":[560,144,512],"scale":1,"lift":-1,"anchor_y":14,"streetscape":"双岸水坊",
+    "masonry":{"body":"yuanxian:manor_town_moss_bricks","foot":"minecraft:tuff_bricks","cap":"minecraft:polished_tuff","corbel":"polished_tuff"},
     "gates":[["nanjiang",107,463,"south",19]]
   },
   "moyu": {
     "size":[544,176,512],"scale":1,"lift":-1,"anchor_y":42,"streetscape":"裂谷炉街",
+    "masonry":{"body":"yuanxian:manor_town_rift_bricks","foot":"minecraft:polished_blackstone_bricks","cap":"minecraft:polished_blackstone","corbel":"polished_blackstone"},
     "gates":[["moyu-south",137,461,"south",42],["moyu-north",350,49,"north",66]]
   },
   "beiyuan": {
     "size":[416,144,384],"scale":1,"lift":8,
+    "masonry":{"body":"yuanxian:manor_town_frost_bricks","foot":"minecraft:deepslate_bricks","cap":"minecraft:polished_andesite","corbel":"polished_andesite"},
+    "tower_vertices":[3,6,8,11,14,17,19,21,23,25,27,30,32],
     "gates":[["beiyuan",130,335,"south",11]],
     "street_details":"北原夜市"
   },

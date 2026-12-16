@@ -4,7 +4,8 @@ import json
 import numpy as np
 from PIL import Image,ImageDraw
 from qianji.runtime_export import sign_payload
-from . import corner_tower, gate_gallery, lingyue_gate, lingyue_wall
+from . import corner_tower, gate_gallery, lingyue_gate, lingyue_wall, northern_gate
+from .gate_fittings import Panel
 from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,WATER,public_path,wall_points
 from province_capitals.vegetation import enclosed_columns
 
@@ -23,7 +24,7 @@ def draw(world,cfg,data,region,plots):
     enclosed=enclosed_columns(world.w,world.d,points)
     for a,b,A,B in plots:
         if not enclosed[b:B,a:A].all():raise ValueError(('城防线须包住地块',region,[a,b,A,B]))
-    # 北原的巡墙道、角楼和湖闸已包含在整城体素图里；南关仍使用共用门机。
+    # 北原与四城的巡道和角台由整城稿给出；东荒、灵岳从墙线起砌。
     culverts={}
     if region=='lingyue':
         towers=[(round(x*sc),round(z*sc)) for x,z in cfg['towers']]
@@ -39,13 +40,14 @@ def draw(world,cfg,data,region,plots):
         image=Image.new('L',(world.w,world.d))
         ImageDraw.Draw(image).line(points,fill=1,width=3,joint='curve')
         mask=np.array(image,bool)
-        wall='yuanxian:manor_'+region+'_stone_dark'
+        wall=gate_gallery.STONE if region=='donghuang' else cfg['masonry']['body']
     if region=='donghuang':
         # 东荒以较低陆门的铺地标高作为平地墙的起算面。
         towers=[(x,z) for x,_,z in data['wall']['towers_xyz']]
         flat_grade = min(row[-1] for row in cfg['gates']) + lift
         culverts=build_donghuang_wall(world,data,points,towers,mask,wall,enclosed,flat_grade)
     entries=[];passages=[];cores=[]
+    world.gate_panels=[]
     for gid,px,pz,facing,grade in cfg['gates']:
         g=models[gid];cx,cz=round(px*sc),round(pz*sc);floor=grade+lift
         sign=1 if facing=='south' else -1
@@ -59,13 +61,17 @@ def draw(world,cfg,data,region,plots):
                    'stone':'yuanxian:manor_'+region+'_stone','accent':wall,'lamp':LAMP}
         if gid=='lingyue':
             materials.update(stone=lingyue_gate.BRICK,cut=lingyue_gate.TRIM)
-        elif not detailed:
+        elif gid=='donghuang-south':
             for x,y,z,w,h,d,mat in g['boxes']:
                 world.box(*point(x,y+1,z),w,h,d,materials[mat])
             py=round(g['plaque'][1])+1;pz=min(round(g['plaque'][2]), world.d-cz-2 if sign==1 else cz-1)
             backing=point(0,py,pz);label=tuple(point(0,py,pz+1))
             world.set(*backing,FRAME);world.set(*label,'minecraft:dark_oak_wall_sign[facing='+facing+',waterlogged=false]')
             world.entities[label]={'block':'minecraft:dark_oak_wall_sign','payload':sign_payload(g['name'])}
+        elif region=='donghuang':
+            materials.update(stone=wall,cut=gate_gallery.block('polished_andesite'))
+        else:
+            materials.update(stone=wall,cut=cfg['masonry']['cap'])
         half=g['span']//2;depth=g['depth']//2
         # 绞盘每列移动九格，魔域南关较高的拱顶另用固定门楣封口。
         plane=-depth-1;high=9
@@ -138,11 +144,12 @@ def draw(world,cfg,data,region,plots):
                 if not edge and y<=high:
                     world.set(u,v,b,'yuanxian:city_gate_passage[facing='+('west' if x*sign<0 else 'east')+',fill=0]')
                 else:world.set(u,v,b,materials['cut'])
-        # 石阶南关整座门台由专用施工器砌到山脚。其余城门在门槽两侧各补两格承重墙。
-        if gid!='lingyue':
+        # 四城门脸已有细木作券石和灯架，实心门槽退进石券里，不遮住两侧的收边。
+        if detailed or gid=='donghuang-south':
+            front = depth if detailed else depth+3
             for side in (-1,1):
                 for dx in (half+1,half+2):
-                    for dz in range(plane-1,depth+3):
+                    for dz in range(plane-1,front):
                         u,_,b=point(side*dx,0,dz)
                         if not 0<=b<world.d:continue
                         ground=int(world.ground[b,u])
@@ -155,9 +162,16 @@ def draw(world,cfg,data,region,plots):
         cores.append(dict(id=gid,controller=core,door=point(0,1,plane),span=width,height=high,facing=facing))
         if gid=='lingyue':
             lingyue_gate.build(world,point,cores[-1])
-            world.gate_title=g['name']
-        if gid=='donghuang-south':
+            panel=point(0,lingyue_gate.DECK,lingyue_gate.FRONT+1)
+            world.gate_panels.append(Panel(panel,facing,g['name'],7))
+        elif gid=='donghuang-south':
             gate_gallery.apply(world,point,label,backing,cores[-1],passages[-1],plane)
+            for dx,dy in product(range(-5,6),range(12,15)):
+                world.set(*point(dx,dy,gate_gallery.FRONT-1),FRAME)
+            world.gate_panels.append(Panel(point(0,12,gate_gallery.FRONT),facing,g['name'],8,recess=1))
+        elif not detailed:
+            northern_gate.build(world,point,g,materials,plane,facing)
+            world.gate_panels.append(Panel(point(0,northern_gate.DECK,depth+1),facing,g['name'],half+3))
         world.city['life']['places'].append(dict(id=gate_id+'_entry',kind='entry',pos=entry,block_pos=entry,building_id=gate_id,block='',capacity=1))
     if culverts:
         # 长谷北关的翼墙搭到邻近的水洞。门台完工后再开孔，保留水面上的最后一格铁栏。
@@ -169,6 +183,7 @@ def draw(world,cfg,data,region,plots):
     if detailed:
         world.city['water_gates']=[dict(name=name,center=[x,y,z],axis='x' if q%2 else 'z',span=span)
                                    for x,z,y,q,span,name in data['water_gates']]
+    return models
 
 def wall_centers(points):
     center=[]
@@ -230,8 +245,10 @@ def build_donghuang_wall(world,data,points,towers,mask,wall,enclosed,flat_grade)
         if (z,x) in surfaces and not y < surfaces[z,x] <= top-2:
             raise ValueError(f'东荒水洞没有留出水孔和上部砌体：{x}, {z}')
         world.blocks[y+1:top,z,x]=body
-        world.set(x,top,z,PAVE)
-        if (x,z) not in centers and not enclosed[z,x] and (x+z)%4<2:world.set(x,top+1,z,STONE)
+        if (z,x) not in surfaces:
+            world.set(x,y+1,z,gate_gallery.block('deepslate_bricks'))
+        world.set(x,top,z,PAVE if (z,x) in surfaces else gate_gallery.block('polished_andesite'))
+        if (x,z) not in centers and not enclosed[z,x] and (x+z)%4<2:world.set(x,top+1,z,wall)
     for x,z in towers:
         corner_tower.build(world,x,z,crown,enclosed)
     return surfaces

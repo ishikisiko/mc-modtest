@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -158,6 +160,10 @@ public final class TownGenerator {
             dressNegativeSpaces(level, plan, stats);
             placeInhabitants(level, plan, templateRandom, stats);
             applySmokeLightAndWear(level, plan, stats);
+            // 铺路和街面做旧会按高度图取地表，跨街的梁和屋顶须在这些工序之后落位。
+            placeTownGate(level, plan, stats);
+            placePaifangRun(level, plan, plan.precinct.gate, stats);
+            placePaifangRun(level, plan, plan.ritualAxis.paifang, stats);
         } finally {
             for (ChunkPos c : forcedChunks) {
                 level.setChunkForced(c.x, c.z, false);
@@ -987,18 +993,79 @@ public final class TownGenerator {
 
     private static void placePerimeter(ServerLevel level, TownPlan plan, BuildStats stats) {
         for (Cell cell : plan.wall) {
+            if (cell.z == 0 && cell.x >= plan.spineX0 && cell.x <= plan.spineX1) continue;
             BlockPos pos = surfacePos(level, plan.base, cell.x, cell.z);
-            place(level, pos, Blocks.STONE_BRICKS.defaultBlockState(), stats);
-            for (int y = 1; y <= 3; y++) {
-                place(level, pos.above(y), Blocks.STONE_BRICKS.defaultBlockState(), stats);
-            }
-            place(level, pos.above(4), Blocks.STONE_BRICK_SLAB.defaultBlockState(), stats);
+            placeWallColumn(level, pos, stats);
+            boolean across = plan.perimeter.contains(new Cell(cell.x - 1, cell.z))
+                    || plan.perimeter.contains(new Cell(cell.x + 1, cell.z));
+            int along = across ? cell.x : cell.z;
+            if (along % 4 < 2) place(level, pos.above(5), Blocks.STONE_BRICK_SLAB.defaultBlockState(), stats);
         }
-        for (Gate gate : plan.gates) {
-            for (Cell cell : gate.cells) {
-                BlockPos pos = surfacePos(level, plan.base, cell.x, cell.z);
-                place(level, pos, Blocks.POLISHED_ANDESITE.defaultBlockState(), stats);
+    }
+
+    private static void placeWallColumn(ServerLevel level, BlockPos pos, BuildStats stats) {
+        place(level, pos, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), stats);
+        place(level, pos.above(), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), stats);
+        place(level, pos.above(2), Blocks.STONE_BRICKS.defaultBlockState(), stats);
+        place(level, pos.above(3), Blocks.STONE_BRICKS.defaultBlockState(), stats);
+        place(level, pos.above(4), Blocks.POLISHED_ANDESITE.defaultBlockState(), stats);
+    }
+
+    /** 门楼占主街开头五行。两侧地块从街外第一列开始，出檐也只占街宽。 */
+    private static void placeTownGate(ServerLevel level, TownPlan plan, BuildStats stats) {
+        int depth = 4;
+        int grade = surfacePos(level, plan.base, plan.centerX, depth + 1).getY();
+        grade = Math.min(grade, level.getMaxBuildHeight() - 10);
+        BlockState beam = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+        for (int z = 0; z <= depth; z++) {
+            int rise = Math.min(z, depth - z);
+            BlockState tile = Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState()
+                    .setValue(StairBlock.FACING, z < depth / 2 ? Direction.SOUTH : Direction.NORTH);
+            for (int x = plan.spineX0; x <= plan.spineX1; x++) {
+                BlockPos ground = surfacePos(level, plan.base, x, z);
+                BlockPos floor = ground.atY(grade);
+                levelThreshold(level, ground, floor, 9, stats);
+                place(level, floor.above(6), beam, stats);
+                int offset = x - plan.centerX;
+                placeGateFrame(level, floor, offset, rise == 0, stats);
+                boolean end = Math.abs(offset) == SPINE_HALF_WIDTH;
+                if (rise > 0) place(level, floor.above(7), Blocks.DEEPSLATE_TILES.defaultBlockState(), stats);
+                if (z == depth / 2) {
+                    place(level, floor.above(8), Blocks.DEEPSLATE_TILES.defaultBlockState(), stats);
+                    Block ridge = end ? Blocks.DEEPSLATE_TILES : Blocks.DEEPSLATE_TILE_SLAB;
+                    place(level, floor.above(9), ridge.defaultBlockState(), stats);
+                } else if (end && rise == 0) {
+                    place(level, floor.above(7), Blocks.DEEPSLATE_TILES.defaultBlockState(), stats);
+                    place(level, floor.above(8), Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(), stats);
+                } else {
+                    place(level, floor.above(7 + rise), tile, stats);
+                }
             }
+        }
+    }
+
+    private static void placeGateFrame(ServerLevel level, BlockPos floor, int offset, boolean outer, BuildStats stats) {
+        if (Math.abs(offset) == SPINE_HALF_WIDTH) {
+            place(level, floor.above(), Blocks.POLISHED_ANDESITE.defaultBlockState(), stats);
+            Block post = outer ? Blocks.STONE_BRICKS : Blocks.STRIPPED_SPRUCE_LOG;
+            for (int y = 2; y <= 5; y++) place(level, floor.above(y), post.defaultBlockState(), stats);
+        } else if (Math.abs(offset) == SPINE_HALF_WIDTH - 1) {
+            BlockState fitting = outer
+                    ? Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true)
+                    : Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.HALF, Half.TOP)
+                            .setValue(StairBlock.FACING, offset < 0 ? Direction.WEST : Direction.EAST);
+            place(level, floor.above(5), fitting, stats);
+        }
+    }
+
+    private static void levelThreshold(ServerLevel level, BlockPos ground, BlockPos floor, int clearance, BuildStats stats) {
+        for (int y = ground.getY(); y < floor.getY(); y++) {
+            place(level, ground.atY(y), Blocks.STONE_BRICKS.defaultBlockState(), stats);
+        }
+        place(level, floor, Blocks.POLISHED_ANDESITE.defaultBlockState(), stats);
+        for (int y = floor.getY() + 1; y <= Math.max(ground.getY(), floor.getY() + clearance); y++) {
+            place(level, floor.atY(y), Blocks.AIR.defaultBlockState(), stats);
         }
     }
 
@@ -1012,20 +1079,22 @@ public final class TownGenerator {
         Precinct p = plan.precinct;
         for (Cell cell : p.wall) {
             BlockPos pos = surfacePos(level, plan.base, cell.x, cell.z);
-            place(level, pos, Blocks.STONE_BRICKS.defaultBlockState(), stats);
-            for (int y = 1; y <= 3; y++) {
-                place(level, pos.above(y), Blocks.STONE_BRICKS.defaultBlockState(), stats);
-            }
-            place(level, pos.above(4), Blocks.STONE_BRICK_SLAB.defaultBlockState(), stats);
+            placeWallColumn(level, pos, stats);
+            place(level, pos.above(5), Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(), stats);
         }
-        // Side gates: passable openings (polished-andesite threshold, cleared).
+        // 侧门沿原有两格门洞架梁，净空三格。
         for (Cell cell : p.sideGates) {
-            BlockPos pos = surfacePos(level, plan.base, cell.x, cell.z);
-            place(level, pos, Blocks.POLISHED_ANDESITE.defaultBlockState(), stats);
-            clearHeadroom(level, pos.above(), stats);
+            if (p.sideGates.contains(new Cell(cell.x, cell.z - 1))) continue;
+            BlockPos first = surfacePos(level, plan.base, cell.x, cell.z);
+            BlockPos second = surfacePos(level, plan.base, cell.x, cell.z + 1);
+            for (BlockPos ground : List.of(first, second)) {
+                BlockPos floor = ground.atY(first.getY());
+                levelThreshold(level, ground, floor, 3, stats);
+                place(level, floor.above(4), Blocks.DARK_OAK_LOG.defaultBlockState()
+                        .setValue(BlockStateProperties.AXIS, Direction.Axis.Z), stats);
+                place(level, floor.above(5), Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(), stats);
+            }
         }
-        // Precinct gate (山门牌坊) on the spine: paifang-style, stays passable.
-        placePaifangRun(level, plan, p.gate, stats);
     }
 
     /**
@@ -1064,20 +1133,19 @@ public final class TownGenerator {
     private static void placePaifangRun(ServerLevel level, TownPlan plan, Set<Cell> gate, BuildStats stats) {
         if (gate.isEmpty()) return;
         int z = gate.iterator().next().z;
-        int minX = gate.stream().map(c -> c.x).min(Integer::compareTo).orElse(CENTER_X - 6);
-        int maxX = gate.stream().map(c -> c.x).max(Integer::compareTo).orElse(CENTER_X + 6);
+        int minX = gate.stream().mapToInt(Cell::x).min().orElseThrow();
+        int maxX = gate.stream().mapToInt(Cell::x).max().orElseThrow();
+        int grade = surfacePos(level, plan.base, plan.centerX, z).getY();
         for (int x = minX; x <= maxX; x++) {
             BlockPos ground = surfacePos(level, plan.base, x, z);
-            place(level, ground, Blocks.POLISHED_ANDESITE.defaultBlockState(), stats);
-            clearHeadroom(level, ground.above(), stats);
-            if (x == minX || x == maxX || x == CENTER_X) {
-                for (int y = 1; y <= 5; y++) {
-                    place(level, ground.above(y), Blocks.DARK_OAK_LOG.defaultBlockState(), stats);
-                }
+            BlockPos floor = ground.atY(grade);
+            levelThreshold(level, ground, floor, 4, stats);
+            if (x == minX || x == maxX || Math.abs(x - plan.centerX) == SPINE_HALF_WIDTH) {
+                for (int y = 1; y <= 4; y++) place(level, floor.above(y), Blocks.DARK_OAK_LOG.defaultBlockState(), stats);
             }
-            if (x > minX && x < maxX) {
-                place(level, ground.above(5), Blocks.DARK_OAK_SLAB.defaultBlockState(), stats);
-            }
+            place(level, floor.above(5), Blocks.DARK_OAK_LOG.defaultBlockState()
+                    .setValue(BlockStateProperties.AXIS, Direction.Axis.X), stats);
+            place(level, floor.above(6), Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(), stats);
         }
     }
 
@@ -1211,11 +1279,13 @@ public final class TownGenerator {
 
     private static void placeStreetNetwork(ServerLevel level, TownPlan plan, BuildStats stats) {
         for (Cell cell : plan.spine) {
+            if (plan.wall.contains(cell)) continue;
             BlockPos pos = surfacePos(level, plan.base, cell.x, cell.z);
             place(level, pos, Blocks.STONE_BRICKS.defaultBlockState(), stats);
             clearHeadroom(level, pos.above(), stats);
         }
         for (Cell cell : plan.lanes) {
+            if (plan.wall.contains(cell)) continue;
             BlockPos pos = surfacePos(level, plan.base, cell.x, cell.z);
             place(level, pos, Blocks.COARSE_DIRT.defaultBlockState(), stats);
             clearHeadroom(level, pos.above(), stats);
@@ -1228,21 +1298,6 @@ public final class TownGenerator {
             BlockPos pos = surfacePos(level, plan.base, cell.x, cell.z);
             place(level, pos, Blocks.SMOOTH_STONE.defaultBlockState(), stats);
             clearHeadroom(level, pos.above(), stats);
-        }
-        int paifangZ = plan.ritualAxis.paifang.stream().map(c -> c.z).findFirst().orElse(plaza.z0 - 1);
-        int minX = plan.ritualAxis.paifang.stream().map(c -> c.x).min(Integer::compareTo).orElse(CENTER_X - 6);
-        int maxX = plan.ritualAxis.paifang.stream().map(c -> c.x).max(Integer::compareTo).orElse(CENTER_X + 6);
-        for (int x = minX; x <= maxX; x++) {
-            BlockPos ground = surfacePos(level, plan.base, x, paifangZ);
-            place(level, ground, Blocks.POLISHED_ANDESITE.defaultBlockState(), stats);
-            if (x == minX || x == maxX || x == CENTER_X) {
-                for (int y = 1; y <= 5; y++) {
-                    place(level, ground.above(y), Blocks.DARK_OAK_LOG.defaultBlockState(), stats);
-                }
-            }
-            if (x >= minX + 1 && x <= maxX - 1) {
-                place(level, ground.above(5), Blocks.DARK_OAK_SLAB.defaultBlockState(), stats);
-            }
         }
         for (Cell lantern : plan.ritualAxis.lanterns) {
             placeLampPost(level, surfacePos(level, plan.base, lantern.x, lantern.z), stats);
@@ -1304,7 +1359,7 @@ public final class TownGenerator {
         for (OpenRegion region : plan.openRegions) {
             Rect b = region.bounds;
             if (region.kind.equals("spirit_field")) {
-                dressSpiritField(level, plan.base, region.cells, b, stats);
+                dressSpiritField(level, plan, region.cells, b, stats);
             } else if (region.kind.equals("courtyard_yard")) {
                 dressCourtyardYard(level, plan, region, stats);
             }
@@ -1344,11 +1399,8 @@ public final class TownGenerator {
                 placeLampPost(level, ground, stats);
             }
         }
-        for (Cell cell : plan.wall.stream().filter(c -> (c.x + c.z) % 17 == 0).toList()) {
-            place(level, surfacePos(level, plan.base, cell.x, cell.z),
-                    Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), stats);
-        }
         for (Cell cell : plan.spine.stream().filter(c -> (c.x * 31 + c.z) % 29 == 0).toList()) {
+            if (plan.wall.contains(cell)) continue;
             place(level, surfacePos(level, plan.base, cell.x, cell.z),
                     Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), stats);
         }
@@ -1392,13 +1444,14 @@ public final class TownGenerator {
     }
 
     /** 药圃/灵田 spirit-field: tended crop rows + moss + water channels. */
-    private static void dressSpiritField(ServerLevel level, BlockPos base, Set<Cell> cells,
+    private static void dressSpiritField(ServerLevel level, TownPlan plan, Set<Cell> cells,
                                          Rect b, BuildStats stats) {
         for (int x = b.x0; x <= b.x1; x++) {
             boolean channel = (x - b.x0) % 4 == 0;
             for (int z = b.z0; z <= b.z1; z++) {
-                if (!cells.contains(new Cell(x, z))) continue;
-                BlockPos pos = surfacePos(level, base, x, z);
+                Cell cell = new Cell(x, z);
+                if (!cells.contains(cell) || plan.wall.contains(cell)) continue;
+                BlockPos pos = surfacePos(level, plan.base, x, z);
                 if (channel) {
                     place(level, pos, Blocks.WATER.defaultBlockState(), stats);
                     continue;
@@ -1428,6 +1481,7 @@ public final class TownGenerator {
     private static void dressCourtyardYard(ServerLevel level, TownPlan plan, OpenRegion region, BuildStats stats) {
         Rect b = region.bounds;
         Set<Cell> streets = plan.streetCells();
+        streets.addAll(plan.wall);
         Set<Cell> allFootprints = new HashSet<>();
         for (Set<Cell> fp : stats.parcelTemplateFootprints.values()) allFootprints.addAll(fp);
 
@@ -1505,6 +1559,7 @@ public final class TownGenerator {
         int zRange = Math.max(1, maxZ - minZ);
 
         for (Cell cell : spine) {
+            if (plan.wall.contains(cell)) continue;
             if (cell.x != plan.spineX0 && cell.x != plan.spineX1) continue;
             int distToPlaza = Math.abs(cell.z - plazaZ0);
             float falloff = 1.0f - Math.min(1.0f, (float) distToPlaza / (float) zRange);

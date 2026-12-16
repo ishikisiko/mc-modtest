@@ -136,6 +136,7 @@ class World:
         self.materials=bytearray(gzip.decompress((folder/'materials.bin.gz').read_bytes()))
         self.owners=array('i',[0])*(self.w*self.d)
         self.roads={};self.routes=[];self.access=[];self.waterworks=[];self.wall_columns=set()
+        self.gate_edges=[]
         self.city_polygon=[(x,z) for x,_,z in (self.local((px,0,pz)) for px,pz in source['city_polygon'])]
         self.cropped_trees=0;self.outside_trees=0;self.omitted_trees=0;self.tree_count=0;self.lamp_count=0
 
@@ -145,6 +146,18 @@ class World:
     def ground(self,x,z):return self.h[self.index(x,z)]
 
     def reserve(self,row,model,transform):
+        if row['source_kind'] in ('citygate', 'watergate'):
+            # 城墙的曲线端点量化后，正阳门和水门两翼会与墙头相隔一到两格。
+            for side in (-1, 1):
+                edge = max(side*x for x, z in model.floor_footprint)
+                for x, z in sorted(model.floor_footprint):
+                    if side*x != edge:
+                        continue
+                    reach = []
+                    for i in (1, 2, 3):
+                        u, _, v = transform((x+side*i, 0, z))
+                        reach.append(self.index(u, v))
+                    self.gate_edges.append(reach)
         for x,z in model.floor_footprint:
             wx,wy,wz=transform((x,0,z))
             if not self.inside(wx,wz):raise ValueError(f'建筑地基超界: {row["id"]}')
@@ -355,6 +368,14 @@ class World:
                         i=self.index(xx,zz)
                         if self.owners[i]:continue
                         wallmap[i]=(top,height,f['kind'])
+        for edge in self.gate_edges:
+            for j, i in enumerate(edge):
+                if i in wallmap:
+                    for gap in edge[:j]:
+                        wallmap[gap] = wallmap[i]
+                    break
+                if self.owners[i] or self.water[i]!=NONE:
+                    break
         self.wallmap=wallmap
         self.wall_columns=set(wallmap)-set(self.openings)
 
@@ -367,12 +388,24 @@ class World:
             for y in range(base+1,top+1):
                 if opening and opening[0]<y<=opening[0]+opening[1]:
                     self.spool.put(x,y,z,AIR)
-                else:self.spool.put(x,y,z,'minecraft:stone_bricks' if kind==1 else 'minecraft:red_terracotta')
+                    continue
+                if kind==1:
+                    state='minecraft:deepslate_bricks' if y<=base+2 else 'minecraft:stone_bricks'
+                    if y==top:state='minecraft:polished_andesite'
+                else:
+                    state='minecraft:stone_bricks' if y==base+1 else 'minecraft:red_terracotta'
+                    if y==top:state='minecraft:cut_sandstone'
+                self.spool.put(x,y,z,state)
             if kind==1:
-                edge=any(not self.inside(x+dx,z+dz) or self.index(x+dx,z+dz) not in wallmap
-                         for dx,dz in ((1,0),(-1,0),(0,1),(0,-1)))
+                edge=next(((dx,dz) for dx,dz in ((1,0),(-1,0),(0,1),(0,-1))
+                           if not self.inside(x+dx,z+dz) or self.index(x+dx,z+dz) not in wallmap),None)
                 if edge:
-                    if (x+z)%4<2:self.spool.put(x,top+1,z,'minecraft:stone_brick_wall')
+                    dx,dz=edge
+                    if self.inside(x+dx,z+dz) and self.owners[self.index(x+dx,z+dz)]:continue
+                    along=z if dx else x
+                    if along%4<2:
+                        self.spool.put(x,top+1,z,'minecraft:stone_bricks')
+                        self.spool.put(x,top+2,z,'minecraft:stone_brick_slab[type=bottom,waterlogged=false]')
                 else:
                     for head in range(top+1,top+4):self.spool.put(x,head,z,AIR)
                     lower=next(((dx,dz) for dx,dz in ((1,0),(-1,0),(0,1),(0,-1))

@@ -1,14 +1,9 @@
 """灵岳石阶南关。以门台路面为原点，正 Z 朝来路，内侧的绞盘、门扇和门槽沿用共用城防。"""
 from itertools import product
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from .gate_gallery import AIR, block, fence_state, hip_gable, slab, stairs
+from .terrain import FRAME, STONE
 
-from .gate_gallery import AIR, block, fence_state
-from .street_details import UNIT
-from .terrain import FRAME, ROOT, STONE
-
-FONT = ROOT / 'src/main/resources/assets/yuanxian/font/brush.ttf'
 BRICK = block('stone_bricks')
 BASE = block('tuff_bricks')
 TRIM = block('polished_tuff')
@@ -18,52 +13,7 @@ FLOOR = block('spruce_planks')
 TILE = block('deepslate_tiles')
 BACK, FRONT = -5, 5
 WING, BELT, DECK = 18, 6, 12
-
-
-def slab(name, half='bottom'):
-    return block(name + '_slab', type=half, waterlogged='false')
-
-
-def stairs(name, facing, half='bottom'):
-    return block(name + '_stairs', facing=facing, half=half, shape='straight', waterlogged='false')
-
-
 STEP = stairs('stone_brick', 'north')
-
-
-def roof(put, center, radius, depth, beam):
-    """望楼和矮廊用同一副歇山顶。两山只起一级斜坡，正背两坡逐级收到石砖脊。"""
-    for dx, z in product(range(-radius, radius+1), range(-depth, depth+1)):
-        x = center+dx
-        end, edge = radius-abs(dx), depth-abs(z)
-        if min(end, edge) == 0:
-            put(x, beam, z, slab('deepslate_tile', 'top' if end+edge <= 1 else 'bottom'))
-            continue
-
-        if edge == 1 or end == 1:
-            put(x, beam, z, TILE)
-            if end == edge:
-                put(x, beam+1, z, slab('deepslate_tile'))
-            elif edge == 1:
-                put(x, beam+1, z, stairs('deepslate_tile', 'north' if z > 0 else 'south'))
-            else:
-                put(x, beam+1, z, stairs('deepslate_tile', 'west' if dx > 0 else 'east'))
-            continue
-
-        # 山面收在端柱上方；脊底补足一整格，避免两坡的楼梯高过脊瓦。
-        y = beam+edge
-        if end == 2 or edge == 2:
-            put(x, beam, z, block('stripped_dark_oak_log', axis='x' if edge == 2 else 'z'))
-        if end == 2:
-            for level in range(beam+1, y-1):
-                put(x, level, z, TILE)
-        put(x, y-1, z, TILE)
-        if z == 0:
-            put(x, y, z, BRICK if end == 2 else slab('stone_brick'))
-        elif end == edge == 2 and depth == 4:
-            put(x, y, z, slab('deepslate_tile'))
-        else:
-            put(x, y, z, stairs('deepslate_tile', 'north' if z > 0 else 'south'))
 
 
 def watchtower(put, side):
@@ -105,7 +55,7 @@ def watchtower(put, side):
         put(center+side*3, y, 0, AIR)
         put(center-side*3, y, 0, AIR)
     put(center-side*3, DECK+1, 0, AIR)
-    roof(put, center, 6, 4, beam)
+    hip_gable(put, center, 6, 4, beam)
 
 
 def gallery(put):
@@ -117,7 +67,7 @@ def gallery(put):
         else:
             put(x, DECK+1, z, fence_state('x', 'dark_oak'))
             put(x, beam-1, z, slab('dark_oak', 'top'))
-    roof(put, 0, 5, 3, beam)
+    hip_gable(put, 0, 5, 3, beam)
 
 
 def approach(world, cx, floor, cz):
@@ -204,56 +154,3 @@ def build(world, point, gate):
         watchtower(put, side)
     gallery(put)
     approach(world, cx, floor, cz)
-
-
-def fittings(world, field, title):
-    """街市网格共用的字面、边框和挑灯。所有尺寸按 1/64 格写入。"""
-    gate, = world.city['city_gates']
-    x, y, z = gate['door']
-    origin = np.array([x*UNIT+UNIT//2, y*UNIT, (z+5+FRONT+1)*UNIT])
-    pixels, flags, boxes = [], [], []
-
-    def material(rgb, glyph=None, light=0):
-        tile = Image.new('RGB', (32, 32), rgb)
-        if glyph:
-            draw = ImageDraw.Draw(tile)
-            font = ImageFont.truetype(str(FONT), 29)
-            a, b, c, d = draw.textbbox((0, 0), glyph, font=font)
-            draw.text((16-(a+c)//2, 16-(b+d)//2), glyph, '#ffe6a4', font=font)
-        pixels.append(np.asarray(tile))
-        flags.append((light, int(bool(glyph))))
-        return len(field['pixels'])+len(pixels)-1
-
-    def box(left, bottom, back, width, height, depth, mat):
-        boxes.append([*(origin + [left, bottom, back]), width, height, depth, mat])
-
-    wood = material('#492721')
-    brass = material('#cfac6d')
-    iron = material('#382a25')
-    silk = material('#ffbf56', light=245)
-    # 用内收的木座托住匾板，让铜边和字面与下方一格深的石檐齐平。
-    relief, board = 4, 8
-    face = UNIT-relief
-    box(-336, 720, 0, 672, 160, face-board, wood)
-    box(-352, 704, face-board, 704, 192, board, wood)
-    for v in (711, 884):
-        box(-344, v, face, 688, 5, relief, brass)
-    for u in (-344, 339):
-        box(u, 716, face, 5, 168, relief, brass)
-    if len(title) != 4:
-        raise ValueError('石阶南关横匾需要四字关名')
-    for i, ch in enumerate(title):
-        box(-286+i*148, 736, face, 128, 128, relief, material('#492721', ch))
-
-    for side in (-1, 1):
-        u = side*7*UNIT
-        box(u-12, 501, 0, 24, 22, 126, wood)
-        box(u-5, 455, 92, 10, 46, 10, iron)
-        box(u-39, 444, 58, 78, 11, 78, iron)
-        box(u-32, 350, 65, 64, 94, 64, silk)
-        box(u-36, 340, 61, 72, 10, 72, iron)
-        box(u-6, 314, 91, 12, 26, 12, brass)
-        for dx, dz in product((-32, 28), (65, 125)):
-            box(u+dx, 350, dz, 4, 94, 4, wood)
-    for name, extra in [('pixels', pixels), ('flags', flags), ('details', boxes)]:
-        field[name] = np.concatenate((field[name], np.asarray(extra, dtype=field[name].dtype)))

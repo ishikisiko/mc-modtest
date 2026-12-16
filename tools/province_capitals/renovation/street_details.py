@@ -279,6 +279,8 @@ def install(w,field,targets,out):
     city = w.city
     region = city['region_id']
     cells,shapes,lighting = split_boxes(w,field)
+    for panel in w.gate_panels:
+        panel.check(cells, lighting)
     # 同一页的亮度相同，原版光照引擎从方块状态直接取值。
     groups = defaultdict(lambda:[0]*COLUMNS)
     pages = {}

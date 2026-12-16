@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from province_capitals.renovation import defences, lingyue_gate, terrain, street_details
+from province_capitals.renovation import defences, gate_fittings, lingyue_gate, terrain, street_details
 from province_capitals.renovation.volume import Volume
 
 
@@ -145,13 +145,13 @@ class LingyueGateTest(unittest.TestCase):
 
     def test_plaque_and_paired_lamps_survive_mesh_clipping(self):
         w = self.world
-        self.assertEqual('石阶南关', w.gate_title)
+        self.assertEqual('石阶南关', w.gate_panels[0].title)
         self.assertFalse(w.entities)
         # 只导出城门构件，仍使用街市正式图集的已占用位置。
         with np.load(terrain.market_field('lingyue')) as market:
             field = {key: market[key] for key in ('pixels', 'flags')}
             field['details'] = market['details'][:0]
-        lingyue_gate.fittings(w, field, w.gate_title)
+        gate_fittings.hang(w, field)
         self.assertEqual((640, 640), street_details.texture(field).size)
         self.assertEqual(4, len({tile.tobytes() for tile in field['pixels'][-4:]}))
         # 从石阶仰看，字面退到下方石檐后面时，四个字的下半部会被遮住。

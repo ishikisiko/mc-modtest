@@ -5,6 +5,7 @@ from math import floor
 import numpy as np
 
 from .beiyuan import native_sites
+from . import masonry
 from .street_details import install
 from .terrain import FRAME, LAMP, PAVE, ROOT, SOURCE, STONE, WATER, route_rows, wall_points
 from province_capitals.vegetation import enclosed_columns, prune_tree_scenery
@@ -64,10 +65,13 @@ def layout(w, cfg, region):
             raise ValueError(('整城体素图尺寸不符', region))
         z, x = np.indices(w.ground.shape)
         w.blocks[w.ground,z,x] = lookup[grid['surface']]
-        inside = enclosed_columns(w.w, w.d, wall_points(cfg, data, region))
+        points = wall_points(cfg, data, region)
+        inside = enclosed_columns(w.w, w.d, points)
         prune_tree_scenery(scenery, palette, w.ground, inside)
         y, z, x = np.nonzero(scenery)
         w.blocks[y,z,x] = lookup[scenery[y,z,x]]
+        masonry.cladding(w, cfg, points, blocks['wallBase'])
+        masonry.corbels(w, data, cfg['masonry'])
         for x,z in grid['grass'].tolist():
             if not inside[z,x]:
                 continue
@@ -251,7 +255,7 @@ def door_paths(w, data, reserved):
             w.walkways[x,z] = y
 
 
-def build(w, data, out):
+def build(w, data, out, cfg, models):
     city = w.city
     region = city['region_id']
     w.walkways = {}
@@ -275,8 +279,12 @@ def build(w, data, out):
     door_paths(w,data,reserved)
     city['coverage'].update(buildings=len(city['buildings']),houses=sum(b['role']=='house' for b in city['buildings']))
     targets = stalls(w,data['market'],reserved)
-    with np.load(inputs(region)[1], allow_pickle=False) as field:
-        install(w, field, targets, out)
+    with np.load(inputs(region)[1], allow_pickle=False) as source:
+        field = {key:source[key] for key in ('details','pixels','flags','materials','actors','actors_parts')}
+        if 'slants' in source:
+            field['slants'] = source['slants']
+    masonry.gate_bricks(field, data, cfg, models)
+    install(w, field, targets, out)
 
 
 def stairways(w, reserved):

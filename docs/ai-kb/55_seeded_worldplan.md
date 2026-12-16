@@ -169,6 +169,12 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 0.203.9 起，北原夜市也交给细部施工器。12 月 12 日的整城预览是 three.js 页面，源码存在 [beiyuan-warmstreet.zip](../design/provincial-renovation/2026-12-12/beiyuan-warmstreet.zip)。[北原预览转换脚本](../../tools/province_capitals/renovation/beiyuan_preview.py)解开源码，用 node 运行 [beiyuan_preview.cjs](../../tools/province_capitals/renovation/beiyuan_preview.cjs)，在沙盒里重跑 `buildCity()`，取出 `marketFine` 里的摊位、灯串、暖炉和桌凳，以及 `person()` 画出的行人。贴图直接取预览 `marketAtlas` 的像素再乘构件颜色，结果存为 [beiyuan_market.npz](../../blueprints/province_capitals/renovation/beiyuan_market.npz)。北原地表与预览逐格相同，所以细木作水平不缩放，只抬 `lift` 格。预览构件常越过格线零点几厘，取整后会在邻格留下 1/64 薄片，转换时收回格内，否则柜前整排格子都会算作占用。施工时 [beiyuan.py](../../tools/province_capitals/renovation/beiyuan.py) 从预览柜面中心认出八个交易柜和买家站位，原来整格搭的摊位、链条灯串、篝火和食桌都去掉了，城墙与街巷照明照旧。本机没有北原捐赠数据，需要用 Colab 或旧的 `/tmp/yx-town-spawns-*/donors` 整城重建。
 
+### 城门、墙身与角楼（0.204.0）
+
+[城防施工器](../../tools/province_capitals/renovation/defences.py)统一处理七城的绞盘、门槽、门街及官道端点。东荒南关保留木廊，北关双亭和北原雪楼见[北关施工器](../../tools/province_capitals/renovation/northern_gate.py)，灵岳双楼见[石阶南关](../../tools/province_capitals/renovation/lingyue_gate.py)。三城四关的[横匾和挑灯](../../tools/province_capitals/renovation/gate_fittings.py)按朝向写入街坊网格，切片时检查匾面和两边灯芯。
+
+北原及另外四城的墙身、基脚、压顶和台沿用料由[各城配置](../../blueprints/province_capitals/renovation/cities.json)指定。[砌体处理](../../tools/province_capitals/renovation/masonry.py)在搬入设施前按墙线选墙列，水门保留原有船道。细木作里的门台石面和七府营造的实体城砖共用[城砖纹理](../../tools/lord_manors/town_materials.py)。中州的三座门楼与敌楼由[中州建筑模板](../../tools/province_capitals/central/game_models.py)生成，[城墙施工器](../../tools/province_capitals/central/game_world.py)把墙端接到门台侧面。
+
 ## 0.200.0 八座地标与多方块识别
 
 [八件雕塑的建模源](../../tools/landmark_sculptures/__main__.py)各自维护体素场，共用材料表和跨格刻纹。美术改稿后用 `python3 -m tools.landmark_sculptures` 导出，附加 `--check` 可核对逐格数据、纹样和索引。导出需要 NumPy 和 SciPy，会检查从基座上方截取的主体是否连通。日常构建由[地标施工器](../../tools/province_capitals/renovation/landmarks.py)读取[一体化蓝图](../../blueprints/province_capitals/renovation/landmarks.zip)。每条 `.cells` 记录依次是有符号的局部格坐标、构件角色及按 X、Y、Z 排列的 4×4×4 个材质编号，0 为空气。原点由 `index.json` 标注。`.engraving` 收录古剑与玄璧的跨格纹样。中州只替换原悬桥上浑仪的占格；另七城完成街坊布置后复核每一格。

@@ -4,7 +4,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from .volume import Volume
-from . import beiyuan, donghuang_market, lingyue_gate, lingyue_market, streetscape
+from . import beiyuan, donghuang_market, gate_fittings, lingyue_market, streetscape
+from lord_manors import town_materials
 from .terrain import base,load_inputs,market_field,DESIGN,SOURCE,ROOT
 from .lots import populate
 from .streets import connect
@@ -16,12 +17,12 @@ from province_capitals.game.compile import life_inputs,write
 
 def identity(region, cfg):
     files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
-    if region == 'lingyue':
-        files.append(lingyue_gate.FONT)
+    if cfg.get('masonry'):
+        files.extend((ROOT/town_materials.SOURCE, ROOT/'tools/lord_manors/town_materials.py'))
     if cfg.get('streetscape'):
         files.extend(streetscape.inputs(region))
     if cfg.get('street_details'):
-        files.append(market_field(region))
+        files.extend((market_field(region),gate_fittings.FONT))
     return {str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files}
 
 def export(out,region,destination=None):
@@ -43,9 +44,9 @@ def export(out,region,destination=None):
     moves,plots=populate(w,cfg,data,region)
     if not cfg.get('streetscape'):
         connect(w,cfg,moves,plots,region)
-    draw(w,cfg,data,region,plots)
+    models=draw(w,cfg,data,region,plots)
     if cfg.get('streetscape'):
-        streetscape.build(w,data,dst)
+        streetscape.build(w,data,dst,cfg,models)
     if region=='donghuang':donghuang_market.dress(w,cfg,dst)
     if region=='lingyue':lingyue_market.dress(w,cfg,dst)
     if region=='beiyuan':beiyuan.dress(w,cfg,data,dst)

@@ -10,7 +10,7 @@ import numpy as np
 
 from .donghuang_market import counters, open_counters
 from .street_details import install
-from . import lingyue_gate
+from . import gate_fittings
 from .terrain import PAVE, market_field
 
 FIELD = market_field('lingyue')
@@ -73,6 +73,6 @@ def dress(w, cfg, out):
     city['street_signs'] = [dict(name=title, position=[round(v) for v in position])
                             for title, position in zip(field['signs'].tolist(), field['sign_positions'].tolist())]
     paved = pave(w, field['aprons'], field['lanes'])
-    lingyue_gate.fittings(w, field, w.gate_title)
+    gate_fittings.hang(w, field)
     install(w, field, targets, out)
     city['coverage']['streetscape'].update(paved=paved)

@@ -29,6 +29,52 @@ def block(name, **properties):
     return state
 
 
+def slab(name, half='bottom'):
+    return block(name + '_slab', type=half, waterlogged='false')
+
+
+def stairs(name, facing, half='bottom'):
+    return block(name + '_stairs', facing=facing, half=half, shape='straight', waterlogged='false')
+
+
+def hip_gable(put, center, radius, depth, beam, *, snow=False):
+    """望楼和矮廊用同一副歇山顶。两山只起一级斜坡，正背两坡逐级收到石砖脊。"""
+    surface = 'polished_diorite' if snow else 'deepslate_tile'
+    ridge = 'deepslate_tile' if snow else 'stone_brick'
+    timber = 'stripped_spruce_log' if snow else 'stripped_dark_oak_log'
+    for dx, z in product(range(-radius, radius+1), range(-depth, depth+1)):
+        x = center+dx
+        end, edge = radius-abs(dx), depth-abs(z)
+        if min(end, edge) == 0:
+            put(x, beam, z, slab('deepslate_tile', 'top' if end+edge <= 1 else 'bottom'))
+            continue
+
+        if edge == 1 or end == 1:
+            put(x, beam, z, block('deepslate_tiles'))
+            if end == edge:
+                put(x, beam+1, z, slab('deepslate_tile'))
+            elif edge == 1:
+                put(x, beam+1, z, stairs('deepslate_tile', 'north' if z > 0 else 'south'))
+            else:
+                put(x, beam+1, z, stairs('deepslate_tile', 'west' if dx > 0 else 'east'))
+            continue
+
+        # 山面收在端柱上方；脊底补足一整格，避免两坡的楼梯高过脊瓦。
+        y = beam+edge
+        if end == 2 or edge == 2:
+            put(x, beam, z, block(timber, axis='x' if edge == 2 else 'z'))
+        if end == 2:
+            for level in range(beam+1, y-1):
+                put(x, level, z, block('deepslate_tiles'))
+        put(x, y-1, z, block('deepslate_tiles'))
+        if z == 0:
+            put(x, y, z, block('deepslate_tiles' if snow else 'stone_bricks') if end == 2 else slab(ridge))
+        elif end == edge == 2 and depth == 4:
+            put(x, y, z, slab(surface))
+        else:
+            put(x, y, z, stairs(surface, 'north' if z > 0 else 'south'))
+
+
 def stone_test(original):
     """保持每一格的轮廓，仅将门身石面、亮色石带换作同一种石砖。"""
     return {p: STONE if state in STONE_FACES else state for p, state in original.items()}

@@ -9,6 +9,7 @@ import math
 import numpy as np
 
 from .street_details import UNIT, exempt, install
+from . import gate_fittings
 from .terrain import market_field
 
 FIELD = market_field('donghuang')
@@ -235,6 +236,7 @@ def dress(w, cfg, out):
     if missing:
         raise ValueError(('预览里找不到这些铺子的柜面', missing))
     targets = open_counters(w, [(row, found[row['id']]) for row in shops])
+    gate_fittings.hang(w, field)
     install(w, field, targets, out)
     city['coverage']['streetscape'].update(paved=paved, banked=banked, abutment=abutment,
                                            arch_opened=opened, deck=len(decks), dropped_on_water=dropped)

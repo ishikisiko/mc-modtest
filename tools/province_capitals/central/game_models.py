@@ -15,6 +15,8 @@ from buildgen.ops import roof_handler
 from buildgen.style import Style
 
 AIR = 'minecraft:air'
+LANTERN = 'minecraft:lantern[hanging=true,waterlogged=false]'
+GRILLE = 'minecraft:dark_oak_fence[east=true,north=false,south=false,waterlogged=false,west=true]'
 
 
 @dataclass
@@ -311,15 +313,39 @@ class Factory:
                     if not (x0<=x<=x1 and z0<=z<=z1):m.put(x,y,z,state)
                 m.nodes.extend(band.nodes)
         roof_id = {'pagoda':'pagoda', 'drumtower':'bell_drum_tower'}.get(kind, 'chinese_half_hip')
-        self.roof(m,stories[-1],m.floors*stride-1,roof_id,style,overhang=1)
+        if kind == 'watchtower':
+            self.watch_bays(m, stories[0], stride)
+        self.roof(m,stories[-1],m.floors*stride-1,roof_id,style,overhang=2 if kind=='watchtower' else 1)
         self.landing(m,stories[0],door_width=2)
         for f in range(m.floors-1):self.stairs(m,stories[f],stories[f+1],f*stride,stride)
         if kind=='watchtower':
             x0,z0,x1,z1=stories[0]
+            m.box(-2,-8,z1+1,0,-1,z1+1,self.materials['foundation'])
             self.door(m,-1,0,z0,'north',width=2)
             for x,face in ((x0,'west'),(x1,'east')):
                 self.door(m,x,0,0,face)
         return m
+
+    def watch_bays(self, m, bounds, stride):
+        """敌楼落在原巡道上。四面开窗，门位仍由巡道和楼梯入口确定。"""
+        x0, z0, x1, z1 = bounds
+        for along_x in (True, False):
+            lo, hi = (x0, x1) if along_x else (z0, z1)
+            for face in ((z0, z1) if along_x else (x0, x1)):
+                for i in range(lo, hi+1):
+                    x, z = (i, face) if along_x else (face, i)
+                    m.box(x, -8, z, x, -2, z, self.materials['foundation'])
+                    m.box(x, -1, z, x, 0, z, 'minecraft:polished_andesite')
+                    if i in (lo, hi, -2, 1):
+                        m.box(x, 1, z, x, stride-1, z, self.materials['frame'])
+                    else:
+                        m.put(x, 1, z, 'minecraft:dark_oak_planks')
+                        m.box(x, 2, z, x, stride-2, z, AIR if i < -2 or i > 1 else 'minecraft:red_terracotta')
+                        m.put(x, stride-1, z, 'minecraft:dark_oak_log[axis=x]' if along_x else 'minecraft:dark_oak_log[axis=z]')
+        for z in (z0-1, z1+1):
+            for x in (x0+1, x1-1):
+                m.put(x, stride-1, z, 'minecraft:dark_oak_log[axis=z]')
+                m.put(x, stride-2, z, LANTERN)
 
     def pavilion(self, d, role=''):
         m=Model()
@@ -344,28 +370,121 @@ class Factory:
         return m
 
     def gate(self, d, role='', water=False):
-        m=Model();w,depth=round(d['w']*.2),max(10,round(d['d']*.2))
-        bounds=(-(w//2),-(depth//2),-(w//2)+w-1,-(depth//2)+depth-1)
-        x0,z0,x1,z1=bounds
-        for f in range(2):self.rect_story(m,bounds,f*6,6,'minecraft:stone_bricks' if f==0 else 'minecraft:red_terracotta')
-        m.floors=2
-        opening=8 if water else 3
-        for x in range(-opening,opening+1):
-            m.box(x,1,z0,x,5,z1,AIR)
-            if water:
-                # Omit the navigable water opening entirely: do not air-carve its
-                # real river or insert a floor across the channel.
-                for z in range(z0,z1+1):
-                    for y in range(6):m.cells.pop((x,y,z),None)
-                    m.floor_footprint.discard((x,z))
-        self.roof(m,bounds,11,'hip_roof',self.style('yellow' if d['kind']=='palgate' else 'grey',monumental=True),overhang=2)
-        self.stairs(m,bounds,bounds,0,6)
-        m.entry=(0,1,z1+1)
+        m = Model(floors=2)
+        w, depth = round(d['w']*.2), round(d['d']*.2)
+        x0, z0 = -(w//2), -(depth//2)
+        base = (x0, z0, x0+w-1, z0+depth-1)
+        deck = 9
+        radius = 12 if water else 15
+        upper = (-radius, -6, radius, 5)
+        self.gate_platform(m, base, deck, water)
+        self.gate_gallery(m, upper, deck, d['kind'] == 'palgate')
+        self.stairs(m, base, upper, 0, deck)
+        m.entry = (0, 1, z0+depth)
         if not water:
-            for x in range(-3,4):
-                m.put(x,0,z1+1,self.materials['foundation']);m.floor_footprint.add((x,z1+1))
-                m.box(x,1,z1+1,x,4,z1+1,AIR)
+            for x in range(-3, 4):
+                m.put(x, 0, m.entry[2], self.materials['foundation'])
+                m.floor_footprint.add((x, m.entry[2]))
+                m.box(x, 1, m.entry[2], x, 4, m.entry[2], AIR)
         return m
+
+    def gate_platform(self, m, bounds, deck, water):
+        """原门口保持陆路七格、水路十七格宽，券顶从五格净空以上向中间抬升。"""
+        x0, z0, x1, z1 = bounds
+        opening = 8 if water else 3
+        brick = self.materials['foundation']
+        cap = 'minecraft:polished_andesite'
+        self.rect_story(m, bounds, 0, deck, brick, open_sides=True)
+        m.box(x0, 0, z0, x1, 0, z1, brick)
+        m.box(x0, deck, z0, x1, deck, z1, cap)
+        for x in (x0, x1, -opening-1, opening+1):
+            m.box(x, 1, z0, x, deck-1, z1, brick)
+            m.box(x, 1, z0, x, 2, z1, 'minecraft:deepslate_bricks')
+            if abs(x) == opening+1:
+                m.box(x, 1, -2, x, 3, -1, AIR)
+        for x in range(x0, x1+1):
+            edge = abs(x)
+            if edge <= opening:
+                spring = 6 + min(3, (opening-edge)//(2 if water else 1))
+                if water:
+                    # 给原河床和水面留出未写入的体积，空气也不能覆盖水道。
+                    for z in range(z0, z1+1):
+                        m.floor_footprint.discard((x, z))
+                        for y in range(6):
+                            del m.cells[x, y, z]
+                m.box(x, spring, z0, x, deck-1, z1, brick)
+            for z, side in ((z0, -1), (z1, 1)):
+                outer = z+side
+                if edge > opening:
+                    m.box(x, 1, z, x, 2, z, 'minecraft:deepslate_bricks')
+                    m.box(x, 3, z, x, deck-1, z, brick)
+                    if edge in (opening+3, opening+9, opening+15):
+                        m.box(x, 4, z, x, 5, z, GRILLE)
+                        m.put(x, 6, outer, 'minecraft:stone_brick_slab[type=bottom,waterlogged=false]')
+                    if edge == opening+1:
+                        m.box(x, 0, outer, x, deck-1, outer, cap)
+                else:
+                    m.put(x, spring, z, cap)
+                    m.box(x, spring, outer, x, deck-1, outer, cap)
+                if edge > opening+1:
+                    m.put(x, deck-1, outer, 'minecraft:stone_brick_slab[type=top,waterlogged=false]')
+                m.put(x, deck, outer, cap)
+                if edge == opening+4:
+                    m.put(x, deck-1, outer, 'minecraft:dark_oak_log[axis=z]')
+                    m.put(x, deck-2, outer, LANTERN)
+                if not water or edge > 12:
+                    m.put(x, deck+1, z, brick if x % 4 < 2 else 'minecraft:stone_brick_slab[type=bottom,waterlogged=false]')
+
+    def gate_gallery(self, m, bounds, deck, palace):
+        """城楼从台边退进，前后五开间，山面留通向城台的门。"""
+        x0, z0, x1, z1 = bounds
+        beam = deck+6
+        wall = 'minecraft:red_terracotta'
+        self.rect_story(m, bounds, deck, 7, wall)
+        posts = [round(x0+(x1-x0)*i/5) for i in range(6)]
+        for z, side in ((z0, -1), (z1, 1)):
+            m.box(x0, deck+1, z, x1, beam-1, z, wall)
+            for left, right in zip(posts, posts[1:]):
+                m.box(left+1, deck+2, z, right-1, deck+4, z, GRILLE)
+                m.box(left+1, deck+1, z+side, right-1, deck+1, z+side, 'minecraft:dark_oak_slab[type=top,waterlogged=false]')
+            for x in posts:
+                m.put(x, deck, z+side, 'minecraft:polished_andesite')
+                m.box(x, deck+1, z+side, x, beam-1, z+side, self.materials['frame'])
+                m.put(x, beam, z+side, 'minecraft:dark_oak_log[axis=z]')
+                m.put(x, beam, z+2*side, 'minecraft:dark_oak_log[axis=z]')
+            m.box(x0, beam, z, x1, beam, z, 'minecraft:dark_oak_log[axis=x]')
+            for x in (posts[1], posts[-2]):
+                m.put(x, beam-1, z+2*side, LANTERN)
+        for x in (x0, x1):
+            m.box(x, deck+1, -1, x, deck+3, 0, AIR)
+        color = 'yellow' if palace else 'grey'
+        style = self.style(color, monumental=True)
+        if palace:
+            # 宫门下檐只保留挑出柱列的三圈瓦，内圈起木座托住上檐。
+            band = Model()
+            self.roof(band, bounds, beam, 'hip_roof', style, overhang=3)
+            for (x, y, z), state in band.cells.items():
+                if y <= beam+3:
+                    m.put(x, y, z, state)
+            m.nodes.extend(band.nodes)
+            for y in range(beam+1, beam+6):
+                for z in (z0, z1):
+                    for x in range(x0, x1+1):
+                        m.put(x, y, z, self.materials['frame'] if x in posts else wall)
+                for x in (x0, x1):
+                    m.box(x, y, z0+1, x, y, z1-1, wall)
+            beam += 5
+        m.box(x0-1, beam+1, z0-1, x1+1, beam+1, z1+1, 'minecraft:dark_oak_planks')
+        self.roof(m, bounds, beam, 'hip_roof', style, overhang=2)
+        # 两排坡瓦相交处收脊，脊端比正脊抬高半格。
+        ridge = self.materials['roof'][color]
+        top = m.top
+        left, right = x0-z0, x1+z0
+        finial = 'minecraft:smooth_sandstone' if palace else 'minecraft:deepslate_tiles'
+        for x in range(left, right+1):
+            for z in (-1, 0):
+                state = finial if x in (left, right) else f'{ridge}_slab[type=bottom,waterlogged=false]'
+                m.put(x, top+1, z, state)
 
     def bridge(self, d, role='', covered=False):
         m=Model();span=round(d['span']*.2);width=max(5,round(d['width']*.2))

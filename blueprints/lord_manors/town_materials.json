@@ -284,6 +284,56 @@
       }
     },
     {
+      "id": "manor_town_frost_bricks",
+      "name": "北原霜灰城砖",
+      "color": "8b959f",
+      "role": "town_wall",
+      "sound": "stone",
+      "directional": false,
+      "pattern": {"kind":"coursed","finish":"frost","accent":"c2cdd6"},
+      "recipe": {"type":"minecraft:stonecutting","ingredient":{"item":"minecraft:andesite"}}
+    },
+    {
+      "id": "manor_town_harbour_bricks",
+      "name": "东海潮青城砖",
+      "color": "788789",
+      "role": "town_wall",
+      "sound": "stone",
+      "directional": false,
+      "pattern": {"kind":"coursed","finish":"salt","accent":"a2b3ae"},
+      "recipe": {"type":"minecraft:stonecutting","ingredient":{"item":"minecraft:prismarine"}}
+    },
+    {
+      "id": "manor_town_sandstone_bricks",
+      "name": "西漠赤砂城砖",
+      "color": "b17c50",
+      "role": "town_wall",
+      "sound": "stone",
+      "directional": false,
+      "pattern": {"kind":"coursed","finish":"strata","accent":"d3975e"},
+      "recipe": {"type":"minecraft:stonecutting","ingredient":{"item":"minecraft:red_sandstone"}}
+    },
+    {
+      "id": "manor_town_moss_bricks",
+      "name": "南疆苔青城砖",
+      "color": "667668",
+      "role": "town_wall",
+      "sound": "stone",
+      "directional": false,
+      "pattern": {"kind":"coursed","finish":"moss","accent":"788d52"},
+      "recipe": {"type":"minecraft:stonecutting","ingredient":{"item":"minecraft:tuff"}}
+    },
+    {
+      "id": "manor_town_rift_bricks",
+      "name": "魔域紫岩城砖",
+      "color": "584e64",
+      "role": "town_wall",
+      "sound": "stone",
+      "directional": false,
+      "pattern": {"kind":"coursed","finish":"veins","accent":"907a9d"},
+      "recipe": {"type":"minecraft:stonecutting","ingredient":{"item":"minecraft:blackstone"}}
+    },
+    {
       "id": "manor_town_forged_iron",
       "name": "乌铁包板",
       "color": "494b49",

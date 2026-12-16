@@ -6,6 +6,8 @@ import json
 
 import numpy as np
 
+from . import gate_fittings, masonry, northern_gate
+from .gate_gallery import block
 from .donghuang_market import counters, open_counters
 from .street_details import install
 from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WARM, market_field, route_rows, wall_points
@@ -67,22 +69,42 @@ def layout(w, cfg):
         z, x = np.indices(w.ground.shape)
         w.blocks[w.ground, z, x] = palette[np.pad(field['surface'], pad, mode='edge')]
         scenery = field['scenery']
-        inside = enclosed_columns(w.w, w.d, wall_points(cfg, plan, 'beiyuan'))
+        points = wall_points(cfg, plan, 'beiyuan')
+        inside = enclosed_columns(w.w, w.d, points)
         prune_tree_scenery(scenery, field['palette'].tolist(), ground, inside)
         y, z, x = np.nonzero(scenery)
         w.blocks[y+lift, z, x] = palette[scenery[y, z, x]]
+        masonry.cladding(w, cfg, points, MATERIALS['青灰砌石'])
+        snow_towers(w, cfg, plan)
     w.routes = [(name, width, [[x, int(w.ground[z, x])-lift, z] for x, z in path])
                 for name, width, path in plan['routes']]
     route_rows(w, cfg['scale'], lift)
     return plan
 
 
-def public_lights(w, plan, lift):
+def snow_towers(w, cfg, plan):
+    style = cfg['masonry']
+    replace = [w.ids[MATERIALS[k]] for k in ('梁柱', '青黑瓦', '檐上雪瓦', '瓦脊', '积雪', '灯芯')]
+    for i in cfg['tower_vertices']:
+        x, z = plan['wall'][i]
+        deck = masonry.tower_deck(w, x, z, 5, style)
+        # 两侧登岭的巡道有时高出台面，只撤换台上的旧木楼和雪瓦。
+        old = w.blocks[deck+1:deck+13, z-6:z+7, x-6:x+7]
+        old[np.isin(old, replace)] = 0
+
+        def put(dx, y, dz, state):
+            w.set(x+dx, y, z+dz, state)
+
+        northern_gate.lookout(put, 0, deck, snow=True)
+
+
+def public_lights(w, plan, cfg):
     # 巡墙灯坐在垛口，墙脚灯和街灯分别用矮座、木灯杆。宅院沿用已有屋檐。
     roads = {(x, z) for r in w.route_rows for x, _, z in r['points']}
     roads.update((p['position'][0], p['position'][2]) for p in w.city['market'])
+    towers = [plan['wall'][i] for i in cfg['tower_vertices']]
     for x, h, z, kind in plan['lights']:
-        y = h + lift
+        y = h + cfg['lift']
         if kind in ('sconce', 'wall-gate', 'eave', 'door', 'court-lamp'):
             if w.blocks[y, z, x]:
                 continue
@@ -94,7 +116,7 @@ def public_lights(w, plan, lift):
                 w.set(x, y+1, z, 'minecraft:chain[axis=y]')
                 w.set(x, y, z, LAMP)
                 continue
-        if kind == 'wall-tower':
+        if kind == 'wall-tower' or any(abs(x-u) <= 5 and abs(z-v) <= 5 for u, v in towers):
             continue  # 角楼的檐灯已经随楼体放置。
         if (x, z) in roads:
             continue
@@ -104,6 +126,10 @@ def public_lights(w, plan, lift):
                 floor += 1
         height = 3 if kind == 'street' else 2
         if not w.blocks[floor+1:floor+height+1, z, x].any():
+            if kind in ('wall-top', 'wall-inside', 'wall-outside'):
+                w.set(x, floor+1, z, block('polished_andesite'))
+                w.set(x, floor+2, z, block('lantern', hanging='false', waterlogged='false'))
+                continue
             w.set(x, floor+1, z, FRAME if height == 3 else STONE)
             if height == 3:
                 w.set(x, floor+2, z, 'minecraft:spruce_fence')
@@ -126,5 +152,6 @@ def dress(w, cfg, plan, out):
     city['market'] = shops
     city['street_signs'] = [dict(name=title, position=[round(v) for v in position])
                             for title, position in zip(field['signs'].tolist(), field['sign_positions'].tolist())]
-    public_lights(w, plan, cfg['lift'])
+    public_lights(w, plan, cfg)
+    gate_fittings.hang(w, field)
     install(w, field, targets, out)
