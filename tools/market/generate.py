@@ -83,7 +83,7 @@ def main():
     names={"itemGroup.yuanxian.market":"折街街市"}
     cities = read(ROOT.parents[2] / "blueprints/province_capitals/renovation/cities.json")
     for region, city in cities.items():
-        # 新四城的街坊施工器与东荒折街的细木作都各占一种街坊方块。
+        # 新四城的街坊施工器与东荒折街、灵岳下市的细木作都各占一种街坊方块。
         title = city.get("streetscape") or city.get("street_details")
         if title:
             names[f"block.yuanxian.capital_street_{region}"] = title

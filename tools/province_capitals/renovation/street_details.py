@@ -2,11 +2,15 @@
 
 城市原点按 16 格对齐。相同页号和列号在服务端索引碰撞与柜台，在客户端索引
 静态网格；无需随区块发送模型或创建方块实体。颜色图每格留四像素边，防止串色。
+
+斜放构件（field 里的 slants）只画六个真实斜面，按格裁成凸多边形；它们在 details
+里的 1/16 条带带 SLANT 标记，只算碰撞和光照，不出面。
 """
 from collections import defaultdict
 from functools import lru_cache
 import gzip
 import json
+import math
 import struct
 
 import numpy as np
@@ -18,6 +22,9 @@ from .terrain import SOURCE
 UNIT = 64
 TILE = 40
 COLUMNS = 256
+# 多边形顶点以 1/192 格存成单字节，1/64 网格上的点都能精确落下。
+VERTEX = 192
+SLANT = 0x8000
 
 
 def exempt(w):
@@ -70,15 +77,119 @@ def quarters(x,y,z,X,Y,Z):
     return sum(1 << (u*16+v*4+t) for u in range(x,X) for v in range(y,Y) for t in range(z,Z))
 
 
+def newell(poly):
+    """多边形按右手定则的面积向量，模长为面积的两倍。"""
+    n = [0.0,0.0,0.0]
+    for (x,y,z),(X,Y,Z) in zip(poly,poly[1:]+poly[:1]):
+        n[0] += (y-Y)*(z+Z)
+        n[1] += (z-Z)*(x+X)
+        n[2] += (x-X)*(y+Y)
+    return n
+
+
+def slant_faces(cx,cz,y,width,height,depth,angle):
+    """斜放长方体的六个面，顶点逆时针朝外，与 StreetModel 的直角面同一约定。"""
+    c,s = math.cos(math.radians(angle)),math.sin(math.radians(angle))
+    ring = [(cx+u*c+v*s,cz-u*s+v*c) for u,v in
+            ((-width/2,-depth/2),(width/2,-depth/2),(width/2,depth/2),(-width/2,depth/2))]
+    top,bottom = y+height,y
+    faces = [[(px,top,pz) for px,pz in ring],[(px,bottom,pz) for px,pz in ring]]
+    for (x1,z1),(x2,z2) in zip(ring,ring[1:]+ring[:1]):
+        faces.append([(x1,bottom,z1),(x2,bottom,z2),(x2,top,z2),(x1,top,z1)])
+    centre = (cx,y+height/2,cz)
+    out = []
+    for poly in faces:
+        n = newell(poly)
+        mid = [sum(p[i] for p in poly)/len(poly)-centre[i] for i in range(3)]
+        out.append(poly if sum(a*b for a,b in zip(n,mid)) >= 0 else poly[::-1])
+    return out
+
+
+def clip(poly,axis,bound,upper):
+    """Sutherland–Hodgman：保留 axis 坐标不超过（upper）或不低于 bound 的部分，顶点次序不变。"""
+    out = []
+    for q,p in zip(poly[-1:]+poly[:-1],poly):
+        p_in = p[axis] <= bound if upper else p[axis] >= bound
+        q_in = q[axis] <= bound if upper else q[axis] >= bound
+        if p_in != q_in:
+            t = (bound-q[axis])/(p[axis]-q[axis])
+            out.append(tuple(q[i]+(p[i]-q[i])*t for i in range(3)))
+        if p_in:
+            out.append(p)
+    return out
+
+
+def slant_pieces(row):
+    """把一块斜放构件的六个面按格裁开，给出 (格, 1/192 格整数顶点)；贴着整数高度的顶底面归构件所在的格。"""
+    for poly in slant_faces(*row):
+        lo = [min(p[i] for p in poly) for i in range(3)]
+        hi = [max(p[i] for p in poly) for i in range(3)]
+        spans = [range(math.floor(lo[i]),max(math.floor(lo[i]),math.ceil(hi[i])-1)+1) for i in range(3)]
+        if hi[1]-lo[1] < 1e-9:
+            up = newell(poly)[1] > 0
+            spans[1] = [math.ceil(lo[1])-1 if up else math.floor(lo[1])]
+        for a in spans[0]:
+            column = clip(clip(poly,0,a,False),0,a+1,True)
+            for c in spans[2] if column else ():
+                strip = clip(clip(column,2,c,False),2,c+1,True)
+                for b in spans[1] if strip else ():
+                    piece = clip(clip(strip,1,b,False),1,b+1,True)
+                    ring = []
+                    for p in piece:
+                        q = tuple(min(VERTEX,max(0,round((p[i]-o)*VERTEX))) for i,o in enumerate((a,b,c)))
+                        if not ring or ring[-1] != q:
+                            ring.append(q)
+                    while len(ring) > 1 and ring[0] == ring[-1]:
+                        ring.pop()
+                    if len(ring) >= 3 and any(newell(ring)):
+                        yield (a,b,c),ring
+
+
 def split_boxes(w,field):
-    """只保留原构件的外表面，跨格匾额按原字形切 UV。"""
+    """只保留原构件露在外面的表面，跨格匾额按原字形切 UV。"""
     blocked = exempt(w)
     cells = defaultdict(bytearray)
     shapes = defaultdict(int)
     light = defaultdict(int)
     flags = field['flags'].tolist()
-    for x,y,z,width,height,depth,mat in field['details'].tolist():
+
+    def glow(key,emission):
+        if emission >= 88:
+            light[key] = max(light[key],15 if emission>=240 else 11 if emission>=185 else 6)
+    rows = field['details'].tolist()
+    # 画出来的直角构件按格登记，用来剔掉被另一块整面压住的面。
+    solid = defaultdict(list)
+    for i,(x,y,z,width,height,depth,raw) in enumerate(rows):
+        if raw & SLANT:
+            continue
+        for a in range(x//UNIT,(x+width-1)//UNIT+1):
+            for b in range(y//UNIT,(y+height-1)//UNIT+1):
+                for c in range(z//UNIT,(z+depth-1)//UNIT+1):
+                    solid[a,b,c].append(i)
+
+    def covered(i,cell,axis,upper,low,high):
+        """格内这片面紧贴着另一块构件且被它整片盖住；盖它的那块所在格被让空时不算。"""
+        plane = (high if upper else low)[axis]
+        beyond = list(cell)
+        if plane == (cell[axis]+upper)*UNIT:
+            beyond[axis] += 1 if upper else -1
+            b,c,a = beyond[1],beyond[2],beyond[0]
+            if not (0 <= a < blocked.shape[2] and 0 <= b < blocked.shape[0] and 0 <= c < blocked.shape[1]) or blocked[b,c,a]:
+                return False
+        for j in solid[tuple(beyond)]:
+            if j == i:
+                continue
+            x,y,z,width,height,depth,_ = rows[j]
+            other = ((x,x+width),(y,y+height),(z,z+depth))
+            lo,hi = other[axis]
+            if not (lo <= plane < hi if upper else lo < plane <= hi):
+                continue
+            if all(other[o][0] <= low[o] and high[o] <= other[o][1] for o in range(3) if o != axis):
+                return True
+        return False
+    for i,(x,y,z,width,height,depth,raw) in enumerate(rows):
         X,Y,Z = x+width,y+height,z+depth
+        mat = raw & ~SLANT
         emission,glyph = flags[mat]
         for a in range(x//UNIT,(X-1)//UNIT+1):
             for b in range(y//UNIT,(Y-1)//UNIT+1):
@@ -93,9 +204,14 @@ def split_boxes(w,field):
                     key = (a,b,c)
                     # 格心极细的金线、绳结仍能显示。碰撞按四分之一格合并，保留镂空。
                     shapes[key] |= quarters(u//16,v//16,t//16,(U+15)//16,(V+15)//16,(T+15)//16)
-                    if emission >= 88:
-                        light[key] = max(light[key],15 if emission>=240 else 11 if emission>=185 else 6)
+                    glow(key,emission)
                     part = cells[key]
+                    if raw & SLANT:
+                        continue
+                    low,high = (a*UNIT+u,b*UNIT+v,c*UNIT+t),(a*UNIT+U,b*UNIT+V,c*UNIT+T)
+                    for bit in range(6):
+                        if faces >> bit & 1 and covered(i,key,bit//2,bit%2,low,high):
+                            faces &= ~(1 << bit)
                     if not faces:
                         continue
                     # 高六位为面，低九位为材质，第十位标记自定义字面 UV。
@@ -104,6 +220,17 @@ def split_boxes(w,field):
                         l,r,s,n = (u,U,a*UNIT-x,width) if width>depth else (t,T,c*UNIT-z,depth)
                         part.extend(bytes(round(255*numer/denom) for numer,denom in (
                             (l+s,n),(r+s,n),(v+b*UNIT-y,height),(V+b*UNIT-y,height))))
+    slants = field['slants'].tolist() if 'slants' in field else []
+    for *row,mat in slants:
+        mat = int(mat)
+        for key,ring in slant_pieces(row):
+            a,b,c = key
+            if blocked[b,c,a]:
+                continue
+            glow(key,flags[mat][0])
+            # 面位为零的记录是多边形：首字节为顶点数，其后每点三字节。
+            cells[key].extend(struct.pack('>6BH',len(ring),0,0,0,0,0,mat))
+            cells[key].extend(bytes(v for p in ring for v in p))
     return cells,shapes,light
 
 

@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.8
+
+- 灵岳南关下市改照 12 月 8 日体素预览落成细木作：25 处铺摊、药廊、灯串、31 块双面横匾和 62 个街坊人物都按预览摆放，城中的整格街铺换掉。铺前石台和下市四段街按预览宽度铺成石板，原来露出草皮的街面补齐。16 个交易柜台随预览柜面重新定位，货单不变。
+- 斜放的棚架、灯绳和摊板改画成真实斜面，不再切成锯齿条带。街坊细木作打包时会去掉被相邻构件整片挡住的面，灵岳下市的面数约降到原来的六分之一，东荒折街也少了约两成。
+
 ## 0.203.7
 
 - 东荒折街的七家铺子改照 12 月 7 日体素预览落成细木作：两层铺面、柜台陈列、灯串、竖匾和横匾、24 个街坊人物都按预览尺寸摆放，不再用整格方块搭铺。街面换成预览里的暖色方石，巷道铺碎石，溪边铺子的台基压到水面时补砌灰石板驳岸。

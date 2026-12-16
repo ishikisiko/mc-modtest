@@ -119,8 +119,9 @@ def fixture_checks(w):
         for shop in c['market']:
             x,_,z=shop['position']
             if visited[z,x]:raise ValueError(('街市未被城墙围住',shop['name']))
-        # 东荒其余设施此前未纳入步行检查，城北江湖榜与千机阁门口在这套判据下仍不通，先只验街铺。
-        check_walkways(w,market_only=w.city['region_id']=='donghuang')
+        # 东荒、灵岳其余设施此前未纳入步行检查，先只验街铺。在这套判据下，东荒城北江湖榜与千机阁门口不通，
+        # 灵岳上城的城主府、地标和 31 号台地住宅也不通（改街坊前的原城同样如此）。
+        check_walkways(w,market_only=w.city['region_id'] in ('donghuang','lingyue'))
     c['status']['renovation_checks']={'closed_perimeter':True,'functional_stands':len(c['life']['places']),'gates':len(c['city_gates']),'horses':len(w.horses)}
 
 

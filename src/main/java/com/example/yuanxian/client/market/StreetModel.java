@@ -109,12 +109,86 @@ public final class StreetModel extends BakedModelWrapper<BakedModel> {
             int descriptor = (boxes[at+6] & 255) << 8 | (boxes[at+7] & 255);
             boolean letter = (descriptor & 512) != 0;
             int material = descriptor & 511;
+            if (descriptor >>> 10 == 0) {
+                // 斜放构件的一个面：首字节为顶点数，其后每点三字节，单位 1/192 格。
+                int count = boxes[at] & 255;
+                float[] points = new float[count * 3];
+                for (int i = 0; i < points.length; i++) points[i] = (boxes[at + 8 + i] & 255) / 192f;
+                polygon(points, material, result);
+                at += 8 + points.length;
+                continue;
+            }
             for (int side = 0; side < NORMALS.length; side++) {
                 if ((descriptor & (1024 << side)) != 0) result.add(quad(at, side, material, letter));
             }
             at += letter ? 12 : 8;
         }
         return List.copyOf(result);
+    }
+
+    /** 凸多边形按扇形拆成四边形，三角形补一个重合点；贴图沿最接近的轴向投影，与直角面同一套规则。 */
+    private void polygon(float[] points, int material, List<BakedQuad> result) {
+        int count = points.length / 3;
+        float[] normal = newell(points);
+        float length = (float) Math.sqrt(normal[0]*normal[0] + normal[1]*normal[1] + normal[2]*normal[2]);
+        if (count < 3 || length == 0) return;
+        int side = nearest(normal);
+        int packed = ((int) (normal[0] / length * 127) & 255) | ((int) (normal[1] / length * 127) & 255) << 8
+                | ((int) (normal[2] / length * 127) & 255) << 16;
+        for (int[] corners : fan(count)) {
+            int[] data = new int[32];
+            for (int j = 0; j < 4; j++) {
+                int index = corners[j];
+                float x = points[index*3], y = points[index*3+1], z = points[index*3+2];
+                float u = side < 2 ? z : x;
+                float v = side == 2 ? z : side == 3 ? 1 - z : y;
+                if (side == 1 || side == 4) u = 1 - u;
+                vertex(data, j, x, y, z, u, v, material, packed);
+            }
+            result.add(new BakedQuad(data, -1, NORMALS[side], atlas, true, false));
+        }
+    }
+
+    /** 以首点为扇心，每两条边合成一个四边形，剩一条边时末点重复成三角形。 */
+    static int[][] fan(int count) {
+        int[][] quads = new int[Math.max(0, (count - 1) / 2)][];
+        for (int i = 0; i < quads.length; i++) {
+            int first = 1 + 2 * i;
+            quads[i] = new int[] {0, first, first + 1, Math.min(first + 2, count - 1)};
+        }
+        return quads;
+    }
+
+    /** 右手定则的面积向量；顶点逆时针朝外时指向外侧。 */
+    static float[] newell(float[] points) {
+        float[] n = new float[3];
+        int count = points.length / 3;
+        for (int i = 0; i < count; i++) {
+            int a = i * 3, b = (i + 1) % count * 3;
+            n[0] += (points[a+1] - points[b+1]) * (points[a+2] + points[b+2]);
+            n[1] += (points[a+2] - points[b+2]) * (points[a] + points[b]);
+            n[2] += (points[a] - points[b]) * (points[a+1] + points[b+1]);
+        }
+        return n;
+    }
+
+    /** 法向分量绝对值最大的轴，返回 NORMALS 下标。 */
+    static int nearest(float[] n) {
+        float x = Math.abs(n[0]), y = Math.abs(n[1]), z = Math.abs(n[2]);
+        if (x >= y && x >= z) return n[0] < 0 ? 0 : 1;
+        if (y >= z) return n[1] < 0 ? 2 : 3;
+        return n[2] < 0 ? 4 : 5;
+    }
+
+    private void vertex(int[] data, int j, float x, float y, float z, float u, float v, int material, int packed) {
+        int k = j * 8;
+        data[k] = Float.floatToRawIntBits(x);
+        data[k+1] = Float.floatToRawIntBits(y);
+        data[k+2] = Float.floatToRawIntBits(z);
+        data[k+3] = -1;
+        data[k+4] = Float.floatToRawIntBits(atlas.getU(((material % 16)*40 + 4 + u*32) / 640f));
+        data[k+5] = Float.floatToRawIntBits(atlas.getV(((material / 16)*40 + 4 + (1-v)*32) / 640f));
+        data[k+7] = packed;
     }
 
     private BakedQuad quad(int at, int side, int material, boolean letter) {
@@ -134,14 +208,7 @@ public final class StreetModel extends BakedModelWrapper<BakedModel> {
                 v = (boxes[at+10+(corner >> 1 & 1)] & 255) / 255f;
             }
             if (side == 1 || side == 4) u = 1 - u;
-            int k = j * 8;
-            data[k] = Float.floatToRawIntBits(x);
-            data[k+1] = Float.floatToRawIntBits(y);
-            data[k+2] = Float.floatToRawIntBits(z);
-            data[k+3] = -1;
-            data[k+4] = Float.floatToRawIntBits(atlas.getU(((material % 16)*40 + 4 + u*32) / 640f));
-            data[k+5] = Float.floatToRawIntBits(atlas.getV(((material / 16)*40 + 4 + (1-v)*32) / 640f));
-            data[k+7] = packed;
+            vertex(data, j, x, y, z, u, v, material, packed);
         }
         return new BakedQuad(data, -1, normal, atlas, true, false);
     }

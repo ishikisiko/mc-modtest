@@ -19,6 +19,10 @@ WARM='yuanxian:manor_town_warm_setts'
 LAMP='yuanxian:market_paper_lamp'
 WATER='minecraft:water[level=0]'
 
+def market_field(region):
+    """按体素预览换算好的街坊细木作；cities.json 标了 street_details 的城才有。"""
+    return SOURCE.with_name(region+'_market.npz')
+
 def load_inputs(region):
     if region=='donghuang':
         with ZipFile(DESIGN/'donghuang-enclosure.zip') as z:
@@ -113,7 +117,10 @@ def base(world,cfg,data,region):
             k=(bottom<=y)&(y<=top);world.blocks[y,z[k],x[k]]=world.code('minecraft:andesite')
         world.blocks[top,z,x]=world.code('minecraft:grass_block')
         world.routes=[(k,6 if k=='主路' else 4,v) for k,v in data['plan']['routes'].items() if k!='逛下市']
-        scenery(world,cfg,data['plan'],wall_points(cfg,data,region))
+        skip=()
+        if cfg.get('street_details'):
+            with np.load(market_field(region)) as f:skip=set(f['skip'].tolist())
+        scenery(world,cfg,data['plan'],wall_points(cfg,data,region),skip)
     route_rows(world,scale,lift)
 
 def route_rows(world,scale,lift):
@@ -128,7 +135,8 @@ def route_rows(world,scale,lift):
         x,y,z=points[-1];row.append([round(x*scale),round(y)+lift,round(z*scale)])
         world.route_rows.append(dict(id=name,width=width,points=row))
 
-def scenery(world,cfg,plan,boundary):
+def scenery(world,cfg,plan,boundary,skip=()):
+    """skip 是 plan['boxes'] 中已改由街坊细木作落成的下标。"""
     s,lift=cfg['scale'],cfg['lift']
     # 从样件的像素色板选取有实际游戏模型的同材质方块。
     colors={'526064':'minecraft:deepslate_tiles','424952':'minecraft:polished_deepslate','6a4934':FRAME,
@@ -143,7 +151,7 @@ def scenery(world,cfg,plan,boundary):
     # 这些色号专属于整城稿 build.py 里的树干和树冠；浮岛根须、廊柱及盆栽另用材质。
     foliage={'365c49','456948','4c7053','466a53','507656','5a7c59',
              'be9ca2','ccafb3','aa8f9b','68905b','769065','8a9e6a'}
-    boxes=scenery_boxes(plan['boxes'],enclosed_columns(world.w,world.d,boundary),
+    boxes=scenery_boxes([b for i,b in enumerate(plan['boxes']) if i not in skip],enclosed_columns(world.w,world.d,boundary),
                         lambda b: b[6]=='645741',lambda b: b[6] in foliage,scale=s)
     for x,y,z,w,h,d,col,angle in boxes:
         state=palette[col]

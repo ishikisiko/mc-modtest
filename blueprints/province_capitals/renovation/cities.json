@@ -34,6 +34,7 @@
     "extra_sites":[["tianheng",325,209,47,0],["lingyue_01",212,344,25,0],["lingyue_02",217,281,27,0],["lingyue_03",237,105,65,0]],
     "native_sites":["manor","landmark","qianji","gate","inn","market","apothecary","smith","terrace","stone_terrace","pine_gallery","bamboo","house_057","guide"],
     "turns":[3,0,2,0,2,2,3,0,0,0,0,0,2,3],
-    "repeat_houses":["house_028","house_051","house_003","house_044","house_025","house_003","house_026"]
+    "repeat_houses":["house_028","house_051","house_003","house_044","house_025","house_003","house_026"],
+    "street_details":"南关下市"
   }
 }

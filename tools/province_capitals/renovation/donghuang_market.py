@@ -9,9 +9,9 @@ import math
 import numpy as np
 
 from .street_details import UNIT, exempt, install
-from .terrain import SOURCE
+from .terrain import market_field
 
-FIELD = SOURCE.with_name('donghuang_market.npz')
+FIELD = market_field('donghuang')
 # 预览街面贴图着色后与原有暖色方石砖最接近（均色 152,142,127 对 157,149,131）。
 PAVING = {1:'yuanxian:manor_town_warm_setts', 2:'minecraft:gravel', 3:'minecraft:coarse_dirt'}
 # 溪畔散放的草药、果蔬和筐篓不算落地构件。
@@ -145,25 +145,33 @@ def shore(w, field, feet, skip):
     return filled, int((~keep).sum())
 
 
-def counters(w, field, feet):
-    """每家铺子：离预览柜面中心最近的细木作格为柜台，相邻几格同属一铺；买家站在眼位一侧的空地上。"""
+def counters(w, field, floors, wanted=None):
+    """每家铺子：离预览柜面中心最近的细木作格为柜台，相邻几格同属一铺；买家站在眼位一侧的空地上。
+
+    floors 是全街同一脚底高度，或按铺名给出各铺脚底；wanted 只为这些铺子找柜台和买家，
+    其余铺子仍参与就近归属，免得相邻柜身被别家占去。
+    """
     cells = occupied(field)
     blocked = exempt(w)
-    usable = {p for p in cells if p[1] in (feet, feet+1) and not blocked[p[1], p[2], p[0]]}
     keys = field['shops'].tolist()
+    feet_of = floors if isinstance(floors, dict) else dict.fromkeys(keys, floors)
     centres = {k: t for k, t in zip(keys, field['targets'].tolist())}
     eyes = {k: e for k, e in zip(keys, field['eyes'].tolist())}
+    levels = {f+dy for f in feet_of.values() for dy in (0, 1)}
     owner = {}
-    for p in usable:
-        x, _, z = p
+    for p in cells:
+        x, y, z = p
+        if y not in levels or blocked[y, z, x]:
+            continue
         best = min(centres, key=lambda k: math.hypot(x+.5-centres[k][0], z+.5-centres[k][2]))
-        if math.hypot(x+.5-centres[best][0], z+.5-centres[best][2]) <= COUNTER_REACH:
+        if y in (feet_of[best], feet_of[best]+1) and math.hypot(x+.5-centres[best][0], z+.5-centres[best][2]) <= COUNTER_REACH:
             owner[p] = best
     result = {}
-    for key in keys:
+    for key in (keys if wanted is None else wanted):
         own = [p for p, k in owner.items() if k == key]
         if not own:
             continue
+        feet = feet_of[key]
         tx, ty, tz = centres[key]
         counter = min(own, key=lambda p: (p[0]+.5-tx)**2+(p[1]+.5-ty)**2+(p[2]+.5-tz)**2)
         ex, ez = eyes[key]
@@ -188,6 +196,27 @@ def counters(w, field, feet):
     return result
 
 
+def open_counters(w, shops):
+    """shops 依次为 (铺子行, counters() 的结果)，编号从 1 起，与 install 的柜台标签同序。
+
+    写入铺子行的柜台、买家站位和朝向，为每铺加一个摊主岗位，返回柜身格到编号的交易表。
+    """
+    block = 'yuanxian:capital_street_'+w.city['region_id']
+    targets = {}
+    for i, (row, (counter, own, buyer)) in enumerate(shops, 1):
+        for p in own:
+            targets[p] = i
+        xs = [p[0] for p in own]
+        zs = [p[2] for p in own]
+        dx, dz = buyer[0]-counter[0], buyer[2]-counter[2]
+        facing = ('east' if dx > 0 else 'west') if abs(dx) >= abs(dz) else ('south' if dz > 0 else 'north')
+        row.update(counter=list(counter), position=buyer, facing=facing,
+                   bounds=[min(xs), min(zs), max(xs)+1, max(zs)+1])
+        w.city['life']['places'].append(dict(id=f'street_{i:02}', kind='market', building_id=f'street_{i:02}',
+            pos=buyer, block_pos=list(counter), block=block, capacity=1))
+    return targets
+
+
 def dress(w, cfg, out):
     city = w.city
     feet = 7+cfg['lift']+1
@@ -205,19 +234,7 @@ def dress(w, cfg, out):
     missing = [row['id'] for row in shops if row['id'] not in found]
     if missing:
         raise ValueError(('预览里找不到这些铺子的柜面', missing))
-    targets = {}
-    for i, row in enumerate(shops, 1):
-        counter, own, buyer = found[row['id']]
-        for p in own:
-            targets[p] = i
-        xs = [p[0] for p in own]
-        zs = [p[2] for p in own]
-        dx, dz = buyer[0]-counter[0], buyer[2]-counter[2]
-        facing = ('east' if dx > 0 else 'west') if abs(dx) >= abs(dz) else ('south' if dz > 0 else 'north')
-        row.update(counter=list(counter), position=buyer, facing=facing,
-                   bounds=[min(xs), min(zs), max(xs)+1, max(zs)+1])
-        city['life']['places'].append(dict(id=f'street_{i:02}', kind='market', building_id=f'street_{i:02}',
-            pos=buyer, block_pos=list(counter), block='yuanxian:capital_street_donghuang', capacity=1))
+    targets = open_counters(w, [(row, found[row['id']]) for row in shops])
     install(w, field, targets, out)
     city['coverage']['streetscape'].update(paved=paved, banked=banked, abutment=abutment,
                                            arch_opened=opened, deck=len(decks), dropped_on_water=dropped)
