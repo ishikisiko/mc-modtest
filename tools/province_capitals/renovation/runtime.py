@@ -46,7 +46,7 @@ def export(out,region,destination=None):
         streetscape.build(w,data,dst)
     if region=='donghuang':donghuang_market.dress(w,cfg,dst)
     if region=='lingyue':lingyue_market.dress(w,cfg,dst)
-    if region=='beiyuan':beiyuan.dress(w,cfg,data)
+    if region=='beiyuan':beiyuan.dress(w,cfg,data,dst)
     verify_placed(w, region)
     fixture_checks(w)
     c['source']={'generator':str(Path(__file__).relative_to(ROOT)),'donor':c['source'],'inputs':inputs}

@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.9
+
+- 北原夜市的八处摊位改照 12 月 12 日体素预览落成细木作：瓦顶或布檐、木柱斗拱、镶板柜台、石灶和柜上陈设都按预览摆放，招牌换成双字横匾，不再用整格方块和羊毛搭摊。横跨步道的灯串、灯杆、暖炉广场、四张食桌和十个街坊人物也照预览重做。八个交易柜台随预览柜面重新定位，货单不变。
+
 ## 0.203.8
 
 - 灵岳南关下市改照 12 月 8 日体素预览落成细木作：25 处铺摊、药廊、灯串、31 块双面横匾和 62 个街坊人物都按预览摆放，城中的整格街铺换掉。铺前石台和下市四段街按预览宽度铺成石板，原来露出草皮的街面补齐。16 个交易柜台随预览柜面重新定位，货单不变。

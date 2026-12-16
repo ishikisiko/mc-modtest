@@ -30,7 +30,7 @@
 |---|---|---|
 | 东荒折街 | 驿院折街面档、鱼灯糖摊、街角茶棚、鱼灯灯彩铺、驿路粮行、桥头纸墨铺、桥头杂货铺共七店、60 项货品，柜台用下品灵石购买。鱼灯糖画食用后获得夜视，姜枣茶可消除冻伤积累。0.203.7 起，铺面、灯串、匾额、溪上拱桥和 24 个街坊人物都照 12 月 7 日体素预览落成 1/64 细木作。三匹原版马随整格马厩生成。 | 在游戏里从驿院走过折街、拱桥和马厩，复看细木作门脸、货品陈列与夜间灯景。预览里的药铺、鞋铺和铁匠铺只有门脸，没有柜台；零售预览里的平面货品贴片还没有转入。继续扩货时按各店实际用途决定。 |
 | 灵岳下市 | 扩街设计稿列有 25 处铺摊和药廊 5 个柜台。0.203.8 起，铺面、药廊、灯串、31 块双面横匾和 62 个街坊人物都照 12 月 8 日体素预览落成 1/64 细木作，斜放的棚架和灯绳画成真实斜面。16 个交易柜台随预览柜面重新定位，按店种使用已有的七类货单。 | 在游戏里从南关走过下市、客栈和药廊，复看细木作门脸、柜台位置与夜间灯景。其余 9 处铺摊和药廊五柜只有陈设，没有柜台；哪些铺子需要灵岳专属货品，尚待确定。 |
-| 北原西市 | 八处夜市摊位可交易，沿街、巡墙道和码头都有常亮灯。 | 保留当前朔仓城的铺面。 |
+| 北原西市 | 八处夜市摊位可交易，沿街、巡墙道和码头都有常亮灯。0.203.9 起，摊位、灯串、暖炉广场、食桌和 10 个街坊人物照 12 月 12 日整城预览落成 1/64 细木作。 | 在游戏里从客栈走进夜市，复看柜台、招牌与暖炉旁的夜景。 |
 | 东海、西漠、南疆、魔域 | 分别有 26、30、28、32 处可交易的铺摊。右击临街柜身和柜上陈列打开对应店铺。昼夜均可购买。 | 货单使用原有物品，铺名和陈列包含地方特色。特供物资仍按商行信誉与限购规则取得。 |
 
 具体货品、价格与效果以[游戏货单](../../../../src/main/resources/data/yuanxian/market/catalog.json)为准。东荒折街的铺面、拱桥与人物由[预览转换脚本](../../../../tools/province_capitals/renovation/market_preview.py)写成[细木作数据](../../../../blueprints/province_capitals/renovation/donghuang_market.npz)；灵岳下市由[灵岳转换脚本](../../../../tools/province_capitals/renovation/lingyue_preview.py)从研究包里的扩街稿写成[对应数据](../../../../blueprints/province_capitals/renovation/lingyue_market.npz)。马匹来自[马厩蓝图](../../../../blueprints/province_capitals/market/stable.json)，现址见[七城落位规则](../../../../blueprints/province_capitals/renovation/cities.json)。新四城沿用正式功能建筑、居民院宅、宅田和传送亭，窗格、店幌、招牌字面与货架保留体素稿细节。摊主、脚夫与过街行人作为近景布置，不占用命簿人数。交易由柜台办理。
@@ -47,6 +47,7 @@
 | 归档 | 保存内容 | 预览 |
 |---|---|---|
 | [八州地标设计包](landmarks.zip) | 八件新稿及原稿对照、逐格蓝图、核心坐标、组成部件、材质变体、动效时序、八段动图和作者脚本。每座的逐格数据在包根目录的 `<州域 ID>.plan.json`，动效在 `effects.js`，造型源在 `author/`。 | [三维预览](https://assets.ishiki333hhh.win/previews/provincial-landmarks-20261208/index.html) · [八城动图](https://assets.ishiki333hhh.win/previews/provincial-landmarks-20261208/gallery.html) |
+| [北原整城预览源码](../2026-12-12/beiyuan-warmstreet.zip) | 12 月 12 日北原整城体素预览的页面脚本：地形与建筑（`city.js`、`existing.js`、`placement.js`）、夜市构件（`joinery.js`、`night-market.js`）、细部贴图（`fine-textures.js`）、灯光和查看器。重新拼页需另备 three.js 与 OrbitControls，`pack.py` 列出拼合顺序。 | [北原整城](https://assets.ishiki333hhh.win/previews/beiyuan-warmstreet-20261212/index.html#night-market) |
 | [城镇改造研究包](town-studies.zip) | `towns/` 存中州以外七城的总平面、地形剖面、道路和地块，`art/` 存对应概念图。`lingyue/` 存最新灵岳整城、地形与建筑脚本、街铺陈设和截图，`reference/` 存重建所需的建筑与地形输入。`donghuang/` 存东荒折街整城的布局源包、马厩结构样件及整体视图。 | [七城总图](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/towns/index.html) · [灵岳整城](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/lingyue/index.html#whole) · [东荒折街](https://assets.ishiki333hhh.win/previews/seven-markets-20261207/city/index.html) |
 
 灵岳以南关下市、断崖浮岛、上下双桥和北岸上城为一座完整城镇，东崖有另一条上山路。扩街稿保存了加大后的面馆、客栈和药廊。整城预览内的镇岳玄璧是此前在上城原址审阅的造型，八州地标包保存的是随后按整格多方块重做的版本。

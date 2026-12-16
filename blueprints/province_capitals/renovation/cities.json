@@ -17,7 +17,8 @@
   },
   "beiyuan": {
     "size":[416,144,384],"scale":1,"lift":8,
-    "gates":[["beiyuan",130,335,"south",11]]
+    "gates":[["beiyuan",130,335,"south",11]],
+    "street_details":"北原夜市"
   },
   "donghuang": {
     "size":[272,144,448],"scale":1,"lift":8,

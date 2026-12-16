@@ -1,15 +1,19 @@
-"""朔仓城：雪岭、冰湖、巡墙道与街灯采用整城定稿，设施从正式模板搬入。"""
+"""朔仓城：雪岭、冰湖、巡墙道与街灯采用整城定稿，设施从正式模板搬入。
+
+夜市的摊位、灯串、炉火广场、桌凳和行人由 beiyuan_preview.py 从 12-12 体素预览换成 1/64 细木作。
+"""
 import json
-from math import hypot
 
 import numpy as np
 
-from qianji.runtime_export import sign_payload
-from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WARM, route_rows, wall_points
+from .donghuang_market import counters, open_counters
+from .street_details import install
+from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WARM, market_field, route_rows, wall_points
 from province_capitals.vegetation import enclosed_columns, prune_tree_scenery
 
 PLAN = SOURCE.with_name('beiyuan.json')
 FIELD = SOURCE.with_name('beiyuan.npz')
+MARKET = market_field('beiyuan')
 MATERIALS = {
     'air': 'minecraft:air',
     '积雪': 'minecraft:snow_block', '风扫薄雪': 'yuanxian:manor_beiyuan_snow',
@@ -73,90 +77,6 @@ def layout(w, cfg):
     return plan
 
 
-GOODS = {
-    'soup': 'yuanxian:market_food_serving', 'candy': 'yuanxian:market_candy_rack',
-    'noodles': 'yuanxian:market_food_serving', 'fur': 'minecraft:light_gray_wool',
-    'wood': 'minecraft:spruce_log[axis=x]', 'skewer': 'yuanxian:market_food_serving',
-    'tea': 'yuanxian:market_ceramic_jars', 'grain': 'yuanxian:market_provision_sack',
-}
-AWNINGS = {
-    'oat': 'minecraft:brown_wool', 'rice': 'minecraft:white_wool',
-    'russet': 'yuanxian:market_awning_red', 'blue': 'yuanxian:market_awning_indigo',
-}
-
-
-def stall(w, name, x, z, width, depth, turn, cloth, roof, shop):
-    y = int(w.ground[z, x])
-    dx, dz, facing = [(0, 1, 'south'), (1, 0, 'east'), (0, -1, 'north'), (-1, 0, 'west')][turn]
-
-    def pos(side, height, front):
-        return x + side*dz + front*dx, y + height, z - side*dx + front*dz
-
-    left, right = -(width//2), (width-1)//2
-    back, front = -(depth//2), (depth-1)//2
-    enclosed = roof in ('gable', 'shed')
-    for side in range(left, right+1):
-        for row in range(back, front+1):
-            u, _, v = pos(side, 0, row)
-            w.ground[v, u] = y
-            w.set(u, y, v, 'minecraft:spruce_planks')
-            if row == back and enclosed:
-                for h in range(1, 4):
-                    w.set(u, y+h, v, 'minecraft:spruce_planks')
-            if side in (left, right) and row in (back, front):
-                for h in range(1, 5):
-                    w.set(u, y+h, v, FRAME)
-            if enclosed:
-                rise = min(row-back, front-row) if roof == 'gable' else (front-row)//3
-                w.set(u, y+5+rise, v, MATERIALS['青黑瓦'])
-                if rise:
-                    w.set(u, y+4+rise, v, MATERIALS['青黑瓦'])
-                    w.set(u, y+6+rise, v, 'minecraft:snow[layers=1]')
-            else:
-                w.set(u, y+4, v, AWNINGS[cloth])
-        w.set(*pos(side, 4, front), FRAME)
-        w.set(*pos(side, 4, front+1), AWNINGS[cloth])
-        if side in (left, right):
-            w.set(*pos(side, 3, front+1), 'yuanxian:market_red_lamp' if cloth == 'russet' else LAMP)
-        elif side:
-            w.set(*pos(side, 1, front), 'yuanxian:market_counter')
-            if abs(side) == 1:
-                w.set(*pos(side, 2, front), GOODS[shop])
-    w.set(*pos(left+1, 1, back+1), 'yuanxian:market_shelf')
-    if roof == 'braze':
-        w.set(*pos(right-1, 1, back+1), 'minecraft:smoker')
-    counter = pos(0, 1, front)
-    w.set(*counter, 'yuanxian:market_trade_'+shop)
-    buyer = pos(0, 1, front+1)
-    w.set(*pos(0, 0, front+1), PAVE)
-    label = pos(0, 3, front+1)
-    w.set(*pos(0, 3, front), FRAME)
-    w.set(*label, f'minecraft:dark_oak_wall_sign[facing={facing},waterlogged=false]')
-    w.entities[label] = dict(block='minecraft:dark_oak_wall_sign', payload=sign_payload(name))
-    w.city['street_signs'].append(dict(name=name, position=list(label)))
-    a, _, b = pos(left, 0, back)
-    A, _, B = pos(right, 0, front)
-    w.city['market'].append(dict(id=shop, name=name, counter=list(counter), position=list(buyer),
-                                 bounds=[min(a,A), min(b,B), max(a,A)+1, max(b,B)+1]))
-
-
-def lantern_span(w, x, z, X, Z, y):
-    for u, v in ((x, z), (X, Z)):
-        w.blocks[w.ground[v, u]+1:y+1, v, u] = w.code(FRAME)
-    length = hypot(X-x, Z-z)
-    steps = max(abs(X-x), abs(Z-z))
-    axis = 'x' if abs(X-x) >= abs(Z-z) else 'z'
-    for i in range(1, steps):
-        u, v = round(x+(X-x)*i/steps), round(z+(Z-z)*i/steps)
-        w.set(u, y, v, f'minecraft:chain[axis={axis},waterlogged=false]')
-    for i, distance in enumerate(np.arange(2, length-1, 2.75)):
-        u, v = round(x+(X-x)*distance/length), round(z+(Z-z)*distance/length)
-        drop = 2 if length/4 < distance < 3*length/4 else 1
-        if drop == 2:
-            w.set(u, y-1, v, 'minecraft:chain[axis=y,waterlogged=false]')
-        w.set(u, y-drop, v, LAMP if i%3 else 'yuanxian:market_red_lamp')
-
-
 def public_lights(w, plan, lift):
     # 巡墙灯坐在垛口，墙脚灯和街灯分别用矮座、木灯杆。宅院沿用已有屋檐。
     roads = {(x, z) for r in w.route_rows for x, _, z in r['points']}
@@ -190,27 +110,21 @@ def public_lights(w, plan, lift):
             w.set(x, floor+height, z, LAMP)
 
 
-def dress(w, cfg, plan):
-    w.city.update(market=[], street_signs=[])
-    for row in plan['market']:
-        stall(w, *row)
-    for x, z, X, Z, h in plan['spans']:
-        lantern_span(w, x, z, X, Z, h+cfg['lift'])
-    for x, z in plan['tables']:
-        y = int(w.ground[z, x])
-        for dx in (-1, 0, 1):
-            w.set(x+dx, y+1, z, 'yuanxian:market_counter')
-            for dz in (-1, 1):
-                w.set(x+dx, y+1, z+dz, 'minecraft:spruce_slab[type=bottom]')
-        w.set(x, y+2, z, 'yuanxian:market_food_serving')
-    x, z = plan['brazier']
-    y = int(w.ground[z, x])
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
-            w.set(x+dx, y+1, z+dz, 'minecraft:polished_andesite_slab[type=bottom]')
-    w.set(x, y+1, z, 'minecraft:campfire[lit=true]')
+def dress(w, cfg, plan, out):
+    """八处夜市摊位、灯串、炉火广场和桌凳照 12-12 体素预览落成细木作，柜台和买家站位随预览柜面确定。"""
+    city = w.city
+    w.walkways = getattr(w, 'walkways', {})
+    with np.load(MARKET, allow_pickle=False) as data:
+        field = {k: data[k] for k in data.files}
+    names = field['shops'].tolist()
+    found = counters(w, field, dict(zip(names, field['floors'].tolist())))
+    missing = [name for name in names if name not in found]
+    if missing:
+        raise ValueError(('预览里找不到这些摊位的柜面', missing))
+    shops = [dict(id=shop, name=name) for name, *_, shop in plan['market']]
+    targets = open_counters(w, [(row, found[row['name']]) for row in shops])
+    city['market'] = shops
+    city['street_signs'] = [dict(name=title, position=[round(v) for v in position])
+                            for title, position in zip(field['signs'].tolist(), field['sign_positions'].tolist())]
     public_lights(w, plan, cfg['lift'])
-    for shop in w.city['market']:
-        x, y, z = shop['position']
-        if not w.blocks[y-1, z, x] or w.blocks[y:y+2, z, x].any() or y <= w.ground[z, x]:
-            raise ValueError(('摊位前缺少交易站位', shop['name']))
+    install(w, field, targets, out)
