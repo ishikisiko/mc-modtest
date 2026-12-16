@@ -83,6 +83,7 @@ configurations.testRuntimeClasspath.extendsFrom(configurations.runtimeClasspath)
 
 tasks.named('test') {
     useJUnitPlatform()
+    maxHeapSize = '4g'
     doFirst {
         systemProperty 'yuanxian.testResourceRoots', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
         systemProperty 'yuanxian.testResourceExcludes', tasks.named('processResources').get().excludes.join('\n')
