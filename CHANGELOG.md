@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.12-fix1
+
+- 灵岳石阶南关的匾面向外移到石檐前沿，沿石阶进城时能看全四个字。
+
 ## 0.203.12
 
 - 灵岳石阶南关的两座望楼改用深色橡木、暖白粉墙和深板岩瓦顶，矮廊贯通两楼。两侧城墙从门台腰线接出，沿山势分段升降。整圈城墙以深板岩砖砌基、凝灰岩砖砌身，另有十座四柱角亭。

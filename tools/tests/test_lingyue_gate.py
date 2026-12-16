@@ -154,6 +154,12 @@ class LingyueGateTest(unittest.TestCase):
         lingyue_gate.fittings(w, field, w.gate_title)
         self.assertEqual((640, 640), street_details.texture(field).size)
         self.assertEqual(4, len({tile.tobytes() for tile in field['pixels'][-4:]}))
+        # 从石阶仰看，字面退到下方石檐后面时，四个字的下半部会被遮住。
+        eave_front = (self.z+12)*street_details.UNIT
+        glyphs = [row for row in field['details'] if field['flags'][row[6], 1]]
+        self.assertEqual(4, len(glyphs))
+        for _, _, z, _, _, depth, _ in glyphs:
+            self.assertEqual(eave_front, z+depth)
         empty = {'bounds': (0, 0, 0, 0), 'entry': (0, 0, 0), 'steward': (0, 0, 0)}
         w.city.update(player_housing=[empty], qianji=empty, tianheng=empty, buildings=[],
                       waystones=[], roads=w.route_rows, npc_housing=[])

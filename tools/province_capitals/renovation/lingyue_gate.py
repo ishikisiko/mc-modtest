@@ -231,15 +231,19 @@ def fittings(world, field, title):
     brass = material('#cfac6d')
     iron = material('#382a25')
     silk = material('#ffbf56', light=245)
-    box(-352, 704, 0, 704, 192, 8, wood)
+    # 用内收的木座托住匾板，让铜边和字面与下方一格深的石檐齐平。
+    relief, board = 4, 8
+    face = UNIT-relief
+    box(-336, 720, 0, 672, 160, face-board, wood)
+    box(-352, 704, face-board, 704, 192, board, wood)
     for v in (711, 884):
-        box(-344, v, 8, 688, 5, 4, brass)
+        box(-344, v, face, 688, 5, relief, brass)
     for u in (-344, 339):
-        box(u, 716, 8, 5, 168, 4, brass)
+        box(u, 716, face, 5, 168, relief, brass)
     if len(title) != 4:
         raise ValueError('石阶南关横匾需要四字关名')
     for i, ch in enumerate(title):
-        box(-286+i*148, 736, 8, 128, 128, 3, material('#492721', ch))
+        box(-286+i*148, 736, face, 128, 128, relief, material('#492721', ch))
 
     for side in (-1, 1):
         u = side*7*UNIT
