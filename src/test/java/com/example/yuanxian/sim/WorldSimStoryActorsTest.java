@@ -272,7 +272,7 @@ class WorldSimStoryActorsTest {
         var person = new com.example.yuanxian.sim.model.Person();
         person.id=17; person.surname="旧"; person.given="居民"; person.birthDay=-480;
         person.regionId=SimFixtures.graph(SEED).regions().getFirst().id(); person.homeRegionId=person.regionId;
-        person.root=new int[]{2000,2000,2000,2000,2000}; state.persons.put(person.id,person); state.nextPersonId=18;
+        person.root=new int[]{2000,2000,2000,2000,2000}; com.example.yuanxian.sim.fate.NpcFateFixtures.assign(person); state.persons.put(person.id,person); state.nextPersonId=18;
         var oldSite = new LifeSite("old_town","旧镇","minecraft:overworld",person.regionId,0,64,0,
                 java.util.List.of(LifePlace.free("home","rest",0,64,0),LifePlace.free("desk","social",1,64,0)));
         state.life.sites.put(oldSite.id(),oldSite); state.life.supplies.put(oldSite.id(),new LifeState.Supply());
@@ -375,6 +375,7 @@ class WorldSimStoryActorsTest {
             String home = "old_home_" + n; places.add(LifePlace.free(home, "rest", n, 64, 1));
             var p = new com.example.yuanxian.sim.model.Person(); p.id = ctx.state.nextPersonId++;
             p.surname = "旧"; p.given = "居民" + n; p.regionId = site.regionId(); p.homeRegionId = site.regionId();
+            com.example.yuanxian.sim.fate.NpcFateFixtures.assign(p);
             ctx.state.persons.put(p.id, p);
             var r = new LifeResident(); r.personId = p.id; r.siteId = site.id(); r.role = "visitor";
             r.homeId = home; r.workId = cast.actors().getFirst().initialPlaceId(); r.y = 64;
@@ -390,7 +391,10 @@ class WorldSimStoryActorsTest {
         rejectedWithoutWrites(ctx, cast, "story_guide_conflict");
         ctx = context(fresh()); ctx.state.nextPersonId = 0;
         rejectedWithoutWrites(ctx, cast, "invalid_next_person_id");
-        ctx = context(fresh()); ctx.state.persons.put(ctx.state.nextPersonId, new com.example.yuanxian.sim.model.Person());
+        ctx = context(fresh()); var collision = new com.example.yuanxian.sim.model.Person();
+        collision.id = ctx.state.nextPersonId;
+        com.example.yuanxian.sim.fate.NpcFateFixtures.assign(collision);
+        ctx.state.persons.put(collision.id, collision);
         rejectedWithoutWrites(ctx, cast, "story_person_id_collision");
     }
 

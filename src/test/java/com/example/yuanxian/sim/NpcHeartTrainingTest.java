@@ -43,6 +43,10 @@ class NpcHeartTrainingTest {
                 if (!definition.get("category").getAsString().equals("core")) continue;
                 String id = file.getFileName().toString().replace(".json", "");
                 var entry = ctx.data.npcHearts().get(id);
+                if (id.equals(com.example.yuanxian.cultivation.fate.FateReworkRules.HEART_ID.getPath())) {
+                    assertNull(entry, id);
+                    continue;
+                }
                 assertNotNull(entry, id);
                 var effects = definition.getAsJsonObject("effects");
                 if (effects == null || !effects.has("core") || !effects.getAsJsonObject("core").has("heart")) continue;

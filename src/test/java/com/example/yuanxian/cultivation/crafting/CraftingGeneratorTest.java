@@ -10,7 +10,7 @@ class CraftingGeneratorTest {
     private static final CraftingOpeningRules.Selection CHOICE=new CraftingOpeningRules.Selection(
             List.of("yuanxian:robust","yuanxian:lightfoot","yuanxian:bright"),-1,-1);
     @Test void selectedFatesAndIdentityDetermineOpeningWhileTalismanKeepsItsDomain(){
-        var expected=new CraftingAptitudes(1,true,35,40,83);
+        var expected=new CraftingAptitudes(1,true,25,45,83);
         assertEquals(expected,CraftingGenerator.ensure(CraftingAptitudes.EMPTY,true,987654321L,PLAYER,CraftingRules.get(),CHOICE));
         var anotherWorld=CraftingGenerator.ensure(CraftingAptitudes.EMPTY,true,987654322L,PLAYER,CraftingRules.get(),CHOICE);
         assertEquals(expected.alchemy(),anotherWorld.alchemy());assertEquals(expected.forging(),anotherWorld.forging());
@@ -50,6 +50,6 @@ class CraftingGeneratorTest {
                  {"quality":3,"minimum":70},{"quality":4,"minimum":90}]}
                 """));
         var actual=CraftingGenerator.ensure(CraftingAptitudes.EMPTY,true,1,PLAYER,rules,new CraftingOpeningRules.Selection(CHOICE.ids(),60,-1));
-        assertEquals(60,actual.alchemy());assertEquals(40,actual.forging());assertEquals(17,actual.talisman());
+        assertEquals(60,actual.alchemy());assertEquals(45,actual.forging());assertEquals(17,actual.talisman());
     }
 }

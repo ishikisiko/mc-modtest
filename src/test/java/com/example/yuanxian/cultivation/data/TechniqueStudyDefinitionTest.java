@@ -93,8 +93,9 @@ class TechniqueStudyDefinitionTest {
             for (Path file : files.filter(path -> path.toString().endsWith(".json")).sorted().toList()) {
                 JsonElement json = JsonParser.parseString(Files.readString(file));
                 TechniqueDefinition technique = TechniqueDefinition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
-                if (technique.grade() == 0) {
-                    assertFalse(json.getAsJsonObject().has("study"), () -> file + " is grade 0 and has a study block");
+                if (technique.grade() == 0 || file.getFileName().toString().equals(
+                        com.example.yuanxian.cultivation.fate.FateReworkRules.HEART_ID.getPath() + ".json")) {
+                    assertFalse(json.getAsJsonObject().has("study"), () -> file + " should not require study");
                     continue;
                 }
                 assertTrue(json.getAsJsonObject().has("study"), () -> file + " has no study block");

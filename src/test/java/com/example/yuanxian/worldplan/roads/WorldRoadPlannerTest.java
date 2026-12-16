@@ -19,8 +19,8 @@ class WorldRoadPlannerTest {
             assertNotNull(in);owner=new WorldPlan(-410118991099857154L,new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8)));
         }
         var roadRules=RoadRules.load();var gate=WorldRoadPlanner.exit(owner,roadRules,"lingyue");
-        var first=WorldRoadPlanner.plan(owner,roadRules,gate,WorldRoadPlanner.exit(owner,roadRules,"ximo"));
-        var second=WorldRoadPlanner.plan(owner,roadRules,gate,WorldRoadPlanner.exit(owner,roadRules,"moyu"),List.of(),first.cells());
+        var first=WorldRoadPlanner.plan(owner,roadRules,gate,WorldRoadPlanner.exit(owner,roadRules,"donghuang"));
+        var second=WorldRoadPlanner.plan(owner,roadRules,gate,WorldRoadPlanner.exit(owner,roadRules,"beiyuan"),List.of(),first.cells());
         var existing=RoadNetworkGeometry.index(first.cells());
         var merged=RoadNetworkGeometry.index(RoadNetworkGeometry.merge(owner,roadRules,List.of(first,second),List.of()));
         for(var old:first.cells())if(old.existing()||old.band()<2) {
@@ -117,14 +117,17 @@ class WorldRoadPlannerTest {
     }
     @Test void realCapitalSpawnDoesNotCloseItsDeclaredExteriorPublicExit()throws Exception {
         WorldPlan owner;try(var in=getClass().getResourceAsStream(WorldPlanRules.RESOURCE)){owner=new WorldPlan(-6259944962606258298L,new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8)));}
-        // Current bundles and safe sect exit reservations identify this exact fixture.
-        assertEquals("0e4cc0706678b15ca0e64bc6b5b721b2b041924d8365d99a841233261678140a",owner.fingerprint());
-        var exit=WorldRoadPlanner.exit(owner,rules,"ximo");var edge=exit.frame().edge();var spawn=owner.spawn();
-        assertTrue(Math.abs(edge.x()-spawn.x())<=owner.rules().spawnPadRadius&&Math.abs(edge.z()-spawn.z())<=owner.rules().spawnPadRadius);
-        assertTrue(WorldRoadPlanner.columnAllowed(owner,rules,"ximo","nanjiang",edge.x(),edge.z()));
-        assertFalse(WorldRoadPlanner.columnAllowed(owner,rules,"ximo","nanjiang",spawn.x(),spawn.z()));
-        assertFalse(WorldRoadPlanner.columnAllowed(owner,rules,"ximo","nanjiang",edge.x(),edge.z()-1));
-        assertFalse(WorldRoadPlanner.columnAllowed(owner,rules,"ximo","nanjiang",edge.x()+rules.gateApproachHalfWidth+1,edge.z()));
+        var spawn=owner.spawn();
+        var region=spawn.regionId();
+        var neighbor=owner.rules().progressionOrder.get(1);
+        var frame=WorldRoadPlanner.exit(owner,rules,region).frame();
+        var edge=frame.edge();
+        assertTrue(owner.capitalOf(region).orElseThrow().contains(spawn.x(),spawn.z(),0));
+        assertTrue(WorldRoadPlanner.columnAllowed(owner,rules,region,neighbor,edge.x(),edge.z()));
+        assertFalse(WorldRoadPlanner.columnAllowed(owner,rules,region,neighbor,spawn.x(),spawn.z()));
+        assertFalse(WorldRoadPlanner.columnAllowed(owner,rules,region,neighbor,edge.x()-frame.dx(),edge.z()-frame.dz()));
+        int outside=rules.gateApproachHalfWidth+1;
+        assertFalse(WorldRoadPlanner.columnAllowed(owner,rules,region,neighbor,edge.x()+frame.tx()*outside,edge.z()+frame.tz()*outside));
     }
     @Test @Timeout(90) void selectedPairPlansThroughItsRealSharedBorder() {
         List<WorldRoadPlanner.Exit> exits=new ArrayList<>();

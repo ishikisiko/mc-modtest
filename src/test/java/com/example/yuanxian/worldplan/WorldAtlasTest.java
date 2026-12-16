@@ -7,21 +7,19 @@ import java.nio.charset.StandardCharsets;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WorldAtlasTest {
-    @Test void frozenVersionsMatchTheirOwnPlannerWithoutChangingThePlan() throws Exception {
-        for(int version:new int[]{1,3,4}){
-            String path="/data/yuanxian/worldplan/frozen_v"+version+".json";
-            try(var in=getClass().getResourceAsStream(path)){
-                assertNotNull(in);var plan=new WorldPlan(20261017,new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8)));
-                String before=plan.manifest().toString();var atlas=WorldAtlasSampler.capture(plan);byte[] cells=atlas.cells();
-                assertEquals(plan.fingerprint(),atlas.fingerprint());assertEquals(before,plan.manifest().toString());
-                assertEquals(plan.regions().size(),atlas.regions().size());
-                for(int z=0;z<256;z+=17)for(int x=0;x<256;x+=17){
-                    int wx=(int)Math.round(-atlas.radius()+x*2.0*atlas.radius()/255),wz=(int)Math.round(-atlas.radius()+z*2.0*atlas.radius()/255);
-                    var c=plan.sample(wx,wz);int cell=cells[z*256+x]&255;
-                    assertEquals(c.surfaceY()<plan.rules().seaLevel,(cell&128)!=0);
-                    assertEquals(c.core(),(cell&127)!=0);
-                    if(c.core())assertEquals(c.regionId(),atlas.regions().get((cell&127)-1).id());
-                }
+    @Test void currentAtlasMatchesPlannerWithoutChangingThePlan() throws Exception {
+        String path=WorldPlanRules.RESOURCE;
+        try(var in=getClass().getResourceAsStream(path)){
+            assertNotNull(in);var plan=new WorldPlan(20261017,new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8)));
+            String before=plan.manifest().toString();var atlas=WorldAtlasSampler.capture(plan);byte[] cells=atlas.cells();
+            assertEquals(plan.fingerprint(),atlas.fingerprint());assertEquals(before,plan.manifest().toString());
+            assertEquals(plan.regions().size(),atlas.regions().size());
+            for(int z=0;z<256;z+=17)for(int x=0;x<256;x+=17){
+                int wx=(int)Math.round(-atlas.radius()+x*2.0*atlas.radius()/255),wz=(int)Math.round(-atlas.radius()+z*2.0*atlas.radius()/255);
+                var c=plan.sample(wx,wz);int cell=cells[z*256+x]&255;
+                assertEquals(c.surfaceY()<plan.rules().seaLevel,(cell&128)!=0);
+                assertEquals(c.core(),(cell&127)!=0);
+                if(c.core())assertEquals(c.regionId(),atlas.regions().get((cell&127)-1).id());
             }
         }
     }

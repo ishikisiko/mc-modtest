@@ -64,7 +64,7 @@
         ],
         "display_name": "东海",
         "id": "donghai",
-        "nominal_tier": 9,
+        "nominal_tier": 12,
         "position": [
           1.029,
           0.0
@@ -86,7 +86,7 @@
         ],
         "display_name": "灵岳",
         "id": "lingyue",
-        "nominal_tier": 14,
+        "nominal_tier": 9,
         "position": [
           -0.4995,
           0.8652
@@ -128,7 +128,7 @@
         ],
         "display_name": "西漠",
         "id": "ximo",
-        "nominal_tier": 8,
+        "nominal_tier": 12,
         "position": [
           -0.508,
           -0.8799
@@ -150,7 +150,7 @@
         ],
         "display_name": "中州",
         "id": "zhongzhou",
-        "nominal_tier": 18,
+        "nominal_tier": 20,
         "position": [
           0.0,
           0.0

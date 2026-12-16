@@ -32,7 +32,7 @@ class CoreTechniqueFactorTest {
         assertEquals(0.3, RULES.techniques().switchProgressLoss());
         assertEquals(1.3, RULES.techniques().grades().get("xuan").cultivation());
         assertEquals(0.15, RULES.techniques().elementMatchBonus());
-        assertEquals(1500, RULES.roots().elementThreshold());
+        assertEquals(15, RULES.roots().elementThreshold());
     }
 
     @Test
@@ -45,8 +45,8 @@ class CoreTechniqueFactorTest {
     @Test
     void gradeTwoUsesTheXuanMultiplierAndTheElementBonusOnlyAtTheThreshold() {
         TechniqueDefinition xuan = technique(2, List.of(METAL));
-        assertEquals(13_000, factor(xuan, root(1_499, 8_501)));
-        assertEquals(14_500, factor(xuan, root(1_500, 8_500)));
+        assertEquals(13_000, factor(xuan, root(14, 86)));
+        assertEquals(14_500, factor(xuan, root(15, 85)));
         assertEquals(13_000, factor(xuan, Optional.empty()));
         assertEquals(14_500, factor(technique(2, List.of(FIRE, METAL)), root(0, 10_000)));
         assertEquals(13_000, factor(technique(2, List.of()), root(5_000, 5_000)));
@@ -77,7 +77,7 @@ class CoreTechniqueFactorTest {
         assertEquals(14, CoreTechniqueFactor.apply(10, 14_500));
         assertEquals(72, CoreTechniqueFactor.apply(50, 14_500));
         assertEquals(0, CoreTechniqueFactor.apply(0, 14_500));
-        assertTrue(CoreTechniqueFactor.elementMatch(technique(1, List.of(METAL)), root(1_500, 8_500), RULES.roots()));
+        assertTrue(CoreTechniqueFactor.elementMatch(technique(1, List.of(METAL)), root(15, 85), RULES.roots()));
         assertFalse(CoreTechniqueFactor.elementMatch(technique(1, List.of(METAL)), Optional.empty(), RULES.roots()));
     }
 

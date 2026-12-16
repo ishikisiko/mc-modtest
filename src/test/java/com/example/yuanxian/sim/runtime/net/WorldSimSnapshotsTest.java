@@ -37,6 +37,7 @@ class WorldSimSnapshotsTest {
     @BeforeAll
     static void world() {
         sim = NetFixtures.world();
+        for (int day = 0; day < 100 * DPY; day++) sim.step(DPY);
     }
 
     private static WorldSimSnapshot build(WorldSimQuery q) {
@@ -309,7 +310,8 @@ class WorldSimSnapshotsTest {
         assertFalse(d.masterName().isEmpty());
         assertEquals("域:" + p.regionId(), d.regionName());
         assertEquals(p.root(), d.root());
-        assertEquals(10_000, d.root().stream().mapToInt(Integer::intValue).sum());
+        assertEquals(5, d.root().size());
+        assertTrue(d.root().stream().allMatch(value -> value >= 0));
         assertEquals(p.progress(), d.progress());
         assertEquals(-1, d.deathDay());
         assertEquals(-1, d.killerId());

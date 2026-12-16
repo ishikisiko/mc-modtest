@@ -26,7 +26,8 @@ class CraftingRulesTest {
                 assertEquals(quality >= 1 && quality <= expected, rules.allowsQuality(score, quality));
         }
         assertThrows(IllegalArgumentException.class, () -> rules.qualityCap(-1));
-        assertThrows(IllegalArgumentException.class, () -> rules.qualityCap(101));
+        assertEquals(4, rules.qualityCap(101));
+        assertEquals(4, rules.qualityCap(Integer.MAX_VALUE));
     }
     @Test void rangeAndThresholdBalanceAreActuallyDataDriven() {
         JsonObject json = JsonParser.parseString(RULES).getAsJsonObject();
@@ -42,7 +43,7 @@ class CraftingRulesTest {
         rejects(j -> j.addProperty("extra", true));
         rejects(j -> j.remove("initial_roll"));
         rejects(j -> j.getAsJsonObject("initial_roll").addProperty("min", -1));
-        rejects(j -> j.getAsJsonObject("initial_roll").addProperty("max", 101));
+        rejects(j -> j.getAsJsonObject("initial_roll").addProperty("max", 2147483648L));
         rejects(j -> {
             j.getAsJsonObject("initial_roll").addProperty("min", 100);
             j.getAsJsonObject("initial_roll").addProperty("max", 99);
@@ -53,7 +54,7 @@ class CraftingRulesTest {
         rejects(j -> j.getAsJsonArray("quality_thresholds").get(1).getAsJsonObject().addProperty("quality", 1));
         rejects(j -> j.getAsJsonArray("quality_thresholds").get(2).getAsJsonObject().addProperty("minimum", 39));
         rejects(j -> j.getAsJsonArray("quality_thresholds").get(3).getAsJsonObject().addProperty("minimum", "90"));
-        rejects(j -> j.getAsJsonArray("quality_thresholds").get(3).getAsJsonObject().addProperty("minimum", 101));
+        rejects(j -> j.getAsJsonArray("quality_thresholds").get(3).getAsJsonObject().addProperty("minimum", 2147483648L));
     }
     @Test void duplicateFieldsAndTrailingDataCannotSilentlyOverrideRules() {
         assertThrows(IllegalArgumentException.class,

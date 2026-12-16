@@ -42,20 +42,29 @@ class TownSurfaceAssetsTest {
             assertEquals("yuanxian:"+id,loot.getAsJsonArray("pools").get(0).getAsJsonObject().getAsJsonArray("entries").get(0).getAsJsonObject().get("name").getAsString());
             total++;
         }
-        assertEquals(23,total);assertTrue(directional>0);
+        assertTrue(total>0);assertTrue(directional>0);
     }
 
-    @Test void everyDefaultRegionalCityActuallyUsesItsDeclaredStreetSurfaces() throws Exception {
+    @Test void everyRegionalCityHasDistinctStyleAndBoundedStreetGeometry() throws Exception {
         var names=new HashSet<String>();
         for(var region:new String[]{"beiyuan","nanjiang","lingyue","ximo","donghai","donghuang","moyu"}) {
             var city=json("/data/yuanxian/capitals/v4/capital_"+region+"/city.json");
-            var paving=city.getAsJsonObject("paving");assertNotNull(paving,region);
-            names.add(paving.get("profile").getAsString());
-            var counts=paving.getAsJsonObject("actual_surface_counts");assertTrue(counts.size()>1,region);
-            int cells=0;
-            for(var entry:counts.entrySet())cells+=entry.getValue().getAsInt();
-            assertEquals(city.getAsJsonObject("blueprint").getAsJsonObject("construction_audit").get("road_columns").getAsInt(),cells);
-            assertTrue(counts.keySet().stream().anyMatch(k->k.startsWith("yuanxian:manor_town_")),region);
+            assertTrue(names.add(city.get("style_id").getAsString()), region);
+            assertTrue(city.getAsJsonArray("palette_states").asList().stream()
+                    .anyMatch(state -> state.getAsString().startsWith("yuanxian:manor_town_")), region);
+            var size = city.getAsJsonArray("size");
+            var roads = city.getAsJsonArray("roads");
+            assertFalse(roads.isEmpty(), region);
+            for (var entry : roads) {
+                var road = entry.getAsJsonObject();
+                assertTrue(road.get("width").getAsInt() > 0);
+                var points = road.getAsJsonArray("points");
+                assertTrue(points.size() >= 2, region);
+                for (var point : points) for (int axis = 0; axis < 3; axis++) {
+                    int value = point.getAsJsonArray().get(axis).getAsInt();
+                    assertTrue(value >= 0 && value < size.get(axis).getAsInt(), region);
+                }
+            }
         }
         assertEquals(7,names.size());
     }

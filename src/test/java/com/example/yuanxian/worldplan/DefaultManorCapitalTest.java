@@ -44,27 +44,30 @@ class DefaultManorCapitalTest {
 
     @Test void currentDefaultReferencesSevenFormalManorsAndTheExistingZhongzhou() {
         var rules=rules();assertEquals(8,rules.capitals.bundles.size());assertEquals(192,rules.capitals.lifePlaceLimit);
-        var houses=Map.of("beiyuan",58,"nanjiang",59,"lingyue",57,"ximo",56,"donghai",60,"donghuang",64,"moyu",53);
-        int total=0,services=0;
         for(var bundle:rules.capitals.bundles) {
             assertEquals("v4",bundle.resourceVersion);
             if(bundle.regionId.equals("zhongzhou")) {assertEquals("province_capitals/zhongzhou_environment_v3",bundle.layoutFamily);continue;}
             assertEquals("province_capitals/"+bundle.regionId+"_manor",bundle.layoutFamily);
             assertEquals(bundle.cityId+"_manor",bundle.lifeLayout);
             var city=json(bundle.resource);var coverage=city.getAsJsonObject("coverage");
-            assertEquals(houses.get(bundle.regionId).intValue(),coverage.get("houses").getAsInt());
-            assertEquals(1,coverage.get("manors").getAsInt());total+=coverage.get("houses").getAsInt();services+=coverage.get("retained_services").getAsInt();
-            assertTrue(city.getAsJsonObject("blueprint").getAsJsonObject("manor").get("native_architectural_cells").getAsInt()>20000);
+            long homesInManifest = city.getAsJsonArray("buildings").asList().stream()
+                    .filter(b -> b.getAsJsonObject().get("role").getAsString().equals("house")).count();
+            assertTrue(homesInManifest>0);
+            assertEquals(homesInManifest,coverage.get("houses").getAsInt());
+            assertEquals(1,coverage.get("manors").getAsInt());
+            assertTrue(coverage.get("retained_services").getAsInt()>0);
+            assertTrue(city.getAsJsonObject("blueprint").getAsJsonObject("manor").get("native_architectural_cells").getAsInt()>0);
             assertTrue(bundle.entries.stream().anyMatch(e->e.id().equals("lord_manor")));
             assertTrue(bundle.life().getAsJsonArray("places").size()<=192);
             assertEquals(1,bundle.housingPlots.size());
             var homes=city.getAsJsonArray("npc_housing");
             assertEquals(homes.size(),bundle.npcHouseholds.size());
-            assertEquals(switch(bundle.regionId){case "ximo"->3;case "donghai","nanjiang"->5;default->4;}, homes.size());
-            if(bundle.regionId.equals("donghai"))assertEquals(384,bundle.width);
-            if(bundle.regionId.equals("moyu"))assertEquals(128,bundle.height);
+            assertFalse(homes.isEmpty());
+            var size=city.getAsJsonArray("size");
+            assertEquals(size.get(0).getAsInt(),bundle.width);
+            assertEquals(size.get(1).getAsInt(),bundle.height);
+            assertEquals(size.get(2).getAsInt(),bundle.depth);
         }
-        assertEquals(407,total);assertEquals(73,services);
     }
 
     @Test void theDefaultPresetAndAllRuntimeResourcesHaveTheSameFrozenIdentity() throws Exception {

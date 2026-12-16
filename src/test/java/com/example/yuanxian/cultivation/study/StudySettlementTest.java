@@ -27,11 +27,11 @@ class StudySettlementTest {
 
     @Test
     void elementBonusComesFromTheShippedRulesAtTheThresholdOnly() {
-        assertEquals(1_500, RULES.roots().elementThreshold());
+        assertEquals(15, RULES.roots().elementThreshold());
         assertEquals(1_500, StudyRules.elementBonusBasisPoints(
-                XUAN_DEFINITION, root(1_500, 8_500), Optional.of(RULES)));
+                XUAN_DEFINITION, root(15, 85), Optional.of(RULES)));
         assertEquals(0, StudyRules.elementBonusBasisPoints(
-                XUAN_DEFINITION, root(1_499, 8_501), Optional.of(RULES)));
+                XUAN_DEFINITION, root(14, 86), Optional.of(RULES)));
         assertEquals(0, StudyRules.elementBonusBasisPoints(
                 XUAN_DEFINITION, Optional.empty(), Optional.of(RULES)));
         assertEquals(0, StudyRules.elementBonusBasisPoints(

@@ -231,7 +231,7 @@ final class CombatDataLoaderTest {
                     .filter(path -> {
                         try {
                             String source = java.nio.file.Files.readString(path);
-                            return source.contains("worldTrailSamples(") || source.contains(".trail()")
+                            return source.contains("worldTrailSamples(") || source.contains(".trail()") && source.contains("AttackMoveDefinition")
                                     || source.contains("TrailDefinition");
                         } catch (IOException exception) {
                             throw new IllegalStateException(exception);
@@ -241,7 +241,8 @@ final class CombatDataLoaderTest {
                     .sorted()
                     .toList();
         }
-        assertEquals(List.of("client/combat/CombatWorldTrails.java", "combat/art/ArtDefinition.java", "combat/runtime/CombatDisciplines.java"), readers);
+        assertEquals(List.of("client/combat/CombatWorldTrails.java", "combat/art/ArtDefinition.java", "combat/runtime/CombatDisciplines.java",
+                "combat/session/CombatArtActions.java"), readers);
     }
 
     private static JsonObject trail(JsonElement samples) {

@@ -15,13 +15,16 @@ class WorldPlanV4Test {
     }
     @Test void currentDefaultContainsTheWholeDistrictAndCorrectLifeAdapter() throws Exception {
         var r=load(WorldPlanRules.RESOURCE);
-        assertEquals("yuanxian:worldplan_v4",r.algorithm);assertEquals("yunshan_planned_v4",r.city.lifeLayout());
-        assertEquals(224,r.city.width());assertEquals(272,r.city.depth());assertEquals(82,r.city.height());
-        assertEquals(238,r.city.tiles().size());assertTrue(r.city.tiles().stream().allMatch(t->t.template().contains("/yunshan_v4/")));
-        assertEquals(r.city.width()*r.city.depth(),r.city.surfaces().length);
-        assertTrue(Arrays.stream(r.city.surfaces()).distinct().count()>5,"not a flat replacement for the approved terraces");
+        assertEquals(WorldPlanRules.V11_ALGORITHM,r.algorithm);
+        assertEquals(Set.copyOf(r.progressionOrder),r.capitals.bundles.stream()
+                .map(b->b.regionId).collect(java.util.stream.Collectors.toSet()));
+        for(var b:r.capitals.bundles){
+            assertFalse(b.tiles.isEmpty());
+            assertEquals(b.lifeLayout,b.life().get("layout_id").getAsString());
+            assertTrue(b.tiles.stream().allMatch(t->t.template().contains("/"+b.cityId+"/")));
+        }
     }
-    @Test void frozenV4FitsModifiedUtfAndDecodesWithoutChangingThePlan() throws Exception {
+    @Test void frozenRulesFitModifiedUtfAndDecodeWithoutChangingThePlan() throws Exception {
         var r=load(WorldPlanRules.RESOURCE);String encoded=FrozenRulesEncoding.encode(r.json());
         assertTrue(encoded.length()<65000);var bytes=new ByteArrayOutputStream();new DataOutputStream(bytes).writeUTF(encoded);
         assertEquals(encoded,new DataInputStream(new ByteArrayInputStream(bytes.toByteArray())).readUTF());
@@ -31,24 +34,34 @@ class WorldPlanV4Test {
         assertThrows(IllegalArgumentException.class,()->FrozenRulesEncoding.decode("gzip:broken"));
         assertThrows(IllegalArgumentException.class,()->FrozenRulesEncoding.encode("x".repeat(4*1024*1024+1)));
     }
-    @Test void existingThreeAlgorithmsKeepTheirCityResourcesAndRoundTrip() throws Exception {
-        for(String resource:List.of(WorldPlanRules.LEGACY_RESOURCE,WorldPlanRules.V2_RESOURCE,WorldPlanRules.V3_RESOURCE)) {
-            var r=load(resource);assertEquals(35,r.city.tiles().size());assertEquals("yunshan_planned_v1",r.city.lifeLayout());
-            assertTrue(r.city.tiles().stream().allMatch(t->t.template().contains("/yunshan_v1/")));
-            assertEquals(0,r.city.surfaces().length);
-            for(long seed:new long[]{1,-42,20261017})assertEquals(new WorldPlan(seed,r).manifest(),new WorldPlan(seed,new WorldPlanRules(r.json())).manifest());
+    @Test void currentTerrainDataCoversTheEntireCity() throws Exception {
+        for(var b:WorldPlanTest.rules().capitals.bundles){
+            var packed=com.example.yuanxian.worldplan.capital.CapitalGameBundle.readResource(b.terrainResource,16*1024*1024);
+            int size=b.width*b.depth*Short.BYTES;
+            byte[] bytes;
+            try(var stream=new java.util.zip.GZIPInputStream(new ByteArrayInputStream(packed))){
+                bytes=stream.readNBytes(size+1);
+            }
+            assertEquals(size,bytes.length);
+            var heights=java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            for(int z=0;z<b.depth;z++)for(int x=0;x<b.width;x++)
+                assertEquals(heights.getShort(), b.topSolid(x,z));
         }
     }
     @Test void everyColumnUsesTheApprovedTwoDimensionalSurface() throws Exception {
-        var r=load(WorldPlanRules.RESOURCE);var p=new WorldPlan(20261017,r);var city=p.city();
-        for(int z=0;z<city.depth();z++)for(int x=0;x<city.width();x++)
-            assertEquals(city.baseY()+r.city.surface(x,z),p.surfaceY(city.x()+x,city.z()+z),"column "+x+","+z);
+        var p=new WorldPlan(20261017,WorldPlanTest.rules());
+        for(var city:p.cities()){
+            var b=city.bundle();
+            for(int z=0;z<b.depth;z++)for(int x=0;x<b.width;x++)
+                assertEquals(city.originY()+b.topSolid(x,z)+1,p.surfaceY(city.x()+x,city.z()+z));
+        }
     }
-    @Test void missingOrOverflowingSurfaceRunsFailInsteadOfInventingTerrain() throws Exception {
-        var r=load(WorldPlanRules.RESOURCE);var json=JsonParser.parseString(r.json()).getAsJsonObject();
-        var runs=json.getAsJsonObject("city").getAsJsonObject("layout").getAsJsonArray("surface_runs");
-        runs.remove(runs.size()-1);assertThrows(IllegalArgumentException.class,()->new WorldPlanRules(json.toString()));
-        runs.get(0).getAsJsonArray().set(0,new JsonPrimitive(Integer.MAX_VALUE));
+    @Test void missingBundlesAndOverflowingHeightAreRejected() throws Exception {
+        var json=JsonParser.parseString(WorldPlanTest.rules().json()).getAsJsonObject();
+        var missing=json.deepCopy();
+        missing.getAsJsonObject("capitals").getAsJsonArray("bundles").remove(0);
+        assertThrows(IllegalArgumentException.class,()->new WorldPlanRules(missing.toString()));
+        json.getAsJsonObject("capitals").addProperty("maximum_y_exclusive",Integer.MAX_VALUE);
         assertThrows(IllegalArgumentException.class,()->new WorldPlanRules(json.toString()));
     }
 }

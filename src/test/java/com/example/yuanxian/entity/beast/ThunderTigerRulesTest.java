@@ -46,8 +46,10 @@ final class ThunderTigerRulesTest {
         var rules = rules(); var beast = beast(); var stats = StatsRules.bundled();
         var key = stats.realmKey(rules.encounterRealm().toString(), rules.encounterStage());
         var derived = RealmStats.vanillaDerived(stats, key, beast.attributes().maxHealth(), beast.attributes().attackDamage());
-        assertEquals(beast.attributes().maxHealth() * derived.factor(), derived.health(), "boss identity must not silently saturate health");
-        assertEquals(beast.attributes().attackDamage() * derived.factor(), derived.attack());
+        var additions = com.example.yuanxian.stats.CultivationStatsRules.bundled();
+        var body = additions.at(key, 0, 0);
+        assertEquals(beast.attributes().maxHealth() + body.health() - additions.reference().health(), derived.health());
+        assertEquals(beast.attributes().attackDamage() + body.attack() - additions.reference().attack(), derived.attack());
         assertTrue(derived.health() > 0);
     }
     @Test void configurationRejectsUnboundedPillarScan() throws Exception {

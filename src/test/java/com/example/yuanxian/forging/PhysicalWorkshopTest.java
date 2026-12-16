@@ -100,7 +100,12 @@ class PhysicalWorkshopTest {
     }
     @Test void everyCraftFormsThroughItsOwnItemIdsWithoutLosingNameOrProvenance() {
         for(var craft:WorkshopRules.get().crafts()) {
-            var stack=WorkshopItems.blank(new Workpiece(craft.recipe(),0,0,0));
+            var piece = new Workpiece(craft.recipe(),0,0,0);
+            if (com.example.yuanxian.forging.array.DingCrafting.requiresDing(craft.recipe())) {
+                assertThrows(IllegalArgumentException.class, () -> WorkshopItems.blank(piece));
+                continue;
+            }
+            var stack=WorkshopItems.blank(piece);
             stack.set(DataComponents.CUSTOM_NAME,Component.literal(craft.recipe()));
             var note=new CompoundTag();note.putString("recipe",craft.recipe());stack.set(DataComponents.CUSTOM_DATA,CustomData.of(note));
             for(int i=0;stack.get(ModDataComponents.WORKPIECE.get()).points()<craft.forming_points();i++) {

@@ -20,6 +20,7 @@ class WorldSimQueriesTest {
     @BeforeAll
     static void world() {
         sim = SimFixtures.genesis(5, "small", DPY);
+        SimFixtures.run(sim, 100L * DPY, DPY);
         kept = sim.recentEvents(Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 
@@ -43,7 +44,7 @@ class WorldSimQueriesTest {
                 pruned++;
             }
         }
-        assertTrue(pruned > 0, "prehistory prunes some minor events");
+        assertTrue(pruned > 0, "simulation prunes some minor events");
     }
 
     @Test

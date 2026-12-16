@@ -33,8 +33,9 @@ class WorldSimPharmacyTest {
     private long due(WorldSim sim) {return savedMarket(json(sim),SITE).get("next_restock_at").getAsLong();}
 
     @Test void threeBasicPillsHaveConfiguredQualityPricesAndSeparateResaleStock() {
-        var sim=unlockedPharmacy();
         for(String pill:List.of("pill_huiling","pill_yangyuan","pill_ningshen"))for(int quality=1;quality<=4;quality++) {
+            // 同一种丹药的不同品质共用限购额度，库存测试每次使用新市场。
+            var sim=unlockedPharmacy();
             String suffix=quality==1?"":"_q"+quality;
             var sell=sim.commerceRules().offer("sell_"+pill+suffix);
             var buy=sim.commerceRules().offer("buy_"+pill+suffix);
@@ -48,8 +49,8 @@ class WorldSimPharmacyTest {
             assertEquals(before.items().get(sell.stockKey())+1,fixture.market(sim).items().get(sell.stockKey()));
             assertTrue(sim.commitCommerce(fixture.quote(sim,buy.id(),B),B));
             assertEquals(before.items(),fixture.market(sim).items());
+            assertEquals(fixture.market(sim),fixture.market(fixture.reload(sim)));
         }
-        assertEquals(fixture.market(sim),fixture.market(fixture.reload(sim)));
     }
     @Test void highQualityLastItemAndPurchaseQuotaAreSharedAcrossTwoPlayers() {
         var sim=unlockedPharmacy();String sell="sell_pill_huiling_q4",buy="buy_pill_huiling_q4";
@@ -89,13 +90,14 @@ class WorldSimPharmacyTest {
         assertEquals(16,fixture.market(sim).items().get(HERB));assertEquals(31*WEEK,due(sim));
         assertEquals(4,fixture.market(sim).items().get(PILL));
     }
-    @Test void restockOnlyTopsUpAndDoesNotClearSurplusOrReplenishPillsOrTreasury() {
+    @Test void restockPreservesSurplusAndTreasuryAndTopsUpBasicPills() {
         var sim=stock(fixture.fresh(),HERB,25);sim=stock(sim,PILL,0);
         // Observe the delivery alone: ordinary resident wages legitimately spend the treasury.
         for(var resident:sim.lifeResidents())assertTrue(sim.unassignLife(resident.personId()));
         assertTrue(sim.lifeResidents().isEmpty());
         var before=fixture.market(sim);sim.advanceLife(WEEK,DAY);
-        assertEquals(25,fixture.market(sim).items().get(HERB));assertEquals(0,fixture.market(sim).items().get(PILL));
+        assertEquals(25,fixture.market(sim).items().get(HERB));
+        assertEquals(2,fixture.market(sim).items().get(PILL));
         assertEquals(before.treasury(),fixture.market(sim).treasury());assertEquals(before.transactions(),fixture.market(sim).transactions());
     }
     @Test void clockRollbackPauseAndDayScaleChangesCannotRepeatDelivery() {
@@ -139,5 +141,21 @@ class WorldSimPharmacyTest {
         var root=JsonParser.parseString(source).getAsJsonObject();
         root.getAsJsonObject("herb_restock").getAsJsonObject("stock").addProperty(HERB,65);
         assertThrows(SimDataException.class,()->CommerceRules.parse("test",root));
+    }
+
+    @Test void samePlayerSharesThePurchaseLimitAcrossPillQualities() {
+        var sim = unlockedPharmacy();
+        var base = fixture.quote(sim, BUY, B);
+        assertTrue(base.ready());
+        assertTrue(sim.commitCommerce(base, B));
+        assertTrue(sim.commitCommerce(fixture.quote(sim,"sell_pill_huiling_q2",A),A));
+        assertTrue(sim.commitCommerce(fixture.quote(sim,"buy_pill_huiling_q2",B),B));
+        assertTrue(sim.commitCommerce(fixture.quote(sim,"sell_pill_huiling_q3",A),A));
+        var before = fixture.market(sim);
+        var overLimit = fixture.quote(sim,"buy_pill_huiling_q3",B);
+        assertEquals("purchase_limit", overLimit.result());
+        assertFalse(sim.commitCommerce(overLimit,B));
+        assertEquals(before,fixture.market(sim));
+        assertTrue(fixture.quote(sim,"buy_pill_huiling_q3",A).ready());
     }
 }

@@ -3,20 +3,53 @@ import json,math
 from pathlib import Path
 from tools.equipment import mesh
 from tools.forging.models import Catalogue
+from tools.forging import armor_sets
 from tools.gen_alchemy_assets import Canvas,png
 ROOT=Path(__file__).resolve().parents[2]
 
+def obj_bounds(root, item):
+ # 独立导出的成品模型使用方块单位。读取 NONE 视角的网格，忽略 GUI 图标。
+ assets = root/'src/main/resources/assets/yuanxian'
+ model = json.loads((assets/'models/item'/f'{item}.json').read_text())['base']
+ if 'parent' in model:
+  parent = model['parent'].removeprefix('yuanxian:')
+  model = json.loads((assets/'models'/f'{parent}.json').read_text())
+ if model.get('loader') != 'neoforge:obj':
+  raise ValueError(f'{item} 缺少可读取的成品网格')
+ path = assets/model['model'].removeprefix('yuanxian:')
+ with path.open() as stream:
+  points = [tuple(map(float, line.split()[1:4])) for line in stream if line.startswith('v ')]
+ if not points:
+  raise ValueError(f'{path} 没有顶点')
+ return [[op(axis) * 16 for axis in zip(*points)] for op in (min, max)]
+
 def outputs(root=ROOT, *, rules=None):
  config=json.loads((root/'tools/forging/infusion_visuals.json').read_text());catalogue=Catalogue(root)
+ max_radius=config.pop('max_display_radius')
  presentation={}
  if rules is None:
   rules=json.loads((root/'src/main/resources/data/yuanxian/forging/rules.json').read_text())
  infusible={recipe['id'] for recipe in rules['recipes'] if recipe['traits']}
- for rid,faces in catalogue.sources.items():
-  if rid not in infusible:continue
-  lo,hi=mesh.bounds(faces);center=[(a+b)/32 for a,b in zip(lo,hi)]
-  extent=config['armor_extent'] if catalogue.armor(rid) else config['item_extent']
-  presentation[rid]={'center':center,'scale':extent*16/max(b-a for a,b in zip(lo,hi)), 'rotate_z':0 if catalogue.armor(rid) else 90}
+ armor_ids=armor_sets.pieces(root)
+ ids=[rid for rid in catalogue.sources if rid in infusible]+sorted(infusible-catalogue.sources.keys())
+ for rid in ids:
+  if rid in catalogue.sources:
+   lo,hi=mesh.bounds(catalogue.sources[rid])
+   armor=catalogue.armor(rid)
+   points=(p for face in catalogue.sources[rid] for p in face['points'])
+  else:
+   lo,hi=obj_bounds(root,rid)
+   armor=rid in armor_ids
+   points=(lo,hi)  # 包围盒对角点给出保守的旋转半径
+  center=[(a+b)/32 for a,b in zip(lo,hi)]
+  extent=config['armor_extent'] if armor else config['item_extent']
+  # 绕 Z 轴转过 90 度后，局部 Y 和 Z 决定绕竖轴旋转时的水平半径。
+  axis=0 if armor else 1
+  radius=max(math.hypot(p[axis]/16-center[axis],p[2]/16-center[2]) for p in points)
+  scale=extent*16/max(b-a for a,b in zip(lo,hi))
+  if radius*scale>max_radius:
+   scale=math.nextafter(max_radius/radius,0)
+  presentation[rid]={'center':center,'scale':scale,'rotate_z':0 if armor else 90}
  config['items']=presentation
  base=root/'src/main/resources'
  out={base/'data/yuanxian/forging/infusion_visuals.json':(json.dumps(config,ensure_ascii=False,indent=2)+'\n').encode()}

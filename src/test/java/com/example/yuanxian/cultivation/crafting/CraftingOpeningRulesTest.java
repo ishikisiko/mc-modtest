@@ -12,14 +12,14 @@ class CraftingOpeningRulesTest {
     @Test void hashMatchesIndependentPythonOracleAndUsesProfessionAndFateDomains(){
         var rules=CraftingOpeningRules.get();var player=UUID.fromString("00112233-4455-6677-8899-aabbccddeeff");
         var ids=List.of("yuanxian:robust","yuanxian:lightfoot","yuanxian:bright");
-        int[] alchemy={5,0,-5},forging={-5,0,0};
+        int[] alchemy={-5,0,-5},forging={0,0,0};
         for(int i=0;i<3;i++){
             assertEquals(alchemy[i],rules.contribution(player,CraftingAptitudes.Profession.ALCHEMY,ids.get(i)));
             assertEquals(forging[i],rules.contribution(player,CraftingAptitudes.Profession.FORGING,ids.get(i)));
         }
         var selected=new CraftingOpeningRules.Selection(ids,-1,-1);
-        assertEquals(30,rules.score(player,CraftingAptitudes.Profession.ALCHEMY,selected));
-        assertEquals(25,rules.score(player,CraftingAptitudes.Profession.FORGING,selected));
+        assertEquals(20,rules.score(player,CraftingAptitudes.Profession.ALCHEMY,selected));
+        assertEquals(30,rules.score(player,CraftingAptitudes.Profession.FORGING,selected));
         assertThrows(IllegalArgumentException.class,()->rules.contribution(player,CraftingAptitudes.Profession.TALISMAN,ids.getFirst()));
     }
     @Test void invalidSelectionsAndBucketsCannotGenerateScores(){

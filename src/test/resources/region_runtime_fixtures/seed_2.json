@@ -66,7 +66,7 @@
         ],
         "display_name": "北原",
         "id": "beiyuan",
-        "nominal_tier": 11,
+        "nominal_tier": 10,
         "position": [
           1.044,
           0.0
@@ -88,7 +88,7 @@
         ],
         "display_name": "东荒",
         "id": "donghuang",
-        "nominal_tier": 12,
+        "nominal_tier": 8,
         "position": [
           -0.5035,
           0.8721
@@ -110,7 +110,7 @@
         ],
         "display_name": "灵岳",
         "id": "lingyue",
-        "nominal_tier": 14,
+        "nominal_tier": 9,
         "position": [
           -0.5175,
           -0.8963
@@ -152,7 +152,7 @@
         ],
         "display_name": "中州",
         "id": "zhongzhou",
-        "nominal_tier": 18,
+        "nominal_tier": 20,
         "position": [
           0.0,
           0.0

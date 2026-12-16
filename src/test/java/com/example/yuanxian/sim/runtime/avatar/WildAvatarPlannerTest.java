@@ -14,15 +14,15 @@ class WildAvatarPlannerTest {
         return new PersonView(id,"person"+id,"","male",alive,-100,-1,"",-1,List.of(2000,2000,2000,2000,2000),"five",realm,stage,0,
                 sect,"",rank,-1,region,status,"","",0,List.of(50,50,50,50,50),List.of(), false, 0, 0, 0, 0);
     }
-    private static PersonView rogue(int id) { return person(id,true,-1,"rogue","travelling","ximo","qi_refining",1); }
+    private static PersonView rogue(int id) { return person(id,true,-1,"rogue","travelling","ximo","foundation_establishment",0); }
     @Test void onlyLocalLivingNonsecludedUnsectedRoguesInTheRangeAreCandidates() {
         var range = WildernessRules.bundled().region("ximo").orElseThrow().rogue();
         List<PersonView> input = List.of(rogue(1),rogue(1),
-                person(2,false,-1,"rogue","travelling","ximo","qi_refining",1),
-                person(3,true,7,"rogue","travelling","ximo","qi_refining",1),
-                person(4,true,-1,"outer","travelling","ximo","qi_refining",1),
-                person(5,true,-1,"rogue","secluded","ximo","qi_refining",1),
-                person(6,true,-1,"rogue","travelling","donghai","qi_refining",1),
+                person(2,false,-1,"rogue","travelling","ximo","foundation_establishment",0),
+                person(3,true,7,"rogue","travelling","ximo","foundation_establishment",0),
+                person(4,true,-1,"outer","travelling","ximo","foundation_establishment",0),
+                person(5,true,-1,"rogue","secluded","ximo","foundation_establishment",0),
+                person(6,true,-1,"rogue","travelling","donghai","foundation_establishment",0),
                 person(7,true,-1,"rogue","travelling","ximo","qi_refining",8),
                 person(8,true,-1,"rogue","travelling","ximo","fake",0));
         assertEquals(List.of(1),WildAvatarPlanner.candidates(input,"ximo",range,77).stream().map(PersonView::id).toList());
@@ -62,10 +62,10 @@ class WildAvatarPlannerTest {
         var range=WildernessRules.bundled().region("ximo").orElseThrow().rogue();
         assertTrue(WildAvatarPlanner.eligible(rogue(1),"ximo",range));
         for(PersonView changed:List.of(
-                person(1,false,-1,"rogue","travelling","ximo","qi_refining",1),
-                person(1,true,8,"outer","at_sect","ximo","qi_refining",1),
-                person(1,true,-1,"rogue","travelling","donghai","qi_refining",1),
-                person(1,true,-1,"rogue","travelling","ximo","foundation_establishment",0))) {
+                person(1,false,-1,"rogue","travelling","ximo","foundation_establishment",0),
+                person(1,true,8,"outer","at_sect","ximo","foundation_establishment",0),
+                person(1,true,-1,"rogue","travelling","donghai","foundation_establishment",0),
+                person(1,true,-1,"rogue","travelling","ximo","qi_refining",0))) {
             assertFalse(WildAvatarPlanner.eligible(changed,"ximo",range));
         }
     }

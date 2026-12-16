@@ -34,7 +34,8 @@ class SimDataLoaderTest {
     @Test
     void shippedDataLoads() {
         SimData data = SimFixtures.data();
-        assertEquals(4, data.realms().size());
+        assertEquals(5, data.realms().size());
+        assertEquals("spirit_transformation", data.realms().get(4).id());
         assertTrue(data.rules().tiers().keySet().containsAll(java.util.List.of("small", "medium", "large")));
         assertFalse(data.encounters().encounters().isEmpty());
         assertFalse(data.techniques().isEmpty());
@@ -130,8 +131,19 @@ class SimDataLoaderTest {
     @Test
     void heritageEffectTakesNoGradeOrAmount() {
         SimDataException e = assertThrows(SimDataException.class, () -> WorldSim.loadData(
-                patched(SimDataLoader.ENCOUNTERS, t -> t.replaceFirst("\\{\"kind\": \"heritage\"\\}",
-                        "{\"kind\": \"heritage\", \"grade\": \"di\"}"))));
+                patched(SimDataLoader.ENCOUNTERS, t -> {
+                    var root = com.google.gson.JsonParser.parseString(t).getAsJsonObject();
+                    for (var entry : root.getAsJsonArray("encounters")) {
+                        for (var effect : entry.getAsJsonObject().getAsJsonArray("effects")) {
+                            var fields = effect.getAsJsonObject();
+                            if (fields.get("kind").getAsString().equals("heritage")) {
+                                fields.addProperty("grade", "di");
+                                return root.toString();
+                            }
+                        }
+                    }
+                    throw new AssertionError("缺少传承效果样本");
+                })));
         assertEquals(SimDataLoader.ENCOUNTERS, e.file());
     }
 

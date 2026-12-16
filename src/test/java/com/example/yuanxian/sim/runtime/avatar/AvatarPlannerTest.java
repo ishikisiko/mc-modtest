@@ -48,7 +48,7 @@ class AvatarPlannerTest {
         List<BlockPos> cells = SectCourtyard.cells(11L, new BlockPos(0, -60, 0), SectCourtyard.variants().getFirst());
         int lowest = cells.get(0).getY();
         List<BlockPos> occupied = new ArrayList<>();
-        for (int id = 0; id < 40; id++) {
+        for (int id = 0; id < com.example.yuanxian.sim.runtime.WorldSimServerConfig.DEFAULT_MAX_AVATARS_PER_SECT; id++) {
             BlockPos c = AvatarPlanner.pickCell(id, cells, occupied);
             assertNotNull(c);
             assertTrue(c.getY()>=lowest, "蓝图活动区按标高优先并在满员后向上分配");

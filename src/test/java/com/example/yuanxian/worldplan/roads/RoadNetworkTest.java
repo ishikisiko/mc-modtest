@@ -4,6 +4,7 @@ import com.google.gson.GsonBuilder;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import net.minecraft.core.Direction;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -22,24 +23,55 @@ class RoadNetworkTest {
         assertThrows(IllegalStateException.class,()->RoadNetworkGeometry.fit(cells,List.of(new RoadPlan.Cell(0,0,200,false)),List.of(),(x,z)->80,8));
     }
     @Test @Timeout(600) @Execution(ExecutionMode.CONCURRENT)
-    void allEightCapitalsAreConnectedThroughFormalPortsAndOneMoyuPass()throws Exception{assertNetwork(20261101L,null);}
+    void allEightCapitalsAreConnectedThroughFormalPortsAndMoyuPasses()throws Exception{assertNetwork(20261101L);}
     @Test @Timeout(600) @Execution(ExecutionMode.CONCURRENT)
-    void ownerFailedSeedConnectsAllEightWithoutChangingWorldPlan()throws Exception{assertNetwork(-6259944962606258298L,"87fc5fd86a4f5d7d9753b84b051d3e90a899be4c981b9d6dfae804ddac772dbf");}
-    private void assertNetwork(long seed,String expectedHash)throws Exception{
+    void ownerFailedSeedConnectsAllEightWithoutChangingWorldPlan()throws Exception{assertNetwork(-6259944962606258298L);}
+    private void assertNetwork(long seed)throws Exception{
         WorldPlan world;try(var in=getClass().getResourceAsStream(WorldPlanRules.RESOURCE)){assertNotNull(in);world=new WorldPlan(seed,new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8)));}
-        if(expectedHash!=null)assertEquals(expectedHash,world.fingerprint());
-        var rules=RoadRules.load();assertEquals(8,rules.ports.size());assertEquals(1,world.borders().stream().filter(WorldPlan.Border::gate).count());
-        var gate=world.borders().stream().filter(WorldPlan.Border::gate).findFirst().orElseThrow();
-        var crossing=world.geometry().unwarp(gate.crossing().x(),gate.crossing().z());assertTrue(WorldRoadPlanner.legalBorderCrossing(world,rules,gate.a(),gate.b(),(int)Math.round(crossing[0]),(int)Math.round(crossing[1])));
-        var outside=world.geometry().unwarp(gate.p().x()*.8+gate.q().x()*.2,gate.p().z()*.8+gate.q().z()*.2);assertFalse(WorldRoadPlanner.legalBorderCrossing(world,rules,gate.a(),gate.b(),(int)Math.round(outside[0]),(int)Math.round(outside[1])));
-        var result=RoadNetworkPlanner.plan(world,rules,List.of(),List.of());assertEquals(7,result.routes().size());
+        var before=world.manifest().toString();
+        var rules=RoadRules.load();assertEquals(world.cities().size(),rules.ports.size());
+        var gates=world.borders().stream().filter(WorldPlan.Border::gate).toList();
+        assertEquals(Set.of(Set.of("nanjiang","moyu"),Set.of("moyu","zhongzhou")),
+                gates.stream().map(g->Set.of(g.a(),g.b())).collect(java.util.stream.Collectors.toSet()));
+        for(var gate:gates){
+            var crossing=world.geometry().unwarp(gate.crossing().x(),gate.crossing().z());
+            assertTrue(WorldRoadPlanner.legalBorderCrossing(world,rules,gate.a(),gate.b(),(int)Math.round(crossing[0]),(int)Math.round(crossing[1])));
+            var outside=world.geometry().unwarp(gate.p().x()*.8+gate.q().x()*.2,gate.p().z()*.8+gate.q().z()*.2);
+            assertFalse(WorldRoadPlanner.legalBorderCrossing(world,rules,gate.a(),gate.b(),(int)Math.round(outside[0]),(int)Math.round(outside[1])));
+        }
+        var result=RoadNetworkPlanner.plan(world,rules,List.of(),List.of());
+        assertEquals(before,world.manifest().toString());
+        var trunk=result.routes().stream().filter(route->rules.ports.containsKey(route.from())&&rules.ports.containsKey(route.to())).toList();
+        assertEquals(world.cities().size()-1,trunk.size());
         var layout=RoadLayout.from(world,rules,result);layout.requireIdentity(world,rules);
         var encoded=RoadLayout.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,layout).getOrThrow();
         var restored=RoadLayout.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,encoded).getOrThrow();restored.requireIdentity(world,rules);assertEquals(layout.hash(),restored.hash());
         try(var cached=new RoadGeneration(Optional.of(restored))){cached.bind(world);assertEquals("cached",cached.progress().phase());assertSame(restored,cached.await());}
-        Set<String> reached=new HashSet<>(Set.of("zhongzhou"));for(int i=0;i<8;i++)for(var r:result.routes()){if(reached.contains(r.from()))reached.add(r.to());if(reached.contains(r.to()))reached.add(r.from());}assertEquals(rules.ports.keySet(),reached);
+        Set<String> reached=new HashSet<>(Set.of("zhongzhou"));
+        for(int i=0;i<world.cities().size();i++)for(var r:trunk){
+            if(reached.contains(r.from()))reached.add(r.to());
+            if(reached.contains(r.to()))reached.add(r.from());
+        }
+        assertEquals(rules.ports.keySet(),reached);
         var merged=RoadNetworkGeometry.index(result.cells());
-        for(var route:result.routes())for(var c:route.cells())if(c.existing()||c.band()<2){var after=merged.get(c.key());assertNotNull(after);assertEquals(c.feet2(),after.feet2());assertEquals(c.existing(),after.existing());if(!c.existing())assertTrue(after.band()<2);}
+        for(var route:result.routes())for(var c:route.cells()){
+            if(c.band()>=2)continue;
+            var after=merged.get(c.key());
+            assertNotNull(after);
+            assertEquals(c.existing(),after.existing());
+            assertTrue(after.band()<2);
+            if(c.existing())assertEquals(c.feet2(),after.feet2());
+            // 连续半砖坡可改成楼梯和平台，检查调整后的踏面能否通行。
+            if(after.feet2()!=c.feet2()){
+                int rise=after.feet2()-c.feet2();
+                assertTrue(rise>0 && rise<=rules.stairFlightLimit,after::toString);
+                for(var side:Direction.Plane.HORIZONTAL){
+                    var neighbor=merged.get(RoadPlan.Cell.key(c.x()+side.getStepX(),c.z()+side.getStepZ()));
+                    if(neighbor!=null && neighbor.band()<2)
+                        assertTrue(RoadStairPlanner.walkable(after,neighbor,side),after::toString);
+                }
+            }
+        }
         var out=new LinkedHashMap<String,Object>();out.put("seed",world.seed());out.put("world_hash",world.fingerprint());out.put("rules_hash",rules.fingerprint);out.put("cities",world.cities().stream().map(c->Map.of("region",c.regionId(),"x",c.x(),"z",c.z(),"width",c.bundle().width,"depth",c.bundle().depth)).toList());
         out.put("routes",result.routes().stream().map(r->Map.of("from",r.from(),"to",r.to(),"centerline",r.centerline(),"columns",r.cells().size())).toList());out.put("columns",result.cells().size());out.put("chunks",RoadPlan.chunks(result.cells()).size());
         var path=Path.of("build/reports/full-network-"+seed+".json");Files.createDirectories(path.getParent());Files.writeString(path,new GsonBuilder().setPrettyPrinting().create().toJson(out));

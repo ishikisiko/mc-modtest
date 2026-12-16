@@ -51,7 +51,12 @@ class RealmArtTimelinesTest {
                 assertEquals(spec.length() / 20.0, animation.get("animation_length").getAsDouble());
                 assertTrue(actionSignatures.add(animation.getAsJsonObject("bones").hashCode()), id::toString);
                 if (i == 0) {
-                    var recipe = json("/data/yuanxian/recipe/manual_" + id.getPath() + ".json");
+                    var path = "/data/yuanxian/recipe/manual_" + id.getPath() + ".json";
+                    if (spec.grade() > 2) {
+                        assertNull(getClass().getResource(path), path);
+                        continue;
+                    }
+                    var recipe = json(path);
                     assertEquals(id.toString(), recipe.getAsJsonObject("result").getAsJsonObject("components")
                             .get("yuanxian:technique").getAsString());
                 }

@@ -7,9 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 class ProvinceCapitalV8FocusedTest {
- static WorldPlanRules v8() throws Exception {try(var in=ProvinceCapitalV8FocusedTest.class.getResourceAsStream(WorldPlanRules.V8_RESOURCE)){assertNotNull(in);return new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8));}}
+ static WorldPlanRules currentRules() throws Exception {try(var in=ProvinceCapitalV8FocusedTest.class.getResourceAsStream(WorldPlanRules.RESOURCE)){assertNotNull(in);return new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8));}}
  @Test void seededCitiesKeepOwnershipAndFirstAirAcrossAllEight() throws Exception {
-  var rules=v8();assertEquals(192,rules.capitals.lifePlaceLimit);
+  var rules=currentRules();assertEquals(192,rules.capitals.lifePlaceLimit);
   for(long seed:new long[]{0,20261029,-42}){
    var plan=new WorldPlan(seed,rules);var again=new WorldPlan(seed,rules);assertEquals(plan.manifest(),again.manifest());assertEquals(8,plan.cities().size());
    assertEquals(Set.of("zhongzhou","donghai","lingyue","ximo","nanjiang","beiyuan","donghuang","moyu"),new HashSet<>(plan.cities().stream().map(c->c.regionId()).toList()));
@@ -26,9 +26,9 @@ class ProvinceCapitalV8FocusedTest {
   }
  }
  @Test void changedManifestAndWrongAssetHashFailClosed() throws Exception {
-   var b=v8().capitals.bundles.getFirst();String path="/data/yuanxian/"+b.resource.substring("yuanxian:".length());
+   var b=currentRules().capitals.bundles.getFirst();String path="/data/yuanxian/"+b.resource.substring("yuanxian:".length());
    try(var in=getClass().getResourceAsStream(path)){var root=JsonParser.parseString(new String(in.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();b.requireManifest(root);root.getAsJsonObject("placement").addProperty("anchor_y",42);assertThrows(IllegalStateException.class,()->b.requireManifest(root));}
    assertThrows(IllegalStateException.class,()->com.example.yuanxian.worldplan.capital.CapitalGameBundle.requireHash(new byte[]{1},"0".repeat(64),"tamper"));
  }
- @Test void atlasHasEightCityMarkers() throws Exception {var plan=new WorldPlan(20261029,v8());var map=WorldAtlasSampler.capture(plan);assertEquals(8,map.cities().size());assertEquals(8,map.regions().size());assertEquals(plan.fingerprint(),map.fingerprint());}
+ @Test void atlasHasEightCityMarkers() throws Exception {var plan=new WorldPlan(20261029,currentRules());var map=WorldAtlasSampler.capture(plan);assertEquals(8,map.cities().size());assertEquals(8,map.regions().size());assertEquals(plan.fingerprint(),map.fingerprint());}
 }

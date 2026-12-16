@@ -646,7 +646,11 @@ public final class WorldPlan {
             if(builtSectSites!=null)for(var s:builtSectSites)if(s.intersects(wx,wz,wx,wz,0)){
                 int lx=wx-s.x(),lz=wz-s.z();
                 var terrain=rules.sects.layout(s.blueprintId()).terrain;
-                if(terrain.affects(lx,lz))return new Values(terrain.firstAir(s.baseY(),lx,lz,(int)StrictMath.floor(v.height)),v.qi,v.danger);
+                // 与 PlannedSectPlacement 使用同一自然水面。未施工列保留原海底。
+                if(terrain.affects(lx,lz)){
+                    int natural=Math.max(rules.seaLevel,(int)StrictMath.floor(v.height));
+                    return new Values(terrain.firstAir(s.baseY(),lx,lz,natural),v.qi,v.danger);
+                }
             }
             return v;
         }

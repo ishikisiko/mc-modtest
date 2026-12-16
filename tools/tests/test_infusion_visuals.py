@@ -5,8 +5,13 @@ from tools.equipment import mesh
 class InfusionVisualsTest(unittest.TestCase):
  def test_each_item_is_centered_fits_the_effect_and_clears_the_ding_ears(self):
   output=infusion.outputs();cfg=json.loads(output[infusion.ROOT/'src/main/resources/data/yuanxian/forging/infusion_visuals.json']);catalogue=Catalogue()
-  for rid,faces in catalogue.sources.items():
-   pose=cfg['items'][rid];angle=math.radians(pose['rotate_z']);transformed=[]
+  for rid,pose in cfg['items'].items():
+   if rid in catalogue.sources:
+    faces=catalogue.sources[rid]
+   else:
+    lo,hi=infusion.obj_bounds(infusion.ROOT,rid)
+    faces=[{'points':[lo,hi]}]
+   angle=math.radians(pose['rotate_z']);transformed=[]
    for face in faces:
     for point in face['points']:
      x,y,z=[(v/16-pose['center'][i])*pose['scale'] for i,v in enumerate(point)]

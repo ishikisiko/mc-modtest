@@ -123,8 +123,16 @@ class ForgingCompletionTest {
             assertTrue(ItemStack.matches(item,ItemStack.parse(registries,item.save(registries)).orElseThrow()));
         }
     }
-    @Test void advancedToolsUseTheMaterialBaseSpeedAndASeparateWorkpieceModelKey() {
-        var speedByMaterial = Map.of("zhuji_baiqing_lingyun", 7.0F, "jindan_jinwu", 8.5F);
+    @Test void advancedToolsUseTheMaterialBaseSpeedAndASeparateWorkpieceModelKey() throws Exception {
+        var speedByMaterial = new java.util.HashMap<String,Float>();
+        for (String file : List.of("tool_sets", "implement_tools")) {
+            var path = java.nio.file.Path.of("src/main/resources/data/yuanxian/forging", file + ".json");
+            var rows = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(path)).getAsJsonArray();
+            for (var row : rows) {
+                var fields = row.getAsJsonObject();
+                assertNull(speedByMaterial.put(fields.get("prefix").getAsString(), fields.get("base_speed").getAsFloat()));
+            }
+        }
         var stone = Blocks.STONE.defaultBlockState();
         var materials = WorkshopToolSets.materials();
         assertEquals(speedByMaterial.size(),materials.size());

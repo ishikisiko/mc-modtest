@@ -32,21 +32,23 @@ class RoadGradeAvoidanceTest {
     private static RoadPlan route(List<Cell> cells){return RoadSavedDataTest.route("nanjiang","ximo",cells);}
     @Test void ownerFenceInOuterGradingCanBeKeptWithoutNarrowingTheCarriage()throws Exception {
         WorldPlan world;try(var in=getClass().getResourceAsStream(WorldPlanRules.RESOURCE)){assertNotNull(in);world=new WorldPlan(-6259944962606258298L,new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8)));}
-        // 当前固定输入包含东荒府前四个切片及其新地形；围栏处的地形与保护断言继续保持。
-        assertEquals("80a818087afb1ceaf3afd00b360566c90d6ce07168c428c569d80ba6689622ee",world.fingerprint());
-        assertEquals(73,world.surfaceY(-3790,5295));
+        // 固定横断面与障碍物的相对关系，避免依赖整张大陆的资源指纹。
+        int surface=world.surfaceY(-3790,5295);
+        int feet=surface*2+1;
         var line=RoadGeometry.densify(List.of(new RoadAStar.Point(-3779,5293),new RoadAStar.Point(-3788,5284)));
-        Map<Long,Cell> body=new LinkedHashMap<>();for(var p:line)for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){var c=new Cell(p.x()+dx,p.z()+dz,147,false);body.put(c.key(),c);}
+        Map<Long,Cell> body=new LinkedHashMap<>();for(var p:line)for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){var c=new Cell(p.x()+dx,p.z()+dz,feet,false);body.put(c.key(),c);}
         var styled=RoadOfficialStyle.apply(List.copyOf(body.values()),rules,world.rules().seaLevel,world::surfaceY,(x,z)->true);
         var before=RoadNetworkGeometry.index(styled);long fence=Cell.key(-3790,5295);var outer=before.get(fence);
-        assertNotNull(outer);assertEquals(3,outer.band());assertTrue(RoadPaver.low(world,rules,outer)<=70);assertTrue(RoadPaver.high(world,rules,outer)>=70);
+        assertNotNull(outer);assertEquals(3,outer.band());
+        int fenceY=RoadPaver.low(world,rules,outer);
+        assertTrue(fenceY<=RoadPaver.high(world,rules,outer));
         var job=new RoadSavedData.Job(Set.of("nanjiang--ximo"),List.of(),styled);
-        var terrain=new Terrain();var obstacle=new BlockPos(-3790,70,5295);terrain.states.put(obstacle,Blocks.DARK_OAK_FENCE.defaultBlockState());
+        var terrain=new Terrain();var obstacle=new BlockPos(-3790,fenceY,5295);terrain.states.put(obstacle,Blocks.DARK_OAK_FENCE.defaultBlockState());
         assertTrue(RoadPaver.protectedAt(terrain,world,rules,obstacle));
         assertEquals(1,RoadPaver.trimObstructedGrades(terrain,world,rules,job,outer.chunk()));assertFalse(job.after.containsKey(fence));
         assertEquals(Blocks.DARK_OAK_FENCE.defaultBlockState(),terrain.getBlockState(obstacle));
         for(var c:styled)if(c.key()!=fence)assertEquals(c,job.after.get(c.key()));
-        for(var p:line)for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){var c=job.after.get(Cell.key(p.x()+dx,p.z()+dz));assertNotNull(c);assertTrue(c.band()<2);assertEquals(147,c.feet2());}
+        for(var p:line)for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){var c=job.after.get(Cell.key(p.x()+dx,p.z()+dz));assertNotNull(c);assertTrue(c.band()<2);assertEquals(feet,c.feet2());}
         assertTrue(job.chunk(outer.chunk()).stream().noneMatch(c->c.key()==fence));
         assertTrue(job.writeChunks.stream().flatMap(e->e.getValue().stream()).noneMatch(c->c.after().key()==fence));
     }

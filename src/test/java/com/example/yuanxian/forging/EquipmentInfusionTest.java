@@ -226,6 +226,11 @@ class EquipmentInfusionTest {
             for(var trait:recipe.traits())for(int cap=1;cap<=4;cap++)for(int quality=1;quality<=4;quality++) {
                 // No pattern knowledge or TEMPER component is required for a finished item.
                 var input=equipment(recipe.id(),quality);var preparation=EquipmentInfusion.prepare(input,trait,cap);
+                if (com.example.yuanxian.forging.array.DingCrafting.requiresDing(recipe.id())) {
+                    assertEquals(2, preparation.reason(), recipe.id());
+                    assertEquals(ForgeMark.uninfused(quality),input.get(ModDataComponents.FORGE_MARK.get()));
+                    continue;
+                }
                 assertTrue(preparation.valid(),recipe.id()+"/"+trait+"/"+cap);
                 assertEquals(new ForgeMark(trait,quality),preparation.result().get(ModDataComponents.FORGE_MARK.get()));
                 assertEquals(WorkshopRules.get().infusionCosts(recipe,trait),preparation.costs());

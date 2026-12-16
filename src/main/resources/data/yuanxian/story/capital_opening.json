@@ -85,12 +85,6 @@
     "outside_city_radius": 160
   },
   "place_overrides": {
-    "ximo": {
-      "guide": {
-        "home": "south_wall_03_rest",
-        "work": "gate_entry"
-      }
-    },
     "zhongzhou": {
       "guide": {
         "home": "guide_rest",

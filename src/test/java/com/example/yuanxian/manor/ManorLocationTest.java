@@ -25,7 +25,7 @@ class ManorLocationTest {
             assertEquals(Math.max(0,origin.get(1).getAsInt()),site.y());
             assertEquals(Math.min(bundle.height,origin.get(1).getAsInt()+size.get(1).getAsInt()),site.y()+site.height());
             if(bundle.regionId.equals("donghai"))assertEquals(size.get(2).getAsInt(),site.width());
-            if(bundle.regionId.equals("moyu")) {assertTrue(origin.get(1).getAsInt()<0);assertEquals(0,site.y());}
+            assertTrue(site.y() >= 0 && site.y()+site.height() <= bundle.height);
             total++;
         }
         assertEquals(7,total);

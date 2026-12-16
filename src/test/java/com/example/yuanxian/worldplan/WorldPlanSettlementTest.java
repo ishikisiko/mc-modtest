@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class WorldPlanSettlementTest {
     @Test void sitesAreSeededBoundedAndSharedWithSectReservations() throws Exception {
-        var rules=WorldPlanV4Test.load(WorldPlanRules.V5_RESOURCE);var r=rules.settlements;
+        var rules=WorldPlanTest.rules();var r=rules.settlements;
         Set<Integer> rotations=new HashSet<>();Set<String> positions=new HashSet<>();
         for(long seed:new long[]{0,1,-1,42,-42,20261017,20261025,Long.MIN_VALUE,Long.MAX_VALUE}) {
             var plan=new WorldPlan(seed,rules);
@@ -37,19 +37,15 @@ class WorldPlanSettlementTest {
         }
         assertEquals(Set.of(0,1,2,3),rotations);assertTrue(positions.size()>9);
     }
-    @Test void earlierWorldsKeepTheirPlanSchemaAndCityAssets() throws Exception {
-        for(String source:List.of(WorldPlanRules.LEGACY_RESOURCE,WorldPlanRules.V2_RESOURCE,WorldPlanRules.V3_RESOURCE,WorldPlanRules.RESOURCE)) {
-            var rules=WorldPlanV4Test.load(source);var plan=new WorldPlan(20261025,rules);
-            assertNull(rules.settlements);assertTrue(plan.settlements().isEmpty());
-            assertFalse(plan.manifest().has("settlements"));assertEquals(1,plan.graph().geometry().reservations().size());
-        }
-        var old=WorldPlanV4Test.load(WorldPlanRules.RESOURCE);var current=WorldPlanV4Test.load(WorldPlanRules.V5_RESOURCE);
-        assertEquals(old.city.layoutHash(),current.city.layoutHash());assertEquals(old.city.tiles(),current.city.tiles());
-        assertEquals(new WorldPlan(20261025,old).spawn(),new WorldPlan(20261025,current).spawn());
-        assertEquals(new WorldPlan(20261025,old).city(),new WorldPlan(20261025,current).city());
+    @Test void savedPlanContainsSettlementsAlongsideAllEightCities() throws Exception {
+        var plan=new WorldPlan(20261025,WorldPlanTest.rules());
+        var manifest=plan.manifest();
+        assertFalse(plan.settlements().isEmpty());
+        assertEquals(plan.settlements().size(),manifest.getAsJsonArray("settlements").size());
+        assertEquals(8,manifest.getAsJsonArray("cities").size());
     }
     @Test void frozenSitingUsesTheOwnedAssetAndRejectsMalformedBounds() throws Exception {
-        var rules=WorldPlanV4Test.load(WorldPlanRules.V5_RESOURCE);var r=rules.settlements;var asset=BayTerracesLayout.current();
+        var rules=WorldPlanTest.rules();var r=rules.settlements;var asset=BayTerracesLayout.current();
         assertEquals(asset.layoutHash,r.layoutHash);assertEquals(asset.size,r.size);assertEquals(asset.margin,r.margin);
         assertArrayEquals(asset.sampleOffsets(),r.sampleOffsets());
         for(String field:List.of("attempts_per_region","maximum_sites","search_radius")){

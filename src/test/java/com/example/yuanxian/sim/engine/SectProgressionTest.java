@@ -115,6 +115,11 @@ class SectProgressionTest {
             ctx.state.day = beforeOpening ? 0 : 2400;
             var leader = People.create(ctx, SimRng.at(ctx.state.seed, ctx.day(), 9999, Purpose.FOUNDING),
                     new int[]{50, 20, 10, 10, 10}, ctx.realms.indexOf("nascent_soul"), 0, 100L*ctx.dpy, "beiyuan");
+            // 日常立宗不能占用三个预留创宗位。先验证满员，再让普通宗门腾出山门。
+            assertNull(SectPolitics.foundSect(ctx, leader, null, List.of(), -1, TextKeys.SECT_FOUNDED));
+            var vacant = ctx.activeSects().stream().filter(s -> beforeOpening
+                    ? s.tierId.equals("headquarters") : s.homeRegionId.equals("beiyuan")).findFirst().orElseThrow();
+            ctx.state.sects.remove(vacant.id);
             var created = SectPolitics.foundSect(ctx, leader, null, List.of(), -1, TextKeys.SECT_FOUNDED);
             assertNotNull(created);
             assertEquals("nascent_soul",ctx.realm(leader).id()); assertEquals(0,leader.stage);

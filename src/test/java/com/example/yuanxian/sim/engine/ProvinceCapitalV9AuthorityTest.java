@@ -17,7 +17,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** V9 沿用已有命簿与山门语义；不增加交易细节验收。 */
+/** 验证当前省城的生活点容量、命簿与山门归属。 */
 class ProvinceCapitalV9AuthorityTest {
     private static WorldPlanRules rules(String resource) throws Exception {
         try (var input = ProvinceCapitalV9AuthorityTest.class.getResourceAsStream(resource)) {
@@ -32,8 +32,7 @@ class ProvinceCapitalV9AuthorityTest {
         return state;
     }
 
-    @Test void frozen192PlaceBudgetSurvivesRestoreAndRejectsOverflow() throws Exception { checkBudget(WorldPlanRules.V9_RESOURCE); }
-    @Test void v11RetainsTheSameFrozenLifeBudget() throws Exception { checkBudget(WorldPlanRules.V11_RESOURCE); }
+    @Test void defaultBudgetSurvivesRestoreAndRejectsOverflow() throws Exception { checkBudget(WorldPlanRules.RESOURCE); }
     private void checkBudget(String resource) throws Exception {
         var rules = rules(resource); var plan = new WorldPlan(20261029, rules);
         var data = WorldSim.loadData(rules.capitals.lifeOpener(opener()));
@@ -52,7 +51,6 @@ class ProvinceCapitalV9AuthorityTest {
         assertEquals(192, restored.lifeSite("budget").orElseThrow().places().size());
     }
 
-    @Test void genesisEntrantsAndGatesUseTheSameEightRegionSemanticsAsV8() throws Exception { checkAuthority(WorldPlanRules.V9_RESOURCE); }
     @Test void v11RetainsEightRegionAuthority() throws Exception { checkAuthority(WorldPlanRules.V11_RESOURCE); }
     private void checkAuthority(String resource) throws Exception {
         var rules = rules(resource); var plan = new WorldPlan(20261029, rules);
@@ -67,7 +65,8 @@ class ProvinceCapitalV9AuthorityTest {
         assertTrue(ctx.state.sects.values().stream().anyMatch(s -> StrictMath.hypot(s.gateX, s.gateZ) > ctx.rules.gates().maxRadius()));
         for (var sect : ctx.state.sects.values()) {
             assertTrue(GatePlacement.valid(ctx, sect.homeRegionId, sect.gateX, sect.gateZ, sect.id), sect.name);
-            assertFalse(plan.graph().geometry().reserved(sect.gateX, sect.gateZ, ctx.rules.gates().minSpacing()));
+            assertEquals(1, plan.builtSectSites().stream().filter(site ->
+                    site.regionId().equals(sect.homeRegionId) && site.gateX() == sect.gateX && site.gateZ() == sect.gateZ).count());
             assertTrue(SimContext.admitsSects(ctx.region(sect.homeRegionId)));
         }
     }

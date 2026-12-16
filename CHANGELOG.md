@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.10
+
+- 西漠向导改住城内现有客房。宗门临水接坡按施工使用的自然水面计算高度，未施工处保留海底。
+- 补齐炼灵时独立导出的装备展示位置和缩放比例。
+
 ## 0.203.9
 
 - 北原夜市的八处摊位改照 12 月 12 日体素预览落成细木作：瓦顶或布檐、木柱斗拱、镶板柜台、石灶和柜上陈设都按预览摆放，招牌换成双字横匾，不再用整格方块和羊毛搭摊。横跨步道的灯串、灯杆、暖炉广场、四张食桌和十个街坊人物也照预览重做。八个交易柜台随预览柜面重新定位，货单不变。

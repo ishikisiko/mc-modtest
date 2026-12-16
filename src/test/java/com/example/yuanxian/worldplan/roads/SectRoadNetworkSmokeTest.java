@@ -2,6 +2,7 @@ package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.*;
 import java.util.*;
+import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -44,7 +45,11 @@ class SectRoadNetworkSmokeTest {
         var restored=RoadLayout.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,encoded).getOrThrow();
         restored.requireIdentity(world,rules);assertEquals(layout.hash(),restored.hash());
         try(var cached=new RoadGeneration(Optional.of(restored))){cached.bind(world);assertEquals("cached",cached.progress().phase());assertSame(restored,cached.await());}
-        assertEquals(world.cities().size()-1+world.sectSites().size(),network.routes().size());
+        assertEquals(world.cities().size()-1+world.builtSectSites().size(),network.routes().size());
+        var reserved=world.sectSites().stream().filter(s->s.foundingOnly()).map(s->s.id()).toList();
+        assertEquals(reserved.size(),network.foundingRoutes().size());
+        assertEquals(Set.copyOf(reserved),network.foundingRoutes().stream().map(RoadPlan::from).collect(java.util.stream.Collectors.toSet()));
+        assertTrue(network.routes().stream().noneMatch(route->reserved.contains(route.from())));
         for(var route:network.routes())if(world.sectSite(route.from()).isPresent()){
             var site=world.sectSite(route.from()).orElseThrow();assertEquals(site.regionId(),route.to());
             assertEquals(rules.sectSpurs.width(),route.width());
@@ -58,7 +63,11 @@ class SectRoadNetworkSmokeTest {
         var body=new HashMap<Long,RoadPlan.Cell>();for(var c:network.cells())if(!c.existing()&&c.band()<2)body.put(c.key(),c);
         var reached=new HashSet<Long>();var queue=new ArrayDeque<RoadPlan.Cell>();var first=body.values().iterator().next();reached.add(first.key());queue.add(first);
         while(!queue.isEmpty()){
-            var c=queue.remove();for(var d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){var n=body.get(RoadPlan.Cell.key(c.x()+d[0],c.z()+d[1]));if(n!=null&&Math.abs(n.feet2()-c.feet2())<=1&&reached.add(n.key()))queue.add(n);}
+            var c=queue.remove();
+            for(var side:Direction.Plane.HORIZONTAL){
+                var n=body.get(RoadPlan.Cell.key(c.x()+side.getStepX(),c.z()+side.getStepZ()));
+                if(n!=null && RoadStairPlanner.walkable(c,n,side) && reached.add(n.key()))queue.add(n);
+            }
         }
         assertEquals(body.size(),reached.size(),"完整道路通行面必须物理连通，不能只靠路线标签宣称接通");
         for(var c:network.cells())if(!c.existing())for(var s:world.sectSites())
