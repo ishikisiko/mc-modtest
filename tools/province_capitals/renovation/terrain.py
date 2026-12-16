@@ -5,6 +5,7 @@ import json
 import math
 from zipfile import ZipFile
 import numpy as np
+from PIL import Image, ImageFilter
 from province_capitals.vegetation import enclosed_columns, scenery_boxes
 from .frontage import scene_flight
 from pathlib import Path
@@ -151,7 +152,10 @@ def scenery(world,cfg,plan,boundary,skip=()):
     # 这些色号专属于整城稿 build.py 里的树干和树冠；浮岛根须、廊柱及盆栽另用材质。
     foliage={'365c49','456948','4c7053','466a53','507656','5a7c59',
              'be9ca2','ccafb3','aa8f9b','68905b','769065','8a9e6a'}
-    boxes=scenery_boxes([b for i,b in enumerate(plan['boxes']) if i not in skip],enclosed_columns(world.w,world.d,boundary),
+    # 灵岳城墙向墙心两侧各扩一格。树根再向城内让出树干和枝叶的位置，整棵树随树根取舍。
+    inside = enclosed_columns(world.w,world.d,boundary)
+    tree_sites = np.asarray(Image.fromarray(inside.astype('uint8')).filter(ImageFilter.MinFilter(7)), bool)
+    boxes=scenery_boxes([b for i,b in enumerate(plan['boxes']) if i not in skip],tree_sites,
                         lambda b: b[6]=='645741',lambda b: b[6] in foliage,scale=s)
     for x,y,z,w,h,d,col,angle in boxes:
         state=palette[col]

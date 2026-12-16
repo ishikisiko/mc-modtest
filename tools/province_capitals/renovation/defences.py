@@ -4,7 +4,7 @@ import json
 import numpy as np
 from PIL import Image,ImageDraw
 from qianji.runtime_export import sign_payload
-from . import corner_tower, gate_gallery, lingyue_gate
+from . import corner_tower, gate_gallery, lingyue_gate, lingyue_wall
 from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,WATER,public_path,wall_points
 from province_capitals.vegetation import enclosed_columns
 
@@ -20,22 +20,31 @@ def draw(world,cfg,data,region,plots):
     models={r['id']:r for r in json.loads((DESIGN/'gates/gates.json').read_text())}
     detailed=cfg.get('streetscape',False)
     points=wall_points(cfg,data,region)
-    if region=='donghuang':
-        towers=[(x,z) for x,_,z in data['wall']['towers_xyz']]
-    elif not detailed and region!='beiyuan':
-        towers=[(round(x*sc),round(z*sc)) for x,z in cfg['towers']]
     enclosed=enclosed_columns(world.w,world.d,points)
-    image=Image.new('L',(world.w,world.d))
     for a,b,A,B in plots:
         if not enclosed[b:B,a:A].all():raise ValueError(('城防线须包住地块',region,[a,b,A,B]))
-    ImageDraw.Draw(image).line(points,fill=1,width=3,joint='curve')
-    mask=np.array(image,bool);wall='yuanxian:manor_'+region+'_stone_dark'
     # 北原的巡墙道、角楼和湖闸已包含在整城体素图里；南关仍使用共用门机。
     culverts={}
-    if region!='beiyuan' and not detailed:
+    if region=='lingyue':
+        towers=[(round(x*sc),round(z*sc)) for x,z in cfg['towers']]
+        (_,px,pz,_,grade),=cfg['gates']
+        gate=(round(px*sc),grade+lift,round(pz*sc))
+        wall=lingyue_gate.BASE
+        crown=crown_heights(world.ground,wall_centers(points),None,gate=gate)
+        mask=crown>0
+        lingyue_wall.build(world,crown,enclosed,gate,towers,corner_tower.RING)
+        for x,z in towers:
+            corner_tower.build(world,x,z,crown,enclosed,lingyue=True)
+    else:
+        image=Image.new('L',(world.w,world.d))
+        ImageDraw.Draw(image).line(points,fill=1,width=3,joint='curve')
+        mask=np.array(image,bool)
+        wall='yuanxian:manor_'+region+'_stone_dark'
+    if region=='donghuang':
         # 东荒以较低陆门的铺地标高作为平地墙的起算面。
-        flat_grade = min(row[-1] for row in cfg['gates']) + lift if region=='donghuang' else None
-        culverts=build_wall(world,data,points,towers,mask,wall,enclosed,flat_grade=flat_grade)
+        towers=[(x,z) for x,_,z in data['wall']['towers_xyz']]
+        flat_grade = min(row[-1] for row in cfg['gates']) + lift
+        culverts=build_donghuang_wall(world,data,points,towers,mask,wall,enclosed,flat_grade)
     entries=[];passages=[];cores=[]
     for gid,px,pz,facing,grade in cfg['gates']:
         g=models[gid];cx,cz=round(px*sc),round(pz*sc);floor=grade+lift
@@ -48,10 +57,11 @@ def draw(world,cfg,data,region,plots):
         materials={'wood':FRAME,'flag':'yuanxian:manor_'+region+'_cloth','metal':'yuanxian:manor_town_forged_iron',
                    'cut':STONE,'trim':'yuanxian:manor_town_forged_iron','tile':'yuanxian:manor_'+region+'_roof',
                    'stone':'yuanxian:manor_'+region+'_stone','accent':wall,'lamp':LAMP}
-        if not detailed:
+        if gid=='lingyue':
+            materials.update(stone=lingyue_gate.BRICK,cut=lingyue_gate.TRIM)
+        elif not detailed:
             for x,y,z,w,h,d,mat in g['boxes']:
                 world.box(*point(x,y+1,z),w,h,d,materials[mat])
-        if not detailed and gid != 'lingyue':
             py=round(g['plaque'][1])+1;pz=min(round(g['plaque'][2]), world.d-cz-2 if sign==1 else cz-1)
             backing=point(0,py,pz);label=tuple(point(0,py,pz+1))
             world.set(*backing,FRAME);world.set(*label,'minecraft:dark_oak_wall_sign[facing='+facing+',waterlogged=false]')
@@ -74,9 +84,9 @@ def draw(world,cfg,data,region,plots):
                 u,_,b=point(side*dx,0,plane-1)
                 low=min(int(world.ground[b,u])+1,floor+1)
                 world.blocks[low:floor+high+1,b,u]=world.code(materials['stone'])
-                world.set(u,floor+high+1,b,STONE)
+                world.set(u,floor+high+1,b,materials['cut'])
             u,_,b=point(side*(width+1),0,plane)
-            world.blocks[min(int(world.ground[b,u])+1,floor+1):floor+high+1,b,u]=world.code(STONE)
+            world.blocks[min(int(world.ground[b,u])+1,floor+1):floor+high+1,b,u]=world.code(materials['cut'])
         # 内侧值房及可操作的绞盘前地坪。
         if not detailed:
             hut={'donghuang-south':(4,-18),'donghuang-north':(-6,-27),'lingyue':(10,-13),'beiyuan':(-11,-15)}[gid]
@@ -127,16 +137,16 @@ def draw(world,cfg,data,region,plots):
                 u,v,b=point(x,y,plane)
                 if not edge and y<=high:
                     world.set(u,v,b,'yuanxian:city_gate_passage[facing='+('west' if x*sign<0 else 'east')+',fill=0]')
-                else:world.set(u,v,b,STONE)
-        # 两侧承重墙从实际山脚砌至门台，一端搭到沿山围墙、一端包住活动门扇。
-        # 厚度两格以封住斜向的单格绕行，门槛两侧保留原定的开口尺寸。
-        for side in (-1,1):
-            for dx in (half+1,half+2):
-                for dz in range(plane-1,depth+3):
-                    u,_,b=point(side*dx,0,dz)
-                    if not 0<=b<world.d:continue
-                    ground=int(world.ground[b,u])
-                    world.blocks[min(ground+1,floor+1):max(ground+5,floor+high+1),b,u]=world.code(materials['stone'])
+                else:world.set(u,v,b,materials['cut'])
+        # 石阶南关整座门台由专用施工器砌到山脚。其余城门在门槽两侧各补两格承重墙。
+        if gid!='lingyue':
+            for side in (-1,1):
+                for dx in (half+1,half+2):
+                    for dz in range(plane-1,depth+3):
+                        u,_,b=point(side*dx,0,dz)
+                        if not 0<=b<world.d:continue
+                        ground=int(world.ground[b,u])
+                        world.blocks[min(ground+1,floor+1):max(ground+5,floor+high+1),b,u]=world.code(materials['stone'])
         surface=[point(x,1,z) for z in range(-depth-2,depth+2) for x in range(-2,3)]
         entries.append(dict(id=gate_id,position=entry,facing=facing))
         passage_id=gate_id+('_relay_passage' if region=='donghuang' else '_entry_passage')
@@ -170,17 +180,14 @@ def wall_centers(points):
     return center
 
 
-def crown_heights(ground, center, flat_grade):
+def crown_heights(ground, center, flat_grade, *, gate=None):
     # 东荒只取墙心 3×3 里的最高地面，避免崖顶标高延伸到谷底。其他城保留巡道的逐格收坡。
     radius=1 if flat_grade is not None else 3
     heights=np.array([int(ground[max(0,z-radius):z+radius+1,max(0,x-radius):x+radius+1].max())+WALL_HEIGHT
                       for x,z in center])
-    if flat_grade is not None:
-        heights=np.maximum(heights,flat_grade+WALL_HEIGHT)
-    else:
-        while True:
-            prev=heights;heights=np.maximum.reduce([prev,np.roll(prev,1)-1,np.roll(prev,-1)-1])
-            if np.array_equal(prev,heights):break
+    if flat_grade is None:
+        return lingyue_wall.terraces(ground,center,heights,gate)
+    heights=np.maximum(heights,flat_grade+WALL_HEIGHT)
     crown=np.zeros_like(ground)
     for (x,z),y in zip(center,heights):
         patch=crown[max(0,z-2):z+3,max(0,x-2):x+3];np.maximum(patch,y,out=patch)
@@ -210,33 +217,23 @@ def culvert_surfaces(world, wet_wall):
     return surfaces
 
 
-def build_wall(world,data,points,towers,mask,wall,enclosed,*,flat_grade=None):
+def build_donghuang_wall(world,data,points,towers,mask,wall,enclosed,flat_grade):
     center=wall_centers(points)
     crown=crown_heights(world.ground,center,flat_grade)
     centers=set(center)
-    donghuang=flat_grade is not None
-    surfaces=culvert_surfaces(world,mask & data['field']['water']) if donghuang else {}
+    surfaces=culvert_surfaces(world,mask & data['field']['water'])
     body=world.code(wall)
     for z,x in zip(*np.where(mask)):
         y=int(world.ground[z,x]);top=int(crown[z,x])
-        if donghuang:
-            if not top:raise ValueError(f'东荒墙列离墙心过远：{x}, {z}')
-            top=max(top,y+2)
+        if not top:raise ValueError(f'东荒墙列离墙心过远：{x}, {z}')
+        top=max(top,y+2)
         if (z,x) in surfaces and not y < surfaces[z,x] <= top-2:
             raise ValueError(f'东荒水洞没有留出水孔和上部砌体：{x}, {z}')
         world.blocks[y+1:top,z,x]=body
         world.set(x,top,z,PAVE)
         if (x,z) not in centers and not enclosed[z,x] and (x+z)%4<2:world.set(x,top+1,z,STONE)
     for x,z in towers:
-        if donghuang:
-            corner_tower.build(world,x,z,crown,enclosed)
-            continue
-        y=int(crown[max(0,z-3):z+4,max(0,x-3):x+4].max())
-        bottom=int(world.ground[max(0,z-3):z+4,max(0,x-3):x+4].min())
-        world.box(x,bottom,z,5,y-bottom+1,5,wall)
-        for sx in (-2,2):
-            for sz in (-2,2):world.box(x+sx,y+1,z+sz,1,3,1,FRAME)
-        world.box(x,y+4,z,7,1,7,STONE);world.box(x,y+5,z,5,1,5,wall)
+        corner_tower.build(world,x,z,crown,enclosed)
     return surfaces
 
 

@@ -1,4 +1,5 @@
-"""从正式地形和城防重建石阶南关，核对门扇、石阶、横匾和灯具。"""
+"""从正式地形和城防重建石阶南关、随坡城墙和角楼。"""
+from itertools import product
 import json
 import unittest
 
@@ -23,11 +24,88 @@ class LingyueGateTest(unittest.TestCase):
         terrain.base(world, cfg, data, 'lingyue')
         defences.draw(world, cfg, data, 'lingyue', [])
         cls.world = world
+        cls.towers = [(round(x*cfg['scale']), round(z*cfg['scale'])) for x, z in cfg['towers']]
         cls.gate, = world.city['city_gates']
         cls.x, cls.y, cls.z = cls.gate['door']
 
     def state(self, x, y, z):
         return self.world.states[self.world.blocks[y, z, x]]
+
+    def at_gate(self, dx, dy, dz):
+        return self.state(self.x+dx, self.y-1+dy, self.z+5+dz)
+
+    def test_slate_roofs_windows_and_open_gallery(self):
+        for center, beam, depth in ((-11, 18, 4), (0, 16, 3), (11, 18, 4)):
+            for side, facing in ((-1, 'south'), (1, 'north')):
+                for rise in range(1, depth):
+                    tile = self.at_gate(center, beam+rise, side*(depth-rise))
+                    self.assertEqual(lingyue_gate.stairs('deepslate_tile', facing), tile)
+                if center:
+                    self.assertEqual(lingyue_gate.POST, self.at_gate(center, 15, side*3))
+                    self.assertEqual(lingyue_gate.PLASTER, self.at_gate(center+1, 15, side*2))
+                    for x in (center-2, center+2):
+                        for y in (14, 15):
+                            self.assertEqual('minecraft:air', self.at_gate(x, y, side*2))
+                        shutter = self.at_gate(x, 16, side*2)
+                        self.assertTrue(shutter.startswith('minecraft:spruce_trapdoor['))
+                        self.assertIn('facing='+facing, shutter)
+                        self.assertIn('open=true', shutter)
+            self.assertEqual(lingyue_gate.TILE, self.at_gate(center, beam+depth-1, 0))
+            self.assertEqual(lingyue_gate.slab('stone_brick'), self.at_gate(center, beam+depth, 0))
+        for x in range(-11, 12):
+            self.assertNotEqual('minecraft:air', self.at_gate(x, 12, 0))
+            for y in (13, 14):
+                self.assertEqual('minecraft:air', self.at_gate(x, y, 0))
+
+    def test_walls_meet_both_wings_at_the_belt_and_leave_the_front_clear(self):
+        for side in (-1, 1):
+            for x in range(19, 24):
+                for z in (2, 3, 4):
+                    self.assertEqual('minecraft:polished_tuff', self.at_gate(x*side, 6, z))
+                    self.assertEqual('minecraft:tuff_bricks', self.at_gate(x*side, 5, z))
+                    self.assertEqual('minecraft:deepslate_bricks', self.at_gate(x*side, 0, z))
+            for x in range(8, 19):
+                self.assertEqual('minecraft:polished_tuff', self.at_gate(x*side, 6, 6))
+                for z in range(7, 13):
+                    self.assertEqual('minecraft:air', self.at_gate(x*side, 4, z))
+
+    def test_wall_courses_paired_merlons_and_all_ten_towers(self):
+        w = self.world
+        self.assertEqual('minecraft:tuff_bricks', w.city['town_wall']['material'])
+        self.assertEqual(10, len(set(self.towers)))
+        path = np.zeros_like(w.ground, bool)
+        for x, z in defences.wall_centers(w.city['town_wall']['points']):
+            path[z-1:z+2, x-1:x+2] = True
+        path[self.z:self.z+11, self.x-18:self.x+19] = False
+        for x, z in self.towers:
+            path[z-4:z+5, x-4:x+5] = False
+            floors = np.flatnonzero(w.blocks[:, z, x] == w.ids['minecraft:spruce_planks'])
+            deck, = floors
+            self.assertEqual('minecraft:tuff_bricks', self.state(x, deck-1, z))
+            for dx, dz in product((-2, 2), repeat=2):
+                self.assertEqual(lingyue_gate.POST, self.state(x+dx, deck+2, z+dz))
+            self.assertEqual(lingyue_gate.slab('deepslate_tile'), self.state(x, deck+8, z))
+
+        teeth = set()
+        crest = np.zeros_like(w.ground)
+        for z, x in zip(*np.nonzero(path)):
+            top, = np.flatnonzero(w.blocks[:, z, x] == w.ids['minecraft:polished_tuff'])
+            crest[z, x] = top
+            self.assertEqual('minecraft:deepslate_bricks', self.state(x, w.ground[z, x]+1, z))
+            self.assertEqual('minecraft:tuff_bricks', self.state(x, top-1, z))
+            above = self.state(x, top+1, z)
+            self.assertIn(above, ('minecraft:air', 'minecraft:stone_bricks'))
+            self.assertEqual('minecraft:air', self.state(x, top+2, z))
+            if above == 'minecraft:stone_bricks':
+                teeth.add((x, top+1, z))
+        for axis in (0, 1):
+            adjacent = path & np.roll(path, 1, axis)
+            delta = crest - np.roll(crest, 1, axis)
+            self.assertLessEqual(abs(delta[adjacent]).max(), 1)
+        self.assertTrue(teeth)
+        for x, y, z in teeth:
+            neighbors = {(x-1,y,z), (x+1,y,z), (x,y,z-1), (x,y,z+1)}
+            self.assertEqual(1, len(neighbors & teeth), (x, y, z))
 
     def test_moving_door_and_passage_are_clear(self):
         self.assertTrue(self.state(*self.gate['controller']).startswith('yuanxian:city_gate_winch['))

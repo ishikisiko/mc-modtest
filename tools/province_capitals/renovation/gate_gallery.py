@@ -34,9 +34,9 @@ def stone_test(original):
     return {p: STONE if state in STONE_FACES else state for p, state in original.items()}
 
 
-def fence_state(direction):
+def fence_state(direction, wood='spruce'):
     along_x = direction == 'x'
-    return block('spruce_fence', east='true' if along_x else 'false',
+    return block(wood+'_fence', east='true' if along_x else 'false',
                  north='false' if along_x else 'true', south='false' if along_x else 'true',
                  west='true' if along_x else 'false', waterlogged='false')
 
