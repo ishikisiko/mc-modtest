@@ -111,8 +111,8 @@
           112
         ]
       ],
-      "perimeter_cells": 469,
-      "interior_cells": 19761,
+      "perimeter_cells": 472,
+      "interior_cells": 19869,
       "district_widths": [
         49,
         53,
@@ -134,8 +134,8 @@
         3479,
         3087,
         3358,
-        930,
-        699
+        945,
+        720
       ]
     },
     {
@@ -157,8 +157,8 @@
           108
         ]
       ],
-      "perimeter_cells": 484,
-      "interior_cells": 19519,
+      "perimeter_cells": 486,
+      "interior_cells": 19627,
       "district_widths": [
         49,
         48,
@@ -180,8 +180,8 @@
         3147,
         2816,
         3650,
-        1045,
-        879
+        1061,
+        899
       ]
     },
     {
@@ -203,8 +203,8 @@
           110
         ]
       ],
-      "perimeter_cells": 461,
-      "interior_cells": 16775,
+      "perimeter_cells": 463,
+      "interior_cells": 17011,
       "district_widths": [
         49,
         49,
@@ -226,8 +226,146 @@
         2765,
         2855,
         3504,
-        42,
-        58
+        125,
+        138
+      ]
+    },
+    {
+      "seed": 2,
+      "family": "oval",
+      "modifier": "barbican",
+      "center_x": 76,
+      "lanes": [
+        [
+          18,
+          20
+        ],
+        [
+          59,
+          61
+        ],
+        [
+          107,
+          109
+        ]
+      ],
+      "perimeter_cells": 572,
+      "interior_cells": 14565,
+      "district_widths": [
+        49,
+        41,
+        50,
+        64,
+        72,
+        68,
+        72,
+        73,
+        29,
+        36
+      ],
+      "district_cells": [
+        722,
+        143,
+        247,
+        2122,
+        2426,
+        1669,
+        1981,
+        3577,
+        98,
+        98
+      ]
+    },
+    {
+      "seed": 7,
+      "family": "oval",
+      "modifier": "bastion",
+      "center_x": 84,
+      "lanes": [
+        [
+          17,
+          19
+        ],
+        [
+          59,
+          61
+        ],
+        [
+          107,
+          109
+        ]
+      ],
+      "perimeter_cells": 545,
+      "interior_cells": 14132,
+      "district_widths": [
+        49,
+        55,
+        40,
+        74,
+        66,
+        70,
+        61,
+        73,
+        37,
+        31
+      ],
+      "district_cells": [
+        699,
+        174,
+        85,
+        2279,
+        1967,
+        2036,
+        1692,
+        3577,
+        98,
+        98
+      ]
+    },
+    {
+      "seed": 21,
+      "family": "oval",
+      "modifier": "none",
+      "center_x": 80,
+      "lanes": [
+        [
+          16,
+          18
+        ],
+        [
+          60,
+          62
+        ],
+        [
+          110,
+          112
+        ]
+      ],
+      "perimeter_cells": 560,
+      "interior_cells": 14252,
+      "district_widths": [
+        49,
+        49,
+        47,
+        68,
+        70,
+        68,
+        67,
+        73,
+        37,
+        33
+      ],
+      "district_cells": [
+        665,
+        136,
+        136,
+        2394,
+        2394,
+        1747,
+        1747,
+        3358,
+        92,
+        92
       ]
     }
   ],
@@ -242,25 +380,25 @@
       "seed": 20260618,
       "family": "circle",
       "interior_cells": 19610,
-      "perimeter_cells": 462
+      "perimeter_cells": 464
     },
     {
       "seed": 20260618,
       "family": "oval",
       "interior_cells": 10898,
-      "perimeter_cells": 528
+      "perimeter_cells": 516
     },
     {
       "seed": 20260618,
       "family": "dshape",
       "interior_cells": 22669,
-      "perimeter_cells": 558
+      "perimeter_cells": 560
     },
     {
       "seed": 20260618,
       "family": "octagon",
       "interior_cells": 21640,
-      "perimeter_cells": 462
+      "perimeter_cells": 464
     },
     {
       "seed": 20260618,
@@ -278,63 +416,63 @@
       "seed": 20260719,
       "family": "circle",
       "interior_cells": 19610,
-      "perimeter_cells": 462
+      "perimeter_cells": 464
     },
     {
       "seed": 20260719,
       "family": "oval",
       "interior_cells": 12802,
-      "perimeter_cells": 468
+      "perimeter_cells": 469
     },
     {
       "seed": 20260719,
       "family": "dshape",
       "interior_cells": 22669,
-      "perimeter_cells": 558
+      "perimeter_cells": 560
     },
     {
       "seed": 20260719,
-      "family": "octagon",
-      "interior_cells": 21640,
-      "perimeter_cells": 461
-    },
-    {
-      "seed": 20260719,
-      "family": "trapezoid",
-      "interior_cells": 23836,
-      "perimeter_cells": 612
-    },
-    {
-      "seed": 20260820,
-      "family": "square",
-      "interior_cells": 25600,
-      "perimeter_cells": 636
-    },
-    {
-      "seed": 20260820,
-      "family": "circle",
-      "interior_cells": 19610,
-      "perimeter_cells": 461
-    },
-    {
-      "seed": 20260820,
-      "family": "oval",
-      "interior_cells": 11004,
-      "perimeter_cells": 572
-    },
-    {
-      "seed": 20260820,
-      "family": "dshape",
-      "interior_cells": 22669,
-      "perimeter_cells": 557
-    },
-    {
-      "seed": 20260820,
       "family": "octagon",
       "interior_cells": 21640,
       "perimeter_cells": 463
     },
     {
+      "seed": 20260719,
+      "family": "trapezoid",
+      "interior_cells": 23836,
+      "perimeter_cells": 612
+    },
+    {
+      "seed": 20260820,
+      "family": "square",
+      "interior_cells": 25600,
+      "perimeter_cells": 636
+    },
+    {
+      "seed": 20260820,
+      "family": "circle",
+      "interior_cells": 19610,
+      "perimeter_cells": 464
+    },
+    {
+      "seed": 20260820,
+      "family": "oval",
+      "interior_cells": 11004,
+      "perimeter_cells": 556
+    },
+    {
+      "seed": 20260820,
+      "family": "dshape",
+      "interior_cells": 22669,
+      "perimeter_cells": 560
+    },
+    {
+      "seed": 20260820,
+      "family": "octagon",
+      "interior_cells": 21640,
+      "perimeter_cells": 465
+    },
+    {
       "seed": 20260820,
       "family": "trapezoid",
       "interior_cells": 23836,
@@ -350,25 +488,25 @@
       "seed": 20260921,
       "family": "circle",
       "interior_cells": 19610,
-      "perimeter_cells": 462
+      "perimeter_cells": 464
     },
     {
       "seed": 20260921,
       "family": "oval",
       "interior_cells": 10268,
-      "perimeter_cells": 568
+      "perimeter_cells": 552
     },
     {
       "seed": 20260921,
       "family": "dshape",
       "interior_cells": 22669,
-      "perimeter_cells": 558
+      "perimeter_cells": 560
     },
     {
       "seed": 20260921,
       "family": "octagon",
       "interior_cells": 21640,
-      "perimeter_cells": 462
+      "perimeter_cells": 464
     },
     {
       "seed": 20260921,
@@ -386,25 +524,25 @@
       "seed": 20261022,
       "family": "circle",
       "interior_cells": 19610,
-      "perimeter_cells": 461
+      "perimeter_cells": 463
     },
     {
       "seed": 20261022,
       "family": "oval",
       "interior_cells": 14264,
-      "perimeter_cells": 461
+      "perimeter_cells": 463
     },
     {
       "seed": 20261022,
       "family": "dshape",
       "interior_cells": 22669,
-      "perimeter_cells": 557
+      "perimeter_cells": 559
     },
     {
       "seed": 20261022,
       "family": "octagon",
       "interior_cells": 21640,
-      "perimeter_cells": 460
+      "perimeter_cells": 463
     },
     {
       "seed": 20261022,

@@ -20,7 +20,9 @@ Circle and ellipse predicates use integer arithmetic. The ellipse uses
 `rz²·dx² + rx²·dz² ≤ (rx·rz)²`; no floating-point tolerance is involved.
 Every family supplies a straight south run for the gate.
 
-0.204.0 起，`TownGenerator` 先砌墙身、铺路和放置街面陈设，最后搭南门和两道跨街牌坊，避免铺路时把屋顶当作街面。南门沿当次种子确定的主街中心落位，门柱和出檐都在街宽内。六种外轮廓和三种修饰共用这套门楼，规划器的边界和门洞格集合不变。
+0.204.0 起，`TownGenerator` 先砌墙身、铺路和放置街面陈设，最后搭南门和两道跨街牌坊，避免铺路时把屋顶当作街面。南门沿当次种子确定的主街中心落位，门柱和出檐都在街宽内。六种外轮廓和三种修饰共用这套门楼。椭圆的北端如果在内城前收窄，规划器按南门直墙段的宽度补齐连接用地，再取边界砌墙。种子 2、7、21 覆盖这一情况。
+
+城墙取用地最外一列。规划器在内城前后预留墙厚，在两侧坊门外另留通道，避免把坊墙叠在外墙上。街区范围保持不变，民居和商铺在选取地基时避开城墙位置。
 
 The internal grid remains orthogonal but is seed-derived: the spine center is
 jittered by ±4 cells, three cross-lanes by bounded offsets, and each paired

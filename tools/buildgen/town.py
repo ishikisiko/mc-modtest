@@ -389,7 +389,7 @@ def _family_interior(site: TownSite, seed: int, family_id: str) -> Set[Cell2]:
         # Seat the ellipse against the south gate instead of centering a short
         # rz around mid-site (which would leave the gate band as a detached
         # island). ``rz + 1`` makes the curve begin at z=1, adjacent to the
-        # fixed gate band, while its north lobe overlaps the protected core.
+        # fixed gate band. shape_bitten joins the north end to the civic core.
         return town_curves.ellipse_interior(w, d, cx, rz + 1, rx, rz)
     if family_id == "dshape":
         return town_curves.dshape_interior(w, d, cx)
@@ -457,7 +457,13 @@ def shape_bitten(
         bitten |= _modifier_bitten(site, seed, mod)
     if protected_rect is not None:
         px0, pz0, px1, pz1 = protected_rect
-        protected = _rect(px0, pz0, px1, pz1)
+        # 最外一列用来砌墙。内城前后各留墙厚，两侧再给坊门留一格沿墙通道。
+        protected = _rect(px0, pz0-1, px1, pz1+1) | _rect(px0-2, pz0, px1+2, pz1)
+        if family_id == 'oval':
+            # 短椭圆可能在内城前收尖。沿主街补上缺口，两侧留出与南门同宽的翼墙用地。
+            center = (px0 + px1) // 2
+            half = town_curves.GATE_RUN_HALF
+            protected |= _rect(center-half, site.depth//2, center+half, pz0-1)
         bitten -= protected
     return bitten
 
@@ -1564,6 +1570,12 @@ def generate_town_plan(
     streets = set(raw_streets)
     interior_lanes: Set[Cell2] = set()
     for district in districts_out:
+        # 仍按原街区划分地块。弧线收窄处让沿街建筑用原有的向内移位规则避开墙身。
+        if district.kind in ('gate', 'market', 'residential') and wall_cells & district.cells:
+            available = district.cells - wall_cells
+            if not available:
+                continue
+            district = replace(district, cells_override=tuple(sorted(available)))
         sub_parcels, sub_alleys, sub_negatives, idx = _subdivide_district(
             district, layout, streets, rng, site.base_y, idx, seed, interior_lanes)
         parcels.extend(sub_parcels)

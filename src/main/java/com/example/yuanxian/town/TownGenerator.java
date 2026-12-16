@@ -342,6 +342,13 @@ public final class TownGenerator {
 
         int[] idx = new int[]{100};
         for (District d : districts) {
+            // 墙格在街区范围内，但不能成为民居或沿街商铺的地基。
+            if (!disjoint(d.cells, wall)) {
+                Set<Cell> available = new HashSet<>(d.cells);
+                available.removeAll(wall);
+                if (available.isEmpty()) continue;
+                d = d.withCells(available);
+            }
             subdivideDistrict(d, streets, westCivic, eastCivic, parcels, alleys,
                     openRegions, idx, seed, lanes, spineX0, spineX1);
         }
@@ -1848,7 +1855,14 @@ public final class TownGenerator {
     private static Set<Cell> perimeterInterior(long seed, ShapeSelection shape, Rect protectedCore) {
         Set<Cell> interior = familyInterior(seed, shape.family);
         interior.removeAll(modifierBitten(shape.modifier));
-        interior.addAll(protectedCore.cells());
+        // 内城前后各留一列给外墙，两侧另留坊门外的沿墙通道。
+        interior.addAll(rect(protectedCore.x0, protectedCore.z0 - 1, protectedCore.x1, protectedCore.z1 + 1));
+        interior.addAll(rect(protectedCore.x0 - 2, protectedCore.z0, protectedCore.x1 + 2, protectedCore.z1));
+        if (shape.family.equals("oval")) {
+            // 与 town.py 的保护区一致，短椭圆的北端沿主街接入内城。
+            int center = (protectedCore.x0 + protectedCore.x1) / 2;
+            interior.addAll(rect(center - GATE_RUN_HALF, DEPTH / 2, center + GATE_RUN_HALF, protectedCore.z0 - 1));
+        }
         return interior;
     }
 

@@ -6,6 +6,8 @@ from unittest import TestCase
 import numpy as np
 from PIL import Image
 
+from buildgen.groups import get_group
+from buildgen.town import TownSite, generate_town_plan, validate_town_plan
 from province_capitals.central.game_models import Factory
 from province_capitals.renovation import beiyuan, defences, gate_fittings, masonry, street_details, streetscape, terrain
 from province_capitals.renovation.gate_gallery import AIR
@@ -120,3 +122,19 @@ class CentralDefencesTest(TestCase):
             self.assertIn('half=lower', model.cells[x, y, z])
             self.assertIn('half=upper', model.cells[x, y+1, z])
             self.assertNotEqual(AIR, model.cells[x, y-1, z])
+
+
+class TownGateTest(TestCase):
+    def test_short_ovals_keep_one_wall_and_a_clear_approach_to_the_precinct(self):
+        brief = get_group('cultivation_town').scale_params['district_brief']
+        for seed in (2, 7, 21):
+            with self.subTest(seed=seed):
+                plan = generate_town_plan(seed, TownSite(), brief)
+                self.assertEqual('oval', plan.shape_family)
+                self.assertEqual([], validate_town_plan(plan)['errors'])
+                core = next(d for d in plan.districts if d.kind == 'civic_core')
+                corridor = {(x, z) for x, _ in plan.gates[0].cells for z in range(core.bounds[1]+1)}
+                self.assertLessEqual(corridor, plan.spine)
+                self.assertFalse(corridor & plan.wall_cells)
+                self.assertFalse(core.cells & plan.wall_cells)
+                self.assertFalse(plan.parcel_cells & plan.wall_cells)

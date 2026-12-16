@@ -10,6 +10,7 @@ from buildgen.town import (TownSite, _boundary, _family_interior, _layout,
                            select_perimeter_shape)
 
 SEEDS = (20260618, 20260719, 20260820, 20260921, 20261022)
+SHORT_OVALS = (2, 7, 21)  # 分别覆盖内凹门湾、侧翼、无修饰三种北端缺口。
 
 
 def snapshot(seed: int) -> dict:
@@ -40,7 +41,7 @@ def snapshot(seed: int) -> dict:
 def main() -> None:
     site = TownSite()
     payload = {
-        "snapshots": [snapshot(seed) for seed in SEEDS],
+        "snapshots": [snapshot(seed) for seed in SEEDS + SHORT_OVALS],
         "curves": [
             {"seed": seed, "family": family,
              "interior_cells": len(_family_interior(site, seed, family)),
