@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from .volume import Volume
-from . import beiyuan, donghuang_market, lingyue_market, streetscape
+from . import beiyuan, donghuang_market, lingyue_gate, lingyue_market, streetscape
 from .terrain import base,load_inputs,market_field,DESIGN,SOURCE,ROOT
 from .lots import populate
 from .streets import connect
@@ -16,6 +16,8 @@ from province_capitals.game.compile import life_inputs,write
 
 def identity(region, cfg):
     files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
+    if region == 'lingyue':
+        files.append(lingyue_gate.FONT)
     if cfg.get('streetscape'):
         files.extend(streetscape.inputs(region))
     if cfg.get('street_details'):

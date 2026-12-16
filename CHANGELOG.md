@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.203.11
+
+- 重修灵岳石阶南关。两座青瓦望楼之间接木廊，城门悬金字横匾和成对挑灯，来路的石阶与挡墙按坡度逐级衔接。
+
 ## 0.203.10
 
 - 西漠向导改住城内现有客房。宗门临水接坡按施工使用的自然水面计算高度，未施工处保留海底。

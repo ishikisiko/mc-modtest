@@ -4,7 +4,7 @@ import json
 import numpy as np
 from PIL import Image,ImageDraw
 from qianji.runtime_export import sign_payload
-from . import corner_tower, gate_gallery
+from . import corner_tower, gate_gallery, lingyue_gate
 from .terrain import DESIGN,STONE,FRAME,PAVE,LAMP,WATER,public_path,wall_points
 from province_capitals.vegetation import enclosed_columns
 
@@ -51,6 +51,7 @@ def draw(world,cfg,data,region,plots):
         if not detailed:
             for x,y,z,w,h,d,mat in g['boxes']:
                 world.box(*point(x,y+1,z),w,h,d,materials[mat])
+        if not detailed and gid != 'lingyue':
             py=round(g['plaque'][1])+1;pz=min(round(g['plaque'][2]), world.d-cz-2 if sign==1 else cz-1)
             backing=point(0,py,pz);label=tuple(point(0,py,pz+1))
             world.set(*backing,FRAME);world.set(*label,'minecraft:dark_oak_wall_sign[facing='+facing+',waterlogged=false]')
@@ -142,6 +143,9 @@ def draw(world,cfg,data,region,plots):
         passages.append(dict(id=passage_id,owner=gate_id,facing=facing,entry=entry,width=5,height=5,y=floor+1,
                              bounds=[cx-half,cz-depth-2,cx+half,cz+depth+2],surface_columns=surface))
         cores.append(dict(id=gid,controller=core,door=point(0,1,plane),span=width,height=high,facing=facing))
+        if gid=='lingyue':
+            lingyue_gate.build(world,point,cores[-1])
+            world.gate_title=g['name']
         if gid=='donghuang-south':
             gate_gallery.apply(world,point,label,backing,cores[-1],passages[-1],plane)
         world.city['life']['places'].append(dict(id=gate_id+'_entry',kind='entry',pos=entry,block_pos=entry,building_id=gate_id,block='',capacity=1))
