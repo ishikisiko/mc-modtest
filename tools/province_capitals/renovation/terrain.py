@@ -64,8 +64,11 @@ def mountain_slopes(field, relief):
         rock |= extend
 
 
-def place_cliff(world, cliff):
-    """按与城郊相同的绝对层位排岩。陡崖的外露侧面可能比常规覆盖深度更大。"""
+def place_cliff(world, cliff, *, exposed_only=False):
+    """沿用城郊岩层。铺完院落与巷道，按整地后的高差补齐新露出的崖壁。"""
+    neighbours = np.asarray(Image.fromarray(world.ground.astype('int32')).filter(ImageFilter.MinFilter(3)))
+    if exposed_only:
+        cliff = cliff & (world.ground > neighbours)
     if not cliff.any():
         return
     spec = next(s for s in json.loads(WORLD_RULES.read_text())['capital_perimeter_cliffs']
@@ -73,13 +76,22 @@ def place_cliff(world, cliff):
     strata = np.array([world.code(state) for state in spec['strata']], np.uint16)
     z, x = np.where(cliff)
     top = world.ground[z,x]
-    neighbours = np.asarray(Image.fromarray(world.ground.astype('int32')).filter(ImageFilter.MinFilter(3)))
-    bottom = np.maximum(0, np.minimum(top+1-spec['depth'], neighbours[z,x]))
+    bottom = neighbours[z,x]+1
+    if not exposed_only:
+        bottom = np.minimum(top+1-spec['depth'], bottom)
+    bottom = np.maximum(0, bottom)
     for offset in range(int((top-bottom).max())+1):
         levels = top-offset
         keep = levels >= bottom
         y = levels[keep]
-        world.blocks[y,z[keep],x[keep]] = strata[(y//spec['band_height'])%len(strata)]
+        zz,xx = z[keep],x[keep]
+        if exposed_only:
+            # 房间、地下室和门洞有显式挖空记录。只替换原本会由地形填成泥土的格子。
+            missing, = np.nonzero(world.blocks[y,zz,xx] == 0)
+            fill = [i for i in missing if (xx[i]%16,y[i],zz[i]%16)
+                    not in world.cuts.get((xx[i]//16,zz[i]//16),())]
+            y,zz,xx = y[fill],zz[fill],xx[fill]
+        world.blocks[y,zz,xx] = strata[(y//spec['band_height'])%len(strata)]
 
 
 def base(world,cfg,data,region):
@@ -89,12 +101,12 @@ def base(world,cfg,data,region):
         f=data['field'];h=np.rint(f['h']).astype('i2')+lift;wet=f['water']
         h[wet]=np.floor(f['bed'][wet]-2).astype('i2')+lift
         world.ground=h
-        cliff=mountain_slopes(f,cfg['rock_relief'])
-        place_cliff(world,cliff)
+        world.cliff = mountain_slopes(f, cfg['rock_relief'])
+        place_cliff(world, world.cliff)
         bank=(f['waterdist']<10) if 'waterdist' in f else wet
         axis,start,end,stair_width=scene_flight(data['plan'],cfg['manor_frontage']['road'])
         # 样稿还带有旧路的平面涂色。只让正式路网铺路，避免新阶下和改线处残留第二条路。
-        z,x=np.where(bank&~wet&~cliff)
+        z,x=np.where(bank&~wet&~world.cliff)
         world.blocks[h[z,x],z,x]=world.code('minecraft:gravel')
         z,x=np.where(wet)
         for layer in (1,2):world.blocks[h[z,x]+layer,z,x]=world.code(WATER)

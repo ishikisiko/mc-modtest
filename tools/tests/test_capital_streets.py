@@ -51,6 +51,22 @@ class CapitalStreetsTest(unittest.TestCase):
         self.assertTrue(w.blocks[5:7,0,6].all())
         self.assertFalse(w.blocks[:,0,7:].any())
 
+    def test_new_cut_at_courtyard_keeps_basement_and_paving(self):
+        w = Volume.__new__(Volume)
+        w.ids,w.states = {'minecraft:air':0}, ['minecraft:air']
+        w.ground = np.array([[25,25,25]],np.int16)
+        w.blocks = np.zeros((28,1,3), np.uint16)
+        cliff = np.array([[True,True,False]])
+        terrain.place_cliff(w,cliff)
+        w.ground[0,2] = 8
+        w.cuts = {(0,0):{(1,10,0)}}
+        w.blocks[25,0,1] = w.code('minecraft:stone_bricks')
+        terrain.place_cliff(w,cliff,exposed_only=True)
+        self.assertEqual('minecraft:stone_bricks',w.states[w.blocks[25,0,1]])
+        self.assertEqual(0,w.blocks[10,0,1])
+        self.assertTrue(w.blocks[11:25,0,1].all())
+        self.assertEqual(0,w.blocks[8,0,1])
+
     def test_whole_canopy_reserved_across_a_chunk_edge(self):
         blocks = np.zeros((12,8,32),np.uint16)
         tree = Tree([(2,4,15)],{(2,4,15):1,(3,4,15):1,(4,4,15):2,(4,4,16):2})

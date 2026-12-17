@@ -6,7 +6,7 @@ from pathlib import Path
 from .volume import Volume
 from . import beiyuan, donghuang_market, gate_fittings, lingyue_market, streetscape
 from lord_manors import town_materials
-from .terrain import base,load_inputs,market_field,DESIGN,SOURCE,ROOT,WORLD_RULES
+from .terrain import base,load_inputs,market_field,place_cliff,DESIGN,SOURCE,ROOT,WORLD_RULES
 from .lots import populate
 from . import access, streets
 from .defences import draw
@@ -55,7 +55,9 @@ def export(out,region,destination=None):
         streetscape.build(w,data,dst,cfg,models)
     else:
         streets.join_after_gates(w,plan)
-    if region=='donghuang':donghuang_market.dress(w,cfg,dst)
+    if region=='donghuang':
+        donghuang_market.dress(w,cfg,dst)
+        place_cliff(w,w.cliff,exposed_only=True)
     if region=='lingyue':lingyue_market.dress(w,cfg,dst)
     if region=='beiyuan':beiyuan.dress(w,cfg,data,dst)
     verify_placed(w, region)
