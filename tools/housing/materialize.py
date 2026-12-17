@@ -32,6 +32,7 @@ def state(material):
 def texture(material):
     name = MATERIALS[material]
     return 'minecraft:block/' + {'grass_block':'grass_block_top','dirt_path':'dirt_path_top',
+        'smooth_sandstone':'sandstone_top',
         'farmland':'farmland','furnace':'furnace_side','barrel':'barrel_side','bookshelf':'bookshelf'}.get(name,name)
 
 

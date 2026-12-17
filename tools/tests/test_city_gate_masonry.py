@@ -8,6 +8,7 @@ from PIL import Image
 
 from buildgen.groups import get_group
 from buildgen.town import TownSite, generate_town_plan, validate_town_plan
+from housing import materialize
 from province_capitals.central.game_models import Factory
 from province_capitals.renovation import beiyuan, defences, gate_fittings, masonry, street_details, streetscape, terrain
 from province_capitals.renovation.gate_gallery import AIR
@@ -27,6 +28,11 @@ def shell(cfg):
 
 
 class GateMasonryTest(TestCase):
+    def test_stone_terrace_wall_uses_the_vanilla_smooth_sandstone_face(self):
+        # 东海陆门旁的院墙同时用到整块砂岩和细部压顶。
+        self.assertEqual('minecraft:smooth_sandstone', materialize.state('平滑砂岩'))
+        self.assertEqual('minecraft:block/sandstone_top', materialize.texture('平滑砂岩'))
+
     def test_wall_and_gate_faces_share_the_registered_brick(self):
         for region, cfg in json.loads(terrain.SOURCE.read_text()).items():
             if not cfg.get('streetscape'):
