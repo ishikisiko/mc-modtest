@@ -51,7 +51,7 @@ final class RoadDiagonals {
     static void project(Map<Long, Cell> body, List<Point> line, int width, int[] profile) {
         for (var run : runs(line, width)) {
             for (int s = width; s <= run.length * 2 - width; s++) {
-                // 格心恰在换阶线上时，只记两个三角的上沿。两侧标高可由相邻的奇数行还原。
+                // 格心恰在换阶线上时，只记两个三角的上沿。全路幅拟合后再还原相邻行的共边高度。
                 int top = Math.max(profile[run.station(s)], profile[run.station(s + 1)]);
                 int reach = width - 1 - (s & 1);
                 if (body.containsKey(run.key(s, reach + 2)) || body.containsKey(run.key(s, -reach - 2))) continue;
@@ -74,22 +74,27 @@ final class RoadDiagonals {
         int edge = Math.max(stamp, (int)Math.ceil(width / Math.sqrt(2)));
         int stone = edge - rules.diagonal.edgeWidthU();
         int curb = edge + 2 * rules.style.curbWidth();
+        // 急转弯的两道外缘相交于 s=curb。交点归整块弯道，不能交给后一段再切一次。
+        int margin = Math.max(width, curb);
+        var row = new ArrayList<Cell>(curb + 1);
         for (var run : runs(line, width)) {
             boolean[] clear = new boolean[run.length * 2 + 1];
-            for (int s = width; s <= run.length * 2 - width; s++)
+            for (int s = margin; s <= run.length * 2 - margin; s++)
                 clear[s] = open(road, run, s, stamp, edge, curb, fixed);
-            for (int s = width + 1; s < run.length * 2 - width; s++) {
+            rows: for (int s = margin + 1; s < run.length * 2 - margin; s++) {
                 if (!clear[s - 1] || !clear[s] || !clear[s + 1]) continue;
-                int offset = (s & 1) == 0 ? 1 : 0;
-                int before = road.get(run.key(s - offset, 1)).feet2();
-                int after = road.get(run.key(s + offset, 1)).feet2();
-                int top = Math.max(before, after);
-                if (Math.abs(before - after) > 1 || road.get(run.key(s, s & 1)).feet2() != top) continue;
+                // 相邻行都记上沿，所以共边取两者较低的一边。陡坡可能每行都换阶，包括奇数行。
+                int top = road.get(run.key(s, s & 1)).feet2();
+                int neighbor = (s + 1) & 1;
+                int before = Math.min(top, road.get(run.key(s - 1, neighbor)).feet2());
+                int after = Math.min(top, road.get(run.key(s + 1, neighbor)).feet2());
+                if (Math.abs(before - after) > 1 || Math.max(before, after) != top) continue;
                 Corner high = null;
                 if (before != after) {
                     int sign = Integer.signum(after - before);
                     high = Corner.at(sign, sign * run.dz);
                 }
+                row.clear();
                 for (int u = -curb + ((curb + s) & 1); u <= curb; u += 2) {
                     long key = run.key(s, u);
                     Cell old = road.get(key);
@@ -106,9 +111,12 @@ final class RoadDiagonals {
                     var cut = RoadCut.of(outer, high, bankUp);
                     Cell next = new Cell(old.x(), old.z(), feet, false, band, -1, null, cut);
                     int earth = Math.max(sea + 1, groundY) * 2;
-                    if (next.bottom2() >= earth - 2 * rules.maxEarthwork && next.top2() <= earth + 2 * rules.maxEarthwork)
-                        road.put(key, next);
+                    // 地形太陡、任一侧无法容纳斜拼时，整排保留整块铺装和原有的石缘。
+                    if (next.bottom2() < earth - 2 * rules.maxEarthwork || next.top2() > earth + 2 * rules.maxEarthwork)
+                        continue rows;
+                    row.add(next);
                 }
+                for (var cell : row) road.put(cell.key(), cell);
                 grade(road, run, s, curb, before + rules.style.curbRise2(), fixed, rules, ground);
             }
         }
@@ -121,6 +129,7 @@ final class RoadDiagonals {
             long key = run.key(s, u);
             if (fixed.contains(key)) return false;
             var cell = road.get(key);
+            if (cell != null && cell.cut().split()) return false;
             if (Math.abs(u) <= stamp) {
                 if (cell == null || cell.existing() || cell.stairFacing() != null || cell.band() >= 2
                         || cell.feet2() != center.feet2()) return false;

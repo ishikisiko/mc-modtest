@@ -79,6 +79,55 @@ class RoadGeometryTest {
         assertTrue(road.get(RoadPlan.Cell.key(14, 10)).cut().split());
     }
 
+    @Test void rightAngleDoesNotCutTheSameOuterCurbFromBothRuns() {
+        var rules = RoadRules.load();
+        var line = List.of(new RoadAStar.Point(-16,-16),new RoadAStar.Point(0,0),new RoadAStar.Point(16,-16));
+        var g = RoadGeometry.build(line,rules.width,3,160,160,(x,z)->80,(x,z)->true,8,10000);
+        var road = RoadNetworkGeometry.index(RoadOfficialStyle.apply(g.cells(),rules,63,(x,z)->80,(x,z)->true));
+        var key = RoadPlan.Cell.key(0,-6);
+        var corner = road.get(key);
+        assertEquals(2,corner.band());
+        RoadDiagonals.apply(road,g.centerline(),rules.width,new LongOpenHashSet(),rules,63,(x,z)->80);
+        assertEquals(corner,road.get(key));
+        assertTrue(road.get(RoadPlan.Cell.key(-6,-10)).cut().split());
+        assertTrue(road.get(RoadPlan.Cell.key(6,-10)).cut().split());
+    }
+
+    @Test void steepFittedRowsCanRiseAtEveryHalfStation() {
+        var rules = RoadRules.load();
+        var line = List.of(new RoadAStar.Point(-16,-16),new RoadAStar.Point(16,16));
+        var g = RoadGeometry.build(line,rules.width,3,160,160,(x,z)->80,(x,z)->true,8,10000);
+        var fitted = g.cells().stream().map(c -> new RoadPlan.Cell(c.x(), c.z(),
+                160 + Math.clamp(c.x()+c.z(), -4, 4), false)).toList();
+        var road = RoadNetworkGeometry.index(RoadOfficialStyle.apply(fitted,rules,63,(x,z)->80,(x,z)->true));
+        RoadDiagonals.apply(road,g.centerline(),rules.width,new LongOpenHashSet(),rules,63,(x,z)->80);
+        for (int s=-3; s<=3; s++) for (int u=-4+(s&1); u<=4; u+=2) {
+            var c = road.get(RoadPlan.Cell.key((s+u)/2,(s-u)/2));
+            assertTrue(c.cut().split());
+            for (var side : Direction.Plane.HORIZONTAL) {
+                int step = side.getStepX()+side.getStepZ() < 0 ? -1 : 0;
+                int curb = c.cut().band(c.band(),side)==2 ? 1 : 0;
+                assertEquals(160+s+step+curb,c.edge2(side),c::toString);
+            }
+        }
+    }
+
+    @Test void anOverBudgetCurbKeepsTheWholeCrossSectionIntact() {
+        var rules = RoadRules.load();
+        var line = List.of(new RoadAStar.Point(-16,-16),new RoadAStar.Point(16,16));
+        var g = RoadGeometry.build(line,rules.width,3,160,160,(x,z)->80,(x,z)->true,8,10000);
+        ToIntBiFunction<Integer,Integer> ground = (x,z) -> x==3 && z==-2 ? 80-rules.maxEarthwork : 80;
+        var road = RoadNetworkGeometry.index(RoadOfficialStyle.apply(g.cells(),rules,63,ground,(x,z)->true));
+        var original = Map.copyOf(road);
+        RoadDiagonals.apply(road,g.centerline(),rules.width,new LongOpenHashSet(),rules,63,ground);
+        for (int u=-5; u<=5; u+=2) {
+            long key = RoadPlan.Cell.key((1+u)/2,(1-u)/2);
+            assertNotNull(original.get(key));
+            assertEquals(original.get(key),road.get(key));
+        }
+        assertTrue(road.get(RoadPlan.Cell.key(-4,-7)).cut().split());
+    }
+
     @Test void narrowSpurUsesPermittedShouldersWithoutNarrowingTheWalkableSurface() {
         var rules = RoadRules.load();
         int width = rules.sectSpurs.width();
