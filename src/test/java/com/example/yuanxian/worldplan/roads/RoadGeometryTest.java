@@ -79,6 +79,23 @@ class RoadGeometryTest {
         assertTrue(road.get(RoadPlan.Cell.key(14, 10)).cut().split());
     }
 
+    @Test void narrowSpurUsesPermittedShouldersWithoutNarrowingTheWalkableSurface() {
+        var rules = RoadRules.load();
+        int width = rules.sectSpurs.width();
+        var g = RoadGeometry.build(List.of(new RoadAStar.Point(-24,-24),new RoadAStar.Point(24,24)),
+                width, 3, 160, 160, (x,z) -> 80, (x,z) -> true, 8, 10000);
+        var cells = RoadNetworkGeometry.index(RoadOfficialStyle.apply(g.cells(),rules,63,(x,z) -> 80,(x,z) -> true));
+        var permitted = Set.copyOf(cells.keySet());
+        RoadDiagonals.apply(cells, g.centerline(), width, new LongOpenHashSet(), rules, 63, (x,z) -> 80);
+        assertTrue(permitted.containsAll(cells.keySet()));
+        var edge = cells.get(RoadPlan.Cell.key(2, -1));
+        assertEquals(1, edge.cut().band(edge.band(), Direction.WEST));
+        assertEquals(2, edge.cut().band(edge.band(), Direction.EAST));
+        assertEquals(160, edge.edge2(Direction.WEST));
+        assertEquals(161, edge.edge2(Direction.EAST));
+        assertTrue(2 * Math.abs(edge.x()-edge.z()) / Math.sqrt(2) >= width);
+    }
+
     @Test void fullWidthIsPresentThroughDiagonalAndTurn() {
         var geometry=RoadGeometry.build(List.of(new RoadAStar.Point(-30,-30),new RoadAStar.Point(0,0),new RoadAStar.Point(0,30)),5,6,160,160,(x,z)->80,(x,z)->true,8,10000);
         Set<Long> cells=new HashSet<>();geometry.cells().forEach(c->cells.add(c.key()));

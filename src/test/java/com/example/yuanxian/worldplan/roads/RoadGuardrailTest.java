@@ -68,4 +68,23 @@ class RoadGuardrailTest {
         assertThrows(IllegalArgumentException.class,()->new Cell(0,0,160,true,2,0));
         assertThrows(IllegalArgumentException.class,()->new Cell(0,0,160,false,2,16));
     }
+
+    @Test void cliffRailKeepsTheAngledSupportAndUsesTheActualTreadForFlushCorners() {
+        var path = new ArrayList<RoadAStar.Point>();
+        for (int i = -24; i <= 24; i++) path.add(new RoadAStar.Point(i, i));
+        var g = RoadGeometry.build(path, 5, 3, 160, 160, (x,z) -> 80, (x,z) -> true, 8, 10000, List.of(), 1);
+        ToIntBiFunction<Integer,Integer> cliff = (x,z) -> x-z >= 8 ? 74 : 80;
+        var cells = RoadNetworkGeometry.index(RoadOfficialStyle.apply(g.cells(),rules,63,cliff,(x,z) -> true));
+        RoadDiagonals.apply(cells, path, 5, new it.unimi.dsi.fastutil.longs.LongOpenHashSet(), rules, 63, cliff);
+        var finished = RoadNetworkGeometry.index(RoadGuardrailPlanner.apply(
+                List.copyOf(cells.values()), path, rules.guard, rules.style.curbRise2(), 63, cliff));
+        var outer = finished.get(Cell.key(3, -3));
+        assertEquals(RoadCut.EDGE_NE, outer.cut());
+        assertTrue(outer.rail() > 0);
+        assertEquals(-1, finished.get(Cell.key(2, -2)).rail());
+        var flush = new Cell(3,40,160,false,2,-1,null,RoadCut.FLUSH);
+        var threshold = RoadGuardrailPlanner.apply(List.of(flush),line(),rules.guard,1,63,(x,z) -> 78);
+        assertEquals(0, threshold.getFirst().rail());
+        assertEquals(RoadCut.FLUSH, threshold.getFirst().cut());
+    }
 }

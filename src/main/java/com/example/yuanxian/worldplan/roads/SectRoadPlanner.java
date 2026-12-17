@@ -2,7 +2,6 @@ package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.region.runtime.SectSite;
 import com.example.yuanxian.worldplan.WorldPlan;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.*;
 import static com.example.yuanxian.worldplan.roads.RoadAStar.Point;
@@ -97,7 +96,7 @@ public final class SectRoadPlanner {
         return Math.floorMod((int)Math.round(octant),8);
     }
     private static RoadPlan connect(WorldPlan world,RoadRules rules,SectSite site,WorldRoadPlanner.Exit exit,Point start,Point end,
-                                    Long2ObjectMap<Cell> fixed,List<Cell> locked){
+                                    Map<Long,Cell> fixed,List<Cell> locked){
         var sp=rules.sectSpurs;int radius=sp.width()/2;
         int startFeet=exit.feet2(),endFeet=fixed.get(Cell.key(end.x(),end.z())).feet2();
         int loX=Math.min(start.x(),end.x())-sp.searchMargin(),hiX=Math.max(start.x(),end.x())+sp.searchMargin();
@@ -119,10 +118,7 @@ public final class SectRoadPlanner {
             var geometry=RoadGeometry.build(raw,sp.width(),rules.smoothRadius,startFeet,endFeet,field::height,field::column,rules.maxEarthwork,rules.maxColumns,joins,rules.style.carriageLift2());
             var fitted=RoadNetworkGeometry.fit(geometry.cells(),locked,joins,field::height,rules.maxEarthwork);
             var styled=RoadOfficialStyle.apply(fitted,rules,world.rules().seaLevel,field::ground,field::column);
-            var paving = RoadNetworkGeometry.index(styled);
-            RoadDiagonals.apply(paving, geometry.centerline(), sp.width(), fixed.keySet(), rules,
-                    world.rules().seaLevel, field::ground);
-            var cells=new ArrayList<>(RoadGuardrailPlanner.apply(List.copyOf(paving.values()),geometry.centerline(),rules.guard,rules.style.curbRise2(),world.rules().seaLevel,field::ground));
+            var cells=new ArrayList<>(RoadGuardrailPlanner.apply(styled,geometry.centerline(),rules.guard,rules.style.curbRise2(),world.rules().seaLevel,field::ground));
             cells.addAll(exit.existing());
             var result=new RoadPlan(site.id(),site.regionId(),world.fingerprint(),rules.fingerprint,sp.width(),Map.of(site.id(),sp.width(),site.regionId(),rules.width),List.of(),geometry.centerline(),cells);
             if(result.chunks().size()>rules.maxChunks)throw new IllegalStateException("宗门支路超过区块预算");

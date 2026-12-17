@@ -68,16 +68,21 @@ final class RoadDiagonals {
     /** 路口和门前接坡已经锁定。只在完整、等高的投影行上切面，不添加任何新列。 */
     static void apply(Map<Long, Cell> road, List<Point> line, int width, LongSet fixed,
                       RoadRules rules, int sea, ToIntBiFunction<Integer, Integer> ground) {
-        int edge = width - 1;
+        // u 的一个单位垂直于道路时只有 1/√2 格。三格支路需要借用已获准的内圈石缘，
+        // 否则 u=±2 留给玩家的宽度只有 2.83 格。只在路网合并后处理这些列。
+        int stamp = width - 1;
+        int edge = Math.max(stamp, (int)Math.ceil(width / Math.sqrt(2)));
+        int stone = edge - rules.diagonal.edgeWidthU();
         int curb = edge + 2 * rules.style.curbWidth();
         for (var run : runs(line, width)) {
             boolean[] clear = new boolean[run.length * 2 + 1];
             for (int s = width; s <= run.length * 2 - width; s++)
-                clear[s] = open(road, run, s, edge, curb, fixed);
+                clear[s] = open(road, run, s, stamp, edge, curb, fixed);
             for (int s = width + 1; s < run.length * 2 - width; s++) {
                 if (!clear[s - 1] || !clear[s] || !clear[s + 1]) continue;
-                int before = road.get(run.key(s - 1 + (s & 1), 1)).feet2();
-                int after = road.get(run.key(s + 1 - (s & 1), 1)).feet2();
+                int offset = (s & 1) == 0 ? 1 : 0;
+                int before = road.get(run.key(s - offset, 1)).feet2();
+                int after = road.get(run.key(s + offset, 1)).feet2();
                 int top = Math.max(before, after);
                 if (Math.abs(before - after) > 1 || road.get(run.key(s, s & 1)).feet2() != top) continue;
                 Corner high = null;
@@ -85,13 +90,12 @@ final class RoadDiagonals {
                     int sign = Integer.signum(after - before);
                     high = Corner.at(sign, sign * run.dz);
                 }
-                for (int u = -curb + (s & 1); u <= curb; u += 2) {
+                for (int u = -curb + ((curb + s) & 1); u <= curb; u += 2) {
                     long key = run.key(s, u);
                     Cell old = road.get(key);
                     if (old == null) continue;
                     int groundY = ground.applyAsInt(old.x(), old.z());
                     int distance = Math.abs(u);
-                    int stone = edge - rules.diagonal.edgeWidthU();
                     int band = distance <= stone ? 0 : distance <= edge ? 1 : 2;
                     int feet = band == 2 ? top + rules.style.curbRise2() : top;
                     boolean boundary = distance == stone || distance == edge || distance == curb && groundY > sea;
@@ -110,17 +114,21 @@ final class RoadDiagonals {
         }
     }
 
-    private static boolean open(Map<Long, Cell> road, Run run, int s, int edge, int curb, LongSet fixed) {
+    private static boolean open(Map<Long, Cell> road, Run run, int s, int stamp, int edge, int curb, LongSet fixed) {
         var center = road.get(run.key(s, s & 1));
         if (center == null) return false;
-        for (int u = -curb + (s & 1); u <= curb; u += 2) {
+        for (int u = -curb + ((curb + s) & 1); u <= curb; u += 2) {
             long key = run.key(s, u);
             if (fixed.contains(key)) return false;
             var cell = road.get(key);
-            if (Math.abs(u) <= edge) {
+            if (Math.abs(u) <= stamp) {
                 if (cell == null || cell.existing() || cell.stairFacing() != null || cell.band() >= 2
                         || cell.feet2() != center.feet2()) return false;
-            } else if (cell != null && cell.band() != 2) return false;
+            } else {
+                if (cell == null && edge > stamp) return false;
+                int expectedBand = Math.abs(u) > stamp + 2 ? 3 : 2;
+                if (cell != null && cell.band() != expectedBand) return false;
+            }
         }
         return true;
     }
@@ -128,7 +136,7 @@ final class RoadDiagonals {
     private static void grade(Map<Long, Cell> road, Run run, int s, int curb, int curb2, LongSet fixed,
                               RoadRules rules, ToIntBiFunction<Integer, Integer> ground) {
         int width = rules.style.gradeWidth();
-        int first = curb + 2 - (s & 1);
+        int first = curb + 2 - ((curb + s) & 1);
         for (int sign : new int[]{-1, 1}) {
             // 若两条官道共用缓坡，保留并集整地器选择的地表，不从另一条路脚下删列。
             boolean shared = false;
