@@ -9,6 +9,7 @@
 from collections import defaultdict
 from functools import lru_cache
 import gzip
+from itertools import combinations
 import json
 import math
 import struct
@@ -146,6 +147,78 @@ def slant_pieces(row):
                         yield (a,b,c),ring
 
 
+def face_plane(poly):
+    """以格内整数顶点求有向平面，同面异向的两片不能互相裁掉。"""
+    normal = tuple(map(int,newell(poly)))
+    divisor = math.gcd(*normal)
+    normal = tuple(v//divisor for v in normal)
+    return normal, sum(v*p for v,p in zip(normal,poly[0]))
+
+
+def visible_slants(plane, parts):
+    """斜摊的檐板和篷布也会共面。沿顶点与边的交点分段，每段只保留最上层材质。
+
+    同一条分界的两边共用交点，最后一起量化。逐片扣多边形再取整会重新留下窄重叠。
+    """
+    if len(parts) < 2:
+        return parts
+    normal, distance = plane
+    axis = max(range(3), key=lambda i: abs(normal[i]))
+    u,v = (axis+1)%3, (axis+2)%3
+    edges = []
+    events = set()
+    for index,(ring,_) in enumerate(parts):
+        for a,b in zip(ring,ring[1:]+ring[:1]):
+            events.add(a[u])
+            if a[u] == b[u]:
+                continue
+            if a[u] > b[u]:
+                a,b = b,a
+            edges.append((a[u],a[v],b[u],b[v],index))
+
+    def at(edge, x):
+        a,b,c,d,_ = edge
+        return b+(d-b)*(x-a)/(c-a)
+
+    for a,b in combinations(edges,2):
+        left,right = max(a[0],b[0]),min(a[2],b[2])
+        if left >= right or a[4] == b[4]:
+            continue
+        dl = at(a,left)-at(b,left)
+        dr = at(a,right)-at(b,right)
+        if dl*dr < 0:
+            events.add(left+(right-left)*dl/(dl-dr))
+
+    def point(x,edge):
+        p = [0,0,0]
+        p[u],p[v] = round(x),round(at(edge,x))
+        depth = (distance-p[u]*normal[u]-p[v]*normal[v])/normal[axis]
+        p[axis] = max(0,min(VERTEX,round(depth)))
+        return tuple(p)
+
+    cuts = sorted(events)
+    strips = []
+    overlap = False
+    for left,right in zip(cuts,cuts[1:]):
+        mid = (left+right)/2
+        active = sorted((at(e,mid),e) for e in edges if e[0]<mid<e[2])
+        inside = set()
+        for i,(y,edge) in enumerate(active):
+            if inside and y > active[i-1][0]:
+                overlap |= len(inside)>1
+                if round(left) != round(right):
+                    strips.append((left,right,active[i-1][1],edge,max(inside)))
+            inside.symmetric_difference_update((edge[4],))
+    if not overlap:
+        return parts
+    visible = []
+    for left,right,low,high,index in strips:
+        ring = list(dict.fromkeys((point(left,low),point(right,low),point(right,high),point(left,high))))
+        if len(ring)>=3 and newell(ring)[axis]:
+            visible.append((ring if normal[axis]>0 else ring[::-1],parts[index][1]))
+    return visible
+
+
 def subtract_face(rect, cover):
     """从矩形扣掉遮挡部分。边界仍在原来的 1/64 格上，不靠偏移面来掩盖闪纹。"""
     x, y, X, Y = rect
@@ -275,6 +348,7 @@ def split_boxes(w,field,blocked=None):
                             part.extend(bytes(round(255*numer/denom) for numer,denom in (
                                 (left,span),(right,span),(q-y,height),(Q-y,height))))
     slants = field['slants'].tolist() if 'slants' in field else []
+    panels = defaultdict(list)
     for *row,mat in slants:
         mat = int(mat)
         for key,ring in slant_pieces(row):
@@ -282,6 +356,9 @@ def split_boxes(w,field,blocked=None):
             if blocked[b,c,a]:
                 continue
             glow(key,flags[mat][0])
+            panels[key,face_plane(ring)].append((ring,mat))
+    for (key,plane),parts in panels.items():
+        for ring,mat in visible_slants(plane,parts):
             # 面位为零的记录是多边形：首字节为顶点数，其后每点三字节。
             cells[key].extend(struct.pack('>6BH',len(ring),0,0,0,0,0,mat))
             cells[key].extend(bytes(v for p in ring for v in p))
