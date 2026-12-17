@@ -3,6 +3,14 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
+// 排错和对照使用全新输出根，不覆盖上一次可安装包。
+if (providers.gradleProperty('yxReuse').getOrElse('on') == 'off') {
+    def id = providers.gradleProperty('yxCleanId').getOrElse(UUID.randomUUID().toString())
+    if (!(id ==~ /[0-9a-f-]{36}/)) throw new GradleException('yxCleanId 需要独立的 UUID')
+    layout.buildDirectory.set(layout.projectDirectory.dir("build/yx-clean/$id"))
+    gradle.startParameter.buildCacheEnabled = false
+}
+
 group = mod_group_id
 version = mod_version
 
@@ -85,7 +93,7 @@ tasks.named('test') {
     useJUnitPlatform()
     maxHeapSize = '4g'
     doFirst {
-        systemProperty 'yuanxian.testResourceRoots', sourceSets.main.resources.srcDirs.join(File.pathSeparator)
+        systemProperty 'yuanxian.testResourceRoots', layout.buildDirectory.dir('yx/raw/resources').get().asFile.absolutePath
         systemProperty 'yuanxian.testResourceExcludes', tasks.named('processResources').get().excludes.join('\n')
     }
     // -PupdatePreviewParity: FirstPersonPreviewParityTest rewrites its golden fixture instead of checking it.
@@ -298,113 +306,13 @@ if (providers.gradleProperty('npcGardenEvidence').isPresent()) {
     }
 }
 
-import org.gradle.internal.os.OperatingSystem
-
 if (providers.gradleProperty('questEvidence').isPresent()) {
     sourceSets.main.java.srcDir('src/questEvidence/java')
     tasks.named('jar') { doFirst { throw new GradleException('远征证据夹具不得进入交付包；构建时移除 -PquestEvidence') } }
 }
 
-def pythonExecutable = providers.environmentVariable('PYTHON').orElse(
-    OperatingSystem.current().isWindows() ? 'python' : 'python3'
-)
-
-// Generate the structure resources that are packed into the NeoForge mod jar.
-tasks.register('generateAllStructures', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/generate_all_structures.py',
-            '--mc-version', '1.21.1',
-            '--output', 'src/main/resources/data/yuanxian/structure'
-}
-
-tasks.register('generateRoadPorts', Exec) {
-    dependsOn 'generateProvinceCapitalV11Assets'
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/gen_road_ports.py'
-}
-tasks.named('processResources') { dependsOn 'generateRoadPorts' }
-
-tasks.named('processResources') {
-    dependsOn 'generateAllStructures'
-    from('guidebook') {
-        into 'assets/yuanxian/guides/yuanxian/cultivation'
-    }
-    // Generation may change outputs between runs.
-    outputs.upToDateWhen { false }
-}
-
-tasks.register('verifySwordQiDecorationAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/gen_sword_qi_decoration.py', '--check'
-}
-tasks.named('processResources') { dependsOn 'verifySwordQiDecorationAssets' }
-
-tasks.register('verifyDemonPactPillarAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/demon_pact_pillar/generate.py', '--check'
-}
-tasks.named('processResources') { dependsOn 'verifyDemonPactPillarAssets' }
-
-tasks.register('generateLordManorAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/lord_manors/generate.py'
-    inputs.files(fileTree('blueprints/lord_manors'), fileTree('tools/lord_manors'))
-    inputs.files('tools/json_to_nbt.py', 'tools/gen_alchemy_assets.py',
-            'src/main/resources/data/yuanxian/decoration/demon_pact_pillar.json')
-    outputs.dir('src/main/resources/data/yuanxian/structure/lord_manors')
-    outputs.dir('src/main/resources/data/yuanxian/lord_manors')
-    outputs.dir('src/main/resources/assets/yuanxian/textures/block/lord_manors')
-    mustRunAfter 'generateAllStructures'
-}
-tasks.register('verifyLordManorAssets', Exec) {
-    dependsOn 'generateLordManorAssets'
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/lord_manors/generate.py', '--check'
-}
-tasks.named('processResources') { dependsOn 'verifyLordManorAssets' }
-
-tasks.register('generateQianjiAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/qianji/generate_assets.py'
-    inputs.files(fileTree('blueprints/qianji'), fileTree('tools/qianji') { exclude '**/__pycache__/**', '**/*.pyc' },
-            fileTree('blueprints/province_capitals/central'), fileTree('web/yunshan-city/src/world'),
-            fileTree('web/yunshan-city/src/voxel'), fileTree('tools/province_capitals/central'),
-            fileTree('tools/province_capitals/blueprint_plan/central'),
-            files('tools/player_estates/zhongzhou_plan.py','tools/player_estates/build_terraces.py'),
-            'tools/lord_manors/geometry.py','tools/lord_manors/generate.py','tools/lord_manors/surfaces.py',
-            'src/main/resources/assets/yuanxian/font/brush.ttf')
-    outputs.dir('src/main/resources/data/yuanxian/qianji/components')
-    outputs.dir('src/main/resources/assets/yuanxian/textures/block/qianji')
-    outputs.file('build/generated/qianji/model.json.gz')
-    mustRunAfter 'generateLordManorAssets'
-}
-tasks.register('verifyQianjiAssets', Exec) {
-    dependsOn 'generateQianjiAssets'
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/qianji/generate_assets.py', '--check'
-}
-tasks.named('processResources') { dependsOn 'verifyQianjiAssets' }
-
-tasks.register('generateQianjiAtmosphere', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/qianji/generate_atmosphere.py'
-    inputs.files('blueprints/qianji/atmosphere.json','tools/qianji/generate_atmosphere.py',
-            'src/main/resources/assets/yuanxian/font/brush.ttf')
-    outputs.files('src/main/resources/data/yuanxian/qianji/atmosphere.json',
-            'src/main/resources/data/yuanxian/qianji/atmosphere_mesh.json')
-    outputs.dir('src/main/resources/assets/yuanxian/textures/effect/qianji')
-}
-tasks.named('processResources') { dependsOn 'generateQianjiAtmosphere' }
-
+apply from: 'gradle/yx-generator.gradle'
+def pythonExecutable = providers.provider { yxPython }
 // 原生树形由 Minecraft 自身的 ConfiguredFeature 生成；独立数据工具不进入模组。
 sourceSets {
     manorTreegen {
@@ -420,6 +328,8 @@ tasks.register('prepareManorNativeTreeSites', Exec) {
     workingDir = projectDir
     executable = pythonExecutable.get()
     args '-m', 'tools.lord_manors.native_trees', '--prepare', 'build/generated/lord_manor_tree_sites/sites.json'
+    inputs.files(fileTree('blueprints/lord_manors'), fileTree('tools/lord_manors') { exclude '**/__pycache__/**' })
+    outputs.file('build/generated/lord_manor_tree_sites/sites.json')
 }
 tasks.register('generateManorNativeTrees', JavaExec) {
     dependsOn 'prepareManorNativeTreeSites', 'manorTreegenClasses'
@@ -434,434 +344,25 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// Generated-resource ownership remains with authored worldplan and Yunshan inputs.
-tasks.register('generateWorldPlanAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/worldplan/generate_assets.py'
-    inputs.files(fileTree('blueprints/worldplan'), fileTree('blueprints/yunshan'),
-            fileTree('src/main/resources/data/yuanxian/worldgen/region_profile'),
-            fileTree('tools/worldplan') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            fileTree('tools/yunshan') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            files('tools/json_to_nbt.py', 'tools/voxel_dump_to_structures.py'))
-    outputs.dir(layout.buildDirectory.dir('generated/worldplan/resources'))
-}
-tasks.named('processResources') { dependsOn 'generateWorldPlanAssets' }
+sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/housing_java/java'))
+tasks.named('compileJava') { dependsOn 'yxHousingJava', 'yxBrandJava' }
+tasks.named('generateHousingAssets') { dependsOn 'yxHousingJava' }
 
-// Intermediate geometry inputs for the current capital exporter; not a runtime resource source.
-tasks.register('generateProvinceCapitalAssets', Exec) {
-    dependsOn 'generateWorldPlanAssets'
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/province_capitals/game/compile.py', '--out', 'build/generated/province_capitals/resources'
-    inputs.files(fileTree('blueprints/province_capitals'), files('blueprints/worldplan/rules_v8.json'),
-            fileTree('tools/province_capitals') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            fileTree('web/yunshan-city') { include 'src/**', 'package.json', 'package-lock.json' },
-            fileTree('tools/buildgen'),
-            files('exmod/mod_block_catalog.json', 'tools/json_to_nbt.py', 'tools/voxel_dump_to_structures.py'),
-            fileTree('build/generated/worldplan/resources'))
-    outputs.dir(layout.buildDirectory.dir('generated/province_capitals/resources'))
-}
+apply from: 'gradle/yx-resources.gradle'
 
-// Regional authored geometry consumed by the current capital exporter.
-tasks.register('generateProvinceCapitalV9Assets', Exec) {
-    dependsOn 'generateProvinceCapitalAssets'
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/province_capitals/game/compile_v9.py',
-            '--out', 'build/generated/province_capitals_v9/resources',
-            '--legacy-out', 'build/generated/province_capitals/resources',
-            '--skip-legacy-export'
-    inputs.files(files('blueprints/worldplan/rules_v8.json', 'blueprints/worldplan/rules_v9.json'),
-            fileTree('blueprints/province_capitals/regional/v2'),
-            fileTree('tools/province_capitals') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            files('exmod/mod_block_catalog.json', 'tools/json_to_nbt.py', 'tools/voxel_dump_to_structures.py'),
-            fileTree('build/generated/province_capitals/resources'))
-    outputs.dir(layout.buildDirectory.dir('generated/province_capitals_v9/resources'))
-}
-
-// City environment generation input; only the final V11 resource tree is packaged.
-tasks.register('generateProvinceCapitalV10Assets', Exec) {
-    dependsOn 'generateProvinceCapitalV9Assets'
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/province_capitals/game/compile_v10.py', '--skip-base-export'
-    inputs.files(files('blueprints/worldplan/rules_v10.json'),
-            fileTree('blueprints/province_capitals/environment_v3'),
-            fileTree('blueprints/province_capitals/environment_design'),
-            fileTree('tools/province_capitals') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            files('exmod/mod_block_catalog.json', 'tools/json_to_nbt.py'),
-            fileTree('build/generated/province_capitals/resources'),
-            fileTree('build/generated/province_capitals_v9/resources'))
-    outputs.dir(layout.buildDirectory.dir('generated/province_capitals_v10/resources'))
-}
-
-tasks.register('generateStreetFurnitureAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/street_furniture/generate.py'
-    inputs.files(fileTree('blueprints/street_furniture'),
-            files('src/main/resources/assets/yuanxian/font/brush.ttf',
-                'blueprints/province_capitals/blueprint_plan/road_surfaces.json',
-                'blueprints/province_capitals/central/game-spec.json',
-                'blueprints/regiongen/bay_terraces_v1.json'),
-            fileTree('tools/street_furniture') { exclude '**/__pycache__/**', '**/*.pyc' })
-    outputs.files(fileTree('src/main/resources/assets/yuanxian/models/block/street_furniture'),
-            fileTree('src/main/resources/assets/yuanxian/textures/block/street_furniture'),
-            files('src/main/resources/data/yuanxian/street_furniture/catalog.json',
-                'src/main/resources/data/yuanxian/street_furniture/lighting.json'))
-}
-tasks.register('generateStarterMineAssets', Exec) {
-    workingDir projectDir
-    executable 'python3'
-    args '-m', 'tools.starter_mine.generate'
-    inputs.files(fileTree('blueprints/starter_mine'), fileTree('tools/starter_mine') { exclude '**/__pycache__/**', '**/*.pyc' },
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc' }, files('exmod/mod_block_catalog.json'))
-    outputs.dir(layout.buildDirectory.dir('generated/starter_mine/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/starter_mine/resources'))
-tasks.named('processResources') { dependsOn 'generateStarterMineAssets' }
-
-tasks.register('generateWorkstationGui', Exec) {
-    workingDir projectDir
-    executable = pythonExecutable.get()
-    args 'tools/gen_workstation_gui.py'
-    inputs.files('tools/gen_workstation_gui.py', 'tools/gen_talisman_assets.py', 'tools/talisman/array_console.py',
-            'tools/workstation_icon_art.py', 'tools/workstation_panel_art.py')
-    outputs.dir('src/main/resources/assets/yuanxian/textures/gui/sprites/workstation')
-}
-tasks.named('processResources') { dependsOn 'generateWorkstationGui' }
-
-def housingGeneratorInputs = new groovy.json.JsonSlurper().parse(file('blueprints/housing/generator_inputs.json'))
-
-tasks.register('generateTianhengAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args '-m', 'tools.tianheng.components', '--out', 'build/generated/tianheng/resources'
-    inputs.files(fileTree('blueprints/tianheng'), fileTree('tools/tianheng') { exclude '**/__pycache__/**', '**/*.pyc' },
-            fileTree('tools/lord_manors') { exclude '**/__pycache__/**', '**/*.pyc' })
-    outputs.dir(layout.buildDirectory.dir('generated/tianheng/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/tianheng/resources'))
-tasks.named('processResources') { dependsOn 'generateTianhengAssets' }
-
-tasks.register('generateProvinceCapitalV11Assets', Exec) {
-    dependsOn 'generateProvinceCapitalV10Assets', 'generateStreetFurnitureAssets', 'verifyLordManorAssets', 'verifyQianjiAssets', 'generateSectBlueprintAssets', 'generateStarterMineAssets', 'generateHousingAssets', 'generateBayTerracesAssets'
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/province_capitals/game/compile_v11.py', '--skip-base-export'
-    inputs.file('config/roads/prototype.json')
-    inputs.files('tools/worldplan/decoration.py', 'tools/regiongen/bay_assets.py',
-            'build/generated/regiongen/resources/data/yuanxian/regiongen/bay_terraces_v1.json')
-    inputs.files(fileTree('blueprints/province_capitals/renovation'), fileTree('tools/province_capitals/renovation') { include '**/*.py' },
-            fileTree('docs/design/provincial-renovation/2026-12-08') { include '*.zip', 'gates/gates.json' })
-    inputs.files(files('tools/player_economy_sites.py','blueprints/economy/town_boards.json'),
-            fileTree('blueprints/tianheng'),fileTree('tools/tianheng') { exclude '**/__pycache__/**', '**/*.pyc' })
-    inputs.files(fileTree('blueprints/wilderness'),fileTree('tools/wilderness_habitats'),fileTree('tools/wilderness_landmarks') { exclude '**/__pycache__/**', '**/*.pyc' },fileTree('src/main/resources/data/yuanxian/worldgen/region_profile'))
-    inputs.files(fileTree('tools/dungeons') { include '**/*.py' },
-            fileTree('tools/lord_manors') { include '**/*.py' },
-            files('src/main/resources/data/yuanxian/wilderness/rules.json',
-                    'src/main/resources/data/yuanxian/exploration/personal_treasure.json',
-                    'src/main/resources/data/yuanxian/spirit_stones/denominations.json',
-                    'src/main/resources/data/yuanxian/forging/ingots.json',
-                    'src/main/resources/data/yuanxian/alchemy/rules.json',
-                    'src/main/resources/data/yuanxian/kitchen/rules.json'),
-            files('src/main/resources/assets/yuanxian/font/brush.ttf'))
-    inputs.files(fileTree('blueprints/worldplan/lotus_mountain'), fileTree('tools/lotus_mountain'))
-    inputs.files(fileTree('blueprints/worldplan/folded_ridge'), fileTree('tools/folded_ridge') { include '**/*.py' },
-            files('tools/gen_qingfeng_sword_model.py'))
-    inputs.files('blueprints/worldplan/provincial_biomes.json', 'tools/field_encounters/provincial.py')
-    inputs.files(fileTree('blueprints/qianji'), fileTree('tools/qianji') { exclude '**/__pycache__/**', '**/*.pyc' })
-    inputs.files(fileTree('blueprints/player_estates'), fileTree('tools/player_estates') { exclude '**/__pycache__/**', '**/*.pyc' })
-    inputs.files(fileTree('blueprints/housing'), files(housingGeneratorInputs),fileTree('build/generated/housing/resources'))
-    inputs.files(fileTree('build/generated/sect_blueprints/resources'), fileTree('build/generated/starter_mine/resources'), files('blueprints/worldplan/rules_v11.json','src/main/resources/data/yuanxian/world_sim/rules.json'), fileTree('blueprints/street_furniture'),
-            fileTree('blueprints/province_capitals/blueprint_plan'), fileTree('blueprints/lord_manors'),
-            fileTree('blueprints/province_capitals/market'), fileTree('src/main/resources/data/yuanxian/market'),
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc' },
-            fileTree('src/main/resources/data/yuanxian/lord_manors'),
-            fileTree('src/main/resources/data/yuanxian/structure/lord_manors'),
-            files('exmod/mod_block_catalog.json', 'src/main/resources/data/yuanxian/decoration/demon_pact_pillar.json'),
-            fileTree('tools/street_furniture') { exclude '**/__pycache__/**', '**/*.pyc' },
-            fileTree('tools/province_capitals') { exclude '**/__pycache__/**', '**/*.pyc' },
-            fileTree('build/generated/province_capitals_v10/resources'),
-            fileTree('build/generated/province_capitals_v9/resources'),
-            fileTree('build/generated/province_capitals/resources'))
-    outputs.dir(layout.buildDirectory.dir('generated/province_capitals_v11/resources'))
-    inputs.files(fileTree('blueprints/capital_waystones'),
-            fileTree('tools/capital_waystones') { exclude '**/__pycache__/**', '**/*.pyc' })
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/province_capitals_v11/resources'))
-
-tasks.register('generateTownMaps', Exec) {
-    dependsOn 'generateProvinceCapitalV11Assets'
-    workingDir projectDir
-    commandLine 'python3', 'tools/gen_town_maps.py',
-            '--capitals', 'build/generated/province_capitals_v11/resources',
-            '--out', 'build/generated/town_maps/resources'
-    inputs.files('tools/gen_town_maps.py', 'tools/gen_meridian_figure.py', 'tools/buildgen/nbtread.py',
-            fileTree('build/generated/province_capitals_v11/resources/data/yuanxian/capitals'),
-            fileTree('build/generated/province_capitals_v11/resources/data/yuanxian/structure/province_capitals'),
-            'build/generated/province_capitals_v11/resources/data/yuanxian/worldplan/frozen_v11.json')
-    outputs.dir(layout.buildDirectory.dir('generated/town_maps/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/town_maps/resources'))
-tasks.named('processResources') { dependsOn 'generateTownMaps' }
-
+// 指南和含版本号的元数据不经过模型和城市编码。
 tasks.named('processResources') {
-    dependsOn 'generateProvinceCapitalV11Assets'
-    // Development builds ship only the current worldplan and capital resource set.
-    // Remove earlier Copy-task outputs before copying current resources on an incremental build.
-    doFirst {
-        delete(new File(destinationDir, 'data/yuanxian/capitals'),
-                new File(destinationDir, 'data/yuanxian/structure/province_capitals'),
-                new File(destinationDir, 'data/yuanxian/worldplan'),
-                new File(destinationDir, 'data/yuanxian/structure/worldplan'))
+    from('guidebook') {
+        into 'assets/yuanxian/guides/yuanxian/cultivation'
     }
+    from('src/main/resources') { include 'META-INF/neoforge.mods.toml' }
 }
 
-// 当前宗门只打包已确认蓝图的编译清单和分块。
-tasks.register('generateSectBlueprintAssets', Exec) {
-    dependsOn 'generateAllStructures'
-    workingDir projectDir
-    commandLine 'python3', 'tools/sect_blueprints/runtime.py'
-    inputs.files(fileTree('blueprints/sects'), fileTree('tools/sect_blueprints') { exclude '**/__pycache__/**', '**/*.pyc' },
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc' },
-            fileTree('src/main/resources/data/yuanxian/structure') { include 'sect_*.nbt','scripture_pavilion_*.nbt','disciple_quarters_*.nbt','alchemy_room_*.nbt','bell_drum_tower_*.nbt' },
-            files('tools/province_capitals/regional/v2/common.py','tools/province_capitals/blueprint_plan/nbt_entities.py',
-                    'tools/lord_manors/generate.py','tools/lord_manors/surfaces.py',
-                    'tools/buildgen/styles/cultivation_sect.json','exmod/mod_block_catalog.json'))
-    outputs.dir(layout.buildDirectory.dir('generated/sect_blueprints/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/sect_blueprints/resources'))
-tasks.named('processResources') {
-    dependsOn 'generateSectBlueprintAssets'
-    exclude 'data/yuanxian/structure/cultivation_sect_*.nbt', 'data/yuanxian/settlement_meta/cultivation_sect_*.json',
-            'data/yuanxian/function/place/cultivation_sect_*.mcfunction'
-    doFirst {
-        delete(new File(destinationDir,'data/yuanxian/sect_blueprints'),new File(destinationDir,'data/yuanxian/structure/sect_blueprints'))
-        delete(fileTree(destinationDir) { include 'data/yuanxian/structure/cultivation_sect_*.nbt', 'data/yuanxian/settlement_meta/cultivation_sect_*.json', 'data/yuanxian/function/place/cultivation_sect_*.mcfunction' })
-    }
-}
-
-// Versioned natural settlement resources; each overlay belongs to one chunk.
-tasks.register('generateBayTerracesAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args '-m', 'tools.regiongen.bay_assets'
-    inputs.files(fileTree('blueprints/regiongen'), fileTree('blueprints/yunshan'),
-            fileTree('tools/regiongen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            fileTree('tools/yunshan') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            files('tools/json_to_nbt.py','tools/worldplan/decoration.py','blueprints/economy/settlement_board.json'))
-    outputs.dir(layout.buildDirectory.dir('generated/regiongen/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/regiongen/resources'))
-tasks.named('processResources') { dependsOn 'generateBayTerracesAssets' }
-tasks.named('generateWorldPlanAssets') {
-    dependsOn 'generateBayTerracesAssets'
-    inputs.files(fileTree('build/generated/regiongen/resources'))
-}
-
-// Qianzhen is an explicit story scene; its authored templates never enter the shared cleanup tree.
-tasks.register('generateQuestRealms', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args '-m', 'tools.quest_realms.game', '--out', 'build/generated/quest_realms/resources'
-    inputs.file('tools/structure_variants.py')
-    inputs.files(fileTree('blueprints/quest_realms'), fileTree('tools/quest_realms') { exclude '**/__pycache__/**', '**/*.pyc' })
-    outputs.dir(layout.buildDirectory.dir('generated/quest_realms/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/quest_realms/resources'))
-tasks.named('processResources') { dependsOn 'generateQuestRealms' }
-
-tasks.register('generateQianzhenStoryAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/qianzhen/story_assets.py', '--opening', '--out', 'build/generated/qianzhen/resources'
-    inputs.files(fileTree('blueprints/qianzhen'), fileTree('blueprints/qianzhen_opening'),
-            fileTree('tools/qianzhen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            files('tools/json_to_nbt.py', 'tools/voxel_dump_to_structures.py'))
-    outputs.dir(layout.buildDirectory.dir('generated/qianzhen/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/qianzhen/resources'))
-tasks.named('processResources') { dependsOn 'generateQianzhenStoryAssets' }
-
-// The Chapter 1 building owner feeds the settlement adapter; story runtime remains independent.
-tasks.register('generateQianzhenRegionAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args '-m', 'tools.regiongen.qianzhen_assets'
-    inputs.files(fileTree('blueprints/qianzhen'), files('blueprints/regiongen/qianzhen_region_v1.json'),
-            fileTree('tools/qianzhen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            files('tools/regiongen/qianzhen_assets.py'),
-            fileTree('tools/buildgen') { exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo' },
-            files('tools/json_to_nbt.py'))
-    outputs.dir(layout.buildDirectory.dir('generated/qianzhen_region/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/qianzhen_region/resources'))
-tasks.named('processResources') { dependsOn 'generateQianzhenRegionAssets' }
-tasks.named('generateWorldPlanAssets') {
-    dependsOn 'generateQianzhenRegionAssets'
-    inputs.files(fileTree('build/generated/qianzhen_region/resources'))
-}
-
-// Metadata follows authored building adapters without modifying the frozen worldplan structures.
-tasks.register('generateNpcLifePlaces', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/gen_npc_life_places.py'
-    inputs.files(fileTree('blueprints/npc_life'), fileTree('blueprints/yunshan'), fileTree('blueprints/worldplan'),
-            fileTree('tools/yunshan'), fileTree('tools/worldplan'), fileTree('tools/buildgen'),
-            files('tools/gen_npc_life_places.py', 'tools/json_to_nbt.py', 'tools/voxel_dump_to_structures.py'))
-    outputs.file('src/main/resources/data/yuanxian/npc_life/places.json')
-}
-tasks.named('processResources') { dependsOn 'generateNpcLifePlaces' }
-
-tasks.register('generateExplorationGuide', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/gen_exploration_guide.py'
-    inputs.files('tools/gen_exploration_guide.py', 'src/main/resources/data/yuanxian/exploration/rules.json',
-            'src/main/resources/data/yuanxian/exploration/bosses.json',
-            'src/main/resources/assets/yuanxian/lang/zh_cn.json', 'src/main/resources/assets/yuanxian/lang/en_us.json')
-    outputs.files('guidebook/getting_started/exploration.md', 'guidebook/_en_us/getting_started/exploration.md')
-    mustRunAfter 'generateAllStructures'
-}
-tasks.named('processResources') { dependsOn 'generateExplorationGuide' }
-
-// Four-technique growth sample; rules and acquisition stay owned by their authored inputs.
-tasks.register('generateTechniqueGrowth', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args 'tools/gen_technique_growth.py'
-    inputs.files('tools/gen_technique_growth.py', 'tools/technique_growth/sample.json')
-    outputs.file('src/main/resources/data/yuanxian/cultivation/technique_growth.json')
-    outputs.upToDateWhen { false }
-}
-tasks.named('processResources') { dependsOn 'generateTechniqueGrowth' }
-
-tasks.register('generateHousingAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args '-m', 'tools.housing.generate'
-    inputs.files(fileTree('blueprints/housing'),files(housingGeneratorInputs),
-        fileTree('tools/house_choices'),fileTree('tools/complex_houses'),fileTree('tools/reference_courtyard'))
-    inputs.files('tools/buildgen/groups.py','tools/language_assets.py','exmod/mod_block_catalog.json')
-    outputs.dir(layout.buildDirectory.dir('generated/housing/resources'))
-    outputs.dir(layout.buildDirectory.dir('generated/housing/java'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/housing/resources'))
-sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/housing/java'))
-tasks.named('compileJava') { dependsOn 'generateHousingAssets' }
-tasks.named('processResources') { dependsOn 'generateHousingAssets' }
-
-tasks.register('generateBeastMaterials', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args '-m', 'tools.beast_materials.generate'
-    inputs.files('tools/beast_materials/catalogue.json', 'tools/beast_materials/generate.py', 'tools/language_assets.py')
-    outputs.file('src/main/resources/data/yuanxian/beast_materials/materials.json')
-    outputs.upToDateWhen { false }
-}
-tasks.named('compileJava') { dependsOn 'generateBeastMaterials' }
-tasks.named('processResources') { dependsOn 'generateBeastMaterials' }
-
-tasks.register('generateKitchenAssets', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args '-m', 'tools.kitchen.generate'
-    inputs.files(fileTree('tools/kitchen') { exclude '**/__pycache__/**', '**/*.pyc' },
-            'tools/language_assets.py', 'src/main/resources/data/yuanxian/kitchen/rules.json')
-    outputs.dir(layout.buildDirectory.dir('generated/kitchen/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/kitchen/resources'))
-tasks.named('processResources') { dependsOn 'generateKitchenAssets' }
-
-tasks.register('generateLogisticsAssets', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args '-m', 'tools.logistics.generate', '--out', layout.buildDirectory.dir('generated/logistics/resources').get().asFile
-    inputs.files(fileTree('tools/logistics') { exclude '**/__pycache__/**' }, 'tools/gen_alchemy_assets.py', 'tools/language_assets.py',
-            'src/main/resources/assets/yuanxian/lang/zh_cn.json', 'src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json')
-    outputs.dir(layout.buildDirectory.dir('generated/logistics/resources'))
-}
-sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/logistics/resources'))
-tasks.named('processResources') { dependsOn 'generateLogisticsAssets' }
-
-tasks.register('generateStorageBags', Exec) {
-    dependsOn 'generateAllStructures', 'generateBeastMaterials'
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args '-m', 'tools.gen_storage_bags'
-}
-tasks.named('processResources') { dependsOn 'generateStorageBags' }
-
-tasks.register('verifyProductionAssets', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args 'tools/gen_production_assets.py', '--check'
-}
-tasks.named('processResources') { dependsOn 'verifyProductionAssets' }
-
-tasks.register('verifyIngotBlockAssets', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args '-m', 'tools.gen_ingot_blocks', '--check'
-}
-tasks.named('processResources') { dependsOn 'verifyIngotBlockAssets' }
-
-tasks.register('verifyTreasureChestAssets', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args '-m', 'tools.gen_treasure_chests', '--check'
-}
-tasks.named('processResources') { dependsOn 'verifyTreasureChestAssets' }
-
-// 生成器完成后校验实际语言源，打包完成后严格核对JAR字节。
-def languageInputSnapshot = layout.buildDirectory.file('language-assets/before-generation.json')
-tasks.register('captureLanguageAssets', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args 'tools/validate_language_assets.py', '--snapshot', languageInputSnapshot.get().asFile.absolutePath
-    outputs.upToDateWhen { false }
-}
-// 单独运行生成器仍可更新其资源；正式打包时先固定两份共享语言输入。
-tasks.withType(Exec).configureEach {
-    if (name != 'captureLanguageAssets') mustRunAfter 'captureLanguageAssets'
-    // Shared-language consumers read branding outputs after the naming generator has finished.
-    if (!(name in ['captureLanguageAssets', 'generateModBranding'])) mustRunAfter 'generateModBranding'
-}
-tasks.named('processResources') {
-    dependsOn 'captureLanguageAssets'
-    doFirst {
-        project.exec {
-            workingDir projectDir
-            executable pythonExecutable.get()
-            args 'tools/validate_language_assets.py', '--baseline', languageInputSnapshot.get().asFile.absolutePath
-        }
-    }
-}
-
-tasks.register('generateModBranding', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args 'tools/gen_branding.py'
-    inputs.files('tools/branding.json', 'tools/gen_branding.py', 'tools/language_assets.py')
-    outputs.files("src/main/java/${mod_group_id.replace('.', '/')}/ModBrand.java",
-            'src/main/resources/META-INF/neoforge.mods.toml',
-            'src/main/resources/assets/yuanxian/lang/zh_cn.json',
-            'src/main/resources/assets/yuanxian/lang/en_us.json',
-            'src/main/resources/pack.mcmeta')
-}
-tasks.named('compileJava') { dependsOn 'generateModBranding' }
-tasks.named('processResources') { dependsOn 'generateModBranding' }
 tasks.named('jar') {
     // 细分建筑模型与城市切片超过标准 ZIP 的 65535 个条目上限。
     zip64 = true
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
     inputs.files('tools/validate_language_assets.py', 'tools/language_assets.py', 'tools/runtime_resources/archive.py')
     doLast {
         def languageJar = archiveFile.get().asFile.absolutePath
@@ -876,40 +377,6 @@ tasks.named('jar') {
             args 'tools/validate_language_assets.py', '--jar', languageJar
         }
     }
-}
-
-// 所有拥有者先导出；此步骤只无损整理本次 Copy 的输出，不修改作者输入。
-tasks.named('processResources') {
-    inputs.files(fileTree('tools/runtime_resources') { exclude '**/__pycache__/**', '**/*.pyc' }, configurations.cityReferenceDeflater)
-    doLast {
-        project.exec {
-            workingDir projectDir
-            executable pythonExecutable.get()
-            args '-m', 'tools.runtime_resources.pack', '--input', destinationDir.absolutePath,
-                    '--reference-deflater', configurations.cityReferenceDeflater.singleFile.absolutePath,
-                    '--report', layout.buildDirectory.file('reports/runtime-resources.json').get().asFile.absolutePath
-        }
-    }
-}
-
-// npcgen owns both full authoring output and compact runtime packaging. Preserve old resource paths.
-def packedNpcResources = layout.buildDirectory.dir('generated/npc_packed/resources')
-tasks.register('packNpcResources', Exec) {
-    workingDir = projectDir
-    executable = pythonExecutable.get()
-    args '-m', 'tools.npcgen.pack', '--output', packedNpcResources.get().asFile.absolutePath
-    inputs.files('tools/npcgen/pack.py', 'tools/npcgen/packing.json',
-            fileTree('src/main/resources/assets/yuanxian/npc') {
-                include '*_model.json', '*_animations.json'
-            })
-    outputs.dir(packedNpcResources)
-}
-tasks.named('processResources') {
-    dependsOn 'packNpcResources'
-    def authoredNpc = file('src/main/resources/assets/yuanxian/npc').absolutePath + File.separator
-    exclude { detail -> detail.file.absolutePath.startsWith(authoredNpc) &&
-            (detail.name.endsWith('_model.json') || detail.name.endsWith('_animations.json')) }
-    from(packedNpcResources)
 }
 
 // Isolated undead AI/restart evidence, excluded from deliverable jars.
@@ -936,38 +403,6 @@ if (providers.gradleProperty('cultivatorHostilityEvidence').isPresent()) {
     }
 }
 
-// Five realms share their reviewed phase timings, damage windows, PAL poses and world meshes.
-def realmArtResources = layout.buildDirectory.dir('generated/realm_arts/resources')
-tasks.register('generateRealmArtAssets', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args 'tools/realm_arts_runtime/generate.py', '--out', realmArtResources.get().asFile.absolutePath
-    inputs.files(fileTree('tools/realm_arts_runtime') { include '*.py', '*.cjs' },
-            fileTree('tools/realm_arts_preview') { include '*.py', '*.js', 'arts/*.txt' },
-            'tools/early_realm_arts/arts.json', 'tools/golden_core_arts/arts.json',
-            'tools/ascendant_arts/arts.json', 'tools/elemental_arts/arts.json')
-    outputs.dir(realmArtResources)
-}
-sourceSets.main.resources.srcDir(realmArtResources)
-tasks.named('processResources') { dependsOn 'generateRealmArtAssets' }
-
-def combatTargetingResources = layout.buildDirectory.dir('generated/combat_targeting/resources')
-tasks.register('generateCombatTargeting', Exec) {
-    workingDir projectDir
-    executable pythonExecutable.get()
-    args 'tools/combat_targeting/generate.py', '--out', combatTargetingResources.get().asFile.absolutePath
-    inputs.files(fileTree('tools/combat_targeting'), fileTree('tools/realm_arts_runtime') { include '*.py' },
-            fileTree('tools/realm_arts_preview') { include '*.py', 'arts/*.txt' },
-            fileTree('src/main/resources/data/yuanxian/yuanxian/technique') { include '*.json' },
-            fileTree('src/main/resources/data/yuanxian/combat/style') { include '*.json' },
-            'tools/early_realm_arts/arts.json', 'tools/golden_core_arts/arts.json',
-            'tools/ascendant_arts/arts.json', 'tools/elemental_arts/arts.json')
-    outputs.dir(combatTargetingResources)
-}
-sourceSets.main.resources.srcDir(combatTargetingResources)
-tasks.named('processResources') { dependsOn 'generateCombatTargeting' }
-
-
 // 正式包写完后按实际 ZIP 字节报告三类资源的占用，报告单独存放在构建目录。
 def structuralJar = tasks.named('jar', Jar)
 def structuralSizeReport = tasks.register('reportRuntimeResourceSize', Exec) {
@@ -982,3 +417,5 @@ def structuralSizeReport = tasks.register('reportRuntimeResourceSize', Exec) {
     args 'tools/measure_resource_jar.py', artifact.get().asFile.absolutePath, '--out', report.get().asFile.absolutePath
 }
 structuralJar.configure { finalizedBy structuralSizeReport }
+
+apply from: 'gradle/yx-verification.gradle'

@@ -6,7 +6,7 @@ from pathlib import Path
 from zipfile import Path as ArchivePath
 
 from . import city_rows, mesh_parts, reference_deflate
-from .pack import digest, restore_model, valid_path
+from .model import digest, restore_model, valid_path
 from .records import decode_records
 
 

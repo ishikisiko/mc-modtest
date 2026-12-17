@@ -1,0 +1,92 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.gradle.process.ExecOperations
+
+/** 声明的相对路径既是 Gradle 输入，也是外部进程能看到的完整文件集合。 */
+@CacheableTask
+abstract class YxGenerator extends DefaultTask {
+    @Inject abstract ExecOperations getExecOperations()
+    @Input abstract Property<String> getRecipe()
+    @Input abstract Property<String> getTools()
+    @Internal abstract Property<String> getPython()
+    @Internal abstract Property<Integer> getCityWorkers()
+    @Internal abstract DirectoryProperty getRoot()
+    @Internal abstract DirectoryProperty getGenerated()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getScripts()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getSources()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getPrerequisites()
+    @OutputDirectory abstract DirectoryProperty getResult()
+
+    @TaskAction
+    void runProducer() {
+        def rootDir = root.get().asFile
+        def files = [:]
+        sources.each { file ->
+            files[rootDir.toPath().relativize(file.toPath()).toString().replace(File.separator, '/')] = file.absolutePath
+        }
+        prerequisites.each { file ->
+            def path = generated.get().asFile.toPath().relativize(file.toPath()).toString().replace(File.separator, '/')
+            files["build/generated/$path".toString()] = file.absolutePath
+        }
+        def spec = [
+            job: new JsonSlurper().parseText(recipe.get()), files: files,
+            destination: result.get().asFile.absolutePath, runtime: new JsonSlurper().parseText(tools.get())
+        ]
+        def request = new File(temporaryDir, 'stage.json')
+        request.setText(JsonOutput.toJson(spec), 'UTF-8')
+        def interpreter = python.get()
+        def workers = cityWorkers.get()
+        execOperations.exec {
+            workingDir rootDir
+            environment 'YX_CITY_WORKERS', workers.toString()
+            commandLine interpreter, '-B', '-m', 'tools.yxbuild.stage', request.absolutePath
+        }
+    }
+}
+
+def interpreter = providers.environmentVariable('PYTHON').orElse(
+        System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3').get()
+def catalog = new JsonSlurper().parseText(providers.exec {
+    commandLine interpreter, '-B', '-m', 'tools.yxbuild.catalog'
+}.standardOutput.asText.get())
+def generatedRoot = layout.buildDirectory.dir('generated')
+def requested = providers.gradleProperty('yxCityWorkers').getOrElse('3').toInteger()
+if (requested < 1) throw new GradleException('yxCityWorkers 必须大于零')
+def cityLimit = Math.min(requested, gradle.startParameter.maxWorkerCount)
+ext.yxJobs = catalog.jobs
+ext.yxRuntime = catalog.versions.python
+ext.yxPython = interpreter
+def taskNames = [] as Set
+catalog.jobs.each { owner, spec ->
+    if (!taskNames.add(spec.task)) throw new GradleException("生成任务重复：$spec.task")
+    def dependencies = spec.upstream.collect { parent, patterns ->
+        if (!catalog.jobs[parent]) throw new GradleException("$owner 缺少上游 $parent")
+        catalog.jobs[parent].task
+    }
+    def effectiveTools = new TreeMap(catalog.versions.python)
+    if (spec.node) effectiveTools.node = catalog.versions.node
+    tasks.register(spec.task, YxGenerator) {
+        dependsOn dependencies
+        group = 'yuanxian'
+        root.set(layout.projectDirectory)
+        generated.set(generatedRoot)
+        result.set(generatedRoot.map { it.dir(owner) })
+        recipe.set(JsonOutput.toJson(spec))
+        tools.set(JsonOutput.toJson(effectiveTools))
+        python.set(interpreter)
+        cityWorkers.set(cityLimit)
+        scripts.from('tools/yxbuild/files.py', 'tools/yxbuild/stage.py', 'tools/yxbuild/__init__.py')
+        sources.from(fileTree(projectDir) {
+            include spec.sources
+            exclude spec.exclude
+        })
+        // 用同一相对根区分不同上游的同名资源，输入快照会捕获增删和改名。
+        prerequisites.from(fileTree(generatedRoot) {
+            def patterns = spec.upstream.collectMany { parent, paths -> paths.collect { path -> "$parent/$path".toString() } }
+            include patterns ?: ['.no-upstream']
+        })
+    }
+}

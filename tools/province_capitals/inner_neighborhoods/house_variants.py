@@ -15,7 +15,9 @@ BAYS={
     "terracotta_longhouse":((8,8,6),(3,11,33,35),"x"),
     "stone_terrace":((6,8,7),(27,23,43,39),"z")
 }
-MODEL_ROOT=HOUSES.parents[3]/"assets/yuanxian/models/block/housing"
+@lru_cache(maxsize=1)
+def roof_index():
+    return read(HOUSES.parents[4] / "roof_shapes.json")
 
 
 @lru_cache(maxsize=1024)
@@ -24,13 +26,7 @@ def roof_shape(state):
     props=dict(bit.split("=") for bit in state.partition("[")[2].rstrip("]").split(",") if bit)
     if name.startswith("yuanxian:housing_details_"):
         group=name.rsplit("_",1)[1]
-        shape=read(MODEL_ROOT/(group+"_"+props["variant"]+".json"))
-        if shape["textures"]["particle"].split("/")[-1] not in ("dark_oak_planks","deepslate_tiles","oxidized_cut_copper"):
-            return None
-        elements=shape["elements"]
-        if len(elements)==1:
-            e=elements[0]
-            return {((0,0,0),(16,8,16)):"bottom",((0,8,0),(16,16,16)):"top"}.get((tuple(e["from"]),tuple(e["to"])))
+        return roof_index().get(group + "_" + props["variant"])
     if name in ("minecraft:deepslate_tile_slab","minecraft:dark_oak_slab","minecraft:spruce_slab"):
         return props.get("type")
     if name in ("minecraft:deepslate_tiles","minecraft:dark_oak_planks"):

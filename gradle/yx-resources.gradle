@@ -1,0 +1,112 @@
+// 生成层、完整原始树、游戏能直接读取的资源目录各有唯一写入者。
+def buildRoot = layout.buildDirectory
+def generated = buildRoot.dir('generated')
+def raw = buildRoot.dir('yx/raw')
+def packed = buildRoot.dir('yx/packed')
+def language = buildRoot.file('language-assets/before-generation.json')
+def packaged = yxJobs.findAll { owner, job -> job['package'] }
+def checkers = yxJobs.findAll { owner, job -> job.check }
+def runner = yxPython
+def toolInputs = ['tools/yxbuild/files.py', 'tools/yxbuild/ownership.py', 'tools/yxbuild/merge.py',
+                  'tools/yxbuild/stage.py', 'tools/yxbuild/catalog.py', 'tools/language_assets.py',
+                  'tools/validate_language_assets.py']
+def sourceLanguage = fileTree('src/main/resources/assets/yuanxian/lang') { include '*.json' }
+def off = providers.gradleProperty('yxReuse').getOrElse('on') == 'off'
+def strict = off || providers.gradleProperty('yxVerify').getOrElse('changed') == 'all'
+def groupCache = new File(gradle.gradleUserHomeDir, 'caches/yuanxian/groups.sqlite')
+def sourceResources = fileTree('src/main/resources') { exclude 'META-INF/neoforge.mods.toml' }
+
+tasks.register('generateAllStructures') {
+    dependsOn 'yxStructureLibrary', 'yxEncounterAssets'
+}
+
+tasks.register('captureLanguageAssets', Exec) {
+    inputs.files(sourceLanguage, 'tools/validate_language_assets.py', 'tools/language_assets.py')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(language)
+    outputs.cacheIf { true }
+    commandLine runner, '-B', 'tools/validate_language_assets.py', '--snapshot', language.get().asFile
+}
+
+def checks = [
+    verifyLordManorAssets: 'lord_manors',
+    verifyQianjiAssets: 'qianji',
+    yxVerifyBrand: 'brand',
+    yxVerifyGuide: 'guide'
+]
+checks.each { taskName, owner ->
+    tasks.register(taskName, Exec) {
+        dependsOn yxJobs[owner].task
+        inputs.dir(generated.map { it.dir(owner) }).withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.files(toolInputs).withPathSensitivity(PathSensitivity.RELATIVE)
+        if (owner == 'brand') {
+            inputs.files(sourceLanguage, 'settings.gradle', 'gradle.properties', 'src/main/resources/pack.mcmeta',
+                         'src/main/resources/META-INF/neoforge.mods.toml',
+                         "src/main/java/${mod_group_id.replace('.', '/')}/ModBrand.java")
+        }
+        if (owner == 'guide') {
+            inputs.files('guidebook/getting_started/exploration.md', 'guidebook/_en_us/getting_started/exploration.md')
+        }
+        def stamp = buildRoot.file("yx/checks/${owner}.txt")
+        outputs.file(stamp)
+        commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildRoot.get().asFile, '--verify', owner
+        doLast {
+            stamp.get().asFile.parentFile.mkdirs()
+            stamp.get().asFile.text = "$owner verified\n"
+        }
+    }
+}
+
+tasks.register('yxCollectResources', Exec) {
+    dependsOn packaged.values()*.task, 'captureLanguageAssets'
+    inputs.files(toolInputs, 'tools/yxbuild/managed.json', sourceResources, language,
+                 'src/main/java/com/example/yuanxian/courtyard/CourtyardBlocks.java',
+                 'guidebook/getting_started/legacy_encounters.md', fileTree('genops/contracts/entities'))
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree(generated) { include packaged.keySet().collect { "${it}/**".toString() } })
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property('packages', packaged.keySet().sort())
+    inputs.property('runtime', yxRuntime)
+    outputs.dir(raw)
+    outputs.cacheIf { true }
+    commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildRoot.get().asFile
+}
+
+tasks.register('yxPackResources', Exec) {
+    dependsOn 'yxCollectResources'
+    inputs.files(fileTree(raw) { include 'inventory.json', 'resources/**' },
+            fileTree('tools/runtime_resources') { include '*.py', '*.java', '*.json'; exclude 'test_*' },
+            'tools/yxbuild/resources.py', 'tools/yxbuild/files.py',
+            fileTree('src/main/java/com/example/yuanxian/resources') { include '*.java' })
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(configurations.cityReferenceDeflater).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    inputs.property('runtime', yxRuntime)
+    inputs.property('jdk', System.getProperty('java.runtime.version'))
+    inputs.property('fullReadback', strict)
+    outputs.dir(packed)
+    outputs.file(buildRoot.file('reports/runtime-resources.json'))
+    outputs.cacheIf { !strict }
+    commandLine runner, '-B', '-m', 'tools.yxbuild.resources', buildRoot.get().asFile
+    doFirst {
+        args configurations.cityReferenceDeflater.singleFile, '--cache-mib', providers.gradleProperty('yxGroupCacheMiB').getOrElse('1024')
+        if (!off) args '--cache', groupCache
+        if (strict) args '--verify-all'
+    }
+}
+
+sourceSets.main.resources.setSrcDirs([packed.map { it.dir('resources') }])
+tasks.named('processResources') {
+    dependsOn 'yxPackResources', 'yxVerifyGuide', 'yxVerifyBrand', checkers.values()*.task
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    includeEmptyDirs = false
+    outputs.cacheIf { true }
+    doFirst { delete(destinationDir) }
+}
+
+tasks.register('yxSyncGenerated', Exec) {
+    group = 'yuanxian'
+    description = '仅写回 -PyxOwner 指定的受管文件'
+    def owner = providers.gradleProperty('yxOwner').getOrElse('')
+    if (yxJobs[owner]?.tracked) dependsOn yxJobs[owner].task
+    commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildRoot.get().asFile, '--sync', owner
+}

@@ -1,0 +1,193 @@
+"""在指定 Colab 会话提交一次固定源构建或恢复观察，不创建或关闭会话。
+
+python3 -m tools.yxbuild.colab -s SESSION submit --revision HEAD --tests '*RoadGeometryTest'
+python3 -m tools.yxbuild.colab -s SESSION status JOB
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+from .worker import PAL, canonical, key, sha
+
+ROOT = Path(__file__).resolve().parents[2]
+WORKER = Path(__file__).with_name('worker.py')
+CHUNKED = Path.home() / '.codex/skills/colab-operator/scripts/upload_chunked.py'
+CATALOGUE = 'exmod/mod_block_catalog.json'
+REMOTE = '/content/yuanxian-build'
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=ROOT)
+
+
+def object_ids(commit):
+    # 只运送本次检出的对象，避免把仓库历史或其他工作区的未提交改动发到云端。
+    tree = git('rev-parse', commit + '^{tree}').decode().strip()
+    items = {commit, tree}
+    for entry in git('ls-tree', '-r', '-t', '-z', commit).split(b'\0'):
+        if entry:
+            mode, kind, oid = entry.split(b'\t', 1)[0].split()
+            if kind not in (b'blob', b'tree'):
+                raise ValueError(f'未知 Git 条目：{mode!r} {kind!r}')
+            items.add(oid.decode())
+    return items
+
+
+def write_pack(commit, base, file):
+    ids = object_ids(commit)
+    if base and base != commit:
+        ids -= object_ids(base)
+    if base == commit:
+        ids = {commit}
+    with file.open('wb') as stream:
+        subprocess.run(['git', 'pack-objects', '--quiet', '--stdout'], cwd=ROOT, stdout=stream,
+                       input=('\n'.join(sorted(ids)) + '\n').encode(), check=True)
+
+
+def q(session, code):
+    program = ('from pathlib import Path\nimport os,json,subprocess as sp,sys,hashlib,shutil,runpy\n'
+               f'root=Path({REMOTE!r})\n' + code + "\nprint('YX:'+json.dumps(result,ensure_ascii=False))")
+    sent = 'exec(' + json.dumps(program) + ', {})\n'
+    response = subprocess.run(['colab', 'exec', '-s', session, '--timeout', '45'], input=sent, text=True,
+                              capture_output=True, timeout=55)
+    for line in reversed(response.stdout.splitlines()):
+        if line.startswith('YX:'):
+            return json.loads(line[3:])
+    raise RuntimeError('没有取得远端回执。通过原作业编号恢复：' + (response.stdout + response.stderr)[-800:])
+
+
+def upload(session, path, destination, state):
+    if path.stat().st_size <= 32 << 20:
+        subprocess.run(['colab', 'upload', '-s', session, path, destination], check=True, timeout=90)
+    else:
+        if not CHUNKED.is_file():
+            raise FileNotFoundError('大文件需要 colab-operator 分块上传脚本：' + str(CHUNKED))
+        subprocess.run([sys.executable, CHUNKED, '-s', session, path, destination,
+                        '--state-dir', state / sha(path)], check=True)
+
+
+def probe(args):
+    return q(args.session, f"""
+(root/'objects').mkdir(exist_ok=True,parents=True)
+jdk=Path({args.jdk!r})
+def version(*args):
+ return sp.check_output(args,stderr=sp.STDOUT,text=True).splitlines()[0]
+java=version(jdk/'bin/java','-Xlog:os+container=off','-version')
+if '"21.' not in java:raise ValueError('需要 JDK 21')
+import PIL,numpy,yaml,zlib,scipy
+from PIL import features
+env=[java,version('node','--version'),sys.version,PIL.__version__,numpy.__version__,yaml.__version__,
+     zlib.ZLIB_RUNTIME_VERSION,features.version_module('freetype2'),scipy.__version__]
+prior=root/'latest.json'
+base={args.seed!r} or (json.loads(prior.read_text())['base'] if prior.exists() else '')
+rev=''
+if base and (Path(base)/'.git').is_dir():
+ rev=version('git','-C',base,'rev-parse','HEAD')
+else:base=''
+result=dict(environment=env,base=base,commit=rev,free=shutil.disk_usage(root).free)
+""")
+
+
+def submit(args):
+    target = git('rev-parse', '--verify', args.revision + '^{commit}').decode().strip()
+    tree = git('rev-parse', target + '^{tree}').decode().strip()
+    prior = probe(args)
+    reserve = args.reserve_gib << 30
+    if prior['free'] < reserve:
+        raise RuntimeError('会话剩余空间不足')
+    local_pal = ROOT / PAL
+    script = sha(WORKER)
+    spec = dict(commit=target, tree=tree, pal=sha(local_pal), catalog=hashlib.sha256(git('show', target + ':' + CATALOGUE)).hexdigest(),
+                script=script, jdk=args.jdk, tools=prior['environment'], goal=args.goal, tests=sorted(set(args.tests)),
+                workers=args.workers, jvmargs=args.jvmargs, reserve=reserve,
+                required={path: hashlib.sha256(git('show', target + ':' + path)).hexdigest()
+                          for path in ['src/main/resources/assets/yuanxian/font/brush.ttf', *args.require]})
+    ident = key(spec)
+    print('作业编号：' + ident, flush=True)
+    existing = q(args.session, f"result=(root/'jobs'/{ident!r}/'state.json').is_file()")
+    if existing and not args.retry:
+        return status(args.session, ident)
+    base = prior['commit']
+    if args.full or (base and subprocess.run(['git', 'cat-file', '-e', base + '^{tree}'], cwd=ROOT,
+                                            stderr=subprocess.DEVNULL).returncode):
+        base = ''
+    state = Path.home() / '.cache/yuanxian-colab' / args.session
+    state.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=state) as temp:
+        pack = Path(temp) / 'source.pack'
+        write_pack(target, base, pack)
+        assets = {sha(pack): pack, spec['pal']: local_pal, script: WORKER}
+        envelope = dict(spec=spec, base=prior['base'] if base else '', base_commit=base, pack=sha(pack))
+        print('固定源：', target, '对象包字节：', pack.stat().st_size, '基底：', base or '空')
+        known = q(args.session, f"""
+def matches(k):
+ p=root/'objects'/k
+ if not p.is_file():return False
+ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()==k
+result=[k for k in {list(assets)!r} if matches(k)]
+""")
+        for checksum, path in assets.items():
+            if checksum not in known:
+                upload(args.session, path, REMOTE + '/objects/' + checksum, state)
+        return q(args.session, f"""
+script=root/'objects'/{script!r}
+if hashlib.sha256(script.read_bytes()).hexdigest()!={script!r}:raise RuntimeError('作业脚本不完整')
+result=runpy.run_path(str(script))['launch'](root,json.loads({canonical(envelope).decode()!r}),{args.retry!r})
+""")
+
+
+def status(session, ident):
+    if not re.fullmatch('[0-9a-f]{64}', ident):
+        raise ValueError('需要完整的作业编号')
+    return q(session, f"""
+job=root/'jobs'/{ident!r}
+state=json.loads((job/'state.json').read_bytes())
+spec=json.loads((job/state['attempt']/'input.json').read_bytes())['spec']
+script=root/'objects'/spec['script']
+if hashlib.sha256(script.read_bytes()).hexdigest()!=spec['script']:raise RuntimeError('作业脚本不完整')
+result=runpy.run_path(str(script))['status'](job)
+log=Path(result['log'])
+with log.open('rb') as f:
+ f.seek(max(0,log.stat().st_size-1400));result['tail']=f.read().decode(errors='replace').splitlines()[-9:]
+""")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('-s', '--session', required=True)
+    command = parser.add_subparsers(dest='command', required=True)
+    command.add_parser('status').add_argument('job')
+    send = command.add_parser('submit')
+    send.add_argument('--revision', default='HEAD')
+    send.add_argument('--seed', default='', help='同一会话内已有、保持不变的 Git 检出目录')
+    send.add_argument('--goal', choices=('jar', 'yxLogicTest', 'generateRoadPorts', 'yxCheckParity'), default='jar')
+    send.add_argument('--tests', action='append', default=[])
+    send.add_argument('--require', action='append', default=[], help='额外的必要受管输入，例如采集用字体')
+    send.add_argument('--jdk', default='/usr/lib/jvm/java-21-openjdk-amd64')
+    send.add_argument('--workers', type=int, default=3)
+    send.add_argument('--jvmargs', default='-Xmx4g')
+    send.add_argument('--reserve-gib', type=int, default=4)
+    send.add_argument('--full', action='store_true', help='不依赖远端基底，发送完整当次源码对象')
+    send.add_argument('--retry', action='store_true', help='重试已结束的失败请求，保留旧日志')
+    args = parser.parse_args()
+    if not re.fullmatch('[A-Za-z0-9._-]+', args.session) or args.session in ('.', '..'):
+        parser.error('会话名无效')
+    if args.command == 'submit':
+        if args.tests and args.goal not in ('jar', 'yxLogicTest'):
+            parser.error('只有 jar 与 yxLogicTest 可以指定测试')
+        result = submit(args)
+    else:
+        result = status(args.session, args.job)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return int(result.get('exit', 0) != 0)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

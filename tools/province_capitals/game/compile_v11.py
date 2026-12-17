@@ -122,7 +122,8 @@ def refresh_sect_reference(out, sect_root):
     write(index_path,index)
 
 
-def aggregate(out:Path,source:Path,*,refresh_current=False):
+def prepare_city_donors(out):
+    """把八城都需要的设施放入施工底图，之后各城可以独立取用自己的副本。"""
     from player_economy_sites import place_capital_boards
     place_capital_boards(out)
     sys.path.insert(0,str(ROOT))
@@ -130,23 +131,54 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     place_tianheng(out)
     from province_capitals.blueprint_plan.market import integrate as place_market
     place_market(out)
-    from province_capitals.renovation.runtime import integrate as renovate_capitals
-    renovate_capitals(out)
+
+
+def world_assets(out):
+    """与城内施工无关的世界模板。返回值只含冻结规则实际引用的摘要。"""
+    from tools.wilderness_landmarks.compile import generate as landmark_templates
+    from tools.dungeons.compile import generate as dungeon_templates
+    from tools.folded_ridge.compile import compile_assets as compile_folded_ridge
+    landmarks = landmark_templates(out)
+    dungeons = dungeon_templates(out)
+    lotus = gzip.compress(subprocess.check_output(
+        ['node', str(ROOT/'tools/lotus_mountain/compile.cjs')], cwd=ROOT), mtime=0)
+    resource = out/'data/yuanxian/worldplan/lotus_mountain.bin.gz'
+    resource.parent.mkdir(parents=True, exist_ok=True)
+    resource.write_bytes(lotus)
+    return {'wilderness_landmarks': landmarks, 'dungeons': dungeons, 'lotus_mountain': sha(lotus),
+            'folded_ridge': compile_folded_ridge(out)}
+
+
+def finish_city(out, spec, definition):
+    from province_capitals.game.market_support import repair, verify_spawn_street
+    from province_capitals.game.capital_perimeter import compile_cliff
+    from province_capitals.game.capital_vegetation import compile_columns
+    if definition['region_id'] == 'lingyue':
+        print('灵岳下市清理失去支撑的装饰格', repair(out, spec['lingyue_lower_market_bounds']), flush=True)
+    if definition['region_id'] == spec['spawn']['street']['region']:
+        verify_spawn_street(out, spec['spawn']['street'])
+    for seam in spec['capital_perimeter_cliffs']:
+        if seam['city'] == definition['city_id']:
+            print(seam['city'], '成品边缘岩层接续格', compile_cliff(out, seam), flush=True)
+    print(definition['city_id'], '开放给群系装饰的列', compile_columns(out, definition), flush=True)
+
+
+def aggregate(out: Path, source: Path, *, refresh_current=False, prepared=False, world=None):
+    if not prepared:
+        prepare_city_donors(out)
+        from province_capitals.renovation.runtime import integrate as renovate_capitals
+        renovate_capitals(out)
     if out.resolve()==source.resolve() and not refresh_current:raise ValueError('V11 不能覆盖 V10 资源')
     spec=json.loads(RULES.read_text());path=source/('data/yuanxian/worldplan/frozen_v11.json' if refresh_current else 'data/yuanxian/worldplan/frozen_v10.json');original=old.read_bounded(path,4*1024*1024);base=json.loads(original)
     if (spec.get('schema'),spec.get('algorithm'),spec.get('base'),base['algorithm'])!=(1,'yuanxian:worldplan_v11','frozen_v10.json','yuanxian:worldplan_v11' if refresh_current else 'yuanxian:worldplan_v10'):raise ValueError('V11 必须继承完整 V10')
     definitions=spec['assets']['cities'];regions={p['id'] for p in base['profiles']}
-    from province_capitals.game.market_support import repair, verify_spawn_street
-    print('灵岳下市清理失去支撑的装饰格',repair(out,spec['lingyue_lower_market_bounds']),flush=True)
-    verify_spawn_street(out,spec['spawn']['street'])
-    from province_capitals.game.capital_perimeter import compile_cliff
-    for seam in spec['capital_perimeter_cliffs']:
-        print(seam['city'],'成品边缘岩层接续格',compile_cliff(out,seam),flush=True)
+    if not {s['city'] for s in spec['capital_perimeter_cliffs']} <= {d['city_id'] for d in definitions}:
+        raise ValueError('岩层接续规则引用了未知城市')
     if spec['assets']['accepted_versions']!=['v4'] or len(definitions)!=8 or {d['region_id'] for d in definitions}!=regions or len({d['city_id'] for d in definitions})!=8:raise ValueError('V11 必须八城齐全并只使用 v4')
-    from province_capitals.game.capital_vegetation import compile_columns
     refs=[];summaries=[]
     for definition in sorted(definitions,key=lambda d:d['city_id']):
-        print(definition['city_id'], '开放给群系装饰的列', compile_columns(out, definition), flush=True)
+        if not prepared:
+            finish_city(out, spec, definition)
         ref,summary=old.inspect_city(out,definition,base['capitals']['life_places_limit'],accepted_versions=frozenset(('v4',)))
         refs.append(ref);summaries.append(summary)
     frozen=copy.deepcopy(base);frozen['algorithm']=spec['algorithm'];frozen['capitals']['assets']=spec['assets'];frozen['capitals']['bundles']=refs
@@ -159,18 +191,12 @@ def aggregate(out:Path,source:Path,*,refresh_current=False):
     frozen['habitats']={'resource_sha256':sha(resource)}
     from tools.regiongen.bay_assets import DEFAULT_OUT as bay_root, MANIFEST as bay_manifest, asset_reference
     frozen['settlements']['asset']=asset_reference(bay_root/bay_manifest)
-    from tools.wilderness_landmarks.compile import generate as landmark_templates
-    frozen['wilderness_landmarks']={'sha256':landmark_templates(out)}
-    from tools.dungeons.compile import generate as dungeon_templates
-    frozen['dungeons']={'sha256':dungeon_templates(out)}
-    lotus_resource='data/yuanxian/worldplan/lotus_mountain.bin.gz'
-    lotus = gzip.compress(subprocess.check_output(
-        ['node', str(ROOT/'tools/lotus_mountain/compile.cjs')], cwd=ROOT), mtime=0)
-    (out/lotus_resource).parent.mkdir(parents=True, exist_ok=True)
-    (out/lotus_resource).write_bytes(lotus)
-    frozen['lotus_mountain']={**spec['lotus_mountain'], 'sha256':sha(lotus)}
-    from tools.folded_ridge.compile import compile_assets as compile_folded_ridge
-    frozen['folded_ridge'] = {**spec['folded_ridge'], 'sha256': compile_folded_ridge(out)}
+    if world is None:
+        world = world_assets(out)
+    for name in ('wilderness_landmarks', 'dungeons'):
+        frozen[name] = {'sha256': world[name]}
+    for name in ('lotus_mountain', 'folded_ridge'):
+        frozen[name] = {**spec[name], 'sha256': world[name]}
     apply_surface_relief(frozen, spec)
     frozen['field_biomes'] = spec['field_biomes']
     from tools.field_encounters.provincial import geography
@@ -265,33 +291,75 @@ def main():
     result=aggregate(a.out,a.out if a.refresh_current else a.v10_out,refresh_current=a.refresh_current);print(json.dumps({'V11':'aggregated','cities':len(result['cities']),'tiles':result['total_tiles'],'bytes':result['total_bytes']},ensure_ascii=False))
 
 
-def export_cities(args):
+def _export_layout(region, destination):
+    from province_capitals.blueprint_plan.runtime import export
+    export(region, destination)
+
+
+def _export_district(region, donors, destination):
+    from province_capitals.inner_neighborhoods.runtime import export_city
+    with TemporaryDirectory(prefix=f"capital-{region}-", dir=destination.parent) as folder:
+        export_city(donors, destination, region, Path(folder))
+
+
+def _by_region(workers, operation, regions, *args):
+    # 只调度各自拥有城市子目录的写入。八城共用的传送站、索引和校验等全部在汇合后执行。
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+    with ProcessPoolExecutor(max_workers=workers, mp_context=get_context('spawn')) as pool:
+        futures = [pool.submit(operation, region, *args) for region in regions]
+        for task in futures:
+            task.result()
+
+
+def export_facilities(args, donors, *, workers=1):
+    """八城共用设施。独立于最终街坊、门前铺地和分城改造。"""
     from capital_waystones.generate import generate as decorate_waystones
     from housing.town_expansion import integrate as build_pavilion_donors
     from player_estates.runtime_export import integrate as place_estates
-    from province_capitals.inner_neighborhoods.runtime import integrate as place_neighborhoods
     from qianji.runtime_export import integrate as place_qianji
 
-    args.out.parent.mkdir(parents=True,exist_ok=True)
-    with TemporaryDirectory(prefix="capital-donors-",dir=args.out.parent) as temp:
-        donors=Path(temp)/"resources"
-        subprocess.run([sys.executable,str(ROOT/'tools/province_capitals/environment_v4/export_game.py'),
-                        '--out',str(donors),'--source',str(args.v10_out),'--v9-source',str(args.v9_out),
-                        '--legacy-source',str(args.legacy_out),'--regions','zhongzhou'],check=True)
-        subprocess.run([sys.executable,str(ROOT/'tools/province_capitals/blueprint_plan/runtime.py'),
-                        '--out',str(donors)],check=True)
-        place_estates(donors)
-        place_qianji(donors)
-        # 有些传送亭需要原扩建地形才能施工。最终布局只搬运原设施和亭台。
+    donors.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([sys.executable, str(ROOT/'tools/province_capitals/environment_v4/export_game.py'),
+                    '--out', str(donors), '--source', str(args.v10_out), '--v9-source', str(args.v9_out),
+                    '--legacy-source', str(args.legacy_out), '--regions', 'zhongzhou'], check=True)
+    if workers > 1:
+        from province_capitals.blueprint_plan.runtime import REGIONS
+        _by_region(workers, _export_layout, REGIONS, donors)
+    else:
+        subprocess.run([sys.executable, str(ROOT/'tools/province_capitals/blueprint_plan/runtime.py'),
+                        '--out', str(donors)], check=True)
+    place_estates(donors)
+    place_qianji(donors)
+    # 有些传送亭需要原扩建地形才能施工。最终布局只搬运原设施和亭台。
+    geometry = getattr(args, 'housing_geometry', None)
+    if geometry is None:
         build_pavilion_donors(donors)
-        decorate_waystones(donors)
-        # 七城直接消费新街坊坐标。旧坐标只用于取得已批准的原楼体与独立亭台。
-        for relative in ("capitals/v4", "structure/province_capitals/v4"):
-            dest=args.out/"data/yuanxian"/relative
-            if dest.exists():
-                shutil.rmtree(dest)
-            shutil.copytree(donors/"data/yuanxian"/relative/"capital_zhongzhou",dest/"capital_zhongzhou")
-        place_neighborhoods(donors,args.out)
+    else:
+        build_pavilion_donors(donors, geometry=geometry)
+    decorate_waystones(donors)
+
+
+def export_neighborhoods(donors, out, *, workers=1):
+    from province_capitals.inner_neighborhoods import runtime as neighborhood
+    # 中州保留环境 V4 和原有设施；其他七城只保留在新街坊坐标中重排后的楼体。
+    for relative in ("capitals/v4", "structure/province_capitals/v4"):
+        dest = out / "data/yuanxian" / relative
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(donors / "data/yuanxian" / relative / "capital_zhongzhou", dest / "capital_zhongzhou")
+    if workers > 1:
+        _by_region(workers, _export_district, neighborhood.read(neighborhood.DESIGNS), donors, out)
+    else:
+        neighborhood.integrate(donors, out)
+
+
+def export_cities(args):
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="capital-donors-", dir=args.out.parent) as temp:
+        donors = Path(temp) / "resources"
+        export_facilities(args, donors)
+        export_neighborhoods(donors, args.out)
 
 
 if __name__=='__main__':main()

@@ -490,7 +490,7 @@ class SessionPureTest(unittest.TestCase):
         server = gradle_argv("runAcceptanceServer", "-Xmx1g")
         self.assertEqual(server[0], "./gradlew")
         self.assertIn("runAcceptanceServer", server)
-        self.assertIn("generateAllStructures", server)  # excluded with -x
+        self.assertNotIn("-x", server)  # 常规启动用完整资源依赖图。
         client = gradle_argv("runClient", "-Xmx1g", client_extra(25611, "CaptureDev"))
         self.assertIn("-Pcombat_smoke_server=127.0.0.1:25611", client)
         self.assertIn(f"-Pcombat_smoke_game_dir={CLIENT_DIR_REL}", client)

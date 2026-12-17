@@ -1,0 +1,200 @@
+"""Colab 内的固定源作业。文件可单独上传；只有检出并核对生成树之后才执行项目代码。"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+import uuid
+
+PAL = 'PlayerAnimationLibNeoforge-1.1.4+mc.1.21.1.jar'
+
+
+def sha(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+
+
+def key(value):
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def publish(path, data):
+    temp = path.with_name('.' + uuid.uuid4().hex)
+    temp.write_bytes(canonical(data))
+    temp.replace(path)
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def output(*cmd, cwd=None):
+    return subprocess.check_output(cmd, text=True, cwd=cwd).strip()
+
+
+@contextmanager
+def lock(path):
+    with path.open('a') as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        yield
+
+
+def started(pid):
+    try:
+        fields = Path(f'/proc/{pid}/stat').read_text().rsplit(') ', 1)[1].split()
+        return fields[19] if fields[0] != 'Z' else None
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+
+
+def status(job):
+    state = read(job / 'state.json')
+    if 'exit' not in state and started(state['pid']) != state['start_ticks']:
+        state.update(phase='interrupted', exit=-1)
+    if state.get('artifact'):
+        jar = job / state['artifact']['file']
+        if not jar.is_file() or sha(jar) != state['artifact']['sha256']:
+            state.update(phase='invalid-artifact', exit=-1)
+    return state
+
+
+def launch(root, envelope, retry=False):
+    spec = envelope['spec']
+    run_id = key(spec)
+    job = root / 'jobs' / run_id
+    job.mkdir(parents=True, exist_ok=True)
+    with lock(job / 'submit.lock'):
+        if (job / 'state.json').exists():
+            prior = status(job)
+            if not retry or prior.get('exit', 0) == 0:
+                return prior
+        attempt = uuid.uuid4().hex
+        run = job / attempt
+        run.mkdir()
+        publish(run / 'input.json', envelope)
+        with (run / 'console.log').open('wb') as log:
+            child = subprocess.Popen([sys.executable, '-u', __file__, str(run)], cwd=root, stdin=subprocess.DEVNULL,
+                                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        state = dict(job=run_id, attempt=attempt, pid=child.pid, start_ticks=started(child.pid), phase='queued',
+                     submitted=time.time(), source=spec['commit'], log=str(run / 'console.log'))
+        publish(job / 'state.json', state)
+        return state
+
+
+def verified_object(root, name):
+    path = root / 'objects' / name
+    if sha(path) != name:
+        raise ValueError(f'传输对象损坏：{name}')
+    return path
+
+
+def checkout(root, envelope):
+    spec = envelope['spec']
+    commit = spec['commit']
+    workspace = root / 'sources' / key([commit, spec['pal']])
+    if not workspace.exists():
+        folder = workspace.with_name('.partial-' + uuid.uuid4().hex)
+        subprocess.run(['git', 'init', '-q', folder], check=True)
+        git = folder / '.git'
+        if envelope['base']:
+            base = Path(envelope['base'])
+            if output('git', 'rev-parse', 'HEAD', cwd=base) != envelope['base_commit']:
+                raise ValueError('增量源基底发生变化，请重新提交完整源')
+            objects = Path(output('git', 'rev-parse', '--path-format=absolute', '--git-path', 'objects', cwd=base))
+            (git / 'objects/info/alternates').write_text(str(objects) + '\n')
+        with verified_object(root, envelope['pack']).open('rb') as stream:
+            subprocess.run(['git', 'index-pack', '--stdin'], cwd=folder, stdin=stream, check=True)
+        (git / 'shallow').write_text(commit + '\n')
+        subprocess.run(['git', 'checkout', '-q', '--detach', commit], cwd=folder, check=True)
+        shutil.copyfile(verified_object(root, spec['pal']), folder / PAL)
+        folder.rename(workspace)
+    if (output('git', 'rev-parse', 'HEAD', cwd=workspace) != commit
+            or output('git', 'rev-parse', 'HEAD^{tree}', cwd=workspace) != spec['tree']
+            or output('git', 'status', '--porcelain', '-uno', cwd=workspace)
+            or sha(workspace / PAL) != spec['pal']
+            or sha(workspace / 'exmod/mod_block_catalog.json') != spec['catalog']):
+        raise ValueError('固定源、源码树、PAL 或方块目录不匹配')
+    publish(root / 'latest.json', dict(base=str(workspace), commit=commit))
+    return workspace
+
+
+def execute(run):
+    job, root = run.parent, run.parents[2]
+    envelope = read(run / 'input.json')
+    spec = envelope['spec']
+    with lock(job / 'submit.lock'):
+        state = status(job)
+        if state['attempt'] != run.name or state['pid'] != os.getpid():
+            raise RuntimeError('作业启动标识不符')
+
+    def update(phase, **values):
+        state.update(phase=phase, **values)
+        state.setdefault('timeline', {})[phase] = time.time()
+        publish(job / 'state.json', state)
+
+    def gradle(phase, args):
+        update(phase)
+        subprocess.run([*command, *args], env=env, cwd=workspace, check=True)
+        shutil.copyfile(build / 'reports/yx/checks.json', run / (phase + '.json'))
+
+    try:
+        # 同一运行环境同时只生产一份资源，避免相同工作区和依赖缓存争写。
+        with lock(root / 'production.lock'):
+            update('checkout')
+            workspace = checkout(root, envelope)
+            build = workspace / 'build'
+            state['workspace'] = str(workspace)
+            env = dict(os.environ, JAVA_HOME=spec['jdk'], PYTHON=sys.executable, PYTHONDONTWRITEBYTECODE='1',
+                       OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
+            env['PATH'] = str(Path(spec['jdk']) / 'bin') + os.pathsep + env['PATH']
+            command = ['./gradlew', '--console=plain', '--max-workers=' + str(spec['workers']),
+                       '-Dorg.gradle.jvmargs=' + spec['jvmargs']]
+            update('preflight')
+            if shutil.disk_usage(root).free < spec['reserve']:
+                raise RuntimeError('作业剩余空间低于提交时设置的预留量')
+            for path, expected in spec['required'].items():
+                if sha(workspace / path) != expected:
+                    raise RuntimeError('输入文件缺失或不匹配：' + path)
+            subprocess.run([sys.executable, '-B', '-c',
+                            'from PIL import ImageFont; import numpy,yaml; '
+                            'ImageFont.truetype("src/main/resources/assets/yuanxian/font/brush.ttf", 20)'],
+                           env=env, cwd=workspace, check=True)
+            if spec['goal'] == 'jar':
+                gradle('assembly', ['jar'])
+                record = read(build / 'reports/yx/artifact.json')
+                file = record['file']
+                temp = run / (file + '.part')
+                shutil.copyfile(build / 'libs' / file, temp)
+                if sha(temp) != record['sha256']:
+                    raise RuntimeError('候选副本不完整')
+                temp.chmod(0o444)
+                temp.replace(job / file)
+                publish(run / 'artifact.json', record)
+                update('artifact-ready', artifact={k: record[k] for k in ('file', 'sha256', 'bytes')})
+                if spec['tests']:
+                    gradle('tests', ['test', *[arg for test in spec['tests'] for arg in ('--tests', test)]])
+            else:
+                gradle('checks', [spec['goal'], *[arg for test in spec['tests'] for arg in ('--tests', test)]])
+            if output('git', 'status', '--porcelain', '-uno', cwd=workspace):
+                raise RuntimeError('构建改动了已跟踪源码')
+            update('succeeded', exit=0)
+    except BaseException as exc:
+        traceback.print_exc()
+        update('failed', exit=getattr(exc, 'returncode', 1), failure=str(exc))
+        raise
+
+
+if __name__ == '__main__':
+    execute(Path(sys.argv[1]))

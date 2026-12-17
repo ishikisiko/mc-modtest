@@ -29,11 +29,25 @@ def state(material):
     return 'minecraft:' + name + props
 
 
+@lru_cache(maxsize=1)
+def texture_names():
+    return json.loads(Path(__file__).with_name('textures.json').read_text(encoding='utf-8'))
+
+
 def texture(material):
     name = MATERIALS[material]
-    return 'minecraft:block/' + {'grass_block':'grass_block_top','dirt_path':'dirt_path_top',
-        'smooth_sandstone':'sandstone_top',
-        'farmland':'farmland','furnace':'furnace_side','barrel':'barrel_side','bookshelf':'bookshelf'}.get(name,name)
+    return 'minecraft:block/' + texture_names().get(name, name)
+
+
+def roof_profile(model):
+    """街坊的屋檐替换只认这三种屋面和标准半砖，不消费模型的其他外观细节。"""
+    if model["textures"]["particle"].split("/")[-1] not in ("dark_oak_planks", "deepslate_tiles", "oxidized_cut_copper"):
+        return None
+    if len(model["elements"]) != 1:
+        return None
+    element = model["elements"][0]
+    bounds = tuple(element["from"]), tuple(element["to"])
+    return {((0, 0, 0), (16, 8, 16)): "bottom", ((0, 8, 0), (16, 16, 16)): "top"}.get(bounds)
 
 
 @lru_cache(maxsize=None)

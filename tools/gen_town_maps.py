@@ -143,7 +143,20 @@ def map_pixels(root: Path, city: dict, pixel_width: int, pixel_depth: int) -> li
     return rows
 
 
-def generate(root: Path, output: Path) -> None:
+def dimensions(city: dict) -> tuple[int, int]:
+    width, _, depth = city["size"]
+    scale = min(1, MAX_PIXELS / max(width, depth))
+    return max(1, round(width * scale)), max(1, round(depth * scale))
+
+
+def draw_map(root: Path, output: Path, city: dict) -> None:
+    pw, pd = dimensions(city)
+    image = encode_png(map_pixels(root, city, pw, pd), pw, pd)
+    (output / ASSETS).mkdir(parents=True, exist_ok=True)
+    (output / ASSETS / f"{city['city_id']}.png").write_bytes(image)
+
+
+def generate(root: Path, output: Path, *, draw=True) -> None:
     refs = read_json(root / FROZEN)["capitals"]["bundles"]
     for ref in refs:
         city = read_json(resource_file(root, ref["resource"]))
@@ -151,10 +164,12 @@ def generate(root: Path, output: Path) -> None:
         if city["city_id"] != city_id:
             raise ValueError(f"{city_id} 的地图输入身份不符")
         width, _, depth = city["size"]
-        scale = min(1, MAX_PIXELS / max(width, depth))
-        pw, pd = max(1, round(width * scale)), max(1, round(depth * scale))
+        pw, pd = dimensions(city)
         entries = services(city)
-        image = encode_png(map_pixels(root, city, pw, pd), pw, pd)
+        if draw:
+            draw_map(root, output, city)
+        if not (output / ASSETS / f"{city_id}.png").is_file():
+            raise ValueError(f"{city_id} 缺少对应的地图纹理")
         map_data = {
             "city": city_id,
             "name": city["display_name"],
@@ -165,9 +180,7 @@ def generate(root: Path, output: Path) -> None:
             "texture_height": pd,
             "services": entries,
         }
-        (output / ASSETS).mkdir(parents=True, exist_ok=True)
         (output / DATA).mkdir(parents=True, exist_ok=True)
-        (output / ASSETS / f"{city_id}.png").write_bytes(image)
         (output / DATA / f"{city_id}.json").write_text(json.dumps(map_data, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{city_id}: {pw}×{pd}，{len(entries)} 处入口", flush=True)
 

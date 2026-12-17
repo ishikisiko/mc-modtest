@@ -1,0 +1,148 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+def buildDirProvider = layout.buildDirectory
+def reports = buildDirProvider.dir('reports/yx')
+def artifact = tasks.named('jar', Jar)
+def runtime = [
+    gradle: gradle.gradleVersion, java: System.getProperty('java.runtime.version'),
+    neo: neo_version, minecraft: minecraft_version, namespace: mod_id,
+    options: ['waystones_test', 'manor_jade_test', 'courtyard_jei_test'].findAll {
+        providers.gradleProperty(it).isPresent()
+    }
+]
+def libs = files(configurations.compileClasspath, configurations.runtimeClasspath)
+def runReceipt = { action, List extras, payload ->
+    project.exec {
+        commandLine yxPython, '-B', '-m', 'tools.yxbuild.receipts', action, buildDirProvider.get().asFile
+        args extras
+        standardInput = new ByteArrayInputStream(JsonOutput.toJson(payload).getBytes('UTF-8'))
+    }
+}
+def launchInputs = { [runtime: runtime, libs: libs.files*.absolutePath.sort()] }
+
+def record = tasks.register('yxRecordArtifact') {
+    dependsOn artifact
+    onlyIf { artifact.get().state.failure == null }
+    inputs.file(artifact.flatMap { it.archiveFile })
+    inputs.files('tools/yxbuild/receipts.py', 'tools/yxbuild/files.py', 'build.gradle', 'gradle.properties',
+                 'settings.gradle', fileTree('gradle'), fileTree('src/main/java'),
+                 buildDirProvider.file('yx/packed/resource-result.json'),
+                 buildDirProvider.file('yx/raw/resource-inputs.json'))
+    inputs.files(libs).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    inputs.property('runtime', runtime)
+    outputs.files(reports.map { it.file('sources.json') }, reports.map { it.file('artifact.json') })
+    doLast {
+        runReceipt('create', ['--jar', artifact.get().archiveFile.get().asFile], launchInputs())
+    }
+}
+artifact.configure { finalizedBy record }
+
+if (providers.gradleProperty('yxPrebuilt').isPresent()) {
+    def guard = tasks.register('yxVerifyPrebuilt') {
+        mustRunAfter 'compileJava'
+        doLast { runReceipt('verify', [], launchInputs()) }
+    }
+    tasks.matching { it.name in ['runClient', 'runAcceptanceServer', 'runServer', 'runGuide'] }.configureEach {
+        dependsOn guard
+    }
+}
+
+// compileTestJava 默认会引入 main 的资源；此处只传编译后的类目录和测试依赖。
+// 白名单限于在空资源类路径实际跑过的用例。完整 test 的类路径保持不变。
+def logicSources = [
+    'worldplan/roads/RoadAStarTest.java',
+    'cultivation/time/CultivationTimeMathTest.java', 'combat/foundation/HealingMathTest.java'
+]
+def logicClasses = buildDirProvider.dir('classes/java/yxLogic')
+def logicCompile = tasks.register('compileYxLogicTest', JavaCompile) {
+    dependsOn 'compileJava'
+    source = fileTree('src/test/java/com/example/yuanxian') { include logicSources }
+    destinationDirectory = logicClasses
+    classpath = files(sourceSets.main.output.classesDirs, configurations.testCompileClasspath)
+}
+tasks.register('yxLogicTest', Test) {
+    group = 'verification'
+    dependsOn logicCompile
+    testClassesDirs = files(logicClasses)
+    classpath = files(logicClasses, sourceSets.main.output.classesDirs, configurations.testRuntimeClasspath)
+    useJUnitPlatform()
+}
+
+tasks.register('yxExplain') {
+    group = 'yuanxian'
+    description = '只读比较声明输入和上次任务清单'
+    doLast {
+        def selections = yxJobs.collectEntries { owner, job ->
+            def names = tasks.named(job.task).get().sources.files.collect {
+                project.relativePath(it).replace(File.separator, '/')
+            }
+            [(owner): names]
+        }
+        runReceipt('explain', [], selections)
+    }
+}
+
+def provided = providers.gradleProperty('yxBaseline')
+def parityId = UUID.randomUUID().toString()
+def reference = layout.projectDirectory.dir("build/yx-clean/$parityId").asFile
+def cold = tasks.register('yxParityBaseline', Exec) {
+    dependsOn record
+    onlyIf { !provided.isPresent() }
+    def wrapper = System.getProperty('os.name').startsWith('Windows') ? 'gradlew.bat' : './gradlew'
+    commandLine wrapper, '--no-daemon', '--no-build-cache', '--rerun-tasks',
+            '--project-cache-dir', new File(reference, '.gradle'), '-PyxReuse=off', "-PyxCleanId=$parityId",
+            '--max-workers', gradle.startParameter.maxWorkerCount, 'jar'
+}
+tasks.register('yxCheckParity') {
+    group = 'verification'
+    dependsOn cold
+    doLast {
+        def jar = artifact.get().archiveFile.get().asFile
+        def baseline = provided.isPresent() ? file(provided.get()) : new File(reference, 'libs/' + jar.name)
+        if (baseline.canonicalFile == jar.canonicalFile) throw new GradleException('对照包与当前包必须分开存放')
+        runReceipt('compare', ['--jar', jar, '--baseline', baseline], [:])
+    }
+}
+
+// 实际状态与产物分开记录。任务耗时可以重叠，作业总时长不取各项之和。
+gradle.taskGraph.whenReady { graph ->
+    if (gradle.startParameter.dryRun || graph.allTasks.every { it.name in ['yxExplain', 'help', 'tasks', 'clean'] }) return
+    def run = UUID.randomUUID().toString()
+    def folder = reports.get().asFile
+    folder.mkdirs()
+    def begin = gradle.startParameter.taskNames
+    def started = System.currentTimeMillis()
+    def events = new File(folder, "${run}.jsonl")
+    def starts = [:]
+    def rows = []
+    def addEvent = { event -> events.append(JsonOutput.toJson(event) + '\n', 'UTF-8') }
+    graph.beforeTask { t ->
+        starts[t.path] = System.currentTimeMillis()
+        addEvent([task: t.path, start: starts[t.path]])
+    }
+    graph.afterTask { t, state ->
+        def end = System.currentTimeMillis()
+        def status = state.failure ? 'FAILED' : state.skipMessage ?: (state.didWork ? 'EXECUTED' : 'NO-WORK')
+        def row = [task: t.path, start: starts[t.path], end: end, ms: end - starts[t.path], status: status,
+                   requires: t.taskDependencies.getDependencies(t).findAll { graph.hasTask(it) }*.path.sort()]
+        if (t.hasProperty('recipe') && t.hasProperty('result') && !state.failure) {
+            def output = t.result.file('manifest.json').get().asFile
+            if (output.exists()) row.key = new JsonSlurper().parse(output).key
+        }
+        rows << row
+        addEvent(row)
+    }
+    gradle.buildFinished { outcome ->
+        def result = [schema: 1, run: run, tasks: rows, requests: begin, started: started,
+                      finished: System.currentTimeMillis(), workers: gradle.startParameter.maxWorkerCount,
+                      buildCache: gradle.startParameter.buildCacheEnabled, runtime: runtime,
+                      status: outcome.failure ? 'FAILED' : 'SUCCESS']
+        def temp = new File(folder, "${run}.json")
+        temp.setText(JsonOutput.toJson(result), 'UTF-8')
+        Files.move(temp.toPath(), new File(folder, 'checks.json').toPath(),
+                StandardCopyOption.REPLACE_EXISTING)
+    }
+}

@@ -33,7 +33,8 @@ from validate_structure_json import ValidationError, validate_structure  # noqa:
 def clean_nbt_tree(output_dir: Path) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     for path in sorted(output_dir.rglob("*.nbt")):
-        path.unlink()
+        if path.relative_to(output_dir).parts[0] != "lord_manors":
+            path.unlink()
     for path in sorted((p for p in output_dir.rglob("*") if p.is_dir()), reverse=True):
         try:
             path.rmdir()
@@ -161,9 +162,22 @@ def copy_default_output(output_dir: Path) -> None:
         shutil.copy2(source, target)
 
 
+def generate_encounters() -> None:
+    subprocess.run([sys.executable, str(SCRIPT_DIR / "gen_danxia_ruin.py")], cwd=REPO_ROOT, check=True)
+    subprocess.run([sys.executable, str(SCRIPT_DIR / "gen_combat_ruins.py")], cwd=REPO_ROOT, check=True)
+    subprocess.run([sys.executable, str(SCRIPT_DIR / "gen_thunder_tiger_lair.py")], cwd=REPO_ROOT, check=True)
+    subprocess.run([sys.executable, "-m", "tools.gen_legacy_encounters"], cwd=REPO_ROOT, check=True)
+    subprocess.run([sys.executable, "-m", "tools.wilderness_habitats.generate"], cwd=REPO_ROOT, check=True)
+    subprocess.run([sys.executable, str(SCRIPT_DIR / "gen_demon_trial.py")], cwd=REPO_ROOT, check=True)
+    subprocess.run([sys.executable, str(SCRIPT_DIR / "reference_courtyard/minecraft.py")], cwd=REPO_ROOT, check=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mc-version", default=SUPPORTED_MC_VERSION)
+    part = parser.add_mutually_exclusive_group()
+    part.add_argument("--library-only", action="store_true")
+    part.add_argument("--encounters-only", action="store_true")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     parser.add_argument("--style", default="medieval_village")
     parser.add_argument("--profile", default="full", choices=("vanilla", "full"),
@@ -192,6 +206,9 @@ def main() -> int:
 
     output_dir = (REPO_ROOT / args.output).resolve() if not Path(args.output).is_absolute() else Path(args.output)
     try:
+        if args.encounters_only:
+            generate_encounters()
+            return 0
         clean_nbt_tree(output_dir)
         clean_generated_functions()
         clean_settlement_metadata()
@@ -219,13 +236,8 @@ def main() -> int:
             args.ganlan_stilted_house_base_seed, args.profile)
         if args.profile == "full":
             generate_mod_block_fallbacks()
-        subprocess.run([sys.executable, str(SCRIPT_DIR / "gen_danxia_ruin.py")], cwd=REPO_ROOT, check=True)
-        subprocess.run([sys.executable, str(SCRIPT_DIR / "gen_combat_ruins.py")], cwd=REPO_ROOT, check=True)
-        subprocess.run([sys.executable, str(SCRIPT_DIR / "gen_thunder_tiger_lair.py")], cwd=REPO_ROOT, check=True)
-        subprocess.run([sys.executable, "-m", "tools.gen_legacy_encounters"], cwd=REPO_ROOT, check=True)
-        subprocess.run([sys.executable, "-m", "tools.wilderness_habitats.generate"], cwd=REPO_ROOT, check=True)
-        subprocess.run([sys.executable, str(SCRIPT_DIR / "gen_demon_trial.py")], cwd=REPO_ROOT, check=True)
-        subprocess.run([sys.executable, str(SCRIPT_DIR / "reference_courtyard/minecraft.py")], cwd=REPO_ROOT, check=True)
+        if not args.library_only:
+            generate_encounters()
         copy_default_output(output_dir)
     except (OSError, ValueError, ValidationError, subprocess.CalledProcessError) as exc:
         print(f"GENERATION FAILED: {exc}", file=sys.stderr)

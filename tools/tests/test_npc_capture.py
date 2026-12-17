@@ -40,6 +40,7 @@ class NpcCaptureTest(unittest.TestCase):
         for task in ('runAcceptanceServer','runClient'):
             args=session.gradle_argv(task,'-Xmx1g',prebuilt_resources=True)
             self.assertEqual('-x',args[args.index('processResources')-1])
+            self.assertIn('-PyxPrebuilt=true', args)
             self.assertIn(task,args)
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
@@ -48,7 +49,8 @@ class NpcCaptureTest(unittest.TestCase):
                          'build/resources/main/data/yuanxian/story/qianzhen_scene.json',
                          'build/classes/java/main/com/example/yuanxian/YuanxianMod.class'):
                 p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'fixture')
-            session.require_prebuilt_resources(root)
+            with self.assertRaisesRegex(RuntimeError, '构建回执'):
+                session.require_prebuilt_resources(root)
         with self.assertRaises(ValueError):session.SessionConfig(session_id='invalid',prebuilt_resources='yes')
 
     def test_npc_build_keeps_all_bootstrap_resource_tasks(self):

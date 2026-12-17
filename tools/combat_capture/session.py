@@ -143,20 +143,16 @@ def merge_options(path: Path, forced: dict) -> None:
 
 
 def gradle_argv(task: str, jvmargs: str, extra=(), *, prebuilt_resources=False) -> list[str]:
-    # generateAllStructures rewrites tracked files under src/ and is not needed to run the game.
-    exclusions = ["-x", "processResources"] if prebuilt_resources else []
+    # 常规启动通过正式依赖图复用资源；预建模式在跳过复制前后均核对实际构建回执。
+    exclusions = ["-x", "processResources", "-PyxPrebuilt=true"] if prebuilt_resources else []
     return ["./gradlew", "--no-daemon", "--console=plain", f"-Dorg.gradle.jvmargs={jvmargs}",
-            "-x", "generateAllStructures", *exclusions, task, *extra]
+            *exclusions, task, *extra]
 
 
-def require_prebuilt_resources(repo: Path) -> None:
+def require_prebuilt_resources(repo: Path) -> dict:
     """局部采集必须先完成相同固定源的构建；缺少产物时不退回全量资源生成。"""
-    required = ('build/resources/main/META-INF/neoforge.mods.toml',
-                'build/resources/main/data/yuanxian/story/qianzhen_scene.json',
-                'build/classes/java/main/com/example/yuanxian/YuanxianMod.class')
-    missing = [name for name in required if not (repo / name).is_file()]
-    if missing:
-        raise RuntimeError('Prebuilt capture requires completed build: ' + ', '.join(missing))
+    from tools.yxbuild.receipts import verify_prebuilt
+    return verify_prebuilt(repo)
 
 
 def client_extra(server_port: int, username: str) -> list[str]:
@@ -359,7 +355,9 @@ class Supervisor:
 
     def start_server(self):
         if self.cfg.prebuilt_resources:
-            require_prebuilt_resources(REPO)
+            record = require_prebuilt_resources(REPO)
+            self.state["prebuilt"] = {key: record[key] for key in
+                                      ("source_digest", "file", "sha256", "classes", "resources", "runtime")}
         self.set_phase("starting_server")
         self.write_server_config()
         t0 = time.time()

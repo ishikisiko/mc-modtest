@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import gzip
-import hashlib
 import json
 import struct
 from pathlib import Path
@@ -12,7 +11,8 @@ import shutil
 import time
 import zlib
 
-from . import city_rows, mesh_parts, reference_deflate
+from . import cache, city_rows, mesh_parts, reference_deflate
+from .model import digest, restore_model, valid_path
 from .records import MAX_RECORDS, batches, decode_records, encode_records
 
 CONFIG = Path(__file__).with_name('packing.json')
@@ -21,16 +21,6 @@ VARIABLE_FIELDS = frozenset(('textures', 'texture', 'uv', 'book_regions'))
 
 def encoded(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-
-
-def digest(blob):
-    return hashlib.sha256(blob).hexdigest()
-
-
-def valid_path(value):
-    return (isinstance(value, str) and value and not value.startswith('/')
-            and all(c in 'abcdefghijklmnopqrstuvwxyz0123456789_./-' for c in value)
-            and all(p not in ('', '.', '..') for p in value.split('/')))
 
 
 def factor_model(blob):
@@ -71,12 +61,6 @@ def factor_model(blob):
     return constants, parameters
 
 
-def restore_model(constants, parameters):
-    if len(constants) != len(parameters) + 1:
-        raise ValueError('几何模板参数数量不符')
-    return (''.join(a + b for a, b in zip(constants, parameters)) + constants[-1]).encode()
-
-
 def png_recompress(blob, level=9):
     """保留所有非 IDAT chunk 和过滤后的像素流，只调整无损压缩。"""
     if not blob.startswith(b'\x89PNG\r\n\x1a\n'):
@@ -115,9 +99,19 @@ def png_recompress(blob, level=9):
     return bytes(fresh) if len(fresh) < len(blob) else blob
 
 
-def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
-    started = time.monotonic()
+def pack(directory, report=None, config_path=CONFIG, reference_jar=None, *, output=None,
+         cache_path=None, cache_bytes=1 << 30, verify_all=False):
     cfg = json.loads(config_path.read_text())
+    if output is not None:
+        if output.resolve().is_relative_to(directory.resolve()) or any(output.glob('*')):
+            raise ValueError('打包结果必须使用原始树以外的空目录')
+        output.mkdir(parents=True, exist_ok=True)
+    with cache.store(cache_path, cfg, reference_jar, cache_bytes) as store:
+        return _pack(directory, output or directory, report, cfg, reference_jar, store, verify_all)
+
+
+def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
+    started = time.monotonic()
     if cfg['schema'] != 2 or not valid_path(cfg['root']):
         raise ValueError('资源打包配置错误')
     if (not 1 <= cfg['files_per_group'] < MAX_RECORDS or
@@ -131,7 +125,7 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
     city_roots = tuple(path + '/' for path in cfg['city_structure_roots'])
     root = cfg['root']
     namespace = cfg['namespace']
-    temporary = directory / (root + '.tmp')
+    temporary = output / (root + '.tmp')
     if temporary.exists():
         shutil.rmtree(temporary)
     temporary.mkdir(parents=True)
@@ -155,7 +149,8 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
             raise ValueError('分组资源超过大小限制')
         number = len(chunks)
         name = f'{number:05d}.{codec}.gz'
-        value = gzip.compress(payload, compresslevel=cfg['compression_level'], mtime=0)
+        value = store.reuse('gzip:' + codec, cache.fingerprint(payload),
+                            lambda: gzip.compress(payload, compresslevel=cfg['compression_level'], mtime=0))
         (temporary / name).write_bytes(value)
         chunks.append([root + '/' + name, codec, len(payload), digest(value), count])
         return number
@@ -175,8 +170,13 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
 
     def city_group(names):
         values = [(directory / name).read_bytes() for name in names]
-        rows = city_rows.encode_group(values, (name in reproducible_tiles for name in names),
-                                     cfg['max_file_bytes'], cfg['max_group_bytes'])
+        portable = [name in reproducible_tiles for name in names]
+        key = encoded([(name, digest(value), flag) for name, value, flag in zip(names, values, portable)])
+        saved = store.lookup('city_rows', key)
+        if saved is None:
+            rows = city_rows.encode_group(values, portable, cfg['max_file_bytes'], cfg['max_group_bytes'])
+        else:
+            rows = decode_records(zlib.decompress(saved), cfg['max_file_bytes'])
         if not rows[0]:
             raw_group(names)
             return 0
@@ -186,7 +186,10 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
                 return 0
             half = len(names) // 2
             return city_group(names[:half]) + city_group(names[half:])
-        group = chunk('city_rows', encode_records(rows), len(rows))
+        payload = encode_records(rows)
+        if saved is None and store.db is not None:
+            store.put('city_rows', key, zlib.compress(payload, 1))
+        group = chunk('city_rows', payload, len(rows))
         for i, (name, value) in enumerate(zip(names, values), 1):
             record(name, group, i, value)
         return sum(row[:1] == b'R' for row in rows[1:])
@@ -197,9 +200,17 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
         for off in range(0, len(names), cfg['models_per_group']):
             batch = names[off:off + cfg['models_per_group']]
             instances = []
-            for name in batch:
-                value = (directory / name).read_bytes()
-                constants, parameters = factor_model(value)
+            values = [(directory / name).read_bytes() for name in batch]
+            basis = encoded([(name, digest(value)) for name, value in zip(batch, values)])
+            factored = store.lookup('model_factors', basis)
+            if factored is None:
+                models = [factor_model(value) for value in values]
+                if store.db is not None:
+                    store.put('model_factors', basis, zlib.compress(encoded(models), 1))
+            else:
+                models = json.loads(zlib.decompress(factored))
+            # 模板编号属于本轮完整有序遍历，不能从局部缓存恢复旧编号。
+            for constants, parameters in models:
                 key = digest(encoded(constants))
                 if key not in template_ids:
                     template_ids[key] = len(templates)
@@ -212,7 +223,7 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
                 template_buildings[template].add(building)
             number = chunk('models', encoded(instances), len(instances))
             for i, name in enumerate(batch):
-                record(name, number, i, (directory / name).read_bytes())
+                record(name, number, i, values[i])
         linked = [f'assets/{namespace}/blockstates/{ident}.json', f'assets/{namespace}/models/item/{ident}.json',
                   f'data/{namespace}/loot_table/blocks/{ident}.json']
         raw_group(linked)
@@ -232,7 +243,14 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
             else:
                 raw.append(name)
         raw_group(raw)
-    shared_meshes = mesh_parts.pack_meshes(meshes, directory, cfg, chunk, record, raw_group)
+    def split_mesh(value):
+        if store.db is None:
+            return mesh_parts.split_mesh(value)
+        parts = store.reuse('obj', cache.fingerprint(value),
+                            lambda: zlib.compress(encode_records(mesh_parts.split_mesh(value)), 1))
+        return decode_records(zlib.decompress(parts), cfg['max_group_bytes'])
+
+    shared_meshes = mesh_parts.pack_meshes(meshes, directory, cfg, chunk, record, raw_group, split_mesh)
 
     for off in range(0, len(templates), cfg['templates_per_group']):
         batch = templates[off:off + cfg['templates_per_group']]
@@ -244,7 +262,19 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
         name = path.relative_to(directory).as_posix()
         nbt_groups[name.rsplit('/', 1)[0]].append(name)
     eligible = [name for folder, names in sorted(nbt_groups.items()) if (folder + '/').startswith(city_roots) for name in names]
-    reproducible_tiles = reference_deflate.reproducible(directory, eligible, cfg['max_group_bytes'], reference_jar)
+    reproducible_tiles = set()
+    unchecked = {}
+    for name in eligible:
+        key = cache.fingerprint((directory / name).read_bytes())
+        flag = store.lookup('jzlib', key)
+        if flag is None:
+            unchecked[name] = key
+        elif flag == b'1':
+            reproducible_tiles.add(name)
+    reproducible_tiles.update(reference_deflate.reproducible(
+        directory, list(unchecked), cfg['max_group_bytes'], reference_jar))
+    for name, key in unchecked.items():
+        store.put('jzlib', key, b'1' if name in reproducible_tiles else b'0')
     city_tiles = 0
     for folder, names in sorted(nbt_groups.items()):
         if (folder + '/').startswith(city_roots):
@@ -265,21 +295,50 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
     # 回读落盘的实际分组；与游戏相同，每次只取当前逻辑资源。
     from .read import DirectoryResources
     reader = DirectoryResources(directory, packed_directory=temporary, reference_jar=reference_jar)
-    for name, *_ in entries:
-        if reader.read_packed(name) != (directory / name).read_bytes():
-            raise ValueError('分组资源回读与生成来源不符：' + name)
-
-    target = directory / root
+    encoded_at = time.monotonic()
+    by_group = defaultdict(list)
+    for name, group, index, checksum, size in entries:
+        by_group[group].append([name, index, checksum, size])
+    # 实例证明还绑定了本次模板表或 OBJ 分量表。变化时重验所有相关引用。
+    dependencies = {
+        'models': digest(encoded([recipes, [(i, c[3]) for i, c in enumerate(chunks) if c[1] == 'templates']])),
+        'mesh': digest(encoded([(i, c[3]) for i, c in enumerate(chunks) if c[1] == 'mesh_parts'])),
+    }
+    restored = 0
+    for group, info in enumerate(chunks):
+        path, codec, size, checksum, count = info
+        if digest((temporary / path.split('/', 1)[1]).read_bytes()) != checksum:
+            raise ValueError('写入的分组内容不一致：' + path)
+        if group not in by_group:
+            continue
+        proof = encoded([codec, size, checksum, count, by_group[group], dependencies.get(codec)])
+        if not verify_all and store.lookup('verified', proof) == b'1':
+            continue
+        for name, *_ in by_group[group]:
+            if reader.read_packed(name) != (directory / name).read_bytes():
+                raise ValueError('分组资源回读与生成来源不符：' + name)
+            restored += 1
+        store.put('verified', proof, b'1')
+    verified_at = time.monotonic()
+    target = output / root
     if target.exists():
         shutil.rmtree(target)
     temporary.rename(target)
-    for name in sources:
-        (directory / name).unlink()
+    if output == directory:
+        # 保留原有独立 CLI 的就地整理语义。Gradle 始终提供另一棵空的输出树。
+        for name in sources:
+            (directory / name).unlink()
+    else:
+        for path in directory.rglob('*'):
+            if path.is_file() and path.relative_to(directory).as_posix() not in sources:
+                dest = output / path.relative_to(directory)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, dest)
     pngs = changed_pngs = png_saved = 0
     if cfg['png_recompress']:
-        for path in (directory / 'assets').rglob('*.png'):
+        for path in (output / 'assets').rglob('*.png'):
             before = path.read_bytes()
-            after = png_recompress(before, cfg['compression_level'])
+            after = store.reuse('png', cache.fingerprint(before), lambda: png_recompress(before, cfg['compression_level']))
             pngs += 1
             if after != before:
                 path.write_bytes(after)
@@ -294,7 +353,9 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None):
                   png_raw_bytes_saved=png_saved, manifest_bytes=len(blob), shared_meshes=shared_meshes, literal_meshes=len(meshes) - shared_meshes,
                   city_row_tiles=city_tiles, literal_city_tiles=len(eligible) - city_tiles,
                   verified_bytes=sum(entry[4] for entry in entries),
-                  seconds=round(time.monotonic() - started, 3), all_logical_bytes_restored=True)
+                  seconds=round(time.monotonic() - started, 3), all_logical_bytes_restored=restored == len(entries),
+                  decoded_now=restored, verified_by_digest=len(entries) - restored, reuse=store.report(),
+                  encoding_seconds=round(encoded_at - started, 3), readback_seconds=round(verified_at - encoded_at, 3))
     if report:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
@@ -307,5 +368,9 @@ if __name__ == '__main__':
     parser.add_argument('--input', type=Path, required=True)
     parser.add_argument('--report', type=Path)
     parser.add_argument('--reference-deflater', type=Path)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--cache', type=Path)
+    parser.add_argument('--verify-all', action='store_true')
     args = parser.parse_args()
-    pack(args.input, args.report, reference_jar=args.reference_deflater)
+    pack(args.input, args.report, reference_jar=args.reference_deflater, output=args.output,
+         cache_path=args.cache, verify_all=args.verify_all)

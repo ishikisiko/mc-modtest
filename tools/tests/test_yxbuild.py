@@ -1,0 +1,145 @@
+"""构建边界回归：用微型真实文件树复现缓存污染和共享输出冲突。"""
+import gzip
+import io
+import json
+from pathlib import Path
+import sqlite3
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from PIL import Image
+
+from tools.runtime_resources.pack import CONFIG, encoded, pack
+from tools.runtime_resources.read import DirectoryResources
+from tools.runtime_resources.test_structural import tile
+from tools.yxbuild.files import inventory, publishing, save
+from tools.yxbuild.ownership import combine
+from tools.yxbuild.receipts import compare
+from tools.yxbuild.stage import run
+
+
+class OwnerTest(unittest.TestCase):
+    def test_private_writer_and_deletion(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / 'fixture.py'
+            static = root / 'src/main/resources/assets/example/old'
+            save(static, b'untouched')
+            output = root / 'published'
+            job = dict(task='buildFixture', owner='test', args=['fixture.py'], tracked=True, check=False)
+            inputs = {'fixture.py': source, 'src/main/resources/assets/example/old': static}
+            for name in ('old', 'new'):
+                source.write_text(f'from pathlib import Path\nPath("src/main/resources/assets/example/{name}").write_text("v2")')
+                run(job, inputs, output, {})
+                self.assertEqual(b'untouched', static.read_bytes())
+                self.assertEqual([f'assets/example/{name}'], list(inventory(output / 'resources')))
+            before = inventory(output)
+            source.write_text('from pathlib import Path\nPath("settings.gradle").write_text("unowned")')
+            with self.assertRaisesRegex(ValueError, '未登记'):
+                run(job, inputs, output, {})
+            self.assertEqual(before, inventory(output))
+            with self.assertRaises(InterruptedError):
+                with publishing(output) as stage:
+                    save(stage / 'junk', b'junk')
+                    raise InterruptedError()
+            self.assertEqual(before, inventory(output))
+
+    def test_shared_entries_keep_author_order_and_only_remove_owned_keys(self):
+        path = 'src/main/resources/assets/yuanxian/lang/zh_cn.json'
+        baseline = '{"z":"旧","a":"保留","b":"退出"}'
+        registry = {'one': {'shared': {path: ['b']}}}
+        parts = {'one': {'z': '新', 'c': '新增'}, 'two': {'d': '词条'}}
+        self.assertEqual(list(json.loads(combine(path, baseline, parts, registry))), ['z', 'a', 'c', 'd'])
+        parts['two']['z'] = '冲突'
+        with self.assertRaisesRegex(ValueError, 'one.*two'):
+            combine(path, baseline, parts, registry)
+        path = 'tags/test.json'
+        baseline = '{"replace":false,"values":["first","old","other"]}'
+        registry = {'one': {'shared': {path: ['old']}}}
+        additions = {'one': {'replace': False, 'values': ['current']}}
+        self.assertEqual(['first', 'other', 'current'], json.loads(combine(path, baseline, additions, registry))['values'])
+        additions['one']['replace'] = True
+        with self.assertRaisesRegex(ValueError, 'replace'):
+            combine(path, baseline, additions, registry)
+
+
+class GroupTest(unittest.TestCase):
+    def test_cold_restore_corrupt_and_reorder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / 'source'
+            rules = root / 'packing.json'
+            cache = root / 'content.sqlite'
+            catalog = 'data/yuanxian/template.json'
+            cfg = json.loads(CONFIG.read_bytes())
+            cfg.update(catalogs=[catalog], models_per_group=1, files_per_group=2)
+            rules.write_bytes(encoded(cfg))
+            image = io.BytesIO()
+            Image.new('RGBA', (3, 4), 'green').save(image, format='PNG')
+            save(source / 'assets/picture.png', image.getvalue())
+            obj = source / cfg['shared_mesh_roots'][0] / 'tool.obj'
+            save(obj, b'# mesh\nv 1 2 3\nusemtl one\nf 1 1 1\n')
+            old = source / 'assets/yuanxian/models/item/old.json'
+            save(old, b'{}')
+            region = cfg['city_structure_roots'][0] + '/capital_test/'
+            save(source / region / 'a.nbt', tile(1))
+            save(source / region / 'b.nbt', gzip.compress(b'fallback', mtime=0))
+
+            def bank(ids):
+                save(source / catalog, encoded({'banks': [{'id': i, 'profiles': [{}]} for i in ids]}))
+                for name in ids:
+                    for directory in ('assets/yuanxian/blockstates', 'assets/yuanxian/models/item',
+                                      'data/yuanxian/loot_table/blocks'):
+                        save(source / directory / (name + '.json'), b'{}')
+                    model = {'parent': 'base/' + name, 'textures': {'a': 'wood'}}
+                    save(source / 'assets/yuanxian/models/block' / name / 'shape_0.json', encoded(model) + b'\n')
+
+            def check(label, db):
+                root_out = root / label
+                before = inventory(source)
+                with patch('tools.runtime_resources.reference_deflate.reproducible',
+                           return_value={region + 'a.nbt'}):
+                    stats = pack(source, output=root_out, config_path=rules, cache_path=db)
+                self.assertEqual(before, inventory(source))
+                actual = DirectoryResources(root_out)
+                for name in actual.entries:
+                    self.assertEqual((source / name).read_bytes(), actual.read_packed(name))
+                return inventory(root_out), stats
+
+            bank(['b'])
+            a, initial = check('cold', cache)
+            again, reused = check('again', cache)
+            self.assertEqual(a, again)
+            self.assertEqual(0, reused['decoded_now'])
+            self.assertEqual(initial['logical_files'], reused['verified_by_digest'])
+            with sqlite3.connect(cache) as db:
+                db.execute('UPDATE objects SET value=? WHERE rowid=(SELECT min(rowid) FROM objects)', (b'broken',))
+            db.close()
+            recovered, details = check('recovered', cache)
+            self.assertEqual(1, details['reuse']['corrupt'])
+            self.assertEqual(a, recovered)
+            bank(['a', 'b'])
+            old.rename(old.with_name('renamed.json'))
+            save(obj, b'v 3 2 1\nf 1 1 1')
+            b, update = check('partial', cache)
+            clean, _ = check('clean', None)
+            self.assertEqual(b, clean)
+            self.assertNotEqual(a, b)
+            self.assertGreater(update['reuse']['hits']['city_rows'], 0)
+            self.assertNotIn('assets/yuanxian/models/item/old.json', DirectoryResources(root / 'partial').entries)
+
+    def test_parity_checks_actual_entries_not_only_file_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = [Path(folder) / f'{n}.jar' for n in range(3)]
+            for i, path in enumerate(paths):
+                with ZipFile(path, 'w') as jar:
+                    jar.writestr('sample.class', b'a' if i < 2 else b'b')
+            self.assertEqual({}, compare(paths[0], paths[1])['differences'])
+            with self.assertRaisesRegex(ValueError, 'sample.class'):
+                compare(paths[0], paths[2])
+
+
+if __name__ == '__main__':
+    unittest.main()

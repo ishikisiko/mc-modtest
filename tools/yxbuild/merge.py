@@ -1,0 +1,201 @@
+"""合并独占层。正常构建只写 build；只有 sync 才会改写指定作者的受管副本。"""
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+from fnmatch import fnmatchcase
+from pathlib import Path
+import shutil
+
+from tools.language_assets import language_difference
+from tools.validate_language_assets import validate
+
+from .catalog import FRAGMENTS, JOBS, RES, ROOT
+from .files import digest, encode, files, load, publishing, save, sha, verify, write
+from .ownership import REGISTRY, combine, entries, paths, registry_bytes
+from .stage import tracked_name
+
+EXCLUDES = ('data/yuanxian/structure/cultivation_sect_*.nbt',
+            'data/yuanxian/settlement_meta/cultivation_sect_*.json',
+            'data/yuanxian/function/place/cultivation_sect_*.mcfunction')
+NPC_SOURCES = ('assets/yuanxian/npc/*_model.json', 'assets/yuanxian/npc/*_animations.json')
+METADATA = 'META-INF/neoforge.mods.toml'
+
+
+def producer(build, owner):
+    dest = build / 'generated' / owner
+    data = verify(dest)
+    if data['owner'] != owner or data['schema'] != 1:
+        raise ValueError(f'{owner} 的产物清单无效')
+    return dest, data
+
+
+def assignment(table, name, owner):
+    other = table.setdefault(name, owner)
+    if other != owner:
+        raise ValueError(f'重复资源：{name}，分别来自 {other} 和 {owner}')
+
+
+def retired_fragments(owner, registry, current):
+    for path in registry.get(owner, {}).get('shared', {}):
+        if path not in current:
+            yield path, {} if '/lang/' in path else {'replace': False, 'values': []}
+
+
+def check_shared(parts, registry):
+    for owner in FRAGMENTS:
+        present = {name for name, delta in parts.items() if owner in delta}
+        for path, empty in retired_fragments(owner, registry, present):
+            parts[path][owner] = empty
+    for path, contributions in parts.items():
+        original = (ROOT / path).read_text()
+        merged = combine(path, original, contributions, registry)
+        if original != merged:
+            diff = language_difference(original, merged) if '/lang/' in path else '标签成员改变'
+            raise ValueError(f'{path} 与 {list(contributions)} 不一致：{diff}')
+
+
+def claim_files(owner, folder, info, shared):
+    for item in info['tracked']:
+        path = tracked_name(item)
+        if item.startswith('fragments/'):
+            if owner in FRAGMENTS:
+                shared[path][owner] = load(folder / item)
+            elif (ROOT / path).read_bytes() != (folder / item).read_bytes():
+                raise ValueError(f'{owner} 与共享文件不一致：{path}')
+        elif item.startswith('tracked/') or owner == 'brand':
+            if not (ROOT / path).is_file() or (ROOT / path).read_bytes() != (folder / item).read_bytes():
+                raise ValueError(f'{path} 需要同步：./gradlew yxSyncGenerated -PyxOwner={owner}')
+
+
+def merge(build):
+    registry = load(REGISTRY)
+    shared = defaultdict(dict)
+    claimed, authors, selected, inputs = {}, {}, {}, {}
+    errors = validate(baseline=build / 'language-assets/before-generation.json')
+    if errors:
+        raise ValueError('\n'.join(errors))
+    for owner, job in JOBS.items():
+        if not job['package']:
+            continue
+        folder, info = producer(build, owner)
+        inputs[owner] = info['key']
+        if job['tracked']:
+            claim_files(owner, folder, info, shared)
+            for path in paths(owner, registry, ROOT):
+                if path.startswith(RES):
+                    assignment(claimed, path[len(RES):], owner)
+        for path in info['files']:
+            if not path.startswith('resources/'):
+                continue
+            name = path[len('resources/'):]
+            if any(fnmatchcase(name, pat) for pat in EXCLUDES):
+                continue
+            assignment(authors, name, owner)
+            selected[name] = (folder / path, info['files'][path])
+    check_shared(shared, registry)
+    for source in files(ROOT / RES):
+        name = source.relative_to(ROOT / RES).as_posix()
+        if name == METADATA or any(fnmatchcase(name, pat) for pat in NPC_SOURCES):
+            continue
+        if name in claimed:
+            if name in authors and authors[name] != claimed[name]:
+                raise ValueError(f'{name} 属于 {claimed[name]}，不能由 {authors[name]} 覆盖')
+            continue
+        assignment(authors, name, 'static')
+        selected[name] = source, sha(source)
+    # 端口由最终城市生成。保留显式同步入口，区分跨平台 NBT 字节引用变化和实际门洞变化。
+    port = 'data/yuanxian/roads/prototype.json'
+    actual = load(selected[port][0])
+    tracked = load(ROOT / RES / port)
+    if actual != tracked:
+        for table in (actual, tracked):
+            for row in table['ports']:
+                row.pop('city_sha256')
+                row.pop('gate_source_templates')
+        if actual != tracked:
+            raise ValueError('官道源或门洞已改变，请运行 ./gradlew yxSyncGenerated -PyxOwner=roads')
+        print('官道端口的城市或模板来源已更新，已采用本次施工结果。')
+    with publishing(build / 'yx/raw') as out:
+        for name, (source, expected) in selected.items():
+            target = out / 'resources' / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            if sha(target) != expected:
+                raise ValueError(f'收集期间资源发生变化：{name}')
+        inventory = {name: value for name, (_, value) in selected.items()}
+        write(out / 'inventory.json', inventory)
+        write(out / 'resource-inputs.json', dict(schema=1, owners=inputs, raw=digest(encode(inventory))))
+        print(f'原始资源清单：{len(inventory)} 项，{len(inputs)} 个生产任务')
+
+
+def sync(build, owner):
+    if owner not in JOBS or not JOBS[owner]['tracked']:
+        raise ValueError('请选择会写入受管副本的所有者：' + ', '.join(o for o, j in JOBS.items() if j['tracked']))
+    folder, info = producer(build, owner)
+    registry = load(REGISTRY)
+    original = set(paths(owner, registry, ROOT))
+    new = {}
+    for item in info['tracked']:
+        path = tracked_name(item)
+        output = folder / item
+        if item.startswith('fragments/') and owner in FRAGMENTS:
+            previous = (ROOT / path).read_text() if (ROOT / path).exists() else '{"replace":false,"values":[]}'
+            new[path] = combine(path, previous, {owner: load(output)}, registry).encode()
+        elif not (ROOT / path).is_file() or sha(ROOT / path) != info['files'][item]:
+            if not item.startswith('fragments/') and path not in original and (ROOT / path).exists():
+                raise ValueError(f'{owner} 无权覆盖未登记文件：{path}')
+            new[path] = output.read_bytes()
+    current = {tracked_name(p) for p in info['tracked']}
+    for path, empty in retired_fragments(owner, registry, current):
+        new[path] = combine(path, (ROOT / path).read_text(), {owner: empty}, registry).encode()
+    for path in original - current:
+        if (ROOT / path).is_file():
+            new[path] = None
+    registry[owner] = entries(owner, folder, info)
+    new[REGISTRY.relative_to(ROOT).as_posix()] = registry_bytes(registry)
+    changes = {}
+    for name, data in new.items():
+        path = ROOT / name
+        if not path.resolve().is_relative_to(ROOT) or path.is_symlink():
+            raise ValueError(f'不能同步外部文件：{name}')
+        old = path.read_bytes() if path.is_file() else None
+        if old != data:
+            changes[path] = old, data
+    applied = []
+    try:
+        for path, (old, data) in changes.items():
+            if (path.read_bytes() if path.is_file() else None) != old:
+                raise RuntimeError(f'同步期间文件变化：{path}')
+            applied.append(path)
+            if data is None:
+                path.unlink()
+            else:
+                save(path, data)
+            action = 'D' if data is None else 'A' if old is None else 'M'
+            print(action, path.relative_to(ROOT))
+    except BaseException:
+        for path in reversed(applied):
+            old = changes[path][0]
+            if old is None:
+                path.unlink(missing_ok=True)
+            else:
+                save(path, old)
+        raise
+    print(f'{owner} 同步完成：{len(changes)} 项')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('build', type=Path)
+    parser.add_argument('--sync')
+    parser.add_argument('--verify')
+    args = parser.parse_args()
+    if args.sync:
+        sync(args.build, args.sync)
+    elif args.verify:
+        folder, data = producer(args.build, args.verify)
+        if args.verify in ('brand', 'guide'):
+            claim_files(args.verify, folder, data, {})
+    else:
+        merge(args.build)

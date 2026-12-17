@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tools'))
 from tools.housing.town_plan import settings,rules,wall_union
-from tools.housing.generate import build_houses
+from tools.housing.generate import build_houses, read_geometry
 from province_capitals.central.game_models import rotate_state
 from province_capitals.game.compile import sha,write,resource_file,life_inputs
 from province_capitals.blueprint_plan.nbt_entities import block_entities,write_tile
@@ -21,8 +21,11 @@ def area(box):
     a,b,e,f=box;return {(x,z)for z in range(b,f)for x in range(a,e)}
 
 
-def integrate(out):
-    out=Path(out);policy=json.loads((ROOT/'blueprints/housing/npc_neighborhood.json').read_text());homes={h['id']:h for h in build_houses()[0]}
+def integrate(out, geometry=None):
+    out = Path(out)
+    policy = json.loads((ROOT / 'blueprints/housing/npc_neighborhood.json').read_text())
+    houses, _ = read_geometry(geometry) if geometry is not None else build_houses()
+    homes = {h['id']: h for h in houses}
     paths={p for folder in ('blueprints/housing','tools/house_choices','tools/complex_houses','tools/house_choices/astra','tools/complex_houses/astra')for p in sorted((ROOT/folder).glob('*'))if p.suffix in('.py','.js','.json')}
     paths.update(ROOT/p for p in json.loads((ROOT/'blueprints/housing/generator_inputs.json').read_text()))
     inputs={str(p.relative_to(ROOT)):sha(p.read_bytes())for p in sorted(paths)}

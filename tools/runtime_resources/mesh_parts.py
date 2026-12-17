@@ -48,12 +48,12 @@ def restore(recipe, read_part, expected_size):
     return bytes(output)
 
 
-def pack_meshes(names, directory, cfg, chunk, record, raw_group):
+def pack_meshes(names, directory, cfg, chunk, record, raw_group, split=split_mesh):
     pools = [dict() for _ in range(ORDER + 1)]
     recipes = {}
     literals = []
     for name in names:
-        parts = split_mesh((directory / name).read_bytes())
+        parts = split((directory / name).read_bytes())
         if any(len(part) > cfg['max_file_bytes'] for part in parts):
             literals.append(name)
             continue
