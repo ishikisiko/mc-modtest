@@ -23,13 +23,24 @@ def runReceipt = { action, List extras, payload ->
 }
 def launchInputs = { [runtime: runtime, libs: libs.files*.absolutePath.sort()] }
 
+// 预建检查与回执跟踪同一批输入。即使产物字节未变，源码变化后也要换成本次回执。
+def sources = new JsonSlurper().parse(file('tools/yxbuild/inputs.json'))
+def revision = providers.exec {
+    commandLine 'git', 'rev-parse', '--verify', 'HEAD'
+    ignoreExitValue = true
+}.standardOutput.asText
 def record = tasks.register('yxRecordArtifact') {
     dependsOn artifact
     onlyIf { artifact.get().state.failure == null }
     inputs.file(artifact.flatMap { it.archiveFile })
-    inputs.files('tools/yxbuild/receipts.py', 'tools/yxbuild/files.py', 'build.gradle', 'gradle.properties',
-                 'settings.gradle', fileTree('gradle'), fileTree('src/main/java'),
-                 buildDirProvider.file('yx/packed/resource-result.json'),
+    inputs.files(fileTree(projectDir) {
+        include sources.trees.collect { it + '/**' }
+        include sources.files
+        exclude '**/__pycache__/**', '**/.pytest_cache/**', '**/node_modules/**', '**/*.pyc', '**/*.pyo', '**/.DS_Store'
+    }).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property('revision', revision)
+    inputs.property('python', yxRuntime)
+    inputs.files(buildDirProvider.file('yx/packed/resource-result.json'),
                  buildDirProvider.file('yx/raw/resource-inputs.json'))
     inputs.files(libs).withPathSensitivity(PathSensitivity.NAME_ONLY)
     inputs.property('runtime', runtime)
@@ -130,8 +141,13 @@ gradle.taskGraph.whenReady { graph ->
                    requires: t.taskDependencies.getDependencies(t).findAll { graph.hasTask(it) }*.path.sort()]
         if (t.hasProperty('recipe') && t.hasProperty('result') && !state.failure) {
             def output = t.result.file('manifest.json').get().asFile
-            if (output.exists()) row.key = new JsonSlurper().parse(output).key
+            if (output.exists()) {
+                // files.encode 以键名排序、紧凑写出。计时只读顶层 key，不为取一个值解析数万条路径。
+                def match = output.getText('UTF-8') =~ /\},"key":"([0-9a-f]{64})","owner":/
+                if (match.find()) row.key = match.group(1)
+            }
         }
+        row.recordMs = System.currentTimeMillis() - end
         rows << row
         addEvent(row)
     }

@@ -12,19 +12,15 @@ from zipfile import ZipFile
 
 from .catalog import JOBS, ROOT, tool_versions
 from .files import difference, digest, encode, inventory, load, sha, write
+from .guidebook import entries as guide_entries
 
 # 除 Gradle 的逐任务输入之外，预建采集还要识别上次构建后新增、删掉和改名的作者文件。
-INPUT_TREES = ('src/main', 'tools', 'blueprints', 'web/yunshan-city/src', 'web/yunshan-city/vendor', 'guidebook', 'equipment',
-               'config', 'art', 'gradle', 'genops/contracts/entities', 'docs/design/provincial-renovation/2026-12-08')
-INPUT_FILES = ('build.gradle', 'gradle.properties', 'settings.gradle', 'exmod/mod_block_catalog.json',
-               'examples/test_house_03.json', 'web/yunshan-city/package.json', 'web/yunshan-city/package-lock.json',
-               'docs/rockery_compressed.json', 'docs/ai-kb/references/blocks_121.json',
-               'PlayerAnimationLibNeoforge-1.1.4+mc.1.21.1.jar')
+SOURCE_LAYOUT = load(Path(__file__).with_name('inputs.json'))
 
 
 def source_files(root):
     result = {}
-    for tree in INPUT_TREES:
+    for tree in SOURCE_LAYOUT['trees']:
         for directory, folders, names in os.walk(root / tree):
             folders[:] = [f for f in folders if f not in ('__pycache__', '.pytest_cache', 'node_modules')]
             for name in names:
@@ -32,7 +28,7 @@ def source_files(root):
                     continue
                 path = Path(directory) / name
                 result[path.relative_to(root).as_posix()] = sha(path)
-    for name in INPUT_FILES:
+    for name in SOURCE_LAYOUT['files']:
         path = root / name
         if path.is_file():
             result[name] = sha(path)
@@ -85,8 +81,8 @@ def create(build, jar, libs, runtime):
     expected = dict(result['files'])
     metadata = 'META-INF/neoforge.mods.toml'
     expected[metadata] = sha(ROOT / 'src/main/resources' / metadata)
-    expected.update({'assets/yuanxian/guides/yuanxian/cultivation/' + path: value
-                     for path, value in inventory(ROOT / 'guidebook').items()})
+    expected.update({'assets/yuanxian/guides/yuanxian/cultivation/' + path: digest(data)
+                     for path, data in guide_entries(ROOT / 'guidebook')})
     if data['resources'] != expected:
         raise ValueError(f'运行时目录未匹配收集清单：{difference(expected, data["resources"])}')
     for name, checksum in data['resources'].items():

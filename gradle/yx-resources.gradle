@@ -94,8 +94,22 @@ tasks.register('yxPackResources', Exec) {
     }
 }
 
+// 指南的文字和插图不参与城市与模型的分组，仍按同一套 PNG 规则压缩。
+def guide = tasks.register('yxGuidebook', Exec) {
+    inputs.dir('guidebook').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files('tools/yxbuild/guidebook.py', 'tools/yxbuild/files.py',
+                 'tools/runtime_resources/packing.json', 'tools/runtime_resources/pack.py')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property('runtime', yxRuntime)
+    def result = buildRoot.dir('yx/guidebook')
+    outputs.dir(result)
+    outputs.cacheIf { true }
+    commandLine runner, '-B', '-m', 'tools.yxbuild.guidebook', result.get().asFile
+}
+
 sourceSets.main.resources.setSrcDirs([packed.map { it.dir('resources') }])
 tasks.named('processResources') {
+    from(guide) { into 'assets/yuanxian/guides/yuanxian/cultivation' }
     dependsOn 'yxPackResources', 'yxVerifyGuide', 'yxVerifyBrand', checkers.values()*.task
     duplicatesStrategy = DuplicatesStrategy.FAIL
     includeEmptyDirs = false

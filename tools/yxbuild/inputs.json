@@ -1,0 +1,13 @@
+{
+  "trees": [
+    "src/main", "tools", "blueprints", "web/yunshan-city/src", "web/yunshan-city/vendor",
+    "guidebook", "equipment", "config", "art", "gradle", "genops/contracts/entities",
+    "docs/design/provincial-renovation/2026-12-08"
+  ],
+  "files": [
+    "build.gradle", "gradle.properties", "settings.gradle", "exmod/mod_block_catalog.json",
+    "examples/test_house_03.json", "web/yunshan-city/package.json", "web/yunshan-city/package-lock.json",
+    "docs/rockery_compressed.json", "docs/ai-kb/references/blocks_121.json",
+    "PlayerAnimationLibNeoforge-1.1.4+mc.1.21.1.jar"
+  ]
+}

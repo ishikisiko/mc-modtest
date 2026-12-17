@@ -350,11 +350,8 @@ tasks.named('generateHousingAssets') { dependsOn 'yxHousingJava' }
 
 apply from: 'gradle/yx-resources.gradle'
 
-// 指南和含版本号的元数据不经过模型和城市编码。
+// 含版本号的元数据不经过模型和城市编码。
 tasks.named('processResources') {
-    from('guidebook') {
-        into 'assets/yuanxian/guides/yuanxian/cultivation'
-    }
     from('src/main/resources') { include 'META-INF/neoforge.mods.toml' }
 }
 
@@ -363,7 +360,8 @@ tasks.named('jar') {
     zip64 = true
     preserveFileTimestamps = false
     reproducibleFileOrder = true
-    inputs.files('tools/validate_language_assets.py', 'tools/language_assets.py', 'tools/runtime_resources/archive.py')
+    inputs.files('tools/validate_language_assets.py', 'tools/language_assets.py', 'tools/runtime_resources/archive.py',
+                 'tools/runtime_resources/packing.json')
     doLast {
         def languageJar = archiveFile.get().asFile.absolutePath
         project.exec {

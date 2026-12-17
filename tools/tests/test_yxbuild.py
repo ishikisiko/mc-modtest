@@ -11,16 +11,34 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-from tools.runtime_resources.pack import CONFIG, encoded, pack
+from tools.runtime_resources.pack import CONFIG, encoded, pack, png_recompress
 from tools.runtime_resources.read import DirectoryResources
 from tools.runtime_resources.test_structural import tile
 from tools.yxbuild.files import inventory, publishing, save
+from tools.yxbuild.guidebook import assemble as assemble_guide
 from tools.yxbuild.ownership import combine
 from tools.yxbuild.receipts import compare
 from tools.yxbuild.stage import run
 
 
 class OwnerTest(unittest.TestCase):
+    def test_guide_keeps_original_pack_encoding_without_rewriting_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, output = Path(folder) / 'guide', Path(folder) / 'ready'
+            image = io.BytesIO()
+            Image.new('RGB', (44, 44), 'green').save(image, format='PNG', compress_level=0)
+            save(source / 'page/demo.png', image.getvalue())
+            save(source / 'page/text.md', b'# Title\n')
+            original = inventory(source)
+            assemble_guide(source, output)
+            self.assertEqual(original, inventory(source))
+            cfg = json.loads(CONFIG.read_bytes())
+            expected = png_recompress(image.getvalue(), cfg['compression_level']) if cfg['png_recompress'] else image.getvalue()
+            self.assertEqual(expected, (output / 'page/demo.png').read_bytes())
+            (source / 'page/demo.png').unlink()
+            assemble_guide(source, output)
+            self.assertEqual(inventory(source), inventory(output))
+
     def test_private_writer_and_deletion(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
