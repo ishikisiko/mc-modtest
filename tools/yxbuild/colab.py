@@ -51,16 +51,27 @@ def write_pack(commit, base, file):
                        input=('\n'.join(sorted(ids)) + '\n').encode(), check=True)
 
 
-def q(session, code):
+def q(session, code, *, replay_safe=True):
     program = ('from pathlib import Path\nimport os,json,subprocess as sp,sys,hashlib,shutil,runpy\n'
                f'root=Path({REMOTE!r})\n' + code + "\nprint('YX:'+json.dumps(result,ensure_ascii=False))")
     sent = 'exec(' + json.dumps(program) + ', {})\n'
-    response = subprocess.run(['colab', 'exec', '-s', session, '--timeout', '45'], input=sent, text=True,
-                              capture_output=True, timeout=55)
-    for line in reversed(response.stdout.splitlines()):
-        if line.startswith('YX:'):
-            return json.loads(line[3:])
-    raise RuntimeError('没有取得远端回执。通过原作业编号恢复：' + (response.stdout + response.stderr)[-800:])
+    command = ['colab', 'exec', '-s', session, '--timeout', '45']
+    for attempt in range(2):
+        try:
+            response = subprocess.run(command, input=sent, text=True, capture_output=True, timeout=55)
+        except subprocess.TimeoutExpired as exc:
+            reason = str(exc)
+        else:
+            for line in reversed(response.stdout.splitlines()):
+                if line.startswith('YX:'):
+                    return json.loads(line[3:])
+            reason = (response.stdout + response.stderr)[-800:]
+            if 'WebSocketConnectionClosedException' not in reason and 'Connection was lost.' not in reason:
+                break
+        if not replay_safe or attempt:
+            break
+        print('Colab 连接中断，重新连接一次。', file=sys.stderr)
+    raise RuntimeError('没有取得远端回执。已分配编号的作业可用 status 查询：' + reason)
 
 
 def upload(session, path, destination, state):
@@ -136,11 +147,12 @@ result=[k for k in {list(assets)!r} if matches(k)]
         for checksum, path in assets.items():
             if checksum not in known:
                 upload(args.session, path, REMOTE + '/objects/' + checksum, state)
+        # 常规提交按作业编号去重。--retry 可能启动新的尝试，回执丢失时只能查询。
         return q(args.session, f"""
 script=root/'objects'/{script!r}
 if hashlib.sha256(script.read_bytes()).hexdigest()!={script!r}:raise RuntimeError('作业脚本不完整')
 result=runpy.run_path(str(script))['launch'](root,json.loads({canonical(envelope).decode()!r}),{args.retry!r})
-""")
+""", replay_safe=not args.retry)
 
 
 def status(session, ident):

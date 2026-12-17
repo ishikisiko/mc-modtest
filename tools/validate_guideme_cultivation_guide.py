@@ -30,6 +30,7 @@ from tools.logistics.generate import recipe_ids as logistics_recipe_ids
 GUIDEME_VERSION = "21.1.17"
 
 BUILD_GRADLE = Path("build.gradle")
+RESOURCE_GRADLE = Path("gradle/yx-resources.gradle")
 GRADLE_PROPERTIES = Path("gradle.properties")
 MODS_TOML = Path("src/main/resources/META-INF/neoforge.mods.toml")
 GUIDE_DEFINITION = Path(
@@ -911,29 +912,41 @@ class GuideMECultivationGuideValidator:
         self._validate_references(pages)
         self._validate_content(pages)
 
-    def validate_build_mapping_and_preview(self) -> None:
-        build = self.read_text(BUILD_GRADLE, "Gradle build")
-        if build is None:
+    def validate_guide_mapping(self, build: str) -> None:
+        script = re.escape(RESOURCE_GRADLE.as_posix())
+        if not re.search(rf"""apply\s+from:\s*['"]{script}['"]""", build):
+            self.error(BUILD_GRADLE, f"missing resource script: {RESOURCE_GRADLE}")
             return
-        active = _strip_code_comments(build)
+        source = self.read_text(RESOURCE_GRADLE, "Gradle resource mapping")
+        if source is None:
+            return
+        active = _strip_code_comments(source)
+        producer = re.search(
+            r"""def\s+(\w+)\s*=\s*tasks\.register\(\s*['"]yxGuidebook['"]\s*,\s*Exec\s*\)\s*\{(.*?)\n\}""",
+            active,
+            re.DOTALL,
+        )
+        if (not producer
+                or not re.search(r"""inputs\.dir\(\s*['"]guidebook['"]\s*\)""", producer[2])
+                or not re.search(r"""commandLine\b[^\n]*['"]tools\.yxbuild\.guidebook['"]""", producer[2])):
+            self.error(RESOURCE_GRADLE, "yxGuidebook must assemble the root guidebook directory")
+            return
         process_match = re.search(
             r"tasks\.named\(\s*['\"]processResources['\"]\s*\)\s*\{(.*?)\n\}",
             active,
             re.DOTALL,
         )
-        process_body = process_match.group(1) if process_match else ""
-        if not process_body:
-            self.error(BUILD_GRADLE, "missing processResources configuration")
-        elif re.search(
-            r"from\(\s*['\"]guidebook['\"]\s*\)\s*\{.*?"
-            r"into\s+['\"]assets/yuanxian/guides/yuanxian/cultivation['\"]",
-            process_body,
-            re.DOTALL,
-        ) is None:
-            self.error(
-                BUILD_GRADLE,
-                "processResources must map root guidebook to the cultivation guide resource path",
-            )
+        mapping = (rf"from\(\s*{re.escape(producer[1])}\s*\)\s*\{{\s*"
+                   rf"""into\s+['"]{re.escape(PACKAGED_GUIDE_ROOT)}['"]""")
+        if not process_match or not re.search(mapping, process_match[1]):
+            self.error(RESOURCE_GRADLE, "processResources must map yxGuidebook to the cultivation guide resource path")
+
+    def validate_build_mapping_and_preview(self) -> None:
+        build = self.read_text(BUILD_GRADLE, "Gradle build")
+        if build is None:
+            return
+        active = _strip_code_comments(build)
+        self.validate_guide_mapping(active)
 
         guide_match = re.search(r"\bguide\s*\{(.*?)\n\s*\}", active, re.DOTALL)
         guide_body = guide_match.group(1) if guide_match else ""
@@ -1182,6 +1195,10 @@ class GuideMECultivationGuideValidator:
 
         input_paths = [
             self.root / BUILD_GRADLE,
+            self.root / RESOURCE_GRADLE,
+            self.root / "tools/yxbuild/guidebook.py",
+            self.root / "tools/runtime_resources/packing.json",
+            self.root / "tools/runtime_resources/pack.py",
             self.root / GRADLE_PROPERTIES,
             self.root / MODS_TOML,
             self.root / GUIDE_DEFINITION,
@@ -1191,6 +1208,7 @@ class GuideMECultivationGuideValidator:
             self.root / ASSET_ROOT / "lang/en_us.json",
             self.root / ASSET_ROOT / "lang/zh_cn.json",
             *(self.root / GUIDEBOOK).rglob("*.md"),
+            *(self.root / GUIDEBOOK).rglob("*.png"),
         ]
         existing_inputs = [path for path in input_paths if path.is_file()]
         if existing_inputs and not explicit:

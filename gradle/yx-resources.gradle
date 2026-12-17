@@ -1,5 +1,7 @@
 // 生成层、完整原始树、游戏能直接读取的资源目录各有唯一写入者。
 def buildRoot = layout.buildDirectory
+// Exec 的参数也参与缓存键。输出位置相对于项目根传入，换检出目录后仍指向各自的 build。
+def buildPath = project.relativePath(buildRoot.get().asFile)
 def generated = buildRoot.dir('generated')
 def raw = buildRoot.dir('yx/raw')
 def packed = buildRoot.dir('yx/packed')
@@ -25,7 +27,7 @@ tasks.register('captureLanguageAssets', Exec) {
             .withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.file(language)
     outputs.cacheIf { true }
-    commandLine runner, '-B', 'tools/validate_language_assets.py', '--snapshot', language.get().asFile
+    commandLine runner, '-B', 'tools/validate_language_assets.py', '--snapshot', project.relativePath(language.get().asFile)
 }
 
 def checks = [
@@ -49,7 +51,7 @@ checks.each { taskName, owner ->
         }
         def stamp = buildRoot.file("yx/checks/${owner}.txt")
         outputs.file(stamp)
-        commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildRoot.get().asFile, '--verify', owner
+        commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildPath, '--verify', owner
         doLast {
             stamp.get().asFile.parentFile.mkdirs()
             stamp.get().asFile.text = "$owner verified\n"
@@ -69,7 +71,7 @@ tasks.register('yxCollectResources', Exec) {
     inputs.property('runtime', yxRuntime)
     outputs.dir(raw)
     outputs.cacheIf { true }
-    commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildRoot.get().asFile
+    commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildPath
 }
 
 tasks.register('yxPackResources', Exec) {
@@ -86,7 +88,7 @@ tasks.register('yxPackResources', Exec) {
     outputs.dir(packed)
     outputs.file(buildRoot.file('reports/runtime-resources.json'))
     outputs.cacheIf { !strict }
-    commandLine runner, '-B', '-m', 'tools.yxbuild.resources', buildRoot.get().asFile
+    commandLine runner, '-B', '-m', 'tools.yxbuild.resources', buildPath
     doFirst {
         args configurations.cityReferenceDeflater.singleFile, '--cache-mib', providers.gradleProperty('yxGroupCacheMiB').getOrElse('1024')
         if (!off) args '--cache', groupCache
@@ -104,7 +106,7 @@ def guide = tasks.register('yxGuidebook', Exec) {
     def result = buildRoot.dir('yx/guidebook')
     outputs.dir(result)
     outputs.cacheIf { true }
-    commandLine runner, '-B', '-m', 'tools.yxbuild.guidebook', result.get().asFile
+    commandLine runner, '-B', '-m', 'tools.yxbuild.guidebook', project.relativePath(result.get().asFile)
 }
 
 sourceSets.main.resources.setSrcDirs([packed.map { it.dir('resources') }])
@@ -122,5 +124,5 @@ tasks.register('yxSyncGenerated', Exec) {
     description = '仅写回 -PyxOwner 指定的受管文件'
     def owner = providers.gradleProperty('yxOwner').getOrElse('')
     if (yxJobs[owner]?.tracked) dependsOn yxJobs[owner].task
-    commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildRoot.get().asFile, '--sync', owner
+    commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildPath, '--sync', owner
 }

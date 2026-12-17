@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,11 +15,30 @@ from PIL import Image
 from tools.runtime_resources.pack import CONFIG, encoded, pack, png_recompress
 from tools.runtime_resources.read import DirectoryResources
 from tools.runtime_resources.test_structural import tile
+from tools.yxbuild.colab import q
 from tools.yxbuild.files import inventory, publishing, save
 from tools.yxbuild.guidebook import assemble as assemble_guide
 from tools.yxbuild.ownership import combine
 from tools.yxbuild.receipts import compare
 from tools.yxbuild.stage import run
+
+
+class ColabTest(unittest.TestCase):
+    @patch('tools.yxbuild.colab.subprocess.run')
+    def test_connection_loss_replays_only_idempotent_requests(self, run):
+        lost = subprocess.CompletedProcess([], 1, '', 'WebSocketConnectionClosedException: Connection is already closed.')
+        ready = subprocess.CompletedProcess([], 0, 'YX:{"pid":123}\n', '')
+        run.side_effect = [lost, ready]
+        with patch('sys.stderr', new=io.StringIO()):
+            self.assertEqual(q('session', 'result = {}'), {'pid': 123})
+        self.assertEqual(run.call_args_list[0], run.call_args_list[1])
+
+        for failure, replay_safe in [(lost, False), (subprocess.CompletedProcess([], 1, '', 'ValueError'), True)]:
+            run.reset_mock()
+            run.side_effect = [failure, ready]
+            with self.assertRaises(RuntimeError):
+                q('session', 'result = {}', replay_safe=replay_safe)
+            self.assertEqual(run.call_count, 1)
 
 
 class OwnerTest(unittest.TestCase):

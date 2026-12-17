@@ -56,8 +56,20 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
                     }
                 }
             }
+            apply from: 'gradle/yx-resources.gradle'
+            """,
+        )
+        self.write(
+            "gradle/yx-resources.gradle",
+            """
+            def guide = tasks.register('yxGuidebook', Exec) {
+                inputs.dir('guidebook').withPathSensitivity(PathSensitivity.RELATIVE)
+                def result = buildRoot.dir('yx/guidebook')
+                outputs.dir(result)
+                commandLine runner, '-B', '-m', 'tools.yxbuild.guidebook', project.relativePath(result.get().asFile)
+            }
             tasks.named('processResources') {
-                from('guidebook') {
+                from(guide) {
                     into 'assets/yuanxian/guides/yuanxian/cultivation'
                 }
             }
@@ -448,6 +460,22 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
             encoding="utf-8",
         )
         self.assert_error_contains(self.validate(), "local GuideME jar wiring is forbidden")
+
+    def test_guide_mapping_requires_an_active_producer_and_its_output(self) -> None:
+        for filename, original, replacement, error in (
+            ("build.gradle", "apply from:", "// apply from:", "missing resource script"),
+            ("gradle/yx-resources.gradle", "inputs.dir('guidebook')", "inputs.dir('other')", "must assemble"),
+            ("gradle/yx-resources.gradle", "from(guide)", "from(other)", "must map yxGuidebook"),
+            ("gradle/yx-resources.gradle", "into 'assets/", "into 'data/", "must map yxGuidebook"),
+        ):
+            with self.subTest(original=original):
+                path = self.root / filename
+                text = path.read_text(encoding="utf-8")
+                path.write_text(text.replace(original, replacement), encoding="utf-8")
+                try:
+                    self.assert_error_contains(self.validate(), error)
+                finally:
+                    path.write_text(text, encoding="utf-8")
 
     def test_missing_english_page_is_rejected(self) -> None:
         (self.root / "guidebook/_en_us/getting_started/initiation.md").unlink()
