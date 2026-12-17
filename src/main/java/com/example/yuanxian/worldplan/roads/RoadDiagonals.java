@@ -20,6 +20,14 @@ final class RoadDiagonals {
         }
 
         int station(int s) { return first + step * ((s + 1) / 2); }
+
+        int centerHeight(Map<Long, Cell> body, int s) {
+            return body.get(key(s, s & 1)).feet2();
+        }
+    }
+
+    private static int edgeU(int width) {
+        return Math.max(width - 1, (int)Math.ceil(width / Math.sqrt(2)));
     }
 
     private static List<Run> runs(List<Point> line, int width) {
@@ -65,13 +73,104 @@ final class RoadDiagonals {
         }
     }
 
+    /**
+     * 完整路幅拟合只约束格心。深挖地段的低半边、填方外沿的高半边还需要半格余量。
+     * 在划分路带前给整排找同一个标高；两端接不回原路时保留原坡，不引发选线重算。
+     */
+    static void fitSlopes(Map<Long, Cell> body, List<Point> line, Map<Long, Cell> fixed, RoadRules rules,
+                          ToIntBiFunction<Integer, Integer> height) {
+        int stamp = rules.width - 1;
+        int edge = edgeU(rules.width);
+        int curb = edge + 2 * rules.style.curbWidth();
+        int rise = rules.style.curbRise2();
+        int limit = 2 * rules.maxEarthwork;
+        for (var run : runs(line, rules.width)) {
+            int end = 2 * run.length - curb;
+            int[] low = new int[end + 1], high = new int[end + 1];
+            int first = curb;
+            for (int s = curb; s <= end; s++) {
+                int center = run.centerHeight(body, s);
+                // 踏面相对原标高可以让出一级踏步和一道石缘。较低的三角还要再低半格。
+                int lowestTop = center - 1 - rise;
+                low[s] = lowestTop - 1;
+                high[s] = center + 1 + rise;
+                for (int u = -curb + ((curb + s) & 1); u <= curb; u += 2) {
+                    long key = run.key(s, u);
+                    int distance = Math.abs(u);
+                    if (fixed.containsKey(key) || body.containsKey(key) != (distance <= stamp)) {
+                        high[s] = low[s] - 1;
+                        break;
+                    }
+                    int earth = 2 * height.applyAsInt((int)(key >> 32), (int)key);
+                    // 最外侧与自然地表共格。崖边本就没有承托的外半格，不挤占内侧整条路的净空。
+                    if (distance == curb && earth + limit < lowestTop + rise) continue;
+                    low[s] = Math.max(low[s], earth - limit);
+                    high[s] = Math.min(high[s], earth + limit - (distance >= edge ? rise : 0));
+                }
+                if (low[s] > high[s]) {
+                    fitRows(body, fixed, run, stamp, first, s - 1, low, high);
+                    first = s + 1;
+                }
+            }
+            fitRows(body, fixed, run, stamp, first, end, low, high);
+        }
+    }
+
+    private static void fitRows(Map<Long, Cell> body, Map<Long, Cell> fixed, Run run, int stamp,
+                                int first, int last, int[] low, int[] high) {
+        if (last - first < 2) return;
+        // 踏面在两排之间共享。直接拟合每排的最高点会偶尔抬出一排孤峰，两边都接不到它。
+        low[first - 1] = low[first];
+        high[first - 1] = high[first];
+        for (int s = first; s < last; s++) {
+            low[s] = Math.max(low[s], low[s + 1]);
+            high[s] = Math.min(high[s], high[s + 1]);
+        }
+        // 朝向原路的半边接外排，另一半可以从接缝下降半格，但端排的最高点仍须可达。
+        for (int s : new int[]{first, last}) {
+            int next = s == first ? first - 1 : last + 1;
+            int outer = s == first ? first - 1 : last;
+            int inner = s == first ? first : last - 1;
+            for (int u = -stamp - 1 + (s & 1); u <= stamp + 1; u += 2) {
+                long key = run.key(next, u);
+                Cell other = body.getOrDefault(key, fixed.get(key));
+                if (other == null) continue;
+                low[outer] = Math.max(low[outer], other.feet2() - 1);
+                high[outer] = Math.min(high[outer], other.feet2() + 1);
+                high[inner] = Math.min(high[inner], other.feet2() + 1);
+            }
+        }
+        for (int s = first - 1; s <= last; s++) {
+            if (s >= first) {
+                low[s] = Math.max(low[s], low[s - 1] - 1);
+                high[s] = Math.min(high[s], high[s - 1] + 1);
+            }
+            if (low[s] > high[s]) return;
+        }
+        int next = Math.clamp(Math.min(run.centerHeight(body, last), run.centerHeight(body, last + 1)),
+                low[last], high[last]);
+        for (int s = last - 1; s >= first - 1; s--) {
+            low[s] = Math.max(low[s], next - 1);
+            high[s] = Math.min(high[s], next + 1);
+            int preferred = Math.min(run.centerHeight(body, s), run.centerHeight(body, s + 1));
+            int seam = Math.clamp(preferred, low[s], high[s]);
+            int y = Math.max(seam, next);
+            next = seam;
+            for (int u = -stamp + ((s + 1) & 1); u <= stamp; u += 2) {
+                long key = run.key(s + 1, u);
+                Cell old = body.get(key);
+                if (old.feet2() != y) body.put(key, new Cell(old.x(), old.z(), y, false));
+            }
+        }
+    }
+
     /** 路口和门前接坡已经锁定。只在完整、等高的投影行上切面，不添加任何新列。 */
     static void apply(Map<Long, Cell> road, List<Point> line, int width, LongSet fixed,
                       RoadRules rules, int sea, ToIntBiFunction<Integer, Integer> ground) {
         // u 的一个单位垂直于道路时只有 1/√2 格。三格支路需要借用已获准的内圈石缘，
         // 否则 u=±2 留给玩家的宽度只有 2.83 格。只在路网合并后处理这些列。
         int stamp = width - 1;
-        int edge = Math.max(stamp, (int)Math.ceil(width / Math.sqrt(2)));
+        int edge = edgeU(width);
         int stone = edge - rules.diagonal.edgeWidthU();
         int curb = edge + 2 * rules.style.curbWidth();
         // 急转弯的两道外缘相交于 s=curb。交点归整块弯道，不能交给后一段再切一次。
@@ -84,10 +183,9 @@ final class RoadDiagonals {
             rows: for (int s = margin + 1; s < run.length * 2 - margin; s++) {
                 if (!clear[s - 1] || !clear[s] || !clear[s + 1]) continue;
                 // 相邻行都记上沿，所以共边取两者较低的一边。陡坡可能每行都换阶，包括奇数行。
-                int top = road.get(run.key(s, s & 1)).feet2();
-                int neighbor = (s + 1) & 1;
-                int before = Math.min(top, road.get(run.key(s - 1, neighbor)).feet2());
-                int after = Math.min(top, road.get(run.key(s + 1, neighbor)).feet2());
+                int top = run.centerHeight(road, s);
+                int before = Math.min(top, run.centerHeight(road, s - 1));
+                int after = Math.min(top, run.centerHeight(road, s + 1));
                 if (Math.abs(before - after) > 1 || Math.max(before, after) != top) continue;
                 Corner high = null;
                 if (before != after) {
@@ -112,8 +210,11 @@ final class RoadDiagonals {
                     Cell next = new Cell(old.x(), old.z(), feet, false, band, -1, null, cut);
                     int earth = Math.max(sea + 1, groundY) * 2;
                     // 地形太陡、任一侧无法容纳斜拼时，整排保留整块铺装和原有的石缘。
-                    if (next.bottom2() < earth - 2 * rules.maxEarthwork || next.top2() > earth + 2 * rules.maxEarthwork)
+                    if (next.bottom2() < earth - 2 * rules.maxEarthwork || next.top2() > earth + 2 * rules.maxEarthwork) {
+                        // 崖外的地表过渡可以沿用原石缘。内侧石缘、砖带和路面必须整排一起完成。
+                        if (distance == curb) continue;
                         continue rows;
+                    }
                     row.add(next);
                 }
                 for (var cell : row) road.put(cell.key(), cell);

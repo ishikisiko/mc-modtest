@@ -128,6 +128,64 @@ class RoadGeometryTest {
         assertTrue(road.get(RoadPlan.Cell.key(-4,-7)).cut().split());
     }
 
+    @Test void aClippedBankDoesNotBreakThePavedEdge() {
+        var rules = RoadRules.load();
+        var line = List.of(new RoadAStar.Point(-16,-16), new RoadAStar.Point(16,16));
+        var g = RoadGeometry.build(line, rules.width, 3, 160, 160, (x,z)->80, (x,z)->true, 8, 10000);
+        ToIntBiFunction<Integer,Integer> ground = (x,z) -> x==3 && z==-3 ? 80-rules.maxEarthwork : 80;
+        var road = RoadNetworkGeometry.index(RoadOfficialStyle.apply(g.cells(), rules, 63, ground, (x,z)->true));
+        var bank = road.get(RoadPlan.Cell.key(3,-3));
+        assertNotNull(bank);
+        RoadDiagonals.apply(road,g.centerline(),rules.width,new LongOpenHashSet(),rules,63,ground);
+        assertEquals(bank, road.get(bank.key()));
+        for (int x : new int[]{-2, 2}) {
+            var c = road.get(RoadPlan.Cell.key(x, -x));
+            assertTrue(c.cut().split());
+            assertEquals(160, c.bottom2());
+            assertEquals(161, c.top2());
+        }
+    }
+
+    @Test void deepCutAndHighFillLeaveRoomForBothHalvesOfTheSlope() {
+        var rules = RoadRules.load();
+        var line = List.of(new RoadAStar.Point(-16,-16), new RoadAStar.Point(16,16));
+        var g = RoadGeometry.build(line, rules.width, 3, 160, 160, (x,z)->80, (x,z)->true, 8, 10000);
+        var cells = g.cells().stream().map(c -> new RoadPlan.Cell(c.x(), c.z(),
+                160 + Math.clamp(c.x()+c.z(), -6, 6), false)).toList();
+        for (boolean cutting : new boolean[]{true, false}) {
+            ToIntBiFunction<Integer,Integer> ground = (x,z) -> {
+                if (Math.abs(x + z) > 6) return 80;
+                int floor = Math.floorDiv(160 + x + z, 2);
+                if (cutting) return floor + rules.maxEarthwork;
+                return Math.abs(x - z) == 6 ? floor - rules.maxEarthwork : floor;
+            };
+            var body = RoadNetworkGeometry.index(cells);
+            RoadDiagonals.fitSlopes(body, g.centerline(), Map.of(), rules, ground);
+            var road = RoadNetworkGeometry.index(RoadOfficialStyle.apply(
+                    List.copyOf(body.values()), rules, 63, ground, (x,z)->true));
+            RoadDiagonals.apply(road, g.centerline(), rules.width, new LongOpenHashSet(), rules, 63, ground);
+            for (int s = -5; s <= 5; s++) {
+                int edge = 4 - (s & 1);
+                for (int u = -edge; u <= edge; u += 2) {
+                    var c = road.get(RoadPlan.Cell.key((s+u)/2, (s-u)/2));
+                    if (Math.abs(u) == edge) assertTrue(c.cut().split(), c::toString);
+                    int earth = 2 * ground.applyAsInt(c.x(), c.z());
+                    assertTrue(c.bottom2() >= earth - 2 * rules.maxEarthwork, c::toString);
+                    assertTrue(c.top2() <= earth + 2 * rules.maxEarthwork, c::toString);
+                    for (var side : Direction.Plane.HORIZONTAL) {
+                        var next = road.get(RoadPlan.Cell.key(c.x()+side.getStepX(), c.z()+side.getStepZ()));
+                        assertEquals(c.edge2(side), next.edge2(side.getOpposite()), c::toString);
+                    }
+                }
+            }
+            var locked = RoadNetworkGeometry.index(cells);
+            long key = RoadPlan.Cell.key(0, 0);
+            var old = locked.get(key);
+            RoadDiagonals.fitSlopes(locked, g.centerline(), Map.of(key, old), rules, ground);
+            assertEquals(old, locked.get(key));
+        }
+    }
+
     @Test void narrowSpurUsesPermittedShouldersWithoutNarrowingTheWalkableSurface() {
         var rules = RoadRules.load();
         int width = rules.sectSpurs.width();

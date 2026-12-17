@@ -121,6 +121,7 @@ public final class WorldRoadPlanner {
                     java.util.function.BiPredicate<Integer,Integer> styleAllowed=(x,z)->avoids(obstacles,rules.obstacleMargin,x,z)
                         &&columnAllowed(world,rules,a.region,b.region,x,z,field.ground(x,z))&&field.waterDepth(x,z)<=rules.bridgeMaxDepth;
                     for(var c:body.values())if(!styleAllowed.test(c.x(),c.z()))throw new IllegalStateException("完整公共接坡或官道触及禁止写入列："+c.x()+","+c.z());
+                    RoadDiagonals.fitSlopes(body, geometry.centerline(), fixed, rules, field::height);
                     var styled=RoadOfficialStyle.apply(List.copyOf(body.values()),rules,world.rules().seaLevel,field::ground,styleAllowed);
                     var paving = RoadNetworkGeometry.index(styled);
                     RoadDiagonals.apply(paving, geometry.centerline(), rules.width, fixed.keySet(), rules,
