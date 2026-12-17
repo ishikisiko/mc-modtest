@@ -6,17 +6,30 @@ from pathlib import Path
 from .volume import Volume
 from . import beiyuan, donghuang_market, gate_fittings, lingyue_market, streetscape
 from lord_manors import town_materials
-from .terrain import base,load_inputs,market_field,DESIGN,SOURCE,ROOT
+from .terrain import base,load_inputs,market_field,place_cliff,DESIGN,SOURCE,ROOT,WORLD_RULES
 from .lots import populate
-from .streets import connect
+from . import access, streets
 from .defences import draw
 from .checks import MARKET_CATALOG, fixture_checks
 from .landmarks import LIGHTS, SCULPTURES, emit as emit_landmarks, stamp_armillary, verify_placed
 from .street_details import emit_index
 from province_capitals.game.compile import life_inputs,write
 
-def identity(region, cfg):
+STREET_APPEARANCE = 'tools/npcgen/street.py'
+
+
+def identity(region, cfg, *, geometry_only=False):
     files=[SOURCE,MARKET_CATALOG,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
+    files.extend((access.RULES, ROOT/'tools/worldplan/decoration.py'))
+    files.append(ROOT/'tools/npcgen/street_roles.py')
+    if not geometry_only:
+        files.append(ROOT/STREET_APPEARANCE)
+    if not cfg.get('streetscape') or cfg.get('landmark_streets'):
+        files.append(ROOT/streets.road_surfaces.SOURCE)
+    if 'rock_relief' in cfg:
+        files.append(WORLD_RULES)
+    if region == 'donghuang':
+        files.append(Path(__file__).parent/'region_rules/donghuang.py')
     if cfg.get('masonry'):
         files.extend((ROOT/town_materials.SOURCE, ROOT/'tools/lord_manors/town_materials.py'))
     if cfg.get('streetscape'):
@@ -25,11 +38,11 @@ def identity(region, cfg):
         files.extend((market_field(region),gate_fittings.FONT))
     return {str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files}
 
-def export(out,region,destination=None):
+def export(out,region,destination=None,*,geometry_only=False):
     dst=destination or out
     rel=Path('data/yuanxian/capitals/v4/capital_'+region+'/city.json');c=json.loads((out/rel).read_text())
     cfg=json.loads(SOURCE.read_text())[region]
-    inputs=identity(region,cfg)
+    inputs=identity(region,cfg,geometry_only=geometry_only)
     if 'renovation_inputs' in c:
         if inputs!=c['renovation_inputs']:raise ValueError('城镇输入已变，需要从完整施工链重新构建')
         return
@@ -41,13 +54,17 @@ def export(out,region,destination=None):
     else:
         data=load_inputs(region)
         base(w,cfg,data,region)
-    moves,plots=populate(w,cfg,data,region)
+    _,plots=populate(w,cfg,data,region)
     if not cfg.get('streetscape'):
-        connect(w,cfg,moves,plots,region)
+        plan=streets.connect(w,cfg,plots,region)
     models=draw(w,cfg,data,region,plots)
     if cfg.get('streetscape'):
         streetscape.build(w,data,dst,cfg,models)
-    if region=='donghuang':donghuang_market.dress(w,cfg,dst)
+    else:
+        streets.join_after_gates(w,plan)
+    if region=='donghuang':
+        donghuang_market.dress(w,cfg,dst)
+        place_cliff(w,w.cliff,exposed_only=True)
     if region=='lingyue':lingyue_market.dress(w,cfg,dst)
     if region=='beiyuan':beiyuan.dress(w,cfg,data,dst)
     verify_placed(w, region)

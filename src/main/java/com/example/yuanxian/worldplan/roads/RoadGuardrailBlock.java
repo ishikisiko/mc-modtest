@@ -35,8 +35,15 @@ public final class RoadGuardrailBlock extends Block {
     }
     @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return shape(s,false);}
     @Override protected VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){return shape(s,true);}
-    private static boolean lowered(BlockState below){return below.getBlock() instanceof SlabBlock&&below.getValue(SlabBlock.TYPE)==SlabType.BOTTOM;}
-    @Override protected boolean canSurvive(BlockState s,LevelReader l,BlockPos p){var below=l.getBlockState(p.below());return below.getBlock() instanceof SlabBlock||below.isFaceSturdy(l,p.below(),Direction.UP);}
+    private static boolean lowered(BlockState below) {
+        if (below.getBlock() instanceof RoadCutBlock) return RoadCutBlock.tile(below).maxHeight() == 1;
+        return below.getBlock() instanceof SlabBlock && below.getValue(SlabBlock.TYPE) == SlabType.BOTTOM;
+    }
+    @Override protected boolean canSurvive(BlockState s,LevelReader l,BlockPos p) {
+        var below = l.getBlockState(p.below());
+        return below.getBlock() instanceof RoadCutBlock || below.getBlock() instanceof SlabBlock
+                || below.isFaceSturdy(l,p.below(),Direction.UP);
+    }
     private static int base2(BlockState s,BlockPos p){return p.getY()*2-(s.getValue(LOWERED)?1:0);}
     private static int connections(BlockState self,BlockGetter world,BlockPos pos) {
         int mask=0,base=base2(self,pos);

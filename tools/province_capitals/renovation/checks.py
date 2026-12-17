@@ -3,6 +3,8 @@ from collections import deque
 import json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
+from worldplan.decoration import encode_columns
+from .access import stair
 from .terrain import PAVE, ROOT
 from .street_details import UNIT
 
@@ -145,13 +147,11 @@ def fixture_checks(w):
             if visited[z,x]:raise ValueError(('街市未被城墙围住',shop['name']))
             if 'counter' not in shop and shop['id'] != 'stable' and not clear(*shop['position']):
                 raise ValueError(('陈设摊前的通道被占用', shop['name']))
-        # 东荒、灵岳其余设施此前未纳入步行检查，先只验街铺。在这套判据下，东荒城北江湖榜与千机阁门口不通，
-        # 灵岳上城的城主府、地标和 31 号台地住宅也不通（改街坊前的原城同样如此）。
-        check_walkways(w,market_only=w.city['region_id'] in ('donghuang','lingyue'))
+        check_walkways(w)
     c['status']['renovation_checks']={'closed_perimeter':True,'functional_stands':len(c['life']['places']),'gates':len(c['city_gates']),'horses':len(w.horses)}
 
 
-def check_walkways(w, market_only=False):
+def check_walkways(w):
     """在实际地形与切片上从陆门四向步行。允许开门、跨一级，不把陈列和树叶当落脚面。"""
     names = [s.split('[')[0] for s in w.states]
     passable = np.array([name in ('minecraft:air','minecraft:short_grass','minecraft:fern','minecraft:light',
@@ -159,7 +159,8 @@ def check_walkways(w, market_only=False):
                          or name.endswith(('_sign','_door')) for name in names])
     firm = np.array([name not in ('minecraft:water','minecraft:lava')
                      and not name.endswith(('_fence','_leaves','_pane','_wall'))
-                     and 'lamp' not in name and 'capital_street' not in name for name in names]) & ~passable
+                     and 'lamp' not in name and 'capital_street' not in name
+                     and 'capital_landmark' not in name for name in names]) & ~passable
     feet = passable[w.blocks]
     floor = firm[w.blocks]
     for y,cells in enumerate(w.blocks):
@@ -178,7 +179,7 @@ def check_walkways(w, market_only=False):
         feet[y,z,x] = False
     # 起点和所有目标都使用脚底坐标；以实心地面、两格头部空间认定可站立。
     walk = floor[:-2] & feet[1:-1] & feet[2:]
-    del floor,feet
+    del floor
     visited = np.zeros_like(walk)
     city = w.city
     x,y,z = city['entries'][0]['position']
@@ -192,15 +193,42 @@ def check_walkways(w, market_only=False):
             if not (0 < u < w.w-1 and 0 < v < w.d-1):
                 continue
             for h in (y,y-1,y+1):
-                if 0 <= h < len(walk) and walk[h,v,u] and not visited[h,v,u]:
-                    visited[h,v,u] = True
-                    queue.append((u,h,v))
-    targets = [(v['name'],v['position']) for v in city['market'] if 'counter' in v]
-    if not market_only:
-        targets.extend(all_targets(city))
+                if not (0 <= h < len(walk) and walk[h,v,u] and not visited[h,v,u]):
+                    continue
+                # 迈上一级时，低侧头顶在身体抬高后也必须留空。
+                if (h > y and not feet[h+2,z,x]) or (h < y and not feet[y+2,v,u]):
+                    continue
+                visited[h,v,u] = True
+                queue.append((u,h,v))
+    targets = [(v['name'],v['position']) for v in city['market']]
+    targets.extend(all_targets(city))
+    for path in city['access_paths']:
+        points = path['points']
+        for (x,y,z),(a,b,c) in zip(points,points[1:]):
+            if abs(x-a)+abs(z-c)!=1 or abs(y-b)>1:
+                raise ValueError(('门前巷道断阶',path['building_id'],(x,y,z),(a,b,c)))
+            if y != b:
+                high,low = ((x,y,z),(a,b,c)) if y>b else ((a,b,c),(x,y,z))
+                u,h,v = high
+                direction = u-low[0],v-low[2]
+                state = w.states[w.blocks[h-1,v,u]]
+                if state not in (stair(direction),stair(direction,timber=True)):
+                    raise ValueError(('接巷上行缺少正向踏步',path['building_id'],low,high,state))
+        targets.extend((path['building_id'],point) for point in points)
     missing = [(key,(x,y,z)) for key,(x,y,z) in targets if not visited[y-1,z,x]]
     if missing:
         raise ValueError(('陆门至设施或柜台不通',city['region_id'],missing))
+    city['coverage']['walk_targets'] = len({tuple(p) for _,p in targets})
+    # 路灯在模板放置后才补。把已验过的接巷、整幅门台和设施站位一并交给区块施工器。
+    reserved = np.zeros_like(w.ground, dtype=bool)
+    for x,z in w.walkways:
+        reserved[z,x] = True
+    for _, (x,_,z) in targets:
+        reserved[z,x] = True
+    for road in city['roads']:
+        for x,_,z in road['points']:
+            reserved[z,x] = True
+    city['terrain']['lamp_clear_columns'] = encode_columns(reserved)
 
 
 def all_targets(city):

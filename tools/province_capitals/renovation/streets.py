@@ -1,93 +1,142 @@
-"""先铺连续主街与索桥，再把建筑门外的最后几格接回公共路网。"""
-from collections import deque
-import heapq
-import math
+"""先定街道的路幅与标高，再从真实门槛向已铺好的路网接巷。"""
 import numpy as np
-from .terrain import PAVE,FRAME,WARM
-from . import frontage
 
-def surface(w,x,y,z,material):
-    if w.ground[z,x]>y:w.ground[z,x]=y
-    w.blocks[y,z,x]=w.code(material)
-    w.blocks[y+1:min(w.h,y+4),z,x]=0
+from province_capitals.blueprint_plan import road_surfaces
+from province_capitals.vegetation import enclosed_columns
+from . import access, frontage
+from .landmarks import patterns
+from .terrain import WATER, route
 
-def connect(w,cfg,moves,plots,region):
-    private=np.zeros((w.d,w.w),bool)
-    for a,b,A,B in plots:private[b:B,a:A]=True
-    deck=np.full(private.shape,-1,np.int16)
-    def available(x,z):return 0<=x<w.w and 0<=z<w.d and not private[z,x]
-    def route(start,goal):
-        q=[(0,0,start)];seen={start:0};via={}
-        while q:
-            _,cost,u=heapq.heappop(q)
-            if seen[u]!=cost:continue
-            if u==goal:
-                path=[u]
-                while path[-1]!=start:path.append(via[path[-1]])
-                return path[::-1]
-            for dx,dz in ((0,1),(1,0),(-1,0),(0,-1)):
-                v=u[0]+dx,u[1]+dz
-                if not available(*v):continue
-                new=cost+1+.10*min(8,abs(int(w.ground[u[1],u[0]])-int(w.ground[v[1],v[0]])))
-                if new>=seen.get(v,1e10):continue
-                seen[v]=new;via[v]=u;heapq.heappush(q,(new+abs(v[0]-goal[0])+abs(v[1]-goal[1]),new,v))
-        raise ValueError(('街巷无法绕过地块',region,start,goal))
-    approach=cfg.get('manor_frontage')
-    for r in w.route_rows:
-        if approach and r['id']==approach['road']:continue
-        kept=[(x,y,z) for x,y,z in r['points'] if available(x,z)]
-        if not kept:continue
-        joined=[kept[0]]
-        for x,y,z in kept[1:]:
-            px,py,pz=joined[-1]
-            if max(abs(x-px),abs(z-pz))<=1:joined.append((x,y,z));continue
-            path=route((px,pz),(x,z))
-            joined.extend((u,round(py+(y-py)*i/max(1,len(path)-1)),v) for i,(u,v) in enumerate(path) if i)
-        # 先约束前后坡度，再在共享路口沿用先铺设的高度。
-        grades=[p[1] for p in joined]
-        for i in range(1,len(grades)):grades[i]=min(grades[i],grades[i-1]+1)
-        for i in range(len(grades)-2,-1,-1):grades[i]=min(grades[i],grades[i+1]+1)
-        # 一条道路的所有标高先由轴线确定。自身的路肩不能变成下一格的高程源。
-        # 跨越另一条路的桥面也保留独立高度，只有落在同层的交会处才共用地坪。
-        prior=deck.copy();stripe={}
-        for i,(x,_,z) in enumerate(joined):
-            y=grades[i]
-            if prior[z,x]>=0 and abs(int(prior[z,x])-y)<=1:y=int(prior[z,x])
-            if i:y=max(joined[i-1][1]-1,min(joined[i-1][1]+1,y))
-            joined[i]=(x,y,z)
-            for dz in range(-r['width']//2+1,r['width']//2+1):
-                for dx in range(-r['width']//2+1,r['width']//2+1):
-                    u,v=x+dx,z+dz
-                    if not available(u,v):continue
-                    distance=dx*dx+dz*dz
-                    if (u,v) not in stripe or distance<stripe[u,v][0]:stripe[u,v]=distance,y
-        for (x,z),(_,y) in stripe.items():
-            if prior[z,x]>=0 and abs(int(prior[z,x])-y)<=1:continue
-            gap=y-int(w.ground[z,x]);material='minecraft:spruce_planks' if gap>4 else (WARM if region=='donghuang' else PAVE)
-            surface(w,x,y,z,material);deck[z,x]=y
-            if 1<gap<5:w.blocks[int(w.ground[z,x])+1:y,z,x]=w.code(PAVE)
-            elif gap>=5 and x%8==0 and z%6==0:w.blocks[int(w.ground[z,x])+1:y,z,x]=w.code(FRAME)
-        r['points']=[list(p)for p in joined]
-    if approach:frontage.build(w,approach,deck,private)
-    # 从每个建筑的原入口向外寻找公共地块边沿。宅田与商院也共用这个入口。
-    buildings={b['id']:b for b in w.city['buildings']}
-    candidates=[(b['entrance'],b.get('facing','south'),b['bounds']) for b in buildings.values() if b.get('entrance')]
-    for v in [*w.city['npc_housing'],*w.city['player_housing'],w.city['qianji'],w.city['tianheng'],*w.city.get('market',[])]:
-        point=v.get('outside',v.get('entry',v.get('position')))
-        if point:candidates.append((point,v.get('facing','south'),v.get('bounds')))
-    zs,xs=np.where(deck>=0)
-    for point,face,box in candidates:
-        x,y,z=point; dx,dz={'east':(1,0),'west':(-1,0),'south':(0,1),'north':(0,-1)}.get(face,(0,1))
-        if not available(x,z) and box:
-            if isinstance(box,dict):a,b,A,B=box['min'][0],box['min'][2],box['max'][0]+1,box['max'][2]+1
-            else:a,b,A,B=box
-            if dx:x=A if dx>0 else a-1;z=max(b,min(B-1,z))
-            if dz:z=B if dz>0 else b-1;x=max(a,min(A-1,x))
-        if not available(x,z):continue
-        k=np.argmin((xs-x)**2+(zs-z)**2+2*(deck[zs,xs]-y+1)**2)
-        gx,gz=int(xs[k]),int(zs[k]);path=route((x,z),(gx,gz));target=int(deck[gz,gx]);origin=y-1
-        for i,(u,v) in enumerate(path):
-            if deck[v,u]>=0:break
-            h=round(origin+(target-origin)*i/max(1,len(path)-1))
-            surface(w,u,h,v,PAVE);deck[v,u]=h
-    w.street=deck
+
+def centerline(row, available, ground):
+    """只为原轴线被完整建筑截开的路段绕行，保留其他街段和原有坡向。"""
+    points = [(x,y,z) for x,y,z in row['points'] if available[z,x]]
+    if not points:
+        raise ValueError(('整条道路被地块覆盖', row['id']))
+    joined = [points[0]]
+    for x,y,z in points[1:]:
+        px,py,pz = joined[-1]
+        if max(abs(x-px),abs(z-pz)) <= 1:
+            if (x,z) != (px,pz):
+                joined.append((x,y,z))
+            continue
+        path = access.find_route((px,pz), None, available, ground,
+                                 lambda u,v,_: (u,v)==(x,z), target=(x,z))
+        joined.extend((u, round(py+(y-py)*i/(len(path)-1)), v)
+                      for i,(u,v) in enumerate(path) if i)
+    return joined
+
+
+def street_strip(row, deck, available, doors, ground):
+    points = centerline(row, available, ground)
+    grades = [access.landing_grade(x,z,y,doors) for x,y,z in points]
+    for i in range(1,len(grades)):
+        grades[i] = min(grades[i],grades[i-1]+1)
+    for i in range(len(grades)-2,-1,-1):
+        grades[i] = min(grades[i],grades[i+1]+1)
+    # 轴线决定横断面。同层路口共用旧坪，越过低街的高桥保留独立高度。
+    strip = {}
+    half = row['width']//2
+    offsets = range(1+half-row['width'],half+1)
+    for i,(x,_,z) in enumerate(points):
+        y = grades[i]
+        if deck[z,x]>=0 and abs(int(deck[z,x])-y)<=1:
+            y = int(deck[z,x])
+        if i:
+            previous = points[i-1][1]
+            y = max(previous-1,min(previous+1,y))
+        points[i] = [x,y,z]
+        for dz in offsets:
+            for dx in offsets:
+                u,v = x+dx,z+dz
+                if not (0<=u<available.shape[1] and 0<=v<available.shape[0] and available[v,u]):
+                    continue
+                distance = dx*dx+dz*dz
+                if (u,v) not in strip or distance < strip[u,v][0]:
+                    strip[u,v] = distance, y, i
+    row['points'] = points
+    return strip
+
+
+def pave_streets(w, roads, available, doors, approach, profile):
+    deck = np.full(available.shape,-1,np.int16)
+    owners = {}
+    water = (w.blocks == w.code(WATER)).any(axis=0)
+    for row in roads:
+        if approach and row['id']==approach['road']:
+            continue
+        strip = street_strip(row,deck,available,doors,w.ground)
+        for (x,z),(distance,y,i) in strip.items():
+            y = access.landing_grade(x,z,y,doors)
+            if deck[z,x]>=0 and abs(int(deck[z,x])-y)<=1:
+                continue
+            gap = y-int(w.ground[z,x])
+            bridge = gap >= access.DESIGN['bridge_gap'] or (water[z,x] and gap>1)
+            material = profile['bridge' if bridge else 'main']
+            access.surface(w,x,y,z,material,bridge=bridge,
+                           pier=distance==0 and i%access.DESIGN['pier_interval']==0)
+            deck[z,x] = y
+            owners[x,z] = row['id']
+    if approach:
+        frontage.build(w,approach,deck,~available)
+        for pos in w.frontage_paving:
+            owners[pos] = approach['road']
+    return deck,owners
+
+
+def finish_streets(w, deck, profile):
+    """铺连续路边和踏步。路口统一按总路幅收边，支巷的接入处不横穿一道边石。"""
+    special = getattr(w,'frontage_paving',{})
+    for z,x in zip(*np.nonzero(deck>=0)):
+        if (x,z) in special or (x,z) in w.walkways:
+            continue
+        y = int(deck[z,x])
+        material = w.states[w.blocks[y,z,x]]
+        if material not in (profile['main'],profile['bridge']):
+            continue
+        outer = False
+        lower = []
+        for dx,dz in access.DIRECTIONS.values():
+            u,v = x+dx,z+dz
+            if not (0<=u<w.w and 0<=v<w.d) or deck[v,u]<0:
+                outer = True
+            elif int(deck[v,u]) == y-1:
+                lower.append((-dx,-dz))
+        if lower:
+            w.set(x,y,z,access.stair(lower[0],timber=material==profile['bridge']))
+        elif outer and material == profile['main']:
+            w.set(x,y,z,profile['shoulder'])
+
+
+def connect(w,cfg,plots,region):
+    # 成品总图中的同名旧路随地标一起改线，避免新旧两条路在台阶处交叠。
+    routes = {row['id']:row for row in w.route_rows}
+    for spec in cfg.get('landmark_streets',()):
+        routes[spec[0]] = route(*spec)
+    w.route_rows[:] = routes.values()
+    available = np.ones((w.d,w.w),bool)
+    for a,b,A,B in plots:
+        available[b:B,a:A] = False
+    pattern = patterns()[1][region]
+    mx,_,mz = pattern.origin
+    for x,y,z in pattern.points:
+        if y == 0:
+            available[mz+z,mx+x] = False
+    doors = list(access.entrances(w.city))
+    profile = road_surfaces.settings()['profiles'][region]
+    deck,owners = pave_streets(w,w.route_rows,available,doors,cfg.get('manor_frontage'),profile)
+    w.street = deck
+    return doors,available,owners,profile
+
+
+def join_after_gates(w,plan):
+    """门楼会重新放坡，墙脚也有进退。接巷只使用最终留在城内、没有被占用的路面。"""
+    doors,available,owners,profile = plan
+    available &= enclosed_columns(w.w,w.d,w.city['town_wall']['points'])
+    deck = w.street
+    for x,z in owners:
+        y = int(deck[z,x])
+        if w.blocks[y+1:y+3,z,x].any() or y < w.ground[z,x] or not w.blocks[y,z,x]:
+            available[z,x] = False
+    access.link_doors(w,doors,available,deck,owners,profile)
+    finish_streets(w,deck,profile)

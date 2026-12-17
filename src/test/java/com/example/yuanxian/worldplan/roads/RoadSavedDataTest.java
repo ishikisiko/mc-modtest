@@ -4,6 +4,16 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 class RoadSavedDataTest {
+    @Test void storedPlansKeepSlopedCornersAndStairs() {
+        var data = new RoadSavedData();
+        var cells = List.of(new RoadPlan.Cell(1, 4, 160, false, 1, -1, null, RoadCut.NE_SE),
+                new RoadPlan.Cell(2, 4, 161, false, 2, 85, null, RoadCut.NW_NE),
+                new RoadPlan.Cell(-2, 3, 160, false, 0, -1, net.minecraft.core.Direction.SOUTH));
+        data.stage(List.of(route("nanjiang","ximo",cells)), cells);
+        var restored = RoadSavedData.load(data.save(new CompoundTag(), null), null);
+        assertEquals(cells, restored.selected().plan.cells());
+        assertEquals(cells, restored.job.target);
+    }
     static RoadPlan route(String from,String to,List<RoadPlan.Cell> cells){return new RoadPlan(from,to,"world","rules",5,Map.of(from,3,to,5),List.of(),List.of(new RoadAStar.Point(-1,-1),new RoadAStar.Point(2,2)),cells);}
     @Test void chunkPackingMatchesMinecraftForAsymmetricNegativeCoordinates(){var c=new RoadPlan.Cell(-17,35,160,false);var p=new net.minecraft.world.level.ChunkPos(c.chunk());assertEquals(-2,p.x);assertEquals(2,p.z);}
     @Test void restartPreservesUnorderedProgressAndExplicitPause(){

@@ -278,16 +278,22 @@ job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
      'tools/tianheng/**', 'blueprints/tianheng/**', FONT], package=False, node=True)
 CITY_TOOLS = [*CITY_CODE, *MODSET, 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',
               'tools/road_port_sources.py', *READER,
+              'tools/npcgen/__init__.py', 'tools/npcgen/street_roles.py', AUTHOR + 'streets.json',
+              CAPITAL + 'blueprint_plan/road_surfaces.py', BLUEPRINT + 'blueprint_plan/road_surfaces.json',
               CAPITAL + 'game/**', CAPITAL + 'blueprint_plan/nbt_entities.py', CAPITAL + 'central/**',
               CAPITAL + 'vegetation.py', CAPITAL + 'environment_design/**', CAPITAL + 'regional/v2/**',
               BLUEPRINT + 'environment_design/**', 'tools/worldplan/decoration.py', FONT, DATA + 'market/**']
 job('yxCapitalCommon', 'capital_common', '-m tools.yxbuild.cities common',
-    [*CITY_TOOLS, *RENOVATION], package=False)
+    [*CITY_TOOLS, AUTHOR + 'cities.json', AUTHOR + 'landmark_lights.json', AUTHOR + 'landmarks.zip',
+     CAPITAL + 'renovation/*.py', 'tools/npcgen/**/*.py', 'tools/npcgen/*.json', 'tools/beastgen/**/*.py',
+     'tools/gen_qingfeng_sword_model.py', 'tools/equipment/**', 'equipment/display.json'], package=False)
 for region in REGIONS:
     title = region.capitalize()
     local = [AUTHOR + 'landmark_lights.json', AUTHOR + 'landmarks.zip', AUTHOR + 'beiyuan.json',
              AUTHOR + 'beiyuan.npz', AUTHOR + region + '.*', AUTHOR + region + '_market.npz',
              CAPITAL + 'renovation/*.py', CAPITAL + 'renovation/region_rules/' + region + '.py', *RENOVATION[2:]]
+    if region == 'donghuang':
+        local.append(RULES_11)
     job('yxCity' + title, 'city_' + region, '-m tools.yxbuild.cities city ' + region,
         [*CITY_TOOLS, *local], package=False,
         upstream={'capital_donors': [p.removesuffix('**') + 'capital_' + region + '/**' for p in CITY_RESOURCE],
@@ -303,7 +309,7 @@ for region in REGIONS:
         [*ROAD_CODE, PORTS[region]], package=False, upstream={'gate_window_' + region: ['request.json', 'data/**']})
 
 job('generateProvinceCapitalV11Assets', V11, '-m tools.yxbuild.cities finalize',
-    [*CITY_TOOLS, *RENOVATION, RULES_11, *WORLD, 'tools/regiongen/**', 'tools/yunshan/**',
+    [*CITY_TOOLS, *RENOVATION, 'tools/npcgen/street.py', RULES_11, *WORLD, 'tools/regiongen/**', 'tools/yunshan/**',
      DATA + 'world_sim/rules.json', 'blueprints/worldplan/yunshan_placeholder_v1.json'],
     upstream={'capital_rules': ['*/rules.json'], 'capital_common': ['resources/**'],
               'capital_world': ['resources/**', 'hashes.json'],

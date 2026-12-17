@@ -2,7 +2,9 @@
 import math
 import unittest
 
-from province_capitals.renovation.street_details import VERTEX, newell, slant_faces, slant_pieces
+from province_capitals.renovation.street_details import (
+    VERTEX, face_plane, newell, slant_faces, slant_pieces, visible_slants,
+)
 
 
 def area(ring, scale=1.0):
@@ -12,6 +14,25 @@ def area(ring, scale=1.0):
 
 class SlantPiecesTest(unittest.TestCase):
     ROW = (10.3, 20.7, 35.0, 2.4, 1.0, .6, 145.0)
+
+    def test_fabric_over_a_diagonal_roof_has_the_union_area_and_no_second_layer(self):
+        roof = [(0,50,5),(5,50,10),(10,50,5),(5,50,0)]
+        fabric = [(3,50,0),(3,50,10),(7,50,10),(7,50,0)]
+        plane = face_plane(roof)
+        self.assertEqual(plane,face_plane(fabric))
+        self.assertNotEqual(plane,face_plane(fabric[::-1]))
+        pieces = visible_slants(plane,[(roof,1),(fabric,2)])
+        self.assertEqual(18,sum(area(p) for p,m in pieces if m==1))
+        self.assertEqual(40,sum(area(p) for p,m in pieces if m==2))
+        self.assertTrue(all(face_plane(p)==plane for p,_ in pieces))
+
+    def test_overlapping_oblique_vertical_strips_keep_their_original_normal(self):
+        board = [(0,2,0),(10,2,10),(10,9,10),(0,9,0)]
+        trim = [(0,7,0),(10,7,10),(10,12,10),(0,12,0)]
+        plane = face_plane(board)
+        pieces = visible_slants(plane,[(board,1),(trim,2)])
+        self.assertAlmostEqual(100*math.sqrt(2),sum(area(p) for p,_ in pieces))
+        self.assertTrue(all(face_plane(p)==plane for p,_ in pieces))
 
     def test_faces_point_away_from_the_centre(self):
         cx, cz, y, w, h, d, angle = self.ROW

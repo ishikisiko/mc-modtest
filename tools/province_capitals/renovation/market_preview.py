@@ -4,7 +4,7 @@
 游戏地面顶在 y=16，整体下移六个 1/64 后再加 16。输出供 street_details.install 打包：
 
 - details/materials/pixels/flags：1/64 格盒子、材质名、32px 贴图和 (发光, 字形) 标记；
-- actors/actors_parts：预览里的摊主与行客，关节编号与 StreetCrowd 一致；
+- actors/actors_parts：保留预览人物作为位置和职业来源；正式几何由 npcgen.street 生成；
 - paving：街区地面格应铺的材料（街石、碎石巷、粗土）；
 - shops/targets/eyes：预览各铺柜面中心与看铺的眼位，运行时据此认柜格和买家站位。
 

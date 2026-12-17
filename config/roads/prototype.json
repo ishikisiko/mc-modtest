@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "width": 5,
   "grid_step": 8,
   "max_expansions": 600000,
@@ -155,6 +155,12 @@
     "id": "official_stone",
     "name": "青石官道",
     "source_preview": "A",
+    "diagonal": {
+      "id": "road_diagonal_paving",
+      "name": "驿道斜拼青石",
+      "edge_width_u": 1,
+      "recipe_count": 2
+    },
     "curb_width": 1,
     "grade_width": 4,
     "curb_rise2": 1,

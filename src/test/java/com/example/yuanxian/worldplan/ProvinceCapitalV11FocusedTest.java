@@ -51,6 +51,26 @@ class ProvinceCapitalV11FocusedTest {
             assertTrue(exit.existing().stream().allMatch(cell -> city.contains(cell.x(), cell.z(), 0)), city.cityId());
         }
     }
+    @Test void streetLampsAvoidApproachesAndTheirLandings() throws Exception {
+        var rules = new WorldPlanRules(json(WorldPlanRules.V11_RESOURCE).toString());
+        for (var bundle : rules.capitals.bundles) {
+            var bytes = CapitalGameBundle.readResource(bundle.resource, 8 * 1024 * 1024);
+            var city = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!city.has("access_paths")) continue;
+            for (var path : city.getAsJsonArray("access_paths")) {
+                for (var step : path.getAsJsonObject().getAsJsonArray("points")) {
+                    var p = step.getAsJsonArray();
+                    assertFalse(bundle.allowsStreetLamp(p.get(0).getAsInt(), p.get(2).getAsInt()),
+                            () -> bundle.cityId + " " + p);
+                }
+            }
+            if (bundle.regionId.equals("beiyuan")) {
+                // 门前转角的灯杆曾挡在上阶的正前方。两侧落脚位也要留出，街边仍能放灯。
+                for (int x = 116; x <= 118; x++) assertFalse(bundle.allowsStreetLamp(x, 150));
+                assertTrue(bundle.allowsStreetLamp(114, 145));
+            }
+        }
+    }
     @Test void defaultV11IsUniqueAndEveryTemplateMatchesItsFrozenHash()throws Exception{
         String preset="data/yuanxian/worldgen/world_preset/cultivation.json";assertEquals(1,Collections.list(getClass().getClassLoader().getResources(preset)).size());
         var generator=json("/"+preset).getAsJsonObject("dimensions").getAsJsonObject("minecraft:overworld").getAsJsonObject("generator");

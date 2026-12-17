@@ -10,6 +10,23 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RoadLayoutTest {
     private static final String WORLD="a".repeat(64),RULES="b".repeat(64);
+    @Test void splitAndFlushStonesRetainEveryRailMaskIncludingSignedPackedWords() {
+        boolean signed = false;
+        for (var cut : RoadCut.values()) for (int band = 0; band <= 2; band++) for (int feet : new int[]{-3, 0, 161}) {
+            if (!cut.supports(band, feet)) continue;
+            for (int mask = -1; mask <= (band == 2 ? 255 : -1); mask++) {
+                if (mask >= 0 && ((mask >>> 4) & ~mask) != 0) continue;
+                var cell = new RoadPlan.Cell(-17, -33, feet, false, band, mask, null, cut);
+                int code = RoadLayout.pack(cell);
+                signed |= code < 0;
+                var slice = new RoadLayout.Slice(cell.chunk(), new int[]{code});
+                assertEquals(cell, slice.at(cell.x(), cell.z()));
+                assertEquals(List.of(cell), slice.cells());
+            }
+        }
+        assertTrue(signed);
+        assertThrows(IllegalArgumentException.class, () -> new RoadLayout.Slice(0, new int[]{(2047 << 21) | (2 << 19)}));
+    }
     private static RoadLayout.Route route(){return new RoadLayout.Route("nanjiang","ximo",new int[]{-20,35,4,35});}
     private static RoadLayout layout(RoadPlan.Cell... cells){var by=new TreeMap<Long,List<Integer>>();for(var c:cells)by.computeIfAbsent(c.chunk(),k->new ArrayList<>()).add(RoadLayout.pack(c));return new RoadLayout(WORLD,RULES,by.entrySet().stream().map(e->new RoadLayout.Slice(e.getKey(),e.getValue().stream().mapToInt(Integer::intValue).toArray())).toList(),List.of(route()));}
     @Test void packedColumnsRetainNegativeCoordinatesHalfStepsAndAllRailStates(){

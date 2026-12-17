@@ -19,7 +19,9 @@ import java.util.stream.IntStream;
 
 /** Immutable, chunk-owned road columns. The complete layout is saved with the generator. */
 public final class RoadLayout {
-    public static final int FORMAT=5;
+    public static final int FORMAT=6;
+    // 四个方向各有未连接、平接、向上接三种状态，外加整列没有护栏。
+    private static final int RAIL_STATES = 1 + 3 * 3 * 3 * 3;
     private static final Codec<RoadJunctionPlanner.Hub> HUB_CODEC=RecordCodecBuilder.create(i->i.group(
         Codec.INT.fieldOf("x").forGetter(RoadJunctionPlanner.Hub::x),Codec.INT.fieldOf("z").forGetter(RoadJunctionPlanner.Hub::z),
         Codec.INT.fieldOf("feet2").forGetter(RoadJunctionPlanner.Hub::feet2),Codec.INT.fieldOf("radius").forGetter(RoadJunctionPlanner.Hub::radius),
@@ -35,11 +37,16 @@ public final class RoadLayout {
         public Slice(long key,int[] codes){
             if(codes.length==0||codes.length>256)throw new IllegalArgumentException("道路区块列数量不合法");
             this.key=key;this.codes=codes.clone();Arrays.fill(byLocal,-1);
-            for(int code:this.codes){if(code<0||(code>>>30)!=0)throw new IllegalArgumentException("道路列编码越界");int local=code&255;if(byLocal[local]!=-1)throw new IllegalArgumentException("道路区块列重复");byLocal[local]=code;decode(key,code);}
+            for (int code : this.codes) {
+                int local = code & 255;
+                if (byLocal[local] != -1) throw new IllegalArgumentException("道路区块列重复");
+                decode(key, code);
+                byLocal[local] = code;
+            }
         }
         public int size(){return codes.length;}
         public List<RoadPlan.Cell> cells(){return Arrays.stream(codes).mapToObj(c->decode(key,c)).toList();}
-        public RoadPlan.Cell at(int x,int z){if((int)key!=Math.floorDiv(x,16)||(int)(key>>>32)!=Math.floorDiv(z,16))return null;int code=byLocal[(x&15)|((z&15)<<4)];return code<0?null:decode(key,code);}
+        public RoadPlan.Cell at(int x,int z){if((int)key!=Math.floorDiv(x,16)||(int)(key>>>32)!=Math.floorDiv(z,16))return null;int code=byLocal[(x&15)|((z&15)<<4)];return code == -1 ? null : decode(key,code);}
     }
     public static final class Route {
         public static final Codec<Route> CODEC=RecordCodecBuilder.create(i->i.group(
@@ -102,7 +109,7 @@ public final class RoadLayout {
         var centers=new HashSet<Long>();for(var h:hubs)if(!centers.add(RoadPlan.Cell.key(h.x(),h.z()))||h.branches()<3||h.branches()>8||h.radius()<limits.junctions.minimumRadius()||h.radius()>limits.junctions.crossRadius())throw new IllegalArgumentException("道路枢纽记录不合法");
         this.worldHash=world;this.rulesHash=rules;this.slices=List.copyOf(by.values());this.routes=routes.stream().sorted(Comparator.comparing(Route::id)).toList();this.hubs=hubs.stream().sorted(Comparator.comparingInt(RoadJunctionPlanner.Hub::x).thenComparingInt(RoadJunctionPlanner.Hub::z)).toList();this.chunks=Long2ObjectMaps.unmodifiable(new Long2ObjectOpenHashMap<>(by));columns=total;
         this.foundingRoutes=foundingRoutes.stream().sorted(Comparator.comparing(Route::id)).toList();
-        for(var h:this.hubs)for(var c:RoadJunctionPlanner.pad(h,limits.junctions.cornerCut())){var actual=at(c.x(),c.z());if(actual==null||actual.band()>=2||actual.rail()!=-1||actual.feet2()!=h.feet2())throw new IllegalArgumentException("道路缓存缺少完整平坦枢纽");}
+        for(var h:this.hubs)for(var c:RoadJunctionPlanner.pad(h,limits.junctions.cornerCut())){var actual=at(c.x(),c.z());if(actual==null||actual.band()>=2||actual.rail()!=-1||actual.cut()!=RoadCut.PLAIN||actual.stairFacing()!=null||actual.feet2()!=h.feet2())throw new IllegalArgumentException("道路缓存缺少完整平坦枢纽");}
         this.foundingChunks = indexFoundingChunks();
         hash=digest();
     }
@@ -125,9 +132,25 @@ public final class RoadLayout {
     public static int pack(RoadPlan.Cell c) {
         if (c.existing() || c.feet2() < -1024 || c.feet2() > 1023)
             throw new IllegalArgumentException("道路列不能编码");
-        // 通行面和护栏各占不同路带，可以共用这一段状态位。
-        int detail = c.stairFacing() == null ? c.rail() + 1 : c.stairFacing().get2DDataValue() + 1;
+        // 低 21 位依次为区块内列、带符号半格高度、路带。高 11 位按路带解读。
+        int detail = detail(c);
+        if (detail > 2047) throw new IllegalArgumentException("官道断面编码越界");
         return (c.x()&15)|((c.z()&15)<<4)|((c.feet2()&2047)<<8)|(c.band()<<19)|(detail<<21);
+    }
+    static int detail(RoadPlan.Cell cell) {
+        if (cell.band() == 2) {
+            int rail = 0;
+            if (cell.rail() >= 0) {
+                for (int side = 3; side >= 0; side--) {
+                    int mask = cell.rail() >> side;
+                    rail = rail * 3 + (mask & 1) + ((mask >> 4) & 1);
+                }
+                rail++;
+            }
+            return cell.cut().ordinal() * RAIL_STATES + rail;
+        }
+        if (cell.stairFacing() != null) return cell.stairFacing().get2DDataValue() + 1;
+        return cell.cut() == RoadCut.PLAIN ? 0 : 4 + cell.cut().ordinal();
     }
     private static RoadPlan.Cell decode(long key, int code) {
         int feet = (code >>> 8) & 2047;
@@ -135,10 +158,23 @@ public final class RoadLayout {
         int x = Math.addExact(Math.multiplyExact((int)key, 16), code & 15);
         int z = Math.addExact(Math.multiplyExact((int)(key >>> 32), 16), (code >>> 4) & 15);
         int band = (code >>> 19) & 3;
-        int detail = (code >>> 21) & 511;
-        if (band >= 2) return new RoadPlan.Cell(x, z, feet, false, band, detail - 1);
-        if (detail > 4) throw new IllegalArgumentException("官道楼梯朝向超出范围");
-        return new RoadPlan.Cell(x, z, feet, false, band, -1,
+        return cell(x, z, feet, false, band, code >>> 21);
+    }
+    static RoadPlan.Cell cell(int x, int z, int feet, boolean existing, int band, int detail) {
+        if (detail < 0 || detail > 2047 || band == 3 && detail != 0)
+            throw new IllegalArgumentException("道路列编码越界");
+        if (band == 2) {
+            var cut = RoadCut.decode(detail / RAIL_STATES);
+            int digits = detail % RAIL_STATES - 1;
+            int rail = digits < 0 ? -1 : 0;
+            for (int side = 0; digits > 0; side++, digits /= 3) {
+                if (digits % 3 != 0) rail |= 1 << side;
+                if (digits % 3 == 2) rail |= 16 << side;
+            }
+            return new RoadPlan.Cell(x, z, feet, existing, band, rail, null, cut);
+        }
+        if (detail > 4) return new RoadPlan.Cell(x, z, feet, existing, band, -1, null, RoadCut.decode(detail - 4));
+        return new RoadPlan.Cell(x, z, feet, existing, band, -1,
                 detail == 0 ? null : Direction.from2DDataValue(detail - 1));
     }
     public void requireIdentity(WorldPlan world,RoadRules rules){

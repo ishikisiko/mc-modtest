@@ -79,7 +79,7 @@ def build_city(region):
             raise ValueError('分城施工不得读取其他城的作者配置')
         write(SOURCE, {region: spec['renovation']})
         try:
-            runtime.export(out, region)
+            runtime.export(out, region, geometry_only=True)
         finally:
             SOURCE.unlink()
     v11.finish_city(out, spec, spec['definition'])
@@ -122,6 +122,8 @@ def finalize():
             # 对照实际分发给该任务的片段，不能把不同几何的旧成品换一个来源摘要继续用。
             local = read(RULES / region / 'rules.json')
             expected = dict(inputs)
+            # 分城只分配人物编号，共用的衣装和图集由 capital_common 生产。
+            expected.pop(runtime.STREET_APPEARANCE)
             text = json.dumps({region: local['renovation']}, ensure_ascii=False, sort_keys=True, indent=2) + '\n'
             expected[str(SOURCE.relative_to(ROOT))] = v11.sha(text.encode())
             if (local['renovation'] != config[region] or recorded != expected

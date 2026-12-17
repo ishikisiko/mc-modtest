@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.function.*;
 import static com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
 
-/** A 官道：通行面完整保留，石缘和缓坡仅在允许的外侧增加。 */
+/** 先按全路网并集划出完整施工列。45° 直段随后在这些列内斜切，不向保护区扩张。 */
 public final class RoadOfficialStyle {
     private record Reach(int distance,int feet2,int x,int z) {}
     private RoadOfficialStyle() {}
@@ -22,15 +22,41 @@ public final class RoadOfficialStyle {
         Map<Long,Reach> best=new HashMap<>();
         for(Cell c:carriage){var r=new Reach(0,c.feet2(),c.x(),c.z());best.put(c.key(),r);queue.add(r);}
         int extent=rules.style.curbWidth()+rules.style.gradeWidth();
+        int limit = 2 * rules.maxEarthwork;
         while(!queue.isEmpty()) {
             Reach r=queue.remove();long key=Cell.key(r.x,r.z);if(best.get(key)!=r)continue;
             if(r.distance>0&&allowed.test(r.x,r.z)) {
-                int groundY=ground.applyAsInt(r.x,r.z),ground2=groundY*2,curb=r.feet2+rules.style.curbRise2();
+                int groundY=ground.applyAsInt(r.x,r.z),ground2=groundY*2;
                 boolean isCurb=r.distance<=rules.style.curbWidth();
-                int feet=isCurb?(groundY<seaLevel?Math.max(curb,(seaLevel+1)*2):curb):
-                    (int)Math.round((curb+(ground2-curb)*(r.distance-rules.style.curbWidth())/(double)rules.style.gradeWidth())/2)*2;
-                if((isCurb||groundY>seaLevel)&&(!isCurb||seaLevel-groundY<=rules.bridgeMaxDepth)&&Math.abs(feet-Math.max(ground2,(seaLevel+1)*2))<=rules.maxEarthwork*2)
-                    result.add(new Cell(r.x,r.z,feet,false,isCurb?2:3));
+                int feet;
+                RoadCut cut = RoadCut.PLAIN;
+                if (isCurb) {
+                    // 同时靠着两面路砖的内角和只在对角相邻的外角都铺平。
+                    int touching = 0;
+                    int tread = Integer.MAX_VALUE;
+                    for (int[] side : cardinal) {
+                        var neighbor = body.get(Cell.key(r.x + side[0], r.z + side[1]));
+                        if (neighbor == null) continue;
+                        touching++;
+                        tread = Math.min(tread, neighbor.feet2());
+                    }
+                    if (touching != 1) cut = RoadCut.FLUSH;
+                    feet = touching == 0 ? r.feet2 : tread;
+                    if (cut != RoadCut.FLUSH) feet += rules.style.curbRise2();
+                    if (groundY < seaLevel) feet = Math.max(feet, (seaLevel + 1) * 2);
+                } else {
+                    feet = grade(r.feet2 + rules.style.curbRise2(), ground2,
+                            r.distance - rules.style.curbWidth(), rules.style.gradeWidth());
+                }
+                // 山口若只跳过超限的石缘，周围缓坡仍然挖下去，就会留下一根原地形的尖柱。
+                // 陆地改用就近能施工的整格边坡，仍受上方用地许可和原挖填上限约束。
+                if (groundY > seaLevel && Math.abs(feet - ground2) > limit) {
+                    int bank = Math.clamp(feet, ground2 - limit, ground2 + limit);
+                    result.add(new Cell(r.x, r.z, bank, false, 3));
+                } else if (groundY > seaLevel || isCurb && seaLevel - groundY <= rules.bridgeMaxDepth
+                        && Math.abs(feet - (seaLevel + 1) * 2) <= limit) {
+                    result.add(new Cell(r.x, r.z, feet, false, isCurb ? 2 : 3, -1, null, cut));
+                }
             }
             if(r.distance==extent)continue;
             for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++) {
@@ -42,5 +68,9 @@ public final class RoadOfficialStyle {
         }
         if(result.size()>maxColumns)throw new IllegalStateException("官道完整施工范围超过配置预算");
         return List.copyOf(result);
+    }
+
+    static int grade(int curb2, int ground2, int distance, int width) {
+        return (int) Math.round((curb2 + (ground2 - curb2) * (double)distance / width) / 2) * 2;
     }
 }

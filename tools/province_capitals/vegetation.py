@@ -1,4 +1,7 @@
 """州城施工区与景观树的作者边界。坐标使用成品蓝图的本地 X,Z。"""
+from dataclasses import dataclass
+import math
+
 from PIL import Image, ImageDraw
 import numpy as np
 
@@ -9,22 +12,75 @@ def enclosed_columns(width, depth, points):
     return np.asarray(mask)
 
 
-def scenery_boxes(boxes, inside, trunk, crown, *, scale=1):
-    """两份盒式研究稿都按树干、树冠顺序记录树；以树根决定保留整棵。"""
-    keep_crown = False
+@dataclass
+class Tree:
+    # 和 Volume.blocks 一样按 y,z,x 记坐标。树冠、树干和枝头积雪一起落位。
+    roots: list
+    cells: dict
+
+
+def scenery_boxes(boxes, inside, trunk, crown, *, scale=1, trees=None):
+    """两份盒式研究稿都按树干、树冠顺序记录树。施工时先单独收集，防止后盖的房屋切树。"""
+    tree = None
     for box in boxes:
         if trunk(box):
             x, _, z, w, _, d = box[:6]
-            keep_crown = bool(inside[int((z+d/2)*scale), int((x+w/2)*scale)])
-            if keep_crown:
-                yield box
+            tree = [box] if inside[int((z+d/2)*scale), int((x+w/2)*scale)] else None
+            if tree is not None:
+                if trees is None:
+                    yield box
+                else:
+                    trees.append(tree)
         elif crown(box):
-            # 有些研究稿已按地块裁掉树干，剩余树冠不导入。
-            if keep_crown:
-                yield box
+            if tree is not None:
+                if trees is None:
+                    yield box
+                else:
+                    tree.append(box)
         else:
-            keep_crown = False
+            tree = None
             yield box
+
+
+def boxed_tree(world, boxes, scale, lift, wood):
+    """树根吸附到方格中心后，整冠随树根平移。宽一格的树尖也能覆盖中心采样点。"""
+    x, trunk_y, z, w, height, depth = boxes[0][:6]
+    anchor_x, anchor_z = (x+w/2)*scale, (z+depth/2)*scale
+    root_x, root_z = int(anchor_x), int(anchor_z)
+    root_y = round(trunk_y)+lift+1
+    leaf = world.code(f'minecraft:{wood}_leaves[persistent=true,distance=1,waterlogged=false]')
+    log = world.code(f'minecraft:{wood}_log[axis=y]')
+    cells = {}
+    for x, y, z, w, h, d, *_ in boxes[1:]:
+        cx = root_x+.5 + ((x+w/2)*scale-anchor_x)
+        cz = root_z+.5 + ((z+d/2)*scale-anchor_z)
+        rx, rz = w*scale/2, d*scale/2
+        bottom = root_y + max(2, round(y-trunk_y))
+        top = max(bottom+1, root_y+round(y+h-trunk_y))
+        for v in range(math.floor(cz-rz), math.ceil(cz+rz)):
+            for u in range(math.floor(cx-rx), math.ceil(cx+rx)):
+                if ((u+.5-cx)/rx)**2 + ((v+.5-cz)/rz)**2 <= 1:
+                    for level in range(bottom, top):
+                        cells[level,v,u] = leaf
+    if not cells:
+        return
+    # 松树的树干和最高一层针叶有时止于同一标高；顶格保留针叶。
+    tip = min(root_y+round(height), max(y for y,_,_ in cells))
+    for level in range(root_y, tip):
+        cells[level,root_z,root_x] = log
+    cells[tip,root_z,root_x] = leaf
+    # 小团枝叶取整后偶尔与主冠分离。这样的点位不留下悬空叶团。
+    root = root_y,root_z,root_x
+    pending = set(cells)
+    pending.remove(root)
+    connected = [root]
+    for y,z,x in connected:
+        for p in ((y+1,z,x),(y-1,z,x),(y,z+1,x),(y,z-1,x),(y,z,x+1),(y,z,x-1)):
+            if p in pending:
+                pending.remove(p)
+                connected.append(p)
+    if not pending:
+        world.trees.append(Tree([root], cells))
 
 
 def prune_tree_scenery(blocks, palette, ground, inside):
@@ -32,7 +88,7 @@ def prune_tree_scenery(blocks, palette, ground, inside):
     log_codes = [i for i, name in enumerate(palette) if name.startswith('minecraft:') and name.endswith('_log')]
     leaf_codes = [i for i, name in enumerate(palette) if name.endswith('_leaves') or name in ('leaves', 'leafSun')]
     if not leaf_codes:
-        return
+        return []
     stems = {tuple(p) for p in np.argwhere(np.isin(blocks, log_codes))}
     crowns = {tuple(p) for p in np.argwhere(np.isin(blocks, leaf_codes))}
     if 'log' in palette and 'leafSun' in palette:
@@ -43,6 +99,7 @@ def prune_tree_scenery(blocks, palette, ground, inside):
             if y-bottom >= 6 and np.all(blocks[bottom:y, z, x] == wood):
                 stems.update((h, z, x) for h in range(bottom, y))
     snow = palette.index('minecraft:snow·积雪') if 'minecraft:snow·积雪' in palette else -1
+    groups = []
     pending = stems | crowns
     while pending:
         group = [pending.pop()]
@@ -55,11 +112,40 @@ def prune_tree_scenery(blocks, palette, ground, inside):
                         if p in pending:
                             pending.remove(p)
                             group.append(p)
-        roots = [(z,x) for y,z,x in group if (y,z,x) in stems and y <= ground[z,x]+1]
-        locations = roots if roots else ((z,x) for _,z,x in group)
-        if all(inside[z,x] for z,x in locations):
+        roots = [(y,z,x) for y,z,x in group if (y,z,x) in stems and y == ground[z,x]+1]
+        if snow >= 0:
+            group += [(y+1,z,x) for y,z,x in group if y+1 < blocks.shape[0] and blocks[y+1,z,x] == snow]
+        if roots and all(inside[z,x] for _,z,x in roots) and any(p in crowns for p in group):
+            groups.append((roots,group))
             continue
         for y,z,x in group:
             blocks[y,z,x] = 0
-            if snow >= 0 and y+1 < blocks.shape[0] and blocks[y+1,z,x] == snow:
-                blocks[y+1,z,x] = 0
+    return groups
+
+
+def collect_trees(world, blocks, palette, ground, inside, lookup, lift=0):
+    world.trees = []
+    for roots, group in prune_tree_scenery(blocks, palette, ground, inside):
+        cells = {}
+        for y,z,x in group:
+            cells[int(y)+lift,int(z),int(x)] = lookup[blocks[y,z,x]]
+            blocks[y,z,x] = 0
+        world.trees.append(Tree([(int(y)+lift,int(z),int(x)) for y,z,x in roots], cells))
+
+
+def plant_trees(world, blocked):
+    """城墙、道路、院墙和摊架都落成后才种树。任一构件冲突就放弃该株，不按列削枝。"""
+    planted = 0
+    for tree in world.trees:
+        if any(not (0 <= y < world.h and 0 <= z < world.d and 0 <= x < world.w)
+               or blocked[y,z,x] or world.blocks[y,z,x] for y,z,x in tree.cells):
+            continue
+        # 浮岛的草面不在底层高度场中。其他点必须仍落在原地表，且不能在新铺的路上生根。
+        if any((y != world.ground[z,x]+1 and world.states[world.blocks[y-1,z,x]] != 'minecraft:grass_block')
+               or (hasattr(world, 'street') and world.street[z,x] >= 0)
+               for y,z,x in tree.roots):
+            continue
+        for pos, code in tree.cells.items():
+            world.blocks[pos] = code
+        planted += 1
+    world.city['coverage']['scenery_trees'] = planted

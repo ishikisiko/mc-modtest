@@ -5,10 +5,10 @@ from math import floor
 import numpy as np
 
 from .beiyuan import native_sites
-from . import masonry
+from . import access, masonry, streets
 from .street_details import install
-from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WATER, route_rows, wall_points
-from province_capitals.vegetation import enclosed_columns, prune_tree_scenery
+from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WATER, route, route_rows, wall_points
+from province_capitals.vegetation import collect_trees, enclosed_columns
 
 DIRECTIONS = ('south', 'east', 'north', 'west')
 STEPS = ((0, 1), (1, 0), (0, -1), (-1, 0))
@@ -66,7 +66,7 @@ def layout(w, cfg, region):
         w.blocks[w.ground,z,x] = lookup[grid['surface']]
         points = wall_points(cfg, data, region)
         inside = enclosed_columns(w.w, w.d, points)
-        prune_tree_scenery(scenery, palette, w.ground, inside)
+        collect_trees(w, scenery, palette, w.ground, inside, lookup)
         y, z, x = np.nonzero(scenery)
         w.blocks[y,z,x] = lookup[scenery[y,z,x]]
         masonry.cladding(w, cfg, points, blocks['wallBase'])
@@ -149,9 +149,12 @@ def add_house(w, index, row, reserved):
             if reserved[pz,px]:
                 continue
             w.walkways[px,pz] = y
-            if w.ground[pz,px] > y-1:
+            ground = int(w.ground[pz,px])
+            if ground > y-1:
                 w.ground[pz,px] = y-1
                 w.blocks[y:y+3,pz,px] = 0
+            elif ground < y-2 and (not stilts or i==2):
+                w.blocks[ground+1:y-1,pz,px] = w.code(FRAME if stilts else STONE)
             w.set(px,y-1,pz,'minecraft:spruce_planks' if stilts else STONE)
             if i == 1:
                 put(u,0,front+i,f'minecraft:stone_brick_stairs[facing={DIRECTIONS[(q+2)%4]},half=bottom,shape=straight,waterlogged=false]')
@@ -229,6 +232,24 @@ def stalls(w, shops, counters, reserved):
     return targets
 
 
+def door_flight(w, points, stilts):
+    access.join_step(w,points,timber=stilts)
+    for i,(x,y,z) in enumerate(points[:-1]):
+        state = 'minecraft:spruce_planks' if stilts else PAVE
+        for u,h,v in points[max(i-1,0):i+2]:
+            if h < y:
+                state = access.stair((x-u,z-v),timber=stilts)
+        # 双扇门外已有承托，首级只替换踏面，不拆掉门台下的桩柱。
+        if i == 0:
+            if points[1][1] < y:
+                w.set(x,y-1,z,state)
+        else:
+            access.surface(w,x,y-1,z,state,bridge=stilts,pier=i%access.DESIGN['pier_interval']==1)
+        w.walkways[x,z] = y
+    gx,gy,gz = points[-1]
+    w.walkways[gx,gz] = gy
+
+
 def door_paths(w, data, reserved):
     """坡屋用短阶接巷，吊脚楼的步桥在水中单独立桩。首尾点分别是门前平台和既有道路。"""
     for home,path in data['door_paths'].items():
@@ -237,25 +258,42 @@ def door_paths(w, data, reserved):
         a,h,b = path[0]
         if h!=y or (a-cx)*dx + (b-cz)*dz != (depth-1)//2+2 or (a-cx)*dz-(b-cz)*dx not in (-1,0):
             raise ValueError(('接巷未从门前平台出发', home))
-        plank = 'minecraft:spruce_planks'
-        stair = 'minecraft:spruce_stairs' if stilts else 'minecraft:stone_brick_stairs'
-        for i,(x,y,z) in enumerate(path[1:-1],1):
-            if reserved[z,x]:
-                raise ValueError(('接巷穿过已占地块',home,x,y,z))
-            state = plank if stilts else PAVE
-            for u,h,v in (path[i-1],path[i+1]):
-                if abs(x-u)+abs(z-v)!=1 or abs(h-y)>1:
-                    raise ValueError(('接巷断阶',home,x,y,z))
-                if h < y:
-                    facing = DIRECTIONS[STEPS.index((x-u,z-v))]
-                    state = f'{stair}[facing={facing},half=bottom,shape=straight,waterlogged=false]'
-            ground = int(w.ground[z,x])
-            if not stilts or i%4 == 1:
-                w.blocks[ground+1:y-1,z,x] = w.code(FRAME if stilts else STONE)
-            w.ground[z,x] = min(ground,y-1)
-            w.set(x,y-1,z,state)
-            w.blocks[y:max(ground+1,y+3),z,x] = 0
-            w.walkways[x,z] = y
+        # 两端算进通道，尤其是走下最后一级时，低侧的第三格不能被雨棚占据。
+        gy = path[-1][1]
+        plan = [(u,v) for u,_,v in path]
+        heights = access.grades(plan,w.ground,h-1,gy-1)
+        points = [[u,level+1,v] for (u,v),level in zip(plan,heights)]
+        if any(reserved[z,x] for x,_,z in points[1:-1]):
+            raise ValueError(('接巷穿过已占地块',home))
+        w.city['access_paths'].append(dict(building_id=f'ward_{int(home):03}',points=points,length=len(path)-1))
+        door_flight(w,points,stilts)
+        # 正对门的直梯沿另一扇门接第二列。转弯巷和侧接街口仍用原图中的窄路。
+        if any((x,z)!=(a+i*dx,b+i*dz) for i,(x,z) in enumerate(plan)):
+            continue
+        side = 1 if (a-cx)*dz-(b-cz)*dx == -1 else -1
+        other = [(x+side*dz,y,z-side*dx) for x,y,z in points]
+        if any(not (0<=x<w.w and 0<=z<w.d) or reserved[z,x] or (x,z) in w.walkways
+               or w.blocks[max(y,int(w.ground[z,x])+1):y+3,z,x].any() for x,y,z in other[1:-1]):
+            continue
+        x,y,z = other[-1]
+        if 0<=x<w.w and 0<=z<w.d and w.ground[z,x]==y-1 and not w.blocks[y:y+2,z,x].any():
+            door_flight(w,other,stilts)
+
+
+def landmark_streets(w, cfg, reserved, region):
+    """在现有整城路面与雕塑前台之间补街。市集陈设、原生房屋和高出地面的构件仍占原格。"""
+    rows = [route(*spec) for spec in cfg.get('landmark_streets',())]
+    if not rows:
+        return
+    z,x = np.indices(w.ground.shape)
+    free = ~reserved & (w.blocks[w.ground+1,z,x]==0) & (w.blocks[w.ground+2,z,x]==0)
+    free &= ~access.market_obstacles(w,w.ground,inputs(region)[1])
+    for x,z in w.walkways:
+        free[z,x] = False
+    profile = streets.road_surfaces.settings()['profiles'][region]
+    deck,_ = streets.pave_streets(w,rows,free,(),None,profile)
+    streets.finish_streets(w,deck,profile)
+    w.route_rows.extend(rows)
 
 
 def build(w, data, out, cfg, models):
@@ -280,10 +318,11 @@ def build(w, data, out, cfg, models):
     for index,row in enumerate(data['houses']):
         add_house(w,index,row,reserved)
     door_paths(w,data,reserved)
+    landmark_streets(w,cfg,reserved,region)
     city['coverage'].update(buildings=len(city['buildings']),houses=sum(b['role']=='house' for b in city['buildings']))
     targets = stalls(w,data['market'],data['counters'],reserved)
     with np.load(inputs(region)[1], allow_pickle=False) as source:
-        field = {key:source[key] for key in ('details','pixels','flags','materials','actors','actors_parts')}
+        field = {key:source[key] for key in ('details','pixels','flags','materials','actors')}
         if 'slants' in source:
             field['slants'] = source['slants']
     masonry.gate_bricks(field, data, cfg, models)

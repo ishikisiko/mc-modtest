@@ -313,7 +313,8 @@ final class DonghuangTransferScreen extends AbstractContainerScreen<DonghuangTra
             graphics.renderOutline(x, y, w, h, highlight ? InkPanelTheme.JADE : InkPanelTheme.DIVIDER);
             var font = PanelFonts.get();
             if (entry == null) {
-                graphics.drawCenteredString(font, getMessage(), x + w / 2, y + (h - 8) / 2, InkPanelTheme.MUTED);
+                CultivationInkTheme.centered(graphics, font, getMessage().getString(), x + 3,
+                        y + (h - 10) / 2, w - 6, false, InkPanelTheme.MUTED);
                 return;
             }
             var texture = ManualIcons.texture(entry.id(), entry.definition());

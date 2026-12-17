@@ -4,7 +4,7 @@ import json
 import numpy as np
 from .terrain import PAVE
 from .volume import Move
-from .landmarks import stamp as stamp_landmark
+from .landmarks import patterns, stamp as stamp_landmark
 
 def grade(w,b):
     x,z,X,Z=b
@@ -120,11 +120,17 @@ def populate(w,cfg,data,region):
         mx,feet,mz=data['landmark'];y=feet-1
     elif region=='beiyuan':
         mx,mz=data['landmark'];y=int(w.ground[mz,mx])
+    elif region=='donghuang':
+        landmark=source['landmark']
+        b=landmark['new'];mx,mz=(b[0]+b[2])//2,(b[1]+b[3])//2;y=round(landmark['y'])+lift
     else:
-        landmark=next(v for v in data['plan']['sites'] if (isinstance(v,dict) and v['id']=='landmark') or (isinstance(v,list) and v[0]=='镇岳玄璧'))
-        if region=='donghuang':
-            b=landmark['new'];mx,mz=(b[0]+b[2])//2,(b[1]+b[3])//2;y=round(landmark['y'])+lift
-        else:_,mx,y,mz=landmark;mx,mz,y=round(mx*sc),round(mz*sc),round(y)+lift
+        # 灵岳样图里的府邸经过缩小。完整府邸与千机阁之间的新址由雕塑蓝图给出。
+        mx,feet,mz=patterns()[1][region].origin
+        y=feet-1
+    left,back,right,front=patterns()[1][region].bounds
+    for a,b,A,B in placed:
+        if left<A and a<=right and back<B and b<=front:
+            raise ValueError(('地标地基侵入已有地块',region,[a,b,A,B]))
     bb=stamp_landmark(w,region,(mx,y+1,mz))
     c['blueprint']['landmark'].update(bounds=bb,origin=[mx,y+1,mz])
     spot=data.get('offering',[mx,y+1,bb[3]+2])

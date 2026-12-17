@@ -10,7 +10,7 @@ import importlib.util
 from .. import gen_qingfeng_sword_model as pngio
 from ..beastgen import anim, cuboid, paint
 from ..beastgen.build import REPO, RESOURCES, dumps, same_file
-from . import roles, combat, catalog, male_catalog
+from . import roles, catalog, male_catalog
 
 # One definition per look: `defs/<name>.py` declares ENTITY (the entity's texture directory), NAME
 # (the files' name prefix) and LOOK (NpcEntity's look id), so several looks of one entity type share
@@ -48,6 +48,9 @@ class Built:
     """Everything a definition produces, in memory."""
 
     def __init__(self, name, *, authored=None):
+        # 街坊只取人物定义和配色，不需要装入武器动作生成器。
+        from . import combat
+
         self.name = name
         self.d = definition(name) if authored is None else authored
         self.model = self.d.build_model()

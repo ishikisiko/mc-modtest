@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "particle": "yuanxian:block/lord_manors/manor_town_grey_flagstone"
+  }
+}

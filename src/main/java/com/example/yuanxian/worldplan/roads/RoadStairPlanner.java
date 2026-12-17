@@ -81,7 +81,7 @@ final class RoadStairPlanner {
         for (int i = -radius; i <= radius; i++) {
             var cell = carriage(road, x + i * dx, z + i * dz);
             if (cell == null || cell.feet2() != feet || cell.existing()
-                    || cell.stairFacing() != null || reserved.contains(cell.key())) return List.of();
+                    || cell.stairFacing() != null || cell.cut().split() || reserved.contains(cell.key())) return List.of();
             row.add(cell);
         }
         return row;
@@ -145,7 +145,8 @@ final class RoadStairPlanner {
 
     private static int edge(Cell cell, Direction side, boolean positiveHalf) {
         var facing = cell.stairFacing();
-        if (facing == null || facing == side) return cell.feet2();
+        if (facing == null) return cell.edge2(side);
+        if (facing == side) return cell.feet2();
         if (facing == side.getOpposite()) return cell.feet2() - 1;
         boolean upper = (facing.getAxisDirection() == Direction.AxisDirection.POSITIVE) == positiveHalf;
         return cell.feet2() - (upper ? 0 : 1);

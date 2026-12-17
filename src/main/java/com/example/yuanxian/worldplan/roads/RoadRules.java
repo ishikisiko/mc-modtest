@@ -15,6 +15,7 @@ public final class RoadRules {
     public final String surface, slab, foundation, fingerprint;
     public final Set<String> replaceable,vegetation;
     public final OfficialStyle style;
+    public final Diagonal diagonal;
     public final int stairFlightLimit;
     public final Map<String, StairSpec> stairs;
     public final RoadGuardrailRules guard;
@@ -27,6 +28,7 @@ public final class RoadRules {
     public final int buildRadiusChunks,gateApproachHalfWidth,bridgeMaxDepth,bridgePierSpacing,bridgeCostDepth;
     public record SlabSpec(String id,String name,String full,String texture) {}
     public record StairSpec(String id, String name, String full, String texture) {}
+    public record Diagonal(String id, int edgeWidthU) {}
     public record OfficialStyle(String id,String name,int curbWidth,int gradeWidth,int curbRise2,int carriageLift2,String edgeSurface,String edgeSlab,String curbSurface,String curbSlab,String gradeFoundation,Map<String,String> gradeSurfaces,float strength,float resistance,List<SlabSpec> slabs) {}
     public final Map<String,Port> ports;
     private static final String RESOURCE="/data/yuanxian/roads/prototype.json";
@@ -37,7 +39,7 @@ public final class RoadRules {
         } catch(IOException e){throw new UncheckedIOException(e);}
     }
     public RoadRules(JsonObject r) {
-        if(n(r,"schema")!=4)throw new IllegalArgumentException("驿道配置格式");
+        if(n(r,"schema")!=5)throw new IllegalArgumentException("驿道配置格式");
         var network=r.getAsJsonObject("network");maxRoutes=n(network,"max_routes");maxNetworkColumns=n(network,"max_columns");maxNetworkChunks=n(network,"max_chunks");
         var j=network.getAsJsonObject("junctions");
         junctions=new Junctions(n(j,"tee_radius"),n(j,"cross_radius"),n(j,"minimum_radius"),n(j,"corner_cut"),n(j,"merge_distance"),n(j,"center_search_radius"),n(j,"max_nodes"));
@@ -90,6 +92,15 @@ public final class RoadRules {
         if (stairFlightLimit < 1 || stairFlightLimit > 8 || !bySurface.keySet().equals(Set.of(surface, style.edgeSurface())))
             throw new IllegalArgumentException("官道楼梯配置越界");
         stairs = Collections.unmodifiableMap(bySurface);
+        var cut = st.getAsJsonObject("diagonal");
+        diagonal = new Diagonal(cut.get("id").getAsString(), n(cut, "edge_width_u"));
+        if (!diagonal.id().matches("[a-z0-9_]+") || diagonal.id().equals(guard.id)
+                || stairIds.contains(diagonal.id()) || slabs.stream().anyMatch(s -> s.id().equals(diagonal.id()))
+                || diagonal.edgeWidthU() < 1 || diagonal.edgeWidthU() >= Math.min(width, sectSpurs.width()) - 1
+                || !slabs.stream().map(SlabSpec::full).collect(java.util.stream.Collectors.toSet())
+                    .equals(Set.of(surface, style.edgeSurface(), style.curbSurface())))
+            throw new IllegalArgumentException("官道斜拼方块、分带或石材配置无效");
+        for (String material : grades.values()) RoadTile.ground(material);
         Set<String> natural=new HashSet<>();r.getAsJsonArray("replaceable_blocks").forEach(v->natural.add(v.getAsString()));replaceable=Set.copyOf(natural);
         Set<String> plants=new HashSet<>();r.getAsJsonArray("vegetation_blocks").forEach(v->plants.add(v.getAsString()));vegetation=Set.copyOf(plants);
         Map<String,Port> bindings=new LinkedHashMap<>();

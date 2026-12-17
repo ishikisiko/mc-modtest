@@ -2,9 +2,6 @@ package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.WorldPlan;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -21,16 +18,15 @@ public final class RoadChunkPlacement {
         for(var c:cells)if(c.chunk()!=chunk.getPos().toLong()||!layout.permits(world,rules,c)||RoadPaver.low(world,rules,c)<chunk.getMinBuildHeight()||RoadPaver.high(world,rules,c)>=chunk.getMaxBuildHeight())throw new IllegalStateException("官道生成列越过当前区块、保护范围或世界高度："+c.x()+","+c.z());
         var at=new BlockPos.MutableBlockPos();
         try(var placement=RoadGuardrailBlock.placing()){
-            for(var c:cells){BlockState foundation=block(c.band()==3?rules.style.gradeFoundation():rules.foundation),surface=RoadPaver.surface(world,rules,c);
+            for(var c:cells){
+                var column = RoadPaver.expected(world, rules, c);
                 int low=RoadPaver.low(world,rules,c),high=RoadPaver.high(world,rules,c);
                 for(int y=low;y<=high;y++){
-                    at.set(c.x(),y,c.z());BlockState value=y<c.floorY()?foundation:y==c.floorY()?surface:Blocks.AIR.defaultBlockState();
-                    BlockState before=chunk.setBlockState(at,value,false);if(before!=null&&before.hasBlockEntity())chunk.removeBlockEntity(at);
+                    at.set(c.x(),y,c.z());
+                    BlockState before=chunk.setBlockState(at,column.at(y),false);if(before!=null&&before.hasBlockEntity())chunk.removeBlockEntity(at);
                 }
             }
-            for(var c:cells)if(c.rail()>=0){at.set(c.x(),c.floorY()+1,c.z());chunk.setBlockState(at,RoadPaver.guardState(c),false);}
         }
         Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
     }
-    private static BlockState block(String id){var key=ResourceLocation.parse(id);if(!BuiltInRegistries.BLOCK.containsKey(key))throw new IllegalStateException("官道材料不存在："+id);return BuiltInRegistries.BLOCK.get(key).defaultBlockState();}
 }

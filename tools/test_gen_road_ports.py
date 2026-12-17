@@ -11,7 +11,25 @@ class RoadPortsTest(unittest.TestCase):
     def test_item_validator_recognizes_registered_road_blocks(self):
         from validate_mod_items import road_items
         self.assertEqual(road_items(),{'road_grey_flagstone_slab','road_grey_setts_slab','road_grey_ashlar_slab',
-                                       'road_grey_flagstone_stairs','road_grey_setts_stairs','road_stone_guardrail'})
+                                       'road_grey_flagstone_stairs','road_grey_setts_stairs','road_stone_guardrail',
+                                       'road_diagonal_paving'})
+
+    def test_diagonal_uses_baked_triangles_and_existing_stone_ingredients(self):
+        generated = assets()
+        stem = ROOT/'src/main/resources'
+        config = json.loads((ROOT/'config/roads/prototype.json').read_text())
+        spec = config['style']['diagonal']
+        ident = spec['id']
+        model = json.loads(generated[stem/f'assets/yuanxian/models/block/{ident}.json'])
+        self.assertNotIn('elements', model)
+        self.assertIn(model['textures']['particle'], [s['texture'] for s in config['style']['slabs']])
+        recipe = json.loads(generated[stem/f'data/yuanxian/recipe/{ident}.json'])
+        self.assertEqual([config['surface'],config['style']['edge_surface']], [s['item'] for s in recipe['ingredients']])
+        self.assertEqual({'id':'yuanxian:'+ident,'count':spec['recipe_count']}, recipe['result'])
+        loot = json.loads(generated[stem/f'data/yuanxian/loot_table/blocks/{ident}.json'])
+        self.assertEqual(recipe['result']['id'], loot['pools'][0]['entries'][0]['name'])
+        tag = json.loads(generated[stem/'data/minecraft/tags/block/mineable/pickaxe.json'])
+        self.assertEqual(1, tag['values'].count(recipe['result']['id']))
 
     def test_guardrail_models_cover_half_support_and_full_step_couplers(self):
         generated=assets();stem=ROOT/'src/main/resources';ident='road_stone_guardrail'

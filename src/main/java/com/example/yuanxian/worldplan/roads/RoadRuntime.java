@@ -6,12 +6,10 @@ import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.runtime.*;
 import com.google.gson.GsonBuilder;
 import net.minecraft.commands.*;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -95,9 +93,7 @@ public final class RoadRuntime {
     }
     private static void auditColumn(ServerLevel level,WorldPlan world,RoadRules rules,RoadPlan.Cell c,Inspection job){
         try{
-            RoadPaver.verify(level,c,rules.clearance);var floor=new BlockPos(c.x(),c.floorY(),c.z());BlockState expected=RoadPaver.surface(world,rules,c);if(!level.getBlockState(floor).equals(expected))throw new IllegalStateException("路面材料不符："+level.getBlockState(floor)+"，预期 "+expected);
-            String foundation=c.band()==3?rules.style.gradeFoundation():rules.foundation;var block=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(foundation));
-            for(int y=RoadPaver.low(world,rules,c);y<c.floorY();y++)if(!level.getBlockState(new BlockPos(c.x(),y,c.z())).equals(block.defaultBlockState()))throw new IllegalStateException("路基不符："+c.x()+","+y+","+c.z());
+            RoadPaver.verifyBuilt(level, world, rules, c);
         }catch(RuntimeException e){job.failures.add(Map.of("x",c.x(),"z",c.z(),"feet2",c.feet2(),"band",c.band(),"kind","road_column","reason",String.valueOf(e.getMessage())));}job.checkedColumns++;
     }
     private static void write(ServerLevel level,String name,Object data)throws Exception{var path=WorldPlanRuntime.directory(level).resolve(name);Files.createDirectories(path.getParent());Files.writeString(path,new GsonBuilder().setPrettyPrinting().create().toJson(data));}

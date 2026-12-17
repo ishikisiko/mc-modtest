@@ -9,20 +9,19 @@ import math
 import numpy as np
 
 from .donghuang_market import counters, open_counters
-from .street_details import install
-from . import gate_fittings
+from .street_details import UNIT, install
+from . import access, gate_fittings
 from .terrain import PAVE, market_field
 
 FIELD = market_field('lingyue')
 
 
 def pave(w, aprons, lanes):
-    """预览铺前的浅色石台和下市街面：地表顶格未被道路或建筑换过、上方也空着的列换成灰石板。
-
-    石台只铺脚底与铺面同高的列；街面沿预览路线中线按原宽度铺，不改地形高低。
-    """
+    """铺面和街道之间若只隔一道浅沟，把店前石台铺到同高的街边。保留水渠和已有台阶。"""
     stone = w.code(PAVE)
     paved = set()
+    frontage = {}
+    street = set()
 
     def lay(x, z, floor=None):
         top = int(w.ground[z, x])
@@ -39,7 +38,7 @@ def pave(w, aprons, lanes):
             for z in range(max(0, math.floor(cz-rz)), min(w.d, math.ceil(cz+rz))):
                 dx, dz = x+.5-cx, z+.5-cz
                 if abs(c*dx-s*dz) <= width/2 and abs(s*dx+c*dz) <= depth/2:
-                    lay(x, z, int(floor))
+                    frontage[x,z] = int(floor)-1
     for x0, z0, x1, z1, radius in lanes.tolist():
         dx, dz = x1-x0, z1-z0
         length = dx*dx+dz*dz
@@ -47,8 +46,38 @@ def pave(w, aprons, lanes):
             for z in range(max(0, math.floor(min(z0, z1)-radius)), min(w.d, math.ceil(max(z0, z1)+radius))):
                 t = min(1, max(0, ((x+.5-x0)*dx+(z+.5-z0)*dz)/length))
                 if math.hypot(x+.5-x0-t*dx, z+.5-z0-t*dz) <= radius:
-                    lay(x, z)
+                    street.add((x,z))
+    for x,z in street:
+        lay(x,z)
+    for (x,z),y in frontage.items():
+        lay(x,z,y+1)
+        for dx,dz in access.DIRECTIONS.values():
+            if (x+dx,z+dz) in frontage:
+                continue
+            for i in range(1,access.DESIGN['lane_width']+1):
+                end = x+i*dx,z+i*dz
+                if end not in street:
+                    continue
+                if end in paved and w.ground[end[1],end[0]]==y:
+                    join_apron(w,x,z,y,dx,dz,i,stone,paved)
+                break
     return len(paved)
+
+
+def join_apron(w,x,z,y,dx,dz,length,stone,paved):
+    gap = []
+    for i in range(length):
+        u,v = x+i*dx,z+i*dz
+        h = int(w.ground[v,u])
+        if h==y and (u,v) in paved:
+            continue
+        if h not in (y-1,y) or w.blocks[h:y+3,v,u].any():
+            return
+        gap.append((u,v))
+    for u,v in gap:
+        w.ground[v,u] = y
+        w.blocks[y,v,u] = stone
+        paved.add((u,v))
 
 
 def dress(w, cfg, out):
@@ -69,6 +98,14 @@ def dress(w, cfg, out):
     city['street_signs'] = [dict(name=title, position=[round(v) for v in position])
                             for title, position in zip(field['signs'].tolist(), field['sign_positions'].tolist())]
     paved = pave(w, field['aprons'], field['lanes'])
+    # 斜放的铺台在一格高差处可能换边。只校准落在空石板上的站客，保留楼廊、矮凳和木台的细分高度。
+    for actor in field['actors']:
+        x,y,z = map(int, actor[:3])
+        u,v = x//UNIT,z//UNIT
+        h = int(w.ground[v,u])
+        if (y%UNIT==0 and abs(y//UNIT-h-1)==1 and w.states[w.blocks[h,v,u]]==PAVE
+                and not w.blocks[h+1:h+3,v,u].any()):
+            actor[1] = (h+1)*UNIT
     gate_fittings.hang(w, field)
     install(w, field, targets, out)
     city['coverage']['streetscape'].update(paved=paved)

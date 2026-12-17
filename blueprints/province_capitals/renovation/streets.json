@@ -1,0 +1,9 @@
+{
+  "costs": {"step": 10, "turn": 28, "narrow": 9, "grade": 6, "earthwork": 3, "stair": 16},
+  "lane_width": 3,
+  "landing_depth": 2,
+  "bridge_gap": 5,
+  "pier_interval": 6,
+  "stone_stairs": "yuanxian:road_grey_flagstone_stairs",
+  "timber_stairs": "minecraft:spruce_stairs"
+}

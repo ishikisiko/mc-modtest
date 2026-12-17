@@ -1,11 +1,13 @@
 {
   "donghai": {
     "size":[528,144,464],"scale":1,"lift":-1,"anchor_y":12,"streetscape":"潮港街坊",
+    "landmark_streets":[["巨盘临埠阶",9,[[315,16,207],[315,16,208],[315,14,210],[315,14,213]]]],
     "masonry":{"body":"yuanxian:manor_town_harbour_bricks","foot":"minecraft:tuff_bricks","cap":"minecraft:polished_andesite","corbel":"polished_andesite"},
     "gates":[["donghai",151,429,"south",34]]
   },
   "ximo": {
     "size":[528,160,496],"scale":1,"lift":-1,"anchor_y":32,"streetscape":"泉驿街坊",
+    "landmark_streets":[["承露前街",5,[[179,28,290],[179,28,291],[149,28,291]]]],
     "masonry":{"body":"yuanxian:manor_town_sandstone_bricks","foot":"yuanxian:manor_ximo_stone_dark","cap":"minecraft:cut_sandstone","corbel":"smooth_sandstone"},
     "gates":[["ximo",256,42,"north",36]]
   },
@@ -16,6 +18,8 @@
   },
   "moyu": {
     "size":[544,176,512],"scale":1,"lift":-1,"anchor_y":42,"streetscape":"裂谷炉街",
+    "landmark_streets":[["玄鼎炉坊道",5,[[204,42,187],[204,42,196],[204,41,197],[204,41,200],
+                                           [181,41,200],[181,41,205],[179,41,205],[179,41,209]]]],
     "masonry":{"body":"yuanxian:manor_town_rift_bricks","foot":"minecraft:polished_blackstone_bricks","cap":"minecraft:polished_blackstone","corbel":"polished_blackstone"},
     "gates":[["moyu-south",137,461,"south",42],["moyu-north",350,49,"north",66]]
   },
@@ -28,6 +32,14 @@
   },
   "donghuang": {
     "size":[272,144,448],"scale":1,"lift":8,
+    "rock_relief":7,
+    "river":{"depth":2,"runout":7},
+    "landmark_terraces":[[56,213,94,239,21,"paved"]],
+    "landmark_streets":[
+      ["古剑坪支路",5,[[100,16,240],[98,16,240],[95,19,240],[85,19,240],[83,21,240],[74,21,240]]],
+      ["剑坪南巷",3,[[74,21,240],[66,21,240],[65,20,240],[54,20,240],[54,20,211]]],
+      ["竹庭门阶",3,[[47,24,210],[49,24,210],[53,20,210],[54,20,211]]]
+    ],
     "manor_frontage":{"road":"府门前阶","crossing":"东岸粮道","parcel":"donghuang_player_land","parcel_path_width":3,"shoulder_width":3},
     "gates":[["donghuang-south",124,441,"south",4],["donghuang-north",149,11,"north",14]],
     "market_centres":{"stable":[103,305,1]},
@@ -35,6 +47,17 @@
   },
   "lingyue": {
     "size":[592,168,624],"scale":1.5,"lift":8,
+    "landmark_terraces":[
+      [312,69,324,72,81,"garden"],[312,72,324,75,79,"garden"],[312,75,324,78,77,"garden"],
+      [312,78,324,102,75,"garden"],[312,102,315,141,73,"garden"],[315,102,318,141,75,"garden"],
+      [318,102,324,111,77,"garden"],[318,111,372,141,77,"paved"],
+      [312,141,370,144,75,"garden"],[312,144,370,147,73,"garden"],[312,147,324,150,73,"garden"]
+    ],
+    "landmark_streets":[
+      ["玄璧前街",5,[[312,73,118],[314,73,118],[318,77,118],[322,77,118],[322,77,136],
+                    [369,77,136],[369,77,124],[372,77,124],[376,73,124],[379,73,124]]],
+      ["玄璧正阶",7,[[346,77,136],[346,77,140],[346,75,142],[346,75,144],[346,74,145],[346,74,158]]]
+    ],
     "gates":[["lingyue",157,374,"south",25]],
     "wall":[[157,374],[145,376],[141,376],[133,383],[114,389],[84,382],[58,357],[37,326],[33,296],[42,255],[47,217],[47,178],[60,143],[42,119],[56,81],[82,43],[117,32],[173,32],[221,38],[275,41],[318,44],[342,76],[348,120],[337,161],[358,190],[364,237],[352,267],[318,302],[294,331],[269,352],[221,378],[185,382],[173,376],[169,376],[157,374]],
     "towers":[[114,389],[42,255],[47,178],[56,81],[173,32],[318,44],[348,120],[364,237],[294,331],[221,378]],

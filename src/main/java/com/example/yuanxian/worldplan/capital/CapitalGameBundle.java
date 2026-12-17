@@ -42,6 +42,7 @@ public final class CapitalGameBundle {
     private final Map<Long, WorldPlanRules.Tile> tileIndex;
     private final short[] topSolid;
     public final DecorationColumns decorationColumns;
+    private final DecorationColumns lampClearColumns;
     private final JsonObject life;
 
     public CapitalGameBundle(JsonObject frozen) {
@@ -77,6 +78,8 @@ public final class CapitalGameBundle {
         subsurfaceBlock = blockId(terrain, "subsurface_block"); subsurfaceDepth = integer(terrain, "subsurface_depth", 0, 16);
         perimeterCliff = readPerimeterCliff(terrain.getAsJsonObject("perimeter_cliff"));
         decorationColumns = new DecorationColumns(width, depth, text(terrain, "decoration_columns"));
+        lampClearColumns = terrain.has("lamp_clear_columns")
+                ? new DecorationColumns(width, depth, text(terrain, "lamp_clear_columns")) : null;
         byte[] packed = readResource(terrainResource, 16 * 1024 * 1024);
         requireHash(packed, terrainHash, terrainResource);
         int length = Math.multiplyExact(width, depth) * 2;
@@ -153,6 +156,10 @@ public final class CapitalGameBundle {
         }
         if(households.size()>8||households.stream().map(Household::home).distinct().count()!=households.size())throw new IllegalArgumentException("院宅住户位置重复或过多");
         npcHouseholds=List.copyOf(households);
+    }
+
+    public boolean allowsStreetLamp(int x, int z) {
+        return lampClearColumns == null || !lampClearColumns.contains(x, z);
     }
 
     private QianjiOffice readQianji(JsonObject root) {
@@ -234,6 +241,10 @@ public final class CapitalGameBundle {
         }
         projection.add("placement",pick(root.getAsJsonObject("placement"),"vertical_mode anchor_y rotation_quarters blend_margin"));
         projection.add("terrain",pick(root.getAsJsonObject("terrain"),"resource sha256 encoding width depth top_block fill_block subsurface_block subsurface_depth decoration_columns"));
+        var terrain = root.getAsJsonObject("terrain");
+        if (terrain.has("lamp_clear_columns")) {
+            projection.getAsJsonObject("terrain").add("lamp_clear_columns", terrain.get("lamp_clear_columns"));
+        }
         projection.add("tiles",pickArray(root.getAsJsonArray("tiles"),"x z template sha256"));
         projection.add("entries",pickArray(root.getAsJsonArray("entries"),"id position facing"));
         if (root.has("waystones")) projection.add("waystones",pickArray(root.getAsJsonArray("waystones"),"id name position facing block"));
