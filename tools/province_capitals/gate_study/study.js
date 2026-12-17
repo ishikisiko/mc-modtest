@@ -62,13 +62,18 @@ async function study(){
   gates=meta.gates;
   nav.querySelector('[data-version="current"]').textContent='游戏 '+meta.jar.replace(/^yuanxian-|\.jar$/g,'');
   for(const [key,row] of Object.entries(gates))select.add(new Option(row.region+' · '+row.name,key));
-  if(Object.hasOwn(gates,location.hash.slice(1)))select.value=location.hash.slice(1);
+  function openLinkedGate(){
+    const id=location.hash.slice(1);
+    select.value=Object.hasOwn(gates,id)?id:select.options[0].value;
+    return display(true);
+  }
+  window.addEventListener('hashchange',()=>openLinkedGate().catch(failed));
   select.onchange=()=>display(true).catch(failed);
   for(const b of nav.children)b.onclick=()=>{
     version=b.dataset.version;
     display(false).catch(failed);
   };
   for(const id of ['front','inside','wide','masonry','road'])document.getElementById(id).onclick=()=>aim(id);
-  await display(true);
+  await openLinkedGate();
 }
 study().catch(failed);
