@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TownGeometryParityTest {
@@ -18,6 +19,16 @@ class TownGeometryParityTest {
         return new Gson().fromJson(new InputStreamReader(
                 TownGeometryParityTest.class.getResourceAsStream("/town_geometry_parity.json"),
                 StandardCharsets.UTF_8), JsonObject.class);
+    }
+
+    @Test
+    void parcelSizesMatchTheShippedTemplateFootprints() {
+        JsonObject sizes = fixture().getAsJsonObject("template_footprints");
+        sizes.entrySet().forEach(entry -> {
+            JsonArray size = entry.getValue().getAsJsonArray();
+            assertArrayEquals(new int[]{size.get(0).getAsInt(), size.get(1).getAsInt()},
+                    TownGenerator.templateFootprint(entry.getKey()), entry.getKey());
+        });
     }
 
     @Test

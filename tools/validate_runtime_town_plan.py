@@ -38,6 +38,8 @@ from buildgen.town import (  # noqa: E402
     DISTRICT_IMPORTANCE,
     MAX_FOOTPRINT_AXIS,
     MIN_FOOTPRINT_AXIS,
+    TEMPLATE_FOOTPRINT,
+    TEMPLATE_VARIANTS,
     TownSite,
     generate_town_plan,
     parity_constants,
@@ -316,6 +318,17 @@ def validate_parity_constants() -> list:
     geometry_fixture = json.loads((
         REPO_ROOT / "src/test/resources/town_geometry_parity.json"
     ).read_text(encoding="utf-8"))
+    for variants in TEMPLATE_VARIANTS.values():
+        for name in variants:
+            try:
+                actual = template_size(name)
+            except FileNotFoundError:
+                errors.append(f"template_missing:{name}")
+                continue
+            recorded = geometry_fixture["template_footprints"].get(name)
+            if TEMPLATE_FOOTPRINT[name] != actual or recorded != list(actual):
+                errors.append(f"template_footprint_mismatch:{name}:nbt={actual}:"
+                              f"python={TEMPLATE_FOOTPRINT[name]}:fixture={recorded}")
     for row in geometry_fixture["snapshots"]:
         seed = int(row["seed"])
         snap = parity_constants(seed)

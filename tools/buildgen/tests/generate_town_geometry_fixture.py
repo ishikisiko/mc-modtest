@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from buildgen.town import (TownSite, _boundary, _family_interior, _layout,
+from buildgen.town import (TEMPLATE_FOOTPRINT, TEMPLATE_VARIANTS, TownSite, _boundary, _family_interior, _layout,
                            _perimeter_interior, _civic_core_aabb,
                            select_perimeter_shape)
 
@@ -41,6 +41,10 @@ def snapshot(seed: int) -> dict:
 def main() -> None:
     site = TownSite()
     payload = {
+        "template_footprints": {
+            name: TEMPLATE_FOOTPRINT[name]
+            for variants in TEMPLATE_VARIANTS.values() for name in variants
+        },
         "snapshots": [snapshot(seed) for seed in SEEDS + SHORT_OVALS],
         "curves": [
             {"seed": seed, "family": family,

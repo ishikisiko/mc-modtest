@@ -24,6 +24,8 @@ Every family supplies a straight south run for the gate.
 
 城墙取用地最外一列。规划器在内城前后预留墙厚，在两侧坊门外另留通道，避免把坊墙叠在外墙上。街区范围保持不变，民居和商铺在选取地基时避开城墙位置。
 
+南门附近较浅的地块只选放得下的房屋。临街模板镜像时，施工原点按模板的实际宽深移到地基另一端，避免房屋翻到墙外或街上。南横街的摊位和炉台分列主街两侧。模板改尺寸后，`validate_runtime_town_plan.py` 逐项核对 NBT、Python 和几何测试数据，`TownGeometryParityTest` 再核对 Java 取用的尺寸。
+
 The internal grid remains orthogonal but is seed-derived: the spine center is
 jittered by ±4 cells, three cross-lanes by bounded offsets, and each paired
 outer district receives an independent width offset of ±3 cells. Validators

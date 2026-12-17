@@ -113,19 +113,19 @@ TEMPLATE_FOOTPRINT: Dict[str, Tuple[int, int]] = {
     "cultivation_inn_001": (21, 19),
     "cultivation_inn_002": (27, 20),
     "cultivation_inn_003": (27, 24),
-    "town_shrine": (23, 22),
-    "town_shrine_001": (23, 22),
+    "town_shrine": (23, 20),
+    "town_shrine_001": (23, 20),
     "pagoda": (27, 29),
     "pagoda_001": (19, 21),
     "pagoda_002": (27, 29),
     "pagoda_003": (23, 25),
     "pavilion": (23, 21),
     "pavilion_001": (23, 21),
-    "pavilion_002": (23, 21),
+    "pavilion_002": (21, 21),
     "pavilion_003": (23, 21),
     "bell_drum_tower": (17, 19),
-    "bell_drum_tower_001": (17, 21),
-    "bell_drum_tower_002": (17, 19),
+    "bell_drum_tower_001": (17, 19),
+    "bell_drum_tower_002": (17, 21),
     "bell_drum_tower_003": (17, 19),
 }
 
@@ -726,13 +726,12 @@ def _layout(
 
     # Ritual axis, expressed entirely inside the civic_core band. The shrine is
     # the sole dominant landmark; plaza + paifang + lanterns live in the core.
-    # shrine_d sizes the parcel depth to fit the shipped town_shrine template
-    # (plus 1 cell of margin); keep it in sync with the regenerated .nbt depth.
+    # 祠庙地块前后各留一格。
     shrine_w, shrine_d = 23, 21
     shrine_x0 = cx - shrine_w // 2 - 1
     shrine_x1 = shrine_x0 + shrine_w + 1        # 25 wide parcel, 23 template centered
     shrine_z1 = d - 2
-    shrine_z0 = shrine_z1 - shrine_d             # 22 deep parcel, fits 22-deep shrine
+    shrine_z0 = shrine_z1 - shrine_d
     shrine_parcel = (shrine_x0, shrine_z0, shrine_x1, shrine_z1)
     plaza = (cx - 16, shrine_z0 - 9, cx + 16, shrine_z0 - 1)
     paifang = set(_rect(cx - 6, plaza[1] - 1, cx + 6, plaza[1] - 1))
@@ -1120,12 +1119,15 @@ def _subdivide_frontage(
         fitting: List[Tuple[str, int, Rect]] = []
         reserve = max(0, 2 - run) * min_width  # preserve room for a 3-house row
         for variant in variants:
-            width = TEMPLATE_FOOTPRINT.get(variant, (15, 15))[0]
+            width, depth = _template_size(variant)
             if width > remaining or width > remaining - reserve:
                 continue
             end = i + width - 1
             candidate = ((i, band_lo, end, band_hi) if side in ("N", "S")
                          else (band_lo, i, band_hi, end))
+            x0, z0, x1, z1 = candidate
+            if width > x1 - x0 + 1 or depth > z1 - z0 + 1:
+                continue
             if _parcel_fits(district, candidate):
                 fitting.append((variant, width, candidate))
         if not fitting:
@@ -1324,14 +1326,8 @@ def _subdivide_district(
 
     base_archetype = district.archetype_roster[0] if district.archetype_roster else "cultivation_house"
     variants = TEMPLATE_VARIANTS.get(base_archetype, (base_archetype,))
-    max_td = 0
-    min_tw = 999999
-    min_td = 999999
-    for v in variants:
-        w, t = _template_size(v)
-        max_td = max(max_td, t)
-        min_tw = min(min_tw, w)
-        min_td = min(min_td, t)
+    depths = [_template_size(v)[1] for v in variants]
+    max_td = max(depths)
 
     yard = 8
     # Decide densification against the FULL district depth (perp_extent), not a
@@ -1340,7 +1336,7 @@ def _subdivide_district(
     # band to exact template depth so a back row can be carved.
     has_secondary = perp_extent >= 2 * max_td + INTERIOR_LANE_WIDTH
     depth = max_td if has_secondary else min(max_td + yard, perp_extent)
-    if depth < max_td:
+    if depth < min(depths):
         return parcels, alleys, negatives, idx
 
     # compute band positions

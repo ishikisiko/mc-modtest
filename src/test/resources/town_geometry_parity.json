@@ -1,4 +1,94 @@
 {
+  "template_footprints": {
+    "cultivation_house_001": [
+      15,
+      15
+    ],
+    "cultivation_house_002": [
+      23,
+      15
+    ],
+    "cultivation_house_003": [
+      29,
+      19
+    ],
+    "cultivation_shop_001": [
+      15,
+      18
+    ],
+    "cultivation_shop_002": [
+      22,
+      17
+    ],
+    "cultivation_shop_003": [
+      22,
+      23
+    ],
+    "cultivation_market_001": [
+      17,
+      17
+    ],
+    "cultivation_market_002": [
+      23,
+      19
+    ],
+    "cultivation_market_003": [
+      31,
+      18
+    ],
+    "cultivation_inn_001": [
+      21,
+      19
+    ],
+    "cultivation_inn_002": [
+      27,
+      20
+    ],
+    "cultivation_inn_003": [
+      27,
+      24
+    ],
+    "town_shrine_001": [
+      23,
+      20
+    ],
+    "pagoda_001": [
+      19,
+      21
+    ],
+    "pagoda_002": [
+      27,
+      29
+    ],
+    "pagoda_003": [
+      23,
+      25
+    ],
+    "pavilion_001": [
+      23,
+      21
+    ],
+    "pavilion_002": [
+      21,
+      21
+    ],
+    "pavilion_003": [
+      23,
+      21
+    ],
+    "bell_drum_tower_001": [
+      17,
+      19
+    ],
+    "bell_drum_tower_002": [
+      17,
+      21
+    ],
+    "bell_drum_tower_003": [
+      17,
+      19
+    ]
+  },
   "snapshots": [
     {
       "seed": 20260618,

@@ -248,8 +248,7 @@ public final class TownGenerator {
         wall.removeAll(southGate);
 
         // Ritual axis geometry, expressed entirely inside the civic core band.
-        // shrineDepth sizes the parcel depth so the 22-deep town_shrine template
-        // fits with one cell of margin; mirrors town.py shrine_d == 21.
+        // 祠庙地块深 22 格，20 格的主殿居中，前后各留一格。
         int shrineWidth = 23;
         int shrineDepth = 21;
         int shrineX0 = centerX - shrineWidth / 2 - 1;
@@ -527,13 +526,10 @@ public final class TownGenerator {
         if (perp < 12) return;
         String[] variants = variantsOf(d.rosterHead);
         int maxTd = 0;
-        int minTw = Integer.MAX_VALUE;
         int minTd = Integer.MAX_VALUE;
         for (String v : variants) {
-            int w = templateWidth(v);
             int dep = templateDepth(v);
             maxTd = Math.max(maxTd, dep);
-            minTw = Math.min(minTw, w);
             minTd = Math.min(minTd, dep);
         }
         int yard = 8;
@@ -543,7 +539,7 @@ public final class TownGenerator {
         // primary band to exact template depth so a back row can be carved.
         boolean hasSecondary = perp >= 2 * maxTd + INTERIOR_LANE_WIDTH;
         int depth = hasSecondary ? maxTd : Math.min(maxTd + yard, perp);
-        if (depth < maxTd) return;
+        if (depth < minTd) return;
 
         int bandLo;
         int bandHi;
@@ -689,6 +685,7 @@ public final class TownGenerator {
                 int width = templateWidth(variant);
                 if (width > remaining || width > remaining - reserve) continue;
                 Rect candidate = parcelBounds(side, i, i + width - 1, bandLo, bandHi);
+                if (width > candidate.width() || templateDepth(variant) > candidate.depth()) continue;
                 if (d.cells.containsAll(candidate.cells())) fitting.add(variant);
             }
             if (fitting.isEmpty()) {
@@ -822,17 +819,21 @@ public final class TownGenerator {
         return templateFootprint(id)[1];
     }
 
-    private static int[] templateFootprint(String id) {
+    static int[] templateFootprint(String id) {
         return switch (id) {
-            case "cultivation_house", "cultivation_house_001", "cultivation_house_002" -> new int[]{15, 15};
-            case "cultivation_house_003" -> new int[]{17, 16};
-            case "cultivation_shop", "cultivation_shop_002" -> new int[]{17, 17};
-            case "cultivation_shop_001" -> new int[]{17, 19};
-            case "cultivation_shop_003" -> new int[]{15, 17};
+            case "cultivation_house", "cultivation_house_001" -> new int[]{15, 15};
+            case "cultivation_house_002" -> new int[]{23, 15};
+            case "cultivation_house_003" -> new int[]{29, 19};
+            case "cultivation_shop" -> new int[]{15, 17};
+            case "cultivation_shop_001" -> new int[]{15, 18};
+            case "cultivation_shop_002" -> new int[]{22, 17};
+            case "cultivation_shop_003" -> new int[]{22, 23};
             case "cultivation_market", "cultivation_market_001" -> new int[]{17, 17};
-            case "cultivation_market_002", "cultivation_market_003" -> new int[]{17, 19};
-            case "cultivation_inn", "cultivation_inn_001", "cultivation_inn_002" -> new int[]{22, 19};
-            case "cultivation_inn_003" -> new int[]{22, 17};
+            case "cultivation_market_002" -> new int[]{23, 19};
+            case "cultivation_market_003" -> new int[]{31, 18};
+            case "cultivation_inn", "cultivation_inn_001" -> new int[]{21, 19};
+            case "cultivation_inn_002" -> new int[]{27, 20};
+            case "cultivation_inn_003" -> new int[]{27, 24};
             case "town_shrine", "town_shrine_001" -> new int[]{23, 20};
             case "pagoda" -> new int[]{27, 29};
             case "pagoda_001" -> new int[]{19, 21};
@@ -895,6 +896,9 @@ public final class TownGenerator {
             if (!inDistrict) errors.add("parcel_outside_district:" + parcel.id);
             if (!shapeInterior.containsAll(cells)) {
                 errors.add("parcel_outside_perimeter:" + parcel.id);
+            }
+            if (!disjoint(cells, plan.wall)) {
+                errors.add("parcel_wall_overlap:" + parcel.id);
             }
             if (!parcelCells.addAll(cells)) {
                 errors.add("parcel_overlap:" + parcel.id);
@@ -1182,6 +1186,12 @@ public final class TownGenerator {
             int tw = size.getX();
             int td = size.getZ();
             Rect b = parcel.bounds;
+            // 数据包替换的模板也必须放得下，不能先清掉相邻的道路或墙身。
+            if (tw > b.width() || td > b.depth()) {
+                stats.skippedParcels++;
+                stats.skippedParcelIds.add(parcel.id);
+                continue;
+            }
             // Party-wall frontage placement: align to the frontage edge so a run
             // of parcels reads as one continuous shopfront wall. For frontage
             // parcels we lay the template at the edge (no centered plinth ring).
@@ -1199,38 +1209,33 @@ public final class TownGenerator {
                 px = b.x0 + Math.max(0, (b.width() - tw) / 2);
                 pz = b.z0 + Math.max(0, (b.depth() - td) / 2);
             }
-            BlockPos origin = new BlockPos(plan.base.getX() + px, fit.baseY - 1 - TEMPLATE_GROUND_LAYER, plan.base.getZ() + pz);
             BlockPos supportOrigin = new BlockPos(plan.base.getX() + px, fit.baseY - 1, plan.base.getZ() + pz);
             clearVolume(level, supportOrigin.above(), tw, size.getY() + 2, td, stats);
             // Continuous footprint support under the template only; frontage
             // parcels get no surrounding plinth ring so buildings meet the street.
             placeFootprintSupport(level, supportOrigin, tw, td, stats);
-            boolean placed;
+            StructurePlaceSettings settings = new StructurePlaceSettings();
             if (!parcel.frontageEdge.isEmpty()) {
                 long parcelSeed = seed ^ (parcel.id.hashCode() * 341873128712L);
                 RandomSource localRand = RandomSource.create(parcelSeed);
-                StructurePlaceSettings settings = new StructurePlaceSettings();
                 switch (parcel.frontageEdge) {
                     case "N", "S" -> settings.setMirror(localRand.nextBoolean()
                             ? Mirror.LEFT_RIGHT : Mirror.NONE);
                     case "E", "W" -> settings.setMirror(localRand.nextBoolean()
                             ? Mirror.FRONT_BACK : Mirror.NONE);
                 }
-                placed = template.placeInWorld(
-                        level, origin, origin, settings, random, BLOCK_FLAGS);
-            } else {
-                placed = template.placeInWorld(
-                        level, origin, origin, new StructurePlaceSettings(), random, BLOCK_FLAGS);
             }
+            // 镜像会把局部 X 或 Z 翻到负向。按实际模板尺寸把原点移到地基的另一端。
+            BlockPos origin = template.getZeroPositionWithTransform(
+                    supportOrigin.below(TEMPLATE_GROUND_LAYER), settings.getMirror(), settings.getRotation());
+            boolean placed = template.placeInWorld(level, origin, origin, settings, random, BLOCK_FLAGS);
             if (placed) {
                 stats.placedParcels++;
                 stats.fallbackSubstitutions += loadedTemplate.get().substitutions();
-                int localX0 = px;
-                int localZ0 = pz;
                 stats.parcelBaseY.put(parcel.id, fit.baseY);
                 stats.parcelTemplateFootprints.put(
                         parcel.id,
-                        rect(localX0, localZ0, localX0 + tw - 1, localZ0 + td - 1));
+                        rect(px, pz, px + tw - 1, pz + td - 1));
             } else {
                 stats.skippedParcels++;
                 stats.skippedParcelIds.add(parcel.id);
@@ -1344,17 +1349,10 @@ public final class TownGenerator {
      * stalls and 炼丹炉 alchemy furnaces, using profile-gated decor blocks.
      */
     private static void furnishStreetRooms(ServerLevel level, TownPlan plan, BuildStats stats) {
-        Set<Cell> streets = plan.streetCells();
-        for (int x = 8; x <= WIDTH - 9; x += 9) {
-            Cell spot = new Cell(x, plan.laneSouthZ1 + 1);
-            if (!streets.contains(spot)) continue;
-            BlockPos ground = surfacePos(level, plan.base, spot.x, spot.z);
-            if ((x / 9) % 2 == 0) {
-                placeArtifactStall(level, ground, stats);
-            } else {
-                placeAlchemyFurnace(level, ground, stats);
-            }
-        }
+        // 摊位和炉台放在南横街与主街交点的两侧，横街还留两排通行。
+        int z = plan.laneSouthZ1;
+        placeArtifactStall(level, surfacePos(level, plan.base, plan.spineX0 - 2, z), stats);
+        placeAlchemyFurnace(level, surfacePos(level, plan.base, plan.spineX1 + 1, z), stats);
     }
 
     /**
