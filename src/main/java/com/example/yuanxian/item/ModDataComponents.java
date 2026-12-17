@@ -2,6 +2,7 @@ package com.example.yuanxian.item;
 
 import com.mojang.serialization.Codec;
 import com.example.yuanxian.alchemy.PillQuality;
+import com.example.yuanxian.kitchen.FoodTier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -10,7 +11,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Persistent synchronized metadata for manuals and quality-bearing medicines. */
+/** Persistent synchronized metadata for items. */
 public final class ModDataComponents {
     public static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, "yuanxian");
@@ -54,6 +55,10 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("comprehension", builder -> builder
                     .persistent(Codec.intRange(0, Integer.MAX_VALUE))
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FOOD_TIER =
+            DATA_COMPONENTS.registerComponentType("food_tier", builder -> builder
+                    .persistent(FoodTier.CODEC).networkSynchronized(FoodTier.STREAM_CODEC));
 
     /** Same-recipe pill quality; absence means the legacy lower-quality baseline. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PILL_QUALITY =

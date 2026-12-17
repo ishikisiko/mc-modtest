@@ -7,16 +7,15 @@ import numpy as np
 from .beiyuan import native_sites
 from . import masonry
 from .street_details import install
-from .terrain import FRAME, LAMP, PAVE, ROOT, SOURCE, STONE, WATER, route_rows, wall_points
+from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WATER, route_rows, wall_points
 from province_capitals.vegetation import enclosed_columns, prune_tree_scenery
 
-CATALOG = ROOT / 'src/main/resources/data/yuanxian/market/catalog.json'
 DIRECTIONS = ('south', 'east', 'north', 'west')
 STEPS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
 
 def inputs(region):
-    return SOURCE.with_name(region+'.json'), SOURCE.with_name(region+'.npz'), CATALOG
+    return SOURCE.with_name(region+'.json'), SOURCE.with_name(region+'.npz')
 
 
 def materials(region):
@@ -47,7 +46,7 @@ def materials(region):
 
 
 def layout(w, cfg, region):
-    path, field, _ = inputs(region)
+    path, field = inputs(region)
     data = json.loads(path.read_text())
     city = w.city
     data['old'] = native_sites(city)
@@ -170,16 +169,16 @@ def add_house(w, index, row, reserved):
         bounds={'min':[a,y,b],'max':[A-1,y+levels*4,B-1]},entrance=list(point(0,1,front)),facing=DIRECTIONS[q]))
 
 
-def stalls(w, shops, reserved):
-    """把临街整排柜身与上面的陈列都绑定到同一个店名和商品表。"""
-    catalogue = json.loads(CATALOG.read_text())
+def stalls(w, shops, counters, reserved):
+    """全街铺面照原稿落位，只有货单列出的铺子才绑定柜身、陈列和摊主站位。"""
     city = w.city
     city.update(market=[], street_signs=[])
+    missing = counters.keys() - {shop[0] for shop in shops}
+    if missing:
+        raise ValueError(('货单对应的铺面不存在', city['region_id'], missing))
     targets = {}
-    for i,(title,goods,cx,y,cz,q,width,model) in enumerate(shops,1):
-        offers = catalogue['shops'].get(goods,{}).get('offers') or catalogue['street_offers'][goods]
-        if not offers or any(qty < 1 or cost < 1 for _,qty,cost in offers):
-            raise ValueError(('街铺商品无效',title,goods))
+    number = 0
+    for title, facade, cx, y, cz, q, width, model in shops:
         dx,dz = STEPS[q]
 
         def point(side,front):
@@ -210,18 +209,22 @@ def stalls(w, shops, reserved):
                 w.set(u,y-1,v,'minecraft:spruce_planks')
             if w.blocks[y:y+2,v,u].any() or y <= w.ground[v,u]:
                 raise ValueError(('街铺柜身或顾客站位受阻',title,u,y,v))
+        u,v = point(0,1.6)
+        city['street_signs'].append(dict(name=title,position=[u,y+(4 if deep else 3),v]))
+        row = dict(id=counters.get(title, facade), name=title, position=buyer, facing=DIRECTIONS[q], bounds=bounds)
+        city['market'].append(row)
+        if title not in counters:
+            continue
+        number += 1
+        row['counter'] = [x,y,z]
         for side in range(-width//2+2,width//2):
             for offset in (-.38,.08,.55):
                 u,v = point(side,offset)
                 for h in (y,y+1):
-                    old = targets.setdefault((u,h,v), i)
-                    if old != i:
+                    old = targets.setdefault((u,h,v), number)
+                    if old != number:
                         raise ValueError(('柜面重叠',title,old))
-        u,v = point(0,1.6)
-        city['street_signs'].append(dict(name=title,position=[u,y+(4 if deep else 3),v]))
-        city['market'].append(dict(id=goods,name=title,counter=[x,y,z],position=buyer,
-                                   facing=DIRECTIONS[q],bounds=bounds))
-        city['life']['places'].append(dict(id=f'street_{i:02}',kind='market',building_id=f'street_{i:02}',
+        city['life']['places'].append(dict(id=f'street_{number:02}',kind='market',building_id=f'street_{number:02}',
             pos=buyer,block_pos=[x,y,z],block='yuanxian:capital_street_'+city['region_id'],capacity=1))
     return targets
 
@@ -278,7 +281,7 @@ def build(w, data, out, cfg, models):
         add_house(w,index,row,reserved)
     door_paths(w,data,reserved)
     city['coverage'].update(buildings=len(city['buildings']),houses=sum(b['role']=='house' for b in city['buildings']))
-    targets = stalls(w,data['market'],reserved)
+    targets = stalls(w,data['market'],data['counters'],reserved)
     with np.load(inputs(region)[1], allow_pickle=False) as source:
         field = {key:source[key] for key in ('details','pixels','flags','materials','actors','actors_parts')}
         if 'slants' in source:

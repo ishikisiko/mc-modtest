@@ -42,7 +42,7 @@ public final class StreetBlock extends Block {
             CITIES.values().stream().mapToInt(index -> index.lights.length).max().orElseThrow() - 1);
 
     private record Index(byte[] lights, VoxelShape[] shapes, BitSet solidTreads, byte[] counters,
-                         MarketContent.Shop[] shops) {
+                         MarketCatalog.Shop[] shops) {
         int light(BlockState state) {
             int page = state.getValue(PAGE);
             return page < lights.length ? lights[page] : 0;
@@ -111,7 +111,7 @@ public final class StreetBlock extends Block {
             for (String region : new Gson().fromJson(in, String[].class)) {
                 String path = "data/yuanxian/capital_street/" + region + ".bin.gz";
                 try (var data = new DataInputStream(new GZIPInputStream(BuiltinResources.open(path)))) {
-                    cities.put(region, read(data, shared));
+                    cities.put(region, read(region, data, shared));
                 }
             }
         } catch (IOException error) {
@@ -120,7 +120,7 @@ public final class StreetBlock extends Block {
         return java.util.Collections.unmodifiableMap(cities);
     }
 
-    private static Index read(DataInputStream data, Map<Long, VoxelShape> shared) throws IOException {
+    private static Index read(String region, DataInputStream data, Map<Long, VoxelShape> shared) throws IOException {
         if (data.readInt() != 0x59585331) throw new IOException("街坊页头无效");
         int pages = data.readUnsignedShort();
         int count = data.readUnsignedByte();
@@ -128,11 +128,11 @@ public final class StreetBlock extends Block {
         byte[] lights = new byte[pages];
         data.readFully(lights);
         for (byte light : lights) if (light < 0 || light > 15) throw new IOException("街灯亮度无效");
-        MarketContent.Shop[] shops = new MarketContent.Shop[count + 1];
+        MarketCatalog.Shop[] shops = new MarketCatalog.Shop[count + 1];
         for (int i = 1; i <= count; i++) {
             String name = new String(data.readNBytes(data.readUnsignedByte()), StandardCharsets.UTF_8);
             String category = new String(data.readNBytes(data.readUnsignedByte()), StandardCharsets.UTF_8);
-            shops[i] = MarketContent.streetShop(name, category);
+            shops[i] = MarketContent.CATALOG.shop(region, name, category);
         }
         VoxelShape[] shapes = new VoxelShape[pages * COLUMNS];
         BitSet solidTreads = new BitSet(shapes.length);

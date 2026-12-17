@@ -10,6 +10,7 @@ import com.example.yuanxian.forging.WeaponUpgrade;
 import com.example.yuanxian.forging.WorkshopRules;
 import com.example.yuanxian.forging.array.DingCrafting;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
+import com.example.yuanxian.kitchen.FoodTier;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.storagebag.StorageBagRules;
 import com.example.yuanxian.talisman.TalismanContent;
@@ -179,26 +180,34 @@ final class WorkstationJeiCatalog {
 
     private static List<WorkstationJeiRecipe> kitchen() {
         var rules = KitchenRules.get();
-        return java.util.stream.Stream.concat(rules.preparations.stream(), rules.meals.stream().map(KitchenRules.Meal::recipe))
-                .filter(recipe -> recipe.station() != KitchenRules.Station.TABLE)
-                .map(recipe -> {
-                    var costs = new LinkedHashMap<String, Integer>();
-                    for (var ingredient : recipe.ingredients()) costs.put(ingredient.item().toString(), ingredient.count());
-                    String station = switch (recipe.station()) {
-                        case BOARD -> "kitchen_board";
-                        case MILL -> "kitchen_mill";
-                        case TABLE, STOVE -> "kitchen_stove";
-                    };
-                    String operation = switch (recipe.station()) {
-                        case BOARD -> "砧板切配";
-                        case MILL -> "石磨研磨";
-                        case TABLE, STOVE -> "砖灶烹饪";
-                    };
-                    var detail = recipe.station() == KitchenRules.Station.STOVE
-                            ? text("每块木炭供 " + rules.charcoalBatches + " 炉。")
-                            : recipe.station() == KitchenRules.Station.BOARD ? text("切配需使用厨刀。") : text("");
-                    return entry(recipe.id(), operation, costs, recipe.result(), "yuanxian:" + station, detail);
-                }).toList();
+        var entries = new ArrayList<WorkstationJeiRecipe>();
+        for (var recipe : rules.preparations) {
+            if (recipe.station() == KitchenRules.Station.MILL)
+                entries.add(entry(recipe.id(), "石磨研磨", ingredients(recipe), recipe.result(), "yuanxian:kitchen_mill"));
+            if (recipe.station() == KitchenRules.Station.BOARD)
+                entries.add(entry(recipe.id(), "砧板切配", ingredients(recipe), recipe.result(), "yuanxian:kitchen_board", text("切配需使用厨刀。")));
+        }
+        for (var recipe : rules.stove) {
+            entries.add(entry(recipe.id(), "砖灶烹饪", ingredients(recipe), recipe.result(), "yuanxian:kitchen_stove",
+                    text("每块木炭供 " + rules.charcoalBatches + " 炉。")));
+            if (!recipe.tiered()) continue;
+            for (int tier = 2; tier <= FoodTier.MAX; tier++) {
+                var heat = rules.heat(tier);
+                var costs = ingredients(recipe);
+                costs.put(heat.catalyst().item().toString(), 1);
+                entries.add(entry(recipe.id() + "/" + tier, "砖灶烹饪 · " + FoodTier.label(tier).getString(), costs,
+                        recipe.result(tier), "yuanxian:kitchen_stove",
+                        text("每份用 " + heat.fireCost() + " 点灵火，最低用").append(stack(heat.minimumStone().item().toString()).getHoverName()),
+                        text("一份灵料引可做 " + rules.catalystBatches + " 道同阶灵膳。")));
+            }
+        }
+        return List.copyOf(entries);
+    }
+
+    private static LinkedHashMap<String, Integer> ingredients(KitchenRules.Recipe recipe) {
+        var costs = new LinkedHashMap<String, Integer>();
+        for (var ingredient : recipe.ingredients()) costs.put(ingredient.item().toString(), ingredient.count());
+        return costs;
     }
 
     private static List<WorkstationJeiRecipe> bags() {

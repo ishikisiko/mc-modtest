@@ -1,6 +1,7 @@
 package com.example.yuanxian.kitchen;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.spiritstone.SpiritStoneDenominations;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -11,10 +12,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /** 固定随包食谱同时供注册、菜单、服务器加工和资源生成读取。 */
 public final class KitchenRules {
@@ -47,31 +51,75 @@ public final class KitchenRules {
                 throw new IllegalArgumentException("厨房配方无效：" + id);
         }
 
-        public ItemStack result() { return new ItemStack(KitchenContent.item(id), count); }
+        public boolean tiered() { return get().mealById.containsKey(id); }
+
+        public ItemStack result() { return result(1); }
+
+        public ItemStack result(int tier) {
+            var stack = new ItemStack(KitchenContent.item(id), count);
+            if (tiered()) FoodTier.apply(stack, tier);
+            return stack;
+        }
+
         public boolean servedInBowl() { return ingredients.stream().anyMatch(Ingredient::bowl); }
     }
 
-    public record Meal(Recipe recipe, int nutrition, int saturation, int percent) {
+    public record Meal(Recipe recipe, int nutrition, int saturation, List<Integer> percentages) {
         public Meal {
-            if (nutrition < 1 || nutrition > 20 || saturation < 0 || saturation > 20 || percent < 1 || percent > 100)
+            percentages = List.copyOf(percentages);
+            if (nutrition < 1 || nutrition > 20 || saturation < 0 || saturation > 20
+                    || percentages.size() != FoodTier.MAX || percentages.stream().anyMatch(p -> p < 1 || p > 100))
                 throw new IllegalArgumentException("灵膳数值超出范围：" + recipe.id());
         }
         public String id() { return recipe.id(); }
+        public int percent(int tier) { return percentages.get(FoodTier.require(tier) - 1); }
     }
 
-    public final int duration, batchLimit, knifeDurability, charcoalBatches, combatDelay, recoveryInterval;
+    public record Heat(int duration, int fireCost, @Nullable Ingredient catalyst,
+                       @Nullable SpiritStoneDenominations.Tier minimumStone) {
+        public Heat {
+            if ((catalyst == null) != (minimumStone == null))
+                throw new IllegalArgumentException("灵料引与灵石品级须同时配置");
+        }
+
+        public boolean usesCharcoal() { return catalyst == null; }
+
+        public int units(ItemStack stack) {
+            if (minimumStone == null || stack.isEmpty()) return 0;
+            for (var stone : SpiritStoneDenominations.get().tiers()) {
+                if (stack.is(stone.tag()))
+                    return stone.units().compareTo(minimumStone.units()) >= 0 ? stone.units().intValueExact() : 0;
+            }
+            return 0;
+        }
+    }
+
+    public final int batchLimit, knifeDurability, charcoalBatches, catalystBatches, combatDelay, recoveryDelay, recoveryInterval;
     public final float useSeconds, recoveryFraction, referenceHealth;
     public final String ginger;
     public final List<Recipe> preparations;
     public final List<Meal> meals;
+    private final List<Heat> heats;
+    final Map<String, Meal> mealById;
     public final List<Recipe> stove;
 
     private KitchenRules(JsonObject json) {
-        duration = integer(json, "duration_ticks", 1, 72000);
+        heats = objects(json.getAsJsonArray("tiers")).stream().map(row -> new Heat(
+                integer(row, "duration_ticks", 1, 72000), integer(row, "fire_cost", 0, 10000),
+                row.has("catalyst") ? new Ingredient(ResourceLocation.parse(row.get("catalyst").getAsString()), 1) : null,
+                row.has("minimum_stone") ? SpiritStoneDenominations.get().tier(
+                        ResourceLocation.parse(row.get("minimum_stone").getAsString())) : null))
+                .toList();
+        if (heats.size() != FoodTier.MAX || !heats.getFirst().usesCharcoal() || heats.getFirst().fireCost() != 0
+                || heats.stream().skip(1).anyMatch(h -> h.usesCharcoal() || h.fireCost() == 0)
+                || heats.stream().map(Heat::catalyst).distinct().count() != FoodTier.MAX)
+            throw new IllegalArgumentException("一阶须烧木炭，其余各阶须分别指定灵料引与灵火消耗");
         batchLimit = integer(json, "prep_batch_limit", 1, 64);
         knifeDurability = integer(json, "knife_durability", 1, 4096);
         charcoalBatches = integer(json, "charcoal_batches", 1, 64);
+        catalystBatches = integer(json, "catalyst_batches", 1, 64);
         combatDelay = integer(json, "combat_delay_ticks", 0, 1200);
+        recoveryDelay = integer(json, "recovery_delay_ticks", 1, 1200);
         recoveryInterval = integer(json, "recovery_interval_ticks", 1, 1200);
         recoveryFraction = number(json, "recovery_fraction", 0.00001F, 0.1F);
         referenceHealth = number(json, "vanilla_reference_health", 1, 1024);
@@ -83,7 +131,9 @@ public final class KitchenRules {
                         integer(value, "count", 1, 64))).toList();
         meals = objects(json.getAsJsonArray("meals")).stream().map(value ->
                 new Meal(recipe(value, Station.STOVE, 1), integer(value, "nutrition", 1, 20),
-                        integer(value, "saturation", 0, 20), integer(value, "percent", 1, 100))).toList();
+                        integer(value, "saturation", 0, 20), value.getAsJsonArray("percent").asList().stream()
+                                .map(p -> p.getAsBigDecimal().intValueExact()).toList())).toList();
+        mealById = meals.stream().collect(Collectors.toUnmodifiableMap(Meal::id, meal -> meal));
         List<Recipe> cooking = new ArrayList<>();
         preparations.stream().filter(recipe -> recipe.station() == Station.STOVE).forEach(cooking::add);
         meals.stream().map(Meal::recipe).forEach(cooking::add);
@@ -100,6 +150,8 @@ public final class KitchenRules {
     }
 
     public static KitchenRules get() { return Holder.VALUE; }
+
+    public Heat heat(int tier) { return heats.get(FoodTier.require(tier) - 1); }
 
     private static final class Holder {
         static final KitchenRules VALUE = load();

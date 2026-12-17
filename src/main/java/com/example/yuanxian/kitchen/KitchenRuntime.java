@@ -39,8 +39,6 @@ public final class KitchenRuntime {
     private static final ResourceLocation QI_REFINING = KitchenRules.id("qi_refining");
     private static final TagKey<Block> MINING = TagKey.create(Registries.BLOCK, KitchenRules.id("kitchen_mining"));
     private static final Map<ServerPlayer, Long> LAST_COMBAT = new WeakHashMap<>();
-    private static final Map<String, KitchenRules.Meal> MEALS = KitchenRules.get().meals.stream()
-            .collect(java.util.stream.Collectors.toUnmodifiableMap(KitchenRules.Meal::id, meal -> meal));
 
     private KitchenRuntime() { }
 
@@ -59,14 +57,15 @@ public final class KitchenRuntime {
 
     public static void rememberMeal(ServerPlayer player) {
         com.example.yuanxian.market.MarketContent.clearMeals(player);
-        for (var meal : MEALS.values()) {
+        for (var meal : KitchenRules.get().meals) {
             var effect = KitchenContent.effect(meal.id());
             if (player.hasEffect(effect)) player.removeEffect(effect);
         }
     }
 
     public static int percent(LivingEntity entity, String id) {
-        return entity.hasEffect(KitchenContent.effect(id)) ? MEALS.get(id).percent() : 0;
+        var effect = entity.getEffect(KitchenContent.effect(id));
+        return effect == null ? 0 : KitchenRules.get().mealById.get(id).percent(FoodTier.fromAmplifier(effect.getAmplifier()));
     }
 
     public static boolean fasting(RegistryAccess access, CultivationProfile profile) {
@@ -123,10 +122,8 @@ public final class KitchenRuntime {
 
     public static void meditationRecovery(ServerPlayer player) {
         var rules = KitchenRules.get();
-        if (player.tickCount % rules.recoveryInterval != 0
-                || !player.isAlive() || player.isSpectator() || !player.isHurt()) return;
-        var status = MeditationManager.status(player);
-        if (!status.state().meditating() || status.study().isPresent() || status.practice().isPresent()) return;
+        if (!player.isAlive() || player.isSpectator() || !player.isHurt()
+                || !MeditationManager.recoveryDue(player, rules.recoveryDelay, rules.recoveryInterval)) return;
         float amount = player.getMaxHealth() * rules.recoveryFraction;
         amount *= 1 + percent(player, "kitchen_dew_lamb") / 100.0F;
         HealingRuntime.heal(player, amount, MEDITATION_HEAL);
@@ -147,10 +144,14 @@ public final class KitchenRuntime {
     private static void groundSpeed(ServerPlayer player, int percent) {
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;
-        if (percent == 0) {
-            if (speed.hasModifier(GROUND_SPEED)) speed.removeModifier(GROUND_SPEED);
-        } else if (!speed.hasModifier(GROUND_SPEED)) {
-            speed.addTransientModifier(new AttributeModifier(GROUND_SPEED, percent / 100.0,
+        var current = speed.getModifier(GROUND_SPEED);
+        double amount = percent / 100.0;
+        if (current != null) {
+            if (current.amount() == amount) return;
+            speed.removeModifier(GROUND_SPEED);
+        }
+        if (percent > 0) {
+            speed.addTransientModifier(new AttributeModifier(GROUND_SPEED, amount,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }

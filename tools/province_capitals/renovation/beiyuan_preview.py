@@ -116,6 +116,12 @@ def build():
     r = run_preview()
     if [(s['x'], s['z'], s['q']) for s in r['plan']] != [(x, z, q) for _, x, z, _, _, q, *_ in rows]:
         raise ValueError('北原预览摊位与 beiyuan.json 的 market 不一致')
+    # 保留夜市原来的双字匾和棚架。转行的摊位沿用原柜面，匾额随蓝图的店名更换。
+    titles = {s['name']: row[0] for row, s in zip(rows, r['plan'])}
+    for stall in r['plan']:
+        title = titles[stall['name']]
+        if title != stall['name']:
+            r['names'][stall['goods']] = title[:2]
     textures = {k: np.array(v, np.uint8).reshape(32, 32, 3) for k, v in r['textures'].items()}
     pal = Palette({}, None)
     materials = {}
@@ -180,7 +186,7 @@ def build():
         raise ValueError('北原夜市盒子超出 u16 范围')
     if len(pal.names) > CAPACITY:
         raise ValueError(('北原夜市材质数超过图集容量', len(pal.names)))
-    labels = [(s['name'], s['x'], s['y']+lift, s['z']) for s in r['signs']]
+    labels = [(titles[s['name']], s['x'], s['y']+lift, s['z']) for s in r['signs']]
     print('details', len(out), 'materials', len(pal.names), 'figures', len(people), 'parts', len(parts), 'shops', len(names))
     return dict(details=out.astype(np.uint16), materials=np.array(pal.names), pixels=np.array(pal.pixels, np.uint8),
                 flags=np.array(pal.flags, np.uint8), actors=np.array(people, np.uint16).reshape(-1, 8),

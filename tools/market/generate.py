@@ -68,7 +68,7 @@ def icon(id, food):
         draw.line((7,5,9,3,12,4),fill=light)
         draw.point((12,5),fill=base)
     save(image,ASSETS / f"textures/item/market/{id}.png")
-    if food["kind"] == "meal":
+    if food["effect"] == f"yuanxian:{id}":
         effect_icon = Image.new("RGBA", (18, 18))
         effect_icon.paste(image, (1, 1))
         save(effect_icon, ASSETS / f"textures/mob_effect/{id}.png")
@@ -80,7 +80,12 @@ def main():
         im=Image.new("RGB",(16,16));rng=random.Random(name)
         im.putdata([tuple(max(0,min(255,c+n)) for c in rgb) for n in (rng.randrange(-11,13) for _ in range(256))])
         save(im, ASSETS / f"textures/block/market/{name}.png")
-    names={"itemGroup.yuanxian.market":"折街街市"}
+    names = {
+        "itemGroup.yuanxian.market": "州城街市",
+        "tooltip.yuanxian.market.nutrition": "饱食度 +%s 点",
+        "tooltip.yuanxian.market.effect": "%s %s，持续 %s 秒",
+        "tooltip.yuanxian.market.qi": "回复 %s 点灵力",
+    }
     cities = read(ROOT.parents[2] / "blueprints/province_capitals/renovation/cities.json")
     for region, city in cities.items():
         # 新四城的街坊施工器与东荒折街、灵岳下市、北原夜市的细木作都各占一种街坊方块。
@@ -99,10 +104,16 @@ def main():
         names[f"item.yuanxian.{id}"]=food["name"]
         if "description" in food:
             names[f"tooltip.yuanxian.{id}"]=food["description"]
-        if food["kind"]=="meal":
+        if "protection" in food:
+            names[f"tooltip.yuanxian.{id}.protection"] = food["protection"]
+        if food["effect"] == f"yuanxian:{id}":
             names[f"effect.yuanxian.{id}"]=food["name"]
     path=ASSETS / "lang/zh_cn.json"
     existing=read(path)
+    for id in catalog["foods"]:
+        key = f"tooltip.yuanxian.{id}"
+        if key not in names:
+            existing.pop(key, None)
     existing.update(names)
     write(path,existing)
 

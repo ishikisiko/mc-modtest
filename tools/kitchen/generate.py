@@ -56,12 +56,28 @@ TEXT = {
     "gui.yuanxian.kitchen.output": "出锅与容器",
     "gui.yuanxian.kitchen.bowls": "空碗",
     "gui.yuanxian.kitchen.fuel": "木炭",
+    "gui.yuanxian.kitchen.tier.1": "一阶",
+    "gui.yuanxian.kitchen.tier.2": "二阶",
+    "gui.yuanxian.kitchen.tier.3": "三阶",
+    "gui.yuanxian.kitchen.tier.4": "四阶",
+    "gui.yuanxian.kitchen.tier.5": "五阶",
+    "gui.yuanxian.kitchen.heat": "%s火候",
+    "gui.yuanxian.kitchen.stone": "灵石",
+    "gui.yuanxian.kitchen.catalyst": "灵料引",
+    "gui.yuanxian.kitchen.fire": "余火 %s 点",
+    "gui.yuanxian.kitchen.cost": "每份 %s 点",
+    "gui.yuanxian.kitchen.charcoal_left": "木炭余 %s 炉",
+    "gui.yuanxian.kitchen.catalyst_left": "灵料余 %s 份",
+    "gui.yuanxian.kitchen.catalyst_hint": "每份%s可做 %s 道同阶灵膳",
+    "gui.yuanxian.kitchen.stone_hint": "可用%s或更高品级的灵石",
     "gui.yuanxian.kitchen.status.0": "待开锅",
     "gui.yuanxian.kitchen.status.1": "烹饪中",
     "gui.yuanxian.kitchen.status.2": "等待食材",
     "gui.yuanxian.kitchen.status.3": "等待空碗",
     "gui.yuanxian.kitchen.status.4": "等待木炭",
     "gui.yuanxian.kitchen.status.5": "请取走成品或空容器",
+    "gui.yuanxian.kitchen.status.6": "请放入%s",
+    "gui.yuanxian.kitchen.status.7": "还缺 %s 点灵火，最低用%s",
 }
 
 
@@ -269,13 +285,12 @@ def generate(output):
                    "minecraft:stone_bricks", "minecraft:polished_andesite", "minecraft:polished_diorite",
                    "minecraft:polished_granite", "minecraft:polished_deepslate"],
     })
-    for locale in ("zh_cn", "en_us"):
-        lang = ROOT / "src/main/resources/assets" / NAMESPACE / "lang" / f"{locale}.json"
-        before = lang.read_text(encoding="utf-8")
-        original = load_language(before)
-        after = language_text(original, original | words)
-        if before != after:
-            lang.write_text(after, encoding="utf-8")
+    lang = ROOT / "src/main/resources/assets" / NAMESPACE / "lang/zh_cn.json"
+    before = lang.read_text(encoding="utf-8")
+    original = load_language(before)
+    after = language_text(original, original | words)
+    if before != after:
+        lang.write_text(after, encoding="utf-8")
 
 
 def main():

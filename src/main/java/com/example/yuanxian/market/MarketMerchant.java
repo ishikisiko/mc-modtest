@@ -1,6 +1,8 @@
 package com.example.yuanxian.market;
 
-import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.kitchen.FoodTier;
+import com.example.yuanxian.kitchen.KitchenFoodItem;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -13,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.Merchant;
@@ -29,7 +32,7 @@ final class MarketMerchant implements Merchant {
     private final BlockState counter;
     private Player customer;
 
-    static void open(ServerPlayer player, BlockPos pos, Block block, MarketContent.Shop shop) {
+    static void open(ServerPlayer player, BlockPos pos, Block block, MarketCatalog.Shop shop) {
         var merchant = new MarketMerchant(player, pos, shop);
         var title = block instanceof StreetBlock ? Component.literal(shop.name()) : Component.translatable(block.getDescriptionId());
         player.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> new MerchantMenu(id, inventory, merchant) {
@@ -41,6 +44,7 @@ final class MarketMerchant implements Merchant {
                 if (!stillValid(player) || !slot.hasItem()) return ItemStack.EMPTY;
                 ItemStack remaining = slot.getItem();
                 ItemStack original = remaining.copy();
+                if (!fitsEntirePurchase(original)) return ItemStack.EMPTY;
                 if (!moveItemStackTo(remaining, 3, slots.size(), true)) return ItemStack.EMPTY;
                 slot.onQuickCraft(remaining, original);
                 if (remaining.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
@@ -48,21 +52,48 @@ final class MarketMerchant implements Merchant {
                 slot.onTake(player, remaining);
                 return original;
             }
+
+            // 整份货物都有位置才能成交，避免背包只空一格时消耗整笔货款。
+            private boolean fitsEntirePurchase(ItemStack result) {
+                int needed = result.getCount();
+                for (int i = 3; i < slots.size(); i++) {
+                    var slot = getSlot(i);
+                    var stack = slot.getItem();
+                    if (slot.mayPlace(result) && (stack.isEmpty() || ItemStack.isSameItemSameComponents(stack, result))) {
+                        needed -= slot.getMaxStackSize(result) - stack.getCount();
+                        if (needed <= 0) return true;
+                    }
+                }
+                return false;
+            }
         }, title)).ifPresent(id -> player.sendMerchantOffers(id, merchant.offers, 1, 0, false, false));
     }
 
-    private MarketMerchant(ServerPlayer player, BlockPos pos, MarketContent.Shop shop) {
+    private MarketMerchant(ServerPlayer player, BlockPos pos, MarketCatalog.Shop shop) {
         this.customer = player;
         this.level = player.serverLevel();
         this.pos = pos.immutable();
         this.counter = level.getBlockState(pos);
-        for (var row : shop.offers()) {
-            var id = ResourceLocation.parse(row.get(0).getAsString());
-            var item = BuiltInRegistries.ITEM.get(id);
-            if (!BuiltInRegistries.ITEM.containsKey(id)) throw new IllegalStateException("Unknown market product " + id);
-            offers.add(new MerchantOffer(new ItemCost(ModItems.LOW_GRADE_SPIRIT_STONE.get(), row.get(2).getAsInt()),
-                    new ItemStack(item, row.get(1).getAsInt()), Integer.MAX_VALUE, 0, 0F));
-        }
+        for (var row : shop.offers()) offers.add(offer(row, shop.tier()));
+    }
+
+    static MerchantOffer offer(MarketCatalog.Offer row, int tier) {
+        var item = checkedItem(row.item(), row.count());
+        var result = new ItemStack(item, row.count());
+        if (item instanceof KitchenFoodItem || item instanceof MarketFoodItem) FoodTier.apply(result, tier);
+        var costs = row.payments();
+        var second = costs.size() == 2 ? Optional.of(cost(costs.getLast())) : Optional.<ItemCost>empty();
+        return new MerchantOffer(cost(costs.getFirst()), second, result, Integer.MAX_VALUE, 0, 0F);
+    }
+
+    private static ItemCost cost(MarketCatalog.Payment payment) {
+        return new ItemCost(checkedItem(payment.item(), payment.count()), payment.count());
+    }
+
+    private static Item checkedItem(ResourceLocation id, int count) {
+        var item = BuiltInRegistries.ITEM.getOptional(id).orElseThrow(() -> new IllegalStateException("未知街市物品：" + id));
+        if (count > item.getDefaultInstance().getMaxStackSize()) throw new IllegalStateException("街市物品超过堆叠上限：" + id);
+        return item;
     }
     @Override public void setTradingPlayer(Player player) { customer = player; }
     @Override public Player getTradingPlayer() {

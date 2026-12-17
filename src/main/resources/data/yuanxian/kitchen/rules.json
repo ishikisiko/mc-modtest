@@ -1,5 +1,36 @@
 {
-  "duration_ticks": 36000,
+  "tiers": [
+    {
+      "duration_ticks": 36000,
+      "fire_cost": 0
+    },
+    {
+      "duration_ticks": 42000,
+      "fire_cost": 4,
+      "minimum_stone": "yuanxian:low_grade",
+      "catalyst": "yuanxian:ningyuan_fruit_low"
+    },
+    {
+      "duration_ticks": 48000,
+      "fire_cost": 16,
+      "minimum_stone": "yuanxian:low_grade",
+      "catalyst": "yuanxian:red_furnace_vine"
+    },
+    {
+      "duration_ticks": 54000,
+      "fire_cost": 50,
+      "minimum_stone": "yuanxian:low_grade",
+      "catalyst": "yuanxian:star_dew_grass"
+    },
+    {
+      "duration_ticks": 60000,
+      "fire_cost": 150,
+      "minimum_stone": "yuanxian:medium_grade",
+      "catalyst": "yuanxian:five_color_golden_lotus"
+    }
+  ],
+  "catalyst_batches": 8,
+  "recovery_delay_ticks": 100,
   "prep_batch_limit": 8,
   "knife_durability": 128,
   "charcoal_batches": 8,
@@ -167,7 +198,13 @@
       "name": "牛肉面",
       "nutrition": 10,
       "saturation": 12,
-      "percent": 10,
+      "percent": [
+        10,
+        14,
+        18,
+        22,
+        26
+      ],
       "ingredients": [
         {
           "item": "yuanxian:kitchen_raw_noodles",
@@ -194,7 +231,13 @@
       "name": "土豆炖牛肉",
       "nutrition": 12,
       "saturation": 14,
-      "percent": 12,
+      "percent": [
+        12,
+        18,
+        25,
+        32,
+        40
+      ],
       "ingredients": [
         {
           "item": "yuanxian:kitchen_beef_chunks",
@@ -225,7 +268,13 @@
       "name": "南瓜烙饼",
       "nutrition": 6,
       "saturation": 7,
-      "percent": 15,
+      "percent": [
+        15,
+        20,
+        25,
+        30,
+        35
+      ],
       "ingredients": [
         {
           "item": "minecraft:pumpkin",
@@ -248,7 +297,13 @@
       "name": "胡萝卜炒蛋",
       "nutrition": 6,
       "saturation": 6,
-      "percent": 20,
+      "percent": [
+        20,
+        28,
+        36,
+        44,
+        52
+      ],
       "ingredients": [
         {
           "item": "yuanxian:kitchen_carrot_dice",
@@ -271,7 +326,13 @@
       "name": "海带鲑鱼汤",
       "nutrition": 8,
       "saturation": 10,
-      "percent": 25,
+      "percent": [
+        25,
+        35,
+        45,
+        55,
+        65
+      ],
       "ingredients": [
         {
           "item": "minecraft:salmon",
@@ -302,7 +363,13 @@
       "name": "煎鳕鱼饼",
       "nutrition": 6,
       "saturation": 8,
-      "percent": 15,
+      "percent": [
+        15,
+        22,
+        30,
+        38,
+        45
+      ],
       "ingredients": [
         {
           "item": "yuanxian:kitchen_cod_mince",
@@ -325,7 +392,13 @@
       "name": "蜜汁猪排",
       "nutrition": 9,
       "saturation": 14,
-      "percent": 5,
+      "percent": [
+        5,
+        8,
+        11,
+        14,
+        18
+      ],
       "ingredients": [
         {
           "item": "minecraft:porkchop",
@@ -348,7 +421,13 @@
       "name": "凝露羊肉汤",
       "nutrition": 9,
       "saturation": 11,
-      "percent": 100,
+      "percent": [
+        40,
+        55,
+        70,
+        85,
+        100
+      ],
       "ingredients": [
         {
           "item": "minecraft:mutton",
@@ -379,7 +458,13 @@
       "name": "聚灵叶菌菇汤",
       "nutrition": 5,
       "saturation": 6,
-      "percent": 15,
+      "percent": [
+        15,
+        20,
+        25,
+        30,
+        35
+      ],
       "ingredients": [
         {
           "item": "minecraft:brown_mushroom",
@@ -406,7 +491,13 @@
       "name": "蜜烤苹果",
       "nutrition": 4,
       "saturation": 3,
-      "percent": 10,
+      "percent": [
+        10,
+        15,
+        20,
+        25,
+        30
+      ],
       "ingredients": [
         {
           "item": "yuanxian:kitchen_apple_halves",

@@ -117,7 +117,8 @@ public final class KitchenContent {
             super(MobEffectCategory.BENEFICIAL, 0xBA934E);
             if (meal.id().equals("kitchen_pumpkin_pancake")) {
                 addAttributeModifier(Attributes.SNEAKING_SPEED, KitchenRules.id("kitchen/sneak"),
-                        meal.percent() / 100.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL,
+                        amplifier -> meal.percent(FoodTier.fromAmplifier(amplifier)) / 100.0);
             }
         }
     }

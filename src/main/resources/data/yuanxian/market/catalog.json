@@ -88,821 +88,464 @@
   "foods": {
     "market_chili_noodles": {
       "name": "山椒汤面",
-      "nutrition": 6,
       "effect": "yuanxian:market_chili_noodles",
-      "seconds": 45,
       "remove": [],
       "thaw": false,
       "tint": "#a5482f",
       "kind": "meal",
       "attribute": "minecraft:generic.attack_damage",
-      "amount": 2,
       "operation": "add_value",
-      "description": "近战攻击力 +2，持续 45 秒"
+      "description": "近战攻击力 +%s，持续 %s 秒",
+      "tiers": [
+        {"nutrition": 6, "seconds": 45, "amount": 2},
+        {"nutrition": 6, "seconds": 60, "amount": 5},
+        {"nutrition": 6, "seconds": 75, "amount": 10},
+        {"nutrition": 6, "seconds": 90, "amount": 18},
+        {"nutrition": 6, "seconds": 105, "amount": 30}
+      ]
     },
     "market_egg_noodles": {
       "name": "葱油煎蛋面",
-      "nutrition": 6,
       "effect": "yuanxian:market_egg_noodles",
-      "seconds": 90,
       "remove": [],
       "thaw": false,
       "tint": "#e3bb64",
       "kind": "meal",
       "attribute": "minecraft:player.block_break_speed",
-      "amount": 0.12,
       "operation": "add_multiplied_total",
-      "description": "破坏方块速度 +12%，持续 90 秒"
+      "description": "破坏方块速度 +%s%%，持续 %s 秒",
+      "tiers": [
+        {"nutrition": 6, "seconds": 90, "amount": 12},
+        {"nutrition": 6, "seconds": 120, "amount": 18},
+        {"nutrition": 6, "seconds": 150, "amount": 25},
+        {"nutrition": 6, "seconds": 180, "amount": 32},
+        {"nutrition": 6, "seconds": 210, "amount": 40}
+      ]
     },
     "market_mushroom_noodles": {
       "name": "山菌汤面",
-      "nutrition": 5,
       "effect": "yuanxian:market_mushroom_noodles",
-      "seconds": 55,
       "remove": [],
       "thaw": false,
       "tint": "#9b744e",
       "kind": "meal",
       "attribute": "minecraft:generic.movement_speed",
-      "amount": 0.08,
       "operation": "add_multiplied_total",
-      "description": "移动速度 +8%，持续 55 秒"
+      "description": "移动速度 +%s%%，持续 %s 秒",
+      "tiers": [
+        {"nutrition": 5, "seconds": 55, "amount": 8},
+        {"nutrition": 5, "seconds": 75, "amount": 12},
+        {"nutrition": 5, "seconds": 95, "amount": 16},
+        {"nutrition": 5, "seconds": 120, "amount": 20},
+        {"nutrition": 5, "seconds": 150, "amount": 24}
+      ]
     },
     "market_fish_candy": {
       "name": "鱼灯糖画",
-      "nutrition": 2,
       "effect": "minecraft:night_vision",
-      "seconds": 180,
       "remove": [],
       "thaw": false,
       "tint": "#efa842",
       "kind": "candy",
-      "description": "获得 3 分钟夜视"
+      "tiers": [
+        {"nutrition": 2, "seconds": 180, "level": 1},
+        {"nutrition": 2, "seconds": 240, "level": 1},
+        {"nutrition": 2, "seconds": 300, "level": 1},
+        {"nutrition": 2, "seconds": 360, "level": 1},
+        {"nutrition": 2, "seconds": 420, "level": 1}
+      ]
     },
     "market_plum_candy": {
       "name": "酸梅糖串",
-      "nutrition": 2,
       "effect": "minecraft:speed",
-      "seconds": 35,
       "remove": [],
       "thaw": false,
       "tint": "#ae4969",
       "kind": "candy",
-      "description": "获得 35 秒速度"
+      "tiers": [
+        {"nutrition": 2, "seconds": 35, "level": 1},
+        {"nutrition": 2, "seconds": 50, "level": 1},
+        {"nutrition": 2, "seconds": 65, "level": 2},
+        {"nutrition": 2, "seconds": 90, "level": 2},
+        {"nutrition": 2, "seconds": 110, "level": 2}
+      ]
     },
     "market_honey_crisp": {
       "name": "桂蜜脆片",
-      "nutrition": 3,
       "effect": "minecraft:saturation",
-      "seconds": 1,
       "remove": [],
       "thaw": false,
       "tint": "#d47f30",
       "kind": "candy",
-      "description": "短暂获得饱和效果"
+      "tiers": [
+        {"nutrition": 3, "seconds": 1, "level": 1},
+        {"nutrition": 4, "seconds": 2, "level": 1},
+        {"nutrition": 5, "seconds": 3, "level": 1},
+        {"nutrition": 6, "seconds": 4, "level": 1},
+        {"nutrition": 7, "seconds": 5, "level": 1}
+      ]
     },
     "market_salt_candy": {
       "name": "薄荷盐糖",
-      "nutrition": 1,
-      "effect": "",
-      "seconds": 0,
-      "remove": [
-        "minecraft:nausea"
-      ],
+      "effect": "yuanxian:market_salt_candy",
+      "remove": ["minecraft:nausea"],
       "thaw": false,
       "tint": "#7eac93",
       "kind": "candy",
-      "description": "解除反胃"
+      "description": "解除反胃",
+      "protection": "%s 秒内免疫反胃",
+      "tiers": [
+        {"nutrition": 1, "seconds": 0, "qi": 0},
+        {"nutrition": 1, "seconds": 15, "qi": 2},
+        {"nutrition": 1, "seconds": 30, "qi": 4},
+        {"nutrition": 1, "seconds": 45, "qi": 6},
+        {"nutrition": 1, "seconds": 60, "qi": 8}
+      ]
     },
     "market_sesame_candy": {
       "name": "芝麻薄糖",
-      "nutrition": 3,
       "effect": "",
-      "seconds": 0,
       "remove": [],
       "thaw": false,
       "tint": "#865037",
-      "kind": "candy"
+      "kind": "candy",
+      "tiers": [
+        {"nutrition": 3, "seconds": 0, "qi": 0},
+        {"nutrition": 5, "seconds": 0, "qi": 3},
+        {"nutrition": 7, "seconds": 0, "qi": 6},
+        {"nutrition": 9, "seconds": 0, "qi": 9},
+        {"nutrition": 11, "seconds": 0, "qi": 12}
+      ]
     },
     "market_ginger_tea": {
       "name": "姜枣茶",
-      "nutrition": 1,
-      "effect": "",
-      "seconds": 0,
+      "effect": "yuanxian:market_ginger_tea",
       "remove": [],
       "thaw": true,
       "tint": "#b76435",
       "kind": "tea",
-      "description": "清除当前冻伤积累"
+      "description": "清除当前冻伤积累",
+      "protection": "%s 秒内不会积累冻伤",
+      "tiers": [
+        {"nutrition": 1, "seconds": 0},
+        {"nutrition": 1, "seconds": 60},
+        {"nutrition": 1, "seconds": 120},
+        {"nutrition": 1, "seconds": 180},
+        {"nutrition": 1, "seconds": 240}
+      ]
     },
     "market_clear_tea": {
       "name": "醒神茶",
-      "nutrition": 1,
-      "effect": "",
-      "seconds": 0,
-      "remove": [
-        "minecraft:blindness",
-        "minecraft:nausea"
-      ],
+      "effect": "yuanxian:market_clear_tea",
+      "remove": ["minecraft:blindness", "minecraft:nausea"],
       "thaw": false,
       "tint": "#8aab69",
       "kind": "tea",
-      "description": "解除失明和反胃"
+      "description": "解除失明和反胃",
+      "protection": "%s 秒内免疫失明和反胃",
+      "tiers": [
+        {"nutrition": 1, "seconds": 0, "qi": 0},
+        {"nutrition": 1, "seconds": 20, "qi": 3},
+        {"nutrition": 1, "seconds": 40, "qi": 6},
+        {"nutrition": 1, "seconds": 60, "qi": 9},
+        {"nutrition": 1, "seconds": 90, "qi": 12}
+      ]
     },
     "market_plum_tea": {
       "name": "乌梅饮",
-      "nutrition": 1,
       "effect": "minecraft:fire_resistance",
-      "seconds": 45,
       "remove": [],
       "thaw": false,
       "tint": "#a35685",
       "kind": "tea",
-      "description": "获得 45 秒抗火"
+      "tiers": [
+        {"nutrition": 1, "seconds": 45, "level": 1},
+        {"nutrition": 1, "seconds": 90, "level": 1},
+        {"nutrition": 1, "seconds": 150, "level": 1},
+        {"nutrition": 1, "seconds": 240, "level": 1},
+        {"nutrition": 1, "seconds": 300, "level": 1}
+      ]
     },
     "market_bamboo_tea": {
       "name": "竹叶茶",
-      "nutrition": 1,
       "effect": "minecraft:water_breathing",
-      "seconds": 45,
       "remove": [],
       "thaw": false,
       "tint": "#639b82",
       "kind": "tea",
-      "description": "获得 45 秒水下呼吸"
+      "tiers": [
+        {"nutrition": 1, "seconds": 45, "level": 1},
+        {"nutrition": 1, "seconds": 90, "level": 1},
+        {"nutrition": 1, "seconds": 150, "level": 1},
+        {"nutrition": 1, "seconds": 240, "level": 1},
+        {"nutrition": 1, "seconds": 300, "level": 1}
+      ]
     },
     "market_mint_tea": {
       "name": "青薄荷茶",
-      "nutrition": 1,
       "effect": "minecraft:speed",
-      "seconds": 50,
       "remove": [],
       "thaw": false,
       "tint": "#87bb9f",
       "kind": "tea",
-      "description": "获得 50 秒速度"
+      "tiers": [
+        {"nutrition": 1, "seconds": 50, "level": 1},
+        {"nutrition": 1, "seconds": 75, "level": 1},
+        {"nutrition": 1, "seconds": 90, "level": 2},
+        {"nutrition": 1, "seconds": 120, "level": 2},
+        {"nutrition": 1, "seconds": 150, "level": 2}
+      ]
     },
     "market_honey_tea": {
       "name": "槐蜜茶",
-      "nutrition": 2,
       "effect": "minecraft:regeneration",
-      "seconds": 4,
       "remove": [],
       "thaw": false,
       "tint": "#cb9b4f",
       "kind": "tea",
-      "description": "获得 4 秒生命恢复"
+      "tiers": [
+        {"nutrition": 2, "seconds": 4, "level": 1},
+        {"nutrition": 2, "seconds": 6, "level": 1},
+        {"nutrition": 2, "seconds": 8, "level": 2},
+        {"nutrition": 2, "seconds": 10, "level": 2},
+        {"nutrition": 2, "seconds": 12, "level": 2}
+      ]
     }
   },
   "shops": {
+    "noodles": {"name": "驿院折街面档", "menu": "noodles"},
+    "candy": {"name": "鱼灯糖摊", "menu": "candy"},
+    "tea": {"name": "街角茶棚", "menu": "tea"},
+    "lamps": {"name": "鱼灯灯彩铺", "menu": "lamps"},
+    "grain": {"name": "驿路粮行", "menu": "grain"},
+    "paper": {"name": "桥头纸墨铺", "menu": "paper"},
+    "general": {"name": "桥头杂货铺", "menu": "general"},
+    "soup": {"name": "羊汤铺", "menu": "soup"},
+    "fur": {"name": "毡布摊"},
+    "wood": {"name": "炭薪摊"},
+    "skewer": {"name": "炙肉摊"}
+  },
+  "products": {
+    "chili_noodles": {"items": ["yuanxian:market_chili_noodles"], "count": 1, "prices": [5, 16, 48, 130, 400]},
+    "egg_noodles": {"items": ["yuanxian:market_egg_noodles"], "count": 1, "prices": [4, 14, 42, 120, 360]},
+    "mushroom_noodles": {"items": ["yuanxian:market_mushroom_noodles"], "count": 1, "prices": [5, 15, 45, 125, 360]},
+    "fish_candy": {"items": ["yuanxian:market_fish_candy"], "count": 1, "prices": [3, 12, 35, 100, 300]},
+    "plum_candy": {"items": ["yuanxian:market_plum_candy"], "count": 1, "prices": [3, 13, 38, 110, 320]},
+    "honey_crisp": {"items": ["yuanxian:market_honey_crisp"], "count": 1, "prices": [3, 12, 35, 100, 300]},
+    "salt_candy": {"items": ["yuanxian:market_salt_candy"], "count": 1, "prices": [3, 13, 38, 110, 320]},
+    "sesame_candy": {"items": ["yuanxian:market_sesame_candy"], "count": 1, "prices": [3, 12, 35, 100, 300]},
+    "ginger_tea": {"items": ["yuanxian:market_ginger_tea"], "count": 1, "prices": [3, 12, 36, 100, 300]},
+    "clear_tea": {"items": ["yuanxian:market_clear_tea"], "count": 1, "prices": [4, 15, 45, 125, 360]},
+    "plum_tea": {"items": ["yuanxian:market_plum_tea"], "count": 1, "prices": [4, 14, 42, 120, 350]},
+    "bamboo_tea": {"items": ["yuanxian:market_bamboo_tea"], "count": 1, "prices": [3, 14, 40, 115, 340]},
+    "mint_tea": {"items": ["yuanxian:market_mint_tea"], "count": 1, "prices": [3, 14, 44, 120, 350]},
+    "honey_tea": {"items": ["yuanxian:market_honey_tea"], "count": 1, "prices": [5, 18, 54, 150, 450]},
+    "beef_noodles": {"items": ["yuanxian:kitchen_beef_noodles"], "count": 1, "prices": [4, 15, 44, 120, 360]},
+    "beef_stew": {"items": ["yuanxian:kitchen_beef_stew"], "count": 1, "prices": [5, 16, 48, 130, 400]},
+    "pumpkin_pancake": {"items": ["yuanxian:kitchen_pumpkin_pancake"], "count": 1, "prices": [3, 12, 36, 110, 320]},
+    "carrot_eggs": {"items": ["yuanxian:kitchen_carrot_eggs"], "count": 1, "prices": [4, 14, 40, 115, 340]},
+    "salmon_soup": {"items": ["yuanxian:kitchen_salmon_soup"], "count": 1, "prices": [5, 16, 46, 125, 400]},
+    "cod_cakes": {"items": ["yuanxian:kitchen_cod_cakes"], "count": 1, "prices": [4, 14, 42, 120, 360]},
+    "honey_pork": {"items": ["yuanxian:kitchen_honey_pork"], "count": 1, "prices": [5, 17, 50, 140, 420]},
+    "dew_lamb": {"items": ["yuanxian:kitchen_dew_lamb"], "count": 1, "prices": [6, 18, 55, 150, 450]},
+    "spirit_mushrooms": {"items": ["yuanxian:kitchen_spirit_mushrooms"], "count": 1, "prices": [5, 17, 52, 145, 430]},
+    "honey_apples": {"items": ["yuanxian:kitchen_honey_apples"], "count": 1, "prices": [4, 15, 45, 125, 360]},
+    "flour": {"items": ["yuanxian:kitchen_flour"], "count": 8, "prices": [3]},
+    "dough": {"items": ["yuanxian:kitchen_dough"], "count": 8, "prices": [4]},
+    "raw_noodles": {"items": ["yuanxian:kitchen_raw_noodles"], "count": 8, "prices": [4]},
+    "ginger": {"items": ["yuanxian:kitchen_ginger"], "count": 2, "prices": [4]},
+    "ginger_mince": {"items": ["yuanxian:kitchen_ginger_mince"], "count": 4, "prices": [3]},
+    "cod_mince": {"items": ["yuanxian:kitchen_cod_mince"], "count": 4, "prices": [4]},
+    "stock": {"items": ["yuanxian:kitchen_stock"], "count": 4, "prices": [4]},
+    "leaf_honey": {"items": ["yuanxian:kitchen_leaf_honey"], "count": 2, "prices": [5]},
+    "fish_lamp": {"items": ["yuanxian:market_fish_lamp"], "count": 1, "prices": [9]},
+    "paper_lamp": {"items": ["yuanxian:market_paper_lamp"], "count": 1, "prices": [4]},
+    "red_lamp": {"items": ["yuanxian:market_red_lamp"], "count": 1, "prices": [5]},
+    "celadon_lamp": {"items": ["yuanxian:market_celadon_lamp"], "count": 1, "prices": [6]},
+    "ningyuan_fertilizer": {"items": ["yuanxian:ningyuan_fertilizer"], "count": 2, "prices": [6]},
+    "ningyuan_fruit_low": {"items": ["yuanxian:ningyuan_fruit_low"], "count": 1, "prices": [24]},
+    "honey_bottle": {"items": ["minecraft:honey_bottle"], "count": 2, "prices": [4]},
+    "amethyst_shard": {"items": ["minecraft:amethyst_shard"], "count": 2, "prices": [12]},
+    "paper": {"items": ["minecraft:paper"], "count": 12, "prices": [2]},
+    "ink_sac": {"items": ["minecraft:ink_sac"], "count": 4, "prices": [2]},
+    "prismarine_shard": {"items": ["minecraft:prismarine_shard"], "count": 4, "prices": [10]},
+    "prismarine_crystals": {"items": ["minecraft:prismarine_crystals"], "count": 4, "prices": [12]},
+    "talisman_paper": {"items": ["yuanxian:talisman_paper"], "count": 8, "prices": [3]},
+    "spiritual_ink": {"items": ["yuanxian:spiritual_ink"], "count": 4, "prices": [3]},
+    "talisman_snare": {"items": ["yuanxian:talisman_snare"], "count": 1, "prices": [10]},
+    "talisman_home": {"items": ["yuanxian:talisman_home"], "count": 1, "prices": [18]},
+    "talisman_recall": {"items": ["yuanxian:talisman_recall"], "count": 1, "prices": [22]},
+    "lightning": {"items": ["yuanxian:talisman_lightning", "yuanxian:talisman_lightning_foundation_establishment", "yuanxian:talisman_lightning_golden_core", "yuanxian:talisman_lightning_nascent_soul", "yuanxian:talisman_lightning_spirit_transformation"], "count": 1, "prices": [10, 30, 100, 300, 900]},
+    "ward": {"items": ["yuanxian:talisman_ward", "yuanxian:talisman_ward_foundation_establishment", "yuanxian:talisman_ward_golden_core", "yuanxian:talisman_ward_nascent_soul", "yuanxian:talisman_ward_spirit_transformation"], "count": 1, "prices": [10, 30, 100, 300, 900]},
+    "blade": {"items": ["yuanxian:talisman_blade", "yuanxian:talisman_blade_foundation_establishment", "yuanxian:talisman_blade_golden_core", "yuanxian:talisman_blade_nascent_soul", "yuanxian:talisman_blade_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "flame": {"items": ["yuanxian:talisman_flame", "yuanxian:talisman_flame_foundation_establishment", "yuanxian:talisman_flame_golden_core", "yuanxian:talisman_flame_nascent_soul", "yuanxian:talisman_flame_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "frost": {"items": ["yuanxian:talisman_frost", "yuanxian:talisman_frost_foundation_establishment", "yuanxian:talisman_frost_golden_core", "yuanxian:talisman_frost_nascent_soul", "yuanxian:talisman_frost_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "repel": {"items": ["yuanxian:talisman_repel", "yuanxian:talisman_repel_foundation_establishment", "yuanxian:talisman_repel_golden_core", "yuanxian:talisman_repel_nascent_soul", "yuanxian:talisman_repel_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "break_shield": {"items": ["yuanxian:talisman_break_shield", "yuanxian:talisman_break_shield_foundation_establishment", "yuanxian:talisman_break_shield_golden_core", "yuanxian:talisman_break_shield_nascent_soul", "yuanxian:talisman_break_shield_spirit_transformation"], "count": 1, "prices": [10, 30, 100, 300, 900]},
+    "break_armor": {"items": ["yuanxian:talisman_break_armor", "yuanxian:talisman_break_armor_foundation_establishment", "yuanxian:talisman_break_armor_golden_core", "yuanxian:talisman_break_armor_nascent_soul", "yuanxian:talisman_break_armor_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "iron_skin": {"items": ["yuanxian:talisman_iron_skin", "yuanxian:talisman_iron_skin_foundation_establishment", "yuanxian:talisman_iron_skin_golden_core", "yuanxian:talisman_iron_skin_nascent_soul", "yuanxian:talisman_iron_skin_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "poise": {"items": ["yuanxian:talisman_poise", "yuanxian:talisman_poise_foundation_establishment", "yuanxian:talisman_poise_golden_core", "yuanxian:talisman_poise_nascent_soul", "yuanxian:talisman_poise_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "unbind": {"items": ["yuanxian:talisman_unbind", "yuanxian:talisman_unbind_foundation_establishment", "yuanxian:talisman_unbind_golden_core", "yuanxian:talisman_unbind_nascent_soul", "yuanxian:talisman_unbind_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "heal": {"items": ["yuanxian:talisman_heal", "yuanxian:talisman_heal_foundation_establishment", "yuanxian:talisman_heal_golden_core", "yuanxian:talisman_heal_nascent_soul", "yuanxian:talisman_heal_spirit_transformation"], "count": 1, "prices": [8, 24, 60, 200, 600]},
+    "regeneration": {"items": ["yuanxian:talisman_regeneration", "yuanxian:talisman_regeneration_foundation_establishment", "yuanxian:talisman_regeneration_golden_core", "yuanxian:talisman_regeneration_nascent_soul", "yuanxian:talisman_regeneration_spirit_transformation"], "count": 1, "prices": [10, 30, 100, 300, 900]},
+    "general_bag": {"items": ["yuanxian:storage_bag_general_qi_refining", "yuanxian:storage_bag_general_foundation_establishment", "yuanxian:storage_bag_general_golden_core", "yuanxian:storage_bag_general_nascent_soul", "yuanxian:storage_bag_general_spirit_transformation"], "count": 1, "prices": [48, 160, 500, 1600, 5000]},
+    "material_bag": {"items": ["yuanxian:storage_bag_material_qi_refining", "yuanxian:storage_bag_material_foundation_establishment", "yuanxian:storage_bag_material_golden_core", "yuanxian:storage_bag_material_nascent_soul", "yuanxian:storage_bag_material_spirit_transformation"], "count": 1, "prices": [60, 200, 600, 1800, 5600]},
+    "manual_bag": {"items": ["yuanxian:storage_bag_manual_qi_refining", "yuanxian:storage_bag_manual_foundation_establishment", "yuanxian:storage_bag_manual_golden_core", "yuanxian:storage_bag_manual_nascent_soul", "yuanxian:storage_bag_manual_spirit_transformation"], "count": 1, "prices": [60, 200, 600, 1800, 5600]},
+    "spirit_stone_bag": {"items": ["yuanxian:spirit_stone_bag"], "count": 1, "prices": [36]},
+    "loadout_slip": {"items": ["yuanxian:loadout_slip"], "count": 1, "prices": [30]},
+    "array_stone": {"items": ["yuanxian:array_stone"], "count": 1, "prices": [24]},
+    "array_stone_refined": {"items": ["yuanxian:array_stone_refined"], "count": 1, "prices": [100]},
+    "array_stone_supreme": {"items": ["yuanxian:array_stone_supreme"], "count": 1, "prices": [300]},
+    "logistics_speed": {"items": ["yuanxian:logistics_speed"], "count": 1, "prices": [18]},
+    "logistics_speed_2": {"items": ["yuanxian:logistics_speed_2"], "count": 1, "prices": [100]},
+    "logistics_speed_3": {"items": ["yuanxian:logistics_speed_3"], "count": 1, "prices": [300]},
+    "logistics_filter": {"items": ["yuanxian:logistics_filter"], "count": 1, "prices": [20]},
+    "logistics_capacity": {"items": ["yuanxian:logistics_capacity"], "count": 1, "prices": [32]},
+    "fire_capture_bottle": {"items": ["yuanxian:fire_capture_bottle"], "count": 1, "prices": [240]},
+    "forging_hammer": {"items": ["yuanxian:forging_hammer"], "count": 1, "prices": [12]},
+    "bamboo_handle": {"items": ["yuanxian:bamboo_handle"], "count": 1, "prices": [6]},
+    "xuantie_forging_hammer": {"items": ["yuanxian:xuantie_forging_hammer"], "count": 1, "prices": [60]},
+    "chitong_forging_hammer": {"items": ["yuanxian:chitong_forging_hammer"], "count": 1, "prices": [220]},
+    "netherite_forging_hammer": {"items": ["yuanxian:netherite_forging_hammer"], "count": 1, "prices": [10000]},
+    "ningyuan_handle": {"items": ["yuanxian:ningyuan_handle"], "count": 1, "prices": [20]},
+    "thorn_bone_handle": {"items": ["yuanxian:thorn_bone_handle"], "count": 1, "prices": [28]},
+    "xuantie_handle": {"items": ["yuanxian:xuantie_handle"], "count": 1, "prices": [120]},
+    "chitong_handle": {"items": ["yuanxian:chitong_handle"], "count": 1, "prices": [320]},
+    "seal_copper": {"items": ["yuanxian:seal_disc_copper"], "count": 1, "prices": [20]},
+    "seal_plain": {"items": ["yuanxian:seal_disc_plain"], "count": 1, "prices": [15]},
+    "seal_xuantie": {"items": ["yuanxian:seal_disc_xuantie"], "count": 1, "prices": [60]},
+    "seal_mineral": {"items": ["yuanxian:seal_disc_mineral"], "count": 1, "prices": [36]},
+    "seal_repair": {"items": ["yuanxian:seal_disc_repair"], "count": 1, "prices": [36]},
+    "seal_weapon": {"items": ["yuanxian:seal_disc_weapon"], "count": 1, "prices": [36]},
+    "seal_crystal": {"items": ["yuanxian:seal_disc_crystal"], "count": 1, "prices": [130]},
+    "seal_pairing": {"items": ["yuanxian:seal_disc_pairing"], "count": 1, "prices": [150]},
+    "seal_reserve": {"items": ["yuanxian:seal_disc_reserve"], "count": 1, "prices": [160]},
+    "seal_bundle": {"items": ["yuanxian:seal_disc_bundle"], "count": 1, "prices": [200]},
+    "seal_treasure": {"items": ["yuanxian:seal_disc_treasure"], "count": 1, "prices": [500]},
+    "seal_risky": {"items": ["yuanxian:seal_disc_risky"], "count": 1, "prices": [420]}
+  },
+  "menus": {
     "noodles": {
-      "name": "驿院折街面档",
-      "offers": [
-        [
-          "yuanxian:kitchen_beef_noodles",
-          1,
-          4
-        ],
-        [
-          "yuanxian:market_chili_noodles",
-          1,
-          5
-        ],
-        [
-          "yuanxian:market_egg_noodles",
-          1,
-          4
-        ],
-        [
-          "yuanxian:market_mushroom_noodles",
-          1,
-          5
-        ],
-        [
-          "yuanxian:kitchen_pumpkin_pancake",
-          1,
-          3
-        ],
-        [
-          "yuanxian:kitchen_cod_cakes",
-          1,
-          4
-        ],
-        [
-          "yuanxian:kitchen_spirit_mushrooms",
-          1,
-          5
-        ],
-        [
-          "yuanxian:kitchen_salmon_soup",
-          1,
-          5
-        ]
-      ]
+      "common": ["chili_noodles", "egg_noodles", "mushroom_noodles", "beef_noodles"],
+      "by_region": {
+        "donghuang": ["beef_stew", "carrot_eggs", "honey_pork", "dew_lamb", "salmon_soup", "cod_cakes", "spirit_mushrooms"],
+        "lingyue": ["carrot_eggs", "beef_stew"],
+        "beiyuan": ["honey_pork", "carrot_eggs"],
+        "donghai": ["cod_cakes"],
+        "ximo": ["honey_pork"],
+        "nanjiang": ["carrot_eggs"],
+        "moyu": ["honey_pork", "beef_stew"]
+      }
     },
-    "candy": {
-      "name": "鱼灯糖摊",
-      "offers": [
-        [
-          "yuanxian:market_fish_candy",
-          1,
-          2
-        ],
-        [
-          "yuanxian:market_plum_candy",
-          2,
-          3
-        ],
-        [
-          "yuanxian:market_honey_crisp",
-          2,
-          3
-        ],
-        [
-          "yuanxian:market_salt_candy",
-          2,
-          2
-        ],
-        [
-          "yuanxian:market_sesame_candy",
-          3,
-          2
-        ],
-        [
-          "yuanxian:kitchen_honey_apples",
-          1,
-          3
-        ],
-        [
-          "minecraft:honey_bottle",
-          1,
-          2
-        ],
-        [
-          "minecraft:sugar",
-          8,
-          2
-        ]
-      ]
-    },
-    "tea": {
-      "name": "街角茶棚",
-      "offers": [
-        [
-          "yuanxian:market_ginger_tea",
-          1,
-          3
-        ],
-        [
-          "yuanxian:market_clear_tea",
-          1,
-          4
-        ],
-        [
-          "yuanxian:market_plum_tea",
-          1,
-          4
-        ],
-        [
-          "yuanxian:market_bamboo_tea",
-          1,
-          3
-        ],
-        [
-          "yuanxian:market_mint_tea",
-          1,
-          3
-        ],
-        [
-          "yuanxian:market_honey_tea",
-          1,
-          4
-        ],
-        [
-          "minecraft:glass_bottle",
-          2,
-          1
-        ],
-        [
-          "minecraft:honey_bottle",
-          2,
-          4
-        ]
-      ]
-    },
-    "lamps": {
-      "name": "鱼灯灯彩铺",
-      "offers": [
-        [
-          "yuanxian:market_fish_lamp",
-          1,
-          9
-        ],
-        [
-          "yuanxian:market_paper_lamp",
-          1,
-          4
-        ],
-        [
-          "yuanxian:market_red_lamp",
-          1,
-          5
-        ],
-        [
-          "yuanxian:market_celadon_lamp",
-          1,
-          6
-        ],
-        [
-          "minecraft:candle",
-          4,
-          2
-        ],
-        [
-          "minecraft:chain",
-          4,
-          3
-        ],
-        [
-          "minecraft:glowstone_dust",
-          4,
-          5
-        ],
-        [
-          "minecraft:lantern",
-          2,
-          3
-        ]
-      ]
-    },
-    "grain": {
-      "name": "驿路粮行",
-      "offers": [
-        [
-          "yuanxian:kitchen_flour",
-          8,
-          3
-        ],
-        [
-          "yuanxian:kitchen_raw_noodles",
-          8,
-          4
-        ],
-        [
-          "minecraft:wheat",
-          8,
-          2
-        ],
-        [
-          "minecraft:wheat_seeds",
-          12,
-          1
-        ],
-        [
-          "minecraft:beetroot_seeds",
-          12,
-          2
-        ],
-        [
-          "minecraft:carrot",
-          8,
-          3
-        ],
-        [
-          "minecraft:potato",
-          8,
-          3
-        ],
-        [
-          "minecraft:pumpkin",
-          4,
-          3
-        ],
-        [
-          "yuanxian:kitchen_ginger",
-          4,
-          4
-        ],
-        [
-          "yuanxian:kitchen_dough",
-          4,
-          3
-        ]
-      ]
-    },
-    "paper": {
-      "name": "桥头纸墨铺",
-      "offers": [
-        [
-          "yuanxian:talisman_paper",
-          8,
-          3
-        ],
-        [
-          "yuanxian:spiritual_ink",
-          4,
-          3
-        ],
-        [
-          "minecraft:paper",
-          12,
-          2
-        ],
-        [
-          "minecraft:ink_sac",
-          4,
-          2
-        ],
-        [
-          "minecraft:book",
-          3,
-          4
-        ],
-        [
-          "minecraft:writable_book",
-          1,
-          3
-        ],
-        [
-          "minecraft:feather",
-          8,
-          2
-        ],
-        [
-          "minecraft:sugar_cane",
-          8,
-          2
-        ],
-        [
-          "minecraft:red_dye",
-          6,
-          2
-        ]
-      ]
-    },
-    "general": {
-      "name": "桥头杂货铺",
-      "offers": [
-        [
-          "minecraft:torch",
-          8,
-          1
-        ],
-        [
-          "minecraft:glass_bottle",
-          3,
-          2
-        ],
-        [
-          "minecraft:bucket",
-          1,
-          5
-        ],
-        [
-          "minecraft:lead",
-          2,
-          4
-        ],
-        [
-          "minecraft:ladder",
-          8,
-          2
-        ],
-        [
-          "minecraft:oak_boat",
-          1,
-          3
-        ],
-        [
-          "minecraft:shears",
-          1,
-          4
-        ],
-        [
-          "minecraft:compass",
-          1,
-          8
-        ],
-        [
-          "minecraft:item_frame",
-          2,
-          3
-        ]
-      ]
+    "diner": {
+      "common": ["beef_stew", "honey_pork", "carrot_eggs"],
+      "by_region": {
+        "lingyue": ["beef_noodles", "dew_lamb", "salmon_soup", "spirit_mushrooms", "cod_cakes"],
+        "ximo": ["cod_cakes"],
+        "nanjiang": ["dew_lamb", "spirit_mushrooms"]
+      }
     },
     "soup": {
-      "name": "羊汤铺",
-      "offers": [
-        [
-          "yuanxian:kitchen_dew_lamb",
-          1,
-          5
-        ],
-        [
-          "yuanxian:kitchen_salmon_soup",
-          1,
-          5
-        ],
-        [
-          "minecraft:rabbit_stew",
-          1,
-          4
-        ],
-        [
-          "minecraft:bread",
-          2,
-          2
-        ]
-      ]
+      "common": ["dew_lamb", "spirit_mushrooms", "salmon_soup"],
+      "by_region": {
+        "beiyuan": ["beef_stew", "cod_cakes"],
+        "moyu": ["carrot_eggs", "cod_cakes"]
+      }
     },
-    "fur": {
-      "name": "毡布摊",
-      "offers": [
-        [
-          "minecraft:white_wool",
-          4,
-          3
-        ],
-        [
-          "minecraft:gray_wool",
-          4,
-          3
-        ],
-        [
-          "minecraft:blue_carpet",
-          6,
-          3
-        ],
-        [
-          "minecraft:leather",
-          3,
-          4
-        ]
-      ]
+    "seafood": {
+      "common": ["salmon_soup", "cod_cakes", "honey_pork"],
+      "by_region": {
+        "donghai": ["dew_lamb", "spirit_mushrooms", "carrot_eggs", "beef_stew"]
+      }
     },
-    "wood": {
-      "name": "炭薪摊",
-      "offers": [
-        [
-          "minecraft:charcoal",
-          8,
-          3
-        ],
-        [
-          "minecraft:spruce_log",
-          8,
-          3
-        ],
-        [
-          "minecraft:campfire",
-          1,
-          3
-        ],
-        [
-          "minecraft:torch",
-          8,
-          1
-        ]
-      ]
+    "tea": {
+      "common": ["ginger_tea", "clear_tea", "honey_tea", "honey_bottle"],
+      "by_region": {
+        "donghuang": ["mint_tea", "plum_tea", "bamboo_tea"],
+        "beiyuan": ["plum_tea", "mint_tea", "bamboo_tea"]
+      }
     },
-    "skewer": {
-      "name": "炙肉摊",
-      "offers": [
-        [
-          "minecraft:cooked_mutton",
-          2,
-          3
-        ],
-        [
-          "minecraft:cooked_beef",
-          2,
-          4
-        ],
-        [
-          "minecraft:cooked_chicken",
-          2,
-          3
-        ],
-        [
-          "minecraft:baked_potato",
-          3,
-          2
-        ]
-      ]
+    "teahouse": {
+      "common": ["plum_tea", "mint_tea", "bamboo_tea"],
+      "by_region": {
+        "donghai": ["honey_tea"],
+        "ximo": ["ginger_tea"],
+        "nanjiang": ["clear_tea"],
+        "moyu": ["ginger_tea"]
+      }
+    },
+    "candy": {
+      "common": ["fish_candy", "plum_candy", "honey_crisp", "salt_candy", "sesame_candy"],
+      "by_region": {
+        "donghuang": ["honey_apples", "pumpkin_pancake"],
+        "lingyue": ["honey_apples", "pumpkin_pancake"],
+        "beiyuan": ["honey_apples", "pumpkin_pancake"],
+        "ximo": ["honey_apples", "pumpkin_pancake"],
+        "nanjiang": ["honey_apples", "pumpkin_pancake"]
+      }
+    },
+    "baker": {
+      "common": ["pumpkin_pancake", "honey_apples", "honey_bottle"]
+    },
+    "grain": {
+      "common": ["flour", "dough", "raw_noodles", "ginger", "ginger_mince", "cod_mince", "stock", "leaf_honey", "ningyuan_fertilizer"],
+      "by_tier": {
+        "2": ["ningyuan_fruit_low"],
+        "3": ["ningyuan_fruit_low"],
+        "4": ["ningyuan_fruit_low"],
+        "5": ["ningyuan_fruit_low"]
+      }
+    },
+    "lamps": {
+      "common": ["fish_lamp", "paper_lamp", "red_lamp", "celadon_lamp"]
+    },
+    "paper": {
+      "common": ["talisman_paper", "spiritual_ink", "talisman_home", "talisman_recall", "talisman_snare", "paper", "ink_sac"],
+      "by_region": {
+        "donghuang": ["blade", "ward", "flame", "heal", "repel", "seal_copper", "seal_plain"],
+        "lingyue": ["lightning", "ward", "repel", "poise", "unbind"],
+        "beiyuan": ["frost", "iron_skin", "ward", "regeneration", "general_bag", "spirit_stone_bag", "loadout_slip"],
+        "donghai": ["lightning", "frost", "break_shield", "blade", "heal"],
+        "ximo": ["flame", "iron_skin", "break_armor", "poise", "repel"],
+        "nanjiang": ["heal", "regeneration", "unbind", "poise", "ward"],
+        "moyu": ["flame", "lightning", "break_armor", "break_shield", "blade"]
+      }
+    },
+    "general": {
+      "common": ["general_bag", "spirit_stone_bag", "loadout_slip"],
+      "by_tier": {
+        "3": ["material_bag", "manual_bag"],
+        "4": ["material_bag", "manual_bag"],
+        "5": ["material_bag", "manual_bag"]
+      },
+      "by_region": {
+        "donghuang": ["forging_hammer", "bamboo_handle"]
+      }
+    },
+    "array": {
+      "common": ["logistics_filter", "logistics_capacity", "amethyst_shard"],
+      "by_tier": {
+        "1": ["array_stone", "logistics_speed"],
+        "2": ["array_stone", "logistics_speed"],
+        "3": ["array_stone_refined", "logistics_speed_2"],
+        "4": ["array_stone_supreme", "logistics_speed_3", "fire_capture_bottle"]
+      }
+    },
+    "engraving": {
+      "common": [],
+      "by_tier": {
+        "2": ["seal_xuantie", "seal_mineral", "seal_repair", "seal_weapon", "xuantie_forging_hammer", "ningyuan_handle", "thorn_bone_handle"],
+        "3": ["seal_crystal", "seal_pairing", "seal_reserve", "seal_bundle", "chitong_forging_hammer", "xuantie_handle"],
+        "4": ["seal_treasure", "seal_risky"]
+      },
+      "by_region": {
+        "donghai": ["prismarine_shard", "prismarine_crystals"],
+        "nanjiang": ["netherite_forging_hammer", "chitong_handle"],
+        "moyu": ["amethyst_shard"]
+      }
+    },
+    "forge": {
+      "common": ["netherite_forging_hammer", "chitong_handle"]
     }
-  },
-  "street_offers": {
-    "silk": [
-      ["minecraft:string", 12, 3],
-      ["minecraft:white_wool", 4, 3],
-      ["minecraft:cyan_wool", 4, 4],
-      ["minecraft:pink_wool", 4, 4],
-      ["minecraft:purple_carpet", 6, 4],
-      ["minecraft:light_blue_banner", 1, 6]
-    ],
-    "cloth": [
-      ["minecraft:white_wool", 4, 3],
-      ["minecraft:red_wool", 4, 4],
-      ["minecraft:blue_wool", 4, 4],
-      ["minecraft:green_wool", 4, 4],
-      ["minecraft:brown_wool", 4, 4],
-      ["minecraft:loom", 1, 5]
-    ],
-    "dye": [
-      ["minecraft:blue_dye", 6, 3],
-      ["minecraft:cyan_dye", 6, 3],
-      ["minecraft:purple_dye", 6, 3],
-      ["minecraft:orange_dye", 6, 3],
-      ["minecraft:red_dye", 6, 2],
-      ["minecraft:green_dye", 6, 2],
-      ["minecraft:loom", 1, 5]
-    ],
-    "carpet": [
-      ["minecraft:yellow_carpet", 6, 3],
-      ["minecraft:red_carpet", 6, 3],
-      ["minecraft:light_blue_carpet", 6, 3],
-      ["minecraft:blue_carpet", 6, 3],
-      ["minecraft:orange_carpet", 6, 3],
-      ["minecraft:magenta_carpet", 6, 4]
-    ],
-    "baker": [
-      ["yuanxian:kitchen_pumpkin_pancake", 1, 3],
-      ["minecraft:bread", 3, 2],
-      ["minecraft:cookie", 6, 2],
-      ["minecraft:pumpkin_pie", 1, 3],
-      ["yuanxian:kitchen_dough", 4, 3]
-    ],
-    "fresh_fish": [
-      ["minecraft:cod", 4, 3],
-      ["minecraft:salmon", 3, 3],
-      ["minecraft:tropical_fish", 2, 3],
-      ["yuanxian:kitchen_cod_mince", 4, 4],
-      ["minecraft:kelp", 12, 2]
-    ],
-    "dried_fish": [
-      ["minecraft:cooked_cod", 3, 3],
-      ["minecraft:dried_kelp", 12, 2],
-      ["minecraft:cooked_salmon", 2, 3],
-      ["minecraft:dried_kelp_block", 2, 3]
-    ],
-    "salted": [
-      ["yuanxian:market_salt_candy", 2, 2],
-      ["minecraft:dried_kelp", 12, 2],
-      ["yuanxian:kitchen_cod_cakes", 1, 4],
-      ["minecraft:cooked_cod", 3, 3],
-      ["yuanxian:kitchen_stock", 2, 3]
-    ],
-    "seafood": [
-      ["yuanxian:kitchen_salmon_soup", 1, 5],
-      ["yuanxian:kitchen_cod_cakes", 1, 4],
-      ["minecraft:cooked_salmon", 2, 3],
-      ["minecraft:cooked_cod", 3, 3],
-      ["yuanxian:kitchen_ginger", 4, 4]
-    ],
-    "coral": [
-      ["minecraft:prismarine_crystals", 3, 5],
-      ["minecraft:prismarine_shard", 4, 4],
-      ["minecraft:brain_coral_block", 2, 6],
-      ["minecraft:tube_coral_block", 2, 6],
-      ["minecraft:bubble_coral_block", 2, 6],
-      ["minecraft:sea_pickle", 3, 3]
-    ],
-    "tackle": [
-      ["minecraft:fishing_rod", 1, 4],
-      ["minecraft:string", 10, 2],
-      ["minecraft:lead", 2, 4],
-      ["minecraft:barrel", 1, 3],
-      ["minecraft:oak_boat", 1, 3],
-      ["minecraft:bucket", 1, 5]
-    ],
-    "glassware": [
-      ["minecraft:glass_bottle", 3, 2],
-      ["minecraft:tinted_glass", 3, 6],
-      ["minecraft:green_stained_glass", 8, 4],
-      ["minecraft:light_blue_stained_glass", 8, 4],
-      ["minecraft:yellow_stained_glass", 8, 4],
-      ["minecraft:glass_pane", 12, 3]
-    ],
-    "pottery": [
-      ["minecraft:flower_pot", 4, 2],
-      ["minecraft:decorated_pot", 1, 4],
-      ["minecraft:brick", 8, 3],
-      ["minecraft:cyan_glazed_terracotta", 4, 4],
-      ["minecraft:white_glazed_terracotta", 4, 4],
-      ["minecraft:black_glazed_terracotta", 4, 4]
-    ],
-    "orchard": [
-      ["minecraft:apple", 5, 3],
-      ["minecraft:sweet_berries", 10, 2],
-      ["minecraft:glow_berries", 6, 3],
-      ["minecraft:melon_slice", 8, 2],
-      ["minecraft:honey_bottle", 1, 2],
-      ["yuanxian:kitchen_honey_apples", 1, 3]
-    ],
-    "melon": [
-      ["minecraft:melon", 2, 2],
-      ["minecraft:melon_slice", 10, 2],
-      ["minecraft:melon_seeds", 10, 2],
-      ["minecraft:pumpkin", 4, 3],
-      ["yuanxian:kitchen_pumpkin_pancake", 1, 3]
-    ],
-    "spice": [
-      ["yuanxian:kitchen_ginger", 4, 4],
-      ["yuanxian:kitchen_ginger_mince", 6, 4],
-      ["minecraft:cocoa_beans", 8, 3],
-      ["minecraft:sugar", 8, 2],
-      ["minecraft:honey_bottle", 1, 2],
-      ["minecraft:brown_mushroom", 4, 3]
-    ],
-    "teahouse": [
-      ["yuanxian:market_plum_tea", 1, 4],
-      ["yuanxian:market_honey_tea", 1, 4],
-      ["yuanxian:market_ginger_tea", 1, 3],
-      ["minecraft:honey_bottle", 1, 2],
-      ["minecraft:glass_bottle", 3, 2]
-    ],
-    "diner": [
-      ["yuanxian:kitchen_beef_stew", 1, 6],
-      ["yuanxian:kitchen_carrot_eggs", 1, 3],
-      ["yuanxian:kitchen_honey_pork", 1, 5],
-      ["yuanxian:kitchen_pumpkin_pancake", 1, 3],
-      ["yuanxian:kitchen_spirit_mushrooms", 1, 5]
-    ],
-    "fungi": [
-      ["minecraft:brown_mushroom", 6, 3],
-      ["minecraft:red_mushroom", 6, 3],
-      ["minecraft:mushroom_stew", 1, 3],
-      ["yuanxian:market_mushroom_noodles", 1, 5],
-      ["yuanxian:kitchen_spirit_mushrooms", 1, 5]
-    ],
-    "bamboo": [
-      ["minecraft:bamboo", 24, 2],
-      ["minecraft:bamboo_planks", 12, 3],
-      ["minecraft:scaffolding", 8, 3],
-      ["minecraft:bamboo_mosaic", 8, 3],
-      ["minecraft:bamboo_raft", 1, 4],
-      ["minecraft:bamboo_trapdoor", 4, 4]
-    ],
-    "garden": [
-      ["minecraft:lily_of_the_valley", 4, 2],
-      ["minecraft:pink_petals", 10, 2],
-      ["minecraft:blue_orchid", 4, 2],
-      ["minecraft:peony", 4, 2],
-      ["minecraft:flower_pot", 4, 2],
-      ["minecraft:azalea", 3, 3]
-    ],
-    "herbs": [
-      ["yuanxian:kitchen_ginger", 4, 4],
-      ["yuanxian:market_ginger_tea", 1, 3],
-      ["yuanxian:market_mint_tea", 1, 3],
-      ["yuanxian:market_bamboo_tea", 1, 3],
-      ["minecraft:fern", 6, 2],
-      ["minecraft:glass_bottle", 3, 2]
-    ],
-    "copper": [
-      ["minecraft:copper_ingot", 3, 6],
-      ["minecraft:lightning_rod", 1, 6],
-      ["minecraft:cut_copper", 4, 7],
-      ["minecraft:copper_grate", 3, 7],
-      ["minecraft:copper_bulb", 1, 8]
-    ],
-    "ironwork": [
-      ["minecraft:iron_nugget", 6, 3],
-      ["minecraft:chain", 4, 3],
-      ["minecraft:iron_bars", 6, 4],
-      ["minecraft:shears", 1, 4],
-      ["minecraft:bucket", 1, 5],
-      ["minecraft:iron_trapdoor", 1, 6]
-    ],
-    "stone": [
-      ["minecraft:polished_blackstone", 12, 3],
-      ["minecraft:polished_basalt", 12, 3],
-      ["minecraft:chiseled_tuff_bricks", 8, 4],
-      ["minecraft:polished_deepslate", 12, 3],
-      ["minecraft:grindstone", 1, 4]
-    ],
-    "crystal": [
-      ["minecraft:amethyst_shard", 3, 4],
-      ["minecraft:amethyst_block", 2, 6],
-      ["minecraft:amethyst_cluster", 1, 8],
-      ["minecraft:calcite", 12, 3],
-      ["minecraft:tinted_glass", 3, 6]
-    ],
-    "forge": [
-      ["minecraft:charcoal", 8, 3],
-      ["minecraft:flint", 8, 2],
-      ["minecraft:furnace", 1, 3],
-      ["minecraft:grindstone", 1, 4],
-      ["minecraft:smithing_table", 1, 7],
-      ["minecraft:stonecutter", 1, 5]
-    ],
-    "metalware": [
-      ["minecraft:lantern", 2, 3],
-      ["minecraft:soul_lantern", 2, 4],
-      ["minecraft:tripwire_hook", 4, 3],
-      ["minecraft:chain", 4, 3],
-      ["minecraft:heavy_weighted_pressure_plate", 1, 4],
-      ["minecraft:item_frame", 2, 3]
-    ]
   }
 }

@@ -1,9 +1,30 @@
 """从施工格检验门扇、设施和成圈的实体墙段。"""
 from collections import deque
+import json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
-from .terrain import PAVE
+from .terrain import PAVE, ROOT
 from .street_details import UNIT
+
+MARKET_CATALOG = ROOT / 'src/main/resources/data/yuanxian/market/catalog.json'
+
+
+def check_trade_cells(w, shops):
+    menus = json.loads(MARKET_CATALOG.read_text())['menus']
+    if set(w.trade_cells.values()) != set(range(1, len(shops) + 1)):
+        raise ValueError(('街铺交易编号不连续', w.city['region_id']))
+    if len({shop['name'] for shop in shops}) != len(shops):
+        raise ValueError(('街铺重复绑定', w.city['region_id']))
+    stands = {place['id']: place for place in w.city['life']['places'] if place['id'].startswith('street_')}
+    if len(stands) != len(shops):
+        raise ValueError(('街铺与岗位数量不符', w.city['region_id']))
+    for number, shop in enumerate(shops, 1):
+        if shop['id'] not in menus:
+            raise ValueError(('街铺缺少货单', shop['name'], shop['id']))
+        stand = stands.get(f'street_{number:02}')
+        if not stand or stand['block_pos'] != shop['counter'] or stand['pos'] != shop['position']:
+            raise ValueError(('柜台与摊主岗位不符', shop['name']))
+
 
 def fixture_checks(w):
     c=w.city
@@ -34,7 +55,10 @@ def fixture_checks(w):
                 if not near:raise ValueError(('生活岗位无站位',row))
                 row['pos']=near[0]
                 if not block:row['block_pos']=near[0]
-    for number,shop in enumerate([s for s in c.get('market',[]) if 'counter' in s],1):
+    shops = [s for s in c.get('market', []) if 'counter' in s]
+    if hasattr(w, 'trade_cells'):
+        check_trade_cells(w, shops)
+    for number,shop in enumerate(shops,1):
         if hasattr(w,'trade_cells'):
             if w.trade_cells.get(tuple(shop['counter']))!=number or state(*shop['counter'])!='yuanxian:capital_street_'+c['region_id']:
                 raise ValueError(('柜身与铺址不符',shop))

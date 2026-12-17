@@ -25,11 +25,27 @@ public final class KitchenFoodItem extends Item {
     }
 
     @Override
+    public Component getName(ItemStack stack) {
+        return FoodTier.name(FoodTier.get(stack), super.getName(stack));
+    }
+
+    public static void serve(ServerPlayer player, KitchenRules.Meal meal, int tier) {
+        player.addEffect(new MobEffectInstance(KitchenContent.effect(meal.id()),
+                KitchenRules.get().heat(tier).duration(), tier - 1));
+    }
+
+    public static Component effectText(KitchenRules.Meal meal, int tier) {
+        return Component.translatable("tooltip.yuanxian." + meal.id(), meal.percent(tier),
+                KitchenRules.get().heat(tier).duration() / 1200).withStyle(ChatFormatting.DARK_GREEN);
+    }
+
+    @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+        int tier = FoodTier.get(stack);
         ItemStack result = super.finishUsingItem(stack, level, entity);
         if (entity instanceof ServerPlayer player) {
             KitchenRuntime.rememberMeal(player);
-            player.addEffect(new MobEffectInstance(KitchenContent.effect(meal.id()), KitchenRules.get().duration));
+            serve(player, meal, tier);
         }
         return result;
     }
@@ -37,7 +53,6 @@ public final class KitchenFoodItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.yuanxian.kitchen.food", meal.nutrition(), meal.saturation()).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("tooltip.yuanxian." + meal.id(), meal.percent(),
-                KitchenRules.get().duration / 1200).withStyle(ChatFormatting.DARK_GREEN));
+        lines.add(effectText(meal, FoodTier.get(stack)));
     }
 }

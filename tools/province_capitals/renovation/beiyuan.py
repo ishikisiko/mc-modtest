@@ -143,11 +143,12 @@ def dress(w, cfg, plan, out):
     with np.load(MARKET, allow_pickle=False) as data:
         field = {k: data[k] for k in data.files}
     names = field['shops'].tolist()
-    found = counters(w, field, dict(zip(names, field['floors'].tolist())))
-    missing = [name for name in names if name not in found]
+    shops = [dict(id=shop, name=name) for name, *_, shop in plan['market'] if shop is not None]
+    wanted = [row['name'] for row in shops]
+    found = counters(w, field, dict(zip(names, field['floors'].tolist())), wanted)
+    missing = [name for name in wanted if name not in found]
     if missing:
         raise ValueError(('预览里找不到这些摊位的柜面', missing))
-    shops = [dict(id=shop, name=name) for name, *_, shop in plan['market']]
     targets = open_counters(w, [(row, found[row['name']]) for row in shops])
     city['market'] = shops
     city['street_signs'] = [dict(name=title, position=[round(v) for v in position])

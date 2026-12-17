@@ -10,13 +10,13 @@ from .terrain import base,load_inputs,market_field,DESIGN,SOURCE,ROOT
 from .lots import populate
 from .streets import connect
 from .defences import draw
-from .checks import fixture_checks
+from .checks import MARKET_CATALOG, fixture_checks
 from .landmarks import LIGHTS, SCULPTURES, emit as emit_landmarks, stamp_armillary, verify_placed
 from .street_details import emit_index
 from province_capitals.game.compile import life_inputs,write
 
 def identity(region, cfg):
-    files=[SOURCE,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
+    files=[SOURCE,MARKET_CATALOG,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
     if cfg.get('masonry'):
         files.extend((ROOT/town_materials.SOURCE, ROOT/'tools/lord_manors/town_materials.py'))
     if cfg.get('streetscape'):

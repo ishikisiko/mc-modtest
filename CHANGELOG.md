@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.205.0
+
+- 七座州城保留 72 处交易柜台，其余 75 处原有柜台只作陈设。各城按当地境界出售食饮、符箓和行囊，部分铺面还出售阵器、篆牒和锻造工具。大额货款可按柜台标价用两种灵石合付。
+- 砖灶可做五阶灵膳。二阶起需要灵料引和灵石，每份灵料引可做八道同阶菜。五阶只接受中品、上品灵石。北原双味暖膳分别保留两道原菜的品阶和时长。
+- 普通打坐与灵石修炼进入吐纳五秒后开始回血。凝露羊肉汤一阶的回血加成降至 40%，五阶为 100%。
+
 ## 0.204.0
 
 - 东荒谷口南关和长谷北关换上大字横匾与成对挑灯，北关两翼增设可透光的木亭，门前按原坡度铺石阶。北原朔仓南关改为带窗廊的雪顶楼，沿城十三座角楼同步换顶。

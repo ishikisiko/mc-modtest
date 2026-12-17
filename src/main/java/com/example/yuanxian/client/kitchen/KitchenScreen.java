@@ -7,12 +7,14 @@ import com.example.yuanxian.client.workstation.MachineArt;
 import com.example.yuanxian.client.workstation.MachineArt.Part;
 import com.example.yuanxian.client.workstation.MachineControl;
 import com.example.yuanxian.client.workstation.WorkstationScreen;
+import com.example.yuanxian.kitchen.FoodTier;
 import com.example.yuanxian.kitchen.KitchenContent;
 import com.example.yuanxian.kitchen.KitchenMenu;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.kitchen.KitchenStoveBlockEntity;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +30,7 @@ import java.util.List;
 public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
     private static final int INK = 0xFF33281B;
     private static final int MUTED = 0xFF64533F;
-    private MachineControl cook, book, earlier, later;
+    private MachineControl cook, book, heat, earlier, later;
     private final List<MachineControl> dishes = new ArrayList<>();
     private boolean choosing;
     private int page;
@@ -44,12 +46,14 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
     protected void init() {
         super.init();
         dishes.clear();
+        heat = control(Part.FIRE, 153, 23, 69, 21, text("heat", FoodTier.label(menu.tier())),
+                b -> send(KitchenMenu.NEXT_TIER));
         book =
                 control(
                         Part.BOOK,
                         12,
                         22,
-                        205,
+                        140,
                         23,
                         Component.literal("食谱"),
                         b -> {
@@ -66,12 +70,12 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
                                     24,
                                     20,
                                     20,
-                                    recipe.result().getHoverName(),
+                                    recipe.result().getItem().getDescription(),
                                     b -> {
                                         send(id);
                                         choosing = false;
                                     })
-                            .item(recipe::result));
+                            .item(() -> recipe.result(menu.tier())));
         }
         earlier = control(Part.LEFT, 5, 25, 17, 17, Component.literal("上一页"), b -> page--);
         later = control(Part.RIGHT, 207, 25, 17, 17, Component.literal("下一页"), b -> page++);
@@ -107,10 +111,12 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         book.visible = !choosing;
+        heat.visible = !choosing && menu.recipe().tiered();
+        heat.setMessage(text("heat", FoodTier.label(menu.tier())));
         book.setMessage(
                 menu.recipe()
                         .result()
-                        .getHoverName()
+                        .getItem().getDescription()
                         .copy()
                         .append(" · " + menu.recipe().method()));
         for (int i = 0; i < dishes.size(); i++)
@@ -121,6 +127,14 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
         cook.setMessage(text(menu.value(MANUAL) == 1 ? "pause" : "start"));
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.tier() > 1) {
+            if (hoveredSlot == menu.getSlot(CATALYST)) {
+                graphics.renderTooltip(font, text("catalyst_hint", menu.heat().catalyst().stack().getHoverName(),
+                        KitchenRules.get().catalystBatches), mouseX, mouseY);
+            } else if (hoveredSlot == menu.getSlot(FUEL)) {
+                graphics.renderTooltip(font, text("stone_hint", minimumStone().getHoverName()), mouseX, mouseY);
+            }
+        }
     }
 
     @Override
@@ -140,8 +154,13 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
             if (ingredient != null) ghost(graphics, slot, ingredient.stack());
         }
         if (recipe.servedInBowl()) ghost(graphics, BOWLS, Items.BOWL.getDefaultInstance());
-        ghost(graphics, FUEL, Items.CHARCOAL.getDefaultInstance());
-        ghost(graphics, PRODUCT, recipe.result());
+        if (menu.heat().usesCharcoal()) {
+            ghost(graphics, FUEL, Items.CHARCOAL.getDefaultInstance());
+        } else {
+            ghost(graphics, FUEL, minimumStone());
+            ghost(graphics, CATALYST, menu.heat().catalyst().stack());
+        }
+        ghost(graphics, PRODUCT, recipe.result(menu.tier()));
         int progress = Math.clamp(menu.value(PROGRESS), 0, recipe.ticks());
         MachineArt.trough(
                 graphics,
@@ -152,6 +171,13 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
                 progress,
                 recipe.ticks(),
                 MachineArt.HEAT);
+    }
+
+    private ItemStack minimumStone() {
+        var stone = menu.heat().minimumStone();
+        int cost = Math.max(0, menu.heat().fireCost() - menu.value(FIRE));
+        int count = Math.max(1, Math.ceilDiv(cost, stone.units().intValueExact()));
+        return new ItemStack(BuiltInRegistries.ITEM.get(stone.item()), count);
     }
 
     private void ghost(GuiGraphics graphics, int index, ItemStack display) {
@@ -167,13 +193,31 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, INK, false);
-        var recipe = menu.recipe();
-
         graphics.drawString(font, text("input"), 15, 50, MUTED, false);
         graphics.drawString(font, text("output"), 156, 50, MUTED, false);
-        graphics.drawString(font, text("bowls"), 17, 84, MUTED, false);
-        graphics.drawString(font, text("fuel"), 58, 84, MUTED, false);
-        graphics.drawString(font, text("status." + menu.value(STATUS)), 13, 121, MUTED, false);
+        graphics.drawString(font, text("bowls"), 15, 84, MUTED, false);
+        graphics.drawString(font, text(menu.tier() == 1 ? "fuel" : "stone"), 47, 84, MUTED, false);
+        if (menu.getSlot(CATALYST).isActive()) graphics.drawString(font, text("catalyst"), 75, 84, MUTED, false);
+        if (menu.tier() > 1) {
+            graphics.drawString(font, text("fire", menu.value(FIRE)), 157, 86, INK, false);
+            graphics.drawString(font, text("cost", menu.heat().fireCost()), 157, 99, MUTED, false);
+        }
+        if (menu.value(BATCHES) > 0) {
+            graphics.drawString(font, text(menu.tier() == 1 ? "charcoal_left" : "catalyst_left",
+                    menu.value(BATCHES)), 157, 112, INK, false);
+        }
+        int status = menu.value(STATUS);
+        if (menu.tier() == 1 && (status == MISSING_CATALYST || status == MISSING_FIRE)) return;
+        Component message = switch (status) {
+            case MISSING_CATALYST -> text("status.6", menu.heat().catalyst().stack().getHoverName());
+            case MISSING_FIRE -> {
+                var stack = menu.getSlot(FUEL).getItem();
+                int missing = menu.heat().fireCost() - menu.value(FIRE) - menu.heat().units(stack) * stack.getCount();
+                yield text("status.7", missing, minimumStone().getHoverName());
+            }
+            default -> text("status." + status);
+        };
+        graphics.drawString(font, message, 13, 121, MUTED, false);
     }
 
     @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)

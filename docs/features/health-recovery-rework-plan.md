@@ -1,6 +1,6 @@
 # 筑基后取消自动回血与全境界恢复途径调整方案
 
-2026-12-09 设计，0.196.2 实施。本文记录筑基进入辟谷后取消脱战自动缓回，以及打坐调息、睡床过夜、客栈疗养与丹药的规则、数值与实现入口。羊肉汤加成更新至 0.196.3，客栈州别报价更新至 0.196.4。
+2026-12-09 设计，0.196.2 实施。本文记录筑基进入辟谷后取消脱战自动缓回，以及打坐调息、睡床过夜、客栈疗养与丹药的规则、数值与实现入口。客栈州别报价更新至 0.196.4，打坐回血延迟和羊肉汤分阶更新至 0.205.0。
 
 ---
 
@@ -25,9 +25,9 @@
 
 | 途径 | 适用境界 | 触发与限制条件 | 恢复效果 |
 |---|---|---|---|
-| 原版饱食度自然回血 | 凡人、炼气 | 炼气脱战时按最大生命折算，受「凝露羊肉汤」`+100%` 加成。筑基进入辟谷后完全停用 | 原版饱食度触发 |
+| 原版饱食度自然回血 | 凡人、炼气 | 炼气脱战时按最大生命折算，按「凝露羊肉汤」品阶增加回复量。筑基进入辟谷后完全停用 | 原版饱食度触发 |
 | 筑基站立/赶路脱战缓回 | 取消 | 移除 [KitchenRuntime.java](../../src/main/java/com/example/yuanxian/kitchen/KitchenRuntime.java) 中辟谷期的自动脱战回血逻辑 | 无 |
-| 打坐调息回血 | 全境界（已觉醒可打坐者） | 处于普通打坐吐纳（完成准备期，未处于研读、修习、升炼、突破或渡劫）；移动、挥手或受击按现有规则自动中止打坐；不依赖原版 `naturalRegeneration` 规则 | 每 20 tick 恢复 `1.5%` 最大生命（空血回满约 67 秒），食用「凝露羊肉汤」后提高至 `3%` |
+| 打坐调息回血 | 全境界（已觉醒可打坐者） | 处于普通打坐吐纳（完成准备期，未处于研读、修习、升炼、突破或渡劫）；移动、挥手或受击按现有规则自动中止打坐；不依赖原版 `naturalRegeneration` 规则 | 连续吐纳 100 tick 时首次恢复最大生命的 `1.5%`，之后每 20 tick 恢复一次。一至五阶凝露羊肉汤将回复量分别提高 40%、55%、70%、85%、100% |
 | 睡床过夜回血 | 全境界 | 完整睡过一夜跳过黑夜，且事件触发时玩家处于床上睡眠状态；中途手动起床、受击打断或床被破坏不触发 | 恢复 `100%` 最大生命 |
 | 客栈疗养 | 全境界 | 掌柜当值、空客床、安全脱战（`rest_safe_ticks: 100`）、未燃烧、存在可恢复资源、按客栈所在州付费及 2400 tick 冷却校验 | 一次恢复 `100%` 最大生命与 `100%` 灵力 |
 | 治疗丹药 | 全境界 | 不要求脱战，战斗中可直接服用，继续遵守 600 tick 冷却 | 沿用现有回春丹瞬回与养元丹持续回血规则 |
@@ -40,16 +40,16 @@
 ### 3.1 取消辟谷自动缓回并改为全境界打坐调息回血
 
 1. **普通打坐判定**：
-   - [CultivationEvents.java](../../src/main/java/com/example/yuanxian/cultivation/CultivationEvents.java) 在处理当 tick 的打坐中断和试炼后调用回血入口。判定与 [SpiritualPowerRuntime.java](../../src/main/java/com/example/yuanxian/cultivation/qi/SpiritualPowerRuntime.java) 一致，普通打坐和灵石吐纳均须满足 `status.state().meditating() && status.study().isEmpty() && status.practice().isEmpty()`。
+   - [CultivationEvents.java](../../src/main/java/com/example/yuanxian/cultivation/CultivationEvents.java) 在处理当 tick 的打坐中断和试炼后调用回血入口。[MeditationSession.java](../../src/main/java/com/example/yuanxian/cultivation/meditation/MeditationSession.java) 按本次会话累计正式吐纳时间。普通打坐和灵石修炼可以调息，灵石耗尽转为普通打坐时继续计时，打断后重新入定则从头计时。
    - 准备期（`PREPARATION_TICKS`）、研读秘籍、修习/升炼招式、大境界试炼及冲关突破均不触发此回血。
 2. **结算方式与数据来源**：
-   - 复用 [kitchen/rules.json](../../src/main/resources/data/yuanxian/kitchen/rules.json) 中的 `recovery_interval_ticks`（保持 `20`）与 `recovery_fraction`（从 `0.0033333333333333335` 调整为 `0.015`，位于 [KitchenRules.java](../../src/main/java/com/example/yuanxian/kitchen/KitchenRules.java) 既有的 `[0.00001, 0.1]` 合法区间内）。
+   - 使用 [kitchen/rules.json](../../src/main/resources/data/yuanxian/kitchen/rules.json) 中的 `recovery_delay_ticks`（不含入定准备）、`recovery_interval_ticks` 与 `recovery_fraction`（从 `0.0033333333333333335` 调整为 `0.015`，位于 [KitchenRules.java](../../src/main/java/com/example/yuanxian/kitchen/KitchenRules.java) 既有的 `[0.00001, 0.1]` 合法区间内）。
    - 服务端每次结算走 `HealingRuntime.heal(player, amount, MEDITATION_HEAL)`，使用独立来源 ID（例如 `yuanxian:kitchen/meditation_recovery`），确保受治疗上限、增疗/减疗修饰符和死亡保护统一约束。
    - 玩家存活、非旁观、生命未满且满足普通打坐条件时生效，不检查 `fasting(player)`，也不检查 `GameRules.RULE_NATURAL_REGENERATION`。
 3. **灵膳「凝露羊肉汤」衔接**：
    - 炼气期脱战状态下的原版自然回血继续乘以 `1 + percent(server, "kitchen_dew_lamb") / 100.0F`。
    - 全境界打坐调息回血同样乘以 `1 + percent(player, "kitchen_dew_lamb") / 100.0F`。
-   - 修改 [tools/kitchen/generate.py](../../tools/kitchen/generate.py) 中 `TOOLTIPS["dew_lamb"]` 文案（改为说明加成脱战自然回血与打坐调息回血速度），重新运行生成器刷新 `zh_cn.json` 与 `en_us.json`，并通过 `python3 tools/validate_language_assets.py` 校验。
+   - 普通灵膳和玄武合煨的原菜各按实际品阶读取回复加成，菜效不会缩短调息等待时间。
 
 ### 3.2 全境界睡床过夜回血
 
@@ -98,6 +98,6 @@
 2. **规则与商业单元测试**：运行 `CommerceRules` / `WorldSimCommerceTest` 及厨房规则加载测试，确认 `rest_health_fraction = 1.0`、`rest_qi_fraction = 1.0` 和 `recovery_fraction = 0.015` 解析通过。
 3. **新增或补充行为校验**：
    - 筑基期脱战站立/行走不自动回血；
-   - 凡人/炼气/筑基及以上在普通打坐时按比例回血，在研读、修习或受击中断时不触发调息回血，携带「凝露羊肉汤」效果时调息回血速度翻倍；
+   - 凡人/炼气/筑基及以上在普通打坐时按比例回血，在研读、修习或受击中断时不触发调息回血，检查打断重计及五阶「凝露羊肉汤」各档的实际加成；
    - 完整睡过一夜后仅正在床上睡眠的玩家回满生命，中途提前起床不回血；
    - 客栈疗养一次回满生命与灵力并正常进入冷却。

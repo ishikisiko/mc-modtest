@@ -16,9 +16,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class MarketBlock extends Block {
     private final VoxelShape shape;
-    private final MarketContent.Shop shop;
+    private final MarketCatalog.Shop shop;
 
-    MarketBlock(Properties properties, List<int[]> boxes, MarketContent.Shop shop) {
+    MarketBlock(Properties properties, List<int[]> boxes, MarketCatalog.Shop shop) {
         super(properties.dynamicShape());
         var combined = Shapes.empty();
         for (int[] b : boxes) combined = Shapes.or(combined, box(b[0], b[1], b[2], b[3], b[4], b[5]));

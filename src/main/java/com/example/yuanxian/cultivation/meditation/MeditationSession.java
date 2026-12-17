@@ -27,7 +27,7 @@ final class MeditationSession {
     private final double anchorZ;
     private final ResourceKey<Level> dimension;
     private int preparationTicks;
-    private int activeMeditationTicks;
+    private long activeMeditationTicks;
     private int advancementTicks;
     int foundationQuality;
     boolean foundationSuccess;
@@ -222,11 +222,12 @@ final class MeditationSession {
             return false;
         }
         activeMeditationTicks++;
-        if (activeMeditationTicks >= BasicBreathingSettlement.SETTLEMENT_INTERVAL_TICKS) {
-            activeMeditationTicks = 0;
-            return true;
-        }
-        return false;
+        return activeMeditationTicks % BasicBreathingSettlement.SETTLEMENT_INTERVAL_TICKS == 0;
+    }
+
+    boolean recoveryDue(int delay, int interval) {
+        return (mode == MeditationMode.NORMAL || mode == MeditationMode.SPIRIT)
+                && activeMeditationTicks >= delay && (activeMeditationTicks - delay) % interval == 0;
     }
 
     BasicBreathingSettlement.Remainders settlementRemainders() {

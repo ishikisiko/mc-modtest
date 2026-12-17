@@ -451,6 +451,11 @@ public final class MeditationManager {
                 .orElseGet(() -> status(player.getUUID()));
     }
 
+    public static boolean recoveryDue(ServerPlayer player, int delay, int interval) {
+        var session = SESSIONS.get(player.getUUID());
+        return session != null && session.recoveryDue(delay, interval) && status(player).state().meditating();
+    }
+
     public static MeditationStatus status(UUID playerId) {
         MeditationSession session = SESSIONS.get(Objects.requireNonNull(playerId, "playerId"));
         return session == null

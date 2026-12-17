@@ -2,7 +2,7 @@
 
 盒子、人物、灯笼和双面匾额由 lingyue_preview.py 预先换到城坐标，terrain.scenery 不再把这些盒子铺成整格。
 这里从预览柜面中心认出有货铺子的交易格与买家站位，再交给 street_details.install 打包。
-药栈、山货行、菜果摊和药市五个摊位没有对应货单，只作陈设。
+未在州城蓝图中指定货单的铺摊只作陈设。
 """
 import math
 
@@ -14,11 +14,6 @@ from . import gate_fittings
 from .terrain import PAVE, market_field
 
 FIELD = market_field('lingyue')
-# 沿用原先挂牌柜台的货单分配。
-STOCK = {'南关面馆': 'noodles', '山茶铺': 'tea', '桂蜜糖画': 'candy', '锦灯坊': 'lamps', '松烟纸墨': 'paper',
-         '驿路粮行': 'grain', '竹篾杂货': 'general', '客栈汤面': 'noodles', '泉边茶楼': 'tea', '桥脚茶棚': 'tea',
-         '芝麻酥糖': 'candy', '本草书铺': 'paper', '东埠粮仓': 'grain', '南坊米市': 'grain', '行旅杂货': 'general',
-         '竹纸灯摊': 'lamps'}
 
 
 def pave(w, aprons, lanes):
@@ -62,12 +57,13 @@ def dress(w, cfg, out):
     with np.load(FIELD, allow_pickle=False) as data:
         field = {k: data[k] for k in data.files}
     names = field['shops'].tolist()
-    wanted = [name for name in names if name in STOCK]
+    stock = cfg['counters']
+    wanted = [name for name in names if name in stock]
     found = counters(w, field, dict(zip(names, field['floors'].tolist())), wanted)
-    missing = [name for name in wanted if name not in found]
+    missing = stock.keys() - found.keys()
     if missing:
         raise ValueError(('预览里找不到这些铺子的柜面', missing))
-    shops = [dict(id=STOCK[name], name=name) for name in wanted]
+    shops = [dict(id=stock[name], name=name) for name in wanted]
     targets = open_counters(w, [(row, found[row['name']]) for row in shops])
     city['market'] = shops
     city['street_signs'] = [dict(name=title, position=[round(v) for v in position])

@@ -14,6 +14,31 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MeditationSessionTest {
     @Test
+    void recoveryCountsOnlyContinuousBreathingAndKeepsTheClockWhenStonesRunOut() {
+        for (var mode : new MeditationMode[]{MeditationMode.NORMAL, MeditationMode.SPIRIT}) {
+            var session = new MeditationSession(mode, 0, 0, 0, Level.OVERWORLD);
+            for (int i = 1; i <= MeditationManager.PREPARATION_TICKS; i++) {
+                session.advancePreparation();
+                assertFalse(session.recoveryDue(100, 20));
+            }
+            for (int tick = 1; tick <= 140; tick++) {
+                boolean settlement = session.advanceMeditationTick();
+                if (mode == MeditationMode.SPIRIT && tick == 80) session.downgradeToNormal();
+                assertEquals(tick % BasicBreathingSettlement.SETTLEMENT_INTERVAL_TICKS == 0, settlement);
+                assertEquals(tick == 100 || tick == 120 || tick == 140, session.recoveryDue(100, 20));
+            }
+            var restarted = new MeditationSession(mode, 0, 0, 0, Level.OVERWORLD);
+            for (int i = 0; i < MeditationManager.PREPARATION_TICKS; i++) restarted.advancePreparation();
+            for (int i = 0; i < 99; i++) restarted.advanceMeditationTick();
+            assertFalse(restarted.recoveryDue(100, 20));
+        }
+        var practice = MeditationSession.practice(ResourceLocation.parse("yuanxian:test"), 0, 0, 0, Level.OVERWORLD);
+        for (int i = 0; i < MeditationManager.PREPARATION_TICKS; i++) practice.advancePreparation();
+        for (int i = 0; i < 100; i++) practice.advanceMeditationTick();
+        assertFalse(practice.recoveryDue(100, 20));
+    }
+
+    @Test
     void normalAndSpiritPreparationTakeExactlyFortyTicks() {
         for (MeditationMode mode : new MeditationMode[]{MeditationMode.NORMAL, MeditationMode.SPIRIT}) {
             MeditationSession session = new MeditationSession(mode, 1, 2, 3, Level.OVERWORLD);
@@ -140,6 +165,10 @@ class MeditationSessionTest {
             assertFalse(session.advanceMeditationTick());
         }
         assertTrue(session.advanceMeditationTick());
+
+        for (int tick = BasicBreathingSettlement.SETTLEMENT_INTERVAL_TICKS; tick < 100; tick++)
+            session.advanceMeditationTick();
+        assertFalse(session.recoveryDue(100, 20));
 
         StudyProgress later = new StudyProgress(technique, 131, 12_000, 6_000, 50);
         session.updateStudyProgress(later);

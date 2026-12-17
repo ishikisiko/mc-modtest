@@ -42,6 +42,11 @@
     "native_sites":["manor","landmark","qianji","gate","inn","market","apothecary","smith","terrace","stone_terrace","pine_gallery","bamboo","house_057","guide"],
     "turns":[3,0,2,0,2,2,3,0,0,0,0,0,2,3],
     "repeat_houses":["house_028","house_051","house_003","house_044","house_025","house_003","house_026"],
-    "street_details":"南关下市"
+    "street_details":"南关下市",
+    "counters":{
+      "南关面馆":"noodles", "客栈汤面":"diner", "山茶铺":"tea", "泉边茶楼":"teahouse",
+      "桂蜜糖画":"candy", "锦灯坊":"lamps", "驿路粮行":"grain", "松烟纸墨":"paper",
+      "行旅杂货":"general", "竹篾杂货":"array", "本草书铺":"engraving"
+    }
   }
 }

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import static com.example.yuanxian.kitchen.KitchenStoveBlockEntity.*;
 
 public final class KitchenMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 232, HEIGHT = 226, TOGGLE_COOK = 80;
+    public static final int WIDTH = 232, HEIGHT = 226, TOGGLE_COOK = 80, NEXT_TIER = 81;
     private final Container container;
     private final ContainerData data;
 
@@ -29,8 +29,9 @@ public final class KitchenMenu extends AbstractContainerMenu {
         this.container = container;
         this.data = data;
         for (int slot = 0; slot < INPUTS; slot++) addKitchenSlot(slot, 16 + 18 * slot, 63);
-        addKitchenSlot(BOWLS, 18, 97);
-        addKitchenSlot(FUEL, 59, 97);
+        addKitchenSlot(BOWLS, 16, 97);
+        addKitchenSlot(FUEL, 48, 97);
+        addKitchenSlot(CATALYST, 80, 97);
         addKitchenSlot(PRODUCT, 157, 63);
         addKitchenSlot(BUCKETS, 180, 63);
         addKitchenSlot(BOTTLES, 199, 63);
@@ -44,11 +45,14 @@ public final class KitchenMenu extends AbstractContainerMenu {
 
     private void addKitchenSlot(int index, int x, int y) {
         addSlot(new Slot(container, index, x, y) {
-            @Override public boolean mayPlace(ItemStack stack) { return accepts(recipe(), index, stack); }
+            @Override public boolean mayPlace(ItemStack stack) { return accepts(recipe(), tier(), index, stack); }
+            @Override public boolean isActive() { return index != CATALYST || tier() > 1 || hasItem(); }
         });
     }
 
     public int value(int index) { return data.get(index); }
+    public int tier() { return Math.clamp(value(TIER), 1, FoodTier.MAX); }
+    public KitchenRules.Heat heat() { return KitchenRules.get().heat(tier()); }
     public KitchenRules.Recipe recipe() {
         var list = KitchenRules.get().stove;
         return list.get(Math.clamp(data.get(SELECTED), 0, list.size() - 1));
@@ -68,7 +72,7 @@ public final class KitchenMenu extends AbstractContainerMenu {
         ItemStack original = stack.copy();
         if (index < SIZE) {
             if (!moveItemStackTo(stack, SIZE, slots.size(), true)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, 0, PRODUCT, false)) {
+        } else if (!moveToStove(stack)) {
             int hotbar = slots.size() - 9;
             if (index < hotbar && !moveItemStackTo(stack, hotbar, slots.size(), false)
                     || index >= hotbar && !moveItemStackTo(stack, SIZE, hotbar, false)) return ItemStack.EMPTY;
@@ -78,5 +82,12 @@ public final class KitchenMenu extends AbstractContainerMenu {
         if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;
         slot.onTake(player, stack);
         return original;
+    }
+
+    private boolean moveToStove(ItemStack stack) {
+        for (int i = 0; i < PRODUCT; i++) {
+            if (getSlot(i).mayPlace(stack) && moveItemStackTo(stack, i, i + 1, false)) return true;
+        }
+        return false;
     }
 }

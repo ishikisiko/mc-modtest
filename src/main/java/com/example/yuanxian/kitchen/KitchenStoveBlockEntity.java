@@ -23,14 +23,18 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 
 public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
-    public static final int INPUTS = 5, BOWLS = 5, FUEL = 6, PRODUCT = 7, BUCKETS = 8, BOTTLES = 9, SIZE = 10;
-    public static final int DATA_SIZE = 5;
-    public static final int SELECTED = 0, PROGRESS = 1, MANUAL = 2, CHARCOAL = 3, STATUS = 4;
+    public static final int INPUTS = 5, BOWLS = 5, FUEL = 6, CATALYST = 7, PRODUCT = 8, BUCKETS = 9, BOTTLES = 10, SIZE = 11;
+    public static final int DATA_SIZE = 7;
+    public static final int SELECTED = 0, PROGRESS = 1, MANUAL = 2, BATCHES = 3, STATUS = 4, TIER = 5, FIRE = 6;
     public static final int IDLE = 0, COOKING = 1, MISSING_INPUT = 2, MISSING_BOWL = 3, MISSING_FUEL = 4, OUTPUT_BLOCKED = 5;
-    private static final int[] TOP = {0, 1, 2, 3, 4}, LEFT = {FUEL}, RIGHT = {BOWLS}, BOTTOM = {PRODUCT, BUCKETS, BOTTLES}, NONE = {};
+    public static final int MISSING_CATALYST = 6, MISSING_FIRE = 7;
+    private static final int[] TOP = {0, 1, 2, 3, 4}, LEFT = {FUEL}, RIGHT = {BOWLS}, BACK = {CATALYST},
+            BOTTOM = {PRODUCT, BUCKETS, BOTTLES}, NONE = {};
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
-    private int selected, progress, charcoal;
+    private final StoveFuel fuel = new StoveFuel();
+    private int selected, progress;
+    private int requestedTier = 1;
     private int status;
     private boolean manual;
     private final ContainerData data = new ContainerData() {
@@ -39,8 +43,10 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
                 case SELECTED -> selected;
                 case PROGRESS -> progress;
                 case MANUAL -> manual ? 1 : 0;
-                case CHARCOAL -> charcoal;
+                case BATCHES -> fuel.remaining(tier());
                 case STATUS -> status;
+                case TIER -> tier();
+                case FIRE -> fuel.fire();
                 default -> 0;
             };
         }
@@ -61,16 +67,21 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
 
     public KitchenRules.Recipe recipe() { return KitchenRules.get().stove.get(selected); }
 
+    private int tier() { return recipe().tiered() ? requestedTier : 1; }
+
     boolean control(ServerPlayer player, int button) {
         if (!stillValid(player) || player.isSpectator()) return false;
         var recipes = KitchenRules.get().stove;
         if (button >= 0 && button < recipes.size()) {
             if (selected != button) {
                 selected = button;
-                progress = 0;
-                manual = false;
-                setChanged();
+                resetCooking();
             }
+            return true;
+        }
+        if (button == KitchenMenu.NEXT_TIER && recipe().tiered()) {
+            requestedTier = requestedTier % FoodTier.MAX + 1;
+            resetCooking();
             return true;
         }
         if (button == KitchenMenu.TOGGLE_COOK) {
@@ -79,6 +90,13 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
             return true;
         }
         return false;
+    }
+
+    private void resetCooking() {
+        progress = 0;
+        manual = false;
+        status = IDLE;
+        setChanged();
     }
 
     public static KitchenRules.Ingredient material(KitchenRules.Recipe recipe, int slot) {
@@ -90,15 +108,17 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
         return null;
     }
 
-    public static boolean accepts(KitchenRules.Recipe recipe, int slot, ItemStack stack) {
-        if (slot == FUEL) return stack.is(Items.CHARCOAL);
+    public static boolean accepts(KitchenRules.Recipe recipe, int tier, int slot, ItemStack stack) {
+        var heat = KitchenRules.get().heat(tier);
+        if (slot == FUEL) return heat.usesCharcoal() ? stack.is(Items.CHARCOAL) : heat.units(stack) > 0;
+        if (slot == CATALYST) return heat.catalyst() != null && heat.catalyst().matches(stack);
         if (slot == BOWLS) return recipe.servedInBowl() && stack.is(Items.BOWL);
         if (slot < 0 || slot >= INPUTS) return false;
         var ingredient = material(recipe, slot);
         return ingredient != null && ingredient.matches(stack);
     }
 
-    @Override public boolean canPlaceItem(int slot, ItemStack stack) { return accepts(recipe(), slot, stack); }
+    @Override public boolean canPlaceItem(int slot, ItemStack stack) { return accepts(recipe(), tier(), slot, stack); }
 
     private boolean fits(int slot, ItemStack stack) {
         ItemStack old = getItem(slot);
@@ -127,8 +147,12 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
                 return MISSING_INPUT;
         }
         if (recipe.servedInBowl() && !getItem(BOWLS).is(Items.BOWL)) return MISSING_BOWL;
-        if (charcoal == 0 && !getItem(FUEL).is(Items.CHARCOAL)) return MISSING_FUEL;
         if (!fits(PRODUCT, result) || !fits(BUCKETS, buckets) || !fits(BOTTLES, bottles)) return OUTPUT_BLOCKED;
+        int tier = tier();
+        var heat = KitchenRules.get().heat(tier);
+        if (heat.catalyst() != null && fuel.remaining(tier) == 0 && !heat.catalyst().matches(getItem(CATALYST)))
+            return MISSING_CATALYST;
+        if (!fuel.ready(tier, getItem(FUEL))) return heat.usesCharcoal() ? MISSING_FUEL : MISSING_FIRE;
         return COOKING;
     }
 
@@ -141,7 +165,7 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
             return;
         }
         var recipe = recipe();
-        ItemStack result = recipe.result();
+        ItemStack result = recipe.result(tier());
         ItemStack buckets = remainder(recipe, Items.WATER_BUCKET.getDefaultInstance(), Items.BUCKET.getDefaultInstance());
         ItemStack bottles = remainder(recipe, Items.HONEY_BOTTLE.getDefaultInstance(), Items.GLASS_BOTTLE.getDefaultInstance());
         status = ready(recipe, result, buckets, bottles);
@@ -151,17 +175,13 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
             setChanged();
             return;
         }
-        // 检查和出菜在同一个服务器 tick。缺料、停机或取走材料均不会预扣这批投入。
+        // 同一服务端 tick 内核对输入和出菜空间，成功时才消耗食材、灵料和本份火候。
         for (int slot = 0; slot < INPUTS; slot++) {
             var material = material(recipe, slot);
             if (material != null) getItem(slot).shrink(material.count());
         }
         if (recipe.servedInBowl()) getItem(BOWLS).shrink(1);
-        if (charcoal == 0) {
-            getItem(FUEL).shrink(1);
-            charcoal = KitchenRules.get().charcoalBatches;
-        }
-        charcoal--;
+        fuel.spend(tier(), getItem(FUEL), getItem(CATALYST));
         store(PRODUCT, result);
         store(BUCKETS, buckets);
         store(BOTTLES, bottles);
@@ -182,11 +202,12 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
         Direction front = getBlockState().getValue(KitchenStationBlock.FACING);
         if (side == front.getClockWise()) return LEFT;
         if (side == front.getCounterClockWise()) return RIGHT;
+        if (side == front.getOpposite()) return BACK;
         return NONE;
     }
 
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
-        if (!accepts(recipe(), slot, stack)) return false;
+        if (!canPlaceItem(slot, stack)) return false;
         for (int allowed : getSlotsForFace(side)) if (allowed == slot) return true;
         return false;
     }
@@ -202,7 +223,8 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.putInt("recipe", selected);
         tag.putInt("progress", progress);
-        tag.putInt("charcoal", charcoal);
+        tag.putInt("tier", requestedTier);
+        fuel.save(tag);
         tag.putBoolean("manual", manual);
     }
 
@@ -212,7 +234,8 @@ public final class KitchenStoveBlockEntity extends BaseContainerBlockEntity impl
         ContainerHelper.loadAllItems(tag, items, registries);
         selected = Math.clamp(tag.getInt("recipe"), 0, KitchenRules.get().stove.size() - 1);
         progress = Math.clamp(tag.getInt("progress"), 0, recipe().ticks() - 1);
-        charcoal = Math.clamp(tag.getInt("charcoal"), 0, KitchenRules.get().charcoalBatches - 1);
+        requestedTier = Math.clamp(tag.getInt("tier"), 1, FoodTier.MAX);
+        fuel.load(tag);
         manual = tag.getBoolean("manual");
     }
 }
