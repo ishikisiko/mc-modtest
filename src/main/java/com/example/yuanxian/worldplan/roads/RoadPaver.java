@@ -102,10 +102,13 @@ public final class RoadPaver {
 
     /** 区块施工、重读和检查使用相同的两层拆分。高半边下方也填实，低半边露出原材质。 */
     static Column expected(WorldPlan world, RoadRules rules, RoadPlan.Cell cell) {
+        var top = surface(world, rules, cell);
         var foundation = block(cell.band() == 3 ? rules.style.gradeFoundation() : rules.foundation);
+        // 深切岩坡的立面也会暴露。岩石铺到坡脚，草地等表层仍按配置使用底土。
+        if (cell.band() == 3 && top.is(BlockTags.BASE_STONE_OVERWORLD)) foundation = top;
         var lower = cell.baseY() < cell.floorY() ? cutLayer(world, rules, cell, cell.baseY()) : foundation;
         var guard = cell.rail() < 0 ? Blocks.AIR.defaultBlockState() : guardState(cell);
-        return new Column(cell.floorY(), foundation, lower, surface(world, rules, cell), guard);
+        return new Column(cell.floorY(), foundation, lower, top, guard);
     }
     private static void verifyOwned(ServerLevel level,WorldPlan world,RoadRules rules,RoadPlan.Cell c) {
         Column column = expected(world, rules, c);

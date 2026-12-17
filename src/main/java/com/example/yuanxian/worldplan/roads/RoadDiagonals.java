@@ -236,6 +236,8 @@ final class RoadDiagonals {
                         || cell.feet2() != center.feet2()) return false;
             } else {
                 if (cell == null && edge > stamp) return false;
+                // 陡崖处已退为缓坡的地表不侵入通行面；三格支路借用的那圈石缘仍须完整。
+                if (cell != null && cell.band() == 3 && edge == stamp) continue;
                 int expectedBand = Math.abs(u) > stamp + 2 ? 3 : 2;
                 if (cell != null && cell.band() != expectedBand) return false;
             }

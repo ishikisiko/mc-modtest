@@ -22,6 +22,7 @@ public final class RoadOfficialStyle {
         Map<Long,Reach> best=new HashMap<>();
         for(Cell c:carriage){var r=new Reach(0,c.feet2(),c.x(),c.z());best.put(c.key(),r);queue.add(r);}
         int extent=rules.style.curbWidth()+rules.style.gradeWidth();
+        int limit = 2 * rules.maxEarthwork;
         while(!queue.isEmpty()) {
             Reach r=queue.remove();long key=Cell.key(r.x,r.z);if(best.get(key)!=r)continue;
             if(r.distance>0&&allowed.test(r.x,r.z)) {
@@ -47,8 +48,15 @@ public final class RoadOfficialStyle {
                     feet = grade(r.feet2 + rules.style.curbRise2(), ground2,
                             r.distance - rules.style.curbWidth(), rules.style.gradeWidth());
                 }
-                if((isCurb||groundY>seaLevel)&&(!isCurb||seaLevel-groundY<=rules.bridgeMaxDepth)&&Math.abs(feet-Math.max(ground2,(seaLevel+1)*2))<=rules.maxEarthwork*2)
-                    result.add(new Cell(r.x,r.z,feet,false,isCurb?2:3,-1,null,cut));
+                // 山口若只跳过超限的石缘，周围缓坡仍然挖下去，就会留下一根原地形的尖柱。
+                // 陆地改用就近能施工的整格边坡，仍受上方用地许可和原挖填上限约束。
+                if (groundY > seaLevel && Math.abs(feet - ground2) > limit) {
+                    int bank = Math.clamp(feet, ground2 - limit, ground2 + limit);
+                    result.add(new Cell(r.x, r.z, bank, false, 3));
+                } else if (groundY > seaLevel || isCurb && seaLevel - groundY <= rules.bridgeMaxDepth
+                        && Math.abs(feet - (seaLevel + 1) * 2) <= limit) {
+                    result.add(new Cell(r.x, r.z, feet, false, isCurb ? 2 : 3, -1, null, cut));
+                }
             }
             if(r.distance==extent)continue;
             for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++) {
