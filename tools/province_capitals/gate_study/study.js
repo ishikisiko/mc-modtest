@@ -51,6 +51,8 @@ async function display(reset){
 }
 async function study(){
   initializeViewer();
+  // 整城镜头只允许俯视；来路机位在门槛上方 2.2 格，需要能抬头看门楼。
+  controls.maxPolarAngle=Math.PI*.56;
   await prepareDoors();
   document.getElementById('shut').onclick=event=>{
     door.toggle();
