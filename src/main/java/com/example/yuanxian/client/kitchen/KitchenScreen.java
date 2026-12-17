@@ -157,8 +157,8 @@ public final class KitchenScreen extends WorkstationScreen<KitchenMenu> {
         if (menu.heat().usesCharcoal()) {
             ghost(graphics, FUEL, Items.CHARCOAL.getDefaultInstance());
         } else {
-            ghost(graphics, FUEL, minimumStone());
-            ghost(graphics, CATALYST, menu.heat().catalyst().stack());
+            if (menu.value(FIRE) < menu.heat().fireCost()) ghost(graphics, FUEL, minimumStone());
+            if (menu.value(BATCHES) == 0) ghost(graphics, CATALYST, menu.heat().catalyst().stack());
         }
         ghost(graphics, PRODUCT, recipe.result(menu.tier()));
         int progress = Math.clamp(menu.value(PROGRESS), 0, recipe.ticks());

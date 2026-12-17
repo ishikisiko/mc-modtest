@@ -148,6 +148,11 @@ def slant_pieces(row):
 def split_boxes(w,field):
     """只保留原构件露在外面的表面，跨格匾额按原字形切 UV。"""
     blocked = exempt(w)
+    # 摊位即使不再分配交易岗位，柜前原有的两格净空也要保留。
+    for shop in w.city.get('market', []):
+        if 'counter' not in shop and shop['id'] != 'stable':
+            x, y, z = shop['position']
+            blocked[y:y+2, z, x] = True
     cells = defaultdict(bytearray)
     shapes = defaultdict(int)
     light = defaultdict(int)

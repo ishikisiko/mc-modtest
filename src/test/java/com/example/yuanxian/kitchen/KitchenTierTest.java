@@ -36,7 +36,12 @@ class KitchenTierTest {
         }
         for (int invalid : new int[]{0, 6}) {
             assertTrue(FoodTier.CODEC.encodeStart(JsonOps.INSTANCE, invalid).error().isPresent());
-            assertThrows(IllegalArgumentException.class, () -> FoodTier.STREAM_CODEC.encode(Unpooled.buffer(), invalid));
+            var buffer = Unpooled.buffer();
+            try {
+                assertThrows(IllegalArgumentException.class, () -> FoodTier.STREAM_CODEC.encode(buffer, invalid));
+            } finally {
+                buffer.release();
+            }
         }
         assertEquals(5, FoodTier.fromAmplifier(255));
     }

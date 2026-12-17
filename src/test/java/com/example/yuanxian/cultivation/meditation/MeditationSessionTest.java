@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MeditationSessionTest {
     @Test
     void recoveryCountsOnlyContinuousBreathingAndKeepsTheClockWhenStonesRunOut() {
-        for (var mode : new MeditationMode[]{MeditationMode.NORMAL, MeditationMode.SPIRIT}) {
+        for (var mode : new MeditationMode[]{MeditationMode.NORMAL, MeditationMode.SPIRIT, MeditationMode.REFORM}) {
             var session = new MeditationSession(mode, 0, 0, 0, Level.OVERWORLD);
             for (int i = 1; i <= MeditationManager.PREPARATION_TICKS; i++) {
                 session.advancePreparation();

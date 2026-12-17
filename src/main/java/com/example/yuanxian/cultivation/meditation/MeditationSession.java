@@ -226,7 +226,7 @@ final class MeditationSession {
     }
 
     boolean recoveryDue(int delay, int interval) {
-        return (mode == MeditationMode.NORMAL || mode == MeditationMode.SPIRIT)
+        return state.meditating() && study == null && practice == null
                 && activeMeditationTicks >= delay && (activeMeditationTicks - delay) % interval == 0;
     }
 
