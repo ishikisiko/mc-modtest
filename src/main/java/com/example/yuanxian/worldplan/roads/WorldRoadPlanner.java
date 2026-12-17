@@ -122,7 +122,10 @@ public final class WorldRoadPlanner {
                         &&columnAllowed(world,rules,a.region,b.region,x,z,field.ground(x,z))&&field.waterDepth(x,z)<=rules.bridgeMaxDepth;
                     for(var c:body.values())if(!styleAllowed.test(c.x(),c.z()))throw new IllegalStateException("完整公共接坡或官道触及禁止写入列："+c.x()+","+c.z());
                     var styled=RoadOfficialStyle.apply(List.copyOf(body.values()),rules,world.rules().seaLevel,field::ground,styleAllowed);
-                    ArrayList<Cell> cells=new ArrayList<>(RoadGuardrailPlanner.apply(styled,line,rules.guard,
+                    var paving = RoadNetworkGeometry.index(styled);
+                    RoadDiagonals.apply(paving, geometry.centerline(), rules.width, fixed.keySet(), rules,
+                            world.rules().seaLevel, field::ground);
+                    ArrayList<Cell> cells=new ArrayList<>(RoadGuardrailPlanner.apply(List.copyOf(paving.values()),line,rules.guard,
                         rules.style.curbRise2(),world.rules().seaLevel,field::ground));
                     cells.addAll(a.existing);cells.addAll(b.existing);
                     if(cells.size()>rules.maxColumns)throw new IllegalStateException("完整驿道超过路幅预算");

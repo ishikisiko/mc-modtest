@@ -1,6 +1,7 @@
 package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.WorldPlan;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.*;
 import java.util.function.ToIntBiFunction;
 import static com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
@@ -83,6 +84,10 @@ public final class RoadNetworkGeometry {
         }
     }
     public static List<Cell> merge(WorldPlan world,RoadRules rules,List<RoadPlan> routes,List<Cell> previous) {
+        return merge(world, rules, routes, previous, previous);
+    }
+    static List<Cell> merge(WorldPlan world, RoadRules rules, List<RoadPlan> routes, List<Cell> previous,
+                            List<Cell> protectedTreads) {
         Set<Long> allowed=new HashSet<>();Map<Long,Cell> body=new LinkedHashMap<>(),gates=new LinkedHashMap<>();
         for(var route:routes)for(Cell c:route.cells()) {
             if(c.existing()){Cell old=gates.putIfAbsent(c.key(),c);if(old!=null&&old.feet2()!=c.feet2())throw new IllegalStateException("共享城门的只读地坪不一致");continue;}
@@ -92,6 +97,12 @@ public final class RoadNetworkGeometry {
         if(body.size()>rules.maxNetworkColumns)throw new IllegalStateException("路网通行面超过预算");
         List<Cell> styled=RoadOfficialStyle.apply(List.copyOf(body.values()),rules,world.rules().seaLevel,world::surfaceY,(x,z)->allowed.contains(Cell.key(x,z)),rules.maxNetworkColumns);
         Map<Long,Cell> merged=index(styled);
+        var fixed = new LongOpenHashSet();
+        for (var cell : protectedTreads) fixed.add(cell.key());
+        for (var route : routes) {
+            RoadDiagonals.apply(merged, route.centerline(), route.width(), fixed, rules,
+                    world.rules().seaLevel, world::surfaceY);
+        }
         for(Cell old:previous){if(!allowed.contains(old.key())&&!old.existing())throw new IllegalStateException("路网丢失原有列的权限来源");merged.putIfAbsent(old.key(),old);}
         for(Cell g:gates.values()){Cell old=merged.putIfAbsent(g.key(),g);if(old!=null&&!old.existing())throw new IllegalStateException("路网触及城内只读列");}
         var withGuards=RoadGuardrailPlanner.applyNetwork(List.copyOf(merged.values()),routes.stream().map(RoadPlan::centerline).toList(),rules.guard,rules.style.curbRise2(),world.rules().seaLevel,world::surfaceY);

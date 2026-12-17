@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "yuanxian:manor_town_grey_flagstone"
+    },
+    {
+      "item": "yuanxian:manor_town_grey_setts"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:road_diagonal_paving",
+    "count": 2
+  }
+}

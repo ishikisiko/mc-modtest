@@ -66,16 +66,16 @@ public final class RoadNetworkPlanner {
         }
         progress.accept(new Progress("merging","","",routes.size(),required));
         var junctions=RoadJunctionPlanner.prepare(world,rules,routes,previous);
-        var built=RoadNetworkGeometry.merge(world,rules,junctions.routes(),previous);
+        var protectedTreads = new ArrayList<RoadPlan.Cell>(previous);
+        for (var access : accesses.values()) protectedTreads.addAll(access.cells());
+        for (var hub : junctions.hubs()) protectedTreads.addAll(RoadJunctionPlanner.pad(hub, rules.junctions.cornerCut()));
+        var built=RoadNetworkGeometry.merge(world,rules,junctions.routes(),previous,protectedTreads);
         List<RoadPlan> founding=new ArrayList<>();
         for(var site:world.sectSites())if(site.foundingOnly()){
             progress.accept(new Progress("founding_spurs",site.id(),site.regionId(),routes.size()+founding.size(),required));
             // 每个候选都独立接入已校验的开档路网。
             founding.add(SectRoadPlanner.plan(world,rules,site,junctions.routes(),built));
         }
-        var protectedTreads = new ArrayList<RoadPlan.Cell>(previous);
-        for (var access : accesses.values()) protectedTreads.addAll(access.cells());
-        for (var hub : junctions.hubs()) protectedTreads.addAll(RoadJunctionPlanner.pad(hub, rules.junctions.cornerCut()));
         for (var route : founding) protectedTreads.addAll(route.cells());
         var stairRoad = RoadStairPlanner.plan(built, junctions.routes(), protectedTreads,
                 rules.stairFlightLimit, rules.maxEarthwork,

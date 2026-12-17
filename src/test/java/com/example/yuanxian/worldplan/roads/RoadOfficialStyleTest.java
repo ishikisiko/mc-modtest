@@ -6,6 +6,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
 
 class RoadOfficialStyleTest {
+    @Test void onlyASingleFacingEdgeGetsRaisedAtSquareJoins() {
+        var body = List.of(new Cell(0,0,161,false), new Cell(1,0,161,false), new Cell(0,1,161,false));
+        var by = RoadNetworkGeometry.index(RoadOfficialStyle.apply(body,RoadRules.load(),63,(x,z)->80,(x,z)->true));
+        assertEquals(161, by.get(Cell.key(1,1)).feet2());
+        assertEquals(RoadCut.FLUSH, by.get(Cell.key(1,1)).cut());
+        assertEquals(161, by.get(Cell.key(-1,-1)).feet2());
+        assertEquals(162, by.get(Cell.key(2,0)).feet2());
+    }
     private List<Cell> carriage(){List<Cell> cells=new ArrayList<>();for(int z=0;z<36;z++)for(int x=-2;x<=2;x++)cells.add(new Cell(x,z,161,false));return cells;}
     @Test void fullFiveWideCarriageIsNeverReplacedByRaisedCurbs() {
         var original=carriage();var styled=RoadOfficialStyle.apply(original,RoadRules.load(),63,(x,z)->80,(x,z)->true);

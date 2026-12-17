@@ -39,6 +39,7 @@ public final class ManorContent {
             .displayItems((parameters,output)->{MATERIALS.values().forEach(block->output.accept(block.get()));
                 com.example.yuanxian.worldplan.roads.RoadContent.SLABS.values().forEach(block->output.accept(block.get()));
                 com.example.yuanxian.worldplan.roads.RoadContent.STAIRS.values().forEach(block->output.accept(block.get()));
+                output.accept(com.example.yuanxian.worldplan.roads.RoadContent.DIAGONAL.get());
                 output.accept(com.example.yuanxian.worldplan.roads.RoadContent.GUARDRAIL.get());})
             .build());
     private static BlockBehaviour.Properties baseProperties(){var c=ManorCatalog.get();return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(c.strength,c.resistance).sound(SoundType.STONE);}

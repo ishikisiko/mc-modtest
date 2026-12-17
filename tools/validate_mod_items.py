@@ -297,10 +297,13 @@ def road_items() -> set[str]:
             or "RoadContent.SLABS.values().forEach" not in creative
             or "RoadContent.STAIRS.values().forEach" not in creative
             or "rules.stairs.values()" not in content
+            or "ITEMS.registerSimpleBlockItem(DIAGONAL)" not in content
+            or "RoadContent.DIAGONAL" not in creative
             or "ITEMS.registerSimpleBlockItem(GUARDRAIL)" not in content
             or "RoadContent.GUARDRAIL" not in creative):
-        raise ValueError("官道半砖、楼梯或护栏缺少方块物品或创造栏注册")
-    return {spec["id"] for family in ("slabs", "stairs") for spec in rules["style"][family]} | {rules["guardrail"]["id"]}
+        raise ValueError("官道半砖、楼梯、斜拼青石或护栏缺少方块物品或创造栏注册")
+    items = {spec["id"] for family in ("slabs", "stairs") for spec in rules["style"][family]}
+    return items | {rules["guardrail"]["id"], rules["style"]["diagonal"]["id"]}
 
 
 def manor_items() -> set[str]:

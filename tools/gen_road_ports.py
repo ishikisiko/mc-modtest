@@ -116,6 +116,28 @@ def assets(root: Path = ROOT,rename_namespace_from=None):
             'pattern':['#  ','## ','###'], 'key':{'#':{'item':spec['full']}},
             'result': {'id':'yuanxian:'+ident,'count':4}})
         names['block.yuanxian.'+ident] = spec['name']
+    # 几何由 RoadCutModel 按断面烘焙。模型只提供显示变换和碎屑纹理。
+    diagonal = config['style']['diagonal']
+    ident = diagonal['id']
+    base = 'yuanxian:block/'+ident
+    textures = {s['full']:s['texture'] for s in config['style']['slabs']}
+    if not 1 <= diagonal['edge_width_u'] < min(config['width'],config['network']['sect_spurs']['width'])-1:
+        raise ValueError('斜向收边宽度必须保留中间石板')
+    if not 1 <= diagonal['recipe_count'] <= 64:
+        raise ValueError('斜拼青石配方数量越界')
+    put(f'assets/yuanxian/blockstates/{ident}.json', {'variants':{'':{'model':base}}})
+    put(f'assets/yuanxian/models/block/{ident}.json', {
+        'parent':'minecraft:block/block', 'render_type':'minecraft:solid',
+        'textures':{'particle':textures[config['surface']]}})
+    put(f'assets/yuanxian/models/item/{ident}.json', {'parent':base})
+    put(f'data/yuanxian/loot_table/blocks/{ident}.json', {'type':'minecraft:block','pools':[{
+        'rolls':1, 'entries':[{'type':'minecraft:item','name':'yuanxian:'+ident}],
+        'conditions':[{'condition':'minecraft:survives_explosion'}]
+    }]})
+    put(f'data/yuanxian/recipe/{ident}.json', {'type':'minecraft:crafting_shapeless','category':'building',
+        'ingredients':[{'item':config['surface']},{'item':config['style']['edge_surface']}],
+        'result':{'id':'yuanxian:'+ident,'count':diagonal['recipe_count']}})
+    names['block.yuanxian.'+ident] = diagonal['name']
     for path in ('data/minecraft/tags/block/stairs.json', 'data/minecraft/tags/item/stairs.json'):
         file = root/'src/main/resources'/path
         tag = json.loads(file.read_text()) if file.exists() else {'replace':False,'values':[]}
@@ -125,7 +147,7 @@ def assets(root: Path = ROOT,rename_namespace_from=None):
     put('assets/yuanxian/lang/zh_cn.json',names)
     for path in ['data/minecraft/tags/block/mineable/pickaxe.json','data/minecraft/tags/block/slabs.json','data/minecraft/tags/item/slabs.json']:
         f=root/'src/main/resources'/path;tag=json.loads(f.read_text()) if f.exists() else {'replace':False,'values':[]}
-        shapes = config['style']['slabs'] + (stairs if path.endswith('pickaxe.json') else [])
+        shapes = config['style']['slabs'] + (stairs + [diagonal] if path.endswith('pickaxe.json') else [])
         tag['values']=list(dict.fromkeys(tag_values(tag['values'],rename_namespace_from)+['yuanxian:'+s['id'] for s in shapes]))
         put(path,tag)
     guard=json.loads((root/'config/roads/guardrail.json').read_text())

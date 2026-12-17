@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.206.0
+
+- 修复街市墙柱、窗框和压条交叠处的闪纹。重做行人、摊主、厨子、铁匠、坐客、舟子、脚夫和守卫的外观与姿态。
+- 东荒山脚沿用山腰的红岩层。建城时先检查整棵树的位置，树冠或树干会撞上房屋、道路和摊架时跳过该株。
+- 住宅从实际门槛接到街道，门前留平台，坡段铺台阶。东荒和灵岳新增地标街巷，调整灵岳玄璧和东海巨盘的落位。修复镇谷古剑界面两个选功法按钮的文字重影。
+- 野外青石官道的 45° 直段改用斜拼路面，石缘和半格踏步沿对角线衔接，弯道凹角处铺平。道路缓存格式有变化，请新建修仙世界。
+
 ## 0.205.0
 
 - 七座州城保留 72 处交易柜台，其余 75 处原有柜台只作陈设。各城按当地境界出售食饮、符箓和行囊，部分铺面还出售阵器、篆牒和锻造工具。大额货款可按柜台标价用两种灵石合付。

@@ -2,9 +2,83 @@ package com.example.yuanxian.worldplan.roads;
 
 import org.junit.jupiter.api.Test;
 import java.util.*;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.function.ToIntBiFunction;
+import net.minecraft.core.Direction;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RoadGeometryTest {
+    private static Map<Long, RoadPlan.Cell> diagonal(int dz, boolean reverse, ToIntBiFunction<Integer,Integer> terrain,
+                                                     LongOpenHashSet fixed) {
+        var rules = RoadRules.load();
+        int start = reverse ? 48 : -48, end = -start;
+        var path = List.of(new RoadAStar.Point(start, start * dz), new RoadAStar.Point(end, end * dz));
+        var g = RoadGeometry.build(path, rules.width, 3, terrain.applyAsInt(start, start * dz) * 2,
+                terrain.applyAsInt(end, end * dz) * 2, terrain, (x,z) -> true, 8, 10000, List.of(), 1);
+        var cells = RoadNetworkGeometry.index(RoadOfficialStyle.apply(g.cells(), rules, 63, terrain, (x,z) -> true));
+        RoadDiagonals.apply(cells, g.centerline(), rules.width, fixed, rules, 63, terrain);
+        return cells;
+    }
+
+    @Test void exactDiagonalBandsAndWidthsInBothDirections() {
+        for (int dz : new int[]{1, -1}) {
+            var road = diagonal(dz, false, (x,z) -> 80, new LongOpenHashSet());
+            for (int x = -16; x <= 16; x++) for (int u = -14; u <= 14; u++) {
+                var c = road.get(RoadPlan.Cell.key(x, (x - u) * dz));
+                if (Math.abs(u) > 10) {
+                    assertNull(c);
+                    continue;
+                }
+                assertNotNull(c);
+                assertEquals(Set.of(3, 4, 6).contains(Math.abs(u)), c.cut().split());
+                for (var side : Direction.Plane.HORIZONTAL) {
+                    int m2 = Math.abs(2 * u + side.getStepX() - dz * side.getStepZ());
+                    int band = m2 < 6 ? 0 : m2 < 8 ? 1 : m2 < 12 ? 2 : 3;
+                    assertEquals(band, c.cut().band(c.band(), side), c::toString);
+                    if (band < 3) assertEquals(band == 2 ? 162 : 161, c.edge2(side));
+                }
+            }
+        }
+    }
+
+    @Test void projectedSlopeHasLevelSectionsAndContinuousTriangleEdgesEvenWhenReversed() {
+        for (int dz : new int[]{1, -1}) for (int slope : new int[]{1, -1}) {
+            ToIntBiFunction<Integer,Integer> grade = (x,z) -> 80 + slope * Math.floorDiv(x + dz*z, 16);
+            var road = diagonal(dz, false, grade, new LongOpenHashSet());
+            var reversed = diagonal(dz, true, grade, new LongOpenHashSet());
+            var across = new HashMap<Integer,Integer>();
+            int crossings = 0;
+            for (int x = -18; x <= 18; x++) for (int u = -5; u <= 5; u++) {
+                int z = (x - u) * dz;
+                long key = RoadPlan.Cell.key(x,z);
+                var c = road.get(key);
+                assertEquals(c, reversed.get(key));
+                if (c.top2() - c.bottom2() == 2) crossings++;
+                for (var side : Direction.Plane.HORIZONTAL) {
+                    int ds = side.getStepX() + dz * side.getStepZ();
+                    int s = 2 * (x + dz*z) + ds;
+                    int band = c.cut().band(c.band(), side);
+                    int tread = c.edge2(side) - (band == 2 ? 1 : 0);
+                    assertEquals(tread, across.computeIfAbsent(s, ignored -> tread), c::toString);
+                    var n = road.get(RoadPlan.Cell.key(x + side.getStepX(), z + side.getStepZ()));
+                    assertEquals(c.edge2(side), n.edge2(side.getOpposite()), c::toString);
+                    if (c.band() < 2 && n.band() < 2) assertTrue(RoadStairPlanner.walkable(c, n, side));
+                }
+            }
+            assertTrue(crossings > 0, "换阶线必须穿过石缘");
+        }
+    }
+
+    @Test void junctionAndCityApproachStayWholeAcrossTheProtectedRow() {
+        var fixed = new LongOpenHashSet();
+        fixed.add(RoadPlan.Cell.key(0, 0));
+        var road = diagonal(1, false, (x,z) -> 80, fixed);
+        for (int u = -3; u <= 3; u++) {
+            assertFalse(road.get(RoadPlan.Cell.key(u, -u)).cut().split());
+        }
+        assertTrue(road.get(RoadPlan.Cell.key(14, 10)).cut().split());
+    }
+
     @Test void fullWidthIsPresentThroughDiagonalAndTurn() {
         var geometry=RoadGeometry.build(List.of(new RoadAStar.Point(-30,-30),new RoadAStar.Point(0,0),new RoadAStar.Point(0,30)),5,6,160,160,(x,z)->80,(x,z)->true,8,10000);
         Set<Long> cells=new HashSet<>();geometry.cells().forEach(c->cells.add(c.key()));

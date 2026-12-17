@@ -29,7 +29,8 @@ public final class RoadGuardrailPlanner {
             Point p=point;int dx=c.x()-p.x(),dz=c.z()-p.z();
             int sx=Math.abs(dx)>=Math.abs(dz)?Integer.signum(dx):0,sz=sx==0?Integer.signum(dz):0;
             int y=ground.applyAsInt(c.x()+sx*rules.probeDistance,c.z()+sz*rules.probeDistance);
-            if(y<seaLevel||c.feet2()-curbRise2-y*2>=rules.minDrop2)selected.add(c.key());
+            int carriage2 = c.cut() == RoadCut.FLUSH ? c.feet2() : c.feet2() - curbRise2;
+            if(y<seaLevel||carriage2-y*2>=rules.minDrop2)selected.add(c.key());
         }
         for(int step=0;step<rules.runPadding;step++) {
             Set<Long> extra=new HashSet<>();for(long k:selected){Cell c=all.get(k);for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){long n=Cell.key(c.x()+dx,c.z()+dz);if(eligible.containsKey(n))extra.add(n);}}selected.addAll(extra);
@@ -43,9 +44,9 @@ public final class RoadGuardrailPlanner {
         List<Cell> result=new ArrayList<>();for(Cell c:cells) {
             int mask=-1;if(selected.contains(c.key())) {
                 mask=0;for(int i=0;i<4;i++){int[] d=DIRECTIONS[i];Cell n=all.get(Cell.key(c.x()+d[0],c.z()+d[1]));
-                    if(n!=null&&selected.contains(n.key())&&Math.abs(n.feet2()-c.feet2())<=rules.maxJoinStep2){mask|=1<<i;if(n.feet2()-c.feet2()>1)mask|=16<<i;}}
+                    if(n!=null&&selected.contains(n.key())&&Math.abs(n.top2()-c.top2())<=rules.maxJoinStep2){mask|=1<<i;if(n.top2()-c.top2()>1)mask|=16<<i;}}
             }
-            result.add(new Cell(c.x(),c.z(),c.feet2(),c.existing(),c.band(),mask));
+            result.add(c.withRail(mask));
         }return List.copyOf(result);
     }
 }

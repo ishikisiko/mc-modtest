@@ -45,6 +45,7 @@ public final class RoadGeometry {
             }
             if(cells.size()>maxColumns)throw new IllegalStateException("驿道路幅超过配置预算");
         }
+        RoadDiagonals.project(cells, line, width, profile);
         // The union of adjacent squares can expose lateral one-block cliffs. Lower those
         // columns until every cardinal edge is at most half a block; never hide missing cells.
         PriorityQueue<Cell> queue=new PriorityQueue<>(Comparator.comparingInt(Cell::feet2));queue.addAll(cells.values());

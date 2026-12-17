@@ -13,6 +13,7 @@ import com.example.yuanxian.client.market.StreetCrowd;
 import com.example.yuanxian.client.portrait.PortraitTextures;
 import com.example.yuanxian.entity.ModEntities;
 import com.example.yuanxian.entity.npc.CultivatorEntity;
+import com.example.yuanxian.worldplan.roads.RoadContent;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
@@ -129,6 +130,8 @@ public final class YuanxianClient {
 
     @SubscribeEvent
     static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> level != null && pos != null
+                ? BiomeColors.getAverageGrassColor(level, pos) : 0x91BD59, RoadContent.DIAGONAL.get());
         event.register(
                 (state, level, pos, tintIndex) ->
                         (level != null && pos != null)

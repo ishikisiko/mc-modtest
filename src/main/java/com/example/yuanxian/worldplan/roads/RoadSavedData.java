@@ -93,7 +93,7 @@ public final class RoadSavedData extends SavedData {
         return new RoadPlan(p.from(),p.to(),p.worldHash(),p.rulesHash(),p.width(),p.gateWidths(),p.obstacles(),p.centerline(),p.cells().stream().filter(c->job==null||!job.omittedGrades.contains(c.key())).map(c->by.getOrDefault(c.key(),c)).toList());
     }
     static RoadSavedData load(CompoundTag tag,HolderLookup.Provider lookup) {
-        if(tag.getInt("schema")!=4)throw new IllegalStateException("驿道路网存档格式不匹配，请使用当前开发版新世界");
+        if(tag.getInt("schema")!=5)throw new IllegalStateException("驿道路网存档格式不匹配，请使用当前开发版新世界");
         var rules=RoadRules.load();var data=new RoadSavedData();data.revision=tag.getInt("revision");
         data.phase=tag.getString("phase");data.failure=tag.getString("failure");data.manualPause=tag.getBoolean("manual_pause");
         if(data.revision<0||!Set.of("idle","planning","failed","building","paused","complete").contains(data.phase))throw new IllegalStateException("路网状态不合法");
@@ -125,15 +125,36 @@ public final class RoadSavedData extends SavedData {
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider lookup) {
-        tag.putInt("schema",4);tag.putInt("revision",revision);tag.putString("phase",phase);tag.putString("failure",failure);tag.putBoolean("manual_pause",manualPause);tag.putString("selected",selectedId);tag.putIntArray("committed",pack(committed));
+        tag.putInt("schema",5);tag.putInt("revision",revision);tag.putString("phase",phase);tag.putString("failure",failure);tag.putBoolean("manual_pause",manualPause);tag.putString("selected",selectedId);tag.putIntArray("committed",pack(committed));
         var entries=new ListTag();for(var route:routes.values()) {
             var r=new CompoundTag();r.putString("id",route.id);r.putString("from",route.from);r.putString("to",route.to);r.putString("phase",route.phase);r.putInt("completed_chunks",route.completedChunks);r.put("plan",writePlan(route.plan));entries.add(r);
         }tag.put("routes",entries);
         if(job!=null){var j=new CompoundTag();var ids=new ListTag();job.routeIds.stream().sorted().forEach(id->ids.add(StringTag.valueOf(id)));j.put("routes",ids);j.putLongArray("completed",job.completed.stream().sorted().mapToLong(Long::longValue).toArray());j.putLongArray("omitted_grades",job.omittedGrades.stream().sorted().mapToLong(Long::longValue).toArray());j.putIntArray("target",pack(job.target));var blocked=new ListTag();job.blocked.forEach((key,reason)->{var b=new CompoundTag();b.putLong("chunk",key);b.putString("reason",reason);blocked.add(b);});j.put("blocked",blocked);tag.put("job",j);}
         return tag;
     }
-    private static int[] pack(List<Cell> cells){int[] a=new int[cells.size()*6];for(int i=0;i<cells.size();i++){Cell c=cells.get(i);a[i*6]=c.x();a[i*6+1]=c.z();a[i*6+2]=c.feet2();a[i*6+3]=c.existing()?1:0;a[i*6+4]=c.band();a[i*6+5]=c.rail();}return a;}
-    private static List<Cell> unpack(int[] a,int max){if(a.length%6!=0||a.length/6>max)throw new IllegalStateException("道路列存档越界或截断");List<Cell> out=new ArrayList<>();for(int i=0;i<a.length;i+=6){if(a[i+3]!=0&&a[i+3]!=1)throw new IllegalStateException("只读列标记不合法");out.add(new Cell(a[i],a[i+1],a[i+2],a[i+3]!=0,a[i+4],a[i+5]));}RoadNetworkGeometry.index(out);return List.copyOf(out);}
+    private static int[] pack(List<Cell> cells) {
+        int[] packed = new int[cells.size() * 6];
+        int i = 0;
+        for (Cell cell : cells) {
+            packed[i++] = cell.x();
+            packed[i++] = cell.z();
+            packed[i++] = cell.feet2();
+            packed[i++] = cell.existing() ? 1 : 0;
+            packed[i++] = cell.band();
+            packed[i++] = RoadLayout.detail(cell);
+        }
+        return packed;
+    }
+    private static List<Cell> unpack(int[] a, int max) {
+        if (a.length % 6 != 0 || a.length / 6 > max) throw new IllegalStateException("道路列存档越界或截断");
+        List<Cell> out = new ArrayList<>();
+        for (int i = 0; i < a.length; i += 6) {
+            if (a[i+3] != 0 && a[i+3] != 1) throw new IllegalStateException("只读列标记不合法");
+            out.add(RoadLayout.cell(a[i], a[i+1], a[i+2], a[i+3] != 0, a[i+4], a[i+5]));
+        }
+        RoadNetworkGeometry.index(out);
+        return List.copyOf(out);
+    }
     private static CompoundTag writePlan(RoadPlan p){var t=new CompoundTag();t.putString("from",p.from());t.putString("to",p.to());t.putString("world_hash",p.worldHash());t.putString("rules_hash",p.rulesHash());t.putInt("width",p.width());t.putInt("from_gate_width",p.gateWidths().get(p.from()));t.putInt("to_gate_width",p.gateWidths().get(p.to()));t.putIntArray("cells",pack(p.cells()));int[] path=new int[p.centerline().size()*2];for(int i=0;i<p.centerline().size();i++){path[i*2]=p.centerline().get(i).x();path[i*2+1]=p.centerline().get(i).z();}t.putIntArray("path",path);int[] boxes=new int[p.obstacles().size()*4];for(int i=0;i<p.obstacles().size();i++){var b=p.obstacles().get(i);boxes[i*4]=b.minX();boxes[i*4+1]=b.minZ();boxes[i*4+2]=b.maxX();boxes[i*4+3]=b.maxZ();}t.putIntArray("obstacles",boxes);return t;}
     private static RoadPlan readPlan(CompoundTag t,RoadRules rules){String a=t.getString("from"),b=t.getString("to");int[] path=t.getIntArray("path"),boxes=t.getIntArray("obstacles");if(path.length%2!=0||path.length>200_000||boxes.length%4!=0||boxes.length/4>rules.maxObstacles||t.getInt("width")!=rules.width)throw new IllegalStateException("路线几何存档越界");List<RoadAStar.Point> line=new ArrayList<>();for(int i=0;i<path.length;i+=2)line.add(new RoadAStar.Point(path[i],path[i+1]));List<WorldRoadPlanner.Box> obstacles=new ArrayList<>();for(int i=0;i<boxes.length;i+=4)obstacles.add(new WorldRoadPlanner.Box(boxes[i],boxes[i+1],boxes[i+2],boxes[i+3]));return new RoadPlan(a,b,t.getString("world_hash"),t.getString("rules_hash"),rules.width,Map.of(a,t.getInt("from_gate_width"),b,t.getInt("to_gate_width")),obstacles,line,unpack(t.getIntArray("cells"),rules.maxColumns));}
 }

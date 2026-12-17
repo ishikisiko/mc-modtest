@@ -3,10 +3,13 @@ package com.example.yuanxian.worldplan.roads;
 import java.util.*;
 import net.minecraft.core.Direction;
 
-/** 踏面以半格为单位记录。楼梯记录升高的朝向，标高取楼梯的上沿。 */
+/** 踏面以半格为单位记录。feet2 取内侧路带踏面的上沿，石缘可能占据更高的一层。 */
 public record RoadPlan(String from, String to, String worldHash, String rulesHash, int width,
                        Map<String,Integer> gateWidths,List<WorldRoadPlanner.Box> obstacles,List<RoadAStar.Point> centerline, List<Cell> cells) {
-    public record Cell(int x, int z, int feet2, boolean existing, int band, int rail, Direction stairFacing) {
+    public record Cell(int x, int z, int feet2, boolean existing, int band, int rail, Direction stairFacing, RoadCut cut) {
+        public Cell(int x,int z,int feet2,boolean existing,int band,int rail,Direction stairFacing) {
+            this(x,z,feet2,existing,band,rail,stairFacing,RoadCut.PLAIN);
+        }
         public Cell(int x,int z,int feet2,boolean existing,int band,int rail){this(x,z,feet2,existing,band,rail,null);}
         public Cell(int x,int z,int feet2,boolean existing,int band){this(x,z,feet2,existing,band,-1);}
         public Cell(int x,int z,int feet2,boolean existing){this(x,z,feet2,existing,0);}
@@ -15,11 +18,20 @@ public record RoadPlan(String from, String to, String worldHash, String rulesHas
                 throw new IllegalArgumentException("驿道路带不合法");
             if (stairFacing != null && (!stairFacing.getAxis().isHorizontal() || existing || band >= 2 || (feet2 & 1) != 0))
                 throw new IllegalArgumentException("官道楼梯必须位于可施工的整格通行面");
+            if (!cut.supports(band, feet2) || cut != RoadCut.PLAIN && (existing || stairFacing != null))
+                throw new IllegalArgumentException("斜切断面与路带不符");
         }
         public long key(){return key(x,z);}
         public static long key(int x,int z){return ((long)x<<32)^(z&0xffffffffL);}
         public long chunk(){return (Math.floorDiv(x,16)&0xffffffffL)|((long)Math.floorDiv(z,16)<<32);}
-        public int floorY(){return Math.floorDiv(feet2-1,2);}
+        public int top2() { return cut.upper2(band, feet2); }
+        public int bottom2() { return cut.lower2(band, feet2); }
+        public int floorY() { return Math.floorDiv(top2() - 1, 2); }
+        public int baseY() { return Math.floorDiv(bottom2() - 1, 2); }
+        public int edge2(Direction side) { return cut.height2(band, feet2, side); }
+        public Cell withRail(int mask) {
+            return mask == rail ? this : new Cell(x, z, feet2, existing, band, mask, stairFacing, cut);
+        }
     }
     public RoadPlan {
         gateWidths=Map.copyOf(gateWidths);obstacles=List.copyOf(obstacles);centerline=List.copyOf(centerline);cells=List.copyOf(cells);
