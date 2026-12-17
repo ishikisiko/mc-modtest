@@ -4,13 +4,13 @@
 
 0.196.1 的三座正式城门共用深栗漆木门板和乌铁包板。铁箍、铆钉、轮缘和链节沿用同一种乌铁表面，望楼的砌石、瓦和旗布来自各自州的材料。[营造方块与城主府用料](../building-materials.md)
 
-## 当前三座门楼（待确认）
+## 工作台保留的三座门楼改稿
 
 - 谷口南关将重檐主楼放在门洞正上方，两侧低翼墙分段接回谷口城墙。
 - 长谷北关将露天角台放在崖侧，闸楼横跨进城路，登墙梯在河岸内侧落地。
 - 灵岳石阶南关从来路经两道折墙入院，院底山面和门洞正对行进方向，吊灯从墙头向内挑出。
 
-三座门沿用已能启闭的机关门址。工作台里的薄檐、梯步、窗扇和吊灯按实际方块状态显示；可用「从来路看」和 WASD 检查人走近时的比例与视线。这一轮工作台方案用于对照；谷口南关和石阶南关的正式改造见下。后续收口事项见[整城与街市进度](../README.md)。[工作台整城](https://assets.ishiki333hhh.win/previews/towns/whole.html) · [三座门近景](https://assets.ishiki333hhh.win/previews/towns/index.html) · [生成与发布](../../../../../tools/province_capitals/gate_study/README.md)
+三座门沿用已能启闭的机关门址。工作台里的薄檐、梯步、窗扇和吊灯按实际方块状态显示；可用「从来路看」和 WASD 检查人走近时的比例与视线。工作台默认显示 0.204.0 的九座正式陆门；这三处可切换到改稿对照。后续收口事项见[整城与街市进度](../README.md)。[工作台整城](https://assets.ishiki333hhh.win/previews/towns/whole.html) · [九处陆门近景](https://assets.ishiki333hhh.win/previews/towns/index.html) · [生成与发布](../../../../../tools/province_capitals/gate_study/README.md)
 
 ## 谷口南关的石砖试放
 

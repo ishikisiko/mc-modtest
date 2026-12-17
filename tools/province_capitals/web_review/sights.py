@@ -11,6 +11,17 @@ LANDMARK_VIEWS = {
     'moyu': ((2, 16.5, 1), (6, 20, 39)),
 }
 
+# 从城外斜看一段墙身和相邻角楼。取景点与 0.204.0 实机复看的城内坐标一致。
+WALL_VIEWS = {
+    'donghuang': ((70, 20, 430), (15, 8, 24)),
+    'lingyue': ((179, 31, 579), (-19.5, 2.5, 26.5)),
+    'beiyuan': ((52, 30, 325), (17.5, 9.5, 30.5)),
+    'donghai': ((94, 40, 428.5), (18.5, 8.5, 30)),
+    'ximo': ((214.5, 51, 39), (-17.5, 8, -30)),
+    'nanjiang': ((66, 43.6, 457), (20.5, 8.4, 31.5)),
+    'moyu': ((91, 68, 448.5), (20.5, 10, 30)),
+}
+
 # 沿店面取景，窄巷的相机落在两排铺面之间，南疆从雨廊下看向柜台。
 # 店种、相对第一处同类铺面的取景点、镜头偏移。
 MARKET_VIEWS = {
@@ -52,6 +63,9 @@ def sights(city):
         name = {'north': '北门', 'south': '南门'}[gate['facing']]
         result.append(dict(key=gate['id'], gate=gate['id'], name=name, point=above(gate['door'], 12),
                            offset=looking_in(gate['facing'], 20, 18, 67)))
+    if city.get('town_wall') and city['region_id'] in WALL_VIEWS:
+        point, offset = WALL_VIEWS[city['region_id']]
+        result.append(dict(key='wall', name='城墙', point=point, offset=offset, fov=48))
     for gate in city.get('water_gates', []):
         x, _, z = gate['center']
         if gate['axis'] == 'x':

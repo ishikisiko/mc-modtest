@@ -13,11 +13,13 @@ DESIGN = 'docs/design/provincial-renovation/2026-12-08/'
 SOURCE = 'tools/province_capitals/gate_study'
 CITY_INPUTS = [
     *('src/main/resources/assets/yuanxian/' + directory for directory in ('blockstates', 'models/block', 'textures/block')),
+    'src/main/resources/assets/yuanxian/font/brush.ttf',
     'blueprints/province_capitals/renovation',
     *(DESIGN + file for file in ('gates/gates.json', 'donghuang-enclosure.zip', 'town-studies.zip', 'landmarks.zip')),
 ]
 PATHS = [
     SOURCE, 'tools/province_capitals/renovation', 'tools/province_capitals/web_review',
+    'tools/province_capitals/vegetation.py', 'tools/lord_manors/town_materials.py',
     'tools/province_capitals/game', 'tools/province_capitals/blueprint_plan/nbt_entities.py',
     'tools/province_capitals/central/game_models.py', 'tools/buildgen', 'tools/runtime_resources',
     'tools/qianji', 'tools/gen_town_maps.py', 'tools/gen_meridian_figure.py', 'tools/road_port_sources.py',

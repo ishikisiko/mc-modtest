@@ -22,7 +22,7 @@ function recordView() {
   else url.searchParams.delete('version');
   history.replaceState(null, '', url);
   if (parent !== window) {
-    const gate = edition.hidden ? null : selectedSite?.gate || shown.city.gates[0].id;
+    const gate = selectedSite?.key.startsWith('water-') ? null : selectedSite?.gate || shown.city.gates[0]?.id;
     parent.postMessage({type: 'yuanxian:town-view', gate}, location.origin);
   }
 }
@@ -57,7 +57,12 @@ async function displayCity(key) {
     doors.set(gate.id, createDoor({...gate, door: [x + .5, y, z + .5]}, version === 'study'));
   }
   // 切换改稿保留手动取景；跨城时优先定位同类视角，没有对应地点才回到整城。
-  const site = city.sights.find(s => s.key === key);
+  let site = city.sights.find(s => s.key === key);
+  if (!site && key && selectedSite?.gate === key) {
+    const previous = shown.city.gates.find(g => g.id === key);
+    const gate = city.gates.find(g => g.facing === previous.facing) || city.gates[0];
+    site = city.sights.find(s => s.gate && s.gate === gate?.id);
+  }
   const keepCamera = shown?.region === region && selectedSite?.key === site?.key;
   shown = {region, version, city};
   nav.replaceChildren();

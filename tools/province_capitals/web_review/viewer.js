@@ -258,10 +258,10 @@ function buildFittings(raw, atlas) {
   return batchQuads(new Float32Array(raw), material, {position: 3, uv: 2, light: 1});
 }
 
-function buildStreet(raw, atlas) {
+function buildStreet(raw, atlas, street) {
   atlas.flipY = false;
   atlas.magFilter = THREE.NearestFilter;
-  const boxes = new Uint16Array(raw);
+  const boxes = new Uint16Array(raw, 0, street.boxes * 14);
   let faces = 0;
   for (let i = 3; i < boxes.length; i += 14) {
     for (let mask = boxes[i] >> 10; mask; mask >>= 1) faces += mask & 1;
@@ -297,7 +297,13 @@ function buildStreet(raw, atlas) {
     defines: {STREET: 1}, vertexShader: vertex, fragmentShader: detailFragment,
     uniforms: {atlas: {value: atlas}}
   });
-  const group = batchQuads(vertices, material, {position: 3, tileFace: 1, localUV: 2}, 4096);
+  const layout = {position: 3, tileFace: 1, localUV: 2};
+  const group = batchQuads(vertices, material, layout, 4096);
+  if (street.slantedQuads) {
+    // 直角构件之后是高精度斜面顶点，两者共用同一张游戏图集。
+    const slants = new Float32Array(raw, boxes.byteLength);
+    group.add(batchQuads(slants, material, layout, 4096));
+  }
   group.scale.setScalar(1 / 64);
   return group;
 }
@@ -356,14 +362,14 @@ async function loadSurface(prefix,city) {
     throw error.reason;
   }
   const [data,atlas,colors,medium,parts,partMap,street,streetMap]=values;
-  if(street && street.byteLength!==city.street.boxes*28){
+  if(street && street.byteLength!==city.street.boxes*28 + (city.street.slantedQuads || 0)*4*6*4){
     for(const texture of textures)texture.dispose();
     throw new Error('街坊模型与城镇数据不符');
   }
   const next=buildSurface(data,atlas,colors,medium,city);
   next.userData.textures=textures;
   if(parts)next.add(buildFittings(parts,partMap));
-  if(street)next.add(buildStreet(street,streetMap));
+  if(street)next.add(buildStreet(street,streetMap,city.street));
   next.userData.bounds=new THREE.Box3().setFromObject(next);
   if(model){
     scene.remove(model);

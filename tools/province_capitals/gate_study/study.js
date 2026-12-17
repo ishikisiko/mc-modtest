@@ -1,5 +1,5 @@
 'use strict';
-let gates, version='study';
+let gates, version=new URLSearchParams(location.search).get('version')==='study'?'study':'current';
 let door;
 function aim(mode){
   const shot=gates[select.value][version], sign=shot.facing==='north'?-1:1;
@@ -26,9 +26,9 @@ function aim(mode){
 }
 async function display(reset){
   const key=select.value;
-  if(!gates[key][version])version='study';
+  if(!gates[key][version])version='current';
   for(const b of nav.children){
-    b.disabled=!gates[key][b.dataset.version];
+    b.hidden=!gates[key][b.dataset.version];
     b.setAttribute('aria-pressed',String(b.dataset.version===version));
   }
   const shot=gates[key][version];
@@ -39,7 +39,12 @@ async function display(reset){
   document.getElementById('shut').disabled=false;
   if(reset)aim('front');
   drawScene();
-  document.title=gates[key].name+' · 城门改稿';
+  const url=new URL(location.href);
+  url.hash=key;
+  if(version==='study')url.searchParams.set('version','study');
+  else url.searchParams.delete('version');
+  history.replaceState(null,'',url);
+  document.title=gates[key].name+' · 城门近景';
   statusText.textContent='';
 }
 async function study(){
@@ -49,13 +54,14 @@ async function study(){
     door.toggle();
     event.currentTarget.textContent=door.closed?'开门':'关门';
   };
-  gates=(await (await get('study.json')).json()).gates;
+  const meta=await (await get('study.json')).json();
+  gates=meta.gates;
+  nav.querySelector('[data-version="current"]').textContent='游戏 '+meta.jar.replace(/^yuanxian-|\.jar$/g,'');
   for(const [key,row] of Object.entries(gates))select.add(new Option(row.name,key));
   if(Object.hasOwn(gates,location.hash.slice(1)))select.value=location.hash.slice(1);
-  select.onchange=()=>{history.replaceState(null,'',location.pathname+location.search+'#'+select.value);display(true).catch(failed);};
+  select.onchange=()=>display(true).catch(failed);
   for(const b of nav.children)b.onclick=()=>{
     version=b.dataset.version;
-    for(const other of nav.children)other.setAttribute('aria-pressed',String(other===b));
     display(false).catch(failed);
   };
   for(const id of ['front','inside','wide','masonry','road'])document.getElementById(id).onclick=()=>aim(id);

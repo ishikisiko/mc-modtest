@@ -12,7 +12,7 @@
 
 **0.199.0** 已将中州以外七座州城接入新世界生成。东荒、灵岳和北原沿用各自已交付的城体。中州保留原有布局。七城的总图、剖面和分区依据保存在[城镇改造研究包](town-studies.zip)，[四城体素预览](https://assets.ishiki333hhh.win/previews/four-capitals-20261212/index.html#donghai/market)保留东海、西漠、南疆和魔域的设计机位。
 
-[工作台城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)已接入 **0.200.0** 发行包中的七座改造州城，中州暂不加入工作台。选择地标、街市或城主府后，切到另一座城可以继续看同类地点。九处陆门可以试开合，三处水门可以查看船道。东荒和灵岳另有城门改稿，可在同一机位对照。[东海镇海巨盘](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=donghai&site=landmark) · [南疆灯市](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=nanjiang&site=market)
+[工作台城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)已接入 **0.204.0** 发行包中的七座改造州城，中州暂不加入工作台。选择地标、街市、陆门、城墙或城主府后，切到另一座城可以继续看同类地点。九处陆门可以试开合、打开近景，三处水门可以查看船道。东荒和灵岳另有城门改稿，可在同一机位对照。[北原城墙](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=beiyuan&site=wall) · [东海镇海巨盘](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=donghai&site=landmark) · [南疆灯市](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=nanjiang&site=market)
 
 | 州城 | 地形怎样决定城形和街市 | 当前进度 |
 |---|---|---|
@@ -37,7 +37,7 @@
 
 ### 接下来要完成的事
 
-1. **两城整体验看。** 在同一座城里看城门、墙头、主街、已有服务建筑和地标怎样相接。工作台保留东荒南门重檐主楼、北门贴崖闸楼、灵岳折墙门院和 64×64 材质试放。东荒谷口南关与灵岳石阶南关的正式造型见[城门施工说明](gates/README.md)。[工作台整城](https://assets.ishiki333hhh.win/drop-workbench/#towns) · [三座城门近景](https://assets.ishiki333hhh.win/previews/towns/index.html)
+1. **两城整体验看。** 在同一座城里看城门、墙头、主街、已有服务建筑和地标怎样相接。工作台保留东荒南门重檐主楼、北门贴崖闸楼、灵岳折墙门院和 64×64 材质试放。东荒谷口南关与灵岳石阶南关的正式造型见[城门施工说明](gates/README.md)。[工作台整城](https://assets.ishiki333hhh.win/drop-workbench/#towns) · [九处陆门近景](https://assets.ishiki333hhh.win/previews/towns/index.html)
 2. **游戏内实走。** 在新世界沿官道入城、操作绞盘、走到柜台、客栈与府门，核对通行、交易和夜间观感。0.196.0 的新档服务端检查和网页方块核对已有记录，最新门楼和墙段仍待玩家体验。[府门前阶修复位置](https://assets.ishiki333hhh.win/previews/towns/whole.html?site=manor-steps#donghuang) · [0.196.1 发行包预览](https://assets.ishiki333hhh.win/previews/capital-generated-0.196.1/index.html)
 3. **城主府共用材料。** 0.196.1 已有深栗漆木、乌铁包板、青石墙基及配方。府门、回廊和室内陈设还要做样段，确定州别差异、母材加工与逐件配方。[营造方块规划](building-materials.md)
 4. **地标特效与体验。** 0.200.0 已接入八座地标造型、结构识别和玩法。下方特效表保留原设计方向，除古剑、玄璧外的六座独立动效仍待制作。各项消耗和操作手感待试玩。

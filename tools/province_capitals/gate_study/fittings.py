@@ -79,6 +79,7 @@ class Fittings:
     def __init__(self, jar, cells, resources):
         self.assets=ModelAssets(jar,resources)
         self.cells=cells
+        self.blockstates={}
         self.models={state:self.bake(state) for state in sorted(set(cells.values()))}
 
     def detailed_states(self, palette):
@@ -91,7 +92,8 @@ class Fittings:
                 or name in ('minecraft:chain', 'minecraft:iron_bars', 'minecraft:lantern',
                             'minecraft:ladder', 'minecraft:lightning_rod'))
             road = name.startswith('yuanxian:road_') and name.endswith(('_slab', '_stairs'))
-            if vanilla or road or name.startswith('yuanxian:market_'):
+            if (vanilla or road or name == 'yuanxian:city_gate_winch'
+                    or name.startswith(('yuanxian:market_', 'yuanxian:housing_details_'))):
                 state = state_string(entry)
                 if state not in self.models:
                     self.models[state] = self.bake(state)
@@ -102,7 +104,9 @@ class Fittings:
         name,_,properties=state.partition('[')
         props=dict(kv.split('=') for kv in properties.rstrip(']').split(',') if kv)
         ns,block=name.split(':')
-        data=json.loads(self.assets.read(f'assets/{ns}/blockstates/{block}.json'))
+        if name not in self.blockstates:
+            self.blockstates[name]=json.loads(self.assets.read(f'assets/{ns}/blockstates/{block}.json'))
+        data=self.blockstates[name]
         if 'variants' in data:
             refs=[ref for key,ref in data['variants'].items() if matches(dict(kv.split('=') for kv in key.split(',') if kv),props)]
             if len(refs)!=1:raise ValueError(state)
@@ -136,11 +140,12 @@ class Fittings:
     def export(self,volume,origin,out,slug):
         textures=self.assets.textures
         cols=math.ceil(math.sqrt(len(textures)))
-        atlas=Image.new('RGBA',(cols*16,cols*16))
+        size=max((tile.width for tile in textures.values()),default=16)
+        atlas=Image.new('RGBA',(cols*size,cols*size))
         offsets={}
         for i,(ref,tile) in enumerate(sorted(textures.items())):
             offsets[ref]=np.array((i%cols,i//cols))
-            atlas.paste(tile.resize((16,16),Image.Resampling.NEAREST),(i%cols*16,i//cols*16))
+            atlas.paste(tile.resize((size,size),Image.Resampling.NEAREST),(i%cols*size,i//cols*size))
         # 同一状态的几何和 UV 只转换一次，再按城内坐标平移。
         local = {}
         faces=[]

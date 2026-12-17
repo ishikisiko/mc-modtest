@@ -246,9 +246,11 @@
     window.addEventListener('message', event => {
         if (event.origin !== location.origin || event.source !== townFrame.contentWindow ||
                 event.data?.type !== 'yuanxian:town-view') return;
+        const target = new URL(townFrame.contentWindow.location.href);
         townGate.hidden = !event.data.gate;
+        townGate.search = target.searchParams.get('version') === 'study' ? '?version=study' : '';
         townGate.hash = event.data.gate || '';
-        reflectTown(new URL(townFrame.contentWindow.location.href));
+        reflectTown(target);
     });
 
     function updateView() {

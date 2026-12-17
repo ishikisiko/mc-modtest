@@ -1,14 +1,14 @@
 # 工作台七座州城预览与三处城门改稿
 
-[工作台城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)默认展示配置中发行包的正式城镇，范围取自[七城改造目录](../../../blueprints/province_capitals/renovation/cities.json)。中州暂不接入。每城都能查看整城、地标、街市、陆门和城主府。七城九处陆门使用各自的机关坐标，可开合门扇；东海和南疆的三座水门可查看船道。门扇动画和光照用于外形评审。
+[工作台城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)默认展示配置中发行包的正式城镇，范围取自[七城改造目录](../../../blueprints/province_capitals/renovation/cities.json)。中州暂不接入。每城都能查看整城、地标、街市、陆门、[城墙](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=beiyuan&site=wall)和城主府。七城九处陆门使用各自的机关坐标，可开合门扇；东海和南疆的三座水门可查看船道。门扇动画和光照用于外形评审。
 
 ```sh
-python3 tools/province_capitals/gate_study/build.py <两城改造前的正式设施导出目录> yuanxian-0.200.0.jar <原版1.21.1客户端.jar> <网页输出目录>
+python3 tools/province_capitals/gate_study/build.py <两城改造前的正式设施导出目录> yuanxian-0.204.0.jar <原版1.21.1客户端.jar> <网页输出目录>
 ```
 
-正式画面由[发行包导出器](../web_review/README.md)读取高度场、结构切片、地标雕面和街坊模型。工作台还按切片中的方块状态读取铺面、灯串、栏杆和台阶的模型。内嵌的 `whole.html` 按当前城市加载，切换地点时复用场景。工作台网址可定位到[南疆护城灵木](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=nanjiang&site=landmark)等具体地点。
+正式画面由[发行包导出器](../web_review/README.md)读取高度场、结构切片、地标雕面和街坊模型。工作台按切片中的方块状态读取门窗、灯串、栏杆、台阶和绞盘底座的模型。整城和近景共用 64×64 方块贴图与街坊页表，保留城门的匾额、挑灯和斜面。内嵌的 `whole.html` 按当前城市加载，切换地点时复用场景。工作台网址可定位到[南疆护城灵木](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=nanjiang&site=landmark)等具体地点。
 
-设施导出目录包含东荒与灵岳改造前的 city.json、高度场和结构切片。生成器在临时目录重建两城，`architecture.py` 替换东荒南北关、灵岳南关的门楼。整城界面切换改稿时保留当前镜头，`index.html` 另提供这三座门楼的近景。
+“城门近景”提供[九处陆门](https://assets.ishiki333hhh.win/previews/towns/index.html)的正式切片，跟随工作台选中的城门和版本。设施导出目录包含东荒与灵岳改造前的 city.json、高度场和结构切片。生成器在临时目录重建两城，`architecture.py` 替换东荒南北关、灵岳南关的门楼。整城和近景都可以在同一机位切换到这三处改稿。
 
 ## 工作台自动发布
 

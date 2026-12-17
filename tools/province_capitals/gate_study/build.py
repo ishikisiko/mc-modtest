@@ -23,7 +23,9 @@ from buildgen.nbtread import read_gzipped_nbt
 from province_capitals.renovation import runtime, defences
 from province_capitals.renovation.frontage import STAIRS
 from province_capitals.renovation.landmarks import REGIONS, emit as emit_landmarks
+from province_capitals.renovation.terrain import FRAME, STONE
 from province_capitals.web_review.export import visible_runs, texture, checked, export_city, save_atlas
+from province_capitals.web_review.street import export_street, record_cell
 from province_capitals.game.compile_v10 import inspect_city
 from runtime_resources.read import DirectoryResources
 from fittings import Fittings, install, placements, read_fittings
@@ -41,8 +43,37 @@ class StudyMaterials:
         return path.read_bytes() if path.is_file() else self.release.read(key)
 
 
-def crop(city,res,materials,van,gate,filename,out,tile_size,variants,fittings):
-    mechanism=next(g for g in city['city_gates'] if g['id']==gate[0])
+def draw_study(world, cfg, data, region, plots, designs):
+    """改稿共用城墙、门槽、绞盘和道路，门楼本身只施工一次。"""
+    materials = {'stone': f'yuanxian:manor_{region}_stone',
+                 'accent': f'yuanxian:manor_{region}_stone_dark',
+                 'tile': f'yuanxian:manor_{region}_roof', 'wood': FRAME, 'cut': STONE}
+
+    def shell(w, point, gate, *_):
+        # 北关和灵岳的专用建造器在门槽之后调用，券石不能压住活动门扇。
+        model = designs[gate['id']]
+        cx, _, z = point(0, 1, -(model['depth']//2)-1)
+        half = model['span']//2
+        slot = w.blocks[:, z, cx-half:cx+half+1]
+        movable = np.isin(slot, [i for state, i in w.ids.items() if state.startswith('yuanxian:city_gate_passage[')])
+        passage = slot[movable]
+        for x, dy, dz, width, height, depth, material in model['boxes']:
+            w.box(*point(x, dy+1, dz), width, height, depth, materials[material])
+        slot[movable] = passage
+
+    def south(w, point, label, *_):
+        # 谷口南关已在共用工序里按改稿砌好。撤下定位木牌，留给随后挂上的大字横匾。
+        del w.entities[label]
+        w.set(*label, 'minecraft:air')
+
+    with (patch.object(defences.gate_gallery, 'apply', south),
+          patch.object(defences.northern_gate, 'build', shell),
+          patch.object(defences.lingyue_gate, 'build', shell)):
+        defences.draw(world, cfg, data, region, plots)
+
+
+def crop(city,res,materials,van,mechanism,filename,out,variants,fittings):
+    tile_size = TILE_SIZE
     cx,grade,cz=mechanism['door']
     facing=mechanism['facing']
     bounds=city['size']
@@ -52,8 +83,10 @@ def crop(city,res,materials,van,gate,filename,out,tile_size,variants,fittings):
     heights=np.frombuffer(gzip.decompress(checked(res,'data/'+terrain['resource'].replace(':','/',1),terrain['sha256'])),'<i2').reshape(bounds[2],bounds[0])[z0:z1,x0:x1].T
     volume=np.zeros((x1-x0,bounds[1],z1-z0),np.uint16)
     palette={}
+    street_block = 'yuanxian:capital_street_' + city['region_id']
+    street_cells = {}
     def code(name):
-        if name in ('minecraft:air','minecraft:light','minecraft:structure_void','yuanxian:city_gate_passage'):return 0
+        if name in ('minecraft:air','minecraft:light','minecraft:structure_void','yuanxian:city_gate_passage',street_block):return 0
         return palette.setdefault(name,len(palette)+1)
     for y in range(bounds[1]):
         d=heights-y
@@ -67,7 +100,12 @@ def crop(city,res,materials,van,gate,filename,out,tile_size,variants,fittings):
         ids=[code(s['Name']) for s in nbt['palette']]
         for b in nbt['blocks']:
             dx,y,dz=b['pos']
-            if x0<=x+dx<x1 and z0<=z+dz<z1:volume[x+dx-x0,y,z+dz-z0]=ids[b['state']]
+            if x0<=x+dx<x1 and z0<=z+dz<z1:
+                state = nbt['palette'][b['state']]
+                if state['Name'] == street_block:
+                    record_cell(street_cells, state, x+dx, y, z+dz, x0=x0, z0=z0)
+                volume[x+dx-x0,y,z+dz-z0]=ids[b['state']]
+    street = export_street(res, city, street_cells, out, crop_name=filename)
     parts=fittings.export(volume,(x0,0,z0),out,filename) if fittings else False
     extra=vary_masonry(volume,palette,variants,(x0,0,z0))
     # 以邻近实体方块估算投影，门廊与深檐下的阴影在两版使用同一算法。
@@ -97,7 +135,7 @@ def crop(city,res,materials,van,gate,filename,out,tile_size,variants,fittings):
         atlas.paste(ImageEnhance.Brightness(tile).enhance(.84),(shadow%cols*tile_size,shadow//cols*tile_size))
     save_atlas(atlas,out,filename,cols,tile_size)
     x,y,z=mechanism['door']
-    return dict(cols=cols,tileSize=tile_size,parts=parts,point=[cx-x0,grade+12,cz-z0],facing=facing,
+    return dict(cols=cols,tileSize=tile_size,parts=parts,street=street,point=[cx-x0,grade+12,cz-z0],facing=facing,
                 door=[x-x0+.5,y,z-z0+.5],span=mechanism['span'],height=mechanism['height'])
 
 
@@ -121,11 +159,9 @@ def main():
         emit_landmarks(tmp/'candidate')
         files,study_variants=make_pack(args.out)
         materials={'current':release,'study':StudyMaterials(release,files)}
-        variants={'current':{},'study':study_variants}
-        resolution={'current':16,'study':TILE_SIZE}
         for label,src in materials.items():
             for material,name in [('manor_town_forged_iron','iron'),('manor_town_chestnut_frame','plank')]:
-                texture('yuanxian:'+material,src,van,resolution[label]).save(args.out/(label+'-'+name+'.png'))
+                texture('yuanxian:'+material,src,van,TILE_SIZE).save(args.out/(label+'-'+name+'.png'))
         frozen=json.loads(release.read('data/yuanxian/worldplan/frozen_v11.json'))['capitals']
         bindings={entry['region_id']:entry for entry in frozen['bundles']}
         designs={m['id']:m for m in models}
@@ -133,20 +169,25 @@ def main():
             raise ValueError('改造目录中的州城缺少地标或正式切片')
         for region in regions:
             current_shapes=Fittings(van,{},release)
-            current=export_city(release,van,bindings[region],args.out/'current',fittings=current_shapes)
+            current=export_city(release,van,bindings[region],args.out/'current',
+                                tile_size=TILE_SIZE,fittings=current_shapes)
             if not current['landmarkCells']:
                 raise ValueError(f'{region} 缺少完整地标，请检查发行包')
             cities[region]={'current':current}
             print(region, '正式切片', current['tiles'], '地标占格', current['landmarkCells'], flush=True)
-            if region not in studies:
-                continue
             path='data/'+bindings[region]['resource'].replace(':','/',1)
             before=json.loads(release.read(path))
+            for gate in before['city_gates']:
+                gid = gate['id']
+                shot = crop(before, release, release, van, gate, gid+'-current', args.out, {}, current_shapes)
+                meta['gates'][gid] = {'name': gates[gid]['name'], 'current': shot}
+            if region not in studies:
+                continue
             cfg=studies[region]
             cells=placements(cfg,designs)
             stair_cells={}
             def draw_candidate(world,*args):
-                defences.draw(world,*args)
+                draw_study(world,*args,designs)
                 install(world,cells)
                 stair_cells.update({(x,y,z):state for (x,z),(y,state) in getattr(world,'frontage_paving',{}).items()
                                     if state==STAIRS})
@@ -165,12 +206,10 @@ def main():
                     x,y,z=road['points'][len(road['points'])//2]
                     cities[region][label]['sights'].append(
                         dict(key='manor-steps',name=road['id'],point=[x,y+3,z],offset=[5,5,33]))
-            for record in cfg['gates']:
-                gid=record[0];row={'name':gates[gid]['name']}
-                for label,source,city in [('current',release,before),('study',candidate,after)]:
-                    if not any(g['id']==gid for g in city['city_gates']):continue
-                    row[label]=crop(city,source,materials[label],van,record,gid+'-'+label,args.out,resolution[label],variants[label],shapes if label=='study' else current_shapes)
-                meta['gates'][gid]=row
+            for gate in after['city_gates']:
+                gid = gate['id']
+                meta['gates'][gid]['study'] = crop(after, candidate, materials['study'], van, gate,
+                                                  gid+'-study', args.out, study_variants, shapes)
     (args.out/'cities.json').write_text(json.dumps(cities,ensure_ascii=False))
     (args.out/'study.json').write_text(json.dumps(meta,ensure_ascii=False))
     (args.out/'gate-designs.json').write_text(json.dumps(models,ensure_ascii=False))

@@ -23,7 +23,7 @@ from runtime_resources.read import DirectoryResources
 from province_capitals.renovation.landmarks import DISPLAY, SURFACE
 from province_capitals.web_review.landmark import add_landmark
 from province_capitals.web_review.sights import sights
-from province_capitals.web_review.street import export_street
+from province_capitals.web_review.street import export_street, record_cell
 
 
 def digest(data):
@@ -155,11 +155,7 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
                 continue
             state = special[index]
             if state['Name'] == street_block:
-                page = int(state['Properties']['page'])
-                address = page * 256 + (z & 15) * 16 + (x & 15)
-                if address in street_cells:
-                    raise ValueError(f'{region} 街坊地址重复：{address}')
-                street_cells[address] = (x, y, z)
+                record_cell(street_cells, state, x, y, z)
             else:
                 landmark_cells[x, y, z] = state
     bundle = digest(canonical({'manifest_sha256': binding['manifest_sha256'], 'files': files}))
