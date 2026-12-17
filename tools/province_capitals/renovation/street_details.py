@@ -15,6 +15,7 @@ import struct
 
 import numpy as np
 from PIL import Image
+from province_capitals.vegetation import plant_trees
 
 from .landmarks import save_png, write_json
 from .terrain import SOURCE
@@ -145,9 +146,78 @@ def slant_pieces(row):
                         yield (a,b,c),ring
 
 
-def split_boxes(w,field):
+def subtract_face(rect, cover):
+    """从矩形扣掉遮挡部分。边界仍在原来的 1/64 格上，不靠偏移面来掩盖闪纹。"""
+    x, y, X, Y = rect
+    a, b, A, B = cover
+    a, b, A, B = max(a, x), max(b, y), min(A, X), min(B, Y)
+    if a >= A or b >= B:
+        yield rect
+        return
+    if x < a:
+        yield x, y, a, Y
+    if A < X:
+        yield A, y, X, Y
+    if y < b:
+        yield a, y, A, b
+    if B < Y:
+        yield a, B, A, Y
+
+
+def visible_boxes(index, cell, bounds, faces, solid, boxes, blocked):
+    """外露面只归一个构件。墙、梁、压条按作者顺序叠放，最后放的细部盖住底面。"""
+    for side in range(6):
+        if not faces & (1 << side):
+            continue
+        axis, upper = divmod(side, 2)
+        plane = bounds[axis + 3*upper]
+        u, v = ((1, 2), (0, 2), (0, 1))[axis]
+        rect = bounds[u], bounds[v], bounds[u+3], bounds[v+3]
+        pieces = [rect]
+        neighbours = solid[cell]
+        if plane == (cell[axis] + upper)*UNIT:
+            beyond = list(cell)
+            beyond[axis] += 1 if upper else -1
+            x, y, z = beyond
+            if (0 <= x < blocked.shape[2] and 0 <= y < blocked.shape[0] and 0 <= z < blocked.shape[1]
+                    and not blocked[y, z, x]):
+                neighbours = neighbours + solid.get(tuple(beyond), [])
+        for j in neighbours:
+            if j == index:
+                continue
+            other = boxes[j]
+            lo, hi = other[axis], other[axis+3]
+            outside = lo <= plane < hi if upper else lo < plane <= hi
+            coincident = j > index and other[axis + 3*upper] == plane
+            cover = other[u], other[v], other[u+3], other[v+3]
+            # 不同深度的穿插由深度缓冲处理，只剔除完全藏在另一构件里的面。
+            # 把柜架、窗格的每个交叉点都切开会无谓地放大区块网格。
+            if outside and cover[0] <= rect[0] and cover[1] <= rect[1] and cover[2] >= rect[2] and cover[3] >= rect[3]:
+                pieces = []
+                break
+            if not coincident:
+                continue
+            if cover[0] >= rect[2] or cover[1] >= rect[3] or cover[2] <= rect[0] or cover[3] <= rect[1]:
+                continue
+            pieces = [part for piece in pieces for part in subtract_face(piece, cover)]
+            if not pieces:
+                break
+        if pieces == [rect]:
+            continue
+        faces &= ~(1 << side)
+        for a, b, A, B in pieces:
+            part = list(bounds)
+            part[u], part[v], part[u+3], part[v+3] = a, b, A, B
+            yield part, 1 << side
+    # 没有被裁小的面仍然共用一个盒记录。
+    if faces:
+        yield bounds, faces
+
+
+def split_boxes(w,field,blocked=None):
     """只保留原构件露在外面的表面，跨格匾额按原字形切 UV。"""
-    blocked = exempt(w)
+    if blocked is None:
+        blocked = exempt(w)
     # 摊位即使不再分配交易岗位，柜前原有的两格净空也要保留。
     for shop in w.city.get('market', []):
         if 'counter' not in shop and shop['id'] != 'stable':
@@ -162,7 +232,8 @@ def split_boxes(w,field):
         if emission >= 88:
             light[key] = max(light[key],15 if emission>=240 else 11 if emission>=185 else 6)
     rows = field['details'].tolist()
-    # 画出来的直角构件按格登记，用来剔掉被另一块整面压住的面。
+    # 碰撞仍由原始盒决定，绘制单独按可见面拆分。
+    boxes = [(x,y,z,x+w,y+h,z+d) for x,y,z,w,h,d,_ in rows]
     solid = defaultdict(list)
     for i,(x,y,z,width,height,depth,raw) in enumerate(rows):
         if raw & SLANT:
@@ -172,26 +243,6 @@ def split_boxes(w,field):
                 for c in range(z//UNIT,(z+depth-1)//UNIT+1):
                     solid[a,b,c].append(i)
 
-    def covered(i,cell,axis,upper,low,high):
-        """格内这片面紧贴着另一块构件且被它整片盖住；盖它的那块所在格被让空时不算。"""
-        plane = (high if upper else low)[axis]
-        beyond = list(cell)
-        if plane == (cell[axis]+upper)*UNIT:
-            beyond[axis] += 1 if upper else -1
-            b,c,a = beyond[1],beyond[2],beyond[0]
-            if not (0 <= a < blocked.shape[2] and 0 <= b < blocked.shape[0] and 0 <= c < blocked.shape[1]) or blocked[b,c,a]:
-                return False
-        for j in solid[tuple(beyond)]:
-            if j == i:
-                continue
-            x,y,z,width,height,depth,_ = rows[j]
-            other = ((x,x+width),(y,y+height),(z,z+depth))
-            lo,hi = other[axis]
-            if not (lo <= plane < hi if upper else lo < plane <= hi):
-                continue
-            if all(other[o][0] <= low[o] and high[o] <= other[o][1] for o in range(3) if o != axis):
-                return True
-        return False
     for i,(x,y,z,width,height,depth,raw) in enumerate(rows):
         X,Y,Z = x+width,y+height,z+depth
         mat = raw & ~SLANT
@@ -213,18 +264,16 @@ def split_boxes(w,field):
                     part = cells[key]
                     if raw & SLANT:
                         continue
-                    low,high = (a*UNIT+u,b*UNIT+v,c*UNIT+t),(a*UNIT+U,b*UNIT+V,c*UNIT+T)
-                    for bit in range(6):
-                        if faces >> bit & 1 and covered(i,key,bit//2,bit%2,low,high):
-                            faces &= ~(1 << bit)
-                    if not faces:
-                        continue
-                    # 高六位为面，低九位为材质，第十位标记自定义字面 UV。
-                    part.extend(struct.pack('>6BH',u,v,t,U,V,T,(faces<<10) | (bool(glyph)<<9) | mat))
-                    if glyph:
-                        l,r,s,n = (u,U,a*UNIT-x,width) if width>depth else (t,T,c*UNIT-z,depth)
-                        part.extend(bytes(round(255*numer/denom) for numer,denom in (
-                            (l+s,n),(r+s,n),(v+b*UNIT-y,height),(V+b*UNIT-y,height))))
+                    bounds = (a*UNIT+u,b*UNIT+v,c*UNIT+t,a*UNIT+U,b*UNIT+V,c*UNIT+T)
+                    for coords, mask in visible_boxes(i,key,bounds,faces,solid,boxes,blocked):
+                        p,q,r,P,Q,R = coords
+                        part.extend(struct.pack('>6BH',p-a*UNIT,q-b*UNIT,r-c*UNIT,P-a*UNIT,Q-b*UNIT,R-c*UNIT,
+                                                (mask<<10) | (bool(glyph)<<9) | mat))
+                        if glyph:
+                            # 局部露出的字面仍从整块匾的原点取 UV，不能把整个字缩进残片。
+                            left,right,span = (p-x,P-x,width) if width>depth else (r-z,R-z,depth)
+                            part.extend(bytes(round(255*numer/denom) for numer,denom in (
+                                (left,span),(right,span),(q-y,height),(Q-y,height))))
     slants = field['slants'].tolist() if 'slants' in field else []
     for *row,mat in slants:
         mat = int(mat)
@@ -268,22 +317,24 @@ def walk_span(w, x, y, z, turn):
 
 
 def actors(w,field):
-    """预览里的摊主、脚夫和行客单独保存为可活动布景，不生成命簿居民或占据街面。"""
+    """只沿用预览人物的落点、朝向和职业。相邻同业轮换外观，整城共享骨架图集。"""
+    from tools.npcgen.street import look_index
     cast = field['actors'].tolist()
-    parts = field['actors_parts'].tolist()
-    data = bytearray(struct.pack('>H',len(cast)))
-    for x,y,z,q,start,count,role,size in cast:
+    serials = defaultdict(int)
+    data = bytearray(struct.pack('>4sH',b'YXP2',len(cast)))
+    for x,y,z,q,_,_,role,size in cast:
         span = walk_span(w,x,round(y/64),z,q) if role == 0 else 0
-        data.extend(struct.pack('>3H5B',x,y,z,q,role,size,span,count))
-        for a,b,c,width,height,depth,material,joint in sorted(parts[start:start+count],key=lambda p:p[-1]):
-            data.extend(struct.pack('>3h5B',a,b,c,width,height,depth,material,joint))
+        look = look_index(role,serials[role])
+        serials[role] += 1
+        data.extend(struct.pack('>3H4B',x,y,z,q,look,min(UNIT,size),span))
     return data
 
 
 def install(w,field,targets,out):
     city = w.city
     region = city['region_id']
-    cells,shapes,lighting = split_boxes(w,field)
+    blocked = exempt(w)
+    cells,shapes,lighting = split_boxes(w,field,blocked)
     for panel in w.gate_panels:
         panel.check(cells, lighting)
     # 同一页的亮度相同，原版光照引擎从方块状态直接取值。
@@ -321,6 +372,7 @@ def install(w,field,targets,out):
         if used.get(pos) != i:
             raise ValueError(('柜台未落在柜身',shop['name'],pos))
     w.trade_cells = used
+    plant_trees(w, blocked)
     info = bytearray(struct.pack('>IHB',0x59585331,len(lights),len(labels)))
     info.extend(lights)
     for label in labels:
@@ -349,6 +401,8 @@ def install(w,field,targets,out):
 
 
 def emit_index(out):
+    from tools.npcgen.street import emit
+    emit(out)
     cities = json.loads(SOURCE.read_text())
     regions = [name for name,cfg in cities.items() if cfg.get('streetscape') or cfg.get('street_details')]
     write_json(out/'data/yuanxian/capital_street/index.json',regions)

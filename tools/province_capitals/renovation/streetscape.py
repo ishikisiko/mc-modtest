@@ -5,10 +5,10 @@ from math import floor
 import numpy as np
 
 from .beiyuan import native_sites
-from . import masonry
+from . import access, masonry
 from .street_details import install
 from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WATER, route_rows, wall_points
-from province_capitals.vegetation import enclosed_columns, prune_tree_scenery
+from province_capitals.vegetation import collect_trees, enclosed_columns
 
 DIRECTIONS = ('south', 'east', 'north', 'west')
 STEPS = ((0, 1), (1, 0), (0, -1), (-1, 0))
@@ -66,7 +66,7 @@ def layout(w, cfg, region):
         w.blocks[w.ground,z,x] = lookup[grid['surface']]
         points = wall_points(cfg, data, region)
         inside = enclosed_columns(w.w, w.d, points)
-        prune_tree_scenery(scenery, palette, w.ground, inside)
+        collect_trees(w, scenery, palette, w.ground, inside, lookup)
         y, z, x = np.nonzero(scenery)
         w.blocks[y,z,x] = lookup[scenery[y,z,x]]
         masonry.cladding(w, cfg, points, blocks['wallBase'])
@@ -149,9 +149,12 @@ def add_house(w, index, row, reserved):
             if reserved[pz,px]:
                 continue
             w.walkways[px,pz] = y
-            if w.ground[pz,px] > y-1:
+            ground = int(w.ground[pz,px])
+            if ground > y-1:
                 w.ground[pz,px] = y-1
                 w.blocks[y:y+3,pz,px] = 0
+            elif ground < y-2 and (not stilts or i==2):
+                w.blocks[ground+1:y-1,pz,px] = w.code(FRAME if stilts else STONE)
             w.set(px,y-1,pz,'minecraft:spruce_planks' if stilts else STONE)
             if i == 1:
                 put(u,0,front+i,f'minecraft:stone_brick_stairs[facing={DIRECTIONS[(q+2)%4]},half=bottom,shape=straight,waterlogged=false]')
@@ -237,24 +240,25 @@ def door_paths(w, data, reserved):
         a,h,b = path[0]
         if h!=y or (a-cx)*dx + (b-cz)*dz != (depth-1)//2+2 or (a-cx)*dz-(b-cz)*dx not in (-1,0):
             raise ValueError(('接巷未从门前平台出发', home))
-        plank = 'minecraft:spruce_planks'
-        stair = 'minecraft:spruce_stairs' if stilts else 'minecraft:stone_brick_stairs'
-        for i,(x,y,z) in enumerate(path[1:-1],1):
+        # 两端算进通道，尤其是走下最后一级时，低侧的第三格不能被雨棚占据。
+        gx,gy,gz = path[-1]
+        w.walkways[gx,gz] = gy
+        plan = [(u,v) for u,_,v in path]
+        heights = access.grades(plan,w.ground,h-1,gy-1)
+        points = [[u,level+1,v] for (u,v),level in zip(plan,heights)]
+        w.city['access_paths'].append(dict(building_id=f'ward_{int(home):03}',points=points,length=len(path)-1))
+        if heights[0] > heights[1]:
+            w.set(a,h-1,b,access.stair((a-plan[1][0],b-plan[1][1]),timber=stilts))
+        for i,(x,y,z) in enumerate(points[1:-1],1):
             if reserved[z,x]:
                 raise ValueError(('接巷穿过已占地块',home,x,y,z))
-            state = plank if stilts else PAVE
-            for u,h,v in (path[i-1],path[i+1]):
+            state = 'minecraft:spruce_planks' if stilts else PAVE
+            for u,h,v in (points[i-1],points[i+1]):
                 if abs(x-u)+abs(z-v)!=1 or abs(h-y)>1:
                     raise ValueError(('接巷断阶',home,x,y,z))
                 if h < y:
-                    facing = DIRECTIONS[STEPS.index((x-u,z-v))]
-                    state = f'{stair}[facing={facing},half=bottom,shape=straight,waterlogged=false]'
-            ground = int(w.ground[z,x])
-            if not stilts or i%4 == 1:
-                w.blocks[ground+1:y-1,z,x] = w.code(FRAME if stilts else STONE)
-            w.ground[z,x] = min(ground,y-1)
-            w.set(x,y-1,z,state)
-            w.blocks[y:max(ground+1,y+3),z,x] = 0
+                    state = access.stair((x-u,z-v),timber=stilts)
+            access.surface(w,x,y-1,z,state,bridge=stilts,pier=i%access.DESIGN['pier_interval']==1)
             w.walkways[x,z] = y
 
 
@@ -283,7 +287,7 @@ def build(w, data, out, cfg, models):
     city['coverage'].update(buildings=len(city['buildings']),houses=sum(b['role']=='house' for b in city['buildings']))
     targets = stalls(w,data['market'],data['counters'],reserved)
     with np.load(inputs(region)[1], allow_pickle=False) as source:
-        field = {key:source[key] for key in ('details','pixels','flags','materials','actors','actors_parts')}
+        field = {key:source[key] for key in ('details','pixels','flags','materials','actors')}
         if 'slants' in source:
             field['slants'] = source['slants']
     masonry.gate_bricks(field, data, cfg, models)

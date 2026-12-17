@@ -11,7 +11,7 @@ from .gate_gallery import block
 from .donghuang_market import counters, open_counters
 from .street_details import install
 from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WARM, market_field, route_rows, wall_points
-from province_capitals.vegetation import enclosed_columns, prune_tree_scenery
+from province_capitals.vegetation import collect_trees, enclosed_columns
 
 PLAN = SOURCE.with_name('beiyuan.json')
 FIELD = SOURCE.with_name('beiyuan.npz')
@@ -71,7 +71,7 @@ def layout(w, cfg):
         scenery = field['scenery']
         points = wall_points(cfg, plan, 'beiyuan')
         inside = enclosed_columns(w.w, w.d, points)
-        prune_tree_scenery(scenery, field['palette'].tolist(), ground, inside)
+        collect_trees(w, scenery, field['palette'].tolist(), ground, inside, palette, lift)
         y, z, x = np.nonzero(scenery)
         w.blocks[y+lift, z, x] = palette[scenery[y, z, x]]
         masonry.cladding(w, cfg, points, MATERIALS['青灰砌石'])

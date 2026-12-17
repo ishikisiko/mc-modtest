@@ -175,6 +175,12 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 北原及另外四城的墙身、基脚、压顶和台沿用料由[各城配置](../../blueprints/province_capitals/renovation/cities.json)指定。[砌体处理](../../tools/province_capitals/renovation/masonry.py)在搬入设施前按墙线选墙列，水门保留原有船道。细木作里的门台石面和七府营造的实体城砖共用[城砖纹理](../../tools/lord_manors/town_materials.py)。中州的三座门楼与敌楼由[中州建筑模板](../../tools/province_capitals/central/game_models.py)生成，[城墙施工器](../../tools/province_capitals/central/game_world.py)把墙端接到门台侧面。
 
+### 七城街巷和街市人物
+
+东荒、灵岳和北原按[街路规则](../../blueprints/province_capitals/renovation/streets.json)从实际门槛接巷。[接路器](../../tools/province_capitals/renovation/access.py)在已铺街面上选择可接入的位置，避开院墙、柜台与地标占地，按两端高度布置台阶。七城在城墙、街坊和整株景观树落位后，从陆门检查住宅入口、生活点、地标、摊位和支巷；灵岳早期仅检查街铺的限制已取消。东荒谷壁与城外共用岩层配置，沿坡延伸到谷底平地边缘。
+
+街坊切片按施工顺序裁去同平面重叠的部分。[街市人物](../../tools/npcgen/street.py)以预览中的位置、朝向和职业选用工装及姿态，共用一张图集。客户端只绘制附近已加载的布景人物，柜台负责交易，世界模拟中的居民仍使用各自的化身。
+
 ## 0.200.0 八座地标与多方块识别
 
 [八件雕塑的建模源](../../tools/landmark_sculptures/__main__.py)各自维护体素场，共用材料表和跨格刻纹。美术改稿后用 `python3 -m tools.landmark_sculptures` 导出，附加 `--check` 可核对逐格数据、纹样和索引。导出需要 NumPy 和 SciPy，会检查从基座上方截取的主体是否连通。日常构建由[地标施工器](../../tools/province_capitals/renovation/landmarks.py)读取[一体化蓝图](../../blueprints/province_capitals/renovation/landmarks.zip)。每条 `.cells` 记录依次是有符号的局部格坐标、构件角色及按 X、Y、Z 排列的 4×4×4 个材质编号，0 为空气。原点由 `index.json` 标注。`.engraving` 收录古剑与玄璧的跨格纹样。中州只替换原悬桥上浑仪的占格；另七城完成街坊布置后复核每一格。

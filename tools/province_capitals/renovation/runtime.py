@@ -6,9 +6,9 @@ from pathlib import Path
 from .volume import Volume
 from . import beiyuan, donghuang_market, gate_fittings, lingyue_market, streetscape
 from lord_manors import town_materials
-from .terrain import base,load_inputs,market_field,DESIGN,SOURCE,ROOT
+from .terrain import base,load_inputs,market_field,DESIGN,SOURCE,ROOT,WORLD_RULES
 from .lots import populate
-from .streets import connect
+from . import access, streets
 from .defences import draw
 from .checks import MARKET_CATALOG, fixture_checks
 from .landmarks import LIGHTS, SCULPTURES, emit as emit_landmarks, stamp_armillary, verify_placed
@@ -17,6 +17,12 @@ from province_capitals.game.compile import life_inputs,write
 
 def identity(region, cfg):
     files=[SOURCE,MARKET_CATALOG,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
+    files.append(access.RULES)
+    files.append(ROOT/'tools/npcgen/street.py')
+    if not cfg.get('streetscape'):
+        files.append(ROOT/streets.road_surfaces.SOURCE)
+    if 'rock_relief' in cfg:
+        files.append(WORLD_RULES)
     if cfg.get('masonry'):
         files.extend((ROOT/town_materials.SOURCE, ROOT/'tools/lord_manors/town_materials.py'))
     if cfg.get('streetscape'):
@@ -41,12 +47,14 @@ def export(out,region,destination=None):
     else:
         data=load_inputs(region)
         base(w,cfg,data,region)
-    moves,plots=populate(w,cfg,data,region)
+    _,plots=populate(w,cfg,data,region)
     if not cfg.get('streetscape'):
-        connect(w,cfg,moves,plots,region)
+        plan=streets.connect(w,cfg,plots,region)
     models=draw(w,cfg,data,region,plots)
     if cfg.get('streetscape'):
         streetscape.build(w,data,dst,cfg,models)
+    else:
+        streets.join_after_gates(w,plan)
     if region=='donghuang':donghuang_market.dress(w,cfg,dst)
     if region=='lingyue':lingyue_market.dress(w,cfg,dst)
     if region=='beiyuan':beiyuan.dress(w,cfg,data,dst)

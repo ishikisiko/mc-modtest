@@ -1,0 +1,91 @@
+"""街坊外表面、地形和入户路的局部回归。整城另由建设末尾的步行检查覆盖。"""
+from types import SimpleNamespace
+import unittest
+
+import numpy as np
+
+from province_capitals.renovation import access, terrain
+from province_capitals.renovation.street_details import visible_boxes
+from province_capitals.renovation.volume import Volume
+from province_capitals.vegetation import Tree, plant_trees
+
+
+class CapitalStreetsTest(unittest.TestCase):
+    def test_wall_and_post_share_one_visible_layer_not_two(self):
+        boxes = [(0,0,0,64,64,8), (11,5,0,25,53,16), (0,35,0,64,40,9)]
+        cell = 0,0,0
+        solid = {cell:list(range(len(boxes)))}
+        blocked = np.zeros((1,1,1),bool)
+        paint = np.zeros((64,64),int)
+        for i,box in enumerate(boxes):
+            for (x,y,_,X,Y,_),faces in visible_boxes(i,cell,box,1<<4,solid,boxes,blocked):
+                self.assertEqual(1<<4,faces)
+                self.assertFalse(paint[y:Y,x:X].any())
+                paint[y:Y,x:X] = i+1
+        self.assertTrue(paint.all())
+        self.assertEqual(1,paint[0,0])
+        self.assertEqual(2,paint[15,12])
+        self.assertTrue((paint[35:40,:]==3).all())
+
+    def test_exempt_neighbour_does_not_hide_exposed_edge(self):
+        boxes = [(0,0,0,64,64,64), (64,0,0,80,64,64)]
+        solid = {(0,0,0):[0], (1,0,0):[1]}
+        blocked = np.zeros((1,1,2),bool)
+        def east():
+            return list(visible_boxes(0,(0,0,0),boxes[0],2,solid,boxes,blocked))
+        self.assertEqual([],east())
+        blocked[0,0,1] = True
+        self.assertEqual([(boxes[0],2)],east())
+
+    def test_cliff_reaches_below_the_old_height_cutoff_but_leaves_flat_ground(self):
+        h = np.array([[30,19,12,9,8,8,6,4,4,4,4]],float)
+        field = dict(h=h, bed=np.full_like(h,4), water=np.zeros_like(h,bool))
+        cliff = terrain.mountain_slopes(field,7)
+        self.assertEqual([True]*7+[False]*4,cliff[0].tolist())
+        w = Volume.__new__(Volume)
+        w.ids,w.states = {'minecraft:air':0},['minecraft:air']
+        w.ground = h.astype('i2')
+        w.blocks = np.zeros((32,1,h.shape[1]),np.uint16)
+        terrain.place_cliff(w,cliff)
+        self.assertTrue(w.blocks[20:31,0,0].all())
+        self.assertTrue(w.blocks[5:7,0,6].all())
+        self.assertFalse(w.blocks[:,0,7:].any())
+
+    def test_whole_canopy_reserved_across_a_chunk_edge(self):
+        blocks = np.zeros((12,8,32),np.uint16)
+        tree = Tree([(2,4,15)],{(2,4,15):1,(3,4,15):1,(4,4,15):2,(4,4,16):2})
+        w = SimpleNamespace(trees=[tree],blocks=blocks,h=12,d=8,w=32,
+                            ground=np.ones((8,32),int),city={'coverage':{}})
+        blocked = np.zeros_like(blocks,bool)
+        blocked[4,4,16] = True
+        plant_trees(w,blocked)
+        self.assertFalse(blocks.any())
+        blocked[4,4,16] = False
+        plant_trees(w,blocked)
+        self.assertEqual(len(tree.cells),np.count_nonzero(blocks))
+
+    def test_alley_uses_reachable_street_not_nearest_high_deck(self):
+        ground = np.full((9,11),10)
+        deck = np.full_like(ground,-1)
+        deck[4,3] = 19
+        deck[4,9] = 11
+        open_ground = np.ones_like(ground,bool)
+        open_ground[3:6,5] = False
+        def goal(x,z,n):
+            return deck[z,x]>=0 and abs(deck[z,x]-10)<=n
+        path = access.find_route((2,4),(1,0),open_ground,ground,goal,deck=deck)
+        self.assertEqual((9,4),path[-1])
+        self.assertNotIn((3,4),path)
+        self.assertTrue(all(open_ground[z,x] for x,z in path))
+        grades = access.grades(path,ground,10,11)
+        self.assertEqual((10,11),(grades[0],grades[-1]))
+        self.assertTrue(all(abs(a-b)<=1 for a,b in zip(grades,grades[1:])))
+
+    def test_grade_keeps_flat_street_and_lands_at_a_raised_door(self):
+        path = [(x,0) for x in range(12)]
+        ground = np.full((1,len(path)),18)
+        self.assertEqual([18]*12,access.grades(path,ground,18,18))
+        levels = access.grades(path,ground,23,20)
+        self.assertEqual([23,23],levels[:2])
+        self.assertEqual(20,levels[-1])
+        self.assertTrue(all(a-b in (0,1) for a,b in zip(levels,levels[1:])))
