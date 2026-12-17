@@ -105,3 +105,13 @@ class CapitalStreetsTest(unittest.TestCase):
         self.assertEqual([23,23],levels[:2])
         self.assertEqual(20,levels[-1])
         self.assertTrue(all(a-b in (0,1) for a,b in zip(levels,levels[1:])))
+
+    def test_last_step_replaces_the_high_street_block_but_not_a_flat_join(self):
+        placed = []
+        w = SimpleNamespace(set=lambda *args: placed.append(args))
+        access.join_step(w,[(130,31,268),(130,32,269)])
+        access.join_step(w,[(300,64,265),(299,65,265)],timber=True)
+        access.join_step(w,[(0,9,0),(0,9,1)])
+        access.join_step(w,[(0,9,1)])
+        self.assertEqual([(130,31,269,access.stair((0,1))),
+                          (299,64,265,access.stair((-1,0),timber=True))],placed)

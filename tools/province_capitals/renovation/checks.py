@@ -3,6 +3,7 @@ from collections import deque
 import json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
+from .access import stair
 from .terrain import PAVE, ROOT
 from .street_details import UNIT
 
@@ -205,6 +206,13 @@ def check_walkways(w):
         for (x,y,z),(a,b,c) in zip(points,points[1:]):
             if abs(x-a)+abs(z-c)!=1 or abs(y-b)>1:
                 raise ValueError(('门前巷道断阶',path['building_id'],(x,y,z),(a,b,c)))
+            if y != b:
+                high,low = ((x,y,z),(a,b,c)) if y>b else ((a,b,c),(x,y,z))
+                u,h,v = high
+                direction = u-low[0],v-low[2]
+                state = w.states[w.blocks[h-1,v,u]]
+                if state not in (stair(direction),stair(direction,timber=True)):
+                    raise ValueError(('接巷上行缺少正向踏步',path['building_id'],low,high,state))
         targets.extend((path['building_id'],point) for point in points)
     missing = [(key,(x,y,z)) for key,(x,y,z) in targets if not visited[y-1,z,x]]
     if missing:

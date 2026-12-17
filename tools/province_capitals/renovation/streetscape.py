@@ -247,7 +247,8 @@ def door_paths(w, data, reserved):
         heights = access.grades(plan,w.ground,h-1,gy-1)
         points = [[u,level+1,v] for (u,v),level in zip(plan,heights)]
         w.city['access_paths'].append(dict(building_id=f'ward_{int(home):03}',points=points,length=len(path)-1))
-        if heights[0] > heights[1]:
+        access.join_step(w,points,timber=stilts)
+        if len(heights)>1 and heights[0] > heights[1]:
             w.set(a,h-1,b,access.stair((a-plan[1][0],b-plan[1][1]),timber=stilts))
         for i,(x,y,z) in enumerate(points[1:-1],1):
             if reserved[z,x]:

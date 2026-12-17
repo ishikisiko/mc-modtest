@@ -138,6 +138,15 @@ def stair(direction, *, timber=False):
     return f'{block}[facing={FACING[direction]},half=bottom,shape=straight,waterlogged=false]'
 
 
+def join_step(w, points, *, timber=False):
+    """接巷的终点属于原街。上行进街时，最后一级也要从低侧走得上去。"""
+    if len(points) < 2:
+        return
+    (u,h,v),(x,y,z) = points[-2:]
+    if y > h:
+        w.set(x,y-1,z,stair((x-u,z-v),timber=timber))
+
+
 def surface(w, x, y, z, material, *, support=None, bridge=False, pier=False):
     """削坡要清掉原坡顶，垫高的石路砌到地面；高架与水面下保留原有净空。"""
     ground = int(w.ground[z,x] if support is None else support)
@@ -208,9 +217,7 @@ def link_doors(w, doors, available, deck, owners, profile):
         heights = grades(path, ground, door.y, int(deck[gz,gx]))
         points = [[u,h+1,v] for (u,v),h in zip(path,heights)]
         owner = owners[gx,gz]
-        if len(path)>1 and heights[-1]>heights[-2]:
-            px,pz = path[-2]
-            w.set(gx,heights[-1],gz,stair((gx-px,gz-pz)))
+        join_step(w,points)
         w.walkways[gx,gz] = heights[-1]+1
         w.city['access_paths'].append(dict(building_id=door.owner, road_id=owner, points=points, length=len(path)-1))
         for (u,v),h in zip(path[:-1],heights):
