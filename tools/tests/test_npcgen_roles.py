@@ -9,7 +9,7 @@ import unittest
 
 from tools import gen_qingfeng_sword_model as pngio
 from tools.beastgen.build import REPO, same_file
-from tools.npcgen import build, catalog, recolour, roles
+from tools.npcgen import build, catalog, male_catalog, recolour, roles
 from tools.npcgen.humanoid import _rgb
 from tools.portraitgen import roles as portrait_roles
 
@@ -19,6 +19,7 @@ JAVA = REPO / "src/main/java/com/example/yuanxian/portrait"
 # is hair only on its top, back and the underside behind the jaw, so it is checked on its own.
 HAIR_CUBES = {
     "ridge_reaver": (),  # helmeted enemy: no portrait hair material
+    "evil_cultivator": (),  # 面具与头发使用固定配色
     "cultivator": ("hair", "hair_cap", "bun", "strand_right_lock", "hair_back_main", "hair_back_tip"),
     "cultivator_f_novice": ("hair_cap", "hair_back_head", "hair_side_right", "hair_side_left",
         "hair_fringe_right", "hair_fringe_middle", "hair_fringe_left", "hair_fringe_inner_right", "hair_fringe_inner_left",
@@ -28,6 +29,7 @@ HAIR_CUBES = {
 # 男性保留旧渐变；女性每眼为两格中色、一格浅色和一格高光，深色瞳仁不重着色。
 IRIS_COUNTS = {
     "ridge_reaver": {},
+    "evil_cultivator": {},
     "cultivator": {0: 4, 1: 4, 2: 4, 3: 2},
     "cultivator_f_novice": {0: 2, 1: 2},
     "cultivator_f_adept": {1: 4, 2: 2, 3: 2},
@@ -40,6 +42,20 @@ class RoleMapTest(unittest.TestCase):
         cls.built = {name: build.Built(name) for name in build.DEFINITIONS}
         cls.hair_cubes = dict(HAIR_CUBES)
         cls.iris_counts = dict(IRIS_COUNTS)
+        # 街市也用这组男修头部。头发有独立的顶、背、侧片，发冠和束带不参与染色。
+        cls.skulls = {}
+        men = male_catalog.load()
+        for spec in men['variants']:
+            name = 'cultivator_' + spec['look']
+            cls.skulls[name] = 'headstudy_skull'
+            cls.hair_cubes[name] = tuple(
+                c.name for _, c in cls.built[name].model.cubes()
+                if c.name.startswith(('headstudy_fringe_', 'headstudy_side_', 'headstudy_back'))
+                or c.name in {'headstudy_cap', 'headstudy_bun', 'headstudy_tail_root',
+                              'headstudy_tail_main', 'headstudy_tail_tip', 'headstudy_loose_mid',
+                              'headstudy_loose_l', 'headstudy_loose_r'})
+            pixels = ''.join(men['faces'][spec['face']]['pixels'])
+            cls.iris_counts[name] = {i: pixels.count(s) for i, s in ((0, 'D'), (1, 'C'), (3, 'G')) if s in pixels}
         for spec in catalog.variants():
             name = 'cultivator_' + spec['look']
             cls.hair_cubes[name] = tuple(c.name for _, c in cls.built[name].model.cubes()
@@ -88,6 +104,9 @@ class RoleMapTest(unittest.TestCase):
         for name, b in self.built.items():
             with self.subTest(name):
                 d = b.d
+                if getattr(d, 'FIXED_PALETTE', False):
+                    self.assertEqual(b.texture, recolour.compose(b.texture, b.roles, 'silver', 'fire'))
+                    continue
                 eye = [_rgb(d.IRIS_TOP), _rgb(d.IRIS), _rgb(d.IRIS_LOW)]
                 self.assertEqual(b.texture, recolour.compose_with(b.texture, b.roles, list(d.HAIR), eye))
 
@@ -106,6 +125,7 @@ class RoleMapTest(unittest.TestCase):
         for name, b in self.built.items():
             with self.subTest(name):
                 hair = self.hair_cubes[name]
+                skull_name = self.skulls.get(name, 'skull')
                 seen = set()
                 for t in b.texels:
                     r = self.role(b, t)
@@ -113,12 +133,16 @@ class RoleMapTest(unittest.TestCase):
                         self.assertEqual(roles.MATERIAL_HAIR, r[0], f"{t.cube} {t.face} ({t.u}, {t.v})")
                         seen.add(t.cube)
                     elif r[3] and r[0] == roles.MATERIAL_HAIR:
-                        self.assertEqual("skull", t.cube, f"hair texel on {t.cube}")
+                        self.assertEqual(skull_name, t.cube, f"hair texel on {t.cube}")
                 self.assertEqual(set(hair), seen)
                 if not hair:
                     self.assertEqual({}, roles.counts(b.roles))
                     continue
-                skull = [t for t in b.texels if t.cube == "skull"]
+                skull = [t for t in b.texels if t.cube == skull_name]
+                if name in self.skulls:
+                    self.assertTrue(any(self.role(b, t)[0] == roles.MATERIAL_HAIR for t in skull))
+                    self.assertTrue(all(self.role(b, t) == roles.KEEP for t in skull if t.face != 'NORTH'))
+                    continue
                 for face in ("DOWN", "SOUTH"):   # the scalp: the top, and the back under the hair shell
                     on = [t for t in skull if t.face == face]
                     self.assertTrue(on and all(self.role(b, t)[0] == roles.MATERIAL_HAIR for t in on), face)
@@ -133,7 +157,8 @@ class RoleMapTest(unittest.TestCase):
         for name, b in self.built.items():
             with self.subTest(name):
                 iris = [t for t in b.texels if self.role(b, t)[3] and self.role(b, t)[0] == roles.MATERIAL_IRIS]
-                self.assertTrue(all(t.cube == "skull" and t.face == "NORTH" for t in iris))
+                skull = self.skulls.get(name, 'skull')
+                self.assertTrue(all(t.cube == skull and t.face == "NORTH" for t in iris))
                 found = {}
                 for t in iris:
                     found[self.role(b, t)[1]] = found.get(self.role(b, t)[1], 0) + 1
@@ -178,7 +203,10 @@ class RoleMapTest(unittest.TestCase):
         java = (JAVA / "NpcSkinComposer.java").read_text(encoding="utf-8")
         self.assertIn("EYE_WHITE = 0xFF%02X%02X%02X;" % recolour.EYE_WHITE, java)
         for b in self.built.values():
-            self.assertEqual(recolour.EYE_WHITE, _rgb(b.d.EYE_WHITE))
+            if getattr(b.d, 'FIXED_PALETTE', False):
+                self.assertEqual({}, roles.counts(b.roles))
+            else:
+                self.assertEqual(recolour.EYE_WHITE, _rgb(b.d.EYE_WHITE))
 
 
 class RecolourTest(unittest.TestCase):
