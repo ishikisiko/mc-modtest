@@ -61,6 +61,8 @@ final class StreetLightPlacement {
             for (int x = rules.inset(); x < SIDE - rules.inset(); x++) {
                 int y = surface[z * SIDE + x];
                 if (y < bottom || y + rules.sky() >= chunk.getMaxBuildHeight()) continue;
+                // 只排除灯座候选。接巷仍是路面，不能让它在测量相邻路幅时变成缺口。
+                if (capital != null && !capital.bundle().allowsStreetLamp(ox + x - capital.x(), oz + z - capital.z())) continue;
                 for (Direction inward : Direction.Plane.HORIZONTAL) {
                     int width = edgeWidth(surface, x, y, z, inward, rules.wide());
                     if (width < rules.narrow()) continue;

@@ -3,6 +3,7 @@ from collections import deque
 import json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
+from worldplan.decoration import encode_columns
 from .access import stair
 from .terrain import PAVE, ROOT
 from .street_details import UNIT
@@ -218,6 +219,16 @@ def check_walkways(w):
     if missing:
         raise ValueError(('陆门至设施或柜台不通',city['region_id'],missing))
     city['coverage']['walk_targets'] = len({tuple(p) for _,p in targets})
+    # 路灯在模板放置后才补。把已验过的接巷、整幅门台和设施站位一并交给区块施工器。
+    reserved = np.zeros_like(w.ground, dtype=bool)
+    for x,z in w.walkways:
+        reserved[z,x] = True
+    for _, (x,_,z) in targets:
+        reserved[z,x] = True
+    for road in city['roads']:
+        for x,_,z in road['points']:
+            reserved[z,x] = True
+    city['terrain']['lamp_clear_columns'] = encode_columns(reserved)
 
 
 def all_targets(city):

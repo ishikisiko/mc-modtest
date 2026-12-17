@@ -170,11 +170,11 @@ def landing_grade(x, z, y, doors):
     return y
 
 
-def market_obstacles(world, surface_y):
+def market_obstacles(world, surface_y, source=None):
     """街市细木作在铺路后才装入。先按相同的格界排除柜台、摊架、立柱和低檐。"""
     from .street_details import UNIT
     mask = np.zeros_like(surface_y, dtype=bool)
-    with np.load(market_field(world.city['region_id'])) as field:
+    with np.load(source or market_field(world.city['region_id'])) as field:
         for x,y,z,width,height,depth,_ in field['details'].tolist():
             for u in range(x//UNIT,(x+width-1)//UNIT+1):
                 for v in range(z//UNIT,(z+depth-1)//UNIT+1):

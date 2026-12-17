@@ -17,9 +17,9 @@ from province_capitals.game.compile import life_inputs,write
 
 def identity(region, cfg):
     files=[SOURCE,MARKET_CATALOG,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
-    files.append(access.RULES)
+    files.extend((access.RULES, ROOT/'tools/worldplan/decoration.py'))
     files.append(ROOT/'tools/npcgen/street.py')
-    if not cfg.get('streetscape'):
+    if not cfg.get('streetscape') or cfg.get('landmark_streets'):
         files.append(ROOT/streets.road_surfaces.SOURCE)
     if 'rock_relief' in cfg:
         files.append(WORLD_RULES)

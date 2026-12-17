@@ -58,11 +58,11 @@ def street_strip(row, deck, available, doors, ground):
     return strip
 
 
-def pave_streets(w, available, doors, approach, profile):
+def pave_streets(w, roads, available, doors, approach, profile):
     deck = np.full(available.shape,-1,np.int16)
     owners = {}
     water = (w.blocks == w.code(WATER)).any(axis=0)
-    for row in w.route_rows:
+    for row in roads:
         if approach and row['id']==approach['road']:
             continue
         strip = street_strip(row,deck,available,doors,w.ground)
@@ -124,7 +124,7 @@ def connect(w,cfg,plots,region):
             available[mz+z,mx+x] = False
     doors = list(access.entrances(w.city))
     profile = road_surfaces.settings()['profiles'][region]
-    deck,owners = pave_streets(w,available,doors,cfg.get('manor_frontage'),profile)
+    deck,owners = pave_streets(w,w.route_rows,available,doors,cfg.get('manor_frontage'),profile)
     w.street = deck
     return doors,available,owners,profile
 

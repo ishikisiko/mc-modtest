@@ -177,9 +177,11 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 ### 七城街巷和街市人物
 
+七城把接巷、门台、主街中线和设施站位记入地形清单的 `lamp_clear_columns`，按本地 Z、X 排列，位图编码与 `decoration_columns` 一致。区块生成最后补放路灯时，选址跳过这些列，测量路宽时仍按实际铺面计算。
+
 东荒、灵岳和北原按[街路规则](../../blueprints/province_capitals/renovation/streets.json)从实际门槛接巷。[接路器](../../tools/province_capitals/renovation/access.py)在已铺街面上选择可接入的位置，避开院墙、柜台与地标占地，按两端高度布置台阶。七城在城墙、街坊和整株景观树落位后，从陆门检查住宅入口、生活点、地标、摊位和支巷；灵岳早期仅检查街铺的限制已取消。东荒谷壁与城外共用岩层配置，沿坡延伸到谷底平地边缘。
 
-[整城配置](../../blueprints/province_capitals/renovation/cities.json)里的 `landmark_terraces` 给出各层台地的本地边界（右端和下端不含）、顶格高度和铺面。`landmark_streets` 使用成品坐标，同名路替换总图旧线。灵岳下市只在店前石台和同高街面之间接平浅沟，保留水渠、台阶和原有柜台。
+[整城配置](../../blueprints/province_capitals/renovation/cities.json)里的 `landmark_terraces` 给出各层台地的本地边界（右端和下端不含）、顶格高度和铺面。`landmark_streets` 使用成品坐标，同名路替换总图旧线。东海、西漠和魔域在原街坊基础上分别补上巨盘临埠阶、承露前街和玄鼎炉坊道。街坊住宅的直梯正对双扇门，且第二列有净空和落脚点时，铺成两格宽。灵岳下市只在店前石台和同高街面之间接平浅沟，保留水渠、台阶和原有柜台。
 
 街坊切片按施工顺序裁去同平面重叠的部分，斜摊按投影轮廓裁面，碰撞和光照沿用原占格。[街市人物](../../tools/npcgen/street.py)沿用预览中的位置、朝向和职业，按相邻摊位选择不同的工装和姿态。各城的 `YXP2` 文件只记录落点和外观编号等实例数据，骨架与像素图集由七城共用。客户端只绘制附近已加载的布景人物，柜台负责交易，世界模拟中的居民仍使用各自的化身。
 

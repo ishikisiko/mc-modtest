@@ -1,11 +1,13 @@
 {
   "donghai": {
     "size":[528,144,464],"scale":1,"lift":-1,"anchor_y":12,"streetscape":"潮港街坊",
+    "landmark_streets":[["巨盘临埠阶",9,[[315,16,207],[315,16,208],[315,14,210],[315,14,213]]]],
     "masonry":{"body":"yuanxian:manor_town_harbour_bricks","foot":"minecraft:tuff_bricks","cap":"minecraft:polished_andesite","corbel":"polished_andesite"},
     "gates":[["donghai",151,429,"south",34]]
   },
   "ximo": {
     "size":[528,160,496],"scale":1,"lift":-1,"anchor_y":32,"streetscape":"泉驿街坊",
+    "landmark_streets":[["承露前街",5,[[179,28,290],[179,28,291],[149,28,291]]]],
     "masonry":{"body":"yuanxian:manor_town_sandstone_bricks","foot":"yuanxian:manor_ximo_stone_dark","cap":"minecraft:cut_sandstone","corbel":"smooth_sandstone"},
     "gates":[["ximo",256,42,"north",36]]
   },
@@ -16,6 +18,8 @@
   },
   "moyu": {
     "size":[544,176,512],"scale":1,"lift":-1,"anchor_y":42,"streetscape":"裂谷炉街",
+    "landmark_streets":[["玄鼎炉坊道",5,[[204,42,187],[204,42,196],[204,41,197],[204,41,200],
+                                           [181,41,200],[181,41,205],[179,41,205],[179,41,209]]]],
     "masonry":{"body":"yuanxian:manor_town_rift_bricks","foot":"minecraft:polished_blackstone_bricks","cap":"minecraft:polished_blackstone","corbel":"polished_blackstone"},
     "gates":[["moyu-south",137,461,"south",42],["moyu-north",350,49,"north",66]]
   },
@@ -42,7 +46,12 @@
   },
   "lingyue": {
     "size":[592,168,624],"scale":1.5,"lift":8,
-    "landmark_terraces":[[320,111,372,141,77,"paved"],[324,141,370,144,75,"garden"],[324,144,370,147,73,"garden"]],
+    "landmark_terraces":[
+      [312,69,324,72,81,"garden"],[312,72,324,75,79,"garden"],[312,75,324,78,77,"garden"],
+      [312,78,324,102,75,"garden"],[312,102,315,141,73,"garden"],[315,102,318,141,75,"garden"],
+      [318,102,324,111,77,"garden"],[318,111,372,141,77,"paved"],
+      [312,141,370,144,75,"garden"],[312,144,370,147,73,"garden"],[312,147,324,150,73,"garden"]
+    ],
     "landmark_streets":[
       ["玄璧前街",5,[[312,73,118],[314,73,118],[318,77,118],[322,77,118],[322,77,136],
                     [369,77,136],[369,77,124],[372,77,124],[376,73,124],[379,73,124]]],

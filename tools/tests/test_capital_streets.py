@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from province_capitals.renovation import access, lingyue_market, terrain
+from province_capitals.renovation import access, lingyue_market, streetscape, terrain
 from province_capitals.renovation.street_details import visible_boxes
 from province_capitals.renovation.volume import Volume
 from province_capitals.vegetation import Tree, boxed_tree, plant_trees
@@ -153,6 +153,26 @@ class CapitalStreetsTest(unittest.TestCase):
         self.assertEqual([23,23],levels[:2])
         self.assertEqual(20,levels[-1])
         self.assertTrue(all(a-b in (0,1) for a,b in zip(levels,levels[1:])))
+
+    def test_straight_stilt_stairs_match_both_doors_unless_the_second_lane_is_blocked(self):
+        for blocked in (False, True):
+            w = Volume.__new__(Volume)
+            w.ids,w.states = {'minecraft:air':0},['minecraft:air']
+            w.w,w.h,w.d = 9,10,12
+            w.city = {'access_paths':[]}
+            w.walkways = {}
+            w.ground = np.full((w.d,w.w),2,np.int16)
+            w.blocks = np.zeros((w.h,w.d,w.w),np.uint16)
+            w.blocks[5,6,3:5] = w.code('minecraft:spruce_planks')
+            data = dict(houses=[[4,2,6,0,5,5,1,'stilt',True,0]],
+                        door_paths={'0':[[3,6,6],[3,5,7],[3,4,8],[3,3,9]]})
+            reserved = np.zeros((w.d,w.w),bool)
+            reserved[8,4] = blocked
+            streetscape.door_paths(w,data,reserved)
+            for i in range(3):
+                stair = w.code(access.stair((0,-1),timber=True))
+                self.assertEqual(stair,w.blocks[5-i,6+i,3])
+                self.assertEqual(not blocked,w.blocks[5-i,6+i,4] == stair)
 
     def test_last_step_replaces_the_high_street_block_but_not_a_flat_join(self):
         placed = []
