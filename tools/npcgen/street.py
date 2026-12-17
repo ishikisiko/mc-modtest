@@ -10,7 +10,7 @@ from PIL import Image
 from ..beastgen import cuboid, paint
 from ..beastgen.builder import Builder
 from . import build, male
-from .humanoid import _box, _form, _hash, _mix, _rgb
+from .humanoid import _box, _form, _hash, _mix, _rgb, _tone
 
 
 @dataclass(frozen=True)
@@ -50,13 +50,25 @@ HAIR = {
 }
 
 
-def look_index(role, serial):
-    return sum(len(group) for group in CAST[:role]) + serial % len(CAST[role])
+def distribute(cast):
+    """预览按摊位分批写人，记录顺序不反映远近。优先选附近同业尚未穿过的衣装。"""
+    positions = [[] for group in CAST for _ in group]
+    for x,_,z,_,_,_,role,_ in cast:
+        first = sum(len(group) for group in CAST[:role])
+        def separation(index):
+            return min(((x-u)**2+(z-v)**2 for u,v in positions[index]), default=math.inf)
+        index = max(range(first,first+len(CAST[role])),key=separation)
+        positions[index].append((x,z))
+        yield index
 
 
 def figure(look):
     source = build.definition('cultivator_'+look.head)
     source.HAIR = HAIR[look.hair]
+    if look.hair == 'brown':
+        source.IRIS_TOP,source.IRIS = '#502e22','#bd7845'
+    elif look.hair == 'grey':
+        source.IRIS_TOP,source.IRIS = '#392c31','#806255'
     reference = source.build_model()
     head_painter = source.painter(reference)
     b = Builder('yuanxian:street_crowd', look=reference.look)
@@ -76,19 +88,21 @@ def figure(look):
     long_skirt = look.head.startswith('f_') and style in ('vendor','tea','coat')
     # 肩、腰、膝都依照 32 像素一格建模；围裙不与腰带共面。
     _box(b,'body','coat',-8,24,-5,16,22,10)
-    _box(b,'body','neck',-3,45,-2.5,6,4,5)
+    _box(b,'body','collar',-5,45.75,-4.25,10,3,8)
+    if look.hair == 'grey':
+        _box(b,'head','beard',-2,neck-2.45,-6.85,4,3,2)
     _box(b,'body','belt',-8.5,27,-5.5,17,4,11)
     _box(b,'body','clasp',-2,27.5,-6.3,4,3,1)
     if seated:
-        _box(b,'body','lap',-8,21,-6,16,6,12)
+        _box(b,'body','lap',-8,21,-6,16,6,12,inflate=.14)
     elif long_skirt and style!='coat':
-        _box(b,'body','skirt',-9,7,-5.8,18,20,12)
-        _box(b,'body','hemline',-9.5,4,-6.2,19,4,13)
-        _box(b,'body','streamer',4,9,-6.5,2,18,1)
+        _box(b,'body','skirt',-9,8,-5.8,18,19,12)
+        _box(b,'body','hemline',-9.5,4.15,-6.2,19,4,13)
+        _box(b,'body','streamer',4.5,9.25,-6.5,2,18,1)
     elif not long_skirt:
         _box(b,'body','hem',-8.5,19,-5.4,17,8,11)
     if apron:
-        _box(b,'body','apron',-6,13,-6.7,12,14,1)
+        _box(b,'body','apron',-6,13.2,-6.7,12,14,1)
         _box(b,'body','pocket',-5,19,-7.1,7,5,1)
         _box(b,'body','tie',5,21,-7.3,2,8,1)
         if style in ('smith','cook'):
@@ -107,7 +121,7 @@ def figure(look):
             _box(b,'body','rope_'+str(side),side*5-1,28.75,-19.25,2,15,14)
             _box(b,'body','grip_'+str(side),side*9-1,32,-16,2,3,8)
     if style in ('cook','smith','porter','vendor'):
-        _box(b,'head','kerchief',-8.5,neck+9,-8,17,3,16)
+        _box(b,'head','kerchief',-8.5,neck+9,-8,17,3,16,inflate=.18)
         _box(b,'head','knot',5.5,neck+8,7.8,4,4,3)
         _box(b,'head','ribbon_end',6,neck+3,9,2,6,1)
         if style == 'cook':
@@ -115,11 +129,15 @@ def figure(look):
             _box(b,'head','fold',-6,neck+16,-6,12,1,13)
     elif style == 'boat':
         for i,(width,depth) in enumerate(((28,26),(22,20),(16,16),(10,9))):
-            _box(b,'head',f'straw_{i}',-width/2,neck+10+2*i,-depth/2,width,2,depth)
+            _box(b,'head',f'straw_{i}',-width/2,neck+10.25+2*i,-depth/2,width,2,depth)
     for sign,side in ((-1,'right'),(1,'left')):
         arm, forearm, leg = 'arm_'+side, 'forearm_'+side, 'leg_'+side
         if style == 'porter':
             shoulder, elbow = -12, -72
+        elif style=='tea':
+            shoulder, elbow = (-7,-60) if sign<0 else (-6,-54)
+        elif style=='cook':
+            shoulder, elbow = (-5,-35) if sign<0 else (-9,-60)
         elif seated or apron:
             shoulder, elbow = (-8,-56) if sign<0 else (-3,-31)
         else:
@@ -129,6 +147,8 @@ def figure(look):
         if style == 'guard':
             b.box_local(arm,'pauldron_'+side,(-4,-3,-4.5),(8,6,9))
         reach = 6 if style=='porter' else 15 if seated or apron else 0
+        if style=='tea':
+            reach = 32
         b.bone(forearm,arm,at_local=(0,9,0),rot=(elbow,sign*reach,0))
         b.box_local(forearm,'wrap_'+side,(-3,-1,-3.5),(6,9,7))
         b.box_local(forearm,'cuff_'+side,(-3.5,6,-4),(7,3,8))
@@ -138,23 +158,47 @@ def figure(look):
         if long_skirt and style == 'coat':
             # 行走时两边裙摆跟随各自的膝盖，短打和原地站立的长裙不需要这个分缝。
             left = -9 if sign<0 else 0
-            _box(b,leg,'skirt_'+side,left,7,-5.8,9,20,12)
-            _box(b,leg,'hemline_'+side,left,4,-6.2,9,4,13)
+            _box(b,leg,'skirt_'+side,left,8.15,-5.8,9,19,12)
+            _box(b,leg,'hemline_'+side,left,4.15,-6.2,9,4,13)
             if sign>0:
-                _box(b,leg,'streamer',4,9,-6.5,2,18,1)
+                _box(b,leg,'streamer',4,9.25,-6.5,2,18,1)
         if seated:
-            _box(b,leg,'thigh_'+side,sign*3.55-3.5,14,-13,7,7,17)
-        _box(b,leg,'trouser_'+side,sign*3.55-3.5,6,front-3.5,7,12 if seated else 19,7)
-        _box(b,leg,'gaiter_'+side,sign*3.55-3.5,3,front-4,7,7,8)
+            _box(b,leg,'thigh_'+side,sign*3.55-3.5,14,-15.5,7,7,19)
+        _box(b,leg,'trouser_'+side,sign*3.55-3.5,10,front-3.5,7,4 if seated else 15,7)
+        _box(b,leg,'gaiter_'+side,sign*3.55-3.5,4,front-4,7,6,8)
         _box(b,leg,'boot_'+side,sign*3.55-3.5,0,front-6,7,4,10)
     if model.problems():
         raise ValueError((look,model.problems()))
     cuboid.pack(model)
     colors = Garment(look)
+    face = _tone(male.HEAD_SKIN if look.head.startswith('m_') else source.SKIN,5.5)
     def pixel(t):
-        return head_painter(t) if t.cube in head_cubes else colors(t)
+        if t.cube not in head_cubes:
+            return colors(t)
+        original = head_painter(t)
+        if t.cube in ('skull','headstudy_skull'):
+            return colors.portrait(t,original,face)
+        return original
     texels = paint.texels(model,{c.name for _,c in model.cubes()})
     pixels = paint.image(model,pixel,texels)
+    # 保留原头型的五官落点和 UV，只在街市模型中把鬓发、刘海、发饰分到不同外层。
+    for _,cube in model.cubes():
+        name = cube.name
+        if name not in head_cubes:
+            continue
+        if name in ('skull','headstudy_skull') or name.startswith('study_loose_tip_'):
+            cube.inflate -= .06
+        elif 'fringe' in name:
+            x,y,z = cube.origin
+            cube.origin = x,y-.14,z
+        elif name in ('hair_cap','headstudy_cap'):
+            cube.inflate += .025
+        elif name in ('hair_back_head','headstudy_back'):
+            cube.inflate += .045
+        elif name.startswith(('hair_side_','headstudy_side_')):
+            cube.inflate += .08
+        elif 'wisp' in name or 'temple' in name or name.endswith(('_pin','_crown','_tail_band')):
+            cube.inflate += .12
     if seated:
         # 先在标准身高下画五官和交领，再把上身落到凳面。
         body = model.bone('body')
@@ -172,9 +216,30 @@ class Garment:
         self.leather = _rgb('694332')
         self.brass = _rgb('dda95b')
         self.style = look.dress
+        self.skin = _rgb('dfa17b' if self.style in ('porter','boat','smith') else 'f2c4a1')
+        self.hair = HAIR[look.hair]
+        self.elder = look.hair == 'grey'
         self.pants = {'traveller': _rgb('575268'), 'boat': _rgb('806249'),
                       'porter': _rgb('594e49'), 'cook': _rgb('465960')}.get(self.style,_rgb('39404c'))
         self.apron = {'smith':self.leather,'cook':self.sash,'tea':_rgb('b58756')}.get(self.style,_rgb('c1a479'))
+
+    def portrait(self,t,original,face):
+        """五官、鬓角仍按原头型取样，脸、耳和露出的手使用同一组肤色。"""
+        if t.face != 'NORTH':
+            return _mix(self.skin,self.leather,.26 if t.face=='DOWN' else .13)
+        x = abs(t.p[0])
+        row = int(t.box_hi[1]-t.local[1])
+        if row == 1 and x < .95:
+            return _mix(self.skin,_rgb('762e2d'),.69)
+        if self.elder and (row==0 or (row==1 and x>=4)):
+            return self.hair[3 if row==0 else 2]
+        if original != face:
+            return original
+        if row==1 and x>=3:
+            return _mix(self.skin,_rgb('da795f'),.34)
+        if row==0 or x>=5:
+            return _mix(self.skin,self.leather,.13)
+        return self.skin
 
     def __call__(self, t):
         name = t.cube.split('_')[0]
@@ -195,10 +260,15 @@ class Garment:
                     base = self.leather
             if h < 33 or h >= 44:
                 light -= .14
-        elif name in ('hand','neck'):
-            base = _rgb('eab693' if self.style in ('porter','boat','smith') else 'f0c6a9')
-            if name == 'hand' and v==0:
+        elif name == 'hand':
+            base = self.skin
+            if v==0:
                 light -= .17
+        elif name == 'collar':
+            base = self.lining if t.face=='NORTH' and abs(x)>=3 else self.sash
+            light -= .2
+        elif name == 'beard':
+            base = self.hair[3 if u in (1,3) else 2]
         elif name in ('sleeve','wrap','hem','trouser','skirt','lap','hemline','thigh'):
             if name == 'trouser':
                 base = self.pants

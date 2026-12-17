@@ -8,9 +8,18 @@ from province_capitals.renovation import access, lingyue_market, terrain
 from province_capitals.renovation.street_details import visible_boxes
 from province_capitals.renovation.volume import Volume
 from province_capitals.vegetation import Tree, boxed_tree, plant_trees
+from tools.npcgen.street import CAST, distribute
 
 
 class CapitalStreetsTest(unittest.TestCase):
+    def test_vendors_avoid_repeating_the_look_of_the_next_stall(self):
+        slots = len(CAST[1])
+        stalls = [(i*64,0,0,0,0,0,1,64) for i in range(slots)]
+        stalls.append((1,0,0,0,0,0,1,64))
+        looks = list(distribute(stalls))
+        self.assertEqual(slots,len(set(looks[:slots])))
+        self.assertEqual(looks[slots-1],looks[-1])
+
     def test_wall_and_post_share_one_visible_layer_not_two(self):
         boxes = [(0,0,0,64,64,8), (11,5,0,25,53,16), (0,35,0,64,40,9)]
         cell = 0,0,0

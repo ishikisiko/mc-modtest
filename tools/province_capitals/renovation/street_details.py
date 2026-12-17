@@ -395,14 +395,11 @@ def walk_span(w, x, y, z, turn):
 
 def actors(w,field):
     """只沿用预览人物的落点、朝向和职业。相邻同业轮换外观，整城共享骨架图集。"""
-    from tools.npcgen.street import look_index
+    from tools.npcgen.street import distribute
     cast = field['actors'].tolist()
-    serials = defaultdict(int)
     data = bytearray(struct.pack('>4sH',b'YXP2',len(cast)))
-    for x,y,z,q,_,_,role,size in cast:
-        span = walk_span(w,x,round(y/64),z,q) if role == 0 else 0
-        look = look_index(role,serials[role])
-        serials[role] += 1
+    for (x,y,z,q,_,_,role,size),look in zip(cast,distribute(cast),strict=True):
+        span = walk_span(w,x,round(y/UNIT),z,q) if role == 0 else 0
         data.extend(struct.pack('>3H4B',x,y,z,q,look,min(UNIT,size),span))
     return data
 
