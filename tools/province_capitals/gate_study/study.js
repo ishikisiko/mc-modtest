@@ -1,7 +1,8 @@
 'use strict';
 let gates, version=new URLSearchParams(location.search).get('version')==='study'?'study':'current';
-let door;
+let door, angle='front';
 function aim(mode){
+  angle=mode;
   const shot=gates[select.value][version], sign=shot.facing==='north'?-1:1;
   const [x,y,z]=shot.point;
   if(mode==='road'){
@@ -26,6 +27,7 @@ function aim(mode){
 }
 async function display(reset){
   const key=select.value;
+  document.getElementById('shut').disabled=true;
   if(!gates[key][version])version='current';
   for(const b of nav.children){
     b.hidden=!gates[key][b.dataset.version];
@@ -37,14 +39,14 @@ async function display(reset){
   door=createDoor(shot,version==='study');
   document.getElementById('shut').textContent='关门';
   document.getElementById('shut').disabled=false;
-  if(reset)aim('front');
+  if(reset)aim(angle);
   drawScene();
   const url=new URL(location.href);
   url.hash=key;
   if(version==='study')url.searchParams.set('version','study');
   else url.searchParams.delete('version');
   history.replaceState(null,'',url);
-  document.title=gates[key].name+' · 城门近景';
+  document.title=select.selectedOptions[0].text+' · 城门近景';
   statusText.textContent='';
 }
 async function study(){
@@ -57,7 +59,7 @@ async function study(){
   const meta=await (await get('study.json')).json();
   gates=meta.gates;
   nav.querySelector('[data-version="current"]').textContent='游戏 '+meta.jar.replace(/^yuanxian-|\.jar$/g,'');
-  for(const [key,row] of Object.entries(gates))select.add(new Option(row.name,key));
+  for(const [key,row] of Object.entries(gates))select.add(new Option(row.region+' · '+row.name,key));
   if(Object.hasOwn(gates,location.hash.slice(1)))select.value=location.hash.slice(1);
   select.onchange=()=>display(true).catch(failed);
   for(const b of nav.children)b.onclick=()=>{

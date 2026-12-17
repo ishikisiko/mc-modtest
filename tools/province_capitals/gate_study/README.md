@@ -8,7 +8,7 @@ python3 tools/province_capitals/gate_study/build.py <两城改造前的正式设
 
 正式画面由[发行包导出器](../web_review/README.md)读取高度场、结构切片、地标雕面和街坊模型。工作台按切片中的方块状态读取门窗、灯串、栏杆、台阶和绞盘底座的模型。整城和近景共用 64×64 方块贴图与街坊页表，保留城门的匾额、挑灯和斜面。内嵌的 `whole.html` 按当前城市加载，切换地点时复用场景。工作台网址可定位到[南疆护城灵木](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=nanjiang&site=landmark)等具体地点。
 
-“城门近景”提供[九处陆门](https://assets.ishiki333hhh.win/previews/towns/index.html)的正式切片，跟随工作台选中的城门和版本。设施导出目录包含东荒与灵岳改造前的 city.json、高度场和结构切片。生成器在临时目录重建两城，`architecture.py` 替换东荒南北关、灵岳南关的门楼。整城和近景都可以在同一机位切换到这三处改稿。
+“城门近景”提供[九处陆门](https://assets.ishiki333hhh.win/previews/towns/index.html)的正式切片，跟随工作台选中的城门和版本。选择“贴近看石面”等视角后，可直接切换城门比较各州用材。设施导出目录包含东荒与灵岳改造前的 city.json、高度场和结构切片。生成器在临时目录重建两城，`architecture.py` 替换东荒南北关、灵岳南关的门楼。整城和近景都可以在同一机位切换到这三处改稿。
 
 ## 工作台自动发布
 

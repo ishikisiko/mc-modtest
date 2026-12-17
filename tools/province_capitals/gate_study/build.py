@@ -180,7 +180,8 @@ def main():
             for gate in before['city_gates']:
                 gid = gate['id']
                 shot = crop(before, release, release, van, gate, gid+'-current', args.out, {}, current_shapes)
-                meta['gates'][gid] = {'name': gates[gid]['name'], 'current': shot}
+                meta['gates'][gid] = {'region': current['name'].partition('·')[0],
+                                      'name': gates[gid]['name'], 'current': shot}
             if region not in studies:
                 continue
             cfg=studies[region]
