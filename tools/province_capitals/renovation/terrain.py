@@ -165,7 +165,30 @@ def base(world,cfg,data,region):
         if cfg.get('street_details'):
             with np.load(market_field(region)) as f:skip=set(f['skip'].tolist())
         scenery(world,cfg,data['plan'],wall_points(cfg,data,region),skip)
+    landmark_terraces(world,cfg.get('landmark_terraces',()))
     route_rows(world,scale,lift)
+
+
+def landmark_terraces(world, terraces):
+    """先给地标、前街和门阶共用的台地整平。压边和挡墙随各层的实际高差收口。"""
+    if not terraces:
+        return
+    surfaces = {'paved': PAVE, 'garden': 'minecraft:grass_block'}
+    stone = world.code(STONE)
+    for a,b,A,B,y,_ in terraces:
+        patch = world.ground[b:B,a:A]
+        for v,u in zip(*np.nonzero(patch>y)):
+            world.blocks[y+1:patch[v,u]+1,b+v,a+u] = 0
+        patch[:] = y
+    low = np.asarray(Image.fromarray(world.ground.astype('int32')).filter(ImageFilter.MinFilter(3)))
+    for a,b,A,B,y,finish in terraces:
+        slab = world.blocks[y,b:B,a:A]
+        slab[:] = world.code(surfaces[finish])
+        slab[[0,-1],:] = stone
+        slab[:,[0,-1]] = stone
+        for v,u in zip(*np.nonzero(low[b:B,a:A]<y-1)):
+            x,z = a+u,b+v
+            world.blocks[low[z,x]+1:y,z,x] = stone
 
 def route(name, width, points, scale=1, lift=0):
     row=[]

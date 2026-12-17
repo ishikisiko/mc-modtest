@@ -4,10 +4,10 @@ import unittest
 
 import numpy as np
 
-from province_capitals.renovation import access, terrain
+from province_capitals.renovation import access, lingyue_market, terrain
 from province_capitals.renovation.street_details import visible_boxes
 from province_capitals.renovation.volume import Volume
-from province_capitals.vegetation import Tree, plant_trees
+from province_capitals.vegetation import Tree, boxed_tree, plant_trees
 
 
 class CapitalStreetsTest(unittest.TestCase):
@@ -67,6 +67,20 @@ class CapitalStreetsTest(unittest.TestCase):
         self.assertTrue(w.blocks[11:25,0,1].all())
         self.assertEqual(0,w.blocks[8,0,1])
 
+    def test_short_riverside_tree_keeps_its_single_block_tip(self):
+        w = Volume.__new__(Volume)
+        w.ids,w.states,w.trees = {'minecraft:air':0},['minecraft:air'],[]
+        boxes = [(72.5,4.5,418.5,1,3,1), (71.5,6.5,417.5,3,1.6,3),
+                 (71,5.5,419,2,1.6,2), (73,7.5,417,2,1.6,2), (72.5,8.5,418.5,1,1.6,1)]
+        boxed_tree(w,boxes,1,8,'oak')
+        tree, = w.trees
+        self.assertEqual([(13,419,73)],tree.roots)
+        for y in (13,14,15):
+            self.assertIn('oak_log',w.states[tree.cells[y,419,73]])
+        for y in (16,17,18):
+            self.assertIn('oak_leaves',w.states[tree.cells[y,419,73]])
+        self.assertEqual(1,sum(y==18 for y,_,_ in tree.cells))
+
     def test_whole_canopy_reserved_across_a_chunk_edge(self):
         blocks = np.zeros((12,8,32),np.uint16)
         tree = Tree([(2,4,15)],{(2,4,15):1,(3,4,15):1,(4,4,15):2,(4,4,16):2})
@@ -79,6 +93,31 @@ class CapitalStreetsTest(unittest.TestCase):
         blocked[4,4,16] = False
         plant_trees(w,blocked)
         self.assertEqual(len(tree.cells),np.count_nonzero(blocks))
+
+    def test_level_shopfront_bridges_dry_gutter_but_not_water(self):
+        w = Volume.__new__(Volume)
+        w.ids,w.states = {'minecraft:air':0},['minecraft:air']
+        w.w,w.d = 7,5
+        w.blocks = np.zeros((9,w.d,w.w),np.uint16)
+        w.ground = np.full((w.d,w.w),4,np.int16)
+        w.ground[:,2:5] = 3
+        water = w.code(terrain.WATER)
+        w.blocks[4,1,3] = water
+        lingyue_market.pave(w, np.array([[2,2.5,2,5,0,5]]), np.array([[5.5,.5,5.5,4.5,.5]]))
+        self.assertTrue((w.blocks[4,2,1:6]==w.code(terrain.PAVE)).all())
+        self.assertEqual(water,w.blocks[4,1,3])
+        self.assertEqual(3,w.ground[1,2])
+
+    def test_landmark_terraces_cover_the_exposed_wall_and_keep_garden_soil(self):
+        w = Volume.__new__(Volume)
+        w.ids,w.states = {'minecraft:air':0},['minecraft:air']
+        w.blocks = np.zeros((10,10,8),np.uint16)
+        w.ground = np.full((10,8),3,np.int16)
+        terrain.landmark_terraces(w,[(1,1,7,5,8,'paved'),(1,5,7,8,5,'garden')])
+        self.assertEqual(w.code(terrain.PAVE),w.blocks[8,2,2])
+        self.assertTrue((w.blocks[6:9,4,3]==w.code(terrain.STONE)).all())
+        self.assertEqual(w.code('minecraft:grass_block'),w.blocks[5,6,3])
+        self.assertFalse(w.blocks[:,8,:].any())
 
     def test_alley_uses_reachable_street_not_nearest_high_deck(self):
         ground = np.full((9,11),10)

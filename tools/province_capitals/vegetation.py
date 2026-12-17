@@ -43,18 +43,20 @@ def scenery_boxes(boxes, inside, trunk, crown, *, scale=1, trees=None):
 
 
 def boxed_tree(world, boxes, scale, lift, wood):
-    """树干按格心只取一次。沿原稿各团枝叶的位置取椭圆断面，边界不重复采样相邻两格。"""
-    x, y, z, w, height, depth = boxes[0][:6]
-    root_x, root_z = int((x+w/2)*scale), int((z+depth/2)*scale)
-    root_y = round(y)+lift+1
+    """树根吸附到方格中心后，整冠随树根平移。宽一格的树尖也能覆盖中心采样点。"""
+    x, trunk_y, z, w, height, depth = boxes[0][:6]
+    anchor_x, anchor_z = (x+w/2)*scale, (z+depth/2)*scale
+    root_x, root_z = int(anchor_x), int(anchor_z)
+    root_y = round(trunk_y)+lift+1
     leaf = world.code(f'minecraft:{wood}_leaves[persistent=true,distance=1,waterlogged=false]')
     log = world.code(f'minecraft:{wood}_log[axis=y]')
     cells = {}
     for x, y, z, w, h, d, *_ in boxes[1:]:
-        cx, cz = (x+w/2)*scale, (z+d/2)*scale
+        cx = root_x+.5 + ((x+w/2)*scale-anchor_x)
+        cz = root_z+.5 + ((z+d/2)*scale-anchor_z)
         rx, rz = w*scale/2, d*scale/2
-        bottom = max(root_y+2, math.floor(y)+lift)
-        top = max(bottom+1, round(y+h)+lift)
+        bottom = root_y + max(2, round(y-trunk_y))
+        top = max(bottom+1, root_y+round(y+h-trunk_y))
         for v in range(math.floor(cz-rz), math.ceil(cz+rz)):
             for u in range(math.floor(cx-rx), math.ceil(cx+rx)):
                 if ((u+.5-cx)/rx)**2 + ((v+.5-cz)/rz)**2 <= 1:
@@ -62,8 +64,11 @@ def boxed_tree(world, boxes, scale, lift, wood):
                         cells[level,v,u] = leaf
     if not cells:
         return
-    for level in range(root_y, root_y+round(height)):
+    # 松树的树干和最高一层针叶有时止于同一标高；顶格保留针叶。
+    tip = min(root_y+round(height), max(y for y,_,_ in cells))
+    for level in range(root_y, tip):
         cells[level,root_z,root_x] = log
+    cells[tip,root_z,root_x] = leaf
     # 小团枝叶取整后偶尔与主冠分离。这样的点位不留下悬空叶团。
     root = root_y,root_z,root_x
     pending = set(cells)

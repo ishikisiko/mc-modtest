@@ -109,7 +109,11 @@ def finish_streets(w, deck, profile):
 
 
 def connect(w,cfg,plots,region):
-    w.route_rows.extend(route(*spec) for spec in cfg.get('landmark_streets',()))
+    # 成品总图中的同名旧路随地标一起改线，避免新旧两条路在台阶处交叠。
+    routes = {row['id']:row for row in w.route_rows}
+    for spec in cfg.get('landmark_streets',()):
+        routes[spec[0]] = route(*spec)
+    w.route_rows[:] = routes.values()
     available = np.ones((w.d,w.w),bool)
     for a,b,A,B in plots:
         available[b:B,a:A] = False
