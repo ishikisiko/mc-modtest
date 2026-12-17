@@ -33,6 +33,7 @@
   "donghuang": {
     "size":[272,144,448],"scale":1,"lift":8,
     "rock_relief":7,
+    "river":{"depth":2,"runout":7},
     "landmark_terraces":[[56,213,94,239,21,"paved"]],
     "landmark_streets":[
       ["古剑坪支路",5,[[100,16,240],[98,16,240],[95,19,240],[85,19,240],[83,21,240],[74,21,240]]],

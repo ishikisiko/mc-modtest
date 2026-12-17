@@ -60,6 +60,18 @@ class CapitalStreetsTest(unittest.TestCase):
         self.assertTrue(w.blocks[5:7,0,6].all())
         self.assertFalse(w.blocks[:,0,7:].any())
 
+    def test_valley_water_drops_before_low_banks_and_stays_below_door_lanes(self):
+        ground = np.full((10,7),18,np.int16)
+        wet = np.zeros_like(ground,bool)
+        wet[:,2:5] = True
+        ground[:,0] = 5  # 隔着岸边的低地不决定水位。
+        ground[5,5] = 12
+        ground[8,1] = 11
+        grade = np.full_like(ground,15)
+        grade[1:] = 14
+        surface = terrain.valley_waterline(ground,wet,grade,runout=2)
+        self.assertEqual([15,14,14,12,12,12,11,11,11,11],surface.tolist())
+
     def test_new_cut_at_courtyard_keeps_basement_and_paving(self):
         w = Volume.__new__(Volume)
         w.ids,w.states = {'minecraft:air':0}, ['minecraft:air']

@@ -94,12 +94,32 @@ def place_cliff(world, cliff, *, exposed_only=False):
         world.blocks[y,zz,xx] = strata[(y//spec['band_height'])%len(strata)]
 
 
+def valley_waterline(ground, wet, level, runout):
+    """东荒的溪水从北向南流。同一排水面不能高过两岸的最低处。"""
+    shore = np.zeros_like(wet)
+    shore[1:] |= wet[:-1]
+    shore[:-1] |= wet[1:]
+    shore[:,1:] |= wet[:,:-1]
+    shore[:,:-1] |= wet[:,1:]
+    above = np.iinfo(ground.dtype).max
+    bank = np.where(shore & ~wet, ground, above).min(axis=1)
+    design = np.where(wet, level, above).min(axis=1)
+    # 高处的水还会沿下一级水面向前流。把落差提前到低岸上游，避免更新后漫入门巷。
+    downstream = np.minimum(np.arange(len(bank)) + runout, len(bank)-1)
+    ceiling = np.minimum.accumulate(bank)[downstream]
+    return np.minimum.accumulate(np.minimum(design, ceiling))
+
+
 def base(world,cfg,data,region):
     scale,lift=cfg['scale'],cfg['lift'];zz,xx=np.indices((world.d,world.w))
     world.trees=[]
     if region=='donghuang':
         f=data['field'];h=np.rint(f['h']).astype('i2')+lift;wet=f['water']
-        h[wet]=np.floor(f['bed'][wet]-2).astype('i2')+lift
+        river = cfg['river']
+        level = np.floor(f['bed']).astype('i2') + lift
+        surface = valley_waterline(h, wet, level, river['runout'])
+        wz,wx = np.where(wet)
+        h[wz,wx] = surface[wz] - river['depth']
         world.ground=h
         world.cliff = mountain_slopes(f, cfg['rock_relief'])
         place_cliff(world, world.cliff)
@@ -108,8 +128,8 @@ def base(world,cfg,data,region):
         # 样稿还带有旧路的平面涂色。只让正式路网铺路，避免新阶下和改线处残留第二条路。
         z,x=np.where(bank&~wet&~world.cliff)
         world.blocks[h[z,x],z,x]=world.code('minecraft:gravel')
-        z,x=np.where(wet)
-        for layer in (1,2):world.blocks[h[z,x]+layer,z,x]=world.code(WATER)
+        for layer in range(river['depth']):
+            world.blocks[surface[wz]-layer,wz,wx] = world.code(WATER)
         # 商院由正式模板提供。景观只导入城内树，溪桥和护栏按原稿施工。
         mat={v:k for k,v in data['scene']['materials'].items()}
         inside=enclosed_columns(world.w,world.d,wall_points(cfg,data,region))
