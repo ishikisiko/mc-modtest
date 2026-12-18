@@ -2,12 +2,15 @@ package com.example.yuanxian.worldplan.roads;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.*;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.shapes.*;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** 青石护栏：半砖支撑下移半格，施工连接冻结，玩家放拆时更新邻栏。 */
 public final class RoadGuardrailBlock extends Block {
@@ -21,6 +24,13 @@ public final class RoadGuardrailBlock extends Block {
     public RoadGuardrailBlock(Properties p){this(p,RoadGuardrailRules.load());}
     public RoadGuardrailBlock(Properties p,RoadGuardrailRules rules){super(p);this.rules=rules;registerDefaultState(stateDefinition.any().setValue(MASK,0).setValue(LOWERED,false).setValue(PLANNED,false));}
     @Override protected MapCodec<? extends Block> codec(){return CODEC;}
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+                                                         BlockHitResult hit) {
+        var above = level.getBlockState(pos.above());
+        if (above.getBlock() instanceof RoadSignpostBlock sign)
+            return sign.useWithoutItem(above, level, pos.above(), player, hit);
+        return super.useWithoutItem(state, level, pos, player, hit);
+    }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(MASK,LOWERED,PLANNED);}
     public static final class Placement implements AutoCloseable {
         private final boolean previous=WRITING.get();

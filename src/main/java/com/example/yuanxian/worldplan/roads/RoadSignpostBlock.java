@@ -45,8 +45,8 @@ final class RoadSignpostBlock extends Block {
         builder.add(PART, ARMS);
     }
 
-    List<BlockState> parts(RoadDirections.Guide guide) {
-        return List.of(defaultBlockState(), defaultBlockState().setValue(PART, 1).setValue(ARMS, guide.arms(1)),
+    List<BlockState> parts(RoadDirections.Guide guide, BlockState base) {
+        return List.of(base, defaultBlockState().setValue(PART, 1).setValue(ARMS, guide.arms(1)),
                 defaultBlockState().setValue(PART, 2).setValue(ARMS, guide.arms(2)));
     }
 
@@ -77,6 +77,7 @@ final class RoadSignpostBlock extends Block {
         int part = state.getValue(PART);
         if (side == Direction.DOWN && part == 0 && !neighbor.isFaceSturdy(level, neighborPos, Direction.UP))
             return Blocks.AIR.defaultBlockState();
+        if (side == Direction.DOWN && part == 1 && neighbor.is(RoadContent.GUARDRAIL.get())) return state;
         if (side == Direction.DOWN && part > 0 || side == Direction.UP && part < 2) {
             if (!neighbor.is(this) || neighbor.getValue(PART) != part + side.getStepY())
                 return Blocks.AIR.defaultBlockState();
@@ -92,7 +93,9 @@ final class RoadSignpostBlock extends Block {
             var layout = generator == null ? null : generator.roads().snapshot().orElse(null);
             var cell = layout == null ? null : layout.at(root.getX(), root.getZ());
             var guide = layout == null ? null : layout.guide(root.getX(), root.getZ());
-            if (guide == null || cell == null || cell.floorY() + 1 != root.getY() || !level.getBlockState(root).is(this)) {
+            var base = level.getBlockState(root);
+            if (guide == null || cell == null || cell.floorY() + 1 != root.getY()
+                    || !base.is(this) && !base.is(RoadContent.GUARDRAIL.get())) {
                 player.displayClientMessage(Component.literal("这块指路牌没有对应的官道。"), true);
             } else {
                 var names = locations(generator.plan());

@@ -30,9 +30,12 @@ public record RoadPlan(String from, String to, String worldHash, String rulesHas
                 throw new IllegalArgumentException("官道楼梯必须位于可施工的整格通行面");
             if (!cut.supports(band, feet2) || cut != RoadCut.PLAIN && (existing || stairFacing != null))
                 throw new IllegalArgumentException("斜切断面与路带不符");
-            if (fixture == null || fixture != Fixture.NONE && (band != 2 || (feet2 & 1) != 0
-                    || cut != RoadCut.PLAIN || rail >= 0))
-                throw new IllegalArgumentException("路口设施必须独占一列整石基座");
+            if (fixture == null || fixture != Fixture.NONE && (band != 2 || (feet2 & 1) != 0 || cut != RoadCut.PLAIN
+                    || rail >= 0 && (fixture != Fixture.SIGNPOST || !straightRail(rail))))
+                throw new IllegalArgumentException("路口设施需要整石基座，只有指路牌可以借用直栏柱");
+        }
+        static boolean straightRail(int rail) {
+            return rail == 5 || rail == 10;
         }
         public long key(){return key(x,z);}
         public static long key(int x,int z){return ((long)x<<32)^(z&0xffffffffL);}

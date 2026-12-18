@@ -59,7 +59,8 @@ final class RoadFittings {
             case NONE -> cell.rail() < 0 ? List.of() : List.of(RoadPaver.guardState(cell));
             case SIGNPOST -> {
                 if (guide == null || guide.mask() == 0) throw new IllegalStateException("指路牌缺少有效去向");
-                yield RoadContent.SIGNPOST.get().parts(guide);
+                var sign = RoadContent.SIGNPOST.get();
+                yield sign.parts(guide, cell.rail() >= 0 ? RoadPaver.guardState(cell) : sign.defaultBlockState());
             }
             case TALL_LAMP -> lamp(ModBlocks.TALL_STREET_LAMP.get());
             case LOW_LAMP -> lamp(ModBlocks.LOW_STREET_LAMP.get());

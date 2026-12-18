@@ -21,6 +21,25 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RoadStairPlannerTest {
+    @Test void lateralApproachKeepsAFullRowBetweenTheTwoStairs() {
+        var lower = new RoadJunctionPlanner.Terrace(-3, 0, -2, 2, 0, 160);
+        var upper = new RoadJunctionPlanner.Terrace(4, 7, -2, 2, 0, 164);
+        var link = new RoadJunctionPlanner.Connector(1, 3, -2, 2, Direction.EAST);
+        var hub = new RoadJunctionPlanner.Hub(0, 0, 160, 3, 3, List.of(lower, upper), List.of(link));
+        var original = new ArrayList<>(hub.profile());
+        for (int x = 0; x <= 4; x++) original.add(new Cell(x, 3, 160 + x, false));
+        var cells = RoadNetworkGeometry.index(original);
+        RoadStairPlanner.plan(cells, List.of(), List.of(hub), hub.pad(), 3, 8, (x, z) -> 80);
+        for (int z = -2; z <= 2; z++) {
+            assertEquals(Direction.EAST, cells.get(Cell.key(1, z)).stairFacing());
+            assertNull(cells.get(Cell.key(2, z)).stairFacing());
+            assertEquals(162, cells.get(Cell.key(2, z)).feet2());
+            assertEquals(Direction.EAST, cells.get(Cell.key(3, z)).stairFacing());
+        }
+        for (int x = 0; x <= 4; x++)
+            assertTrue(RoadStairPlanner.walkable(cells.get(Cell.key(x, 2)), cells.get(Cell.key(x, 3)), Direction.SOUTH));
+    }
+
     @Test
     void createsConsecutiveFullRiseStairsAcrossTheWholeCarriageway() {
         var route = ramp();

@@ -24,6 +24,7 @@ public final class RoadLayout {
     private static final int RAIL_STATES = 1 + 3 * 3 * 3 * 3;
     private static final int FIXTURE_BASE = RoadCut.values().length * RAIL_STATES;
     private static final RoadPlan.Fixture[] FIXTURES = RoadPlan.Fixture.values();
+    private static final int RAIL_POST = FIXTURE_BASE + FIXTURES.length - 1;
     private static final Codec<RoadJunctionPlanner.Terrace> TERRACE_CODEC=RecordCodecBuilder.create(i->i.group(
         Codec.INT.fieldOf("min_x").forGetter(RoadJunctionPlanner.Terrace::minX),
         Codec.INT.fieldOf("max_x").forGetter(RoadJunctionPlanner.Terrace::maxX),
@@ -163,9 +164,12 @@ public final class RoadLayout {
             var landing = at(start.x() - dx, start.z() - dz);
             if (first == null || landing == null) throw new IllegalArgumentException("枢纽石阶缺少起点");
             boolean stairs = first.stairFacing() != null;
+            var second = at(start.x() + dx, start.z() + dz);
+            var flight = new RoadStairPlanner.Flight(rise / 2,
+                    conn.steps() > 1 && second != null && second.stairFacing() == null);
             for (int i = 0; i < conn.steps(); i++) {
-                int feet = landing.feet2() + (stairs ? Math.min(rise, (i + 1) * 2) : i + 1);
-                var facing = stairs && i < rise / 2 ? conn.uphill() : null;
+                int feet = landing.feet2() + (stairs ? flight.rise2(i + 1) : i + 1);
+                var facing = stairs && flight.stair(i + 1) ? conn.uphill() : null;
                 for (var p : conn.row(i)) {
                     var actual = at(p.x(), p.z());
                     if (actual == null || !occupied.add(actual.key()) || actual.band() >= 2
@@ -212,6 +216,8 @@ public final class RoadLayout {
     }
     static int detail(RoadPlan.Cell cell) {
         if (cell.band() == 2) {
+            if (cell.fixture() == RoadPlan.Fixture.SIGNPOST && cell.rail() >= 0)
+                return RAIL_POST + (cell.rail() == 5 ? 0 : 1);
             if (cell.fixture() != RoadPlan.Fixture.NONE) return FIXTURE_BASE + cell.fixture().ordinal() - 1;
             int rail = 0;
             if (cell.rail() >= 0) {
@@ -238,6 +244,9 @@ public final class RoadLayout {
         if (detail < 0 || detail > 2047 || band == 3 && detail != 0)
             throw new IllegalArgumentException("道路列编码越界");
         if (band == 2) {
+            if (detail == RAIL_POST || detail == RAIL_POST + 1)
+                return new RoadPlan.Cell(x, z, feet, existing, band, detail == RAIL_POST ? 5 : 10,
+                        null, RoadCut.PLAIN, RoadPlan.Fixture.SIGNPOST);
             if (detail >= FIXTURE_BASE) {
                 int index = detail - FIXTURE_BASE + 1;
                 if (index >= FIXTURES.length) throw new IllegalArgumentException("道路设施编号越界");

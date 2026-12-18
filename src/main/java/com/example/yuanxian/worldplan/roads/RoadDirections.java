@@ -24,13 +24,16 @@ final class RoadDirections {
     }
 
     private record End(String id, boolean sect, int approach) {}
-    private record Visit(Vertex vertex, double distance, Exit exit) {}
+    private record Visit(Vertex vertex, double distance) {}
+    private static final Comparator<Visit> SHORTEST = Comparator.comparingDouble(Visit::distance)
+            .thenComparingInt(v -> v.vertex.x2).thenComparingInt(v -> v.vertex.z2);
 
     private static final class Vertex {
         final int x2, z2;
         final List<Vertex> edges = new ArrayList<>(2);
         End end;
         double distance;
+        int search;
 
         Vertex(int x2, int z2) {
             this.x2 = x2;
@@ -45,6 +48,7 @@ final class RoadDirections {
     }
 
     private final Map<Long, Vertex> vertices = new HashMap<>();
+    private int search;
 
     private Vertex vertex(int x2, int z2) {
         return vertices.computeIfAbsent(Cell.key(x2, z2), k -> new Vertex(x2, z2));
@@ -100,55 +104,84 @@ final class RoadDirections {
     Guide guide(Hub hub) {
         var interior = new HashSet<Long>();
         for (var cell : hub.profile()) interior.add(cell.key());
-        Vertex origin = null;
-        double best = Double.POSITIVE_INFINITY;
-        for (var v : vertices.values()) {
-            v.distance = Double.POSITIVE_INFINITY;
-            if (v.edges.size() < 3 || !interior.contains(Cell.key(v.x2 >> 1, v.z2 >> 1))) continue;
-            double d = Math.hypot(v.x2 - 2 * hub.x(), v.z2 - 2 * hub.z());
-            if (d < best || d == best && Cell.key(v.x2, v.z2) < Cell.key(origin.x2, origin.z2)) {
-                origin = v;
-                best = d;
-            }
-        }
-        if (origin == null) throw new IllegalArgumentException("指路牌找不到交汇中线：" + hub.x() + "," + hub.z());
-        var queue = new PriorityQueue<>(Comparator.comparingDouble(Visit::distance)
-                .thenComparingInt(v -> v.vertex.x2).thenComparingInt(v -> v.vertex.z2));
-        var destinations = new TreeMap<Exit, Map<Boolean, Target>>(Comparator.comparingInt(Exit::bearing)
-                .thenComparingInt(Exit::x).thenComparingInt(Exit::z));
-        origin.distance = 0;
-        queue.add(new Visit(origin, 0, null));
+        var origin = vertices.values().stream().filter(v -> v.edges.size() >= 3
+                        && interior.contains(Cell.key(v.x2 >> 1, v.z2 >> 1)))
+                .min(Comparator.comparingDouble((Vertex v) -> Math.hypot(v.x2 - 2 * hub.x(), v.z2 - 2 * hub.z()))
+                        .thenComparingInt(v -> v.x2).thenComparingInt(v -> v.z2))
+                .orElseThrow(() -> new IllegalArgumentException("指路牌找不到交汇中线：" + hub.x() + "," + hub.z()));
+
+        // 先沿中心线找齐各个出口。两条支路可能绕过不同山坡再汇合，需要分别记录里程。
+        var queue = begin(new Visit(origin, 0));
+        var mouths = new ArrayList<Visit>();
         while (!queue.isEmpty()) {
             var visit = queue.remove();
-            var from = visit.vertex;
-            if (visit.distance > from.distance) continue;
-            var end = from.end;
-            if (end != null && visit.exit != null) {
-                var target = new Target(end.id, end.sect, (int)Math.round(visit.distance + end.approach));
-                destinations.computeIfAbsent(visit.exit, k -> new TreeMap<>()).merge(end.sect, target,
-                        (a, b) -> a.distance <= b.distance ? a : b);
+            var v = visit.vertex;
+            if (visit.distance > v.distance) continue;
+            if (v != origin && (v.end != null || isOutside(v, interior))) {
+                mouths.add(visit);
+                continue;
             }
-            for (var next : from.edges) {
-                int dx = next.x2 - from.x2, dz = next.z2 - from.z2;
-                double distance = visit.distance + StrictMath.hypot(dx, dz) / 2;
-                if (distance >= next.distance) continue;
-                var exit = visit.exit;
-                // 以走出该台地时的道路朝向指路；后续拐弯不改变牌面的方向。
-                if (exit == null && (next.x2 & 1) == 0 && (next.z2 & 1) == 0
-                        && (next.end != null || !interior.contains(Cell.key(next.x2 / 2, next.z2 / 2)))) {
-                    int bearing = Math.floorMod((int)Math.round(StrictMath.atan2(dx, -dz) * 4 / Math.PI), 8);
-                    exit = new Exit(next.x2 / 2, next.z2 / 2, bearing);
-                }
-                next.distance = distance;
-                queue.add(new Visit(next, distance, exit));
-            }
+            for (var next : v.edges) relax(queue, visit, next);
         }
         int mask = 0;
         var lines = new ArrayList<Line>();
-        for (var entry : destinations.entrySet()) {
-            mask |= 1 << entry.getKey().bearing;
-            lines.add(new Line(entry.getKey(), List.copyOf(entry.getValue().values())));
+        for (var mouth : mouths) {
+            var targets = nearest(mouth, interior);
+            if (targets.isEmpty()) continue;
+            var v = mouth.vertex;
+            // 木牌朝向玩家在广场上看到的出口，避免用出界处恰好拐弯的单步来定向。
+            int bearing = Math.floorMod((int)Math.round(StrictMath.atan2(v.x2 - origin.x2, origin.z2 - v.z2)
+                    * 4 / Math.PI), 8);
+            var exit = new Exit(v.x2 / 2, v.z2 / 2, bearing);
+            mask |= 1 << bearing;
+            lines.add(new Line(exit, targets));
         }
+        lines.sort(Comparator.comparingInt((Line l) -> l.exit.bearing)
+                .thenComparingInt(l -> l.exit.x).thenComparingInt(l -> l.exit.z));
         return new Guide(mask, List.copyOf(lines));
+    }
+
+    private static boolean isOutside(Vertex v, Set<Long> interior) {
+        // 斜向边的半格交点只用于转向，等走到下一整格才判定是否离开广场。
+        return (v.x2 & 1) == 0 && !interior.contains(Cell.key(v.x2 / 2, v.z2 / 2));
+    }
+
+    private List<Target> nearest(Visit mouth, Set<Long> interior) {
+        var queue = begin(mouth);
+        var found = new TreeMap<Boolean, Target>();
+        while (!queue.isEmpty()) {
+            var visit = queue.remove();
+            var v = visit.vertex;
+            if (visit.distance > v.distance) continue;
+            var end = v.end;
+            if (end != null) {
+                var target = new Target(end.id, end.sect, (int)Math.round(visit.distance + end.approach));
+                found.merge(end.sect, target, (a, b) -> a.distance <= b.distance ? a : b);
+                continue;
+            }
+            if (found.size() == 2 && visit.distance > Math.max(found.get(false).distance, found.get(true).distance))
+                break;
+            for (var next : v.edges) {
+                if ((next.x2 & 1) != 0 || isOutside(next, interior)) relax(queue, visit, next);
+            }
+        }
+        return List.copyOf(found.values());
+    }
+
+    private PriorityQueue<Visit> begin(Visit start) {
+        var queue = new PriorityQueue<>(SHORTEST);
+        start.vertex.search = ++search;
+        start.vertex.distance = start.distance;
+        queue.add(start);
+        return queue;
+    }
+
+    private void relax(PriorityQueue<Visit> queue, Visit visit, Vertex next) {
+        var from = visit.vertex;
+        double distance = visit.distance + StrictMath.hypot(next.x2 - from.x2, next.z2 - from.z2) / 2;
+        if (next.search == search && distance >= next.distance) return;
+        next.search = search;
+        next.distance = distance;
+        queue.add(new Visit(next, distance));
     }
 }

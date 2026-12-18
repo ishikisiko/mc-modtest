@@ -128,4 +128,37 @@ class RoadHubFinishesTest {
         assertThrows(IllegalArgumentException.class, () -> new Cell(0, 0, 160, false, 2, 0, null, RoadCut.PLAIN, Fixture.BOLLARD));
         assertThrows(IllegalArgumentException.class, () -> new Cell(0, 0, 161, false, 2, -1, null, RoadCut.PLAIN, Fixture.LOW_LAMP));
     }
+
+    @Test void aWaterCrossingUsesAStraightPostWithoutOpeningTheGuardrail() {
+        var hub = Hub.single(0, 0, 129, 5, 3, 2);
+        var road = RoadNetworkGeometry.index(RoadOfficialStyle.apply(hub.pad(), rules, 63,
+                (x, z) -> 60, (x, z) -> true));
+        for (var c : road.values()) if (c.band() == 2)
+            road.put(c.key(), c.withRail(Math.abs(c.x()) == 6 ? 5 : 10));
+        var before = Map.copyOf(road);
+        RoadHubFinishes.apply(road, List.of(hub), new LongOpenHashSet(), rules, (x, z) -> 64);
+        var signs = road.values().stream().filter(c -> c.fixture() == Fixture.SIGNPOST).toList();
+        assertEquals(1, signs.size());
+        var post = signs.getFirst();
+        assertTrue(Cell.straightRail(post.rail()));
+        for (var c : road.values()) assertEquals(before.get(c.key()).rail(), c.rail());
+        var read = new RoadLayout.Slice(post.chunk(), new int[]{RoadLayout.pack(post)});
+        assertEquals(post, read.at(post.x(), post.z()));
+    }
+
+    @Test void twoLegsToTheSameGateKeepTheirOwnDirectionsAndDistances() {
+        var routes = List.of(
+                line("donghuang", "ximo", new Point(0, 28), new Point(0, 0), new Point(0, -20), new Point(0, -40)),
+                line("sect_a", "ximo", new Point(-10, -20), new Point(0, -20), new Point(12, -20),
+                        new Point(12, 0), new Point(0, 0)));
+        var guide = new RoadDirections(routes, rules).guide(Hub.single(0, 0, 160, 5, 3, 2));
+        assertEquals(3, guide.lines().size());
+        var direct = guide.lines().get(0);
+        var detour = guide.lines().get(1);
+        assertEquals(0, direct.exit().bearing());
+        assertEquals(2, detour.exit().bearing());
+        assertEquals("sect_a", direct.targets().getLast().id());
+        assertEquals("sect_a", detour.targets().getLast().id());
+        assertEquals(24, detour.targets().getLast().distance() - direct.targets().getLast().distance());
+    }
 }

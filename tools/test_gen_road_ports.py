@@ -9,6 +9,40 @@ from tools.yxbuild.merge import road_layout
 
 
 class RoadPortsTest(unittest.TestCase):
+    def test_hub_models_match_collision_and_all_eight_sign_directions(self):
+        generated = assets()
+        stem = ROOT / 'src/main/resources'
+        data = json.loads(generated[stem / 'data/yuanxian/roads/fittings.json'])
+        def model(ref):
+            return json.loads(generated[stem / ('assets/' + ref.replace(':', '/models/', 1) + '.json')])
+
+        sign = json.loads(generated[stem / 'assets/yuanxian/blockstates/road_signpost.json'])['multipart']
+        self.assertEqual(3, sum('arms' not in item['when'] for item in sign))
+        for part in (1, 2):
+            for mask in range(16):
+                directions = []
+                for item in sign:
+                    when = item['when']
+                    if when['part'] != str(part) or 'arms' not in when or str(mask) not in when['arms'].split('|'):
+                        continue
+                    applied = item['apply']
+                    angles = {e.get('rotation', {}).get('angle', 0) for e in model(applied['model'])['elements']}
+                    self.assertEqual(1, len(angles))
+                    directions.append((applied['y'] - angles.pop()) % 360)
+                self.assertCountEqual(directions, [(part-1)*90 + (bit//2)*180 + (bit%2)*45
+                                                   for bit in range(4) if mask & (1 << bit)])
+        carvings = json.loads(generated[stem / 'assets/yuanxian/blockstates/road_hub_stone.json'])['variants']
+        for key, descriptor in carvings.items():
+            boxes = []
+            for e in model(descriptor['model'])['elements']:
+                x, y, z = e['from']
+                a, b, c = e['to']
+                boxes.append([16-c, y, x, 16-z, b, a] if descriptor['y'] else [x, y, z, a, b, c])
+            self.assertEqual(data['shapes'][key.split('=')[1]], boxes)
+        loot = json.loads(generated[stem / 'data/yuanxian/loot_table/blocks/road_signpost.json'])
+        self.assertIn({'condition': 'minecraft:block_state_property', 'block': 'yuanxian:road_signpost',
+                       'properties': {'part': '0'}}, loot['pools'][0]['conditions'])
+
     def test_item_validator_recognizes_registered_road_blocks(self):
         from validate_mod_items import road_items
         self.assertEqual(road_items(),{'road_grey_flagstone_slab','road_grey_setts_slab','road_grey_ashlar_slab',

@@ -39,6 +39,7 @@ final class RoadHubFinishes {
     private void finish(Hub hub) {
         boolean large = hub.branches() >= 4 || hub.terraces().size() >= 3;
         var sites = new LinkedHashMap<Long, Site>();
+        var posts = new LinkedHashMap<Long, Site>();
         for (var t : hub.terraces()) {
             inlay(t, hub.branches() >= 4 && t.contains(hub.x(), hub.z()));
             for (var c : t.cells()) for (var side : Direction.Plane.HORIZONTAL) {
@@ -46,6 +47,10 @@ final class RoadHubFinishes {
                 if (t.contains(x, z)) continue;
                 var site = site(x, z, c.feet2(), side);
                 if (site != null) sites.putIfAbsent(site.key(), site);
+                var post = road.get(Cell.key(x, z));
+                if (post != null && Cell.straightRail(post.rail()) && post.cut() == RoadCut.PLAIN
+                        && post.fixture() == Fixture.NONE && (post.feet2() & 1) == 0 && !fixed.contains(post.key()))
+                    posts.putIfAbsent(post.key(), new Site(x, z, post.feet2(), side));
             }
         }
         var lamps = new ArrayList<Site>();
@@ -72,9 +77,10 @@ final class RoadHubFinishes {
                 lamps.add(wall.getFirst());
             }
         }
-        if (sites.isEmpty()) return;
         // 牌子靠近分岔点。复合路口的另一块位于远侧，便于反向进入的行人阅读。
         var sign = nearest(sites.values(), hub.x(), hub.z());
+        // 水上或临崖路口可能整圈都需要护栏。保留原柱、连杆和碰撞，木牌装在柱帽上方。
+        if (sign == null) sign = nearest(posts.values(), hub.x(), hub.z());
         if (sign == null) return;
         place(sign, Fixture.SIGNPOST);
         if (large) {
@@ -82,13 +88,16 @@ final class RoadHubFinishes {
             if (other != null && other.distance(sign.x, sign.z) >= hub.radius() * 2) place(other, Fixture.SIGNPOST);
         }
         var lamp = large ? Fixture.TALL_LAMP : Fixture.LOW_LAMP;
+        int count = 0;
         for (var flank : lamps) {
             var site = nearest(sites.values(), flank.x, flank.z);
-            if (site != null && site.distance(flank.x, flank.z) <= rules.junctions.furnitureSpacing()) place(site, lamp);
+            if (site != null && site.distance(flank.x, flank.z) <= rules.junctions.furnitureSpacing()) {
+                place(site, lamp);
+                count++;
+            }
         }
         int target = hub.branches() >= 4 ? 4 : 2;
-        long count = furniture.stream().filter(p -> near(hub, p) && road.get(p.key()).fixture() == lamp).count();
-        for (long i = count; i < target; i++) {
+        for (int i = count; i < target; i++) {
             var site = farthest(sites.values());
             if (site == null) break;
             place(site, lamp);
@@ -100,11 +109,6 @@ final class RoadHubFinishes {
         }
     }
 
-    private static boolean near(Hub hub, Site p) {
-        return p.x >= hub.minX() - 1 && p.x <= hub.maxX() + 1
-                && p.z >= hub.minZ() - 1 && p.z <= hub.maxZ() + 1;
-    }
-
     private Site site(int x, int z, int tread, Direction side) {
         var c = road.get(Cell.key(x, z));
         if (c == null || c.band() != 2 || c.obstructed() || c.cut().split() || fixed.contains(c.key())) return null;
@@ -114,7 +118,8 @@ final class RoadHubFinishes {
     }
 
     private void place(Site site, Fixture fixture) {
-        road.put(site.key(), new Cell(site.x, site.z, site.feet2, false, 2, -1, null, RoadCut.PLAIN, fixture));
+        var base = road.get(site.key());
+        road.put(site.key(), new Cell(site.x, site.z, site.feet2, false, 2, base.rail(), null, RoadCut.PLAIN, fixture));
         if (fixture != Fixture.BOLLARD && fixture != Fixture.WALL_X && fixture != Fixture.WALL_Z) furniture.add(site);
     }
 

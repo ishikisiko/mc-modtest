@@ -25,7 +25,10 @@ final class RoadJunctionGrades {
     private static final BitSet EMPTY = new BitSet();
 
     /** 同一台地组的各列共享中心标高。普通路列只包含自身，偏移为零。 */
-    private record Column(long key, Node node, int offset, Column next) {}
+    private record Column(long key, Node node, int offset, Column next) {
+        // 台地都是整格。连接带的奇数排改成楼梯时，上半边将再高半格。
+        int stairRise() { return node.platform < 0 ? 0 : offset & 1; }
+    }
     private static final class Node {
         final long key;
         final int platform;
@@ -172,13 +175,16 @@ final class RoadJunctionGrades {
                         if (Math.abs(delta) > 1) throw new Conflict(node);
                         continue;
                     }
-                    if (node.low + delta - 1 > next.low) {
-                        next.low = node.low + delta - 1;
+                    // 石阶与侧路共边时，高、低两半都要接得上。平场和普通引道沿用原半格限制。
+                    int minimum = node.low + delta - 1 + c.stairRise();
+                    int maximum = node.high + delta + 1 - other.stairRise();
+                    if (minimum > next.low) {
+                        next.low = minimum;
                         next.lowVia = next.via(node.lowVia);
                         enqueue(next);
                     }
-                    if (node.high + delta + 1 < next.high) {
-                        next.high = node.high + delta + 1;
+                    if (maximum < next.high) {
+                        next.high = maximum;
                         next.highVia = next.via(node.highVia);
                         enqueue(next);
                     }

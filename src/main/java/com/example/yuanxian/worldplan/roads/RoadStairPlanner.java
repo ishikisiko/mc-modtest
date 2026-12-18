@@ -20,6 +20,16 @@ final class RoadStairPlanner {
         Cell at(int x, int z);
     }
 
+    record Flight(int size, boolean spaced) {
+        int rise2(int offset) {
+            return 2 * (spaced ? (offset + 1) / 2 : Math.min(size, offset));
+        }
+
+        boolean stair(int offset) {
+            return spaced ? (offset & 1) != 0 : offset <= size;
+        }
+    }
+
     private RoadStairPlanner() {}
 
     static List<Cell> plan(List<Cell> halfBlockRoad, List<RoadPlan> routes, List<Cell> fixed,
@@ -55,7 +65,7 @@ final class RoadStairPlanner {
                 var rows = straightRows(line, i, facing, radius, maximumFlight, road, reserved);
                 int flight = (rows.size() - 1) / 2;
                 while (flight > 0) {
-                    var replacements = flight(rows, flight, facing, road, earthwork, ground);
+                    var replacements = flight(rows, flight, facing, road, earthwork, ground, false);
                     if (replacements != null) {
                         road.putAll(replacements);
                         for (var row : rows.subList(0, flight * 2 + 1)) for (var cell : row) reserved.add(cell.key());
@@ -67,53 +77,31 @@ final class RoadStairPlanner {
         }
     }
 
-    /** 将错台枢纽的整排连接带转为正式全宽直楼梯（高差为偶数且满足坡度与土方约束时）。 */
+    /** 平场间先试连续楼梯。如果侧路紧贴着坡面，隔一级保留一排整石落脚面。 */
     private static void planConnector(RoadJunctionPlanner.Connector conn, Map<Long, Cell> road, LongSet reserved,
                                       int maximumFlight, int earthwork, ToIntBiFunction<Integer, Integer> ground) {
-        var uphill = conn.uphill();
-        int dx = uphill.getStepX(), dz = uphill.getStepZ();
-        int steps = conn.steps();
-        var lowerRow = conn.row(0);
-        var upperRow = conn.row(steps - 1);
-        Integer lowerFeet = null, upperFeet = null;
-        for (var p : lowerRow) {
-            var adj = carriage(road, p.x() - dx, p.z() - dz);
-            if (adj == null || adj.stairFacing() != null || adj.cut().split()) return;
-            if (lowerFeet == null) lowerFeet = adj.feet2();
-            else if (lowerFeet != adj.feet2()) return;
-        }
-        for (var p : upperRow) {
-            var adj = carriage(road, p.x() + dx, p.z() + dz);
-            if (adj == null || adj.stairFacing() != null || adj.cut().split()) return;
-            if (upperFeet == null) upperFeet = adj.feet2();
-            else if (upperFeet != adj.feet2()) return;
-        }
-        if (lowerFeet == null || upperFeet == null) return;
-        int rise = upperFeet - lowerFeet;
-        if (rise < 2 || (rise & 1) != 0 || (lowerFeet & 1) != 0) return;
-        int flight = rise / 2;
-        if (flight > maximumFlight || steps < flight * 2 - 1) return;
-
-        var changes = new LinkedHashMap<Long, Cell>();
-        for (int r = 0; r < steps; r++) {
-            int feet = r < flight ? lowerFeet + 2 * (r + 1) : upperFeet;
-            Direction stair = r < flight ? uphill : null;
-            for (var p : conn.row(r)) {
-                var old = carriage(road, p.x(), p.z());
-                if (old == null || old.existing() || old.stairFacing() != null || old.cut().split()
-                        || reserved.contains(old.key())) return;
-                if (Math.abs(feet - ground.applyAsInt(old.x(), old.z()) * 2) > earthwork * 2) return;
-                changes.put(old.key(), new Cell(old.x(), old.z(), feet, false, old.band(), -1, stair));
+        int flight = (conn.steps() + 1) / 2;
+        if (flight < 1 || flight > maximumFlight || conn.steps() != 2 * flight - 1) return;
+        var rows = new ArrayList<List<Cell>>();
+        int lower = 0;
+        // -1 和 steps 正好是两侧台地的第一排，均只读。
+        for (int i = -1; i <= conn.steps(); i++) {
+            var row = new ArrayList<Cell>();
+            for (var p : conn.row(i)) {
+                var c = carriage(road, p.x(), p.z());
+                if (c == null || c.existing() || c.stairFacing() != null || c.cut().split()) return;
+                if (i >= 0 && i < conn.steps() && reserved.contains(c.key())) return;
+                if (i == -1 && row.isEmpty()) lower = c.feet2();
+                if ((lower & 1) != 0 || c.feet2() != lower + i + 1) return;
+                row.add(c);
             }
+            rows.add(row);
         }
-        Treads planned = (x, z) -> {
-            var cell = changes.get(Cell.key(x, z));
-            return cell == null ? carriage(road, x, z) : cell;
-        };
-        for (var cell : changes.values()) {
-            boolean fits = cell.stairFacing() == null ? adjacentTreadsFit(cell, planned) : attached(cell, planned);
-            if (!fits) return;
-        }
+
+        var changes = flight(rows, flight, conn.uphill(), road, earthwork, ground, false);
+        if (changes == null && flight > 1)
+            changes = flight(rows, flight, conn.uphill(), road, earthwork, ground, true);
+        if (changes == null) return;
         road.putAll(changes);
         for (long key : changes.keySet()) reserved.add(key);
     }
@@ -155,16 +143,17 @@ final class RoadStairPlanner {
     }
 
     private static Map<Long, Cell> flight(List<List<Cell>> rows, int size, Direction along, Map<Long, Cell> road,
-                                           int earthwork, ToIntBiFunction<Integer, Integer> ground) {
+                                           int earthwork, ToIntBiFunction<Integer, Integer> ground, boolean spaced) {
         int first = rows.getFirst().getFirst().feet2(), last = rows.get(size * 2).getFirst().feet2();
         boolean ascending = last > first;
         Direction uphill = ascending ? along : along.getOpposite();
         int bottom = Math.min(first, last);
+        var flight = new Flight(size, spaced);
         var changes = new LinkedHashMap<Long, Cell>();
         for (int i = 1; i < size * 2; i++) {
             int offset = ascending ? i : size * 2 - i;
-            int feet = bottom + 2 * Math.min(size, offset);
-            Direction stair = offset <= size ? uphill : null;
+            int feet = bottom + flight.rise2(offset);
+            Direction stair = flight.stair(offset) ? uphill : null;
             for (Cell old : rows.get(i)) {
                 if (Math.abs(feet - ground.applyAsInt(old.x(), old.z()) * 2) > earthwork * 2) return null;
                 var replacement = new Cell(old.x(), old.z(), feet, false, old.band(), -1, stair);
