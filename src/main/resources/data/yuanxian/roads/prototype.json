@@ -10480,7 +10480,11 @@
       "corner_cut": 2,
       "merge_distance": 12,
       "max_nodes": 128,
-      "center_search_radius": 3
+      "center_search_radius": 3,
+      "probe_extension": 3,
+      "landing_depth": 5,
+      "notch_depth": 2,
+      "furniture_spacing": 3
     }
   },
   "bridge": {
@@ -10633,5 +10637,5 @@
     "recipe_count": 6
   },
   "guardrail_sha256": "3f143aa5c2be1712c2b5f8f3cf7aef2dc8c078974b91006f6e33bc684c5a9505",
-  "source_sha256": "cd48858ef8c8f483dacf20561fbc938d6b1048fe961dc20372987e5778cbd3f0"
+  "source_sha256": "3ed038e0f00d995a79829e0e89006a6cac689d9a706ddb281bb3ca4a64fcc0af"
 }

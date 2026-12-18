@@ -36,6 +36,57 @@ class RoadJunctionPlannerTest {
         var result=RoadJunctionPlanner.prepare(roads,List.of(),rules,(x,z)->80);
         assertEquals(1,result.hubs().size());assertEquals(4,result.hubs().getFirst().branches());assertEquals(6,result.hubs().getFirst().radius());
     }
+    private RoadPlan graded(String from, String to, Point a, Point b, int width,
+                            java.util.function.IntBinaryOperator level) {
+        var flat = road(from, to, a, b, false, width);
+        var cells = flat.cells().stream().map(c -> new Cell(c.x(), c.z(),
+                level.applyAsInt(c.x(), c.z()), false, c.band())).toList();
+        return new RoadPlan(from, to, flat.worldHash(), flat.rulesHash(), width, Map.of(), List.of(),
+                flat.centerline(), cells);
+    }
+
+    @Test void independentEastAndNorthFlightsShareOneWalkableLanding() {
+        java.util.function.IntBinaryOperator level = (x, z) -> 160 + Math.max(0, Math.min(2, x - 3))
+                + Math.max(0, Math.min(4, -z - 3));
+        var routes = List.of(
+                graded("a", "b", new Point(-24, 0), new Point(24, 0), 5, level),
+                graded("s", "b", new Point(0, -24), new Point(0, 0), 3, level));
+        var result = RoadJunctionPlanner.prepare(routes, List.of(), rules, (x, z) -> 80, (r, x, z) -> true);
+        var hub = result.hubs().getFirst();
+        assertEquals(3, hub.terraces().size());
+        var directions = hub.connectors().stream().map(RoadJunctionPlanner.Connector::uphill).toList();
+        assertTrue(directions.containsAll(List.of(net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.NORTH)));
+        assertEquals(List.of(160, 162, 164), hub.terraces().stream().map(RoadJunctionPlanner.Terrace::feet2).toList());
+        var by = new LinkedHashMap<Long, Cell>();
+        for (var route : result.routes()) for (var c : route.cells()) if (c.band() < 2) by.put(c.key(), c);
+        for (var c : hub.profile()) assertEquals(c.feet2(), by.get(c.key()).feet2());
+        var stairs = RoadNetworkGeometry.index(RoadStairPlanner.plan(List.copyOf(by.values()), routes,
+                result.hubs(), hub.pad(), rules.stairFlightLimit, rules.maxEarthwork, (x, z) -> 80));
+        for (var link : hub.connectors()) {
+            assertTrue(link.span() >= rules.width);
+            for (var p : link.row(0)) assertEquals(link.uphill(), stairs.get(Cell.key(p.x(), p.z())).stairFacing());
+        }
+    }
+
+    @Test void compoundForkKeepsEverySideRoadOnASeparateFlatLanding() {
+        java.util.function.IntBinaryOperator level = (x, z) -> 160 + Math.floorDiv(x, 4);
+        var routes = List.of(
+                graded("a", "b", new Point(-28, 0), new Point(36, 0), 5, level),
+                graded("s", "b", new Point(0, 24), new Point(0, 0), 3, level),
+                graded("t", "b", new Point(10, -24), new Point(10, 0), 3, level),
+                graded("u", "b", new Point(10, 24), new Point(10, 0), 3, level));
+        var result = RoadJunctionPlanner.prepare(routes, List.of(), rules, (x,z) -> 80, (r,x,z) -> true);
+        assertEquals(1, result.hubs().size());
+        var hub = result.hubs().getFirst();
+        assertEquals(5, hub.branches());
+        var first = hub.terraces().stream().filter(t -> t.contains(0, 0)).findFirst().orElseThrow();
+        var second = hub.terraces().stream().filter(t -> t.contains(10, 0)).findFirst().orElseThrow();
+        assertTrue(second.feet2() > first.feet2());
+        for (int i = -1; i <= 1; i++) {
+            assertTrue(first.contains(i, 0));
+            assertTrue(second.contains(10 + i, 0));
+        }
+    }
     @Test void aSingleBendDoesNotBecomeAnIntersection() {
         var roads=List.of(road("a","b",new Point(-30,0),new Point(0,0),false),road("b","c",new Point(0,0),new Point(0,30),false));
         var result=RoadJunctionPlanner.prepare(roads,List.of(),rules,(x,z)->80);assertEquals(List.of(),result.hubs());assertEquals(roads,result.routes());

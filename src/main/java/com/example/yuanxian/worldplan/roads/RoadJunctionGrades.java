@@ -1,226 +1,167 @@
 package com.example.yuanxian.worldplan.roads;
 
+import com.example.yuanxian.worldplan.roads.RoadJunctionPlanner.Hub;
+import com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
+
 import java.util.*;
 import java.util.function.ToIntBiFunction;
-import static com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
 
-/** 台地内各列与错台连接带的每一横排分别作为同一标高变量，与外围引道共同传播上下限。 */
+/** 每个枢纽只解一个整体平移量，台地之间已经设计好的高差和两条垂直梯段不会被单独压平。 */
 final class RoadJunctionGrades {
-    record Result(List<Cell> cells, List<RoadJunctionPlanner.Hub> hubs) {}
+    record Result(List<Cell> cells, List<Hub> hubs) {}
+
     static final class Conflict extends IllegalStateException {
         final BitSet platforms;
+
         Conflict(Node node) {
-            super("枢纽平台标高无解：" + (int) (node.key >> 32) + "," + (int) node.key + "；下限=" + node.low + "，上限=" + node.high);
+            super("枢纽平台标高无解：" + (int)(node.key >> 32) + "," + (int)node.key
+                    + "；下限=" + node.low + "，上限=" + node.high);
             platforms = (BitSet) node.lowVia.clone();
             platforms.or(node.highVia);
         }
     }
+
     private static final int[][] CARDINAL = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    private static final BitSet EMPTY = new BitSet();
+
+    /** 同一台地组的各列共享中心标高。普通路列只包含自身，偏移为零。 */
+    private record Column(long key, Node node, int offset, Column next) {}
     private static final class Node {
         final long key;
-        final int platform, preferred;
-        final Set<Node> edges = new HashSet<>();
+        final int platform;
         int low = Integer.MIN_VALUE, high = Integer.MAX_VALUE;
-        BitSet lowVia = new BitSet(), highVia = new BitSet();
-        Node(long key, int platform, int preferred) {
+        BitSet lowVia = EMPTY, highVia = EMPTY;
+        Column head;
+        boolean queued;
+
+        Node(long key, int platform) {
             this.key = key;
             this.platform = platform;
-            this.preferred = preferred;
-            if (platform >= 0) {
-                lowVia.set(platform);
-                highVia.set(platform);
-            }
+            if (platform >= 0) lowVia = highVia = via(EMPTY);
+        }
+
+        private BitSet via(BitSet source) {
+            if (platform < 0 || source.get(platform)) return source;
+            var copy = (BitSet) source.clone();
+            copy.set(platform);
+            return copy;
+        }
+
+        void constrain(int minimum, int maximum) {
+            low = Math.max(low, minimum);
+            high = Math.min(high, maximum);
         }
     }
-    private record Mark(Node node, int value) {}
-    private RoadJunctionGrades() {}
 
-    static Result fit(List<Cell> body, List<Cell> previous, Collection<Cell> gates,
-                      List<RoadJunctionPlanner.Hub> hubs, RoadRules rules,
-                      ToIntBiFunction<Integer, Integer> height) {
-        Map<Long, Node> at = new HashMap<>();
-        var hubTerraceNodes = new ArrayList<List<Node>>(hubs.size());
-        var hubConnectorNodes = new ArrayList<List<List<Node>>>(hubs.size());
-        var nodes = new LinkedHashSet<Node>();
+    private final Map<Long, Column> at;
+    private final ArrayDeque<Node> queue = new ArrayDeque<>();
 
+    private RoadJunctionGrades(int size) {
+        at = HashMap.newHashMap(size);
+    }
+
+    private void add(Node node, long key, int offset) {
+        node.head = new Column(key, node, offset, node.head);
+        if (at.putIfAbsent(key, node.head) != null) throw new IllegalStateException("枢纽台地或连接带重叠");
+    }
+
+    static Result fit(List<Cell> body, List<Cell> previous, Collection<Cell> gates, List<Hub> hubs,
+                      RoadRules rules, ToIntBiFunction<Integer, Integer> height) {
+        var graph = new RoadJunctionGrades(body.size());
+        var centers = new ArrayList<Node>();
         for (int i = 0; i < hubs.size(); i++) {
-            var h = hubs.get(i);
-            var tNodes = new ArrayList<Node>(h.terraces().size());
-            for (var terrace : h.terraces()) {
-                var cells = terrace.cells();
-                var anchor = cells.getFirst();
-                var node = new Node(anchor.key(), i, terrace.feet2());
-                tNodes.add(node);
-                nodes.add(node);
-                for (var c : cells) {
-                    if (at.putIfAbsent(c.key(), node) != null) throw new IllegalStateException("枢纽平台重叠");
-                }
-            }
-            hubTerraceNodes.add(tNodes);
-
-            var cNodes = new ArrayList<List<Node>>(h.connectors().size());
-            for (var conn : h.connectors()) {
-                var rowList = new ArrayList<Node>(conn.steps());
-                for (int r = 0; r < conn.steps(); r++) {
-                    var rowPoints = conn.row(r);
-                    var first = rowPoints.getFirst();
-                    var node = new Node(Cell.key(first.x(), first.z()), i, h.feet2());
-                    rowList.add(node);
-                    nodes.add(node);
-                    for (var p : rowPoints) {
-                        if (at.putIfAbsent(Cell.key(p.x(), p.z()), node) != null) throw new IllegalStateException("枢纽连接带重叠");
-                    }
-                }
-                cNodes.add(rowList);
-            }
-            hubConnectorNodes.add(cNodes);
+            var hub = hubs.get(i);
+            var node = new Node(Cell.key(hub.x(), hub.z()), i);
+            for (var c : hub.profile()) graph.add(node, c.key(), c.feet2() - hub.feet2());
+            centers.add(node);
         }
-
-        Map<Long, Cell> fixed = new HashMap<>();
+        var fixed = new HashMap<Long, Cell>();
         for (var c : previous) if (c.existing() || c.band() < 2) fixed.put(c.key(), c);
         for (var c : gates) fixed.put(c.key(), c);
-
         for (var c : body) {
-            Node node = at.computeIfAbsent(c.key(), k -> new Node(k, -1, c.feet2()));
-            nodes.add(node);
-            int ground = height.applyAsInt(c.x(), c.z()) * 2;
-            node.low = Math.max(node.low, ground - rules.maxEarthwork * 2);
-            node.high = Math.min(node.high, ground + rules.maxEarthwork * 2);
-            var exact = fixed.get(c.key());
-            if (exact != null) {
-                node.low = Math.max(node.low, exact.feet2());
-                node.high = Math.min(node.high, exact.feet2());
+            var col = graph.at.get(c.key());
+            if (col == null) {
+                var node = new Node(c.key(), -1);
+                graph.add(node, c.key(), 0);
+                col = node.head;
             }
+            int ground = height.applyAsInt(c.x(), c.z()) * 2 - col.offset;
+            col.node.constrain(ground - rules.maxEarthwork * 2, ground + rules.maxEarthwork * 2);
+            var exact = fixed.get(c.key());
+            if (exact != null) col.node.constrain(exact.feet2() - col.offset, exact.feet2() - col.offset);
             for (var d : CARDINAL) {
                 var old = fixed.get(Cell.key(c.x() + d[0], c.z() + d[1]));
-                if (old != null) {
-                    node.low = Math.max(node.low, old.feet2() - 1);
-                    node.high = Math.min(node.high, old.feet2() + 1);
-                }
+                if (old != null) col.node.constrain(old.feet2() - col.offset - 1, old.feet2() - col.offset + 1);
             }
-        }
-        for (var c : body) {
-            var a = at.get(c.key());
-            for (var d : CARDINAL) {
-                var b = at.get(Cell.key(c.x() + d[0], c.z() + d[1]));
-                if (b != null && a != b) a.edges.add(b);
-            }
+            graph.enqueue(col.node);
         }
 
-        propagate(nodes, true);
-        propagate(nodes, false);
-        for (var node : nodes) if (node.low > node.high) throw new Conflict(node);
-
-        // 在已求得的共同可行区间内依次锁定各枢纽的台地与连接带高程；后续枢纽继续接受前面枢纽的约束。
-        var resolved = new ArrayList<RoadJunctionPlanner.Hub>(hubs.size());
+        graph.propagate();
+        var resolved = new ArrayList<Hub>(hubs.size());
         for (int i = 0; i < hubs.size(); i++) {
-            var h = hubs.get(i);
-            var tNodes = hubTerraceNodes.get(i);
-            var resolvedTerraces = new ArrayList<RoadJunctionPlanner.Terrace>(h.terraces().size());
-            int prevFeet = Integer.MIN_VALUE;
-            for (int t = 0; t < h.terraces().size(); t++) {
-                var terrace = h.terraces().get(t);
-                var node = tNodes.get(t);
-                if (node.low > node.high) throw new Conflict(node);
-                int low = node.low, high = node.high;
-                if (h.terraced() && t > 0 && prevFeet <= high) low = Math.max(low, prevFeet);
-                int value = Math.clamp(node.preferred, low, high);
-                if (h.terraced()) value = RoadTerracedHub.preferEven(value, low, high);
-                pin(node, i, value);
-                prevFeet = value;
-                resolvedTerraces.add(terrace.withFeet2(value));
+            var hub = hubs.get(i);
+            var node = centers.get(i);
+            int value = Math.clamp(hub.feet2(), node.low, node.high);
+            if (hub.terraced() && (value & 1) != 0) {
+                if (node.low == node.high) throw new Conflict(node);
+                value += value > node.low ? -1 : 1;
             }
-
-            var cNodes = hubConnectorNodes.get(i);
-            for (int cIdx = 0; cIdx < h.connectors().size(); cIdx++) {
-                var conn = h.connectors().get(cIdx);
-                var rowNodes = cNodes.get(cIdx);
-                var uphill = conn.uphill();
-                var lowerPoint = conn.row(0).getFirst();
-                var upperPoint = conn.row(conn.steps() - 1).getFirst();
-                var lowAdj = at.get(Cell.key(lowerPoint.x() - uphill.getStepX(), lowerPoint.z() - uphill.getStepZ()));
-                var highAdj = at.get(Cell.key(upperPoint.x() + uphill.getStepX(), upperPoint.z() + uphill.getStepZ()));
-                int lowerH = lowAdj != null ? lowAdj.low : resolvedTerraces.getFirst().feet2();
-                int upperH = highAdj != null ? highAdj.high : resolvedTerraces.getLast().feet2();
-                for (int r = 0; r < rowNodes.size(); r++) {
-                    var rowNode = rowNodes.get(r);
-                    if (rowNode.low > rowNode.high) throw new Conflict(rowNode);
-                    int interp = lowerH + (int) Math.round((upperH - lowerH) * (double) (r + 1) / (rowNodes.size() + 1));
-                    int value = Math.clamp(interp, rowNode.low, rowNode.high);
-                    pin(rowNode, i, value);
-                }
-            }
-
-            int centerFeet = resolvedTerraces.getFirst().feet2();
-            for (var t : resolvedTerraces) {
-                if (t.contains(h.x(), h.z())) {
-                    centerFeet = t.feet2();
-                    break;
-                }
-            }
-            resolved.add(new RoadJunctionPlanner.Hub(h.x(), h.z(), centerFeet, h.radius(), h.branches(),
-                    resolvedTerraces, h.connectors()));
+            node.low = node.high = value;
+            graph.enqueue(node);
+            graph.propagate();
+            resolved.add(hub.shift(value - hub.feet2()));
         }
 
         var result = new ArrayList<Cell>(body.size());
-        var lockedKeys = new HashSet<Long>(fixed.keySet());
-        var bounds = new HashMap<Long, int[]>(body.size());
+        var locks = new HashSet<>(fixed.keySet());
+        var bounds = new HashMap<Long, int[]>();
         for (var c : body) {
-            var node = at.get(c.key());
-            if (node.low > node.high) throw new Conflict(node);
-            if (node.platform >= 0) lockedKeys.add(c.key());
-            bounds.put(c.key(), new int[]{node.low, node.high});
-            int value = Math.clamp(c.feet2(), node.low, node.high);
+            var col = graph.at.get(c.key());
+            int low = col.node.low + col.offset, high = col.node.high + col.offset;
+            if (col.node.platform >= 0) locks.add(c.key());
+            // 单格凹凸只移动半格，远离边界的路列无需另存一份上下限。
+            int value = Math.clamp(c.feet2(), low, high);
+            if (value == low || value == high) bounds.put(c.key(), new int[]{low, high});
             result.add(new Cell(c.x(), c.z(), value, false));
         }
-
-        var smoothed = RoadTerracedHub.smoothIsolatedExtrema(result, lockedKeys, bounds);
-        Map<Long, Cell> indexed = RoadNetworkGeometry.index(smoothed);
-        for (var c : smoothed) {
-            for (var d : CARDINAL) {
-                var n = indexed.get(Cell.key(c.x() + d[0], c.z() + d[1]));
-                if (n != null && Math.abs(n.feet2() - c.feet2()) > 1) {
-                    throw new IllegalStateException("枢纽引道存在未处理的半格高差");
-                }
-            }
+        var smoothed = RoadTerracedHub.smoothIsolatedExtrema(result, locks, bounds);
+        var indexed = RoadNetworkGeometry.index(smoothed);
+        for (var c : smoothed) for (var d : CARDINAL) {
+            var n = indexed.get(Cell.key(c.x() + d[0], c.z() + d[1]));
+            if (n != null && Math.abs(n.feet2() - c.feet2()) > 1)
+                throw new IllegalStateException("枢纽引道存在未处理的半格高差：" + c + "，" + n);
         }
-        return new Result(List.copyOf(smoothed), List.copyOf(resolved));
+        return new Result(smoothed, List.copyOf(resolved));
     }
 
-    private static void pin(Node node, int platform, int value) {
-        node.low = node.high = value;
-        node.lowVia = new BitSet();
-        node.highVia = new BitSet();
-        node.lowVia.set(platform);
-        node.highVia.set(platform);
-        propagate(List.of(node), true);
-        propagate(List.of(node), false);
+    private void enqueue(Node n) {
+        if (n.low > n.high) throw new Conflict(n);
+        if (!n.queued) {
+            queue.addLast(n);
+            n.queued = true;
+        }
     }
 
-    private static void propagate(Collection<Node> seeds, boolean lower) {
-        Comparator<Mark> order = Comparator.comparingInt(Mark::value);
-        if (lower) order = order.reversed();
-        order = order.thenComparingLong(m -> m.node.key);
-        var queue = new PriorityQueue<Mark>(order);
-        for (var node : seeds) queue.add(new Mark(node, lower ? node.low : node.high));
+    private void propagate() {
         while (!queue.isEmpty()) {
-            var mark = queue.remove();
-            var node = mark.node;
-            if (mark.value != (lower ? node.low : node.high)) continue;
-            if (node.low > node.high) throw new Conflict(node);
-            for (var next : node.edges) {
-                int value = lower ? mark.value - 1 : mark.value + 1;
-                if (lower && value > next.low) {
-                    next.low = value;
-                    next.lowVia = (BitSet) node.lowVia.clone();
-                    if (next.platform >= 0) next.lowVia.set(next.platform);
-                    queue.add(new Mark(next, value));
-                }
-                if (!lower && value < next.high) {
-                    next.high = value;
-                    next.highVia = (BitSet) node.highVia.clone();
-                    if (next.platform >= 0) next.highVia.set(next.platform);
-                    queue.add(new Mark(next, value));
+            var node = queue.removeFirst();
+            node.queued = false;
+            for (var c = node.head; c != null; c = c.next) {
+                for (var d : CARDINAL) {
+                    var other = at.get(Cell.key((int)(c.key >> 32) + d[0], (int)c.key + d[1]));
+                    if (other == null) continue;
+                    var next = other.node;
+                    int delta = c.offset - other.offset;
+                    if (node.low + delta - 1 > next.low) {
+                        next.low = node.low + delta - 1;
+                        next.lowVia = next.via(node.lowVia);
+                        enqueue(next);
+                    }
+                    if (node.high + delta + 1 < next.high) {
+                        next.high = node.high + delta + 1;
+                        next.highVia = next.via(node.highVia);
+                        enqueue(next);
+                    }
                 }
             }
         }

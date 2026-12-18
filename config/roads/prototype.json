@@ -245,7 +245,11 @@
       "corner_cut": 2,
       "merge_distance": 12,
       "max_nodes": 128,
-      "center_search_radius": 3
+      "center_search_radius": 3,
+      "probe_extension": 3,
+      "landing_depth": 5,
+      "notch_depth": 2,
+      "furniture_spacing": 3
     }
   },
   "bridge": {

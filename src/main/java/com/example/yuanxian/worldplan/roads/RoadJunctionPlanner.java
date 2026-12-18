@@ -64,6 +64,13 @@ public final class RoadJunctionPlanner {
             }
             return List.copyOf(out);
         }
+
+        public Point flank(int step, int side) {
+            var row = row(step);
+            var end = side < 0 ? row.getFirst() : row.getLast();
+            return uphill.getAxis() == Direction.Axis.X ? new Point(end.x(), end.z() + side)
+                    : new Point(end.x() + side, end.z());
+        }
     }
 
     public record Hub(int x, int z, int feet2, int radius, int branches,
@@ -76,7 +83,9 @@ public final class RoadJunctionPlanner {
         public Hub {
             terraces = List.copyOf(terraces);
             connectors = List.copyOf(connectors);
-            if (terraces.isEmpty()) throw new IllegalArgumentException("道路枢纽缺少台地定义");
+            if (terraces.isEmpty() || connectors.size() != terraces.size() - 1
+                    || terraces.stream().noneMatch(t -> t.contains(x, z) && t.feet2 == feet2))
+                throw new IllegalArgumentException("道路枢纽缺少中心台地或连接带");
         }
         public static Hub single(int x, int z, int feet2, int radius, int branches, int cornerCut) {
             return new Hub(x, z, feet2, radius, branches,
@@ -88,6 +97,24 @@ public final class RoadJunctionPlanner {
             var out = new ArrayList<Cell>();
             for (var t : terraces) out.addAll(t.cells());
             return List.copyOf(out);
+        }
+        /** 连接带连同两端的踏面每排升半格，楼梯成形前整座枢纽可以一起升降。 */
+        List<Cell> profile() {
+            var result = new ArrayList<>(pad());
+            for (var c : connectors) {
+                var start = c.row(0).getFirst();
+                int x0 = start.x() - c.uphill.getStepX(), z0 = start.z() - c.uphill.getStepZ();
+                int lower = terraces.stream().filter(t -> t.contains(x0, z0)).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("枢纽石阶缺少低台")).feet2;
+                for (int i = 0; i < c.steps(); i++)
+                    for (var p : c.row(i)) result.add(new Cell(p.x(), p.z(), lower + i + 1, false));
+            }
+            return result;
+        }
+        Hub shift(int delta) {
+            if (delta == 0) return this;
+            return new Hub(x, z, feet2 + delta, radius, branches,
+                    terraces.stream().map(t -> t.withFeet2(t.feet2 + delta)).toList(), connectors);
         }
         public int minX() {
             int v = Integer.MAX_VALUE;
@@ -121,7 +148,16 @@ public final class RoadJunctionPlanner {
             hubs = hubs.stream().sorted(Comparator.comparingInt(Hub::x).thenComparingInt(Hub::z)).toList();
         }
     }
-    private record Seed(int x, int z, int branches, int width, int joiningRoute) {}
+    record Seed(int x, int z, int branches, int width, int joiningRoute, List<Point> forks) {
+        Seed(int x, int z, int branches, int width, int joiningRoute) {
+            this(x, z, branches, width, joiningRoute, List.of(new Point(x, z)));
+        }
+        boolean touches(Point p) {
+            for (var fork : forks)
+                if (Math.abs(p.x() - fork.x()) <= 1 && Math.abs(p.z() - fork.z()) <= 1) return true;
+            return false;
+        }
+    }
     private record Diagonal(int slope, int width) {}
 
     private static final class Vertex {
@@ -203,7 +239,7 @@ public final class RoadJunctionPlanner {
             for (var seed : seeds) {
                 var participants = new ArrayList<Integer>();
                 for (int i = 0; i < routes.size(); i++) {
-                    if (routes.get(i).centerline().stream().anyMatch(p -> Math.max(Math.abs(p.x() - seed.x), Math.abs(p.z() - seed.z)) <= 1)) {
+                    if (routes.get(i).centerline().stream().anyMatch(seed::touches)) {
                         participants.add(i);
                     }
                 }
@@ -228,9 +264,7 @@ public final class RoadJunctionPlanner {
         var candidateLists = new ArrayList<List<Hub>>();
         var cursor = new int[seeds.size()];
         for (var seed : seeds) {
-            int initial = seed.branches >= 4 ? settings.crossRadius() : settings.teeRadius();
-            var list = RoadTerracedHub.candidates(seed.x, seed.z, seed.branches, seed.width, initial,
-                    routes, original, owners, fixed, height, rules, hubs);
+            var list = RoadTerracedHub.candidates(seed, seeds, routes, original, owners, fixed, height, rules);
             if (list.isEmpty()) throw new IllegalStateException("路口预留范围不足以容纳合法枢纽：" + seed.x + "," + seed.z);
             candidateLists.add(list);
             hubs.add(list.getFirst());
@@ -242,16 +276,7 @@ public final class RoadJunctionPlanner {
         // 每次冲突只降级发生约束冲突的枢纽（逐级收窄、压缩级数，最后退回最小单级平场），所有尝试均有固定上限。
         for (int attempt = 0; attempt <= maxAttempts; attempt++) {
             Map<Long, Cell> body = new LinkedHashMap<>(original);
-            for (var hub : hubs) {
-                for (var c : hub.pad()) body.put(c.key(), c);
-                for (var conn : hub.connectors()) {
-                    for (var p : conn.points()) {
-                        long key = Cell.key(p.x(), p.z());
-                        int base = original.containsKey(key) ? original.get(key).feet2() : hub.feet2();
-                        body.put(key, new Cell(p.x(), p.z(), base, false));
-                    }
-                }
-            }
+            for (var hub : hubs) for (var cell : hub.profile()) body.put(cell.key(), cell);
             RoadTerracedHub.closeNotches(body, hubs, owners, fixed, height, rules);
             if (body.size() > rules.maxNetworkColumns) throw new IllegalStateException("道路枢纽超过全网通行面预算");
             try {
@@ -268,25 +293,7 @@ public final class RoadJunctionPlanner {
                     }
                 }
                 if (target < 0) throw conflict;
-                var occupied = new ArrayList<>(hubs);
-                occupied.remove(target);
-                Set<Long> used = new HashSet<>();
-                for (var h : occupied) {
-                    for (var c : h.pad()) used.add(c.key());
-                    for (var conn : h.connectors()) for (var p : conn.points()) used.add(Cell.key(p.x(), p.z()));
-                }
-                Hub nextHub = null;
-                var list = candidateLists.get(target);
-                while (cursor[target] + 1 < list.size()) {
-                    cursor[target]++;
-                    var candidate = list.get(cursor[target]);
-                    if (!overlaps(candidate, used)) {
-                        nextHub = candidate;
-                        break;
-                    }
-                }
-                if (nextHub == null) throw conflict;
-                hubs.set(target, nextHub);
+                hubs.set(target, candidateLists.get(target).get(++cursor[target]));
             }
         }
         if (fitted == null) throw new IllegalStateException("道路枢纽已用尽有界标高求解次数");
@@ -300,7 +307,7 @@ public final class RoadJunctionPlanner {
             }
         }
         // 外缘仅预留权限；最终合并仍由统一铺装器决定哪些石缘和坡脚需要实际落地。
-        int collar = rules.style.curbWidth() + rules.style.gradeWidth() + 3;
+        int collar = rules.style.curbWidth() + rules.style.gradeWidth() + settings.notchDepth();
         for (var hub : hubs) {
             int minX = hub.minX() - collar, maxX = hub.maxX() + collar;
             int minZ = hub.minZ() - collar, maxZ = hub.maxZ() + collar;
@@ -327,12 +334,6 @@ public final class RoadJunctionPlanner {
                     route.gateWidths(), route.obstacles(), route.centerline(), List.copyOf(cells.values())));
         }
         return new Result(updated, hubs);
-    }
-
-    private static boolean overlaps(Hub hub, Set<Long> used) {
-        for (var c : hub.pad()) if (used.contains(c.key())) return true;
-        for (var conn : hub.connectors()) for (var p : conn.points()) if (used.contains(Cell.key(p.x(), p.z()))) return true;
-        return false;
     }
 
     static List<Cell> pad(Hub hub, int cornerCut) {
@@ -377,12 +378,39 @@ public final class RoadJunctionPlanner {
         var sorted = raw.values().stream()
                 .sorted(Comparator.comparingInt(Seed::branches).reversed().thenComparingInt(Seed::x).thenComparingInt(Seed::z))
                 .toList();
-        var selected = new ArrayList<Seed>();
+        var groups = new LinkedHashMap<Seed, List<Seed>>();
         for (var seed : sorted) {
-            if (selected.stream().noneMatch(s -> Math.max(Math.abs(s.x - seed.x), Math.abs(s.z - seed.z)) <= mergeDistance)) {
-                selected.add(seed);
-            }
+            var center = groups.keySet().stream()
+                    .filter(s -> Math.max(Math.abs(s.x - seed.x), Math.abs(s.z - seed.z)) <= mergeDistance)
+                    .min(Comparator.comparingInt(s -> Math.abs(s.x - seed.x) + Math.abs(s.z - seed.z)))
+                    .orElse(seed);
+            groups.computeIfAbsent(center, k -> new ArrayList<>()).add(seed);
         }
+        var selected = new ArrayList<Seed>();
+        groups.forEach((center, group) -> {
+            if (group.size() == 1) {
+                selected.add(center);
+                return;
+            }
+            var forks = group.stream().map(s -> new Point(s.x, s.z)).toList();
+            // 数通出复合节点的边，去掉内部共用的路段。平行的两条同向支路仍分开保留。
+            int minX = forks.stream().mapToInt(Point::x).min().orElseThrow() - 1;
+            int maxX = forks.stream().mapToInt(Point::x).max().orElseThrow() + 1;
+            int minZ = forks.stream().mapToInt(Point::z).min().orElseThrow() - 1;
+            int maxZ = forks.stream().mapToInt(Point::z).max().orElseThrow() + 1;
+            Set<Long> exits = new HashSet<>();
+            for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
+                var vertex = vertices.get(Cell.key(x, z));
+                if (vertex == null) continue;
+                for (long key : vertex.neighbors) {
+                    int nx = (int)(key >> 32), nz = (int)key;
+                    if (nx < minX || nx > maxX || nz < minZ || nz > maxZ) exits.add(key);
+                }
+            }
+            selected.add(new Seed(center.x, center.z, Math.max(center.branches, exits.size()),
+                    group.stream().mapToInt(Seed::width).max().orElseThrow(),
+                    group.stream().mapToInt(Seed::joiningRoute).max().orElseThrow(), forks));
+        });
         return selected.stream().sorted(Comparator.comparingInt(Seed::x).thenComparingInt(Seed::z)).toList();
     }
 }

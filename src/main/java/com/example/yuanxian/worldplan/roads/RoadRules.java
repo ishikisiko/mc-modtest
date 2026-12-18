@@ -23,7 +23,17 @@ public final class RoadRules {
     public final boolean automatic;
     public record SectSpurs(int width,int maxDistance,int candidates,int targetSpacing,int maxExpansions,int searchMargin,int approachHalfWidth) {}
     public final SectSpurs sectSpurs;
-    public record Junctions(int teeRadius,int crossRadius,int minimumRadius,int cornerCut,int mergeDistance,int centerSearchRadius,int maxNodes) {}
+    public record Junctions(int teeRadius, int crossRadius, int minimumRadius, int cornerCut, int mergeDistance,
+                            int centerSearchRadius, int maxNodes, int probeExtension, int landingDepth,
+                            int notchDepth, int furnitureSpacing) {
+        public Junctions {
+            if (probeExtension < 1 || probeExtension > mergeDistance || landingDepth < 3
+                    || landingDepth > 2 * crossRadius + 1 || landingDepth % 2 == 0
+                    || notchDepth < 1 || notchDepth > minimumRadius
+                    || furnitureSpacing < 2 || furnitureSpacing > crossRadius)
+                throw new IllegalArgumentException("枢纽台地和设施间距配置越界");
+        }
+    }
     public final Junctions junctions;
     public final int buildRadiusChunks,gateApproachHalfWidth,bridgeMaxDepth,bridgePierSpacing,bridgeCostDepth;
     public record SlabSpec(String id,String name,String full,String texture) {}
@@ -42,7 +52,9 @@ public final class RoadRules {
         if(n(r,"schema")!=5)throw new IllegalArgumentException("驿道配置格式");
         var network=r.getAsJsonObject("network");maxRoutes=n(network,"max_routes");maxNetworkColumns=n(network,"max_columns");maxNetworkChunks=n(network,"max_chunks");
         var j=network.getAsJsonObject("junctions");
-        junctions=new Junctions(n(j,"tee_radius"),n(j,"cross_radius"),n(j,"minimum_radius"),n(j,"corner_cut"),n(j,"merge_distance"),n(j,"center_search_radius"),n(j,"max_nodes"));
+        junctions=new Junctions(n(j,"tee_radius"),n(j,"cross_radius"),n(j,"minimum_radius"),n(j,"corner_cut"),
+                n(j,"merge_distance"),n(j,"center_search_radius"),n(j,"max_nodes"), n(j,"probe_extension"),
+                n(j,"landing_depth"),n(j,"notch_depth"),n(j,"furniture_spacing"));
         gradeReplans=n(network,"grade_replans");
         automatic=network.get("automatic").getAsBoolean();buildRadiusChunks=n(network,"build_radius_chunks");gateApproachHalfWidth=n(network,"gate_approach_half_width");
         var sp=network.getAsJsonObject("sect_spurs");
