@@ -115,6 +115,7 @@ final class RoadJunctionGrades {
             resolved.add(hub.shift(value - hub.feet2()));
         }
 
+        graph.alignEntrances(resolved, rules.style.curbWidth());
         var locks = new HashSet<>(fixed.keySet());
         var bounds = new HashMap<Long, int[]>();
         for (var c : body) {
@@ -151,6 +152,42 @@ final class RoadJunctionGrades {
                 throw new IllegalStateException("枢纽引道存在未处理的半格高差：" + c + "，" + n);
         }
         return new Result(smoothed, List.copyOf(resolved));
+    }
+
+    /**
+     * 斜路会从两块相邻台地之间穿出。将各排踏面的标高沿横向延伸到这段路幅；
+     * 同向升降在转角共用较远一级，避免叠加两次坡差。外口留一排平石再接引道。
+     * 只改已有通行列的首选标高，沿用整张路网反推的可行区间。
+     */
+    private void alignEntrances(List<Hub> hubs, int depth) {
+        var apron = new ArrayList<Node>();
+        for (var hub : hubs) {
+            int x0 = hub.minX(), x1 = hub.maxX(), z0 = hub.minZ(), z1 = hub.maxZ();
+            var center = at.get(Cell.key(hub.x(), hub.z())).node;
+            for (int x = x0 - depth; x <= x1 + depth; x++) {
+                var alongX = at.get(Cell.key(Math.clamp(x, x0, x1), hub.z()));
+                if (alongX == null || alongX.node != center) continue;
+                for (int z = z0 - depth; z <= z1 + depth; z++) {
+                    var column = at.get(Cell.key(x, z));
+                    if (column == null || column.node.platform >= 0) continue;
+                    var alongZ = at.get(Cell.key(hub.x(), Math.clamp(z, z0, z1)));
+                    if (alongZ == null || alongZ.node != alongX.node) continue;
+                    int a = alongX.offset, b = alongZ.offset;
+                    int offset = Math.clamp(a + b, Math.min(a, b), Math.max(a, b));
+                    var node = column.node;
+                    node.high = Math.clamp(hub.feet2() + offset, node.low, node.high);
+                    enqueue(node);
+                    apron.add(node);
+                }
+            }
+        }
+        // 一起收紧上限后再锁高。被门前地坪或挖填上限约束的路口会自动缩短平段。
+        propagate();
+        for (var node : apron) {
+            node.low = node.high;
+            enqueue(node);
+        }
+        propagate();
     }
 
     private void enqueue(Node n) {

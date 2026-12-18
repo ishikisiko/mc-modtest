@@ -39,7 +39,9 @@ class RoadHubFinishesTest {
         for (var route : result.routes()) for (var c : route.cells()) if (c.band() < 2) body.put(c.key(), c);
         var road = RoadNetworkGeometry.index(RoadOfficialStyle.apply(List.copyOf(body.values()), rules, 63,
                 (x,z) -> 80, (x,z) -> true));
-        RoadHubFinishes.apply(road, result.hubs(), new LongOpenHashSet(), rules, (x,z) -> 80);
+        var fixed = new LongOpenHashSet();
+        RoadHubFinishes.inlay(road, result.hubs(), fixed, rules);
+        RoadHubFinishes.furnish(road, result.hubs(), fixed, rules, (x,z) -> 80);
         for (var route : roads) for (var c : route.cells()) {
             var after = road.get(c.key());
             assertFalse(after.obstructed());
@@ -122,11 +124,25 @@ class RoadHubFinishesTest {
             if (c.x() >= 0) fixed.add(c.key());
             else road.put(c.key(), c.withRail(0));
         }
-        RoadHubFinishes.apply(road, List.of(hub), fixed, rules, (x,z) -> 80);
+        RoadHubFinishes.furnish(road, List.of(hub), fixed, rules, (x,z) -> 80);
         assertTrue(road.values().stream().allMatch(c -> c.fixture() == Fixture.NONE));
         assertThrows(IllegalArgumentException.class, () -> new Cell(0, 0, 160, false, 0, -1, null, RoadCut.PLAIN, Fixture.SIGNPOST));
         assertThrows(IllegalArgumentException.class, () -> new Cell(0, 0, 160, false, 2, 0, null, RoadCut.PLAIN, Fixture.BOLLARD));
         assertThrows(IllegalArgumentException.class, () -> new Cell(0, 0, 161, false, 2, -1, null, RoadCut.PLAIN, Fixture.LOW_LAMP));
+    }
+
+    @Test void aProtectedPaverLeavesThePanelOutInsteadOfBreakingItsFrame() {
+        var hub = Hub.single(0, 0, 160, 5, 3, 2);
+        var road = RoadNetworkGeometry.index(hub.pad());
+        var fixed = new LongOpenHashSet();
+        fixed.add(Cell.key(0, -3));
+        RoadHubFinishes.inlay(road, List.of(hub), fixed, rules);
+        assertTrue(road.values().stream().allMatch(c -> c.band() == 0));
+
+        fixed.clear();
+        RoadHubFinishes.inlay(road, List.of(hub), fixed, rules);
+        for (var c : road.values())
+            assertEquals(Math.max(Math.abs(c.x()), Math.abs(c.z())) == 3 ? 1 : 0, c.band());
     }
 
     @Test void aWaterCrossingUsesAStraightPostWithoutOpeningTheGuardrail() {
@@ -136,7 +152,7 @@ class RoadHubFinishesTest {
         for (var c : road.values()) if (c.band() == 2)
             road.put(c.key(), c.withRail(Math.abs(c.x()) == 6 ? 5 : 10));
         var before = Map.copyOf(road);
-        RoadHubFinishes.apply(road, List.of(hub), new LongOpenHashSet(), rules, (x, z) -> 64);
+        RoadHubFinishes.furnish(road, List.of(hub), new LongOpenHashSet(), rules, (x, z) -> 64);
         var signs = road.values().stream().filter(c -> c.fixture() == Fixture.SIGNPOST).toList();
         assertEquals(1, signs.size());
         var post = signs.getFirst();

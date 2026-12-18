@@ -10,7 +10,7 @@ import net.minecraft.core.Direction;
 import java.util.*;
 import java.util.function.ToIntBiFunction;
 
-/** 收边只使用已经批准且不带护栏的石缘。施工、存档与检查都读最终的道路列。 */
+/** 铺纹与原路面齐平，设施只用批准的石缘。施工、存档与检查都读最终的道路列。 */
 final class RoadHubFinishes {
     private record Site(int x, int z, int feet2, Direction side) {
         long key() { return Cell.key(x, z); }
@@ -30,8 +30,8 @@ final class RoadHubFinishes {
         this.ground = ground;
     }
 
-    static void apply(Map<Long, Cell> road, List<Hub> hubs, LongSet fixed, RoadRules rules,
-                      ToIntBiFunction<Integer, Integer> ground) {
+    static void furnish(Map<Long, Cell> road, List<Hub> hubs, LongSet fixed, RoadRules rules,
+                        ToIntBiFunction<Integer, Integer> ground) {
         var planner = new RoadHubFinishes(road, fixed, rules, ground);
         for (var hub : hubs) planner.finish(hub);
     }
@@ -41,7 +41,6 @@ final class RoadHubFinishes {
         var sites = new LinkedHashMap<Long, Site>();
         var posts = new LinkedHashMap<Long, Site>();
         for (var t : hub.terraces()) {
-            inlay(t, hub.branches() >= 4 && t.contains(hub.x(), hub.z()));
             for (var c : t.cells()) for (var side : Direction.Plane.HORIZONTAL) {
                 int x = c.x() + side.getStepX(), z = c.z() + side.getStepZ();
                 if (t.contains(x, z)) continue;
@@ -153,24 +152,32 @@ final class RoadHubFinishes {
         }
     }
 
-    private void inlay(Terrace t, boolean center) {
-        int width = t.maxX() - t.minX() + 1, depth = t.maxZ() - t.minZ() + 1;
-        int minimum = rules.sectSpurs.width() + 2;
-        if (Math.min(width, depth) < minimum || Math.max(width, depth) < minimum + 2) return;
-        int xInset = width >= minimum + 2 ? 2 : 1;
-        int zInset = depth >= minimum + 2 ? 2 : 1;
+    static void inlay(Map<Long, Cell> road, List<Hub> hubs, LongSet fixed, RoadRules rules) {
+        for (var hub : hubs) for (var t : hub.terraces()) {
+            boolean center = hub.branches() >= 4 && t.contains(hub.x(), hub.z());
+            pavePanel(road, t, center, fixed, rules.style.curbWidth() + 1);
+        }
+    }
+
+    /** 框纹与路沿之间留一整圈石板。进深不足的台地只镶一条横石，遇到只读列则整组让开。 */
+    private static void pavePanel(Map<Long, Cell> road, Terrace t, boolean center, LongSet fixed, int inset) {
+        int x0 = t.minX() + inset, x1 = t.maxX() - inset;
+        int z0 = t.minZ() + inset, z1 = t.maxZ() - inset;
+        int span = Math.min(x1 - x0, z1 - z0);
+        if (span < 0 || Math.max(x1 - x0, z1 - z0) < 2) return;
         int cx = (t.minX() + t.maxX()) >> 1, cz = (t.minZ() + t.maxZ()) >> 1;
-        for (int x = t.minX() + xInset; x <= t.maxX() - xInset; x++) {
-            for (int z = t.minZ() + zInset; z <= t.maxZ() - zInset; z++) {
-                boolean ring = x == t.minX() + xInset || x == t.maxX() - xInset
-                        || z == t.minZ() + zInset || z == t.maxZ() - zInset;
-                boolean cross = center && Math.min(width, depth) >= minimum + 4 && Math.abs(x - cx) + Math.abs(z - cz) <= 1;
-                if (!ring && !cross) continue;
+        var panel = new ArrayList<Cell>();
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                boolean ring = x == x0 || x == x1 || z == z0 || z == z1;
+                boolean emblem = center && span >= 4 && Math.abs(x - cx) + Math.abs(z - cz) <= (span >= 6 ? 1 : 0);
+                if (!ring && !emblem) continue;
                 var c = road.get(Cell.key(x, z));
-                if (c != null && c.band() == 0 && !fixed.contains(c.key()) && c.cut() == RoadCut.PLAIN
-                        && c.stairFacing() == null && !c.existing() && t.contains(x, z))
-                    road.put(c.key(), new Cell(x, z, c.feet2(), false, 1));
+                if (c == null || c.band() >= 2 || fixed.contains(c.key()) || c.cut() != RoadCut.PLAIN
+                        || c.stairFacing() != null || c.existing() || !t.contains(x, z)) return;
+                panel.add(c);
             }
         }
+        for (var c : panel) road.put(c.key(), new Cell(c.x(), c.z(), c.feet2(), false, 1));
     }
 }

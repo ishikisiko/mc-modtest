@@ -68,6 +68,25 @@ class RoadJunctionPlannerTest {
         }
     }
 
+    @Test void diagonalExitSharesTheLevelOfBothLowerLandingsWithoutRaisingLooseSlabs() {
+        var hub = new RoadJunctionPlanner.Hub(0, 0, 160, 3, 4, List.of(
+                new RoadJunctionPlanner.Terrace(-2, 2, -2, 2, 0, 160),
+                new RoadJunctionPlanner.Terrace(4, 8, -2, 2, 0, 158),
+                new RoadJunctionPlanner.Terrace(-2, 2, 4, 8, 0, 158)), List.of(
+                new RoadJunctionPlanner.Connector(3, 3, -2, 2, net.minecraft.core.Direction.WEST),
+                new RoadJunctionPlanner.Connector(-2, 2, 3, 3, net.minecraft.core.Direction.NORTH)));
+        var body = new ArrayList<>(hub.profile());
+        for (int x = 3; x <= 8; x++) for (int z = 3; z <= 8; z++)
+            body.add(new Cell(x, z, 158 + Math.min(2, Math.min(x - 2, z - 2)), false));
+        var anchor = new Cell(8, 8, 159, false);
+        var solved = RoadJunctionGrades.fit(body, List.of(anchor), List.of(), List.of(hub), rules, (x, z) -> 80);
+        var cells = RoadNetworkGeometry.index(solved.cells());
+        for (int x = 4; x < 8; x++) for (int z = 4; z < 8; z++)
+            assertEquals(158, cells.get(Cell.key(x, z)).feet2());
+        assertEquals(anchor, cells.get(anchor.key()));
+        assertEquals(159, cells.get(Cell.key(3, 3)).feet2());
+    }
+
     @Test void compoundForkKeepsEverySideRoadOnASeparateFlatLanding() {
         java.util.function.IntBinaryOperator level = (x, z) -> 160 + Math.floorDiv(x, 4);
         var routes = List.of(

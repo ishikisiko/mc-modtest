@@ -83,15 +83,20 @@ public final class RoadNetworkPlanner {
             // 每个候选都独立接入已校验的开档路网。
             founding.add(SectRoadPlanner.plan(world,rules,site,junctions.routes(),built));
         }
-        for (var route : founding) protectedTreads.addAll(route.cells());
         var fixed = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
         for (var cell : protectedTreads) fixed.add(cell.key());
         var road = RoadNetworkGeometry.index(built);
+        // 预留支路不改变开档广场上的齐平铺纹，但必须为将来的踏面留出原高度和净空。
+        RoadHubFinishes.inlay(road, junctions.hubs(), fixed, rules);
+        for (var route : founding) {
+            protectedTreads.addAll(route.cells());
+            for (var cell : route.cells()) fixed.add(cell.key());
+        }
         java.util.function.ToIntBiFunction<Integer, Integer> ground =
                 (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z));
         RoadStairPlanner.plan(road, junctions.routes(), junctions.hubs(), protectedTreads,
                 rules.stairFlightLimit, rules.maxEarthwork, ground);
-        RoadHubFinishes.apply(road, junctions.hubs(), fixed, rules, ground);
+        RoadHubFinishes.furnish(road, junctions.hubs(), fixed, rules, ground);
         var result=new Result(junctions.routes(),List.copyOf(road.values()),junctions.hubs(),founding);
         org.slf4j.LoggerFactory.getLogger(RoadNetworkPlanner.class).info("道路枢纽就绪：{} 处，半径 {}—{} 格",junctions.hubs().size(),rules.junctions.minimumRadius(),rules.junctions.crossRadius());
         progress.accept(new Progress("complete","","",routes.size()+founding.size(),required));return result;
