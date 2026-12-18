@@ -87,4 +87,28 @@ class RoadGuardrailTest {
         assertEquals(0, threshold.getFirst().rail());
         assertEquals(RoadCut.FLUSH, threshold.getFirst().cut());
     }
+
+    @Test void chamferedJunctionCornerNeverFormsTwoByTwoGuardrailClumps() {
+        var lineA = RoadGeometry.densify(List.of(new RoadAStar.Point(0, -30), new RoadAStar.Point(0, 30)));
+        var lineB = RoadGeometry.densify(List.of(new RoadAStar.Point(0, 0), new RoadAStar.Point(-25, -25)));
+        Map<Long, Cell> body = new LinkedHashMap<>();
+        for (var p : lineA) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+            body.putIfAbsent(Cell.key(p.x() + dx, p.z() + dz), new Cell(p.x() + dx, p.z() + dz, 161, false));
+        for (var p : lineB) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            body.putIfAbsent(Cell.key(p.x() + dx, p.z() + dz), new Cell(p.x() + dx, p.z() + dz, 161, false));
+        for (var c : RoadJunctionPlanner.pad(new RoadJunctionPlanner.Hub(0, 0, 161, 5, 3), 2)) body.put(c.key(), c);
+        ToIntBiFunction<Integer, Integer> cliff = (x, z) -> x <= -4 ? 74 : 80;
+        var styled = RoadOfficialStyle.apply(List.copyOf(body.values()), rules, 63, cliff, (x, z) -> true);
+        var guarded = RoadGuardrailPlanner.applyNetwork(styled, List.of(lineA, lineB), rules.guard, rules.style.curbRise2(), 63, cliff);
+        Set<Long> railed = new HashSet<>();
+        for (var c : guarded) if (c.rail() >= 0) railed.add(c.key());
+        assertFalse(railed.isEmpty());
+        for (var c : guarded) {
+            if (c.rail() < 0) continue;
+            boolean clump = railed.contains(Cell.key(c.x() + 1, c.z()))
+                    && railed.contains(Cell.key(c.x(), c.z() + 1))
+                    && railed.contains(Cell.key(c.x() + 1, c.z() + 1));
+            assertFalse(clump, "护栏在转角形成 2×2 实心团块：" + c.x() + "," + c.z());
+        }
+    }
 }

@@ -60,6 +60,35 @@ class RoadLayoutTest {
         assertTrue(RoadLayout.CODEC.parse(JsonOps.INSTANCE,json).error().isPresent());
         assertThrows(IllegalArgumentException.class,()->new RoadLayout(WORLD,RULES,slices,List.of(route()),List.of(new RoadJunctionPlanner.Hub(hub.x(),hub.z(),hub.feet2()+1,hub.radius(),hub.branches()))));
     }
+    @Test void codecRoundTripPreservesMultiTierTerracesAndConnectors(){
+        var t0 = new RoadJunctionPlanner.Terrace(-6, -2, -3, 3, 0, 160);
+        var c0 = new RoadJunctionPlanner.Connector(-1, -1, -3, 3, net.minecraft.core.Direction.EAST);
+        var t1 = new RoadJunctionPlanner.Terrace(0, 4, -3, 3, 0, 162);
+        var c1 = new RoadJunctionPlanner.Connector(5, 5, -3, 3, net.minecraft.core.Direction.EAST);
+        var t2 = new RoadJunctionPlanner.Terrace(6, 10, -3, 3, 0, 164);
+        var hub = new RoadJunctionPlanner.Hub(2, 0, 162, 3, 3, List.of(t0, t1, t2), List.of(c0, c1));
+        var by = new TreeMap<Long, List<Integer>>();
+        for (var c : hub.pad()) by.computeIfAbsent(c.chunk(), k -> new ArrayList<>()).add(RoadLayout.pack(c));
+        for (var p : c0.points()) {
+            var stair = new RoadPlan.Cell(p.x(), p.z(), 162, false, 0, -1, net.minecraft.core.Direction.EAST);
+            by.computeIfAbsent(stair.chunk(), k -> new ArrayList<>()).add(RoadLayout.pack(stair));
+        }
+        for (var p : c1.points()) {
+            var stair = new RoadPlan.Cell(p.x(), p.z(), 164, false, 0, -1, net.minecraft.core.Direction.EAST);
+            by.computeIfAbsent(stair.chunk(), k -> new ArrayList<>()).add(RoadLayout.pack(stair));
+        }
+        var slices = by.entrySet().stream()
+                .map(e -> new RoadLayout.Slice(e.getKey(), e.getValue().stream().mapToInt(Integer::intValue).toArray()))
+                .toList();
+        var layout = new RoadLayout(WORLD, RULES, slices, List.of(route()), List.of(hub));
+        JsonObject json = RoadLayout.CODEC.encodeStart(JsonOps.INSTANCE, layout).getOrThrow().getAsJsonObject();
+        var read = RoadLayout.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(List.of(hub), read.hubs());
+        assertEquals(layout.hash(), read.hash());
+        assertTrue(read.hubs().getFirst().terraced());
+        assertEquals(3, read.hubs().getFirst().terraces().size());
+        assertEquals(2, read.hubs().getFirst().connectors().size());
+    }
     @Test void corruptedCacheCannotSilentlyMoveOrDeleteRoadColumns(){
         var original=layout(new RoadPlan.Cell(-17,35,160,false));JsonObject json=RoadLayout.CODEC.encodeStart(JsonOps.INSTANCE,original).getOrThrow().getAsJsonObject();json.getAsJsonArray("chunks").get(0).getAsJsonObject().getAsJsonArray("columns").set(0,new JsonPrimitive(RoadLayout.pack(new RoadPlan.Cell(-17,35,162,false))));assertTrue(RoadLayout.CODEC.parse(JsonOps.INSTANCE,json).error().isPresent());
         assertThrows(IllegalArgumentException.class,()->new RoadLayout.Slice(0,new int[]{0,0}));assertThrows(IllegalArgumentException.class,()->new RoadLayout.Slice(0,new int[]{-1}));assertThrows(IllegalArgumentException.class,()->RoadLayout.pack(new RoadPlan.Cell(0,0,160,true)));

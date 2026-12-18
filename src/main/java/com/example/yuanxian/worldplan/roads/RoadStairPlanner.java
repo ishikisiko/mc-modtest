@@ -24,9 +24,20 @@ final class RoadStairPlanner {
 
     static List<Cell> plan(List<Cell> halfBlockRoad, List<RoadPlan> routes, List<Cell> fixed,
                            int maximumFlight, int earthwork, ToIntBiFunction<Integer, Integer> ground) {
+        return plan(halfBlockRoad, routes, List.of(), fixed, maximumFlight, earthwork, ground);
+    }
+
+    static List<Cell> plan(List<Cell> halfBlockRoad, List<RoadPlan> routes, List<RoadJunctionPlanner.Hub> hubs,
+                           List<Cell> fixed, int maximumFlight, int earthwork,
+                           ToIntBiFunction<Integer, Integer> ground) {
         var road = RoadNetworkGeometry.index(halfBlockRoad);
         LongSet reserved = new LongOpenHashSet();
         for (var cell : fixed) reserved.add(cell.key());
+        for (var hub : hubs) {
+            for (var conn : hub.connectors()) {
+                planConnector(conn, road, reserved, maximumFlight, earthwork, ground);
+            }
+        }
         for (var route : routes) {
             var line = route.centerline();
             int radius = route.width() / 2;
@@ -49,6 +60,57 @@ final class RoadStairPlanner {
             }
         }
         return List.copyOf(road.values());
+    }
+
+    /** 将错台枢纽的整排连接带转为正式全宽直楼梯（高差为偶数且满足坡度与土方约束时）。 */
+    private static void planConnector(RoadJunctionPlanner.Connector conn, Map<Long, Cell> road, LongSet reserved,
+                                      int maximumFlight, int earthwork, ToIntBiFunction<Integer, Integer> ground) {
+        var uphill = conn.uphill();
+        int dx = uphill.getStepX(), dz = uphill.getStepZ();
+        int steps = conn.steps();
+        var lowerRow = conn.row(0);
+        var upperRow = conn.row(steps - 1);
+        Integer lowerFeet = null, upperFeet = null;
+        for (var p : lowerRow) {
+            var adj = carriage(road, p.x() - dx, p.z() - dz);
+            if (adj == null || adj.stairFacing() != null || adj.cut().split()) return;
+            if (lowerFeet == null) lowerFeet = adj.feet2();
+            else if (lowerFeet != adj.feet2()) return;
+        }
+        for (var p : upperRow) {
+            var adj = carriage(road, p.x() + dx, p.z() + dz);
+            if (adj == null || adj.stairFacing() != null || adj.cut().split()) return;
+            if (upperFeet == null) upperFeet = adj.feet2();
+            else if (upperFeet != adj.feet2()) return;
+        }
+        if (lowerFeet == null || upperFeet == null) return;
+        int rise = upperFeet - lowerFeet;
+        if (rise < 2 || (rise & 1) != 0 || (lowerFeet & 1) != 0) return;
+        int flight = rise / 2;
+        if (flight > maximumFlight || steps < flight * 2 - 1) return;
+
+        var changes = new LinkedHashMap<Long, Cell>();
+        for (int r = 0; r < steps; r++) {
+            int feet = r < flight ? lowerFeet + 2 * (r + 1) : upperFeet;
+            Direction stair = r < flight ? uphill : null;
+            for (var p : conn.row(r)) {
+                var old = carriage(road, p.x(), p.z());
+                if (old == null || old.existing() || old.stairFacing() != null || old.cut().split()
+                        || reserved.contains(old.key())) return;
+                if (Math.abs(feet - ground.applyAsInt(old.x(), old.z()) * 2) > earthwork * 2) return;
+                changes.put(old.key(), new Cell(old.x(), old.z(), feet, false, old.band(), -1, stair));
+            }
+        }
+        Treads planned = (x, z) -> {
+            var cell = changes.get(Cell.key(x, z));
+            return cell == null ? carriage(road, x, z) : cell;
+        };
+        for (var cell : changes.values()) {
+            boolean fits = cell.stairFacing() == null ? adjacentTreadsFit(cell, planned) : attached(cell, planned);
+            if (!fits) return;
+        }
+        road.putAll(changes);
+        for (long key : changes.keySet()) reserved.add(key);
     }
 
     private static List<List<Cell>> straightRows(List<Point> path, int start, Direction along, int radius,

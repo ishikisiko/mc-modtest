@@ -67,7 +67,13 @@ public final class RoadNetworkPlanner {
         var protectedTreads = new ArrayList<RoadPlan.Cell>(previous);
         for (var access : accesses) protectedTreads.addAll(access.cells());
         for (var hub : junctions.hubs()) protectedTreads.addAll(RoadJunctionPlanner.pad(hub, rules.junctions.cornerCut()));
-        var built=RoadNetworkGeometry.merge(world,rules,junctions.routes(),previous,protectedTreads);
+        var diagonalProtected = new ArrayList<RoadPlan.Cell>(protectedTreads);
+        for (var hub : junctions.hubs()) {
+            for (var conn : hub.connectors()) {
+                for (var p : conn.points()) diagonalProtected.add(new RoadPlan.Cell(p.x(), p.z(), hub.feet2(), false));
+            }
+        }
+        var built=RoadNetworkGeometry.merge(world,rules,junctions.routes(),previous,diagonalProtected);
         List<RoadPlan> founding=new ArrayList<>();
         for(var site:world.sectSites())if(site.foundingOnly()){
             progress.accept(new Progress("founding_spurs",site.id(),site.regionId(),routes.size()+founding.size(),required));
@@ -75,7 +81,7 @@ public final class RoadNetworkPlanner {
             founding.add(SectRoadPlanner.plan(world,rules,site,junctions.routes(),built));
         }
         for (var route : founding) protectedTreads.addAll(route.cells());
-        var stairRoad = RoadStairPlanner.plan(built, junctions.routes(), protectedTreads,
+        var stairRoad = RoadStairPlanner.plan(built, junctions.routes(), junctions.hubs(), protectedTreads,
                 rules.stairFlightLimit, rules.maxEarthwork,
                 (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z)));
         var result=new Result(junctions.routes(),stairRoad,junctions.hubs(),founding);

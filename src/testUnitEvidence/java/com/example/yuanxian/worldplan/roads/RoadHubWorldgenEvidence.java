@@ -45,7 +45,7 @@ public final class RoadHubWorldgenEvidence {
             for(var hub:centers.stream().limit(3).toList()) {
                 var at=layout.at(hub.x(),hub.z());check(at!=null,"枢纽中心缺少通行面");
                 for(var c:RoadJunctionPlanner.pad(hub,rules.junctions.cornerCut())) {
-                    var actual=layout.at(c.x(),c.z());check(actual!=null&&actual.band()<2&&actual.feet2()==at.feet2(),"枢纽中心没有统一标高");
+                    var actual=layout.at(c.x(),c.z());check(actual!=null&&actual.band()<2&&actual.feet2()==c.feet2(),"枢纽台地没有统一标高");
                     level.getChunk(c.x()>>4,c.z()>>4);RoadPaver.verify(level,actual,rules.clearance);
                     check(level.getBlockState(new BlockPos(c.x(),actual.floorY(),c.z())).equals(RoadPaver.surface(world,rules,actual)),"实际枢纽路面不符");columns++;
                 }

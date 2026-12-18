@@ -242,4 +242,22 @@ class RoadGeometryTest {
         assertThrows(IllegalStateException.class,()->RoadGeometry.build(List.of(new RoadAStar.Point(0,2),new RoadAStar.Point(0,42)),5,6,160,160,
             (x,z)->80,(x,z)->z>=0,8,10000,anchors));
     }
+    @Test void ascendingDiagonalEndCapLeavesNoIsolatedSingleBlockBump() {
+        // 复现 5×5 方形印章在 45° 上坡起止端可能残留的孤立单格凸起（s=4, u=0）
+        var line = List.of(new RoadAStar.Point(-10, 0), new RoadAStar.Point(0, 0), new RoadAStar.Point(20, -20));
+        java.util.function.ToIntBiFunction<Integer, Integer> hill = (x, z) -> x - z >= 8 ? 80 + Math.min(6, (x - z - 6) / 3) : 80;
+        var g = RoadGeometry.build(line, 5, 2, 160, hill.applyAsInt(20, -20) * 2, hill, (x, z) -> true, 8, 10000, List.of(), 1);
+        var by = RoadNetworkGeometry.index(g.cells());
+        for (var c : g.cells()) {
+            int count = 0, minN = Integer.MAX_VALUE, maxN = Integer.MIN_VALUE;
+            for (var d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                var n = by.get(RoadPlan.Cell.key(c.x() + d[0], c.z() + d[1]));
+                if (n != null) { count++; minN = Math.min(minN, n.feet2()); maxN = Math.max(maxN, n.feet2()); }
+            }
+            if (count == 4) {
+                assertFalse(c.feet2() > maxN, "45° 坡端残留孤立凸起半砖：" + c);
+                assertFalse(c.feet2() < minN, "45° 坡端残留孤立凹坑半砖：" + c);
+            }
+        }
+    }
 }

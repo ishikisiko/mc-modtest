@@ -50,7 +50,7 @@ class RoadJunctionReplayTest {
         for(var route:result.routes())for(var c:route.cells())if(c.existing())gates.put(c.key(),c);else if(c.band()<2)body.put(c.key(),c);
         for(var route:routes)for(var c:route.cells())if(c.existing())assertEquals(c,gates.get(c.key()),"原只读门阶的所有列必须保持不变");
         for(var route:selected)for(var c:route.cells())if(!c.existing()&&c.band()<2)assertNotNull(body.get(c.key()),"选定路线的通行面不能丢失");
-        for(var hub:result.hubs())for(var c:RoadJunctionPlanner.pad(hub,rules.junctions.cornerCut()))assertEquals(hub.feet2(),body.get(c.key()).feet2());
+        for(var hub:result.hubs())for(var c:RoadJunctionPlanner.pad(hub,rules.junctions.cornerCut()))assertEquals(c.feet2(),body.get(c.key()).feet2());
         // 城内原阶梯沿用真实楼梯构件；半砖坡度约束覆盖所有新路列及其只读门阶接缝。
         for(var c:body.values())for(var d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){long key=RoadPlan.Cell.key(c.x()+d[0],c.z()+d[1]);var n=body.getOrDefault(key,gates.get(key));if(n!=null)assertTrue(Math.abs(n.feet2()-c.feet2())<=1,c+" -> "+n);}
         var layout=RoadLayout.from(world,rules,result);layout.requireIdentity(world,rules);

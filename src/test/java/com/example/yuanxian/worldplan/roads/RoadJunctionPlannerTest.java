@@ -129,7 +129,133 @@ class RoadJunctionPlannerTest {
         }
         var result=RoadJunctionPlanner.prepare(roads,List.of(),rules,(x,z)->80+Math.floorDiv(x,2));
         assertEquals(2,result.hubs().size());
-        var a=result.hubs().get(0);var b=result.hubs().get(1);int gap=Math.abs(a.x()-b.x())-a.radius()-b.radius();
-        assertTrue(Math.abs(a.feet2()-b.feet2())<=gap,"平台之间必须留出满足原半格坡度的引道");
+        Map<Long,Cell> body=new HashMap<>();for(var r:result.routes())for(var c:r.cells())if(c.band()<2)body.put(c.key(),c);
+        for(var hub:result.hubs())for(var c:RoadJunctionPlanner.pad(hub,rules.junctions.cornerCut()))assertEquals(c.feet2(),body.get(c.key()).feet2());
+        for(var c:body.values())for(var d:new int[][]{{1,0},{0,1}}){var n=body.get(Cell.key(c.x()+d[0],c.z()+d[1]));if(n!=null)assertTrue(Math.abs(c.feet2()-n.feet2())<=1,"平台之间必须留出满足原半格坡度的引道");}
+        var a=result.hubs().get(0);var b=result.hubs().get(1);
+        assertTrue(a.maxX()<b.minX(),"相邻枢纽不得重叠");
+    }
+
+    @Test void slopedJunctionBuildsMultiTierTerracedHubWithStraightStairsAndNoIsolatedBumps() {
+        // 模拟坡地三岔口：主干沿 +X 每 2 格升 1 半格，宗门 3 格支路从南侧汇入。
+        var mainLine = RoadGeometry.densify(List.of(new Point(-30, 0), new Point(30, 0)));
+        var spurLine = RoadGeometry.densify(List.of(new Point(0, 0), new Point(0, 30)));
+        var mainCells = new LinkedHashMap<Long, Cell>();
+        for (var p : mainLine) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            int x = p.x() + dx, z = p.z() + dz;
+            mainCells.putIfAbsent(Cell.key(x, z), new Cell(x, z, 160 + Math.floorDiv(x, 2), false));
+        }
+        var spurCells = new LinkedHashMap<Long, Cell>();
+        for (var p : spurLine) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            int x = p.x() + dx, z = p.z() + dz;
+            spurCells.putIfAbsent(Cell.key(x, z), new Cell(x, z, 160 + Math.floorDiv(x, 2), false));
+        }
+        java.util.function.ToIntBiFunction<Integer, Integer> terrain = (x, z) -> 80 + Math.floorDiv(x, 4);
+        var routes = List.of(
+                new RoadPlan("a", "b", "a".repeat(64), rules.fingerprint, 5, Map.of(), List.of(), mainLine,
+                        RoadOfficialStyle.apply(List.copyOf(mainCells.values()), rules, 63, terrain, (x, z) -> true)),
+                new RoadPlan("s", "b", "a".repeat(64), rules.fingerprint, 3, Map.of(), List.of(), spurLine,
+                        RoadOfficialStyle.apply(List.copyOf(spurCells.values()), rules, 63, terrain, (x, z) -> true))
+        );
+        var prepared = RoadJunctionPlanner.prepare(routes, List.of(), rules, terrain, (r, x, z) -> true);
+        assertEquals(1, prepared.hubs().size());
+        var hub = prepared.hubs().getFirst();
+        assertTrue(hub.terraced(), "坡地路口应生成多级错台广场");
+        assertTrue(hub.terraces().size() >= 2);
+        assertFalse(hub.connectors().isEmpty());
+
+        // 合并样式后，由 RoadStairPlanner 将错台连接带转为整排正式青石楼梯。
+        Map<Long, Cell> body = new LinkedHashMap<>();
+        for (var r : prepared.routes()) for (var c : r.cells()) if (c.band() < 2) body.putIfAbsent(c.key(), c);
+        var styled = RoadOfficialStyle.apply(List.copyOf(body.values()), rules, 63, terrain, (x, z) -> true);
+        var withStairs = RoadStairPlanner.plan(styled, prepared.routes(), prepared.hubs(),
+                RoadJunctionPlanner.pad(hub, rules.junctions.cornerCut()), rules.stairFlightLimit, rules.maxEarthwork, terrain);
+        var by = RoadNetworkGeometry.index(withStairs);
+        int hubStairs = 0;
+        for (var conn : hub.connectors()) {
+            for (var p : conn.points()) {
+                var cell = by.get(Cell.key(p.x(), p.z()));
+                assertNotNull(cell);
+                if (cell.stairFacing() != null) {
+                    assertEquals(conn.uphill(), cell.stairFacing());
+                    assertTrue(RoadStairPlanner.attached(cell, (x, z) -> by.get(Cell.key(x, z))));
+                    hubStairs++;
+                }
+            }
+        }
+        assertTrue(hubStairs >= hub.connectors().getFirst().span(), "错台连接带应生成整排正式青石楼梯");
+    }
+
+    @Test void steepHillsideExtendsToThreeOrMoreTerraces() {
+        var mainLine = RoadGeometry.densify(List.of(new Point(-40, 0), new Point(40, 0)));
+        var spurLine = RoadGeometry.densify(List.of(new Point(0, 0), new Point(0, 30)));
+        var mainCells = new LinkedHashMap<Long, Cell>();
+        for (var p : mainLine) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            int x = p.x() + dx, z = p.z() + dz;
+            mainCells.putIfAbsent(Cell.key(x, z), new Cell(x, z, 160 + x, false));
+        }
+        var spurCells = new LinkedHashMap<Long, Cell>();
+        for (var p : spurLine) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            int x = p.x() + dx, z = p.z() + dz;
+            spurCells.putIfAbsent(Cell.key(x, z), new Cell(x, z, 160 + x, false));
+        }
+        java.util.function.ToIntBiFunction<Integer, Integer> terrain = (x, z) -> 80 + Math.floorDiv(x, 2);
+        var routes = List.of(
+                new RoadPlan("a", "b", "a".repeat(64), rules.fingerprint, 5, Map.of(), List.of(), mainLine,
+                        RoadOfficialStyle.apply(List.copyOf(mainCells.values()), rules, 63, terrain, (x, z) -> true)),
+                new RoadPlan("s", "b", "a".repeat(64), rules.fingerprint, 3, Map.of(), List.of(), spurLine,
+                        RoadOfficialStyle.apply(List.copyOf(spurCells.values()), rules, 63, terrain, (x, z) -> true))
+        );
+        var prepared = RoadJunctionPlanner.prepare(routes, List.of(), rules, terrain, (r, x, z) -> true);
+        var hub = prepared.hubs().getFirst();
+        assertTrue(hub.terraces().size() >= 3, "陡坡路口应自动拓展为三级及以上错台广场，实际=" + hub.terraces().size());
+        for (int i = 0; i + 1 < hub.terraces().size(); i++) {
+            assertTrue(hub.terraces().get(i + 1).feet2() > hub.terraces().get(i).feet2(), "错台必须逐级单调抬升");
+        }
+    }
+
+    @Test void diagonalBranchesAtSlopedHubLeaveNoConcaveCliffsOrIsolatedBumps() {
+        // 复现斜向主干 + 斜向宗门支路在坡地交汇的场景
+        var mainLine = RoadGeometry.densify(List.of(new Point(0, 25), new Point(0, 0), new Point(25, -25)));
+        var spurLine = RoadGeometry.densify(List.of(new Point(0, 0), new Point(-25, -25)));
+        java.util.function.ToIntBiFunction<Integer, Integer> terrain = (x, z) -> 80 + Math.max(0, (x - z) / 6);
+        var gMain = RoadGeometry.build(mainLine, 5, 4, terrain.applyAsInt(0, 25) * 2, terrain.applyAsInt(25, -25) * 2,
+                terrain, (x, z) -> true, rules.maxEarthwork, rules.maxColumns, List.of(), 1);
+        var gSpur = RoadGeometry.build(spurLine, 3, 4, terrain.applyAsInt(0, 0) * 2 + 1, terrain.applyAsInt(-25, -25) * 2,
+                terrain, (x, z) -> true, rules.maxEarthwork, rules.maxColumns, List.of(), 1);
+        var routes = List.of(
+                new RoadPlan("a", "b", "a".repeat(64), rules.fingerprint, 5, Map.of(), List.of(), gMain.centerline(),
+                        RoadOfficialStyle.apply(gMain.cells(), rules, 63, terrain, (x, z) -> true)),
+                new RoadPlan("s", "b", "a".repeat(64), rules.fingerprint, 3, Map.of(), List.of(), gSpur.centerline(),
+                        RoadOfficialStyle.apply(gSpur.cells(), rules, 63, terrain, (x, z) -> true))
+        );
+        var prepared = RoadJunctionPlanner.prepare(routes, List.of(), rules, terrain, (r, x, z) -> true);
+        Map<Long, Cell> body = new LinkedHashMap<>();
+        for (var r : prepared.routes()) for (var c : r.cells()) if (c.band() < 2) body.putIfAbsent(c.key(), c);
+        // 任意通行面不得出现四邻全低或四邻全高的孤立单格凸起/凹坑
+        for (var c : body.values()) {
+            int count = 0, minN = Integer.MAX_VALUE, maxN = Integer.MIN_VALUE;
+            for (var d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                var n = body.get(Cell.key(c.x() + d[0], c.z() + d[1]));
+                if (n != null) { count++; minN = Math.min(minN, n.feet2()); maxN = Math.max(maxN, n.feet2()); }
+            }
+            if (count == 4) {
+                assertFalse(c.feet2() > maxN, "出现孤立凸起单格：" + c);
+                assertFalse(c.feet2() < minN, "出现孤立凹坑单格：" + c);
+            }
+        }
+        // 石缘补平后，任意 FLUSH 石缘与其相邻通行面之间不得出现 >= 2 半格（整格）落差
+        var styled = RoadOfficialStyle.apply(List.copyOf(body.values()), rules, 63, terrain, (x, z) -> true);
+        var by = RoadNetworkGeometry.index(styled);
+        for (var c : styled) {
+            if (c.band() == 2 && c.cut() == RoadCut.FLUSH) {
+                for (var d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    var n = by.get(Cell.key(c.x() + d[0], c.z() + d[1]));
+                    if (n != null && n.band() < 2) {
+                        assertTrue(Math.abs(n.feet2() - c.feet2()) <= 1, "平铺石缘旁露出整格落差：" + c + " vs " + n);
+                    }
+                }
+            }
+        }
     }
 }

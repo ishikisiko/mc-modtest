@@ -31,17 +31,20 @@ public final class RoadOfficialStyle {
                 int feet;
                 RoadCut cut = RoadCut.PLAIN;
                 if (isCurb) {
-                    // 同时靠着两面路砖的内角和只在对角相邻的外角都铺平。
+                    // 同时靠着两面路砖的内角和只在对角相邻的外角都铺平；
+                    // 接触不同高程的路面时取中间高程，避免在较高一侧露出整格路基。
                     int touching = 0;
-                    int tread = Integer.MAX_VALUE;
+                    int minTread = Integer.MAX_VALUE;
+                    int maxTread = Integer.MIN_VALUE;
                     for (int[] side : cardinal) {
                         var neighbor = body.get(Cell.key(r.x + side[0], r.z + side[1]));
                         if (neighbor == null) continue;
                         touching++;
-                        tread = Math.min(tread, neighbor.feet2());
+                        minTread = Math.min(minTread, neighbor.feet2());
+                        maxTread = Math.max(maxTread, neighbor.feet2());
                     }
                     if (touching != 1) cut = RoadCut.FLUSH;
-                    feet = touching == 0 ? r.feet2 : tread;
+                    feet = touching == 0 ? r.feet2 : (minTread + maxTread) / 2;
                     if (cut != RoadCut.FLUSH) feet += rules.style.curbRise2();
                     if (groundY < seaLevel) feet = Math.max(feet, (seaLevel + 1) * 2);
                 } else {

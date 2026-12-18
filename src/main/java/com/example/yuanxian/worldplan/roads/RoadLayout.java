@@ -19,13 +19,30 @@ import java.util.stream.IntStream;
 
 /** Immutable, chunk-owned road columns. The complete layout is saved with the generator. */
 public final class RoadLayout {
-    public static final int FORMAT=6;
+    public static final int FORMAT=7;
     // 四个方向各有未连接、平接、向上接三种状态，外加整列没有护栏。
     private static final int RAIL_STATES = 1 + 3 * 3 * 3 * 3;
+    private static final Codec<RoadJunctionPlanner.Terrace> TERRACE_CODEC=RecordCodecBuilder.create(i->i.group(
+        Codec.INT.fieldOf("min_x").forGetter(RoadJunctionPlanner.Terrace::minX),
+        Codec.INT.fieldOf("max_x").forGetter(RoadJunctionPlanner.Terrace::maxX),
+        Codec.INT.fieldOf("min_z").forGetter(RoadJunctionPlanner.Terrace::minZ),
+        Codec.INT.fieldOf("max_z").forGetter(RoadJunctionPlanner.Terrace::maxZ),
+        Codec.INT.fieldOf("corner_cut").forGetter(RoadJunctionPlanner.Terrace::cornerCut),
+        Codec.INT.fieldOf("feet2").forGetter(RoadJunctionPlanner.Terrace::feet2)
+    ).apply(i,RoadJunctionPlanner.Terrace::new));
+    private static final Codec<RoadJunctionPlanner.Connector> CONNECTOR_CODEC=RecordCodecBuilder.create(i->i.group(
+        Codec.INT.fieldOf("min_x").forGetter(RoadJunctionPlanner.Connector::minX),
+        Codec.INT.fieldOf("max_x").forGetter(RoadJunctionPlanner.Connector::maxX),
+        Codec.INT.fieldOf("min_z").forGetter(RoadJunctionPlanner.Connector::minZ),
+        Codec.INT.fieldOf("max_z").forGetter(RoadJunctionPlanner.Connector::maxZ),
+        Direction.CODEC.fieldOf("uphill").forGetter(RoadJunctionPlanner.Connector::uphill)
+    ).apply(i,RoadJunctionPlanner.Connector::new));
     private static final Codec<RoadJunctionPlanner.Hub> HUB_CODEC=RecordCodecBuilder.create(i->i.group(
         Codec.INT.fieldOf("x").forGetter(RoadJunctionPlanner.Hub::x),Codec.INT.fieldOf("z").forGetter(RoadJunctionPlanner.Hub::z),
         Codec.INT.fieldOf("feet2").forGetter(RoadJunctionPlanner.Hub::feet2),Codec.INT.fieldOf("radius").forGetter(RoadJunctionPlanner.Hub::radius),
-        Codec.INT.fieldOf("branches").forGetter(RoadJunctionPlanner.Hub::branches)
+        Codec.INT.fieldOf("branches").forGetter(RoadJunctionPlanner.Hub::branches),
+        TERRACE_CODEC.listOf().fieldOf("terraces").forGetter(RoadJunctionPlanner.Hub::terraces),
+        CONNECTOR_CODEC.listOf().fieldOf("connectors").forGetter(RoadJunctionPlanner.Hub::connectors)
     ).apply(i,RoadJunctionPlanner.Hub::new));
     public static final class Slice {
         public static final Codec<Slice> CODEC=RecordCodecBuilder.create(i->i.group(
@@ -109,7 +126,10 @@ public final class RoadLayout {
         var centers=new HashSet<Long>();for(var h:hubs)if(!centers.add(RoadPlan.Cell.key(h.x(),h.z()))||h.branches()<3||h.branches()>8||h.radius()<limits.junctions.minimumRadius()||h.radius()>limits.junctions.crossRadius())throw new IllegalArgumentException("道路枢纽记录不合法");
         this.worldHash=world;this.rulesHash=rules;this.slices=List.copyOf(by.values());this.routes=routes.stream().sorted(Comparator.comparing(Route::id)).toList();this.hubs=hubs.stream().sorted(Comparator.comparingInt(RoadJunctionPlanner.Hub::x).thenComparingInt(RoadJunctionPlanner.Hub::z)).toList();this.chunks=Long2ObjectMaps.unmodifiable(new Long2ObjectOpenHashMap<>(by));columns=total;
         this.foundingRoutes=foundingRoutes.stream().sorted(Comparator.comparing(Route::id)).toList();
-        for(var h:this.hubs)for(var c:RoadJunctionPlanner.pad(h,limits.junctions.cornerCut())){var actual=at(c.x(),c.z());if(actual==null||actual.band()>=2||actual.rail()!=-1||actual.cut()!=RoadCut.PLAIN||actual.stairFacing()!=null||actual.feet2()!=h.feet2())throw new IllegalArgumentException("道路缓存缺少完整平坦枢纽");}
+        for(var h:this.hubs){
+            for(var c:RoadJunctionPlanner.pad(h,limits.junctions.cornerCut())){var actual=at(c.x(),c.z());if(actual==null||actual.band()>=2||actual.rail()!=-1||actual.cut()!=RoadCut.PLAIN||actual.stairFacing()!=null||actual.feet2()!=c.feet2())throw new IllegalArgumentException("道路缓存缺少完整平坦枢纽");}
+            for(var conn:h.connectors())for(var p:conn.points()){var actual=at(p.x(),p.z());if(actual==null||actual.band()>=2||actual.rail()!=-1||actual.cut()!=RoadCut.PLAIN)throw new IllegalArgumentException("道路缓存缺少完整枢纽连接带");}
+        }
         this.foundingChunks = indexFoundingChunks();
         hash=digest();
     }
@@ -237,7 +257,7 @@ public final class RoadLayout {
     }
     public boolean permits(WorldPlan world,RoadRules rules,RoadPlan.Cell cell){for(var route:routes)if(WorldRoadPlanner.columnAllowed(world,rules,route.from,route.to,cell.x(),cell.z()))return true;return false;}
     private String digest(){
-        try{var bytes=new ByteArrayOutputStream();var out=new DataOutputStream(bytes);out.writeInt(FORMAT);out.writeUTF(worldHash);out.writeUTF(rulesHash);out.writeInt(slices.size());for(var s:slices){out.writeLong(s.key);out.writeInt(s.codes.length);for(int c:s.codes)out.writeInt(c);}writeRoutes(out,routes);writeRoutes(out,foundingRoutes);out.writeInt(hubs.size());for(var h:hubs){out.writeInt(h.x());out.writeInt(h.z());out.writeInt(h.feet2());out.writeInt(h.radius());out.writeInt(h.branches());}out.flush();return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()));}
+        try{var bytes=new ByteArrayOutputStream();var out=new DataOutputStream(bytes);out.writeInt(FORMAT);out.writeUTF(worldHash);out.writeUTF(rulesHash);out.writeInt(slices.size());for(var s:slices){out.writeLong(s.key);out.writeInt(s.codes.length);for(int c:s.codes)out.writeInt(c);}writeRoutes(out,routes);writeRoutes(out,foundingRoutes);out.writeInt(hubs.size());for(var h:hubs){out.writeInt(h.x());out.writeInt(h.z());out.writeInt(h.feet2());out.writeInt(h.radius());out.writeInt(h.branches());out.writeInt(h.terraces().size());for(var t:h.terraces()){out.writeInt(t.minX());out.writeInt(t.maxX());out.writeInt(t.minZ());out.writeInt(t.maxZ());out.writeInt(t.cornerCut());out.writeInt(t.feet2());}out.writeInt(h.connectors().size());for(var conn:h.connectors()){out.writeInt(conn.minX());out.writeInt(conn.maxX());out.writeInt(conn.minZ());out.writeInt(conn.maxZ());out.writeInt(conn.uphill().get2DDataValue());}}out.flush();return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()));}
         catch(IOException|NoSuchAlgorithmException e){throw new IllegalStateException(e);}
     }
     private static void writeRoutes(DataOutputStream out,List<Route> routes)throws IOException{

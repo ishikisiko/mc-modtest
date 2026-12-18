@@ -60,6 +60,26 @@ public final class RoadGeometry {
         List<Cell> anchors=new ArrayList<>(joins);
         if(joins.isEmpty())for(var cap:List.of(Map.entry(line.getFirst(),startFeet2),Map.entry(line.getLast(),endFeet2)))for(int dx=-radius;dx<=radius;dx++)anchors.add(new Cell(cap.getKey().x()+dx,cap.getKey().z(),cap.getValue(),false));
         var feasible=RoadNetworkGeometry.fit(List.copyOf(cells.values()),List.of(),anchors,height,maxEarthwork);
+        var lockedAnchors = new HashSet<Long>();
+        var anchorMap = new HashMap<Long, Cell>();
+        for (var anchor : anchors) {
+            lockedAnchors.add(anchor.key());
+            anchorMap.put(anchor.key(), anchor);
+        }
+        var bounds = new HashMap<Long, int[]>(feasible.size());
+        for (var c : feasible) {
+            int ground = height.applyAsInt(c.x(), c.z()) * 2;
+            int low = ground - maxEarthwork * 2, high = ground + maxEarthwork * 2;
+            for (int[] off : offsets) {
+                var a = anchorMap.get(Cell.key(c.x() + off[0], c.z() + off[1]));
+                if (a != null) {
+                    low = Math.max(low, a.feet2() - 1);
+                    high = Math.min(high, a.feet2() + 1);
+                }
+            }
+            bounds.put(c.key(), new int[]{low, high});
+        }
+        feasible = RoadTerracedHub.smoothIsolatedExtrema(feasible, lockedAnchors, bounds);
         cells.clear();for(var c:feasible)cells.put(c.key(),c);
         // The complete two end caps must match the gate exit, including overlap pixels.
         if(joins.isEmpty())for(var cap:List.of(Map.entry(line.getFirst(),startFeet2),Map.entry(line.getLast(),endFeet2)))

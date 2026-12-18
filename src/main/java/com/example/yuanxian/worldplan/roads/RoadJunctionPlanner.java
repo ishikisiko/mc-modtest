@@ -1,19 +1,128 @@
 package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.WorldPlan;
+import net.minecraft.core.Direction;
 import java.util.*;
 import java.util.function.ToIntBiFunction;
 import static com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
 import static com.example.yuanxian.worldplan.roads.RoadAStar.Point;
 
-/** 新路网先统一枢纽，再拟合外围坡道；已有通行面与城门始终锁高。 */
+/** 新路网先统一枢纽（平地单级削角平场，坡地可拓展多级错台广场），再拟合外围坡道；已有通行面与城门始终锁高。 */
 public final class RoadJunctionPlanner {
-    public record Hub(int x,int z,int feet2,int radius,int branches) {}
-    public record Result(List<RoadPlan> routes,List<Hub> hubs) {
-        public Result {routes=List.copyOf(routes);hubs=hubs.stream().sorted(Comparator.comparingInt(Hub::x).thenComparingInt(Hub::z)).toList();}
+    /** 单级平坦台地：矩形边界 + 四角统一削角 + 平台标高。 */
+    public record Terrace(int minX, int maxX, int minZ, int maxZ, int cornerCut, int feet2) {
+        public Terrace {
+            if (minX > maxX || minZ > maxZ || cornerCut < 0)
+                throw new IllegalArgumentException("枢纽台地尺寸不合法");
+        }
+        public boolean contains(int x, int z) {
+            return x >= minX && x <= maxX && z >= minZ && z <= maxZ
+                    && Math.min(x - minX, maxX - x) + Math.min(z - minZ, maxZ - z) >= cornerCut;
+        }
+        public List<Cell> cells() {
+            var result = new ArrayList<Cell>();
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    if (contains(x, z)) result.add(new Cell(x, z, feet2, false));
+                }
+            }
+            return List.copyOf(result);
+        }
+        public Terrace withFeet2(int nextFeet2) {
+            return nextFeet2 == feet2 ? this : new Terrace(minX, maxX, minZ, maxZ, cornerCut, nextFeet2);
+        }
+    }
+
+    /** 相邻两级台地之间的垂直连接带；每排横断面锁为同一标高，偶数高差时交由楼梯规划器转为整排青石楼梯。 */
+    public record Connector(int minX, int maxX, int minZ, int maxZ, Direction uphill) {
+        public Connector {
+            if (minX > maxX || minZ > maxZ || uphill == null || !uphill.getAxis().isHorizontal())
+                throw new IllegalArgumentException("枢纽错台连接带不合法");
+        }
+        public int steps() {
+            return uphill.getAxis() == Direction.Axis.X ? maxX - minX + 1 : maxZ - minZ + 1;
+        }
+        public int span() {
+            return uphill.getAxis() == Direction.Axis.X ? maxZ - minZ + 1 : maxX - minX + 1;
+        }
+        /** 第 stepIndex 排（0 靠近低台，steps()-1 靠近高台）的所有格。 */
+        public List<Point> row(int stepIndex) {
+            var out = new ArrayList<Point>(span());
+            if (uphill.getAxis() == Direction.Axis.X) {
+                int x = uphill == Direction.EAST ? minX + stepIndex : maxX - stepIndex;
+                for (int z = minZ; z <= maxZ; z++) out.add(new Point(x, z));
+            } else {
+                int z = uphill == Direction.SOUTH ? minZ + stepIndex : maxZ - stepIndex;
+                for (int x = minX; x <= maxX; x++) out.add(new Point(x, z));
+            }
+            return List.copyOf(out);
+        }
+        public List<Point> points() {
+            var out = new ArrayList<Point>(steps() * span());
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) out.add(new Point(x, z));
+            }
+            return List.copyOf(out);
+        }
+    }
+
+    public record Hub(int x, int z, int feet2, int radius, int branches,
+                      List<Terrace> terraces, List<Connector> connectors) {
+        public Hub(int x, int z, int feet2, int radius, int branches) {
+            this(x, z, feet2, radius, branches,
+                    List.of(new Terrace(x - radius, x + radius, z - radius, z + radius, 2, feet2)),
+                    List.of());
+        }
+        public Hub {
+            terraces = List.copyOf(terraces);
+            connectors = List.copyOf(connectors);
+            if (terraces.isEmpty()) throw new IllegalArgumentException("道路枢纽缺少台地定义");
+        }
+        public static Hub single(int x, int z, int feet2, int radius, int branches, int cornerCut) {
+            return new Hub(x, z, feet2, radius, branches,
+                    List.of(new Terrace(x - radius, x + radius, z - radius, z + radius, cornerCut, feet2)),
+                    List.of());
+        }
+        public boolean terraced() { return terraces.size() > 1; }
+        public List<Cell> pad() {
+            var out = new ArrayList<Cell>();
+            for (var t : terraces) out.addAll(t.cells());
+            return List.copyOf(out);
+        }
+        public int minX() {
+            int v = Integer.MAX_VALUE;
+            for (var t : terraces) v = Math.min(v, t.minX());
+            for (var c : connectors) v = Math.min(v, c.minX());
+            return v;
+        }
+        public int maxX() {
+            int v = Integer.MIN_VALUE;
+            for (var t : terraces) v = Math.max(v, t.maxX());
+            for (var c : connectors) v = Math.max(v, c.maxX());
+            return v;
+        }
+        public int minZ() {
+            int v = Integer.MAX_VALUE;
+            for (var t : terraces) v = Math.min(v, t.minZ());
+            for (var c : connectors) v = Math.min(v, c.minZ());
+            return v;
+        }
+        public int maxZ() {
+            int v = Integer.MIN_VALUE;
+            for (var t : terraces) v = Math.max(v, t.maxZ());
+            for (var c : connectors) v = Math.max(v, c.maxZ());
+            return v;
+        }
+    }
+
+    public record Result(List<RoadPlan> routes, List<Hub> hubs) {
+        public Result {
+            routes = List.copyOf(routes);
+            hubs = hubs.stream().sorted(Comparator.comparingInt(Hub::x).thenComparingInt(Hub::z)).toList();
+        }
     }
     private record Seed(int x, int z, int branches, int width, int joiningRoute) {}
-    private record Diagonal(int slope,int width) {}
+    private record Diagonal(int slope, int width) {}
 
     private static final class Vertex {
         final Set<Long> neighbors = new HashSet<>();
@@ -26,7 +135,8 @@ public final class RoadJunctionPlanner {
             if (neighbors.add(neighbor) && neighbors.size() >= 3) joiningRoute = route;
         }
     }
-    @FunctionalInterface interface Permission {boolean permits(RoadPlan route,int x,int z);}
+    @FunctionalInterface interface Permission { boolean permits(RoadPlan route, int x, int z); }
+
     /** 保留纯数据输入，调用方可以将失败路网写为可重放诊断，不必重跑整段寻路。 */
     public static final class Failure extends IllegalStateException {
         private final List<RoadPlan> routes;
@@ -37,23 +147,23 @@ public final class RoadJunctionPlanner {
             this.routes = List.copyOf(routes);
             this.joiningRoute = joiningRoute;
         }
-        public List<RoadPlan> routes(){return routes;}
+        public List<RoadPlan> routes() { return routes; }
         int joiningRoute() { return joiningRoute; }
     }
     private RoadJunctionPlanner() {}
 
-    public static Result prepare(WorldPlan world,RoadRules rules,List<RoadPlan> routes,List<Cell> previous) {
-        return prepare(routes,previous,rules,(x,z)->Math.max(world.rules().seaLevel+1,world.surfaceY(x,z)),permission(world,rules));
+    public static Result prepare(WorldPlan world, RoadRules rules, List<RoadPlan> routes, List<Cell> previous) {
+        return prepare(routes, previous, rules, (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z)), permission(world, rules));
     }
-    static Permission permission(WorldPlan world,RoadRules rules) {
-        return (route,x,z)->WorldRoadPlanner.avoids(route.obstacles(),rules.obstacleMargin,x,z)
-            &&WorldRoadPlanner.columnAllowed(world,rules,route.from(),route.to(),x,z)
-            &&Math.max(0,world.rules().seaLevel-world.surfaceY(x,z))<=rules.bridgeMaxDepth;
+    static Permission permission(WorldPlan world, RoadRules rules) {
+        return (route, x, z) -> WorldRoadPlanner.avoids(route.obstacles(), rules.obstacleMargin, x, z)
+                && WorldRoadPlanner.columnAllowed(world, rules, route.from(), route.to(), x, z)
+                && Math.max(0, world.rules().seaLevel - world.surfaceY(x, z)) <= rules.bridgeMaxDepth;
     }
-    public static Result prepare(List<RoadPlan> routes,List<Cell> previous,RoadRules rules,ToIntBiFunction<Integer,Integer> height) {
-        return prepare(routes,previous,rules,height,null);
+    public static Result prepare(List<RoadPlan> routes, List<Cell> previous, RoadRules rules, ToIntBiFunction<Integer, Integer> height) {
+        return prepare(routes, previous, rules, height, null);
     }
-    static Result prepare(List<RoadPlan> routes,List<Cell> previous,RoadRules rules,ToIntBiFunction<Integer,Integer> height,Permission permission) {
+    static Result prepare(List<RoadPlan> routes, List<Cell> previous, RoadRules rules, ToIntBiFunction<Integer, Integer> height, Permission permission) {
         var seeds = seeds(routes, rules.junctions.mergeDistance());
         try {
             return prepareChecked(routes, previous, rules, height, permission, seeds);
@@ -68,115 +178,174 @@ public final class RoadJunctionPlanner {
             throw new Failure(routes, error.getMessage(), error, -1);
         }
     }
+
     private static Result prepareChecked(List<RoadPlan> routes, List<Cell> previous, RoadRules rules,
-            ToIntBiFunction<Integer,Integer> height, Permission permission, List<Seed> seeds) {
-        Map<Long,Cell> original=new LinkedHashMap<>(),gates=new LinkedHashMap<>();
-        Map<Long,Integer> owners=new HashMap<>();
-        for(int i=0;i<routes.size();i++)for(var c:routes.get(i).cells()) {
-            owners.putIfAbsent(c.key(),i);
-            if(c.existing())gates.putIfAbsent(c.key(),c);
-            else if(c.band()<2)original.putIfAbsent(c.key(),new Cell(c.x(),c.z(),c.feet2(),false));
+            ToIntBiFunction<Integer, Integer> height, Permission permission, List<Seed> seeds) {
+        Map<Long, Cell> original = new LinkedHashMap<>(), gates = new LinkedHashMap<>();
+        Map<Long, Integer> owners = new HashMap<>();
+        for (int i = 0; i < routes.size(); i++) {
+            for (var c : routes.get(i).cells()) {
+                owners.putIfAbsent(c.key(), i);
+                if (c.existing()) gates.putIfAbsent(c.key(), c);
+                else if (c.band() < 2) original.putIfAbsent(c.key(), new Cell(c.x(), c.z(), c.feet2(), false));
+            }
         }
-        var settings=rules.junctions;
-        if(seeds.size()>settings.maxNodes())throw new IllegalStateException("道路枢纽超过声明预算");
-        if(seeds.isEmpty())return new Result(routes,List.of());
-        Map<Long,Cell> fixed=RoadNetworkGeometry.index(previous.stream().filter(c->c.existing()||c.band()<2).toList());
+        var settings = rules.junctions;
+        if (seeds.size() > settings.maxNodes()) throw new IllegalStateException("道路枢纽超过声明预算");
+        if (seeds.isEmpty()) return new Result(routes, List.of());
+        Map<Long, Cell> fixed = RoadNetworkGeometry.index(previous.stream().filter(c -> c.existing() || c.band() < 2).toList());
         gates.forEach(fixed::putIfAbsent);
-        // 已铺路幅只记录实际方块。平台及外缘另向参与交汇的路线申请有限公共用地，沿用原权限规则。
-        var reservations=new HashSet<Long>();
-        if(permission!=null)for(var seed:seeds) {
-            var participants=new ArrayList<Integer>();for(int i=0;i<routes.size();i++)if(routes.get(i).centerline().stream().anyMatch(p->Math.max(Math.abs(p.x()-seed.x),Math.abs(p.z()-seed.z))<=1))participants.add(i);
-            int reach=settings.crossRadius()+settings.centerSearchRadius()+rules.style.curbWidth()+rules.style.gradeWidth();
-            for(int dx=-reach;dx<=reach;dx++)for(int dz=-reach;dz<=reach;dz++) {
-                int x=seed.x+dx,z=seed.z+dz;long key=Cell.key(x,z);if(owners.containsKey(key))continue;
-                for(int owner:participants)if(permission.permits(routes.get(owner),x,z)){owners.put(key,owner);reservations.add(key);break;}
-            }
-        }
-        var hubs=new ArrayList<Hub>();
-        for(var seed:seeds) {
-            int radius=seed.branches>=4?settings.crossRadius():settings.teeRadius();
-            hubs.add(select(seed,radius,original,owners,fixed,height,rules,hubs));
-        }
-        List<Cell> fitted=null;Map<Long,Cell> body=null;
-        // 每次失败只收小发生约束冲突的枢纽，所有尝试都有固定上限。
-        for(int attempt=0;attempt<=seeds.size()*(Math.max(settings.crossRadius(),settings.teeRadius())-settings.minimumRadius());attempt++) {
-            body=new LinkedHashMap<>(original);
-            for(var hub:hubs)for(var c:pad(hub,settings.cornerCut()))body.put(c.key(),c);
-            if(body.size()>rules.maxNetworkColumns)throw new IllegalStateException("道路枢纽超过全网通行面预算");
-            try {
-                var grade=RoadJunctionGrades.fit(List.copyOf(body.values()),previous,gates.values(),hubs,rules,height);
-                fitted=grade.cells();hubs=new ArrayList<>(grade.hubs());break;
-            }
-            catch(RoadJunctionGrades.Conflict conflict) {
-                int target=-1;
-                for(int i=0;i<hubs.size();i++) {
-                    var h=hubs.get(i);
-                    if(h.radius()>settings.minimumRadius()&&conflict.platforms.get(i)) {target=i;break;}
+
+        // 已铺路幅只记录实际方块。平台及可拓展错台另向参与交汇的路线申请有限公共用地，沿用原权限规则。
+        var reservations = new HashSet<Long>();
+        if (permission != null) {
+            int reach = RoadTerracedHub.maxReservationReach(rules);
+            for (var seed : seeds) {
+                var participants = new ArrayList<Integer>();
+                for (int i = 0; i < routes.size(); i++) {
+                    if (routes.get(i).centerline().stream().anyMatch(p -> Math.max(Math.abs(p.x() - seed.x), Math.abs(p.z() - seed.z)) <= 1)) {
+                        participants.add(i);
+                    }
                 }
-                if(target<0)throw conflict;
-                var old=hubs.get(target);
-                var occupied=new ArrayList<>(hubs);occupied.remove(target);
-                hubs.set(target,select(seeds.get(target),old.radius-1,original,owners,fixed,height,rules,occupied));
+                for (int dx = -reach; dx <= reach; dx++) {
+                    for (int dz = -reach; dz <= reach; dz++) {
+                        int x = seed.x + dx, z = seed.z + dz;
+                        long key = Cell.key(x, z);
+                        if (owners.containsKey(key)) continue;
+                        for (int owner : participants) {
+                            if (permission.permits(routes.get(owner), x, z)) {
+                                owners.put(key, owner);
+                                reservations.add(key);
+                                break;
+                            }
+                        }
+                    }
+                }
             }
         }
-        if(fitted==null)throw new IllegalStateException("道路枢纽已用尽有界标高求解次数");
-        var by=RoadNetworkGeometry.index(fitted);var updated=new ArrayList<RoadPlan>();
-        Map<Integer,List<Cell>> additions=new HashMap<>();
-        for(var c:fitted)if(!original.containsKey(c.key()))additions.computeIfAbsent(owners.get(c.key()),k->new ArrayList<>()).add(c);
+
+        var hubs = new ArrayList<Hub>();
+        var candidateLists = new ArrayList<List<Hub>>();
+        var cursor = new int[seeds.size()];
+        for (var seed : seeds) {
+            int initial = seed.branches >= 4 ? settings.crossRadius() : settings.teeRadius();
+            var list = RoadTerracedHub.candidates(seed.x, seed.z, seed.branches, seed.width, initial,
+                    routes, original, owners, fixed, height, rules, hubs);
+            if (list.isEmpty()) throw new IllegalStateException("路口预留范围不足以容纳合法枢纽：" + seed.x + "," + seed.z);
+            candidateLists.add(list);
+            hubs.add(list.getFirst());
+        }
+
+        List<Cell> fitted = null;
+        int maxAttempts = 1;
+        for (var list : candidateLists) maxAttempts += list.size();
+        // 每次冲突只降级发生约束冲突的枢纽（逐级收窄、压缩级数，最后退回最小单级平场），所有尝试均有固定上限。
+        for (int attempt = 0; attempt <= maxAttempts; attempt++) {
+            Map<Long, Cell> body = new LinkedHashMap<>(original);
+            for (var hub : hubs) {
+                for (var c : hub.pad()) body.put(c.key(), c);
+                for (var conn : hub.connectors()) {
+                    for (var p : conn.points()) {
+                        long key = Cell.key(p.x(), p.z());
+                        int base = original.containsKey(key) ? original.get(key).feet2() : hub.feet2();
+                        body.put(key, new Cell(p.x(), p.z(), base, false));
+                    }
+                }
+            }
+            RoadTerracedHub.closeNotches(body, hubs, owners, fixed, height, rules);
+            if (body.size() > rules.maxNetworkColumns) throw new IllegalStateException("道路枢纽超过全网通行面预算");
+            try {
+                var grade = RoadJunctionGrades.fit(List.copyOf(body.values()), previous, gates.values(), hubs, rules, height);
+                fitted = grade.cells();
+                hubs = new ArrayList<>(grade.hubs());
+                break;
+            } catch (RoadJunctionGrades.Conflict conflict) {
+                int target = -1;
+                for (int i = 0; i < hubs.size(); i++) {
+                    if (conflict.platforms.get(i) && cursor[i] + 1 < candidateLists.get(i).size()) {
+                        target = i;
+                        break;
+                    }
+                }
+                if (target < 0) throw conflict;
+                var occupied = new ArrayList<>(hubs);
+                occupied.remove(target);
+                Set<Long> used = new HashSet<>();
+                for (var h : occupied) {
+                    for (var c : h.pad()) used.add(c.key());
+                    for (var conn : h.connectors()) for (var p : conn.points()) used.add(Cell.key(p.x(), p.z()));
+                }
+                Hub nextHub = null;
+                var list = candidateLists.get(target);
+                while (cursor[target] + 1 < list.size()) {
+                    cursor[target]++;
+                    var candidate = list.get(cursor[target]);
+                    if (!overlaps(candidate, used)) {
+                        nextHub = candidate;
+                        break;
+                    }
+                }
+                if (nextHub == null) throw conflict;
+                hubs.set(target, nextHub);
+            }
+        }
+        if (fitted == null) throw new IllegalStateException("道路枢纽已用尽有界标高求解次数");
+
+        var by = RoadNetworkGeometry.index(fitted);
+        var updated = new ArrayList<RoadPlan>();
+        Map<Integer, List<Cell>> additions = new HashMap<>();
+        for (var c : fitted) {
+            if (!original.containsKey(c.key())) {
+                additions.computeIfAbsent(owners.get(c.key()), k -> new ArrayList<>()).add(c);
+            }
+        }
         // 外缘仅预留权限；最终合并仍由统一铺装器决定哪些石缘和坡脚需要实际落地。
-        for(var hub:hubs){int reach=hub.radius()+rules.style.curbWidth()+rules.style.gradeWidth();
-            for(int dx=-reach;dx<=reach;dx++)for(int dz=-reach;dz<=reach;dz++){
-                int x=hub.x()+dx,z=hub.z()+dz;long key=Cell.key(x,z);
-                if(reservations.remove(key)&&!by.containsKey(key))additions.computeIfAbsent(owners.get(key),k->new ArrayList<>()).add(new Cell(x,z,height.applyAsInt(x,z)*2,false,3));
+        int collar = rules.style.curbWidth() + rules.style.gradeWidth() + 3;
+        for (var hub : hubs) {
+            int minX = hub.minX() - collar, maxX = hub.maxX() + collar;
+            int minZ = hub.minZ() - collar, maxZ = hub.maxZ() + collar;
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    long key = Cell.key(x, z);
+                    if (reservations.remove(key) && !by.containsKey(key)) {
+                        additions.computeIfAbsent(owners.get(key), k -> new ArrayList<>())
+                                .add(new Cell(x, z, height.applyAsInt(x, z) * 2, false, 3));
+                    }
+                }
             }
         }
-        for(int i=0;i<routes.size();i++) {
-            var route=routes.get(i);var cells=new LinkedHashMap<Long,Cell>();
-            for(var c:route.cells()) {
-                var replacement=by.get(c.key());
-                cells.put(c.key(),!c.existing()&&replacement!=null?new Cell(c.x(),c.z(),replacement.feet2(),false):c);
+        for (int i = 0; i < routes.size(); i++) {
+            var route = routes.get(i);
+            var cells = new LinkedHashMap<Long, Cell>();
+            for (var c : route.cells()) {
+                var replacement = by.get(c.key());
+                cells.put(c.key(), !c.existing() && replacement != null ? new Cell(c.x(), c.z(), replacement.feet2(), false) : c);
             }
-            for(var c:additions.getOrDefault(i,List.of()))cells.put(c.key(),c);
-            if(cells.size()>rules.maxColumns)throw new IllegalStateException("道路枢纽超过单路列预算");
-            updated.add(new RoadPlan(route.from(),route.to(),route.worldHash(),route.rulesHash(),route.width(),route.gateWidths(),route.obstacles(),route.centerline(),List.copyOf(cells.values())));
+            for (var c : additions.getOrDefault(i, List.of())) cells.put(c.key(), c);
+            if (cells.size() > rules.maxColumns) throw new IllegalStateException("道路枢纽超过单路列预算");
+            updated.add(new RoadPlan(route.from(), route.to(), route.worldHash(), route.rulesHash(), route.width(),
+                    route.gateWidths(), route.obstacles(), route.centerline(), List.copyOf(cells.values())));
         }
-        return new Result(updated,hubs);
+        return new Result(updated, hubs);
     }
 
-    private static Hub select(Seed seed,int initial,Map<Long,Cell> original,Map<Long,Integer> owners,Map<Long,Cell> fixed,ToIntBiFunction<Integer,Integer> height,RoadRules rules,List<Hub> occupied) {
-        Set<Long> used=new HashSet<>();for(var h:occupied)for(var c:pad(h,rules.junctions.cornerCut()))used.add(c.key());
-        var offsets=new ArrayList<Point>();int search=rules.junctions.centerSearchRadius();
-        for(int dx=-search;dx<=search;dx++)for(int dz=-search;dz<=search;dz++)offsets.add(new Point(dx,dz));
-        offsets.sort(Comparator.comparingInt((Point p)->Math.abs(p.x())+Math.abs(p.z())).thenComparingInt(Point::x).thenComparingInt(Point::z));
-        var core=new ArrayList<Cell>();for(int dx=-seed.width/2;dx<=seed.width/2;dx++)for(int dz=-seed.width/2;dz<=seed.width/2;dz++){var c=original.get(Cell.key(seed.x+dx,seed.z+dz));if(c!=null)core.add(c);}
-        for(int radius=initial;radius>=rules.junctions.minimumRadius();radius--)for(var offset:offsets) {
-            int cx=seed.x+offset.x(),cz=seed.z+offset.z();
-            boolean covers=true;for(var c:core)if(Math.max(Math.abs(c.x()-cx),Math.abs(c.z()-cz))>radius||Math.abs(c.x()-cx)+Math.abs(c.z()-cz)>radius*2-rules.junctions.cornerCut()){covers=false;break;}
-            if(!covers)continue;
-            var shape=pad(new Hub(cx,cz,0,radius,seed.branches),rules.junctions.cornerCut());
-            int low=Integer.MIN_VALUE,high=Integer.MAX_VALUE;var levels=new ArrayList<Integer>();boolean allowed=true;
-            for(var c:shape) {
-                if(!owners.containsKey(c.key())||used.contains(c.key())||gatesOrPermissionConflict(c,fixed)){allowed=false;break;}
-                int ground=height.applyAsInt(c.x(),c.z())*2;
-                low=Math.max(low,ground-rules.maxEarthwork*2);high=Math.min(high,ground+rules.maxEarthwork*2);
-                var lock=fixed.get(c.key());if(lock!=null){low=Math.max(low,lock.feet2());high=Math.min(high,lock.feet2());}
-                var existing=original.get(c.key());if(existing!=null)levels.add(existing.feet2());
+    private static boolean overlaps(Hub hub, Set<Long> used) {
+        for (var c : hub.pad()) if (used.contains(c.key())) return true;
+        for (var conn : hub.connectors()) for (var p : conn.points()) if (used.contains(Cell.key(p.x(), p.z()))) return true;
+        return false;
+    }
+
+    static List<Cell> pad(Hub hub, int cornerCut) {
+        if (!hub.terraced() && hub.terraces().size() == 1) {
+            var t = hub.terraces().getFirst();
+            if (t.cornerCut() != cornerCut && t.minX() == hub.x() - hub.radius() && t.maxX() == hub.x() + hub.radius()
+                    && t.minZ() == hub.z() - hub.radius() && t.maxZ() == hub.z() + hub.radius()) {
+                return new Terrace(t.minX(), t.maxX(), t.minZ(), t.maxZ(), cornerCut, t.feet2()).cells();
             }
-            if(!allowed||low>high||levels.isEmpty())continue;
-            levels.sort(Integer::compareTo);
-            return new Hub(cx,cz,Math.clamp(levels.get(levels.size()/2),low,high),radius,seed.branches);
         }
-        throw new IllegalStateException("路口预留范围不足以容纳合法枢纽："+seed.x+","+seed.z);
+        return hub.pad();
     }
-    private static boolean gatesOrPermissionConflict(Cell cell,Map<Long,Cell> fixed) {
-        var old=fixed.get(cell.key());return old!=null&&old.existing();
-    }
-    static List<Cell> pad(Hub hub,int cornerCut) {
-        var result=new ArrayList<Cell>();
-        for(int dx=-hub.radius;dx<=hub.radius;dx++)for(int dz=-hub.radius;dz<=hub.radius;dz++)
-            if(Math.abs(dx)+Math.abs(dz)<=hub.radius*2-cornerCut)result.add(new Cell(hub.x+dx,hub.z+dz,hub.feet2,false));
-        return List.copyOf(result);
-    }
+
     private static List<Seed> seeds(List<RoadPlan> routes, int mergeDistance) {
         Map<Long, Vertex> vertices = new HashMap<>();
         Map<Long, Seed> raw = new HashMap<>();
@@ -202,12 +371,18 @@ public final class RoadJunctionPlanner {
             }
         }
         vertices.forEach((key, vertex) -> {
-            if (vertex.joiningRoute >= 0) raw.put(key, new Seed((int)(key >> 32), key.intValue(),
+            if (vertex.joiningRoute >= 0) raw.put(key, new Seed((int) (key >> 32), key.intValue(),
                     vertex.neighbors.size(), vertex.width, vertex.joiningRoute));
         });
-        var sorted=raw.values().stream().sorted(Comparator.comparingInt(Seed::branches).reversed().thenComparingInt(Seed::x).thenComparingInt(Seed::z)).toList();
-        var selected=new ArrayList<Seed>();
-        for(var seed:sorted)if(selected.stream().noneMatch(s->Math.max(Math.abs(s.x-seed.x),Math.abs(s.z-seed.z))<=mergeDistance))selected.add(seed);
+        var sorted = raw.values().stream()
+                .sorted(Comparator.comparingInt(Seed::branches).reversed().thenComparingInt(Seed::x).thenComparingInt(Seed::z))
+                .toList();
+        var selected = new ArrayList<Seed>();
+        for (var seed : sorted) {
+            if (selected.stream().noneMatch(s -> Math.max(Math.abs(s.x - seed.x), Math.abs(s.z - seed.z)) <= mergeDistance)) {
+                selected.add(seed);
+            }
+        }
         return selected.stream().sorted(Comparator.comparingInt(Seed::x).thenComparingInt(Seed::z)).toList();
     }
 }

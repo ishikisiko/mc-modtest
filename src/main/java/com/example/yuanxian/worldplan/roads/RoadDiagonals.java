@@ -14,7 +14,7 @@ final class RoadDiagonals {
     private RoadDiagonals() {}
 
     // 统一从西朝东量，反向规划同一条路时半格踏步也落在同一条对角线上。
-    private record Run(Point start, int dz, int length, int first, int step) {
+    private record Run(Point start, int dz, int length, int first, int step, boolean sharpLow, boolean sharpHigh) {
         long key(int s, int u) {
             return Cell.key(start.x() + (s + u) / 2, start.z() + dz * ((s - u) / 2));
         }
@@ -46,9 +46,18 @@ final class RoadDiagonals {
                 if (next.x() != line.get(end).x() + dx || next.z() != line.get(end).z() + dz) break;
                 end++;
             }
-            if (end - i > width) {
+            boolean sharpAtI = i > 0
+                    && Math.abs(line.get(i).x() - line.get(i - 1).x()) == 1
+                    && Math.abs(line.get(i).z() - line.get(i - 1).z()) == 1;
+            boolean sharpAtEnd = end + 1 < line.size()
+                    && Math.abs(line.get(end + 1).x() - line.get(end).x()) == 1
+                    && Math.abs(line.get(end + 1).z() - line.get(end).z()) == 1;
+            int minLength = (sharpAtI || sharpAtEnd) ? width + 1 : Math.max(3, width - 1);
+            if (end - i >= minLength) {
                 int first = dx > 0 ? i : end;
-                runs.add(new Run(line.get(first), dx * dz, end - i, first, dx));
+                boolean sharpLow = dx > 0 ? sharpAtI : sharpAtEnd;
+                boolean sharpHigh = dx > 0 ? sharpAtEnd : sharpAtI;
+                runs.add(new Run(line.get(first), dx * dz, end - i, first, dx, sharpLow, sharpHigh));
             }
             i = end;
         }
@@ -58,7 +67,9 @@ final class RoadDiagonals {
     /** 方形印章只决定路权。按投影重取路面高度，再交由全路幅拟合检查土方和衔接。 */
     static void project(Map<Long, Cell> body, List<Point> line, int width, int[] profile) {
         for (var run : runs(line, width)) {
-            for (int s = width; s <= run.length * 2 - width; s++) {
+            int lowS = run.sharpLow ? width : Math.max(2, width - 2);
+            int highS = run.length * 2 - (run.sharpHigh ? width : Math.max(2, width - 2));
+            for (int s = lowS; s <= highS; s++) {
                 // 格心恰在换阶线上时，只记两个三角的上沿。全路幅拟合后再还原相邻行的共边高度。
                 int top = Math.max(profile[run.station(s)], profile[run.station(s + 1)]);
                 int reach = width - 1 - (s & 1);
@@ -86,6 +97,7 @@ final class RoadDiagonals {
         int limit = 2 * rules.maxEarthwork;
         for (var run : runs(line, rules.width)) {
             int end = 2 * run.length - curb;
+            if (end < curb + 2) continue;
             int[] low = new int[end + 1], high = new int[end + 1];
             int first = curb;
             for (int s = curb; s <= end; s++) {
@@ -173,14 +185,19 @@ final class RoadDiagonals {
         int edge = edgeU(width);
         int stone = edge - rules.diagonal.edgeWidthU();
         int curb = edge + 2 * rules.style.curbWidth();
-        // 急转弯的两道外缘相交于 s=curb。交点归整块弯道，不能交给后一段再切一次。
-        int margin = Math.max(width, curb);
+        // 90° 急转弯的两道外缘相交于 s=curb，需保留交点归整块弯道；
+        // 135° 缓弯和枢纽端头则可贴近过渡，避免短斜坡整段退化成粗锯齿。
+        int sharpMargin = Math.max(width, curb);
+        int gentleMargin = Math.max(2, width - 2);
         var row = new ArrayList<Cell>(curb + 1);
         for (var run : runs(line, width)) {
+            int lowMargin = run.sharpLow ? sharpMargin : gentleMargin;
+            int highMargin = run.sharpHigh ? sharpMargin : gentleMargin;
+            if (lowMargin + highMargin + 2 > run.length * 2) continue;
             boolean[] clear = new boolean[run.length * 2 + 1];
-            for (int s = margin; s <= run.length * 2 - margin; s++)
+            for (int s = lowMargin; s <= run.length * 2 - highMargin; s++)
                 clear[s] = open(road, run, s, stamp, edge, curb, fixed);
-            rows: for (int s = margin + 1; s < run.length * 2 - margin; s++) {
+            rows: for (int s = lowMargin + 1; s < run.length * 2 - highMargin; s++) {
                 if (!clear[s - 1] || !clear[s] || !clear[s + 1]) continue;
                 // 相邻行都记上沿，所以共边取两者较低的一边。陡坡可能每行都换阶，包括奇数行。
                 int top = run.centerHeight(road, s);
