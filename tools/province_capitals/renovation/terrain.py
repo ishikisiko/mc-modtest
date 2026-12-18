@@ -98,7 +98,7 @@ def base(world,cfg,data,region):
     scale,lift=cfg['scale'],cfg['lift'];zz,xx=np.indices((world.d,world.w))
     world.trees=[]
     if region=='donghuang':
-        from .region_rules.donghuang import valley_waterline
+        from .region_rules.donghuang import gravel_bank, riverside_scenery, valley_waterline
         f=data['field'];h=np.rint(f['h']).astype('i2')+lift;wet=f['water']
         river = cfg['river']
         level = np.floor(f['bed']).astype('i2') + lift
@@ -108,18 +108,18 @@ def base(world,cfg,data,region):
         world.ground=h
         world.cliff = mountain_slopes(f, cfg['rock_relief'])
         place_cliff(world, world.cliff)
-        bank=(f['waterdist']<10) if 'waterdist' in f else wet
+        bank = gravel_bank(f, river)
         axis,start,end,stair_width=scene_flight(data['plan'],cfg['manor_frontage']['road'])
         # 样稿还带有旧路的平面涂色。只让正式路网铺路，避免新阶下和改线处残留第二条路。
         z,x=np.where(bank&~wet&~world.cliff)
         world.blocks[h[z,x],z,x]=world.code('minecraft:gravel')
         for layer in range(river['depth']):
             world.blocks[surface[wz]-layer,wz,wx] = world.code(WATER)
-        # 商院由正式模板提供。景观只导入城内树，溪桥和护栏按原稿施工。
+        # 西岸木桥与街巷共用施工标高，不再叠放样稿里的斜桥及其栏杆。
         mat={v:k for k,v in data['scene']['materials'].items()}
         inside=enclosed_columns(world.w,world.d,wall_points(cfg,data,region))
         trees=[]
-        boxes=scenery_boxes(data['scene']['extra'],inside,
+        boxes=scenery_boxes(riverside_scenery(data['scene'], wet, river['west_bank']),inside,
                             lambda b: mat.get(b[6])=='beam' and b[3]==b[5]==1 and b[4]>=3,
                             lambda b: mat.get(b[6]) in ('leaf','leaf2'),trees=trees)
         for x,y,z,w,hh,d,m,t in boxes:

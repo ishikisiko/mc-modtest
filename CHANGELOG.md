@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.206.0-fix1
+
+- 重做东荒西岸工坊道和西坡坊巷的两座木桥。三格宽的平桥直通两岸，桥头留出平整路口，石阶移到接坡处。收窄沿岸砾滩，桥灯随栏柱安放。新建修仙世界后可见。
+
 ## 0.206.0
 
 - 修复街市墙柱、窗框和压条交叠处的闪纹。重做行人、摊主、厨子、铁匠、坐客、舟子、脚夫和守卫的外观与姿态。

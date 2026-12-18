@@ -1,10 +1,11 @@
 """街坊外表面、地形和入户路的局部回归。整城另由建设末尾的步行检查覆盖。"""
+import json
 from types import SimpleNamespace
 import unittest
 
 import numpy as np
 
-from province_capitals.renovation import access, lingyue_market, streetscape, terrain
+from province_capitals.renovation import access, lingyue_market, streets, streetscape, terrain
 from province_capitals.renovation.region_rules.donghuang import valley_waterline
 from province_capitals.renovation.street_details import visible_boxes
 from province_capitals.renovation.volume import Volume
@@ -81,6 +82,39 @@ class CapitalStreetsTest(unittest.TestCase):
         grade[1:] = 14
         surface = valley_waterline(ground,wet,grade,runout=2)
         self.assertEqual([15,14,14,12,12,12,11,11,11,11],surface.tolist())
+
+    def test_workshop_bridge_and_bank_share_a_flat_three_wide_junction(self):
+        cfg = json.loads(terrain.SOURCE.read_text())['donghuang']
+        bank = cfg['river']['west_bank']
+        w = Volume.__new__(Volume)
+        w.w,w.h,w.d = cfg['size']
+        w.ids,w.states = {'minecraft:air':0}, ['minecraft:air']
+        w.blocks = np.zeros((w.h,w.d,w.w), np.uint16)
+        terrain.base(w, cfg, terrain.load_inputs('donghuang'), 'donghuang')
+        # 旧斜桥的栏杆在路幅之外也有残片，普通铺路流程清不掉。
+        for x,z,X,Z in ((51,349,66,358), (58,387,73,400)):
+            high = np.arange(w.h)[:,None,None] > w.ground[z:Z,x:X]
+            states = {w.states[i] for i in np.unique(w.blocks[:,z:Z,x:X][high])}
+            self.assertLessEqual(states, {'minecraft:air', terrain.WATER})
+        profile = streets.road_surfaces.settings()['profiles']['donghuang']
+        w.walkways = {}
+        deck,_ = streets.pave_streets(w, w.route_rows, np.ones_like(w.ground,bool), (), None, profile, bank)
+        streets.finish_streets(w, deck, profile)
+        self.assertTrue((deck[346:349,43:83] == 13).all())
+        self.assertFalse(w.blocks[14:17,346:349,43:83].any())
+        self.assertTrue(w.bridge_landings[346:349,43:63].all())
+        for z, west, east in ((347,53,61),(392,60,72)):
+            with self.subTest(bridge=z):
+                surface = w.blocks[13,z-1:z+2,west-1:east+2]
+                self.assertTrue((surface[:,1:-1] == w.code('minecraft:spruce_planks')).all())
+                self.assertTrue((surface[:,[0,-1]] == w.code(terrain.PAVE)).all())
+                self.assertFalse(w.blocks[14:17,z-1:z+2,west-1:east+2].any())
+                for side in (z-2,z+2):
+                    for x in range(west+1,east):
+                        fence = w.states[w.blocks[14,side,x]]
+                        self.assertIn('dark_oak_fence[east=true', fence)
+                        self.assertIn('west=true', fence)
+                self.assertEqual(w.code(terrain.WATER),w.blocks[11,z,(west+east)//2])
 
     def test_new_cut_at_courtyard_keeps_basement_and_paving(self):
         w = Volume.__new__(Volume)

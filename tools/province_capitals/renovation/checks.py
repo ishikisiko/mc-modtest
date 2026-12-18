@@ -221,6 +221,9 @@ def check_walkways(w):
     city['coverage']['walk_targets'] = len({tuple(p) for _,p in targets})
     # 路灯在模板放置后才补。把已验过的接巷、整幅门台和设施站位一并交给区块施工器。
     reserved = np.zeros_like(w.ground, dtype=bool)
+    if hasattr(w, 'bridge_landings'):
+        # 桥头灯随栏柱落位，桥台及相接的路口不再另放街灯。
+        reserved |= w.bridge_landings
     for x,z in w.walkways:
         reserved[z,x] = True
     for _, (x,_,z) in targets:

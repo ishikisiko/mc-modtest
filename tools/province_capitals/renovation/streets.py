@@ -5,7 +5,7 @@ from province_capitals.blueprint_plan import road_surfaces
 from province_capitals.vegetation import enclosed_columns
 from . import access, frontage
 from .landmarks import patterns
-from .terrain import WATER, route
+from .terrain import STONE, WATER, route
 
 
 def centerline(row, available, ground):
@@ -58,10 +58,13 @@ def street_strip(row, deck, available, doors, ground):
     return strip
 
 
-def pave_streets(w, roads, available, doors, approach, profile):
+def pave_streets(w, roads, available, doors, approach, profile, west_bank=None):
     deck = np.full(available.shape,-1,np.int16)
     owners = {}
     water = (w.blocks == w.code(WATER)).any(axis=0)
+    if west_bank:
+        from .region_rules.donghuang import build_bridges
+        w.bridge_landings = build_bridges(w, west_bank, water, available, deck, owners)
     for row in roads:
         if approach and row['id']==approach['road']:
             continue
@@ -75,6 +78,9 @@ def pave_streets(w, roads, available, doors, approach, profile):
             material = profile['bridge' if bridge else 'main']
             access.surface(w,x,y,z,material,bridge=bridge,
                            pier=distance==0 and i%access.DESIGN['pier_interval']==0)
+            if west_bank and w.bridge_landings[z,x] and not water[z,x] and not bridge:
+                # 近水的石街侧面也用连续的条石收底。
+                w.set(x,y-1,z,STONE)
             deck[z,x] = y
             owners[x,z] = row['id']
     if approach:
@@ -124,7 +130,8 @@ def connect(w,cfg,plots,region):
             available[mz+z,mx+x] = False
     doors = list(access.entrances(w.city))
     profile = road_surfaces.settings()['profiles'][region]
-    deck,owners = pave_streets(w,w.route_rows,available,doors,cfg.get('manor_frontage'),profile)
+    west_bank = cfg.get('river', {}).get('west_bank')
+    deck,owners = pave_streets(w,w.route_rows,available,doors,cfg.get('manor_frontage'),profile,west_bank)
     w.street = deck
     return doors,available,owners,profile
 
