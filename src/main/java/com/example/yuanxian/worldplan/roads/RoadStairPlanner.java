@@ -31,6 +31,12 @@ final class RoadStairPlanner {
                            List<Cell> fixed, int maximumFlight, int earthwork,
                            ToIntBiFunction<Integer, Integer> ground) {
         var road = RoadNetworkGeometry.index(halfBlockRoad);
+        plan(road, routes, hubs, fixed, maximumFlight, earthwork, ground);
+        return List.copyOf(road.values());
+    }
+
+    static void plan(Map<Long, Cell> road, List<RoadPlan> routes, List<RoadJunctionPlanner.Hub> hubs,
+                     List<Cell> fixed, int maximumFlight, int earthwork, ToIntBiFunction<Integer, Integer> ground) {
         LongSet reserved = new LongOpenHashSet();
         for (var cell : fixed) reserved.add(cell.key());
         for (var hub : hubs) {
@@ -59,7 +65,6 @@ final class RoadStairPlanner {
                 }
             }
         }
-        return List.copyOf(road.values());
     }
 
     /** 将错台枢纽的整排连接带转为正式全宽直楼梯（高差为偶数且满足坡度与土方约束时）。 */

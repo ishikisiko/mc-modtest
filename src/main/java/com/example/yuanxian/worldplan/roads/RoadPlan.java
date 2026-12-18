@@ -6,7 +6,17 @@ import net.minecraft.core.Direction;
 /** 踏面以半格为单位记录。feet2 取内侧路带踏面的上沿，石缘可能占据更高的一层。 */
 public record RoadPlan(String from, String to, String worldHash, String rulesHash, int width,
                        Map<String,Integer> gateWidths,List<WorldRoadPlanner.Box> obstacles,List<RoadAStar.Point> centerline, List<Cell> cells) {
-    public record Cell(int x, int z, int feet2, boolean existing, int band, int rail, Direction stairFacing, RoadCut cut) {
+    public enum Fixture implements net.minecraft.util.StringRepresentable {
+        NONE, SIGNPOST, LOW_LAMP, TALL_LAMP, BOLLARD, WALL_X, WALL_Z, BENCH_X, BENCH_Z;
+
+        @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
+    }
+
+    public record Cell(int x, int z, int feet2, boolean existing, int band, int rail, Direction stairFacing,
+                       RoadCut cut, Fixture fixture) {
+        public Cell(int x, int z, int feet2, boolean existing, int band, int rail, Direction stairFacing, RoadCut cut) {
+            this(x, z, feet2, existing, band, rail, stairFacing, cut, Fixture.NONE);
+        }
         public Cell(int x,int z,int feet2,boolean existing,int band,int rail,Direction stairFacing) {
             this(x,z,feet2,existing,band,rail,stairFacing,RoadCut.PLAIN);
         }
@@ -20,6 +30,9 @@ public record RoadPlan(String from, String to, String worldHash, String rulesHas
                 throw new IllegalArgumentException("官道楼梯必须位于可施工的整格通行面");
             if (!cut.supports(band, feet2) || cut != RoadCut.PLAIN && (existing || stairFacing != null))
                 throw new IllegalArgumentException("斜切断面与路带不符");
+            if (fixture == null || fixture != Fixture.NONE && (band != 2 || (feet2 & 1) != 0
+                    || cut != RoadCut.PLAIN || rail >= 0))
+                throw new IllegalArgumentException("路口设施必须独占一列整石基座");
         }
         public long key(){return key(x,z);}
         public static long key(int x,int z){return ((long)x<<32)^(z&0xffffffffL);}
@@ -30,7 +43,10 @@ public record RoadPlan(String from, String to, String worldHash, String rulesHas
         public int baseY() { return Math.floorDiv(bottom2() - 1, 2); }
         public int edge2(Direction side) { return cut.height2(band, feet2, side); }
         public Cell withRail(int mask) {
-            return mask == rail ? this : new Cell(x, z, feet2, existing, band, mask, stairFacing, cut);
+            return mask == rail ? this : new Cell(x, z, feet2, existing, band, mask, stairFacing, cut, fixture);
+        }
+        public boolean obstructed() {
+            return rail >= 0 || fixture != Fixture.NONE;
         }
     }
     public RoadPlan {

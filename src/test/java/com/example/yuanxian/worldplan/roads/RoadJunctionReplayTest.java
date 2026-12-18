@@ -20,6 +20,10 @@ class RoadJunctionReplayTest {
         try(var stream=new GZIPInputStream(Files.newInputStream(captured))){
             input=JsonParser.parseString(new String(stream.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
         }
+        // 原始采集发生在路口装饰之前；输入是尚未合并的裸路段。
+        for (var route : input.getAsJsonArray("routes"))
+            for (var c : route.getAsJsonObject().getAsJsonArray("cells"))
+                if (!c.getAsJsonObject().has("fixture")) c.getAsJsonObject().addProperty("fixture", "NONE");
         var routes=List.of(new Gson().fromJson(input.get("routes"),RoadPlan[].class));
         Map<Long,Integer> heights=new HashMap<>();
         for(var value:input.getAsJsonArray("heights")){var p=value.getAsJsonArray();heights.put(RoadPlan.Cell.key(p.get(0).getAsInt(),p.get(1).getAsInt()),p.get(2).getAsInt());}

@@ -112,7 +112,6 @@ final class RoadJunctionGrades {
             resolved.add(hub.shift(value - hub.feet2()));
         }
 
-        var result = new ArrayList<Cell>(body.size());
         var locks = new HashSet<>(fixed.keySet());
         var bounds = new HashMap<Long, int[]>();
         for (var c : body) {
@@ -122,6 +121,19 @@ final class RoadJunctionGrades {
             // 单格凹凸只移动半格，远离边界的路列无需另存一份上下限。
             int value = Math.clamp(c.feet2(), low, high);
             if (value == low || value == high) bounds.put(c.key(), new int[]{low, high});
+            if (value != col.node.high) {
+                col.node.high = value;
+                graph.enqueue(col.node);
+            }
+        }
+        // 新闭合的夹缝可能缩短两条引道之间的距离。从合法区间内的首选值再传播一次上限，
+        // 只降低超过半格的相邻踏面，不移动已锁定的台地、门阶和旧路。
+        graph.propagate();
+        var result = new ArrayList<Cell>(body.size());
+        for (var c : body) {
+            var col = graph.at.get(c.key());
+            int value = col.node.high + col.offset;
+            if (value == col.node.low + col.offset) locks.add(c.key());
             result.add(new Cell(c.x(), c.z(), value, false));
         }
         var smoothed = RoadTerracedHub.smoothIsolatedExtrema(result, locks, bounds);
@@ -152,6 +164,10 @@ final class RoadJunctionGrades {
                     if (other == null) continue;
                     var next = other.node;
                     int delta = c.offset - other.offset;
+                    if (node == next) {
+                        if (Math.abs(delta) > 1) throw new Conflict(node);
+                        continue;
+                    }
                     if (node.low + delta - 1 > next.low) {
                         next.low = node.low + delta - 1;
                         next.lowVia = next.via(node.lowVia);

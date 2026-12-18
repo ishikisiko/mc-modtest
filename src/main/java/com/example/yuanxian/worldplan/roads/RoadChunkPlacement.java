@@ -19,7 +19,8 @@ public final class RoadChunkPlacement {
         var at=new BlockPos.MutableBlockPos();
         try(var placement=RoadGuardrailBlock.placing()){
             for(var c:cells){
-                var column = RoadPaver.expected(world, rules, c);
+                var column = RoadPaver.expected(world, rules, c, c.fixture() == RoadPlan.Fixture.SIGNPOST
+                        ? layout.guide(c.x(), c.z()) : null);
                 int low=RoadPaver.low(world,rules,c),high=RoadPaver.high(world,rules,c);
                 for(int y=low;y<=high;y++){
                     at.set(c.x(),y,c.z());

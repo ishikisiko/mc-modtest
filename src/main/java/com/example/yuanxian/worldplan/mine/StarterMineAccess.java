@@ -50,7 +50,7 @@ final class StarterMineAccess {
                 var p=axis.at(forward,side);
                 var c=roads.at(p.x(),p.z());
                 if(c==null)continue;
-                if(c.rail()>=0)return Optional.empty();
+                if(c.obstructed())return Optional.empty();
                 hasRoad=true;
                 for(var d:CARDINAL){
                     var neighbor=lead.get(Cell.key(c.x()+d[0],c.z()+d[1]));
@@ -137,8 +137,8 @@ final class StarterMineAccess {
         int x=p.x(),z=p.z();
         var road=roads.at(x,z);
         if(road!=null){
-            if(join.forward(p)>=join.overlap||road.rail()>=0)
-                throw new StarterMinePlanner.Rejected("矿场支路重新穿过官道或触及护栏");
+            if(join.forward(p)>=join.overlap||road.obstructed())
+                throw new StarterMinePlanner.Rejected("矿场支路重新穿过官道或触及路边设施");
             return new GradeRange(road.feet2(),road.feet2());
         }
         int natural=world.surfaceY(x,z),dryLevel=world.rules().seaLevel+1;

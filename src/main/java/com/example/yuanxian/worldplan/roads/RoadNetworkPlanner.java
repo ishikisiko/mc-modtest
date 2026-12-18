@@ -66,11 +66,14 @@ public final class RoadNetworkPlanner {
         var junctions = joinSpurs(world, rules, routes, locked, previous, progress, required);
         var protectedTreads = new ArrayList<RoadPlan.Cell>(previous);
         for (var access : accesses) protectedTreads.addAll(access.cells());
-        for (var hub : junctions.hubs()) protectedTreads.addAll(RoadJunctionPlanner.pad(hub, rules.junctions.cornerCut()));
         var diagonalProtected = new ArrayList<RoadPlan.Cell>(protectedTreads);
         for (var hub : junctions.hubs()) {
+            diagonalProtected.addAll(hub.profile());
             for (var conn : hub.connectors()) {
-                for (var p : conn.points()) diagonalProtected.add(new RoadPlan.Cell(p.x(), p.z(), hub.feet2(), false));
+                for (int step = 0; step < conn.steps(); step++) for (int side : new int[]{-1, 1}) {
+                    var p = conn.flank(step, side);
+                    diagonalProtected.add(new RoadPlan.Cell(p.x(), p.z(), hub.feet2(), false));
+                }
             }
         }
         var built=RoadNetworkGeometry.merge(world,rules,junctions.routes(),previous,diagonalProtected);
@@ -81,10 +84,16 @@ public final class RoadNetworkPlanner {
             founding.add(SectRoadPlanner.plan(world,rules,site,junctions.routes(),built));
         }
         for (var route : founding) protectedTreads.addAll(route.cells());
-        var stairRoad = RoadStairPlanner.plan(built, junctions.routes(), junctions.hubs(), protectedTreads,
-                rules.stairFlightLimit, rules.maxEarthwork,
-                (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z)));
-        var result=new Result(junctions.routes(),stairRoad,junctions.hubs(),founding);
+        var fixed = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        for (var cell : protectedTreads) fixed.add(cell.key());
+        for (var hub : junctions.hubs()) protectedTreads.addAll(hub.pad());
+        var road = RoadNetworkGeometry.index(built);
+        java.util.function.ToIntBiFunction<Integer, Integer> ground =
+                (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z));
+        RoadStairPlanner.plan(road, junctions.routes(), junctions.hubs(), protectedTreads,
+                rules.stairFlightLimit, rules.maxEarthwork, ground);
+        RoadHubFinishes.apply(road, junctions.hubs(), fixed, rules, ground);
+        var result=new Result(junctions.routes(),List.copyOf(road.values()),junctions.hubs(),founding);
         org.slf4j.LoggerFactory.getLogger(RoadNetworkPlanner.class).info("道路枢纽就绪：{} 处，半径 {}—{} 格",junctions.hubs().size(),rules.junctions.minimumRadius(),rules.junctions.crossRadius());
         progress.accept(new Progress("complete","","",routes.size()+founding.size(),required));return result;
     }

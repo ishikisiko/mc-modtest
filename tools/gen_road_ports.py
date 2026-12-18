@@ -100,6 +100,74 @@ def generate(root: Path = ROOT, *, samples=None) -> str:
 
 
 
+def hub_fittings(root, put, names):
+    """同一组构件盒生成路口模型和服务器碰撞。斜向木牌沿柱心转 45 度。"""
+    source = json.loads((root / 'config/roads/fittings.json').read_text())
+    textures = source['textures']
+    geometry = {}
+
+    def model(name, boxes, diagonal=False):
+        elements = []
+        for texture, *box in boxes:
+            x, y, z = box[:3]
+            w, h, d = (box[i + 3] - box[i] for i in range(3))
+            if texture not in textures or min(w, h, d) <= 0 or min(box) < -16 or max(box) > 32:
+                raise ValueError('路口构件盒或纹理无效：' + name)
+            sizes = {'north': (w, h), 'south': (w, h), 'east': (d, h), 'west': (d, h),
+                     'up': (w, d), 'down': (w, d)}
+            faces = {face: {'texture': '#' + texture, 'uv': [0, 0, u, v]} for face, (u, v) in sizes.items()}
+            element = {'from': [x, y, z], 'to': box[3:], 'faces': faces}
+            if diagonal:
+                element['rotation'] = {'origin': [8, 8, 8], 'axis': 'y', 'angle': -45}
+            elements.append(element)
+        used = {box[0] for box in boxes}
+        materials = {key: value for key, value in textures.items() if key in used}
+        put('assets/yuanxian/models/block/' + name + '.json', {
+            'parent': 'minecraft:block/block', 'textures': {'particle': textures[boxes[0][0]], **materials},
+            'elements': elements})
+        return 'yuanxian:block/' + name
+
+    stone, sign = source['stone'], source['sign']
+    variants = {}
+    for shape, boxes in stone['shapes'].items():
+        ref = model(stone['id'] + '_' + shape, boxes)
+        for axis in ([''] if shape == 'bollard' else ['_x', '_z']):
+            name = shape + axis
+            variants['carving=' + name] = {'model': ref, 'y': 90 if axis == '_z' else 0}
+            geometry[name] = [[16-z1, y0, x0, 16-z0, y1, x1] if axis == '_z' else [x0, y0, z0, x1, y1, z1]
+                              for _, x0, y0, z0, x1, y1, z1 in boxes]
+    put('assets/yuanxian/blockstates/' + stone['id'] + '.json', {'variants': variants})
+
+    multipart = []
+    for index, boxes in enumerate(sign['parts']):
+        part = 'post_' + str(index)
+        geometry[part] = [box[1:] for box in boxes]
+        ref = model(sign['id'] + '_' + str(index), boxes)
+        multipart.append({'when': {'part': str(index)}, 'apply': {'model': ref}})
+    blade = model(sign['id'] + '_blade', sign['blade'])
+    raised = [[tex, x0, y0+7, z0, x1, y1+7, z1] for tex, x0, y0, z0, x1, y1, z1 in sign['blade']]
+    slant = model(sign['id'] + '_slant', raised, diagonal=True)
+    for part in (1, 2):
+        for bit in range(4):
+            masks = '|'.join(str(m) for m in range(16) if m & (1 << bit))
+            angle = (part - 1) * 90 + (bit // 2) * 180
+            multipart.append({'when': {'part': str(part), 'arms': masks},
+                              'apply': {'model': slant if bit % 2 else blade, 'y': angle}})
+    put('assets/yuanxian/blockstates/' + sign['id'] + '.json', {'multipart': multipart})
+    put('data/yuanxian/roads/fittings.json', {
+        'stone': stone['id'], 'sign': sign['id'], 'shapes': geometry})
+    for block in (stone, sign):
+        ident = block['id']
+        names['block.yuanxian.' + ident] = block['name']
+        conditions = [{'condition': 'minecraft:survives_explosion'}]
+        if block is sign:
+            conditions.append({'condition': 'minecraft:block_state_property', 'block': 'yuanxian:' + ident,
+                               'properties': {'part': '0'}})
+        put('data/yuanxian/loot_table/blocks/' + ident + '.json', {'type': 'minecraft:block', 'pools': [{
+            'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': block['drop']}], 'conditions': conditions}]})
+    return ['yuanxian:' + spec['id'] for spec in (stone, sign)]
+
+
 def assets(root: Path = ROOT,rename_namespace_from=None):
     config=json.loads((root/'config/roads/prototype.json').read_text());out={}
     def put(path,value):out[root/'src/main/resources'/path]=json.dumps(value,ensure_ascii=False,indent=2)+'\n'
@@ -198,10 +266,13 @@ def assets(root: Path = ROOT,rename_namespace_from=None):
     put(f'assets/yuanxian/models/item/{ident}.json',{'parent':base+'_10'})
     put(f'data/yuanxian/loot_table/blocks/{ident}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'yuanxian:'+ident}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
     put(f'data/yuanxian/recipe/{ident}.json',{'type':'minecraft:crafting_shaped','category':'building','pattern':['###','###'],'key':{'#':{'item':guard['recipe_input']}},'result':{'id':'yuanxian:'+ident,'count':guard['recipe_count']}})
-    names['block.yuanxian.'+ident]=guard['name'];put('assets/yuanxian/lang/zh_cn.json',names)
+    names['block.yuanxian.'+ident]=guard['name']
+    fittings = hub_fittings(root, put, names)
+    put('assets/yuanxian/lang/zh_cn.json',names)
     for path in ['data/minecraft/tags/block/mineable/pickaxe.json','data/minecraft/tags/block/fences.json','data/minecraft/tags/item/fences.json']:
         f=root/'src/main/resources'/path;tag=json.loads(out[f]) if f in out else json.loads(f.read_text()) if f.exists() else {'replace':False,'values':[]}
-        tag['values']=list(dict.fromkeys(tag_values(tag['values'],rename_namespace_from)+['yuanxian:'+ident]));put(path,tag)
+        additions = ['yuanxian:' + ident] + (fittings if path.endswith('pickaxe.json') else [])
+        tag['values']=list(dict.fromkeys(tag_values(tag['values'],rename_namespace_from)+additions));put(path,tag)
     return out
 
 def main():

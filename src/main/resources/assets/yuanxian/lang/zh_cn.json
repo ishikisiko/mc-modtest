@@ -7456,5 +7456,7 @@
   "effect.yuanxian.market_ginger_tea": "姜枣茶",
   "tooltip.yuanxian.market_clear_tea.protection": "%s 秒内免疫失明和反胃",
   "effect.yuanxian.market_clear_tea": "醒神茶",
-  "block.yuanxian.road_diagonal_paving": "驿道斜拼青石"
+  "block.yuanxian.road_diagonal_paving": "驿道斜拼青石",
+  "block.yuanxian.road_hub_stone": "官道青石构件",
+  "block.yuanxian.road_signpost": "官道指路牌"
 }

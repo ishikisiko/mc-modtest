@@ -22,6 +22,8 @@ public final class RoadLayout {
     public static final int FORMAT=7;
     // 四个方向各有未连接、平接、向上接三种状态，外加整列没有护栏。
     private static final int RAIL_STATES = 1 + 3 * 3 * 3 * 3;
+    private static final int FIXTURE_BASE = RoadCut.values().length * RAIL_STATES;
+    private static final RoadPlan.Fixture[] FIXTURES = RoadPlan.Fixture.values();
     private static final Codec<RoadJunctionPlanner.Terrace> TERRACE_CODEC=RecordCodecBuilder.create(i->i.group(
         Codec.INT.fieldOf("min_x").forGetter(RoadJunctionPlanner.Terrace::minX),
         Codec.INT.fieldOf("max_x").forGetter(RoadJunctionPlanner.Terrace::maxX),
@@ -100,6 +102,7 @@ public final class RoadLayout {
     private final LongSet foundingChunks;
     private final List<RoadJunctionPlanner.Hub> hubs;
     private final Long2ObjectMap<Slice> chunks;
+    private final Map<Long, RoadDirections.Guide> guides;
     private final int columns;
     public RoadLayout(String world,String rules,List<Slice> slices,List<Route> routes){
         this(world,rules,slices,routes,List.of());
@@ -123,15 +126,65 @@ public final class RoadLayout {
         }
         if(slices.isEmpty()!=routes.isEmpty())throw new IllegalArgumentException("道路缓存缺少路幅或路线");
         if(hubs.size()>limits.junctions.maxNodes())throw new IllegalArgumentException("道路枢纽超出配置预算");
-        var centers=new HashSet<Long>();for(var h:hubs)if(!centers.add(RoadPlan.Cell.key(h.x(),h.z()))||h.branches()<3||h.branches()>8||h.radius()<limits.junctions.minimumRadius()||h.radius()>limits.junctions.crossRadius())throw new IllegalArgumentException("道路枢纽记录不合法");
+        var centers = new HashSet<Long>();
+        int reach = RoadTerracedHub.maxReservationReach(limits);
+        for (var h : hubs) {
+            if (!centers.add(RoadPlan.Cell.key(h.x(), h.z())) || h.branches() < 3
+                    || h.branches() > 2 * limits.maxRoutes || h.radius() < limits.junctions.minimumRadius()
+                    || h.radius() > limits.junctions.crossRadius()
+                    || (long)h.x() - h.minX() > reach || (long)h.maxX() - h.x() > reach
+                    || (long)h.z() - h.minZ() > reach || (long)h.maxZ() - h.z() > reach
+                    || h.minX() == Integer.MIN_VALUE || h.minZ() == Integer.MIN_VALUE
+                    || h.maxX() == Integer.MAX_VALUE || h.maxZ() == Integer.MAX_VALUE)
+                throw new IllegalArgumentException("道路枢纽记录不合法");
+        }
         this.worldHash=world;this.rulesHash=rules;this.slices=List.copyOf(by.values());this.routes=routes.stream().sorted(Comparator.comparing(Route::id)).toList();this.hubs=hubs.stream().sorted(Comparator.comparingInt(RoadJunctionPlanner.Hub::x).thenComparingInt(RoadJunctionPlanner.Hub::z)).toList();this.chunks=Long2ObjectMaps.unmodifiable(new Long2ObjectOpenHashMap<>(by));columns=total;
         this.foundingRoutes=foundingRoutes.stream().sorted(Comparator.comparing(Route::id)).toList();
-        for(var h:this.hubs){
-            for(var c:RoadJunctionPlanner.pad(h,limits.junctions.cornerCut())){var actual=at(c.x(),c.z());if(actual==null||actual.band()>=2||actual.rail()!=-1||actual.cut()!=RoadCut.PLAIN||actual.stairFacing()!=null||actual.feet2()!=c.feet2())throw new IllegalArgumentException("道路缓存缺少完整平坦枢纽");}
-            for(var conn:h.connectors())for(var p:conn.points()){var actual=at(p.x(),p.z());if(actual==null||actual.band()>=2||actual.rail()!=-1||actual.cut()!=RoadCut.PLAIN)throw new IllegalArgumentException("道路缓存缺少完整枢纽连接带");}
-        }
+        var occupied = new LongOpenHashSet();
+        for (var hub : this.hubs) validateHub(hub, occupied, limits);
+        this.guides = RoadDirections.index(this.routes, this.hubs, limits, this::at);
         this.foundingChunks = indexFoundingChunks();
         hash=digest();
+    }
+    private void validateHub(RoadJunctionPlanner.Hub hub, LongSet occupied, RoadRules rules) {
+        for (var c : hub.pad()) {
+            var actual = at(c.x(), c.z());
+            if (!occupied.add(c.key()) || actual == null || actual.band() >= 2 || actual.cut() != RoadCut.PLAIN
+                    || actual.stairFacing() != null || actual.feet2() != c.feet2())
+                throw new IllegalArgumentException("道路缓存缺少完整平坦台地或有重叠");
+        }
+        for (var conn : hub.connectors()) {
+            int dx = conn.uphill().getStepX(), dz = conn.uphill().getStepZ();
+            int rise = conn.steps() + 1;
+            if (rise % 2 != 0 || rise > 2 * rules.stairFlightLimit || conn.span() < rules.sectSpurs.width())
+                throw new IllegalArgumentException("道路缓存的枢纽石阶尺寸无效");
+            var start = conn.row(0).getFirst();
+            var first = at(start.x(), start.z());
+            var landing = at(start.x() - dx, start.z() - dz);
+            if (first == null || landing == null) throw new IllegalArgumentException("枢纽石阶缺少起点");
+            boolean stairs = first.stairFacing() != null;
+            for (int i = 0; i < conn.steps(); i++) {
+                int feet = landing.feet2() + (stairs ? Math.min(rise, (i + 1) * 2) : i + 1);
+                var facing = stairs && i < rise / 2 ? conn.uphill() : null;
+                for (var p : conn.row(i)) {
+                    var actual = at(p.x(), p.z());
+                    if (actual == null || !occupied.add(actual.key()) || actual.band() >= 2
+                            || actual.cut() != RoadCut.PLAIN || actual.feet2() != feet || actual.stairFacing() != facing)
+                        throw new IllegalArgumentException("道路缓存缺少连续的枢纽踏面");
+                    if (i == 0 && !onTerrace(hub, p.x() - dx, p.z() - dz, landing.feet2())
+                            || i == conn.steps() - 1 && !onTerrace(hub, p.x() + dx, p.z() + dz, landing.feet2() + rise))
+                        throw new IllegalArgumentException("枢纽石阶没有接上两端台地");
+                }
+            }
+        }
+    }
+
+    private static boolean onTerrace(RoadJunctionPlanner.Hub hub, int x, int z, int feet2) {
+        return hub.terraces().stream().anyMatch(t -> t.contains(x, z) && t.feet2() == feet2);
+    }
+
+    RoadDirections.Guide guide(int x, int z) {
+        return guides.get(RoadPlan.Cell.key(x, z));
     }
     public static RoadLayout empty(WorldPlan world,RoadRules rules){return new RoadLayout(world.fingerprint(),rules.fingerprint,List.of(),List.of());}
     public static RoadLayout from(WorldPlan world,RoadRules rules,RoadNetworkPlanner.Result network){
@@ -159,6 +212,7 @@ public final class RoadLayout {
     }
     static int detail(RoadPlan.Cell cell) {
         if (cell.band() == 2) {
+            if (cell.fixture() != RoadPlan.Fixture.NONE) return FIXTURE_BASE + cell.fixture().ordinal() - 1;
             int rail = 0;
             if (cell.rail() >= 0) {
                 for (int side = 3; side >= 0; side--) {
@@ -184,6 +238,11 @@ public final class RoadLayout {
         if (detail < 0 || detail > 2047 || band == 3 && detail != 0)
             throw new IllegalArgumentException("道路列编码越界");
         if (band == 2) {
+            if (detail >= FIXTURE_BASE) {
+                int index = detail - FIXTURE_BASE + 1;
+                if (index >= FIXTURES.length) throw new IllegalArgumentException("道路设施编号越界");
+                return new RoadPlan.Cell(x, z, feet, existing, band, -1, null, RoadCut.PLAIN, FIXTURES[index]);
+            }
             var cut = RoadCut.decode(detail / RAIL_STATES);
             int digits = detail % RAIL_STATES - 1;
             int rail = digits < 0 ? -1 : 0;
@@ -222,6 +281,9 @@ public final class RoadLayout {
         if(connected.size()!=world.sectSites().size())throw new IllegalStateException("缺少创宗候选接路");
         for(var route:routes)for(int i=0;i<route.path.length;i+=2)for(int dx=-route.width/2;dx<=route.width/2;dx++)for(int dz=-route.width/2;dz<=route.width/2;dz++){var c=at(route.path[i]+dx,route.path[i+1]+dz);if(c==null||c.band()>=2)throw new IllegalStateException("缓存道路缺少完整通行面");}
         for (var slice : slices) for (var cell : slice.cells()) {
+            if (cell.fixture() == RoadPlan.Fixture.SIGNPOST && (guide(cell.x(), cell.z()) == null
+                    || guide(cell.x(), cell.z()).lines().isEmpty()))
+                throw new IllegalStateException("缓存路牌缺少对应路口和可达地点");
             if (cell.stairFacing() != null && !RoadStairPlanner.attached(cell, this::at))
                 throw new IllegalStateException("缓存官道的楼梯未接通相邻踏面：" + cell.x() + "," + cell.z());
         }

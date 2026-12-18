@@ -1,6 +1,7 @@
 package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -90,28 +91,34 @@ public final class RoadPaver {
     private static void permission(WorldPlan world,RoadRules rules,Map<Long,RoadPlan> owners,RoadPlan.Cell c) {
         var owner=owners.get(c.key());if(owner==null||!WorldRoadPlanner.columnAllowed(world,rules,owner.from(),owner.to(),c.x(),c.z()))throw new IllegalStateException("施工触及保护区或无列权限来源："+c.x()+","+c.z());
     }
-    record Column(int floorY, BlockState foundation, BlockState lower, BlockState surface, BlockState guard) {
+    record Column(int floorY, BlockState foundation, BlockState lower, BlockState surface, List<BlockState> above) {
         BlockState at(int y) {
             if (y < floorY - 1) return foundation;
             if (y == floorY - 1) return lower;
             if (y == floorY) return surface;
-            if (y == floorY + 1) return guard;
+            if (y <= floorY + above.size()) return above.get(y - floorY - 1);
             return Blocks.AIR.defaultBlockState();
         }
     }
 
     /** 区块施工、重读和检查使用相同的两层拆分。高半边下方也填实，低半边露出原材质。 */
-    static Column expected(WorldPlan world, RoadRules rules, RoadPlan.Cell cell) {
+    static Column expected(WorldPlan world, RoadRules rules, RoadPlan.Cell cell, RoadDirections.Guide guide) {
         var top = surface(world, rules, cell);
         var foundation = block(cell.band() == 3 ? rules.style.gradeFoundation() : rules.foundation);
         // 深切岩坡的立面也会暴露。岩石铺到坡脚，草地等表层仍按配置使用底土。
         if (cell.band() == 3 && top.is(BlockTags.BASE_STONE_OVERWORLD)) foundation = top;
         var lower = cell.baseY() < cell.floorY() ? cutLayer(world, rules, cell, cell.baseY()) : foundation;
-        var guard = cell.rail() < 0 ? Blocks.AIR.defaultBlockState() : guardState(cell);
-        return new Column(cell.floorY(), foundation, lower, top, guard);
+        var above = RoadFittings.above(cell, guide);
+        if (above.size() > rules.clearance + 1) throw new IllegalStateException("官道设施超出本列施工范围");
+        return new Column(cell.floorY(), foundation, lower, top, above);
+    }
+
+    private static RoadDirections.Guide guide(ServerLevel level, RoadPlan.Cell c) {
+        if (c.fixture() != RoadPlan.Fixture.SIGNPOST) return null;
+        return WorldPlanRuntime.generator(level).orElseThrow().roads().snapshot().orElseThrow().guide(c.x(), c.z());
     }
     private static void verifyOwned(ServerLevel level,WorldPlan world,RoadRules rules,RoadPlan.Cell c) {
-        Column column = expected(world, rules, c);
+        Column column = expected(world, rules, c, guide(level, c));
         for(int y=low(world,rules,c);y<=high(world,rules,c);y++) {
             var p=new BlockPos(c.x(),y,c.z());var actual=level.getBlockState(p);var expected=column.at(y);
             if(!actual.equals(expected)||level.getBlockEntity(p)!=null)throw new IllegalStateException("已建道路出现修改，保留现场并停止："+p.toShortString()+"，预期 "+expected+"，实际 "+actual);
@@ -216,8 +223,13 @@ public final class RoadPaver {
                     throw new IllegalStateException("官道斜拼踏面缺失或方向不符：" + c.x() + "," + y + "," + c.z());
             }
         }
-        if(c.rail()>=0&&!level.getBlockState(floor.above()).equals(guardState(c)))throw new IllegalStateException("驿道护栏缺失或连接不符："+floor.above().toShortString());
-        for(int dy=c.rail()>=0?2:1;dy<=clearance;dy++)if(!empty(level,floor.above(dy)))throw new IllegalStateException("驿道路幅净空不足："+floor.above(dy).toShortString());
+        var above = RoadFittings.above(c, guide(level, c));
+        for (int i = 0; i < above.size(); i++) {
+            var pos = floor.above(i + 1);
+            if (!level.getBlockState(pos).equals(above.get(i)))
+                throw new IllegalStateException("官道护栏或路口设施缺失、朝向不符：" + pos.toShortString());
+        }
+        for(int dy=above.size()+1;dy<=clearance;dy++)if(!empty(level,floor.above(dy)))throw new IllegalStateException("驿道路幅净空不足："+floor.above(dy).toShortString());
     }
     static boolean matches(RoadPlan.Cell cell, int y, RoadTile actual) {
         for (int ground = RoadTile.GRASS; ground <= RoadTile.DEEPSLATE; ground++)
@@ -227,7 +239,7 @@ public final class RoadPaver {
 
     static void verifyBuilt(ServerLevel level, WorldPlan world, RoadRules rules, RoadPlan.Cell cell) {
         verify(level, cell, rules.clearance);
-        Column column = expected(world, rules, cell);
+        Column column = expected(world, rules, cell, guide(level, cell));
         for (int y = low(world, rules, cell); y <= cell.floorY(); y++) {
             var at = new BlockPos(cell.x(), y, cell.z());
             var actual = level.getBlockState(at);

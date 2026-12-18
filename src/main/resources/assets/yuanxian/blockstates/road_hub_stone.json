@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "carving=bollard": {
+      "model": "yuanxian:block/road_hub_stone_bollard",
+      "y": 0
+    },
+    "carving=wall_x": {
+      "model": "yuanxian:block/road_hub_stone_wall",
+      "y": 0
+    },
+    "carving=wall_z": {
+      "model": "yuanxian:block/road_hub_stone_wall",
+      "y": 90
+    },
+    "carving=bench_x": {
+      "model": "yuanxian:block/road_hub_stone_bench",
+      "y": 0
+    },
+    "carving=bench_z": {
+      "model": "yuanxian:block/road_hub_stone_bench",
+      "y": 90
+    }
+  }
+}

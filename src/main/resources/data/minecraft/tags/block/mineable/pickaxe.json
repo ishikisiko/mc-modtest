@@ -100,6 +100,8 @@
     "yuanxian:road_diagonal_paving",
     "yuanxian:rune_lamp",
     "yuanxian:tall_street_lamp",
-    "yuanxian:low_street_lamp"
+    "yuanxian:low_street_lamp",
+    "yuanxian:road_hub_stone",
+    "yuanxian:road_signpost"
   ]
 }

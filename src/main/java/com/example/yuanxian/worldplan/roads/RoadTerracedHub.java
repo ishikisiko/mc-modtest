@@ -108,11 +108,20 @@ final class RoadTerracedHub {
         for (var route : routes) {
             var line = route.centerline();
             for (int i = 0; i < line.size(); i++) {
-                var center = line.get(i);
-                if (!seed.touches(center)) continue;
+                if (!seed.touches(line.get(i))) continue;
+                int pivot = i;
+                int distanceToFork = distanceToFork(line.get(i));
+                while (i + 1 < line.size() && seed.touches(line.get(i + 1))) {
+                    int d = distanceToFork(line.get(++i));
+                    if (d < distanceToFork) {
+                        distanceToFork = d;
+                        pivot = i;
+                    }
+                }
+                var center = line.get(pivot);
                 for (int step : new int[]{-1, 1}) {
                     Point probe = center;
-                    for (int j = i + step; j >= 0 && j < line.size(); j += step) {
+                    for (int j = pivot + step; j >= 0 && j < line.size(); j += step) {
                         probe = line.get(j);
                         int distance = Math.max(Math.abs(probe.x() - center.x()), Math.abs(probe.z() - center.z()));
                         if (distance <= radius) {
@@ -130,11 +139,17 @@ final class RoadTerracedHub {
                     int rise = (level(probe.x(), probe.z()) - level(center.x(), center.z())) / 2;
                     if (rise != 0) arms.merge(out, rise, (a, b) -> Math.abs(a) >= Math.abs(b) ? a : b);
                 }
-                while (i + 1 < line.size() && seed.touches(line.get(i + 1))) i++;
             }
         }
         if (nearHigh <= nearLow + 1) arms.clear();
         return arms;
+    }
+
+    private int distanceToFork(Point p) {
+        int best = Integer.MAX_VALUE;
+        for (var fork : seed.forks())
+            best = Math.min(best, Math.abs(fork.x() - p.x()) + Math.abs(fork.z() - p.z()));
+        return best;
     }
 
     private Hub build(int r, Point offset, EnumMap<Direction, Integer> arms, boolean compact) {
@@ -327,9 +342,9 @@ final class RoadTerracedHub {
                 boolean opposite = (mask & 3) == 3 || (mask & 12) == 12;
                 if (!opposite && landing == null && low == high) continue;
                 int earth = height.applyAsInt(x, z) * 2;
-                int min = Math.max(earth - rules.maxEarthwork * 2, high - 1);
-                int max = Math.min(earth + rules.maxEarthwork * 2, low + 1);
-                if (min > max) continue;
+                int min = earth - rules.maxEarthwork * 2;
+                int max = earth + rules.maxEarthwork * 2;
+                // 两侧仍是各自路线的预选高度。将缝隙放入同一张约束图，交由整体接坡求解。
                 int feet = landing != null ? landing.feet2() : Math.floorDiv(low + high, 2);
                 additions.add(new Cell(x, z, Math.clamp(feet, min, max), false));
             }
