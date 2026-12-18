@@ -86,7 +86,6 @@ public final class RoadNetworkPlanner {
         for (var route : founding) protectedTreads.addAll(route.cells());
         var fixed = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
         for (var cell : protectedTreads) fixed.add(cell.key());
-        for (var hub : junctions.hubs()) protectedTreads.addAll(hub.pad());
         var road = RoadNetworkGeometry.index(built);
         java.util.function.ToIntBiFunction<Integer, Integer> ground =
                 (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z));

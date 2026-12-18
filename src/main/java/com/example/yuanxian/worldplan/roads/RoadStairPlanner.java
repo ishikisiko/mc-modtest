@@ -50,8 +50,11 @@ final class RoadStairPlanner {
         LongSet reserved = new LongOpenHashSet();
         for (var cell : fixed) reserved.add(cell.key());
         for (var hub : hubs) {
+            for (var c : hub.pad()) reserved.add(c.key());
             for (var conn : hub.connectors()) {
                 planConnector(conn, road, reserved, maximumFlight, earthwork, ground);
+                // 接点锁高时整段保留半砖，后面的普通直路扫描也不能把中间几排单独改成楼梯。
+                for (var p : conn.points()) reserved.add(Cell.key(p.x(), p.z()));
             }
         }
         for (var route : routes) {
@@ -101,9 +104,7 @@ final class RoadStairPlanner {
         var changes = flight(rows, flight, conn.uphill(), road, earthwork, ground, false);
         if (changes == null && flight > 1)
             changes = flight(rows, flight, conn.uphill(), road, earthwork, ground, true);
-        if (changes == null) return;
-        road.putAll(changes);
-        for (long key : changes.keySet()) reserved.add(key);
+        if (changes != null) road.putAll(changes);
     }
 
     private static List<List<Cell>> straightRows(List<Point> path, int start, Direction along, int radius,

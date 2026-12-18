@@ -21,6 +21,18 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RoadStairPlannerTest {
+    @Test void lockedFlightIsNotPartiallyRebuiltAsAnOrdinaryRoad() {
+        var lower = new RoadJunctionPlanner.Terrace(-3, 0, -3, 3, 0, 160);
+        var upper = new RoadJunctionPlanner.Terrace(6, 10, -3, 3, 0, 166);
+        var link = new RoadJunctionPlanner.Connector(1, 5, -2, 2, Direction.EAST);
+        var hub = new RoadJunctionPlanner.Hub(0, 0, 160, 3, 3, List.of(lower, upper), List.of(link));
+        var line = RoadGeometry.densify(List.of(new Point(-3, 0), new Point(10, 0)));
+        var route = new RoadPlan("a", "b", "", "", 5, Map.of(), List.of(), line, hub.profile());
+        var locks = List.of(new Cell(1, 0, 161, false));
+        var cells = RoadStairPlanner.plan(hub.profile(), List.of(route), List.of(hub), locks, 3, 8, (x,z) -> 80);
+        assertEquals(hub.profile(), cells);
+    }
+
     @Test void lateralApproachKeepsAFullRowBetweenTheTwoStairs() {
         var lower = new RoadJunctionPlanner.Terrace(-3, 0, -2, 2, 0, 160);
         var upper = new RoadJunctionPlanner.Terrace(4, 7, -2, 2, 0, 164);
