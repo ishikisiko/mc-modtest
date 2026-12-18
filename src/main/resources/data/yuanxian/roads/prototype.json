@@ -940,7 +940,7 @@
           38
         ]
       ],
-      "city_sha256": "dd08e1a98ae55928d95aa096374a3c39c742a1f30271089b0e3180f48a92c605",
+      "city_sha256": "dc7d0f0395182d991daa3d5981d8996f1d5e0fe2f88d34a869041f5bf222ff58",
       "gate_source_templates": {
         "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_28": "f5185db0139866537bf6c60a87e88ec8ddaada1ee826ab31151e273112f771de",
         "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_31": "22c075f24c68e002420686173067c0042e8785f0a225bbd3460115422081518c",
@@ -2222,7 +2222,7 @@
           72
         ]
       ],
-      "city_sha256": "837168b0bca41420de885d09debc72622dddf608899c74296138c9b81ee8dcd8",
+      "city_sha256": "7c6d42d82ed80f35ff9381eb0983f2c04da559ea4608f40001e0f0e16724a4ea",
       "gate_source_templates": {
         "yuanxian:province_capitals/v4/capital_ximo/tile_16_3": "00db55e3ea58a68c2494958323f4a1892acfe877c761c5301e434a5dc47baf56",
         "yuanxian:province_capitals/v4/capital_ximo/tile_15_3": "37d3a4233c8a10e4324d7d307212bd813c71034a1d6c02f5074b449a7a89351c",
@@ -3113,7 +3113,7 @@
           40
         ]
       ],
-      "city_sha256": "f091032b90aee77a435008bf822c10795c08c1632f060eb3015b93ace951863f",
+      "city_sha256": "783e8183cc4c9b623f3572ce9582fc04d5c94860bdde64a4deaee0ee751ac922",
       "gate_source_templates": {
         "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_20": "c8dc7cc85ec6d23f02a4fe319b9926a1397b41bfb62023dc0a95f8cd7a6b8902",
         "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_23": "3eee5d9f8ca79bbd53a11825b8a84b78bc7973bfaee1c89d61bfabe481c910d7",
@@ -3495,7 +3495,7 @@
           26
         ]
       ],
-      "city_sha256": "411438cc267d0344ce789823c3285cba7de1300d03ea5e76197bef97032f7b38",
+      "city_sha256": "68e646a6e0b300c10cf067d20ca3110fe02b2ac8adbbba10617a507808962644",
       "gate_source_templates": {
         "yuanxian:province_capitals/v4/capital_donghuang/tile_7_27": "d45d2e88e463ede26c23ad5efc193e2cc72e957e43c6367f61b9efe3c96e7ea2"
       }
@@ -4559,7 +4559,7 @@
           20
         ]
       ],
-      "city_sha256": "248d4323faf4e6f23902e0121e9a778137bcff403847b8926881798d8eb05837",
+      "city_sha256": "e5249623b59ad0b1529c553182e9f6071346fbd5b5b2eb054c6cdf5fe1ba8bce",
       "gate_source_templates": {
         "yuanxian:province_capitals/v4/capital_lingyue/tile_14_34": "d154365e195e2bc5d7b6ae1aa32b87f13425445f873ee6d4874577b5ac173dbf",
         "yuanxian:province_capitals/v4/capital_lingyue/tile_14_38": "b524fda4e3d269c8755a94dcf534a5a7983c0ca2eabcd4ecb34405e224aa540a",
@@ -6042,7 +6042,7 @@
           84
         ]
       ],
-      "city_sha256": "93e9043f7530c2c62e038cf434cb7ea2067c278004bc5e6d1cff279b5381ef94",
+      "city_sha256": "fde0f5d7d039d0f8fbb555a1950b28eb5134997ccbed3c64b3efa62ddde4d0bc",
       "gate_source_templates": {
         "yuanxian:province_capitals/v4/capital_moyu/tile_8_28": "5530116a94a77fefcdbc8b704e449d04ce1a3b513cae8980d3f1f2200af17a39",
         "yuanxian:province_capitals/v4/capital_moyu/tile_8_31": "9b71b54f52a489399973dae67a4280345405fe685ccd7648ed92a1863a0e11f1",
@@ -7099,7 +7099,7 @@
           68
         ]
       ],
-      "city_sha256": "a50488fe66301ab18bbbe28405ec93a5ae50da2dad4434d7d924e97dce6fe84d",
+      "city_sha256": "5f73c045193a6c56a29a95d65eb502963e4123133452a026a5728fd31ab45475",
       "gate_source_templates": {
         "yuanxian:province_capitals/v4/capital_donghai/tile_9_26": "e96d81e2dadecd712e69d91fe594b4a88f895f0f7e177b2f8a91ab736b40607a",
         "yuanxian:province_capitals/v4/capital_donghai/tile_9_28": "15b006939ce41edd7073e2910f84361fb6fdd81d2d17d8df88957fbd22358c58",
