@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.cultivation.panel;
 
 import com.example.yuanxian.cultivation.CultivationProfile;
+import com.example.yuanxian.cultivation.CultivationRecovery;
 import com.example.yuanxian.cultivation.SpiritualRoot;
 import com.example.yuanxian.cultivation.data.AdvancementDefinition;
 import com.example.yuanxian.cultivation.data.RealmStageDefinition;
@@ -380,15 +381,19 @@ public final class OverviewPage extends PanelPage {
                 context.stageName(advancement.targetRealm(), advancement.targetStage()));
         graphics.drawString(font, InkPanelTheme.fit(font, target, innerWidth), innerX, cursor, InkPanelTheme.TEXT, false);
         cursor += ROW + 1;
-        InkPanelTheme.chip(
-                graphics,
-                font,
-                context.text("screen.yuanxian.cultivation.advancement_kind."
-                        + advancement.kind().serializedName()),
-                innerX,
-                cursor,
-                InkPanelTheme.GOLD);
+        boolean automatic = advancement.automaticFrom(profile.realmId(), profile.stageId());
+        boolean restoring = CultivationRecovery.canRestore(context.registries(), profile);
+        String kind = context.text("screen.yuanxian.cultivation.advancement_kind." + advancement.kind().serializedName());
+        if (restoring) kind = automatic ? "打坐时自动复境" : "恢复原境界";
+        else if (automatic) kind = "打坐时自动突破";
+        InkPanelTheme.chip(graphics, font, kind, innerX, cursor, InkPanelTheme.GOLD);
         cursor += 14;
+        if (restoring) {
+            InkPanelTheme.condition(graphics, font, context.progressFull(),
+                    context.text("screen.yuanxian.cultivation.condition_progress"), context.progressValue(),
+                    innerX, cursor, innerWidth);
+            return;
+        }
         InkPanelTheme.condition(
                 graphics,
                 font,
@@ -398,6 +403,7 @@ public final class OverviewPage extends PanelPage {
                 innerX,
                 cursor,
                 innerWidth);
+        if (automatic) return;
         cursor += ROW + 1;
         InkPanelTheme.pair(
                 graphics,

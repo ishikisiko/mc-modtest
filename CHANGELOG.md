@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.206.0-fix3
+
+- 修复觉醒灵根后首次打坐无法自动进入炼气一层的问题。普通打坐和灵石修炼都会在修为满后继续积累稳定度，两项都满就自动晋层，接着修炼下一层。从已感气开始可连续修到炼气三层圆满，此时收功并提示服用开脉丹。
+
 ## 0.206.0-fix2
 
 - 修复部分种子在新建修仙世界时因山口路坡过陡而崩溃的问题。宗门支路与官道交汇处无法铺平时，规划器会为该支路另选接入点，并重新检查整张路网。

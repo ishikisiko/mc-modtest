@@ -1,5 +1,6 @@
 package com.example.yuanxian.cultivation.meditation;
 
+import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.data.AdvancementDefinition;
 import com.example.yuanxian.cultivation.data.AdvancementKind;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
@@ -104,6 +105,33 @@ class MeditationSessionTest {
         assertFalse(session.matchesSource(
                 ModCultivationRegistries.QI_REFINING_REALM_ID,
                 ModCultivationRegistries.QI_REFINING_1_STAGE_ID));
+    }
+
+    @Test
+    void automaticAdvancementKeepsBreathingClockModeAnchorAndRemainders() {
+        for (var mode : new MeditationMode[]{MeditationMode.NORMAL, MeditationMode.SPIRIT}) {
+            var session = new MeditationSession(mode, ModCultivationRegistries.MORTAL_REALM_ID,
+                    ModCultivationRegistries.MORTAL_QI_SENSED_STAGE_ID, 1, 64, 3, Level.OVERWORLD);
+            for (int i = 0; i < MeditationManager.PREPARATION_TICKS; i++) session.advancePreparation();
+            for (int i = 0; i < 90; i++) session.advanceMeditationTick();
+            var remainder = new BasicBreathingSettlement.Remainders(123);
+            session.settlementSucceeded(remainder);
+            var next = CultivationProfile.defaultProfile().withRealmAndStage(
+                    ModCultivationRegistries.QI_REFINING_REALM_ID, ModCultivationRegistries.QI_REFINING_1_STAGE_ID);
+            session.continueAfterAdvancement(next);
+            assertTrue(session.matchesSource(next.realmId(), next.stageId()));
+            assertFalse(session.matchesSource(ModCultivationRegistries.MORTAL_REALM_ID,
+                    ModCultivationRegistries.MORTAL_QI_SENSED_STAGE_ID));
+            assertEquals(MeditationState.meditating(mode), session.status(MeditationStopReason.ADVANCEMENT_COMPLETED).state());
+            assertEquals(mode, session.mode());
+            assertEquals(remainder, session.settlementRemainders());
+            assertTrue(session.moved(1.1, 64, 3));
+            for (int i = 1; i < BasicBreathingSettlement.SETTLEMENT_INTERVAL_TICKS; i++) {
+                assertFalse(session.advanceMeditationTick());
+            }
+            assertTrue(session.advanceMeditationTick());
+            assertTrue(session.recoveryDue(100, 20));
+        }
     }
 
     @Test

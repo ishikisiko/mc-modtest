@@ -120,9 +120,14 @@ public final class MeditationManager {
         if (rejection != MeditationStopReason.NONE) {
             return reject(player, rejection);
         }
+        var startReason = MeditationStopReason.START_ACCEPTED;
         if (mode == MeditationMode.NORMAL || mode == MeditationMode.SPIRIT) {
             var ready = AdvancementProfileTransition.automaticReplacement(player.registryAccess(), profile, resolved.stage());
-            if (ready.isPresent()) return completeOrdinaryStage(player, ready.orElseThrow(), null);
+            if (ready.isPresent()) {
+                profile = ready.orElseThrow();
+                startReason = commitOrdinaryStage(player, profile);
+                if (startReason != MeditationStopReason.ADVANCEMENT_COMPLETED) return reject(player, startReason);
+            }
         }
 
         MeditationSession session = new MeditationSession(
@@ -133,7 +138,7 @@ public final class MeditationManager {
                 player.getY(),
                 player.getZ(),
                 player.level().dimension());
-        return begin(player, session, MeditationStopReason.START_ACCEPTED);
+        return begin(player, session, startReason);
     }
 
     /**
@@ -311,9 +316,7 @@ public final class MeditationManager {
             }
         }
         if (rejection == MeditationStopReason.NONE && definition.breakthroughPill().isPresent()) {
-            var pill = BuiltInRegistries.ITEM.get(definition.breakthroughPill().orElseThrow());
-            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_required",
-                    pill.getDescription()), true);
+            showRequiredPill(player, definition);
             return status(player);
         }
         if (rejection == MeditationStopReason.NONE && !targetExists(player, definition)) {
@@ -337,10 +340,13 @@ public final class MeditationManager {
         if(!foundation && pillQuality!=0)return reject(player,MeditationStopReason.ADVANCEMENT_UNAVAILABLE);
         AdvancementContext context = new AdvancementContext(
                 profile.realmId(), profile.stageId(), cap, definition);
-        if (AdvancementProfileTransition.automaticStage(context)) {
+        if (definition.automaticFrom(profile.realmId(), profile.stageId())) {
             if (!AdvancementProfileTransition.full(profile, context, resolved.stage().stabilityCap().orElseThrow()))
                 return reject(player, MeditationStopReason.ADVANCEMENT_STABILITY_REQUIRED);
-            return completeOrdinaryStage(player, AdvancementProfileTransition.successReplacement(profile, context), null);
+            var replacement = AdvancementProfileTransition.successReplacement(profile, context);
+            var status = MeditationStatus.idle(commitOrdinaryStage(player, replacement));
+            notifyStatus(player, status);
+            return status;
         }
         MeditationSession session = MeditationSession.advancement(
                 context,
@@ -705,27 +711,55 @@ public final class MeditationManager {
             // A notification failure after installation must not refund an earned array bonus.
             gathering.finish(CultivationService.getProfile(player).equals(plan.replacement()));
         }
-        // Advance only after the current stage's payment, practice and array bonus have settled.
-        var profile = CultivationService.getProfile(player);
-        if (SESSIONS.get(player.getUUID()) != session || !session.matchesSource(profile.realmId(), profile.stageId())) return;
-        AdvancementProfileTransition.automaticReplacement(player.registryAccess(), profile, resolved.stage())
-                .ifPresent(replacement -> completeOrdinaryStage(player, replacement, session));
+        // 本批灵石、熟练度和聚灵阵余能都按原阶段结算，下一批再用新阶段。
+        checkAdvancementAfterSettlement(player, session, current, resolved.stage());
     }
 
-    private static MeditationStatus completeOrdinaryStage(ServerPlayer player, CultivationProfile replacement,
-            MeditationSession session) {
-        if (session != null) SESSIONS.remove(player.getUUID(), session);
-        var reason = MeditationStopReason.ADVANCEMENT_INVALIDATED;
+    private static void checkAdvancementAfterSettlement(ServerPlayer player, MeditationSession session,
+            CultivationProfile before, RealmStageDefinition stage) {
+        var profile = CultivationService.getProfile(player);
+        if (SESSIONS.get(player.getUUID()) != session || !session.matchesSource(profile.realmId(), profile.stageId())) return;
+        var next = AdvancementProfileTransition.automaticReplacement(player.registryAccess(), profile, stage);
+        if (next.isPresent()) {
+            var replacement = next.orElseThrow();
+            var reason = commitOrdinaryStage(player, replacement);
+            if (SESSIONS.get(player.getUUID()) != session) return;
+            if (reason != MeditationStopReason.ADVANCEMENT_COMPLETED) {
+                requestStop(player, reason);
+                return;
+            }
+            session.continueAfterAdvancement(replacement);
+            notifyStatus(player, session.status(reason));
+            return;
+        }
+
+        if (!AdvancementProfileTransition.reachedManualGate(player.registryAccess(), before, profile, stage)) return;
+        requestStop(player, MeditationStopReason.REQUESTED);
+        var definition = stage.advancement().orElseThrow();
+        boolean restoring = CultivationRecovery.canRestore(player.registryAccess(), profile);
+        if (!restoring && definition.breakthroughPill().isPresent()) {
+            showRequiredPill(player, definition);
+        } else {
+            player.displayClientMessage(Component.literal("按 ").append(Component.keybind("key.yuanxian.start_advancement"))
+                    .append(restoring ? " 恢复原境界。" : " 选择突破方式。"), true);
+        }
+    }
+
+    private static void showRequiredPill(ServerPlayer player, AdvancementDefinition definition) {
+        var pill = BuiltInRegistries.ITEM.get(definition.breakthroughPill().orElseThrow());
+        player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_required",
+                pill.getDescription()), true);
+    }
+
+    private static MeditationStopReason commitOrdinaryStage(ServerPlayer player, CultivationProfile replacement) {
         try {
             var result = CultivationService.replaceProfile(player, replacement);
-            if (result.success()) reason = MeditationStopReason.ADVANCEMENT_COMPLETED;
-            else LOGGER.warn("Ordinary advancement commit failed for {}: {}", player.getGameProfile().getName(), result.message());
+            if (result.success()) return MeditationStopReason.ADVANCEMENT_COMPLETED;
+            LOGGER.warn("Ordinary advancement commit failed for {}: {}", player.getGameProfile().getName(), result.message());
         } catch (RuntimeException exception) {
             LOGGER.error("Ordinary advancement commit threw for {}", player.getGameProfile().getName(), exception);
         }
-        var status = MeditationStatus.idle(reason);
-        notifyStatus(player, status);
-        return status;
+        return MeditationStopReason.ADVANCEMENT_INVALIDATED;
     }
 
     private static void settleReformation(ServerPlayer player, CultivationProfile current) {

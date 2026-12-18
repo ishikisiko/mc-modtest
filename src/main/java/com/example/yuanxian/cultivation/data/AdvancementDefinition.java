@@ -68,6 +68,16 @@ public record AdvancementDefinition(
         return quality >= 1 && quality <= 4 && breakthroughPill.filter(item::equals).isPresent();
     }
 
+    public boolean automaticFrom(ResourceLocation sourceRealm, ResourceLocation sourceStage) {
+        if (kind != AdvancementKind.ORDINARY || breakthroughPill.isPresent()) return false;
+        if (targetRealm.equals(sourceRealm)) return true;
+        // 只有感气入炼气能随打坐跨境界。结婴也标为普通进阶，但必须由玩家选择路线。
+        return sourceRealm.equals(ModCultivationRegistries.MORTAL_REALM_ID)
+                && sourceStage.equals(ModCultivationRegistries.MORTAL_QI_SENSED_STAGE_ID)
+                && targetRealm.equals(ModCultivationRegistries.QI_REFINING_REALM_ID)
+                && targetStage.equals(ModCultivationRegistries.QI_REFINING_1_STAGE_ID);
+    }
+
     private static void requireNonNegative(int value, String name) {
         if (value < 0) {
             throw new IllegalArgumentException(

@@ -1,5 +1,6 @@
 package com.example.yuanxian.cultivation.meditation;
 
+import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.data.AdvancementKind;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -20,8 +21,8 @@ final class MeditationSession {
 
     boolean refining() { return refinementRevision >= 0; }
     private StudyProgress studyProgress;
-    private final ResourceLocation sourceRealm;
-    private final ResourceLocation sourceStage;
+    private ResourceLocation sourceRealm;
+    private ResourceLocation sourceStage;
     private final double anchorX;
     private final double anchorY;
     private final double anchorZ;
@@ -197,6 +198,15 @@ final class MeditationSession {
     boolean matchesSource(ResourceLocation realm, ResourceLocation stage) {
         return (sourceRealm == null || sourceRealm.equals(realm))
                 && (sourceStage == null || sourceStage.equals(stage));
+    }
+
+    /** 只跟随本轮吐纳已提交的晋层，保留坐标、调息计时和熟练度余量。 */
+    void continueAfterAdvancement(CultivationProfile advanced) {
+        if (!state.meditating() || (mode != MeditationMode.NORMAL && mode != MeditationMode.SPIRIT)) {
+            throw new IllegalStateException("Only active cultivation can continue after advancement");
+        }
+        sourceRealm = advanced.realmId();
+        sourceStage = advanced.stageId();
     }
 
     boolean moved(double x, double y, double z) {

@@ -16,21 +16,16 @@ public final class AdvancementProfileTransition {
     private AdvancementProfileTransition() {
     }
 
-    static boolean automaticStage(AdvancementContext context) {
-        var definition = context.definition();
-        return definition.targetRealm().equals(context.sourceRealm())
-                && definition.kind() == AdvancementKind.ORDINARY && definition.breakthroughPill().isEmpty();
-    }
-
-    /** 身处普通小阶段时，同一套规则处理打坐前已达标和本轮刚达标的档案。 */
+    /** 开始打坐和每批吐纳结算后都只检查当前这一级。 */
     static Optional<CultivationProfile> automaticReplacement(
             RegistryAccess access, CultivationProfile profile, RealmStageDefinition source) {
         var definition = source.advancement().orElse(null);
         long cap = source.cultivationCap().orElse(0L);
         if (!profile.stageId().equals(source.id()) || definition == null || cap == 0
-                || profile.cultivationProgress() < cap) return Optional.empty();
+                || profile.cultivationProgress() < cap || !definition.automaticFrom(profile.realmId(), source.id())) {
+            return Optional.empty();
+        }
         var context = new AdvancementContext(profile.realmId(), profile.stageId(), cap, definition);
-        if (!automaticStage(context)) return Optional.empty();
         if (CultivationRecovery.canRestore(access, profile)) {
             var target = new CultivationMemory.Stage(definition.targetRealm(), definition.targetStage());
             return CultivationRecovery.covers(access, profile, target)
@@ -41,6 +36,18 @@ public final class AdvancementProfileTransition {
                 .map(realms -> realms.get(definition.targetRealm())).orElse(null);
         return targetRealm != null && targetRealm.containsStage(definition.targetStage())
                 ? Optional.of(successReplacement(profile, context)) : Optional.empty();
+    }
+
+    /** 只在刚达到手动冲关条件的这一批收功，之后仍可主动打坐调息。 */
+    static boolean reachedManualGate(RegistryAccess access, CultivationProfile before,
+            CultivationProfile after, RealmStageDefinition source) {
+        var rule = source.advancement().orElse(null);
+        long cap = source.cultivationCap().orElse(0L);
+        if (rule == null || cap == 0 || after.cultivationProgress() < cap
+                || rule.automaticFrom(after.realmId(), source.id())) return false;
+        int required = CultivationRecovery.canRestore(access, after) ? 0 : rule.requiredStability();
+        return after.stability() >= required
+                && (before.cultivationProgress() < cap || before.stability() < required);
     }
 
     static CultivationProfile restorationReplacement(CultivationProfile current, AdvancementContext context) {

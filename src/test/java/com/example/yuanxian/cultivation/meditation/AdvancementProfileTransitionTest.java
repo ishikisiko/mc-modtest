@@ -8,6 +8,8 @@ import com.example.yuanxian.cultivation.data.AdvancementKind;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.RealmDefinition;
 import com.example.yuanxian.cultivation.data.RealmStageDefinition;
+import com.example.yuanxian.cultivation.root.SpiritualRootAwakeningService;
+import com.example.yuanxian.cultivation.root.SpiritualRootGenerator;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
@@ -25,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -123,20 +126,93 @@ class AdvancementProfileTransitionTest {
         var advance = new AdvancementDefinition(realm, target, AdvancementKind.ORDINARY, 100, 500, 250, 0);
         var step = new AdvancementContext(realm, source, 1000, advance);
         var full = sensedProfile().withRealmAndStage(realm, source).withCultivationProgress(1000).withStability(600);
-        assertTrue(AdvancementProfileTransition.automaticStage(step));
+        assertTrue(advance.automaticFrom(realm, source));
         assertTrue(AdvancementProfileTransition.full(full, step, 600));
         assertFalse(AdvancementProfileTransition.full(full.withStability(599), step, 600));
         assertFalse(AdvancementProfileTransition.full(full.withCultivationProgress(999), step, 600));
         assertEquals(target, AdvancementProfileTransition.successReplacement(full, step).stageId());
         var pill = new AdvancementDefinition(realm, target, AdvancementKind.ORDINARY, 100, 500, 250, 0,
                 java.util.Optional.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("yuanxian", "kaimai_dan")));
-        assertFalse(AdvancementProfileTransition.automaticStage(new AdvancementContext(realm, source, 1000, pill)));
-        assertFalse(AdvancementProfileTransition.automaticStage(ordinaryContext()));
+        assertFalse(pill.automaticFrom(realm, source));
+    }
+
+    @Test
+    void awakenedMortalEntersQiOneOnlyAfterConsolidation() throws IOException {
+        var access = realmRegistry();
+        var awakened = SpiritualRootAwakeningService.awaken(CultivationProfile.defaultProfile(), 1L, new UUID(0, 1),
+                List.of(new SpiritualRootGenerator.ElementCandidate(ModCultivationRegistries.FIRE_ELEMENT_ID, 1)),
+                replacement -> true);
+        assertTrue(awakened.success());
+        var current = CultivationRecovery.remember(access, awakened.profile())
+                .learnTechnique(ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID);
+        var source = access.registryOrThrow(ModCultivationRegistries.REALMS)
+                .get(current.realmId()).stage(current.stageId()).orElseThrow();
+        long cap = source.cultivationCap().orElseThrow();
+        int stable = source.stabilityCap().orElseThrow();
+        var accrual = new BasicBreathingSettlement.Accrual(0, BasicBreathingSettlement.Remainders.ZERO);
+        for (var mode : List.of(MeditationMode.NORMAL, MeditationMode.SPIRIT)) {
+            var filled = BasicBreathingSettlement.plan(current.withCultivationProgress(cap - 1), cap, mode, accrual, true);
+            assertEquals(cap, filled.replacement().cultivationProgress());
+            assertEquals(0, filled.replacement().stability());
+            assertTrue(AdvancementProfileTransition.automaticReplacement(access, filled.replacement(), source).isEmpty());
+
+            var almost = filled.replacement().withStability(stable - 1);
+            assertTrue(AdvancementProfileTransition.automaticReplacement(access, almost, source).isEmpty());
+            var last = BasicBreathingSettlement.plan(almost, cap, mode, accrual, true);
+            assertFalse(last.consumeSpiritStones());
+            var advanced = AdvancementProfileTransition.automaticReplacement(access, last.replacement(), source)
+                    .orElseThrow(() -> new AssertionError("已感气时修为和稳定度都满了，应自动进入炼气一层"));
+            assertEquals(ModCultivationRegistries.QI_REFINING_REALM_ID, advanced.realmId());
+            assertEquals(ModCultivationRegistries.QI_REFINING_1_STAGE_ID, advanced.stageId());
+            assertEquals(0, advanced.cultivationProgress());
+            assertEquals(stable / 2, advanced.stability());
+            assertEquals(current.spiritualRoot(), advanced.spiritualRoot());
+            assertEquals(advanced, AdvancementProfileTransition.automaticReplacement(access,
+                    current.withCultivationProgress(cap).withStability(stable), source).orElseThrow());
+        }
+    }
+
+    @Test
+    void qiMeditationStopsOnlyAtPillsAndMajorTrials() throws IOException {
+        var access = realmRegistry();
+        var realms = access.registryOrThrow(ModCultivationRegistries.REALMS);
+        for (var realm : ModCultivationRegistries.REQUIRED_REALM_IDS) {
+            if (realm.equals(ModCultivationRegistries.MORTAL_REALM_ID)) continue;
+            for (var source : realms.get(realm).stages()) {
+                var rule = source.advancement().orElse(null);
+                if (rule == null) continue;
+                var full = sensedProfile().withRealmAndStage(realm, source.id())
+                        .withCultivationProgress(source.cultivationCap().orElseThrow())
+                        .withStability(source.stabilityCap().orElseThrow());
+                var almost = full.withStability(full.stability() - 1);
+                boolean manual = !rule.targetRealm().equals(realm) || rule.breakthroughPill().isPresent();
+                assertEquals(manual, AdvancementProfileTransition.automaticReplacement(access, full, source).isEmpty(),
+                        source.id().toString());
+                assertFalse(AdvancementProfileTransition.reachedManualGate(access, almost, almost, source));
+                assertEquals(manual, AdvancementProfileTransition.reachedManualGate(access, almost, full, source),
+                        source.id().toString());
+                assertFalse(AdvancementProfileTransition.reachedManualGate(access, full, full, source));
+            }
+        }
+    }
+
+    @Test
+    void restoringAtAPillStageWaitsForManualRestorationAsSoonAsProgressIsFull() throws IOException {
+        var access = realmRegistry();
+        var realm = ModCultivationRegistries.QI_REFINING_REALM_ID;
+        var dropped = CultivationRecovery.death(access, sensedProfile().withRealmAndStage(realm, qiStage(access, 4).id()));
+        var source = qiStage(access, 2);
+        assertEquals(source.id(), dropped.stageId());
+        var full = dropped.withCultivationProgress(source.cultivationCap().orElseThrow());
+        assertEquals(0, full.stability());
+        assertTrue(AdvancementProfileTransition.automaticReplacement(access, full, source).isEmpty());
+        assertTrue(AdvancementProfileTransition.reachedManualGate(access, dropped, full, source));
+        assertFalse(AdvancementProfileTransition.reachedManualGate(access, full, full.withStability(1), source));
     }
 
     @Test
     void qiOneCanAdvanceWithAnAlreadyFullProfileOrAfterTheFinalConsolidationBatch() throws IOException {
-        var access = qiRegistry();
+        var access = realmRegistry();
         var source = qiStage(access, 0);
         long cap = source.cultivationCap().orElseThrow();
         int stable = source.stabilityCap().orElseThrow();
@@ -160,8 +236,8 @@ class AdvancementProfileTransitionTest {
     }
 
     @Test
-    void deathFromQiThreeAllowsAutomaticRestorationFromQiOneWithoutOverridingPillGates() throws IOException {
-        var access = qiRegistry();
+    void deathFromQiThreeAllowsAutomaticRestorationFromQiOne() throws IOException {
+        var access = realmRegistry();
         var realm = ModCultivationRegistries.QI_REFINING_REALM_ID;
         var source = qiStage(access, 0);
         var dropped = CultivationRecovery.death(access, sensedProfile().withRealmAndStage(realm, qiStage(access, 2).id()));
@@ -178,20 +254,25 @@ class AdvancementProfileTransitionTest {
         assertEquals(restored, AdvancementProfileTransition.automaticReplacement(access,
                 capped.withStability(source.stabilityCap().orElseThrow()), source).orElseThrow());
 
-        for (int index : List.of(2, 5, 8)) { // 开脉丹及筑基入口
-            var gated = qiStage(access, index);
-            var full = sensedProfile().withRealmAndStage(realm, gated.id())
-                    .withCultivationProgress(gated.cultivationCap().orElseThrow())
-                    .withStability(gated.stabilityCap().orElseThrow());
-            assertTrue(AdvancementProfileTransition.automaticReplacement(access, full, gated).isEmpty());
-        }
+        var mortal = CultivationRecovery.death(access, dropped);
+        var sensed = access.registryOrThrow(ModCultivationRegistries.REALMS)
+                .get(mortal.realmId()).stage(mortal.stageId()).orElseThrow();
+        assertEquals(ModCultivationRegistries.MORTAL_QI_SENSED_STAGE_ID, mortal.stageId());
+        var back = AdvancementProfileTransition.automaticReplacement(access,
+                mortal.withCultivationProgress(sensed.cultivationCap().orElseThrow()), sensed).orElseThrow();
+        assertEquals(source.id(), back.stageId());
+        assertEquals(0, back.stability());
+        assertEquals(mortal.memory(), back.memory());
     }
 
-    private static RegistryAccess qiRegistry() throws IOException {
+    private static RegistryAccess realmRegistry() throws IOException {
         var registry = new MappedRegistry<>(ModCultivationRegistries.REALMS, Lifecycle.stable());
-        var qi = ModCultivationRegistries.QI_REFINING_REALM_ID;
-        try (var file = Files.newBufferedReader(Path.of("src/main/resources/data/yuanxian/yuanxian/realm/qi_refining.json"))) {
-            Registry.registerForHolder(registry, qi, RealmDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(file)).getOrThrow());
+        var directory = Path.of("src/main/resources/data/yuanxian/yuanxian/realm");
+        for (var id : ModCultivationRegistries.REQUIRED_REALM_IDS) {
+            try (var file = Files.newBufferedReader(directory.resolve(id.getPath() + ".json"))) {
+                Registry.registerForHolder(registry, id,
+                        RealmDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(file)).getOrThrow());
+            }
         }
         registry.freeze();
         return new RegistryAccess.ImmutableRegistryAccess(List.of(registry));

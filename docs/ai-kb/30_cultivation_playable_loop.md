@@ -219,16 +219,15 @@ No progress or stability overflow is stored or transferred.
 
 ## Advancement
 
-Advancement reuses the transient manager and the meditation eligibility and
-interruption boundary. N carries no target or rule. The current stage definition
-owns the explicit target, kind, duration, stability requirement, compatibility
-cost, and interruption loss.
+普通打坐和灵石修炼共用 `AdvancementDefinition.automaticFrom` 判断自动晋层。已感气进入炼气一层，以及同境界内无需服丹的普通进阶，在修为与稳定度都满后立即结算。复境沿用历史最高阶段，只要求修为达标。开始打坐前已经达标的玩家直接从下一层开始准备。
+
+每批先完成原阶段的扣费、聚灵阵和熟练度结算，再由 `CultivationService` 提交一次晋层。只有这次提交成功，`MeditationSession` 才把会话绑定到新阶段，下一批按新阶段计费。外部改境仍会中断。手动关口刚达标时收功；此后主动打坐仍能调息。每次结算最多晋升一层，同一次打坐可以跨过多层。
 
 | Transition | Duration | Required stability | Exact-cap result | Interrupt loss |
 |---|---:|---:|---:|---:|
-| qi-sensed mortal -> Qi I (`1000`) | 100 | 500 | 250 | 0 |
-| Qi I -> Qi II (`1100`) | 100 | 550 | 275 | 0 |
-| Qi II -> Qi III (`1200`) | 120 | 600 | 300 | 0 |
+| qi-sensed mortal -> Qi I (`1000`) | 即时 | 500 | 250 | 0 |
+| Qi I -> Qi II (`1100`) | 即时 | 550 | 275 | 0 |
+| Qi II -> Qi III (`1200`) | 即时 | 600 | 300 | 0 |
 | Qi III -> Qi IV bottleneck (`1300`) | 200 | 650 | 325 | 5 |
 
 Completion is deterministic and revalidated on the final tick. It performs one
@@ -237,8 +236,7 @@ integer-floor half of actual current stability, preserves every unrelated v3
 field, synchronizes once, and returns to idle. The authored compatibility cost
 equals required stability minus its floor-half, but is not used as a fixed
 runtime subtraction.
-There is no random failure, overflow transfer, or chained
-multi-stage advancement. Ordinary interruption costs nothing; a
+There is no random failure or overflow transfer in these four steps. Ordinary interruption costs nothing; a
 player/world interruption of an authored bottleneck costs its data-defined
 loss. The preserved Qi-III and new Qi-VI losses are 5, Qi-IX to Foundation is
 10, and Foundation-late to Golden Core is 20. Clean
