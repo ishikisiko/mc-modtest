@@ -37,7 +37,6 @@ public final class MarketContent {
 
     static {
         StreetBlock.register(BLOCKS);
-        QuarterBlock.register(BLOCKS, ITEMS);
         CATALOG.blocks().forEach((id, spec) -> addBlock(id, spec.get(1).getAsString(), spec.get(3).getAsInt(), null));
         CATALOG.shops().forEach((id, counter) -> {
             var shop = counter.menu() == null ? null : CATALOG.shop("donghuang", counter.name(), counter.menu());
@@ -53,9 +52,12 @@ public final class MarketContent {
             }
             ITEMS.registerItem(id, properties -> new MarketFoodItem(properties, food));
         });
+        // 雕构随拆取、选取保留具体形制。街市物品栏只列货单物品，避免逐组显示默认的第一个构件。
+        var marketItems = List.copyOf(ITEMS.getEntries());
+        QuarterBlock.register(BLOCKS, ITEMS);
         TABS.register("market", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.yuanxian.market"))
                 .icon(() -> new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("yuanxian:market_fish_lamp"))))
-                .displayItems((params, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get()))).build());
+                .displayItems((params, output) -> marketItems.forEach(item -> output.accept(item.get()))).build());
     }
 
     private static void protect(MobEffectEvent.Applicable event) {
