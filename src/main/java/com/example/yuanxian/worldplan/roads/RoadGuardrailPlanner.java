@@ -142,32 +142,23 @@ public final class RoadGuardrailPlanner {
 
     /** 拆除任何 2×2 实心护栏团块中偏内侧的那一格，保持四邻连通且整段维持单列线条。 */
     private static void pruneTwoByTwoClumps(Set<Long> selected, Map<Long, Cell> eligible, Map<Long, Cell> all) {
-        boolean changed = true;
-        while (changed) {
-            changed = false;
-            var keys = selected.stream().sorted().toList();
-            for (long key : keys) {
-                if (!selected.contains(key)) continue;
-                Cell origin = all.get(key);
-                int x = origin.x(), z = origin.z();
-                long[] quad = {
-                        Cell.key(x, z), Cell.key(x + 1, z),
-                        Cell.key(x, z + 1), Cell.key(x + 1, z + 1)
-                };
-                if (!selected.contains(quad[1]) || !selected.contains(quad[2]) || !selected.contains(quad[3])) continue;
-                long drop = quad[0];
-                int worstScore = Integer.MIN_VALUE;
-                for (long q : quad) {
-                    int score = clumpDropScore(all.get(q), eligible, all);
-                    if (score > worstScore || (score == worstScore && q > drop)) {
-                        worstScore = score;
-                        drop = q;
-                    }
+        // 去掉柱子不会形成新的实心方阵，全路网只需按固定顺序扫描一次。
+        for (long key : selected.stream().sorted().toList()) {
+            if (!selected.contains(key)) continue;
+            Cell origin = all.get(key);
+            int x = origin.x(), z = origin.z();
+            long[] quad = {key, Cell.key(x + 1, z), Cell.key(x, z + 1), Cell.key(x + 1, z + 1)};
+            if (!selected.contains(quad[1]) || !selected.contains(quad[2]) || !selected.contains(quad[3])) continue;
+            long drop = key;
+            int worstScore = Integer.MIN_VALUE;
+            for (long q : quad) {
+                int score = clumpDropScore(all.get(q), eligible, all);
+                if (score > worstScore || (score == worstScore && q > drop)) {
+                    worstScore = score;
+                    drop = q;
                 }
-                selected.remove(drop);
-                changed = true;
-                break;
             }
+            selected.remove(drop);
         }
     }
 

@@ -340,7 +340,8 @@ final class RoadTerracedHub {
                 }
                 if (Integer.bitCount(mask) < 2) continue;
                 boolean opposite = (mask & 3) == 3 || (mask & 12) == 12;
-                if (!opposite && landing == null && low == high) continue;
+                // 平整的直角转角留给石缘与指路牌，只有夹在两段路之间或标高不齐的缺口才并入路面。
+                if (!opposite && low == high) continue;
                 int earth = height.applyAsInt(x, z) * 2;
                 int min = earth - rules.maxEarthwork * 2;
                 int max = earth + rules.maxEarthwork * 2;

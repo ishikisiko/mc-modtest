@@ -117,11 +117,14 @@ final class RoadJunctionGrades {
         for (var c : body) {
             var col = graph.at.get(c.key());
             int low = col.node.low + col.offset, high = col.node.high + col.offset;
-            if (col.node.platform >= 0) locks.add(c.key());
+            if (col.node.platform >= 0) {
+                locks.add(c.key());
+                continue;
+            }
             // 单格凹凸只移动半格，远离边界的路列无需另存一份上下限。
             int value = Math.clamp(c.feet2(), low, high);
             if (value == low || value == high) bounds.put(c.key(), new int[]{low, high});
-            if (value != col.node.high) {
+            if (value < high) {
                 col.node.high = value;
                 graph.enqueue(col.node);
             }
@@ -133,7 +136,8 @@ final class RoadJunctionGrades {
         for (var c : body) {
             var col = graph.at.get(c.key());
             int value = col.node.high + col.offset;
-            if (value == col.node.low + col.offset) locks.add(c.key());
+            if (col.node.platform < 0 && col.node.low == col.node.high && !bounds.containsKey(c.key()))
+                bounds.put(c.key(), new int[]{value, value + 1});
             result.add(new Cell(c.x(), c.z(), value, false));
         }
         var smoothed = RoadTerracedHub.smoothIsolatedExtrema(result, locks, bounds);
