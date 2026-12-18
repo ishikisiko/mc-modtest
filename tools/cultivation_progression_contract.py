@@ -6,6 +6,7 @@ retained first-four regression anchors; it never synthesizes runtime progression
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +66,15 @@ def unique_object(pairs):
 
 def integer(value: Any, lo: int, hi: int) -> bool:
     return type(value) is int and lo <= value <= hi
+
+
+def without_foundation_roll(source: str) -> str:
+    """筑基丹在受理时单独掷点，普通吐纳和自动晋层仍须确定性结算。"""
+    return re.sub(
+        r"session\.foundationSuccess\s*=\s*(?:com\.example\.yuanxian\.alchemy\.)?"
+        r"FoundationRules\.get\(\)\.succeeds\(pillQuality,\s*player\.getRandom\(\)\.nextInt\(100\)\)",
+        "", source, count=1,
+    )
 
 
 def validate_progression(root: Path, *, cross_files: bool = False) -> tuple[list[tuple[Path, str]], set[Path]]:

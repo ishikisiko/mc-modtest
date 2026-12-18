@@ -88,6 +88,13 @@ class CultivationGainValidationTest(unittest.TestCase):
 
         self.assert_error_contains(result, "settlement interval must be exactly 10 eligible ticks")
 
+    def test_ordinary_advancement_must_not_restart_the_breathing_clock(self) -> None:
+        path = self.find_java(r"void continueAfterAdvancement\(")
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("sourceRealm = advanced.realmId();",
+                                     "activeMeditationTicks = 0; sourceRealm = advanced.realmId();"), encoding="utf-8")
+        self.assert_error_contains(self.validate(), "preserve the continuous breathing clock")
+
     def test_fixed_spirit_result_drift_is_rejected(self) -> None:
         path = self.find_java(r"SPIRIT[A-Z_]*PROGRESS[A-Z_]*\s*=\s*50\b")
         text = path.read_text(encoding="utf-8")

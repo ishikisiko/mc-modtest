@@ -91,8 +91,8 @@ class CultivationMeditationValidationTest(unittest.TestCase):
     def test_extra_intent_action_is_rejected(self) -> None:
         self.mutate(
             "src/main/java/com/example/yuanxian/cultivation/network/MeditationIntentAction.java",
-            "START_BREAKTHROUGH\n}",
-            "START_BREAKTHROUGH,\n    SET_RATE\n}",
+            "START_BREAKTHROUGH,",
+            "START_BREAKTHROUGH,\n    SET_RATE,",
         )
 
         result = self.validate()

@@ -183,8 +183,7 @@ class CultivationMeditationValidator:
             (path, text)
             for path, text in network_sources.items()
             if "CustomPacketPayload" in text
-            and path.name != "FateIntentPayload.java"
-            and re.search(r"record\s+\w*IntentPayload\s*\(", text)
+            and re.search(r"record\s+MeditationIntentPayload\s*\(", text)
         ]
         if len(candidates) != 1:
             self.error(
@@ -200,7 +199,7 @@ class CultivationMeditationValidator:
         intent = self._find_intent_payload(network_sources)
         if intent is not None:
             path, text = intent
-            record = re.search(r"record\s+\w*IntentPayload\s*\(([^)]*)\)", text, re.DOTALL)
+            record = re.search(r"record\s+MeditationIntentPayload\s*\(([^)]*)\)", text, re.DOTALL)
             if record is None:
                 self.error(path, "meditation intent must be an immutable record")
             else:
@@ -252,7 +251,12 @@ class CultivationMeditationValidator:
 
         action_path = JAVA / "cultivation/network/MeditationIntentAction.java"
         action_source = self.read(action_path)
-        expected_actions = {"START_NORMAL", "START_SPIRIT", "STOP", "START_BREAKTHROUGH"}
+        expected_actions = {
+            "START_NORMAL", "START_SPIRIT", "STOP", "START_BREAKTHROUGH",
+            "TRIAL_FOUNDATION_HEAVEN", "TRIAL_GOLDEN_LOW", "TRIAL_GOLDEN_MIDDLE", "TRIAL_GOLDEN_HIGH",
+            "NASCENT_REFINE", "NASCENT_DUEL", "NASCENT_REFORM",
+            "SPIRIT_LOW", "SPIRIT_MIDDLE", "SPIRIT_HIGH",
+        }
         actual_actions: set[str] = set()
         if action_source is not None:
             enum_match = re.search(
@@ -453,7 +457,7 @@ def main() -> int:
     print(
         "cultivation meditation validation passed: "
         f"checked_files={result.checked_files}; preparation=40; damage_window=100; "
-        "input=one-of-4-actions; h_tabs=profile+meditation"
+        "input=one-bounded-action; h_tabs=profile+meditation"
     )
     return 0
 

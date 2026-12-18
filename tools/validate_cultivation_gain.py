@@ -14,11 +14,11 @@ from typing import Any
 
 if __package__:
     from .cultivation_progression_contract import (
-        PLAYABLE_CHAIN, validate_progression,
+        PLAYABLE_CHAIN, validate_progression, without_foundation_roll,
     )
 else:
     from cultivation_progression_contract import (
-        PLAYABLE_CHAIN, validate_progression,
+        PLAYABLE_CHAIN, validate_progression, without_foundation_roll,
     )
 
 
@@ -357,9 +357,7 @@ class CultivationGainValidator:
             self.error(JAVA / "cultivation", "unfunded spirit batches must use the normal affinity result")
         if not re.search(r"(?:settlement|activeMeditation|meditating)", combined, re.IGNORECASE):
             self.error(JAVA / "cultivation", "gain must be gated by an active meditation settlement")
-        # Foundation advancement rolls independently of ordinary settlement.
-        ordinary = re.sub(r"FoundationRules\.get\(\)\.succeeds\(pillQuality,\s*player\.getRandom\(\)\.nextInt\(100\)\)",
-                          "", combined)
+        ordinary = without_foundation_roll(combined)
         for forbidden in (
             "withCurrentSpiritualPower",
             "withLifespanConsumedTicks",
@@ -390,11 +388,12 @@ class CultivationGainValidator:
             ("activeMeditationTicks", "session must own the eligible-tick settlement counter"),
             ("if (!state.meditating())", "only active meditation may advance the settlement counter"),
             ("activeMeditationTicks++", "each eligible server tick must advance the settlement counter once"),
-            ("activeMeditationTicks >= BasicBreathingSettlement.SETTLEMENT_INTERVAL_TICKS", "settlement must become due from the ten-tick server constant"),
-            ("activeMeditationTicks = 0", "a completed settlement must reset its transient tick counter"),
+            ("activeMeditationTicks % BasicBreathingSettlement.SETTLEMENT_INTERVAL_TICKS == 0", "settlement must follow the running ten-tick interval"),
         ):
             if session is not None and fragment not in session:
                 self.error(session_path, message)
+        if session is not None and re.search(r"\bactiveMeditationTicks\s*=\s*0\b", session):
+            self.error(session_path, "settlement and advancement must preserve the continuous breathing clock")
 
         config_path = JAVA / "cultivation/time/CultivationServerConfig.java"
         config = self.read(config_path)

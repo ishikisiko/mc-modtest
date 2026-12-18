@@ -14,11 +14,11 @@ from typing import Any
 
 if __package__:
     from .cultivation_progression_contract import (
-        PLAYABLE_CHAIN, TERMINAL, validate_progression,
+        PLAYABLE_CHAIN, TERMINAL, validate_progression, without_foundation_roll,
     )
 else:
     from cultivation_progression_contract import (
-        PLAYABLE_CHAIN, TERMINAL, validate_progression,
+        PLAYABLE_CHAIN, TERMINAL, validate_progression, without_foundation_roll,
     )
 
 
@@ -136,7 +136,8 @@ class CultivationAdvancementValidator:
 
     def validate_intent_and_keys(self) -> None:
         network_sources = self.read_tree(JAVA / "cultivation/network")
-        action_text = "\n".join(text for path, text in network_sources.items() if path.name != "FateIntentPayload.java")
+        action_text = "\n".join(text for path, text in network_sources.items()
+                                if path.name in {"MeditationIntentAction.java", "MeditationIntentPayload.java"})
         if "START_NORMAL" not in action_text or "START_SPIRIT" not in action_text:
             self.error(JAVA / "cultivation/network", "missing extended meditation intent action definition")
         else:
@@ -149,8 +150,8 @@ class CultivationAdvancementValidator:
                 )
             if "STOP" not in action_text:
                 self.error(JAVA / "cultivation/network", "bounded intent must retain STOP")
-            records = re.findall(r"record\s+\w*IntentPayload\s*\(([^)]*)\)", action_text, re.DOTALL)
-            if not records or any("," in fields for fields in records):
+            records = re.findall(r"record\s+MeditationIntentPayload\s*\(([^)]*)\)", action_text, re.DOTALL)
+            if len(records) != 1 or not re.fullmatch(r"\s*MeditationIntentAction\s+action\s*", records[0]):
                 self.error(JAVA / "cultivation/network", "extended intent must still contain exactly one action field")
             for forbidden in ("target", "duration", "stability", "progress", "result", "success", "UUID", "BlockPos"):
                 if records and forbidden.lower() in records[0].lower():
@@ -247,13 +248,14 @@ class CultivationAdvancementValidator:
             if fragment not in combined:
                 self.error(JAVA / "cultivation", message)
 
-        if not re.search(r"withRealmAndStage|targetRealm.*targetStage", combined, re.DOTALL):
+        transition = sources.get(self.root / JAVA / "cultivation/meditation/AdvancementProfileTransition.java", "")
+        if not re.search(r"withRealmAndStage|targetRealm.*targetStage", transition, re.DOTALL):
             self.error(JAVA / "cultivation", "success must install the explicit target realm/stage")
-        if not re.search(r"withCultivationProgress\(0\)|cultivationProgress[^\n]*0", combined):
+        if not re.search(r"withCultivationProgress\(0\)|cultivationProgress[^\n]*0", transition):
             self.error(JAVA / "cultivation", "success must reset stage-local progress to zero")
         if re.search(
             r"withStability\s*\(\s*current\.stability\(\)\s*/\s*2\s*\)",
-            combined,
+            transition,
         ) is None:
             self.error(JAVA / "cultivation", "successful advancement must retain integer-floor half of current stability")
         if re.search(
@@ -264,8 +266,9 @@ class CultivationAdvancementValidator:
             self.error(JAVA / "cultivation", "successful advancement must not deduct a fixed stability cost")
         if "player.setData(" in combined:
             self.error(JAVA / "cultivation", "advancement must not write the profile attachment directly")
-        for forbidden in ("Random", "nextDouble(", "nextFloat(", "nextBoolean(", "successChance", "failureChance"):
-            if forbidden in combined:
+        ordinary = without_foundation_roll(combined)
+        for forbidden in ("Random", "nextInt(", "nextDouble(", "nextFloat(", "nextBoolean(", "successChance", "failureChance"):
+            if forbidden in ordinary:
                 self.error(JAVA / "cultivation", f"advancement must remain deterministic and not use {forbidden}")
         penalized = re.search(
             r"PENALIZED_INTERRUPTION_REASONS\s*=\s*EnumSet\.of\s*\((.*?)\)\s*;",
@@ -318,7 +321,7 @@ def main() -> int:
     print(
         "cultivation advancement validation passed: "
         f"checked_files={result.checked_files}; retention=50pct; "
-        f"transitions={len(PLAYABLE_CHAIN) - 1}; endpoint={TERMINAL}; random=none"
+        f"transitions={len(PLAYABLE_CHAIN) - 1}; endpoint={TERMINAL}; automatic_random=none"
     )
     return 0
 
