@@ -55,19 +55,17 @@ public final class RoadNetworkPlanner {
             if(regions.stream().map(r->root(groups,r)).distinct().count()==1)break;
         }
         if(regions.stream().map(r->root(groups,r)).distinct().count()!=1){progress.accept(new Progress("failed","","",routes.size(),regions.size()-1));throw new UnconnectedCities(failures);}
-        int required=regions.size()-1+world.sectSites().size();
+        return finish(world, rules, routes, locked, previous, accesses.values(), progress);
+    }
+
+    /** 从已经选好的主干和支路前缀继续规划，后加入的支路才允许改选接点。 */
+    static Result finish(WorldPlan world, RoadRules rules, List<RoadPlan> routes, List<RoadPlan.Cell> locked,
+            List<RoadPlan.Cell> previous, Collection<CityRoadAccess> accesses, Consumer<Progress> progress) {
+        int required = world.cities().size() - 1 + world.sectSites().size();
         if(required>rules.maxRoutes)throw new IllegalStateException("宗门支路和官道总数超过声明预算");
-        for(var site:world.builtSectSites()){
-            if(routes.stream().anyMatch(r->r.from().equals(site.id())))continue;
-            progress.accept(new Progress("sect_spurs",site.id(),site.regionId(),routes.size(),required));
-            var spur=SectRoadPlanner.plan(world,rules,site,routes,locked);
-            routes.add(spur);locked.addAll(spur.cells());
-            org.slf4j.LoggerFactory.getLogger(RoadNetworkPlanner.class).info("宗门支路就绪：{}，{} 列",site.id(),spur.cells().size());
-        }
-        progress.accept(new Progress("merging","","",routes.size(),required));
-        var junctions=RoadJunctionPlanner.prepare(world,rules,routes,previous);
+        var junctions = joinSpurs(world, rules, routes, locked, previous, progress, required);
         var protectedTreads = new ArrayList<RoadPlan.Cell>(previous);
-        for (var access : accesses.values()) protectedTreads.addAll(access.cells());
+        for (var access : accesses) protectedTreads.addAll(access.cells());
         for (var hub : junctions.hubs()) protectedTreads.addAll(RoadJunctionPlanner.pad(hub, rules.junctions.cornerCut()));
         var built=RoadNetworkGeometry.merge(world,rules,junctions.routes(),previous,protectedTreads);
         List<RoadPlan> founding=new ArrayList<>();
@@ -83,6 +81,42 @@ public final class RoadNetworkPlanner {
         var result=new Result(junctions.routes(),stairRoad,junctions.hubs(),founding);
         org.slf4j.LoggerFactory.getLogger(RoadNetworkPlanner.class).info("道路枢纽就绪：{} 处，半径 {}—{} 格",junctions.hubs().size(),rules.junctions.minimumRadius(),rules.junctions.crossRadius());
         progress.accept(new Progress("complete","","",routes.size()+founding.size(),required));return result;
+    }
+
+    private static RoadJunctionPlanner.Result joinSpurs(WorldPlan world, RoadRules rules, List<RoadPlan> routes,
+            List<RoadPlan.Cell> locked, List<RoadPlan.Cell> previous, Consumer<Progress> progress, int required) {
+        int firstSpur = routes.size();
+        Map<String, SectRoadPlanner.Search> searches = new HashMap<>();
+        var log = org.slf4j.LoggerFactory.getLogger(RoadNetworkPlanner.class);
+        while (true) {
+            for (var site : world.builtSectSites()) {
+                if (routes.stream().anyMatch(r -> r.from().equals(site.id()))) continue;
+                progress.accept(new Progress("sect_spurs", site.id(), site.regionId(), routes.size(), required));
+                var search = searches.computeIfAbsent(site.id(), key -> new SectRoadPlanner.Search(rules));
+                var spur = SectRoadPlanner.plan(world, rules, site, routes, locked, search);
+                routes.add(spur);
+                locked.addAll(spur.cells());
+                log.info("宗门支路就绪：{}，{} 列", site.id(), spur.cells().size());
+            }
+            progress.accept(new Progress("merging", "", "", routes.size(), required));
+            try {
+                return RoadJunctionPlanner.prepare(world, rules, routes, previous);
+            } catch (RoadJunctionPlanner.Failure failure) {
+                int index = failure.joiningRoute();
+                if (index < firstSpur) throw failure;
+                var spur = routes.get(index);
+                var end = spur.centerline().getLast();
+                if (!searches.get(spur.from()).rejectJunction(end, failure.getMessage())) throw failure;
+                log.info("宗门支路 {} 改选接点，排除 {}。{}", spur.from(), end, failure.getMessage());
+
+                // 后续支路可能接在这条路上，或按它的路面锁高。一起撤回，保留此前的全部路线和只读地坪。
+                while (routes.size() > index) {
+                    var removed = routes.removeLast();
+                    if (routes.size() > index) searches.get(removed.from()).prefixChanged();
+                    locked.subList(locked.size() - removed.cells().size(), locked.size()).clear();
+                }
+            }
+        }
     }
     static List<WorldPlan.Border> progressionBorders(WorldPlan world) {
         var order=world.rules().progressionOrder;

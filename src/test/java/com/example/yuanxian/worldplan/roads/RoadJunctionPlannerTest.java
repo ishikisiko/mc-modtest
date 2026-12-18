@@ -57,8 +57,44 @@ class RoadJunctionPlannerTest {
     }
     @Test void oldSlopedRoadsAreNeverFlattenedByAJoiningNewRoad() {
         var roads=tee(true);var old=roads.getFirst().cells().stream().filter(c->c.band()<2).toList();
-        assertThrows(IllegalStateException.class,()->RoadJunctionPlanner.prepare(roads,old,rules,(x,z)->80));
+        var failure = assertThrows(RoadJunctionPlanner.Failure.class,
+                () -> RoadJunctionPlanner.prepare(roads,old,rules,(x,z)->80));
+        assertEquals(-1, failure.joiningRoute(), "已有路面锁高导致平台无法选址，不能按引道冲突改选接点");
         assertEquals(160,old.stream().filter(c->c.x()==-1&&c.z()==0).findFirst().orElseThrow().feet2());
+    }
+
+    @Test void steepApproachIdentifiesTheBranchThatAddedTheForkNotLaterSharedTraffic() {
+        var routes = new ArrayList<>(tee(false));
+        routes.add(road("c", "d", new Point(15, 0), new Point(-15, 0), false));
+        // 两端相隔 16 格，爬升 12 个半格。直路可通，插入最小的 7 格平坦路口后坡长不足。
+        var locked = List.of(new Cell(-8, 0, 154, false), new Cell(8, 0, 166, false));
+        var failure = assertThrows(RoadJunctionPlanner.Failure.class,
+                () -> RoadJunctionPlanner.prepare(routes, locked, rules, (x, z) -> 80));
+        assertEquals(1, failure.joiningRoute());
+        assertEquals(routes, failure.routes());
+        assertTrue(failure.getMessage().contains("0,0"));
+    }
+
+    @Test void aDiagonalCrossingBetweenCellCentersRemembersItsFirstCrossingRoute() {
+        var routes = List.of(
+                road("a", "b", new Point(-14, -14), new Point(15, 15), false),
+                road("c", "d", new Point(-14, 15), new Point(15, -14), false),
+                road("e", "f", new Point(15, -14), new Point(-14, 15), false));
+        var locked = List.of(new Cell(-6, -6, 151, false), new Cell(6, 6, 169, false));
+        var failure = assertThrows(RoadJunctionPlanner.Failure.class,
+                () -> RoadJunctionPlanner.prepare(routes, locked, rules, (x, z) -> 80));
+        assertEquals(1, failure.joiningRoute());
+    }
+
+    @Test void changingTheUpstreamRoadClearsObsoleteRejectionsButDoesNotResetTheBudget() {
+        var search = new SectRoadPlanner.Search(rules);
+        var end = new Point(12, -34);
+        for (int i = 0; i < rules.gradeReplans; i++) {
+            assertTrue(search.rejectJunction(end, "坡长不足"));
+            assertFalse(search.rejectJunction(end, "同一接点"));
+            search.prefixChanged();
+        }
+        assertFalse(search.rejectJunction(end, "坡长不足"));
     }
     @Test void narrowSectForkUsesItsActualWidthAndKeepsBothCompleteRoads() {
         var routes=new ArrayList<RoadPlan>();

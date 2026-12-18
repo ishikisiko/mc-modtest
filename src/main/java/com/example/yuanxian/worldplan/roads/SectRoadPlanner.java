@@ -9,6 +9,27 @@ import static com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
 
 /** 官道只到山门外：宗门内部没有道路写权限；支路加入同一个锁高和路口合并过程。 */
 public final class SectRoadPlanner {
+    /** 同一山门的接点改选和全路幅绕行共用寻路预算。 */
+    static final class Search {
+        private final RoadReplanner.Budget budget;
+        private final Map<Point, String> rejected = new LinkedHashMap<>();
+
+        Search(RoadRules rules) {
+            budget = new RoadReplanner.Budget(rules.sectSpurs.maxExpansions(), rules.gradeReplans);
+        }
+
+        boolean rejectJunction(Point end, String reason) {
+            if (rejected.containsKey(end) || !budget.tryReplan()) return false;
+            rejected.put(end, reason);
+            return true;
+        }
+
+        void prefixChanged() {
+            // 上游改线后，同一接点的交汇形状可能改变。重新考虑它，已消耗的预算仍然保留。
+            rejected.clear();
+        }
+    }
+
     static final class UnroutableSect extends IllegalStateException {
         final SectSite site;
 
@@ -48,6 +69,9 @@ public final class SectRoadPlanner {
         return collar||!world.reserved(x,world.surfaceY(x,z),z);
     }
     public static RoadPlan plan(WorldPlan world,RoadRules rules,SectSite site,List<RoadPlan> routes,List<Cell> locked){
+        return plan(world, rules, site, routes, locked, new Search(rules));
+    }
+    static RoadPlan plan(WorldPlan world, RoadRules rules, SectSite site, List<RoadPlan> routes, List<Cell> locked, Search search) {
         var sp=rules.sectSpurs;var exit=exit(world,rules,site);var start=exit.frame().outside(sp.width()/2);
         var fixed=new Long2ObjectOpenHashMap<Cell>();for(var c:locked)if(c.existing()||c.band()<2)fixed.put(c.key(),c);
         for(var c:exit.existing()){var old=fixed.putIfAbsent(c.key(),c);if(old!=null&&old.feet2()!=c.feet2())throw new UnroutableSect(site,"宗门出口与既有道路标高不一致");}
@@ -74,29 +98,35 @@ public final class SectRoadPlanner {
                 }
             }
         }
-        List<String> failures=new ArrayList<>();
         RoadPlan shortest=null;
         double shortestLength=Double.POSITIVE_INFINITY;
         for(var end:targets){
+            // 在既定候选中改选，保留原有的间距、方向与候选数量限制。
+            if (search.rejected.containsKey(end)) continue;
             try{
-                RoadPlan road=connect(world,rules,site,exit,start,end,fixed,locked);
+                RoadPlan road=connect(world,rules,site,exit,start,end,fixed,locked,search.budget);
                 if(compact==null)return road;
                 double length=road.horizontalLength();
                 if(length<=compact.preferredSpurLength())return road;
                 if(length<shortestLength){shortest=road;shortestLength=length;}
             }
             catch(java.util.concurrent.CancellationException e){throw e;}
-            catch(IllegalArgumentException|IllegalStateException e){failures.add(end+"："+e.getMessage());}
+            catch(IllegalArgumentException|IllegalStateException e){
+                search.rejected.put(end, e.getMessage());
+                if (search.budget.remainingExpansions() == 0) break;
+            }
         }
         if(shortest!=null)return shortest;
-        throw new UnroutableSect(site,failures.isEmpty()?"州内找不到可接入的道路":String.join("；",failures));
+        var failures = new StringJoiner("；").setEmptyValue("州内找不到可接入的道路");
+        search.rejected.forEach((point, reason) -> failures.add(point + "：" + reason));
+        throw new UnroutableSect(site, failures.toString());
     }
     private static int heading(Point start,Point target){
         double octant=StrictMath.atan2(target.z()-start.z(),target.x()-start.x())/(StrictMath.PI/4);
         return Math.floorMod((int)Math.round(octant),8);
     }
     private static RoadPlan connect(WorldPlan world,RoadRules rules,SectSite site,WorldRoadPlanner.Exit exit,Point start,Point end,
-                                    Map<Long,Cell> fixed,List<Cell> locked){
+                                    Map<Long,Cell> fixed,List<Cell> locked,RoadReplanner.Budget budget){
         var sp=rules.sectSpurs;int radius=sp.width()/2;
         int startFeet=exit.feet2(),endFeet=fixed.get(Cell.key(end.x(),end.z())).feet2();
         int loX=Math.min(start.x(),end.x())-sp.searchMargin(),hiX=Math.max(start.x(),end.x())+sp.searchMargin();
@@ -113,8 +143,7 @@ public final class SectRoadPlanner {
             protected boolean inSearchArea(int x,int z){return x>=minX&&x<=maxX&&z>=minZ&&z<=maxZ;}
         };
         var joins=new ArrayList<>(exit.existing());joins.add(new Cell(end.x(),end.z(),endFeet,false));
-        return RoadReplanner.findVia(site.id(),List.of(start,end),field,rules.gridStep,
-                new RoadReplanner.Budget(sp.maxExpansions(),rules.gradeReplans),rules.cost,raw->{
+        return RoadReplanner.findVia(site.id(),List.of(start,end),field,rules.gridStep,budget,rules.cost,raw->{
             var geometry=RoadGeometry.build(raw,sp.width(),rules.smoothRadius,startFeet,endFeet,field::height,field::column,rules.maxEarthwork,rules.maxColumns,joins,rules.style.carriageLift2());
             var fitted=RoadNetworkGeometry.fit(geometry.cells(),locked,joins,field::height,rules.maxEarthwork);
             var styled=RoadOfficialStyle.apply(fitted,rules,world.rules().seaLevel,field::ground,field::column);

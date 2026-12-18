@@ -43,6 +43,7 @@ class RoadReplannerTest {
         var field=terrain();var calls=new AtomicInteger();var budget=new RoadReplanner.Budget(8,4);
         assertThrows(IllegalStateException.class,()->RoadReplanner.findVia("budget",List.of(START,END),field,8,budget,COST,path->{calls.incrementAndGet();return realize(path,field);}));
         assertEquals(1,calls.get());assertEquals(0,budget.remainingExpansions());
+        assertFalse(budget.tryReplan(), "用尽寻路展开数后不能为枢纽另开一次搜索");
     }
     @Test void protectionAndOtherNonGradeFailuresAreNotRetriedOrHidden(){
         var calls=new AtomicInteger();var failure=new IllegalStateException("完整路幅触及保护区");

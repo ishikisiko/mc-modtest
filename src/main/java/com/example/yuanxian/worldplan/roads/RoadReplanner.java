@@ -17,6 +17,11 @@ public final class RoadReplanner {
         }
         public int remainingExpansions(){return search.remaining();}
         public int replans(){return replans;}
+        boolean tryReplan() {
+            if (replans >= maxReplans || search.remaining() == 0) return false;
+            replans++;
+            return true;
+        }
     }
     private RoadReplanner() {}
 
@@ -40,11 +45,11 @@ public final class RoadReplanner {
             var path=RoadAStar.findVia(stops,field,step,budget.search,cost);
             try{return realize.apply(path);}
             catch(RoadNetworkGeometry.GradeConflict failure) {
-                if(budget.replans>=budget.maxReplans||budget.search.remaining()==0)
-                    throw new IllegalStateException("道路改道预算已耗尽："+label+"；"+failure.getMessage(),failure);
                 var point=exclusion(path,stops,failure,Math.max(source.corridorWidth(),step));
                 if(point==null)throw new IllegalStateException("道路必经出口附近没有可改道的位置："+label+"；"+failure.getMessage(),failure);
-                avoided.add(point);budget.replans++;
+                if (!budget.tryReplan())
+                    throw new IllegalStateException("道路改道预算已耗尽："+label+"；"+failure.getMessage(),failure);
+                avoided.add(point);
                 org.slf4j.LoggerFactory.getLogger(RoadReplanner.class).info(
                         "道路 {} 的完整路幅存在高度冲突，第 {} 次改道避开 {},{}；{}",
                         label,budget.replans,point.x(),point.z(),failure.getMessage());

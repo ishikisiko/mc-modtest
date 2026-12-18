@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.206.0-fix2
+
+- 修复部分种子在新建修仙世界时因山口路坡过陡而崩溃的问题。宗门支路与官道交汇处无法铺平时，规划器会为该支路另选接入点，并重新检查整张路网。
+
 ## 0.206.0-fix1
 
 - 重做东荒西岸工坊道和西坡坊巷的两座木桥。三格宽的平桥直通两岸，去市坊从侧面上石阶。收窄沿岸砾滩，桥灯随栏柱安放。新建修仙世界后可见。
