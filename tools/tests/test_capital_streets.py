@@ -97,12 +97,18 @@ class CapitalStreetsTest(unittest.TestCase):
             states = {w.states[i] for i in np.unique(w.blocks[:,z:Z,x:X][high])}
             self.assertLessEqual(states, {'minecraft:air', terrain.WATER})
         profile = streets.road_surfaces.settings()['profiles']['donghuang']
+        market_steps = next(spec for spec in cfg['landmark_streets'] if spec[0] == '工坊市阶')
+        w.route_rows.append(terrain.route(*market_steps))
         w.walkways = {}
         deck,_ = streets.pave_streets(w, w.route_rows, np.ones_like(w.ground,bool), (), None, profile, bank)
         streets.finish_streets(w, deck, profile)
         self.assertTrue((deck[346:349,43:83] == 13).all())
         self.assertFalse(w.blocks[14:17,346:349,43:83].any())
-        self.assertTrue(w.bridge_landings[346:349,43:63].all())
+        self.assertTrue(w.bridge_landings[346:349,43:83].all())
+        for z, y in ((345,14), (344,15)):
+            self.assertTrue((deck[z,74:79] == y).all())
+            self.assertTrue((w.blocks[y,z,74:79] == w.code(access.stair((0,-1)))).all())
+            self.assertFalse(w.blocks[y+1:y+3,z,74:79].any())
         for z, west, east in ((347,53,61),(392,60,72)):
             with self.subTest(bridge=z):
                 surface = w.blocks[13,z-1:z+2,west-1:east+2]

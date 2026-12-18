@@ -51,7 +51,7 @@ def riverside_scenery(scene, wet, spec):
         yield from group
 
 
-def bridge_span(road, link, wet):
+def plan_bridge(road, link, wet, clearance, margin):
     """按整幅路和两道栏杆下面的水面定跨度，两端都要能在干地上砌桥台。"""
     width = road['width']
     path = route(road['id'], width, link['points'])['points']
@@ -75,6 +75,9 @@ def bridge_span(road, link, wet):
         points[start:end+1] = path
     else:
         points[:] = path
+    clearance[max(0,z-margin):z+margin+1, max(0,west-margin):east+margin+1] = True
+    # 接到市阶之前仍是三格窄街，整幅留给行人，不在两侧的边石上补灯。
+    clearance[z-rim+1:z+rim, left:right+1] = True
     return west, east, y, z, rim
 
 
@@ -85,8 +88,7 @@ def build_bridges(w, spec, wet, available, deck, owners):
     margin = spec['landing_clearance']
     for link in spec['routes']:
         name = link['id']
-        west, east, y, z, rim = bridge_span(roads[name], link, wet)
-        clearance[max(0,z-margin):z+margin+1, max(0,west-margin):east+margin+1] = True
+        west, east, y, z, rim = plan_bridge(roads[name], link, wet, clearance, margin)
         for x in range(west-1, east+2):
             for v in range(z-rim, z+rim+1):
                 ground = int(w.ground[v,x])

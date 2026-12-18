@@ -181,7 +181,7 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 东荒溪流从北向南逐排取两岸的低点，按[整城配置](../../blueprints/province_capitals/renovation/cities.json)中 `river.runout` 的距离在低岸上游降水位，再按 `river.depth` 下挖河床。拱桥和水关沿用这条水线。检查沿河街巷时也要查看游戏中水流更新后的地面。
 
-西岸工坊道和西坡坊巷沿溪段由 `river.west_bank` 定线。`routes` 使用成品坐标，标有 `splice` 的路段只替换两个接点之间的旧线。[东荒施工器](../../tools/province_capitals/renovation/region_rules/donghuang.py)在 `rows` 指定的范围内（末行不含）撤下样稿斜桥，按水边而非河道中线留砾滩。以整幅路面加两侧桥栏覆盖的水域定跨，先落石桥台和木桥，再铺两岸街道。桥头的灯随栏柱落位，`landing_clearance` 内不再补放街灯。
+西岸工坊道和西坡坊巷沿溪段由 `river.west_bank` 定线。`routes` 使用成品坐标，标有 `splice` 的路段只替换两个接点之间的旧线。[东荒施工器](../../tools/province_capitals/renovation/region_rules/donghuang.py)在 `rows` 指定的范围内（末行不含）撤下样稿斜桥，按水边而非河道中线留砾滩。以整幅路面加两侧桥栏覆盖的水域定跨，先落石桥台和木桥，再铺两岸街道。桥头的灯随栏柱落位，`landing_clearance` 内及与桥面齐平的整段直街不再补放街灯。工坊道与北侧市坊之间的高差由 `landmark_terraces` 和五格宽的工坊市阶衔接。
 
 东荒、灵岳和北原按[街路规则](../../blueprints/province_capitals/renovation/streets.json)从实际门槛接巷。[接路器](../../tools/province_capitals/renovation/access.py)在已铺街面上选择可接入的位置，避开院墙、柜台与地标占地，按两端高度布置台阶。七城在城墙、街坊和整株景观树落位后，从陆门检查住宅入口、生活点、地标、摊位和支巷；灵岳早期仅检查街铺的限制已取消。东荒谷壁与城外共用岩层配置，沿坡延伸到谷底平地边缘。
 
