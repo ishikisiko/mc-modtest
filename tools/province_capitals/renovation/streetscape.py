@@ -179,7 +179,6 @@ def stalls(w, shops, counters, reserved):
     missing = counters.keys() - {shop[0] for shop in shops}
     if missing:
         raise ValueError(('货单对应的铺面不存在', city['region_id'], missing))
-    targets = {}
     number = 0
     for title, facade, cx, y, cz, q, width, model in shops:
         dx,dz = STEPS[q]
@@ -220,16 +219,8 @@ def stalls(w, shops, counters, reserved):
             continue
         number += 1
         row['counter'] = [x,y,z]
-        for side in range(-width//2+2,width//2):
-            for offset in (-.38,.08,.55):
-                u,v = point(side,offset)
-                for h in (y,y+1):
-                    old = targets.setdefault((u,h,v), number)
-                    if old != number:
-                        raise ValueError(('柜面重叠',title,old))
         city['life']['places'].append(dict(id=f'street_{number:02}',kind='market',building_id=f'street_{number:02}',
-            pos=buyer,block_pos=[x,y,z],block='yuanxian:capital_street_'+city['region_id'],capacity=1))
-    return targets
+            pos=buyer,block_pos=[x,y,z],block='',capacity=1))
 
 
 def door_flight(w, points, stilts):
@@ -320,13 +311,13 @@ def build(w, data, out, cfg, models):
     door_paths(w,data,reserved)
     landmark_streets(w,cfg,reserved,region)
     city['coverage'].update(buildings=len(city['buildings']),houses=sum(b['role']=='house' for b in city['buildings']))
-    targets = stalls(w,data['market'],data['counters'],reserved)
+    stalls(w,data['market'],data['counters'],reserved)
     with np.load(inputs(region)[1], allow_pickle=False) as source:
         field = {key:source[key] for key in ('details','pixels','flags','materials','actors')}
         if 'slants' in source:
             field['slants'] = source['slants']
     masonry.gate_bricks(field, data, cfg, models)
-    install(w, field, targets, out)
+    install(w, field, out, data["market_detail_layers"])
 
 
 def stairways(w, reserved):

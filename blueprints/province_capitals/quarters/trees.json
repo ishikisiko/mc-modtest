@@ -1,0 +1,57 @@
+{
+  "minimum_spacing": 12,
+  "sites": {
+    "beiyuan": [
+      {"root": [80, 20, 298], "kind": "pine", "seed": 1233291210}
+    ],
+    "donghai": [
+      {"root": [48, 34, 387], "kind": "pine", "seed": 1233291226},
+      {"root": [77, 34, 387], "kind": "pine", "seed": 1233291238},
+      {"root": [50, 34, 347], "kind": "pine", "seed": 1233291222},
+      {"root": [74, 34, 347], "kind": "pine", "seed": 1233291210},
+      {"root": [122, 34, 371], "kind": "pine", "seed": 1233291243},
+      {"root": [122, 34, 342], "kind": "pine", "seed": 1233291178},
+      {"root": [122, 34, 328], "kind": "pine", "seed": 1233291171}
+    ],
+    "donghuang": [
+      {"root": [26, 20, 259], "kind": "fancy_oak", "seed": 1233297192},
+      {"root": [82, 17, 258], "kind": "oak", "seed": 1233295236},
+      {"root": [103, 16, 258], "kind": "oak", "seed": 1233295207},
+      {"root": [106, 13, 401], "kind": "oak", "seed": 1233295233}
+    ],
+    "lingyue": [
+      {"root": [244, 34, 541], "kind": "pine", "seed": 1233291182},
+      {"root": [225, 34, 498], "kind": "pine", "seed": 1233291224},
+      {"root": [151, 34, 505], "kind": "pine", "seed": 1233291199},
+      {"root": [156, 34, 528], "kind": "pine", "seed": 1233291188},
+      {"root": [185, 34, 528], "kind": "cherry", "seed": 1233293212},
+      {"root": [131, 34, 479], "kind": "pine", "seed": 1233291228},
+      {"root": [131, 34, 499], "kind": "pine", "seed": 1233291236},
+      {"root": [263, 34, 518], "kind": "pine", "seed": 1233291219},
+      {"root": [282, 34, 518], "kind": "pine", "seed": 1233291167},
+      {"root": [331, 36, 433], "kind": "pine", "seed": 1233291213},
+      {"root": [320, 36, 455], "kind": "pine", "seed": 1233291194},
+      {"root": [332, 36, 455], "kind": "pine", "seed": 1233291173}
+    ],
+    "nanjiang": [
+      {"root": [128, 22, 167], "kind": "jungle", "seed": 1233292203},
+      {"root": [88, 22, 165], "kind": "jungle", "seed": 1233292174},
+      {"root": [88, 22, 141], "kind": "jungle", "seed": 1233292189},
+      {"root": [118, 22, 110], "kind": "jungle", "seed": 1233292242},
+      {"root": [72, 22, 110], "kind": "jungle", "seed": 1233292167},
+      {"root": [118, 22, 96], "kind": "jungle", "seed": 1233292183},
+      {"root": [72, 22, 96], "kind": "jungle", "seed": 1233292179}
+    ],
+    "ximo": [
+      {"root": [289, 33, 409], "kind": "acacia", "seed": 1233294234},
+      {"root": [206, 28, 263], "kind": "acacia", "seed": 1233294184},
+      {"root": [249, 28, 263], "kind": "acacia", "seed": 1233294243}
+    ],
+    "zhongzhou": [
+      {"root": [692, 86, 1077], "kind": "fancy_oak", "seed": 1233297233},
+      {"root": [677, 86, 1181], "kind": "fancy_oak", "seed": 1233297200},
+      {"root": [692, 86, 1181], "kind": "fancy_oak", "seed": 1233297197},
+      {"root": [725, 92, 1151], "kind": "fancy_oak", "seed": 1233297167}
+    ]
+  }
+}

@@ -34,7 +34,7 @@ class MarketCatalogTest {
         Bootstrap.bootStrap();
     }
 
-    @Test void generatedCountersHaveMerchandiseAndOnlyActiveNumbers() throws Exception {
+    @Test void generatedCountersHaveMerchandiseAndOriginalPositions() throws Exception {
         var catalog = MarketCatalog.load();
         try (var reader = new InputStreamReader(BuiltinResources.open(STREET + "index.json"), StandardCharsets.UTF_8)) {
             assertEquals(COUNTERS.keySet(), Set.of(new Gson().fromJson(reader, String[].class)));
@@ -43,49 +43,60 @@ class MarketCatalogTest {
         var foods = new HashSet<>(catalog.foods().keySet());
         KitchenRules.get().meals.forEach(meal -> foods.add(meal.id()));
         var realms = List.of("qi_refining", "foundation_establishment", "golden_core", "nascent_soul");
+        var parts = QuarterBlock.catalog();
+        var shops = parts.getAsJsonObject("markets");
+        assertEquals(COUNTERS.keySet(), shops.keySet());
+        var banks = new HashSet<String>();
+        for (var bank : parts.getAsJsonArray("banks")) {
+            var record = bank.getAsJsonObject();
+            assertTrue(banks.add(record.get("id").getAsString()));
+            assertEquals(32, record.getAsJsonArray("profiles").size());
+        }
         for (var region : COUNTERS.keySet()) {
             try (var data = new DataInputStream(new GZIPInputStream(BuiltinResources.open(STREET + region + ".bin.gz")))) {
-                assertEquals(0x59585331, data.readInt());
+                assertEquals(0x59585332, data.readInt());
                 int pages = data.readUnsignedShort();
-                int count = data.readUnsignedByte();
-                assertEquals(COUNTERS.get(region), count, region);
-                data.skipNBytes(pages);
-                var sold = new HashSet<String>();
-                var tier = switch (region) {
-                    case "donghuang" -> 1;
-                    case "lingyue", "beiyuan" -> 2;
-                    case "donghai", "ximo" -> 3;
-                    default -> 4;
-                };
-                for (int i = 0; i < count; i++) {
-                    String name = readLabel(data);
-                    String menu = readLabel(data);
-                    var shop = catalog.shop(region, name, menu);
-                    assertEquals(tier, shop.tier());
-                    for (var offer : shop.offers()) {
-                        var id = offer.item();
-                        if ("minecraft".equals(id.getNamespace())) assertTrue(SUPPLIES.contains(id.getPath()), name);
-                        else assertEquals("yuanxian", id.getNamespace());
-                        sold.add(id.getPath());
-                    }
-                }
-                assertTrue(sold.contains("storage_bag_general_" + realms.get(tier - 1)), region);
-                assertTrue(sold.containsAll(foods), () -> region + " 缺少 " + foods.stream().filter(id -> !sold.contains(id)).toList());
-                data.skipNBytes(pages * 256L * Long.BYTES);
-                var used = new HashSet<Integer>();
-                for (int i = 0; i < pages * 256; i++) {
-                    int number = data.readUnsignedByte();
-                    assertTrue(number <= count);
-                    if (number > 0) used.add(number);
-                }
-                assertEquals(count, used.size(), region);
+                assertTrue(pages >= 2 && pages <= 4096);
+                data.skipNBytes(pages + pages * 256L * Long.BYTES);
                 assertEquals(-1, data.read());
             }
+            var local = shops.getAsJsonArray(region);
+            assertEquals(COUNTERS.get(region), local.size(), region);
+            var used = new HashSet<List<Integer>>();
+            var sold = new HashSet<String>();
+            var tier = switch (region) {
+                case "donghuang" -> 1;
+                case "lingyue", "beiyuan" -> 2;
+                case "donghai", "ximo" -> 3;
+                default -> 4;
+            };
+            for (var entry : local) {
+                var row = entry.getAsJsonObject();
+                String name = row.get("name").getAsString();
+                String menu = row.get("menu").getAsString();
+                var original = row.getAsJsonArray("counter").asList().stream().map(v -> v.getAsInt()).toList();
+                boolean atCounter = false;
+                for (var cell : row.getAsJsonArray("cells")) {
+                    var v = cell.getAsJsonArray();
+                    var point = List.of(v.get(0).getAsInt(), v.get(1).getAsInt(), v.get(2).getAsInt());
+                    assertTrue(used.add(point), name);
+                    assertTrue(banks.contains(v.get(3).getAsString()), name);
+                    assertTrue(v.get(4).getAsInt() >= 0 && v.get(4).getAsInt() < 32, name);
+                    atCounter |= original.equals(point);
+                }
+                assertTrue(atCounter, name);
+                var shop = catalog.shop(region, name, menu);
+                assertEquals(tier, shop.tier());
+                for (var offer : shop.offers()) {
+                    var id = offer.item();
+                    if ("minecraft".equals(id.getNamespace())) assertTrue(SUPPLIES.contains(id.getPath()), name);
+                    else assertEquals("yuanxian", id.getNamespace());
+                    sold.add(id.getPath());
+                }
+            }
+            assertTrue(sold.contains("storage_bag_general_" + realms.get(tier - 1)), region);
+            assertTrue(sold.containsAll(foods), () -> region + " 缺少 " + foods.stream().filter(id -> !sold.contains(id)).toList());
         }
-    }
-
-    private static String readLabel(DataInputStream data) throws Exception {
-        return new String(data.readNBytes(data.readUnsignedByte()), StandardCharsets.UTF_8);
     }
 
     @Test void pricesFitTwoSlotsAndNeverRoundDown() {

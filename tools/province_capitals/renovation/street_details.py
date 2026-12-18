@@ -1,6 +1,6 @@
 """将 1/64 格木作按实际区块拆分。每页的 256 列直接对应区块内的 (z,x)。
 
-城市原点按 16 格对齐。相同页号和列号在服务端索引碰撞与柜台，在客户端索引
+仅保留城门匾灯和市面之外的细部，页号和列号在服务端索引碰撞，在客户端索引
 静态网格；无需随区块发送模型或创建方块实体。颜色图每格留四像素边，防止串色。
 
 斜放构件（field 里的 slants）只画六个真实斜面，按格裁成凸多边形；它们在 details
@@ -404,11 +404,40 @@ def actors(w,field):
     return data
 
 
-def install(w,field,targets,out):
+def detach_market(w, field, layers):
+    """按原稿图层的半开区间拆下旧铺面，保留相邻住宅的挑檐和城门等细部。"""
+    if layers is None:
+        # 东荒、灵岳、北原单列整份市集。城门匾灯在分离市集之后追加。
+        from . import gate_fittings
+        retired = field['details']
+        field['details'] = retired[:0]
+        field.pop('slants', None)
+        gate_fittings.hang(w, field)
+        return retired
+    details = field['details']
+    selected = np.zeros(len(details), dtype=bool)
+    for name, (start, end) in layers.items():
+        if not 0 <= start < end <= len(details) or selected[start:end].any():
+            raise ValueError(('街市图层范围错误', w.city['region_id'], name))
+        selected[start:end] = True
+    field['details'] = details[~selected]
+    return details[selected]
+
+
+def install(w,field,out,layers=None):
+    from province_capitals.quarters import runtime as quarters
     city = w.city
     region = city['region_id']
+    retired = detach_market(w, field, layers)
     blocked = exempt(w)
     cells,shapes,lighting = split_boxes(w,field,blocked)
+    # 原有树木按原街廓的生长净空落位。新建筑在这些树和原有设施之间施工。
+    for x,y,z in cells:
+        blocked[y,z,x] = True
+    for x, y, z, dx, dy, dz, _ in retired.tolist():
+        blocked[y//UNIT:(y+dy-1)//UNIT+1, z//UNIT:(z+dz-1)//UNIT+1, x//UNIT:(x+dx-1)//UNIT+1] = True
+    original = plant_trees(w, blocked)
+    quarters.install(w, field, out, cells, original)
     for panel in w.gate_panels:
         panel.check(cells, lighting)
     # 同一页的亮度相同，原版光照引擎从方块状态直接取值。
@@ -427,35 +456,17 @@ def install(w,field,targets,out):
         lights.extend(bytes([level])*max(counts))
     n = len(lights)*COLUMNS
     collision = np.zeros(n,dtype='>u8')
-    trades = bytearray(n)
     parts = [b'']*n
     block = 'capital_street_'+region
-    # 马厩等没有柜面的铺位不进入街铺编号。
-    labels = [shop for shop in city['market'] if 'counter' in shop]
-    used = {}
     for pos,(level,index,col) in pages.items():
         page = index+offsets[level]
         addr = page*COLUMNS+col
         w.set(*pos,f'yuanxian:{block}[page={page}]')
         collision[addr] = shapes[pos]
         parts[addr] = cells[pos]
-        if pos in targets:
-            trades[addr] = used[pos] = targets[pos]
-    for i,shop in enumerate(labels,1):
-        pos = tuple(shop['counter'])
-        if used.get(pos) != i:
-            raise ValueError(('柜台未落在柜身',shop['name'],pos))
-    w.trade_cells = used
-    plant_trees(w, blocked)
-    info = bytearray(struct.pack('>IHB',0x59585331,len(lights),len(labels)))
+    info = bytearray(struct.pack('>IH',0x59585332,len(lights)))
     info.extend(lights)
-    for label in labels:
-        for value in (label['name'], label['id']):
-            raw = value.encode('utf-8')
-            info.extend(bytes([len(raw)]))
-            info.extend(raw)
     info.extend(collision.tobytes())
-    info.extend(trades)
     geometry = bytearray(struct.pack('>II',0x59584d31,n))
     geometry.extend(np.asarray([len(piece) for piece in parts],dtype='>u4').tobytes())
     geometry.extend(b''.join(parts))
@@ -470,8 +481,8 @@ def install(w,field,targets,out):
                       (assets/'capital_street'/f'{region}_people.bin.gz',actors(w,field))):
         path.parent.mkdir(parents=True,exist_ok=True)
         path.write_bytes(gzip.compress(blob,mtime=0))
-    city['coverage']['streetscape'] = dict(blocks=len(cells),lit=len(lighting),pages=len(lights),
-        trade_cells=len(used),shops=len(labels),figures=len(field['actors']))
+    city['coverage']['streetscape'] = dict(blocks=len(cells),lit=sum(bool(lighting.get(p)) for p in cells),pages=len(lights),
+        trade_cells=len(w.trade_cells),shops=len(set(w.trade_cells.values())),figures=len(field['actors']))
 
 
 def emit_index(out):

@@ -111,5 +111,13 @@ def verify_spawn_street(out, street):
             if ground(xx,zz) > floor or any((xx,y,zz) in blocks and blocks[xx,y,zz] not in ('minecraft:air','minecraft:cave_air')
                                              for y in (floor+1,floor+2)):
                 raise ValueError(f'初始城主街出生区上方受阻：{xx} {zz}')
-    if not blocks.get((x,floor,z),'').startswith('yuanxian:manor_town_'):
+    support = blocks.get((x,floor,z), '').split('[', 1)[0]
+    if support.startswith('yuanxian:manor_town_'):
+        return
+    # 分城施工先检查本城清单；合并导出时构件已归入八城共用目录。
+    directory = out/'data/yuanxian/quarters'
+    local = directory/(street['region']+'.json')
+    catalog = json.loads((local if local.exists() else directory/'catalog.json').read_bytes())
+    if not any(support == 'yuanxian:'+bank['id'] and bank['full'] and bank['sound'] == 'stone'
+               for bank in catalog['banks']):
         raise ValueError('初始城出生点缺少主街铺面支撑')

@@ -6,6 +6,7 @@
     "data/yuanxian/lord_manors/catalog.json",
     "data/yuanxian/qianji/components/catalog.json",
     "data/yuanxian/tianheng/components/catalog.json",
+    "data/yuanxian/quarters/catalog.json",
     "data/yuanxian/dungeon/components/catalog.json"
   ],
   "models_per_group": 32,

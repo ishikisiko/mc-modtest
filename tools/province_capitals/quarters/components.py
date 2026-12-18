@@ -1,0 +1,178 @@
+"""共用城主府的可见面、方块状态、物品和掉落规则。每个构件的几何完全由形制和朝向决定。"""
+
+import json
+from collections import defaultdict
+from functools import lru_cache
+
+from PIL import Image, ImageDraw, ImageFont
+from province_capitals.renovation.gate_fittings import FONT
+from province_capitals.renovation.landmarks import save_png, write_json
+
+from tools.lord_manors.generate import bank_resources
+from tools.lord_manors.generate import model as component_model
+from tools.tianheng.components import ASSETS, DATA, Output
+
+from .kit import DIRS
+
+DIRECTORY = DATA / "quarters"
+FULL = [0, 0, 0, 16, 16, 16]
+
+
+@lru_cache(None)
+def font():
+    return ImageFont.truetype(str(FONT), 47)
+
+
+def lettering(key):
+    _, ink, char = key.split(":")
+    bg, fg = {"plaque": ("#2e2420", "#ffdc90"), "red": ("#913a25", "#ffedbb"), "linen": ("#e1c286", "#3f3328")}[
+        ink
+    ]
+    pic = Image.new("RGB", (64, 64), bg)
+    brush = ImageDraw.Draw(pic)
+    a, b, A, B = brush.textbbox((0, 0), char, font=font())
+    brush.text(((64 - a - A) / 2, (64 - b - B) / 2), char, fill=fg, font=font())
+    return pic
+
+
+def north_profile(boxes):
+    """蓝图正面朝南，游戏雕构以朝北为未旋转状态。碰撞、格心轴和正面题字一起转半周。"""
+    materials = []
+    profile = []
+    for texture, x, y, z, X, Y, Z in boxes:
+        if not (0 <= x < X <= 16 and 0 <= y < Y <= 16 and 0 <= z < Z <= 16):
+            raise ValueError(("构件超出单格", texture, x, y, z, X, Y, Z))
+        if texture not in materials:
+            materials.append(texture)
+        profile.append([16 - X, y, 16 - Z, 16 - x, Y, 16 - z, "m" + str(materials.index(texture))])
+    return profile, materials
+
+
+def block_model(part, materials, region):
+    profile, faces = part
+    specs = {f"m{i}": dict(id=f"m{i}", opaque=True) for i in range(len(faces))}
+    data = component_model(profile, specs, region)
+    textures = {}
+    for element in data["elements"]:
+        for side, face in element["faces"].items():
+            tex = faces[int(face["texture"][2:])]
+            if isinstance(tex, tuple):
+                which = {"up": 1, "down": 2, "north": 3}.get(side, 0)
+                tex = tex[which] if which < len(tex) else tex[0]
+            if side == "up":
+                u, v, U, V = face["uv"]
+                face.update(uv=[16 - U, 16 - V, 16 - u, 16 - v], rotation=180)
+            face["texture"] = "#" + textures.setdefault(materials[tex], f"t{len(textures)}")
+    data["textures"] = {role: tex for tex, role in textures.items()}
+    data["textures"]["particle"] = next(iter(textures))
+    return data
+
+
+def export_textures(w, output, keys):
+    references = {}
+    for key in sorted(keys):
+        if key.startswith(("minecraft:", "yuanxian:")):
+            references[key] = key
+            continue
+        image = lettering(key) if key.startswith("glyph:") else w.k.textures[key]
+        slug = key.split("/", 1)[-1] if key.startswith("quarter:") else key
+        slug = "".join(c if c.isascii() and c.isalnum() else f"_{ord(c):x}" for c in slug).lower()
+        path = f"block/quarters/{w.r}/{slug}"
+        save_png(output / ASSETS / "textures" / (path + ".png"), image)
+        references[key] = "yuanxian:" + path
+    return references
+
+
+def emit(w, output):
+    """只给最终占格的构件分配形制。复用同形件，柜体是否营业独立绑定到本城铺位。"""
+    used = {s[1:].rsplit("/", 1)[0] for s in w.changes.values() if s and s.startswith("@")}
+    groups = defaultdict(list)
+    keys = set()
+    for code in sorted(used):
+        name, boxes = w.k.parts[code]
+        profile, mats = north_profile(boxes)
+        keys.update(key for m in mats for key in (m if isinstance(m, tuple) else (m,)))
+        full = any(b[:6] == FULL for b in profile)
+        stone = (
+            code.startswith(("path", "brick", "foundation", "gutter", "archy", "w."))
+            or "瓦" in name
+            or "脊" in name
+        )
+        groups["stone" if stone else "wood", full].append((code, profile, mats))
+    textures = export_textures(w, output, keys)
+    writer = Output(output)
+    banks = []
+    states = {}
+    variants = {}
+    for (sound, full), group in sorted(groups.items()):
+        for offset in range(0, len(group), 32):
+            ident = f"quarter_{w.r}_carved_{len(banks)}"
+            parts = group[offset : offset + 32]
+            for slot, (code, _, _) in enumerate(parts):
+                variants[code] = (ident, slot)
+                for turn, direction in enumerate(DIRS):
+                    states[f"@{code}/{turn}"] = f"yuanxian:{ident}[facing={direction},shape={slot}]"
+            # 城主府的形制属性固定为 0..31；最后一组空槽共用首件。
+            parts += parts[:1] * (32 - len(parts))
+            bank = dict(
+                id=ident,
+                name="州城构件",
+                sound=sound,
+                full=full,
+                profiles=[(profile, mats) for _, profile, mats in parts],
+            )
+            bank_resources(
+                writer, bank, textures, w.r, {}, model_factory=block_model, asset_root=ASSETS, data_root=DATA
+            )
+            bank["profiles"] = []
+            for code, profile, mats in parts:
+                name = w.k.parts[code][0]
+                lit = (
+                    code.startswith("lamp")
+                    or code == "stonelantern"
+                    or any(t in mats for t in (w.k.mat("light"), w.k.mat("red_lamp")))
+                )
+                shape = [FULL] if full else [box[:6] for box in profile]
+                bank["profiles"].append(
+                    dict(
+                        name=name,
+                        boxes=shape,
+                        collision=shape,
+                        occlusion=shape if full else [],
+                        translucent={},
+                        light_level=14 if lit else 0,
+                    )
+                )
+            banks.append(bank)
+    return states, banks, variants
+
+
+def save_catalog(w, output, banks, trades, variants):
+    shops = [
+        dict(name=row["name"], menu=row["id"], counter=row["counter"], cells=[])
+        for row in w.c.get("market", [])
+        if "counter" in row
+    ]
+    for pos, number in sorted(trades.items()):
+        code = w.changes[pos][1:].rsplit("/", 1)[0]
+        shops[number - 1]["cells"].append([*pos, *variants[code]])
+    write_json(output / DIRECTORY / f"{w.r}.json", dict(region=w.r, banks=banks, shops=shops))
+
+
+def combine(output, regions):
+    directory = output / DIRECTORY
+    banks = []
+    markets = {}
+    for region in sorted(regions):
+        path = directory / f"{region}.json"
+        data = json.loads(path.read_bytes())
+        if data["region"] != region:
+            raise ValueError(("街区构件归属错误", region))
+        for bank in data["banks"]:
+            bank["region"] = region
+            banks.append(bank)
+        if data["shops"]:
+            markets[region] = data["shops"]
+    write_json(directory / "catalog.json", dict(schema=1, banks=banks, markets=markets))
+    for region in regions:
+        (directory / f"{region}.json").unlink()

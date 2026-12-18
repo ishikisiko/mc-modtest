@@ -73,6 +73,7 @@ def build_city(region):
     merge_tree(GENERATED / 'capital_donors/resources', out)
     if region == 'zhongzhou':
         runtime.stamp_armillary(out)
+        runtime.quarters.central(out)
     else:
         # 投影只在该生成器的私有工作区存在。旧导出器的重复改造检查仍然有效。
         if SOURCE.exists():

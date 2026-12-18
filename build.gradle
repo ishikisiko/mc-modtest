@@ -341,6 +341,20 @@ tasks.register('generateManorNativeTrees', JavaExec) {
             new File(gradle.gradleUserHomeDir, "caches/neoformruntime/artifacts/minecraft_${minecraft_version}_client.jar").absolutePath
 }
 
+tasks.register('prepareQuarterNativeTreeSites', Exec) {
+    workingDir = projectDir
+    executable = pythonExecutable.get()
+    args '-m', 'tools.province_capitals.quarters.trees', 'build/quarter-tree-sites.json'
+}
+tasks.register('generateQuarterNativeTrees', JavaExec) {
+    dependsOn 'prepareQuarterNativeTreeSites', 'manorTreegenClasses'
+    classpath = sourceSets.manorTreegen.runtimeClasspath
+    mainClass = 'yuanxian.tools.NativeTreeCapture'
+    maxHeapSize = '3g'
+    args 'build/quarter-tree-sites.json', 'tools/province_capitals/quarters/generated/native_trees.json',
+            new File(gradle.gradleUserHomeDir, "caches/neoformruntime/artifacts/minecraft_${minecraft_version}_client.jar").absolutePath
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

@@ -6,7 +6,7 @@ import json
 
 import numpy as np
 
-from . import gate_fittings, masonry, northern_gate
+from . import masonry, northern_gate
 from .gate_gallery import block
 from .donghuang_market import counters, open_counters
 from .street_details import install
@@ -149,10 +149,9 @@ def dress(w, cfg, plan, out):
     missing = [name for name in wanted if name not in found]
     if missing:
         raise ValueError(('预览里找不到这些摊位的柜面', missing))
-    targets = open_counters(w, [(row, found[row['name']]) for row in shops])
+    open_counters(w, [(row, found[row['name']]) for row in shops])
     city['market'] = shops
     city['street_signs'] = [dict(name=title, position=[round(v) for v in position])
                             for title, position in zip(field['signs'].tolist(), field['sign_positions'].tolist())]
     public_lights(w, plan, cfg)
-    gate_fittings.hang(w, field)
-    install(w, field, targets, out)
+    install(w, field, out)

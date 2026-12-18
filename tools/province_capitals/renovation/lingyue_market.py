@@ -10,7 +10,7 @@ import numpy as np
 
 from .donghuang_market import counters, open_counters
 from .street_details import UNIT, install
-from . import access, gate_fittings
+from . import access
 from .terrain import PAVE, market_field
 
 FIELD = market_field('lingyue')
@@ -93,7 +93,7 @@ def dress(w, cfg, out):
     if missing:
         raise ValueError(('预览里找不到这些铺子的柜面', missing))
     shops = [dict(id=stock[name], name=name) for name in wanted]
-    targets = open_counters(w, [(row, found[row['name']]) for row in shops])
+    open_counters(w, [(row, found[row['name']]) for row in shops])
     city['market'] = shops
     city['street_signs'] = [dict(name=title, position=[round(v) for v in position])
                             for title, position in zip(field['signs'].tolist(), field['sign_positions'].tolist())]
@@ -106,6 +106,5 @@ def dress(w, cfg, out):
         if (y%UNIT==0 and abs(y//UNIT-h-1)==1 and w.states[w.blocks[h,v,u]]==PAVE
                 and not w.blocks[h+1:h+3,v,u].any()):
             actor[1] = (h+1)*UNIT
-    gate_fittings.hang(w, field)
-    install(w, field, targets, out)
+    install(w, field, out)
     city['coverage']['streetscape'].update(paved=paved)

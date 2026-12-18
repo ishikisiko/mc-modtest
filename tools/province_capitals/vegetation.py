@@ -136,6 +136,7 @@ def collect_trees(world, blocks, palette, ground, inside, lookup, lift=0):
 def plant_trees(world, blocked):
     """城墙、道路、院墙和摊架都落成后才种树。任一构件冲突就放弃该株，不按列削枝。"""
     planted = 0
+    original = set()
     for tree in world.trees:
         if any(not (0 <= y < world.h and 0 <= z < world.d and 0 <= x < world.w)
                or blocked[y,z,x] or world.blocks[y,z,x] for y,z,x in tree.cells):
@@ -145,7 +146,9 @@ def plant_trees(world, blocked):
                or (hasattr(world, 'street') and world.street[z,x] >= 0)
                for y,z,x in tree.roots):
             continue
-        for pos, code in tree.cells.items():
-            world.blocks[pos] = code
+        for (y,z,x), code in tree.cells.items():
+            world.blocks[y,z,x] = code
+            original.add((x,y,z))
         planted += 1
     world.city['coverage']['scenery_trees'] = planted
+    return original

@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.*;
 
-public final class QianjiComponentBlock extends Block implements ArchitecturalComponent {
+public class QianjiComponentBlock extends Block implements ArchitecturalComponent {
     public static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty SHAPE=IntegerProperty.create("shape",0,31);
     private final QianjiCatalog.Bank bank;

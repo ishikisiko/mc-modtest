@@ -1,0 +1,139 @@
+"""将街市和八座天衡殿交给正式 V11 施工器。在城市收尾、步行检查和切片之前落下原生方块。"""
+
+import gzip
+import json
+from pathlib import Path
+
+import numpy as np
+from province_capitals.game.compile import resource_file, write
+
+from tools.tianheng.runtime import Tiles
+
+from . import components, trees
+from .district import AIR, District
+from .extras import decorate
+from .hall import build_hall
+from .market import east_market
+from .regions import AREAS, market_patch, verify_markets
+
+
+def sources():
+    return [*sorted(Path(__file__).parent.glob("*.py")), trees.ROOT / trees.PLANTING, trees.ROOT / trees.SHAPES]
+
+
+def assemble(w, out):
+    build_hall(w)
+    if w.r == "donghuang":
+        east_market(w)
+        decorate(w, "east")
+        verify_markets(w, range(len(w.c["market"])))
+    elif w.r != "zhongzhou":
+        for area, _, _, selection in AREAS[w.r]:
+            market_patch(w, area, selection)
+    # 院门和巷道的升降以原来的脚底标高为准。铺装换材时不能用整砖盖掉原有踏步。
+    for path in w.c.get("access_paths", []):
+        for x, y, z in path["points"]:
+            pos = x, y - 1, z
+            if pos in w.changes and "_stairs[" in (w.lookup(pos) or ""):
+                w.put(*pos, w.lookup(pos))
+    count = trees.plant(w)
+    w.check()
+    trades = w.trades()
+    states, banks, variants = components.emit(w, out)
+    components.save_catalog(w, out, banks, trades, variants)
+    w.c["coverage"]["quarters"] = dict(parts=len(w.tags), banks=len(banks), native_trees=count)
+    print(w.r, "街区与天衡殿", w.c["coverage"]["quarters"], flush=True)
+    return {p: states.get(s, s) for p, s in w.changes.items()}, trades
+
+
+def adjust_figures(w, field, cells):
+    """柜台、挑檐和桥面改成整格后，把原来站在细木作上的街坊移到近旁的可站立处。"""
+    from province_capitals.renovation.street_details import UNIT
+
+    occupied = {tuple(row["position"]) for row in w.c["market"]}
+    occupied.update(tuple(row["pos"]) for row in w.c["life"]["places"])
+    offsets = sorted(
+        (dx * dx + dz * dz + dy * dy * 2, dx, dy, dz)
+        for dx in range(-3, 4)
+        for dz in range(-3, 4)
+        for dy in range(-2, 3)
+    )
+    figures = []
+    for row in field["actors"].tolist():
+        x, y, z = row[0] // UNIT, round(row[1] / UNIT), row[2] // UNIT
+        if "shops" not in field and not any(a <= x < A and b <= z < B for _, _, (a, b, A, B), _ in AREAS[w.r]):
+            figures.append(row)
+            continue
+        for _, dx, dy, dz in offsets:
+            u, v, t = x + dx, y + dy, z + dz
+            if (u, v, t) in occupied or not w.is_floor((u, v - 1, t)):
+                continue
+            if any(w.get((u, h, t)) or (u, h, t) in cells for h in (v, v + 1)):
+                continue
+            row[:3] = [u * UNIT + UNIT // 2, v * UNIT, t * UNIT + UNIT // 2]
+            occupied.add((u, v, t))
+            figures.append(row)
+            break
+    field["actors"] = np.asarray(figures, dtype=field["actors"].dtype).reshape(-1, 8)
+
+
+def install(world, field, out, cells, original):
+    def lookup(pos):
+        x, y, z = pos
+        code = world.blocks[y, z, x]
+        if code:
+            return world.states[code]
+        if (x % 16, y, z % 16) in world.cuts.get((x // 16, z // 16), ()):
+            return AIR
+
+    w = District(world.city, world.ground, world.h, lookup, original, field, cells.keys())
+    changes, trades = assemble(w, out)
+    for pos, state in changes.items():
+        x, y, z = pos
+        if pos in world.entities and world.entities[pos]["block"] != trees.base(state):
+            raise ValueError(("街区覆盖方块实体", w.r, pos, world.entities[pos]["block"], state))
+        if state:
+            cells.pop(pos, None)
+        world.set(x, y, z, state or AIR)
+        if not state and y <= world.ground[z, x]:
+            world.cuts[x // 16, z // 16].add((x % 16, y, z % 16))
+    # 石拱桥已有实际的整砖、台阶和半砖，行走不再使用原细木作高度。
+    if w.r == "donghuang":
+        world.decks = {}
+    world.trade_cells = trades
+    for place in world.city["life"]["places"]:
+        if place["id"].startswith("street_"):
+            place["block"] = trees.base(changes[tuple(place["block_pos"])])
+    world.quarter_states = {p: trees.base(changes[p]) for p in trades}
+    adjust_figures(w, field, cells)
+    return w
+
+
+def central(out):
+    """中州仅打开殿院涉及的切片，保留其他地标、地下室、街巷和后院。"""
+    path = out / "data/yuanxian/capitals/v4/capital_zhongzhou/city.json"
+    city = json.loads(path.read_bytes())
+    if "quarters" in city.setdefault("coverage", {}):
+        return
+    width, height, depth = city["size"]
+    ground = np.frombuffer(
+        gzip.decompress(resource_file(out, city["terrain"]["resource"]).read_bytes()), "<i2"
+    ).reshape(depth, width)
+    tiles = Tiles(out, city)
+    a, b, A, B = city["tianheng"]["bounds"]
+    area = {(x, z) for x in range(a - 12, A + 12) for z in range(b - 12, B + 12)}
+    original = {
+        p for p, s, _ in tiles.subset(area) if trees.base(s).endswith(("_leaves", "_log")) and "stripped_" not in s
+    }
+    w = District(city, ground, height, tiles.get, original)
+    changes, _ = assemble(w, out)
+    for pos, state in sorted(changes.items()):
+        x, y, z = pos
+        if not state and not tiles.get(pos) and y > ground[z, x]:
+            continue
+        tiles.put(pos, state or AIR)
+    tiles.finish()
+    city["coverage"]["recorded_blocks"] = sum(
+        row.get("block_count", row.get("blocks", 0)) for row in city["tiles"]
+    )
+    write(path, city)

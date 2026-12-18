@@ -175,6 +175,9 @@ def aggregate(out: Path, source: Path, *, refresh_current=False, prepared=False,
     if not {s['city'] for s in spec['capital_perimeter_cliffs']} <= {d['city_id'] for d in definitions}:
         raise ValueError('岩层接续规则引用了未知城市')
     if spec['assets']['accepted_versions']!=['v4'] or len(definitions)!=8 or {d['region_id'] for d in definitions}!=regions or len({d['city_id'] for d in definitions})!=8:raise ValueError('V11 必须八城齐全并只使用 v4')
+    from province_capitals.quarters.components import combine
+    if not refresh_current or not (out/'data/yuanxian/quarters/catalog.json').exists():
+        combine(out, regions)
     refs=[];summaries=[]
     for definition in sorted(definitions,key=lambda d:d['city_id']):
         if not prepared:

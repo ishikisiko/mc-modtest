@@ -37,6 +37,7 @@ public final class MarketContent {
 
     static {
         StreetBlock.register(BLOCKS);
+        QuarterBlock.register(BLOCKS, ITEMS);
         CATALOG.blocks().forEach((id, spec) -> addBlock(id, spec.get(1).getAsString(), spec.get(3).getAsInt(), null));
         CATALOG.shops().forEach((id, counter) -> {
             var shop = counter.menu() == null ? null : CATALOG.shop("donghuang", counter.name(), counter.menu());

@@ -93,7 +93,7 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
             JOBS[owner]['scipy'] = packages.version('scipy')
         except packages.PackageNotFoundError:
             JOBS[owner]['scipy'] = 'missing'
-    if owner in ('lord_manors', 'capital_facilities'):
+    if owner in ('lord_manors', 'capital_facilities') or owner.startswith('city_'):
         # native_trees.engine_versions 仅核对游戏和加载器的版本；模组发版不改变树形。
         properties = (ROOT / 'gradle.properties').read_text().splitlines()
         JOBS[owner]['engine'] = [s for s in properties if s.startswith(('minecraft_version=', 'neo_version='))]
@@ -276,7 +276,8 @@ job('yxCapitalDonors', 'capital_donors', '-m tools.yxbuild.donors neighborhoods'
 job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
     [*CITY_CODE, *WORLD, *MODSET, *MANOR, *LANGUAGE, 'blueprints/qianji/**', 'tools/qianji/**',
      'tools/tianheng/**', 'blueprints/tianheng/**', FONT], package=False, node=True)
-CITY_TOOLS = [*CITY_CODE, *MODSET, 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',
+CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**',
+              'tools/tianheng/components.py', 'tools/tianheng/runtime.py', 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',
               'tools/road_port_sources.py', *READER,
               'tools/npcgen/__init__.py', 'tools/npcgen/street_roles.py', AUTHOR + 'streets.json',
               CAPITAL + 'blueprint_plan/road_surfaces.py', BLUEPRINT + 'blueprint_plan/road_surfaces.json',

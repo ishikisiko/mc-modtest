@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from .volume import Volume
+from province_capitals.quarters import runtime as quarters
 from . import beiyuan, donghuang_market, gate_fittings, lingyue_market, streetscape
 from lord_manors import town_materials
 from .terrain import base,load_inputs,market_field,place_cliff,DESIGN,SOURCE,ROOT,WORLD_RULES
@@ -20,6 +21,7 @@ STREET_APPEARANCE = 'tools/npcgen/street.py'
 
 def identity(region, cfg, *, geometry_only=False):
     files=[SOURCE,MARKET_CATALOG,LIGHTS,beiyuan.PLAN,beiyuan.FIELD,DESIGN/'donghuang-enclosure.zip',DESIGN/'town-studies.zip',SCULPTURES,DESIGN/'gates/gates.json',ROOT/'tools/province_capitals/vegetation.py',*sorted(Path(__file__).parent.glob('*.py'))]
+    files.extend(quarters.sources())
     files.extend((access.RULES, ROOT/'tools/worldplan/decoration.py'))
     files.append(ROOT/'tools/npcgen/street_roles.py')
     if not geometry_only:
@@ -79,6 +81,7 @@ def export(out,region,destination=None,*,geometry_only=False):
 def integrate(out):
     for region in json.loads(SOURCE.read_text()):export(out,region)
     stamp_armillary(out)
+    quarters.central(out)
     emit_index(out)
     emit_landmarks(out)
 

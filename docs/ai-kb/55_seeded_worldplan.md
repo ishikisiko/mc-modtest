@@ -10,7 +10,7 @@
 
 东荒折街在南驿设七家街铺，柜台右键打开购买界面，使用下品灵石。驿院面档供应熟食，客栈休整仍在回车驿院前堂。各柜台的货品、规格、售价和新食物效果见 [铺面货单](../../src/main/resources/data/yuanxian/market/catalog.json)。新增汤面与既有灵膳共用菜效位置，茶饮和糖食使用自身的短时效果。柜架、布檐、陈列件与灯具的模型和碰撞读取同一份形状定义，由 `tools/market/generate.py` 导出资源。
 
-[东荒铺体蓝图](../../blueprints/province_capitals/market/donghuang.json)定义店面、柜架、布檐和陈列。自 0.196.0 起，七店和马栏按[两城落位配置](../../blueprints/province_capitals/renovation/cities.json)排入新街区。马厩沿用预览的分栏和双扇门，三匹持久化原版马只在各自所属区块的生成阶段加入。街市模板和铺面坐标随现行 V11/v4 资源打包。七城的改造方向、两城街市的可交易范围和待完成事项见[整城与街市进度](../design/provincial-renovation/2026-12-08/README.md)。
+现行东荒店面、柜架、布檐和陈列由[折街施工器](../../tools/province_capitals/quarters/market.py)搭建。自 0.196.0 起，七店和马栏按[两城落位配置](../../blueprints/province_capitals/renovation/cities.json)排入新街区。马厩沿用预览的分栏和双扇门，三匹持久化原版马只在各自所属区块的生成阶段加入。街市模板和铺面坐标随现行 V11/v4 资源打包。七城的改造方向、两城街市的可交易范围和待完成事项见[整城与街市进度](../design/provincial-renovation/2026-12-08/README.md)。
 
 ## 地区强度与并列档位（0.132.0）
 
@@ -161,7 +161,13 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 0.198.0 接入北原朔仓城。0.199.0 接入东海、西漠、南疆和魔域。四城的 [街坊施工器](../../tools/province_capitals/renovation/streetscape.py) 读取同名 JSON（墙线、设施、街路、门前接巷与店种）及 NPZ（地表、景物、1/64 格构件、材质与近景人物），从 V11 现有原生模板搬移功能建筑和岗位。总图的高度为脚底，地形文件记最高承托格。官道入口取正式门洞，东海南门、西漠北门、南疆南门、魔域南关与北原南关均按当前城域接路。
 
-[细部施工器](../../tools/province_capitals/renovation/street_details.py) 按实际游戏格切分表面。规划器把城址对齐到 16 格；[街坊方块](../../src/main/java/com/example/yuanxian/market/StreetBlock.java) 在每个页号中用区块内的列号定位碰撞和交易柜，[区块模型](../../src/main/java/com/example/yuanxian/client/market/StreetModel.java) 用同一地址读取外露面。柜身与陈列共用一个铺号，货物见 [catalog.json](../../src/main/resources/data/yuanxian/market/catalog.json) 的 `shops` 和 `street_offers`。人物布景只在客户端附近显示，正式生活岗位仍绑定 WorldSim。
+0.208.0 起，[街区施工器](../../tools/province_capitals/quarters/runtime.py)在 V11 切片前重建七座外州城的街市及八州天衡殿。东荒一并重建问程亭、市厅与沿街民居。构件复用城主府的单格模型、碰撞、旋转和物品形制。天衡殿原有的交易设施和站位仍由原服务管理。中州只改殿院涉及的切片。
+
+[细部施工器](../../tools/province_capitals/renovation/street_details.py)保留各地城门、住宅和桥栏等细部，按页号和区块内列号读取外露面与碰撞。东荒、灵岳、北原的独立街市稿提供铺位和人物落点；另四城在同名整城 JSON 的 `market_detail_layers` 里按左闭右开的行号区间指定要替换的 NPZ `details` 图层。重排原稿时同步区间，避免裁到隔壁住宅。街坊人物只在客户端附近显示，正式岗位仍绑定 WorldSim。
+
+[街市构件](../../src/main/java/com/example/yuanxian/market/QuarterBlock.java)在服务端用城内坐标、方块和形制确定所属店铺，柜身与柜面货品共用货单，见[物品配置](../../src/main/resources/data/yuanxian/market/catalog.json)的 `shops` 和 `street_offers`。在其他地点摆放同形制不会开店。[新增树位](../../blueprints/province_capitals/quarters/trees.json)由 `generateQuarterNativeTrees` 调用原版树种生成器采集，施工前保留原树占格。新树树冠碰到檐廊或根部占用通道时整株跳过。
+
+以下为原街市稿的来源与落位历史，当前铺面以街区施工器为准。
 
 0.203.7 起，东荒折街也交给细部施工器落成。[预览转换脚本](../../tools/province_capitals/renovation/market_preview.py)把 12 月 7 日体素预览里的铺面、灯串、匾额、拱桥和人物换算到城坐标，结果存为 [donghuang_market.npz](../../blueprints/province_capitals/renovation/donghuang_market.npz)。预览改稿后要手动重跑这个脚本。施工时 [donghuang_market.py](../../tools/province_capitals/renovation/donghuang_market.py) 照预览铺街面，再从预览柜面中心认出柜格和买家站位。预览里的溪是一条东西向的直流，游戏里的溪却斜穿街西，所以落地构件压到水面的列会补砌灰石板驳岸，整件落在水上的溪石和草药则不放。预览拱桥平移一格，对上三驿主街，原来过溪的石堤拆掉，桥下通水；道路净空和步行检查都以桥面为准。街坊方块里铺满一整层四分之一格的格子会向寻路报告为实心，NPC 因此能把桥面当地面走。马厩仍用整格蓝图。
 

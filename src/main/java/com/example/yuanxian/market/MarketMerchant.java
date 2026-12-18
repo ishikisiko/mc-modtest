@@ -34,7 +34,7 @@ final class MarketMerchant implements Merchant {
 
     static void open(ServerPlayer player, BlockPos pos, Block block, MarketCatalog.Shop shop) {
         var merchant = new MarketMerchant(player, pos, shop);
-        var title = block instanceof StreetBlock ? Component.literal(shop.name()) : Component.translatable(block.getDescriptionId());
+        var title = block instanceof QuarterBlock ? Component.literal(shop.name()) : Component.translatable(block.getDescriptionId());
         player.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> new MerchantMenu(id, inventory, merchant) {
             @Override
             public ItemStack quickMoveStack(Player player, int index) {

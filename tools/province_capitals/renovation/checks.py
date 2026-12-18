@@ -62,7 +62,7 @@ def fixture_checks(w):
         check_trade_cells(w, shops)
     for number,shop in enumerate(shops,1):
         if hasattr(w,'trade_cells'):
-            if w.trade_cells.get(tuple(shop['counter']))!=number or state(*shop['counter'])!='yuanxian:capital_street_'+c['region_id']:
+            if w.trade_cells.get(tuple(shop['counter']))!=number or state(*shop['counter'])!=w.quarter_states[tuple(shop['counter'])]:
                 raise ValueError(('柜身与铺址不符',shop))
             if not floor(*shop['position']) or not clear(*shop['position']):
                 raise ValueError(('铺面前没有买家站位',shop))

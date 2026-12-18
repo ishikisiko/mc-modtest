@@ -9,7 +9,6 @@ import math
 import numpy as np
 
 from .street_details import UNIT, exempt, install
-from . import gate_fittings
 from .terrain import market_field
 
 FIELD = market_field('donghuang')
@@ -200,13 +199,9 @@ def counters(w, field, floors, wanted=None):
 def open_counters(w, shops):
     """shops 依次为 (铺子行, counters() 的结果)，编号从 1 起，与 install 的柜台标签同序。
 
-    写入铺子行的柜台、买家站位和朝向，为每铺加一个摊主岗位，返回柜身格到编号的交易表。
+    写入铺子行的柜台、买家站位和朝向，为每铺加一个摊主岗位。
     """
-    block = 'yuanxian:capital_street_'+w.city['region_id']
-    targets = {}
     for i, (row, (counter, own, buyer)) in enumerate(shops, 1):
-        for p in own:
-            targets[p] = i
         xs = [p[0] for p in own]
         zs = [p[2] for p in own]
         dx, dz = buyer[0]-counter[0], buyer[2]-counter[2]
@@ -214,8 +209,7 @@ def open_counters(w, shops):
         row.update(counter=list(counter), position=buyer, facing=facing,
                    bounds=[min(xs), min(zs), max(xs)+1, max(zs)+1])
         w.city['life']['places'].append(dict(id=f'street_{i:02}', kind='market', building_id=f'street_{i:02}',
-            pos=buyer, block_pos=list(counter), block=block, capacity=1))
-    return targets
+            pos=buyer, block_pos=list(counter), block='', capacity=1))
 
 
 def dress(w, cfg, out):
@@ -235,8 +229,7 @@ def dress(w, cfg, out):
     missing = [row['id'] for row in shops if row['id'] not in found]
     if missing:
         raise ValueError(('预览里找不到这些铺子的柜面', missing))
-    targets = open_counters(w, [(row, found[row['id']]) for row in shops])
-    gate_fittings.hang(w, field)
-    install(w, field, targets, out)
+    open_counters(w, [(row, found[row['id']]) for row in shops])
+    install(w, field, out)
     city['coverage']['streetscape'].update(paved=paved, banked=banked, abutment=abutment,
                                            arch_opened=opened, deck=len(decks), dropped_on_water=dropped)

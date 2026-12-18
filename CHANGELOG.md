@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.208.0
+
+- 七座外州城的街市改用可独立放置、旋转和拆取的方块，重建店铺、货架、招牌和街边栈桥。原有 72 个营业柜台仍在原址，右击柜身或柜上货品可以交易。
+- 八州天衡殿重建临街门楼与殿院。东荒同时重建入城问程亭、折街市厅和沿街民居。保留原树，新树按原版树形整株落位，为树冠和屋檐留出空间。请新建修仙世界查看。
+
 ## 0.207.0
 
 - 官道交叉口会沿山坡分成多块平场。不同方向可以各自起石阶，相邻岔路也能在同一座广场的不同高度接入。路口增设青石砖框、梯边挡墙、街灯和憩石。

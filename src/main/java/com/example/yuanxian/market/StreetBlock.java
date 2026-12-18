@@ -15,12 +15,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,21 +24,19 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** 街坊细部随区块存放。城址对齐区块，页号加区块内列号能唯一定位构件，不依赖世界种子和高度。 */
+/** 城门匾灯与街市以外的环境细部随区块存放。城址对齐区块，页号加区块内列号能唯一定位构件，不依赖世界种子和高度。 */
 public final class StreetBlock extends Block {
     private static final int COLUMNS = 16 * 16;
     private static final Map<String, Index> CITIES = loadCities();
     private static final IntegerProperty PAGE = IntegerProperty.create("page", 0,
             CITIES.values().stream().mapToInt(index -> index.lights.length).max().orElseThrow() - 1);
 
-    private record Index(byte[] lights, VoxelShape[] shapes, BitSet solidTreads, byte[] counters,
-                         MarketCatalog.Shop[] shops) {
+    private record Index(byte[] lights, VoxelShape[] shapes, BitSet solidTreads) {
         int light(BlockState state) {
             int page = state.getValue(PAGE);
             return page < lights.length ? lights[page] : 0;
@@ -92,16 +86,6 @@ public final class StreetBlock extends Block {
         return super.getBlockPathType(state, level, pos, mob);
     }
 
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        int cell = address(state, pos);
-        if (cell >= index.counters.length) return InteractionResult.PASS;
-        int shop = Byte.toUnsignedInt(index.counters[cell]);
-        if (shop == 0) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer server) MarketMerchant.open(server, pos, this, index.shops[shop]);
-        return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
     private static Map<String, Index> loadCities() {
         Map<String, Index> cities = new LinkedHashMap<>();
         Map<Long, VoxelShape> shared = new HashMap<>();
@@ -111,7 +95,7 @@ public final class StreetBlock extends Block {
             for (String region : new Gson().fromJson(in, String[].class)) {
                 String path = "data/yuanxian/capital_street/" + region + ".bin.gz";
                 try (var data = new DataInputStream(new GZIPInputStream(BuiltinResources.open(path)))) {
-                    cities.put(region, read(region, data, shared));
+                    cities.put(region, read(data, shared));
                 }
             }
         } catch (IOException error) {
@@ -120,20 +104,13 @@ public final class StreetBlock extends Block {
         return java.util.Collections.unmodifiableMap(cities);
     }
 
-    private static Index read(String region, DataInputStream data, Map<Long, VoxelShape> shared) throws IOException {
-        if (data.readInt() != 0x59585331) throw new IOException("街坊页头无效");
+    private static Index read(DataInputStream data, Map<Long, VoxelShape> shared) throws IOException {
+        if (data.readInt() != 0x59585332) throw new IOException("街坊页头无效");
         int pages = data.readUnsignedShort();
-        int count = data.readUnsignedByte();
-        if (pages < 2 || pages > 4096 || count == 0) throw new IOException("街坊页数或店数无效");
+        if (pages < 2 || pages > 4096) throw new IOException("街坊页数无效");
         byte[] lights = new byte[pages];
         data.readFully(lights);
         for (byte light : lights) if (light < 0 || light > 15) throw new IOException("街灯亮度无效");
-        MarketCatalog.Shop[] shops = new MarketCatalog.Shop[count + 1];
-        for (int i = 1; i <= count; i++) {
-            String name = new String(data.readNBytes(data.readUnsignedByte()), StandardCharsets.UTF_8);
-            String category = new String(data.readNBytes(data.readUnsignedByte()), StandardCharsets.UTF_8);
-            shops[i] = MarketContent.CATALOG.shop(region, name, category);
-        }
         VoxelShape[] shapes = new VoxelShape[pages * COLUMNS];
         BitSet solidTreads = new BitSet(shapes.length);
         for (int i = 0; i < shapes.length; i++) {
@@ -141,11 +118,8 @@ public final class StreetBlock extends Block {
             shapes[i] = shared.computeIfAbsent(occupied, LandmarkSurfaceBlock::quarterShape);
             if (TreadMask.isSolid(occupied)) solidTreads.set(i);
         }
-        byte[] counters = new byte[shapes.length];
-        data.readFully(counters);
-        for (byte shop : counters) if (Byte.toUnsignedInt(shop) > count) throw new IOException("街铺索引越界");
         if (data.read() != -1) throw new IOException("街坊页尾有多余数据");
-        return new Index(lights, shapes, solidTreads, counters, shops);
+        return new Index(lights, shapes, solidTreads);
     }
 
     static final class TreadMask {
