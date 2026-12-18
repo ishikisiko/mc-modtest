@@ -24,7 +24,7 @@
 - 住宅按几何记录、分组计数和外观分别生产。仅改[贴图引用](../../tools/housing/textures.json)不应改变 Java 或住宅施工单。街坊用 `roof_shapes.json` 判定屋檐半砖；如果改了判定所需材质或几何，街坊必须更新。
 - 东荒的[溪流水位](../../tools/province_capitals/renovation/region_rules/donghuang.py)由东荒单独读取。街坊施工按[职业与编号](../../tools/npcgen/street_roles.py)分配布景人；只改[服装、面容与图集](../../tools/npcgen/street.py)时，由 `yxCapitalCommon` 输出模型，汇总时补全来源摘要，城市不用重新施工。
 - V7–V10 保留当前生成所需的中间产物。`yxCapitalFacilities` 生产城主府、宅地、千机阁和传送站等设施，`yxCapitalDonors` 在设施上组织街坊、经济板、天衡殿和折街。设施底图和街坊可以按城同时生成，默认不超过 3 个进程，并受 Gradle 的 `--max-workers` 限制；低内存机器可以指定 `-PyxCityWorkers=1`。分城任务从底图副本出发。聚合时重验来源、完整城市身份和世界规则。城门探测窗口覆盖可能经过的列和切片；最终端口仍记录正式城市文件的摘要。
-- 各作者将语言、标签成员或受管副本交给[合并器](../../tools/yxbuild/merge.py)。它检查冲突，保留无关条目及原顺序。合并后的原始资源树和独立路径清单在 `build/yx/raw/`；Gradle 将运行时压缩结果写到 `build/yx/packed/`。另由 `yxGuidebook` 将指南复制到 `build/yx/guidebook/`，插图沿用同一套无损 PNG 编码。最后加入指南和版本元数据。
+- 各作者将语言、标签成员或受管副本交给[合并器](../../tools/yxbuild/merge.py)。它检查冲突，保留无关条目及原顺序。`build/yx/raw/` 只记录原始字节摘要和每个路径的归属；打包器据此从源码或相应生成目录读取文件，逐项核对后写到 `build/yx/packed/`。集成测试从原始清单独立核对路径和摘要。`yxGuidebook` 将指南复制到 `build/yx/guidebook/`，插图沿用相同的无损 PNG 编码。最后加入指南和版本元数据。
 - 整项输出交给 Gradle 缓存。打包器根据输入字节、次序、编码器、读取器及依赖复用分组。模板和 OBJ 引用在整包中重新分配。校验记录还绑定当前的模板表和分量表；新组逐条还原。打包统计在 `build/reports/runtime-resources.json`。其中 `decoded_now` 和 `verified_by_digest` 分别表示本次还原数和复用校验数。Gradle 直接恢复完整输出时统计仍来自产出它的那次打包。
 - `build/reports/yx/checks.json` 记录最近一次调用的任务时间和状态；同目录的 JSONL 记录开始及结束事件。区分实际执行、`UP-TO-DATE` 和 `FROM-CACHE`，不要累加相互重叠的时间。预建采集会再核对源码、实际类、资源、依赖和启动参数。
 

@@ -92,9 +92,10 @@ configurations.testRuntimeClasspath.extendsFrom(configurations.runtimeClasspath)
 tasks.named('test') {
     useJUnitPlatform()
     maxHeapSize = '4g'
+    def inventory = layout.buildDirectory.file('yx/raw/inventory.json')
+    inputs.file(inventory).withPathSensitivity(PathSensitivity.RELATIVE)
     doFirst {
-        systemProperty 'yuanxian.testResourceRoots', layout.buildDirectory.dir('yx/raw/resources').get().asFile.absolutePath
-        systemProperty 'yuanxian.testResourceExcludes', tasks.named('processResources').get().excludes.join('\n')
+        systemProperty 'yuanxian.testResourceInventory', inventory.get().asFile.absolutePath
     }
     // -PupdatePreviewParity: FirstPersonPreviewParityTest rewrites its golden fixture instead of checking it.
     if (providers.gradleProperty('updatePreviewParity').isPresent()) {
@@ -345,7 +346,13 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/housing_java/java'))
-tasks.named('compileJava') { dependsOn 'yxHousingJava', 'yxBrandJava' }
+tasks.named('compileJava') {
+    dependsOn 'yxHousingJava', 'yxBrandJava'
+    // javac 只读父类字节码时会给匿名类的构造参数改名。按源码解析，但只写 Gradle 选中的类。
+    options.compilerArgs += ['-Xprefer:source', '-implicit:none']
+    // 这些文件已是 JavaCompile 的增量输入。若再登记为独立的 sourcepath 输入，每次编辑都会触发全编译。
+    doFirst { options.sourcepath = project.files(project.sourceSets.main.java.srcDirs) }
+}
 tasks.named('generateHousingAssets') { dependsOn 'yxHousingJava' }
 
 apply from: 'gradle/yx-resources.gradle'

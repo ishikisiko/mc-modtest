@@ -5,7 +5,6 @@ import argparse
 from collections import defaultdict
 from fnmatch import fnmatchcase
 from pathlib import Path
-import shutil
 
 from tools.language_assets import language_difference
 from tools.validate_language_assets import validate
@@ -116,15 +115,12 @@ def merge(build):
         if actual != tracked:
             raise ValueError('官道源或门洞已改变，请运行 ./gradlew yxSyncGenerated -PyxOwner=roads')
         print('官道端口的城市或模板来源已更新，已采用本次施工结果。')
+    # 作者目录在这个构建中只读。记录逻辑路径、来源和原始字节摘要，
+    # 换工作区后重新定位来源，不为改一张图重写并缓存整棵原始资源树。
     with publishing(build / 'yx/raw') as out:
-        for name, (source, expected) in selected.items():
-            target = out / 'resources' / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
-            if sha(target) != expected:
-                raise ValueError(f'收集期间资源发生变化：{name}')
         inventory = {name: value for name, (_, value) in selected.items()}
         write(out / 'inventory.json', inventory)
+        write(out / 'owners.json', authors)
         write(out / 'resource-inputs.json', dict(schema=1, owners=inputs, raw=digest(encode(inventory))))
         print(f'原始资源清单：{len(inventory)} 项，{len(inputs)} 个生产任务')
 

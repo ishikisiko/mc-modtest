@@ -2,14 +2,11 @@ package com.example.yuanxian.resources;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import java.io.File;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,25 +18,15 @@ class PackedResourcesIntegrationTest {
         }
     }
 
-    /** 源目录来自当前 Gradle source set，新增模型、结构和构件族自动纳入。 */
-    private static Set<String> expectedInventory() throws Exception {
+    /** 预期集合和摘要来自合并器。不能用打包器自己的清单证明没有遗漏或串组。 */
+    private static Set<String> expectedInventory(JsonObject raw) throws Exception {
         var rules = json("yuanxian_packed/rules.json");
         var extensions = rules.getAsJsonArray("client_model_extensions").asList().stream().map(v -> v.getAsString()).toList();
-        var excludes = System.getProperty("yuanxian.testResourceExcludes", "").lines()
-                .filter(s -> !s.isBlank()).map(s -> FileSystems.getDefault().getPathMatcher("glob:" + s)).toList();
         Set<String> names = new TreeSet<>();
-        for (String dir : System.getProperty("yuanxian.testResourceRoots").split(Pattern.quote(File.pathSeparator))) {
-            Path root = Path.of(dir);
-            for (String relative : List.of("data/yuanxian/structure", "assets/yuanxian/models")) {
-                Path folder = root.resolve(relative);
-                if (!Files.isDirectory(folder)) continue;
-                try (var files = Files.walk(folder)) {
-                    files.filter(Files::isRegularFile).map(root::relativize)
-                            .filter(p -> excludes.stream().noneMatch(pattern -> pattern.matches(p)))
-                            .map(p -> p.toString().replace(File.separatorChar, '/'))
-                            .filter(s -> relative.startsWith("data/") ? s.endsWith(".nbt") : extensions.stream().anyMatch(s::endsWith))
-                            .forEach(names::add);
-                }
+        for (String path : raw.keySet()) {
+            if ((path.startsWith("data/yuanxian/structure/") && path.endsWith(".nbt"))
+                    || (path.startsWith("assets/yuanxian/models/") && extensions.stream().anyMatch(path::endsWith))) {
+                names.add(path);
             }
         }
         for (var origin : rules.getAsJsonArray("catalogs")) {
@@ -54,8 +41,10 @@ class PackedResourcesIntegrationTest {
 
     @Test void everyActualModelStructureAndLinkedResourceRestoresOriginalBytes() throws Exception {
         var rules = json("yuanxian_packed/rules.json");
-        try (var store = PackedResourceStore.classpath()) {
-            Set<String> expected = expectedInventory();
+        Path inventory = Path.of(System.getProperty("yuanxian.testResourceInventory"));
+        try (var store = PackedResourceStore.classpath(); var input = Files.newBufferedReader(inventory)) {
+            var raw = JsonParser.parseReader(input).getAsJsonObject();
+            Set<String> expected = expectedInventory(raw);
             assertFalse(expected.isEmpty());
             var missing = new TreeSet<>(expected);
             missing.removeAll(store.entries().keySet());
@@ -70,6 +59,8 @@ class PackedResourcesIntegrationTest {
                 try (var in = store.open(entry.path())) {
                     byte[] value = in.readAllBytes();
                     assertEquals(entry.bytes(), value.length, entry.path());
+                    assertTrue(raw.has(entry.path()), entry.path());
+                    assertEquals(raw.get(entry.path()).getAsString(), entry.sha256(), entry.path());
                     assertEquals(entry.sha256(), PackedResourceStore.sha(value), entry.path());
                     if (entry.path().endsWith(".nbt")) {
                         assertEquals(0x1f, value[0] & 255, entry.path());

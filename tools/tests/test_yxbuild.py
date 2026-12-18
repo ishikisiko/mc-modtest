@@ -168,6 +168,25 @@ class GroupTest(unittest.TestCase):
             self.assertGreater(update['reuse']['hits']['city_rows'], 0)
             self.assertNotIn('assets/yuanxian/models/item/old.json', DirectoryResources(root / 'partial').entries)
 
+            # 多个只读来源共享逻辑目录。跨目录解析后的分组次序、内容和直存资源必须保持不变。
+            other = root / 'other'
+            layers = {}
+            for i, (name, checksum) in enumerate(sorted(inventory(source).items())):
+                origin = other if i % 2 else source
+                if origin == other:
+                    save(other / name, (source / name).read_bytes())
+                    (source / name).unlink()
+                layers[name] = (origin, checksum)
+            with patch('tools.runtime_resources.reference_deflate.reproducible',
+                       return_value={region + 'a.nbt'}):
+                pack(root / 'index', output=root / 'layered', config_path=rules, layers=layers)
+            self.assertEqual(clean, inventory(root / 'layered'))
+
+            name = 'assets/picture.png'
+            save(layers[name][0] / name, b'changed after merge')
+            with self.assertRaisesRegex(ValueError, 'picture.png'):
+                pack(root / 'index', output=root / 'stale', config_path=rules, cache_path=cache, layers=layers)
+
     def test_parity_checks_actual_entries_not_only_file_names(self):
         with tempfile.TemporaryDirectory() as folder:
             paths = [Path(folder) / f'{n}.jar' for n in range(3)]

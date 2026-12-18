@@ -99,18 +99,46 @@ def png_recompress(blob, level=9):
     return bytes(fresh) if len(fresh) < len(blob) else blob
 
 
+class ResourceFiles:
+    """以逻辑路径访问各作者的只读目录。分组和直存文件均需核对原始字节。"""
+    def __init__(self, layers):
+        self.layers = layers
+
+    def __truediv__(self, name):
+        return self.layers[name][0] / name
+
+    def size(self, name):
+        return (self / name).stat().st_size
+
+    def checksum(self, name, value):
+        actual = digest(value)
+        expected = self.layers[name][1]
+        if expected is not None and actual != expected:
+            raise ValueError('打包输入与收集时的字节不一致：' + name)
+        return actual
+
+
 def pack(directory, report=None, config_path=CONFIG, reference_jar=None, *, output=None,
-         cache_path=None, cache_bytes=1 << 30, verify_all=False):
+         cache_path=None, cache_bytes=1 << 30, verify_all=False, layers=None):
     cfg = json.loads(config_path.read_text())
+    if layers is None:
+        layers = {file.relative_to(directory).as_posix(): (directory, None)
+                  for file in directory.rglob('*') if file.is_file()}
+    elif output is None:
+        raise ValueError('多来源资源不能就地打包')
+    else:
+        for name in layers:
+            if '\\' in name or ':' in name or any(part in ('', '.', '..') for part in name.split('/')):
+                raise ValueError('原始资源路径无效：' + name)
     if output is not None:
         if output.resolve().is_relative_to(directory.resolve()) or any(output.glob('*')):
             raise ValueError('打包结果必须使用原始树以外的空目录')
         output.mkdir(parents=True, exist_ok=True)
     with cache.store(cache_path, cfg, reference_jar, cache_bytes) as store:
-        return _pack(directory, output or directory, report, cfg, reference_jar, store, verify_all)
+        return _pack(directory, output or directory, report, cfg, reference_jar, store, verify_all, layers)
 
 
-def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
+def _pack(directory, output, report, cfg, reference_jar, store, verify_all, layers):
     started = time.monotonic()
     if cfg['schema'] != 2 or not valid_path(cfg['root']):
         raise ValueError('资源打包配置错误')
@@ -138,8 +166,10 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
     recipes = []
     sources = set()
     banks = []
+
+    inputs = ResourceFiles(layers)
     for name in cfg['catalogs']:
-        catalog = json.loads((directory / name).read_bytes())
+        catalog = json.loads((inputs / name).read_bytes())
         banks.extend(catalog['banks'])
     if len({bank['id'] for bank in banks}) != len(banks):
         raise ValueError('构件组重复')
@@ -159,17 +189,17 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
         if not valid_path(name) or len(value) > cfg['max_file_bytes'] or name in sources:
             raise ValueError('资源路径、重复或大小错误：' + name)
         sources.add(name)
-        entries.append([name, group, index, digest(value), len(value)])
+        entries.append([name, group, index, inputs.checksum(name, value), len(value)])
 
     def raw_group(names):
-        for batch in batches(names, lambda n: (directory / n).stat().st_size, cfg['max_group_bytes'], cfg['files_per_group']):
-            values = [(directory / name).read_bytes() for name in batch]
+        for batch in batches(names, inputs.size, cfg['max_group_bytes'], cfg['files_per_group']):
+            values = [(inputs / name).read_bytes() for name in batch]
             group = chunk('bytes', encode_records(values), len(values))
             for i, (name, value) in enumerate(zip(batch, values)):
                 record(name, group, i, value)
 
     def city_group(names):
-        values = [(directory / name).read_bytes() for name in names]
+        values = [(inputs / name).read_bytes() for name in names]
         portable = [name in reproducible_tiles for name in names]
         key = encoded([(name, digest(value), flag) for name, value, flag in zip(names, values, portable)])
         saved = store.lookup('city_rows', key)
@@ -200,7 +230,7 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
         for off in range(0, len(names), cfg['models_per_group']):
             batch = names[off:off + cfg['models_per_group']]
             instances = []
-            values = [(directory / name).read_bytes() for name in batch]
+            values = [(inputs / name).read_bytes() for name in batch]
             basis = encoded([(name, digest(value)) for name, value in zip(batch, values)])
             factored = store.lookup('model_factors', basis)
             if factored is None:
@@ -229,11 +259,15 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
         raw_group(linked)
 
     other_models = defaultdict(list)
-    for path in sorted((directory / 'assets' / namespace / 'models').rglob('*')):
-        if path.is_file() and path.suffix in cfg['client_model_extensions']:
-            name = path.relative_to(directory).as_posix()
-            if name not in sources:
-                other_models[name.rsplit('/', 1)[0]].append(name)
+    nbt_groups = defaultdict(list)
+    models = f'assets/{namespace}/models/'
+    structures = f'data/{namespace}/structure/'
+    extensions = tuple(cfg['client_model_extensions'])
+    for name in sorted(layers):
+        if name.startswith(models) and name.endswith(extensions) and name not in sources:
+            other_models[name.rsplit('/', 1)[0]].append(name)
+        if name.startswith(structures) and name.endswith('.nbt'):
+            nbt_groups[name.rsplit('/', 1)[0]].append(name)
     meshes = []
     for _, names in sorted(other_models.items()):
         raw = []
@@ -250,35 +284,33 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
                             lambda: zlib.compress(encode_records(mesh_parts.split_mesh(value)), 1))
         return decode_records(zlib.decompress(parts), cfg['max_group_bytes'])
 
-    shared_meshes = mesh_parts.pack_meshes(meshes, directory, cfg, chunk, record, raw_group, split_mesh)
+    shared_meshes = mesh_parts.pack_meshes(meshes, inputs, cfg, chunk, record, raw_group, split_mesh)
 
     for off in range(0, len(templates), cfg['templates_per_group']):
         batch = templates[off:off + cfg['templates_per_group']]
         number = chunk('templates', encoded(batch), len(batch))
         recipes.extend([number, i] for i in range(len(batch)))
 
-    nbt_groups = defaultdict(list)
-    for path in sorted((directory / 'data' / namespace / 'structure').rglob('*.nbt')):
-        name = path.relative_to(directory).as_posix()
-        nbt_groups[name.rsplit('/', 1)[0]].append(name)
     eligible = [name for folder, names in sorted(nbt_groups.items()) if (folder + '/').startswith(city_roots) for name in names]
     reproducible_tiles = set()
     unchecked = {}
+    by_origin = defaultdict(list)
     for name in eligible:
-        key = cache.fingerprint((directory / name).read_bytes())
+        key = cache.fingerprint((inputs / name).read_bytes())
         flag = store.lookup('jzlib', key)
         if flag is None:
             unchecked[name] = key
+            by_origin[layers[name][0]].append(name)
         elif flag == b'1':
             reproducible_tiles.add(name)
-    reproducible_tiles.update(reference_deflate.reproducible(
-        directory, list(unchecked), cfg['max_group_bytes'], reference_jar))
+    for origin, names in by_origin.items():
+        reproducible_tiles.update(reference_deflate.reproducible(origin, names, cfg['max_group_bytes'], reference_jar))
     for name, key in unchecked.items():
         store.put('jzlib', key, b'1' if name in reproducible_tiles else b'0')
     city_tiles = 0
     for folder, names in sorted(nbt_groups.items()):
         if (folder + '/').startswith(city_roots):
-            for batch in batches(names, lambda n: (directory / n).stat().st_size, cfg['max_group_bytes'], cfg['files_per_group']):
+            for batch in batches(names, inputs.size, cfg['max_group_bytes'], cfg['files_per_group']):
                 city_tiles += city_group(batch)
         else:
             raw_group(names)
@@ -315,7 +347,7 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
         if not verify_all and store.lookup('verified', proof) == b'1':
             continue
         for name, *_ in by_group[group]:
-            if reader.read_packed(name) != (directory / name).read_bytes():
+            if reader.read_packed(name) != (inputs / name).read_bytes():
                 raise ValueError('分组资源回读与生成来源不符：' + name)
             restored += 1
         store.put('verified', proof, b'1')
@@ -329,11 +361,12 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all):
         for name in sources:
             (directory / name).unlink()
     else:
-        for path in directory.rglob('*'):
-            if path.is_file() and path.relative_to(directory).as_posix() not in sources:
-                dest = output / path.relative_to(directory)
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, dest)
+        for name in layers.keys() - sources:
+            dest = output / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            value = (inputs / name).read_bytes()
+            inputs.checksum(name, value)
+            dest.write_bytes(value)
     pngs = changed_pngs = png_saved = 0
     if cfg['png_recompress']:
         for path in (output / 'assets').rglob('*.png'):

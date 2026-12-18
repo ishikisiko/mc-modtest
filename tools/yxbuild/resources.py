@@ -1,4 +1,4 @@
-"""Gradle 的只读原始树 → 独立运行时目录；完整检查后才发布结果和清单。"""
+"""按原始资源清单直接读取各生产者的输出，校验后发布独立运行时目录。"""
 from __future__ import annotations
 
 import argparse
@@ -6,21 +6,25 @@ from pathlib import Path
 
 from tools.runtime_resources.pack import pack
 
-from .files import difference, digest, encode, inventory, load, publishing, sha, write
+from .catalog import JOBS, RES, ROOT
+from .files import digest, encode, inventory, load, publishing, sha, write
 
 
-def verify_inventory(root, expected):
-    actual = inventory(root)
-    if expected != actual:
-        raise ValueError(f'{root} 清单不匹配：{difference(expected, actual)}')
+def resource_layers(build, expected, owners):
+    if owners.keys() != expected.keys():
+        missing = sorted(expected.keys() ^ owners.keys())[:10]
+        raise ValueError(f'原始资源与归属清单路径不一致：{missing}')
+    roots = {name: build / 'generated' / name / 'resources' for name, job in JOBS.items() if job['package']}
+    roots['static'] = ROOT / RES
+    return {name: (roots[owner], expected[name]) for name, owner in owners.items()}
 
 
 def assemble(build, reference, db, verify_all, budget):
     raw = build / 'yx/raw'
     expected = load(raw / 'inventory.json')
-    verify_inventory(raw / 'resources', expected)
+    layers = resource_layers(build, expected, load(raw / 'owners.json'))
     with publishing(build / 'yx/packed') as out:
-        report = pack(raw / 'resources', output=out / 'resources', cache_path=db,
+        report = pack(raw, layers=layers, output=out / 'resources', cache_path=db,
                       reference_jar=reference, verify_all=verify_all, cache_bytes=budget)
         if report['decoded_now'] + report['verified_by_digest'] != report['logical_files']:
             raise ValueError('逻辑资源没有完整覆盖')

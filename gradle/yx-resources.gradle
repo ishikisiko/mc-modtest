@@ -1,4 +1,4 @@
-// 生成层、完整原始树、游戏能直接读取的资源目录各有唯一写入者。
+// 生成层、原始清单和游戏能直接读取的资源目录各有唯一写入者。
 def buildRoot = layout.buildDirectory
 // Exec 的参数也参与缓存键。输出位置相对于项目根传入，换检出目录后仍指向各自的 build。
 def buildPath = project.relativePath(buildRoot.get().asFile)
@@ -76,7 +76,7 @@ tasks.register('yxCollectResources', Exec) {
 
 tasks.register('yxPackResources', Exec) {
     dependsOn 'yxCollectResources'
-    inputs.files(fileTree(raw) { include 'inventory.json', 'resources/**' },
+    inputs.files(raw.map { it.file('inventory.json') }, raw.map { it.file('owners.json') },
             fileTree('tools/runtime_resources') { include '*.py', '*.java', '*.json'; exclude 'test_*' },
             'tools/yxbuild/resources.py', 'tools/yxbuild/files.py',
             fileTree('src/main/java/com/example/yuanxian/resources') { include '*.java' })
