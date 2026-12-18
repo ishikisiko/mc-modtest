@@ -270,6 +270,37 @@ def booth(p, label, ware, shade="朱", w=2, height=3):
         p.light(-w, height - 1, 0, "白")
 
 
+def entrance_lamps(w, entrance, facing):
+    k = w.k
+    e = w.frame(*entrance, facing)
+    for u in (-2, 2):
+        e.put(u, 3, 1, k.support(facing))
+        if not e.get(u, 3, 0):
+            e.put(u, 3, 0, k.beamx((facing + 1) % 4))
+        if not e.get(u, 3, -1):
+            e.put(u, 3, -1, k.beamx(facing))
+        e.light(u, 2, 1, "白")
+
+
+def staggered_shop_house(p):
+    """驿前 03 号店宅是曲尺形。东侧为单层店堂，仅西南角的六格见方有二楼。"""
+    k = p.k
+    # 去掉旧的斜瓦和阶梯状山墙。东侧檐下有两扇原门，均在这层楼板以下。
+    p.fill(-7, 4, -5, 7, 13, 5, None)
+    p.fill(-2, 4, -4, 5, 4, 4, k.floor, 4)
+    roof(p.local(2, 0, 0, 1), 5, 5, 4, hip=2)
+
+    # 低屋坡在二楼外墙处收口。按原楼层恢复内侧占格，包括楼梯上方净空和两格床位。
+    for u in range(-6, 0):
+        for v in range(-1, 5):
+            for h in range(3, 9):
+                state = p.w.lookup(p.at(u, h, v))
+                if "glass_pane" in (state or ""):
+                    state = k.grille(1 if u in (-6, -1) else 0, "方")
+                p.put(u, h, v, state)
+    roof(p.local(-3, 0, 2), 4, 4, 9, hip=2)
+
+
 def residential(w, id):
     c = next(b for b in w.c["buildings"] if b["id"] == id)
     a, y, b = c["bounds"]["min"]
@@ -280,7 +311,11 @@ def residential(w, id):
     rx, rz = (A - a) // 2, (B - b) // 2
     facing = qdir(c["facing"])
     # 门、床、楼板和日常活动点保留在原屋；仅处理外墙、临街廊、屋面。
-    two = id in ["house_012", "house_003", "house_001", "house_031"]
+    if id == "house_003":
+        staggered_shop_house(p)
+        entrance_lamps(w, c["entrance"], facing)
+        return
+    two = id in ("house_012", "house_001", "house_031")
     ht = 9 if two else 4
     if rz > rx:
         roofp = p.local(0, 0, 0, 1)
@@ -356,7 +391,7 @@ def residential(w, id):
         for x in (-4, 4):
             for v in (-4, 2, 4):
                 p.put(x, 2, v, k.support(1 if x > 0 else 3))
-    if id in ("house_012", "house_001", "house_031"):
+    if two:
         back = 1 if facing == 2 else -1
         rear = p.local(0, 5, 3 * back)
         low = p.local(0, 0, -3 * back)
@@ -380,15 +415,7 @@ def residential(w, id):
         for u in range(1, 8):
             back.put(u, 4, 1, k.beamx(2))
         roof(back.local(4, 0, 0), 4, 2, 4, hip=1)
-    # 原有门槛和双开门不动，檐下补一对挑灯。
-    e = w.frame(*c["entrance"], facing)
-    for u in (-2, 2):
-        e.put(u, 3, 1, k.support(facing))
-        if not e.get(u, 3, 0):
-            e.put(u, 3, 0, k.beamx((facing + 1) % 4))
-        if not e.get(u, 3, -1):
-            e.put(u, 3, -1, k.beamx(facing))
-        e.light(u, 2, 1, "白")
+    entrance_lamps(w, c["entrance"], facing)
 
 
 def kiosk(p, title):

@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.208.0-fix1
+
+- 东荒折街市厅旁的驿前 03 号店宅按实际楼层分开搭建屋顶，东侧店堂的低檐接到二楼外墙，保留西南角的楼梯、卧房和窗户。
+
 ## 0.208.0
 
 - 七座外州城的街市改用可独立放置、旋转和拆取的方块，重建店铺、货架、招牌和街边栈桥。原有 72 个营业柜台仍在原址，右击柜身或柜上货品可以交易。
