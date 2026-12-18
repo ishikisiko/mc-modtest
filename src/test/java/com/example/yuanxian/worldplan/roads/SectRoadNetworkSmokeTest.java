@@ -1,6 +1,9 @@
 package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.worldplan.*;
+import com.google.gson.JsonParser;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
@@ -21,10 +24,27 @@ class SectRoadNetworkSmokeTest {
     @Test void aSteepUnbuiltCityApproachStillBuildsTheCompletePhysicalNetwork()throws Exception{
         assertNetwork(-410118991099857154L);
     }
+    @Test void smallWorldMoyuPassKeepsTheWholeRoadNetworkConnected() throws Exception {
+        String preset = "/data/yuanxian/worldgen/world_preset/cultivation_small.json";
+        try (var stream = getClass().getResourceAsStream(preset)) {
+            assertNotNull(stream, preset);
+            var data = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            var generator = data.getAsJsonObject("dimensions").getAsJsonObject("minecraft:overworld")
+                    .getAsJsonObject("generator");
+            var rules = new WorldPlanRules(FrozenRulesEncoding.decode(generator.get("rules").getAsString()));
+            assertNetwork(-6637940744197843212L, rules);
+        }
+    }
     private void assertNetwork(long seed)throws Exception{
-        System.out.println("ROAD_NETWORK_BEGIN seed="+seed);
-        var raw=getClass().getResourceAsStream("/data/yuanxian/worldplan/frozen_v11.json").readAllBytes();
-        var world=new WorldPlan(seed,new WorldPlanRules(new String(raw,java.nio.charset.StandardCharsets.UTF_8)));var rules=RoadRules.load();
+        try (var stream = getClass().getResourceAsStream(WorldPlanRules.RESOURCE)) {
+            assertNotNull(stream);
+            assertNetwork(seed, new WorldPlanRules(new String(stream.readAllBytes(), StandardCharsets.UTF_8)));
+        }
+    }
+    private void assertNetwork(long seed, WorldPlanRules worldRules) throws Exception {
+        System.out.println("ROAD_NETWORK_BEGIN seed=" + seed + " rules=" + worldRules.fingerprint());
+        var world = new WorldPlan(seed, worldRules);
+        var rules = RoadRules.load();
         RoadNetworkPlanner.Result network;
         try{network=RoadNetworkPlanner.plan(world,rules,List.of(),List.of());}
         catch(IllegalStateException failure){
@@ -34,7 +54,8 @@ class SectRoadNetworkSmokeTest {
                 for(var route:diagnostic.routes())for(var c:route.cells())heights.computeIfAbsent(c.key(),k->new int[]{c.x(),c.z(),Math.max(world.rules().seaLevel+1,world.surfaceY(c.x(),c.z()))});
                 var path=java.nio.file.Path.of("build/reports/road-junction-input-"+seed+".json.gz");java.nio.file.Files.createDirectories(path.getParent());
                 try(var writer=new java.io.OutputStreamWriter(new java.util.zip.GZIPOutputStream(java.nio.file.Files.newOutputStream(path)),java.nio.charset.StandardCharsets.UTF_8)){
-                    new com.google.gson.Gson().toJson(Map.of("seed",seed,"routes",diagnostic.routes(),"heights",heights.values()),writer);
+                    new com.google.gson.Gson().toJson(Map.of("seed", seed, "rules", worldRules.json(),
+                            "routes", diagnostic.routes(), "heights", heights.values()), writer);
                 }
                 System.err.println("ROAD_JUNCTION_FAILURE_INPUT "+path+" "+failure.getMessage());
             }

@@ -1,5 +1,7 @@
 package com.example.yuanxian.worldplan.roads;
 
+import com.example.yuanxian.worldplan.WorldPlan;
+import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.*;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,10 +23,7 @@ class RoadJunctionReplayTest {
         var routes=List.of(new Gson().fromJson(input.get("routes"),RoadPlan[].class));
         Map<Long,Integer> heights=new HashMap<>();
         for(var value:input.getAsJsonArray("heights")){var p=value.getAsJsonArray();heights.put(RoadPlan.Cell.key(p.get(0).getAsInt(),p.get(1).getAsInt()),p.get(2).getAsInt());}
-        com.example.yuanxian.worldplan.WorldPlan world;
-        try(var stream=getClass().getResourceAsStream("/data/yuanxian/worldplan/frozen_v11.json")){
-            world=new com.example.yuanxian.worldplan.WorldPlan(input.get("seed").getAsLong(),new com.example.yuanxian.worldplan.WorldPlanRules(new String(stream.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)));
-        }
+        var world = new WorldPlan(input.get("seed").getAsLong(), new WorldPlanRules(input.get("rules").getAsString()));
         var rules=RoadRules.load();var permission=RoadJunctionPlanner.permission(world,rules);
         var result=RoadJunctionPlanner.prepare(routes,List.of(),rules,(x,z)->{var h=heights.get(RoadPlan.Cell.key(x,z));return h!=null?h:Math.max(world.rules().seaLevel+1,world.surfaceY(x,z));},permission);
         for(var route:result.routes())for(var c:route.cells())if(!c.existing()&&!heights.containsKey(c.key()))assertTrue(permission.permits(route,c.x(),c.z()),"新平台和外缘必须逐列取得原路线的写入权限");
