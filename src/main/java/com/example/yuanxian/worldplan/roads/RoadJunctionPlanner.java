@@ -77,7 +77,8 @@ public final class RoadJunctionPlanner {
                       List<Terrace> terraces, List<Connector> connectors) {
         public Hub(int x, int z, int feet2, int radius, int branches) {
             this(x, z, feet2, radius, branches,
-                    List.of(new Terrace(x - radius, x + radius, z - radius, z + radius, 2, feet2)),
+                    List.of(new Terrace(x - radius, x + radius, z - radius, z + radius,
+                            RoadRules.load().junctions.cornerCut(), feet2)),
                     List.of());
         }
         public Hub {
@@ -271,10 +272,8 @@ public final class RoadJunctionPlanner {
         }
 
         List<Cell> fitted = null;
-        int maxAttempts = 1;
-        for (var list : candidateLists) maxAttempts += list.size();
         // 每次冲突只降级发生约束冲突的枢纽（逐级收窄、压缩级数，最后退回最小单级平场），所有尝试均有固定上限。
-        for (int attempt = 0; attempt <= maxAttempts; attempt++) {
+        while (fitted == null) {
             Map<Long, Cell> body = new LinkedHashMap<>(original);
             for (var hub : hubs) for (var cell : hub.profile()) body.put(cell.key(), cell);
             RoadTerracedHub.closeNotches(body, hubs, owners, fixed, height, rules);
@@ -283,7 +282,6 @@ public final class RoadJunctionPlanner {
                 var grade = RoadJunctionGrades.fit(List.copyOf(body.values()), previous, gates.values(), hubs, rules, height);
                 fitted = grade.cells();
                 hubs = new ArrayList<>(grade.hubs());
-                break;
             } catch (RoadJunctionGrades.Conflict conflict) {
                 int target = -1;
                 for (int i = 0; i < hubs.size(); i++) {
@@ -296,8 +294,6 @@ public final class RoadJunctionPlanner {
                 hubs.set(target, candidateLists.get(target).get(++cursor[target]));
             }
         }
-        if (fitted == null) throw new IllegalStateException("道路枢纽已用尽有界标高求解次数");
-
         var by = RoadNetworkGeometry.index(fitted);
         var updated = new ArrayList<RoadPlan>();
         Map<Integer, List<Cell>> additions = new HashMap<>();

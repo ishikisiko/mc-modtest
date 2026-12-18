@@ -21,6 +21,20 @@ final class RoadDirections {
             int shifted = mask >> ((part - 1) * 2);
             return (shifted & 3) | ((shifted >> 2) & 12);
         }
+
+        /** 从广场朝出口看，平行的两条路用左右区分，避免把坐标当成玩家的主要辨向手段。 */
+        String direction(Exit exit) {
+            String heading = HEADINGS.get(exit.bearing);
+            var parallel = lines.stream().map(Line::exit).filter(e -> e.bearing == exit.bearing).toList();
+            if (parallel.size() == 1) return heading;
+            if (parallel.size() == 2) {
+                var other = parallel.getFirst().equals(exit) ? parallel.getLast() : parallel.getFirst();
+                double angle = exit.bearing * Math.PI / 4;
+                long right = Math.round((exit.x - other.x) * Math.cos(angle) + (exit.z - other.z) * Math.sin(angle));
+                if (right != 0) return "向" + heading + (right > 0 ? "走右路" : "走左路");
+            }
+            return heading + "（" + exit.x + "，" + exit.z + "）";
+        }
     }
 
     private record End(String id, boolean sect, int approach) {}

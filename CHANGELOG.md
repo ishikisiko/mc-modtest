@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.207.0
+
+- 官道交叉口会沿山坡分成多块平场。不同方向可以各自起石阶，相邻岔路也能在同一座广场的不同高度接入。路口增设青石砖框、梯边挡墙、街灯和憩石。
+- 右键点击官道指路牌，可以查看各个出口通往的州城、宗门和沿路距离。水上路口没有空地时，木牌会装在护栏柱上。道路布局格式已更新，请新建修仙世界体验。
+
 ## 0.206.0-fix3
 
 - 修复觉醒灵根后首次打坐无法自动进入炼气一层的问题。普通打坐和灵石修炼都会在修为满后继续积累稳定度，两项都满就自动晋层，接着修炼下一层。从已感气开始可连续修到炼气三层圆满，此时收功并提示服用开脉丹。

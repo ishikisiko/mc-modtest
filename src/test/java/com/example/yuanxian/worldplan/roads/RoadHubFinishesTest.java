@@ -161,4 +161,13 @@ class RoadHubFinishesTest {
         assertEquals("sect_a", detour.targets().getLast().id());
         assertEquals(24, detour.targets().getLast().distance() - direct.targets().getLast().distance());
     }
+
+    @Test void parallelBranchesUseThePlayersLeftAndRightLookingOutward() {
+        var west = new RoadDirections.Exit(-3, -9, 0);
+        var east = new RoadDirections.Exit(0, -9, 0);
+        var guide = new RoadDirections.Guide(1, List.of(new RoadDirections.Line(west, List.of()),
+                new RoadDirections.Line(east, List.of())));
+        assertEquals("向北走左路", guide.direction(west));
+        assertEquals("向北走右路", guide.direction(east));
+    }
 }

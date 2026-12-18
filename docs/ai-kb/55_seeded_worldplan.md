@@ -152,6 +152,8 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 ## 0.107.0 八城官道生成
 
+0.207.0 起，`RoadTerracedHub` 组织单轴和双轴台地、复合岔口，`RoadJunctionGrades` 统一求解各枢纽与引道的标高。`RoadStairPlanner` 确定踏面后，`RoadHubFinishes` 在石缘安放设施。`RoadDirections` 按冻结路段计算去向，`RoadSignpostBlock` 在玩家读牌时查询宗门名。施工、检查和缓存范围见[错台广场和指路牌](../features/intercity-roads.md#02070-错台广场和指路牌)。
+
 八城自动规划、正式关隘、共享路口、生成预留和路网缓存以 [道路说明](../features/intercity-roads.md) 为准。核心实现为 `RoadGeneration`、`RoadLayout`、`RoadChunkPlacement` 与 `PlannedChunkGenerator`；布局按区块记录列，摘要及世界身份不匹配时拒绝加载。门内只读地坪来自正式城市资源，旧世界已生成区块不回填。四个规划聚落尚无专用接入支路。
 > 0.124.1：官道路口按实际分岔关系统一生成平台及外围接坡；东荒府前以精确半格宽阶接到真实门洞。规则与检查范围见[道路说明](../features/intercity-roads.md)和[七府接路说明](../features/default-manor-capitals.md#道路与住宅完成面)。
 

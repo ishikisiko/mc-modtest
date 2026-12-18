@@ -29,6 +29,8 @@ public final class RoadGuardrailPlanner {
         Set<Long> selected = new HashSet<>();
         for (Cell c : cells) {
             if (c.existing() || c.band() != 2) continue;
+            // 削角末端有时只在对角碰到道路，四面都已是整地坡脚。这一格不能单独长出栏柱。
+            if (c.cut() == RoadCut.FLUSH && surroundedByGrade(c, all)) continue;
             int nearest = -1, best = Integer.MAX_VALUE;
             Point point = null;
             for (int dx = -8; dx <= 8; dx++) {
@@ -53,8 +55,7 @@ public final class RoadGuardrailPlanner {
             }
             if (!exterior) continue;
             eligible.put(c.key(), c);
-            Point p = point;
-            int dx = c.x() - p.x(), dz = c.z() - p.z();
+            int dx = c.x() - point.x(), dz = c.z() - point.z();
             int sx = Math.abs(dx) >= Math.abs(dz) ? Integer.signum(dx) : 0;
             int sz = sx == 0 ? Integer.signum(dz) : 0;
             int y = ground.applyAsInt(c.x() + sx * rules.probeDistance, c.z() + sz * rules.probeDistance);
@@ -138,6 +139,14 @@ public final class RoadGuardrailPlanner {
             result.add(c.withRail(mask));
         }
         return List.copyOf(result);
+    }
+
+    private static boolean surroundedByGrade(Cell cell, Map<Long, Cell> all) {
+        for (var d : DIRECTIONS) {
+            var neighbor = all.get(Cell.key(cell.x() + d[0], cell.z() + d[1]));
+            if (neighbor == null || neighbor.band() != 3) return false;
+        }
+        return true;
     }
 
     /** 拆除任何 2×2 实心护栏团块中偏内侧的那一格，保持四邻连通且整段维持单列线条。 */

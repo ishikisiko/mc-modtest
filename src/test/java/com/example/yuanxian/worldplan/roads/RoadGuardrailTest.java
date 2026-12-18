@@ -111,4 +111,12 @@ class RoadGuardrailTest {
             assertFalse(clump, "护栏在转角形成 2×2 实心团块：" + c.x() + "," + c.z());
         }
     }
+
+    @Test void aDetachedChamferInTheOuterSlopeDoesNotGrowAnIsolatedRail() {
+        var corner = new Cell(4, 40, 160, false, 2, -1, null, RoadCut.FLUSH);
+        var cells = List.of(corner, new Cell(3, 40, 160, false, 3), new Cell(5, 40, 156, false, 3),
+                new Cell(4, 39, 160, false, 3), new Cell(4, 41, 156, false, 3));
+        var result = RoadGuardrailPlanner.apply(cells, line(), rules.guard, rules.style.curbRise2(), 63, (x,z) -> 75);
+        assertEquals(-1, result.getFirst().rail());
+    }
 }

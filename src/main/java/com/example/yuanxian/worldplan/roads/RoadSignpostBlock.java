@@ -25,8 +25,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 
 /** 三段共用一座路标。无方块实体，沿路里程来自冻结布局，宗门名来自服务端当前命簿。 */
 final class RoadSignpostBlock extends Block {
@@ -99,7 +101,13 @@ final class RoadSignpostBlock extends Block {
                 player.displayClientMessage(Component.literal("这块指路牌没有对应的官道。"), true);
             } else {
                 var names = locations(generator.plan());
-                for (var line : guide.lines()) player.displayClientMessage(describe(guide, line, names), false);
+                var directions = new LinkedHashMap<List<RoadDirections.Target>, StringJoiner>();
+                for (var line : guide.lines()) {
+                    directions.computeIfAbsent(line.targets(), key -> new StringJoiner("、"))
+                            .add(guide.direction(line.exit()));
+                }
+                directions.forEach((targets, label) ->
+                        player.displayClientMessage(describe(label.toString(), targets, names), false));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
@@ -119,13 +127,9 @@ final class RoadSignpostBlock extends Block {
         return names;
     }
 
-    private static Component describe(RoadDirections.Guide guide, RoadDirections.Line line, Map<String, String> names) {
-        var exit = line.exit();
-        String direction = RoadDirections.HEADINGS.get(exit.bearing());
-        if (guide.lines().stream().anyMatch(other -> other != line && other.exit().bearing() == exit.bearing()))
-            direction += "（" + exit.x() + "，" + exit.z() + "）";
+    private static Component describe(String direction, List<RoadDirections.Target> targets, Map<String, String> names) {
         var message = Component.empty().append(Component.literal(direction + "  ").withStyle(ChatFormatting.GOLD));
-        for (var target : line.targets()) {
+        for (var target : targets) {
             message.append(names.get(target.id())).append(Component.literal(" " + target.distance() + " 格  ")
                     .withStyle(ChatFormatting.GRAY));
         }

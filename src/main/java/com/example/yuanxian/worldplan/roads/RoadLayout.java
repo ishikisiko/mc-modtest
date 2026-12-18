@@ -327,10 +327,53 @@ public final class RoadLayout {
         }return false;
     }
     public boolean permits(WorldPlan world,RoadRules rules,RoadPlan.Cell cell){for(var route:routes)if(WorldRoadPlanner.columnAllowed(world,rules,route.from,route.to,cell.x(),cell.z()))return true;return false;}
-    private String digest(){
-        try{var bytes=new ByteArrayOutputStream();var out=new DataOutputStream(bytes);out.writeInt(FORMAT);out.writeUTF(worldHash);out.writeUTF(rulesHash);out.writeInt(slices.size());for(var s:slices){out.writeLong(s.key);out.writeInt(s.codes.length);for(int c:s.codes)out.writeInt(c);}writeRoutes(out,routes);writeRoutes(out,foundingRoutes);out.writeInt(hubs.size());for(var h:hubs){out.writeInt(h.x());out.writeInt(h.z());out.writeInt(h.feet2());out.writeInt(h.radius());out.writeInt(h.branches());out.writeInt(h.terraces().size());for(var t:h.terraces()){out.writeInt(t.minX());out.writeInt(t.maxX());out.writeInt(t.minZ());out.writeInt(t.maxZ());out.writeInt(t.cornerCut());out.writeInt(t.feet2());}out.writeInt(h.connectors().size());for(var conn:h.connectors()){out.writeInt(conn.minX());out.writeInt(conn.maxX());out.writeInt(conn.minZ());out.writeInt(conn.maxZ());out.writeInt(conn.uphill().get2DDataValue());}}out.flush();return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()));}
-        catch(IOException|NoSuchAlgorithmException e){throw new IllegalStateException(e);}
+    private String digest() {
+        try {
+            var bytes = new ByteArrayOutputStream();
+            var out = new DataOutputStream(bytes);
+            out.writeInt(FORMAT);
+            out.writeUTF(worldHash);
+            out.writeUTF(rulesHash);
+            out.writeInt(slices.size());
+            for (var slice : slices) {
+                out.writeLong(slice.key);
+                out.writeInt(slice.codes.length);
+                for (int code : slice.codes) out.writeInt(code);
+            }
+            writeRoutes(out, routes);
+            writeRoutes(out, foundingRoutes);
+            out.writeInt(hubs.size());
+            for (var h : hubs) {
+                out.writeInt(h.x());
+                out.writeInt(h.z());
+                out.writeInt(h.feet2());
+                out.writeInt(h.radius());
+                out.writeInt(h.branches());
+                out.writeInt(h.terraces().size());
+                for (var t : h.terraces()) {
+                    out.writeInt(t.minX());
+                    out.writeInt(t.maxX());
+                    out.writeInt(t.minZ());
+                    out.writeInt(t.maxZ());
+                    out.writeInt(t.cornerCut());
+                    out.writeInt(t.feet2());
+                }
+                out.writeInt(h.connectors().size());
+                for (var conn : h.connectors()) {
+                    out.writeInt(conn.minX());
+                    out.writeInt(conn.maxX());
+                    out.writeInt(conn.minZ());
+                    out.writeInt(conn.maxZ());
+                    out.writeInt(conn.uphill().get2DDataValue());
+                }
+            }
+            out.flush();
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()));
+        } catch (IOException | NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
+
     private static void writeRoutes(DataOutputStream out,List<Route> routes)throws IOException{
         out.writeInt(routes.size());
         for(var route:routes){
