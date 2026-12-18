@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 from gen_road_ports import ROOT, OUTPUT, generate, assets
+from tools.yxbuild.merge import road_layout
 
 
 class RoadPortsTest(unittest.TestCase):
@@ -81,8 +82,12 @@ class RoadPortsTest(unittest.TestCase):
 
     def test_generated_output_is_current_and_uses_public_doorway(self):
         current = generate()
-        self.assertEqual(OUTPUT.read_text(), current)
-        ports = {p['region']: p for p in json.loads(current)['ports']}
+        # 打包时必须逐字节核对实际生成的端口，工作区副本只允许变化施工来源。
+        built = ROOT / 'build/generated/roads/resources' / OUTPUT.relative_to(ROOT / 'src/main/resources')
+        self.assertEqual((built if built.is_file() else OUTPUT).read_text(), current)
+        generated = json.loads(current)
+        self.assertEqual(road_layout(json.loads(OUTPUT.read_text())), road_layout(generated))
+        ports = {p['region']: p for p in generated['ports']}
         capitals = ROOT / 'build/generated/province_capitals_v11/resources/data/yuanxian/capitals/v4'
         for port in ports.values():
             city = json.loads((capitals / port['city'] / 'city.json').read_text())

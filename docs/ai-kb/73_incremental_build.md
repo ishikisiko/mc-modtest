@@ -9,7 +9,8 @@
 | 查看本次输入变化 | `./gradlew yxExplain` | 只读上次清单、当前文件和已有输出，不生成资源。上游重算后结果相同，下游仍可复用。 |
 | 编译代码 | `./gradlew compileJava` | 依赖品牌常量核对和住宅变体注册类，不依赖整套资源。 |
 | 纯逻辑测试 | `./gradlew yxLogicTest --tests '*RoadAStarTest'` | 只编译[白名单](../../gradle/yx-verification.gradle)里的测试；需要注册表、世界预设或道路配置时用常规 `test`。 |
-| 看东荒结果 | `./gradlew yxCityDonghuang` | 输入包括首次所需的设施和街坊。只输出本城的地形、模板、清单及检查结果；`yxGateDonghuang` 和 `yxMapDonghuang` 分别采样门洞和绘图。 |
+| 调整东荒街巷 | `python3 tools/province_capitals/web_review/local.py donghuang --road 西岸工坊道` | [复用已有设施底图](../../tools/province_capitals/web_review/README.md)，直接读工作区改稿。只查施工加 `--check-only`；打包后只核对本城用 `--verify-jar`。 |
+| 从上游构建东荒 | `./gradlew yxCityDonghuang` | 输入包括首次所需的设施和街坊。只输出本城的地形、模板、清单及检查结果；`yxGateDonghuang` 和 `yxMapDonghuang` 分别采样门洞和绘图。 |
 | 生成安装包 | `./gradlew jar` | 以 `build/reports/yx/artifact.json` 指向的实际文件和摘要为准。完整测试和 `build` 保留原入口。 |
 | 写回指定作者的受管副本 | `./gradlew yxSyncGenerated -PyxOwner=roads` | 先改作者输入，再同步。检查列出的增删改及 `tools/yxbuild/managed.json`，不手改生成结果。 |
 | 比较现有对照包 | `./gradlew yxCheckParity -PyxBaseline=/path/to/control.jar` | 对比两个归档逐条解压后的路径和字节，单独报告整包哈希。应提供来源已核对的独立文件。 |
@@ -28,14 +29,20 @@
 - 整项输出交给 Gradle 缓存。打包器根据输入字节、次序、编码器、读取器及依赖复用分组。模板和 OBJ 引用在整包中重新分配。校验记录还绑定当前的模板表和分量表；新组逐条还原。打包统计在 `build/reports/runtime-resources.json`。其中 `decoded_now` 和 `verified_by_digest` 分别表示本次还原数和复用校验数。Gradle 直接恢复完整输出时统计仍来自产出它的那次打包。
 - `build/reports/yx/checks.json` 记录最近一次调用的任务时间和状态；同目录的 JSONL 记录开始及结束事件。区分实际执行、`UP-TO-DATE` 和 `FROM-CACHE`，不要累加相互重叠的时间。预建采集会再核对源码、实际类、资源、依赖和启动参数。
 
+官道合并器逐项核对工作区副本与正式采样。只有 `city_sha256` 和 `gate_source_templates` 两项来源引用允许随本次施工自动更新；门洞位置、朝向、净宽、地坪或配置变化仍需显式同步。构建后，端口测试将独立采样结果与实际打包输入逐字节比较。`gen_road_ports.py --check` 专供要求工作区副本也逐字节一致时使用。
+
 ## Colab
 
 选择已经准备好 JDK 21、Python 3.11+、Pillow、NumPy、SciPy、PyYAML、Node 和 Gradle 依赖的会话。提交命令只读取指定 Git 提交，不包括工作区未提交的修改。根目录 PAL 单独核对和传输。较大的对象包使用 colab-operator 分块上传工具。
 
 ```sh
-python3 -m tools.yxbuild.colab -s SESSION submit --revision HEAD --tests '*RoadGeometryTest'
+python3 -m tools.yxbuild.colab -s SESSION submit --goal test --tests '*RoadGeometryTest'
+python3 -m tools.yxbuild.colab -s SESSION submit --goal yxCityDonghuang
+python3 -m tools.yxbuild.colab -s SESSION submit --goal jar --revision HEAD --tests '*RoadGeometryTest'
 python3 -m tools.yxbuild.colab -s SESSION status JOB
 ```
+
+按目的选一条提交命令。只编译用 `--goal compileJava`，单城任务名取自登记表。定向 `test` 要求指定 `--tests`，会按需准备测试资源。以上检查目标都不请求 JAR。省略 `--goal` 仍沿用原来的 `jar` 行为。
 
 首次可以用 `--seed /content/已有的固定检出目录` 提供 Git 对象。后续按会话内的已知基底发送差量；基底缺失时发送完整当次源码。依赖该基底的检出还在使用时要保留它。加 `--full` 可不使用基底。多个请求由同一会话的生产锁协调。相同请求返回原作业；失败后加 `--retry` 保留原尝试记录并重新执行。提交阶段失联时先查已打印的作业编号。
 

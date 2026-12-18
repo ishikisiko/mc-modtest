@@ -1,6 +1,8 @@
 """在指定 Colab 会话提交一次固定源构建或恢复观察，不创建或关闭会话。
 
-python3 -m tools.yxbuild.colab -s SESSION submit --revision HEAD --tests '*RoadGeometryTest'
+python3 -m tools.yxbuild.colab -s SESSION submit --goal test --tests '*RoadGeometryTest'
+python3 -m tools.yxbuild.colab -s SESSION submit --goal yxCityDonghuang
+python3 -m tools.yxbuild.colab -s SESSION submit --goal jar --revision HEAD
 python3 -m tools.yxbuild.colab -s SESSION status JOB
 """
 from __future__ import annotations
@@ -172,6 +174,8 @@ with log.open('rb') as f:
 
 
 def main():
+    from .catalog import JOBS, REGIONS
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('-s', '--session', required=True)
     command = parser.add_subparsers(dest='command', required=True)
@@ -179,7 +183,10 @@ def main():
     send = command.add_parser('submit')
     send.add_argument('--revision', default='HEAD')
     send.add_argument('--seed', default='', help='同一会话内已有、保持不变的 Git 检出目录')
-    send.add_argument('--goal', choices=('jar', 'yxLogicTest', 'generateRoadPorts', 'yxCheckParity'), default='jar')
+    cities = [JOBS['city_' + region]['task'] for region in REGIONS]
+    send.add_argument('--goal', choices=('jar', 'compileJava', 'yxLogicTest', 'test', *cities,
+                                         'generateRoadPorts', 'yxCheckParity'), default='jar',
+                      help='默认 jar；只做定向测试用 test 或 yxLogicTest，只看单城用 yxCity…')
     send.add_argument('--tests', action='append', default=[])
     send.add_argument('--require', action='append', default=[], help='额外的必要受管输入，例如采集用字体')
     send.add_argument('--jdk', default='/usr/lib/jvm/java-21-openjdk-amd64')
@@ -192,8 +199,11 @@ def main():
     if not re.fullmatch('[A-Za-z0-9._-]+', args.session) or args.session in ('.', '..'):
         parser.error('会话名无效')
     if args.command == 'submit':
-        if args.tests and args.goal not in ('jar', 'yxLogicTest'):
-            parser.error('只有 jar 与 yxLogicTest 可以指定测试')
+        if args.tests and args.goal not in ('jar', 'yxLogicTest', 'test'):
+            parser.error('只有 jar、test 与 yxLogicTest 可以指定测试')
+        if args.goal == 'test' and not args.tests:
+            parser.error('定向测试需要 --tests 指明用例')
+        print('构建目标：', args.goal, *args.tests, flush=True)
         result = submit(args)
     else:
         result = status(args.session, args.job)

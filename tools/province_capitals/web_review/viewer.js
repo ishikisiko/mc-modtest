@@ -1,6 +1,9 @@
 'use strict';
 const canvas = document.querySelector('canvas'), statusText = document.querySelector('#status');
 const select = document.querySelector('select'), nav = document.querySelector('nav');
+const localFiles = document.querySelector('#local-files');
+const assets = localFiles && JSON.parse(localFiles.textContent);
+const assetUrl = path => assets ? assets[path] : path;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .15, 4500);
 let renderer, controls, model, manifest, surfaceRequest;
 // 与 StreetModel 相同的六个外法向和逆时针角点。角点低三位依次选择 X、Y、Z 上界。
@@ -187,7 +190,7 @@ function enableKeyboardMovement() {
 }
 
 async function get(path,signal) {
-  const response=await fetch(path,{signal});
+  const response=await fetch(assetUrl(path),{signal});
   if(!response.ok) throw Error(path+' '+response.status);
   return response;
 }
@@ -346,7 +349,7 @@ async function loadSurface(prefix,city) {
   surfaceRequest=new AbortController();
   const {signal}=surfaceRequest;
   statusText.textContent=city.name?'正在载入'+city.name+'…':'正在载入方块…';
-  const image=suffix=>new THREE.TextureLoader().loadAsync(prefix+suffix);
+  const image=suffix=>new THREE.TextureLoader().loadAsync(assetUrl(prefix+suffix));
   const files=await Promise.allSettled([
     unpack(prefix+'.faces.gz',signal),image('.png'),image('-colors.png'),
     city.tileSize>16?image('-medium.png'):null,
@@ -391,17 +394,19 @@ async function loadCity() {
   const region=select.value, city=manifest.cities[region];
   location.hash=region;
   if (!await loadSurface(region,city)) return;
-  document.title=city.name+' · 游戏生成预览';
-  document.querySelector('#info').textContent=city.size[0]+' × '+city.size[2]+' 格 · '+city.tiles+' 个建筑切片 · '+manifest.jar.replace(/^yuanxian-|\.jar$/g,'');
+  document.title=city.name+(localFiles?' · 本地改稿':' · 游戏生成预览');
+  document.querySelector('#info').textContent=city.review ||
+    city.size[0]+' × '+city.size[2]+' 格 · '+city.tiles+' 个建筑切片 · '+manifest.jar.replace(/^yuanxian-|\.jar$/g,'');
   nav.replaceChildren();
+  const initial=city.sights.find(site=>site.key===city.initialSite) || null;
   [null,...city.sights].forEach(site=>{
     const button=document.createElement('button');
     button.textContent=site?site.name:'整城';
-    button.setAttribute('aria-pressed',String(!site));
+    button.setAttribute('aria-pressed',String(site===initial));
     button.onclick=()=>{for(const b of nav.children)b.setAttribute('aria-pressed',String(b===button));viewpoint(city,site);};
     nav.append(button);
   });
-  viewpoint(city,null);statusText.textContent='';
+  viewpoint(city,initial);statusText.textContent='';
 }
 function failed(e){statusText.textContent='预览加载失败：'+e.message;}
 function initializeViewer() {
@@ -419,6 +424,11 @@ function initializeViewer() {
 async function start() {
   initializeViewer();
   manifest=await (await get('manifest.json')).json();
+  if(localFiles){
+    select.hidden=true;
+    document.querySelector('h1').textContent=manifest.title;
+    document.querySelector('details small').textContent=manifest.scope;
+  }
   for(const [key,c] of Object.entries(manifest.cities))select.add(new Option(c.name,key));
   const initial=location.hash.slice(1);
   if(Object.hasOwn(manifest.cities,initial))select.value=initial;

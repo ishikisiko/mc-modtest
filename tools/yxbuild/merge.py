@@ -67,6 +67,17 @@ def claim_files(owner, folder, info, shared):
                 raise ValueError(f'{path} 需要同步：./gradlew yxSyncGenerated -PyxOwner={owner}')
 
 
+def port_layout(port):
+    """城镇来源摘要随本次施工更新。路面、净宽、出口位置和作者配置仍须逐项相符。"""
+    layout = port.copy()
+    del layout['city_sha256'], layout['gate_source_templates']
+    return layout
+
+
+def road_layout(table):
+    return {**table, 'ports': [port_layout(port) for port in table['ports']]}
+
+
 def merge(build):
     registry = load(REGISTRY)
     shared = defaultdict(dict)
@@ -108,11 +119,7 @@ def merge(build):
     actual = load(selected[port][0])
     tracked = load(ROOT / RES / port)
     if actual != tracked:
-        for table in (actual, tracked):
-            for row in table['ports']:
-                row.pop('city_sha256')
-                row.pop('gate_source_templates')
-        if actual != tracked:
+        if road_layout(actual) != road_layout(tracked):
             raise ValueError('官道源或门洞已改变，请运行 ./gradlew yxSyncGenerated -PyxOwner=roads')
         print('官道端口的城市或模板来源已更新，已采用本次施工结果。')
     # 作者目录在这个构建中只读。记录逻辑路径、来源和原始字节摘要，

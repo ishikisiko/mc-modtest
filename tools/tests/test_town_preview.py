@@ -1,5 +1,6 @@
 """城门裁片必须沿用整城的页地址，保留同一格里的斜面和招牌。"""
 import gzip
+import json
 from pathlib import Path
 import struct
 from tempfile import TemporaryDirectory
@@ -7,8 +8,24 @@ import unittest
 
 from PIL import Image
 
+from province_capitals.web_review.local import road_views, street_digest
 from province_capitals.web_review.street import export_street, record_cell
 from runtime_resources.read import DirectoryResources
+
+
+class RoadReviewTest(unittest.TestCase):
+    def test_street_views_include_both_approaches_and_keep_grade_separate_from_turns(self):
+        road = dict(points=[[5, 12, 8], [4, 12, 8], [3, 12, 8], [2, 13, 8], [2, 13, 9]])
+        views, stats = road_views(road)
+        self.assertEqual([v['point'] for v in views], [[5.5, 13, 8.5], [3.5, 13, 8.5], [2.5, 14, 9.5]])
+        self.assertEqual(stats, dict(points=5, grade_changes=1, turns=1))
+        self.assertEqual(len(road_views(dict(points=road['points'][:2]))[0]), 2)
+
+    def test_changed_house_path_invalidates_review_even_with_same_tiles(self):
+        city = dict(roads=[], access_paths=[dict(points=[[4, 13, 8]])])
+        changed = json.loads(json.dumps(city))
+        changed['access_paths'][0]['points'][0][1] += 1
+        self.assertNotEqual(street_digest(city), street_digest(changed))
 
 
 class TownPreviewTest(unittest.TestCase):

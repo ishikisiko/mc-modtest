@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -15,15 +16,31 @@ from PIL import Image
 from tools.runtime_resources.pack import CONFIG, encoded, pack, png_recompress
 from tools.runtime_resources.read import DirectoryResources
 from tools.runtime_resources.test_structural import tile
-from tools.yxbuild.colab import q
+from tools.yxbuild.colab import main as colab_main, q
 from tools.yxbuild.files import inventory, publishing, save
 from tools.yxbuild.guidebook import assemble as assemble_guide
+from tools.yxbuild.merge import road_layout
 from tools.yxbuild.ownership import combine
 from tools.yxbuild.receipts import compare
 from tools.yxbuild.stage import run
 
 
 class ColabTest(unittest.TestCase):
+    @patch('tools.yxbuild.colab.submit', return_value={})
+    def test_focused_jobs_do_not_request_an_artifact(self, submit):
+        base = ['colab', '-s', 'offline', 'submit']
+        for goal in ('test', 'yxCityDonghuang', 'compileJava', 'jar'):
+            options = ['--goal', goal] if goal != 'jar' else []
+            if goal == 'test':
+                options += ['--tests', '*RoadGeometryTest']
+            with patch.object(sys, 'argv', base + options), patch('sys.stdout', new=io.StringIO()):
+                self.assertEqual(colab_main(), 0)
+            self.assertEqual(submit.call_args.args[0].goal, goal)
+        with patch.object(sys, 'argv', base + ['--goal', 'test']), patch('sys.stderr', new=io.StringIO()):
+            with self.assertRaises(SystemExit):
+                colab_main()
+        self.assertEqual(submit.call_count, 4)
+
     @patch('tools.yxbuild.colab.subprocess.run')
     def test_connection_loss_replays_only_idempotent_requests(self, run):
         lost = subprocess.CompletedProcess([], 1, '', 'WebSocketConnectionClosedException: Connection is already closed.')
@@ -42,6 +59,15 @@ class ColabTest(unittest.TestCase):
 
 
 class OwnerTest(unittest.TestCase):
+    def test_gate_references_can_rotate_but_the_actual_corridor_must_match(self):
+        port = dict(city_sha256='old', gate_source_templates={'tile': 'old'}, gate_cells=[[3, 5, 26]])
+        changed = dict(port, city_sha256='new', gate_source_templates={'tile': 'new'})
+        reference = road_layout({'ports': [port]})
+        self.assertEqual(reference, road_layout({'ports': [changed]}))
+        self.assertEqual(changed['city_sha256'], 'new')
+        self.assertNotEqual(reference, road_layout({'ports': [dict(changed, gate_cells=[[3, 5, 27]])]}))
+        self.assertNotEqual(reference, road_layout({'ports': [changed], 'width': 7}))
+
     def test_guide_keeps_original_pack_encoding_without_rewriting_sources(self):
         with tempfile.TemporaryDirectory() as folder:
             source, output = Path(folder) / 'guide', Path(folder) / 'ready'
