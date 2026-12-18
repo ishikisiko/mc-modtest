@@ -83,15 +83,13 @@ public final class RoadNetworkPlanner {
             // 每个候选都独立接入已校验的开档路网。
             founding.add(SectRoadPlanner.plan(world,rules,site,junctions.routes(),built));
         }
-        var fixed = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
-        for (var cell : protectedTreads) fixed.add(cell.key());
         var road = RoadNetworkGeometry.index(built);
-        // 预留支路不改变开档广场上的齐平铺纹，但必须为将来的踏面留出原高度和净空。
+        var fixed = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        for (var cell : previous) fixed.add(cell.key());
+        // 公共接坡和预留支路可以穿过齐平的框纹。只读地坪、旧路不变，楼梯和设施仍须避开整条接坡。
         RoadHubFinishes.inlay(road, junctions.hubs(), fixed, rules);
-        for (var route : founding) {
-            protectedTreads.addAll(route.cells());
-            for (var cell : route.cells()) fixed.add(cell.key());
-        }
+        for (var route : founding) protectedTreads.addAll(route.cells());
+        for (var cell : protectedTreads) fixed.add(cell.key());
         java.util.function.ToIntBiFunction<Integer, Integer> ground =
                 (x, z) -> Math.max(world.rules().seaLevel + 1, world.surfaceY(x, z));
         RoadStairPlanner.plan(road, junctions.routes(), junctions.hubs(), protectedTreads,
