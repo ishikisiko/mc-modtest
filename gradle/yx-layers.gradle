@@ -40,7 +40,7 @@ signature = { String owner ->
     signatures[owner] = sha(JsonOutput.toJson(data).getBytes('UTF-8'))
 }
 
-// 场景测试和乾镇采集器直接读取本工作区的生成目录，仍让 Gradle 恢复这份小输出。
+// 场景测试和阡镇采集器直接读取本工作区的生成目录，仍让 Gradle 恢复这份小输出。
 def stamps = yxJobs.findAll { owner, spec -> spec['package'] && owner != 'qianzhen' }.collectEntries { owner, spec ->
     [(owner): new File(store, signature(owner) + '.json')]
 }

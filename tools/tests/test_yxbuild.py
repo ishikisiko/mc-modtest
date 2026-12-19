@@ -17,7 +17,7 @@ from PIL import Image
 from tools.runtime_resources.pack import CONFIG, encoded, pack, png_recompress
 from tools.runtime_resources.read import DirectoryResources
 from tools.runtime_resources.test_structural import tile
-from tools.yxbuild import colab, worker
+from tools.yxbuild import capital_exports, colab, worker
 from tools.yxbuild.catalog import JOBS, ROOT
 from tools.yxbuild.colab import main as colab_main, q
 from tools.yxbuild.files import digest, inventory, publishing, save, write
@@ -150,6 +150,22 @@ class ColabTest(unittest.TestCase):
 
 
 class OwnerTest(unittest.TestCase):
+    def test_early_capital_exports_have_disjoint_regions_and_join_before_aggregation(self):
+        seven, _ = capital_exports.commands('v9')
+        eight, _ = capital_exports.commands('v10')
+        self.assertEqual(7, len({c[-1] for c in seven}))
+        self.assertEqual(8, len({c[2] for c in eight}))
+        self.assertEqual({c[2] for c in seven}, {c[2] for c in eight} - {'zhongzhou'})
+        with patch.dict(os.environ, YX_CITY_WORKERS='3'), patch.object(capital_exports, 'invoke') as invoke:
+            capital_exports.main('v9')
+            self.assertEqual(invoke.call_count, len(seven) + 1)
+            self.assertIn('--aggregate-only', invoke.call_args.args[0])
+            invoke.reset_mock()
+            invoke.side_effect = RuntimeError('export failed')
+            with self.assertRaisesRegex(RuntimeError, 'export failed'):
+                capital_exports.main('v10')
+            self.assertTrue(all('--aggregate-only' not in call.args[0] for call in invoke.call_args_list))
+
     def test_entry_receipt_cannot_be_reused_for_a_replaced_jar(self):
         with tempfile.TemporaryDirectory() as temp:
             build = Path(temp)

@@ -199,17 +199,22 @@ job('yxCapitalBase', 'capital_base',
     package=False, upstream={'regiongen': ['resources/data/yuanxian/regiongen/bay_terraces_v1.json']})
 TOWN_MATERIALS = ['tools/lord_manors/town_materials.py', 'blueprints/lord_manors/town_materials.json']
 PREVIEW_LIBS = ['web/yunshan-city/vendor/three.module.min.js', 'tools/web/three.min.js', 'tools/web/OrbitControls.js']
-job('generateProvinceCapitalAssets', 'province_capitals',
-    'tools/province_capitals/game/compile.py --out build/generated/province_capitals/resources '
-    '--base-rules build/generated/capital_base/base.json', [*EARLY, *PREVIEW_LIBS],
+job('generateProvinceCapitalAssets', 'province_capitals', 'tools/yxbuild/capital_exports.py v8',
+    [*MODSET, *CENTRAL, CAPITAL + 'game/compile.py', CAPITAL + 'regional/*.py', BLUEPRINT + 'regional/**',
+     BLUEPRINT + 'catalog.json', 'blueprints/worldplan/rules_v8.json', *PREVIEW_LIBS],
+    exclude=[BLUEPRINT + 'regional/v2/**'],
     package=False, node=True, upstream={'capital_base': ['base.json']})
-job('generateProvinceCapitalV9Assets', 'province_capitals_v9',
-    'tools/province_capitals/game/compile_v9.py --out build/generated/province_capitals_v9/resources '
-    '--legacy-out build/generated/province_capitals/resources --skip-legacy-export', [*EARLY, *PREVIEW_LIBS, *TOWN_MATERIALS],
+job('generateProvinceCapitalV9Assets', 'province_capitals_v9', 'tools/yxbuild/capital_exports.py v9',
+    [*MODSET, *PREVIEW_LIBS, *TOWN_MATERIALS, CAPITAL + 'game/compile.py', CAPITAL + 'game/compile_v9.py',
+     CAPITAL + 'regional/v2/**', BLUEPRINT + 'regional/v2/**', BLUEPRINT + 'catalog.json',
+     'blueprints/worldplan/rules_v8.json', 'blueprints/worldplan/rules_v9.json'],
     package=False, upstream={'province_capitals': ['resources/**']})
 BASE = {'province_capitals': ['resources/**'], 'province_capitals_v9': ['resources/**']}
-job('generateProvinceCapitalV10Assets', 'province_capitals_v10',
-    'tools/province_capitals/game/compile_v10.py --skip-base-export', [*EARLY, *TOWN_MATERIALS], package=False, upstream=BASE)
+job('generateProvinceCapitalV10Assets', 'province_capitals_v10', 'tools/yxbuild/capital_exports.py v10',
+    [*MODSET, *TOWN_MATERIALS, CAPITAL + 'game/compile.py', CAPITAL + 'game/compile_v9.py',
+     CAPITAL + 'game/compile_v10.py', CAPITAL + 'regional/v2/**', CAPITAL + 'environment_v3/**',
+     CAPITAL + 'environment_design/**', BLUEPRINT + 'environment_v3/**', BLUEPRINT + 'environment_design/**',
+     BLUEPRINT + 'catalog.json', 'blueprints/worldplan/rules_v10.json'], package=False, upstream=BASE)
 job('generateSectBlueprintAssets', 'sect_blueprints', 'tools/sect_blueprints/runtime.py',
     [*MODSET, *MANOR, 'tools/language_assets.py', 'tools/sect_blueprints/**', 'blueprints/sects/**', 'tools/web/*.js',
      CAPITAL + 'regional/v2/**', CAPITAL + 'blueprint_plan/nbt_entities.py', CAPITAL + 'blueprint_plan/atomic_blocks.py',
