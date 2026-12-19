@@ -184,6 +184,10 @@ gradle.taskGraph.whenReady { graph ->
         def status = state.failure ? 'FAILED' : state.skipMessage ?: (state.didWork ? 'EXECUTED' : 'NO-WORK')
         def row = [task: t.path, start: starts[t.path], end: end, ms: end - starts[t.path], status: status,
                    requires: t.taskDependencies.getDependencies(t).findAll { graph.hasTask(it) }*.path.sort()]
+        if (t.name.startsWith('yxCheckLayer_')) {
+            def owner = t.name.substring('yxCheckLayer_'.length())
+            if (yxBorrowed.containsKey(owner)) row.borrowed = owner
+        }
         if (t.hasProperty('recipe') && t.hasProperty('result') && !state.failure) {
             def output = t.result.file('manifest.json').get().asFile
             if (output.exists()) {

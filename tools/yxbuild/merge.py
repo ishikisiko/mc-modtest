@@ -13,7 +13,7 @@ from tools.validate_language_assets import validate
 from .catalog import FRAGMENTS, JOBS, RES, ROOT
 from .files import digest, encode, inventory, load, publishing, save, sha, verify, write
 from .ownership import REGISTRY, combine, entries, paths, registry_bytes
-from .resources import assembly_inputs, generated_root, indexed_sources
+from .resources import assembly_inputs, indexed_sources, layer_path
 from .stage import tracked_name
 
 EXCLUDES = ('data/yuanxian/structure/cultivation_sect_*.nbt',
@@ -24,7 +24,7 @@ METADATA = 'META-INF/neoforge.mods.toml'
 
 
 def producer(build, owner, checked=None):
-    dest = generated_root(build) / owner
+    dest = layer_path(build, owner)
     if checked is None:
         data = verify(dest)
     else:
@@ -37,10 +37,11 @@ def producer(build, owner, checked=None):
     return dest, data
 
 
-def check_layers(build, receipt):
+def check_layers(build, receipt, selected=None):
     """Gradle 对每个生产者的整棵树做输入快照。静态配方改动无需再次回读全部生成文件。"""
     checked = {}
-    for owner, job in JOBS.items():
+    jobs = JOBS if selected is None else {selected: JOBS[selected]}
+    for owner, job in jobs.items():
         if job['package']:
             _, manifest = producer(build, owner)
             checked[owner] = digest(encode(manifest))
@@ -137,7 +138,7 @@ def merge(build, checked=None, static=None):
     # 端口由最终城市生成。保留显式同步入口，区分跨平台 NBT 字节引用变化和实际门洞变化。
     port = 'data/yuanxian/roads/prototype.json'
     owner = authors[port]
-    origin = ROOT / RES if owner == 'static' else generated_root(build) / owner / 'resources'
+    origin = ROOT / RES if owner == 'static' else layer_path(build, owner) / 'resources'
     actual = load(origin / port)
     tracked = load(ROOT / RES / port)
     if actual != tracked:
@@ -216,11 +217,12 @@ if __name__ == '__main__':
     parser.add_argument('--sync')
     parser.add_argument('--verify')
     parser.add_argument('--check-layers', type=Path)
+    parser.add_argument('--owner', choices=JOBS)
     parser.add_argument('--checked-layers', type=Path)
     parser.add_argument('--indexed', action='store_true')
     args = parser.parse_args()
     if args.check_layers:
-        check_layers(args.build, args.check_layers)
+        check_layers(args.build, args.check_layers, args.owner)
     elif args.sync:
         sync(args.build, args.sync)
     elif args.verify:

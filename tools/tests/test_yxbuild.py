@@ -29,6 +29,18 @@ from tools.yxbuild.stage import run
 
 
 class ColabTest(unittest.TestCase):
+    def test_only_a_fresh_failed_borrowed_layer_allows_recovery(self):
+        with tempfile.TemporaryDirectory() as temp:
+            report = Path(temp) / 'checks.json'
+            row = dict(task=':yxCheckLayer_bags', status='FAILED', borrowed='bags')
+            checks = dict(run='new', status='FAILED', tasks=[row])
+            write(report, checks)
+            self.assertEqual(worker.failed_layer(report, 'old'), 'bags')
+            self.assertIsNone(worker.failed_layer(report, 'new'))
+            for failure in (dict(task=':test', status='FAILED'), dict(task=':yxCheckLayer_bags', status='FAILED')):
+                write(report, dict(checks, tasks=[failure]))
+                self.assertIsNone(worker.failed_layer(report, 'old'))
+
     def test_small_delta_is_checked_before_atomic_publish_and_tolerates_replay(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -178,13 +190,35 @@ class OwnerTest(unittest.TestCase):
             item = layer / 'resources/data/yuanxian/example.json'
             save(item, b'first')
             write(layer / 'manifest.json', dict(schema=1, owner='sample', files=inventory(layer)))
-            with patch.dict(os.environ, YX_PACKAGED_LAYERS=str(prior)):
+            with patch.dict(os.environ, YX_PACKAGED_LAYERS=json.dumps({'sample': str(layer)})):
                 check_layers(build, build / 'verified.json')
                 self.assertEqual(layer, producer(build, 'sample', json.loads((build / 'verified.json').read_bytes()))[0])
                 save(item, b'other')
                 with self.assertRaisesRegex(ValueError, 'example.json'):
                     check_layers(build, build / 'verified.json')
             self.assertFalse((build / 'generated').exists())
+
+    def test_layer_checks_can_mix_sources_and_isolate_unrelated_changes(self):
+        jobs = {name: {'package': True} for name in ('one', 'two', 'local')}
+        with tempfile.TemporaryDirectory() as temp, patch('tools.yxbuild.merge.JOBS', jobs):
+            root = Path(temp)
+            build = root / 'build'
+            borrowed = {'one': str(root / 'first/one'), 'two': str(root / 'second/two')}
+            for owner in jobs:
+                layer = Path(borrowed.get(owner, build / 'generated' / owner))
+                save(layer / 'resources/same.json', owner.encode())
+                write(layer / 'manifest.json', dict(schema=1, owner=owner, files=inventory(layer)))
+            with patch.dict(os.environ, YX_PACKAGED_LAYERS=json.dumps(borrowed)):
+                receipt = root / 'all.json'
+                check_layers(build, receipt)
+                combined = json.loads(receipt.read_bytes())
+                self.assertEqual(set(combined), set(jobs))
+                save(root / 'first/one/resources/same.json', b'broken')
+                for owner in ('two', 'local'):
+                    check_layers(build, receipt, owner)
+                    self.assertEqual(json.loads(receipt.read_bytes()), {owner: combined[owner]})
+                with self.assertRaisesRegex(ValueError, 'same.json'):
+                    check_layers(build, receipt, 'one')
 
     def test_checked_layer_receipt_rejects_changed_tree_or_swapped_manifest(self):
         with tempfile.TemporaryDirectory() as tmp, patch('tools.yxbuild.merge.JOBS', {'sample': {'package': True}}):

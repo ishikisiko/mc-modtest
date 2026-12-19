@@ -1,3 +1,4 @@
+from contextlib import closing
 import gzip
 import io
 import json
@@ -38,7 +39,7 @@ class RuntimeResourcesTest(unittest.TestCase):
             self.assertEqual(4, stats['hits']['deflate'])
             assemble(cold, content, zipfile.ZIP_DEFLATED)
             self.assertEqual(cold.read_bytes(), hot.read_bytes())
-            with sqlite3.connect(db) as con:
+            with closing(sqlite3.connect(db)) as con, con:
                 con.execute("UPDATE objects SET value=x'00'")
             assemble(hot, content, zipfile.ZIP_STORED)
             self.assertGreater(compact(hot, cache_path=db, gradle=True)['corrupt'], 0)

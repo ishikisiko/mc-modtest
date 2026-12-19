@@ -1,10 +1,13 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 // 生成层、原始清单和游戏能直接读取的资源目录各有唯一写入者。
 def buildRoot = layout.buildDirectory
 // Exec 的参数也参与缓存键。输出位置相对于项目根传入，换检出目录后仍指向各自的 build。
 def buildPath = project.relativePath(buildRoot.get().asFile)
 def generated = buildRoot.dir('generated')
-def layerRoot = yxLayerOrigin ?: generated.get().asFile
-ext.yxReadLayers = { Exec task -> task.environment('YX_PACKAGED_LAYERS', layerRoot.absolutePath) }
+def borrowed = JsonOutput.toJson(yxBorrowed.collectEntries { owner, dir -> [(owner): dir.absolutePath] })
+ext.yxReadLayers = { Exec task -> task.environment('YX_PACKAGED_LAYERS', borrowed) }
 def raw = buildRoot.dir('yx/raw')
 def packed = buildRoot.dir('yx/packed')
 def language = buildRoot.file('language-assets/before-generation.json')
@@ -60,26 +63,40 @@ checks.each { taskName, owner ->
     }
 }
 
-def layerReceipt = buildRoot.file('yx/checked-layers.json')
-def checkLayers = tasks.register('yxCheckLayers', Exec) {
-    if (!yxLayerOrigin) dependsOn packaged.values()*.task
-    yxReadLayers(delegate)
-    // 独立根保留同名文件的作者身份，也避免遍历不进入游戏的预览和中间生成树。
-    packaged.keySet().sort().each { owner ->
-        inputs.dir(new File(layerRoot, owner)).withPropertyName("layer_$owner")
-                .withPathSensitivity(PathSensitivity.RELATIVE)
+// 按作者分别核验；一个小目录变更时，无需回读数万份城建资源。
+def receipts = buildRoot.dir('yx/layers')
+def layerChecks = packaged.collect { owner, job ->
+    tasks.register("yxCheckLayer_$owner", Exec) {
+        if (!yxBorrowed.containsKey(owner)) dependsOn job.task
+        yxReadLayers(delegate)
+        inputs.dir(yxBorrowed[owner] ?: generated.map { it.dir(owner) }).withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.files(toolInputs, 'tools/yxbuild/resources.py').withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.property('runtime', yxRuntime)
+        def stamp = receipts.map { it.file("${owner}.json") }
+        outputs.file(stamp)
+        outputs.cacheIf { !strict }
+        outputs.upToDateWhen { !strict }
+        commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildPath,
+                '--check-layers', project.relativePath(stamp.get().asFile), '--owner', owner
     }
-    inputs.files(toolInputs).withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.property('runtime', yxRuntime)
+}
+def layerReceipt = buildRoot.file('yx/checked-layers.json')
+def checkLayers = tasks.register('yxCheckLayers') {
+    inputs.files(layerChecks).withPathSensitivity(PathSensitivity.NAME_ONLY)
     outputs.file(layerReceipt)
-    outputs.cacheIf { !strict }
-    outputs.upToDateWhen { !strict }
-    commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildPath,
-            '--check-layers', project.relativePath(layerReceipt.get().asFile)
+    doLast {
+        def checked = new TreeMap<String, String>()
+        packaged.keySet().each { owner ->
+            def result = new JsonSlurper().parse(receipts.get().file("${owner}.json").asFile)
+            if (!(result[owner] ==~ /[a-f0-9]{64}/)) throw new GradleException("生成层回执缺失：$owner")
+            checked[owner] = result[owner]
+        }
+        layerReceipt.get().asFile.setText(JsonOutput.toJson(checked) + '\n', 'UTF-8')
+    }
 }
 
 def checked = checkLayers
-if (yxLayerRecord && !yxLayerOrigin) {
+if (yxLayerRecord) {
     checked = tasks.register('yxRememberLayers') {
         dependsOn checkLayers
         doLast { yxLayerRecord(layerReceipt.get().asFile) }

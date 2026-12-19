@@ -9,58 +9,71 @@ import java.security.MessageDigest
 def layerStore = providers.gradleProperty('yxLayerStore').orNull
 def disabled = gradle.startParameter.rerunTasks || providers.gradleProperty('yxReuse').getOrElse('on') == 'off' ||
         providers.gradleProperty('yxVerify').getOrElse('changed') == 'all'
-ext.yxLayerOrigin = null
+ext.yxBorrowed = [:]
 ext.yxLayerRecord = null
 if (!layerStore || disabled) return
 
-def owners = yxJobs.findAll { owner, job -> job['package'] }.keySet()
-def required = new TreeSet(owners)
-def pending = new ArrayDeque(owners)
-while (!pending.isEmpty()) {
-    yxJobs[pending.removeFirst()].upstream.keySet().each { parent ->
-        if (required.add(parent)) pending.addLast(parent)
-    }
+def store = file(layerStore).canonicalFile
+def sources = new File(store.parentFile, 'sources').canonicalFile
+if (projectDir.canonicalFile.parentFile != sources || !(projectDir.name ==~ /[a-f0-9]{64}/)) {
+    throw new GradleException('共享生成层只用于固定源工作区')
 }
 
-def files = new TreeMap<String, File>()
-def declarations = required.collectEntries { owner ->
-    def producer = tasks.named(yxJobs[owner].task).get()
-    def paths = (producer.scripts.files + producer.sources.files).collect { source ->
-        def path = project.relativePath(source)
-        files[path] = source
-        path
-    }.sort()
-    [(owner): [producer.recipe.get(), producer.tools.get(), paths]]
-}
-files['gradle/yx-generator.gradle'] = file('gradle/yx-generator.gradle')
+// 每个生产者分别绑定自己的声明、输入和上游。改丹方时只让储物袋和古迹箱表失效。
 def sha = { byte[] data -> HexFormat.of().formatHex(MessageDigest.getInstance('SHA-256').digest(data)) }
-def hashes = files.collectEntries { name, source -> [(name): sha(source.bytes)] }
-def signature = sha(JsonOutput.toJson([1, gradle.gradleVersion, declarations, hashes]).getBytes('UTF-8'))
-def stamp = new File(layerStore, signature + '.json')
-def sources = new File(stamp.parentFile.parentFile, 'sources').canonicalFile
-if (projectDir.canonicalFile.parentFile != sources) throw new GradleException('共享生成层只用于固定源工作区')
-ext.yxLayerRecord = { File receipt ->
-    stamp.parentFile.mkdirs()
-    def temp = File.createTempFile('checked-', '.json', stamp.parentFile)
-    temp.setText(JsonOutput.toJson([source: projectDir.name, receipt: sha(receipt.bytes)]), 'UTF-8')
-    Files.move(temp.toPath(), stamp.toPath(), StandardCopyOption.REPLACE_EXISTING)
+def engine = [2, gradle.gradleVersion, sha(file('gradle/yx-generator.gradle').bytes)]
+def files = [:]
+def signatures = [:]
+Closure signature
+signature = { String owner ->
+    if (signatures.containsKey(owner)) return signatures[owner]
+    def spec = yxJobs[owner]
+    def producer = tasks.named(spec.task).get()
+    def inputs = new TreeMap<String, String>()
+    (producer.scripts.files + producer.sources.files).each { source ->
+        def path = project.relativePath(source)
+        if (!files.containsKey(path)) files[path] = sha(source.bytes)
+        inputs[path] = files[path]
+    }
+    def parents = spec.upstream.keySet().sort().collect { parent -> signature(parent) }
+    def data = [engine, producer.recipe.get(), producer.tools.get(), inputs, parents]
+    signatures[owner] = sha(JsonOutput.toJson(data).getBytes('UTF-8'))
 }
-if (!stamp.isFile()) return
-try {
-    def record = new JsonSlurper().parse(stamp)
-    if (!(record.source ==~ /[a-f0-9]{64}/)) return
-    def prior = new File(sources, "${record.source}/build")
-    def receipt = new File(prior, 'yx/checked-layers.json')
-    if (!receipt.isFile() || sha(receipt.bytes) != record.receipt) return
-    def manifests = new JsonSlurper().parse(receipt)
-    def layers = new File(prior, 'generated')
-    if (!owners.every { owner ->
-        def file = new File(layers, "${owner}/manifest.json")
-        file.isFile() && sha(file.bytes) == manifests[owner]
-    }) return
-    // 这里只判断是否可选作输入。yxCheckLayers 仍按所有者检查整棵输出，不能只信清单。
-    ext.yxLayerOrigin = layers
-    logger.lifecycle("复用固定源生成层：${record.source}，${owners.size()} 个资源目录，核对 ${files.size()} 个源文件")
-} catch (IOException | groovy.json.JsonException error) {
-    logger.info('读取生成层索引失败，本次从生成任务构建', error)
+
+// 场景测试和乾镇采集器直接读取本工作区的生成目录，仍让 Gradle 恢复这份小输出。
+def stamps = yxJobs.findAll { owner, spec -> spec['package'] && owner != 'qianzhen' }.collectEntries { owner, spec ->
+    [(owner): new File(store, signature(owner) + '.json')]
+}
+def skipped = providers.gradleProperty('yxRebuildLayer').orNull
+stamps.each { owner, stamp ->
+    if (owner == skipped || !stamp.isFile()) return
+    try {
+        def record = new JsonSlurper().parse(stamp)
+        if (!(record instanceof Map) || !(record.source ==~ /[a-f0-9]{64}/)) return
+        def layer = new File(sources, "${record.source}/build/generated/$owner")
+        def manifest = new File(layer, 'manifest.json')
+        if (manifest.isFile() && sha(manifest.bytes) == record.manifest) {
+            // 清单只决定候选位置。后面的目录快照和逐文件核验仍会捕获增删改。
+            yxBorrowed[owner] = layer
+        }
+    } catch (IOException | groovy.json.JsonException error) {
+        logger.info("读取 $owner 的生成层索引失败，本次从生成任务构建", error)
+    }
+}
+logger.lifecycle("复用固定源生成层：${yxBorrowed.size()}/${stamps.size()}，核对 ${files.size()} 个源文件")
+if (yxBorrowed.size() == stamps.size()) return
+
+ext.yxLayerRecord = { File receipt ->
+    def checked = new JsonSlurper().parse(receipt)
+    store.mkdirs()
+    stamps.each { owner, stamp ->
+        if (yxBorrowed.containsKey(owner)) return
+        def temp = File.createTempFile('checked-', '.json', store)
+        try {
+            temp.setText(JsonOutput.toJson([source: projectDir.name, manifest: checked[owner]]), 'UTF-8')
+            Files.move(temp.toPath(), stamp.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            Files.deleteIfExists(temp.toPath())
+        }
+    }
 }

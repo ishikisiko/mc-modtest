@@ -172,6 +172,21 @@ def checkout(root, envelope):
     return workspace
 
 
+def failed_layer(report, previous):
+    """只恢复本次实际校验失败的借用目录，编译或测试失败照常返回。"""
+    if not report.is_file():
+        return None
+    checks = read(report)
+    if checks.get('run') == previous or checks.get('status') != 'FAILED':
+        return None
+    failures = [t for t in checks['tasks'] if t['status'] == 'FAILED']
+    if len(failures) == 1:
+        owner = failures[0].get('borrowed')
+        if owner and failures[0]['task'] == ':yxCheckLayer_' + owner:
+            return owner
+    return None
+
+
 def execute(run):
     job, root = run.parent, run.parents[2]
     envelope = read(run / 'input.json')
@@ -188,8 +203,17 @@ def execute(run):
 
     def gradle(phase, args):
         update(phase)
-        subprocess.run([*command, *args], env=env, cwd=workspace, check=True)
-        shutil.copyfile(build / 'reports/yx/checks.json', run / (phase + '.json'))
+        report = build / 'reports/yx/checks.json'
+        previous = read(report)['run'] if report.is_file() else None
+        attempt = subprocess.run([*command, *args], env=env, cwd=workspace)
+        if attempt.returncode:
+            owner = failed_layer(report, previous)
+            if not owner:
+                attempt.check_returncode()
+            shutil.copyfile(report, run / (phase + '-invalid-layer.json'))
+            print(f'借用目录 {owner} 未通过校验，在本次固定源恢复后重新核对。', flush=True)
+            subprocess.run([*command, '-PyxRebuildLayer=' + owner, *args], env=env, cwd=workspace, check=True)
+        shutil.copyfile(report, run / (phase + '.json'))
 
     try:
         # 同一运行环境同时只生产一份资源，避免相同工作区和依赖缓存争写。
