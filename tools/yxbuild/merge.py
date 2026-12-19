@@ -13,7 +13,7 @@ from tools.validate_language_assets import validate
 from .catalog import FRAGMENTS, JOBS, RES, ROOT
 from .files import digest, encode, inventory, load, publishing, save, sha, verify, write
 from .ownership import REGISTRY, combine, entries, paths, registry_bytes
-from .resources import assembly_inputs
+from .resources import assembly_inputs, generated_root, indexed_sources
 from .stage import tracked_name
 
 EXCLUDES = ('data/yuanxian/structure/cultivation_sect_*.nbt',
@@ -24,7 +24,7 @@ METADATA = 'META-INF/neoforge.mods.toml'
 
 
 def producer(build, owner, checked=None):
-    dest = build / 'generated' / owner
+    dest = generated_root(build) / owner
     if checked is None:
         data = verify(dest)
     else:
@@ -137,7 +137,7 @@ def merge(build, checked=None, static=None):
     # 端口由最终城市生成。保留显式同步入口，区分跨平台 NBT 字节引用变化和实际门洞变化。
     port = 'data/yuanxian/roads/prototype.json'
     owner = authors[port]
-    origin = ROOT / RES if owner == 'static' else build / 'generated' / owner / 'resources'
+    origin = ROOT / RES if owner == 'static' else generated_root(build) / owner / 'resources'
     actual = load(origin / port)
     tracked = load(ROOT / RES / port)
     if actual != tracked:
@@ -217,7 +217,7 @@ if __name__ == '__main__':
     parser.add_argument('--verify')
     parser.add_argument('--check-layers', type=Path)
     parser.add_argument('--checked-layers', type=Path)
-    parser.add_argument('--static-index', type=Path)
+    parser.add_argument('--indexed', action='store_true')
     args = parser.parse_args()
     if args.check_layers:
         check_layers(args.build, args.check_layers)
@@ -229,4 +229,4 @@ if __name__ == '__main__':
             claim_files(args.verify, folder, data, {})
     else:
         merge(args.build, load(args.checked_layers) if args.checked_layers else None,
-              load(args.static_index) if args.static_index else None)
+              indexed_sources(args.build) if args.indexed else None)

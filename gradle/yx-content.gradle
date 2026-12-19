@@ -11,6 +11,7 @@ def parts = ['core', 'world', 'rules', 'blocks', 'art', 'combat', 'guide']
 
 def plan = tasks.register('yxContentPlan', Exec) {
     dependsOn 'yxCollectResources'
+    yxReadLayers(delegate)
     inputs.files(raw.map { it.file('inventory.json') }, raw.map { it.file('owners.json') }, encoder)
             .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property('runtime', yxRuntime)
@@ -36,6 +37,7 @@ def recipes = parts.collectEntries { part ->
             outputs.cacheIf { true }
         } else {
             dependsOn plan
+            yxReadLayers(delegate)
             inputs.file(staging.map { it.file("inputs/${part}.json") }).withPathSensitivity(PathSensitivity.NAME_ONLY)
             args '--jzlib'
             yxPacking(delegate)

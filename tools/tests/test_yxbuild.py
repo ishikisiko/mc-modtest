@@ -2,6 +2,7 @@
 import gzip
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -22,7 +23,7 @@ from tools.yxbuild.files import digest, inventory, publishing, save, write
 from tools.yxbuild.guidebook import assemble as assemble_guide
 from tools.yxbuild.merge import check_layers, producer, road_layout
 from tools.yxbuild.ownership import combine
-from tools.yxbuild.receipts import compare
+from tools.yxbuild.receipts import compare, source_files
 from tools.yxbuild.stage import run
 
 
@@ -98,6 +99,34 @@ class ColabTest(unittest.TestCase):
 
 
 class OwnerTest(unittest.TestCase):
+    def test_author_receipt_covers_hidden_files_excluded_by_gradle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save(root / 'art/book/.gitignore', b'generated/')
+            save(root / 'art/book/page.png', b'image')
+            save(root / 'tools/__pycache__/ignored.pyc', b'bytecode')
+            current = source_files(root)
+            self.assertEqual({'art/book/.gitignore', 'art/book/page.png'}, set(current))
+            cached = {'art/book/page.png': digest(b'image'), 'art/book/removed.png': digest(b'old')}
+            self.assertEqual(current, source_files(root, cached))
+
+    def test_borrowed_outputs_still_require_their_actual_files_to_match(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('tools.yxbuild.merge.JOBS', {'sample': {'package': True}}):
+            root = Path(tmp)
+            prior = root / 'prior/generated'
+            build = root / 'next'
+            layer = prior / 'sample'
+            item = layer / 'resources/data/yuanxian/example.json'
+            save(item, b'first')
+            write(layer / 'manifest.json', dict(schema=1, owner='sample', files=inventory(layer)))
+            with patch.dict(os.environ, YX_PACKAGED_LAYERS=str(prior)):
+                check_layers(build, build / 'verified.json')
+                self.assertEqual(layer, producer(build, 'sample', json.loads((build / 'verified.json').read_bytes()))[0])
+                save(item, b'other')
+                with self.assertRaisesRegex(ValueError, 'example.json'):
+                    check_layers(build, build / 'verified.json')
+            self.assertFalse((build / 'generated').exists())
+
     def test_checked_layer_receipt_rejects_changed_tree_or_swapped_manifest(self):
         with tempfile.TemporaryDirectory() as tmp, patch('tools.yxbuild.merge.JOBS', {'sample': {'package': True}}):
             build = Path(tmp)

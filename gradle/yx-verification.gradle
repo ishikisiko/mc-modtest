@@ -41,7 +41,7 @@ def record = tasks.register('yxRecordArtifact') {
     dependsOn artifact
     onlyIf { artifact.get().state.failure == null }
     inputs.file(artifact.flatMap { it.archiveFile })
-    inputs.files(authorIndex, yxStaticIndex, classIndex, runtimeIndex, 'src/main/resources/META-INF/neoforge.mods.toml')
+    inputs.files(authorIndex, yxStaticIndices, classIndex, runtimeIndex, 'src/main/resources/META-INF/neoforge.mods.toml')
             .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property('revision', revision)
     inputs.property('python', yxRuntime)

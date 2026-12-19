@@ -13,12 +13,15 @@ from zipfile import ZipFile
 from .catalog import JOBS, ROOT, tool_versions
 from .files import difference, digest, encode, inventory, load, sha, write
 from .guidebook import entries as guide_entries
+from .resources import indexed_sources
 
 # 除 Gradle 的逐任务输入之外，预建采集还要识别上次构建后新增、删掉和改名的作者文件。
 SOURCE_LAYOUT = load(Path(__file__).with_name('inputs.json'))
 
 
-def source_files(root):
+def source_files(root, indexed=None):
+    # Gradle 的文件树默认跳过 .gitignore 等条目。仍按回执原有范围枚举，对缺项单独读盘。
+    known = indexed or {}
     result = {}
     for tree in SOURCE_LAYOUT['trees']:
         for directory, folders, names in os.walk(root / tree):
@@ -27,11 +30,12 @@ def source_files(root):
                 if name.endswith(('.pyc', '.pyo', '.DS_Store')):
                     continue
                 path = Path(directory) / name
-                result[path.relative_to(root).as_posix()] = sha(path)
+                key = path.relative_to(root).as_posix()
+                result[key] = known.get(key) or sha(path)
     for name in SOURCE_LAYOUT['files']:
         path = root / name
         if path.is_file():
-            result[name] = sha(path)
+            result[name] = known.get(name) or sha(path)
     return result
 
 
@@ -99,10 +103,11 @@ def create(build, jar, libs, runtime):
     if entries.get(jzlib) != result['reference'] or 'META-INF/jarjar/metadata.json' not in entries:
         raise ValueError('打包参考压缩库与安装包内依赖不匹配')
     report = build / 'reports/yx'
-    sources = load(indices / 'Authors.json')
-    sources.update({'src/main/resources/' + path: checksum
-                    for path, checksum in load(indices / 'Static.json').items()})
-    sources['src/main/resources/' + metadata] = expected[metadata]
+    authored = load(indices / 'Authors.json')
+    authored.update({'src/main/resources/' + path: checksum
+                    for path, checksum in indexed_sources(build).items()})
+    authored['src/main/resources/' + metadata] = expected[metadata]
+    sources = source_files(ROOT, authored)
     write(report / 'sources.json', sources)
     write(report / 'artifact.json', dict(
         schema=1, source=source_id(), source_digest=digest(encode(sources)), tools=tool_versions(),

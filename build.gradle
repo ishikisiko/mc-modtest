@@ -370,6 +370,7 @@ tasks.named('compileJava') {
 tasks.named('generateHousingAssets') { dependsOn 'yxHousingJava' }
 
 apply from: 'gradle/yx-index.gradle'
+apply from: 'gradle/yx-layers.gradle'
 apply from: 'gradle/yx-resources.gradle'
 
 // 含版本号的元数据不经过模型和城市编码。

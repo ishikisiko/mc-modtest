@@ -53,6 +53,9 @@ ext.yxIndex = { String name, source ->
     }
 }
 
-ext.yxStaticIndex = yxIndex('Static', fileTree('src/main/resources') {
-    exclude 'META-INF/neoforge.mods.toml'
-})
+// 新检出没有本地增量历史。将四万多个建筑模型单独缓存，改一份配方时也能恢复它的索引。
+def models = 'assets/yuanxian/models/block/**'
+ext.yxStaticIndices = [
+    yxIndex('Models', fileTree('src/main/resources') { include models }),
+    yxIndex('Static', fileTree('src/main/resources') { exclude models, 'META-INF/neoforge.mods.toml' })
+]

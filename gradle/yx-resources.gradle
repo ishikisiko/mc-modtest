@@ -3,6 +3,8 @@ def buildRoot = layout.buildDirectory
 // Exec 的参数也参与缓存键。输出位置相对于项目根传入，换检出目录后仍指向各自的 build。
 def buildPath = project.relativePath(buildRoot.get().asFile)
 def generated = buildRoot.dir('generated')
+def layerRoot = yxLayerOrigin ?: generated.get().asFile
+ext.yxReadLayers = { Exec task -> task.environment('YX_PACKAGED_LAYERS', layerRoot.absolutePath) }
 def raw = buildRoot.dir('yx/raw')
 def packed = buildRoot.dir('yx/packed')
 def language = buildRoot.file('language-assets/before-generation.json')
@@ -16,7 +18,6 @@ def sourceLanguage = fileTree('src/main/resources/assets/yuanxian/lang') { inclu
 def off = providers.gradleProperty('yxReuse').getOrElse('on') == 'off'
 def strict = off || providers.gradleProperty('yxVerify').getOrElse('changed') == 'all'
 def groupCache = new File(gradle.gradleUserHomeDir, 'caches/yuanxian/groups.sqlite')
-def staticIndex = yxStaticIndex.flatMap { it.indexFile }
 
 tasks.register('generateAllStructures') {
     dependsOn 'yxStructureLibrary', 'yxEncounterAssets'
@@ -61,10 +62,11 @@ checks.each { taskName, owner ->
 
 def layerReceipt = buildRoot.file('yx/checked-layers.json')
 def checkLayers = tasks.register('yxCheckLayers', Exec) {
-    dependsOn packaged.values()*.task
+    if (!yxLayerOrigin) dependsOn packaged.values()*.task
+    yxReadLayers(delegate)
     // 独立根保留同名文件的作者身份，也避免遍历不进入游戏的预览和中间生成树。
     packaged.keySet().sort().each { owner ->
-        inputs.dir(generated.map { it.dir(owner) }).withPropertyName("layer_$owner")
+        inputs.dir(new File(layerRoot, owner)).withPropertyName("layer_$owner")
                 .withPathSensitivity(PathSensitivity.RELATIVE)
     }
     inputs.files(toolInputs).withPathSensitivity(PathSensitivity.RELATIVE)
@@ -76,10 +78,19 @@ def checkLayers = tasks.register('yxCheckLayers', Exec) {
             '--check-layers', project.relativePath(layerReceipt.get().asFile)
 }
 
+def checked = checkLayers
+if (yxLayerRecord && !yxLayerOrigin) {
+    checked = tasks.register('yxRememberLayers') {
+        dependsOn checkLayers
+        doLast { yxLayerRecord(layerReceipt.get().asFile) }
+    }
+}
+
 tasks.register('yxCollectResources', Exec) {
-    dependsOn checkLayers, 'captureLanguageAssets'
+    dependsOn checked, 'captureLanguageAssets'
+    yxReadLayers(delegate)
     inputs.files(toolInputs, 'tools/yxbuild/managed.json', 'tools/yxbuild/resources.py',
-                 'tools/runtime_resources/packing.json', staticIndex, language,
+                 'tools/runtime_resources/packing.json', yxStaticIndices, language,
                  'src/main/java/com/example/yuanxian/courtyard/CourtyardBlocks.java',
                  'guidebook/getting_started/legacy_encounters.md', fileTree('genops/contracts/entities'))
             .withPathSensitivity(PathSensitivity.RELATIVE)
@@ -89,8 +100,7 @@ tasks.register('yxCollectResources', Exec) {
     outputs.dir(raw)
     outputs.cacheIf { true }
     commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildPath,
-            '--checked-layers', project.relativePath(layerReceipt.get().asFile),
-            '--static-index', project.relativePath(staticIndex.get().asFile)
+            '--checked-layers', project.relativePath(layerReceipt.get().asFile), '--indexed'
 }
 
 // 完整 JAR 和分包共用编码器、回读策略和缓存。各任务另行声明自己的原始清单。
@@ -112,6 +122,7 @@ ext.yxPacking = { Exec task ->
 
 tasks.register('yxPackResources', Exec) {
     dependsOn 'yxCollectResources'
+    yxReadLayers(delegate)
     inputs.file(raw.map { it.file('encoded.json') }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(packed)
     outputs.file(buildRoot.file('reports/runtime-resources.json'))
@@ -121,6 +132,7 @@ tasks.register('yxPackResources', Exec) {
 
 def plain = tasks.register('yxPlainResources', Exec) {
     dependsOn 'yxCollectResources'
+    yxReadLayers(delegate)
     inputs.files(raw.map { it.file('plain.json') }, 'tools/yxbuild/resources.py', 'tools/yxbuild/files.py')
             .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property('runtime', yxRuntime)

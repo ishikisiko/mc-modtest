@@ -2,12 +2,22 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 from tools.runtime_resources.pack import CONFIG, pack
 
 from .catalog import JOBS, RES, ROOT
 from .files import digest, encode, inventory, load, publishing, save, sha, write
+
+
+def indexed_sources(build):
+    folder = build / 'yx/indices'
+    models = load(folder / 'Models.json')
+    other = load(folder / 'Static.json')
+    if not models.keys().isdisjoint(other):
+        raise ValueError('静态资源索引中出现重复路径')
+    return models | other
 
 
 def assembly_inputs(folder, owners, hashes):
@@ -33,11 +43,16 @@ def planned_layers(build, plan):
                            {path: row[0] for path, row in plan.items()})
 
 
+def generated_root(build):
+    return Path(os.environ.get('YX_PACKAGED_LAYERS', build / 'generated'))
+
+
 def resource_layers(build, expected, owners):
     if owners.keys() != expected.keys():
         missing = sorted(expected.keys() ^ owners.keys())[:10]
         raise ValueError(f'原始资源与归属清单路径不一致：{missing}')
-    roots = {name: build / 'generated' / name / 'resources' for name, job in JOBS.items() if job['package']}
+    generated = generated_root(build)
+    roots = {name: generated / name / 'resources' for name, job in JOBS.items() if job['package']}
     roots['static'] = ROOT / RES
     return {name: (roots[owner], expected[name]) for name, owner in owners.items()}
 

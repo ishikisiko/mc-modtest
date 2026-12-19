@@ -203,6 +203,9 @@ def execute(run):
             env['PATH'] = str(Path(spec['jdk']) / 'bin') + os.pathsep + env['PATH']
             command = ['./gradlew', '--console=plain', '--max-workers=' + str(spec['workers']),
                        '-Dorg.gradle.jvmargs=' + spec['jvmargs']]
+            if spec['goal'] in ('jar', 'test', 'yxBundle', 'yxBundleTest', 'yxDist', 'yxVerifyBundle',
+                                'yxCoreJar', 'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat'):
+                command.append('-PyxLayerStore=' + str(root / 'layers'))
             update('preflight')
             if shutil.disk_usage(root).free < spec['reserve']:
                 raise RuntimeError('作业剩余空间低于提交时设置的预留量')
