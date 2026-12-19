@@ -1,6 +1,7 @@
 package com.example.yuanxian.resources;
 
 import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.sect.SectBlueprint;
@@ -35,6 +36,7 @@ class InstalledBundleTest {
             assertNotNull(RoadRules.load());
             assertFalse(SectBlueprint.all().isEmpty());
             assertFalse(AlchemyRules.get().recipes().isEmpty());
+            assertFalse(ArtDefinition.all().isEmpty());
             assertFalse(ForgingRules.get().recipes().isEmpty());
             assertFalse(KitchenRules.get().meals.isEmpty());
             assertFalse(SupplyRules.get().allGoods().isEmpty());

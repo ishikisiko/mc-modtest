@@ -1,6 +1,7 @@
 package com.example.yuanxian.combat.art;
 
 import com.example.yuanxian.combat.definition.*;
+import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.*;
 import net.minecraft.resources.ResourceLocation;
 import java.io.InputStreamReader;
@@ -88,7 +89,7 @@ public record LockedSwordDefinition(String mode, double range, double acquireArc
         return cost;
     }
     private static JsonObject read(String path) {
-        try(var stream=LockedSwordDefinition.class.getResourceAsStream(path)) {
+        try(var stream=BuiltinResources.open(path)) {
             if(stream==null)throw new IllegalArgumentException("Missing "+path);
             return JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
         } catch(Exception e) { throw new IllegalStateException("Invalid "+path,e); }
