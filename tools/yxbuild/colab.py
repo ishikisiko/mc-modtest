@@ -24,7 +24,7 @@ WORKER = Path(__file__).with_name('worker.py')
 CHUNKED = Path.home() / '.codex/skills/colab-operator/scripts/upload_chunked.py'
 CATALOGUE = 'exmod/mod_block_catalog.json'
 REMOTE = '/content/yuanxian-build'
-INLINE_LIMIT = 64 << 10
+INLINE_LIMIT = 128 << 10
 
 
 def git(*args):

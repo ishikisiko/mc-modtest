@@ -15,6 +15,8 @@ import traceback
 import uuid
 
 PAL = 'PlayerAnimationLibNeoforge-1.1.4+mc.1.21.1.jar'
+MODELS = 'src/main/resources/assets/yuanxian/models/'
+NO_MODEL_GOALS = {'compileJava', 'yxLogicTest', 'yxRulesTest', 'yxTuningTest', 'yxDungeonLoot', 'yxGuide'}
 
 
 def sha(path):
@@ -146,6 +148,9 @@ def checkout(root, envelope):
     spec = envelope['spec']
     commit = spec['commit']
     workspace = root / 'sources' / key([commit, spec['pal']])
+    # 对象库仍包含完整 Git 树。只有明确不读模型的任务才省去四万多份文件的落盘。
+    light = spec.get('goal') in NO_MODEL_GOALS and not any(
+        os.path.normpath(name).startswith(MODELS) for name in spec.get('required', {}))
     if not workspace.exists():
         folder = workspace.with_name('.partial-' + uuid.uuid4().hex)
         subprocess.run(['git', 'init', '-q', folder], check=True)
@@ -159,9 +164,17 @@ def checkout(root, envelope):
         with verified_object(root, envelope['pack']).open('rb') as stream:
             subprocess.run(['git', 'index-pack', '--stdin'], cwd=folder, stdin=stream, check=True)
         (git / 'shallow').write_text(commit + '\n')
+        if light:
+            subprocess.run(['git', 'sparse-checkout', 'set', '--no-cone', '/*', '!/' + MODELS],
+                           cwd=folder, check=True)
+            print('定向检出：保留完整源码对象，暂不展开客户端模型。')
         subprocess.run(['git', 'checkout', '-q', '--detach', commit], cwd=folder, check=True)
         shutil.copyfile(verified_object(root, spec['pal']), folder / PAL)
         folder.rename(workspace)
+    elif not light and output('git', 'config', '--bool', '--default=false', 'core.sparseCheckout',
+                              cwd=workspace) == 'true':
+        subprocess.run(['git', 'sparse-checkout', 'disable'], cwd=workspace, check=True)
+        print('恢复模型目录，继续使用同一固定源和已有编译结果。')
     if (output('git', 'rev-parse', 'HEAD', cwd=workspace) != commit
             or output('git', 'rev-parse', 'HEAD^{tree}', cwd=workspace) != spec['tree']
             or output('git', 'status', '--porcelain', '-uno', cwd=workspace)
@@ -235,7 +248,7 @@ def execute(run):
             env = dict(os.environ, JAVA_HOME=spec['jdk'], PYTHON=sys.executable, PYTHONDONTWRITEBYTECODE='1',
                        OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
             env['PATH'] = str(Path(spec['jdk']) / 'bin') + os.pathsep + env['PATH']
-            command = ['./gradlew', '--console=plain', '--max-workers=' + str(spec['workers']),
+            command = ['./gradlew', '--console=plain', '--watch-fs', '--max-workers=' + str(spec['workers']),
                        '-Dorg.gradle.jvmargs=' + spec['jvmargs']]
             update('preflight')
             if shutil.disk_usage(root).free < spec['reserve']:

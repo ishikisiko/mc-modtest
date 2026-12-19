@@ -91,6 +91,8 @@ class ColabTest(unittest.TestCase):
             git('init', '-q')
             save(repo / 'exmod/mod_block_catalog.json', b'{}')
             save(repo / '.gitignore', (worker.PAL + '\n').encode())
+            model = worker.MODELS + 'block/fixture.json'
+            save(repo / model, b'original model')
             pal = b'test library'
             library = objects / digest(pal)
             library.write_bytes(pal)
@@ -108,9 +110,25 @@ class ColabTest(unittest.TestCase):
                     pack.rename(objects / checksum)
                     spec = dict(commit=commit, tree=git('rev-parse', 'HEAD^{tree}'), pal=library.name,
                                 catalog=worker.sha(repo / 'exmod/mod_block_catalog.json'))
-                    result = worker.checkout(root, dict(spec=spec, base=previous, base_commit=revision, pack=checksum))
+                    envelope = dict(spec=spec, base=previous, base_commit=revision, pack=checksum)
+                    if i in (0, 1, 2):
+                        spec['goal'] = 'yxRulesTest'
+                    if i == 2:
+                        spec['required'] = {model: worker.sha(repo / model)}
+                    result = worker.checkout(root, envelope)
                     self.assertEqual(b'0', (result / 'file-0').read_bytes())
                     self.assertEqual(str(i), (result / f'file-{i}').read_text())
+                    if i in (0, 1):
+                        self.assertFalse((result / model).exists())
+                        if i == 1:
+                            spec['goal'] = 'jar'
+                            self.assertEqual(result, worker.checkout(root, envelope))
+                            self.assertEqual((result / model).read_bytes(), b'original model')
+                            with patch('sys.stdout', new=io.StringIO()) as log:
+                                worker.checkout(root, envelope)
+                            self.assertNotIn('恢复模型目录', log.getvalue())
+                    else:
+                        self.assertEqual((result / model).read_bytes(), b'original model')
                     previous, revision = str(result), commit
 
     @patch('tools.yxbuild.colab.submit', return_value={})
