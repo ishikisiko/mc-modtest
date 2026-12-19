@@ -11,8 +11,8 @@
 | 编译代码 | `./gradlew compileJava` | 依赖品牌常量核对和住宅变体注册类，不依赖整套资源。 |
 | 纯逻辑测试 | `./gradlew yxLogicTest --tests '*RoadAStarTest'` | 只编译[白名单](../../gradle/yx-verification.gradle)里的测试；需要注册表、世界预设或道路配置时用常规 `test`。 |
 | 炼丹、炼器与灵膳 | `./gradlew yxRulesTest --tests '*AlchemyRulesTest' --tests '*ForgingJeiRecipeTest'` | 使用正式规则、装备目录、药识标签等少量文件。不带筛选时运行该组全部用例。 |
-| 只测玩法重载和网络同步 | `./gradlew yxReloadTest` | 运行 `GameplayTuningTest`，使用制作与交易规则和妖兽材料，无需招式及遗迹。 |
-| 玩法重载、同步和天衡交易 | `./gradlew yxTuningTest` | 包含上一行的测试，并运行 `TianhengAuctionTest`。拍卖品还需核对功法、遗迹战斗数据和招式时间轴。两行按需选一条。 |
+| 只测玩法重载和网络同步 | `./gradlew yxReloadTest` | 运行 `GameplayTuningTest`。除了制作与交易规则、妖兽材料，还读取招式时间轴以核对货架容量，省去遗迹生成。 |
+| 玩法重载、同步和天衡交易 | `./gradlew yxTuningTest` | 包含上一行的测试，并运行 `TianhengAuctionTest`。拍卖品还需核对功法和遗迹战斗数据。两行按需选一条。 |
 | 其他测试或完整资源读取 | `./gradlew test --tests '*PackedResourcesIntegrationTest'` | 准备正常运行类路径。四个定向入口与普通 `test` 的测试源相同，可用的类以[各组声明](../../gradle/yx-verification.gradle)为准。 |
 | 单独改指南 | `./gradlew yxGuide` | 在 `build/yx/content/guide/guide.zip` 查看结果，空缓存也不需要生成州城。 |
 | 古迹原版箱表 | `./gradlew yxDungeonLoot` | 核对原版箱位、奖励和配方引用，输出 `build/generated/dungeon_loot/resources/`。无需施工地牢或主城。 |
