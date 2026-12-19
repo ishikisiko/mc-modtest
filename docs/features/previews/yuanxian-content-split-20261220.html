@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>源仙 0.209.0 · 核心模组与整合包内容怎么拆</title>
+<style>
+:root{--bg:#f3f4ef;--paper:#fff;--ink:#162e31;--sub:#4d6263;--dim:#667875;--rule:#dce2db;--teal:#116451;--mist:#e8f3ee;--rust:#985330;--sand:#f9f3e9;--mono:"IBM Plex Mono",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.63 Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1560px,94%);margin:0 auto 48px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.1vw,35px);letter-spacing:-.5px;line-height:1.35}h2{font-size:20px;font-weight:650;line-height:1.45}h3{font-size:16px;font-weight:650}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:var(--rust)}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;text-align:left}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #459981;outline-offset:2px}
+code,pre,.num,.file{font-family:var(--mono);font-size:.91em;letter-spacing:-.15px}code{overflow-wrap:anywhere}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+nav{display:flex;align-items:center;gap:24px;padding:15px 0;border-bottom:1px solid #ccd6ce;line-height:1.5;font-size:14px}
+nav b{margin-right:auto;color:var(--sub);font-weight:600}nav a{text-decoration:none;white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:22px 0 19px}
+header p{margin-top:6px;color:var(--sub);max-width:1000px;text-wrap:pretty}header aside{border-left:2px solid #99aa9e;padding:1px 0 1px 14px;color:var(--sub);font-size:13px;flex-shrink:0}
+section{scroll-margin-top:15px;margin:16px 0}article,.panel{border:1px solid var(--rule);background:var(--paper);border-radius:12px;min-width:0;padding:21px 23px}
+.kpis{display:grid;grid-template-columns:1.06fr 1fr 1fr 1.12fr;gap:0;padding:18px 2px;background:#193d3d;color:#fbfff9;border-radius:12px}
+.stat{padding:0 clamp(14px,1.55vw,26px)}.stat+.stat{border-left:1px solid #416362}.stat .label{color:#dce8e3;font-size:14px}
+.stat strong{font-size:clamp(23px,2.2vw,34px);letter-spacing:-.5px;font-weight:550;line-height:1.6;white-space:nowrap}.stat small{font-size:13px;font-weight:400;letter-spacing:0}.stat p{color:#c0d4ce;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(345px,1fr);gap:16px;align-items:stretch}
+.equal{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}.note,.secondary{color:var(--sub);font-size:13px}.lead{color:var(--sub);margin:0 0 14px;font-size:14px}
+.cat{display:grid;grid-template-columns:minmax(128px,1fr) minmax(145px,1.18fr) 67px 58px;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid #edf0eb;width:100%}
+.categories .cat:last-child{border-bottom:none}.cat .rail{height:10px;background:#e9eeeb;border-radius:2px;overflow:hidden}.rail i{display:block;height:100%;width:var(--w);min-width:2px;background:var(--c);border-radius:2px}
+.cat b{display:block;font-weight:620;line-height:1.45;font-size:15px}.cat .file{font-size:12px;color:var(--sub);display:block;margin-top:2px;line-height:1.3}
+.cap{color:var(--sub);font-size:12px;padding-top:3px;padding-bottom:6px}.cat .n{text-align:right}
+.uiLine{display:flex;justify-content:space-between;align-items:center;gap:7px}.side{font-size:12px;color:var(--sub);white-space:nowrap}.cat[aria-pressed=true]{background:var(--mist);border-radius:6px;box-shadow:inset 3px 0 var(--teal)}
+.cat:hover:not([aria-pressed=true]){background:#f4f7f4}
+.footnote{margin-top:10px;font-size:13px;color:var(--sub);line-height:1.68}
+.selected{display:flex;flex-direction:column}.selected .heading{align-items:center;padding-bottom:12px;border-bottom:1px solid var(--rule)}.selected .heading h2{font-size:21px}
+.selected .info{font:13px var(--mono);color:var(--sub)}
+.selected p{font-size:14px;line-height:1.75}.selected p+p{margin-top:8px}.selected h3{font-size:13px;margin-top:15px;margin-bottom:4px;color:var(--teal)}
+.codearea{background:#f2f5f1;color:#2d4948;padding:11px 13px;border-radius:6px;font:13px/1.8 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.selected a{margin-top:auto;padding-top:15px;font-size:14px;font-weight:550;align-self:flex-start}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+thead th{font-size:13px;color:var(--sub);font-weight:550;background:#f2f5f2;text-align:left}
+td,th{padding:10px 12px;border-bottom:1px solid #e4e9e4;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}td b{font-weight:620}td code{font-size:12px;color:#2d5251}
+.policy{table-layout:fixed}.policy td:first-child{font-weight:620}.policy td:nth-child(2){color:var(--sub)}.policy .where{color:var(--teal);display:block;font-size:12px;margin-top:2px}
+.callout{background:var(--mist);border-left:3px solid #257966;border-radius:0 5px 5px 0;margin-top:13px;padding:12px 14px;line-height:1.7;font-size:14px}
+.numbers{font-family:var(--mono);white-space:nowrap}.history{table-layout:fixed}.history th,.history td{padding:8px 5px;vertical-align:middle;text-align:center}.history td:first-child,.history th:first-child,.history td:nth-child(2),.history th:nth-child(2){text-align:left;padding-left:9px}
+.history td:nth-child(2){font-size:13px}.history th{font-size:12px}.hit{font:12px var(--mono);font-weight:600;background:var(--mist);color:var(--teal);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;padding:6px 2px;width:100%;max-width:58px}
+.zero{color:#899997}.metrics{margin-top:15px}.metrics>div{display:grid;grid-template-columns:minmax(100px,125px) 1fr 64px;align-items:center;gap:10px;font-size:13px;margin:11px 0}
+.metrics .rail{height:11px;background:#edf0ec;border-radius:3px}.metrics .num{text-align:right;font-size:13px}
+.list{margin:0;padding:0;list-style:none}.list li{padding:12px 0;border-top:1px solid var(--rule);font-size:14px}.list li:first-child{border-top:0;padding-top:3px}.list li:last-child{padding-bottom:0}.list li b{display:block;margin-bottom:3px}.muted{color:var(--sub)}
+.pathbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:12px}input,select{background:#fff;border:1px solid #bfcfc4;border-radius:7px;padding:8px 10px;min-width:0;font-size:14px}
+input{flex:1;min-width:185px}#clear{border:1px solid var(--rule);border-radius:7px;font-size:14px;padding:8px 13px}#clear:hover{background:var(--mist)}
+.scroll{overflow:auto;min-width:0}#paths{border:1px solid var(--rule);border-radius:7px}#paths td{padding:7px 12px;font-size:13px}#paths td:first-child{white-space:nowrap}#paths td:nth-child(2),#paths td:nth-child(4){font:12px/1.6 var(--mono);overflow-wrap:anywhere}
+#paths td:nth-child(3),#paths th:nth-child(3){text-align:right}#paths table{table-layout:fixed}
+summary{cursor:pointer;font-weight:600}details{margin-top:13px}details p{font-size:13px;color:var(--sub);margin-top:8px}
+footer{font-size:13px;color:var(--sub);padding:5px 0 30px;line-height:1.8}footer p+p{margin-top:6px}
+@media(min-width:1500px){body{font-size:16px}.selected p,.list li{font-size:15px}.cat b{font-size:16px}.cat{padding-top:12px;padding-bottom:12px}}
+@media(max-width:1150px){main{width:96%}article,.panel{padding:16px}.grid{grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr)}.cat{gap:9px;grid-template-columns:1.1fr 1fr 57px 43px;padding-left:9px;padding-right:9px}.side{font-size:11px}header aside{display:none}.history{min-width:655px}}
+@media(max-width:900px){.grid,.equal{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr;gap:14px 0}.stat:nth-child(3){border:0}nav{gap:13px;font-size:13px}nav b{display:none}.policy{min-width:760px}.cat{grid-template-columns:1.15fr 1fr 59px 45px}#paths table{min-width:700px}}
+@media(max-width:550px){main{width:94%}nav{font-size:12px;gap:14px;overflow:auto}article,.panel{padding:13px}.heading{align-items:flex-start;flex-wrap:wrap;gap:3px}header{margin:15px 0}header p{font-size:14px}.stat{padding:0 11px}.stat strong{font-size:21px}.stat p{font-size:11px}.stat small{font-size:11px}.stat .label{font-size:12px}.cat{grid-template-columns:1.6fr .8fr 43px 30px;gap:6px;font-size:12px;padding:9px 4px 9px 7px}.cat b{font-size:13px}.side{display:none}.cat .file{font-size:11px}.cat .n{font-size:11px}.cap{font-size:11px}.codearea{font-size:12px}.metrics>div{grid-template-columns:103px 1fr 51px;gap:5px;font-size:12px}h2{font-size:18px}}
+@media print{nav,.pathbar,#lookup,.selected a{display:none}body{background:white;color:black}main{width:100%}article,.panel,.kpis{break-inside:avoid}section{break-inside:auto}.scroll{overflow:visible}.grid,.equal{display:block}article{margin-bottom:10px}*{print-color-adjust:exact}}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:12px;font-size:13px}.pager span{color:var(--sub);font-variant-numeric:tabular-nums}.pager button{border:1px solid var(--rule);background:#f8faf7;padding:5px 11px;border-radius:7px}.pager button:disabled{cursor:default;opacity:.45}.pager button:hover:enabled{background:var(--mist)}.where{font-weight:550}p,td{overflow-wrap:anywhere}.cat{font-variant-numeric:tabular-nums}
+@media(min-width:1151px){nav{padding:11px 0}header{margin:15px 0 14px}.kpis{padding:14px 0}.cat{padding:8px 10px}.cap{padding:3px 10px}.stat strong{line-height:1.5}.selected h3{margin-top:12px}.heading{margin-bottom:7px}.panel .lead{margin-bottom:12px}}
+</style></head>
+<body>
+<main>
+<nav><b>源仙　/　整合包设计</b><a href="#inventory">文件分工</a><a href="#editing">魔改入口</a><a href="#history">历次更新</a><a href="#lookup">文件查找</a><a href="#install">装配与验收</a></nav>
+<header><div>
+<h1>源仙的核心模组和内容包怎么拆</h1>
+<p>建议把内容拆成独立文件，玩法逻辑留在同一个模组里。整合包作者只维护自己改动的规则和美术文件。</p>
+</div><aside>依据 0.209.0 成品<br>Minecraft 1.21.1 · NeoForge 21.1.233<br>离线试拆，尚未接入游戏</aside></header>
+<section class="kpis">
+<div class="stat"><div class="label">核心 JAR</div><strong id="coreNum"></strong><p>原 JAR <span id="origNum"></span>，包含全部游戏内容</p></div>
+<div class="stat"><div class="label">单机或玩家客户端</div><strong id="allNum"></strong><p>安装核心和六个内容包</p></div>
+<div class="stat"><div class="label">专用服务器预计需要</div><strong id="srvNum"></strong><p>核心、玩法数据、世界内容</p></div>
+<div class="stat"><div class="label">已核对的原始路径</div><strong id="pathNum"></strong><p>逐项核对长度和 SHA-256，无重复或遗漏</p></div>
+</section>
+<section class="grid" id="inventory">
+<article>
+<div class="heading"><h2>七个文件的分工</h2><span class="note">点选文件，查看依据和验收方法</span></div>
+<p class="lead">文件名是方案示例。体积来自内存试拆，变更次数来自本地 10 份成品之间的 9 次相邻对比。</p>
+<div class="cat cap"><span>文件与安装端</span><span>试拆体积</span><span class="n">MiB</span><span class="n">变更</span></div>
+<div class="categories" id="categories"></div>
+<p class="footnote">整合包中的精简 JAR 需要配套内容才能运行。单独试用时，仍可从同一份源码装配完整 JAR。两种版本择一安装。</p>
+</article>
+<article class="selected" id="focus" aria-live="polite">
+<div class="heading"><h2 id="title"></h2><div class="info" id="info"></div></div>
+<p id="what"></p><h3>划分依据</h3><p id="why"></p>
+<h3>包中保留的逻辑路径示例</h3><pre class="codearea" id="examples"></pre>
+<h3>游戏里要验证什么</h3><p id="verify"></p>
+<a id="goPaths" href="#lookup">查看这一包的文件归属 →</a>
+</article>
+</section>
+<section id="editing" class="panel">
+<div class="heading"><h2>整合包作者可以改哪些内容</h2><span class="note">当前支持的覆盖方式与后续改造分开列出</span></div>
+<p class="lead">建议把发行文件与作者的定制内容分开保存。只覆盖有变化的资源。普通配方按同路径提供完整 JSON，标签可以按其规则追加成员。</p><p class="callout" style="margin:0 0 15px"><b>例如，把青铜炉壁每次合成的产量从 8 块改成 4 块：</b>按拟议目录，把配方放在 <code>config/yuanxian/tuning/data/yuanxian/recipe/alchemy_array_casing.json</code>，将 <code>result.count</code> 改为 4。核心 JAR 和六个基础 ZIP 都保持原样。现有版本可以用已启用的数据包实现同样的改动。</p>
+<div class="scroll"><table class="policy"><colgroup><col style="width:17%"><col style="width:28%"><col style="width:32%"><col style="width:23%"></colgroup>
+<thead><tr><th>要改的内容</th><th>0.209.0 的实际行为</th><th>建议交给整合包维护的部分</th><th>何时生效，哪些内容保持固定</th></tr></thead><tbody>
+<tr><td>合成配方和材料互认<span class="where">已有数据包入口</span></td><td>372 份普通配方，另有材料袋、下品灵石等标签。青铜炉壁的配方在 <code>recipe/alchemy_array_casing.json</code>。</td><td>用其他模组的铜锭参与合成；通过 <code>#yuanxian:storage_bag_materials</code> 扩充材料袋，按需追加 <code>#c:spirit_stones/low_grade</code>。</td><td>按数据包规则重载。标签只影响实际查询该标签的功能；物品本身仍需注册。</td></tr>
+<tr><td>功法、天命和境界<span class="where">已有六类数据注册表</span></td><td>381 份功法、38 份天命、6 个境界、5 种五行、10 个流派和 3 条传承。路径前缀是 <code>data/yuanxian/yuanxian/</code>。</td><td>修改学习门槛、寿命、修为要求、已有的效果参数和天命点数。命簿还要核对 NPC 的功法目录及境界引用。</td><td>按世界重新加载注册表；保留必需 ID 和阶段关系。新招式的命中逻辑仍由核心实现。</td></tr>
+<tr><td>灵力、飞行和渡劫<span class="where">已有读取入口</span></td><td>服务端读取 <code>qi/rules.json</code>、<code>flying_sword/rules.json</code> 和四份渡劫规则。</td><td>调整灵力恢复间隔、御剑速度和消耗、雷劫范围与准备时间。与修炼属性、天命抽取规则分开管理。</td><td>灵力已有重载处理，御剑下一次起飞采用新规则。建议进行中的渡劫沿用发起时的规则。</td></tr>
+<tr><td>剧情、商铺和宗务<span class="where">部分支持</span></td><td>6 份剧情文件、12 份世界模拟文件可归入玩法包，包含商品、宗务奖励、声望和奇遇。首次制作清单以及供货、订单、天衡交易另有内置读取。</td><td>统一维护商品、订单和收购规则。将 <code>production_orders.json</code>、<code>supply_unlocks.json</code>、<code>tianheng_trade.json</code> 的读取一起改造。</td><td>现有命簿和剧情主要在开服时读取。建议新订单按新价格生成，已接订单保留成交条件。玩家进度和 NPC 状态只保存在世界中。</td></tr>
+<tr><td>炼丹、炼器和灵膳<span class="where">优先改造</span></td><td>29 份丹方、181 份炼器配方、10 道灵膳目前涉及内置规则。厨房用同一张表注册食物与效果，炼器按工序表注册器坯。</td><td>材料、数量、费用、火候、耗时、产量和品质曲线交给玩法数据。回灵丹当前炼制 400 刻、产出 2 枚，这类值应能单独修改。</td><td>注册 ID、器坯阶段和效果类型留在核心。服务器端校验后同步工位、JEI 与 NPC 使用的规则；在制品按开工时条件完成。</td></tr>
+<tr><td>怪物掉落与开局设置<span class="where">已有独立配置</span></td><td>服务器先装入内置掉落默认值；<code>monster_drops_settings.json</code> 的 <code>use_external_config</code> 默认关闭。</td><td>开启后编辑 <code>config/yuanxian/monster_drops.json</code>。开局补给、创宗位置、宅地费用、物流频率等沿用现有配置。</td><td>掉落表用 <code>/yuanxian drops reload</code>。其他设置遵守各自的生效时机，例如创宗选址在建图时决定。</td></tr>
+<tr><td>数值和战斗表现<span class="where">需要拆开读取</span></td><td>招式定义和时间表由核心读取，特效网格与姿态同样依赖内置路径。客户端会缓存已读取的网格。</td><td>伤害、冷却、消耗和目标规则逐项迁入服务端玩法数据。外观包改粒子、颜色、姿态和网格，资源重载时清理相关缓存。</td><td>服务器独立判定命中。修改阶段数时核对时间表、姿态与特效，保持每阶段对应。</td></tr>
+<tr><td>建筑、结构与地图<span class="where">整套生成</span></td><td>州城的结构、地形、官道端口与世界预设相互引用。宗门形制、住宅模板和秘境也有索引或校验。</td><td>玩家贴图可通过普通资源包替换。改街巷布局时修改设计源文件，按城生成并同步切片、小地图和相关索引。</td><td>固定的结构内容按清单核验。改变形状编号、碰撞或新增注册方块时，要一起检查核心和外观；新地形用新生成区域验收。</td></tr>
+</tbody></table></div>
+<div class="callout"><b>试拆的统计范围：</b>炼丹、炼器、厨房和部分商贸文件暂时仍整份计入核心。把这些文件拆成注册数据和可调参数后，体积会略有变化。外置配置只保留一个数值来源。</div>
+</section>
+<section id="history" class="grid">
+<article>
+<div class="heading"><h2>过去九次更新分别动了哪些内容</h2><span class="note">格内是变更的路径数</span></div>
+<div class="scroll"><table class="history"><colgroup><col style="width:122px"><col style="width:160px"><col span="7"></colgroup>
+<thead><tr><th>版本</th><th>主要改动</th><th>核心</th><th>玩法</th><th>世界</th><th>建筑</th><th>美术</th><th>战斗</th><th>指南</th></tr></thead>
+<tbody id="historyRows"></tbody></table></div>
+<p class="footnote">从 0.205.0 开始按发布顺序比较；忽略模组描述文件中的版本变更。特效按解压后的内容比较，其他路径按字节比较。包括新增、删除和修改，表中次数只描述这些版本。</p>
+</article>
+<article>
+<h2>为什么保留共享压缩</h2>
+<div class="metrics" id="metrics"></div>
+<p class="lead" id="comparison"></p>
+<ul class="list">
+<li><b>修一座店宅时，只动世界内容</b>0.208.0-fix1 改到 4 份结构、8 份城市数据、3 份世界预设和地图、官道等，共 19 个路径，均归入世界包。</li>
+<li><b>特效压缩改变，不必重发美术内容</b>0.206.0 到 fix1 的 132 个招式特效文件压缩结果有变化，解压后全部相同。内容未变时复用原归档及其校验值。</li>
+</ul>
+<p class="footnote">若所有大包都内嵌在同一整合包文件中，更新仍可能下载整个外层文件。这里只测内容体积，未测启动器的传输或缓存。</p>
+</article>
+</section>
+<section id="lookup" class="panel">
+<div class="heading"><h2>按目录查找试拆归属</h2><div class="note" id="lookupCount" role="status"></div></div>
+<p class="lead">按原始路径分组。一个目录可分属多个文件，例如 NPC 外观选择表由核心保留，角色模型交给美术包。可搜索目录、示例文件名或中文功能名。</p>
+<div class="pathbar"><select id="filter" aria-label="按产物筛选"><option value="">全部文件</option></select><input id="search" type="search" autocomplete="off" placeholder="例如：炼器、功法、world_sim、capital_street" aria-label="查找文件"><button id="clear">清除筛选</button></div>
+<div id="paths" class="scroll" tabindex="0" aria-label="试拆路径查询结果"><table><colgroup><col style="width:15%"><col style="width:37%"><col style="width:10%"><col style="width:38%"></colgroup><thead><tr><th>归属</th><th>原始目录或文件</th><th>路径数</th><th>目录内的文件示例</th></tr></thead><tbody id="lookupRows"></tbody></table></div><div class="pager"><span id="pages" aria-live="polite"></span><button id="previous">上一页</button><button id="next">下一页</button></div>
+</section>
+<section class="equal" id="install">
+<article>
+<h2>安装后的文件位置建议</h2>
+<p class="lead">建议由源仙自动加载下列目录，当前版本尚未接入。必需前置仍为 Player Animation Library 和 GuideME。</p>
+<pre class="codearea">mods/yuanxian.jar
+config/yuanxian/
+  content/
+    bundle.json          配套清单
+    rules.zip            玩法数据
+    world.zip            世界内容
+    blocks.zip           方块与建筑外观
+    art.zip              角色与通用美术
+    combat.zip           战斗表现
+    guide.zip            修行指南
+  tuning/
+    pack.mcmeta          整合包自定义数据
+    data/...
+  appearance/
+    pack.mcmeta          整合包自定义外观
+    assets/...</pre>
+<p class="footnote">单机安装全部七个文件。专服只需核心、玩法数据、世界内容和必需前置，另配共用配置与清单。套件不包含玩家存档、命簿实例、任务进度和已生成的区块。</p>
+<p class="footnote">玩法与指南分别采用标准数据包和资源包。在 1.21.1 中，前者的 pack_format 为 48，后者为 34。战斗表现以资源包分发，内含的特效网格仍需专用解析器。世界、建筑和通用美术包仍含源仙专用压缩分组，由核心恢复原路径。整合包作者仍按原逻辑路径覆盖文件，无需操作压缩分组。</p>
+</article>
+<article>
+<h2>同步更新与异常处理</h2>
+<ul class="list">
+<li><b>发行清单跟随内容更新</b>清单记录各包摘要、读写格式版本和适用端。各文件按实际变化更新，单独改数据时更新清单，不动核心 JAR。联动资源按接口核对：方块编号对应模型和碰撞，招式阶段对应特效。</li>
+<li><b>对照清单后再启用</b>启动时校验必需包，明确提示缺失文件、错误版本或损坏路径。保留旧套件直到新套件校验成功。没有配套基础内容时，不以空结构或空规则继续建图。</li>
+<li><b>允许整合包单独覆盖</b>基础内容优先级最低，整合包只放实际修改过的规则和外观，常规资源包仍可覆盖开放的视觉路径。材质覆盖不改变世界计划和结构文件的校验结果。</li>
+<li><b>联机时以服务器的玩法规则为准</b>连接时检查协议和必需资源版本。服务端校验完整的新规则后再切换，向界面、JEI 等同步展示数据。重载失败时继续使用原有规则。玩家可独立更换纯外观。</li>
+<li><b>两平台共用同一套内容</b>两边沿用相同的游戏内路径。CurseForge 按应用导出清单，Modrinth 可将纯客户端文件放进 client-overrides。源仙负责读取专用压缩分组；如另用第三方加载器，不要让两边重复加载同一个包。</li>
+</ul>
+</article>
+</section>
+<section class="panel">
+<h2>建议的实施顺序与验收项目</h2>
+<div class="scroll"><table class="policy"><colgroup><col style="width:21%"><col style="width:44%"><col style="width:35%"></colgroup>
+<thead><tr><th>工作</th><th>具体改动</th><th>通过条件</th></tr></thead><tbody>
+<tr><td>① 固定内容归属</td><td>沿用生成器和现有增量构建，在资源汇总后、压缩前分配归属。按包生成局部索引，保留 OBJ 分量、共享几何与州城横排。指南沿用独立装配任务。</td><td>同一份源可产出完整单 JAR 和整合包所需文件。合并逻辑路径后逐字节一致；同一资源只打包一次。</td></tr>
+<tr><td>② 让整合包能单改玩法</td><td>先接通现有数据包、指南与覆盖目录。拆开丹方、工序、厨房和交易中混合使用的注册定义与可调参数。服务器、界面和 NPC 共用一份生效规则。</td><td>只改一份丹方可同时影响玩家、NPC 和制作查询。改价格后购买、交货和价格展示一致。错误引用能定位且不部分生效。</td></tr>
+<tr><td>③ 接入外部内容包</td><td>复用 <code>PackedResourceStore.load(Source)</code>，每个内容包独立读取。修正字体、网格和世界数据直读路径；处理客户端重载缓存、关闭和并发读取。</td><td>客户端完整加载与重载；专服不安装四个客户端包也能建图。结构、界面与特效各测一个实际场景，再测缺包与混装。</td></tr>
+<tr><td>④ 核对交付效果</td><td>保留新旧装配方式的对照。对两种整合包分别验证安装、单机新世界、加入专服、退出重进及一次内容更新。</td><td>安装不依赖人工补文件；替换一项内容不会引入旧包重复加载。记录下载量和更新耗时后再评价更新收益。</td></tr>
+</tbody></table></div>
+<details><summary>查看试拆方法和证据边界</summary>
+<p>原始文件：<code>yuanxian-0.209.0.jar</code>，<span id="byteCount"></span> 字节。SHA-256：<code id="sha"></code>。</p>
+<p>以成品清单和包内字节为准。直接读取 12,521 个非分组文件，加上 87,970 个共享索引中的逻辑文件，共 100,491 个路径。目录节点、物理压缩组和新补的包元数据不重复计入。文件归属按路径、同名方块状态和已知读取例外推演，落实时应由生成器标记归属。</p>
+<p>在内存中把 1,810 个混有方块掉落的分组及 34 个跨美术类别的分组重新编排，调整几何模板和 OBJ 分量索引。重新打开七份归档，验证 ZIP 完整性，使用仓库离线读取器按原始长度与 SHA-256 回读所有路径。对照组沿用相同的文件归属和压缩等级，将分组的逻辑文件逐个存入 ZIP。</p>
+<p>统计包含现有 Java 类和必要元数据；尚未加入正式外置加载器及组合清单，也未把混合数值表拆字段。各项显示值四舍五入，总数按字节汇总。试拆只验证了离线还原，未运行 Minecraft，未实测启动时间、内存、联机或平台更新。</p></details>
+</section>
+<footer><p>发布格式参考：<a href="https://support.curseforge.com/support/solutions/articles/9000198500-exporting-a-modpack-for-curseforge-project-submission" target="_blank" rel="noopener">CurseForge 整合包导出</a>　<a href="https://support.modrinth.com/en/articles/8802351-modrinth-modpack-format-mrpack" target="_blank" rel="noopener">Modrinth 整合包格式</a>　<a href="https://docs.neoforged.net/docs/1.21.1/resources/" target="_blank" rel="noopener">NeoForge 1.21.1 资源机制</a>　<a href="https://minecraft.wiki/w/Pack_format" target="_blank" rel="noopener">包版本号</a></p></footer>
+</main>
+<script>
+const proposal={"sim":{"sha":"a28f4c506aa0f62d2b1b0aef8688c72e06420a5763c2ec44e4145c8bcb3ffeb3","original":107233770,"split":105051933,"verified":100491,"direct":12521,"packed":87970,"rebuilt":{"blocks,core":1810,"art,blocks":34},"parts":{"core":{"direct":4693,"packed":1810,"archiveBytes":13106359,"groups":57},"rules":{"direct":1489,"packed":0,"archiveBytes":613793,"groups":0},"world":{"direct":211,"packed":10901,"archiveBytes":19258956,"groups":347},"blocks":{"direct":2899,"packed":69897,"archiveBytes":26488162,"groups":2572},"art":{"direct":2895,"packed":5362,"archiveBytes":28883731,"groups":217},"combat":{"direct":268,"packed":0,"archiveBytes":16351642,"groups":0},"guide":{"direct":66,"packed":0,"archiveBytes":349290,"groups":0}}},"flat":{"control":107131554,"sizes":{"core":14157980,"rules":613793,"world":31915854,"blocks":59907284,"art":40479856,"combat":16351642,"guide":349290},"flat":163775699,"checked":100491},"history":[{"v":"0.206.0","size":106625919,"changes":{"core":66,"blocks":18,"art":1,"world":1374,"rules":2},"fxCompressedChanges":0,"coreNonMeta":65,"java":58,"coreOther":["assets/yuanxian/lang/zh_cn.json","data/yuanxian/capital_street/donghai.bin.gz","data/yuanxian/capital_street/donghuang.bin.gz","data/yuanxian/capital_street/moyu.bin.gz","data/yuanxian/capital_street/nanjiang.bin.gz","data/yuanxian/capital_street/ximo.bin.gz","data/yuanxian/loot_table/blocks/road_diagonal_paving.json"],"label":"街市人物与官道铺装","active":["core","rules","world","blocks","art"]},{"v":"0.206.0-fix1","size":107262250,"changes":{"core":1,"world":33},"fxCompressedChanges":132,"coreNonMeta":0,"java":0,"coreOther":[],"label":"东荒两座木桥","active":["world"]},{"v":"0.206.0-fix2","size":107266410,"changes":{"core":13},"fxCompressedChanges":0,"coreNonMeta":12,"java":12,"coreOther":[],"label":"山口路坡崩溃","active":["core"]},{"v":"0.206.0-fix3","size":107267597,"changes":{"core":11,"guide":2},"fxCompressedChanges":0,"coreNonMeta":10,"java":10,"coreOther":[],"label":"打坐自动晋层","active":["core","guide"]},{"v":"0.207.0","size":107344471,"changes":{"core":68,"blocks":10,"rules":1,"world":1},"fxCompressedChanges":0,"coreNonMeta":67,"java":63,"coreOther":["assets/yuanxian/lang/zh_cn.json","data/yuanxian/loot_table/blocks/road_hub_stone.json","data/yuanxian/loot_table/blocks/road_signpost.json","data/yuanxian/roads/fittings.json"],"label":"官道路口与指路牌","active":["core","rules","world","blocks"]},{"v":"0.208.0","size":107065464,"changes":{"core":143,"blocks":5222,"world":2070},"fxCompressedChanges":0,"coreNonMeta":142,"java":10,"coreOther":["data/yuanxian/capital_street/beiyuan.bin.gz","data/yuanxian/capital_street/donghai.bin.gz","data/yuanxian/capital_street/donghuang.bin.gz","data/yuanxian/capital_street/lingyue.bin.gz","data/yuanxian/capital_street/moyu.bin.gz","data/yuanxian/capital_street/nanjiang.bin.gz","data/yuanxian/capital_street/ximo.bin.gz","data/yuanxian/loot_table/blocks/quarter_beiyuan_carved_0.json"],"label":"七城街市与天衡殿","active":["core","world","blocks"]},{"v":"0.208.0-fix1","size":107065834,"changes":{"core":1,"world":19},"fxCompressedChanges":0,"coreNonMeta":0,"java":0,"coreOther":[],"label":"东荒店宅屋顶","active":["world"]},{"v":"0.208.1","size":107463949,"changes":{"core":13},"fxCompressedChanges":0,"coreNonMeta":12,"java":12,"coreOther":[],"label":"取物器增加功法页","active":["core"]},{"v":"0.209.0","size":107233770,"changes":{"core":78,"blocks":136,"guide":2,"world":2315,"rules":34},"fxCompressedChanges":0,"coreNonMeta":77,"java":40,"coreOther":["assets/yuanxian/lang/zh_cn.json","data/yuanxian/capital_street/donghai.bin.gz","data/yuanxian/capital_street/moyu.bin.gz","data/yuanxian/capital_street/nanjiang.bin.gz","data/yuanxian/capital_street/ximo.bin.gz","data/yuanxian/cultivation/observation.json","data/yuanxian/forging/rules.json","data/yuanxian/loot_table/blocks/road_ash_lane_slab.json"],"label":"器物修补与七城街巷","active":["core","rules","world","blocks","guide"]}],"components":[{"id":"core","name":"核心模组","file":"yuanxian.jar","side":"双端","color":"#2d5367","brief":"注册、逻辑、碰撞、存档和网络","paths":["META-INF/neoforge.mods.toml","data/yuanxian/quarters/catalog.json","assets/yuanxian/forging_array/"],"desc":"保留 Java、注册时需要的目录、碰撞表，以及目前仍由代码直接读取的混合规则。制作数值拆出后，物品 ID、器坯阶段和效果类型继续由核心注册。","why":"厨房在注册时从规则创建菜品与效果；炼器按工序表创建器坯；锻造阵的服务端碰撞直接读取外观网格。其中既有注册前要读取的文件，也有两端都需要的资源。","check":"在没有客户端美术包的专用服务器上启动，逐项比对物品、方块、器坯和效果 ID。检查街市踏面、阵体碰撞和 NPC 纸页中文。","terms":"内核 java 元数据 代码 机制 模组 注册 碰撞 启动 服务端 共用 方块掉落","direct":4693,"packed":1810,"archiveBytes":13106359,"groups":57,"times":7,"count":6503,"flat":14157980},{"id":"rules","name":"玩法数据","file":"rules.zip","side":"双端","color":"#136d5e","brief":"配方、修炼定义、标签、剧情与部分交易","paths":["data/yuanxian/yuanxian/technique/","data/yuanxian/recipe/alchemy_array_casing.json","data/yuanxian/world_sim/commerce_rules.json"],"desc":"用标准数据包提供 372 份普通配方、443 份修炼定义，以及标签、战利品、6 份剧情和 12 份世界模拟文件。整合包只需覆盖有改动的文件。","why":"注册表会校验境界、阶段和功法的引用。灵力恢复已有重载入口；剧情与命簿在服务器启动时读取。天衡交易、供货解锁和生产订单等文件仍需改造。","check":"改青铜炉壁的合成产量和一项功法门槛，核对单机、专服及重连结果。引用无效时，明确指出文件与字段。","terms":"数据包 配方 修炼 修行 灵力 技法 功法 天命 标签 交易 经济 战利品 任务 剧情 渡劫 御剑","direct":1489,"packed":0,"archiveBytes":613793,"groups":0,"times":3,"count":1489,"flat":613793},{"id":"world","name":"世界内容","file":"world.zip","side":"双端","color":"#7f633d","brief":"州城、官道、宗门、住宅和秘境","paths":["data/yuanxian/structure/province_capitals/","data/yuanxian/worldplan/frozen_v11.json","assets/yuanxian/textures/gui/town_map/"],"desc":"一起保存 10,901 份结构、州城清单与地形、世界预设、官道、宗门形制、住宅和秘境地图。八张州城小地图随城市更新，专服不渲染这些图片。","why":"州城的模板、地形和蓝图有配套摘要；宗门形制也与世界计划关联。八城仍能按城增量生成，交付时先保持一个校验完整的世界包。","check":"新建世界，实测州城切片边界、道路衔接、传送落点和方块实体。故意混入旧切片，确认在写入区块前指出城市名与不匹配文件。","terms":"世界包 空间 蓝图 城市 州城 地图 结构 地形 村镇 阡镇 宗门 官道 秘境 住宅 委托 远征","direct":211,"packed":10901,"archiveBytes":19258956,"groups":347,"times":6,"count":11112,"flat":31915854},{"id":"blocks","name":"方块与建筑外观","file":"blocks.zip","side":"客户端","color":"#b2623d","brief":"方块模型、状态、贴图、街市与地标","paths":["assets/yuanxian/models/block/","assets/yuanxian/blockstates/","assets/yuanxian/textures/block/"],"desc":"把 65,712 份方块模型、2,530 份方块状态、对应物品模型、方块贴图和街市与地标外观集中存放。保留共享几何模板。","why":"原包有 1,810 个分组把方块状态、物品模型和方块掉落表放在一起。试拆将掉落表交还双端核心，将可见外观交给客户端，避免服务器依赖建筑美术包。","check":"客户端首次加载及重载后，检查同一构件的摆放、物品栏模型、破坏掉落和碰撞轮廓。新增构件还要检查注册与世界引用。","terms":"建筑外观 街市 地标 街区 方块 贴图 模型 状态 渲染 图集","direct":2899,"packed":69897,"archiveBytes":26488162,"groups":2572,"times":4,"count":72796,"flat":59907284},{"id":"art","name":"角色与通用美术","file":"art.zip","side":"客户端","color":"#586d99","brief":"装备、角色、妖兽、界面与字体","paths":["assets/yuanxian/models/equipment/forging/","assets/yuanxian/immortal_equipment/","assets/yuanxian/font/"],"desc":"保留炼器 OBJ 共享分量，收纳兵器、防具、NPC、妖兽、通用物品、界面和字体。舆图字体需要改为从客户端资源读取。","why":"角色外观选择表、NPC 纸页依赖的中文表和锻造阵碰撞输入仍在核心。通用美术拆出时，不能只按 assets 目录整体搬走。","check":"检查装备烘焙、第一人称持物、NPC 与妖兽、舆图中文字、资源重载后的纹理和字体。只替换贴图时，服务器的碰撞与伤害保持一致。","terms":"物品 装备 武器 兵器 防具 角色 npc 妖兽 皮肤 美术 图标 字体 界面 按钮 仙衣","direct":2895,"packed":5362,"archiveBytes":28883731,"groups":217,"times":1,"count":8257,"flat":40479856},{"id":"combat","name":"战斗表现","file":"combat.zip","side":"客户端","color":"#795b86","brief":"195 份特效网格、姿态和玩家动画","paths":["assets/yuanxian/realm_art_fx/","assets/yuanxian/implement_fx/","assets/yuanxian/realm_art_poses.json"],"desc":"132 份招式特效和 63 份法器特效与姿态、动作、刀光粒子一起存放。命中、消耗、伤害和冷却由服务器处理。","why":"当前代码对照招式的阶段数校验特效。只调外观可以独立更新；若改变阶段数量或含义，需同步更新战斗定义和表现资源。","check":"保持阶段不变换一个特效，重载后观察新画面；再测试阶段数不一致的包是否在使用前被识别。核对实际命中时点不受画面替换影响。","terms":"剑气 动画 招式 技能 特效 法器 战斗 表现 动作 姿态 粒子 rfx","direct":268,"packed":0,"archiveBytes":16351642,"groups":0,"times":0,"count":268,"flat":16351642},{"id":"guide","name":"修行指南","file":"guide.zip","side":"客户端","color":"#7b8150","brief":"GuideME 页面、插图与指南入口","paths":["assets/yuanxian/guideme_guides/","assets/yuanxian/guides/yuanxian/cultivation/"],"desc":"单独交付指南入口、44 份 Markdown 和 21 张插图。整合包需要追加或改写教程时，可以沿用指南资源路径。","why":"现有构建已经独立装配指南。把它与模型分开后，修改交易说明或教程无需重新打包装备网格和字体。","check":"核对目录、按键、图片、配方链接和对应的物品 ID。调整玩法时一并核对受影响页面；纯文字变更只替换指南。","terms":"指南 手册 图鉴 攻略 说明 文档 引导 叙述 guideme 教程","direct":66,"packed":0,"archiveBytes":349290,"groups":0,"times":2,"count":66,"flat":349290}],"groups":[["art","assets/yuanxian/alchemy_array/",4,["casting_bronze.json","casting_condensing.json"]],["art","assets/yuanxian/beast/",179,["amethyst_echo_beast_animations.json","amethyst_echo_beast_model.json"]],["art","assets/yuanxian/cultivation/",1,["meditation_motion.json"]],["art","assets/yuanxian/cultivation_panel.json",1,[]],["art","assets/yuanxian/equipment/",1,["xuantie_armor.json"]],["art","assets/yuanxian/font/",13,["book-ofl.txt","book.ttf"]],["art","assets/yuanxian/immortal_equipment/",17,["atlas_sources.json","huashen_dari.json"]],["art","assets/yuanxian/manual_art.json",1,[]],["art","assets/yuanxian/models/equipment/",3314,["forging/bench_boots_0.mtl","forging/bench_boots_0.obj"]],["art","assets/yuanxian/models/immortal_equipment/",120,["huashen_dari_boots.mtl","huashen_dari_boots.obj"]],["art","assets/yuanxian/models/item/",1928,["amethyst_echo_beast_spawn_egg.json","aptitude_fruit.json"]],["art","assets/yuanxian/npc/",571,["cultivator_animations.json","cultivator_f_adept_animations.json"]],["art","assets/yuanxian/portrait/",173,["bangs/curtain_bun.png","bangs/curtain_half_up.png"]],["art","assets/yuanxian/sounds.json",1,[]],["art","assets/yuanxian/talisman_array/",3,["form_1.bin","form_2.bin"]],["art","assets/yuanxian/textures/effect/infusion_ribbon.png",1,[]],["art","assets/yuanxian/textures/effect/infusion_runes.png",1,[]],["art","assets/yuanxian/textures/entity/",324,["amethyst_echo_beast/amethyst_echo_beast.png","amethyst_echo_beast/amethyst_echo_beast_eyes.png"]],["art","assets/yuanxian/textures/equipment/",89,["forging/copper.png","forging/edge.png"]],["art","assets/yuanxian/textures/gui/",145,["advanced_arts/bengshan_jin.png","advanced_arts/canglong_chushui.png"]],["art","assets/yuanxian/textures/immortal_equipment/",370,["huashen_dari/amber.png","huashen_dari/amber.png.mcmeta"]],["art","assets/yuanxian/textures/item/",976,["array_stone.png","array_stone_refined.png"]],["art","assets/yuanxian/textures/mob_effect/",16,["kitchen_beef_noodles.png","kitchen_beef_stew.png"]],["art","assets/yuanxian/textures/painting/",7,["inscription/3w/za_huo_pu.png","inscription/4h/yuan_yang_lou.png"]],["art","assets/yuanxian/workshop_golem/",1,["body.json"]],["blocks","assets/minecraft/atlases/",1,["blocks.json"]],["blocks","assets/yuanxian/blockstates/",2530,["alchemy_array_casing.json","alchemy_array_condenser.json"]],["blocks","assets/yuanxian/capital_landmark/",3,["donghuang.json","lingyue.json"]],["blocks","assets/yuanxian/capital_street/",15,["beiyuan.bin.gz","beiyuan_people.bin.gz"]],["blocks","assets/yuanxian/models/block/",65712,["alchemy_array_casing.json","alchemy_array_condenser.json"]],["blocks","assets/yuanxian/models/item/",2375,["alchemy_array_casing.json","alchemy_array_condenser.json"]],["blocks","assets/yuanxian/textures/block/",2148,["alchemy_array.png","alchemy_array_expanded.png"]],["blocks","assets/yuanxian/textures/effect/capital_landmark/",5,["donghuang_0.png","donghuang_1.png"]],["blocks","assets/yuanxian/textures/effect/qianji/",7,["cloud_0.png","cloud_1.png"]],["combat","assets/yuanxian/combat/",65,["chilian_lihuo_sword_geometry.json","guiyan_sword_geometry.json"]],["combat","assets/yuanxian/flying_sword/",1,["visuals.json"]],["combat","assets/yuanxian/implement_fx/",63,["huashen_dari_axe.rfx","huashen_dari_gauntlet.rfx"]],["combat","assets/yuanxian/particles/",1,["blade_cut.json"]],["combat","assets/yuanxian/player_animations/",4,["fist_combat.json","realm_arts.json"]],["combat","assets/yuanxian/realm_art_fx/",132,["baihu_xifeng.rfx","baimu_chengchun.rfx"]],["combat","assets/yuanxian/realm_art_poses.json",1,[]],["combat","assets/yuanxian/textures/particle/",1,["blade_cut.png"]],["core","META-INF/",8,["LICENSE-RoadWeaver.txt","MANIFEST.MF"]],["core","assets/yuanxian/forging_array/",3,["formed_mesh.json","formed_mesh_condensed.json"]],["core","assets/yuanxian/lang/",2,["en_us.json","zh_cn.json"]],["core","assets/yuanxian/npc/",1,["cultivator_variants.json"]],["core","assets/yuanxian/sword_qi/",1,["appearance.json"]],["core","assets/yuanxian_regiongen/lang/",1,["zh_cn.json"]],["core","com/example/yuanxian/",3803,[]],["core","data/minecraft_town_mod/.gitkeep",1,[]],["core","data/yuanxian/alchemy/array.json",1,[]],["core","data/yuanxian/alchemy/foundation.json",1,[]],["core","data/yuanxian/alchemy/rules.json",1,[]],["core","data/yuanxian/aptitudes/",1,["rules.json"]],["core","data/yuanxian/arrival/",1,["rules.json"]],["core","data/yuanxian/beast/",77,["amethyst_echo_beast.json","ash_talismanist.json"]],["core","data/yuanxian/beast_materials/",1,["materials.json"]],["core","data/yuanxian/beast_tide/",1,["rules.json"]],["core","data/yuanxian/boss/",1,["thunder_tiger_lair.json"]],["core","data/yuanxian/capital_street/",8,["beiyuan.bin.gz","donghai.bin.gz"]],["core","data/yuanxian/combat/",80,["advanced_arts.json","ascendant_arts.json"]],["core","data/yuanxian/courtyard/",1,["assemblies.json"]],["core","data/yuanxian/crafting/",3,["opening.json","quality.json"]],["core","data/yuanxian/cultivation/nascent.json",1,[]],["core","data/yuanxian/cultivation/observation.json",1,[]],["core","data/yuanxian/cultivation/spirit_trial.json",1,[]],["core","data/yuanxian/cultivation/technique_growth.json",1,[]],["core","data/yuanxian/cultivation/technique_training.json",1,[]],["core","data/yuanxian/cultivation/technique_variants.json",1,[]],["core","data/yuanxian/damage_type/",11,["armor_set_settlement.json","companion_sword_pursuit.json"]],["core","data/yuanxian/decoration/",1,["demon_pact_pillar.json"]],["core","data/yuanxian/drops/monster_drops.json",1,[]],["core","data/yuanxian/drops/spirit_stone_curve.json",1,[]],["core","data/yuanxian/dungeon/",1,["components/catalog.json"]],["core","data/yuanxian/enchanting/",7,["casket.json","discs.json"]],["core","data/yuanxian/equipment/",1,["catalogue.json"]],["core","data/yuanxian/expedition/",1,["rules.json"]],["core","data/yuanxian/exploration/",3,["bosses.json","personal_treasure.json"]],["core","data/yuanxian/fates/",5,["everlasting.json","npc_rules.json"]],["core","data/yuanxian/forging/acquisition.json",1,[]],["core","data/yuanxian/forging/array.json",1,[]],["core","data/yuanxian/forging/ding.json",1,[]],["core","data/yuanxian/forging/ding_processes.json",1,[]],["core","data/yuanxian/forging/foundry.json",1,[]],["core","data/yuanxian/forging/implement_motion.json",1,[]],["core","data/yuanxian/forging/implement_tools.json",1,[]],["core","data/yuanxian/forging/infusion_visuals.json",1,[]],["core","data/yuanxian/forging/ingots.json",1,[]],["core","data/yuanxian/forging/innate_gear.json",1,[]],["core","data/yuanxian/forging/rules.json",1,[]],["core","data/yuanxian/forging/tool_sets.json",1,[]],["core","data/yuanxian/forging/tool_specialties.json",1,[]],["core","data/yuanxian/forging/weapon_upgrades.json",1,[]],["core","data/yuanxian/forging/workshop.json",1,[]],["core","data/yuanxian/gathering/",3,["appearance.json","construction.json"]],["core","data/yuanxian/housing/",1,["details.json"]],["core","data/yuanxian/immortal_equipment/",1,["catalogue.json"]],["core","data/yuanxian/kitchen/",1,["rules.json"]],["core","data/yuanxian/legacy/",1,["encounters.json"]],["core","data/yuanxian/loot_table/blocks/",2385,["alchemy_array_casing.json","alchemy_array_condenser.json"]],["core","data/yuanxian/lord_manors/",1,["catalog.json"]],["core","data/yuanxian/market/catalog.json",1,[]],["core","data/yuanxian/market/shapes.json",1,[]],["core","data/yuanxian/mod_block_fallbacks.json",1,[]],["core","data/yuanxian/npc_combat/",1,["rules.json"]],["core","data/yuanxian/npc_interaction/",1,["rules.json"]],["core","data/yuanxian/npc_life/",1,["places.json"]],["core","data/yuanxian/orchard/",3,["catalogue.json","geometry.json"]],["core","data/yuanxian/painting_variant/",7,["inscription/3w/za_huo_pu.json","inscription/4h/yuan_yang_lou.json"]],["core","data/yuanxian/plaque_bindings.json",1,[]],["core","data/yuanxian/player/",1,["starter_gear.json"]],["core","data/yuanxian/production/",1,["rules.json"]],["core","data/yuanxian/qianji/",4,["atmosphere.json","atmosphere_mesh.json"]],["core","data/yuanxian/quarters/",1,["catalog.json"]],["core","data/yuanxian/regiongen/",1,["settlement_board.json"]],["core","data/yuanxian/roads/",1,["fittings.json"]],["core","data/yuanxian/ruins/",4,["danxia.json","demon_trial.json"]],["core","data/yuanxian/sect_blueprints/",1,["court_components.json.gz"]],["core","data/yuanxian/space_array/",1,["pattern.json"]],["core","data/yuanxian/spirit_stones/",2,["bag.json","denominations.json"]],["core","data/yuanxian/starter_mine/",2,["blocks.json.gz","layout.json"]],["core","data/yuanxian/stats/",2,["progression.json","rules.json"]],["core","data/yuanxian/storage_bags/",1,["tiers.json"]],["core","data/yuanxian/story/first_crafts.json",1,[]],["core","data/yuanxian/street_furniture/",2,["catalog.json","lighting.json"]],["core","data/yuanxian/talisman/",1,["rules.json"]],["core","data/yuanxian/talisman_array/",1,["layout.json"]],["core","data/yuanxian/tianheng/",2,["components/catalog.json","components/names.json"]],["core","data/yuanxian/wilderness/",7,["evil_cultivator.json","habitats.json"]],["core","data/yuanxian/workshop_golem/",1,["rules.json"]],["core","data/yuanxian/world_sim/production_orders.json",1,[]],["core","data/yuanxian/world_sim/supply_unlocks.json",1,[]],["core","data/yuanxian/world_sim/tianheng_trade.json",1,[]],["core","data/yuanxian/worldplan/",1,["atlas_city_travel.json"]],["core","pack.mcmeta",1,[]],["core","yuanxian.mixins.json",1,[]],["guide","assets/yuanxian/guideme_guides/",1,["cultivation.json"]],["guide","assets/yuanxian/guides/yuanxian/",65,["cultivation/_en_us/getting_started/advanced_arts.md","cultivation/_en_us/getting_started/cultivation_loop.md"]],["rules","data/c/tags/",20,["block/ores.json","block/ores/green_vein_jade.json"]],["rules","data/minecraft/tags/",75,["block/all_signs.json","block/bee_growables.json"]],["rules","data/neoforge/loot_modifiers/",1,["global_loot_modifiers.json"]],["rules","data/yuanxian/advancement/",123,["recipes/building_blocks/golden_gathering_base.json","recipes/building_blocks/golden_gathering_beam.json"]],["rules","data/yuanxian/enchantment/",20,["chenzu.json","cuishu.json"]],["rules","data/yuanxian/flying_sword/",1,["rules.json"]],["rules","data/yuanxian/function/",128,["advanced_arts_books.mcfunction","ascendant_arts_books.mcfunction"]],["rules","data/yuanxian/loot_modifiers/",1,["exploration.json"]],["rules","data/yuanxian/loot_table/chests/",41,["danxia_outer.json","dungeons/beiyuan/foundry.json"]],["rules","data/yuanxian/loot_table/entities/",74,["amethyst_echo_beast.json","ash_talismanist.json"]],["rules","data/yuanxian/neoforge/",74,["biome_modifier/add_ash_talismanist_spawns.json","biome_modifier/add_beiyuan_bone_archer_spawns.json"]],["rules","data/yuanxian/qi/",1,["rules.json"]],["rules","data/yuanxian/recipe/",372,["alchemy_array_casing.json","alchemy_array_fuel.json"]],["rules","data/yuanxian/story/capital_opening.json",1,[]],["rules","data/yuanxian/story/qianzhen_actors.json",1,[]],["rules","data/yuanxian/story/qianzhen_chapter_1.json",1,[]],["rules","data/yuanxian/story/qianzhen_opening.json",1,[]],["rules","data/yuanxian/story/qianzhen_realm.json",1,[]],["rules","data/yuanxian/story/qianzhen_scene.json",1,[]],["rules","data/yuanxian/tags/",93,["block/alchemy_array_components.json","block/courtyard_axe.json"]],["rules","data/yuanxian/tribulation/",4,["golden_high.json","golden_low.json"]],["rules","data/yuanxian/world_sim/commerce_rules.json",1,[]],["rules","data/yuanxian/world_sim/encounters.json",1,[]],["rules","data/yuanxian/world_sim/herbal_profession_rules.json",1,[]],["rules","data/yuanxian/world_sim/heritages.json",1,[]],["rules","data/yuanxian/world_sim/life_rules.json",1,[]],["rules","data/yuanxian/world_sim/lore.json",1,[]],["rules","data/yuanxian/world_sim/names.json",1,[]],["rules","data/yuanxian/world_sim/player_economy.json",1,[]],["rules","data/yuanxian/world_sim/realms.json",1,[]],["rules","data/yuanxian/world_sim/rules.json",1,[]],["rules","data/yuanxian/world_sim/sect_tasks.json",1,[]],["rules","data/yuanxian/world_sim/techniques.json",1,[]],["rules","data/yuanxian/yuanxian/heritage/",3,["qingdi_mumai.json","taibai_jianmai.json"]],["rules","data/yuanxian/yuanxian/innate_fate/",38,["alchemist_descendant.json","alchemy_prodigy.json"]],["rules","data/yuanxian/yuanxian/realm/",6,["foundation_establishment.json","golden_core.json"]],["rules","data/yuanxian/yuanxian/school/",10,["earth_arts.json","fire_arts.json"]],["rules","data/yuanxian/yuanxian/spiritual_element/",5,["earth.json","fire.json"]],["rules","data/yuanxian/yuanxian/technique/",381,["baidi_shasheng_jing.json","baihu_duanjin_gong.json"]],["world","assets/yuanxian/textures/gui/town_map/",8,["capital_beiyuan.png","capital_donghai.png"]],["world","data/yuanxian/capital_landmark/",2,["assembly.bin.gz","rules.json"]],["world","data/yuanxian/capitals/",17,["v4/capital_beiyuan/city.json","v4/capital_beiyuan/terrain.bin.gz"]],["world","data/yuanxian/dimension/",3,["expedition_template.json","manor_gallery.json"]],["world","data/yuanxian/dimension_type/",3,["expedition.json","manor_gallery.json"]],["world","data/yuanxian/dungeon/",7,["fort.bin.gz","pagoda.bin.gz"]],["world","data/yuanxian/expedition/",2,["bandit_stronghold.json.gz","beast_den.json.gz"]],["world","data/yuanxian/housing/",13,["catalog.json","houses/bamboo.json"]],["world","data/yuanxian/lord_manors/",8,["beiyuan.json","donghai.json"]],["world","data/yuanxian/regiongen/",2,["bay_terraces_v1.json","qianzhen_region_v1.json"]],["world","data/yuanxian/roads/",1,["prototype.json"]],["world","data/yuanxian/sect_blueprints/",55,["catalog.json","cliff_retreat_branch/form.bin.gz"]],["world","data/yuanxian/structure/",121,["alchemy_room_001.nbt","alchemy_room_002.nbt"]],["world","data/yuanxian/structure/lord_manors/",418,["beiyuan/tile_0_0.nbt","beiyuan/tile_0_1.nbt"]],["world","data/yuanxian/structure/province_capitals/",10189,["v4/capital_beiyuan/tile_0_0.nbt","v4/capital_beiyuan/tile_0_1.nbt"]],["world","data/yuanxian/structure/qianzhen/",6,["apothecary.nbt","canal_gardens.nbt"]],["world","data/yuanxian/structure/regiongen/",167,["bay_terraces_v1/tile_10_10.nbt","bay_terraces_v1/tile_10_4.nbt"]],["world","data/yuanxian/town_maps/",8,["capital_beiyuan.json","capital_donghai.json"]],["world","data/yuanxian/worldgen/",79,["biome/amethyst_sink_rift.json","biome/ash_lava_channels.json"]],["world","data/yuanxian/worldplan/",3,["folded_ridge.bin.gz","frozen_v11.json"]]],"server":32979108,"client":72072825};
+
+const $=id=>document.getElementById(id);
+const mb=n=>(n/1048576).toFixed(2), count=n=>n.toLocaleString("zh-CN");
+const {sim,flat,components,history:releases,server,groups}=proposal;
+const parts=Object.fromEntries(components.map(x=>[x.id,x]));
+function add(el,tag,val,classname){
+ const box=document.createElement(tag);
+ if(classname)box.className=classname;
+ if(val!==null)box.textContent=val;
+ el.appendChild(box);return box;
+}
+for (const [id,num] of [["coreNum",sim.parts.core.archiveBytes],["allNum",sim.split],["srvNum",server]]) {
+ $(id).textContent=mb(num);add($(id),'small',' MiB');
+}
+$('origNum').textContent=mb(sim.original)+' MiB';$('pathNum').textContent=count(sim.verified);
+$('byteCount').textContent=count(sim.original);$('sha').textContent=sim.sha;
+const maxSize=Math.max(...components.map(c=>c.archiveBytes));
+function bar(el,num,max,color){
+ const rail=add(el,'span',null,'rail');
+ rail.style.setProperty('--c',color);
+ rail.style.setProperty('--w',(100*num/max)+'%');
+ add(rail,'i',null);
+}
+let selected;
+function selectPart(id){
+ selected=id;const p=parts[id];
+ $('title').textContent=p.name;
+ $('info').textContent=mb(p.archiveBytes)+' MiB · '+count(p.count)+' 个路径';
+ $('what').textContent=p.desc;$('why').textContent=p.why;$('verify').textContent=p.check;
+ $('examples').textContent=p.paths.join('\n');$('goPaths').textContent='查看'+p.name+'的文件归属 →';
+ for(const button of $('categories').children)button.setAttribute('aria-pressed',button.dataset.id===id);
+}
+for(const p of components){
+ const row=add($('categories'),'button',null,'cat');
+ row.type='button';row.dataset.id=p.id;row.setAttribute('aria-controls','focus');
+ const title=add(row,'span',null);
+ const line=add(title,'span',null,'uiLine');
+ add(line,'b',p.name);add(line,'span',p.side,'side');add(title,'span',p.file,'file');
+ bar(row,p.archiveBytes,maxSize,p.color);
+ add(row,'span',mb(p.archiveBytes),'n num');add(row,'span',p.times+'/9','n num');
+ row.addEventListener('click',()=>selectPart(p.id));
+ add($('filter'),'option',p.name).value=p.id;
+}
+selectPart('rules');
+for(const h of releases){
+ const tr=add($('historyRows'),'tr',null);
+ add(tr,'td',h.v,'num');add(tr,'td',h.label);
+ for(const p of components){
+  const n=p.id==='core'?h.coreNonMeta:h.changes[p.id]||0;
+  const td=add(tr,'td',null);add(td,'span',n?count(n):'·',n?'hit':'zero');
+  td.title=p.name+'：'+n+' 个路径发生变化';
+ }
+}
+for(const [title,bytes,color] of [['原始单 JAR',sim.original,'#6b7d85'],['保留共享分组',sim.split,'#14705e'],['展开后逐文件压缩',flat.flat,'#ac6a42']]){
+ const block=add($('metrics'),'div',null);add(block,'span',title);bar(block,bytes,flat.flat,color);add(block,'span',mb(bytes),'num');
+}
+$('comparison').textContent='单位为 MiB。相同内容若把共享模型和结构全部展开再压成 ZIP，总体积多 '+mb(flat.flat-sim.split)+' MiB。拆分的主要收益是分开维护，整套体积变化较小。';
+const words={
+ alchemy:'炼丹 丹方 炼药 药效 丹药 炉鼎 回灵丹',forging:'炼器 锻造 工序 价格 修补 器坯 淬火',kitchen:'厨房 炉灶 灵膳 烹饪 食谱',combat:'战斗 招式 命中 伤害 冷却 追踪',fates:'天命 灵体',innate_fate:'天命 先天',spiritual_element:'五行 灵根',aptitudes:'资质 灵根',cultivation:'修炼 心法 修为',technique:'功法 研读 技法',heritage:'传承',school:'流派',realm:'境界',world_sim:'命簿 世界模拟 npc',player_economy:'经济 声望 奖励',commerce_rules:'商铺 交易 商品 经济',production_orders:'生产订单 药铺 价格 材料 收购',supply_unlocks:'解锁 供货 交换',tianheng_trade:'天衡交易 拍卖 价格',sect_tasks:'宗门任务 宗务 奖励',names:'名字 姓名',story:'剧情 阡镇 任务 开场',recipe:'配方 合成 青铜炉壁',loot_table:'战利品 掉落',drops:'掉落 怪物',qi:'灵力 恢复 回蓝',flying_sword:'御剑',tribulation:'渡劫 雷劫',tags:'标签 互认 跨模组',guides:'修行指南 教程 攻略',guideme_guides:'指南 首页',housing:'住宅 宅地',npc:'人物 角色 npc',beast:'妖兽',font:'字体 字形',models:'模型',blockstates:'方块状态',textures:'贴图 材质',item:'物品',immortal_equipment:'防具 仙衣 盔甲 装备',equipment:'装备 武器 兵器',portrait:'肖像',capital_street:'街巷 街市 州城',capital_landmark:'地标 州城',capitals:'州城 城市',province_capitals:'州城 城市',town_maps:'小地图 城市地图',town_map:'小地图 城市地图',sect_blueprints:'宗门 蓝图',worldplan:'世界计划',worldgen:'世界生成 地形 预设',structure:'模板 结构 建筑',dungeon:'地牢 遗迹',expedition:'秘境 远征 委托',qianzhen:'阡镇',tianheng:'天衡殿',qianji:'千机阁',quarters:'街坊 街市',lord_manors:'城主府',roads:'官道 道路',realm_art_fx:'招式 特效',implement_fx:'法器 特效',player_animations:'玩家 动画',market:'市场 摊位',lang:'语言 汉化 中文',gui:'界面',stats:'属性 境界',mob_effect:'药效',jade:'玉石',materials:'材料',observation:'观察',storage_bags:'储物袋',spirit_stones:'灵石'};
+const rows=groups.map(([id,path,n,examples])=>{
+ const pieces=path.toLowerCase().split(/[/.]/g);
+ const keywords=pieces.map(key=>words[key]||'').join(' ');
+ return {id,path,n,examples,search:[path,...examples,parts[id].name,parts[id].file,keywords].join(' ').toLowerCase()};
+});
+let page=0,matching=[];
+const pageSize=10;
+function drawPage(){
+ $('lookupRows').replaceChildren();
+ const start=page*pageSize;
+ for(const item of matching.slice(start,start+pageSize)){
+  const tr=add($('lookupRows'),'tr',null);
+  add(tr,'td',parts[item.id].name);add(tr,'td',item.path);add(tr,'td',count(item.n),'num');
+  add(tr,'td',item.examples.join('、')||(item.path.startsWith('com/')?'已编译的 Java 类':'单个文件'),'muted');
+ }
+ if(!matching.length){const cell=add(add($('lookupRows'),'tr',null),'td','没有匹配的目录或示例。可缩短关键词后再试。');cell.colSpan=4}
+ $('pages').textContent=matching.length?'第 '+(page+1)+' / '+Math.ceil(matching.length/pageSize)+' 页':'无结果';
+ $('previous').disabled=page===0;
+ $('next').disabled=start+pageSize>=matching.length;
+ $('paths').scrollLeft=0;
+}
+function filter(){
+ const q=$('search').value.trim().toLowerCase().split(/\s+/);
+ const id=$('filter').value;
+ matching=rows.filter(item=>(!id||item.id===id)&&q.every(s=>item.search.includes(s)));
+ const total=matching.reduce((n,r)=>n+r.n,0);
+ $('lookupCount').textContent=matching.length+' 个分组 · '+count(total)+' 个路径';
+ page=0;drawPage();
+}
+$('previous').addEventListener('click',()=>{if(page>0){page--;drawPage()}});
+$('next').addEventListener('click',()=>{if((page+1)*pageSize<matching.length){page++;drawPage()}});
+$('filter').addEventListener('change',filter);$('search').addEventListener('input',filter);
+$('clear').addEventListener('click',()=>{$('filter').value='';$('search').value='';filter()});
+$('goPaths').addEventListener('click',()=>{$('filter').value=selected;$('search').value='';filter()});filter();
+</script></body></html>
