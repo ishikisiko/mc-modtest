@@ -16,8 +16,9 @@ from PIL import Image
 from tools.runtime_resources.pack import CONFIG, encoded, pack, png_recompress
 from tools.runtime_resources.read import DirectoryResources
 from tools.runtime_resources.test_structural import tile
+from tools.yxbuild import colab, worker
 from tools.yxbuild.colab import main as colab_main, q
-from tools.yxbuild.files import inventory, publishing, save, write
+from tools.yxbuild.files import digest, inventory, publishing, save, write
 from tools.yxbuild.guidebook import assemble as assemble_guide
 from tools.yxbuild.merge import check_layers, producer, road_layout
 from tools.yxbuild.ownership import combine
@@ -26,6 +27,42 @@ from tools.yxbuild.stage import run
 
 
 class ColabTest(unittest.TestCase):
+    def test_repeated_delta_checkouts_can_still_read_the_first_tree(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            repo = root / 'repo'
+            repo.mkdir()
+            objects = root / 'objects'
+            objects.mkdir()
+
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=repo, text=True).strip()
+
+            git('init', '-q')
+            save(repo / 'exmod/mod_block_catalog.json', b'{}')
+            save(repo / '.gitignore', (worker.PAL + '\n').encode())
+            pal = b'test library'
+            library = objects / digest(pal)
+            library.write_bytes(pal)
+            previous, revision = '', ''
+            with patch.object(colab, 'ROOT', repo):
+                for i in range(10):
+                    save(repo / f'file-{i}', str(i).encode())
+                    git('add', '.')
+                    git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
+                        'commit', '--no-gpg-sign', '-qm', str(i))
+                    commit = git('rev-parse', 'HEAD')
+                    pack = root / 'delta.pack'
+                    colab.write_pack(commit, revision, pack)
+                    checksum = worker.sha(pack)
+                    pack.rename(objects / checksum)
+                    spec = dict(commit=commit, tree=git('rev-parse', 'HEAD^{tree}'), pal=library.name,
+                                catalog=worker.sha(repo / 'exmod/mod_block_catalog.json'))
+                    result = worker.checkout(root, dict(spec=spec, base=previous, base_commit=revision, pack=checksum))
+                    self.assertEqual(b'0', (result / 'file-0').read_bytes())
+                    self.assertEqual(str(i), (result / f'file-{i}').read_text())
+                    previous, revision = str(result), commit
+
     @patch('tools.yxbuild.colab.submit', return_value={})
     def test_focused_jobs_do_not_request_an_artifact(self, submit):
         base = ['colab', '-s', 'offline', 'submit']

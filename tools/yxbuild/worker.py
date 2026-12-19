@@ -122,6 +122,26 @@ def verified_object(root, name):
     return path
 
 
+def object_stores(base, sources):
+    """先列出最早的对象库，Git 读取后续基底时就无需递归打开整条增量链。"""
+    stores = []
+    seen = set()
+
+    def add(path):
+        if path in seen:
+            return
+        seen.add(path)
+        parents = path / 'info/alternates'
+        # 只展开本工具维护的检出。外部 --seed 仍由 Git 解释其自身的共享方式。
+        if path.is_relative_to(sources) and parents.is_file():
+            for line in parents.read_text().splitlines():
+                add(path / line)
+        stores.append(str(path))
+
+    add(Path(output('git', 'rev-parse', '--path-format=absolute', '--git-path', 'objects', cwd=base)))
+    return stores
+
+
 def checkout(root, envelope):
     spec = envelope['spec']
     commit = spec['commit']
@@ -134,8 +154,8 @@ def checkout(root, envelope):
             base = Path(envelope['base'])
             if output('git', 'rev-parse', 'HEAD', cwd=base) != envelope['base_commit']:
                 raise ValueError('增量源基底发生变化，请重新提交完整源')
-            objects = Path(output('git', 'rev-parse', '--path-format=absolute', '--git-path', 'objects', cwd=base))
-            (git / 'objects/info/alternates').write_text(str(objects) + '\n')
+            stores = object_stores(base, workspace.parent.resolve())
+            (git / 'objects/info/alternates').write_text('\n'.join(stores) + '\n')
         with verified_object(root, envelope['pack']).open('rb') as stream:
             subprocess.run(['git', 'index-pack', '--stdin'], cwd=folder, stdin=stream, check=True)
         (git / 'shallow').write_text(commit + '\n')
