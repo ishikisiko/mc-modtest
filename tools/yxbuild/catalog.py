@@ -350,4 +350,6 @@ def tool_versions():
 
 
 if __name__ == '__main__':
-    print(json.dumps(dict(jobs=JOBS, versions=tool_versions())))
+    from tools.runtime_resources.cache import reader_sources
+    print(json.dumps(dict(jobs=JOBS, versions=tool_versions(),
+                          readers=[file.relative_to(ROOT).as_posix() for file in reader_sources()])))

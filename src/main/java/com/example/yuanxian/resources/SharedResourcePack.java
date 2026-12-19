@@ -34,6 +34,7 @@ public final class SharedResourcePack extends AbstractPackResources {
     private final PackedResourceStore store;
     private final PackType type;
     private final ContentBundle bundle;
+    private boolean closed;
 
     public SharedResourcePack(PackLocationInfo location, PackType type, PackedResourceStore store) {
         this(location, type, store, BuiltinResources.bundle());
@@ -44,6 +45,7 @@ public final class SharedResourcePack extends AbstractPackResources {
         this.type = type;
         this.store = store;
         this.bundle = bundle;
+        if (bundle != null) bundle.retain();
     }
 
     private static SharedResourcePack create(PackLocationInfo location, PackType type) {
@@ -139,8 +141,14 @@ public final class SharedResourcePack extends AbstractPackResources {
 
     @Override public boolean isHidden() { return true; }
 
-    @Override public void close() {
+    @Override public synchronized void close() {
+        if (closed) return;
+        closed = true;
         store.close();
-        if (bundle != null) bundle.clearCaches();
+        try {
+            if (bundle != null) bundle.release();
+        } catch (IOException error) {
+            org.slf4j.LoggerFactory.getLogger(SharedResourcePack.class).warn("释放源仙配套资源失败", error);
+        }
     }
 }

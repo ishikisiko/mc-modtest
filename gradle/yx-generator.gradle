@@ -57,6 +57,7 @@ def requested = providers.gradleProperty('yxCityWorkers').getOrElse('3').toInteg
 if (requested < 1) throw new GradleException('yxCityWorkers 必须大于零')
 def cityLimit = Math.min(requested, gradle.startParameter.maxWorkerCount)
 ext.yxJobs = catalog.jobs
+ext.yxReaders = catalog.readers
 ext.yxRuntime = catalog.versions.python
 ext.yxPython = interpreter
 def taskNames = [] as Set

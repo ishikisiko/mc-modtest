@@ -1,11 +1,11 @@
 package com.example.yuanxian.resources;
 
+import com.example.yuanxian.sim.data.SimResources;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import com.example.yuanxian.sim.data.SimResources;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;

@@ -16,10 +16,16 @@ def fingerprint(data: bytes):
     return hashlib.sha256(data).digest()
 
 
+def reader_sources():
+    # ZIP 挂载与资源包的生命周期不改变编码。新增读取器默认仍进入字节回读凭据。
+    folder = Path(__file__).resolve().parents[2] / 'src/main/java/com/example/yuanxian/resources'
+    mounting = {'SharedResourcePack.java', 'BuiltinResources.java', 'ContentBundle.java', 'AppearanceResources.java'}
+    return sorted(file for file in folder.glob('*.java') if file.name not in mounting)
+
+
 def namespace(config, reference):
     here = Path(__file__).parent
-    sources = [*here.glob('*.py'), *here.glob('*.java'),
-               *(here.parents[1] / 'src/main/java/com/example/yuanxian/resources').glob('*.java')]
+    sources = [*here.glob('*.py'), *here.glob('*.java'), *reader_sources()]
     components = [(p.name, hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(sources)
                   if not p.name.startswith('test_')]
     if reference is not None:

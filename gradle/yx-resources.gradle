@@ -94,8 +94,7 @@ tasks.register('yxCollectResources', Exec) {
 // 完整 JAR 和分包共用编码器、回读策略和缓存。各任务另行声明自己的原始清单。
 ext.yxPacking = { Exec task ->
     task.inputs.files(fileTree('tools/runtime_resources') { include '*.py', '*.java', '*.json'; exclude 'test_*' },
-            'tools/yxbuild/resources.py', 'tools/yxbuild/files.py',
-            fileTree('src/main/java/com/example/yuanxian/resources') { include '*.java' })
+            'tools/yxbuild/resources.py', 'tools/yxbuild/files.py', yxReaders)
             .withPathSensitivity(PathSensitivity.RELATIVE)
     task.inputs.files(configurations.cityReferenceDeflater).withPathSensitivity(PathSensitivity.NAME_ONLY)
     task.inputs.property('runtime', yxRuntime)

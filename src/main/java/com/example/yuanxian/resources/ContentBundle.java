@@ -29,6 +29,9 @@ final class ContentBundle implements AutoCloseable {
     private final List<PackedResourceStore> stores = new ArrayList<>();
     private final NavigableMap<String, PackedResourceStore.Source> index = new TreeMap<>();
     private final Map<String, Set<String>> namespaces = new HashMap<>();
+    private int openPacks;
+    private boolean closing;
+    private boolean closed;
 
     static ContentBundle load(Path folder, Path jar, String version, boolean client) throws IOException {
         var result = new ContentBundle();
@@ -147,7 +150,24 @@ final class ContentBundle implements AutoCloseable {
         stores.forEach(PackedResourceStore::clearCache);
     }
 
-    @Override public void close() throws IOException {
+    synchronized void retain() {
+        if (closed) throw new IllegalStateException("源仙配套资源已关闭");
+        openPacks++;
+    }
+
+    synchronized void release() throws IOException {
+        if (openPacks == 0) throw new IllegalStateException("重复释放源仙配套资源");
+        openPacks--;
+        clearCaches();
+        if (closing) close();
+    }
+
+    // 退出客户端时先发 GameShuttingDownEvent，内置服务器此时仍可能在保存或生成区块。
+    // 最后一份游戏资源包关闭后再关 ZIP；普通 F3+T 和 /reload 只释放缓存。
+    @Override public synchronized void close() throws IOException {
+        closing = true;
+        if (closed || openPacks != 0) return;
+        closed = true;
         stores.forEach(PackedResourceStore::close);
         IOException failure = null;
         for (ZipFile archive : archives) {

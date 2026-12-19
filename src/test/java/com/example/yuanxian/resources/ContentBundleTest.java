@@ -102,6 +102,22 @@ class ContentBundleTest {
         }
     }
 
+    @Test void gameExitKeepsIntegratedServerReadsAliveUntilItsPackCloses() throws IOException {
+        var content = load(true);
+        var folder = Files.createDirectories(root.resolve("appearance"));
+        var location = SharedResourcePack.overrides(PackType.CLIENT_RESOURCES, "appearance", folder).location();
+        try (var server = new SharedResourcePack(location, PackType.SERVER_DATA, PackedResourceStore.classpath(), content);
+             var client = new SharedResourcePack(location, PackType.CLIENT_RESOURCES, PackedResourceStore.classpath(), content)) {
+            var pending = server.getResource(PackType.SERVER_DATA, ResourceLocation.parse("yuanxian:recipe/test.json"));
+            assertNotNull(pending);
+            content.close();
+            client.close();
+            client.close();
+            try (var stream = pending.get()) { assertEquals(42, stream.read()); }
+        }
+        assertThrows(IllegalStateException.class, content::retain);
+    }
+
     private void checkLayer(ContentBundle content, PackType type, String name, String path) throws IOException {
         Path folder = root.resolve(name);
         Files.createDirectories(folder.resolve(path).getParent());
