@@ -4,7 +4,7 @@
 
 ## 指南来源与打包
 
-根目录 `guidebook/` 是唯一 Markdown 来源。`processResources` 将整棵目录复制到 `assets/yuanxian/guides/yuanxian/cultivation/`，不得在 `src/main/resources` 再维护一份镜像。
+根目录 `guidebook/` 是唯一 Markdown 来源。`yxGuidebook` 整理页面与插图，完整 JAR 的 `processResources` 和整合包的 `yxGuide` 都使用 `assets/yuanxian/guides/yuanxian/cultivation/` 路径。单独构建 `guide.zip` 无需生成世界或建筑。整合包可在[外观目录](../features/yuanxian-content-packs.md)覆盖指定页面，不在 `src/main/resources` 维护镜像。
 
 - `guidebook/index.md` 按玩家需要组织入口；各章使用 `navigation.title/parent/position/icon` 加入目录。
 - 已有 `_en_us/` 兼容翻译保留并修正过时事实；新章节只编写中文，不要求新增英文镜像。

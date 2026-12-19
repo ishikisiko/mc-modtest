@@ -81,7 +81,7 @@ impact-based checks in the workflow.
 | 70 | [装备制作基础与玄铁甲](70_equipment_authoring.md) | 五境十五套衣甲与锭的模型接入、同源三角网格／透明动效与创造栏试穿；旧玄铁甲 authored 目录、宽／细臂、UV／OBJ、实体工具与同源器坯。 |
 | 71 | [出生省城的 NPC 入门](71_capital_opening.md) | 四个普通命簿居民的固定身份、主动交谈、药铺试种与吐纳教学、个人回执和开发者检查边界。 |
 | 72 | [储物袋](../features/storage-bags.md) | 材料、通用和秘籍三类五档，合法掉落自动入袋、材料标签增补、按箱子已有材料卸货和炼器扩容。 |
-| 73 | [增量构建与云端作业](73_incremental_build.md) | 资源归属、分城任务、打包缓存、两套结果对照、固定源回执与断线恢复。 |
+| 73 | [增量构建与云端作业](73_incremental_build.md) | 完整 JAR、分端安装包、独立分包测试、[整合包调整](../features/yuanxian-content-packs.md)、分城缓存、固定源回执与断线恢复。 |
 
 [八州十六组群系、原版竞争权重与代表生物](../features/provincial-biomes.md)。
 

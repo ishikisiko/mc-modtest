@@ -44,7 +44,7 @@
 ## 重型运行和结果复用
 
 - 重型 Gradle、服务器、客户端或双客户端运行默认放在 Colab，优先复用现有会话。用户明确要求时才使用 Modal。轻量 Python 和文档检查可以留在本地。
-- 普通构建使用 `./gradlew jar`，生成器在独立输出根工作。用 `./gradlew yxExplain` 查看变化，受管文件需要写回时按所有者执行 `yxSyncGenerated`。增量构建、分城入口和云端作业恢复见[构建说明](ai-kb/73_incremental_build.md)。
+- 普通构建使用 `./gradlew jar`；整合包版用 `./gradlew yxBundle`，按需运行 `yxBundleTest`，对照完整 JAR 时再用 `yxVerifyBundle`。生成器在独立输出根工作。用 `./gradlew yxExplain` 查看变化，受管文件需要写回时按所有者执行 `yxSyncGenerated`。增量构建、分城入口和云端作业恢复见[构建说明](ai-kb/73_incremental_build.md)。
 - 固定提交与依赖身份；只复用与相关输入一致的证据。只改说明/测试准备时不重复未受影响的构建，但报告不同提交和差异。
 - 同一固定源可以复用经核对的编译产物。断线后先按作业编号查状态，保留失败记录。以安装包回执判断何时可以启动实机，单独记录测试完成时间。
 - Chunky 仅用于相关结构/世界生成检查，不是普通玩法的必经前置。当前某个完整 preset 若仍内含 Chunky，不要为了局部检查选择它；本次流程清理不重写游戏采集器。

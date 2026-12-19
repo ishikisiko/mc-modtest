@@ -1,5 +1,13 @@
 # 源仙
 
+## 完整版和整合包版
+
+普通安装仍可使用 `./gradlew jar` 生成的完整 JAR。制作整合包时用 `./gradlew yxBundle` 生成可直接放进实例的 `build/bundle/`，或用 `./gradlew yxDist` 分别生成客户端和专服 ZIP。专服只装精简核心、世界包、玩法包和配套清单，所需前置不变。
+
+整合包作者把要调整的配方、丹方和报价放入 `config/yuanxian/tuning/data/`，外观和指南放入 `config/yuanxian/appearance/assets/`。例如更改青铜炉壁的产量，只要覆盖一份 JSON 并重载数据包。详见[安装与自定义示例](docs/features/yuanxian-content-packs.md)和[分包构建、测试命令](docs/ai-kb/73_incremental_build.md)。
+
+## 模组与世界
+
 模组显示名为“源仙”。输入主指令 `/yuanxian` 或快捷入口 `/yx` 可查看自己有权限使用的子命令，也可以加上 `帮助`。模组及资源 ID 使用 `yuanxian`，服务端配置位于 `config/yuanxian/`。从 0.134.0 之前的旧命名空间更新时，需要新建世界。自 0.172.2 起，Java 实现包与 Gradle 组名统一为 `com.example.yuanxian`，相关标识由 `tools/branding.json` 维护。[名称、指令与权限说明](docs/features/yuanxian-name.md)
 
 八州古迹（0.203.2）。新建修仙大陆并开启结构生成后，每州分散生成两座塔院、两座古陵和两座山寨，三档地图都是 48 座。同州的两座古陵会从照井环陵、悬棺断谷、归潮水宫和九门藏楼中选用两种，四间守灯房也各不相同。用 `/yuanxian dungeon` 查本州方位或所在古迹的开箱条件，管理员用 `/yuanxian worldplan dungeons` 查入口坐标。每座有 17 只箱子，全图原版共用箱和三档个人箱各 408 只。[战利品、首领与同行补战](docs/features/provincial-dungeons.md)

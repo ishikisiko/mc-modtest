@@ -13,7 +13,7 @@
 
 ## 生成归属与数据
 
-拥有者继续输出完整模型、结构和目录。`processResources` 完成复制后，调用 `tools/runtime_resources/pack.py`，只转换当前构建输出，不回写作者输入或拥有者的生成资源。
+拥有者继续输出完整模型、结构和目录。合并器先记录逻辑路径、来源和原始摘要。`yxPackResources` 调用 `tools/runtime_resources/pack.py` 生成完整 JAR 的资源目录，再交给 `processResources`。整合包版从同一份原始清单划分归属后分别压缩，无需先生成完整 JAR。两条路径都不回写作者输入。参见[分包构建与核对](../ai-kb/73_incremental_build.md)。
 
 构件模型的坐标、元素顺序、面方向、剔除面、AO、渲染层和复合模型顺序组成共享模板；材质绑定、面UV及程序书册区域作为实例参数保存。模板和参数恢复原JSON字面量，生成时逐条检查与拥有者输出的原始字节一致。恢复继续使用Minecraft和NeoForge原有的模型解析、烘焙、透明面包装及物品覆盖规则。
 

@@ -2,6 +2,8 @@
 
 2026-12-20 · Minecraft 1.21.1 · NeoForge 21.1.233
 
+后续实现：0.210.0 起的实际安装文件、覆盖目录和有效字段见[整合包安装和自定义](yuanxian-content-packs.md)。下文保留 0.209.0 的调查数据。
+
 [浏览完整交互报告](https://assets.ishiki333hhh.win/previews/yuanxian-content-split-20261220/index.html) · [仓库内的离线网页](previews/yuanxian-content-split-20261220.html)
 
 这次调查要解决两个问题：整合包作者能否独立调整源仙的玩法和外观，以及日常更新能否只重新装配有变化的内容。拆分依据是资源由谁读取、何时读取、哪些文件需要一起变更。CurseForge 和 Modrinth 的规则只作为分发参考。

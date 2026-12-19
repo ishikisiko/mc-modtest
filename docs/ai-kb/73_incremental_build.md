@@ -1,6 +1,6 @@
 # 增量构建与云端作业
 
-普通开发仍从项目根目录运行 Gradle Wrapper。装配任务只交付一份源仙 JAR。检查范围和发版要求见[开发流程](../WORKFLOW.md)。
+从项目根目录运行 Gradle Wrapper。完整 JAR 和整合包版共用作者输入与资源编码器。检查范围和发版要求见[开发流程](../WORKFLOW.md)，安装与改动示例见[整合包说明](../features/yuanxian-content-packs.md)。
 
 ## 常用入口
 
@@ -12,6 +12,10 @@
 | 调整东荒街巷 | `python3 tools/province_capitals/web_review/local.py donghuang --road 西岸工坊道` | [复用已有设施底图](../../tools/province_capitals/web_review/README.md)，直接读工作区改稿。只查施工加 `--check-only`；打包后只核对本城用 `--verify-jar`。 |
 | 从上游构建东荒 | `./gradlew yxCityDonghuang` | 输入包括首次所需的设施和街坊。只输出本城的地形、模板、清单及检查结果；`yxGateDonghuang` 和 `yxMapDonghuang` 分别采样门洞和绘图。 |
 | 生成安装包 | `./gradlew jar` | 以 `build/reports/yx/artifact.json` 指向的实际文件和摘要为准。完整测试和 `build` 保留原入口。 |
+| 更新整合包版 | `./gradlew yxBundle` | 输出 `build/bundle/`。日常使用这个入口，重新装配有变化的分包和配套清单，不依赖完整 JAR。 |
+| 检查实际安装目录 | `./gradlew yxBundleTest` | 测试进程只从核心 JAR、分包与依赖读取，覆盖专服和客户端两种加载方式。 |
+| 输出两端安装 ZIP | `./gradlew yxDist` | 输出到 `build/distributions/yuanxian/`，外层采用存储模式，不再压缩内层 ZIP。 |
+| 核对完整与拆分版 | `./gradlew yxVerifyBundle` | 独立还原两个版本的全部归档条目，检查跨包重复、遗漏及字节差异。结果见 `build/reports/yx/bundle-parity.json`。 |
 | 写回指定作者的受管副本 | `./gradlew yxSyncGenerated -PyxOwner=roads` | 先改作者输入，再同步。检查列出的增删改及 `tools/yxbuild/managed.json`，不手改生成结果。 |
 | 比较现有对照包 | `./gradlew yxCheckParity -PyxBaseline=/path/to/control.jar` | 对比两个归档逐条解压后的路径和字节，单独报告整包哈希。应提供来源已核对的独立文件。 |
 | 同源冷、热对照 | `./gradlew yxCheckParity` | 先生成常规包，再使用空的构建目录和独立工程缓存全量生成。仅在有必要核对冷结果时使用。 |
@@ -19,6 +23,10 @@
 `./gradlew jar -PyxVerify=all` 强制打包器回读每个逻辑文件。若需从源码重做所有产物，运行 `./gradlew jar -PyxReuse=off --no-build-cache --rerun-tasks`。这一轮输出在 `build/yx-clean/<运行编号>/`，不覆盖热构建目录。
 
 ## 如何判断哪些工作要重做
+
+[分包任务](../../gradle/yx-content.gradle)在压缩前按[实际读取路径](../../tools/yxbuild/content.py)分配内容。`yxCheckLayers` 的输入是每个生产者的整棵输出树；校验通过后记录各层的清单摘要。只改静态配方时，合并器复核这份摘要，省去对未改生成层的逐文件回读。`yxContentPlan` 将各包需要的路径、作者、内容摘要及构件组数量写入 `build/yx/content/inputs/`，其他包或提交号的变化不会单独使本包失效。
+
+单独检查某一包时可用 `yxCoreJar`、`yxWorld`、`yxRules`、`yxBlocks`、`yxArt`、`yxCombat` 或 `yxGuide`。指南只读取专用作者目录与静态入口；其他包在缺少缓存时仍需生成上游资源、核对归属。核心单独引入编译结果、元数据、内部依赖和注册用资源。方块掉落与客户端模型分别分组，几何模板和 OBJ 分量只引用本包。单包任务写入中间目录；交给游戏前用 `yxBundle` 更新成套清单。
 
 [任务登记表](../../tools/yxbuild/catalog.py)把作者输入、命令、所用工具、上游文件和输出归属一起交给 [Gradle](../../gradle/yx-generator.gradle)。每个任务只把声明的文件复制到空目录，子脚本也在那里按原相对路径运行。缺少输入时应补实际读取者的声明，不能把整个旧构建目录复制进来。成功后在 `build/generated/<owner>/manifest.json` 记录输入键、路径和字节摘要。普通构建不向代码、配置、指南或受管资源目录回写。
 
@@ -39,10 +47,12 @@
 python3 -m tools.yxbuild.colab -s SESSION submit --goal test --tests '*RoadGeometryTest'
 python3 -m tools.yxbuild.colab -s SESSION submit --goal yxCityDonghuang
 python3 -m tools.yxbuild.colab -s SESSION submit --goal jar --revision HEAD --tests '*RoadGeometryTest'
+python3 -m tools.yxbuild.colab -s SESSION submit --goal yxBundleTest --revision HEAD
+python3 -m tools.yxbuild.colab -s SESSION submit --goal yxDist --revision HEAD
 python3 -m tools.yxbuild.colab -s SESSION status JOB
 ```
 
-按目的选一条提交命令。只编译用 `--goal compileJava`，单城任务名取自登记表。定向 `test` 要求指定 `--tests`，会按需准备测试资源。以上检查目标都不请求 JAR。省略 `--goal` 仍沿用原来的 `jar` 行为。
+按目的选一条提交命令。只编译用 `--goal compileJava`，单城任务名取自登记表。定向 `test` 要求指定 `--tests`，会按需准备测试资源。省略 `--goal` 仍沿用原来的 `jar` 行为。`yxBundle` 和 `yxDist` 作业在本次尝试的 `delivery/` 留下只读副本，状态中的 `artifacts` 列出各文件路径、字节数和 SHA-256。`yxVerifyBundle` 单独保留对照报告。
 
 首次可以用 `--seed /content/已有的固定检出目录` 提供 Git 对象。后续按会话内的已知基底发送差量；基底缺失时发送完整当次源码。依赖该基底的检出还在使用时要保留它。加 `--full` 可不使用基底。多个请求由同一会话的生产锁协调。相同请求返回原作业；失败后加 `--retry` 保留原尝试记录并重新执行。提交阶段失联时先查已打印的作业编号。
 

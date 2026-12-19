@@ -11,8 +11,11 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.FallbackResourceManager;
+import net.neoforged.fml.loading.LoadingModList;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -25,8 +28,13 @@ class ContentBundleTest {
     private static final String RECIPE = "data/yuanxian/recipe/test.json";
     private static final String ASSET = "assets/yuanxian/textures/test.png";
 
-    @BeforeEach void setup() throws IOException {
+    @BeforeAll static void start() {
+        if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @BeforeEach void setup() throws IOException {
         file("core", "test.class");
         file("world", "data/yuanxian/structure/test.nbt");
         file("rules", RECIPE, "data/c/tags/item/test.json", "data/minecraft/tags/item/test.json");
