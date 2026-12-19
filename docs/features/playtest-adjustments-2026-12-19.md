@@ -1,6 +1,6 @@
 # 2026 年 12 月 19 日玩法调整计划
 
-以下两项待实施。现行规则见[炼器工具](../ai-kb/54_forging.md)和[观察技能](observation.md)。
+以下三项待实施。现行规则见[炼器工具](../ai-kb/54_forging.md)、[观察技能](observation.md)和[商行信誉与购书](supply-reputation-unlocks.md)。
 
 ## 1. 让炼器斧能整棵砍伐州城里的景观树
 
@@ -24,3 +24,13 @@
 沿用[现有配置](../../src/main/resources/data/yuanxian/cultivation/observation.json)中的 16 格距离、20 刻冷却和每组三层的区间划分。仍需用准星指向无遮挡的单个目标，不消耗灵力。没有修为的目标仍显示「未感知到修为」。
 
 实施时将配置中的 `exact_stage_distance` 从 1 调到 2，[服务端](../../src/main/java/com/example/yuanxian/cultivation/observation/ObservationRules.java)只在同一大境界内观察更高修为的目标时使用这个上限。同步更新[观察结果](../../src/main/java/com/example/yuanxian/cultivation/observation/ObservationRuntime.java)和技能说明。验收时用同一名炼气一层玩家分别观察炼气三层、四层和五层，检查从准确修为到固定区间的变化，再让炼气九层和筑基初期的玩家互相观察。
+
+## 3. 取消州城琳琅阁炼气黄阶、玄阶现货的商行信誉要求
+
+新玩家在八州天衡殿的琳琅阁打开「秘籍」页，商行信誉为 0 档时就能按原价购买当日上架的炼气黄阶、玄阶公开秘籍，无需先给药铺或铁匠铺交单。买到后仍按原条件研读。《基础吐纳诀》继续开放，炼气地阶、天阶和筑基及以上功法保留原信誉门槛。
+
+0.208.1 的[天衡殿配置](../../src/main/resources/data/yuanxian/world_sim/tianheng_trade.json)将炼气普通货架的品阶上限定为黄阶。实施时要让符合普通销售条件的炼气玄阶秘籍进入每日轮换，保留原有上架数量和专属功法限制。
+
+[货架报价](../../src/main/java/com/example/yuanxian/sim/runtime/economy/SupplyCounters.java)和[服务端购买](../../src/main/java/com/example/yuanxian/sim/runtime/economy/TianhengMarkets.java)要使用相同的现货门槛。当前普通货架与[拍卖厅](../../src/main/java/com/example/yuanxian/sim/runtime/economy/TianhengAuctions.java)共用部分品阶和信誉判断，调整仅限普通现货。拍卖选品与出价资格、寻书订购、宗门传法和商行特供沿用原规则。
+
+验收时，用商行 0 档的玩家分别购买当日上架的炼气黄阶和玄阶秘籍，核对标价、扣款和实际收到的书册。再确认筑基黄阶现货仍需 4 档，炼气玄阶拍品仍需 2 档。

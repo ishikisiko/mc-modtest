@@ -147,7 +147,7 @@ above and link the relevant contract. Update only affected documentation.
 
 观察技能：[炼气自动获得、手动绑定、按小境界判断修为与 NPC 名字显示](../features/observation.md)。
 
-[12 月 19 日玩法调整计划](../features/playtest-adjustments-2026-12-19.md)记录州城景观树的整树采伐问题，以及按双方境界高低调整「观察」精度的待实施规则。
+[12 月 19 日玩法调整计划](../features/playtest-adjustments-2026-12-19.md)记录三项待实施改动：州城景观树的整树采伐、按双方境界高低调整「观察」精度，以及商行 0 档可购买州城琳琅阁的炼气黄阶和玄阶现货秘籍。
 
 凝元果树与完整木材家族：[生长、采果、单轮培元肥、木材件与装饰](../features/ningyuan-tree.md)，灵土入口见 KB51。
 
