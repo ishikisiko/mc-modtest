@@ -1,5 +1,6 @@
 package com.example.yuanxian.item;
 
+import com.example.yuanxian.forging.ForgedEquipment;
 import com.example.yuanxian.forging.ForgingQualityDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponentType;
@@ -27,6 +28,11 @@ import java.util.Optional;
 public class CombatWeaponItem extends SwordItem {
     public CombatWeaponItem(Tier tier, Properties properties) {
         super(tier, properties);
+    }
+
+    @Override
+    public boolean isValidRepairItem(ItemStack stack, ItemStack ingredient) {
+        return ForgedEquipment.acceptsRepairMaterial(stack, ingredient, super::isValidRepairItem);
     }
 
     @Override

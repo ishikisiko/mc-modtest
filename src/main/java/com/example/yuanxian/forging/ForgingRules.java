@@ -22,7 +22,8 @@ public final class ForgingRules {
     }
     private final List<Recipe> recipes;
     private final Map<String,Trait> traits;
-    private final Map<String,Map<String,Integer>> repairCosts;
+    private record Repair(String material, Map<String,Integer> costs) {}
+    private final Map<String,Repair> repairs;
     private final double repairFraction;
     private final float toolMiningSpeedBonus;
     private ForgingRules(JsonObject root) {
@@ -93,13 +94,13 @@ public final class ForgingRules {
             if (output.startsWith("#") || materials.putIfAbsent(ForgingIngredients.validate(output),material)!=null)
                 throw invalid("other_materials","invalid or duplicate item " + output);
         }
-        var repairs=new HashMap<String,Map<String,Integer>>();
+        var byOutput=new HashMap<String,Repair>();
         materials.forEach((output,material) -> {
             var cost=new TreeMap<>(fees);
             cost.merge(material,amount,Integer::sum);
-            repairs.put(output,Collections.unmodifiableMap(cost));
+            byOutput.put(output,new Repair(material,Collections.unmodifiableMap(cost)));
         });
-        repairCosts=Map.copyOf(repairs);
+        repairs=Map.copyOf(byOutput);
     }
     private static Map<String,Integer> costs(JsonElement input, int minimum) {
         var o=object(input,"costs");Map<String,Integer> result=new TreeMap<>();
@@ -141,7 +142,13 @@ public final class ForgingRules {
         result.merge(recipe.infusionMaterial(),1,Integer::sum);
         return Collections.unmodifiableMap(result);
     }
-    public Map<String,Integer> repairCosts(String output){return repairCosts.getOrDefault(output,Map.of());}
+    public Map<String,Integer> repairCosts(String output) {
+        var repair = repairs.get(output);
+        return repair == null ? Map.of() : repair.costs();
+    }
+    public Optional<String> repairMaterial(String output) {
+        return Optional.ofNullable(repairs.get(output)).map(Repair::material);
+    }
     public double repairFraction(){return repairFraction;}
     public float toolMiningSpeedBonus() { return toolMiningSpeedBonus; }
     private static void fields(JsonObject o, String... expected) {

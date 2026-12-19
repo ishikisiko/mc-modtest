@@ -84,6 +84,14 @@ public final class ForgedEquipment {
         if (stack.isEmpty() || !stack.isDamageableItem()) return java.util.Map.of();
         return ForgingRules.get().repairCosts(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
+    /** The vanilla anvil handles the XP and amount. Only replace its ingredient for known equipment. */
+    public static boolean acceptsRepairMaterial(ItemStack stack, ItemStack ingredient,
+            java.util.function.BiPredicate<ItemStack, ItemStack> fallback) {
+        var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        var material = ForgingRules.get().repairMaterial(id.toString());
+        return material.isPresent() ? ForgingIngredients.matches(material.get(), ingredient)
+                : fallback.test(stack, ingredient);
+    }
     public static int repairAmount(ItemStack stack){
         return repairAmount(stack,stack.get(ModDataComponents.FORGE_MARK.get()),ForgingRules.get());
     }

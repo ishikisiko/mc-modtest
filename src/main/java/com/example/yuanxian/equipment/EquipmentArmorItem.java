@@ -1,5 +1,6 @@
 package com.example.yuanxian.equipment;
 
+import com.example.yuanxian.forging.ForgedEquipment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -16,6 +17,10 @@ public final class EquipmentArmorItem extends ArmorItem {
         super(ArmorMaterials.IRON, definition.type(),
                 properties.durability(definition.type().getDurability(definition.durabilityMultiplier())));
         this.definition = definition;
+    }
+
+    @Override public boolean isValidRepairItem(ItemStack stack, ItemStack ingredient) {
+        return ForgedEquipment.acceptsRepairMaterial(stack, ingredient, super::isValidRepairItem);
     }
 
     @Override public net.minecraft.network.chat.Component getName(ItemStack stack) {

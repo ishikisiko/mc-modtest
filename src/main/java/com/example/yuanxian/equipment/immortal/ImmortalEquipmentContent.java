@@ -34,7 +34,7 @@ public final class ImmortalEquipmentContent {
             for (var piece : set.armor()) defense.put(piece.type(), piece.stats().armor());
             var material = MATERIALS.register(set.id(), () -> new ArmorMaterial(
                     defense, tier.enchantability(), SoundEvents.ARMOR_EQUIP_IRON,
-                    () -> Ingredient.of(net.minecraft.world.item.Items.IRON_INGOT),
+                    () -> Ingredient.of(ingot.get()),
                     List.of(new ArmorMaterial.Layer(materialId)), 0, tier.knockbackResistance()));
             for (var definition : set.armor()) {
                 // DeferredHolder 本身是 Holder，不提前 material.get()，避免注册表时序依赖。

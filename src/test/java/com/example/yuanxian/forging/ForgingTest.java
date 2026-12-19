@@ -34,11 +34,21 @@ class ForgingTest {
     @Test void repairUsesTheInputEquipmentMaterialAndOneStone(){
         var rules=ForgingRules.get();
         for (var recipe:rules.recipes()) {
+            assertEquals(recipe.infusionMaterial(),rules.repairMaterial(recipe.output()).orElseThrow());
             assertEquals(Map.of(recipe.infusionMaterial(),1,"#c:spirit_stones/low_grade",1),
                     rules.repairCosts(recipe.output()),recipe.id());
         }
+        for (var armor : com.example.yuanxian.equipment.immortal.ImmortalEquipmentCatalogue.armor()) {
+            assertEquals(armor.ingotId().toString(), rules.repairMaterial(armor.id().toString()).orElseThrow());
+        }
+        for (var armor : com.example.yuanxian.equipment.EquipmentCatalogue.bundled()) {
+            assertEquals("#yuanxian:forging_materials/xuantie", rules.repairMaterial(armor.id().toString()).orElseThrow());
+        }
         assertTrue(rules.repairCosts("yuanxian:xuantie_gauntlet").containsKey("yuanxian:xuantie_ingot"));
         assertTrue(rules.repairCosts("minecraft:stick").isEmpty());
+        var sword = new ItemStack(Items.DIAMOND_SWORD);
+        assertTrue(ForgedEquipment.acceptsRepairMaterial(sword, new ItemStack(Items.DIAMOND), Items.DIAMOND_SWORD::isValidRepairItem));
+        assertFalse(ForgedEquipment.acceptsRepairMaterial(sword, new ItemStack(Items.IRON_INGOT), Items.DIAMOND_SWORD::isValidRepairItem));
     }
     @Test void everyForgingRecipeUsesAnExplicitConfiguredQualityTier(){
         var rules=ForgingRules.get();var quality=com.example.yuanxian.cultivation.crafting.CraftingQualityRules.get();
