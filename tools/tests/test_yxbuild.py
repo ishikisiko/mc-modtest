@@ -17,9 +17,9 @@ from tools.runtime_resources.pack import CONFIG, encoded, pack, png_recompress
 from tools.runtime_resources.read import DirectoryResources
 from tools.runtime_resources.test_structural import tile
 from tools.yxbuild.colab import main as colab_main, q
-from tools.yxbuild.files import inventory, publishing, save
+from tools.yxbuild.files import inventory, publishing, save, write
 from tools.yxbuild.guidebook import assemble as assemble_guide
-from tools.yxbuild.merge import road_layout
+from tools.yxbuild.merge import check_layers, producer, road_layout
 from tools.yxbuild.ownership import combine
 from tools.yxbuild.receipts import compare
 from tools.yxbuild.stage import run
@@ -61,6 +61,26 @@ class ColabTest(unittest.TestCase):
 
 
 class OwnerTest(unittest.TestCase):
+    def test_checked_layer_receipt_rejects_changed_tree_or_swapped_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('tools.yxbuild.merge.JOBS', {'sample': {'package': True}}):
+            build = Path(tmp)
+            folder = build / 'generated/sample'
+            item = folder / 'resources/recipe.json'
+            save(item, b'one')
+            manifest = dict(schema=1, owner='sample', files=inventory(folder))
+            write(folder / 'manifest.json', manifest)
+            receipt = build / 'checked.json'
+            check_layers(build, receipt)
+            checked = json.loads(receipt.read_bytes())
+            self.assertEqual(manifest, producer(build, 'sample', checked)[1])
+            save(item, b'two')
+            with self.assertRaisesRegex(ValueError, 'recipe.json'):
+                check_layers(build, receipt)
+            self.assertEqual(checked, json.loads(receipt.read_bytes()))
+            write(folder / 'manifest.json', {**manifest, 'key': 'swapped'})
+            with self.assertRaisesRegex(ValueError, '校验后发生变化'):
+                producer(build, 'sample', checked)
+
     def test_gate_references_can_rotate_but_the_actual_corridor_must_match(self):
         port = dict(city_sha256='old', gate_source_templates={'tile': 'old'}, gate_cells=[[3, 5, 26]])
         changed = dict(port, city_sha256='new', gate_source_templates={'tile': 'new'})

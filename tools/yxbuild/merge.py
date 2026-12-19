@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from collections import defaultdict
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -21,12 +22,28 @@ NPC_SOURCES = ('assets/yuanxian/npc/*_model.json', 'assets/yuanxian/npc/*_animat
 METADATA = 'META-INF/neoforge.mods.toml'
 
 
-def producer(build, owner):
+def producer(build, owner, checked=None):
     dest = build / 'generated' / owner
-    data = verify(dest)
+    if checked is None:
+        data = verify(dest)
+    else:
+        manifest = (dest / 'manifest.json').read_bytes()
+        if digest(manifest) != checked.get(owner):
+            raise ValueError(f'{owner} 在生成层校验后发生变化')
+        data = json.loads(manifest)
     if data['owner'] != owner or data['schema'] != 1:
         raise ValueError(f'{owner} 的产物清单无效')
     return dest, data
+
+
+def check_layers(build, receipt):
+    """Gradle 对每个生产者的整棵树做输入快照。静态配方改动无需再次回读全部生成文件。"""
+    checked = {}
+    for owner, job in JOBS.items():
+        if job['package']:
+            _, manifest = producer(build, owner)
+            checked[owner] = digest(encode(manifest))
+    write(receipt, checked)
 
 
 def assignment(table, name, owner):
@@ -78,7 +95,7 @@ def road_layout(table):
     return {**table, 'ports': [port_layout(port) for port in table['ports']]}
 
 
-def merge(build):
+def merge(build, checked=None):
     registry = load(REGISTRY)
     shared = defaultdict(dict)
     claimed, authors, selected, inputs = {}, {}, {}, {}
@@ -88,7 +105,7 @@ def merge(build):
     for owner, job in JOBS.items():
         if not job['package']:
             continue
-        folder, info = producer(build, owner)
+        folder, info = producer(build, owner, checked)
         inputs[owner] = info['key']
         if job['tracked']:
             claim_files(owner, folder, info, shared)
@@ -193,12 +210,16 @@ if __name__ == '__main__':
     parser.add_argument('build', type=Path)
     parser.add_argument('--sync')
     parser.add_argument('--verify')
+    parser.add_argument('--check-layers', type=Path)
+    parser.add_argument('--checked-layers', type=Path)
     args = parser.parse_args()
-    if args.sync:
+    if args.check_layers:
+        check_layers(args.build, args.check_layers)
+    elif args.sync:
         sync(args.build, args.sync)
     elif args.verify:
         folder, data = producer(args.build, args.verify)
         if args.verify in ('brand', 'guide'):
             claim_files(args.verify, folder, data, {})
     else:
-        merge(args.build)
+        merge(args.build, load(args.checked_layers) if args.checked_layers else None)

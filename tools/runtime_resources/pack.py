@@ -231,6 +231,7 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
             record(name, group, i, value)
         return sum(row[:1] == b'R' for row in rows[1:])
 
+    linked_models = []
     for ident, count in sorted(banks.items()):
         names = [f'assets/{namespace}/models/block/{ident}/shape_{i}.json' for i in range(count)]
         for off in range(0, len(names), cfg['models_per_group']):
@@ -263,10 +264,13 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
         linked = [f'assets/{namespace}/blockstates/{ident}.json', f'assets/{namespace}/models/item/{ident}.json']
         if split_banks is None:
             linked.append(f'data/{namespace}/loot_table/blocks/{ident}.json')
-        raw_group(linked)
+            raw_group(linked)
+        else:
+            linked_models.extend(linked)
 
     if split_banks is not None:
         # 专服只加载方块掉落。拆分时不允许它与客户端几何共用压缩组。
+        raw_group(linked_models)
         raw_group(sorted(name for name in layers if name.startswith(f'data/{namespace}/loot_table/blocks/')))
 
     other_models = defaultdict(list)

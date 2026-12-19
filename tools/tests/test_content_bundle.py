@@ -7,7 +7,7 @@ from unittest.mock import patch
 import zipfile
 
 from tools.runtime_resources.pack import CONFIG, pack
-from tools.yxbuild import bundle, content, worker
+from tools.yxbuild import bundle, content, override, worker
 from tools.yxbuild.files import digest, files, inventory, load, save, write
 
 
@@ -40,6 +40,25 @@ class ContentBundleTest(unittest.TestCase):
         content.build_guide(self.build)
         guide = bundle.logical(self.output / 'guide/guide.zip', None, 'guide')
         self.assertEqual({'assets/yuanxian/guideme_guides/guide.json', content.GUIDE + 'start.md'}, set(guide))
+
+    def test_export_unpacks_models_and_never_replaces_an_authors_edits(self):
+        self.plan()
+        name = 'assets/yuanxian/models/block/gate/shape_0.json'
+        with contextlib.redirect_stdout(io.StringIO()):
+            content.build_part(self.build, 'blocks', None, None, 0, True)
+        zip_path = self.output / 'blocks/blocks.zip'
+        root = self.build / 'custom'
+        out = override.extract(zip_path, name, root)
+        self.assertEqual(root / 'config/yuanxian/appearance' / name, out)
+        self.assertEqual((self.source / name).read_bytes(), out.read_bytes())
+        out.write_bytes(b'edited')
+        with self.assertRaises(FileExistsError):
+            override.extract(zip_path, name, root)
+        self.assertEqual(b'edited', out.read_bytes())
+        self.assertEqual('tuning', override.destination('data/yuanxian/recipe/gate.json'))
+        for invalid in ('assets/../escape', 'data/yuanxian/structure/capital.nbt', 'META-INF/mods.toml'):
+            with self.assertRaises(ValueError):
+                override.destination(invalid)
 
     def plan(self):
         raw = self.build / 'yx/raw'
