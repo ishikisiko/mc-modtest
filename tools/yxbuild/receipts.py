@@ -78,8 +78,7 @@ def create(build, jar, libs, runtime):
     data = dict(classes=load(indices / 'Classes.json'), resources=load(indices / 'Runtime.json'),
                 generated=inventory(build / 'generated/housing_java/java'))
     archive = load(build / 'yx/archive/entries.json')
-    checksum = sha(jar)
-    if checksum != archive['sha256']:
+    if sha(jar) != archive['sha256']:
         raise ValueError('安装包在归档回读后发生变化')
     entries = archive['entries']
     actual_classes = {k: v for k, v in entries.items() if k.endswith('.class')}
@@ -116,7 +115,7 @@ def create(build, jar, libs, runtime):
     write(report / 'artifact.json', dict(
         schema=1, source=source_id(), source_digest=digest(encode(sources)), tools=tool_versions(),
         dependencies=dependencies(libs), runtime=runtime, raw=raw['raw'], logical=result['logical'],
-        entries=digest(encode(entries)), file=jar.name, bytes=jar.stat().st_size, sha256=checksum,
+        entries=digest(encode(entries)), file=jar.name, bytes=jar.stat().st_size, sha256=archive['sha256'],
         **{key: digest(encode(value)) for key, value in data.items()}))
     print(f'已核对 {jar.name}：{len(actual_classes)} 个类，{result["logical"]} 项分组资源。')
 

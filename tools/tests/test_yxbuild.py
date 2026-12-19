@@ -24,7 +24,7 @@ from tools.yxbuild.files import digest, inventory, publishing, save, write
 from tools.yxbuild.guidebook import assemble as assemble_guide
 from tools.yxbuild.merge import check_layers, producer, road_layout
 from tools.yxbuild.ownership import combine
-from tools.yxbuild.receipts import compare, create, source_files
+from tools.yxbuild.receipts import compare, create, source_files, verify_prebuilt
 from tools.yxbuild.stage import run
 
 
@@ -194,6 +194,44 @@ class OwnerTest(unittest.TestCase):
             jar.write_bytes(b'replaced')
             with self.assertRaisesRegex(ValueError, '归档回读后发生变化'):
                 create(build, jar, [], {})
+
+    def test_artifact_receipt_keeps_archive_digest_after_comparing_individual_entries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            build = root / 'build'
+            classes = {'com/example/yuanxian/YuanxianMod.class': b'class'}
+            metadata = 'META-INF/neoforge.mods.toml'
+            data = 'data/yuanxian/recipe/test.json'
+            resources = {metadata: b'metadata', data: b'{}'}
+            for name, value in resources.items():
+                save(root / 'src/main/resources' / name, value)
+                save(build / 'resources/main' / name, value)
+            for name, value in classes.items():
+                save(build / 'classes/java/main' / name, value)
+            save(build / 'generated/housing_java/java/Fixture.java', b'class Fixture {}')
+            indices = build / 'yx/indices'
+            write(indices / 'Classes.json', inventory(build / 'classes/java/main'))
+            write(indices / 'Runtime.json', inventory(build / 'resources/main'))
+            write(indices / 'Static.json', {data: digest(resources[data])})
+            write(indices / 'Models.json', {})
+            write(indices / 'Authors.json', {})
+            write(build / 'yx/raw/plain.json', {data: ['static', digest(resources[data])]})
+            write(build / 'yx/raw/resource-inputs.json', dict(raw='raw', encoded='encoded'))
+            write(build / 'yx/packed/resource-result.json',
+                  dict(files={}, encoded='encoded', reference=digest(b'reference'), logical=0))
+            jar = build / 'libs/test.jar'
+            jar.parent.mkdir()
+            contents = {**classes, **resources, 'META-INF/jarjar/jzlib-1.1.3.jar': b'reference',
+                        'META-INF/jarjar/metadata.json': b'{}'}
+            with ZipFile(jar, 'w') as out:
+                for name, value in contents.items():
+                    out.writestr(name, value)
+            checksum = digest(jar.read_bytes())
+            write(build / 'yx/archive/entries.json',
+                  dict(sha256=checksum, entries={name: digest(value) for name, value in contents.items()}))
+            with patch('tools.yxbuild.receipts.ROOT', root), patch('tools.yxbuild.receipts.source_id', return_value={}):
+                create(build, jar, [], {})
+                self.assertEqual(verify_prebuilt(root)['sha256'], checksum)
 
     def test_dungeon_loot_checks_references_without_building_the_terrain(self):
         job = JOBS['dungeon_loot']
