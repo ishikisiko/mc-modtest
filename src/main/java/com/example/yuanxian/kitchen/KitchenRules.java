@@ -1,5 +1,7 @@
 package com.example.yuanxian.kitchen;
 
+import com.example.yuanxian.resources.BuiltinResources;
+import com.example.yuanxian.tuning.GameplayTuning;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.spiritstone.SpiritStoneDenominations;
 import com.google.gson.JsonArray;
@@ -20,9 +22,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-/** 固定随包食谱同时供注册、菜单、服务器加工和资源生成读取。 */
+/** 注册使用配套原件。整合包调整通过校验后供菜单和加工逻辑使用。 */
 public final class KitchenRules {
-    private static final String RESOURCE = "/data/yuanxian/kitchen/rules.json";
+    public static final String RESOURCE = "/data/yuanxian/kitchen/rules.json";
 
     public enum Station { MILL, BOARD, TABLE, STOVE }
 
@@ -149,7 +151,11 @@ public final class KitchenRules {
         if (!id.startsWith("kitchen_") || !ids.add(id)) throw new IllegalArgumentException("厨房物品 ID 无效：" + id);
     }
 
-    public static KitchenRules get() { return Holder.VALUE; }
+    public static KitchenRules bundled() { return Holder.VALUE; }
+    public static KitchenRules get() {
+        var active = GameplayTuning.current();
+        return active == null ? bundled() : active.kitchen();
+    }
 
     public Heat heat(int tier) { return heats.get(FoodTier.require(tier) - 1); }
 
@@ -157,10 +163,14 @@ public final class KitchenRules {
         static final KitchenRules VALUE = load();
     }
 
+    public static KitchenRules parse(java.io.Reader reader) {
+        return new KitchenRules(JsonParser.parseReader(reader).getAsJsonObject());
+    }
+
     private static KitchenRules load() {
-        try (var stream = KitchenRules.class.getResourceAsStream(RESOURCE)) {
+        try (var stream = BuiltinResources.open(RESOURCE)) {
             if (stream == null) throw new IllegalStateException("缺少厨房配置 " + RESOURCE);
-            return new KitchenRules(JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject());
+            return parse(new InputStreamReader(stream, StandardCharsets.UTF_8));
         } catch (IOException exception) {
             throw new IllegalStateException("无法读取厨房配置", exception);
         }

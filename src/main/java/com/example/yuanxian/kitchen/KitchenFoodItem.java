@@ -15,13 +15,13 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public final class KitchenFoodItem extends Item {
-    private final KitchenRules.Meal meal;
+    private final String mealId;
 
     public KitchenFoodItem(KitchenRules.Meal meal, Properties properties) {
         super(properties.stacksTo(16).food(new FoodProperties(meal.nutrition(), meal.saturation(), true,
-                KitchenRules.get().useSeconds,
+                KitchenRules.bundled().useSeconds,
                 meal.recipe().servedInBowl() ? Optional.of(new ItemStack(Items.BOWL)) : Optional.empty(), List.of())));
-        this.meal = meal;
+        this.mealId = meal.id();
     }
 
     @Override
@@ -45,13 +45,14 @@ public final class KitchenFoodItem extends Item {
         ItemStack result = super.finishUsingItem(stack, level, entity);
         if (entity instanceof ServerPlayer player) {
             KitchenRuntime.rememberMeal(player);
-            serve(player, meal, tier);
+            serve(player, KitchenRules.get().mealById.get(mealId), tier);
         }
         return result;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        var meal = KitchenRules.get().mealById.get(mealId);
         lines.add(Component.translatable("tooltip.yuanxian.kitchen.food", meal.nutrition(), meal.saturation()).withStyle(ChatFormatting.GRAY));
         lines.add(effectText(meal, FoodTier.get(stack)));
     }

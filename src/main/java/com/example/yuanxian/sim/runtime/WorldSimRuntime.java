@@ -113,7 +113,7 @@ public final class WorldSimRuntime {
             var planned=com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.generator(overworld);
             if(planned.isPresent()&&planned.get().rules().capitals!=null)
                 input=planned.get().rules().capitals.lifeOpener(input);
-            data = WorldSim.loadData(input, com.example.yuanxian.entity.npc.NpcFateRuntime.pool(server.registryAccess()));
+            data = WorldSim.loadData(input, com.example.yuanxian.entity.npc.NpcFateRuntime.pool(server.registryAccess())).withLiveTrade();
         } catch (RuntimeException ex) {
             deactivate("the world-sim data failed to load: " + ex.getMessage());
             LOGGER.error("World sim inactive this session: its data failed to load", ex);
@@ -391,11 +391,11 @@ public final class WorldSimRuntime {
         return s.getWorldPath(LevelResource.ROOT).resolve("data").resolve(WorldSimSavedData.DATA_NAME + ".dat");
     }
 
-    /** World rules support datapacks; NPC recipes share the player's bundled alchemy definition. */
+    /** NPC 读取玩家已生效的丹方原文，不能从另一个资源来源独立覆盖。 */
     static SimData.ResourceOpener opener(ResourceManager resources) {
         return path -> {
             if (path.equals("data/yuanxian/alchemy/rules.json"))
-                return WorldSimRuntime.class.getResourceAsStream("/" + path);
+                return com.example.yuanxian.tuning.GameplayTuning.alchemyDefinitions();
             if (!path.startsWith("data/")) {
                 return null;
             }

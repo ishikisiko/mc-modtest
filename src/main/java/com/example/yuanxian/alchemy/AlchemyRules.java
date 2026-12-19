@@ -1,5 +1,7 @@
 package com.example.yuanxian.alchemy;
 
+import com.example.yuanxian.resources.BuiltinResources;
+import com.example.yuanxian.tuning.GameplayTuning;
 import com.google.gson.*;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
@@ -193,9 +195,13 @@ public final class AlchemyRules {
     }
 
     private static final class Holder { static final AlchemyRules RULES = load(); }
-    public static AlchemyRules get() { return Holder.RULES; }
+    public static AlchemyRules bundled() { return Holder.RULES; }
+    public static AlchemyRules get() {
+        var active = GameplayTuning.current();
+        return active == null ? bundled() : active.alchemy();
+    }
     private static AlchemyRules load() {
-        try (InputStream stream = AlchemyRules.class.getResourceAsStream(RESOURCE)) {
+        try (InputStream stream = BuiltinResources.open(RESOURCE)) {
             if (stream == null) throw new IllegalStateException("Missing " + RESOURCE);
             return parse(new InputStreamReader(stream, StandardCharsets.UTF_8));
         } catch (IOException e) { throw new IllegalStateException("Cannot load " + RESOURCE, e); }

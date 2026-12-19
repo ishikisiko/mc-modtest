@@ -97,6 +97,7 @@ public final class YuanxianMod {
 
     public YuanxianMod(IEventBus modEventBus, ModContainer modContainer) {
         com.example.yuanxian.resources.BuiltinResources.initialize(modContainer);
+        com.example.yuanxian.tuning.GameplayTuning.register();
         LOGGER.info("{}模组已载入", ModBrand.DISPLAY_NAME);
         com.example.yuanxian.legacy.LegacyContent.initialize();
         modContainer.registerConfig(ModConfig.Type.SERVER, CultivationServerConfig.SPEC);

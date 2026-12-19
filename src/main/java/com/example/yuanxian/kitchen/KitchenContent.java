@@ -51,7 +51,7 @@ public final class KitchenContent {
     public static final DeferredBlock<GingerCrop> GINGER_CROP = BLOCKS.register("kitchen_ginger_crop",
             () -> new GingerCrop(BlockBehaviour.Properties.ofFullCopy(Blocks.CARROTS)));
     public static final DeferredItem<Item> KNIFE = ITEMS.registerSimpleItem("kitchen_knife",
-            new Item.Properties().durability(KitchenRules.get().knifeDurability));
+            new Item.Properties().durability(KitchenRules.bundled().knifeDurability));
     public static final Supplier<BlockEntityType<KitchenPrepBlockEntity>> PREP_ENTITY = ENTITIES.register("kitchen_prep",
             () -> BlockEntityType.Builder.of(KitchenPrepBlockEntity::new, MILL.get(), BOARD.get()).build(null));
     public static final Supplier<BlockEntityType<KitchenStoveBlockEntity>> STOVE_ENTITY = ENTITIES.register("kitchen_stove",
@@ -60,7 +60,7 @@ public final class KitchenContent {
             () -> new MenuType<>(KitchenMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     static {
-        var rules = KitchenRules.get();
+        var rules = KitchenRules.bundled();
         ITEMS.registerSimpleBlockItem(MILL);
         ITEMS.registerSimpleBlockItem(BOARD);
         ITEMS.registerSimpleBlockItem(STOVE);
@@ -118,7 +118,7 @@ public final class KitchenContent {
             if (meal.id().equals("kitchen_pumpkin_pancake")) {
                 addAttributeModifier(Attributes.SNEAKING_SPEED, KitchenRules.id("kitchen/sneak"),
                         AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL,
-                        amplifier -> meal.percent(FoodTier.fromAmplifier(amplifier)) / 100.0);
+                        amplifier -> KitchenRules.get().mealById.get(meal.id()).percent(FoodTier.fromAmplifier(amplifier)) / 100.0);
             }
         }
     }

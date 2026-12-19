@@ -1,5 +1,7 @@
 package com.example.yuanxian.forging;
 
+import com.example.yuanxian.resources.BuiltinResources;
+import com.example.yuanxian.tuning.GameplayTuning;
 import com.example.yuanxian.alchemy.LearnedFormulas;
 import com.google.gson.*;
 import com.google.gson.stream.JsonReader;
@@ -112,9 +114,13 @@ public final class ForgingRules {
         return Collections.unmodifiableMap(result);
     }
     private static final class Holder { static final ForgingRules VALUE=load(); }
-    public static ForgingRules get(){return Holder.VALUE;}
+    public static ForgingRules bundled() { return Holder.VALUE; }
+    public static ForgingRules get() {
+        var active = GameplayTuning.current();
+        return active == null ? bundled() : active.forging();
+    }
     private static ForgingRules load(){
-        try(var stream=ForgingRules.class.getResourceAsStream(RESOURCE)){
+        try(var stream=BuiltinResources.open(RESOURCE)){
             if(stream==null)throw new IllegalStateException("Missing "+RESOURCE);
             return parse(new InputStreamReader(stream,StandardCharsets.UTF_8));
         }catch(IOException e){throw new IllegalStateException(e);}

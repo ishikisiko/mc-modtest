@@ -52,8 +52,7 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
     }
     public record Goods(String item, int quality, int limit, boolean once, int price, int contribution) {
         public String stockKey() { return quality == 0 ? item : item + "#" + quality; }
-        void validate() {
-            var orders = ProductionOrderRules.get();
+        void validate(ProductionOrderRules orders) {
             if (!item.matches("yuanxian:[a-z0-9_]+") || quality < 0 || quality > 4 || limit < 1 || limit > 32
                     || price < 1 || contribution < 1 || once && limit != 1
                     || orders.pills().containsKey(item) != (quality > 0))
@@ -75,21 +74,28 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
     private static final class Bundled {
         private static final SupplyRules RULES = load();
     }
-    public static SupplyRules get() { return Bundled.RULES; }
+    public static SupplyRules get() {
+        var trade = SimResources.trade();
+        return trade == null ? Bundled.RULES : trade.supply();
+    }
 
     private static SupplyRules load() {
         try (var in = new InputStreamReader(SimResources.open(
                 "/data/yuanxian/world_sim/supply_unlocks.json"), StandardCharsets.UTF_8)) {
-            var rules = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                    .create().fromJson(in, SupplyRules.class);
-            rules.validate();
-            return rules;
+            return parse(in, ProductionOrderRules.get());
         } catch (Exception error) {
             throw new IllegalStateException("无法加载供货规则", error);
         }
     }
 
-    private void validate() {
+    public static SupplyRules parse(java.io.Reader input, ProductionOrderRules orders) {
+        var rules = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .create().fromJson(input, SupplyRules.class);
+        rules.validate(orders);
+        return rules;
+    }
+
+    private void validate(ProductionOrderRules orders) {
         if (townTiers.size() != 21 || townTiers.getFirst().points() != 0 || townSpecialGoods.size() != 8
                 || quotaDays != 7)
             throw new IllegalArgumentException("Invalid town supply rules");
@@ -100,7 +106,7 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
             for (var shelf : shelves) {
                 if (!shelf.keySet().equals(java.util.Set.of("herbalist", "smith")))
                     throw new IllegalArgumentException("Invalid supply shelf " + region);
-                shelf.values().forEach(goods -> goods.forEach(Goods::validate));
+                shelf.values().forEach(goods -> goods.forEach(item -> item.validate(orders)));
             }
         });
         sectTiers.forEach((id, tiers) -> {
@@ -113,7 +119,7 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
         });
         if (sectMaterialPrices.size() != REALMS.size() || sectMaterialPrices.stream().anyMatch(Map::isEmpty))
             throw new IllegalArgumentException("Invalid sect material assortment");
-        allGoods().forEach(Goods::validate);
+        allGoods().forEach(item -> item.validate(orders));
     }
 
     public List<Goods> allGoods() {

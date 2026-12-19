@@ -119,6 +119,9 @@ public final class YuanxianClient {
      */
     @SubscribeEvent
     static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut ignored) ->
+                        com.example.yuanxian.tuning.GameplayTuning.disconnect());
         com.example.yuanxian.resources.AppearanceResources.bind(net.minecraft.client.Minecraft.getInstance().getResourceManager());
         event.registerReloadListener((ResourceManagerReloadListener) resources -> {
             com.example.yuanxian.client.entity.FlyingSwordVisuals.reload();

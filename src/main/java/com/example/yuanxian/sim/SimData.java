@@ -5,6 +5,9 @@ import com.example.yuanxian.sim.data.EncounterTable;
 import com.example.yuanxian.sim.data.NpcHeartCatalogue;
 import com.example.yuanxian.sim.data.RealmTable;
 import com.example.yuanxian.sim.data.Rules;
+import com.example.yuanxian.sim.data.SimResources;
+import com.example.yuanxian.sim.commerce.CommerceRules;
+import com.example.yuanxian.sim.profession.ProfessionRules;
 import com.example.yuanxian.sim.life.LifeRules;
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,7 +31,32 @@ public record SimData(
         com.example.yuanxian.sim.profession.ProfessionRules professionRules,
         com.example.yuanxian.sim.fate.NpcFatePool npcFates,
         com.example.yuanxian.sim.economy.PlayerEconomyRules playerEconomy,
-        NpcHeartCatalogue npcHearts) {
+        NpcHeartCatalogue npcHearts, boolean liveTrade) {
+    public SimData(Rules rules, RealmTable realms, EncounterTable encounters, ContentTables.Names names,
+            List<ContentTables.Technique> techniques, ContentTables.Lore lore, List<ContentTables.Heritage> heritages,
+            List<ContentTables.SectTask> sectTasks, LifeRules lifeRules, CommerceRules commerceRules,
+            ProfessionRules professionRules, com.example.yuanxian.sim.fate.NpcFatePool npcFates,
+            com.example.yuanxian.sim.economy.PlayerEconomyRules playerEconomy, NpcHeartCatalogue npcHearts) {
+        this(rules, realms, encounters, names, techniques, lore, heritages, sectTasks, lifeRules,
+                commerceRules, professionRules, npcFates, playerEconomy, npcHearts, false);
+    }
+
+    /** 仅在线命簿跟随服务器已通过校验的报价和丹方；离线模拟保持调用方指定的固定输入。 */
+    public SimData withLiveTrade() {
+        return new SimData(rules, realms, encounters, names, techniques, lore, heritages, sectTasks, lifeRules,
+                commerceRules, professionRules, npcFates, playerEconomy, npcHearts, true);
+    }
+
+    public CommerceRules commerceRules() {
+        var trade = liveTrade ? SimResources.trade() : null;
+        return trade == null ? commerceRules : trade.commerce();
+    }
+
+    public ProfessionRules professionRules() {
+        var trade = liveTrade ? SimResources.trade() : null;
+        return trade == null ? professionRules : trade.professions();
+    }
+
     public SimData(Rules rules, RealmTable realms, EncounterTable encounters, ContentTables.Names names,
             List<ContentTables.Technique> techniques, ContentTables.Lore lore, List<ContentTables.Heritage> heritages,
             List<ContentTables.SectTask> sectTasks, LifeRules lifeRules,

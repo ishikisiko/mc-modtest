@@ -41,6 +41,10 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
         return fallback;
     }
     public static CommerceRules parse(String file, JsonObject root) {
+        return parse(file, root, ProductionOrderRules.get());
+    }
+
+    public static CommerceRules parse(String file, JsonObject root, ProductionOrderRules book) {
         try {
             fields(root,"schema","currency","stock_limit","interaction_range","station_range","rest_cooldown_ticks",
                     "rest_safe_ticks","action_interval_ticks","rest_health_fraction","rest_qi_fraction","offers","staff",
@@ -81,8 +85,8 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
                     for(String kind:List.of("buy","sell")) {
                         String id=kind+"_"+item.substring(item.indexOf(':')+1)+(quality==1?"":"_q"+quality);
                         int price=multiplier.multiply(java.math.BigDecimal.valueOf(kind.equals("buy")?buyPrice:sellPrice)).intValueExact();
-                        if (kind.equals("buy") && ProductionOrderRules.get().pills().containsKey(item))
-                            price = ProductionOrderRules.get().retail(item, quality);
+                        if (kind.equals("buy") && book.pills().containsKey(item))
+                            price = book.retail(item, quality);
                         if(!id.matches("[a-z0-9_]{1,96}")||!ids.add(id)||price<1||price>10_000)throw new IllegalArgumentException("Invalid pill price");
                         offers.add(new Offer(id,"herbalist",kind,item,1,price,"items",1,quality==1?initial:0,capacity,0,quality,0,0));
                     }
@@ -109,14 +113,13 @@ public record CommerceRules(String currency, int stockLimit, int interactionRang
                 int target=kind.equals("buy")&&pool.equals("items")?targets.getOrDefault(item,0):0;
                 if(target>capacity||target>0&&(!role.equals("herbalist")||!restocked.add(item)))throw new IllegalArgumentException("Invalid restock offer");
                 int price = integer(o, "price", 1, 10_000);
-                if (kind.equals("buy") && ProductionOrderRules.get().pills().containsKey(item)) {
-                    price = ProductionOrderRules.get().retail(item, 1);
+                if (kind.equals("buy") && book.pills().containsKey(item)) {
+                    price = book.retail(item, 1);
                     pillItems.add(item);
                 }
                 offers.add(new Offer(id,role,kind,item,quantity,price,pool,units,initial,capacity,medicine,0,target>0?restockDays:0,target));
             }
             if(!restocked.equals(targets.keySet()))throw new IllegalArgumentException("Restock requires matching shop offers");
-            var book = ProductionOrderRules.get();
             for (var entry : book.pills().entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
                 String item = entry.getKey();
                 if (pillItems.contains(item)) continue;

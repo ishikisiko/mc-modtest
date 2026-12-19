@@ -49,6 +49,11 @@ public record ProductionOrderRules(
             if (!id.startsWith("yuanxian:") || item.realm < 0 || item.realm > 4 || item.base < 1
                     || !pillTerms.containsKey(item.kind)) throw new IllegalArgumentException("Production pill " + id);
         }
+        if (materials.values().stream().anyMatch(price -> price <= 0)
+                || equipmentQuality.stream().anyMatch(rate -> rate <= 0)
+                || pillQuality.stream().anyMatch(rate -> rate <= 0)
+                || pillTerms.values().stream().anyMatch(terms -> terms.size() != 4 || terms.stream().anyMatch(n -> n < 1)))
+            throw new IllegalArgumentException("订单价格、品质倍率和交付条件必须为正数");
     }
 
     public Terms terms(Pill pill) {
@@ -73,7 +78,10 @@ public record ProductionOrderRules(
     }
 
     public static int realm(String region) { return Data.REGIONS.getOrDefault(region, -1); }
-    public static ProductionOrderRules get() { return Data.RULES; }
+    public static ProductionOrderRules get() {
+        var trade = SimResources.trade();
+        return trade == null ? Data.RULES : trade.orders();
+    }
 
     private static final class Data {
         private static final ProductionOrderRules RULES;

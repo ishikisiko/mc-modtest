@@ -1,0 +1,100 @@
+package com.example.yuanxian.tuning;
+
+import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.forging.ForgingRules;
+import com.example.yuanxian.forging.WorkshopRules;
+import com.example.yuanxian.kitchen.KitchenRules;
+import com.example.yuanxian.resources.BuiltinResources;
+import com.example.yuanxian.sim.commerce.ProductionOrderRules;
+import com.example.yuanxian.sim.data.SimResources;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.netty.buffer.Unpooled;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.Bootstrap;
+import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.neoforge.network.connection.ConnectionType;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class GameplayTuningTest {
+    private static TuningPayload original;
+
+    @BeforeAll static void start() throws Exception {
+        if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        original = TuningPayload.read(BuiltinResources::open);
+    }
+
+    @AfterEach void reset() {
+        GameplayTuning.disconnect();
+    }
+
+    private static void edit(Map<String, String> docs, String file, Consumer<JsonObject> change) {
+        var json = JsonParser.parseString(docs.get(file)).getAsJsonObject();
+        change.accept(json);
+        docs.put(file, json.toString());
+    }
+
+    @Test void sameApprovedRecipesReachPlayerNpcAndPricesAcrossWire() {
+        var docs = new HashMap<>(original.documents());
+        edit(docs, AlchemyRules.RESOURCE, json -> {
+            var first = json.getAsJsonArray("recipes").get(0).getAsJsonObject();
+            first.addProperty("duration_ticks", 320);
+            first.addProperty("output_count", 3);
+        });
+        edit(docs, TuningPayload.ORDERS, json -> json.addProperty("pillRetailRate", 130));
+        edit(docs, WorkshopRules.RESOURCE, json -> json.getAsJsonObject("operation_ticks").addProperty("grind", 41));
+        edit(docs, KitchenRules.RESOURCE, json -> json.getAsJsonArray("meals").get(0).getAsJsonObject().addProperty("ticks", 162));
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
+        try {
+            TuningPayload.CODEC.encode(buffer, new TuningPayload(docs));
+            GameplayTuning.receive(TuningPayload.CODEC.decode(buffer));
+            assertFalse(buffer.isReadable());
+        } finally {
+            buffer.release();
+        }
+        var recipe = AlchemyRules.get().recipe("huiling").orElseThrow();
+        var trade = SimResources.trade();
+        var npc = trade.professions().recipes().stream().filter(r -> r.id().equals(recipe.id())).findFirst().orElseThrow();
+        assertEquals(320, recipe.durationTicks());
+        assertEquals(recipe.durationTicks(), npc.durationTicks());
+        assertEquals(3, recipe.outputCount());
+        assertEquals(recipe.outputCount(), npc.outputCount());
+        assertEquals(41, WorkshopRules.get().operation_ticks().get("grind"));
+        assertEquals(162, KitchenRules.get().meals.getFirst().recipe().ticks());
+        assertEquals(130, ProductionOrderRules.get().pillRetailRate());
+        assertEquals(ProductionOrderRules.get().retail(recipe.output(), 1), trade.commerce().offer("buy_pill_huiling").price());
+        GameplayTuning.disconnect();
+        assertSame(AlchemyRules.bundled(), AlchemyRules.get());
+        assertNull(SimResources.trade());
+    }
+
+    @Test void invalidReferencesAndRegistrationChangesCannotPartiallyReplaceAnActiveSet() {
+        GameplayTuning.receive(original);
+        var previous = GameplayTuning.current();
+        var bad = new HashMap<>(original.documents());
+        edit(bad, AlchemyRules.RESOURCE, json -> json.getAsJsonArray("recipes").get(0).getAsJsonObject()
+                .getAsJsonArray("ingredients").set(0, new com.google.gson.JsonPrimitive("yuanxian:absent_herb")));
+        assertThrows(IllegalArgumentException.class, () -> GameplayTuning.receive(new TuningPayload(bad)));
+        bad.putAll(original.documents());
+        edit(bad, ForgingRules.RESOURCE, json -> json.getAsJsonArray("recipes").get(0).getAsJsonObject()
+                .addProperty("pattern", "yuanxian:another_pattern"));
+        assertThrows(IllegalArgumentException.class, () -> GameplayTuning.receive(new TuningPayload(bad)));
+        bad.putAll(original.documents());
+        edit(bad, KitchenRules.RESOURCE, json -> json.addProperty("knife_durability", 1));
+        assertThrows(IllegalArgumentException.class, () -> GameplayTuning.receive(new TuningPayload(bad)));
+        assertSame(previous, GameplayTuning.current());
+        assertSame(previous.trade(), SimResources.trade());
+    }
+}

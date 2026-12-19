@@ -1,6 +1,7 @@
 package com.example.yuanxian.sim.runtime.economy;
 
 import com.example.yuanxian.resources.BuiltinResources;
+import com.example.yuanxian.tuning.GameplayTuning;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
@@ -36,7 +37,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /** Public stock follows the bundled region bands and the current technique registry. */
-final class TianhengMarkets {
+public final class TianhengMarkets {
     static final String STORE = "tianheng_store";
     static final String AUCTION = "tianheng_auction";
     static final int LOTS = 8;
@@ -48,7 +49,7 @@ final class TianhengMarkets {
         // Open stock can also appear at auction. Keep the existing auction and price boundary.
         boolean stocks(int grade) { return grade > 0 && grade <= Math.max(shopGrade, openStockGrade); }
     }
-    record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, int previewTicks,
+    public record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, int previewTicks,
                  int lotTicks, int stepPercent, int npcReactionMin, int npcReactionMax) { }
     record Goods(String id, String title, String description, String kind, ItemStack stack, int price) {
         EconomyMenu.Row row() {
@@ -64,7 +65,11 @@ final class TianhengMarkets {
     private TianhengMarkets() { }
 
     private static final class Bundled { private static final Rules RULES = load(); }
-    static Rules rules() { return Bundled.RULES; }
+    public static Rules bundled() { return Bundled.RULES; }
+    static Rules rules() {
+        var active = GameplayTuning.current();
+        return active == null ? Bundled.RULES : active.market();
+    }
 
     static List<Goods> stock(RegistryAccess registry, String region, long day, CommerceRules commerce) {
         var result = new ArrayList<Goods>();
@@ -295,50 +300,54 @@ final class TianhengMarkets {
         try (var stream = BuiltinResources.open("/data/yuanxian/world_sim/tianheng_trade.json")) {
             if (stream == null) throw new IllegalStateException("天衡殿缺少交易规则");
             var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            if (json.get("schema").getAsInt() != 2) throw new IllegalArgumentException("天衡殿交易规则格式无效");
-            var bands = new LinkedHashMap<String, Band>();
-            json.getAsJsonObject("realms").entrySet().forEach(entry -> {
-                var value = entry.getValue().getAsJsonObject();
-                int grade = value.get("shop_grade").getAsInt();
-                int openGrade = value.has("open_stock_grade") ? value.get("open_stock_grade").getAsInt() : 0;
-                int price = value.get("fallback_price").getAsInt();
-                int material = value.get("material_price").getAsInt();
-                var herbs = materialIds(value, "herbs");
-                var metals = materialIds(value, "metals");
-                long distinct = Stream.concat(herbs.stream(), metals.stream()).distinct().count();
-                if (grade < 1 || grade > 3 || openGrade < 0 || openGrade > 3
-                        || price <= 0 || material <= 0 || material > TianhengAuctionData.PRICE_LIMIT
-                        || distinct != herbs.size() + metals.size() || distinct < LOTS)
-                    throw new IllegalArgumentException("天衡殿境界档位无效");
-                bands.put(entry.getKey(), new Band(grade, openGrade, price, herbs, metals, material));
-            });
-            var regions = new LinkedHashMap<String, String>();
-            json.getAsJsonObject("regions").entrySet().forEach(entry -> {
-                String band = entry.getValue().getAsString();
-                if (!bands.containsKey(band)) throw new IllegalArgumentException("天衡殿州城档位无效");
-                regions.put(entry.getKey(), band);
-            });
-            int perRealm = json.get("shelf_per_realm").getAsInt();
-            int preview = json.get("preview_seconds").getAsInt();
-            int lot = json.get("lot_seconds").getAsInt();
-            int step = json.get("bid_step_percent").getAsInt();
-            int reactionMin = json.get("npc_reaction_min_seconds").getAsInt();
-            int reactionMax = json.get("npc_reaction_max_seconds").getAsInt();
-            long dedicatedStock = com.example.yuanxian.combat.art.RealmArtTimeline.all().stream()
-                    .filter(spec -> spec.realm() >= 1 && spec.realm() <= 3)
-                    .collect(java.util.stream.Collectors.groupingBy(
-                            com.example.yuanxian.combat.art.RealmArtTimeline::realm, java.util.stream.Collectors.counting()))
-                    .values().stream().mapToLong(Long::longValue).max().orElse(0);
-            if (bands.size() != 5 || regions.size() != 8 || perRealm < 1
-                    || 1 + dedicatedStock > EconomyMenu.MAX_ROWS
-                    || preview < 1 || preview > 60 || lot < 10 || lot > 180 || step < 1 || step > 100
-                    || reactionMin < 1 || reactionMax < reactionMin || reactionMax >= lot)
-                throw new IllegalArgumentException("天衡殿交易规则无效");
-            return new Rules(Map.copyOf(regions), java.util.Collections.unmodifiableMap(bands),
-                    perRealm, preview * 20, lot * 20, step, reactionMin, reactionMax);
+            return parse(json);
         } catch (IOException failure) {
             throw new IllegalStateException("无法读取天衡殿交易规则", failure);
         }
+    }
+
+    public static Rules parse(JsonObject json) {
+        if (json.get("schema").getAsInt() != 2) throw new IllegalArgumentException("天衡殿交易规则格式无效");
+        var bands = new LinkedHashMap<String, Band>();
+        json.getAsJsonObject("realms").entrySet().forEach(entry -> {
+            var value = entry.getValue().getAsJsonObject();
+            int grade = value.get("shop_grade").getAsInt();
+            int openGrade = value.has("open_stock_grade") ? value.get("open_stock_grade").getAsInt() : 0;
+            int price = value.get("fallback_price").getAsInt();
+            int material = value.get("material_price").getAsInt();
+            var herbs = materialIds(value, "herbs");
+            var metals = materialIds(value, "metals");
+            long distinct = Stream.concat(herbs.stream(), metals.stream()).distinct().count();
+            if (grade < 1 || grade > 3 || openGrade < 0 || openGrade > 3
+                    || price <= 0 || material <= 0 || material > TianhengAuctionData.PRICE_LIMIT
+                    || distinct != herbs.size() + metals.size() || distinct < LOTS)
+                throw new IllegalArgumentException("天衡殿境界档位无效");
+            bands.put(entry.getKey(), new Band(grade, openGrade, price, herbs, metals, material));
+        });
+        var regions = new LinkedHashMap<String, String>();
+        json.getAsJsonObject("regions").entrySet().forEach(entry -> {
+            String band = entry.getValue().getAsString();
+            if (!bands.containsKey(band)) throw new IllegalArgumentException("天衡殿州城档位无效");
+            regions.put(entry.getKey(), band);
+        });
+        int perRealm = json.get("shelf_per_realm").getAsInt();
+        int preview = json.get("preview_seconds").getAsInt();
+        int lot = json.get("lot_seconds").getAsInt();
+        int step = json.get("bid_step_percent").getAsInt();
+        int reactionMin = json.get("npc_reaction_min_seconds").getAsInt();
+        int reactionMax = json.get("npc_reaction_max_seconds").getAsInt();
+        long dedicatedStock = com.example.yuanxian.combat.art.RealmArtTimeline.all().stream()
+                .filter(spec -> spec.realm() >= 1 && spec.realm() <= 3)
+                .collect(java.util.stream.Collectors.groupingBy(
+                        com.example.yuanxian.combat.art.RealmArtTimeline::realm, java.util.stream.Collectors.counting()))
+                .values().stream().mapToLong(Long::longValue).max().orElse(0);
+        if (bands.size() != 5 || regions.size() != 8 || perRealm < 1
+                || 1 + dedicatedStock > EconomyMenu.MAX_ROWS
+                || preview < 1 || preview > 60 || lot < 10 || lot > 180 || step < 1 || step > 100
+                || reactionMin < 1 || reactionMax < reactionMin || reactionMax >= lot)
+            throw new IllegalArgumentException("天衡殿交易规则无效");
+        return new Rules(Map.copyOf(regions), java.util.Collections.unmodifiableMap(bands),
+                perRealm, preview * 20, lot * 20, step, reactionMin, reactionMax);
     }
 
     private static List<String> materialIds(JsonObject band, String key) {

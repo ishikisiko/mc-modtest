@@ -11,9 +11,9 @@ public final class WorkshopItems {
     private WorkshopItems(){}
     public static Map<String,DeferredItem<com.example.yuanxian.item.ForgePatternItem>> registerAdditionalPatterns(DeferredRegister.Items register){
         var result=new LinkedHashMap<String,DeferredItem<com.example.yuanxian.item.ForgePatternItem>>();
-        for(var craft:WorkshopRules.get().crafts())if(craft.armor()||craft.tool()&&craft.requires_pattern()
+        for(var craft:WorkshopRules.bundled().crafts())if(craft.armor()||craft.tool()&&craft.requires_pattern()
                 ||craft.weapon()&&!Set.of("qingfeng_sword","lingxiao_spear").contains(craft.recipe())){
-            var recipe=ForgingRules.get().recipe(craft.recipe()).orElseThrow();
+            var recipe=ForgingRules.bundled().recipe(craft.recipe()).orElseThrow();
             var id=net.minecraft.resources.ResourceLocation.parse(recipe.pattern()).getPath();
             result.put(id,register.registerItem(id,p->new com.example.yuanxian.item.ForgePatternItem(p,recipe.id())));
         }
@@ -21,7 +21,7 @@ public final class WorkshopItems {
     }
     public static Map<String,DeferredItem<WorkpieceItem>> register(DeferredRegister.Items register){
         Map<String,DeferredItem<WorkpieceItem>> result=new LinkedHashMap<>();
-        for (var craft : WorkshopRules.get().crafts()) {
+        for (var craft : WorkshopRules.bundled().crafts()) {
             if (com.example.yuanxian.forging.array.DingCrafting.requiresDing(craft.recipe())) continue;
             for (int stage = 0; stage < STAGES.size(); stage++) {
             final int n=stage;String id="workpiece_"+craft.recipe()+"_"+STAGES.get(stage);

@@ -1,5 +1,7 @@
 package com.example.yuanxian.forging;
 
+import com.example.yuanxian.resources.BuiltinResources;
+import com.example.yuanxian.tuning.GameplayTuning;
 import com.google.gson.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -89,8 +91,12 @@ public record WorkshopRules(int version, int shape_percent, int strike_ticks,
         }catch(IOException e){throw new IllegalArgumentException("Invalid workshop JSON",e);}
     }
     private static final class Holder{static final WorkshopRules VALUE=load();}
-    public static WorkshopRules get(){return Holder.VALUE;}
-    private static WorkshopRules load(){try(var in=WorkshopRules.class.getResourceAsStream(RESOURCE)){
+    public static WorkshopRules bundled() { return Holder.VALUE; }
+    public static WorkshopRules get() {
+        var active = GameplayTuning.current();
+        return active == null ? bundled() : active.workshop();
+    }
+    private static WorkshopRules load(){try(var in=BuiltinResources.open(RESOURCE)){
         if(in==null)throw new IllegalStateException("Missing workshop rules");
         return parse(new InputStreamReader(in,StandardCharsets.UTF_8));
     }catch(IOException e){throw new IllegalStateException(e);}}

@@ -111,8 +111,8 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        // All payloads share a protocol; the journal now carries first-craft intents and progress.
-        assertEquals("116", ModPayloads.PROTOCOL_VERSION);
+        // 同一协议还会在原版配方前同步制作与交易表。
+        assertEquals("118", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test

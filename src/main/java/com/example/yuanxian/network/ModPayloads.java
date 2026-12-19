@@ -37,7 +37,8 @@ public final class ModPayloads {
     // 协议114增加东荒剑坪熟练度转移。
     // 协议115增加军帖、战况及战后关令的只读同步。
     // 协议117增加品质取物器的玩家功法操作与回执。
-    public static final String PROTOCOL_VERSION = "117";
+    // 协议118在原版配方之前同步服务端校验过的制作和交易规则。
+    public static final String PROTOCOL_VERSION = "118";
 
     private ModPayloads() {
     }
@@ -48,6 +49,8 @@ public final class ModPayloads {
 
     private static void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToClient(com.example.yuanxian.tuning.TuningPayload.TYPE, com.example.yuanxian.tuning.TuningPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.example.yuanxian.tuning.GameplayTuning.receive(payload)));
         registrar.playToClient(com.example.yuanxian.tide.TideViewFrame.TYPE,
                 com.example.yuanxian.tide.TideViewFrame.STREAM_CODEC,
                 (frame, context) -> context.enqueueWork(() -> com.example.yuanxian.tide.TideViewFrame.receive(frame)));

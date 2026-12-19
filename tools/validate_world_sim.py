@@ -3,7 +3,7 @@
 
 Checks, each failure printed as ``<check>: <file>: <detail>``:
 
-- data: every file under ``data/yuanxian/world_sim/`` parses and has ``"schema": 1``; the eight known files
+- data: each file under ``data/yuanxian/world_sim/`` matches its runtime format; the eight known files
   (rules, realms, encounters, names, techniques, heritages, lore, sect_tasks) have their required fields, enum values, positive
   weights and unique ids, and agree with each other (realm ids and stages named by rules and encounters,
   site kinds named by encounters exist in lore, every technique/artifact grade an encounter or genesis can
@@ -48,6 +48,19 @@ LANG_REL = Path("src/main/resources/assets/yuanxian/lang")
 SIM_REL = Path("src/main/java/com/example/yuanxian/sim")
 
 SCHEMA = 1
+# 两张交易表直接映射到 Java record，没有 schema 字段，按其完整顶层字段验证。
+TRADE_FIELDS = {
+    'production_orders.json': {
+        'equipment', 'pills', 'materials', 'equipmentQuality', 'pillQuality', 'equipmentOrderRate',
+        'pharmacyOrderRate', 'pillRetailRate', 'maxChoices', 'specialEvery', 'pillTerms',
+    },
+    'supply_unlocks.json': {
+        'town_tiers', 'town_order_points', 'town_special_goods', 'book_commissions', 'sect_tiers',
+        'sect_procurement', 'sect_linlang_tiers', 'sect_guest_manuals', 'tribute', 'quota_days', 'core_volumes',
+        'sect_regional_goods', 'sect_hall_perks', 'hall_discount_percent', 'hall_early_percent', 'equipment_weights',
+        'sect_barter', 'sect_material_prices', 'school_hall_manuals',
+    },
+}
 KNOWN_FILES = ("rules.json", "realms.json", "encounters.json", "names.json", "techniques.json", "heritages.json",
                "lore.json", "sect_tasks.json")
 TASK_KINDS = ("patrol", "tribute", "courier")
@@ -613,8 +626,12 @@ def check_data(root: Path, report: Report) -> dict:
         doc = load_json(path, report)
         if doc is None:
             continue
-        if not isinstance(doc, dict) or doc.get("schema") != SCHEMA:
-            report.error("data", rel, f"schema must be {SCHEMA}")
+        schema = 2 if rel == 'tianheng_trade.json' else SCHEMA
+        if rel in TRADE_FIELDS:
+            if not isinstance(doc, dict) or doc.keys() != TRADE_FIELDS[rel]:
+                report.error("data", rel, "fields do not match the trade table")
+        elif not isinstance(doc, dict) or doc.get("schema") != schema:
+            report.error("data", rel, f"schema must be {schema}")
         docs[rel] = doc
         if rel not in KNOWN_FILES:
             report.notes.append(f"{rel}: parsed and schema-checked only (not a file this validator cross-checks)")

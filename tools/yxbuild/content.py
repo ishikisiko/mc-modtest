@@ -29,6 +29,7 @@ WORLD = ('capitals/', 'dungeon/', 'expedition/', 'housing/', 'lord_manors/', 're
          'dimension_type/', 'capital_landmark/')
 RULES = ('recipe/', 'advancement/', 'tags/', 'loot_table/', 'function/', 'yuanxian/', 'story/',
          'world_sim/', 'qi/', 'tribulation/', 'flying_sword/', 'enchantment/', 'loot_modifiers/', 'neoforge/')
+CRAFTING = {'alchemy/rules.json', 'forging/rules.json', 'forging/workshop.json', 'kitchen/rules.json'}
 COMBAT = ('realm_art_fx/', 'implement_fx/', 'player_animations/', 'combat/', 'flying_sword/',
           'particles/', 'textures/particle/')
 BLOCKS = ('models/block/', 'blockstates/', 'textures/block/', 'textures/effect/capital_landmark/',
@@ -42,7 +43,7 @@ def part_for(path, block_ids):
             return 'core'
         if key.startswith(WORLD) or key == 'roads/prototype.json':
             return 'world'
-        if key.startswith(RULES):
+        if key.startswith(RULES) or key in CRAFTING:
             return 'rules'
         return 'core'
     if path.startswith(('data/c/', 'data/minecraft/', 'data/neoforge/')):
