@@ -50,7 +50,14 @@ public final class TianhengMarkets {
         boolean stocks(int grade) { return grade > 0 && grade <= Math.max(shopGrade, openStockGrade); }
     }
     public record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, int previewTicks,
-                 int lotTicks, int stepPercent, int npcReactionMin, int npcReactionMax) { }
+                 int lotTicks, int stepPercent, int npcReactionMin, int npcReactionMax) {
+        public void checkItems(java.util.function.Consumer<String> check) {
+            bands.values().forEach(band -> {
+                band.herbs().forEach(check);
+                band.metals().forEach(check);
+            });
+        }
+    }
     record Goods(String id, String title, String description, String kind, ItemStack stack, int price) {
         EconomyMenu.Row row() {
             return new EconomyMenu.Row(id, title, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),

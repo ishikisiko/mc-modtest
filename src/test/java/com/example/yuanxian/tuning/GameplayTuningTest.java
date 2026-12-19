@@ -1,6 +1,7 @@
 package com.example.yuanxian.tuning;
 
 import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.cultivation.fate.HerbalLoreRuntime;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.forging.WorkshopRules;
 import com.example.yuanxian.forging.array.DingCrafting;
@@ -12,6 +13,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.netty.buffer.Unpooled;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -87,6 +89,38 @@ class GameplayTuningTest {
         assertNull(SimResources.trade());
     }
 
+    @Test void herbalLoreUsesOnlyIngredientsInTheCurrentSnapshot() {
+        var previous = HerbalLoreRuntime.materials();
+        assertTrue(previous.contains("yuanxian:frost_plume"));
+        var docs = new HashMap<>(original.documents());
+        edit(docs, AlchemyRules.RESOURCE, json -> {
+            for (var value : json.getAsJsonArray("recipes")) {
+                var recipe = value.getAsJsonObject();
+                if (recipe.get("id").getAsString().equals("qingshen")) {
+                    recipe.getAsJsonArray("ingredients").set(0, new com.google.gson.JsonPrimitive("yuanxian:sunroot"));
+                }
+            }
+        });
+        GameplayTuning.receive(new TuningPayload(docs));
+        assertFalse(AlchemyRules.get().isHerb("yuanxian:frost_plume"));
+        assertFalse(HerbalLoreRuntime.materials().contains("yuanxian:frost_plume"));
+        GameplayTuning.disconnect();
+        assertEquals(previous, HerbalLoreRuntime.materials());
+    }
+
+    @Test void itemChecksIncludeAuxiliaryInputsOutsideOrdinaryRecipes() {
+        var docs = new HashMap<>(original.documents());
+        edit(docs, TuningPayload.MARKET, json -> json.getAsJsonObject("realms").getAsJsonObject("qi_refining")
+                .getAsJsonArray("herbs").set(0, new com.google.gson.JsonPrimitive("example:auction_herb")));
+        edit(docs, KitchenRules.RESOURCE, json -> json.getAsJsonArray("tiers").get(1).getAsJsonObject()
+                .addProperty("catalyst", "example:catalyst"));
+        edit(docs, ForgingRules.RESOURCE, json -> json.getAsJsonObject("repair").getAsJsonObject("other_materials")
+                .addProperty("example:blade", "example:repair"));
+        var checked = new HashSet<String>();
+        TuningSnapshot.parse(new TuningPayload(docs)).checkItems(checked::add);
+        assertTrue(checked.containsAll(List.of("example:auction_herb", "example:catalyst", "example:blade", "example:repair")));
+    }
+
     @Test void invalidReferencesAndRegistrationChangesCannotPartiallyReplaceAnActiveSet() {
         GameplayTuning.receive(original);
         var previous = GameplayTuning.current();
@@ -97,6 +131,10 @@ class GameplayTuningTest {
         bad.putAll(original.documents());
         edit(bad, ForgingRules.RESOURCE, json -> json.getAsJsonArray("recipes").get(0).getAsJsonObject()
                 .addProperty("pattern", "yuanxian:another_pattern"));
+        assertThrows(IllegalArgumentException.class, () -> GameplayTuning.receive(new TuningPayload(bad)));
+        bad.putAll(original.documents());
+        edit(bad, ForgingRules.RESOURCE, json -> json.getAsJsonArray("recipes").get(0).getAsJsonObject()
+                .getAsJsonArray("traits").remove(0));
         assertThrows(IllegalArgumentException.class, () -> GameplayTuning.receive(new TuningPayload(bad)));
         bad.putAll(original.documents());
         edit(bad, KitchenRules.RESOURCE, json -> json.addProperty("knife_durability", 1));

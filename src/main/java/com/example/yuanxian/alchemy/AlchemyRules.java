@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Validated, immutable bundled alchemy data. No client input determines brewing or medicine. */
+/** 每次整批校验丹方，药材池和工位使用同一份不可变规则。 */
 public final class AlchemyRules {
     public static final String RESOURCE = "/data/yuanxian/alchemy/rules.json";
     public static final String FUEL = com.example.yuanxian.item.SpiritStoneTags.LOW_GRADE_REFERENCE;
@@ -74,6 +74,7 @@ public final class AlchemyRules {
     private final int useTicks;
     private final int cooldownTicks;
     private final List<Recipe> recipes;
+    private final List<String> herbIds;
     private final Effects effects;
     private final double[] qualityMultipliers = new double[4];
 
@@ -145,6 +146,7 @@ public final class AlchemyRules {
             }
         }
         recipes = List.copyOf(result);
+        herbIds = recipes.stream().flatMap(recipe -> recipe.ingredients().stream()).distinct().sorted().toList();
         for (String family : BASIC_MEDICINES) {
             Recipe base = recipe(family).orElseThrow(() -> invalid("recipes", "missing " + family));
             for (int tier = 2; tier <= 3; tier++) {
@@ -227,7 +229,8 @@ public final class AlchemyRules {
     }
     public Optional<Recipe> recipe(String id) { return recipes.stream().filter(r -> r.id().equals(id)).findFirst(); }
     public Optional<Recipe> recipeForFormula(String id) { return recipes.stream().filter(r -> r.formula().equals(id)).findFirst(); }
-    public boolean isHerb(String id) { return recipes.stream().anyMatch(r -> r.ingredients().contains(id)); }
+    public List<String> herbIds() { return herbIds; }
+    public boolean isHerb(String id) { return herbIds.contains(id); }
     private static void fields(JsonObject o, String... expected) {
         Set<String> names = Set.of(expected);
         for (String name : o.keySet()) if (!names.contains(name)) throw invalid(name, "unknown field");

@@ -26,11 +26,7 @@ public final class HerbalLoreRuntime {
             ResourceLocation.parse("yuanxian:herbal_lore_plants"));
     private HerbalLoreRuntime() { }
     public static void register() { NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, HerbalLoreRuntime::drops); }
-    private static final class Materials {
-        private static final List<String> ALL = AlchemyRules.get().recipes().stream()
-                .flatMap(recipe -> recipe.ingredients().stream()).distinct().sorted().toList();
-    }
-    public static List<String> materials() { return Materials.ALL; }
+    public static List<String> materials() { return AlchemyRules.get().herbIds(); }
     public static boolean plant(BlockState state) {
         return state.getBlock() instanceof BushBlock || state.getBlock() instanceof GrowingPlantBlock
                 || state.getBlock() instanceof FlowerPotBlock pot && pot.getPotted() != net.minecraft.world.level.block.Blocks.AIR

@@ -77,8 +77,10 @@ public final class GameplayTuning {
     }
 
     private static void checkItem(String item) {
-        if (!item.startsWith("#") && !BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(item))) {
-            throw new IllegalArgumentException("未注册的物品：" + item);
+        if (item.startsWith("#")) return;
+        var id = ResourceLocation.parse(item);
+        if (id.equals(BuiltInRegistries.ITEM.getDefaultKey()) || !BuiltInRegistries.ITEM.containsKey(id)) {
+            throw new IllegalArgumentException("物品未注册或为空气：" + item);
         }
     }
 

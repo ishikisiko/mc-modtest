@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Bundled production costs and effects, validated once on both sides. */
+/** 器谱、词条和修理费用按同一批数据校验。 */
 public final class ForgingRules {
     public static final int MAX_RECIPES = LearnedFormulas.MAX_RECIPES;
     public static final String RESOURCE = "/data/yuanxian/forging/rules.json";
@@ -136,6 +136,14 @@ public final class ForgingRules {
     public Optional<Recipe> recipe(String id){return recipes.stream().filter(r->r.id().equals(id)).findFirst();}
     public Optional<Recipe> forOutput(String id){return recipes.stream().filter(r->r.output().equals(id)).findFirst();}
     public Trait trait(String id){ForgeMark.requireTrait(id);return traits.get(id);}
+    public void checkItems(java.util.function.Consumer<String> check) {
+        recipes.forEach(recipe -> recipe.costs().keySet().forEach(check));
+        traits.values().forEach(trait -> trait.costs().keySet().forEach(check));
+        repairs.forEach((output, repair) -> {
+            check.accept(output);
+            repair.costs().keySet().forEach(check);
+        });
+    }
     public Map<String,Integer> costs(Recipe recipe,String trait){
         if(!recipe.traits().contains(trait))throw invalid("trait","not supported by recipe");
         Map<String,Integer> result=new TreeMap<>(recipe.costs());

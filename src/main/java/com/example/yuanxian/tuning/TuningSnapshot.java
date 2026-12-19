@@ -4,6 +4,7 @@ import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.forging.WorkshopRules;
 import com.example.yuanxian.forging.array.DingCrafting;
+import com.example.yuanxian.kitchen.FoodTier;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrderRules;
@@ -45,7 +46,7 @@ public record TuningSnapshot(TuningPayload source, AlchemyRules alchemy, Forging
         sameKeys("丹方", AlchemyRules.bundled().recipes(), alchemy.recipes(),
                 r -> List.of(r.id(), r.formula(), r.output(), r.stageBreakthrough()));
         sameKeys("器谱", ForgingRules.bundled().recipes(), forging.recipes(),
-                r -> List.of(r.id(), r.pattern(), r.output(), r.qualityTier(), r.infusionMaterial()));
+                r -> List.of(r.id(), r.pattern(), r.output(), r.qualityTier(), r.infusionMaterial(), r.traits()));
         var base = WorkshopRules.bundled();
         sameKeys("器坯", base.crafts(), workshop.crafts(),
                 c -> List.of(c.recipe(), c.kind(), c.requires_pattern(), c.forming_points()));
@@ -81,16 +82,15 @@ public record TuningSnapshot(TuningPayload source, AlchemyRules alchemy, Forging
     }
 
     void checkItems(Consumer<String> item) {
-        for (var recipe : forging.recipes()) {
-            recipe.costs().keySet().forEach(item);
-            for (String trait : recipe.traits()) forging.trait(trait).costs().keySet().forEach(item);
-            forging.repairCosts(recipe.output()).keySet().forEach(item);
-        }
+        forging.checkItems(item);
+        market.checkItems(item);
+        item.accept(workshop.spirit_ingredient());
         workshop.fuel_cost().keySet().forEach(item);
         workshop.grind_cost().keySet().forEach(item);
         workshop.training_cost().keySet().forEach(item);
         for (var prep : kitchen.preparations) prep.ingredients().forEach(i -> item.accept(i.item().toString()));
         for (var meal : kitchen.meals) meal.recipe().ingredients().forEach(i -> item.accept(i.item().toString()));
+        for (int tier = 2; tier <= FoodTier.MAX; tier++) item.accept(kitchen.heat(tier).catalyst().item().toString());
         for (var offer : trade.commerce().offers()) if (!offer.kind().equals("rest")) item.accept(offer.item());
         var orders = trade.orders();
         orders.equipment().keySet().forEach(item);
