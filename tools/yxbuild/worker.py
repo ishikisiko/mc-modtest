@@ -16,7 +16,8 @@ import uuid
 
 PAL = 'PlayerAnimationLibNeoforge-1.1.4+mc.1.21.1.jar'
 MODELS = 'src/main/resources/assets/yuanxian/models/'
-NO_MODEL_GOALS = {'compileJava', 'yxLogicTest', 'yxRulesTest', 'yxTuningTest', 'yxDungeonLoot', 'yxGuide'}
+FOCUSED_TESTS = ('yxLogicTest', 'yxRulesTest', 'yxReloadTest', 'yxTuningTest')
+NO_MODEL_GOALS = {'compileJava', *FOCUSED_TESTS, 'yxDungeonLoot', 'yxGuide'}
 
 
 def sha(path):

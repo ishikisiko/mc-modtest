@@ -165,8 +165,12 @@ def explain(build, selections):
         print('没有完整构建回执；以下逐项核对已有产物。')
     else:
         print(f'相对上次装配改变了 {len(changes)} 个输入：', *sorted(changes)[:16])
+    # 完整云山旧城仅供专项导出。八州聚合使用 capital_base，日常构建不缺这份输出。
+    jobs = JOBS.copy()
+    if not (build / 'generated/worldplan/manifest.json').is_file():
+        jobs.pop('worldplan', None)
     possible = set()
-    for owner, job in JOBS.items():
+    for owner, job in jobs.items():
         folder = build / 'generated' / owner
         manifest = folder / 'manifest.json'
         reason = ''
@@ -189,7 +193,7 @@ def explain(build, selections):
             print(f'{job["task"]}：{reason}')
     affected = set(possible)
     while True:
-        more = {owner for owner, job in JOBS.items() if affected.intersection(job['upstream'])} - affected
+        more = {owner for owner, job in jobs.items() if affected.intersection(job['upstream'])} - affected
         if not more:
             break
         affected.update(more)

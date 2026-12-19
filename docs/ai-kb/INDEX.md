@@ -100,7 +100,7 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 运行时资源瘦身：[建筑共享几何、宗门柱剖面、省城切片横排、炼器 OBJ 分量和标准资源包读取](../features/runtime-resource-packing.md)。
 
-[源仙 0.209.0 的 JAR 外置与整合包拆分调查](../features/yuanxian-content-split-20261220.md)：[交互报告](https://assets.ishiki333hhh.win/previews/yuanxian-content-split-20261220/index.html)可查文件归属和九次更新的变动范围。已完成离线试拆，游戏仍按单 JAR 交付。
+[源仙 0.209.0 的 JAR 外置与整合包拆分调查](../features/yuanxian-content-split-20261220.md)：[交互报告](https://assets.ishiki333hhh.win/previews/yuanxian-content-split-20261220/index.html)可查文件归属和九次更新的变动范围。0.210.0 提供完整 JAR 和分包版，详见[安装及覆盖目录](../features/yuanxian-content-packs.md)和[局部构建与测试](73_incremental_build.md)。
 
 灵膳与厨房：[十道灵膳、切配与砖灶接料](../../guidebook/getting_started/kitchen.md)。数值与配方由厨房规则供运行时和资源生成器共用。
 

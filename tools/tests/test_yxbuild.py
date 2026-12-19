@@ -24,7 +24,7 @@ from tools.yxbuild.files import digest, inventory, publishing, save, write
 from tools.yxbuild.guidebook import assemble as assemble_guide
 from tools.yxbuild.merge import check_layers, producer, road_layout
 from tools.yxbuild.ownership import combine
-from tools.yxbuild.receipts import compare, create, source_files, verify_prebuilt
+from tools.yxbuild.receipts import compare, create, explain, source_files, verify_prebuilt
 from tools.yxbuild.stage import run
 
 
@@ -134,13 +134,13 @@ class ColabTest(unittest.TestCase):
     @patch('tools.yxbuild.colab.submit', return_value={})
     def test_focused_jobs_do_not_request_an_artifact(self, submit):
         base = ['colab', '-s', 'offline', 'submit']
-        goals = ('test', 'yxRulesTest', 'yxTuningTest', 'yxCityDonghuang', 'compileJava', 'yxBundle', 'yxBundleTest',
+        goals = ('test', *worker.FOCUSED_TESTS, 'yxCityDonghuang', 'compileJava', 'yxBundle', 'yxBundleTest',
                  'yxRules', 'yxDist', 'yxVerifyBundle', 'yxCapitalBase', 'yxDungeonLoot', 'jar')
         for goal in goals:
             options = ['--goal', goal] if goal != 'jar' else []
             if goal == 'test':
                 options += ['--tests', '*RoadGeometryTest']
-            if goal in ('yxRulesTest', 'yxTuningTest'):
+            if goal in ('yxRulesTest', 'yxReloadTest', 'yxTuningTest'):
                 options += ['--tests', '*RulesTest' if goal == 'yxRulesTest' else '*GameplayTuningTest']
             with patch.object(sys, 'argv', base + options), patch('sys.stdout', new=io.StringIO()):
                 self.assertEqual(colab_main(), 0)
@@ -168,6 +168,14 @@ class ColabTest(unittest.TestCase):
 
 
 class OwnerTest(unittest.TestCase):
+    def test_default_plan_does_not_request_an_unbuilt_standalone_city(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('tools.yxbuild.receipts.ROOT', Path(tmp)):
+            with patch('sys.stdout', new=io.StringIO()) as log:
+                explain(Path(tmp) / 'build', {})
+            self.assertNotIn('generateWorldPlanAssets', log.getvalue())
+            self.assertIn('yxCapitalBase', log.getvalue())
+            self.assertIn('yxDungeonLoot', log.getvalue())
+
     def test_early_capital_exports_have_disjoint_regions_and_join_before_aggregation(self):
         seven, _ = capital_exports.commands('v9')
         eight, _ = capital_exports.commands('v10')

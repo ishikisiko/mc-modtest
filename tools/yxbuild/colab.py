@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 
-from .worker import PAL, canonical, key, sha
+from .worker import FOCUSED_TESTS, PAL, canonical, key, sha
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKER = Path(__file__).with_name('worker.py')
@@ -225,9 +225,9 @@ def main():
     cities = [JOBS['city_' + region]['task'] for region in REGIONS]
     send.add_argument('--goal', choices=('jar', 'yxBundle', 'yxBundleTest', 'yxDist', 'yxVerifyBundle', 'yxCoreJar',
                                          'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat', 'yxGuide',
-                                         'compileJava', 'yxLogicTest', 'yxRulesTest', 'yxTuningTest', 'test', *cities,
+                                         'compileJava', *FOCUSED_TESTS, 'test', *cities,
                                          'generateRoadPorts', 'yxCapitalBase', 'yxDungeonLoot', 'yxCheckParity'), default='jar',
-                      help='默认 jar；定向测试可用 test、yxLogicTest、yxRulesTest 或 yxTuningTest，单城用 yxCity…')
+                      help='默认 jar；定向测试可用 test 或 ' + '、'.join(FOCUSED_TESTS) + '，单城用 yxCity…')
     send.add_argument('--tests', action='append', default=[])
     send.add_argument('--require', action='append', default=[], help='额外的必要受管输入，例如采集用字体')
     send.add_argument('--jdk', default='/usr/lib/jvm/java-21-openjdk-amd64')
@@ -240,7 +240,7 @@ def main():
     if not re.fullmatch('[A-Za-z0-9._-]+', args.session) or args.session in ('.', '..'):
         parser.error('会话名无效')
     if args.command == 'submit':
-        if args.tests and args.goal not in ('jar', 'yxLogicTest', 'yxRulesTest', 'yxTuningTest', 'test'):
+        if args.tests and args.goal not in ('jar', 'test', *FOCUSED_TESTS):
             parser.error('只能在 jar、test 或定向测试入口指定测试')
         if args.goal == 'test' and not args.tests:
             parser.error('定向测试需要 --tests 指明用例')

@@ -107,9 +107,21 @@ smallSuite('Rules', [
     'forging/array/DingCraftingTest.java', 'kitchen/KitchenTierTest.java', 'sim/runtime/WorldSimAlchemySourceTest.java'
 ], ruleData)
 
-// 天衡殿核对招式目录及消耗，交易定价依赖妖兽材料。用正式生成器的结果覆盖相应数据。
+// 重载校验会读取妖兽材料定价，但不需要拍卖品关联的招式和遗迹。
+def materialData = tasks.register('yxMaterialData', Sync) {
+    dependsOn yxJobs.beast_materials.task
+    from(buildDirProvider.dir('generated/beast_materials/resources')) {
+        include 'data/yuanxian/beast_materials/materials.json'
+    }
+    into buildDirProvider.dir('yx/test/materials')
+}
+def reloadCases = ['tuning/GameplayTuningTest.java']
+def reloadData = files(ruleData, materialData)
+smallSuite('Reload', reloadCases, reloadData)
+
+// 天衡殿核对招式目录及消耗，时间轴和遗迹招式均取自正式生成器。
 def tuningData = tasks.register('yxTuningData', Sync) {
-    dependsOn yxJobs.realm_arts.task, yxJobs.beast_materials.task, yxJobs.encounters.task
+    dependsOn yxJobs.realm_arts.task, yxJobs.encounters.task
     from('src/main/resources') {
         include 'data/yuanxian/combat/**', 'data/yuanxian/yuanxian/technique/*.json'
         exclude 'data/yuanxian/combat/legacy_arts.json', 'data/yuanxian/combat/weapon/zhenyue_ruler.json'
@@ -120,13 +132,9 @@ def tuningData = tasks.register('yxTuningData', Sync) {
     from(buildDirProvider.dir('generated/realm_arts/resources')) {
         include 'data/yuanxian/combat/realm_art_timelines.json'
     }
-    from(buildDirProvider.dir('generated/beast_materials/resources')) {
-        include 'data/yuanxian/beast_materials/materials.json'
-    }
     into buildDirProvider.dir('yx/test/tuning')
 }
-smallSuite('Tuning', ['tuning/GameplayTuningTest.java', 'sim/runtime/economy/TianhengAuctionTest.java'],
-        files(ruleData, tuningData))
+smallSuite('Tuning', reloadCases + ['sim/runtime/economy/TianhengAuctionTest.java'], files(reloadData, tuningData))
 
 tasks.register('yxExplain') {
     group = 'yuanxian'
