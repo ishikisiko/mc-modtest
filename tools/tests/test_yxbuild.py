@@ -67,12 +67,14 @@ class ColabTest(unittest.TestCase):
     @patch('tools.yxbuild.colab.submit', return_value={})
     def test_focused_jobs_do_not_request_an_artifact(self, submit):
         base = ['colab', '-s', 'offline', 'submit']
-        goals = ('test', 'yxCityDonghuang', 'compileJava', 'yxBundle', 'yxBundleTest',
+        goals = ('test', 'yxRulesTest', 'yxTuningTest', 'yxCityDonghuang', 'compileJava', 'yxBundle', 'yxBundleTest',
                  'yxRules', 'yxDist', 'yxVerifyBundle', 'jar')
         for goal in goals:
             options = ['--goal', goal] if goal != 'jar' else []
             if goal == 'test':
                 options += ['--tests', '*RoadGeometryTest']
+            if goal in ('yxRulesTest', 'yxTuningTest'):
+                options += ['--tests', '*RulesTest' if goal == 'yxRulesTest' else '*GameplayTuningTest']
             with patch.object(sys, 'argv', base + options), patch('sys.stdout', new=io.StringIO()):
                 self.assertEqual(colab_main(), 0)
             self.assertEqual(submit.call_args.args[0].goal, goal)

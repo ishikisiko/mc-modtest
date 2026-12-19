@@ -66,26 +66,55 @@ if (providers.gradleProperty('yxPrebuilt').isPresent()) {
     }
 }
 
-// compileTestJava 默认会引入 main 的资源；此处只传编译后的类目录和测试依赖。
-// 白名单限于在空资源类路径实际跑过的用例。完整 test 的类路径保持不变。
-def logicSources = [
+// 常规 test 保持完整类路径。定向入口只编译列出的测试，并只接入实际需要的资源。
+def smallSuite = { String scope, List<String> selected, Object resources ->
+    def output = buildDirProvider.dir("classes/java/yx${scope}")
+    def compile = tasks.register("compileYx${scope}Test", JavaCompile) {
+        dependsOn 'compileJava'
+        source = fileTree('src/test/java/com/example/yuanxian') { include selected }
+        destinationDirectory = output
+        classpath = files(sourceSets.main.output.classesDirs, configurations.testCompileClasspath)
+    }
+    tasks.register("yx${scope}Test", Test) {
+        group = 'verification'
+        dependsOn compile
+        testClassesDirs = files(output)
+        classpath = files(output, sourceSets.main.output.classesDirs, resources, configurations.testRuntimeClasspath)
+        useJUnitPlatform()
+    }
+}
+smallSuite('Logic', [
     'worldplan/roads/RoadAStarTest.java',
     'cultivation/time/CultivationTimeMathTest.java', 'combat/foundation/HealingMathTest.java'
-]
-def logicClasses = buildDirProvider.dir('classes/java/yxLogic')
-def logicCompile = tasks.register('compileYxLogicTest', JavaCompile) {
-    dependsOn 'compileJava'
-    source = fileTree('src/test/java/com/example/yuanxian') { include logicSources }
-    destinationDirectory = logicClasses
-    classpath = files(sourceSets.main.output.classesDirs, configurations.testCompileClasspath)
+], files())
+
+def ruleData = tasks.register('yxRuleData', Sync) {
+    from('src/main/resources') {
+        include 'data/yuanxian/alchemy/*.json', 'data/yuanxian/crafting/*.json', 'data/yuanxian/forging/*.json',
+                'data/yuanxian/kitchen/*.json', 'data/yuanxian/spirit_stones/*.json', 'data/yuanxian/world_sim/*.json',
+                'data/yuanxian/wilderness/roster.json', 'data/yuanxian/tags/block/herbal_lore_plants.json',
+                'data/yuanxian/yuanxian/innate_fate/herbal_lore.json'
+    }
+    into buildDirProvider.dir('yx/test/rules')
 }
-tasks.register('yxLogicTest', Test) {
-    group = 'verification'
-    dependsOn logicCompile
-    testClassesDirs = files(logicClasses)
-    classpath = files(logicClasses, sourceSets.main.output.classesDirs, configurations.testRuntimeClasspath)
-    useJUnitPlatform()
+smallSuite('Rules', [
+    'alchemy/AlchemyRulesTest.java', 'alchemy/AlchemyBatchTest.java', 'alchemy/array/AlchemyArrayTest.java',
+    'block/ForgingDingTest.java', 'cultivation/fate/HerbalLoreTest.java',
+    'forging/ForgingCostsTest.java', 'forging/ForgingJeiRecipeTest.java', 'forging/ForgingTagCostsTest.java',
+    'forging/ForgingTest.java', 'forging/FoundryMathTest.java', 'forging/WorkshopTest.java',
+    'forging/array/DingCraftingTest.java', 'kitchen/KitchenTierTest.java', 'sim/runtime/WorldSimAlchemySourceTest.java'
+], ruleData)
+
+// 天衡殿的交易表会核对招式目录，时间轴必须来自正式生成器。
+def timeline = tasks.register('yxTuningTimeline', Sync) {
+    dependsOn yxJobs.realm_arts.task
+    from(buildDirProvider.dir('generated/realm_arts/resources')) {
+        include 'data/yuanxian/combat/realm_art_timelines.json'
+    }
+    into buildDirProvider.dir('yx/test/timeline')
 }
+smallSuite('Tuning', ['tuning/GameplayTuningTest.java', 'sim/runtime/economy/TianhengAuctionTest.java'],
+        files(ruleData, timeline))
 
 tasks.register('yxExplain') {
     group = 'yuanxian'

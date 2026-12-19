@@ -186,7 +186,7 @@ def main():
     cities = [JOBS['city_' + region]['task'] for region in REGIONS]
     send.add_argument('--goal', choices=('jar', 'yxBundle', 'yxBundleTest', 'yxDist', 'yxVerifyBundle', 'yxCoreJar',
                                          'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat', 'yxGuide',
-                                         'compileJava', 'yxLogicTest', 'test', *cities,
+                                         'compileJava', 'yxLogicTest', 'yxRulesTest', 'yxTuningTest', 'test', *cities,
                                          'generateRoadPorts', 'yxCheckParity'), default='jar',
                       help='默认 jar；只做定向测试用 test 或 yxLogicTest，只看单城用 yxCity…')
     send.add_argument('--tests', action='append', default=[])
@@ -201,8 +201,8 @@ def main():
     if not re.fullmatch('[A-Za-z0-9._-]+', args.session) or args.session in ('.', '..'):
         parser.error('会话名无效')
     if args.command == 'submit':
-        if args.tests and args.goal not in ('jar', 'yxLogicTest', 'test'):
-            parser.error('只有 jar、test 与 yxLogicTest 可以指定测试')
+        if args.tests and args.goal not in ('jar', 'yxLogicTest', 'yxRulesTest', 'yxTuningTest', 'test'):
+            parser.error('只能在 jar、test 或定向测试入口指定测试')
         if args.goal == 'test' and not args.tests:
             parser.error('定向测试需要 --tests 指明用例')
         print('构建目标：', args.goal, *args.tests, flush=True)
