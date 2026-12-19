@@ -93,7 +93,8 @@ def ruleData = tasks.register('yxRuleData', Sync) {
         include 'data/yuanxian/alchemy/*.json', 'data/yuanxian/crafting/*.json', 'data/yuanxian/forging/*.json',
                 'data/yuanxian/kitchen/*.json', 'data/yuanxian/spirit_stones/*.json', 'data/yuanxian/world_sim/*.json',
                 'data/yuanxian/wilderness/roster.json', 'data/yuanxian/tags/block/herbal_lore_plants.json',
-                'data/yuanxian/yuanxian/innate_fate/herbal_lore.json', 'data/yuanxian/immortal_equipment/catalogue.json'
+                'data/yuanxian/yuanxian/innate_fate/herbal_lore.json',
+                'data/yuanxian/equipment/catalogue.json', 'data/yuanxian/immortal_equipment/catalogue.json'
     }
     into buildDirProvider.dir('yx/test/rules')
 }
@@ -107,11 +108,13 @@ smallSuite('Rules', [
 
 // 天衡殿核对招式目录及消耗，交易定价依赖妖兽材料。用正式生成器的结果覆盖相应数据。
 def tuningData = tasks.register('yxTuningData', Sync) {
-    dependsOn yxJobs.realm_arts.task, yxJobs.beast_materials.task
+    dependsOn yxJobs.realm_arts.task, yxJobs.beast_materials.task, yxJobs.encounters.task
     from('src/main/resources') {
-        include 'data/yuanxian/combat/advanced_arts.json', 'data/yuanxian/combat/ascendant_arts.json',
-                'data/yuanxian/combat/early_realm_arts.json', 'data/yuanxian/combat/golden_core_arts.json',
-                'data/yuanxian/combat/locked_sword_arts.json', 'data/yuanxian/yuanxian/technique/*.json'
+        include 'data/yuanxian/combat/**', 'data/yuanxian/yuanxian/technique/*.json'
+        exclude 'data/yuanxian/combat/legacy_arts.json', 'data/yuanxian/combat/weapon/zhenyue_ruler.json'
+    }
+    from(buildDirProvider.dir('generated/encounters/resources')) {
+        include 'data/yuanxian/combat/**', 'data/yuanxian/legacy/encounters.json'
     }
     from(buildDirProvider.dir('generated/realm_arts/resources')) {
         include 'data/yuanxian/combat/realm_art_timelines.json'
