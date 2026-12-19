@@ -8,7 +8,9 @@ import tempfile
 import zipfile
 
 from tools.runtime_resources.pack import CONFIG, ResourceFiles, bank_sizes, pack
+from .catalog import RES, ROOT
 from .files import digest, files, load, publishing, write
+from .guidebook import entries as guide_entries
 from .resources import resource_layers
 
 SHARED = ('world', 'rules')
@@ -75,7 +77,10 @@ def partition(build):
     block_ids = {key[len(states):] for key in inventory if key.startswith(states)}
     parts = {name: dict(files={}, banks={}) for name in PARTS}
     for path, sha in inventory.items():
-        parts[part_for(path, block_ids)]['files'][path] = [authors[path], sha]
+        part = part_for(path, block_ids)
+        if part == 'guide' and authors[path] != 'static':
+            raise ValueError('指南须经 guidebook 或静态指南目录发布：' + path)
+        parts[part]['files'][path] = [authors[path], sha]
     for ident in sizes:
         if (states + ident + '.json' not in parts['blocks']['files']
                 or ASSETS + 'models/item/' + ident + '.json' not in parts['blocks']['files']
@@ -95,10 +100,10 @@ def archive(target, entries, method=zipfile.ZIP_DEFLATED):
         path = Path(temp) / target.name
         hashes = {}
         with zipfile.ZipFile(path, 'w') as dest:
-            for name, file in sorted(entries):
+            for name, file in sorted(entries, key=lambda entry: entry[0]):
                 if name in hashes:
                     raise ValueError('重复归档路径：' + name)
-                data = file.read_bytes()
+                data = file if isinstance(file, bytes) else file.read_bytes()
                 hashes[name] = digest(data)
                 dest.writestr(zipfile.ZipInfo(name), data, compress_type=method, compresslevel=level)
         with zipfile.ZipFile(path) as check:
@@ -107,7 +112,20 @@ def archive(target, entries, method=zipfile.ZIP_DEFLATED):
         path.replace(target)
 
 
+def build_guide(build):
+    # 指南入口由源码提供，文字和插图来自 yxGuidebook。冷构建也不需要任何城市或模型。
+    guide = build / 'yx/guidebook'
+    entries = [(GUIDE + path.relative_to(guide).as_posix(), path) for path in files(guide)]
+    with publishing(build / 'yx/content/guide') as out:
+        for prefix in (ASSETS + 'guideme_guides/', ASSETS + 'guides/'):
+            for name, data in guide_entries(ROOT / RES / prefix):
+                entries.append((prefix + name, data))
+        archive(out / 'guide.zip', entries)
+
+
 def build_part(build, name, reference, cache, budget, verify_all):
+    if name == 'guide':
+        return build_guide(build)
     root = build / 'yx/content'
     spec = load(root / 'inputs' / (name + '.json'))
     expected = {path: value[1] for path, value in spec['files'].items()}
@@ -122,9 +140,6 @@ def build_part(build, name, reference, cache, budget, verify_all):
         else:
             paths = [(path.relative_to(resources).as_posix(), path) for path in files(resources)
                      if report['logical_files'] or path.parent != resources / 'yuanxian_packed']
-            if name == 'guide':
-                guide = build / 'yx/guidebook'
-                paths.extend((GUIDE + path.relative_to(guide).as_posix(), path) for path in files(guide))
             archive(out / (name + '.zip'), paths)
             # 中间树不进入输出和 Gradle 缓存。
             shutil.rmtree(resources)

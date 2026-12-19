@@ -7,7 +7,7 @@ from unittest.mock import patch
 import zipfile
 
 from tools.runtime_resources.pack import CONFIG, pack
-from tools.yxbuild import bundle, content
+from tools.yxbuild import bundle, content, worker
 from tools.yxbuild.files import digest, files, inventory, load, save, write
 
 
@@ -31,12 +31,15 @@ class ContentBundleTest(unittest.TestCase):
         self.recipe = self.source / 'data/yuanxian/recipe/gate.json'
         write(self.recipe, dict(count=8))
         self.version = '0.1.0'
-        replace = patch('tools.yxbuild.resources.ROOT', self.build)
-        replace.start()
-        self.addCleanup(replace.stop)
-        replace = patch('tools.yxbuild.resources.RES', 'source/')
-        replace.start()
-        self.addCleanup(replace.stop)
+        for module in ('tools.yxbuild.resources', 'tools.yxbuild.content'):
+            replace = patch.multiple(module, ROOT=self.build, RES='source/')
+            replace.start()
+            self.addCleanup(replace.stop)
+
+    def test_cold_guide_has_no_dependency_on_world_or_model_manifests(self):
+        content.build_guide(self.build)
+        guide = bundle.logical(self.output / 'guide/guide.zip', None, 'guide')
+        self.assertEqual({'assets/yuanxian/guideme_guides/guide.json', content.GUIDE + 'start.md'}, set(guide))
 
     def plan(self):
         raw = self.build / 'yx/raw'
@@ -75,6 +78,14 @@ class ContentBundleTest(unittest.TestCase):
             with zipfile.ZipFile(out / f'yuanxian-{self.version}-{side}.zip') as dist:
                 self.assertEqual(count, len(dist.infolist()))
                 self.assertEqual(side == 'client', str(bundle.CONTENT / 'art.zip') in dist.namelist())
+        for goal, count in (('yxDist', 2), ('yxBundle', 8)):
+            job = self.build / 'jobs' / goal
+            records = worker.save_bundle(self.build, job / 'attempt', goal)
+            self.assertEqual(count, len(records))
+            write(job / 'state.json', dict(phase='succeeded', exit=0, artifacts=records))
+            self.assertEqual('succeeded', worker.status(job)['phase'])
+            (job / records[0]['file']).unlink()
+            self.assertEqual('invalid-artifact', worker.status(job)['phase'])
         root = self.build / 'bundle'
         key = 'data/yuanxian/loot_table/blocks/gate.json'
         self.assertEqual(digest(b'{}' + b'\n'), bundle.logical(self.build / 'core.jar', None, 'core')[key])

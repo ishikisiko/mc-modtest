@@ -1,0 +1,67 @@
+package com.example.yuanxian.resources;
+
+import com.example.yuanxian.alchemy.AlchemyRules;
+import com.example.yuanxian.forging.ForgingRules;
+import com.example.yuanxian.kitchen.KitchenRules;
+import com.example.yuanxian.sect.SectBlueprint;
+import com.example.yuanxian.sim.commerce.SupplyRules;
+import com.example.yuanxian.sim.fate.NpcFatePool;
+import com.example.yuanxian.worldplan.roads.RoadRules;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.StreamSupport;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import net.neoforged.fml.loading.LoadingModList;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** 由 yxBundleTest 在独立进程里执行，测试路径只有成品核心，没有源码资源目录。 */
+class InstalledBundleTest {
+    @Test void bothSidesUseTheActualInstallation() throws Exception {
+        if (LoadingModList.get() == null) LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        Path root = Path.of(System.getProperty("yuanxian.bundle"));
+        String version = System.getProperty("yuanxian.bundleVersion");
+        Path jar = root.resolve("mods/yuanxian-" + version + ".jar");
+        Path folder = root.resolve("config/yuanxian/content");
+        assertEquals(jar, Path.of(BuiltinResources.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
+        assertNull(getClass().getResource(AlchemyRules.RESOURCE));
+        try (var server = BuiltinResources.mount(folder, jar, version, false)) {
+            assertNotNull(RoadRules.load());
+            assertFalse(SectBlueprint.all().isEmpty());
+            assertFalse(AlchemyRules.get().recipes().isEmpty());
+            assertFalse(ForgingRules.get().recipes().isEmpty());
+            assertFalse(KitchenRules.get().meals.isEmpty());
+            assertFalse(SupplyRules.get().allGoods().isEmpty());
+            assertFalse(NpcFatePool.bundled().entries().isEmpty());
+            readOne(server, "data/yuanxian/structure/province_capitals/", ".nbt");
+            assertFalse(server.paths("assets/yuanxian/blockstates/").iterator().hasNext());
+            try (var core = PackedResourceStore.classpath()) {
+                String loot = core.entries().keySet().stream().filter(n -> n.contains("/loot_table/blocks/")).findFirst().orElseThrow();
+                assertTrue(core.open(loot).readAllBytes().length > 0);
+            }
+        }
+        try (var client = BuiltinResources.mount(folder, jar, version, true)) {
+            readOne(client, "assets/yuanxian/models/block/", ".json");
+            readOne(client, "assets/yuanxian/models/equipment/forging/", ".obj");
+            readOne(client, "assets/yuanxian/realm_art_fx/", ".rfx");
+            readOne(client, "assets/yuanxian/guides/", ".md");
+            client.clearCaches();
+            readOne(client, "assets/yuanxian/blockstates/", ".json");
+        }
+    }
+
+    private static void readOne(ContentBundle bundle, String prefix, String suffix) throws IOException {
+        String name = StreamSupport.stream(bundle.paths(prefix).spliterator(), false)
+                .filter(n -> n.endsWith(suffix)).findFirst().orElseThrow();
+        try (var stream = BuiltinResources.open(name)) {
+            assertNotNull(stream, name);
+            assertTrue(stream.read() >= 0, name);
+        }
+    }
+}

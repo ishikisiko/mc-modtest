@@ -23,9 +23,7 @@ public final class BuiltinResources {
         if (!Files.isRegularFile(file.findResource("META-INF", "yuanxian-split.json"))) return;
         Path folder = config().resolve("content");
         try {
-            var loaded = ContentBundle.load(folder, file.getFilePath(), info.getVersion().toString(), FMLEnvironment.dist.isClient());
-            bundle = loaded;
-            SimResources.bind(BuiltinResources::open, loaded::paths);
+            var loaded = mount(folder, file.getFilePath(), info.getVersion().toString(), FMLEnvironment.dist.isClient());
             NeoForge.EVENT_BUS.addListener((GameShuttingDownEvent event) -> {
                 try {
                     loaded.close();
@@ -37,6 +35,13 @@ public final class BuiltinResources {
         } catch (IOException error) {
             throw new UncheckedIOException(error.getMessage(), error);
         }
+    }
+
+    static ContentBundle mount(Path folder, Path jar, String version, boolean client) throws IOException {
+        var loaded = ContentBundle.load(folder, jar, version, client);
+        bundle = loaded;
+        SimResources.bind(BuiltinResources::open, loaded::paths);
+        return loaded;
     }
 
     static Path config() {

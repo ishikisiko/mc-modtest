@@ -29,7 +29,9 @@ class ColabTest(unittest.TestCase):
     @patch('tools.yxbuild.colab.submit', return_value={})
     def test_focused_jobs_do_not_request_an_artifact(self, submit):
         base = ['colab', '-s', 'offline', 'submit']
-        for goal in ('test', 'yxCityDonghuang', 'compileJava', 'jar'):
+        goals = ('test', 'yxCityDonghuang', 'compileJava', 'yxBundle', 'yxBundleTest',
+                 'yxRules', 'yxDist', 'yxVerifyBundle', 'jar')
+        for goal in goals:
             options = ['--goal', goal] if goal != 'jar' else []
             if goal == 'test':
                 options += ['--tests', '*RoadGeometryTest']
@@ -39,7 +41,7 @@ class ColabTest(unittest.TestCase):
         with patch.object(sys, 'argv', base + ['--goal', 'test']), patch('sys.stderr', new=io.StringIO()):
             with self.assertRaises(SystemExit):
                 colab_main()
-        self.assertEqual(submit.call_count, 4)
+        self.assertEqual(submit.call_count, len(goals))
 
     @patch('tools.yxbuild.colab.subprocess.run')
     def test_connection_loss_replays_only_idempotent_requests(self, run):

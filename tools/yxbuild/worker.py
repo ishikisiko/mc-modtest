@@ -63,11 +63,33 @@ def status(job):
     state = read(job / 'state.json')
     if 'exit' not in state and started(state['pid']) != state['start_ticks']:
         state.update(phase='interrupted', exit=-1)
-    if state.get('artifact'):
-        jar = job / state['artifact']['file']
-        if not jar.is_file() or sha(jar) != state['artifact']['sha256']:
+    records = state.get('artifacts', []) if not state.get('artifact') else [state['artifact']]
+    for record in records:
+        file = job / record['file']
+        if not file.is_file() or sha(file) != record['sha256']:
             state.update(phase='invalid-artifact', exit=-1)
+            break
     return state
+
+
+def save_bundle(build, run, goal):
+    source = build / ('distributions/yuanxian' if goal == 'yxDist' else 'bundle')
+    manifest = read(build / 'bundle/config/yuanxian/content/bundle.json')
+    files = sorted(path for path in source.rglob('*') if path.is_file())
+    if len(files) != (2 if goal == 'yxDist' else len(manifest['parts']) + 1):
+        raise RuntimeError('分包目录不完整或混入了额外文件')
+    records = []
+    for file in files:
+        target = run / 'delivery' / file.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(file, target)
+        target.chmod(0o444)
+        checksum = sha(target)
+        if checksum != sha(file):
+            raise RuntimeError('分包候选副本不完整：' + str(file))
+        records.append(dict(file=target.relative_to(run.parent).as_posix(), bytes=target.stat().st_size, sha256=checksum))
+    publish(run / 'bundle.json', manifest)
+    return records
 
 
 def launch(root, envelope, retry=False):
@@ -185,8 +207,13 @@ def execute(run):
                 update('artifact-ready', artifact={k: record[k] for k in ('file', 'sha256', 'bytes')})
                 if spec['tests']:
                     gradle('tests', ['test', *[arg for test in spec['tests'] for arg in ('--tests', test)]])
+            elif spec['goal'] in ('yxBundle', 'yxDist'):
+                gradle('assembly', [spec['goal']])
+                update('artifact-ready', artifacts=save_bundle(build, run, spec['goal']))
             else:
                 gradle('checks', [spec['goal'], *[arg for test in spec['tests'] for arg in ('--tests', test)]])
+                if spec['goal'] == 'yxVerifyBundle':
+                    shutil.copyfile(build / 'reports/yx/bundle-parity.json', run / 'bundle-parity.json')
             if output('git', 'status', '--porcelain', '-uno', cwd=workspace):
                 raise RuntimeError('构建改动了已跟踪源码')
             update('succeeded', exit=0)

@@ -23,16 +23,23 @@ def recipes = parts.collectEntries { part ->
     def taskName = part == 'core' ? 'yxCoreResources' : 'yx' + part.capitalize()
     def recipe = tasks.register(taskName, Exec) {
         group = 'yuanxian'
-        dependsOn plan
-        inputs.file(staging.map { it.file("inputs/${part}.json") }).withPathSensitivity(PathSensitivity.NAME_ONLY)
         inputs.files(encoder).withPathSensitivity(PathSensitivity.RELATIVE)
         outputs.dir(staging.map { it.dir(part) })
+        commandLine runner, '-B', '-m', 'tools.yxbuild.content', buildPath, part
         if (part == 'guide') {
             dependsOn 'yxGuidebook', 'yxVerifyGuide'
             inputs.dir(root.dir('yx/guidebook')).withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.files('tools/yxbuild/guidebook.py', fileTree('src/main/resources/assets/yuanxian') {
+                include 'guideme_guides/**', 'guides/**'
+            }).withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.property('runtime', yxRuntime)
+            outputs.cacheIf { true }
+        } else {
+            dependsOn plan
+            inputs.file(staging.map { it.file("inputs/${part}.json") }).withPathSensitivity(PathSensitivity.NAME_ONLY)
+            args '--jzlib'
+            yxPacking(delegate)
         }
-        commandLine runner, '-B', '-m', 'tools.yxbuild.content', buildPath, part, '--jzlib'
-        yxPacking(delegate)
     }
     [(part): recipe]
 }
@@ -76,6 +83,28 @@ tasks.register('yxDist', Exec) {
     inputs.dir(root.dir('bundle'))
     outputs.dir(root.dir('distributions/yuanxian'))
 }
+
+// 只用安装目录中的核心和分包测试。测试类路径不得意外带入 main 的资源或完整 JAR。
+def checks = root.dir('classes/java/yxBundleTest')
+def compileChecks = tasks.register('compileYxBundleTest', JavaCompile) {
+    dependsOn 'compileJava'
+    source = fileTree('src/bundleTest/java') { include '**/*.java' }
+    destinationDirectory = checks
+    classpath = files(sourceSets.main.output.classesDirs, configurations.testCompileClasspath)
+}
+tasks.register('yxBundleTest', Test) {
+    group = 'verification'
+    description = '从实际分包读取世界、规则、客户端资源和指南，不构建完整 JAR'
+    dependsOn bundle, compileChecks
+    inputs.dir(root.dir('bundle'))
+    testClassesDirs = files(checks)
+    classpath = files(checks, root.file("bundle/mods/yuanxian-${modVersion}.jar"), configurations.testRuntimeClasspath)
+    useJUnitPlatform()
+    maxHeapSize = '2g'
+    systemProperty 'yuanxian.bundleVersion', modVersion
+    doFirst { systemProperty 'yuanxian.bundle', root.dir('bundle').get().asFile.absolutePath }
+}
+
 tasks.register('yxVerifyBundle', Exec) {
     description = '从完整 JAR 和分包独立回读并比较全部逻辑资源'
     def full = tasks.named('jar', Jar).flatMap { it.archiveFile }
