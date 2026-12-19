@@ -8,6 +8,7 @@ python3 -m tools.yxbuild.colab -s SESSION status JOB
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -23,6 +24,7 @@ WORKER = Path(__file__).with_name('worker.py')
 CHUNKED = Path.home() / '.codex/skills/colab-operator/scripts/upload_chunked.py'
 CATALOGUE = 'exmod/mod_block_catalog.json'
 REMOTE = '/content/yuanxian-build'
+INLINE_LIMIT = 64 << 10
 
 
 def git(*args):
@@ -43,11 +45,9 @@ def object_ids(commit):
 
 
 def write_pack(commit, base, file):
-    ids = object_ids(commit)
+    ids = {commit} if base == commit else object_ids(commit)
     if base and base != commit:
         ids -= object_ids(base)
-    if base == commit:
-        ids = {commit}
     with file.open('wb') as stream:
         subprocess.run(['git', 'pack-objects', '--quiet', '--stdout'], cwd=ROOT, stdout=stream,
                        input=('\n'.join(sorted(ids)) + '\n').encode(), check=True)
@@ -67,7 +67,7 @@ def q(session, code, *, replay_safe=True):
             for line in reversed(response.stdout.splitlines()):
                 if line.startswith('YX:'):
                     return json.loads(line[3:])
-            reason = (response.stdout + response.stderr)[-800:]
+            reason = re.sub(r'[A-Za-z0-9+/]{128,}={0,2}', '[已省略传输内容]', (response.stdout + response.stderr)[-800:])
             if 'WebSocketConnectionClosedException' not in reason and 'Connection was lost.' not in reason:
                 break
         if not replay_safe or attempt:
@@ -86,9 +86,19 @@ def upload(session, path, destination, state):
                         '--state-dir', state / sha(path)], check=True)
 
 
-def probe(args):
+MATCHES = """
+def matches(k):
+ p=root/'objects'/k
+ if not p.is_file():return False
+ with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()==k
+"""
+
+
+def probe(args, spec):
+    # 在同一次往返里确定工具版本、可用基底、重复作业和已有的固定对象。
     return q(args.session, f"""
 (root/'objects').mkdir(exist_ok=True,parents=True)
+{MATCHES}
 jdk=Path({args.jdk!r})
 def version(*args):
  return sp.check_output(args,stderr=sp.STDOUT,text=True).splitlines()[0]
@@ -104,29 +114,66 @@ rev=''
 if base and (Path(base)/'.git').is_dir():
  rev=version('git','-C',base,'rev-parse','HEAD')
 else:base=''
-result=dict(environment=env,base=base,commit=rev,free=shutil.disk_usage(root).free)
+spec=json.loads({canonical(spec).decode()!r})
+spec['tools']=env
+ident=hashlib.sha256(json.dumps(spec,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+result=dict(environment=env,base=base,commit=rev,free=shutil.disk_usage(root).free,
+            existing=(root/'jobs'/ident/'state.json').is_file(),ident=ident,
+            known=[k for k in (spec['script'],spec['pal']) if matches(k)])
 """)
+
+
+def transfer(session, assets, prior, state):
+    """小差量随启动请求发送。大对象仍按摘要查重，由现有上传入口分流。"""
+    pending = {k: p for k, p in assets.items() if k not in prior['known']}
+    if sum(p.stat().st_size for p in pending.values()) <= INLINE_LIMIT:
+        return {k: base64.b64encode(p.read_bytes()).decode('ascii') for k, p in pending.items()}
+    known = q(session, MATCHES + f"result=[k for k in {list(pending)!r} if matches(k)]")
+    for checksum, path in pending.items():
+        if checksum not in known:
+            upload(session, path, REMOTE + '/objects/' + checksum, state)
+    return {}
+
+
+def install_objects(inline):
+    if not inline:
+        return ''
+    return f"""
+import base64,uuid
+{MATCHES}
+for checksum,content in {inline!r}.items():
+ if matches(checksum):continue
+ data=base64.b64decode(content,validate=True)
+ if hashlib.sha256(data).hexdigest()!=checksum:raise ValueError('差量传输对象损坏：'+checksum)
+ temp=root/'objects'/('.'+uuid.uuid4().hex)
+ try:
+  temp.write_bytes(data)
+  temp.replace(root/'objects'/checksum)
+ finally:temp.unlink(missing_ok=True)
+"""
 
 
 def submit(args):
     target = git('rev-parse', '--verify', args.revision + '^{commit}').decode().strip()
     tree = git('rev-parse', target + '^{tree}').decode().strip()
-    prior = probe(args)
     reserve = args.reserve_gib << 30
-    if prior['free'] < reserve:
-        raise RuntimeError('会话剩余空间不足')
     local_pal = ROOT / PAL
     script = sha(WORKER)
     spec = dict(commit=target, tree=tree, pal=sha(local_pal), catalog=hashlib.sha256(git('show', target + ':' + CATALOGUE)).hexdigest(),
-                script=script, jdk=args.jdk, tools=prior['environment'], goal=args.goal, tests=sorted(set(args.tests)),
+                script=script, jdk=args.jdk, goal=args.goal, tests=sorted(set(args.tests)),
                 workers=args.workers, jvmargs=args.jvmargs, reserve=reserve,
                 required={path: hashlib.sha256(git('show', target + ':' + path)).hexdigest()
                           for path in ['src/main/resources/assets/yuanxian/font/brush.ttf', *args.require]})
+    prior = probe(args, spec)
+    spec['tools'] = prior['environment']
     ident = key(spec)
+    if prior['ident'] != ident:
+        raise RuntimeError('远端和本地的作业编号不一致')
     print('作业编号：' + ident, flush=True)
-    existing = q(args.session, f"result=(root/'jobs'/{ident!r}/'state.json').is_file()")
-    if existing and not args.retry:
+    if prior['existing'] and not args.retry:
         return status(args.session, ident)
+    if prior['free'] < reserve:
+        raise RuntimeError('会话剩余空间不足')
     base = prior['commit']
     if args.full or (base and subprocess.run(['git', 'cat-file', '-e', base + '^{tree}'], cwd=ROOT,
                                             stderr=subprocess.DEVNULL).returncode):
@@ -136,21 +183,13 @@ def submit(args):
     with tempfile.TemporaryDirectory(dir=state) as temp:
         pack = Path(temp) / 'source.pack'
         write_pack(target, base, pack)
-        assets = {sha(pack): pack, spec['pal']: local_pal, script: WORKER}
-        envelope = dict(spec=spec, base=prior['base'] if base else '', base_commit=base, pack=sha(pack))
+        pack_id = sha(pack)
+        assets = {pack_id: pack, spec['pal']: local_pal, script: WORKER}
+        envelope = dict(spec=spec, base=prior['base'] if base else '', base_commit=base, pack=pack_id)
         print('固定源：', target, '对象包字节：', pack.stat().st_size, '基底：', base or '空')
-        known = q(args.session, f"""
-def matches(k):
- p=root/'objects'/k
- if not p.is_file():return False
- with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()==k
-result=[k for k in {list(assets)!r} if matches(k)]
-""")
-        for checksum, path in assets.items():
-            if checksum not in known:
-                upload(args.session, path, REMOTE + '/objects/' + checksum, state)
+        inline = transfer(args.session, assets, prior, state)
         # 常规提交按作业编号去重。--retry 可能启动新的尝试，回执丢失时只能查询。
-        return q(args.session, f"""
+        return q(args.session, install_objects(inline) + f"""
 script=root/'objects'/{script!r}
 if hashlib.sha256(script.read_bytes()).hexdigest()!={script!r}:raise RuntimeError('作业脚本不完整')
 result=runpy.run_path(str(script))['launch'](root,json.loads({canonical(envelope).decode()!r}),{args.retry!r})
@@ -188,7 +227,7 @@ def main():
                                          'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat', 'yxGuide',
                                          'compileJava', 'yxLogicTest', 'yxRulesTest', 'yxTuningTest', 'test', *cities,
                                          'generateRoadPorts', 'yxCheckParity'), default='jar',
-                      help='默认 jar；只做定向测试用 test 或 yxLogicTest，只看单城用 yxCity…')
+                      help='默认 jar；定向测试可用 test、yxLogicTest、yxRulesTest 或 yxTuningTest，单城用 yxCity…')
     send.add_argument('--tests', action='append', default=[])
     send.add_argument('--require', action='append', default=[], help='额外的必要受管输入，例如采集用字体')
     send.add_argument('--jdk', default='/usr/lib/jvm/java-21-openjdk-amd64')

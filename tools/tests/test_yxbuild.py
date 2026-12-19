@@ -28,6 +28,42 @@ from tools.yxbuild.stage import run
 
 
 class ColabTest(unittest.TestCase):
+    def test_small_delta_is_checked_before_atomic_publish_and_tolerates_replay(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'objects').mkdir()
+            pack = root / 'new.pack'
+            pack.write_bytes(b'incremental source')
+            key = worker.sha(pack)
+            target = root / 'objects' / key
+            known = 'c' * 64
+            with patch.object(colab, 'q') as remote, patch.object(colab, 'upload') as upload:
+                inline = colab.transfer('test', {known: root / 'ignored', key: pack}, {'known': [known]}, root)
+                remote.assert_not_called()
+                upload.assert_not_called()
+            self.assertEqual(list(inline), [key])
+            target.write_bytes(b'incomplete')
+            scope = {'root': root, 'hashlib': colab.hashlib}
+            with self.assertRaisesRegex(ValueError, '差量传输对象损坏'):
+                exec(colab.install_objects({key: 'YmFk'}), scope)
+            self.assertEqual(target.read_bytes(), b'incomplete')
+            for _ in range(2):
+                exec(colab.install_objects(inline), scope)
+                self.assertEqual(target.read_bytes(), pack.read_bytes())
+                self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_large_delta_preserves_deduplication_and_upload_routing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pack = root / 'full.pack'
+            pack.write_bytes(b'x' * (colab.INLINE_LIMIT + 1))
+            key = worker.sha(pack)
+            with patch.object(colab, 'q', side_effect=[[key], []]), patch.object(colab, 'upload') as upload:
+                self.assertEqual({}, colab.transfer('test', {key: pack}, {'known': []}, root))
+                upload.assert_not_called()
+                self.assertEqual({}, colab.transfer('test', {key: pack}, {'known': []}, root))
+                upload.assert_called_once_with('test', pack, colab.REMOTE + '/objects/' + key, root)
+
     def test_repeated_delta_checkouts_can_still_read_the_first_tree(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
