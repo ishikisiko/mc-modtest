@@ -5,7 +5,7 @@ from math import floor
 import numpy as np
 
 from .beiyuan import native_sites
-from . import access, masonry, streets
+from . import access, masonry, streets, steps
 from .street_details import install
 from .terrain import FRAME, LAMP, PAVE, SOURCE, STONE, WATER, route, route_rows, wall_points
 from province_capitals.vegetation import collect_trees, enclosed_columns
@@ -88,6 +88,12 @@ def layout(w, cfg, region):
                 w.set(x,y+i,z,f'minecraft:bamboo[age=1,leaves={leaves},stage={int(i == height-1)}]')
     w.routes = data['routes']
     route_rows(w,cfg['scale'],cfg['lift'])
+    # 横街经过殿前平台时，先按门前整段的标高接平，缓坡移到平台外。
+    for name,a,b,A,B,level in cfg.get('street_landings',()):
+        road = next(row for row in w.route_rows if row['id']==name)
+        for point in road['points']:
+            if a<=point[0]<A and b<=point[2]<B:
+                point[1] = level
     return data
 
 
@@ -224,17 +230,9 @@ def stalls(w, shops, counters, reserved):
 
 
 def door_flight(w, points, stilts):
-    access.join_step(w,points,timber=stilts)
     for i,(x,y,z) in enumerate(points[:-1]):
         state = 'minecraft:spruce_planks' if stilts else PAVE
-        for u,h,v in points[max(i-1,0):i+2]:
-            if h < y:
-                state = access.stair((x-u,z-v),timber=stilts)
-        # 双扇门外已有承托，首级只替换踏面，不拆掉门台下的桩柱。
-        if i == 0:
-            if points[1][1] < y:
-                w.set(x,y-1,z,state)
-        else:
+        if i:
             access.surface(w,x,y-1,z,state,bridge=stilts,pier=i%access.DESIGN['pier_interval']==1)
         w.walkways[x,z] = y
     gx,gy,gz = points[-1]
@@ -243,6 +241,8 @@ def door_flight(w, points, stilts):
 
 def door_paths(w, data, reserved):
     """坡屋用短阶接巷，吊脚楼的步桥在水中单独立桩。首尾点分别是门前平台和既有道路。"""
+    rows,cols = np.indices(w.ground.shape)
+    free = ~reserved & (w.blocks[w.ground+1,rows,cols]==0) & (w.blocks[w.ground+2,rows,cols]==0)
     for home,path in data['door_paths'].items():
         cx,cz,y,q,width,depth,_,_,stilts,_ = data['houses'][int(home)]
         dx,dz = STEPS[q]
@@ -252,12 +252,20 @@ def door_paths(w, data, reserved):
         # 两端算进通道，尤其是走下最后一级时，低侧的第三格不能被雨棚占据。
         gy = path[-1][1]
         plan = [(u,v) for u,_,v in path]
+        if len(plan)-1<2*abs(gy-h) and abs(gy-h)>=2 and not access.flight_space(plan,~reserved,(dx,dz)):
+            # 原图中的一格转角短梯无法封边，向同一片街地延伸；穿过门台时保持原有高度。
+            def goal(x,z,n):
+                height = int(w.ground[z,x])+1
+                return height==gy and n>=2*abs(gy-h)
+            plan = access.find_route((a,b),(dx,dz),free,w.ground,goal)
         heights = access.grades(plan,w.ground,h-1,gy-1)
         points = [[u,level+1,v] for (u,v),level in zip(plan,heights)]
         if any(reserved[z,x] for x,_,z in points[1:-1]):
             raise ValueError(('接巷穿过已占地块',home))
-        w.city['access_paths'].append(dict(building_id=f'ward_{int(home):03}',points=points,length=len(path)-1))
+        w.city['access_paths'].append(dict(building_id=f'ward_{int(home):03}',points=points,length=len(plan)-1))
         door_flight(w,points,stilts)
+        for x,z in plan:
+            free[z,x] = False
         # 正对门的直梯沿另一扇门接第二列。转弯巷和侧接街口仍用原图中的窄路。
         if any((x,z)!=(a+i*dx,b+i*dz) for i,(x,z) in enumerate(plan)):
             continue
@@ -283,7 +291,7 @@ def landmark_streets(w, cfg, reserved, region):
         free[z,x] = False
     profile = streets.road_surfaces.settings()['profiles'][region]
     deck,_ = streets.pave_streets(w,rows,free,(),None,profile)
-    streets.finish_streets(w,deck,profile)
+    w.street[deck>=0] = deck[deck>=0]
     w.route_rows.extend(rows)
 
 
@@ -302,16 +310,22 @@ def build(w, data, out, cfg, models):
     w.ground[b:B,a:A] = level
     w.blocks[:,b:B,a:A] = 0
     w.blocks[level,b:B,a:A] = w.code('minecraft:grass_block')
-    for route in w.route_rows:
-        for x,_,z in route['points']:
+    lots = reserved.copy()
+    for road in w.route_rows:
+        for x,_,z in road['points']:
             reserved[z,x] = True
-    stairways(w,reserved)
+    w.street = street_deck(w,lots)
     for index,row in enumerate(data['houses']):
         add_house(w,index,row,reserved)
+    lots |= reserved & (w.street<0)
     door_paths(w,data,reserved)
     landmark_streets(w,cfg,reserved,region)
     city['coverage'].update(buildings=len(city['buildings']),houses=sum(b['role']=='house' for b in city['buildings']))
     stalls(w,data['market'],data['counters'],reserved)
+    for (x,z),feet in w.walkways.items():
+        w.street[z,x] = feet-1
+    profile = streets.road_surfaces.settings()['profiles'][region]
+    streets.finish_streets(w,w.street,profile,lots)
     with np.load(inputs(region)[1], allow_pickle=False) as source:
         field = {key:source[key] for key in ('details','pixels','flags','materials','actors')}
         if 'slants' in source:
@@ -320,36 +334,19 @@ def build(w, data, out, cfg, models):
     install(w, field, out, data["market_detail_layers"])
 
 
-def stairways(w, reserved):
-    """高侧铺一级半格踏步。斜街按该段的主要行进方向铺满路幅，桥仍保留木踏板。"""
-    stairs = {}
+def street_deck(w, reserved):
+    """取体素稿中已经铺好的路幅。高桥和地面分开，不把边沟、广场和屋基算作坡口。"""
+    deck = np.full(w.ground.shape,-1,np.int16)
+    paving = {PAVE, STONE, 'minecraft:spruce_planks', f"yuanxian:manor_{w.city['region_id']}_paving"}
     for road in w.route_rows:
-        points = road['points']
-        for i,(a,b) in enumerate(zip(points,points[1:])):
-            if a[1] == b[1]:
+        for (x,z),(rank,y,_) in steps.sections(road['points'],road['width']).items():
+            if not (0<=x<w.w and 0<=z<w.d) or reserved[z,x]:
                 continue
-            (lx,_,lz),(x,y,z) = (a,b) if a[1]<b[1] else (b,a)
-            dx,dz = x-lx,z-lz
-            if dx and dz:
-                start,end = points[max(0,i-3)],points[min(len(points)-1,i+4)]
-                if abs(end[0]-start[0]) > abs(end[2]-start[2]):
-                    dz = 0
-                else:
-                    dx = 0
-            facing = DIRECTIONS[STEPS.index((dx,dz))]
-            radius = road['width']//2
-            for side in range(-radius,radius+1):
-                u,v = x+dz*side,z-dx*side
-                if not (0 <= u < w.w and 0 <= v < w.d and 0 <= u-dx < w.w and 0 <= v-dz < w.d):
-                    continue
-                if reserved[v,u] and side:
-                    continue
-                if not w.blocks[y,v,u] or w.blocks[y+1:y+3,v,u].any():
-                    continue
-                if w.blocks[y,v-dz,u-dx] or not w.blocks[y-1,v-dz,u-dx]:
-                    continue
-                material = w.states[w.blocks[y,v,u]]
-                block = 'minecraft:spruce_stairs' if material=='minecraft:spruce_planks' else 'yuanxian:road_grey_flagstone_stairs'
-                stairs[u,y,v] = f'{block}[facing={facing},half=bottom,shape=straight,waterlogged=false]'
-    for pos,state in stairs.items():
-        w.set(*pos,state)
+            if rank==(0,0):
+                deck[z,x] = y
+                continue
+            for level in (y,y-1,y+1):
+                if w.states[w.blocks[level,z,x]] in paving and not w.blocks[level+1:level+3,z,x].any():
+                    deck[z,x] = level
+                    break
+    return deck

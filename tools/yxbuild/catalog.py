@@ -276,7 +276,7 @@ job('yxCapitalDonors', 'capital_donors', '-m tools.yxbuild.donors neighborhoods'
 job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
     [*CITY_CODE, *WORLD, *MODSET, *MANOR, *LANGUAGE, 'blueprints/qianji/**', 'tools/qianji/**',
      'tools/tianheng/**', 'blueprints/tianheng/**', FONT], package=False, node=True)
-CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**',
+CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**', 'config/roads/prototype.json',
               'tools/tianheng/components.py', 'tools/tianheng/runtime.py', 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',
               'tools/road_port_sources.py', *READER,
               'tools/npcgen/__init__.py', 'tools/npcgen/street_roles.py', AUTHOR + 'streets.json',

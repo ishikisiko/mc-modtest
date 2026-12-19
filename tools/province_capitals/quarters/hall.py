@@ -671,6 +671,8 @@ def hall_one(p):
 
 def build_hall(w):
     from .banks import hall_three, hall_two
+    from province_capitals.blueprint_plan import road_surfaces
+    from province_capitals.renovation.steps import tread
 
     r = w.r
     s = w.c["tianheng"]
@@ -701,12 +703,16 @@ def build_hall(w):
             h = -1 - dh
             for u in range(-side - 1, side + 2):
                 # 灵岳的门前路在平台上北折接原台阶，魔域的车道贴着东侧路缘。
-                if r == "lingyue" and v >= 4 and u >= -1 or r == "moyu" and v >= 4 and u < 0:
+                if r == "lingyue" and v >= 4 and u >= -1 or r == "moyu" and (v > 4 or v == 4 and u < 0):
                     continue
                 p.fill(u, h, v, u, 5, v, None)
                 for j in range(max(-6, h - 3), h):
                     p.put(u, j, v, k.st)
                 p.put(u, h, v, k.flag((u + v) % 3))
+                if drop == 1 and v == 4:
+                    # 魔域门前只降一级，垂带在横街前收头，给地火鼎路留出完整路幅。
+                    p.put(u, h + 1, v, tread(road_surfaces.settings()['profiles'][r]['main']))
+                    continue
                 if 3 < v <= drop + 3:
                     p.put(u, h + 1, v, stair("stone_brick", p.q + 2))
                 if abs(u) > side:

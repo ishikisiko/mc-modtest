@@ -1,6 +1,6 @@
 """折街市厅以及正对东荒主街和城门的两处住宅。"""
 
-from province_capitals.renovation import access
+from province_capitals.renovation.steps import tread
 
 from .architecture import bench, facade, lip, patio, roof
 from .hall import court_floor, garden, lattice_panel, plaque, stone_lamp
@@ -106,8 +106,8 @@ def trading_house(w):
         for z in range(371, 375):
             y = 17 - max(0, z - 372)
             w.put(x, y, z, k.foot)
-            if z > 371:
-                w.put(x, y, z, access.stair((0, -1)))
+            if z > 371 and 121 < x < 127:
+                w.put(x, y, z, tread(STREET, (0, -1)))
             if x in (121, 127):
                 w.put(x, y + 1, z, k.foot)
                 if z in (371, 374):

@@ -3,7 +3,7 @@ import numpy as np
 
 from province_capitals.blueprint_plan import road_surfaces
 from province_capitals.vegetation import enclosed_columns
-from . import access, frontage
+from . import access, frontage, steps
 from .landmarks import patterns
 from .terrain import STONE, WATER, route
 
@@ -35,9 +35,6 @@ def street_strip(row, deck, available, doors, ground):
     for i in range(len(grades)-2,-1,-1):
         grades[i] = min(grades[i],grades[i+1]+1)
     # 轴线决定横断面。同层路口共用旧坪，越过低街的高桥保留独立高度。
-    strip = {}
-    half = row['width']//2
-    offsets = range(1+half-row['width'],half+1)
     for i,(x,_,z) in enumerate(points):
         y = grades[i]
         if deck[z,x]>=0 and abs(int(deck[z,x])-y)<=1:
@@ -46,16 +43,9 @@ def street_strip(row, deck, available, doors, ground):
             previous = points[i-1][1]
             y = max(previous-1,min(previous+1,y))
         points[i] = [x,y,z]
-        for dz in offsets:
-            for dx in offsets:
-                u,v = x+dx,z+dz
-                if not (0<=u<available.shape[1] and 0<=v<available.shape[0] and available[v,u]):
-                    continue
-                distance = dx*dx+dz*dz
-                if (u,v) not in strip or distance < strip[u,v][0]:
-                    strip[u,v] = distance, y, i
     row['points'] = points
-    return strip
+    return {p:section for p,section in steps.sections(points,row['width']).items()
+            if 0<=p[0]<available.shape[1] and 0<=p[1]<available.shape[0] and available[p[1],p[0]]}
 
 
 def pave_streets(w, roads, available, doors, approach, profile, west_bank=None):
@@ -69,7 +59,7 @@ def pave_streets(w, roads, available, doors, approach, profile, west_bank=None):
         if approach and row['id']==approach['road']:
             continue
         strip = street_strip(row,deck,available,doors,w.ground)
-        for (x,z),(distance,y,i) in strip.items():
+        for (x,z),(rank,y,i) in strip.items():
             y = access.landing_grade(x,z,y,doors)
             if deck[z,x]>=0 and abs(int(deck[z,x])-y)<=1:
                 continue
@@ -77,7 +67,7 @@ def pave_streets(w, roads, available, doors, approach, profile, west_bank=None):
             bridge = gap >= access.DESIGN['bridge_gap'] or (water[z,x] and gap>1)
             material = profile['bridge' if bridge else 'main']
             access.surface(w,x,y,z,material,bridge=bridge,
-                           pier=distance==0 and i%access.DESIGN['pier_interval']==0)
+                           pier=rank==(0,0) and i%access.DESIGN['pier_interval']==0)
             if west_bank and w.bridge_landings[z,x] and not water[z,x] and not bridge:
                 # 近水的石街侧面也用连续的条石收底。
                 w.set(x,y-1,z,STONE)
@@ -90,28 +80,10 @@ def pave_streets(w, roads, available, doors, approach, profile, west_bank=None):
     return deck,owners
 
 
-def finish_streets(w, deck, profile):
-    """铺连续路边和踏步。路口统一按总路幅收边，支巷的接入处不横穿一道边石。"""
-    special = getattr(w,'frontage_paving',{})
-    for z,x in zip(*np.nonzero(deck>=0)):
-        if (x,z) in special or (x,z) in w.walkways:
-            continue
-        y = int(deck[z,x])
-        material = w.states[w.blocks[y,z,x]]
-        if material not in (profile['main'],profile['bridge']):
-            continue
-        outer = False
-        lower = []
-        for dx,dz in access.DIRECTIONS.values():
-            u,v = x+dx,z+dz
-            if not (0<=u<w.w and 0<=v<w.d) or deck[v,u]<0:
-                outer = True
-            elif int(deck[v,u]) == y-1:
-                lower.append((-dx,-dz))
-        if lower:
-            w.set(x,y,z,access.stair(lower[0],timber=material==profile['bridge']))
-        elif outer and material == profile['main']:
-            w.set(x,y,z,profile['shoulder'])
+def finish_streets(w, deck, profile, blocked=None):
+    if blocked is None:
+        blocked = np.zeros_like(deck,bool)
+    steps.finish(w,deck,profile,blocked)
 
 
 def connect(w,cfg,plots,region):
@@ -146,4 +118,4 @@ def join_after_gates(w,plan):
         if w.blocks[y+1:y+3,z,x].any() or y < w.ground[z,x] or not w.blocks[y,z,x]:
             available[z,x] = False
     access.link_doors(w,doors,available,deck,owners,profile)
-    finish_streets(w,deck,profile)
+    finish_streets(w,deck,profile,~available)

@@ -103,48 +103,77 @@ def find_route(start, direction, available, ground, goal, *, target=None, deck=N
 def grades(path, ground, start, end):
     """逐行择高，锁定首尾。优先让转角和门台保持水平，陡坡必须有足够的踏步长度。"""
     last = len(path)-1
-    costs = {start: 0}
+    gentle = last >= 2*abs(end-start)
+    costs = {(start,False): 0}
     parents = []
     for i,(x,z) in enumerate(path[1:],1):
         choices = {}
         previous = {}
         turn = i < last and path[i-1][0] != path[i+1][0] and path[i-1][1] != path[i+1][1]
-        for h, cost in costs.items():
-            for y in (h,h+1,h-1):
+        for (h,stepped), cost in costs.items():
+            toward = (end>h)-(end<h)
+            for y in (h,h+toward) if toward and not (gentle and stepped) else (h,):
                 if abs(y-end) > last-i:
                     continue
                 price = cost + COST['earthwork']*abs(y-int(ground[z,x]))
-                if y < min(start,end) or y > max(start,end):
-                    price += COST['grade']
                 if y != h:
                     price += COST['stair']
                     if turn or i == last or i < DESIGN['landing_depth']:
                         price += COST['turn']
-                if price < choices.get(y, float('inf')):
-                    choices[y] = price
-                    previous[y] = h
+                key = y,y!=h
+                if price < choices.get(key, float('inf')):
+                    choices[key] = price
+                    previous[key] = h,stepped
         parents.append(previous)
         costs = choices
-    if end not in costs:
+    if not costs:
         raise ValueError(('接巷长度不足以放下台阶', path[0], start, path[-1], end))
+    key = min(costs,key=costs.get)
     heights = [end]
     for row in reversed(parents):
-        heights.append(row[heights[-1]])
+        key = row[key]
+        heights.append(key[0])
     return heights[::-1]
 
 
-def stair(direction, *, timber=False):
-    block = DESIGN['timber_stairs' if timber else 'stone_stairs']
-    return f'{block}[facing={FACING[direction]},half=bottom,shape=straight,waterlogged=false]'
+def flight_space(path, free, direction):
+    """直段整幅都要容得下踏步和两道垂带。"""
+    dx,dz = direction
+    margin = DESIGN['minimum_flight_width']//2 + DESIGN['flight_border']
+    for i,(x,z) in enumerate(path):
+        if (x,z)!=(path[0][0]+i*dx,path[0][1]+i*dz):
+            return False
+        for side in range(-margin,margin+1):
+            u,v = x+dz*side,z-dx*side
+            if not (0<=u<free.shape[1] and 0<=v<free.shape[0] and free[v,u]):
+                return False
+    return True
 
 
-def join_step(w, points, *, timber=False):
-    """接巷的终点属于原街。上行进街时，最后一级也要从低侧走得上去。"""
-    if len(points) < 2:
-        return
-    (u,h,v),(x,y,z) = points[-2:]
-    if y > h:
-        w.set(x,y-1,z,stair((x-u,z-v),timber=timber))
+def lengthen(path, rise, free):
+    """窄巷不够放坡时，在空地内平移一段直线，给两处转角和缓坡留出长度。"""
+    turns = sum(a[0]!=c[0] and a[1]!=c[1] for a,c in zip(path,path[2:]))
+    # 把直段向外绕成一个矩形，新增四个转角。
+    need = 2*abs(rise)+turns+4-(len(path)-1)
+    if need<=0:
+        return path
+    depth = (need+1)//2
+    taken = set(path)
+    for i,(x,z) in enumerate(path[:-2]):
+        dx,dz = path[i+1][0]-x,path[i+1][1]-z
+        for j in range(min(len(path)-1,i+2*DESIGN['lane_width']),i+1,-1):
+            if path[j]!=(x+dx*(j-i),z+dz*(j-i)):
+                continue
+            for sign in (1,-1):
+                def offset(k,side):
+                    a,b = path[k]
+                    return a+side*sign*dz,b-side*sign*dx
+                extra = [offset(i,d) for d in range(1,depth)]
+                extra.extend(offset(k,depth) for k in range(i,j+1))
+                extra.extend(offset(j,d) for d in range(depth-1,0,-1))
+                if all((a,b) not in taken and 0<=a<free.shape[1] and 0<=b<free.shape[0] and free[b,a] for a,b in extra):
+                    return path[:i+1]+extra+path[j:]
+    return path
 
 
 def surface(w, x, y, z, material, *, support=None, bridge=False, pier=False):
@@ -155,16 +184,19 @@ def surface(w, x, y, z, material, *, support=None, bridge=False, pier=False):
     if bridge:
         if pier:
             w.blocks[ground+1:y,z,x] = w.code(FRAME)
-    elif ground+1 < y:
-        w.blocks[ground+1:y,z,x] = w.code(STONE)
+    elif ground < y:
+        w.blocks[ground:y,z,x] = w.code(STONE)
     w.blocks[y,z,x] = w.code(material)
     w.blocks[y+1:max(ground+1,y+4),z,x] = 0
 
 
 def landing_grade(x, z, y, doors):
-    """街面穿过门台时，按距门台的步数限制高差，让整幅接坡同步升降。"""
+    """门外先留矩形平台。坡面按正交轴的较远一侧收束，四角不切出斜齿。"""
     for door in doors:
-        distance = abs(x-door.x)+abs(z-door.z)
+        dx,dz = door.direction
+        forward = (x-door.x)*dx+(z-door.z)*dz
+        side = abs((x-door.x)*dz-(z-door.z)*dx)
+        distance = max(0, -forward, forward-DESIGN['landing_depth']+1, side-DESIGN['lane_width']//2)
         if distance < abs(y-door.y):
             y = max(door.y-distance, min(door.y+distance, y))
     return y
@@ -214,10 +246,14 @@ def link_doors(w, doors, available, deck, owners, profile):
             return deck[z,x] >= 0 and abs(int(deck[z,x])-door.y) <= length
         path = find_route(start, door.direction, open_ground, ground, goal, deck=deck)
         gx,gz = path[-1]
+        rise = int(deck[gz,gx])-door.y
+        if len(path)-1 < 2*abs(rise) and abs(rise)>=2:
+            free = open_ground & (deck<0)
+            if len(path)-1>abs(rise) or not flight_space(path,open_ground,door.direction):
+                path = lengthen(path,rise,free)
         heights = grades(path, ground, door.y, int(deck[gz,gx]))
         points = [[u,h+1,v] for (u,v),h in zip(path,heights)]
         owner = owners[gx,gz]
-        join_step(w,points)
         w.walkways[gx,gz] = heights[-1]+1
         w.city['access_paths'].append(dict(building_id=door.owner, road_id=owner, points=points, length=len(path)-1))
         for (u,v),h in zip(path[:-1],heights):
@@ -228,11 +264,6 @@ def link_doors(w, doors, available, deck, owners, profile):
             w.walkways[u,v] = h+1
         for i,((u,v),h) in enumerate(zip(path[:-1],heights)):
             dx,dz = path[i+1][0]-u,path[i+1][1]-v
-            ascent = None
-            if i and heights[i-1] < h:
-                ascent = u-path[i-1][0],v-path[i-1][1]
-            elif heights[i+1] < h:
-                ascent = -dx,-dz
             radius = DESIGN['lane_width']//2
             for shift in range(-radius,radius+1):
                 a,b = u+dz*shift,v-dx*shift
@@ -246,8 +277,6 @@ def link_doors(w, doors, available, deck, owners, profile):
                 material = profile['civic' if door.civic else 'lane']
                 if bridge:
                     material = profile['bridge']
-                if ascent:
-                    material = stair(ascent, timber=bridge)
                 surface(w,a,h,b,material,support=ground[b,a],bridge=bridge,
                         pier=shift==0 and i%DESIGN['pier_interval']==0)
                 deck[b,a] = h

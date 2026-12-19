@@ -45,9 +45,16 @@ class RoadPortsTest(unittest.TestCase):
 
     def test_item_validator_recognizes_registered_road_blocks(self):
         from validate_mod_items import road_items
-        self.assertEqual(road_items(),{'road_grey_flagstone_slab','road_grey_setts_slab','road_grey_ashlar_slab',
-                                       'road_grey_flagstone_stairs','road_grey_setts_stairs','road_stone_guardrail',
-                                       'road_diagonal_paving'})
+        profiles = json.loads((ROOT/'blueprints/province_capitals/blueprint_plan/road_surfaces.json').read_text())['profiles']
+        surfaces = {p[key] for p in profiles.values() for key in ('main','shoulder','lane','civic')}
+        style = json.loads((ROOT/'config/roads/prototype.json').read_text())['style']
+        shapes = set()
+        for family in ('slabs','stairs'):
+            self.assertEqual(surfaces,{s['full'] for s in style[family]})
+            for spec in style[family]:
+                self.assertEqual('yuanxian:block/lord_manors/'+spec['full'].split(':')[1],spec['texture'])
+                shapes.add(spec['id'])
+        self.assertEqual(road_items(),shapes|{'road_stone_guardrail','road_diagonal_paving'})
 
     def test_diagonal_uses_baked_triangles_and_existing_stone_ingredients(self):
         generated = assets()

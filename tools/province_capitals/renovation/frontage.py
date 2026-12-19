@@ -3,9 +3,6 @@ import math
 
 import numpy as np
 
-STAIRS='yuanxian:road_grey_flagstone_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]'
-
-
 def scene_flight(plan,route_id):
     manor=next(s['new'] for s in plan['sites'] if s['id']=='manor')
     field=next(s['new'] for s in plan['sites'] if s['id']=='player_land')
@@ -27,7 +24,7 @@ def flight(low_z,low_y,high_z,high_y):
 
 
 def build(w,spec,deck,private):
-    from .terrain import PAVE,STONE,WARM
+    from .terrain import STONE,WARM
     road=next(r for r in w.route_rows if r['id']==spec['road'])
     crossing=next(r for r in w.route_rows if r['id']==spec['crossing'])
     manor=next(b for b in w.city['buildings'] if b['id']=='lord_manor')
@@ -49,9 +46,9 @@ def build(w,spec,deck,private):
     low=int(w.ground[foot+1,center])
     paving={}
     def strip(x,radius,rows):
-        for z,y,step in rows:
+        for z,y,_ in rows:
             for u in range(x-radius,x+radius+1):
-                paving[u,z]=(y,STAIRS if step else PAVE)
+                paving[u,z]=(y,WARM)
 
     def landing_limits(x,radius):
         zs=[z for u,z in junction_cells if abs(u-x)<=radius]
@@ -62,7 +59,9 @@ def build(w,spec,deck,private):
     strip(center,half,flight(foot,low,south,junction))
     strip(center,half,(r for r in flight(north,junction,head,high) if r[0]>head))
     _,side_south=landing_limits(side,side_half)
-    strip(side,side_half,flight(foot,side_feet-1,side_south,junction))
+    side_rows=list(flight(foot,side_feet-1,side_south,junction))
+    strip(side,side_half,side_rows)
+    w.parcel_approach = [[side,y,z] for z,y,_ in side_rows]
     for z in range(north,south+1):
         for x in range(center-half,center+half+1):paving[x,z]=(junction,WARM)
     for x,z in junction_cells:paving[x,z]=(junction,WARM)

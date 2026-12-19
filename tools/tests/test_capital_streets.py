@@ -1,11 +1,10 @@
 """街坊外表面、地形和入户路的局部回归。整城另由建设末尾的步行检查覆盖。"""
 import json
-from types import SimpleNamespace
 import unittest
 
 import numpy as np
 
-from province_capitals.renovation import access, lingyue_market, streets, streetscape, terrain
+from province_capitals.renovation import access, checks, lingyue_market, steps, streets, streetscape, terrain
 from province_capitals.renovation.region_rules.donghuang import valley_waterline
 from province_capitals.renovation.street_details import visible_boxes
 from province_capitals.renovation.volume import Volume
@@ -87,6 +86,7 @@ class CapitalStreetsTest(unittest.TestCase):
         cfg = json.loads(terrain.SOURCE.read_text())['donghuang']
         bank = cfg['river']['west_bank']
         w = Volume.__new__(Volume)
+        w.city = {'region_id':'donghuang','access_paths':[]}
         w.w,w.h,w.d = cfg['size']
         w.ids,w.states = {'minecraft:air':0}, ['minecraft:air']
         w.blocks = np.zeros((w.h,w.d,w.w), np.uint16)
@@ -107,7 +107,8 @@ class CapitalStreetsTest(unittest.TestCase):
         self.assertTrue(w.bridge_landings[346:349,43:83].all())
         for z, y in ((345,14), (344,15)):
             self.assertTrue((deck[z,74:79] == y).all())
-            self.assertTrue((w.blocks[y,z,74:79] == w.code(access.stair((0,-1)))).all())
+            self.assertTrue((w.blocks[y,z,75:78] == w.code(steps.tread(profile['main'],(0,-1)))).all())
+            self.assertTrue((w.blocks[y,z,[74,78]] == w.code(profile['shoulder'])).all())
             self.assertFalse(w.blocks[y+1:y+3,z,74:79].any())
         for z, west, east in ((347,53,61),(392,60,72)):
             with self.subTest(bridge=z):
@@ -235,12 +236,13 @@ class CapitalStreetsTest(unittest.TestCase):
         self.assertEqual(20,levels[-1])
         self.assertTrue(all(a-b in (0,1) for a,b in zip(levels,levels[1:])))
 
-    def test_straight_stilt_stairs_match_both_doors_unless_the_second_lane_is_blocked(self):
+    def test_straight_stilt_stairs_have_caps_or_extend_the_approach(self):
         for blocked in (False, True):
             w = Volume.__new__(Volume)
             w.ids,w.states = {'minecraft:air':0},['minecraft:air']
-            w.w,w.h,w.d = 9,10,12
-            w.city = {'access_paths':[]}
+            w.w,w.h,w.d = 9,10,16
+            w.city = {'region_id':'nanjiang','access_paths':[]}
+            w.route_rows = []
             w.walkways = {}
             w.ground = np.full((w.d,w.w),2,np.int16)
             w.blocks = np.zeros((w.h,w.d,w.w),np.uint16)
@@ -250,17 +252,35 @@ class CapitalStreetsTest(unittest.TestCase):
             reserved = np.zeros((w.d,w.w),bool)
             reserved[8,4] = blocked
             streetscape.door_paths(w,data,reserved)
-            for i in range(3):
-                stair = w.code(access.stair((0,-1),timber=True))
-                self.assertEqual(stair,w.blocks[5-i,6+i,3])
-                self.assertEqual(not blocked,w.blocks[5-i,6+i,4] == stair)
+            w.street = np.full_like(w.ground,-1)
+            for (x,z),h in w.walkways.items():
+                w.street[z,x] = h-1
+            steps.finish(w,w.street,streets.road_surfaces.settings()['profiles']['nanjiang'],reserved)
+            checks.check_flights(w)
+            if blocked:
+                self.assertGreaterEqual(w.city['access_paths'][0]['length'],6)
+                self.assertFalse(any('_stairs[' in v for _,v in w.treads.values()))
+                self.assertFalse(w.blocks[:,8,4].any())
+            else:
+                for i in range(3):
+                    stair = w.code(steps.tread('minecraft:spruce_planks',(0,-1)))
+                    self.assertTrue((w.blocks[5-i,6+i,2:5]==stair).all())
 
-    def test_last_step_replaces_the_high_street_block_but_not_a_flat_join(self):
-        placed = []
-        w = SimpleNamespace(set=lambda *args: placed.append(args))
-        access.join_step(w,[(130,31,268),(130,32,269)])
-        access.join_step(w,[(300,64,265),(299,65,265)],timber=True)
-        access.join_step(w,[(0,9,0),(0,9,1)])
-        access.join_step(w,[(0,9,1)])
-        self.assertEqual([(130,31,269,access.stair((0,1))),
-                          (299,64,265,access.stair((-1,0),timber=True))],placed)
+    def test_single_step_uses_the_same_stone_only_on_the_crossing(self):
+        profile = streets.road_surfaces.settings()['profiles']['donghuang']
+        w = Volume.__new__(Volume)
+        w.w,w.h,w.d = 11,9,9
+        w.ids,w.states = {'minecraft:air':0},['minecraft:air']
+        w.city = {'region_id':'donghuang','access_paths':[]}
+        w.walkways = {}
+        w.ground = np.full((w.d,w.w),2,np.int16)
+        w.street = w.ground.copy()
+        w.street[4:,:] = 3
+        w.blocks = np.zeros((w.h,w.d,w.w),np.uint16)
+        w.blocks[3,4:,:] = w.code(profile['main'])
+        w.route_rows = [dict(points=[[5,int(w.street[z,5]),z] for z in range(1,8)],width=5)]
+        steps.finish(w,w.street,profile,np.zeros_like(w.ground,bool))
+        self.assertEqual({(x,4) for x in range(3,8)},set(w.treads))
+        self.assertTrue(all(state==steps.tread(profile['main']) for _,state in w.treads.values()))
+        self.assertTrue(checks.can_walk(w,(5,2,3),(5,3,4)))
+        self.assertFalse(checks.can_walk(w,(2,2,3),(2,3,4)))

@@ -58,6 +58,8 @@ def exempt(w):
                 mask[y+1:y+3,z,x] = True
     for (x,z),y in w.walkways.items():
         mask[y:y+3,z,x] = True
+    for (x,z),(y,_) in w.treads.items():
+        mask[y+1:y+4,z,x] = True
     for x,y,z in [p['pos'] for p in c['life']['places']] + [p['outside'] for p in c['npc_housing']]:
         mask[y:y+2,z,x] = True
     for house in c['player_housing']:

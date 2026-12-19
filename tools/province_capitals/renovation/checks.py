@@ -4,7 +4,7 @@ import json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from worldplan.decoration import encode_columns
-from .access import stair
+from .access import DIRECTIONS, FACING, DESIGN
 from .terrain import PAVE, ROOT
 from .street_details import UNIT
 
@@ -40,7 +40,9 @@ def fixture_checks(w):
     def landing(p):
         x,y,z=p
         w.ground[z,x]=min(w.ground[z,x],y-1)
-        w.set(x,y-1,z,PAVE);w.blocks[y:y+2,z,x]=0
+        if (x,z) not in w.treads and (x,z) not in getattr(w,'frontage_paving',{}):
+            w.set(x,y-1,z,PAVE)
+        w.blocks[y:y+2,z,x]=0
     for row in c['player_housing']:
         landing(row['entry']);landing(row['steward'])
     for row in c['npc_housing']:landing(row['outside'])
@@ -151,12 +153,100 @@ def fixture_checks(w):
     c['status']['renovation_checks']={'closed_perimeter':True,'functional_stands':len(c['life']['places']),'gates':len(c['city_gates']),'horses':len(w.horses)}
 
 
-def check_walkways(w):
-    """在实际地形与切片上从陆门四向步行。允许开门、跨一级，不把陈列和树叶当落脚面。"""
+def edge_height(state, direction):
+    """以半格计量相邻两格的接触面，楼梯只有迎向低处的一侧能从下层迈入。"""
+    if '_slab[' in state and 'type=bottom' in state:
+        return 1
+    if '_stairs[' in state and 'half=bottom' in state:
+        dx,dz = direction
+        if 'facing='+FACING[-dx,-dz] in state:
+            return 1
+    return 2
+
+
+def can_walk(w, p, q):
+    x,y,z = p
+    u,h,v = q
+    a = 2*y+edge_height(w.states[w.blocks[y,z,x]],(u-x,v-z))
+    b = 2*h+edge_height(w.states[w.blocks[h,v,u]],(x-u,z-v))
+    return abs(a-b)<=1
+
+
+def walkable_edge(w,feet,p,q,*,walking=True):
+    x,y,z = p
+    u,h,v = q
+    # 踏上半阶时，身体已经在低处抬高，雨棚和檐口须为此留出净空。
+    if (h>y and not feet[h+2,z,x]) or (h<y and not feet[y+2,v,u]):
+        return False
+    return not walking or h==y or can_walk(w,p,q)
+
+
+def check_road(w,road,feet,visited):
+    """在随道路推进的窗口内连通相邻横断面。允许绕开一格路牌，不能绕整条街走别的路。"""
+    radius = max(1,road['width']//2)
+    previous = None
+    for x,y,z in road['points']:
+        left,north = max(0,x-radius),max(0,z-radius)
+        area = visited[y-1:y+2,north:z+radius+1,left:x+radius+1]
+        support = {(left+int(a),y-1+int(h),north+int(b)) for h,b,a in zip(*area.nonzero())}
+        current = support if previous is None else previous & support
+        queue = list(current)
+        for p in queue:
+            u,h,v = p
+            for dx,dz in DIRECTIONS.values():
+                for level in (h,h-1,h+1):
+                    q = u+dx,level,v+dz
+                    if q in support and q not in current and walkable_edge(w,feet,p,q):
+                        current.add(q)
+                        queue.append(q)
+        if not current:
+            raise ValueError(('街道路幅内无法连续步行',road['id'],(x,y,z)))
+        previous = current
+
+
+def check_flights(w):
+    """用最后一轮市集和陈设落成后的方块核对楼梯，不从预计标高推断朝向。"""
+    stairs = {}
+    for (x,z),(y,expected) in w.treads.items():
+        state = w.states[w.blocks[y,z,x]]
+        if state!=expected:
+            raise ValueError(('街道踏面被覆盖',x,y,z,expected,state))
+        if '_stairs[' not in state:
+            continue
+        dx,dz = DIRECTIONS[state.split('facing=')[1].split(',')[0]]
+        lower = [(u,v) for u,v in DIRECTIONS.values() if w.street[z+v,x+u]==y-1]
+        if lower!=[(-dx,-dz)] or 'shape=straight' not in state or w.blocks[y+1:y+3,z,x].any():
+            raise ValueError(('直梯方向、低邻或净空错误',x,y,z,state,lower))
+        stairs[x,z] = y,dx,dz
+    for (x,z),(y,dx,dz) in stairs.items():
+        if not any(stairs.get((x+i*dx,z+i*dz))==(y+i,dx,dz) for i in (-1,1)):
+            raise ValueError(('单级坡口应使用半砖',x,y,z))
+        if stairs.get((x-dz,z+dx))==(y,dx,dz):
+            continue
+        n = 1
+        while stairs.get((x+n*dz,z-n*dx))==(y,dx,dz):
+            n+=1
+        if n<DESIGN['minimum_flight_width']:
+            raise ValueError(('直梯路幅不足',x,y,z,n))
+        for side in (-1,n):
+            u,v = x+side*dz,z-side*dx
+            cap = w.states[w.blocks[y,v,u]]
+            if w.street[v,u]!=y or (u,v) in stairs or '_slab[' in cap or not w.blocks[y,v,u]:
+                raise ValueError(('直梯两端缺少整石封边',u,y,v,cap))
+    for row in w.route_rows+w.city['access_paths']:
+        path = row['points']
+        for (a,_,b),(x,_,z),(u,_,v) in zip(path,path[1:],path[2:]):
+            if (x,z) in stairs and (x-a,z-b)!=(u-x,v-z):
+                raise ValueError(('梯段须在水平平台转向',row.get('id',row.get('building_id')),x,z))
+
+
+def walking_space(w):
+    """从落地后的方块、地下挖空和桥面计算落脚格与身体净空。"""
     names = [s.split('[')[0] for s in w.states]
     passable = np.array([name in ('minecraft:air','minecraft:short_grass','minecraft:fern','minecraft:light',
                                   'minecraft:ladder','yuanxian:city_gate_passage')
-                         or name.endswith(('_sign','_door')) for name in names])
+                         or state=='minecraft:snow[layers=1]'
+                         or name.endswith(('_sign','_door')) for name,state in zip(names,w.states)])
     firm = np.array([name not in ('minecraft:water','minecraft:lava')
                      and not name.endswith(('_fence','_leaves','_pane','_wall'))
                      and 'lamp' not in name and 'capital_street' not in name
@@ -179,7 +269,10 @@ def check_walkways(w):
         feet[y,z,x] = False
     # 起点和所有目标都使用脚底坐标；以实心地面、两格头部空间认定可站立。
     walk = floor[:-2] & feet[1:-1] & feet[2:]
-    del floor
+    return walk,feet
+
+
+def reachable(w, walk, feet, *, walking):
     visited = np.zeros_like(walk)
     city = w.city
     x,y,z = city['entries'][0]['position']
@@ -195,26 +288,35 @@ def check_walkways(w):
             for h in (y,y-1,y+1):
                 if not (0 <= h < len(walk) and walk[h,v,u] and not visited[h,v,u]):
                     continue
-                # 迈上一级时，低侧头顶在身体抬高后也必须留空。
-                if (h > y and not feet[h+2,z,x]) or (h < y and not feet[y+2,v,u]):
+                if not walkable_edge(w,feet,(x,y,z),(u,h,v),walking=walking):
                     continue
                 visited[h,v,u] = True
                 queue.append((u,h,v))
+    return visited
+
+
+def check_walkways(w):
+    """街道和接巷要求双向步行；屋内床铺、柜台等仍按原来的可达性检查。"""
+    check_flights(w)
+    city = w.city
+    walk,feet = walking_space(w)
+    visited = reachable(w,walk,feet,walking=True)
+    for road in city['roads']:
+        check_road(w,road,feet,visited)
     targets = [(v['name'],v['position']) for v in city['market']]
     targets.extend(all_targets(city))
     for path in city['access_paths']:
         points = path['points']
+        for x,y,z in points:
+            if not visited[y-1,z,x]:
+                raise ValueError(('接巷未接通街网',path['building_id'],(x,y,z)))
         for (x,y,z),(a,b,c) in zip(points,points[1:]):
             if abs(x-a)+abs(z-c)!=1 or abs(y-b)>1:
                 raise ValueError(('门前巷道断阶',path['building_id'],(x,y,z),(a,b,c)))
-            if y != b:
-                high,low = ((x,y,z),(a,b,c)) if y>b else ((a,b,c),(x,y,z))
-                u,h,v = high
-                direction = u-low[0],v-low[2]
-                state = w.states[w.blocks[h-1,v,u]]
-                if state not in (stair(direction),stair(direction,timber=True)):
-                    raise ValueError(('接巷上行缺少正向踏步',path['building_id'],low,high,state))
+            if not walkable_edge(w,feet,(x,y-1,z),(a,b-1,c)):
+                raise ValueError(('接巷无法双向步行',path['building_id'],(x,y,z),(a,b,c)))
         targets.extend((path['building_id'],point) for point in points)
+    visited = reachable(w,walk,feet,walking=False)
     missing = [(key,(x,y,z)) for key,(x,y,z) in targets if not visited[y-1,z,x]]
     if missing:
         raise ValueError(('陆门至设施或柜台不通',city['region_id'],missing))
@@ -225,6 +327,8 @@ def check_walkways(w):
         # 桥头灯随栏柱落位，桥台及相接的路口不再另放街灯。
         reserved |= w.bridge_landings
     for x,z in w.walkways:
+        reserved[z,x] = True
+    for x,z in w.treads:
         reserved[z,x] = True
     for _, (x,_,z) in targets:
         reserved[z,x] = True

@@ -4,6 +4,6 @@
   "landing_depth": 2,
   "bridge_gap": 5,
   "pier_interval": 6,
-  "stone_stairs": "yuanxian:road_grey_flagstone_stairs",
-  "timber_stairs": "minecraft:spruce_stairs"
+  "minimum_flight_width": 3,
+  "flight_border": 1
 }

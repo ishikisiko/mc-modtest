@@ -18,6 +18,7 @@
   },
   "moyu": {
     "size":[544,176,512],"scale":1,"lift":-1,"anchor_y":42,"streetscape":"裂谷炉街",
+    "street_landings":[["地火鼎路",143,152,148,158,42]],
     "landmark_streets":[["玄鼎炉坊道",5,[[204,42,187],[204,42,196],[204,41,197],[204,41,200],
                                            [181,41,200],[181,41,205],[179,41,205],[179,41,209]]]],
     "masonry":{"body":"yuanxian:manor_town_rift_bricks","foot":"minecraft:polished_blackstone_bricks","cap":"minecraft:polished_blackstone","corbel":"polished_blackstone"},

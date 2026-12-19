@@ -21,7 +21,7 @@ def sources():
     return [*sorted(Path(__file__).parent.glob("*.py")), trees.ROOT / trees.PLANTING, trees.ROOT / trees.SHAPES]
 
 
-def assemble(w, out):
+def assemble(w, out, street_floors=None):
     build_hall(w)
     if w.r == "donghuang":
         east_market(w)
@@ -30,12 +30,11 @@ def assemble(w, out):
     elif w.r != "zhongzhou":
         for area, _, _, selection in AREAS[w.r]:
             market_patch(w, area, selection)
-    # 院门和巷道的升降以原来的脚底标高为准。铺装换材时不能用整砖盖掉原有踏步。
-    for path in w.c.get("access_paths", []):
-        for x, y, z in path["points"]:
-            pos = x, y - 1, z
-            if pos in w.changes and "_stairs[" in (w.lookup(pos) or ""):
-                w.put(*pos, w.lookup(pos))
+    # 重铺市集地砖时，整排踏步和封边沿用定坡后的承托面。
+    if street_floors:
+        for (x,z),(y,state) in street_floors.items():
+            if (x,y,z) in w.changes:
+                w.put(x,y,z,state)
     count = trees.plant(w)
     w.check()
     trades = w.trades()
@@ -87,7 +86,10 @@ def install(world, field, out, cells, original):
             return AIR
 
     w = District(world.city, world.ground, world.h, lookup, original, field, cells.keys())
-    changes, trades = assemble(w, out)
+    # 过溪石拱桥有独立的拱顶和两道半砖引坡，不在它的桥面上叠铺木踏板。
+    for pos in getattr(world,"decks",{}):
+        world.treads.pop(pos,None)
+    changes, trades = assemble(w, out, world.treads)
     for pos, state in changes.items():
         x, y, z = pos
         if pos in world.entities and world.entities[pos]["block"] != trees.base(state):
