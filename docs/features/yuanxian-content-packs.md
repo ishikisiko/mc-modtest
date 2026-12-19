@@ -4,8 +4,15 @@
 
 ## 安装和更新
 
-- 独立使用时，将完整的 `yuanxian-0.210.0.jar` 放入 `mods/`。完整 JAR 自带默认内容，仍可以用下文的目录调整玩法和外观。
-- 整合包版将客户端或专服 ZIP 解压到实例根目录。它包含精简核心和配套内容。解压后检查 `mods/` 中只有一个源仙 JAR。完整 JAR 与核心同名，不能同时安装。
+| 0.210.0 下载 | 体积 | 放置方式 |
+| --- | ---: | --- |
+| [客户端分包版](https://assets.ishiki333hhh.win/previews/yuanxian-content-0.210.0/yuanxian-0.210.0-client.zip) | 100.14 MiB | 单机和联机客户端解压到实例根目录 |
+| [专用服务器分包版](https://assets.ishiki333hhh.win/previews/yuanxian-content-0.210.0/yuanxian-0.210.0-server.zip) | 31.39 MiB | 解压到服务器根目录 |
+| [独立完整 JAR](https://assets.ishiki333hhh.win/previews/yuanxian-content-0.210.0/yuanxian-0.210.0.jar) | 102.30 MiB | 单机、客户端、专服都可用，放入 `mods/` |
+
+[下载校验值](https://assets.ishiki333hhh.win/previews/yuanxian-content-0.210.0/SHA256SUMS.txt)。上表每一行都包含运行所需的源仙内容，按用途选择一行即可。体积不含前置模组。
+
+- 解压后检查 `mods/` 中只有一个源仙 JAR。完整 JAR 与精简核心同名，不能同时安装。两种方式都支持下文的玩法和外观调整。
 - 两种方式都需要 Player Animation Library 1.1.4 和 GuideME 21.1.17；安装包不代发前置。JEI 可选。联机时保持客户端与服务器的源仙版本一致。
 - 更新前退出游戏或停止服务器。替换发生变化的核心或 ZIP，并使用这一轮的 `bundle.json`。保留作者自己的 `tuning/` 和 `appearance/`。换版本时移走旧的源仙 JAR。若日志指出文件不匹配，从同一套安装包恢复对应文件和清单。
 
@@ -25,7 +32,16 @@ config/yuanxian/
   appearance/assets/                     可选，客户端维护
 ```
 
-专服仅需精简核心、清单、`world.zip` 和 `rules.zip`，以及前置。清单仍列全七项，专服不会读取四个客户端 ZIP。内层 ZIP 保持原样；它们由源仙按逻辑路径读取，不用放到 `resourcepacks/` 或某个世界的 `datapacks/`。外层客户端和专服 ZIP 是实例安装文件。制作 CurseForge 或 Modrinth 整合包时，按平台的模组依赖方式提供核心和前置，按上述相对路径放置配置；平台上传清单另行生成。
+专服仅需精简核心、清单、`world.zip` 和 `rules.zip`，以及前置。清单仍列全七项，专服不会读取四个客户端 ZIP。内层 ZIP 保持原样；它们由源仙按逻辑路径读取，不用放到 `resourcepacks/` 或某个世界的 `datapacks/`。
+
+本版精简核心为 12.42 MiB，世界包 18.37 MiB，玩法包 0.60 MiB。客户端另装建筑模型与贴图 25.27 MiB、通用美术 27.55 MiB、战斗表现 15.59 MiB、指南 0.33 MiB。这些文件已经计入上表的安装 ZIP。单独发布改过的分包时可以减少传输量；若始终替换整个安装 ZIP，客户端每次仍需下载约 100 MiB。
+
+## 用于平台整合包
+
+`yxDist` 生成的是实例安装文件，直接解压即可试用。向平台提交整合包时，需要另做平台清单，关联匹配的精简核心和前置模组。完整 JAR 与精简核心的文件名相同，选择核心时核对 `bundle.json` 中 `parts.core.sha256`。
+
+- **CurseForge**：导出 ZIP 的根目录包含 `manifest.json` 和 `overrides/`。将客户端安装包的 `config/yuanxian/` 放入 `overrides/config/yuanxian/`，在清单中引用已上架的模组文件。未上架的模组需按平台的第三方模组规则处理。[CurseForge 导出说明](https://support.curseforge.com/support/solutions/articles/9000198500-exporting-a-modpack-for-curseforge-project-submission)
+- **Modrinth**：`.mrpack` 根目录用 `modrinth.index.json`。把 `bundle.json`、`world.zip` 和 `rules.zip` 放入 `overrides/config/yuanxian/content/`；其余四个 ZIP 放入 `client-overrides/config/yuanxian/content/`。通用玩法调整随 `overrides/` 分发，外观调整随 `client-overrides/` 分发。若单机与专服规则不同，可在 `server-overrides/` 中按同一路径提供专服版本。[Modrinth 包格式](https://support.modrinth.com/en/articles/8802351-modrinth-modpack-format-mrpack)
 
 ## 修改一个普通配方
 
@@ -36,6 +52,22 @@ config/yuanxian/tuning/data/yuanxian/recipe/alchemy_array_casing.json
 ```
 
 启动游戏，或在服务器执行 `/reload` 后，青铜炉壁每次合成产出 4 件。删除该文件后重载可恢复原配方。标签仍可按原版数据包规则追加成员。两个覆盖目录都可直接使用，也可以自带 `pack.mcmeta`。同一路径有多个资源包时，由游戏的资源包优先级决定最终文件。
+
+### 试用一套调整
+
+[下载 0.210.0 的六份示例文件](https://assets.ishiki333hhh.win/previews/yuanxian-content-0.210.0/yuanxian-0.210.0-tuning-example.zip)，解压到单机或专服实例根目录。已有同名文件时，先对照下表把需要的字段合并进去。联机玩家不需要另装示例，服务器会同步这些调整。
+
+| 调整项 | 原值 | 示例值 |
+| --- | ---: | ---: |
+| 青铜炉壁每次合成产量 | 8 件 | 4 件 |
+| 回灵丹每炉耗时 | 400 刻 | 320 刻 |
+| 回灵丹每炉尝试炼制的数量 | 2 颗 | 3 颗 |
+| 青锋剑用料中的钻石 | 2 颗 | 3 颗 |
+| 精磨耗时 | 30 刻 | 41 刻 |
+| 牛肉面烹饪耗时 | 180 刻 | 162 刻 |
+| 丹药零售倍率 | 110% | 130% |
+
+应用示例后，药铺出售一颗下品回灵丹的报价从 14 枚下品灵石变为 16 枚。回灵丹仍逐颗判定成败。要撤销示例，移走本次加的文件或还原合并的字段，再执行 `/reload`。
 
 ## 修改丹方、价格和工位
 
@@ -65,5 +97,17 @@ python3 -m tools.yxbuild.override build/bundle/config/yuanxian/content/blocks.zi
 python3 -m tools.yxbuild.override build/bundle/config/yuanxian/content/blocks.zip assets/yuanxian/models/block/alchemy_array_casing.json
 python3 -m tools.yxbuild.override build/bundle/config/yuanxian/content/rules.zip data/yuanxian/recipe/alchemy_array_casing.json
 ```
+
+## 0.210.0 验证记录
+
+构建使用提交 `29ab0a7c5`，Minecraft 1.21.1、NeoForge 21.1.233。独立还原完整 JAR、精简核心和六个 ZIP，剔除分包标记与编码容器后，100,499 条逻辑路径逐一核对，文件内容全部一致。两种安装方式的语言文件也与源码一致。
+
+- 专服只安装核心、清单、世界包和玩法包以及前置即可加载。移走世界包、在不改变长度的情况下损坏玩法包、修改清单版本，三种情况均在创建存档前终止启动。检查时以启动日志为准，加载器捕获异常后进程退出码可能仍是 0。
+- 用分包版新建小型修仙大陆，进入世界后直接退出，再启动客户端打开同一存档。两次都完成全部维度保存，进程正常结束。重进后仍读到示例丹方、交易价格以及本地替换的指南页。
+- 在分包专服和完整 JAR 专服分别加载示例，将回灵丹改为每炉尝试 4 颗、用时 360 刻，再把零售倍率改为 140%。重载后，普通丹炉、NPC 丹方和药铺报价分别读到 360 刻、4 颗和 17 枚下品灵石。不存在的药材和未注册的灵料引都会中止重载，上一轮规则仍然有效。移走示例、重新添加后均可重载。
+- 两个独立客户端分别使用完整 JAR 和分包版，连接同一分包专服。两边的指南各自生效，其中一方在本地改动玩法文件，进服后仍采用服务端的丹方、报价和配方。两人在线重载、其中一人重进、错误重载后，两边的 JEI 和服务器读数均一致。第二个客户端首次连接时曾超时，在游戏内重新直连后完成上述检查。
+- 在同一份修仙大陆测试存档上，用候选提交 `71b7415fc` 对照客户端资源重载。完整 JAR 和分包版在 `-Xmx5400m` 下都能进服，但重载全部客户端资源时耗尽 Java 堆；两者在 `-Xmx8g` 下都完成重载并正常退出。该结果来自 Colab 软件渲染环境，不能据此推算其他整合包的最低内存需求。
+
+客户端仍报告九个 `jindan_jinwu_gauntlet` 工位模型缺失。核对 0.209.0 完整 JAR、0.210.0 完整 JAR 和本版建筑包，三处都缺少相同的九个路径。普通世界的两种专服安装也均有矿眼方块实体加载警告。此次未改动这些模型和方块。
 
 开发者构建与核对方式见[增量构建与云端作业](../ai-kb/73_incremental_build.md)。拆分前的数据与归属依据见 [0.209.0 调查](yuanxian-content-split-20261220.md)。
