@@ -1,6 +1,6 @@
 # 2026 年 12 月 19 日玩法调整计划
 
-以下三项待实施。现行规则见[炼器工具](../ai-kb/54_forging.md)、[观察技能](observation.md)和[商行信誉与购书](supply-reputation-unlocks.md)。
+以下四项待实施。现行规则见[炼器工具](../ai-kb/54_forging.md)、[观察技能](observation.md)、[商行信誉与购书](supply-reputation-unlocks.md)和[州城施工](../ai-kb/55_seeded_worldplan.md)。
 
 ## 1. 让炼器斧能整棵砍伐州城里的景观树
 
@@ -34,3 +34,22 @@
 [货架报价](../../src/main/java/com/example/yuanxian/sim/runtime/economy/SupplyCounters.java)和[服务端购买](../../src/main/java/com/example/yuanxian/sim/runtime/economy/TianhengMarkets.java)要使用相同的现货门槛。当前普通货架与[拍卖厅](../../src/main/java/com/example/yuanxian/sim/runtime/economy/TianhengAuctions.java)共用部分品阶和信誉判断，调整仅限普通现货。拍卖选品与出价资格、寻书订购、宗门传法和商行特供沿用原规则。
 
 验收时，用商行 0 档的玩家分别购买当日上架的炼气黄阶和玄阶秘籍，核对标价、扣款和实际收到的书册。再确认筑基黄阶现货仍需 4 档，炼气玄阶拍品仍需 2 档。
+
+## 4. 整理州城街道和广场的台阶，补齐同色半砖与楼梯
+
+实机反馈：微弯主街和斜向广场边缘的高差线呈锯齿状，横竖楼梯交错，自动拼出的内外角会把半高的背面横在路中。部分台地的非通行侧也围满楼梯，路边露出泥土。东荒暖灰街石中夹着偏冷的青石板楼梯，踏步与街面颜色不连贯。
+
+已选方案 C，按道路形状、坡度和通行方向安排踏步：
+
+1. 主路整幅同步变层。微弯和多路交汇处优先铺平，把高差移到直段。门前改用矩形平台和正交接坡。街面高出草地或泥地时，在外露侧向下补齐连续石基。
+2. 斜向、微弯、多向岔口和坡度不陡于 1:2 的缓坡优先用底半砖过渡。高侧格若有两个或更多正交方向低一格，禁止放楼梯。此处若是通行口就用底半砖，若是广场或高台的非通行侧就用完整台基石砌挡墙。
+3. 只有整排各格都仅有一个低邻方向、方向一致且直线连续至少 3 格时，才可铺直梯。梯排左右各留 1 格完整方石封边，隔开不同朝向的楼梯，防止自动拼角。
+4. 1:1 连续陡坡必须用包边直梯，转弯处先安排水平休息平台。接巷默认宽 3 格，最窄梯排连同封边需要 5 格；空间不足时应调整坡口或延长接坡，不能在连续陡坡上直接叠铺底半砖。
+
+**单级直坡的做法待核对。** 标准版允许满足上述直梯条件的正交单级直段铺包边楼梯；收紧版把单级缓坡统一铺成底半砖，仅连续多级陡坡用包边直梯。
+
+施工入口：[streets.py](../../tools/province_capitals/renovation/streets.py) 的 `street_strip` 逐格按最近中心点取高，`finish_streets` 取 `lower[0]` 定向；[access.py](../../tools/province_capitals/renovation/access.py) 的 `landing_grade` 按曼哈顿距离形成菱形高差线；[streetscape.py](../../tools/province_capitals/renovation/streetscape.py) 的 `stairways` 在弯道切换主轴。这些入口和接巷末级应共用上述规则。东荒府门前阶与粮道的[共用平台](../../tools/province_capitals/renovation/frontage.py)保留水平交叉。
+
+材质按[各州路面表](../../blueprints/province_capitals/blueprint_plan/road_surfaces.json)的主街、路沿选取，替换[街道配置](../../blueprints/province_capitals/renovation/streets.json)和施工代码里统一指定的灰色石阶。东荒主街踏步沿用 `yuanxian:manor_town_warm_setts` 的纹理。现有[道路构件配置](../../config/roads/prototype.json)只有三种半砖、两种楼梯；补齐同色构件的注册与[生成资源](../../tools/gen_road_ports.py)时，同步处理 [RoadRules](../../src/main/java/com/example/yuanxian/worldplan/roads/RoadRules.java) 对数量和材料集合的限制。
+
+验收时更新[通行检查](../../tools/province_capitals/renovation/checks.py)：接巷上行允许合规底半砖，连续陡坡仍须检查直梯朝向、封边和转角平台。按最终踏面高度和净空逐段检查街道、广场出入口及接巷，确保全程双向步行无需跳跃。实机复看多岔口、斜边和台地侧面，确认没有拼角挡路、露土或异色踏步。
