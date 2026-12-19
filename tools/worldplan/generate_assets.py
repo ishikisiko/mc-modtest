@@ -80,8 +80,60 @@ def city_blocks(layout:dict)->tuple[dict,list,dict]:
     walk=check_walks(blocks,targets,layout['size'])
     return blocks,signs,{'buildings':buildings,'source_hashes':sources,'walk_targets':targets,'walk_check':walk,'road_cells':len(road_cells),'signs':signs}
 
+def terrain_rules():
+    rules = json.loads(AUTHORED.read_text())
+    catalog = ROOT / rules.pop('catalog_directory')
+    profiles = []
+    for name, terrain in sorted(rules.pop('terrain_profiles').items()):
+        profile = json.loads((catalog / (name + '.json')).read_text())
+        profile.pop('admitted_subjects', None)
+        profiles.append({**profile, **terrain})
+    rules['profiles'] = profiles
+    return rules
+
+
+def cultivation_preset():
+    source = {'type': 'minecraft:multi_noise', 'preset': 'minecraft:overworld'}
+    return {'dimensions': {
+        'minecraft:overworld': {'type': 'minecraft:overworld', 'generator': {
+            'biome_source': source, 'settings': 'minecraft:overworld'}},
+        'minecraft:the_nether': {'type': 'minecraft:the_nether', 'generator': {
+            'type': 'minecraft:noise', 'settings': 'minecraft:nether',
+            'biome_source': {'type': 'minecraft:multi_noise', 'preset': 'minecraft:nether'}}},
+        'minecraft:the_end': {'type': 'minecraft:the_end', 'generator': {
+            'type': 'minecraft:noise', 'settings': 'minecraft:end', 'biome_source': {'type': 'minecraft:the_end'}}}
+    }}
+
+
+def inherited_rules(version, parent):
+    rules = json.loads((AUTHORED.parent / f'rules_v{version}.json').read_text())
+    if rules['base'] != f'rules_v{parent}.json' or rules['algorithm'] != f'yuanxian:worldplan_v{version}':
+        raise ValueError(f'世界规则 V{version} 的来源或算法不匹配')
+    if version == 7 and rules['chapter_1'] != 'private_realm':
+        raise ValueError('第一章的独立秘境配置不匹配')
+    return rules
+
+
+def settlement_rules(v5, *, generate_missing=False):
+    from regiongen.bay_assets import DEFAULT_OUT, MANIFEST, asset_reference
+    bay = DEFAULT_OUT / MANIFEST
+    if generate_missing and not bay.is_file():
+        subprocess.run([sys.executable, '-m', 'tools.regiongen.bay_assets'], cwd=ROOT, check=True)
+    return {**v5['settlements'], 'asset': asset_reference(bay)}
+
+
+def capital_base(path):
+    """八州主城替换旧城；聚合只继承地形、生态过渡带、聚落和三个维度的设置。"""
+    rules = terrain_rules()
+    del rules['city']
+    rules['ecotone'] = inherited_rules(3, 1)['ecotone']
+    rules['settlements'] = settlement_rules(inherited_rules(5, 4))
+    rules['algorithm'] = inherited_rules(7, 5)['algorithm']
+    write_json(path, {'format': 'capital_world_base', 'rules': rules, 'preset': cultivation_preset()})
+
+
 def generate(out:Path)->dict:
-    authored=json.loads(AUTHORED.read_text());city=authored['city'];layout_path=ROOT/city['layout'];layout=json.loads(layout_path.read_text())
+    authored=terrain_rules();city=authored['city'];layout_path=ROOT/city['layout'];layout=json.loads(layout_path.read_text())
     blocks,signs,report=city_blocks(layout);tiles=[];width,height,depth=layout['size']
     for tz in range(0,depth,16):
         for tx in range(0,width,16):
@@ -102,27 +154,18 @@ def generate(out:Path)->dict:
     report['layout_source_sha256']=digest(layout_path.read_bytes())
     layout_hash=digest(json.dumps({'layout':layout,'sources':report['source_hashes']},sort_keys=True,ensure_ascii=False).encode())
     compiled_layout={'id':layout['id'],'name':layout['name'],'size':layout['size'],'terraces':layout['terraces'],'layout_hash':layout_hash,'tiles':tiles}
-    profiles=[];catalog=ROOT/authored.pop('catalog_directory');terrains=authored.pop('terrain_profiles')
-    for name,terrain in sorted(terrains.items()):
-        profile=json.loads((catalog/(name+'.json')).read_text());profile.pop('admitted_subjects',None);profiles.append({**profile,**terrain})
-    authored['profiles']=profiles;authored['city']['layout']=compiled_layout
+    authored['city']['layout']=compiled_layout
     write_json(out/'data/yuanxian/worldplan/frozen_v1.json',authored)
     write_json(out/'data/yuanxian/worldplan/yunshan_v1.json',{'schema':1,**compiled_layout,**report,'scope':'four original source buildings; new placement streets/walls; not the unavailable complete D1 city'})
-    source={'type':'minecraft:multi_noise','preset':'minecraft:overworld'}
-    generator={'type':'yuanxian:planned_v1','biome_source':source,'settings':'minecraft:overworld','rules':json.dumps(authored,ensure_ascii=False,sort_keys=True,separators=(',',':'))}
-    preset={'dimensions':{
-        'minecraft:overworld':{'type':'minecraft:overworld','generator':generator},
-        'minecraft:the_nether':{'type':'minecraft:the_nether','generator':{'type':'minecraft:noise','settings':'minecraft:nether','biome_source':{'type':'minecraft:multi_noise','preset':'minecraft:nether'}}},
-        'minecraft:the_end':{'type':'minecraft:the_end','generator':{'type':'minecraft:noise','settings':'minecraft:end','biome_source':{'type':'minecraft:the_end'}}}
-    }}
+    preset = cultivation_preset()
+    generator = preset['dimensions']['minecraft:overworld']['generator']
     # Intermediate compilation steps feed the current development worldplan.
     v2=json.loads((AUTHORED.parent/'rules_v2.json').read_text())
     assert v2['base']==AUTHORED.name and v2['algorithm']=='yuanxian:worldplan_v2'
     current=copy.deepcopy(authored)
     current['algorithm']=v2['algorithm'];current['ecology']=v2['ecology']
     write_json(out/'data/yuanxian/worldplan/frozen_v2.json',current)
-    v3=json.loads((AUTHORED.parent/'rules_v3.json').read_text())
-    assert v3['base']==AUTHORED.name and v3['algorithm']=='yuanxian:worldplan_v3'
+    v3=inherited_rules(3, 1)
     current=copy.deepcopy(authored)
     current['algorithm']=v3['algorithm'];current['ecotone']=v3['ecotone']
     write_json(out/'data/yuanxian/worldplan/frozen_v3.json',current)
@@ -134,17 +177,10 @@ def generate(out:Path)->dict:
     current['city']={**v4['city'],'layout':district}
     write_json(out/'data/yuanxian/worldplan/frozen_v4.json',current)
     write_json(out/'data/yuanxian/worldplan/yunshan_v4.json',district_report)
-    v5=json.loads((AUTHORED.parent/'rules_v5.json').read_text())
-    assert v5['base']=='rules_v4.json' and v5['algorithm']=='yuanxian:worldplan_v5'
-    # The dedicated generator owns these resources. Never duplicate its geometry here.
-    from regiongen.bay_assets import DEFAULT_OUT as bay_root, MANIFEST as bay_manifest, asset_reference
-    bay_path=bay_root/bay_manifest
-    if not bay_path.is_file():
-        subprocess.run([sys.executable,'-m','tools.regiongen.bay_assets'],cwd=ROOT,check=True)
+    v5=inherited_rules(5, 4)
     current=copy.deepcopy(current)
     current['algorithm']=v5['algorithm']
-    current['settlements']=copy.deepcopy(v5['settlements'])
-    current['settlements']['asset']=asset_reference(bay_path)
+    current['settlements']=settlement_rules(v5, generate_missing=True)
     write_json(out/'data/yuanxian/worldplan/frozen_v5.json',current)
     v6=json.loads((AUTHORED.parent/'rules_v6.json').read_text())
     assert v6['base']=='rules_v5.json' and v6['algorithm']=='yuanxian:worldplan_v6'
@@ -158,8 +194,7 @@ def generate(out:Path)->dict:
     current['qianzhen_region']={key:chapter[key] for key in ('id','layout_hash','scene_version','size','height','entry','siting','sites')}
     current['qianzhen_region'].update(resource_sha256=digest(chapter_path.read_bytes()),margin=chapter['terrain']['margin'])
     write_json(out/'data/yuanxian/worldplan/frozen_v6.json',current)
-    v7=json.loads((AUTHORED.parent/'rules_v7.json').read_text())
-    assert v7['base']=='rules_v5.json' and v7['chapter_1']=='private_realm'
+    v7=inherited_rules(7, 5)
     current=copy.deepcopy(current)
     current['algorithm']=v7['algorithm']
     del current['qianzhen_region']
@@ -176,7 +211,15 @@ def generate(out:Path)->dict:
     return report
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,default=DEFAULT_OUT);parser.add_argument('--check',action='store_true');args=parser.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', type=Path, default=DEFAULT_OUT)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--check', action='store_true')
+    modes.add_argument('--capital-base', type=Path)
+    args = parser.parse_args()
+    if args.capital_base:
+        capital_base(args.capital_base)
+        return
     if args.check:
         with tempfile.TemporaryDirectory() as tmp:
             temp=Path(tmp);report=generate(temp)

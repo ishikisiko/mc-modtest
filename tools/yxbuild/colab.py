@@ -226,7 +226,7 @@ def main():
     send.add_argument('--goal', choices=('jar', 'yxBundle', 'yxBundleTest', 'yxDist', 'yxVerifyBundle', 'yxCoreJar',
                                          'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat', 'yxGuide',
                                          'compileJava', 'yxLogicTest', 'yxRulesTest', 'yxTuningTest', 'test', *cities,
-                                         'generateRoadPorts', 'yxCheckParity'), default='jar',
+                                         'generateRoadPorts', 'yxCapitalBase', 'yxDungeonLoot', 'yxCheckParity'), default='jar',
                       help='默认 jar；定向测试可用 test、yxLogicTest、yxRulesTest 或 yxTuningTest，单城用 yxCity…')
     send.add_argument('--tests', action='append', default=[])
     send.add_argument('--require', action='append', default=[], help='额外的必要受管输入，例如采集用字体')

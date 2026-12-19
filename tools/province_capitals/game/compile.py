@@ -98,14 +98,27 @@ def life_inputs(city, width, height, depth, limit):
             raise ValueError(f'{entry["id"]} 朝向不合法')
 
 
+def inherited_world(base_rules: Path):
+    if not base_rules.is_file():
+        raise FileNotFoundError(f'缺少地形输入 {base_rules}；运行 yxCapitalBase 或使用 generateWorldPlanAssets 的完整输出')
+    data = json.loads(base_rules.read_text())
+    if data.get('format') == 'capital_world_base':
+        base, preset = data['rules'], data['preset']
+        if 'city' in base or 'qianzhen_region' in base:
+            raise ValueError('主城地形输入混入了旧城或独立秘境')
+    else:
+        base = data
+        base.pop('city')
+        preset = json.loads((base_rules.parent.parent / 'worldgen/world_preset/cultivation.json').read_text())
+    if base['algorithm'] != 'yuanxian:worldplan_v7':
+        raise ValueError('V8 只继承 V7 的自然地形与聚落配置')
+    return base, preset
+
+
 def aggregate(out: Path, base_rules: Path) -> dict:
     catalog = json.loads((ROOT / 'blueprints/province_capitals/catalog.json').read_text())
     spec = json.loads((ROOT / 'blueprints/worldplan/rules_v8.json').read_text())
-    if not base_rules.is_file():
-        raise FileNotFoundError(f'缺少原有资源任务的产物 {base_rules}；先正常生成 generateWorldPlanAssets 的资源，不运行其 --check 或测试套件')
-    base = json.loads(base_rules.read_text())
-    if base['algorithm'] != 'yuanxian:worldplan_v7':
-        raise ValueError('V8 只从独立 frozen_v7 输入继承自然地形与聚落配置')
+    base, preset = inherited_world(base_rules)
     refs, summaries = [], []
     seen = set()
     for definition in sorted(catalog['capitals'], key=lambda c: c['city_id']):
@@ -174,15 +187,12 @@ def aggregate(out: Path, base_rules: Path) -> dict:
     if len(seen) != 8 or len(refs) != 8 or seen != {p['id'] for p in base['profiles']}:
         raise ValueError('V8 必须八州齐全，每州一城（含魔域），不允许候选耗尽后跳过')
     frozen = copy.deepcopy(base)
-    frozen.pop('city')
     frozen.update(spec['world'])
     frozen['algorithm'] = spec['algorithm']
     frozen['capitals'] = {**spec['planning'], 'schema': 1, 'bundles': refs}
     text = 'gzip:' + __import__('base64').b64encode(gzip.compress(canonical(frozen), mtime=0)).decode('ascii')
     if len(text) > 65000:
         raise ValueError('V8 冻结规则超出 NBT 字符串界限；不得把整城 NBT/heightfield 塞入 level.dat')
-    preset_path = base_rules.parent.parent / 'worldgen/world_preset/cultivation.json'
-    preset = json.loads(preset_path.read_text())
     generator = preset['dimensions']['minecraft:overworld']['generator']
     generator.update(type='yuanxian:planned_v8', rules=text)
     generator.pop('plan_hash', None)

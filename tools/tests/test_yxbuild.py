@@ -105,7 +105,7 @@ class ColabTest(unittest.TestCase):
     def test_focused_jobs_do_not_request_an_artifact(self, submit):
         base = ['colab', '-s', 'offline', 'submit']
         goals = ('test', 'yxRulesTest', 'yxTuningTest', 'yxCityDonghuang', 'compileJava', 'yxBundle', 'yxBundleTest',
-                 'yxRules', 'yxDist', 'yxVerifyBundle', 'jar')
+                 'yxRules', 'yxDist', 'yxVerifyBundle', 'yxCapitalBase', 'yxDungeonLoot', 'jar')
         for goal in goals:
             options = ['--goal', goal] if goal != 'jar' else []
             if goal == 'test':

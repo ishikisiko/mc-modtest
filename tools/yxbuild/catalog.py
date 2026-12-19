@@ -192,11 +192,17 @@ job('generateWorldPlanAssets', 'worldplan', 'tools/worldplan/generate_assets.py'
     [*MODSET, *BUILDING_BLOCKS, *[f'blueprints/worldplan/rules_v{i}.json' for i in range(1, 8)], 'blueprints/worldplan/yunshan_placeholder_v1.json', 'blueprints/worldplan/compatible_v4.json', 'blueprints/yunshan/**', DATA + 'worldgen/region_profile/**',
      'tools/worldplan/**', 'tools/yunshan/**', 'tools/regiongen/**'], package=False,
     upstream={'regiongen': ['resources/**'], 'qianzhen_region': ['resources/**']})
+job('yxCapitalBase', 'capital_base',
+    'tools/worldplan/generate_assets.py --capital-base build/generated/capital_base/base.json',
+    [*MODSET, *[f'blueprints/worldplan/rules_v{i}.json' for i in (1, 3, 5, 7)],
+     DATA + 'worldgen/region_profile/**', 'tools/worldplan/decoration.py', 'tools/regiongen/**', 'tools/yunshan/**'],
+    package=False, upstream={'regiongen': ['resources/data/yuanxian/regiongen/bay_terraces_v1.json']})
 TOWN_MATERIALS = ['tools/lord_manors/town_materials.py', 'blueprints/lord_manors/town_materials.json']
 PREVIEW_LIBS = ['web/yunshan-city/vendor/three.module.min.js', 'tools/web/three.min.js', 'tools/web/OrbitControls.js']
 job('generateProvinceCapitalAssets', 'province_capitals',
-    'tools/province_capitals/game/compile.py --out build/generated/province_capitals/resources', [*EARLY, *PREVIEW_LIBS],
-    package=False, node=True, upstream={'worldplan': ['resources/**']})
+    'tools/province_capitals/game/compile.py --out build/generated/province_capitals/resources '
+    '--base-rules build/generated/capital_base/base.json', [*EARLY, *PREVIEW_LIBS],
+    package=False, node=True, upstream={'capital_base': ['base.json']})
 job('generateProvinceCapitalV9Assets', 'province_capitals_v9',
     'tools/province_capitals/game/compile_v9.py --out build/generated/province_capitals_v9/resources '
     '--legacy-out build/generated/province_capitals/resources --skip-legacy-export', [*EARLY, *PREVIEW_LIBS, *TOWN_MATERIALS],
