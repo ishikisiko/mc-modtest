@@ -200,7 +200,8 @@ job('yxCapitalBase', 'capital_base',
 TOWN_MATERIALS = ['tools/lord_manors/town_materials.py', 'blueprints/lord_manors/town_materials.json']
 PREVIEW_LIBS = ['web/yunshan-city/vendor/three.module.min.js', 'tools/web/three.min.js', 'tools/web/OrbitControls.js']
 job('generateProvinceCapitalAssets', 'province_capitals', 'tools/yxbuild/capital_exports.py v8',
-    [*MODSET, *CENTRAL, CAPITAL + 'game/compile.py', CAPITAL + 'regional/*.py', BLUEPRINT + 'regional/**',
+    [*MODSET, *CENTRAL, CAPITAL + 'game/compile.py', CAPITAL + 'regional/*.py',
+     CAPITAL + 'regional/game_viewer.js', CAPITAL + 'regional/game_template.html', BLUEPRINT + 'regional/**',
      BLUEPRINT + 'catalog.json', 'blueprints/worldplan/rules_v8.json', *PREVIEW_LIBS],
     exclude=[BLUEPRINT + 'regional/v2/**'],
     package=False, node=True, upstream={'capital_base': ['base.json']})
