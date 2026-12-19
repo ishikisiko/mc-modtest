@@ -13,7 +13,7 @@ import struct
 import sys
 
 import json_to_nbt as nbt
-from province_capitals.vegetation import enclosed_columns
+from province_capitals.vegetation import enclosed_columns, natural_tree
 
 AIR='minecraft:air'
 NONE=-32768
@@ -419,6 +419,7 @@ class World:
     def landscape(self,transform_tree):
         leaf={'pine':'spruce','cypress':'spruce','broad':'oak','blossom':'cherry','maple':'azalea','willow':'mangrove','bamboo':'jungle'}
         enclosed=enclosed_columns(self.w,self.d,self.city_polygon)
+        planted=set()
         for tree in self.source['trees']:
             x,_,z=self.local((tree['x'],0,tree['z']))
             if not self.inside(x,z):self.cropped_trees+=1;continue
@@ -432,17 +433,37 @@ class World:
                         if self.owners[j] or j in self.roads or j in self.wall_columns or self.water[j]!=NONE:near=True
             if near:self.omitted_trees+=1;continue
             model=self.source['tree_models'][tree['id']];species=model['species'];base=self.h[i]+1
+            crown=leaf[species]
+            log='minecraft:'+('oak' if crown=='azalea' else crown)+'_log[axis=y]'
+            cells={}
             for ox,oy,oz,wood in model['cells']:
                 ox,oy,oz=transform_tree((ox,oy,oz),(4-tree['rot'])%4)
                 xx,yy,zz=x+ox,base+oy,z+oz
                 if not self.inside(xx,zz) or yy>=320 or self.ground(xx,zz)>=yy:continue
                 j=self.index(xx,zz)
-                if self.owners[j] or j in self.roads or j in self.wall_columns:continue
-                if wood:state='minecraft:spruce_log[axis=y]' if species in ('pine','cypress') else 'minecraft:oak_log[axis=y]'
-                else:
-                    name=leaf[species]+'_leaves'
-                    state=f'minecraft:{name}[persistent=true,distance=7,waterlogged=false]'
-                self.spool.put(xx,yy,zz,state)
+                if self.owners[j] or j in self.roads or j in self.wall_columns or (yy,zz,xx) in planted:continue
+                cells[yy,zz,xx]=log if wood else f'minecraft:{crown}_leaves'
+            # 缩尺模型可能把单根树干落在四格之间。只有平地的粗松树留四个根位。
+            root=base,z,x
+            if cells.get(root)!=log:
+                self.omitted_trees+=1
+                continue
+            roots=[p for p,state in cells.items() if p[0]==base and state==log and self.ground(p[2],p[1])==base-1]
+            if crown!='spruce' or len(roots)!=4:
+                roots=[root]
+            for p in list(cells):
+                y,v,u=p
+                if cells[p]==log and p not in roots and (y==base or y==self.ground(u,v)+1):
+                    del cells[p]
+            cells=natural_tree(roots,cells)
+            if not cells or any(p in planted or self.ground(p[2],p[1])>=p[0] for p in cells):
+                self.omitted_trees+=1
+                continue
+            for y,v,u in roots:
+                self.spool.put(u,y-1,v,'minecraft:dirt')
+            for (y,v,u),state in cells.items():
+                self.spool.put(u,y,v,state)
+            planted.update(cells)
             self.tree_count+=1
         for lamp in self.source['lamps']:
             x,_,z=self.local((lamp['x'],0,lamp['z']))
@@ -450,5 +471,6 @@ class World:
             i=self.index(x,z)
             if self.owners[i] or i in self.roads or i in self.wall_columns or self.water[i]!=NONE:continue
             y=self.h[i]+1
+            if any((y+dy,z,x) in planted for dy in range(4)):continue
             for dy in range(3):self.spool.put(x,y+dy,z,'minecraft:dark_oak_fence')
             self.spool.put(x,y+3,z,'minecraft:lantern[hanging=false,waterlogged=false]');self.lamp_count+=1

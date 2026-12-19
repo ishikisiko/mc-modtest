@@ -40,7 +40,7 @@ def materials(region):
     for tree in ('oak','spruce','jungle'):
         for part in ('log','leaves'):
             key = f'minecraft:{tree}_{part}'
-            states[key] = key + ('[axis=y]' if part == 'log' else '[persistent=true,distance=1,waterlogged=false]')
+            states[key] = key + ('[axis=y]' if part == 'log' else '')
     states['leaves'] = states['leafSun'] = states['minecraft:jungle_leaves']
     return states
 

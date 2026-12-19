@@ -31,7 +31,7 @@ MATERIALS = {
     '整平的待建地': 'minecraft:grass_block', '旧街青石': PAVE,
     '青石路沿': STONE, '廊下片石': WARM, '泥灰薄雪': 'yuanxian:manor_beiyuan_snow',
     'minecraft:spruce_log': 'minecraft:spruce_log[axis=y]',
-    'minecraft:spruce_leaves': 'minecraft:spruce_leaves[persistent=true,distance=1,waterlogged=false]',
+    'minecraft:spruce_leaves': 'minecraft:spruce_leaves',
     'minecraft:snow·积雪': 'minecraft:snow[layers=1]',
 }
 

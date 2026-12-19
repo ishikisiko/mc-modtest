@@ -199,6 +199,90 @@
         "name": "驿道石缘半砖",
         "full": "yuanxian:manor_town_grey_ashlar",
         "texture": "yuanxian:block/lord_manors/manor_town_grey_ashlar"
+      },
+      {
+        "id": "road_compacted_sand_slab",
+        "name": "西漠夯砂半砖",
+        "full": "yuanxian:manor_town_compacted_sand",
+        "texture": "yuanxian:block/lord_manors/manor_town_compacted_sand"
+      },
+      {
+        "id": "road_sandstone_walk_slab",
+        "name": "浅砂岩路石半砖",
+        "full": "yuanxian:manor_town_sandstone_walk",
+        "texture": "yuanxian:block/lord_manors/manor_town_sandstone_walk"
+      },
+      {
+        "id": "road_sand_step_slab",
+        "name": "夯砂踏石半砖",
+        "full": "yuanxian:manor_town_sand_step",
+        "texture": "yuanxian:block/lord_manors/manor_town_sand_step"
+      },
+      {
+        "id": "road_sandstone_inlay_slab",
+        "name": "铜线礼路石半砖",
+        "full": "yuanxian:manor_town_sandstone_inlay",
+        "texture": "yuanxian:block/lord_manors/manor_town_sandstone_inlay"
+      },
+      {
+        "id": "road_cold_setts_slab",
+        "name": "北原寒青路石半砖",
+        "full": "yuanxian:manor_town_cold_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_cold_setts"
+      },
+      {
+        "id": "road_cold_edge_slab",
+        "name": "霜灰路肩石半砖",
+        "full": "yuanxian:manor_town_cold_edge",
+        "texture": "yuanxian:block/lord_manors/manor_town_cold_edge"
+      },
+      {
+        "id": "road_salt_flagstone_slab",
+        "name": "东海盐白路石半砖",
+        "full": "yuanxian:manor_town_salt_flagstone",
+        "texture": "yuanxian:block/lord_manors/manor_town_salt_flagstone"
+      },
+      {
+        "id": "road_shore_edge_slab",
+        "name": "海青岸缘石半砖",
+        "full": "yuanxian:manor_town_shore_edge",
+        "texture": "yuanxian:block/lord_manors/manor_town_shore_edge"
+      },
+      {
+        "id": "road_wet_setts_slab",
+        "name": "南疆湿青路石半砖",
+        "full": "yuanxian:manor_town_wet_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_wet_setts"
+      },
+      {
+        "id": "road_warm_setts_slab",
+        "name": "东荒暖灰街石半砖",
+        "full": "yuanxian:manor_town_warm_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_warm_setts"
+      },
+      {
+        "id": "road_gravel_lane_slab",
+        "name": "山城压砾巷地半砖",
+        "full": "yuanxian:manor_town_gravel_lane",
+        "texture": "yuanxian:block/lord_manors/manor_town_gravel_lane"
+      },
+      {
+        "id": "road_dark_setts_slab",
+        "name": "魔域玄岩街石半砖",
+        "full": "yuanxian:manor_town_dark_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_dark_setts"
+      },
+      {
+        "id": "road_ash_lane_slab",
+        "name": "压实灰砂巷地半砖",
+        "full": "yuanxian:manor_town_ash_lane",
+        "texture": "yuanxian:block/lord_manors/manor_town_ash_lane"
+      },
+      {
+        "id": "road_bronze_inlay_slab",
+        "name": "暗铜玄石礼砖半砖",
+        "full": "yuanxian:manor_town_bronze_inlay",
+        "texture": "yuanxian:block/lord_manors/manor_town_bronze_inlay"
       }
     ],
     "stair_flight_limit": 3,
@@ -214,6 +298,96 @@
         "name": "驿道青石砖楼梯",
         "full": "yuanxian:manor_town_grey_setts",
         "texture": "yuanxian:block/lord_manors/manor_town_grey_setts"
+      },
+      {
+        "id": "road_compacted_sand_stairs",
+        "name": "西漠夯砂楼梯",
+        "full": "yuanxian:manor_town_compacted_sand",
+        "texture": "yuanxian:block/lord_manors/manor_town_compacted_sand"
+      },
+      {
+        "id": "road_sandstone_walk_stairs",
+        "name": "浅砂岩路石楼梯",
+        "full": "yuanxian:manor_town_sandstone_walk",
+        "texture": "yuanxian:block/lord_manors/manor_town_sandstone_walk"
+      },
+      {
+        "id": "road_sand_step_stairs",
+        "name": "夯砂踏石楼梯",
+        "full": "yuanxian:manor_town_sand_step",
+        "texture": "yuanxian:block/lord_manors/manor_town_sand_step"
+      },
+      {
+        "id": "road_sandstone_inlay_stairs",
+        "name": "铜线礼路石楼梯",
+        "full": "yuanxian:manor_town_sandstone_inlay",
+        "texture": "yuanxian:block/lord_manors/manor_town_sandstone_inlay"
+      },
+      {
+        "id": "road_cold_setts_stairs",
+        "name": "北原寒青路石楼梯",
+        "full": "yuanxian:manor_town_cold_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_cold_setts"
+      },
+      {
+        "id": "road_cold_edge_stairs",
+        "name": "霜灰路肩石楼梯",
+        "full": "yuanxian:manor_town_cold_edge",
+        "texture": "yuanxian:block/lord_manors/manor_town_cold_edge"
+      },
+      {
+        "id": "road_salt_flagstone_stairs",
+        "name": "东海盐白路石楼梯",
+        "full": "yuanxian:manor_town_salt_flagstone",
+        "texture": "yuanxian:block/lord_manors/manor_town_salt_flagstone"
+      },
+      {
+        "id": "road_shore_edge_stairs",
+        "name": "海青岸缘石楼梯",
+        "full": "yuanxian:manor_town_shore_edge",
+        "texture": "yuanxian:block/lord_manors/manor_town_shore_edge"
+      },
+      {
+        "id": "road_wet_setts_stairs",
+        "name": "南疆湿青路石楼梯",
+        "full": "yuanxian:manor_town_wet_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_wet_setts"
+      },
+      {
+        "id": "road_warm_setts_stairs",
+        "name": "东荒暖灰街石楼梯",
+        "full": "yuanxian:manor_town_warm_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_warm_setts"
+      },
+      {
+        "id": "road_gravel_lane_stairs",
+        "name": "山城压砾巷地楼梯",
+        "full": "yuanxian:manor_town_gravel_lane",
+        "texture": "yuanxian:block/lord_manors/manor_town_gravel_lane"
+      },
+      {
+        "id": "road_dark_setts_stairs",
+        "name": "魔域玄岩街石楼梯",
+        "full": "yuanxian:manor_town_dark_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_dark_setts"
+      },
+      {
+        "id": "road_ash_lane_stairs",
+        "name": "压实灰砂巷地楼梯",
+        "full": "yuanxian:manor_town_ash_lane",
+        "texture": "yuanxian:block/lord_manors/manor_town_ash_lane"
+      },
+      {
+        "id": "road_bronze_inlay_stairs",
+        "name": "暗铜玄石礼砖楼梯",
+        "full": "yuanxian:manor_town_bronze_inlay",
+        "texture": "yuanxian:block/lord_manors/manor_town_bronze_inlay"
+      },
+      {
+        "id": "road_grey_ashlar_stairs",
+        "name": "青石墙基楼梯",
+        "full": "yuanxian:manor_town_grey_ashlar",
+        "texture": "yuanxian:block/lord_manors/manor_town_grey_ashlar"
       }
     ],
     "carriage_lift2": 1

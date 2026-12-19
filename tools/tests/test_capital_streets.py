@@ -9,7 +9,7 @@ from province_capitals.renovation import access, lingyue_market, streets, street
 from province_capitals.renovation.region_rules.donghuang import valley_waterline
 from province_capitals.renovation.street_details import visible_boxes
 from province_capitals.renovation.volume import Volume
-from province_capitals.vegetation import Tree, boxed_tree, plant_trees
+from province_capitals.vegetation import Tree, boxed_tree, natural_tree, plant_trees
 from tools.npcgen.street import CAST, LOOKS
 from tools.npcgen.street_roles import ROLES, distribute
 
@@ -155,15 +155,34 @@ class CapitalStreetsTest(unittest.TestCase):
     def test_whole_canopy_reserved_across_a_chunk_edge(self):
         blocks = np.zeros((12,8,32),np.uint16)
         tree = Tree([(2,4,15)],{(2,4,15):1,(3,4,15):1,(4,4,15):2,(4,4,16):2})
-        w = SimpleNamespace(trees=[tree],blocks=blocks,h=12,d=8,w=32,
-                            ground=np.ones((8,32),int),city={'coverage':{}})
+        w = Volume.__new__(Volume)
+        w.states = ['minecraft:air','minecraft:oak_log[axis=y]','minecraft:oak_leaves']
+        w.ids = {state:i for i,state in enumerate(w.states)}
+        w.trees,w.blocks,w.h,w.d,w.w = [tree],blocks,12,8,32
+        w.ground,w.city = np.ones((8,32),int),{'coverage':{}}
         blocked = np.zeros_like(blocks,bool)
         blocked[4,4,16] = True
         plant_trees(w,blocked)
         self.assertFalse(blocks.any())
         blocked[4,4,16] = False
         plant_trees(w,blocked)
-        self.assertEqual(len(tree.cells),np.count_nonzero(blocks))
+        self.assertEqual(len(tree.cells)+1,np.count_nonzero(blocks))
+        self.assertEqual('minecraft:dirt',w.states[blocks[1,4,15]])
+        self.assertIn('distance=2,persistent=false',w.states[blocks[4,4,16]])
+
+    def test_diagonal_crown_and_long_branches_have_real_leaf_support(self):
+        root=(1,0,0)
+        cells={root:'minecraft:jungle_log[axis=y]'}
+        cells.update({(2,0,x):'minecraft:jungle_leaves' for x in range(10)})
+        cells[3,1,10]='minecraft:jungle_leaves'
+        result=natural_tree([root],cells)
+        self.assertTrue(cells.keys() <= result.keys())
+        for (y,z,x),state in result.items():
+            if '_leaves' in state:
+                self.assertRegex(state,r'distance=[1-6],persistent=false')
+                distance=int(state.split('distance=')[1][0])
+                near=[result.get(p,'') for p in ((y+1,z,x),(y-1,z,x),(y,z+1,x),(y,z-1,x),(y,z,x+1),(y,z,x-1))]
+                self.assertTrue(any(('_log[' if distance==1 else f'distance={distance-1},') in s for s in near))
 
     def test_level_shopfront_bridges_dry_gutter_but_not_water(self):
         w = Volume.__new__(Volume)

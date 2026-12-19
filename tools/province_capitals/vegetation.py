@@ -1,5 +1,6 @@
 """州城施工区与景观树的作者边界。坐标使用成品蓝图的本地 X,Z。"""
 from dataclasses import dataclass
+from itertools import product
 import math
 
 from PIL import Image, ImageDraw
@@ -17,6 +18,77 @@ class Tree:
     # 和 Volume.blocks 一样按 y,z,x 记坐标。树冠、树干和枝头积雪一起落位。
     roots: list
     cells: dict
+
+
+FACES = ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
+NEIGHBOURS = tuple(product((-1,0,1), repeat=3))
+
+
+def natural_tree(roots, cells):
+    """只处理有树根的景观树。原木可以斜接，原版树叶的距离只沿六个面传播。"""
+    logs = {p: state for p, state in cells.items() if '_log[' in state}
+    leaves = {p: state.partition('[')[0] for p, state in cells.items() if '_leaves' in state}
+    if not leaves or not roots or not all(p in logs for p in roots):
+        return {}
+    # 模型采样、山坡裁切后脱离树干的木格不能充当永久支点。
+    wood = list(roots)
+    connected = set(wood)
+    for y,z,x in wood:
+        for dy,dz,dx in NEIGHBOURS:
+            p = y+dy,z+dz,x+dx
+            if p in logs and p not in connected:
+                connected.add(p)
+                wood.append(p)
+    for p in logs.keys() - connected:
+        leaves[p] = next(iter(leaves.values()))
+        del logs[p]
+    while True:
+        queue = sorted(logs)
+        distance = dict.fromkeys(queue, 0)
+        parent = {}
+        for y,z,x in queue:
+            for dy,dz,dx in FACES:
+                p = y+dy,z+dz,x+dx
+                if p in leaves and p not in distance:
+                    parent[p] = y,z,x
+                    distance[p] = distance[y,z,x]+1
+                    queue.append(p)
+        # 棕榈等斜生叶片在格角相接，用最短的同种叶枝把它们接回树冠。
+        missing = leaves.keys() - distance.keys()
+        if missing:
+            joined = False
+            for y,z,x in sorted(missing):
+                for dy,dz,dx in NEIGHBOURS:
+                    if (y+dy,z+dz,x+dx) not in distance:
+                        continue
+                    for p in ((y+dy,z,x), (y+dy,z+dz,x)):
+                        if p not in cells and p not in leaves:
+                            leaves[p] = leaves[y,z,x]
+                            joined = True
+                    break
+            if joined:
+                continue
+        farthest = queue[-1]
+        if distance[farthest] <= 6:
+            break
+        # 沿树冠内部的最短路径延长枝干，留下末端六格枝叶，避免整片树梢自行衰减。
+        p = farthest
+        for _ in range(6):
+            p = parent[p]
+        branch = []
+        while p not in logs:
+            branch.append(p)
+            p = parent[p]
+        for twig in branch:
+            logs[twig] = logs[p]
+            del leaves[twig]
+    if not parent:
+        return {}
+    result = {p: state for p, state in cells.items() if p not in leaves and p not in logs}
+    result.update(logs)
+    for p in parent:
+        result[p] = f'{leaves[p]}[distance={distance[p]},persistent=false,waterlogged=false]'
+    return result
 
 
 def scenery_boxes(boxes, inside, trunk, crown, *, scale=1, trees=None):
@@ -48,7 +120,7 @@ def boxed_tree(world, boxes, scale, lift, wood):
     anchor_x, anchor_z = (x+w/2)*scale, (z+depth/2)*scale
     root_x, root_z = int(anchor_x), int(anchor_z)
     root_y = round(trunk_y)+lift+1
-    leaf = world.code(f'minecraft:{wood}_leaves[persistent=true,distance=1,waterlogged=false]')
+    leaf = world.code(f'minecraft:{wood}_leaves')
     log = world.code(f'minecraft:{wood}_log[axis=y]')
     cells = {}
     for x, y, z, w, h, d, *_ in boxes[1:]:
@@ -146,8 +218,18 @@ def plant_trees(world, blocked):
                or (hasattr(world, 'street') and world.street[z,x] >= 0)
                for y,z,x in tree.roots):
             continue
-        for (y,z,x), code in tree.cells.items():
-            world.blocks[y,z,x] = code
+        cells = natural_tree(tree.roots, {p: world.states[code] for p,code in tree.cells.items()})
+        if not cells or any(blocked[p] or world.blocks[p] for p in cells.keys() - tree.cells.keys()):
+            continue
+        # 不把建筑上相邻的同种原木纳入一棵树的连砍范围。
+        if any(any(world.states[code].partition('[')[0] == state.partition('[')[0]
+                   for code in np.unique(world.blocks[y-1:y+2,max(0,z-1):z+2,max(0,x-1):x+2]) if code)
+               for (y,z,x),state in cells.items() if '_log[' in state):
+            continue
+        for y,z,x in tree.roots:
+            world.blocks[y-1,z,x] = world.code('minecraft:dirt')
+        for (y,z,x), state in cells.items():
+            world.blocks[y,z,x] = world.code(state)
             original.add((x,y,z))
         planted += 1
     world.city['coverage']['scenery_trees'] = planted

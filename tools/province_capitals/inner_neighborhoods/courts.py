@@ -14,14 +14,16 @@ def slab(kind):
 def plant_tree(c,x,z,y,kind,tall=False):
     h=8 if tall else 6
     log=c.code("minecraft:"+kind+"_log[axis=y]")
-    leaf=c.code("minecraft:"+kind+"_leaves[distance=1,persistent=true,waterlogged=false]")
+    c.blocks[y,z,x]=c.code("minecraft:dirt")
     c.blocks[y+1:y+h+1,z,x]=log
     crown=((3,2),(4,3),(5,2),(6,2),(7,1),(8,1)) if kind=="spruce" else ((h-3,2),(h-2,3),(h-1,3),(h,2),(h+1,1))
     for level,r in crown:
         for dx in range(-r,r+1):
             for dz in range(-r,r+1):
                 if abs(dx)+abs(dz)>r+1 or (not dx and not dz and level<=h):continue
-                c.blocks[y+level,z+dz,x+dx]=leaf
+                distance=abs(dx)+abs(dz)+max(0,level-h)
+                c.blocks[y+level,z+dz,x+dx]=c.code(
+                    f"minecraft:{kind}_leaves[distance={distance},persistent=false,waterlogged=false]")
 
 
 class PublicCourt:

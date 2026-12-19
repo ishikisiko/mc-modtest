@@ -86,31 +86,41 @@ public final class RoadRules {
         surface=r.get("surface").getAsString();slab=r.get("slab").getAsString();foundation=r.get("foundation").getAsString();
         var st=r.getAsJsonObject("style");
         Map<String,String> grades=new LinkedHashMap<>();st.getAsJsonObject("grade_surface_by_region").entrySet().forEach(e->grades.put(e.getKey(),e.getValue().getAsString()));
-        List<SlabSpec> slabs=new ArrayList<>();for(var v:st.getAsJsonArray("slabs")){var s=v.getAsJsonObject();slabs.add(new SlabSpec(s.get("id").getAsString(),s.get("name").getAsString(),s.get("full").getAsString(),s.get("texture").getAsString()));}
+        var slabBySurface = new LinkedHashMap<String, SlabSpec>();
+        var shapeIds = new HashSet<String>();
+        for (var item : st.getAsJsonArray("slabs")) {
+            var spec = item.getAsJsonObject();
+            var half = new SlabSpec(spec.get("id").getAsString(), spec.get("name").getAsString(),
+                    spec.get("full").getAsString(), spec.get("texture").getAsString());
+            if (!half.id().matches("[a-z0-9_]+") || !shapeIds.add(half.id())
+                    || slabBySurface.putIfAbsent(half.full(), half) != null)
+                throw new IllegalArgumentException("道路半砖材质重复或标识无效");
+        }
+        var slabs = slabBySurface.values();
         guard=new RoadGuardrailRules(r.getAsJsonObject("guardrail"));
         style=new OfficialStyle(st.get("id").getAsString(),st.get("name").getAsString(),n(st,"curb_width"),n(st,"grade_width"),n(st,"curb_rise2"),n(st,"carriage_lift2"),st.get("edge_surface").getAsString(),st.get("edge_slab").getAsString(),st.get("curb_surface").getAsString(),st.get("curb_slab").getAsString(),st.get("grade_foundation").getAsString(),Map.copyOf(grades),(float)d(st,"strength"),(float)d(st,"resistance"),List.copyOf(slabs));
-        if(!style.id.equals("official_stone")||style.curbWidth!=1||style.gradeWidth<1||style.gradeWidth>8||style.curbRise2!=1||style.carriageLift2<0||style.carriageLift2>1||slabs.size()!=3||style.strength<=0||style.resistance<0)throw new IllegalArgumentException("官道样式配置越界");
+        if(!style.id.equals("official_stone")||style.curbWidth!=1||style.gradeWidth<1||style.gradeWidth>8||style.curbRise2!=1||style.carriageLift2<0||style.carriageLift2>1||style.strength<=0||style.resistance<0)throw new IllegalArgumentException("官道样式配置越界");
         stairFlightLimit = n(st, "stair_flight_limit");
         var bySurface = new LinkedHashMap<String, StairSpec>();
-        var stairIds = new HashSet<String>();
         for (var item : st.getAsJsonArray("stairs")) {
             var spec = item.getAsJsonObject();
             var stair = new StairSpec(spec.get("id").getAsString(), spec.get("name").getAsString(),
                     spec.get("full").getAsString(), spec.get("texture").getAsString());
-            if (!stair.id().matches("[a-z0-9_]+") || !stairIds.add(stair.id())
+            var half = slabBySurface.get(stair.full());
+            if (!stair.id().matches("[a-z0-9_]+") || !shapeIds.add(stair.id())
+                    || half == null || !half.texture().equals(stair.texture())
                     || bySurface.putIfAbsent(stair.full(), stair) != null)
                 throw new IllegalArgumentException("官道楼梯材质重复或标识无效");
         }
-        if (stairFlightLimit < 1 || stairFlightLimit > 8 || !bySurface.keySet().equals(Set.of(surface, style.edgeSurface())))
+        if (stairFlightLimit < 1 || stairFlightLimit > 8 || !bySurface.keySet().equals(slabBySurface.keySet())
+                || !bySurface.keySet().containsAll(Set.of(surface, style.edgeSurface(), style.curbSurface())))
             throw new IllegalArgumentException("官道楼梯配置越界");
         stairs = Collections.unmodifiableMap(bySurface);
         var cut = st.getAsJsonObject("diagonal");
         diagonal = new Diagonal(cut.get("id").getAsString(), n(cut, "edge_width_u"));
         if (!diagonal.id().matches("[a-z0-9_]+") || diagonal.id().equals(guard.id)
-                || stairIds.contains(diagonal.id()) || slabs.stream().anyMatch(s -> s.id().equals(diagonal.id()))
-                || diagonal.edgeWidthU() < 1 || diagonal.edgeWidthU() >= Math.min(width, sectSpurs.width()) - 1
-                || !slabs.stream().map(SlabSpec::full).collect(java.util.stream.Collectors.toSet())
-                    .equals(Set.of(surface, style.edgeSurface(), style.curbSurface())))
+                || shapeIds.contains(diagonal.id()) || shapeIds.contains(guard.id)
+                || diagonal.edgeWidthU() < 1 || diagonal.edgeWidthU() >= Math.min(width, sectSpurs.width()) - 1)
             throw new IllegalArgumentException("官道斜拼方块、分带或石材配置无效");
         for (String material : grades.values()) RoadTile.ground(material);
         Set<String> natural=new HashSet<>();r.getAsJsonArray("replaceable_blocks").forEach(v->natural.add(v.getAsString()));replaceable=Set.copyOf(natural);

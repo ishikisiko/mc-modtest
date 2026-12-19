@@ -179,7 +179,8 @@ public final class RoadPaver {
         String id=BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
         if(state.isAir()||state.canBeReplaced()||state.is(BlockTags.LEAVES)||state.is(BlockTags.LOGS)
             ||rules.replaceable.contains(id)||rules.vegetation.contains(id)||id.equals(rules.surface)||id.equals(rules.slab)||id.equals(rules.foundation)||id.equals("yuanxian:"+rules.guard.id)
-            ||id.equals("yuanxian:" + rules.diagonal.id()) || rules.stairs.values().stream().anyMatch(s -> id.equals("yuanxian:" + s.id()))
+            ||id.equals("yuanxian:" + rules.diagonal.id()) || id.equals("yuanxian:" + rules.stairs.get(rules.surface).id())
+            ||id.equals("yuanxian:" + rules.stairs.get(rules.style.edgeSurface()).id())
             ||Set.of(rules.style.edgeSurface(),rules.style.edgeSlab(),rules.style.curbSurface(),rules.style.curbSlab(),rules.style.gradeFoundation()).contains(id))return true;
         // The capital terrain generator owns these collar materials. They do not grant
         // permission to edit actual city cells (columnAllowed already rejected those).
