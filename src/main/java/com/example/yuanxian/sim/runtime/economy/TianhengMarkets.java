@@ -43,7 +43,10 @@ final class TianhengMarkets {
     static final ResourceLocation BREATHING = ResourceLocation.parse("yuanxian:basic_breathing");
     private static final List<String> GRADES = List.of("凡品", "黄品", "玄品", "地品", "天品");
 
-    record Band(int shopGrade, int fallback, List<String> herbs, List<String> metals, int materialPrice) { }
+    record Band(int shopGrade, int openStockGrade, int fallback, List<String> herbs, List<String> metals, int materialPrice) {
+        // Open stock can also appear at auction. Keep the existing auction and price boundary.
+        boolean stocks(int grade) { return grade > 0 && grade <= Math.max(shopGrade, openStockGrade); }
+    }
     record Rules(Map<String, String> regions, Map<String, Band> bands, int perRealm, int previewTicks,
                  int lotTicks, int stepPercent, int npcReactionMin, int npcReactionMax) { }
     record Goods(String id, String title, String description, String kind, ItemStack stack, int price) {
@@ -78,7 +81,7 @@ final class TianhengMarkets {
         var regionalRealm = ResourceLocation.parse("yuanxian:" + ceiling);
         for (var manual : manuals) {
             var art = realmArts.get(manual.id());
-            if (art == null || !manual.realm().equals(regionalRealm) || manual.definition().grade() > regionalBand.shopGrade()) continue;
+            if (art == null || !manual.realm().equals(regionalRealm) || !regionalBand.stocks(manual.definition().grade())) continue;
             int tier = art.realmTimeline().orElseThrow().realm();
             if (tier >= 1 && tier <= 3) result.add(goods(registry, manual, price(manual, regionalBand), false));
         }
@@ -87,7 +90,7 @@ final class TianhengMarkets {
             ResourceLocation realm = ResourceLocation.parse("yuanxian:" + band.getKey());
             if (realmOrder(registry, realm) > limit) continue;
             var pool = manuals.stream().filter(m -> m.realm().equals(realm) && !realmArts.containsKey(m.id())
-                    && m.definition().grade() > 0 && m.definition().grade() <= band.getValue().shopGrade()).toList();
+                    && band.getValue().stocks(m.definition().grade())).toList();
             if (pool.isEmpty()) continue;
             int offset = Math.floorMod(day + region.hashCode(), pool.size());
             for (int i = 0; i < Math.min(rules().perRealm(), pool.size()) && result.size() < EconomyMenu.MAX_ROWS; i++) {
@@ -105,7 +108,7 @@ final class TianhengMarkets {
         var goods = stock(player.registryAccess(), region, day, sim.commerceRules()).stream()
                 .filter(candidate -> candidate.id().equals(row.id()) && candidate.price() == row.cost()).findFirst().orElse(null);
         if (goods == null) return "stale";
-        if (sim.townSupplyTier(player.getUUID().toString()) < required(player.registryAccess(), region, goods))
+        if (sim.townSupplyTier(player.getUUID().toString()) < stockRequired(player.registryAccess(), goods))
             return "supply_locked";
         var plan = EconomyInventory.tianhengPayment(player, goods.price(), goods.stack());
         return plan.ready() ? plan.commit() ? "purchased" : "stale" : plan.result();
@@ -207,13 +210,25 @@ final class TianhengMarkets {
         return ArtDefinition.find(id).flatMap(ArtDefinition::realmTimeline).filter(spec -> spec.realm() == 4).isPresent();
     }
 
+    static int manualTier(String realm, int grade, boolean ordinaryStock) {
+        var band = rules().bands().get(realm);
+        if (ordinaryStock && band != null && grade > 0 && grade <= band.openStockGrade()) return 0;
+        return SupplyRules.tierOf(SupplyRules.REALMS.indexOf(realm), grade);
+    }
+
+    private static int manualRequired(RegistryAccess registry, Goods goods, boolean ordinaryStock) {
+        if (goods.id().equals(BREATHING.toString())) return 0;
+        return ModCultivationRegistries.technique(registry, ResourceLocation.parse(goods.id()))
+                .flatMap(def -> def.requirements().minimumRealm()
+                        .map(realm -> manualTier(realm.getPath(), def.grade(), ordinaryStock))).orElse(20);
+    }
+
+    static int stockRequired(RegistryAccess registry, Goods goods) {
+        return manualRequired(registry, goods, true);
+    }
+
     static int required(RegistryAccess registry, String region, Goods goods) {
-        if (goods.kind().equals("manual")) {
-            if (goods.id().equals(BREATHING.toString())) return 0;
-            return ModCultivationRegistries.technique(registry, ResourceLocation.parse(goods.id()))
-                    .map(def -> SupplyRules.tierOf(SupplyRules.REALMS.indexOf(
-                            def.requirements().minimumRealm().orElseThrow().getPath()), def.grade())).orElse(20);
-        }
+        if (goods.kind().equals("manual")) return manualRequired(registry, goods, false);
         int realm = ProductionOrderRules.realm(region);
         if (realm < 0) return 20;
         int local = java.util.stream.Stream.of("herbalist", "smith").flatMap(role -> SupplyRules.get().townOffers(region, role, 0).stream())
@@ -284,15 +299,17 @@ final class TianhengMarkets {
             json.getAsJsonObject("realms").entrySet().forEach(entry -> {
                 var value = entry.getValue().getAsJsonObject();
                 int grade = value.get("shop_grade").getAsInt();
+                int openGrade = value.has("open_stock_grade") ? value.get("open_stock_grade").getAsInt() : 0;
                 int price = value.get("fallback_price").getAsInt();
                 int material = value.get("material_price").getAsInt();
                 var herbs = materialIds(value, "herbs");
                 var metals = materialIds(value, "metals");
                 long distinct = Stream.concat(herbs.stream(), metals.stream()).distinct().count();
-                if (grade < 1 || grade > 3 || price <= 0 || material <= 0 || material > TianhengAuctionData.PRICE_LIMIT
+                if (grade < 1 || grade > 3 || openGrade < 0 || openGrade > 3
+                        || price <= 0 || material <= 0 || material > TianhengAuctionData.PRICE_LIMIT
                         || distinct != herbs.size() + metals.size() || distinct < LOTS)
                     throw new IllegalArgumentException("天衡殿境界档位无效");
-                bands.put(entry.getKey(), new Band(grade, price, herbs, metals, material));
+                bands.put(entry.getKey(), new Band(grade, openGrade, price, herbs, metals, material));
             });
             var regions = new LinkedHashMap<String, String>();
             json.getAsJsonObject("regions").entrySet().forEach(entry -> {

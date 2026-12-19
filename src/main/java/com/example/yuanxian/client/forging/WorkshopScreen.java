@@ -93,6 +93,14 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
         update();
     }
 
+    static Tooltip repairTooltip(Map<String, Integer> costs) {
+        if (costs.isEmpty()) return Tooltip.create(Component.literal("请放入受损器物。"));
+        var hint = Component.literal("每次修补消耗：");
+        costs.forEach((id, count) ->
+                hint.append("\n").append(ForgingIngredients.description(id)).append(" ×" + count));
+        return Tooltip.create(hint);
+    }
+
     private void update() {
         quench.visible = menu.piece() != null && menu.piece().stage() < 2;
         grind.visible = menu.piece() != null && menu.piece().stage() >= 2;
@@ -100,6 +108,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
         quench.active = !menu.busy() && menu.reason(WorkshopMenu.QUENCH) == 0;
         grind.active = !menu.busy() && menu.reason(WorkshopMenu.GRIND) == 0;
         repair.active = !menu.busy() && menu.reason(WorkshopMenu.REPAIR) == 0;
+        repair.setTooltip(repairTooltip(menu.costs(WorkshopMenu.REPAIR)));
         for (int i = 0; i < directions.size(); i++) {
             var b = directions.get(i);
             b.visible = menu.piece() == null && !menu.input().isEmpty();

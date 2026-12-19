@@ -31,6 +31,15 @@ class ForgingTest {
     }
     private ForgingRules vanillaRules() throws Exception{return ForgingRules.parse(new StringReader(source().replace("yuanxian:qingfeng_sword","minecraft:diamond_sword")));}
     private DataComponentType<ForgeMark> type(){return DataComponentType.<ForgeMark>builder().persistent(ForgeMark.CODEC).networkSynchronized(ForgeMark.STREAM_CODEC).build();}
+    @Test void repairUsesTheInputEquipmentMaterialAndOneStone(){
+        var rules=ForgingRules.get();
+        for (var recipe:rules.recipes()) {
+            assertEquals(Map.of(recipe.infusionMaterial(),1,"#c:spirit_stones/low_grade",1),
+                    rules.repairCosts(recipe.output()),recipe.id());
+        }
+        assertTrue(rules.repairCosts("yuanxian:xuantie_gauntlet").containsKey("yuanxian:xuantie_ingot"));
+        assertTrue(rules.repairCosts("minecraft:stick").isEmpty());
+    }
     @Test void everyForgingRecipeUsesAnExplicitConfiguredQualityTier(){
         var rules=ForgingRules.get();var quality=com.example.yuanxian.cultivation.crafting.CraftingQualityRules.get();
         for(var recipe:rules.recipes()){

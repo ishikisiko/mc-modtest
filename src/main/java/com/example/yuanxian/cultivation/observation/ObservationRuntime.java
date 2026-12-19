@@ -90,7 +90,9 @@ public final class ObservationRuntime {
         try { return Optional.of(stats.realmKey(realm.getString("realm"), realm.getInt("stage"))); }
         catch (IllegalArgumentException invalid) { return Optional.empty(); }
     }
-    static Component message(Component targetName, ObservationRules.Reading reading) {
+    static Component message(Component targetName, Optional<ObservationRules.Reading> result) {
+        if (result.isEmpty()) return Component.literal("对方势力深不可测");
+        var reading = result.orElseThrow();
         var text = Component.literal("观察：").append(targetName.copy()).append("，");
         if (StatsRules.bundled().definition(reading.minimum()).mortal()) return text.append("未感知到修为。");
         if (reading.exact()) return text.append("修为为").append(ExplorationRuntime.realmText(reading.minimum())).append("。");

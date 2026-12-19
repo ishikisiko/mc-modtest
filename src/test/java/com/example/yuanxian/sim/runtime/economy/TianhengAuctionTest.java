@@ -145,6 +145,22 @@ class TianhengAuctionTest {
         assertSame(regular, data.regular(FIRST_CITY));
     }
 
+    @Test void entryManualsAreOpenOnlyAtTheOrdinaryCounter() throws Exception {
+        var qi = TianhengMarkets.rules().bands().get("qi_refining");
+        for (int grade : List.of(1, 2)) {
+            assertTrue(qi.stocks(grade));
+            assertEquals(0, TianhengMarkets.manualTier("qi_refining", grade, true));
+            assertEquals(grade, TianhengMarkets.manualTier("qi_refining", grade, false));
+        }
+        assertFalse(qi.stocks(3));
+        assertEquals(3, TianhengMarkets.manualTier("qi_refining", 3, true));
+        assertEquals(4, TianhengMarkets.manualTier("foundation_establishment", 1, true));
+        var manual = new TianhengMarkets.Manual(ResourceLocation.parse("yuanxian:huifeng_jianzhen"),
+                book("huifeng_jianzhen"), ResourceLocation.parse("yuanxian:qi_refining"));
+        assertEquals(2 * qi.fallback(), TianhengMarkets.price(manual, qi));
+        assertEquals(List.of(manual), TianhengMarkets.auctionManuals(List.of(manual), "qi_refining", qi, null));
+    }
+
     @Test void ordinaryArtsRotateAcrossSchoolsAndThemesFilterAllManuals() throws Exception {
         var manuals = new java.util.ArrayList<TianhengMarkets.Manual>();
         try (var paths = Files.list(Path.of("src/main/resources/data/yuanxian/yuanxian/technique"))) {

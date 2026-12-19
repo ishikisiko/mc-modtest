@@ -145,14 +145,14 @@ public class WorkshopMenu extends AbstractContainerMenu {
         if(action==GRIND)return piece!=null&&piece.stage()==3?0:2;
         if(action==ASSEMBLE)return piece!=null&&piece.stage()==4?0:2;
         if(action==INFUSE){if(!ding())return 15;if(!equipment||ForgedEquipment.infused(input()))return 2;if(qualityCap()==0)return 7;if(!input().has(ModDataComponents.FORGE_MARK.get()))return 20;return recipe().traits().contains(trait())?0:11;}
-        if(action==REPAIR)return equipment&&input().isDamaged()?0:2;
+        if(action==REPAIR)return equipment&&input().isDamaged()&&!costs(REPAIR).isEmpty()?0:2;
         return 11;
     }
     public Map<String,Integer> costs(int action){
         var rules=WorkshopRules.get();return switch(action){
             case START->rules.blankCosts(recipe());case HEAT,TEMPER->rules.fuel_cost();
             case GRIND->rules.grind_cost();case STRIKE->piece()==null?rules.training_cost():Map.of();
-            case INFUSE->rules.infusionCosts(recipe(),trait());case REPAIR->ForgingRules.get().repairCosts();default->Map.of();
+            case INFUSE->rules.infusionCosts(recipe(),trait());case REPAIR->ForgedEquipment.repairCosts(input());default->Map.of();
         };
     }
     public int nextAction(){

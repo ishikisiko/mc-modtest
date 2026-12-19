@@ -13,6 +13,7 @@
   "realms": {
     "qi_refining": {
       "shop_grade": 1,
+      "open_stock_grade": 2,
       "fallback_price": 8,
       "material_price": 12,
       "herbs": [

@@ -5,6 +5,6 @@
   "range": 16,
   "cooldown_ticks": 20,
   "request_interval_ticks": 4,
-  "exact_stage_distance": 1,
+  "exact_stage_distance": 2,
   "coarse_stage_count": 3
 }

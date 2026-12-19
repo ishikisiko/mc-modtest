@@ -112,7 +112,7 @@ final class WorkstationJeiCatalog {
                 }
             }
             if (!spec.craft().flyingSword()) {
-                entries.add(entry("repair/" + recipe.id(), "修补", withInput(item, ForgingRules.get().repairCosts()),
+                entries.add(entry("repair/" + recipe.id(), "修补", withInput(item, ForgingRules.get().repairCosts(item)),
                         stack(item), ANVIL, text("放入已磨损的成品，修补量取决于耐久和专长。")));
                 entries.add(entry("temper/" + recipe.id(), "再锻", withInput(item, rules.training_cost()),
                         stack(item), ANVIL, text("加热后持锤敲击，按累计再锻次数消耗器物历练。")));

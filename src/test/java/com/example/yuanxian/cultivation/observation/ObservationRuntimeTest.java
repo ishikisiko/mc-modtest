@@ -38,5 +38,7 @@ class ObservationRuntimeTest {
         assertNotEquals(first, ObservationRuntime.message(name, rules.read(observer, stats.realmKey("qi_refining", 1))));
         var mortal = ObservationRuntime.message(name, rules.read(observer, stats.realmKey("mortal", 0)));
         assertTrue(mortal.getString().contains("未感知到修为"));
+        var hidden = rules.read(stats.realmKey("qi_refining", 8), stats.realmKey("foundation_establishment", 0));
+        assertEquals("对方势力深不可测", ObservationRuntime.message(name, hidden).getString());
     }
 }

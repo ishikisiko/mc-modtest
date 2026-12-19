@@ -60,7 +60,16 @@ class ForgingEvidence(AlchemyEvidence):
         material=recipe['infusion_material']
         costs[material]+=1
         for item,n in self.rules['traits'][trait]['costs'].items():costs[item]=costs.get(item,0)+n
+        return self.give_costs(u, costs, multiplier)
+    def prepare_repair(self, output):
+        repair = self.rules['repair']
+        material = next(r['infusion_material'] for r in self.rules['recipes'] if r['output']==output)
+        costs = dict(repair['costs'])
+        costs[material] = costs.get(material, 0) + repair['material_count']
+        return self.give_costs(self.s.username, costs, 1)
+    def give_costs(self, u, costs, multiplier):
         tag_items={'#'+m['tag']:'yuanxian:'+m['id'] for m in material_definitions()}
+        tag_items['#c:spirit_stones/low_grade']='yuanxian:low_grade_spirit_stone'
         resolved={}
         for reference,n in costs.items():
             item=tag_items[reference] if reference.startswith('#') else reference
@@ -105,7 +114,7 @@ class ForgingEvidence(AlchemyEvidence):
         spec=stack['id']+'['+','.join(k+'='+json.dumps(v,separators=(',',':')) for k,v in components.items())+']'
         self.rc(f'clear {u}');self.rc(f'item replace entity {u} hotbar.0 with {spec}');self.s.game.key('1')
         damaged=self.inventory()[0]
-        for item,n in self.rules['repair']['costs'].items():self.rc(f'give {u} {item} {n}')
+        costs=self.prepare_repair(stack['id'])
         self.open_table();self.click(78,222,shift=True);self.click(248,137);self.capture('repair-completed.png')
         self.close_menu() # Also proves closing returns an unclaimed result.
         rows=[s for s in self.inventory().values() if s['id']==stack['id']]
@@ -116,7 +125,7 @@ class ForgingEvidence(AlchemyEvidence):
         multiplier=self.rules['traits']['tough']['values'][mark['quality']-1] if mark['trait']=='tough' else 1
         expected=max(0,900-math.ceil(maximum*self.rules['repair']['fraction']*multiplier))
         self.check('repair_actual_durability',actual.get('minecraft:damage',0)==expected,{'expected':expected,'actual':actual})
-        self.check('repair_costs_once',all(self.count(i)==0 for i in self.rules['repair']['costs']),self.inventory())
+        self.check('repair_costs_once',all(self.count(i)==0 for i in costs),self.inventory())
     def run(self):
         self.start();u=self.s.username
         for c in (*scene.world_rules(),*scene.player_setup(u,'minecraft:air'),'yuanxian world pause','forceload add -16 -16 32 32',f'setblock {POS} yuanxian:forging_table'):

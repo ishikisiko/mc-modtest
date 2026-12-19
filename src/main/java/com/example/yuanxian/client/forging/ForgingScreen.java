@@ -135,15 +135,6 @@ public final class ForgingScreen extends WorkstationScreen<ForgingMenu> {
                         28,
                         Component.translatable(KEY + "repair"),
                         b -> send(ForgingMenu.REPAIR));
-        var hint = Component.translatable(KEY + "repair_hint");
-        ForgingRules.get()
-                .repairCosts()
-                .forEach(
-                        (id, n) ->
-                                hint.append("\n")
-                                        .append(ForgingIngredients.description(id))
-                                        .append(" ×" + n));
-        repair.setTooltip(Tooltip.create(hint));
         updateButtons();
     }
 
@@ -176,6 +167,7 @@ public final class ForgingScreen extends WorkstationScreen<ForgingMenu> {
         }
         forge.active = menu.canForge();
         repair.active = menu.canRepair();
+        repair.setTooltip(WorkshopScreen.repairTooltip(menu.repairCosts()));
     }
 
     @Override

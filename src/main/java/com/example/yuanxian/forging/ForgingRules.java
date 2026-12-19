@@ -22,7 +22,7 @@ public final class ForgingRules {
     }
     private final List<Recipe> recipes;
     private final Map<String,Trait> traits;
-    private final Map<String,Integer> repairCosts;
+    private final Map<String,Map<String,Integer>> repairCosts;
     private final double repairFraction;
     private final float toolMiningSpeedBonus;
     private ForgingRules(JsonObject root) {
@@ -79,8 +79,27 @@ public final class ForgingRules {
         recipes=List.copyOf(rs);
         for (var r:recipes) for (String t:r.traits())
             if (costs(r,t).size()>4) throw invalid("costs","at most four combined materials fit the menu");
-        var repair=object(root.get("repair"),"repair");fields(repair,"costs","fraction");
-        repairCosts=costs(repair.get("costs"),1);repairFraction=number(repair,"fraction",0,1);
+        var repair=object(root.get("repair"),"repair");
+        fields(repair,"material_count","other_materials","costs","fraction");
+        repairFraction=number(repair,"fraction",0,1);
+        int amount=integer(repair,"material_count",1,64);
+        var fees=costs(repair.get("costs"),1);
+        var materials=new HashMap<String,String>();
+        for (var recipe:recipes) materials.put(recipe.output(),recipe.infusionMaterial());
+        // A few weapons available for repair research are crafted without a forging pattern.
+        var others=object(repair.get("other_materials"),"other_materials");
+        for (String output:others.keySet()) {
+            String material=ForgingIngredients.validate(string(others,output));
+            if (output.startsWith("#") || materials.putIfAbsent(ForgingIngredients.validate(output),material)!=null)
+                throw invalid("other_materials","invalid or duplicate item " + output);
+        }
+        var repairs=new HashMap<String,Map<String,Integer>>();
+        materials.forEach((output,material) -> {
+            var cost=new TreeMap<>(fees);
+            cost.merge(material,amount,Integer::sum);
+            repairs.put(output,Collections.unmodifiableMap(cost));
+        });
+        repairCosts=Map.copyOf(repairs);
     }
     private static Map<String,Integer> costs(JsonElement input, int minimum) {
         var o=object(input,"costs");Map<String,Integer> result=new TreeMap<>();
@@ -122,7 +141,7 @@ public final class ForgingRules {
         result.merge(recipe.infusionMaterial(),1,Integer::sum);
         return Collections.unmodifiableMap(result);
     }
-    public Map<String,Integer> repairCosts(){return repairCosts;}
+    public Map<String,Integer> repairCosts(String output){return repairCosts.getOrDefault(output,Map.of());}
     public double repairFraction(){return repairFraction;}
     public float toolMiningSpeedBonus() { return toolMiningSpeedBonus; }
     private static void fields(JsonObject o, String... expected) {

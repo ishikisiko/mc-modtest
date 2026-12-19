@@ -4,6 +4,7 @@ import com.example.yuanxian.client.cultivation.ClientCultivationState;
 import com.example.yuanxian.combat.CombatMode;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.art.ArtMath;
+import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.definition.WeaponDefinition;
 import com.example.yuanxian.combat.network.*;
@@ -30,7 +31,7 @@ import java.util.*;
 
 /** Presentation only. Accepted server cues create meshes; local key presses create no hits or motion. */
 public final class ClientAdvancedArts {
-    private record Stamp(net.minecraft.world.entity.Entity entity,long revision,long tick,int kind,ArtDefinition art,int phase) {}
+    private record Stamp(net.minecraft.world.entity.Entity entity,long revision,long tick,int kind,ArtDefinition art,AttackMoveDefinition move) {}
     private record Glow(int entity,ArtDefinition art,Vec3 origin,float yaw,float pitch,double born,double lifetime,boolean ward,
                         List<ArtRibbonShape.Quad> mesh) {}
     private static final Map<Integer,Stamp> STAMPS=new HashMap<>();
@@ -90,7 +91,7 @@ public final class ClientAdvancedArts {
         Stamp stamp=STAMPS.get(entityId);
         if(stamp==null || stamp.revision()!=revision || stamp.kind()==CombatArtStatePayload.STOP
                 || world==null || world.getEntity(entityId)!=stamp.entity()) return Optional.empty();
-        return Optional.of(stamp.art().move(stamp.phase(),1));
+        return Optional.of(stamp.move());
     }
     static boolean elementalAction(int entityId,long revision) {
         var stamp=STAMPS.get(entityId);return stamp!=null && stamp.revision()==revision && stamp.art().elementType().isPresent();
@@ -117,13 +118,14 @@ public final class ClientAdvancedArts {
         var old=STAMPS.get(p.entityId());
         if(old!=null && old.entity()==caster && (p.revision()<old.revision() || (p.revision()==old.revision()
                 && (p.serverTick()<old.tick() || (p.serverTick()==old.tick() && p.kind()==old.kind()))))) return;
-        STAMPS.put(p.entityId(),new Stamp(caster,p.revision(),p.serverTick(),p.kind(),art,p.phase()));
         var growth = new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(p.masteryStage(), p.refinementSteps(), 10000, 10000);
+        var move = art.move(p.phase(), growth);
+        STAMPS.put(p.entityId(),new Stamp(caster,p.revision(),p.serverTick(),p.kind(),art,move));
         var phase=growth.phase(art.phases().get(p.phase()));
         if(self) {
             if(p.kind()==CombatArtStatePayload.START) {
                 localRevision=p.revision();pendingUntil=Long.MIN_VALUE;
-                activeUntil=ArtMath.deadline(now,art.move(p.phase(),1).totalTicks()+4);
+                activeUntil=ArtMath.deadline(now,move.totalTicks()+4);
             } else if(p.kind()==CombatArtStatePayload.STOP && p.revision()>=localRevision) {
                 activeUntil=pendingUntil=Long.MIN_VALUE;
             }

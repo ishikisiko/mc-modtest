@@ -46,7 +46,7 @@ class DingEvidence(ForgingEvidence):
         self.cool();self.capture('ding-cooled.png');self.report['completed'].append('cold_hot')
         # A real repair transaction invokes the same presentation hook, with existing saved stack metadata.
         self.rc(f'clear {u}');self.rc(f'item replace entity {u} hotbar.0 with yuanxian:qingfeng_sword[minecraft:damage=800]')
-        for item,n in self.rules['repair']['costs'].items():self.rc(f'give {u} {item} {n}')
+        self.prepare_repair('yuanxian:qingfeng_sword')
         self.s.game.key('1');self.open_table();self.click(78,222,shift=True);self.click(248,137)
         self.check('successful_repair_lights_ding',self.is_state('lit=true'),'mapped repair');self.close_menu();self.quarter();self.capture('ding-repair-lit.png');self.cool()
         self.check('repair_result_still_returned',self.count('yuanxian:qingfeng_sword')==1,self.inventory())

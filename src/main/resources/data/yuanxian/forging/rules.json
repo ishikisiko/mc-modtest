@@ -2914,8 +2914,13 @@
     }
   },
   "repair": {
+    "material_count": 1,
+    "other_materials": {
+      "yuanxian:xuantie_gauntlet": "yuanxian:xuantie_ingot",
+      "yuanxian:zhuji_baiqing_lingyun_gauntlet": "yuanxian:zhuji_baiqing_lingyun_ingot",
+      "yuanxian:zhenyue_ruler": "minecraft:iron_ingot"
+    },
     "costs": {
-      "minecraft:iron_ingot": 1,
       "#c:spirit_stones/low_grade": 1
     },
     "fraction": 0.25

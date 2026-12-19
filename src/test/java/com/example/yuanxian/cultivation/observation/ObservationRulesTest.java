@@ -24,31 +24,35 @@ class ObservationRulesTest {
         assertFalse(rules.unlocked((com.example.yuanxian.cultivation.CultivationProfile) null));
     }
 
-    @Test void exactPrecisionUsesAdjacentMinorStagesIncludingMajorRealmBoundary() {
-        for (int layer : new int[]{4, 5, 6}) {
-            var reading = rules.read(qi(5), qi(layer));
+    @Test void higherMajorRealmsAreHiddenAndLowerStagesAlwaysReadExactly() {
+        for (int layer = 1; layer <= 7; layer++) {
+            var reading = rules.read(qi(5), qi(layer)).orElseThrow();
             assertTrue(reading.exact());
             assertEquals(qi(layer), reading.minimum());
             assertEquals(reading.minimum(), reading.maximum());
         }
         var foundation = stats.realmKey("foundation_establishment", 0);
-        assertTrue(rules.read(qi(9), foundation).exact());
-        assertTrue(rules.read(foundation, qi(9)).exact());
-        assertFalse(rules.read(qi(8), foundation).exact());
-        assertFalse(rules.read(qi(5), qi(3)).exact());
-        assertFalse(rules.read(qi(5), qi(7)).exact());
+        assertTrue(rules.read(qi(9), foundation).isEmpty());
+        assertTrue(rules.read(foundation, qi(9)).orElseThrow().exact());
+        assertTrue(rules.read(qi(1), qi(3)).orElseThrow().exact());
+        assertFalse(rules.read(qi(5), qi(8)).orElseThrow().exact());
     }
 
     @Test void distantReadingsUseFixedIntervalsRatherThanRevealTheMiddleLayer() {
         var expected = new ObservationRules.Reading(false, qi(4), qi(6));
-        for (int layer = 4; layer <= 6; layer++) assertEquals(expected, rules.read(qi(1), qi(layer)));
+        for (int layer = 4; layer <= 6; layer++) assertEquals(expected, rules.read(qi(1), qi(layer)).orElseThrow());
         var high = stats.realmKey("golden_core", 2);
-        assertEquals(new ObservationRules.Reading(false, qi(7), qi(9)), rules.read(high, qi(9)));
+        assertEquals(new ObservationRules.Reading(true, qi(1), qi(1)), rules.read(high, qi(1)).orElseThrow());
         var mortal = stats.realmKey("mortal", 0);
-        assertEquals(mortal, rules.read(high, mortal).minimum());
+        assertEquals(mortal, rules.read(high, mortal).orElseThrow().minimum());
         for (var realm : stats.realms()) for (int stage = 0; stage < realm.stages(); stage++) {
             var target = stats.realmKey(realm.id(), stage);
-            var reading = rules.read(qi(1), target);
+            var result = rules.read(qi(1), target);
+            if (realm.order() > 0) {
+                assertTrue(result.isEmpty());
+                continue;
+            }
+            var reading = result.orElseThrow();
             assertEquals(target.realmId(), reading.minimum().realmId());
             assertTrue(reading.minimum().stage() <= stage);
             assertTrue(reading.maximum().stage() >= stage);

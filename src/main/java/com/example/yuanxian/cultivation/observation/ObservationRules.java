@@ -79,14 +79,18 @@ public final class ObservationRules {
         catch (IllegalArgumentException invalid) { return Optional.empty(); }
     }
 
-    public Reading read(RealmKey observer, RealmKey target) {
+    /** An unreadable higher realm exposes neither a name nor a stage endpoint. */
+    public Optional<Reading> read(RealmKey observer, RealmKey target) {
         if (!unlocked(observer)) throw new IllegalArgumentException("Observation is not unlocked");
-        int gap = Math.abs(rank(observer) - rank(target));
-        if (gap <= exactDistance) return new Reading(true, target, target);
         var realm = stats.definition(target);
+        int observerOrder = stats.definition(observer).order();
+        if (realm.order() > observerOrder) return Optional.empty();
+        if (realm.order() < observerOrder || target.stage() - observer.stage() <= exactDistance) {
+            return Optional.of(new Reading(true, target, target));
+        }
         int first = target.stage() / coarseStages * coarseStages;
         int last = Math.min(realm.stages() - 1, first + coarseStages - 1);
-        return new Reading(false, stats.realmKey(realm.id(), first), stats.realmKey(realm.id(), last));
+        return Optional.of(new Reading(false, stats.realmKey(realm.id(), first), stats.realmKey(realm.id(), last)));
     }
     private int rank(RealmKey key) {
         stats.definition(key);

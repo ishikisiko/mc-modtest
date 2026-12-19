@@ -105,7 +105,9 @@ final class TechniqueTiles {
             lines.add(Component.literal("达到").append(com.example.yuanxian.exploration.ExplorationRuntime.realmText(rules.unlock()))
                     .append("后自动获得，需自行分配技能槽位。"));
             lines.add(Component.literal("观察准星指向且无遮挡的目标，判断其修为。"));
-            lines.add(Component.literal("相差不超过 "+rules.exactDistance()+" 个小境界时显示具体修为，其余显示固定区间。"));
+            lines.add(Component.literal("对方修为不高于你时，能看清具体修为。"));
+            lines.add(Component.literal("同一大境界内，高出 "+rules.exactDistance()+" 个小境界以内仍能看清，再高只显示区间。"));
+            lines.add(Component.literal("对方的大境界高于你时，无法看清修为。"));
             lines.add(Component.literal(String.format(Locale.ROOT,"观察距离 %.1f 格 · 冷却 %.1f 秒 · 不消耗灵力",rules.range(),rules.cooldownTicks()/20.0)));
             return lines;
         }

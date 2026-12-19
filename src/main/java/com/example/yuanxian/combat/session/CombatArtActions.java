@@ -220,19 +220,7 @@ public final class CombatArtActions {
         return Optional.of(beginPhase(player,e));
     }
     private static CombatSession.StartEvent beginPhase(LivingEntity player,Entry e) {
-        AttackMoveDefinition move=e.art.move(e.phase,1);
-        if (e.art.realmTimeline().isEmpty() && e.art.lock().isEmpty() && e.art.elemental().isEmpty()
-                && !e.art.family().equals("legacy")) {
-            var phase = e.growth.phase(e.art.phases().get(e.phase));
-            move = phase.move(CombatStyles.bundled(), 1);
-            if (e.phase == e.art.phases().size() - 1 && e.art.phases().size() > 1) {
-                int total = Math.max(move.activeEndTick() + 1,
-                        Math.max(move.chainTick() + 1, move.activeEndTick() + 1 + e.growth.recovery(move.totalTicks() - move.activeEndTick() - 1)));
-                move = new AttackMoveDefinition(move.id(), move.displayKey(), move.kind(), total, move.activeStartTick(),
-                        move.activeEndTick(), move.damageMultiplier(), move.maximumTargets(), move.range(), move.bufferStartTick(),
-                        move.chainTick(), move.reaction(), move.animation(), move.hitbox(), move.step(), move.feedback(), move.camera(), move.trail());
-            }
-        }
+        AttackMoveDefinition move=e.art.move(e.phase, e.growth);
         float facing = player.getYRot();
         Vec3 direction = e.goldenCast != null ? e.goldenCast.aim.direction()
                 : e.earlyCast != null ? e.earlyCast.aim.forward()

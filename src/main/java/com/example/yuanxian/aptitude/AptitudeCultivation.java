@@ -146,7 +146,9 @@ public final class AptitudeCultivation {
         }
         if (id.equals("forging") && p.getOffhandItem().isDamaged()) {
             ItemStack artifact = p.getOffhandItem();
-            if (CombatStyles.bundled().weapon(artifact).isEmpty()) return reject(p, "副手需要持有可修复的模组兵器。");
+            if (CombatStyles.bundled().weapon(artifact).isEmpty()
+                    || com.example.yuanxian.forging.ForgedEquipment.repairCosts(artifact).isEmpty())
+                return reject(p, "副手需要持有可修复的模组兵器。");
             target = UUID.randomUUID().toString();
         }
         if (!pay(p, r.growth("research_cost"))) return reject(p, "研究所需下品灵石不足。");
@@ -276,7 +278,9 @@ public final class AptitudeCultivation {
         ItemStack result = original.copy();
         result.setDamageValue(Math.max(0,result.getDamageValue()-com.example.yuanxian.forging.ForgedEquipment.repairAmount(result)));
         var source = com.example.yuanxian.spiritstone.SpiritStoneSources.open(p);
-        var plan = com.example.yuanxian.forging.ForgingCosts.plan(source.copies(),com.example.yuanxian.forging.ForgingRules.get().repairCosts());
+        var costs = com.example.yuanxian.forging.ForgedEquipment.repairCosts(original);
+        if (costs.isEmpty()) { reject(p,"该兵器没有对应的修复材料。"); return; }
+        var plan = com.example.yuanxian.forging.ForgingCosts.plan(source.copies(),costs);
         if (plan.isEmpty() || !source.commit(plan.orElseThrow())) { reject(p,"修复课题所需材料不足。"); return; }
         p.setItemInHand(event.getHand(), result); p.getInventory().setChanged();
         AptitudeRuntime.equipmentCompleted(p,result,true);

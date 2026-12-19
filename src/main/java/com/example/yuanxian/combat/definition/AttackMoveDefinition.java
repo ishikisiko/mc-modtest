@@ -119,4 +119,14 @@ public record AttackMoveDefinition(
     public boolean chainsAt(int actionTick) {
         return actionTick >= chainTick;
     }
+
+    /** Only trim the recovery tail. The last chain tick may coincide with the end of the move. */
+    public AttackMoveDefinition withRecoveryTicks(int recoveryTicks) {
+        int duration = Math.max(activeEndTick + 1 + recoveryTicks, step.map(s -> s.actionTick() + 1).orElse(0));
+        if (duration == totalTicks) return this;
+        return new AttackMoveDefinition(id, displayKey, kind, duration, activeStartTick, activeEndTick,
+                damageMultiplier, maximumTargets, range, Math.min(bufferStartTick, duration - 1),
+                Math.min(chainTick, duration), reaction, new AnimationDefinition(id, duration),
+                hitbox, step, feedback, camera, trail);
+    }
 }

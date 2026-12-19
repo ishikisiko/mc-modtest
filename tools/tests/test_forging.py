@@ -161,9 +161,17 @@ class MaterialResourcesTest(unittest.TestCase):
                 self.assertEqual({'id':'yuanxian:xuantie_ingot','count':1},result)
                 self.assertEqual({'item':'yuanxian:raw_xuantie'},recipe['ingredient'])
 
-    def test_materials_do_not_change_base_weapon_or_repair_costs(self):
+    def test_repair_uses_main_material_and_base_weapon_costs_are_unchanged(self):
         rules=json.loads((ROOT/'src/main/resources/data/yuanxian/forging/rules.json').read_text())
-        self.assertEqual({'minecraft:iron_ingot':1,'#c:spirit_stones/low_grade':1},rules['repair']['costs'])
+        self.assertEqual({'#c:spirit_stones/low_grade':1},rules['repair']['costs'])
+        self.assertEqual(1, rules['repair']['material_count'])
+        for recipe in rules['recipes']:
+            self.assertIn(recipe['infusion_material'], recipe['costs'])
+        for output, material in rules['repair']['other_materials'].items():
+            path = ROOT / 'src/main/resources/data/yuanxian/recipe' / (output.split(':')[1] + '.json')
+            recipe = json.loads(path.read_text())
+            self.assertEqual(output, recipe['result']['id'])
+            self.assertIn({'item': material}, recipe.get('ingredients', recipe.get('key', {}).values()))
         for recipe in rules['recipes'][:2]:
             self.assertEqual({'minecraft:diamond','minecraft:stick','#c:spirit_stones/low_grade'},set(recipe['costs']))
     def test_retired_recipes_fail_check_and_generation_cleans_only_owned_paths(self):

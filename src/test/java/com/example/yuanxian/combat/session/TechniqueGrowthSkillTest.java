@@ -1,12 +1,31 @@
 package com.example.yuanxian.combat.session;
 
 import com.example.yuanxian.combat.definition.CombatTestData;
+import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TechniqueGrowthSkillTest {
+    @Test void huifengFinalCutKeepsAnimationInSyncAtEveryMasteryStage() {
+        var art = ArtDefinition.find(ResourceLocation.parse("yuanxian:huifeng_jianzhen")).orElseThrow();
+        assertEquals(2, art.phases().size());
+        var base = art.move(1, 1);
+        for (int stage = 0; stage <= 4; stage++) {
+            var growth = new TechniqueCombatGrowth(stage, 0, 10000, 10000);
+            assertEquals(art.move(0, 1).totalTicks(), art.move(0, growth).totalTicks());
+            var cut = art.move(1, growth);
+            assertEquals(base.totalTicks() - (stage == 4 ? 2 : 0), cut.totalTicks());
+            assertEquals(base.activeStartTick(), cut.activeStartTick());
+            assertEquals(base.activeEndTick(), cut.activeEndTick());
+            assertEquals(base.id(), cut.animation().animationId());
+            assertEquals(cut.totalTicks(), cut.animation().lengthTicks());
+            assertTrue(cut.chainTick() <= cut.totalTicks());
+        }
+    }
+
     @Test void masteryReceiptIsOnePerPaidCastAndCannotBeRearmedByReleaseOrWaveTicks() {
         var skill = CombatTestData.styles().skill(ResourceLocation.parse("yuanxian:jianqi_jue")).orElseThrow();
         var cast = new CombatSkillSession(skill, skill.id(), 8, 100, 1);

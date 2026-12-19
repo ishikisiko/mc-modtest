@@ -2,6 +2,7 @@ package com.example.yuanxian.combat.art;
 
 import com.example.yuanxian.combat.definition.*;
 import com.example.yuanxian.combat.elemental.*;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import com.google.gson.*;
 import net.minecraft.resources.ResourceLocation;
 import java.io.InputStreamReader;
@@ -18,6 +19,16 @@ public record ArtDefinition(ResourceLocation id, ResourceLocation school, String
         float red, float green, float blue, int particleCount,
         List<Phase> phases, Optional<LockedSwordDefinition> lock, Optional<ElementalSpell> elemental, Optional<GoldenCoreArt> goldenCore, Optional<EarlyRealmArt> earlyRealm, Optional<AscendantArt> ascendant) {
     public ArtDefinition { phases = List.copyOf(phases); }
+    /** Resolve the same frozen mastery stage for the server session and client playback. */
+    public AttackMoveDefinition move(int phase, TechniqueCombatGrowth growth) {
+        if (realmTimeline().isPresent() || lock.isPresent() || elemental.isPresent() || family.equals("legacy")) {
+            return move(phase, 1);
+        }
+        var move = growth.phase(phases.get(phase)).move(CombatStyles.bundled(), 1);
+        if (phases.size() == 1 || phase != phases.size() - 1) return move;
+        return move.withRecoveryTicks(growth.recovery(move.totalTicks() - move.activeEndTick() - 1));
+    }
+
     /** The locked sword timeline is shared by server resolution and client animation. */
     public AttackMoveDefinition move(int phase, double scale) {
         if (realmTimeline().isPresent()) return CombatStyles.bundled().move(id).orElseThrow().move();

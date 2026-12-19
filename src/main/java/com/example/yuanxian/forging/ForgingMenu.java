@@ -51,7 +51,9 @@ public final class ForgingMenu extends AbstractContainerMenu {
     public ForgingRules.Recipe recipe(){return ForgingRules.get().recipes().get(recipeIndex());}
     public String trait(){return ForgeMark.TRAITS.get(traitIndex());}
     public boolean canForge(){return knows(recipeIndex())&&qualityCap()>0&&work.isEmpty()&&recipe().traits().contains(trait());}
-    public boolean canRepair(){return !work.getItem(0).isEmpty()&&work.getItem(0).isDamaged()&&work.getItem(1).isEmpty();}
+    public Map<String,Integer> repairCosts(){return ForgedEquipment.repairCosts(work.getItem(0));}
+    public boolean canRepair(){return work.getItem(0).isDamaged()&&work.getItem(1).isEmpty()
+            &&ForgedEquipment.supported(work.getItem(0))&&!repairCosts().isEmpty();}
     @Override public boolean stillValid(Player p){return p==inventory.player&&stillValid(access,p,ModBlocks.FORGING_TABLE.get());}
     private boolean reject(int status){data.set(2,status);broadcastChanges();return false;}
     @Override public boolean clickMenuButton(Player player,int button){
@@ -81,8 +83,8 @@ public final class ForgingMenu extends AbstractContainerMenu {
             if(!work.getItem(0).isEmpty()||!recipe().traits().contains(trait()))return reject(6);
             costs=rules.costs(recipe(),trait());
         }else{
-            if(!ForgedEquipment.supported(work.getItem(0))||!work.getItem(0).isDamaged())return reject(5);
-            costs=rules.repairCosts();
+            if(!canRepair())return reject(5);
+            costs=repairCosts();
         }
         var payment=com.example.yuanxian.spiritstone.SpiritStoneSources.open(player);
         var plan=ForgingCosts.plan(payment.copies(),costs);if(plan.isEmpty())return reject(4);

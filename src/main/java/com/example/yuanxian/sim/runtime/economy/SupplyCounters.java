@@ -54,7 +54,7 @@ final class SupplyCounters {
             for (var goods : TianhengMarkets.stock(player.registryAccess(), region, day, sim.commerceRules())) {
                 var row = goods.row();
                 rows.add(new EconomyMenu.Row(row.id(), row.name(), row.item(), row.count(), row.quality(),
-                        row.cost(), row.detail(), TianhengMarkets.required(player.registryAccess(), region, goods)));
+                        row.cost(), row.detail(), TianhengMarkets.stockRequired(player.registryAccess(), goods)));
             }
             return rows;
         }

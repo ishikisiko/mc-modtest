@@ -320,7 +320,7 @@ supersedes the immediate production entry and the earlier no-timed-work boundary
 
 0.65.0 增加下界材料路线：铜锭标签＋烈焰粉＋下品灵石标签可合成一块既有赤铜锭，继续由 `gen_forging_assets.py` 输出；鼎内灌灵仍是替代来源。探索产出与向导提示见 [KB60](60_vanilla_exploration.md)。
 
-0.64.3 起，炼制和维修 rules 的灵石成本使用 `#c:spirit_stones/low_grade`，复用既有完整分配事务；炼器鼎和器谱配方也由生成器输出该 tag 原料。 标签结构与兼容边界见 [资源合同](../contracts/assets.md#灵石公共标签)。
+锻台、修复课题与 JEI 从受损成品反查修补用料。器谱主材取 `infusion_material`，仅工作台合成的兵器取 `repair.other_materials`；`material_count` 决定主材数量，`costs` 保留下品灵石费用。炼制和维修的灵石使用 `#c:spirit_stones/low_grade`，复用既有完整分配事务。标签结构与兼容边界见 [资源合同](../contracts/assets.md#灵石公共标签)。
 
 
 The prototype closes learned patterns → material selection → one manually forged

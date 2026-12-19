@@ -80,6 +80,10 @@ public final class ForgedEquipment {
         if(original==0 || mark==null || !mark.trait().equals("channeling"))return original;
         return Math.max(1,(long)Math.floor(original*(1-rules.trait("channeling").value(mark.quality()))));
     }
+    public static java.util.Map<String,Integer> repairCosts(ItemStack stack) {
+        if (stack.isEmpty() || !stack.isDamageableItem()) return java.util.Map.of();
+        return ForgingRules.get().repairCosts(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+    }
     public static int repairAmount(ItemStack stack){
         return repairAmount(stack,stack.get(ModDataComponents.FORGE_MARK.get()),ForgingRules.get());
     }
