@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "yuanxian:manor_town_compacted_sand"
+    }
+  },
+  "result": {
+    "id": "yuanxian:road_compacted_sand_slab",
+    "count": 6
+  }
+}

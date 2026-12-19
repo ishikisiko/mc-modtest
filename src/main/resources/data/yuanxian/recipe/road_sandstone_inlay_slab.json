@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "yuanxian:manor_town_sandstone_inlay"
+    }
+  },
+  "result": {
+    "id": "yuanxian:road_sandstone_inlay_slab",
+    "count": 6
+  }
+}

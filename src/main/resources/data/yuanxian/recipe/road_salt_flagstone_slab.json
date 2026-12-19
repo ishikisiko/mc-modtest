@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "yuanxian:manor_town_salt_flagstone"
+    }
+  },
+  "result": {
+    "id": "yuanxian:road_salt_flagstone_slab",
+    "count": 6
+  }
+}

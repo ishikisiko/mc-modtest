@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.209.0
+
+- 修复《回风剑阵》等多段招式在熟练度缩短末段收招时可能导致的服务端崩溃。
+- 锻器台按受损器物的主材修补，每次消耗一份主材和一枚下品灵石。悬停「修补」或查看 JEI 可查用料。
+- 「观察」能看清所有修为不高于自己的目标。同一大境界内高出一至两个小境界也能看清，再高显示区间；高出一个大境界及以上时只显示「对方势力深不可测」。
+- 八州琳琅阁的炼气黄阶、玄阶公开秘籍现货取消信誉门槛，拍卖和寻书仍按原档位办理。
+- 州城景观树按自然树木生成，可用炼器斧整树砍伐。七座外州城的街巷按路面材质铺底半砖，连续陡坡使用两侧封边的直梯。请在新生成的州城查看树木和街道变化。
+
 ## 0.208.1
 
 - 品质取物器新增「功法」页。可以搜索功法，按境界、品阶、类别和流派筛选，领取指定秘籍或直接学会功法，也能按点数或修习阶段调整自己的熟练度。

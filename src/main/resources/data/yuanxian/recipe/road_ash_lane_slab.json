@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "yuanxian:manor_town_ash_lane"
+    }
+  },
+  "result": {
+    "id": "yuanxian:road_ash_lane_slab",
+    "count": 6
+  }
+}

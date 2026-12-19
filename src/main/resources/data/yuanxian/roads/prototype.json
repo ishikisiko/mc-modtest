@@ -940,12 +940,12 @@
           38
         ]
       ],
-      "city_sha256": "dc7d0f0395182d991daa3d5981d8996f1d5e0fe2f88d34a869041f5bf222ff58",
+      "city_sha256": "582e7bacee1eb181f083595a84d3e9a863295522e4afb521b0bd2ab7211cb106",
       "gate_source_templates": {
-        "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_28": "f5185db0139866537bf6c60a87e88ec8ddaada1ee826ab31151e273112f771de",
-        "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_31": "22c075f24c68e002420686173067c0042e8785f0a225bbd3460115422081518c",
-        "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_29": "b9696eca732d9bb1a9d4db9835992581a2489dfb79882d365ff9544553dd8d7e",
-        "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_30": "5d25358d82df7b8c2e2f094fb93e6703eb79b026e601fc2a92c6299ebeb75c60"
+        "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_28": "9efc670f373516652aec9ac1c825cae3635a353f29f23f9fbbafdbca71b8e52d",
+        "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_31": "198d78fe8c99262cfa4e45698272edfe8400e727d2eaef2517d5b0fe67e32921",
+        "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_29": "c2003e83b5b208704599e3941bd109bc7b8cefe6a7016e532cba556f93352493",
+        "yuanxian:province_capitals/v4/capital_nanjiang/tile_6_30": "9cdbe43b2a9d6e42687095a34a98b7ee7d67da10c20b12249c970176cdb0bd7d"
       }
     },
     {
@@ -2222,16 +2222,16 @@
           72
         ]
       ],
-      "city_sha256": "7c6d42d82ed80f35ff9381eb0983f2c04da559ea4608f40001e0f0e16724a4ea",
+      "city_sha256": "1de592fd678651dcf63abe7af07660d16962a57938af919251b344d007da6d69",
       "gate_source_templates": {
-        "yuanxian:province_capitals/v4/capital_ximo/tile_16_3": "00db55e3ea58a68c2494958323f4a1892acfe877c761c5301e434a5dc47baf56",
-        "yuanxian:province_capitals/v4/capital_ximo/tile_15_3": "37d3a4233c8a10e4324d7d307212bd813c71034a1d6c02f5074b449a7a89351c",
-        "yuanxian:province_capitals/v4/capital_ximo/tile_16_0": "ac64913c6c3632bfcb1377c3cd2b9c497c0434a54fe355d9752160b91d336d47",
-        "yuanxian:province_capitals/v4/capital_ximo/tile_15_0": "6d7eb15228eaa1bffaa990af518fe7712966e4a54be2471f039a43065f93f222",
-        "yuanxian:province_capitals/v4/capital_ximo/tile_16_2": "19b72454b76c2c680f0a8a65f486414088778da8fe7e8cf97c2e131e61f898e8",
-        "yuanxian:province_capitals/v4/capital_ximo/tile_15_2": "4005c16b16156ca5b4e102c84bc63ea397786e8b6e0b573ac744c0fd71f53fb3",
-        "yuanxian:province_capitals/v4/capital_ximo/tile_16_1": "11ab659bb72aa89d51604b630d77031e2bc9608d5d02a23c7a1ae49d354d3601",
-        "yuanxian:province_capitals/v4/capital_ximo/tile_15_1": "408bf1d24485750fb8148c3bfa108c865b806a96589dceb54882c1d7c2f47996"
+        "yuanxian:province_capitals/v4/capital_ximo/tile_16_3": "ae0650680816ac9425262b870977864a0b83ec80526111b46e811c01cd7ceef9",
+        "yuanxian:province_capitals/v4/capital_ximo/tile_15_3": "201b3dde4779993fa97f8d5bad3a4317486693fc8d5692b12c049d6995a89c9f",
+        "yuanxian:province_capitals/v4/capital_ximo/tile_16_0": "f6fe128328181f14beb912cce3e9801175b8704ac9057a721d0a0bfe46967c49",
+        "yuanxian:province_capitals/v4/capital_ximo/tile_15_0": "ef0b07e10df40f2e9121c7660cad8d01844cb44bc0267d6bfbbe64a3d5dd30d8",
+        "yuanxian:province_capitals/v4/capital_ximo/tile_16_2": "8f7e8c1fd3b8b9c43927b917c30d592ef285511ef6c0ec4e9ffe4c1b4705375b",
+        "yuanxian:province_capitals/v4/capital_ximo/tile_15_2": "a08d8ce7dc62c2dfa58f6a12f1dd869e2d984b7baffe8ffef88e3694a3b037a7",
+        "yuanxian:province_capitals/v4/capital_ximo/tile_16_1": "674223051ad57062765bd74066dc7713ac9a9aaccfb64851f56de731f213e5c2",
+        "yuanxian:province_capitals/v4/capital_ximo/tile_15_1": "d75a6a8b14ffdc97ef4f0fdf936fa8ee32fba5ce4edce25c32ee0589a537f59e"
       }
     },
     {
@@ -3113,12 +3113,12 @@
           40
         ]
       ],
-      "city_sha256": "783e8183cc4c9b623f3572ce9582fc04d5c94860bdde64a4deaee0ee751ac922",
+      "city_sha256": "03debeab06e128149b9571410bb5ad62f1642f93663d2ce971c0cd1346b2d3e3",
       "gate_source_templates": {
-        "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_20": "c8dc7cc85ec6d23f02a4fe319b9926a1397b41bfb62023dc0a95f8cd7a6b8902",
-        "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_23": "3eee5d9f8ca79bbd53a11825b8a84b78bc7973bfaee1c89d61bfabe481c910d7",
-        "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_21": "25b74247c1920a4871f8d528005b7330aef879bb8e25c94da2682daabe612736",
-        "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_22": "8980d0526a79fc967c2c3c22e22735d065207b1845a8f0a371a798215e30dcbf"
+        "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_20": "fd38017b6c86e70461798d1330ba43ccffcced7a7ad4233ca225b9e23ba49bee",
+        "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_23": "3457dc74a7e16d673d23fbd7cff6d4c6aeb5fcad96ed61436fda2f29619f261f",
+        "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_21": "f8c525691e684cc13deb99622a77b37d5f3c9dffd490640524a92cb72ae425ed",
+        "yuanxian:province_capitals/v4/capital_beiyuan/tile_8_22": "e7a8904ce5ff119bf6d07dcdad418f6d959b00fdc062a0180cac79e8c93c2f43"
       }
     },
     {
@@ -3495,9 +3495,9 @@
           26
         ]
       ],
-      "city_sha256": "68e646a6e0b300c10cf067d20ca3110fe02b2ac8adbbba10617a507808962644",
+      "city_sha256": "eda9277a74bd67e94f19bdd67dbb0b0fed176a5b484455d0f46862912b90e4b3",
       "gate_source_templates": {
-        "yuanxian:province_capitals/v4/capital_donghuang/tile_7_27": "d45d2e88e463ede26c23ad5efc193e2cc72e957e43c6367f61b9efe3c96e7ea2"
+        "yuanxian:province_capitals/v4/capital_donghuang/tile_7_27": "1b0854a0ecba4b9849d26dd9a0382e93bfc11c460eb9b537b690cf049ef9da94"
       }
     },
     {
@@ -3586,7 +3586,7 @@
         [
           235,
           567,
-          68
+          67
         ],
         [
           235,
@@ -3596,7 +3596,7 @@
         [
           235,
           569,
-          66
+          65
         ],
         [
           235,
@@ -3606,7 +3606,7 @@
         [
           235,
           571,
-          64
+          63
         ],
         [
           235,
@@ -3621,7 +3621,7 @@
         [
           235,
           574,
-          62
+          61
         ],
         [
           235,
@@ -3631,7 +3631,7 @@
         [
           235,
           576,
-          60
+          59
         ],
         [
           235,
@@ -3646,7 +3646,7 @@
         [
           235,
           579,
-          58
+          57
         ],
         [
           235,
@@ -3656,7 +3656,7 @@
         [
           235,
           581,
-          56
+          55
         ],
         [
           235,
@@ -3666,7 +3666,7 @@
         [
           235,
           583,
-          54
+          53
         ],
         [
           235,
@@ -3681,7 +3681,7 @@
         [
           235,
           586,
-          52
+          51
         ],
         [
           235,
@@ -3691,7 +3691,7 @@
         [
           235,
           588,
-          50
+          49
         ],
         [
           235,
@@ -3701,7 +3701,7 @@
         [
           235,
           590,
-          48
+          47
         ],
         [
           235,
@@ -3716,7 +3716,7 @@
         [
           235,
           593,
-          46
+          45
         ],
         [
           235,
@@ -3726,7 +3726,7 @@
         [
           235,
           595,
-          44
+          43
         ],
         [
           235,
@@ -3741,7 +3741,7 @@
         [
           235,
           598,
-          42
+          41
         ],
         [
           235,
@@ -3751,7 +3751,7 @@
         [
           235,
           600,
-          40
+          39
         ],
         [
           235,
@@ -3761,7 +3761,7 @@
         [
           235,
           602,
-          38
+          37
         ],
         [
           235,
@@ -3776,7 +3776,7 @@
         [
           235,
           605,
-          36
+          35
         ],
         [
           235,
@@ -3786,7 +3786,7 @@
         [
           235,
           607,
-          34
+          33
         ],
         [
           235,
@@ -3796,7 +3796,7 @@
         [
           235,
           609,
-          32
+          31
         ],
         [
           235,
@@ -3811,7 +3811,7 @@
         [
           235,
           612,
-          30
+          29
         ],
         [
           235,
@@ -3821,7 +3821,7 @@
         [
           235,
           614,
-          28
+          27
         ],
         [
           235,
@@ -3836,7 +3836,7 @@
         [
           235,
           617,
-          26
+          25
         ],
         [
           235,
@@ -3846,7 +3846,7 @@
         [
           235,
           619,
-          24
+          23
         ],
         [
           235,
@@ -3856,7 +3856,7 @@
         [
           235,
           621,
-          22
+          21
         ],
         [
           235,
@@ -3931,7 +3931,7 @@
         [
           236,
           567,
-          68
+          67
         ],
         [
           236,
@@ -3941,7 +3941,7 @@
         [
           236,
           569,
-          66
+          65
         ],
         [
           236,
@@ -3951,7 +3951,7 @@
         [
           236,
           571,
-          64
+          63
         ],
         [
           236,
@@ -3966,7 +3966,7 @@
         [
           236,
           574,
-          62
+          61
         ],
         [
           236,
@@ -3976,7 +3976,7 @@
         [
           236,
           576,
-          60
+          59
         ],
         [
           236,
@@ -3991,7 +3991,7 @@
         [
           236,
           579,
-          58
+          57
         ],
         [
           236,
@@ -4001,7 +4001,7 @@
         [
           236,
           581,
-          56
+          55
         ],
         [
           236,
@@ -4011,7 +4011,7 @@
         [
           236,
           583,
-          54
+          53
         ],
         [
           236,
@@ -4026,7 +4026,7 @@
         [
           236,
           586,
-          52
+          51
         ],
         [
           236,
@@ -4036,7 +4036,7 @@
         [
           236,
           588,
-          50
+          49
         ],
         [
           236,
@@ -4046,7 +4046,7 @@
         [
           236,
           590,
-          48
+          47
         ],
         [
           236,
@@ -4061,7 +4061,7 @@
         [
           236,
           593,
-          46
+          45
         ],
         [
           236,
@@ -4071,7 +4071,7 @@
         [
           236,
           595,
-          44
+          43
         ],
         [
           236,
@@ -4086,7 +4086,7 @@
         [
           236,
           598,
-          42
+          41
         ],
         [
           236,
@@ -4096,7 +4096,7 @@
         [
           236,
           600,
-          40
+          39
         ],
         [
           236,
@@ -4106,7 +4106,7 @@
         [
           236,
           602,
-          38
+          37
         ],
         [
           236,
@@ -4121,7 +4121,7 @@
         [
           236,
           605,
-          36
+          35
         ],
         [
           236,
@@ -4131,7 +4131,7 @@
         [
           236,
           607,
-          34
+          33
         ],
         [
           236,
@@ -4141,7 +4141,7 @@
         [
           236,
           609,
-          32
+          31
         ],
         [
           236,
@@ -4156,7 +4156,7 @@
         [
           236,
           612,
-          30
+          29
         ],
         [
           236,
@@ -4166,7 +4166,7 @@
         [
           236,
           614,
-          28
+          27
         ],
         [
           236,
@@ -4181,7 +4181,7 @@
         [
           236,
           617,
-          26
+          25
         ],
         [
           236,
@@ -4191,7 +4191,7 @@
         [
           236,
           619,
-          24
+          23
         ],
         [
           236,
@@ -4201,7 +4201,7 @@
         [
           236,
           621,
-          22
+          21
         ],
         [
           236,
@@ -4276,7 +4276,7 @@
         [
           237,
           567,
-          68
+          67
         ],
         [
           237,
@@ -4286,7 +4286,7 @@
         [
           237,
           569,
-          66
+          65
         ],
         [
           237,
@@ -4296,7 +4296,7 @@
         [
           237,
           571,
-          64
+          63
         ],
         [
           237,
@@ -4311,7 +4311,7 @@
         [
           237,
           574,
-          62
+          61
         ],
         [
           237,
@@ -4321,7 +4321,7 @@
         [
           237,
           576,
-          60
+          59
         ],
         [
           237,
@@ -4336,7 +4336,7 @@
         [
           237,
           579,
-          58
+          57
         ],
         [
           237,
@@ -4346,7 +4346,7 @@
         [
           237,
           581,
-          56
+          55
         ],
         [
           237,
@@ -4356,7 +4356,7 @@
         [
           237,
           583,
-          54
+          53
         ],
         [
           237,
@@ -4371,7 +4371,7 @@
         [
           237,
           586,
-          52
+          51
         ],
         [
           237,
@@ -4381,7 +4381,7 @@
         [
           237,
           588,
-          50
+          49
         ],
         [
           237,
@@ -4391,7 +4391,7 @@
         [
           237,
           590,
-          48
+          47
         ],
         [
           237,
@@ -4406,7 +4406,7 @@
         [
           237,
           593,
-          46
+          45
         ],
         [
           237,
@@ -4416,7 +4416,7 @@
         [
           237,
           595,
-          44
+          43
         ],
         [
           237,
@@ -4431,7 +4431,7 @@
         [
           237,
           598,
-          42
+          41
         ],
         [
           237,
@@ -4441,7 +4441,7 @@
         [
           237,
           600,
-          40
+          39
         ],
         [
           237,
@@ -4451,7 +4451,7 @@
         [
           237,
           602,
-          38
+          37
         ],
         [
           237,
@@ -4466,7 +4466,7 @@
         [
           237,
           605,
-          36
+          35
         ],
         [
           237,
@@ -4476,7 +4476,7 @@
         [
           237,
           607,
-          34
+          33
         ],
         [
           237,
@@ -4486,7 +4486,7 @@
         [
           237,
           609,
-          32
+          31
         ],
         [
           237,
@@ -4501,7 +4501,7 @@
         [
           237,
           612,
-          30
+          29
         ],
         [
           237,
@@ -4511,7 +4511,7 @@
         [
           237,
           614,
-          28
+          27
         ],
         [
           237,
@@ -4526,7 +4526,7 @@
         [
           237,
           617,
-          26
+          25
         ],
         [
           237,
@@ -4536,7 +4536,7 @@
         [
           237,
           619,
-          24
+          23
         ],
         [
           237,
@@ -4546,7 +4546,7 @@
         [
           237,
           621,
-          22
+          21
         ],
         [
           237,
@@ -4559,13 +4559,13 @@
           20
         ]
       ],
-      "city_sha256": "e5249623b59ad0b1529c553182e9f6071346fbd5b5b2eb054c6cdf5fe1ba8bce",
+      "city_sha256": "dd1f872012fe81999af8e48ae7f1e0b7fcd897f415123d03d77bdb8ad1e79d58",
       "gate_source_templates": {
-        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_34": "d154365e195e2bc5d7b6ae1aa32b87f13425445f873ee6d4874577b5ac173dbf",
-        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_38": "b524fda4e3d269c8755a94dcf534a5a7983c0ca2eabcd4ecb34405e224aa540a",
-        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_35": "175ac074f163b10444279c57bf78f0a2e31cbedf76978cea7dd26dde9d95163b",
-        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_36": "7b1587c0e9b9a595329335afe77c5cbd44884b13c6c2f0c5f15aadf8149ccd18",
-        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_37": "726f7010d3242af05c990076068e43da45bf5b17b3e0b522ba8f74e3fbcecee9"
+        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_34": "346c337c13e53f15df84d35dddcd3f8681934ded9cb47f97f2613b36a337d05b",
+        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_38": "ec7b10dbaad8954ff933bdaa77dd1d825128fb281e32683d202285bf3d305da8",
+        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_35": "52475ba8c5f2fc2a24b95bbf12791f41ef511bfb97368855b4256ebe0d80a152",
+        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_36": "9849caa350a3de1e4cde554abe45ca87c21175e36e1db3fc773683e6ce86bf93",
+        "yuanxian:province_capitals/v4/capital_lingyue/tile_14_37": "ab9b987407d80a7df91eaeea44463bb171eca3520aaaf445f9fd69a434efae7b"
       }
     },
     {
@@ -6042,12 +6042,12 @@
           84
         ]
       ],
-      "city_sha256": "fde0f5d7d039d0f8fbb555a1950b28eb5134997ccbed3c64b3efa62ddde4d0bc",
+      "city_sha256": "3aed794a98d1750c519dce6dc6ab58e9473702f981a5d8b950022f48f08d95ce",
       "gate_source_templates": {
-        "yuanxian:province_capitals/v4/capital_moyu/tile_8_28": "5530116a94a77fefcdbc8b704e449d04ce1a3b513cae8980d3f1f2200af17a39",
-        "yuanxian:province_capitals/v4/capital_moyu/tile_8_31": "9b71b54f52a489399973dae67a4280345405fe685ccd7648ed92a1863a0e11f1",
-        "yuanxian:province_capitals/v4/capital_moyu/tile_8_29": "a8405c0d2dafce13fb3aff1aedd83083645980e037932cdc1358f0b60258c8ac",
-        "yuanxian:province_capitals/v4/capital_moyu/tile_8_30": "d55b031728d44aabf2acbbd7ea815d3790f10646ed0465d1fa9b7cd0ba136fd7"
+        "yuanxian:province_capitals/v4/capital_moyu/tile_8_28": "594db0089fe25cdb73a371ff49951dd111841789bac545394ce6269ba8e78f82",
+        "yuanxian:province_capitals/v4/capital_moyu/tile_8_31": "82ddc70bc65ea849f5a026cb4ed445052c3024e1280a6f904862fcb2f29372b8",
+        "yuanxian:province_capitals/v4/capital_moyu/tile_8_29": "e33596bfe5f8e95db4e18a5199fd74931255599976c4e27c00c290de4e28e5e8",
+        "yuanxian:province_capitals/v4/capital_moyu/tile_8_30": "c2489c63bf238e8df70ba614569fa7b1b20b5d938512f74e952672cc1f7db6a1"
       }
     },
     {
@@ -7099,11 +7099,11 @@
           68
         ]
       ],
-      "city_sha256": "5f73c045193a6c56a29a95d65eb502963e4123133452a026a5728fd31ab45475",
+      "city_sha256": "78fc35f7e3d439a9aeb26f72f7ee00ae81ff566ea180dc5cff97489ea02f8cfd",
       "gate_source_templates": {
-        "yuanxian:province_capitals/v4/capital_donghai/tile_9_26": "e96d81e2dadecd712e69d91fe594b4a88f895f0f7e177b2f8a91ab736b40607a",
-        "yuanxian:province_capitals/v4/capital_donghai/tile_9_28": "15b006939ce41edd7073e2910f84361fb6fdd81d2d17d8df88957fbd22358c58",
-        "yuanxian:province_capitals/v4/capital_donghai/tile_9_27": "9f2225b590dc75a3fe4eeadfa448a0b9a8ad2da09e86d17a22d226f9ce2a0207"
+        "yuanxian:province_capitals/v4/capital_donghai/tile_9_26": "55e56fee1337e84365de67dfed694567c245c9d35747141960a47e69a210cdb2",
+        "yuanxian:province_capitals/v4/capital_donghai/tile_9_28": "a9285a6e97e6c6fe47f7d60a64cfdc1735cc6c3dc7edfdad496e9a2e0bb7c8e5",
+        "yuanxian:province_capitals/v4/capital_donghai/tile_9_27": "3e796864c348c008b01f80cf55fdc76db11babf5519cc48d639245efc99ffc33"
       }
     },
     {
@@ -10350,7 +10350,7 @@
           138
         ]
       ],
-      "city_sha256": "9f642c8cbc1fc629ddbb1086a5e4b844372546682c8512504afb3fe03ecc6e7f",
+      "city_sha256": "488ef9e5c190e61193a181fd929e6ec4940a877396b2bf8803f4fce802ffeac9",
       "gate_source_templates": {
         "yuanxian:province_capitals/v4/capital_zhongzhou/tile_35_77": "16d67f0bb5500a23dfab8e2474cfb07b31f361ab9897e013ce0d9a7133c55b47",
         "yuanxian:province_capitals/v4/capital_zhongzhou/tile_36_77": "e7e605cbf1ec31a52ea39862eb799afff68a078a70670f805d1b4b28790fa304",
@@ -10434,6 +10434,90 @@
         "name": "驿道石缘半砖",
         "full": "yuanxian:manor_town_grey_ashlar",
         "texture": "yuanxian:block/lord_manors/manor_town_grey_ashlar"
+      },
+      {
+        "id": "road_compacted_sand_slab",
+        "name": "西漠夯砂半砖",
+        "full": "yuanxian:manor_town_compacted_sand",
+        "texture": "yuanxian:block/lord_manors/manor_town_compacted_sand"
+      },
+      {
+        "id": "road_sandstone_walk_slab",
+        "name": "浅砂岩路石半砖",
+        "full": "yuanxian:manor_town_sandstone_walk",
+        "texture": "yuanxian:block/lord_manors/manor_town_sandstone_walk"
+      },
+      {
+        "id": "road_sand_step_slab",
+        "name": "夯砂踏石半砖",
+        "full": "yuanxian:manor_town_sand_step",
+        "texture": "yuanxian:block/lord_manors/manor_town_sand_step"
+      },
+      {
+        "id": "road_sandstone_inlay_slab",
+        "name": "铜线礼路石半砖",
+        "full": "yuanxian:manor_town_sandstone_inlay",
+        "texture": "yuanxian:block/lord_manors/manor_town_sandstone_inlay"
+      },
+      {
+        "id": "road_cold_setts_slab",
+        "name": "北原寒青路石半砖",
+        "full": "yuanxian:manor_town_cold_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_cold_setts"
+      },
+      {
+        "id": "road_cold_edge_slab",
+        "name": "霜灰路肩石半砖",
+        "full": "yuanxian:manor_town_cold_edge",
+        "texture": "yuanxian:block/lord_manors/manor_town_cold_edge"
+      },
+      {
+        "id": "road_salt_flagstone_slab",
+        "name": "东海盐白路石半砖",
+        "full": "yuanxian:manor_town_salt_flagstone",
+        "texture": "yuanxian:block/lord_manors/manor_town_salt_flagstone"
+      },
+      {
+        "id": "road_shore_edge_slab",
+        "name": "海青岸缘石半砖",
+        "full": "yuanxian:manor_town_shore_edge",
+        "texture": "yuanxian:block/lord_manors/manor_town_shore_edge"
+      },
+      {
+        "id": "road_wet_setts_slab",
+        "name": "南疆湿青路石半砖",
+        "full": "yuanxian:manor_town_wet_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_wet_setts"
+      },
+      {
+        "id": "road_warm_setts_slab",
+        "name": "东荒暖灰街石半砖",
+        "full": "yuanxian:manor_town_warm_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_warm_setts"
+      },
+      {
+        "id": "road_gravel_lane_slab",
+        "name": "山城压砾巷地半砖",
+        "full": "yuanxian:manor_town_gravel_lane",
+        "texture": "yuanxian:block/lord_manors/manor_town_gravel_lane"
+      },
+      {
+        "id": "road_dark_setts_slab",
+        "name": "魔域玄岩街石半砖",
+        "full": "yuanxian:manor_town_dark_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_dark_setts"
+      },
+      {
+        "id": "road_ash_lane_slab",
+        "name": "压实灰砂巷地半砖",
+        "full": "yuanxian:manor_town_ash_lane",
+        "texture": "yuanxian:block/lord_manors/manor_town_ash_lane"
+      },
+      {
+        "id": "road_bronze_inlay_slab",
+        "name": "暗铜玄石礼砖半砖",
+        "full": "yuanxian:manor_town_bronze_inlay",
+        "texture": "yuanxian:block/lord_manors/manor_town_bronze_inlay"
       }
     ],
     "stair_flight_limit": 3,
@@ -10449,6 +10533,96 @@
         "name": "驿道青石砖楼梯",
         "full": "yuanxian:manor_town_grey_setts",
         "texture": "yuanxian:block/lord_manors/manor_town_grey_setts"
+      },
+      {
+        "id": "road_compacted_sand_stairs",
+        "name": "西漠夯砂楼梯",
+        "full": "yuanxian:manor_town_compacted_sand",
+        "texture": "yuanxian:block/lord_manors/manor_town_compacted_sand"
+      },
+      {
+        "id": "road_sandstone_walk_stairs",
+        "name": "浅砂岩路石楼梯",
+        "full": "yuanxian:manor_town_sandstone_walk",
+        "texture": "yuanxian:block/lord_manors/manor_town_sandstone_walk"
+      },
+      {
+        "id": "road_sand_step_stairs",
+        "name": "夯砂踏石楼梯",
+        "full": "yuanxian:manor_town_sand_step",
+        "texture": "yuanxian:block/lord_manors/manor_town_sand_step"
+      },
+      {
+        "id": "road_sandstone_inlay_stairs",
+        "name": "铜线礼路石楼梯",
+        "full": "yuanxian:manor_town_sandstone_inlay",
+        "texture": "yuanxian:block/lord_manors/manor_town_sandstone_inlay"
+      },
+      {
+        "id": "road_cold_setts_stairs",
+        "name": "北原寒青路石楼梯",
+        "full": "yuanxian:manor_town_cold_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_cold_setts"
+      },
+      {
+        "id": "road_cold_edge_stairs",
+        "name": "霜灰路肩石楼梯",
+        "full": "yuanxian:manor_town_cold_edge",
+        "texture": "yuanxian:block/lord_manors/manor_town_cold_edge"
+      },
+      {
+        "id": "road_salt_flagstone_stairs",
+        "name": "东海盐白路石楼梯",
+        "full": "yuanxian:manor_town_salt_flagstone",
+        "texture": "yuanxian:block/lord_manors/manor_town_salt_flagstone"
+      },
+      {
+        "id": "road_shore_edge_stairs",
+        "name": "海青岸缘石楼梯",
+        "full": "yuanxian:manor_town_shore_edge",
+        "texture": "yuanxian:block/lord_manors/manor_town_shore_edge"
+      },
+      {
+        "id": "road_wet_setts_stairs",
+        "name": "南疆湿青路石楼梯",
+        "full": "yuanxian:manor_town_wet_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_wet_setts"
+      },
+      {
+        "id": "road_warm_setts_stairs",
+        "name": "东荒暖灰街石楼梯",
+        "full": "yuanxian:manor_town_warm_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_warm_setts"
+      },
+      {
+        "id": "road_gravel_lane_stairs",
+        "name": "山城压砾巷地楼梯",
+        "full": "yuanxian:manor_town_gravel_lane",
+        "texture": "yuanxian:block/lord_manors/manor_town_gravel_lane"
+      },
+      {
+        "id": "road_dark_setts_stairs",
+        "name": "魔域玄岩街石楼梯",
+        "full": "yuanxian:manor_town_dark_setts",
+        "texture": "yuanxian:block/lord_manors/manor_town_dark_setts"
+      },
+      {
+        "id": "road_ash_lane_stairs",
+        "name": "压实灰砂巷地楼梯",
+        "full": "yuanxian:manor_town_ash_lane",
+        "texture": "yuanxian:block/lord_manors/manor_town_ash_lane"
+      },
+      {
+        "id": "road_bronze_inlay_stairs",
+        "name": "暗铜玄石礼砖楼梯",
+        "full": "yuanxian:manor_town_bronze_inlay",
+        "texture": "yuanxian:block/lord_manors/manor_town_bronze_inlay"
+      },
+      {
+        "id": "road_grey_ashlar_stairs",
+        "name": "青石墙基楼梯",
+        "full": "yuanxian:manor_town_grey_ashlar",
+        "texture": "yuanxian:block/lord_manors/manor_town_grey_ashlar"
       }
     ],
     "carriage_lift2": 1
@@ -10637,5 +10811,5 @@
     "recipe_count": 6
   },
   "guardrail_sha256": "3f143aa5c2be1712c2b5f8f3cf7aef2dc8c078974b91006f6e33bc684c5a9505",
-  "source_sha256": "3ed038e0f00d995a79829e0e89006a6cac689d9a706ddb281bb3ca4a64fcc0af"
+  "source_sha256": "d87344f3f7da9b7c9dd71cbea187a5e87bb199f2f2dc038ee875c8cba12f1ce6"
 }

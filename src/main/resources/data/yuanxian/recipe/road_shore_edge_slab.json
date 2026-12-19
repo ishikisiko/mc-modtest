@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "yuanxian:manor_town_shore_edge"
+    }
+  },
+  "result": {
+    "id": "yuanxian:road_shore_edge_slab",
+    "count": 6
+  }
+}

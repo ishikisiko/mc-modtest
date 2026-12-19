@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "yuanxian:manor_town_cold_setts"
+    }
+  },
+  "result": {
+    "id": "yuanxian:road_cold_setts_slab",
+    "count": 6
+  }
+}

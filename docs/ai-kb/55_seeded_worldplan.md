@@ -185,7 +185,11 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 ### 七城街巷和街市人物
 
-七城把接巷、门台、主街中线和设施站位记入地形清单的 `lamp_clear_columns`，按本地 Z、X 排列，位图编码与 `decoration_columns` 一致。区块生成最后补放路灯时，选址跳过这些列，测量路宽时仍按实际铺面计算。
+七城把接巷、门台、踏步与封边、主街中线和设施站位记入地形清单的 `lamp_clear_columns`，按本地 Z、X 排列，位图编码与 `decoration_columns` 一致。区块生成最后补放路灯时，选址跳过这些列，测量路宽时仍按实际铺面计算。
+
+0.209.0 起，[街道定坡](../../tools/province_capitals/renovation/steps.py)按通行轴线和门台定半格标高，整排投到路肩。单级缓坡用底半砖。连续陡坡至少三格宽，左右各留整石封边，转弯前铺平台。非通行侧保留整石挡墙。半砖和楼梯从[道路构件表](../../config/roads/prototype.json)按整砖取同一纹理。陈设落位后，[接坡器](../../tools/province_capitals/renovation/approaches.py)将落在高差地形上的巷尾延伸到能从陆门走到的街面。[检查器](../../tools/province_capitals/renovation/checks.py)按实际踏面、朝向和净空逐段核对，另查室内岗位可达性。
+
+州城[景观树](../../tools/province_capitals/vegetation.py)用泥土承托，树叶按六面邻接计算到原木的距离。对角相接的枝叶补齐连接，过长的树梢沿树冠内部延长枝干。整树采伐仍排除玩家放置的原木。中州在[整城施工](../../tools/province_capitals/central/game_world.py)时按树种选树干，独立街区的原版树沿用各自的生成器。
 
 东荒溪流从北向南逐排取两岸的低点，按[整城配置](../../blueprints/province_capitals/renovation/cities.json)中 `river.runout` 的距离在低岸上游降水位，再按 `river.depth` 下挖河床。拱桥和水关沿用这条水线。检查沿河街巷时也要查看游戏中水流更新后的地面。
 
@@ -193,7 +197,7 @@ and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 东荒、灵岳和北原按[街路规则](../../blueprints/province_capitals/renovation/streets.json)从实际门槛接巷。[接路器](../../tools/province_capitals/renovation/access.py)在已铺街面上选择可接入的位置，避开院墙、柜台与地标占地，按两端高度布置台阶。七城在城墙、街坊和整株景观树落位后，从陆门检查住宅入口、生活点、地标、摊位和支巷；灵岳早期仅检查街铺的限制已取消。东荒谷壁与城外共用岩层配置，沿坡延伸到谷底平地边缘。
 
-[整城配置](../../blueprints/province_capitals/renovation/cities.json)里的 `landmark_terraces` 给出各层台地的本地边界（右端和下端不含）、顶格高度和铺面。`landmark_streets` 使用成品坐标，同名路替换总图旧线。东海、西漠和魔域在原街坊基础上分别补上巨盘临埠阶、承露前街和玄鼎炉坊道。街坊住宅的直梯正对双扇门，且第二列有净空和落脚点时，铺成两格宽。灵岳下市只在店前石台和同高街面之间接平浅沟，保留水渠、台阶和原有柜台。
+[整城配置](../../blueprints/province_capitals/renovation/cities.json)里的 `landmark_terraces` 给出各层台地的本地边界（右端和下端不含）、顶格高度和铺面。`landmark_streets` 使用成品坐标，同名路替换总图旧线。东海、西漠和魔域在原街坊基础上分别补上巨盘临埠阶、承露前街和玄鼎炉坊道。`street_landings` 按路名、矩形边界和承托层标高指定平台，魔域地火鼎路在天衡殿门外接平。灵岳下市只在店前石台和同高街面之间接平浅沟，保留水渠、台阶和原有柜台。
 
 街坊切片按施工顺序裁去同平面重叠的部分，斜摊按投影轮廓裁面，碰撞和光照沿用原占格。[街市人物](../../tools/npcgen/street.py)沿用预览中的位置、朝向和职业，按相邻摊位选择不同的工装和姿态。各城的 `YXP2` 文件只记录落点和外观编号等实例数据，骨架与像素图集由七城共用。客户端只绘制附近已加载的布景人物，柜台负责交易，世界模拟中的居民仍使用各自的化身。
 

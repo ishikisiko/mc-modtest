@@ -4,6 +4,20 @@
     "yuanxian:jade_tree_pool_border",
     "yuanxian:road_grey_flagstone_slab",
     "yuanxian:road_grey_setts_slab",
-    "yuanxian:road_grey_ashlar_slab"
+    "yuanxian:road_grey_ashlar_slab",
+    "yuanxian:road_compacted_sand_slab",
+    "yuanxian:road_sandstone_walk_slab",
+    "yuanxian:road_sand_step_slab",
+    "yuanxian:road_sandstone_inlay_slab",
+    "yuanxian:road_cold_setts_slab",
+    "yuanxian:road_cold_edge_slab",
+    "yuanxian:road_salt_flagstone_slab",
+    "yuanxian:road_shore_edge_slab",
+    "yuanxian:road_wet_setts_slab",
+    "yuanxian:road_warm_setts_slab",
+    "yuanxian:road_gravel_lane_slab",
+    "yuanxian:road_dark_setts_slab",
+    "yuanxian:road_ash_lane_slab",
+    "yuanxian:road_bronze_inlay_slab"
   ]
 }

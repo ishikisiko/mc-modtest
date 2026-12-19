@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "top": "yuanxian:block/lord_manors/manor_town_sand_step",
+    "bottom": "yuanxian:block/lord_manors/manor_town_sand_step",
+    "side": "yuanxian:block/lord_manors/manor_town_sand_step"
+  }
+}

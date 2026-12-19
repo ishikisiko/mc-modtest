@@ -2,6 +2,21 @@
   "replace": false,
   "values": [
     "yuanxian:road_grey_flagstone_stairs",
-    "yuanxian:road_grey_setts_stairs"
+    "yuanxian:road_grey_setts_stairs",
+    "yuanxian:road_compacted_sand_stairs",
+    "yuanxian:road_sandstone_walk_stairs",
+    "yuanxian:road_sand_step_stairs",
+    "yuanxian:road_sandstone_inlay_stairs",
+    "yuanxian:road_cold_setts_stairs",
+    "yuanxian:road_cold_edge_stairs",
+    "yuanxian:road_salt_flagstone_stairs",
+    "yuanxian:road_shore_edge_stairs",
+    "yuanxian:road_wet_setts_stairs",
+    "yuanxian:road_warm_setts_stairs",
+    "yuanxian:road_gravel_lane_stairs",
+    "yuanxian:road_dark_setts_stairs",
+    "yuanxian:road_ash_lane_stairs",
+    "yuanxian:road_bronze_inlay_stairs",
+    "yuanxian:road_grey_ashlar_stairs"
   ]
 }

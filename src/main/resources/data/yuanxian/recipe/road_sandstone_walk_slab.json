@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "yuanxian:manor_town_sandstone_walk"
+    }
+  },
+  "result": {
+    "id": "yuanxian:road_sandstone_walk_slab",
+    "count": 6
+  }
+}
