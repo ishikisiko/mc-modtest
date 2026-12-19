@@ -499,7 +499,7 @@
         62,
         110
       ],
-      "worldplan_layout_hash": "a8940b5ae7669f6ce58a6ce52f7a799050e35d11441c37f50e9e04893020a823",
+      "worldplan_layout_hash": "13d286edb28eb630f5a5975237eb863e1e10e76b1a7d3998564de3ca312be94c",
       "source_hashes": {
         "blueprints/worldplan/compatible_v4.json": "8e4af13d8141bd55b2b8f7c9c9bc087c4baf5daaa11c9de07d58fc99078e195f",
         "blueprints/worldplan/rules_v4.json": "e30abf6d4aa6717a844bc7da1eeec11100c72cc9fef26a576569fc744071e495",
@@ -512,7 +512,7 @@
         "blueprints/yunshan/initiation_hall_v2.json": "376cf7c5ec728c707150eb93f3c6d1d00595605e22db50a59df535ccbaf4b673",
         "blueprints/yunshan/smithy_v2.json": "eaf3facaa3335dbdfb40186081f3af7a177f377ed8a002a61b67ded73f0207d0",
         "blueprints/yunshan/south_gate_inn_v4.json": "d1080050542b84831cd3063afc3e4fd7221029955a19fbce2f39e1670d9c9ea9",
-        "tools/worldplan/district.py": "c3668e49763975974c8e94d1a6a73302a0ab5b49eec421afe4f64c05447976fc",
+        "tools/worldplan/district.py": "d2036db26bbf27cd3c267a8a0466fed8b12c4369e4c340d98cf84edc4bea4106",
         "tools/yunshan/baseline_houses.py": "3a83f7200f5201c6a43f312f922c4489513bffa9cafcb678cdc6a16ddd0c8128",
         "tools/yunshan/build_district.py": "0a11dcf8386eec0407ddffd17a5d1d4962b2206c50f2a74b21a71542d9d7e1ea",
         "tools/yunshan/plan_district.py": "1af7d45da997a46b60285258eeaeb6f6f3a45572ac6e5cc55b4c9958c6932fe5"
