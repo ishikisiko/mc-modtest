@@ -18,6 +18,7 @@ from tools.runtime_resources.pack import CONFIG, encoded, pack, png_recompress
 from tools.runtime_resources.read import DirectoryResources
 from tools.runtime_resources.test_structural import tile
 from tools.yxbuild import colab, worker
+from tools.yxbuild.catalog import JOBS, ROOT
 from tools.yxbuild.colab import main as colab_main, q
 from tools.yxbuild.files import digest, inventory, publishing, save, write
 from tools.yxbuild.guidebook import assemble as assemble_guide
@@ -137,6 +138,26 @@ class ColabTest(unittest.TestCase):
 
 
 class OwnerTest(unittest.TestCase):
+    def test_dungeon_loot_checks_references_without_building_the_terrain(self):
+        job = JOBS['dungeon_loot']
+        inputs = {name: ROOT / name for name in job['sources'] if (ROOT / name).is_file()}
+        alchemy = 'src/main/resources/data/yuanxian/alchemy/rules.json'
+        for owner in ('capital_world', 'province_capitals_v11'):
+            self.assertNotIn(alchemy, JOBS[owner]['sources'])
+            self.assertIn('blueprints/wilderness/dungeons/loot.json', JOBS[owner]['exclude'])
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp) / 'generated/dungeon_loot'
+            run(job, inputs, dest, {})
+            baseline = inventory(dest / 'resources')
+            self.assertTrue(baseline)
+            self.assertTrue(all(name.startswith('data/yuanxian/loot_table/chests/dungeons/') for name in baseline))
+            adjusted = json.loads(inputs[alchemy].read_bytes())
+            adjusted['recipes'][0]['duration_ticks'] += 1
+            inputs[alchemy] = Path(temp) / 'alchemy.json'
+            write(inputs[alchemy], adjusted)
+            run(job, inputs, dest, {})
+            self.assertEqual(inventory(dest / 'resources'), baseline)
+
     def test_author_receipt_covers_hidden_files_excluded_by_gradle(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

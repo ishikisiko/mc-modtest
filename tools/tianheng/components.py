@@ -12,8 +12,6 @@ import struct
 
 import numpy as np
 
-from tools.lord_manors.generate import bank_resources, model as native_model
-
 ROOT = Path(__file__).resolve().parents[2]
 AUTHOR = ROOT / 'blueprints/tianheng'
 ASSETS = Path('assets/yuanxian')
@@ -128,6 +126,7 @@ def compile_architecture():
 
 
 def block_model(profile,mats,city):
+    from tools.lord_manors.generate import model as native_model
     value=native_model(profile,mats,city)
     for k,v in value['textures'].items():
         value['textures'][k]=v.replace('/lord_manors/','/tianheng/')
@@ -135,6 +134,7 @@ def block_model(profile,mats,city):
 
 
 def export(directory):
+    from tools.lord_manors.generate import bank_resources
     _,mats,images,profiles,_,choices=compile_architecture()
     out=Output(directory)
     names={}

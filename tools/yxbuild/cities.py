@@ -95,7 +95,8 @@ def build_city(region):
 
 def world():
     target = GENERATED / 'capital_world'
-    write(target / 'hashes.json', v11.world_assets(target / 'resources'))
+    # 原版箱表由 yxDungeonLoot 独立生产，不参与建筑列和冻结预设的摘要。
+    write(target / 'hashes.json', v11.world_assets(target / 'resources', include_loot=False))
 
 
 def common():

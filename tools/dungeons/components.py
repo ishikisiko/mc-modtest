@@ -14,10 +14,10 @@ from tools.lord_manors.geometry import FULL, canonical, cells
 from tools.qianji.generate_assets import png, texture
 from tools.tianheng.components import ASSETS, DATA, Output
 
+from . import AUTHOR
 from .geometry import MATERIAL, PALETTE
 
 ROOT = Path(__file__).resolve().parents[2]
-AUTHOR = ROOT / "blueprints/wilderness/dungeons"
 LANGUAGE = ROOT / "src/main/resources" / ASSETS / "lang/zh_cn.json"
 DIRECTIONS = ("north", "east", "south", "west")
 WATER = ("water", "stream", "pond", "deepwater", "foam")

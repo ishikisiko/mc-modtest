@@ -13,7 +13,7 @@ import numpy as np
 
 from tools.tianheng.components import DATA, Output, encode
 
-from . import components, fort, loot, pagoda, tomb, tomb_layouts
+from . import components, fort, pagoda, tomb, tomb_layouts
 from .geometry import PALETTE
 from .navigation import bind
 
@@ -183,11 +183,13 @@ def prepare(scene, form, parts, settings):
     return standards
 
 
-def generate(directory: Path, write_language=False):
+def generate(directory: Path, write_language=False, *, include_loot=True):
     config = json.loads((components.AUTHOR / "encounters.json").read_text())
     settings = json.loads((components.AUTHOR / "materials.json").read_text())
     out = Output(directory)
-    loot.generate(config, out)
+    if include_loot:
+        from . import loot
+        loot.generate(config, out)
     loaded = []
     roles = set()
     bank = set()

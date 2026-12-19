@@ -58,10 +58,9 @@ CAPITAL_INPUTS = ['config/roads/capital_zhongzhou_port.json', 'config/roads/prot
 RENOVATION = [BLUEPRINT + 'renovation/**', CAPITAL + 'renovation/**/*.py',
               'docs/design/provincial-renovation/2026-12-08/*.zip',
               'docs/design/provincial-renovation/2026-12-08/gates/gates.json']
+DUNGEON_LOOT = ['tools/dungeons/loot.py', 'blueprints/wilderness/dungeons/loot.json']
 WORLD = ['blueprints/wilderness/**', 'tools/wilderness_habitats/**', 'tools/wilderness_landmarks/**',
-         DATA + 'worldgen/region_profile/**', 'tools/dungeons/**/*.py', DATA + 'wilderness/rules.json',
-         DATA + 'exploration/personal_treasure.json', DATA + 'spirit_stones/denominations.json',
-         DATA + 'forging/ingots.json', DATA + 'alchemy/rules.json', DATA + 'kitchen/rules.json',
+         DATA + 'worldgen/region_profile/**', 'tools/dungeons/**/*.py',
          'blueprints/worldplan/lotus_mountain/**', 'tools/lotus_mountain/**',
          'blueprints/worldplan/folded_ridge/**', 'tools/folded_ridge/**/*.py', 'tools/gen_qingfeng_sword_model.py',
          'blueprints/worldplan/provincial_biomes.json', 'tools/field_encounters/provincial.py', 'tools/field_encounters/items.py', 'tools/equipment/**']
@@ -273,9 +272,15 @@ job('yxCapitalDonors', 'capital_donors', '-m tools.yxbuild.donors neighborhoods'
     package=False, upstream={'capital_facilities': ['resources/**'],
                              'housing': ['resources/data/yuanxian/housing/**', 'roof_shapes.json'],
                              'street_furniture': ['resources/data/yuanxian/street_furniture/**']})
+job('yxDungeonLoot', 'dungeon_loot', '-m tools.dungeons.loot --out build/generated/dungeon_loot/resources',
+    [*DUNGEON_LOOT, 'blueprints/wilderness/dungeons/encounters.json',
+     'tools/dungeons/__init__.py', 'tools/tianheng/components.py',
+     DATA + 'wilderness/rules.json', DATA + 'exploration/personal_treasure.json',
+     DATA + 'spirit_stones/denominations.json', DATA + 'forging/ingots.json',
+     DATA + 'alchemy/rules.json', DATA + 'kitchen/rules.json'])
 job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
     [*CITY_CODE, *WORLD, *MODSET, *MANOR, *LANGUAGE, 'blueprints/qianji/**', 'tools/qianji/**',
-     'tools/tianheng/**', 'blueprints/tianheng/**', FONT], package=False, node=True)
+     'tools/tianheng/**', 'blueprints/tianheng/**', FONT], package=False, node=True, exclude=DUNGEON_LOOT)
 CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**', 'config/roads/prototype.json',
               'tools/tianheng/components.py', 'tools/tianheng/runtime.py', 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',
               'tools/road_port_sources.py', *READER,
@@ -312,7 +317,7 @@ for region in REGIONS:
 job('generateProvinceCapitalV11Assets', V11, '-m tools.yxbuild.cities finalize',
     [*CITY_TOOLS, *RENOVATION, 'tools/npcgen/street.py', RULES_11, *WORLD, 'tools/regiongen/**', 'tools/yunshan/**',
      DATA + 'world_sim/rules.json', 'blueprints/worldplan/yunshan_placeholder_v1.json'],
-    upstream={'capital_rules': ['*/rules.json'], 'capital_common': ['resources/**'],
+    exclude=DUNGEON_LOOT, upstream={'capital_rules': ['*/rules.json'], 'capital_common': ['resources/**'],
               'capital_world': ['resources/**', 'hashes.json'],
               'province_capitals_v10': [*FROZEN_10, 'resources/data/yuanxian/worldgen/world_preset/cultivation.json'],
               'sect_blueprints': ['resources/**'], 'starter_mine': ['resources/**'],

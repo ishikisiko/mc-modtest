@@ -133,13 +133,13 @@ def prepare_city_donors(out):
     place_market(out)
 
 
-def world_assets(out):
+def world_assets(out, *, include_loot=True):
     """与城内施工无关的世界模板。返回值只含冻结规则实际引用的摘要。"""
     from tools.wilderness_landmarks.compile import generate as landmark_templates
     from tools.dungeons.compile import generate as dungeon_templates
     from tools.folded_ridge.compile import compile_assets as compile_folded_ridge
     landmarks = landmark_templates(out)
-    dungeons = dungeon_templates(out)
+    dungeons = dungeon_templates(out, include_loot=include_loot)
     lotus = gzip.compress(subprocess.check_output(
         ['node', str(ROOT/'tools/lotus_mountain/compile.cjs')], cwd=ROOT), mtime=0)
     resource = out/'data/yuanxian/worldplan/lotus_mountain.bin.gz'

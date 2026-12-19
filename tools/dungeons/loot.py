@@ -1,11 +1,13 @@
 """每州、每种房间各一份原版箱战利品表。个人宝箱不读取这些表。"""
 
+import argparse
 import json
 import math
+from pathlib import Path
 
-from tools.tianheng.components import DATA, ROOT
+from tools.tianheng.components import DATA, ROOT, Output
 
-from .components import AUTHOR
+from . import AUTHOR
 
 
 def source(name):
@@ -97,3 +99,10 @@ def generate(config, out):
             pools.append(weighted_pool(items, role["bonus"]))
             out.json(DATA / "loot_table/chests/dungeons" / region / (name + ".json"),
                      {"type": "minecraft:chest", "pools": pools})
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    generate(json.loads((AUTHOR / "encounters.json").read_text(encoding="utf-8")), Output(args.out))
