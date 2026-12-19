@@ -3,6 +3,7 @@ package com.example.yuanxian.tuning;
 import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.forging.WorkshopRules;
+import com.example.yuanxian.forging.array.DingCrafting;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.sim.commerce.ProductionOrderRules;
@@ -54,6 +55,10 @@ class GameplayTuningTest {
             first.addProperty("output_count", 3);
         });
         edit(docs, TuningPayload.ORDERS, json -> json.addProperty("pillRetailRate", 130));
+        var before = DingCrafting.recipes().getFirst().ingredients();
+        int diamonds = before.get("minecraft:diamond") + 1;
+        edit(docs, ForgingRules.RESOURCE, json -> json.getAsJsonArray("recipes").get(0).getAsJsonObject()
+                .getAsJsonObject("costs").addProperty("minecraft:diamond", diamonds));
         edit(docs, WorkshopRules.RESOURCE, json -> json.getAsJsonObject("operation_ticks").addProperty("grind", 41));
         edit(docs, KitchenRules.RESOURCE, json -> json.getAsJsonArray("meals").get(0).getAsJsonObject().addProperty("ticks", 162));
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE);
@@ -72,11 +77,13 @@ class GameplayTuningTest {
         assertEquals(3, recipe.outputCount());
         assertEquals(recipe.outputCount(), npc.outputCount());
         assertEquals(41, WorkshopRules.get().operation_ticks().get("grind"));
+        assertEquals(diamonds, DingCrafting.recipes().getFirst().ingredients().get("minecraft:diamond"));
         assertEquals(162, KitchenRules.get().meals.getFirst().recipe().ticks());
         assertEquals(130, ProductionOrderRules.get().pillRetailRate());
         assertEquals(ProductionOrderRules.get().retail(recipe.output(), 1), trade.commerce().offer("buy_pill_huiling").price());
         GameplayTuning.disconnect();
         assertSame(AlchemyRules.bundled(), AlchemyRules.get());
+        assertEquals(before, DingCrafting.recipes().getFirst().ingredients());
         assertNull(SimResources.trade());
     }
 

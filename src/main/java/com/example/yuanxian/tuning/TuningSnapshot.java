@@ -3,6 +3,7 @@ package com.example.yuanxian.tuning;
 import com.example.yuanxian.alchemy.AlchemyRules;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.forging.WorkshopRules;
+import com.example.yuanxian.forging.array.DingCrafting;
 import com.example.yuanxian.kitchen.KitchenRules;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrderRules;
@@ -18,6 +19,7 @@ import java.util.function.Function;
 
 /** 先在同一批候选输入中解析跨表引用。解析期间不会切换正在使用的任何一张表。 */
 public record TuningSnapshot(TuningPayload source, AlchemyRules alchemy, ForgingRules forging, WorkshopRules workshop,
+                             DingCrafting.Catalogue ding,
                              KitchenRules kitchen, SimResources.Trade trade, TianhengMarkets.Rules market) {
     static TuningSnapshot parse(TuningPayload source) {
         var alchemy = AlchemyRules.parse(source.reader(AlchemyRules.RESOURCE));
@@ -32,7 +34,7 @@ public record TuningSnapshot(TuningPayload source, AlchemyRules alchemy, Forging
         var professions = ProfessionRules.parse(TuningPayload.PROFESSIONS,
                 JsonParser.parseReader(source.reader(TuningPayload.PROFESSIONS)).getAsJsonObject(),
                 JsonParser.parseReader(source.reader(AlchemyRules.RESOURCE)).getAsJsonObject(), commerce);
-        var snapshot = new TuningSnapshot(source, alchemy, forging, workshop, kitchen,
+        var snapshot = new TuningSnapshot(source, alchemy, forging, workshop, DingCrafting.catalogue(forging, workshop), kitchen,
                 new SimResources.Trade(orders, supply, commerce, professions), market);
         snapshot.checkRegistration();
         return snapshot;
@@ -43,7 +45,7 @@ public record TuningSnapshot(TuningPayload source, AlchemyRules alchemy, Forging
         sameKeys("丹方", AlchemyRules.bundled().recipes(), alchemy.recipes(),
                 r -> List.of(r.id(), r.formula(), r.output(), r.stageBreakthrough()));
         sameKeys("器谱", ForgingRules.bundled().recipes(), forging.recipes(),
-                r -> List.of(r.id(), r.pattern(), r.output()));
+                r -> List.of(r.id(), r.pattern(), r.output(), r.qualityTier(), r.infusionMaterial()));
         var base = WorkshopRules.bundled();
         sameKeys("器坯", base.crafts(), workshop.crafts(),
                 c -> List.of(c.recipe(), c.kind(), c.requires_pattern(), c.forming_points()));

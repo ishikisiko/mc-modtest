@@ -1,6 +1,7 @@
 package com.example.yuanxian.forging.array;
 
 import com.example.yuanxian.story.craft.FirstCraft;
+import com.example.yuanxian.tuning.GameplayTuning;
 import com.example.yuanxian.story.craft.FirstCraftOutput;
 import com.example.yuanxian.cultivation.crafting.CraftingQualityRules;
 import com.example.yuanxian.cultivation.crafting.CraftingTalents;
@@ -35,26 +36,26 @@ public final class DingCrafting {
         public boolean known(ServerPlayer player) { return !craft.requires_pattern() || ForgingKnowledge.knows(player, craft.recipe()); }
     }
     public record Process(String label, double shift, int[] stones) {}
-    private record Rules(List<Recipe> recipes, Set<String> ingredients, List<Process> processes) {}
+    public record Catalogue(List<Recipe> recipes, Set<String> ingredients, List<Process> processes) {}
 
     private static final class Definitions {
-        static final Rules VALUE = load();
+        static final Catalogue VALUE = catalogue(ForgingRules.bundled(), WorkshopRules.bundled());
     }
 
     private static final List<String> REALMS =
             List.of("yuanxian:golden_core", "yuanxian:nascent_soul", "yuanxian:spirit_transformation");
 
     public static boolean requiresDing(String id) {
-        return ForgingRules.get().recipe(id).map(recipe -> REALMS.contains(recipe.qualityTier())).orElse(false);
+        return ForgingRules.bundled().recipe(id).map(recipe -> REALMS.contains(recipe.qualityTier())).orElse(false);
     }
 
-    private static Rules load() {
+    public static Catalogue catalogue(ForgingRules forging, WorkshopRules workshop) {
         var recipes = new ArrayList<Recipe>();
         var ingredients = new HashSet<String>();
-        for (var craft : WorkshopRules.get().crafts()) {
-            var definition = ForgingRules.get().recipe(craft.recipe()).orElseThrow();
+        for (var craft : workshop.crafts()) {
+            var definition = forging.recipe(craft.recipe()).orElseThrow();
             int realm = REALMS.indexOf(definition.qualityTier());
-            var costs = WorkshopRules.get().blankCosts(definition);
+            var costs = workshop.blankCosts(definition);
             if (costs.isEmpty()) throw new IllegalStateException("锻造器谱缺少材料 " + craft.recipe());
             ingredients.addAll(costs.keySet());
             var tier = IngotRecipes.refiningTier(definition);
@@ -79,20 +80,25 @@ public final class DingCrafting {
                 processes.add(new Process(process.get("name").getAsString(), process.get("mean_shift").getAsDouble(), costs));
             }
             if (processes.size() != 3) throw new IllegalStateException("无效的锻造工艺数量");
-            return new Rules(List.copyOf(recipes), Set.copyOf(ingredients), List.copyOf(processes));
+            return new Catalogue(List.copyOf(recipes), Set.copyOf(ingredients), List.copyOf(processes));
         } catch (java.io.IOException exception) {
             throw new IllegalStateException("无法读取锻造工艺", exception);
         }
     }
 
-    public static List<Recipe> recipes() { return Definitions.VALUE.recipes(); }
-    public static Process process(int index) { return Definitions.VALUE.processes().get(index); }
+    private static Catalogue catalogue() {
+        var active = GameplayTuning.current();
+        return active == null ? Definitions.VALUE : active.ding();
+    }
+
+    public static List<Recipe> recipes() { return catalogue().recipes(); }
+    public static Process process(int index) { return catalogue().processes().get(index); }
     public static int cost(int recipe, int process) {
         var spec = recipes().get(recipe);
         return spec.supportsInfusion() ? process(process).stones()[spec.realm()] : 0;
     }
     public static boolean ingredient(ItemStack stack) {
-        return Definitions.VALUE.ingredients().stream().anyMatch(key -> ForgingIngredients.matches(key, stack));
+        return catalogue().ingredients().stream().anyMatch(key -> ForgingIngredients.matches(key, stack));
     }
 
     final ItemStackHandler ingots = new ItemStackHandler(9) {
@@ -123,7 +129,7 @@ public final class DingCrafting {
     }
 
     boolean chooseProcess(int index) {
-        if (index < 0 || index >= Definitions.VALUE.processes().size()) return false;
+        if (index < 0 || index >= catalogue().processes().size()) return false;
         if (index != 0 && !recipes().get(recipe).supportsInfusion()) return false;
         process = index;
         root.setChanged();

@@ -11,8 +11,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -23,7 +25,8 @@ import org.slf4j.LoggerFactory;
 
 /** 游戏完成整个数据包重载后才切换快照。失败的候选随对应的资源管理器释放。 */
 public final class GameplayTuning {
-    private static final Map<ResourceManager, TuningSnapshot> PENDING = Collections.synchronizedMap(new WeakHashMap<>());
+    // 单机创建世界时会重新打开资源管理器，但沿用选世界时构建的配方管理器。
+    private static final Map<RecipeManager, TuningSnapshot> PENDING = Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile TuningSnapshot active;
     private static volatile boolean hosting;
 
@@ -35,10 +38,12 @@ public final class GameplayTuning {
     }
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) ->
-                event.addListener((ResourceManagerReloadListener) GameplayTuning::prepare));
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> {
+            var recipes = event.getServerResources().getRecipeManager();
+            event.addListener((ResourceManagerReloadListener) resources -> PENDING.put(recipes, prepare(resources)));
+        });
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> {
-            activate(event.getServer().getResourceManager());
+            activate(event.getServer());
             hosting = true;
         });
         NeoForge.EVENT_BUS.addListener(GameplayTuning::sync);
@@ -59,13 +64,13 @@ public final class GameplayTuning {
                 : new ByteArrayInputStream(snapshot.source().bytes(AlchemyRules.RESOURCE));
     }
 
-    static void prepare(ResourceManager resources) {
+    private static TuningSnapshot prepare(ResourceManager resources) {
         try {
             var source = TuningPayload.read(path -> resources.open(ResourceLocation.fromNamespaceAndPath(
                     "yuanxian", path.substring("data/yuanxian/".length()))));
             var candidate = TuningSnapshot.parse(source);
             candidate.checkItems(GameplayTuning::checkItem);
-            PENDING.put(resources, candidate);
+            return candidate;
         } catch (IOException | RuntimeException error) {
             throw new IllegalArgumentException("源仙制作或交易规则加载失败：" + error.getMessage(), error);
         }
@@ -77,9 +82,9 @@ public final class GameplayTuning {
         }
     }
 
-    private static void activate(ResourceManager resources) {
-        var snapshot = PENDING.remove(resources);
-        if (snapshot == null) throw new IllegalStateException("未找到已校验的源仙制作和交易规则");
+    private static void activate(MinecraftServer server) {
+        var snapshot = PENDING.remove(server.getRecipeManager());
+        if (snapshot == null) snapshot = prepare(server.getResourceManager());
         active = snapshot;
         LoggerFactory.getLogger(GameplayTuning.class).info("源仙制作和交易规则已生效：丹方 {}，器谱 {}，灵膳 {}，商铺报价 {}",
                 snapshot.alchemy().recipes().size(), snapshot.forging().recipes().size(),
@@ -87,7 +92,7 @@ public final class GameplayTuning {
     }
 
     private static void sync(OnDatapackSyncEvent event) {
-        if (event.getPlayer() == null) activate(event.getPlayerList().getServer().getResourceManager());
+        if (event.getPlayer() == null) activate(event.getPlayerList().getServer());
         var payload = active.source();
         event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, payload));
     }

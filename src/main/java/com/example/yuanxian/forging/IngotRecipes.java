@@ -110,13 +110,13 @@ public final class IngotRecipes {
             int ingots = count(patternCosts, "set_ingots");
             for (var set : ImmortalEquipmentCatalogue.sets()) {
                 for (var armor : set.armor()) {
-                    var forging = ForgingRules.get().forOutput(armor.id().toString()).orElseThrow();
+                    var forging = ForgingRules.bundled().forOutput(armor.id().toString()).orElseThrow();
                     recipes.add(pattern(forging, books, ingots, realmTiers, outputs));
                 }
             }
-            for (var craft : WorkshopRules.get().crafts()) {
+            for (var craft : WorkshopRules.bundled().crafts()) {
                 if (craft.armor() || !craft.requires_pattern()) continue;
-                var forging = ForgingRules.get().recipe(craft.recipe()).orElseThrow();
+                var forging = ForgingRules.bundled().recipe(craft.recipe()).orElseThrow();
                 if (WorkshopToolSets.hasImplementMaterial(forging.infusionMaterial())) {
                     recipes.add(pattern(forging, books, ingots, realmTiers, outputs));
                 }

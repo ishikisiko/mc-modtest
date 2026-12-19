@@ -44,7 +44,7 @@ config/yuanxian/tuning/data/yuanxian/recipe/alchemy_array_casing.json
 | 文件 | 可调整的例子 | 游戏如何使用 |
 | --- | --- | --- |
 | `alchemy/rules.json` | 回灵丹 `huiling` 的 `duration_ticks`、`output_count`、燃料、合法药材及品质数值 | 普通丹炉、丹炉阵、NPC 的基础丹方与 JEI 共用同一份规则。回灵、养元、凝神三份基础丹方还须符合 NPC 药材和耗时限制。 |
-| `forging/rules.json`、`forging/workshop.json` | 用料、修理费用、词条数值、工序时间与燃料 | 保留器谱、产物、器坯类别和配方顺序。已有器坯依靠成形点数与阶段阈值判断进度，这两项固定。 |
+| `forging/rules.json`、`forging/workshop.json` | 用料、修理费用、词条数值、工序时间与燃料 | 锻器台与玄枢炼器鼎共用生效用料。保留器谱、产物、境界、炼灵主材、器坯类别和配方顺序。成形点数与阶段阈值固定。 |
 | `kitchen/rules.json` | 备料产量、烹饪时间、灵料引与灵火费用、增益比例 | 物品、效果、工位类型及注册时写入食物的营养、饱和、进食时间和返碗方式保持固定。 |
 | `world_sim/production_orders.json` | 订单基价、品质倍率、交付条件、药铺零售倍率 `pillRetailRate` | 属于订单目录的丹药按订单价格和零售倍率计算商店售价。只改另一张商铺表里的同名报价不会改变这类丹药的售价。 |
 | `world_sim/supply_unlocks.json`、`world_sim/tianheng_trade.json` | 供货价格与限额、天衡殿各档材料价和拍卖时间 | 供货校验使用同一轮候选订单价；各州对应的境界档位固定。 |
