@@ -45,7 +45,8 @@ def record = tasks.register('yxRecordArtifact') {
             .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property('revision', revision)
     inputs.property('python', yxRuntime)
-    inputs.files(buildDirProvider.file('yx/packed/resource-result.json'),
+    inputs.files('tools/yxbuild/receipts.py', buildDirProvider.file('yx/archive/entries.json'),
+                 buildDirProvider.file('yx/packed/resource-result.json'),
                  buildDirProvider.file('yx/raw/resource-inputs.json'), buildDirProvider.file('yx/raw/plain.json'))
     inputs.files(libs).withPathSensitivity(PathSensitivity.NAME_ONLY)
     inputs.property('runtime', runtime)

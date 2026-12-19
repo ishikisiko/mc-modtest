@@ -205,14 +205,24 @@ def execute(run):
         update(phase)
         report = build / 'reports/yx/checks.json'
         previous = read(report)['run'] if report.is_file() else None
-        attempt = subprocess.run([*command, *args], env=env, cwd=workspace)
+        invocation = [*command, *args]
+        if phase == 'tests':
+            # 只用于同一把生产锁内、刚核对过完整 JAR 与运行目录的后续测试。
+            # 单独提交 test 仍走正常依赖，测试本身的类路径和原始资源清单照常检查。
+            if state.get('artifact') is None:
+                raise RuntimeError('缺少本次已验证的安装包')
+            invocation.extend(('-x', 'processResources'))
+        elif spec['goal'] in ('jar', 'test', 'yxBundle', 'yxBundleTest', 'yxDist', 'yxVerifyBundle',
+                             'yxCoreJar', 'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat'):
+            invocation.append('-PyxLayerStore=' + str(root / 'layers'))
+        attempt = subprocess.run(invocation, env=env, cwd=workspace)
         if attempt.returncode:
             owner = failed_layer(report, previous)
             if not owner:
                 attempt.check_returncode()
             shutil.copyfile(report, run / (phase + '-invalid-layer.json'))
             print(f'借用目录 {owner} 未通过校验，在本次固定源恢复后重新核对。', flush=True)
-            subprocess.run([*command, '-PyxRebuildLayer=' + owner, *args], env=env, cwd=workspace, check=True)
+            subprocess.run([*invocation, '-PyxRebuildLayer=' + owner], env=env, cwd=workspace, check=True)
         shutil.copyfile(report, run / (phase + '.json'))
 
     try:
@@ -227,9 +237,6 @@ def execute(run):
             env['PATH'] = str(Path(spec['jdk']) / 'bin') + os.pathsep + env['PATH']
             command = ['./gradlew', '--console=plain', '--max-workers=' + str(spec['workers']),
                        '-Dorg.gradle.jvmargs=' + spec['jvmargs']]
-            if spec['goal'] in ('jar', 'test', 'yxBundle', 'yxBundleTest', 'yxDist', 'yxVerifyBundle',
-                                'yxCoreJar', 'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat'):
-                command.append('-PyxLayerStore=' + str(root / 'layers'))
             update('preflight')
             if shutil.disk_usage(root).free < spec['reserve']:
                 raise RuntimeError('作业剩余空间低于提交时设置的预留量')

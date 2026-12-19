@@ -4,7 +4,8 @@ def buildPath = project.relativePath(root.get().asFile)
 def raw = root.dir('yx/raw')
 def staging = root.dir('yx/content')
 def encoder = ['tools/yxbuild/content.py', 'tools/yxbuild/resources.py', 'tools/yxbuild/files.py',
-               'tools/runtime_resources/pack.py', 'tools/runtime_resources/packing.json']
+               'tools/runtime_resources/pack.py', 'tools/runtime_resources/packing.json',
+               'tools/runtime_resources/archive.py', 'tools/runtime_resources/cache.py']
 def runner = yxPython
 def modVersion = project.version.toString()
 def parts = ['core', 'world', 'rules', 'blocks', 'art', 'combat', 'guide']

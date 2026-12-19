@@ -24,7 +24,7 @@ from tools.yxbuild.files import digest, inventory, publishing, save, write
 from tools.yxbuild.guidebook import assemble as assemble_guide
 from tools.yxbuild.merge import check_layers, producer, road_layout
 from tools.yxbuild.ownership import combine
-from tools.yxbuild.receipts import compare, source_files
+from tools.yxbuild.receipts import compare, create, source_files
 from tools.yxbuild.stage import run
 
 
@@ -150,6 +150,17 @@ class ColabTest(unittest.TestCase):
 
 
 class OwnerTest(unittest.TestCase):
+    def test_entry_receipt_cannot_be_reused_for_a_replaced_jar(self):
+        with tempfile.TemporaryDirectory() as temp:
+            build = Path(temp)
+            write(build / 'yx/indices/Classes.json', {})
+            write(build / 'yx/indices/Runtime.json', {})
+            write(build / 'yx/archive/entries.json', dict(sha256=digest(b'original'), entries={}))
+            jar = build / 'changed.jar'
+            jar.write_bytes(b'replaced')
+            with self.assertRaisesRegex(ValueError, '归档回读后发生变化'):
+                create(build, jar, [], {})
+
     def test_dungeon_loot_checks_references_without_building_the_terrain(self):
         job = JOBS['dungeon_loot']
         inputs = {name: ROOT / name for name in job['sources'] if (ROOT / name).is_file()}

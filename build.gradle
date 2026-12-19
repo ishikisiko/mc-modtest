@@ -386,8 +386,10 @@ tasks.withType(Jar).matching { it.name in ['jar', 'yxCoreJar'] }.configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     inputs.files('tools/validate_language_assets.py', 'tools/language_assets.py', 'tools/runtime_resources/archive.py',
-                 'tools/runtime_resources/cache.py', 'tools/runtime_resources/packing.json')
+                 'tools/runtime_resources/cache.py', 'tools/runtime_resources/packing.json', 'tools/yxbuild/files.py')
     inputs.property('zipRuntime', yxRuntime)
+    def receipt = name == 'jar' ? layout.buildDirectory.file('yx/archive/entries.json') : null
+    if (receipt) outputs.file(receipt)
     def zipCache = new File(gradle.gradleUserHomeDir, 'caches/yuanxian/deflate.sqlite')
     def reuse = providers.gradleProperty('yxReuse').getOrElse('on') != 'off'
     doLast {
@@ -397,6 +399,7 @@ tasks.withType(Jar).matching { it.name in ['jar', 'yxCoreJar'] }.configureEach {
             executable pythonExecutable.get()
             args '-m', 'tools.runtime_resources.archive', languageJar, '--gradle'
             if (reuse) args '--cache', zipCache
+            if (receipt) args '--receipt', receipt.get().asFile
         }
         project.exec {
             workingDir projectDir

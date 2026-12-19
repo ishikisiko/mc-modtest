@@ -13,6 +13,8 @@ from PIL import Image
 from tools.runtime_resources.pack import (CONFIG, decode_records, encode_records, encoded,
                                          factor_model, pack, png_recompress, restore_model, valid_path)
 from tools.runtime_resources.archive import compact
+from tools.yxbuild.files import sha
+from tools.yxbuild.receipts import checked_entries
 
 
 class RuntimeResourcesTest(unittest.TestCase):
@@ -34,7 +36,9 @@ class RuntimeResourcesTest(unittest.TestCase):
             del content['removed']
             content.update({'change.class': b'other', '新文件.txt': b'unchanged' * 1000})
             assemble(hot, content, zipfile.ZIP_STORED)
-            stats = compact(hot, cache_path=db, gradle=True)
+            receipt = root / 'reports/verified.json'
+            stats = compact(hot, cache_path=db, gradle=True, receipt=receipt)
+            self.assertEqual(json.loads(receipt.read_bytes()), dict(sha256=sha(hot), entries=checked_entries(hot)))
             self.assertEqual(1, stats['misses']['deflate'])
             self.assertEqual(4, stats['hits']['deflate'])
             assemble(cold, content, zipfile.ZIP_DEFLATED)

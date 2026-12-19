@@ -41,6 +41,16 @@ class ContentBundleTest(unittest.TestCase):
         guide = bundle.logical(self.output / 'guide/guide.zip', None, 'guide')
         self.assertEqual({'assets/yuanxian/guideme_guides/guide.json', content.GUIDE + 'start.md'}, set(guide))
 
+    def test_split_archives_reuse_only_identical_payloads_and_match_zipfile(self):
+        cold, hot = self.build / 'cold.zip', self.build / 'hot.zip'
+        entries = [('one', b'first'), ('two', b''), ('插图.png', bytes(range(256)) * 8)]
+        cache = self.build / 'deflate.sqlite'
+        content.archive(hot, entries, cache_path=cache)
+        for items in (entries, [('other', entries[-1][1]), ('two', b'changed')]):
+            content.archive(cold, items)
+            content.archive(hot, items, cache_path=cache)
+            self.assertEqual(cold.read_bytes(), hot.read_bytes())
+
     def test_export_unpacks_models_and_never_replaces_an_authors_edits(self):
         self.plan()
         name = 'assets/yuanxian/models/block/gate/shape_0.json'

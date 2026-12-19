@@ -6,7 +6,9 @@ from pathlib import Path
 import shutil
 import tempfile
 import zipfile
+import zlib
 
+from tools.runtime_resources.archive import Archive, deflate, deflate_store
 from tools.runtime_resources.pack import CONFIG, ResourceFiles, bank_sizes, pack
 from .catalog import RES, ROOT
 from .files import digest, files, load, publishing, write
@@ -92,24 +94,34 @@ def partition(build):
             write(out / (name + '.json'), part)
 
 
-def archive(target, entries, method=zipfile.ZIP_DEFLATED):
+def archive(target, entries, method=zipfile.ZIP_DEFLATED, *, cache_path=None):
     """固定顺序和时间戳。先逐项回读，完成后才替换上次可用的文件。"""
     level = load(CONFIG)['compression_level']
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         path = Path(temp) / target.name
         hashes = {}
-        with zipfile.ZipFile(path, 'w') as dest:
+        with deflate_store(cache_path, level) as store, Archive(path, 'w') as dest:
             for name, file in sorted(entries, key=lambda entry: entry[0]):
                 if name in hashes:
                     raise ValueError('重复归档路径：' + name)
                 data = file if isinstance(file, bytes) else file.read_bytes()
                 hashes[name] = digest(data)
-                dest.writestr(zipfile.ZipInfo(name), data, compress_type=method, compresslevel=level)
+                entry = zipfile.ZipInfo(name)
+                if not cache_path or method != zipfile.ZIP_DEFLATED:
+                    dest.writestr(entry, data, compress_type=method, compresslevel=level)
+                    continue
+                entry.file_size = len(data)
+                entry.CRC = zlib.crc32(data)
+                entry.external_attr = 0o600 << 16  # 与 ZipFile.writestr 的文件默认权限一致
+                compressed = store.reuse('deflate', bytes.fromhex(hashes[name]), lambda: deflate(data, level))
+                dest.write_deflated(entry, compressed)
         with zipfile.ZipFile(path) as check:
             if {info.filename: digest(check.read(info)) for info in check.infolist()} != hashes:
                 raise ValueError('归档回读不一致：' + str(target))
         path.replace(target)
+        if cache_path:
+            print(f'{target.name}：核对 {len(hashes)} 个条目，复用 {store.hits["deflate"]} 次压缩')
 
 
 def build_guide(build):
@@ -140,7 +152,7 @@ def build_part(build, name, reference, cache, budget, verify_all):
         else:
             paths = [(path.relative_to(resources).as_posix(), path) for path in files(resources)
                      if report['logical_files'] or path.parent != resources / 'yuanxian_packed']
-            archive(out / (name + '.zip'), paths)
+            archive(out / (name + '.zip'), paths, cache_path=cache.with_name('deflate.sqlite') if cache else None)
             # 中间树不进入输出和 Gradle 缓存。
             shutil.rmtree(resources)
         write(out / 'packing.json', report)
