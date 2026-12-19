@@ -1,11 +1,58 @@
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
+import java.util.concurrent.Semaphore
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
 import org.gradle.process.ExecOperations
+import org.gradle.workers.WorkAction
+import org.gradle.workers.WorkParameters
+import org.gradle.workers.WorkerExecutor
+
+interface YxCapacity extends BuildServiceParameters {
+    Property<Integer> getLimit()
+}
+
+abstract class YxGeneratorPool implements BuildService<YxCapacity> {
+    final Semaphore available = new Semaphore(parameters.limit.get(), true)
+}
+
+interface YxStageParameters extends WorkParameters {
+    Property<YxGeneratorPool> getPool()
+    Property<Integer> getWidth()
+    Property<String> getInterpreter()
+    DirectoryProperty getDirectory()
+    RegularFileProperty getRequest()
+}
+
+abstract class YxStage implements WorkAction<YxStageParameters> {
+    @Inject abstract ExecOperations getExecOperations()
+
+    @Override
+    void execute() {
+        def slots = parameters.pool.get().available
+        def width = parameters.width.get()
+        def rootDir = parameters.directory.get().asFile
+        def interpreter = parameters.interpreter.get()
+        def request = parameters.request.get().asFile
+        // 会自行分城并发的导出器一次取得全部名额，其他独立任务各用一个。
+        slots.acquire(width)
+        try {
+            execOperations.exec {
+                workingDir rootDir
+                environment 'YX_CITY_WORKERS', width.toString()
+                commandLine interpreter, '-B', '-m', 'tools.yxbuild.stage', request.absolutePath
+            }
+        } finally {
+            slots.release(width)
+        }
+    }
+}
 
 /** 声明的相对路径既是 Gradle 输入，也是外部进程能看到的完整文件集合。 */
 @CacheableTask
 abstract class YxGenerator extends DefaultTask {
-    @Inject abstract ExecOperations getExecOperations()
+    @Inject abstract WorkerExecutor getWorkerExecutor()
+    @Internal abstract Property<YxGeneratorPool> getPool()
     @Input abstract Property<String> getRecipe()
     @Input abstract Property<String> getTools()
     @Internal abstract Property<String> getPython()
@@ -37,12 +84,15 @@ abstract class YxGenerator extends DefaultTask {
         ]
         def request = new File(temporaryDir, 'stage.json')
         request.setText(JsonOutput.toJson(spec), 'UTF-8')
-        def interpreter = python.get()
-        def workers = cityWorkers.get()
-        execOperations.exec {
-            workingDir rootDir
-            environment 'YX_CITY_WORKERS', workers.toString()
-            commandLine interpreter, '-B', '-m', 'tools.yxbuild.stage', request.absolutePath
+        def service = pool
+        def width = cityWorkers.get()
+        def executable = python.get()
+        workerExecutor.noIsolation().submit(YxStage) { params ->
+            params.pool.set(service)
+            params.width.set(width)
+            params.interpreter.set(executable)
+            params.directory.set(rootDir)
+            params.request.set(request)
         }
     }
 }
@@ -56,6 +106,10 @@ def generatedRoot = layout.buildDirectory.dir('generated')
 def requested = providers.gradleProperty('yxCityWorkers').getOrElse('3').toInteger()
 if (requested < 1) throw new GradleException('yxCityWorkers 必须大于零')
 def cityLimit = Math.min(requested, gradle.startParameter.maxWorkerCount)
+def generatorPool = gradle.sharedServices.registerIfAbsent('yxGeneratorPool', YxGeneratorPool) {
+    parameters.limit.set(cityLimit)
+    maxParallelUsages.set(cityLimit)
+}
 ext.yxJobs = catalog.jobs
 ext.yxReaders = catalog.readers
 ext.yxRuntime = catalog.versions.python
@@ -78,7 +132,9 @@ catalog.jobs.each { owner, spec ->
         recipe.set(JsonOutput.toJson(spec))
         tools.set(JsonOutput.toJson(effectiveTools))
         python.set(interpreter)
-        cityWorkers.set(cityLimit)
+        usesService(generatorPool)
+        pool.set(generatorPool)
+        cityWorkers.set(spec.parallelCities ? cityLimit : 1)
         scripts.from('tools/yxbuild/files.py', 'tools/yxbuild/stage.py', 'tools/yxbuild/__init__.py')
         sources.from(fileTree(projectDir) {
             include spec.sources

@@ -86,6 +86,9 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
                        upstream=upstream or {}, package=package and not check, tracked=tracked, check=check, node=node)
     if owner in FRAGMENTS:
         JOBS[owner]['fragment'] = True
+    if owner in ('province_capitals', 'province_capitals_v9', 'province_capitals_v10',
+                 'capital_facilities', 'capital_donors'):
+        JOBS[owner]['parallelCities'] = True
     if owner == 'capital_donors':
         import importlib.metadata as packages
         try:

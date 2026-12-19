@@ -173,9 +173,11 @@ gradle.taskGraph.whenReady { graph ->
     def begin = gradle.startParameter.taskNames
     def started = System.currentTimeMillis()
     def events = new File(folder, "${run}.jsonl")
-    def starts = [:]
-    def rows = []
-    def addEvent = { event -> events.append(JsonOutput.toJson(event) + '\n', 'UTF-8') }
+    def starts = new java.util.concurrent.ConcurrentHashMap<String, Long>()
+    def rows = Collections.synchronizedList([])
+    def addEvent = { event ->
+        synchronized (events) { events.append(JsonOutput.toJson(event) + '\n', 'UTF-8') }
+    }
     graph.beforeTask { t ->
         starts[t.path] = System.currentTimeMillis()
         addEvent([task: t.path, start: starts[t.path]])
