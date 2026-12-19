@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.golem;
 
+import com.example.yuanxian.resources.AppearanceResources;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.golem.GolemContent;
 import com.example.yuanxian.golem.WorkshopGolem;
@@ -66,7 +67,7 @@ public final class GolemRenderer extends MobRenderer<WorkshopGolem, GolemRendere
 
         private static List<Piece> geometry() {
             try (var reader = new InputStreamReader(Objects.requireNonNull(
-                    Model.class.getResourceAsStream("/assets/yuanxian/workshop_golem/body.json")), StandardCharsets.UTF_8)) {
+                    AppearanceResources.open("/assets/yuanxian/workshop_golem/body.json")), StandardCharsets.UTF_8)) {
                 return new Gson().fromJson(reader, new TypeToken<List<Piece>>() {}.getType());
             } catch (java.io.IOException e) {
                 throw new IllegalStateException(e);

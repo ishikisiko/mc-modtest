@@ -19,7 +19,7 @@ public record NpcHeartCatalogue(Map<String, Entry> entries, Map<String, List<Lon
     }
 
     private static final class Bundled {
-        private static final SimData.ResourceOpener RESOURCES = NpcHeartCatalogue.class.getClassLoader()::getResourceAsStream;
+        private static final SimData.ResourceOpener RESOURCES = SimResources::open;
         private static final NpcHeartCatalogue VALUE = SimDataLoader.load(RESOURCES).npcHearts();
     }
 

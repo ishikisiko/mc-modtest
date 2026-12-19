@@ -1,8 +1,8 @@
 package com.example.yuanxian.client.market;
 
+import com.example.yuanxian.resources.AppearanceResources;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.market.StreetBlock;
-import com.example.yuanxian.resources.BuiltinResources;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import java.io.DataInputStream;
@@ -70,7 +70,7 @@ public final class StreetModel extends BakedModelWrapper<BakedModel> {
         super(original);
         this.atlas = atlas;
         String path = "assets/yuanxian/capital_street/" + region + ".bin.gz";
-        try (var in = new DataInputStream(new GZIPInputStream(BuiltinResources.open(path)))) {
+        try (var in = new DataInputStream(new GZIPInputStream(AppearanceResources.open(path)))) {
             int count = StreetBlock.cellCount(region);
             if (in.readInt() != 0x59584d31 || in.readInt() != count) throw new IOException("街坊模型与碰撞格不匹配");
             offsets = new int[count + 1];

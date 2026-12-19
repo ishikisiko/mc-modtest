@@ -1,5 +1,6 @@
 package com.example.yuanxian.worldplan.atlas;
 
+import com.example.yuanxian.resources.AppearanceResources;
 import java.awt.*;
 import java.awt.geom.*;
 import java.awt.image.BufferedImage;
@@ -17,7 +18,7 @@ public final class AtlasInkPainter {
         brush=load("brush.ttf");book=load("book.ttf");
     }
     private static Font load(String name) {
-        try (InputStream in=AtlasInkPainter.class.getResourceAsStream("/assets/yuanxian/font/"+name)) {
+        try (InputStream in=AppearanceResources.open("/assets/yuanxian/font/"+name)) {
             if (in==null) throw new IllegalStateException("Missing atlas typeface "+name);
             return Font.createFont(Font.TRUETYPE_FONT,in);
         } catch (Exception e) { throw new IllegalStateException("Atlas typeface",e); }

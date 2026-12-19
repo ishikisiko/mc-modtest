@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.runtime.economy;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
@@ -291,7 +292,7 @@ final class TianhengMarkets {
     }
 
     private static Rules load() {
-        try (var stream = TianhengMarkets.class.getResourceAsStream("/data/yuanxian/world_sim/tianheng_trade.json")) {
+        try (var stream = BuiltinResources.open("/data/yuanxian/world_sim/tianheng_trade.json")) {
             if (stream == null) throw new IllegalStateException("天衡殿缺少交易规则");
             var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
             if (json.get("schema").getAsInt() != 2) throw new IllegalArgumentException("天衡殿交易规则格式无效");

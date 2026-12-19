@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.combat;
 
+import com.example.yuanxian.resources.AppearanceResources;
 import com.example.yuanxian.combat.definition.MoveKind;
 
 /**
@@ -28,7 +29,7 @@ final class WeaponTrailShape {
             throw new IllegalArgumentException("Trail bands must be nested");
     }
     private static com.google.gson.JsonObject loadProfile() {
-        try(var in=WeaponTrailShape.class.getResourceAsStream("/assets/yuanxian/combat/weapon_trail.json")) {
+        try(var in=AppearanceResources.open("/assets/yuanxian/combat/weapon_trail.json")) {
             if(in==null)throw new IllegalStateException("Missing weapon trail profile");
             return com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in,
                     java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();

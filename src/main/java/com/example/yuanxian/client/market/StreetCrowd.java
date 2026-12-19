@@ -1,10 +1,10 @@
 package com.example.yuanxian.client.market;
 
+import com.example.yuanxian.resources.AppearanceResources;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.client.entity.beast.BeastModelFile;
 import com.example.yuanxian.client.townmap.ClientTownMap;
 import com.example.yuanxian.market.StreetBlock;
-import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -84,7 +84,7 @@ public final class StreetCrowd {
 
     private static List<Figure> load(String region) {
         String path = "assets/yuanxian/capital_street/" + region + "_people.bin.gz";
-        try (var in = new DataInputStream(new GZIPInputStream(BuiltinResources.open(path)))) {
+        try (var in = new DataInputStream(new GZIPInputStream(AppearanceResources.open(path)))) {
             if (in.readInt() != 0x59585032) throw new IOException("街市人物表头无效");
             int count = in.readUnsignedShort();
             List<Figure> people = new ArrayList<>(count);

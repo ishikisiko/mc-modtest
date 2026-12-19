@@ -1,7 +1,7 @@
 package com.example.yuanxian.client.combat;
 
+import com.example.yuanxian.resources.AppearanceResources;
 import com.example.yuanxian.combat.art.RealmArtTimeline;
-import com.example.yuanxian.resources.BuiltinResources;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
@@ -31,6 +31,11 @@ final class RealmArtMeshes {
     record Mesh(List<List<Frame>> phases, int bytes) {}
 
     private RealmArtMeshes() {}
+
+    static void clear() {
+        CACHE.clear();
+        cacheSize = 0;
+    }
 
     static Mesh get(RealmArtTimeline art) {
         Mesh cached = CACHE.get(art.id());
@@ -62,7 +67,7 @@ final class RealmArtMeshes {
     }
 
     private static Mesh read(String path, int expectedPhases) throws IOException {
-        try (var source = BuiltinResources.open(path)) {
+        try (var source = AppearanceResources.open(path)) {
             if (source == null) throw new IOException("Missing " + path);
             try (var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(source)))) {
                 if (in.readInt() != 0x59585232) throw new IOException("Invalid mesh header");

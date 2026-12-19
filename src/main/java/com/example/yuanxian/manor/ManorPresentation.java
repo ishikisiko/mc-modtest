@@ -1,5 +1,6 @@
 package com.example.yuanxian.manor;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -73,7 +74,7 @@ public final class ManorPresentation {
     }
     private static ManorPresentation load() {
         String path = "/data/yuanxian/lord_manors/presentation.json";
-        try (var input = ManorPresentation.class.getResourceAsStream(path)) {
+        try (var input = BuiltinResources.open(path)) {
             if (input == null) throw new IllegalStateException("缺少建筑显示目录");
             var root = JsonParser.parseString(new String(input.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
             if (root.get("schema").getAsInt() != 1) throw new IllegalArgumentException("建筑显示目录格式错误");

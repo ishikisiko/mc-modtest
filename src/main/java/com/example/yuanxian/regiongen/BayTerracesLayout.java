@@ -1,5 +1,6 @@
 package com.example.yuanxian.regiongen;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.DecorationColumns;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -29,7 +30,7 @@ public final class BayTerracesLayout {
     public static BayTerracesLayout current() { return Holder.INSTANCE; }
 
     private static BayTerracesLayout load() {
-        try (var input = BayTerracesLayout.class.getResourceAsStream(RESOURCE)) {
+        try (var input = BuiltinResources.open(RESOURCE)) {
             if (input == null) throw new IllegalStateException("Missing bay settlement assets");
             return new BayTerracesLayout(new String(input.readAllBytes(), StandardCharsets.UTF_8));
         } catch (IOException e) {

@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.commerce;
 
+import com.example.yuanxian.sim.data.SimResources;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.GsonBuilder;
 import java.io.InputStreamReader;
@@ -77,7 +78,7 @@ public record SupplyRules(List<Tier> townTiers, Points townOrderPoints,
     public static SupplyRules get() { return Bundled.RULES; }
 
     private static SupplyRules load() {
-        try (var in = new InputStreamReader(SupplyRules.class.getResourceAsStream(
+        try (var in = new InputStreamReader(SimResources.open(
                 "/data/yuanxian/world_sim/supply_unlocks.json"), StandardCharsets.UTF_8)) {
             var rules = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                     .create().fromJson(in, SupplyRules.class);

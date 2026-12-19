@@ -1,6 +1,7 @@
 package com.example.yuanxian.sim.fate;
 
 import com.example.yuanxian.sim.SimRng;
+import com.example.yuanxian.sim.data.SimResources;
 import com.example.yuanxian.sim.model.Person;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -115,6 +116,13 @@ public final class NpcFatePool {
     private static NpcFatePool loadBundled() {
         var entries = new TreeMap<String, Entry>();
         try {
+            for (String path : SimResources.externalPaths(DIRECTORY + "/")) {
+                if (!path.endsWith(".json")) continue;
+                String id = "yuanxian:" + path.substring(DIRECTORY.length() + 1, path.length() - 5);
+                try (var reader = new InputStreamReader(SimResources.open(path), StandardCharsets.UTF_8)) {
+                    entries.put(id, read(id, JsonParser.parseReader(reader).getAsJsonObject()));
+                }
+            }
             var roots = NpcFatePool.class.getClassLoader().getResources(DIRECTORY);
             while (roots.hasMoreElements()) {
                 var url = roots.nextElement();

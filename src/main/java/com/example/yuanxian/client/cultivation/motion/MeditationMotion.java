@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.cultivation.motion;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.Reader;
@@ -41,7 +42,7 @@ public record MeditationMotion(int exitTicks, int breathTicks, float breathPixel
         return v.normalize();
     }
     public static MeditationMotion bundled() {
-        try(var input=MeditationMotion.class.getResourceAsStream("/assets/yuanxian/cultivation/meditation_motion.json")) {
+        try(var input=BuiltinResources.open("/assets/yuanxian/cultivation/meditation_motion.json")) {
             if(input==null)throw new IllegalStateException("Missing meditation motion resource");
             return parse(new InputStreamReader(input,StandardCharsets.UTF_8));
         } catch(java.io.IOException e) {throw new IllegalStateException(e);}

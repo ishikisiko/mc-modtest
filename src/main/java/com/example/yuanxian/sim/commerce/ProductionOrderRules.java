@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.commerce;
 
+import com.example.yuanxian.sim.data.SimResources;
 import com.google.gson.Gson;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
@@ -78,8 +79,8 @@ public record ProductionOrderRules(
         private static final ProductionOrderRules RULES;
         private static final Map<String, Integer> REGIONS;
         static {
-            try (var book = new InputStreamReader(ProductionOrderRules.class.getResourceAsStream(DATA + "production_orders.json"), StandardCharsets.UTF_8);
-                 var provinces = new InputStreamReader(ProductionOrderRules.class.getResourceAsStream(DATA + "tianheng_trade.json"), StandardCharsets.UTF_8)) {
+            try (var book = new InputStreamReader(SimResources.open(DATA + "production_orders.json"), StandardCharsets.UTF_8);
+                 var provinces = new InputStreamReader(SimResources.open(DATA + "tianheng_trade.json"), StandardCharsets.UTF_8)) {
                 RULES = new Gson().fromJson(book, ProductionOrderRules.class);
                 var realms = List.of("qi_refining", "foundation_establishment", "golden_core", "nascent_soul", "spirit_transformation");
                 var result = new java.util.TreeMap<String, Integer>();

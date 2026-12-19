@@ -1,5 +1,6 @@
 package com.example.yuanxian.wilderness.dungeon;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.mojang.brigadier.StringReader;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -33,7 +34,7 @@ final class DungeonVolume {
 
     private static DungeonVolume decode(DungeonRules.Form form, int margin, String name, byte[] base) {
         String file = DungeonRules.ROOT + name;
-        try (var input = DungeonVolume.class.getResourceAsStream(file)) {
+        try (var input = BuiltinResources.open(file)) {
             if (input == null) throw new IOException("缺少 " + file);
             try (var stream = new GZIPInputStream(input)) {
                 byte[] raw = stream.readNBytes(LIMIT + 1);

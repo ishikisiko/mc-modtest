@@ -1,5 +1,6 @@
 package com.example.yuanxian.worldplan.wonder;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import net.minecraft.core.BlockPos;
 
 import java.io.DataInputStream;
@@ -27,7 +28,7 @@ final class FoldedRidgeTerrain {
     final int apron;
 
     static FoldedRidgeTerrain load(String digest, int blend) {
-        try (var resource = FoldedRidgeTerrain.class.getResourceAsStream(RESOURCE)) {
+        try (var resource = BuiltinResources.open(RESOURCE)) {
             if (resource == null) throw new IOException("缺少折山岭地形资源");
             byte[] bytes = resource.readNBytes(4 * 1024 * 1024 + 1);
             if (bytes.length > 4 * 1024 * 1024 || !HexFormat.of().formatHex(

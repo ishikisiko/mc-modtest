@@ -42,6 +42,7 @@ public final class ClientImplementMotion {
     private ClientImplementMotion() {}
 
     static void clear() { ACTIVE.clear(); }
+    static void clearGeometry() { GEOMETRY.clear(); }
 
     static void tick() {
         double now = ClientCombatClock.ticks();

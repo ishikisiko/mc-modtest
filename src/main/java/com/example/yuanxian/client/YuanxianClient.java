@@ -119,7 +119,9 @@ public final class YuanxianClient {
      */
     @SubscribeEvent
     static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        com.example.yuanxian.resources.AppearanceResources.bind(net.minecraft.client.Minecraft.getInstance().getResourceManager());
         event.registerReloadListener((ResourceManagerReloadListener) resources -> {
+            com.example.yuanxian.client.entity.FlyingSwordVisuals.reload();
             NpcSkins.clear();
             StreetCrowd.reload(resources);
             PortraitTextures.clear();

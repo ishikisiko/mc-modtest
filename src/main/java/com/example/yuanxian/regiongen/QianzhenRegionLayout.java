@@ -1,5 +1,6 @@
 package com.example.yuanxian.regiongen;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.QianzhenRegionRules;
 import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.JsonParser;
@@ -17,7 +18,7 @@ public final class QianzhenRegionLayout {
     private static final class Holder { private static final QianzhenRegionLayout VALUE=load(); }
     public static QianzhenRegionLayout current(){return Holder.VALUE;}
     private static QianzhenRegionLayout load(){
-        try(var in=QianzhenRegionLayout.class.getResourceAsStream(RESOURCE)){
+        try(var in=BuiltinResources.open(RESOURCE)){
             if(in==null)throw new IllegalStateException("Missing Chapter 1 settlement assets");
             return new QianzhenRegionLayout(new String(in.readAllBytes(),StandardCharsets.UTF_8));
         }catch(java.io.IOException e){throw new IllegalStateException("Cannot load Chapter 1 settlement",e);}

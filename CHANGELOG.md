@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.210.0
+
+- 保留独立使用的完整 JAR，新增整合包版。整合包版将世界、玩法、建筑外观、通用美术、战斗表现和指南分别打包，专服只需核心、世界包、玩法包和配套清单，前置模组不变。
+- 游戏自动发现 `config/yuanxian/tuning/data/` 和 `config/yuanxian/appearance/assets/` 中的整合包调整。核心启动时核对所需文件的版本和摘要，缺少文件或混装时会指出具体位置。
+
 ## 0.209.0
 
 - 修复《回风剑阵》等多段招式在熟练度缩短末段收招时可能导致的服务端崩溃。

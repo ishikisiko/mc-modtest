@@ -1,5 +1,6 @@
 package com.example.yuanxian.wilderness.dungeon;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.WorldPlanRules;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.GsonBuilder;
@@ -250,7 +251,7 @@ public final class DungeonRules {
     }
 
     private static String text(String name, int limit) {
-        try (InputStream in = DungeonRules.class.getResourceAsStream(ROOT + name)) {
+        try (InputStream in = BuiltinResources.open(ROOT + name)) {
             if (in == null) throw new IOException("缺少 " + name);
             byte[] bytes = in.readNBytes(limit + 1);
             if (bytes.length > limit) throw new IOException("超过大小限制 " + name);

@@ -1,60 +1,146 @@
 package com.example.yuanxian.resources;
 
 import com.example.yuanxian.YuanxianMod;
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.*;
-import net.minecraft.server.packs.repository.*;
+import net.minecraft.server.packs.AbstractPackResources;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackSelectionConfig;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import org.jetbrains.annotations.Nullable;
 
-/** 提供当前资源的标准逻辑路径，保持原版模型烘焙、结构读取和覆盖顺序。 */
-@EventBusSubscriber(modid=YuanxianMod.MOD_ID,bus=EventBusSubscriber.Bus.MOD)
+/** 共享组和外置配套资源使用同一层级；整合包作者只需提供要覆盖的标准资源。 */
+@EventBusSubscriber(modid = YuanxianMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class SharedResourcePack extends AbstractPackResources {
     private final PackedResourceStore store;
     private final PackType type;
-    public SharedResourcePack(PackLocationInfo location,PackType type,PackedResourceStore store){super(location);this.type=type;this.store=store;}
-    private static SharedResourcePack create(PackLocationInfo location,PackType type){
-        try{return new SharedResourcePack(location,type,PackedResourceStore.classpath());}
-        catch(IOException error){throw new UncheckedIOException("无法打开当前共享构件资源",error);}
+    private final ContentBundle bundle;
+
+    public SharedResourcePack(PackLocationInfo location, PackType type, PackedResourceStore store) {
+        this(location, type, store, BuiltinResources.bundle());
     }
-    @SubscribeEvent public static void find(AddPackFindersEvent event){
-        PackType type=event.getPackType();
-        event.addRepositorySource(consumer->{
-            var location=new PackLocationInfo("yuanxian/shared_resources",Component.literal("修仙大陆共享构件资源"),PackSource.BUILT_IN,Optional.empty());
-            Pack pack=Pack.readMetaAndCreate(location,new Pack.ResourcesSupplier(){
-                @Override public PackResources openPrimary(PackLocationInfo info){return create(info,type);}
-                @Override public PackResources openFull(PackLocationInfo info,Pack.Metadata metadata){return create(info,type);}
-            },type,new PackSelectionConfig(true,Pack.Position.BOTTOM,true));
-            if(pack==null)throw new IllegalStateException("共享构件资源包元数据错误");
-            consumer.accept(pack.hidden());
-        });
+
+    SharedResourcePack(PackLocationInfo location, PackType type, PackedResourceStore store, ContentBundle bundle) {
+        super(location);
+        this.type = type;
+        this.store = store;
+        this.bundle = bundle;
     }
-    @Override public @Nullable IoSupplier<InputStream> getRootResource(String... path){
-        if(path.length!=1||!path[0].equals("pack.mcmeta"))return null;
-        String text="{\"pack\":{\"pack_format\":"+SharedConstants.getCurrentVersion().getPackVersion(type)+",\"description\":\"修仙大陆共享构件资源\"}}";
-        byte[] value=text.getBytes(StandardCharsets.UTF_8);return()->new ByteArrayInputStream(value);
-    }
-    @Override public @Nullable IoSupplier<InputStream> getResource(PackType requested,ResourceLocation name){
-        if(requested!=type)return null;
-        String path=type.getDirectory()+"/"+name.getNamespace()+"/"+name.getPath();
-        return store.contains(path)?()->store.open(path):null;
-    }
-    @Override public void listResources(PackType requested,String namespace,String prefix,ResourceOutput output){
-        if(requested!=type)return;
-        String root=type.getDirectory()+"/"+namespace+"/",start=prefix.isEmpty()?root:root+prefix+"/";
-        for(String path:store.entries().keySet())if(path.startsWith(start)){
-            var id=ResourceLocation.fromNamespaceAndPath(namespace,path.substring(root.length()));output.accept(id,()->store.open(path));
+
+    private static SharedResourcePack create(PackLocationInfo location, PackType type) {
+        try {
+            return new SharedResourcePack(location, type, PackedResourceStore.classpath());
+        } catch (IOException error) {
+            throw new UncheckedIOException("无法打开当前共享构件资源", error);
         }
     }
-    @Override public Set<String> getNamespaces(PackType requested){return requested==type?Set.of("yuanxian"):Set.of();}
-    @Override public boolean isHidden(){return true;}
-    @Override public void close(){store.close();}
+
+    @SubscribeEvent public static void find(AddPackFindersEvent event) {
+        PackType type = event.getPackType();
+        event.addRepositorySource(consumer -> {
+            var location = location("shared_resources", "源仙配套资源");
+            Pack pack = Pack.readMetaAndCreate(location, new Pack.ResourcesSupplier() {
+                @Override public PackResources openPrimary(PackLocationInfo info) { return create(info, type); }
+                @Override public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) { return create(info, type); }
+            }, type, new PackSelectionConfig(true, Pack.Position.BOTTOM, true));
+            if (pack == null) throw new IllegalStateException("共享构件资源包元数据错误");
+            consumer.accept(pack.hidden());
+
+            String name = type == PackType.SERVER_DATA ? "tuning" : "appearance";
+            Path folder = BuiltinResources.config().resolve(name);
+            if (Files.isDirectory(folder.resolve(type.getDirectory()))) {
+                consumer.accept(overrides(type, name, folder));
+            }
+        });
+    }
+
+    private static PackLocationInfo location(String name, String title) {
+        return new PackLocationInfo("yuanxian/" + name, Component.literal(title), PackSource.BUILT_IN, Optional.empty());
+    }
+
+    static Pack overrides(PackType type, String name, Path folder) {
+        var location = location(name, type == PackType.SERVER_DATA ? "源仙玩法调整" : "源仙外观调整");
+        var supplier = new PathPackResources.PathResourcesSupplier(folder) {
+            @Override public PackResources openPrimary(PackLocationInfo info) {
+                return new PathPackResources(info, folder) {
+                    @Override public IoSupplier<InputStream> getRootResource(String... path) {
+                        var source = super.getRootResource(path);
+                        return source != null ? source : metadata(type, path);
+                    }
+                };
+            }
+        };
+        Pack pack = Pack.readMetaAndCreate(location, supplier, type, new PackSelectionConfig(true, Pack.Position.TOP, false));
+        if (pack == null) throw new IllegalStateException("源仙自定义资源包元数据错误：" + folder);
+        return pack.hidden();
+    }
+
+    private static @Nullable IoSupplier<InputStream> metadata(PackType type, String... path) {
+        if (path.length != 1 || !path[0].equals("pack.mcmeta")) return null;
+        int format = SharedConstants.getCurrentVersion().getPackVersion(type);
+        byte[] value = ("{\"pack\":{\"pack_format\":" + format + ",\"description\":\"源仙\"}}").getBytes(StandardCharsets.UTF_8);
+        return () -> new ByteArrayInputStream(value);
+    }
+
+    @Override public @Nullable IoSupplier<InputStream> getRootResource(String... path) {
+        return metadata(type, path);
+    }
+
+    @Override public @Nullable IoSupplier<InputStream> getResource(PackType requested, ResourceLocation name) {
+        if (requested != type) return null;
+        String path = type.getDirectory() + "/" + name.getNamespace() + "/" + name.getPath();
+        if (store.contains(path)) return () -> store.open(path);
+        return bundle != null && bundle.contains(path) ? () -> bundle.open(path) : null;
+    }
+
+    @Override public void listResources(PackType requested, String namespace, String prefix, ResourceOutput output) {
+        if (requested != type) return;
+        String root = type.getDirectory() + "/" + namespace + "/";
+        String start = prefix.isEmpty() ? root : root + prefix + "/";
+        for (String path : store.entries().keySet()) {
+            if (path.startsWith(start)) {
+                var id = ResourceLocation.fromNamespaceAndPath(namespace, path.substring(root.length()));
+                output.accept(id, () -> store.open(path));
+            }
+        }
+        if (bundle == null) return;
+        for (String path : bundle.paths(start)) {
+            var id = ResourceLocation.fromNamespaceAndPath(namespace, path.substring(root.length()));
+            output.accept(id, () -> bundle.open(path));
+        }
+    }
+
+    @Override public Set<String> getNamespaces(PackType requested) {
+        if (requested != type) return Set.of();
+        if (bundle == null) return Set.of("yuanxian");
+        var namespaces = new HashSet<>(bundle.namespaces(type.getDirectory()));
+        namespaces.add("yuanxian");
+        return namespaces;
+    }
+
+    @Override public boolean isHidden() { return true; }
+
+    @Override public void close() {
+        store.close();
+        if (bundle != null) bundle.clearCaches();
+    }
 }

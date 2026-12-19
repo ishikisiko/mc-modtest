@@ -1,7 +1,7 @@
 package com.example.yuanxian.client.landmark;
 
+import com.example.yuanxian.resources.AppearanceResources;
 import com.example.yuanxian.YuanxianMod;
-import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.worldplan.landmark.LandmarkAnchor;
 import com.example.yuanxian.alchemy.array.AlchemyArrayRules;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -308,7 +308,7 @@ final class LandmarkLights implements BlockEntityRenderer<LandmarkAnchor> {
     private record Lighting(float seconds, int motes, List<Integer> colors, List<RenderType> texture, Flow flow) {
         private static Lighting read(String region) {
             String path = "assets/yuanxian/capital_landmark/"+region+".json";
-            try (var source = Objects.requireNonNull(BuiltinResources.open(path),path);
+            try (var source = Objects.requireNonNull(AppearanceResources.open(path),path);
                  var reader = new InputStreamReader(source, StandardCharsets.UTF_8)) {
                 var data = JsonParser.parseReader(reader).getAsJsonObject();
                 var curve = data.getAsJsonObject("flow");

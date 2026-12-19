@@ -61,6 +61,11 @@ public final class ClientCombatBootstrap {
 
     private static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(FirstPersonSwingResources.INSTANCE);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) resources -> {
+            RealmArtPoses.reload();
+            RealmArtMeshes.clear();
+            ClientImplementMotion.clearGeometry();
+        });
     }
 
     /** The first-person viewmodel extension goes on every registered weapon item. */

@@ -1,6 +1,6 @@
 package com.example.yuanxian.client.landmark;
 
-import com.example.yuanxian.resources.BuiltinResources;
+import com.example.yuanxian.resources.AppearanceResources;
 import com.example.yuanxian.worldplan.landmark.LandmarkPattern;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -26,7 +26,7 @@ final class LandmarkMesh {
 
     private static LandmarkMesh read() {
         String path = "assets/yuanxian/capital_landmark/mesh.bin.gz";
-        try (var stream = new GZIPInputStream(BuiltinResources.open(path))) {
+        try (var stream = new GZIPInputStream(AppearanceResources.open(path))) {
             int limit = 16 * 1024 * 1024;
             byte[] bytes = stream.readNBytes(limit + 1);
             if (bytes.length > limit || bytes.length < 76) throw new IOException("地标雕面长度异常");

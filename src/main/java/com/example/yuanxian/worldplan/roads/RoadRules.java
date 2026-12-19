@@ -1,5 +1,6 @@
 package com.example.yuanxian.worldplan.roads;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -43,7 +44,7 @@ public final class RoadRules {
     public final Map<String,Port> ports;
     private static final String RESOURCE="/data/yuanxian/roads/prototype.json";
     public static RoadRules load() {
-        try(var input=RoadRules.class.getResourceAsStream(RESOURCE)) {
+        try(var input=BuiltinResources.open(RESOURCE)) {
             if(input==null)throw new IllegalStateException("缺少正式驿道配置");
             return new RoadRules(JsonParser.parseString(new String(input.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject());
         } catch(IOException e){throw new UncheckedIOException(e);}

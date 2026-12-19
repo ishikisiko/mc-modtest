@@ -147,7 +147,8 @@ public final class PackedResourceStore implements AutoCloseable {
         return found;
     }
     public synchronized Map<String,Long> stats(){return Map.of("cached_bytes",(long)cachedBytes,"cached_groups",(long)cache.size(),"hits",hits,"misses",misses);}
-    @Override public synchronized void close(){closed=true;cache.clear();cachedBytes=0;}
+    synchronized void clearCache() { cache.clear(); cachedBytes = 0; }
+    @Override public synchronized void close() { closed = true; clearCache(); }
     private void requireRecord(int group,int index,String codec) throws IOException {
         if(group<0||group>=chunks.size()||index<0||index>=chunks.get(group).count||!chunks.get(group).codec.equals(codec))
             throw new IOException("共享资源分组索引越界");

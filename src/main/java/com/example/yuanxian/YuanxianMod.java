@@ -96,6 +96,7 @@ public final class YuanxianMod {
     private static final Logger LOGGER = LoggerFactory.getLogger(YuanxianMod.class);
 
     public YuanxianMod(IEventBus modEventBus, ModContainer modContainer) {
+        com.example.yuanxian.resources.BuiltinResources.initialize(modContainer);
         LOGGER.info("{}模组已载入", ModBrand.DISPLAY_NAME);
         com.example.yuanxian.legacy.LegacyContent.initialize();
         modContainer.registerConfig(ModConfig.Type.SERVER, CultivationServerConfig.SPEC);

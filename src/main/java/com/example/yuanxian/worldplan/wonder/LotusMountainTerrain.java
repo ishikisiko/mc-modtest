@@ -1,5 +1,6 @@
 package com.example.yuanxian.worldplan.wonder;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
@@ -34,7 +35,7 @@ final class LotusMountainTerrain {
     private final int width;
 
     static LotusMountainTerrain load(String expectedSha) {
-        try (InputStream resource = LotusMountainTerrain.class.getResourceAsStream(RESOURCE)) {
+        try (InputStream resource = BuiltinResources.open(RESOURCE)) {
             if (resource == null) throw new IOException("缺少石莲山地形资源");
             byte[] compressed = resource.readNBytes(1024 * 1024 + 1);
             if (compressed.length > 1024 * 1024) throw new IOException("石莲山地形资源超出大小限制");

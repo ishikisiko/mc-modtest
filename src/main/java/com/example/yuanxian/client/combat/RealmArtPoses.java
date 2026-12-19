@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.combat;
 
+import com.example.yuanxian.resources.AppearanceResources;
 import com.example.yuanxian.combat.art.RealmArtTimeline;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
@@ -17,12 +18,15 @@ public final class RealmArtPoses {
     public record Pose(float right, float left, float rightRoll, float leftRoll, float lean, float crouch,
                        float rightLeg, float leftLeg, float twist) {}
 
-    private static class Holder {
-        static final Map<String, float[][]> CURVES = load();
+    private static volatile Map<String, float[][]> curves;
+
+    static void reload() {
+        curves = load();
     }
 
     public static Pose at(String id, float tick) {
-        var curve = Holder.CURVES.get(id);
+        if (curves == null) reload();
+        var curve = curves.get(id);
         if (curve == null) return null;
         float time = Math.clamp(tick, 0, curve.length - 1);
         int index = (int) time;
@@ -62,7 +66,7 @@ public final class RealmArtPoses {
 
     private static Map<String, float[][]> load() {
         String path = "/assets/yuanxian/realm_art_poses.json";
-        try (var in = RealmArtPoses.class.getResourceAsStream(path);
+        try (var in = AppearanceResources.open(path);
              var reader = new InputStreamReader(Objects.requireNonNull(in, path), StandardCharsets.UTF_8)) {
             var data = JsonParser.parseReader(reader).getAsJsonObject();
             var result = new HashMap<String, float[][]>();

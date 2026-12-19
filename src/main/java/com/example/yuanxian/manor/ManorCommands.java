@@ -1,5 +1,6 @@
 package com.example.yuanxian.manor;
 
+import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.command.ModCommands;
 
 import com.example.yuanxian.YuanxianMod;
@@ -48,7 +49,7 @@ public final class ManorCommands {
     private static JsonObject spec(String city) {
         return SPECS.computeIfAbsent(city,id->{
             String name="/data/yuanxian/lord_manors/"+id+".json";
-            try(var stream=ManorCommands.class.getResourceAsStream(name)) {
+            try(var stream=BuiltinResources.open(name)) {
                 if(stream==null)throw new IllegalStateException("缺少府邸结构目录："+id);
                 return JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
             }catch(IOException e){throw new IllegalStateException(e);}
