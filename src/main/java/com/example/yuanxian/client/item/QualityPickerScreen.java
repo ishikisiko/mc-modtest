@@ -49,10 +49,12 @@ public final class QualityPickerScreen extends Screen {
     @Override protected void init() {
         left = (width - 304) / 2; top = (height - 220) / 2;
         rows.clear(); qualities.clear(); traits.clear();
+        addRenderableWidget(Button.builder(Component.literal("功法"), b -> minecraft.setScreen(new TechniquePickerScreen(this)))
+                .bounds(left + 75, top + 5, 42, 18).build());
         addRenderableWidget(Button.builder(Component.literal("召唤与战斗"), b -> minecraft.setScreen(new TestUnitScreen(this)))
-                .bounds(left + 202, top + 5, 94, 18).build());
+                .bounds(left + 206, top + 5, 90, 18).build());
         var arrays = addRenderableWidget(Button.builder(Component.literal("快捷搭建"), b -> minecraft.setScreen(new QuickArrayScreen(this)))
-                .bounds(left + 104, top + 5, 92, 18).build());
+                .bounds(left + 121, top + 5, 81, 18).build());
         arrays.active = QualityPickerArrays.builderHand(minecraft.player);
         if (!arrays.active) arrays.setTooltip(Tooltip.create(Component.literal("创造模式下把取物器拿在主手。")));
         search = new EditBox(font, left + 8, top + 28, 288, 18, text("search"));

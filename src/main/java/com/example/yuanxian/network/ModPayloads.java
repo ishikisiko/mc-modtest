@@ -36,7 +36,8 @@ public final class ModPayloads {
     // 协议104扩充器谱同步，并移开锻器台的器谱按钮区间。
     // 协议114增加东荒剑坪熟练度转移。
     // 协议115增加军帖、战况及战后关令的只读同步。
-    public static final String PROTOCOL_VERSION = "116";
+    // 协议117增加品质取物器的玩家功法操作与回执。
+    public static final String PROTOCOL_VERSION = "117";
 
     private ModPayloads() {
     }
@@ -112,6 +113,13 @@ public final class ModPayloads {
                     if (context.player() instanceof ServerPlayer player)
                         com.example.yuanxian.item.QualityPickerArrays.request(player, payload.selection(), payload.ticket());
                 }));
+        registrar.playToServer(TechniquePickerPayload.TYPE, TechniquePickerPayload.STREAM_CODEC, (payload, context) ->
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player)
+                        com.example.yuanxian.item.TechniquePicker.request(player, payload);
+                }));
+        registrar.playToClient(TechniquePickerPayload.Feedback.TYPE, TechniquePickerPayload.Feedback.STREAM_CODEC,
+                (feedback, context) -> context.enqueueWork(feedback::receive));
         registrar.playToServer(QualityPickerPayload.TYPE, QualityPickerPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) context.enqueueWork(() ->
                     com.example.yuanxian.item.QualityPicker.give(player, payload.item(), payload.quality(), payload.trait(), payload.fullStack()));

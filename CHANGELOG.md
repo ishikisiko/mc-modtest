@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.208.1
+
+- 品质取物器新增「功法」页。可以搜索功法，按境界、品阶、类别和流派筛选，领取指定秘籍或直接学会功法，也能按点数或修习阶段调整自己的熟练度。
+
 ## 0.208.0-fix1
 
 - 东荒折街市厅旁的驿前 03 号店宅按实际楼层分开搭建屋顶，东侧店堂的低檐接到二楼外墙，保留西南角的楼梯、卧房和窗户。

@@ -70,6 +70,14 @@ public final class QualityPicker {
         if (item.isEmpty()) return;
         ItemStack result = create(item.get(), quality, trait, fullStack);
         if (result.isEmpty()) return;
+        if (insert(player, result)) {
+            player.displayClientMessage(Component.translatable("message.yuanxian.quality_picker.given", result.getHoverName(), result.getCount()), false);
+        } else {
+            player.displayClientMessage(Component.translatable("message.yuanxian.quality_picker.full"), false);
+        }
+    }
+
+    static boolean insert(ServerPlayer player, ItemStack result) {
         // Plan on copies so a full creative inventory cannot silently delete the requested stack.
         var inventory = player.getInventory();
         var copies = new ArrayList<ItemStack>();
@@ -85,12 +93,9 @@ public final class QualityPicker {
         for (int i = 0; i < copies.size() && !remaining.isEmpty(); i++) {
             if (copies.get(i).isEmpty()) { copies.set(i, remaining.copy()); remaining = ItemStack.EMPTY; }
         }
-        if (!remaining.isEmpty()) {
-            player.displayClientMessage(Component.translatable("message.yuanxian.quality_picker.full"), false);
-            return;
-        }
+        if (!remaining.isEmpty()) return false;
         for (int i = 0; i < copies.size(); i++) inventory.items.set(i, copies.get(i));
         inventory.setChanged(); player.inventoryMenu.broadcastChanges();
-        player.displayClientMessage(Component.translatable("message.yuanxian.quality_picker.given", result.getHoverName(), result.getCount()), false);
+        return true;
     }
 }
