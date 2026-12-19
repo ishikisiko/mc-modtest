@@ -1,0 +1,58 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import org.gradle.work.ChangeType
+import org.gradle.work.Incremental
+import org.gradle.work.InputChanges
+
+// 每个索引只对应一棵文件树。由 Gradle 判断增删改，后续收集和回执共用 SHA-256。
+@CacheableTask
+abstract class YxFileIndex extends DefaultTask {
+    @Incremental @InputFiles @PathSensitive(PathSensitivity.RELATIVE) @IgnoreEmptyDirectories
+    abstract ConfigurableFileCollection getTree()
+
+    @OutputFile abstract RegularFileProperty getIndexFile()
+
+    @TaskAction
+    void index(InputChanges changes) {
+        def dest = indexFile.get().asFile
+        def records = new TreeMap<String, String>()
+        if (changes.incremental) records.putAll(new JsonSlurper().parse(dest, 'UTF-8'))
+        def sha = MessageDigest.getInstance('SHA-256')
+        def buffer = new byte[65536]
+        int updated = 0
+        changes.getFileChanges(tree).each { change ->
+            def name = change.normalizedPath
+            if (change.changeType == ChangeType.REMOVED) {
+                records.remove(name)
+            } else {
+                def file = change.file
+                if (Files.isSymbolicLink(file.toPath())) throw new GradleException("输入文件不能是符号链接：$file")
+                file.withInputStream { stream ->
+                    int count
+                    while ((count = stream.read(buffer)) != -1) sha.update(buffer, 0, count)
+                }
+                records[name] = HexFormat.of().formatHex(sha.digest())
+            }
+            updated++
+        }
+        def temp = new File(temporaryDir, 'index.json')
+        temp.setText(JsonOutput.toJson(records) + '\n', 'UTF-8')
+        Files.move(temp.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        logger.lifecycle('{}：{} 项，本次更新 {} 项', path, records.size(), updated)
+    }
+}
+
+def indices = layout.buildDirectory.dir('yx/indices')
+ext.yxIndex = { String name, source ->
+    tasks.register("yx${name}Index", YxFileIndex) {
+        tree.from(source)
+        indexFile.set(indices.map { it.file("${name}.json") })
+    }
+}
+
+ext.yxStaticIndex = yxIndex('Static', fileTree('src/main/resources') {
+    exclude 'META-INF/neoforge.mods.toml'
+})

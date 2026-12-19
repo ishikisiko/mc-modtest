@@ -2,6 +2,7 @@ import gzip
 import io
 import json
 from pathlib import Path
+import sqlite3
 import struct
 import tempfile
 import unittest
@@ -14,6 +15,35 @@ from tools.runtime_resources.archive import compact
 
 
 class RuntimeResourcesTest(unittest.TestCase):
+    def test_incremental_jar_is_byte_identical_and_recovers_from_a_bad_deflate_record(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cold, hot = root / 'cold.jar', root / 'hot.jar'
+            db = root / 'compressed.sqlite'
+
+            def assemble(path, files, method):
+                with zipfile.ZipFile(path, 'w') as out:
+                    for name, data in files.items():
+                        out.writestr(zipfile.ZipInfo(name), data, compress_type=method, compresslevel=9)
+
+            content = {'META-INF/': b'', 'META-INF/MANIFEST.MF': b'Manifest-Version: 1.0\r\n',
+                       'model.json': b'unchanged' * 1000, 'change.class': b'first', 'removed': b'obsolete'}
+            assemble(hot, content, zipfile.ZIP_STORED)
+            compact(hot, cache_path=db, gradle=True)
+            del content['removed']
+            content.update({'change.class': b'other', '新文件.txt': b'unchanged' * 1000})
+            assemble(hot, content, zipfile.ZIP_STORED)
+            stats = compact(hot, cache_path=db, gradle=True)
+            self.assertEqual(1, stats['misses']['deflate'])
+            self.assertEqual(4, stats['hits']['deflate'])
+            assemble(cold, content, zipfile.ZIP_DEFLATED)
+            self.assertEqual(cold.read_bytes(), hot.read_bytes())
+            with sqlite3.connect(db) as con:
+                con.execute("UPDATE objects SET value=x'00'")
+            assemble(hot, content, zipfile.ZIP_STORED)
+            self.assertGreater(compact(hot, cache_path=db, gradle=True)['corrupt'], 0)
+            self.assertEqual(cold.read_bytes(), hot.read_bytes())
+
     def test_geometry_is_shared_across_materials_and_uv_without_changing_bytes(self):
         a={'parent':'minecraft:block/block','ambientocclusion':False,'textures':{'a':'yuanxian:block/a','particle':'#a'},
            'elements':[{'from':[0,0,0],'to':[16,16,16],'faces':{'north':{'texture':'#a','uv':[0,0,16,16],'cullface':'north'}}}]}

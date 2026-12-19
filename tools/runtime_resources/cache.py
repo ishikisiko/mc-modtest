@@ -27,7 +27,7 @@ def namespace(config, reference):
     here = Path(__file__).parent
     sources = [*here.glob('*.py'), *here.glob('*.java'), *reader_sources()]
     components = [(p.name, hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(sources)
-                  if not p.name.startswith('test_')]
+                  if not p.name.startswith('test_') and p.name != 'archive.py']
     if reference is not None:
         components.append(('jzlib', hashlib.sha256(Path(reference).read_bytes()).hexdigest()))
     return fingerprint(json.dumps([components, config, list(sys.version_info), zlib.ZLIB_RUNTIME_VERSION],
@@ -83,6 +83,12 @@ class GroupStore:
     def finish(self, budget):
         if self.db is None:
             return
+        # 数据页已含表头与索引，按页估算仍在预算内时，省去逐行改写命中时间和扫描大表。
+        pages, = self.db.execute('PRAGMA page_count').fetchone()
+        free, = self.db.execute('PRAGMA freelist_count').fetchone()
+        size, = self.db.execute('PRAGMA page_size').fetchone()
+        if (pages - free) * size <= budget:
+            return
         now = int(time.time())
         self.db.executemany('UPDATE objects SET used=? WHERE id=?', ((now, k) for k in self.used))
         total, = self.db.execute('SELECT coalesce(sum(length(value)),0) FROM objects').fetchone()
@@ -113,7 +119,7 @@ def open_db(path):
 
 
 @contextmanager
-def store(path, config, reference, budget):
+def store(path, config, reference, budget, *, scope=None):
     if path is None:
         yield GroupStore(None, b'')
         return
@@ -127,7 +133,7 @@ def store(path, config, reference, budget):
         print('打包缓存损坏，已保留现场：', quarantine)
         db = open_db(path)
     try:
-        cache = GroupStore(db, namespace(config, reference))
+        cache = GroupStore(db, scope if scope is not None else namespace(config, reference))
         yield cache
         cache.finish(budget)
         db.commit()

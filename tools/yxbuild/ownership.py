@@ -73,12 +73,17 @@ def registry_bytes(registry):
     return ('\n'.join([*lines, '}']) + '\n').encode()
 
 
-def paths(owner, registry, source):
+def paths(owner, registry, source, *, indexed=None):
     data = registry.get(owner, {})
     for folder, names in data.get('files', {}).items():
         for name in names:
             yield (Path(folder) / name).as_posix()
-    for prefix in FAMILIES.get(owner, ()):
+    families = FAMILIES.get(owner, ())
+    if indexed is not None:
+        if families:
+            yield from (name for name in indexed if name.startswith(tuple(families)))
+        return
+    for prefix in families:
         folder = source / prefix
         if prefix.endswith('/'):
             yield from (p.relative_to(source).as_posix() for p in folder.rglob('*') if p.is_file())

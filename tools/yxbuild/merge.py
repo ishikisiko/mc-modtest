@@ -11,8 +11,9 @@ from tools.language_assets import language_difference
 from tools.validate_language_assets import validate
 
 from .catalog import FRAGMENTS, JOBS, RES, ROOT
-from .files import digest, encode, files, load, publishing, save, sha, verify, write
+from .files import digest, encode, inventory, load, publishing, save, sha, verify, write
 from .ownership import REGISTRY, combine, entries, paths, registry_bytes
+from .resources import assembly_inputs
 from .stage import tracked_name
 
 EXCLUDES = ('data/yuanxian/structure/cultivation_sect_*.nbt',
@@ -95,10 +96,13 @@ def road_layout(table):
     return {**table, 'ports': [port_layout(port) for port in table['ports']]}
 
 
-def merge(build, checked=None):
+def merge(build, checked=None, static=None):
     registry = load(REGISTRY)
     shared = defaultdict(dict)
-    claimed, authors, selected, inputs = {}, {}, {}, {}
+    claimed, authors, checksums, inputs = {}, {}, {}, {}
+    if static is None:
+        static = inventory(ROOT / RES)
+    indexed = [RES + name for name in static]
     errors = validate(baseline=build / 'language-assets/before-generation.json')
     if errors:
         raise ValueError('\n'.join(errors))
@@ -109,7 +113,7 @@ def merge(build, checked=None):
         inputs[owner] = info['key']
         if job['tracked']:
             claim_files(owner, folder, info, shared)
-            for path in paths(owner, registry, ROOT):
+            for path in paths(owner, registry, ROOT, indexed=indexed):
                 if path.startswith(RES):
                     assignment(claimed, path[len(RES):], owner)
         for path in info['files']:
@@ -119,10 +123,9 @@ def merge(build, checked=None):
             if any(fnmatchcase(name, pat) for pat in EXCLUDES):
                 continue
             assignment(authors, name, owner)
-            selected[name] = (folder / path, info['files'][path])
+            checksums[name] = info['files'][path]
     check_shared(shared, registry)
-    for source in files(ROOT / RES):
-        name = source.relative_to(ROOT / RES).as_posix()
+    for name, checksum in static.items():
         if name == METADATA or any(fnmatchcase(name, pat) for pat in NPC_SOURCES):
             continue
         if name in claimed:
@@ -130,10 +133,12 @@ def merge(build, checked=None):
                 raise ValueError(f'{name} 属于 {claimed[name]}，不能由 {authors[name]} 覆盖')
             continue
         assignment(authors, name, 'static')
-        selected[name] = source, sha(source)
+        checksums[name] = checksum
     # 端口由最终城市生成。保留显式同步入口，区分跨平台 NBT 字节引用变化和实际门洞变化。
     port = 'data/yuanxian/roads/prototype.json'
-    actual = load(selected[port][0])
+    owner = authors[port]
+    origin = ROOT / RES if owner == 'static' else build / 'generated' / owner / 'resources'
+    actual = load(origin / port)
     tracked = load(ROOT / RES / port)
     if actual != tracked:
         if road_layout(actual) != road_layout(tracked):
@@ -142,11 +147,11 @@ def merge(build, checked=None):
     # 作者目录在这个构建中只读。记录逻辑路径、来源和原始字节摘要，
     # 换工作区后重新定位来源，不为改一张图重写并缓存整棵原始资源树。
     with publishing(build / 'yx/raw') as out:
-        inventory = {name: value for name, (_, value) in selected.items()}
-        write(out / 'inventory.json', inventory)
+        encoded = assembly_inputs(out, authors, checksums)
+        write(out / 'inventory.json', checksums)
         write(out / 'owners.json', authors)
-        write(out / 'resource-inputs.json', dict(schema=1, owners=inputs, raw=digest(encode(inventory))))
-        print(f'原始资源清单：{len(inventory)} 项，{len(inputs)} 个生产任务')
+        write(out / 'resource-inputs.json', dict(schema=1, owners=inputs, raw=digest(encode(checksums)), encoded=encoded))
+        print(f'原始资源清单：{len(checksums)} 项，{len(inputs)} 个生产任务')
 
 
 def sync(build, owner):
@@ -212,6 +217,7 @@ if __name__ == '__main__':
     parser.add_argument('--verify')
     parser.add_argument('--check-layers', type=Path)
     parser.add_argument('--checked-layers', type=Path)
+    parser.add_argument('--static-index', type=Path)
     args = parser.parse_args()
     if args.check_layers:
         check_layers(args.build, args.check_layers)
@@ -222,4 +228,5 @@ if __name__ == '__main__':
         if args.verify in ('brand', 'guide'):
             claim_files(args.verify, folder, data, {})
     else:
-        merge(args.build, load(args.checked_layers) if args.checked_layers else None)
+        merge(args.build, load(args.checked_layers) if args.checked_layers else None,
+              load(args.static_index) if args.static_index else None)

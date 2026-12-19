@@ -69,16 +69,23 @@ def source_id():
 
 
 def create(build, jar, libs, runtime):
-    data = manifest_files(build)
+    # 只有本次 Gradle 任务图产出的索引可以用来开回执；启动预建采集时仍独立重读磁盘。
+    indices = build / 'yx/indices'
+    data = dict(classes=load(indices / 'Classes.json'), resources=load(indices / 'Runtime.json'),
+                generated=inventory(build / 'generated/housing_java/java'))
     entries = checked_entries(jar)
     actual_classes = {k: v for k, v in entries.items() if k.endswith('.class')}
     if actual_classes != data['classes'] or 'com/example/yuanxian/YuanxianMod.class' not in actual_classes:
         raise ValueError(f'安装包与本次编译不一致：{difference(data["classes"], actual_classes)}')
     result = load(build / 'yx/packed/resource-result.json')
     raw = load(build / 'yx/raw/resource-inputs.json')
-    if result['raw'] != raw['raw']:
+    if result['encoded'] != raw['encoded']:
         raise ValueError('原始资源树与打包结果不匹配')
     expected = dict(result['files'])
+    for name, (_, checksum) in load(build / 'yx/raw/plain.json').items():
+        if name in expected:
+            raise ValueError('分组资源与直存路径重复：' + name)
+        expected[name] = checksum
     metadata = 'META-INF/neoforge.mods.toml'
     expected[metadata] = sha(ROOT / 'src/main/resources' / metadata)
     expected.update({'assets/yuanxian/guides/yuanxian/cultivation/' + path: digest(data)
@@ -92,7 +99,10 @@ def create(build, jar, libs, runtime):
     if entries.get(jzlib) != result['reference'] or 'META-INF/jarjar/metadata.json' not in entries:
         raise ValueError('打包参考压缩库与安装包内依赖不匹配')
     report = build / 'reports/yx'
-    sources = source_files(ROOT)
+    sources = load(indices / 'Authors.json')
+    sources.update({'src/main/resources/' + path: checksum
+                    for path, checksum in load(indices / 'Static.json').items()})
+    sources['src/main/resources/' + metadata] = expected[metadata]
     write(report / 'sources.json', sources)
     write(report / 'artifact.json', dict(
         schema=1, source=source_id(), source_digest=digest(encode(sources)), tools=tool_versions(),

@@ -7,7 +7,7 @@ from unittest.mock import patch
 import zipfile
 
 from tools.runtime_resources.pack import CONFIG, pack
-from tools.yxbuild import bundle, content, override, worker
+from tools.yxbuild import bundle, content, override, resources, worker
 from tools.yxbuild.files import digest, files, inventory, load, save, write
 
 
@@ -76,6 +76,37 @@ class ContentBundleTest(unittest.TestCase):
         (self.source / 'data/yuanxian/loot_table/blocks/gate.json').unlink()
         with self.assertRaisesRegex(ValueError, 'gate'):
             self.plan()
+
+    def test_plain_edits_leave_the_encoded_layer_byte_identical(self):
+        raw = self.build / 'yx/raw'
+        target = self.build / 'yx/plain'
+
+        def prepare():
+            self.plan()
+            return resources.assembly_inputs(raw, load(raw / 'owners.json'), load(raw / 'inventory.json'))
+
+        first = prepare()
+        encoded = load(raw / 'encoded.json')
+        self.assertIn('data/yuanxian/loot_table/blocks/gate.json', encoded)
+        self.assertIn('assets/yuanxian/blockstates/gate.json', encoded)
+        self.assertIn('assets/yuanxian/models/block/gate/shape_0.json', encoded)
+        self.assertTrue(set(load(CONFIG)['catalogs']).issubset(encoded))
+        resources.copy_plain(self.build)
+        recipe = target / 'data/yuanxian/recipe/gate.json'
+        self.assertEqual(8, load(recipe)['count'])
+        write(self.recipe, dict(count=4))
+        with self.assertRaisesRegex(ValueError, '直存资源'):
+            resources.copy_plain(self.build)
+        self.assertEqual(8, load(recipe)['count'])
+        self.assertEqual(first, prepare())
+        resources.copy_plain(self.build)
+        self.assertEqual(4, load(recipe)['count'])
+        self.recipe.unlink()
+        self.assertEqual(first, prepare())
+        resources.copy_plain(self.build)
+        self.assertFalse(recipe.exists())
+        write(self.source / 'assets/yuanxian/blockstates/gate.json', dict(changed=True))
+        self.assertNotEqual(first, prepare())
 
     def test_logical_parity_distribution_and_stale_files(self):
         self.plan()

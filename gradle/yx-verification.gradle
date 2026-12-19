@@ -25,6 +25,14 @@ def launchInputs = { [runtime: runtime, libs: libs.files*.absolutePath.sort()] }
 
 // 预建检查与回执跟踪同一批输入。即使产物字节未变，源码变化后也要换成本次回执。
 def sources = new JsonSlurper().parse(file('tools/yxbuild/inputs.json'))
+def authorIndex = yxIndex('Authors', fileTree(projectDir) {
+    include sources.trees.collect { it + '/**' }
+    include sources.files
+    exclude 'src/main/resources/**', '**/__pycache__/**', '**/.pytest_cache/**', '**/node_modules/**',
+            '**/*.pyc', '**/*.pyo', '**/.DS_Store'
+})
+def classIndex = yxIndex('Classes', tasks.named('compileJava', JavaCompile).flatMap { it.destinationDirectory })
+def runtimeIndex = yxIndex('Runtime', tasks.named('processResources'))
 def revision = providers.exec {
     commandLine 'git', 'rev-parse', '--verify', 'HEAD'
     ignoreExitValue = true
@@ -33,15 +41,12 @@ def record = tasks.register('yxRecordArtifact') {
     dependsOn artifact
     onlyIf { artifact.get().state.failure == null }
     inputs.file(artifact.flatMap { it.archiveFile })
-    inputs.files(fileTree(projectDir) {
-        include sources.trees.collect { it + '/**' }
-        include sources.files
-        exclude '**/__pycache__/**', '**/.pytest_cache/**', '**/node_modules/**', '**/*.pyc', '**/*.pyo', '**/.DS_Store'
-    }).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(authorIndex, yxStaticIndex, classIndex, runtimeIndex, 'src/main/resources/META-INF/neoforge.mods.toml')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property('revision', revision)
     inputs.property('python', yxRuntime)
     inputs.files(buildDirProvider.file('yx/packed/resource-result.json'),
-                 buildDirProvider.file('yx/raw/resource-inputs.json'))
+                 buildDirProvider.file('yx/raw/resource-inputs.json'), buildDirProvider.file('yx/raw/plain.json'))
     inputs.files(libs).withPathSensitivity(PathSensitivity.NAME_ONLY)
     inputs.property('runtime', runtime)
     outputs.files(reports.map { it.file('sources.json') }, reports.map { it.file('artifact.json') })
