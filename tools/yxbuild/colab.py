@@ -184,7 +184,9 @@ def main():
     send.add_argument('--revision', default='HEAD')
     send.add_argument('--seed', default='', help='同一会话内已有、保持不变的 Git 检出目录')
     cities = [JOBS['city_' + region]['task'] for region in REGIONS]
-    send.add_argument('--goal', choices=('jar', 'compileJava', 'yxLogicTest', 'test', *cities,
+    send.add_argument('--goal', choices=('jar', 'yxBundle', 'yxDist', 'yxVerifyBundle', 'yxCoreJar',
+                                         'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat', 'yxGuide',
+                                         'compileJava', 'yxLogicTest', 'test', *cities,
                                          'generateRoadPorts', 'yxCheckParity'), default='jar',
                       help='默认 jar；只做定向测试用 test 或 yxLogicTest，只看单城用 yxCity…')
     send.add_argument('--tests', action='append', default=[])

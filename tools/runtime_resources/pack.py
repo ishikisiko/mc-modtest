@@ -118,8 +118,21 @@ class ResourceFiles:
         return actual
 
 
+def bank_sizes(inputs, cfg):
+    sizes = {}
+    for name in cfg['catalogs']:
+        value = (inputs / name).read_bytes()
+        inputs.checksum(name, value)
+        for bank in json.loads(value)['banks']:
+            ident = bank['id']
+            if ident in sizes:
+                raise ValueError('构件组重复：' + ident)
+            sizes[ident] = len(bank['profiles'])
+    return sizes
+
+
 def pack(directory, report=None, config_path=CONFIG, reference_jar=None, *, output=None,
-         cache_path=None, cache_bytes=1 << 30, verify_all=False, layers=None):
+         cache_path=None, cache_bytes=1 << 30, verify_all=False, layers=None, split_banks=None):
     cfg = json.loads(config_path.read_text())
     if layers is None:
         layers = {file.relative_to(directory).as_posix(): (directory, None)
@@ -135,10 +148,10 @@ def pack(directory, report=None, config_path=CONFIG, reference_jar=None, *, outp
             raise ValueError('打包结果必须使用原始树以外的空目录')
         output.mkdir(parents=True, exist_ok=True)
     with cache.store(cache_path, cfg, reference_jar, cache_bytes) as store:
-        return _pack(directory, output or directory, report, cfg, reference_jar, store, verify_all, layers)
+        return _pack(directory, output or directory, report, cfg, reference_jar, store, verify_all, layers, split_banks)
 
 
-def _pack(directory, output, report, cfg, reference_jar, store, verify_all, layers):
+def _pack(directory, output, report, cfg, reference_jar, store, verify_all, layers, split_banks):
     started = time.monotonic()
     if cfg['schema'] != 2 or not valid_path(cfg['root']):
         raise ValueError('资源打包配置错误')
@@ -165,14 +178,8 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
     template_buildings = defaultdict(set)
     recipes = []
     sources = set()
-    banks = []
-
     inputs = ResourceFiles(layers)
-    for name in cfg['catalogs']:
-        catalog = json.loads((inputs / name).read_bytes())
-        banks.extend(catalog['banks'])
-    if len({bank['id'] for bank in banks}) != len(banks):
-        raise ValueError('构件组重复')
+    banks = bank_sizes(inputs, cfg) if split_banks is None else split_banks
 
     def chunk(codec, payload, count):
         if len(payload) > cfg['max_group_bytes']:
@@ -224,9 +231,8 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
             record(name, group, i, value)
         return sum(row[:1] == b'R' for row in rows[1:])
 
-    for bank in sorted(banks, key=lambda b: b['id']):
-        ident = bank['id']
-        names = [f'assets/{namespace}/models/block/{ident}/shape_{i}.json' for i in range(len(bank['profiles']))]
+    for ident, count in sorted(banks.items()):
+        names = [f'assets/{namespace}/models/block/{ident}/shape_{i}.json' for i in range(count)]
         for off in range(0, len(names), cfg['models_per_group']):
             batch = names[off:off + cfg['models_per_group']]
             instances = []
@@ -254,9 +260,14 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
             number = chunk('models', encoded(instances), len(instances))
             for i, name in enumerate(batch):
                 record(name, number, i, values[i])
-        linked = [f'assets/{namespace}/blockstates/{ident}.json', f'assets/{namespace}/models/item/{ident}.json',
-                  f'data/{namespace}/loot_table/blocks/{ident}.json']
+        linked = [f'assets/{namespace}/blockstates/{ident}.json', f'assets/{namespace}/models/item/{ident}.json']
+        if split_banks is None:
+            linked.append(f'data/{namespace}/loot_table/blocks/{ident}.json')
         raw_group(linked)
+
+    if split_banks is not None:
+        # 专服只加载方块掉落。拆分时不允许它与客户端几何共用压缩组。
+        raw_group(sorted(name for name in layers if name.startswith(f'data/{namespace}/loot_table/blocks/')))
 
     other_models = defaultdict(list)
     nbt_groups = defaultdict(list)

@@ -74,26 +74,32 @@ tasks.register('yxCollectResources', Exec) {
     commandLine runner, '-B', '-m', 'tools.yxbuild.merge', buildPath
 }
 
-tasks.register('yxPackResources', Exec) {
-    dependsOn 'yxCollectResources'
-    inputs.files(raw.map { it.file('inventory.json') }, raw.map { it.file('owners.json') },
-            fileTree('tools/runtime_resources') { include '*.py', '*.java', '*.json'; exclude 'test_*' },
+// 完整 JAR 和分包共用编码器、回读策略和缓存。各任务另行声明自己的原始清单。
+ext.yxPacking = { Exec task ->
+    task.inputs.files(fileTree('tools/runtime_resources') { include '*.py', '*.java', '*.json'; exclude 'test_*' },
             'tools/yxbuild/resources.py', 'tools/yxbuild/files.py',
             fileTree('src/main/java/com/example/yuanxian/resources') { include '*.java' })
             .withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(configurations.cityReferenceDeflater).withPathSensitivity(PathSensitivity.NAME_ONLY)
-    inputs.property('runtime', yxRuntime)
-    inputs.property('jdk', System.getProperty('java.runtime.version'))
-    inputs.property('fullReadback', strict)
+    task.inputs.files(configurations.cityReferenceDeflater).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    task.inputs.property('runtime', yxRuntime)
+    task.inputs.property('jdk', System.getProperty('java.runtime.version'))
+    task.inputs.property('fullReadback', strict)
+    task.outputs.cacheIf { !strict }
+    task.doFirst {
+        task.args configurations.cityReferenceDeflater.singleFile, '--cache-mib', providers.gradleProperty('yxGroupCacheMiB').getOrElse('1024')
+        if (!off) task.args '--cache', groupCache
+        if (strict) task.args '--verify-all'
+    }
+}
+
+tasks.register('yxPackResources', Exec) {
+    dependsOn 'yxCollectResources'
+    inputs.files(raw.map { it.file('inventory.json') }, raw.map { it.file('owners.json') })
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(packed)
     outputs.file(buildRoot.file('reports/runtime-resources.json'))
-    outputs.cacheIf { !strict }
     commandLine runner, '-B', '-m', 'tools.yxbuild.resources', buildPath
-    doFirst {
-        args configurations.cityReferenceDeflater.singleFile, '--cache-mib', providers.gradleProperty('yxGroupCacheMiB').getOrElse('1024')
-        if (!off) args '--cache', groupCache
-        if (strict) args '--verify-all'
-    }
+    yxPacking(delegate)
 }
 
 // 指南的文字和插图不参与城市与模型的分组，仍按同一套 PNG 规则压缩。

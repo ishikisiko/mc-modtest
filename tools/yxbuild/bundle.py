@@ -1,0 +1,126 @@
+"""装配可直接放入游戏目录的文件；发布核对会分别解码完整 JAR 和每个分包。"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import shutil
+import zipfile
+
+from tools.runtime_resources.read import DirectoryResources
+from .content import CLIENT, MARKER, PARTS, archive
+from .files import difference, digest, encode, load, publishing, sha, write
+
+CONTENT = Path('config/yuanxian/content')
+
+
+def relative(name, version):
+    return Path('mods') / f'yuanxian-{version}.jar' if name == 'core' else CONTENT / (name + '.zip')
+
+
+def details(name, file):
+    return dict(side='client' if name in CLIENT else 'both', bytes=file.stat().st_size, sha256=sha(file))
+
+
+def assemble(build, version, core):
+    with publishing(build / 'bundle') as out:
+        parts = {}
+        for name in PARTS:
+            source = core if name == 'core' else build / 'yx/content' / name / (name + '.zip')
+            dest = out / relative(name, version)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, dest)
+            parts[name] = details(name, dest)
+            if parts[name]['sha256'] != sha(source):
+                raise ValueError('装配期间文件改变：' + name)
+        write(out / CONTENT / 'bundle.json', dict(schema=1, mod='yuanxian', version=version, parts=parts))
+    print('已装配：', build / 'bundle')
+
+
+def check_manifest(root, version):
+    manifest = load(root / CONTENT / 'bundle.json')
+    expected = {name: details(name, root / relative(name, version)) for name in PARTS}
+    if manifest != dict(schema=1, mod='yuanxian', version=version, parts=expected):
+        raise ValueError('安装清单和配套文件不一致')
+    return manifest
+
+
+def distribute(build, version):
+    root = build / 'bundle'
+    check_manifest(root, version)
+    with publishing(build / 'distributions/yuanxian') as out:
+        for side in ('server', 'client'):
+            paths = [relative(name, version) for name in PARTS if side == 'client' or name not in CLIENT]
+            paths.append(CONTENT / 'bundle.json')
+            archive(out / f'yuanxian-{version}-{side}.zip',
+                    [(path.as_posix(), root / path) for path in paths], zipfile.ZIP_STORED)
+
+
+def logical(path, reference, part=None):
+    result = {}
+    with zipfile.ZipFile(path) as source:
+        entries = [item.filename for item in source.infolist() if not item.is_dir()]
+        if len(set(entries)) != len(entries):
+            raise ValueError('重复的归档条目：' + str(path))
+        reader = DirectoryResources(zipfile.Path(source), reference_jar=reference)
+        physical = set()
+        if reader.manifest:
+            physical.update(('yuanxian_packed/manifest.json', 'yuanxian_packed/rules.json'))
+            physical.update(row[0] for row in reader.manifest['chunks'])
+            if len(reader.manifest['entries']) != len(reader.entries):
+                raise ValueError('重复的逻辑路径：' + str(path))
+            for name in reader.entries:
+                result[name] = digest(reader.read_packed(name))
+        if physical != {name for name in entries if name.startswith('yuanxian_packed/')}:
+            raise ValueError('分组文件缺失或多余：' + str(path))
+        if part == 'core':
+            if source.read(MARKER) != encode(dict(schema=1)):
+                raise ValueError('核心缺少分包标记')
+            physical.add(MARKER)
+        for name in entries:
+            if name in physical:
+                continue
+            if name in result:
+                raise ValueError('分组和普通文件路径重复：' + name)
+            result[name] = digest(source.read(name))
+    if part in CLIENT and any(not name.startswith('assets/') for name in result):
+        raise ValueError('客户端包中含有非客户端资源：' + part)
+    return result
+
+
+def verify(build, version, full, reference):
+    root = build / 'bundle'
+    manifest = check_manifest(root, version)
+    expected = logical(full, reference)
+    combined, counts = {}, {}
+    for part in PARTS:
+        actual = logical(root / relative(part, version), reference, part)
+        duplicates = combined.keys() & actual.keys()
+        if duplicates:
+            raise ValueError('跨包重复资源：' + str(sorted(duplicates)[:10]))
+        counts[part] = len(actual)
+        combined.update(actual)
+    if combined != expected:
+        raise ValueError(f'拆分结果与完整 JAR 不符：{difference(expected, combined)}')
+    write(build / 'reports/yx/bundle-parity.json', dict(
+        **manifest, full=dict(bytes=full.stat().st_size, sha256=sha(full)), counts=counts,
+        paths=len(expected), entries=digest(encode(expected))))
+    print(f'完整 JAR 与七份分包逐项还原一致：{len(expected)} 条，{counts}')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('build', type=Path)
+    parser.add_argument('version')
+    tasks = parser.add_subparsers(dest='action', required=True)
+    tasks.add_parser('assemble').add_argument('core', type=Path)
+    tasks.add_parser('dist')
+    check = tasks.add_parser('verify')
+    check.add_argument('full', type=Path)
+    check.add_argument('jzlib', type=Path)
+    args = parser.parse_args()
+    if args.action == 'assemble':
+        assemble(args.build, args.version, args.core)
+    elif args.action == 'dist':
+        distribute(args.build, args.version)
+    else:
+        verify(args.build, args.version, args.full, args.jzlib)

@@ -1,0 +1,91 @@
+// 分包入口不依赖 processResources 或完整 jar。只把当前包清单纳入对应任务的缓存键。
+def root = layout.buildDirectory
+def buildPath = project.relativePath(root.get().asFile)
+def raw = root.dir('yx/raw')
+def staging = root.dir('yx/content')
+def encoder = ['tools/yxbuild/content.py', 'tools/yxbuild/resources.py', 'tools/yxbuild/files.py',
+               'tools/runtime_resources/pack.py', 'tools/runtime_resources/packing.json']
+def runner = yxPython
+def modVersion = project.version.toString()
+def parts = ['core', 'world', 'rules', 'blocks', 'art', 'combat', 'guide']
+
+def plan = tasks.register('yxContentPlan', Exec) {
+    dependsOn 'yxCollectResources'
+    inputs.files(raw.map { it.file('inventory.json') }, raw.map { it.file('owners.json') }, encoder)
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property('runtime', yxRuntime)
+    outputs.dir(staging.map { it.dir('inputs') })
+    outputs.cacheIf { true }
+    commandLine runner, '-B', '-m', 'tools.yxbuild.content', buildPath, 'plan'
+}
+
+def recipes = parts.collectEntries { part ->
+    def taskName = part == 'core' ? 'yxCoreResources' : 'yx' + part.capitalize()
+    def recipe = tasks.register(taskName, Exec) {
+        group = 'yuanxian'
+        dependsOn plan
+        inputs.file(staging.map { it.file("inputs/${part}.json") }).withPathSensitivity(PathSensitivity.NAME_ONLY)
+        inputs.files(encoder).withPathSensitivity(PathSensitivity.RELATIVE)
+        outputs.dir(staging.map { it.dir(part) })
+        if (part == 'guide') {
+            dependsOn 'yxGuidebook', 'yxVerifyGuide'
+            inputs.dir(root.dir('yx/guidebook')).withPathSensitivity(PathSensitivity.RELATIVE)
+        }
+        commandLine runner, '-B', '-m', 'tools.yxbuild.content', buildPath, part, '--jzlib'
+        yxPacking(delegate)
+    }
+    [(part): recipe]
+}
+
+def core = tasks.register('yxCoreJar', Jar) {
+    group = 'yuanxian'
+    dependsOn recipes.core, 'yxVerifyBrand', yxJobs.findAll { owner, job -> job.check }.values()*.task
+    destinationDirectory = staging.map { it.dir('jar') }
+    archiveFileName = "yuanxian-${modVersion}.jar"
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    from(tasks.named('compileJava', JavaCompile).flatMap { it.destinationDirectory })
+    from(tasks.named('jarJar'))
+    from(staging.map { it.dir('core/resources') })
+    from('src/main/resources') { include 'META-INF/neoforge.mods.toml' }
+    def allowed = [file('src/main/java'), root.dir('generated/housing_java/java').get().asFile]
+    if (!allowed.containsAll(sourceSets.main.java.srcDirs)) {
+        throw new GradleException('核心 JAR 不允许附带游戏采集或测试源码。')
+    }
+}
+
+def delivery = { Exec task, String action ->
+    task.group = 'yuanxian'
+    task.inputs.files(encoder, 'tools/yxbuild/bundle.py').withPathSensitivity(PathSensitivity.RELATIVE)
+    task.inputs.property('modVersion', modVersion)
+    task.inputs.property('runtime', yxRuntime)
+    task.commandLine runner, '-B', '-m', 'tools.yxbuild.bundle', buildPath, modVersion, action
+}
+def bundle = tasks.register('yxBundle', Exec) {
+    description = '构建核心 JAR 和分包，更新 build/bundle 安装目录'
+    dependsOn core, recipes.values()
+    delivery(delegate, 'assemble')
+    inputs.file(core.flatMap { it.archiveFile })
+    (parts - 'core').each { part -> inputs.file(staging.map { it.file("$part/${part}.zip") }) }
+    outputs.dir(root.dir('bundle'))
+    args project.relativePath(core.get().archiveFile.get().asFile)
+}
+tasks.register('yxDist', Exec) {
+    description = '将可直接安装的客户端和专服文件分别封装为 ZIP'
+    delivery(delegate, 'dist')
+    dependsOn bundle
+    inputs.dir(root.dir('bundle'))
+    outputs.dir(root.dir('distributions/yuanxian'))
+}
+tasks.register('yxVerifyBundle', Exec) {
+    description = '从完整 JAR 和分包独立回读并比较全部逻辑资源'
+    def full = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    delivery(delegate, 'verify')
+    dependsOn bundle
+    inputs.dir(root.dir('bundle'))
+    inputs.file(full)
+    inputs.files(configurations.cityReferenceDeflater, fileTree('tools/runtime_resources') {
+        include '*.py', '*.java'; exclude 'test_*'
+    }).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(root.file('reports/yx/bundle-parity.json'))
+    doFirst { args full.get().asFile, configurations.cityReferenceDeflater.singleFile }
+}
