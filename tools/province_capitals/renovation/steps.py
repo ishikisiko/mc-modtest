@@ -58,6 +58,8 @@ def passes(w):
     """道路点记承托层，接巷清单记脚底。门巷末级也参加同一次标高计算。"""
     for road in w.route_rows:
         yield road['points'], road['width'], 0
+    for road in getattr(w, 'gate_approaches', ()):
+        yield road['points'], road['width'], 0
     if hasattr(w, 'parcel_approach'):
         yield w.parcel_approach, DESIGN['lane_width'], 0
     for path in w.city.get('access_paths', ()):
@@ -191,7 +193,7 @@ def levels(w, routes, blocked):
                     q not in fixed
                     and heights[q] == heights[p]
                     and max(-floor.get(p, 0), -floor.get(q, 0))
-                    < min(ceiling.get(p, w.h * 2), ceiling.get(q, w.h * 2))
+                    <= min(ceiling.get(p, w.h * 2), ceiling.get(q, w.h * 2))
                 ):
                     edges[p][q] = edges[q][p] = 0
     upper = envelope(heights, edges)
@@ -263,6 +265,11 @@ def open_corners(points, deck, blocked):
 
 
 def finish(w, deck, profile, blocked):
+    for road in getattr(w, 'gate_approaches', ()):
+        radius = road['width'] // 2
+        for x, y, z in road['points']:
+            deck[z, x - radius : x + radius + 1] = y
+            blocked[z, x - radius : x + radius + 1] = False
     for road in w.route_rows:
         open_corners(road['points'], deck, blocked)
     routes = list(passes(w))

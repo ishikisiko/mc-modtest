@@ -301,7 +301,7 @@ def check_walkways(w):
     city = w.city
     walk,feet = walking_space(w)
     visited = reachable(w,walk,feet,walking=True)
-    for road in city['roads']:
+    for road in city['roads']+w.gate_approaches:
         check_road(w,road,feet,visited)
     targets = [(v['name'],v['position']) for v in city['market']]
     targets.extend(all_targets(city))

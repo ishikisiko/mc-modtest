@@ -44,7 +44,7 @@ def pave(w, field, feet, skip):
     a, b, A, B = stable
     count = 0
     for x, z, kind in field['paving'].tolist():
-        if a <= x < A and b <= z < B or w.ground[z, x] != feet-1 or (x, z) in skip or (x,z) in w.treads:
+        if a <= x < A and b <= z < B or w.ground[z, x] != feet-1 or (x, z) in skip or w.street[z,x]>=0:
             continue
         if water(w, w.blocks[feet-1, z, x]):
             continue

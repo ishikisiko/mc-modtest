@@ -118,7 +118,7 @@ def connect(w):
         link = connection(w, path['points'], free, walk, visited)
         for u, level, v, edit in link:
             h = (level + 1) // 2
-            if edit:
+            if edit or (free[v, u] and h == w.ground[v, u]):
                 old = int(w.ground[v, u])
                 w.blocks[min(h, old) : max(h, old) + 1, v, u] = 0
                 w.blocks[old:h, v, u] = w.code(STONE)
@@ -131,7 +131,8 @@ def connect(w):
                 walk[h, v, u] = True
             free[v, u] = False
             w.walkways[u, v] = h + 1
-            w.street[v, u] = h
+            if w.street[v, u] < 0:
+                w.street[v, u] = h
             visited[h, v, u] = True
             path['points'].append([u, h + 1, v])
         path['length'] = len(path['points']) - 1

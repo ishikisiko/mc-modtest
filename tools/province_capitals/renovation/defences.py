@@ -48,6 +48,7 @@ def draw(world,cfg,data,region,plots):
         culverts=build_donghuang_wall(world,data,points,towers,mask,wall,enclosed,flat_grade)
     entries=[];passages=[];cores=[]
     world.gate_panels=[]
+    world.gate_approaches=[]
     for gid,px,pz,facing,grade in cfg['gates']:
         g=models[gid];cx,cz=round(px*sc),round(pz*sc);floor=grade+lift
         sign=1 if facing=='south' else -1
@@ -172,6 +173,10 @@ def draw(world,cfg,data,region,plots):
         elif not detailed:
             northern_gate.build(world,point,g,materials,plane,facing)
             world.gate_panels.append(Panel(point(0,northern_gate.DECK,depth+1),facing,g['name'],half+3))
+        # 门外有高差时，把城门至城域边缘的横排交给街道定坡，保留门楼的两侧挡墙。
+        if floor!=outside[1]:
+            approach = [[cx,int(world.ground[z,cx]),z] for z in range(outer[2],endz+sign,sign)]
+            world.gate_approaches.append(dict(id=gid,width=passages[-1]['width'],points=approach))
         world.city['life']['places'].append(dict(id=gate_id+'_entry',kind='entry',pos=entry,block_pos=entry,building_id=gate_id,block='',capacity=1))
     if culverts:
         # 长谷北关的翼墙搭到邻近的水洞。门台完工后再开孔，保留水面上的最后一格铁栏。
