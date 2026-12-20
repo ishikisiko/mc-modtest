@@ -7,7 +7,29 @@ import org.gradle.work.ChangeType
 import org.gradle.work.Incremental
 import org.gradle.work.InputChanges
 
-// 每个索引只对应一棵文件树。由 Gradle 判断增删改，后续收集和回执共用 SHA-256。
+// 普通工作区的逐项更新和云端固定源的整树读取共用路径、字节校验及清单格式。
+class YxFileDigests {
+    final records = new TreeMap<String, String>()
+    private final sha = MessageDigest.getInstance('SHA-256')
+    private final buffer = new byte[65536]
+
+    void add(String name, File file) {
+        if (Files.isSymbolicLink(file.toPath())) throw new GradleException("输入文件不能是符号链接：$file")
+        file.withInputStream { stream ->
+            int count
+            while ((count = stream.read(buffer)) != -1) sha.update(buffer, 0, count)
+        }
+        records[name] = HexFormat.of().formatHex(sha.digest())
+    }
+
+    void write(File dest, File temporaryDir) {
+        dest.parentFile.mkdirs()
+        def temp = new File(temporaryDir, 'index.json')
+        temp.setText(JsonOutput.toJson(records) + '\n', 'UTF-8')
+        Files.move(temp.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+
 @CacheableTask
 abstract class YxFileIndex extends DefaultTask {
     @Incremental @InputFiles @PathSensitive(PathSensitivity.RELATIVE) @IgnoreEmptyDirectories
@@ -18,30 +40,20 @@ abstract class YxFileIndex extends DefaultTask {
     @TaskAction
     void index(InputChanges changes) {
         def dest = indexFile.get().asFile
-        def records = new TreeMap<String, String>()
-        if (changes.incremental) records.putAll(new JsonSlurper().parse(dest, 'UTF-8'))
-        def sha = MessageDigest.getInstance('SHA-256')
-        def buffer = new byte[65536]
+        def index = new YxFileDigests()
+        if (changes.incremental) index.records.putAll(new JsonSlurper().parse(dest, 'UTF-8'))
         int updated = 0
         changes.getFileChanges(tree).each { change ->
             def name = change.normalizedPath
             if (change.changeType == ChangeType.REMOVED) {
-                records.remove(name)
+                index.records.remove(name)
             } else {
-                def file = change.file
-                if (Files.isSymbolicLink(file.toPath())) throw new GradleException("输入文件不能是符号链接：$file")
-                file.withInputStream { stream ->
-                    int count
-                    while ((count = stream.read(buffer)) != -1) sha.update(buffer, 0, count)
-                }
-                records[name] = HexFormat.of().formatHex(sha.digest())
+                index.add(name, change.file)
             }
             updated++
         }
-        def temp = new File(temporaryDir, 'index.json')
-        temp.setText(JsonOutput.toJson(records) + '\n', 'UTF-8')
-        Files.move(temp.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        logger.lifecycle('{}：{} 项，本次更新 {} 项', path, records.size(), updated)
+        index.write(dest, temporaryDir)
+        logger.lifecycle('{}：{} 项，本次更新 {} 项', path, index.records.size(), updated)
     }
 }
 
@@ -53,9 +65,28 @@ ext.yxIndex = { String name, source ->
     }
 }
 
-// 新检出没有本地增量历史。将四万多个建筑模型单独缓存，改一份配方时也能恢复它的索引。
+// 云端每个提交使用新目录，首次建立逐文件快照比直接读盘昂贵。
+// 只省掉该步的 Gradle 快照。每次仍重新读取全部字节，下游继续按生成的索引增量判断。
+def resourceIndex = { String name, FileTree source ->
+    if (!providers.gradleProperty('yxLayerStore').isPresent()) return yxIndex(name, source)
+    def target = indices.map { it.file("${name}.json") }
+    tasks.register("yx${name}Index") {
+        inputs.files(source)
+        outputs.file(target)
+        doNotTrackState('固定源的静态资源清单每次从实际检出重新计算')
+        doLast {
+            def index = new YxFileDigests()
+            source.visit { item ->
+                if (!item.directory) index.add(item.relativePath.pathString, item.file)
+            }
+            index.write(target.get().asFile, temporaryDir)
+            logger.lifecycle('{}：重新核对 {} 项', path, index.records.size())
+        }
+    }
+}
+
 def models = 'assets/yuanxian/models/block/**'
 ext.yxStaticIndices = [
-    yxIndex('Models', fileTree('src/main/resources') { include models }),
-    yxIndex('Static', fileTree('src/main/resources') { exclude models, 'META-INF/neoforge.mods.toml' })
+    resourceIndex('Models', fileTree('src/main/resources') { include models }),
+    resourceIndex('Static', fileTree('src/main/resources') { exclude models, 'META-INF/neoforge.mods.toml' })
 ]
