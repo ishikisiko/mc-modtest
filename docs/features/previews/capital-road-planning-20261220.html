@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>八座州城的选址与官道规划｜源仙</title>
+<title>八州官道与蜀道式山路规划｜源仙</title>
 <style>
 :root {
   --paper:#f5f5ef; --white:#fffefa; --ink:#172e2a; --sub:#4c645e; --line:#d5dfd7;
@@ -178,22 +178,137 @@ footer p+p { margin-top:5px }
   .scroller,.tab { overflow:visible }
   * { print-color-adjust:exact }
 }
+#case { margin-top:26px }
+.mountain { --accent:#106655; margin:0 0 24px; scroll-margin-top:68px }
+.mount-bar { display:flex; justify-content:space-between; align-items:center; gap:12px 24px; flex-wrap:wrap; margin-bottom:12px }
+.mount-bar h2 { font-size:21px }
+.mount-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.mount-controls label { display:inline-flex; align-items:center; gap:5px; font-size:14px; cursor:pointer }
+.mount-controls input { width:16px; height:16px; margin:0; accent-color:var(--accent) }
+.mount-layout { display:grid; grid-template-columns:minmax(0,2.45fr) minmax(250px,1fr); gap:21px; align-items:stretch }
+#mountainMap { width:100%; height:auto; aspect-ratio:960/380; background:#e7eee6; border-radius:8px }
+.mount-side { background:#f1f4ed; padding:15px 18px; border-radius:8px; display:flex; flex-direction:column; justify-content:center }
+.mount-side h3 { font-size:17px; margin-bottom:7px }
+.mount-stops { display:grid; grid-template-columns:minmax(5.5em,1fr) auto auto; gap:0 12px; margin-bottom:10px; font-size:14px }
+.mount-stops span { padding:5px 0; border-bottom:1px solid #d6ded2; line-height:1.55 }
+.mount-stops span:nth-child(3n),.mount-stops span:nth-child(3n-1) { text-align:right; font-variant-numeric:tabular-nums }
+.mount-stops span:nth-child(3n-1) { color:#166153 }
+.mount-stops .down { color:#9a3c1b!important }
+.mount-side p { font-size:14px; line-height:1.6; color:#364e47 }
+.mount-cap { display:block; font-size:13px; font-weight:400; color:var(--sub); margin:9px 0 0; line-height:1.6 }
+.mount-controls .switch { display:flex; align-items:center; gap:4px }
+.mount-controls button { font-size:14px; padding:5px 12px }
+.mount-note { margin-top:14px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; padding-top:14px; border-top:1px solid var(--line) }
+.mount-note p { font-size:15px; margin-top:0 }
+.mount-note strong { display:block; color:var(--green); margin-bottom:2px }
+@media(max-width:1080px) {
+  .mount-layout { grid-template-columns:1fr }
+  .mount-side { display:grid; grid-template-columns:1fr 1fr; gap:0 22px; align-content:start }
+  .mount-side h3 { grid-column:2; grid-row:1; align-self:end }
+  .mount-stops { grid-column:1; grid-row:1/3; margin-bottom:0 }
+  .mount-side p { grid-column:2; grid-row:2 }
+}
+@media(max-width:740px) {
+  .mount-side,.mount-note { display:block }
+  .mount-side p,.mount-note p+p { margin-top:12px }
+  .mount-controls button { font-size:13px; padding:6px 8px }
+  .mount-controls { gap:8px 12px }
+  .mount-controls label { font-size:13px }
+  .mount-bar h2 { font-size:18px }
+}
+@media(max-width:500px) {
+  nav { display:flex; gap:17px; overflow-x:auto; padding:2px 0 }
+  .mount-controls button { padding:5px 6px; font-size:12px }
+}
+@media print { .mount-controls { display:none } .mount-layout { grid-template-columns:2fr 1fr } .mount-side { display:block } }
 </style>
 </head>
 <body>
 <header><div class="top">
   <strong>源仙 · 世界生成</strong>
   <nav aria-label="章节">
-    <a href="#case">灵岳复盘</a><a href="#siting">州城选址</a><a href="#grading">城外过渡</a>
-    <a href="#roads">道路做法</a><a href="#rollback">失败回退</a><a href="#handoff">实现与验收</a>
+    <a href="#mountain">灵岳蜀道</a><a href="#rollback">保底路线</a><a href="#case">故障复盘</a><a href="#siting">州城选址</a>
+    <a href="#grading">城外过渡</a><a href="#roads">地貌选线</a><a href="#handoff">实现与验收</a>
   </nav>
 </div></header>
 <main>
 <div class="intro">
-  <h1>八座州城的选址与官道规划</h1>
+  <h1>八州官道与蜀道式山路规划</h1>
   <small>设计草案 · 2026 年 12 月 20 日<br>对照源仙 0.210.2，尚未实装</small>
-  <p>建议定址前先从真实城门试铺出城路，留好转弯和分岔的位置。遇到陡坡先沿山腰找路，原址没有合格走法或挤占了必需地块时，再考虑移城。</p>
+  <p>目标是每个种子的必经路线都能修通。山路可以绕远、先降后升，也可以在同一面崖上叠出几层栈道。普通寻路没有结果时，保留预先安排好的桥、廊和阶楼，世界照常生成。</p>
 </div>
+<section class="mountain panel" id="mountain">
+  <div class="mount-bar">
+    <h2>灵岳南门：沿崖栈道怎样接上山脊</h2>
+    <div class="mount-controls">
+      <div class="switch" role="group" aria-label="切换道路方案">
+        <button id="scenic" aria-pressed="true">沿崖绕行</button>
+        <button id="spine" aria-pressed="false">地面寻路无解时</button>
+      </div>
+      <label><input id="aerial" type="checkbox">看俯视图</label>
+      <label><input id="showLift" type="checkbox" checked>启用升降台</label>
+    </div>
+  </div>
+  <div class="mount-layout">
+    <figure>
+      <canvas id="mountainMap" role="img" aria-label="灵岳南门与山脊之间的栈道、折返阶楼和跨涧桥示意"></canvas>
+      <figcaption class="mount-cap"><span id="mountProjection">沿行进方向展开，横向不按比例。</span>起点 Y85 和目标 Y172.5 取自灵岳样本，中间地形与设施为设计示意。下方另有实测剖面。</figcaption>
+    </figure>
+    <aside class="mount-side">
+      <h3 id="routeTitle">上山途中也可以下坡</h3>
+      <div id="mountStops" class="mount-stops"></div>
+      <p id="routeDescription" aria-live="polite"></p>
+    </aside>
+  </div>
+  <div class="mount-note">
+    <p><strong>山腰有落脚处，就顺着走</strong>沿岩壁横移，绕过突出的山嘴。桥头在低处时可以先下几级石阶，过桥后再攀上对岸。</p>
+    <p><strong>断崖上下，用阶楼衔接</strong>楼内两列石阶来回折返，走出上层就踏上下一段木栈道。高差大时可以在楼侧加一座绞盘升降台。</p>
+    <p><strong>找不到地面路线时，桥廊仍能通行</strong>保留事先排好的工程路线。找到更好的走法，确认两头都能接稳，再替换原段。</p>
+  </div>
+</section>
+<section id="rollback" class="chapter">
+  <h2>地面寻路完全停用，官道也要接得上</h2>
+  <p class="lead">把“有没有路”和“走哪条更好”分开处理。必经关系先有一套能落地的构件。每次优化从一张已连通的网开始，结束时仍然是一张已连通的网。预算耗尽只决定何时停止优化。</p>
+  <div class="split">
+    <article class="panel">
+      <h3>横向通道怎么走过山和谷</h3>
+      <p>基础布置把每条路拆成有限段，每段在预留范围内有一条已知中线和足够的通行、承重及净空空间。两处转接台之间可以取共同高度，按同一高度沿预留折线施工。若两头高低不同，在平台处换层。</p>
+      <ul>
+        <li>地表接近路面时，铺常规路基。</li>
+        <li>地表低于路面时，靠岩壁用挑梁，有落脚点用石墩或木架，跨沟谷用有两端支承的桥段。</li>
+        <li>地表高于路面时，贴边段用半开石廊，穿过山嘴的段落用带衬砌的洞廊。穿山、架桥和普通贴地路分别校验用地。</li>
+      </ul>
+      <p>基础通道事先留出桥台、必要墩位、洞口与封水范围，并限定地形在这些位置允许的变化。桥跨或洞长会超出构件能力时，保留原地形约束与支撑位置，不能临到铺路才去找最后一个桥墩。</p>
+    </article>
+    <article class="panel">
+      <h3>垂直高差怎么逐段消化</h3>
+      <p>阶楼采用可叠加的双跑楼梯。建议每跑用半砖排出 8 个半格踏步，升 4 格；走到平台转身再升 4 格，回到同侧，重复一层升 8 格。上楼与下楼共用这条路。两列梯道并排，上下层分别校验净空。</p>
+      <div class="equation">
+        <strong>灵岳示例：Y85 → Y172.5</strong><br>
+        高差 87.5 格，共 175 个半格。<br>
+        10 层 × 16 个半格 ＋ 15 个半格 ＝ 175。<br>
+        三处阶楼分别升 24、32、24 格，最后再爬 7.5 格。
+      </div>
+      <p>任意两端的半格高差都能拆成整层和 0 至 15 个剩余踏步。基础布置要在高端留出独立收坡段和两头平台，避免最后半层顶住上一跑。小高差直接用踏步；高差分散时可在多处换层。</p>
+      <p class="note">主干试排：两跑各宽 5 格，中央分隔 1 格，两侧各 1 格；纵向 8 格梯段、两头各 5 格平台、两端各 1 格，楼梯主体约占 13 × 20 格。升降井、支撑、屋檐和收坡段另外留地。高度能拼合，还需要逐层验证净空和支撑。</p>
+    </article>
+  </div>
+  <h3 class="subhead">怎样避免每座山都排一串高楼</h3>
+  <div class="tab"><div class="scroller">
+    <table class="rules">
+      <thead><tr><th>观察到的地形</th><th>优先寻找</th><th>可以换用的工程</th><th>选线时具体比较</th></tr></thead>
+      <tbody>
+        <tr><th>山腰有缓台</th><td>沿等高线绕过山嘴，利用缓台折返。</td><td>在两段缓台之间加一小段挑栈，或者依岩凿阶。</td><td>多走的水平距离能否换来更少的连续爬升、更少的高架和更短的深切口。</td></tr>
+        <tr><th>近处陡壁</th><td>先找同侧可支模的岩台，再找上层出口。</td><td>石阶廊楼分层转向，空出的侧面可设绞盘升降台。</td><td>有无重复爬升、折返过密、出口落在悬空面等问题；同一路段尽量共用一处换高设施。</td></tr>
+        <tr><th>桥头低于当前路面</th><td>允许先下降，利用两岸相对的天然落脚面。</td><td>短桥跨涧，抵达对岸后再沿石阶或栈道上山。</td><td>往返实际要升降的总量、过桥长度、桥头落地条件。不能只用起终点的净高差算代价。</td></tr>
+        <tr><th>表面路线无法通过</th><td>使用已占好施工空间的工程通道。</td><td>按地形拼合石廊、支架、桥台和阶楼，普通路可替换其中任意完整一段。</td><td>先保证路面连续、支承、净空与关隘合法。查找更好路线超时，保留工程路线。</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <div class="bar"><strong>不同工程可以从一开始就参与选线。</strong>遇到断崖，一条短栈道可能比连续几百格折返更合适；遇到有景致的天然山肩，沿山腰多走一弯也值得。比较实际行走时间、累计爬升、连续梯段、桥跨、洞长和土方，优先保留能利用自然落脚点的组合。不会为凑曲折程度凭空增加回头弯。</div>
+  <div class="bar wait"><strong>保证范围：</strong>对于支持的地图档、有效蓝图和合法配置，要求每个种子都能交付完整路网。这个目标依赖一份可直接施工的基础布置和不会被其他地块占用的空间。只把升降台加进原寻路器，仍可能用尽预算。缺失模板或损坏资源需单独诊断；这类输入问题不能用空路网冒充成功。</div>
+</section>
+
 <section class="panel" id="case">
   <div class="case-head">
     <h2>灵岳南门：从起点到终点够长，前段为什么还会断路？</h2>
@@ -248,24 +363,24 @@ footer p+p { margin-top:5px }
 </section>
 
 <section id="siting" class="chapter">
-  <h2>州城选址要给出一条能走出城的路</h2>
-  <p class="lead">现有规划先检查城体、缓冲区、州属和高度，再锁定首个合格城址。等聚落和宗门都占好地，才开始接路。建议把“城放得下”和“人走得出去”放在同一轮判断里，先保留一组可替换的城址，最后由整张路网决定用哪组。</p>
+  <h2>建城时把出城的路一起留出来</h2>
+  <p class="lead">此前的草案让每座城在落地前试修一条贴地坡道，所有候选都不合格时仍要中止建档。这里改成先给每一条必经路线安排一套能施工的走法。普通寻路只负责把某些段落修得更顺、更省料，或者更有山路的味道。</p>
   <div class="flow">
-    <article><h3>划出不可改的范围</h3><p>固定种子、州序、真实州界、关隘、蓝图朝向和初始州。按现行顺序枚举城址，16 格对齐后去重。整城连同缓冲带必须在州内，建筑不能越过世界上下界。</p></article>
-    <article><h3>从门外试铺</h3><p>用候选城址的真实地形和门外最后一排地坪，试铺完整公共接坡。记录路面、边坡、限高、外端标高及岔路可以展开的方向。同一座城只选一条公共坡。</p></article>
-    <article><h3>预留主干与山门</h3><p>先检查相邻州之间有没有可用的过境带，留出门外转向范围。城外聚落和宗门按实际尺寸试摆；必要地块放不下，就退回有冲突的候选。未采用的备选路线不长期占地。</p></article>
-    <article><h3>整网合格后定址</h3><p>在最终预留地和地形上重验公共坡，逐条落实主干、山门支路、路口和创宗预留。出生街、建筑坐标、路网和舆图都引用同一个通过校验的方案。</p></article>
+    <article><h3>先给每个路口留位置</h3><p>按州序安排州城、关口与山门。门外留一片能接纳完整路面和换高设施的空地。以它为起点，先占好到下一个接点的连续通道，包括地下和上方的空间。</p></article>
+    <article><h3>把保留通道接成路</h3><p>每段确定两个接头的位置、朝向与高度。遇山可穿廊，遇谷可架桥，沿岩壁可以悬挑，两端有高差就加阶楼。先确认这条路本身能双向走完。</p></article>
+    <article><h3>沿山势选更好的走法</h3><p>比较山腰、河岸、垭口和崖壁。允许暂时背向目的地，允许过桥前先下坡。走到更稳的山肩能少建两座高楼时，即使绕远也可以采用。</p></article>
+    <article><h3>按完整路段替换</h3><p>保留原段两头的接点。新路线连同支撑、护栏、净空和分岔全部通过校验，再换掉对应一段。超时、走不通或改善很小，原路线继续生效。</p></article>
   </div>
   <div class="split">
     <article class="panel">
-      <h3>什么情况保留原城址？</h3>
-      <p>每城沿用最多 128 次候选、半径 640 格的搜索范围。先试原方案的城址。整幅路能合法出城、外端能向所需州界展开、后续地块也能安排，就保留它。山城允许盘山，水城允许上桥。</p>
-      <p>粗查只排除能证明的冲突，如城体越界、唯一出口被固定保护区封死、只读门槛与第一排路面没有共同高度。直线过陡或粗网没找到路时，先在原址找另一条走法。</p>
+      <h3>第一条路从哪来？</h3>
+      <p>建议让每种地图档和受支持的城市、宗门布局组合都有经过校验的基础布置。布置中给出可移动的城址范围、地块、城门外平台、关口、山门、转弯点及彼此连接的通道。每段都有确定的直廊、转角、支撑和换层做法。建立这份布置时不能再依赖一次有搜索上限的寻路。</p>
+      <p>州城先留自己的公共出入口。两座邻城从同一个平台往外分岔，哪条主干先计算都不能改动这段路。宗门开档地块、创宗位和其他地块在布局里各有边界，不能事后抢占唯一通道。</p>
     </article>
     <article class="panel">
-      <h3>换城址时，比较哪些候选？</h3>
-      <p>建议每州同时细查至多 3 个不同落点，淘汰后从原候选序列补位。门向固定，优先保留通往不同山肩的候选。先安排合格落点少的州，同数按固定州序处理。</p>
-      <p>只比较已满足硬条件的完整方案。依次优先考虑改址城市更少、最受限路段仍有更大的高度调整余量、单列最大挖填量更小、桥段更短的方案。仍相同时比较路程和原候选序号。已锁定的门槛和路口不参与余量评分。</p>
+      <h3>怎样保留种子差异？</h3>
+      <p>基础布置只约定哪些地点相连、可以在哪些范围内挪动、哪里能施工。山体、谷地、城址偏移、转台位置和设施组合仍由种子决定。尝试改动时，把受影响的地块和连接一起移到新位置，接得上才采用。</p>
+      <p>现有每城 128 次候选和 640 格搜索半径可用于寻找更自然的城址。用完候选仍保有完整布置。城门外坡度大时，优先换修路方式，单凭这一点不搬城。地表、聚落和后放置的野外建筑服从最终施工范围。</p>
     </article>
   </div>
   <h3 class="subhead">八城的公共出口分别怎么处理</h3>
@@ -279,30 +394,28 @@ footer p+p { margin-top:5px }
         <tr><th>东海 · 潮港城<small>528 × 464 格</small></th><td>南 / 5 格</td><td>34 → 34</td><td>Y85，随海面</td><td>保留港口的海平面锚定。先找有陆岸支撑的桥头，再比较沿岸绕行和跨水；不能为了缩短桥面把港城抬到山腰。</td></tr>
         <tr><th>西漠 · 泉驿城<small>528 × 496 格</small></th><td>北 / 5 格</td><td>36 → 36</td><td>A + 4</td><td>沿实际北向出口取样。遇到沟谷时比较两侧连续台地，优先在沟头或自然窄口换岸，避免填满沟底。</td></tr>
         <tr><th>南疆 · 双岸水坊<small>560 × 512 格</small></th><td>南 / 3 格</td><td>19 → 19</td><td>A + 5</td><td>三格门洞保留，出城后在许可范围内接成五格。优先给两岸留桥头与转弯位置，避开连续填水和水中岔路。</td></tr>
-        <tr><th>魔域 · 双岸炉市高院<small>544 × 512 格</small></th><td>南 / 5 格</td><td>42 → 42</td><td>A</td><td>分别核查从公共坡外端通往南疆和中州两处规定关隘的方向。只通一侧的城址仍须重选或改线，不能从封闭州界抄近路。</td></tr>
+        <tr><th>魔域 · 双岸炉市高院<small>544 × 512 格</small></th><td>南 / 5 格</td><td>42 → 42</td><td>A</td><td>从同一出城平台分向南疆与中州两处规定关隘。为两头各留一条可换高的引道，栈道、洞廊也不能从封闭州界抄近路。</td></tr>
         <tr><th>中州 · 云山观星城<small>1,200 × 1,440 格</small></th><td>南 / 3 格</td><td>84 → 68、68、67</td><td>绝对高度</td><td>保持整城原点 Y0。城界末排三列逐列接入，先消化侧列一格的高差；只能调整门外几何和符合条件的水平位置。</td></tr>
       </tbody>
     </table>
   </div></div>
   <p class="hint">表中数据按 0.210.2 完整包的城市清单与道路出口逐列核对。起点取声明的通道高度，城界取实际最外排地坪。A 为陆城中心的天然地表与海平面两者较高值，再按世界高度范围截断。东海按当前海平面 Y63 计算。模板不旋转，出口方向以生成后的公共通道为准。</p>
   <div class="bar"><strong>跨州关系固定。</strong>按现行州序连接东荒 → 灵岳 → 北原 → 东海 → 西漠 → 南疆 → 魔域 → 中州，共七段。这里的箭头表示相邻关系，路可以双向走。东海与西漠同阶，南疆与魔域同阶。三档核心半径为 6,000、8,000、10,000 格，小地图优先解决地块拥挤，宽度和保护规则保持一致。</div>
-  <h3 class="subhead">怎样一起选八座城，避免上一段选完、下一段就断了？</h3>
+  <h3 class="subhead">同一座山城可以怎样接两条主干</h3>
   <div class="split">
     <article class="panel">
-      <h3>先查两两相邻的候选能不能接通</h3>
-      <p>每个候选独立确定一条出城路，不能由先接入的邻城决定它的高度。按固定州序建立七张相邻候选表。每州若保留三个落点，一轮只需初查最多 7 × 3 × 3 = 63 对，记录“有走廊、已证实冲突、尚未查明”。不必先为 3⁸ 种组合各修一张路网。</p>
-      <p>从两端向中间检查。假设灵岳甲只能连东荒，灵岳乙只能连北原，就不能拿甲的南坡和乙的北路拼成一个城址。先找同时能向两边展开的候选；两侧结论都依赖同一条公共坡和相同的外端标高。</p>
+      <h3>灵岳的公共路段</h3>
+      <p>保留南门内的台阶，出城后共用一段临崖栈道和换高阶楼。上层平台要同时留出向东荒和北原接路的空间。若一条路从另一条路上方通过，只保留上下两层；只有修了台阶或连廊的位置才算岔口。</p>
     </article>
     <article class="panel">
-      <h3>再把选中的路线铺到同一张图上</h3>
-      <p>沿七段联系保留能从东荒走到中州的候选链。淘汰候选前，要确认至少一侧所有可能连接都已证实冲突；局部搜索耗尽预算的连接标为待查。缺少可用链时优先给断开的州补候选。</p>
-      <p>相邻表只做初筛。两条各自能通的路线可能争用同一块坡地，宗门和聚落也可能改变可用空间。精查失败时记录实际冲突组合，例如“这个外端＋这个山门”，只排除该组合。换了山门或城脚地形之后，重新核对受影响的连接。</p>
+      <h3>改了一段，怎样保证另一段仍能走？</h3>
+      <p>把公共段、两个接头与占用它的支路视作一组。新方案不能挤掉另一条引道、碰到山门或穿过关外禁区。若只改桥外的一段，桥头位置、高度和来路不变，就只需验证这一段和受影响的相邻构件。</p>
     </article>
   </div>
 </section>
 <section id="grading" class="chapter">
-  <h2>城外地形怎么过渡</h2>
-  <p class="lead">城市外围可以保持山崖、谷地与水岸的高差。只有出城路及其必要的支撑范围需要适合步行。先把城墙脚下的地形和门前可施工的区域分开，再逐段决定路面抬高、下切或转向。</p>
+  <h2>贴地路与立体工程怎样衔接</h2>
+  <p class="lead">平缓处优先保留原来的青石官道。走到山势突变的地方，在能站稳的台地上把路交给一段栈桥、折返阶楼或石廊。工程两端接回正常路面，山体其他部分保持原来的轮廓。</p>
   <div class="tab"><div class="scroller">
     <table class="rules">
       <thead><tr><th>范围</th><th>从哪里取高度</th><th>路面与地形怎么衔接</th><th>必须保住什么</th></tr></thead>
@@ -316,14 +429,14 @@ footer p+p { margin-top:5px }
   </div></div>
   <div class="split">
     <article class="panel">
-      <h3>逐格验坡，并把冲突位置交还给寻路器</h3>
-      <p>规划器用半格整数表示路面高度。陆路参考面取当前规划地表，低洼和水面按现行规则至少取海平面上方一格。每列路面相对参考面最多挖填 8 格，桥墩向下延伸另行校验。</p>
+      <h3>普通路面的坡度和土方限制</h3>
+      <p>贴地路的高度以半格为单位，参考面为规划地表与海平面上方一格中的较高值。每列最多挖填 8 格。悬挑梁、桥墩、阶楼、洞廊单独记录构件和占地，按各自支撑及净空条件校验。</p>
       <div class="equation">
         <strong>以格为单位表示：</strong><br>
         本步可达高度 = 上一步区间向上下各扩 0.5 格<br>
         再与当前路幅允许区间、既有道路与门槛限制取交集。
       </div>
-      <p>找路时先用路幅内各列高度区间的交集筛选。空区间说明该走法需要回退；横坡会让这种快筛偏保守。最终把路面铺成逐列网格，按实际相邻关系从两端传播高差限制，记下最早冲突及形成上下限的列。</p>
+      <p>坡度区间变空，表示当前贴地走法接不上。先试横向绕行，也可以在此前合法的踏面处转入已经预留的阶楼。最终逐列检查铺装和真实相邻踏面，确定在哪一级离开地面、在哪一级重新接回。</p>
       <p>现在接坡规划会把外端锁在采样地表加铺装高度。建议在试铺阶段保留外端的合法高度范围，把原标高作为优先值，与整坡一起求解。选定后锁住外端，供所有来路共用。</p>
     </article>
     <article class="panel">
@@ -331,7 +444,7 @@ footer p+p { margin-top:5px }
       <div class="equation">4 格边坡 ＋ 1 格石缘 ＋ 5 格通行面 ＋ 1 格石缘 ＋ 4 格边坡</div>
       <p>直路完整断面最多占 15 格，示意图只表示横向分区。门外许可半宽为 96 格时，路面中心最多横移 94 格；在同一带内要容纳两侧全部边坡，中心最多横移 89 格。弯道和斜路以实际覆盖列复核。</p>
       <p>外侧装饰可以让位。临崖处若放不下必要护栏和支撑，就换线。中央五格、上方三格净空和必要的防护都必须保留。支路同理，按三格通行面单独核算。</p>
-      <p>两段坡脚相遇时，先合并各自的通行面与保护范围。重叠列只能有一个最终高度。若两侧支撑要求互相冲突，退回弯道或路口重新选线，不能让后写的一侧覆盖先写的一侧。</p>
+      <p>同层路口合并通行面，按统一高度接路。上下分开的两层栈道可以在平面图上重合，但下层净空、上层托梁与两侧支撑不能互相占用。</p>
     </article>
   </div>
   <div class="bank-study panel">
@@ -353,19 +466,19 @@ footer p+p { margin-top:5px }
     </div>
   </div>
   <p class="hint">建议的边坡计算：令 t 为从石缘向外的距离除以可用边坡宽度，取 0 到 1。每列目标高度为石缘高度加上该列原地面与石缘的高差乘以 t²(3−2t)，再按整格取整，外沿接回原地表。临水处另查水面与支撑。横断面通过后仍要检查纵坡、净空和施工权限。</p>
-  <h3 class="subhead">在陡坡前把弯转完</h3>
+  <h3 class="subhead">普通寻路怎样改善已经能走通的路</h3>
   <div class="flow">
     <article><h3>先找出第一个断点</h3><p>先按现行 8 格步长搜索，步长内每一列仍要检查。若路径未到终点，记录能走到的最远范围，以及被坡度、用地、水深和固定标高分别挡住的位置。</p></article>
     <article><h3>从断点前找横向空间</h3><p>回到仍有高度余量的上一段，分别向两侧试走。按与目标的相对高度、可延长的坡长和转弯净宽，挑出山腰缓台。保留一条原方向候选，比较走哪边最合适。</p></article>
     <article><h3>只细化有希望的区域</h3><p>建议先在失败前沿和候选缓台之间用 4 格步长，必要时降至 2 格。细查必须接回原路，保留进入方向和已占路幅；跨出窗口前确认下一段有合法出口。</p></article>
-    <article><h3>整幅铺开再决定</h3><p>回头弯的两条路腿之间要隔开，不能靠路面重叠增加坡长。先检查弯内缘、外缘与回接段，再放石缘、护栏和楼梯。只有全部成立才可替换旧候选。</p></article>
+    <article><h3>核对上下两层</h3><p>平面折返要检查弯内缘和外缘。上下层相叠时检查托梁、栏杆和净空，楼内折梯把两层接起来。新走法没有接稳就保留原构件。</p></article>
   </div>
-  <div class="bar"><strong>对灵岳的判断：</strong>以第 64 格为例，走到同一个断面至少需要 150 步，少于这个长度的备选直达线可提前排除。横切山腹可以多走出爬坡距离，也可以换到更低的断面。4 格试算已经找到一条局部路线，下一步应先查它的外端与两条主干能否顺利衔接，暂不移动山城。</div>
+  <div class="bar"><strong>灵岳这次怎么处理：</strong>第 64 格的断面用直线走不通，可以横切山腰，也可以更早进入阶楼，从高处横渡。原来的 4 格步长试算提供了一条可能更自然的走法；即使这条走法接不上其他主干，也有预留路线继续承接交通。</div>
 </section>
 
 <section id="roads" class="chapter">
   <h2>不同地貌的官道怎么修</h2>
-  <p class="lead">同一条官道可以分段采用不同走法。玩家从城门出来先走公共坡，到了坡外才看见分岔；山路的转台、桥头和关口各留出落脚面。下图说明选线原则，均为俯视示意，不代表本次种子的实际成路结果。</p>
+  <p class="lead">同一条官道可以分段换用不同结构。图中画的是各类地形优先尝试的平面走法。每个接点还要记录高度和可通往的楼层；俯视图重叠的部分，可能分别属于桥面和桥下。</p>
   <div class="routes">
     <article>
       <h3>平地与缓丘：顺着开阔地出城</h3>
@@ -377,25 +490,25 @@ footer p+p { margin-top:5px }
       <h3>山坡与陡坎：沿山腰换取坡长</h3>
       <canvas data-scene="slope" role="img" aria-label="在上坡前横切山腰，经有余地的转台折回，再走到坡外"></canvas>
       <p><strong>选择条件：</strong>前段的最低路面高于直行能达到的高度，或下坡降不下来。先试单次斜切，再试有独立转台的回头弯。靠山侧收进坡脚，临空侧留石缘与护栏。</p>
-      <p class="reject">转台要能容纳整幅路与防护。若弯内两段相互贴近却高差过大，就改走另一侧山肩或换城址。</p>
+      <p class="reject">两条路腿在山腰相遇却高差过大时，让其中一段架空，或在转台处设阶楼。不能把上下两层压成同一块地面。</p>
     </article>
     <article>
       <h3>山脊与关隘：从允许的垭口过山</h3>
       <canvas data-scene="pass" role="img" aria-label="官道在山脊两侧先缓转到合法关口，穿过关口后再下山"></canvas>
       <p><strong>选择条件：</strong>主干必须穿越州界或分水岭。优先走低鞍部，给两边引道各留升降空间。需要过关时，整幅路都要落在规定关口的许可范围内。</p>
-      <p class="reject">魔域分别核对进入和离开的关隘。关口不能平移到别处，先调整引道，再回看相邻城址。</p>
+      <p class="reject">魔域两侧按规定关口通过。两头的坡度分别处理，允许一侧用盘道，另一侧直接以阶楼接到关口。</p>
     </article>
     <article>
       <h3>峡谷与断沟：先找连续台地</h3>
       <canvas data-scene="valley" role="img" aria-label="官道沿峡谷一侧的台地绕过沟头，避开谷底深切处"></canvas>
       <p><strong>选择条件：</strong>沿两岸寻找连续坡台，在浅沟、窄口或沟头穿过。比较绕行长度、最大切坡和两侧落脚面，优先保留峡谷的轮廓。</p>
-      <p class="reject">干谷若需要悬空长桥或隧道，现有单列路面模型不能直接承接。此处改走谷侧，仍不合格就回退；不套用水桥规则。</p>
+      <p class="reject">若绕行代价更大，桥头可以先下到岩台再跨涧。高桥按桥台、跨中支撑、下方净空和岩壁占地检查，不能把干谷填实。</p>
     </article>
     <article>
       <h3>河流与海岸：确定两头再架桥</h3>
       <canvas data-scene="water" role="img" aria-label="官道在两岸稳定的桥头之间直跨河道，桥墩不填死主水槽"></canvas>
       <p><strong>选择条件：</strong>对比沿岸绕行、浅滩路基与跨水。现行水深不超过 4 格按浅水支撑处理，超过 4 格至 48 格按桥段处理。优先短直跨越，桥头有稳定接地面。</p>
-      <p class="reject">深度超限、桥墩越界、支撑不足或会堵住主水道时，换桥头或沿岸绕行。现有 16 格墩距按世界坐标网格判定，要检查成排填实的情况。</p>
+      <p class="reject">深度超出普通水桥能力时，转到预留高桥、岸上栈道或另一侧可落墩的桥头，避免把水道拦死。预留桥跨须先验证两岸支撑。</p>
     </article>
     <article>
       <h3>山门和岔口：先留台地再接支路</h3>
@@ -406,93 +519,44 @@ footer p+p { margin-top:5px }
   </div>
   <div class="bar"><strong>路口怎么判定能通：</strong>按真实相邻踏面建立四向步行图，核对每条边左右两半的高差。楼梯按朝向和高低半阶检查，斜拼按边缘检查。两条中线在图上相交、路口中心能走，都不足以证明其余几列也能走。每个山门和城门要从实际出门地坪走到主路。</div>
 </section>
-<section id="rollback" class="chapter">
-  <h2>哪里出错，就从哪一层重新选择</h2>
-  <p class="lead">让规划器区分地形限制、当前搜索未命中、预算用尽和输入损坏。每次失败都应明确是哪些列、哪条路、哪座城造成的冲突。保留已经验证过的部分，撤回所有依赖失败结果的决定。</p>
-  <div class="tab"><div class="scroller">
-    <table class="rules">
-      <thead><tr><th>失败发生在哪里</th><th>判断依据</th><th>先尝试什么</th><th>何时扩大回退</th></tr></thead>
-      <tbody>
-        <tr><th>模板或出口数据</th><td>只读走廊缺列、门宽与蓝图不符、资源摘要不符。换地形也无法修复这些输入。</td><td>停止本次规划，指出城市、公共通道及缺失列。不能猜一个门位继续生成。</td><td>修正对应的蓝图或导出规则后重新生成输入，不消耗种子重试额度。</td></tr>
-        <tr><th>门外第一排</th><td>在某一候选城址，既有门槛与整幅起步面没有共同可达高度，或必需施工列越界。</td><td>保留门槛逐列标高，只在城外挪动允许转弯的起点。核对包含侧列的完整截面。</td><td>若所有合法起步形态都冲突，直接换该州城址。把终点挪远不会改变第一排。</td></tr>
-        <tr><th>粗网搜索中断</th><td>队列为空但还有预算，或只找到会自交的路线。记录被拒位置、朝向、可达高度和被哪一类约束挡住。</td><td>先检查前沿两侧，细化有希望的局部走廊；再比较不同方向的外端。已经验证相同的失败前段不反复重搜。</td><td>只有可证明没有合法出口时才标为“不可行”。其余候选放入待复查队列，继续看有独立机会的选项。</td></tr>
-        <tr><th>整幅路面不合格</th><td>中线可达，展开后内弯撞到外弯、坡度冲突、土方越界或挤掉必要防护。</td><td>利用上下限的来源列找到冲突路段，调整坡长或转台。禁止绕开固定门槛、既有道路和强制关口。</td><td>同一瓶颈无法解开时换山肩或外端。如果整条公共坡改变，所有共用它的路都重新接入。</td></tr>
-        <tr><th>跨州主干断开</th><td>两个合法的出城口仍接不上规定州界，或已锁定的前一条路挡住了后一条。</td><td>先换合法过境点和两侧引道；有唯一关口时只调整两端。若旧路占住唯一通道，撤回占用它的路，优先安排受限路线。</td><td>若冲突确实来自城址，改选受限的一端，保留不受影响的城市。不能加一条跨过其他州的替代边来跳过必经段。</td></tr>
-        <tr><th>聚落、宗门和岔口</th><td>地块挤占出口、山门走廊被截断，或最后接入的支路使路口无解。</td><td>先改最近的支路接点；若山门位置本身有问题，调整对应地块并保留其宗门身份、等级和蓝图。按被撤回的接点重建依赖支路。</td><td>保留现有 4 次州内重排和 2 次地块重选的独立上限。主干与地块不能共存时，再回到对应的主干或城址候选。</td></tr>
-        <tr><th>预算用尽或用户取消</th><td>可扩展节点仍在，额度为零；或创建已取消、服务器正在停止。</td><td>取消立即终止。预算用尽时，若已有满足全部条件的完整方案，采用已通过的最佳方案；不能只拿其中几条好路拼接。</td><td>没有完整候选则结束本轮并返回原因。相同输入不会通过无限重试、临时改种子或删掉一座城来继续。</td></tr>
-      </tbody>
-    </table>
-  </div></div>
-  <div class="split">
-    <article class="panel">
-      <h3>这次若灵岳改线，会牵动哪里？</h3>
-      <p><strong>只改灵岳南门外的弯道：</strong>锁住城内地坪，重新核对接坡外端、东荒—灵岳、灵岳—北原两段的高度和路幅。外端没动且施工范围不相交时，可以复用主干；凡是借用了旧路高度或接点的路口、支路都要复查。</p>
-      <p><strong>改了城址：</strong>重算该城城脚地形、避让范围、出口和动态位置引用。按空间相交和接路依赖查找受影响的其他城市、聚落、宗门与出生点。重做全网连通检查，再确定矿口、野外据点、舆图与传送位置。</p>
-      <p>每次替换候选先在独立草稿里验证。同一组共享路面必须整组替换，失败就恢复上一份完整解。不能证明无依赖时，重算该阶段的整个后续部分。</p>
-    </article>
-    <article class="panel">
-      <h3>规划失败时玩家看到什么？</h3>
-      <p>建议在进入新区块生成前完成预检。对已识别的规划失败，单机回到建档界面，保留原种子与预设；专服停止本次建档并给出同一条诊断。没有可用的新世界时，不进入保存未创建维度的流程。</p>
-      <div class="equation">灵岳南门外没有找到满足坡度和路宽要求的路线。已保留种子和小地图设置。<br>可返回创建界面，或复制诊断信息。</div>
-      <p>诊断按同类原因合并，保留种子、地图档、输入摘要、阶段、首个冲突断面、候选数、已用预算及一次代表性路径。开发日志保留完整原因链。资源错误和意外程序异常仍单独报告。</p>
-      <p class="note">这是拟议的失败交互。当前错误发生在内置服务器创建维度期间；要让玩家正常返回，需要把可预期失败移到可取消的建档预检，不能只在现有异常处继续运行。</p>
-    </article>
-  </div>
-  <h3 class="subhead">如果现有城址候选全部用完</h3>
-  <p>先检查是否还有完整可用的早期方案。为缩短一条宗门支路而改选落点，若造成别处断路，就恢复那份完整方案。开局矿场若按现有规则允许缺位，记录缺位原因，不为补一个矿口拆掉已经通过的八城路网。</p>
-  <div class="bar wait"><strong>没有完整解时的设计取舍：</strong>保留现有天然地形、固定城门与有限预算，就无法证明每个种子都可建。建议本轮保留这些约束，未解时安全返回。如果目标是每个种子都可进入，需要再引入下述地形生成机制。</div>
-  <div class="split">
-    <article class="panel">
-      <h3>备选方向：先构造一份能建成的基础布局</h3>
-      <p>在山体和河谷细节生成前，把每个州的可用城台、规定关口、山门地块和通道一起安排好。先用门槛与关口从两头推算高度范围，做出一条带转台、路肩和支撑空间的连续路线。若垂直范围无交集，先调整宏观山肩与垭口位置，不能在修路时突破挖填上限。</p>
-      <p>对每种允许的地图尺寸、蓝图组合与固定关隘关系，必须先有一份通过完整校验的基础布局。它保留为后备，之后的种子扰动只在不破坏它的范围内进行。基础布局本身未经验证的组合，不能宣称一定可建。</p>
-    </article>
-    <article class="panel">
-      <h3>这样做的收益与代价</h3>
-      <p>自然地形仍由种子控制，但在必须通行的山颈、城门与桥头，先让地形满足已确定的坡长和支撑要求，再逐渐恢复原有山势。对同一份种子，普通候选若都失败，可以恢复这份基础布局。</p>
-      <p>代价是需要重做部分地形生成顺序，连带检查河道、群系、城郊景观、矿洞和宗门。还要避免各个种子总在相同位置转弯。它会改变世界地貌，建议单独评估，不作为现行道路规划器的隐式回退。</p>
-    </article>
-  </div>
-</section>
-
 <section id="handoff" class="chapter">
-  <h2>实现边界与通过条件</h2>
-  <p class="lead">四项设计共用一份规划结果。服务端只在整个方案通过之后发布城市、地形和道路；玩家再次进入世界时读取已保存的结果，不能按新的寻路偏好重新搬城。</p>
+  <h2>三维道路怎样施工、保存和验收</h2>
+  <p class="lead">0.210.2 的 <code>RoadLayout.Slice</code> 每个横向坐标只记录一列道路，重复位置会被拒绝。蜀道需要同时保存崖脚路、头顶的栈道与连通两者的楼梯。下面是拟议的实现边界。</p>
   <div class="split">
     <article class="panel">
-      <h3>谁决定坐标与高度</h3>
-      <ol>
-        <li><code>WorldPlan</code> 提供种子地理、州属和城址候选的只读地形。拆开候选评估与最终构造，让选址器能看见通道和路坡，避免先冻结城市、再要求道路无条件接上。</li>
-        <li><code>CompactWorldPlanner</code> 组织候选、重排和回退。将选中城址、入口、已拒地块和路网作为同一份结果交给生成器。相同输入按固定顺序选择，不由线程完成先后决定。</li>
-        <li><code>CityRoadAccess</code> 负责每城公共坡。<code>RoadTerrainField</code> 统一采样。<code>RoadAStar</code> 保存到达方向、可达高度与近段占地；只有未来可走范围也被覆盖时，才合并同一位置的路线。</li>
-        <li><code>RoadNetworkPlanner</code> 验证主干、支路和交叉口。<code>RoadLayout</code> 保存施工列与路线。<code>RoadChunkPlacement</code> 按冻结结果写当前区块，不能重新寻路。</li>
-      </ol>
+      <h3>给道路增加真实的楼层和接头</h3>
+      <p>地面段沿用现有道路列。立体段按构件记录起终点的 X、Y、Z、朝向、净宽、踏面、承重体积、净空、上下出口和明确连接。相同 X、Z 可以有多层，必须逐层核对实际施工和通行空间。</p>
+      <p>桥面跨过山道，两条路不自动相连。只有两端平台、楼梯或实际相接的交叉口才建立连接。路线距离计入折返和上下楼。路牌从当前楼层给方向；桥下的玩家不能被当作已在桥面上。</p>
+      <p>借用灵岳悬根索台的呼叫和乘坐方式。它作为阶楼旁的捷径，停在另一端、正在载人或者暂不可用，都不影响固定石阶双向通行。规划校验不计入移动平台。</p>
     </article>
     <article class="panel">
-      <h3>怎样限制首次建档的代价</h3>
-      <p>保留单条主路 60 万次展开、8 次高度冲突改道和单条宗门支路 12 万次展开的现有限制。两个公共坡、备选外端、细化和过境点都计入对应主路。相同接坡只计算一次，引用它的每条主干都要扣除它的开销。</p>
-      <p><strong>建议的试算值：</strong>每端先预留单路展开额度的 1/8，即 7.5 万次；超出时先比较其他合法候选，再决定是否动用余量。换城址也保留已用额度。局部粗搜受阻才细化，8 → 4 → 2 跟随配置步长折半，最细一级不覆盖整个搜索域。</p>
-      <p>地形候选可并行评估；共享路面与最终提交按确定顺序完成。城市和地块参数归世界规则，搜索与预算归道路配置，门槛归城市蓝图。新增的候选数量与额度比例都是待校准提议。</p>
-      <p class="note">记录每级实际展开数、缓存命中和失败分类。不能把预算耗尽写成“无合法路”。规划所用规则、城址选择和最终路网摘要都应随世界保存。</p>
+      <h3>怎样保证改路不会拆掉唯一通道</h3>
+      <ol>
+        <li>先验证基础布置的路面、支撑、净空与所有必经关系。构造这张路网不消耗普通寻路的尝试次数，也不依赖全图逐格搜索。</li>
+        <li>新方案以两端接头为界，检查整段和与它相交的道路、建筑、山门及预留支路。通过后整段替换，未通过就丢弃候选，原段仍在。</li>
+        <li>普通路沿用已有搜索和改道额度。预算不足时跳过剩余优化。使用固定的种子与候选排序，不能让并行任务的完成顺序改变路网。</li>
+        <li>只保存最终选用的构件、连接关系、施工范围和输入摘要。按区块拆分下发，后续地形和植被避让；重进世界恢复同一结果，不再找路。</li>
+      </ol>
+      <p>基础路线不必与优化路线各生成一次方块。预留阶段只做几何和空间校验。把施工列、跨区块构件和存档大小的额度先分给基础路网，只有剩余空间才用于优化，最终只铺选定的一套。</p>
     </article>
   </div>
-  <h3 class="subhead">实施后的验收条件</h3>
+  <h3 class="subhead">能直接检验设计目标的场景</h3>
   <div class="tab"><div class="scroller">
     <table class="rules">
-      <thead><tr><th>阶段</th><th>针对什么问题</th><th>必须看到的结果</th><th>发现异常时</th></tr></thead>
+      <thead><tr><th>验收场景</th><th>怎样触发</th><th>通过条件</th><th>不能漏掉的检查</th></tr></thead>
       <tbody>
-        <tr><th>灵岳原址复盘</th><td>同一失败种子、同一小地图与资源，保留门内地坪。</td><td>接坡整幅合格；两条关联主干共用同一坡；生成器实际完成全网和新世界创建，重开不再选线。</td><td>区分公共坡、干道、路口和地块哪一步失败，保留第一次失败记录。</td></tr>
-        <tr><th>八城与三种预设</th><td>分别覆盖地形锚定、海面锚定、绝对高度、三格与五格门、北向出口、跨水和双关隘。</td><td>八城、七段必经官道、20 处开档山门和 3 处可独立接入的创宗位齐全。预留支路只验证和保存，开档不铺设。</td><td>遇到轮廓贴边、沟谷、陡升或陡降时核对回退层级，禁止为通过而降低通行标准。</td></tr>
-        <tr><th>分块施工与重进</th><td>在真实世界检查门内最后一排、坡中转台、外端岔口、桥头、关口和区块接缝。</td><td>核对支撑、净空、连通面、楼梯碰撞、护栏与水流；改变探索顺序和重开后，同一坐标的施工结果一致。</td><td>分别记录逻辑校验、实地方块回读与玩家步行。尚未观察的手感及外观不做通过结论。</td></tr>
-        <tr><th>失败与稳定性</th><td>分别制造入口封死、后加支路占位、预算耗尽、用户取消和模板损坏；再按地图档分层检查随机种子。</td><td>每类失败走相应分支，错误原因可定位，没有残缺布局或二次关服异常。同种子重复与不同并发顺序得到相同结果。</td><td>单独列出成功、未解、主动取消、输入异常和未执行数量。回退成功也要保留耗时与发生阶段。</td></tr>
+        <tr><th>普通寻路零结果</th><td>主动让所有地面搜索返回空结果，包括灵岳南门的故障种子。</td><td>仍能新建世界，八城与七段必经官道都可双向步行，关隘和受保护用地保持有效。</td><td>不能靠切种子、跳过连接、传送或退出建档来通过。</td></tr>
+        <tr><th>山门与创宗位</th><td>分别让主路、开档山门支路和创宗位的选线失败。</td><td>20 处开档山门接通；3 处创宗位各有独立、可施工的接路，开档不提前铺设预留段。</td><td>预留段不能借用另一条尚未建成的创宗支路。</td></tr>
+        <tr><th>立体交叉与换层</th><td>停用升降台，让玩家从桥下、阶楼底层和顶层分别出发。</td><td>固定踏步连续，能往返，护栏不挡路；上下层路牌、接点和实际步行路线一致。</td><td>复核桥下净空、转角、门槛、承重点和上下层碰撞。</td></tr>
+        <tr><th>极端地形与重开</th><td>覆盖三档地图，陡升、陡降、深谷、山嘴、河岸与关隘；改变线程数和区块加载顺序。</td><td>相同输入得到相同的路网和构件。首次施工与重开之后，按相同路线走完整条路。</td><td>记录工程占比、最长连续楼梯、首次规划耗时和断路数。断路或因地形建档失败的目标值均为零。</td></tr>
       </tbody>
     </table>
   </div></div>
-  <div class="bar"><strong>建议的实施次序：</strong>先让现有出城路返回可解释的失败位置，验证原址能否靠局部选线接通；再把试铺前移到选址阶段，接入地块预留和跨州回退；最后接上统一的预检、保存与失败返回。地形重构、跨谷高架和隧道需要独立设计，本次不把它们当作已经具备的能力。</div>
+  <div class="bar"><strong>优先验证：</strong>先以灵岳做一段可双向步行的立体样段，再让整张地图在关闭普通寻路的条件下建档。两项成立后，才值得调沿崖绕行、桥段取舍与观景转台的偏好。这里列的是验收目标，尚未进行上述实机验证。</div>
 </section>
 <footer>
   <p><strong>资料范围：</strong>0.210.2 小地图建档日志、同版只读地形采样与既有接坡试算；八城表来自该版 JAR 的 <code>capitals/v4/*/city.json</code> 和 <code>roads/prototype.json</code>。图表只保留相对距离和高度，没有附上个人日志。</p>
-  <p>对照代码 1f4f2e5a3 · <code>WorldPlan</code>、<code>RoadPortGeometry</code>、<code>CityRoadAccess</code>、<code>RoadTerrainField</code>、<code>RoadNetworkGeometry</code> 与 <code>RoadLayout</code>。本页的候选筛选、地形处理顺序、预算分配和失败返回是设计建议，未执行新一轮世界生成。</p>
+  <p>现状对照 0.210.2 · <code>WorldPlan</code>、<code>CityRoadAccess</code>、<code>RoadTerrainField</code>、<code>RoadNetworkGeometry</code>、<code>RoadLayout</code>、<code>SectLiftPlatform</code>。顶部山路与两种走法为概念图，未修改生成器，也未进行新一轮建档。</p>
 </footer>
 </main>
 <!-- 每 4 格一行：[最低 Y，最高 Y，横向 -120…120 格的地表 Y]。null 表示该采样中心无法放下整幅路。 -->
@@ -877,6 +941,385 @@ window.addEventListener("resize",draw);
 window.addEventListener("beforeprint",draw);
 window.addEventListener("afterprint",draw);
 draw();
+</script>
+<script>
+(() => {
+  "use strict";
+  const canvas=document.getElementById("mountainMap");
+  const scenic=document.getElementById("scenic");
+  const spine=document.getElementById("spine");
+  const lift=document.getElementById("showLift");
+  const aerial=document.getElementById("aerial");
+  const stops=document.getElementById("mountStops");
+  const caption=document.getElementById("routeDescription");
+  const ctx=canvas.getContext("2d");
+  const ridge=[
+    ["南门外",85],["沿崖栈道",101],["第一座阶楼",125],["下到桥头",119],
+    ["跨涧桥",119],["对岸阶楼",151],["山脊石道",172.5]
+  ];
+  const backup=[
+    ["南门外",85],["下段阶楼",109],["穿岩石廊",109],["中段阶楼",141],
+    ["跨涧高桥",141],["上段阶楼",165],["山脊石道",172.5]
+  ];
+  const y=height => 306-(height-85)*2.55;
+  const dark="#243f37", wood="#673e27", tile="#244b43", deck="#ffcc74";
+  let useSpine=false;
+
+  function rect(x,top,width,height,color) {
+    ctx.fillStyle=color;
+    ctx.fillRect(x,top,width,height);
+  }
+  function line(points,color,width=1) {
+    ctx.beginPath();
+    points.forEach(([x,v],i)=>i?ctx.lineTo(x,v):ctx.moveTo(x,v));
+    ctx.lineWidth=width;
+    ctx.strokeStyle=color;
+    ctx.stroke();
+  }
+  function polygon(points,color) {
+    ctx.beginPath();
+    points.forEach(([x,v],i)=>i?ctx.lineTo(x,v):ctx.moveTo(x,v));
+    ctx.closePath();
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+  // 图中的山体只解释构件之间的空间关系，不参与游戏地形计算。
+  function heightAt(x) {
+    const outline=[[0,306],[96,306],[153,333],[220,290],[280,262],[312,237],
+      [334,159],[365,155],[386,197],[421,214],[441,227],[458,292],[490,362],
+      [566,375],[621,346],[640,242],[690,217],[751,183],[775,114],[803,118],
+      [826,134],[861,103],[889,82],[960,82]];
+    for(let i=1;i<outline.length;i++){
+      const [x0,z0]=outline[i-1], [x1,z1]=outline[i];
+      if(x<=x1) return z0+(z1-z0)*(x-x0)/(x1-x0);
+    }
+    return 82;
+  }
+  function pine(x,base,size) {
+    rect(x-size*.034,base-size*.62,size*.068,size*.62,"#5d5140");
+    for (let i=0;i<3;i++) {
+      const top=base-size+i*size*.21;
+      const half=size*(.15+i*.04);
+      polygon([[x,top],[x+half,top+size*.42],[x-half,top+size*.42]],i===2?"#244f42":"#45725e");
+    }
+  }
+  function hills() {
+    const sky=ctx.createLinearGradient(0,0,0,380);
+    sky.addColorStop(0,"#ebf2eb");
+    sky.addColorStop(.72,"#f9efd7");
+    sky.addColorStop(1,"#cbdbca");
+    rect(0,0,960,380,sky);
+    for (let i=0;i<3;i++) {
+      const shape=[[0,380]];
+      for(let x=0;x<=960;x+=8) {
+        const h=135+56*i+43*Math.sin(x*.009+i*4)+15*Math.sin(x*.033-i)+8*Math.cos(x*.075+i*13);
+        const v=Math.round(h/6)*6;
+        shape.push([x,v],[x+8,v]);
+      }
+      polygon([...shape,[960,380]],["#d5e2d7","#b0c9ba","#89ac9d"][i]);
+    }
+    for (const [x,v,len] of [[80,181,155],[404,129,137],[460,145,86],[622,74,78],[150,194,70]]) {
+      rect(x,v,len,3,"#f2f4e88c");
+      rect(x+20,v-4,len*.55,4,"#f2f4e88c");
+    }
+    for (let x=0;x<960;x+=8) {
+      const top=Math.round(heightAt(x+4)/6)*6;
+      const side=(x>=440&&x<=640);
+      rect(x,top,8,381-top,side?"#344944":"#757969");
+      for(let v=top+5;v<380;v+=12) {
+        const n=Math.sin(x*.184+v*.32)+Math.sin(x*.054+v*.029);
+        const tones=side?["#354c48","#455d56","#50685c"]:["#676f63","#797d6c","#898979"];
+        rect(x,v,8,12,tones[n<-.6?0:n<.65?1:2]);
+        if(n>.92)rect(x,v,8,2,"#a29c7f");
+      }
+      rect(x,top,8,5,side?"#486452":"#54784e");
+    }
+    rect(462,360,166,20,"#548e8b");
+    for(const [x,v,w] of [[481,362,53],[536,368,20],[570,364,38],[552,376,35],[500,372,21]]) rect(x,v,w,2,"#b2d8c2");
+    for(const [x,size] of [[16,45],[99,26],[120,38],[213,29],[317,35],[345,37],[375,24],[439,28],[650,38],[772,50],[797,30],[910,27],[938,50]]) {
+      pine(x,heightAt(x)+1,size);
+    }
+  }
+  function roof(x,v,half) {
+    polygon([[x-half,v-6],[x-half+10,v-4],[x-17,v-13],[x-7,v-18],[x+7,v-18],
+      [x+17,v-13],[x+half-10,v-4],[x+half,v-6],[x+half-6,v+1],[x-half+6,v+1]],tile);
+    rect(x-half+7,v,half*2-14,4,"#6c3c22");
+    rect(x-half+10,v+2,half*2-20,2,"#b17746");
+    line([[x-half,v-6],[x-half+9,v-3],[x-16,v-12],[x-5,v-17],[x+6,v-17],[x+17,v-12],[x+half-9,v-3],[x+half,v-6]],"#46685c",2);
+    rect(x-11,v-20,22,3,tile);
+  }
+  function door() {
+    rect(27,275,55,31,"#726958");
+    for(let x=33;x<82;x+=11)rect(x,274,7,7,"#837b69");
+    rect(47,282,16,24,"#273b34");
+    for(const x of [34,48,63,76])rect(x,253,4,22,wood);
+    rect(36,256,40,16,"#a77444");
+    for(const x of [41,53,65])rect(x,258,6,11,"#3c4035");
+    roof(56,253,38);
+  }
+  function trestle(x,top,base) {
+    if(base<=top+6)return;
+    rect(x-2,top,5,base-top,wood);
+    rect(x-1,top,1.5,base-top,"#b58655");
+    for(let v=top+3;v+9<base;v+=18) {
+      line([[x-9,v-2],[x,v+8],[x+9,v-2]],wood,2.6);
+    }
+  }
+  function walk(x0,h0,x1,h1) {
+    const top=y(h0),bottom=y(h1),dy=bottom-top;
+    for(let x=x0+10;x<x1;x+=20){
+      const v=top+dy*(x-x0)/(x1-x0);
+      trestle(x,v+4,Math.max(v+6,heightAt(x)+4));
+      line([[x,v],[x,v-9]],wood,1.8);
+    }
+    line([[x0,top-9],[x1,bottom-9]],wood,2);
+    const count=Math.max(1,Math.abs(h1-h0)*2);
+    const deckPath=[];
+    for(let i=0;i<count;i++){
+      const x=x0+(x1-x0)*i/count;
+      const v=top+dy*i/count;
+      deckPath.push([x,v],[x+(x1-x0)/count,v]);
+    }
+    deckPath.push([x1,bottom]);
+    line(deckPath,wood,7);
+    line(deckPath,deck,3);
+  }
+  function gallery(x0,x1,h0,h1) {
+    const H=y(h0), end=y(h1);
+    polygon([[x0,H+8],[x0,H-25],[x1,end-25],[x1,end+8]],"#45554b");
+    line([[x0,H-25],[x1,end-25]],"#6a715c",6);
+    for(let x=x0+5;x<x1;x+=21) {
+      const v=H+(end-H)*(x-x0)/(x1-x0);
+      rect(x-2,v-24,4,25,"#b59970");
+      rect(x-4,v-24,8,4,"#756244");
+    }
+    walk(x0,h0,x1,h1);
+  }
+  function stairs(center,low,high,hasLift) {
+    const base=y(low),top=y(high);
+    const floors=(high-low)/8;
+    const a=center-35,b=center+35;
+    for(const x of [a,center,b])trestle(x,base,heightAt(x)+7);
+    rect(a-3,top-15,76,base-top+21,"#473e2f");
+    for(let i=0;i<floors;i++){
+      const bottom=y(low+i*8),mid=y(low+i*8+4),next=y(low+i*8+8);
+      rect(a,bottom-18,70,16,i%2?"#75654b":"#645842");
+      const route=[[a,bottom],[a+5,bottom],[b-6,mid],[b,mid],[b-6,mid],[a+5,next],[a,next]];
+      line(route,deck,3);
+      rect(a-5,bottom+2,80,4,wood);
+    }
+    for(const x of [a-3,b-2]){
+      rect(x,top-20,5,base-top+26,wood);
+      rect(x+2,top-19,1.7,base-top+24,"#b07a4d");
+    }
+    rect(a-3,top-2,76,4,deck);
+    rect(a,top-14,70,11,"#c49b62");
+    for(let x=a+5;x<b;x+=13)rect(x,top-13,7,9,dark);
+    roof(center,top-16,48);
+    if(hasLift) {
+      const x=b+17;
+      rect(x-10,top-19,20,4,wood);
+      rect(x-8,top-15,2,base-top+15,wood);
+      rect(x+7,top-15,2,base-top+15,wood);
+      rect(x-7,top-12,14,base-top+10,"#284639");
+      const h=(base+top)/2+10;
+      line([[x,top-17],[x,h]],"#c8bb89",1.6);
+      rect(x-10,h-18,20,20,"#214e44");
+      rect(x-7,h-15,14,11,"#b4dfc3");
+      rect(x-13,h,26,4,"#f5bc5c");
+      rect(b,base-1,31,4,deck);
+    }
+  }
+  function bridge(x0,x1,h) {
+    const v=y(h);
+    for(const x of [x0+12,x1-12]) {
+      const bottom=Math.max(v+8,heightAt(x)+6);
+      polygon([[x-6,v-4],[x+6,v-4],[x+9,bottom],[x-9,bottom]],"#615f50");
+      for(let s=v+4;s<bottom;s+=11)rect(x-6,s,12,2,"#8c866e");
+    }
+    const arch=[];
+    for(let i=0;i<=16;i++){
+      const t=i/16;
+      const x=x0+(x1-x0)*t;
+      const z=v+10+Math.pow(2*t-1,2)*41;
+      arch.push([x,z]);
+      if(i>0&&i<16)rect(x-1,v+2,2,z-v-1,wood);
+      if(i<16)rect(x-1,v-12,2,12,wood);
+    }
+    line(arch,wood,6);
+    line(arch,"#9b633b",2);
+    line([[x0,v-12],[x1,v-12]],wood,2);
+    rect(x0,v-1,x1-x0,7,wood);
+    rect(x0,v-2,x1-x0,3.5,deck);
+    for(const x of [x0+7,x1-7]){
+      rect(x-2,v-21,4,21,wood);
+      rect(x-4,v-23,8,6,"#c97740");
+    }
+  }
+  function pointer(text,x,v,targetX,targetY) {
+    const font=canvas.clientWidth<520?20:canvas.clientWidth<750?16:14;
+    ctx.font='600 '+font+'px Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+    if(canvas.clientWidth<520) {
+      text=text.replace("阶楼与升降台","升降台").replace("第一座","").replace("石阶折返","阶楼").replace("山脊 Y","Y").replace("南门 Y","Y");
+    }
+    const box=ctx.measureText(text).width+17;
+    const mid=Math.max(box/2+5,Math.min(x,955-box/2));
+    line([[mid,v+11],[mid,v+16],[targetX,targetY]],"#334e44",1.3);
+    rect(mid-box/2,v-13,box,26,"#fcfbefed");
+    ctx.fillStyle=dark;
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText(text,mid,v);
+  }
+  function planView() {
+    rect(0,0,960,380,"#e3ead4");
+    function hill(cx,cy,rx,ry) {
+      const shades=["#d5e2c3","#c3d6ae","#b6c6a0","#a7b591","#a9a783","#bab18e","#c6bc9f"];
+      shades.forEach((color,i)=>{
+        const contour=[];
+        for(let j=0;j<=72;j++){
+          const angle=j*Math.PI/36;
+          const radius=(1-.106*i)*(1+.065*Math.cos(3*angle)+.07*Math.sin(5*angle));
+          const px=cx+rx*Math.cos(angle)*radius, py=cy+ry*Math.sin(angle)*radius;
+          contour.push([px,py]);
+        }
+        polygon(contour,color);
+        line(contour,"#798a685e",1.35);
+      });
+    }
+    hill(272,183,230,210);
+    hill(832,116,252,275);
+    const gorge=[[562,-10],[543,56],[553,109],[530,171],[557,249],[525,320],[532,390]];
+    line(gorge,"#9da885",122);
+    line(gorge,"#768b74",100);
+    line(gorge,"#546c5b",79);
+    line(gorge,"#79b8ac",63);
+    line(gorge,"#c4e2d7",2);
+    for(const [x,v] of [[85,90],[65,128],[118,71],[262,267],[294,255],[266,298],[365,325],[397,297],[435,104],[479,85],[681,48],[709,63],[764,354],[846,309],[862,320],[913,226],[884,248]]) {
+      pine(x,v,21);
+    }
+    function lane(path,inside=deck){
+      line(path,"#fbf9e6",17);
+      line(path,wood,12);
+      line(path,inside,6);
+    }
+    function tower(x,z,serviced){
+      rect(x-19,z-17,38,34,dark);
+      rect(x-15,z-13,30,26,"#faf2d6");
+      line([[x-16,z+7],[x+8,z+7],[x+8,z-7],[x-10,z-7]],"#89552f",5);
+      if(serviced&&lift.checked){
+        rect(x+20,z-11,14,22,dark);
+        rect(x+23,z-8,8,16,"#97ddc3");
+      }
+    }
+    const z=useSpine?161:237;
+    if(useSpine) {
+      lane([[57,298],[218,298],[355,161],[401,161]]);
+      line([[234,282],[338,178]],tile,17);
+      line([[234,282],[338,178]],"#ffdf9e",5);
+      lane([[400,161],[816,161],[881,96],[912,96]]);
+      tower(166,298,false);
+      tower(400,161,true);
+      tower(689,161,false);
+      pointer("下段阶楼",159,238,166,280);
+      pointer("石廊穿山",267,125,299,217);
+      pointer("中段阶楼",404,65,400,142);
+      pointer("上段阶楼",674,74,689,142);
+    } else {
+      lane([[57,298],[152,298],[207,243],[124,160],[215,69],[292,69],[358,135],[309,184],[362,237],[444,237]]);
+      lane([[653,237],[710,237],[746,273],[827,273],[886,214],[856,184],[744,184],[714,154],[772,96],[912,96]]);
+      tower(232,69,false);
+      tower(701,237,true);
+      pointer("林间回折",81,199,176,263);
+      pointer("阶楼 +24",225,28,232,50);
+      pointer("下到桥头",404,115,319,177);
+      pointer("阶楼 +32",666,143,701,219);
+      pointer("绕过岩鼻",836,137,843,184);
+    }
+    rect(438,z-12,216,24,"#69462b");
+    rect(438,z-7,216,14,"#deb47c");
+    for(let x=442;x<654;x+=8) rect(x,z-7,1,14,"#98764a");
+    rect(438,z-2,216,4,deck);
+    rect(39,278,26,40,dark);
+    rect(44,282,16,32,"#b9854c");
+    rect(899,84,24,24,dark);
+    rect(903,88,16,16,deck);
+    pointer("城门 Y85",62,254,53,278);
+    pointer("山脊 Y172.5",875,35,911,83);
+    pointer(useSpine?"高桥 Y141":"桥面 Y119",543,z-59,543,z-14);
+  }
+  function draw() {
+    canvas.width=1920;
+    canvas.height=760;
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.lineJoin="round";
+    if (aerial.checked) {planView();return;}
+    hills();
+    door();
+    if (useSpine) {
+      walk(56,85,166,85);
+      stairs(166,85,109,false);
+      walk(201,109,270,109);
+      gallery(270,364,109,109);
+      bridge(434,653,141);
+      stairs(399,109,141,lift.checked);
+      stairs(688,141,165,false);
+      walk(723,165,786,165);
+      walk(786,165,903,172.5);
+      pointer("下段阶楼 +24",157,164,166,218);
+      pointer("穿岩石廊",296,115,320,216);
+      pointer(lift.checked?"阶楼与升降台 +32":"中段阶楼 +32",429,65,399,129);
+      pointer("高桥 Y141",551,120,551,154);
+      pointer("上段阶楼 +24",665,37,688,63);
+    } else {
+      walk(56,85,89,85);
+      walk(89,85,244,101);
+      stairs(279,101,125,false);
+      gallery(314,444,125,119);
+      bridge(444,653,119);
+      walk(723,151,756,151);
+      stairs(688,119,151,lift.checked);
+      walk(756,151,900,172.5);
+      pointer("沿崖栈道",168,208,172,273);
+      pointer("阶楼 +24",263,129,279,170);
+      pointer("下行 6 格",393,84,393,187);
+      pointer("桥面 Y119",534,154,534,204);
+      pointer(lift.checked?"阶楼与升降台 +32":"石阶折返 +32",686,61,688,103);
+    }
+    pointer("南门 Y85",62,188,56,233);
+    pointer("山脊 Y172.5",864,33,900,79);
+  }
+  function refresh(){
+    scenic.setAttribute("aria-pressed",String(!useSpine));
+    spine.setAttribute("aria-pressed",String(useSpine));
+    const mode=aerial.checked?"俯视图按平面位置展示折返与跨涧，示意图不按比例。":"沿行进方向展开，横向不按比例。";
+    document.getElementById("mountProjection").textContent=mode;
+    const route=useSpine?backup:ridge;
+    const title=document.getElementById("routeTitle");
+    title.textContent=useSpine?"只用预留的通道也能接上":"上山途中也可以下坡";
+    stops.replaceChildren();
+    route.forEach(([name,h],i)=>{
+      const delta=i===0?0:h-route[i-1][1];
+      const change=i===0?"起点":delta===0?"平走":(delta>0?"升 ":"降 ")+Math.abs(delta)+" 格";
+      for(const value of [name,change,"Y"+h]) {
+        const part=document.createElement("span");
+        part.textContent=value;
+        if(delta<0&&value===change)part.className="down";
+        stops.append(part);
+      }
+    });
+    caption.textContent=(useSpine?"示例把 80 格高差分给三处阶楼，最后 7.5 格用半格踏步收坡。":"先沿山腰绕到桥头，再下行 6 格过涧。回望来路，可以从上层看见刚走过的栈道。")+
+      (lift.checked?"升降台可以跳过最陡的 32 格。":"升降台停运时，两侧仍能沿固定石阶上下。");
+    canvas.setAttribute("aria-label",route.map(([name,h])=>name+" Y"+h).join("，"));
+    draw();
+  }
+  scenic.addEventListener("click",()=>{useSpine=false;refresh()});
+  spine.addEventListener("click",()=>{useSpine=true;refresh()});
+  lift.addEventListener("change",refresh);
+  aerial.addEventListener("change",refresh);
+  window.addEventListener("resize",draw);
+  refresh();
+})();
 </script>
 </body>
 </html>
