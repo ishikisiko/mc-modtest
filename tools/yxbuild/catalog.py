@@ -37,6 +37,7 @@ REGIONS = ('beiyuan', 'donghai', 'donghuang', 'lingyue', 'moyu', 'nanjiang', 'xi
 REGIONAL = [region for region in REGIONS if region != 'zhongzhou']
 CAPITAL = 'tools/province_capitals/'
 BLUEPRINT = 'blueprints/province_capitals/'
+CITY_COMPILERS = [CAPITAL + 'game/compile*.py', CAPITAL + 'game/capital_*.py', CAPITAL + 'game/market_support.py']
 EARLY = [*MODSET, *CENTRAL, CAPITAL + 'game/compile.py', CAPITAL + 'regional/**',
          CAPITAL + 'environment_v3/**', CAPITAL + 'environment_design/**',
          CAPITAL + 'game/compile_v9.py', CAPITAL + 'game/compile_v10.py',
@@ -52,7 +53,7 @@ CAPITAL_INPUTS = ['config/roads/capital_zhongzhou_port.json', 'config/roads/prot
                   BLUEPRINT + 'blueprint_plan/**', BLUEPRINT + 'market/**', DATA + 'market/**',
                   'tools/street_furniture/**', 'blueprints/capital_waystones/**', 'tools/capital_waystones/**',
                   CAPITAL + 'blueprint_plan/**', CAPITAL + 'environment_v4/**', BLUEPRINT + 'environment_v4/**',
-                  CAPITAL + 'inner_neighborhoods/**', BLUEPRINT + 'inner_neighborhoods/**', CAPITAL + 'game/**',
+                  CAPITAL + 'inner_neighborhoods/**', BLUEPRINT + 'inner_neighborhoods/**', *CITY_COMPILERS,
                   'tools/gen_meridian_figure.py', 'tools/road_port_sources.py', *READER,
                   'tools/preview_structure.py', 'tools/block_colors.json', 'tools/web/*.js',
                   ASSET + 'models/block/demon_pact_pillar/part_*.json', FONT]
@@ -205,6 +206,30 @@ job('yxCapitalBase', 'capital_base',
     package=False, upstream={'regiongen': ['resources/data/yuanxian/regiongen/bay_terraces_v1.json']})
 TOWN_MATERIALS = ['tools/lord_manors/town_materials.py', 'blueprints/lord_manors/town_materials.json']
 PREVIEW_LIBS = ['web/yunshan-city/vendor/three.module.min.js', 'tools/web/three.min.js', 'tools/web/OrbitControls.js']
+
+
+def capital_files(version, region):
+    return [f'resources/data/yuanxian/{kind}/{version}/capital_{region}/**'
+            for kind in ('capitals', 'structure/province_capitals')]
+
+
+def environment_bases(regions):
+    inputs = {}
+    for region in regions:
+        plan = ROOT / BLUEPRINT / 'environment_v3/cities' / (region + '.json')
+        version = json.loads(plan.read_bytes())['base_version']
+        owner = {'v1': 'province_capitals', 'v2': 'province_capitals_v9'}[version]
+        inputs.setdefault(owner, []).extend(capital_files(version, region))
+    return inputs
+
+
+PRESET = 'resources/data/yuanxian/worldgen/world_preset/cultivation.json'
+V8_INPUTS = [PRESET, 'resources/data/yuanxian/worldplan/frozen_v8.json',
+             'resources/data/yuanxian/capitals/v1/*/city.json']
+for definition in json.loads((ROOT / 'blueprints/worldplan/rules_v9.json').read_bytes())['assets']['cities']:
+    if definition['resource_version'] == 'v1':
+        V8_INPUTS.extend(capital_files('v1', definition['region_id']))
+
 job('generateProvinceCapitalAssets', 'province_capitals', 'tools/yxbuild/capital_exports.py v8',
     [*MODSET, *CENTRAL, CAPITAL + 'game/compile.py', CAPITAL + 'regional/*.py',
      CAPITAL + 'regional/game_viewer.js', CAPITAL + 'regional/game_template.html', BLUEPRINT + 'regional/**',
@@ -215,8 +240,9 @@ job('generateProvinceCapitalV9Assets', 'province_capitals_v9', 'tools/yxbuild/ca
     [*MODSET, *PREVIEW_LIBS, *TOWN_MATERIALS, CAPITAL + 'game/compile.py', CAPITAL + 'game/compile_v9.py',
      CAPITAL + 'regional/v2/**', BLUEPRINT + 'regional/v2/**', BLUEPRINT + 'catalog.json',
      'blueprints/worldplan/rules_v8.json', 'blueprints/worldplan/rules_v9.json'],
-    package=False, upstream={'province_capitals': ['resources/**']})
-BASE = {'province_capitals': ['resources/**'], 'province_capitals_v9': ['resources/**']}
+    package=False, upstream={'province_capitals': V8_INPUTS})
+BASE = environment_bases(REGIONS)
+BASE.setdefault('province_capitals_v9', []).extend([PRESET, 'resources/data/yuanxian/worldplan/frozen_v9.json'])
 job('generateProvinceCapitalV10Assets', 'province_capitals_v10', 'tools/yxbuild/capital_exports.py v10',
     [*MODSET, *TOWN_MATERIALS, CAPITAL + 'game/compile.py', CAPITAL + 'game/compile_v9.py',
      CAPITAL + 'game/compile_v10.py', CAPITAL + 'regional/v2/**', CAPITAL + 'environment_v3/**',
@@ -277,7 +303,7 @@ job('yxCapitalRules', 'capital_rules', '-m tools.yxbuild.cities rules', [*CITY_C
 job('yxCapitalFacilities', 'capital_facilities', '-m tools.yxbuild.donors facilities',
     [*CAPITAL_INPUTS, 'tools/yxbuild/donors.py', 'tools/player_homes/door_model.py',
      'blueprints/player_homes/door_study.json', 'tools/equipment/**', *PREVIEW_LIBS], package=False, node=True,
-    upstream={**BASE, 'province_capitals_v10': ['resources/**'],
+    upstream={**environment_bases(['zhongzhou']), 'province_capitals_v10': capital_files('v3', 'zhongzhou'),
               'lord_manors': ['resources/data/yuanxian/lord_manors/**',
                               'resources/data/yuanxian/structure/lord_manors/**'],
               'qianji': ['model.json.gz', 'resources/data/yuanxian/qianji/**'],
@@ -304,7 +330,7 @@ CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**
               'tools/road_port_sources.py', *READER,
               'tools/npcgen/__init__.py', 'tools/npcgen/street_roles.py', AUTHOR + 'streets.json',
               CAPITAL + 'blueprint_plan/road_surfaces.py', BLUEPRINT + 'blueprint_plan/road_surfaces.json',
-              CAPITAL + 'game/**', CAPITAL + 'blueprint_plan/nbt_entities.py', CAPITAL + 'central/**',
+              *CITY_COMPILERS, CAPITAL + 'blueprint_plan/nbt_entities.py', CAPITAL + 'central/**',
               CAPITAL + 'vegetation.py', CAPITAL + 'environment_design/**', CAPITAL + 'regional/v2/**',
               BLUEPRINT + 'environment_design/**', 'tools/worldplan/decoration.py', FONT, DATA + 'market/**']
 job('yxCapitalCommon', 'capital_common', '-m tools.yxbuild.cities common',
@@ -337,7 +363,7 @@ job('generateProvinceCapitalV11Assets', V11, '-m tools.yxbuild.cities finalize',
      DATA + 'world_sim/rules.json', 'blueprints/worldplan/yunshan_placeholder_v1.json'],
     exclude=DUNGEON_LOOT, upstream={'capital_rules': ['*/rules.json'], 'capital_common': ['resources/**'],
               'capital_world': ['resources/**', 'hashes.json'],
-              'province_capitals_v10': [*FROZEN_10, 'resources/data/yuanxian/worldgen/world_preset/cultivation.json'],
+              'province_capitals_v10': [*FROZEN_10, PRESET],
               'sect_blueprints': ['resources/**'], 'starter_mine': ['resources/**'],
               'regiongen': ['resources/data/yuanxian/regiongen/bay_terraces_v1.json'],
               **{'city_' + r: ['resources/**', 'check.json'] for r in REGIONS}})

@@ -106,6 +106,18 @@ class CompileV9Test(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '旧 V8 资源已漂移'):
             compiler.aggregate(self.out, self.legacy)
 
+    def test_aggregation_only_needs_tile_bytes_for_the_selected_version(self):
+        _, replaced = self.manifest(self.legacy, 'v1', 'capital_beiyuan')
+        compiler.resource_file(self.legacy, replaced['tiles'][0]['template'], template=True).unlink()
+        compiler.resource_file(self.legacy, replaced['terrain']['resource']).unlink()
+        compiler.aggregate(self.out, self.legacy)
+
+        path, inherited = self.manifest(self.legacy, 'v1', 'capital_zhongzhou')
+        inherited['life']['places'][0]['capacity'] += 1
+        compiler.write(path, inherited)
+        with self.assertRaisesRegex(ValueError, 'capital_zhongzhou.*已漂移'):
+            compiler.aggregate(self.out, self.legacy)
+
     def test_cross_version_and_cross_city_resource_paths_are_rejected(self):
         definition = self.spec['assets']['cities'][0]
         path, original = self.manifest()

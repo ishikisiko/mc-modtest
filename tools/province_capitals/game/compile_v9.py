@@ -159,13 +159,25 @@ def aggregate(out: Path, legacy_out: Path, rules_path: Path = RULES) -> dict:
     regions = {profile['id'] for profile in base['profiles']}
     configured = definitions(spec, regions)
     old_refs = {ref['city_id']: ref for ref in base['capitals']['bundles']}
-    if len(old_refs) != len(regions) or len(base['capitals']['bundles']) != len(regions):
+    if set(old_refs) != {city['city_id'] for city in configured} or len(base['capitals']['bundles']) != len(regions):
         raise ValueError('旧 frozen_v8 缺城或身份重复')
-    # V8 的全部 v1 清单、地形和切片仍须存在且与冻结摘要一致，不能只留中州。
     refs, summaries = [], []
     for definition in configured:
-        source = legacy_out if definition['resource_version'] == 'v1' else out
+        city_id = definition['city_id']
+        previous = old_refs[city_id]
+        inherited = definition['resource_version'] == 'v1'
+        source = legacy_out if inherited else out
         ref, summary = inspect_city(source, definition, base['capitals']['life_places_limit'])
+        # 对本次 V8 生产的清单核对施工身份。七座由 v2 重建的城不再搬运、解压 v1 切片。
+        if inherited:
+            matches = ref == previous
+        else:
+            resource = f'yuanxian:capitals/v1/{city_id}/city.json'
+            city = json.loads(read_bounded(resource_file(legacy_out, resource), 8 * 1024 * 1024))
+            matches = (previous['resource'] == resource and previous['region_id'] == definition['region_id']
+                       and sha(canonical(identity(city))) == previous['manifest_sha256'])
+        if not matches:
+            raise ValueError(f'{city_id} 旧 V8 资源已漂移，请重新生成本次输入')
         refs.append(ref); summaries.append(summary)
     frozen = copy.deepcopy(base)
     frozen['algorithm'] = spec['algorithm']
