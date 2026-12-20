@@ -5021,7 +5021,7 @@
   "entity.yuanxian.sect_lift": "宗门升降台",
   "message.yuanxian.sect_lift.arrived": "升降台已到位。登台后右键操纵座前往另一端。",
   "message.yuanxian.sect_lift.blocked": "升降台目前无法通行，请清空井道和护门附近。",
-  "message.yuanxian.sect_lift.moving": "升降台正在运行。",
+  "message.yuanxian.sect_lift.moving": "升降台运行中。空手右键台面坐下，按潜行键起身。",
   "message.yuanxian.sect_lift.unavailable": "另一端的落台或护门暂不可用。",
   "message.yuanxian.sect_lift.full": "升降台已满。",
   "biome.yuanxian.three_tidal_flats": "三汊潮滩",

@@ -24,8 +24,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -64,15 +62,6 @@ public final class SectCourtContent {
         }
         BLOCKS.register(bus);
         ENTITIES.register(bus);
-        NeoForge.EVENT_BUS.addListener(SectCourtContent::keepRiderAboard);
-    }
-
-    private static void keepRiderAboard(EntityMountEvent event) {
-        if (event.isDismounting() && event.getEntityBeingMounted() instanceof SectLiftPlatform platform
-            && platform.isTravelling() && !platform.isRemoved() && event.getEntityMounting().isAlive()
-            && !event.getEntityMounting().isRemoved() && event.getEntityMounting().level() == platform.level()) {
-            event.setCanceled(true);
-        }
     }
 
     private record Carving(ManorCatalog.Profile profile, int light) { }

@@ -11,11 +11,15 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -35,8 +39,7 @@ public final class SectLiftPlatform extends Entity {
     private Route route;
     private int goal;
     private int boardingTicks;
-    private int interpolationSteps;
-    private double interpolationX,interpolationY,interpolationZ;
+    private Vec3 nextPosition;
 
     public SectLiftPlatform(EntityType<? extends SectLiftPlatform> type, Level level) {
         super(type, level);
@@ -50,7 +53,20 @@ public final class SectLiftPlatform extends Entity {
 
     @Override public boolean canBeCollidedWith() { return true; }
 
-    @Override public boolean shouldRiderSit() { return false; }
+    @Override public boolean isPickable() { return !isRemoved(); }
+    @Override public boolean isAttackable() { return false; }
+    @Override public boolean shouldRiderSit() { return true; }
+
+    @Override public InteractionResult interact(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND || !player.getItemInHand(hand).isEmpty()
+                || player.isPassenger() || player.isShiftKeyDown() || !onDeck(player)) return InteractionResult.PASS;
+        if (level().isClientSide()) return InteractionResult.SUCCESS;
+        // Only an explicit interaction with the floor takes a seat. Sneak always releases it.
+        if (player.startRiding(this)) return InteractionResult.CONSUME;
+        if (!canAddPassenger(player)) player.displayClientMessage(
+                net.minecraft.network.chat.Component.translatable("message.yuanxian.sect_lift.full"), true);
+        return InteractionResult.FAIL;
+    }
 
     @Override public EntityDimensions getDimensions(Pose pose) { return EntityDimensions.fixed(width(), THICKNESS); }
 
@@ -105,15 +121,15 @@ public final class SectLiftPlatform extends Entity {
         return decks.getFirst().request(level, terminal.getY(), operator);
     }
 
-    private boolean onDeck(ServerPlayer player, int dock) {
-        return !player.isSpectator() && Math.abs(player.getY() - dock) < .25
+    private boolean onDeck(Player player) {
+        return !player.isSpectator() && player.isAlive() && Math.abs(player.getY() - getBoundingBox().maxY) < .25
             && getBoundingBox().contains(player.getX(), getY() + .1, player.getZ());
     }
 
     private String request(ServerLevel level, int station, ServerPlayer operator) {
         if (isTravelling()) return "moving";
         int dock = (int) Math.round(getY() + THICKNESS);
-        if (dock == station && !onDeck(operator, dock)) return "arrived";
+        if (dock == station && !onDeck(operator)) return "arrived";
         if (!route.clear(level) || !route.gatewayClear(level, dock)) return "blocked";
         if(route.sloped()&&dock==station) {
             boardingTicks=LandmarkRuntime.liftDepartureTicks(level);
@@ -123,38 +139,55 @@ public final class SectLiftPlatform extends Entity {
                 return "moving";
             }
         }
-        if(!board(level,dock))return "blocked";
         goal = dock == station ? route.other(dock) : station;
         entityData.set(MOVING, true);
         route.openOnly(level, Integer.MIN_VALUE);
         return "moving";
     }
 
-    private boolean board(ServerLevel level,int dock) {
-        List<ServerPlayer> riders = level.getEntitiesOfClass(ServerPlayer.class,
-            getBoundingBox().expandTowards(0, .27, 0), player -> onDeck(player, dock));
-        if (riders.size() > width() * width()) return false;
-        for (ServerPlayer player : riders) {
-            if (!player.startRiding(this, true)) {
-                ejectPassengers();
-                return false;
-            }
-        }
-        return true;
+    @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+        // Position packets arrive every tick. Rendering already interpolates between ticks;
+        // another three ticks of smoothing would leave the local floor behind the server.
+        nextPosition = new Vec3(x, y, z);
     }
 
-    @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        interpolationX=x;interpolationY=y;interpolationZ=z;
-        interpolationSteps = Math.max(1, steps);
+    private boolean supported(LivingEntity body, double top, double nextTop) {
+        if (!body.isAlive() || body.isSpectator() || body.noPhysics || body.isPassenger()) return false;
+        if (level().isClientSide() && (!(body instanceof Player player) || !player.isLocalPlayer())) return false;
+        if (body instanceof Player player && player.getAbilities().flying) return false;
+        if (!body.onGround() && body.getDeltaMovement().y > 0) return false;
+        double feet = body.getBoundingBox().minY;
+        return feet >= top - .001 && feet <= Math.max(top, nextTop) + .001;
+    }
+
+    private void moveDeck(double x, double y, double z) {
+        AABB deck = getBoundingBox();
+        double dx = x - getX(), dz = z - getZ();
+        double top = deck.maxY, nextTop = y + THICKNESS;
+        var contact = deck.expandTowards(0, Math.max(0, nextTop - top) + .002, 0);
+        var bodies = level().getEntitiesOfClass(LivingEntity.class, contact, body -> supported(body, top, nextTop));
+        // Move the collider first so the old floor doesn't prevent downward travel. Only carry
+        // bodies still touching the old surface; jumping and walking off need no detach state.
+        setPos(x, y, z);
+        for (var body : bodies) {
+            var shift = new Vec3(dx, nextTop - body.getBoundingBox().minY, dz);
+            body.move(MoverType.SHULKER, shift);
+            if (Math.abs(body.getBoundingBox().minY - nextTop) > .001
+                    || !body.getBoundingBox().intersects(getBoundingBox().expandTowards(0, .002, 0))) continue;
+            body.verticalCollisionBelow = true;
+            body.setOnGroundWithMovement(true, shift);
+            body.resetFallDistance();
+        }
     }
 
     @Override public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level)) {
-            if (interpolationSteps > 0) {
-                double t=1.0/interpolationSteps;
-                setPos(Mth.lerp(t,getX(),interpolationX),Mth.lerp(t,getY(),interpolationY),Mth.lerp(t,getZ(),interpolationZ));
-                --interpolationSteps;
+            if (nextPosition != null) {
+                var next = nextPosition;
+                nextPosition = null;
+                if (distanceToSqr(next) < 1) moveDeck(next.x, next.y, next.z);
+                else setPos(next);
             }
             return;
         }
@@ -170,7 +203,7 @@ public final class SectLiftPlatform extends Entity {
         if(boardingTicks>0){
             if(--boardingTicks>0)return;
             int dock=(int)Math.round(getY()+THICKNESS);
-            if(!route.clear(level)||!route.gatewayClear(level,dock)||!board(level,dock)){
+            if(!route.clear(level)||!route.gatewayClear(level,dock)){
                 entityData.set(MOVING,false);
                 goal=dock;route.openOnly(level,dock);return;
             }
@@ -183,12 +216,11 @@ public final class SectLiftPlatform extends Entity {
         AABB proposed = getBoundingBox().move(nextX-getX(), step, nextZ-getZ()).deflate(.001, 0, .001).expandTowards(0, 2.05, 0);
         // A block placed after departure must stop the deck before it reaches riders.
         if (level.getBlockCollisions(this, proposed).iterator().hasNext()) return;
-        setPos(nextX,nextY,nextZ);
+        moveDeck(nextX,nextY,nextZ);
         if (Math.abs(getY() - target) < .001) {
             setPos(route.centerX(goal),target,route.centerZ(goal));
             entityData.set(MOVING, false);
             route.openOnly(level, goal);
-            ejectPassengers();
         }
     }
 
