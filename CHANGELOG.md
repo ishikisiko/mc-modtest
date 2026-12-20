@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.211.0
+
+- 新建修仙大陆时，八城官道和山门支路先预留施工通道。山路可以沿崖绕行，跨谷架桥，穿山开石廊。地面接坡找不到合适路线时，保留可步行的工程路线。
+- 陡坡可分段设置折返阶楼。较高的阶楼配绞盘升降台，楼梯始终可以双向通行。路牌按楼梯的实际折返路程计里程。
+- 各段道路并行勘测，路网和换层设施随世界保存。创宗用地只预留接路，开档时不铺设。道路存档格式已更新，请使用新建修仙世界。
+
 ## 0.210.2
 
 - 修仙大陆会并行计算原版要塞的位置，并随世界保存完整结果。重新进入同一存档时，若地形和要塞规则未变，就直接读取坐标。

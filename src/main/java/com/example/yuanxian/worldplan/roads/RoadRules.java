@@ -1,6 +1,7 @@
 package com.example.yuanxian.worldplan.roads;
 
 import com.example.yuanxian.resources.BuiltinResources;
+import com.example.yuanxian.sect.SectLiftPlatform;
 import com.google.gson.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +38,20 @@ public final class RoadRules {
     }
     public final Junctions junctions;
     public final int buildRadiusChunks,gateApproachHalfWidth,bridgeMaxDepth,bridgePierSpacing,bridgeCostDepth;
+    public record Engineering(int flightRun, int towerRise, int liftMinRise, int trestleDrop,
+                              int galleryCover, int contourLength, List<Integer> contourOffsets, int surveyStep) {
+        public Engineering {
+            contourOffsets = List.copyOf(contourOffsets);
+            if (flightRun < 6 || flightRun > 16 || flightRun % 2 != 0 || towerRise % flightRun != 0
+                    || towerRise < flightRun || towerRise > SectLiftPlatform.MAX_RISE
+                    || liftMinRise < flightRun || liftMinRise > SectLiftPlatform.MAX_RISE
+                    || trestleDrop < 2 || galleryCover < 4 || contourLength < 32 || contourLength > 512
+                    || contourOffsets.size() > 16 || contourOffsets.stream().anyMatch(d -> d < 1 || d > contourLength)
+                    || surveyStep < 1 || surveyStep > contourLength / 2)
+                throw new IllegalArgumentException("山路阶楼或等高线勘测配置越界");
+        }
+    }
+    public final Engineering engineering;
     public record SlabSpec(String id,String name,String full,String texture) {}
     public record StairSpec(String id, String name, String full, String texture) {}
     public record Diagonal(String id, int edgeWidthU) {}
@@ -70,6 +85,16 @@ public final class RoadRules {
         maxEarthwork=n(r,"max_earthwork");maxWaterDepth=n(r,"max_water_depth");maxColumns=n(r,"max_columns");
         maxChunks=n(r,"max_chunks");chunksPerTick=n(r,"chunks_per_tick");clearance=n(r,"clearance");gateProbeRadius=n(r,"gate_probe_radius");
         foundationDepth=n(r,"foundation_depth");
+        var works = r.getAsJsonObject("engineering");
+        engineering = new Engineering(n(works,"flight_run"),n(works,"tower_rise"),n(works,"lift_min_rise"),
+                n(works,"trestle_drop"),n(works,"gallery_cover"),n(works,"contour_length"),
+                works.getAsJsonArray("contour_offsets").asList().stream().map(JsonElement::getAsInt).toList(),n(works,"survey_step"));
+        if (engineering.trestleDrop > maxEarthwork || engineering.galleryCover > maxEarthwork
+                || engineering.galleryCover <= clearance + 1 || engineering.flightRun <= clearance + 2)
+            throw new IllegalArgumentException("桥廊与普通路基的适用范围没有衔接");
+        if (gateApproachHalfWidth < width + width / 2 + engineering.flightRun + 1
+                || sectSpurs.approachHalfWidth < sectSpurs.width + sectSpurs.width / 2 + engineering.flightRun + 1)
+            throw new IllegalArgumentException("门外接坡没有预留整座折返阶楼");
         maxSampledTiles=n(r,"max_sampled_tiles");
         obstacleMargin=n(r,"obstacle_margin");maxObstacles=n(r,"max_obstacles");
         maxStructureStarts=n(r,"max_structure_starts");

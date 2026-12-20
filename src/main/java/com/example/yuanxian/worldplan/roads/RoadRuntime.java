@@ -47,6 +47,10 @@ public final class RoadRuntime {
         result.put("phase",job!=null?job.paused?"paused":job.phase:roads.failure().isEmpty()?layout==null?"planning":"ready":"failed");result.put("mode","chunk_generation");result.put("failure",roads.failure());result.put("cities",generator.plan().cities().size());result.put("planning_progress",roads.progress());result.put("planning_seconds",roads.seconds());
         result.put("junctions",layout==null?0:layout.hubs().size());result.put("layout_hash",layout==null?"":layout.hash());result.put("routes",layout==null?List.of():layout.routes().stream().map(r->Map.of("id",r.id(),"from",r.from,"to",r.to)).toList());result.put("road_chunks",layout==null?0:layout.slices().size());result.put("road_columns",layout==null?0:layout.columns());
         int loaded=0;if(layout!=null)for(var s:layout.slices())if(level.getChunkSource().getChunkNow((int)s.key,(int)(s.key>>>32))!=null)loaded++;result.put("loaded_road_chunks",loaded);
+        if (layout != null) {
+            result.put("stair_towers", layout.towers().size());
+            result.put("lifts", layout.towers().stream().filter(RoadTower::lift).count());
+        }
         if(job!=null){result.put("inspection",Map.of("phase",job.phase,"processed_chunks",job.cursor,"total_chunks",job.chunks.size(),"unloaded_chunks",job.skipped,"checked_columns",job.checkedColumns,"failure_count",job.failures.size(),"item_entities_seen",job.itemEntities,"generates_missing_chunks",job.generate));}
         return result;
     }
@@ -57,7 +61,23 @@ public final class RoadRuntime {
                 case "pregenerate","audit"->{if(layout==null)throw new IllegalStateException("路网布局仍在计算，请稍后查询 status");if(existing!=null&&(existing.phase.equals("pregenerating")||existing.phase.equals("auditing")))throw new IllegalStateException("已有检查或预生成任务，可暂停或继续");INSPECTIONS.put(level,new Inspection(layout,g.plan(),g.roads().rules(),action.equals("pregenerate")));}
                 case "pause"->{if(existing!=null)existing.paused=true;}
                 case "resume"->{if(existing!=null)existing.paused=false;}
-                case "export"->{if(layout==null)throw new IllegalStateException("路网布局仍在计算");var data=new LinkedHashMap<String,Object>();data.put("status",status(level));data.put("world_hash",layout.worldHash());data.put("rules_hash",layout.rulesHash());data.put("layout_hash",layout.hash());data.put("hubs",layout.hubs());data.put("routes",layout.routes().stream().map(r->Map.of("from",r.from,"to",r.to,"centerline",r.points())).toList());data.put("chunk_columns",layout.slices().stream().map(s->Map.of("chunk",s.key,"columns",s.cells())).toList());write(level,"roads.json",data);}
+                case "export" -> {
+                    if (layout == null) throw new IllegalStateException("路网布局仍在计算");
+                    var data = new LinkedHashMap<String,Object>();
+                    data.put("status", status(level));
+                    data.put("world_hash", layout.worldHash());
+                    data.put("rules_hash", layout.rulesHash());
+                    data.put("layout_hash", layout.hash());
+                    data.put("hubs", layout.hubs());
+                    data.put("towers", layout.towers());
+                    data.put("routes", layout.routes().stream().map(r -> Map.of(
+                            "from", r.from, "to", r.to, "centerline", r.points())).toList());
+                    data.put("founding_routes", layout.provisions().stream().map(p -> Map.of(
+                            "site", p.route().sectSite, "centerline", p.route().points(), "towers", p.towers())).toList());
+                    data.put("chunk_columns", layout.slices().stream().map(s -> Map.of(
+                            "chunk", s.key, "columns", s.cells())).toList());
+                    write(level, "roads.json", data);
+                }
                 default->{}
             }
             var state=status(level);source.sendSuccess(()->Component.literal(source.getEntity() instanceof net.minecraft.server.level.ServerPlayer?describe(g.plan(),g.roads(),state):"官道 "+new com.google.gson.Gson().toJson(state)),false);return 1;
@@ -79,7 +99,7 @@ public final class RoadRuntime {
                 try{
                     if(job.generate)level.getChunk(pos.x,pos.z);
                     else if(level.getChunkSource().getChunkNow(pos.x,pos.z)==null){job.skipped++;continue;}
-                    var slice=layout.slice(key);if(slice!=null)for(var c:slice.cells())auditColumn(level,g.plan(),rules,c,job);
+                    var slice=layout.slice(key);if(slice!=null)for(var c:slice.cells())auditColumn(level,g.plan(),layout,rules,c,job);
                     for(var c:job.gates.getOrDefault(key,List.of())){try{RoadPaver.verify(level,c,rules.clearance);}catch(RuntimeException e){job.failures.add(Map.of("x",c.x(),"z",c.z(),"kind","gate","reason",String.valueOf(e.getMessage())));}job.checkedColumns++;}
                     job.itemEntities+=level.getEntitiesOfClass(ItemEntity.class,new AABB(pos.getMinBlockX(),level.getMinBuildHeight(),pos.getMinBlockZ(),pos.getMaxBlockX()+1,level.getMaxBuildHeight(),pos.getMaxBlockZ()+1)).size();
                 }catch(RuntimeException e){job.failures.add(Map.of("chunk_x",pos.x,"chunk_z",pos.z,"kind","generation","reason",String.valueOf(e.getMessage())));}
@@ -91,9 +111,9 @@ public final class RoadRuntime {
             }
         }
     }
-    private static void auditColumn(ServerLevel level,WorldPlan world,RoadRules rules,RoadPlan.Cell c,Inspection job){
+    private static void auditColumn(ServerLevel level,WorldPlan world,RoadLayout layout,RoadRules rules,RoadPlan.Cell c,Inspection job){
         try{
-            RoadPaver.verifyBuilt(level, world, rules, c);
+            RoadPaver.verifyBuilt(level, world, rules, layout, c);
         }catch(RuntimeException e){job.failures.add(Map.of("x",c.x(),"z",c.z(),"feet2",c.feet2(),"band",c.band(),"kind","road_column","reason",String.valueOf(e.getMessage())));}job.checkedColumns++;
     }
     private static void write(ServerLevel level,String name,Object data)throws Exception{var path=WorldPlanRuntime.directory(level).resolve(name);Files.createDirectories(path.getParent());Files.writeString(path,new GsonBuilder().setPrettyPrinting().create().toJson(data));}

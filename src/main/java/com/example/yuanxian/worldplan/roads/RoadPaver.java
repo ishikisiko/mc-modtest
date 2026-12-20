@@ -72,7 +72,10 @@ public final class RoadPaver {
         boolean pier=Math.floorMod(c.x(),rules.bridgePierSpacing)==0||Math.floorMod(c.z(),rules.bridgePierSpacing)==0;
         return bridge&&!pier?c.baseY()-rules.foundationDepth:Math.min(ground,c.baseY())-rules.foundationDepth;}
     static int high(WorldPlan world, RoadRules rules, RoadPlan.Cell c) {
-        int high = Math.max(world.surfaceY(c.x(), c.z()) + rules.clearance, c.floorY() + rules.clearance + 1);
+        return high(world, rules, c, world.surfaceY(c.x(), c.z()));
+    }
+    static int high(WorldPlan world, RoadRules rules, RoadPlan.Cell c, int ground) {
+        int high = Math.max(ground + rules.clearance, c.floorY() + rules.clearance + 1);
         if (high >= c.floorY() + rules.width) return high;
         for (var city : world.cities()) {
             if (!city.contains(c.x(), c.z(), rules.width)) continue;
@@ -238,7 +241,11 @@ public final class RoadPaver {
         return false;
     }
 
-    static void verifyBuilt(ServerLevel level, WorldPlan world, RoadRules rules, RoadPlan.Cell cell) {
+    public static void verifyBuilt(ServerLevel level, WorldPlan world, RoadRules rules, RoadLayout layout, RoadPlan.Cell cell) {
+        layout.construction(world, rules, cell).verify(level, world, rules, cell, layout.guide(cell.x(), cell.z()));
+    }
+
+    static void verifyPavement(ServerLevel level, WorldPlan world, RoadRules rules, RoadPlan.Cell cell) {
         verify(level, cell, rules.clearance);
         Column column = expected(world, rules, cell, guide(level, cell));
         for (int y = low(world, rules, cell); y <= cell.floorY(); y++) {

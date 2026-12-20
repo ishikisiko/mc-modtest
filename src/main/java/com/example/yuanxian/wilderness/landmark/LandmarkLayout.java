@@ -346,7 +346,8 @@ public final class LandmarkLayout {
                     z+=sz;progressZ++;
                 }
                 var roadCell=roads.at(x,z);
-                if(roadCell!=null)return Math.abs(Math.floorDiv(roadCell.feet2(),2)-previous)<=1;
+                if(roadCell!=null)return roads.towerAt(x,z)==null && !roadCell.obstructed()
+                        && Math.abs(Math.floorDiv(roadCell.feet2(),2)-previous)<=1;
                 var col=fields.surface(x,z);
                 if(wet(col)||col.lava()||Math.abs(col.height()-previous)>1)return false;
                 previous=col.height();
@@ -430,7 +431,7 @@ public final class LandmarkLayout {
                 double station=0,previous=-step;
                 for(int i=0;i<path.size();i++){
                     var point=path.get(i);
-                    if(i>0)station+=Math.hypot(point.x()-path.get(i-1).x(),point.z()-path.get(i-1).z());
+                    if(i>0)station+=roads.walkingDistance(path.get(i-1),point);
                     if(station-previous<step&&i!=path.size()-1)continue;
                     previous=station;
                     var anchor=new RoadPoint(line.id(),point.x(),point.z(),station,line.from,line.to);

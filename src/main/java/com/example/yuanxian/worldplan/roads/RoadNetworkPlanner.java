@@ -10,12 +10,20 @@ public final class RoadNetworkPlanner {
         private UnconnectedCities(List<String> failures){super("八城未全通；"+String.join("；",failures));}
     }
     public record Result(List<RoadPlan> routes,List<RoadPlan.Cell> cells,List<RoadJunctionPlanner.Hub> hubs,
-                         List<RoadPlan> foundingRoutes) {
+                         List<RoadPlan> foundingRoutes, List<RoadTower> towers, Map<String, List<RoadTower>> foundingTowers) {
+        public Result(List<RoadPlan> routes, List<RoadPlan.Cell> cells, List<RoadJunctionPlanner.Hub> hubs,
+                      List<RoadPlan> foundingRoutes) {
+            this(routes, cells, hubs, foundingRoutes, List.of(), Map.of());
+        }
         public Result(List<RoadPlan> routes,List<RoadPlan.Cell> cells){this(routes,cells,List.of());}
         public Result(List<RoadPlan> routes,List<RoadPlan.Cell> cells,List<RoadJunctionPlanner.Hub> hubs){
             this(routes,cells,hubs,List.of());
         }
-        public Result {routes=List.copyOf(routes);cells=List.copyOf(cells);hubs=List.copyOf(hubs);foundingRoutes=List.copyOf(foundingRoutes);}
+        public Result {
+            routes=List.copyOf(routes);cells=List.copyOf(cells);hubs=List.copyOf(hubs);foundingRoutes=List.copyOf(foundingRoutes);
+            towers = List.copyOf(towers);
+            foundingTowers = Map.copyOf(foundingTowers);
+        }
     }
     public record Progress(String phase,String from,String to,int plannedRoutes,int requiredRoutes) {}
     private RoadNetworkPlanner() {}
@@ -25,6 +33,10 @@ public final class RoadNetworkPlanner {
     public static Result plan(WorldPlan world,RoadRules rules,List<RoadPlan> completed,List<RoadPlan.Cell> previous,Consumer<Progress> progress) {
         var regions=world.cities().stream().map(c->c.regionId()).sorted().toList();
         if(regions.size()!=world.regions().size()||!rules.ports.keySet().containsAll(regions))throw new IllegalStateException("全网缺少正式省城出口");
+        if (completed.isEmpty() && previous.isEmpty()) {
+            int workers = Math.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 4);
+            return ShudaoPlanner.plan(world, rules, progress, !rules.engineering.contourOffsets().isEmpty(), workers);
+        }
         Map<String,String> groups=new HashMap<>();regions.forEach(r->groups.put(r,r));
         List<RoadPlan> routes=new ArrayList<>(completed);List<RoadPlan.Cell> locked=new ArrayList<>(previous);
         for(var p:completed)if(rules.ports.containsKey(p.from())&&rules.ports.containsKey(p.to()))join(groups,p.from(),p.to());
@@ -83,6 +95,13 @@ public final class RoadNetworkPlanner {
             // 每个候选都独立接入已校验的开档路网。
             founding.add(SectRoadPlanner.plan(world,rules,site,junctions.routes(),built));
         }
+        var result = finishStyle(world,rules,junctions,built,previous,protectedTreads,founding,List.of(),Map.of());
+        progress.accept(new Progress("complete","","",routes.size()+founding.size(),required));return result;
+    }
+
+    static Result finishStyle(WorldPlan world, RoadRules rules, RoadJunctionPlanner.Result junctions,
+            List<RoadPlan.Cell> built, List<RoadPlan.Cell> previous, List<RoadPlan.Cell> protectedTreads,
+            List<RoadPlan> founding, List<RoadTower> towers, Map<String, List<RoadTower>> foundingTowers) {
         var road = RoadNetworkGeometry.index(built);
         var fixed = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
         for (var cell : previous) fixed.add(cell.key());
@@ -95,9 +114,9 @@ public final class RoadNetworkPlanner {
         RoadStairPlanner.plan(road, junctions.routes(), junctions.hubs(), protectedTreads,
                 rules.stairFlightLimit, rules.maxEarthwork, ground);
         RoadHubFinishes.furnish(road, junctions.hubs(), fixed, rules, ground);
-        var result=new Result(junctions.routes(),List.copyOf(road.values()),junctions.hubs(),founding);
+        var result=new Result(junctions.routes(),List.copyOf(road.values()),junctions.hubs(),founding,towers,foundingTowers);
         org.slf4j.LoggerFactory.getLogger(RoadNetworkPlanner.class).info("道路枢纽就绪：{} 处，半径 {}—{} 格",junctions.hubs().size(),rules.junctions.minimumRadius(),rules.junctions.crossRadius());
-        progress.accept(new Progress("complete","","",routes.size()+founding.size(),required));return result;
+        return result;
     }
 
     private static RoadJunctionPlanner.Result joinSpurs(WorldPlan world, RoadRules rules, List<RoadPlan> routes,

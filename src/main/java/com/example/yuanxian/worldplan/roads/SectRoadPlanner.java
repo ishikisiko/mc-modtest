@@ -66,7 +66,8 @@ public final class SectRoadPlanner {
         for(var c:world.cities())if(c.contains(x,z,c.margin()))return false;
         var spawn=world.spawn();int pad=world.rules().spawnPadRadius;
         if(Math.abs((long)x-spawn.x())<=pad&&Math.abs((long)z-spawn.z())<=pad)return false;
-        return collar||!world.reserved(x,world.surfaceY(x,z),z);
+        return collar || (world.cities().isEmpty() ? !world.reserved(x,world.surfaceY(x,z),z)
+                : !world.graph().geometry().reserved(x,z,0));
     }
     public static RoadPlan plan(WorldPlan world,RoadRules rules,SectSite site,List<RoadPlan> routes,List<Cell> locked){
         return plan(world, rules, site, routes, locked, new Search(rules));

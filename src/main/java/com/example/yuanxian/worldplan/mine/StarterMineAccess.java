@@ -50,7 +50,7 @@ final class StarterMineAccess {
                 var p=axis.at(forward,side);
                 var c=roads.at(p.x(),p.z());
                 if(c==null)continue;
-                if(c.obstructed())return Optional.empty();
+                if(c.obstructed() || roads.towerAt(p.x(), p.z()) != null)return Optional.empty();
                 hasRoad=true;
                 for(var d:CARDINAL){
                     var neighbor=lead.get(Cell.key(c.x()+d[0],c.z()+d[1]));
@@ -137,10 +137,11 @@ final class StarterMineAccess {
         int x=p.x(),z=p.z();
         var road=roads.at(x,z);
         if(road!=null){
-            if(join.forward(p)>=join.overlap||road.obstructed())
+            if(join.forward(p)>=join.overlap||road.obstructed()||roads.towerAt(x,z)!=null)
                 throw new StarterMinePlanner.Rejected("矿场支路重新穿过官道或触及路边设施");
             return new GradeRange(road.feet2(),road.feet2());
         }
+        if (roads.pendingAt(x,z)) throw new StarterMinePlanner.Rejected("矿场支路占用创宗接路");
         int natural=world.surfaceY(x,z),dryLevel=world.rules().seaLevel+1;
         if(!world.coreRegionAt(x,z).map(WorldPlan.Region::id).orElse("").equals(world.spawn().regionId())
             ||world.intersectsCity(x,z,x,z)||world.intersectsSettlements(x,z,x,z)||world.intersectsSects(x,z,x,z)

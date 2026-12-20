@@ -201,9 +201,15 @@ public final class RoadJunctionPlanner {
         return prepare(routes, previous, rules, height, null);
     }
     static Result prepare(List<RoadPlan> routes, List<Cell> previous, RoadRules rules, ToIntBiFunction<Integer, Integer> height, Permission permission) {
+        return prepare(routes, previous, rules, height, permission, false);
+    }
+    static Result prepare(List<RoadPlan> routes, List<Cell> previous, RoadRules rules,
+                          ToIntBiFunction<Integer, Integer> height, Permission permission, boolean optionalPads) {
         var seeds = seeds(routes, rules.junctions.mergeDistance());
         try {
-            return prepareChecked(routes, previous, rules, height, permission, seeds);
+            return prepareChecked(routes, previous, rules, height, permission, seeds, optionalPads);
+        } catch (java.util.concurrent.CancellationException cancelled) {
+            throw cancelled;
         } catch (RoadJunctionGrades.Conflict conflict) {
             // 冲突列可能在几十格外的引道上。沿约束来源找到实际分岔，优先改动最后接入的路线。
             var junction = conflict.platforms.stream().mapToObj(seeds::get)
@@ -217,7 +223,7 @@ public final class RoadJunctionPlanner {
     }
 
     private static Result prepareChecked(List<RoadPlan> routes, List<Cell> previous, RoadRules rules,
-            ToIntBiFunction<Integer, Integer> height, Permission permission, List<Seed> seeds) {
+            ToIntBiFunction<Integer, Integer> height, Permission permission, List<Seed> seeds, boolean optionalPads) {
         Map<Long, Cell> original = new LinkedHashMap<>(), gates = new LinkedHashMap<>();
         Map<Long, Integer> owners = new HashMap<>();
         for (int i = 0; i < routes.size(); i++) {
@@ -228,6 +234,7 @@ public final class RoadJunctionPlanner {
             }
         }
         var settings = rules.junctions;
+        if (optionalPads && seeds.size() > settings.maxNodes()) seeds = seeds.subList(0, settings.maxNodes());
         if (seeds.size() > settings.maxNodes()) throw new IllegalStateException("道路枢纽超过声明预算");
         if (seeds.isEmpty()) return new Result(routes, List.of());
         Map<Long, Cell> fixed = RoadNetworkGeometry.index(previous.stream().filter(c -> c.existing() || c.band() < 2).toList());
@@ -263,17 +270,21 @@ public final class RoadJunctionPlanner {
 
         var hubs = new ArrayList<Hub>();
         var candidateLists = new ArrayList<List<Hub>>();
-        var cursor = new int[seeds.size()];
+        var cursor = new ArrayList<Integer>();
         for (var seed : seeds) {
             var list = RoadTerracedHub.candidates(seed, seeds, routes, original, owners, fixed, height, rules);
+            if (optionalPads && list.isEmpty()) continue;
             if (list.isEmpty()) throw new IllegalStateException("路口预留范围不足以容纳合法枢纽：" + seed.x + "," + seed.z);
             candidateLists.add(list);
+            cursor.add(0);
             hubs.add(list.getFirst());
         }
 
         List<Cell> fitted = null;
         // 每次冲突只降级发生约束冲突的枢纽（逐级收窄、压缩级数，最后退回最小单级平场），所有尝试均有固定上限。
         while (fitted == null) {
+            if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
+            if (hubs.isEmpty()) return new Result(routes, List.of());
             Map<Long, Cell> body = new LinkedHashMap<>(original);
             for (var hub : hubs) for (var cell : hub.profile()) body.put(cell.key(), cell);
             RoadTerracedHub.closeNotches(body, hubs, owners, fixed, height, rules);
@@ -285,13 +296,21 @@ public final class RoadJunctionPlanner {
             } catch (RoadJunctionGrades.Conflict conflict) {
                 int target = -1;
                 for (int i = 0; i < hubs.size(); i++) {
-                    if (conflict.platforms.get(i) && cursor[i] + 1 < candidateLists.get(i).size()) {
+                    if (conflict.platforms.get(i) && cursor.get(i) + 1 < candidateLists.get(i).size()) {
                         target = i;
                         break;
                     }
                 }
+                if (target < 0 && optionalPads && !conflict.platforms.isEmpty()) {
+                    int excluded = conflict.platforms.nextSetBit(0);
+                    hubs.remove(excluded);
+                    candidateLists.remove(excluded);
+                    cursor.remove(excluded);
+                    continue;
+                }
                 if (target < 0) throw conflict;
-                hubs.set(target, candidateLists.get(target).get(++cursor[target]));
+                cursor.set(target, cursor.get(target) + 1);
+                hubs.set(target, candidateLists.get(target).get(cursor.get(target)));
             }
         }
         var by = RoadNetworkGeometry.index(fitted);

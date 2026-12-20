@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 
 /** Immutable, chunk-owned road columns. The complete layout is saved with the generator. */
 public final class RoadLayout {
-    public static final int FORMAT=7;
+    public static final int FORMAT=8;
     // 四个方向各有未连接、平接、向上接三种状态，外加整列没有护栏。
     private static final int RAIL_STATES = 1 + 3 * 3 * 3 * 3;
     private static final int FIXTURE_BASE = RoadCut.values().length * RAIL_STATES;
@@ -82,24 +82,44 @@ public final class RoadLayout {
         public String id(){return RoadNetworkGeometry.id(from,to);}
         public List<RoadAStar.Point> points(){List<RoadAStar.Point> p=new ArrayList<>();for(int j=0;j<path.length;j+=2)p.add(new RoadAStar.Point(path[j],path[j+1]));return List.copyOf(p);}
     }
+    /** 创宗接路包括自己的标高和构件，不读取其他创宗位，也不参加开档区块施工。 */
+    public record Provision(Route route, List<Slice> slices, List<RoadTower> towers) {
+        public Provision {
+            slices = List.copyOf(slices);
+            towers = List.copyOf(towers);
+        }
+        static final Codec<Provision> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Route.CODEC.fieldOf("route").forGetter(Provision::route),
+                Slice.CODEC.listOf().fieldOf("chunks").forGetter(Provision::slices),
+                RoadTower.CODEC.listOf().fieldOf("towers").forGetter(Provision::towers)
+        ).apply(i, Provision::new));
+    }
     private record Stored(int format,String world,String rules,String hash,List<Slice> slices,
-                          List<Route> routes,List<RoadJunctionPlanner.Hub> hubs,List<Route> foundingRoutes) {
+                          List<Route> routes,List<RoadJunctionPlanner.Hub> hubs,List<Provision> provisions,
+                          List<RoadTower> towers) {
         static final Codec<Stored> CODEC=RecordCodecBuilder.create(i->i.group(
             Codec.INT.fieldOf("format").forGetter(Stored::format),Codec.STRING.fieldOf("world_hash").forGetter(Stored::world),
             Codec.STRING.fieldOf("rules_hash").forGetter(Stored::rules),Codec.STRING.fieldOf("layout_hash").forGetter(Stored::hash),
             Slice.CODEC.listOf().fieldOf("chunks").forGetter(Stored::slices),Route.CODEC.listOf().fieldOf("routes").forGetter(Stored::routes),
             HUB_CODEC.listOf().fieldOf("hubs").forGetter(Stored::hubs),
-            Route.CODEC.listOf().fieldOf("founding_routes").forGetter(Stored::foundingRoutes)
+            Provision.CODEC.listOf().fieldOf("founding_routes").forGetter(Stored::provisions),
+            RoadTower.CODEC.listOf().fieldOf("towers").forGetter(Stored::towers)
         ).apply(i,Stored::new));
     }
     public static final Codec<RoadLayout> CODEC=Stored.CODEC.comapFlatMap(s->{
-        try{if(s.format!=FORMAT)throw new IllegalArgumentException("道路生成格式不匹配");var value=new RoadLayout(s.world,s.rules,s.slices,s.routes,s.hubs,s.foundingRoutes);if(!value.hash.equals(s.hash))throw new IllegalArgumentException("道路布局摘要不匹配");return DataResult.success(value);}
+        try{if(s.format!=FORMAT)throw new IllegalArgumentException("道路生成格式不匹配");var value=new RoadLayout(s.world,s.rules,s.slices,s.routes,s.hubs,s.provisions,s.towers);if(!value.hash.equals(s.hash))throw new IllegalArgumentException("道路布局摘要不匹配");return DataResult.success(value);}
         catch(IllegalArgumentException e){return DataResult.error(e::getMessage);}
-    },v->new Stored(FORMAT,v.worldHash,v.rulesHash,v.hash,v.slices,v.routes,v.hubs,v.foundingRoutes));
+    },v->new Stored(FORMAT,v.worldHash,v.rulesHash,v.hash,v.slices,v.routes,v.hubs,v.provisions,v.towers));
     private final String worldHash,rulesHash,hash;
     private final List<Slice> slices;
     private final List<Route> routes;
     private final List<Route> foundingRoutes;
+    private final List<Provision> provisions;
+    private final List<RoadTower> towers;
+    private final Long2ObjectMap<RoadTower> towerColumns;
+    private final Long2ObjectMap<RoadTower> futureTowers = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<List<Slice>> pending;
+    private final LongSet supports;
     private final LongSet foundingChunks;
     private final List<RoadJunctionPlanner.Hub> hubs;
     private final Long2ObjectMap<Slice> chunks;
@@ -109,9 +129,13 @@ public final class RoadLayout {
         this(world,rules,slices,routes,List.of());
     }
     public RoadLayout(String world,String rules,List<Slice> slices,List<Route> routes,List<RoadJunctionPlanner.Hub> hubs){
-        this(world,rules,slices,routes,hubs,List.of());
+        this(world,rules,slices,routes,hubs,List.of(),List.of());
     }
-    private RoadLayout(String world,String rules,List<Slice> slices,List<Route> routes,List<RoadJunctionPlanner.Hub> hubs,List<Route> foundingRoutes){
+    private RoadLayout(String world,String rules,List<Slice> slices,List<Route> routes,List<RoadJunctionPlanner.Hub> hubs,
+                       List<Provision> provisions,List<RoadTower> towers){
+        this.provisions = provisions.stream().sorted(Comparator.comparing(p -> p.route.id())).toList();
+        this.foundingRoutes = this.provisions.stream().map(Provision::route).toList();
+        this.towers = List.copyOf(towers);
         if(!world.matches("[0-9a-f]{64}")||!rules.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("道路身份摘要不合法");
         var limits=RoadRules.load();if(slices.size()>limits.maxNetworkChunks||routes.size()+foundingRoutes.size()>limits.maxRoutes)throw new IllegalArgumentException("道路缓存超出配置预算");
         var by=new TreeMap<Long,Slice>();int total=0;for(var s:slices){if(by.putIfAbsent(s.key,s)!=null)throw new IllegalArgumentException("道路区块重复");total=Math.addExact(total,s.size());}
@@ -140,13 +164,77 @@ public final class RoadLayout {
                 throw new IllegalArgumentException("道路枢纽记录不合法");
         }
         this.worldHash=world;this.rulesHash=rules;this.slices=List.copyOf(by.values());this.routes=routes.stream().sorted(Comparator.comparing(Route::id)).toList();this.hubs=hubs.stream().sorted(Comparator.comparingInt(RoadJunctionPlanner.Hub::x).thenComparingInt(RoadJunctionPlanner.Hub::z)).toList();this.chunks=Long2ObjectMaps.unmodifiable(new Long2ObjectOpenHashMap<>(by));columns=total;
-        this.foundingRoutes=foundingRoutes.stream().sorted(Comparator.comparing(Route::id)).toList();
+        this.pending = new Long2ObjectOpenHashMap<>();
+        for (var branch : this.provisions) {
+            var index = new Long2ObjectOpenHashMap<Slice>();
+            for (var slice : branch.slices) {
+                if (index.put(slice.key, slice) != null) throw new IllegalArgumentException("创宗位的道路区块重复");
+                pending.computeIfAbsent(slice.key, k -> new ArrayList<>()).add(slice);
+                total = Math.addExact(total, slice.size());
+            }
+            RoadStairPlanner.Treads reserved = (x,z) -> {
+                var slice = index.get(ChunkPos.asLong(x >> 4, z >> 4));
+                return slice == null ? null : slice.at(x,z);
+            };
+            var future = indexTowers(branch.towers, reserved, limits);
+            for (long key : future.keySet()) if (futureTowers.put(key, future.get(key)) != null
+                    || at((int)(key >> 32), (int)key) != null)
+                throw new IllegalArgumentException("创宗阶楼与其他施工范围重叠");
+            var used = new HashSet<RoadTower>();
+            verifyPath(branch.route, reserved, branch.towers, used);
+            if (used.size() != branch.towers.size()) throw new IllegalArgumentException("创宗位含未接入的阶楼");
+        }
+        if (total > limits.maxNetworkColumns) throw new IllegalArgumentException("含预留路段的道路列数超出预算");
+        this.towerColumns = indexTowers(this.towers, this::at, limits);
+        this.supports = RoadConstruction.supports(this.routes, limits);
         var occupied = new LongOpenHashSet();
         for (var hub : this.hubs) validateHub(hub, occupied, limits);
-        this.guides = RoadDirections.index(this.routes, this.hubs, limits, this::at);
+        this.guides = RoadDirections.index(this.routes, this.hubs, limits, this::at, this.towers);
         this.foundingChunks = indexFoundingChunks();
         hash=digest();
     }
+    private static Long2ObjectMap<RoadTower> indexTowers(List<RoadTower> towers, RoadStairPlanner.Treads road,
+                                                         RoadRules rules) {
+        var index = new Long2ObjectOpenHashMap<RoadTower>();
+        for (var tower : towers) {
+            tower.columns(c -> {
+                if (!c.equals(road.at(c.x(), c.z())) || index.put(c.key(), tower) != null)
+                    throw new IllegalArgumentException("阶楼缺少专用施工列或占地重复：" + c);
+            });
+            tower.validate(rules, road);
+        }
+        return Long2ObjectMaps.unmodifiable(index);
+    }
+
+    private static void verifyPath(Route route, RoadStairPlanner.Treads road, List<RoadTower> towers,
+                                   Set<RoadTower> used) {
+        var row = new RoadPlan.Cell[route.width];
+        int radius = route.width / 2;
+        for (int i = 0; i < route.path.length; i += 2) {
+            int x = route.path[i], z = route.path[i + 1];
+            if (i > 0 && Math.max(Math.abs((long) x - route.path[i - 2]), Math.abs((long) z - route.path[i - 1])) > 1) {
+                var a = new RoadAStar.Point(route.path[i - 2], route.path[i - 1]);
+                var b = new RoadAStar.Point(x, z);
+                var tower = towers.stream().filter(t -> t.width() == route.width &&
+                        (t.entry().equals(a) && t.exit().equals(b) || t.entry().equals(b) && t.exit().equals(a)))
+                        .findFirst().orElseThrow(() -> new IllegalArgumentException("道路中线缺少换层接头：" + a + " → " + b));
+                used.add(tower);
+            }
+            for (int dz = -radius; dz <= radius; dz++) {
+                RoadPlan.Cell west = null;
+                for (int dx = -radius; dx <= radius; dx++) {
+                    var c = road.at(x + dx, z + dz);
+                    if (c == null || c.band() >= 2) throw new IllegalArgumentException("缓存道路缺少完整通行面：" + x + "," + z);
+                    if (west != null && !RoadStairPlanner.walkable(west, c, Direction.EAST)
+                            || dz > -radius && !RoadStairPlanner.walkable(row[dx + radius], c, Direction.SOUTH))
+                        throw new IllegalArgumentException("缓存道路踏面不连续：" + c);
+                    west = c;
+                    row[dx + radius] = c;
+                }
+            }
+        }
+    }
+
     private void validateHub(RoadJunctionPlanner.Hub hub, LongSet occupied, RoadRules rules) {
         for (var c : hub.pad()) {
             var actual = at(c.x(), c.z());
@@ -192,11 +280,20 @@ public final class RoadLayout {
     }
     public static RoadLayout empty(WorldPlan world,RoadRules rules){return new RoadLayout(world.fingerprint(),rules.fingerprint,List.of(),List.of());}
     public static RoadLayout from(WorldPlan world,RoadRules rules,RoadNetworkPlanner.Result network){
-        var grouped=new TreeMap<Long,List<Integer>>();for(var c:network.cells())if(!c.existing())grouped.computeIfAbsent(c.chunk(),k->new ArrayList<>()).add(pack(c));
-        var slices=grouped.entrySet().stream().map(e->new Slice(e.getKey(),e.getValue().stream().mapToInt(Integer::intValue).toArray())).toList();
         var routes=network.routes().stream().map(r->route(world,r)).toList();
-        var choices=network.foundingRoutes().stream().map(r->route(world,r)).toList();
-        return new RoadLayout(world.fingerprint(),rules.fingerprint,slices,routes,network.hubs(),choices);
+        var choices = new ArrayList<Provision>();
+        for (var road : network.foundingRoutes()) {
+            var towers = network.foundingTowers().getOrDefault(road.from(), List.of());
+            var cells = new ArrayList<>(road.cells());
+            for (var tower : towers) tower.columns(cells::add);
+            choices.add(new Provision(route(world, road), slices(cells), towers));
+        }
+        return new RoadLayout(world.fingerprint(), rules.fingerprint, slices(network.cells()), routes,
+                network.hubs(), choices, network.towers());
+    }
+    private static List<Slice> slices(List<RoadPlan.Cell> cells) {
+        var grouped=new TreeMap<Long,List<Integer>>();for(var c:cells)if(!c.existing())grouped.computeIfAbsent(c.chunk(),k->new ArrayList<>()).add(pack(c));
+        return grouped.entrySet().stream().map(e->new Slice(e.getKey(),e.getValue().stream().mapToInt(Integer::intValue).toArray())).toList();
     }
     private static Route route(WorldPlan world,RoadPlan road){
         int[] path=new int[road.centerline().size()*2];
@@ -288,7 +385,45 @@ public final class RoadLayout {
                 throw new IllegalStateException("创宗位接路未独立接入开档路网");
         }
         if(connected.size()!=world.sectSites().size())throw new IllegalStateException("缺少创宗候选接路");
-        for(var route:routes)for(int i=0;i<route.path.length;i+=2)for(int dx=-route.width/2;dx<=route.width/2;dx++)for(int dz=-route.width/2;dz<=route.width/2;dz++){var c=at(route.path[i]+dx,route.path[i+1]+dz);if(c==null||c.band()>=2)throw new IllegalStateException("缓存道路缺少完整通行面");}
+        var used = new HashSet<RoadTower>();
+        var trunk = new LongOpenHashSet();
+        for (var route : routes) if (route.sectSite.isEmpty())
+            for (int i = 0; i < route.path.length; i += 2) trunk.add(RoadPlan.Cell.key(route.path[i], route.path[i + 1]));
+        for (var route : routes) {
+            verifyPath(route, this::at, towers, used);
+            if (route.sectSite.isEmpty()) {
+                checkPort(route, WorldRoadPlanner.exit(world, rules, route.from), 0);
+                checkPort(route, WorldRoadPlanner.exit(world, rules, route.to), route.path.length - 2);
+            } else {
+                checkPort(route, SectRoadPlanner.exit(world, rules, world.sectSite(route.from).orElseThrow()), 0);
+            }
+        }
+        if (used.size() != towers.size()) throw new IllegalStateException("存在未接入道路的阶楼");
+        var waiting = new ArrayList<>(routes.stream().filter(r -> !r.sectSite.isEmpty()).toList());
+        while (!waiting.isEmpty()) {
+            boolean advanced = waiting.removeIf(route -> {
+                if (!trunk.contains(RoadPlan.Cell.key(route.path[route.path.length - 2], route.path[route.path.length - 1])))
+                    return false;
+                for (int i = 0; i < route.path.length; i += 2) trunk.add(RoadPlan.Cell.key(route.path[i], route.path[i + 1]));
+                return true;
+            });
+            if (!advanced) throw new IllegalStateException("山门支路未接入开档主干：" + waiting.getFirst().sectSite);
+        }
+        for (var branch : provisions) {
+            var route = branch.route;
+            if (!trunk.contains(RoadPlan.Cell.key(route.path[route.path.length - 2], route.path[route.path.length - 1])))
+                throw new IllegalStateException("创宗支路未独立接入开档路网：" + route.sectSite);
+            for (var slice : branch.slices) for (var c : slice.cells()) {
+                var current = at(c.x(),c.z());
+                if (current != null && current.band() < 2 && c.band() < 2 && current.feet2() != c.feet2())
+                    throw new IllegalStateException("创宗位接头与开档道路标高不一致：" + c);
+                if (!WorldRoadPlanner.columnAllowed(world, rules, route.from, route.to, c.x(), c.z()))
+                    throw new IllegalStateException("创宗位预留段越界：" + c);
+            }
+        }
+        for (var tower : towers) tower.columns(c -> {
+            if (!permits(world, rules, c)) throw new IllegalStateException("阶楼占用保护地块：" + c);
+        });
         for (var slice : slices) for (var cell : slice.cells()) {
             if (cell.fixture() == RoadPlan.Fixture.SIGNPOST && (guide(cell.x(), cell.z()) == null
                     || guide(cell.x(), cell.z()).lines().isEmpty()))
@@ -297,14 +432,43 @@ public final class RoadLayout {
                 throw new IllegalStateException("缓存官道的楼梯未接通相邻踏面：" + cell.x() + "," + cell.z());
         }
     }
+    private void checkPort(Route route, WorldRoadPlanner.Exit exit, int offset) {
+        var f = exit.frame();
+        var point = f.outside(route.width / 2);
+        if (point.x() != route.path[offset] || point.z() != route.path[offset + 1])
+            throw new IllegalStateException("道路没有接上声明的出口：" + exit.region());
+        for (var floor : exit.existing()) {
+            if ((floor.x() - f.edgeX()) * f.dx() + (floor.z() - f.edgeZ()) * f.dz() != -1) continue;
+            var c = at(floor.x() + f.dx(), floor.z() + f.dz());
+            if (c == null || c.band() >= 2 || Math.abs(c.feet2() - floor.feet2()) > 1)
+                throw new IllegalStateException("城门或山门断面不连通：" + floor);
+        }
+    }
     public String worldHash(){return worldHash;}public String rulesHash(){return rulesHash;}public String hash(){return hash;}public int columns(){return columns;}public List<Slice> slices(){return slices;}public List<Route> routes(){return routes;}public List<RoadJunctionPlanner.Hub> hubs(){return hubs;}
     public List<Route> foundingRoutes(){return foundingRoutes;}
+    public List<Provision> provisions() { return provisions; }
+    public List<RoadTower> towers() { return towers; }
+    public RoadTower towerAt(int x, int z) { return towerColumns.get(RoadPlan.Cell.key(x, z)); }
+    public List<RoadPlan.Cell> treadsAt(int x, int z) {
+        var tower = towerAt(x, z);
+        if (tower != null) return tower.treads(tower.u(x, z), tower.v(x, z));
+        var c = at(x, z);
+        return c == null || c.band() >= 2 ? List.of() : List.of(c);
+    }
+    public double walkingDistance(RoadAStar.Point a, RoadAStar.Point b) {
+        double step = StrictMath.hypot(b.x() - a.x(), b.z() - a.z());
+        if (step <= 2) return step;
+        for (var tower : towers)
+            if (tower.entry().equals(a) && tower.exit().equals(b) || tower.entry().equals(b) && tower.exit().equals(a))
+                return tower.walkingLength();
+        return step;
+    }
 
     /** Founding spurs are built later and therefore absent from the initially paved slices. */
     private LongSet indexFoundingChunks() {
-        LongSet foundingRoadChunks = new LongOpenHashSet();
+        LongSet foundingRoadChunks = new LongOpenHashSet(pending.keySet());
         for (var road : foundingRoutes) {
-            int width = road.width / 2;
+            int width = road.width / 2 + 1;
             for (var p : road.points()) {
                 for (int cz = (p.z() - width) >> 4; cz <= (p.z() + width) >> 4; cz++) {
                     for (int cx = (p.x() - width) >> 4; cx <= (p.x() + width) >> 4; cx++) {
@@ -319,12 +483,45 @@ public final class RoadLayout {
     public LongSet foundingChunks() { return foundingChunks; }
     public Slice slice(long key){return chunks.get(key);}
     public RoadPlan.Cell at(int x,int z){Slice s=chunks.get((Math.floorDiv(x,16)&0xffffffffL)|((long)Math.floorDiv(z,16)<<32));return s==null?null:s.at(x,z);}
-    public boolean reserved(WorldPlan world,RoadRules rules,int x,int y,int z){var c=at(x,z);return c!=null&&y>=RoadPaver.low(world,rules,c)&&y<=RoadPaver.high(world,rules,c);}
+    RoadConstruction construction(WorldPlan world, RoadRules rules, RoadPlan.Cell c) {
+        return RoadConstruction.section(world, rules, c, towerColumns.get(c.key()), supports.contains(c.key()));
+    }
+    public boolean pendingAt(int x, int z) {
+        var branches = pending.get(ChunkPos.asLong(x >> 4, z >> 4));
+        if (branches != null) for (var slice : branches) if (slice.at(x,z) != null) return true;
+        return false;
+    }
+    public boolean occupied(int x, int z) { return at(x, z) != null || pendingAt(x, z); }
+    public boolean reserved(WorldPlan world, RoadRules rules, int x, int y, int z) {
+        var c = at(x,z);
+        if (c != null && overlaps(world, rules, c, y, y, false)) return true;
+        var branches = pending.get(ChunkPos.asLong(x >> 4, z >> 4));
+        if (branches != null) for (var slice : branches) {
+            var future = slice.at(x, z);
+            if (future != null && overlaps(world, rules, future, y, y, true)) return true;
+        }
+        return false;
+    }
+    private boolean overlaps(WorldPlan world, RoadRules rules, RoadPlan.Cell cell, int y0, int y1, boolean future) {
+        var volume = future ? RoadConstruction.section(world, rules, cell, futureTowers.get(cell.key()), true)
+                : construction(world, rules, cell);
+        return volume.low() <= y1 && volume.high() >= y0;
+    }
     public boolean intersects(WorldPlan world,RoadRules rules,int x0,int y0,int z0,int x1,int y1,int z1){
         for(int cz=Math.floorDiv(z0,16);cz<=Math.floorDiv(z1,16);cz++)for(int cx=Math.floorDiv(x0,16);cx<=Math.floorDiv(x1,16);cx++){
-            Slice slice=chunks.get((cx&0xffffffffL)|((long)cz<<32));if(slice==null)continue;
-            for(var c:slice.cells())if(c.x()>=x0&&c.x()<=x1&&c.z()>=z0&&c.z()<=z1&&RoadPaver.low(world,rules,c)<=y1&&RoadPaver.high(world,rules,c)>=y0)return true;
+            long key = ChunkPos.asLong(cx,cz);
+            var slice = chunks.get(key);
+            if (slice != null && intersects(world,rules,slice,x0,y0,z0,x1,y1,z1,false)) return true;
+            var branches = pending.get(key);
+            if (branches != null) for (var branch : branches)
+                if (intersects(world,rules,branch,x0,y0,z0,x1,y1,z1,true)) return true;
         }return false;
+    }
+    private boolean intersects(WorldPlan world, RoadRules rules, Slice slice, int x0, int y0, int z0,
+                               int x1, int y1, int z1, boolean future) {
+        for (var c : slice.cells()) if (c.x() >= x0 && c.x() <= x1 && c.z() >= z0 && c.z() <= z1
+                && overlaps(world, rules, c, y0, y1, future)) return true;
+        return false;
     }
     public boolean permits(WorldPlan world,RoadRules rules,RoadPlan.Cell cell){for(var route:routes)if(WorldRoadPlanner.columnAllowed(world,rules,route.from,route.to,cell.x(),cell.z()))return true;return false;}
     private String digest() {
@@ -342,6 +539,16 @@ public final class RoadLayout {
             }
             writeRoutes(out, routes);
             writeRoutes(out, foundingRoutes);
+            writeTowers(out, towers);
+            for (var provision : provisions) {
+                out.writeInt(provision.slices.size());
+                for (var slice : provision.slices) {
+                    out.writeLong(slice.key);
+                    out.writeInt(slice.codes.length);
+                    for (int code : slice.codes) out.writeInt(code);
+                }
+                writeTowers(out, provision.towers);
+            }
             out.writeInt(hubs.size());
             for (var h : hubs) {
                 out.writeInt(h.x());
@@ -374,6 +581,14 @@ public final class RoadLayout {
         }
     }
 
+    private static void writeTowers(DataOutputStream out, List<RoadTower> towers) throws IOException {
+        out.writeInt(towers.size());
+        for (var tower : towers) {
+            out.writeInt(tower.x()); out.writeInt(tower.z()); out.writeInt(tower.along().get2DDataValue());
+            out.writeInt(tower.width()); out.writeInt(tower.run());
+            out.writeInt(tower.entryY()); out.writeInt(tower.exitY()); out.writeBoolean(tower.lift());
+        }
+    }
     private static void writeRoutes(DataOutputStream out,List<Route> routes)throws IOException{
         out.writeInt(routes.size());
         for(var route:routes){

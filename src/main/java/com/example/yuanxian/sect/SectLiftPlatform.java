@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 public final class SectLiftPlatform extends Entity {
     public static final float THICKNESS = .25F;
     private static final double SPEED = .10;
-    private static final int MAX_RISE = 128;
+    public static final int MAX_RISE = 128;
     private static final EntityDataAccessor<Boolean> WIDE =
         SynchedEntityData.defineId(SectLiftPlatform.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> MOVING =

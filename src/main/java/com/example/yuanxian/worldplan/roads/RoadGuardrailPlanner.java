@@ -2,12 +2,24 @@ package com.example.yuanxian.worldplan.roads;
 
 import java.util.*;
 import java.util.function.*;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import static com.example.yuanxian.worldplan.roads.RoadPlan.Cell;
 import static com.example.yuanxian.worldplan.roads.RoadAStar.Point;
 
 /** 仅选择现有石缘上的危险路段，保持外轮廓单链护栏；中央通行面与城门端部始终不放护栏。 */
 public final class RoadGuardrailPlanner {
     private static final int[][] DIRECTIONS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+    private record Offset(int dx, int dz, int distance) {}
+    private static final List<Offset> NEAREST = offsets();
+
+    private static List<Offset> offsets() {
+        var offsets = new ArrayList<Offset>();
+        for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++)
+            offsets.add(new Offset(dx, dz, dx * dx + dz * dz));
+        offsets.sort(Comparator.comparingInt(Offset::distance));
+        return List.copyOf(offsets);
+    }
     private RoadGuardrailPlanner() {}
 
     public static List<Cell> apply(List<Cell> cells, List<Point> line, RoadGuardrailRules rules,
@@ -17,12 +29,16 @@ public final class RoadGuardrailPlanner {
 
     public static List<Cell> applyNetwork(List<Cell> cells, List<List<Point>> lines, RoadGuardrailRules rules,
                                           int curbRise2, int seaLevel, ToIntBiFunction<Integer, Integer> ground) {
-        Map<Long, Cell> all = new HashMap<>();
+        var all = new Long2ObjectOpenHashMap<Cell>(cells.size());
         cells.forEach(c -> all.put(c.key(), c));
-        Map<Long, Integer> indices = new HashMap<>();
+        var indices = new Long2IntOpenHashMap();
+        indices.defaultReturnValue(-1);
         for (var line : lines) {
             for (int i = 0; i < line.size(); i++) {
-                indices.merge(Cell.key(line.get(i).x(), line.get(i).z()), Math.min(i, line.size() - 1 - i), Math::min);
+                long key = Cell.key(line.get(i).x(), line.get(i).z());
+                int nearest = Math.min(i, line.size() - 1 - i);
+                int old = indices.get(key);
+                if (old < 0 || nearest < old) indices.put(key, nearest);
             }
         }
         Map<Long, Cell> eligible = new HashMap<>();
@@ -33,15 +49,14 @@ public final class RoadGuardrailPlanner {
             if (c.cut() == RoadCut.FLUSH && surroundedByGrade(c, all)) continue;
             int nearest = -1, best = Integer.MAX_VALUE;
             Point point = null;
-            for (int dx = -8; dx <= 8; dx++) {
-                for (int dz = -8; dz <= 8; dz++) {
-                    Integer index = indices.get(Cell.key(c.x() + dx, c.z() + dz));
-                    int d = dx * dx + dz * dz;
-                    if (index != null && (d < best || d == best && index < nearest)) {
-                        nearest = index;
-                        best = d;
-                        point = new Point(c.x() + dx, c.z() + dz);
-                    }
+            for (var offset : NEAREST) {
+                if (offset.distance > best) break;
+                int x = c.x() + offset.dx, z = c.z() + offset.dz;
+                int index = indices.get(Cell.key(x, z));
+                if (index >= 0 && (nearest < 0 || index < nearest)) {
+                    nearest = index;
+                    best = offset.distance;
+                    point = new Point(x, z);
                 }
             }
             if (nearest < rules.endGap) continue;

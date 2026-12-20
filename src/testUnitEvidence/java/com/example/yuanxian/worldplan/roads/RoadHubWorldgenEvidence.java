@@ -56,7 +56,7 @@ public final class RoadHubWorldgenEvidence {
                 }
                 for (var link : hub.connectors()) for (var p : link.points()) {
                     level.getChunk(p.x() >> 4, p.z() >> 4);
-                    RoadPaver.verifyBuilt(level, world, rules, layout.at(p.x(), p.z()));
+                    RoadPaver.verifyBuilt(level, world, rules, layout, layout.at(p.x(), p.z()));
                     columns++;
                 }
                 int fixtures = 0;
@@ -65,7 +65,7 @@ public final class RoadHubWorldgenEvidence {
                         var cell = layout.at(x, z);
                         if (cell == null || cell.fixture() == RoadPlan.Fixture.NONE) continue;
                         level.getChunk(x >> 4, z >> 4);
-                        RoadPaver.verifyBuilt(level, world, rules, cell);
+                        RoadPaver.verifyBuilt(level, world, rules, layout, cell);
                         fixtures++;
                         columns++;
                     }

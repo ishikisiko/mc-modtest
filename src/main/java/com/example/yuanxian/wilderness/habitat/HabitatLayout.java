@@ -61,7 +61,7 @@ public record HabitatLayout(HabitatRules rules,List<Site> sites,Map<String,Strin
                 if(occupiesMine.test(candidate))continue;
                 boolean valid=true;
                 int roadMargin=radius+rules.integer("road_margin");
-                for(int dx=-roadMargin;dx<=roadMargin&&valid;dx++)for(int dz=-roadMargin;dz<=roadMargin;dz++)if(roads.at(x+dx,z+dz)!=null){valid=false;break;}
+                for(int dx=-roadMargin;dx<=roadMargin&&valid;dx++)for(int dz=-roadMargin;dz<=roadMargin;dz++)if(roads.occupied(x+dx,z+dz)){valid=false;break;}
                 for(int dx=-radius;dx<=radius&&valid;dx++)for(int dz=-radius;dz<=radius;dz++){
                     if(!world.coreRegionAt(x+dx,z+dz).map(WorldPlan.Region::id).orElse("").equals(rules.region)||Math.abs(world.surfaceY(x+dx,z+dz)-y)>rules.integer("maximum_slope")){valid=false;break;}
                 }

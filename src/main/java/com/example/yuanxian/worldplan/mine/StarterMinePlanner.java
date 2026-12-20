@@ -134,7 +134,7 @@ public final class StarterMinePlanner {
         int lowest=Integer.MAX_VALUE,highest=Integer.MIN_VALUE;
         for(int z=0;z<def.depth;z++)for(int x=0;x<def.width;x++){
             int wx=layout.worldX(x,z),wz=layout.worldZ(x,z);
-            if(roads.at(wx,wz)!=null)throw new Rejected("矿场本体侵入已有官道");
+            if(roads.occupied(wx,wz))throw new Rejected("矿场本体侵入已有官道或预留接路");
             if(!world.coreRegionAt(wx,wz).map(WorldPlan.Region::id).orElse("").equals(layout.region))
                 throw new Rejected("矿场越过初始城所在州域");
             int natural=world.surfaceY(wx,wz);

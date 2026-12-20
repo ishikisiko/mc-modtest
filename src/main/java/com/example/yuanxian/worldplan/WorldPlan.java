@@ -231,12 +231,14 @@ public final class WorldPlan {
                     for(int pz:new int[]{access.minZ(),(access.minZ()+access.maxZ())/2,access.maxZ()})
                         if(!coreRegionAt(px,pz).map(Region::id).orElse("").equals(region.id()))valid=false;
                 if(!valid)continue;
-                for(var reserved:reservations)if(overlaps(body,reserved)||overlaps(access,reserved)){valid=false;break;}
+                // 地块各自的禁建区之外还要留一条能转弯的公共通道。不能等封住州界或山门后再试寻路。
+                var ring=roadRing(body);
+                for(var reserved:reservations)if(overlaps(ring,reserved)||overlaps(access,reserved)){valid=false;break;}
                 if(Math.abs((long)spawn.x-(x+layout.width/2))<layout.width/2+m+rules.spawnSkirt&&Math.abs((long)spawn.z-(z+layout.depth/2))<layout.depth/2+m+rules.spawnSkirt)valid=false;
                 for(var old:chosen){var oldBody=r.footprint(old);
-                    if(overlaps(body,oldBody)||overlaps(access,oldBody)||overlaps(body,r.exitClearance(old))
+                    if(overlaps(ring,oldBody)||overlaps(access,oldBody)||overlaps(body,r.exitClearance(old))
                         ||StrictMath.hypot(site.gateX()-old.gateX(),site.gateZ()-old.gateZ())<r.spacing){valid=false;break;}}
-                if(!valid)continue;
+                if(!valid||!ownsRoadRing(region,ring))continue;
                 if(!layout.terrain.hasCavern()){accepted=site;break;}
                 // Prefer a natural rise behind the entry among the valid surveyed sites.
                 int rise=naturalTerrainY(x+layout.width/2,z+layout.depth*3/4)-surface;
@@ -250,6 +252,25 @@ public final class WorldPlan {
     }
     private static boolean overlaps(RegionGeometry.Reservation a,RegionGeometry.Reservation b){
         return a.minX()<=b.maxX()&&a.maxX()>=b.minX()&&a.minZ()<=b.maxZ()&&a.maxZ()>=b.minZ();
+    }
+
+    /** 复用山门外转向场的尺度，只影响选址。最终写权限仍然止于原有地块边缘。 */
+    private int roadGap() { return rules.sectPlacement == null ? 0 : rules.sects.buffer; }
+
+    private RegionGeometry.Reservation roadRing(RegionGeometry.Reservation plot) {
+        int gap = roadGap();
+        return new RegionGeometry.Reservation(plot.id(), plot.minX() - gap, plot.minZ() - gap,
+                plot.maxX() + gap, plot.maxZ() + gap);
+    }
+
+    private boolean ownsRoadRing(Region region, RegionGeometry.Reservation ring) {
+        if (roadGap() == 0 || ownsCoreRectangle(region, ring.minX(), ring.minZ(), ring.maxX(), ring.maxZ())) return true;
+        // 靠近扭曲州界时保守矩形可能过宽。变换无折叠，检查四边实际列，不缩小转向空间。
+        for (int x = ring.minX(); x <= ring.maxX(); x++)
+            if (coreRegionAt(x, ring.minZ()).orElse(null) != region || coreRegionAt(x, ring.maxZ()).orElse(null) != region) return false;
+        for (int z = ring.minZ(); z <= ring.maxZ(); z++)
+            if (coreRegionAt(ring.minX(), z).orElse(null) != region || coreRegionAt(ring.maxX(), z).orElse(null) != region) return false;
+        return true;
     }
     public List<BuildingLocation> qianzhenBuildings(){
         if(qianzhen==null)return List.of();var r=rules.qianzhen;
@@ -380,6 +401,8 @@ public final class WorldPlan {
                 // Every warp displacement lies in [-amplitude,+amplitude]^2. A half-plane is
                 // linear, so all four expanded corners prove ownership of the COMPLETE rectangle.
                 if(!ownsCoreRectangle(host,x-m,z-m,x+bundle.width+m-1,z+bundle.depth+m-1))continue;
+                if(!ownsRoadRing(host,roadRing(new RegionGeometry.Reservation(bundle.cityId,x-m,z-m,
+                        x+bundle.width+m-1,z+bundle.depth+m-1))))continue;
                 int naturalSurface=(int)StrictMath.floor(naturalValues(x+bundle.width/2.0,z+bundle.depth/2.0).height);
                 int origin=switch(bundle.verticalMode) {
                     case "absolute" -> bundle.anchorY;
@@ -499,7 +522,7 @@ public final class WorldPlan {
     private Qianzhen chooseQianzhen(){
         var r=rules.qianzhen;if(r==null)return null;
         var host=regions.stream().filter(p->p.id().equals(r.host)).findFirst().orElseThrow();double[] center=geometry.unwarp(host.x,host.z);
-        int half=r.size/2,extent=half+r.margin,clearance=r.structureBuffer;
+        int half=r.size/2,extent=half+r.margin,clearance=r.structureBuffer+roadGap();
         for(int attempt=0;attempt<r.attempts;attempt++){
             long siteSeed=hash(seed,r.host.hashCode(),attempt,r.salt);double angle=unit(mix(siteSeed))*2*StrictMath.PI;
             double radius=StrictMath.sqrt(unit(mix(siteSeed^0x5149414eL)))*r.searchRadius;
@@ -514,6 +537,8 @@ public final class WorldPlan {
                 var context=sample(cx+dx,cz+dz);if(!context.core()||!context.regionId().equals(r.host))valid=false;
             }
             if(!valid||!r.biomes.contains(sample(cx,cz).biome()))continue;
+            if(!ownsRoadRing(host,new RegionGeometry.Reservation(r.id,cx-extent-clearance,cz-extent-clearance,
+                    cx+extent+clearance-1,cz+extent+clearance-1)))continue;
             int[] heights=new int[9];int i=0;
             for(int dx:r.sampleFractions())for(int dz:r.sampleFractions()){
                 int value=surfaceY(cx+dx*half,cz+dz*half);heights[i++]=value;
@@ -537,7 +562,7 @@ public final class WorldPlan {
     }
     private List<Settlement> chooseSettlements(){
         var r=rules.settlements;if(r==null)return List.of();
-        List<Settlement> selected=new ArrayList<>();int extent=r.size/2+r.margin,clearance=r.structureBuffer;
+        List<Settlement> selected=new ArrayList<>();int extent=r.size/2+r.margin,clearance=r.structureBuffer+roadGap();
         for(var region:regions){
             if(selected.size()>=r.maximumSites)break;
             if(!r.allowWalled&&walled(region))continue;
@@ -552,7 +577,8 @@ public final class WorldPlan {
                 int spawnMargin=extent+clearance+rules.spawnPadRadius+rules.spawnSkirt;
                 if(Math.abs(cx-spawn.x)<=spawnMargin&&Math.abs(cz-spawn.z)<=spawnMargin)continue;
                 boolean valid=true;
-                for(var previous:selected)if(intersects(previous,r.margin+clearance,r.size,cx-extent,cz-extent,cx+extent-1,cz+extent-1)){valid=false;break;}
+                for(var previous:selected)if(intersects(previous,r.margin+clearance,r.size,cx-extent-r.structureBuffer,
+                        cz-extent-r.structureBuffer,cx+extent+r.structureBuffer-1,cz+extent+r.structureBuffer-1)){valid=false;break;}
                 if(!valid)continue;
                 // Complete footprint stays in one eligible region, including its transition skirt.
                 for(int dx:new int[]{-extent,0,extent-1})for(int dz:new int[]{-extent,0,extent-1}){
@@ -560,6 +586,8 @@ public final class WorldPlan {
                     if(!context.core()||!context.regionId().equals(region.id()))valid=false;
                 }
                 if(!valid||!r.biomes.contains(sample(cx,cz).biome()))continue;
+                if(!ownsRoadRing(region,new RegionGeometry.Reservation(region.id(),cx-extent-clearance,
+                        cz-extent-clearance,cx+extent+clearance-1,cz+extent+clearance-1)))continue;
                 int[] offsets=r.sampleOffsets(),heights=new int[offsets.length*offsets.length];int i=0;
                 for(int dx:offsets)for(int dz:offsets){
                     int h=surfaceY(cx+dx,cz+dz);heights[i++]=h;

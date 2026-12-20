@@ -62,6 +62,7 @@ final class RoadDirections {
     }
 
     private final Map<Long, Vertex> vertices = new HashMap<>();
+    private final Map<Vertex, Map<Vertex, Integer>> transfers = new HashMap<>();
     private int search;
 
     private Vertex vertex(int x2, int z2) {
@@ -69,6 +70,16 @@ final class RoadDirections {
     }
 
     RoadDirections(List<RoadLayout.Route> routes, RoadRules rules) {
+        this(routes, rules, List.of());
+    }
+
+    RoadDirections(List<RoadLayout.Route> routes, RoadRules rules, List<RoadTower> towers) {
+        for (var tower : towers) {
+            var a = vertex(2 * tower.entry().x(), 2 * tower.entry().z());
+            var b = vertex(2 * tower.exit().x(), 2 * tower.exit().z());
+            transfers.computeIfAbsent(a, v -> new HashMap<>()).put(b, tower.walkingLength());
+            transfers.computeIfAbsent(b, v -> new HashMap<>()).put(a, tower.walkingLength());
+        }
         for (var route : routes) {
             var line = route.points();
             var first = line.getFirst();
@@ -98,7 +109,7 @@ final class RoadDirections {
 
     /** 只在构造不可变布局时建图一次。缓存中保留出口及里程，宗门名称在读牌时按当前命簿解析。 */
     static Map<Long, Guide> index(List<RoadLayout.Route> routes, List<Hub> hubs, RoadRules rules,
-                                  RoadStairPlanner.Treads road) {
+                                  RoadStairPlanner.Treads road, List<RoadTower> towers) {
         RoadDirections graph = null;
         var guides = new HashMap<Long, Guide>();
         for (var hub : hubs) {
@@ -108,7 +119,7 @@ final class RoadDirections {
                 if (c != null && c.fixture() == Fixture.SIGNPOST) posts.add(c.key());
             }
             if (posts.isEmpty()) continue;
-            if (graph == null) graph = new RoadDirections(routes, rules);
+            if (graph == null) graph = new RoadDirections(routes, rules, towers);
             var guide = graph.guide(hub);
             for (long post : posts) guides.putIfAbsent(post, guide);
         }
@@ -192,7 +203,9 @@ final class RoadDirections {
 
     private void relax(PriorityQueue<Visit> queue, Visit visit, Vertex next) {
         var from = visit.vertex;
-        double distance = visit.distance + StrictMath.hypot(next.x2 - from.x2, next.z2 - from.z2) / 2;
+        var flight = transfers.getOrDefault(from, Map.of()).get(next);
+        double distance = visit.distance + (flight == null
+                ? StrictMath.hypot(next.x2 - from.x2, next.z2 - from.z2) / 2 : flight);
         if (next.search == search && distance >= next.distance) return;
         next.search = search;
         next.distance = distance;

@@ -6,7 +6,7 @@
 
 从 0.168.0 起，三档地图和外域共用普通地表起伏规则。 平缓台面和短陡坡由种子、原有海拔及局部起伏共同决定，台面标高随位置缓慢变化。海岸附近逐步减弱调整。城镇、宗门、官道、矿口和特色群系先按各自规则选址。普通地表的调整在工程和特色地貌周围逐渐减弱，避免破坏接路和局部地形。配置在 `blueprints/worldplan/rules_v11.json` 的 `surface_relief`。
 
-小地图按外圈州城实际占地检查环带。某州的宗门地块排不下时，会在该州重新安排各地块的顺序。支路优先尝试附近接点，必要时从其他方向接入。支路接不通或超过目标长度时，规划器会在预算内试换宗门落点并重新校验全网。最终存档保存采用的排除坐标与路网，重开时据此还原选址。开局矿场先检查官道干线，干线候选用尽后可检查出生州已接通的宗门支路。
+小地图按外圈州城实际占地检查环带。某州的宗门地块排不下时，会在该州重新安排各地块的顺序。山门支路接入同州主干；超过目标长度时，规划器在预算内试换宗门落点并重新校验全网。最终存档保存采用的排除坐标与路网，重开时据此还原选址。开局矿场先检查官道干线，干线候选用尽后可检查出生州已接通的宗门支路。
 
 > 0.128.1：中州西坡中段生成灰瓦庄园，替换已获准的31栋民居，保留外围公共巷道。大门外管家办理100枚上品灵石购房，服务器保留产权和完整禁入范围，未售出时禁入，购买后暂时对所有玩家开放；`player_estates` 与实际切片共同进入城市冻结摘要。见[庄园购买](../features/estate-purchase.md)。独立蓝图与外观预览仍保留各自证据边界。
 
@@ -155,6 +155,8 @@ H/click/drag input on a real client for the entry, map and ordinary-world messag
 and limitations are recorded in `docs/testing/2026-10-19-world-atlas.md`.
 
 ## 0.107.0 八城官道生成
+
+0.211.0 新世界的入口是 `ShudaoPlanner`。`WorldPlan` 选址时预留转向空间，`RoadSurvey` 并行连接城门、关隘和山门。`RoadFoundation` 在全幅并集上使用 `RoadGrade` 计算半格标高；`RoadApproach` 和 `RoadTower` 负责换层。缓存格式 8 中，`at` 表示水平占地，`treadsAt` 返回该列各层的固定踏面。桥墩、洞廊、井道和阶楼使用 `RoadConstruction` 统一计算写入及避让范围。创宗支路独立保存在 `provisions`，不加入开档施工切片。见[山路、桥廊和阶楼](../features/intercity-roads.md#02110-山路桥廊和阶楼)。
 
 0.207.0 起，`RoadTerracedHub` 组织单轴和双轴台地、复合岔口，`RoadJunctionGrades` 统一求解各枢纽与引道的标高。`RoadStairPlanner` 确定踏面后，`RoadHubFinishes` 在石缘安放设施。`RoadDirections` 按冻结路段计算去向，`RoadSignpostBlock` 在玩家读牌时查询宗门名。施工、检查和缓存范围见[错台广场和指路牌](../features/intercity-roads.md#02070-错台广场和指路牌)。
 

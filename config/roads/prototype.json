@@ -410,7 +410,7 @@
       "target_spacing": 80,
       "max_expansions": 120000,
       "search_margin": 256,
-      "approach_half_width": 9
+      "approach_half_width": 13
     },
     "junctions": {
       "tee_radius": 5,
@@ -430,5 +430,15 @@
     "max_depth": 48,
     "pier_spacing": 16,
     "cost_depth": 1
+  },
+  "engineering": {
+    "flight_run": 8,
+    "tower_rise": 32,
+    "lift_min_rise": 16,
+    "trestle_drop": 4,
+    "gallery_cover": 6,
+    "contour_length": 128,
+    "contour_offsets": [16, 32, 48],
+    "survey_step": 8
   }
 }

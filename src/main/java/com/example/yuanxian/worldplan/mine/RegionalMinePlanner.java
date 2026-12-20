@@ -93,7 +93,7 @@ public final class RegionalMinePlanner {
             int protectedHigh=high+(site.lined(d,cell.z())?d.caves.seal:0);
             if(low<d.placement.minimumY()||protectedHigh>=d.placement.maximumY())throw new IllegalArgumentException("普通矿口通道超过世界高度");
             if(!world.coreRegionAt(x,z).map(WorldPlan.Region::id).orElse("").equals(layout.region))throw new IllegalArgumentException("普通矿口通道越过州域");
-            if(roads.at(x,z)!=null||starter.filter(s->s.pathAt(x,z)!=null).isPresent()||world.intersectsCity(x,z,x,z)||world.intersectsSettlements(x,z,x,z)||world.intersectsSects(x,z,x,z)||world.reserved(x,low,z)||world.reserved(x,protectedHigh,z))throw new IllegalArgumentException("普通矿口通道触及保留区域");
+            if(roads.occupied(x,z)||starter.filter(s->s.pathAt(x,z)!=null).isPresent()||world.intersectsCity(x,z,x,z)||world.intersectsSettlements(x,z,x,z)||world.intersectsSects(x,z,x,z)||world.reserved(x,low,z)||world.reserved(x,protectedHigh,z))throw new IllegalArgumentException("普通矿口通道触及保留区域");
             if(cell.z()>=d.depth&&high>world.surfaceY(x,z)-d.caves.cover)throw new IllegalArgumentException("延长通道缺少天然覆盖");
         }
     }
@@ -109,7 +109,7 @@ public final class RegionalMinePlanner {
             int wx=layout.worldX(x,z),wz=layout.worldZ(x,z),surface=world.surfaceY(wx,wz);
             if(!world.coreRegionAt(wx,wz).map(WorldPlan.Region::id).orElse("").equals(layout.region))throw new IllegalArgumentException("越过州域");
             if(surface<Math.max(world.rules().seaLevel+1,def.placement.minimumLandY()))throw new IllegalArgumentException("地面包含水域");
-            if(roads.at(wx,wz)!=null||world.reserved(wx,surface,wz))throw new IllegalArgumentException("覆盖道路或保留区域");
+            if(roads.occupied(wx,wz)||world.reserved(wx,surface,wz))throw new IllegalArgumentException("覆盖道路或保留区域");
             low=Math.min(low,surface);high=Math.max(high,surface);
             if(high-low>def.placement.surfaceSpread()||Math.abs(layout.surface(world,def,wx,wz)-surface)>def.placement.terrainAdjustment())throw new IllegalArgumentException("地形改动过大");
         }

@@ -164,7 +164,7 @@ public final class WorldRoadPlanner {
     public static boolean columnAllowed(WorldPlan world,RoadRules rules,String from,String to,int x,int z) {
         var sect=world.sectSite(from);
         if(sect.isPresent())return to.equals(sect.get().regionId())&&SectRoadPlanner.columnAllowed(world,rules,sect.get(),x,z);
-        return columnAllowed(world,rules,from,to,x,z,world.surfaceY(x,z));
+        return columnAllowed(world,rules,from,to,x,z,world.cities().isEmpty() ? world.surfaceY(x,z) : 0);
     }
     static boolean columnAllowed(WorldPlan world,RoadRules rules,String from,String to,int x,int z,int surface) {
         if(!legalBorderCrossing(world,rules,from,to,x,z))return false;
@@ -183,7 +183,9 @@ public final class WorldRoadPlanner {
         // square must not cut the explicitly authored exterior public exit.
         var spawn=world.spawn();int pad=world.rules().spawnPadRadius;
         if(Math.abs((long)x-spawn.x())<=pad&&Math.abs((long)z-spawn.z())<=pad)return false;
-        return !world.reserved(x,Math.max(surface,world.rules().seaLevel),z);
+        // 八城地图的场地、城域、宗门和出生点上面已按整列排除，桥墩或洞廊也不借地高放宽权限。
+        return world.cities().isEmpty() ? !world.reserved(x,Math.max(surface,world.rules().seaLevel),z)
+                : !world.graph().geometry().reserved(x,z,0);
     }
     static boolean legalBorderCrossing(WorldPlan world,RoadRules rules,String from,String to,int x,int z) {
         for(var b:world.borders())if(b.gate()&&((b.a().equals(from)&&b.b().equals(to))||(b.a().equals(to)&&b.b().equals(from)))) {
