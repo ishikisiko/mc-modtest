@@ -234,30 +234,44 @@
   "shelves": [
     {
       "position": [
-        117,
-        72,
-        34
+        170,
+        89,
+        195
       ],
       "reader": [
-        118,
-        72,
-        34
+        170,
+        89,
+        194
       ],
-      "facing": "east"
+      "facing": "north",
+      "building": "藏经阁",
+      "room": [
+        161,
+        180,
+        177,
+        198
+      ]
     }
   ],
   "linlang": {
     "position": [
-      118,
-      72,
-      35
+      154,
+      74,
+      65
     ],
     "reader": [
-      119,
-      72,
-      35
+      154,
+      74,
+      64
     ],
-    "facing": "east"
+    "facing": "north",
+    "building": "琳琅阁",
+    "room": [
+      144,
+      54,
+      162,
+      66
+    ]
   },
   "road_port": {
     "position": [

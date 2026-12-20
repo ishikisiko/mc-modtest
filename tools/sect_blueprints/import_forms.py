@@ -183,8 +183,7 @@ def export_form(source, key):
     for point, state in steps.items():
         grid[point] = state
 
-    # Service fixtures occupy dry, connected floor near the public entrance.
-    # Reads are explicit, allowing the command and the natural site to use the same positions.
+    # Only the gate steward and courtyard activity cells belong near the public entrance.
     stand = np.zeros(grid.shape, dtype=bool)
     stand[:, 1:-1, :] = ((grid[:, :-2, :] != 0) & (grid[:, :-2, :] != water)
                          & (grid[:, 1:-1, :] == 0) & (grid[:, 2:, :] == 0))
@@ -206,26 +205,11 @@ def export_form(source, key):
     ranked = sorted(nearby-road, key=lambda p: (abs(p[0]-ex)+abs(p[2]-ez)+2*abs(p[1]-ey), p))
     blocked = set()
 
-    def station(is_shelf):
-        for p in ranked:
-            x,y,z=p
-            if not (2<=x<width-2 and 2<=z<depth-2 and 5<=abs(x-ex)+abs(z-ez)<=48):
-                continue
-            if p in blocked or (x,z) in approach_cells:
-                continue
-            for (ax,az), direction in DIRECTIONS.items():
-                reader=(x+ax,y,z+az)
-                if reader in nearby and reader not in blocked and reader!=entry:
-                    fixture='scripture_shelf' if is_shelf else 'linlang_counter'
-                    bottom=f'yuanxian:{fixture}[facing={direction}'
-                    grid[p]=material(bottom+',half=lower]' if is_shelf else bottom+']')
-                    if is_shelf:
-                        grid[x,y+1,z]=material(bottom+',half=upper]')
-                    blocked.update((p,reader))
-                    return {'position':list(p),'reader':list(reader),'facing':direction}
-        raise ValueError(f'{key} 无可达设施面')
-
-    shelf, counter = station(True), station(False)
+    # Interior sites are assigned when authoring each room, independently of the gate approach.
+    rooms_spec = json.loads((folder / 'form.json').read_text())
+    shelves, counter = rooms_spec['shelves'], rooms_spec['linlang']
+    for site in [*shelves, counter]:
+        blocked.update((tuple(site['position']), tuple(site['reader'])))
     rooms = [r for r in info['facades'] if r['name'] in ('弟子居', '丹房')]
     if key=='valley_retreat-main':
         rooms.extend([
@@ -331,7 +315,7 @@ def export_form(source, key):
         'scale':'compact' if rank=='compact' else 'large',
         'blend_margin':16,'vegetation_clearance':0,
         'entry_anchor':list(entry), 'steward':list(steward), 'courtyard_cells':activity,
-        'shelves':[shelf],'linlang':counter,'road_port':{'position':port,'width':3,'facing':facing},
+        'shelves':shelves,'linlang':counter,'road_port':{'position':port,'width':3,'facing':facing},
         'rock':'minecraft:stone','surface':surface_states[0],'surfaces':surface_states,'subsoil':'minecraft:dirt','topsoil_depth':3,'regional_surfaces':{},
         'dry_gate_margin':max(0,min(40,ey-watertop)) if watertop else 0,
         'terrain':{'bounds':[0,0,width,depth],'sha256':field_hash},

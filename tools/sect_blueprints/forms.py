@@ -11,7 +11,7 @@ import struct
 
 from province_capitals.regional.v2.common import write_json
 from sect_blueprints.court_routes import court_probes, validate_court
-from sect_blueprints import columns
+from sect_blueprints import columns, interiors
 
 ROW = columns.ROW
 COLUMN = struct.Struct('<hBB')
@@ -62,11 +62,8 @@ def export_form(source, out, policy):
     ports = [(px+i*dx,py,pz+i*dz) for i in (-1,0,1)]
     probes = [spec['entry_anchor'],spec['steward'],*spec['courtyard_cells'],spec['linlang']['reader'],
               *(s['reader'] for s in spec['shelves']),*ports]
-    facilities = {tuple(spec['linlang']['position']):'yuanxian:linlang_counter[facing='+spec['linlang']['facing']+']'}
-    for shelf in spec['shelves']:
-        x,y,z=shelf['position']
-        for dy,half in enumerate(('lower','upper')):
-            facilities[x,y+dy,z]=f"yuanxian:scripture_shelf[facing={shelf['facing']},half={half}]"
+    facilities = interiors.fixture_blocks(spec)
+    runs = interiors.apply(spec, runs, heights, facilities)
     if not spec['shelves'] or spec['steward'] not in spec['courtyard_cells']:
         raise ValueError(f'宗门设施或站位缺失 {name}')
     facilities.update({tuple(row['position']):row['state'] for row in spec.get('furniture',[])})
