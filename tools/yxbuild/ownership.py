@@ -27,6 +27,8 @@ FAMILIES = {
     'structures': [DATA + 'function/gallery/', DATA + 'function/place/', DATA + 'settlement_meta/'],
 }
 LANG_KEYS = {
+    'encounters': ('block.yuanxian.courtyard_', 'variant.yuanxian.courtyard_',
+                   'tooltip.yuanxian.courtyard.', 'screen.yuanxian.courtyard.'),
     'lord_manors': ('block.yuanxian.manor_', 'manor_part.yuanxian.', 'manor_material.yuanxian.',
                     'tooltip.yuanxian.manor_', 'config.jade.plugin_yuanxian.manor_'),
     'qianji': ('block.yuanxian.qianji_',),

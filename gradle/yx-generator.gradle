@@ -102,6 +102,10 @@ def interpreter = providers.environmentVariable('PYTHON').orElse(
 def catalog = new JsonSlurper().parseText(providers.exec {
     commandLine interpreter, '-B', '-m', 'tools.yxbuild.catalog'
 }.standardOutput.asText.get())
+// 只在任务图实际需要遗迹或古迹时取词条，编译和纯逻辑测试不读取中文表。
+def languageInputs = providers.exec {
+    commandLine interpreter, '-B', '-m', 'tools.yxbuild.catalog', '--language-inputs'
+}.standardOutput.asText.map { new JsonSlurper().parseText(it) }
 def generatedRoot = layout.buildDirectory.dir('generated')
 def requested = providers.gradleProperty('yxCityWorkers').getOrElse('3').toInteger()
 if (requested < 1) throw new GradleException('yxCityWorkers 必须大于零')
@@ -129,7 +133,11 @@ catalog.jobs.each { owner, spec ->
         root.set(layout.projectDirectory)
         generated.set(generatedRoot)
         result.set(generatedRoot.map { it.dir(owner) })
-        recipe.set(JsonOutput.toJson(spec))
+        if (spec.scopedLanguage) {
+            recipe.set(languageInputs.map { selected -> JsonOutput.toJson(spec + [language: selected[owner]]) })
+        } else {
+            recipe.set(JsonOutput.toJson(spec))
+        }
         tools.set(JsonOutput.toJson(effectiveTools))
         python.set(interpreter)
         usesService(generatorPool)

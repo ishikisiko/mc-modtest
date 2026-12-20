@@ -18,7 +18,7 @@ from tools.runtime_resources.pack import CONFIG, encoded, pack, png_recompress
 from tools.runtime_resources.read import DirectoryResources
 from tools.runtime_resources.test_structural import tile
 from tools.yxbuild import capital_exports, colab, worker
-from tools.yxbuild.catalog import JOBS, ROOT
+from tools.yxbuild.catalog import ASSET, DATA, JOBS, LANG, ROOT, language_inputs
 from tools.yxbuild.colab import main as colab_main, q
 from tools.yxbuild.files import digest, inventory, publishing, save, write
 from tools.yxbuild.guidebook import assemble as assemble_guide
@@ -168,6 +168,44 @@ class ColabTest(unittest.TestCase):
 
 
 class OwnerTest(unittest.TestCase):
+    def test_only_structural_translations_affect_their_producers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write(root / DATA / 'ruins/danxia.json', dict(manual='yuanxian:manual'))
+            write(root / DATA / 'yuanxian/technique/manual.json', dict(translation_key='technique.manual'))
+            path = root / ASSET / 'lang/zh_cn.json'
+            labels = {'block.yuanxian.dungeon_seal': '封印', 'technique.manual': '心法', 'menu.other': '界面'}
+            write(path, labels)
+            before = language_inputs(root)
+            self.assertEqual(set(before), {key for key, job in JOBS.items() if job.get('scopedLanguage')})
+            for owner in before:
+                self.assertNotIn(LANG, JOBS[owner]['sources'])
+            for key, affected in [('menu.other', []), ('technique.manual', ['encounters']),
+                                  ('block.yuanxian.dungeon_seal', ['capital_world'])]:
+                write(path, {**labels, key: '改变'})
+                after = language_inputs(root)
+                self.assertEqual([owner for owner in before if before[owner] != after[owner]], affected)
+
+    def test_fragment_reads_but_does_not_take_ownership_of_another_translation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            job = dict(task='fixture', owner='encounters', args=['fixture.py'], tracked=True, check=False,
+                       fragment=True, scopedLanguage=True, language={'source': 'original'})
+            source = folder / 'fixture.py'
+            script = ("import json, pathlib\n"
+                      "p = pathlib.Path('src/main/resources/assets/yuanxian/lang/zh_cn.json')\n"
+                      "words = json.loads(p.read_text())\n"
+                      "words['owned'] = words['source'] + ' !'\n")
+            source.write_text(script + 'p.write_text(json.dumps(words))')
+            dest = folder / 'result'
+            run(job, {'fixture.py': source}, dest, {})
+            fragment = dest / 'fragments/assets/yuanxian/lang/zh_cn.json'
+            self.assertEqual(json.loads(fragment.read_text()), {'owned': 'original !'})
+            source.write_text(script + "words['source'] = 'replaced'\np.write_text(json.dumps(words))")
+            with self.assertRaisesRegex(ValueError, '其他作者'):
+                run(job, {'fixture.py': source}, dest, {})
+            self.assertEqual(json.loads(fragment.read_text()), {'owned': 'original !'})
+
     def test_default_plan_does_not_request_an_unbuilt_standalone_city(self):
         with tempfile.TemporaryDirectory() as tmp, patch('tools.yxbuild.receipts.ROOT', Path(tmp)):
             with patch('sys.stdout', new=io.StringIO()) as log:

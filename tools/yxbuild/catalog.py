@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import shlex
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,7 +70,7 @@ ARTS = ['tools/realm_arts_runtime/**', 'tools/realm_arts_preview/**', 'tools/ear
 EXCLUDE = ['**/__pycache__/**', '**/*.pyc', '**/*.pyo', '**/.pytest_cache/**', '**/node_modules/**', '**/.DS_Store']
 JOBS = {}
 FRAGMENTS = {'lord_manors', 'qianji', 'housing', 'kitchen', 'beast_materials', 'bags',
-             'technique_growth', 'street_furniture', 'roads'}
+             'technique_growth', 'street_furniture', 'roads', 'encounters'}
 
 
 def job(name, owner, command, sources, *, upstream=None, package=True, tracked=False,
@@ -86,6 +87,8 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
                        upstream=upstream or {}, package=package and not check, tracked=tracked, check=check, node=node)
     if owner in FRAGMENTS:
         JOBS[owner]['fragment'] = True
+    if owner in ('encounters', 'capital_world'):
+        JOBS[owner]['scopedLanguage'] = True
     if owner in ('province_capitals', 'province_capitals_v9', 'province_capitals_v10',
                  'capital_facilities', 'capital_donors'):
         JOBS[owner]['parallelCities'] = True
@@ -294,7 +297,7 @@ job('yxDungeonLoot', 'dungeon_loot', '-m tools.dungeons.loot --out build/generat
      DATA + 'spirit_stones/denominations.json', DATA + 'forging/ingots.json',
      DATA + 'alchemy/rules.json', DATA + 'kitchen/rules.json'])
 job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
-    [*CITY_CODE, *WORLD, *MODSET, *MANOR, *LANGUAGE, 'blueprints/qianji/**', 'tools/qianji/**',
+    [*CITY_CODE, *WORLD, *MODSET, *MANOR, 'tools/language_assets.py', 'blueprints/qianji/**', 'tools/qianji/**',
      'tools/tianheng/**', 'blueprints/tianheng/**', FONT], package=False, node=True, exclude=DUNGEON_LOOT)
 CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**', 'config/roads/prototype.json',
               'tools/tianheng/components.py', 'tools/tianheng/runtime.py', 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',
@@ -348,6 +351,20 @@ job('generateRoadPorts', 'roads', '-m tools.yxbuild.gates merge',
                             'lord_manors': ['resources/assets/yuanxian/textures/block/lord_manors/**']})
 
 
+def language_inputs(root):
+    # 丹霞遗迹将功法名写入告示牌。古迹构件校验只读取自己负责的中文键。
+    # 两者都按本次实际值进入任务声明，普通界面文案不会使结构重新施工。
+    from tools.language_assets import load_language
+    zh = load_language((root / ASSET / 'lang/zh_cn.json').read_text(encoding='utf-8'))
+    manual = json.loads((root / DATA / 'ruins/danxia.json').read_bytes())['manual'].split(':')[1]
+    technique = json.loads((root / DATA / 'yuanxian/technique' / (manual + '.json')).read_bytes())
+    key = technique['translation_key']
+    return {
+        'encounters': {key: zh[key]},
+        'capital_world': {name: value for name, value in zh.items() if name.startswith('block.yuanxian.dungeon_')},
+    }
+
+
 def tool_versions():
     import importlib.metadata as packages
     import platform
@@ -370,6 +387,9 @@ def tool_versions():
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--language-inputs']:
+        print(json.dumps(language_inputs(ROOT)))
+        sys.exit(0)
     from tools.runtime_resources.cache import reader_sources
     print(json.dumps(dict(jobs=JOBS, versions=tool_versions(),
                           readers=[file.relative_to(ROOT).as_posix() for file in reader_sources()])))

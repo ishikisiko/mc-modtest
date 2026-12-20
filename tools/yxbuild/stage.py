@@ -98,6 +98,14 @@ def run(job, inputs, destination, runtime):
             folder.mkdir(parents=True)
             for locale in ('zh_cn', 'en_us'):
                 (folder / f'{locale}.json').write_text('{}\n')
+        language = job.get('language')
+        if job.get('scopedLanguage') and language is None:
+            raise ValueError(f'{job["owner"]} 缺少结构用语')
+        if language is not None:
+            zh = work / LANG_DIR / 'zh_cn.json'
+            write(zh, language)
+            if not job.get('fragment'):
+                originals[LANG_DIR + 'zh_cn.json'] = zh.stat().st_mtime_ns
         if 'engine' in job:
             props = work / 'gradle.properties'
             props.write_text('\n'.join(job['engine']) + '\n')
@@ -110,6 +118,14 @@ def run(job, inputs, destination, runtime):
             env.pop(name, None)
         subprocess.run([sys.executable, *job['args']], cwd=work, env=env, check=True)
         if job.get('fragment'):
+            if language is not None:
+                # 告示牌借用的功法名仍由原作者维护，不把它登记为遗迹生成器的输出。
+                from tools.language_assets import language_text
+                translations = load(zh)
+                for key, value in language.items():
+                    if translations.pop(key, None) != value:
+                        raise ValueError(f'{job["owner"]} 修改了其他作者的语言键：{key}')
+                zh.write_text(language_text({}, translations), encoding='utf-8')
             for path in (work / LANG_DIR).glob('*.json'):
                 if path.read_bytes() == b'{}\n':
                     path.unlink()

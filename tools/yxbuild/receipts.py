@@ -10,7 +10,7 @@ import subprocess
 import sys
 from zipfile import ZipFile
 
-from .catalog import JOBS, ROOT, tool_versions
+from .catalog import JOBS, ROOT, language_inputs, tool_versions
 from .files import difference, digest, encode, inventory, load, sha, write
 from .guidebook import entries as guide_entries
 from .resources import indexed_sources
@@ -178,11 +178,15 @@ def explain(build, selections):
             reason = '缺少结果'
         else:
             info = load(manifest)
+            if job.get('scopedLanguage'):
+                job = dict(job, language=language_inputs(ROOT)[owner])
             source = {k: v for k, v in info['inputs'].items() if not k.startswith('build/generated/')}
             actual = {k: current.get(k) for k in selections[owner]}
             diff = difference(source, actual, 3)
             if diff:
                 reason = '输入改变：' + ', '.join(diff)
+            elif 'language' in job and digest(encode([job, info['inputs'], info['tools']])) != info['key']:
+                reason = '结构用语或任务声明改变'
             elif any(not (folder / name).is_file() for name in info['files']):
                 reason = '目录不完整'
             elif previous and any(n in changes for n in ('tools/yxbuild/stage.py', 'tools/yxbuild/files.py',
