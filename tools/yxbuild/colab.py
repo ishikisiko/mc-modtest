@@ -231,7 +231,7 @@ def main():
     send.add_argument('--tests', action='append', default=[])
     send.add_argument('--require', action='append', default=[], help='额外的必要受管输入，例如采集用字体')
     send.add_argument('--jdk', default='/usr/lib/jvm/java-21-openjdk-amd64')
-    send.add_argument('--workers', type=int, default=3)
+    send.add_argument('--workers', type=int, default=3, help='Gradle 与分城生成共用的并发上限，默认 3')
     send.add_argument('--jvmargs', default='-Xmx4g')
     send.add_argument('--reserve-gib', type=int, default=4)
     send.add_argument('--full', action='store_true', help='不依赖远端基底，发送完整当次源码对象')
@@ -240,6 +240,8 @@ def main():
     if not re.fullmatch('[A-Za-z0-9._-]+', args.session) or args.session in ('.', '..'):
         parser.error('会话名无效')
     if args.command == 'submit':
+        if args.workers < 1:
+            parser.error('--workers 必须大于零')
         if args.tests and args.goal not in ('jar', 'test', *FOCUSED_TESTS):
             parser.error('只能在 jar、test 或定向测试入口指定测试')
         if args.goal == 'test' and not args.tests:

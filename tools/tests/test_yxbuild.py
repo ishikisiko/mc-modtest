@@ -145,9 +145,10 @@ class ColabTest(unittest.TestCase):
             with patch.object(sys, 'argv', base + options), patch('sys.stdout', new=io.StringIO()):
                 self.assertEqual(colab_main(), 0)
             self.assertEqual(submit.call_args.args[0].goal, goal)
-        with patch.object(sys, 'argv', base + ['--goal', 'test']), patch('sys.stderr', new=io.StringIO()):
-            with self.assertRaises(SystemExit):
-                colab_main()
+        for invalid in (['--goal', 'test'], ['--workers', '0']):
+            with patch.object(sys, 'argv', base + invalid), patch('sys.stderr', new=io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    colab_main()
         self.assertEqual(submit.call_count, len(goals))
 
     @patch('tools.yxbuild.colab.subprocess.run')
@@ -215,6 +216,9 @@ class OwnerTest(unittest.TestCase):
             self.assertIn('yxDungeonLoot', log.getvalue())
 
     def test_early_capital_exports_have_disjoint_regions_and_join_before_aggregation(self):
+        for stage, owner in [('v8', 'province_capitals'), ('v9', 'province_capitals_v9'), ('v10', 'province_capitals_v10')]:
+            exports, _ = capital_exports.commands(stage)
+            self.assertEqual(JOBS[owner]['parallelCities'], len(exports))
         seven, _ = capital_exports.commands('v9')
         eight, _ = capital_exports.commands('v10')
         self.assertEqual(7, len({c[-1] for c in seven}))

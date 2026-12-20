@@ -1,6 +1,7 @@
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.process.ExecOperations
@@ -30,13 +31,17 @@ abstract class YxStage implements WorkAction<YxStageParameters> {
     @Override
     void execute() {
         def slots = parameters.pool.get().available
-        def width = parameters.width.get()
+        int limit = parameters.width.get()
         def rootDir = parameters.directory.get().asFile
         def interpreter = parameters.interpreter.get()
         def request = parameters.request.get().asFile
-        // 会自行分城并发的导出器一次取得全部名额，其他独立任务各用一个。
+        // 分城任务拿到两个名额即可开始，只从空闲额度补足并发，避免等整批任务全部退出。
+        int width = Math.min(2, limit)
         slots.acquire(width)
         try {
+            while (width < limit && slots.tryAcquire(0L, TimeUnit.SECONDS)) {
+                width++
+            }
             execOperations.exec {
                 workingDir rootDir
                 environment 'YX_CITY_WORKERS', width.toString()
@@ -142,7 +147,7 @@ catalog.jobs.each { owner, spec ->
         python.set(interpreter)
         usesService(generatorPool)
         pool.set(generatorPool)
-        cityWorkers.set(spec.parallelCities ? cityLimit : 1)
+        cityWorkers.set(Math.min(cityLimit, (spec.parallelCities ?: 1) as int))
         scripts.from('tools/yxbuild/files.py', 'tools/yxbuild/stage.py', 'tools/yxbuild/__init__.py')
         sources.from(fileTree(projectDir) {
             include spec.sources

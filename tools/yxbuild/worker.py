@@ -249,8 +249,9 @@ def execute(run):
             env = dict(os.environ, JAVA_HOME=spec['jdk'], PYTHON=sys.executable, PYTHONDONTWRITEBYTECODE='1',
                        OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
             env['PATH'] = str(Path(spec['jdk']) / 'bin') + os.pathsep + env['PATH']
-            command = ['./gradlew', '--console=plain', '--watch-fs', '--max-workers=' + str(spec['workers']),
-                       '-Dorg.gradle.jvmargs=' + spec['jvmargs']]
+            workers = str(spec['workers'])
+            command = ['./gradlew', '--console=plain', '--watch-fs', '--max-workers=' + workers,
+                       '-PyxCityWorkers=' + workers, '-Dorg.gradle.jvmargs=' + spec['jvmargs']]
             update('preflight')
             if shutil.disk_usage(root).free < spec['reserve']:
                 raise RuntimeError('作业剩余空间低于提交时设置的预留量')

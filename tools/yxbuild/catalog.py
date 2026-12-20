@@ -35,6 +35,13 @@ HOUSING = ['blueprints/housing/**', 'tools/house_choices/**', 'tools/complex_hou
            'tools/reference_courtyard/**', *json.loads((ROOT / 'blueprints/housing/generator_inputs.json').read_text())]
 REGIONS = ('beiyuan', 'donghai', 'donghuang', 'lingyue', 'moyu', 'nanjiang', 'ximo', 'zhongzhou')
 REGIONAL = [region for region in REGIONS if region != 'zhongzhou']
+CITY_BATCHES = {
+    'province_capitals': 2,  # 中州导出器和七州共用导出器
+    'province_capitals_v9': len(REGIONAL),
+    'province_capitals_v10': len(REGIONS),
+    'capital_facilities': len(REGIONAL),
+    'capital_donors': len(REGIONAL),
+}
 CAPITAL = 'tools/province_capitals/'
 BLUEPRINT = 'blueprints/province_capitals/'
 CITY_COMPILERS = [CAPITAL + 'game/compile*.py', CAPITAL + 'game/capital_*.py', CAPITAL + 'game/market_support.py']
@@ -90,9 +97,8 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
         JOBS[owner]['fragment'] = True
     if owner in ('encounters', 'capital_world'):
         JOBS[owner]['scopedLanguage'] = True
-    if owner in ('province_capitals', 'province_capitals_v9', 'province_capitals_v10',
-                 'capital_facilities', 'capital_donors'):
-        JOBS[owner]['parallelCities'] = True
+    if owner in CITY_BATCHES:
+        JOBS[owner]['parallelCities'] = CITY_BATCHES[owner]
     if owner == 'capital_donors':
         import importlib.metadata as packages
         try:
