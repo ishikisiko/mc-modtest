@@ -2,6 +2,8 @@
 """Drive DevHost (launcher side) and DevBridge (in game) from the agent's machine.
 
     devhostctl.py status
+    devhostctl.py install build/bundle [--dry-run]       # 源仙客户端分包目录或客户端 ZIP
+    devhostctl.py install-overrides build/overrides       # 单独推送玩法或外观调整
     devhostctl.py deploy build/libs/mymod-1.0.jar        # stop, install, launch, wait in world
     devhostctl.py launch --world dev1 | --title
     devhostctl.py stop | install JAR... | remove NAME | wait | logs [NAME] | crash | shot OUT.png
@@ -23,16 +25,23 @@ from __future__ import annotations
 
 import argparse
 import base64
+from contextlib import contextmanager
 import hashlib
 import json
 import os
+import re
 import secrets
+import shutil
+import stat
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from pathlib import Path
+from typing import BinaryIO
 
 DEFAULT_ENV = Path.home() / ".config" / "devbridge" / "devhost.env"
 # Screens shown while a world loads; any other screen (e.g. the inventory) means the world is up.
@@ -50,7 +59,7 @@ def load_env(path: Path) -> None:
             os.environ.setdefault(k.strip(), v.strip())
 
 
-def call(base_env: str, method: str, path: str, params: dict | None = None, body: bytes | None = None,
+def call(base_env: str, method: str, path: str, params: dict | None = None, body: bytes | BinaryIO | None = None,
          timeout: float = 30) -> dict:
     base = os.environ.get(f"{base_env}_URL", "").rstrip("/")
     token = os.environ.get(f"{base_env}_TOKEN", "")
@@ -62,14 +71,18 @@ def call(base_env: str, method: str, path: str, params: dict | None = None, body
     req = urllib.request.Request(url, data=body, method=method, headers={"Authorization": f"Bearer {token}"})
     if body is not None:
         req.add_header("Content-Type", "application/octet-stream")
+        if not isinstance(body, bytes):
+            req.add_header("Content-Length", str(os.fstat(body.fileno()).st_size))
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         try:
-            return json.loads(e.read().decode("utf-8"))
+            result = json.loads(e.read().decode("utf-8"))
         except ValueError:
-            return {"ok": False, "error": f"HTTP {e.code}"}
+            result = {"ok": False, "error": f"HTTP {e.code}"}
+        result["httpStatus"] = e.code
+        return result
     except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
         return {"ok": False, "error": f"unreachable: {e}"}
 
@@ -105,35 +118,42 @@ def cmd_stop(a) -> None:
 
 
 def install(jar: Path) -> dict:
-    data = jar.read_bytes()
-    sha = hashlib.sha256(data).hexdigest()
-    pulled = pull_install(jar, data, sha)
+    if is_bundle(jar):
+        return sync_update(jar, "bundle")
+    check_jar(jar)
+    sha = file_digest(jar)
+    pulled = pull_install(jar, None, sha)
     if pulled is not None:
         return pulled
     # The uplink to the PC can be as slow as ~10 KB/s: allow 4 KB/s, and never less than two minutes.
-    return must(host("POST", "/mods/install", params={"name": jar.name, "sha256": sha}, body=data,
-                     timeout=max(120, len(data) // 4000)), f"install {jar.name}")
+    with jar.open("rb") as stream:
+        return must(host("POST", "/mods/install", params={"name": jar.name, "sha256": sha}, body=stream,
+                         timeout=max(120, jar.stat().st_size // 4000)), f"install {jar.name}")
 
 
-def pull_install(jar: Path, data: bytes, sha: str) -> dict | None:
-    """Have DevHost download the jar itself (/mods/install-url) when DEVHOST_PULL_DIR (a local directory that
-    DEVHOST_PULL_URL serves) is set: this machine's uplink to the PC can be far slower than the PC's own
-    downloads. 先用 DEVHOST_PULL_PROXY 或 DevHost 默认代理链，失败后明确直连。
-    None = not configured, or it did not work and the caller should upload instead."""
+def pull_install(jar: Path, data: bytes | None, sha: str, *, update: dict | None = None) -> dict | None:
+    """让电脑拉取 JAR 或增量 ZIP；返回 None 时由控制端直接上传。"""
     pull_dir, pull_url = os.environ.get("DEVHOST_PULL_DIR", ""), os.environ.get("DEVHOST_PULL_URL", "").rstrip("/")
     if not pull_dir or not pull_url:
         return None
     slot = secrets.token_hex(8)
     staged = Path(pull_dir) / slot / jar.name
+    route = "/yuanxian/install" if update else "/mods/install-url"
+    params = update if update else {"name": jar.name}
     try:
         staged.parent.mkdir(parents=True, exist_ok=True)
-        staged.write_bytes(data)
+        if data is None:
+            shutil.copyfile(jar, staged)
+        else:
+            staged.write_bytes(data)
         proxy = os.environ.get("DEVHOST_PULL_PROXY", "")
         for via in [proxy or None, ""]:
-            res = host("POST", "/mods/install-url", timeout=330, params={
-                "url": f"{pull_url}/{slot}/{urllib.parse.quote(jar.name)}", "name": jar.name, "sha256": sha, "proxy": via})
+            res = host("POST", route, timeout=330, params={
+                **params, "url": f"{pull_url}/{slot}/{urllib.parse.quote(jar.name)}", "sha256": sha, "proxy": via})
             if res.get("ok"):
                 return res["result"]
+            if update and res.get("httpStatus") not in (502, 503, 504):
+                raise SystemExit(f"更新没有收到成功回执：{res.get('error')}。请重新比对后再试。")
             label = "默认代理链" if via is None else "proxy " + via if via else "direct"
             print(f"pull {jar.name} ({label}) failed: {res.get('error')}", file=sys.stderr)
             if res.get("error") in ("HTTP 404", "HTTP 405") or "is running" in str(res.get("error")):
@@ -150,9 +170,234 @@ def pull_install(jar: Path, data: bytes, sha: str) -> dict | None:
             pass
 
 
+YX = "config/yuanxian/"
+CONTENT = YX + "content/"
+MANIFEST = CONTENT + "bundle.json"
+PARTS = ("core", "world", "rules", "blocks", "art", "combat", "guide")
+MAX_PLAN_BYTES = 1 << 20
+
+
+def is_bundle(path: Path) -> bool:
+    return path.is_dir() or path.suffix.lower() == ".zip"
+
+
+def check_jar(path: Path) -> None:
+    if not path.is_file():
+        raise SystemExit(f"找不到 JAR：{path}")
+    try:
+        with zipfile.ZipFile(path) as jar:
+            if "META-INF/yuanxian-split.json" in jar.namelist():
+                raise SystemExit("不能单独安装精简核心，请传入 build/bundle 目录或客户端 ZIP")
+    except zipfile.BadZipFile as e:
+        raise SystemExit(f"JAR 格式错误：{path}") from e
+
+
+def local_overrides(source: Path) -> dict:
+    # 只遍历指定目录下的两个覆盖区，不扫描实例的 mods 和 saves。
+    source = source.absolute()
+    for parent in (source, *source.parents):
+        if parent.name == "yuanxian" and parent.parent.name == "config":
+            root = parent.parent.parent
+            break
+    else:
+        root = source
+    files = {}
+    for name in ("tuning", "appearance"):
+        area = root / YX / name
+        if source.is_relative_to(area):
+            start = source
+        elif area.is_relative_to(source):
+            start = area
+        else:
+            continue
+        if start.resolve() != root.resolve() / start.relative_to(root):
+            raise ValueError(f"不推送指向其他位置的覆盖目录：{start}")
+        if start.is_file():
+            files[start.relative_to(root).as_posix()] = start
+        elif start.is_dir():
+            for path in start.rglob("*"):
+                if path.is_symlink():
+                    raise ValueError(f"不推送符号链接：{path}")
+                if path.is_file():
+                    files[path.relative_to(root).as_posix()] = path
+    return files
+
+
+def checked_size(file: Path | zipfile.Path) -> int:
+    if isinstance(file, Path):
+        if not file.is_file() or file.is_symlink():
+            raise ValueError(f"缺少普通文件：{file}")
+        return file.stat().st_size
+    return file.root.getinfo(file.at).file_size
+
+
+def file_digest(file: Path | zipfile.Path) -> str:
+    digest = hashlib.sha256()
+    with file.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def read_manifest(path: Path | zipfile.Path) -> tuple[bytes, dict]:
+    if checked_size(path) > 65536:
+        raise ValueError("bundle.json 超出大小限制")
+    raw = path.read_bytes()
+    data = json.loads(raw)
+    if (not isinstance(data, dict) or data.get("schema") != 1 or data.get("mod") != "yuanxian"
+            or not isinstance(data.get("version"), str)
+            or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,95}", data["version"])
+            or not isinstance(data.get("parts"), dict) or set(data["parts"]) != set(PARTS)):
+        raise ValueError("源仙分包清单无效")
+    return raw, data
+
+
+def bundle_files(root: Path | zipfile.Path) -> tuple[bytes, dict, dict]:
+    if not (root / MANIFEST).is_file():
+        raise ValueError("未找到 bundle.json，请传客户端 ZIP 或 build/bundle 目录。单独推送魔改文件用 install-overrides。")
+    raw, manifest = read_manifest(root / MANIFEST)
+    files, hashes = {}, {}
+    for part in PARTS:
+        name = f"mods/yuanxian-{manifest['version']}.jar" if part == "core" else CONTENT + part + ".zip"
+        item = manifest["parts"][part]
+        file = root / name
+        if not file.is_file():
+            raise ValueError(f"客户端分包缺少 {name}，请勿使用专服安装包")
+        side = "both" if part in ("core", "world", "rules") else "client"
+        size = checked_size(file)
+        if (not isinstance(item, dict) or item.get("side") != side or size != item.get("bytes")
+                or size > 1 << 30 or file_digest(file) != item.get("sha256")):
+            raise ValueError(f"源文件与 bundle.json 不符：{name}")
+        if part == "core":
+            with file.open("rb") as stream, zipfile.ZipFile(stream) as jar:
+                if "META-INF/yuanxian-split.json" not in jar.namelist():
+                    raise ValueError("客户端分包中需要精简核心，不能使用完整 JAR")
+        files[name] = file
+        hashes[name] = item["sha256"]
+    hashes[MANIFEST] = hashlib.sha256(raw).hexdigest()
+    return raw, files, hashes
+
+
+def override_files(files: dict) -> tuple[bytes, dict, dict]:
+    if not 1 <= len(files) <= 4096:
+        raise ValueError("需要 1–4096 份 config/yuanxian/tuning 或 appearance 文件")
+    records = {}
+    for name, file in sorted(files.items()):
+        if (not re.fullmatch(r"config/yuanxian/(tuning/data|appearance/assets)/[a-z0-9_.-]+/[a-z0-9_./-]+", name)
+                and name not in (YX + "tuning/pack.mcmeta", YX + "appearance/pack.mcmeta")):
+            raise ValueError(f"不支持的覆盖路径：{name}")
+        if any(not segment or segment.endswith(".") for segment in name.split("/")):
+            raise ValueError(f"非法覆盖路径：{name}")
+        size = checked_size(file)
+        if size > 1 << 30:
+            raise ValueError(f"覆盖文件过大：{name}")
+        records[name] = {"bytes": size, "sha256": file_digest(file)}
+    raw = json.dumps(records, separators=(",", ":")).encode()
+    if len(raw) > MAX_PLAN_BYTES:
+        raise ValueError("覆盖文件清单过大")
+    return raw, files, {name: record["sha256"] for name, record in records.items()}
+
+
+@contextmanager
+def update_source(path: Path, kind: str):
+    if not path.is_file() or path.suffix.lower() != ".zip":
+        yield bundle_files(path) if kind == "bundle" else override_files(local_overrides(path))
+        return
+    with zipfile.ZipFile(path) as archive:
+        names = set()
+        for entry in archive.infolist():
+            if entry.filename in names or stat.S_ISLNK(entry.external_attr >> 16):
+                raise ValueError(f"安装包包含重名或链接：{entry.filename}")
+            names.add(entry.filename)
+        root = zipfile.Path(archive)
+        if kind == "bundle":
+            yield bundle_files(root)
+        else:
+            files = {f.filename: root / f.filename for f in archive.infolist() if not f.is_dir()}
+            yield override_files(files)
+
+
+def send_delta(kind: str, plan: dict, raw: bytes, files: dict, replace: bool) -> dict:
+    descriptor = MANIFEST if kind == "bundle" else "overrides.json"
+    # 核心和分包已经压缩过；单独调整的 JSON、指南等按普通 ZIP 压缩。
+    compression = zipfile.ZIP_STORED if kind == "bundle" else zipfile.ZIP_DEFLATED
+    if plan["changedBytes"] > plan["maxBytes"]:
+        raise ValueError("待更新文件展开后超过 DevHost 的 maxPullMiB 限制")
+    with tempfile.TemporaryDirectory(prefix="devhost-yx-") as temp:
+        delta = Path(temp) / "yuanxian-update.zip"
+        with zipfile.ZipFile(delta, "w", compression=compression) as out:
+            out.writestr(descriptor, raw)
+            for name in plan["changed"]:
+                if name != descriptor:
+                    with files[name].open("rb") as src, out.open(name, "w") as dst:
+                        shutil.copyfileobj(src, dst, 1 << 20)
+        size = delta.stat().st_size
+        if size > plan["maxBytes"]:
+            raise ValueError(f"增量 ZIP 为 {size} 字节，超过 DevHost 的 maxPullMiB 限制")
+        digest = file_digest(delta)
+        params = {"kind": kind, "base": plan["base"], "replace": "true" if replace else "false"}
+        pulled = pull_install(delta, None, digest, update=params)
+        if pulled is not None:
+            return pulled
+        with delta.open("rb") as stream:
+            return must(host("POST", "/yuanxian/install", params={**params, "sha256": digest},
+                             body=stream, timeout=max(120, size // 4000)), "上传源仙增量")
+
+
+def sync_update(path: Path, kind: str, *, dry_run: bool = False, replace: bool = False) -> dict:
+    try:
+        with update_source(path, kind) as (raw, files, hashes):
+            reply = host("POST", "/yuanxian/plan", params={"kind": kind}, body=raw, timeout=120)
+            if reply.get("httpStatus") in (404, 405):
+                raise SystemExit("电脑端尚未支持分包，请先更换 DevHost.java 并重启 DevHost。")
+            plan = must(reply, "核对电脑上的源仙文件")
+            expected = {name for name, sha in hashes.items() if plan["sha256"].get(name) != sha}
+            if set(plan["changed"]) != expected:
+                raise ValueError("电脑端和本地的差量核对不一致")
+            plan["changedBytes"] = sum(len(raw) if n == MANIFEST else checked_size(files[n]) for n in expected)
+            if dry_run:
+                return {**plan, "dryRun": True}
+            if plan["conflicts"] and not replace:
+                raise ValueError("已保留电脑上的文件；确认要覆盖这些路径时加 --replace："
+                                 + "、".join(plan["conflicts"]))
+            if expected or plan["obsolete"]:
+                if plan["running"]:
+                    raise ValueError("游戏正在运行，请退出后再安装")
+                result = send_delta(kind, plan, raw, files, replace)
+            else:
+                result = {**plan, "bytes": 0, "via": "unchanged", "backup": None}
+            if result["sha256"] != hashes:
+                raise ValueError("安装回执与本地文件不符，请重新比对")
+            result["unchanged"] = sorted(hashes.keys() - expected)
+            if kind == "bundle":
+                result["installed"] = Path(next(name for name in files if name.startswith("mods/"))).name
+                result["modIds"] = ["yuanxian"]
+                result["replaced"] = plan["obsolete"] + [n for n in plan["changed"] if plan["sha256"].get(n)]
+            return result
+    except (OSError, ValueError, zipfile.BadZipFile) as exc:
+        raise SystemExit(f"无法同步 {path}：{exc}") from exc
+
+
+def cmd_overrides(a) -> None:
+    show(sync_update(a.source, "overrides", dry_run=a.dry_run, replace=a.replace))
+
+
+def install_sources(args) -> list[Path]:
+    sources = [Path(j) for j in args.jars]
+    if len(sources) > 1 and any(is_bundle(p) for p in sources):
+        raise SystemExit("每次只安装一套分包，其他 JAR 请单独安装")
+    return sources
+
+
 def cmd_install(a) -> None:
-    for jar in a.jars:
-        show(install(Path(jar)))
+    sources = install_sources(a)
+    if a.dry_run:
+        if not is_bundle(sources[0]):
+            raise SystemExit("--dry-run 适用于源仙客户端 ZIP 或分包目录")
+        show(sync_update(sources[0], "bundle", dry_run=True))
+        return
+    for source in sources:
+        show(install(source))
 
 
 def cmd_remove(a) -> None:
@@ -213,10 +458,12 @@ def cmd_wait(a) -> None:
 
 
 def cmd_deploy(a) -> None:
-    jars = [Path(j) for j in a.jars]
+    jars = install_sources(a)
     for j in jars:
-        if not j.is_file():
-            raise SystemExit(f"no such jar: {j}")
+        if is_bundle(j):
+            sync_update(j, "bundle", dry_run=True)
+        else:
+            check_jar(j)
     st = must(host("GET", "/status"), "status")
     if st["running"]:
         r = must(host("POST", "/stop", params={"timeoutSec": a.stop_timeout}, timeout=a.stop_timeout + 30), "stop")
@@ -428,12 +675,20 @@ def main() -> None:
 
     sub.add_parser("status").set_defaults(fn=cmd_status)
     sp = sub.add_parser("stop"); sp.add_argument("--timeout", type=int, default=60); sp.set_defaults(fn=cmd_stop)
-    sp = sub.add_parser("install"); sp.add_argument("jars", nargs="+"); sp.set_defaults(fn=cmd_install)
+    sp = sub.add_parser("install", help="安装 JAR，或按差量安装一套源仙客户端分包；不启动游戏")
+    sp.add_argument("jars", nargs="+", help="JAR 文件，或 build/bundle 目录、客户端 ZIP")
+    sp.add_argument("--dry-run", action="store_true", help="仅比对分包，不安装")
+    sp.set_defaults(fn=cmd_install)
+    sp = sub.add_parser("install-overrides", help="单独推送源仙玩法或外观覆盖文件")
+    sp.add_argument("source", type=Path, help="覆盖目录、保留相对路径的 ZIP 或覆盖区内的单个文件")
+    sp.add_argument("--dry-run", action="store_true", help="只检查变化与冲突")
+    sp.add_argument("--replace", action="store_true", help="备份后替换指定范围内同名但内容不同的文件")
+    sp.set_defaults(fn=cmd_overrides)
     sp = sub.add_parser("remove"); sp.add_argument("name"); sp.set_defaults(fn=cmd_remove)
     sp = sub.add_parser("launch"); world_opts(sp); sp.set_defaults(fn=cmd_launch)
     sp = sub.add_parser("wait"); sp.add_argument("--world"); sp.add_argument("--timeout", type=float, default=300)
     sp.set_defaults(fn=cmd_wait)
-    sp = sub.add_parser("deploy", help="stop, install the jars, launch and wait until in the world")
+    sp = sub.add_parser("deploy", help="停止游戏、安装 JAR 或客户端分包，然后启动游戏")
     sp.add_argument("jars", nargs="+"); world_opts(sp)
     sp.add_argument("--stop-timeout", type=int, default=60)
     sp.add_argument("--timeout", type=float, default=300, help="seconds to wait for the world")

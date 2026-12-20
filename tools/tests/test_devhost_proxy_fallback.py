@@ -79,7 +79,7 @@ class ProxyFixture:
             self.closed = True
 
 
-class DevHostProxyTest(unittest.TestCase):
+class LocalDevHost(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not shutil.which("javac") or not shutil.which("java"):
@@ -161,6 +161,8 @@ class DevHostProxyTest(unittest.TestCase):
             self.process.kill()
             self.process.wait()
 
+
+class DevHostProxyTest(LocalDevHost):
     def install(self, client_timeout=8, **overrides):
         params = {"url": "http://download.invalid/fixture.jar", "name": "fixture.jar",
                   "sha256": self.sha, "timeoutSec": "4", **overrides}

@@ -15,6 +15,7 @@
 - 解压后检查 `mods/` 中只有一个源仙 JAR。完整 JAR 与精简核心同名，不能同时安装。两种方式都支持下文的玩法和外观调整。
 - 两种方式都需要 Player Animation Library 1.1.4 和 GuideME 21.1.17；安装包不代发前置。JEI 可选。联机时保持客户端与服务器的源仙版本一致。
 - 更新前退出游戏或停止服务器。替换发生变化的核心或 ZIP，并使用这一轮的 `bundle.json`。保留作者自己的 `tuning/` 和 `appearance/`。换版本时移走旧的源仙 JAR。若日志指出文件不匹配，从同一套安装包恢复对应文件和清单。
+- 通过 DevHost 0.3.0 更新电脑上的客户端时，用[增量安装命令](../../devbridge/README.md#推送源仙客户端分包)传入客户端 ZIP 或 `build/bundle/`。工具会核对电脑上的文件，只传变化部分和清单。单独推送魔改文件用 `install-overrides`。
 
 ```text
 mods/

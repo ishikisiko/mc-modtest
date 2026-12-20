@@ -126,7 +126,8 @@ kind of token-protected HTTP API (default port 8790, bound to the Tailscale addr
 `/status`, `/stop` (asks DevBridge to save and quit, kills after a timeout), `/mods/install`
 (upload with sha256; jars with the same modId move to `devhost-backup/`), `/mods/install-url`
 (the same, downloaded by DevHost), `/mods/remove`,
-`/launch` (runs the launcher's exported launch script), `/log`, `/crash`. No arbitrary commands.
+`/launch` (runs the launcher's exported launch script), `/log`, `/crash`,
+`/yuanxian/plan` and `/yuanxian/install`. No arbitrary commands.
 
 ```bat
 rem Windows, once: put DevHost.java, devhost.properties and start-devhost.bat in one folder,
@@ -149,7 +150,37 @@ The `world` commands wait until the operation has finished and exit 1 with its e
 failed (`--timeout`, default 600 s, goes before the action: `world --timeout 120 save`). `ensure`
 needs DevHost only when the game is not running: it launches into the world if it exists, else to
 the title screen, then creates it (`--preset`, `--game-mode`, `--rule NAME=VALUE`, `--time`, ... as
-for `create`). Everything new talks to DevBridge; DevHost itself is unchanged.
+for `create`). World operations run through DevBridge.
+
+### 推送源仙客户端分包
+
+升级到 DevHost 0.3.0 时，先停止电脑上的 DevHost，只替换原目录中的 [DevHost.java](devhost/DevHost.java)，再用原来的启动脚本启动。仍使用 JDK 21 的单文件模式，保留个人的 `devhost.properties` 和 Java 路径。控制端换成配套的 [devhostctl.py](devhost/devhostctl.py)，运行 `status` 确认 `devhostVersion` 为 `0.3.0`。
+
+在控制端的仓库根目录运行。先用 `--dry-run` 查看差异，再按手头的产物选一条安装命令。普通 `install` 不会关闭或启动游戏，写入前请先退出游戏。`deploy` 会停止游戏、安装并重新启动。
+
+```sh
+python3 devbridge/devhost/devhostctl.py status
+python3 devbridge/devhost/devhostctl.py install build/bundle --dry-run
+python3 devbridge/devhost/devhostctl.py install build/bundle
+python3 devbridge/devhost/devhostctl.py install build/distributions/yuanxian/yuanxian-0.210.0-client.zip
+```
+
+分包目录使用 `yxBundle` 的输出，客户端 ZIP 使用 `yxDist` 的输出。电脑端按清单核对核心 JAR、六份 ZIP 和 `bundle.json` 的实际 SHA-256。首次安装会补齐缺件，之后只传变化的文件和配套清单。重复安装同一套文件只传比对信息。
+
+预览中的 `changed` 列出要写入的路径，`obsolete` 列出要备份移走的旧源仙 JAR。`changedBytes` 是待写入文件的总字节数。正式安装回执的 `bytes` 是增量 ZIP 的传输字节数，`sha256` 是电脑端实际回读的结果。
+
+分包更新不会修改 `tuning/`、`appearance/` 或存档。使用 `install-overrides` 单独推送[魔改文件](../docs/features/yuanxian-content-packs.md)。可传入保留 `config/yuanxian/` 层级的目录、ZIP，或目录内的单个文件。默认遇到同名且不同内容的文件时整次停止。检查 `conflicts` 后，明确要替换时加 `--replace`。未指定的文件不会删除。
+
+```sh
+python3 devbridge/devhost/devhostctl.py install-overrides build/overrides --dry-run
+python3 devbridge/devhost/devhostctl.py install-overrides build/overrides/config/yuanxian/tuning/data/yuanxian/alchemy/rules.json --replace
+```
+
+两个新接口都要求 Bearer Token。`POST /yuanxian/plan` 核对实际文件，`POST /yuanxian/install` 在同一把操作锁内复查比对结果，接收直传或 URL 下载的 ZIP。增量包和展开内容都受 `maxPullMiB` 限制。DevHost 核对增量和各文件摘要后，先将旧文件按相对路径移入实例的 `devhost-backup/<编号>/`，最后发布配套清单。写入失败自动回滚，替换中途退出时会在下次启动时先恢复。遇到断线可重新运行 `--dry-run` 核实。
+
+独立完整版仍用 `install 完整版.jar`。精简核心不能单独安装；请勿将专服 ZIP 作为客户端安装包。控制端发现旧 DevHost 不支持分包时会停止，不会退回到只推送核心。
+
+### 下载上限与代理
 
 电脑接收上传较慢时，`/mods/install-url` 可让电脑自行下载并核对 SHA-256。
 参数为 `url`、`name`、`sha256`、可选 `proxy` 和总超时 `timeoutSec`（默认 300 秒）；
@@ -170,10 +201,10 @@ for `create`). Everything new talks to DevBridge; DevHost itself is unchanged.
 - 显式传 `proxy=`：强制直连，不使用 Java 默认代理选择器。
 - `devhost.log` 保留各次失败和切换原因；成功响应的 `via` 表示最终使用的代理。
 
-`devhostctl.py install/deploy` 在配置 `DEVHOST_PULL_DIR`、`DEVHOST_PULL_URL` 后使用拉取安装：
-先用 `DEVHOST_PULL_PROXY` 或 DevHost 默认代理链，失败后明确直连，仍失败则回到上传。
-临时文件使用随机目录并在结束后清理。更新时替换电脑上的 `DevHost.java` 与
-`start-devhost.bat`，保留自己的 Java 路径与 `devhost.properties`，再重启 DevHost。
+配置 `DEVHOST_PULL_DIR` 和 `DEVHOST_PULL_URL` 后，`install`、`deploy`、`install-overrides` 都会让电脑先尝试下载。
+先用 `DEVHOST_PULL_PROXY` 或 DevHost 默认代理链。下载失败后尝试直连，仍失败则回到上传。
+分包校验失败、文件有冲突或游戏正在运行时会停止安装。临时文件使用随机目录并在结束后清理。
+只有需要调整代理顺序时才修改 `start-devhost.bat` 并重启 DevHost。
 
 `/launch` reopens the world that was open at the last `/stop` (or `world=`): it writes the folder
 name to `config/devbridge-open-world.txt`, which DevBridge reads at startup and opens once the
