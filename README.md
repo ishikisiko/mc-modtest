@@ -68,7 +68,7 @@ H → 天下 → 舆图可点击当前命簿宗门并确认传送；`/yuanxian w
 
 新建修仙大陆会确定八座省城的连通主干网，无需安装 RoadWeaver。青石官道与危险路段护栏随区块生成，树木、矿物和结构避开道路预留范围。城外主干道正向宽五格，45° 直段沿对角线拼接石板、石砖和石缘；城内保留原有三格或五格门洞与地坪。
 
-山路可以沿崖绕行，跨谷铺木栈桥，穿过山嘴时有带灯的石廊。高差大的地方可以沿折返石阶上下楼。设有升降台的阶楼，右键平台边的绞盘叫台，站上台后再右键绞盘出发。升降台在另一层时仍可直接走楼梯。
+山路可以沿崖绕行，跨谷铺木栈桥，穿过山嘴时有带灯的石廊。高差大的地方可以沿折返石阶上下楼。设有升降台的阶楼，右键平台边的绞盘叫台，站上台后再右键绞盘出发。途中可以走动和跳离，空手右键台面可以坐下，按潜行键起身。升降台在另一层时仍可直接走楼梯。
 
 坡地交叉口会分成几块平场，各个方向的石阶可以分别升降。右键点击路边木牌，查看各出口最近的州城和宗门，以及从路口沿官道到门前的距离。水面上可以沿护栏找路牌。
 
@@ -210,7 +210,7 @@ H → 功法 → 选择基础吐纳诀、青木长春功、乙木生华诀或剑
 
 - **功法**：按心法／绝技／身法／炼体筛选，点击图标选中，悬停查看完整效果、条件与传承；心法可点击“设为主修”。六个高级绝技有独立图案，其余功法共用大类图标，边框、角标与名称保留品阶颜色。
 - **技能**：仅列可主动施放的已学功法；选中技能和 Z／C／I／J／K／M 槽位，再点击“分配到”。功法页的“分配按键”可以直接带着所选技能进入此页。支持清空、随武器、默认和按键设置，保存结果由服务器确认。
-- **先天／技艺**：只读展示已确认天命、可培养资质、炼丹逐颗／炼器逐件判定说明及制符品质上限；天命的完整数值放在悬停详情中。窄窗口只滚动正文，分类和底部操作保留固定位置。
+- **先天／技艺**：尚未确认天命时可继续选择，确认后展示天命、可培养资质、炼丹逐颗／炼器逐件判定说明及制符品质上限；天命的完整数值放在悬停详情中。窄窗口只滚动正文，分类和底部操作保留固定位置。
 
 [面板实现与资源归属](docs/ai-kb/37_cultivation_panel.md) · [固定源与实机验证](docs/testing/2026-10-22-ink-hub.md) · [实机截图与下载](http://43.156.135.198:8765/ink-hub/)。
 
@@ -4510,15 +4510,7 @@ natural-frequency, multiplayer, and multi-view Minecraft acceptance on
 
 Focused cloud build: `.venv-modal/bin/python -m tools.modal_runner run --preset fates --ref HEAD --timeout 1800`. This runs fate tests and builds the jar, without a game or full release suite.
 
-Right-click **Spirit Testing Stele / 测灵碑** to open the independent awakening
-screen. It shows your spiritual root first; continue in the same screen to choose
-three of six fate candidates, then click Confirm and Finalize. The first visit
-creates candidates automatically. Closing and right-clicking again resumes the
-same draft and lock without rerolling. Existing awakened saves may choose once;
-confirmed characters see their stored result. **H → Fates / 先天** only shows the
-result or directs you back to the stele. The inheritance stele remains a separate
-learning step. Existing roots are preserved; explicit rerolls only change fate
-candidates. 当前候选池有 16 项实际效果和 10 项紫／金／红色无效果占位。
+打开 **H → 修炼**，点击「觉醒灵根」，也可以右键测灵碑。觉醒后自动学会《基础吐纳诀》。每人有六个候选，遵守点数和互斥限制，可选零至三项。中途关闭可从 **H → 先天** 或测灵碑继续，候选和锁定项不变。确认后可在「先天」查看结果。当前候选池有 16 项实际效果和 10 项紫／金／红色无效果占位。
 Placeholders are explicitly labeled, can be selected and saved, and grant no effects;
 they temporarily have no element/purity gate. Ten lower-tier designs remain deferred.
 All six tier weights are equal (within each available tier, candidates are uniform).
@@ -4881,7 +4873,7 @@ validate the new manual-start/quality behavior.
 
 ## Crafting Aptitudes (炼丹／炼器资质, 0.127.0)
 
-按 H 打开技艺页，查看炼丹、炼器和制符资质。测灵碑确认三条天赋后，初始炼丹与炼器以30加各词条固定贡献生成，普通结果0～60；同玩家同组合固定，后续继续培养；制符保留原有范围及品质规则。未觉醒或尚未确认天赋时显示等待提示，已经生成的资质不会因重登、死亡或重新觉醒而重抽。
+按 H 打开技艺页，查看炼丹、炼器和制符资质。确认零至三项天赋后，初始炼丹与炼器以30加各词条固定贡献生成，普通结果0～60；同玩家同组合固定，后续继续培养；制符保留原有范围及品质规则。未觉醒或尚未确认天赋时显示等待提示，已经生成的资质不会因重登、死亡或重新觉醒而重抽。
 
 炼丹奇才、炼器奇才分别固定对应开局资质60；土块使炼丹／炼器得分均值−5、方差×4。候选、固定贡献算法及保存规则见[开局技艺天赋](docs/features/crafting-opening-talents.md)。
 
@@ -4959,10 +4951,10 @@ Current quality validation: [0.52.0 developer evidence](docs/testing/2026-10-16-
 在“单位关系”选择已召出的 NPC，点击“技能”读取配置，修改后点击“应用到该 NPC”。主动剑气、剑枪拳武技、锁定剑诀、五行法术、地面身法和已获天赋能力接入正式施放检查。
 四门依赖专属法器的遗迹功法目前可保存学习记录，界面会注明尚无 NPC 主动施放入口。
 
-测试单位默认暂停 AI。进入“单位关系”页可以调整新召唤单位的默认关系，或选中已有单位后修改并点击“应用关系”。
+新召唤的测试单位默认开启 AI，主动攻击生存或冒险模式的召唤者。关掉「敌对本人」或暂停 AI 后，召唤者仍可对自己的单位试招。进入“单位关系”页可以调整新召唤单位的默认关系，或选中已有单位后修改并点击“应用关系”。
 甲、乙、丙、丁四个阵营支持互设敌对；“指定对手”可以为两个单位单独设置互相敌对、中立，或恢复阵营规则。
 “敌对本人”用于测试玩家战斗，玩家使用生存或冒险模式；“敌对妖兽/敌怪”用于测试 NPC 打怪。
-配置双方后点“开始”或“全部开始”。同页可暂停、删除所选单位，或清理附近 64 格内本人召出的单位。
+勾选“召唤时暂停”后，可配好双方再点“开始”或“全部开始”。同页可暂停、删除所选单位，或清理附近 64 格内本人召出的单位。
 每个玩家最多保留 64 个已加载测试单位；普通测试 NPC 随实体保存，始终不登记命簿。联机时只能管理自己的测试单位。
 配置与边界见[测试单位召唤](docs/features/combat-test-summons.md)。
 
@@ -5027,13 +5019,13 @@ Sword, spear and fist each gain two learned arts on remappable Z/C keys. The exi
 
 ### 灵石袋（0.64.5）
 
-用两张皮革、一根线和一枚下品灵石无序合成「灵石袋」，创造栏也可获取。放在背包或副手即可自动收纳各品级灵石，并用于修炼、交易、供奉、炼器和丹炉补料。对空右键切换自动收纳，潜行右键暂停此袋并取出一叠；普通工作台合成先取出原料。物品提示显示袋内余额，暂停收纳不影响支付。袋内数量无固定上限，按精确物品身份用大整数聚合，旧袋自动迁移；现已支持下品、中品和上品分别计数，支付仍使用原先下品，不自动兑换。
+用两张皮革、一根线和一枚下品灵石无序合成「灵石袋」，创造栏也可获取。放在背包、副手或 Curios 的灵石袋栏位都能自动收纳灵石。修炼、传送石、街市、供奉、炼器和丹炉补料可直接用袋内余额。光标空着时在物品栏右键灵石袋，按品级取一枚或一叠。对空右键切换自动收纳，潜行右键暂停此袋并取出一叠；普通工作台合成先取出原料。物品提示显示袋内余额，暂停收纳不影响支付。下品、中品和上品分别计数，支付时按标价扣除对应品级。街市可输入购买份数，整单会合计散装和袋内的灵石，背包放不下时不扣款。
 
 饰品来源接口、存档和配置见 [灵石袋说明](docs/ai-kb/59_spirit_stone_bag.md)。
 
 ### Waystones 灵石袋支付与境界路程计价（0.114.2）
 
-客户端和服务器均更新到 源仙 0.114.2，并安装 NeoForge 版 Waystones 21.1.46 和 Balm 21.0.67 后，Waystones 的灵石物品费用会合计背包与灵石袋余额，暂停收纳的袋也可支付。[费用规则示例](config-examples/waystones-common.toml)从传送石出发按大境界和路程收费；价格参数在目标世界的 `serverconfig/yuanxian-waystones-server.toml`，另有[参数示例](config-examples/yuanxian-waystones-server.toml)。默认凡人、炼气 ×1，筑基 ×3，金丹 ×10；同维度水平距离每 1000 格向上取一档，系数 1～10，跨维度固定为 10。从传送石出发默认收取下品灵石，忽略经验点和等级费用，保留已有灵石费用和冷却，不自动兑换不同品级。修改配置后重启世界或服务器。第三方模组需单独安装；开发运行可用 `-Pwaystones_test`。完整事务与适用范围见[灵石袋说明](docs/ai-kb/59_spirit_stone_bag.md)。
+安装 NeoForge 版 Waystones 21.1.46 和 Balm 21.0.67 后，Waystones 的灵石物品费用会合计背包与灵石袋余额，暂停收纳的袋也可支付。[费用规则示例](config-examples/waystones-common.toml)从传送石出发按大境界和路程收费；价格参数在目标世界的 `serverconfig/yuanxian-waystones-server.toml`，另有[参数示例](config-examples/yuanxian-waystones-server.toml)。默认凡人、炼气 ×1，筑基 ×3，金丹 ×10；同维度水平距离每 1000 格向上取一档，系数 1～10，跨维度固定为 10。从传送石出发默认收取下品灵石，忽略经验点和等级费用，保留已有灵石费用和冷却，不自动兑换不同品级。修改配置后重启世界或服务器。第三方模组需单独安装；开发运行可用 `-Pwaystones_test`。完整事务与适用范围见[灵石袋说明](docs/ai-kb/59_spirit_stone_bag.md)。
 
 ### 中品、上品灵石（0.73.1）
 
@@ -5104,7 +5096,7 @@ H → 内视可查看实际生命、攻击、肉身防御、灵力、筑基来�
 
 ### 金刚灵体与凤凰灵体
 
-在测灵碑确认对应天命后常驻生效，二者互斥。金刚会按真实敌方受伤逐步形成分类防御适应；凤凰温养火种并在保留涅槃储备的前提下自愈，致命伤后可以争取完成余烬凝聚。H → 先天显示实时状态，左下角显示主要适应或火种/凝聚信息。[规则与生命周期](docs/features/spirit-bodies.md)。
+确认对应天命后常驻生效，二者互斥。金刚会按真实敌方受伤逐步形成分类防御适应；凤凰温养火种并在保留涅槃储备的前提下自愈，致命伤后可以争取完成余烬凝聚。H → 先天显示实时状态，左下角显示主要适应或火种/凝聚信息。[规则与生命周期](docs/features/spirit-bodies.md)。
 
 宗门等级、每月供奉与分宗长老考核：[玩法说明](docs/features/sect-tiers-and-stipends.md)。
 

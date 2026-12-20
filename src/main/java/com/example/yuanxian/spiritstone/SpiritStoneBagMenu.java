@@ -71,7 +71,7 @@ public final class SpiritStoneBagMenu extends WalletMenu {
         int pages = pages(SpiritStoneStorage.entries(bag).size());
         Result result = Result.READY;
         if (action == TOGGLE) {
-            toggle(player, bag);
+            result = toggle(player, bag);
         } else if (action == PREVIOUS && page() > 0) {
             page.set(page() - 1);
         } else if (action == NEXT && page() + 1 < pages) {
@@ -87,11 +87,17 @@ public final class SpiritStoneBagMenu extends WalletMenu {
         return true;
     }
 
-    public static void toggle(Player player, ItemStack bag) {
+    public static Result toggle(Player player, ItemStack bag) {
+        var access = SpiritStoneSources.open(player);
+        int index = access.indexOf(bag);
+        if (index < 0) return Result.CHANGED;
+        // The offhand and Curios slot are outside the 36 visible slots. Use their sync writers too.
+        var copies = access.copies();
         boolean enable = !SpiritStoneStorage.autoCollect(bag);
-        SpiritStoneStorage.autoCollect(bag, enable);
+        SpiritStoneStorage.autoCollect(copies.get(index), enable);
+        if (!access.commit(copies)) return Result.CHANGED;
         if (enable) SpiritStoneBagEvents.resume(player);
-        player.getInventory().setChanged();
+        return Result.READY;
     }
 
     /** One transaction for the hand shortcut and the bag screen, including formerly valid items. */
