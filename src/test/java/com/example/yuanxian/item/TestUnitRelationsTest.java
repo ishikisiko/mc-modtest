@@ -35,12 +35,15 @@ class TestUnitRelationsTest {
         var other = new TestUnitRelations.Unit(UUID.randomUUID(), 1, 15, true, true, Map.of(aId, true));
         assertFalse(relation(unit(0, 15, true, true, Map.of(bId, true)), other));
     }
-    @Test void playerFlagOnlyIncludesTheOwnerAndIsSymmetric() {
+    @Test void playerFlagControlsRetaliationButOwnerCanAlwaysPractice() {
         var a = unit(0, 0, true, false, Map.of());
         assertTrue(TestUnitRelations.hostile(aId, a, false, false, owner, null, false, true));
         assertTrue(TestUnitRelations.hostile(owner, null, false, true, aId, a, false, false));
         assertFalse(TestUnitRelations.hostile(aId, a, false, false, bId, null, false, true));
-        assertFalse(TestUnitRelations.hostile(aId, unit(0,0,false,false,Map.of()), false,false,owner,null,false,true));
+        var passive = unit(0, 0, false, false, Map.of());
+        assertFalse(TestUnitRelations.hostile(aId, passive, false, false, owner, null, false, true));
+        assertTrue(TestUnitRelations.hostile(owner, null, false, true, aId, passive, false, false));
+        assertFalse(TestUnitRelations.hostile(bId, null, false, true, aId, passive, false, false));
     }
     @Test void speciesHostilityIncludesWildAndSummonedMonsters() {
         var a = unit(0, 0, false, true, Map.of()); var b = unit(0,0,false,false,Map.of());

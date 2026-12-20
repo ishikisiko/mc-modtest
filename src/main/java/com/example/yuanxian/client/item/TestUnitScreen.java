@@ -62,8 +62,8 @@ public final class TestUnitScreen extends Screen {
     private int tab, left, top, paneWidth, realmIndex = 1, stage, foundation = 1, golden = 1;
     private int typePage, attributePage, fatePage, aptitudePage, unitPage;
     private String typeSearch = "", attributeSearch = "", fateSearch = "", name = "测试修士";
-    private String power = "", powerCap = "", message = "召唤后默认暂停；在单位关系页开始战斗。";
-    private boolean paused = true, hostilePlayer, hostileMonsters;
+    private String power = "", powerCap = "", message = "";
+    private boolean paused, hostilePlayer = true, hostileMonsters;
     private int team, enemies;
     private final Map<String, String> attributes = new LinkedHashMap<>(), aptitudes = new LinkedHashMap<>();
     private final List<String> fates = new ArrayList<>();
@@ -404,7 +404,7 @@ public final class TestUnitScreen extends Screen {
         }
         button("敌对本人：" + mark(editing ? editPlayer : hostilePlayer), col, 130, rw, () -> {
             if (editing) editPlayer = !editPlayer; else hostilePlayer = !hostilePlayer; rebuild();
-        }).setTooltip(Tooltip.create(Component.literal("用于玩家对战。玩家需要切换为生存或冒险模式。")));
+        }).setTooltip(Tooltip.create(Component.literal("开启后，单位会攻击生存或冒险模式的召唤者。关闭后仍可对它试招。")));
         button("敌对妖兽/敌怪：" + mark(editing ? editMonsters : hostileMonsters), col, 152, rw, () -> {
             if (editing) editMonsters = !editMonsters; else hostileMonsters = !hostileMonsters; rebuild();
         });

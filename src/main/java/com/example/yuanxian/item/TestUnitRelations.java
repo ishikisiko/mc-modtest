@@ -22,6 +22,8 @@ public final class TestUnitRelations {
                                   UUID bId, Unit b, boolean bMonster, boolean bPlayer) {
         if (aId.equals(bId)) return false;
         if (a == null && b == null) return null;
+        // 召唤者可对自己的单位试招；“敌对本人”只决定该单位会不会反过来攻击。
+        if (aPlayer && b != null) return b.owner.equals(aId);
         if (a == null) return hostile(bId, b, bMonster, bPlayer, aId, null, aMonster, aPlayer);
         if (b != null) {
             if (!a.owner.equals(b.owner)) return false;
