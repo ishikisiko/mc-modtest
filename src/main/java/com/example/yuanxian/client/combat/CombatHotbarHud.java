@@ -4,6 +4,7 @@ import com.example.yuanxian.combat.CombatMode;
 import com.example.yuanxian.client.cultivation.panel.PanelAssets;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.growth.TechniqueVariantData;
 import net.minecraft.network.chat.Component;
 import com.example.yuanxian.combat.network.CombatHotbarPayload;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,13 +13,31 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import java.util.Optional;
+import java.util.Set;
 import static com.example.yuanxian.combat.network.CombatHotbarPayload.*;
 
 /** One visual vocabulary for advanced arts, the active wave and movement techniques. */
 final class CombatHotbarHud {
     private static final CombatHotbarPayload.Slot EMPTY=new CombatHotbarPayload.Slot(Optional.empty(),LOCKED,false,0,0,0);
+    private static final String DIRECTORY = "textures/gui/advanced_arts";
+    private static volatile Set<ResourceLocation> icons = Set.of();
     private CombatHotbarHud(){}
+
+    static void reloadIcons(ResourceManager resources) {
+        icons = Set.copyOf(resources.listResources(DIRECTORY, id -> id.getPath().endsWith(".png")).keySet());
+    }
+
+    /** 专属图优先，其余兵器绝技沿用招式表中的兵器和出招方式。 */
+    static Optional<ResourceLocation> artIcon(ResourceLocation id, Set<ResourceLocation> available) {
+        var own = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), DIRECTORY + "/" + id.getPath() + ".png");
+        if (available.contains(own)) return Optional.of(own);
+        return TechniqueVariantData.route(id)
+                .map(route -> icon(route.family() + "_" + route.form()))
+                .filter(available::contains);
+    }
+
     static void render(GuiGraphics g) {
         var mc=Minecraft.getInstance();
         if(mc.player==null || mc.level==null || !mc.player.isAlive() || mc.options.hideGui || mc.player.isSpectator()
@@ -58,14 +77,19 @@ final class CombatHotbarHud {
                 g.drawString(mc.font,Component.translatable("combat.yuanxian.elemental."+elemental.orElseThrow().id()+".symbol"),
                         x+size-10,y+size-10,palette.text(),false);
             } else {
-            var texture=kind==com.example.yuanxian.combat.SkillBindingRules.Kind.WAVE || index==2?icon("wave"):
-                    kind==com.example.yuanxian.combat.SkillBindingRules.Kind.MOVEMENT || index==3?icon("dodge"):
-                    value.technique().filter(id->com.example.yuanxian.combat.art.ArtDefinition.find(id).filter(a->a.lock().isEmpty()).isPresent())
-                            .map(id->ResourceLocation.fromNamespaceAndPath(id.getNamespace(),"textures/gui/advanced_arts/"+id.getPath()+".png"))
-                            .orElseGet(()->icon(kind==com.example.yuanxian.combat.SkillBindingRules.Kind.ART?"wave":"unavailable"));
-            g.pose().pushPose();g.pose().translate(x+2,y+2,0);g.pose().scale((size-4)/32F,(size-4)/32F,1);
-            g.flush();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
-            g.blit(texture,0,0,0,0,32,32,32,32);RenderSystem.disableBlend();g.pose().popPose();
+                ResourceLocation texture;
+                if (kind == com.example.yuanxian.combat.SkillBindingRules.Kind.WAVE || index == 2) {
+                    texture = icon("wave");
+                } else if (kind == com.example.yuanxian.combat.SkillBindingRules.Kind.MOVEMENT || index == 3) {
+                    texture = icon("dodge");
+                } else if (kind == com.example.yuanxian.combat.SkillBindingRules.Kind.ART) {
+                    texture = value.technique().flatMap(id -> artIcon(id, icons)).orElseGet(() -> icon("wave"));
+                } else {
+                    texture = icon("unavailable");
+                }
+                g.pose().pushPose();g.pose().translate(x+2,y+2,0);g.pose().scale((size-4)/32F,(size-4)/32F,1);
+                g.flush();RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
+                g.blit(texture,0,0,0,0,32,32,32,32);RenderSystem.disableBlend();g.pose().popPose();
             }
             if(state==LOCKED) {
                 g.fill(x+1,y+1,x+size-1,y+size-1,0xB8181C1B);
@@ -97,7 +121,7 @@ final class CombatHotbarHud {
             g.drawString(mc.font,label,0,0,0xFFF2E6CB,false);g.pose().popPose();
         }
     }
-    private static ResourceLocation icon(String name){return ResourceLocation.parse("yuanxian:textures/gui/advanced_arts/"+name+".png");}
+    private static ResourceLocation icon(String name){return ResourceLocation.fromNamespaceAndPath("yuanxian",DIRECTORY+"/"+name+".png");}
     private static String keyName(KeyMapping key){
         return switch(key.getKey().getName()) {
             case "key.mouse.right"->"右键";case "key.mouse.left"->"左键";case "key.mouse.middle"->"中键";

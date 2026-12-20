@@ -167,7 +167,7 @@ above and link the relevant contract. Update only affected documentation.
 
 修士与怪物选敌：[新亡灵主动寻找修士、原版村民目标适配与自然选敌验证](../features/cultivator-hostility.md)。
 
-矿场与矿口：[城郊矿场、东荒天然大洞与单程入矿符、各州天然矿口](../features/starter-mine.md)。
+矿场与矿口：[城郊矿场、东荒天然洞厅分档选址与入矿符补领、各州天然矿口](../features/starter-mine.md)。
 
 灰瓦庭院庄园：[独立参考蓝图、原版方块预览与 SCHEM/NBT 导出](../../tools/player_estates/README.md)；[中州西坡正式生成、门口管家、购房和产权禁入](../features/estate-purchase.md)。
 

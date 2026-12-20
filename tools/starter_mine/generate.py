@@ -22,7 +22,7 @@ from buildgen.massing import Node
 from buildgen.modset import load_modset
 from buildgen.ops import roof_handler
 from buildgen.style import load_style
-from starter_mine.cavern import export_cavern
+from starter_mine.cavern import export_cavern, export_shelves
 
 SOURCE=ROOT/'blueprints/starter_mine/layout.json'
 OUT=ROOT/'build/generated/starter_mine/resources'
@@ -159,9 +159,16 @@ def export(out=OUT,source=SOURCE):
     cells=[[x,y,z,lookup[state]] for (x,y,z),state in sorted(model.cells.items(),key=lambda row:(row[0][2],row[0][0],row[0][1]))]
     body={'schema':1,'palette':palette,'cells':cells,'block_entities':[{'pos':list(pos),'nbt':nbt} for pos,nbt in sorted(model.bodies.items())]}
     voxel=gzip.compress(canonical(body),mtime=0);(root/'blocks.json.gz').write_bytes(voxel)
-    cavern=export_cavern(json.loads(Path(source).with_name('cavern.json').read_text()),load_modset('vanilla'))
+    rules = json.loads(Path(source).with_name('cavern.json').read_text())
+    search = rules.pop("shelf_search")
+    vanilla = load_modset('vanilla')
+    cavern = export_cavern(rules, vanilla)
     works=gzip.compress(canonical(cavern),mtime=0)
     (root/'cavern.json.gz').write_bytes(works)
+    shelves = {"cavern_sha256": digest(works), "maximum_probes": search["maximum_probes"],
+               "fallback_connected_area": search["fallback_connected_area"],
+               "shelves": export_shelves(cavern, search["depths"], vanilla)}
+    (root/'cavern_shelves.json').write_bytes(canonical(shelves))
     terrain=b''.join(struct.pack('>hB',height,weight) for height,weight in zip(model.terrain,model.weights))
     definition={'schema':1,'id':r['id'],'display_name':r['display_name'],'size':r['size'],'ground_y':r['ground_y'],'entry':r['entry'],'road_port':r['road_port'],
                 'source_sha256':digest(Path(source).read_bytes()),'blocks_resource':'yuanxian:starter_mine/blocks.json.gz','blocks_sha256':digest(voxel),

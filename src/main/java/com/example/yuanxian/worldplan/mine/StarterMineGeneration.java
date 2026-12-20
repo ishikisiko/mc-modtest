@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** 矿场在区块生成前确定，存档保留已验证的布局或选址耗尽的结果。 */
 public final class StarterMineGeneration {
@@ -113,15 +115,24 @@ public final class StarterMineGeneration {
         regional=chosen;
     }
 
-    public void bindCavern(RoadLayout roads, NoiseBasedChunkGenerator generator, RandomState state) {
+    public void bindCavern(RoadLayout roads, NoiseBasedChunkGenerator generator, RandomState state,
+                           Predicate<BoundingBox> unexplored) {
         long start = System.nanoTime();
         var template = definition().cavern;
-        var result = cavernSelection.orElseGet(() -> new CavernPlanner(template, generator, state).plan(world, roads, this));
-        result.validate(world, roads, this);
+        var result = cavernSelection.orElse(null);
+        String source = "存档";
+        if (result != null) result.validate(world, roads, this);
+        // 只补查从未勘测过浅岩台的缺位记录。已有矿场不搬迁，补查后的结果也随世界冻结。
+        if (result == null || (result.plot().isEmpty() && !result.shelves())) {
+            source = result == null ? "选址" : "岩台补查";
+            var planner = new CavernPlanner(template, generator, state);
+            result = planner.plan(world, roads, this, result == null ? box -> true : unexplored);
+            result.validate(world, roads, this);
+        }
         cavern = result.plot().map(plot -> new CavernSite(template, plot)).orElse(null);
         var logger = org.slf4j.LoggerFactory.getLogger(StarterMineGeneration.class);
         logger.info("东荒矿场 seed={}，来源={}，候选={}，复查={}，落点={}，耗时={} ms", world.seed(),
-                cavernSelection.isPresent() ? "存档" : "选址", result.attempted(), result.surveyed(),
+                source, result.attempted(), result.surveyed(),
                 cavern == null ? "未找到合适的天然洞厅" : cavern.arrival(), (System.nanoTime()-start)/1_000_000);
         cavernSelection = Optional.of(result);
     }

@@ -26,6 +26,10 @@ final class CavernPlacement {
         var palette = site.template.palette.stream()
                 .map(id -> StarterMinePlacement.parse(level, id).rotate(site.plot().rotation())).toList();
         for (var anchor : slice.anchors) anchor(site, chunk, anchor);
+        for (var pos : slice.seal) {
+            if (!chunk.getFluidState(pos).isEmpty())
+                write(chunk, pos, Blocks.DEEPSLATE.defaultBlockState(), null);
+        }
 
         // 由 ProtoChunk 在首次加载时按实际方块初始化空桶、熔炉等方块实体。
         var dummy = new CompoundTag();
@@ -58,9 +62,11 @@ final class CavernPlacement {
         int high = Math.min(base + site.template.rise, chunk.getMaxBuildHeight() - 1);
         var cursor = start.mutable();
         int dy = anchor.step();
+        int footingTop = low;
         while (cursor.getY() >= low && cursor.getY() <= high) {
             var rock = chunk.getBlockState(cursor);
             if (rock.isCollisionShapeFullBlock(chunk, cursor)) break;
+            if (!rock.getFluidState().isEmpty()) footingTop = Math.max(footingTop, cursor.getY());
             cursor.move(0, dy, 0);
         }
         // 雕刻器偶尔会打穿薄顶，失去支点时不在半空留下断链。
@@ -68,7 +74,7 @@ final class CavernPlacement {
         int end = cursor.getY();
         for (int y = start.getY(); y != end; y += dy) {
             var material = dy > 0 ? Blocks.CHAIN
-                    : y - end <= site.template.footing ? Blocks.DEEPSLATE_BRICKS : Blocks.SPRUCE_LOG;
+                    : y - Math.max(end, footingTop) <= site.template.footing ? Blocks.DEEPSLATE_BRICKS : Blocks.SPRUCE_LOG;
             write(chunk, cursor.setY(y), material.defaultBlockState(), null);
         }
     }

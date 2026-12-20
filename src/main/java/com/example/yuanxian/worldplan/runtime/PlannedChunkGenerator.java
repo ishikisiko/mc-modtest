@@ -158,7 +158,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
                 starterMine.bind(p,roadLayout);
                 var heightRange=LevelHeightAccessor.create(getMinY(),getGenDepth());
                 starterMine.bindRegional(roadLayout,(x,z)->baseColumn(p,x,z,heightRange,state));
-                starterMine.bindCavern(roadLayout, terrain, state);
+                starterMine.bindCavern(roadLayout, terrain, state, UnexploredChunks.overworld());
                 habitats=com.example.yuanxian.wilderness.habitat.HabitatLayout.plan(p,roadLayout,starterMine);
                 lotusMountain=LotusMountain.plan(p,roadLayout,roads.rules(),starterMine,habitats,
                     heightRange.getMinBuildHeight(),heightRange.getMaxBuildHeight()).orElse(null);

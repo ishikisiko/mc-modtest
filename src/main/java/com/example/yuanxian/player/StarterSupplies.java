@@ -25,6 +25,9 @@ public final class StarterSupplies {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> RECEIVED =
             TYPES.register("starter_supplies_received", () -> AttachmentType.builder(() -> false)
                     .serialize(Codec.BOOL).copyOnDeath().build());
+    private static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> MINE_RECEIVED =
+            TYPES.register("mine_talisman_received", () -> AttachmentType.builder(() -> false)
+                    .serialize(Codec.BOOL).copyOnDeath().build());
     private static final ModConfigSpec SPEC;
     private static final ModConfigSpec.IntValue COOKED_BEEF_COUNT;
     private static final ModConfigSpec.BooleanValue STARTER_GEAR_ENABLED;
@@ -47,16 +50,27 @@ public final class StarterSupplies {
     }
 
     private static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.getData(RECEIVED)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        boolean supplied = player.getData(RECEIVED);
+        if (!supplied) giveGear(player);
+        if (player.getData(MINE_RECEIVED)) return;
+        var server = player.serverLevel().getServer();
+        if (!server.getWorldData().worldGenOptions().generateStructures()) return;
+        var survey = WorldPlanRuntime.generator(server.overworld())
+                .flatMap(g -> g.starterMine().cavernSnapshot()).orElse(null);
+        // 已领过物资且矿场从一开始就存在的玩家，不能靠更新或重登再领一次。
+        if (survey == null || survey.plot().isEmpty() || (supplied && !survey.shelves())) return;
+        var talisman = TalismanContent.MINE.get();
+        if (!player.getInventory().contains(stack -> stack.is(talisman)))
+            player.getInventory().placeItemBackInInventory(new ItemStack(talisman));
+        player.setData(MINE_RECEIVED, true);
+    }
+
+    private static void giveGear(ServerPlayer player) {
         List<ItemStack> gear = STARTER_GEAR_ENABLED.get() ? StarterGear.create() : List.of();
         player.setData(RECEIVED, true);
         // 原版背包入口会把放不下的余量掉在玩家脚边，不覆盖已有物品。
         gear.forEach(player.getInventory()::placeItemBackInInventory);
         player.getInventory().placeItemBackInInventory(new ItemStack(Items.COOKED_BEEF, COOKED_BEEF_COUNT.get()));
-        var server = player.serverLevel().getServer();
-        if (server.getWorldData().worldGenOptions().generateStructures()
-                && WorldPlanRuntime.generator(server.overworld()).flatMap(g -> g.starterMine().cavern()).isPresent()) {
-            player.getInventory().placeItemBackInInventory(new ItemStack(TalismanContent.MINE.get()));
-        }
     }
 }

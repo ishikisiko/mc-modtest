@@ -62,6 +62,7 @@ public final class ClientCombatBootstrap {
     private static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(FirstPersonSwingResources.INSTANCE);
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) resources -> {
+            CombatHotbarHud.reloadIcons(resources);
             RealmArtPoses.reload();
             RealmArtMeshes.clear();
             ClientImplementMotion.clearGeometry();

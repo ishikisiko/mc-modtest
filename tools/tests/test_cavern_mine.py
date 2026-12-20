@@ -21,6 +21,7 @@ class CavernMineTests(unittest.TestCase):
             cls.digest = generate.digest(raw)
             cls.expected = layout["cavern_sha256"]
             cls.mine = json.loads(gzip.decompress(raw))
+            cls.shelves = json.loads((root / "cavern_shelves.json").read_bytes())
         cls.cells = {(x, y, z): cls.mine["palette"][index] for x, y, z, index in cls.mine["cells"]}
 
     def test_station_and_rail_layout(self):
@@ -46,10 +47,27 @@ class CavernMineTests(unittest.TestCase):
                 self.assertEqual(self.cells[x, 1, z], "minecraft:air")
 
     def test_walk_without_jumping_even_when_carts_occupy_the_track(self):
+        self.assertEqual(self.shelves["cavern_sha256"], self.digest)
+        self.check_routes(self.cells, self.mine["bottom_exit"][1])
+        for shelf in self.shelves["shelves"]:
+            with self.subTest(depth=shelf["depth"]):
+                cells = self.cells.copy()
+                for x, y, z, index in shelf["edits"]:
+                    if index == -1:
+                        del cells[x, y, z]
+                    else:
+                        cells[x, y, z] = self.mine["palette"][index]
+                for x, y, z, step in shelf["anchors"]:
+                    self.assertNotIn(cells.get((x, y - step, z)), (None, "minecraft:air"))
+                self.check_routes(cells, -shelf["depth"])
+
+    def check_routes(self, cells, exit_y):
         # 未声明的岩层不算可通行。踏步按朝向展开成半格，只允许半格升降。
+        self.assertEqual(cells[0, exit_y, -23], "minecraft:air")
+        self.assertEqual(cells[0, exit_y + 1, -23], "minecraft:air")
         carts = {(x, y, z) for x, y, z, _ in self.mine["minecarts"]}
         ground = set()
-        for (x, y, z), state in self.cells.items():
+        for (x, y, z), state in cells.items():
             step = state.startswith("minecraft:oak_stairs[")
             if not step and state.split("[")[0] not in {
                 "minecraft:oak_planks",
@@ -60,7 +78,7 @@ class CavernMineTests(unittest.TestCase):
             }:
                 continue
             if (x, y + 1, z) in carts or any(
-                not self.cells.get((x, y + dy, z), "").startswith(("minecraft:air", "minecraft:rail["))
+                not cells.get((x, y + dy, z), "").startswith(("minecraft:air", "minecraft:rail["))
                 for dy in (1, 2)
             ):
                 continue
@@ -89,7 +107,7 @@ class CavernMineTests(unittest.TestCase):
 
         lower = walk(lambda x, y, z: y > 0)
         upper = walk(lambda x, y, z: z == -36 and abs(x) < 9)
-        for p in ((-2, 0, 2), (-8, 0, 6), (0, 0, -37), (33, 0, -37), (-45, -17, -22), (-1, -22, -23)):
+        for p in ((-2, 0, 2), (-8, 0, 6), (0, 0, -37), (33, 0, -37), (-45, -17, -22), (-1, exit_y, -23)):
             self.assertIn(p, lower)
         for p in ((19, 6, -12), (10, 6, -11), (33, 0, -37)):
             self.assertIn(p, upper)

@@ -130,7 +130,7 @@ runtime 使用隔离存档与真实客户端映射输入，覆盖六本书从零
 
 Z／第一招位于物品栏左侧，C／第二招位于右侧；六招各有独立小图标，不再显示视野中央的常驻文字条。暗色遮罩与秒数表示冷却，锁表示未学或境界不足，红色与叹号表示灵力不足；耗灵提示使用锻器减耗后的实际成本。图标只是状态显示，施放继续走原有按键和服务器校验。副手与原版攻击指示均留出空间，320 GUI 像素宽也适用。
 
-图标作者：`tools/advanced_arts/icons.py`，运行 `/usr/bin/python3 tools/gen_advanced_art_icons.py --check` 检查。局部云端构建：`--preset skill-hotbar-build`；只覆盖 HUD 布局、既有客户端武技状态与 jar，不追加全套玩法。
+战斗栏在资源重载时索引实际存在的贴图。武技先查同名专属图，再根据 `technique_variants.json` 中的兵器和招式选择直击、多段收招或阵式图标。例如照尘剑使用 `sword_direct`。剑、枪、拳各有三张共用图，原六招和遗迹功法的专属图仍然优先，五行术法保留元素字标。图标由 `tools/advanced_arts/icons.py` 绘制，运行 `python3 tools/gen_advanced_art_icons.py --check` 检查。
 
 0.80.0-fix1：左右技能栏各自优先横排，从物品快捷栏向外延伸；每侧按当前 GUI 宽度容纳一至四格，满行后向上换行。槽位、按键与绑定次序保持固定，空的额外槽位仍不显示。
 

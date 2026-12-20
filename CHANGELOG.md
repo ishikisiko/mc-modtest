@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.212.1
+
+- 东荒矿场的下行木梯可接不同高度的天然岩台。选址优先找同层连通面积至少 2,500 格的干燥洞厅，找不到时依次尝试 2,000 格的干燥洞厅、2,000 格以上需要局部隔水的洞厅。
+- 之前没选到矿场的修仙大陆会在未生成的区块补查一次。找到矿场后，玩家登录时可领到漏发的入矿符。已有的矿场保留原位，开局装备和食物不会重发。
+- 修正照尘剑等招式绑定到战斗栏时出现的紫黑贴图。原有专属图标继续使用，其余剑、枪、拳招式按出招方式显示图标。
+
 ## 0.212.0
 
 - 新建修仙大陆时，东荒会在天然大洞里勘选矿场。装卸场前的运矿桥通往采掘巷道，右侧可以走高架栈道绕到对岸，左侧木梯通往下层支巷和洞底。城郊矿场与各州原有矿口继续生成。

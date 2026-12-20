@@ -4,6 +4,11 @@
   "arrival": [0, 0, 5],
   "waystone": [-2, 0, 1],
   "bottom_exit": [0, -22, -23],
+  "shelf_search": {
+    "depths": [16, 12],
+    "maximum_probes": 3072,
+    "fallback_connected_area": 2000
+  },
   "main_face": [35, 1, -37],
   "side_face": [-48, -16, -22],
   "placement": {

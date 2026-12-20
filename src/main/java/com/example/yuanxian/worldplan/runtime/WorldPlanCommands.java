@@ -350,6 +350,7 @@ public final class WorldPlanCommands {
         result.addProperty("status", !enabled ? "disabled" : saved.plot().isEmpty() ? "unavailable" : "planned");
         result.addProperty("attempted", saved.attempted());
         result.addProperty("surveyed", saved.surveyed());
+        result.addProperty("surveyed_shelves", saved.shelves());
         result.addProperty("hash", saved.hash());
         if (enabled) mines.cavern().ifPresent(site -> {
             var plot = site.plot();
@@ -357,12 +358,14 @@ public final class WorldPlanCommands {
             result.addProperty("region", mines.definition().cavern.region);
             result.addProperty("rotation", plot.rotation().name());
             result.addProperty("hall_area", plot.area());
+            result.addProperty("tier", site.tier().name().toLowerCase(Locale.ROOT));
             result.addProperty("span_x", plot.spanX());
             result.addProperty("span_z", plot.spanZ());
             result.add("origin", minePosition(plot.origin()));
             result.add("arrival", minePosition(site.arrival()));
             result.add("waystone", minePosition(site.waystone()));
             result.add("bottom_exit", minePosition(site.bottomExit()));
+            result.addProperty("stair_drop", site.arrival().getY() - site.bottomExit().getY());
         });
         return result;
     }

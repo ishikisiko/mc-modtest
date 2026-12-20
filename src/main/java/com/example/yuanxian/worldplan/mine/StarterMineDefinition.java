@@ -69,7 +69,7 @@ public final class StarterMineDefinition {
             if(weight(x,port.z)!=255||top(x,port.z)!=groundY)throw new IllegalArgumentException("矿场出口没有完整地面");
         Map<String,String> materials=new HashMap<>();for(String key:List.of("stone","dirt","grass","path"))materials.put(key,text(r.getAsJsonObject("surface_materials"),key));surfaces=Map.copyOf(materials);
         var body = readBlocks(r, "blocks");
-        cavern = new CavernTemplate(readBlocks(r, "cavern"));
+        cavern = new CavernTemplate(readBlocks(r, "cavern"), text(r, "cavern_sha256"));
         integer(body,"schema",1,1);List<String> states=new ArrayList<>();
         for(var v:body.getAsJsonArray("palette")){String state=v.getAsString();if(!state.matches("minecraft:[a-z0-9_]+(?:\\[[a-z0-9_=,]+])?"))throw new IllegalArgumentException("矿场只能使用已注册原版方块");states.add(state);}
         if(states.isEmpty()||states.size()>128||new HashSet<>(states).size()!=states.size())throw new IllegalArgumentException("矿场方块表无效");palette=List.copyOf(states);

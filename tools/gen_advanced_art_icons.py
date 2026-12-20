@@ -5,7 +5,7 @@ import argparse
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from tools.advanced_arts.icons import ICONS, icon
+from tools.advanced_arts.icons import ICONS, WEAPON_ICONS, icon
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');a=p.parse_args()
@@ -13,7 +13,7 @@ def main():
     ids={x['id'].split(':')[1] for x in json.loads((ROOT/'tools/advanced_arts/arts.json').read_text())['arts']}
     if ids!=set(ICONS)-{'wave','dodge','unavailable'}:raise ValueError('Every current art must have one distinct authored icon')
     changed=[]
-    for name,kind in ICONS.items():
+    for name,kind in (ICONS | {key: key for key in sorted(WEAPON_ICONS)}).items():
         path=ROOT/f'src/main/resources/assets/yuanxian/textures/gui/advanced_arts/{name}.png'
         data=icon(kind)
         if not path.exists() or path.read_bytes()!=data:

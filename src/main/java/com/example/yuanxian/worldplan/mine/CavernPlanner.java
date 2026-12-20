@@ -2,6 +2,8 @@ package com.example.yuanxian.worldplan.mine;
 
 import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.mine.CavernSite.Plot;
+import com.example.yuanxian.worldplan.mine.CavernSite.Tier;
+import com.example.yuanxian.worldplan.mine.CavernTemplate.Descent;
 import com.example.yuanxian.worldplan.roads.RoadLayout;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,7 +24,8 @@ import static com.example.yuanxian.worldplan.mine.CavernTerrain.*;
 /** 在东荒搜索一座已有的深层洞厅。不影响城郊矿场和普通矿口的选址。 */
 final class CavernPlanner {
     record Search(Optional<Plot> plot, int attempted, int surveyed) {}
-    private record Fit(BlockPos origin, Rotation rotation, int score) {
+    private enum Ground { DRY, WET, UNSUPPORTED }
+    private record Fit(BlockPos origin, Rotation rotation, Descent descent, int score) {
         BlockPos at(BlockPos pos) { return origin.offset(pos.rotate(rotation)); }
     }
 
@@ -38,14 +41,15 @@ final class CavernPlanner {
         height = LevelHeightAccessor.create(generator.getMinY(), generator.getGenDepth());
     }
 
-    CavernSite.Selection plan(WorldPlan world, RoadLayout roads, StarterMineGeneration mines) {
+    CavernSite.Selection plan(WorldPlan world, RoadLayout roads, StarterMineGeneration mines,
+                              Predicate<BoundingBox> canBuild) {
         var center = world.capitalOf(def.region).orElseThrow().entrance();
         int x = world.spawn().regionId().equals(def.region) ? world.spawn().x() : center.x();
         int z = world.spawn().regionId().equals(def.region) ? world.spawn().z() : center.z();
         Search result = search(world.seed(), x, z, (wx, wz) -> inside(world, def.region, wx, wz)
                         && !world.intersectsCity(wx, wz, wx, wz) && !world.intersectsSects(wx, wz, wx, wz)
                         && !world.intersectsSettlements(wx, wz, wx, wz),
-                box -> available(world, roads, mines, box));
+                box -> available(world, roads, mines, box) && canBuild.test(box));
         return CavernSite.Selection.create(world, roads, result.plot, result.attempted, result.surveyed);
     }
 
@@ -71,73 +75,105 @@ final class CavernPlanner {
     Search search(long seed, int cx, int cz, BiPredicate<Integer,Integer> inside, Predicate<BoundingBox> free) {
         double phase = new Random(seed ^ def.salt).nextDouble() * Math.PI * 2;
         int attempted = 0, surveyed = 0;
-        // 黄金角逐圈取点，先检查离城近的位置，不遍历全州。
-        while (attempted < def.attempts && surveyed < def.surveys) {
-            double angle = phase + attempted * Math.PI * (3 - Math.sqrt(5));
-            double radius = def.radius * Math.sqrt((attempted + .5) / def.attempts);
-            attempted++;
+        Plot best = null;
+        // 沿黄金角向外扩圈。州界外及已被城镇占用的点不消耗地形列或详细勘测的预算。
+        for (int n = 0; n < def.probes && attempted < def.attempts && surveyed < def.surveys; n++) {
+            double angle = phase + n * Math.PI * (3 - Math.sqrt(5));
+            double radius = def.radius * Math.sqrt((n + .5) / def.attempts);
             int x = cx + (int)Math.round(Math.cos(angle) * radius);
             int z = cz + (int)Math.round(Math.sin(angle) * radius);
             if (!inside.test(x,z)) continue;
-            int floor = findFloor(generator.getBaseColumn(x,z,height,state));
+            attempted++;
+            int floor = findFloor(x, z);
             if (floor == Integer.MIN_VALUE) continue;
-            int deck = floor - def.bottomExit.getY();
-            int open = 0;
-            for (var direction : Direction.Plane.HORIZONTAL) {
-                int dx = direction.getStepX() * (def.span / 3);
-                int dz = direction.getStepZ() * (def.span / 3);
-                var column = generator.getBaseColumn(x+dx,z+dz,height,state);
-                if (column.getBlock(deck).isAir() && column.getBlock(deck+def.clearHeight-1).isAir()) open++;
-            }
-            if (open < 3) continue;
             surveyed++;
-            var terrain = new CavernTerrain(state, generator.generatorSettings().value(), deck + def.rise + 1);
-            var plot = survey(terrain, x, deck, z, free);
-            if (plot.isPresent()) return new Search(plot, attempted, surveyed);
+            int highestDeck = Math.min(def.maxFloor, floor + def.step) - def.bottomExit.getY();
+            var terrain = new CavernTerrain(state, generator.generatorSettings().value(), highestDeck + def.rise + 1);
+            best = survey(terrain, x, floor, z, free, best);
+            if (best != null && best.tier(def) == Tier.STANDARD) break;
         }
-        return new Search(Optional.empty(), attempted, surveyed);
+        return new Search(Optional.ofNullable(best), attempted, surveyed);
     }
 
-    private int findFloor(NoiseColumn column) {
-        int required = def.clearHeight - def.bottomExit.getY();
-        int run = 0;
-        for (int y = def.maxFloor + required - 1; y >= def.minFloor; y--) {
-            if (!column.getBlock(y).isAir()) {
-                run = 0;
-                continue;
+    private int findFloor(int x, int z) {
+        var column = generator.getBaseColumn(x, z, height, state);
+        NoiseColumn[] sides = new NoiseColumn[4];
+        for (int floor = def.maxFloor; floor >= def.minFloor; floor--) {
+            var support = column.getBlock(floor - 1);
+            if (!support.blocksMotion() || !support.getFluidState().isEmpty()
+                    || column.getBlock(floor).blocksMotion() || column.getBlock(floor + 1).blocksMotion()) continue;
+            for (var descent : def.descents) {
+                int deck = floor - descent.exit().getY();
+                if (bridgeOpen(column, deck) && wideEnough(sides, x, deck, z)) return floor;
             }
-            run++;
-            if (run < required) continue;
-            var support = column.getBlock(y - 1);
-            if (support.blocksMotion() && support.getFluidState().isEmpty()) return y;
         }
         return Integer.MIN_VALUE;
     }
 
-    private Optional<Plot> survey(CavernTerrain terrain, int x, int deck, int z, Predicate<BoundingBox> free) {
+    private boolean bridgeOpen(NoiseColumn column, int deck) {
+        for (int y = deck - def.bridgeDrop; y < deck + def.clearHeight; y++)
+            if (column.getBlock(y).blocksMotion()) return false;
+        return true;
+    }
+
+    private boolean wideEnough(NoiseColumn[] sides, int x, int deck, int z) {
+        int open = 0, index = 0;
+        for (var dir : Direction.Plane.HORIZONTAL) {
+            if (sides[index] == null) {
+                int offset = def.span / 3;
+                sides[index] = generator.getBaseColumn(x + dir.getStepX() * offset,
+                        z + dir.getStepZ() * offset, height, state);
+            }
+            var side = sides[index++];
+            if (side.getBlock(deck).isAir() && side.getBlock(deck + def.clearHeight - 1).isAir()) open++;
+        }
+        return open >= 3;
+    }
+
+    /** 小洞厅及需封水的落点先记作候补，后面的干燥大洞仍有优先权。 */
+    private Plot survey(CavernTerrain terrain, int x, int floor, int z,
+                        Predicate<BoundingBox> free, Plot best) {
         var fits = new ArrayList<Fit>();
+        int low = Math.max(def.minFloor, floor - def.step), high = Math.min(def.maxFloor, floor + def.step);
         for (int dx = -def.adjustment; dx <= def.adjustment; dx += def.step) {
             for (int dz = -def.adjustment; dz <= def.adjustment; dz += def.step) {
-                var exit = new BlockPos(x+dx, deck+def.bottomExit.getY(), z+dz);
-                if (terrain.at(exit.getX(), exit.getY()-1, exit.getZ()) != SOLID
-                        || !open(terrain, exit, def.clearHeight - def.bottomExit.getY())) continue;
-                for (var rotation : Rotation.values()) {
-                    var origin = exit.subtract(def.bottomExit.rotate(rotation));
-                    var fit = new Fit(origin, rotation, 0);
-                    if (!open(terrain, fit.at(def.arrival), def.clearHeight)
-                            || !open(terrain, origin, def.clearHeight)) continue;
-                    int score = score(terrain, fit);
-                    if (score >= 0) fits.add(new Fit(origin, rotation, score));
+                // 邻列按本列的真实岩面定标高，允许台阶和斜坡。
+                for (int y = low; y <= high; y++) {
+                    var exit = new BlockPos(x + dx, y, z + dz);
+                    if (material(terrain, exit.below()) == SOLID && clear(terrain, exit, 2))
+                        fitStairs(terrain, exit, fits);
                 }
             }
         }
-        fits.sort(Comparator.comparingInt(Fit::score).reversed());
+        fits.sort(Comparator.comparingInt(Fit::score).reversed().thenComparingInt(f -> f.descent.lift()));
         for (var fit : fits.subList(0, Math.min(def.fits, fits.size()))) {
-            if (!dry(terrain, fit)) continue;
-            var plot = measure(terrain, fit);
-            if (plot != null && free.test(plot.volume(def))) return Optional.of(plot);
+            var ground = inspect(terrain, fit);
+            if (ground == Ground.UNSUPPORTED || (ground == Ground.WET && best != null)) continue;
+            var plot = measure(terrain, fit, ground == Ground.WET);
+            if (plot == null || !preferred(plot, best, def) || !free.test(plot.volume(def))) continue;
+            best = plot;
+            if (best.tier(def) == Tier.STANDARD) break;
         }
-        return Optional.empty();
+        return best;
+    }
+
+    static boolean preferred(Plot candidate, Plot current, CavernTemplate def) {
+        return current == null || candidate.tier(def).compareTo(current.tier(def)) < 0;
+    }
+
+    private void fitStairs(CavernTerrain terrain, BlockPos exit, ArrayList<Fit> fits) {
+        for (var descent : def.descents) {
+            var deck = exit.above(-descent.exit().getY());
+            if (!open(terrain, deck, def.clearHeight)
+                    || !clear(terrain, deck.below(def.bridgeDrop), def.bridgeDrop)) continue;
+            for (var rotation : Rotation.values()) {
+                var origin = exit.subtract(descent.exit().rotate(rotation));
+                var fit = new Fit(origin, rotation, descent, 0);
+                if (!clear(terrain, fit.at(def.arrival), def.clearHeight)) continue;
+                int score = score(terrain, fit);
+                if (score >= 0) fits.add(new Fit(origin, rotation, descent, score));
+            }
+        }
     }
 
     /** 桥下留出落差，优先让两条采掘巷都抵达岩壁。 */
@@ -145,7 +181,7 @@ final class CavernPlanner {
         int open = 0;
         for (int z = def.mainFace.getZ(); z <= 0; z++) {
             var at = fit.at(new BlockPos(0, 0, z));
-            if (!open(terrain, at, def.clearHeight)) return -1;
+            if (!clear(terrain, at, def.clearHeight)) return -1;
             for (int side : new int[]{-def.bridgeDrop, def.bridgeDrop}) {
                 if (open(terrain, fit.at(new BlockPos(side, 0, z)), def.clearHeight)) open++;
             }
@@ -153,7 +189,7 @@ final class CavernPlanner {
         var middle = fit.at(new BlockPos(0, 0, def.bottomExit.getZ()));
         for (int dz = -def.bridgeDrop; dz <= def.bridgeDrop; dz++) {
             var under = middle.offset(new BlockPos(0, -def.bridgeDrop, dz).rotate(fit.rotation));
-            if (!open(terrain, under, def.bridgeDrop)) return -1;
+            if (!clear(terrain, under, def.bridgeDrop)) return -1;
         }
         boolean main = material(terrain, fit.at(def.mainFace)) == SOLID;
         boolean side = material(terrain, fit.at(def.sideFace)) == SOLID;
@@ -164,35 +200,41 @@ final class CavernPlanner {
     }
 
     /** 只检查实际设施、通道和支点的施工位置，允许远处有地下湖和熔岩。 */
-    private boolean dry(CavernTerrain terrain, Fit fit) {
-        for (var anchor : def.anchors) {
+    private Ground inspect(CavernTerrain terrain, Fit fit) {
+        boolean wet = false;
+        int bottom = Math.max(fit.origin.getY() - def.drop, height.getMinBuildHeight() + 5);
+        int top = fit.origin.getY() + def.rise;
+        for (var anchor : fit.descent.anchors()) {
             var pos = fit.at(anchor.start());
             int dy = anchor.step(), y = pos.getY();
-            while (terrain.at(pos.getX(), y, pos.getZ()) == AIR) {
+            while (true) {
+                if (y < bottom || y > top) return Ground.UNSUPPORTED;
+                byte rock = terrain.at(pos.getX(), y, pos.getZ());
+                if (rock == SOLID) break;
+                if (rock == FLUID) wet = true;
                 y += dy;
-                if (y < fit.origin.getY()-def.drop || y > fit.origin.getY()+def.rise) return false;
             }
-            if (terrain.at(pos.getX(), y, pos.getZ()) != SOLID) return false;
         }
-        var exit = fit.at(def.bottomExit);
+        if (wet) return Ground.WET;
+        var exit = fit.at(fit.descent.exit());
         for (var direction : Direction.Plane.HORIZONTAL) {
             var next = exit.relative(direction);
-            if (material(terrain, next.below()) == FLUID || material(terrain, next) == FLUID) return false;
+            if (material(terrain, next.below()) == FLUID || material(terrain, next) == FLUID) return Ground.WET;
         }
-        for (var cell : def.cells) {
+        for (var cell : fit.descent.cells()) {
             var pos = fit.at(cell.pos());
             int x = pos.getX(), y = pos.getY(), z = pos.getZ();
             if (terrain.at(x,y,z) == FLUID || terrain.at(x-1,y,z) == FLUID || terrain.at(x+1,y,z) == FLUID
                     || terrain.at(x,y-1,z) == FLUID || terrain.at(x,y+1,z) == FLUID
-                    || terrain.at(x,y,z-1) == FLUID || terrain.at(x,y,z+1) == FLUID) return false;
+                    || terrain.at(x,y,z-1) == FLUID || terrain.at(x,y,z+1) == FLUID) return Ground.WET;
         }
-        return true;
+        return Ground.DRY;
     }
 
     /** 同一高度连续净空达标的列，按四邻域从桥下向外测量；不把上下洞层相加。 */
-    private Plot measure(CavernTerrain terrain, Fit fit) {
+    private Plot measure(CavernTerrain terrain, Fit fit, boolean sealFluids) {
         int r = def.hallRadius, size = r * 2 + 1;
-        var start = fit.at(def.bottomExit);
+        var start = fit.at(fit.descent.exit());
         var seen = new boolean[size * size];
         var queue = new int[seen.length];
         int count = 0, tail = 1, minX = r, maxX = r, minZ = r, maxZ = r;
@@ -216,12 +258,19 @@ final class CavernPlanner {
             }
         }
         int spanX=maxX-minX+1, spanZ=maxZ-minZ+1;
-        return count >= def.requiredArea && Math.min(spanX,spanZ) >= def.span
-                ? new Plot(fit.origin, fit.rotation, count, spanX, spanZ) : null;
+        return count >= def.fallbackArea && Math.min(spanX,spanZ) >= def.span
+                ? new Plot(fit.origin, fit.rotation, count, spanX, spanZ, fit.descent.lift(), sealFluids) : null;
     }
 
     private static byte material(CavernTerrain terrain, BlockPos pos) {
         return terrain.at(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    /** 设施可以做局部隔水；天然洞厅的面积只计真实空气。 */
+    private static boolean clear(CavernTerrain terrain, BlockPos pos, int height) {
+        for (int dy = 0; dy < height; dy++)
+            if (terrain.at(pos.getX(), pos.getY()+dy, pos.getZ()) == SOLID) return false;
+        return true;
     }
 
     private static boolean open(CavernTerrain terrain, BlockPos pos, int height) {

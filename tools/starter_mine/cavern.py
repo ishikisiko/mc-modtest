@@ -256,7 +256,7 @@ class MineWorks:
         for x, z in ((-1, -20), (1, -15), (-1, -30)):
             self.lamp(x, -9, z, -6)
 
-    def lower(self):
+    def lower(self, exit_y):
         self.stairs(-10, 0, 0, -1, 0, 4)
         self.deck(-20, -15, -4, 2, -4)
         for z in (-4, 2):
@@ -278,15 +278,26 @@ class MineWorks:
         self.bollard(-16, -12, -21)
         self.bollard(-20, -12, -25)
         self.put(-20, -7, -9, LAMP)
-        self.stairs(-16, -23, -12, 1, 0, 8)
-        self.deck(-7, -3, -25, -21, -20)
+        # 支巷的分岔平台保持在 -12。岩台较高时缩短末段木梯，用平栈道补足跨度。
+        drop = -12 - exit_y
+        if not 0 <= drop <= 10:
+            raise ValueError("洞底出口超出分岔平台下方木梯的可达范围")
+        last = min(2, drop)
+        run = drop - last
+        landing = -12 - run
+        self.stairs(-16, -23, -12, 1, 0, run)
+        self.deck(-15 + run, -3, -25, -21, landing)
         for x in (-7, -3):
-            self.column(x, -25, -22)
-            self.column(x, -21, -22)
-        self.rail_x(-7, -3, -20, -25)
-        self.rail_x(-7, -3, -20, -21)
-        self.bollard(-7, -20, -21)
-        self.stairs(-3, -23, -20, 1, 0, 2)
+            self.column(x, -25, landing - 2)
+            self.column(x, -21, landing - 2)
+        self.rail_x(-15 + run, -3, landing, -25)
+        self.rail_x(-15 + run, -3, landing, -21)
+        self.bollard(-7, landing, -21)
+        self.stairs(-3, -23, landing, 1, 0, last)
+        if last < 2:
+            self.deck(-2 + last, -1, -25, -21, exit_y)
+            for z in (-25, -21):
+                self.rail_x(-2 + last, -1, exit_y, z)
         # 侧向开口直达下层开采面，也能继续向巨洞深处走。
         self.stairs(-20, -22, -12, -1, 0, 5)
         self.put(-25, -15, -20, LAMP)
@@ -296,7 +307,7 @@ class MineWorks:
             for s in (-1, 1):
                 self.column(x + 2 * s, z, z - 1)
         for x in (-13, -9):
-            self.column(x, -23, -12 - (x + 16) - 2)
+            self.column(x, -23, -14 - min(x + 16, run))
 
     def upper(self):
         self.deck(17, 23, -26, 5, 6)
@@ -444,10 +455,10 @@ class MineWorks:
         self.store(-30, -17, -24, [1, 2, 1])
         self.carts.append([-32, -17, -22, False])
 
-    def finish(self):
+    def finish(self, exit_y):
         self.landing()
         self.trestle()
-        self.lower()
+        self.lower(exit_y)
         self.upper()
         self.hoist()
         self.drift()
@@ -488,7 +499,7 @@ def block_state(model, pos, block):
 
 
 def export_cavern(rules, modset):
-    model = MineWorks().finish()
+    model = MineWorks().finish(rules["bottom_exit"][1])
     # 梯子落在天然岩面上，出口正对着可站立的洞底。
     x, y, z = rules["bottom_exit"]
     for dz in (-1, 0, 1):
@@ -519,3 +530,22 @@ def export_cavern(rules, modset):
         "anchors": sorted(model.anchors),
         "minecarts": model.carts,
     }
+
+
+def export_shelves(base, depths, modset):
+    """另一条木梯只导出差异方块和柱脚；共用桥、巷道、矿车及调色板。"""
+    x, y, z = base["bottom_exit"]
+    original = {(a, b, c): i for a, b, c, i in base["cells"]}
+    shelves = []
+    for depth in depths:
+        if not 0 < depth < -y or depths.count(depth) != 1:
+            raise ValueError("洞底岩台高度重复或越界")
+        variant = export_cavern({**base, "bottom_exit": [x, -depth, z]}, modset)
+        if set(variant["palette"]) - set(base["palette"]) or variant["minecarts"] != base["minecarts"]:
+            raise ValueError("木梯分段改变了矿车或材料表")
+        indices = [base["palette"].index(state) for state in variant["palette"]]
+        changed = {(a, b, c): indices[i] for a, b, c, i in variant["cells"]}
+        edits = [[*p, changed.get(p, -1)] for p in sorted(original.keys() | changed.keys())
+                 if original.get(p) != changed.get(p)]
+        shelves.append({"depth": depth, "edits": edits, "anchors": variant["anchors"]})
+    return shelves
