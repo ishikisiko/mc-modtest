@@ -4,7 +4,6 @@ import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import com.google.gson.*;
 import java.nio.file.*;
 import java.util.*;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,19 +25,30 @@ public final class RoadHubWorldgenEvidence {
             var generator=WorldPlanRuntime.generator(level).orElseThrow();var world=generator.plan();var layout=generator.roads().await();var rules=generator.roads().rules();
             layout.requireIdentity(world,rules);check(world.cities().size()==8,"八城数量不符");
             check(layout.routes().size()==world.cities().size()-1+world.builtSectSites().size(),"官道或宗门支路缺失");
-            var body=new HashMap<Long,RoadPlan.Cell>();for(var slice:layout.slices())for(var c:slice.cells()){
-                if(c.band()<2)body.put(c.key(),c);
+            int treadsExpected = 0;
+            RoadPlan.Cell first = null;
+            for (var slice : layout.slices()) for (var c : slice.cells()) {
+                if (c.band() < 2) {
+                    if (first == null) first = c;
+                    treadsExpected++;
+                } else if (layout.towerAt(c.x(),c.z()) != null) {
+                    treadsExpected += layout.treadsAt(c.x(),c.z()).size();
+                }
                 for(var site:world.sectSites())check(c.x()<site.x()||c.x()>=site.x()+site.width()||c.z()<site.z()||c.z()>=site.z()+site.depth(),"道路进入宗门内部");
             }
-            var reached=new HashSet<Long>();var queue=new ArrayDeque<RoadPlan.Cell>();var first=body.values().iterator().next();queue.add(first);reached.add(first.key());
+            check(first != null, "路网没有可通行的踏面");
+            var reached = new HashSet<RoadPlan.Cell>();
+            var queue = new ArrayDeque<RoadPlan.Cell>();
+            queue.add(first);
+            reached.add(first);
             while(!queue.isEmpty()){
                 var c = queue.remove();
                 for (var side : Direction.Plane.HORIZONTAL) {
-                    var n = body.get(RoadPlan.Cell.key(c.x() + side.getStepX(), c.z() + side.getStepZ()));
-                    if (n != null && RoadStairPlanner.walkable(c, n, side) && reached.add(n.key())) queue.add(n);
+                    for (var n : layout.treadsAt(c.x() + side.getStepX(), c.z() + side.getStepZ()))
+                        if (RoadStairPlanner.walkable(c, n, side) && reached.add(n)) queue.add(n);
                 }
             }
-            check(reached.size()==body.size(),"完整路网的通行面没有物理连通");
+            check(reached.size()==treadsExpected,"完整路网的通行面没有物理连通");
             for(var site:world.builtSectSites()){
                 var port=SectRoadPlanner.exit(world,rules,site);
                 for(var c:port.existing()){var n=layout.at(c.x()+port.frame().dx(),c.z()+port.frame().dz());check(n!=null&&n.band()<2&&Math.abs(n.feet2()-c.feet2())<=1,"宗门山门接缝不连续");}
@@ -51,8 +61,9 @@ public final class RoadHubWorldgenEvidence {
                 var at=layout.at(hub.x(),hub.z());check(at!=null,"枢纽中心缺少通行面");
                 for(var c:hub.pad()) {
                     var actual=layout.at(c.x(),c.z());check(actual!=null&&actual.band()<2&&actual.feet2()==c.feet2(),"枢纽台地没有统一标高");
-                    level.getChunk(c.x()>>4,c.z()>>4);RoadPaver.verify(level,actual,rules.clearance);
-                    check(level.getBlockState(new BlockPos(c.x(),actual.floorY(),c.z())).equals(RoadPaver.surface(world,rules,actual)),"实际枢纽路面不符");columns++;
+                    level.getChunk(c.x()>>4,c.z()>>4);
+                    RoadPaver.verifyBuilt(level, world, rules, layout, actual);
+                    columns++;
                 }
                 for (var link : hub.connectors()) for (var p : link.points()) {
                     level.getChunk(p.x() >> 4, p.z() >> 4);
