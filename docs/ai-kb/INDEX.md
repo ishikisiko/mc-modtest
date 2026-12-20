@@ -195,6 +195,8 @@ above and link the relevant contract. Update only affected documentation.
 
 [州城与街市的改造方向、进度和待办](../design/provincial-renovation/2026-12-08/README.md)记录七城的正式布局、街市交易、工作台改稿及八州地标玩法的确认情况。[城门与城主府的营造方块](../design/provincial-renovation/2026-12-08/building-materials.md)记录共用材料、州别用料和配方。
 
+[州城选址与官道规划草案](../features/previews/capital-road-planning-20261220.html)结合 0.210.2 灵岳南门的地形剖面，讨论候选城址、城外过渡、六类路段与失败回退。新增方案尚未实装。[独立查看](https://assets.ishiki333hhh.win/previews/capital-road-planning-20261220/index.html)
+
 千机阁屋顶与城镇地面：[现行建筑和屋面修复](../features/qianji-halls.md)、[七城完整围院与已生成的结构切片](../features/qianji-walled-wards.md)、[早期入城与地面分区草案](../features/qianji-city-layout-study.md)、[七城玩家宅田区域规划](../features/player-land-plan.md)。
 
 玩家住宅模板：[三套月洞风格住宅与恢复的原版水院](../features/player-house-templates.md)，包含同源三维、宅田占地及独立SCHEM/NBT下载，尚未加入游戏选房菜单。

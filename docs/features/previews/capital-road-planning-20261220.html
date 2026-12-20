@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>八座州城的选址与官道规划｜源仙</title>
+<style>
+:root {
+  --paper:#f5f5ef; --white:#fffefa; --ink:#172e2a; --sub:#4c645e; --line:#d5dfd7;
+  --green:#106655; --pine:#153f37; --mint:#e8f3ec; --clay:#a34122; --sand:#faf0df;
+  --mono:"IBM Plex Mono",Consolas,monospace; --measure:1480px;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.73 Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif; font-variant-numeric:tabular-nums }
+h1,h2,h3,p,figure,ul,ol,dl,dd { margin:0 }
+h1,h2,h3 { line-height:1.36; text-wrap:balance }
+h1 { font-size:clamp(27px,2.5vw,40px); letter-spacing:-.035em }
+h2 { font-size:clamp(22px,1.8vw,30px); letter-spacing:-.025em }
+h3 { font-size:18px; margin-bottom:8px }
+p+p { margin-top:9px }
+ul,ol { padding-left:1.25em }
+li+li { margin-top:6px }
+li::marker { color:var(--green); font-weight:650 }
+a { color:var(--green); text-underline-offset:3px }
+code { font: .9em/1.5 var(--mono); overflow-wrap:anywhere; color:#24564d }
+small,.note { font-size:13px; line-height:1.65; color:var(--sub) }
+strong { font-weight:680 }
+button,input { font:inherit; accent-color:var(--green) }
+button { border:1px solid #becfc5; color:var(--pine); background:var(--white); border-radius:6px; cursor:pointer; padding:4px 11px; font-size:14px }
+button:hover { background:var(--mint) }
+button[aria-pressed="true"] { color:white; background:var(--pine); border-color:var(--pine) }
+:focus-visible { outline:3px solid #db8e35; outline-offset:3px }
+main,.top { width:min(var(--measure),94%); margin:auto }
+header { background:var(--pine); position:sticky; top:0; z-index:5 }
+.top { display:flex; gap:26px; align-items:center; height:53px; color:white }
+.top strong { font-size:15px; white-space:nowrap }
+nav { display:flex; align-items:center; gap:24px; font-size:14px; overflow-x:auto; scrollbar-width:thin }
+nav a { color:#e0efe8; text-decoration:none; white-space:nowrap; padding:6px 0 }
+nav a:hover { color:#ffdc9e; text-decoration:underline }
+section,.intro { scroll-margin-top:70px }
+.intro { display:grid; grid-template-columns:1fr auto; column-gap:25px; row-gap:8px; padding:22px 0 18px; align-items:center }
+.intro p { grid-column:1/-1; font-size:17px; max-width:79em; color:#324e48 }
+.intro small { font-size:14px; text-align:right }
+.panel { border:1px solid var(--line); background:var(--white); border-radius:12px; padding:22px 24px }
+.chapter { padding-top:40px }
+.lead { margin:10px 0 19px; max-width:82em; color:#344f49; font-size:16px }
+.case-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px 22px; flex-wrap:wrap }
+.case-head h2 { font-size:22px }
+.exhibit { display:grid; grid-template-columns:minmax(220px,1fr) minmax(350px,1.7fr) minmax(250px,.89fr); gap:25px; margin-top:17px }
+figcaption { display:flex; gap:7px 14px; align-items:baseline; flex-wrap:wrap; justify-content:space-between; margin-bottom:4px; font-weight:650; font-size:15px }
+figcaption small { font-weight:400 }
+canvas { display:block; width:100%; height:255px }
+#relief,#profile { cursor:crosshair; touch-action:pan-y }
+.legend { display:flex; align-items:center; flex-wrap:wrap; gap:5px 17px; justify-content:center; color:var(--sub); font-size:13px; line-height:1.55 }
+.legend span { display:flex; align-items:center; gap:6px }
+.legend i { display:inline-block; width:21px; border-top:3px solid var(--green) }
+.legend .dash { border-top:2px dashed var(--clay) }
+.legend .band { height:10px; border:1px solid #a0bfb4; background:#d5e8dd }
+.legend .palette { width:60px; height:10px; border:none; background:linear-gradient(90deg,#236953,#78a477,#d9cd8b,#bf773e) }
+.legend .mask { width:13px; height:11px; border:1px solid #cfd7d1; background:#e4e8e3 }
+.measure { padding:16px 18px; border-radius:9px; background:#f0f5ef; display:flex; flex-direction:column; justify-content:center; gap:9px }
+.measure label { font-size:14px; font-weight:650; display:flex; align-items:center; justify-content:space-between }
+.measure output { font-size:20px; color:var(--green) }
+.measure input { width:100%; margin:1px 0 3px; cursor:pointer }
+.marks { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px }
+.marks button { padding:4px 2px; white-space:nowrap; font-size:13px }
+.bank-study .marks { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.measure dl { font-size:14px; display:grid; grid-template-columns:1fr auto; gap:4px 12px }
+.measure dd { font-weight:650; text-align:right }
+.measure .gap { color:var(--clay) }
+.measure p { font-size:14px; border-top:1px solid #c7d8cc; padding-top:8px; line-height:1.6 }
+.hint { margin-top:12px; font-size:13px; color:var(--sub) }
+.finding { border-top:1px solid var(--line); margin-top:16px; padding-top:16px; display:grid; grid-template-columns:1fr 1.2fr; gap:26px; align-items:center }
+.finding>div { min-width:0 }
+.finding h3 { font-size:17px }
+.finding p { font-size:15px }
+.scroller { max-width:100%; overflow:auto }
+table { border-collapse:collapse; width:100%; text-align:left; font-size:15px; line-height:1.62 }
+th,td { padding:11px 14px; vertical-align:top; border-bottom:1px solid var(--line); text-wrap:pretty }
+thead th { background:#edf3ed; color:#35564e; font-size:14px; vertical-align:middle }
+tbody th { color:#154f43; font-weight:650; min-width:7.6em }
+tbody tr:last-child>* { border-bottom:none }
+tbody tr:hover>* { background:rgba(20,102,85,.035) }
+td small,th small { display:block; margin-top:3px; font-weight:400 }
+.probes { min-width:540px; font-size:13px }
+.probes th,.probes td { text-align:right; white-space:nowrap; padding:6px 7px; vertical-align:middle }
+.probes th { font-size:13px }
+.probes th:first-child { text-align:left; min-width:5.4em }
+.probes tr>*:nth-child(6) { background:#dcefe4; color:#0d5543; font-weight:650 }
+.probes .fail { color:var(--clay); font-weight:650 }
+.flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; border:1px solid var(--line); background:var(--line); border-radius:10px; overflow:hidden }
+.flow article { padding:19px 20px; background:var(--white) }
+.flow h3 { font-size:17px; color:var(--green) }
+.flow p { font-size:15px }
+.flow article:last-child { background:#eaf3eb }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px }
+.split .panel { font-size:15px }
+.split p, .split li { max-width:59em }
+.bar { padding:15px 19px; border-left:3px solid var(--green); background:var(--mint); margin-top:16px; font-size:15px }
+.bar strong { color:var(--pine) }
+.bar.wait { background:var(--sand); border-color:#bc763e }
+.subhead { margin:25px 0 10px; font-size:19px }
+.tab { background:var(--white); border:1px solid var(--line); border-radius:10px; overflow:hidden }
+.tab table { min-width:915px }
+.city td:nth-child(-n+4),.city th { white-space:nowrap }
+.city td:nth-child(2),.city td:nth-child(3),.city td:nth-child(4) { width:12% }
+.city th small { color:#48665e }
+.city tbody tr:nth-child(2) { background:#fcf4e6 }
+.equation { padding:12px 14px; background:#eff4ee; font-size:15px; margin:12px 0; border-radius:7px; color:#174e42; line-height:1.85 }
+.bank-study { margin-top:18px; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(275px,.85fr); gap:25px; align-items:center }
+.bank-study .measure { display:flex; grid-column:auto; gap:12px; align-items:stretch }
+.bank-study .measure dl { gap:7px 12px }
+#bankResult { font-size:15px; line-height:1.65; padding-top:10px; border-top:1px solid #c7d8cc }
+#bank { height:246px }
+.legend .cut { border-top:9px solid #edbd94 }
+.legend .fill { border-top:9px solid #90c8b3 }
+.legend .limit { border-top:3px solid var(--clay) }
+.routes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.routes article { background:var(--white); padding:17px 18px 18px; border-radius:10px; border:1px solid var(--line); min-width:0 }
+.routes h3 { margin-bottom:11px }
+.routes canvas { height:136px; background:#f2f3e9; border-radius:6px }
+.routes p { margin-top:10px; font-size:15px }
+.routes strong { color:var(--green) }
+.routes .reject { font-size:14px; color:#6d4835; padding-top:9px; border-top:1px solid #e2dfd5 }
+.rules th:first-child { width:15% }
+.rules th:nth-child(2) { width:28% }
+.rules th:nth-child(3) { width:32% }
+.rules th:last-child { width:25% }
+footer { border-top:1px solid var(--line); margin-top:32px; padding:18px 0 36px; color:var(--sub); font-size:13px }
+footer p+p { margin-top:5px }
+@media(max-width:1230px){
+  .exhibit { grid-template-columns:1fr 1.5fr }
+  .measure { grid-column:1/-1; display:grid; grid-template-columns:minmax(210px,1fr) minmax(200px,.8fr) 1.15fr; align-items:center; gap:5px 22px }
+  .measure dl { grid-column:2; grid-row:1/4 }
+  .measure p { grid-column:3; grid-row:1/4; padding:0; border:none }
+  .measure input,.measure label,.measure .marks { grid-column:1 }
+  .finding { grid-template-columns:1fr; gap:10px }
+  .flow,.routes { grid-template-columns:1fr 1fr }
+}
+@media(max-width:800px) {
+  main,.top { width:94% }
+  .top { gap:15px; height:46px }
+  .top strong { display:none }
+  nav { gap:17px; font-size:13px }
+  .panel { padding:16px }
+  .intro { display:block; padding:22px 0 16px }
+  .intro small { display:block; text-align:left; margin:6px 0 }
+  .intro p,.lead { font-size:15px }
+  .exhibit,.flow,.split,.routes,.bank-study { grid-template-columns:1fr }
+  .measure { display:flex; align-items:stretch; gap:10px }
+  .measure p { border-top:1px solid #c7d8cc; padding-top:9px }
+  .chapter { padding-top:26px }
+  .case-head h2 { font-size:20px }
+  canvas { height:235px }
+  .tab table { min-width:810px }
+}
+@media(max-width:500px) {
+  .top { height:auto; padding:3px 0 }
+  nav { display:grid; grid-template-columns:repeat(3,1fr); width:100%; gap:0; text-align:center }
+  nav a { padding:3px 0 }
+  .scroller table { font-size:14px }
+  .scroller .probes { font-size:13px }
+}
+@media print {
+  @page { size:A4 landscape; margin:13mm }
+  header,button,input { display:none!important }
+  body { background:white; font-size:11pt }
+  main { width:100% }
+  .chapter { padding-top:14px }
+  .exhibit { grid-template-columns:1fr 1.6fr .97fr }
+  .measure { display:flex; grid-column:auto; align-items:stretch }
+  .flow { grid-template-columns:repeat(4,1fr) }
+  .routes { grid-template-columns:repeat(3,1fr) }
+  .tab table { min-width:0 }
+  h2,h3 { break-after:avoid }
+  tr,.routes article,figure,.panel,.bar { break-inside:avoid }
+  .scroller,.tab { overflow:visible }
+  * { print-color-adjust:exact }
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <strong>源仙 · 世界生成</strong>
+  <nav aria-label="章节">
+    <a href="#case">灵岳复盘</a><a href="#siting">州城选址</a><a href="#grading">城外过渡</a>
+    <a href="#roads">道路做法</a><a href="#rollback">失败回退</a><a href="#handoff">实现与验收</a>
+  </nav>
+</div></header>
+<main>
+<div class="intro">
+  <h1>八座州城的选址与官道规划</h1>
+  <small>设计草案 · 2026 年 12 月 20 日<br>对照源仙 0.210.2，尚未实装</small>
+  <p>建议定址前先从真实城门试铺出城路，留好转弯和分岔的位置。遇到陡坡先沿山腰找路，原址没有合格走法或挤占了必需地块时，再考虑移城。</p>
+</div>
+<section class="panel" id="case">
+  <div class="case-head">
+    <h2>灵岳南门：从起点到终点够长，前段为什么还会断路？</h2>
+    <small>小地图 · 城外首个路面中心为 0 格，朝南量距</small>
+  </div>
+  <div class="exhibit">
+    <figure>
+      <figcaption>城外地形俯视图 <small>上北下南 · 单位：格</small></figcaption>
+      <canvas id="relief" role="img" aria-label="灵岳城外每横向八格、纵向四格的高程。城门南侧约六十四格内地势急剧抬升，之后变缓。"></canvas>
+      <div class="legend"><span>低 <i class="palette"></i> 高</span><span><i class="mask"></i>路幅放不下</span></div>
+    </figure>
+    <figure>
+      <figcaption>沿出口正前方的纵剖面 <small>纵轴为世界高度 Y</small></figcaption>
+      <canvas id="profile" role="img" aria-label="起点路面 Y85。向南六十四格，五格宽路面最低需要 Y160，直行最多升至 Y117。虽然终点的标高够得着，中途已经断开。"></canvas>
+      <div class="legend"><span><i></i>地表高度</span><span><i class="band"></i>整幅路初筛区间</span><span><i class="dash"></i>从起点直行的高度上限</span></div>
+    </figure>
+    <aside class="measure">
+      <label for="station">离起点的距离 <output id="distance" for="station">64 格</output></label>
+      <input type="range" id="station" value="64" min="0" max="176" step="4" aria-label="查看其他断面">
+      <div class="marks">
+        <button data-d="0">起点</button><button data-d="16">16 格</button>
+        <button data-d="64" aria-pressed="true">64 格</button><button data-d="176">外端</button>
+      </div>
+      <dl>
+        <dt>正前方地表</dt><dd id="ground">Y 168</dd>
+        <dt>路面允许高度</dt><dd id="range">160–176</dd>
+        <dt>从起点直行至多到</dt><dd id="ceiling">Y 117</dd>
+        <dt>离最低路面还差</dt><dd class="gap" id="shortfall">43 格</dd>
+      </dl>
+      <p id="reading" aria-live="polite">如果必须走过此处，至少要先走 150 步，比沿轴线直行多 86 步。也可以绕过这里，去找更低的山肩。</p>
+    </aside>
+  </div>
+  <p class="hint">拖动滑块或点图查看断面。横向每 8 格、纵向每 4 格采样。高度区间取自当前寻路器对 5×5 路幅及固定地坪的初筛；直行上限按每走一格升高半格计算。原记录没有完整弯道轨迹。</p>
+  <div class="finding">
+    <div>
+      <h3>把终点向外挪了 96 次，仍走不出同一段陡坡</h3>
+      <p>路面从 Y85 起步，首个外端距起点 176 格，预定 Y172.5。只看两端，175 步就够。但第 16 格直行上限只有 Y93，初筛至少要到 Y97。外端沿同一轴线延到 944 格，97 次搜索各展开 181 个节点后都没有剩余候选。</p>
+    </div>
+    <div>
+      <div class="scroller">
+        <table class="probes" aria-label="同一外端下独立的寻路步长试验">
+          <thead><tr><th>步长（格）</th><th>8</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead>
+          <tbody>
+            <tr><th>展开节点</th><td>181</td><td>1,148</td><td>1,537</td><td>1,979</td><td>3,582</td><td>28,477</td><td>71,052</td><td>600,000</td></tr>
+            <tr><th>接坡结果</th><td class="fail">未找到</td><td>通过</td><td>通过</td><td>通过</td><td>通过</td><td>通过</td><td>通过</td><td class="fail">用尽预算</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">已做的局部试算：固定第一个外端，每列单独分配预算。4 格步长得到 269 个中线点并通过整幅接坡拟合；1 格步长用尽预算。试算没有跑完八城路网，不能据此判定这个种子已经能建档。</p>
+    </div>
+  </div>
+</section>
+
+<section id="siting" class="chapter">
+  <h2>州城选址要给出一条能走出城的路</h2>
+  <p class="lead">现有规划先检查城体、缓冲区、州属和高度，再锁定首个合格城址。等聚落和宗门都占好地，才开始接路。建议把“城放得下”和“人走得出去”放在同一轮判断里，先保留一组可替换的城址，最后由整张路网决定用哪组。</p>
+  <div class="flow">
+    <article><h3>划出不可改的范围</h3><p>固定种子、州序、真实州界、关隘、蓝图朝向和初始州。按现行顺序枚举城址，16 格对齐后去重。整城连同缓冲带必须在州内，建筑不能越过世界上下界。</p></article>
+    <article><h3>从门外试铺</h3><p>用候选城址的真实地形和门外最后一排地坪，试铺完整公共接坡。记录路面、边坡、限高、外端标高及岔路可以展开的方向。同一座城只选一条公共坡。</p></article>
+    <article><h3>预留主干与山门</h3><p>先检查相邻州之间有没有可用的过境带，留出门外转向范围。城外聚落和宗门按实际尺寸试摆；必要地块放不下，就退回有冲突的候选。未采用的备选路线不长期占地。</p></article>
+    <article><h3>整网合格后定址</h3><p>在最终预留地和地形上重验公共坡，逐条落实主干、山门支路、路口和创宗预留。出生街、建筑坐标、路网和舆图都引用同一个通过校验的方案。</p></article>
+  </div>
+  <div class="split">
+    <article class="panel">
+      <h3>什么情况保留原城址？</h3>
+      <p>每城沿用最多 128 次候选、半径 640 格的搜索范围。先试原方案的城址。整幅路能合法出城、外端能向所需州界展开、后续地块也能安排，就保留它。山城允许盘山，水城允许上桥。</p>
+      <p>粗查只排除能证明的冲突，如城体越界、唯一出口被固定保护区封死、只读门槛与第一排路面没有共同高度。直线过陡或粗网没找到路时，先在原址找另一条走法。</p>
+    </article>
+    <article class="panel">
+      <h3>换城址时，比较哪些候选？</h3>
+      <p>建议每州同时细查至多 3 个不同落点，淘汰后从原候选序列补位。门向固定，优先保留通往不同山肩的候选。先安排合格落点少的州，同数按固定州序处理。</p>
+      <p>只比较已满足硬条件的完整方案。依次优先考虑改址城市更少、最受限路段仍有更大的高度调整余量、单列最大挖填量更小、桥段更短的方案。仍相同时比较路程和原候选序号。已锁定的门槛和路口不参与余量评分。</p>
+    </article>
+  </div>
+  <h3 class="subhead">八城的公共出口分别怎么处理</h3>
+  <div class="tab"><div class="scroller">
+    <table class="city">
+      <thead><tr><th>州城</th><th>实际出城方向 / 净宽</th><th>通道起点 → 城界地坪<br>蓝图局部 Y</th><th>城界世界高度</th><th>选址和接路要点（建议）</th></tr></thead>
+      <tbody>
+        <tr><th>东荒 · 三驿长谷城<small>272 × 448 格</small></th><td>南 / 5 格</td><td>13 → 13</td><td>A − 3</td><td>保住三驿主街出生点和谷口。门外坡尽量顺谷前行，谷口外才安排支路；改址后重核出生街和初始矿场的接路条件。</td></tr>
+        <tr><th>灵岳 · 错台山城<small>592 × 624 格</small></th><td>南 / 3 格</td><td>34 → 10</td><td>A − 2</td><td>内外相差 24 格。从最低一排接出，给左右两侧山腰都留试线空间。先找能转弯的缓台，再决定从哪侧上坡。</td></tr>
+        <tr><th>北原 · 朔仓城<small>416 × 384 格</small></th><td>南 / 3 格</td><td>20 → 20</td><td>A + 8</td><td>先查城外是否陡降。坡脚若紧贴水面，先横向寻找能放下完整落脚面的旱地；转折处检查两侧挡护。</td></tr>
+        <tr><th>东海 · 潮港城<small>528 × 464 格</small></th><td>南 / 5 格</td><td>34 → 34</td><td>Y85，随海面</td><td>保留港口的海平面锚定。先找有陆岸支撑的桥头，再比较沿岸绕行和跨水；不能为了缩短桥面把港城抬到山腰。</td></tr>
+        <tr><th>西漠 · 泉驿城<small>528 × 496 格</small></th><td>北 / 5 格</td><td>36 → 36</td><td>A + 4</td><td>沿实际北向出口取样。遇到沟谷时比较两侧连续台地，优先在沟头或自然窄口换岸，避免填满沟底。</td></tr>
+        <tr><th>南疆 · 双岸水坊<small>560 × 512 格</small></th><td>南 / 3 格</td><td>19 → 19</td><td>A + 5</td><td>三格门洞保留，出城后在许可范围内接成五格。优先给两岸留桥头与转弯位置，避开连续填水和水中岔路。</td></tr>
+        <tr><th>魔域 · 双岸炉市高院<small>544 × 512 格</small></th><td>南 / 5 格</td><td>42 → 42</td><td>A</td><td>分别核查从公共坡外端通往南疆和中州两处规定关隘的方向。只通一侧的城址仍须重选或改线，不能从封闭州界抄近路。</td></tr>
+        <tr><th>中州 · 云山观星城<small>1,200 × 1,440 格</small></th><td>南 / 3 格</td><td>84 → 68、68、67</td><td>绝对高度</td><td>保持整城原点 Y0。城界末排三列逐列接入，先消化侧列一格的高差；只能调整门外几何和符合条件的水平位置。</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <p class="hint">表中数据按 0.210.2 完整包的城市清单与道路出口逐列核对。起点取声明的通道高度，城界取实际最外排地坪。A 为陆城中心的天然地表与海平面两者较高值，再按世界高度范围截断。东海按当前海平面 Y63 计算。模板不旋转，出口方向以生成后的公共通道为准。</p>
+  <div class="bar"><strong>跨州关系固定。</strong>按现行州序连接东荒 → 灵岳 → 北原 → 东海 → 西漠 → 南疆 → 魔域 → 中州，共七段。这里的箭头表示相邻关系，路可以双向走。东海与西漠同阶，南疆与魔域同阶。三档核心半径为 6,000、8,000、10,000 格，小地图优先解决地块拥挤，宽度和保护规则保持一致。</div>
+  <h3 class="subhead">怎样一起选八座城，避免上一段选完、下一段就断了？</h3>
+  <div class="split">
+    <article class="panel">
+      <h3>先查两两相邻的候选能不能接通</h3>
+      <p>每个候选独立确定一条出城路，不能由先接入的邻城决定它的高度。按固定州序建立七张相邻候选表。每州若保留三个落点，一轮只需初查最多 7 × 3 × 3 = 63 对，记录“有走廊、已证实冲突、尚未查明”。不必先为 3⁸ 种组合各修一张路网。</p>
+      <p>从两端向中间检查。假设灵岳甲只能连东荒，灵岳乙只能连北原，就不能拿甲的南坡和乙的北路拼成一个城址。先找同时能向两边展开的候选；两侧结论都依赖同一条公共坡和相同的外端标高。</p>
+    </article>
+    <article class="panel">
+      <h3>再把选中的路线铺到同一张图上</h3>
+      <p>沿七段联系保留能从东荒走到中州的候选链。淘汰候选前，要确认至少一侧所有可能连接都已证实冲突；局部搜索耗尽预算的连接标为待查。缺少可用链时优先给断开的州补候选。</p>
+      <p>相邻表只做初筛。两条各自能通的路线可能争用同一块坡地，宗门和聚落也可能改变可用空间。精查失败时记录实际冲突组合，例如“这个外端＋这个山门”，只排除该组合。换了山门或城脚地形之后，重新核对受影响的连接。</p>
+    </article>
+  </div>
+</section>
+<section id="grading" class="chapter">
+  <h2>城外地形怎么过渡</h2>
+  <p class="lead">城市外围可以保持山崖、谷地与水岸的高差。只有出城路及其必要的支撑范围需要适合步行。先把城墙脚下的地形和门前可施工的区域分开，再逐段决定路面抬高、下切或转向。</p>
+  <div class="tab"><div class="scroller">
+    <table class="rules">
+      <thead><tr><th>范围</th><th>从哪里取高度</th><th>路面与地形怎么衔接</th><th>必须保住什么</th></tr></thead>
+      <tbody>
+        <tr><th>城内至城界</th><td>逐列读取蓝图中有净空的公共地坪，叠加城址原点。门内入口高度只供定位。</td><td>城内只读。第一排路面紧贴末排门槛，向外接齐。出口直接顶在城界时，在外侧预留一整块齐平的起步面。</td><td>门洞实际宽度、两侧门柱、原有坡阶和街巷。三格门洞只在城外扩宽。</td></tr>
+        <tr><th>城脚过渡带</th><td>按现有城边高程与天然地形混合。七座外围州城为 64 格，中州为 128 格。</td><td>保留原有山形。坡度过大时优先顺等高线铺路。只在最终路带内处理切口、护坡和填方，路带外仍接回原地表。</td><td>不能把整座城外围推成同一高度，也不能把预先削掉的地形当作土方计算的新起点。</td></tr>
+        <tr><th>接坡与外端</th><td>各城过渡带外还有 96 格结构缓冲。当前五格路的首个外端离城界外第一列为 178 格，中州为 242 格。</td><td>沿门外局部坐标寻找中心、左肩、右肩三个方向的出路。外端要能接上后续干道，必要时沿许可区域外移。确认后锁定整条坡和外端高程。</td><td>96 格结构缓冲和门外横向半宽 96 格是两个独立配置。城内用地不开放，外侧试线仍需逐列取得许可。</td></tr>
+        <tr><th>城郊及野外</th><td>道路使用确定的基础地表。矿口、特殊地貌、普通地表起伏及植被后续再避让工程。</td><td>按同一份施工列安排地面、桥墩、护栏、路肩和净空。附近地形调整在路带外渐退，避免路刚铺完又被地形覆盖。</td><td>世界高度、禁建区、地块边界、水路和关隘；相邻区块从同一个布局取样，各写自己的列。</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <div class="split">
+    <article class="panel">
+      <h3>逐格验坡，并把冲突位置交还给寻路器</h3>
+      <p>规划器用半格整数表示路面高度。陆路参考面取当前规划地表，低洼和水面按现行规则至少取海平面上方一格。每列路面相对参考面最多挖填 8 格，桥墩向下延伸另行校验。</p>
+      <div class="equation">
+        <strong>以格为单位表示：</strong><br>
+        本步可达高度 = 上一步区间向上下各扩 0.5 格<br>
+        再与当前路幅允许区间、既有道路与门槛限制取交集。
+      </div>
+      <p>找路时先用路幅内各列高度区间的交集筛选。空区间说明该走法需要回退；横坡会让这种快筛偏保守。最终把路面铺成逐列网格，按实际相邻关系从两端传播高差限制，记下最早冲突及形成上下限的列。</p>
+      <p>现在接坡规划会把外端锁在采样地表加铺装高度。建议在试铺阶段保留外端的合法高度范围，把原标高作为优先值，与整坡一起求解。选定后锁住外端，供所有来路共用。</p>
+    </article>
+    <article class="panel">
+      <h3>五格通行面还需要多少施工空间？</h3>
+      <div class="equation">4 格边坡 ＋ 1 格石缘 ＋ 5 格通行面 ＋ 1 格石缘 ＋ 4 格边坡</div>
+      <p>直路完整断面最多占 15 格，示意图只表示横向分区。门外许可半宽为 96 格时，路面中心最多横移 94 格；在同一带内要容纳两侧全部边坡，中心最多横移 89 格。弯道和斜路以实际覆盖列复核。</p>
+      <p>外侧装饰可以让位。临崖处若放不下必要护栏和支撑，就换线。中央五格、上方三格净空和必要的防护都必须保留。支路同理，按三格通行面单独核算。</p>
+      <p>两段坡脚相遇时，先合并各自的通行面与保护范围。重叠列只能有一个最终高度。若两侧支撑要求互相冲突，退回弯道或路口重新选线，不能让后写的一侧覆盖先写的一侧。</p>
+    </article>
+  </div>
+  <div class="bank-study panel">
+    <figure>
+      <figcaption>山腰断面试算：路面能放下，石缘也能放下吗？<small>设计示例 · 非灵岳实测</small></figcaption>
+      <canvas id="bank" role="img" aria-label="横向十五列山坡示意。调整五格路面的高度，观察两侧石缘和坡脚的挖填量。"></canvas>
+      <div class="legend"><span><i></i>完成面</span><span><i class="cut"></i>挖方</span><span><i class="fill"></i>填方</span><span><i class="limit"></i>超过限额的列</span></div>
+      <p class="hint">虚线为施工前地表，数字为各列完成面高度。本例两侧必须保留抬高半格的石缘，边坡各有 4 格用地。调整滑块，可看出哪一列先触及 8 格挖填上限。</p>
+    </figure>
+    <div class="measure">
+      <label for="bankY">试铺路面高度 <output id="bankValue" for="bankY">Y 101.5</output></label>
+      <input id="bankY" type="range" min="100" max="114" step="0.5" value="101.5">
+      <div class="marks"><button data-bank="101.5">低位</button><button data-bank="107.5">居中</button><button data-bank="112.5">高位</button></div>
+      <dl>
+        <dt>五格路面最大挖填</dt><dd id="roadWork">7.5 格</dd>
+        <dt>含石缘和边坡</dt><dd id="allWork">9 格</dd>
+      </dl>
+      <p id="bankResult" aria-live="polite">路面符合 8 格限额，但左石缘需要挖 9 格。提高路面或移动这段路，复核前后坡度。</p>
+    </div>
+  </div>
+  <p class="hint">建议的边坡计算：令 t 为从石缘向外的距离除以可用边坡宽度，取 0 到 1。每列目标高度为石缘高度加上该列原地面与石缘的高差乘以 t²(3−2t)，再按整格取整，外沿接回原地表。临水处另查水面与支撑。横断面通过后仍要检查纵坡、净空和施工权限。</p>
+  <h3 class="subhead">在陡坡前把弯转完</h3>
+  <div class="flow">
+    <article><h3>先找出第一个断点</h3><p>先按现行 8 格步长搜索，步长内每一列仍要检查。若路径未到终点，记录能走到的最远范围，以及被坡度、用地、水深和固定标高分别挡住的位置。</p></article>
+    <article><h3>从断点前找横向空间</h3><p>回到仍有高度余量的上一段，分别向两侧试走。按与目标的相对高度、可延长的坡长和转弯净宽，挑出山腰缓台。保留一条原方向候选，比较走哪边最合适。</p></article>
+    <article><h3>只细化有希望的区域</h3><p>建议先在失败前沿和候选缓台之间用 4 格步长，必要时降至 2 格。细查必须接回原路，保留进入方向和已占路幅；跨出窗口前确认下一段有合法出口。</p></article>
+    <article><h3>整幅铺开再决定</h3><p>回头弯的两条路腿之间要隔开，不能靠路面重叠增加坡长。先检查弯内缘、外缘与回接段，再放石缘、护栏和楼梯。只有全部成立才可替换旧候选。</p></article>
+  </div>
+  <div class="bar"><strong>对灵岳的判断：</strong>以第 64 格为例，走到同一个断面至少需要 150 步，少于这个长度的备选直达线可提前排除。横切山腹可以多走出爬坡距离，也可以换到更低的断面。4 格试算已经找到一条局部路线，下一步应先查它的外端与两条主干能否顺利衔接，暂不移动山城。</div>
+</section>
+
+<section id="roads" class="chapter">
+  <h2>不同地貌的官道怎么修</h2>
+  <p class="lead">同一条官道可以分段采用不同走法。玩家从城门出来先走公共坡，到了坡外才看见分岔；山路的转台、桥头和关口各留出落脚面。下图说明选线原则，均为俯视示意，不代表本次种子的实际成路结果。</p>
+  <div class="routes">
+    <article>
+      <h3>平地与缓丘：顺着开阔地出城</h3>
+      <canvas data-scene="plain" role="img" aria-label="城门外先共用一段路，到外端缓台再分向两侧"></canvas>
+      <p><strong>选择条件：</strong>门前有连续可用的断面，能够按半格坡度接到缓地。短而平顺的路优先，沿原地势缓转，岔口布置在城外宽地。</p>
+      <p class="reject">若直线穿过预留地，先沿边绕行。下一条主路从公共坡外端接入，不能在坡中挤出近路。</p>
+    </article>
+    <article>
+      <h3>山坡与陡坎：沿山腰换取坡长</h3>
+      <canvas data-scene="slope" role="img" aria-label="在上坡前横切山腰，经有余地的转台折回，再走到坡外"></canvas>
+      <p><strong>选择条件：</strong>前段的最低路面高于直行能达到的高度，或下坡降不下来。先试单次斜切，再试有独立转台的回头弯。靠山侧收进坡脚，临空侧留石缘与护栏。</p>
+      <p class="reject">转台要能容纳整幅路与防护。若弯内两段相互贴近却高差过大，就改走另一侧山肩或换城址。</p>
+    </article>
+    <article>
+      <h3>山脊与关隘：从允许的垭口过山</h3>
+      <canvas data-scene="pass" role="img" aria-label="官道在山脊两侧先缓转到合法关口，穿过关口后再下山"></canvas>
+      <p><strong>选择条件：</strong>主干必须穿越州界或分水岭。优先走低鞍部，给两边引道各留升降空间。需要过关时，整幅路都要落在规定关口的许可范围内。</p>
+      <p class="reject">魔域分别核对进入和离开的关隘。关口不能平移到别处，先调整引道，再回看相邻城址。</p>
+    </article>
+    <article>
+      <h3>峡谷与断沟：先找连续台地</h3>
+      <canvas data-scene="valley" role="img" aria-label="官道沿峡谷一侧的台地绕过沟头，避开谷底深切处"></canvas>
+      <p><strong>选择条件：</strong>沿两岸寻找连续坡台，在浅沟、窄口或沟头穿过。比较绕行长度、最大切坡和两侧落脚面，优先保留峡谷的轮廓。</p>
+      <p class="reject">干谷若需要悬空长桥或隧道，现有单列路面模型不能直接承接。此处改走谷侧，仍不合格就回退；不套用水桥规则。</p>
+    </article>
+    <article>
+      <h3>河流与海岸：确定两头再架桥</h3>
+      <canvas data-scene="water" role="img" aria-label="官道在两岸稳定的桥头之间直跨河道，桥墩不填死主水槽"></canvas>
+      <p><strong>选择条件：</strong>对比沿岸绕行、浅滩路基与跨水。现行水深不超过 4 格按浅水支撑处理，超过 4 格至 48 格按桥段处理。优先短直跨越，桥头有稳定接地面。</p>
+      <p class="reject">深度超限、桥墩越界、支撑不足或会堵住主水道时，换桥头或沿岸绕行。现有 16 格墩距按世界坐标网格判定，要检查成排填实的情况。</p>
+    </article>
+    <article>
+      <h3>山门和岔口：先留台地再接支路</h3>
+      <canvas data-scene="junction" role="img" aria-label="宗门支路从山门绕到主路缓台接入，避开更近但陡峭的接点"></canvas>
+      <p><strong>选择条件：</strong>三格山门路接入已确定的通行面。优先选有平台余量的接点，允许邻近岔口分台接入。楼梯沿直坡成排布置，当前连续梯段上限为 3 步。</p>
+      <p class="reject">若平台压住坡道，先缩短梯段、调整平台，再换新增支路的接点。路灯和路牌放在石缘，始终让出步行面。</p>
+    </article>
+  </div>
+  <div class="bar"><strong>路口怎么判定能通：</strong>按真实相邻踏面建立四向步行图，核对每条边左右两半的高差。楼梯按朝向和高低半阶检查，斜拼按边缘检查。两条中线在图上相交、路口中心能走，都不足以证明其余几列也能走。每个山门和城门要从实际出门地坪走到主路。</div>
+</section>
+<section id="rollback" class="chapter">
+  <h2>哪里出错，就从哪一层重新选择</h2>
+  <p class="lead">让规划器区分地形限制、当前搜索未命中、预算用尽和输入损坏。每次失败都应明确是哪些列、哪条路、哪座城造成的冲突。保留已经验证过的部分，撤回所有依赖失败结果的决定。</p>
+  <div class="tab"><div class="scroller">
+    <table class="rules">
+      <thead><tr><th>失败发生在哪里</th><th>判断依据</th><th>先尝试什么</th><th>何时扩大回退</th></tr></thead>
+      <tbody>
+        <tr><th>模板或出口数据</th><td>只读走廊缺列、门宽与蓝图不符、资源摘要不符。换地形也无法修复这些输入。</td><td>停止本次规划，指出城市、公共通道及缺失列。不能猜一个门位继续生成。</td><td>修正对应的蓝图或导出规则后重新生成输入，不消耗种子重试额度。</td></tr>
+        <tr><th>门外第一排</th><td>在某一候选城址，既有门槛与整幅起步面没有共同可达高度，或必需施工列越界。</td><td>保留门槛逐列标高，只在城外挪动允许转弯的起点。核对包含侧列的完整截面。</td><td>若所有合法起步形态都冲突，直接换该州城址。把终点挪远不会改变第一排。</td></tr>
+        <tr><th>粗网搜索中断</th><td>队列为空但还有预算，或只找到会自交的路线。记录被拒位置、朝向、可达高度和被哪一类约束挡住。</td><td>先检查前沿两侧，细化有希望的局部走廊；再比较不同方向的外端。已经验证相同的失败前段不反复重搜。</td><td>只有可证明没有合法出口时才标为“不可行”。其余候选放入待复查队列，继续看有独立机会的选项。</td></tr>
+        <tr><th>整幅路面不合格</th><td>中线可达，展开后内弯撞到外弯、坡度冲突、土方越界或挤掉必要防护。</td><td>利用上下限的来源列找到冲突路段，调整坡长或转台。禁止绕开固定门槛、既有道路和强制关口。</td><td>同一瓶颈无法解开时换山肩或外端。如果整条公共坡改变，所有共用它的路都重新接入。</td></tr>
+        <tr><th>跨州主干断开</th><td>两个合法的出城口仍接不上规定州界，或已锁定的前一条路挡住了后一条。</td><td>先换合法过境点和两侧引道；有唯一关口时只调整两端。若旧路占住唯一通道，撤回占用它的路，优先安排受限路线。</td><td>若冲突确实来自城址，改选受限的一端，保留不受影响的城市。不能加一条跨过其他州的替代边来跳过必经段。</td></tr>
+        <tr><th>聚落、宗门和岔口</th><td>地块挤占出口、山门走廊被截断，或最后接入的支路使路口无解。</td><td>先改最近的支路接点；若山门位置本身有问题，调整对应地块并保留其宗门身份、等级和蓝图。按被撤回的接点重建依赖支路。</td><td>保留现有 4 次州内重排和 2 次地块重选的独立上限。主干与地块不能共存时，再回到对应的主干或城址候选。</td></tr>
+        <tr><th>预算用尽或用户取消</th><td>可扩展节点仍在，额度为零；或创建已取消、服务器正在停止。</td><td>取消立即终止。预算用尽时，若已有满足全部条件的完整方案，采用已通过的最佳方案；不能只拿其中几条好路拼接。</td><td>没有完整候选则结束本轮并返回原因。相同输入不会通过无限重试、临时改种子或删掉一座城来继续。</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <div class="split">
+    <article class="panel">
+      <h3>这次若灵岳改线，会牵动哪里？</h3>
+      <p><strong>只改灵岳南门外的弯道：</strong>锁住城内地坪，重新核对接坡外端、东荒—灵岳、灵岳—北原两段的高度和路幅。外端没动且施工范围不相交时，可以复用主干；凡是借用了旧路高度或接点的路口、支路都要复查。</p>
+      <p><strong>改了城址：</strong>重算该城城脚地形、避让范围、出口和动态位置引用。按空间相交和接路依赖查找受影响的其他城市、聚落、宗门与出生点。重做全网连通检查，再确定矿口、野外据点、舆图与传送位置。</p>
+      <p>每次替换候选先在独立草稿里验证。同一组共享路面必须整组替换，失败就恢复上一份完整解。不能证明无依赖时，重算该阶段的整个后续部分。</p>
+    </article>
+    <article class="panel">
+      <h3>规划失败时玩家看到什么？</h3>
+      <p>建议在进入新区块生成前完成预检。对已识别的规划失败，单机回到建档界面，保留原种子与预设；专服停止本次建档并给出同一条诊断。没有可用的新世界时，不进入保存未创建维度的流程。</p>
+      <div class="equation">灵岳南门外没有找到满足坡度和路宽要求的路线。已保留种子和小地图设置。<br>可返回创建界面，或复制诊断信息。</div>
+      <p>诊断按同类原因合并，保留种子、地图档、输入摘要、阶段、首个冲突断面、候选数、已用预算及一次代表性路径。开发日志保留完整原因链。资源错误和意外程序异常仍单独报告。</p>
+      <p class="note">这是拟议的失败交互。当前错误发生在内置服务器创建维度期间；要让玩家正常返回，需要把可预期失败移到可取消的建档预检，不能只在现有异常处继续运行。</p>
+    </article>
+  </div>
+  <h3 class="subhead">如果现有城址候选全部用完</h3>
+  <p>先检查是否还有完整可用的早期方案。为缩短一条宗门支路而改选落点，若造成别处断路，就恢复那份完整方案。开局矿场若按现有规则允许缺位，记录缺位原因，不为补一个矿口拆掉已经通过的八城路网。</p>
+  <div class="bar wait"><strong>没有完整解时的设计取舍：</strong>保留现有天然地形、固定城门与有限预算，就无法证明每个种子都可建。建议本轮保留这些约束，未解时安全返回。如果目标是每个种子都可进入，需要再引入下述地形生成机制。</div>
+  <div class="split">
+    <article class="panel">
+      <h3>备选方向：先构造一份能建成的基础布局</h3>
+      <p>在山体和河谷细节生成前，把每个州的可用城台、规定关口、山门地块和通道一起安排好。先用门槛与关口从两头推算高度范围，做出一条带转台、路肩和支撑空间的连续路线。若垂直范围无交集，先调整宏观山肩与垭口位置，不能在修路时突破挖填上限。</p>
+      <p>对每种允许的地图尺寸、蓝图组合与固定关隘关系，必须先有一份通过完整校验的基础布局。它保留为后备，之后的种子扰动只在不破坏它的范围内进行。基础布局本身未经验证的组合，不能宣称一定可建。</p>
+    </article>
+    <article class="panel">
+      <h3>这样做的收益与代价</h3>
+      <p>自然地形仍由种子控制，但在必须通行的山颈、城门与桥头，先让地形满足已确定的坡长和支撑要求，再逐渐恢复原有山势。对同一份种子，普通候选若都失败，可以恢复这份基础布局。</p>
+      <p>代价是需要重做部分地形生成顺序，连带检查河道、群系、城郊景观、矿洞和宗门。还要避免各个种子总在相同位置转弯。它会改变世界地貌，建议单独评估，不作为现行道路规划器的隐式回退。</p>
+    </article>
+  </div>
+</section>
+
+<section id="handoff" class="chapter">
+  <h2>实现边界与通过条件</h2>
+  <p class="lead">四项设计共用一份规划结果。服务端只在整个方案通过之后发布城市、地形和道路；玩家再次进入世界时读取已保存的结果，不能按新的寻路偏好重新搬城。</p>
+  <div class="split">
+    <article class="panel">
+      <h3>谁决定坐标与高度</h3>
+      <ol>
+        <li><code>WorldPlan</code> 提供种子地理、州属和城址候选的只读地形。拆开候选评估与最终构造，让选址器能看见通道和路坡，避免先冻结城市、再要求道路无条件接上。</li>
+        <li><code>CompactWorldPlanner</code> 组织候选、重排和回退。将选中城址、入口、已拒地块和路网作为同一份结果交给生成器。相同输入按固定顺序选择，不由线程完成先后决定。</li>
+        <li><code>CityRoadAccess</code> 负责每城公共坡。<code>RoadTerrainField</code> 统一采样。<code>RoadAStar</code> 保存到达方向、可达高度与近段占地；只有未来可走范围也被覆盖时，才合并同一位置的路线。</li>
+        <li><code>RoadNetworkPlanner</code> 验证主干、支路和交叉口。<code>RoadLayout</code> 保存施工列与路线。<code>RoadChunkPlacement</code> 按冻结结果写当前区块，不能重新寻路。</li>
+      </ol>
+    </article>
+    <article class="panel">
+      <h3>怎样限制首次建档的代价</h3>
+      <p>保留单条主路 60 万次展开、8 次高度冲突改道和单条宗门支路 12 万次展开的现有限制。两个公共坡、备选外端、细化和过境点都计入对应主路。相同接坡只计算一次，引用它的每条主干都要扣除它的开销。</p>
+      <p><strong>建议的试算值：</strong>每端先预留单路展开额度的 1/8，即 7.5 万次；超出时先比较其他合法候选，再决定是否动用余量。换城址也保留已用额度。局部粗搜受阻才细化，8 → 4 → 2 跟随配置步长折半，最细一级不覆盖整个搜索域。</p>
+      <p>地形候选可并行评估；共享路面与最终提交按确定顺序完成。城市和地块参数归世界规则，搜索与预算归道路配置，门槛归城市蓝图。新增的候选数量与额度比例都是待校准提议。</p>
+      <p class="note">记录每级实际展开数、缓存命中和失败分类。不能把预算耗尽写成“无合法路”。规划所用规则、城址选择和最终路网摘要都应随世界保存。</p>
+    </article>
+  </div>
+  <h3 class="subhead">实施后的验收条件</h3>
+  <div class="tab"><div class="scroller">
+    <table class="rules">
+      <thead><tr><th>阶段</th><th>针对什么问题</th><th>必须看到的结果</th><th>发现异常时</th></tr></thead>
+      <tbody>
+        <tr><th>灵岳原址复盘</th><td>同一失败种子、同一小地图与资源，保留门内地坪。</td><td>接坡整幅合格；两条关联主干共用同一坡；生成器实际完成全网和新世界创建，重开不再选线。</td><td>区分公共坡、干道、路口和地块哪一步失败，保留第一次失败记录。</td></tr>
+        <tr><th>八城与三种预设</th><td>分别覆盖地形锚定、海面锚定、绝对高度、三格与五格门、北向出口、跨水和双关隘。</td><td>八城、七段必经官道、20 处开档山门和 3 处可独立接入的创宗位齐全。预留支路只验证和保存，开档不铺设。</td><td>遇到轮廓贴边、沟谷、陡升或陡降时核对回退层级，禁止为通过而降低通行标准。</td></tr>
+        <tr><th>分块施工与重进</th><td>在真实世界检查门内最后一排、坡中转台、外端岔口、桥头、关口和区块接缝。</td><td>核对支撑、净空、连通面、楼梯碰撞、护栏与水流；改变探索顺序和重开后，同一坐标的施工结果一致。</td><td>分别记录逻辑校验、实地方块回读与玩家步行。尚未观察的手感及外观不做通过结论。</td></tr>
+        <tr><th>失败与稳定性</th><td>分别制造入口封死、后加支路占位、预算耗尽、用户取消和模板损坏；再按地图档分层检查随机种子。</td><td>每类失败走相应分支，错误原因可定位，没有残缺布局或二次关服异常。同种子重复与不同并发顺序得到相同结果。</td><td>单独列出成功、未解、主动取消、输入异常和未执行数量。回退成功也要保留耗时与发生阶段。</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <div class="bar"><strong>建议的实施次序：</strong>先让现有出城路返回可解释的失败位置，验证原址能否靠局部选线接通；再把试铺前移到选址阶段，接入地块预留和跨州回退；最后接上统一的预检、保存与失败返回。地形重构、跨谷高架和隧道需要独立设计，本次不把它们当作已经具备的能力。</div>
+</section>
+<footer>
+  <p><strong>资料范围：</strong>0.210.2 小地图建档日志、同版只读地形采样与既有接坡试算；八城表来自该版 JAR 的 <code>capitals/v4/*/city.json</code> 和 <code>roads/prototype.json</code>。图表只保留相对距离和高度，没有附上个人日志。</p>
+  <p>对照代码 1f4f2e5a3 · <code>WorldPlan</code>、<code>RoadPortGeometry</code>、<code>CityRoadAccess</code>、<code>RoadTerrainField</code>、<code>RoadNetworkGeometry</code> 与 <code>RoadLayout</code>。本页的候选筛选、地形处理顺序、预算分配和失败返回是设计建议，未执行新一轮世界生成。</p>
+</footer>
+</main>
+<!-- 每 4 格一行：[最低 Y，最高 Y，横向 -120…120 格的地表 Y]。null 表示该采样中心无法放下整幅路。 -->
+<script id="sections" type="application/json">
+[
+  [85,85,[null,null,null,null,93,93,92,91,90,89,87,85,85,84,86,85,87,89,90,92,88,88,91,92,92,92,91,null,null,null,null]],
+  [81,94,[null,null,null,null,95,95,94,93,92,91,89,87,87,86,88,87,89,91,92,94,90,90,93,94,94,94,93,null,null,null,null]],
+  [85,97,[null,null,null,null,97,98,97,96,95,94,92,91,91,90,91,91,92,94,95,97,93,94,96,97,97,97,96,null,null,null,null]],
+  [90,101,[null,null,null,null,101,102,101,100,100,99,97,96,95,95,96,95,97,99,100,101,98,98,101,102,102,102,101,null,null,null,null]],
+  [97,106,[null,null,null,null,106,106,106,106,105,104,103,102,101,101,102,101,102,104,105,106,104,104,107,108,108,108,107,null,null,null,null]],
+  [104,113,[null,null,null,null,111,112,112,112,111,111,110,108,108,107,108,108,109,110,111,113,111,111,113,114,114,114,114,null,null,null,null]],
+  [111,120,[null,null,null,null,117,118,118,119,118,118,117,116,116,115,116,116,116,117,118,119,118,119,121,121,122,122,121,null,null,null,null]],
+  [119,127,[null,null,null,null,124,125,125,126,126,126,125,124,124,123,124,123,124,125,125,127,126,127,128,129,129,129,129,null,null,null,null]],
+  [127,135,[null,null,null,null,130,131,132,133,133,133,133,132,132,131,132,131,132,132,133,134,134,135,136,137,137,137,137,null,null,null,null]],
+  [135,143,[null,null,null,null,136,137,139,139,140,141,140,140,140,139,139,139,139,140,141,142,142,143,144,145,145,145,145,null,null,null,null]],
+  [142,151,[null,null,null,null,142,143,145,146,147,147,147,147,147,147,147,146,147,147,148,149,149,150,151,152,152,152,152,null,null,null,null]],
+  [148,158,[null,null,null,null,147,149,150,152,153,154,154,154,154,153,153,153,153,154,154,156,156,157,158,159,159,159,158,null,null,null,null]],
+  [153,164,[null,null,null,null,152,154,155,157,158,159,159,159,159,159,159,159,159,159,160,161,162,163,164,164,164,164,164,null,null,null,null]],
+  [157,169,[null,null,null,null,156,157,159,160,162,163,163,164,164,164,164,163,164,164,165,166,167,167,168,169,169,169,169,null,null,null,null]],
+  [160,173,[null,null,null,null,158,160,161,163,164,165,166,166,167,167,167,167,167,167,168,169,170,171,171,172,172,172,171,null,null,null,null]],
+  [160,176,[null,null,null,null,159,161,162,164,165,166,167,167,168,168,168,168,168,169,170,170,171,172,172,173,173,173,173,null,null,null,null]],
+  [160,176,[null,null,null,null,159,160,162,163,164,166,166,167,167,168,168,168,169,169,170,170,171,172,172,173,173,172,172,null,null,null,null]],
+  [160,176,[null,null,null,null,159,160,161,163,164,165,166,167,167,168,168,168,169,169,170,170,171,172,172,172,172,172,172,null,null,null,null]],
+  [160,176,[null,null,null,null,159,160,161,162,164,165,166,166,167,167,168,168,169,169,170,170,171,171,172,172,172,172,172,null,null,null,null]],
+  [160,176,[null,null,null,null,159,160,161,162,163,164,165,166,167,167,168,168,169,169,170,170,171,171,171,172,171,171,171,null,null,null,null]],
+  [160,176,[null,null,null,null,158,160,161,162,163,164,165,166,166,167,168,168,169,169,170,170,171,171,171,171,171,171,171,null,null,null,null]],
+  [160,176,[null,null,null,null,158,159,160,161,163,164,165,165,166,167,167,168,169,169,170,170,171,171,171,171,171,171,171,null,null,null,null]],
+  [160,176,[null,null,null,null,158,159,160,161,162,163,164,165,166,167,167,168,169,169,170,170,171,171,171,171,171,171,171,null,null,null,null]],
+  [160,176,[null,null,null,null,158,159,160,161,163,164,165,165,166,167,167,168,169,169,170,170,171,171,171,171,171,171,171,null,null,null,null]],
+  [160,176,[null,null,null,null,159,160,161,162,163,164,165,166,166,167,168,168,169,169,170,170,171,171,171,171,171,171,171,null,null,null,null]],
+  [161,176,[null,null,null,null,159,160,161,162,163,164,165,166,167,167,168,168,169,169,170,170,171,171,171,171,171,171,171,null,null,null,null]],
+  [161,176,[null,null,null,null,159,160,161,162,163,164,165,166,167,168,168,169,169,170,170,171,171,171,171,171,171,171,171,null,null,null,null]],
+  [161,177,[null,null,null,null,159,161,162,163,164,165,166,167,167,168,168,169,169,170,170,171,171,172,172,172,171,171,171,null,null,null,null]],
+  [161,177,[null,null,null,null,160,161,162,163,164,165,166,167,168,168,169,169,170,170,171,171,172,172,172,172,172,171,172,null,null,null,null]],
+  [162,177,[null,null,null,null,160,161,163,164,165,166,167,168,168,169,169,169,170,170,171,171,172,172,172,172,172,172,172,null,null,null,null]],
+  [162,178,[null,null,null,null,161,162,163,164,165,167,168,168,169,169,169,170,170,171,171,172,172,172,172,172,172,172,172,null,null,null,null]],
+  [162,178,[null,null,null,null,161,162,164,165,166,167,168,169,169,170,170,170,170,171,171,172,172,173,173,173,172,172,172,null,null,null,null]],
+  [163,178,[null,null,null,null,162,163,164,165,167,168,169,169,170,170,170,170,171,171,172,172,173,173,173,173,173,172,172,null,null,null,null]],
+  [163,179,[null,null,null,null,162,163,165,166,167,168,169,170,170,170,171,171,171,172,172,173,173,173,173,173,173,173,173,null,null,null,null]],
+  [163,179,[null,null,null,null,162,164,165,166,168,169,170,170,171,171,171,171,171,172,172,173,173,173,173,173,173,173,173,null,null,null,null]],
+  [163,179,[null,null,null,null,163,164,165,167,168,169,170,171,171,171,171,171,172,172,172,173,173,174,174,173,173,173,173,null,null,null,null]],
+  [164,179,[null,null,null,null,163,164,166,167,168,169,170,171,171,171,171,171,172,172,173,173,173,174,174,174,173,173,173,null,null,null,null]],
+  [164,179,[null,null,null,null,163,164,166,167,168,169,170,171,171,171,171,172,172,172,173,173,174,174,174,174,173,173,173,null,null,null,null]],
+  [164,180,[null,null,null,null,163,164,166,167,168,169,170,171,171,171,172,172,172,172,173,173,174,174,174,174,173,173,173,null,null,null,null]],
+  [164,180,[null,null,null,null,163,164,166,167,168,169,170,171,171,171,172,172,172,172,173,173,174,174,174,174,173,173,173,null,null,null,null]],
+  [164,180,[158,159,160,161,163,164,165,167,168,169,170,171,171,172,172,172,172,172,173,173,174,174,174,174,174,173,173,173,173,174,174]],
+  [164,180,[158,159,160,161,162,164,165,167,168,169,170,171,171,172,172,172,172,173,173,174,174,174,174,174,174,173,173,173,173,173,173]],
+  [164,180,[158,158,160,161,162,164,165,167,168,170,170,171,171,172,172,172,172,173,173,174,174,175,175,174,174,174,173,173,173,173,173]],
+  [164,180,[157,158,159,161,162,164,165,167,168,170,171,171,172,172,172,172,172,173,173,174,174,175,175,175,174,174,174,173,173,173,173]],
+  [172.5,172.5,[157,158,159,160,162,163,165,167,168,170,171,171,172,172,172,172,172,173,174,174,175,175,175,175,175,174,174,173,173,173,172]]
+]
+</script>
+<script>
+"use strict";
+const rows = JSON.parse(document.getElementById("sections").textContent);
+const station = document.getElementById("station");
+const relief = document.getElementById("relief");
+const profile = document.getElementById("profile");
+const firstY = rows[0][0];
+const stride = Number(station.step);
+const end = Number(station.max);
+const colors = ["#236953", "#78a477", "#d9cd8b", "#bf773e"];
+
+function surface(canvas) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const scale = Math.max(1, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+  }
+  const context = canvas.getContext("2d");
+  context.setTransform(scale,0,0,scale,0,0);
+  context.clearRect(0,0,width,height);
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.textBaseline = "middle";
+  return {context,width,height};
+}
+function label(context, text, x, y, align="center", color="#405f55", size=12) {
+  context.fillStyle = color;
+  context.textAlign = align;
+  context.font = "500 " + size + 'px Inter,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
+  context.fillText(text, x, y);
+}
+function path(context, points, color, width=1, dash=[]) {
+  context.beginPath();
+  points.forEach(([x,y],i) => i === 0 ? context.moveTo(x,y) : context.lineTo(x,y));
+  context.setLineDash(dash);
+  context.lineWidth = width;
+  context.strokeStyle = color;
+  context.stroke();
+  context.setLineDash([]);
+}
+function area(context, points, color) {
+  context.beginPath();
+  points.forEach(([x,y],i) => i === 0 ? context.moveTo(x,y) : context.lineTo(x,y));
+  context.closePath();
+  context.fillStyle = color;
+  context.fill();
+}
+function dot(context,x,y,r,fill,border="#fffefa") {
+  context.beginPath();
+  context.arc(x,y,r,0,Math.PI*2);
+  context.fillStyle=fill;
+  context.fill();
+  context.lineWidth=1.6;
+  context.strokeStyle=border;
+  context.stroke();
+}
+function altitude(y) {
+  if (y === null) return "#e4e8e3";
+  const level = Math.min(2.999,Math.max(0,(y-82)/98*3));
+  const index = Math.floor(level);
+  const weight = level - index;
+  const channels = [1,3,5].map(at => {
+    const a = parseInt(colors[index].slice(at,at+2),16);
+    const b = parseInt(colors[index+1].slice(at,at+2),16);
+    return Math.round(a + (b-a)*weight);
+  });
+  return "rgb(" + channels.join(",") + ")";
+}
+function planView(selected) {
+  const {context:c,width:w,height:h} = surface(relief);
+  const unit = Math.min((w-53)/248,(h-39)/180);
+  const width = 248*unit, height = 180*unit;
+  const left = (w-42-width)/2+39, top = (h-height)/2+3;
+  const lineY = i => top + (i+0.5)*4*unit;
+  const mid = left + width/2;
+  rows.forEach((row,i) => row[2].forEach((v,j) => {
+    c.fillStyle = altitude(v);
+    c.fillRect(left+j*8*unit,top+i*4*unit,8*unit+.35,4*unit+.35);
+  }));
+  label(c,"西 120",left,top-12,"left");
+  label(c,"出口轴线",mid,top-12);
+  label(c,"东 120",left+width,top-12,"right");
+  path(c,[[mid,top],[mid,top+height]],"#224438",1.4,[4,4]);
+  for (const d of [0,64,120,176]) {
+    label(c,d===0?"起点":d===176?"外端":"+"+d,left-6,lineY(d/stride),"right");
+  }
+  const current = lineY(selected);
+  path(c,[[left,current],[left+width,current]],"#fffefa",2.8);
+  path(c,[[left,current],[left+width,current]],"#854024",1.1);
+  dot(c,mid,current,4.3,"#9a3519");
+  relief.distanceAt = y => (y-lineY(0))/unit;
+}
+function sideView(selected) {
+  const {context:c,width:w,height:h} = surface(profile);
+  const left = 34, right=w-16, top=16, bottom=h-30;
+  const x = d => left+(right-left)*d/end;
+  const y = value => bottom-(value-76)*(bottom-top)/(184-76);
+  const roof = d => firstY+d/2;
+  for (const tick of [80,100,120,140,160,180]) {
+    path(c,[[left,y(tick)],[right,y(tick)]],"#dfe6df");
+    label(c,String(tick),left-7,y(tick),"right");
+  }
+  const ticks = w < 400 ? [0,64,128,176] : [0,32,64,96,128,160,176];
+  for (const d of ticks) {
+    label(c,d===0?"起点":d===176?"外端":"+"+d,x(d),bottom+13);
+  }
+  const lower = rows.map(([low],i) => [x(i*stride),y(low)]);
+  const upper = rows.map(([,high],i) => [x(i*stride),y(high)]);
+  const ground = rows.map(([, ,heights],i) => [x(i*stride),y(heights[15])]);
+  area(c,lower.concat([...upper].reverse()),"#d5e8dd");
+  path(c,lower,"#8baea2");
+  path(c,upper,"#8baea2");
+  path(c,ground,"#106655",2.6);
+  path(c,[[left,y(firstY)],[right,y(roof(end))]],"#ae4823",2,[6,5]);
+  const d = selected*stride, xx = x(d), low=rows[selected][0], gap=low-roof(d);
+  path(c,[[xx,top],[xx,bottom]],"#52746c",1,[2,3]);
+  if (gap>0) {
+    path(c,[[xx,y(low)],[xx,y(roof(d))]],"#a34122",2);
+    dot(c,xx,y(low),3.9,"#a34122");
+    if (gap >= 17) {
+      const tx=xx+9, ty=(y(low)+y(roof(d)))/2;
+      label(c,"差 "+gap+" 格",tx,ty,"left","#963b1e",13);
+    }
+  }
+  dot(c,xx,y(roof(d)),4,"#ae4823");
+  dot(c,xx,ground[selected][1],4.3,"#106655");
+  profile.distanceAt = coordinate => (coordinate-left)*end/(right-left);
+}
+function update() {
+  const d=Number(station.value), i=d/stride;
+  const [low,high,heights]=rows[i];
+  const reachable=firstY+d/2, missing=Math.max(0,low-reachable);
+  const extra=2*missing;
+  document.getElementById("distance").textContent=d+" 格";
+  document.getElementById("ground").textContent="Y "+heights[15];
+  document.getElementById("range").textContent=low===high?"Y "+low:low+"–"+high;
+  document.getElementById("ceiling").textContent="Y "+reachable;
+  document.getElementById("shortfall").textContent=missing+" 格";
+  let reading;
+  if (d===0) reading="这里对齐城界地坪 Y85，已锁定。后续坡长从五格路面中心起算。";
+  else if (missing>0) reading="如果必须走过此处，至少要先走 "+(d+extra)+" 步，比沿轴线直行多 "+extra+" 步。也可以绕过这里，去找更低的山肩。";
+  else if (d>=16) reading="只看这个断面，坡长似乎足够。但前面第 16 格已出现高度缺口，直线走不到这里。";
+  else reading="这个断面的高度仍在直行上限之内。继续往前查看，判断要在哪里提前转弯。";
+  document.getElementById("reading").textContent=reading;
+  document.querySelectorAll("[data-d]").forEach(btn => btn.setAttribute("aria-pressed",String(Number(btn.dataset.d)===d)));
+  planView(i);
+  sideView(i);
+}
+function select(d) {
+  station.value=String(Math.max(0,Math.min(end,Math.round(d/stride)*stride)));
+  update();
+}
+station.addEventListener("input",update);
+for (const btn of document.querySelectorAll("[data-d]")) btn.addEventListener("click",() => select(Number(btn.dataset.d)));
+for (const canvas of [relief,profile]) {
+  canvas.addEventListener("click",event => {
+    const rect=canvas.getBoundingClientRect();
+    select(canvas.distanceAt(canvas===relief ? event.clientY-rect.top : event.clientX-rect.left));
+  });
+}
+
+// 合成的直路横断面，只说明挖填上限和边坡过渡。与上面的真实采样分开。
+const bankGround = [114,113,113,112,111,109,108,107,106,105,104,103,102,101,100];
+const bankY = document.getElementById("bankY");
+const earthworkLimit = 8;
+function bankSurface(level) {
+  const curb = level + 0.5;
+  return bankGround.map((ground,i) => {
+    const distance = Math.abs(i-7);
+    if (distance <= 2) return level;
+    if (distance === 3) return curb;
+    const t = (distance-3)/4;
+    return Math.round(curb+(ground-curb)*t*t*(3-2*t));
+  });
+}
+function drawBank() {
+  const level = Number(bankY.value);
+  const finish = bankSurface(level);
+  const work = finish.map((y,i) => Math.abs(y-bankGround[i]));
+  const roadMax = Math.max(...work.slice(5,10)), allMax = Math.max(...work);
+  const {context:c,width:w,height:h} = surface(document.getElementById("bank"));
+  const left=35, right=w-8, base=h-28, unit=(right-left)/15;
+  const x = i => left+i*unit;
+  const y = value => base-(value-98)*(base-25)/18;
+  for (let tick=100;tick<=116;tick+=4) {
+    path(c,[[left,y(tick)],[right,y(tick)]],"#dfe6df");
+    label(c,tick,left-6,y(tick),"right");
+  }
+  for (let i=0;i<15;i++) {
+    const ground=bankGround[i], target=finish[i], height=y(target);
+    const curb=i===4 || i===10;
+    c.fillStyle="#e5eadf";
+    c.fillRect(x(i)+.5,y(Math.min(ground,target)),unit-1,base-y(Math.min(ground,target)));
+    c.fillStyle=ground>target?"#edbd94":"#90c8b3";
+    c.fillRect(x(i)+.5,y(Math.max(ground,target)),unit-1,Math.abs(y(ground)-height));
+    path(c,[[x(i),y(ground)],[x(i+1),y(ground)]],"#7e7b68",1.4,[3,3]);
+    const ink=work[i]>earthworkLimit?"#a34122":"#106655";
+    path(c,[[x(i)+1,height],[x(i+1)-1,height]],ink,curb?5:3);
+    if (work[i]>earthworkLimit) dot(c,x(i+.5),height,3.6,ink);
+    if (unit>=36 || (i%2===0 && unit>=24)) {
+      label(c,target,x(i+.5),Math.min(height,y(ground))-11,"center",ink,11);
+    }
+  }
+  for (const i of [4,5,10,11]) path(c,[[x(i),15],[x(i),base]],"#adbfaf",1,[2,4]);
+  label(c,"靠山侧",x(2),base+15);
+  label(c,"通行面",x(7.5),base+15);
+  label(c,"临空侧",x(13),base+15);
+  for (const i of [4.5,10.5]) label(c,"石缘",x(i),base+15,"center","#405f55",unit<26?10:12);
+  document.getElementById("bankValue").textContent="Y "+level;
+  document.getElementById("roadWork").textContent=roadMax+" 格";
+  document.getElementById("allWork").textContent=allMax+" 格";
+  document.getElementById("roadWork").classList.toggle("gap",roadMax>earthworkLimit);
+  document.getElementById("allWork").classList.toggle("gap",allMax>earthworkLimit);
+  const side=level<107?"左":"右";
+  let result;
+  if (roadMax>earthworkLimit) result="五格路面本身已超过 8 格限额。先调整路面高度，不能靠削窄路面解决。";
+  else if (allMax>earthworkLimit) result="路面符合 8 格限额，但"+side+"石缘需要"+(level<107?"挖":"填")+allMax+" 格。调整高度或横移这段路，再复核前后坡度。";
+  else result="这 15 列的挖填量都在限额内。还要核对前后断面、支撑和净空，才能采用这个高度。";
+  document.getElementById("bankResult").textContent=result;
+  document.querySelectorAll("[data-bank]").forEach(btn => btn.setAttribute("aria-pressed",String(Number(btn.dataset.bank)===level)));
+}
+bankY.addEventListener("input",drawBank);
+for (const btn of document.querySelectorAll("[data-bank]")) {
+  btn.addEventListener("click",() => { bankY.value=btn.dataset.bank; drawBank(); });
+}
+function sketch(canvas) {
+  const {context:c,width:w}=surface(canvas);
+  const x=value => value*w/400;
+  const points = coords => coords.map(([u,v]) => [x(u),v]);
+  const fill = (coords,color) => area(c,points(coords),color);
+  const line = (coords,color,width,dash) => path(c,points(coords),color,width,dash);
+  const text = (s,u,v,color="#264639") => label(c,s,x(u),v,"center",color,w<320?11:12);
+  const route = (coords, span=8) => {
+    line(coords,"#fffcee",span+4);
+    line(coords,"#155e50",span);
+  };
+  const joint = (u,v) => dot(c,x(u),v,6,"#d7a250","#fffbea");
+  const stone="#c1c9ac", paper="#eceddb", shore="#88b9bb";
+  function rise(level,depth,bend,fillColor) {
+    const trace=[];
+    for(let u=-5;u<=405;u+=5) trace.push([u,level+depth*Math.sin(u/76+bend)+Math.sin(u/29)*3]);
+    fill([[-5,-1],[405,-1],...trace.slice().reverse()],fillColor);
+    line(trace,"#aab697",.9);
+  }
+  switch(canvas.dataset.scene) {
+    case "plain":
+      rise(108,10,0,"#e4e8d1");
+      rise(73,15,.5,paper);
+      rise(32,9,1,"#d5dfc2");
+      line([[0,0],[54,0],[54,46],[0,46]],"#a8b998",1);
+      line([[195,94],[195,134],[260,134],[260,104]],"#c7cfb5",1);
+      line([[59,24],[59,112]],"#687664",7);
+      line([[59,56],[59,80]],"#f7f0d8",9);
+      route([[59,68],[159,68],[220,68]]);
+      route([[220,68],[262,26],[393,26]]);
+      route([[220,68],[262,110],[393,110]]);
+      joint(220,68);
+      text("城门",27,68); text("共用接坡",138,48); text("外端分岔",212,91);
+      break;
+    case "slope":
+      rise(118,8,0,"#ebe6c4");
+      rise(101,9,.4,"#e1dbaf");
+      rise(78,10,.6,"#dad0a1");
+      rise(60,10,.8,"#d1c393");
+      rise(43,9,1,"#c7b688");
+      rise(26,9,1.2,"#bca77c");
+      line([[84,118],[84,15]],"#974d2d",2,[3,5]);
+      route([[84,134],[84,115],[111,88],[210,88],[232,66],[309,66],[326,49],[311,34],[193,34],[170,11]]);
+      joint(326,49);
+      text("坡脚",45,117); text("沿山腰横走",162,67); text("转台",365,47); text("高处",130,17);
+      break;
+    case "pass":
+      for (const dir of [-1,1]) {
+        const side = v => 200+dir*v;
+        fill([[side(15),0],[side(60),42],[side(44),82],[side(18),136],[side(200),136],[side(200),0]],"#dfe5cf");
+        line([[side(12),0],[side(47),42],[side(32),89],[side(15),136]],stone,1);
+        line([[side(77),0],[side(96),50],[side(71),121],[side(76),136]],stone,1);
+      }
+      line([[194,0],[200,26],[200,50]],"#8e573c",5,[6,3]);
+      line([[200,86],[200,110],[190,136]],"#8e573c",5,[6,3]);
+      route([[7,111],[88,111],[131,68],[248,68],[291,25],[393,25]]);
+      c.fillStyle="#745740";c.fillRect(x(190),42,x(20),10);c.fillRect(x(190),84,x(20),10);
+      text("封闭州界",137,20,"#78553a"); text("关口",170,108);
+      text("上山引道",68,88); text("下山引道",337,51);
+      break;
+    case "valley":
+      fill([[0,65],[49,37],[115,47],[193,5],[331,0],[400,0],[400,136],[0,136]],"#dfe6d1");
+      fill([[110,140],[125,103],[183,77],[224,46],[283,46],[321,140]],"#b9c4a5");
+      fill([[142,140],[157,110],[219,69],[262,61],[289,140]],"#849882");
+      fill([[172,140],[189,108],[230,87],[249,87],[262,140]],"#637d6b");
+      line([[88,105],[352,105]],"#953f27",2,[6,5]);
+      route([[6,105],[68,105],[107,66],[152,66],[195,23],[308,23],[351,66],[351,109],[396,109]]);
+      text("沟头",254,12);text("谷底",222,120,"#fffdfa");text("沿岸台地",71,43);
+      break;
+    case "water":
+      fill([[143,-2],[274,-2],[248,46],[252,89],[303,140],[168,140],[137,91],[147,56]],"#bbdbd4");
+      fill([[158,-2],[258,-2],[230,50],[233,95],[274,140],[182,140],[151,91],[164,53]],shore);
+      line([[209,-2],[188,58],[193,90],[222,140]],"#e7f7ec",2,[8,5]);
+      route([[8,113],[66,113],[111,68],[283,68],[327,24],[392,24]]);
+      for(const u of [124,272]) {
+        c.fillStyle="#a67438";c.fillRect(x(u-6),56,x(12),24);
+        c.fillStyle="#ead9ac";c.fillRect(x(u-3),59,x(6),18);
+      }
+      line([[124,68],[272,68]],"#905f2d",8);
+      line([[124,68],[272,68]],"#f3da9f",4);
+      text("桥头",106,39);text("桥头",295,92);text("主水槽",195,113,"#173f48");
+      break;
+    case "junction":
+      rise(118,15,.5,paper);
+      rise(86,11,.6,"#dde5c9");
+      rise(50,9,.6,"#cbd8b7");
+      line([[297,17],[297,94]],"#9c4a2e",2,[5,5]);
+      route([[6,94],[394,94]]);
+      route([[297,17],[215,17],[176,56],[176,94]],5);
+      for(let u=258;u<=310;u+=9) line([[u,88],[u,100]],"#e1d2a0",3);
+      c.fillStyle="#ad824b";c.fillRect(x(164),82,x(24),24);
+      c.fillStyle="#f0dcaa";c.fillRect(x(168),86,x(16),16);
+      text("山门",334,16);text("缓台接点",116,65);text("主路陡坡",285,118);
+      break;
+  }
+}
+function draw() {
+  update();
+  drawBank();
+  document.querySelectorAll("[data-scene]").forEach(sketch);
+}
+window.addEventListener("resize",draw);
+window.addEventListener("beforeprint",draw);
+window.addEventListener("afterprint",draw);
+draw();
+</script>
+</body>
+</html>
