@@ -12,6 +12,7 @@ together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 - 保留独立使用的完整 JAR，新增整合包版。整合包版将世界、玩法、建筑外观、通用美术、战斗表现和指南分别打包，专服只需核心、世界包、玩法包和配套清单，前置模组不变。
 - 游戏自动发现 `config/yuanxian/tuning/data/` 和 `config/yuanxian/appearance/assets/` 中的整合包调整。核心启动时核对所需文件的版本和摘要，缺少文件或混装时会指出具体位置。
 - 丹方、锻造、灵膳和交易规则由服务端统一校验、启用并同步。注册物品、配方身份和器坯阶段保持固定，重载失败时保留上一份已生效规则。联机协议更新为 118。[安装和改动示例](docs/features/yuanxian-content-packs.md)
+- 开发时可单独测试制作规则和数据重载。调整丹方耗时只需更新玩法包与清单，省去世界模板生成和八州汇总。完整 JAR 和分包按文件复用已核对的压缩结果。[增量构建说明](docs/ai-kb/73_incremental_build.md)
 
 ## 0.209.0
 
