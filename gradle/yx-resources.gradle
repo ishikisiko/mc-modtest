@@ -107,7 +107,7 @@ tasks.register('yxCollectResources', Exec) {
     dependsOn checked, 'captureLanguageAssets'
     yxReadLayers(delegate)
     inputs.files(toolInputs, 'tools/yxbuild/managed.json', 'tools/yxbuild/resources.py',
-                 'tools/runtime_resources/packing.json', yxStaticIndices, language,
+                 'tools/runtime_resources/packing.json', 'tools/runtime_resources/pack.py', yxStaticIndices, language,
                  'src/main/java/com/example/yuanxian/courtyard/CourtyardBlocks.java',
                  'guidebook/getting_started/legacy_encounters.md', fileTree('genops/contracts/entities'))
             .withPathSensitivity(PathSensitivity.RELATIVE)
@@ -130,6 +130,7 @@ ext.yxPacking = { Exec task ->
     task.inputs.property('jdk', System.getProperty('java.runtime.version'))
     task.inputs.property('fullReadback', strict)
     task.outputs.cacheIf { !strict }
+    task.outputs.upToDateWhen { !strict }
     task.doFirst {
         task.args configurations.cityReferenceDeflater.singleFile, '--cache-mib', providers.gradleProperty('yxGroupCacheMiB').getOrElse('1024')
         if (!off) task.args '--cache', groupCache
@@ -137,14 +138,26 @@ ext.yxPacking = { Exec task ->
     }
 }
 
+def encoders = [groups: 'encoded.json', textures: 'textures.json'].collect { layer, plan ->
+    tasks.register("yxPack${layer.capitalize()}", Exec) {
+        dependsOn 'yxCollectResources'
+        yxReadLayers(delegate)
+        inputs.file(raw.map { it.file(plan) }).withPathSensitivity(PathSensitivity.RELATIVE)
+        outputs.dir(packed.map { it.dir(layer) })
+        commandLine runner, '-B', '-m', 'tools.yxbuild.resources'
+        if (layer == 'textures') args '--textures'
+        args buildPath
+        yxPacking(delegate)
+    }
+}
+
 tasks.register('yxPackResources', Exec) {
-    dependsOn 'yxCollectResources'
-    yxReadLayers(delegate)
-    inputs.file(raw.map { it.file('encoded.json') }).withPathSensitivity(PathSensitivity.RELATIVE)
-    outputs.dir(packed)
+    dependsOn encoders
+    inputs.files(packed.map { it.file('groups/packing.json') }, packed.map { it.file('textures/packing.json') },
+                 'tools/yxbuild/resources.py', 'tools/yxbuild/files.py')
+    outputs.file(packed.map { it.file('resource-result.json') })
     outputs.file(buildRoot.file('reports/runtime-resources.json'))
-    commandLine runner, '-B', '-m', 'tools.yxbuild.resources', buildPath
-    yxPacking(delegate)
+    commandLine runner, '-B', '-m', 'tools.yxbuild.resources', buildPath, '--combine'
 }
 
 def plain = tasks.register('yxPlainResources', Exec) {
@@ -171,7 +184,7 @@ def guide = tasks.register('yxGuidebook', Exec) {
     commandLine runner, '-B', '-m', 'tools.yxbuild.guidebook', project.relativePath(result.get().asFile)
 }
 
-sourceSets.main.resources.setSrcDirs([packed.map { it.dir('resources') }])
+sourceSets.main.resources.setSrcDirs([packed.map { it.dir('groups/resources') }, packed.map { it.dir('textures/resources') }])
 tasks.named('processResources') {
     from(guide) { into 'assets/yuanxian/guides/yuanxian/cultivation' }
     from(plain)

@@ -12,8 +12,8 @@ def parts = ['core', 'world', 'rules', 'blocks', 'art', 'combat', 'guide']
 
 def plan = tasks.register('yxContentPlan', Exec) {
     dependsOn 'yxCollectResources'
-    yxReadLayers(delegate)
-    inputs.files(raw.map { it.file('inventory.json') }, raw.map { it.file('owners.json') }, encoder)
+    inputs.files(raw.map { it.file('inventory.json') }, raw.map { it.file('owners.json') },
+                 raw.map { it.file('banks.json') }, encoder)
             .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property('runtime', yxRuntime)
     outputs.dir(staging.map { it.dir('inputs') })

@@ -70,11 +70,16 @@ class ContentBundleTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 override.destination(invalid)
 
-    def plan(self):
+    def collect(self):
         raw = self.build / 'yx/raw'
         source = inventory(self.source)
+        owners = {path: 'static' for path in source}
         write(raw / 'inventory.json', source)
-        write(raw / 'owners.json', {path: 'static' for path in source})
+        write(raw / 'owners.json', owners)
+        return resources.assembly_inputs(self.build, raw, owners, source)
+
+    def plan(self):
+        self.collect()
         content.partition(self.build)
         return inventory(self.output / 'inputs')
 
@@ -91,11 +96,7 @@ class ContentBundleTest(unittest.TestCase):
         raw = self.build / 'yx/raw'
         target = self.build / 'yx/plain'
 
-        def prepare():
-            self.plan()
-            return resources.assembly_inputs(raw, load(raw / 'owners.json'), load(raw / 'inventory.json'))
-
-        first = prepare()
+        first = self.collect()
         encoded = load(raw / 'encoded.json')
         self.assertIn('data/yuanxian/loot_table/blocks/gate.json', encoded)
         self.assertIn('assets/yuanxian/blockstates/gate.json', encoded)
@@ -108,15 +109,50 @@ class ContentBundleTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '直存资源'):
             resources.copy_plain(self.build)
         self.assertEqual(8, load(recipe)['count'])
-        self.assertEqual(first, prepare())
+        self.assertEqual(first, self.collect())
         resources.copy_plain(self.build)
         self.assertEqual(4, load(recipe)['count'])
         self.recipe.unlink()
-        self.assertEqual(first, prepare())
+        self.assertEqual(first, self.collect())
         resources.copy_plain(self.build)
         self.assertFalse(recipe.exists())
+        for path in ('assets/yuanxian/blockstates/furnace.json', 'data/yuanxian/loot_table/blocks/furnace.json'):
+            write(self.source / path, dict(changed=True))
+            self.assertEqual(first, self.collect())
+            self.assertIn(path, load(raw / 'plain.json'))
         write(self.source / 'assets/yuanxian/blockstates/gate.json', dict(changed=True))
-        self.assertNotEqual(first, prepare())
+        self.assertNotEqual(first, self.collect())
+
+    def test_texture_replacement_and_removal_do_not_repack_the_model_groups(self):
+        raw = self.build / 'yx/raw'
+        packed = self.build / 'yx/packed'
+        reference = self.build / 'test.jar'
+        save(reference, b'test reference')
+        items = Path(__file__).resolve().parents[2] / 'src/main/resources/assets/yuanxian/textures/item'
+        picture = self.source / 'assets/example/textures/item/stone.png'
+        cache = self.build / 'groups.sqlite'
+        for i, variant in enumerate(['array_stone', 'array_stone_refined', None]):
+            if variant:
+                save(picture, (items / (variant + '.png')).read_bytes())
+            else:
+                picture.unlink()
+            key = self.collect()
+            with contextlib.redirect_stdout(io.StringIO()):
+                if i == 0:
+                    first = (raw / 'encoded.json').read_bytes()
+                    resources.assemble(self.build, reference, cache, False, 1 << 20)
+                self.assertEqual(first, (raw / 'encoded.json').read_bytes())
+                resources.assemble(self.build, reference, cache, False, 1 << 20, textures=True)
+                resources.copy_plain(self.build)
+                resources.combine(self.build)
+                original = self.build / ('control-' + str(i))
+                stats = pack(self.source, output=original)
+            combined = load(packed / 'resource-result.json')
+            self.assertEqual(key, combined['encoded'])
+            self.assertEqual(inventory(original), combined['files'] | inventory(self.build / 'yx/plain'))
+            report = load(self.build / 'reports/runtime-resources.json')
+            for field in ('logical_files', 'physical_chunks', 'pngs_checked', 'pngs_recompressed', 'png_raw_bytes_saved'):
+                self.assertEqual(stats[field], report[field])
 
     def test_logical_parity_distribution_and_stale_files(self):
         self.plan()

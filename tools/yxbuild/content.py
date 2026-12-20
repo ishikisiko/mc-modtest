@@ -9,7 +9,7 @@ import zipfile
 import zlib
 
 from tools.runtime_resources.archive import Archive, deflate, deflate_store
-from tools.runtime_resources.pack import CONFIG, ResourceFiles, bank_sizes, pack
+from tools.runtime_resources.pack import CONFIG, pack
 from .catalog import RES, ROOT
 from .files import digest, files, load, publishing, write
 from .guidebook import entries as guide_entries
@@ -73,8 +73,7 @@ def part_for(path, block_ids):
 def partition(build):
     raw = build / 'yx/raw'
     inventory, authors = load(raw / 'inventory.json'), load(raw / 'owners.json')
-    layers = resource_layers(build, inventory, authors)
-    sizes = bank_sizes(ResourceFiles(layers), load(CONFIG))
+    sizes = load(raw / 'banks.json')
     states = ASSETS + 'blockstates/'
     block_ids = {key[len(states):] for key in inventory if key.startswith(states)}
     parts = {name: dict(files={}, banks={}) for name in PARTS}

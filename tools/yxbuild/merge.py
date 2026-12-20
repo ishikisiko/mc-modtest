@@ -148,7 +148,7 @@ def merge(build, checked=None, static=None):
     # 作者目录在这个构建中只读。记录逻辑路径、来源和原始字节摘要，
     # 换工作区后重新定位来源，不为改一张图重写并缓存整棵原始资源树。
     with publishing(build / 'yx/raw') as out:
-        encoded = assembly_inputs(out, authors, checksums)
+        encoded = assembly_inputs(build, out, authors, checksums)
         write(out / 'inventory.json', checksums)
         write(out / 'owners.json', authors)
         write(out / 'resource-inputs.json', dict(schema=1, owners=inputs, raw=digest(encode(checksums)), encoded=encoded))

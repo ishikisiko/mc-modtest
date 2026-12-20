@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
+import shutil
 
-from tools.runtime_resources.pack import CONFIG, pack
+from tools.runtime_resources.pack import CONFIG, ResourceFiles, bank_sizes, pack
 
 from .catalog import JOBS, RES, ROOT
-from .files import digest, encode, inventory, load, publishing, save, sha, write
+from .files import digest, encode, inventory, load, publishing, sha, write
 
 
 def indexed_sources(build):
@@ -21,22 +23,39 @@ def indexed_sources(build):
     return models | other
 
 
-def assembly_inputs(folder, owners, hashes):
-    """把按原字节交付的资源与需要分组、重压缩或决定分组的文件分开。"""
+def assembly_key(groups, textures):
+    return digest(encode(dict(groups=groups, textures=textures)))
+
+
+def assembly_inputs(build, folder, owners, hashes):
+    """分组、无损重压缩、直存各有独立的增量输入。"""
     config = load(CONFIG)
     assets = 'assets/' + config['namespace'] + '/'
     data = 'data/' + config['namespace'] + '/'
-    groups = (assets + 'models/', assets + 'blockstates/', data + 'structure/', data + 'loot_table/blocks/')
-    catalogs = set(config['catalogs'])
-    encoded, plain = {}, {}
+    banks = bank_sizes(ResourceFiles(resource_layers(build, hashes, owners)), config)
+    write(folder / 'banks.json', banks)
+    # 只有构件目录登记的方块状态和掉落与模型共组。普通方块的这两份 JSON 保持直存。
+    linked = set(config['catalogs'])
+    for ident in banks:
+        linked.add(assets + 'blockstates/' + ident + '.json')
+        linked.add(data + 'loot_table/blocks/' + ident + '.json')
+    models = assets + 'models/'
+    extensions = tuple(config['client_model_extensions'])
+    structures = data + 'structure/'
+    encoded, textures, plain = {}, {}, {}
     for path, checksum in hashes.items():
-        needs_pack = path.startswith(groups) or path in catalogs or path.endswith('.png')
-        target = encoded if needs_pack else plain
+        if (path in linked or (path.startswith(models) and path.endswith(extensions))
+                or (path.startswith(structures) and path.endswith('.nbt'))):
+            target = encoded
+        elif path.startswith('assets/') and path.endswith('.png'):
+            target = textures
+        else:
+            target = plain
         target[path] = [owners[path], checksum]
-    payload = encode(encoded)
-    save(folder / 'encoded.json', payload)
+    write(folder / 'encoded.json', encoded)
+    write(folder / 'textures.json', textures)
     write(folder / 'plain.json', plain)
-    return digest(payload)
+    return assembly_key(sha(folder / 'encoded.json'), sha(folder / 'textures.json'))
 
 
 def planned_layers(build, plan):
@@ -58,20 +77,44 @@ def resource_layers(build, expected, owners):
     return {name: (roots[owner], expected[name]) for name, owner in owners.items()}
 
 
-def assemble(build, reference, db, verify_all, budget):
+def assemble(build, reference, db, verify_all, budget, *, textures=False):
     raw = build / 'yx/raw'
-    plan = raw / 'encoded.json'
+    plan = raw / ('textures.json' if textures else 'encoded.json')
     layers = planned_layers(build, load(plan))
-    with publishing(build / 'yx/packed') as out:
-        report = pack(raw, layers=layers, output=out / 'resources', cache_path=db,
-                      reference_jar=reference, verify_all=verify_all, cache_bytes=budget)
+    with publishing(build / 'yx/packed' / ('textures' if textures else 'groups')) as out:
+        resources = out / 'resources'
+        report = pack(raw, layers=layers, output=resources, cache_path=db,
+                      reference_jar=reference, verify_all=verify_all, cache_bytes=budget,
+                      split_banks={} if textures else None)
         if report['decoded_now'] + report['verified_by_digest'] != report['logical_files']:
             raise ValueError('逻辑资源没有完整覆盖')
-        result = inventory(out / 'resources')
-        write(out / 'resource-result.json',
-              dict(schema=1, encoded=sha(plan), files=result, reference=sha(reference),
-                   logical=report['logical_files'], chunks=report['physical_chunks']))
-        write(build / 'reports/runtime-resources.json', report)
+        if textures:
+            # 与分包版共用无损压缩器。贴图不持有分组，运行时只加载模型和结构的清单。
+            if report['physical_chunks'] or report['logical_files']:
+                raise ValueError('贴图层中出现了分组资源')
+            shutil.rmtree(resources / load(CONFIG)['root'])
+        write(out / 'packing.json', dict(plan=sha(plan), files=inventory(resources),
+                                         reference=sha(reference), report=report))
+
+
+def combine(build):
+    packed = build / 'yx/packed'
+    groups = load(packed / 'groups/packing.json')
+    textures = load(packed / 'textures/packing.json')
+    if groups['reference'] != textures['reference'] or groups['files'].keys() & textures['files'].keys():
+        raise ValueError('分组与贴图使用的压缩库不同或存在重复路径')
+    report, images = groups['report'], textures['report']
+    for field in ('pngs_checked', 'pngs_recompressed', 'png_raw_bytes_saved'):
+        report[field] += images[field]
+    report['seconds'] = round(report['seconds'] + images['seconds'], 3)
+    for key in ('hits', 'misses'):
+        report['reuse'][key] = dict(Counter(report['reuse'][key]) + Counter(images['reuse'][key]))
+    report['reuse']['corrupt'] += images['reuse']['corrupt']
+    write(packed / 'resource-result.json',
+          dict(schema=1, encoded=assembly_key(groups['plan'], textures['plan']),
+               files=groups['files'] | textures['files'], reference=groups['reference'],
+               logical=report['logical_files'], chunks=report['physical_chunks']))
+    write(build / 'reports/runtime-resources.json', report)
 
 
 def copy_plain(build):
@@ -93,13 +136,17 @@ if __name__ == '__main__':
     parser.add_argument('build', type=Path)
     parser.add_argument('jzlib', type=Path, nargs='?')
     parser.add_argument('--plain', action='store_true')
+    parser.add_argument('--textures', action='store_true')
+    parser.add_argument('--combine', action='store_true')
     parser.add_argument('--cache', type=Path)
     parser.add_argument('--cache-mib', type=int, default=1024)
     parser.add_argument('--verify-all', action='store_true')
     args = parser.parse_args()
     if args.plain:
         copy_plain(args.build)
+    elif args.combine:
+        combine(args.build)
     elif args.jzlib:
-        assemble(args.build, args.jzlib, args.cache, args.verify_all, args.cache_mib << 20)
+        assemble(args.build, args.jzlib, args.cache, args.verify_all, args.cache_mib << 20, textures=args.textures)
     else:
         parser.error('编码共享资源需要指定 jzlib')
