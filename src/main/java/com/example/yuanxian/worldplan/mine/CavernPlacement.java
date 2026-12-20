@@ -1,0 +1,75 @@
+package com.example.yuanxian.worldplan.mine;
+
+import com.example.yuanxian.compat.waystones.WaystonesBootstrap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import static com.example.yuanxian.worldplan.mine.StarterMinePlacement.write;
+
+/** 只在原版装饰完成后施工本区块。柱脚、吊链取本列最终岩层，不读相邻区块。 */
+final class CavernPlacement {
+    private CavernPlacement() {}
+
+    static void place(CavernSite site, WorldGenLevel level, ChunkAccess chunk) {
+        var slice = site.slice(chunk.getPos());
+        if (slice == null) return;
+        if (!(chunk instanceof ProtoChunk) || chunk instanceof ImposterProtoChunk
+                || chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES))
+            throw new IllegalStateException("东荒矿场不能重复施工或回填已生成区块");
+
+        var palette = site.template.palette.stream()
+                .map(id -> StarterMinePlacement.parse(level, id).rotate(site.plot().rotation())).toList();
+        for (var anchor : slice.anchors) anchor(site, chunk, anchor);
+
+        // 由 ProtoChunk 在首次加载时按实际方块初始化空桶、熔炉等方块实体。
+        var dummy = new CompoundTag();
+        dummy.putString("id", "DUMMY");
+        for (var cell : slice.cells) {
+            var block = palette.get(cell.palette());
+            write(chunk, cell.pos(), block, block.hasBlockEntity() ? dummy : null);
+        }
+        var exit = site.bottomExit();
+        if (chunk.getPos().equals(new net.minecraft.world.level.ChunkPos(exit))) {
+            var floor = exit.below();
+            if (!chunk.getBlockState(floor).isCollisionShapeFullBlock(chunk, floor))
+                write(chunk, floor, Blocks.COBBLED_DEEPSLATE.defaultBlockState(), null);
+        }
+        if (chunk.getPos().equals(new net.minecraft.world.level.ChunkPos(site.waystone())))
+            WaystonesBootstrap.placeCavernStone(site, chunk);
+
+        for (var marker : slice.carts) {
+            var pos = marker.pos();
+            var cart = new Minecart(level.getLevel(), pos.getX() + .5, pos.getY() + .0625, pos.getZ() + .5);
+            if (marker.loaded()) cart.setDisplayBlockState(Blocks.COBBLED_DEEPSLATE.defaultBlockState());
+            chunk.addEntity(cart);
+        }
+    }
+
+    private static void anchor(CavernSite site, ChunkAccess chunk, CavernTemplate.Anchor anchor) {
+        var start = anchor.start();
+        int base = site.plot().origin().getY();
+        int low = Math.max(base - site.template.drop, chunk.getMinBuildHeight() + 5);
+        int high = Math.min(base + site.template.rise, chunk.getMaxBuildHeight() - 1);
+        var cursor = start.mutable();
+        int dy = anchor.step();
+        while (cursor.getY() >= low && cursor.getY() <= high) {
+            var rock = chunk.getBlockState(cursor);
+            if (rock.isCollisionShapeFullBlock(chunk, cursor)) break;
+            cursor.move(0, dy, 0);
+        }
+        // 雕刻器偶尔会打穿薄顶，失去支点时不在半空留下断链。
+        if (dy > 0 && cursor.getY() > high) return;
+        int end = cursor.getY();
+        for (int y = start.getY(); y != end; y += dy) {
+            var material = dy > 0 ? Blocks.CHAIN
+                    : y - end <= site.template.footing ? Blocks.DEEPSLATE_BRICKS : Blocks.SPRUCE_LOG;
+            write(chunk, cursor.setY(y), material.defaultBlockState(), null);
+        }
+    }
+}

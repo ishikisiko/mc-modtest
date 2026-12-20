@@ -32,27 +32,31 @@ public final class CapitalWaystonesCompatibility {
         for (var station : city.bundle().waystones) {
             if (!station.inSlice(minX-city.x(), minZ-city.z())) continue;
             var at = new BlockPos(city.x()+station.x(), city.originY()+station.y(), city.z()+station.z());
-            var id = ResourceLocation.parse(station.block());
-            if (!BuiltInRegistries.BLOCK.containsKey(id)
-                    || !(BuiltInRegistries.BLOCK.get(id) instanceof WaystoneBlock block)) {
-                throw new IllegalStateException("已安装的 Waystones 缺少石碑方块 " + id);
-            }
-            if (!chunk.getBlockState(at).isAir() || !chunk.getBlockState(at.above()).isAir()
-                    || chunk.getBlockState(at.below()).isAir()
-                    || !chunk.getBlockState(at.below()).getFluidState().isEmpty()) {
-                throw new IllegalStateException("主城传送石碑支撑或净空不符 " + station.id() + " " + at);
-            }
-            var base = block.defaultBlockState().setValue(WaystoneBlockBase.ORIGIN, WaystoneOrigin.VILLAGE)
-                    .setValue(WaystoneBlockBase.FACING, Direction.byName(station.facing()));
-            for (var half : DoubleBlockHalf.values()) {
-                var pos = half == DoubleBlockHalf.LOWER ? at : at.above();
-                chunk.setBlockState(pos, base.setValue(WaystoneBlockBase.HALF, half), false);
-                // 原生 BE 在区块完成并加载时初始化一次；上半块复用下半块身份。
-                var data = new CompoundTag();
-                data.putString("id", "DUMMY");
-                data.putInt("x", pos.getX()); data.putInt("y", pos.getY()); data.putInt("z", pos.getZ());
-                chunk.setBlockEntityNbt(data);
-            }
+            placeStone(chunk, at, Direction.byName(station.facing()), station.block(), station.id());
+        }
+    }
+
+    static void placeStone(ChunkAccess chunk, BlockPos at, Direction facing, String blockId, String name) {
+        var id = ResourceLocation.parse(blockId);
+        if (!BuiltInRegistries.BLOCK.containsKey(id)
+                || !(BuiltInRegistries.BLOCK.get(id) instanceof WaystoneBlock block)) {
+            throw new IllegalStateException("已安装的 Waystones 缺少石碑方块 " + id);
+        }
+        if (!chunk.getBlockState(at).isAir() || !chunk.getBlockState(at.above()).isAir()
+                || chunk.getBlockState(at.below()).isAir()
+                || !chunk.getBlockState(at.below()).getFluidState().isEmpty()) {
+            throw new IllegalStateException("传送石碑支撑或净空不符 " + name + " " + at);
+        }
+        var base = block.defaultBlockState().setValue(WaystoneBlockBase.ORIGIN, WaystoneOrigin.VILLAGE)
+                .setValue(WaystoneBlockBase.FACING, facing);
+        for (var half : DoubleBlockHalf.values()) {
+            var pos = half == DoubleBlockHalf.LOWER ? at : at.above();
+            chunk.setBlockState(pos, base.setValue(WaystoneBlockBase.HALF, half), false);
+            // 原生 BE 在区块完成并加载时初始化一次；上半块复用下半块身份。
+            var data = new CompoundTag();
+            data.putString("id", "DUMMY");
+            data.putInt("x", pos.getX()); data.putInt("y", pos.getY()); data.putInt("z", pos.getZ());
+            chunk.setBlockEntityNbt(data);
         }
     }
 
@@ -67,6 +71,11 @@ public final class CapitalWaystonesCompatibility {
         var generator = WorldPlanRuntime.generator(level).orElse(null);
         if (generator == null) return;
         var pos = waystone.getPos();
+        var mine = generator.starterMine().cavern().orElse(null);
+        if (mine != null && (pos.equals(mine.waystone()) || pos.equals(mine.waystone().above()))) {
+            mutable.setName(Component.literal(mine.name()));
+            return;
+        }
         var city = generator.plan().capitalAt(pos.getX(), pos.getZ()).orElse(null);
         if (city == null) return;
         for (var station : city.bundle().waystones) {

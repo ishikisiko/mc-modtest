@@ -1,5 +1,7 @@
 package com.example.yuanxian.player;
 
+import com.example.yuanxian.talisman.TalismanContent;
+import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,5 +53,10 @@ public final class StarterSupplies {
         // 原版背包入口会把放不下的余量掉在玩家脚边，不覆盖已有物品。
         gear.forEach(player.getInventory()::placeItemBackInInventory);
         player.getInventory().placeItemBackInInventory(new ItemStack(Items.COOKED_BEEF, COOKED_BEEF_COUNT.get()));
+        var server = player.serverLevel().getServer();
+        if (server.getWorldData().worldGenOptions().generateStructures()
+                && WorldPlanRuntime.generator(server.overworld()).flatMap(g -> g.starterMine().cavern()).isPresent()) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(TalismanContent.MINE.get()));
+        }
     }
 }

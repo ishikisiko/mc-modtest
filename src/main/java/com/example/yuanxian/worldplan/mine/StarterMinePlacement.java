@@ -61,6 +61,7 @@ public final class StarterMinePlacement {
         if(generation.intersects(chunk.getPos().getMinBlockX(),chunk.getMinBuildHeight(),chunk.getPos().getMinBlockZ(),chunk.getPos().getMaxBlockX(),chunk.getMaxBuildHeight()-1,chunk.getPos().getMaxBlockZ())){
             StarterMineCaveCarver.finishAccess(world,generation,chunk);
             for(var site:generation.regional())site.finish(generation.definition(),chunk);
+            generation.cavern().ifPresent(site -> CavernPlacement.place(site, level, chunk));
             Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
         }
     }
@@ -91,11 +92,11 @@ public final class StarterMinePlacement {
         }
         Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
     }
-    private static BlockState parse(WorldGenLevel level,String state){
+    static BlockState parse(WorldGenLevel level,String state){
         try{return BlockStateParser.parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK),state,false).blockState();}
         catch(com.mojang.brigadier.exceptions.CommandSyntaxException e){throw new IllegalStateException("矿场材料不存在或状态非法："+state,e);}
     }
-    private static void write(ChunkAccess chunk,BlockPos at,BlockState state,CompoundTag entity){
+    static void write(ChunkAccess chunk,BlockPos at,BlockState state,CompoundTag entity){
         if(at.getX()<chunk.getPos().getMinBlockX()||at.getX()>chunk.getPos().getMaxBlockX()||at.getZ()<chunk.getPos().getMinBlockZ()||at.getZ()>chunk.getPos().getMaxBlockZ()||at.getY()<chunk.getMinBuildHeight()||at.getY()>=chunk.getMaxBuildHeight())throw new IllegalStateException("矿场施工越过区块所有权");
         var previous=chunk.setBlockState(at,state,false);
         if(previous!=null&&previous.hasBlockEntity())chunk.removeBlockEntity(at);

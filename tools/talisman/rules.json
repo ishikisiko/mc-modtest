@@ -18,6 +18,9 @@
     "activation_power": 2,
     "cooldown_ticks": 12
   },
+  "mine": {
+    "load_timeout_ticks": 600
+  },
   "lightning": {
     "warning_ticks": 24,
     "bolt_height": 10,
@@ -48,6 +51,7 @@
     "talisman_ward": "护身符",
     "talisman_home": "回城符",
     "talisman_recall": "闪回符",
+    "talisman_mine": "入矿符",
     "talisman_blade": "飞刃符",
     "talisman_flame": "烈火符",
     "talisman_frost": "寒霜符",

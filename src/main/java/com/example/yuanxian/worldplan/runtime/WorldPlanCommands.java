@@ -33,7 +33,8 @@ public final class WorldPlanCommands {
         e.getDispatcher().register(ModCommands.adminRoot()
             .then(Commands.literal("worldplan")
                 .then(Commands.literal("info").executes(c->info(c.getSource())))
-                .then(Commands.literal("mine").executes(c->mine(c.getSource())))
+                .then(Commands.literal("mine").executes(c->mine(c.getSource()))
+                        .then(Commands.literal("cavern").executes(c->mineCavern(c.getSource()))))
                 .then(Commands.literal("landmarks").executes(c->landmarks(c.getSource())))
                 .then(Commands.literal("dungeons").executes(c->dungeons(c.getSource())))
                 .then(Commands.literal("folded_ridge").executes(c->foldedRidge(c.getSource()))
@@ -336,6 +337,40 @@ public final class WorldPlanCommands {
             return reply(source, result);
         } catch (Exception e) { return fail(source, e); }
     }
+    private static int mineCavern(CommandSourceStack source) {
+        try {
+            return reply(source, cavernDetails(source, generator(source).starterMine()));
+        } catch (Exception e) { return fail(source, e); }
+    }
+
+    private static JsonObject cavernDetails(CommandSourceStack source, StarterMineGeneration mines) {
+        var result = new JsonObject();
+        var saved = mines.cavernSnapshot().orElseThrow();
+        boolean enabled = source.getServer().getWorldData().worldGenOptions().generateStructures();
+        result.addProperty("status", !enabled ? "disabled" : saved.plot().isEmpty() ? "unavailable" : "planned");
+        result.addProperty("attempted", saved.attempted());
+        result.addProperty("surveyed", saved.surveyed());
+        result.addProperty("hash", saved.hash());
+        if (enabled) mines.cavern().ifPresent(site -> {
+            var plot = site.plot();
+            result.addProperty("name", site.name());
+            result.addProperty("region", mines.definition().cavern.region);
+            result.addProperty("rotation", plot.rotation().name());
+            result.addProperty("hall_area", plot.area());
+            result.addProperty("span_x", plot.spanX());
+            result.addProperty("span_z", plot.spanZ());
+            result.add("origin", minePosition(plot.origin()));
+            result.add("arrival", minePosition(site.arrival()));
+            result.add("waystone", minePosition(site.waystone()));
+            result.add("bottom_exit", minePosition(site.bottomExit()));
+        });
+        return result;
+    }
+
+    private static com.google.gson.JsonElement minePosition(net.minecraft.core.BlockPos pos) {
+        return WorldPlanRules.JSON.toJsonTree(new int[]{pos.getX(), pos.getY(), pos.getZ()});
+    }
+
     private static int mine(CommandSourceStack s){try{
         var generation=generator(s).starterMine();var definition=generation.definition();
         var result=generation.layout().map(layout->starterMineDetails(generation,layout)).orElseGet(JsonObject::new);
@@ -343,6 +378,7 @@ public final class WorldPlanCommands {
             result.addProperty("starter_status","unavailable");
             result.add("starter_shortfall",WorldPlanRules.JSON.toJsonTree(shortfall));
         });
+        result.add("cavern", cavernDetails(s, generation));
         var regional=new com.google.gson.JsonArray();
         for(var site:generation.regional()){
             var surface=site.surface();var entry=surface.manifest();entry.addProperty("mode","existing_natural_cave");entry.addProperty("natural_stances",site.naturalStances().size());

@@ -35,6 +35,9 @@ public final class TalismanContent {
     public static final Supplier<BlockItem> DESK_ITEM = ITEMS.registerItem("talisman_desk", p -> new BlockItem(DESK.get(), p.stacksTo(1)));
     public static final Supplier<Item> PAPER = ITEMS.registerSimpleItem("talisman_paper");
     public static final Supplier<Item> INK = ITEMS.registerSimpleItem("spiritual_ink");
+    // 开局物资单独注册，不进入制符案与拓符阵的符式列表。
+    public static final Supplier<CavernTalismanItem> MINE = ITEMS.registerItem("talisman_mine",
+            p -> new CavernTalismanItem(p.stacksTo(1)));
     public record Variant(TalismanForm form, int realm) {
         public String itemId() {
             String base = "talisman_" + form.id();
@@ -100,6 +103,7 @@ public final class TalismanContent {
     public static void creative(net.minecraft.world.item.CreativeModeTab.Output output) {
         output.accept(DESK_ITEM.get()); output.accept(PAPER.get()); output.accept(INK.get());
         FORMULAS.forEach(form -> output.accept(form.get()));
+        output.accept(MINE.get());
         com.example.yuanxian.talisman.array.TalismanArrayContent.creative(output);
     }
 }

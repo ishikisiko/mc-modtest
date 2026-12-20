@@ -18,6 +18,9 @@
     "activation_power": 2,
     "cooldown_ticks": 12
   },
+  "mine": {
+    "load_timeout_ticks": 600
+  },
   "lightning": {
     "warning_ticks": 24,
     "bolt_height": 10,

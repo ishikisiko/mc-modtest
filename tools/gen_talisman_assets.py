@@ -102,6 +102,7 @@ SEALS = {
     'ward': ('jade', ('..####..', '.######.', '.##..##.', '.#.++.#.', '.#....#.', '..#..#..', '...##...', '...++...')),
     'home': ('earth', ('...##...', '..####..', '.##..##.', '########', '..#..#..', '..#++#..', '.##++##.', '########')),
     'recall': ('plum', ('..####..', '.##..##.', '.#....#.', '....###.', '...###..', '.#.##...', '#####...', '.###....')),
+    'mine': ('earth', ('..###..+', '...####.', '....+##.', '...++.##', '..++...#', '.++....#', '++......', '+.......')),
     'blade': ('slate', ('......##', '.....###', '....##+.', '...##+..', '.###....', '..###...', '.##..#..', '##......')),
     'flame': ('ember', ('....#...', '...##...', '.#.###..', '.#####..', '###++##.', '.##+###.', '..####..', '...##...')),
     'frost': ('slate', ('.#.#..#.', '..###...', '#..#..#.', '.#####..', '...#....', '.#####..', '#..#..#.', '...#....')),
@@ -208,7 +209,10 @@ def outputs():
     # Only new keys are owned here; existing alchemy/forging translations keep their generator.
     for language in ('zh_cn','en_us'):
         langpath=ASSETS/f'lang/{language}.json'; lang=json.loads((ROOT/langpath).read_text())
-        for name,label in rule['names'].items(): lang[('block' if name=='talisman_desk' else 'item')+'.yuanxian.'+name]=label
+        for name, label in rule['names'].items():
+            if name == 'talisman_mine' and language != 'zh_cn':
+                continue
+            lang[('block' if name=='talisman_desk' else 'item')+'.yuanxian.'+name]=label
         lang.update({f'item.yuanxian.{item}': name for item,name in variant_names.items()})
         lang.update({'screen.yuanxian.crafting.talisman':'制符','screen.yuanxian.crafting.talisman_awaken':'前往测灵碑觉醒灵根，测定炼丹、炼器与制符天资。','screen.yuanxian.crafting.talisman_footer':'三项天资独立保存。制符案持续按住注灵，松开暂停；同一符式按品质增强。'})
         if language == 'zh_cn':

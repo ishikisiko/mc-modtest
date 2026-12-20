@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.212.0
+
+- 新建修仙大陆时，东荒会在天然大洞里勘选矿场。装卸场前的运矿桥通往采掘巷道，右侧可以走高架栈道绕到对岸，左侧木梯通往下层支巷和洞底。城郊矿场与各州原有矿口继续生成。
+- 世界里有东荒矿场时，每名玩家开局获得一张入矿符。右键即可前往装卸场，凡人也能用，传送成功才消耗。入矿符只提供去程。安装 Waystones 后，可在矿场亲自激活石碑，以后按原有规则传送。
+
 ## 0.211.1
 
 - 修复瞄准院宅细部时 Jade 无法显示图标、按鼠标中键取物时游戏崩溃的问题。取出的构件保留原款式，重新放置时可以改变朝向。

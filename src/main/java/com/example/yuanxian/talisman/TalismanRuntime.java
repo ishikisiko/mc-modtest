@@ -127,6 +127,7 @@ public final class TalismanRuntime {
     private static void tick(ServerTickEvent.Post e) {
         long now = clock(e.getServer());
         TalismanBattle.tick(e.getServer(), now);
+        CavernTalismanItem.tick(e.getServer());
         var state = STATES.get(e.getServer()); if (state == null) return;
         var r = TalismanRules.get();
         for (Seal seal : List.copyOf(state.values())) {
@@ -232,6 +233,7 @@ public final class TalismanRuntime {
         if (seal != null && seal.marker() == e.getEntity()) state.remove(seal.id());
     }
     private static void stop(ServerStoppingEvent e) {
+        CavernTalismanItem.stop(e.getServer());
         TalismanBattle.stop(e.getServer());
         var state = STATES.remove(e.getServer()); if (state != null) for (var s : state.values()) s.marker().discard();
     }

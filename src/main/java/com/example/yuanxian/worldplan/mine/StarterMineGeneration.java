@@ -13,6 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 
 /** 矿场在区块生成前确定，存档保留已验证的布局或选址耗尽的结果。 */
 public final class StarterMineGeneration {
@@ -44,6 +46,8 @@ public final class StarterMineGeneration {
 
     private final Optional<Either<StarterMineLayout,Shortfall>> cached;
     private final Optional<List<RegionalMineSite>> cachedRegional;
+    private Optional<CavernSite.Selection> cavernSelection;
+    private CavernSite cavern;
     private Either<StarterMineLayout,Shortfall> selection;
     private WorldPlan world;
     private StarterMineCavePlan caves;
@@ -51,8 +55,14 @@ public final class StarterMineGeneration {
     private List<RegionalMineSite> regional=List.of();
 
     public StarterMineGeneration(Optional<Either<StarterMineLayout,Shortfall>> cached,Optional<List<RegionalMineSite>> regional){
+        this(cached, regional, Optional.empty());
+    }
+
+    public StarterMineGeneration(Optional<Either<StarterMineLayout,Shortfall>> cached,
+                                 Optional<List<RegionalMineSite>> regional, Optional<CavernSite.Selection> saved) {
         this.cached=cached;
         cachedRegional=regional.map(List::copyOf);
+        cavernSelection = saved;
     }
 
     public void bind(WorldPlan world,RoadLayout roads){
@@ -103,6 +113,22 @@ public final class StarterMineGeneration {
         regional=chosen;
     }
 
+    public void bindCavern(RoadLayout roads, NoiseBasedChunkGenerator generator, RandomState state) {
+        long start = System.nanoTime();
+        var template = definition().cavern;
+        var result = cavernSelection.orElseGet(() -> new CavernPlanner(template, generator, state).plan(world, roads, this));
+        result.validate(world, roads, this);
+        cavern = result.plot().map(plot -> new CavernSite(template, plot)).orElse(null);
+        var logger = org.slf4j.LoggerFactory.getLogger(StarterMineGeneration.class);
+        logger.info("东荒矿场 seed={}，来源={}，候选={}，复查={}，落点={}，耗时={} ms", world.seed(),
+                cavernSelection.isPresent() ? "存档" : "选址", result.attempted(), result.surveyed(),
+                cavern == null ? "未找到合适的天然洞厅" : cavern.arrival(), (System.nanoTime()-start)/1_000_000);
+        cavernSelection = Optional.of(result);
+    }
+
+    public Optional<CavernSite.Selection> cavernSnapshot() { return cavernSelection; }
+    public Optional<CavernSite> cavern() { return Optional.ofNullable(cavern); }
+
     public List<RegionalMineSite> regional(){return regional;}
     public Optional<List<RegionalMineSite>> regionalSnapshot(){return world==null?cachedRegional:Optional.of(regional);}
     public Optional<Either<StarterMineLayout,Shortfall>> snapshot(){return selection==null?cached:Optional.of(selection);}
@@ -143,12 +169,14 @@ public final class StarterMineGeneration {
     }
 
     public boolean reserved(int x,int y,int z){
+        if (cavern != null && cavern.reserved(x, y, z)) return true;
         var def=definition();
         if(regional.stream().anyMatch(s->s.surface().reserved(world,def,x,y,z)||s.reserved(def,x,y,z)))return true;
         return layout().map(s->s.reserved(world,def,x,y,z)||caves().accessReserved(def,s.localX(x,z),y-s.y,s.localZ(x,z))).orElse(false);
     }
 
     public boolean intersects(int x0,int y0,int z0,int x1,int y1,int z1){
+        if (cavern != null && cavern.intersects(x0,y0,z0,x1,y1,z1)) return true;
         var def=definition();
         if(regional.stream().anyMatch(s->s.intersects(world,def,x0,y0,z0,x1,y1,z1)))return true;
         return layout().map(s->s.intersects(world,def,x0,y0,z0,x1,y1,z1)

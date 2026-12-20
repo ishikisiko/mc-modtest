@@ -26,6 +26,7 @@ public final class StarterMineDefinition {
     public final Placement placement;
     public final StarterMineCaveRules caves;
     public final RegionalMineRules regional;
+    public final CavernTemplate cavern;
     public final List<Cell> cells;
     public final List<String> palette;
     public final Map<Integer,String> entities;
@@ -67,13 +68,8 @@ public final class StarterMineDefinition {
         for(int x=port.x-placement.pathWidth/2;x<=port.x+placement.pathWidth/2;x++)
             if(weight(x,port.z)!=255||top(x,port.z)!=groundY)throw new IllegalArgumentException("矿场出口没有完整地面");
         Map<String,String> materials=new HashMap<>();for(String key:List.of("stone","dirt","grass","path"))materials.put(key,text(r.getAsJsonObject("surface_materials"),key));surfaces=Map.copyOf(materials);
-        byte[] compressed=CapitalGameBundle.readResource(text(r,"blocks_resource"),4*1024*1024);
-        CapitalGameBundle.requireHash(compressed,text(r,"blocks_sha256"),"矿场方块");
-        JsonObject body;
-        try(var in=new GZIPInputStream(new ByteArrayInputStream(compressed))){
-            byte[] data=in.readNBytes(16*1024*1024+1);if(data.length>16*1024*1024)throw new IllegalArgumentException("矿场方块数据超过预算");
-            body=JsonParser.parseString(new String(data,StandardCharsets.UTF_8)).getAsJsonObject();
-        }catch(java.io.IOException e){throw new IllegalArgumentException("矿场方块无法解码",e);}
+        var body = readBlocks(r, "blocks");
+        cavern = new CavernTemplate(readBlocks(r, "cavern"));
         integer(body,"schema",1,1);List<String> states=new ArrayList<>();
         for(var v:body.getAsJsonArray("palette")){String state=v.getAsString();if(!state.matches("minecraft:[a-z0-9_]+(?:\\[[a-z0-9_=,]+])?"))throw new IllegalArgumentException("矿场只能使用已注册原版方块");states.add(state);}
         if(states.isEmpty()||states.size()>128||new HashSet<>(states).size()!=states.size())throw new IllegalArgumentException("矿场方块表无效");palette=List.copyOf(states);
@@ -95,6 +91,19 @@ public final class StarterMineDefinition {
         regional=new RegionalMineRules(r.getAsJsonObject("regional_entries"),this);
         if(minBlockY<groundY-1)throw new IllegalArgumentException("地面模板不得携带固定地下洞室");
     }
+    private static JsonObject readBlocks(JsonObject definition, String key) {
+        String resource = text(definition, key + "_resource");
+        byte[] compressed = CapitalGameBundle.readResource(resource, 4 * 1024 * 1024);
+        CapitalGameBundle.requireHash(compressed, text(definition, key + "_sha256"), resource);
+        try (var in = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
+            byte[] data = in.readNBytes(16 * 1024 * 1024 + 1);
+            if (data.length > 16 * 1024 * 1024) throw new IllegalArgumentException("矿场方块数据超过预算");
+            return JsonParser.parseString(new String(data, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new IllegalArgumentException("矿场方块无法解码：" + resource, e);
+        }
+    }
+
     public int key(int x,int y,int z){return (z*height+y)*width+x;}
     public int top(int x,int z){return terrain[z*width+x];}
     public int weight(int x,int z){return Byte.toUnsignedInt(weights[z*width+x]);}

@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.phys.Vec3;
 
-/** 两种传送符的服务器入口；可选石碑实现只经接口注入。 */
+/** 传送符的服务器校验与结算；可选石碑实现只经接口注入。 */
 public final class TalismanTravel {
     public record WaystoneEntry(UUID id, String name, ResourceLocation dimension, BlockPos pos) { }
     public record Transfer(TravelPoint point, BooleanSupplier perform) { }
@@ -39,7 +39,7 @@ public final class TalismanTravel {
     public static List<WaystoneEntry> activated(ServerPlayer p) {
         return waystones == null ? List.of() : List.copyOf(waystones.activated(p));
     }
-    private static boolean usable(ServerPlayer p) {
+    static boolean usable(ServerPlayer p) {
         return p.getServer() != null && p.getServer().isSameThread() && p.isAlive() && !p.isRemoved()
                 && !p.isSpectator() && !p.isPassenger() && !p.isVehicle() && !p.isSleeping();
     }
@@ -60,7 +60,7 @@ public final class TalismanTravel {
         if (!usable(p) || !p.getItemInHand(hand).is(TalismanContent.HOME.get()) || !TalismanRuntime.ready(p)) return false;
         var route = waystones == null ? Optional.<Transfer>empty() : waystones.prepare(p, id);
         if (route.isEmpty()) return refused(p, "石碑未激活、已被拆除或落点不安全，未消耗符箓");
-        return payAndTravel(p, hand, route.get());
+        return payAndTravel(p, hand, route.get(), true);
     }
     public static boolean mark(ServerPlayer p, InteractionHand hand) {
         if (!usable(p) || !p.getItemInHand(hand).is(TalismanContent.RECALL.get())) return false;
@@ -80,32 +80,41 @@ public final class TalismanTravel {
         var level = p.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, point.dimension()));
         if (level == null || !safe(p, level, point)) return refused(p, "标记地点已被封堵或不安全，未消耗符箓");
         return payAndTravel(p, hand, new Transfer(point,
-                () -> p.teleportTo(level, point.x(), point.y(), point.z(), Set.of(), point.yaw(), point.pitch())));
+                () -> p.teleportTo(level, point.x(), point.y(), point.z(), Set.of(), point.yaw(), point.pitch())), true);
     }
-    private static boolean payAndTravel(ServerPlayer p, InteractionHand hand, Transfer route) {
+
+    static boolean enterMine(ServerPlayer p, InteractionHand hand, ServerLevel level, TravelPoint point) {
+        if (!usable(p) || !p.getItemInHand(hand).is(TalismanContent.MINE.get())) return false;
+        if (!safe(p, level, point)) return refused(p, "矿场落点不安全，已保留入矿符");
+        return payAndTravel(p, hand, new Transfer(point,
+                () -> p.teleportTo(level, point.x(), point.y(), point.z(), Set.of(), point.yaw(), point.pitch())
+                        && p.serverLevel() == level && p.blockPosition().equals(BlockPos.containing(point.position()))), false);
+    }
+
+    private static boolean payAndTravel(ServerPlayer p, InteractionHand hand, Transfer route, boolean activate) {
         ItemStack stack = p.getItemInHand(hand), unit = stack.copyWithCount(1);
         boolean consumesItem = !p.getAbilities().instabuild;
-        int cost = TalismanRules.get().use("activation_power");
+        int cost = activate ? TalismanRules.get().use("activation_power") : 0;
         boolean moved = TravelPayment.execute(() -> {
-            if (!usable(p) || stack.isEmpty() || p.getItemInHand(hand) != stack || !TalismanRuntime.ready(p)
-                    || !CultivationService.spendSpiritualPower(p, cost)) return false;
+            if (!usable(p) || stack.isEmpty() || p.getItemInHand(hand) != stack) return false;
+            if (activate && (!TalismanRuntime.ready(p) || !CultivationService.spendSpiritualPower(p, cost))) return false;
             if (consumesItem) stack.shrink(1);
             return true;
         }, route.perform(), () -> {
-            CultivationService.recoverSpiritualPower(p, cost);
+            if (activate) CultivationService.recoverSpiritualPower(p, cost);
             if (consumesItem) {
                 if (p.getItemInHand(hand) == stack) stack.grow(1);
                 else if (!p.getInventory().add(unit)) p.drop(unit, false);
             }
         }, () -> {
-            TalismanRuntime.cooldown(p);
+            if (activate) TalismanRuntime.cooldown(p);
             p.fallDistance = 0;
             p.setDeltaMovement(Vec3.ZERO);
             p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, .7F, 1F);
         });
         p.getInventory().setChanged();
         p.containerMenu.broadcastChanges();
-        if (!moved) return refused(p, "传送未完成，符箓与灵力已保留");
+        if (!moved) return refused(p, activate ? "传送未完成，符箓与灵力已保留" : "传送未完成，已保留入矿符");
         p.displayClientMessage(Component.literal("已到达目的地"), true);
         return true;
     }

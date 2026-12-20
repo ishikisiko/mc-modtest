@@ -1,0 +1,29 @@
+{
+  "name": "东荒矿场",
+  "region": "donghuang",
+  "arrival": [0, 0, 5],
+  "waystone": [-2, 0, 1],
+  "bottom_exit": [0, -22, -23],
+  "main_face": [35, 1, -37],
+  "side_face": [-48, -16, -22],
+  "placement": {
+    "seed_salt": 8245037012329,
+    "search_radius": 2600,
+    "maximum_candidates": 768,
+    "maximum_surveys": 12,
+    "adjustment_radius": 12,
+    "adjustment_step": 6,
+    "maximum_fits_per_survey": 24,
+    "minimum_bridge_drop": 8,
+    "minimum_floor_y": -54,
+    "maximum_floor_y": -20,
+    "minimum_cover": 12,
+    "hall_radius": 36,
+    "clear_height": 8,
+    "minimum_connected_area": 2500,
+    "minimum_span": 48,
+    "maximum_anchor_rise": 48,
+    "maximum_pier_drop": 40,
+    "stone_footing_height": 4
+  }
+}

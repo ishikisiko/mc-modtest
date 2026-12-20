@@ -1,6 +1,8 @@
 package com.example.yuanxian.compat.waystones;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.worldplan.mine.CavernSite;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -15,6 +17,13 @@ public final class WaystonesBootstrap {
     static void setup(FMLCommonSetupEvent event) {
         if (ModList.get().isLoaded("waystones")) {
             event.enqueueWork(WaystonesCompatibility::register);
+        }
+    }
+
+    public static void placeCavernStone(CavernSite site, ChunkAccess chunk) {
+        if (ModList.get().isLoaded("waystones")) {
+            CapitalWaystonesCompatibility.placeStone(chunk, site.waystone(), site.facing().getOpposite(),
+                    "waystones:waystone", site.name());
         }
     }
 

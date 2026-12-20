@@ -1,4 +1,4 @@
-"""从唯一作者输入导出可采掘的城郊矿场；不创建 NPC 或额外战利品。"""
+"""导出城郊矿场、普通矿口与东荒洞厅设施；不创建 NPC 或额外战利品。"""
 from __future__ import annotations
 
 import argparse
@@ -22,6 +22,7 @@ from buildgen.massing import Node
 from buildgen.modset import load_modset
 from buildgen.ops import roof_handler
 from buildgen.style import load_style
+from starter_mine.cavern import export_cavern
 
 SOURCE=ROOT/'blueprints/starter_mine/layout.json'
 OUT=ROOT/'build/generated/starter_mine/resources'
@@ -158,9 +159,13 @@ def export(out=OUT,source=SOURCE):
     cells=[[x,y,z,lookup[state]] for (x,y,z),state in sorted(model.cells.items(),key=lambda row:(row[0][2],row[0][0],row[0][1]))]
     body={'schema':1,'palette':palette,'cells':cells,'block_entities':[{'pos':list(pos),'nbt':nbt} for pos,nbt in sorted(model.bodies.items())]}
     voxel=gzip.compress(canonical(body),mtime=0);(root/'blocks.json.gz').write_bytes(voxel)
+    cavern=export_cavern(json.loads(Path(source).with_name('cavern.json').read_text()),load_modset('vanilla'))
+    works=gzip.compress(canonical(cavern),mtime=0)
+    (root/'cavern.json.gz').write_bytes(works)
     terrain=b''.join(struct.pack('>hB',height,weight) for height,weight in zip(model.terrain,model.weights))
     definition={'schema':1,'id':r['id'],'display_name':r['display_name'],'size':r['size'],'ground_y':r['ground_y'],'entry':r['entry'],'road_port':r['road_port'],
                 'source_sha256':digest(Path(source).read_bytes()),'blocks_resource':'yuanxian:starter_mine/blocks.json.gz','blocks_sha256':digest(voxel),
+                'cavern_resource':'yuanxian:starter_mine/cavern.json.gz','cavern_sha256':digest(works),
                 'terrain_gzip':base64.b64encode(gzip.compress(terrain,mtime=0)).decode(),'terrain':{k:r['terrain'][k] for k in ('soil_depth','clearance','foundation_depth')},
                 'surface_materials':{k:r['palette'][k] for k in ('stone','dirt','grass','path')},'placement':r['placement'],
                 'landmarks':r['landmarks'],'trees':model.trees,'underground':r['underground'],'regional_entries':r['regional_entries'],'checks':model.checks}

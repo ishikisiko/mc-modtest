@@ -55,6 +55,10 @@ public final class FieldBiomeLayout {
                 m.maxX(definition), m.maxZ(definition))));
         for (var m : mines.regional())
             shapes.add(new Rect(m.minX(definition), m.minZ(definition), m.maxX(definition), m.maxZ(definition)));
+        mines.cavern().ifPresent(site -> {
+            var box = site.bounds();
+            shapes.add(new Rect(box.minX(), box.minZ(), box.maxX(), box.maxZ()));
+        });
         int margin = habitats.rules().integer("site_radius");
         for (var site : habitats.sites())
             shapes.add(new Rect(site.x()-margin, site.z()-margin, site.x()+margin, site.z()+margin));
