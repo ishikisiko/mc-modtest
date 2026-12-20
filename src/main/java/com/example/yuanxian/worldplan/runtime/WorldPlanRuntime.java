@@ -65,10 +65,14 @@ public final class WorldPlanRuntime {
     }
     public static Path directory(ServerLevel level){return level.getServer().getWorldPath(LevelResource.ROOT).resolve("data/yuanxian/worldplan");}
     public static void export(ServerLevel level,int resolution)throws IOException{
+        export(level,resolution,false);
+    }
+    private static boolean export(ServerLevel level,int resolution,boolean reuse)throws IOException{
         var generator = generator(level).orElseThrow(() -> new IllegalArgumentException("Not a cultivation world"));
         WorldPlan plan = generator.plan();
-        WorldPlanExporter.export(plan,directory(level),resolution,plan.rules().coreRadius+2*plan.rules().coreBlend,
-                generator::sample,generator.dungeons().manifest(plan,level.getServer().getWorldData().worldGenOptions().generateStructures()));
+        return WorldPlanExporter.exportForServer(plan,directory(level),resolution,plan.rules().coreRadius+2*plan.rules().coreBlend,
+                generator::sample,generator.dungeons().manifest(plan,level.getServer().getWorldData().worldGenOptions().generateStructures()),
+                generator.surfaceFingerprint(),reuse);
     }
     private static void createSpawn(LevelEvent.CreateSpawnPosition event){
         if(!(event.getLevel() instanceof ServerLevel level))return;
@@ -103,7 +107,10 @@ public final class WorldPlanRuntime {
     }
     private static void started(ServerStartedEvent event){
         ServerLevel level=event.getServer().overworld();generator(level).ifPresent(g->{
-            try{export(level,256);LOG.info("Worldplan {} exported to {}",g.plan().fingerprint(),directory(level));}
+            try{
+                if (export(level,256,true)) LOG.info("Worldplan {} exported to {}",g.plan().fingerprint(),directory(level));
+                else LOG.info("复用已导出的修仙大陆舆图 {}",g.plan().fingerprint());
+            }
             catch(IOException failure){LOG.error("Worldplan atlas export failed; terrain plan remains active",failure);}
         });
     }

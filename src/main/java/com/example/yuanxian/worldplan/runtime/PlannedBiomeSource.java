@@ -8,9 +8,11 @@ import com.example.yuanxian.worldplan.wonder.FoldedRidge;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.HashCommon;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.stream.Stream;
 
 /** Seed-bound surface ecology; the original overworld source retains underground cave biomes. */
@@ -37,9 +39,12 @@ public final class PlannedBiomeSource extends BiomeSource {
     private volatile Map<String,Holder<Biome>> holders;
     private volatile WorldPlan plan;
     private volatile Climate.Sampler terrainSampler;
-    private final Map<Long,WorldPlan.Context> columns=Collections.synchronizedMap(new LinkedHashMap<>(256,.75f,true){
-        @Override protected boolean removeEldestEntry(Map.Entry<Long,WorldPlan.Context> entry){return size()>2048;}
-    });
+    // 按列复用地表结果。槽位冲突允许重算，不能在整张表的锁内进行采样。
+    private static final int COLUMN_COUNT = 2048;
+    private record Column(long key, int surfaceY, Holder<Biome> biome) {}
+    private volatile AtomicReferenceArray<Column> columns = new AtomicReferenceArray<>(COLUMN_COUNT);
+    private final StrongholdCache strongholds = new StrongholdCache();
+    public StrongholdCache strongholds() { return strongholds; }
     public PlannedBiomeSource(BiomeSource original,Holder<Biome> foldedRidgeBiome, Map<String, Holder<Biome>> fieldBiomes,WorldPlanRules rules){
         this.original=original;this.foldedRidgeBiome=foldedRidgeBiome;this.rules=rules;
         this.fieldBiomes=Map.copyOf(fieldBiomes);
@@ -65,31 +70,41 @@ public final class PlannedBiomeSource extends BiomeSource {
     }
     void bind(WorldPlan plan,Climate.Sampler sampler){
         if(sampler!=null)resolvedHolders();
-        terrainSampler=sampler;columns.clear();this.plan=plan;
+        terrainSampler=sampler;
+        this.plan=plan;
+        columns=new AtomicReferenceArray<>(COLUMN_COUNT);
     }
     void bindFoldedRidge(FoldedRidge ridge) {
         foldedRidge = ridge;
     }
     void bindFields(FieldBiomeLayout layout) {
         fieldLayout = layout;
-        columns.clear();
+        columns=new AtomicReferenceArray<>(COLUMN_COUNT);
     }
     @Override protected MapCodec<? extends BiomeSource> codec(){return CODEC_V11;}
     @Override protected Stream<Holder<Biome>> collectPossibleBiomes(){return Stream.concat(original.possibleBiomes().stream(),Stream.concat(Stream.of(foldedRidgeBiome),fieldBiomes.values().stream()));}
     @Override public Holder<Biome> getNoiseBiome(int x,int y,int z,Climate.Sampler sampler){
+        var cache = columns;
         WorldPlan p=plan;if(p==null)throw new IllegalStateException("Planned biome source used before world seed binding");
         FoldedRidge ridge = foldedRidge;
         if (ridge != null && ridge.ownsBiome(x*4+2, y*4+2, z*4+2)) return foldedRidgeBiome;
         long key=((long)x<<32)^(z&0xffffffffL);
-        WorldPlan.Context column=columns.computeIfAbsent(key,ignored->{
-            var base = p.sample(x*4,z*4);
-            return fieldLayout == null ? base : fieldLayout.apply(base,x*4,z*4);
-        });
+        int slot = (int) HashCommon.mix(key) & (COLUMN_COUNT - 1);
+        var column = cache.get(slot);
+        if (column == null || column.key() != key) {
+            var context = p.sample(x * 4, z * 4);
+            var fields = fieldLayout;
+            if (fields != null) context = fields.apply(context, x * 4, z * 4);
+            var lookup = holders;
+            if (lookup == null) lookup = resolvedHolders();
+            column = new Column(key, context.surfaceY(), lookup.get(context.biome()));
+            cache.set(slot, column);
+        }
         if(y*4<Math.min(48,column.surfaceY()-rules.surfaceSeal-4)){
             Holder<Biome> cave=original.getNoiseBiome(x,y,z,terrainSampler==null?sampler:terrainSampler);
             String name=cave.unwrapKey().map(k->k.location().toString()).orElse("");
             if(Set.of("minecraft:lush_caves","minecraft:dripstone_caves","minecraft:deep_dark").contains(name))return cave;
         }
-        return resolvedHolders().get(column.biome());
+        return column.biome();
     }
 }

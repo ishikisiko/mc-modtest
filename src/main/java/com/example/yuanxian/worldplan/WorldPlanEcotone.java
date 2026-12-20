@@ -12,7 +12,7 @@ public final class WorldPlanEcotone {
     public final int radius;
     public final boolean clearSpawnCanopy;
     private final Map<String,String> groups;
-    private final List<Transition> transitions;
+    private final Map<String,List<Transition>> transitions;
     private final List<int[]> offsets;
     private final Set<String> biomes;
 
@@ -47,7 +47,8 @@ public final class WorldPlanEcotone {
             if(near.isEmpty())throw new IllegalArgumentException("Empty ecotone transition");
             String result=biomeId(o.get("biome"));outputs.add(result);rules.add(new Transition(from,Set.copyOf(near),result));
         }
-        transitions=List.copyOf(rules);biomes=Set.copyOf(outputs);
+        transitions=rules.stream().collect(java.util.stream.Collectors.groupingBy(Transition::from));
+        biomes=Set.copyOf(outputs);
         int d=(int)StrictMath.floor(radius/StrictMath.sqrt(2));
         offsets=List.of(new int[]{radius,0},new int[]{-radius,0},new int[]{0,radius},new int[]{0,-radius},
             new int[]{d,d},new int[]{d,-d},new int[]{-d,d},new int[]{-d,-d});
@@ -55,14 +56,21 @@ public final class WorldPlanEcotone {
     public Set<String> biomes(){return biomes;}
     public String group(String biome){return Objects.requireNonNull(groups.get(biome),"Unclassified source biome "+biome);}
     public String apply(int x,int z,String original,BiFunction<Integer,Integer,String> source){
-        String own=group(original);
-        List<Transition> eligible=transitions.stream().filter(t->t.from.equals(own)).toList();
-        if(eligible.isEmpty())return original;
-        Set<String> neighbours=new HashSet<>();
-        for(int[] p:offsets)neighbours.add(group(source.apply(x+p[0],z+p[1])));
-        // Authored rule order resolves a three-way meeting deterministically.
-        for(var t:eligible)if(t.near.stream().anyMatch(neighbours::contains))return t.biome;
-        return original;
+        var eligible = transitions.get(group(original));
+        if (eligible == null) return original;
+        // 多个邻区同时匹配时按配置顺序选取。后续探针只需检查优先级更高的规则。
+        int best = eligible.size();
+        for (int[] offset : offsets) {
+            String neighbour = group(source.apply(x + offset[0], z + offset[1]));
+            for (int i = 0; i < best; i++) {
+                if (eligible.get(i).near().contains(neighbour)) {
+                    if (i == 0) return eligible.getFirst().biome();
+                    best = i;
+                    break;
+                }
+            }
+        }
+        return best == eligible.size() ? original : eligible.get(best).biome();
     }
     private static String biomeId(JsonElement value){
         if(value==null||!value.isJsonPrimitive()||!value.getAsJsonPrimitive().isString()||!value.getAsString().matches("minecraft:[a-z0-9_]+"))

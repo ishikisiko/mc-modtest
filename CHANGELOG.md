@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.210.2
+
+- 修仙大陆会并行计算原版要塞的位置，并随世界保存完整结果。重新进入同一存档时，若地形和要塞规则未变，就直接读取坐标。
+- 群系查询可以并行处理不同地块。启动时会检查已导出的舆图，文件完整且规划未变时跳过重绘。仍可用 `/yuanxian worldplan export` 主动重新导出。
+
 ## 0.210.1
 
 - 右键打开炼器工位，潜行右键放入器坯或空手取回。持锤潜行右键可以锻打，也可以在相邻的窑与锻器台之间转移器物。

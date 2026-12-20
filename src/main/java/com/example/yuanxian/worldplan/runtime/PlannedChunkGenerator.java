@@ -64,11 +64,14 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
         RoadLayout.CODEC.optionalFieldOf("roads").forGetter(g->g.roads.snapshot()),
         StarterMineGeneration.CODEC.optionalFieldOf("starter_mine").forGetter(g->g.starterMine.snapshot()),
         RegionalMineSite.CODEC.listOf().optionalFieldOf("regional_mines").forGetter(g->g.starterMine.regionalSnapshot()),
+        StrongholdCache.Snapshot.CODEC.lenientOptionalFieldOf("stronghold_rings").forGetter(g -> g.plannedSource.strongholds().snapshot()),
         RegistryOps.retrieveGetter(Registries.NOISE)
-    ).apply(i,(source,ridgeBiome,fieldBiomes,settings,json,hash,rejected,roads,mine,regional,noises)->{
+    ).apply(i,(source,ridgeBiome,fieldBiomes,settings,json,hash,rejected,roads,mine,regional,rings,noises)->{
         WorldPlanRules rules=new WorldPlanRules(WorldPlanRules.compressed(algorithm) ? FrozenRulesEncoding.decode(json) : json);
         if(!algorithm.equals(rules.algorithm))throw new IllegalArgumentException("Generator type must match frozen algorithm");
-        return new PlannedChunkGenerator(new PlannedBiomeSource(source,ridgeBiome,fieldBiomes,rules),source,ridgeBiome,fieldBiomes,settings,rules,hash,rejected,noises,roads,mine,regional);
+        var planned = new PlannedBiomeSource(source,ridgeBiome,fieldBiomes,rules);
+        planned.strongholds().restore(rings);
+        return new PlannedChunkGenerator(planned,source,ridgeBiome,fieldBiomes,settings,rules,hash,rejected,noises,roads,mine,regional);
     }));}
     private final BiomeSource originalSource;
     private final Holder<Biome> foldedRidgeBiome;
@@ -81,6 +84,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
     private final PlannedBiomeSource plannedSource;
     private final NoiseBasedChunkGenerator terrain;
     private volatile WorldPlan plan;
+    private String surfaceFingerprint;
     private volatile RandomState terrainState;
     private final RoadGeneration roads;
     private final StarterMineGeneration starterMine;
@@ -103,6 +107,7 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
     @Override protected MapCodec<? extends ChunkGenerator> codec(){return CODEC_V11;}
     public WorldPlan plan(){WorldPlan p=plan;if(p==null)throw new IllegalStateException("Worldplan requested before createState seed binding");return p;}
     public WorldPlanRules rules(){return rules;}
+    String surfaceFingerprint() { return surfaceFingerprint; }
     public RoadGeneration roads(){return roads;}
     public StarterMineGeneration starterMine(){return starterMine;}
     public com.example.yuanxian.wilderness.habitat.HabitatLayout habitats(){if(habitats==null)throw new IllegalStateException("生态规划尚未就绪");return habitats;}
@@ -174,6 +179,10 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
                     }
                 }
                 plannedSource.bindFields(fieldLayout);
+                surfaceFingerprint = WorldPlanRules.sha256(p.fingerprint() + ":" + roadLayout.hash() + ":"
+                        + starterMine.layout().map(mine -> mine.hash).orElse("") + ":"
+                        + starterMine.regional().stream().map(site -> site.surface().hash).toList());
+                plannedSource.strongholds().bind(surfaceFingerprint, originalSource, settings.value());
                 landmarks=LandmarkLayout.plan(p,fieldLayout,roadLayout,roads.rules(),starterMine,habitats,
                     lotusMountain,foldedRidge,List.copyOf(fieldSites.values()),
                     heightRange.getMinBuildHeight(),heightRange.getMaxBuildHeight());

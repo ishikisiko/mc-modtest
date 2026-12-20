@@ -7,6 +7,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WorldPlanEcotoneTest {
     static WorldPlanRules rules(String resource)throws Exception{return WorldPlanEcologyTest.rules(resource);}
+    @Test void earlierRuleWinsEvenWhenItsNeighbourIsProbedLast() throws Exception {
+        var e = rules(WorldPlanRules.RESOURCE).ecotone;
+        assertEquals("minecraft:forest", e.apply(0, 0, "minecraft:jungle",
+                (x, z) -> x < 0 && z < 0 ? "minecraft:grove" : "minecraft:taiga"));
+        assertEquals("minecraft:sparse_jungle", e.apply(0, 0, "minecraft:jungle", (x, z) -> "minecraft:taiga"));
+    }
     @Test void ecotoneSurvivesFrozenRulesRoundTrip() throws Exception {
         var r=rules(WorldPlanRules.RESOURCE);
         var copy=new WorldPlanRules(FrozenRulesEncoding.decode(FrozenRulesEncoding.encode(r.json())));

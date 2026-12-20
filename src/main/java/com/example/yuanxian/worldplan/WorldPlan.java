@@ -39,6 +39,12 @@ public final class WorldPlan {
     private record GeoEdge(int a,int b,Point p,Point q) {}
     private record Values(double height,double qi,double danger) {}
     private record Outer(long gx,long gz,double x,double z,WorldPlanRules.Profile profile,int tier) {}
+    private record OuterWindow(long x, long z, List<Outer> cells) {}
+    private record BiomeProbe(long key, String biome) {}
+    // 一次群系搜索通常连续访问同一外域格。每条工作线程只保留最近的 5×5 邻域。
+    private final ThreadLocal<OuterWindow> outerWindow = new ThreadLocal<>();
+    private final ThreadLocal<BiomeProbe[]> biomeProbes = ThreadLocal.withInitial(() -> new BiomeProbe[4096]);
+    private final int totalOuterWeight;
     private final long seed;
     private final WorldPlanRules rules;
     private final RegionGeometry geometry;
@@ -63,6 +69,7 @@ public final class WorldPlan {
 
     public WorldPlan(long seed,WorldPlanRules rules,List<RejectedSectSite> rejectedSites) {
         this.seed=seed;this.rules=rules;
+        totalOuterWeight = rules.profiles.stream().mapToInt(WorldPlanRules.Profile::outerWeight).sum();
         this.rejectedSites=Set.copyOf(rejectedSites);
         int maxRejections=rules.sectPlacement==null?0:rules.sectPlacement.siteRelocations();
         if(rejectedSites.size()>maxRejections||this.rejectedSites.size()!=rejectedSites.size())
@@ -595,15 +602,21 @@ public final class WorldPlan {
     private Outer outer(long gx,long gz) {
         long h=hash(seed,gx,gz,40);double x=(gx+0.5+(unit(h)*2-1)*rules.outerJitter)*rules.outerCellSize;
         double z=(gz+0.5+(unit(mix(h))*2-1)*rules.outerJitter)*rules.outerCellSize;
-        int total=rules.profiles.stream().mapToInt(WorldPlanRules.Profile::outerWeight).sum();int pick=(int)(unit(mix(h^41))*total);
+        int pick=(int)(unit(mix(h^41))*totalOuterWeight);
         WorldPlanRules.Profile profile=rules.profiles.getFirst();for(var p:rules.profiles){pick-=p.outerWeight();if(pick<0){profile=p;break;}}
         int tier=Math.max(rules.tierMin,Math.min(rules.tierMax,profile.nominalTier()+range(-rules.stepMax,rules.stepMax,42,h)));
         return new Outer(gx,gz,x,z,profile,tier);
     }
     private List<Outer> neighbourhood(double x,double z) {
-        long gx=(long)StrictMath.floor(x/rules.outerCellSize),gz=(long)StrictMath.floor(z/rules.outerCellSize);List<Outer> cells=new ArrayList<>(25);
+        long gx=(long)StrictMath.floor(x/rules.outerCellSize),gz=(long)StrictMath.floor(z/rules.outerCellSize);
+        var previous = outerWindow.get();
+        if (previous != null && previous.x() == gx && previous.z() == gz) return previous.cells();
+        List<Outer> cells=new ArrayList<>(25);
         // Jitter <= .2 and blend <= cellSize/3 bound every contributing cell to this halo.
-        for(long dx=-2;dx<=2;dx++)for(long dz=-2;dz<=2;dz++)cells.add(outer(gx+dx,gz+dz));return cells;
+        for(long dx=-2;dx<=2;dx++)for(long dz=-2;dz<=2;dz++)cells.add(outer(gx+dx,gz+dz));
+        var window = new OuterWindow(gx, gz, List.copyOf(cells));
+        outerWindow.set(window);
+        return window.cells();
     }
     private Outer nearestOuter(double x,double z,List<Outer> cells) {
         Outer best=null;double min=Double.POSITIVE_INFINITY;for(Outer o:cells){double d=StrictMath.hypot(x-o.x,z-o.z);if(d<min){min=d;best=o;}}return best;
@@ -676,13 +689,26 @@ public final class WorldPlan {
         if(surface<rules.seaLevel-8)return "minecraft:deep_ocean";
         if(surface<rules.seaLevel)return "minecraft:ocean";
         if(surface<=rules.seaLevel+2)return "minecraft:beach";
-        if(rules.ecotone!=null)return rules.ecotone.apply(x,z,originalLandBiome(profile,x,z),this::originalBiomeAt);
+        if(rules.ecotone!=null)return rules.ecotone.apply(x,z,originalLandBiome(profile,x,z),this::probeBiome);
         if(rules.ecology!=null)return rules.ecology.biome(climate(x,z,height));
         return originalLandBiome(profile,x,z);
     }
     private String originalLandBiome(WorldPlanRules.Profile p,int x,int z){
         double n=noise(seed^mix(p.id().hashCode())^43,x/(rules.terrainScale*2),z/(rules.terrainScale*2));
         return p.biomes().get(n<-.22?0:n>.22?2:1);
+    }
+    // 相邻列的过渡带探针会重复命中同一点。只缓存选址完成后的原始群系，不能用过渡后的结果递推。
+    private String probeBiome(int x, int z) {
+        if (fingerprint == null) return originalBiomeAt(x, z);
+        long key = ((long) x << 32) | (z & 0xffffffffL);
+        var probes = biomeProbes.get();
+        int slot = (int) mix(key) & (probes.length - 1);
+        var probe = probes[slot];
+        if (probe == null || probe.key() != key) {
+            probe = new BiomeProbe(key, originalBiomeAt(x, z));
+            probes[slot] = probe;
+        }
+        return probe.biome();
     }
     /** Unmodified V1 source, never the output of another transition. */
     public String originalBiomeAt(int x,int z){

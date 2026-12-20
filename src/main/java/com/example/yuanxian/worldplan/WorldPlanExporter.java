@@ -6,11 +6,52 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 /** Read-only atlas of the actual generator's terrain field. Never creates game chunks. */
 public final class WorldPlanExporter {
+    private static final List<String> FILES = List.of("terrain.png", "regions.png", "qi.png", "atlas.svg", "worldplan.json", "atlas.html");
+    private static final String STAMP = "atlas.sha256";
     private WorldPlanExporter() {}
+
+    /** 自动导出复用上次写完的整套文件，手动导出始终重绘。 */
+    public static boolean exportForServer(WorldPlan plan, Path directory, int resolution, int radius,
+                                          java.util.function.BiFunction<Integer,Integer,WorldPlan.Context> sample,
+                                          JsonObject dungeons, String surfaceFingerprint, boolean reuse) throws IOException {
+        String key = WorldPlanRules.sha256("atlas/1:" + surfaceFingerprint + ":" + resolution + ":" + radius
+                + ":" + WorldPlanRules.canonical(dungeons));
+        Path stamp = directory.resolve(STAMP);
+        if (reuse && Files.isRegularFile(stamp) && Files.size(stamp) == 128) {
+            String saved = new String(Files.readAllBytes(stamp), StandardCharsets.US_ASCII);
+            if (saved.startsWith(key) && saved.equals(key + fileDigest(directory))) return false;
+        }
+        export(plan, directory, resolution, radius, sample, dungeons);
+        String digest = fileDigest(directory);
+        if (digest.isEmpty()) throw new IOException("舆图文件未全部写入");
+        write(stamp, key + digest);
+        return true;
+    }
+
+    private static String fileDigest(Path directory) throws IOException {
+        try {
+            var digest = MessageDigest.getInstance("SHA-256");
+            for (String name : FILES) {
+                Path path = directory.resolve(name);
+                if (!Files.isRegularFile(path) || Files.size(path) == 0) return "";
+                digest.update((name + ":" + Files.size(path) + ":").getBytes(StandardCharsets.US_ASCII));
+                try (var in = new DigestInputStream(Files.newInputStream(path), digest)) {
+                    in.transferTo(OutputStream.nullOutputStream());
+                }
+            }
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
+
     public static void export(WorldPlan plan,Path directory,int resolution,int radius)throws IOException{
         export(plan,directory,resolution,radius,plan::sample);
     }
@@ -24,6 +65,7 @@ public final class WorldPlanExporter {
                               java.util.function.BiFunction<Integer,Integer,WorldPlan.Context> sample,JsonObject dungeons)throws IOException{
         if(resolution<64||resolution>512||radius<1000||radius>100000)throw new IllegalArgumentException("Atlas bounds");
         Files.createDirectories(directory);int n=resolution;
+        Files.deleteIfExists(directory.resolve(STAMP));
         int[] heights=new int[n*n],regions=new int[n*n],qi=new int[n*n];
         List<WorldPlan.Context> legend=new ArrayList<>();Map<String,Integer> ids=new LinkedHashMap<>();
         BufferedImage terrain=new BufferedImage(n,n,BufferedImage.TYPE_INT_RGB),political=new BufferedImage(n,n,BufferedImage.TYPE_INT_RGB),spirit=new BufferedImage(n,n,BufferedImage.TYPE_INT_RGB);
