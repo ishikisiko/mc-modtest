@@ -65,15 +65,26 @@ ext.yxIndex = { String name, source ->
     }
 }
 
-// 云端每个提交使用新目录，首次建立逐文件快照比直接读盘昂贵。
-// 只省掉该步的 Gradle 快照。每次仍重新读取全部字节，下游继续按生成的索引增量判断。
+// 固定源作业的生产锁覆盖检出、核对和整个构建。首次在这个目录读实际字节，
+// 之后只有 Git 树相同且没有额外文件时，才能复用本目录的索引，不跨检出恢复。
+def fixedTree = null
+if (providers.gradleProperty('yxLayerStore').isPresent()) {
+    def changes = providers.exec {
+        commandLine 'git', 'status', '--porcelain', '--ignored', '--untracked-files=all', '--', 'src/main/resources'
+    }.standardOutput.asText.get()
+    if (changes.isEmpty()) {
+        fixedTree = providers.exec {
+            commandLine 'git', 'rev-parse', '--verify', 'HEAD:src/main/resources'
+        }.standardOutput.asText.get().trim()
+    }
+}
+
 def resourceIndex = { String name, FileTree source ->
-    if (!providers.gradleProperty('yxLayerStore').isPresent()) return yxIndex(name, source)
+    if (!fixedTree) return yxIndex(name, source)
     def target = indices.map { it.file("${name}.json") }
     tasks.register("yx${name}Index") {
-        inputs.files(source)
+        inputs.property('resourceTree', fixedTree)
         outputs.file(target)
-        doNotTrackState('固定源的静态资源清单每次从实际检出重新计算')
         doLast {
             def index = new YxFileDigests()
             source.visit { item ->
