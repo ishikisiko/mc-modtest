@@ -192,7 +192,8 @@ class Building:
                 for height in (1, 2):
                     p = (x + dz * side, y + height, z - dx * side)
                     if (read(p) or AIR).split("[", 1)[0].endswith("_pane"):
-                        yield p, self.mat("WALL_MAIN"), "building"
+                        # 私院接路可在普通墙上另开门，不能把新补的门垛当成门洞候选。
+                        yield p, self.mat("WALL_MAIN"), "frame"
 
     def opening(self, x, z, facing="south", door=True, floor=0, thickness=1):
         for y in range(floor, floor + (2 if door else 3)):
