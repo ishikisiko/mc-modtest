@@ -1,10 +1,12 @@
 package com.example.yuanxian.sect;
 
 import com.example.yuanxian.wilderness.landmark.LandmarkRuntime;
+import java.util.ArrayDeque;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -31,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SectLiftPlatform extends Entity {
     public static final float THICKNESS = .25F;
     private static final double SPEED = .10;
+    private static final int CONTACT_TICKS = 12;
+    private static final double CONTACT_EPSILON = .001;
     public static final int MAX_RISE = 128;
     private static final EntityDataAccessor<Boolean> WIDE =
         SynchedEntityData.defineId(SectLiftPlatform.class, EntityDataSerializers.BOOLEAN);
@@ -40,6 +44,8 @@ public final class SectLiftPlatform extends Entity {
     private int goal;
     private int boardingTicks;
     private Vec3 nextPosition;
+    private record Surface(int tick, AABB box) {}
+    private final ArrayDeque<Surface> recentSurfaces = new ArrayDeque<>();
 
     public SectLiftPlatform(EntityType<? extends SectLiftPlatform> type, Level level) {
         super(type, level);
@@ -157,11 +163,45 @@ public final class SectLiftPlatform extends Entity {
         if (body instanceof Player player && player.getAbilities().flying) return false;
         if (!body.onGround() && body.getDeltaMovement().y > 0) return false;
         double feet = body.getBoundingBox().minY;
-        return feet >= top - .001 && feet <= Math.max(top, nextTop) + .001;
+        return feet >= top - CONTACT_EPSILON && feet <= Math.max(top, nextTop) + CONTACT_EPSILON;
+    }
+
+    /**
+     * The client walked on a slightly older deck. Transfer that exact foot contact into the
+     * current frame before vanilla checks the movement. Never adjust airborne moves, or a
+     * step off the edge. The resulting move is still subject to the normal collision checks.
+     */
+    public static Vec3 groundShift(ServerPlayer player, ServerboundMovePlayerPacket packet) {
+        if (!packet.hasPosition() || !packet.isOnGround() || player.isPassenger()
+                || player.noPhysics || player.getAbilities().flying) return Vec3.ZERO;
+        double y = packet.getY(player.getY());
+        if (y == player.getY()) return Vec3.ZERO;
+        AABB body = player.getBoundingBox();
+        AABB reported = body.move(packet.getX(player.getX()) - player.getX(),
+                y - player.getY() - CONTACT_EPSILON, packet.getZ(player.getZ()) - player.getZ());
+        // Include the landing tick after a jump, when the server's previous feet were above the deck.
+        var nearby = body.expandTowards(0, -CONTACT_TICKS * SPEED - 1, 0);
+        for (var lift : player.serverLevel().getEntitiesOfClass(SectLiftPlatform.class, nearby)) {
+            AABB current = lift.getBoundingBox();
+            if (Math.abs(current.maxY - y) < CONTACT_EPSILON && current.intersects(reported))
+                return new Vec3(0, current.maxY - y, 0);
+            for (var surface : lift.recentSurfaces) {
+                if (lift.tickCount - surface.tick() >= CONTACT_TICKS) break;
+                AABB prior = surface.box();
+                if (Math.abs(prior.maxY - y) < CONTACT_EPSILON && prior.intersects(reported)) {
+                    return new Vec3(current.minX - prior.minX, current.maxY - y, current.minZ - prior.minZ);
+                }
+            }
+        }
+        return Vec3.ZERO;
     }
 
     private void moveDeck(double x, double y, double z) {
         AABB deck = getBoundingBox();
+        if (!level().isClientSide()) {
+            recentSurfaces.addFirst(new Surface(tickCount, deck));
+            if (recentSurfaces.size() > CONTACT_TICKS) recentSurfaces.removeLast();
+        }
         double dx = x - getX(), dz = z - getZ();
         double top = deck.maxY, nextTop = y + THICKNESS;
         var contact = deck.expandTowards(0, Math.max(0, nextTop - top) + .002, 0);
