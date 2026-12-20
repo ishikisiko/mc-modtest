@@ -311,6 +311,8 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
         @SubscribeEvent
         public static void screens(RegisterMenuScreensEvent event) {
             event.register(CommerceMenus.SHOP.get(), CommerceScreen::new);
+            event.register(CommerceMenus.MARKET.get(), MarketScreen::new);
+            event.register(CommerceMenus.BAG.get(), SpiritStoneBagScreen::new);
             event.<EconomyMenu, AbstractContainerScreen<EconomyMenu>>register(CommerceMenus.ECONOMY.get(),
                     (menu, inventory, title) -> menu.auction()
                             ? new TianhengAuctionScreen(menu, inventory, title)

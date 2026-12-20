@@ -23,6 +23,10 @@ java {
 repositories {
     mavenCentral()
     maven {
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
+    maven {
         url = 'https://api.modrinth.com/maven'
         content {
             includeModule 'maven.modrinth', 'jade'
@@ -64,6 +68,7 @@ dependencies {
     runtimeOnly "org.appliedenergistics:guideme:${guideme_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${courtyard_jei_version}"
     compileOnly "maven.modrinth:jade:${manor_jade_version}"
+    compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
     testImplementation "maven.modrinth:jade:${manor_jade_version}"
     compileOnly "maven.modrinth:waystones:${waystones_version}"
     compileOnly "maven.modrinth:balm:${waystones_balm_version}"

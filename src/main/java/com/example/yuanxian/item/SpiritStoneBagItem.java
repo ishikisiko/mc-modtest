@@ -24,30 +24,14 @@ public final class SpiritStoneBagItem extends Item {
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack bag = player.getItemInHand(hand);
         if (!level.isClientSide()) {
-            if (player.isShiftKeyDown()) withdraw(player, bag);
-            else SpiritStoneStorage.autoCollect(bag, !SpiritStoneStorage.autoCollect(bag));
-            player.getInventory().setChanged(); player.containerMenu.broadcastChanges();
+            if (player.isShiftKeyDown()) {
+                if (SpiritStoneBagMenu.withdraw(player, bag, 0, true) == WalletMenu.Result.FULL) {
+                    player.displayClientMessage(Component.translatable("message.yuanxian.spirit_stone_bag.full"), true);
+                }
+            } else SpiritStoneBagMenu.toggle(player, bag);
+            player.containerMenu.broadcastChanges();
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
-    }
-    private static void withdraw(Player player, ItemStack held) {
-        var access = SpiritStoneSources.open(player); int index = access.indexOf(held);
-        if (index < 0) return;
-        var copies = access.copies(); var bag = copies.get(index); var inside = new java.util.ArrayList<>(SpiritStoneStorage.entries(bag));
-        for (int i = 0; i < inside.size(); i++) {
-            var entry = inside.get(i);
-            int amount = entry.quantity().min(java.math.BigInteger.valueOf(entry.item().getMaxStackSize())).intValueExact();
-            ItemStack taken = entry.item().copyWithCount(amount);
-            if (SpiritStoneStorage.insertLoose(copies, taken, taken.getCount(), 36) != 0) {
-                player.displayClientMessage(Component.translatable("message.yuanxian.spirit_stone_bag.full"), true); return;
-            }
-            var left = entry.quantity().subtract(java.math.BigInteger.valueOf(amount));
-            if (left.signum() == 0) inside.remove(i); else inside.set(i, new SpiritStoneLedger.Entry(entry.item(), left));
-            SpiritStoneStorage.entries(bag, inside);
-            SpiritStoneStorage.autoCollect(bag, false); access.commit(copies); return;
-        }
-        // Empty bags can still be paused, useful when preparing manual recipe ingredients.
-        SpiritStoneStorage.autoCollect(bag, false); access.commit(copies);
     }
     @Override public boolean overrideOtherStackedOnMe(ItemStack bag, ItemStack other, Slot slot,
                                                        ClickAction action, Player player, SlotAccess cursor) {

@@ -68,7 +68,7 @@ final class QuarterBlock extends QianjiComponentBlock {
         var sale = parts.sales().get(local);
         // 拆下再放置的货架仍是普通方块。货单不跟着物品走，也不从客户端接收铺位编号。
         if (sale == null || sale.shape() != state.getValue(SHAPE)) return InteractionResult.PASS;
-        MarketMerchant.open(server, pos, this, sale.shop());
+        MarketMenu.open(server, pos, this, sale.shop());
         return InteractionResult.CONSUME;
     }
 

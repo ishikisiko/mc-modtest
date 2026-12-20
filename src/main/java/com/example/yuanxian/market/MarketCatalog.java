@@ -79,12 +79,10 @@ record MarketCatalog(Map<String, JsonArray> blocks, Map<String, MarketFoodItem.F
     static List<Payment> payment(int price) {
         var stones = SpiritStoneDenominations.get();
         var amounts = stones.decompose(BigInteger.valueOf(price));
-        if (amounts.isEmpty() || amounts.size() > 2)
-            throw new IllegalArgumentException("两格货币槽无法支付：" + price);
+        if (amounts.isEmpty()) throw new IllegalArgumentException("街市售价必须大于零：" + price);
         var result = new ArrayList<Payment>();
         amounts.forEach((grade, count) -> {
             int quantity = count.intValueExact();
-            if (quantity > 64) throw new IllegalArgumentException("单格灵石超过堆叠上限：" + price);
             result.add(new Payment(stones.tier(grade).item(), quantity));
         });
         return List.copyOf(result);

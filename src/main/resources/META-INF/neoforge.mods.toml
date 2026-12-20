@@ -64,6 +64,13 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.yuanxian]]
+modId = "curios"
+type = "optional"
+versionRange = "[9.5.1,10)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.yuanxian]]
 modId = "farmersdelight"
 type = "optional"
 versionRange = "[0,)"

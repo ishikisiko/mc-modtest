@@ -35,7 +35,7 @@ final class MarketBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (shop == null) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer serverPlayer) MarketMerchant.open(serverPlayer, pos, this, shop);
+        if (player instanceof ServerPlayer serverPlayer) MarketMenu.open(serverPlayer, pos, this, shop);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

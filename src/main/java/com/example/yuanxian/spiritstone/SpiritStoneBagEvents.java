@@ -1,8 +1,12 @@
 package com.example.yuanxian.spiritstone;
 
 import com.example.yuanxian.YuanxianMod;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -13,11 +17,23 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID)
 public final class SpiritStoneBagEvents {
     private SpiritStoneBagEvents() { }
+    // With a second automatic bag equipped, leave manually withdrawn stacks alone until moved.
+    private static final Set<ItemStack> WITHDRAWN = Collections.newSetFromMap(new WeakHashMap<>());
+    static void keepLoose(SpiritStoneSources.Access access) {
+        for (int i = 0; i < 36; i++) {
+            ItemStack stack = access.currentStack(i);
+            if (SpiritStoneStorage.collectible(stack) && access.replaced(i)) WITHDRAWN.add(stack);
+        }
+    }
+    public static void resume(net.minecraft.world.entity.player.Player player) {
+        player.getInventory().items.forEach(WITHDRAWN::remove);
+    }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator()
                 || player.tickCount % SpiritStoneBagRules.get().collectionIntervalTicks() != 0) return;
         var access = SpiritStoneSources.open(player); var copies = access.copies();
-        if (SpiritStoneStorage.collect(copies) && access.commit(copies)) player.containerMenu.broadcastChanges();
+        if (SpiritStoneStorage.collect(copies, i -> !WITHDRAWN.contains(access.currentStack(i)))
+                && access.commit(copies)) player.containerMenu.broadcastChanges();
     }
     @SubscribeEvent(priority = EventPriority.LOWEST) public static void pickup(ItemEntityPickupEvent.Pre event) {
         if (!(event.getPlayer() instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator() || event.canPickup().isFalse()) return;

@@ -56,6 +56,7 @@ public final class ModPayloads {
                 com.example.yuanxian.tide.TideViewFrame.STREAM_CODEC,
                 (frame, context) -> context.enqueueWork(() -> com.example.yuanxian.tide.TideViewFrame.receive(frame)));
         com.example.yuanxian.worldplan.landmark.DonghuangTransferIntent.register(registrar);
+        com.example.yuanxian.spiritstone.OpenSpiritStoneBag.register(registrar);
         com.example.yuanxian.exploration.treasure.FragmentFocusPayload.register(registrar);
         registrar.playToClient(MedicineEffectsPayload.TYPE, MedicineEffectsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> MedicineEffectsPayload.receive(payload)));
@@ -137,6 +138,8 @@ public final class ModPayloads {
                     if (context.player() instanceof ServerPlayer player) context.enqueueWork(() -> {
                         if (player.containerMenu instanceof com.example.yuanxian.sim.runtime.commerce.CommerceMenu menu)
                             menu.act(player, payload);
+                        else if (player.containerMenu instanceof com.example.yuanxian.market.MarketMenu market)
+                            market.buy(player, payload);
                     });
                 });
         registrar.playToServer(FlyingSwordRecallPayload.TYPE, FlyingSwordRecallPayload.STREAM_CODEC,

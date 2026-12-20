@@ -99,16 +99,16 @@ class MarketCatalogTest {
         }
     }
 
-    @Test void pricesFitTwoSlotsAndNeverRoundDown() {
+    @Test void pricesKeepTheirValueAcrossStacksAndDenominations() {
         var rules = MarketCatalog.load();
         var tiers = SpiritStoneDenominations.get().tiers();
         for (var product : rules.products().values()) {
             for (int tier = 1; tier <= FoodTier.MAX; tier++) {
                 var offer = product.offer(tier);
-                assertTrue(offer.payments().size() <= 2);
+                assertFalse(offer.payments().isEmpty());
                 int price = 0;
                 for (var payment : offer.payments()) {
-                    assertTrue(payment.count() > 0 && payment.count() <= 64);
+                    assertTrue(payment.count() > 0);
                     var stone = tiers.stream().filter(t -> t.item().equals(payment.item())).findFirst().orElseThrow();
                     price += payment.count() * stone.units().intValueExact();
                 }
@@ -117,7 +117,7 @@ class MarketCatalogTest {
         }
         assertEquals(List.of(1, 50), MarketCatalog.payment(150).stream().map(MarketCatalog.Payment::count).toList());
         assertEquals(tiers.getLast().item(), MarketCatalog.payment(10000).getFirst().item());
-        assertThrows(IllegalArgumentException.class, () -> MarketCatalog.payment(165));
-        assertThrows(IllegalArgumentException.class, () -> MarketCatalog.payment(10101));
+        assertEquals(List.of(1, 65), MarketCatalog.payment(165).stream().map(MarketCatalog.Payment::count).toList());
+        assertEquals(List.of(1, 1, 1), MarketCatalog.payment(10101).stream().map(MarketCatalog.Payment::count).toList());
     }
 }

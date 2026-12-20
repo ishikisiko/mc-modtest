@@ -116,7 +116,6 @@ final class MarketFoodItem extends Item {
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         var grade = food.tiers().get(FoodTier.get(stack) - 1);
-        lines.add(Component.translatable("tooltip.yuanxian.market.nutrition", grade.nutrition()));
         if (food.meal()) {
             lines.add(Component.translatable("tooltip.yuanxian." + ResourceLocation.parse(food.effect()).getPath(),
                     grade.amount(), grade.seconds()));

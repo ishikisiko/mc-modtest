@@ -115,11 +115,16 @@ public final class SpiritStoneStorage {
         return remaining;
     }
     public static boolean collect(List<ItemStack> copies) {
+        return collect(copies, index -> true);
+    }
+    static boolean collect(List<ItemStack> copies, java.util.function.IntPredicate canCollect) {
         boolean changed = false;
         for (ItemStack bag : copies) if (isBag(bag) && bag.has(DataComponents.CONTAINER)) {
             entries(bag, entries(bag)); changed = true;
         }
-        for (ItemStack source : copies) if (collectible(source)) {
+        for (int i = 0; i < copies.size(); i++) {
+            var source = copies.get(i);
+            if (!collectible(source) || !canCollect.test(i)) continue;
             int remaining = insertBags(copies, source, source.getCount(), true);
             if (remaining != source.getCount()) { source.setCount(remaining); changed = true; }
         }

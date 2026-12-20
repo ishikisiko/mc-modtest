@@ -68,6 +68,8 @@ public final class SpiritStoneSources {
             for (int i = 0; i < slots.size(); i++) if (slots.get(i).read().get() == stack) return i;
             return -1;
         }
+        boolean replaced(int index) { return !ItemStack.matches(original.get(index), currentStack(index)); }
+        ItemStack currentStack(int index) { return slots.get(index).read().get(); }
         public boolean current() {
             for (int i = 0; i < slots.size(); i++) if (!ItemStack.matches(original.get(i), slots.get(i).read().get())) return false;
             return true;

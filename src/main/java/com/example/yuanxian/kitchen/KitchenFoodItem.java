@@ -53,7 +53,6 @@ public final class KitchenFoodItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         var meal = KitchenRules.get().mealById.get(mealId);
-        lines.add(Component.translatable("tooltip.yuanxian.kitchen.food", meal.nutrition(), meal.saturation()).withStyle(ChatFormatting.GRAY));
         lines.add(effectText(meal, FoodTier.get(stack)));
     }
 }

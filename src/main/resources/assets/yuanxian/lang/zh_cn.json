@@ -1691,7 +1691,7 @@
   "tooltip.yuanxian.spirit_stone_bag.capacity": "容量：无上限",
   "tooltip.yuanxian.spirit_stone_bag.on": "自动收纳：开启",
   "tooltip.yuanxian.spirit_stone_bag.off": "自动收纳：暂停（仍可直接支付）",
-  "tooltip.yuanxian.spirit_stone_bag.use": "右键切换收纳；随身携带即可自动支付。",
+  "tooltip.yuanxian.spirit_stone_bag.use": "物品栏右键打开；手持右键切换收纳。",
   "tooltip.yuanxian.spirit_stone_bag.withdraw": "潜行右键：暂停此袋并取出一叠。",
   "message.yuanxian.spirit_stone_bag.full": "背包空间不足，无法取出一叠。",
   "exploration.yuanxian.notice": "%s｜建议境界：%s",
@@ -7488,5 +7488,6 @@
   "block.yuanxian.road_ash_lane_stairs": "压实灰砂巷地楼梯",
   "block.yuanxian.road_bronze_inlay_stairs": "暗铜玄石礼砖楼梯",
   "block.yuanxian.road_grey_ashlar_stairs": "青石墙基楼梯",
-  "item.yuanxian.talisman_mine": "入矿符"
+  "item.yuanxian.talisman_mine": "入矿符",
+  "curios.identifier.spirit_stone_bag": "灵石袋"
 }
