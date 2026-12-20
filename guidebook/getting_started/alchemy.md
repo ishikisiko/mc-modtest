@@ -4,6 +4,8 @@ navigation:
   parent: index.md
   position: 45
   icon: yuanxian:alchemy_furnace
+item_ids:
+  - yuanxian:alchemy_furnace
 ---
 
 # 丹炉与丹药

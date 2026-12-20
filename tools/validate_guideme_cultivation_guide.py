@@ -512,6 +512,13 @@ class GuideMECultivationGuideValidator:
                 if match:
                     ids = {f"{kind}_array_{role.strip().lower()}" for role in match.group(1).split(",") if role.strip() != "AIR"}
                     items.update(ids); blocks.update(ids)
+        talisman = self.root / JAVA_ROOT / "talisman/array/TalismanArrayLayout.java"
+        if talisman.is_file():
+            roles = re.search(r'enum Part\s*\{([^}]+)}', _strip_code_comments(talisman.read_text(encoding="utf-8")))
+            if roles:
+                ids = {"talisman_array_" + role.strip().lower() for role in roles[1].split(",")}
+                items.update(ids)
+                blocks.update(ids)
         # Enchanting devices and array parts share a block-item factory.
         enchanting = self.root / JAVA_ROOT / "enchanting/EnchantingContent.java"
         if enchanting.is_file():
@@ -642,6 +649,9 @@ class GuideMECultivationGuideValidator:
 
     def _validate_references(self, pages: dict[str, Page]) -> None:
         registered_items, registered_blocks = self._registered_ids()
+        # GuideME resolves ItemLink against the page index, even for registered block items.
+        indexed = {item for path, page in pages.items() if not path.startswith("_")
+                   for item in (_string_set(page.frontmatter.get("item_ids")) or set())}
         generated_recipes = set()
         if (self.root / LOGISTICS_ARRAY_ART).is_file():
             art = self.load_json(LOGISTICS_ARRAY_ART, "logistics recipe inputs")
@@ -649,11 +659,17 @@ class GuideMECultivationGuideValidator:
                 generated_recipes = logistics_recipe_ids(art)
         for path, page in pages.items():
             location = GUIDEBOOK / path
+            for src in re.findall(r'<ImportStructure\b[^>]*\bsrc="([^"]+)"', page.body):
+                resolved = self._resolve_page_link(path, src)
+                if not resolved or not (self.root / GUIDEBOOK / resolved).is_file():
+                    self.error(location, f"missing guide structure: {src}")
             for item_id in sorted(self._tag_ids(page.body, "ItemLink")):
                 if ":" not in item_id:
                     self.error(location, f"ItemLink id must be fully qualified: {item_id}")
                 elif item_id.startswith("yuanxian:") and item_id not in registered_items:
                     self.error(location, f"ItemLink references unknown registered item {item_id}")
+                elif item_id.startswith("yuanxian:") and item_id not in indexed:
+                    self.error(location, f"no item_ids page for ItemLink {item_id}")
             for item_id in sorted(self._tag_ids(page.body, "ItemImage")):
                 if ":" not in item_id:
                     self.error(location, f"ItemImage id must be fully qualified: {item_id}")
@@ -1209,6 +1225,7 @@ class GuideMECultivationGuideValidator:
             self.root / ASSET_ROOT / "lang/zh_cn.json",
             *(self.root / GUIDEBOOK).rglob("*.md"),
             *(self.root / GUIDEBOOK).rglob("*.png"),
+            *(self.root / GUIDEBOOK).rglob("*.nbt"),
         ]
         existing_inputs = [path for path in input_paths if path.is_file()]
         if existing_inputs and not explicit:
@@ -1245,9 +1262,9 @@ class GuideMECultivationGuideValidator:
                     )
                 guide_root = self.root / GUIDEBOOK
                 source_images = {f"{PACKAGED_GUIDE_ROOT}/{path.relative_to(guide_root).as_posix()}": path
-                                 for path in guide_root.rglob("*.png")}
+                                 for ext in ("*.png", "*.nbt") for path in guide_root.rglob(ext)}
                 actual_images = {name for name in names
-                                 if name.startswith(f"{PACKAGED_GUIDE_ROOT}/") and name.endswith(".png")}
+                                 if name.startswith(f"{PACKAGED_GUIDE_ROOT}/") and name.endswith((".png", ".nbt"))}
                 if actual_images != source_images.keys():
                     self.error(jar, "packaged guide images must exactly match authored images; "
                                f"missing={sorted(source_images.keys() - actual_images)}, "

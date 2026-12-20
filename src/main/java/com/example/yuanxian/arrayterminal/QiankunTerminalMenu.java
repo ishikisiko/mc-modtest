@@ -116,6 +116,19 @@ public final class QiankunTerminalMenu extends AbstractContainerMenu {
         var layout = new QiankunLayout(pos, front);
         var terminal = player.getItemInHand(hand);
         long installed = QiankunSites.get(player.serverLevel()).shape(core);
+        if (player.isCreative() && installed == QiankunShape.CORE && player.level().isEmptyBlock(pos.below())) {
+            var sites = QiankunSites.get(player.serverLevel());
+            var cells = layout.cells(installed);
+            var plan = ArrayTerminalBuild.inspectCells(player, pos, cells, terminal, sites.overlaps(layout, cells));
+            if (plan.status() == Status.READY) {
+                var result = ArrayTerminalBuild.place(player, plan, cells,
+                        () -> player.isCreative() && findCore(player, hand, pos) == core && sites.shape(core) == installed,
+                        () -> cells.stream().allMatch(cell -> cell.matches(player.level().getBlockState(cell.pos()))),
+                        () -> sites.commit(core, layout, installed));
+                if (result == Status.COMPLETE) return true;
+                player.displayClientMessage(result.label(), true);
+            }
+        }
         return player.openMenu(new SimpleMenuProvider((id, inv, owner) ->
                 new QiankunTerminalMenu(id, inv, layout, core, hand, terminal, installed),
                 Component.translatable(TEXT + "title")), buffer -> {
@@ -130,6 +143,7 @@ public final class QiankunTerminalMenu extends AbstractContainerMenu {
     public long batch() { return mask(BATCH); }
     public Status status() { return Status.decode(data.get(STATE)); }
     public boolean canExtend() { return data.get(EXTEND) != 0; }
+    public boolean creative() { return viewer.isCreative(); }
     public List<Item> materials() { return materials; }
     public int stock(int index) { return data.get(STOCK + index * 2); }
     public int cost(int index) { return data.get(STOCK + index * 2 + 1); }

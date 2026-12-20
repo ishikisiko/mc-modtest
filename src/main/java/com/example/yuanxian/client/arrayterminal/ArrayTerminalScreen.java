@@ -36,7 +36,11 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
 
     record Material(Item item, int total, int installed, int stock) {
         int needed() { return total - installed; }
-        boolean shortStock() { return stock < needed(); }
+        boolean shortStock() { return stock >= 0 && stock < needed(); }
+        Component counts() {
+            return stock < 0 ? Component.literal("需放 " + needed())
+                    : Component.translatable(TEXT + "stock_counts", stock, needed());
+        }
     }
 
     private final List<PartButton> tray = new ArrayList<>();
@@ -184,7 +188,7 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
             if (mark == ArrayBlueprint.Mark.INSTALLED || cell.pos().equals(menu.site().root())) counts[1]++;
         }
         whole = parts.entrySet().stream().map(entry -> new Material(entry.getKey(), entry.getValue()[0],
-                entry.getValue()[1], menu.stock(entry.getKey()))).toList();
+                entry.getValue()[1], menu.creative() ? -1 : menu.stock(entry.getKey()))).toList();
         needed = whole.stream().filter(material -> material.needed() > 0).toList();
         var selectable = inspectInstalled ? whole : needed;
         if (selectable.stream().noneMatch(material -> material.item() == chosen)) {
@@ -254,7 +258,7 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
         if (selected != null) {
             Component count = inspectInstalled
                     ? Component.translatable(TEXT + "installed_counts", selected.installed(), selected.total())
-                    : Component.translatable(TEXT + "stock_counts", selected.stock(), selected.needed());
+                    : selected.counts();
             int budget = imageWidth - ACTION - 28 - font.width(count) - 4;
             var name = selected.item().getDescription();
             drawFitted(g, name, leftPos + 7, topPos + 33, budget, WARM);
@@ -264,11 +268,12 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
             g.drawString(font, text("installed"), leftPos + 8, topPos + 51, QUIET, false);
         }
         var status = menu.feedback() != Status.LOADING ? menu.feedback() : menu.status();
-        g.drawString(font, status.label(), right - 8 - font.width(status.label()), topPos + 33,
+        var label = status == Status.READY && menu.creative() ? Component.literal("免材料") : status.label();
+        g.drawString(font, label, right - 8 - font.width(label), topPos + 33,
                 status == Status.READY || status == Status.COMPLETE ? JADE : AMBER, false);
         if (drawerOpen) {
             g.blitSprite(CASE, drawerX, drawerY, drawerWidth, 29 + drawerRows * LINE);
-            var columns = text(fullList ? "site_total" : "stock_total");
+            var columns = menu.creative() && !fullList ? Component.literal("需放") : text(fullList ? "site_total" : "stock_total");
             int x = drawerX + drawerWidth - 37 - font.width(columns);
             if (x >= drawerX + 89) g.drawString(font, columns, x, drawerY + 9, QUIET, false);
             if (drawerMaterials().isEmpty()) g.drawString(font, text("installed"), drawerX + 8, drawerY + 28, QUIET, false);
@@ -373,7 +378,7 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
             if (value == null) return;
             var amount = row && fullList
                     ? Component.translatable(TEXT + "installed_counts", value.installed(), value.total())
-                    : Component.translatable(TEXT + "stock_counts", value.stock(), value.needed());
+                    : value.counts();
             setMessage(Component.translatable(TEXT + "material_details", value.item().getDescription(), amount));
             setTooltip(Tooltip.create(getMessage()));
         }
@@ -392,7 +397,7 @@ public final class ArrayTerminalScreen extends AbstractContainerScreen<ArrayTerm
                 g.hLine(x, x + width - 1, y + height - 1, 0xFF4B5854);
                 g.renderItem(material.item().getDefaultInstance(), x + 1, y);
                 String counts = (fullList ? material.installed() + "/" + material.total()
-                        : material.stock() + "/" + material.needed());
+                        : menu.creative() ? Integer.toString(material.needed()) : material.stock() + "/" + material.needed());
                 int right = x + width - font.width(counts) - 2;
                 drawFitted(g, material.item().getDescription(), x + 21, y + 4, right - x - 23, WARM);
                 g.drawString(font, counts, right, y + 4, !fullList && material.shortStock() ? AMBER : QUIET, false);

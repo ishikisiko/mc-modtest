@@ -18,6 +18,10 @@ item_ids:
   - yuanxian:machine_chamber
   - yuanxian:array_terminal
   - yuanxian:qiankun_core
+  - yuanxian:qiankun_floor
+  - yuanxian:qiankun_column
+  - yuanxian:qiankun_beam
+  - yuanxian:qiankun_socket
 ---
 
 # 丹炉阵与扩建
@@ -38,11 +42,21 @@ item_ids:
 
 ## 按蓝图搭建炉体
 
+**青铜丹炉阵**。拖动图中的炉体可以查看背面。
+
+<GameScene zoom="1.7" interactive={true}>
+  <ImportStructure src="./assemblies/alchemy_bronze.nbt" />
+</GameScene>
+
 把炉心放在承台正前方。用搭建终端查看各档阵图和留空位置，炉体成型后从炉心左侧打开已安装的舱室。
 
 用石砖、铜锭和红石制作 <ItemLink id="yuanxian:machine_chamber" />。承台外沿的每个格位都可选装，炉心所在格除外。让舱门朝向外侧，右键设为进料、出料或供灵。三档依次可选 15、31 和 43 个格。供灵舱上、中、下品分格存放，丹炉从下品格补充基础燃料。
 
 ## 用终端搭建和扩建
+
+创造模式下，手持终端右键尚未成型的炉心或阵枢，场地合适时会直接搭好一档。潜行右键可先选档；对已成型的核心右键可继续升级。创造搭建和修复都免材料，仍需要留出空间。
+
+安装 JEI 后，悬停核心、构件或可替换的舱室并查询用途，打开「多方块搭建」。拖动阵图可以转向，滚轮可以逐层查看。下方按整座阵列统计用量，带「≤」的构件可以换入对应位置。
 
 在普通炼器鼎的「炉方 → 构件」用 2 枚赤铜锭、1 块青纹玉和 1 个指南针做一台 <ItemLink id="yuanxian:array_terminal" />。放好炉心，手持终端对准它右键打开。终端也能搭建和扩建玄枢炼器鼎。
 
@@ -51,6 +65,13 @@ item_ids:
 备齐构件后点「搭建」，终端从快捷栏和主背包取用待放的普通构件。升级时保留炉心、库存和仍适配新阵图的舱。终端会返还移出阵图的构件及其库存，现场其他挡路的物品需先清理。点「拆除」可回收当前成型炉体，背包满时物品落在玩家身边。
 
 ## 用终端搭建乾坤阵
+
+<GameScene zoom="3" interactive={true}>
+  <Block id="yuanxian:qiankun_floor" pos="0 0 0" />
+  <Block id="yuanxian:qiankun_core" pos="0 1 0" />
+</GameScene>
+
+在 JEI 阵图右侧点选相连的阵段，可预先计算不同布局要用的阵砖、廊柱、阵梁和预留架。
 
 乾坤核心在普通炼器鼎的「炉方 → 构件」制作，消耗海晶碎片两份、紫水晶碎片一份、铜锭两份、指南针一个和磨制深板岩三块。把核心放在<ItemLink id="yuanxian:qiankun_floor" />上，手持搭建终端对准核心右键。1 × 1 由核心和正下方的一块阵砖组成。地基位置为空时，终端会把这块阵砖计入待放用料。
 
@@ -67,6 +88,18 @@ item_ids:
 输出满时当前批次暂停，腾出空间后继续。停止连续炼制只阻止下一批，已经投入的当前批次继续。拆坏炉阵会暂停当前批次，按蓝图修复后可恢复；拆掉炉心会掉落实存物品，未完成产物作废。机器区块卸载或世界关闭时停止计时，不补算离线产量；授权玩家退出但机器仍加载时可以继续生产。
 
 ## 扩建回焰丹炉和凝露丹炉
+
+**回焰丹炉**
+
+<GameScene zoom="1.1" interactive={true}>
+  <ImportStructure src="./assemblies/alchemy_return_flame.nbt" />
+</GameScene>
+
+**凝露丹炉**
+
+<GameScene zoom="0.85" interactive={true}>
+  <ImportStructure src="./assemblies/alchemy_condensing.nbt" />
+</GameScene>
 
 | 炉体 | 方形承台 | 通用舱可选格 | 新增可连续炼制的丹方 |
 |---|---|---|---|

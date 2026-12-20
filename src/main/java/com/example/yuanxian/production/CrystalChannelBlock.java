@@ -43,6 +43,14 @@ final class CrystalChannelBlock extends ProductionBlock {
         return state;
     }
 
+    static BlockState connected(BlockState state, BlockPos pos, Map<BlockPos, BlockState> cells) {
+        for (var entry : CONNECTIONS.entrySet()) {
+            var neighbor = cells.get(pos.relative(entry.getKey()));
+            state = state.setValue(entry.getValue(), neighbor != null && connects(neighbor));
+        }
+        return state;
+    }
+
     @Override protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
                                                 LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         var property = CONNECTIONS.get(direction);

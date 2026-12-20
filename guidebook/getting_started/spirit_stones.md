@@ -4,6 +4,10 @@ navigation:
   parent: index.md
   position: 60
   icon: yuanxian:spirit_stone_bag
+item_ids:
+  - yuanxian:spirit_stone_bag
+  - yuanxian:medium_grade_spirit_stone
+  - yuanxian:high_grade_spirit_stone
 ---
 
 # 灵石、灵石袋与兑换
@@ -14,7 +18,9 @@ navigation:
 
 <Recipe id="yuanxian:spirit_stone_bag" />
 
-把灵石袋放在背包或副手，可自动收纳支持品级的灵石。悬停查看各品级余额；对空右键切换自动收纳，潜行右键暂停本袋并取出一叠。
+把灵石袋放在背包或副手，也可装备在 Curios 的「灵石袋」栏。光标空着时在物品栏右键袋子，选好品级就能取一枚或一叠。光标拿着灵石时右键袋子会把它们存进去。
+
+取出后会暂停这个袋子的自动收纳。在袋内点「收纳」或手持对空右键可以重新开启。手持潜行右键会直接取出首项的一叠。
 
 暂停收纳不影响已有余额用于支付。修炼、交易、供奉、炼丹和炼器会按各自规则读取散装与袋内灵石；普通工作台合成应先从袋中取出原料。袋子不能套袋，不能用改名或特殊组件灵石绕过兑换限制。
 

@@ -22,10 +22,12 @@ public final class ForgingJeiPlugin implements IModPlugin {
     @Override public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(new ForgingJeiCategory(gui));
+        registration.addRecipeCategories(new AssemblyJeiCategory(gui));
         for (var station : WorkstationJeiCategory.Station.values())
             registration.addRecipeCategories(new WorkstationJeiCategory(gui, station));
     }
     @Override public void registerRecipes(IRecipeRegistration registration) {
+        registration.addRecipes(AssemblyJeiCategory.TYPE, AssemblyJeiRecipe.all());
         registration.addRecipes(ForgingJeiCategory.TYPE,
                 ForgingJeiRecipe.create(ForgingRules.get(), WorkshopRules.get()));
         for (var station : WorkstationJeiCategory.Station.values())

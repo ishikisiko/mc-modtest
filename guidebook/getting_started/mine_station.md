@@ -7,6 +7,10 @@ navigation:
 item_ids:
   - yuanxian:mine_station
   - yuanxian:mine_intake
+  - yuanxian:mine_column
+  - yuanxian:mine_head
+  - yuanxian:mine_outlet
+  - yuanxian:mine_beam
 ---
 
 # 天然矿眼与采掘站
@@ -14,6 +18,10 @@ item_ids:
 在主世界新生成区块的地下洞窟里寻找带金属纹的天然矿眼。浅层铁矿眼产粗铁，深处玄铁矿眼产粗玄铁。右键矿眼可查看搭建提示。每处矿眼可成型一座采掘站。
 
 ## 搭建门架
+
+<GameScene zoom="2.8" interactive={true}>
+  <ImportStructure src="./assemblies/production_mine.nbt" />
+</GameScene>
 
 需要一座矿站控制器、四根采掘立柱、三块采掘横梁、一块引脉座、一台采掘头和一个出矿口。机架宽 3 格、深 2 格、高 3 格，出货箱再向巷道占一格。先把引脉座放在矿眼正上方，再把控制器放在巷道侧左前方。右键控制器可逐层查看蓝图，悬停格子显示名称、坐标和朝向。
 

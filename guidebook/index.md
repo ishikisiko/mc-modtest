@@ -11,7 +11,7 @@ item_ids:
 
 想试试炼器、炼丹或制符，可以先到「行迹」选择[入门任务](./getting_started/first_steps.md)。点「追踪」后，工位上会标出下一步要用的按钮或槽位。
 
-修行从[入门仪式](./getting_started/initiation.md)开始：测灵并确认天命，传承《基础吐纳诀》，随后[打坐积累修为与稳定度，再冲关](./getting_started/cultivation_loop.md)。本书中的按键组件显示你的当前设置；设置过自定义键位后，应以组件显示为准。
+修行从[入门仪式](./getting_started/initiation.md)开始：在修炼页觉醒或到碑前测灵，自动学会《基础吐纳诀》，确认先天气运，随后[打坐积累修为与稳定度，再冲关](./getting_started/cultivation_loop.md)。本书中的按键组件显示你的当前设置；设置过自定义键位后，应以组件显示为准。
 
 ## 按需要查找
 

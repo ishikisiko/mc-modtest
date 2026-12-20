@@ -45,14 +45,14 @@
     },
     {
       "id": "testing",
-      "objective": "到测灵碑测灵并确认天命",
-      "hint": "右键测灵碑，确认天命后即可去传承碑，无须返回药庐。",
+      "objective": "觉醒灵根并确认天命",
+      "hint": "在修炼页或测灵碑前觉醒，确认天命后就能开始吐纳。",
       "target": "testing_stele",
       "auto_next": "",
       "auto_requires": [],
       "dialogue": {
         "pharmacist": [
-          "先到院里测一测灵根，定下天命，再去传承碑学吐纳。两处都在院里，不必来回跑。",
+          "你可以在修炼页觉醒，也可以去院里测灵。觉醒后就会基础吐纳了，记得确认天命。",
           "若你已经学过，照自己的进度来；我不会让你荒废旧功夫。"
         ]
       },
@@ -61,8 +61,8 @@
     },
     {
       "id": "inheritance",
-      "objective": "在传承碑学习基础吐纳",
-      "hint": "右键传承碑学习基础吐纳，学会后找块平地练习。",
+      "objective": "学会基础吐纳",
+      "hint": "觉醒后自动学会基础吐纳。若还没学会，可以到传承碑补学。",
       "target": "inheritance_stele",
       "auto_next": "",
       "auto_requires": [],
@@ -184,8 +184,8 @@
       "requires": [],
       "evidence": "",
       "next": "inheritance",
-      "text": "测灵已成，继续学吐纳",
-      "journal": "灵根与天命已定，可以去院里的传承碑学基础吐纳。",
+      "text": "测灵已成，查看吐纳功法",
+      "journal": "灵根与天命已定，找一块平地试试基础吐纳。",
       "effect": "verify_root",
       "text_variants": []
     },

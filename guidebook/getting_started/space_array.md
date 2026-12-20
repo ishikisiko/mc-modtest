@@ -5,9 +5,22 @@ navigation:
   parent: index.md
   icon: yuanxian:space_array_core
   position: 112
+item_ids:
+  - yuanxian:space_array_core
+  - yuanxian:space_array_pillar_base
+  - yuanxian:space_array_stone
+  - yuanxian:space_array_cargo_interface
+  - yuanxian:space_array_pillar
+  - yuanxian:space_array_focus
 ---
 
 # 空间法阵阵台
+
+图中用一处货物接口和一处灵石接口代替阵纹基石。
+
+<GameScene zoom="2.6" interactive={true}>
+  <ImportStructure src="./assemblies/space.nbt" />
+</GameScene>
 
 阵台占地 3 × 3 格，共四层，需要放置 24 块构件。以空间阵枢所在的中央格为 Y=0。
 

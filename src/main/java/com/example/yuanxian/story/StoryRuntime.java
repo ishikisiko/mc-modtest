@@ -200,7 +200,7 @@ public final class StoryRuntime {
         if(!StoryOpening.allowed(plan.effect(),original,profile.spiritualRoot().isPresent(),
                 (!plan.effect().equals("verify_root")||com.example.yuanxian.cultivation.fate.FateService.state(p).confirmed()),learned,d.work().count())) {
             message(p,switch(plan.effect()) {
-                case "verify_root" -> "请先在测灵碑前查看灵根并确认天命；已有结果不会重抽。";
+                case "verify_root" -> "请在修炼页觉醒灵根，再到先天页确认气运。";
                 case "verify_inheritance" -> "请先在传承碑学会基础吐纳，原有功法和熟练度会保留。";
                 case "verify_breath" -> "请先用 H 开始普通修炼，实际结算一回后收功再来。";
                 case "verify_work" -> "还未完成约定的本人补种："+StoryOpening.planted(original)+" / "+d.work().count()+" 格。";

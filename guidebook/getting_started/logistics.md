@@ -5,6 +5,13 @@ navigation:
   parent: index.md
   icon: yuanxian:transport_pipe
   position: 111
+item_ids:
+  - yuanxian:logistics_capacity
+  - yuanxian:logistics_filter
+  - yuanxian:logistics_interface
+  - yuanxian:spirit_stone_interface
+  - yuanxian:transport_pipe
+  - yuanxian:golem_socket
 ---
 
 # 传输管与物流接口

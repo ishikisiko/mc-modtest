@@ -5,6 +5,12 @@ navigation:
   parent: index.md
   icon: yuanxian:kitchen_beef_noodles
   position: 110
+item_ids:
+  - yuanxian:kitchen_board
+  - yuanxian:kitchen_ginger
+  - yuanxian:kitchen_knife
+  - yuanxian:kitchen_mill
+  - yuanxian:kitchen_stove
 ---
 
 # 灵膳与厨房

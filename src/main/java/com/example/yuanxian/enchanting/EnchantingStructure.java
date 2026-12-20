@@ -87,6 +87,11 @@ public final class EnchantingStructure {
         return true;
     }
 
+    public static boolean assembled(Level level, BlockPos root, Direction front, boolean library) {
+        return library ? matches(level, libraryCenter(root, front), front, true)
+                : checkSeal(level, root, front, false).matched();
+    }
+
     static Table table(Level level, BlockPos origin, Direction front, boolean seal) {
         if (seal) {
             if (!(level.getBlockEntity(origin) instanceof EnchantingDevice device)

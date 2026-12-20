@@ -130,6 +130,7 @@ public final class QiankunTerminalScreen extends AbstractContainerScreen<Qiankun
         var label = switch (status) {
             case COMPLETE -> text(menu.canExtend() ? "complete" : "mark_to_extend");
             case SHARED -> text("overlap");
+            case READY -> menu.creative() ? Component.literal("创造模式免材料") : status.label();
             default -> status.label();
         };
         String message = font.plainSubstrByWidth(label.getString(), imageWidth - 76);
@@ -235,7 +236,8 @@ public final class QiankunTerminalScreen extends AbstractContainerScreen<Qiankun
 
         void refresh() {
             var item = menu.materials().get(index);
-            setMessage(text("material_line", item.getDescription(), menu.stock(index), menu.cost(index)));
+            setMessage(menu.creative() ? item.getDescription().copy().append(" × " + menu.cost(index))
+                    : text("material_line", item.getDescription(), menu.stock(index), menu.cost(index)));
             setTooltip(Tooltip.create(getMessage()));
         }
 
@@ -251,12 +253,12 @@ public final class QiankunTerminalScreen extends AbstractContainerScreen<Qiankun
             int stock = menu.stock(index), cost = menu.cost(index);
             g.fill(x, y, right, y + height, focus == item || isHoveredOrFocused() ? 0xFF405951 : 0xFF2D3D3A);
             g.renderItem(item.getDefaultInstance(), x + 1, y + 1);
-            String counts = stock + " / " + cost;
+            String counts = menu.creative() ? "×" + cost : stock + " / " + cost;
             int countX = right - font.width(counts) - 3;
             int budget = Math.max(0, countX - x - 23);
             var name = font.plainSubstrByWidth(item.getDescription().getString(), budget);
             g.drawString(font, name, x + 20, y + 5, WARM, false);
-            g.drawString(font, counts, countX, y + 5, stock < cost ? AMBER : QUIET, false);
+            g.drawString(font, counts, countX, y + 5, !menu.creative() && stock < cost ? AMBER : QUIET, false);
         }
     }
 

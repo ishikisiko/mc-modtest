@@ -26,6 +26,8 @@ final class SpaceArrayPattern {
 
     private SpaceArrayPattern() {}
 
+    static List<Cell> cells() { return CELLS; }
+
     static BlockPos mismatch(Level level, BlockPos origin) {
         for (var cell : CELLS) {
             var pos = origin.offset(cell.offset());

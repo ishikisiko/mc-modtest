@@ -8,6 +8,14 @@ item_ids:
   - yuanxian:bronze_condenser
   - yuanxian:jade_condenser
   - yuanxian:golden_condenser
+  - yuanxian:condensation_core
+  - yuanxian:jade_condensation_core
+  - yuanxian:condenser_intake
+  - yuanxian:jade_crystal_seat
+  - yuanxian:golden_crystal_intake
+  - yuanxian:crystal_channel
+  - yuanxian:crystal_press_base
+  - yuanxian:crystal_outlet
 ---
 
 # 聚灵阵凝晶扩展
@@ -25,6 +33,24 @@ item_ids:
 | 上品聚灵阵 | 导灵座两个、导晶槽八块，合晶台座、紫金合晶匣、出石口各一 | 100 枚 |
 
 ## 沿阵外搭建
+
+**青铜凝晶**
+
+<GameScene zoom="1.4" interactive={true}>
+  <ImportStructure src="./assemblies/production_low.nbt" />
+</GameScene>
+
+**青玉凝晶**
+
+<GameScene zoom="1.2" interactive={true}>
+  <ImportStructure src="./assemblies/production_medium.nbt" />
+</GameScene>
+
+**上品凝晶**
+
+<GameScene zoom="1.05" interactive={true}>
+  <ImportStructure src="./assemblies/production_high.nbt" />
+</GameScene>
 
 右键凝晶匣能查看当前分层蓝图，悬停看各构件坐标和朝向。阵心所在格是原点，东为 X 正向，南为 Z 正向。第 1 层在阵心上一格。下面给出朝北的一例，整套可以绕阵心转向。每座阵只装一套，外围构件下铺实心地基。
 

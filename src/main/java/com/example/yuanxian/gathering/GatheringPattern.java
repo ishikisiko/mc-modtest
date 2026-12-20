@@ -46,8 +46,7 @@ public final class GatheringPattern {
                 if(piece.air())return state.isAir()&&level.getFluidState(pos).isEmpty();
                 if(!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(piece.block()))return false;
                 // Asymmetric focal nodes, beams and centred corner lamps need a prescribed direction; symmetric masonry is freely placed.
-                boolean directional=state.getBlock() instanceof GatheringBlock||piece.block().getPath().equals("golden_gathering_beam")||piece.block().getPath().equals("purple_gathering_lamp");
-                return !directional||state.getValue(GatheringBlock.FACING)==piece.facing();
+                return !piece.directional() || state.getValue(GatheringBlock.FACING) == piece.facing();
             }
         }, core, tier);
     }

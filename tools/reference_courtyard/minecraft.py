@@ -77,8 +77,13 @@ def generate():
             for b in boxes:
                 for endpoint in ['from','to']:
                     x,y,z=b[endpoint];b[endpoint]=[round(x*scale+ox,5),round(y*scale,5),round(z*scale+oz,5)]
-            j(ASSETS/f'models/item/courtyard/{identity}_{vi}.json',{'parent':'minecraft:block/block','textures':{'particle':texture(v['material']),**{m:texture(m) for m in sorted(set(cells.values()))}},'elements':model_elements(boxes),
-                'display':{'gui':{'rotation':[30,225,0],'translation':[0,0,0],'scale':[.85,.85,.85]}}})
+            icon = {'parent':'minecraft:block/block',
+                    'textures':{'particle': texture(v['material']), **{m:texture(m) for m in sorted(set(cells.values()))}},
+                    'elements':model_elements(boxes)}
+            # Solid wall and floor icons need the vanilla block transform, also used by JEI.
+            if identity not in {'courtyard_wall', 'courtyard_floor'}:
+                icon['display'] = {'gui': {'rotation':[30,225,0], 'translation':[0,0,0], 'scale':[.85,.85,.85]}}
+            j(ASSETS/f'models/item/courtyard/{identity}_{vi}.json', icon)
             overrides.append({'predicate':{'custom_model_data':vi+1},'model':f'yuanxian:item/courtyard/{identity}_{vi}'})
             properties={**({'variant':str(vi)}if len(f['variants'])>1 else{}),**({'part':'0'} if max_parts>1 else {})}
             loot.append({'rolls':1,'conditions':[{'condition':'minecraft:block_state_property','block':'yuanxian:'+identity,'properties':properties},{'condition':'minecraft:survives_explosion'}],

@@ -4,6 +4,11 @@ navigation:
   parent: index.md
   position: 58
   icon: yuanxian:talisman_desk
+item_ids:
+  - yuanxian:talisman_array_core
+  - yuanxian:talisman_array_base
+  - yuanxian:talisman_array_frame
+  - yuanxian:talisman_array_port
 ---
 
 # 制符案、拓符阵与符箓
@@ -25,6 +30,24 @@ navigation:
 完成一张后松开，再次按住才能开始下一张；持续按住不会自动连画。生存拆除制符案会把库存和符稿封存在唯一的制符案物品中，重新放置后可继续，先留出足够背包空间。
 
 ## 搭建拓符阵
+
+**基础档**
+
+<GameScene zoom="0.95" interactive={true}>
+  <ImportStructure src="./assemblies/talisman_1.nbt" />
+</GameScene>
+
+**并行档**
+
+<GameScene zoom="0.72" interactive={true}>
+  <ImportStructure src="./assemblies/talisman_2.nbt" />
+</GameScene>
+
+**分流档**
+
+<GameScene zoom="0.62" interactive={true}>
+  <ImportStructure src="./assemblies/talisman_3.nbt" />
+</GameScene>
 
 <Recipe id="yuanxian:talisman_array_core" />
 

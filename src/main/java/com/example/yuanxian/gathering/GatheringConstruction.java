@@ -14,6 +14,10 @@ import net.minecraft.world.phys.shapes.*;
 public final class GatheringConstruction {
     public record Piece(BlockPos offset, ResourceLocation block, Direction facing) {
         public boolean air() { return block.equals(ResourceLocation.withDefaultNamespace("air")); }
+        public boolean directional() {
+            return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(block) instanceof GatheringBlock
+                    || block.getPath().equals("golden_gathering_beam") || block.getPath().equals("purple_gathering_lamp");
+        }
     }
     private record Data(Map<String,VoxelShape[]> shapes, Map<String,Integer> lights, Map<GatheringTier,List<Piece>> tiers) { }
     private static class Holder { static final Data DATA=load(); }

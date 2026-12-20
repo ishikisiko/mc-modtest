@@ -4,6 +4,16 @@ navigation:
   parent: index.md
   position: 55
   icon: yuanxian:forging_table
+item_ids:
+  - yuanxian:forging_array_controller
+  - yuanxian:forging_array_foundation
+  - yuanxian:forging_array_casing
+  - yuanxian:forging_array_hearth
+  - yuanxian:forging_array_pylon
+  - yuanxian:forging_array_fire_seat
+  - yuanxian:forging_array_fire_box
+  - yuanxian:forging_array_star_column
+  - yuanxian:forging_array_balance_beam
 ---
 
 # 锻造、组装与辅助火
@@ -17,6 +27,12 @@ navigation:
 目前支持青锋剑、凌霄枪、精铁、白青灵金和日魄乌金的镐斧铲锄、玄铁甲四件，以及[玄铁飞剑](./flying_swords.md)等器物。
 
 ## 多方块鼎直接锻造
+
+**玄枢鼎**。阵枢所在的一面是正面。
+
+<GameScene zoom="1.9" interactive={true}>
+  <ImportStructure src="./assemblies/forging_base.nbt" />
+</GameScene>
 
 手持 <ItemLink id="yuanxian:array_terminal" /> 对准阵枢查看阵图、升级或拆除。玄枢鼎、凝火鼎、镇星鼎分别有 16、24、32 个底座外沿格可装 <ItemLink id="yuanxian:machine_chamber" />。朝外装好舱门后，右键设为进料、出料或蕴灵。成型后也可以从阵枢的左侧点舱室图标操作。
 
@@ -84,6 +100,18 @@ navigation:
 日魄乌金要用下界绯红菌林的赤炉藤，凝星夜河要用末地外岛的星露草。带回药材和对应的灵土后，可以在家种植。归墟日珀还要用下界合金碎片，无相凝虚要用潜影壳。
 
 ### 玄枢鼎扩建
+
+**凝火鼎**
+
+<GameScene zoom="1.6" interactive={true}>
+  <ImportStructure src="./assemblies/forging_condensed.nbt" />
+</GameScene>
+
+**镇星鼎**
+
+<GameScene zoom="1.25" interactive={true}>
+  <ImportStructure src="./assemblies/forging_stellar.nbt" />
+</GameScene>
 
 放下玄枢阵枢后空手右键查看阵图。点左侧档位切换尺寸，用箭头换层，鼠标指向某格可以看到该位置需要的方块。阵图上沿是阵枢所在的一侧。
 

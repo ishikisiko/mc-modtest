@@ -187,7 +187,7 @@ public final class CapitalOpeningRuntime {
     }
     private static Page practicePage() {
         return page(List.of("基础吐纳已经学会。找安全的地方开始普通打坐，默认按 V；想收功时默认按 X。按键改过的话，以控制设置为准。",
-                "正常完成一次修炼结算后，这段入门便已完成。以后若想选择天命，可使用测灵碑。"), new Option("trade", "查看药铺交易"));
+                "正常完成一次修炼结算后，这段入门便已完成。以后若想选择天命，可打开先天页或使用测灵碑。"), new Option("trade", "查看药铺交易"));
     }
 
     private record PlantAttempt(StoryOpening.PlantWitness<ICancellableEvent> witness, ServerPlayer player,

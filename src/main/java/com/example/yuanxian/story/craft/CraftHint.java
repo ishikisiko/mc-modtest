@@ -8,8 +8,8 @@ public record CraftHint(Step step, BlockPos target) {
 
     public enum Step {
         NONE("", ""),
-        AWAKEN("先到测灵碑测灵，选好天命", "spirit_testing_stele"),
-        CONFIRM_FATE("回测灵碑确认天命", "spirit_testing_stele"),
+        AWAKEN("在修炼页觉醒灵根，确认天命", "spirit_testing_stele"),
+        CONFIRM_FATE("在先天页确认天命", "spirit_testing_stele"),
         FORMULA("在工作台合成回灵丹方", "formula_huiling"),
         LEARN("拿着回灵丹方，对空右键研读", "formula_huiling"),
         FURNACE("右键打开青铜丹炉", "alchemy_furnace"),

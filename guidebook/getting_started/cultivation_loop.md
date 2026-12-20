@@ -8,6 +8,19 @@ item_ids:
   - yuanxian:low_grade_spirit_stone
   - yuanxian:spirit_stone_ore
   - yuanxian:deepslate_spirit_stone_ore
+  - yuanxian:spirit_gathering_core
+  - yuanxian:spirit_gathering_node
+  - yuanxian:medium_grade_gathering_core
+  - yuanxian:medium_grade_gathering_node
+  - yuanxian:high_grade_gathering_core
+  - yuanxian:high_grade_gathering_node
+  - yuanxian:jade_gathering_step
+  - yuanxian:jade_gathering_wing
+  - yuanxian:golden_gathering_base
+  - yuanxian:golden_gathering_pillar
+  - yuanxian:golden_gathering_beam
+  - yuanxian:purple_gathering_plinth
+  - yuanxian:purple_gathering_lamp
 ---
 
 # 打坐与冲关
@@ -39,7 +52,7 @@ item_ids:
 进入打坐后，每 `10` 个连续合格 tick 结算一批：
 
 - **普通打坐**增加当前“灵气亲和”数值的修为；新档案默认是 `10`，但实际值以服务端档案为准。
-- **灵石修炼**固定增加 `50` 修为，并从普通背包直接扣除当前阶段所需的 <ItemLink id="yuanxian:low_grade_spirit_stone" />。
+- **灵石修炼**固定增加 `50` 修为，并从背包和[灵石袋](./spirit_stones.md)扣除当前阶段所需的 <ItemLink id="yuanxian:low_grade_spirit_stone" />。
 
 | 当前阶段 | 每批灵石 | 每批修为 |
 |---|---:|---:|
@@ -145,6 +158,26 @@ item_ids:
 中品组件使用对应四方阵组件与中品灵石升级，上品组件使用对应中品组件与上品灵石升级；具体材料见工作台配方。每档都需要自己的阵心和四座阵枢，不能混用。
 
 ### 聚灵阵建筑构件
+
+阵心与地面齐平。图中用石砖示意地基，可换成顶面坚实的方块。
+
+**四方聚灵阵**
+
+<GameScene zoom="1.65" interactive={true}>
+  <ImportStructure src="./assemblies/gathering_low.nbt" />
+</GameScene>
+
+**中品聚灵阵**
+
+<GameScene zoom="1.4" interactive={true}>
+  <ImportStructure src="./assemblies/gathering_medium.nbt" />
+</GameScene>
+
+**上品聚灵阵**
+
+<GameScene zoom="1.15" interactive={true}>
+  <ImportStructure src="./assemblies/gathering_high.nbt" />
+</GameScene>
 
 中品四组莲台另需青玉阵阶 12、青玉阵翼 8。上品四门四灯另需紫金阵座 4、阵柱 32、阵梁 24、镇阵灯台基 16、镇阵灵灯 4。以上均另配四座对应阵枢和一座阵心。
 

@@ -73,6 +73,10 @@ item_ids:
 
 ## 搭建和启用篆纹阵
 
+<GameScene zoom="1.15" interactive={true}>
+  <ImportStructure src="./assemblies/seal.nbt" />
+</GameScene>
+
 中央是切角的 9×9 地基，连外围低台占地 13×13。下图以阵台面朝入口为准。阵石托座放在最底层中央，篆纹阵台放在托座正上方。外围和正面踏步都用下半格深板岩砖台阶。
 
 | 图中数字 | 部件 | 数量 |

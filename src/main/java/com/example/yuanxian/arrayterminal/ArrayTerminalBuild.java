@@ -116,7 +116,7 @@ final class ArrayTerminalBuild {
         Status status = obstruction;
         if (status == null) {
             if (!projected.test(proposed)) status = Status.SHARED;
-            else if (cost.entrySet().stream().anyMatch(e -> backpack.getOrDefault(e.getKey(), 0) < e.getValue()))
+            else if (!player.isCreative() && cost.entrySet().stream().anyMatch(e -> backpack.getOrDefault(e.getKey(), 0) < e.getValue()))
                 status = Status.SHORT;
             else status = Status.READY;
         }
@@ -212,8 +212,9 @@ final class ArrayTerminalBuild {
             return Status.REJECTED;
 
         var inventory = player.getInventory();
-        var debits = payment(inventory, plan.cost());
-        if (debits.isEmpty() && !plan.cost().isEmpty()) return Status.SHORT;
+        boolean free = player.isCreative();
+        var debits = free ? List.<Debit>of() : payment(inventory, plan.cost());
+        if (!free && debits.isEmpty() && !plan.cost().isEmpty()) return Status.SHORT;
         var columns = new HashSet<BlockPos>();
         for (var cell : protectedCells) {
             var pos = cell.pos();
@@ -250,7 +251,7 @@ final class ArrayTerminalBuild {
                     ? EventHooks.onBlockPlace(player, placements.getFirst(), Direction.UP)
                     : EventHooks.onMultiBlockPlace(player, placements, Direction.UP));
             boolean dismantling = placements.isEmpty() && !plan.replaced().isEmpty();
-            if (cancelled || (!dismantling && !stillValid.getAsBoolean())) return Status.REJECTED;
+            if (cancelled || free != player.isCreative() || (!dismantling && !stillValid.getAsBoolean())) return Status.REJECTED;
             if (plan.additions().stream().anyMatch(cell -> !cell.matches(level.getBlockState(cell.pos())))
                     || !formed.getAsBoolean()) return Status.REJECTED;
             for (var debit : debits) {

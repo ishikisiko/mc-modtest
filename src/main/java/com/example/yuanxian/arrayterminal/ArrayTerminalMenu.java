@@ -82,7 +82,7 @@ public final class ArrayTerminalMenu extends AbstractContainerMenu {
         var tiers = new ArrayList<List<Cell>>();
         for (int tier = 1; tier <= ArrayBlueprint.MAX_TIER; tier++) tiers.add(site.cells(tier));
         layouts = List.copyOf(tiers);
-        materials = layouts.getLast().stream().filter(cell -> !cell.air()).map(Cell::item).distinct().toList();
+        materials = layouts.stream().flatMap(List::stream).filter(cell -> !cell.air()).map(Cell::item).distinct().toList();
         int fields = (layouts.getLast().size() + MARKS_PER_FIELD - 1) / MARKS_PER_FIELD;
         data = new SimpleContainerData(STOCK + materials.size() + fields);
         data.set(SELECTED, target);
@@ -101,7 +101,20 @@ public final class ArrayTerminalMenu extends AbstractContainerMenu {
         if (family == null || controller == null || controller.isRemoved() || !terminal.is(ModItems.ARRAY_TERMINAL.get()))
             return false;
         var site = new ArrayBlueprint(family, root, state.getValue(BlockStateProperties.HORIZONTAL_FACING));
-        int target = Math.min(ArrayBlueprint.MAX_TIER, site.formed(level) + 1);
+        int formed = site.formed(level);
+        int target = Math.min(ArrayBlueprint.MAX_TIER, formed + 1);
+        if (player.isCreative() && formed == 0 && !player.isShiftKeyDown()) {
+            var cells = site.cells(target);
+            var plan = ArrayTerminalBuild.inspect(player, site, target, cells, terminal);
+            if (plan.status() == Status.READY) {
+                var result = ArrayTerminalBuild.build(player, site, target, cells, plan,
+                        () -> player.isCreative() && player.isAlive() && player.getItemInHand(hand) == terminal
+                                && player.level() == level && player.canInteractWithBlock(root, 0)
+                                && level.getBlockEntity(root) == controller && level.getBlockState(root) == state);
+                if (result == Status.COMPLETE) return true;
+                player.displayClientMessage(result.label(), true);
+            }
+        }
         return player.openMenu(new SimpleMenuProvider((id, inv, owner) ->
                 new ArrayTerminalMenu(id, inv, site, controller, hand, terminal, target),
                 Component.translatable("item.yuanxian.array_terminal")), buffer -> {
@@ -115,6 +128,7 @@ public final class ArrayTerminalMenu extends AbstractContainerMenu {
     public ArrayBlueprint site() { return site; }
     public int selected() { return data.get(SELECTED); }
     public int formed() { return data.get(FORMED); }
+    public boolean creative() { return viewer.isCreative(); }
     public Status status() { return Status.decode(data.get(STATUS)); }
     public Status feedback() { return Status.decode(data.get(FEEDBACK)); }
     public List<Cell> cells() { return layouts.get(selected() - 1); }

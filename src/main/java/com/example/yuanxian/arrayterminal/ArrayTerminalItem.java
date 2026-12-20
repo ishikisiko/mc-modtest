@@ -23,6 +23,10 @@ public final class ArrayTerminalItem extends Item {
         var level = context.getLevel();
         var pos = context.getClickedPos();
         var state = level.getBlockState(pos);
+        if (context.getPlayer() != null && context.getPlayer().isCreative() && FixedAssembly.isCore(state)) {
+            if (context.getPlayer() instanceof ServerPlayer server) FixedAssembly.build(server, context.getHand(), pos);
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
         if (state.getBlock() instanceof QiankunCoreBlock) {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
             if (!(context.getPlayer() instanceof ServerPlayer player)) return InteractionResult.FAIL;
