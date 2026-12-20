@@ -12,17 +12,19 @@ public final class CraftingOpeningRules {
     public static final String RESOURCE="/data/yuanxian/crafting/opening.json";
     public static final int CHOICES=3;
     public record Delta(int value,int weight){}
-    public record Selection(List<String> ids,int alchemyOverride,int forgingOverride) {
-        public static final Selection PENDING=new Selection(List.of(),-1,-1);
+    public record Selection(List<String> ids,int alchemyOverride,int forgingOverride,boolean confirmed) {
+        public static final Selection PENDING=new Selection(List.of(),-1,-1,false);
+        public Selection(List<String> ids,int alchemyOverride,int forgingOverride) {
+            this(ids,alchemyOverride,forgingOverride,true);
+        }
         public Selection {
             ids=ids.stream().sorted().toList();
-            if((!ids.isEmpty()&&ids.size()!=CHOICES)||new HashSet<>(ids).size()!=ids.size()
+            if(ids.size()>CHOICES||(!confirmed&&!ids.isEmpty())||new HashSet<>(ids).size()!=ids.size()
                     ||ids.stream().anyMatch(id->!id.matches("[a-z0-9_.-]+:[a-z0-9_/.-]+"))
                     ||alchemyOverride < -1||forgingOverride < -1
                     ||ids.isEmpty()&&(alchemyOverride!=-1||forgingOverride!=-1))
                 throw new IllegalArgumentException("Invalid opening crafting selection");
         }
-        public boolean confirmed(){return !ids.isEmpty();}
     }
     private final String domain;
     private final int base,total,min,max;

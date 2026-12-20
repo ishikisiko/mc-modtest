@@ -34,7 +34,8 @@ class CraftingOpeningTest(unittest.TestCase):
                          lambda d:d['weighted_deltas'].append(dict(d['weighted_deltas'][0]))):
             data=copy.deepcopy(self.rules);mutation(data)
             with self.assertRaises(ValueError):opening.parse(data)
-        for selected in ([],self.fates[:2],[self.fates[0]]*3,['bad']+self.fates[:2]):
+        self.assertEqual(self.rules['base'],opening.score(self.rules,self.player,'alchemy',[]))
+        for selected in (self.fates+['test:extra'],[self.fates[0]]*3,['bad']+self.fates[:2]):
             with self.assertRaises(ValueError):opening.score(self.rules,self.player,'alchemy',selected)
         for override in (-1,60.5,True):
             with self.assertRaises(ValueError):opening.score(self.rules,self.player,'alchemy',self.fates,override)

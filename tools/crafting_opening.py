@@ -50,7 +50,7 @@ def delta(rules,player,profession,fate):
 
 
 def score(rules,player,profession,selected,override=None):
-    if len(selected)!=3 or len(set(selected))!=3:raise ValueError('须确认三个不同词条')
+    if len(selected)>3 or len(set(selected))!=len(selected):raise ValueError('最多确认三个不同词条')
     if profession not in ('alchemy','forging') or any(not isinstance(fate,str) or not re.fullmatch(r'[a-z0-9_.-]+:[a-z0-9_/.-]+',fate) for fate in selected):raise ValueError('职业或词条 ID 无效')
     if override is not None:
         if type(override)is not int or not 0<=override<=crafting_quality.MAX_SCORE:raise ValueError('固定初始资质无效')

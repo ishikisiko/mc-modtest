@@ -17,6 +17,7 @@
     "PillCooldownOverlayMixin"
   ],
   "mixins": [
+    "WaystoneFeesMixin",
     "EstatePlayerMovementMixin",
     "EstatePhysicalMovementMixin",
     "EstatePlayerTeleportMixin",

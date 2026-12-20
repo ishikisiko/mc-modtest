@@ -1,9 +1,14 @@
 package com.example.yuanxian.cultivation.fate;
 
 import com.example.yuanxian.block.ModBlocks;
+import com.example.yuanxian.cultivation.CultivationInitiationMessages;
+import com.example.yuanxian.cultivation.CultivationService;
+import com.example.yuanxian.cultivation.network.AwakeningOpenPayload;
+import com.example.yuanxian.cultivation.root.SpiritualRootAwakeningService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -12,7 +17,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** A right click grants access only while the player remains at that exact testing stele. */
+/** 测灵碑会话绑定原碑和距离，面板会话只对本人本次选择有效。 */
 public final class SteleAwakeningSessions {
     private static final Logger LOGGER = LoggerFactory.getLogger(SteleAwakeningSessions.class);
     private static final SteleSessionBook SESSIONS = new SteleSessionBook();
@@ -34,13 +39,32 @@ public final class SteleAwakeningSessions {
         return session.token();
     }
 
+    public static void openFromPanel(ServerPlayer player, boolean awaken) {
+        if (!playerValid(player) || player.containerMenu != player.inventoryMenu) return;
+        boolean awakened = CultivationService.getProfile(player).awakened();
+        if (awaken) {
+            if (awakened) return;
+            var outcome = SpiritualRootAwakeningService.awaken(player);
+            CultivationInitiationMessages.awakening(player, outcome)
+                    .forEach(message -> player.displayClientMessage(message, false));
+            if (!outcome.success()) return;
+        } else if (!awakened || FateService.state(player).confirmed()) {
+            return;
+        }
+        var session = SESSIONS.open(player.getUUID(), player.level().dimension().location().toString(), 0, true);
+        FateService.initializeDraft(player);
+        CultivationService.syncToClient(player);
+        PacketDistributor.sendToPlayer(player, new AwakeningOpenPayload(java.util.Optional.empty(), session.token()));
+    }
+
     public static boolean valid(ServerPlayer player, long token) {
         var session = SESSIONS.current(player.getUUID());
         if (session == null) return false;
         BlockPos pos = BlockPos.of(session.position());
         boolean sameDimension = session.dimension().equals(player.level().dimension().location().toString());
         return SESSIONS.validate(player.getUUID(), token, player.level().dimension().location().toString(),
-                playerValid(player), sameDimension && testingStele(player, pos), player.canInteractWithBlock(pos, 0));
+                playerValid(player), session.panel() || sameDimension && testingStele(player, pos),
+                session.panel() || player.canInteractWithBlock(pos, 0));
     }
 
     public static long currentToken(ServerPlayer player) {

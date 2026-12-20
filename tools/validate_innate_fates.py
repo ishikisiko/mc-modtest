@@ -131,7 +131,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
     need('FateSelection.transition' in read(JAVA+'cultivation/fate/FateService.java'),'FATE_AUTHORITY: production must use tested transition')
     page=_strip_java_comments(read(JAVA+'client/cultivation/panel/FatesPage.java'))
     need('extends PanelPage' in page and 'PanelContext' in page, 'FATE_PANEL')
-    need(not re.search(r'sendFate|ClientCultivationIntentSender|FateIntentPayload|new PanelButton|selection\s*\^=', page), 'FATE_PANEL_READONLY: H page must only show results')
+    need('RESUME_FATES' in page and not re.search(r'sendFate|FateIntentPayload|selection\s*\^=', page), 'FATE_PANEL: resume through the server session, never select in the profile')
     screen=_strip_java_comments(read(JAVA+'client/cultivation/AwakeningScreen.java'))
     need('extends Screen' in screen and 'sessionToken' in screen and 'sendFate' in screen, 'FATE_AWAKENING_SCREEN: independent session-bound screen required')
     need('AwakeningClosePayload' in screen or 'sendAwakeningClose' in screen, 'FATE_SESSION_CLOSE: screen must close the session')
@@ -147,7 +147,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
     intent=_method_body(service_source, 'intent') or ''
     need('SteleAwakeningSessions.valid' in intent, 'FATE_SESSION_AUTHORITY: network intent must revalidate stele session')
     need('FateSelection.transition' not in intent or intent.find('SteleAwakeningSessions.valid') < intent.find('FateSelection.transition'), 'FATE_SESSION_AUTHORITY: validate session before transition')
-    for name, fields in (('AwakeningOpenPayload', r'BlockPos stelePos,\s*long sessionToken'), ('AwakeningClosePayload', r'long sessionToken')):
+    for name, fields in (('AwakeningOpenPayload', r'(?:java\.util\.)?Optional<BlockPos> stelePos,\s*long sessionToken'), ('AwakeningClosePayload', r'long sessionToken')):
         source=_strip_java_comments(read(JAVA+'cultivation/network/'+name+'.java'))
         need(bool(re.search(r'record\s+'+name+r'\s*\(\s*'+fields+r'\s*\)',source)), 'FATE_SESSION_PAYLOAD: '+name)
     opener=_strip_java_comments(read(JAVA+'block/SpiritTestingSteleBlock.java'))

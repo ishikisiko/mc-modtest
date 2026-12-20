@@ -10,7 +10,11 @@ public final class SteleSessionBook {
     private long sequence;
 
     public Session open(UUID player, String dimension, long position) {
-        Session session = new Session(Math.incrementExact(sequence), dimension, position);
+        return open(player, dimension, position, false);
+    }
+
+    Session open(UUID player, String dimension, long position, boolean panel) {
+        Session session = new Session(Math.incrementExact(sequence), dimension, position, panel);
         sequence = session.token();
         sessions.put(player, session);
         return session;
@@ -41,5 +45,5 @@ public final class SteleSessionBook {
     public Map<UUID, Session> snapshot() { return Map.copyOf(sessions); }
     public void clear() { sessions.clear(); }
 
-    public record Session(long token, String dimension, long position) { }
+    public record Session(long token, String dimension, long position, boolean panel) { }
 }

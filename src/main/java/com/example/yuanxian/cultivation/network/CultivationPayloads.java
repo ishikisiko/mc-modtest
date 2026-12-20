@@ -108,6 +108,8 @@ public final class CultivationPayloads {
                 case SPIRIT_LOW -> SpiritTrial.start(player, SpiritTrial.Route.LOW);
                 case SPIRIT_MIDDLE -> SpiritTrial.start(player, SpiritTrial.Route.MIDDLE);
                 case SPIRIT_HIGH -> SpiritTrial.start(player, SpiritTrial.Route.HIGH);
+                case AWAKEN, RESUME_FATES -> com.example.yuanxian.cultivation.fate.SteleAwakeningSessions
+                        .openFromPanel(player, payload.action() == MeditationIntentAction.AWAKEN);
             }
         });
     }

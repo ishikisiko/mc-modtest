@@ -25,7 +25,9 @@ class CraftingOpeningRulesTest {
     @Test void invalidSelectionsAndBucketsCannotGenerateScores(){
         var rules=CraftingOpeningRules.get();
         assertThrows(IllegalArgumentException.class,()->new CraftingOpeningRules.Selection(List.of("yuanxian:a","yuanxian:a","yuanxian:b"),-1,-1));
-        assertThrows(IllegalArgumentException.class,()->new CraftingOpeningRules.Selection(List.of("yuanxian:a"),-1,-1));
+        assertTrue(new CraftingOpeningRules.Selection(List.of("yuanxian:a"),-1,-1).confirmed());
+        assertTrue(new CraftingOpeningRules.Selection(List.of(),-1,-1).confirmed());
+        assertFalse(CraftingOpeningRules.Selection.PENDING.confirmed());
         assertThrows(IllegalArgumentException.class,()->new CraftingOpeningRules.Selection(List.of(),60,-1));
         assertThrows(IllegalArgumentException.class,()->rules.deltaForBucket(-1));assertThrows(IllegalArgumentException.class,()->rules.deltaForBucket(100));
         assertThrows(IllegalArgumentException.class,()->rules.score(UUID.randomUUID(),CraftingAptitudes.Profession.ALCHEMY,CraftingOpeningRules.Selection.PENDING));

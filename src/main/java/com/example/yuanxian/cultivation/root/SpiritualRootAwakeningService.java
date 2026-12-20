@@ -39,12 +39,21 @@ public final class SpiritualRootAwakeningService {
                         id, registry.get().get(id).awakeningWeight()))
                 .toList();
         long overworldSeed = player.getServer().overworld().getSeed();
-        return awaken(
+        Outcome result = awaken(
                 current,
                 overworldSeed,
                 player.getUUID(),
                 candidates,
-                replacement -> CultivationService.replaceProfile(player, replacement).success());
+                replacement -> {
+                    var id = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID;
+                    if (!replacement.learnedTechniques().containsKey(id)) {
+                        var definition = player.registryAccess().registryOrThrow(ModCultivationRegistries.TECHNIQUES).get(id);
+                        if (definition == null) return false;
+                        replacement = replacement.learnTechnique(id, definition);
+                    }
+                    return CultivationService.replaceProfile(player, replacement).success();
+                });
+        return result.success() ? new Outcome(Status.SUCCESS, CultivationService.getProfile(player)) : result;
     }
 
     public static Outcome awaken(

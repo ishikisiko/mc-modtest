@@ -40,7 +40,7 @@ def plan(root=ROOT):
             lang['screen.yuanxian.cultivation.tab.crafting'] = '资质'
             lang['screen.yuanxian.crafting.aptitude'] = '资质点数'
             lang['screen.yuanxian.crafting.meaning'] = '五行、兵器与技艺资质可独立培养；学习条件和效果按对应点数计算。'
-            lang['screen.yuanxian.crafting.awaken'] = '前往测灵碑觉醒后查看各项资质。'
+            lang['screen.yuanxian.crafting.awaken'] = '在修炼页觉醒灵根后查看资质。'
         result[path] = lang
     return {path: json.dumps(doc, ensure_ascii=False, indent=2) + '\n' for path, doc in result.items()}
 

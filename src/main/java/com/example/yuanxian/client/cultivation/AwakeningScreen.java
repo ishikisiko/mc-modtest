@@ -29,7 +29,7 @@ import java.util.TreeMap;
 /** A stele-owned root reveal followed by a compact, non-scrolling fate comparison. */
 public final class AwakeningScreen extends Screen {
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(AwakeningScreen.class);
-    private final BlockPos stelePos;
+    private final java.util.Optional<BlockPos> stelePos;
     private final long sessionToken;
     private ResourceKey<Level> dimension;
     private AwakeningLayout layout;
@@ -46,9 +46,9 @@ public final class AwakeningScreen extends Screen {
     private boolean weaponStep;
     private int weapon = -1;
 
-    public AwakeningScreen(BlockPos stelePos, long sessionToken) {
+    public AwakeningScreen(java.util.Optional<BlockPos> stelePos, long sessionToken) {
         super(Component.translatable("awakening.yuanxian.title"));
-        this.stelePos = stelePos.immutable();
+        this.stelePos = stelePos;
         this.sessionToken = sessionToken;
     }
     public long sessionToken() { return sessionToken; }
@@ -164,7 +164,8 @@ public final class AwakeningScreen extends Screen {
         reroll.setMessage(Component.translatable("fate.yuanxian.roll"));
         lock.active = editing && !awaiting && (!state.locked().isEmpty() || focused >= 0);
         lock.setMessage(Component.translatable(state.locked().isEmpty() ? "fate.yuanxian.lock" : "fate.yuanxian.unlock"));
-        confirm.active = editing && !awaiting && FateSelection.validate(picks(state), eligible, c.fateBudget(), true).isEmpty();
+        confirm.active = editing && !awaiting && state.candidates().size() == 6
+                && FateSelection.validate(picks(state), eligible, c.fateBudget(), false).isEmpty();
         confirm.setMessage(Component.translatable(confirming ? "fate.yuanxian.confirm_final" : "fate.yuanxian.confirm"));
         proceed.visible = rootStep || state.confirmed();
         proceed.active = c.profile() != null && c.profile().spiritualRoot().isPresent();
@@ -223,9 +224,7 @@ public final class AwakeningScreen extends Screen {
     @Override public void tick() {
         if (minecraft.player == null || minecraft.level == null || !minecraft.player.isAlive()
                 || !minecraft.level.dimension().equals(dimension)
-                || !minecraft.player.canInteractWithBlock(stelePos, 0)
-                || !minecraft.level.hasChunkAt(stelePos)
-                || !minecraft.level.getBlockState(stelePos).is(com.example.yuanxian.block.ModBlocks.SPIRIT_TESTING_STELE.get())) {
+                || !ClientAwakening.atStele(minecraft, stelePos)) {
             onClose(); return;
         }
         // Rejected intents need not change the snapshot revision. Permit a bounded retry.
@@ -252,9 +251,10 @@ public final class AwakeningScreen extends Screen {
             var picks = state.confirmed() ? state.selected() : picks(state);
             int cost = picks.stream().map(c.fateDefinitions()::get).filter(java.util.Objects::nonNull).mapToInt(FateDefinition::cost).sum();
             Component summary = Component.translatable("fate.yuanxian.selection", picks.size(), cost, c.fateBudget());
-            if (!state.confirmed() && picks.size() == 3) {
-                String error = FateSelection.validate(picks, eligible(c), c.fateBudget(), true);
+            if (!state.confirmed()) {
+                String error = FateSelection.validate(picks, eligible(c), c.fateBudget(), false);
                 if (!error.isEmpty()) summary = Component.translatable("fate.yuanxian.error." + error);
+                else if (confirming && picks.isEmpty()) summary = Component.literal("确认后将不获得先天气运。");
             }
             if (awaiting) summary = Component.translatable("awakening.yuanxian.waiting");
             String school=state.confirmed()?ClientCultivationState.snapshot().map(p -> p.schoolInsight().school()).orElse(""):chosenSchool;

@@ -9,6 +9,20 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Confirmed fates as compact paper cards; full effects remain in the hover layer. */
 public final class FatesPage extends PanelPage {
+    private PanelButton resume;
+    @Override public int init(int x, int y, int width, int height,
+            java.util.function.Consumer<net.minecraft.client.gui.components.AbstractWidget> widgets) {
+        resume = new PanelButton(PanelButton.Style.ACTION, PanelTheme.JADE, x, y + height - 18, width, 18,
+                Component.literal("选择先天气运"), b -> com.example.yuanxian.client.cultivation.ClientCultivationIntentSender
+                        .send(com.example.yuanxian.cultivation.network.MeditationIntentAction.RESUME_FATES));
+        resume.setInk(true);
+        widgets.accept(resume);
+        return 22;
+    }
+    @Override public int dockHeight(int height) { return resume.visible ? height : 0; }
+    @Override public void refresh(PanelContext c, boolean visible) {
+        resume.visible = visible && c.profile() != null && c.profile().awakened() && !c.fates().confirmed();
+    }
     private int px=-1,py=-1;
     private List<Component> hovered=List.of();
     private static String half(double value) { return value == Math.rint(value) ? String.format(java.util.Locale.ROOT,"%.0f",value) : String.format(java.util.Locale.ROOT,"%.1f",value); }
@@ -17,8 +31,12 @@ public final class FatesPage extends PanelPage {
         hovered=List.of();
         if(!c.fates().confirmed()){
             PanelAssets.draw(g,PanelAssets.navigation("fates"),x+(width-48)/2,y+10,48);
-            CultivationInkTheme.centered(g,c.font(),c.text("awakening.yuanxian.visit_stele"),x,y+68,width,false,InkPanelTheme.MUTED);
+            if (!resume.visible) CultivationInkTheme.centered(g,c.font(),c.text("awakening.yuanxian.visit_stele"),x,y+68,width,false,InkPanelTheme.MUTED);
             return 90;
+        }
+        if (c.fates().selected().isEmpty()) {
+            CultivationInkTheme.centered(g,c.font(),"未选择先天气运",x,y+14,width,false,InkPanelTheme.MUTED);
+            return 34;
         }
         List<String> selected=new ArrayList<>(c.fates().selected());
         int columns=width>=330?3:1,gap=7,cardWidth=(width-(columns-1)*gap)/columns,cardHeight=126;

@@ -32,6 +32,7 @@ public final class MeditationPage extends PanelPage {
     private PanelButton normalButton;
     private PanelButton spiritButton;
     private PanelButton stopButton;
+    private PanelButton awakenButton;
 
     @Override
     public int init(int x, int y, int width, int height, Consumer<AbstractWidget> widgets) {
@@ -59,6 +60,8 @@ public final class MeditationPage extends PanelPage {
                 singleRow ? x + 2 * (cell + GAP) : x,
                 singleRow ? top : top + BUTTON_HEIGHT + GAP,
                 singleRow ? cell : width, widgets);
+        awakenButton = action(Component.literal("觉醒灵根"), PanelTheme.JADE, MeditationIntentAction.AWAKEN,
+                x, y + height - BUTTON_HEIGHT, width, widgets);
         return dock;
     }
 
@@ -97,10 +100,14 @@ public final class MeditationPage extends PanelPage {
         normalButton.visible = visible;
         spiritButton.visible = visible;
         stopButton.visible = visible;
+        awakenButton.visible = false;
     }
 
     @Override
     public void refresh(PanelContext context, boolean visible) {
+        boolean unawakened = context.profile() != null && !context.profile().awakened();
+        awakenButton.visible = visible && unawakened;
+        normalButton.visible = spiritButton.visible = stopButton.visible = visible && !unawakened;
         MeditationStatus status = context.meditation();
         boolean synchronizedStatus = status != null;
         boolean tribulation = com.example.yuanxian.client.tribulation.TribulationClient.active();

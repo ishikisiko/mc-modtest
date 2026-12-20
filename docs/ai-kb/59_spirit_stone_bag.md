@@ -42,9 +42,9 @@
 
 可选安装 NeoForge 版 Waystones 21.1.46 及其 Balm 依赖；本次固定依赖为 Balm 21.0.67。第三方 JAR 不进入 源仙 包。开发时通过 `-Pwaystones_test` 显式加入运行环境，普通构建只用它们编译可选适配类。`WaystonesBootstrap` 与 `WaystonesClientBootstrap` 不导入可选接口，检测到模组后才分别调用实际费用和绘制实现。绘制接口与匿名渲染器放在没有自动订阅注解的 `WaystonesClientCompatibility` 中；只在同一个自动订阅类的方法里添加存在判断，仍可能在客户端注册订阅者时提前解析缺失接口。
 
-`WaystonesCompatibility` 使用官方费用类型注册接口，为 `waystones:item` 创建 `BagAwareItemRequirement`。原 `add_item_cost`、`scaled_add_item_cost`、乘法及上下限规则继续工作；灵石费用通过 `SpiritStoneSources` 和 `SpiritStoneStorage` 查询、规划和提交，普通物品费用仍使用 Waystones 原有逻辑。客户端复用原物品费用图标与数字，是否可支付会计入同步的袋余额。价格仍以 `config/waystones-common.toml` 为唯一来源；适配本身不把 XP 自动换成灵石，不覆盖已有配置。
+`WaystonesCompatibility` 使用官方费用类型注册接口，为 `waystones:item` 创建 `BagAwareItemRequirement`。原 `add_item_cost`、`scaled_add_item_cost`、乘法及上下限规则继续工作；灵石费用通过 `SpiritStoneSources` 和 `SpiritStoneStorage` 查询、规划和提交，普通物品费用仍使用 Waystones 原有逻辑。客户端复用原物品费用图标与数字，是否可支付会计入同步的袋余额。`WaystoneFeesMixin` 在客户端报价和服务器实际结算共用的 `resolveRequirements` 入口移除经验点和等级费用，保留冷却、耐久等其它规则。未配置灵石物品费用时，自动增加从石碑出发按境界和距离收取下品灵石的规则；显式灵石费用不再追加，保留 Waystones 的费用总开关。不会改写磁盘配置。
 
-可复制仓库的 [配置示例](../../config-examples/waystones-common.toml)，或只替换已有 `[teleports]` 下的 `warpRequirements`：
+无需手动配置即可使用。需要自订价格时可参考仓库的 [配置示例](../../config-examples/waystones-common.toml)，或只替换已有 `[teleports]` 下的 `warpRequirements`：
 
 ```toml
 warpRequirements = [
@@ -53,7 +53,7 @@ warpRequirements = [
 ]
 ```
 
-示例仅从传送石出发收费，保留背包按钮冷却；其他传送方式未在示例中收取灵石。若要所有传送方式收费，可去掉第一条的条件。移除原 XP 费用项才能避免同时收费；修改后重启游戏或服务器。已有 0.114.1 的固定一枚规则不会自动替换，需采用上述新变量规则。
+示例仅从传送石出发收费，保留背包按钮冷却；其他传送方式未在示例中收取灵石。若要所有传送方式收费，可去掉第一条的条件。原 XP 费用项在解析时忽略。修改配置后重启游戏或服务器。已有 0.114.1 的固定一枚规则不会自动替换，需采用上述新变量规则。
 
 `WaystonesPricingRules` 计算 `base_cost × realm_multiplier × distance_coefficient`，所有数值以世界的 `serverconfig/yuanxian-waystones-server.toml` 为准；初始文件由 `WaystonesPricingConfig` 创建，可参考[参数示例](../../config-examples/yuanxian-waystones-server.toml)。默认凡人、炼气倍率为 1，筑基为 3，金丹为 10，只读取大境界 ID。路程系数按同维度水平直线距离除以 1000 向上取整，并限制在 1～10；传送石以源石与目标石中心为准，其他方式以玩家当前位置为起点，Y 坐标不参与。跨维度固定使用系数 10。单次下品费用分别为 1～10、3～30、10～100 枚。未配置境界和缺失的客户端档案使用显式配置的备用倍率，默认 10。
 

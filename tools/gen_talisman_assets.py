@@ -214,7 +214,7 @@ def outputs():
                 continue
             lang[('block' if name=='talisman_desk' else 'item')+'.yuanxian.'+name]=label
         lang.update({f'item.yuanxian.{item}': name for item,name in variant_names.items()})
-        lang.update({'screen.yuanxian.crafting.talisman':'制符','screen.yuanxian.crafting.talisman_awaken':'前往测灵碑觉醒灵根，测定炼丹、炼器与制符天资。','screen.yuanxian.crafting.talisman_footer':'三项天资独立保存。制符案持续按住注灵，松开暂停；同一符式按品质增强。'})
+        lang.update({'screen.yuanxian.crafting.talisman':'制符','screen.yuanxian.crafting.talisman_awaken':'在修炼页觉醒灵根，再确认先天气运。','screen.yuanxian.crafting.talisman_footer':'三项天资独立保存。制符案持续按住注灵，松开暂停；同一符式按品质增强。'})
         if language == 'zh_cn':
             lang.update({f'block.yuanxian.{part}': name for part, name in array_assets.PARTS.items()})
         out[langpath]=encoded(lang)

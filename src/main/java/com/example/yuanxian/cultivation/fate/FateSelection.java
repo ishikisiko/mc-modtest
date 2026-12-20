@@ -29,15 +29,15 @@ public final class FateSelection {
             List<String> selected;
             try { selected = mask(current.candidates(), value); }
             catch (IllegalArgumentException e) { throw new IllegalArgumentException("count"); }
-            String error = validate(selected, pool, budget, true);
+            String error = validate(selected, pool, budget, false);
             if (!error.isEmpty()) throw new IllegalArgumentException(error);
             return current.choice(current.candidates(), "", selected, true, current.rolls());
         }
         throw new IllegalArgumentException("intent");
     }
-    public static String validate(List<String> ids, Map<String, FateDefinition> available, int budget, boolean complete) {
+    public static String validate(List<String> ids, Map<String, FateDefinition> available, int budget, boolean requireTriple) {
         if (budget < 3 || budget > 18) return "budget";
-        if (ids.size() > 3 || (complete && ids.size() != 3) || new HashSet<>(ids).size() != ids.size()) return "count";
+        if (ids.size() > 3 || (requireTriple && ids.size() != 3) || new HashSet<>(ids).size() != ids.size()) return "count";
         if (ids.stream().anyMatch(id -> !available.containsKey(id))) return "unavailable";
         var definitions = ids.stream().map(available::get).toList();
         if (definitions.stream().mapToInt(FateDefinition::cost).sum() > budget) return "budget";
@@ -45,7 +45,7 @@ public final class FateSelection {
         return "";
     }
     public static List<String> mask(List<String> candidates, int mask) {
-        if ((mask & ~63) != 0 || Integer.bitCount(mask) != 3 || candidates.size() != 6)
+        if ((mask & ~63) != 0 || Integer.bitCount(mask) > 3 || candidates.size() != 6)
             throw new IllegalArgumentException("Invalid selection mask");
         List<String> selected = new ArrayList<>();
         for (int i = 0; i < 6; i++) if ((mask & (1 << i)) != 0) selected.add(candidates.get(i));

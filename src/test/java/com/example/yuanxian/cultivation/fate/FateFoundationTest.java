@@ -105,7 +105,7 @@ class FateFoundationTest {
     @Test void confirmationRejectsStaleMasksAndMutationAfterBinding() {
         var s = roll();
         assertThrows(IllegalArgumentException.class, () -> FateSelection.transition(s, 2, 0, 7, defs, 8, FateRules.bundled(), new Random()));
-        for (int bad : new int[]{-1, 0, 3, 127, 255}) assertThrows(IllegalArgumentException.class,
+        for (int bad : new int[]{-1, 15, 64, 127, 255}) assertThrows(IllegalArgumentException.class,
                 () -> FateSelection.transition(s, 2, s.revision(), bad, defs, 8, FateRules.bundled(), new Random()));
         var done = FateSelection.transition(s, 2, s.revision(), validMask(s, 8), defs, 8, FateRules.bundled(), new Random());
         assertTrue(done.confirmed()); assertEquals(3, done.selected().size());
@@ -143,7 +143,12 @@ class FateFoundationTest {
         assertEquals("budget", assertThrows(IllegalArgumentException.class, () ->
                 FateSelection.transition(draft, 2, draft.revision(), 7, pool, 14,
                         FateRules.bundled(), new Random(1))).getMessage());
-        assertEquals("count", FateSelection.validate(candidates.subList(0, 2), pool, 18, true));
+        for (int n = 0; n <= 2; n++) {
+            var partial = FateSelection.transition(draft, 2, draft.revision(), (1 << n) - 1, pool, 18,
+                    FateRules.bundled(), new Random(1));
+            assertTrue(partial.confirmed());
+            assertEquals(candidates.subList(0, n), partial.selected());
+        }
         var sameGroup = new TreeMap<>(pool);
         sameGroup.put("test:high_4", new FateDefinition("name", "description", 4, 5,
                 "high_group_3", true, Map.of("gain", .1), Optional.empty(), 0, 5));

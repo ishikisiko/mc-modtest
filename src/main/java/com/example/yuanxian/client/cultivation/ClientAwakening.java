@@ -12,14 +12,18 @@ public final class ClientAwakening {
         latestToken = payload.sessionToken();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || !minecraft.player.isAlive()
-                || minecraft.getConnection() == null
-                || !minecraft.player.canInteractWithBlock(payload.stelePos(), 0)
-                || !minecraft.level.hasChunkAt(payload.stelePos())
-                || !minecraft.level.getBlockState(payload.stelePos()).is(com.example.yuanxian.block.ModBlocks.SPIRIT_TESTING_STELE.get())) {
+                || minecraft.getConnection() == null || !atStele(minecraft, payload.stelePos())
+                || (payload.stelePos().isEmpty() && !(minecraft.screen instanceof CultivationProfileScreen))) {
             ClientCultivationIntentSender.sendAwakeningClose(payload.sessionToken());
             return;
         }
         minecraft.setScreen(new AwakeningScreen(payload.stelePos(), payload.sessionToken()));
+    }
+    static boolean atStele(Minecraft minecraft, java.util.Optional<net.minecraft.core.BlockPos> stele) {
+        if (stele.isEmpty()) return true;
+        var pos = stele.get();
+        return minecraft.player.canInteractWithBlock(pos, 0) && minecraft.level.hasChunkAt(pos)
+                && minecraft.level.getBlockState(pos).is(com.example.yuanxian.block.ModBlocks.SPIRIT_TESTING_STELE.get());
     }
     static void clear() { latestToken = 0; }
 }

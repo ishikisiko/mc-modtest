@@ -72,7 +72,7 @@ public final class FateService {
         }
         return "earth_bonus".equals(effect) ? amount + SacredHeart.earthDamage(actor) : amount;
     }
-    /** Only the server-side stele interaction initializes a missing draft, never an existing one. */
+    /** 服务器只在玩家还没有候选时抽取，重新打开面板或测灵碑可继续同一份选择。 */
     public static void initializeDraft(ServerPlayer player) {
         if (!SteleAwakeningSessions.valid(player, SteleAwakeningSessions.currentToken(player))
                 || CultivationService.getProfile(player).spiritualRoot().isEmpty()) return;

@@ -46,7 +46,7 @@ public record FateState(long revision, long rolls, List<String> candidates, Stri
                 || new HashSet<>(candidates).size() != candidates.size()
                 || new HashSet<>(selected).size() != selected.size()
                 || (!locked.isEmpty() && !candidates.contains(locked))
-                || !candidates.containsAll(selected) || (confirmed && selected.size() != 3)
+                || !candidates.containsAll(selected)
                 || (!confirmed && !selected.isEmpty()) || healingTicks < 0 || healingTicks > 24000
                 || !Double.isFinite(healingPerTick) || healingPerTick < 0
                 || recoveryReadyAt < 0 || hunterReadyAt < 0) throw new IllegalArgumentException("Invalid fate state");

@@ -31,6 +31,8 @@ public record MeditationIntentPayload(MeditationIntentAction action) implements 
                         case 11 -> MeditationIntentAction.SPIRIT_LOW;
                         case 12 -> MeditationIntentAction.SPIRIT_MIDDLE;
                         case 13 -> MeditationIntentAction.SPIRIT_HIGH;
+                        case 14 -> MeditationIntentAction.AWAKEN;
+                        case 15 -> MeditationIntentAction.RESUME_FATES;
                         default -> throw new IllegalArgumentException(
                                 "Unknown meditation intent network id " + networkId);
                     };
@@ -54,6 +56,8 @@ public record MeditationIntentPayload(MeditationIntentAction action) implements 
                         case SPIRIT_LOW -> 11;
                         case SPIRIT_MIDDLE -> 12;
                         case SPIRIT_HIGH -> 13;
+                        case AWAKEN -> 14;
+                        case RESUME_FATES -> 15;
                     });
                 }
             };

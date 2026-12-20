@@ -14,5 +14,7 @@ public enum MeditationIntentAction {
     NASCENT_REFORM,
     SPIRIT_LOW,
     SPIRIT_MIDDLE,
-    SPIRIT_HIGH
+    SPIRIT_HIGH,
+    AWAKEN,
+    RESUME_FATES
 }
