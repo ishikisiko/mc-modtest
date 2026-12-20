@@ -387,11 +387,19 @@ tasks.withType(Jar).matching { it.name in ['jar', 'yxCoreJar'] }.configureEach {
     reproducibleFileOrder = true
     inputs.files('tools/validate_language_assets.py', 'tools/language_assets.py', 'tools/runtime_resources/archive.py',
                  'tools/runtime_resources/cache.py', 'tools/runtime_resources/packing.json', 'tools/yxbuild/files.py')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property('zipRuntime', yxRuntime)
     def receipt = name == 'jar' ? layout.buildDirectory.file('yx/archive/entries.json') : null
     if (receipt) outputs.file(receipt)
     def zipCache = new File(gradle.gradleUserHomeDir, 'caches/yuanxian/deflate.sqlite')
     def reuse = providers.gradleProperty('yxReuse').getOrElse('on') != 'off'
+    if (name == 'yxCoreJar') {
+        // 分包只改丹方时，新检出也能恢复已校验的核心。语言核对还会读取源码里的两份原件。
+        inputs.files(fileTree('src/main/resources/assets/yuanxian/lang') { include '*.json' })
+                .withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.property('zipJdk', System.getProperty('java.runtime.version'))
+        outputs.cacheIf { reuse && providers.gradleProperty('yxVerify').getOrElse('changed') != 'all' }
+    }
     doLast {
         def languageJar = archiveFile.get().asFile.absolutePath
         project.exec {
