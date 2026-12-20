@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from province_capitals.quarters.district import District
-from province_capitals.quarters.kit import FLAG
+from province_capitals.quarters.kit import FLAG, HANGING_CHAIN
 from province_capitals.quarters.market import residential
 from province_capitals.quarters.neighbourhood import market_steps
 from province_capitals.regional.v2.buildings import Building
@@ -72,15 +72,23 @@ class StreetHouseTest(unittest.TestCase):
                     for height in (1, 2):
                         self.assertIsNone(w.get(point(plan.source, u, y + height, v)))
 
-    def test_lintels_keep_open_bays_and_close_wall_and_glazed_bays(self):
+    def test_lintels_touch_their_supports_and_hangers_but_leave_bays_open(self):
         w = self.district({})
-        for x, below in enumerate((w.k.wall, w.k.grille(0), w.k.grille(0, light=False), None)):
+        joints = (w.k.wall, w.k.grille(0), w.k.grille(1, light=False), w.k.post(),
+                  w.k.bracket(1), w.k.haunch(3), w.k.light(), HANGING_CHAIN)
+        for x, below in enumerate(joints):
             w.put(x, 7, 1, below)
-            w.put(x, 8, 1, w.k.beamx(0))
+            w.put(x, 8, 1, w.k.beamx(x % 4))
+            w.put(x, 9, 1, w.k.beamx(x % 4, True))
+        w.put(8, 8, 1, w.k.beamx(0))
+        w.put(9, 7, 1, w.k.goods(0))
+        w.put(9, 8, 1, w.k.beamx(0))
         w.seat_lintels()
-        for x in (0, 1):
-            self.assertEqual(0, self.bottom(w, w.get((x, 8, 1))))
-        for x in (2, 3):
+        for x, below in enumerate(joints):
+            self.assertEqual(below, w.get((x, 7, 1)))
+            for y in (8, 9):
+                self.assertEqual(0, self.bottom(w, w.get((x, y, 1))))
+        for x in (8, 9):
             self.assertEqual(w.k.beamx(0), w.get((x, 8, 1)))
 
     def test_hall_stairs_match_the_lane_across_each_row_and_support_all_lamps(self):

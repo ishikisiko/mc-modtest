@@ -30,7 +30,7 @@ def bamboo_blind(p, width, drop=1):
                     (k.frame + "x", 0, 0, 8, 16, 2, 11),
                 ]
             )
-            p.put(x, -h, 0, k.unit("bamboo", "半卷竹帘", b, p.q))
+            p.put(x, -h, 0, k.unit("bamboo", "半卷竹帘", b, p.q, joins_beam=True))
 
 
 def split_banner(p, length, dye, title="", style="linen"):
@@ -46,7 +46,8 @@ def split_banner(p, length, dye, title="", style="linen"):
         ]
         if title and x < len(title):
             b.append((word(title[x], style), 4, 4, 9, 12, 12, 10))
-        p.put(x, 0, 0, k.unit("flag" + dye + str(h) + (title[x] if x < len(title) else ""), "分幅布幌", b, p.q))
+        code = "flag" + dye + str(h) + (title[x] if x < len(title) else "")
+        p.put(x, 0, 0, k.unit(code, "分幅布幌", b, p.q, joins_beam=True))
 
 
 def jars(p, kind="青瓷"):

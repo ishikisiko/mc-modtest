@@ -18,6 +18,7 @@ def vec(u, v, q):
 
 
 DIRS = ("south", "east", "north", "west")
+HANGING_CHAIN = "minecraft:chain[axis=y,waterlogged=false]"
 
 
 def qdir(facing):
@@ -131,7 +132,7 @@ class Kit:
         self.foot = self.unit("foundation", "条石基座", [full(h)])
         self.pave = self.flag()
         self.plank = self.unit("floorbeam", "栗木梁", [full(f + "x")])
-        self.closed_panels = {self.wall, self.paint, self.beam, self.plank, self.st}
+        self.lintel_contacts = {self.wall, self.paint, self.beam, self.plank, self.st, HANGING_CHAIN}
         self.lintels = set()
 
     def mat(self, code):
@@ -145,12 +146,15 @@ class Kit:
             [full(self.mat(("setts" if tiny else "pave") + str(no)))],
         )
 
-    def unit(self, code, title, boxes, q=0):
+    def unit(self, code, title, boxes, q=0, *, joins_beam=False):
         # 一套形状只有一个定义，四个水平朝向共用。编号在城市完工后按用到的形状分组。
         if code in self.parts and self.parts[code] != (title, boxes):
             raise ValueError(("构件编号重复", self.r, code, title))
         self.parts[code] = (title, boxes)
-        return f"@{code}/{q % 4}"
+        state = f"@{code}/{q % 4}"
+        if joins_beam:
+            self.lintel_contacts.add(state)
+        return state
 
     def one(self, code, title, tex, box, q=0):
         return self.unit(code, title, [(tex, *box)], q)
@@ -345,11 +349,11 @@ class Kit:
     @lru_cache(None)
     def post(self, size=12, paint=False):
         m = (16 - size) // 2
-        return self.one(
+        return self.unit(
             "post" + str(size) + str(paint),
             "漆木柱" if paint else "栗木柱",
-            self.finish if paint else self.frame,
-            (m, 0, m, 16 - m, 16, 16 - m),
+            [(self.finish if paint else self.frame, m, 0, m, 16 - m, 16, 16 - m)],
+            joins_beam=True,
         )
 
     @lru_cache(None)
@@ -367,6 +371,7 @@ class Kit:
                 (f, 2 if paint else 3, 7, 2 if paint else 3, 14 if paint else 13, 16, 14 if paint else 13),
                 (self.gilt if paint else self.mat("metal"), 2, 8, 2, 14, 10, 14),
             ],
+            joins_beam=True,
         )
 
     @lru_cache(None)
@@ -382,6 +387,7 @@ class Kit:
                 (self.gilt, 1, 13, 1, 15, 14, 15),
             ],
             q,
+            joins_beam=True,
         )
 
     @lru_cache(None)
@@ -401,7 +407,7 @@ class Kit:
                     (self.gilt, 0, 5, 1, 16, 6, 15),
                 ]
             )
-        state = self.unit("beams" + str(kind), "青地描金枋" if grand else "檐下叠梁", boards, q)
+        state = self.unit("beams" + str(kind), "青地描金枋" if grand else "檐下叠梁", boards, q, joins_beam=True)
         self.lintels.add(state)
         return state
 
@@ -420,7 +426,7 @@ class Kit:
         ]
         if grade:
             boxes.extend([(self.gilt, 6, 7, 15, 10, 9, 16), (self.edge, 0, 12, 0, 16, 15, 16)])
-        return self.unit("bracket" + str(grade), "十字叠斗" if grade else "柱头坐斗", boxes, q)
+        return self.unit("bracket" + str(grade), "十字叠斗" if grade else "柱头坐斗", boxes, q, joins_beam=True)
 
     @lru_cache(None)
     def support(self, q, fine=0):
@@ -436,7 +442,7 @@ class Kit:
         ]
         if fine:
             boxes.extend([(self.accent, 1, 11, 1, 15, 14, 15), (self.gilt, 4, 14, 15, 12, 15, 16)])
-        return self.unit("corbel" + str(fine), "出挑托木", boxes, q)
+        return self.unit("corbel" + str(fine), "出挑托木", boxes, q, joins_beam=True)
 
     @lru_cache(None)
     def haunch(self, q, mirror=False, grand=False):
@@ -453,7 +459,7 @@ class Kit:
             pieces.extend([(self.gilt, 8, 11, 3, 12, 12, 13), (self.accent, 0, 4, 4, 3, 9, 12)])
         if mirror:
             pieces = [(t, 16 - X, y, z, 16 - x, Y, Z) for t, x, y, z, X, Y, Z in pieces]
-        return self.unit("haunch" + str(mirror) + str(grand), "镂花雀替", pieces, q)
+        return self.unit("haunch" + str(mirror) + str(grand), "镂花雀替", pieces, q, joins_beam=True)
 
     @lru_cache(None)
     def grille(self, q, style="方", light=True):
@@ -496,10 +502,7 @@ class Kit:
                     p.extend([(f, x, 7 + i, 8, x + 2, 9 + i, 10), (f, x, 6 - i, 8, x + 2, 8 - i, 10)])
         else:
             p.extend([(f, 7, 1, 8, 8, 15, 10), (f, 1, 7, 8, 15, 8, 10)])
-        state = self.unit("window" + style + str(light), style + "格糊纸窗" if light else "透空木窗", p, q)
-        if light:
-            self.closed_panels.add(state)
-        return state
+        return self.unit("window" + style + str(light), style + "格糊纸窗" if light else "透空木窗", p, q, joins_beam=True)
 
     @lru_cache(None)
     def rail(self, q, special=0):
@@ -527,6 +530,7 @@ class Kit:
                 (self.frame, 0, 3, 4, 2, 12, 12),
             ],
             q,
+            joins_beam=True,
         )
 
     @lru_cache(None)
@@ -540,6 +544,7 @@ class Kit:
                 (self.frame, 0, 0, 1, 16, 3, 15),
             ],
             q,
+            joins_beam=True,
         )
 
     @lru_cache(None)
@@ -573,6 +578,7 @@ class Kit:
                 (self.woodlight, 0, 15, 3, 16, 16, 13),
             ],
             q,
+            joins_beam=True,
         )
 
     @lru_cache(None)
@@ -601,7 +607,7 @@ class Kit:
             for x in (3, 12):
                 for z in (3, 12):
                     p.append((f, x, 4, z, x + 1, 12, z + 1))
-        return self.unit("lamp" + c + str(round), c + "纱笼灯" if round else "纸灯", p)
+        return self.unit("lamp" + c + str(round), c + "纱笼灯" if round else "纸灯", p, joins_beam=True)
 
     @lru_cache(None)
     def counter(self, q, display=False):
@@ -826,7 +832,7 @@ class Frame:
 
     def light(self, u, h, v, c="朱", drop=0):
         for i in range(drop):
-            self.put(u, h - i, v, "minecraft:chain[axis=y,waterlogged=false]")
+            self.put(u, h - i, v, HANGING_CHAIN)
         self.put(u, h - drop, v, self.k.light(c, c != "白"))
 
     def sign(self, u, h, v, text, ink="plaque", vertical=False):

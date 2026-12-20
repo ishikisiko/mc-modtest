@@ -116,10 +116,13 @@ class District:
         )
 
     def seat_lintels(self):
-        # 主屋、侧廊和屋檐可能先后写同一格，以最终墙窗为准。敞廊和透空窗仍保留梁下净空。
-        for (x, y, z), state in self.changes.items():
-            if state in self.k.lintels and self.changes.get((x, y - 1, z)) in self.k.closed_panels:
-                self.changes[x, y, z] = self.k.seated(state)
+        # 重檐的两道梁可能上下相接。先按最终墙窗、柱头和吊件选定连接处，再一起补垫木。
+        seats = {
+            (x, y, z): self.k.seated(state)
+            for (x, y, z), state in self.changes.items()
+            if state in self.k.lintels and self.changes.get((x, y - 1, z)) in self.k.lintel_contacts
+        }
+        self.changes.update(seats)
 
     def check(self):
         conflict = self.original.intersection(self.changes)
