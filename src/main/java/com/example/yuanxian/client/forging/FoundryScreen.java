@@ -601,7 +601,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
         } else if (piece.stage() < 2 && menu.heat() >= FoundryRules.get().heat().minimum()
                 && (menu.heat() >= FoundryRules.get().heat().ideal() || menu.fuel() == 0)) {
             if (ClientFirstCrafts.hint().step() == CraftHint.Step.TRANSFER)
-                guide(g, "关掉面板，持锤右键旁边的锻器台", ModItems.FORGING_HAMMER.get().getDefaultInstance());
+                guide(g, "关掉面板，持锤潜行右键锻器台", ModItems.FORGING_HAMMER.get().getDefaultInstance());
             else {
                 guideSlot(g, 0);
                 guide(g, "取出热坯，放到锻器台上", menu.input());

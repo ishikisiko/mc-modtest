@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
-/** Iron/copper ding on the original registry ID; inventories stay private to each viewer. */
+/** 普通鼎的菜单与潜行取放共用同一份工位库存。 */
 public final class ForgingTableBlock extends Block implements EntityBlock {
     public static final MapCodec<ForgingTableBlock> CODEC=simpleCodec(ForgingTableBlock::new);
     public static final BooleanProperty LIT=BlockStateProperties.LIT;
@@ -53,7 +53,9 @@ public final class ForgingTableBlock extends Block implements EntityBlock {
         super.onRemove(state,level,pos,next,moved);
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
-        if(player instanceof ServerPlayer p&&level.getBlockEntity(pos) instanceof PreparationBlockEntity ding)p.openMenu(ding);
+        if (player.isSpectator() || !player.isAlive()) return InteractionResult.FAIL;
+        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof PreparationBlockEntity ding)
+            ding.interact(server);
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
     /** Called only after the server commits a successful forge or repair. This never makes items. */

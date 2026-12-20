@@ -9,7 +9,7 @@ from province_capitals.game.compile import resource_file, write
 
 from tools.tianheng.runtime import Tiles
 
-from . import components, trees
+from . import components, smithy, trees
 from .district import AIR, District
 from .extras import decorate
 from .hall import build_hall
@@ -23,6 +23,7 @@ def sources():
 
 def assemble(w, out, street_floors=None):
     build_hall(w)
+    smithy.furnish(w)
     if w.r == "donghuang":
         east_market(w)
         decorate(w, "east")
@@ -112,7 +113,7 @@ def install(world, field, out, cells, original):
 
 
 def central(out):
-    """中州仅打开殿院涉及的切片，保留其他地标、地下室、街巷和后院。"""
+    """中州只改天衡殿与铁匠铺所用的切片。"""
     path = out / "data/yuanxian/capitals/v4/capital_zhongzhou/city.json"
     city = json.loads(path.read_bytes())
     if "quarters" in city.setdefault("coverage", {}):

@@ -5,10 +5,8 @@ import com.example.yuanxian.block.entity.ForgingAnvilBlockEntity;
 import com.example.yuanxian.item.*;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.*;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -23,30 +21,18 @@ public final class HeatingKilnBlockEntity extends FoundryBlockEntity {
             ||slot==1&&isFuel(stack);}
     public static boolean isFuel(ItemStack stack){return ForgingIngredients.matches("#yuanxian:forging_fuels",stack)||stack.is(net.minecraft.tags.ItemTags.COALS);}
     @Override public boolean action(ServerPlayer player,FoundryMenu menu,int button){return false;}
-    public boolean transfer(ServerPlayer player,InteractionHand hand){
-        if(hand!=InteractionHand.MAIN_HAND||!player.isAlive()||player.isSpectator()||player.containerMenu!=player.inventoryMenu
-                ||!player.canInteractWithBlock(worldPosition,0))return false;
-        var held=player.getItemInHand(hand);
-        if(held.getItem() instanceof ForgingHammerItem){
-            for(var d:Direction.Plane.HORIZONTAL){
-                var pos=worldPosition.relative(d);if(!level.hasChunkAt(pos))continue;
-                if(level.getBlockEntity(pos) instanceof ForgingAnvilBlockEntity anvil&&anvil.available()){
-                    if(items.get(0).isEmpty()&&!anvil.input().isEmpty()&&anvil.output().isEmpty()){
-                        items.set(0,anvil.contents().removeItemNoUpdate(0));anvil.contents().setChanged();anvil.setChanged();resetReady();setChanged();sync();return true;
-                    }
-                    if(!items.get(0).isEmpty()&&heat()>=FoundryRules.get().heat().minimum()&&anvil.input().isEmpty()&&anvil.output().isEmpty())
-                        return transferTo(anvil);
-                }
+    void transferWithAnvil() {
+        for (var direction : Direction.Plane.HORIZONTAL) {
+            var pos = worldPosition.relative(direction);
+            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof ForgingAnvilBlockEntity anvil)
+                    || !anvil.available() || !anvil.output().isEmpty()) continue;
+            if (getItem(0).isEmpty() && !anvil.input().isEmpty()) {
+                setItem(0, anvil.contents().removeItemNoUpdate(0));
+                anvil.contents().setChanged();
+                return;
             }
-            return false;
+            if (transferTo(anvil)) return;
         }
-        if(held.isEmpty()&&!items.get(0).isEmpty()){
-            player.setItemInHand(hand,items.get(0));items.set(0,ItemStack.EMPTY);resetReady();player.getInventory().setChanged();setChanged();sync();return true;
-        }
-        if(items.get(0).isEmpty()&&canPlaceItem(0,held.copyWithCount(1))){
-            items.set(0,held.split(1));resetReady();player.getInventory().setChanged();setChanged();sync();return true;
-        }
-        return false;
     }
     public boolean transferTo(ForgingAnvilBlockEntity anvil){
         if(!anvil.available()||!anvil.input().isEmpty()||!anvil.output().isEmpty()||items.get(0).isEmpty()

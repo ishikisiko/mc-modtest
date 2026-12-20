@@ -11,20 +11,20 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Sneak-use is the station's panel shortcut, including while holding a workpiece or hammer. */
+/** 让潜行时的主手操作到达工位，手持方块时仍按原版规则贴着工位搭建。 */
 @EventBusSubscriber(modid=YuanxianMod.MOD_ID)
 public final class PhysicalForgeInteractions {
     private PhysicalForgeInteractions() {}
-    static boolean requestsPanel(boolean sneaking, InteractionHand hand, ItemStack held) {
-        // Keep vanilla sneak-placement of building blocks against the station.
+    static boolean requestsDirectUse(boolean sneaking, InteractionHand hand, ItemStack held) {
         return sneaking && hand == InteractionHand.MAIN_HAND && !(held.getItem() instanceof BlockItem);
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void rightClick(PlayerInteractEvent.RightClickBlock event) {
         if (event.isCanceled() || event.getUseBlock() == TriState.FALSE || event.getEntity().isSpectator()) return;
-        var state=event.getLevel().getBlockState(event.getPos());
-        if ((state.is(ModBlocks.FORGING_ANVIL.get())||state.getBlock() instanceof FoundryStationBlock)
-                && requestsPanel(event.getEntity().isShiftKeyDown(), event.getHand(), event.getItemStack()))
+        if (!requestsDirectUse(event.getEntity().isShiftKeyDown(), event.getHand(), event.getItemStack())) return;
+        var state = event.getLevel().getBlockState(event.getPos());
+        if (state.is(ModBlocks.FORGING_ANVIL.get()) || state.is(ModBlocks.FORGING_TABLE.get())
+                || state.getBlock() instanceof FoundryStationBlock)
             event.setUseBlock(TriState.TRUE);
     }
 }

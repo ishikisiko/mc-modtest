@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -33,21 +32,10 @@ public final class FoundryStationBlock extends HorizontalDirectionalBlock implem
         var expected=kind==FoundryMenu.Kind.KILN?com.example.yuanxian.block.ModBlockEntities.HEATING_KILN.get():com.example.yuanxian.block.ModBlockEntities.ASSEMBLY_TABLE.get();
         return type==expected?(world,pos,current,entity)->((FoundryBlockEntity)entity).serverTick():null;
     }
-    @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit){
-        if(hand!=InteractionHand.MAIN_HAND||player.isSpectator())return ItemInteractionResult.FAIL;
-        if(player.isShiftKeyDown())return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if(level.isClientSide())return ItemInteractionResult.SUCCESS;
-        if(player instanceof ServerPlayer p&&level.getBlockEntity(pos) instanceof FoundryBlockEntity block){
-            if(block instanceof HeatingKilnBlockEntity kiln)kiln.transfer(p,hand);else p.openMenu(block);
-        }
-        return ItemInteractionResult.CONSUME;
-    }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){
         if(player.isSpectator()||!player.isAlive())return InteractionResult.FAIL;
-        if(player instanceof ServerPlayer p&&level.getBlockEntity(pos) instanceof FoundryBlockEntity block){
-            if(block instanceof HeatingKilnBlockEntity kiln&&!player.isShiftKeyDown()&&!kiln.getItem(0).isEmpty())kiln.transfer(p,InteractionHand.MAIN_HAND);
-            else p.openMenu(block);
-        }
+        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof FoundryBlockEntity station)
+            station.interact(server);
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moved){if(!state.is(next.getBlock())&&level.getBlockEntity(pos) instanceof FoundryBlockEntity block)block.dropContents();super.onRemove(state,level,pos,next,moved);}

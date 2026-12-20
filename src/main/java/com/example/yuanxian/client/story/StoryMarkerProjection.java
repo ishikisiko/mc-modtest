@@ -5,6 +5,23 @@ public final class StoryMarkerProjection {
     private StoryMarkerProjection() { }
     public record Point(double x, double y, boolean edge, double directionX, double directionY) { }
 
+    /** 先让开右侧文字，再把重合的建筑标记挪到任务旁边。屏外箭头保留原始方位。 */
+    static Point layout(Point point, int width, StoryLayout.Rect text, Point task, int taskRadius) {
+        if (point == null) return null;
+        double right = width - 24;
+        if (text.height() > 0 && point.y() >= text.y() - 12 && point.y() < text.bottom() + 12)
+            right = Math.clamp(text.x() - 16, 24, width - 24);
+        double x = Math.min(point.x(), right);
+        int gap = taskRadius + 14;
+        if (task != null && Math.abs(x - task.x()) < gap && Math.abs(point.y() - task.y()) < gap) {
+            double leftSlot = task.x() - gap, rightSlot = task.x() + gap;
+            x = rightSlot <= right && (x >= task.x() || leftSlot < 24) ? rightSlot : Math.max(24, leftSlot);
+        }
+        if (x == point.x()) return point;
+        return new Point(x, point.y(), true, point.edge() ? point.directionX() : Math.signum(point.x() - x),
+                point.edge() ? point.directionY() : 0);
+    }
+
     /** Returns null for invalid matrices/viewport; rear-centre deterministically points down. */
     public static Point project(double clipX, double clipY, double clipW, int width, int height) {
         if (!Double.isFinite(clipX) || !Double.isFinite(clipY) || !Double.isFinite(clipW)

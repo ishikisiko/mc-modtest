@@ -161,7 +161,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
         if (guiding)
             detail = "成形进度 " + piece.points() + " / " + WorkshopRules.get().formingPoints(piece.recipe());
         else if (piece == null)
-            detail = menu.input().isEmpty() ? "在普通炼器鼎起坯，再送入加热窑。" : "持锻锤右键台面再锻；方向沿用器物原有成长规则。";
+            detail = menu.input().isEmpty() ? "拿着器坯或成品潜行右键放上锻台。" : "选好方向后，关掉面板，持锤潜行右键再锻。";
         else
             detail =
                     switch (piece.stage()) {
@@ -170,7 +170,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
                                         + piece.points()
                                         + " / "
                                         + WorkshopRules.get().formingPoints(piece.recipe())
-                                        + "；持锤右键锻打。";
+                                        + "；持锤潜行右键锻打。";
                         case 2 -> "器坯已淬火，请送回加热窑进行回火。";
                         case 3 -> "回火已完成，可以精磨。";
                         default -> "精磨已完成，请送到组装台装配。";
@@ -219,7 +219,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
 
     private void guideWork(GuiGraphics g, Workpiece piece) {
         if (piece.stage() == 4) {
-            guide(g, "空手右键取下镐坯，送到组装台", ModItems.ASSEMBLY_TABLE.get().getDefaultInstance());
+            guide(g, "空手潜行右键取下镐坯，送到组装台", ModItems.ASSEMBLY_TABLE.get().getDefaultInstance());
         } else if (piece.stage() == 3) {
             CraftCues.mark(g, grind);
             guide(g, "用燧石精磨", Items.FLINT.getDefaultInstance());
@@ -227,7 +227,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
             guide(g, piece.stage() == 2 ? "把镐坯放回加热窑回火" : "镐坯冷了，送回加热窑",
                     ModItems.HEATING_KILN.get().getDefaultInstance());
         } else if (CraftGuidance.needsStrikes(piece)) {
-            guide(g, "关掉面板，持锤右键敲打镐坯", ModItems.FORGING_HAMMER.get().getDefaultInstance());
+            guide(g, "关掉面板，持锤潜行右键敲打镐坯", ModItems.FORGING_HAMMER.get().getDefaultInstance());
         } else if (quench.active) {
             CraftCues.mark(g, quench);
             guide(g, "点「淬火」", Items.WATER_BUCKET.getDefaultInstance());

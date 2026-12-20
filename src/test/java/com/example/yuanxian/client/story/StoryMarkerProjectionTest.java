@@ -4,6 +4,28 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 class StoryMarkerProjectionTest {
+    @Test void coincidentTaskAndBuildingRemainDistinctInWorldAndAtBothEdges() {
+        var text = new StoryLayout.Rect(172, 40, 136, 96);
+        for (double x : new double[]{-3, 0, .8, 3}) {
+            var raw = StoryMarkerProjection.project(x, 0, 1, 320, 240);
+            var task = StoryMarkerProjection.layout(raw, 320, text, null, 0);
+            var building = StoryMarkerProjection.layout(raw, 320, text, task, 12);
+            assertTrue(Math.abs(task.x() - building.x()) >= 26);
+            assertTrue(building.x() >= 24 && building.x() < text.x() - 12);
+            if (raw.edge()) assertEquals(raw.directionX(), building.directionX());
+        }
+    }
+
+    @Test void workshopKeepsItsExactPositionAndDoesNotMaskAnEntrance() {
+        var text = new StoryLayout.Rect(172, 40, 136, 0);
+        var target = StoryMarkerProjection.project(0, 0, 1, 320, 240);
+        var building = StoryMarkerProjection.layout(target, 320, text, target, 42);
+        assertEquals(160, target.x());
+        assertTrue(Math.abs(target.x() - building.x()) > 42);
+        assertSame(target, StoryMarkerProjection.layout(target, 320, text, null, 0));
+        assertNull(StoryMarkerProjection.layout(null, 320, text, target, 42));
+    }
+
     @Test void actualClipCoordinatesRespectAspectRatioAndGuiScale() {
         for (int[] size : new int[][]{{320, 240}, {427, 240}, {640, 360}, {960, 540}, {344, 180}}) {
             var point = StoryMarkerProjection.project(.2, .3, 1, size[0], size[1]);

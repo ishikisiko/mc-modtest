@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
-/** Right-side story and building readouts share a single world-target cue. */
+/** 任务和建筑各自显示目标，右侧读数按实际高度排列。 */
 final class StoryTracker {
     private StoryTracker() { }
     static void register(RegisterGuiLayersEvent event) {
@@ -26,32 +26,30 @@ final class StoryTracker {
         var building = ClientTownMap.targetInWorld();
         boolean arrival = com.example.yuanxian.client.arrival.ArrivalClient.occupiesRightSide();
         var box = StoryLayout.tracker(g.guiWidth(), g.guiHeight());
-        if (!arrival && ClientFirstCrafts.progress().tracked() != null) {
-            var hint = ClientFirstCrafts.hint();
-            StoryMarker.workstation(g, hint);
-            CraftCues.world(g, hint);
-            return;
-        }
-        boolean story = !arrival && snapshot != null && snapshot.available()
+        boolean crafting = !arrival && ClientFirstCrafts.progress().tracked() != null;
+        boolean story = !arrival && !crafting && snapshot != null && snapshot.available()
                 && mode != StoryLayout.TrackerMode.HIDDEN;
-        if (!story && building == null) return;
+        if (!story && !crafting && building == null) return;
 
-        int bottom = box.y();
+        var hint = crafting ? ClientFirstCrafts.hint() : null;
+        var strip = crafting ? CraftCues.world(g, hint) : null;
+        int top = strip == null ? box.y() : strip.y();
+        int left = strip == null ? box.x() : Math.min(strip.x(), box.x());
+        int bottom = strip == null ? 0 : strip.bottom();
         if (story) bottom = renderStory(g, delta, snapshot, mode, box);
         if (building != null && !arrival) {
-            int y = story ? bottom + 6 : box.y();
+            int y = Math.max(box.y(), bottom + 6);
             if (y + 24 <= box.bottom()) {
                 var font = PanelFonts.get();
                 String distance = (long) Math.ceil(mc.player.position().distanceTo(building.position())) + " 格";
-                g.drawString(font, CultivationInkTheme.book("建筑追踪"), box.x(), y, 0xFFF4E4B4, true);
+                g.drawString(font, CultivationInkTheme.book("建筑追踪"), box.x(), y, StoryMarker.BUILDING, true);
                 var label = CultivationInkTheme.fit(font, building.place().name() + " · " + distance, box.width(), false);
-                g.drawString(font, label, box.x(), y + 12, 0xFFFFF3C9, true);
+                g.drawString(font, label, box.x(), y + 12, StoryMarker.BUILDING_LIGHT, true);
                 bottom = y + 24;
             }
-        } else if (story) {
-            bottom = box.y() + (mode == StoryLayout.TrackerMode.EXPANDED ? 155 : 65);
         }
-        StoryMarker.render(g, building, box, bottom);
+        StoryMarker.render(g, story ? snapshot : null, hint, building,
+                new StoryLayout.Rect(left, top, g.guiWidth() - left, Math.max(0, bottom - top)));
     }
 
     private static int renderStory(GuiGraphics g, DeltaTracker delta, StorySnapshotPayload snapshot,

@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.210.1
+
+- 右键打开炼器工位，潜行右键放入器坯或空手取回。持锤潜行右键可以锻打，也可以在相邻的窑与锻器台之间转移器物。
+- 任务和建筑可以同时追踪。任务用金色，建筑用青色；两个目标在同一方向时，光标会错开。
+- 八座州城的铁匠铺增加了工具挂架、陈列柜和备料区，配齐普通炼器鼎、加热窑、锻器台、淬火水槽和组装台。水槽旁有可反复取水的蓄水池。请在新生成的铁匠铺查看。
+
 ## 0.210.0
 
 - 保留独立使用的完整 JAR，新增整合包版。整合包版将世界、玩法、建筑外观、通用美术、战斗表现和指南分别打包，专服只需核心、世界包、玩法包和配套清单，前置模组不变。

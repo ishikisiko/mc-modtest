@@ -2,26 +2,24 @@ package com.example.yuanxian.block;
 
 import com.example.yuanxian.forging.WorkshopMenu;
 import com.example.yuanxian.block.entity.ForgingAnvilBlockEntity;
-import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.item.ForgingHammerItem;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Right-click transfers the real workpiece or strikes it. Sneak-use keeps the other workshop operations. */
+/** 普通使用打开工序面板，潜行时直接操作台上的实物。 */
 public final class ForgingAnvilBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty LIT = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
     public static final MapCodec<ForgingAnvilBlock> CODEC=simpleCodec(ForgingAnvilBlock::new);
@@ -42,26 +40,19 @@ public final class ForgingAnvilBlock extends HorizontalDirectionalBlock implemen
     @Override public BlockState getStateForPlacement(BlockPlaceContext context){return defaultBlockState().setValue(FACING,context.getHorizontalDirection().getOpposite());}
     @Override protected BlockState rotate(BlockState state,Rotation rotation){return state.setValue(FACING,rotation.rotate(state.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState state,Mirror mirror){return state.rotate(mirror.getRotation(state.getValue(FACING)));}
-    @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
-            Player player,InteractionHand hand,BlockHitResult hit){
-        if(stack.isEmpty()||player.isShiftKeyDown())return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if(hand!=InteractionHand.MAIN_HAND||player.isSpectator())return ItemInteractionResult.FAIL;
-        if(level.isClientSide())return ItemInteractionResult.SUCCESS;
-        if(player instanceof ServerPlayer server&&level.getBlockEntity(pos) instanceof ForgingAnvilBlockEntity anvil){
-            if(stack.getItem() instanceof com.example.yuanxian.item.ForgingHammerItem)anvil.strike(server);
-            else anvil.place(server,hand);
-        }
-        return ItemInteractionResult.CONSUME;
-    }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){
         if(player.isSpectator()||!player.isAlive())return InteractionResult.FAIL;
         if(player instanceof ServerPlayer server){
-            if (!(level.getBlockEntity(pos) instanceof ForgingAnvilBlockEntity anvil) || !anvil.available()) {
-                server.displayClientMessage(Component.translatable("workshop.yuanxian.occupied"),true);
+            if (!(level.getBlockEntity(pos) instanceof ForgingAnvilBlockEntity anvil)) return InteractionResult.FAIL;
+            if (server.isShiftKeyDown()) {
+                var held = server.getMainHandItem();
+                if (held.isEmpty()) anvil.take(server);
+                else if (held.getItem() instanceof ForgingHammerItem) anvil.strike(server);
+                else anvil.place(server, InteractionHand.MAIN_HAND);
                 return InteractionResult.CONSUME;
             }
-            if(!player.isShiftKeyDown()){
-                anvil.take(server);
+            if (!anvil.available()) {
+                server.displayClientMessage(Component.translatable("workshop.yuanxian.occupied"),true);
                 return InteractionResult.CONSUME;
             }
             server.openMenu(new SimpleMenuProvider(

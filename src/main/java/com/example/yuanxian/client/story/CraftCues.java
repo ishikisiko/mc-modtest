@@ -44,9 +44,9 @@ public final class CraftCues {
         }
     }
 
-    static void world(GuiGraphics g, CraftHint hint) {
+    static StoryLayout.Rect world(GuiGraphics g, CraftHint hint) {
         var step = hint.step();
-        if (step == CraftHint.Step.NONE) return;
+        if (step == CraftHint.Step.NONE) return null;
         var mc = Minecraft.getInstance();
         var icon = CommerceInventory.item(step.icon).getDefaultInstance();
         var target = ItemStack.EMPTY;
@@ -58,10 +58,10 @@ public final class CraftCues {
             if (!icon.is(block)) target = block.getDefaultInstance();
         }
         int y = mc.player.getActiveEffects().isEmpty() ? 7 : 56;
-        strip(g, mc.font, g.guiWidth() - 7, y, icon, target, step.text);
+        return strip(g, mc.font, g.guiWidth() - 7, y, icon, target, step.text);
     }
 
-    private static void strip(GuiGraphics g, Font font, int right, int y, ItemStack icon, ItemStack result, String text) {
+    private static StoryLayout.Rect strip(GuiGraphics g, Font font, int right, int y, ItemStack icon, ItemStack result, String text) {
         int x = right - font.width(text) - (result.isEmpty() ? 28 : 54);
         g.fill(x, y, right, y + 22, 0xBE130F0A);
         MachineArt.item(g, icon, x + 3, y + 3, 16);
@@ -72,6 +72,7 @@ public final class CraftCues {
             MachineArt.item(g, result, x + 29, y + 3, 16);
         }
         g.drawString(font, text, right - font.width(text) - 5, y + 7, 0xFFFFF6E6, true);
+        return new StoryLayout.Rect(x, y, right - x, 22);
     }
 
     /** Vanilla has already translated to the container origin. Read the actual synced shapeless recipe. */

@@ -12,6 +12,11 @@ NAMES={'qingfeng_sword':('Qingfeng sword','青锋剑'),'lingxiao_spear':('Lingxi
 ARMOR_NAMES={'xuantie_helmet':'玄铁盔','xuantie_chestplate':'玄铁甲','xuantie_leggings':'玄铁腿甲','xuantie_boots':'玄铁靴'}
 ARMOR_EARNED_HINT='穿戴此甲承受敌对生物伤害可积累历练，主动近战收益较少；环境伤害和背包携带不增加历练。'
 STAGE_NAMES=[('Rough billet','粗坯'),('Shaped blank','成形坯'),('Quenched blank','淬火坯'),('Tempered blank','回火坯'),('Ground blank','精磨坯')]
+MANUAL_HINTS = {
+    'workshop.yuanxian.manual.hammer_hint': '潜行右键锻器台锻打，潜行右键相邻加热窑转移器物。',
+    'workshop.yuanxian.manual.take_first': '台上已有器物，请先空手潜行右键取回。',
+    'workshop.yuanxian.status.17': '关闭面板后，持锤潜行右键锻打。',
+}
 LANG={
  'item.yuanxian.rideable_flying_sword':('Black Iron Flying Sword',XUANTIE_NAME),
  'item.yuanxian.pattern_xuantie_flying_sword':(XUANTIE_NAME+'器谱',)*2,
@@ -25,7 +30,7 @@ LANG={
  'workshop.yuanxian.title':('Forge','锻器'),
  'workshop.yuanxian.seal':('工','工'),
  'workshop.yuanxian.patterns':('Patterns','器谱'),
- 'workshop.yuanxian.resume':('Keep this piece; continue at a smithing hearth or forging ding.','器坯可取走保存，放回锻器台继续。'),
+ 'workshop.yuanxian.resume':('Keep this piece; continue at a smithing hearth or forging ding.','潜行右键放入工位，空手潜行右键取回。'),
  'workshop.yuanxian.formed':('Shaping %s / %s','成形 %s / %s'),
  'workshop.yuanxian.experience':('Experience %s · %s strikes ready','历练 %s · 可锻 %s 次'),
  'workshop.yuanxian.tempering':('Tempering %s / %s','再锻 %s / %s'),
@@ -52,7 +57,7 @@ LANG={
  'workshop.yuanxian.treatment_hint.1':('More attack or work speed. Fixed on quenching.','侧重攻击或采掘效率，淬火时定下取向。'),
  'workshop.yuanxian.treatment_hint.2':('More durability. Fixed on quenching.','侧重耐久，淬火时定下取向。'),
  'workshop.yuanxian.per_strike':('Next: %s exp + materials','每锤：%s 历练及辅材'),
- 'workshop.yuanxian.hold':('Hold to hammer; release to stop.','按住连续锻打，松开停止。'),
+ 'workshop.yuanxian.hold':('Hold to hammer; release to stop.','持锤潜行时按住右键连续锻打。'),
  'workshop.yuanxian.mode.training':('Train','再锻'),
  'workshop.yuanxian.cap':('Spirit quality: %s','炼灵上限：%s'),
  'workshop.yuanxian.cap_locked':('Awaken to infuse','觉醒后可炼灵'),
@@ -218,15 +223,8 @@ def outputs(root=ROOT):
         'workshop.yuanxian.armor_earned_hint':ARMOR_EARNED_HINT})
     data.update({
         'item.yuanxian.forging_hammer':json.loads((root/'equipment/workshop/hammer.json').read_text())['name'],
-        'workshop.yuanxian.manual.hammer_hint':'手持右键敲击台上热坯；潜行右键打开其余工序面板。',
-        'workshop.yuanxian.manual.placed':'器物已放上锻台。潜行右键入火，关闭面板后持锻锤右键敲击。',
-        'workshop.yuanxian.manual.take_first':'台上已有器物，请先空手右键取回。',
-        'workshop.yuanxian.manual.empty':'手持器坯右键放置；潜行右键可起坯、入火和进行后续工序。',
+        **MANUAL_HINTS,
         'workshop.yuanxian.manual.panel_hint':'手持锻锤',
-        'workshop.yuanxian.status.17':'锻打须关闭面板，手持锻锤右键台上器物。',
-        'workshop.yuanxian.status.0':'可在此起坯或处理热工序；锻打请关闭面板后手持锻锤右键。',
-        'workshop.yuanxian.resume':'器坯可取走保存，手持右键放回锻器台。潜行右键打开其余工序面板。',
-        'workshop.yuanxian.hold':'手持锻锤右键敲击；连按仍受每锤节奏限制。',
         'workshop.yuanxian.occupied':'此台正在操作，请稍候或使用另一座锻器台。',
     })
     data.update({

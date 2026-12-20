@@ -1,5 +1,6 @@
 package com.example.yuanxian.forging;
 
+import com.example.yuanxian.item.ForgingHammerItem;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -34,6 +35,39 @@ public abstract class FoundryBlockEntity extends BlockEntity implements Containe
     public int heat(){return level==null?0:ForgeHeat.get(items.get(0),level.getGameTime());}
     public int fuel(){return 0;}
     public boolean locked(int slot){return active()&&slot<2;}
+    public void interact(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || player.level() != level || isRemoved()
+                || !player.canInteractWithBlock(worldPosition, 0)) return;
+        if (!player.isShiftKeyDown()) {
+            player.openMenu(this);
+            return;
+        }
+        if (player.containerMenu != player.inventoryMenu) return;
+        if (locked(0)) {
+            player.displayClientMessage(Component.translatable("workshop.yuanxian.status.10"), true);
+            return;
+        }
+        // 只操作器坯槽。成品从结果槽领取，保留制作人和入门任务的结算。
+        var held = player.getMainHandItem();
+        if (held.isEmpty()) {
+            var input = getItem(0);
+            if (input.isEmpty()) return;
+            setItem(0, ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.MAIN_HAND, input);
+        } else if (this instanceof HeatingKilnBlockEntity kiln && held.getItem() instanceof ForgingHammerItem) {
+            kiln.transferWithAnvil();
+            return;
+        } else {
+            if (!getItem(0).isEmpty()) {
+                player.displayClientMessage(Component.translatable("foundry.yuanxian.occupied"), true);
+                return;
+            }
+            if (!canPlaceItem(0, held.copyWithCount(1))) return;
+            setItem(0, held.split(1));
+        }
+        player.getInventory().setChanged();
+    }
+
     public ItemStack displayItem(){return level!=null&&level.isClientSide()?display:items.get(0);}
     protected boolean actor(ServerPlayer player,FoundryMenu menu){return level!=null&&!level.isClientSide()&&!isRemoved()
             &&player.level()==level&&player.isAlive()&&!player.isSpectator()&&player.containerMenu==menu&&menu.isFor(this)&&stillValid(player);}

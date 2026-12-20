@@ -74,6 +74,7 @@ for key, value in {
     'workshop.yuanxian.specialty.herbs_bonus': '额外收获 %s 份药材。',
 }.items():LANG[key]=(value,value)
 ZH = {
+    **workshop.MANUAL_HINTS,
     'screen.yuanxian.ingot_forge.operation.4': '器谱',
     'screen.yuanxian.ingot_forge.action.4': '制作器谱',
     'screen.yuanxian.ingot_forge.search': '找器谱或套装',
