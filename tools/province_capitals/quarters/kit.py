@@ -131,6 +131,8 @@ class Kit:
         self.foot = self.unit("foundation", "条石基座", [full(h)])
         self.pave = self.flag()
         self.plank = self.unit("floorbeam", "栗木梁", [full(f + "x")])
+        self.closed_panels = {self.wall, self.paint, self.beam, self.plank, self.st}
+        self.lintels = set()
 
     def mat(self, code):
         return "quarter:" + self.r + "/" + code
@@ -152,6 +154,18 @@ class Kit:
 
     def one(self, code, title, tex, box, q=0):
         return self.unit(code, title, [(tex, *box)], q)
+
+    @lru_cache(None)
+    def seated(self, state):
+        """瓦坡、翘角和叠梁保留原轮廓，底面用同一格内的垫木接到墙头。"""
+        code, turn = state[1:].rsplit("/", 1)
+        title, boxes = self.parts[code]
+        bottom = min(box[2] for box in boxes)
+        if not bottom:
+            return state
+        base = [box for box in boxes if box[2] == bottom]
+        board = (self.frame + "x", 0, 0, min(box[3] for box in base), 16, bottom, max(box[6] for box in base))
+        return self.unit(code + "_seated", title, [board, *boxes], int(turn))
 
     @lru_cache(None)
     def half(self, upper=False, snow=False):
@@ -387,7 +401,9 @@ class Kit:
                     (self.gilt, 0, 5, 1, 16, 6, 15),
                 ]
             )
-        return self.unit("beams" + str(kind), "青地描金枋" if grand else "檐下叠梁", boards, q)
+        state = self.unit("beams" + str(kind), "青地描金枋" if grand else "檐下叠梁", boards, q)
+        self.lintels.add(state)
+        return state
 
     @lru_cache(None)
     def bracket(self, q, grade=0):
@@ -480,7 +496,10 @@ class Kit:
                     p.extend([(f, x, 7 + i, 8, x + 2, 9 + i, 10), (f, x, 6 - i, 8, x + 2, 8 - i, 10)])
         else:
             p.extend([(f, 7, 1, 8, 8, 15, 10), (f, 1, 7, 8, 15, 8, 10)])
-        return self.unit("window" + style + str(light), style + "格糊纸窗" if light else "透空木窗", p, q)
+        state = self.unit("window" + style + str(light), style + "格糊纸窗" if light else "透空木窗", p, q)
+        if light:
+            self.closed_panels.add(state)
+        return state
 
     @lru_cache(None)
     def rail(self, q, special=0):

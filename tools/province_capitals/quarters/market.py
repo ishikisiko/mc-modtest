@@ -1,7 +1,11 @@
 """东荒折街、石拱桥、临街民居和各州共用的店铺、摊棚。"""
 
+from functools import cache
+
+from province_capitals.regional.v2.common import CITY_INPUT, point, read_json
+
 from .architecture import bench, divisions, facade, highwall, lip, roof
-from .kit import DIRS, FLAG, STREET, qdir, slab, stair
+from .kit import DIRS, FLAG, STREET, qdir, slab, stair, vec
 from .neighbourhood import house_life, trading_house
 from .streetlife import (
     bamboo_blind,
@@ -270,35 +274,90 @@ def booth(p, label, ware, shade="朱", w=2, height=3):
         p.light(-w, height - 1, 0, "白")
 
 
-def entrance_lamps(w, entrance, facing):
+@cache
+def house_geometry():
+    return read_json(CITY_INPUT / "donghuang.json")["construction"]
+
+
+def entrance_lamps(w, building, facing, floor):
     k = w.k
-    e = w.frame(*entrance, facing)
+    e = w.frame(*building["entrance"], facing)
+    # 门牌坐标在宅地边缘。曲尺院的门和门灯应退到院内第一道墙。
+    for _ in range(building["size"][1]):
+        if (e.x, e.z) in floor:
+            break
+        e = e.local(0, 0, -1)
+    else:
+        raise ValueError(("住宅入口未对准墙线", building["id"]))
     for u in (-2, 2):
-        e.put(u, 3, 1, k.support(facing))
-        if not e.get(u, 3, 0):
-            e.put(u, 3, 0, k.beamx((facing + 1) % 4))
-        if not e.get(u, 3, -1):
-            e.put(u, 3, -1, k.beamx(facing))
+        if e.get(u, 2, 1):
+            continue
+        e.put(u, 3, 1, k.bracket(facing))
         e.light(u, 2, 1, "白")
 
 
-def staggered_shop_house(p):
-    """驿前 03 号店宅是曲尺形。东侧为单层店堂，仅西南角的六格见方有二楼。"""
-    k = p.k
-    # 去掉旧的斜瓦和阶梯状山墙。东侧檐下有两扇原门，均在这层楼板以下。
-    p.fill(-7, 4, -5, 7, 13, 5, None)
-    p.fill(-2, 4, -4, 5, 4, 4, k.floor, 4)
-    roof(p.local(2, 0, 0, 1), 5, 5, 4, hip=2)
+def house_floors(building):
+    """按原翼体的朝向合并每层平面，共墙和内院都以实际房间为准。"""
+    floors = [set() for _ in range(building["stories"])]
+    for room in building["volumes"]:
+        a, b, A, B = room["bounds_cells"]
+        for u in range(a, A + 1):
+            for v in range(b, B + 1):
+                x, _, z = point(building, u, 0, v)
+                for level in range(room["stories"]):
+                    floors[level].add((x, z))
+    return floors
 
-    # 低屋坡在二楼外墙处收口。按原楼层恢复内侧占格，包括楼梯上方净空和两格床位。
-    for u in range(-6, 0):
-        for v in range(-1, 5):
-            for h in range(3, 9):
-                state = p.w.lookup(p.at(u, h, v))
-                if "glass_pane" in (state or ""):
-                    state = k.grille(1 if u in (-6, -1) else 0, "方")
-                p.put(u, h, v, state)
-    roof(p.local(-3, 0, 2), 4, 4, 9, hip=2)
+
+def house_walls(w, floor, base, upper):
+    top = base + house_geometry()["wall_height"]
+    for x, z in floor:
+        for q in range(4):
+            dx, dz = vec(0, 1, q)
+            if (x + dx, z + dz) not in floor:
+                break
+        else:
+            continue
+        for y in range(base, top - 1):
+            if "glass_pane" in w.get((x, y, z), ""):
+                w.put(x, y, z, w.k.grille(q, "方"))
+        # 敞廊的叠梁底下留空，封闭墙头改用整根实梁。
+        w.put(x, top - 1, z, w.k.plank)
+        if (x, z) in upper:
+            continue
+        # 退进的山墙可能比外檐多一层。先补齐整格墙，再接瓦下不足一格的缝。
+        y = top
+        if not w.get((x, y, z)):
+            w.put(x, y, z, w.k.wall)
+            y += 1
+        state = w.get((x, y, z))
+        if not state:
+            raise ValueError(("墙头缺少屋盖", x, y, z))
+        if state.startswith("@"):
+            w.put(x, y, z, w.k.seated(state), 2)
+
+
+def two_storey_roofs(p, building, upper, rx):
+    """先铺低屋面，再还原二楼平面内的原楼板、楼梯净空、床位和墙体。"""
+    w = p.w
+    eave = house_geometry()["wall_height"]
+    upper_eave = eave + house_geometry()["storey_height"]
+    staggered = building["id"] == "house_003"
+    if staggered:
+        p.fill(-2, eave, -4, 5, eave, 4, p.k.floor, 4)
+        roof(p.local(2, 0, 0, 1), 5, 5, eave, hip=2)
+    else:
+        back = 1 if building["facing"] == "north" else -1
+        low = p.local(0, 0, -3 * back)
+        roof(low.local(0, 0, 0, 1), 3, rx, eave, hip=1)
+
+    for x, z in upper:
+        for y in range(p.y + eave - 1, p.y + upper_eave):
+            w.put(x, y, z, w.lookup((x, y, z)))
+    if staggered:
+        roof(p.local(-3, 0, 2), 4, 4, upper_eave, hip=2)
+    else:
+        roof(p.local(0, 0, 3 * back), rx + 1, 3, upper_eave, hip=2)
 
 
 def residential(w, id):
@@ -311,44 +370,23 @@ def residential(w, id):
     rx, rz = (A - a) // 2, (B - b) // 2
     facing = qdir(c["facing"])
     # 门、床、楼板和日常活动点保留在原屋；仅处理外墙、临街廊、屋面。
-    if id == "house_003":
-        staggered_shop_house(p)
-        entrance_lamps(w, c["entrance"], facing)
-        return
-    two = id in ("house_012", "house_001", "house_031")
-    ht = 9 if two else 4
-    if rz > rx:
-        roofp = p.local(0, 0, 0, 1)
-        rw, rd = rz, rx
+    floors = house_floors(c)
+    eave = house_geometry()["wall_height"]
+    w.clear(a, b, A + 1, B + 1, p.y + eave, Y + 2)
+    if len(floors) == 2:
+        two_storey_roofs(p, c, floors[1], rx)
+    elif c["family"] == "l_court":
+        # 两翼各六格进深，院内挑出两格，外侧一格；正脊在内角上方转弯。
+        corner = p.local(0, 0, 0, facing + 2)
+        roof(corner.local(0, 0, 3), rx, 4, eave, hip=2, join=1)
+        roof(corner.local(3, 0, 0, 1), rz, 4, eave, hip=2, join=-1)
     else:
-        roofp = p
-        rw, rd = rx, rz
-    w.clear(a, b, A + 1, B + 1, y + 1 + ht, Y + 2)
-    if two:
-        for x in range(a, A + 1):
-            for z in range(b, B + 1):
-                for j in range(y + 4, y + ht + 1):
-                    if "deepslate" in w.get((x, j, z), ""):
-                        w.put(x, j, z, None)
-    for q in range(4):
-        length, dep = (rx, rz) if q % 2 == 0 else (rz, rx)
-        e = p.local(0, 0, 0, q).local(0, 0, dep - 1)
-        for u in range(-length + 1, length):
-            st = e.get(u, 0, 0) or ""
-            if "door" in st:
-                continue
-            for j in range(ht):
-                orig = e.get(u, j, 0) or ""
-                if "door" in orig or "ladder" in orig:
-                    continue
-                if "glass" in orig:
-                    e.put(u, j, 0, k.grille(q, "方"))
-                if j in (ht - 1, 4):
-                    e.put(u, j, 0, k.beamx(q))
+        roofp = p.local(0, 0, 0, 1) if rz > rx else p
+        roof(roofp, max(rx, rz), min(rx, rz), eave, hip=2 if max(rx, rz) >= 6 else 1)
     if id == "house_014":
         # 北侧正对三驿主街。偏右设晒台，西山墙退成檐下坐凳。
         back = p.local(0, 0, -rz + 1, 2)
-        facade(back, rx - 1, 4, "wall", span=5, trim="方")
+        facade(back, rx - 1, 3, "wall", span=5, trim="方")
         for u in (-7, -2, 3, 7):
             back.pillar(u, 1, 0, 3)
             back.put(u, 3, 2, k.support(2), 2)
@@ -362,8 +400,10 @@ def residential(w, id):
             back.put(u, 3, 1, k.beamx(2))
         back.put(0, 0, 1, slab("spruce"))
         west = p.local(-rx + 1, 0, 0, 3)
-        facade(west, rz - 1, 4, "wall", trim="长")
+        facade(west, rz - 1, 3, "wall", trim="长")
         bench(west.local(0, 0, 1), 1)
+        # 独立的小坡顶从主屋挑到西山墙，窗下留长凳。
+        roof(back.local(4, 0, 0), 4, 2, 4, hip=1)
     elif id == "house_002":
         e = p.local(0, 0, -rz + 1, 2)
         lip(e, rx, 3, 2, posts=(-3, 3))
@@ -373,7 +413,7 @@ def residential(w, id):
         e.put(2, 0, 1, k.pot())
     elif id == "house_012":
         e = p.local(0, 0, rz - 1)
-        facade(e, rx - 1, 4, "living", span=3, trim="方")
+        facade(e, rx - 1, 3, "living", span=3, trim="方")
         facade(e.local(0, 5, 0), rx - 1, 3, "screen", span=3, trim="长")
         for u in (-3, 0, 3):
             e.pillar(u, 1, 0, 3)
@@ -388,34 +428,10 @@ def residential(w, id):
         lip(e.local(0, 0, 1), 4, 4, 2)
         for u in (-2, 2):
             e.put(u, 0, 1, slab("spruce"))
-        for x in (-4, 4):
-            for v in (-4, 2, 4):
-                p.put(x, 2, v, k.support(1 if x > 0 else 3))
-    if two:
-        back = 1 if facing == 2 else -1
-        rear = p.local(0, 5, 3 * back)
-        low = p.local(0, 0, -3 * back)
-        for x in [-rx + 1, rx - 1]:
-            for j in range(-2, 3):
-                if not rear.get(x, 1, j):
-                    rear.put(x, 1, j, k.wall)
-                if not rear.get(x, 2, j):
-                    rear.put(x, 2, j, k.wall)
-                rear.put(x, 3, j, k.beamx(1))
-            low.pillar(x, 0, 0, 4)
-        roof(rear, rx + 1, 3, 4, hip=2)
-        roof(low.local(0, 0, 0, 1), 3, rx, 5, hip=1)
-        for x in (-rx + 1, rx - 1):
-            for z in (1 * back, 5 * back):
-                rear.pillar(x, z - 3 * back, 0, 3)
-    else:
-        roof(roofp, rw, rd, ht, hip=2 if rw >= 6 else 1)
-    if id == "house_014":
-        # 独立的小坡顶从主屋挑到西山墙，窗下留长凳，背街不另开门户。
-        for u in range(1, 8):
-            back.put(u, 4, 1, k.beamx(2))
-        roof(back.local(4, 0, 0), 4, 2, 4, hip=1)
-    entrance_lamps(w, c["entrance"], facing)
+    for level, floor in enumerate(floors):
+        upper = floors[level + 1] if level + 1 < len(floors) else ()
+        house_walls(w, floor, p.y + house_geometry()["storey_height"] * level, upper)
+    entrance_lamps(w, c, facing, floors[0])
 
 
 def kiosk(p, title):

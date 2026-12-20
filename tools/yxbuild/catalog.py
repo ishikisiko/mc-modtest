@@ -331,6 +331,7 @@ job('yxDungeonLoot', 'dungeon_loot', '-m tools.dungeons.loot --out build/generat
 job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
     [*CITY_CODE, *WORLD, *MODSET, *MANOR, 'tools/language_assets.py', 'blueprints/qianji/**', 'tools/qianji/**',
      'tools/tianheng/**', 'blueprints/tianheng/**', FONT], package=False, node=True, exclude=DUNGEON_LOOT)
+DONGHUANG_HOUSES = BLUEPRINT + 'regional/v2/cities/donghuang.json'
 CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**', 'config/roads/prototype.json',
               'tools/tianheng/components.py', 'tools/tianheng/runtime.py', 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',
               'tools/road_port_sources.py', *READER,
@@ -349,7 +350,7 @@ for region in REGIONS:
              AUTHOR + 'beiyuan.npz', AUTHOR + region + '.*', AUTHOR + region + '_market.npz',
              CAPITAL + 'renovation/*.py', CAPITAL + 'renovation/region_rules/' + region + '.py', *RENOVATION[2:]]
     if region == 'donghuang':
-        local.append(RULES_11)
+        local.extend([RULES_11, DONGHUANG_HOUSES])
     job('yxCity' + title, 'city_' + region, '-m tools.yxbuild.cities city ' + region,
         [*CITY_TOOLS, *local], package=False,
         upstream={'capital_donors': [p.removesuffix('**') + 'capital_' + region + '/**' for p in CITY_RESOURCE],
@@ -365,7 +366,7 @@ for region in REGIONS:
         [*ROAD_CODE, PORTS[region]], package=False, upstream={'gate_window_' + region: ['request.json', 'data/**']})
 
 job('generateProvinceCapitalV11Assets', V11, '-m tools.yxbuild.cities finalize',
-    [*CITY_TOOLS, *RENOVATION, 'tools/npcgen/street.py', RULES_11, *WORLD, 'tools/regiongen/**', 'tools/yunshan/**',
+    [*CITY_TOOLS, *RENOVATION, DONGHUANG_HOUSES, 'tools/npcgen/street.py', RULES_11, *WORLD, 'tools/regiongen/**', 'tools/yunshan/**',
      DATA + 'world_sim/rules.json', 'blueprints/worldplan/yunshan_placeholder_v1.json'],
     exclude=DUNGEON_LOOT, upstream={'capital_rules': ['*/rules.json'], 'capital_common': ['resources/**'],
               'capital_world': ['resources/**', 'hashes.json'],

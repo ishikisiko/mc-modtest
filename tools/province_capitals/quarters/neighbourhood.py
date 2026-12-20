@@ -1,7 +1,5 @@
 """折街市厅以及正对东荒主街和城门的两处住宅。"""
 
-from province_capitals.renovation.steps import tread
-
 from .architecture import bench, facade, lip, patio, roof
 from .hall import court_floor, garden, lattice_panel, plaque, stone_lamp
 from .kit import FLAG, GRASS, STREET, slab, stair
@@ -14,6 +12,33 @@ from .streetlife import (
     split_banner,
     tray,
 )
+
+
+def market_steps(w):
+    """市厅前阶沿接巷的实际半格标高向东拓宽，西侧让开 09 号联宅。"""
+    path = next(row["points"] for row in w.c["access_paths"] if row["building_id"] == "market")
+    start, _, head = path[0]
+    left, right = start - 1, start + 5
+    for x, feet, z in path:
+        y = feet - 1
+        surface = w.get((x, y, z))
+        if x != start or not surface:
+            raise ValueError(("市厅前阶缺少直行接巷", x, y, z))
+        # 两端灯座只落在整砖上，下面仍沿用三格宽的巷道。
+        full = "_slab[" not in surface and "_stairs[" not in surface
+        landing = y == w.ground[z, x] and full
+        if z == head and not full:
+            raise ValueError(("市厅门台缺少整砖", x, y, z))
+        for u in range(left, right + 1):
+            for h in range(int(w.ground[z, u]), y):
+                w.put(u, h, z, w.k.foot)
+            w.put(u, y, z, surface)
+            if u in (left, right) and (z == head or landing):
+                w.put(u, y + 1, z, w.k.foot)
+                stone_lamp(w.frame(u, y + 2, z))
+        if landing:
+            return
+    raise ValueError("市厅前阶缺少落地平台")
 
 
 def trading_house(w):
@@ -101,17 +126,7 @@ def trading_house(w):
     for x in range(110, 135):
         for h in [15, 16]:
             w.put(x, h, 370, k.st)
-    w.clear(121, 371, 128, 375, 15, 22)
-    for x in range(121, 128):
-        for z in range(371, 375):
-            y = 17 - max(0, z - 372)
-            w.put(x, y, z, k.foot)
-            if z > 371 and 121 < x < 127:
-                w.put(x, y, z, tread(STREET, (0, -1)))
-            if x in (121, 127):
-                w.put(x, y + 1, z, k.foot)
-                if z in (371, 374):
-                    stone_lamp(w.frame(x, y + 2, z))
+    market_steps(w)
     # 市厅的工作位和聚谈位。
     for x, z in ((112, 351), (123, 360)):
         p.w.put(x, 18, z, None)
@@ -127,7 +142,6 @@ def house_life(w, which):
                 b.put(u, 0, 0, k.panel(b.q))
                 b.put(u, 1, 0, k.grille(b.q, "长" if u < 0 else "回"))
                 b.put(u, 2, 0, k.grille(b.q, "方"))
-                b.put(u, 3, 0, k.beamx(b.q))
             b.put(u, -1, 2, k.flag(u % 3, True))
         for u in (-7, -2, 3, 7):
             b.pillar(u, 1, 0, 3)
@@ -207,14 +221,15 @@ def house_life(w, which):
         for u in range(-2, 3):
             p.put(u, -1, 5, stair("stone_brick", 2))
         garden(p.local(10, -1, 3), 2, 2)
-        for u in [-4, 4]:
-            for v in (-5, -2, 0):
-                p.put(u, 0, v, k.st)
-                for h in range(1, 4):
-                    p.put(u, h, v, k.post(8))
-                p.put(u, 4, v, k.support(1 if u > 0 else 3), 2)
-        for x in range(-4, 5):
-            if p.get(x, 8, 1) == k.beam:
-                p.put(x, 8, 1, k.beamx(0))
+        # 二楼两侧的小檐落在同一排柱头上，空出门前的开间。
+        for side in (-1, 1):
+            e = p.local(side * 3, 0, -2, 1 if side > 0 else 3)
+            lip(e, 2, 4, 2)
+            for u in range(-2, 3):
+                if u % 2:
+                    e.put(u, 3, 1, k.beamx(e.q))
+                else:
+                    e.pillar(u, 1, 0, 3)
+                    e.put(u, 3, 2, k.support(e.q))
         for i in (-1, 1):
             p.put(i, 3, 1, k.haunch(0, i < 0))

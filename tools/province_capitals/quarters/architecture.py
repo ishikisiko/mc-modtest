@@ -8,13 +8,20 @@ def divisions(start, end, span=4):
     return [start + round(i * (end - start) / n) for i in range(n + 1)]
 
 
-def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, snow=None, steep=0):
-    """低檐平出，内坡改台阶；端部收山。h 是最外一列的下表面。"""
+def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, snow=None, steep=0, *, join=0):
+    """低檐平出，内坡改台阶；端部收山。join 为曲尺两翼交接的脊端方向（±1）。"""
     k = p.k
     hip = min(hip, rz, max(0, rx - 1))
     if snow is None:
         snow = k.r == "beiyuan"
     hip = max(0, hip)
+
+    def outside(u, v):
+        # 从院角到外檐角沿 45° 分界。只让正端翼铺交线，另一翼的瓦、脊、山墙都止于线前。
+        if not join:
+            return False
+        end, eave = rx - join * u, rz - v
+        return end < eave or (end == eave and join < 0)
 
     def profile(d):
         if d < 2:
@@ -27,7 +34,7 @@ def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, snow=None, steep=0):
     low_crest = profile(rz - 1)[0] in (0, 2)
     for u in range(-rx, rx + 1):
         for v in range(-rz, rz + 1):
-            if open_top and abs(u) <= open_top[0] and abs(v) <= open_top[1]:
+            if outside(u, v) or (open_top and abs(u) <= open_top[0] and abs(v) <= open_top[1]):
                 continue
             du = rx - abs(u)
             dv = rz - abs(v)
@@ -47,9 +54,13 @@ def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, snow=None, steep=0):
             sign = 1 if u * v >= 0 else -1
             verge = sign if not open_top and du == hip and dv >= hip else 0
             diagonal = sign if du == dv and (du < hip or open_top) else 0
+            if join == 1 and rx - u == rz - v:
+                diagonal = 1
             variant = 1 if (u + v * 3) % 9 == 3 else 0
             for dy, block in k.shingle(q, form, lift, verge, diagonal, snow, grand, variant):
                 if dy >= 0 or not p.get(u, y + dy, v) or p.get(u, y + dy, v) == k.half():
+                    if d == 1 and lift and dy == 0:
+                        block = k.seated(block)
                     p.put(u, y + dy, v, block, 2)
             if d == 0 and not corner == 0 and not p.get(u, h - 1, v):
                 p.put(u, h - 1, v, k.soffit(q, grand > 0), 2)
@@ -73,11 +84,15 @@ def roof(p, rx, rz, h, hip=2, grand=0, open_top=None, snow=None, steep=0):
     if not open_top:
         half = rx - hip
         for u in range(-half, half + 1):
+            if outside(u, 0):
+                continue
             q = (p.q + (2 if u < 0 else 0)) % 4
             p.put(u, cy, 0, k.crest(q, abs(u) == half, grand > 0, low_crest), 2)
             if abs(u) == half and (grand or rx >= 5):
                 p.put(u, cy + 1, 0, k.chi(q) if grand else k.wing(q), 2)
         for u in (-half, half):
+            if outside(u, 0):
+                continue
             for j in range(h + profile(max(0, hip - 1))[1], cy):
                 if not p.get(u, j, 0) or p.get(u, j, 0) == k.half(True):
                     p.put(u, j, 0, k.beam, 2)

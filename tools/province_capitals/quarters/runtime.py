@@ -37,6 +37,7 @@ def assemble(w, out, street_floors=None):
             if (x,y,z) in w.changes:
                 w.put(x,y,z,state)
     count = trees.plant(w)
+    w.seat_lintels()
     w.check()
     trades = w.trades()
     states, banks, variants = components.emit(w, out)

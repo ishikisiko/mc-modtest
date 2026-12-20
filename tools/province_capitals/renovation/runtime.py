@@ -30,7 +30,8 @@ def identity(region, cfg, *, geometry_only=False):
     if 'rock_relief' in cfg:
         files.append(WORLD_RULES)
     if region == 'donghuang':
-        files.append(Path(__file__).parent/'region_rules/donghuang.py')
+        from province_capitals.regional.v2.common import CITY_INPUT
+        files.extend((Path(__file__).parent/'region_rules/donghuang.py', CITY_INPUT/'donghuang.json'))
     if cfg.get('masonry'):
         files.extend((ROOT/town_materials.SOURCE, ROOT/'tools/lord_manors/town_materials.py'))
     if cfg.get('streetscape'):

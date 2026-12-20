@@ -115,6 +115,12 @@ class District:
             )
         )
 
+    def seat_lintels(self):
+        # 主屋、侧廊和屋檐可能先后写同一格，以最终墙窗为准。敞廊和透空窗仍保留梁下净空。
+        for (x, y, z), state in self.changes.items():
+            if state in self.k.lintels and self.changes.get((x, y - 1, z)) in self.k.closed_panels:
+                self.changes[x, y, z] = self.k.seated(state)
+
     def check(self):
         conflict = self.original.intersection(self.changes)
         if conflict:
