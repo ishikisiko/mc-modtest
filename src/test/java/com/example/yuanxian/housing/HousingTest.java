@@ -4,10 +4,13 @@ import com.example.yuanxian.courtyard.*;
 import java.util.*;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.*;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.fml.loading.LoadingModList;
@@ -28,6 +31,36 @@ class HousingTest {
                 if(!registry.containsKey(id))Registry.register(registry,id,HousingBlocks.create(i,BlockBehaviour.Properties.of().noOcclusion().dynamicShape()));
             }
         }finally{registry.freeze();}}
+        var items = (MappedRegistry<Item>) BuiltInRegistries.ITEM;
+        synchronized (items) {
+            items.unfreeze();
+            try {
+                for (var group : HousingDetails.groups()) {
+                    var id = ResourceLocation.fromNamespaceAndPath("yuanxian", group.id());
+                    if (!items.containsKey(id)) {
+                        var item = Registry.register(items, id, new BlockItem(registry.get(id), new Item.Properties()));
+                        item.registerBlocks(Item.BY_BLOCK, item);
+                    }
+                }
+            } finally {
+                items.freeze();
+            }
+        }
+    }
+    @Test void pickingEachHousingDetailPreservesItsModelAndAllowsNewPlacementFacing() {
+        for (var group : HousingDetails.groups()) {
+            var id = ResourceLocation.fromNamespaceAndPath("yuanxian", group.id());
+            var block = (HousingDetailBlock) BuiltInRegistries.BLOCK.get(id);
+            for (var state : block.getStateDefinition().getPossibleStates()) {
+                var stack = state.getCloneItemStack(null, null, BlockPos.ZERO, null);
+                assertSame(BuiltInRegistries.ITEM.get(id), stack.getItem());
+                assertEquals(1, stack.getCount());
+                assertEquals(state.getValue(block.variants()) + 1, stack.get(DataComponents.CUSTOM_MODEL_DATA).value());
+                var facing = state.getValue(HousingDetailBlock.FACING).getOpposite();
+                var placement = block.defaultBlockState().setValue(HousingDetailBlock.FACING, facing);
+                assertEquals(state.setValue(HousingDetailBlock.FACING, facing), stack.get(DataComponents.BLOCK_STATE).apply(placement));
+            }
+        }
     }
     @Test void approvedTwelveTemplatesParseEveryActualRegistryState(){
         assertEquals(12,HousingTemplates.all().size());assertEquals(6,HousingTemplates.players().size());

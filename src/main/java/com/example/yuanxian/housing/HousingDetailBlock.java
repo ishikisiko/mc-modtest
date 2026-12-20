@@ -1,10 +1,12 @@
 package com.example.yuanxian.housing;
 
-import com.example.yuanxian.courtyard.CourtyardAssemblyItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
@@ -30,5 +32,13 @@ public abstract class HousingDetailBlock extends Block {
     @Override protected boolean isPathfindable(BlockState state,PathComputationType type){return false;}
     @Override public BlockState getStateForPlacement(BlockPlaceContext context){return defaultBlockState().setValue(FACING,context.getHorizontalDirection().getOpposite());}
     @Override protected BlockState rotate(BlockState state,Rotation rotation){return state.setValue(FACING,rotation.rotate(state.getValue(FACING)));}
-    @Override public ItemStack getCloneItemStack(BlockState state,HitResult hit,LevelReader level,BlockPos pos,Player player){return CourtyardAssemblyItem.stack(asItem(),state.getValue(variants()));}
+    @Override
+    public ItemStack getCloneItemStack(BlockState state, HitResult hit, LevelReader level, BlockPos pos, Player player) {
+        var stack = new ItemStack(this);
+        int variant = state.getValue(variants());
+        // 与住宅掉落表一致：只带回款式，放置朝向由玩家决定。
+        stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(variants(), variant));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(variant + 1));
+        return stack;
+    }
 }
