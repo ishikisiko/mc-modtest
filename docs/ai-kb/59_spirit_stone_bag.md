@@ -2,7 +2,7 @@
 
 `yuanxian:spirit_stone_bag` 是不可堆叠物品，创造栏与皮革/线/下品灵石合成可得。物品栏和副手生效；原版工作台合成先潜行右键取出一叠。对空右键切换自动收纳；瞄着工作台时普通右键按原版规则交互工作台。自动收纳切换只影响入袋，暂停的袋仍可支付。
 
-数量没有固定容量上限；扫描间隔唯一来源为 `data/yuanxian/spirit_stones/bag.json`。取出时才按实际物品堆叠上限生成一叠。`tools/gen_spirit_stone_bag.py` 维护模型、配方、发现进度、袋标签和双语名称/提示；沿用原版 bundle 图标，不新增容器 GUI。
+数量没有固定容量上限；扫描间隔唯一来源为 `data/yuanxian/spirit_stones/bag.json`。取出时才按实际物品堆叠上限生成一叠。`tools/gen_spirit_stone_bag.py` 维护模型、配方、发现进度、袋标签和名称提示。物品栏使用独立的 16×16 图标，手持、掉落和展示框使用 [灵石袋模型](../../tools/spirit_stone_bag_model.py) 导出的立体袋身、灵石扣和流苏。图标和展开贴图原稿在 [tools/art/spirit_stones](../../tools/art/spirit_stones/)。
 
 ## 存储与事务
 

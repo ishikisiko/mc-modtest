@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import unittest
 from tools import gen_spirit_stone_bag as assets
+from tools.equipment.mesh import read_obj
 from tools.spirit_stone_bag_evidence import stored,bag_spec,counted_bag_spec,BAG,STONE,LEDGER,HUGE
 from tools.modal_runner import remote
 ROOT=Path(__file__).resolve().parents[2]
@@ -13,6 +14,17 @@ class SpiritStoneBagResourcesTest(unittest.TestCase):
         self.assertEqual(1,sum(i=={'tag':'c:spirit_stones/low_grade'} for i in recipe['ingredients']))
         self.assertEqual({'id':BAG,'count':1},recipe['result'])
         self.assertNotIn('spirit_stone_bags',str(recipe['ingredients']))
+    def test_bag_icon_and_held_mesh_are_both_owned_by_the_bag(self):
+        root = ROOT / 'src/main/resources/assets/yuanxian'
+        model = json.loads((root/'models/item/spirit_stone_bag.json').read_text())
+        self.assertEqual('neoforge:separate_transforms', model['loader'])
+        self.assertEqual('yuanxian:item/spirit_stone_bag', model['perspectives']['gui']['textures']['layer0'])
+        self.assertEqual('neoforge:obj', model['base']['loader'])
+        obj = root / model['base']['model'].split(':')[1]
+        faces = read_obj(obj.read_bytes(), obj.with_suffix('.mtl').read_bytes())
+        self.assertEqual({'yuanxian:item/spirit_stone_bag_surface'}, {f['texture'] for f in faces})
+        self.assertTrue({'silk', 'jade', 'tassel'} <= {f['part'] for f in faces})
+        self.assertTrue(all(0 <= v <= 1 for f in faces for uv in f['uv'] for v in uv))
     def test_unbounded_capacity_and_scan_values_have_one_bundled_source(self):
         rules=json.loads((ROOT/'src/main/resources/data/yuanxian/spirit_stones/bag.json').read_text())
         self.assertEqual({'collection_interval_ticks'},set(rules))

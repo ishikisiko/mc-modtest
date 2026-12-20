@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.211.1
+
+- 修复瞄准院宅细部时 Jade 无法显示图标、按鼠标中键取物时游戏崩溃的问题。取出的构件保留原款式，重新放置时可以改变朝向。
+- 东荒沿街住宅按每层房间的实际边界铺梁和盖瓦。驿西 15 号曲尺院的屋顶沿两翼转折，院心恢复露天。八城街区的封闭墙窗与上方叠梁之间加了垫木。
+- 东荒折街市厅前阶沿入户巷道的高度逐排铺设，四盏石灯落在完整石座上。请在新生成的州城查看建筑改动。
+- 灵石袋有了独立的背包图标和立体模型，手持、掉落和展示框都能看到袋口灵石、金托和朱色流苏。
+
 ## 0.211.0
 
 - 新建修仙大陆时，八城官道和山门支路先预留施工通道。山路可以沿崖绕行，跨谷架桥，穿山开石廊。地面接坡找不到合适路线时，保留可步行的工程路线。

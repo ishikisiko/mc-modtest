@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Spirit stone bag resources. Reuses the vanilla bundle icon; rules JSON stays authored."""
+"""灵石袋的立体模型、背包图标和物品资源。收纳规则由独立 JSON 维护。"""
 import argparse
 import json
+import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+
+from tools.spirit_stone_bag_model import model
+
 LANG = {
     'item.yuanxian.spirit_stone_bag': ('Spirit Stone Bag', '灵石袋'),
     'tooltip.yuanxian.spirit_stone_bag.balance': ('Stored: %s low-grade spirit stones', '已存：%s 枚下品灵石'),
@@ -17,8 +23,13 @@ LANG = {
 def encoded(value): return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()
 def outputs(root=ROOT):
     base = root/'src/main/resources'
+    art = root / 'tools/art/spirit_stones'
+    files, item = model(root)
     out = {
-        base/'assets/yuanxian/models/item/spirit_stone_bag.json': encoded({'parent':'minecraft:item/generated','textures':{'layer0':'minecraft:item/bundle'}}),
+        **{base / path: data for path, data in files.items()},
+        base/'assets/yuanxian/models/item/spirit_stone_bag.json': encoded(item),
+        base/'assets/yuanxian/textures/item/spirit_stone_bag.png': (art/'bag_icon.png').read_bytes(),
+        base/'assets/yuanxian/textures/item/spirit_stone_bag_surface.png': (art/'bag_surface.png').read_bytes(),
         base/'data/yuanxian/advancement/recipes/misc/spirit_stone_bag.json': encoded({'parent':'minecraft:recipes/root',
             'criteria':{'has_leather':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':['minecraft:leather']}]}},
             'has_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipe':'yuanxian:spirit_stone_bag'}}},
