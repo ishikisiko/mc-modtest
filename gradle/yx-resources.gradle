@@ -67,9 +67,14 @@ checks.each { taskName, owner ->
 def receipts = buildRoot.dir('yx/layers')
 def layerChecks = packaged.collect { owner, job ->
     tasks.register("yxCheckLayer_$owner", Exec) {
-        if (!yxBorrowed.containsKey(owner)) dependsOn job.task
+        def layer = yxBorrowed[owner]
+        if (!layer) dependsOn job.task
         yxReadLayers(delegate)
-        inputs.dir(yxBorrowed[owner] ?: generated.map { it.dir(owner) }).withPathSensitivity(PathSensitivity.RELATIVE)
+        if (layer && !layer.toPath().startsWith(projectDir.toPath())) {
+            inputs.property('externalFiles', providers.provider { yxExternalDigest(layer) })
+        } else {
+            inputs.dir(layer ?: generated.map { it.dir(owner) }).withPathSensitivity(PathSensitivity.RELATIVE)
+        }
         inputs.files(toolInputs, 'tools/yxbuild/resources.py').withPathSensitivity(PathSensitivity.RELATIVE)
         inputs.property('runtime', yxRuntime)
         def stamp = receipts.map { it.file("${owner}.json") }

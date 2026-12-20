@@ -1,6 +1,7 @@
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import org.gradle.work.ChangeType
@@ -28,6 +29,23 @@ class YxFileDigests {
         temp.setText(JsonOutput.toJson(records) + '\n', 'UTF-8')
         Files.move(temp.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
     }
+}
+
+// 固定源跨检出读取的目录在当前工程之外。Gradle 可能每次都为几万份外部文件
+// 重建快照；直接把实际路径和内容汇成一个输入。不能只看上次生成的 manifest。
+ext.yxExternalDigest = { File folder ->
+    def base = folder.toPath()
+    def index = new YxFileDigests()
+    Files.walk(base).withCloseable { entries ->
+        entries.forEach { path ->
+            if (!Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+                def name = base.relativize(path).toString().replace(File.separator, '/')
+                index.add(name, path.toFile())
+            }
+        }
+    }
+    def data = JsonOutput.toJson(index.records).getBytes('UTF-8')
+    HexFormat.of().formatHex(MessageDigest.getInstance('SHA-256').digest(data))
 }
 
 @CacheableTask
