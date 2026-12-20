@@ -133,6 +133,11 @@ class Building:
                     elif n == 3 and (x + z) % 3 == 1:
                         outward = next(p for p in adjacent((x, z)) if p not in footprint)
                         dx, dz = x - outward[0], z - outward[1]
+                        # 曲尺院的凹角由两个相邻的墙端围合。薄窗不能伸到墙端，
+                        # 否则两片窗纸在转角处会隔着半格空气，室内那格还可能是家具。
+                        if any((x + dx * depth + dz * side, z + dz * depth - dx * side) in self.interiors[level]
+                               for depth in range(self.wall_thickness) for side in (-1, 1)):
+                            continue
                         ew = bool(dz)
                         window = self.mat("WINDOW").split("[", 1)[0]
                         if window.endswith("_pane"):
@@ -179,10 +184,24 @@ class Building:
         support = self.cells.get((x, y - 1, z), (AIR, "", ""))[0]
         return support != AIR and self.clear_at(x, y, z) and self.clear_at(x, y + 1, z)
 
-    def opening(self, x, z, facing="south", door=True, floor=0):
-        for y in range(floor, floor + 3):
+    def door_frame(self, walls, dx, dz, read):
+        """实体门占两格，门楣贯穿墙厚；门扇两侧的薄窗换成同墙实垛。"""
+        for x, y, z in walls:
+            yield (x, y + 2, z), self.mat("FRAME_WOOD"), "frame"
+            for side in (-1, 1):
+                for height in (1, 2):
+                    p = (x + dz * side, y + height, z - dx * side)
+                    if (read(p) or AIR).split("[", 1)[0].endswith("_pane"):
+                        yield p, self.mat("WALL_MAIN"), "building"
+
+    def opening(self, x, z, facing="south", door=True, floor=0, thickness=1):
+        for y in range(floor, floor + (2 if door else 3)):
             self.clear((x, y, z))
         if door:
+            dx, dz = DIR[facing]
+            walls = [(x - dx * depth, floor, z - dz * depth) for depth in range(thickness)]
+            for pos, state, layer in self.door_frame(walls, dx, dz, lambda p: self.cells.get(p, (AIR,))[0]):
+                self.set(pos, state, layer)
             wood = self.mat("FRAME_WOOD").split(":", 1)[1].split("[", 1)[0].replace("stripped_", "")
             for suffix in ("_log", "_wood", "_planks"):
                 wood = wood.removesuffix(suffix)
@@ -206,7 +225,8 @@ class Building:
             for y in range(3):
                 self.clear((x, y, z - depth))
             self.reserved.add((x, 0, z - depth))
-        self.opening(x, z, door=not self.variant.get("open_hall") and not self.variant.get("passage"))
+        self.opening(x, z, door=not self.variant.get("open_hall") and not self.variant.get("passage"),
+                     thickness=thickness)
         self.entrance = (x, 0, self.d - 1)
         for zz in range(z + 1, self.d):
             self.set((x, -1, zz), self.exterior_floor, "floor")

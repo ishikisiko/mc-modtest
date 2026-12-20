@@ -534,10 +534,14 @@ class ManorPlanner:
         out=record['outside'];pos=record['cells'][-1];dx,dz=out[0]-pos[0],out[2]-pos[2]
         face=next(k for k,v in DIR.items() if v==(dx,dz))
         for cell in record['cells']:
-            for dy in range(record['headroom']):
+            for dy in range(2):
                 p=(cell[0],cell[1]+dy,cell[2])
                 if p in self.protected_fixtures:raise ValueError('门洞覆盖原有功能家具')
                 self.set(p,AIR,owner,'door_clearance')
+        for p, state, layer in template.door_frame(record['cells'], dx, dz, self.get):
+            if p in self.protected_fixtures:
+                raise ValueError('门框覆盖原有功能家具')
+            self.set(p, state, owner, layer)
         for dy in (0,1):self.set((pos[0],pos[1]+dy,pos[2]),props(material,facing=face,half='lower' if dy==0 else 'upper',hinge='left',open=False,powered=False),owner,'door')
         self.emit_floor(*out,owner+'_门前落脚','road')
         self.doors.append(record)
