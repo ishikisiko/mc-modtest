@@ -132,6 +132,17 @@ class ContentBundleTest(unittest.TestCase):
             content.archive(dest, [(path.relative_to(directory).as_posix(), path) for path in files(directory)])
         bundle.assemble(self.build, self.version, self.build / 'core.jar')
         bundle.verify(self.build, self.version, jar, None)
+        report = self.build / 'reports/yx/bundle-parity.json'
+        serial = report.read_bytes()
+        report.unlink()
+        bundle.verify(self.build, self.version, jar, None, parallel=True)
+        self.assertEqual(serial, report.read_bytes())
+        extra = self.build / 'with-extra.jar'
+        extra.write_bytes(jar.read_bytes())
+        with zipfile.ZipFile(extra, 'a') as dest:
+            dest.writestr('unexpected.json', b'{}')
+        with self.assertRaisesRegex(ValueError, '拆分结果'):
+            bundle.verify(self.build, self.version, extra, None, parallel=True)
         bundle.distribute(self.build, self.version)
         out = self.build / 'distributions/yuanxian'
         for side, count in (('client', 8), ('server', 4)):

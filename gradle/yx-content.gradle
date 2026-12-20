@@ -119,5 +119,6 @@ tasks.register('yxVerifyBundle', Exec) {
         include '*.py', '*.java'; exclude 'test_*'
     }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.file(root.file('reports/yx/bundle-parity.json'))
+    if (gradle.startParameter.maxWorkerCount > 1) args '--parallel'
     doFirst { args full.get().asFile, configurations.cityReferenceDeflater.singleFile }
 }

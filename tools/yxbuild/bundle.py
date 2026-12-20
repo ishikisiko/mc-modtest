@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import shutil
 import zipfile
@@ -87,10 +88,7 @@ def logical(path, reference, part=None):
     return result
 
 
-def verify(build, version, full, reference):
-    root = build / 'bundle'
-    manifest = check_manifest(root, version)
-    expected = logical(full, reference)
+def logical_parts(root, version, reference):
     combined, counts = {}, {}
     for part in PARTS:
         actual = logical(root / relative(part, version), reference, part)
@@ -99,6 +97,21 @@ def verify(build, version, full, reference):
             raise ValueError('跨包重复资源：' + str(sorted(duplicates)[:10]))
         counts[part] = len(actual)
         combined.update(actual)
+    return combined, counts
+
+
+def verify(build, version, full, reference, *, parallel=False):
+    root = build / 'bundle'
+    manifest = check_manifest(root, version)
+    # 两条路径各自打开归档、解码并计算摘要，不能用一边的回读结果代替另一边。
+    if parallel:
+        with ProcessPoolExecutor(max_workers=1) as pool:
+            baseline = pool.submit(logical, full, reference)
+            combined, counts = logical_parts(root, version, reference)
+            expected = baseline.result()
+    else:
+        expected = logical(full, reference)
+        combined, counts = logical_parts(root, version, reference)
     if combined != expected:
         raise ValueError(f'拆分结果与完整 JAR 不符：{difference(expected, combined)}')
     write(build / 'reports/yx/bundle-parity.json', dict(
@@ -117,10 +130,11 @@ if __name__ == '__main__':
     check = tasks.add_parser('verify')
     check.add_argument('full', type=Path)
     check.add_argument('jzlib', type=Path)
+    check.add_argument('--parallel', action='store_true')
     args = parser.parse_args()
     if args.action == 'assemble':
         assemble(args.build, args.version, args.core)
     elif args.action == 'dist':
         distribute(args.build, args.version)
     else:
-        verify(args.build, args.version, args.full, args.jzlib)
+        verify(args.build, args.version, args.full, args.jzlib, parallel=args.parallel)
