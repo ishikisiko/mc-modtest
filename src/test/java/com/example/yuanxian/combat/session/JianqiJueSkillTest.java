@@ -96,9 +96,12 @@ class JianqiJueSkillTest {
         assertTrue(charge.waveStopped()); assertFalse(charge.waveActive(1000));
     }
 
-    @Test void chargeScalesTravelAndKeepsExternalSessionAliveThroughTheLastStep() {
+    @Test void releasedWaveKeepsItsOwnHitsAndCooldownAfterFiveTickSwing() {
         assertEquals(30, skill.range(0));
         assertEquals(45, skill.range(255));
+        assertEquals(.4, skill.movementMultiplier());
+        assertEquals(30, skill.cooldownTicks(0));
+        assertEquals(35, skill.cooldownTicks(255));
         for (int elapsed = 0; elapsed <= skill.chargeTicks(); elapsed++) {
             var state = charge();
             long released = 100 + elapsed;
@@ -106,14 +109,27 @@ class JianqiJueSkillTest {
             int level = state.chargeLevel();
             var move = skill.releaseMove(styles, level);
             var action = new CombatSession(CombatTestData.basicSword());
-            action.startExternal(move, released, CombatTestData.QINGFENG_SWORD,
-                    ResourceLocation.withDefaultNamespace("overworld"), 0);
+            var world = ResourceLocation.withDefaultNamespace("overworld");
+            var receipt = new CombatSession.HeartContact(skill.id(), 8);
+            action.startExternal(move, released, CombatTestData.QINGFENG_SWORD, world, 0, true, receipt);
+            var wave = action.waveLedger();
+            assertEquals(action.revision(), wave.revision());
+            assertSame(receipt, wave.heartContact());
+            assertTrue(wave.markAttempted(42));
+            assertTrue(wave.markDurabilityCharged());
+            assertEquals(5, move.totalTicks());
+            assertFalse(CombatSessionManager.dodgeCancelAllowed(action, released + 4));
+            assertTrue(CombatSessionManager.dodgeCancelAllowed(action, released + 5));
+            assertTrue(action.tick(released + 5).stop().isPresent());
+            assertTrue(action.acceptIntent(released + 5, CombatTestData.QINGFENG_SWORD, world, 0).start().isPresent());
+            assertTrue(action.markAttempted(42));
+            assertFalse(wave.markAttempted(42));
+            assertFalse(wave.markDurabilityCharged());
             double range = skill.range(level);
             assertEquals(range, move.range());
-            assertEquals(skill.travelTicks(level), move.activeEndTick() - move.activeStartTick() + 1);
+            assertEquals(skill.releaseDelay(level) + skill.travelTicks(level) + skill.recoveryTicks(), skill.cooldownTicks(level));
             for (int i = 0; i < skill.travelTicks(level); i++) {
-                long tick = released + move.activeStartTick() + i;
-                assertTrue(action.tick(tick).stop().isEmpty(), "action must not expire mid-flight");
+                long tick = released + skill.releaseDelay(level) + i;
                 assertTrue(state.waveActive(tick));
                 state.advance(state.nextPosition(), false);
                 assertTrue(state.position().length() <= range + 1e-8);

@@ -4,7 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Bundled wave skill. CombatSession still owns the action, deduplication and damage bookkeeping. */
+/** 出手动作、弹道和本招再次可用的时间分开计算，共用同一次蓄力的数值。 */
 public record CombatSkillDefinition(ResourceLocation id, ResourceLocation school, int chargeTicks,
         int releaseTicks, int recoveryTicks, double speed, double range, double halfWidth,
         double halfHeight, int maximumTargets, double damageMultiplier, double chargeScale,
@@ -47,15 +47,15 @@ public record CombatSkillDefinition(ResourceLocation id, ResourceLocation school
     }
     public double range(int level) { return range * scale(level); }
     public int travelTicks(int level) { return (int) Math.ceil(range(level) / speed); }
+    public int cooldownTicks(int level) { return releaseDelay(level) + travelTicks(level) + recoveryTicks; }
     public AttackMoveDefinition releaseMove(CombatStyles registry, int level) {
         AttackMoveDefinition template = registry.move(feedbackMove).orElseThrow().move();
-        int delay = releaseDelay(level);
-        int end = delay + travelTicks(level) - 1;
-        int total = end + 1 + recoveryTicks;
+        int end = releaseTicks - 1;
+        int strike = Math.min(end, releaseDelay(level));
         // Presentation can change independently of the authored hit reaction; neither uses the melee hitbox.
-        return new AttackMoveDefinition(template.id(), template.displayKey(), template.kind(), total,
-                delay, end, damageMultiplier * scale(level), maximumTargets, range(level),
-                end + 1, total, registry.move(reactionMove).orElseThrow().move().reaction(), new AnimationDefinition(template.id(), total),
+        return new AttackMoveDefinition(template.id(), template.displayKey(), template.kind(), releaseTicks,
+                strike, end, damageMultiplier * scale(level), maximumTargets, range(level),
+                end, releaseTicks, registry.move(reactionMove).orElseThrow().move().reaction(), new AnimationDefinition(template.id(), releaseTicks),
                 template.hitbox(), Optional.empty(), template.feedback(),
                 new CameraCues(template.camera().hitPitchKick(), template.camera().hitRollKick(),
                         template.camera().hitFovPunch(), template.camera().swingLeanDegrees(), 0), Optional.empty());

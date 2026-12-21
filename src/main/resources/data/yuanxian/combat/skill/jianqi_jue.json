@@ -12,7 +12,7 @@
   "maximum_targets": 6,
   "damage_multiplier": 0.9,
   "charge_scale": 1.5,
-  "movement_multiplier": 0.6,
+  "movement_multiplier": 0.4,
   "launch_height": 1.2,
   "feedback_move": "yuanxian:basic_sword_02_horizontal_cut",
   "reaction_move": "yuanxian:basic_sword_04_diagonal_cut",

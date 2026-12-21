@@ -16,6 +16,7 @@
     "HeldImplementMotionMixin",
     "QuickWheelMouseMixin",
     "QuickUseCooldownMixin",
+    "SwordChargeSprintMixin",
     "PillCooldownOverlayMixin"
   ],
   "mixins": [

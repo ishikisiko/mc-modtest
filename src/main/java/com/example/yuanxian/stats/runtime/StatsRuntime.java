@@ -246,12 +246,21 @@ public final class StatsRuntime {
                 HEART_PHYSICAL_RESISTANCE, attributes.physicalResistance());
     }
 
+    public record AttackModifiers(double flat, double bonus, double multiplier) {}
+
+    public static AttackModifiers attackModifiers(LivingEntity attacker) {
+        return new AttackModifiers(value(attacker, ModStatsAttributes.DAMAGE_FLAT),
+                value(attacker, ModStatsAttributes.DAMAGE_BONUS), value(attacker, ModStatsAttributes.DAMAGE_MULTIPLIER));
+    }
+
     public static float outgoing(LivingEntity attacker, double base, double move) {
+        return outgoing(attacker, base, move, attackModifiers(attacker));
+    }
+
+    public static float outgoing(LivingEntity attacker, double base, double move, AttackModifiers modifiers) {
         requireServer(attacker);
-        DamageMath.Trace trace = DamageMath.calculate(base,
-                value(attacker, ModStatsAttributes.DAMAGE_FLAT), move,
-                List.of(value(attacker, ModStatsAttributes.DAMAGE_BONUS)),
-                value(attacker, ModStatsAttributes.DAMAGE_MULTIPLIER), StatsRules.bundled());
+        DamageMath.Trace trace = DamageMath.calculate(base, modifiers.flat(), move,
+                List.of(modifiers.bonus()), modifiers.multiplier(), StatsRules.bundled());
         OUTGOING.put(attacker, new Outgoing(attacker.level().getGameTime(), trace));
         return (float) trace.requestedDamage();
     }

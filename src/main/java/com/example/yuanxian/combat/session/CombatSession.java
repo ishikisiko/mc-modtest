@@ -331,6 +331,15 @@ public final class CombatSession {
 
     public long nextRevision() { return revision == Long.MAX_VALUE ? 1 : revision + 1; }
 
+    /** 出剑时分出命中记录。人物收招和后续连招都不能重置这一次的目标、耐久和心法触发记录。 */
+    CombatSession waveLedger() {
+        if (!isExternal()) throw new IllegalStateException("剑气只能从已经释放的招式发出");
+        var hits = new CombatSession(style);
+        hits.startExternal(currentMove(), actionStartTick, weaponId, worldId, facingYaw, paidArt, heartContact);
+        hits.revision = revision;
+        return hits;
+    }
+
     /** Consume a cancelled charge's advertised revision so it cannot be reused by a later action. */
     public void discardPendingAction() {
         if (hasActiveAction()) throw new IllegalStateException("Cannot discard a running action");

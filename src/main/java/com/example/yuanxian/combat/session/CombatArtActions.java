@@ -608,8 +608,8 @@ public final class CombatArtActions {
         return e.art.interruptOnDamage();
     }
     static void stop(LivingEntity player,String reason) {
-        MasteryVariants.forget(player.getUUID());
         Entry e=ENTRIES.remove(player.getUUID());if(e==null)return;
+        MasteryVariants.stop(e.heartContact, reason);
         send(player,e,CombatArtStatePayload.STOP,player.position());
         LOG.info("ADVANCED_ART player={} result=stop art={} reason={}",CombatCaster.name(player),e.art.id(),reason);
     }

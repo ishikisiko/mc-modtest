@@ -12,7 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.OptionalDouble;
 
-/** Continuous swept wave envelope. The earliest block touching ANY part stops the whole wave. */
+/** 飞行中心决定撞墙位置，招式原有的宽高只用于扫过实体。 */
 public final class CombatWaveResolver {
     private CombatWaveResolver() {}
 
@@ -29,6 +29,10 @@ public final class CombatWaveResolver {
         return CombatGeometry.segmentAabbContact(start, end, box.inflate(extents.x, extents.y, extents.z));
     }
 
+    static OptionalDouble blockContact(Vec3 start, Vec3 end, AABB box) {
+        return CombatGeometry.segmentAabbContact(start, end, box);
+    }
+
     public static Resolution resolve(LivingEntity player, CombatSession session, Vec3 start, Vec3 end,
                                      Vec3 extents, int maximumTargets) {
         AABB broad = new AABB(start, end).inflate(extents.x + 1.0E-6, extents.y + 1.0E-6, extents.z + 1.0E-6);
@@ -37,9 +41,10 @@ public final class CombatWaveResolver {
                 BlockPos.containing(broad.maxX, broad.maxY, broad.maxZ))) {
             wall = 0;
         } else {
-            for (VoxelShape shape : player.level().getBlockCollisions(player, broad)) {
+            var path = new AABB(start, end).inflate(1.0E-6);
+            for (VoxelShape shape : player.level().getBlockCollisions(player, path)) {
                 for (AABB box : shape.toAabbs()) {
-                    OptionalDouble hit = contact(start, end, extents, box);
+                    OptionalDouble hit = blockContact(start, end, box);
                     if (hit.isPresent()) wall = Math.min(wall, hit.getAsDouble());
                 }
             }

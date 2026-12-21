@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.UUID;
 
 final class MasteryVariants {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(MasteryVariants.class);
     private static final List<Pending> PENDING = new ArrayList<>();
     private MasteryVariants() { }
 
@@ -82,6 +83,17 @@ final class MasteryVariants {
                 effect.area();
             }
         }
+    }
+
+    static void stop(CombatSession.HeartContact cast, String reason) {
+        // 后续动作的打断不能误删上一招正常收招后仍在飞行的派生波。
+        PENDING.removeIf(effect -> {
+            if (effect.session.heartContact() != cast) return false;
+            if (!effect.rule.shape().equals("wave")) return true;
+            boolean completed = "COMPLETED".equals(reason);
+            LOG.debug("MASTERY_WAVE art={} action={} continue={}", effect.art.id(), reason, completed);
+            return !completed;
+        });
     }
 
     static void forget(UUID actor) { PENDING.removeIf(p -> p.caster.getUUID().equals(actor)); }
@@ -150,7 +162,10 @@ final class MasteryVariants {
             position = result.position();
             var lateral = new Vec3(direction.z, 0, -direction.x);
             for (int i = -2; i <= 2; i++) particle(position.add(lateral.scale(i * rule.get("width") / 4)));
-            return result.blocked() || traveled >= reach - .001 || hits >= rule.whole("targets");
+            if (!result.blocked() && traveled < reach - .001 && hits < rule.whole("targets")) return false;
+            LOG.debug("MASTERY_WAVE art={} stop={} position={} hits={}", art.id(),
+                    result.blocked() ? "WALL" : hits >= rule.whole("targets") ? "TARGETS" : "RANGE", position, hits);
+            return true;
         }
 
         List<Footprint> parts() {

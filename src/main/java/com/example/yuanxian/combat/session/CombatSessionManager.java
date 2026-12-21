@@ -289,6 +289,7 @@ public final class CombatSessionManager {
         NpcCombatRuntime.tick(server);
         com.example.yuanxian.cultivation.fate.SwordObsessionRuntime.tick(server);
         com.example.yuanxian.combat.runtime.DerivedSwordWaves.tick(server);
+        CombatSkillActions.tickWaves(server);
         MasteryVariants.tick(server);
         com.example.yuanxian.combat.runtime.SwordArmorBreak.tick(server);
         com.example.yuanxian.combat.elemental.ElementalEffects.tick(server);
@@ -361,8 +362,6 @@ public final class CombatSessionManager {
                         Optional<CombatHitResolver.StepSweep> sweep = Optional.ofNullable(STEP_SWEEPS.get(actor.getUUID()))
                                 .filter(record -> record.revision() == session.revision()).map(StepRecord::sweep);
                         CombatArtActions.resolve(player, session, sweep, frame);
-                    } else {
-                        CombatSkillActions.resolve(player, session);
                     }
                 } else if (move.isActiveTick(actionTick)) {
                     Optional<CombatHitResolver.StepSweep> sweep = Optional.ofNullable(STEP_SWEEPS.get(actor.getUUID()))
@@ -470,6 +469,7 @@ public final class CombatSessionManager {
         if (actor instanceof ServerPlayer player) interrupt(player, CombatStopReason.DISALLOWED, true);
         else if (actor instanceof NpcEntity npc) interruptNpc(npc, CombatStopReason.DISALLOWED, true);
         CombatArtActions.remove(actor.getUUID());
+        CombatSkillActions.cancelFlight(actor);
         com.example.yuanxian.combat.elemental.ElementalEffects.forget(actor.getUUID());
     }
 
@@ -515,6 +515,8 @@ public final class CombatSessionManager {
         if(reason==CombatStopReason.MODE_CHANGED || reason==CombatStopReason.DEATH || reason==CombatStopReason.DIMENSION_CHANGED) {
             com.example.yuanxian.combat.elemental.ElementalEffects.forget(player.getUUID());
             ElementalFields.forget(player.getUUID());
+            CombatSkillActions.cancelFlight(player);
+            MasteryVariants.forget(player.getUUID());
         }
         CombatArtActions.stop(player, reason.name());
         CombatSkillActions.stop(player, reason.name());
@@ -555,6 +557,7 @@ public final class CombatSessionManager {
     }
 
     private static void updateCommitment(LivingEntity player, AttackMoveDefinition move, int actionTick) {
+        if (CombatSkillActions.has(player)) return; // 挥剑不再套用近战减速
         double amount = CombatArtActions.elemental(player)
                 ? com.example.yuanxian.combat.elemental.ElementalRules.number("cast_movement_multiplier",.1,1)-1 : commitmentAt(move, actionTick);
         if (amount == 0.0) {
@@ -592,7 +595,8 @@ public final class CombatSessionManager {
         player.setYBodyRot(start.facingYaw());
         player.setYHeadRot(start.facingYaw());
         player.setSprinting(false);
-        setCommitment(player, STRIKE_COMMITMENT);
+        if (CombatSkillActions.has(player)) clearCommitment(player);
+        else setCommitment(player, STRIKE_COMMITMENT);
         if (player instanceof NpcEntity npc) {
             npc.syncCombat(SESSIONS.get(npc.getUUID()), npc.level().getGameTime(), false);
             NpcCombatRuntime.checkpoint(npc);
@@ -624,8 +628,6 @@ public final class CombatSessionManager {
     }
 
     public static Object masteryContact(LivingEntity attacker) {
-        var skill = CombatSkillActions.masteryContact(attacker);
-        if (skill != null) return skill;
         var session = SESSIONS.get(attacker.getUUID());
         return session == null ? null : session.heartContact();
     }

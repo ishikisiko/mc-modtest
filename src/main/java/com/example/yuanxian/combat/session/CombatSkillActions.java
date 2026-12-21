@@ -1,5 +1,6 @@
 package com.example.yuanxian.combat.session;
 
+import com.example.yuanxian.combat.art.ArtCooldowns;
 import com.example.yuanxian.combat.definition.CombatSkillDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.definition.WeaponDefinition;
@@ -12,12 +13,15 @@ import com.example.yuanxian.combat.runtime.CombatHitResolver;
 import com.example.yuanxian.combat.runtime.CombatWaveResolver;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.fate.FateService;
+import com.example.yuanxian.cultivation.fate.FateActors;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueEffects;
 import net.minecraft.resources.ResourceLocation;
 import com.example.yuanxian.combat.runtime.CombatCaster;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -35,19 +39,18 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
-/** Charge/wave metadata. Only CombatSessionManager calls this; no second action authority. */
+/** 人物只持有蓄力和挥剑动作。已付费的剑气沿原出射方向独立飞行。 */
 public final class CombatSkillActions {
     private static final Logger LOGGER = LoggerFactory.getLogger(CombatSkillActions.class);
     private static final Map<UUID, Entry> ENTRIES = new HashMap<>();
+    private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();
+    private static final ArtCooldowns COOLDOWNS = new ArtCooldowns();
     private CombatSkillActions() {}
     public record Choice(ResourceLocation technique, int grade, CombatSkillDefinition skill, int baseCost) {}
     private record Entry(CombatSkillSession state, ItemStack held, int slot, ResourceLocation dimension) {}
+    private record Flight(CombatSkillSession state, CombatSession hits, CombatDamageService.WaveWeapon weapon) {}
 
     static boolean has(LivingEntity player) { return ENTRIES.containsKey(player.getUUID()); }
-    static Object masteryContact(LivingEntity player) {
-        Entry entry = ENTRIES.get(player.getUUID());
-        return entry == null || entry.state().charging() ? null : entry.state();
-    }
 
     static boolean charging(LivingEntity player) {
         Entry e = ENTRIES.get(player.getUUID()); return e != null && e.state().charging();
@@ -90,13 +93,17 @@ public final class CombatSkillActions {
     public record Presentation(int remaining,int total,int charge,long cost) {}
     public static Presentation presentation(LivingEntity player,Choice choice) {
         Entry e=ENTRIES.get(player.getUUID());
-        if(e==null || !e.state().technique().equals(choice.technique()))
-            return new Presentation(0,0,-1,com.example.yuanxian.cultivation.growth.TechniqueGrowth.cost(choice.baseCost(),
+        long now = CombatCaster.level(player).getGameTime();
+        if (e == null || !e.state().technique().equals(choice.technique())) {
+            String id = choice.technique().toString();
+            return new Presentation(COOLDOWNS.remaining(player.getUUID(), id, now), COOLDOWNS.duration(player.getUUID(), id),
+                    -1,com.example.yuanxian.cultivation.growth.TechniqueGrowth.cost(choice.baseCost(),
                     com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(player, choice.technique()).costMultiplier()));
-        var state=e.state();long now=CombatCaster.level(player).getGameTime();
+        }
+        var state=e.state();
         if(state.charging())return new Presentation(0,0,
                 (int)Math.clamp((now-state.chargeStartTick())*100/state.skill().chargeTicks(),0,100),state.costAt(now));
-        int total=state.skill().releaseDelay(state.chargeLevel())+state.skill().travelTicks(state.chargeLevel())+state.skill().recoveryTicks();
+        int total=state.skill().cooldownTicks(state.chargeLevel());
         int remaining=(int)Math.clamp(state.releaseTick()+total-now,0,total);
         return new Presentation(remaining,total,-1,state.costAt(now));
     }
@@ -107,6 +114,7 @@ public final class CombatSkillActions {
         if (choice.isEmpty()) return reject(player, "NO_TECHNIQUE");
         Choice c = choice.get();
         long now = CombatCaster.level(player).getGameTime();
+        if (!COOLDOWNS.ready(player.getUUID(), c.technique().toString(), now)) return reject(player, "COOLDOWN");
         CombatSkillSession state = new CombatSkillSession(c.skill(), c.technique(), c.baseCost(), now, session.nextRevision(),
                 com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(player, c.technique()));
         ENTRIES.put(player.getUUID(), new Entry(state, player.getMainHandItem(), CombatCaster.slot(player),
@@ -126,9 +134,9 @@ public final class CombatSkillActions {
     }
     static void tickCharge(LivingEntity player) {
         Entry e = ENTRIES.get(player.getUUID());
-        if (e != null && e.state().charging() && e.state().full(CombatCaster.level(player).getGameTime())) {
-            CombatSessionManager.handleReleaseIntent(player);
-        }
+        if (e == null || !e.state().charging()) return;
+        player.setSprinting(false);
+        if (e.state().full(CombatCaster.level(player).getGameTime())) CombatSessionManager.handleReleaseIntent(player);
     }
     static Optional<CombatSession.StartEvent> release(LivingEntity player, CombatSession session) {
         Entry e = ENTRIES.get(player.getUUID());
@@ -146,26 +154,44 @@ public final class CombatSkillActions {
         }
         state.release(now, player.position().add(0, state.skill().launchHeight(), 0), player.getLookAngle(),
                 cost, FateService.effect(player, "skill_refund_fraction"));
+        int cooldown = state.skill().cooldownTicks(state.chargeLevel());
+        COOLDOWNS.start(player.getUUID(), state.technique().toString(), now, cooldown);
         if(player instanceof com.example.yuanxian.entity.npc.NpcEntity npc)
-            com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc,state.technique(),now+state.skill().releaseDelay(state.chargeLevel())
-                    +state.skill().travelTicks(state.chargeLevel())+state.skill().recoveryTicks());
+            com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc,state.technique(),now+cooldown);
         CombatSession.StartEvent start = session.startExternal(com.example.yuanxian.combat.runtime.CombatDisciplines.scale(
                         state.skill().releaseMove(CombatStyles.bundled(), state.chargeLevel()),
                         com.example.yuanxian.combat.runtime.CombatDisciplines.consume(player, "sword") * state.growthDamageMultiplier(), 0), now,
                 net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()),
                 e.dimension(), player.getYRot(), cost > 0, new CombatSession.HeartContact(state.technique(), cost));
+        FLIGHTS.put(player.getUUID(), new Flight(state, session.waveLedger(), CombatDamageService.WaveWeapon.capture(player)));
         // Metadata precedes START so the client can use skill timing for the ordinary release clip.
         send(player, state, Phase.RELEASED, state.origin(), state.direction());
         LOGGER.info("SWORD_QI player={} t={} result=released skill={} revision={} charge={} cost={}",
                 CombatCaster.name(player), now, state.skill().id(), state.revision(), state.chargeLevel(), cost);
         return Optional.of(start);
     }
-    static void resolve(LivingEntity player, CombatSession session) {
-        Entry e = ENTRIES.get(player.getUUID());
-        if (e == null) return;
-        CombatSkillSession state = e.state();
+    static void tickWaves(MinecraftServer server) {
+        COOLDOWNS.prune(server.overworld().getGameTime());
+        for (var id : List.copyOf(FLIGHTS.keySet())) {
+            var flight = FLIGHTS.get(id);
+            if (flight == null) continue;
+            var player = FateActors.find(server, id);
+            if (player == null || !CombatCaster.active(player)
+                    || !flight.hits().worldId().equals(player.level().dimension().location())) {
+                if (player == null) FLIGHTS.remove(id);
+                else cancelFlight(player);
+                continue;
+            }
+            if (!flight.state().waveActive(player.level().getGameTime())) continue;
+            TechniqueGrowthRuntime.withCombatAction(flight.state(), () -> resolve(player, flight));
+            if (flight.state().waveStopped()) FLIGHTS.remove(id, flight);
+        }
+    }
+
+    private static void resolve(LivingEntity player, Flight flight) {
+        CombatSkillSession state = flight.state();
+        CombatSession session = flight.hits();
         long now = CombatCaster.level(player).getGameTime();
-        if (!state.waveActive(now)) return;
         Vec3 extents = CombatWaveResolver.extents(state.direction(), session.facingYaw(),
                 state.skill().halfWidth() * state.scale(), state.skill().halfHeight() * state.scale());
         CombatWaveResolver.Resolution result = CombatWaveResolver.resolve(player, session, state.position(),
@@ -181,11 +207,10 @@ public final class CombatSkillActions {
             var extraMove = extra ? com.example.yuanxian.combat.runtime.CombatDisciplines.scale(
                     state.skill().releaseMove(CombatStyles.bundled(), state.chargeLevel()),
                     variant.get("damage") * state.growthDamageMultiplier(), 0) : null;
-            CombatDamageService.DamageResult damage = extra
-                    ? CombatDamageService.applyMasteryVariant(player, contact.target(), extraMove, session, 1, null, 0)
-                    : CombatDamageService.apply(player, contact.target(), move, session);
+            var damage = CombatDamageService.applyWave(player, contact.target(), extra ? extraMove : move,
+                    session, flight.weapon(), extra);
             // Enchantment retaliation/death can synchronously interrupt the owner inside hurt().
-            if (ENTRIES.get(player.getUUID()) != e || !session.hasActiveAction()) return;
+            if (FLIGHTS.get(player.getUUID()) != flight || !player.isAlive()) return;
             if (damage.successful()) {
                 if (extra) continue;
                 if (damage.actualDamage() > 0 && state.claimMastery()) com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(player, state.technique());
@@ -217,13 +242,23 @@ public final class CombatSkillActions {
         Entry e = ENTRIES.remove(player.getUUID());
         if (e == null) return;
         CombatSkillSession state = e.state();
-        send(player, state, Phase.STOPPED, state.charging() ? player.position() : state.position(),
-                state.charging() ? player.getLookAngle() : state.direction());
+        if (!state.charging()) {
+            LOGGER.info("SWORD_QI player={} t={} result=swing_end reason={} revision={}",
+                    CombatCaster.name(player), player.level().getGameTime(), reason, state.revision());
+            return;
+        }
+        send(player, state, Phase.STOPPED, player.position(), player.getLookAngle());
         LOGGER.info("SWORD_QI player={} t={} result=cancelled reason={} revision={}",
                 CombatCaster.name(player), CombatCaster.level(player).getGameTime(), reason, state.revision());
     }
-    static void remove(UUID id) { ENTRIES.remove(id); }
-    static void clear() { ENTRIES.clear(); }
+    static void cancelFlight(LivingEntity player) {
+        var flight = FLIGHTS.remove(player.getUUID());
+        if (flight == null) return;
+        var state = flight.state();
+        send(player, state, Phase.STOPPED, state.position(), state.direction());
+    }
+    static void remove(UUID id) { ENTRIES.remove(id); FLIGHTS.remove(id); }
+    static void clear() { ENTRIES.clear(); FLIGHTS.clear(); COOLDOWNS.clear(); }
     static boolean reject(LivingEntity player, String reason) {
         LOGGER.info("SWORD_QI player={} t={} result=rejected reason={}",
                 CombatCaster.name(player), CombatCaster.level(player).getGameTime(), reason);

@@ -144,12 +144,19 @@ class CombatDataTest(unittest.TestCase):
         data = combat_data.load()
         self.assertEqual((), data.issues)
         self.assertEqual(["yuanxian:basic_sword", "yuanxian:basic_spear", "yuanxian:basic_fist"], list(data.styles))
-        self.assertEqual(["yuanxian:qingfeng_sword", "yuanxian:lingxiao_spear", "yuanxian:xuantie_gauntlet", "yuanxian:guiyan_sword", "yuanxian:zhenyue_ruler",
-                          "yuanxian:zhuji_baiqing_lingyun_gauntlet", "yuanxian:jindan_jinwu_gauntlet"],
-                         list(data.weapons))
+        indexed = self.read(combat_data.INDEX_FILE)["weapons"]
+        self.assertEqual(indexed, list(data.weapons))
+        self.assertTrue({"yuanxian:qingfeng_sword", "yuanxian:lingxiao_spear", "yuanxian:xuantie_gauntlet",
+                         "yuanxian:guiyan_sword", "yuanxian:zhenyue_ruler", "yuanxian:zhuji_baiqing_lingyun_gauntlet",
+                         "yuanxian:jindan_jinwu_gauntlet", "yuanxian:xuantie_sword"} <= set(indexed))
         self.assertEqual(15, len(list(data.moves())))
-        self.assertEqual(["sword", "spear", "fist", "sword", "sword", "fist", "fist"], [weapon.get("family") for weapon in data.weapons.values()])
-        self.assertEqual([False, False, True, False, False, True, True], [weapon.get("paired", False) for weapon in data.weapons.values()])
+        families = {"sword": "sword", "ruler": "sword", "spear": "spear", "gauntlet": "fist"}
+        for item, weapon in data.weapons.items():
+            family = families[item.rsplit("_", 1)[-1]]
+            self.assertEqual(weapon["item"], item)
+            self.assertEqual(weapon["family"], family, item)
+            self.assertEqual(weapon["style"], "yuanxian:basic_" + family, item)
+            self.assertEqual(weapon.get("paired", False), family == "fist", item)
         self.assertEqual(combat_data.ROOT / STYLE, data.files["yuanxian:basic_sword"])
         self.assertEqual(combat_data.ROOT / SPEAR_STYLE, data.files["yuanxian:basic_spear"])
 
@@ -486,9 +493,11 @@ class CombatDataTest(unittest.TestCase):
         with self.assertRaises(combat_data.CombatDataError) as raised:
             combat_data.load_strict(self.root)
         self.assertEqual({"UNKNOWN_FIELD", "REFERENCE"}, {i.code for i in raised.exception.issues})
-        expected = {(STYLE, "moves[1].unknown"), (WEAPON, "style")}
-        for name in ("guiyan_sword", "zhenyue_ruler"):
-            expected.add((f"src/main/resources/data/yuanxian/combat/weapon/{name}.json", "style"))
+        expected = {(STYLE, "moves[1].unknown")}
+        for item in self.read(combat_data.INDEX_FILE)["weapons"]:
+            weapon = f"{DATA}/weapon/{item.split(':')[1]}.json"
+            if self.read(weapon)["style"] == "yuanxian:basic_sword":
+                expected.add((weapon, "style"))
         # All three mainline sword-wave consumers must report both missing move references.
         for name in ("jianqi_jue", "sword_obsession_wave", "innate_sword_heart_wave"):
             for field in ("reaction_move", "feedback_move"):

@@ -17,6 +17,15 @@ class SwordQiEvidenceTest(unittest.TestCase):
             self.assertEqual(plan[name]['expect'],'range')
         self.assertTrue(plan['tap_high_edge']['no_gravity'])
         self.assertTrue(plan['charged_high_edge']['no_gravity'])
+        for prefix, charge in [('tap', '50'), ('charged', '255')]:
+            fired = {'result': 'released', 'charge': charge}
+            hit = [fired, {'result': 'hit'}]
+            missed = [fired, {'result': 'wave_stop', 'reason': 'RANGE'}]
+            inside = plan[prefix + '_wide_edge']
+            outside = plan[prefix + '_outside_width']
+            self.assertTrue(expectation_met(inside, hit, 100, 80))
+            self.assertTrue(expectation_met(outside, missed, 100, 100))
+            self.assertFalse(expectation_met(dict(outside, target_x=inside['target_x']), missed, 100, 100))
 
     def test_range_checks_require_the_scaled_endpoint_and_release(self):
         trial={'range_check':{'base':20,'scale':1.5,'origin':[.5,1.2,.5]}}
@@ -44,6 +53,10 @@ class SwordQiEvidenceTest(unittest.TestCase):
         self.assertTrue(expectation_met(trial, events, 100, 90))
 
     def test_wall_requires_wall_stop_and_no_damage(self):
+        plan = {t['id']: t for t in trial_plan()}
+        self.assertEqual(plan['edge_wall']['expect'], 'hit')
+        self.assertIn('range_check', plan['edge_wall'])
+        self.assertEqual(plan['thin_wall']['expect'], 'wall')
         events=[{'result':'released'},{'result':'wave_stop','reason':'WALL'}]
         self.assertTrue(expectation_met({'expect':'wall'},events,100,100))
         self.assertFalse(expectation_met({'expect':'wall'},events,100,90))

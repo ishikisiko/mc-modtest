@@ -22,6 +22,7 @@ WEAPON = 'yuanxian:qingfeng_sword'
 TARGET = '@e[tag=sword_qi_target,limit=1]'
 FIELD = re.compile(r'(\w+)=([^\s]+)')
 RATE = 10
+GOLEM_HALF_WIDTH = .7
 
 
 def parse_events(lines):
@@ -41,6 +42,14 @@ def trial_plan():
     skill = json.loads((REPO / 'src/main/resources/data/yuanxian/combat/skill/jianqi_jue.json').read_text())
     base, full = skill['range'], skill['range'] * skill['charge_scale']
     check = {'base': base, 'scale': skill['charge_scale'], 'origin': [.5, -60 + skill['launch_height'], .5]}
+    # 短按可能蓄几刻。内侧取瞬发边界，外侧留出采集延迟，结算时再按实际 charge 复核。
+    def margin(name, charged, inside):
+        ratio = 1 if charged else 0 if inside else min(1, (.35 * RATE + 3) / skill['charge_ticks'])
+        half = skill['half_width'] * (1 + (skill['charge_scale'] - 1) * ratio)
+        return {'id': name, 'hold': 2.4 if charged else .35,
+                'target_x': .5 + half + GOLEM_HALF_WIDTH + (-.1 if inside else .1),
+                'expect': 'hit' if inside else 'range', 'width_check': [skill['half_width'], skill['charge_scale']]}
+
     return [
         {'id': 'tap_far_hit', 'target_z': .5 + base, 'expect': 'hit', 'range_check': check},
         {'id': 'tap_far_miss', 'target_z': .5 + (base + full) / 2, 'expect': 'range', 'range_check': check},
@@ -50,15 +59,17 @@ def trial_plan():
         {'id': 'not_learned', 'learned': False, 'expect': 'client_gate'},
         {'id': 'tap_hit', 'expect': 'hit'},
         {'id': 'charged_hit', 'hold': 2.4, 'expect': 'hit'},
-        # Targets beyond the pre-0.56.0-fix1 envelope, plus explicit outside controls.
-        {'id': 'tap_wide_edge', 'target_x': 3.1, 'expect': 'hit'},
-        {'id': 'tap_outside_width', 'target_x': 3.8, 'expect': 'range'},
-        {'id': 'charged_wide_edge', 'target_x': 4.1, 'hold': 2.4, 'expect': 'hit'},
-        {'id': 'charged_outside_width', 'target_x': 4.5, 'hold': 2.4, 'expect': 'range'},
-        {'id': 'tap_high_edge', 'target_y': -58.45, 'no_gravity': True, 'expect': 'hit'},
-        {'id': 'charged_high_edge', 'target_y': -58.2, 'no_gravity': True, 'hold': 2.4, 'expect': 'hit'},
+        margin('tap_wide_edge', False, True),
+        margin('tap_outside_width', False, False),
+        margin('charged_wide_edge', True, True),
+        margin('charged_outside_width', True, False),
+        {'id': 'tap_high_edge', 'target_y': check['origin'][1] + skill['half_height'] - .1,
+         'no_gravity': True, 'expect': 'hit'},
+        {'id': 'charged_high_edge', 'target_y': check['origin'][1] + skill['half_height'] * skill['charge_scale'] - .1,
+         'no_gravity': True, 'hold': 2.4, 'expect': 'hit'},
         {'id': 'wall', 'wall': 'full', 'expect': 'wall'},
-        {'id': 'edge_wall', 'wall': 'edge', 'target_x': 1.25, 'expect': 'wall'},
+        {'id': 'thin_wall', 'wall': 'pane', 'hold': 2.4, 'expect': 'wall'},
+        {'id': 'edge_wall', 'wall': 'edge', 'target_x': 4.0, 'hold': 2.4, 'expect': 'hit', 'range_check': check},
         {'id': 'out_of_range', 'target_z': .5 + full + 3, 'expect': 'range'},
         {'id': 'same_weapon_slot_cancel', 'cancel': 'same_weapon', 'expect': 'cancel'},
         {'id': 'insufficient', 'power': 0, 'expect': 'POWER'},
@@ -76,6 +87,15 @@ def expectation_met(trial, events, health_before, health_after):
     result = trial['expect']
     released = [e for e in events if e.get('result') == 'released']
     hits = [e for e in events if e.get('result') == 'hit']
+    if 'width_check' in trial:
+        if len(released) != 1 or not released[0].get('charge', '').isdigit():
+            return False
+        level = int(released[0]['charge'])
+        half, scale = trial['width_check']
+        width = half * (1 + (scale - 1) * level / 255)
+        inside = abs(trial['target_x'] - .5) <= width + GOLEM_HALF_WIDTH
+        if not 0 <= level <= 255 or inside != (result == 'hit'):
+            return False
     if result == 'client_gate':
         return not events and health_after == health_before
     if result == 'hit':
@@ -145,7 +165,7 @@ class SwordQiCapture:
 
     def prepare(self, trial):
         self.run('tick rate 20', 'tick unfreeze', 'kill @e[tag=sword_qi_target]',
-                 'fill -3 -60 2 3 -56 4 minecraft:air', f'tp {self.user} 0.5 -60 0.5 0 0',
+                 'fill -4 -60 2 4 -56 4 minecraft:air', f'tp {self.user} 0.5 -60 0.5 0 0',
                  f'item replace entity {self.user} hotbar.0 with {WEAPON}',
                  f'item replace entity {self.user} hotbar.1 with {WEAPON if trial.get("cancel") == "same_weapon" else "minecraft:stick"}',
                  f'effect give {self.user} minecraft:instant_health 1 10 true')
@@ -157,7 +177,9 @@ class SwordQiCapture:
         if trial.get('wall') == 'full':
             self.run('fill -2 -60 3 2 -56 3 minecraft:stone')
         elif trial.get('wall') == 'edge':
-            self.run('fill 1 -60 3 1 -56 3 minecraft:stone')
+            self.run('setblock 4 -59 3 minecraft:stone')
+        elif trial.get('wall') == 'pane':
+            self.run('setblock 0 -59 3 minecraft:glass_pane')
         time.sleep(1.0)
         self.run(f'tick rate {trial.get("tick_rate", RATE)}')
 

@@ -385,6 +385,7 @@ public final class ClientCombatEvents {
             return;
         }
         CombatAnimationController.stop(player);
+        ClientSwordQi.endSwing(player.getId(), payload.revision());
         if (payload.reason() != CombatStopReason.COMPLETED) {
             CombatWorldTrails.stop(player.getId());
         }

@@ -171,6 +171,7 @@ public final class ClientSwordQi {
         REVISIONS.put(payload.attackerEntityId(), payload.revision());
         switch (payload.phase()) {
             case CHARGING -> {
+                if (mc.player != null && payload.attackerEntityId() == mc.player.getId()) mc.player.setSprinting(false);
                 CHARGES.put(payload.attackerEntityId(), new Charge(payload.skillId(),
                         ClientCombatClock.localTickAgo(ClientCombatClock.elapsedSinceServer(payload.serverTick())), payload.revision()));
                 var entity = mc.level.getEntity(payload.attackerEntityId());
@@ -223,6 +224,11 @@ public final class ClientSwordQi {
         if (payload == null || payload.revision() != revision) return java.util.Optional.empty();
         return CombatStyles.bundled().skill(payload.skillId()).map(payload::grown)
                 .map(skill -> skill.releaseMove(CombatStyles.bundled(), payload.chargeLevel()));
+    }
+
+    static void endSwing(int entityId, long revision) {
+        var release = RELEASES.get(entityId);
+        if (release != null && release.revision() == revision) RELEASES.remove(entityId);
     }
 
     static void forgetEntity(int entityId) {

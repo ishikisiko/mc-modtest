@@ -51,6 +51,31 @@ public final class CombatDamageService {
     private CombatDamageService() {
     }
 
+    /** 伤害和附魔取出剑时的快照。耐久只记在原剑上，后续换入的物品不参与这次命中。 */
+    public record WaveWeapon(ItemStack original, ItemStack snapshot, float attack, float knockback,
+                             StatsRuntime.AttackModifiers modifiers) {
+        public static WaveWeapon capture(LivingEntity owner) {
+            var sword = owner.getMainHandItem();
+            return new WaveWeapon(sword, sword.copy(), (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE),
+                    (float) owner.getAttributeValue(Attributes.ATTACK_KNOCKBACK), StatsRuntime.attackModifiers(owner));
+        }
+    }
+
+    private static final class WaveSource extends DamageSource {
+        private final ItemStack sword;
+
+        WaveSource(LivingEntity actor, ItemStack sword) {
+            super(CombatActors.source(actor).typeHolder(), actor);
+            this.sword = sword;
+        }
+
+        @Override public ItemStack getWeaponItem() { return sword; }
+    }
+
+    public static ItemStack weaponForHit(LivingEntity actor, DamageSource source) {
+        return source instanceof WaveSource wave && wave.getEntity() == actor ? wave.sword : actor.getMainHandItem();
+    }
+
     public static DamageResult apply(
             LivingEntity attacker,
             Entity target,
@@ -84,29 +109,35 @@ public final class CombatDamageService {
 
     private static DamageResult apply(LivingEntity attacker, Entity target,
             AttackMoveDefinition move, CombatSession session, float reactionYaw, boolean derived, double fraction) {
-        return apply(attacker,target,move,session,reactionYaw,derived,fraction,null,0,true,false);
+        return apply(attacker,target,move,session,reactionYaw,derived,fraction,null,0,true,false,null);
     }
 
     /** Typed spell hits retain multipart routing and the one vanilla mitigation path, without weapon bonuses. */
     public static DamageResult applyElemental(LivingEntity attacker,Entity target,AttackMoveDefinition move,
             CombatSession session,DamageSource source,double base) {
-        return apply(attacker,target,move,session,session.facingYaw(),false,1,source,base,true,false);
+        return apply(attacker,target,move,session,session.facingYaw(),false,1,source,base,true,false,null);
     }
 
     /** Realm arts provide their own spacing multipliers and uses the existing damage transaction. */
     public static DamageResult applyRealmArt(LivingEntity attacker, Entity target, AttackMoveDefinition move,
             CombatSession session, double fraction, DamageSource source, double base) {
-        return apply(attacker, target, move, session, session.facingYaw(), false, fraction, source, base, false,false);
+        return apply(attacker, target, move, session, session.facingYaw(), false, fraction, source, base, false,false,null);
     }
 
     public static DamageResult applyMasteryVariant(LivingEntity attacker, Entity target, AttackMoveDefinition move,
             CombatSession session, double fraction, DamageSource source, double base) {
-        return apply(attacker, target, move, session, session.facingYaw(), true, fraction, source, base, false, true);
+        return apply(attacker, target, move, session, session.facingYaw(), true, fraction, source, base, false, true, null);
+    }
+
+    public static DamageResult applyWave(LivingEntity attacker, Entity target, AttackMoveDefinition move,
+                                         CombatSession session, WaveWeapon sword, boolean extra) {
+        return apply(attacker, target, move, session, session.facingYaw(), extra, 1, null, 0, false, extra, sword);
     }
 
     private static DamageResult apply(LivingEntity attacker, Entity target,
             AttackMoveDefinition move, CombatSession session, float reactionYaw, boolean derived, double fraction,
-            DamageSource elementalSource, double elementalBase, boolean automaticSpearTip, boolean masteryVariant) {
+            DamageSource elementalSource, double elementalBase, boolean automaticSpearTip, boolean masteryVariant,
+            WaveWeapon sword) {
         boolean elemental=elementalSource!=null;
         if (!Float.isFinite(reactionYaw)) throw new IllegalArgumentException("Non-finite reaction yaw");
         Entity owner = CombatTargets.owner(target);
@@ -121,9 +152,10 @@ public final class CombatDamageService {
         boolean spearTip = automaticSpearTip && !elemental && !derived && CombatDisciplines.spearTip(attacker, target);
         if (spearTip) move = CombatDisciplines.scale(move, DisciplineRules.get().spearDamage(), DisciplineRules.get().spearStun());
         ServerLevel level = (ServerLevel) attacker.level();
-        ItemStack weapon = attacker.getMainHandItem();
-        DamageSource source = elemental ? elementalSource : CombatActors.source(attacker);
-        float attributeDamage = (float) (elemental ? elementalBase : attacker.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        ItemStack weapon = sword == null ? attacker.getMainHandItem() : sword.snapshot();
+        DamageSource source = elemental ? elementalSource : sword == null ? CombatActors.source(attacker) : new WaveSource(attacker, weapon);
+        float attributeDamage = sword != null ? sword.attack()
+                : (float) (elemental ? elementalBase : attacker.getAttributeValue(Attributes.ATTACK_DAMAGE));
         double streak = !elemental && !derived
                 ? com.example.yuanxian.cultivation.fate.SwordObsessionRuntime.multiplier(attacker, session) : 1;
         double expedition = !derived && !elemental && attacker instanceof ServerPlayer p ? com.example.yuanxian.wilderness.ExpeditionCombat.meleeMultiplier(p, session) : 1;
@@ -138,7 +170,10 @@ public final class CombatDamageService {
         var contact = session.heartContact();
         double armorSetMultiplier = !derived && session.isExternal()
                 ? com.example.yuanxian.equipment.immortal.ArmorSetCombat.retaliationMultiplier(attacker, owner, contact) : 1;
-        float damage = StatsRuntime.outgoing(attacker, attributeDamage + heartBonus, move.damageMultiplier() * aptitudeMultiplier * streak * expedition * armorSetMultiplier * (!derived&&attacker instanceof ServerPlayer p?com.example.yuanxian.forging.FoundryHandleRuntime.multiplier(p,session):1));
+        double multiplier = move.damageMultiplier() * aptitudeMultiplier * streak * expedition * armorSetMultiplier
+                * (!derived && attacker instanceof ServerPlayer p ? com.example.yuanxian.forging.FoundryHandleRuntime.multiplier(p, session) : 1);
+        float damage = StatsRuntime.outgoing(attacker, attributeDamage + heartBonus, multiplier,
+                sword == null ? StatsRuntime.attackModifiers(attacker) : sword.modifiers());
         if (!derived && !elemental) {
             damage += weapon.getItem().getAttackDamageBonus(target, attributeDamage, source);
             damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage);
@@ -223,7 +258,7 @@ public final class CombatDamageService {
 
         // Vanilla sources (ATTACK_KNOCKBACK attribute, Knockback enchantments) keep contributing
         // in vanilla units: knockback strength k moves a target at k * 0.5 blocks per tick.
-        float knockback = elemental ? 0 : (float) attacker.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
+        float knockback = sword != null ? sword.knockback() : elemental ? 0 : (float) attacker.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
         if(!elemental) knockback = EnchantmentHelper.modifyKnockback(level, weapon, target, source, knockback);
         double resistance = target instanceof LivingEntity living
                 ? living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)
@@ -243,11 +278,12 @@ public final class CombatDamageService {
         }
         if (!derived && !elemental) EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, weapon);
 
-        if (!derived && !elemental && owner instanceof LivingEntity living && session.markDurabilityCharged()) {
+        var original = sword == null ? weapon : sword.original();
+        if (!derived && !elemental && owner instanceof LivingEntity living && session.markDurabilityCharged() && !original.isEmpty()) {
             if (attacker instanceof ServerPlayer player) {
-                if (weapon.hurtEnemy(living, player)) weapon.postHurtEnemy(living, player);
+                if (original.hurtEnemy(living, player)) original.postHurtEnemy(living, player);
             } else {
-                weapon.hurtAndBreak(1, attacker, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+                original.hurtAndBreak(1, attacker, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
             }
         }
 
@@ -271,7 +307,8 @@ public final class CombatDamageService {
             if(owner instanceof LivingEntity living)com.example.yuanxian.cultivation.fate.FireSpiritRuntime.directHit(
                     attacker,living,primaryActualDamage*attribution.fraction,attributeDamage);
         }
-        if(!derived&&primaryActualDamage>0&&attacker instanceof ServerPlayer player)com.example.yuanxian.forging.FoundryHandleRuntime.accepted(player,session);
+        if (!derived && primaryActualDamage > 0 && attacker instanceof ServerPlayer player
+                && original == player.getMainHandItem()) com.example.yuanxian.forging.FoundryHandleRuntime.accepted(player, session);
         return new DamageResult(true, damage, actualDamage);
     }
 

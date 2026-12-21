@@ -194,7 +194,7 @@ public final class InnateGearCombat {
 
     private static double passive(LivingEntity actor, Effect effect, LivingEntity other, DamageSource source, DamageType type) {
         double value = 0;
-        for (var rule : traits(actor.getMainHandItem())) {
+        for (var rule : traits(CombatDamageService.weaponForHit(actor, source))) {
             if (rule.signal() != Signal.HOLD || rule.effect() != effect || rule.check() == Check.GUARD
                     || !condition(rule, actor, other, source, type)) continue;
             if (rule.element() != null && !rule.element().equals("all") && (type == null || !rule.element().equals(type.id()))) continue;
@@ -285,7 +285,7 @@ public final class InnateGearCombat {
         var source = event.getSource();
         var owner = source.getEntity() instanceof LivingEntity living ? living : null;
         boolean tracked = STATES.containsKey(target) || !traits(target.getMainHandItem()).isEmpty()
-                || owner != null && (STATES.containsKey(owner) || !traits(owner.getMainHandItem()).isEmpty());
+                || owner != null && (STATES.containsKey(owner) || !traits(CombatDamageService.weaponForHit(owner, source)).isEmpty());
         if (!tracked || settlement(source) || ArmorSetAbilities.settlement(source)
                 || CombatDamageService.isDerivedHit(target)) return;
         HITS.put(event.getContainer(), new Receipt(owner, target, source, type, direct(target, source), conversion, target.getHealth(), saved));
@@ -556,13 +556,14 @@ public final class InnateGearCombat {
     private static void dispatch(LivingEntity actor, LivingEntity other, Signal signal, DamageSource source,
                                  DamageType type, double amount, boolean broke, double extra) {
         if (!readyActor(actor)) return;
-        var traits = traits(actor.getMainHandItem());
+        var weapon = CombatDamageService.weaponForHit(actor, source);
+        var traits = traits(weapon);
         if (traits.isEmpty()) return;
         State state = state(actor);
         Counter meter = null;
         int index = 0;
         for (var rule : traits) {
-            ResourceLocation key = rule.source(InnateGearRules.id(actor.getMainHandItem()), index++);
+            ResourceLocation key = rule.source(InnateGearRules.id(weapon), index++);
             if (rule.signal() != signal || !eligible(rule, actor, other, signal, source, type, broke, extra)) continue;
             if (signal == Signal.HIT && extra == -1 && rule.check() != Check.FIRE && rule.check() != Check.ELEMENT) continue;
             if (signal == Signal.SHIELD_HIT && extra > 0 && rule.check() != Check.SHIELD_BROKEN) continue;
