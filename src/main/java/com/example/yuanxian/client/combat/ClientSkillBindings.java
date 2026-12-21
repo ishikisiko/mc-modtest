@@ -77,6 +77,7 @@ public final class ClientSkillBindings {
         boolean input=mc.player!=null && mc.level!=null && mc.player.isAlive() && !mc.player.isSpectator()
                 && mc.screen==null && !mc.isPaused() && mc.isWindowActive();
         boolean cultivationInput=input && ClientCombatState.mode()==CombatMode.CULTIVATION;
+        int heldWave = waveKey;
         if(waveKey>=0) {
             if(!cultivationInput) {PacketDistributor.sendToServer(CombatCancelChargeIntentPayload.INSTANCE);waveKey=-1;}
             else if(!ClientCombatKeyMappings.SKILL_KEYS.get(waveKey).isDown()) {
@@ -86,6 +87,8 @@ public final class ClientSkillBindings {
         for(int slot=0;slot<SkillBindings.SIZE;slot++) {
             var key=ClientCombatKeyMappings.SKILL_KEYS.get(slot);
             while(key.consumeClick()) {
+                // 松键这一刻仍可能积着长按产生的重复按键，不能用它再开一次蓄力。
+                if (slot == heldWave) continue;
                 if(!input || waveKey>=0 || ClientSwordQi.chargingLocal() || !ClientAdvancedArts.canStartBoundSkill()
                         || duplicateSkillKey(slot))continue;
                 var selected=resolve(slot);if(selected.isEmpty())continue;
