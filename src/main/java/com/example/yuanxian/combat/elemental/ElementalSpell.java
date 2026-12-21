@@ -12,11 +12,17 @@ public record ElementalSpell(DamageType element,String role,String shape,int win
         double armorBreak,int armorTicks,double push,boolean dot,boolean harvest,double wardFraction,
         int wardTicks,int wardPerCharge,double healPerCharge,double speedBonus) {
     public ElementalSpell {
-        if(element==DamageType.PHYSICAL || !Set.of("basic","ward","burst","field").contains(role)
-                || !Set.of("bolt","ray","self","cone","burst","field").contains(shape)
-                || role.equals("ward")!=shape.equals("self") || (!role.equals("field")&&pulses!=1))
+        if(element==DamageType.PHYSICAL || !Set.of("basic","ward","burst","field","chain","finisher","escape","aura").contains(role)
+                || !Set.of("bolt","ray","self","cone","burst","field","impact","return").contains(shape)
+                || Set.of("ward","escape","aura").contains(role)!=shape.equals("self")
+                || (!role.equals("field") && !role.equals("escape") && pulses!=1)
+                || (role.equals("escape") && interval != 1))
             throw new IllegalArgumentException("Invalid elemental role/shape");
     }
+    public boolean utility(){return role.equals("escape") || role.equals("aura");}
+    public boolean handAttack(){return role.equals("chain") || role.equals("finisher");}
+    public boolean gainsCharge(){return role.equals("basic") || role.equals("finisher");}
+    public boolean projectile(){return shape.equals("bolt") || shape.equals("impact") || shape.equals("return");}
     public boolean casterCentered(){return shape.equals("self") || shape.equals("cone");}
     public double footprintRadius(){return shape.equals("cone")?radius*2:radius;}
     public boolean acceptsConeDot(double dot){return Double.isFinite(dot) && dot>=.5;}
@@ -26,7 +32,8 @@ public record ElementalSpell(DamageType element,String role,String shape,int win
     public boolean consumes(){return role.equals("burst") || role.equals("ward");}
     public static ElementalSpell parse(JsonObject o) {
         return new ElementalSpell(DamageType.fromId(o.get("element").getAsString()),o.get("role").getAsString(),o.get("shape").getAsString(),
-                integer(o,"windup_ticks",1,100),integer(o,"pulse_interval_ticks",1,100),integer(o,"pulses",1,7),integer(o,"recovery_ticks",1,100),
+                integer(o,"windup_ticks",1,100),integer(o,"pulse_interval_ticks",1,100),
+                integer(o,"pulses",1,o.get("role").getAsString().equals("escape")?16:7),integer(o,"recovery_ticks",1,100),
                 number(o,"range",1,64),number(o,"acquire_arc_degrees",1,90),number(o,"radius",.1,12),integer(o,"maximum_targets",1,12),
                 number(o,"damage_multiplier",.01,4),integer(o,"slow_ticks",0,100),integer(o,"slow_amplifier",0,2),
                 number(o,"armor_break_fraction",0,.3),integer(o,"armor_break_ticks",1,400),number(o,"push",0,.8),

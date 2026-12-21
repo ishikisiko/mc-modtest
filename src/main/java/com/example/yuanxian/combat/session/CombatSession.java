@@ -4,6 +4,7 @@ import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatStyleDefinition;
 import com.example.yuanxian.cultivation.data.HeartMethod.Slot;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.HashSet;
 import java.util.EnumSet;
@@ -33,6 +34,22 @@ public final class CombatSession {
     private float facingYaw;
     private float attackPitch;
     private CombatStopReason lastStopReason = CombatStopReason.COMPLETED;
+    private HandContinuation handContinuation;
+
+    private record HandContinuation(ResourceLocation book, ItemStack held, int slot, int next, long until) {}
+
+    void continueHand(ResourceLocation book, ItemStack held, int slot, int next, long until) {
+        handContinuation = new HandContinuation(book, held, slot, next, until);
+    }
+
+    boolean matchesHand(ItemStack held, int slot, long now) {
+        return handContinuation != null && handContinuation.held() == held && handContinuation.slot() == slot
+                && now <= handContinuation.until();
+    }
+
+    int handStep(ResourceLocation book, ItemStack held, int slot, long now) {
+        return matchesHand(held,slot,now) && handContinuation.book().equals(book) ? handContinuation.next() : 1;
+    }
 
     public CombatSession(CombatStyleDefinition style) {
         this.style = Objects.requireNonNull(style, "style");
@@ -171,6 +188,7 @@ public final class CombatSession {
     }
 
     public void resetCombo(CombatStopReason reason) {
+        handContinuation = null;
         nextMoveIndex = 0;
         comboDeadline = Long.MIN_VALUE;
         lastStopReason = Objects.requireNonNull(reason, "reason");
@@ -332,6 +350,7 @@ public final class CombatSession {
             ResourceLocation currentWeaponId,
             ResourceLocation currentWorldId,
             float serverFacingYaw) {
+        handContinuation = null;
         currentMoveIndex = moveIndex;
         actionStartTick = serverTick;
         actionSpeed=externalMove==null?requestedSpeed:1;resolvedFrame=-1;

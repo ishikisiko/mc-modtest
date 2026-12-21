@@ -12,10 +12,11 @@ class SkillBindingsTest {
         assertEquals(SkillBindings.defaults(),old.skillBindings());
     }
     @Test void loadoutSurvivesCodecAndModeChanges() {
-        var configured=new CombatPreference(CombatMode.CULTIVATION,SkillBindings.defaults().with(0,id("jianqi_jue")).with(5,id("liuyun_bu")));
+        var configured=new CombatPreference(CombatMode.CULTIVATION,SkillBindings.defaults().with(0,id("jianqi_jue")).with(5,id("liuyun_bu")),id("linghuo_shu"));
         var encoded=CombatPreference.CODEC.encodeStart(JsonOps.INSTANCE,configured).getOrThrow();
         assertEquals(configured,CombatPreference.CODEC.parse(JsonOps.INSTANCE,encoded).getOrThrow());
         assertEquals(configured.skillBindings(),configured.toggled().skillBindings());
+        assertEquals(configured.handArt(),configured.toggled().handArt());
     }
     @Test void movingASkillClearsItsPreviousSlotWithoutMutatingOriginal() {
         var before=SkillBindings.defaults().with(2,id("jianqi_jue"));var after=before.with(4,id("jianqi_jue"));

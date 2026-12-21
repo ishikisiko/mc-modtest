@@ -15,7 +15,7 @@ class ElementalArtsTest(unittest.TestCase):
             technique=json.loads(plan[g.DATA/f'yuanxian/technique/{a["id"]}.json'])
             self.assertNotIn('minimum_element_affinity',technique['requirements'])
             self.assertEqual(a['qi_cost'],technique['effects']['active']['qi_cost'])
-        self.assertEqual(20,len(set(recipes)))
+        self.assertEqual(26,len(set(recipes)))
     def test_generation_is_current_and_keeps_existing_icon_contract(self):
         self.assertEqual([],g.generate(check=True))
         self.assertFalse(any('cultivation_panel' in str(p) or p.suffix=='.png' for p in g.plan()))
@@ -35,5 +35,21 @@ class ElementalArtsTest(unittest.TestCase):
                              [kit[role]['minimum_realm'] for role in ('basic', 'ward', 'burst', 'field')])
             self.assertEqual(kit['basic']['id'],kit['burst']['previous'])
             self.assertEqual(kit['burst']['id'],kit['field']['previous'])
+            self.assertEqual(kit['basic']['id'],kit['escape']['previous'])
+            self.assertEqual('foundation_establishment', kit['escape']['minimum_realm'])
+            if e == 'fire':
+                self.assertEqual('golden_core', kit['aura']['minimum_realm'])
+                self.assertEqual(kit['ward']['id'], kit['aura']['previous'])
+
+    def test_hand_combos_derive_from_existing_basic_and_do_not_take_an_extra_slot(self):
+        data=json.loads(g.plan()[g.DATA/'combat/elemental_arts.json'])
+        basics={a['id']: a['elemental']['element'] for a in data['arts'] if a['elemental']['role']=='basic'}
+        self.assertEqual(basics.keys(),data['combos'].keys())
+        self.assertEqual({'metal':3,'wood':3,'water':4,'fire':3,'earth':2},
+                         {basics[k]:len(v['steps']) for k,v in data['combos'].items()})
+        malformed=copy.deepcopy(self.doc)
+        malformed['combos']['metal']['steps'][0]['rays']=4
+        with self.assertRaises(ValueError):
+            g.validate(malformed)
 
 if __name__=='__main__':unittest.main()

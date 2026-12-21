@@ -13,7 +13,10 @@ class SkillBindingsPayloadTest {
     @Test void boundedAssignmentSnapshotAndInputRoundTrip() {
         var b=buffer();try {
             var edit=new SkillBindingPayload(5,id("liuyun_bu"));SkillBindingPayload.STREAM_CODEC.encode(b,edit);assertEquals(edit,SkillBindingPayload.STREAM_CODEC.decode(b));
-            var snapshot=new SkillBindingsSnapshotPayload(8,id("dim"),SkillBindings.defaults().with(5,id("liuyun_bu")));
+            var hand = new SkillBindingPayload(SkillBindingPayload.HAND, id("linghuo_shu"));
+            SkillBindingPayload.STREAM_CODEC.encode(b,hand);
+            assertEquals(hand,SkillBindingPayload.STREAM_CODEC.decode(b));
+            var snapshot=new SkillBindingsSnapshotPayload(8,id("dim"),SkillBindings.defaults().with(5,id("liuyun_bu")),hand.technique());
             SkillBindingsSnapshotPayload.STREAM_CODEC.encode(b,snapshot);assertEquals(snapshot,SkillBindingsSnapshotPayload.STREAM_CODEC.decode(b));
             for(var direction:DodgeDirection.values())for(int slot=0;slot<6;slot++){
                 var input=new BoundSkillIntentPayload(slot,direction);BoundSkillIntentPayload.STREAM_CODEC.encode(b,input);assertEquals(input,BoundSkillIntentPayload.STREAM_CODEC.decode(b));

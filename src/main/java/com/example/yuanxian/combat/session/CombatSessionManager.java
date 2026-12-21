@@ -6,6 +6,8 @@ import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatStyleDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
+import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.elemental.ElementalCombos;
 import com.example.yuanxian.combat.network.CombatAttackStartPayload;
 import com.example.yuanxian.combat.network.CombatAttackStopPayload;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
@@ -70,6 +72,7 @@ public final class CombatSessionManager {
 
     public static boolean handleAttackIntent(ServerPlayer player) {
         if (com.example.yuanxian.legacy.LegacyRuntime.weaponAway(player)) return false;
+        if (CombatArtActions.bufferHand(player)) return true;
         if (CombatSkillActions.has(player) || CombatArtActions.has(player)) {
             sendRejection(player);
             return false;
@@ -86,8 +89,12 @@ public final class CombatSessionManager {
             sendRejection(player);
             return false;
         }
-        CombatStopReason failure = eligibilityFailure(player, null);
         Optional<CombatStyleDefinition> style = CombatStyles.bundled().styleFor(player.getMainHandItem());
+        if (style.isEmpty() && ElementalCombos.canHold(player.getMainHandItem())) {
+            return ElementalCombos.selected(CombatCaster.profile(player), CombatService.getPreference(player).handArt())
+                    .flatMap(ArtDefinition::find).map(art -> startArt(player,art,true)).orElse(false);
+        }
+        CombatStopReason failure = eligibilityFailure(player, null);
         if (failure == null) {
             failure = weaponFailure(style, SESSIONS.get(player.getUUID()));
         }
@@ -172,7 +179,11 @@ public final class CombatSessionManager {
         else if(actor instanceof NpcEntity npc)interruptNpc(npc,reason,recovery);
     }
 
-    private static boolean startArt(LivingEntity player, com.example.yuanxian.combat.art.ArtDefinition art) {
+    private static boolean startArt(LivingEntity player, ArtDefinition art) {
+        return startArt(player, art, false);
+    }
+
+    private static boolean startArt(LivingEntity player, ArtDefinition art, boolean hand) {
         boolean unrestricted=art.elementType().isPresent()||art.family().equals("legacy");
         if ((player instanceof ServerPlayer user && com.example.yuanxian.legacy.LegacyRuntime.weaponAway(user))&&!art.family().equals("legacy"))return false;
         if (casterFailure(player, null, unrestricted) != null || CombatDodgeService.isDodging(player)) return false;
@@ -203,9 +214,10 @@ public final class CombatSessionManager {
             LAST_INTENT_TICKS.put(player.getUUID(), tick);
             return true;
         }
-        Optional<CombatSession.StartEvent> start = CombatArtActions.start(player, session, art);
+        Optional<CombatSession.StartEvent> start = hand ? CombatArtActions.startHand(player,session,art)
+                : CombatArtActions.start(player, session, art);
         if (start.isEmpty()) return false;
-        if (art.elementType().isPresent() && player instanceof ServerPlayer user) com.example.yuanxian.wilderness.ExpeditionCombat.cast(user);
+        if (!hand && art.elementType().isPresent() && player instanceof ServerPlayer user) com.example.yuanxian.wilderness.ExpeditionCombat.cast(user);
         LAST_INTENT_TICKS.put(player.getUUID(), tick);
         beginAction(player, start.get());
         return true;
@@ -645,7 +657,9 @@ public final class CombatSessionManager {
     private static CombatStopReason eligibilityFailure(
             ServerPlayer player,
             CombatSession session) {
-        return eligibilityFailure(player,session,CombatArtActions.unrestricted(player));
+        boolean betweenCasts = session != null && session.matchesHand(player.getMainHandItem(),
+                CombatCaster.slot(player), player.serverLevel().getGameTime());
+        return eligibilityFailure(player,session,betweenCasts || CombatArtActions.unrestricted(player));
     }
 
     private static CombatStopReason eligibilityFailure(ServerPlayer player,CombatSession session,boolean elemental) {

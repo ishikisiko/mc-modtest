@@ -14,7 +14,7 @@ import java.util.*;
 /** Physical keys are client options. The saved skill choices come only from the server. */
 public final class ClientSkillBindings {
     private static SkillBindingsSnapshotPayload snapshot;
-    private static SkillBindings pending;
+    private static SkillBindingsSnapshotPayload pending;
     private static long requestedAt;
     private static int waveKey=-1;
     private static String feedback="";
@@ -25,7 +25,7 @@ public final class ClientSkillBindings {
         if(mc.player==null || mc.level==null || value.entityId()!=mc.player.getId()
                 || !value.dimension().equals(mc.level.dimension().location()))return;
         snapshot=value;
-        if(pending!=null && pending.equals(value.bindings())){pending=null;feedback="";}
+        if(value.equals(pending)){pending=null;feedback="";}
     }
     public static SkillBindings current() {
         var mc=Minecraft.getInstance();
@@ -37,9 +37,13 @@ public final class ClientSkillBindings {
         return pending!=null;
     }
     public static String feedback(){return pending()?"保存中…":feedback;}
+    public static ResourceLocation handArt() { return current() == null ? SkillBindings.EMPTY : snapshot.handArt(); }
     public static void assign(int slot,ResourceLocation id) {
         var old=current();if(old==null || pending())return;
-        pending=slot==SkillBindings.SIZE?SkillBindings.defaults():old.with(slot,id);
+        boolean hand = slot == SkillBindingPayload.HAND;
+        var bindings = hand ? old : slot == SkillBindings.SIZE ? SkillBindings.defaults() : old.with(slot,id);
+        pending = new SkillBindingsSnapshotPayload(snapshot.entityId(), snapshot.dimension(), bindings,
+                hand ? id : snapshot.handArt());
         requestedAt=System.currentTimeMillis();feedback="";
         PacketDistributor.sendToServer(new SkillBindingPayload(slot,id));
     }

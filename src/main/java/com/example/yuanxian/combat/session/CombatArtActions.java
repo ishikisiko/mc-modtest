@@ -1,6 +1,7 @@
 package com.example.yuanxian.combat.session;
 
 import com.example.yuanxian.combat.art.*;
+import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.elemental.*;
 import com.example.yuanxian.combat.definition.*;
 import com.example.yuanxian.combat.network.CombatArtStatePayload;
@@ -69,12 +70,18 @@ public final class CombatArtActions {
         float releaseYaw, releasePitch;
         int nextStrike;
         ElementalActions.Cast elementalCast;
+        ElementalCombos.Step hand;
+        boolean handBuffered;
         GoldenCoreActions.Cast goldenCast;
         EarlyRealmActions.Cast earlyCast;
         AscendantArts.Cast ascendantCast;
         RealmArtCast realmCast;
         Entry(LivingEntity player,ArtDefinition art,CombatSession session,long spiritSpent) {
-            this.heartContact = new CombatSession.HeartContact(art.id(), spiritSpent);
+            this(player, art, session, spiritSpent, null);
+        }
+        Entry(LivingEntity player, ArtDefinition art, CombatSession session, long spiritSpent, ElementalCombos.Step hand) {
+            this.hand = hand;
+            this.heartContact = new CombatSession.HeartContact(hand == null ? art.id() : null, spiritSpent);
             this.art=art;this.held=player.getMainHandItem();this.slot=CombatCaster.slot(player);
             this.dimension=player.level().dimension().location();this.session=session;
             this.paidArt=spiritSpent>0;
@@ -92,6 +99,35 @@ public final class CombatArtActions {
     }
     public static boolean locked(LivingEntity player) {
         Entry e=ENTRIES.get(player.getUUID());return e!=null && e.art.lock().isPresent();
+    }
+    private static boolean selectedHand(LivingEntity actor, ArtDefinition art) {
+        return actor instanceof ServerPlayer player && ElementalCombos.canHold(player.getMainHandItem())
+                && ElementalCombos.selected(CombatCaster.profile(player), CombatService.getPreference(player).handArt())
+                        .filter(art.id()::equals).isPresent();
+    }
+
+    /** Buffer at most one more actual left click. A forged key slot can never enter this path. */
+    static boolean bufferHand(ServerPlayer player) {
+        var e = ENTRIES.get(player.getUUID());
+        if (e == null || e.hand == null || e.handBuffered || !e.session.hasActiveAction()) return false;
+        if (e.session.actionEndTick() - player.serverLevel().getGameTime() > ElementalCombos.bufferTicks()
+                || !valid(player)) return false;
+        e.handBuffered = true;
+        return true;
+    }
+
+    static Optional<CombatSession.StartEvent> startHand(LivingEntity player, CombatSession session, ArtDefinition art) {
+        if (!selectedHand(player,art) || !authorized(player,art) || !CombatCaster.inventoryFree(player)
+                || CombatReactionService.isStaggered(player) || CombatDodgeService.isDodging(player)) return Optional.empty();
+        int number = session.handStep(art.id(),player.getMainHandItem(),CombatCaster.slot(player),clock(player));
+        var step = ElementalCombos.step(art.id(),player.getMainHandItem(),number).orElseThrow();
+        var e = new Entry(player,art,session,0,step);
+        e.releaseAim = player.getLookAngle();
+        e.elementalCast = ElementalActions.beginHand(player,session,step,e.growth);
+        e.lockAnchor = e.elementalCast.anchor;
+        ENTRIES.put(player.getUUID(),e);
+        LOG.debug("ELEMENTAL player={} result=hand art={} step={}",CombatCaster.name(player),art.id(),number);
+        return Optional.of(beginPhase(player,e));
     }
     public static boolean intentDue(LivingEntity player,int slot) {
         if (!ArtMath.validSlot(slot)) return false;
@@ -221,6 +257,7 @@ public final class CombatArtActions {
     }
     private static CombatSession.StartEvent beginPhase(LivingEntity player,Entry e) {
         AttackMoveDefinition move=e.art.move(e.phase, e.growth);
+        if (e.hand != null) move = e.hand.spell().move(move);
         float facing = player.getYRot();
         Vec3 direction = e.goldenCast != null ? e.goldenCast.aim.direction()
                 : e.earlyCast != null ? e.earlyCast.aim.forward()
@@ -280,7 +317,8 @@ public final class CombatArtActions {
         Entry e=ENTRIES.get(player.getUUID());
         return e==null || (e.held==player.getMainHandItem() && e.slot==CombatCaster.slot(player)
                 && e.dimension.equals(player.level().dimension().location())
-                && CombatCaster.inventoryFree(player) && authorized(player,e.art));
+                && CombatCaster.inventoryFree(player) && authorized(player,e.art)
+                && (e.hand == null || selectedHand(player,e.art)));
     }
     static void resolve(LivingEntity player,CombatSession session,Optional<CombatHitResolver.StepSweep> step, int frame) {
         Entry e=ENTRIES.get(player.getUUID());if(e==null)return;
@@ -302,14 +340,15 @@ public final class CombatArtActions {
             return;
         }
         if(e.art.elemental().isPresent()) {
-            int age=session.actionTick(CombatCaster.level(player).getGameTime());
-            var spell=e.art.elemental().get();
+            int age=frame;
+            var spell=e.elementalCast.spell;
             if(age<spell.lastStrike() && age%ElementalRules.integer("telegraph_interval_ticks",1,20)==0)
                 send(player,e,CombatArtStatePayload.WARD,ElementalActions.origin(player,spell,e.elementalCast));
             if (ElementalActions.resolve(player,session,e.art,e.elementalCast,age)) {
                 var origin = ElementalActions.origin(player, spell, e.elementalCast);
                 send(player,e,CombatArtStatePayload.PULSE,origin);
-                if (!e.variantUsed && !spell.role().equals("ward") && age >= spell.lastStrike() && session.hasActiveAction()) {
+                if (!e.variantUsed && e.hand == null && !spell.utility() && !spell.role().equals("ward")
+                        && age >= spell.lastStrike() && session.hasActiveAction()) {
                     boolean field = spell.shape().equals("field") || spell.shape().equals("burst");
                     var target = e.elementalCast.variantContact;
                     e.variantUsed = MasteryVariants.fire(player, e.art, session, e.growth,
@@ -452,6 +491,14 @@ public final class CombatArtActions {
     }
     static Optional<CombatSession.StartEvent> advance(LivingEntity player) {
         Entry e=ENTRIES.get(player.getUUID());if(e==null)return Optional.empty();
+        if (e.hand != null) {
+            stop(player, "COMPLETED");
+            if (!e.hand.spell().gainsCharge()) {
+                e.session.continueHand(e.art.id(), e.held, e.slot, e.hand.number()+1,
+                        clock(player)+ElementalCombos.timeoutTicks());
+            }
+            return e.handBuffered ? startHand(player,e.session,e.art) : Optional.empty();
+        }
         if (e.phase+1>=e.art.phases().size()) { stop(player,"COMPLETED");return Optional.empty(); }
         e.phase++;e.guardedSource=null;
         return Optional.of(beginPhase(player,e));
@@ -588,9 +635,12 @@ public final class CombatArtActions {
         float yaw=e.art.elemental().map(spell->ElementalActions.facingYaw(spell,e.elementalCast,e.session.facingYaw()))
                 .orElse(aimedWeapon ? e.releaseYaw : e.session.facingYaw());
         float pitch = aimedWeapon && e.art.elemental().isEmpty() ? e.releasePitch : 0;
+        // Elemental books have exactly one normal phase (0). Positive numbers describe a hand step.
+        int phase = e.hand == null ? e.phase : e.hand.number();
+        int remaining = e.hand == null ? COOLDOWNS.remaining(player.getUUID(),e.art.id().toString(),clock(player)) : 0;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,new CombatArtStatePayload(player.getId(),e.art.id(),
-                kind,e.phase,age,e.session.revision(),CombatCaster.level(player).getGameTime(),origin,yaw,
-                COOLDOWNS.remaining(player.getUUID(),e.art.id().toString(),clock(player)),e.growth.stage(),e.growth.steps(),pitch));
+                kind,phase,age,e.session.revision(),CombatCaster.level(player).getGameTime(),origin,yaw,
+                remaining,e.growth.stage(),e.growth.steps(),pitch));
     }
     private static void refuse(LivingEntity player,String why,Component detail) {
         LOG.info("ADVANCED_ART player={} result=rejected reason={}",CombatCaster.name(player),why);

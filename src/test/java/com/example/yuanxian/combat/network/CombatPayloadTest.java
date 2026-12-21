@@ -112,7 +112,7 @@ class CombatPayloadTest {
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
         // 同一协议还会在原版配方前同步制作与交易表。
-        assertEquals("118", ModPayloads.PROTOCOL_VERSION);
+        assertEquals("120", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test

@@ -39,7 +39,7 @@ public final class ModPayloads {
     // 协议117增加品质取物器的玩家功法操作与回执。
     // 协议118在原版配方之前同步服务端校验过的制作和交易规则。
     // 协议119增加面板觉醒、灵石袋和街市交易。
-    public static final String PROTOCOL_VERSION = "119";
+    public static final String PROTOCOL_VERSION = "120";
 
     private ModPayloads() {
     }

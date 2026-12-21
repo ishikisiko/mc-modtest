@@ -15,7 +15,32 @@
     "ward_particle_interval_ticks": 10,
     "aim_width": 1.1,
     "cast_movement_multiplier": 0.75,
-    "visual_scale": 2
+    "visual_scale": 2,
+    "combo_timeout_ticks": 16,
+    "combo_buffer_ticks": 4,
+    "needle_spacing": 0.72,
+    "metal_retort_range": 3.5,
+    "metal_retort_push": 0.64,
+    "metal_pin_ticks": 18,
+    "chill_maximum": 3,
+    "chill_increment": 0.06,
+    "frost_root_ticks": 24,
+    "wood_entry_radius": 3.0,
+    "wood_recovery_fraction": 0.06,
+    "vine_duration_ticks": 100,
+    "maximum_vines": 12,
+    "water_pool_ticks": 60,
+    "water_pool_slow": 0.4,
+    "fire_leap_height": 1.5,
+    "fire_trail_ticks": 50,
+    "fire_ring_ticks": 100,
+    "ember_wall_ticks": 60,
+    "lantern_wall_ticks": 90,
+    "wall_push": 0.65,
+    "wall_hold_ticks": 8,
+    "field_repeat_ticks": 10,
+    "field_particle_ticks": 4,
+    "field_target_limit": 8
   },
   "arts": [
     {
@@ -1377,6 +1402,552 @@
           "fx": "ring"
         }
       ]
+    },
+    {
+      "id": "yuanxian:jinguang_dun",
+      "school": "yuanxian:metal_arts",
+      "family": "elemental",
+      "slot": -1,
+      "qi_cost": 18,
+      "cooldown_ticks": 260,
+      "guard_reduction": 0,
+      "guard_arc_degrees": 180,
+      "counter_multiplier": 1,
+      "requires_ground": true,
+      "interrupt_on_damage": false,
+      "fx_lifetime_ticks": 12,
+      "cast_pitch": 1.1,
+      "color": [
+        0.92,
+        0.82,
+        0.43
+      ],
+      "particle_count": 24,
+      "elemental": {
+        "element": "metal",
+        "role": "escape",
+        "shape": "self",
+        "windup_ticks": 3,
+        "pulse_interval_ticks": 1,
+        "pulses": 10,
+        "recovery_ticks": 4,
+        "range": 15,
+        "acquire_arc_degrees": 24,
+        "radius": 1.55,
+        "maximum_targets": 6,
+        "damage_multiplier": 0.92,
+        "slow_ticks": 0,
+        "slow_amplifier": 0,
+        "armor_break_fraction": 0,
+        "armor_break_ticks": 1,
+        "push": 0,
+        "dot": false,
+        "harvest": false,
+        "ward_fraction": 0,
+        "ward_ticks": 0,
+        "ward_ticks_per_charge": 0,
+        "heal_per_charge": 0,
+        "speed_bonus": 0
+      },
+      "phases": [
+        {
+          "move": "yuanxian:basic_fist_02_horizontal_palm",
+          "shape": "ring",
+          "reach": 1.55,
+          "arc_degrees": 360,
+          "width": 0.5,
+          "height": 1,
+          "half_height": 1,
+          "damage_multiplier": 0.92,
+          "maximum_targets": 6,
+          "step_distance": 0,
+          "reaction": {
+            "hitstun_ticks": 0,
+            "slide_distance": 0,
+            "lift": 0,
+            "lateral_bias": 0
+          },
+          "fx": "ring"
+        }
+      ]
+    },
+    {
+      "id": "yuanxian:rumu_dun",
+      "school": "yuanxian:wood_arts",
+      "family": "elemental",
+      "slot": -1,
+      "qi_cost": 19,
+      "cooldown_ticks": 280,
+      "guard_reduction": 0,
+      "guard_arc_degrees": 180,
+      "counter_multiplier": 1,
+      "requires_ground": false,
+      "interrupt_on_damage": false,
+      "fx_lifetime_ticks": 12,
+      "cast_pitch": 1.1,
+      "color": [
+        0.35,
+        0.75,
+        0.42
+      ],
+      "particle_count": 24,
+      "elemental": {
+        "element": "wood",
+        "role": "escape",
+        "shape": "self",
+        "windup_ticks": 4,
+        "pulse_interval_ticks": 1,
+        "pulses": 1,
+        "recovery_ticks": 4,
+        "range": 14,
+        "acquire_arc_degrees": 24,
+        "radius": 2.5,
+        "maximum_targets": 1,
+        "damage_multiplier": 1,
+        "slow_ticks": 0,
+        "slow_amplifier": 0,
+        "armor_break_fraction": 0,
+        "armor_break_ticks": 1,
+        "push": 0,
+        "dot": false,
+        "harvest": false,
+        "ward_fraction": 0,
+        "ward_ticks": 0,
+        "ward_ticks_per_charge": 0,
+        "heal_per_charge": 0,
+        "speed_bonus": 0
+      },
+      "phases": [
+        {
+          "move": "yuanxian:basic_fist_02_horizontal_palm",
+          "shape": "ring",
+          "reach": 2.5,
+          "arc_degrees": 360,
+          "width": 0.5,
+          "height": 1,
+          "half_height": 1,
+          "damage_multiplier": 1,
+          "maximum_targets": 1,
+          "step_distance": 0,
+          "reaction": {
+            "hitstun_ticks": 0,
+            "slide_distance": 0,
+            "lift": 0,
+            "lateral_bias": 0
+          },
+          "fx": "ring"
+        }
+      ]
+    },
+    {
+      "id": "yuanxian:huashui_dun",
+      "school": "yuanxian:water_arts",
+      "family": "elemental",
+      "slot": -1,
+      "qi_cost": 17,
+      "cooldown_ticks": 240,
+      "guard_reduction": 0,
+      "guard_arc_degrees": 180,
+      "counter_multiplier": 1,
+      "requires_ground": true,
+      "interrupt_on_damage": false,
+      "fx_lifetime_ticks": 12,
+      "cast_pitch": 1.1,
+      "color": [
+        0.35,
+        0.68,
+        0.94
+      ],
+      "particle_count": 24,
+      "elemental": {
+        "element": "water",
+        "role": "escape",
+        "shape": "self",
+        "windup_ticks": 2,
+        "pulse_interval_ticks": 1,
+        "pulses": 10,
+        "recovery_ticks": 4,
+        "range": 11,
+        "acquire_arc_degrees": 24,
+        "radius": 3.6,
+        "maximum_targets": 6,
+        "damage_multiplier": 1,
+        "slow_ticks": 30,
+        "slow_amplifier": 0,
+        "armor_break_fraction": 0,
+        "armor_break_ticks": 1,
+        "push": 0,
+        "dot": false,
+        "harvest": false,
+        "ward_fraction": 0,
+        "ward_ticks": 0,
+        "ward_ticks_per_charge": 0,
+        "heal_per_charge": 0,
+        "speed_bonus": 0
+      },
+      "phases": [
+        {
+          "move": "yuanxian:basic_fist_02_horizontal_palm",
+          "shape": "ring",
+          "reach": 3.6,
+          "arc_degrees": 360,
+          "width": 0.5,
+          "height": 1,
+          "half_height": 1,
+          "damage_multiplier": 1,
+          "maximum_targets": 6,
+          "step_distance": 0,
+          "reaction": {
+            "hitstun_ticks": 0,
+            "slide_distance": 0,
+            "lift": 0,
+            "lateral_bias": 0
+          },
+          "fx": "ring"
+        }
+      ]
+    },
+    {
+      "id": "yuanxian:huoguang_dun",
+      "school": "yuanxian:fire_arts",
+      "family": "elemental",
+      "slot": -1,
+      "qi_cost": 18,
+      "cooldown_ticks": 260,
+      "guard_reduction": 0,
+      "guard_arc_degrees": 180,
+      "counter_multiplier": 1,
+      "requires_ground": true,
+      "interrupt_on_damage": false,
+      "fx_lifetime_ticks": 12,
+      "cast_pitch": 1.1,
+      "color": [
+        0.96,
+        0.39,
+        0.15
+      ],
+      "particle_count": 24,
+      "elemental": {
+        "element": "fire",
+        "role": "escape",
+        "shape": "self",
+        "windup_ticks": 2,
+        "pulse_interval_ticks": 1,
+        "pulses": 9,
+        "recovery_ticks": 4,
+        "range": 8,
+        "acquire_arc_degrees": 24,
+        "radius": 3.2,
+        "maximum_targets": 5,
+        "damage_multiplier": 0.52,
+        "slow_ticks": 0,
+        "slow_amplifier": 0,
+        "armor_break_fraction": 0,
+        "armor_break_ticks": 1,
+        "push": 0.55,
+        "dot": false,
+        "harvest": false,
+        "ward_fraction": 0,
+        "ward_ticks": 0,
+        "ward_ticks_per_charge": 0,
+        "heal_per_charge": 0,
+        "speed_bonus": 0
+      },
+      "phases": [
+        {
+          "move": "yuanxian:basic_fist_02_horizontal_palm",
+          "shape": "ring",
+          "reach": 3.2,
+          "arc_degrees": 360,
+          "width": 0.5,
+          "height": 1,
+          "half_height": 1,
+          "damage_multiplier": 0.52,
+          "maximum_targets": 5,
+          "step_distance": 0,
+          "reaction": {
+            "hitstun_ticks": 0,
+            "slide_distance": 0,
+            "lift": 0,
+            "lateral_bias": 0
+          },
+          "fx": "ring"
+        }
+      ]
+    },
+    {
+      "id": "yuanxian:rudi_dun",
+      "school": "yuanxian:earth_arts",
+      "family": "elemental",
+      "slot": -1,
+      "qi_cost": 20,
+      "cooldown_ticks": 300,
+      "guard_reduction": 0,
+      "guard_arc_degrees": 180,
+      "counter_multiplier": 1,
+      "requires_ground": true,
+      "interrupt_on_damage": false,
+      "fx_lifetime_ticks": 12,
+      "cast_pitch": 1.1,
+      "color": [
+        0.75,
+        0.58,
+        0.35
+      ],
+      "particle_count": 24,
+      "elemental": {
+        "element": "earth",
+        "role": "escape",
+        "shape": "self",
+        "windup_ticks": 3,
+        "pulse_interval_ticks": 1,
+        "pulses": 10,
+        "recovery_ticks": 5,
+        "range": 9,
+        "acquire_arc_degrees": 24,
+        "radius": 4,
+        "maximum_targets": 6,
+        "damage_multiplier": 1,
+        "slow_ticks": 0,
+        "slow_amplifier": 0,
+        "armor_break_fraction": 0,
+        "armor_break_ticks": 1,
+        "push": 0.68,
+        "dot": false,
+        "harvest": false,
+        "ward_fraction": 0,
+        "ward_ticks": 0,
+        "ward_ticks_per_charge": 0,
+        "heal_per_charge": 0,
+        "speed_bonus": 0
+      },
+      "phases": [
+        {
+          "move": "yuanxian:basic_fist_02_horizontal_palm",
+          "shape": "ring",
+          "reach": 4,
+          "arc_degrees": 360,
+          "width": 0.5,
+          "height": 1,
+          "half_height": 1,
+          "damage_multiplier": 1,
+          "maximum_targets": 6,
+          "step_distance": 0,
+          "reaction": {
+            "hitstun_ticks": 0,
+            "slide_distance": 0,
+            "lift": 0,
+            "lateral_bias": 0
+          },
+          "fx": "ring"
+        }
+      ]
+    },
+    {
+      "id": "yuanxian:raoshen_huohuan",
+      "school": "yuanxian:fire_arts",
+      "family": "elemental",
+      "slot": -1,
+      "qi_cost": 38,
+      "cooldown_ticks": 440,
+      "guard_reduction": 0,
+      "guard_arc_degrees": 180,
+      "counter_multiplier": 1,
+      "requires_ground": false,
+      "interrupt_on_damage": false,
+      "fx_lifetime_ticks": 12,
+      "cast_pitch": 1.1,
+      "color": [
+        0.96,
+        0.39,
+        0.15
+      ],
+      "particle_count": 24,
+      "elemental": {
+        "element": "fire",
+        "role": "aura",
+        "shape": "self",
+        "windup_ticks": 4,
+        "pulse_interval_ticks": 1,
+        "pulses": 1,
+        "recovery_ticks": 5,
+        "range": 3.5,
+        "acquire_arc_degrees": 24,
+        "radius": 3.5,
+        "maximum_targets": 6,
+        "damage_multiplier": 0.8,
+        "slow_ticks": 0,
+        "slow_amplifier": 0,
+        "armor_break_fraction": 0,
+        "armor_break_ticks": 1,
+        "push": 0.58,
+        "dot": false,
+        "harvest": false,
+        "ward_fraction": 0,
+        "ward_ticks": 0,
+        "ward_ticks_per_charge": 0,
+        "heal_per_charge": 0,
+        "speed_bonus": 0
+      },
+      "phases": [
+        {
+          "move": "yuanxian:basic_fist_02_horizontal_palm",
+          "shape": "ring",
+          "reach": 3.5,
+          "arc_degrees": 360,
+          "width": 0.5,
+          "height": 1,
+          "half_height": 1,
+          "damage_multiplier": 0.8,
+          "maximum_targets": 6,
+          "step_distance": 0,
+          "reaction": {
+            "hitstun_ticks": 0,
+            "slide_distance": 0,
+            "lift": 0,
+            "lateral_bias": 0
+          },
+          "fx": "ring"
+        }
+      ]
     }
-  ]
+  ],
+  "combos": {
+    "yuanxian:jinmang_shu": {
+      "range": 32,
+      "steps": [
+        {
+          "windup_ticks": 3,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.51,
+          "maximum_targets": 1,
+          "rays": 1
+        },
+        {
+          "windup_ticks": 3,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.6,
+          "maximum_targets": 2,
+          "rays": 2
+        },
+        {
+          "windup_ticks": 5,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.87,
+          "maximum_targets": 4,
+          "rays": 3
+        }
+      ]
+    },
+    "yuanxian:lingzhong_shu": {
+      "range": 26,
+      "steps": [
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.43
+        },
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.46
+        },
+        {
+          "windup_ticks": 6,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.65,
+          "shape": "burst",
+          "radius": 3.5,
+          "maximum_targets": 4,
+          "harvest": true,
+          "dot": false
+        }
+      ]
+    },
+    "yuanxian:shuiren_shu": {
+      "range": 26,
+      "steps": [
+        {
+          "windup_ticks": 2,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.39
+        },
+        {
+          "windup_ticks": 2,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.42
+        },
+        {
+          "windup_ticks": 2,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.45
+        },
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.66,
+          "shape": "return",
+          "radius": 4,
+          "maximum_targets": 5,
+          "push": 0.46
+        }
+      ]
+    },
+    "yuanxian:linghuo_shu": {
+      "range": 26,
+      "steps": [
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.4
+        },
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.44
+        },
+        {
+          "windup_ticks": 6,
+          "recovery_ticks": 7,
+          "damage_multiplier": 0.7,
+          "shape": "impact",
+          "radius": 3.25,
+          "maximum_targets": 4,
+          "harvest": true,
+          "dot": false
+        }
+      ]
+    },
+    "yuanxian:yandan_shu": {
+      "range": 25,
+      "steps": [
+        {
+          "windup_ticks": 6,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.8
+        },
+        {
+          "windup_ticks": 9,
+          "recovery_ticks": 7,
+          "damage_multiplier": 1.16,
+          "shape": "impact",
+          "radius": 3.6,
+          "maximum_targets": 4,
+          "push": 0.65
+        }
+      ]
+    }
+  },
+  "focus_items": {
+    "yuanxian:zhaoshui_mirror": {
+      "damage": 1.08,
+      "reach": 1.2,
+      "width": 1.0
+    },
+    "yuanxian:chiyu_gourd": {
+      "damage": 1.12,
+      "reach": 1.0,
+      "width": 1.25
+    }
+  }
 }

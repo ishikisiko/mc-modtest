@@ -6,6 +6,7 @@ import com.example.yuanxian.combat.DodgeDirection;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatStyleDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
+import com.example.yuanxian.combat.elemental.ElementalCombos;
 import com.example.yuanxian.combat.network.CombatAttackReceiver;
 import com.example.yuanxian.combat.network.CombatAttackStartPayload;
 import com.example.yuanxian.combat.network.CombatAttackStopPayload;
@@ -110,7 +111,7 @@ public final class ClientCombatEvents {
         if (minecraft.options.keyAttack.isDown() && minecraft.mouseHandler.isMouseGrabbed()
                 && attackControlAvailable(minecraft, player) && !ClientCultivationState.meditation()
                         .map(status -> status.state().active()).orElse(false)) {
-            CombatStyles.bundled().styleFor(player.getMainHandItem()).ifPresent(style -> attack(player, style, tick));
+            attack(player,tick);
         }
         predictChainedMove(player, tick);
         playLocalCues(tick);
@@ -180,20 +181,32 @@ public final class ClientCombatEvents {
                 || !attackControlAvailable(minecraft, player)) {
             return;
         }
-        Optional<CombatStyleDefinition> heldStyle = CombatStyles.bundled().styleFor(player.getMainHandItem());
-        if (heldStyle.isEmpty()) {
-            return;
-        }
-
+        if (!attack(player,ClientCombatClock.ticks())) return;
         event.setCanceled(true);
         event.setSwingHand(false);
-        attack(player, heldStyle.get(), ClientCombatClock.ticks());
+    }
+
+    /** Click and hold share the same empty intent. A tool or an untrained hand stays vanilla. */
+    private static boolean attack(LocalPlayer player, long tick) {
+        var style = CombatStyles.bundled().styleFor(player.getMainHandItem());
+        if (style.isPresent()) {
+            if (ClientAdvancedArts.canStartBoundSkill()) attack(player,style.get(),tick);
+            return true;
+        }
+        if (!ElementalCombos.canHold(player.getMainHandItem()) || ClientCultivationState.latest()
+                .flatMap(profile -> ElementalCombos.selected(profile,ClientSkillBindings.handArt())).isEmpty()) return false;
+        if (lastAttackIntentTick != Long.MIN_VALUE && tick - lastAttackIntentTick < CLIENT_INTENT_INTERVAL_TICKS
+                || ClientCombatState.localDodgeProtects(tick) || ClientCombatState.predictionPending()) return true;
+        lastAttackIntentTick = tick;
+        PacketDistributor.sendToServer(SwordAttackIntentPayload.INSTANCE);
+        return true;
     }
 
     private static boolean attackControlAvailable(Minecraft minecraft, LocalPlayer player) {
         return player != null && minecraft.level != null && player.isAlive() && !player.isSpectator()
                 && !player.isUsingItem() && !player.isHandsBusy() && minecraft.screen == null
-                && ClientAdvancedArts.canStartBoundSkill() && ClientCombatState.mode() == CombatMode.CULTIVATION;
+                && (ClientAdvancedArts.canStartBoundSkill() || ClientAdvancedArts.handBufferOpen())
+                && ClientCombatState.mode() == CombatMode.CULTIVATION;
     }
 
     private static void attack(LocalPlayer player, CombatStyleDefinition style, long tick) {

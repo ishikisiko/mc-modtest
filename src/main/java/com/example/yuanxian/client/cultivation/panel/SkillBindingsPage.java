@@ -4,6 +4,9 @@ import com.example.yuanxian.client.combat.ClientCombatKeyMappings;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
 import com.example.yuanxian.combat.SkillBindings;
 import com.example.yuanxian.combat.SkillBindingRules;
+import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.elemental.ElementalCombos;
+import com.example.yuanxian.combat.network.SkillBindingPayload;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,7 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class SkillBindingsPage extends PanelPage {
     private final List<PanelButton> keys=new ArrayList<>(),controls=new ArrayList<>();
     private final List<TechniqueTiles.Hit> hits=new ArrayList<>();
-    private PanelButton assign;
+    private PanelButton assign,hand;
     private ResourceLocation selectedTechnique,hovered;
     private int selectedSlot,px=-1,py=-1,dockX,dockY,width,topY,dockHeight;
     private boolean visible,scrollToTop;
@@ -30,6 +33,8 @@ public final class SkillBindingsPage extends PanelPage {
     @Override public boolean takeScrollToTop(){boolean value=scrollToTop;scrollToTop=false;return value;}
     @Override public int init(int x,int y,int width,int height,Consumer<AbstractWidget> widgets){
         this.width=width;dockX=x;topY=y;
+        hand = button(x+width-81,y,78,16,"",this::cycleHandArt);
+        widgets.accept(hand);
         int columns=width>=350?6:3,rows=6/columns;
         dockHeight=15+rows*24+22;dockY=y+height-dockHeight;
         for(int i=0;i<SkillBindings.SIZE;i++){
@@ -58,9 +63,30 @@ public final class SkillBindingsPage extends PanelPage {
         var b=new PanelButton(PanelButton.Style.ACTION,InkPanelTheme.JADE,x,y,w,h,Component.literal(text),pressed->action.run());
         b.setInk(true);return b;
     }
-    @Override public void setVisible(boolean value){visible=value;keys.forEach(b->b.visible=value);controls.forEach(b->b.visible=value);assign.visible=value;}
+    private void cycleHandArt() {
+        var context = PanelContext.capture(Minecraft.getInstance(), PanelFonts.get());
+        if (context.profile() == null) return;
+        var books = ElementalCombos.learned(context.profile());
+        var current = ElementalCombos.selected(context.profile(), ClientSkillBindings.handArt());
+        int next = current.map(books::indexOf).orElse(-1) + 1;
+        ClientSkillBindings.assign(SkillBindingPayload.HAND, next < books.size() ? books.get(next) : SkillBindings.EMPTY);
+    }
+
+    @Override public void setVisible(boolean value){
+        visible=value;keys.forEach(b->b.visible=value);controls.forEach(b->b.visible=value);assign.visible=value;
+        if (!value) hand.visible=false;
+    }
     @Override public void refresh(PanelContext c,boolean shown){
         var bindings=ClientSkillBindings.current();boolean ready=bindings!=null&&!ClientSkillBindings.pending();
+        hand.visible = shown && c.profile() != null && !ElementalCombos.learned(c.profile()).isEmpty();
+        hand.active = hand.visible && ready;
+        if (hand.visible) {
+            String name = ElementalCombos.selected(c.profile(),ClientSkillBindings.handArt())
+                    .flatMap(ArtDefinition::find).flatMap(ArtDefinition::elementType)
+                    .map(element -> Component.translatable("combat.yuanxian.elemental."+element.id()+".symbol").getString()+"法")
+                    .orElse("关闭");
+            hand.setMessage(Component.literal("左键：" + name));
+        }
         for(int i=0;i<keys.size();i++){
             var button=keys.get(i);var key=ClientCombatKeyMappings.SKILL_KEYS.get(i);
             ResourceLocation id=bindings==null?SkillBindings.EMPTY:bindings.slots().get(i);
@@ -115,7 +141,7 @@ public final class SkillBindingsPage extends PanelPage {
     }
     @Override public void renderOverlay(GuiGraphics g,PanelContext c,int mouseX,int mouseY){
         if(!visible)return;
-        CultivationInkTheme.text(g,c.font(),selectedTechnique==null?"可用主动技能":TechniqueTiles.name(c,selectedTechnique),dockX+2,topY+3,width-4,
+        CultivationInkTheme.text(g,c.font(),selectedTechnique==null?"可用主动技能":TechniqueTiles.name(c,selectedTechnique),dockX+2,topY+3,width-(hand.visible?86:4),
                 selectedTechnique==null?InkPanelTheme.MUTED:TechniqueTiles.palette(c,selectedTechnique).text());
         g.fill(dockX,dockY,dockX+width,dockY+1,InkPanelTheme.DIVIDER);
         var conflicts=ClientSkillBindings.conflicts(selectedSlot);var key=ClientCombatKeyMappings.SKILL_KEYS.get(selectedSlot);
@@ -135,6 +161,8 @@ public final class SkillBindingsPage extends PanelPage {
                 return;
             }
         }
-        if(hovered!=null)g.renderComponentTooltip(c.font(),TechniqueTiles.details(c,hovered),mouseX,mouseY);
+        if (hand.visible && hand.isMouseOver(mouseX,mouseY)) {
+            g.renderTooltip(c.font(),Component.literal("点击切换或关闭掐诀。空手或持法器时按住左键连招。"),mouseX,mouseY);
+        } else if(hovered!=null)g.renderComponentTooltip(c.font(),TechniqueTiles.details(c,hovered),mouseX,mouseY);
     }
 }

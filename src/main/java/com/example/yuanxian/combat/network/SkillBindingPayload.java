@@ -1,16 +1,20 @@
 package com.example.yuanxian.combat.network;
 
 import com.example.yuanxian.combat.SkillBindings;
+import com.example.yuanxian.combat.elemental.ElementalCombos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** One assignment. Slot SIZE with AUTO is the explicit reset-to-default request. */
+/** SIZE resets the six keys; HAND changes the independent basic spell, never a castable slot. */
 public record SkillBindingPayload(int slot,ResourceLocation technique) implements CustomPacketPayload {
+    public static final int HAND = SkillBindings.SIZE + 1;
     public static final Type<SkillBindingPayload> TYPE=new Type<>(ResourceLocation.parse("yuanxian:skill_binding"));
     public SkillBindingPayload {
-        if(slot<0 || slot>SkillBindings.SIZE || technique==null || technique.toString().length()>128
+        if(slot<0 || slot>HAND || technique==null || technique.toString().length()>128
+                || (slot == HAND && !technique.equals(SkillBindings.EMPTY) && !technique.equals(SkillBindings.AUTO)
+                    && !ElementalCombos.books().contains(technique))
                 || (slot==SkillBindings.SIZE && !technique.equals(SkillBindings.AUTO))
                 || (slot>=2 && slot<SkillBindings.SIZE && technique.equals(SkillBindings.AUTO)))throw new IllegalArgumentException("Invalid binding request");
     }

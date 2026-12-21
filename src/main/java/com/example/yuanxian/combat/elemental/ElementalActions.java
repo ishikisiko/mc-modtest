@@ -4,12 +4,12 @@ import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.runtime.*;
 import com.example.yuanxian.combat.session.CombatSession;
-import com.example.yuanxian.combat.runtime.CombatCaster;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
+import net.minecraft.core.particles.DustParticleOptions;
 import com.example.yuanxian.cultivation.technique.HeartPassives;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.ClipContext;
@@ -26,8 +26,11 @@ public final class ElementalActions {
             new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(0, 0, 10000, 10000);
     public static final class Cast {
         public final Vec3 eye,anchor,direction;
+        public final ElementalSpell spell;
+        final ElementalCombos.Step hand;
         final Entity target;
         private CombatSeekingShot shot;
+        private Vec3 impact;
         final int charges;
         final double base;
         final double directBonus;
@@ -36,11 +39,12 @@ public final class ElementalActions {
         int pulse;
         boolean charged;
         boolean masteryAwarded;
-        private com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth growth = BASE_GROWTH;
+        private TechniqueCombatGrowth growth = BASE_GROWTH;
         public Entity variantContact;
         public double variantBase() { return base + directBonus; }
-        Cast(Vec3 eye,Vec3 anchor,Vec3 direction,Entity target,int charges,double base,double directBonus,
+        Cast(ElementalSpell spell,ElementalCombos.Step hand,Vec3 eye,Vec3 anchor,Vec3 direction,Entity target,int charges,double base,double directBonus,
              boolean sneakingAtStart,boolean fullPowerAtStart) {
+            this.spell=spell;this.hand=hand;
             this.eye=eye;this.anchor=anchor;this.direction=direction;this.target=target;this.charges=charges;this.base=base;
             this.directBonus=directBonus;
             this.sneakingAtStart=sneakingAtStart;
@@ -55,11 +59,15 @@ public final class ElementalActions {
 
     public static Cast begin(LivingEntity p, CombatSession session, ElementalSpell spell, boolean paid,
                              boolean fullPowerAtStart, com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth growth) {
-        return beginGrown(p, session, spell.grown(growth), paid, fullPowerAtStart, growth);
+        return beginGrown(p, session, spell.grown(growth), paid, fullPowerAtStart, growth, null);
+    }
+
+    public static Cast beginHand(LivingEntity player, CombatSession session, ElementalCombos.Step step, TechniqueCombatGrowth growth) {
+        return beginGrown(player,session,step.spell().grown(growth),false,false,growth,step);
     }
 
     private static Cast beginGrown(LivingEntity p, CombatSession session, ElementalSpell spell, boolean paid,
-                                   boolean fullPowerAtStart, com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth growth) {
+                                   boolean fullPowerAtStart, TechniqueCombatGrowth growth, ElementalCombos.Step hand) {
         Vec3 eye=p.getEyePosition(),look=p.getLookAngle();
         Entity target=spell.shape().equals("self")?null:CombatCaster.level(p).getEntities(p,p.getBoundingBox().inflate(spell.range()),
                 e->CombatHitResolver.legalTarget(p,e,session)).stream()
@@ -83,14 +91,15 @@ public final class ElementalActions {
         double base=ElementalEffects.base(p,spell.element())
                 + com.example.yuanxian.stats.runtime.StatsRuntime.heartAttackAddition(p);
         double directBonus = com.example.yuanxian.cultivation.technique.HeartTechniques.attackExtra(
-                p, "", spell.element(), true, paid);
-        LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} t={} result=cast element={} role={} charges={} base={}",
+                p, "", spell.element(), hand == null, paid);
+        if (hand == null) LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} t={} result=cast element={} role={} charges={} base={}",
                 CombatCaster.name(p),CombatCaster.level(p).getGameTime(),spell.element().id(),spell.role(),charges,base);
-        var cast = new Cast(eye,anchor,direction,target,charges,base,directBonus,p.isShiftKeyDown(),fullPowerAtStart);
+        var cast = new Cast(spell,hand,eye,anchor,direction,target,charges,base,directBonus,p.isShiftKeyDown(),fullPowerAtStart);
         cast.growth = growth;
         return cast;
     }
     public static Vec3 origin(LivingEntity player,ElementalSpell spell,Cast cast) {
+        if (cast.impact != null) return cast.impact;
         return cast.shot != null ? cast.shot.position() : spell.casterCentered()?player.position():cast.anchor;
     }
     public static float facingYaw(ElementalSpell spell,Cast cast,float fallback) {
@@ -98,23 +107,36 @@ public final class ElementalActions {
                 ?(float)Math.toDegrees(Math.atan2(-cast.direction.x,cast.direction.z)):fallback;
     }
     public static boolean resolve(LivingEntity p,CombatSession session,ArtDefinition art,Cast cast,int age) {
-        var spell=art.elemental().orElseThrow().grown(cast.growth);if(!spell.due(age,cast.pulse))return false;
+        var spell=cast.spell;
+        if(!spell.due(age,cast.pulse))return false;
         var rule = CombatTargetingRules.phase(art.id(), 0);
         List<Entity> contacts;
-        if (spell.shape().equals("bolt") && !rule.has(CombatTargetingRules.Mode.LOCK)) {
+        if (spell.projectile() && (cast.hand != null || !rule.has(CombatTargetingRules.Mode.LOCK))) {
             if (cast.shot == null) {
                 var tuning = CombatTargetingRules.tuning(cast.growth.steps());
-                if (!rule.has(CombatTargetingRules.Mode.GUIDE))
+                if (!rule.has(CombatTargetingRules.Mode.GUIDE) && !rule.has(CombatTargetingRules.Mode.LOCK))
                     tuning = new CombatTargetingRules.Tuning(tuning.halfAngle(), 1, 0);
                 double width = cast.growth.width(ElementalRules.number("aim_width", .05, 2)) * .6;
+                if (cast.hand != null) width *= cast.hand.width();
                 var color = new org.joml.Vector3f(art.red(), art.green(), art.blue());
                 cast.shot = new CombatSeekingShot(cast.eye, cast.direction, cast.target, spell.range(), width,
                         Math.max(1, spell.recovery() - 1), spell.range(), tuning,
                         new net.minecraft.core.particles.DustParticleOptions(color, 1.1F));
             }
-            var flight = cast.shot.advance(p, session, spell.targets());
+            var flight = cast.shot.advance(p, session, cast.hand != null ? 1 : spell.targets());
             contacts = flight.contacts().stream().map(CombatWaveResolver.Contact::target).toList();
             if (contacts.isEmpty() && !cast.shot.finished() && age < spell.totalTicks() - 2) return false;
+            if (cast.hand != null) {
+                cast.impact = contacts.isEmpty() ? flight.position() : flight.contacts().getFirst().position();
+                if (spell.shape().equals("return")) cast.impact = p.position();
+                if (spell.shape().equals("return") || spell.shape().equals("impact")) {
+                    contacts = contacts.isEmpty()
+                            ? LockedSwordTargets.inArray(p,session,cast.impact,spell.radius(),spell.targets())
+                            : LockedSwordTargets.impact(p,session,contacts.getFirst(),cast.impact,spell.radius(),spell.targets());
+                }
+            }
+        } else if (cast.hand != null && spell.shape().equals("ray")) {
+            contacts = needles(p,session,art,cast);
         } else {
             contacts = spell.role().equals("ward") ? List.of() : targets(p, session, spell, cast);
         }
@@ -132,7 +154,7 @@ public final class ElementalActions {
                     ElementalRules.number("charge_bonus", 0, 1));
             scale = ElementalCharge.multiplier(cast.charges, bonus);
         }
-        AttackMoveDefinition move=CombatDisciplines.scale(art.move(0,1), cast.growth.damage(), 0);
+        AttackMoveDefinition move=CombatDisciplines.scale(session.currentMove(), cast.growth.damage(), 0);
         int successes=0;
         for(var target:contacts) {
             double harvest=spell.harvest()?ElementalEffects.harvestDamage(p,target,spell.element()):0;
@@ -144,12 +166,12 @@ public final class ElementalActions {
             if(!session.hasActiveAction() || !p.isAlive())break;
             if(result.successful() && result.actualDamage()>0) {
                 traits.accepted(p, target, cast.base);
-                if(!cast.masteryAwarded){cast.masteryAwarded=true;
+                if(cast.hand == null && !cast.masteryAwarded){cast.masteryAwarded=true;
                     com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(p,art.id());}
                 if (cast.variantContact == null) cast.variantContact = target;
                 successes++;
                 if(spell.harvest())ElementalEffects.harvest(p,target,spell.element());
-                boolean converted = cast.sneakingAtStart && art.id().equals(WOOD_SEED)
+                boolean converted = cast.hand == null && cast.sneakingAtStart && art.id().equals(WOOD_SEED)
                         && com.example.yuanxian.cultivation.technique.HeartTraitRuntime.convertWoodPulse(p,
                             ElementalEffects.pendingPulse(p, target, spell.element()), cast.fullPowerAtStart);
                 if(spell.dot() && !converted)ElementalEffects.seed(p,target,spell.element(),cast.base);
@@ -163,16 +185,45 @@ public final class ElementalActions {
                     }
                     if(spell.armorBreak()>0)SwordArmorBreak.apply(living,spell.armorBreak(),spell.armorTicks());
                 }
-                if(spell.push()>0)push(p,target,spell.push());
+                if(spell.push()>0 && (!spell.shape().equals("return") || target.distanceToSqr(p) <= spell.radius()*spell.radius())) {
+                    Vec3 center = spell.shape().equals("impact") ? cast.impact : p.position();
+                    push(p,target,center,spell.push());
+                }
                 if (spell.element() == com.example.yuanxian.stats.DamageType.FIRE)
                     com.example.yuanxian.combat.session.GoldenCoreActions.onDirectFire(p, target, art.id());
             }
-            LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} t={} result=hit art={} pulse={} target={} element={} charges={} harvest={} success={} damage={}",
+            if (cast.hand == null) LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} t={} result=hit art={} pulse={} target={} element={} charges={} harvest={} success={} damage={}",
                     CombatCaster.name(p),CombatCaster.level(p).getGameTime(),art.id(),pulse,target.getId(),spell.element().id(),cast.charges,harvest,result.successful(),result.actualDamage());
         }
-        if(successes>0 && spell.role().equals("basic") && !cast.charged) {cast.charged=true;ElementalEffects.gain(p,spell.element());}
-        LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} result=pulse art={} pulse={} hits={}",CombatCaster.name(p),art.id(),pulse,successes);
+        if(successes>0 && spell.gainsCharge() && !cast.charged) {cast.charged=true;ElementalEffects.gain(p,spell.element());}
+        if (cast.hand == null) LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} result=pulse art={} pulse={} hits={}",CombatCaster.name(p),art.id(),pulse,successes);
         return true;
+    }
+
+    /** Sweep each needle separately. A wide target may intersect several rays, but takes one hit. */
+    private static List<Entity> needles(LivingEntity caster, CombatSession session, ArtDefinition art, Cast cast) {
+        var rays = new ArrayList<CombatWaveResolver.Contact>();
+        int count = cast.hand.rays();
+        Vec3 side = cast.direction.cross(new Vec3(0,1,0)).normalize();
+        double spacing = ElementalRules.number("needle_spacing", .05, 2);
+        double width = cast.growth.width(ElementalRules.number("aim_width",.05,2)) * .6 * cast.hand.width();
+        var size = new Vec3(width,width,width);
+        var dust = new DustParticleOptions(new org.joml.Vector3f(art.red(),art.green(),art.blue()),.82f);
+        for (int i=0; i<count; i++) {
+            var from = cast.eye.add(side.scale((i-(count-1)*.5)*spacing));
+            if (!LockedSwordTargets.clear(caster,cast.eye,from)) continue;
+            var end = from.add(cast.direction.scale(cast.spell.range()));
+            var ray = CombatWaveResolver.resolve(caster,session,from,end,size,cast.spell.targets());
+            rays.addAll(ray.contacts());
+            for (int j=1; j<=12; j++) {
+                var point = from.lerp(ray.position(),j/12.0);
+                CombatCaster.level(caster).sendParticles(dust,point.x,point.y,point.z,1,0,0,0,0);
+            }
+        }
+        rays.sort(Comparator.comparingDouble(CombatWaveResolver.Contact::fraction));
+        if (!rays.isEmpty()) cast.impact = rays.getFirst().position();
+        return CombatTargets.firstDistinct(rays, c -> CombatTargets.hitId(c.target()), cast.spell.targets())
+                .stream().map(CombatWaveResolver.Contact::target).toList();
     }
     private static List<Entity> targets(LivingEntity p,CombatSession session,ElementalSpell spell,Cast cast) {
         if(spell.shape().equals("bolt"))return cast.target!=null && CombatHitResolver.legalTarget(p,cast.target,session)
@@ -199,11 +250,16 @@ public final class ElementalActions {
         Set<Integer> seen=new HashSet<>();return list.stream().filter(e->seen.add(CombatTargets.hitId(e))).limit(spell.targets()).toList();
     }
     private static void push(LivingEntity p,Entity target,double strength) {
+        push(p,target,p.position(),strength);
+    }
+    public static void push(LivingEntity p, Entity target, Vec3 center, double strength) {
         // Never move multipart parents, and keep the target's native knockback resistance.
         if(!(target instanceof LivingEntity living) || target instanceof net.neoforged.neoforge.entity.PartEntity<?>)return;
         if(com.example.yuanxian.combat.runtime.StaggerResistant.resists(living))return;
         if(target instanceof ServerPlayer defender && CombatDodgeService.isDodging(defender))return;
-        var delta=target.position().subtract(p.position());
+        if (!com.example.yuanxian.combat.foundation.ControlService.canControl(p,living)) return;
+        var delta=target.position().subtract(center);
+        if (delta.horizontalDistanceSqr() < 1e-6) delta=p.getLookAngle();
         living.knockback(strength,-delta.x,-delta.z);
         if(target instanceof ServerPlayer defender)defender.connection.send(new ClientboundSetEntityMotionPacket(defender));
     }

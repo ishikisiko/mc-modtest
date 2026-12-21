@@ -15,7 +15,32 @@
     "ward_particle_interval_ticks": 10,
     "aim_width": 1.1,
     "cast_movement_multiplier": 0.75,
-    "visual_scale": 2
+    "visual_scale": 2,
+    "combo_timeout_ticks": 16,
+    "combo_buffer_ticks": 4,
+    "needle_spacing": 0.72,
+    "metal_retort_range": 3.5,
+    "metal_retort_push": 0.64,
+    "metal_pin_ticks": 18,
+    "chill_maximum": 3,
+    "chill_increment": 0.06,
+    "frost_root_ticks": 24,
+    "wood_entry_radius": 3.0,
+    "wood_recovery_fraction": 0.06,
+    "vine_duration_ticks": 100,
+    "maximum_vines": 12,
+    "water_pool_ticks": 60,
+    "water_pool_slow": 0.4,
+    "fire_leap_height": 1.5,
+    "fire_trail_ticks": 50,
+    "fire_ring_ticks": 100,
+    "ember_wall_ticks": 60,
+    "lantern_wall_ticks": 90,
+    "wall_push": 0.65,
+    "wall_hold_ticks": 8,
+    "field_repeat_ticks": 10,
+    "field_particle_ticks": 4,
+    "field_target_limit": 8
   },
   "schools": [
     {
@@ -118,7 +143,7 @@
     {
       "id": "jingang_zhang",
       "name": "金罡障",
-      "description": "短时金罡减伤，消耗锋意延长护体。",
+      "description": "护体期间减伤，受到近身攻击时反震击退对手。消耗锋意延长护体。",
       "element": "metal",
       "role": "ward",
       "shape": "self",
@@ -779,6 +804,216 @@
       "ward_ticks_per_charge": 0,
       "heal_per_charge": 0,
       "speed_bonus": 0
+    },
+    {
+      "id": "jinguang_dun",
+      "name": "金光遁",
+      "description": "化作金光沿前方直冲，沿途的敌人各受一次金击。遇墙或断崖停下。",
+      "element": "metal",
+      "role": "escape",
+      "shape": "self",
+      "grade": 2,
+      "minimum_realm": "foundation_establishment",
+      "study_points": 600,
+      "previous": "jinmang_shu",
+      "qi_cost": 18,
+      "cooldown_ticks": 260,
+      "windup_ticks": 3,
+      "pulse_interval_ticks": 1,
+      "pulses": 10,
+      "recovery_ticks": 4,
+      "range": 15,
+      "acquire_arc_degrees": 24,
+      "radius": 1.55,
+      "maximum_targets": 6,
+      "damage_multiplier": 0.92,
+      "slow_ticks": 0,
+      "slow_amplifier": 0,
+      "armor_break_fraction": 0,
+      "armor_break_ticks": 1,
+      "push": 0,
+      "dot": false,
+      "harvest": false,
+      "ward_fraction": 0,
+      "ward_ticks": 0,
+      "ward_ticks_per_charge": 0,
+      "heal_per_charge": 0,
+      "speed_bonus": 0
+    },
+    {
+      "id": "rumu_dun",
+      "name": "入木遁",
+      "description": "靠近树木或藤蔓，瞄准视野内另一处树木或藤蔓，移至旁边的落脚处并回复少量生命。自己用木法催生的藤蔓也能借用。",
+      "element": "wood",
+      "role": "escape",
+      "shape": "self",
+      "grade": 2,
+      "minimum_realm": "foundation_establishment",
+      "study_points": 600,
+      "previous": "lingzhong_shu",
+      "qi_cost": 19,
+      "cooldown_ticks": 280,
+      "windup_ticks": 4,
+      "pulse_interval_ticks": 1,
+      "pulses": 1,
+      "recovery_ticks": 4,
+      "range": 14,
+      "acquire_arc_degrees": 24,
+      "radius": 2.5,
+      "maximum_targets": 1,
+      "damage_multiplier": 1,
+      "slow_ticks": 0,
+      "slow_amplifier": 0,
+      "armor_break_fraction": 0,
+      "armor_break_ticks": 1,
+      "push": 0,
+      "dot": false,
+      "harvest": false,
+      "ward_fraction": 0,
+      "ward_ticks": 0,
+      "ward_ticks_per_charge": 0,
+      "heal_per_charge": 0,
+      "speed_bonus": 0
+    },
+    {
+      "id": "huashui_dun",
+      "name": "化水遁",
+      "description": "化水向前滑行，途中可穿过敌人，免受定身、迟滞和硬直。落点留下水洼，减慢追兵。",
+      "element": "water",
+      "role": "escape",
+      "shape": "self",
+      "grade": 2,
+      "minimum_realm": "foundation_establishment",
+      "study_points": 600,
+      "previous": "shuiren_shu",
+      "qi_cost": 17,
+      "cooldown_ticks": 240,
+      "windup_ticks": 2,
+      "pulse_interval_ticks": 1,
+      "pulses": 10,
+      "recovery_ticks": 4,
+      "range": 11,
+      "acquire_arc_degrees": 24,
+      "radius": 3.6,
+      "maximum_targets": 6,
+      "damage_multiplier": 1,
+      "slow_ticks": 30,
+      "slow_amplifier": 0,
+      "armor_break_fraction": 0,
+      "armor_break_ticks": 1,
+      "push": 0,
+      "dot": false,
+      "harvest": false,
+      "ward_fraction": 0,
+      "ward_ticks": 0,
+      "ward_ticks_per_charge": 0,
+      "heal_per_charge": 0,
+      "speed_bonus": 0
+    },
+    {
+      "id": "huoguang_dun",
+      "name": "火光遁",
+      "description": "向后跃开，在起点留下一圈火焰，灼伤并推退追来的敌人。",
+      "element": "fire",
+      "role": "escape",
+      "shape": "self",
+      "grade": 2,
+      "minimum_realm": "foundation_establishment",
+      "study_points": 600,
+      "previous": "linghuo_shu",
+      "qi_cost": 18,
+      "cooldown_ticks": 260,
+      "windup_ticks": 2,
+      "pulse_interval_ticks": 1,
+      "pulses": 9,
+      "recovery_ticks": 4,
+      "range": 8,
+      "acquire_arc_degrees": 24,
+      "radius": 3.2,
+      "maximum_targets": 5,
+      "damage_multiplier": 0.52,
+      "slow_ticks": 0,
+      "slow_amplifier": 0,
+      "armor_break_fraction": 0,
+      "armor_break_ticks": 1,
+      "push": 0.55,
+      "dot": false,
+      "harvest": false,
+      "ward_fraction": 0,
+      "ward_ticks": 0,
+      "ward_ticks_per_charge": 0,
+      "heal_per_charge": 0,
+      "speed_bonus": 0
+    },
+    {
+      "id": "rudi_dun",
+      "name": "入地遁",
+      "description": "在泥土或岩石上遁入地下，向前潜行，期间避开伤害。破土时震退周围的敌人。",
+      "element": "earth",
+      "role": "escape",
+      "shape": "self",
+      "grade": 2,
+      "minimum_realm": "foundation_establishment",
+      "study_points": 600,
+      "previous": "yandan_shu",
+      "qi_cost": 20,
+      "cooldown_ticks": 300,
+      "windup_ticks": 3,
+      "pulse_interval_ticks": 1,
+      "pulses": 10,
+      "recovery_ticks": 5,
+      "range": 9,
+      "acquire_arc_degrees": 24,
+      "radius": 4,
+      "maximum_targets": 6,
+      "damage_multiplier": 1,
+      "slow_ticks": 0,
+      "slow_amplifier": 0,
+      "armor_break_fraction": 0,
+      "armor_break_ticks": 1,
+      "push": 0.68,
+      "dot": false,
+      "harvest": false,
+      "ward_fraction": 0,
+      "ward_ticks": 0,
+      "ward_ticks_per_charge": 0,
+      "heal_per_charge": 0,
+      "speed_bonus": 0
+    },
+    {
+      "id": "raoshen_huohuan",
+      "name": "绕身火环",
+      "description": "火环随身移动，灼伤并推退靠近的敌人。每名敌人在同一次火环中只受一次灼伤。",
+      "element": "fire",
+      "role": "aura",
+      "shape": "self",
+      "grade": 3,
+      "minimum_realm": "golden_core",
+      "study_points": 1800,
+      "previous": "huiyan_zhang",
+      "qi_cost": 38,
+      "cooldown_ticks": 440,
+      "windup_ticks": 4,
+      "pulse_interval_ticks": 1,
+      "pulses": 1,
+      "recovery_ticks": 5,
+      "range": 3.5,
+      "acquire_arc_degrees": 24,
+      "radius": 3.5,
+      "maximum_targets": 6,
+      "damage_multiplier": 0.8,
+      "slow_ticks": 0,
+      "slow_amplifier": 0,
+      "armor_break_fraction": 0,
+      "armor_break_ticks": 1,
+      "push": 0.58,
+      "dot": false,
+      "harvest": false,
+      "ward_fraction": 0,
+      "ward_ticks": 0,
+      "ward_ticks_per_charge": 0,
+      "heal_per_charge": 0,
+      "speed_bonus": 0
     }
   ],
   "common_ingredients": [
@@ -791,5 +1026,148 @@
     {
       "tag": "c:spirit_stones/low_grade"
     }
-  ]
+  ],
+  "focus_items": {
+    "yuanxian:zhaoshui_mirror": {
+      "damage": 1.08,
+      "reach": 1.2,
+      "width": 1.0
+    },
+    "yuanxian:chiyu_gourd": {
+      "damage": 1.12,
+      "reach": 1.0,
+      "width": 1.25
+    }
+  },
+  "combos": {
+    "metal": {
+      "description": "先弹出一枚金针，再并发两针，最后三针齐射，沿直线贯穿敌人。每段对同一目标只计一次伤害。",
+      "range": 32,
+      "steps": [
+        {
+          "windup_ticks": 3,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.51,
+          "maximum_targets": 1,
+          "rays": 1
+        },
+        {
+          "windup_ticks": 3,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.6,
+          "maximum_targets": 2,
+          "rays": 2
+        },
+        {
+          "windup_ticks": 5,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.87,
+          "maximum_targets": 4,
+          "rays": 3
+        }
+      ]
+    },
+    "wood": {
+      "description": "前两次打出灵种，命中后寄种。收尾用藤鞭抽击落点，结算范围内自己留下的侵蚀。",
+      "range": 26,
+      "steps": [
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.43
+        },
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.46
+        },
+        {
+          "windup_ticks": 6,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.65,
+          "shape": "burst",
+          "radius": 3.5,
+          "maximum_targets": 4,
+          "harvest": true,
+          "dot": false
+        }
+      ]
+    },
+    "water": {
+      "description": "接连发出三道水刃，逐次加深迟滞。第四道水刃飞出后，水环绕回身边，击退近处的敌人。",
+      "range": 26,
+      "steps": [
+        {
+          "windup_ticks": 2,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.39
+        },
+        {
+          "windup_ticks": 2,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.42
+        },
+        {
+          "windup_ticks": 2,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.45
+        },
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.66,
+          "shape": "return",
+          "radius": 4,
+          "maximum_targets": 5,
+          "push": 0.46
+        }
+      ]
+    },
+    "fire": {
+      "description": "前两枚火弹留下灼痕。最后一枚火弹在碰撞处爆开，引爆范围内自己留下的灼痕。",
+      "range": 26,
+      "steps": [
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.4
+        },
+        {
+          "windup_ticks": 4,
+          "recovery_ticks": 5,
+          "damage_multiplier": 0.44
+        },
+        {
+          "windup_ticks": 6,
+          "recovery_ticks": 7,
+          "damage_multiplier": 0.7,
+          "shape": "impact",
+          "radius": 3.25,
+          "maximum_targets": 4,
+          "harvest": true,
+          "dot": false
+        }
+      ]
+    },
+    "earth": {
+      "description": "先打出岩块，随后砸下大岩，震退落点附近的敌人。",
+      "range": 25,
+      "steps": [
+        {
+          "windup_ticks": 6,
+          "recovery_ticks": 6,
+          "damage_multiplier": 0.8
+        },
+        {
+          "windup_ticks": 9,
+          "recovery_ticks": 7,
+          "damage_multiplier": 1.16,
+          "shape": "impact",
+          "radius": 3.6,
+          "maximum_targets": 4,
+          "push": 0.65
+        }
+      ]
+    }
+  }
 }

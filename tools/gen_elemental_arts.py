@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path('tools/elemental_arts/arts.json')
 DATA = Path('src/main/resources/data/yuanxian')
 ELEMENTS = {'metal', 'wood', 'water', 'fire', 'earth'}
-ROLES = {'basic', 'ward', 'burst', 'field'}
+ROLES = {'basic', 'ward', 'burst', 'field', 'escape'}
 META = {'name', 'description', 'grade', 'minimum_realm', 'study_points', 'previous'}
 
 
@@ -18,22 +18,47 @@ def dump(value):
     return json.dumps(value, ensure_ascii=False, indent=2) + '\n'
 
 
+def validate_combos(doc):
+    if set(doc['combos']) != ELEMENTS:
+        raise ValueError('五系都需要有掐诀普攻')
+    for element, combo in doc['combos'].items():
+        if not 1 <= combo['range'] <= 48 or not 2 <= len(combo['steps']) <= 5:
+            raise ValueError('掐诀的射程或段数无效')
+        for index, step in enumerate(combo['steps']):
+            for key, limit in [('windup_ticks', 100), ('recovery_ticks', 100),
+                               ('maximum_targets', 12), ('rays', 3)]:
+                value = step.get(key, 1) if key in ('maximum_targets', 'rays') else step[key]
+                if type(value) != int or not 1 <= value <= limit:
+                    raise ValueError(f'{element} 第 {index+1} 段：{key} 无效')
+            if not 0 < step['damage_multiplier'] <= 4 or not .1 <= step.get('radius', 1) <= 12:
+                raise ValueError('掐诀的伤害或范围无效')
+            if step.get('shape', 'bolt') not in {'bolt', 'burst', 'return', 'impact'}:
+                raise ValueError('未知的掐诀收尾方式')
+            if step.get('harvest') and (index != len(combo['steps']) - 1 or step.get('dot', True)):
+                raise ValueError('收尾结算持续伤害时不能再次寄种或叠加灼痕')
+    for focus in doc['focus_items'].values():
+        if any(not 1 <= focus[key] <= 2 for key in ('damage', 'reach', 'width')):
+            raise ValueError('法器增幅超出范围')
+
+
 def validate(doc):
     if doc['schema'] != 1 or {s['element'] for s in doc['schools']} != ELEMENTS:
         raise ValueError('五系定义必须齐全')
     arts = doc['arts']
-    if len(arts) != 20 or len({a['id'] for a in arts}) != 20:
-        raise ValueError('需要二十个不同战技')
+    validate_combos(doc)
+    if len({a['id'] for a in arts}) != len(arts):
+        raise ValueError('五行战技 ID 重复')
     for element in ELEMENTS:
-        if {a['role'] for a in arts if a['element'] == element} != ROLES:
-            raise ValueError('每系需要常用、护体、爆发、范围四门')
+        expected = ROLES | ({'aura'} if element == 'fire' else set())
+        if sorted(a['role'] for a in arts if a['element'] == element) != sorted(expected):
+            raise ValueError('每系需要常用、护体、爆发、范围与遁法各一门，火系另有火环')
     for a in arts:
         if a['shape'] not in {'bolt', 'ray', 'self', 'cone', 'burst', 'field'}:
             raise ValueError('未知几何形状')
-        if (a['role'] == 'ward') != (a['shape'] == 'self'):
-            raise ValueError('护体须为自身施法')
+        if (a['role'] in ('ward','escape','aura')) != (a['shape'] == 'self'):
+            raise ValueError('护体、遁法和火环须为自身施法')
         for key, low, high in [('qi_cost',1,1000),('cooldown_ticks',20,1200),('windup_ticks',1,100),
-                              ('pulse_interval_ticks',1,100),('pulses',1,7),('recovery_ticks',1,100),
+                              ('pulse_interval_ticks',1,100),('pulses',1,16 if a['role']=='escape' else 7),('recovery_ticks',1,100),
                               ('maximum_targets',1,12),('grade',1,4),('study_points',1,100000),
                               ('slow_ticks',0,100),('slow_amplifier',0,2),('armor_break_ticks',1,400),
                               ('ward_ticks',0,200),('ward_ticks_per_charge',0,100)]:
@@ -47,8 +72,10 @@ def validate(doc):
                 raise ValueError(f'{a["id"]}: invalid {key}')
         if a['previous'] is not None and not any(p['id']==a['previous'] and p['element']==a['element'] and p['grade']<=a['grade'] for p in arts):
             raise ValueError('非法前置功法')
-        if a['role'] != 'field' and a['pulses'] != 1:
-            raise ValueError('只有范围技有多段时间轴')
+        if a['role'] not in ('field', 'escape') and a['pulses'] != 1:
+            raise ValueError('只有范围技与遁法有多段时间轴')
+        if a['role'] == 'escape' and (a['pulse_interval_ticks'] != 1 or a['minimum_realm'] != 'foundation_establishment'):
+            raise ValueError('遁法须为筑基招式，位移必须逐刻检查')
     for key,value in doc['rules'].items():
         if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value <= 0:
             raise ValueError('非法规则 '+key)
@@ -64,7 +91,12 @@ def plan(root=ROOT):
     if not {a['id'] for a in doc['arts']} <= set(reserved):
         raise ValueError('先向功法生成器预留 ID')
     schools={s['element']:s for s in doc['schools']}
-    out={};runtime=[];lang={}
+    out={};runtime=[];lang={
+        'combat.yuanxian.art.escape_blocked':'没有可安全落脚的地方。',
+        'combat.yuanxian.art.escape_soil':'入地遁需要踩在泥土或岩石上。',
+        'combat.yuanxian.art.escape_vine':'靠近树木或藤蔓，瞄准另一处有落脚点的树木或藤蔓。',
+        'combat.yuanxian.art.escape_rooted':'被定身时无法施展这门遁法。'
+    }
     guide='''---
 navigation:
   title: 五行法修
@@ -76,11 +108,22 @@ navigation:
 
 金、木、水、火、土各自可单独修习，不要求混修，不绑定武器。完成入门后，制作并研读秘籍，在 H → 技能沿用图标格与六键分配，按 R 切入修炼战斗模式。空手或普通物品均可施法；右键剑气、原武技与身法继续保留。
 
-## 成长与配装
+## 左键掐诀
+
+研读任意一系的常用技后，在修炼战斗模式空手按住左键即可连招。掐诀不占技能键，不耗灵力，收尾命中积一层本系势。学习多系后，默认使用已学常用技中灵根点数最高的一系。点击 H → 技能右上角的「左键」切换或关闭。手持兵器时仍用兵器连招。
+
+主手拿照水镜可以打得更远，拿赤玉葫芦可以扩大命中范围。两件法器都能提高掐诀伤害，保留各自的右键用法。绑定在技能键上的常用技仍可独立施放，每次有效命中都能积势。
+
+'''
+    for school in doc['schools']:
+        guide += f"**{school['name']}**　{doc['combos'][school['element']]['description']}\n\n"
+    guide+='''## 成长与配装
 
 炼气一层：常用攻击和护体；炼气四层：本系爆发；筑基初期：固定区域的多段范围技。先修本系常用攻击，再修护体或爆发；范围技需先学爆发。各境界还可以修习[炼气与筑基绝技](./early_realm_arts.md)和[金丹绝技](./golden_core_arts.md)。
 
-同系常用攻击每次有效命中最多积累一层势，有限层数、超时消散。爆发与护体在成功扣费后消耗本系积蓄，即使随后被打断也不退款。单系可以独立形成循环；不同元素可以分配到同一技能栏，但全部护体共享冷却且只能保留一个护体。
+筑基后可研读本系遁法，金丹后可研读绕身火环。它们与其他法术一样分配到技能键。遁法需要安全落脚点，路径被实墙挡住时会提前停下。
+
+常用技和掐诀收尾每次施放最多积一层势，超时消散。爆发与护体在成功扣费后消耗本系积蓄，即使随后被打断也不退款。不同元素可以分配到同一技能栏，但全部护体共享冷却且只能保留一个护体。
 
 伤害来自战技基础、境界、根基与对应灵根亲和，不读取手持近战攻击力或武器附魔。五系无最低灵根亲和门槛。施法方向、目标、墙体、友军、伤害与成本都由服务器决定。射线不能穿墙；范围技固定落点、需要持续引导，可以走出，施法者身法取消会结束后续段；护体不是无敌。持续伤害只归施法者自己，木、火的引爆不能收割别人的效果。
 
@@ -92,7 +135,8 @@ navigation:
         spell={k:v for k,v in a.items() if k not in META|{'id','qi_cost','cooldown_ticks'}}
         runtime.append({'id':rid,'school':'yuanxian:'+a['element']+'_arts','family':'elemental','slot':-1,
             'qi_cost':a['qi_cost'],'cooldown_ticks':a['cooldown_ticks'],'guard_reduction':0,'guard_arc_degrees':180,
-            'counter_multiplier':1,'requires_ground':False,'interrupt_on_damage':False,'fx_lifetime_ticks':12,
+            'counter_multiplier':1,'requires_ground':a['role']=='escape' and a['element']!='wood',
+            'interrupt_on_damage':False,'fx_lifetime_ticks':12,
             'cast_pitch':1.1,'color':e['color'],'particle_count':24,
             'elemental':spell,'phases':[{'move':'yuanxian:basic_fist_02_horizontal_palm','shape':'ring','reach':a['radius'],
                 'arc_degrees':360,'width':.5,'height':1,'half_height':1,'damage_multiplier':a['damage_multiplier'],
@@ -106,8 +150,8 @@ navigation:
         if a['previous']:technique['lineage']={'previous':'yuanxian:'+a['previous']}
         out[DATA/f'yuanxian/technique/{ident}.json']=dump(technique)
         grade={1:'huang',2:'xuan',3:'di',4:'tian'}[a['grade']]
-        # Different role ingredients prevent ambiguous shapeless recipes for four books of one element.
-        role_item={'basic':'minecraft:paper','ward':'minecraft:leather','burst':'minecraft:redstone','field':'minecraft:amethyst_shard'}[a['role']]
+        role_item={'basic':'minecraft:paper','ward':'minecraft:leather','burst':'minecraft:redstone',
+                   'field':'minecraft:amethyst_shard','escape':'minecraft:feather','aura':'minecraft:blaze_rod'}[a['role']]
         ingredients=doc['common_ingredients']+[{'item':e['material']},{'item':role_item}]
         for ingredient in ingredients:
             if 'tag' in ingredient:
@@ -122,7 +166,9 @@ navigation:
                 'has_the_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipe':recipe_id}}},
             'requirements':[['has_book','has_the_recipe']],'rewards':{'recipes':[recipe_id]}})
         lang[technique['translation_key']]=a['name'];lang['combat.yuanxian.art.'+ident+'.description']=a['description']
-        distance = (f'自身前方 {a["radius"]*2:g} 格扇形' if a['shape']=='cone' else
+        distance = (f'最远 {a["range"]:g} 格' if a['role']=='escape' else
+                    f'半径 {a["radius"]:g} 格，持续 {doc["rules"]["fire_ring_ticks"]/20:g} 秒' if a['role']=='aura' else
+                    f'自身前方 {a["radius"]*2:g} 格扇形' if a['shape']=='cone' else
                     f'落点距离 {a["range"]:g} 格；作用半径 {a["radius"]:g} 格' if a['shape'] in ('burst','field') else
                     f'射程 {a["range"]:g} 格' if a['shape'] in ('bolt','ray') else
                     f'自身护体；推退半径 {a["radius"]:g} 格' if a['push']>0 else '自身护体')
@@ -132,7 +178,10 @@ navigation:
         lang['death.attack.yuanxian.elemental_'+ident]='%1$s 被%2$s的'+e['name']+'击败了'
         lang['combat.yuanxian.elemental.'+ident]=e['charge_name']+' %s / %s'
         lang['combat.yuanxian.elemental.'+ident+'.symbol']=e['symbol']
-    out[DATA/'combat/elemental_arts.json']=dump({'schema':1,'rules':doc['rules'],'arts':runtime})
+    combos={a['id']:{k:v for k,v in doc['combos'][a['elemental']['element']].items() if k!='description'}
+            for a in runtime if a['elemental']['role']=='basic'}
+    out[DATA/'combat/elemental_arts.json']=dump({'schema':1,'rules':doc['rules'],'arts':runtime,
+                                                'combos':combos,'focus_items':doc['focus_items']})
     # Fire damage is also recognized by vanilla fire immunity/resistance; the other four use their own typed channels.
     firetag=Path('src/main/resources/data/minecraft/tags/damage_type/is_fire.json')
     tag=json.loads((root/firetag).read_text()) if (root/firetag).exists() else {'replace':False,'values':[]}

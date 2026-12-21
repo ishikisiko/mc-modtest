@@ -7,6 +7,7 @@ import com.example.yuanxian.combat.art.ArtMath;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.definition.WeaponDefinition;
+import com.example.yuanxian.combat.elemental.ElementalCombos;
 import com.example.yuanxian.combat.network.*;
 import com.example.yuanxian.network.ImplementMotionPayload;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -38,6 +39,7 @@ public final class ClientAdvancedArts {
     private static final List<Glow> GLOWS=new ArrayList<>();
     private static ClientLevel world;
     private static long activeUntil=Long.MIN_VALUE,pendingUntil=Long.MIN_VALUE,localRevision;
+    private static long handBufferAt=Long.MAX_VALUE;
     private static long particleTick=Long.MIN_VALUE;
     private static int particleBudget;
     private ClientAdvancedArts() {}
@@ -80,9 +82,13 @@ public final class ClientAdvancedArts {
         long now=ClientCombatClock.ticks();return now<activeUntil || now<pendingUntil;
     }
     static boolean canStartBoundSkill() {return !busy();}
+    static boolean handBufferOpen() {
+        long now = ClientCombatClock.ticks();
+        return now >= handBufferAt && now < activeUntil;
+    }
     static void boundSkillPending() {pendingUntil=ArtMath.deadline(ClientCombatClock.ticks(),8);}
     private static void suppressConflictingInput(InputEvent.InteractionKeyMappingTriggered event) {
-        if(busy() && (event.isAttack() || event.isUseItem())) {
+        if(busy() && (event.isAttack() && !handBufferOpen() || event.isUseItem())) {
             event.setCanceled(true);event.setSwingHand(false);
         }
     }
@@ -114,20 +120,34 @@ public final class ClientAdvancedArts {
             });
             return;
         }
-        if (p.phase() >= art.phases().size()) return;
+        boolean hand = art.elemental().isPresent() && p.phase() > 0;
+        int phaseIndex = hand ? 0 : p.phase();
+        if (phaseIndex >= art.phases().size()) return;
+        ElementalCombos.Step step = null;
+        if (hand) {
+            if (!(caster instanceof net.minecraft.world.entity.LivingEntity living)) return;
+            step = ElementalCombos.step(art.id(), living.getMainHandItem(), p.phase()).orElse(null);
+            // Equipment can have changed by the time a remote stop or pulse arrives.
+            if (step == null) step = ElementalCombos.step(art.id(), net.minecraft.world.item.ItemStack.EMPTY, p.phase()).orElse(null);
+            if (step == null) return;
+        }
         var old=STAMPS.get(p.entityId());
         if(old!=null && old.entity()==caster && (p.revision()<old.revision() || (p.revision()==old.revision()
                 && (p.serverTick()<old.tick() || (p.serverTick()==old.tick() && p.kind()==old.kind()))))) return;
         var growth = new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(p.masteryStage(), p.refinementSteps(), 10000, 10000);
-        var move = art.move(p.phase(), growth);
+        var move = art.move(phaseIndex, growth);
+        if (step != null) move = step.spell().move(move);
         STAMPS.put(p.entityId(),new Stamp(caster,p.revision(),p.serverTick(),p.kind(),art,move));
-        var phase=growth.phase(art.phases().get(p.phase()));
+        var phase=growth.phase(art.phases().get(phaseIndex));
         if(self) {
             if(p.kind()==CombatArtStatePayload.START) {
                 localRevision=p.revision();pendingUntil=Long.MIN_VALUE;
                 activeUntil=ArtMath.deadline(now,move.totalTicks()+4);
+                handBufferAt = hand ? now + move.totalTicks() - ElementalCombos.bufferTicks()
+                        - ClientCombatClock.elapsedSinceServer(p.serverTick()) : Long.MAX_VALUE;
             } else if(p.kind()==CombatArtStatePayload.STOP && p.revision()>=localRevision) {
                 activeUntil=pendingUntil=Long.MIN_VALUE;
+                handBufferAt=Long.MAX_VALUE;
             }
         }
         if (timeline.isPresent()) {
@@ -138,10 +158,11 @@ public final class ClientAdvancedArts {
             GLOWS.removeIf(g -> g.entity()==p.entityId() && g.ward());return;
         }
         if(p.kind()==CombatArtStatePayload.START) {
-            if(p.phase()==0 && p.origin().distanceToSqr(mc.player.position())<32*32)
-                mc.level.playLocalSound(p.origin().x,p.origin().y,p.origin().z,SoundEvents.AMETHYST_BLOCK_CHIME,
-                        SoundSource.PLAYERS,.5F,art.castPitch(),false);
-            if(p.phase()!=0 || (art.guardReduction()<=0 && art.lock().isEmpty() && art.elemental().isEmpty())) return;
+            var soundOrigin = hand ? caster.position() : p.origin();
+            if(phaseIndex==0 && soundOrigin.distanceToSqr(mc.player.position())<32*32)
+                mc.level.playLocalSound(soundOrigin.x,soundOrigin.y,soundOrigin.z,SoundEvents.AMETHYST_BLOCK_CHIME,
+                        SoundSource.PLAYERS,hand?.25F:.5F,art.castPitch(),false);
+            if(phaseIndex!=0 || (art.guardReduction()<=0 && art.lock().isEmpty() && art.elemental().isEmpty())) return;
         }
         if (art.usesServerParticleMarks()) return;
         if(mc.level.getEntity(p.entityId())==null || p.origin().distanceToSqr(mc.player.position())>64*64) return;
@@ -153,8 +174,9 @@ public final class ClientAdvancedArts {
         // A repeated active-frame receipt refreshes the same pulse, rather than stacking opaque meshes.
         if(!ward)GLOWS.removeIf(g -> g.entity()==p.entityId() && !g.ward() && g.art().id().equals(art.id()));
         if(GLOWS.size()>=64) GLOWS.removeFirst();
+        var spell = step == null ? art.elemental().orElse(null) : step.spell();
         GLOWS.add(new Glow(p.entityId(),art,p.origin(),p.yaw(),p.pitch(),now,life,ward,
-                art.elemental().isPresent()?ElementalShape.mesh(art.elemental().get().grown(growth),ward,p.age(),art.particleCount()):
+                spell != null ? ElementalShape.mesh(spell.grown(growth),ward,p.age(),art.particleCount()):
                 art.lock().isPresent()?LockedSwordShape.mesh(art.lock().get(),ward,p.age(),growth.radius(art.lock().get().radius())):
                         ArtRibbonShape.mesh(phase.fx(),phase.reach(),phase.shape().equals("ring")?360:phase.arc(),
                         phase.height(),phase.width(),art.particleCount(),ward)));

@@ -46,8 +46,10 @@ public final class SkillBindingService {
                         FateService.definitions(p.registryAccess()),ObservationRules.profileRealm(CultivationService.getProfile(p)).orElse(null))){sync(p);return;}
         if ((kind == SkillBindingRules.Kind.FATE || kind == SkillBindingRules.Kind.ARMOR_SET)
                 && !available(p,id)) { sync(p); return; }
-        var next=request.slot()==SkillBindings.SIZE?SkillBindings.defaults():old.skillBindings().with(request.slot(),id);
-        p.setData(CombatAttachments.PREFERENCE.get(),new CombatPreference(old.combatMode(),next));
+        boolean hand = request.slot() == SkillBindingPayload.HAND;
+        var next = hand ? old.skillBindings() : request.slot() == SkillBindings.SIZE
+                ? SkillBindings.defaults() : old.skillBindings().with(request.slot(),id);
+        p.setData(CombatAttachments.PREFERENCE.get(),new CombatPreference(old.combatMode(),next,hand ? id : old.handArt()));
         CombatHotbarService.forget(p.getUUID());sync(p);
     }
     public static Optional<ResourceLocation> resolve(ServerPlayer p,int slot) {
@@ -72,8 +74,11 @@ public final class SkillBindingService {
             default -> false;
         };
     }
-    public static void sync(ServerPlayer p){PacketDistributor.sendToPlayer(p,new SkillBindingsSnapshotPayload(
-            p.getId(),p.level().dimension().location(),CombatService.getPreference(p).skillBindings()));}
+    public static void sync(ServerPlayer p) {
+        var preference = CombatService.getPreference(p);
+        PacketDistributor.sendToPlayer(p, new SkillBindingsSnapshotPayload(p.getId(), p.level().dimension().location(),
+                preference.skillBindings(), preference.handArt()));
+    }
     public static void forget(UUID id){LAST_EDIT.remove(id);}
     public static void clear(){LAST_EDIT.clear();}
 }

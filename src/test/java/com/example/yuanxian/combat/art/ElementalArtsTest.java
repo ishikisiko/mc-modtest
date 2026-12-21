@@ -16,11 +16,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class ElementalArtsTest {
     private List<ArtDefinition> arts(){return ArtDefinition.all().stream().filter(a->a.elemental().isPresent()).toList();}
     @Test void everyElementHasCompleteIndependentKitWithNoWeaponSlots() throws Exception {
-        assertEquals(20,arts().size());
+        assertEquals(26,arts().size());
         for(var element:DamageType.values()) {
             if(element==DamageType.PHYSICAL)continue;
             var kit=arts().stream().filter(a->a.elemental().orElseThrow().element()==element).toList();
-            assertEquals(Set.of("basic","ward","burst","field"),kit.stream().map(a->a.elemental().get().role()).collect(java.util.stream.Collectors.toSet()));
+            var roles = new HashSet<>(Set.of("basic","ward","burst","field","escape"));
+            if (element == DamageType.FIRE) roles.add("aura");
+            assertEquals(roles,kit.stream().map(a->a.elemental().get().role()).collect(java.util.stream.Collectors.toSet()));
             for(var art:kit) {
                 assertEquals(-1,art.slot());assertTrue(art.lock().isEmpty());assertEquals("elemental",art.family());
                 var path=Path.of("src/main/resources/data/yuanxian/yuanxian/technique/"+art.id().getPath()+".json");

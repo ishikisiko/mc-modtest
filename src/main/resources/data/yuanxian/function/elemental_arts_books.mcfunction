@@ -19,3 +19,9 @@ yuanxian cultivation manual @s yuanxian:yandan_shu
 yuanxian cultivation manual @s yuanxian:houshi_zhang
 yuanxian cultivation manual @s yuanxian:zhenyue_yin
 yuanxian cultivation manual @s yuanxian:liusha_jie
+yuanxian cultivation manual @s yuanxian:jinguang_dun
+yuanxian cultivation manual @s yuanxian:rumu_dun
+yuanxian cultivation manual @s yuanxian:huashui_dun
+yuanxian cultivation manual @s yuanxian:huoguang_dun
+yuanxian cultivation manual @s yuanxian:rudi_dun
+yuanxian cultivation manual @s yuanxian:raoshen_huohuan
