@@ -51,6 +51,28 @@ class ProvinceCapitalV11FocusedTest {
             assertTrue(exit.existing().stream().allMatch(cell -> city.contains(cell.x(), cell.z(), 0)), city.cityId());
         }
     }
+    @Test void streetTravelIncludesRealLanesAndEntrancesInAllEightCities() throws Exception {
+        var rules = new WorldPlanRules(json(WorldPlanRules.V11_RESOURCE).toString());
+        for (var bundle : rules.capitals.bundles) {
+            int streets = 0;
+            for (int z = 0; z < bundle.depth; z++) for (int x = 0; x < bundle.width; x++) {
+                if (bundle.streetFeet2(x, z) > 0) streets++;
+            }
+            // 中州曾只导出两条补路的 6 个点。
+            assertTrue(streets > bundle.width && streets < bundle.width * bundle.depth, bundle.cityId);
+            assertEquals(0, bundle.streetFeet2(-1, 1));
+            assertEquals(0, bundle.streetFeet2(bundle.width, 0));
+            var bytes = CapitalGameBundle.readResource(bundle.resource, 8 * 1024 * 1024);
+            var city = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (var path : city.getAsJsonArray("access_paths")) {
+                for (var point : path.getAsJsonObject().getAsJsonArray("points")) {
+                    var p = point.getAsJsonArray();
+                    int height = bundle.streetFeet2(p.get(0).getAsInt(), p.get(2).getAsInt());
+                    assertTrue(Math.abs(height - 2 * p.get(1).getAsInt()) <= 1, () -> bundle.cityId + " " + p);
+                }
+            }
+        }
+    }
     @Test void streetLampsAvoidApproachesAndTheirLandings() throws Exception {
         var rules = new WorldPlanRules(json(WorldPlanRules.V11_RESOURCE).toString());
         for (var bundle : rules.capitals.bundles) {

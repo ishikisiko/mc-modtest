@@ -82,14 +82,20 @@ record RoadConstruction(Kind kind, int low, int high, RoadTower tower) {
             boolean head = y >= c.baseY() - rules.foundationDepth;
             blocks[y - low] = (head ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.STONE_BRICKS).defaultBlockState();
         }
-        if (c.band() < 2 && c.stairFacing() == null && !c.cut().split()) {
+        blocks[c.floorY() - low] = surface(world, rules, c);
+        return blocks;
+    }
+
+    /** 区块铺设和通行检查共用桥面换材规则；阶楼逐个踏面调用。 */
+    BlockState surface(WorldPlan world, RoadRules rules, Cell c) {
+        if ((kind == Kind.DECK || kind == Kind.PIER) && c.band() < 2 && c.stairFacing() == null && !c.cut().split()) {
             boolean edge = c.band() == 1;
-            blocks[c.floorY() - low] = c.feet2() % 2 == 0
+            return c.feet2() % 2 == 0
                     ? (edge ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS).defaultBlockState()
                     : (edge ? Blocks.DARK_OAK_SLAB : Blocks.SPRUCE_SLAB).defaultBlockState()
                         .setValue(SlabBlock.TYPE, SlabType.BOTTOM);
         }
-        return blocks;
+        return RoadPaver.surface(world, rules, c);
     }
 
     void verify(ServerLevel level, WorldPlan world, RoadRules rules, Cell c, RoadDirections.Guide sign) {

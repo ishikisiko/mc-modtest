@@ -27,6 +27,7 @@ class Model:
     doors: list = field(default_factory=list)
     signs: dict = field(default_factory=dict)
     floor_footprint: set = field(default_factory=set)
+    bridge_deck: list = field(default_factory=list)
     entry: tuple = (0, 1, 0)
     floors: int = 1
     roof_type: str = ''
@@ -500,6 +501,7 @@ class Factory:
                        if stair else self.materials['foundation'])
                 m.put(x,h,z,state);m.box(x,h+1,z,x,h+4,z,AIR)
                 if z in (z0,z1):m.put(x,h+1,z,'minecraft:stone_brick_wall')
+                else:m.bridge_deck.append((x,h+1,z))
         for x in (x0,x0+1,x1-1,x1):
             m.box(x,-4,z0,x,-1,z1,self.materials['foundation'])
         if covered:

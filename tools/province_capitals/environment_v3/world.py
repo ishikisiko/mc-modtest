@@ -156,7 +156,7 @@ class World:
                 for dy in range(self.config['collision']['clearance_above']):
                     self.set((xx,y+dy,zz),AIR,reason)
 
-    def corridor(self, points, width, material, reason):
+    def corridor(self, points, width, material, reason, *, streets=None):
         route=[]
         for a,b in zip(points,points[1:]):
             if a[0]!=b[0] and a[2]!=b[2]:raise ValueError('接路必须正交：'+reason)
@@ -167,6 +167,13 @@ class World:
             for n in range(length+1):
                 p=tuple(round(a[j]+(b[j]-a[j])*n/length) for j in range(3))
                 self.surface(*p,material,reason,width,axis); route.append(p)
+                if streets is not None:
+                    x, y, z = p
+                    start = (z if axis == 'x' else x) - width // 2
+                    if axis == 'x':
+                        streets[start:start + width, x] = 2 * y
+                    else:
+                        streets[z, start:start + width] = 2 * y
         for a,b in zip(route,route[1:]):
             if b[1]<=a[1]:continue
             stair=self.config['stairs'].get(material)

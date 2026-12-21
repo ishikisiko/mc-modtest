@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 from array import array
+from base64 import b64decode, b64encode
 import copy
 import gzip
 import hashlib
@@ -28,6 +29,24 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def encode_streets(feet2):
+    """与地形同为 z 主序的小端 16 位表。0 表示路外，其余是相对城市原点的半格脚底高度。"""
+    if feet2.ndim != 2 or not feet2.any() or feet2.min() < 0 or feet2.max() > 640:
+        raise ValueError('街道范围为空或标高超出城池高度')
+    packed = gzip.compress(feet2.astype('<u2', copy=False).tobytes(), mtime=0)
+    return b64encode(packed).decode('ascii')
+
+
+def decode_streets(city):
+    import numpy as np
+    width, height, depth = city['size']
+    raw = gzip.decompress(b64decode(city['terrain']['street_feet2'], validate=True))
+    feet2 = np.frombuffer(raw, '<u2').reshape(depth, width)
+    if not feet2.any() or feet2.max() > height * 2:
+        raise ValueError((city['city_id'], '街道标高越界或街道为空'))
+    return feet2.copy()
+
+
 def identity(city):
     """Only fields actually consumed by worldgen/life; omit nested report/binding timestamps too."""
     def pick(value, keys):
@@ -40,7 +59,7 @@ def identity(city):
     if 'npc_households'in city:projected['npc_households']=city['npc_households']
     projected['placement'] = pick(city['placement'], 'vertical_mode anchor_y rotation_quarters blend_margin')
     projected['terrain'] = pick(city['terrain'], 'resource sha256 encoding width depth top_block fill_block subsurface_block subsurface_depth')
-    for field in ('decoration_columns', 'lamp_clear_columns'):
+    for field in ('decoration_columns', 'lamp_clear_columns', 'street_feet2'):
         if field in city['terrain']:
             projected['terrain'][field] = city['terrain'][field]
     projected['tiles'] = [pick(tile, 'x z template sha256') for tile in city['tiles']]

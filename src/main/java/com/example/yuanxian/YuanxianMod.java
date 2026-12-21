@@ -176,6 +176,7 @@ public final class YuanxianMod {
         CultivationAttachments.register(modEventBus);
         CombatAttachments.register(modEventBus);
         com.example.yuanxian.player.StarterSupplies.register(modEventBus, modContainer);
+        com.example.yuanxian.worldplan.roads.RoadTravel.register(modContainer);
         CultivationEvents.register();
         com.example.yuanxian.tide.BeastTideRuntime.register();
         com.example.yuanxian.aptitude.AptitudeCultivation.register();

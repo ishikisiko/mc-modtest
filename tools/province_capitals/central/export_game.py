@@ -18,6 +18,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from game_models import Factory, rotate_point, rotate_state
 from game_world import World, TileSpool, i16_bytes, sha
+from province_capitals.game.compile import encode_streets
 
 SPEC=ROOT/'blueprints/province_capitals/central/game-spec.json'
 PREVIEW=ROOT/'out/preview/province-capitals/central'
@@ -57,6 +58,7 @@ def source_hashes(spec):
         'blueprints/province_capitals/central/game-spec.json',spec['height_profile_source'],
         'tools/province_capitals/central/export_game.py','tools/province_capitals/central/game_models.py',
         'tools/province_capitals/central/game_world.py','tools/province_capitals/central/source_game.mjs',
+        'tools/province_capitals/game/compile.py',
         'tools/province_capitals/vegetation.py',
         'web/yunshan-city/src/world/plan.js','web/yunshan-city/src/world/field.js',
         'web/yunshan-city/src/world/geo.js','web/yunshan-city/src/world/geom.js',
@@ -160,6 +162,21 @@ def write_buildings(spec,world,rows,models,transforms):
     return places,services
 
 
+def street_heights(world, models, transforms, gate):
+    import numpy as np
+    feet2 = np.zeros((world.d, world.w), dtype='<u2')
+    for index, (height, _, _, _) in world.roads.items():
+        feet2.flat[index] = height
+    # 两种桥是独立建筑，接桥道路只延伸到桥头。桥面使用模型的实际拱高，排除栏墙。
+    for model, transform in zip(models, transforms):
+        for pos in model.bridge_deck:
+            x, y, z = transform(pos)
+            feet2[z, x] = 2 * y
+    x, y, z = gate['entry']
+    feet2[z, x] = 2 * y
+    return encode_streets(feet2)
+
+
 def connect_bridges(world,source,rows):
     for row in rows:
         if row['source_kind'] not in ('archbridge','langqiao'):continue
@@ -248,6 +265,7 @@ def export(out,run):
           'size':[world.w,spec['bounds']['height'],world.d],'source_offset':spec['bounds']['source_offset'],
           'placement':spec['placement'],'city_polygon':world.city_polygon,
           'terrain':{'resource':f'yuanxian:capitals/v1/{spec["city_id"]}/terrain.bin.gz','sha256':sha(terrain),
+                     'street_feet2':street_heights(world, models, transforms, gate),
                      'encoding':'i16le_z_major_top_solid','width':world.w,'depth':world.d,
                      'top_block':'minecraft:grass_block','fill_block':spec['materials']['fill'],
                      'subsurface_block':'minecraft:dirt','subsurface_depth':3},

@@ -40,7 +40,7 @@ public final class CapitalGameBundle {
     public final List<com.example.yuanxian.housing.HousingPlot> housingPlots;
     public final List<Household> npcHouseholds;
     private final Map<Long, WorldPlanRules.Tile> tileIndex;
-    private final short[] topSolid;
+    private final short[] topSolid, streetFeet2;
     public final DecorationColumns decorationColumns;
     private final DecorationColumns lampClearColumns;
     private final JsonObject life;
@@ -82,14 +82,8 @@ public final class CapitalGameBundle {
                 ? new DecorationColumns(width, depth, text(terrain, "lamp_clear_columns")) : null;
         byte[] packed = readResource(terrainResource, 16 * 1024 * 1024);
         requireHash(packed, terrainHash, terrainResource);
-        int length = Math.multiplyExact(width, depth) * 2;
-        try (var gzip = new GZIPInputStream(new ByteArrayInputStream(packed))) {
-            byte[] data = gzip.readNBytes(length + 1);
-            if (data.length != length) throw new IllegalArgumentException("Capital heightfield length");
-            var shorts = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer();
-            topSolid = new short[width * depth]; shorts.get(topSolid);
-            for (short top : topSolid) if (top < 0 || top >= height) throw new IllegalArgumentException("Capital top-solid height outside local volume");
-        } catch (IOException e) { throw new IllegalArgumentException("Cannot decode capital heightfield", e); }
+        topSolid = heights(packed, height - 1);
+        streetFeet2 = heights(Base64.getDecoder().decode(text(terrain, "street_feet2")), 2 * height);
         Map<Long, WorldPlanRules.Tile> index = new HashMap<>(); List<WorldPlanRules.Tile> records = new ArrayList<>();
         JsonObject files = new JsonObject(); files.addProperty(terrainResource, terrainHash);
         JsonArray tileData = root.getAsJsonArray("tiles");
@@ -240,7 +234,7 @@ public final class CapitalGameBundle {
             projection.add(key, root.get(key));
         }
         projection.add("placement",pick(root.getAsJsonObject("placement"),"vertical_mode anchor_y rotation_quarters blend_margin"));
-        projection.add("terrain",pick(root.getAsJsonObject("terrain"),"resource sha256 encoding width depth top_block fill_block subsurface_block subsurface_depth decoration_columns"));
+        projection.add("terrain",pick(root.getAsJsonObject("terrain"),"resource sha256 encoding width depth top_block fill_block subsurface_block subsurface_depth decoration_columns street_feet2"));
         var terrain = root.getAsJsonObject("terrain");
         if (terrain.has("lamp_clear_columns")) {
             projection.getAsJsonObject("terrain").add("lamp_clear_columns", terrain.get("lamp_clear_columns"));
@@ -281,6 +275,25 @@ public final class CapitalGameBundle {
     }
 
     public JsonObject life() { return life.deepCopy(); }
+    private short[] heights(byte[] packed, int maximum) {
+        int count = Math.multiplyExact(width, depth);
+        try (var gzip = new GZIPInputStream(new ByteArrayInputStream(packed))) {
+            byte[] data = gzip.readNBytes(count * Short.BYTES + 1);
+            if (data.length != count * Short.BYTES) throw new IllegalArgumentException("主城标高表尺寸不符");
+            short[] values = new short[count];
+            ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(values);
+            for (short y : values) if (y < 0 || y > maximum) throw new IllegalArgumentException("主城标高越界");
+            return values;
+        } catch (IOException e) {
+            throw new IllegalArgumentException("主城标高表解码失败", e);
+        }
+    }
+
+    /** 本地脚底高度，以半格计。街道以外的列返回 0。 */
+    public int streetFeet2(int x, int z) {
+        return x < 0 || z < 0 || x >= width || z >= depth ? 0 : streetFeet2[z * width + x];
+    }
+
     public int topSolid(int x, int z) { return topSolid[Math.clamp(z, 0, depth - 1) * width + Math.clamp(x, 0, width - 1)]; }
     public Optional<WorldPlanRules.Tile> tile(int x, int z) { return Optional.ofNullable(tileIndex.get(key(x, z))); }
     public Entry entrance() { return entries.stream().filter(e -> e.id().equals("main_gate")).findFirst().orElse(entries.getFirst()); }

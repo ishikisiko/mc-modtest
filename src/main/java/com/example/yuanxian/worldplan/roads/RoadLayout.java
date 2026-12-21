@@ -455,6 +455,25 @@ public final class RoadLayout {
         var c = at(x, z);
         return c == null || c.band() >= 2 ? List.of() : List.of(c);
     }
+    /** 只给出候选踏面。创宗接路可能只预留了位置，调用方必须核对实际路面。 */
+    boolean hasTread(int x, int z, java.util.function.Predicate<RoadPlan.Cell> matches) {
+        var tower = towerAt(x, z);
+        if (tower == null) tower = futureTowers.get(RoadPlan.Cell.key(x, z));
+        if (tower != null) {
+            for (var tread : tower.treads(tower.u(x, z), tower.v(x, z))) {
+                if (matches.test(tread)) return true;
+            }
+            return false;
+        }
+        var cell = at(x, z);
+        if (cell != null && cell.band() < 3 && matches.test(cell)) return true;
+        var branches = pending.get(ChunkPos.asLong(x >> 4, z >> 4));
+        if (branches != null) for (var slice : branches) {
+            var reserved = slice.at(x, z);
+            if (reserved != null && reserved.band() < 3 && matches.test(reserved)) return true;
+        }
+        return false;
+    }
     public double walkingDistance(RoadAStar.Point a, RoadAStar.Point b) {
         double step = StrictMath.hypot(b.x() - a.x(), b.z() - a.z());
         if (step <= 2) return step;

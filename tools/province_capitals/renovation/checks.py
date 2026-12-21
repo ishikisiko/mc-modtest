@@ -4,6 +4,7 @@ import json
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from worldplan.decoration import encode_columns
+from province_capitals.game.compile import encode_streets
 from .access import DIRECTIONS, FACING, DESIGN
 from .terrain import PAVE, ROOT
 from .street_details import UNIT
@@ -295,6 +296,20 @@ def reachable(w, walk, feet, *, walking):
     return visited
 
 
+def street_heights(w, visited):
+    """取已铺设、可从城门走到的实际路幅。街道记承托层，接巷记录脚底。"""
+    surface = w.street.copy()
+    for (x, z), y in w.walkways.items():
+        surface[z, x] = y - 1
+    z, x = np.nonzero(surface >= 0)
+    y = surface[z, x]
+    usable = visited[y, z, x]
+    half = np.array(['_slab[' in state and 'type=bottom' in state for state in w.states])
+    feet2 = np.zeros_like(surface, dtype='<u2')
+    feet2[z, x] = np.where(usable, 2 * (y + 1) - half[w.blocks[y, z, x]], 0)
+    return encode_streets(feet2)
+
+
 def check_walkways(w):
     """街道和接巷要求双向步行；屋内床铺、柜台等仍按原来的可达性检查。"""
     check_flights(w)
@@ -316,6 +331,7 @@ def check_walkways(w):
             if not walkable_edge(w,feet,(x,y-1,z),(a,b-1,c)):
                 raise ValueError(('接巷无法双向步行',path['building_id'],(x,y,z),(a,b,c)))
         targets.extend((path['building_id'],point) for point in points)
+    city['terrain']['street_feet2'] = street_heights(w, visited)
     visited = reachable(w,walk,feet,walking=False)
     missing = [(key,(x,y,z)) for key,(x,y,z) in targets if not visited[y-1,z,x]]
     if missing:

@@ -23,6 +23,25 @@ class FlyingSwordFlightTest {
             assertEquals(cap,Math.hypot(v.x(),v.z()),1e-6);
         }
     }
+    @Test void roadBonusChangesOnlyHorizontalCruiseAndBoost() throws Exception {
+        var r = rules();
+        for (var phase : FlyingSwordFlight.Phase.values()) {
+            var ordinary = new FlyingSwordFlight.Motion(0, 0, 0);
+            var road = ordinary;
+            for (int i = 0; i < 100; i++) {
+                byte keys = 1 | 4 | 16 | 64;
+                ordinary = FlyingSwordFlight.step(ordinary, keys, 43, phase, i, r);
+                road = FlyingSwordFlight.step(road, keys, 43, phase, i, r, 2);
+                assertEquals(ordinary.y(), road.y(), 1e-9);
+            }
+            double multiplier = switch (phase) {
+                case CRUISE, BOOST -> 1.4;
+                default -> 1;
+            };
+            assertEquals(ordinary.x() * multiplier, road.x(), 1e-9);
+            assertEquals(ordinary.z() * multiplier, road.z(), 1e-9);
+        }
+    }
     @Test void lowPowerDisablesSprintAndEmptyCannotRiseOrGlideForever() throws Exception {
         var r=rules();byte keys=(byte)(1|16|64);
         assertEquals(FlyingSwordFlight.Phase.CRUISE,FlyingSwordFlight.phase(false,r.low_qi(),false,keys,100,r));

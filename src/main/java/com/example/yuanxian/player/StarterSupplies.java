@@ -30,12 +30,15 @@ public final class StarterSupplies {
                     .serialize(Codec.BOOL).copyOnDeath().build());
     private static final ModConfigSpec SPEC;
     private static final ModConfigSpec.IntValue COOKED_BEEF_COUNT;
+    private static final ModConfigSpec.IntValue TORCH_COUNT;
     private static final ModConfigSpec.BooleanValue STARTER_GEAR_ENABLED;
 
     static {
         var builder = new ModConfigSpec.Builder();
         COOKED_BEEF_COUNT = builder.comment("每名玩家首次进入这个世界时获得的熟牛排数量。")
                 .defineInRange("cookedBeefCount", 16, 1, 64);
+        TORCH_COUNT = builder.comment("首次发放物资时赠送的火把数量，设为 0 时不发。")
+                .defineInRange("torchCount", 32, 0, 64);
         STARTER_GEAR_ENABLED = builder.comment("首次发放物资时附带一套开局装备。")
                 .define("starterGearEnabled", true);
         SPEC = builder.build();
@@ -72,5 +75,7 @@ public final class StarterSupplies {
         // 原版背包入口会把放不下的余量掉在玩家脚边，不覆盖已有物品。
         gear.forEach(player.getInventory()::placeItemBackInInventory);
         player.getInventory().placeItemBackInInventory(new ItemStack(Items.COOKED_BEEF, COOKED_BEEF_COUNT.get()));
+        int torches = TORCH_COUNT.get();
+        if (torches > 0) player.getInventory().placeItemBackInInventory(new ItemStack(Items.TORCH, torches));
     }
 }

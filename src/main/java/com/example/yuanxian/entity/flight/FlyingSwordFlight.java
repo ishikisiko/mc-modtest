@@ -23,10 +23,14 @@ public final class FlyingSwordFlight {
         return phase == Phase.EMPTY_DESCENT ? 0 : phase == Phase.BOOST ? r.boost_cost() : r.cruise_cost();
     }
     public static Motion step(Motion v, byte flags, float yaw, Phase phase, int emptyTicks, FlyingSwordRules r) {
+        return step(v, flags, yaw, phase, emptyTicks, r, 0);
+    }
+    public static Motion step(Motion v, byte flags, float yaw, Phase phase, int emptyTicks, FlyingSwordRules r, int roadLevel) {
         double f = axis(flags, 1, 2), s = axis(flags, 4, 8), up = axis(flags, 16, 32);
         double norm = Math.max(1, Math.hypot(f, s)); f /= norm; s /= norm;
         double a = Math.toRadians(yaw), dx = -Math.sin(a)*f + Math.cos(a)*s, dz = Math.cos(a)*f + Math.sin(a)*s;
         double speed = phase == Phase.BOOST ? r.boost_speed() : r.cruise_speed();
+        if (phase == Phase.BOOST || phase == Phase.CRUISE) speed *= 1 + .2 * roadLevel;
         boolean empty = phase == Phase.EMPTY_DESCENT;
         if (empty) { speed = emptyTicks <= r.empty_steering_ticks() ? r.empty_horizontal_speed() : 0; }
         double x = f == 0 && s == 0 ? v.x*r.drag() : v.x+(dx*speed-v.x)*r.response();

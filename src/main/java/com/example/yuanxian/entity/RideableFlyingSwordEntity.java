@@ -37,6 +37,8 @@ public final class RideableFlyingSwordEntity extends Entity {
     private FlyingSwordRules rules;
     private boolean landing;
     private int flightTicks;
+    private int roadSpeedLevel;
+    private long roadSpeedUntil;
     private int emptyTicks;
     private long prepaidTicks;
     private int cruiseMealRemainder;
@@ -76,6 +78,10 @@ public final class RideableFlyingSwordEntity extends Entity {
     public boolean isLanding() { return landing || emptyTicks > 0; }
     public boolean azure() { return entityData.get(AZURE); }
     public void requestLanding() { landing = true; }
+    public void grantRoadSpeed(int rank, long until) {
+        roadSpeedLevel = rank;
+        roadSpeedUntil = until;
+    }
     public void emergencyRecovery() {
         landing = true; emptyTicks = rules.empty_steering_ticks()+1;
         entityData.set(PHASE, FlyingSwordFlight.Phase.EMPTY_DESCENT.ordinal());
@@ -317,7 +323,9 @@ public final class RideableFlyingSwordEntity extends Entity {
 
     private void moveFromInput(ServerPlayer owner, byte flags) {
         Vec3 v = getDeltaMovement();
-        var motion = FlyingSwordFlight.step(new FlyingSwordFlight.Motion(v.x,v.y,v.z), flags, owner.getYRot(), phase(), emptyTicks, rules);
+        int roadLevel = level().getGameTime() < roadSpeedUntil ? roadSpeedLevel : 0;
+        var motion = FlyingSwordFlight.step(new FlyingSwordFlight.Motion(v.x,v.y,v.z), flags, owner.getYRot(),
+                phase(), emptyTicks, rules, roadLevel);
         Vec3 nextVelocity = new Vec3(motion.x(),motion.y(),motion.z());
         // Stop before unknown chunks or the world border; never request chunk loading from flight.
         var swept = getBoundingBox().expandTowards(nextVelocity).inflate(.05);

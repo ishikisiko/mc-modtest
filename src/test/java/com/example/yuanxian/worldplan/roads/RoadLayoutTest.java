@@ -10,6 +10,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RoadLayoutTest {
     private static final String WORLD="a".repeat(64),RULES="b".repeat(64);
+    @Test void travelUsesRegisteredLanesAndCurbsButNotGradesOrUnrelatedColumns() {
+        for (int band = 0; band <= 3; band++) {
+            var cell = new RoadPlan.Cell(-17, 35, 160, false, band);
+            var layout = layout(cell);
+            assertEquals(band < 3, layout.hasTread(-17, 35, cell::equals));
+            assertFalse(layout.hasTread(-17, 35, c -> false));
+            assertFalse(layout.hasTread(-16, 35, c -> true));
+        }
+        assertTrue(RoadTravel.withinHeight(82, 80.5, false));
+        assertFalse(RoadTravel.withinHeight(82.01, 80.5, false));
+        assertFalse(RoadTravel.withinHeight(78, 80.5, false));
+        assertFalse(RoadTravel.withinHeight(80, 80.5, true));
+        assertTrue(RoadTravel.withinHeight(96.5, 80.5, true));
+        assertFalse(RoadTravel.withinHeight(96.51, 80.5, true));
+    }
     @Test void splitAndFlushStonesRetainEveryRailMaskIncludingSignedPackedWords() {
         boolean signed = false;
         for (var cut : RoadCut.values()) for (int band = 0; band <= 2; band++) for (int feet : new int[]{-3, 0, 161}) {

@@ -20,6 +20,7 @@ from buildgen.modset import load_modset
 from buildgen.nbtread import read_gzipped_nbt, state_string
 import json_to_nbt as nbt
 from province_capitals.game.compile import canonical,sha,identity,life_inputs,resource_file,write
+from province_capitals.game.compile import decode_streets, encode_streets
 from province_capitals.environment_design.geometry import Scene
 from province_capitals.environment_design.generate import polyline
 from province_capitals.regional.v2.export_game import write_tile
@@ -234,9 +235,13 @@ def construct(world,plan,catalog):
     for obj in plan.get('public_objects',[])+plan.get('frontages',[]):
         if obj['recipe']=='jar':world.set(tuple(obj['position']),world.config['small_props']['jar'],obj['name'])
         else:recipe(world,catalog,obj['recipe'],obj['position'],obj['scale'],obj['name'],obj.get('q',0))
+    streets = decode_streets(m) if 'street_feet2' in m['terrain'] else None
     for route in plan.get('game_paths',[]):
-        world.corridor(route['points'],route.get('width',world.config['collision']['path_width']),world.config['materials']['path'],route['id'])
+        world.corridor(route['points'],route.get('width',world.config['collision']['path_width']),
+                       world.config['materials']['path'],route['id'],streets=streets)
         m.setdefault('roads',[]).append(route)
+    if streets is not None:
+        m['terrain']['street_feet2'] = encode_streets(streets)
     world.surface(*anchor,world.config['materials']['path'],'核心修炼位置',1)
     for fixture in plan.get('functional_fixtures',[]):
         world.surface(*fixture['position'],world.config['materials']['path'],fixture['id']+'_基座',fixture.get('pad_width',1))
