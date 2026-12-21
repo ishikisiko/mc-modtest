@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五系招式配置</title><style>
+:root{--fg:var(--foreground,#1c1c1c);--sub:var(--muted-foreground,#666);--line:var(--border,#e3e3e3);--box:var(--card,#fff);--r:var(--radius,10px);
+--metal:#c49a1f;--wood:#3e9a59;--water:#3a80c2;--fire:#d0503a;--earth:#a5722f;--new:#2f8f6a;--adj:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.6 var(--font-sans,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif)}
+.intro{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 18px;font-size:13px;color:var(--sub)}
+.intro b{color:var(--fg)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.metal{--c:var(--metal)}.wood{--c:var(--wood)}.water{--c:var(--water)}.fire{--c:var(--fire)}.earth{--c:var(--earth)}
+section.el{background:var(--box);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:var(--r);padding:14px 16px 12px;margin:0 0 16px}
+.eh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.glyph{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);flex:none}
+.trait{font-weight:600;font-size:14.5px}
+.now{font-size:12px;color:var(--sub)}
+.combo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 12px;border-radius:8px;background:color-mix(in srgb,var(--c) 8%,transparent);margin-bottom:10px}
+.cl{font-size:12px;font-weight:650;color:color-mix(in srgb,var(--c) 75%,var(--fg));white-space:nowrap}
+.segs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13px}
+.seg{display:inline-flex;align-items:baseline;gap:5px;padding:2px 9px;border-radius:999px;background:var(--box);border:1px solid var(--line)}
+.seg b{font-size:11px;color:var(--sub);font-weight:600}
+.seg.fin{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.arrow{color:var(--sub);font-size:12px}
+.qi{font-size:12px;color:var(--sub);margin-left:4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;vertical-align:top;text-align:left}
+thead th{font-size:12px;color:var(--sub);font-weight:600;padding-top:2px}
+thead th:first-child,th.rh{width:48px}
+th.rh{font-size:12.5px;font-weight:650;color:color-mix(in srgb,var(--c) 70%,var(--fg))}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;font-size:12.5px;line-height:1.35;padding:2px 7px;margin:2px 3px 2px 0;border-radius:6px;background:color-mix(in srgb,var(--fg) 6%,transparent);white-space:nowrap}
+.chip i{font-style:normal;font-size:10.5px;font-weight:700;margin-right:3px}
+.chip.new{background:color-mix(in srgb,var(--new) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--new) 55%,transparent)}
+.chip.new i{color:var(--new)}
+.chip.adj{background:color-mix(in srgb,var(--adj) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--adj) 50%,transparent)}
+.chip.adj i{color:var(--adj)}
+.gap{color:color-mix(in srgb,var(--sub) 50%,transparent)}
+.notes{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.notes li{display:flex;gap:8px;align-items:baseline}
+.notes b{margin-right:6px;white-space:nowrap}
+.nk{font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;white-space:nowrap;flex:none}
+.notes .new .nk{color:var(--new);background:color-mix(in srgb,var(--new) 14%,transparent)}
+.notes .adj .nk{color:var(--adj);background:color-mix(in srgb,var(--adj) 14%,transparent)}
+.notes .todo .nk{color:var(--sub);background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.notes .ok .nk{color:var(--wood);background:color-mix(in srgb,var(--wood) 14%,transparent)}
+.foot{color:var(--sub);font-size:13px;border-left:3px solid var(--fg);padding:3px 0 3px 12px}
+.foot b{color:var(--fg)}
+</style></head><body>
+<div class="intro">
+  <span><b>每系配置</b>：掐诀普攻 + 攻击 + 生存 + 脱身 + 控制</span>
+  <span class="lg"><span class="chip">名称</span>现有</span>
+  <span class="lg"><span class="chip new"><i>新</i>名称</span>新增</span>
+  <span class="lg"><span class="chip adj"><i>调</i>名称</span>调整</span>
+</div>
+
+<section class="el metal">
+  <div class="eh">
+    <div class="glyph">金</div>
+    <div class="et"><div class="trait">攻击贯穿、削甲；生存靠硬挡；控制靠锁和震断</div><div class="now">现有 20 门：攻 14 · 守 4 · 控 2</div></div>
+  </div>
+  <div class="combo"><span class="cl">掐诀普攻 · 出手快</span><div class="segs"><span class="seg"><b>一</b>金针</span><span class="arrow">→</span><span class="seg"><b>二</b>双针</span><span class="arrow">→</span><span class="seg fin"><b>收尾</b>三针齐射，直线贯穿</span><span class="qi">收尾积锋意</span></div></div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>炼气</th><th>筑基</th><th>金丹</th><th>元婴</th><th>化神</th></tr></thead>
+    <tbody><tr><th class="rh">攻击</th><td><span class="chip">金芒术</span><span class="chip">鸣砂诀</span><span class="chip">破阵金轮</span></td><td><span class="chip">错金飞梭</span><span class="chip">万刃界</span></td><td><span class="chip">解甲金锁</span><span class="chip">金钟飞镰</span><span class="chip">熔锋天炉</span></td><td><span class="chip">镜金折光</span><span class="chip">碎甲飞星</span><span class="chip">白虎洗锋</span></td><td><span class="chip">裂甲天钎</span><span class="chip">镜河断照</span></td></tr><tr><th class="rh">生存</th><td><span class="chip adj"><i>调</i>金罡障</span><span class="chip">截矢环</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td><td><span class="chip">悬钟断流</span></td><td><span class="chip">金城铸甲</span></td></tr><tr><th class="rh">脱身</th><td><span class=gap>—</span></td><td><span class="chip new"><i>新</i>金光遁</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td></tr><tr><th class="rh">控制</th><td><span class=gap>—</span></td><td><span class="chip adj"><i>调</i>穿甲金线</span></td><td><span class="chip">鸣金连击</span></td><td><span class=gap>—</span></td><td><span class="chip">太玄鸣钟</span></td></tr></tbody>
+  </table></div>
+  <ul class="notes"><li class="new"><span class="nk">新</span><b>金光遁</b>化作金光直线疾冲，距离最远，穿过的敌人各受一次金击。</li><li class="adj"><span class="nk">调</span><b>金罡障</b>挡伤的同时反震近身的人。</li><li class="adj"><span class="nk">调</span><b>穿甲金线</b>把近端第一个敌人短时钉住，归入控制。</li><li class="todo"><span class="nk">衡量</span><b>待衡量</b>炼气阶段没有控制。</li></ul>
+</section>
+<section class="el wood">
+  <div class="eh">
+    <div class="glyph">木</div>
+    <div class="et"><div class="trait">攻击先种后收；生存靠回复；控制靠缠绕</div><div class="now">现有 20 门：攻 8 · 守 6 · 控 7</div></div>
+  </div>
+  <div class="combo"><span class="cl">掐诀普攻 · 先种后收</span><div class="segs"><span class="seg"><b>一</b>种子弹</span><span class="arrow">→</span><span class="seg"><b>二</b>种子弹</span><span class="arrow">→</span><span class="seg fin"><b>收尾</b>藤鞭抽地，催发前两段的寄种</span><span class="qi">收尾积生机</span></div></div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>炼气</th><th>筑基</th><th>金丹</th><th>元婴</th><th>化神</th></tr></thead>
+    <tbody><tr><th class="rh">攻击</th><td><span class="chip">灵种术</span><span class="chip">枯荣引</span><span class="chip">踏青生枝</span></td><td><span class="chip">回春枝</span><span class="chip">青藤界</span></td><td><span class="chip">碧骨长林</span></td><td><span class="chip">梧桐裂长空</span></td><td><span class="chip">百木争生</span></td></tr><tr><th class="rh">生存</th><td><span class="chip">青木衣</span></td><td><span class="chip">木鸦回林</span></td><td><span class="chip">青莲托日</span></td><td><span class="chip">双株连根</span></td><td><span class="chip">古木垂阴</span><span class="chip">扶桑开境</span></td></tr><tr><th class="rh">脱身</th><td><span class=gap>—</span></td><td><span class="chip new"><i>新</i>入木遁</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td></tr><tr><th class="rh">控制</th><td><span class="chip">引蔓术</span></td><td><span class="chip">连枝绊</span></td><td><span class="chip">盘根索</span><span class="chip">移花接木</span></td><td><span class="chip">牵藤断岳</span><span class="chip">万木同弦</span></td><td><span class="chip">青篱合野</span></td></tr></tbody>
+  </table></div>
+  <ul class="notes"><li class="new"><span class="nk">新</span><b>入木遁</b>遁入身边的树木或藤蔓（木法生出的藤也算），从视线内另一株现身，落地回少量生命。</li><li class="ok"><span class="nk">现状</span><b>现状</b>三类最均衡，现有招式不用调整。</li></ul>
+</section>
+<section class="el water">
+  <div class="eh">
+    <div class="glyph">水</div>
+    <div class="et"><div class="trait">攻击多段绵密；生存靠化解和加速；控制靠推拉和冻结</div><div class="now">现有 20 门：攻 10 · 守 3 · 控 7</div></div>
+  </div>
+  <div class="combo"><span class="cl">掐诀普攻 · 段多而轻</span><div class="segs"><span class="seg"><b>一</b>水刃</span><span class="arrow">→</span><span class="seg"><b>二</b>水刃</span><span class="arrow">→</span><span class="seg"><b>三</b>水刃</span><span class="arrow">→</span><span class="seg fin"><b>收尾</b>回旋水环，推开近身的人</span><span class="qi">收尾积水势</span></div></div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>炼气</th><th>筑基</th><th>金丹</th><th>元婴</th><th>化神</th></tr></thead>
+    <tbody><tr><th class="rh">攻击</th><td><span class="chip">水刃术</span><span class="chip">沧浪冲</span><span class="chip">一镜分流</span></td><td><span class="chip">雾剪</span><span class="chip">折浪术</span><span class="chip">寒潮界</span></td><td><span class="chip">玉瀑翻舟</span></td><td><span class="chip">天霜倒挂</span></td><td><span class="chip">沧海归墟</span><span class="chip">苍雨沉城</span></td></tr><tr><th class="rh">生存</th><td><span class="chip">流水障</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td><td><span class="chip">顺潮护行</span><span class="chip">玄龟负海</span></td><td><span class=gap>—</span></td></tr><tr><th class="rh">脱身</th><td><span class=gap>—</span></td><td><span class="chip new"><i>新</i>化水遁</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td></tr><tr><th class="rh">控制</th><td><span class="chip">收潮术</span></td><td><span class=gap>—</span></td><td><span class="chip">回浪送客</span><span class="chip adj"><i>调</i>碎霜刺</span><span class="chip">天井倒潮</span></td><td><span class="chip">双潮交汇</span></td><td><span class="chip">凝海冰堤</span><span class="chip">九渊倒海</span></td></tr></tbody>
+  </table></div>
+  <ul class="notes"><li class="new"><span class="nk">新</span><b>化水遁</b>化水贴地滑行，途中不受控制、可以穿过敌人，终点留下水洼减慢追兵。</li><li class="adj"><span class="nk">调</span><b>碎霜刺</b>迟滞叠满后转为短冻。</li><li class="todo"><span class="nk">衡量</span><b>待衡量</b>筑基到金丹的生存只有化水遁。</li></ul>
+</section>
+<section class="el fire">
+  <div class="eh">
+    <div class="glyph">火</div>
+    <div class="et"><div class="trait">攻击叠痕引爆、范围大；生存靠把人推开；控制靠火墙</div><div class="now">现有 20 门：攻 17 · 守 2 · 控 1</div></div>
+  </div>
+  <div class="combo"><span class="cl">掐诀普攻 · 叠痕后引爆</span><div class="segs"><span class="seg"><b>一</b>火弹</span><span class="arrow">→</span><span class="seg"><b>二</b>火弹</span><span class="arrow">→</span><span class="seg fin"><b>收尾</b>爆裂火弹，引爆目标身上的灼痕</span><span class="qi">收尾积焰势</span></div></div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>炼气</th><th>筑基</th><th>金丹</th><th>元婴</th><th>化神</th></tr></thead>
+    <tbody><tr><th class="rh">攻击</th><td><span class="chip">灵火术</span><span class="chip">爆焰术</span><span class="chip">赤鸢掠</span></td><td><span class="chip">延火诀</span><span class="chip">九烛照野</span><span class="chip">赤焰界</span></td><td><span class="chip">飞火燎原</span><span class="chip">熔心箭</span><span class="chip">赤轮巡野</span></td><td><span class="chip">双炉炼焰</span><span class="chip">离鸾三折</span><span class="chip">天灯化蛟</span></td><td><span class="chip">焚天一炷</span><span class="chip">赤羽巡城</span><span class="chip">九曜坠天</span></td></tr><tr><th class="rh">生存</th><td><span class="chip">回焰障</span></td><td><span class=gap>—</span></td><td><span class="chip new"><i>新</i>绕身火环</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td></tr><tr><th class="rh">脱身</th><td><span class=gap>—</span></td><td><span class="chip new"><i>新</i>火光遁</span></td><td><span class=gap>—</span></td><td><span class="chip">火衣脱身</span></td><td><span class=gap>—</span></td></tr><tr><th class="rh">控制</th><td><span class="chip adj"><i>调</i>伏焰线</span></td><td><span class=gap>—</span></td><td><span class="chip adj"><i>调</i>燕回灯阵</span></td><td><span class=gap>—</span></td><td><span class="chip">离火围场</span></td></tr></tbody>
+  </table></div>
+  <ul class="notes"><li class="new"><span class="nk">新</span><b>火光遁</b>化作火光向后跃出，起点留一圈火，追来的人被燎退。元婴的火衣脱身是它的强化版。</li><li class="new"><span class="nk">新</span><b>绕身火环</b>暂名。短时环身火圈，靠近的人被燎退。</li><li class="adj"><span class="nk">调</span><b>伏焰线</b>点燃后留下一段短时火墙。</li><li class="adj"><span class="nk">调</span><b>燕回灯阵</b>横排灯阵留作火墙挡路，归入控制。</li><li class="todo"><span class="nk">衡量</span><b>待衡量</b>补完后生存和控制仍是五系最少，元婴、化神可能还要再补。</li></ul>
+</section>
+<section class="el earth">
+  <div class="eh">
+    <div class="glyph">土</div>
+    <div class="et"><div class="trait">攻击慢而重；生存靠护盾和石墙；控制靠立墙、推移和陷足</div><div class="now">现有 20 门：攻 10 · 守 6 · 控 4</div></div>
+  </div>
+  <div class="combo"><span class="cl">掐诀普攻 · 段少而重</span><div class="segs"><span class="seg"><b>一</b>岩块</span><span class="arrow">→</span><span class="seg fin"><b>收尾</b>大岩砸地，小范围震退</span><span class="qi">收尾积地势</span></div></div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>炼气</th><th>筑基</th><th>金丹</th><th>元婴</th><th>化神</th></tr></thead>
+    <tbody><tr><th class="rh">攻击</th><td><span class="chip">岩弹术</span><span class="chip">镇岳印</span><span class="chip">地棱术</span></td><td><span class="chip">流石铺阶</span></td><td><span class="chip">地脉翻折</span><span class="chip">落磐印</span><span class="chip">悬峰移影</span></td><td><span class="chip">倒悬岩城</span></td><td><span class="chip">地脉合拢</span><span class="chip">倒岳镇九州</span></td></tr><tr><th class="rh">生存</th><td><span class="chip">厚土障</span><span class="chip">抱石回身</span></td><td><span class="chip">起石屏</span></td><td><span class=gap>—</span></td><td><span class="chip">移岩叠壁</span><span class="chip">负岳护台</span></td><td><span class="chip">不动山城</span></td></tr><tr><th class="rh">脱身</th><td><span class=gap>—</span></td><td><span class="chip new"><i>新</i>入地遁</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td><td><span class=gap>—</span></td></tr><tr><th class="rh">控制</th><td><span class=gap>—</span></td><td><span class="chip">流砂界</span></td><td><span class="chip">岳门立</span></td><td><span class="chip">两岳夹关</span></td><td><span class="chip">浮岳横渡</span></td></tr></tbody>
+  </table></div>
+  <ul class="notes"><li class="new"><span class="nk">新</span><b>入地遁</b>遁入地下潜行一段，期间不受伤，在前方破土而出震退周围；脚下不是土石时不能用。</li><li class="todo"><span class="nk">衡量</span><b>待衡量</b>炼气阶段没有控制。</li></ul>
+</section>
+<div class="foot"><b>合计</b>　新增 11 门：五系各一套掐诀普攻、一门遁法，火另补一门生存；调整 5 门。新招名称都是暂名，数值放到最后。</div>
+</body></html>
