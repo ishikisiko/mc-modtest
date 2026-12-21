@@ -161,7 +161,8 @@ public final class CombatEvents {
 
     /** Our hits replace vanilla's hurt knockback with the move's own reaction impulse. */
     private static void onLivingKnockBack(LivingKnockBackEvent event) {
-        if (CombatDamageService.isResolvingHit(event.getEntity())) {
+        if (CombatDamageService.isResolvingHit(event.getEntity())
+                || com.example.yuanxian.combat.session.CombatArtActions.traveling(event.getEntity(),com.example.yuanxian.stats.DamageType.WATER)) {
             event.setCanceled(true);
         } else {
             double factor = AscendantWards.knockbackFactor(event.getEntity());

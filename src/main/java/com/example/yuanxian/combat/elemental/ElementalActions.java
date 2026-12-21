@@ -179,7 +179,7 @@ public final class ElementalActions {
                 if(owner instanceof LivingEntity living) {
                     if (spell.element() == com.example.yuanxian.stats.DamageType.WATER && spell.slowTicks() > 0) {
                         ElementalEffects.waterChill(p, living, spell.slowTicks(), 0.15 * (spell.slowAmplifier() + 1));
-                    } else if(spell.slowTicks()>0) {
+                    } else if(spell.slowTicks()>0 && !CombatReactionService.isControlImmune(living)) {
                         living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,spell.slowTicks(),spell.slowAmplifier(),false,false,true),p);
                         com.example.yuanxian.combat.foundation.ControlService.refreshSlow(living);
                     }

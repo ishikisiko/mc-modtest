@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.214.0
+
+- 学会金芒术、灵种术、水刃术、灵火术或岩弹术，即可在修炼战斗模式下空手按住左键掐诀。连招不耗灵力，收尾命中积势。H → 技能右上角可以切换或关闭左键掐诀。照水镜延长射程，赤玉葫芦扩大命中范围。
+- 筑基新增金光遁、入木遁、化水遁、火光遁、入地遁，金丹新增绕身火环。工作台配方和用法见游戏指南「五行法修」。
+- 金罡障能反震近身敌人，穿甲金线能钉住首敌，碎霜刺可将自己的满层迟滞转为冻结。伏焰线和燕回灯阵在原有火击后留下短时火墙。
+
 ## 0.213.0
 
 - 从传送石碑出发默认按境界和路程收取下品灵石，不再扣经验。玩家可从修炼页觉醒，自动学会《基础吐纳诀》，开局气运可选零至三项。

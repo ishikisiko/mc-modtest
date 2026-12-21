@@ -156,13 +156,30 @@ public final class ElementalEffects {
     }
 
     public static boolean waterChill(LivingEntity caster, LivingEntity target, int ticks, double fraction) {
-        return ControlService.slow(caster, target, WATER_CHILL, HeartPassives.duration(caster, ContactState.CHILL, ticks), fraction);
+        int previous = Math.min(chillStacks(caster,target), maxChill() - 1);
+        double slow = Math.min(1, fraction + previous * ElementalRules.number("chill_increment",0,1));
+        return ControlService.slow(caster, target, WATER_CHILL, HeartPassives.duration(caster, ContactState.CHILL, ticks), slow);
+    }
+
+    private static int maxChill() { return ElementalRules.integer("chill_maximum",1,10); }
+
+    private static int chillStacks(LivingEntity caster, LivingEntity target) {
+        return ControlService.snapshot(target).sources().stream().filter(source ->
+                source.kind() == ControlState.Kind.SLOW && source.caster().equals(caster.getUUID())
+                        && source.effect().equals(WATER_CHILL.toString()))
+                .mapToInt(ControlState.SourceSnapshot::applications).findFirst().orElse(0);
     }
 
     public static boolean hasWaterChill(LivingEntity caster, LivingEntity target) {
-        return ControlService.snapshot(target).sources().stream().anyMatch(source ->
-                source.kind() == ControlState.Kind.SLOW && source.caster().equals(caster.getUUID())
-                        && source.effect().equals(WATER_CHILL.toString()));
+        return chillStacks(caster,target) > 0;
+    }
+
+    public static void freezeChill(LivingEntity caster, LivingEntity target, ResourceLocation art) {
+        if (chillStacks(caster,target) < maxChill() ||
+                !ControlService.root(caster,target,art,ElementalRules.integer("frost_root_ticks",1,100))) return;
+        consumeWaterChill(caster,target);
+        CombatCaster.level(caster).sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+                target.getX(),target.getY()+.8,target.getZ(),22,.45,.8,.45,.04);
     }
 
     public static boolean consumeWaterChill(LivingEntity caster, LivingEntity target) {
@@ -194,7 +211,14 @@ public final class ElementalEffects {
         if(clock(p)>=ward.until() || !active(p)){removeWard(p.getUUID());return;}
         var source=event.getSource();
         if((source.getEntity()==null && !com.example.yuanxian.cultivation.tribulation.TribulationDamage.tribulation(source)) || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
-        if(event.getAmount()>0)event.setAmount((float)(event.getAmount()*(1-ward.fraction())));
+        if (event.getAmount() <= 0) return;
+        event.setAmount((float)(event.getAmount()*(1-ward.fraction())));
+        if (ward.element() == DamageType.METAL && source.getEntity() instanceof LivingEntity attacker
+                && source.getDirectEntity() == attacker && !CombatDamageService.isPeriodicElementalHit(p)
+                && !CombatDamageService.isDerivedHit(p)
+                && attacker.distanceTo(p) <= ElementalRules.number("metal_retort_range",.1,8)) {
+            ElementalActions.push(p,attacker,p.position(),ElementalRules.number("metal_retort_push",.01,2));
+        }
     }
     private static boolean active(LivingEntity p) {
         return CombatCaster.active(p);

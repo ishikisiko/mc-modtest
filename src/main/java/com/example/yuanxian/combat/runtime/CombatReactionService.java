@@ -2,6 +2,8 @@ package com.example.yuanxian.combat.runtime;
 
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
+import com.example.yuanxian.combat.session.CombatArtActions;
+import com.example.yuanxian.stats.DamageType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -62,6 +64,7 @@ public final class CombatReactionService {
         if (target.level().isClientSide()) {
             return;
         }
+        if (CombatArtActions.traveling(target,DamageType.WATER)) return;
         if (com.example.yuanxian.cultivation.fate.FateDefenses.immune(target)) {
             if (!art && !StaggerResistant.resists(target)) applyControlAwareImpulse(target, impulse.multiply(1, 0, 1), source);
             return;
@@ -283,7 +286,7 @@ public final class CombatReactionService {
 
     /** 控制模块复用旧硬直的首领分类，不按新增阈值改变旧武器反应。 */
     public static boolean isControlImmune(LivingEntity target) {
-        return excludedType(target.getClass()) || target.isMultipartEntity()
+        return excludedType(target.getClass()) || target.isMultipartEntity() || CombatArtActions.traveling(target,DamageType.WATER)
                 || com.example.yuanxian.cultivation.fate.FateDefenses.immune(target);
     }
 

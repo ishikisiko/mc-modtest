@@ -70,6 +70,7 @@ public final class CombatArtActions {
         float releaseYaw, releasePitch;
         int nextStrike;
         ElementalActions.Cast elementalCast;
+        ElementalTravel travel;
         ElementalCombos.Step hand;
         boolean handBuffered;
         GoldenCoreActions.Cast goldenCast;
@@ -178,6 +179,11 @@ public final class CombatArtActions {
             refuse(player, "no_target", Component.empty());
             return Optional.empty();
         }
+        ElementalTravel travel = null;
+        if (art.elemental().filter(ElementalSpell::utility).isPresent()) {
+            travel = ElementalTravel.prepare(player,art,TechniqueCombatGrowth.of(player,art.id()));
+            if (travel == null) return Optional.empty();
+        }
         long cost=cost(player,art);
         boolean fullPowerAtStart = art.elementType().orElse(null) == DamageType.WOOD
                 && CombatCaster.power(player) >= CombatCaster.capacity(player);
@@ -190,6 +196,7 @@ public final class CombatArtActions {
             return Optional.empty();
         }
         Entry e=new Entry(player,art,session,cost);ENTRIES.put(player.getUUID(),e);
+        e.travel=travel;
         e.releaseAim = player.getLookAngle();
         e.phaseAim = e.releaseAim;
         if (art.realmTimeline().isEmpty() && art.lock().isEmpty() && art.elemental().isEmpty()
@@ -342,11 +349,25 @@ public final class CombatArtActions {
         if(e.art.elemental().isPresent()) {
             int age=frame;
             var spell=e.elementalCast.spell;
+            if (e.travel != null) {
+                if (e.travel.resolve(session,frame,e.elementalCast.variantBase(),e.growth)
+                        && ENTRIES.get(player.getUUID()) == e) {
+                    boolean moving = e.travel.protectedBy(DamageType.WATER) || e.travel.protectedBy(DamageType.EARTH);
+                    send(player,e,moving ? CombatArtStatePayload.WARD : CombatArtStatePayload.PULSE,player.position());
+                }
+                return;
+            }
             if(age<spell.lastStrike() && age%ElementalRules.integer("telegraph_interval_ticks",1,20)==0)
                 send(player,e,CombatArtStatePayload.WARD,ElementalActions.origin(player,spell,e.elementalCast));
             if (ElementalActions.resolve(player,session,e.art,e.elementalCast,age)) {
                 var origin = ElementalActions.origin(player, spell, e.elementalCast);
                 send(player,e,CombatArtStatePayload.PULSE,origin);
+                if (spell.element() == DamageType.WOOD && !spell.role().equals("ward")) {
+                    var hit = e.elementalCast.variantContact;
+                    if (hit != null) ElementalFields.vine(player,hit.position());
+                    if (spell.shape().equals("field") || spell.handAttack() && spell.shape().equals("burst"))
+                        ElementalFields.vine(player,origin);
+                }
                 if (!e.variantUsed && e.hand == null && !spell.utility() && !spell.role().equals("ward")
                         && age >= spell.lastStrike() && session.hasActiveAction()) {
                     boolean field = spell.shape().equals("field") || spell.shape().equals("burst");
@@ -503,6 +524,14 @@ public final class CombatArtActions {
         e.phase++;e.guardedSource=null;
         return Optional.of(beginPhase(player,e));
     }
+    public static boolean traveling(LivingEntity actor, DamageType element) {
+        if (actor.level().isClientSide()) return false;
+        var e = ENTRIES.get(actor.getUUID());
+        return e != null && e.travel != null && e.session.hasActiveAction() && e.travel.protectedBy(element)
+                && e.held == actor.getMainHandItem() && e.slot == CombatCaster.slot(actor)
+                && e.dimension.equals(actor.level().dimension().location());
+    }
+
     /** Called for every incoming hit, before the existing positive-damage interruption hook. */
     public static void guard(LivingIncomingDamageEvent event) {
         ElementalEffects.guard(event);
@@ -589,11 +618,13 @@ public final class CombatArtActions {
         return entry == null ? null : entry.ascendantCast;
     }
     static void remove(UUID player) {
+        ElementalFields.forget(player);
         MasteryVariants.forget(player);
         ENTRIES.remove(player);LAST_REQUEST.remove(player); GoldenCoreActions.forget(player); EarlyRealmEffects.forget(player);
         AscendantFields.forget(player); AscendantWards.forget(player);
     }
     static void clear() {
+        ElementalFields.clear();
         MasteryVariants.clear();
         ENTRIES.clear();LAST_REQUEST.clear();COOLDOWNS.clear(); GoldenCoreActions.clear(); EarlyRealmEffects.clearAll();
         AscendantFields.clearAll(); AscendantWards.clearAll();

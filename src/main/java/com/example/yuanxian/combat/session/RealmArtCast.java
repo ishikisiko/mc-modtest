@@ -290,6 +290,13 @@ final class RealmArtCast {
                 || named("guojian_shuai") && strike.group() == 1 && throwTo == null) return;
         if (strike.trigger() != Trigger.TIMED && hits.size() >= growth.targets(spec.targets())) return;
         var area = area(strike, phase);
+        if (named("fuyan_xian") || named("yanhui_dengzhen") && phase.effect().equals("lantern")) {
+            ElementalFields.wall(caster,art,area,growth.footprint(phase.area()),
+                    named("fuyan_xian") ? "ember_wall_ticks" : "lantern_wall_ticks");
+        }
+        if (named("yinman_shu") || named("pangen_suo") || named("bigu_changlin")) {
+            ElementalFields.vine(caster,area.plane().world(area.parts().getFirst().center()));
+        }
         if (named("jiandu_wuguan") && movedIntoWall
                 && area.plane().local(caster.position()).z + 1.5 < area.parts().getFirst().center().z) return;
         damage(strike, phase, area, contacts(area, strike, phase), true);
@@ -460,12 +467,16 @@ final class RealmArtCast {
         var id = spec.id();
         Mode mode = phase.mode();
         if (mode == Mode.SLOW) {
-            if (art.elementType().orElse(null) == DamageType.WATER)
-                ElementalEffects.waterChill(caster, target, 26 + spec.realm() * 6, .25);
-            else ControlService.slow(caster, target, id, 26 + spec.realm() * 6, .25);
+            if (art.elementType().orElse(null) == DamageType.WATER) {
+                if (ElementalEffects.waterChill(caster, target, 26 + spec.realm() * 6, .25) && named("suishuang_ci"))
+                    ElementalEffects.freezeChill(caster,target,id);
+            } else ControlService.slow(caster, target, id, 26 + spec.realm() * 6, .25);
         }
         if (mode == Mode.LEASH || phase.effect().equals("stakes")) ControlService.root(caster, target, id, 14 + spec.realm() * 4);
-        if (mode == Mode.BREAK || frontBreak) SwordArmorBreak.apply(target, .14 + spec.realm() * .035, 30 + spec.realm() * 8);
+        if (frontBreak && named("chuanjia_jinxian"))
+            ControlService.root(caster,target,id,ElementalRules.integer("metal_pin_ticks",1,100));
+        if (frontBreak || mode == Mode.BREAK && !named("chuanjia_jinxian"))
+            SwordArmorBreak.apply(target, .14 + spec.realm() * .035, 30 + spec.realm() * 8);
         if (mode == Mode.SILENCE && ControlService.canControl(caster, target)) {
             target.stopUsingItem();
             CombatSessionManager.onSkillDamage(target);

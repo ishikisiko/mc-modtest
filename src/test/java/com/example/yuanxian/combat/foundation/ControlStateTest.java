@@ -19,6 +19,19 @@ class ControlStateTest {
     private static final UUID FIRST = new UUID(0, 1);
     private static final UUID SECOND = new UUID(0, 2);
 
+    @Test void chillCountsOnlyLiveApplicationsOfTheSameSource() {
+        var state = new ControlState();
+        String chill = "yuanxian:elemental_water_chill";
+        for (int i=0;i<3;i++) state.put(SLOW,FIRST,chill,100+i,40,.25,8);
+        state.put(SLOW,SECOND,chill,102,40,.25,8);
+        state.shortenMovement(103,2);
+        assertEquals(3,state.snapshot(103).stream().filter(s->s.caster().equals(FIRST)).findFirst().orElseThrow().applications());
+        state.revoke(FIRST,chill);
+        assertEquals(1,state.snapshot(103).getFirst().applications());
+        state.put(SLOW,SECOND,chill,140,40,.25,8);
+        assertEquals(1,state.snapshot(140).getFirst().applications());
+    }
+
     @Test
     void sameEffectFromDifferentCastersExpiresIndependently() {
         ControlState state = new ControlState();

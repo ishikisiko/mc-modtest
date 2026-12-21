@@ -10,6 +10,7 @@ import com.example.yuanxian.combat.definition.WeaponDefinition;
 import com.example.yuanxian.combat.elemental.ElementalCombos;
 import com.example.yuanxian.combat.network.*;
 import com.example.yuanxian.network.ImplementMotionPayload;
+import com.example.yuanxian.stats.DamageType;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
@@ -52,6 +53,10 @@ public final class ClientAdvancedArts {
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::renderWorld);
         NeoForge.EVENT_BUS.addListener(ClientRealmArtFx::render);
         NeoForge.EVENT_BUS.addListener(ClientAdvancedArts::logout);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,RenderLivingEvent.Pre.class,
+                ClientAdvancedArts::hideTravelingBody);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,RenderHandEvent.class,
+                event -> { if (flowing(Minecraft.getInstance().player)) event.setCanceled(true); });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,false,InputEvent.InteractionKeyMappingTriggered.class,
                 ClientAdvancedArts::suppressConflictingInput);
     }
@@ -101,6 +106,19 @@ public final class ClientAdvancedArts {
     }
     static boolean elementalAction(int entityId,long revision) {
         var stamp=STAMPS.get(entityId);return stamp!=null && stamp.revision()==revision && stamp.art().elementType().isPresent();
+    }
+    private static void hideTravelingBody(RenderLivingEvent.Pre<?,?> event) {
+        if (flowing(event.getEntity())) event.setCanceled(true);
+    }
+    /** The authoritative arrival or interruption restores the model. An expired cue never hides it. */
+    private static boolean flowing(net.minecraft.world.entity.Entity entity) {
+        if (entity == null) return false;
+        var stamp = STAMPS.get(entity.getId());
+        if (stamp == null || stamp.entity()!=entity || stamp.kind()!=CombatArtStatePayload.WARD) return false;
+        var spell = stamp.art().elemental().orElse(null);
+        return spell != null && spell.role().equals("escape")
+                && (spell.element()==DamageType.EARTH || spell.element()==DamageType.WATER)
+                && ClientCombatClock.elapsedSinceServer(stamp.tick()) < spell.pulses();
     }
     private static void receive(CombatArtStatePayload p) {
         ensureWorld();Minecraft mc=Minecraft.getInstance();

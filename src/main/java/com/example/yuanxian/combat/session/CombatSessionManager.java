@@ -292,6 +292,7 @@ public final class CombatSessionManager {
         MasteryVariants.tick(server);
         com.example.yuanxian.combat.runtime.SwordArmorBreak.tick(server);
         com.example.yuanxian.combat.elemental.ElementalEffects.tick(server);
+        ElementalFields.tick(server.overworld().getGameTime());
         for (UUID playerId : SESSIONS.keySet().toArray(UUID[]::new)) {
             ServerPlayer player = server.getPlayerList().getPlayer(playerId);
             if (player == null) {
@@ -511,8 +512,10 @@ public final class CombatSessionManager {
             CombatStopReason reason,
             boolean preserveRecovery) {
         boolean cancelledCharge = CombatSkillActions.charging(player);
-        if(reason==CombatStopReason.MODE_CHANGED || reason==CombatStopReason.DEATH || reason==CombatStopReason.DIMENSION_CHANGED)
+        if(reason==CombatStopReason.MODE_CHANGED || reason==CombatStopReason.DEATH || reason==CombatStopReason.DIMENSION_CHANGED) {
             com.example.yuanxian.combat.elemental.ElementalEffects.forget(player.getUUID());
+            ElementalFields.forget(player.getUUID());
+        }
         CombatArtActions.stop(player, reason.name());
         CombatSkillActions.stop(player, reason.name());
         CombatSession session = SESSIONS.get(player.getUUID());

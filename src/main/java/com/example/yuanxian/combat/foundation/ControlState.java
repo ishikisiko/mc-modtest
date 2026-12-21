@@ -11,7 +11,7 @@ import java.util.UUID;
 public final class ControlState {
     public enum Kind { ROOT, SLOW, POISE }
     private record Key(Kind kind, UUID caster, String effect) { }
-    private record Entry(long until, double fraction) { }
+    private record Entry(long until, double fraction, int applications) { }
     private final Map<Key, Entry> entries = new HashMap<>();
     private long lastRoot = Long.MIN_VALUE;
     private int rootStacks;
@@ -35,7 +35,9 @@ public final class ControlState {
         Key key = new Key(kind, caster, effect);
         Entry previous = entries.get(key);
         if (previous == null && entries.size() >= maximumSources) return false;
-        entries.put(key, new Entry(Math.max(now + ticks, previous == null ? Long.MIN_VALUE : previous.until), fraction));
+        int applications = previous == null ? 1 : Math.min(Integer.MAX_VALUE - 1, previous.applications) + 1;
+        entries.put(key, new Entry(Math.max(now + ticks, previous == null ? Long.MIN_VALUE : previous.until),
+                fraction, applications));
         return true;
     }
 
@@ -64,7 +66,7 @@ public final class ControlState {
 
     public void shortenMovement(long now, int ticks) {
         entries.replaceAll((key, entry) -> key.kind == Kind.POISE ? entry
-                : new Entry(Math.max(now, entry.until - ticks), entry.fraction));
+                : new Entry(Math.max(now, entry.until - ticks), entry.fraction, entry.applications));
         expire(now);
     }
 
@@ -86,11 +88,12 @@ public final class ControlState {
                 .mapToLong(e -> e.getValue().until - now).max().orElse(0));
     }
 
-    public record SourceSnapshot(Kind kind, UUID caster, String effect, int remainingTicks, double fraction) { }
+    public record SourceSnapshot(Kind kind, UUID caster, String effect, int remainingTicks, double fraction, int applications) { }
     public List<SourceSnapshot> snapshot(long now) {
         return entries.entrySet().stream().filter(e -> e.getValue().until > now)
                 .map(e -> new SourceSnapshot(e.getKey().kind, e.getKey().caster, e.getKey().effect,
-                        (int) Math.min(Integer.MAX_VALUE, e.getValue().until - now), e.getValue().fraction))
+                        (int) Math.min(Integer.MAX_VALUE, e.getValue().until - now), e.getValue().fraction,
+                        e.getValue().applications))
                 .toList();
     }
 

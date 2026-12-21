@@ -19,6 +19,16 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public final class AdvancedArtEvents {
     private AdvancedArtEvents() {}
     @SubscribeEvent public static void startup(ServerStartedEvent event) { ArtDefinition.all(); }
+    @SubscribeEvent(priority=EventPriority.HIGHEST)
+    public static void burrow(LivingIncomingDamageEvent event) {
+        if (event.getEntity().level().isClientSide() || !CombatArtActions.traveling(event.getEntity(),
+                com.example.yuanxian.stats.DamageType.EARTH)) return;
+        var source = event.getSource();
+        if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && !com.example.yuanxian.equipment.immortal.ArmorSetAbilities.settlement(source)
+                && !com.example.yuanxian.cultivation.tribulation.TribulationDamage.bypassesDodge(source))
+            event.setCanceled(true);
+    }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void damage(LivingIncomingDamageEvent event) { CombatArtActions.guard(event); }
     @SubscribeEvent public static void projectile(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event) {
