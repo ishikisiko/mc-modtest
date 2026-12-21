@@ -6,18 +6,14 @@ import com.example.yuanxian.quickuse.QuickSlots;
 import com.example.yuanxian.quickuse.QuickUseItems;
 import com.example.yuanxian.quickuse.QuickUseSnapshot;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import org.joml.Matrix4f;
 
-@EventBusSubscriber(modid = "yuanxian", value = Dist.CLIENT)
 final class QuickUseHud {
     private static final int JADE = 0xFF7FD1B9, GOLD = 0xFFE2C779;
     private static final int INNER = 18, OUTER = 58;
@@ -36,7 +32,7 @@ final class QuickUseHud {
             float progress = ClientQuickUse.progress(i, partial);
             g.fill(x - 2, y - 2, x + 3, y - 1, JADE);
             g.fill(x - 2, y - 1, x - 1, y + 3, JADE);
-            g.fill(x - 1, y + 16, x + 17, y + 18, progress > 0 ? GOLD : 0xFF479988);
+            g.fill(x - 1, y + 16, x + 17, y + 18, progress > 0 ? GOLD : 0xFF55C7AD);
             if (slots.reserved(i) && mc.player.getInventory().getItem(i).isEmpty()) {
                 icon(g, BuiltInRegistries.ITEM.get(slots.ghosts().get(i)), x, y, 0, partial, false);
             }
@@ -87,11 +83,9 @@ final class QuickUseHud {
         g.pose().popPose();
     }
 
-    @SubscribeEvent
-    public static void wheel(RenderGuiEvent.Post event) {
+    static void wheel(GuiGraphics g, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
         if (!ClientQuickUse.open() || mc.player == null || mc.screen != null || mc.options.hideGui) return;
-        var g = event.getGuiGraphics();
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         int selected = ClientQuickUse.WHEEL.selected();
         g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0x38000000);
@@ -99,7 +93,7 @@ final class QuickUseHud {
         g.pose().translate(cx, cy, 0);
         var matrix = g.pose().last().pose();
         var vertices = g.bufferSource().getBuffer(RenderType.gui());
-        arc(vertices, matrix, 0, INNER, 0, Math.TAU, 0xED0D1412);
+        arc(vertices, matrix, 0, INNER, 0, Math.TAU, 0xFF0D1412);
         for (int i = 0; i < QuickSlots.WHEEL_SIZE; i++) {
             double start = (i - .5) * SECTOR;
             arc(vertices, matrix, INNER, OUTER, start, SECTOR, selected == i ? GOLD : 0xFF0B110F);
@@ -107,7 +101,7 @@ final class QuickUseHud {
                     selected == i ? 0xFF2B5C50 : 0xFF15221F);
         }
         g.flush();
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        float partial = delta.getGameTimeDeltaPartialTick(true);
         for (int i = 0; i < QuickSlots.WHEEL_SIZE; i++) {
             Item item = QuickUseItems.wheelItem(i);
             int x = (int) Math.round(Math.sin(i * SECTOR) * QuickWheel.RADIUS) - 8;

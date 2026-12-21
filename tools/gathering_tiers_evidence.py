@@ -28,7 +28,7 @@ class TierEvidence(GatheringEvidence):
         self.all_rules=json.loads((ROOT/'src/main/resources/data/yuanxian/gathering/rules.json').read_text())
         self.tier='low'
         self.report.update(kind='graded_gathering_arrays',selected=cases,completed=[],unrun=list(cases),
-                           source_method='Mapped menus, actual V/B/X and physical block placement; RCON fixtures/readback; observer camera for visuals')
+                           source_method='Mapped menus, meditation keys and physical block placement; RCON fixtures/readback; observer camera for visuals')
 
     def energy(self,core=CORE):
         data=self.inspect(core)

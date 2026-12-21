@@ -6,20 +6,27 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
+import java.util.BitSet;
+
 /** 在背包外按原版 18 像素间距排列开关，不覆盖物品槽或更改槽位点击。 */
 @EventBusSubscriber(modid = "yuanxian", value = Dist.CLIENT)
 final class QuickSlotControls {
     private static final int STEP = 18, HEIGHT = 15;
+    private static final BitSet consumed = new BitSet();
     private QuickSlotControls() {}
 
     private record Row(int x, int y) {
+        boolean contains(double mouseX, double mouseY) {
+            return mouseY >= y - 1 && mouseY < y + HEIGHT + 1
+                    && mouseX >= x - 25 && mouseX < x + STEP * QuickSlots.SIZE + 1;
+        }
+
         int hit(double mouseX, double mouseY) {
             if (mouseY < y || mouseY >= y + HEIGHT || mouseX < x || mouseX >= x + STEP * QuickSlots.SIZE) return -1;
             return (int) (mouseX - x) / STEP;
@@ -58,25 +65,44 @@ final class QuickSlotControls {
             var key = mc.options.keyHotbarSlots[i].getTranslatedKeyMessage();
             String label = mc.font.plainSubstrByWidth(key.getString(), STEP - 4);
             g.drawCenteredString(mc.font, label, x + 8, y + 3, marked ? 0xFFE0FFF3 : 0xFFBBBEB7);
-            if (i != hovered) continue;
-            var stack = mc.player.getInventory().getItem(i);
-            var tip = Component.literal(marked ? "点击取消速用" : "点击设为速用").append("：").append(key);
-            if (!stack.isEmpty() && !QuickUseItems.accepts(stack.getItem())) {
-                tip.append("（当前物品仍按原方式切换）");
-            } else {
-                tip.append("（战斗模式下直接服丹或施符）");
-            }
-            screen.setTooltipForNextRenderPass(tip);
         }
+        if (hovered < 0) return;
+        String hint = hint(screen, hovered);
+        int center = row.x() + STEP * QuickSlots.SIZE / 2;
+        int half = mc.font.width(hint) / 2 + 4;
+        int top = y + HEIGHT + 5;
+        if (screen.getGuiTop() + top + 12 > screen.height) top = y - 14;
+        g.fill(center - half, top - 2, center + half, top + 10, 0xEA101817);
+        g.drawCenteredString(mc.font, hint, center, top, 0xFFE8DDC3);
+    }
+
+    private static String hint(AbstractContainerScreen<?> screen, int index) {
+        if (!screen.getMenu().getCarried().isEmpty()) return "请先放下手中的物品";
+        if (ClientQuickUse.slots().marked(index)) return "点击取消速用";
+        var mc = Minecraft.getInstance();
+        var stack = mc.player.getInventory().getItem(index);
+        if (!stack.isEmpty() && !QuickUseItems.accepts(stack.getItem())) return "放入丹药或符箓后生效";
+        return "勾选后，战斗时按 " + mc.options.keyHotbarSlots[index].getTranslatedKeyMessage().getString() + " 直接使用";
     }
 
     @SubscribeEvent public static void click(ScreenEvent.MouseButtonPressed.Pre event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) return;
         Row row = row(screen);
         if (row == null) return;
-        int slot = row.hit(event.getMouseX() - screen.getGuiLeft(), event.getMouseY() - screen.getGuiTop());
-        if (slot < 0) return;
+        double x = event.getMouseX() - screen.getGuiLeft(), y = event.getMouseY() - screen.getGuiTop();
+        if (!row.contains(x, y)) return;
+        consumed.set(event.getButton());
         event.setCanceled(true);
-        if (event.getButton() == 0 && screen.getMenu().getCarried().isEmpty()) ClientQuickUse.mark(slot);
+        int slot = row.hit(x, y);
+        if (slot >= 0 && event.getButton() == 0 && screen.getMenu().getCarried().isEmpty()) ClientQuickUse.mark(slot);
     }
+
+    // 开关在背包底图之外。放过同一次松键，原版会把光标上的物品丢到地上。
+    @SubscribeEvent public static void release(ScreenEvent.MouseButtonReleased.Pre event) {
+        if (!consumed.get(event.getButton())) return;
+        consumed.clear(event.getButton());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent public static void close(ScreenEvent.Closing event) { consumed.clear(); }
 }

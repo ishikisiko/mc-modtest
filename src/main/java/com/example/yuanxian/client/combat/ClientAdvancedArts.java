@@ -62,6 +62,7 @@ public final class ClientAdvancedArts {
     }
     private static void registerHud(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR,ResourceLocation.parse("yuanxian:advanced_arts"),ClientAdvancedArts::hud);
+        event.registerAboveAll(ResourceLocation.parse("yuanxian:quick_wheel"), QuickUseHud::wheel);
     }
     private static void ensureWorld() {
         ClientLevel current=Minecraft.getInstance().level;
