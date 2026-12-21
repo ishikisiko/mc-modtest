@@ -68,14 +68,7 @@ export class ElementalPlayer {
         this.buttons.replay.onclick = () => { this.time = 0; this.play(true); };
         this.scrub.oninput = () => { this.time = Number(this.scrub.value); this.play(false); };
         this.phaseLabel.onpointerdown = () => this.play(false);
-        this.phaseLabel.onchange = () => {
-            const index = this.phaseLabel.selectedIndex;
-            const start = Number(this.phaseLabel.value);
-            const end = this.clip.markers[index]?.at ?? this.clip.length;
-            // Stop just inside the chosen phase, once the effect is visible.
-            this.time = index ? start + Math.min(.14, (end - start) / 2) : 0;
-            this.play(false);
-        };
+        this.phaseLabel.onchange = () => this.seekPhase(this.phaseLabel.selectedIndex);
         this.variants.onclick = e => {
             const mode = e.target.dataset.mode;
             if (!mode || mode === this.mode) return;
@@ -101,7 +94,7 @@ export class ElementalPlayer {
         this.gallery.hidden = entries.length < 2;
         this.dialog.querySelector('h2').hidden = !this.gallery.hidden;
         this.choices.replaceChildren(...entries.map(entry =>
-            new Option(`${entry.name} · ${entry.elements[0]} · ${entry.realm}`, entry.id)));
+            new Option([entry.name, entry.elements[0], entry.realm].filter(Boolean).join(' · '), entry.id)));
         this.choices.onchange = () => onSelect(this.choices.value);
     }
 
@@ -109,6 +102,14 @@ export class ElementalPlayer {
         const count = this.choices.length;
         this.choices.selectedIndex = (this.choices.selectedIndex + direction + count) % count;
         this.choices.onchange();
+    }
+
+    seekPhase(index) {
+        const start = this.phases[index].at;
+        const end = this.phases[index + 1]?.at ?? this.clip.length;
+        // Stop just inside the chosen phase, once the effect is visible.
+        this.time = index ? start + Math.min(.14, (end - start) / 2) : 0;
+        this.play(false);
     }
 
     show(entry, mode = 'combo', poster = false) {
@@ -131,8 +132,9 @@ export class ElementalPlayer {
         this.buttons.reset.hidden = true;
         this.buttons.top.setAttribute('aria-pressed', 'false');
         this.scrub.max = clip.length.toFixed(2);
-        this.phaseLabel.replaceChildren(new Option('起手', 0),
-            ...clip.markers.map(mark => new Option(mark.label, mark.at)));
+        this.phases = [{at: 0, label: '起手'}, ...clip.markers];
+        this.phaseIndex = -1;
+        this.phaseLabel.replaceChildren(...this.phases.map(mark => new Option(mark.label, mark.at)));
         this.marks.replaceChildren(...clip.markers.map(mark => {
             const tick = document.createElement('i');
             tick.style.left = 100 * mark.at / clip.length + '%';
@@ -170,8 +172,12 @@ export class ElementalPlayer {
     paint() {
         if (!this.clip || !this.canvas.clientWidth) return;
         this.stage.draw(this.time);
-        const index = this.clip.markers.findLastIndex(m => m.at <= this.time + 1e-6) + 1;
-        if (this.phaseLabel.selectedIndex !== index) this.phaseLabel.selectedIndex = index;
+        const index = this.phases.findLastIndex(m => m.at <= this.time + 1e-6);
+        if (this.phaseIndex !== index) {
+            this.phaseIndex = index;
+            this.phaseLabel.selectedIndex = index;
+            this.onPhaseChange?.(index);
+        }
         this.scrub.value = this.time.toFixed(2);
         this.scrub.style.setProperty('--played', 100 * this.time / this.clip.length + '%');
         this.timeLabel.textContent = `${this.time.toFixed(2)} / ${this.clip.length.toFixed(2)} 秒`;

@@ -16,6 +16,8 @@
     const detail = get('technique-detail');
     const status = get('technique-status');
     const retry = get('technique-retry');
+    const galleryRoot = get('preview-content');
+    const viewerUrl = new URL(view.dataset.elementalViewer, location.href);
     const escape = value => String(value).replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     })[char]);
@@ -28,6 +30,7 @@
     let selectedId;
     let entries = [];
     let player;
+    let gallery;
 
     function options(select, entries) {
         select.replaceChildren(new Option('全部', ''));
@@ -85,6 +88,13 @@
         return query ? '#techniques?' + query : '#techniques';
     }
 
+    function artLink(entry, mode, section = 'previews') {
+        const params = new URLSearchParams({category: entry.group, id: entry.id});
+        if (entry.route) params.set(entry.group === 'elemental' ? 'element' : 'route', entry.route);
+        if (entry.combo && mode === 'cast') params.set('mode', 'cast');
+        return '#' + section + '?' + params;
+    }
+
     function currentParams(route = activeRoute) {
         const params = {category: category.id};
         if (activeTag) params.tag = activeTag;
@@ -127,17 +137,28 @@
         player = undefined;
     }
 
+    async function loadViewer() {
+        try {
+            return await import(viewerUrl.href);
+        } catch (error) {
+            // 浏览器会记住导入失败的模块地址，重试时保留内容版本并换一个请求地址。
+            viewerUrl.searchParams.set('retry', Date.now());
+            throw error;
+        }
+    }
+
     async function openPreview(entry, mount, results) {
         try {
             if (player) {
                 mount.replaceWith(player.mount);
             } else {
-                const {ElementalPlayer} = await import(view.dataset.elementalViewer);
-                if (!mount.isConnected || view.hidden) return;
+                const {ElementalPlayer} = await loadViewer();
+                if (!mount.isConnected || workbenchSection() !== 'techniques') return;
                 player = new ElementalPlayer(mount, catalogue.preview_rules, variant => {
                     const query = {...currentParams(), id: selectedId};
                     if (variant === 'cast') query.mode = variant;
                     history.replaceState(null, '', link(query));
+                    get('technique-open-preview').href = artLink(player.entry, variant);
                 });
                 // Keep the enlarged view open while the selected technique's details change.
                 view.append(player.dialog);
@@ -148,14 +169,15 @@
                 location.hash = link({...currentParams(), id});
             });
             player.show(entry, mode);
+            get('technique-open-preview').href = artLink(entry, player.mode);
             if (!player.dialog.open && entry.id === params.get('id') && detail.getBoundingClientRect().top < 0) {
                 detail.scrollIntoView({block: 'start'});
             }
         } catch (error) {
-            if (entry.id !== selectedId || view.hidden) return;
+            if (entry.id !== selectedId || workbenchSection() !== 'techniques') return;
             mount = detail.querySelector('.elemental-mount');
             closePreview();
-            console.error('五行预览载入失败', error);
+            console.error('招式预览载入失败', error);
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = '重新载入招式预览';
@@ -204,6 +226,7 @@
                 <h2>${escape(entry.name)}</h2>
                 <span class="technique-grade" data-grade="${entry.grade}">${escape(catalogue.grades[entry.grade])}</span>
                 ${entry.preview ? `<span class="technique-id mono">${escape(entry.id)}</span>` : ''}
+                ${entry.preview ? `<a id="technique-open-preview" href="${escape(artLink(entry))}">招式预览 →</a>` : ''}
             </div>
             ${entry.preview ? '<div class="elemental-mount">正在载入招式预览…</div>'
                 : `<p class="technique-id mono">${escape(entry.id)}</p>`}
@@ -323,9 +346,6 @@
             const response = await fetch(new URL('techniques.json', location.href), {cache: 'no-store'});
             if (!response.ok) throw new Error('无法读取功法目录');
             catalogue = await response.json();
-            status.textContent = `源仙 ${catalogue.version} · ${catalogue.techniques.length} 门`;
-            get('technique-content').hidden = false;
-            selectRoute();
         } catch (error) {
             catalogue = undefined;
             get('technique-content').hidden = true;
@@ -333,6 +353,34 @@
             retry.hidden = false;
         } finally {
             loading = false;
+        }
+        if (catalogue) updateView();
+    }
+
+    async function showGallery() {
+        if (!catalogue.preview_groups?.length) {
+            status.textContent = '暂无可播放的招式。';
+            return;
+        }
+        try {
+            if (!gallery) {
+                status.textContent = '正在载入招式预览';
+                const {PreviewGallery} = await loadViewer();
+                if (workbenchSection() !== 'previews' || gallery) return;
+                gallery = new PreviewGallery(galleryRoot, catalogue, artLink);
+            }
+            view.querySelector('.technique-heading').hidden = true;
+            galleryRoot.hidden = false;
+            gallery.open(new URLSearchParams(location.hash.split('?')[1]));
+        } catch (error) {
+            if (workbenchSection() !== 'previews') return;
+            gallery?.destroy();
+            gallery = undefined;
+            galleryRoot.hidden = true;
+            view.querySelector('.technique-heading').hidden = false;
+            status.textContent = '招式预览载入失败，请重试。';
+            retry.hidden = false;
+            console.error('招式预览载入失败', error);
         }
     }
 
@@ -380,8 +428,13 @@
 
     function updateView() {
         const section = workbenchSection();
+        const previewing = section === 'previews';
         if (section !== 'techniques') closePreview();
-        view.hidden = section !== 'techniques';
+        if (!previewing && gallery) {
+            gallery.destroy();
+            gallery = undefined;
+        }
+        view.hidden = section !== 'techniques' && !previewing;
         get('drop-view').hidden = section !== 'drops';
         get('drop-actions').hidden = section !== 'drops';
         get('town-view').hidden = section !== 'towns';
@@ -390,10 +443,18 @@
             else link.removeAttribute('aria-current');
         }
         if (section === 'towns') openTown();
-        if (section === 'techniques') {
-            if (catalogue) selectRoute();
-            else loadCatalogue();
-        }
+        if (view.hidden) return;
+        view.classList.toggle('preview-workspace', previewing);
+        if (previewing) view.classList.remove('with-elemental-player');
+        view.querySelector('.technique-heading').hidden = false;
+        get('technique-title').textContent = previewing ? '招式预览' : '功法';
+        get('technique-content').hidden = previewing || !catalogue;
+        galleryRoot.hidden = !previewing || !gallery;
+        retry.hidden = true;
+        if (!catalogue) return loadCatalogue();
+        if (previewing) return showGallery();
+        status.textContent = `源仙 ${catalogue.version} · ${catalogue.techniques.length} 门`;
+        selectRoute();
     }
 
     categoryButtons.addEventListener('click', event => {
@@ -424,7 +485,7 @@
     });
     search.addEventListener('input', filterResults);
     for (const filter of [grade, realm, slot, kind]) filter.addEventListener('change', filterResults);
-    retry.addEventListener('click', loadCatalogue);
+    retry.addEventListener('click', updateView);
     window.addEventListener('hashchange', updateView);
     updateView();
 })();

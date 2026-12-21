@@ -45,7 +45,8 @@ def write_frontend(root, out, asset_base=ASSETS):
     # The same stage and pose functions also feed the game's PAL and effect exporter.
     stage = root / 'tools/realm_arts_preview'
     sources = [stage / 'stage.js', stage / 'revised.js',
-               frontend / 'elemental-scenes.js', frontend / 'elemental-player.mjs']
+               frontend / 'elemental-scenes.js', frontend / 'elemental-player.mjs',
+               frontend / 'preview-gallery.mjs']
     viewer = out / 'elemental-viewer.js'
     viewer.write_text('\n;\n'.join(file.read_text(encoding='utf-8') for file in sources), encoding='utf-8')
     for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css', 'elemental-player.css', viewer.name):

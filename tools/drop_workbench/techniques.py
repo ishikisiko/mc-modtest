@@ -20,6 +20,12 @@ ELEMENTAL_KINDS = {
     'basic': '常用技与普攻', 'ward': '护体', 'burst': '爆发', 'field': '范围技',
     'escape': '遁法', 'aura': '火环', 'realm': '境界绝技',
 }
+# 沿用五行演示里的开场招式。可播放清单由实际带有 preview 的功法决定。
+ELEMENTAL_OPENERS = {
+    'metal': 'yuanxian:taixuan_mingzhong', 'wood': 'yuanxian:qinglian_tuori',
+    'water': 'yuanxian:tianjing_daochao', 'fire': 'yuanxian:jiuyao_zhuitian',
+    'earth': 'yuanxian:daoyue_zhenjiuzhou',
+}
 CORE_GRADES = ('mortal', 'huang', 'xuan', 'di', 'tian')
 SHAPES = {
     'line': '直线', 'fan': '扇形', 'ring': '环形', 'bolt': '单体', 'ray': '射线',
@@ -334,13 +340,47 @@ def preview_data(id, timelines, arts, combo):
     """保留演武场的原始时序和范围。展示文字中的取整、译名不参与动画计算。"""
     if id in timelines:
         art = timelines[id]
-        data = {key: art[key] for key in ('id', 'route', 'motion', 'realmIndex', 'length', 'events', 'revised')}
+        data = {key: art[key] for key in ('id', 'route', 'motion', 'realmIndex', 'length',
+                                         'events', 'revised', 'action', 'visual')}
         damage = art['damage']
         data['damage'] = {'targets': damage['targets'], 'steps': [
             {'label': step['label'], 'times': step['times']} for step in damage['steps']
         ]}
         return data
     return {'spell': arts[id]['elemental'], 'combo': combo}
+
+
+def preview_groups(entries, routes, realm_order):
+    """只引用目录里的功法 ID，按流派列出已有演示，不显示空分类。"""
+    available = defaultdict(list)
+    for entry in entries:
+        if entry.get('preview'):
+            available[entry['group'], entry.get('route', '')].append(entry)
+    realms = {name: i for i, name in enumerate(realm_order)}
+    kinds = {name: i for i, name in enumerate(ELEMENTAL_KINDS)}
+    groups = []
+    for group, (title, _) in CATEGORIES.items():
+        sections = []
+        group_routes = routes.get(group) or {'': title}
+        for route, label in group_routes.items():
+            rows = available.pop((group, route), [])
+            if not rows:
+                continue
+            rows.sort(key=lambda row: (realms.get(row['realm_id'], -1), kinds.get(row.get('kind'), -1),
+                                       row['grade'], row['id']))
+            ids = [row['id'] for row in rows]
+            opener = ELEMENTAL_OPENERS.get(route) if group == 'elemental' else None
+            name = rows[0]['school'] if group == 'elemental' else label
+            sections.append({'id': route, 'name': name or label, 'ids': ids,
+                             'featured': opener if opener in ids else ids[0]})
+        if sections:
+            default = sections[0]['id']
+            if group == 'elemental' and any(section['id'] == 'fire' for section in sections):
+                default = 'fire'
+            groups.append({'id': group, 'name': title, 'routes': sections, 'default_route': default})
+    if available:
+        raise ValueError(f'招式预览缺少对应的流派入口：{list(available)}')
+    return groups
 
 
 def manual_sources(data):
@@ -744,6 +784,7 @@ def build(root: Path):
             for key, (name, text) in CATEGORIES.items()
         ],
         'elemental_kinds': ELEMENTAL_KINDS,
+        'preview_groups': preview_groups(entries, routes, realm_order),
         'preview_rules': art_docs['elemental']['rules'],
         'grades': [labels[f'screen.yuanxian.cultivation.grade_name.{i}'] for i in range(len(CORE_GRADES))],
         'realms': [[id, realm_names[id]] for id in realm_order],

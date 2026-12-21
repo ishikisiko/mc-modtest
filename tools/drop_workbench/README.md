@@ -1,6 +1,6 @@
 # 源仙工作台
 
-[怪物掉落](https://assets.ishiki333hhh.win/drop-workbench/)和[功法目录](https://assets.ishiki333hhh.win/drop-workbench/#techniques)共用原有工作台。浏览无需解锁，修改掉落前输入私密访问密码。
+[怪物掉落](https://assets.ishiki333hhh.win/drop-workbench/)、[功法目录](https://assets.ishiki333hhh.win/drop-workbench/#techniques)、[招式预览](https://assets.ishiki333hhh.win/drop-workbench/#previews)和城镇预览共用工作台。浏览无需解锁，修改掉落前输入私密访问密码。
 
 工作台选择当前 Minecraft 1.21.1 与源仙资源中的物品，编辑后自动写回正式源码仓库的 `src/main/resources/data/yuanxian/drops/monster_drops.json`。下一次编译将这份表打入模组；正在运行的游戏继续使用已加载的规则，游戏中的外置覆盖及热重载见[怪物掉落说明](../../docs/features/monster-drops.md)。
 
@@ -10,7 +10,7 @@
 
 - 「功法」分为心法、武技、[五行](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental)、身法和遗迹绝技。心法可按方向、栏位查找，武技按剑、枪、拳掌查找。五行可按金、木、水、火、土和招式类型筛选，例如[五系遁法](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental&kind=escape)。搜索、境界、品阶、系别和所选招式都能随网址分享。
 - 五行目录按法术流派的元素偏向分类。带五行属性的武技、心法、身法和遗迹绝技保留在各自的分类里。常用技的左键普攻和主动施放分开显示。同一门功法只计一次。
-- 选择五行招式即可看动作和特效，例如[九曜坠天](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental&id=yuanxian%3Ajiuyao_zhuitian)和[水刃术](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental&id=yuanxian%3Ashuiren_shu)。拖动画面旋转视角，双击复位，点左下角的分段可暂停看这一段。放大后可依次查看筛选结果。境界绝技使用演武场的动作和特效时间轴；其余法术和普攻按战斗配置演示，目标站位与飞行距离为示例。
+- [招式预览](https://assets.ishiki333hhh.win/drop-workbench/#previews)可以按系切换招式。点右侧分段暂停回看，拖动画面旋转视角，双击复位。预览和功法详情可互相跳转，链接保留招式和施放方式，例如[水刃术左键连招](https://assets.ishiki333hhh.win/drop-workbench/#previews?id=yuanxian%3Ashuiren_shu)和[主动施放](https://assets.ishiki333hhh.win/drop-workbench/#previews?id=yuanxian%3Ashuiren_shu&mode=cast)。境界绝技使用演武场的动作和特效时间轴；其余法术和普攻按战斗配置演示，目标站位与飞行距离为示例。
 - 功法目录由当前游戏注册资源、战斗配置、资质和修习规则生成。五境绝技与游戏共用 `tools/realm_arts_preview/arts/` 的分段和倍率数据。切回「怪物掉落」时可继续使用原编辑页面。
 - 「特性」标出招式与心法对状态的用途。点标签可跨类别查看同标签的功法，点传承篇章可直接打开其详情。游戏功法页读取同一份特性定义。
 - 生物列表显示模型缩略图；选中后可切换斜前方、正面、斜后方并放大。全部生物图鉴支持按名称或 ID 搜索，提供三视图 ZIP 下载。
@@ -28,6 +28,8 @@
 装备、携带物、特殊死亡回调和经验由实体状态另行处理。页面的原生表来自源码及原版资源，额外数据包对游戏战利品表的改动不会自动反映到网页。
 
 ## 生成网站与图片
+
+招式预览和功法目录共读 `techniques.json`。`preview_groups` 按分类和流派列出可播放的功法 ID，具体演示取自同一条功法的 `preview`。后续为已有流派补招时，只给已支持播放的功法导出演示数据。重新生成工作台即可更新目录、数量和前后切换顺序。没有可播放招式的流派不显示。
 
 需要 Python 3、NumPy、Pillow、JDK 21，以及精确版本的本地 Minecraft/NeoForm 依赖缓存。只运行模型层烘焙和离线渲染，不运行 Gradle，不创建世界或启动游戏。
 

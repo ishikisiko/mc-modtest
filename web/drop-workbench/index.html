@@ -7,6 +7,7 @@
   <nav class="workbench-nav" aria-label="工作台功能">
     <a id="nav-drops" href="#drops" aria-current="page">怪物掉落</a>
     <a id="nav-techniques" href="#techniques">功法</a>
+    <a id="nav-previews" href="#previews">招式预览</a>
     <a id="nav-towns" href="#towns">城镇预览</a>
   </nav>
   <div id="drop-actions" class="top-actions"><span id="save-state" class="status"><i></i>正在连接统一掉落表</span><button id="refresh" class="quiet">刷新规则</button><button id="history" class="quiet">历史版本</button><button id="unlock" class="primary">解锁编辑</button></div></header>
@@ -43,10 +44,11 @@
 <main id="technique-view" class="technique-workspace" hidden
       data-elemental-viewer="https://assets.ishiki333hhh.win/drop-workbench/elemental-viewer.js">
   <header class="technique-heading">
-    <h1>功法</h1>
+    <h1 id="technique-title">功法</h1>
     <p id="technique-status" role="status">正在载入功法目录</p>
   </header>
   <button id="technique-retry" class="quiet" type="button" hidden>重新载入</button>
+  <div id="preview-content" hidden></div>
   <div id="technique-content" hidden>
     <div id="technique-categories" class="technique-categories" role="group" aria-label="功法分类"></div>
     <p id="technique-category-description" class="technique-category-description"></p>
@@ -85,6 +87,37 @@
     </div>
   </div>
 </main>
+<template id="preview-template">
+  <div class="preview-toolbar">
+    <h1 id="preview-title"></h1>
+    <select id="preview-group" aria-label="预览分类" hidden></select>
+    <div id="preview-routes" role="group" aria-label="招式流派"></div>
+    <div class="preview-picker">
+      <button type="button" id="preview-back">上一招</button>
+      <select id="preview-select" aria-label="选择预览招式"></select>
+      <button type="button" id="preview-next">下一招</button>
+    </div>
+  </div>
+  <div class="preview-board">
+    <div id="preview-stage"></div>
+    <aside class="preview-notes" aria-label="当前招式">
+      <div class="preview-meta">
+        <span id="preview-realm"></span>
+        <span class="technique-grade" id="preview-grade"></span>
+        <span id="preview-kind"></span>
+        <a id="preview-details">功法详情 →</a>
+      </div>
+      <p id="preview-description"></p>
+      <details id="preview-direction">
+        <summary>施法动作与特效</summary>
+        <p id="preview-action"></p>
+        <p id="preview-visual"></p>
+      </details>
+      <h2>招式分段</h2>
+      <div id="preview-steps" role="group" aria-label="跳转到指定招式分段"></div>
+    </aside>
+  </div>
+</template>
 <main id="town-view" aria-label="城镇预览" hidden>
   <div class="town-heading">
     <h1>城镇预览</h1>

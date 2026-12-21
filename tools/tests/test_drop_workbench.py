@@ -285,8 +285,7 @@ class TechniqueDirectoryTest(unittest.TestCase):
         timelines = {'yuanxian:' + art['id']: art for art in catalogue(ROOT, verbose=False)['arts']}
         for entry in self.entries.values():
             with self.subTest(id=entry['id']):
-                if entry['group'] != 'elemental':
-                    self.assertNotIn('preview', entry)
+                if entry['group'] != 'elemental' and 'preview' not in entry:
                     continue
                 preview = entry['preview']
                 if entry['id'] in spells:
@@ -295,10 +294,45 @@ class TechniqueDirectoryTest(unittest.TestCase):
                     self.assertEqual('combo' in entry, bool(preview['combo']))
                 else:
                     art = timelines[entry['id']]
-                    for key in ('motion', 'events', 'route', 'length', 'revised', 'realmIndex'):
+                    for key in ('motion', 'events', 'route', 'length', 'revised', 'realmIndex', 'action', 'visual'):
                         self.assertEqual(art[key], preview[key])
                     self.assertEqual([step['times'] for step in art['damage']['steps']],
                                      [step['times'] for step in preview['damage']['steps']])
+
+    def test_gallery_references_each_playable_move_once_and_skips_empty_routes(self):
+        from tools.drop_workbench.techniques import preview_groups
+
+        groups = self.directory['preview_groups']
+        elemental = next(g for g in groups if g['id'] == 'elemental')
+        self.assertEqual('fire', elemental['default_route'])
+        self.assertEqual(['metal', 'wood', 'water', 'fire', 'earth'], [s['id'] for s in elemental['routes']])
+        listed = []
+        for group in groups:
+            self.assertIn(group['default_route'], [section['id'] for section in group['routes']])
+            for section in group['routes']:
+                self.assertIn(section['featured'], section['ids'])
+                for key in section['ids']:
+                    self.assertEqual(group['id'], self.entries[key]['group'])
+                    self.assertEqual(section['id'], self.entries[key].get('route', ''))
+                    listed.append(key)
+        self.assertCountEqual(listed, (key for key, entry in self.entries.items() if entry.get('preview')))
+
+        # 只给另一门流派接入一招时，无需先补齐其他流派，也不依赖原来的开场招式。
+        routes = {c['id']: c['routes'] for c in self.directory['categories']}
+        realms = [key for key, _ in self.directory['realms']]
+        sword = dict(self.technique('taibai_jianjing'), preview={'motion': 'draw'})
+        sample = [self.technique('shuiren_shu'), self.technique('liuyun_bu'), sword]
+        partial = preview_groups(sample, routes, realms)
+        self.assertEqual(['active', 'elemental'], [g['id'] for g in partial])
+        self.assertEqual(['sword', 'water'], [g['default_route'] for g in partial])
+        for section_group in partial:
+            section, = section_group['routes']
+            self.assertEqual([section['featured']], section['ids'])
+        movement = dict(self.technique('liuyun_bu'), preview={'motion': 'retreat'})
+        group, = preview_groups([movement], routes, realms)
+        self.assertEqual('movement', group['id'])
+        self.assertEqual([movement['id']], group['routes'][0]['ids'])
+        self.assertEqual([], preview_groups([], routes, realms))
 
     def test_details_use_runtime_effects_and_merged_learning_thresholds(self):
         sword = self.technique('taibai_jianjing')
@@ -428,6 +462,8 @@ class TechniqueDirectoryTest(unittest.TestCase):
             for source in ('stage.js', 'revised.js'):
                 self.assertIn((ROOT / 'tools/realm_arts_preview' / source).read_text(), bundle)
             self.assertIn('export class ElementalPlayer', bundle)
+            self.assertIn('export class PreviewGallery', bundle)
+            self.assertIn('href="#previews"', page)
             directory = json.loads((output / 'techniques.json').read_text())
             self.assertEqual(self.entries.keys(), {entry['id'] for entry in directory['techniques']})
 

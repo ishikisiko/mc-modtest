@@ -1,6 +1,9 @@
 .technique-workspace.with-elemental-player {
     width: clamp(1100px, 100%, 1480px);
 }
+.ef-player, .preview-workspace {
+    --element-color: var(--green);
+}
 .with-elemental-player .technique-browser {
     grid-template-columns: .78fr 1.22fr;
 }
@@ -252,4 +255,180 @@ dialog.ef-dialog {
 }
 .ef-dialog .ef-field {
     height: min(864px, calc(94vh - 102px));
+}
+
+.technique-workspace.preview-workspace {
+    width: clamp(1100px, 100%, 1660px);
+    padding: 22px min(3.5vw, 48px) 28px;
+}
+.preview-toolbar, #preview-routes, .preview-picker, .preview-meta {
+    display: flex;
+    align-items: center;
+}
+.preview-toolbar {
+    gap: 24px;
+    margin-bottom: 18px;
+}
+#preview-title {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 600;
+}
+#preview-routes, .preview-picker {
+    gap: 7px;
+}
+.preview-picker {
+    margin-left: auto;
+}
+.preview-toolbar button, .preview-toolbar select {
+    height: 40px;
+    padding: 0 15px;
+    font-size: 14px;
+    line-height: 1.4;
+    border-radius: 6px;
+    border: 1px solid #344449;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+}
+.preview-toolbar :is(button, select):hover {
+    background: #203130;
+    border-color: #59756c;
+}
+#preview-select {
+    width: clamp(186px, 16vw, 252px);
+    font-size: 17px;
+    font-weight: 600;
+    background: #10191c;
+    color: var(--element-color, var(--text));
+}
+#preview-select :is(optgroup, option) {
+    font-size: 14px;
+    color: var(--text);
+}
+#preview-routes button {
+    color: var(--element-color, var(--text));
+}
+#preview-routes button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--element-color, var(--green)) 14%, var(--panel));
+    border-color: currentColor;
+}
+#preview-routes span {
+    margin-left: 7px;
+    font-size: 12px;
+    opacity: .78;
+    font-variant-numeric: tabular-nums;
+}
+.preview-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(304px, 24vw, 382px);
+    gap: 18px;
+}
+#preview-stage > .ef-player .ef-field {
+    aspect-ratio: 16 / 10;
+    max-height: max(370px, calc(100vh - 238px));
+}
+.preview-notes {
+    display: flex;
+    flex-direction: column;
+    contain: size;
+    overflow: auto;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 18px;
+}
+.preview-meta {
+    gap: 10px;
+    font-size: 13px;
+    color: #a8beb7;
+}
+#preview-details, #technique-open-preview {
+    color: var(--green);
+    margin-left: auto;
+    font-size: 13px;
+    white-space: nowrap;
+}
+#technique-open-preview {
+    margin-left: 5px;
+}
+#preview-details:hover, #technique-open-preview:hover {
+    text-decoration: underline;
+}
+.preview-notes p {
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 12px 0 0;
+    color: #d0ded9;
+}
+#preview-direction {
+    margin-top: 10px;
+    color: var(--element-color, var(--green));
+    font-size: 13px;
+}
+#preview-direction summary {
+    cursor: pointer;
+}
+#preview-direction p {
+    font-size: 13px;
+    margin-top: 6px;
+    color: #adc2bc;
+}
+.preview-notes h2 {
+    font-size: 14px;
+    font-weight: 600;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    margin: 16px 0 8px;
+}
+#preview-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    min-height: 108px;
+    scrollbar-width: thin;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+#preview-steps button {
+    display: flex;
+    align-items: center;
+    flex: 0 1 36px;
+    min-height: 28px;
+    text-align: left;
+    width: 100%;
+    padding: 0 11px;
+    color: #b3c7c5;
+    border: 0;
+    border-radius: 5px;
+}
+#preview-steps button::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-right: 11px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: .55;
+}
+#preview-steps span {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: .8;
+}
+#preview-steps button:hover {
+    background: #253338;
+    color: var(--text);
+}
+#preview-steps button:focus-visible {
+    outline-offset: -2px;
+}
+#preview-steps button[aria-current="step"] {
+    background: color-mix(in srgb, var(--element-color, var(--green)) 12%, var(--panel));
+    color: var(--element-color, var(--green));
+}
+#preview-steps button[aria-current="step"]::before {
+    opacity: 1;
+    background: currentColor;
 }
