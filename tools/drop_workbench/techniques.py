@@ -3,13 +3,22 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from math import ceil
+from math import ceil, floor
 from pathlib import Path
 
+from tools.realm_arts_preview.build import catalogue as realm_arts
+
+
 CATEGORIES = {
-    'core': '攻、防守和灵力与修炼各装备一门。详情列出常驻加值和额外效果的触发条件。',
-    'active': '学会绝技后可在技能页分配按键，实际效果取决于招式。',
-    'movement': '身法决定闪避的位移距离、无敌时间、耗灵和冷却。',
+    'core': ('心法', '攻、防守、灵力与修炼三个栏位各可装备一门心法。'),
+    'active': ('武技', '带有五行属性的剑诀仍归入剑类，施放时需要持剑。'),
+    'elemental': ('五行', '学会本系常用技后，在修炼战斗模式下空手或手持照水镜、赤玉葫芦，按住左键掐诀。按 H 打开「技能」切换系别。'),
+    'movement': ('身法', '身法决定闪避距离、无敌时间、耗灵和冷却。'),
+    'legacy': ('遗迹绝技', '四处遗迹各有一门传承绝技，施展条件见招式详情。'),
+}
+ELEMENTAL_KINDS = {
+    'basic': '常用技与普攻', 'ward': '护体', 'burst': '爆发', 'field': '范围技',
+    'escape': '遁法', 'aura': '火环', 'realm': '境界绝技',
 }
 CORE_GRADES = ('mortal', 'huang', 'xuan', 'di', 'tian')
 SHAPES = {
@@ -55,10 +64,6 @@ def fraction_percent(value):
 
 def degrees(value):
     return f'{value:g}°'
-
-
-def multiplier_bonus(value):
-    return f'{value:+g}'
 
 
 def element_name(labels, id):
@@ -229,12 +234,34 @@ def locked_sword_stats(art):
 def elemental_stats(art, rules):
     spell = art['elemental']
     shape = spell['shape']
+    role = spell['role']
     stats = [
-        ('效果形状', SHAPES[shape]),
         ('起手时间', seconds(spell['windup_ticks'])),
         ('收招时间', seconds(spell['recovery_ticks'])),
     ]
-    if shape == 'self':
+    if role == 'escape':
+        stats.append(('最远位移', blocks(spell['range'])))
+        element = spell['element']
+        if element == 'wood':
+            stats.extend([('入木范围', blocks(rules['wood_entry_radius'])),
+                          ('现身回复', '最大生命的 ' + fraction_percent(rules['wood_recovery_fraction']))])
+        elif element == 'water':
+            stats.extend([('水洼半径', blocks(spell['radius'])),
+                          ('水洼持续时间', seconds(rules['water_pool_ticks'])),
+                          ('水洼减速', fraction_percent(rules['water_pool_slow']))])
+        elif element == 'fire':
+            stats.extend([('火圈半径', blocks(spell['radius'])),
+                          ('火圈持续时间', seconds(rules['fire_trail_ticks']))])
+        elif element == 'earth':
+            stats.append(('破土震退半径', blocks(spell['radius'])))
+        if element in ('metal', 'fire'):
+            stats.append(('伤害倍率', multiplier(spell['damage_multiplier'])))
+    elif role == 'aura':
+        stats.extend([('火环半径', blocks(spell['radius'])),
+                      ('持续时间', seconds(rules['fire_ring_ticks'])),
+                      ('灼伤倍率', multiplier(spell['damage_multiplier']))])
+    elif role == 'ward':
+        stats.append(('效果形状', SHAPES[shape]))
         stats.extend([
             ('护体减伤', percent(spell['ward_fraction'] * 100)),
             ('护体基础时间', seconds(spell['ward_ticks'])),
@@ -249,6 +276,7 @@ def elemental_stats(art, rules):
             stats.append(('击退范围半径', blocks(spell['radius'])))
     else:
         stats.extend([
+            ('效果形状', SHAPES[shape]),
             ('作用距离' if shape == 'cone' else '最远施法距离',
              blocks(spell['radius'] * 2 if shape == 'cone' else spell['range'])),
             ('单段伤害倍率', multiplier(spell['damage_multiplier'])),
@@ -275,153 +303,51 @@ def elemental_stats(art, rules):
     return stats
 
 
-# 执行器复用参数名，同一个字段在不同招式里可能代表伤害、治疗或减伤。
-REALM_ART_EFFECTS = {
-    'brace_spear': (('secondary', '满足逼近条件时的枪锋倍率', multiplier),
-                    ('threshold', '触发所需的目标逼近距离', blocks)),
-    'vine_line': (('potency', '命中后减速', fraction_percent),),
-    'earth_spike': (('push', '击飞速度', lambda value: f'{value:g} 格/tick'),),
-    'lingering_slash': (('secondary', '留风斩伤害倍率', multiplier),),
-    'sweeping_spear': (('secondary', '枪锋伤害倍率', multiplier),),
-    'back_guard': (('potency', '挡下一次正面命中的减伤', fraction_percent),),
-    'armor_line': (('secondary', '贯穿后第二个目标的伤害倍率', multiplier),
-                   ('threshold', '触发贯穿所需的首个目标护甲', str)),
-    'healing_branch': (('potency', '治疗量（双方较低生命上限的比例）', fraction_percent),),
-    'reflected_wave': (('secondary', '反射后伤害倍率', multiplier),),
-    'mature_flame': (('secondary', '成熟火种的伤害倍率', multiplier),),
-    'piercing_sword': (('bonus', '每消耗一层剑意增加倍率', multiplier_bonus),),
-    'crossing_traces': (('bonus', '两道剑痕交会额外增加倍率', multiplier_bonus),),
-    'tip_charge': (('secondary', '非枪锋伤害倍率', multiplier),),
-    'retreating_thrust': (('bonus', '对追近的敌人额外增加倍率', multiplier_bonus),),
-    'stored_punch': (('bonus', '每消耗一层拳势增加倍率', multiplier_bonus),),
-    'armor_lock': (('status', '削弱护甲', fraction_percent),),
-    'metal_chain': (('secondary', '第一次弹跳伤害倍率', multiplier),
-                    ('bonus', '后续弹跳伤害倍率', multiplier)),
-    'wood_trail': (('status', '命中后减速', fraction_percent),),
-    'frost_shatter': (('secondary', '引爆自身施加的迟滞时的伤害倍率', multiplier),),
-    'fire_fuse': (('secondary', '到期爆炸伤害倍率', multiplier),
-                  ('bonus', '提前引爆伤害倍率', multiplier)),
-    'stone_stamp': (('secondary', '外圈伤害倍率', multiplier),),
-    'twin_blade': (('secondary', '剑影反斩伤害倍率', multiplier),),
-    'sword_gate': (('control', '穿过剑线时减速', fraction_percent),),
-    'sword_points': (('count', '剑点数量上限', str),
-                     ('bonus', '剑光交会额外增加倍率', multiplier_bonus)),
-    'opposing_spears': (('secondary', '枪锋伤害倍率', multiplier),),
-    'spear_posts': (('count', '枪桩数量', str),),
-    'cleaving_charge': (('secondary', '其余命中目标的伤害倍率', multiplier),),
-    'spear_array': (('count', '枪阵出击次数', str),
-                    ('per_target', '每个敌人最多受击次数', str)),
-    'guarding_echo': (('count', '每名友方可触发的挡击次数', str),
-                      ('control', '每次挡击吸收比例', fraction_percent),
-                      ('budget', '总挡击上限（双方较低生命上限的比例）', fraction_percent)),
-    'piercing_fist': (('secondary', '透劲伤害倍率', multiplier),),
-    'dragon_stance': (('control', '架势期间正面减伤', fraction_percent),
-                      ('budget', '每档承伤（自身生命上限的比例）', fraction_percent),
-                      ('bonus', '每档承伤增加反击倍率', multiplier_bonus),
-                      ('secondary', '反击伤害倍率上限', multiplier)),
-    'falling_palm': (('secondary', '外圈伤害倍率', multiplier),),
-    'armor_star': (('secondary', '目标已破甲时的伤害倍率', multiplier),),
-    'gold_plates': (('budget', '挡击上限（双方较低生命上限的比例）', fraction_percent),),
-    'armor_stamp': (('secondary', '外侧伤害倍率', multiplier),
-                    ('bonus', '每层金势增加倍率', multiplier_bonus),
-                    ('control', '内圈首个命中削弱护甲', fraction_percent)),
-    'linked_roots': (('count', '治疗人数上限', str),
-                     ('budget', '每人治疗量（双方较低生命上限的比例）', fraction_percent)),
-    'rescue_vine': (('budget', '护盾量（双方较低生命上限的比例）', fraction_percent),),
-    'wood_harvest': (('secondary', '剩余持续伤害转为治疗的比例', fraction_percent),
-                     ('count', '治疗人数上限', str),
-                     ('control', '每人治疗上限（双方较低生命上限的比例）', fraction_percent),
-                     ('budget', '总治疗上限（自身生命上限的比例）', fraction_percent)),
-    'ancient_shade': (('secondary', '树荫内圈伤害倍率', multiplier),),
-    'meeting_tides': (('secondary', '两股水流会合时的伤害倍率', multiplier),),
-    'flow_lane': (('control', '水道内敌方减速', fraction_percent),
-                  ('bonus', '水道内友方加速', fraction_percent)),
-    'returning_sea': (('secondary', '退潮内圈伤害倍率', multiplier),
-                      ('bonus', '退潮水线伤害倍率', multiplier)),
-    'freezing_crest': (('control', '触碰冰线时减速', fraction_percent),),
-    'fire_escape': (('control', '受敌方近战命中触发加速', fraction_percent),),
-    'fire_harvest': (('secondary', '扩散伤害倍率', multiplier),
-                     ('bonus', '首个目标引燃增加倍率上限', multiplier_bonus),
-                     ('control', '其余目标引燃增加倍率上限', multiplier_bonus)),
-    'moving_wall': (('count', '最多移动次数', str),),
-    'steady_platform': (('control', '台上友方击退减免', fraction_percent),),
-    'folding_earth': (('secondary', '合拢时中心地脉的伤害倍率', multiplier),),
-    'mountain_shell': (('control', '每次命中吸收比例', fraction_percent),
-                       ('budget', '总吸收上限（自身生命上限的比例）', fraction_percent)),
-}
-
-REALM_ART_LABELS = {
-    'arrow_ring': {'duration': '截矢窗口'},
-    'back_guard': {'duration': '护背窗口'},
-    'healing_branch': {'duration': '等待治疗触发的时间'},
-    'lingering_slash': {'delay': '剑影出斩延迟'},
-    'waiting_flame': {'delay': '火线爆发延迟'},
-    'stone_screen': {'targets': '最多拦截投射物', 'duration': '石屏持续时间'},
-    'mature_flame': {'duration': '火种持续时间', 'delay': '可以引爆前的等待',
-                     'warning': '引爆预警时间', 'status_ticks': '火种成熟时间'},
-    'crossing_traces': {'duration': '放置第二道剑痕的窗口', 'interval': '剑痕交会预警时间'},
-    'fire_fuse': {'duration': '火引信自然爆炸前的时间'},
-    'wood_trail': {'interval': '记录藤径的时长', 'duration': '藤径持续时间', 'status_ticks': '减速持续时间'},
-    'armor_lock': {'status_ticks': '护甲削弱持续时间'},
-    'vine_line': {'status_ticks': '减速持续时间'},
-    'twin_blade': {'delay': '剑影反斩延迟'},
-    'evade_echo': {'duration': '可触发回影斩的闪避窗口', 'delay': '闪避成功后出斩延迟'},
-    'sword_points': {'delay': '再次施放后剑点出斩延迟'},
-    'spear_posts': {'gap': '枪桩间距'},
-    'dragon_stance': {'duration': '架势持续时间'},
-    'gold_mirror': {'delay': '折光攻击延迟'},
-    'armor_stamp': {'status_ticks': '护甲削弱持续时间'},
-    'linked_roots': {'window': '放置第二根藤的窗口', 'duration': '连根持续时间'},
-    'rescue_vine': {'step': '靠近友方的最大位移', 'status_ticks': '护盾持续时间'},
-    'ancient_shade': {'delay': '敌方在树荫内滞留的触发时间'},
-    'meeting_tides': {'delay': '两股水流会合延迟'},
-    'freezing_crest': {'status_ticks': '减速持续时间', 'interval': '冰线推进间隔'},
-    'paired_furnaces': {'delay': '触发后火线爆发延迟'},
-    'fire_escape': {'duration': '等待受击触发的时间', 'status_ticks': '加速持续时间'},
-    'fire_enclosure': {'gap': '火场缺口宽度', 'arc': '再次施放时缺口转动角度'},
-    'moving_wall': {'step': '每次推动石墙的最大距离'},
-    'folding_earth': {'delay': '地脉合拢延迟'},
-}
-
-
-def realm_art_stats(spec, golden_rules):
-    mechanic = spec['mechanic']
-    labels = REALM_ART_LABELS.get(mechanic, {})
-    windup = spec['windup'] if 'windup' in spec else golden_rules['windup']
-    recovery = golden_rules['recovery'] if golden_rules else spec['recovery']
+def realm_art_effect(art, weapon_name, realm):
+    """境界绝技与游戏共用逐招伤害表；效果触发的招式没有固定命中时刻。"""
+    damage = art['damage']
     stats = [
-        ('起手时间', seconds(windup)),
-        ('收招时间', seconds(recovery)),
-        ('最远作用距离', blocks(spec['range'])),
-        (labels.get('targets', '目标数量上限'), str(spec['targets'])),
+        ('施放武器', weapon_name), ('基础耗灵', f"{art['qi']} 点"),
+        ('冷却', seconds(art['cooldown'] * 20)),
+        ('动作时长', seconds(floor(art['length'] * 20 + .5))),
+        ('整招最多目标', f"{damage['targets']} 个"),
+        ('每个目标最多受击', f"{damage['perEnemy']} 次"),
     ]
-    fields = (
-        ('damage', '基础伤害倍率', multiplier),
-        ('length', '攻击长度', blocks),
-        ('width', '命中宽度', blocks),
-        ('radius', '作用半径', blocks),
-        ('height', '高度', blocks),
-        ('inner', '内圈或中心线尺寸', blocks),
-        ('reach', '延伸距离', blocks),
-        ('secondary_range', '二次命中距离', blocks),
-        ('gap', '间距', blocks),
-        ('arc', '扇形角度', degrees),
-        ('step', '最大位移', blocks),
-        ('delay', '触发延迟', seconds),
-        ('duration', '效果持续时间', seconds),
-        ('status_ticks', '状态持续时间', seconds),
-        ('interval', '分段间隔', seconds),
-        ('window', '再次施放窗口', seconds),
-        ('warning', '预警时间', seconds),
-    )
-    stats.extend(
-        (labels.get(key, label), format_value(spec[key]))
-        for key, label, format_value in (*fields, *REALM_ART_EFFECTS.get(mechanic, ()))
-        if spec.get(key)
-    )
-    if spec.get('push') and mechanic != 'earth_spike':
-        stats.append(('位移距离', blocks(spec['push'])))
-    return stats
+    phases = []
+    for step in damage['steps']:
+        rates = multiplier(step['base'] / 100)
+        if 'peak' in step:
+            rates += f"（满足条件时最多 {step['peakTargets']} 个目标 {multiplier(step['peak'] / 100)}）"
+        if step['times']:
+            times = [floor(t * 20 + .5) / 20 for t in step['times']]
+            timing = f'{times[0]:g} 秒' if len(times) == 1 else f'{times[0]:g}–{times[-1]:g} 秒，共 {len(times)} 段'
+        else:
+            timing = '接触时触发'
+        text = f"{timing}，每段最多 {step['targets']} 个目标，伤害 {rates}。"
+        phases.append((step['label'], text + step['note']))
+    if dot := damage.get('dot'):
+        stats.append((dot['name'], f"每 {dot['interval']:g} 秒 {multiplier(dot['multiplier'] / 100)}，共 {dot['ticks']} 次。{dot['note']}"))
+    return {'name': realm + '绝技', 'note': art['gameplay'], 'stats': stats, 'phases': phases}
+
+
+def manual_sources(data):
+    trade = read_json(data / 'world_sim/tianheng_trade.json')
+    regions = defaultdict(list)
+    for region, realm in trade['regions'].items():
+        profile = read_json(data / f'worldgen/region_profile/{region}.json')
+        regions[realm].append(profile['display_name'])
+    sources = {}
+    for realm, band in trade['realms'].items():
+        cities = '、'.join(regions[realm])
+        for grade in range(1, 5):
+            if realm == 'spirit_transformation':
+                source = f'{cities}远征报酬自选，或在{cities}天衡殿办理化神绝技特订'
+            elif grade <= max(band['shop_grade'], band.get('open_stock_grade', 0)):
+                source = f'{cities}天衡殿 · 琳琅阁'
+            else:
+                source = f'{cities}天衡殿 · 拍卖厅'
+            sources[('yuanxian:' + realm, grade)] = source
+    return sources
 
 
 def legacy_stats(art, rules):
@@ -492,18 +418,10 @@ def active_effect(id, effects, arts, waves, legacy, combat_rules, moves, labels,
             return {'name': '效果待配置', 'stats': []}
         return {'name': '蓄力剑气', 'stats': [('施放武器', weapon_name), *wave_stats(wave, active['qi_cost'])]}
     cost = active['qi_cost'] if 'lock' in art else art['qi_cost']
-    spec = next((art[key] for key in ('golden_core', 'early_realm', 'ascendant') if key in art), None)
-    if spec is not None:
-        name = {'qi_refining': '炼气绝技', 'foundation_establishment': '筑基绝技',
-                'nascent_soul': '元婴绝技', 'spirit_transformation': '化神绝技'}.get(spec.get('tier'), '金丹绝技')
-        rules = combat_rules['golden_core'] if 'golden_core' in art else {}
-        return {
-            'name': name, 'note': labels[f"combat.yuanxian.art.{id.split(':', 1)[1]}.description"],
-            'stats': [('施放武器', weapon_name), *weapon_stats(art, cost), *realm_art_stats(spec, rules)],
-        }
     if 'elemental' in art:
         return {
-            'name': '五行法术',
+            'name': ELEMENTAL_KINDS[art['elemental']['role']],
+            'note': labels[f"combat.yuanxian.art.{id.split(':', 1)[1]}.description"],
             'stats': [('施放武器', '不限'), *weapon_stats(art, cost), *elemental_stats(art, combat_rules['elemental'])],
         }
     if art['family'] == 'legacy':
@@ -706,7 +624,17 @@ def build(root: Path):
     aptitudes = read_json(data / 'aptitudes/rules.json')
     growth = read_json(data / 'cultivation/technique_growth.json')
     combat = data / 'combat'
-    art_files = ('elemental', 'advanced', 'locked_sword', 'legacy', 'golden_core', 'early_realm', 'ascendant')
+    # 与 ArtDefinition 的注册顺序一致。五境招式由时间轴提供，旧的三份表只覆盖其中一半。
+    timelines = {'yuanxian:' + art['id']: art for art in realm_arts(root, verbose=False)['arts']}
+    elemental = read_json(root / 'tools/elemental_arts/arts.json')
+    elements_by_id = {s['element']: s['symbol'] for s in elemental['schools']}
+    routes = {
+        'core': HEART_DIRECTIONS,
+        'active': {key: HEART_DIRECTIONS[key] for key in ('sword', 'spear', 'fist')},
+        'elemental': elements_by_id,
+    }
+    sources = manual_sources(data)
+    art_files = ('elemental', 'advanced', 'locked_sword', 'legacy')
     art_docs = {family: read_json(combat / f'{family}_arts.json') for family in art_files}
     arts = {art['id']: art for document in art_docs.values() for art in document['arts']}
     waves = {row['id']: row for row in map(read_json, (combat / 'skill').glob('*.json'))}
@@ -714,7 +642,6 @@ def build(root: Path):
     legacy = {f"yuanxian:{row['id']}": row for row in legacy_document['arts']}
     combat_rules = {
         'elemental': art_docs['elemental']['rules'],
-        'golden_core': art_docs['golden_core']['rules'],
         'legacy': legacy_document['runtime'],
     }
     moves = {
@@ -725,7 +652,7 @@ def build(root: Path):
     entries = []
     for id, definition in definitions.items():
         category = definition['category']
-        if category not in CATEGORIES:
+        if category not in ('core', 'active', 'movement'):
             continue
         grade = definition['grade']
         elements = [element_name(labels, element) for element in definition['elements']]
@@ -738,7 +665,8 @@ def build(root: Path):
         stage = minimum.get('minimum_stage')
         minimum_name = stage_names[(realm, stage)] if stage else realm_names.get(realm, '不限')
         entry = {
-            'id': id, 'name': names[id], 'grade': grade, 'category': category, 'elements': elements,
+            'id': id, 'name': names[id], 'grade': grade, 'category': category, 'group': category,
+            'elements': elements,
             'realm': minimum_name, 'realm_id': realm, 'school': school_name,
             'heritages': heritage_names[id],
             'traits': traits.get(id, []),
@@ -748,6 +676,7 @@ def build(root: Path):
         if category == 'core':
             core = effects.get('core', {})
             if (heart := core.get('heart')) is not None:
+                entry['route'] = heart['direction']
                 entry['heart'] = {'slot': HEART_SLOTS[heart['slot']], 'direction': HEART_DIRECTIONS[heart['direction']]}
                 if id == 'yuanxian:sacred_earth_heart':
                     stages = read_json(data / 'fates/rework.json')['stages']
@@ -762,7 +691,30 @@ def build(root: Path):
             effect = {'name': '闪避效果' if stats else '效果待配置', 'stats': stats}
         else:
             weapon_name = f'{school_name}类' if school and school.get('weapon_family') else '不限'
-            effect = active_effect(id, effects, arts, waves, legacy, combat_rules, moves, labels, weapon_name)
+            if id in timelines:
+                effect = realm_art_effect(timelines[id], weapon_name, minimum_name)
+            else:
+                effect = active_effect(id, effects, arts, waves, legacy, combat_rules, moves, labels, weapon_name)
+            # 带五行属性的剑诀、遗迹绝技仍属于各自的流派。
+            if id in legacy:
+                entry['group'] = 'legacy'
+            elif school and school.get('runtime') == 'spell' and school.get('element_lean'):
+                affinity, = school['element_lean']
+                route = affinity.split(':')[1]
+                entry['group'] = 'elemental'
+                entry['route'] = route
+                entry['kind'] = 'realm' if id in timelines else arts[id]['elemental']['role']
+                if combo := art_docs['elemental']['combos'].get(id):
+                    entry['combo'] = {
+                        'description': elemental['combos'][route]['description'],
+                        'range': blocks(combo['range']),
+                        'steps': [multiplier(step['damage_multiplier']) for step in combo['steps']],
+                    }
+            elif school and school.get('weapon_family'):
+                entry['route'] = school['weapon_family']
+            if id in timelines or entry['group'] == 'elemental':
+                recipe = data / 'recipe' / f"manual_{id.split(':')[1]}.json"
+                entry['source'] = '工作台合成' if recipe.is_file() else sources[(realm, grade)]
         entry['effect'] = effect
         if specialized:
             entry['growth'] = growth_details(specialized, growth['stage_names'])
@@ -773,9 +725,10 @@ def build(root: Path):
         'version': version,
         'trait_tags': tags,
         'categories': [
-            {'id': key, 'name': labels[f'screen.yuanxian.cultivation.category.{key}'], 'description': text}
-            for key, text in CATEGORIES.items()
+            {'id': key, 'name': name, 'description': text, 'routes': routes.get(key, {})}
+            for key, (name, text) in CATEGORIES.items()
         ],
+        'elemental_kinds': ELEMENTAL_KINDS,
         'grades': [labels[f'screen.yuanxian.cultivation.grade_name.{i}'] for i in range(len(CORE_GRADES))],
         'realms': [[id, realm_names[id]] for id in realm_order],
         'techniques': sorted(entries, key=lambda row: (row['grade'], row['id'])),

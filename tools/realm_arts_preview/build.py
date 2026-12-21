@@ -7,7 +7,10 @@ import math
 from pathlib import Path
 import re
 
-from damage import DAMAGE_ROLES, check_damage_timing, load_damage
+if __package__:
+    from .damage import DAMAGE_ROLES, check_damage_timing, load_damage
+else:
+    from damage import DAMAGE_ROLES, check_damage_timing, load_damage
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
@@ -29,10 +32,10 @@ MODES = {
 SOURCE_PACKS = ("early_realm_arts", "golden_core_arts", "ascendant_arts")
 
 
-def existing_arts():
+def existing_arts(repo=REPO):
     baseline = {}
     for pack in SOURCE_PACKS:
-        path = REPO / "tools" / pack / "arts.json"
+        path = repo / "tools" / pack / "arts.json"
         for art in json.loads(path.read_text())["arts"]:
             baseline[art["id"]] = {
                 "name": art["name"],
@@ -67,15 +70,16 @@ def registered_art(folder, art_id):
     return path.is_file() and json.loads(path.read_text()).get("effects", {}).get("active", {}).get("skill") == f"yuanxian:{art_id}"
 
 
-def catalogue():
-    baseline = existing_arts()
-    elemental = json.loads((REPO / "tools/elemental_arts/arts.json").read_text())
-    damage = load_damage(ROOT / "arts" / "damage.txt", elemental["rules"])
-    technique_folder = REPO / "src/main/resources/data/yuanxian/yuanxian/technique"
+def catalogue(repo=REPO, *, verbose=True):
+    baseline = existing_arts(repo)
+    sources = repo / "tools/realm_arts_preview/arts"
+    elemental = json.loads((repo / "tools/elemental_arts/arts.json").read_text())
+    damage = load_damage(sources / "damage.txt", elemental["rules"])
+    technique_folder = repo / "src/main/resources/data/yuanxian/yuanxian/technique"
     used_ids = set()
     arts = []
     for index, (key, name, realm, expected) in enumerate(REALMS):
-        source = (ROOT / "arts" / f"{key}.txt").read_text().strip()
+        source = (sources / f"{key}.txt").read_text().strip()
         _, *groups = re.split(r"^\[([a-z]+)\]$", source, flags=re.MULTILINE)
         if groups[::2] != list(ROUTES):
             raise ValueError(f"{name}的路线清单不完整")
@@ -125,7 +129,8 @@ def catalogue():
                 if Counter(art["grade"] for art in realm_arts if art["route"] == route) != Counter(GRADES):
                     raise ValueError(f"{name}的{ROUTES[route]}路线缺少独立品级")
         arts.extend(realm_arts)
-        print(f"{name} {len(realm_arts)} 招，" + "、".join(f"{g}阶 {grade_counts[g]}" for g in GRADES))
+        if verbose:
+            print(f"{name} {len(realm_arts)} 招，" + "、".join(f"{g}阶 {grade_counts[g]}" for g in GRADES))
     if damage:
         raise ValueError(f"多余的伤害定义：{', '.join(sorted(damage))}")
     states = Counter(art["state"] for art in arts)

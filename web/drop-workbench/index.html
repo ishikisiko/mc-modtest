@@ -50,30 +50,37 @@
     <p id="technique-category-description" class="technique-category-description"></p>
     <div class="technique-browser">
       <section class="technique-catalogue" aria-label="分类目录">
+        <div id="technique-routes" class="technique-routes" role="group" aria-label="流派" hidden></div>
         <div class="technique-filters">
           <label class="field">
             <span>搜索功法</span>
-            <input id="technique-search" type="search" placeholder="名称、流派、五行或特性">
+            <input id="technique-search" type="search" placeholder="搜索名称、ID、流派或特性">
           </label>
-          <label class="field">
-            <span>品阶</span>
-            <select id="technique-grade" aria-label="品阶"><option value="">全部</option></select>
+          <label class="field technique-specific" id="technique-kind-field" hidden>
+            <span>招式类型</span>
+            <select id="technique-kind" aria-label="招式类型"><option value="">全部</option></select>
+          </label>
+          <label class="field technique-specific" id="technique-slot-field" hidden>
+            <span>心法栏位</span>
+            <select id="technique-slot" aria-label="心法栏位"><option value="">全部</option></select>
           </label>
           <label class="field">
             <span>最低境界</span>
             <select id="technique-realm" aria-label="最低境界"><option value="">全部</option></select>
           </label>
-          <label class="field" id="technique-slot-field" hidden>
-            <span>心法栏位</span>
-            <select id="technique-slot" aria-label="心法栏位"><option value="">全部</option></select>
+          <label class="field">
+            <span>品阶</span>
+            <select id="technique-grade" aria-label="品阶"><option value="">全部</option></select>
           </label>
         </div>
-        <p id="technique-results" class="technique-results" role="status"></p>
+        <div class="technique-summary">
+          <span id="technique-results" role="status"></span>
+          <button type="button" id="technique-reset" hidden>清除筛选</button>
+        </div>
         <div id="technique-list" class="technique-list"></div>
       </section>
       <section id="technique-detail" class="technique-detail" aria-label="功法详情" tabindex="-1"></section>
     </div>
-    <p class="technique-source">目录取自模组内置配置。基础加值在功法生效时常驻。</p>
   </div>
 </main>
 <main id="town-view" aria-label="城镇预览" hidden>

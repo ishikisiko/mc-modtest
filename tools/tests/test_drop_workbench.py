@@ -225,19 +225,56 @@ class TechniqueDirectoryTest(unittest.TestCase):
 
     def test_registered_techniques_in_workbench_categories_are_browsable(self):
         source = ROOT / 'src/main/resources/data/yuanxian/yuanxian/technique'
-        categories = ['core', 'active', 'movement']
-        self.assertEqual(categories, [category['id'] for category in self.directory['categories']])
+        groups = {group['id']: group for group in self.directory['categories']}
+        self.assertEqual(['core', 'active', 'elemental', 'movement', 'legacy'], list(groups))
         expected_ids = set()
         for path in source.glob('*.json'):
             definition = json.loads(path.read_text())
-            if definition['category'] not in categories:
+            if definition['category'] not in ('core', 'active', 'movement'):
                 continue
             expected_ids.add('yuanxian:' + path.stem)
             entry = self.technique(path.stem)
             self.assertEqual(definition['category'], entry['category'])
             self.assertEqual(definition['grade'], entry['grade'])
             self.assertTrue(entry['realm'])
+            routes = groups[entry['group']]['routes']
+            if routes:
+                self.assertIn(entry['route'], routes)
+            self.assertNotIn('待配置', entry['effect']['name'])
         self.assertEqual(expected_ids, self.entries.keys())
+        self.assertEqual(len(expected_ids), len(self.directory['techniques']))
+
+    def test_five_elements_use_spell_schools_not_the_affinity_of_a_weapon_or_heart(self):
+        from collections import Counter
+
+        spells = [row for row in self.entries.values() if row['group'] == 'elemental']
+        self.assertEqual({'metal': 21, 'wood': 22, 'water': 21, 'fire': 22, 'earth': 21},
+                         Counter(row['route'] for row in spells))
+        self.assertEqual({'basic': 5, 'ward': 5, 'burst': 5, 'field': 5, 'escape': 5, 'aura': 1, 'realm': 81},
+                         Counter(row['kind'] for row in spells))
+        self.assertTrue(all(row['category'] == 'active' and row['source'] for row in spells))
+        self.assertEqual('active', self.technique('taibai_jianjing')['group'])
+        self.assertEqual('sword', self.technique('taibai_jianjing')['route'])
+        self.assertEqual('legacy', self.technique('fenying_bu')['group'])
+        self.assertEqual('movement', self.technique('liuyun_bu')['group'])
+        self.assertEqual('core', self.technique('sacred_earth_heart')['group'])
+        for realm in ('nascent_soul', 'spirit_transformation'):
+            self.assertEqual(20, sum(row['realm_id'] == 'yuanxian:' + realm for row in spells))
+
+    def test_hand_combos_and_escape_actions_are_distinct_from_active_wards(self):
+        for id, steps in [('jinmang_shu', 3), ('lingzhong_shu', 3), ('shuiren_shu', 4),
+                          ('linghuo_shu', 3), ('yandan_shu', 2)]:
+            basic = self.technique(id)
+            self.assertEqual(steps, len(basic['combo']['steps']))
+            self.assertIn('基础耗灵', dict(basic['effect']['stats']))
+        self.assertEqual('32 格', self.technique('jinmang_shu')['combo']['range'])
+        for entry in self.entries.values():
+            if entry.get('kind') in ('escape', 'aura'):
+                self.assertNotIn('护体减伤', dict(entry['effect']['stats']))
+                self.assertTrue(entry['effect']['note'])
+        self.assertEqual('15 格', dict(self.technique('jinguang_dun')['effect']['stats'])['最远位移'])
+        self.assertEqual('3.5 格', dict(self.technique('raoshen_huohuan')['effect']['stats'])['火环半径'])
+        self.assertIn('护体减伤', dict(self.technique('jingang_zhang')['effect']['stats']))
 
     def test_details_use_runtime_effects_and_merged_learning_thresholds(self):
         sword = self.technique('taibai_jianjing')
@@ -306,29 +343,31 @@ class TechniqueDirectoryTest(unittest.TestCase):
                 self.assertIn('地面与空中共享冷却', stats)
                 self.assertNotIn('基础耗灵', stats)
 
-    def test_realm_arts_display_runtime_timing_and_mechanic_values(self):
-        from tools.drop_workbench.techniques import seconds
+    def test_realm_arts_display_current_timeline_and_damage_values(self):
+        from tools.realm_arts_preview.build import catalogue
 
-        combat = ROOT / 'src/main/resources/data/yuanxian/combat'
-        for family in ('early_realm', 'golden_core', 'ascendant'):
-            document = json.loads((combat / f'{family}_arts.json').read_text())
-            for art in document['arts']:
-                with self.subTest(id=art['id']):
-                    spec = art[family]
-                    timing = document['rules'] if family == 'golden_core' else spec
-                    stats = dict(self.entries[art['id']]['effect']['stats'])
-                    self.assertEqual(seconds(spec.get('windup', timing['windup'])), stats['起手时间'])
-                    self.assertEqual(seconds(timing['recovery']), stats['收招时间'])
+        arts = catalogue(ROOT, verbose=False)['arts']
+        self.assertEqual(132, len(arts))
+        for art in arts:
+            with self.subTest(id=art['id']):
+                row = self.technique(art['id'])
+                stats = dict(row['effect']['stats'])
+                self.assertEqual(f"{art['qi']} 点", stats['基础耗灵'])
+                self.assertEqual(f"{art['cooldown']} 秒（{art['cooldown'] * 20} tick）", stats['冷却'])
+                self.assertEqual(f"{art['damage']['targets']} 个", stats['整招最多目标'])
+                self.assertEqual([step['label'] for step in art['damage']['steps']],
+                                 [name for name, _ in row['effect']['phases']])
+                self.assertEqual(art['gameplay'], row['effect']['note'])
 
-        steps = dict(self.technique('cuobu_zhan')['effect']['stats'])
-        self.assertEqual('2 格', steps['最大位移'])
-        self.assertEqual('120°', steps['扇形角度'])
-        twin = dict(self.technique('liangyi_lijian')['effect']['stats'])
-        self.assertEqual('×2.1', twin['剑影反斩伤害倍率'])
-        self.assertEqual('0.6 秒（12 tick）', twin['剑影反斩延迟'])
-        healing = dict(self.technique('baimu_chengchun')['effect']['stats'])
-        self.assertEqual('60%', healing['剩余持续伤害转为治疗的比例'])
-        self.assertEqual('18%', healing['总治疗上限（自身生命上限的比例）'])
+        twin = self.technique('liangyi_lijian')['effect']
+        self.assertIn('×1.72', dict(twin['phases'])['折返剑'])
+        frost = self.technique('suishuang_ci')['effect']
+        self.assertEqual('38 点', dict(frost['stats'])['基础耗灵'])
+        self.assertIn('0.85 秒', dict(frost['phases'])['冰矛'])
+        self.assertIn('×2.62', dict(frost['phases'])['冰矛'])
+        self.assertIn('接触时触发', dict(self.technique('jieshi_huan')['effect']['phases'])['截矢回击'])
+        self.assertIn('化神绝技特订', self.technique('jiuyao_zhuitian')['source'])
+        self.assertIn('南疆、魔域', self.technique('huoyi_tuoshen')['source'])
 
     def test_other_combat_art_details_include_runtime_numbers(self):
         lock = dict(self.technique('taibai_jianjing')['effect']['stats'])

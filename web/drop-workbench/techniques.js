@@ -4,10 +4,14 @@
     const get = id => document.getElementById(id);
     const view = get('technique-view');
     const categoryButtons = get('technique-categories');
+    const routeButtons = get('technique-routes');
+    const reset = get('technique-reset');
     const search = get('technique-search');
     const grade = get('technique-grade');
     const realm = get('technique-realm');
     const slot = get('technique-slot');
+    const kind = get('technique-kind');
+    const filters = {q: search, grade, realm, slot, kind};
     const list = get('technique-list');
     const detail = get('technique-detail');
     const status = get('technique-status');
@@ -20,7 +24,9 @@
     let loading = false;
     let category;
     let activeTag = '';
+    let activeRoute = '';
     let selectedId;
+    let entries = [];
 
     function options(select, entries) {
         select.replaceChildren(new Option('全部', ''));
@@ -28,19 +34,41 @@
     }
 
     function categoryEntries() {
-        if (activeTag) {
-            const order = new Map(catalogue.realms.map(([id], index) => [id, index]));
-            return catalogue.techniques.filter(row => row.traits.some(trait => trait.id === activeTag))
-                .sort((a, b) => (order.get(a.realm_id) ?? 0) - (order.get(b.realm_id) ?? 0)
-                    || a.grade - b.grade || a.name.localeCompare(b.name, 'zh-CN'));
-        }
-        return catalogue.techniques.filter(row => row.category === category);
+        const all = catalogue.techniques;
+        const rows = activeTag
+            ? all.filter(row => row.traits.some(trait => trait.id === activeTag))
+            : all.filter(row => row.group === category.id);
+        if (!activeTag && category.id !== 'elemental') return rows;
+
+        const realms = catalogue.realms.map(([id]) => id);
+        const kinds = Object.keys(catalogue.elemental_kinds);
+        const elements = Object.keys(category.routes);
+        return rows.sort((a, b) => {
+            const byRealm = realms.indexOf(a.realm_id) - realms.indexOf(b.realm_id);
+            if (activeTag) return byRealm || a.grade - b.grade || a.name.localeCompare(b.name, 'zh-CN');
+            return byRealm || kinds.indexOf(a.kind) - kinds.indexOf(b.kind)
+                || a.grade - b.grade || elements.indexOf(a.route) - elements.indexOf(b.route);
+        });
     }
 
     function renderCategories() {
         categoryButtons.innerHTML = catalogue.categories.map(({id, name}) => {
-            const count = catalogue.techniques.filter(row => row.category === id).length;
-            return `<button type="button" data-technique-category="${escape(id)}" aria-pressed="${!activeTag && id === category}">
+            const count = catalogue.techniques.filter(row => row.group === id).length;
+            return `<button type="button" data-technique-category="${escape(id)}" aria-pressed="${!activeTag && id === category.id}">
+                <span>${escape(name)}</span><span class="technique-count">${count}</span>
+            </button>`;
+        }).join('');
+
+        const routes = Object.entries(category.routes);
+        routeButtons.hidden = !!activeTag || routes.length === 0;
+        routeButtons.replaceChildren();
+        if (routeButtons.hidden) return;
+        const elemental = category.id === 'elemental';
+        routeButtons.setAttribute('aria-label', elemental ? '五行系别' : '流派');
+        routeButtons.innerHTML = [['', '全部'], ...routes].map(([id, name]) => {
+            const count = id ? entries.filter(row => row.route === id).length : entries.length;
+            const color = elemental && id ? `data-element="${escape(id)}"` : '';
+            return `<button type="button" data-technique-route="${escape(id)}" ${color}>
                 <span>${escape(name)}</span><span class="technique-count">${count}</span>
             </button>`;
         }).join('');
@@ -56,11 +84,21 @@
         return query ? '#techniques?' + query : '#techniques';
     }
 
+    function currentParams(route = activeRoute) {
+        const params = {category: category.id};
+        if (activeTag) params.tag = activeTag;
+        if (route) params[category.id === 'elemental' ? 'element' : 'route'] = route;
+        for (const [key, field] of Object.entries(filters)) {
+            if (field.value) params[key] = field.value;
+        }
+        return params;
+    }
+
     function renderTraits(entry, section) {
         if (!entry.traits.length) return '';
         const rows = entry.traits.map(trait => `
             <li>
-                <a class="technique-tag" href="${escape(link({tag: trait.id, id: entry.id, category: entry.category}))}">
+                <a class="technique-tag" href="${escape(link({tag: trait.id, id: entry.id, category: entry.group}))}">
                     ${escape(trait.label)}
                 </a>
                 <span class="technique-trait-role">${escape(trait.role)}</span>
@@ -78,23 +116,35 @@
         }).join('');
     }
 
+    function elementMark(entry) {
+        if (entry.group !== 'elemental') return '';
+        return `<span class="technique-element" data-element="${escape(entry.route)}">${escape(entry.elements[0])}</span>`;
+    }
+
     function renderDetail(entry) {
         if (!entry) {
             detail.innerHTML = '<p class="technique-empty">没有符合条件的功法。</p>';
             return;
         }
-        const metadata = [['最低境界', entry.realm], ['五行', entry.elements.join('、') || '无']];
+        const metadata = [['最低境界', entry.realm]];
+        if (entry.group !== 'elemental') metadata.push(['五行', entry.elements.join('、') || '无']);
         if (entry.heart) metadata.push(['栏位', entry.heart.slot], ['方向', entry.heart.direction]);
         if (entry.school) metadata.push(['流派', entry.school]);
         if (entry.heritages.length) metadata.push(['传承', entry.heritages.join('、')]);
+        if (entry.source) metadata.push(['秘籍来源', entry.source]);
 
         const {effect, growth} = entry;
         const note = effect.note ? `<p>${escape(effect.note)}</p>` : '';
         const section = (title, body) => `<section><h3>${escape(title)}</h3>${body}</section>`;
         const base = effect.base?.length ? section('基础加值', facts(effect.base)) : '';
         const extra = effect.extra?.length ? section('额外结算', facts(effect.extra)) : '';
-        const other = effect.stats.length || note ? section(effect.name, note + facts(effect.stats)) : '';
-        const effects = base + extra + other || section('效果', '<p>当前效果待配置。</p>');
+        const combo = entry.combo ? section('左键普攻', `
+            <p>${escape(entry.combo.description)}</p>
+            ${facts([['空手射程', entry.combo.range], ['各段倍率', entry.combo.steps.join(' → ')],
+                ['消耗与积势', '不耗灵力，收尾命中积一层势。']])}`) : '';
+        const other = effect.stats.length || note
+            ? section(entry.combo ? '主动施放' : effect.name, note + facts(effect.stats)) : '';
+        const effects = combo + base + extra + other || section('效果', '<p>当前效果待配置。</p>');
         const phases = effect.phases ? `<section><h3>招式分段</h3>${facts(effect.phases)}</section>` : '';
         const practice = growth ? `
             <section>
@@ -105,6 +155,7 @@
 
         detail.innerHTML = `
             <div class="technique-detail-heading">
+                ${elementMark(entry)}
                 <h2>${escape(entry.name)}</h2>
                 <span class="technique-grade" data-grade="${entry.grade}">${escape(catalogue.grades[entry.grade])}</span>
             </div>
@@ -118,76 +169,101 @@
             ${practice}`;
     }
 
-    function selectEntry(entry) {
-        selectedId = entry?.id;
-        for (const button of list.querySelectorAll('[data-technique-id]')) {
-            button.setAttribute('aria-pressed', String(button.dataset.techniqueId === selectedId));
-        }
-        renderDetail(entry);
-    }
-
     function renderResults() {
         const query = search.value.trim().toLowerCase();
-        const entries = categoryEntries();
-        const filtered = entries.filter(row => {
-            const keywords = [row.name, row.id, row.school, row.heart?.direction, ...row.elements, ...row.heritages,
+        const pool = activeRoute ? entries.filter(row => row.route === activeRoute) : entries;
+        const filtered = pool.filter(row => {
+            const keywords = [row.name, row.id, row.school, row.heart?.direction, row.source,
+                catalogue.elemental_kinds[row.kind], ...row.elements, ...row.heritages,
                 ...row.traits.map(trait => trait.label)].join(' ').toLowerCase();
             return (!grade.value || row.grade === Number(grade.value))
                 && (!realm.value || row.realm_id === realm.value)
                 && (!slot.value || row.heart?.slot === slot.value)
+                && (!kind.value || row.kind === kind.value)
                 && keywords.includes(query);
         });
 
-        get('technique-results').textContent = `显示 ${filtered.length} / ${entries.length} 门`;
-        list.innerHTML = filtered.map(row => `
-            <button type="button" class="technique-row" data-technique-id="${escape(row.id)}">
-                <span class="technique-row-name">${escape(row.name)}</span>
-                <span class="technique-row-realm">${escape(activeTag
-                    ? row.realm + ' · ' + row.traits.filter(trait => trait.id === activeTag).map(trait => trait.role).join('、')
-                    : row.realm)}</span>
+        for (const button of routeButtons.children) {
+            button.setAttribute('aria-pressed', String(button.dataset.techniqueRoute === activeRoute));
+        }
+        reset.hidden = !activeTag && !activeRoute && !Object.values(filters).some(field => field.value);
+        get('technique-results').textContent = `显示 ${filtered.length} / ${pool.length} 门`;
+        const selected = filtered.find(row => row.id === selectedId) ?? filtered[0];
+        selectedId = selected?.id;
+        list.innerHTML = filtered.map(row => {
+            const kindLabel = catalogue.elemental_kinds[row.kind] || row.heart?.slot || row.school;
+            const label = activeTag
+                ? row.traits.filter(trait => trait.id === activeTag).map(trait => trait.role).join('、')
+                : kindLabel;
+            return `<button type="button" class="technique-row" data-technique-id="${escape(row.id)}"
+                    aria-pressed="${row.id === selectedId}">
+                <span class="technique-row-name">${elementMark(row)}${escape(row.name)}</span>
+                <span class="technique-row-kind">${escape(label || '')}</span>
+                <span class="technique-row-realm">${escape(row.realm)}</span>
                 <span class="technique-grade" data-grade="${row.grade}">${escape(catalogue.grades[row.grade])}</span>
-            </button>`).join('');
-        selectEntry(filtered.find(row => row.id === selectedId) || filtered[0]);
+            </button>`;
+        }).join('');
+        renderDetail(selected);
     }
 
     function configureFilters() {
+        entries = categoryEntries();
         renderCategories();
-        const info = catalogue.categories.find(row => row.id === category);
         get('technique-category-description').textContent = activeTag
             ? '同标签功法 · ' + catalogue.trait_tags[activeTag]
-            : info.description;
-        const entries = categoryEntries();
-        const grades = [...new Set(entries.map(row => row.grade))];
+            : category.description;
+        const grades = [...new Set(entries.map(row => row.grade))].sort((a, b) => a - b);
         const realms = new Set(entries.map(row => row.realm_id));
         const slots = [...new Set(entries.filter(row => row.heart).map(row => row.heart.slot))];
         options(grade, grades.map(number => [number, catalogue.grades[number]]));
         options(realm, catalogue.realms.filter(([id]) => realms.has(id)));
         get('technique-slot-field').hidden = slots.length === 0;
         options(slot, slots.map(name => [name, name]));
-        search.value = '';
-        list.scrollTop = 0;
-    }
-
-    function route() {
-        return new URLSearchParams(location.hash.slice('#techniques'.length + 1));
+        const hasKinds = !activeTag && category.id === 'elemental';
+        get('technique-kind-field').hidden = !hasKinds;
+        options(kind, hasKinds ? Object.entries(catalogue.elemental_kinds) : []);
     }
 
     function selectRoute() {
-        const params = route();
-        const id = params.get('id');
-        const entry = catalogue.techniques.find(row => row.id === id);
+        const hadListFocus = list.contains(document.activeElement);
+        const params = new URLSearchParams(location.hash.slice('#techniques'.length + 1));
+        const entry = catalogue.techniques.find(row => row.id === params.get('id'));
         const requestedTag = params.get('tag');
         const tag = Object.hasOwn(catalogue.trait_tags, requestedTag) ? requestedTag : '';
-        const requestedCategory = catalogue.categories.find(row => row.id === params.get('category'))?.id;
-        const categoryId = (tag ? requestedCategory ?? entry?.category : entry?.category ?? requestedCategory)
-            ?? catalogue.categories[0].id;
-        if (category !== categoryId || activeTag !== tag) {
-            category = categoryId;
+        // 旧的“绝技”详情链接仍按具体招式进入新的分类。
+        const groupId = entry?.group ?? params.get('category');
+        const group = catalogue.categories.find(row => row.id === groupId) ?? catalogue.categories[0];
+        const changed = category !== group || activeTag !== tag;
+        if (changed) {
+            category = group;
             activeTag = tag;
             configureFilters();
         }
-        selectedId = id ?? undefined;
+        const route = params.get(category.id === 'elemental' ? 'element' : 'route');
+        const nextRoute = !tag && Object.hasOwn(category.routes, route) ? route : '';
+        if (changed || activeRoute !== nextRoute || !entry) list.scrollTop = 0;
+        activeRoute = nextRoute;
+        for (const [key, field] of Object.entries(filters)) {
+            field.value = params.get(key) ?? '';
+            if (field.selectedIndex === -1) field.selectedIndex = 0;
+        }
+        selectedId = entry?.id;
         renderResults();
+        const selected = list.querySelector('[aria-pressed="true"]');
+        if (entry && selected) {
+            if (hadListFocus) selected.focus({preventScroll: true});
+            const box = selected.getBoundingClientRect();
+            const viewport = list.getBoundingClientRect();
+            if (box.top < viewport.top || box.bottom > viewport.bottom)
+                list.scrollTop += box.top - viewport.top - (viewport.height - box.height) / 2;
+        }
+    }
+
+    function filterResults() {
+        list.scrollTop = 0;
+        selectedId = undefined;
+        renderResults();
+        history.replaceState(null, '', link(currentParams()));
     }
 
     async function loadCatalogue() {
@@ -199,11 +275,12 @@
             const response = await fetch(new URL('techniques.json', location.href), {cache: 'no-store'});
             if (!response.ok) throw new Error('无法读取功法目录');
             catalogue = await response.json();
-            selectRoute();
             status.textContent = `源仙 ${catalogue.version} · ${catalogue.techniques.length} 门`;
             get('technique-content').hidden = false;
+            selectRoute();
         } catch (error) {
             catalogue = undefined;
+            get('technique-content').hidden = true;
             status.textContent = '功法目录载入失败，请重试。';
             retry.hidden = false;
         } finally {
@@ -272,15 +349,19 @@
 
     categoryButtons.addEventListener('click', event => {
         const button = event.target.closest('[data-technique-category]');
-        if (button && (activeTag || button.dataset.techniqueCategory !== category))
+        if (button && (activeTag || button.dataset.techniqueCategory !== category.id))
             location.hash = link({category: button.dataset.techniqueCategory});
     });
+    routeButtons.addEventListener('click', event => {
+        const button = event.target.closest('[data-technique-route]');
+        if (!button || activeRoute === button.dataset.techniqueRoute) return;
+        location.hash = link(currentParams(button.dataset.techniqueRoute));
+    });
+    reset.addEventListener('click', () => { location.hash = link({category: category.id}); });
     list.addEventListener('click', event => {
         const button = event.target.closest('[data-technique-id]');
         if (!button) return;
-        const id = button.dataset.techniqueId;
-        const params = activeTag ? {tag: activeTag, id, category} : {id, category};
-        location.hash = link(params);
+        location.hash = link({...currentParams(), id: button.dataset.techniqueId});
         if (window.matchMedia('(max-width: 760px)').matches) {
             detail.focus({preventScroll: true});
             detail.scrollIntoView({block: 'start'});
@@ -288,15 +369,12 @@
     });
     detail.addEventListener('click', event => {
         const anchor = event.target.closest('a[href^="#techniques?"]');
-        if (anchor && selectedId && route().get('id') !== selectedId) {
-            const params = activeTag ? {tag: activeTag, id: selectedId, category} : {id: selectedId, category};
-            history.replaceState(null, '', link(params));
+        if (anchor && selectedId) {
+            history.replaceState(null, '', link({...currentParams(), id: selectedId}));
         }
     });
-    search.addEventListener('input', renderResults);
-    grade.addEventListener('change', renderResults);
-    realm.addEventListener('change', renderResults);
-    slot.addEventListener('change', renderResults);
+    search.addEventListener('input', filterResults);
+    for (const filter of [grade, realm, slot, kind]) filter.addEventListener('change', filterResults);
     retry.addEventListener('click', loadCatalogue);
     window.addEventListener('hashchange', updateView);
     updateView();
