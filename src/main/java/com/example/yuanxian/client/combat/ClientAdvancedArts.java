@@ -239,5 +239,8 @@ public final class ClientAdvancedArts {
                         Math.round(255*(glow.art().green()*(1-mix)+mix)),
                         Math.round(255*(glow.art().blue()*(1-mix)+mix)),Math.round(255*alpha));
     }
-    private static void hud(GuiGraphics g,DeltaTracker delta) { CombatHotbarHud.render(g); }
+    private static void hud(GuiGraphics g, DeltaTracker delta) {
+        CombatHotbarHud.render(g);
+        QuickUseHud.bar(g, delta.getGameTimeDeltaPartialTick(true));
+    }
 }

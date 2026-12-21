@@ -287,7 +287,8 @@ public final class MeditationManager {
             return status(player);
         }
         if (com.example.yuanxian.cultivation.CultivationRecovery.canRestore(player.registryAccess(), CultivationService.getProfile(player))) {
-            player.displayClientMessage(Component.literal("补满修为后按 N 恢复原境界。"), true);
+            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_restore",
+                    Component.keybind("key.yuanxian.start_advancement")), true);
             return status(player);
         }
         if (com.example.yuanxian.cultivation.tribulation.TribulationManager.source(CultivationService.getProfile(player))) {
@@ -366,7 +367,8 @@ public final class MeditationManager {
         }
         CultivationProfile profile = CultivationService.getProfile(player);
         if (CultivationRecovery.canRestore(player.registryAccess(), profile)) {
-            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_restore"), true);
+            player.displayClientMessage(Component.translatable("message.yuanxian.alchemy.stage_pill_restore",
+                    Component.keybind("key.yuanxian.start_advancement")), true);
             return Optional.empty();
         }
         MeditationStopReason rejection = eligibilityFailure(player);

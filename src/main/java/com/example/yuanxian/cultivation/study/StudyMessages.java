@@ -27,9 +27,11 @@ public final class StudyMessages {
                     ? "须先将前篇修习至圆满：" : "须先完成前篇的一次参悟：").append(name(previous)));
             return;
         }
-        Component subject = refusal == StudyStart.Refusal.PREVIOUS_REQUIRED
-                ? name(previous)
-                : name(technique);
+        Component subject = switch (refusal) {
+            case BUSY -> Component.keybind("key.yuanxian.stop_meditation");
+            case PREVIOUS_REQUIRED -> name(previous);
+            default -> name(technique);
+        };
         player.sendSystemMessage(Component.translatable(key(refusal), subject));
     }
 

@@ -123,15 +123,15 @@ class CultivationAdvancementValidationTest(unittest.TestCase):
         changed = False
         for path in sorted(client_root.rglob("*.java")):
             text = path.read_text(encoding="utf-8")
-            if "GLFW_KEY_N" in text:
-                path.write_text(text.replace("GLFW_KEY_N", "GLFW_KEY_UNKNOWN", 1), encoding="utf-8")
+            if "GLFW_KEY_COMMA" in text:
+                path.write_text(text.replace("GLFW_KEY_COMMA", "GLFW_KEY_UNKNOWN", 1), encoding="utf-8")
                 changed = True
                 break
         self.assertTrue(changed, "fixture must register the advancement key")
 
         result = self.validate()
 
-        self.assert_error_contains(result, "missing configurable advancement control GLFW_KEY_N")
+        self.assert_error_contains(result, "missing configurable advancement control GLFW_KEY_COMMA")
 
     def test_client_authored_target_is_rejected(self) -> None:
         network_root = self.fixture_root / "src/main/java/com/example/yuanxian/cultivation/network"

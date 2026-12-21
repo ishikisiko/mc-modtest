@@ -74,6 +74,11 @@ final class ClientCombatTarget {
     static void camera(ViewportEvent.ComputeCameraAngles event) {
         var mc = Minecraft.getInstance();
         var entity = target(mc);
+        if (ClientQuickUse.open()) {
+            event.setYaw(event.getYaw() + yawOffset);
+            event.setPitch(Math.clamp(event.getPitch() + pitchOffset, -89, 89));
+            return;
+        }
         if (mc.player == null || mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK
                 || event.getCamera().getEntity() != mc.player) {
             yawOffset = pitchOffset = 0;

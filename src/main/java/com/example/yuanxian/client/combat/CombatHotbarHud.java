@@ -114,12 +114,20 @@ final class CombatHotbarHud {
             }
             var key=index==2?mc.options.keyUse:index==3?ClientCombatKeyMappings.DODGE:
                     ClientCombatKeyMappings.SKILL_KEYS.get(index<2?index:index-2);
-            String label=mc.font.plainSubstrByWidth(keyName(key),25);
-            float scale=.75F;int keyWidth=(int)Math.ceil(mc.font.width(label)*scale);
-            g.fill(x+1,y+1,x+keyWidth+4,y+8,0xE0101816);
-            g.pose().pushPose();g.pose().translate(x+2,y+1,0);g.pose().scale(scale,scale,1);
-            g.drawString(mc.font,label,0,0,0xFFF2E6CB,false);g.pose().popPose();
+            drawKey(g, key, x, y);
         }
+    }
+    static void drawKey(GuiGraphics g, KeyMapping key, int x, int y) {
+        var font = Minecraft.getInstance().font;
+        String label = font.plainSubstrByWidth(keyName(key), 25);
+        float scale = .75F;
+        int width = (int) Math.ceil(font.width(label) * scale);
+        g.fill(x + 1, y + 1, x + width + 4, y + 8, 0xE0101816);
+        g.pose().pushPose();
+        g.pose().translate(x + 2, y + 1, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, label, 0, 0, 0xFFF2E6CB, false);
+        g.pose().popPose();
     }
     private static ResourceLocation icon(String name){return ResourceLocation.fromNamespaceAndPath("yuanxian",DIRECTORY+"/"+name+".png");}
     private static String keyName(KeyMapping key){

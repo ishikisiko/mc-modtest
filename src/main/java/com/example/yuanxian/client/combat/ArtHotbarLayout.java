@@ -8,6 +8,12 @@ public final class ArtHotbarLayout {
     public record Slot(int x,int y,int size) {}
     public static Slot slot(int width,int height,int index) {
         if (index < 0 || index > 7) throw new IllegalArgumentException("Eight skill slots");
+        return position(width, height, index);
+    }
+    public static Slot wheel(int width, int height, boolean fifthSkillBound) {
+        return position(width, height, fifthSkillBound ? 8 : 6);
+    }
+    private static Slot position(int width, int height, int index) {
         int columns = columns(width), ordinal = index/2;
         int offset = (ordinal%columns)*(SIZE+GAP);
         int x = index%2 == 0 ? width/2-HOTBAR_HALF-SIDE_RESERVE-SIZE-offset

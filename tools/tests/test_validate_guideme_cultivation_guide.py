@@ -197,7 +197,7 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
         )
         self.write(
             "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java",
-            "\n".join((*[f'key("{key}");' for key in keys], "GLFW_KEY_X;")),
+            "\n".join((*[f'key("{key}");' for key in keys], "GLFW_KEY_PERIOD;")),
         )
 
         index_zh = """
@@ -597,11 +597,11 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
     def test_legacy_g_stop_binding_is_rejected(self) -> None:
         path = self.root / "src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java"
         path.write_text(
-            path.read_text(encoding="utf-8").replace("GLFW_KEY_X", "GLFW_KEY_G"),
+            path.read_text(encoding="utf-8").replace("GLFW_KEY_PERIOD", "GLFW_KEY_G"),
             encoding="utf-8",
         )
         result = self.validate()
-        self.assert_error_contains(result, "stop meditation must default to X")
+        self.assert_error_contains(result, "stop meditation must default to period")
         self.assert_error_contains(result, "leave GuideME's default G hotkey unreserved")
 
     def test_practical_jar_with_exact_entries_passes(self) -> None:

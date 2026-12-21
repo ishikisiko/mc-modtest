@@ -82,7 +82,7 @@ public final class SpiritTrial {
         var profile = CultivationService.getProfile(player);
         if (!source(profile)) return reject(player, "只有元婴后期可以引动化神雷劫。");
         if (CultivationRecovery.canRestore(player.registryAccess(), profile))
-            return reject(player, "补满修为后按 N 恢复原境界。");
+            return reject(player, "补满修为后使用「开始冲关」恢复原境界。");
         if (!profile.memory().intact()) return reject(player, "引劫前需要先重凝完整元婴。");
         if (MeditationManager.active(player) || CombatSessionManager.hudBusy(player)
                 || !steady(player) || MeditationManager.breakthroughEligibility(player) != MeditationStopReason.NONE)

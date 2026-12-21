@@ -49,7 +49,9 @@ public final class CultivationInitiationMessages {
                             "message.yuanxian.cultivation.inheritance.success",
                             basicBreathingName(player)),
                     Component.translatable("message.yuanxian.cultivation.inheritance.view_profile"),
-                    Component.translatable("message.yuanxian.cultivation.inheritance.practice_controls"));
+                    Component.translatable("message.yuanxian.cultivation.inheritance.practice_controls",
+                            Component.keybind("key.yuanxian.start_normal_meditation"),
+                            Component.keybind("key.yuanxian.start_spirit_meditation")));
             case NOT_AWAKENED -> List.of(Component.translatable(
                     "message.yuanxian.cultivation.inheritance.not_awakened"));
             case REQUIREMENTS_NOT_MET -> List.of(Component.translatable(

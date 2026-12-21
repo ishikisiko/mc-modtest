@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.215.0
+
+- 打开背包，在快捷栏下方勾选速用格。战斗时按对应键可直接服丹或施符，主手保持不变。用完后自动从背包补入，闪避成功可打断服丹。
+- 按住 B 打开丹符轮盘，移动鼠标选择，松开使用。移回中央可取消，轻按 B 使用上次选中的物品。每种符箓独立冷却，同一符式的各境界和品质共用计时。
+- 普通打坐、灵石修炼、收功、冲关默认改为分号、单引号、句点、逗号。技能 3、4 默认改为 X、V。已有按键设置可在「控制」里调整。
+
 ## 0.214.0
 
 - 学会金芒术、灵种术、水刃术、灵火术或岩弹术，即可在修炼战斗模式下空手按住左键掐诀。连招不耗灵力，收尾命中积势。H → 技能右上角可以切换或关闭左键掐诀。照水镜延长射程，赤玉葫芦扩大命中范围。

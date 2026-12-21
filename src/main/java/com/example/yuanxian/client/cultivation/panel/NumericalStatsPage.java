@@ -118,7 +118,7 @@ public final class NumericalStatsPage extends PanelPage {
         if (NascentTrial.canChoose(c.registries(), profile)) {
             rows.add(new String[]{"下品结婴", "手持凝婴丹长按右键"});
         } else if (CultivationRecovery.canRestore(c.registries(), profile)) {
-            rows.add(new String[]{"复境", "补满当前修为后按 N"});
+            rows.add(new String[]{"复境", "补满当前修为后按 " + Component.keybind("key.yuanxian.start_advancement").getString()});
         } else if (SpiritTrial.source(profile)) {
             rows.add(new String[]{"化神引劫", profile.memory().intact() ? "需要 1 颗化神丹" : "需要完整元婴和 1 颗化神丹"});
         } else if (TribulationManager.source(profile)) {

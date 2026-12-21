@@ -255,7 +255,7 @@ class CultivationMeditationValidator:
             "START_NORMAL", "START_SPIRIT", "STOP", "START_BREAKTHROUGH",
             "TRIAL_FOUNDATION_HEAVEN", "TRIAL_GOLDEN_LOW", "TRIAL_GOLDEN_MIDDLE", "TRIAL_GOLDEN_HIGH",
             "NASCENT_REFINE", "NASCENT_DUEL", "NASCENT_REFORM",
-            "SPIRIT_LOW", "SPIRIT_MIDDLE", "SPIRIT_HIGH",
+            "SPIRIT_LOW", "SPIRIT_MIDDLE", "SPIRIT_HIGH", "AWAKEN", "RESUME_FATES",
         }
         actual_actions: set[str] = set()
         if action_source is not None:
@@ -312,9 +312,9 @@ class CultivationMeditationValidator:
         client_sources = self.read_tree(JAVA / "client/cultivation")
         combined = "\n".join(client_sources.values())
         for key, action in (
-            ("GLFW_KEY_V", "START_NORMAL"),
-            ("GLFW_KEY_B", "START_SPIRIT"),
-            ("GLFW_KEY_X", "STOP"),
+            ("GLFW_KEY_SEMICOLON", "START_NORMAL"),
+            ("GLFW_KEY_APOSTROPHE", "START_SPIRIT"),
+            ("GLFW_KEY_PERIOD", "STOP"),
         ):
             if key not in combined:
                 self.error(JAVA / "client/cultivation", f"missing configurable meditation key {key}")

@@ -186,7 +186,7 @@ public final class CapitalOpeningRuntime {
                 "材料只发一次；若有遗失，可以购买种苗，或收获后留种继续。完成后回来找我。"), new Option("trade", "查看药铺交易"));
     }
     private static Page practicePage() {
-        return page(List.of("基础吐纳已经学会。找安全的地方开始普通打坐，默认按 V；想收功时默认按 X。按键改过的话，以控制设置为准。",
+        return page(List.of("你已经学会基础吐纳。找个安全的地方，按分号键（;）开始打坐，按句点键（.）收功。改过键位的话，以控制设置为准。",
                 "正常完成一次修炼结算后，这段入门便已完成。以后若想选择天命，可打开先天页或使用测灵碑。"), new Option("trade", "查看药铺交易"));
     }
 

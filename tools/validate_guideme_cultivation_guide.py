@@ -749,8 +749,8 @@ class GuideMECultivationGuideValidator:
             for key in sorted(REQUIRED_KEYBINDS):
                 if f'"{key}"' not in keys_source:
                     self.error(CLIENT_KEYS, f"missing registered key binding {key}")
-            if "GLFW_KEY_X" not in keys_source:
-                self.error(CLIENT_KEYS, "stop meditation must default to X")
+            if "GLFW_KEY_PERIOD" not in keys_source:
+                self.error(CLIENT_KEYS, "stop meditation must default to period")
             if "GLFW_KEY_G" in keys_source:
                 self.error(CLIENT_KEYS, "Yuanxian must leave GuideME's default G hotkey unreserved")
         for locale in ("en_us", "zh_cn"):

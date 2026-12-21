@@ -7,6 +7,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
 @Mod(value = YuanxianMod.MOD_ID, dist = Dist.CLIENT)
@@ -28,11 +29,16 @@ public final class ClientCombatKeyMappings {
     public static final KeyMapping ART_SECONDARY = new KeyMapping(
             "key.yuanxian.art_secondary", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.yuanxian");
 
-    public static final KeyMapping SKILL_I=new KeyMapping("key.yuanxian.skill_i",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_I,"key.categories.yuanxian");
-    public static final KeyMapping SKILL_J=new KeyMapping("key.yuanxian.skill_j",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_J,"key.categories.yuanxian");
+    public static final KeyMapping SKILL_THIRD = new KeyMapping("key.yuanxian.skill_i",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.yuanxian");
+    public static final KeyMapping SKILL_FOURTH = new KeyMapping("key.yuanxian.skill_j",
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.yuanxian");
     public static final KeyMapping SKILL_K=new KeyMapping("key.yuanxian.skill_k",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_K,"key.categories.yuanxian");
     public static final KeyMapping SKILL_M=new KeyMapping("key.yuanxian.skill_m",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_M,"key.categories.yuanxian");
-    public static final java.util.List<KeyMapping> SKILL_KEYS=java.util.List.of(ART_PRIMARY,ART_SECONDARY,SKILL_I,SKILL_J,SKILL_K,SKILL_M);
+    public static final java.util.List<KeyMapping> SKILL_KEYS = java.util.List.of(
+            ART_PRIMARY, ART_SECONDARY, SKILL_THIRD, SKILL_FOURTH, SKILL_K, SKILL_M);
+    public static final KeyMapping QUICK_WHEEL = new KeyMapping("key.yuanxian.quick_wheel",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.yuanxian");
 
     public static final KeyMapping TARGET_LOCK = new KeyMapping("key.yuanxian.target_lock",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.yuanxian");
@@ -47,6 +53,7 @@ public final class ClientCombatKeyMappings {
         ClientAdvancedArts.install(modEventBus);
         ClientSkillBindings.install();
         ClientCombatTarget.install();
+        ClientQuickUse.install();
         modEventBus.addListener(ClientCombatKeyMappings::registerKeyMappings);
     }
 
@@ -57,8 +64,7 @@ public final class ClientCombatKeyMappings {
         event.register(TARGET_LEFT);
         event.register(TARGET_RIGHT);
         event.register(TARGET_CAMERA);
-        event.register(ART_PRIMARY);
-        event.register(ART_SECONDARY);
-        event.register(SKILL_I);event.register(SKILL_J);event.register(SKILL_K);event.register(SKILL_M);
+        SKILL_KEYS.forEach(event::register);
+        event.register(QUICK_WHEEL);
     }
 }

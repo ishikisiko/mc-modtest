@@ -160,10 +160,10 @@ class CultivationAdvancementValidator:
         client_sources = self.read_tree(JAVA / "client/cultivation")
         client = "\n".join(client_sources.values())
         for key, action in (
-            ("GLFW_KEY_V", "START_NORMAL"),
-            ("GLFW_KEY_B", "START_SPIRIT"),
-            ("GLFW_KEY_X", "STOP"),
-            ("GLFW_KEY_N", "START_BREAKTHROUGH"),
+            ("GLFW_KEY_SEMICOLON", "START_NORMAL"),
+            ("GLFW_KEY_APOSTROPHE", "START_SPIRIT"),
+            ("GLFW_KEY_PERIOD", "STOP"),
+            ("GLFW_KEY_COMMA", "START_BREAKTHROUGH"),
         ):
             if key not in client:
                 self.error(JAVA / "client/cultivation", f"missing configurable advancement control {key}")

@@ -71,7 +71,7 @@ public final class NascentTrial {
     public static String rejection(ServerPlayer player) {
         var profile = CultivationService.getProfile(player);
         if (!source(profile)) return "凝婴仅用于金丹后期突破元婴。";
-        if (!canChoose(player.registryAccess(), profile)) return "补满修为后按 N 恢复原境界。";
+        if (!canChoose(player.registryAccess(), profile)) return "补满修为后使用「开始冲关」恢复原境界。";
         if (MeditationManager.active(player) || CombatSessionManager.hudBusy(player))
             return "请先结束当前修炼或战斗。";
         if (player.containerMenu != player.inventoryMenu || !player.onGround()
@@ -157,7 +157,8 @@ public final class NascentTrial {
         if (!player.onGround() || player.isPassenger() || player.isUsingItem()
                 || !player.gameMode.isSurvival() || player.isFallFlying() || !player.isAlive()
                 || player.isSleeping() || player.containerMenu != player.inventoryMenu) {
-            tell(player, "停稳、落地后按 N 自行碎丹。");
+            player.displayClientMessage(Component.literal("落地站稳后按 ")
+                    .append(Component.keybind("key.yuanxian.start_advancement")).append(" 自行碎丹。"), true);
             return;
         }
         int ticks = NascentRules.get().value("duel_condensation_ticks");
@@ -184,7 +185,8 @@ public final class NascentTrial {
         int ticks = NascentRules.get().value("confirmation_ticks");
         store(player, attempt.next(Phase.READY, ticks, 0));
         publish(player);
-        tell(player, "心魔已斩。请在 " + ticks / 20 + " 秒内停稳并按 N 自行碎丹。");
+        player.displayClientMessage(Component.literal("心魔已斩。请在 " + ticks / 20 + " 秒内站稳并按 ")
+                .append(Component.keybind("key.yuanxian.start_advancement")).append(" 自行碎丹。"), true);
     }
 
     public static void tick(ServerPlayer player) {
