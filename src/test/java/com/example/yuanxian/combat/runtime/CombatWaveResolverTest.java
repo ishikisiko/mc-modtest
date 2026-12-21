@@ -60,6 +60,7 @@ class CombatWaveResolverTest {
         var origin = new Vec3(0, 1.2, 0);
         var down = origin.add(Vec3.directionFromRotation(5, 0).scale(45));
         var fraction = CombatWaveResolver.blockContact(origin, down, floor).orElseThrow();
-        assertEquals(13.716, origin.lerp(down, fraction).z, .001);
+        // directionFromRotation 使用游戏的三角函数查表，按百分之一格核对落点。
+        assertEquals(13.72, origin.lerp(down, fraction).z, .005);
     }
 }

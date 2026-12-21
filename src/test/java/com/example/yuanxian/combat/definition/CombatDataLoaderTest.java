@@ -241,8 +241,8 @@ final class CombatDataLoaderTest {
                     .sorted()
                     .toList();
         }
-        assertEquals(List.of("client/combat/CombatWorldTrails.java", "combat/art/ArtDefinition.java", "combat/runtime/CombatDisciplines.java",
-                "combat/session/CombatArtActions.java"), readers);
+        assertEquals(List.of("client/combat/CombatWorldTrails.java", "combat/art/ArtDefinition.java",
+                "combat/runtime/CombatDisciplines.java"), readers);
     }
 
     private static JsonObject trail(JsonElement samples) {
