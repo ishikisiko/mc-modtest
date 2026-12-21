@@ -8,7 +8,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** 兵器流派的学习门槛使用同一份点数规则，在开始研读与每次结算时复查。 */
+/** 灵根和兵器资质的学习门槛在开始研读与每次结算时复查。 */
 public final class AptitudeLearning {
     private AptitudeLearning() { }
 
@@ -21,9 +21,13 @@ public final class AptitudeLearning {
 
     public static boolean accepts(ServerPlayer player, TechniqueDefinition technique, boolean notify) {
         if (technique == null) return false;
-        var shortfall = shortfall(player.registryAccess(), technique, id -> AptitudeRuntime.score(player, id));
+        var shortfall = shortfall(player, technique);
         if (notify) shortfall.ifPresent(missing -> player.sendSystemMessage(missing.message()));
         return shortfall.isEmpty();
+    }
+
+    public static Optional<Shortfall> shortfall(ServerPlayer player, TechniqueDefinition technique) {
+        return shortfall(player.registryAccess(), technique, id -> AptitudeRuntime.score(player, id));
     }
 
     public static Optional<Shortfall> shortfall(RegistryAccess registries, TechniqueDefinition technique,

@@ -673,7 +673,7 @@ public final class CombatArtActions {
                 kind,phase,age,e.session.revision(),CombatCaster.level(player).getGameTime(),origin,yaw,
                 remaining,e.growth.stage(),e.growth.steps(),pitch));
     }
-    private static void refuse(LivingEntity player,String why,Component detail) {
+    static void refuse(LivingEntity player,String why,Component detail) {
         LOG.info("ADVANCED_ART player={} result=rejected reason={}",CombatCaster.name(player),why);
         CombatCaster.message(player,Component.translatable("combat.yuanxian.art."+why,detail),true);
     }

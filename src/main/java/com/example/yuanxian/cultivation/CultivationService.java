@@ -1,5 +1,6 @@
 package com.example.yuanxian.cultivation;
 
+import com.example.yuanxian.aptitude.AptitudeLearning;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import com.example.yuanxian.cultivation.crafting.CraftingAptitudes;
 import com.example.yuanxian.cultivation.crafting.CraftingGenerator;
@@ -364,8 +365,9 @@ public final class CultivationService {
         }
         TechniqueDefinition definition = player.registryAccess()
                 .registryOrThrow(ModCultivationRegistries.TECHNIQUES).get(techniqueId);
-        if (!com.example.yuanxian.aptitude.AptitudeLearning.accepts(player, definition, false))
-            return Result.failure("兵器资质尚未达到这门功法的学习要求", oldProfile);
+        var shortfall = AptitudeLearning.shortfall(player, definition);
+        if (shortfall.isPresent())
+            return Result.failure(shortfall.get().message().getString(), oldProfile);
         return constructAndCommit(
                 player,
                 oldProfile,

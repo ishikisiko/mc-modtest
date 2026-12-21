@@ -71,15 +71,19 @@ final class ElementalTravel {
             return refuse(caster,"escape_soil");
         Vec3 direction = Vec3.directionFromRotation(0,caster.getYRot());
         if (spell.element() == DamageType.FIRE) direction = direction.scale(-1);
-        double maximum = spell.element() == DamageType.FIRE ? spell.range() : spell.range()/spell.pulses();
-        double safe = CombatStepService.supportedGroundDistance(caster,direction,maximum,SUPPORT);
-        if (safe < .1) return refuse(caster,"escape_blocked");
-        double distance = spell.element() == DamageType.FIRE ? safe : spell.range();
-        return new ElementalTravel(caster,art,spell,direction,distance,null);
+        double distance = spell.element() == DamageType.FIRE
+                ? CombatStepService.supportedGroundDistance(caster,direction,spell.range(),SUPPORT)
+                : spell.range();
+        if (distance < .1) return refuse(caster,"escape_blocked");
+        var travel = new ElementalTravel(caster,art,spell,direction,distance,null);
+        // Check the actual first step, including headroom for the jump and soil under the path.
+        if (travel.nextStep(0,caster.getY()).horizontalDistanceSqr() == 0)
+            return refuse(caster,"escape_blocked");
+        return travel;
     }
 
     private static ElementalTravel refuse(LivingEntity caster, String reason) {
-        CombatCaster.message(caster,Component.translatable("combat.yuanxian.art."+reason));
+        CombatArtActions.refuse(caster,reason,Component.empty());
         return null;
     }
 
@@ -142,37 +146,40 @@ final class ElementalTravel {
         return traveling && (step == 0 || finished);
     }
 
-    private boolean move(int step) {
+    private Vec3 nextStep(int step, double launchY) {
         double requested = distance / spell.pulses();
-        Vec3 delta;
         if (spell.element() == DamageType.FIRE) {
             double progress = (step+1.0)/spell.pulses();
             double height = ElementalRules.number("fire_leap_height",0,4) * 4 * progress * (1-progress);
-            double dy = departure.y + height - caster.getY();
-            delta = direction.scale(requested).add(0,dy,0);
+            double dy = launchY + height - caster.getY();
+            Vec3 delta = direction.scale(requested).add(0,dy,0);
             var swept = caster.getBoundingBox().expandTowards(delta).deflate(1e-5);
             if (!caster.level().hasChunksAt(BlockPos.containing(swept.minX,swept.minY,swept.minZ),
                     BlockPos.containing(swept.maxX,swept.maxY,swept.maxZ))
                     || !caster.level().getWorldBorder().isWithinBounds(swept)
-                    || !caster.level().noCollision(caster,swept)) return false;
-        } else {
-            double safe = CombatStepService.supportedGroundDistance(caster,direction,requested,SUPPORT);
-            if (spell.element() == DamageType.EARTH) {
-                if (!soil(caster,caster.position())) return false;
-                for (double d=.25; d<safe; d+=.25) {
-                    if (!soil(caster,caster.position().add(direction.scale(d)))) return false;
-                }
-                if (!soil(caster,caster.position().add(direction.scale(safe)))) return false;
-            }
-            if (safe <= 0) return false;
-            delta = direction.scale(safe);
+                    || !caster.level().noCollision(caster,swept)) return Vec3.ZERO;
+            return delta;
         }
+        double safe = CombatStepService.supportedGroundDistance(caster,direction,requested,SUPPORT);
+        if (spell.element() == DamageType.EARTH) {
+            for (double d=0; d<safe; d+=.25) {
+                if (!soil(caster,caster.position().add(direction.scale(d)))) return Vec3.ZERO;
+            }
+            if (!soil(caster,caster.position().add(direction.scale(safe)))) return Vec3.ZERO;
+        }
+        return direction.scale(safe);
+    }
+
+    private boolean move(int step) {
+        Vec3 delta = nextStep(step,departure.y);
+        if (delta.horizontalDistanceSqr() == 0) return false;
         Vec3 before = caster.position();
         caster.setDeltaMovement(Vec3.ZERO);
         caster.move(MoverType.SELF,delta);
         if (caster instanceof ServerPlayer player && player.position().distanceToSqr(before)>1e-6)
             player.connection.teleport(player.getX(),player.getY(),player.getZ(),player.getYRot(),player.getXRot());
-        return caster.position().subtract(before).subtract(direction.scale(requested)).horizontalDistanceSqr() < 1e-5;
+        Vec3 expected = direction.scale(distance / spell.pulses());
+        return caster.position().subtract(before).subtract(expected).horizontalDistanceSqr() < 1e-5;
     }
 
     private void trail(Vec3 from, Vec3 to) {
