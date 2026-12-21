@@ -8,6 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from tools import block_relief
 from tools.language_assets import language_text, load_language
 from tools.lord_manors.generate import bank_resources, model
 from tools.lord_manors.geometry import FULL, canonical, cells
@@ -141,28 +142,41 @@ def native_model(profile, materials, name):
     return value
 
 
-def surface(role, color, kind, settings):
+def finish(role, kind):
+    # 以秘境实际构件为准。同为旧青石纹的墓壁、地砖和整石需要不同的砌法。
+    override = {
+        'tomb': 'stone', 'granite': 'block', 'flag': 'paving', 'ivory': 'block', 'slab': 'paving',
+        'jade': 'jade', 'jade2': 'jade', 'jade3': 'jade', 'endgrain': 'end',
+        'carved': 'wood', 'red': 'wood', 'lacquer': 'wood', 'wall': 'plaster',
+        'paper': 'plaster', 'iron': 'metal', 'steel': 'metal', 'aqua': 'lamp',
+    }
+    if role in override:
+        return override[role]
+    if role in WATER:
+        return 'water'
+    pattern = kind.removeprefix('qianji_')
+    return {
+        'stone': 'stone', 'brick': 'setts', 'stone_dark': 'stone', 'paving': 'paving',
+        'paving_dark': 'paving', 'bark': 'wood', 'wood': 'wood', 'wood_dark': 'wood',
+        'wood_red': 'wood', 'floor': 'planks', 'tile': 'tile', 'roof': 'tile', 'shingle': 'tile',
+        'ridge': 'tile', 'bronze': 'metal', 'bronze_dark': 'metal', 'lamp': 'lamp',
+        'cloth': 'cloth', 'carpet': 'cloth', 'earth': 'earth',
+    }.get(pattern)
+
+
+def surface(role, color, kind, settings, variant=0):
     if role.startswith("glyph_"):
         im = Image.new("RGB", (64, 64), "#24262a")
         brush = ImageDraw.Draw(im)
         font = ImageFont.truetype(str(ROOT / settings["font"]), 58)
         brush.text((32, 32), role[-1], font=font, anchor="mm", fill="#f3ce82")
         return png(im)
+    pattern = finish(role, kind)
+    if pattern:
+        return block_relief.png(pattern, color, 'dungeon_' + role, variant)
     name = kind.removeprefix("qianji_")
-    kind = {
-        "bark": "wood",
-        "wood_dark": "wood",
-        "wood_red": "wood",
-        "floor": "planks",
-        "roof": "tile",
-        "shingle": "tile",
-        "bronze": "metal",
-        "bronze_dark": "metal",
-        "ridge": "tile",
-        "books": "book",
-        "slats": "planks",
-    }.get(name, name)
-    if name in {"lattice", "frieze", "engrave", "leaves", "carpet", "cloth", "rock", "earth", "grass"}:
+    kind = {"books": "book", "slats": "planks"}.get(name, name)
+    if name in {"lattice", "frieze", "engrave", "leaves", "rock", "grass"}:
         return patterned_surface(color, name, settings["texture_resolution"])
     return texture(role, {role: ("#" + color, kind)}, settings, {})
 
@@ -253,12 +267,9 @@ def export(out: Output, bank, roles, settings, write_language):
         materials[role] = mat
         names["block.yuanxian." + ident] = name
         ref = "yuanxian:block/" + ident
-        out.put(ASSETS / f"textures/block/dungeon/{ident}.png", surface(role, color, kind, settings))
-        out.json(ASSETS / f"blockstates/{ident}.json", {"variants": {"": {"model": ref}}})
-        out.json(
-            ASSETS / f"models/block/{ident}.json",
-            {"parent": "minecraft:block/cube_all", "textures": {"all": "yuanxian:block/dungeon/" + ident}},
-        )
+        model = {"parent": "minecraft:block/cube_all", "textures": {"all": "yuanxian:block/dungeon/" + ident}}
+        block_relief.cube(out, ASSETS, ident, model, lambda i: surface(role, color, kind, settings, i),
+                          finish(role, kind))
         out.json(ASSETS / f"models/item/{ident}.json", {"parent": ref})
         out.json(
             DATA / f"loot_table/blocks/{ident}.json",

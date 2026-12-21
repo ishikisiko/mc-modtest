@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/inner_stairs",
   "textures": {
-    "top": "yuanxian:block/lord_manors/manor_town_sandstone_inlay",
-    "bottom": "yuanxian:block/lord_manors/manor_town_sandstone_inlay",
-    "side": "yuanxian:block/lord_manors/manor_town_sandstone_inlay"
+    "top": "yuanxian:block/lord_manors/manor_town_sandstone_inlay_tread",
+    "bottom": "yuanxian:block/lord_manors/manor_town_sandstone_inlay_tread",
+    "side": "yuanxian:block/lord_manors/manor_town_sandstone_inlay_tread"
   }
 }

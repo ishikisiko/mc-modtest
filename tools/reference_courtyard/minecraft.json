@@ -1,33 +1,40 @@
 {
   "materials": {
     "plaster": {
-      "color": "#e4ddca"
+      "color": "#e4ddca",
+      "finish": "plaster"
     },
     "stone": {
-      "color": "#8e9690"
+      "color": "#8e9690",
+      "finish": "stone"
     },
     "ridge": {
-      "color": "#aeb2a6"
+      "color": "#aeb2a6",
+      "finish": "tile"
     },
     "timber": {
-      "color": "#715037"
+      "color": "#715037",
+      "finish": "wood"
     },
     "deck": {
-      "color": "#a17a52"
+      "color": "#a17a52",
+      "finish": "planks"
     },
     "tile": {
-      "color": "#4b5151"
+      "color": "#4b5151",
+      "finish": "tile"
     },
     "bronze": {
-      "color": "#4b3b29"
+      "color": "#4b3b29",
+      "finish": "metal"
     },
     "lamp": {
-      "color": "#fbd38b"
+      "color": "#fbd38b",
+      "finish": "lamp"
     },
     "ceramic": {
-      "color": "#53a698"
+      "color": "#53a698",
+      "finish": "jade"
     }
-  },
-  "texture_size": 16,
-  "texture_noise": 7
+  }
 }

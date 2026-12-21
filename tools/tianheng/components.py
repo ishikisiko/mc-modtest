@@ -6,11 +6,14 @@ import base64
 from collections import defaultdict
 from functools import lru_cache
 import gzip
+import io
 import json
 from pathlib import Path
 import struct
 
 import numpy as np
+from PIL import Image
+from tools import block_relief
 
 ROOT = Path(__file__).resolve().parents[2]
 AUTHOR = ROOT / 'blueprints/tianheng'
@@ -133,6 +136,15 @@ def block_model(profile,mats,city):
     return value
 
 
+FINISHES = {
+    'foot': 'block', 'stone': 'stone', 'pave': 'paving', 'ashlar': 'stone',
+    'wall': 'plaster', 'earth': 'stone', 'dirt': 'earth', 'jade': 'jade', 'porcelain': 'jade',
+    'beam': 'wood', 'wood': 'wood', 'deck': 'planks', 'crate': 'planks', 'lacquer': 'wood',
+    'roof': 'tile', 'ridge': 'tile', 'slate': 'tile', 'gold': 'metal', 'gilt': 'metal',
+    'red': 'cloth', 'fabric': 'cloth', 'green': 'cloth', 'lamp': 'lamp',
+}
+
+
 def export(directory):
     from tools.lord_manors.generate import bank_resources
     _,mats,images,profiles,_,choices=compile_architecture()
@@ -141,9 +153,13 @@ def export(directory):
     for role,material in mats.items():
         ident=material['id']
         texture='yuanxian:block/tianheng/'+ident
-        out.put(ASSETS/f'textures/block/tianheng/{ident}.png',base64.b64decode(images[role],validate=True))
-        out.json(ASSETS/f'blockstates/{ident}.json',{'variants':{'':{'model':'yuanxian:block/'+ident}}})
-        out.json(ASSETS/f'models/block/{ident}.json',{'parent':'minecraft:block/cube_all','textures':{'all':texture}})
+        original = base64.b64decode(images[role], validate=True)
+        kind = FINISHES.get(role)
+        model = {'parent':'minecraft:block/cube_all','textures':{'all':texture}}
+        # 建筑稿内的图决定底色，格窗纸、菱纹浮雕和草叶保留专用图样。
+        base = np.asarray(Image.open(io.BytesIO(original)).convert('RGB')).mean(axis=(0, 1))
+        block_relief.cube(out, ASSETS, ident, model,
+                          lambda i: block_relief.png(kind, base, ident, i) if kind else original, kind)
         out.json(ASSETS/f'models/item/{ident}.json',{'parent':'yuanxian:block/'+ident})
         out.json(DATA/f'loot_table/blocks/{ident}.json',{
             'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'yuanxian:'+ident}]}],

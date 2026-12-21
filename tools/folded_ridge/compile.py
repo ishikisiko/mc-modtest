@@ -11,6 +11,7 @@ import numpy as np
 
 from .geometry import NX, NY, NZ, PALETTE, ROUTE, SOILS, STEP, X0, Z0, build_volume, cell_at, check_footpath
 from ..gen_qingfeng_sword_model import encode_png
+from .. import block_relief
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANTS = ROOT / 'blueprints/worldplan/folded_ridge/plants.json'
@@ -84,11 +85,16 @@ def block_art(out):
     stone = 'folded_ridge_stone'
     variants = {}
     for n, color in enumerate(PALETTE, 1):
-        name = f'{stone}_{n}'
-        texture(out, f'block/{name}', [tuple(c+k for c in color) for k in (-5, 0, 3, 0)])
-        write(out, f'{asset}models/block/{name}.json',
-              {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'yuanxian:block/{name}'}})
-        variants[f'stratum={n}'] = {'model': f'yuanxian:block/{name}'}
+        choices = []
+        for i in range(3):
+            name = f'{stone}_{n}' + (f'_v{i + 1}' if i else '')
+            path = out / f'{asset}textures/block/{name}.png'
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(block_relief.png('rock', color, stone + str(n), i))
+            write(out, f'{asset}models/block/{name}.json',
+                  {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'yuanxian:block/{name}'}})
+            choices.append({'model': f'yuanxian:block/{name}'})
+        variants[f'stratum={n}'] = choices
     write(out, f'{asset}blockstates/{stone}.json', {'variants': variants})
     write(out, f'{asset}models/item/{stone}.json', {'parent': f'yuanxian:block/{stone}_3'})
 

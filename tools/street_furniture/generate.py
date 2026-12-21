@@ -7,10 +7,13 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools import block_relief
 INPUT=ROOT/'blueprints/street_furniture/catalog.json'
 RESOURCES=ROOT/'src/main/resources'
 SIDES=('north','south','east','west','up','down')
@@ -102,20 +105,14 @@ def textures(catalog):
     def bronze(x,y):
         n=noise(x,y,3)*.45;e=cfg['bronze']['edge_light'] if x in (1,2) else cfg['bronze']['edge_dark'] if x>=30 else 0
         return tuple(v+n+e for v in cfg['bronze']['base'])
-    render('bronze',bronze)
-    render('stone',lambda x,y:tuple(v+noise(x,y)*.7 for v in cfg['stone']['base']))
-    render('amber_glass', lambda x,y: tuple(v+max(0,8-abs(x-7)-abs(y-7))*1.8
-        -min(2,abs(x-7))*3-(10 if x in (0,15) or y in (0,15) else 0)+noise(x,y)*.35
-        for v in cfg['amber_glass']['base']))
+    for name, finish in {'bronze':'metal', 'stone':'block', 'amber_glass':'lamp', 'wood':'wood', 'wood_end':'end'}.items():
+        images[name] = Image.fromarray(block_relief.pixels(finish, cfg[name]['base'], 'street_' + name))
     render('lamp_roof', lambda x,y: tuple(v+noise(x,y,4)*.6
         + (9 if y in (1,8) else -6 if x in (0,7,15) and y>1 else 0) for v in cfg['lamp_roof']['base']))
-    def wood(x,y):
-        return tuple(v+noise(x//2,y,6)*weight+(light if (x+y//13)%9==2 else dark if x%11==0 else 0)
-                     for v,weight,light,dark in zip(cfg['wood']['base'],(.5,.4,.3),(8,6,3),(-10,-7,-5)))
-    render('wood',wood)
-    render('wood_end',lambda x,y:tuple(v+(-7 if max(abs(x-15),abs(y-15))%5==0 else 2)+noise(x,y)*.25 for v in cfg['wood_end']['base']))
-    render('cloth',lambda x,y:tuple(v+cfg['cloth']['fold_shades'][x//4]+(2 if (x+y)%2 else -2)+(-10 if y>=30 else 0) for v in cfg['cloth']['base']))
-    render('cloth_fold',lambda x,y:tuple(v+(5 if y<6 else -8 if y>25 else 0)+noise(x,y)*.2 for v in cfg['cloth_fold']['base']))
+    render('cloth',lambda x,y:tuple(v+cfg['cloth']['fold_shades'][x//4]*1.65
+        +(2 if (x//2+y//2)%2 else -2)+(-14 if y>=30 else 0) for v in cfg['cloth']['base']))
+    render('cloth_fold',lambda x,y:tuple(v+(10 if y<6 else -13 if y>25 else 0)
+        +noise(x//2,y//2)*.4 for v in cfg['cloth_fold']['base']))
     panel=cfg['lamp_panel'];size=panel['resolution'];scale=size/32
     im=render('lamp_panel',lambda x,y:bronze(int(x/scale),int(y/scale)) if min(x,y,size-1-x,size-1-y)<panel['frame_width'] else
               tuple(v-max(abs(x/scale-15)-5,0)*shade for v,shade in zip(panel['center'],(1,1.4,1.7))))
@@ -192,7 +189,10 @@ def shared_outputs(catalog):
         files[relative]=encoded(data)
     for tool in ('axe','pickaxe'):
         relative=f'data/minecraft/tags/block/mineable/{tool}.json';p=RESOURCES/relative;data=read(p) if p.exists() else {'replace':False,'values':[]}
-        data['values']=[x for x in data['values'] if x not in owned]+['yuanxian:'+f['id'] for f in catalog['families'] if f['mineable']==tool]
+        # 官道也会更新同一个标签；保留已有条目的顺序，仅增补或清除本生成器负责的条目。
+        required = ['yuanxian:' + f['id'] for f in catalog['families'] if f['mineable'] == tool]
+        values = [key for key in data['values'] if key not in owned or key in required]
+        data['values'] = values + [key for key in required if key not in values]
         files[relative]=encoded(data)
     return files
 

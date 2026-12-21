@@ -185,7 +185,7 @@ def assets(root: Path = ROOT,rename_namespace_from=None):
     stair_template = json.loads((root/'tools/ningyuan_tree/vanilla_templates.json').read_text())[
         'assets/minecraft/blockstates/oak_stairs.json']['variants']
     for spec in stairs:
-        ident, texture = spec['id'], spec['texture']
+        ident, texture = spec['id'], spec['texture'] + '_tread'
         base = 'yuanxian:block/'+ident
         if not (root/'src/main/resources/assets'/Path(texture.replace(':','/textures/',1)+'.png')).is_file():
             raise ValueError('楼梯纹理缺失：'+texture)

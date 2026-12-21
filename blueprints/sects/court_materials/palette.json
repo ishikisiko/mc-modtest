@@ -1,0 +1,74 @@
+{
+  "finishes": {
+    "cut_stone": "stone",
+    "dark_timber": "wood",
+    "field_tile": "tile",
+    "lacquer": "wood",
+    "lamp_glass": "lamp",
+    "lattice_wood": "wood",
+    "ridge_metal": "metal",
+    "rolled_tile": "tile"
+  },
+  "palettes": {
+    "cliff_retreat": {
+      "cut_stone": "#a0a199",
+      "dark_timber": "#3a2b26",
+      "field_tile": "#3d3f43",
+      "lacquer": "#544030",
+      "lamp_glass": "#bd9159",
+      "lattice_wood": "#6e5542",
+      "ridge_metal": "#746d60",
+      "rolled_tile": "#4a4c50"
+    },
+    "cloud_gate": {
+      "cut_stone": "#beb6a1",
+      "dark_timber": "#482b22",
+      "field_tile": "#3d4951",
+      "lacquer": "#7f3c34",
+      "lamp_glass": "#c6995e",
+      "lattice_wood": "#82644b",
+      "ridge_metal": "#a08b55",
+      "rolled_tile": "#4a565e"
+    },
+    "lake_isles": {
+      "cut_stone": "#a8b5ae",
+      "dark_timber": "#473831",
+      "field_tile": "#43544e",
+      "lacquer": "#645345",
+      "lamp_glass": "#caa779",
+      "lattice_wood": "#6b5644",
+      "ridge_metal": "#9b8559",
+      "rolled_tile": "#50615b"
+    },
+    "lake_retreat": {
+      "cut_stone": "#bbbcaf",
+      "dark_timber": "#39474a",
+      "field_tile": "#3b4857",
+      "lacquer": "#445e5a",
+      "lamp_glass": "#ba9663",
+      "lattice_wood": "#685646",
+      "ridge_metal": "#947852",
+      "rolled_tile": "#485564"
+    },
+    "valley_courts": {
+      "cut_stone": "#c1a47a",
+      "dark_timber": "#48342d",
+      "field_tile": "#474e4b",
+      "lacquer": "#644734",
+      "lamp_glass": "#c49453",
+      "lattice_wood": "#8a6145",
+      "ridge_metal": "#917549",
+      "rolled_tile": "#545b58"
+    },
+    "valley_retreat": {
+      "cut_stone": "#c8aa7a",
+      "dark_timber": "#463024",
+      "field_tile": "#6a473b",
+      "lacquer": "#6e462c",
+      "lamp_glass": "#c6905d",
+      "lattice_wood": "#865537",
+      "ridge_metal": "#a88052",
+      "rolled_tile": "#775448"
+    }
+  }
+}

@@ -20,6 +20,7 @@ from tools.lord_manors.construction import prepare,source_identity
 from tools.lord_manors.native_trees import attach as native_trees,place as place_trees,GENERATED as TREE_SOURCE
 from tools.lord_manors import presentation
 from tools.lord_manors import town_materials
+from tools import block_relief
 from tools.buildgen.groups import get_group
 from tools.buildgen.modset import load_modset
 from tools import json_to_nbt as nbt
@@ -65,22 +66,35 @@ def material(city,role,color,cfg):
             'sound':'wood' if role in cfg['wood_roles'] else 'glass' if role in cfg['glass_roles'] else 'grass' if role in cfg['leaf_roles'] else 'stone'}
 
 
-def texture(m,cfg):
+def finish(m):
+    if 'pattern' in m:
+        return town_materials.finish(m)
+    return {
+        'earth': 'earth', 'ground': 'earth', 'seabed': 'earth', 'snow': 'snow',
+        'paving': 'paving', 'paving_light': 'paving', 'stone': 'stone', 'stone_dark': 'stone',
+        'jade': 'jade', 'jade_dark': 'jade', 'gate_jade': 'jade', 'carving': 'block',
+        'wall': 'plaster', 'palace_wall': 'plaster', 'roof': 'tile',
+        'wood': 'wood', 'wood_light': 'wood', 'wood_floor': 'planks', 'frame': 'wood',
+        'accent': 'wood', 'red': 'wood', 'bronze': 'metal', 'gold_light': 'metal',
+        'edge': 'metal', 'cloth': 'cloth', 'lamp': 'lamp', 'ember': 'lamp',
+    }.get(m['role'])
+
+
+def texture(m, cfg, variant=0):
+    if 'pattern' in m:
+        return town_materials.texture(m, cfg['material_resolution'], variant)
+    kind = finish(m)
+    motif = ROOT / INPUT / f'motifs/{m["id"].removeprefix("manor_")}.pgm'
+    if kind is not None and not motif.is_file():
+        return block_relief.png(kind, m['color'], m['id'], variant)
+    # 窗格、透明面和题字仍使用专用画法。
     color=tuple(bytes.fromhex(m['color']));role=m['role'];n=cfg['material_resolution'];rows=[]
     for y in range(n):
         row=[]
         for x in range(n):
             noise=((x*17+y*31+x*y*7)%19-9)*.48
             shade=noise+1.8*math.sin(x*.16+math.sin(y*.12)*2);alpha=255
-            if role in cfg['wood_roles']:
-                shade+=4*math.sin(x*.38+math.sin(y*.14))
-                if x%16==0:shade-=11
-            elif role=='roof':
-                shade+=6*math.cos(x*math.pi/8)
-                if y%32<2:shade-=10
-            elif role in ('paving','paving_light','stone','stone_dark','seabed','dark_stone'):
-                if y%32==0 or (x+(16 if y//32%2 else 0))%32==0:shade-=13
-            elif role in ('bronze','gold_light','edge','seal','rune','sigil','carving'):
+            if role in ('seal','rune','sigil'):
                 shade+=3*math.cos(y*.3)
                 if x in (4,n-5) or y in (4,n-5):shade-=12
                 if role in ('seal','rune','sigil') and (abs(abs(x-n/2)+abs(y-n/2)-n*.3)<1):shade+=19
@@ -91,14 +105,15 @@ def texture(m,cfg):
             elif role in cfg['leaf_roles']:
                 shade+=6*math.sin(x*.5)*math.cos(y*.4)
                 if (x*7+y*13+x*y)%43<3:alpha=0
-            elif role in ('paper','cloth','banner'):
+            elif role in ('paper','banner'):
                 shade+=((x+y)%3-1)*1.5
                 if role=='paper' and 12<x<n-12 and y%11==0:shade-=32
-            elif role=='snow':shade=noise*.5+2*math.sin(x*.2+y*.3)
             row.append(tuple(max(0,min(255,round(c+shade))) for c in color)+(alpha,))
         rows.append(row)
-    motif=ROOT/INPUT/f'motifs/{m["id"].removeprefix("manor_")}.pgm'
     if motif.is_file():
+        if kind is not None:
+            rows = block_relief.pixels(kind, m['color'], m['id'], variant).tolist()
+            n = len(rows)
         header,dims,maximum,pixels=motif.read_bytes().split(b'\n',3);w,h=map(int,dims.split())
         assert header==b'P5' and maximum==b'255' and len(pixels)==w*h
         ink=tuple(bytes.fromhex(cfg['inscriptions']['color']));decor=[]
@@ -192,17 +207,14 @@ def write_nbt(writer,path,states,size):
 def base_resources(writer,m,cfg,names):
     ident=m['id'];ref='yuanxian:block/lord_manors/'+ident
     if m['role'].startswith('plaque_'):return
-    writer.put(ASSET/f'textures/block/lord_manors/{ident}.png',
-               town_materials.texture(m,cfg['material_resolution']) if 'pattern' in m else texture(m,cfg))
     render='minecraft:solid' if m['opaque'] else 'minecraft:cutout' if m['role'] in cfg['leaf_roles'] else 'minecraft:translucent'
     base={'parent':'minecraft:block/cube_all','render_type':render,'textures':{'all':ref}}
     if render=='minecraft:translucent':
         base.update(parent='minecraft:block/block',ambientocclusion=False,
                     textures={'all':ref,'particle':ref},
                     elements=[{'from':[0,0,0],'to':[16,16,16],'faces':{face[0]:{'texture':'#all','uv':[0,0,16,16]} for face in FACES}}])
-    writer.json(ASSET/f'models/block/{ident}.json',base)
-    variants={f'facing={face}':{'model':'yuanxian:block/'+ident,'y':turn*90} for turn,face in enumerate(FACINGS)} if m.get('directional') else {'':{'model':'yuanxian:block/'+ident}}
-    writer.json(ASSET/f'blockstates/{ident}.json',{'variants':variants})
+    block_relief.cube(writer, ASSET, ident, base, lambda i: texture(m, cfg, i), finish(m),
+                      directional=m.get('directional', False))
     writer.json(ASSET/f'models/item/{ident}.json',{'parent':'yuanxian:block/'+ident})
     writer.json(DATA/f'loot_table/blocks/{ident}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'yuanxian:'+ident}]}]})
     names['block.yuanxian.'+ident]=m['name']
@@ -326,9 +338,13 @@ def main():
         m,b,s=construct_city(city,cfg,writer,names,display_rules,display);materials+=m;banks+=b;manors.append({k:s[k] for k in ('city','name','size','blocks','source_min')})
     marker={'id':'manor_survey_stone','role':'stone_dark','color':'5a6266','name':'府邸样板界石','collides':True,'opaque':True,'sound':'stone'}
     base_resources(writer,marker,cfg,names);materials.append(marker)
+    stair_materials = {row['full'] for row in read('config/roads/prototype.json')['style']['stairs']}
     for m in town_materials.load():
         recipe=m.pop('recipe',None)
         base_resources(writer,m,cfg,names);materials.append(m)
+        if 'yuanxian:' + m['id'] in stair_materials:
+            writer.put(ASSET / f'textures/block/lord_manors/{m["id"]}_tread.png',
+                       block_relief.png('tread', m.get('tread_color', m['color']), m['id']))
         if recipe:
             material_recipe(writer,m['id'],recipe)
     catalog={'schema':1,'strength':cfg['strength'],'explosion_resistance':cfg['explosion_resistance'],'gallery':cfg['gallery'],

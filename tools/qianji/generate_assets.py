@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """总舵材质、细分构件与碰撞目录的唯一导出入口。"""
 from __future__ import annotations
-import argparse,gzip,hashlib,io,json,math,sys
+import argparse,gzip,hashlib,io,json,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tools'))
@@ -9,6 +9,7 @@ from tools.qianji.components import compile_components,identity,FACINGS
 from tools.lord_manors.generate import bank_resources,model as block_model
 from tools.language_assets import language_text,load_language
 from tools.qianji import bookcases
+from tools import block_relief
 from PIL import Image,ImageDraw,ImageFont
 
 ASSET=Path('src/main/resources/assets/yuanxian');DATA=Path('src/main/resources/data/yuanxian')
@@ -41,7 +42,15 @@ class Writer:
 
 def png(im):
     b=io.BytesIO();im.save(b,format='PNG');return b.getvalue()
-def texture(role,palette,cfg,special):
+def finish(role, kind):
+    if role == 'soil':
+        return 'earth'
+    if kind in ('stone', 'paving', 'plaster', 'wood', 'planks', 'tile', 'metal', 'rock', 'cloth', 'lamp'):
+        return kind
+    return {'brick': 'setts', 'carved': 'block', 'paper': 'plaster'}.get(kind)
+
+
+def texture(role,palette,cfg,special,variant=0):
     if role in special:
         info=special[role];im=Image.new('RGBA',(512,128) if info['kind']=='plaque' else (512,320),'#d5c49a');g=ImageDraw.Draw(im)
         if info['kind']=='plaque':
@@ -58,15 +67,13 @@ def texture(role,palette,cfg,special):
                 g.line([(85,116),(257,108),(423,128),(423,247),(295,247),(113,245)],fill='#8a744d',width=3)
         return png(im)
     color,kind=palette[role];rgb=tuple(bytes.fromhex(color[1:]));n=cfg['texture_resolution'];im=Image.new('RGBA',(n,n));pix=im.load()
+    pattern = finish(role, kind)
+    if pattern:
+        return block_relief.png(pattern, rgb, 'qianji_' + role, variant)
     for y in range(n):
         for x in range(n):
             f=1+(((x*17+y*31+x*y*7)%19)-9)*.007
-            if kind in ('stone','brick','paving') and (y%8==0 or (x+(8 if y//8%2 else 0))%16==0):f*=.78
-            elif kind=='tile':f*=.72 if x%8==0 else 1.15 if x%8 in (1,2) else 1;f*=.75 if y%16==0 else 1
-            elif kind=='wood':f+=math.sin(x*.62+math.sin(y*.12)*.9)*.19
-            elif kind=='planks' and x%8==0:f*=.75
-            elif kind=='book' and y%10==0:f*=.7
-            elif kind=='metal' and (x==0 or y==0):f*=.83
+            if kind=='book' and y%10==0:f*=.7
             alpha=155 if kind=='glass' else 255
             pix[x,y]=tuple(max(0,min(255,round(v*f))) for v in rgb)+(alpha,)
     return png(im)
@@ -90,11 +97,13 @@ def export(check=False):
     materials=[]
     for role,m in defs.items():
         if role==bookcases.ROLE:continue
-        writer.put(ASSET/f'textures/block/qianji/{m["id"]}.png',texture(role,cfg['palette'],cfg,d['special']))
-        if role in d['special'] or role in bookcases.RULES['book_roles']:continue
+        if role in d['special'] or role in bookcases.RULES['book_roles']:
+            writer.put(ASSET/f'textures/block/qianji/{m["id"]}.png',texture(role,cfg['palette'],cfg,d['special']))
+            continue
         materials.append(m);ref='yuanxian:block/qianji/'+m['id'];render='minecraft:solid' if m['opaque'] else 'minecraft:translucent'
-        writer.json(ASSET/f'models/block/{m["id"]}.json',{'parent':'minecraft:block/cube_all','render_type':render,'textures':{'all':ref}})
-        writer.json(ASSET/f'blockstates/{m["id"]}.json',{'variants':{'':{'model':'yuanxian:block/'+m['id']}}})
+        model = {'parent':'minecraft:block/cube_all','render_type':render,'textures':{'all':ref}}
+        block_relief.cube(writer, ASSET, m['id'], model, lambda i: texture(role, cfg['palette'], cfg, d['special'], i),
+                          finish(role, cfg['palette'][role][1]))
         writer.json(ASSET/f'models/item/{m["id"]}.json',{'parent':'yuanxian:block/'+m['id']})
         writer.json(DATA/f'loot_table/blocks/{m["id"]}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'yuanxian:'+m['id']}]}]})
         names['block.yuanxian.'+m['id']]=m['name']

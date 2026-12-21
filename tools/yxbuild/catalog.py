@@ -25,7 +25,7 @@ BUILDING_BLOCKS = [ASSET + kind + '/' + name + '.json'
                    for name in ('alchemy_furnace', 'forging_table', 'spirit_soil', 'spirit_testing_stele',
                                 'technique_inheritance_stele')]
 LANGUAGE = ['tools/language_assets.py', LANG]
-MANOR = ['tools/lord_manors/**', 'tools/gen_alchemy_assets.py', 'blueprints/lord_manors/**',
+MANOR = ['tools/lord_manors/**', 'tools/block_relief.py', 'tools/gen_alchemy_assets.py', 'blueprints/lord_manors/**',
          DATA + 'decoration/demon_pact_pillar.json']
 CENTRAL = ['blueprints/province_capitals/central/**', 'web/yunshan-city/src/**',
            'web/yunshan-city/package*.json', 'tools/province_capitals/central/**',
@@ -120,7 +120,7 @@ job('yxStructureLibrary', 'structures',
 job('yxEncounterAssets', 'encounters', 'tools/generate_all_structures.py --encounters-only',
     [*MODSET, *LANGUAGE, 'tools/gen_danxia_ruin.py', 'tools/gen_combat_ruins.py', 'tools/gen_thunder_tiger_lair.py',
      'tools/gen_legacy_encounters.py', 'tools/gen_qingfeng_sword_model.py', 'tools/legacy_encounters/**',
-     'tools/gen_demon_trial.py', 'tools/wilderness_habitats/**', 'tools/reference_courtyard/**',
+     'tools/gen_demon_trial.py', 'tools/wilderness_habitats/**', 'tools/reference_courtyard/**', 'tools/block_relief.py',
      'tools/player_homes/door_model.py', 'blueprints/player_homes/door_study.json',
      'tools/beastgen/**', 'tools/field_encounters/**', 'blueprints/worldplan/provincial_biomes.json',
      'blueprints/beasts/provincial_enemies/catalogue.json', 'art/items/zhenyue_ruler/material_tones.png',
@@ -131,7 +131,7 @@ job('yxEncounterAssets', 'encounters', 'tools/generate_all_structures.py --encou
      DATA + 'ruins/*.json', DATA + 'boss/*.json', DATA + 'yuanxian/technique/**', DATA + 'beast/index.json',
      DATA + 'combat/index.json', DATA + 'combat/style/basic_sword.json', TAGS], tracked=True)
 job('generateLordManorAssets', 'lord_manors', 'tools/lord_manors/generate.py',
-    [*MANOR, *MODSET, *LANGUAGE], tracked=True)
+    [*MANOR, *MODSET, *LANGUAGE, 'config/roads/prototype.json'], tracked=True)
 job('generateQianjiAssets', 'qianji', 'tools/qianji/generate_assets.py',
     [*MANOR, *CENTRAL, *MODSET, *LANGUAGE, 'blueprints/qianji/**', 'tools/qianji/**',
      'tools/player_estates/**', 'blueprints/player_estates/**', *EARLY,
@@ -140,7 +140,7 @@ job('generateQianjiAssets', 'qianji', 'tools/qianji/generate_assets.py',
 job('generateQianjiAtmosphere', 'qianji_atmosphere', 'tools/qianji/generate_atmosphere.py',
     ['blueprints/qianji/**', 'tools/qianji/**', *MANOR, *MODSET, 'tools/language_assets.py', FONT], tracked=True)
 job('generateStreetFurnitureAssets', 'street_furniture', 'tools/street_furniture/generate.py',
-    ['blueprints/street_furniture/**', 'tools/street_furniture/**', FONT, LANG, TAGS,
+    ['blueprints/street_furniture/**', 'tools/street_furniture/**', 'tools/block_relief.py', FONT, LANG, TAGS,
      BLUEPRINT + 'blueprint_plan/road_surfaces.json', BLUEPRINT + 'central/game-spec.json',
      'blueprints/regiongen/bay_terraces_v1.json'], tracked=True)
 job('generateWorkstationGui', 'workstation', 'tools/gen_workstation_gui.py',
@@ -155,7 +155,7 @@ job('yxHousingJava', 'housing_java', '-m tools.housing.generate --registration b
     HOUSING_CODE, package=False, upstream={'housing_geometry': ['groups.json']})
 job('generateHousingAssets', 'housing', '-m tools.housing.generate --resources build/generated/housing_geometry',
     [*HOUSING_CODE, *MODSET, *LANGUAGE, 'tools/housing/textures.json', 'tools/housing/preview.py',
-     'tools/reference_courtyard/materials.py', 'tools/preview_structure.py', 'tools/block_colors.json'],
+     'tools/reference_courtyard/materials.py', 'tools/block_relief.py', 'tools/preview_structure.py', 'tools/block_colors.json'],
     tracked=True, upstream={'housing_geometry': ['houses.json', 'shapes.json']})
 job('generateBeastMaterials', 'beast_materials', '-m tools.beast_materials.generate',
     [*LANGUAGE, 'tools/beast_materials/catalogue.json', 'tools/beast_materials/generate.py'], tracked=True)
@@ -210,7 +210,7 @@ job('yxCapitalBase', 'capital_base',
     [*MODSET, *[f'blueprints/worldplan/rules_v{i}.json' for i in (1, 3, 5, 7)],
      DATA + 'worldgen/region_profile/**', 'tools/worldplan/decoration.py', 'tools/regiongen/**', 'tools/yunshan/**'],
     package=False, upstream={'regiongen': ['resources/data/yuanxian/regiongen/bay_terraces_v1.json']})
-TOWN_MATERIALS = ['tools/lord_manors/town_materials.py', 'blueprints/lord_manors/town_materials.json']
+TOWN_MATERIALS = ['tools/lord_manors/town_materials.py', 'tools/block_relief.py', 'blueprints/lord_manors/town_materials.json']
 PREVIEW_LIBS = ['web/yunshan-city/vendor/three.module.min.js', 'tools/web/three.min.js', 'tools/web/OrbitControls.js']
 
 
@@ -324,7 +324,7 @@ job('yxCapitalDonors', 'capital_donors', '-m tools.yxbuild.donors neighborhoods'
                              'street_furniture': ['resources/data/yuanxian/street_furniture/**']})
 job('yxDungeonLoot', 'dungeon_loot', '-m tools.dungeons.loot --out build/generated/dungeon_loot/resources',
     [*DUNGEON_LOOT, 'blueprints/wilderness/dungeons/encounters.json',
-     'tools/dungeons/__init__.py', 'tools/tianheng/components.py',
+     'tools/dungeons/__init__.py', 'tools/tianheng/components.py', 'tools/block_relief.py',
      DATA + 'wilderness/rules.json', DATA + 'exploration/personal_treasure.json',
      DATA + 'spirit_stones/denominations.json', DATA + 'forging/ingots.json',
      DATA + 'alchemy/rules.json', DATA + 'kitchen/rules.json'])

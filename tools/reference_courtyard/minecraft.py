@@ -97,7 +97,7 @@ def generate():
     j(ASSETS/'models/block/courtyard/empty.json',{'textures':{'particle':'yuanxian:block/courtyard/plaster'},'elements':[]})
     j(DATA/'courtyard/assemblies.json',{'format':1,'families':catalog})
     outputs[JAVA/'CourtyardBlocks.java']=generated_blocks(config).encode()
-    for material,spec in materials['materials'].items():outputs[ASSETS/f'textures/block/courtyard/{material}.png']=png_texture(material,spec,materials)
+    for material,spec in materials['materials'].items():outputs[ASSETS/f'textures/block/courtyard/{material}.png']=png_texture(material,spec)
     messages={
         'zh_cn':{'itemGroup.yuanxian.courtyard':'月洞水院 · 建筑构件','tooltip.yuanxian.courtyard.select':'Shift＋右键：选择款式','tooltip.yuanxian.courtyard.size':'整体尺寸：%s × %s × %s 格','screen.yuanxian.courtyard.title':'选择构件款式','screen.yuanxian.courtyard.hint':'每次整体放置消耗 1 个物品'},
         'en_us':{'itemGroup.yuanxian.courtyard':'Moon Gate Courtyard · Building Kit','tooltip.yuanxian.courtyard.select':'Shift + Right-click: choose a variant','tooltip.yuanxian.courtyard.size':'Whole size: %s × %s × %s blocks','screen.yuanxian.courtyard.title':'Choose a Building Variant','screen.yuanxian.courtyard.hint':'Each complete placement consumes one item'}}

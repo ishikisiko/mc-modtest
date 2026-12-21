@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/stairs",
   "textures": {
-    "top": "yuanxian:block/lord_manors/manor_town_cold_edge",
-    "bottom": "yuanxian:block/lord_manors/manor_town_cold_edge",
-    "side": "yuanxian:block/lord_manors/manor_town_cold_edge"
+    "top": "yuanxian:block/lord_manors/manor_town_cold_edge_tread",
+    "bottom": "yuanxian:block/lord_manors/manor_town_cold_edge_tread",
+    "side": "yuanxian:block/lord_manors/manor_town_cold_edge_tread"
   }
 }

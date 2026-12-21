@@ -4,21 +4,8 @@
     "stone_span": 32,
     "joint_width": 1,
     "grain_strength": 0.38,
-    "sand_ripple": 1.7,
-    "wear_width": 7,
-    "wear_blend": 0.72,
     "mortar_shade": 17,
-    "cut_highlight": 5,
-    "sand_edge_width": 28,
-    "step_inset": 9,
-    "inlay_offset": 7,
-    "inlay_width": 1,
-    "plaster_mottle": 1.3,
-    "wood_grain": 3.5,
-    "wood_board_span": 32,
-    "wood_seam": 7,
-    "iron_hammer_span": 8,
-    "iron_hammer_shade": 3.0
+    "cut_highlight": 5
   },
   "materials": [
     {
@@ -195,6 +182,7 @@
       "id": "manor_town_warm_setts",
       "name": "东荒暖灰街石",
       "color": "9e9684",
+      "tread_color": "b0a392",
       "role": "town_paving",
       "sound": "stone",
       "directional": false,
