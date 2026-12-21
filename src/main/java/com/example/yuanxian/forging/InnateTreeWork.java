@@ -18,14 +18,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -33,16 +29,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** Natural root partition and normal block loot remain the owners of forestry work. */
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID)
 public final class InnateTreeWork {
-    private record Leaf(ServerPlayer player, BlockPos pos, long due, boolean protectedLeaf, Item seed, BlockPos root) { }
     private record Material(ItemStack type, List<ItemEntity> drops) { }
     private record MergeKey(ServerLevel level, BlockPos position) { }
-    private static final Map<ServerLevel, List<Leaf>> LEAVES = new HashMap<>();
     private static final Map<MergeKey, List<ItemEntity>> MERGE = new HashMap<>();
 
     private InnateTreeWork() { }
@@ -61,34 +54,11 @@ public final class InnateTreeWork {
     private static boolean sameColumn(BlockPos a, BlockPos b) { return a.getX() == b.getX() && a.getZ() == b.getZ(); }
 
     static void finish(ServerPlayer player, ItemStack tool, WorkshopHarvestSearch.TreePlan tree,
-                       List<BlockPos> cut, int paid, boolean complete, List<ItemEntity> drops, BlockItem expectedSapling) {
+                       List<BlockPos> cut, int paid, boolean complete, List<ItemEntity> drops) {
         String kind = id(tool);
         if (tree == null || tree.roots().isEmpty() || !player.isAlive()) return;
         var root = tree.roots().getFirst();
-        var level = player.serverLevel();
         int chopped = cut.size();
-        if (kind.equals("jindan_jinwu_axe") || kind.equals("huashen_dari_axe")) {
-            var budget = rule(kind, 1);
-            int layers = Math.min(budget.layers(), chopped / (int) budget.value());
-            int count = (int) rule(kind, 2).value() * layers;
-            int radius = kind.equals("jindan_jinwu_axe") ? (int) rule(kind, 0).value() : 5;
-            scheduleLeaves(player, root, radius, count, 2, false,
-                    kind.equals("huashen_dari_axe") ? expectedSapling : null);
-        }
-        if (kind.equals("zhuji_baiqing_lingyun_axe") && hasSaplingNear(level, root)) {
-            var rule = rule(kind, 1);
-            scheduleLeaves(player, root, 2, (int) rule.value(), rule.duration(), true, null);
-        }
-        if (kind.equals("yuanying_qingdi_axe") && expectedSapling != null && level.getBlockState(root).isAir()) {
-            drops.stream().filter(drop -> drop.isAlive() && drop.getItem().is(expectedSapling)).findFirst().ifPresent(drop -> {
-                if (WorkshopToolWork.placeOne(player, root, drop.getItem())) {
-                    WorkshopToolWork.consumeDrop(drop, 1);
-                    BlockPos.betweenClosed(root.offset(-1,-1,-1),root.offset(1,1,1)).forEach(pos -> {
-                        if (level.getBlockState(pos).getBlock() instanceof LeavesBlock leaf) level.scheduleTick(pos, leaf, 1);
-                    });
-                }
-            });
-        }
         if (kind.equals("huashen_taixu_axe")) {
             int groups = Math.min(rule(kind, 1).layers(), chopped / (int) rule(kind, 1).value());
             groups = Math.min(groups, (int) rule(kind, 2).value());
@@ -115,12 +85,6 @@ public final class InnateTreeWork {
 
     private static String id(ItemStack stack) { return InnateGearRules.id(stack).getPath(); }
     private static InnateGearRules.Trait rule(String item, int index) { return InnateGearRules.special(item, index); }
-
-    private static boolean hasSaplingNear(ServerLevel level, BlockPos root) {
-        for (var pos : BlockPos.betweenClosed(root.offset(-1,-1,-1), root.offset(1,1,1)))
-            if (level.hasChunkAt(pos) && level.getBlockState(pos).is(BlockTags.SAPLINGS)) return true;
-        return false;
-    }
 
     private static void refund(ItemStack tool, int paid) {
         if (!tool.isEmpty() && paid > 0) tool.setDamageValue(Math.max(0, tool.getDamageValue() - paid));
@@ -163,56 +127,8 @@ public final class InnateTreeWork {
                 player)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
-    private static boolean withoutSupport(BlockState state) {
-        return state.is(BlockTags.LEAVES) && state.hasProperty(LeavesBlock.DISTANCE) && state.getValue(LeavesBlock.DISTANCE) == 7
-                && !state.getValue(LeavesBlock.PERSISTENT);
-    }
-
-    private static void scheduleLeaves(ServerPlayer player, BlockPos root, int radius, int max, int delay,
-                                       boolean protect, BlockItem seed) {
-        if (max == 0) return;
-        var level = player.serverLevel();
-        var pending = LEAVES.computeIfAbsent(level, ignored -> new ArrayList<>());
-        for (var pos : BlockPos.betweenClosed(root.offset(-radius,-radius,-radius),root.offset(radius,radius,radius))) {
-            if (max == 0 || pending.size() >= 256) break;
-            if (!WorkshopToolWork.accessible(player, pos) || pos.distSqr(root) > radius*radius) continue;
-            var state = level.getBlockState(pos);
-            if (!state.is(BlockTags.LEAVES) || state.getValue(LeavesBlock.PERSISTENT)) continue;
-            if (protect && !withoutSupport(state)) continue;
-            pending.add(new Leaf(player, pos.immutable(), level.getGameTime()+delay, protect, seed, root));
-            max--;
-        }
-    }
-
-    public static boolean holdLeaf(ServerLevel level, BlockPos pos) {
-        return LEAVES.getOrDefault(level, List.of()).stream().anyMatch(t -> t.protectedLeaf && t.pos.equals(pos)
-                && t.due > level.getGameTime());
-    }
-
     @SubscribeEvent
-    public static void settleLeaves(ServerTickEvent.Post event) {
-        for (var entry : LEAVES.entrySet()) {
-            var level = entry.getKey();
-            entry.getValue().removeIf(leaf -> {
-                if (leaf.due > level.getGameTime()) return false;
-                if (!leaf.player.isAlive() || leaf.player.level() != level || !WorkshopToolWork.accessible(leaf.player, leaf.pos)) return true;
-                var state = level.getBlockState(leaf.pos);
-                if (!withoutSupport(state)) return true;
-                if (leaf.protectedLeaf) level.scheduleTick(leaf.pos, state.getBlock(), 1);
-                else {
-                    var drops = Block.getDrops(state, level, leaf.pos, null, leaf.player, ItemStack.EMPTY);
-                    if (level.removeBlock(leaf.pos, false)) {
-                        for (var drop : drops) {
-                            if (leaf.seed != null && drop.is(leaf.seed) && WorkshopToolWork.placeOne(leaf.player, leaf.root, drop))
-                                drop.shrink(1);
-                            if (!drop.isEmpty()) SealToolDrops.popHarvest(leaf.player, leaf.player.getMainHandItem(), leaf.pos, drop);
-                        }
-                    }
-                }
-                return true;
-            });
-        }
-        LEAVES.values().removeIf(List::isEmpty);
+    public static void settleDrops(ServerTickEvent.Post event) {
         MERGE.values().forEach(InnateTreeWork::merge);
         MERGE.clear();
     }
@@ -291,5 +207,4 @@ public final class InnateTreeWork {
         event.cancelWithResult(ItemInteractionResult.CONSUME);
     }
 
-    @SubscribeEvent public static void unload(LevelEvent.Unload event) { LEAVES.remove(event.getLevel()); }
 }

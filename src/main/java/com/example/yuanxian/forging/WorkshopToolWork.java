@@ -26,6 +26,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID)
 public final class WorkshopToolWork {
     private static final Map<UUID, BreakCapture> CAPTURING = new HashMap<>();
+    private static final Map<ServerLevel, BreakCapture> DECAYING = new HashMap<>();
 
     record BreakResult(boolean broken, List<ItemEntity> drops) {
         private static final BreakResult REFUSED = new BreakResult(false, List.of());
@@ -36,6 +37,12 @@ public final class WorkshopToolWork {
         BlockDropsEvent event;
 
         BreakCapture(BlockPos pos) { this.pos = pos; }
+
+        List<ItemEntity> liveDrops(ServerLevel level) {
+            if (event == null || event.isCanceled()) return List.of();
+            return event.getDrops().stream().filter(entity -> entity.isAlive()
+                    && level.getEntity(entity.getUUID()) == entity && !entity.getItem().isEmpty()).toList();
+        }
     }
 
     private WorkshopToolWork() {}
@@ -53,13 +60,22 @@ public final class WorkshopToolWork {
         if (CAPTURING.putIfAbsent(player.getUUID(), capture) != null) return BreakResult.REFUSED;
         try {
             if (!player.gameMode.destroyBlock(pos) || level.getBlockState(pos) == expected) return BreakResult.REFUSED;
-            var event = capture.event;
-            if (event == null || event.isCanceled()) return new BreakResult(true, List.of());
-            var dropped = event.getDrops().stream().filter(entity -> entity.isAlive()
-                    && level.getEntity(entity.getUUID()) == entity && !entity.getItem().isEmpty()).toList();
-            return new BreakResult(true, dropped);
+            return new BreakResult(true, capture.liveDrops(level));
         } finally {
             CAPTURING.remove(player.getUUID());
+        }
+    }
+
+    /** 直接走树叶自身的自然枯萎，保留原版掉落条件、含水方块和相邻挂果枝更新。 */
+    static BreakResult decayLeaf(ServerLevel level, BlockPos pos, BlockState state) {
+        var capture = new BreakCapture(pos);
+        if (DECAYING.putIfAbsent(level, capture) != null) return BreakResult.REFUSED;
+        try {
+            state.randomTick(level, pos, level.random);
+            if (level.getBlockState(pos).is(state.getBlock())) return BreakResult.REFUSED;
+            return new BreakResult(true, capture.liveDrops(level));
+        } finally {
+            DECAYING.remove(level);
         }
     }
 
@@ -74,6 +90,9 @@ public final class WorkshopToolWork {
             var capture = CAPTURING.get(player.getUUID());
             if (capture != null && event.getLevel() == player.serverLevel() && event.getPos().equals(capture.pos))
                 capture.event = event;
+        } else if (event.getBreaker() == null) {
+            var capture = DECAYING.get(event.getLevel());
+            if (capture != null && capture.pos.equals(event.getPos())) capture.event = event;
         }
     }
 

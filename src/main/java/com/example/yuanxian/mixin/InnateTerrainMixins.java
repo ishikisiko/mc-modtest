@@ -51,7 +51,7 @@ public final class InnateTerrainMixins {
     public static class Leaves {
         @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
         private void yuanxian$innateLeaf(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-            if (com.example.yuanxian.forging.InnateTreeWork.holdLeaf(level, pos)) ci.cancel();
+            if (com.example.yuanxian.forging.WorkshopLeafDecay.holdLeaf(level, pos)) ci.cancel();
         }
     }
 }

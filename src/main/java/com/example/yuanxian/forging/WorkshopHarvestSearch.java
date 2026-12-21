@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 final class WorkshopHarvestSearch {
     private static final int MAX_TREE_NODES = 2048;
@@ -51,6 +52,25 @@ final class WorkshopHarvestSearch {
 
     record TreePlan(List<BlockPos> roots, List<BlockPos> logs) {
         private static final TreePlan EMPTY = new TreePlan(List.of(), List.of());
+    }
+
+    /** 原版叶距只沿六个面传播；先把整棵树已伐的原木同时入队。 */
+    static List<BlockPos> leaves(List<BlockPos> cut, Predicate<BlockPos> naturalLeaf) {
+        var seen = new HashSet<>(cut);
+        var queue = new ArrayDeque<>(cut);
+        var leaves = new ArrayList<BlockPos>();
+        for (int distance = 1; distance <= 6 && !queue.isEmpty(); distance++) {
+            for (int n = queue.size(); n > 0; n--) {
+                BlockPos pos = queue.removeFirst();
+                for (Direction face : Direction.values()) {
+                    BlockPos neighbor = pos.relative(face);
+                    if (!seen.add(neighbor) || !naturalLeaf.test(neighbor)) continue;
+                    leaves.add(neighbor);
+                    queue.addLast(neighbor);
+                }
+            }
+        }
+        return leaves;
     }
 
     /** Separate touching crowns by distance to naturally rooted trunks, including 2x2 trunks. */

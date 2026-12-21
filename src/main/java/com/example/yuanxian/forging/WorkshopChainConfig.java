@@ -11,6 +11,7 @@ public final class WorkshopChainConfig {
             "yuanxian:golden_core", "yuanxian:nascent_soul", "yuanxian:spirit_transformation");
     private static final ModConfigSpec.IntValue INITIAL_RADIUS, RADIUS_STEP, INITIAL_COUNT, COUNT_MULTIPLIER;
     private static final List<ModConfigSpec.IntValue> AXE_INTERVALS;
+    private static final ModConfigSpec.IntValue LEAVES_PER_STEP;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> ORE_FAMILIES;
 
     static {
@@ -35,6 +36,8 @@ public final class WorkshopChainConfig {
                 b.defineInRange("golden_core",4,1,200),
                 b.defineInRange("nascent_soul",2,1,200),
                 b.defineInRange("spirit_transformation",1,1,200));
+        LEAVES_PER_STEP = b.comment("每棵树每次加速枯萎的基础叶片数，沿用这把斧子的伐木间隔。")
+                .defineInRange("leaves_per_step", 4, 1, 64);
         b.pop();
         SPEC = b.build();
     }
@@ -52,6 +55,7 @@ public final class WorkshopChainConfig {
         return new PickaxeLimits(radius+rank*step,count);
     }
     static int axeInterval(int rank) { return value(AXE_INTERVALS.get(rank)); }
+    static int leavesPerStep() { return value(LEAVES_PER_STEP); }
     static List<? extends String> oreFamilies() { return value(ORE_FAMILIES); }
 
     private static <T> T value(ModConfigSpec.ConfigValue<T> option) {

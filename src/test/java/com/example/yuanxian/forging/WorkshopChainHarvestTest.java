@@ -37,6 +37,34 @@ class WorkshopChainHarvestTest {
                 p -> !p.equals(origin.east())&&network.contains(p)));
     }
 
+    @Test void leafSearchUsesSixConnectedFacesFromEveryActualCutOnlyOnce() {
+        var a = BlockPos.ZERO;
+        var b = a.above(8);
+        var crown = new HashSet<BlockPos>();
+        for (int i = 1; i <= 7; i++) crown.add(a.east(i));
+        crown.add(b.west());
+        crown.add(a.north().above()); // 只有角相接
+        crown.add(a.south(2)); // 中间隔着空气或永久叶
+        var leaves = WorkshopHarvestSearch.leaves(List.of(a, b), crown::contains);
+        assertEquals(7, leaves.size());
+        assertTrue(leaves.contains(a.east(6)));
+        assertFalse(leaves.contains(a.east(7)));
+        assertTrue(leaves.contains(b.west()));
+        var overlap = WorkshopHarvestSearch.leaves(List.of(a, a.east(8)), crown::contains);
+        assertEquals(7, overlap.size());
+        assertEquals(7, Set.copyOf(overlap).size());
+    }
+
+    @Test void sameTreeLogCountAddsToEveryLeafBatchWithinTheSpecialtyCap() {
+        assertEquals(4, WorkshopChainConfig.leavesPerStep());
+        assertEquals(4, WorkshopLeafDecay.amount("forged_axe", 32));
+        assertEquals(4, WorkshopLeafDecay.amount("jindan_jinwu_axe", 3));
+        assertEquals(6, WorkshopLeafDecay.amount("jindan_jinwu_axe", 4));
+        assertEquals(10, WorkshopLeafDecay.amount("jindan_jinwu_axe", 40));
+        assertEquals(7, WorkshopLeafDecay.amount("huashen_dari_axe", 8));
+        assertEquals(16, WorkshopLeafDecay.amount("huashen_dari_axe", 48));
+    }
+
     @Test void treesKeepTouchingBranchesWithTheirOwnRoot() {
         var root=BlockPos.ZERO;
         var neighbor=root.east(4);

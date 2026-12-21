@@ -49,6 +49,7 @@ public final class WorkshopChainHarvest {
     private static final class Harvest {
         final ServerLevel level;
         final ItemStack tool;
+        final ItemStack axeAtStart;
         final BlockPos origin;
         final BlockState initial;
         final int rank;
@@ -59,6 +60,7 @@ public final class WorkshopChainHarvest {
         WorkshopHarvestSearch.TreePlan innateTree;
         final List<net.minecraft.world.entity.item.ItemEntity> innateDrops = new ArrayList<>();
         final List<BlockPos> chopped = new ArrayList<>();
+        final Set<BlockPos> manualCuts = new HashSet<>();
         int innateWear;
         boolean complete = true;
         long nextTick;
@@ -67,6 +69,7 @@ public final class WorkshopChainHarvest {
                 TagKey<Block> ore){
             this.level=level;
             this.tool=tool;
+            this.axeAtStart=ore==null ? tool.copy() : ItemStack.EMPTY;
             this.origin=origin.immutable();
             this.initial=initial;
             this.rank=rank;
@@ -94,7 +97,11 @@ public final class WorkshopChainHarvest {
                     && !WorkshopToolSpecialties.has(tool,ForgeMark.SEEK_VEIN))) return;
         } else if (!wood(state) || WorkshopHarvestLedger.get(server).playerPlacedLog(pos)) return;
         var jobs=ACTIVE.computeIfAbsent(player.getUUID(),id -> new ArrayDeque<>());
-        if (ore==null && jobs.stream().anyMatch(job -> includes(job,tool,pos))) return;
+        if (ore == null) for (var job : jobs) {
+            if (!includes(job, tool, pos)) continue;
+            if (!pos.equals(job.origin)) job.manualCuts.add(pos.immutable());
+            return;
+        }
         jobs.addLast(new Harvest(server,tool,pos,state,rank,ore));
     }
 
@@ -127,8 +134,9 @@ public final class WorkshopChainHarvest {
         var sapling=sapling(job,plan);
         if (sapling==null || !destroy(player,job,pos,state)) return false;
         job.replant=new Replant(sapling,plan.roots());
+        job.innateTree=plan;
         job.logs=targets(level,plan);
-        if (job.logs.isEmpty()) replant(player,job);
+        if (job.logs.isEmpty()) finishTree(player,job);
         else ACTIVE.computeIfAbsent(player.getUUID(),id -> new ArrayDeque<>()).addLast(job);
         return true;
     }
@@ -178,14 +186,13 @@ public final class WorkshopChainHarvest {
                 }
                 if (!cutNextLog(player,job)){
                     jobs.removeFirst();
-                    finishInnateTree(player, job);
+                    finishTree(player, job);
                     continue;
                 }
                 long nextTick=job.level.getGameTime()+job.interval;
                 if (job.logs.isEmpty()) {
                     jobs.removeFirst();
-                    replant(player,job);
-                    finishInnateTree(player, job);
+                    finishTree(player, job);
                 }
                 if (!jobs.isEmpty()) jobs.getFirst().nextTick=Math.max(jobs.getFirst().nextTick,nextTick);
                 return;
@@ -197,20 +204,27 @@ public final class WorkshopChainHarvest {
 
     private static boolean prepare(ServerPlayer player,Harvest job){
         if (!canHarvest(player,job.level,job.tool)) return false;
-        if (job.logs!=null) return !job.logs.isEmpty();
+        if (job.logs!=null) return true;
         // The mining hook runs before removal. Begin only after the first block has actually changed.
         if (!job.level.hasChunkAt(job.origin) || job.level.getBlockState(job.origin)==job.initial) return false;
         if (job.ore!=null) return true;
         job.innateTree = tree(job);
+        if (job.innateTree.roots().isEmpty()) return false;
         var branch = InnateTreeWork.chooseBranches(player, job.tool, job.origin, job.innateTree);
         job.logs=targets(job.level,new WorkshopHarvestSearch.TreePlan(job.innateTree.roots(), branch));
-        return !job.logs.isEmpty();
+        if (job.logs.isEmpty()) job.nextTick = job.level.getGameTime();
+        return true;
     }
 
     private static boolean cutNextLog(ServerPlayer player,Harvest job){
         var ledger=WorkshopHarvestLedger.get(job.level);
         while (!job.logs.isEmpty() && canHarvest(player,job.level,job.tool)){
             Target target=job.logs.removeFirst();
+            if (job.manualCuts.contains(target.pos()) && job.level.hasChunkAt(target.pos())
+                    && !wood(job.level.getBlockState(target.pos()))) {
+                job.chopped.add(target.pos());
+                continue;
+            }
             if (!ledger.playerPlacedLog(target.pos()) && destroy(player,job,target.pos(),target.state())) return true;
             job.complete=false;
         }
@@ -230,7 +244,7 @@ public final class WorkshopChainHarvest {
                 var result = WorkshopToolWork.breakWithDrops(player, pos, state);
                 if (result.broken()) {
                     job.innateWear += Math.max(0, job.tool.getDamageValue()-wear);
-                    job.chopped.add(pos.immutable());
+                    if (!pos.equals(job.origin)) job.chopped.add(pos.immutable());
                     job.innateDrops.addAll(result.drops());
                     if (job.innateDrops.size() > 512) {
                         SealToolDrops.routeHarvest(player, original, pos, job.innateDrops);
@@ -239,17 +253,27 @@ public final class WorkshopChainHarvest {
                 }
                 return result.broken();
             }
-            return player.gameMode.destroyBlock(pos) && level.getBlockState(pos)!=state;
+            boolean broken = player.gameMode.destroyBlock(pos) && level.getBlockState(pos)!=state;
+            if (broken && job.ore == null && !pos.equals(job.origin)) job.chopped.add(pos.immutable());
+            return broken;
         } finally {
             BREAKING.remove(id);
         }
     }
 
-    private static void finishInnateTree(ServerPlayer player, Harvest job) {
-        if (job.innateTree == null || player.level() != job.level || job.tool.isEmpty()) return;
-        InnateTreeWork.finish(player, job.tool, job.innateTree, List.copyOf(job.chopped),
-                job.innateWear, job.complete, job.innateDrops, sapling(job, job.innateTree));
-        SealToolDrops.routeHarvest(player, job.tool, job.origin, job.innateDrops);
+    private static void finishTree(ServerPlayer player, Harvest job) {
+        if (player.level() != job.level || !player.isAlive()) return;
+        replant(player, job);
+        if (!job.tool.isEmpty()) {
+            InnateTreeWork.finish(player, job.tool, job.innateTree, job.chopped,
+                    job.innateWear, job.complete, job.innateDrops);
+        }
+        if (job.complete && job.chopped.size() == job.innateTree.logs().size() + 1
+                && !job.initial.is(Blocks.CRIMSON_STEM) && !job.initial.is(Blocks.WARPED_STEM)) {
+            WorkshopLeafDecay.start(player, job.axeAtStart, job.chopped, job.innateTree.roots().getFirst(),
+                    job.interval, job.innateDrops, sapling(job, job.innateTree));
+        }
+        SealToolDrops.routeHarvest(player, job.axeAtStart, job.origin, job.innateDrops);
     }
 
     private static WorkshopHarvestSearch.TreePlan tree(Harvest job){
@@ -259,16 +283,29 @@ public final class WorkshopChainHarvest {
         boolean mangrove=trunk.is(Blocks.MANGROVE_LOG);
         boolean fungus=trunk.is(Blocks.CRIMSON_STEM) || trunk.is(Blocks.WARPED_STEM);
         boolean thick=trunk.is(Blocks.DARK_OAK_LOG) || trunk.is(Blocks.SPRUCE_LOG) || trunk.is(Blocks.JUNGLE_LOG);
-        return WorkshopHarvestSearch.tree(job.origin,pos -> {
+        var missingRoots = new HashSet<BlockPos>();
+        var tree = WorkshopHarvestSearch.tree(job.origin,pos -> {
             if (!level.hasChunkAt(pos) || ledger.playerPlacedLog(pos)) return false;
             return level.getBlockState(pos).is(trunk.getBlock());
         },pos -> {
-            var below=level.getBlockState(pos.below());
-            return below.is(BlockTags.DIRT) || below.is(BlockTags.SAND) || below.is(BlockTags.NYLIUM)
-                    || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.FARMLAND)
-                    || below.getBlock() instanceof SpiritSoilBlock || mangrove && (below.is(Blocks.MANGROVE_ROOTS)
-                            || below.is(Blocks.MUDDY_MANGROVE_ROOTS));
+            var below = level.getBlockState(pos.below());
+            if (supportsTrunk(below, mangrove)) return true;
+            // 先用普通工具砍走最下面一节时，保留剩余树干的独立归属和原来的补种位置。
+            if (fungus || pos.below().equals(job.origin) || !below.isAir()
+                    || !supportsTrunk(level.getBlockState(pos.below(2)), mangrove)) return false;
+            missingRoots.add(pos);
+            return true;
         },pos -> hasCrown(level,pos,fungus),thick);
+        if (missingRoots.isEmpty()) return tree;
+        var roots = tree.roots().stream().map(pos -> missingRoots.contains(pos) ? pos.below() : pos).toList();
+        return new WorkshopHarvestSearch.TreePlan(roots, tree.logs());
+    }
+
+    private static boolean supportsTrunk(BlockState below, boolean mangrove) {
+        return below.is(BlockTags.DIRT) || below.is(BlockTags.SAND) || below.is(BlockTags.NYLIUM)
+                || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.FARMLAND)
+                || below.getBlock() instanceof SpiritSoilBlock || mangrove && (below.is(Blocks.MANGROVE_ROOTS)
+                        || below.is(Blocks.MUDDY_MANGROVE_ROOTS));
     }
 
     private static ArrayDeque<Target> targets(ServerLevel level,WorkshopHarvestSearch.TreePlan plan){
