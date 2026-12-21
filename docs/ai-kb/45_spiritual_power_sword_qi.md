@@ -1,4 +1,4 @@
-# Spiritual Power and Sword Qi (0.46.0)
+# 灵力与剑气诀
 
 The first active-technique runtime connects a bounded spiritual-power pool to
 one learned sword-family skill. Melee and movement dodge remain free. The
@@ -47,56 +47,17 @@ the upper-left corner in cultivation combat mode or briefly after a balance
 change, with a gold charge indicator and refusal flash.
 `QiBarLayout` contains the separately tested screen arithmetic.
 
-## Learned sword skill
+## 剑气诀的施放与独立飞行
 
-`CombatSkillDefinition` is bundled skill data. The linked active technique owns
-its base cost; charge scales cost, width, height, damage and range. Since 0.56.0-fix5,
-the configured base range is 20 blocks and the existing 1.5 charge scale gives
-30 blocks at full charge; intermediate charge interpolates continuously (quantized
-to the server charge byte). Travel ticks, external active window and final-step
-clamping use that same scaled range. The client still follows server positions. Weapon and school family
-resolution authorizes the action, without a named-item branch. `CombatSkillSession`
-tracks charge/release and wave travel alongside the existing `CombatSession`.
-`CombatWaveResolver` handles advancing collision, and the existing damage policy,
-dodge window and per-session target bookkeeping remain authoritative.
+[技能配置](../../src/main/resources/data/yuanxian/combat/skill/jianqi_jue.json)决定蓄力、弹道、倍率、命中人数和动作；功法定义给出基础耗灵，熟练度和升炼按既有成长规则修正。入门时按住右键或已绑定的技能键，20 刻蓄满后自动出剑，也可提前松手。入门基础射程为 30 格，蓄满后为 45 格；全宽从 6 格增至 9 格，全高从 1.3 格增至 1.95 格，最多命中 6 个目标。伤害倍率从 0.9 增至 1.35，按出剑时的攻击面板和本次招式加成结算。中间档按服务器蓄力字节插值。
 
-`CombatChargeIntentPayload`, `CombatReleaseIntentPayload` and
-`CombatCancelChargeIntentPayload` are empty. The
-server determines elapsed charge, direction, cost, damage and collision. Release
-or full charge starts one action; a duplicate release cannot deduct twice.
-Invalidating the charge cancels without spending. Opening a GUI or losing
-window focus sends one cancel intent; `QiUseLatch` requires a key-up before
-another charge press. The server cancels only a still-charging session, never
-refunds a released action, and never lets this intent interrupt its wave. Client input intercepts the
-use action only for a learned matching skill in cultivation combat mode;
-ordinary scripture and NPC interactions retain their existing path. Presentation
-uses server state and `ClientCombatClock`, never a client damage calculation.
-Protocol 17 adds the clientbound skill phases. `SwordQiWaveRenderer` draws a
-crescent mesh between received positions without extrapolating through a wall.
-Since 0.46.2 its thicker body and brighter leading edge improve visibility;
-the mesh stays inside the received authoritative wave bounds. This changes
-presentation only, not damage, collision, charge cost, speed or range.
-In 0.56.0-fix1 the authored half-width/half-height increase from 1.1/0.25 to
-2.0/0.45. Both the server envelope and the existing crescent renderer consume
-these values: uncharged width/thickness is 4.0/0.9 blocks and full charge is
-6.0/1.35. This is an explicit collision-area change, unlike the earlier cosmetic
-polish. Shape, damage, target cap, cost, speed and range retain their existing rules.
-Wider edges still stop at walls; the full-charge horizontal blade clears flat ground.
-`--preset sword-qi-area` tests authored collision/mesh bounds and mapped lateral,
-vertical, outside-envelope and wall cases without unrelated full-release scenarios.
-Charge uses enchant particles and the HUD; release originally reused the diagonal first/third-person attack clip. In
-0.56.0-fix2 it selects the existing horizontal cut and emits at tick 5, where the
-authored blade crosses forward. Optional `reaction_move` retains the previous
-hitstun/slide/lift independently from the animation; older skill files fall back
-to `feedback_move`. Java and Python data validation cover both references.
-The presentation-only profile `assets/yuanxian/combat/sword_qi_wave.json` owns
-rim colors, thin cross-section, curve and three separated fading wisps. It replaces
-the swollen wedge while preserving fix1's authoritative width/height. RELEASED
-seeds the first visual segment from the server launch point; WAVE packets alone
-advance it, with no pre-release drawing or extrapolation beyond a wall. Direction (yaw and pitch) is frozen at release.
-The full swept envelope is conservative near oblique walls; an edge obstruction
-stops the whole wave. Received damage, weapon/slot changes and incompatible
-actions cancel a charge; cancellation after release does not refund the cost.
+服务器只接受蓄力、释放、取消或绑定槽位意图。蓄力期间禁止疾跑，移速是正常步行的 40%，仍可转向和闪避取消。松手、自动释放、取消、中断或支付失败均解除本招减速，药水和道路效果独立保留。打开界面或失焦时客户端发送取消意图，右键要松开再按才能重新起手。普通经书和 NPC 交互仍走各自入口。
+
+- 人物挥剑占用 5 刻，期间可以正常走动；挥完即可接其他动作。个人冷却从释放起按「剩余出剑准备 + 按本次射程和速度算出的飞行刻数 + 10 刻」计时。入门瞬发 30 刻、蓄满 35 刻。提前撞墙不刷新。
+- `CombatSkillActions.tickWaves` 独立推进已付费的剑气。蓄力时最多预播 3 刻动作，出剑后再等 2 至 5 刻开始飞行，每刻前进 2 格，末段截到剩余射程。释放时冻结实际朝向，不自动抬高；准星下压 5° 时，离平地 1.2 格发出的剑气约在水平方向 13.72 格处触地。
+- 弹道携带本次出剑的武器、攻击属性、命中记录和心法结算标记。出剑后换手、受击或接普攻不会收回已发出的剑气。普通命中只给原剑计一次耐久，熟练度和回灵分别按本次施放领取一次。死亡、断线、换维度和退出战斗模式清理弹道。
+- `CombatWaveResolver` 按中心线段寻找最早的方块碰撞面。对实体仍用原宽高和整段扫掠，按接触时间和实体编号排序，墙与目标同时接触时墙优先。侧面掩体不会截停弹道，宽度内的敌人仍可能被扫中。天命剑气、逐条导引弹道、掐诀飞弹与圆满追加波使用相同规则，具体见[招式清单](../features/block-relief-and-qol-plan.md#剑气基础法术和圆满派生)。
+- `RELEASED` 提供起点，`WAVE` 提供服务器的实际推进位置。客户端只在相邻位置间插值。挥剑结束清除动作记录，飞行画面仍按后续位置更新；`reaction_move` 单独决定受击反应。表现参数在 `assets/yuanxian/combat/sword_qi_wave.json`。
 
 ## Commands and evidence
 
@@ -189,8 +150,7 @@ is used. The partial tick is pinned when PAL reaches the held key.
 
 On release, the existing charge byte reconstructs the completed prefix. With a
 positive charge pose, charge duration is bounded to 255 ticks so integer server
-charge ages reconstruct exactly. Both `CombatSkillSession.waveActive` and the
-external attack window use `release_ticks - completed_prefix`. The animation/trail
+charge ages reconstruct exactly. `CombatSkillSession.waveActive` uses `release_ticks - completed_prefix`. The animation/trail
 starts at that prefix, so total visual contact remains at tick 5, with two ticks
 remaining after a fully prepared coil. Quick taps use their partial preparation.
 GUI/weapon/damage cancellation and lifecycle removal clear the held pose; the local
