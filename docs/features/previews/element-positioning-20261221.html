@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五行法术定位</title>
+<style>
+:root{
+  --fg:var(--foreground,#1c1c1c);
+  --sub:var(--muted-foreground,#666);
+  --line:var(--border,#e3e3e3);
+  --box:var(--card,#fff);
+  --r:var(--radius,10px);
+  --metal:#c49a1f;--wood:#3e9a59;--water:#3a80c2;--fire:#d0503a;--earth:#a5722f;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.65 var(--font-sans,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif)}
+h2{font-size:15px;font-weight:650;margin:0 0 10px;letter-spacing:.5px}
+h2 small{font-weight:400;color:var(--sub);font-size:12.5px;margin-left:8px;letter-spacing:0}
+section{margin:0 0 26px}
+p{margin:0}
+.note{color:var(--sub);font-size:13px;margin-top:10px}
+.box{background:var(--box);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+
+/* 器与术 */
+.lines{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.line .tag{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+  font-size:18px;font-weight:700;margin-right:10px;flex:none}
+.line .head{display:flex;align-items:center;margin-bottom:8px}
+.line .head b{font-size:15px}
+.line .head span{color:var(--sub);font-size:12.5px;display:block;line-height:1.3}
+.qi .tag{background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.shu .tag{background:linear-gradient(135deg,color-mix(in srgb,var(--fire) 30%,transparent),color-mix(in srgb,var(--water) 30%,transparent))}
+.line ul{margin:0;padding-left:18px}
+.line li{margin:2px 0}
+
+/* 兵修 法修 */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--box)}
+.cmp th,.cmp td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp tr:last-child td{border-bottom:0}
+.cmp thead th{font-size:13.5px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.cmp td:first-child{color:var(--sub);white-space:nowrap;width:86px;font-size:13px}
+.cmp td:nth-child(3){background:color-mix(in srgb,var(--water) 6%,transparent)}
+.cmp thead th:nth-child(3){background:color-mix(in srgb,var(--water) 12%,transparent)}
+
+/* 五系 */
+.grid5{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--box)}
+.grid5 .row{display:grid;grid-template-columns:64px repeat(4,1fr);border-bottom:1px solid var(--line)}
+.grid5 .row:last-child{border-bottom:0}
+.grid5 .hd{background:color-mix(in srgb,var(--fg) 5%,transparent);font-size:12.5px;color:var(--sub);font-weight:600}
+.grid5 .hd div{padding:8px 12px}
+.grid5 .el{position:relative}
+.grid5 .el::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.grid5 .g{display:flex;align-items:center;justify-content:center;padding:10px 0 10px 4px}
+.grid5 .glyph{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.grid5 .cell{padding:10px 12px;font-size:13.5px;line-height:1.5}
+.grid5 .cell em{font-style:normal;font-weight:650;color:color-mix(in srgb,var(--c) 72%,var(--fg));display:block;font-size:13px}
+.grid5 .now{grid-column:2 / -1;padding:0 12px 9px;font-size:12px;color:var(--sub);margin-top:-4px}
+.grid5 .lbl{display:none}
+.metal{--c:var(--metal)}.wood{--c:var(--wood)}.water{--c:var(--water)}.fire{--c:var(--fire)}.earth{--c:var(--earth)}
+
+/* 相克 */
+.ke{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:center}
+.ke svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.ke svg text{font-family:inherit}
+.rules{display:flex;flex-direction:column;gap:10px}
+.rules .box{padding:12px 14px}
+.rules b{display:block;margin-bottom:3px;font-size:13.5px}
+.mon{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mon span{font-size:12.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+
+/* 器物 */
+.gear{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gear b{display:block;margin-bottom:4px}
+
+.next{border-left:3px solid var(--fg);padding:4px 0 4px 12px;color:var(--sub)}
+.next b{color:var(--fg)}
+
+@media (max-width:560px){
+  .lines,.gear,.ke{grid-template-columns:1fr}
+  .grid5 .hd{display:none}
+  .grid5 .row{grid-template-columns:56px 1fr 1fr}
+  .grid5 .g{grid-row:span 2}
+  .grid5 .now{grid-column:2 / -1}
+  .grid5 .lbl{display:inline;color:var(--sub);font-size:12px;margin-right:4px}
+}
+</style>
+</head>
+<body>
+
+<section>
+  <h2>修士战斗分两条线<small>相互独立，谁都可以两边修</small></h2>
+  <div class="lines">
+    <div class="box line qi">
+      <div class="head"><div class="tag">器</div><div><b>兵器出手</b><span>剑、枪、拳，以及以后加的兵器</span></div></div>
+      <ul><li>普攻与兵器绝技</li><li>伤害以物理为主</li></ul>
+    </div>
+    <div class="box line shu">
+      <div class="head"><div class="tag">术</div><div><b>五行法术</b><span>从身上掐诀放出，不经过兵器</span></div></div>
+      <ul><li>金木水火土各是一套完整的术</li><li>伤害是五行</li></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>主修哪条线，决定怎么打</h2>
+  <div style="overflow-x:auto">
+  <table class="cmp">
+    <thead><tr><th></th><th>兵修 · 主修器</th><th>法修 · 主修术</th></tr></thead>
+    <tbody>
+      <tr><td>左键普攻</td><td>兵器连招</td><td>本系掐诀连招（空手或持法器）</td></tr>
+      <tr><td>技能键</td><td>兵器绝技为主，可插几门五行法术</td><td>全部是五行法术</td></tr>
+      <tr><td>五行法术</td><td>辅助：补远程、护体、控制，类似死神的鬼道</td><td>主要的攻击和生存手段</td></tr>
+      <tr><td>核心天赋</td><td>兵器资质</td><td>灵根</td></tr>
+      <tr><td>装备</td><td>兵器</td><td>法器</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">不选职业，也不锁定。拿兵器时左键是兵器连招，空手或拿法器时左键是掐诀。资质、心法和技能键投在哪边，就是哪种修士；兼修要在两边分配技能键和灵力。</p>
+</section>
+
+<section>
+  <h2>五系都有完整的攻击、生存和控制<small>区别在特性</small></h2>
+  <div class="grid5">
+    <div class="row hd"><div></div><div>攻击</div><div>生存</div><div>控制</div><div>掐诀普攻</div></div>
+    <div class="row el metal"><div class="g"><div class="glyph">金</div></div><div class="cell"><em><span class="lbl">攻击</span>锐利</em>贯穿、削甲</div><div class="cell"><em><span class="lbl">生存</span>坚硬</em>金罡挡伤并反震</div><div class="cell"><em><span class="lbl">控制</span>锁</em>短时定住</div><div class="cell"><em><span class="lbl">掐诀普攻</span>金针</em>连射，直线贯穿</div><div class="now">现有基础招：金芒术 · 金罡障 · 破阵金轮 · 万刃界</div></div>
+    <div class="row el wood"><div class="g"><div class="glyph">木</div></div><div class="cell"><em><span class="lbl">攻击</span>蔓延</em>寄种侵蚀后收割</div><div class="cell"><em><span class="lbl">生存</span>生长</em>持续回复、藤甲</div><div class="cell"><em><span class="lbl">控制</span>缠</em>藤缚拉回</div><div class="cell"><em><span class="lbl">掐诀普攻</span>种子弹</em>命中留下寄种</div><div class="now">现有基础招：灵种术 · 青木衣 · 枯荣引 · 青藤界</div></div>
+    <div class="row el water"><div class="g"><div class="glyph">水</div></div><div class="cell"><em><span class="lbl">攻击</span>绵密</em>多段连击、迟滞</div><div class="cell"><em><span class="lbl">生存</span>化解</em>卸力减伤、加速脱身</div><div class="cell"><em><span class="lbl">控制</span>推、冻</em>潮涌推移、冻结</div><div class="cell"><em><span class="lbl">掐诀普攻</span>水刃</em>连段，叠加迟滞</div><div class="now">现有基础招：水刃术 · 流水障 · 沧浪冲 · 寒潮界</div></div>
+    <div class="row el fire"><div class="g"><div class="glyph">火</div></div><div class="cell"><em><span class="lbl">攻击</span>猛烈</em>灼痕、引爆、范围</div><div class="cell"><em><span class="lbl">生存</span>驱离</em>回焰推开近身的人</div><div class="cell"><em><span class="lbl">控制</span>阻</em>火墙挡路</div><div class="cell"><em><span class="lbl">掐诀普攻</span>火弹</em>命中附灼痕</div><div class="now">现有基础招：灵火术 · 回焰障 · 爆焰术 · 赤焰界</div></div>
+    <div class="row el earth"><div class="g"><div class="glyph">土</div></div><div class="cell"><em><span class="lbl">攻击</span>沉重</em>震击、破架</div><div class="cell"><em><span class="lbl">生存</span>厚实</em>护盾最强、抗击退</div><div class="cell"><em><span class="lbl">控制</span>阻、陷</em>立墙、陷足</div><div class="cell"><em><span class="lbl">掐诀普攻</span>岩块</em>出手慢、击退重</div><div class="now">现有基础招：岩弹术 · 厚土障 · 镇岳印 · 流砂界</div></div>
+  </div>
+  <p class="note">各系总强度拉平，特性的强弱以后细调。现在主要缺掐诀普攻，以及部分系的控制和脱身手段。</p>
+</section>
+
+<section>
+  <h2>相克与怪物五行</h2>
+  <div class="ke">
+    <svg viewBox="0 0 300 290" role="img" aria-label="五行相克：金克木，木克土，土克水，水克火，火克金">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1.6" fill="none" opacity=".55" marker-end="url(#ah)" style="color:var(--fg)">
+        <line x1="159.3" y1="70.5" x2="202.7" y2="204.1"/>
+        <line x1="189.2" y1="219.7" x2="75.6" y2="137.2"/>
+        <line x1="77.3" y1="116.6" x2="217.7" y2="116.6"/>
+        <line x1="228.4" y1="134.3" x2="114.8" y2="216.8"/>
+        <line x1="95.8" y1="208.8" x2="139.2" y2="75.3"/>
+      </g>
+      <g font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="central">
+        <circle cx="150" cy="42" r="26" fill="color-mix(in srgb,var(--wood) 16%,transparent)" stroke="var(--wood)" stroke-width="2"/>
+        <text x="150" y="42" fill="var(--wood)">木</text>
+        <circle cx="252.7" cy="116.6" r="26" fill="color-mix(in srgb,var(--fire) 16%,transparent)" stroke="var(--fire)" stroke-width="2"/>
+        <text x="252.7" y="116.6" fill="var(--fire)">火</text>
+        <circle cx="213.5" cy="237.4" r="26" fill="color-mix(in srgb,var(--earth) 16%,transparent)" stroke="var(--earth)" stroke-width="2"/>
+        <text x="213.5" y="237.4" fill="var(--earth)">土</text>
+        <circle cx="86.5" cy="237.4" r="26" fill="color-mix(in srgb,var(--metal) 16%,transparent)" stroke="var(--metal)" stroke-width="2"/>
+        <text x="86.5" y="237.4" fill="var(--metal)">金</text>
+        <circle cx="47.3" cy="116.6" r="26" fill="color-mix(in srgb,var(--water) 16%,transparent)" stroke="var(--water)" stroke-width="2"/>
+        <text x="47.3" y="116.6" fill="var(--water)">水</text>
+      </g>
+      <text x="150" y="282" font-size="12" text-anchor="middle" fill="var(--sub)">箭头指向被克的一系</text>
+    </svg>
+    <div class="rules">
+      <div class="box"><b>相克</b>攻击被克的一系加伤，攻击同系打折。兵器带的五行也参与。</div>
+      <div class="box"><b>怪物补上五行</b>每种怪物有攻击属性（物理或某一行）和对应抗性。
+        <div class="mon"><span>北原寒系：抗水，怕土</span><span>魔域火系：抗火，怕水</span></div>
+      </div>
+      <div class="box"><b>防具随之有用</b>金乌、太阴套装，御法符文，御炎丹这些五行抗性，在野外开始起作用。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>兵器与法器</h2>
+  <div class="gear">
+    <div class="box"><b>兵器</b>以物理为主，可以带一行五行作为特性（现有的转火、转金词条），用来参与相克。兵器的定位不变。</div>
+    <div class="box"><b>法器</b>法修的兵器，决定掐诀普攻的形态和强度。放五行法术不需要法器，空手也能掐诀，普攻弱一些。</div>
+  </div>
+</section>
+
+<div class="next"><b>下一步</b>　按这个定位展开每一系的具体招式配置，数值放到最后。</div>
+
+</body>
+</html>
