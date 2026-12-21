@@ -17,6 +17,7 @@
     "PillCooldownOverlayMixin"
   ],
   "mixins": [
+    "QuickSlotPickupMixin",
     "WaystoneFeesMixin",
     "EstatePlayerMovementMixin",
     "EstatePhysicalMovementMixin",

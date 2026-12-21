@@ -3,7 +3,6 @@ package com.example.yuanxian.talisman;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -11,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import com.example.yuanxian.talisman.TalismanTravel.WaystoneEntry;
 
-/** 客户端只提交当页按钮编号；UUID、坐标、手持物与权限均由服务器重新核对。 */
+/** 客户端只提交当页按钮编号；UUID、坐标、原符箓与权限均由服务器重新核对。 */
 public final class TalismanTravelMenu extends AbstractContainerMenu {
     public static final int PAGE_SIZE = 6, PREVIOUS = 100, NEXT = 101;
     public static final int WIDTH = 320, HEIGHT = 244;
@@ -19,18 +18,18 @@ public final class TalismanTravelMenu extends AbstractContainerMenu {
     private final int page, pages;
     private final Player owner;
     private final Level openedIn;
-    private final InteractionHand hand;
+    private final TalismanTravel.Source source;
     private final ItemStack held;
 
     public TalismanTravelMenu(int id, Inventory inv, RegistryFriendlyByteBuf buffer) {
         this(id, inv, null, ItemStack.EMPTY, readEntries(buffer), buffer.readVarInt(), buffer.readVarInt());
     }
-    public TalismanTravelMenu(int id, Inventory inv, InteractionHand hand, ItemStack held,
+    TalismanTravelMenu(int id, Inventory inv, TalismanTravel.Source source, ItemStack held,
             List<WaystoneEntry> entries, int page, int pages) {
         super(TalismanContent.TRAVEL_MENU.get(), id);
         if (entries.size() > PAGE_SIZE || page < 0 || pages < 1 || page >= pages) throw new IllegalArgumentException("石碑列表页无效");
         this.entries = List.copyOf(entries); this.page = page; this.pages = pages;
-        this.owner = inv.player; this.openedIn = inv.player.level(); this.hand = hand; this.held = held;
+        this.owner = inv.player; this.openedIn = inv.player.level(); this.source = source; this.held = held;
     }
     public static int pageCount(int size) { return Math.max(1, (int) ((size + (long) PAGE_SIZE - 1) / PAGE_SIZE)); }
     public static <T> List<T> page(List<T> all, int index) {
@@ -58,16 +57,16 @@ public final class TalismanTravelMenu extends AbstractContainerMenu {
     public int pages() { return pages; }
     @Override public boolean stillValid(Player p) {
         return p == owner && p.level() == openedIn && p.isAlive() && !p.isSpectator()
-                && (p.level().isClientSide() || hand != null && p.getItemInHand(hand) == held && held.is(TalismanContent.HOME.get()));
+                && (p.level().isClientSide() || source != null && source.read(p) == held && held.is(TalismanContent.HOME.get()));
     }
     @Override public boolean clickMenuButton(Player p, int button) {
         if (!(p instanceof ServerPlayer server) || server.containerMenu != this || !stillValid(p)) return false;
-        if (button == PREVIOUS && page > 0) return TalismanTravel.openHome(server, hand, page - 1);
-        if (button == NEXT && page + 1 < pages) return TalismanTravel.openHome(server, hand, page + 1);
+        if (button == PREVIOUS && page > 0) return TalismanTravel.openHome(server, source, page - 1);
+        if (button == NEXT && page + 1 < pages) return TalismanTravel.openHome(server, source, page + 1);
         if (button < 0 || button >= entries.size()) return false;
         var destination = entries.get(button).id();
         server.closeContainer();
-        return TalismanTravel.home(server, hand, destination);
+        return TalismanTravel.home(server, source, destination);
     }
     @Override public ItemStack quickMoveStack(Player p, int index) { return ItemStack.EMPTY; }
 }

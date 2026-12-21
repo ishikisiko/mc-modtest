@@ -52,6 +52,11 @@ public final class TalismanCommands {
         j.addProperty("currentPower", CultivationService.getProfile(player).currentSpiritualPower());
         j.addProperty("shieldTotal", com.example.yuanxian.combat.foundation.ShieldRuntime.total(player));
         j.addProperty("useCooldown", TalismanRuntime.coolingDown(player));
+        JsonArray cooling = new JsonArray();
+        for (var form : TalismanForm.values()) {
+            if (TalismanRuntime.coolingDown(player, form)) cooling.add(form.id());
+        }
+        j.add("coolingForms", cooling);
         j.addProperty("waystonesAvailable", TalismanTravel.waystonesAvailable());
         var mark = (player.hasData(TalismanContent.RECALL_MARK.get())
                 ? player.getData(TalismanContent.RECALL_MARK.get()) : RecallMark.EMPTY).point();

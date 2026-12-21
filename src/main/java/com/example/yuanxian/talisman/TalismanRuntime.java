@@ -52,13 +52,13 @@ public final class TalismanRuntime {
         if (p.getServer() == null || !p.getServer().isSameThread() || !p.isAlive() || p.isSpectator() || stack.isEmpty()) return false;
         var r = TalismanRules.get(); int quality = TalismanQuality.get(stack);
         if (!variant.allows(p)) return refused(p, "修为不足，无法使用这张符");
-        if (!ready(p)) return false;
         var form = variant.form();
+        if (!ready(p, form)) return false;
         if (form == TalismanForm.WARD) {
             float shield = (float) r.battle(form, "amount", variant.realm(), quality);
             if (!ShieldRuntime.grantPaid(p, SHIELD_SOURCE, shield, r.ticks("ward", "duration_ticks"),
                     () -> CultivationService.spendSpiritualPower(p, r.use("activation_power")))) return refused(p, "护盾暂不可用");
-            committed(p, stack);
+            committed(p, stack, form);
             p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .7F, 1.2F);
             p.displayClientMessage(net.minecraft.network.chat.Component.literal("护身符已生效 · 同源护盾已替换"), true); return true;
         }
@@ -67,7 +67,7 @@ public final class TalismanRuntime {
             Runnable effect = TalismanBattle.prepare(p, variant, quality);
             if (effect == null) return refused(p, "当前没有有效施符目标");
             if (!CultivationService.spendSpiritualPower(p, r.use("activation_power"))) return false;
-            committed(p, stack);
+            committed(p, stack, form);
             effect.run();
             return true;
         }
@@ -90,37 +90,26 @@ public final class TalismanRuntime {
         state.put(id, seal);
         if (!p.serverLevel().addFreshEntity(marker)) { state.remove(id); marker.discard(); return false; }
         if (!CultivationService.spendSpiritualPower(p, r.use("activation_power"))) { remove(state, seal); return refused(p, "激活符箓所需灵力不足"); }
-        committed(p, stack);
+        committed(p, stack, form);
         p.displayClientMessage(net.minecraft.network.chat.Component.literal(lightning ? "引雷符落定 · 雷光将至" : "镇步符已布下 · 潜行空手右击可收回"), true);
         return true;
     }
-    private static void committed(ServerPlayer p, ItemStack stack) {
-        var used = stack.getItem();
+    private static void committed(ServerPlayer p, ItemStack stack, TalismanForm form) {
         stack.consume(1, p);
-        cooldown(p);
-        if (!p.getCooldowns().isOnCooldown(used))
-            p.getCooldowns().addCooldown(used, TalismanRules.get().use("cooldown_ticks"));
+        TalismanContent.startCooldown(p, form);
     }
+    /** 只供诊断汇总。实际施放只检查对应符式。 */
     public static boolean coolingDown(ServerPlayer p) {
-        return p.getCooldowns().isOnCooldown(TalismanContent.LIGHTNING.get())
-                || p.getCooldowns().isOnCooldown(TalismanContent.SNARE.get())
-                || p.getCooldowns().isOnCooldown(TalismanContent.WARD.get())
-                || p.getCooldowns().isOnCooldown(TalismanContent.HOME.get())
-                || p.getCooldowns().isOnCooldown(TalismanContent.RECALL.get());
+        return Arrays.stream(TalismanForm.values()).anyMatch(form -> coolingDown(p, form));
     }
-    static boolean ready(ServerPlayer p) {
-        boolean cooldown = coolingDown(p);
+    static boolean coolingDown(ServerPlayer p, TalismanForm form) {
+        return p.getCooldowns().isOnCooldown(TalismanContent.baseItem(form));
+    }
+    static boolean ready(ServerPlayer p, TalismanForm form) {
+        boolean cooldown = coolingDown(p, form);
         if (!TalismanUsePolicy.ready(true, cooldown, CultivationService.getProfile(p).currentSpiritualPower(), TalismanRules.get().use("activation_power")))
-            return refused(p, cooldown ? "符箓尚在共用施放间隔" : "激活符箓所需灵力不足");
+            return refused(p, cooldown ? "这种符箓还在冷却" : "激活符箓所需灵力不足");
         return true;
-    }
-    static void cooldown(ServerPlayer p) {
-        int ticks = TalismanRules.get().use("cooldown_ticks");
-        p.getCooldowns().addCooldown(TalismanContent.LIGHTNING.get(), ticks);
-        p.getCooldowns().addCooldown(TalismanContent.SNARE.get(), ticks);
-        p.getCooldowns().addCooldown(TalismanContent.WARD.get(), ticks);
-        p.getCooldowns().addCooldown(TalismanContent.HOME.get(), ticks);
-        p.getCooldowns().addCooldown(TalismanContent.RECALL.get(), ticks);
     }
     private static boolean refused(ServerPlayer p, String text) { p.displayClientMessage(net.minecraft.network.chat.Component.literal(text), true); return false; }
     private static long clock(MinecraftServer s) { return s.overworld().getGameTime(); }

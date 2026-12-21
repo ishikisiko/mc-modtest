@@ -206,6 +206,7 @@ public final class CombatDodgeService {
             player.setDeltaMovement(forward.x * speed, GROUND_PRESS, forward.z * speed);
             com.example.yuanxian.equipment.immortal.ArmorSetCombat.groundDodge(player, direction, player.position());
         }
+        com.example.yuanxian.quickuse.QuickUseRuntime.interrupt(player);
         player.hurtMarked = true;
         player.setSprinting(false);
 

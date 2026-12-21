@@ -111,8 +111,8 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        // 同一协议还会在原版配方前同步制作与交易表。
-        assertEquals("120", ModPayloads.PROTOCOL_VERSION);
+        // 121 加入丹符速用意图和本人栏位同步。
+        assertEquals("121", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test

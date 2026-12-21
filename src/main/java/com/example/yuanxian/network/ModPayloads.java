@@ -39,7 +39,7 @@ public final class ModPayloads {
     // 协议117增加品质取物器的玩家功法操作与回执。
     // 协议118在原版配方之前同步服务端校验过的制作和交易规则。
     // 协议119增加面板觉醒、灵石袋和街市交易。
-    public static final String PROTOCOL_VERSION = "120";
+    public static final String PROTOCOL_VERSION = "121";
 
     private ModPayloads() {
     }
@@ -57,6 +57,7 @@ public final class ModPayloads {
                 (frame, context) -> context.enqueueWork(() -> com.example.yuanxian.tide.TideViewFrame.receive(frame)));
         com.example.yuanxian.worldplan.landmark.DonghuangTransferIntent.register(registrar);
         com.example.yuanxian.spiritstone.OpenSpiritStoneBag.register(registrar);
+        com.example.yuanxian.quickuse.QuickUseIntent.register(registrar);
         com.example.yuanxian.exploration.treasure.FragmentFocusPayload.register(registrar);
         registrar.playToClient(MedicineEffectsPayload.TYPE, MedicineEffectsPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> MedicineEffectsPayload.receive(payload)));

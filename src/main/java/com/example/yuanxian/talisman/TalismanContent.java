@@ -90,6 +90,16 @@ public final class TalismanContent {
     public static String formulaId(int index) {
         return VARIANTS.get(index).itemId().substring("talisman_".length());
     }
+    static TalismanItem baseItem(TalismanForm form) {
+        return FORMULAS.get(form.ordinal()).get();
+    }
+    static void startCooldown(ServerPlayer player, TalismanForm form) {
+        int ticks = TalismanRules.get().use("cooldown_ticks");
+        // 原版按物品同步遮罩。同一符式的各境界是不同物品，品质则是堆叠组件。
+        for (int i = 0; i < VARIANTS.size(); i++) {
+            if (VARIANTS.get(i).form() == form) player.getCooldowns().addCooldown(FORMULAS.get(i).get(), ticks);
+        }
+    }
     public static ItemStack result(int recipe, int quality) {
         ItemStack stack = new ItemStack(FORMULAS.get(recipe).get());
         TalismanQuality.apply(stack, quality); return stack;

@@ -1,6 +1,7 @@
 package com.example.yuanxian.combat;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.quickuse.QuickSlots;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -17,6 +18,10 @@ public final class CombatAttachments {
                     .serialize(CombatPreference.CODEC)
                     .copyOnDeath()
                     .build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<QuickSlots>> QUICK_SLOTS =
+            ATTACHMENT_TYPES.register("quick_slots", () -> AttachmentType.builder(() -> QuickSlots.DEFAULT)
+                    .serialize(QuickSlots.CODEC).copyOnDeath().build());
 
     private CombatAttachments() {
     }

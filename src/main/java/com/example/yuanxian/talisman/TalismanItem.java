@@ -18,12 +18,24 @@ public final class TalismanItem extends Item {
         ItemStack stack = p.getItemInHand(hand);
         if (level.isClientSide()) return InteractionResultHolder.success(stack);
         if (!(p instanceof ServerPlayer server)) return InteractionResultHolder.fail(stack);
-        boolean accepted = switch (variant.form()) {
-            case HOME -> TalismanTravel.openHome(server, hand, 0);
-            case RECALL -> p.isShiftKeyDown() ? TalismanTravel.mark(server, hand) : TalismanTravel.recall(server, hand);
-            default -> TalismanRuntime.use(server, stack, variant);
-        };
+        boolean accepted = variant.form() == TalismanForm.RECALL && p.isShiftKeyDown()
+                ? TalismanTravel.mark(server, hand)
+                : activate(server, TalismanTravel.Source.hand(hand));
         return accepted ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
+    }
+
+    public boolean useFromSlot(ServerPlayer player, int slot) {
+        return activate(player, TalismanTravel.Source.slot(slot));
+    }
+
+    private boolean activate(ServerPlayer player, TalismanTravel.Source source) {
+        var stack = source.read(player);
+        if (!stack.is(this)) return false;
+        return switch (variant.form()) {
+            case HOME -> TalismanTravel.openHome(player, source, 0);
+            case RECALL -> TalismanTravel.recall(player, source);
+            default -> TalismanRuntime.use(player, stack, variant);
+        };
     }
     @Override public InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
         if (context.getPlayer() == null || variant.form() != TalismanForm.HOME && variant.form() != TalismanForm.RECALL)
@@ -71,6 +83,7 @@ public final class TalismanItem extends Item {
             out.add(Component.literal("传送成功时付费，需要安装 Waystones"));
         if (variant.form() == TalismanForm.RECALL)
             out.add(Component.literal("每人保留一个标记，标记免费，传送后保留"));
-        out.add(Component.literal("激活消耗灵力 " + r.use("activation_power") + "，共用间隔 " + r.use("cooldown_ticks") + " 刻"));
+        out.add(Component.literal("消耗 " + r.use("activation_power") + " 点灵力，同种符箓冷却 "
+                + number(r.use("cooldown_ticks") / 20d) + " 秒"));
     }
 }
