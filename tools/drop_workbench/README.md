@@ -10,6 +10,7 @@
 
 - 「功法」分为心法、武技、[五行](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental)、身法和遗迹绝技。心法可按方向、栏位查找，武技按剑、枪、拳掌查找。五行可按金、木、水、火、土和招式类型筛选，例如[五系遁法](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental&kind=escape)。搜索、境界、品阶、系别和所选招式都能随网址分享。
 - 五行目录按法术流派的元素偏向分类。带五行属性的武技、心法、身法和遗迹绝技保留在各自的分类里。常用技的左键普攻和主动施放分开显示。同一门功法只计一次。
+- 选择五行招式即可看动作和特效，例如[九曜坠天](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental&id=yuanxian%3Ajiuyao_zhuitian)和[水刃术](https://assets.ishiki333hhh.win/drop-workbench/#techniques?category=elemental&id=yuanxian%3Ashuiren_shu)。拖动画面旋转视角，双击复位，点左下角的分段可暂停看这一段。放大后可依次查看筛选结果。境界绝技使用演武场的动作和特效时间轴；其余法术和普攻按战斗配置演示，目标站位与飞行距离为示例。
 - 功法目录由当前游戏注册资源、战斗配置、资质和修习规则生成。五境绝技与游戏共用 `tools/realm_arts_preview/arts/` 的分段和倍率数据。切回「怪物掉落」时可继续使用原编辑页面。
 - 「特性」标出招式与心法对状态的用途。点标签可跨类别查看同标签的功法，点传承篇章可直接打开其详情。游戏功法页读取同一份特性定义。
 - 生物列表显示模型缩略图；选中后可切换斜前方、正面、斜后方并放大。全部生物图鉴支持按名称或 ID 搜索，提供三视图 ZIP 下载。

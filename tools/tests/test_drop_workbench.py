@@ -276,6 +276,30 @@ class TechniqueDirectoryTest(unittest.TestCase):
         self.assertEqual('3.5 格', dict(self.technique('raoshen_huohuan')['effect']['stats'])['火环半径'])
         self.assertIn('护体减伤', dict(self.technique('jingang_zhang')['effect']['stats']))
 
+    def test_elemental_previews_use_the_authored_timelines_and_live_cast_steps(self):
+        from tools.realm_arts_preview.build import catalogue
+
+        runtime = json.loads((ROOT / 'src/main/resources/data/yuanxian/combat/elemental_arts.json').read_text())
+        self.assertEqual(runtime['rules'], self.directory['preview_rules'])
+        spells = {art['id']: art['elemental'] for art in runtime['arts']}
+        timelines = {'yuanxian:' + art['id']: art for art in catalogue(ROOT, verbose=False)['arts']}
+        for entry in self.entries.values():
+            with self.subTest(id=entry['id']):
+                if entry['group'] != 'elemental':
+                    self.assertNotIn('preview', entry)
+                    continue
+                preview = entry['preview']
+                if entry['id'] in spells:
+                    self.assertEqual(spells[entry['id']], preview['spell'])
+                    self.assertEqual(runtime['combos'].get(entry['id']), preview['combo'])
+                    self.assertEqual('combo' in entry, bool(preview['combo']))
+                else:
+                    art = timelines[entry['id']]
+                    for key in ('motion', 'events', 'route', 'length', 'revised', 'realmIndex'):
+                        self.assertEqual(art[key], preview[key])
+                    self.assertEqual([step['times'] for step in art['damage']['steps']],
+                                     [step['times'] for step in preview['damage']['steps']])
+
     def test_details_use_runtime_effects_and_merged_learning_thresholds(self):
         sword = self.technique('taibai_jianjing')
         self.assertEqual('筑基', sword['realm'])
@@ -388,6 +412,7 @@ class TechniqueDirectoryTest(unittest.TestCase):
         self.assertEqual('0 点', legacy['触发后续效果时耗灵'])
 
     def test_frontend_builder_exports_a_separate_directory_with_versioned_assets(self):
+        import hashlib
         from tools.drop_workbench.catalogue import write_frontend
 
         with tempfile.TemporaryDirectory() as temporary:
@@ -395,9 +420,14 @@ class TechniqueDirectoryTest(unittest.TestCase):
             base = 'https://assets.ishiki333hhh.win/previews/fixture/'
             write_frontend(ROOT, output, base)
             page = (output / 'index.html').read_text()
-            for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css'):
-                self.assertTrue((output / name).is_file())
-                self.assertIn(base + name + '?v=', page)
+            for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css',
+                         'elemental-viewer.js', 'elemental-player.css'):
+                digest = hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
+                self.assertIn(base + name + '?v=' + digest, page)
+            bundle = (output / 'elemental-viewer.js').read_text()
+            for source in ('stage.js', 'revised.js'):
+                self.assertIn((ROOT / 'tools/realm_arts_preview' / source).read_text(), bundle)
+            self.assertIn('export class ElementalPlayer', bundle)
             directory = json.loads((output / 'techniques.json').read_text())
             self.assertEqual(self.entries.keys(), {entry['id'] for entry in directory['techniques']})
 

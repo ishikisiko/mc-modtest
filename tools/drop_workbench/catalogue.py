@@ -42,11 +42,17 @@ def scene_groups(root):
 def write_frontend(root, out, asset_base=ASSETS):
     frontend = root / 'web/drop-workbench'
     html = (frontend / 'index.html').read_text()
-    for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css'):
-        source = frontend / name
-        digest = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
+    # The same stage and pose functions also feed the game's PAL and effect exporter.
+    stage = root / 'tools/realm_arts_preview'
+    sources = [stage / 'stage.js', stage / 'revised.js',
+               frontend / 'elemental-scenes.js', frontend / 'elemental-player.mjs']
+    viewer = out / 'elemental-viewer.js'
+    viewer.write_text('\n;\n'.join(file.read_text(encoding='utf-8') for file in sources), encoding='utf-8')
+    for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css', 'elemental-player.css', viewer.name):
+        if name != viewer.name:
+            shutil.copy2(frontend / name, out / name)
+        digest = hashlib.sha256((out / name).read_bytes()).hexdigest()[:12]
         html = html.replace(ASSETS + name, asset_base.rstrip('/') + '/' + name + '?v=' + digest)
-        shutil.copy2(source, out / name)
     (out / 'index.html').write_text(html)
     techniques = json.dumps(build_techniques(root), ensure_ascii=False, separators=(',', ':'))
     (out / 'techniques.json').write_text(techniques + '\n', encoding='utf-8')

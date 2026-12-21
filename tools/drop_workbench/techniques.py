@@ -330,6 +330,19 @@ def realm_art_effect(art, weapon_name, realm):
     return {'name': realm + '绝技', 'note': art['gameplay'], 'stats': stats, 'phases': phases}
 
 
+def preview_data(id, timelines, arts, combo):
+    """保留演武场的原始时序和范围。展示文字中的取整、译名不参与动画计算。"""
+    if id in timelines:
+        art = timelines[id]
+        data = {key: art[key] for key in ('id', 'route', 'motion', 'realmIndex', 'length', 'events', 'revised')}
+        damage = art['damage']
+        data['damage'] = {'targets': damage['targets'], 'steps': [
+            {'label': step['label'], 'times': step['times']} for step in damage['steps']
+        ]}
+        return data
+    return {'spell': arts[id]['elemental'], 'combo': combo}
+
+
 def manual_sources(data):
     trade = read_json(data / 'world_sim/tianheng_trade.json')
     regions = defaultdict(list)
@@ -704,7 +717,9 @@ def build(root: Path):
                 entry['group'] = 'elemental'
                 entry['route'] = route
                 entry['kind'] = 'realm' if id in timelines else arts[id]['elemental']['role']
-                if combo := art_docs['elemental']['combos'].get(id):
+                combo = art_docs['elemental']['combos'].get(id)
+                entry['preview'] = preview_data(id, timelines, arts, combo)
+                if combo:
                     entry['combo'] = {
                         'description': elemental['combos'][route]['description'],
                         'range': blocks(combo['range']),
@@ -729,6 +744,7 @@ def build(root: Path):
             for key, (name, text) in CATEGORIES.items()
         ],
         'elemental_kinds': ELEMENTAL_KINDS,
+        'preview_rules': art_docs['elemental']['rules'],
         'grades': [labels[f'screen.yuanxian.cultivation.grade_name.{i}'] for i in range(len(CORE_GRADES))],
         'realms': [[id, realm_names[id]] for id in realm_order],
         'techniques': sorted(entries, key=lambda row: (row['grade'], row['id'])),

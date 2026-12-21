@@ -1,0 +1,255 @@
+.technique-workspace.with-elemental-player {
+    width: clamp(1100px, 100%, 1480px);
+}
+.with-elemental-player .technique-browser {
+    grid-template-columns: .78fr 1.22fr;
+}
+.with-elemental-player .technique-catalogue {
+    position: sticky;
+    top: 12px;
+}
+.with-elemental-player .technique-list {
+    max-height: max(210px, calc(100vh - 495px));
+}
+.with-elemental-player .technique-detail {
+    padding: 18px;
+}
+.with-elemental-player .technique-detail-heading {
+    align-items: center;
+}
+.with-elemental-player .technique-id {
+    margin: 0 0 0 auto;
+    font-size: 11px;
+}
+.elemental-mount {
+    color: var(--muted);
+    margin: 13px 0 16px;
+    font-size: 13px;
+}
+.elemental-mount .ef-field {
+    max-height: max(300px, calc(100vh - 380px));
+}
+.ef-player {
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0f1921;
+    color: #eaf3f7;
+    color-scheme: dark;
+    border: 1px solid #34424f;
+    user-select: none;
+}
+.ef-player [hidden] {
+    display: none;
+}
+.ef-field {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+.ef-battle {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+}
+.ef-battle:active {
+    cursor: grabbing;
+}
+.ef-player :focus-visible {
+    outline: 2px solid var(--element-color);
+    outline-offset: 1px;
+}
+.ef-battle:focus-visible {
+    outline-offset: -2px;
+}
+.ef-inset {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: clamp(60px, 14%, 138px);
+    aspect-ratio: .88;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px #9bb8d452, 0 4px 22px #03061e47;
+    pointer-events: none;
+}
+.ef-tools, .ef-variants, .ef-player .ef-phase {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    background: #0c1525d9;
+    border: 1px solid #acc1de35;
+    border-radius: 6px;
+    gap: 2px;
+}
+.ef-tools {
+    right: 12px;
+    top: 12px;
+}
+.ef-variants {
+    right: 12px;
+    bottom: 12px;
+}
+.ef-player .ef-phase {
+    bottom: 12px;
+    left: 12px;
+    max-width: calc(100% - 24px);
+    font-size: 13px;
+    color: var(--element-color);
+    padding: 6px 7px;
+    line-height: 1.4;
+}
+.ef-phase option {
+    color: #e2edf3;
+    background: #142131;
+}
+.ef-player button, .ef-player select {
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e2edf3;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    padding: 5px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.ef-player button:hover, .ef-player select:hover {
+    background: #acc1de21;
+}
+.ef-player button[aria-pressed="true"] {
+    color: var(--element-color);
+    background: color-mix(in srgb, var(--element-color) 16%, transparent);
+}
+.ef-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 11px;
+    border-top: 1px solid #34424f;
+}
+.ef-controls [data-action="play"] {
+    background: var(--element-color);
+    color: #101921;
+    font-weight: 600;
+    min-width: 52px;
+}
+.ef-controls [data-action="play"]:hover {
+    background: color-mix(in srgb, var(--element-color) 78%, white);
+}
+.ef-controls select {
+    background-color: #1b2934;
+    padding: 5px;
+    font-variant-numeric: tabular-nums;
+}
+.ef-track {
+    flex: 1;
+    position: relative;
+    margin: 0 9px 0 3px;
+    min-width: 0;
+}
+.ef-track input {
+    display: block;
+    appearance: none;
+    background: linear-gradient(to right, var(--element-color) var(--played), #485663 var(--played)) center / 100% 4px no-repeat;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: none;
+    accent-color: var(--element-color);
+}
+.ef-track input::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--element-color);
+    box-shadow: 0 0 0 2px #0b1825;
+}
+.ef-track input::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--element-color);
+    border: 2px solid #0b1825;
+}
+.ef-marks {
+    position: absolute;
+    inset: 0 6px;
+    pointer-events: none;
+}
+.ef-marks i {
+    position: absolute;
+    width: 2px;
+    border-radius: 1px;
+    height: 5px;
+    top: 20px;
+    background: var(--element-color);
+    opacity: .72;
+}
+.ef-time {
+    margin-right: 5px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: #b9cbd8;
+}
+dialog.ef-dialog {
+    width: min(95vw, 1536px);
+    max-width: 97vw;
+    max-height: 96vh;
+    padding: 0;
+    border: 1px solid #415260;
+    border-radius: 10px;
+    background: #101a24;
+    color: #edf4f4;
+    box-sizing: border-box;
+}
+.ef-dialog::backdrop {
+    background: #050c16d9;
+}
+.ef-dialog h2 {
+    font-size: 17px;
+    line-height: 1.5;
+    margin: 0;
+    padding: 9px 14px;
+}
+.ef-gallery:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    padding: 7px;
+}
+.ef-gallery button, .ef-gallery select {
+    font: inherit;
+    font-size: 14px;
+    color: #dfebef;
+    cursor: pointer;
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 5px;
+    background: #192835;
+    border: 1px solid #34424f;
+}
+.ef-gallery select {
+    width: 265px;
+}
+.ef-gallery button:hover {
+    background: #2e4052;
+}
+.ef-dialog .ef-player {
+    border: none;
+    border-top: 1px solid #34424f;
+    border-radius: 0;
+}
+.ef-dialog .ef-field {
+    height: min(864px, calc(94vh - 102px));
+}

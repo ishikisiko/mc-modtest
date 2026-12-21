@@ -27,6 +27,7 @@
     let activeRoute = '';
     let selectedId;
     let entries = [];
+    let player;
 
     function options(select, entries) {
         select.replaceChildren(new Option('全部', ''));
@@ -121,7 +122,51 @@
         return `<span class="technique-element" data-element="${escape(entry.route)}">${escape(entry.elements[0])}</span>`;
     }
 
-    function renderDetail(entry) {
+    function closePreview() {
+        player?.destroy();
+        player = undefined;
+    }
+
+    async function openPreview(entry, mount, results) {
+        try {
+            if (player) {
+                mount.replaceWith(player.mount);
+            } else {
+                const {ElementalPlayer} = await import(view.dataset.elementalViewer);
+                if (!mount.isConnected || view.hidden) return;
+                player = new ElementalPlayer(mount, catalogue.preview_rules, variant => {
+                    const query = {...currentParams(), id: selectedId};
+                    if (variant === 'cast') query.mode = variant;
+                    history.replaceState(null, '', link(query));
+                });
+                // Keep the enlarged view open while the selected technique's details change.
+                view.append(player.dialog);
+            }
+            const params = new URLSearchParams(location.hash.split('?')[1]);
+            const mode = params.get('mode') === 'cast' ? 'cast' : 'combo';
+            player.setGallery(results, id => {
+                location.hash = link({...currentParams(), id});
+            });
+            player.show(entry, mode);
+            if (!player.dialog.open && entry.id === params.get('id') && detail.getBoundingClientRect().top < 0) {
+                detail.scrollIntoView({block: 'start'});
+            }
+        } catch (error) {
+            if (entry.id !== selectedId || view.hidden) return;
+            mount = detail.querySelector('.elemental-mount');
+            closePreview();
+            console.error('五行预览载入失败', error);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = '重新载入招式预览';
+            button.addEventListener('click', () => openPreview(entry, mount, results), {once: true});
+            mount.replaceChildren(button);
+        }
+    }
+
+    function renderDetail(entry, results) {
+        if (!entry?.preview) closePreview();
+        view.classList.toggle('with-elemental-player', !!entry?.preview || category.id === 'elemental' && !activeTag);
         if (!entry) {
             detail.innerHTML = '<p class="technique-empty">没有符合条件的功法。</p>';
             return;
@@ -158,8 +203,10 @@
                 ${elementMark(entry)}
                 <h2>${escape(entry.name)}</h2>
                 <span class="technique-grade" data-grade="${entry.grade}">${escape(catalogue.grades[entry.grade])}</span>
+                ${entry.preview ? `<span class="technique-id mono">${escape(entry.id)}</span>` : ''}
             </div>
-            <p class="technique-id mono">${escape(entry.id)}</p>
+            ${entry.preview ? '<div class="elemental-mount">正在载入招式预览…</div>'
+                : `<p class="technique-id mono">${escape(entry.id)}</p>`}
             ${facts(metadata)}
             ${effects}
             ${phases}
@@ -167,6 +214,7 @@
             ${renderProgressions(entry, section)}
             <section><h3>学习条件</h3>${facts(entry.learning)}</section>
             ${practice}`;
+        if (entry.preview) openPreview(entry, detail.querySelector('.elemental-mount'), results);
     }
 
     function renderResults() {
@@ -203,7 +251,7 @@
                 <span class="technique-grade" data-grade="${row.grade}">${escape(catalogue.grades[row.grade])}</span>
             </button>`;
         }).join('');
-        renderDetail(selected);
+        renderDetail(selected, filtered);
     }
 
     function configureFilters() {
@@ -262,8 +310,8 @@
     function filterResults() {
         list.scrollTop = 0;
         selectedId = undefined;
-        renderResults();
         history.replaceState(null, '', link(currentParams()));
+        renderResults();
     }
 
     async function loadCatalogue() {
@@ -332,6 +380,7 @@
 
     function updateView() {
         const section = workbenchSection();
+        if (section !== 'techniques') closePreview();
         view.hidden = section !== 'techniques';
         get('drop-view').hidden = section !== 'drops';
         get('drop-actions').hidden = section !== 'drops';
@@ -362,7 +411,7 @@
         const button = event.target.closest('[data-technique-id]');
         if (!button) return;
         location.hash = link({...currentParams(), id: button.dataset.techniqueId});
-        if (window.matchMedia('(max-width: 760px)').matches) {
+        if (!view.classList.contains('with-elemental-player') && window.matchMedia('(max-width: 760px)').matches) {
             detail.focus({preventScroll: true});
             detail.scrollIntoView({block: 'start'});
         }
