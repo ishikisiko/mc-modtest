@@ -155,8 +155,9 @@ table.map th{color:var(--muted);font-weight:500}
         <li>按数字键直接服丹或用符，手上仍拿着原来的武器。</li>
         <li>滚轮切换时跳过速用格。背包等界面打开时，数字键保留原版的换位功能。</li>
         <li>丹药格按丹药种类记。一种丹用完后，从背包补入同种丹药，优先同阶；背包也没有时，格子留下半透明图标，捡到的其他物品不会放进这一格。</li>
-        <li>符箓沿用现有的 0.6 秒共用施放间隔。现在只有部分符箓显示原版冷却遮罩，速用格上的符箓统一显示这段间隔。</li>
-        <li>能不能用仍由服务器判断，提示沿用现有文案：这类丹药还在冷却、这类丹药仍在生效、生命已满、灵力已满、符箓尚在共用施放间隔、激活符箓所需灵力不足。</li>
+        <li>符箓不设共用施放间隔（按计划取消），每次使用只消耗灵力。</li>
+        <li>每次使用都要重新按下数字键。原版按住按键会按系统连发重复触发（按住 Q 会连续丢物品），速用格不认这种连发，按住不会连续施符。</li>
+        <li>能不能用仍由服务器判断，提示沿用现有文案：这类丹药还在冷却、这类丹药仍在生效、生命已满、灵力已满、激活符箓所需灵力不足。</li>
       </ul>
     </div>
     <div class="card">
@@ -170,7 +171,7 @@ table.map th{color:var(--muted);font-weight:500}
     </div>
     <div class="card src">
       <h3>数据来源</h3>
-      <p><b>取自模组或原版：</b>原版快捷栏、经验条、饥饿值贴图和位置；技能格位置、尺寸、配色、倒计时写法（<code>ArtHotbarLayout</code>、<code>CombatHotbarHud</code>）；气血条和灵力条（<code>HealthBarLayer</code>）；物品图标和名称；丹药同种共用 30 秒冷却、养元丹 10 秒持续回血并被伤害打断、回春丹一阶和回灵丹二阶的回复量（<code>alchemy/rules.json</code>，按第二档品质）；符箓激活消耗 2 灵力、共用 12 刻间隔（<code>talisman/rules.json</code>）；拒绝服丹和施符的提示文案。</p>
+      <p><b>取自模组或原版：</b>原版快捷栏、经验条、饥饿值贴图和位置；技能格位置、尺寸、配色、倒计时写法（<code>ArtHotbarLayout</code>、<code>CombatHotbarHud</code>）；气血条和灵力条（<code>HealthBarLayer</code>）；物品图标和名称；丹药同种共用 30 秒冷却、养元丹 10 秒持续回血并被伤害打断、回春丹一阶和回灵丹二阶的回复量（<code>alchemy/rules.json</code>，按第二档品质）；符箓激活消耗 2 灵力（<code>talisman/rules.json</code>；现有的 12 刻共用间隔按计划取消，预览不再模拟）；拒绝服丹和施符的提示文案。</p>
       <p><b>模拟或提案：</b>速用格标记、服用进度显示、自动补位和半透明占位、轮盘外观和 0.2 秒开启时长、B 格、X/V 技能格、背景画面、玩家的气血灵力上限、技能冷却时长、引雷符和寒霜符的画面效果。</p>
     </div>
     <div class="card">
@@ -255,7 +256,7 @@ const ITEMS={
   recall:{name:'闪回符',img:'talisman_recall',kind:'travel'},
 };
 const WHEEL=['qingzhang','pozhang','yuyan','qingshen','dingshen','humai','home','recall'];
-const RULES={pillCooldown:30000,talismanCooldown:600,talismanCost:2,castMs:500,
+const RULES={pillCooldown:30000,talismanCost:2,castMs:500,
   heal:{ningshen:10,ningshen_2:32},qi:{huiling:22,huiling_2:60},yangyuan:{perSec:1.3,ms:10000}};
 const SKILLS=[ // index order follows ArtHotbarLayout: even = left, odd = right
   {key:'Z',icon:'sword_direct',cd:1500},{key:'C',icon:'sword_field',cd:5000},
@@ -272,7 +273,7 @@ function reset(){
     pack:{ningshen_2:3,huiling:4,lightning:8},
     wheelN:{qingzhang:4,pozhang:2,yuyan:0,qingshen:3,dingshen:1,humai:0,home:2,recall:1},
     sel:0,hp:18,hpMax:60,qi:35,qiMax:120,hurtUntil:0,
-    famCd:{},talCd:0,skillCd:{},yang:null,casting:null,flash:{},
+    famCd:{},skillCd:{},yang:null,casting:null,flash:{},
     lastWheel:'qingzhang',bDown:false,bTimer:null,wheelOpen:false,vx:0,vy:0,
     actionbar:null,popup:null,fx:null,log:[]};
   syncUI();
@@ -292,7 +293,6 @@ function popup(s){st.popup={s,t:now()};}
 /* ---------- use logic (server checks mirrored from MedicineRuntime.rejection) ---------- */
 function rejection(def,id){
   if(def.kind==='talisman'||def.kind==='travel'){
-    if(now()<st.talCd)return '符箓尚在共用施放间隔';   // TalismanRuntime.ready
     if(st.qi<RULES.talismanCost)return '激活符箓所需灵力不足';
     return null;
   }
@@ -306,9 +306,9 @@ function rejection(def,id){
 function applyUse(def,id){
   const t=now();
   if(def.kind==='talisman'||def.kind==='travel'){
-    st.qi=Math.max(0,st.qi-RULES.talismanCost);st.talCd=t+RULES.talismanCooldown;
+    st.qi=Math.max(0,st.qi-RULES.talismanCost);
     if(id==='lightning')st.fx={kind:'bolt',t};else if(id==='frost')st.fx={kind:'frost',t};
-    log(`${def.name}：灵力 −${RULES.talismanCost}，所有符箓间隔 0.6 秒`);return;
+    log(`${def.name}：灵力 −${RULES.talismanCost}`);return;
   }
   const f=def.family;st.famCd[f]=t+RULES.pillCooldown;
   if(f==='ningshen'){const a=RULES.heal[id]||10;const before=st.hp;st.hp=Math.min(st.hpMax,st.hp+a);log(`${def.name}：生命 +${Math.round(st.hp-before)}，同种冷却 30 秒`);}
@@ -413,7 +413,6 @@ function countText(n,x,y,color=0xFFFFFF){const s=String(n);text(s,x+19-2-textW(s
 function vanillaCooldown(x,y,f){ if(f<=0)return; const top=y+Math.floor(16*(1-f)); fill(x,top,x+16,top+Math.ceil(16*f),0x7FFFFFFF); }
 function cdFrac(def,id,t){
   if(!def)return 0;
-  if(def.kind==='talisman'||def.kind==='travel')return Math.max(0,(st.talCd-t)/RULES.talismanCooldown);
   if(def.family){const e=st.famCd[def.family]||0;return Math.max(0,(e-t)/RULES.pillCooldown);}
   return 0;
 }
@@ -475,7 +474,7 @@ function drawSkills(t){
     const sk=SKILLS[i];if(!st.combat&&!sk.wheel)continue;
     const {x,y,size}=skillBox(i);
     let remaining=0,total=1;
-    if(sk.wheel){const d=ITEMS[st.lastWheel];const f=cdFrac(d,st.lastWheel,t);total=d.kind==='pill'?RULES.pillCooldown:RULES.talismanCooldown;remaining=f*total;}
+    if(sk.wheel){const d=ITEMS[st.lastWheel];const f=cdFrac(d,st.lastWheel,t);total=RULES.pillCooldown;remaining=f*total;}
     else{const c=st.skillCd[i];if(c){remaining=Math.max(0,c.t+c.len-t);total=c.len;}}
     const edge=remaining>0?0xFF777064:0xFFBBA77A;
     fill(x-1,y-1,x+size+1,y+size+1,0xB5000000);fill(x,y,x+size,y+size,edge);fill(x+1,y+1,x+size-1,y+size-1,0xFF15221F);
@@ -507,7 +506,7 @@ function drawWheel(t){
     const ix=Math.round(cx+Math.cos(a)*rm-8),iy=Math.round(cy+Math.sin(a)*rm-8),n=st.wheelN[id];
     drawItem(id,ix,iy,n>0?1:.3);
     const def=ITEMS[id],f=cdFrac(def,id,t);
-    if(n>0&&f>0){vanillaCooldown(ix,iy,f);const total=def.kind==='pill'?RULES.pillCooldown:RULES.talismanCooldown;const l=cooldownLabel(f*total);text(l,ix+8-textW(l)/2,iy+4,0xFFF1D1,true);}
+    if(n>0&&f>0){vanillaCooldown(ix,iy,f);const total=RULES.pillCooldown;const l=cooldownLabel(f*total);text(l,ix+8-textW(l)/2,iy+4,0xFFF1D1,true);}
     else countText(n,ix,iy,n>0?0xFFFFFF:0x909090);
   }
   ctx.beginPath();ctx.arc(cx,cy,rIn-1,0,Math.PI*2);ctx.fillStyle='rgba(13,20,18,.9)';ctx.fill();
@@ -577,8 +576,9 @@ hb.addEventListener('pointerup',()=>bRelease());hb.addEventListener('pointercanc
 document.addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea'))return;
   const k=e.key;
-  if(k>='1'&&k<='9'){e.preventDefault();const i=+k-1;if(isQuick(i))quickUse(i);else select(i);return;}
+  if(k>='1'&&k<='9')e.preventDefault();
   if(e.repeat)return;
+  if(k>='1'&&k<='9'){const i=+k-1;if(isQuick(i))quickUse(i);else select(i);return;}
   const lk=k.toLowerCase();
   if(lk==='b'){e.preventDefault();bPress();}
   else if(lk==='r'){st.combat=!st.combat;if(isQuick(st.sel))scroll(1);syncUI();log(st.combat?'战斗模式：开':'战斗模式：关，数字键照常切换');}
@@ -639,7 +639,7 @@ load().then(()=>{
   log('点一下画面后可以用键盘操作');
   const demo=new URLSearchParams(location.search).get('demo');
   if(demo==='wheel'){st.wheelOpen=true;st.bDown=true;st.vx=16;st.vy=-30;}
-  if(demo==='cool'){st.famCd.huiling=now()+18000;st.talCd=now()+400;st.hotbar[2]={id:'ningshen',n:0};st.casting={slot:4,id:'yangyuan',start:now()-250,end:now()+1e9};st.yang={end:now()+8000,next:now()+1000};actionbar('这类丹药还在冷却');st.skillCd[1]={t:now()-1000,len:5000};}
+  if(demo==='cool'){st.famCd.huiling=now()+18000;st.hotbar[2]={id:'ningshen',n:0};st.casting={slot:4,id:'yangyuan',start:now()-250,end:now()+1e9};st.yang={end:now()+8000,next:now()+1000};actionbar('这类丹药还在冷却');st.skillCd[1]={t:now()-1000,len:5000};}
   setInterval(()=>tick(now()),50);
   requestAnimationFrame(frame);
 });
