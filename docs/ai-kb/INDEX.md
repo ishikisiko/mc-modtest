@@ -145,6 +145,8 @@ above and link the relevant contract. Update only affected documentation.
 
 [修行战斗锁敌、出手方向与追踪](../features/combat-target-lock.md)记录玩家控制、所有招式的目标配置与服务器命中规则。
 
+[五境身法与战斗判定提案](../features/previews/movement-combat-20261222.html)以 0.215.0 为依据，列出 15 门拟议身法、分段反制和首领应对。[在线推演](https://assets.ishiki333hhh.win/previews/movement-combat-20261222/)可改变出步时机和同伴位置。新身法与踏风步调整尚未实装。
+
 观察技能：[炼气自动获得、手动绑定、按小境界判断修为与 NPC 名字显示](../features/observation.md)。
 
 [12 月 19 日玩法调整](../features/playtest-adjustments-2026-12-19.md)记录州城景观树、观察精度、琳琅阁现货、街巷踏步、修补主材和回风剑阵的改动与实机复核方法。
