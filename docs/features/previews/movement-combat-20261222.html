@@ -3,1166 +3,910 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>源仙 · 五境身法与战斗判定</title>
+<title>源仙 · 五境身法的战斗能力与伤害豁免</title>
 <style>
-:root {
+:root{
   color-scheme:light;
-  --ink:#182f32;
-  --mid:#47615f;
-  --dim:#627572;
-  --line:#d2dcd6;
-  --green:#096557;
-  --deep:#103e39;
-  --tint:#e0eee7;
-  --rust:#a2422b;
-  --peach:#f9e8dd;
-  --blue:#375e85;
-  --paper:#f5f6f1;
-  --white:#fffefa;
-  --serif:"Noto Serif CJK SC","Songti SC",STSong,SimSun,serif;
-  --mono:"IBM Plex Mono",Consolas,monospace;
+  --paper:#f5f6f1;--sheet:#fffefa;--ink:#172e30;--dim:#4f6664;--rule:#d3ddd7;
+  --dark:#123f39;--green:#096457;--pale:#e2f0e8;--red:#a13c24;--peach:#f9e9df;
+  --blue:#2f6089;--gold:#895711;--muted:#eaf0ec;--serif:"Noto Serif CJK SC","Songti SC",STSong,serif;
 }
-* {box-sizing:border-box}
-body {margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Source Sans 3","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
-main, header {width:min(1660px,95%);margin:auto}
-h1,h2,h3,p,figure,dl,dd {margin:0}
-h1,h2,h3 {line-height:1.37}
-h1,h2,.serif {font-family:var(--serif);font-weight:700}
-h1 {font-size:clamp(25px,2.2vw,36px);letter-spacing:.03em}
-h2 {font-size:clamp(23px,1.9vw,30px)}
-h3 {font-size:17px}
-a {color:var(--green);text-underline-offset:4px}
-a:hover {color:var(--rust)}
-b,strong {font-weight:650}
-nav {display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:14px}
-nav a {text-decoration:none;white-space:nowrap}
-header {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #becdc7}
-header strong {font-family:var(--serif);letter-spacing:.05em;font-size:18px}
-.headline,.sectionhead {display:flex;justify-content:space-between;gap:24px;align-items:baseline}
-.headline {margin:19px 0 12px}
-.small,small,figcaption {font-size:13px;color:var(--mid);line-height:1.65}
-.meta {color:var(--dim);font-size:13px}
-.lead {font-size:clamp(15px,1.1vw,18px);line-height:1.75;max-width:92em}
-section {margin:38px 0;scroll-margin-top:15px;border-top:1px solid #adbfba;padding-top:18px}
-#match {margin-top:17px;border:0;padding-top:0}
-.sectionhead {margin-bottom:14px}
-.sectionhead p {font-size:14px;color:var(--mid)}
-.sectionhead a {font:14px sans-serif;white-space:nowrap}
-button,select,input {font:inherit;color:inherit}
-button,select,input[type=search] {line-height:1.45;background:var(--white);border:1px solid #b8cac2;border-radius:5px;padding:7px 12px}
-button,select,input[type=range],input[type=checkbox] {cursor:pointer}
-button:hover,select:hover {border-color:var(--green);background:#f2f8f5}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible {outline:3px solid #288c78;outline-offset:3px}
-button[aria-pressed=true],.selected {background:var(--deep);border-color:var(--deep);color:white}
-button:disabled {opacity:.45;cursor:default}
-input[type=range] {accent-color:var(--green);width:100%;margin:7px 0;height:20px}
-input[type=checkbox] {accent-color:var(--green);width:16px;height:16px;margin:0}
-input[type=search] {min-width:0}
-.row,.picks,.actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.row {justify-content:space-between}
-.picks button {font-size:14px;padding:5px 10px}
-.panel {border:1px solid var(--line);border-radius:8px;background:var(--white)}
-.lab {display:grid;grid-template-columns:minmax(248px, .84fr) minmax(370px,1.6fr) minmax(298px,1fr);overflow:hidden}
-.choices {display:flex;flex-direction:column;border-right:1px solid var(--line)}
-.choices button {flex:1 1 0;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:13px 17px;background:none;position:relative}
-.choices button:last-child {border-bottom:0}
-.choices button:hover {background:#eef5ef}
-.choices button[aria-pressed=true] {background:var(--tint);color:var(--ink);box-shadow:inset 4px 0 var(--green)}
-.choices button:focus-visible {outline-offset:-3px}
-.choices b {font-size:17px;letter-spacing:.05em}
-.choices .realm {color:var(--green);font-weight:650;margin-right:14px}
-.choices small {display:block;margin-top:4px;line-height:1.5}
-.battle {padding:15px 18px 14px;min-width:0}
-.battle h3 {font-size:18px}
-.battle figcaption {margin-top:9px}
-.dark {background:#122e30;border-radius:5px;color:#f2faf6;padding:6px;margin-top:11px}
-canvas {width:100%;height:260px;display:block}
-.mapkey {font-size:12px;display:flex;gap:13px;justify-content:center;flex-wrap:wrap;padding:4px 0 6px;color:#e6efea}
-.mapkey i {display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--c);border-radius:2px}
-.events {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
-.events div {border-top:2px solid #c3d2ca;padding-top:6px;font-size:13px;line-height:1.45;color:var(--mid)}
-.events strong {display:block;font:600 15px var(--mono);color:var(--ink);margin-bottom:3px}
-.events div:nth-child(2) {border-color:#c2894c}
-.events div:nth-child(3) {border-color:#bf5c38}
-.controls {border-left:1px solid var(--line);padding:16px 19px;display:flex;flex-direction:column;gap:12px}
-.controls h3 {font-size:16px}
-output,.number {font:600 16px var(--mono);color:var(--green)}
-.controlLine {display:flex;align-items:center;justify-content:space-between;gap:6px}
-.controlLine label {font-weight:600}
-.controlLine select {font-size:14px;padding:5px 8px}
-.check {display:flex;gap:7px;align-items:center;font-size:14px;color:var(--mid)}
-[hidden] {display:none!important}
-.outcome {border-top:1px solid var(--line);padding-top:13px;margin-top:1px}
-.outcome .picks {margin-bottom:9px}
-.good,.bad,.neutral {display:inline-block;padding:3px 8px;font-weight:600;font-size:14px;line-height:1.55;border-radius:4px}
-.good {color:#0b5b49;background:var(--tint)}
-.bad {color:#983e26;background:var(--peach)}
-.neutral {color:var(--mid);background:#ecf0ee}
-#resultText,#lockText {font-size:15px;line-height:1.65}
-#tradeoff {font-size:14px;color:var(--mid);border-left:3px solid #a4bfb4;padding-left:11px}
-.assumptions {margin-top:10px}
-.compareTitle {margin-top:18px}
-.five {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:10px}
-.five .contrast {background:var(--tint);padding:13px 15px}
-.five .out {font-size:13px;display:block;font-weight:600;margin:0 0 4px;color:var(--green)}
-.five .out.hurt {color:var(--rust)}
-.five div {padding:13px 17px;border-right:1px solid var(--line)}
-.five div:first-child:not(.contrast) {padding-left:0}
-.five div:last-child {border:0}
-.five b {display:block;margin-bottom:6px}
-.five p {color:var(--mid);font-size:14px}
-.five strong {color:var(--green)}
-.insight {border-left:3px solid var(--green);padding:4px 0 4px 14px;margin-top:16px;line-height:1.75}
-.rules {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-.rules article {padding:17px 21px;border-right:1px solid var(--line)}
-.rules article:last-child {border-right:0}
-.rules h3,.build h3 {margin-bottom:6px;color:var(--green)}
-.rules p+p {margin-top:9px}
-kbd {display:inline-block;padding:0 6px;background:#f2f2eb;border:1px solid #cbd1c9;border-bottom-width:2px;border-radius:4px;color:#294647;font:600 13px/1.6 var(--mono)}
-.tableWrap {overflow:auto;margin-top:15px;border-top:2px solid #a5bcb4}
-table {width:100%;border-collapse:collapse;text-align:left;line-height:1.65}
-td,th {padding:12px 15px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
-th {font-weight:650;background:#e9efea;color:#3e5a54;white-space:nowrap}
-tbody tr {background:var(--white)}
-td:nth-child(1) {font-weight:650;white-space:nowrap}
-td + td {border-left:1px solid #e2e8e2}
-tbody tr:hover {background:#f5f9f5}
-#formsTable {table-layout:fixed;min-width:955px}
-#formsTable td:nth-child(1) {width:16%}
-#formsTable th:nth-child(2) {width:30%}
-#formsTable th:nth-child(3) {width:29%}
-#formsTable th:nth-child(4) {width:25%}
-#formsTable td:first-child {font-size:16px;color:var(--deep)}
-#formsTable small {font-weight:400;display:block;margin-top:3px;font-size:13px;white-space:normal}
-#formsTable .group td {background:var(--deep);color:white;font-size:15px;white-space:normal;padding:9px 15px;font-weight:450}
-.group b {font-size:16px;letter-spacing:.08em;margin-right:16px}
-#filters {margin-top:14px}
-.abilityMeta {color:var(--mid);font-weight:400;font-size:13px}
-.duo {display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.build {margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
-.build h3 {font-size:16px}
-.build p {font-size:14px}
-.ledger {padding:19px 21px}
-.search {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.search select {max-width:100%;font-size:15px}
-#artSelect {min-width:240px;flex:1}
-#searchName {width:210px}
-#artTitle {font-family:var(--serif);font-size:22px}
-#artInfo {margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
-#readout {margin-top:13px}
-#readout th:first-child {width:24%}
-#readout th:nth-child(2) {width:27%}
-#readout th:nth-child(3) {width:26%}
-#readout td:first-child {white-space:normal}
-#readout small {display:block;font-weight:400}
-#readout td {font-size:15px}
-#readout table {min-width:820px}
-#readout .ok {color:var(--green);font-weight:650}
-#guidance {font-size:15px;margin-top:11px}
-#suggested {margin:13px 0}
-.spellHint {font-size:14px;color:var(--mid)}
-.legend {display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:13px;color:var(--mid)}
-.swatch {display:inline-block;width:18px;height:10px;margin-right:7px;border-radius:2px}
-.clock {display:grid;grid-template-columns:minmax(250px,.83fr) minmax(400px,2fr);overflow:hidden}
-.clock .tune {padding:17px 21px;border-right:1px solid var(--line)}
-.tune h3 {margin-bottom:9px}
-.tune .controlLine {margin-top:12px}
-.chart {align-self:center;padding:15px 25px}
-#swordChart {margin:15px 8px 12px;position:relative;height:100px;isolation:isolate}
-.track {height:24px;background:#eef1ec;position:absolute;top:32px;width:100%;border-radius:3px}
-.interval {position:absolute;top:0;height:100%}
-.hitPin {position:absolute;height:44px;top:22px;width:2px;transform:translateX(-1px);background:var(--pin)}
-.hitPin::before {content:"";display:block;background:var(--pin);height:9px;width:9px;transform:translate(-3.5px,-4px) rotate(45deg)}
-.hitPin b,.axis span {position:absolute;transform:translateX(-50%);white-space:nowrap;font:600 13px var(--mono)}
-.hitPin b {bottom:51px;color:var(--pin)}
-.axis span {top:76px;color:var(--mid);font-weight:400}
-.axis span:first-child {transform:none}
-.axis span:last-child {transform:translateX(-100%)}
-.hitPin {overflow:visible}
-#strikeResults {margin-top:9px}
-details {margin-top:12px}
-summary {cursor:pointer;color:var(--green);font-weight:600}
-details p {margin-top:6px}
-footer {padding:17px 0 30px;border-top:1px solid var(--line);font-size:13px;color:var(--mid);overflow-wrap:anywhere}
-code {font-family:var(--mono);font-size:.93em}
-@media (min-width:1450px) {
-  .choices button {padding:15px 22px}
-  .choices small {font-size:14px}
-  canvas {height:280px}
-  .controls {padding:18px 24px}
-  .rules article {padding:19px 25px}
-  td,th {font-size:15px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Source Sans 3","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main,header,footer{width:min(1620px,95%);margin:auto}
+header,nav,.row,.buttons,.controls,.numbers,.heading,.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.numbers,.heading,.pair{justify-content:space-between}
+header{padding:12px 0;border-bottom:1px solid #bacac2}
+header strong{font:700 18px var(--serif)}
+nav{gap:20px;font-size:14px}
+a{color:var(--green);text-underline-offset:4px}
+nav a{text-decoration:none}
+a:hover{color:var(--red)}
+h1,h2,h3,h4,p,dl,dd,figure{margin:0}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.35}
+h1{font-size:clamp(25px,2.2vw,36px)}
+h2{font-size:clamp(21px,1.7vw,29px)}
+h3{font-size:17px;line-height:1.45}
+h4{font-size:15px}
+.heading{align-items:baseline;margin:17px 0 9px}
+.lead{font-size:clamp(15px,1.08vw,18px);line-height:1.75}
+section{margin-top:34px;scroll-margin-top:12px;border-top:1px solid #b3c6be}
+small,.small,.heading span,footer{font-size:13px;color:var(--dim);line-height:1.65}
+b,strong{font-weight:650}
+kbd{display:inline-block;background:#f0f2ec;border:1px solid #c9d3cc;border-bottom-width:2px;border-radius:4px;padding:0 5px;font:600 13px/1.65 monospace}
+button,select,input{font:inherit;color:inherit}
+button,select{border-radius:5px;border:1px solid #b9cbc1;background:var(--sheet);padding:6px 11px;cursor:pointer;font-size:14px;line-height:1.55}
+button:hover,select:hover{border-color:var(--green);background:#eef5ef}
+button[aria-pressed=true]{background:var(--dark);color:white;border-color:var(--dark)}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #258972;outline-offset:3px}
+input[type=range]{margin:0;accent-color:var(--green);width:100%;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--green)}
+label{display:flex;gap:7px;align-items:center;font-size:14px}
+[hidden]{display:none!important}
+#probeLine{margin-top:9px}
+#turn #keyNote{font-size:13px;color:var(--dim);margin-bottom:0}
+#compare .sumrow{border:0;background:transparent;cursor:pointer;padding:4px 0;width:100%;font-size:13px}
+#compare .sumrow:hover{background:#e2efe8}
+#compare .sumrow.chosen{color:var(--green);font-weight:700}
+#compare .sumrow.chosen span:first-child{text-decoration:underline;text-underline-offset:3px}
+.realm strong{font-size:16px}
+:target{scroll-margin-top:16px}
+tr:target td{background:#e6f2e9}
+summary{cursor:pointer;font-weight:600;color:var(--green)}
+dt{font-weight:650;color:var(--green)}
+.panel{border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+#lab{border:0;margin-top:13px}
+#lab .heading{margin-top:0}
+#cases,.buttons{gap:6px}
+button:disabled{opacity:.48;cursor:default}
+#turn select{padding:3px 6px}
+#cases{margin:10px 0 12px}
+.duel{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(430px,1.68fr) minmax(270px,.94fr);align-items:stretch;overflow:hidden}
+aside{border-right:1px solid var(--rule);padding:15px}
+aside h3{font-size:16px}
+aside p{min-height:45px;margin:4px 0 11px}
+#choices{display:grid;gap:10px}
+.group{display:grid;align-items:center;grid-template-columns:40px 1fr 1fr;gap:6px}
+.group>span{font-weight:600;color:var(--dim);font-size:14px}
+.group button{font-size:15px;padding:7px 3px;text-align:center}
+.group small{display:block;font-size:12px;line-height:1.45;margin-top:2px}
+.group button[aria-pressed=true] small{color:#d5eee7}
+aside .tip{margin:15px 0 0;border-top:1px solid var(--rule);padding-top:10px}
+section .center{min-width:0;padding:15px 20px}
+#caseNote{margin:5px 0 11px;color:var(--dim);font-size:14px;min-height:45px}
+.numbers{gap:6px;background:var(--dark);color:white;padding:12px 16px;border-radius:6px;display:grid;grid-template-columns:repeat(3,1fr)}
+.numbers div{padding-left:13px;border-left:1px solid #47736a}
+.numbers div:first-child{padding:0;border:0}
+.numbers span{font-size:12px;color:#d5ebe5;display:block}
+.numbers strong{font:600 26px/1.35 "IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.numbers em{font-style:normal;font-size:14px;color:#c4dbd4;margin-left:3px}
+#time{font-family:monospace;font-weight:600;color:var(--green);font-size:15px}
+.timeline{margin-top:13px}
+.lane{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:10px;font-size:13px;color:var(--dim)}
+.rail{height:36px;position:relative;border-bottom:1px solid var(--rule);margin-right:12px;background-image:linear-gradient(to right,#e4eae4 1px,transparent 1px);background-size:12.5% 100%}
+.bar{position:absolute;top:9px;height:18px;border-radius:3px;opacity:.93}
+.bar.safe{background:#45997f}
+.bar.state{background:repeating-linear-gradient(120deg,#e7cb94,#e7cb94 4px,#f5e7c9 4px,#f5e7c9 8px);border:1px solid #cca457}
+.bar.act{background:#6899bf}
+.pin{position:absolute;left:var(--x);top:50%;transform:translate(-50%,-50%);font-size:12px;line-height:22px;border-radius:4px;font-variant-numeric:tabular-nums;min-width:25px;text-align:center;z-index:1}
+.pin.strike{background:var(--peach);color:var(--red);font-weight:650}
+.pin.avoid{background:var(--pale);color:var(--green);font-weight:650}
+.pin.swing{color:white;background:#305f88;font-weight:600}
+.pin.broken{color:#6a6560;background:#eee9e0;text-decoration:line-through}
+.axis .rail{height:24px;border:0;background:none}
+.axis span{position:absolute;transform:translateX(-50%);top:2px;font-size:12px}
+.axis span:last-child{transform:translateX(-100%)}
+.axis span:first-child{transform:none}
+.legend{font-size:12px;color:var(--dim);display:flex;gap:6px 14px;flex-wrap:wrap;margin:4px 0 9px}
+.legend i{display:inline-block;margin-right:5px;width:11px;height:9px;border-radius:2px}
+.log{font-size:14px;line-height:1.45}
+.contact{display:grid;grid-template-columns:56px 1fr max-content;align-items:start;gap:8px;padding:6px 0;border-top:1px solid #e6ebe6}
+.contact span:first-child{color:var(--dim);font-variant-numeric:tabular-nums}
+.loss{color:var(--red)}.safeText{color:var(--green)}.warn{color:var(--gold)}.blue{color:var(--blue)}
+#turn{border-left:1px solid var(--rule);padding:15px 18px;min-width:0}
+#turn h3{color:var(--green);font-size:19px;letter-spacing:.05em}
+#turn p{margin:7px 0 11px;font-size:14px}
+#turn .control{border-top:1px solid var(--rule);padding-top:12px}
+#turn input[type=range]{margin:9px 0}
+#turn .controls{gap:10px;justify-content:space-between;margin-top:9px}
+#turn .buttons button{padding:4px 8px}
+#turn .buttons{gap:5px}
+#specialResult{border-left:3px solid #86ad9d;padding-left:10px}
+#turn #price{color:var(--dim);margin-top:0}
+#attackNote{border-top:1px solid var(--rule);padding-top:8px;margin-top:3px;font-size:14px}
+#compare{margin-top:15px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#compare .summary{border-top:2px solid #abc1b7;padding:8px 7px 5px}
+#compare h4{margin-bottom:4px}
+.sumrow{display:grid;grid-template-columns:4.8em minmax(20px,1fr) 25px 43px;gap:5px;font-size:13px;align-items:center;text-align:left;padding:3px 0}
+.sumrow .meter{height:7px;background:#dfebe3;border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:#c86c48}
+.sumrow b{text-align:right;font-variant-numeric:tabular-nums}
+.sumrow .offense{text-align:right;color:var(--blue);font-variant-numeric:tabular-nums}
+#compare h4{display:flex;justify-content:space-between;align-items:center}
+#compare h4 small{font-size:12px;color:var(--dim);font-weight:400}
+#compare h4 small span{color:var(--blue);margin-left:13px}
+.sumrow.chosen{color:var(--green);font-weight:700}
+.sumrow.chosen i{background:var(--red)}
+#instructions{margin-top:10px}
+.emphasis{border-left:3px solid var(--green);padding:4px 0 4px 13px;margin-top:13px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.three article{padding:16px 20px;border-right:1px solid var(--rule)}
+.three article:last-child{border:0}
+.three h3{color:var(--green);margin-bottom:6px}
+.three p+p{margin-top:7px}
+.tablewrap{overflow:auto;border-top:2px solid #a4bbb3;margin-top:13px}
+table{width:100%;border-collapse:collapse;text-align:left;line-height:1.62;background:var(--sheet)}
+td,th{padding:11px 14px;font-size:14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:650;background:var(--muted);white-space:nowrap;color:#365752}
+td+td{border-left:1px solid #e2e9e2}
+td:first-child{font-weight:650;white-space:nowrap}
+td small{font-weight:400;display:block;white-space:normal;margin-top:4px}
+td h3{color:var(--dark)}
+#catalogue table{table-layout:fixed;min-width:985px}
+#catalogue th:first-child{width:16%}
+#catalogue th:nth-child(2){width:29%}
+#catalogue th:nth-child(3){width:28%}
+#catalogue th:nth-child(4){width:27%}
+#catalogue button{margin-top:6px;font-size:13px;padding:3px 9px}
+#catalogue .realm td{background:var(--dark);color:white;font-weight:450;white-space:normal}
+.realm strong{margin-right:16px;letter-spacing:.05em}
+td p+p{margin-top:5px}
+.pair span{color:var(--dim)}
+details{margin:12px 0}
+details p{margin-top:5px}
+footer{border-top:1px solid var(--rule);margin-top:27px;padding:15px 0 24px;overflow-wrap:anywhere}
+@media(min-width:1460px){
+  td,th,#caseNote,#turn p,#attackNote,.log{font-size:15px}
+  #choices{gap:14px}
+  .group button{padding:9px 3px}
+  #turn,.center,aside{padding:19px 22px}
 }
-@media (max-width:1160px) {
-  .lab {grid-template-columns:minmax(224px,.72fr) 1.45fr}
-  .lab .controls {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;border-left:0;border-top:1px solid var(--line)}
-  .outcome {border:0;padding:0}
-  .controls .aimInput,.controls .check {grid-column:1}
-  .controls .outcome {grid-column:2;grid-row:1/3}
-  #tradeoff {grid-column:2;grid-row:3}
-  .five {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .five div {padding:11px 16px 11px 0;border-right:0}
-  header {flex-wrap:wrap}
-  .rules article {padding:15px}
-  .clock {grid-template-columns:.8fr 1.3fr}
+@media(max-width:1160px){
+  .duel{grid-template-columns:minmax(248px,.8fr) minmax(425px,1.6fr)}
+  #turn{grid-column:1/-1;border:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  #turn .control{border-top:0;padding-top:0}
+  .three article{padding:14px}
+  #compare{gap:3px}
+  .sumrow{grid-template-columns:4.2em 1fr 20px 34px}
 }
-@media (max-width:790px) {
-  main,header {width:93%}
-  nav {gap:5px 16px;font-size:13px}
-  .headline,.sectionhead {display:block}
-  .meta,.sectionhead p {margin-top:7px}
-  .lab,.lab .controls,.rules,.duo,.clock {display:block}
-  .choices {display:grid;grid-template-columns:1fr 1fr;border:0}
-  .choices button {padding:11px;border:1px solid var(--line);border-width:0 1px 1px 0}
-  .choices button:last-child {border-bottom:1px solid var(--line);grid-column:1/-1}
-  .choices b {font-size:15px}
-  .choices .realm {font-size:14px;margin-right:7px}
-  .choices small {font-size:12px}
-  .battle,.lab .controls,.ledger,.chart,.clock .tune {padding:14px}
-  .lab .controls>*+* {margin-top:10px}
-  .battle h3 {font-size:17px}
-  .events div {font-size:12px}
-  .rules article,.clock .tune {border-right:0;border-bottom:1px solid var(--line)}
-  .rules article:last-child {border:0}
-  .five {grid-template-columns:1fr 1fr}
-  .five div:last-child {grid-column:1/-1}
-  .five div p {font-size:14px}
-  .tableWrap table {min-width:720px}
-  .search {display:grid;grid-template-columns:1fr}
-  #searchName,#artSelect,.search select {width:100%;min-width:0}
-  .chart {padding:8px 15px 16px}
-  #swordChart {margin:12px 8px 3px}
-  .legend {gap:6px 14px}
-  section {margin:26px 0}
+@media(max-width:900px){
+  #compare{grid-template-columns:repeat(3,minmax(0,1fr))}
+  nav{gap:6px 13px}
 }
-@media print {
-  @page {size:A4 landscape;margin:10mm}
-  body {background:white;font-size:11pt}
-  main,header {width:100%}
-  nav,summary,.actions,#filters {display:none}
-  .tableWrap {overflow:visible}
-  h2,h3,.group {break-after:avoid}
-  tr,.panel {break-inside:avoid}
-  .group b,.group td {color:black!important}
-  section {margin:12px 0}
-  article,.panel,canvas {print-color-adjust:exact}
+@media(max-width:760px){
+  main,header,footer{width:93%}
+  .duel,.three,#turn{display:block}
+  aside,section .center,#turn{padding:13px}
+  aside{border:0;border-bottom:1px solid var(--rule)}
+  aside p{min-height:auto}
+  aside .tip{display:none}
+  #choices{gap:5px}
+  .group{gap:5px}
+  .group button{padding:5px 2px;font-size:14px}
+  .group small{display:none}
+  .contact{grid-template-columns:43px 1fr max-content;gap:4px;font-size:13px}
+  .lane{grid-template-columns:41px minmax(0,1fr);gap:6px}
+  .pin{min-width:19px;font-size:11px}
+  .rail{margin-right:3px}
+  .numbers{padding:10px}
+  .numbers strong{font-size:21px}
+  .numbers div{padding-left:8px}
+  .numbers span{font-size:12px}
+  #turn .control{border-top:1px solid var(--rule);padding-top:10px}
+  .three article{border-right:0;border-bottom:1px solid var(--rule)}
+  #compare{grid-template-columns:1fr 1fr}
+  #compare .summary{padding:7px 3px}
+  #compare .sumrow{font-size:12px;gap:3px;grid-template-columns:4.2em 1fr 18px 31px}
+  #compare h4 small span{margin-left:6px}
+  .tablewrap table{min-width:700px}
+  .heading{gap:5px}
+  section{margin-top:24px}
+  #cases{gap:5px}
+  #cases button{padding:4px 8px}
+}
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ body{background:white;font-size:11pt}
+ main,header,footer{width:100%}
+ nav,#catalogue button{display:none}
+ tr,.three,.duel{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ .tablewrap{overflow:visible}
+ .realm td,.numbers,.group button{print-color-adjust:exact}
 }
 </style>
 </head>
 <body>
 <header id="top">
   <strong>源仙 · 战斗设计</strong>
-  <nav aria-label="方案目录">
-    <a href="#match">同招推演</a><a href="#rules">操作与消耗</a><a href="#forms">身法目录</a>
-    <a href="#loadouts">实战搭配</a><a href="#enemies">首领应对</a><a href="#book">逐招拆解</a><a href="#timing">闪避时机</a><a href="#growth">修习与验收</a>
-  </nav>
+  <nav aria-label="目录"><a href="#lab">受击推演</a><a href="#distinction">身法与绝技</a><a href="#catalogue">五境身法</a><a href="#rules">触发与豁免</a><a href="#checks">判定示例</a></nav>
 </header>
 <main>
-  <div class="headline">
-    <h1>五境身法怎样改变战斗结果</h1>
-    <span class="meta">设计提案，未接入游戏　·　依据源仙 0.215.0　·　2026 年 12 月 22 日</span>
-  </div>
-  <p class="lead">炼气时，你要看清刀锋从哪里过。筑基后，你能带着连招和蓄力换位。金丹可以把招式留在原地，元婴能让敌人瞄错一次，化神还能在敌人的攻势里为同伴留一道缺口。</p>
-
-  <section id="match">
-    <div class="sectionhead">
-      <h2>同一记《青龙悬枪》，你往右走，身后的同伴怎么办？</h2>
-      <p>切换身法时保留出步时机。五种走法都向右移 4.5 格。</p>
-    </div>
-    <div class="panel lab">
-      <div class="choices" id="choices" role="group" aria-label="选择境界与身法"></div>
-      <figure class="battle">
-        <div class="row"><h3>龙头俯枪 · 第 46 刻</h3><span class="small">俯视示意，横向放大</span></div>
-        <div class="dark">
-          <canvas id="arena" role="img" aria-label="敌人长枪的覆盖范围、玩家的步路与同伴站位"></canvas>
-          <div class="mapkey">
-            <span><i style="--c:#f28c65"></i>枪锋范围</span><span><i style="--c:#7fe0bf"></i>你的步路</span>
-            <span><i style="--c:#87bcff"></i>同伴</span><span><i style="--c:#f5d47e"></i>重瞄点</span>
-          </div>
+  <div class="heading"><h1>五境身法的战斗能力与伤害豁免</h1><span>单人战斗设计提案 · 依据源仙 0.215.0 · 尚未实装</span></div>
+  <p class="lead">玩家只主修一门身法。它决定你能避开哪几次伤害，挨打后能否继续出手，错过闪避时机还能怎样脱身。普攻、蓄力和施法都按共通的交战规则处理。</p>
+  <section id="lab">
+    <div class="heading"><h2>同一轮攻势，换一门身法会怎样？</h2><span>试算 2 秒内的攻防。时间按每秒 20 刻换算，伤害是示例值。</span></div>
+    <div class="buttons" id="cases" role="group" aria-label="选择战斗局面"></div>
+    <div class="duel panel">
+      <aside>
+        <h3>主修身法</h3>
+        <p class="small">每境两门，选一门比较。切换身法会保留操作时刻。「恢复示例」会选回推荐搭配。</p>
+        <div id="choices"></div>
+        <p class="tip small">想看进攻区别，选「出手时受袭」。想看豁免上限，在「一人追打」和「多人围攻」之间切换。</p>
+      </aside>
+      <div class="center" aria-live="polite">
+        <div class="row"><h3 id="caseTitle"></h3><span class="small" id="baseLoss"></span></div>
+        <p id="caseNote"></p>
+        <div class="numbers">
+          <div><span>实际扣血</span><strong id="lost"></strong><em>点</em></div>
+          <div><span>免除或避开</span><strong id="saved"></strong><em>点</em></div>
+          <div><span>主动出手</span><strong id="attacks"></strong><em id="planned"></em></div>
         </div>
-        <div class="events">
-          <div><strong>1.15 s</strong>第 23 刻，龙身横扫</div>
-          <div><strong>1.90 s</strong>第 38 刻，重新瞄准</div>
-          <div><strong>2.30 s</strong>第 46 刻，俯枪命中判定</div>
-        </div>
-        <figcaption>你是枪手起招时的主目标。两人都在首段扇面之外，首段落空，第二段仍瞄准你。取向一旦确定，枪线上的每个人分别判定。</figcaption>
-      </figure>
-      <div class="controls">
+        <div class="timeline" id="chart" role="img"></div>
+        <div class="legend"><span><i style="background:#45997f"></i>直接伤害豁免</span><span><i style="background:#e7cb94"></i>有条件保护</span><span><i style="background:#6899bf"></i>准备出手</span></div>
+        <div id="log" class="log"></div>
+        <div id="attackNote"></div>
+      </div>
+      <div id="turn">
         <div>
-          <div class="controlLine"><label for="when">开始出步</label><output id="whenText" for="when"></output></div>
-          <input aria-label="开始出步的刻数" id="when" type="range" min="24" max="45" value="32">
-          <div class="row picks" id="moments"><button data-tick="32">重瞄前 · 32</button><button data-tick="36">交错时 · 36</button><button data-tick="40">重瞄后 · 40</button></div>
+          <div class="pair"><h3 id="styleName"></h3><a href="#catalogue" class="small" id="goRule">查规则 ↓</a></div>
+          <p id="styleHint"></p>
+          <p id="specialResult"></p>
+          <p id="price"></p>
         </div>
-        <div class="controlLine aimInput">
-          <label for="ally">同伴站位</label>
-          <select id="ally"><option value="0">中路，在你身后</option><option value="-4.5">左侧，靠近影身</option><option value="4.5">右侧，靠近落点</option></select>
+        <div class="control">
+          <div class="row"><label for="press" id="pressLabel">尝试闪避</label><output id="time" for="press"></output></div>
+          <input type="range" id="press" min="3" max="30" value="10">
+          <div class="buttons" id="tryTimes"><button data-at="6">第 6 刻</button><button data-at="10">第 10 刻</button><button data-at="14">第 14 刻</button><button data-at="20">第 20 刻</button></div>
+          <div class="controls"><label><input type="checkbox" id="skip">不按闪避</label><label><input type="checkbox" id="hold" checked>按住不松</label></div>
+          <div class="controls"><label id="offsetLine">进攻时机<select id="attackOffset"><option value="0">原定</option><option value="-2">早 2 刻</option><option value="2">晚 2 刻</option></select></label><label><input type="checkbox" id="ready" checked>身法特效已就绪</label></div>
+          <div class="controls"><label>起始灵力<select id="qi"><option value="100">100 点</option><option value="20">20 点</option><option value="0">0 点</option></select></label><button id="reset">恢复示例</button></div>
+          <label id="probeLine" hidden><input type="checkbox" id="probe"><span id="probeText"></span></label>
+          <p class="small" id="keyNote"></p>
         </div>
-        <label class="check" id="jamLabel"><input id="jam" type="checkbox"><span id="jamText">影身所在位置有实墙</span></label>
-        <div class="outcome" aria-live="polite">
-          <div class="picks" id="hits"></div><p id="resultText"></p>
-        </div>
-        <p id="tradeoff"></p>
       </div>
     </div>
-    <div class="small assumptions"><b>怎么算：</b>每秒 20 刻。两段的时刻、提前 8 刻重瞄和 5.8 格的枪带宽度取自现有招式。横移统一用 4 刻走完。图中只看中心点，省略碰撞箱、网络延迟、升炼和其他减伤。面向枪手时，图上方是你的右侧。</div>
-    <details class="small">
-      <summary>查看取点与判定条件</summary>
-      <p>枪手在 (0, 0)，你从 (0, 22) 向右走到 (4.5, 22)，同伴在 (左右偏移, 23)。第 38 刻先算出当时横移进度，再确定枪线。第 46 刻，距枪线中轴不超过 2.9 格且落在长度 32 格内的点会被扫到。地图沿枪身从左到右绘制。影身只改变这一次瞄准，不充当受击单位。裁阵步按第 46 刻的实际枪带检查起点、落点是否分处内外，按整条步路检查同伴能否受到保护。</p>
-      <p>首段若已造成伤害，后段会优先参考该招第一次有效命中的目标。那个人如果是同伴，给自己留影就不能替他引走第二枪。实际游戏还会检查视线、阵营、角色体积和三维朝向。</p>
-    </details>
-    <div class="row compareTitle"><h3 id="compareTitle"></h3><span class="small">假设各门的出招条件都已满足，只比较这一次侧移。</span></div>
-    <div class="five" id="compareSteps"></div>
-    <p class="insight"><b>试试换一个条件：</b>同伴站中路，第 32 刻用迷踪步，两个人都能避开。把同伴调到左边，影身就会把枪引向他。把同伴移回中路，选裁阵步。第 36 刻出步时，枪手瞄向两人之间，两人都中枪。改到第 40 刻出步，就能横跨枪带边界，护住同伴。</p>
+    <div id="compare" aria-label="相同局面下十门身法的扣血比较"></div>
+    <p id="instructions" class="small">初始生命 100 点。横条越长，扣血越多。蓝色数字是成功出手的次数，不代表已经打中对手。甲、乙、丙代表不同敌人。所有示例都不带额外天赋、护盾或装备效果。</p>
+    <p class="emphasis" id="finding"></p>
+  </section>
+
+  <section id="distinction">
+    <div class="heading"><h2>身法和绝技怎么分</h2><span>判断一门功法的归属，要看它在交手时改变了什么。</span></div>
+    <div class="panel three">
+      <article>
+        <h3>闪避是每个修士都能学会的动作</h3>
+        <p>按 <kbd>左 Alt</kbd> 争取一段很短的保护。学会第一门身法以后，地面、起跳和下落时都能用。操作是否及时，直接决定眼前一击能不能避掉。</p>
+      </article>
+      <article>
+        <h3>身法改变自己交手时的能力</h3>
+        <p>换了主修身法，出手前能否闪避、挨打会不会被击飞、能否在空中作战、如何摆脱连续攻击，都会有不同答案。玩家通过秘籍学会身法，可以改换主修。它随已有动作或受击条件生效，不额外占用绝技键。</p>
+      </article>
+      <article>
+        <h3>绝技独立完成一次施放</h3>
+        <p>主动打出伤害、布置区域、控制敌人或放出护盾，都有这次施放自己的结算。即便同时向前冲，也按绝技处理。常驻的减伤和防御属性继续由心法、装备等系统提供。</p>
+      </article>
+    </div>
+    <p class="emphasis">例如你正在蓄力，对面先打过来。修游龙身可以用一次闪避把剩下的蓄力带过去；修沉岳身可以吃下伤害，保住这次出手；修踏雪无痕则要在起手前做选择，先避过这轮攻击再还手。三种取舍都能用于近战或法术。</p>
+  </section>
+
+  <section id="catalogue">
+    <div class="heading"><h2>炼气到化神的十门身法</h2><span>保留流云步与踏雪无痕，另拟八门。境界只开放学习资格，效果不叠加。</span></div>
+    <p>高境界能解决更复杂的险情，代价是耗灵、触发条件和较长的恢复时间。想在短时间里反复交手，仍然有理由选低境身法。表中的额外费用与冷却均为入门试调值。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>身法与额外消耗</th><th>怎么触发</th><th>实际得到什么</th><th>哪里仍会吃亏</th></tr></thead>
+        <tbody id="techList"></tbody>
+      </table>
+    </div>
+    <p class="small">额外消耗只在对应能力发动时支付。特效未就绪或灵力不足时仍可按通常规则闪避。若基础闪避本来就不允许，例如正在不可取消的前摇中，额外能力未能发动时保留原动作。</p>
   </section>
 
   <section id="rules">
-    <div class="sectionhead">
-      <h2>这一步用来避伤，还是保住进攻机会？</h2>
-      <p>保留左 Alt 和 H → 技能的六个键位。以下为建议规则，数字供试调。</p>
-    </div>
-    <div class="rules panel">
-      <article>
-        <h3>左 Alt 仍然负责闪避</h3>
-        <p>学会《流云步》后，按 <kbd>R</kbd> 进入修行战斗，按住 <kbd>WASD</kbd> 中的移动键再按 <kbd>左 Alt</kbd> 闪避。没有方向输入就后撤。H → 技能可指定常用步法，未指定时沿用原来的自动选择。</p>
-        <p>《流云步》和《踏雪无痕》保留短暂无敌。普通攻击收招时可以闪避，代价是中断连段。未打出的后续伤害也随之取消。<a href="#timing">试算闪避时机</a></p>
-      </article>
-      <article>
-        <h3>已有技能键负责其他身法</h3>
-        <p>在 H → 技能里选定一个已有键位，例如 <kbd>X</kbd>，再分配一门身法。也可以多带几门，每门都占掉一个原本能放绝技的位置。按键直接出步，方向来自当时的移动输入。进入战斗时只需要管实际装备的几门，不必把五个境界的操作依次按一遍。</p>
-        <p>下表的 15 门身法都没有通用无敌。用抱元步时，枪锋要是仍能碰到你，你会受伤，蓄力也可能被打断。靠站位躲开的攻击不会触发先天剑心。</p>
-      </article>
-      <article>
-        <h3>共用冷却，保留反击机会</h3>
-        <p>每次使用新身法，Alt 和其他身法都进入常用步法的冷却。使用 Alt 也会让它们一起冷却。新身法另有一段较长的共用冷却，时长取刚用的那一门。两段冷却同时开始。复按原键完成同一招时不重新扣费，也不开第二次冷却。</p>
-        <p>例如按 <kbd>X</kbd> 用迷踪步，常用《踏雪无痕》。入门时 1.2 秒后能再按 Alt，9 秒后才能用另一门新身法。连换三个键也只能放出一次。</p>
-      </article>
-    </div>
-    <div class="tableWrap">
+    <div class="heading"><h2>哪些伤害能免，哪些仍然要吃</h2><span>先看原本能否命中，再判断挡掉的是伤害还是受击反应。</span></div>
+    <div class="tablewrap">
       <table>
-        <thead><tr><th>场景</th><th>当前实现</th><th>建议改动</th></tr></thead>
+        <thead><tr><th>发生了什么</th><th>扣血与控制</th><th>能否触发精准闪避</th></tr></thead>
         <tbody>
-          <tr><td>地面闪避</td><td>流云步无敌 5 刻、冷却 30 刻；踏雪无痕无敌 7 刻、冷却 24 刻。均不耗灵。</td><td>保留两门的现有数值。按住右键蓄剑气时，Alt 仍会放弃蓄力；用抱元步才会带走蓄力。</td></tr>
-          <tr><td>跳起或被击飞</td><td>只有踏风步天赋允许空闪。两门步法的基础空闪费用分别是 6、10 灵力。</td><td>学会常用步法就能在普通腾空时出步一次。可选 Alt 空闪，或用一门已学的新身法，二者共用这一次机会。新身法只扣本门灵力，不再叠加空闪费。</td></tr>
-          <tr><td>踏风步天赋</td><td>花 3 点取得一次空闪，成功闪避后移速提高 25%，持续 2 秒。</td><td>保留移速。第一次用 Alt 空闪后的第 5～12 刻，仍离地时再按一次 Alt，可付同额灵力换向一次。第二步可以在冷却中使用，只改变位置，不增加无敌或余势，也不触发第二次闪避奖励。</td></tr>
-          <tr><td>再落地或换装</td><td>服务器核实脚下支撑。落地恢复空闪，不清冷却。</td><td>换向不延长首步的无敌与加速，原截止时间不变。触地、出招或受硬控会关闭换向机会。重新落地才恢复空中次数。换键、切模式、重连和换维度都不会提前刷新。</td></tr>
-          <tr><td>学习与选择</td><td>Alt 自动选择已学的最高品阶身法。六键也能直接指定学过的某一门。</td><td>常用步法只能选两门闪避之一。新身法不参加自动选择。原有六键上的闪避依然按所绑步法结算，冷却、无敌和耗灵以实际使用的那一门为准。五行遁术、分影步保留原技能和冷却。</td></tr>
+          <tr><td>攻击没有碰到身体</td><td>按实际位置判定落空。例如身体已经离地，攻击只扫过脚下。没有受到伤害，也不消耗下一次豁免。</td><td>不能。仅靠离开范围不能积累精闪奖励。</td></tr>
+          <tr><td>主动闪避挡到一击</td><td>本次直接伤害归零，依赖这次命中的击退、打断、附着也不生效。在同一窗口里的多次攻击逐次检查。</td><td>起步后的第 0～3 刻真正避开敌方直接攻击，才算精闪。一次闪避最多触发一次身法奖励。</td></tr>
+          <tr><td>身法额外豁免</td><td>照影身、金蝉身和虚化状态只挡符合条件的来袭。只有这一击及由它带来的附加效果失效；别的来源和后续各段分别判断。</td><td>不能。不会再次点亮身法、天赋或装备的精闪奖励。</td></tr>
+          <tr><td>只保住出手</td><td>沉岳身照常扣血，只免这次普通击退、击飞、受击减速和动作打断。生命降到零仍按死亡处理。</td><td>不能。对手仍取得这次真实命中的结果。</td></tr>
+          <tr><td>已经附着的伤害和控制</td><td>已有灼烧、中毒、独立场地减速和已生效的定身继续计时。身法不能清除旧状态。新落下的范围攻击按直接伤害判断。</td><td>不能。状态每次扣血不会额外奖励闪避。</td></tr>
+          <tr><td>强制结算</td><td>主劫雷、强制穿透无敌的伤害、虚空、摔落和装备代偿均不在拟议豁免范围内。身法不清除摔落距离。</td><td>不能。没有濒死复活或自动回满生命。</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="insight"><b>为什么踏风步的第二步只给换向：</b>第一次踩早了，还能在俯枪取点后修正路线。若两步连续给完整无敌，玩家可以只盯着冷却按键，枪手把横扫和追刺错开的意义就小了。第二步不打断首步尚余的保护，也不能把保护延到下一击。</p>
-  </section>
-
-  <section id="forms">
-    <div class="sectionhead">
-      <h2>五个境界分别能学什么</h2>
-      <p>保留两门现有闪避，另设 15 门战斗身法。每门附一次可复现的攻防操作。</p>
-    </div>
-    <p>每境都有一本黄阶通用身法，不限灵根。到达境界后，玩家可在对应州城的天衡殿常备书目中按同境、同品秘籍基价购买，沿用研读。玄、地、天阶的灵根门槛分别是 40、100、200 点，表中注明具体灵根。《流云步》是这 15 门身法的共同前置。满足境界和资质要求即可研读自己想学的那一门。</p>
-    <div class="row" id="filters">
-      <div class="picks" id="realmFilter" role="group" aria-label="按境界筛选身法"></div>
-      <span class="small" id="formCount"></span>
-    </div>
-    <div class="tableWrap">
-      <table id="formsTable">
-        <thead><tr><th>身法与入门消耗</th><th>何时按，按完会怎样</th><th>可以怎样打</th><th>对方怎样应付</th></tr></thead>
-        <tbody id="formRows"></tbody>
-      </table>
-    </div>
-    <p class="small assumptions">表内秒数是 15 门新身法共用的冷却。除各门注明的方向和动作外，默认沿八向输入走一步，没按方向则后撤。位移上限取常用步法的基础步幅，起步到收步按 4 刻试调。移动途中仍有实体碰撞，路径被挡就按真实位置停步。空中保留原有垂直速度，凌波步和沉桩步按表内规则改变升降。所有身法都能在普通腾空时起步，涉及落地、目标、招架或武器时仍需满足本门前提。</p>
-  </section>
-
-  <section id="loadouts">
-    <div class="sectionhead"><h2>不同修士怎样搭配身法</h2><p>用同一套武器和功法换打法，不再增加一条需要积攒的资源。</p></div>
-    <div class="duo">
-      <div>
-        <div class="build"><h3>剑修：接锋步与寄招步</h3>
-          <p>普攻第三剑“燕返撩月”第 5～7 刻打人。第 8 刻开始收招，侧走接锋步，最早第 12 刻从新位置出第四剑。现在用 Alt 会从第一剑重来。另一种打法是先用寄招步离开窄门，仍从门口放剑气。两种打算要提前选，不能在相同冷却里接连使用。</p></div>
-        <div class="build"><h3>枪修：穿花步与止戈步</h3>
-          <p>贴身时往侧面绕，保住枪头朝向；对手喜欢正面突进时，在他和你之间横走一步。对方若在界线停下，再按拒马枪。枪锋奖励仍看枪手到目标碰撞箱的真实距离，现有范围为 2～4.2 格。对手停在枪杆内侧，就改用拨柳枪脱身。</p></div>
-        <div class="build"><h3>体修：移架步与留罡步</h3>
-          <p>打单人时，金刚震架好后，用移架步把正面转向绕侧的敌人，真正接招才有蓄劲。护人时把剩余守势留在队友身前，自己走去侧面。队友承受的那一下不能替你积蓄劲。</p></div>
-      </div>
-      <div>
-        <div class="build"><h3>法修：抱元步与断引步</h3>
-          <p>掐诀快到收尾时，抱元步能保住下一式。对上碎霜刺时，等冰矛飞出再横走断引步。冰矛仍按最后的方向飞，末端碎霜在实际终点结算。沿冰矛方向直退仍可能被击中。</p></div>
-        <div class="build"><h3>空中交锋：凌波步与沉桩步</h3>
-          <p>面对踏地回震，离地避过自己脚下那一圈即可；看到万木同弦架在上方，宜贴地移动。已经跳高时，先看正下方有没有弦，沉桩步加快下坠，也会更早撞弦。空中一次机会只能选其中一种。</p></div>
-        <div class="build"><h3>对付首领：利用山君的转身时机</h3>
-          <p>撼岳扑第 18 刻锁定方向，第 28 刻起扑，第 29～45 刻都有机会碰到人。让山君、自己和洞府原柱排成一线，等它锁向再侧走。撞柱后低头露角 96 刻，玩家要真的打到头部。过早横移会把扑击引偏。留影或截停突进都不能让山君直接露角。</p></div>
-      </div>
-    </div>
-    <p class="insight"><b>单挑时的反制：</b>看到对手留影，可以改用手动横斩扫真身；看到他把剑气停在路上，可以绕开原来的射线。对手为了保连段已经用过接锋步，此时他的 Alt 也在冷却，正适合反击。高境界仍有理由把技能格留给低阶身法。</p>
-  </section>
-
-  <section id="enemies">
-    <div class="sectionhead"><h2>对付妖兽和修士首领时，先看它什么时候转身</h2><p>敌人现有的出手时点与拟议的身法反应。普通攻击即使打空，后续段也可能继续。</p></div>
-    <div class="tableWrap"><table>
-      <thead><tr><th>对手</th><th>现有动作</th><th>怎么用身法</th><th>为什么可能失败</th></tr></thead>
-      <tbody>
-        <tr><td>妖狼近身咬人</td><td>第 4 刻定向，第 9 刻前扑，第 10～12 刻咬人。</td><td>等狼头不再转动再向侧面走。如果已在墙边，保留流云步的无敌期。</td><td>抢在定向前移动，狼头还会朝你转。横移若被柱子挡住，可能仍在嘴边。</td></tr>
-        <tr><td>陆停舟 · 留锋斩</td><td>第 12～21 刻记录他实际走过的路，第 33 刻剑锋沿旧路再次扫过。</td><td>从剑路侧面绕开，别因为第一剑打空就沿原路追。金丹修士可把攻击留在原地，本人站在剑路外。</td><td>同名的玩家绝技是原地扇面，陆停舟这一招跟随实际移动轨迹。留影改不了已经走过的路。</td></tr>
-        <tr><td>陆停舟 · 悬星剑</td><td>第 19、27、35 刻三剑分别朝当时的目标发射，出手后各走直线。</td><td>建议让迷踪步吸引其中一次尚未发射的取点。先侧走让第一剑打空，再引偏第二剑。</td><td>第三剑会再瞄一次。发射后没有持续转向，断引步无效。</td></tr>
-        <tr><td>韩伏山 · 三叠崩拳</td><td>第 11 刻刺拳，第 20 刻肘扫，第 31 刻重新定向，第 41 刻放出拳劲。</td><td>前两下用走位拉开。如果他重新朝你蓄劲，提议允许用影身骗过第 31 刻这一次，或者等定向以后横走。</td><td>脚下的截线挡不住拳劲。他的托天拳能向上打，跳到正前方也有危险。</td></tr>
-        <tr><td>温见素 · 火莲散</td><td>第 13～24 刻送出火种，第 33 刻花瓣从落处展开。火种的行进会检查实墙。</td><td>观察种子走哪条路，借柱躲开路径，或在花瓣展开前先移动到缺口。</td><td>花瓣没有重新选择你的动作。不要把影身留在火种旁，指望花瓣随影身偏转。</td></tr>
-      </tbody>
-    </table></div>
-    <p class="small assumptions">首领只在明确写出的重新选点动作上读取影身，一次只影响一段。身体碰撞、锁死方向的冲锋、已经留下的攻击轨迹都按实际位置。首领不会因此换仇恨目标。普通修士 NPC 使用玩家功法时按下方同名招式处理，施放身法也要遵守同样的灵力与冷却。NPC 只能看已出现的预警，不能预读玩家按键。</p>
-  </section>
-
-  <section id="book">
-    <div class="sectionhead"><h2>逐招查看身法能干预哪一段</h2><p id="catalogueCount"></p></div>
-    <div class="panel ledger">
-      <div class="search">
-        <label for="searchName">查招式</label><input type="search" id="searchName" placeholder="输入招式名，例如青龙">
-        <select id="artRealm" aria-label="按对方的招式境界筛选"><option value="">所有境界</option></select>
-        <select id="artMode" aria-label="按身法用途筛选">
-          <option value="">全部判定</option><option>迷踪步</option><option>断引步</option><option>代形步</option>
-          <option>裁阵步</option><option>止戈步</option><option>凌波步</option>
-        </select>
-        <select id="artSelect" aria-label="选择要查看的招式"></select>
-        <button id="resetBook">清除筛选</button>
-      </div>
-      <div class="picks" id="suggested" aria-label="代表招式"></div>
-      <div id="artInfo" aria-live="polite">
-        <div class="row"><h3 id="artTitle"></h3><span id="artSummary" class="small"></span></div>
-        <p id="guidance"></p>
-        <div id="readout" class="tableWrap">
-          <table><thead><tr><th>阶段与时刻</th><th>现有取点规则</th><th>建议使用的身法</th><th>仍会打到哪里</th></tr></thead><tbody id="phaseRows"></tbody></table>
-        </div>
-      </div>
-      <p id="noMatch" hidden>没有符合条件的招式。可以换个名字，或清除筛选。</p>
-      <p class="spellHint assumptions"><b>怎么读：</b>取点、分段和时刻来自当前配置；可干预的身法是本次提案。时间按起手后的动作刻计算。飞行招标的是发射时刻，命中还要看飞行过程。同一段打出多次时分别列出时刻。迷踪步的提示按影身成形需 4 刻、存续 10 刻来倒推，前提是影身没有先被别的攻击消耗。没标时刻的专用招式按自身动作或接触事件结算。</p>
-      <details class="small">
-        <summary>哪些招式允许留影、断引或裁阵？</summary>
-        <p>迷踪步只接管一次本来就要向你取点的单目标跟瞄或重新瞄准。分配多人、硬锁、已发射、继承旧点、手瞄和普通准星吸附都不改。断引步只影响一枚正在追你的可转向弹道。代形步只允许接下《庚金剑诀》或《太白剑经》的主击。</p>
-        <p>表内标注裁阵步的是候选阶段。要真正切出缺口，攻击结算时起点和落点必须分处伤害区内外，且原本会打到步路上的己方。两端同在区内，或从范围外穿过后又落在范围外，均不触发。适用范围为五境绝技中单次能打到两人以上的定时伤害，排除锁人段、导引弹及其整批伴随伤害、接触触发和路径撞击。另允许裁断《天罡剑典》的一次落剑。分配多目标的单次范围攻击可以裁，但多次落点分别算。止戈步仅拦表中标明的地面突进，凌波步的离地判断只列出实际要求目标接地的六门绝技。</p>
-        <p>这里只查配置对身法有何影响。治疗、标记、护体、召回不会因留影就多造一个目标。手动攻击、普通怪物和其他来源仍可通过走位避开；不能将所有标记为“地面”的效果都当成起跳即可免伤。</p>
-      </details>
-    </div>
-  </section>
-
-  <section id="timing">
-    <div class="sectionhead"><h2>锁定剑诀什么时候该按 Alt</h2><p>这里单独核算现行闪避。新身法不继承这段无敌时间。</p></div>
-    <div class="panel clock">
-      <div class="tune">
-        <h3>选择来招和步法</h3>
-        <div class="controlLine"><label for="enemySpell">来招</label><select id="enemySpell"></select></div>
-        <div class="controlLine"><label for="baseStep">步法</label><select id="baseStep"><option value="5">流云步 · 5 刻</option><option value="7">踏雪无痕 · 7 刻</option></select></div>
-        <div class="controlLine"><label for="altAt">按下 Alt</label><output id="altTime" for="altAt"></output></div>
-        <input type="range" id="altAt" min="0" max="35" value="26">
-        <div class="row picks"><button id="early">提前 8 刻</button><button id="onTime">提前 3 刻</button><button id="late">晚 1 刻</button></div>
-      </div>
-      <div class="chart">
-        <div class="legend">
-          <span><i class="swatch" style="background:#75c7ad"></i>无敌，免除本击</span>
-          <span><i class="swatch" style="background:#ebcf86"></i>余势，按半威力结算</span>
-          <span><i class="swatch" style="background:#af4b2b"></i>未挡住的落剑</span>
-        </div>
-        <div id="swordChart" role="img" aria-label="命中时刻和闪避区间"></div>
-        <p id="lockText" aria-live="polite"></p>
-        <div class="picks" id="strikeResults"></div>
-      </div>
-    </div>
-    <p class="small assumptions">假设每一击都能接触你、没有离阵或断视线，只按一次 Alt。半威力指原版减免前的比例，最终扣血还会受护甲等因素影响。尾段 6 刻的余势只作用于这三门锁定剑诀。先天剑心仍须在起步后的前 4 刻内实际取消符合条件的伤害。</p>
-  </section>
-
-  <section id="growth">
-    <div class="sectionhead"><h2>怎么修习，怎样判断这套规则有效</h2><p>设计目标是每次交手都有可观察的结果，失败后能知道下一次应改什么。</p></div>
-    <div class="rules panel">
-      <article><h3>修习与升炼</h3>
-        <p>首次进入炼气，建议将《流云步》研读本加入稳定取得的入门书目。踏雪无痕仍需先学流云步并满足水灵根 40。突破只开放研读资格。玩家使用哪门身法取决于所学和所带的招式，五个境界的效果不会自动叠加。</p>
-        <p>沿用 H → 修习和现有五档熟练度，成功起步记一次。入门至圆满的耗灵折扣依次为 0%、5%、10%、17.5%、25%，冷却缩短 0%、3%、6%、10%、15%，分别向上取整到点和刻。</p>
+    <div class="heading"><h2>如何装备和使用</h2></div>
+    <div class="panel three">
+      <article>
+        <h3>选择主修</h3>
+        <p>建议炼气初期可以稳定取得流云步秘籍。其余身法达到对应境界后，通过秘籍研读。H → 功法 → 身法可选一门主修，学会第一门时自动启用。学到更高境界的书也保留现有选择。原本指向身法的按键可以作为左 Alt 的替代输入，不会多出第二份冷却。</p>
+        <p>出手、受到敌方攻击或使用身法后 5 秒内不能换主修。切换后旧保护结束，正在恢复的时间保留。所有额外特效共用一条截止时间。</p>
       </article>
-      <article><h3>低境功法仍有用处</h3>
-        <p>建议取消常用步法圆满与升炼时的自动增距。圆满后可在 H → 修习选择走整步或半步，需要留在枪锋内侧或掩体后时，可以用半步提早停下。中途遇墙照常停步，无敌、费用和收步时间都不变。</p>
-        <p>每升炼一境，允许提前 1 刻输入这门身法，最多 4 刻。只在当前动作即将进入合法窗口时暂存一次，到时重验。不会提前取消攻击或缩短冷却。化神修士还会用接锋步，因为高阶身法不替他接下一剑。</p>
+      <article>
+        <h3>地面与空中</h3>
+        <p>修行战斗模式下，普通闪避保护 5 刻、冷却 30 刻，地面免费，空中耗灵 6。踏雪无痕沿用 7 刻、24 刻、耗灵 10。每次腾空可空闪一次，真实落地恢复次数，不刷新冷却。</p>
+        <p>滞空不消耗空闪次数。被击飞后只要已经可以操作，仍能空闪。御剑和骑乘使用各自的操作。没有可行的闪避位置、被定身或正在使用物品时，按键不扣费。</p>
       </article>
-      <article><h3>玩家从哪里看出机会</h3>
-        <p>常用步法仍看快捷栏的 Alt 格，已分配的身法看对应技能格。沿用冷却遮罩、灵力不足和不可用状态。空中还能换向时点亮 Alt 格边缘；允许复按时高亮原技能格。</p>
-        <p>可以重瞄的招式从起手就亮出跟随目标的虚线，到取点时转为固定实线。炼气、筑基有些招只提前 2 刻确定方向，必须让玩家能从起手动作判断。旧位的剑气朝向、影身和裁阵范围双方都能看到。</p>
+      <article>
+        <h3>踏风步天赋</h3>
+        <p>仍花 3 点。第一次空闪确实避开敌方攻击后，在同一次腾空中可再按一次 Alt。第一段保护结束后才能追加，另付一次空闪的灵力，豁免 3 刻直接伤害。</p>
+        <p>追加空闪不受普通冷却阻挡，每 8 秒至多一次。不能再次触发精闪和主修特效，不能在虚化或留蜕期间叠用。普通闪避后移速提高 25%、持续 2 秒的效果保留。</p>
       </article>
     </div>
-    <div class="tableWrap">
+    <p class="emphasis"><b>成长建议：</b>普通闪避沿用现有五阶段修习，圆满时耗灵降低 25%，冷却缩短 15%。圆满和升炼不再自动增加位移。新身法学会就有完整机制；修至圆满，额外耗灵最多降低 20%，特效冷却最多缩短 10%。豁免次数与持续时间保持不变。</p>
+  </section>
+
+  <section id="checks">
+    <div class="heading"><h2>怎么检验不同身法是否真的有用</h2><span>在相同生命、灵力、敌方出手时刻下，只切换主修身法。</span></div>
+    <div class="tablewrap">
       <table>
-        <thead><tr><th>验收场景</th><th>怎样操作</th><th>成立条件和失败结果</th></tr></thead>
-        <tbody>
-          <tr><td>两种闪避来源</td><td>不带踏风步起跳空闪，再按 Alt。带天赋时第 6 刻换向。</td><td>普通人只生效一次；有天赋者再付一次空闪费，首段无敌期限不变。第二步不增加修习、剑心和套装触发次数。</td></tr>
-          <tr><td>落点与费用</td><td>贴墙、悬崖边、根缠中、灵力不足时按键；过半步后让路被挡。</td><td>开始前无合法位移、出招条件不满足或灵力不足则拒绝，不扣费也不中断原动作。途中被挡只走到实际停步处；已付费用保留，后续效果不能从墙另一侧发动。</td></tr>
-          <tr><td>动作衔接</td><td>普攻三式命中后分别按 Alt、接锋步；普攻挥空、换武器、受硬直、用完第五式再试。</td><td>Alt 重置连段；只有接锋步成功保留一次第四式。不能跳过前摇、重复末式、靠换手继承蓄力。完全取消的攻击不补发。</td></tr>
-          <tr><td>寄招与护体</td><td>以门口为起点出步。一次从旧位放剑气，另一次在出剑前堵住门口。再让两人先后走进留罡。</td><td>实际出手只从一处结算，起点超出范围或被封时关闭寄招并提示。原招式消耗、命中上限、护体预算及敌我关系均只算一份。</td></tr>
-          <tr><td>影身与追踪</td><td>用同样的迷踪步分别对留锋斩、青龙悬枪、太白剑经。再让敌人先用一次跟瞄攻击试探。</td><td>只有仍待重瞄且本来要取你位置的那一段改向。一次取点就耗尽影身，固定旧位与追身剑诀照常。影身不吸引仇恨、不受伤、不掉落。</td></tr>
-          <tr><td>范围与团队</td><td>横跨剑阵边缘出步，两名队友站在步路内，一人站在步路外。让天罡剑典连落两剑，并让第二名化神修士铺重叠路径。</td><td>第一次符合条件的落剑只在一条有效步路上出现缺口。另一剑照常。同一次施放对同一人最多裁一次。重叠时按先成形的步路结算，后成形的保留。若超过三人，优先保护本人，其余按距步路中点由近到远选取。</td></tr>
-          <tr><td>对手与特殊场景</td><td>在擂台、野外、山君扑击、天劫和御剑状态分别出步。</td><td>敌我关系与比武资格照旧；首领强制位移抗性有效，主劫雷不可免、不可代、不可裁。乘骑御剑、滑翔、飞行与普通腾空分开，不能用换向清除坠落伤害。</td></tr>
-        </tbody>
+        <thead><tr><th>要比较的能力</th><th>固定条件</th><th>应当观察到的结果</th></tr></thead>
+        <tbody id="checkList"></tbody>
       </table>
     </div>
-    <details open>
-      <summary>服务器判定顺序及例外</summary>
-      <p>玩家只提交身法键和方向；选谁、能否移动、扣多少灵力均由服务器判断。先检查战斗模式、存活、受控状态、招式阶段和共享冷却，再检查目标、碰撞和灵力。全部通过后才移动、扣费并处理之前的动作。根缠、冻结等禁止移动的硬控优先。被击飞后若已经恢复操作，可在落地前出步。</p>
-      <p>只在无动作、普通收招、允许中断的原有动作或表内指定动作窗口启动。接锋步在有效段可预按一次，等收招且确认命中才开始；不满足条件就丢弃输入，原连招不受影响。除升炼允许的提前输入外，按键失败后不自动补放。</p>
-      <p>同一刻先处理已获准的身法和步迹，再处理取点、弹道和实际接触。每次攻击按施放者、一次施放、阶段和波次区分。改瞄不改变真实目标身份，裁阵排除本段命中，代形只换一次主击承受者。它们都不会伪造精准闪避。真正落到身体上的伤害仍走原有防御、护盾与减伤。</p>
-      <p>暂留的影身、招式和通道随死亡、离线、换维度、离开修行战斗或比武结束而清除。受击导致硬直时，尚未成形的效果失效。技能栏换键不清除已开始的冷却。合法落点须在已加载区块、世界边界和当前遭遇范围内，不穿实体墙、不强制加载区块、不重置坠落距离。</p>
+    <details>
+      <summary>推演的判定顺序与实装边界</summary>
+      <p>示例从第 0 刻算起，保护 5 刻即覆盖起步当刻至其后第 4 刻。每刻先更新已经开始的身法，再处理本刻输入和已经完成前摇的出手，最后处理来袭。先判断身体是否接触，再判断主动闪避、额外豁免、伤害和受击反应。无间身保护从发力当刻开始，算到接下来的第 2 刻；只有真正避开伤害的出手才占用次数。同刻发力和受击可以同时成立。</p>
+      <p>所有示例中的攻击都假定在移动中起手，准备期内受伤会被打断，出手当刻已经完成准备。未启用进攻时机调整时，按固定时刻尝试进攻。无敌期默认不能进攻，流云步主动结束保护、无间身在发力时短暂豁免按专门规则处理。没按成功不会自动改时机重试。已经释放的攻击继续按原来的真实命中规则结算。</p>
+      <p>伤害示例是本来应当扣除的生命值，略去护盾、装备修正、伤害间隔、网络时序和命中箱变化。仅用于比较何时能躲过、何时能出手，不预测实机伤害。实际战斗须先取得合法伤害事件；来源取真实攻击者，飞行物回溯其施放者。没有合法攻击者时不能触发精闪，也不消耗限次的身法保护。</p>
+      <p>同一命中只能结算一次。已经被挡住的攻击不能重复消耗豁免。一次发力同时遇上多道攻击，按该次发力的同一个保护窗口处理。独立硬控优先，死亡、切换世界、退出修行战斗或下线会清除尚未用完的保护；空闪次数和已有冷却不会提前恢复。状态通过原技能栏身法图标的边缘和遮罩反馈，精闪、脱身、免伤或只免打断时各给一次短提示。</p>
+    </details>
+    <details>
+      <summary>与现有实现相比改了哪些规则</summary>
+      <p>现有两门身法主要改变闪避参数。默认键自动使用已学的最高品阶身法，空闪需要踏风步天赋。一般普攻只能在收招时用闪避取消，部分施法有独立的取消规则。现有无敌窗口有自己的伤害例外，部分锁定攻击另有短暂余势减伤。</p>
+      <p>本提案把空闪改为基础能力，改由玩家选择主修。整套豁免只按攻击来源、受击时机、动作阶段和身体状态判定。原来按少数招式额外给的余势减伤不再单列。原方案中代施攻击、暂停弹道、控制敌人或改变一片区域的效果从身法中移除。</p>
     </details>
   </section>
-  <footer>
-    <div class="row"><strong>依据源仙 0.215.0 · d7333f565 的配置与代码</strong><a href="#top">回到同招推演 ↑</a></div>
-    <p>目录取自功法注册资源、<code>tools/combat_targeting/targeting.json</code>、<code>tools/realm_arts_runtime/generate.py</code> 和基础连招配置。取点核对 <code>RealmArtTargeting</code>，分段、飞行、地面与伤害核对 <code>RealmArtCast</code> 及 <code>CombatArtActions</code>。闪避依据 <code>CombatDodgeService</code>、<code>WindStepRuntime</code> 和 <code>locked_sword_arts.json</code>。</p>
-    <p>网页演示用于比较规则，未在 Minecraft 里改动战斗。境界分工、15 门新增身法、天赋调整、费用与成长均为提案，手感、网络时序、多人及数值平衡还需实机验证。</p>
-  </footer>
 </main>
-
+<footer>
+  <div class="row"><b>设计依据：源仙 0.215.0 · e450fefbf</b><a href="#top">回到受击推演 ↑</a></div>
+  <p>核对了现有闪避、攻击与受击时机、空闪次数及精准闪避触发条件。新增效果、消耗、冷却和推演结果是设计值，尚未接入游戏。</p>
+</footer>
 <script>
 'use strict';
-// 境界、学习侧重、各门身法的名称、品阶、耗灵、冷却秒数、动作、用法和反制。
-const forms = [
-  ["炼气", "先决定身体往哪里走。横绕、提身和下沉各有用处，普通空闪从这里就能用。", [
-    ["穿花步","黄 · 通用",5,3,"按 G 锁住眼前敌人，按住向左或向右的移动键出步。沿对手外侧绕行，结束时仍面对他。空中保持原来的升降趋势。","妖狼锁定扑击方向后绕到侧面，转身即可出剑。持枪时沿枪锋范围侧绕，不会因直向后退丢掉出手机会。","对手能转向就仍可追你。向两侧横扫、背靠墙站都能压缩绕行路线。没有可见目标时不发动。"],
-    ["凌波步","玄 · 水",7,4,"向前提身，接下来的 6 刻只要头顶留有空间就能保持离地。腾空时只减缓下落，不能继续拔高。","《踏地回震》外圈要经过脚下时再起步，越过这一圈便可接近出拳。地面上的落雷若覆盖空中，仍要横向离开。","头顶压低时会缩短提身。对方可以等你落地再出招，或用覆盖空中的枪锋逼你改向。"],
-    ["沉桩步","玄 · 土",7,4,"在空中向选定侧下方迅速落步；地面使用时贴地换位。收步时脚下有支撑，接着 8 刻可以抵消一次普通水平击退。","站在窄桥上迎着拨柳枪落步，留在桥面上。自己仍吃这一枪，适合要守住身后出口时用。","不免伤，不抵抗抓取、根缠和击飞。脚下是坑时不会凭空站稳；高速下落仍计算摔伤。"]
-  ]],
-  ["筑基", "出步时保留一项动作。连段、蓄力和正面守势不能同时保留。", [
-    ["接锋步","黄 · 通用",11,5,"剑、枪或拳套普通连招的前四式造成伤害后，在收招时出步。收步后 12 刻内再按一次普攻，接出下一式，仍须等到原衔接时刻。","第三剑已中，对手举盾。往侧面出步，绕开正面后接第四剑。也可以改打另一个敌人。","挥空、最后一式或武器条件不符时不能启动。换手、受硬直或超时会丢掉接续机会。走步期间仍可被打中。"],
-    ["抱元步","玄 · 水",13,5,"按住剑气诀蓄力时出步，暂停 4 刻再从原进度继续。五行左键掐诀则在两段之间保留下一式 12 刻。","剑气已蓄 12 刻，见枪线后横走，收步再蓄 8 刻即可蓄满。掐诀时照常按下一段，只有真正完成收尾才可能积势。","不能保住已放出的引导大招。步中提前松开右键，收步后按原蓄力释放。受击打断、切换手中物或切系都会中止。"],
-    ["移架步","地 · 金",15,6,"只在回风剑阵或金刚震正面守势有效时出步。按移动方向换位，用出步瞬间的朝向定下新的防守正面。","敌人从左绕过来，先转向他再横走。仍在守势有效期内的正面攻击可以触发原来的接招。","守势按原时间结束，不能刷新次数。对手若改打背后或等守势过去，移架步本身不给减伤。"]
-  ]],
-  ["金丹", "让自己的招式和身体分开。起点能留下一次攻击、一枚飞行中的剑气或一段守势。", [
-    ["寄招步","黄 · 通用",20,7,"空闲时出步，起点保留原朝向 32 刻。下一次普通剑、枪、拳起手，五行掐诀首式或剑气诀可从这儿发出。用其他主动招式会放弃寄招。","原先正对一道窄门，侧走避枪后从原位放剑气，仍能封住门口。剑气要在期限内释放；普通攻击须保留完整起手。","敌人可以走出原射线。起点被堵、本人看不到起点或离起点超过“本门步幅 + 2 格”，寄招就会失效。一次攻击只能从一处发出。"],
-    ["停锋步","玄 · 金",22,8,"自己的主动剑气诀、水刃术或岩弹术正在飞行时出步，让它停在当前位置 10 刻。复按原键可提前放行。只处理最近发出的那一道。","把一枚直飞的岩弹留在窄路，自己从侧面绕过去。追兵经过原路线时再放行。也可以让对手等错剑气抵达的时间。","悬停时没有接触伤害。恢复后沿旧方向飞行，剩余射程和命中名单不重置。短程贴脸时来不及停锋，天赋派生剑气也不能暂停。"],
-    ["留罡步","地 · 土",24,8,"在回风剑阵或金刚震的守势中出步，将剩余的正面防护留在起点，至多 12 刻。原使用者同时失去这份防护。","让一名紧贴起点的友方继续施法。第一记打向起点 1.5 格内友方的正面伤害，按原招的剩余防护结算一次。","背击和原本无法格挡的伤害照常。挡下第一击或原守势结束就消散。不复制反击、剑意或蓄劲。没有友军时自己可走回去接招。"]
-  ]],
-  ["元婴", "先分辨对方如何追人，再选择让他瞄错、让弹道失去引导，或亲自承担一次追击。", [
-    ["迷踪步","黄 · 通用",29,9,"向一侧出步，在起点的另一侧留下等距影身。收步后保留 10 刻。下一次本来会瞄向你的跟瞄或重瞄若符合条件，就改取影身位置，随后影散。","《青龙悬枪》第二段第 38 刻重瞄。第 32 刻往右，枪会指向左边。真身得离开枪带，左侧若站着同伴也会被扫到。","提前用其他跟瞄段耗掉影身，或直接手动扫真身。影点被挡、超出取点范围或看不见时仍取本人位置；不会让硬锁剑诀失效。"],
-    ["断引步","玄 · 火",28,8,"一枚真正追着你的弹道已经飞出时侧走。只断开最近一枚的转向，保留它当前的速度和方向，后续同批弹道照常。","《金钟飞镰》外圈照常躲。看到后抛的金刃在弯向自己时侧走，它会沿切线飞下去；可以提前让它朝向实墙。","同一直线上仍会被击中。没有合格弹道时不启动。留在终点的爆炸或其他分支不会随之消失。"],
-    ["代形步","地 · 木",34,12,"准星对着近处友方，在他被庚金剑诀或太白剑经锁住后出步。收步时他须在你一步之内。接下来 12 刻，替他承受选中那一招的主击。","队友正在蓄力，你主动接下断金，破甲随伤害落在你身上。太白的冲击中心也移到你身上，需向远离队友的一侧走。","双方都必须能被施法者合法攻击；原锁失效直接结束。主击不能再转一次。原目标仍可能受范围波及。多人混战取最早会落下的一招，同刻按起手顺序。"]
-  ]],
-  ["化神", "让踏过的路径短暂留在战场。路径对谁有效、何时被消耗，双方都能看见。", [
-    ["裁阵步","黄 · 通用",40,14,"收步后 12 刻内，步迹横跨一次范围攻击的边界时，可在路径两侧各 1.25 格内切出缺口。以该段结算时的形状为准，两端须一内一外。","第 40 刻从同伴身旁横走，第 44 刻步路成形，可让第 46 刻的俯枪从身边掠过。自己和同伴合计最多护住 3 人。","在同一片火海里走一步无效。可先用小范围攻击消耗步路。只避开本次伤害及附带效果，场地减速、下一波和强锁仍在。"],
-    ["止戈步","玄 · 土",38,12,"收步后留下 24 刻的截线。第一名用指定地面突进横穿它的敌人，在接触处停下位移，仍按原动作从实际位置完成后续攻击。","横截破城一枪的进路。枪手照样出枪，后排能否避过取决于实际枪线。普通行走、侧跳过线和远程投射不受影响。","先用一次突进试探、改用远程或走到线后再出手。免位移首领不受影响。不能拉回已经冲过线的人，也不打断读条。"],
-    ["渡虚步","地 · 水",44,15,"收步后两端相连 36 刻。自己复按原键，或友方在端点附近按潜行和 Alt，可沿原路通过一次。双方能看到出口和关闭时机。","自己先穿过火帘间的缺口，队友可沿原路跟上。若他没有跟来，你还能沿路返回。按键者须在端点 1 格内，第一个人通过后关闭。","友方要消耗一次闪避机会，腾空时照付空闪费；施术者原路返回不再扣费。通行不免伤，沿途场地仍生效。路线不通或被定身就留在原地。"]
-  ]]
+const schools=[
+  {
+    "id": "flow",
+    "name": "流云步",
+    "tag": "抢先反击",
+    "realm": "炼气",
+    "cost": 0,
+    "cd": 0,
+    "demo": "counter",
+    "use": "主动闪避的前 4 刻避开直接攻击，立即可以反击。若刚才从普通连招的收招中闪出，可在 12 刻内接回下一式。",
+    "gain": "按攻击键即可提前结束剩余保护，直接开始新的攻击准备。原连段到了最后一式仍从头开始。",
+    "weakness": "出手会立刻失去余下的无敌。若对方紧跟着再打一击，抢攻可能反被打断。"
+  },
+  {
+    "id": "snow",
+    "name": "踏雪无痕",
+    "tag": "延长保护",
+    "realm": "炼气",
+    "cost": 0,
+    "cd": 0,
+    "demo": "counter",
+    "use": "按 Alt 正常闪避。保护持续 7 刻，比常用的 5 刻多 2 刻。冷却 24 刻，空闪耗灵 10。",
+    "gain": "动作慢了半拍或敌人连打两下时，第二击仍有机会落在保护期。适合把握不准命中时间的人。",
+    "weakness": "保护期间不能反击，也不保留被取消的连段。攻击间隔一旦跨过 7 刻，仍需另外处理。"
+  },
+  {
+    "id": "sky",
+    "name": "凌空步",
+    "tag": "滞空作战",
+    "realm": "筑基",
+    "cost": 10,
+    "cd": 6,
+    "demo": "sweep",
+    "use": "在空中松开再按住跳跃键，最多保持当前高度 16 刻。一次腾空限一次。能不能越过攻击，取决于脚下高度。",
+    "gain": "可以横移、攻击和施法，保留空闪。持续扫过脚下的攻击碰不到身体，可以在空中打完一次正常进攻。",
+    "weakness": "没有伤害豁免。飞行物和覆盖空中的范围攻击照常命中；若被击飞、受到硬控或松开跳跃键，滞空立即结束。"
+  },
+  {
+    "id": "escape",
+    "name": "惊鸿步",
+    "tag": "受击脱身",
+    "realm": "筑基",
+    "cost": 12,
+    "cd": 8,
+    "demo": "pressure",
+    "use": "受到敌方直接伤害后的 1～6 刻内按 Alt。若闪避尚在冷却、仍受普通击退或受击减速影响，可强行受身一次。",
+    "gain": "停止本次击退，解除普通受击减速并闪避 4 刻。空中仍消耗空闪次数。新闪避从受身时计冷却，若原冷却更晚结束则沿用原截止时间。",
+    "weakness": "已经损失的生命不返还。定身、封禁和无法操作的控制不能解除。若敌人等保护结束再追打，仍会受伤。"
+  },
+  {
+    "id": "dragon",
+    "name": "游龙身",
+    "tag": "闪避续招",
+    "realm": "金丹",
+    "cost": 16,
+    "cd": 6,
+    "demo": "windup",
+    "use": "还没打出第一段攻击时，在起手、蓄力或施法准备中按 Alt。需要普通闪避已就绪。每次准备最多穿插一次。",
+    "gain": "把原动作暂停 4 刻，期间正常闪避。保护结束后从原进度继续。已付的灵力只付一次，出手时仍检查目标和范围。",
+    "weakness": "不能提前打出伤害。出手晚了 4 刻，对手可能已离开攻击范围。第一段发出后不会再保留后续进度。"
+  },
+  {
+    "id": "mountain",
+    "name": "沉岳身",
+    "tag": "免受打断",
+    "realm": "金丹",
+    "cost": 12,
+    "cd": 5,
+    "demo": "windup",
+    "use": "移动中发起进攻，起手前 4 刻内至少有 2 刻在主动移动。起手后最多 10 刻、首次发力以前，自动护住一次受击。",
+    "gain": "照常扣血，但免掉这一击带来的普通击退、击飞、受击减速和动作打断。自己的攻击可以按原定时间出手。",
+    "weakness": "不免伤，不挡独立定身，也救不了致命伤。对方可以先用轻击耗掉保护，再以第二击打断你。"
+  },
+  {
+    "id": "mirror",
+    "name": "照影身",
+    "tag": "避开追击",
+    "realm": "元婴",
+    "cost": 24,
+    "cd": 12,
+    "demo": "chain",
+    "use": "精闪成功后记住第一个被你避开的敌人。随后 24 刻里，若普通闪避的保护已经结束，额外豁免此人的两次直接伤害。",
+    "gain": "敌人接着普攻、改用远攻或重新发动一轮攻击都算。你可以继续出手，不必等整轮攻势结束。",
+    "weakness": "只认最初那个攻击者。换一个敌人就能打中你。两次轻击会耗尽保护，已有的持续伤害也不会停止。"
+  },
+  {
+    "id": "shell",
+    "name": "金蝉身",
+    "tag": "防延迟重击",
+    "realm": "元婴",
+    "cost": 20,
+    "cd": 10,
+    "demo": "delayed",
+    "use": "按住 Alt 到普通闪避结束。若这次没有挡到任何直接攻击，收步后 20 刻内保留一重蜕身，直到主动出手或使用物品为止。",
+    "gain": "第一记真正命中的敌方直接攻击会消耗蜕身，伤害及其命中附效全部豁免。敌人故意延迟出手时，你多一次容错。",
+    "weakness": "需要暂时放弃进攻。轻击也能耗掉蜕身。有效期内没有受击也不退灵力。"
+  },
+  {
+    "id": "interval",
+    "name": "无间身",
+    "tag": "攻中避伤",
+    "realm": "化神",
+    "cost": 32,
+    "cd": 16,
+    "demo": "surrounded",
+    "use": "主动进攻首次发力时，自己有 3 刻可以避开直接伤害。实际避伤才扣费；此后 40 刻内还能保护一次出手。两次发力至少相隔 8 刻。",
+    "gain": "无须按闪避也能边出手边避伤。一次发力受到多方向攻击时，同一窗口内都能避开。一次主动进攻即使有很多段，也只看首次发力。",
+    "weakness": "攻击还在准备时会受伤，若被打断就等不到保护。收招后也会受伤。对方把命中时间错开，连续抢攻反而更危险。"
+  },
+  {
+    "id": "void",
+    "name": "太虚身",
+    "tag": "持续脱险",
+    "realm": "化神",
+    "cost": 40,
+    "cd": 20,
+    "demo": "surrounded",
+    "use": "按住 Alt 越过普通闪避窗口，进入虚化。维持到松键，最多另加 24 刻。只有切入虚化时才扣额外灵力。",
+    "gain": "能移动并豁免所有方向的敌方直接伤害，适合从密集的连续攻击里脱身。不同敌人和多段攻击都可以避开。",
+    "weakness": "虚化中不能进攻、施法、用物品或主动疗伤。松开后显形，6 刻内只能移动。独立场地控制、已有持续伤害与强制结算仍在。"
+  }
 ];
-
-// 0.215.0 方案快照：招名、境界、整招承伤段数上限（0 表示专用规则）、阶段列表、交手建议。
-// 阶段：动作、时刻、取点方式、几何规则、形状、提案中可特别干预本段的身法、预取点时刻。
-const actions = [
-  ["抱石回身","炼气",1,[["守势","第 6 刻起","manual","native","长带",[],[]],["碎石扇","第 18 刻","manual","melee","扇面",["裁阵步"],[]]],"盾面能截普通来箭。先横绕到扇面之外，再进身，别在碎石扇展开时直冲。"],
-  ["爆焰术","炼气",0,[["确定落点","","place","space","",[],[]],["引爆位置","","contact","native","",[],[]]],"爆点定下后尽早离开。身上已经留下的灼痕不会因起步消失。"],
-  ["崩山劲","炼气",0,[["挑击","","aim","melee","",[],[]],["震地掌","","manual","ground","",[],[]]],"先退出挑击正面，震地掌还会打到近处。留一步给掌落下的位置。"],
-  ["拨柳枪","炼气",1,[["拨扫","第 10 刻","manual","melee","扇面",["裁阵步"],[]]],"想守住桥头可以沉桩吃下伤害抵推，想保住血量就退出拨扫范围。"],
-  ["沧浪冲","炼气",0,[["沧浪冲","","aim","native","",[],[]]],"潮头沿出手方向展开，侧面空间比正面后退更有用。被墙堵住时把 Alt 留给冲击。"],
-  ["苍龙出水","炼气",0,[["首次突进","","aim","tilt","",["止戈步"],[]],["第二次突进","","inherit","inherit","",["止戈步"],[]],["第三次突进","","inherit","inherit","",["止戈步"],[]]],"三次循地推进共用进攻方向。止戈步可让其中一次停下，本招后续突进仍能继续。"],
-  ["赤鸢掠","炼气",1,[["火鸢掠过","第 15 刻","manual","native","长带",["裁阵步"],[]]],"贴着矮台阶站仍在火鸢路径上。横切到侧面，或移到实墙背后。"],
-  ["错步斩","炼气",1,[["横斩","第 6 刻","manual","melee","扇面",["裁阵步","止戈步"],[]]],"先判断对方将向哪侧踏步，然后离开实际停步处的扇面。拦下那一步仍要躲横斩。"],
-  ["地棱术","炼气",1,[["岩棱上顶","第 11 刻","manual","ground","长带",["裁阵步","凌波步"],[]]],"地缝给出岩棱方向。提身跨过本次顶击，接地以前先看下一块地面是否安全。"],
-  ["分影步","炼气",0,[["闪身留影","","manual","native","",[],[]],["回到原位","","inherit","space","",[],[]]],"留意对方原来的位置。影子是他的回程点，可以把寄招的出手方向留在那里。"],
-  ["伏火诀","炼气",0,[["放置火种","","manual","ground","",[],[]],["火种留存","","inherit","space","",[],[]],["引爆","","inherit","space","",[],[]]],"火种已放下后，跟着施法者走可能踩回原来的爆点。先看火种，再选落点。"],
-  ["伏焰线","炼气",1,[["标定","第 3 刻起","manual","ground","长带",[],[]],["火线点燃","第 17 刻","inherit","ground","长带",["裁阵步"],[]]],"点火后还会留下火墙。裁一次点燃伤害也不会让整条墙消失。"],
-  ["庚金剑诀","炼气",0,[["锁住主目标","","lock","native","",[],[]],["第 12 刻 · 追击破甲","","lock","native","",["代形步"],[]]],"第 12 刻追击主目标。横向走开仍可能被追上。用 Alt 对准冲击，或在主击前让同伴代形。"],
-  ["横扫千军","炼气",0,[["第一道环扫","","manual","native","",[],[]],["第二道环扫","","manual","native","",[],[]]],"两次扫击都围绕出招人展开。贴着他绕圈可能两次都中，优先退到环外。"],
-  ["厚土障","炼气",0,[["厚土障","","self","native","",[],[]]],"对方给自己加防护。可以把步法留给他接下来的反击，留影不能把护盾骗走。"],
-  ["回风剑阵","炼气",0,[["护体与回风","","manual","native","",[],[]],["反击","","aim","melee","",[],[]]],"第一段正面防守时绕到侧后，第二段出剑还会选方向。不要把整招当成固定剑圈。"],
-  ["回锋御剑诀","炼气",0,[["飞剑去程","","manual","native","",[],[]],["剑的实际位置","","inherit","space","",[],[]],["召回","","recall","native","",[],[]]],"去程先横移，召回时看持剑者此刻在哪儿。回来的路线可能斜穿你刚才选的落点。"],
-  ["回焰障","炼气",0,[["起盾","","self","native","",[],[]],["周身推开","","manual","native","",[],[]]],"起盾后会向外推开近敌。要守位置时可沉桩，不需要贴身时等推开结束再进。"],
-  ["剑气诀","炼气",0,[["蓄力","","self","native","",[],[]],["沿释放朝向飞行","","manual","native","",[],[]]],"松手时才定下剑气方向。等看见剑气离手再横切。直飞的剑气没有引导可断。"],
-  ["截矢环","炼气",1,[["截矢回击","截到来箭时","manual","melee","扇面",[],[]]],"从正面送去普通箭矢可能引出截矢回击。绕到侧后，再贴近对方出手。"],
-  ["金罡障","炼气",0,[["金罡障","","self","native","",[],[]]],"正面强攻可能遭到反震。可以先换位，观察对方护体何时结束。"],
-  ["金刚震","炼气",0,[["正面护体与起手","","manual","native","",[],[]],["震掌","","manual","native","",[],[]]],"起手正面接招能让对手获得蓄劲。先绕开正面，还要避开随后近处的震掌。"],
-  ["金芒术","炼气",0,[["金芒术","","aim","native","",[],[]]],"直射的金芒起手会对准目标。侧步遮断射线，不必提前留下影身。"],
-  ["拒马枪","炼气",1,[["正面架枪","第 6 刻","aim","tilt","长带",[],[4]]],"正面逼近会让枪尖打得更重。横向绕开枪锋，别拿正面突进试枪。"],
-  ["枯荣引","炼气",0,[["枯荣引","","place","space","",[],[]]],"离开枯荣引的取点范围。之前已经附着的侵蚀不会因身法而净化。"],
-  ["灵火术","炼气",0,[["发射火弹","","guide","tilt","",["断引步"],[]],["接触位置","","contact","native","",[],[]]],"火弹飞出并开始转弯后，可以断引再离开切线。切线后方若有同伴，他仍可能接到这一发。"],
-  ["灵种术","炼气",0,[["选择目标","","lock","native","",[],[]],["接触位置","","contact","native","",[],[]]],"锁定目标和后续接触分开处理。已有的寄种不会随留影转移，代形步也不接这门法术。"],
-  ["流水障","炼气",0,[["流水障","","self","native","",[],[]]],"它改变的是对手自身的防护与移动。追人前看清加速后的落位，再决定从哪一侧切入。"],
-  ["鸣砂诀","炼气",1,[["铁砂","第 9 刻","aim","tilt","扇面",["裁阵步"],[7]]],"锥面向前散开，往远处直退未必能离开散布。贴近时从窄侧边切出去。"],
-  ["破阵金轮","炼气",0,[["破阵金轮","","aim","native","",[],[]]],"先判断金轮沿哪条线进攻。等方向明朗后离开这一线，别把它当作会转弯的飞弹。"],
-  ["青莲剑歌","炼气",0,[["起剑","","aim","melee","",[],[]],["续斩","","inherit","inherit","",[],[]],["末斩","","inherit","inherit","",[],[]]],"第一剑确定进攻方向，后两剑还会推进。沿原路退可能继续吃斩，改走侧面。"],
-  ["青木衣","炼气",0,[["青木衣","","self","native","",[],[]]],"它的防护作用在施法者身上。对方开衣时可以抢占下次近身的侧面。"],
-  ["收潮术","炼气",1,[["收潮","第 12 刻","manual","ground","圆面",["裁阵步"],[]]],"离开收拢的潮面可避免站到中心。向中心后方走容易和其他被牵引者挤在一起。"],
-  ["水刃术","炼气",0,[["水刃出手","","aim","tilt","",[],[]],["实际接触","","contact","native","",[],[]]],"先看水刃出手方向，再横移。没有持续转向的这道水刃不会被断引步改道。"],
-  ["踏青生枝","炼气",1,[["枝梢上顶","第 15 刻","manual","ground","圆面",["裁阵步"],[]]],"预先离开枝梢上方的区域。跳起能避开部分低处接触，仍要看角色身体是否碰到枝梢。"],
-  ["铁肩靠","炼气",1,[["肩撞","第 7 刻","manual","native","长带",["止戈步"],[]]],"肩撞只取先碰到的人。止戈步可以卡住推进，贴在停步处仍会受到肩撞。"],
-  ["听风掌","炼气",1,[["掌印","第 9 刻","manual","melee","扇面",["裁阵步"],[]]],"内侧掌力会把人推得更远。要守住阵口就沉桩，要避伤就退出扇面。"],
-  ["岩弹术","炼气",0,[["岩弹术","","aim","tilt","",[],[]]],"岩弹起手朝你来，发出后靠路径碰撞。沿直线后撤可能仍在射程内。"],
-  ["一镜分流","炼气",1,[["左水","第 9 刻","aim","tilt","长带",["裁阵步"],[7]],["右冰","第 12 刻","inherit","inherit","长带",["裁阵步"],[]]],"两路分别有水击和冰击，交叠处只记一击。侧移前先辨认你更不愿承受哪一路。"],
-  ["引蔓术","炼气",1,[["藤条掠地","第 11 刻","manual","ground","长带",["裁阵步","凌波步"],[]]],"藤条需要相连地面。凌波步提身越过藤头，或横向离开地上的蔓路。"],
-  ["照尘剑","炼气",1,[["贴地剑光","第 11 刻","aim","tilt","长带",["裁阵步"],[9]]],"窄路容易同时封住后退和出手机会。抢到走廊侧门，仅凭起跳未必能躲过抬高的剑光。"],
-  ["镇岳诀","炼气",0,[["立尺","","manual","ground","",[],[]],["尺旁震击","","inherit","space","",[],[]],["收尺","","inherit","space","",[],[]]],"震击跟着尺所在的位置。先退出尺旁，留意对方收尺后腾出的进攻机会。"],
-  ["镇岳印","炼气",0,[["镇岳印","","place","space","",[],[]]],"落印位置确定后就走。贴着队友躲容易让两人都留在同一个印下。"],
-  ["沉桩护背","筑基",1,[["守势","第 4 刻起","manual","native","长带",[],[]],["守势推掌","第 29 刻","aim","melee","扇面",["裁阵步"],[27]]],"先绕开守势正面。后续推掌仍会对准敌人，绕侧后也别立刻站住。"],
-  ["赤焰界","筑基",0,[["定下法域","","place","space","",[],[]],["范围内结算","","contact","native","",[],[]]],"离开已经落成的区域比只闪过某一轮火伤更稳。地上留下的效果不会因投影而转移。"],
-  ["穿甲金线","筑基",1,[["穿甲金针","第 14 刻","aim","tilt","长带",["裁阵步"],[12]]],"站在同伴正后方仍可能被贯穿。先分开站，抢在钉身生效前侧走。"],
-  ["错金飞梭","筑基",2,[["左梭","第 11 刻","aim","tilt","长带",["裁阵步"],[9]],["右梭","第 17 刻","inherit","inherit","长带",["裁阵步"],[]]],"两枚梭在交会处都能打到你。让开交点；只挡一枚，另一枚照常结算。"],
-  ["点将青棘","筑基",2,[["纵枪","第 12 刻","aim","tilt","长带",["裁阵步"],[10]],["横列枪尖","第 23 刻","manual","ground","长带",["裁阵步"],[]]],"第一击沿纵向，第二击横过阵线。斜着离开交点，单纯从纵线横移可能正好踩进后段。"],
-  ["叠浪炮拳","筑基",2,[["短拳","第 11 刻","aim","tilt","长带",["裁阵步"],[9]],["后劲","第 22 刻","inherit","inherit","长带",["裁阵步"],[]]],"闪过短拳还要离开后劲覆盖的位置。沉桩能抵普通推力，不能抵消拳伤。"],
-  ["飞霜踏剑","筑基",2,[["冰痕","第 15 刻","manual","ground","长带",["裁阵步"],[]],["落地横剑","第 28 刻","inherit","landing","扇面",["裁阵步"],[]]],"第一段留下冰痕，第二段从真正落脚处扫出。让他撞到障碍时也要跟着修正自己的站位。"],
-  ["过肩摔","筑基",1,[["过肩主击","第 12 刻","aim","melee","长带",[],[10]],["落地余震","第 22 刻","inherit","landing","圆面",["裁阵步"],[]]],"先避开抓取正面。主目标真的被抛落之后，想上前救援的人还要让开落地余震。"],
-  ["寒潮界","筑基",0,[["寒潮界","","place","space","",[],[]]],"在阵内换边仍会受后续脉冲影响。选一条能离开边线的方向，不能靠影身移走法域。"],
-  ["化水遁","筑基",0,[["滑行后留水洼","","manual","ground","",[],[]]],"滑行途中免控，直接用止戈步拦不住。先预判终点的水洼，别沿着水路追。"],
-  ["回春枝","筑基",1,[["复生木刺","第 21 刻","place","ground","圆面",["裁阵步"],[19]]],"越贴近枝根越危险。站在根旁时先脱离近区，再判断是否还需要交出闪避。"],
-  ["回缨拨阵","筑基",1,[["拨阵","第 12 刻","manual","melee","扇面",["裁阵步"],[]]],"外沿枪锋伤害更高，左右拨开的方向可变。背后有悬崖时要防横向击退。"],
-  ["火光遁","筑基",0,[["后撤并在原位留火","","self","ground","",[],[]]],"人往后跳，原地仍有火圈。贴着他刚才的位置追会同时撞上推力和灼伤。"],
-  ["金光遁","筑基",0,[["向前疾冲","","manual","ground","",["止戈步"],[]]],"截线会在冲刺碰线时生效，已经扫过的地方不会回滚。站在截线前仍可能先受一击。"],
-  ["九烛照野","筑基",2,[["外圈烛火","第 20 刻","place","ground","环带",["裁阵步"],[18]],["圈心合焰","第 34 刻","inherit","native","圆面",["裁阵步"],[]]],"第 20 刻外圈先烧，第 34 刻才合向中心。外圈结算完再穿出去，别冲进中心停住。"],
-  ["连枝绊","筑基",1,[["落地藤线","第 15 刻","manual","ground","长带",["裁阵步"],[]]],"落地时先结算伤害，留下的藤线还会减速。穿过藤线后要给下一步多留时间。"],
-  ["留锋斩","筑基",2,[["横斩","第 8 刻","aim","melee","扇面",["裁阵步"],[6]],["原地余锋","第 25 刻","inherit","inherit","扇面",["裁阵步"],[]]],"第 8 刻确定横斩，第 25 刻余锋沿原位和原朝向再来。绕出扇面后不要过早回去。"],
-  ["流砂界","筑基",0,[["流砂界","","place","space","",[],[]]],"从最靠近的边缘脱离。地上每次脉冲各自结算，慢速状态仍会影响之后的走位。"],
-  ["流石铺阶","筑基",1,[["石阶逐排拍落","第 17、23、29、35 刻","manual","ground","长带",["裁阵步","凌波步"],[]]],"每排石阶按次序倒下。横出阶面或借地形断口脱离，刚起步时别沿着阶梯方向跑。"],
-  ["木鸦回林","筑基",1,[["木鸦啄击","第 20 刻发射","split+guide","tilt","扇面",["断引步"],[18]],["治疗","第 29 刻起","ally","native","圆面",[],[29]]],"分出去的木鸦各有追击对象。只能断开其中一枚，归巢治疗依旧落在友军侧。"],
-  ["青藤界","筑基",0,[["定下法域","","place","space","",[],[]],["范围内结算","","contact","native","",[],[]]],"藤蔓留在原来的区域。出步清掉不了已经生效的控制，能走时先离开阵地。"],
-  ["起石屏","筑基",1,[["守势","第 8 刻起","manual","ground","长带",[],[]],["石屏前震","第 25 刻","manual","ground","扇面",["裁阵步"],[]]],"角色能走过石屏，普通投射物会受阻。穿过去要看屏前震击是否已经结束。"],
-  ["入地遁","筑基",0,[["潜入土石后出土","","manual","ground","",[],[]]],"对手潜入土石后先让开出土范围。等待现身再反击，不会因你留影就改变地下的路线。"],
-  ["入木遁","筑基",0,[["借树木或藤蔓换位","","place","landing","",[],[]]],"找得到可用树木或藤蔓才能借道。盯着可用的几个出口，别只看他消失时的位置。"],
-  ["踏锋换位","筑基",1,[["回刺","第 13 刻","aim","tilt","长带",[],[11]]],"回刺从实际退步处出手，落脚被挡时枪尖重击区也会变。先看他停在哪。"],
-  ["太白剑经","筑基",0,[["锁住主目标","","lock","native","",[],[]],["第 30 刻 · 主击","","lock","native","",["代形步"],[]],["落点冲击，和主击同刻","","inherit","endpoint","",[],[]]],"第 30 刻仍检查主目标。普通情况下主击旁还有冲击，已有追击印记并被集中追斩时可能只打主目标。代形接主击后要让开同伴。"],
-  ["天罡剑典","筑基",0,[["施放时定阵","","place","space","",[],[]],["第 20、32、44、56、68、80、92 刻 · 七次落剑","","inherit","space","",["裁阵步"],[]]],"第 20 刻起每隔 12 刻落一剑，第七剑更强。阵心不能原地裁阵，要先走近阵边。裁阵步横跨边界能护住队友一次，接下来还得出阵。"],
-  ["万刃界","筑基",0,[["万刃界","","place","space","",[],[]]],"阵已落地以后，先走出边线。一次闪避只能覆盖窗口内的攻击，后续刃雨仍会落下。"],
-  ["雾剪","筑基",1,[["雾下水刃","第 17 刻","manual","ground","长带",["裁阵步"],[]]],"雾下水刃是低位长带。可用提身争取高度，实际要越过刃面，离地本身没有免伤保证。"],
-  ["延火诀","筑基",2,[["火炭跳击","第 18 刻","manual","ground","长带",["裁阵步"],[]],["矮火扇","第 32 刻","inherit","landing","扇面",["裁阵步"],[]]],"让开火炭以后看墙。火炭遇墙会提早散成矮扇，原定的终点随之改变。"],
-  ["映崖回剑","筑基",2,[["前行剑光","第 11 刻","aim","tilt","长带",["裁阵步"],[9]],["回卷剑光","第 23 刻","inherit","inherit","长带",["裁阵步"],[]]],"前行和折返不走完全相同的路线。先横向离开第一路，再看回卷从哪边扫回。"],
-  ["折浪术","筑基",1,[["前浪","第 12 刻","manual","tilt","长带",["裁阵步"],[]],["实墙折返","第 27 刻","inherit","reflection","长带",["裁阵步"],[]]],"第二道波依赖真实墙面。别向第一道波的镜面反射方向侧移；没有反射面时不产生回波。"],
-  ["碧骨长林","金丹",2,[["林列顶击","第 21 刻","place","ground","长带",["裁阵步"],[13]],["落叶切伤","第 41 刻","split","volume","长带",["裁阵步"],[33]]],"先离开树列顶起的位置。树长成后还有分布在不同位置的落叶，不要在树梢下停步。"],
-  ["赤轮巡野","金丹",2,[["日轮炙切","第 28、47、67 刻","manual","native","长带",["裁阵步"],[]]],"三次照射分别看遮挡。绕实柱走，让柱子始终挡住移动中的日轮，比一次横闪更可靠。"],
-  ["穿云一剑","金丹",1,[["穿云剑光","第 17 刻","track","tilt","长带",["迷踪步","裁阵步"],[9]]],"人越靠近中轴越危险。取点前可用影身引走剑光，取点后就看剑锋的实际直线。"],
-  ["垂星剑幕","金丹",1,[["守势","第 11 刻起","manual","native","长带",[],[]],["剑幕外扫","第 34 刻","aim","native","扇面",["裁阵步"],[26]]],"先绕到幕侧，别用普通箭试第一段。第二段外扫还会根据出手方向攻击。"],
-  ["贯脊钉阵","金丹",1,[["地枪钉落","第 25 刻","place","ground","长带",["裁阵步"],[17]]],"地枪落下前离开钉点。已吃到根缠再按身法，不能挣脱钉阵。"],
-  ["地脉翻折","金丹",2,[["第一次翻岩","第 17 刻","aim","ground","长带",["裁阵步","凌波步"],[9]],["第二次翻岩","第 25 刻","inherit","ground","长带",["裁阵步","凌波步"],[]],["第三次翻岩","第 32 刻","inherit","ground","长带",["裁阵步","凌波步"],[]]],"三次翻岩沿同一条地脉推进。凌波步越过一排后要避开下一排，深沟也会截断地脉。"],
-  ["飞火燎原","金丹",2,[["近火帘","第 15 刻","aim","ground","长带",["裁阵步"],[7]],["中火帘","第 23 刻","inherit","ground","长带",["裁阵步"],[]],["远火帘","第 31 刻","inherit","ground","长带",["裁阵步"],[]]],"近、中、远三帘依次点燃。向后跑容易追着火帘走，向侧边切出更好。"],
-  ["回浪送客","金丹",1,[["斜向潮带","第 19 刻","aim","native","长带",["裁阵步"],[11]]],"潮带会把人向侧面拨，方向可反转。沉桩能守住站位，但要避伤仍得离开潮带。"],
-  ["回马枪","金丹",1,[["绕步回勾","第 19 刻","aim","melee","扇面",[],[11]]],"绕步会从侧面勾住迎面冲来的人。不要一路突进追着枪头走，先看回勾的落点。"],
-  ["交锋剑匣","金丹",1,[["剑匣合锋","第 31 刻","place","ground","长带",["裁阵步"],[23]]],"剑脊在窄带两侧合拢，中轴伤害更高。起步时就向边线切，沿中线后撤仍会受击。"],
-  ["解甲金锁","金丹",1,[["金锁收紧","第 20 刻","lock","tilt","长带",[],[12]]],"收紧时锁定仍然有效，走出表面的金线未必安全。用 Alt 避开结算，别用影身赌强锁。"],
-  ["金鳌翻身","金丹",2,[["翻摔重手","第 21 刻","aim","melee","扇面",["裁阵步"],[13]],["鳌背隆震","第 44 刻","manual","ground","圆面",["裁阵步"],[]]],"让开第一段抓取，再看鳌背震击。抗位移只影响翻摔，不替你承受抓击伤害。"],
-  ["金钟飞镰","金丹",2,[["外圈飞镰","第 19 刻","manual","native","环带",["裁阵步"],[]],["前抛金刃","第 35 刻发射","guide","tilt","扇面",["断引步"],[27]]],"外圈先扫，靠内可以让第一段落空。随后抛出的金刃才会转向，断引步应留在那时用。"],
-  ["开碑寸劲","金丹",1,[["寸拳破势","第 17 刻","aim","melee","长带",["裁阵步"],[9]]],"首个带盾目标可能承受破势重击。硬接前先估计破盾代价，向侧面出步可让开最前端。"],
-  ["落磐印","金丹",1,[["标定","第 10 刻起","track","ground","圆面",["迷踪步"],[10]],["石印内圈","第 34 刻","inherit","native","圆面",["裁阵步"],[]],["外圈推震","第 37 刻","inherit","ground","环带",["裁阵步"],[]]],"让影身在标定阶段把印心引偏。内外两圈继承落印位置，印落下以后才留影已经迟了。"],
-  ["鸣金连击","金丹",1,[["金叉重响","第 17、27、36 刻","track","native","长带",["迷踪步","裁阵步"],[9,19,28]]],"三道金浪分别经过前方。影身只能改一次跟瞄，真正受伤上限与尝试命中的次数分开计算。"],
-  ["盘根索","金丹",1,[["藤头抽击","第 23 刻","aim","ground","长带",["裁阵步"],[15]]],"先横过藤头的路线。根缠成立后，玩家要等控制结束才可再出步。"],
-  ["破城一枪","金丹",1,[["破城直刺","第 18 刻","track","tilt","长带",["迷踪步","裁阵步","止戈步"],[10]]],"先看枪手的直刺方向，抢在取点前留影，或在突进线上截一次。他仍会从被截住的位置出枪。"],
-  ["青莲托日","金丹",1,[["治疗","第 14 刻起","ally","ground","圆面",[],[14]],["硬叶外推出","第 42 刻","manual","native","环带",["裁阵步"],[]]],"内侧治疗照常进行，外围硬叶随后把人推出。要留在治疗边缘的敌方修士也得防推力。"],
-  ["青龙悬枪","金丹",2,[["横游龙身","第 23 刻","aim","native","扇面",["裁阵步"],[15]],["龙头俯枪","第 46 刻","reaim","tilt","长带",["迷踪步","裁阵步"],[38]]],"首段横扫，第二段重新瞄准后直贯。先看首段究竟打到了谁，再决定是否留影。若首段已经击中同伴，你的影身就引不走第二枪。"],
-  ["绕身火环","金丹",0,[["随身火环","","self","native","",[],[]]],"火环跟着对手走。贴身绕圈可能始终贴着灼伤区，先让出环带再考虑进攻。"],
-  ["熔锋天炉","金丹",2,[["金浆翻锋","第 29、38、48 刻","manual","ground","长带",["裁阵步"],[]]],"金浆连续翻起三次。别顺着已经烧起来的浆沿后退，先找横向缺口。"],
-  ["熔心箭","金丹",2,[["赤核箭线","第 20 刻发射","guide","tilt","长带",["断引步"],[12]],["落地火爆","第 37 刻","inherit","endpoint","圆面",["裁阵步"],[]]],"断引只能让箭沿切线继续。遇实墙会提前爆开，绕到墙的侧后方，别站在箭将要撞上的那一面。"],
-  ["碎霜刺","金丹",2,[["冰矛","第 17 刻发射","guide","tilt","长带",["断引步"],[9]],["末端碎霜","第 30 刻","inherit","endpoint","圆面",["裁阵步"],[]]],"第 17 刻发射冰矛，断引能让冰矛失去转向。第 30 刻末端仍会碎开，走位要避开实际终点。"],
-  ["踏地回震","金丹",1,[["内圈踏压","第 14 刻","manual","ground","圆面",["裁阵步","凌波步"],[]],["中圈地震","第 20 刻","manual","ground","环带",["裁阵步","凌波步"],[]],["外圈气浪","第 27 刻","manual","ground","环带",["裁阵步","凌波步"],[]]],"内、中、外圈在第 14、20、27 刻到达。只在接地时受这一招，挑脚下那圈临近时起身，整招每人最多受一次伤害。"],
-  ["天河剑瀑","金丹",2,[["标定","第 8 刻起","place","ground","圆面",[],[8]],["两排落剑","第 27、39 刻","inherit","volume","圆面",["裁阵步"],[]],["外沿白剑浪","第 53 刻","inherit","native","环带",["裁阵步"],[]]],"两排落剑向外扩散，外沿随后还有一道剑浪。退到外沿时别一直贴边，落剑结束后可以向内折返。"],
-  ["天井倒潮","金丹",2,[["逆流卷起、高处拍落","第 24、57 刻","track","volume","圆面",["迷踪步","裁阵步"],[16,49]]],"先逆流举起，之后从高处拍落。两次都可能重新朝目标取点，一次影身只改其中一次。"],
-  ["悬峰移影","金丹",2,[["峰起顶击","第 26 刻","place","ground","圆面",["裁阵步"],[18]],["倾峰倒撞","第 49 刻","reaim","ground","长带",["迷踪步","裁阵步"],[41]]],"峰起位置先定，倒下时还会重新瞄准。绕过第一处顶击后再决定要不要引偏倾峰。"],
-  ["燕回灯阵","金丹",2,[["火燕扇掠","第 20 刻发射","guide","tilt","扇面",["断引步"],[12]],["横向灯阵","第 39 刻","manual","native","长带",["裁阵步"],[]]],"火燕可以断引，横排灯阵仍按自身方向出现。火墙留下后，原来的退出路线可能已被堵住。"],
-  ["移花接木","金丹",1,[["木茧绞合","第 34 刻","track","ground","圆面",["迷踪步","裁阵步"],[26]]],"木茧合拢前有一次取点机会。向外走并用影身引偏中心，别横穿同伴所在的位置。"],
-  ["岳门立","金丹",1,[["岩门横拍","第 28 刻","manual","ground","长带",["裁阵步"],[]]],"门外沿比门轴附近危险。来不及横出整片区域时，往转轴方向让步能避开最重的一段。"],
-  ["云壁托天","金丹",2,[["云壁掀起、云壁回落","第 20、43 刻","place","volume","长带",["裁阵步"],[12,35]]],"掀起和回落分开结算。能在空中恢复操作时可以侧移；尚在硬控中的目标不能强行出步。"],
-  ["玉瀑翻舟","金丹",1,[["翻浪横撞","第 26 刻","manual","ground","长带",["裁阵步"],[]]],"浪头沿整条侧面撞来，移到侧边或让实墙截住浪。只追着施法者的位置走很容易误判。"],
-  ["白虎洗锋","元婴",2,[["白虎爪尖","第 22 刻","track","melee","扇面",["迷踪步","裁阵步"],[14]],["落地横刃","第 44 刻","reaim","landing","长带",["迷踪步","裁阵步"],[36]]],"爪尖第 22 刻削甲，落地横刃第 36 刻重新取向、第 44 刻扫过。第一爪躲开以后别过早回到正面。"],
-  ["长空渡龙","元婴",2,[["第一条渡龙","第 27 刻","split","tilt","长带",["裁阵步"],[19]],["第二条渡龙","第 45 刻发射","guide","inherit","长带",["断引步"],[37]],["双龙会首","第 65 刻","inherit","ground","圆面",["裁阵步"],[]]],"第一条龙分路，第二条可以断引。会首位置仍会顶起落地目标，别在两条路的交会处收步。"],
-  ["倒悬岩城","元婴",1,[["外城压檐、内城断梁","第 39、57 刻","track","volume","圆面",["迷踪步","裁阵步"],[31,49]]],"压檐和断梁分两次到来。影身能带走其中一次取点，另一段要借屋檐和中庭之间的窄路躲。"],
-  ["定军三桩","元婴",1,[["枪桩压落","第 21、29、37 刻","split","ground","长带",["裁阵步"],[13,21,29]]],"枪桩分配不同落区。往桩杆间的空地走；用影身不能把三根桩引到同一点。"],
-  ["对锋枪","元婴",2,[["先刺","第 18 刻","aim","tilt","长带",[],[10]],["反锋","第 29 刻","reaim","inherit","长带",["迷踪步"],[21]]],"先刺落下后，反锋还会重新取向。先看第一枪命中谁，再决定能否用影身让反锋走偏。"],
-  ["负岳护台","元婴",1,[["守势","第 12 刻起","ally","ground","圆面",[],[12]],["外环山齿","第 43 刻","manual","ground","环带",["裁阵步"],[]]],"石台给友方留出防护，外环山齿仍会伤到敌人。抢先移到山齿外再封下台路线。"],
-  ["隔山透劲","元婴",1,[["墙后拳压","第 30 刻","aim","tilt","长带",["裁阵步"],[22]]],"一段普通薄石墙挡不住透劲，贴在墙背可能吃重击。改走墙角侧面，别只依靠断视线。"],
-  ["河图藏锋","元婴",1,[["左侧绕墙剑气","第 25 刻","aim","native","长带",["裁阵步"],[17]],["右侧绕墙剑气","第 28 刻","inherit","native","长带",["裁阵步"],[]]],"左右两道剑气可以借侧道绕过窄障碍。靠住其中一侧的实墙，剩下的一道再用 Alt 躲开。"],
-  ["回影卸锋","元婴",1,[["守势","第 10 刻起","manual","native","圆面",[],[]],["旧位剑屏横斩","第 38 刻","aim","native","扇面",["裁阵步"],[30]]],"撤步的人和旧位剑屏各有作用。人走了，原地仍会横斩，留影也搬不走已经放下的剑屏。"],
-  ["火衣脱身","元婴",1,[["守势","第 9 刻起","self","native","长带",[],[]],["旧位火衣炸裂","第 32 刻","manual","native","圆面",["裁阵步"],[]]],"追人前看他的旧位。火衣在起点爆开，贴着他原来的位置追上去很容易吃到火环。"],
-  ["护身金影","元婴",1,[["双肘翻打","第 21 刻","manual","native","扇面",["裁阵步"],[]]],"左右两肘更重，贴身正中仍有轻击。绕到侧面前先等他收臂。"],
-  ["剑渡五关","元婴",2,[["前四门横斩、末门横斩","第 18、27、36、45、55 刻","manual","native","长带",["裁阵步"],[]]],"前四次和最后一次分别扫过门边。实墙会让对方停下，裁阵步只能应付经过自己的一次门斩。"],
-  ["镜金折光","元婴",1,[["三镜反刃","第 30、35、40 刻","aim+split","tilt","长带",["裁阵步"],[22,27,32]]],"反刃分作三路，墙能截断其中一路。正面来了普通箭时还可能反弹，别往镜前打箭。"],
-  ["金身踏云关","元婴",2,[["标定","第 14 刻起","aim","native","长带",[],[14]],["金身第一步、金身第二步","第 31、42 刻","reaim","melee","长带",["迷踪步","裁阵步"],[23,34]],["金身第三步","第 59 刻","inherit","landing","圆面",["裁阵步"],[]]],"前两步各有新的取向，第三步沿落脚处震开。让第一步偏转以后要继续看第二步。"],
-  ["两仪离剑","元婴",2,[["前行剑","第 19 刻","track","tilt","长带",["迷踪步","裁阵步"],[11]],["折返剑","第 31 刻","reaim","inherit","长带",["迷踪步","裁阵步"],[23]]],"前剑跟瞄、回剑重新取向。向交点外侧走，留影只用来改其中一次，另一段仍能扫到你。"],
-  ["两岳夹关","元婴",2,[["两侧夹压","第 22 刻","place","ground","长带",["裁阵步"],[14]],["两侧夹压","第 27 刻","inherit","ground","长带",["裁阵步"],[]],["中缝扬尘","第 51 刻","inherit","ground","长带",["裁阵步"],[]]],"两边先后挤压，中缝还有扬尘。沿中央撤出前后端，别跑到一半又折回两墙之间。"],
-  ["离鸾三折","元婴",2,[["左翼折火","第 21 刻发射","guide","tilt","长带",["断引步"],[13]],["右翼折火","第 35 刻","reaim","inherit","长带",["迷踪步","裁阵步"],[27]],["第三折火柱","第 51 刻","inherit","endpoint","圆面",["裁阵步"],[]]],"左翼可以断引，右翼重新取点，第三折在落点立柱。身法冷却只够处理其中一个时机，另两段要走位。"],
-  ["牵藤断岳","元婴",1,[["老根横抽","第 30 刻","track","melee","扇面",["迷踪步","裁阵步"],[22]]],"贴近根球正面可能吃重击和拨退。让影身带走根球取向，向尚未扫来的空侧走。"],
-  ["骑云落阵","元婴",1,[["高处斜扫","第 25 刻","track","volume","长带",["迷踪步","裁阵步"],[17]],["推开","第 19 刻起","inherit","landing","长带",[],[]]],"高处的斜扫先瞄准，落地后仍有侧风。引开枪锋不保证能避开两侧的推力。"],
-  ["双潮交汇","元婴",2,[["左右来潮","第 19 刻","place","ground","长带",["裁阵步"],[11]],["左右来潮","第 24 刻","inherit","ground","长带",["裁阵步"],[]],["交汇水柱","第 39 刻","inherit","volume","圆面",["裁阵步"],[]]],"左、右潮带分别牵引，再从中轴顶起水柱。横穿潮带后继续离开中轴。"],
-  ["双炉炼焰","元婴",1,[["左炉热风","第 23 刻","split","ground","圆面",["裁阵步"],[15]],["右炉吐焰","第 38 刻","inherit","native","长带",["裁阵步"],[]]],"左炉牵引，右炉另走一路。在左侧受牵引时注意不要把出口选在右炉口。"],
-  ["双株连根","元婴",1,[["标定","第 11 刻起","place","ground","长带",[],[11]],["横向连根","第 32 刻","inherit","ground","长带",["裁阵步"],[]],["治疗","第 39 刻起","inherit","native","圆面",[],[]]],"树根连线一旦定下，横向连根会沿旧位展开。离开根带即可，后续治疗仍归对方。"],
-  ["顺潮护行","元婴",1,[["守势","第 12 刻起","ally","ground","长带",[],[12]],["中线浪头","第 33 刻","aim","ground","长带",["裁阵步"],[25]]],"施法者的同伴可以沿潮带前进。避开中路浪头，再防两侧借加速冲上来的敌人。"],
-  ["碎甲飞星","元婴",2,[["飞星穿甲","第 19 刻发射","guide","tilt","长带",["断引步"],[11]],["外缘碎甲","第 38 刻","inherit","endpoint","环带",["裁阵步"],[]]],"飞星可以断引，外缘碎甲仍会扫开。避开飞星后先看外圈，内侧可能更安全。"],
-  ["天灯化蛟","元婴",1,[["标定","第 16 刻起","place","ground","环带",[],[16]],["环上蛟身","第 41 刻发射","guide","native","环带",["断引步"],[33]],["天灯收心","第 69 刻","lock","native","圆面",[],[61]]],"环上的蛟身能追人，最后收心检查圈内目标。断引只管蛟身，出圈还要靠自己走。"],
-  ["天霜倒挂","元婴",1,[["标定","第 14 刻起","track","ground","长带",["迷踪步"],[14]],["横向冰雨","第 39 刻","inherit","volume","长带",["裁阵步"],[]],["减速","第 51 刻起","inherit","ground","圆面",[],[]]],"地面影子出现前可以用影身影响标定。冰雨与后续减速沿标定位置展开，稍晚就只能让开。"],
-  ["万木同弦","元婴",1,[["高处震弦","触弦时","place","volume","长带",[],[7]]],"木弦在离地 2.5～9 格的高度拦截悬空、下落或上升已经很慢的目标。贴地走，别往弦上急坠。"],
-  ["梧桐裂长空","元婴",1,[["左叶斜斩、右叶落锋","第 28、50 刻","split","volume","长带",["裁阵步"],[20,42]]],"两张叶面分区落下。等先落的那边露出斜带再穿过去，留影不能接管分配给多人的斩面。"],
-  ["玄龟负海","元婴",2,[["守势","第 15 刻起","manual","native","圆面",[],[]],["甲沿翻浪","第 39 刻","aim","native","环带",["裁阵步"],[31]],["窄槽尾潮","第 67 刻","reaim","native","长带",["迷踪步","裁阵步"],[59]]],"水甲保护友方，前浪与尾潮分两段。经过第一浪后，借影身把最后的窄槽潮带引向空处。"],
-  ["悬钟断流","元婴",1,[["守势","第 17 刻起","manual","native","环带",[],[]],["首鸣外环","第 39 刻","manual","native","环带",["裁阵步"],[]],["次鸣内圈","第 62 刻","lock","native","圆面",[],[54]]],"钟壁先截箭，外环先鸣，内圈最后削甲。次鸣仍检查内圈范围，提前退出内圈能避开。"],
-  ["移岩叠壁","元婴",1,[["守势","第 10 刻起","manual","ground","长带",[],[]],["岩壁横推","第 44 刻","aim","ground","长带",["裁阵步"],[36]]],"守势后沿前方推出岩壁。先看它面向哪边，再决定侧绕还是守住脚下。"],
-  ["猿神摘月","元婴",1,[["牵引","第 15 刻起","lock","tilt","扇面",[],[15]],["掌心压印","第 40 刻","inherit","endpoint","圆面",["裁阵步"],[]]],"先牵引再压掌。抗位移可以留在原处，却不会消除掌印，仍要避免落在掌心。"],
-  ["百木争生","化神",1,[["六处根团","第 23、31、39、47、55、63 刻","split","ground","圆面",["裁阵步"],[15,23,31,39,47,55]]],"六处根团各自翻起。在根团之间走，不要随手把闪避用在圈外。整招每人最多受一段伤害。"],
-  ["不动山城","化神",2,[["守势","第 13 刻起","ally","ground","环带",[],[13]],["外墙震推","第 47 刻","manual","ground","环带",["裁阵步"],[]],["前侧顶击","第 93 刻","aim","ground","长带",["裁阵步"],[85]]],"圈内共享防护，外侧有震推，收尾只顶前侧。要接近时从后侧进，不用硬接前面的顶击。"],
-  ["沧海归墟","化神",1,[["沟水塌落","第 48 刻","manual","ground","环带",["裁阵步"],[]]],"水沿沟纹塌下。站在浅色小岛或稳定石面上，沿沟跑可能一直留在危险区。"],
-  ["苍雨沉城","化神",1,[["五排雨幕","第 32、45、59、72、86 刻","place+split","volume","长带",["裁阵步"],[24,37,51,64,78]]],"第 32、45、59、72、86 刻分排落雨。各排覆盖空中，贴着街缝换排；避开早先的雨也不会免除后面的判定。"],
-  ["赤羽巡城","化神",1,[["四列火羽","第 34、45、56、67 刻发射","split+reaim+guide","volume","长带",["断引步"],[26,37,48,59]]],"火羽分列下落，每列还可能有追身的一枚。断引只对那枚有效，其他火羽仍沿原来那一片落下。"],
-  ["倒岳镇九州","化神",1,[["标定","第 15 刻起","split","ground","圆面",[],[15]],["九峰压落","第 67、70、73、76、79、82、85、88、91 刻","inherit","volume","圆面",["裁阵步"],[]]],"先分配峰影再依次落下。峰影出现后往未覆盖的路走，不能用一次影身让所有山峰落空。"],
-  ["地脉合拢","化神",1,[["铺设范围","第 15 刻起","place","ground","长带",[],[15]],["左侧断层、右侧断层","第 32、37 刻","inherit","ground","长带",["裁阵步","凌波步"],[]]],"左右断层共用地面。可借地沟阻断，也能在夹压经过脚下时离地。两边合计最多命中本人一次。"],
-  ["翻海大印","化神",1,[["大印压地","第 68 刻","track","volume","圆面",["迷踪步","裁阵步"],[60]]],"取点前可把大印引偏。印面压下来时不要一味往上跳，找掌边两条指缝离开。"],
-  ["封山剑关","化神",1,[["剑关闭合","第 52 刻","place","volume","长带",["裁阵步"],[44]]],"关线合上前越出整条刃带。闭合时仍在刃带里，就只能靠及时闪避或一段裁阵保护。"],
-  ["焚天一炷","化神",2,[["火柱初照、火柱再照","第 39、74 刻","place","volume","圆面",["裁阵步"],[31,66]]],"两次照射都要能直接照到身体。先让实墙挡住火柱，别在第一次结束时急着绕回来。"],
-  ["伏龙镇身","化神",1,[["守势","第 11 刻起","ally","native","圆面",[],[11]],["伏龙震掌","第 48 刻","reaim","melee","扇面",["迷踪步","裁阵步"],[40]]],"先为友方提供正面守势，再重新朝敌人出掌。让影身在守势快结束时出现才有用。"],
-  ["扶桑开境","化神",2,[["治疗","第 15 刻起","ally","ground","圆面",[],[15]],["外缘叶雨","第 46 刻发射","split+guide","volume","环带",["断引步"],[38]],["横根掠地","第 70 刻","manual","ground","长带",["裁阵步"],[]],["守势","第 86 刻起","ally","native","圆面",[],[86]]],"治疗在树冠下，外缘叶雨的追身部分能断引。横根仍掠地，最终木甲还会给中心友方。"],
-  ["浮岳横渡","化神",1,[["横移岩壁","山体接触时","track","volume","长带",["迷踪步"],[8]]],"山体首次取向可以被影身影响。一旦开始横移，碰撞按实际山体推进。让开横移方向，不要贴着山影跑。"],
-  ["天钉贯辰","化神",1,[["标定","第 14 刻起","track","native","长带",["迷踪步"],[14]],["天钉斜落","第 71 刻","inherit","volume","长带",["裁阵步"],[]]],"瞄准时能留影，枪落下后可扫过高空。横离斜线比单纯往上跳可靠。"],
-  ["古木垂阴","化神",1,[["治疗","第 14 刻起","ally","ground","圆面",[],[14]],["减速","第 32 刻起","aim","ground","环带",[],[32]],["内圈硬叶","第 83 刻","split","volume","圆面",["裁阵步"],[75]]],"两次树荫治疗不会因影身改变。外圈减速、内圈硬叶分别处理，别把收步点放在树心。"],
-  ["金城铸甲","化神",2,[["守势","第 13 刻起","ally","native","圆面",[],[13]],["开城旋甲","第 42 刻","manual","native","环带",["裁阵步"],[]],["银甲碎抛","第 86 刻","split","native","环带",["裁阵步"],[78]]],"铸甲与外沿震退先后生效，后续银甲会分射。挡住一段也不会清掉对方已经拿到的护甲。"],
-  ["镜河断照","化神",1,[["镜河断光","第 46 刻","split","volume","长带",["裁阵步"],[38]]],"镜面分布决定亮边。让开翻光处，沿两条折缝之间走，留影无法接管多路切线。"],
-  ["九曜坠天","化神",2,[["标定","第 15 刻起","place","ground","圆面",[],[15]],["九曜落星","第 60、63、65、67、69、71、74、76、78 刻","split+reaim","volume","圆面",["裁阵步"],[52,59,66]],["外环灼焰","第 82 刻","inherit","ground","环带",["裁阵步"],[]],["中央余柱","第 100 刻","inherit","native","圆面",["裁阵步"],[]]],"九星在第 52、59、66 刻分三批取点。只裁一星不会把后面几星和余火一起消掉。整招对同人最多两段。"],
-  ["九渊倒海","化神",2,[["牵引","第 16 刻起","place","native","环带",[],[16]],["井心倒海","第 50 刻","reaim+lock","volume","圆面",[],[42]],["外浪平推","第 74 刻","inherit","native","环带",["裁阵步"],[]],["减速","第 80 刻起","inherit","ground","长带",[],[]]],"先牵进井心，再在井心重新查锁定目标。提前离开中央范围有效；外浪和余冰仍各自结算。"],
-  ["裂甲天钎","化神",2,[["标定","第 14 刻起","place","ground","长带",[],[14]],["横排钎刃","第 37 刻","inherit","ground","长带",["裁阵步"],[]],["纵线余力","第 63 刻","reaim","tilt","长带",["迷踪步","裁阵步"],[55]]],"先从横脊的缺口走。第二段沿纵线重新取点，避过前排以后才是留影的机会。"],
-  ["离火围场","化神",2,[["两缺口火帘","第 24 刻","place","native","环带",["裁阵步"],[16]],["前扇火翼","第 48 刻发射","split+guide","native","扇面",["断引步"],[40]],["环边余焰","第 78 刻","inherit","native","环带",["裁阵步"],[]]],"先从火帘的缺口走，追身火翼能断引。留在原环边的余焰不会因为火翼偏转而熄灭。"],
-  ["凝海冰堤","化神",2,[["长浪推击","第 22 刻","aim","ground","长带",["裁阵步"],[14]],["减速","第 39 刻起","inherit","ground","长带",[],[]],["堤外碎冰","第 83 刻","split","native","环带",["裁阵步"],[75]]],"第一道长浪后留下冻带，外缘碎冰随后分开落下。贴着冻带边缘收步要防第二次打击。"],
-  ["青篱合野","化神",1,[["牵引","第 14 刻起","place","ground","长带",[],[14]],["牵引","第 19 刻起","inherit","ground","长带",[],[]],["中路树排","第 55 刻","reaim","ground","长带",["迷踪步","裁阵步"],[47]],["治疗","第 75 刻起","ally","native","圆面",[],[75]]],"两边先把人往中路牵。中路树排会重瞄，留影要赶在取点前；末尾的治疗仍归对方。"],
-  ["青龙卷河","化神",2,[["卷河龙身","第 25 刻发射","guide","ground","长带",["断引步"],[17]],["外缘回涡","第 52 刻","inherit","ground","环带",["裁阵步"],[]],["尾枪贯入","第 75 刻","reaim","tilt","长带",["迷踪步","裁阵步"],[67]]],"龙身可以断引，回涡仍会向外推。最后的尾枪重新取向，要为它留一次真正脱离枪线的机会。"],
-  ["日蚀剑轮","化神",2,[["剑轮转刃","第 33、68 刻","self","native","环带",["裁阵步"],[]]],"环跟着施法者移动，中心空着。靠近时看清刃带，绕到内圈以后也要跟着对方的脚步调整。"],
-  ["四门枪阵","化神",2,[["标定","第 13 刻起","place","ground","圆面",[],[13]],["东门","第 33 刻","split","native","长带",["裁阵步"],[25]],["南门","第 43 刻","reaim","native","长带",["迷踪步","裁阵步"],[35]],["东南门","第 54 刻","split","native","长带",["裁阵步"],[46]],["西南门","第 64 刻","reaim","native","长带",["迷踪步","裁阵步"],[56]]],"第 33、54 刻分路，第 43、64 刻重新瞄准。影身仅能接住一次重瞄，不能代替四次走位。"],
-  ["太玄鸣钟","化神",1,[["次鸣压阵","第 56 刻","lock","volume","圆面",[],[48]]],"第一声提示钟口，次鸣才是重击。锁定段不能交给代形步，尽量用 Alt 覆盖第二声。"],
-  ["踏云坠岳","化神",1,[["标定","第 13 刻起","track","native","圆面",["迷踪步"],[13]],["落掌中心","第 31 刻","inherit","landing","圆面",["裁阵步"],[]],["外圈震浪","第 35 刻","inherit","ground","环带",["裁阵步"],[]]],"起手标定决定落区，真身遇阻还会影响落脚。能提前引偏时先引，随后看实际落掌和外圈震浪。"],
-  ["万剑归锋","化神",2,[["标定","第 14 刻起","place","ground","圆面",[],[14]],["剑河两次落锋","第 37、49 刻发射","split+guide","volume","圆面",["断引步"],[29,41]],["两翼横归","第 66 刻","reaim","native","长带",["迷踪步","裁阵步"],[58]],["中心炸开","第 82 刻","inherit","native","圆面",["裁阵步"],[]]],"第 37、49 刻的剑河各有追身和固定部分，第 66 刻两翼横归，第 82 刻中心爆开。断引只改一枚，裁阵要横跨后两段中某一段的边界。"],
-  ["星桥断界","化神",2,[["标定","第 14 刻起","track","space","长带",["迷踪步"],[14]],["沿桥直贯","第 37 刻","inherit","inherit","长带",["裁阵步"],[]],["侧面回剥","第 61 刻发射","reaim+guide","inherit","长带",["断引步"],[53]]],"在桥线标定前让影身引偏中轴。回剥段仍有导引，离开中轴后不要贴着桥边站定。"],
-  ["一枪平关","化神",1,[["平关直枪","第 22 刻","track","tilt","长带",["迷踪步","裁阵步","止戈步"],[14]],["两翼风压","第 34 刻","inherit","inherit","长带",["裁阵步"],[]]],"直枪能受影身干扰，也能在冲锋时被截停。跟着枪走的两翼风压仍在，别紧贴截线等枪。"],
-  ["云崩二指","化神",2,[["第一指","第 22 刻","lock","tilt","长带",[],[14]],["第二指","第 36 刻","reaim","inherit","长带",["迷踪步"],[28]],["推开","第 53 刻起","inherit","endpoint","环带",[],[]]],"第一指锁人，第二指重新取向。把影身留给后者；最后的外环只推人，沉桩步可以守位置。"],
-  ["冲拳","普通连招",0,[["基础攻击","整式有效期 3～4 刻","manual","melee","",[],[]]],"最短的一次正面试探。对方还可能接横掌，别为躲一拳把自己送到紧贴他的侧面。"],
-  ["横掌","普通连招",0,[["基础攻击","整式有效期 4～5 刻","manual","native","",[],[]]],"横向覆盖比直拳宽。留意手臂扫过的方向，可以退离手边再接枪。"],
-  ["上勾","普通连招",0,[["基础攻击","整式有效期 4～5 刻","manual","melee","",[],[]]],"拳从下向上走。向上跳仍可能撞到勾拳，尽量横离拳路。"],
-  ["劈掌","普通连招",0,[["基础攻击","整式有效期 5～6 刻","manual","melee","",[],[]]],"沿正面劈下。先让开出手朝向，观察对方是否准备接最后的踏步。"],
-  ["踏步双撞","普通连招",0,[["踏步方向","整式有效期 6～7 刻","manual","native","",[],[]],["攻击朝向","整式有效期 6～7 刻","manual","native","",[],[]]],"对手会带着身体压进来。别把闪避当成可以穿过整段碰撞的通行证，向侧边脱离。"],
-  ["中平扎","普通连招",0,[["基础攻击","整式有效期 4～5 刻","manual","melee","",[],[]]],"直刺前方，躲开枪尖很重要。对方若已架好下一式，横扫会找你侧移的出口。"],
-  ["横扫","普通连招",0,[["基础攻击","整式有效期 5～7 刻","manual","native","",[],[]]],"迎着扫过来的枪杆绕侧可能正好撞上。沿弧线内外侧找空间，不要只看枪尖。"],
-  ["上挑","普通连招",0,[["基础攻击","整式有效期 5～7 刻","manual","melee","",[],[]]],"起跳未必能避开从下往上的枪锋。侧切离开枪身轴线。"],
-  ["劈枪","普通连招",0,[["基础攻击","整式有效期 7～9 刻","manual","melee","",[],[]]],"正面下劈后有收势。用接锋步转到旁边，让自己的后续攻击从侧面打入。"],
-  ["游龙突刺","普通连招",0,[["踏步方向","整式有效期 8～10 刻","manual","native","",[],[]],["攻击朝向","整式有效期 8～10 刻","manual","melee","",[],[]]],"枪手出招时还会前进。朝侧面让开直线，枪手停下后才是回身追击的时机。"],
-  ["一式：青锋问路","普通连招",0,[["基础攻击","整式有效期 3～4 刻","manual","melee","",[],[]]],"正刺试探。躲开后观察敌人是否还会出第二剑，别立刻回到原线。"],
-  ["二式：流云横渡","普通连招",0,[["基础攻击","整式有效期 4～6 刻","manual","native","",[],[]]],"横剑会扫过两侧。贴着敌人绕行时应看清剑路，必要时用 Alt 覆盖接触。"],
-  ["三式：燕返撩月","普通连招",0,[["基础攻击","整式有效期 5～7 刻","manual","melee","",[],[]]],"第 5～7 刻为有效段。看到对方已抬剑，再走侧面避开，防他收招时接锋绕侧。"],
-  ["四式：回风落雁","普通连招",0,[["基础攻击","整式有效期 6～8 刻","manual","melee","",[],[]]],"斜劈后还有最后的突刺。保留侧向出口，别让墙把下一步堵死。"],
-  ["五式：一线穿云","普通连招",0,[["踏步方向","整式有效期 7～9 刻","manual","native","",[],[]],["攻击朝向","整式有效期 7～9 刻","manual","melee","",[],[]]],"这次突刺已是普通剑连段的末式。横向避开后反攻，接锋步不能让对手重复末式。"]
+const realmNotes=[
+  "决定闪过一击后，立刻反打还是把保护用足。",
+  "被压制时仍有行动机会。可以在空中完成攻击，也能在挨打后摆脱追击。",
+  "正在进攻时也能应变。可以带着前摇闪避，或者承担伤害保住出手时间。",
+  "普通闪避结束以后仍能避伤。判断对面会连续追打，还是故意晚出手。",
+  "自己决定哪些时刻能被打中。抢攻时只短暂虚化，持续虚化则要放弃进攻。"
 ];
+// 来袭行依次为动作刻、伤害、攻击来源和判定类别；进攻行是起手刻与出手刻。
+const scenarios=[
+  {"id":"chain","title":"一人追打","name":"同一个敌人连续打来三次","style":"mirror","at":10,"events":[[12,20,"甲"],[20,25,"甲"],[28,35,"甲"]],"attacks":[[16,20],[24,28]],"detail":"敌人第 12、20、28 刻打来三次。你原定第 20、28 刻还击。试试第 10 刻闪避，或让自己的出手晚 2 刻。","finding":"用照影身对付同一人。第 8 刻闪避，能挡下第 12 刻的攻击，却已错过精闪，后两击合计扣血 60 点。改到第 10 刻闪避，三击都能避开。","adjust":true},
+  {"id":"surrounded","title":"多人围攻","name":"三名敌人错开时间进攻","style":"interval","at":10,"events":[[12,20,"甲"],[20,25,"乙"],[24,10,"丙"],[28,35,"甲"]],"attacks":[[16,20],[24,28]],"detail":"第 20、28 刻正好是你原定发力的时刻。第 24 刻还有一次轻击，能打断第二次进攻的准备。","finding":"第 10 刻闪避后，无间身能在第 20 刻边打边避。第 24 刻的轻击却能打断下一次起手。换成太虚身，按住 Alt 能避过整轮，代价是两次攻击都打不出去。","adjust":true},
+  {"id":"windup","title":"出手时受袭","name":"你已经起手，对方先打到你","style":"dragon","at":10,"events":[[12,42,"甲"]],"attacks":[[6,16]],"detail":"你在移动中于第 6 刻开始一段准备动作，原定第 16 刻出手。这段前摇通常不能闪避，而且受伤会被打断。","finding":"游龙身能避掉 42 点伤害，出手从第 16 刻推迟到第 20 刻。沉岳身照常扣血，仍能在第 16 刻出手。若对手只会短暂停留，选择就会不同。"},
+  {"id":"pressure","title":"失手后被追打","name":"闪避还在冷却，第一击已经命中","style":"escape","at":11,"events":[[8,22,"甲","push"],[13,36,"甲"],[23,16,"甲"]],"attacks":[[16,20]],"cooldown":22,"detail":"普通闪避要等到第 22 刻。第 8 刻被击退，随后还有两击。第 11 刻按 Alt，观察能否避开第二击。","finding":"惊鸿步可以在普通闪避尚未恢复时受身。第 11 刻按键只能避开第 13 刻的追击，第一击损失的 22 点生命不会恢复。第 23 刻仍会受伤。"},
+  {"id":"delayed","title":"延迟重击","name":"对方迟迟没有出手","style":"shell","at":10,"events":[[26,70,"甲"]],"attacks":[],"detail":"前摇很长，直到第 26 刻才会受击。这轮你只防守。试试加一次轻击，观察留蜕会挡掉哪一击。","finding":"金蝉身适合防延迟重击。若对方先用轻击试探，蜕身就会被提前消耗。也可以等到第 24 刻再用普通闪避，不付特效的费用。"},
+  {"id":"counter","title":"闪后抢攻","name":"你刚闪过第一击，对手还有后手","style":"flow","at":10,"events":[[12,18,"甲"],[15,23,"甲"]],"attacks":[[13,17]],"detail":"你在上一段普通攻击的收招中按 Alt。第 13 刻想接下一式。试试关掉对方第 15 刻的追击，比较两门炼气身法。","finding":"流云步能在第 13 刻提前结束保护，接着进攻；若对方还有第 15 刻的追击，你就会挨打。踏雪无痕可以把两击一起挡掉，但错过这次反击。"},
+  {"id":"sweep","title":"地面连续横扫","name":"地面有两段横扫，空中仍有威胁","style":"sky","at":10,"events":[[16,28,"甲","low"],[20,14,"乙","shot"],[24,28,"甲","low"]],"attacks":[[13,17]],"detail":"第 8 刻起跳，原本第 14 刻落地。凌空步在第 10 刻按住跳跃键，保持高度到第 25 刻。第 20 刻一支箭能打到当前高度。","finding":"凌空步让两次地面横扫从脚下经过。第 20 刻的箭仍可造成 14 点伤害。将 Alt 留到第 19 刻，就能在空中把箭也闪掉。"},
+  {"id":"dot","title":"已有持续伤害","name":"身上已经着火，敌人仍在追击","style":"void","at":10,"events":[[12,30,"甲"],[17,8,"灼烧","dot"],[23,32,"乙"],[29,8,"灼烧","dot"]],"attacks":[[16,20]],"detail":"甲乙分别有一次直接攻击。之前已经附着的灼烧会在第 17、29 刻扣血，与本轮敌人的新攻击分开。","finding":"持续虚化可以让两次直接攻击落空，但旧灼烧仍扣 16 点生命。若只剩十几点血，应该优先处理灼烧。"}
+];
+function simulate(style, scene, input) {
+  const hits = scene.events.map(row => row.slice());
+  if (scene.id === 'delayed' && input.probe) hits.unshift([17, 8, '甲']);
+  if (scene.id === 'counter' && !input.probe) hits.pop();
 
-function movementLab() {
-  const $ = id => document.getElementById(id);
-  const markPicked = (container, value, field) => {
-    for (const button of $(container).querySelectorAll('button')) {
-      button.setAttribute('aria-pressed', String(button.dataset[field] === String(value)));
-    }
+  const damage = [];
+  const actions = [];
+  const protects = [];
+  const notes = [];
+  const normalLength = style.id === 'snow' ? 7 : 5;
+  const normalCost = style.id === 'snow' ? 10 : 6;
+  const potential = hits.reduce((sum, row) => sum + row[1], 0);
+  let power = input.qi;
+  let spent = false;
+  let basicStart = -100;
+  let basicEnd = -100;
+  let basicHit = false;
+  let precise = false;
+  let enemy = '';
+  let mirrorEnd = -1;
+  let mirrorLeft = 0;
+  let shellEnd = -1;
+  let voidEnd = -1;
+  let airEnd = scene.id === 'sweep' ? 14 : -1;
+  let lastDamage = -100;
+  let pushedUntil = -1;
+  let lastRelease = -100;
+  let firstPhase = -100;
+  let phaseEnd = -1;
+  let secondUsed = false;
+  let active = null;
+  const note = (tick,text) => notes.push({tick,text});
+  const protect = (start,end,tone,title) => {
+    const block = {start,end,tone,title};
+    protects.push(block);
+    return block;
   };
-  const badge = (message, kind) => `<span class="${kind}">${message}</span>`;
-  const strategies = [
-    {name:'踏雪无痕', description:'我想等枪尖定向后再侧闪。'},
-    {name:'抱元步', description:'我正蓄剑气，想换位后继续蓄力。'},
-    {name:'寄招步', description:'我退到侧面，下一剑仍封住中路。'},
-    {name:'迷踪步', description:'我用左侧的影身引开枪锋。'},
-    {name:'裁阵步', description:'我从同伴身旁走过，替他留一道缺口。'}
-  ];
-  let current = 3;
-  function playerX(tick, start) {
-    return 4.5 * Math.max(0, Math.min(1, (tick - start) / 4));
+  let normalBlock = null;
+  let shellBlock = null;
+  let mirrorBlock = null;
+  function available(id,extra=0) {
+    return style.id===id && input.ready && !spent && power >= style.cost+extra;
   }
-  function combat(index, start, allyX, disrupted) {
-    const end = start + 4;
-    const echo = index === 3 && !disrupted && end <= 38 && 38 < end + 10;
-    const seamReady = index === 4 && !disrupted && end <= 46 && 46 < end + 12;
-    const aim = echo ? -4.5 : playerX(38, start);
-    const player = playerX(46, start);
-    const length = Math.hypot(22, aim);
-    const line = (x, z) => {
-      const along = (aim * x + 22 * z) / length;
-      return along >= 0 && along <= 32 && Math.abs(22 * x - aim * z) / length <= 2.9;
-    };
-    const allyInside = Math.hypot(allyX - Math.min(4.5, Math.max(0, allyX)), 1) <= 1.25;
-    const crosses = line(0,22) !== line(4.5,22);
-    const seam = seamReady && crosses;
-    const playerTarget = line(player, 22);
-    const allyTarget = line(allyX, 23);
-    const invulnerable = index === 0 && start <= 46 && 46 < start + 7;
-    const selfHit = playerTarget && !seam && !invulnerable;
-    const allyHit = allyTarget && !(seam && allyInside);
-    const aimText = echo ? '左侧影身' : aim === 0 ? '中路原位' : aim === 4.5 ? '右侧落点' : '移动途中的你';
-    return {index, start, end, allyX, player, aim, aimText, echo, seam, seamReady, crosses, disrupted,
-      playerTarget, allyTarget, selfHit, allyHit, invulnerable, allyInside};
+  function activate() {
+    power -= style.cost;
+    spent = true;
   }
+  const inAir = tick => scene.id==='sweep' && tick>=8 && tick<airEnd;
 
-  function explain(s) {
-    const guard = s.seam && s.playerTarget ? '步路挡下' : '无敌覆盖';
-    const selfState = s.selfHit ? '中枪' : !s.playerTarget ? '离开枪线' : guard;
-    const allyState = s.allyHit ? '中枪' : !s.allyTarget ? '枪线外' : '步路挡下';
-    $('hits').innerHTML = badge(`你 · ${selfState}`, s.selfHit ? 'bad' : 'good') + badge(`同伴 · ${allyState}`, s.allyHit ? 'bad' : 'good');
-    const lines = [`第 38 刻，敌人瞄准${s.aimText}。`];
-    if (s.index === 3 && !s.echo) {
-      lines.push(s.disrupted ? '影身被挡住，敌人仍按真身取点。' : s.end > 38 ? '影身出现得太迟，枪线已定。' : '取点时影身已经消散。');
-    } else if (s.seamReady && !s.crosses) {
-      lines.push('起点和落点都在枪带内，没跨过边界，裁阵步切不出缺口。');
-    } else if (s.index === 4 && !s.seam) {
-      lines.push(s.disrupted ? '步路已被另一击消耗，这次没有缺口。' : s.end > 46 ? '枪到时还没有收步，步路尚未成形。' : '步路在这一枪落下前已经消散。');
-    } else if (s.seam && (s.playerTarget || (s.allyTarget && s.allyInside))) {
-      lines.push('俯枪落下时，经过步路的那一段被截去，步路随即消散。');
-    } else if (s.selfHit) {
-      lines.push(s.player === 4.5 ? '你收步后仍在这条枪带里。' : '你还没走出枪带，俯枪已经落下。');
-    } else if (s.allyHit) {
-      lines.push('同伴还在枪带里。让他换边，或把这一枪引向空处。');
+  function attemptStep(tick) {
+    const price = inAir(tick) ? normalCost : 0;
+    const onCooldown = tick < (scene.cooldown || 0);
+    const recover = available('escape',price) && tick>lastDamage && tick-lastDamage<=6 &&
+      (onCooldown || tick<pushedUntil);
+    const carry = active && tick<active.release && available('dragon',price) && !onCooldown;
+    if (onCooldown && !recover) {
+      note(tick,'普通闪避仍在冷却。');
+      return;
+    }
+    if (active && !carry) {
+      note(tick,'正在准备出手，普通闪避不能取消这段前摇。');
+      return;
+    }
+    if (power<price) {
+      note(tick,'空闪所需的灵力不足。');
+      return;
+    }
+    power-=price;
+    basicStart=tick;
+    basicEnd=tick+(carry || recover ? 4 : normalLength);
+    normalBlock=protect(basicStart,basicEnd,'safe','主动闪避');
+    if (carry) {
+      activate();
+      active.pause=tick;
+      active.release+=4;
+      note(tick,'游龙身暂停原动作 4 刻，随后继续。');
+    } else if (recover) {
+      activate();
+      pushedUntil=tick;
+      note(tick,'惊鸿步打断击退，在冷却中完成一次受身。');
     } else {
-      lines.push('这次同伴可以留在原处继续出招。');
+      note(tick,'主动闪避保护至第 '+(basicEnd-1)+' 刻。');
     }
-    if (s.selfHit && s.allyHit) lines.push('两人都会受伤。');
-    $('resultText').textContent = lines.join('');
-    const tactics = [
-      `踏雪无痕的无敌覆盖第 ${s.start}～${s.start + 6} 刻。${s.invulnerable ? '即使最后没走出枪带，本次也能避伤。' : '第 46 刻已经不受保护，这一枪不享受锁定剑诀的余势减伤。'}`,
-      s.selfHit ? '第 46 刻会打到你。抱元步只保留进度，普通受击仍可能打断剑气。' : `出步前已蓄 12 刻，收步后还差 8 刻。一直按住右键，第 ${s.end + 8} 刻蓄满。`,
-      `中路的出招位置保留至第 ${s.end + 31} 刻。${s.selfHit ? '这一步没有无敌。' : '枪手若走出原来的射线，寄招也会落空。'}你只能发出一记攻击。`,
-      `影身原本可在第 ${s.end}～${s.end + 9} 刻生效，只能骗一次取点。${s.echo ? '这次在第 38 刻用掉了。' : '出步前先看左侧。'}若同伴也在左侧，往右走反而会把枪引过去。`,
-      `步路在第 ${s.end}～${s.end + 11} 刻生效。${s.allyInside ? '同伴在步路内。' : '同伴在步路外。'}首尾须分处枪带内外，步路只能挡一段。`
-    ];
-    $('tradeoff').textContent = tactics[s.index];
-    $('arena').setAttribute('aria-label', `${strategies[s.index].name}，第 ${s.start} 刻出步。${lines.join('')}你${selfState}，同伴${allyState}。`);
   }
 
-  function drawMap(s) {
-    const canvas = $('arena');
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    const scale = window.devicePixelRatio || 1;
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
-    const ctx = canvas.getContext('2d');
-    ctx.scale(scale, scale);
-    const narrow = w < 430;
-    const cx = z => 25 + z * (w - 47) / 32;
-    const cy = x => h / 2 - x * (h - 52) / 20;
-    function line(points, color, weight=1, dashed=false) {
-      ctx.beginPath();
-      points.forEach(([z, x], i) => {
-        if (i === 0) ctx.moveTo(cx(z), cy(x));
-        else ctx.lineTo(cx(z), cy(x));
-      });
-      ctx.setLineDash(dashed ? [5,5] : []);
-      ctx.lineWidth = weight;
-      ctx.strokeStyle = color;
-      ctx.stroke();
-      ctx.setLineDash([]);
+  function endNormal(tick) {
+    if (!input.hold) return;
+    if (!basicHit && available('shell')) {
+      activate();
+      shellEnd=tick+20;
+      shellBlock=protect(tick,shellEnd,'state','一重蜕身');
+      note(tick,'这次没有挡到攻击，金蝉身留下一重蜕身。');
     }
-    function label(text, x, y, color='#dcede9', align='center', size=13) {
-      ctx.font = `600 ${size}px "Noto Sans CJK SC","Microsoft YaHei",sans-serif`;
-      ctx.textAlign = align;
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = 4;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#132f31';
-      ctx.strokeText(text, x, y);
-      ctx.fillStyle = color;
-      ctx.fillText(text, x, y);
+    if (available('void')) {
+      activate();
+      voidEnd=tick+24;
+      protect(tick,voidEnd,'safe','持续虚化');
+      note(tick,'进入虚化，直到第 '+(voidEnd-1)+' 刻，之后 6 刻只能移动。');
     }
-    function mark(z,x,color,radius,hit=false) {
-      ctx.beginPath();
-      ctx.arc(cx(z), cy(x), radius, 0, 2*Math.PI);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.strokeStyle = hit ? '#ff9872' : '#0d282b';
-      ctx.lineWidth = hit ? 3 : 1.5;
-      ctx.stroke();
-      if (hit) {
-        ctx.beginPath();
-        ctx.moveTo(cx(z)-3,cy(x)-3); ctx.lineTo(cx(z)+3,cy(x)+3);
-        ctx.moveTo(cx(z)+3,cy(x)-3); ctx.lineTo(cx(z)-3,cy(x)+3);
-        ctx.lineWidth=1.6; ctx.strokeStyle='#532411'; ctx.stroke();
+  }
+  function prepare(tick,release) {
+    const attempt={start:tick,release,end:tick,success:false,status:''};
+    actions.push(attempt);
+    if (active) {
+      attempt.status='上一个动作尚未完成，无法出手';
+      return;
+    }
+    if (voidEnd>0 && tick<voidEnd+6) {
+      attempt.status=tick<voidEnd?'虚化中，不能进攻':'刚显形，仍不能进攻';
+      return;
+    }
+    if (tick<basicEnd) {
+      if (style.id!=='flow' || !precise) {
+        attempt.status='闪避保护尚未结束，错过出手';
+        return;
       }
+      basicEnd=tick;
+      normalBlock.end=tick;
+      note(tick,'提前结束闪避保护，开始反击。');
     }
-    for (let z=0; z<=32; z+=2) line([[z,-10],[z,10]],'#214144');
-    for (let x=-10; x<=10; x+=2) line([[0,x],[32,x]],'#214144');
-    for (const side of [-4.5,0,4.5]) line([[0,side],[32,side]],'#416566',1,true);
-    const norm = Math.hypot(s.aim,22);
-    const tip = [32*22/norm,32*s.aim/norm];
-    const side = [-2.9*s.aim/norm, 2.9*22/norm];
-    const corner = (p,sign) => [p[0]+sign*side[0],p[1]+sign*side[1]];
-    const edgeA = [corner([0,0],1),corner(tip,1)];
-    const edgeB = [corner([0,0],-1),corner(tip,-1)];
-    ctx.beginPath();
-    [edgeA[0],edgeA[1],edgeB[1],edgeB[0]].forEach(([z,x])=>ctx.lineTo(cx(z),cy(x)));
-    ctx.closePath();
-    ctx.fillStyle='rgba(234,117,77,.22)';
-    ctx.fill();
-    line(edgeA,'#c3775c',1.2);
-    line(edgeB,'#c3775c',1.2);
-    line([[0,0],tip],'#f5a17e',2);
-    if (s.seamReady) {
-      ctx.save();
-      ctx.translate(cx(22),cy(0));
-      ctx.scale(cx(1.25)-cx(0),cy(1.25)-cy(0));
-      ctx.beginPath();
-      ctx.moveTo(0,0);ctx.lineTo(0,4.5/1.25);
-      ctx.strokeStyle=s.crosses?'rgba(108,226,187,.35)':'rgba(230,178,123,.22)';ctx.lineWidth=2;ctx.lineCap='round';ctx.stroke();
-      ctx.restore();
+    if (tick<shellEnd) {
+      shellEnd=tick;
+      shellBlock.end=tick;
+      note(tick,'主动出手，蜕身消失。');
     }
-    if (s.echo) {
-      line([[22,0],[22,-4.5]],'#d4c67b',1.6,true);
-      label('影身',cx(22)-17,cy(-4.5)+14,'#e5d999','right');
-    }
-    if (s.index===2) {
-      line([[22,0],[1.4,0]],'#a0dec9',2,true);
-      label('原位出剑',cx(14),cy(0)-15,'#b1e6d6');
-    }
-    line([[22,0],[22,s.player]],'#77deb9',3);
-    if (s.player > 1.8) line([[21.65,s.player-1.4],[22,s.player-.8],[22.35,s.player-1.4]],'#77deb9',2);
-    mark(0,0,'#ef9567',7);
-    label('枪手',cx(0),cy(0)-22,'#ffc2a2');
-    mark(22,0,'#aec4bc',4);
-    ctx.beginPath();
-    ctx.arc(cx(22),cy(s.aim),11,0,2*Math.PI);
-    ctx.strokeStyle='#f7d081';ctx.lineWidth=2;ctx.stroke();
-    mark(22,s.player,'#77deb9',7,s.selfHit);
-    mark(23,s.allyX,'#94c7ff',7,s.allyHit);
-    label('你',cx(22)-15,cy(s.player)-12,'#9beacb','right',14);
-    label('同伴',cx(23)+13,cy(s.allyX)-12,'#b9dcff','left');
-    if (s.aim===0 && s.player>2.5) label('重瞄点',cx(22)-16,cy(0)+12,'#ffdb89','right',12);
-    if (s.seamReady) {
-      label(s.crosses?'步路已跨界':'未跨界',cx(21)-12,cy(2.3),s.crosses?'#94edc9':'#f2cb95','right',12);
-    }
-    label('右侧',10,14,'#92aaa6','left',12);
-    label('左侧',10,h-14,'#92aaa6','left',12);
-    label(narrow ? '俯枪 →' : '枪锋从左向右贯入 →',w-10,14,'#f6b494','right',12);
+    active=attempt;
+    attempt.end=release;
   }
-
-  function compare(s) {
-    $('compareTitle').textContent=`都在第 ${s.start} 刻出步，结果有什么不同？`;
-    $('compareSteps').innerHTML=strategies.map((plan,i)=>{
-      const r=combat(i,s.start,s.allyX,i===current && s.disrupted);
-      const subject=r.selfHit ? (r.allyHit?'两人都中枪':'你中枪') : (r.allyHit?'同伴中枪':'两人都避开');
-      const shot=r.playerTarget || (r.allyTarget && r.allyInside);
-      const reason=[
-        r.invulnerable ? '无敌时段覆盖这次俯枪，原来的连段会中止。' : '闪避保护已经结束。枪只看你和同伴是否还在枪线上。',
-        r.selfHit ? '走步本身能带走蓄力，受击可能让这次蓄力中断。' : `已蓄的 12 刻保留，持续按住可在第 ${r.end+8} 刻蓄满。`,
-        `中路仍能出手一次。${r.selfHit ? '必须先撑过这记俯枪。':'本体在侧面，攻击从原位发出。'}`,
-        r.echo ? '影身把枪引向左路；这个方向的人仍可能中招。' : '这次重瞄看见的是真身，敌人仍按当时的位置出枪。',
-        !r.seamReady ? '脚下的步路没有生效，仍按实际站位结算。' :
-          !r.crosses ? '两端都在枪带内，没能跨过边界。' :
-          shot ? '这次俯枪已消耗缺口，后续攻击仍能打进来。' : '没有需要挡下的命中，步路还能留给下一段。'
-      ];
-      return `<div class="${i===current?'contrast':''}"><b>${forms[i][0]} · ${plan.name}</b>
-        <span class="out ${r.selfHit||r.allyHit?'hurt':''}">${subject}</span><p>${reason[i]}</p></div>`;
-    }).join('');
+  function releaseAttack(tick) {
+    active.success=true;
+    active.end=tick;
+    active.status='第 '+tick+' 刻出手';
+    active=null;
+    lastRelease=tick;
   }
-
-  function updateScene() {
-    const start = Number($('when').value);
-    const state = combat(current, start, Number($('ally').value), $('jam').checked);
-    $('whenText').textContent = `${start} 刻 · ${(start/20).toFixed(2)} s`;
-    markPicked('moments',start,'tick');
-    explain(state);
-    drawMap(state);
-    compare(state);
+  function phaseAtRelease(tick) {
+    if (style.id!=='interval' || tick-lastRelease>=3) return false;
+    if (tick<phaseEnd) return true;
+    if (available('interval')) {
+      activate();
+      firstPhase=lastRelease;
+      note(tick,'无间身在发力时避过来袭，保留一次机会。');
+    } else if (spent && !secondUsed && lastRelease-firstPhase>=8 && tick-firstPhase<40) {
+      secondUsed=true;
+      note(tick,'无间身第二次保护出手。');
+    } else {
+      return false;
+    }
+    phaseEnd=lastRelease+3;
+    protect(lastRelease,phaseEnd,'safe','无间身发力');
+    return true;
   }
-  function setStrategy(index) {
-    current=index;
-    markPicked('choices',index,'index');
-    $('jamLabel').hidden=index<3;
-    $('jam').checked=false;
-    $('jamText').textContent=index===3?'左侧实墙挡住影身':'步路已被其他范围攻击消耗';
-    updateScene();
+  function resolveHit(tick,amount,from,kind) {
+    const row={tick,amount,from,kind,loss:0,text:''};
+    damage.push(row);
+    if (kind==='low' && inAir(tick)) {
+      row.text='身体离地，横扫落空';
+      return;
+    }
+    if (kind==='dot') {
+      row.loss=amount;
+      row.text='已有灼烧继续扣血';
+    } else if (tick<basicEnd) {
+      basicHit=true;
+      const exact=tick-basicStart<4;
+      row.text=exact?'精准闪避':'闪避挡下';
+      if (exact && !precise) {
+        precise=true;
+        if (available('mirror')) {
+          activate();
+          enemy=from;
+          mirrorEnd=tick+24;
+          mirrorLeft=2;
+          mirrorBlock=protect(basicEnd,mirrorEnd,'state','限 '+enemy+' 的两次追击');
+          note(tick,'照影身记住了敌人'+enemy+'，可再避两击。');
+        }
+      }
+      return;
+    } else if (tick<voidEnd) {
+      row.text='太虚身豁免';
+      return;
+    } else if (phaseAtRelease(tick)) {
+      row.text='无间身在发力时豁免';
+      return;
+    } else if (from===enemy && tick<mirrorEnd && mirrorLeft>0) {
+      mirrorLeft--;
+      row.text=mirrorLeft ? '照影身豁免，还剩一次' : '照影身豁免，次数用尽';
+      if (!mirrorLeft) mirrorBlock.end=tick+1;
+      return;
+    } else if (tick<shellEnd) {
+      row.text='蜕身挡下，保护耗尽';
+      shellBlock.end=tick+1;
+      shellEnd=-1;
+      return;
+    } else {
+      row.loss=amount;
+      row.text=kind==='low'?'接地时被横扫命中':kind==='shot'?'箭矢命中':kind==='push'?'受到伤害和击退':'直接命中';
+      lastDamage=tick;
+      if (active && tick-active.start<10 && available('mountain')) {
+        activate();
+        row.text='受到伤害，免除打断与击退';
+        note(tick,'沉岳身让原动作继续。');
+        return;
+      }
+      if (kind==='push') pushedUntil=tick+8;
+    }
+    if (active) {
+      active.end=tick;
+      active.status='第 '+tick+' 刻受伤，出手中断';
+      active=null;
+    }
   }
-  strategies.forEach((strategy,index)=>{
-    const button = document.createElement('button');
-    button.dataset.index=index;
-    button.innerHTML=`<span class="realm">${forms[index][0]}</span><b>${strategy.name}</b><small>${strategy.description}</small>`;
-    button.addEventListener('click',()=>setStrategy(index));
-    $('choices').append(button);
-  });
-  for (const button of $('moments').children) button.addEventListener('click',()=>{
-    $('when').value=button.dataset.tick;
-    updateScene();
-  });
-  for (const id of ['when','ally','jam']) $(id).addEventListener('input',updateScene);
-  window.addEventListener('resize',updateScene);
-  setStrategy(3);
-  if(document.fonts) document.fonts.ready.then(updateScene);
+  for (let tick=0;tick<40;tick++) {
+    if (tick===basicEnd) endNormal(tick);
+    if (scene.id==='sweep' && tick===10 && available('sky')) {
+      activate();
+      airEnd=26;
+      protect(10,airEnd,'state','滞空，只避开贴地攻击');
+      note(tick,'按住跳跃键，滞空至第 25 刻。');
+    }
+    if (!input.skip && tick===input.press) attemptStep(tick);
+    if (active && tick===active.release) releaseAttack(tick);
+    const offset=scene.adjust ? (input.offset || 0) : 0;
+    for (const [start,end] of scene.attacks) {
+      if (tick===start+offset) prepare(tick,end+offset);
+    }
+    for (const hit of hits) {
+      if (hit[0]===tick) resolveHit(...hit);
+    }
+  }
+  const lost=damage.reduce((sum,row)=>sum+row.loss,0);
+  const done=actions.filter(action=>action.success).length;
+  return {lost,saved:potential-lost,potential,done,damage,actions,protects,notes,
+    cost:input.qi-power,spent,precise};
 }
-
-function referenceTables() {
+function designPage() {
   const $ = id => document.getElementById(id);
-  const label = (value,kind) => `<span class="${kind}">${value}</span>`;
-  const realms = forms.map(group => group[0]);
-  const filterNames = ['全部',...realms];
-  const count = forms.reduce((total, group)=>total+group[2].length,0);
-  function showForms(realm) {
-    const groups = forms.filter(group=>realm==='全部' || group[0]===realm);
-    const lines=[];
-    for (const [name,rule,skills] of groups) {
-      lines.push(`<tr class="group"><td colspan="4"><b>${name}</b>${rule}</td></tr>`);
-      for (const [skill,grade,qi,seconds,action,use,counter] of skills) {
-        lines.push(`<tr><td>${skill}<small>${grade}<br>灵力 ${qi}　冷却 ${seconds} 秒</small></td>
-          <td>${action}</td><td>${use}</td><td>${counter}</td></tr>`);
+  let current='mirror';
+  let selected='chain';
+  const realms=[...new Set(schools.map(s=>s.realm))];
+  const styleById=id=>schools.find(s=>s.id===id);
+  const caseById=id=>scenarios.find(c=>c.id===id);
+  const formatCost=style=>style.cost ? `额外耗灵 ${style.cost} · 冷却 ${style.cd} 秒` : '无额外消耗或冷却';
+  const pct=value=>`${Math.min(40,value)*2.5}%`;
+  function setPressed(selector,check) {
+    for(const button of document.querySelectorAll(selector)) button.setAttribute('aria-pressed',String(check(button)));
+  }
+  function bar(start,end,tone,text) {
+    const width=Math.min(40,end)-start;
+    if (width<=0) return '';
+    return `<span class="bar ${tone}" title="${text}：第 ${start}～${end-1} 刻" style="left:${pct(start)};width:${pct(width)}"></span>`;
+  }
+  const pin=(tick,tone,message,title)=>
+    `<b class="pin ${tone}" style="--x:${pct(tick)}" title="${title}">${message}</b>`;
+  const lane=(name,marks,cls='')=>`<div class="lane ${cls}"><div>${name}</div><div class="rail">${marks}</div></div>`;
+  function drawTimeline(result) {
+    const hits=result.damage.map(hit=>pin(hit.tick,hit.loss?'strike':'avoid',hit.loss?`−${hit.loss}`:'避',`第 ${hit.tick} 刻，${hit.text}`));
+    const protections=result.protects.filter(p=>p.tone==='safe').map(p=>bar(p.start,p.end,p.tone,p.title));
+    const conditions=result.protects.filter(p=>p.tone==='state').map(p=>bar(p.start,p.end,p.tone,p.title));
+    const attackBlocks=[];
+    for(const a of result.actions) {
+      if(a.pause!==undefined) {
+        attackBlocks.push(bar(a.start,a.pause,'act','起手'),bar(a.pause+4,a.end,'act','继续起手'));
+      } else {
+        attackBlocks.push(bar(a.start,a.end,'act','起手'));
+      }
+      attackBlocks.push(pin(a.end,a.success?'swing':'broken',a.success?'出':'停',a.status));
+    }
+    const axis=[];
+    for(let x=0;x<=40;x+=5) axis.push(`<span style="left:${pct(x)}">${x}</span>`);
+    $('chart').innerHTML=lane('来袭',hits.join(''))+lane('豁免',protections.join(''))+
+      lane('条件',conditions.join(''))+lane('进攻',attackBlocks.join(''))+lane('刻',axis.join(''),'axis');
+    $('chart').setAttribute('aria-label',result.damage.map(hit=>`第 ${hit.tick} 刻，${hit.text}，损失 ${hit.loss} 点生命`).join('；'));
+  }
+  function describeStyle(style,result,input) {
+    $('styleName').textContent=style.realm+' · '+style.name;
+    $('styleHint').textContent=style.use;
+    $('price').textContent='本轮共耗灵 '+result.cost+' 点。'+(result.spent ? '特效冷却 '+style.cd+' 秒。' : '未消耗额外灵力。');
+    const notes=result.notes.map(item=>`第 ${item.tick} 刻：${item.text}`);
+    if (style.cost && !result.spent) {
+      if (!input.ready) notes.push('额外能力尚在冷却。');
+      else if (input.qi-result.cost<style.cost) notes.push('剩余灵力不够触发额外能力。');
+      else if (['shell','void'].includes(style.id) && !input.hold) notes.push('短按不会进入持续保护。');
+      else notes.push('本轮没有满足这门身法的额外条件。');
+    }
+    $('specialResult').textContent=notes.join(' ') || '本轮未触发身法保护。';
+    $('keyNote').textContent=selected===style.demo ? '调整时机或灵力，再观察哪些攻击仍会命中。' :
+      '可切到「'+caseById(style.demo).title+'」，观察这门身法更有用的场合。';
+    $('goRule').href='#rule-'+style.id;
+  }
+  function compare(results) {
+    const groups=realms.map(realm=>{
+      const lines=schools.filter(s=>s.realm===realm).map(s=>{
+        const r=results.get(s.id);
+        const label=`${s.name}：受伤 ${r.lost} 点，出手 ${r.done} 次，耗灵 ${r.cost} 点`;
+        return `<button class="sumrow ${current===s.id?'chosen':''}" data-choice="${s.id}" aria-label="${label}" title="${label}">
+          <span>${s.name}</span><span class="meter"><i style="width:${r.lost}%"></i></span><b>${r.lost}</b><span class="offense">${r.actions.length ? r.done+' 次' : '—'}</span>
+        </button>`;
+      }).join('');
+      return `<div class="summary"><h4>${realm}<small>扣血<span>出手</span></small></h4>${lines}</div>`;
+    });
+    $('compare').innerHTML=groups.join('');
+  }
+  function redraw() {
+    const style=styleById(current);
+    const scene=caseById(selected);
+    const input={press:Number($('press').value),hold:$('hold').checked,ready:$('ready').checked,
+      qi:Number($('qi').value),probe:$('probe').checked,skip:$('skip').checked,offset:Number($('attackOffset').value)};
+    const results=new Map(schools.map(s=>[s.id,simulate(s,scene,input)]));
+    const r=results.get(style.id);
+    setPressed('#cases button',b=>b.dataset.case===selected);
+    setPressed('#choices button',b=>b.dataset.choice===current);
+    setPressed('#tryTimes button',b=>Number(b.dataset.at)===input.press);
+    $('caseTitle').textContent=scene.name;
+    $('caseNote').textContent=scene.detail;
+    $('baseLoss').textContent='来袭共 '+r.potential+' 点伤害';
+    $('lost').textContent=r.lost;
+    $('saved').textContent=r.saved;
+    $('attacks').textContent=r.done;
+    $('planned').textContent=r.actions.length ? ` / ${r.actions.length} 次` : ' 次';
+    $('time').textContent=`第 ${input.press} 刻 · ${(input.press/20).toFixed(2)} 秒`;
+    $('offsetLine').hidden=!scene.adjust;
+    $('hold').disabled=input.skip;
+    $('press').disabled=input.skip;
+    for(const b of $('tryTimes').children) b.disabled=input.skip;
+    if (input.skip) $('time').textContent='本轮不闪避';
+    $('probeLine').hidden=!['delayed','counter'].includes(selected);
+    $('probeText').textContent=selected==='delayed'?'第 17 刻增加一次轻击':'第 15 刻追加一次攻击';
+    drawTimeline(r);
+    $('log').innerHTML=r.damage.map(hit=>{
+      const title=hit.kind==='dot'?'灼烧':'敌人'+hit.from;
+      return `<div class="contact"><span>第 ${hit.tick} 刻</span><span>${title} · ${hit.amount} 点，${hit.text}</span>
+        <b class="${hit.loss?'loss':'safeText'}">${hit.loss?'扣 '+hit.loss+' 点':'未扣血'}</b></div>`;
+    }).join('');
+    $('attackNote').textContent=r.actions.length?'你的进攻：'+r.actions.map(a=>a.status).join('；')+'。':'本轮没有安排进攻。';
+    $('finding').textContent='对照思路：'+scene.finding;
+    describeStyle(style,r,input);
+    compare(results);
+  }
+  function pickScene(id,preferred) {
+    selected=id;
+    const scene=caseById(id);
+    current=preferred || scene.style;
+    $('press').value=scene.at;
+    $('attackOffset').value='0';
+    $('skip').checked=false;
+    $('qi').value='100';
+    $('ready').checked=true;
+    $('hold').checked=true;
+    $('probe').checked=id==='counter';
+    redraw();
+  }
+  function catalogue() {
+    let text='';
+    for (const [index,realm] of realms.entries()) {
+      const matches=schools.filter(s=>s.realm===realm);
+      const buttons=matches.map(s=>`<button data-choice="${s.id}">${s.name}<small>${s.tag}</small></button>`).join('');
+      $('choices').insertAdjacentHTML('beforeend',`<div class="group"><span>${realm}</span>${buttons}</div>`);
+      text+=`<tr class="realm"><td colspan="4"><strong>${realm}</strong>${realmNotes[index]}</td></tr>`;
+      for (const s of matches) {
+        text+=`<tr id="rule-${s.id}">
+          <td><h3>${s.name}</h3><small>${formatCost(s)}</small><button data-demo="${s.id}">试用这门身法 ↑</button></td>
+          <td>${s.use}</td><td>${s.gain}</td><td>${s.weakness}</td></tr>`;
       }
     }
-    $('formRows').innerHTML=lines.join('');
-    $('formCount').textContent=`当前 ${groups.reduce((total,g)=>total+g[2].length,0)} 门，共 ${count} 门新身法`;
-    for (const button of $('realmFilter').children) {
-      button.setAttribute('aria-pressed',String(button.textContent===realm));
-    }
+    $('techList').innerHTML=text;
+    $('checkList').innerHTML=scenarios.map(scene=>`<tr><td>${scene.title}</td><td>${scene.detail}</td><td>${scene.finding}</td></tr>`).join('');
   }
-  for (const realm of filterNames) {
-    const button=document.createElement('button');
-    button.textContent=realm;
-    button.addEventListener('click',()=>showForms(realm));
-    $('realmFilter').append(button);
+  catalogue();
+  $('cases').innerHTML=scenarios.map(c=>`<button data-case="${c.id}">${c.title}</button>`).join('');
+  $('cases').addEventListener('click',e=>{
+    const button=e.target.closest('[data-case]');
+    if(button) pickScene(button.dataset.case,current);
+  });
+  function pickStyle(e) {
+    const button=e.target.closest('[data-choice]');
+    if(!button) return;
+    const useSummary=button.classList.contains('sumrow');
+    current=button.dataset.choice;
+    redraw();
+    if(useSummary) $('compare').querySelector('.chosen').focus({preventScroll:true});
   }
-  showForms('全部');
-
-  const modes={
-    manual:'按出手方向或原动作',aim:'朝目标修正出手方向',track:'本段取目标的位置',reaim:'此段重新瞄准',
-    guide:'飞行中可转向',split:'分路选点',lock:'检查锁定目标',place:'选定位置',inherit:'承接上一段位置或方向',
-    contact:'依实际接触处理',self:'以施法者为准',ally:'选取友方',recall:'召回'
-  };
-  const geometries={
-    ground:'沿地面或以地面定点',space:'空间定点',tilt:'可改变俯仰',melee:'近身朝向',volume:'立体区域',
-    reflection:'看真实反射面',landing:'取实际落脚位',endpoint:'取实际终点',inherit:'沿用已有攻击轨迹',native:''
-  };
-  const counters={
-    '迷踪步':'目标是你且尚未取点时，影身能骗过一次。',
-    '断引步':'只让一枚追身弹失去转向，沿当前方向继续。',
-    '裁阵步':'步迹须横跨本段边界，才能在路上挡一次。',
-    '代形步':'为同伴接一次主击，自己仍会承担伤害。',
-    '止戈步':'拦住一次突进，原地仍能出手。',
-    '凌波步':'实际离地可以避开要求接地的这一段。'
-  };
-  function remaining(name,what,modesList,shape,allow) {
-    if (name==='太白剑经' && what.includes('冲击')) return '站在主目标附近仍会被波及，集中追斩例外。';
-    if (name==='入木遁') return '使用可借用的树木或藤蔓落位。';
-    if (name==='灵种术') return '按本招的锁敌和接触规则结算。代形只替指定剑诀接主击。';
-    if (name==='天罡剑典') return '阵心不随人移动。人在阵内就要应对后续落剑。';
-    if (allow.includes('断引步')) return '切线上仍有碰撞。拦住一枚不会清掉同批其他攻击。';
-    if (what==='标定' && !allow.includes('迷踪步')) return '这一阶段只确定接下来要覆盖的区域。';
-    if (what==='治疗' || what==='守势') return '按原招式的护体、治疗或防御范围处理。';
-    if (modesList.includes('lock')) return '按本招的视线、射程和锁定规则检查本人。影身无效。';
-    if (allow.includes('凌波步')) return '只要触地时仍在对应范围里，就可能吃到这一击。';
-    if (name==='日蚀剑轮') return '环带随施法者移动。裁掉一次接触后，还要避开下一圈。';
-    if (name==='火光遁') return '撤步不会带走起点的火圈。';
-    if (modesList.includes('self') || modesList.includes('ally')) return '选友与自身效果不会因为敌方换位而转移。';
-    if (allow.includes('迷踪步')) return '实际伤害仍按偏转后的范围算，路上的人仍可能中招。';
-    if (modesList.includes('split')) return '各落区分开处理，不能把整批攻击引向一个假目标。';
-    if (modesList.includes('inherit')) return '后段延续既有路径。临时换影不能搬走这个落点。';
-    if (modesList.includes('place')) return '落区一旦确定，再留影也不改变位置。';
-    if (modesList.includes('contact')) return '真实接触和已经形成的附着效果仍会结算。';
-    if (modesList.includes('recall')) return '回程朝持有者所在位置移动，途经目标仍会受击。';
-    if (allow.includes('止戈步')) return '在被截停的地方照原动作出手，近处仍有危险。';
-    if (what.includes('守势') || what.includes('防护') || what.includes('护体')) return '移动不会直接撤销对方的守势，先观察防守方向。';
-    if (shape==='扇面') return '落脚处仍在扇面内就会受击，除非恰好处于闪避窗口。';
-    if (shape==='环带') return '环带的内外两侧可以绕行，经过刃口时仍要避伤。';
-    return '看真实攻击范围与身体接触。身法的移动过程本身不免伤。';
-  }
-  function renderPhase(name,phase,index) {
-    const [what,when,tag,geometry,shape,allow,prepare]=phase;
-    const modesList=tag.split('+');
-    const method=modesList.map(mode=>modes[mode]).join('，');
-    const detail=[shape,geometries[geometry]].filter(Boolean).join(' · ');
-    const sampling=prepare.length ? '第 '+prepare.join('、')+' 刻取点' : '';
-    const answer=allow.length ? `<span class="ok">${allow.join('、')}</span>` : '没有专门的拦截效果';
-    let extra='';
-    if (allow.includes('迷踪步') && prepare.length) {
-      const tick=prepare[0];
-      const moment=tick===4 ? '起手时' : '第 '+Math.max(0,tick-13)+'～'+(tick-4)+' 刻';
-      extra='<small>要骗过本段首次取点，可在'+moment+'出迷踪步。</small>';
-    } else if (allow.length===1) {
-      extra='<small>'+counters[allow[0]]+'</small>';
-    }
-    return `<tr>
-      <td>${index+1} · ${what}<small>${when}</small></td>
-      <td>${method}<small>${sampling}</small><small>${detail}</small></td>
-      <td>${answer}${extra}</td>
-      <td>${remaining(name,what,modesList,shape,allow)}</td>
-    </tr>`;
-  }
-  const book=new Map(actions.map(row=>[row[0],row]));
-  const active=actions.filter(row=>row[1]!=='普通连招').length;
-  const phaseCount=actions.reduce((sum,row)=>sum+row[3].length,0);
-  $('catalogueCount').textContent=`${active} 门主动功法，${actions.length-active} 式基础连招，共 ${phaseCount} 个配置阶段`;
-  for (const realm of [...realms,'普通连招']) $('artRealm').add(new Option(realm,realm));
-  function showArt() {
-    const selected=book.get($('artSelect').value);
-    $('artInfo').hidden=!selected;
-    $('noMatch').hidden=!!selected;
-    for (const b of $('suggested').children) b.setAttribute('aria-pressed',String(b.textContent===$('artSelect').value));
-    if (!selected) return;
-    const [name,tier,limit,phases,hint]=selected;
-    $('artTitle').textContent=name;
-    $('artSummary').textContent=`${tier} · ${phases.length} 个阶段${limit ? ' · 每人整招最多受 '+limit+' 段伤害' : ''}`;
-    $('guidance').textContent=hint;
-    $('phaseRows').innerHTML=phases.map((phase,i)=>renderPhase(name,phase,i)).join('');
-  }
-  function filterBook(prefer) {
-    const currentName=prefer || $('artSelect').value;
-    const term=$('searchName').value.trim().replace(/[《》]/g,'');
-    const realm=$('artRealm').value;
-    const skill=$('artMode').value;
-    const matches=actions.filter(([name,tier,limit,phases])=>{
-      if (term && !name.includes(term)) return false;
-      if (realm && realm!==tier) return false;
-      return !skill || phases.some(phase=>phase[5].includes(skill));
-    });
-    const options=matches.map(([name,tier])=>new Option(`${name} · ${tier}`,name));
-    $('artSelect').replaceChildren(...options);
-    $('artSelect').disabled=!matches.length;
-    if (matches.some(row=>row[0]===currentName)) $('artSelect').value=currentName;
-    showArt();
-  }
-  function resetBook(name) {
-    for (const id of ['artRealm','artMode','searchName']) $(id).value='';
-    filterBook(name);
-  }
-  for (const name of ['留锋斩','青龙悬枪','踏地回震','金钟飞镰','白虎洗锋','万木同弦','万剑归锋','九曜坠天','太白剑经']) {
-    const button=document.createElement('button');
-    button.textContent=name;
-    button.addEventListener('click',()=>resetBook(name));
-    $('suggested').append(button);
-  }
-  for (const id of ['artRealm','artMode','searchName']) $(id).addEventListener('input',()=>filterBook());
-  $('artSelect').addEventListener('change',showArt);
-  $('resetBook').addEventListener('click',()=>resetBook('青龙悬枪'));
-  resetBook('青龙悬枪');
-
-  const spells=[
-    {name:'庚金剑诀',hits:[12],tip:'若只化去一半威力并发生有效伤害，仍可能被破甲。'},
-    {name:'天罡剑典',hits:[20,32,44,56,68,80,92],tip:'落剑相隔 12 刻，最后一击的基础倍率加倍。能走出阵就别停在原地。'},
-    {name:'太白剑经',hits:[30],tip:'主击追着人走，提前走到侧面不会让这把剑丢失目标。'}
-  ];
-  const spell=() => spells[$('enemySpell').selectedIndex];
-  for (const s of spells) $('enemySpell').add(new Option(s.name,s.name));
-  $('enemySpell').selectedIndex=2;
-  function timing() {
-    const {name,hits,tip}=spell();
-    const start=Number($('altAt').value);
-    const duration=Number($('baseStep').value);
-    const end=start+duration;
-    const tail=end+6;
-    const length=hits.at(-1)+20;
-    const pct=tick=>(100*tick/length)+'%';
-    const states=hits.map(tick=>{
-      if (tick<start || tick>=tail) return {name:'未挡',color:'#af4b2b',kind:'bad'};
-      if (tick<end) return {name:'全免',color:'#086854',kind:'good'};
-      return {name:'半威力',color:'#94620e',kind:'neutral'};
-    });
-    const span=(from,to,color)=>`<span class="interval" style="left:${pct(from)};width:${pct(to-from)};background:${color}"></span>`;
-    const pins=hits.map((hit,i)=>`<div class="hitPin" style="left:${pct(hit)};--pin:${states[i].color}"><b>${hit}</b></div>`);
-    const axis=[];
-    const every=length>70?20:10;
-    for(let i=0;i<length;i+=every) axis.push(`<span style="left:${pct(i)}">${i}</span>`);
-    axis.push(`<span style="left:100%">${length}</span>`);
-    $('swordChart').innerHTML=`<div class="track">${span(start,end,'#75c7ad')}${span(end,tail,'#ebcf86')}</div>${pins.join('')}<div class="axis">${axis.join('')}</div>`;
-    $('strikeResults').innerHTML=hits.map((hit,i)=>label(`${hit} 刻 · ${states[i].name}`,states[i].kind)).join('');
-    const text=`第 ${start}～${end-1} 刻无敌，第 ${end}～${tail-1} 刻有余势。${tip}`;
-    $('lockText').textContent=text;
-    $('swordChart').setAttribute('aria-label',`${name}，${text}`);
-    $('altTime').textContent=`${start} 刻 · ${(start/20).toFixed(2)} s`;
-  }
-  function preset(offset) {
-    const last=spell().hits.at(-1);
-    $('altAt').max=last+5;
-    $('altAt').value=last+offset;
-    timing();
-  }
-  $('enemySpell').addEventListener('change',()=>preset(-3));
-  $('baseStep').addEventListener('change',timing);
-  $('altAt').addEventListener('input',timing);
-  $('early').addEventListener('click',()=>preset(-8));
-  $('onTime').addEventListener('click',()=>preset(-3));
-  $('late').addEventListener('click',()=>preset(1));
-  preset(-4);
+  $('choices').addEventListener('click',pickStyle);
+  $('compare').addEventListener('click',pickStyle);
+  $('tryTimes').addEventListener('click',e=>{
+    if (!e.target.dataset.at) return;
+    $('press').value=e.target.dataset.at;
+    redraw();
+  });
+  $('techList').addEventListener('click',e=>{
+    const id=e.target.dataset.demo;
+    if (!id) return;
+    pickScene(styleById(id).demo,id);
+    location.hash='lab';
+    $('lab').scrollIntoView();
+  });
+  $('reset').addEventListener('click',()=>pickScene(selected));
+  for (const id of ['hold','ready','qi','press','probe','skip','attackOffset']) $(id).addEventListener('input',redraw);
+  pickScene('chain');
 }
-
-movementLab();
-referenceTables();
+designPage();
 </script>
 </body>
 </html>
