@@ -2,6 +2,7 @@
 
 import gzip
 import json
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -127,6 +128,31 @@ def install(world, field, out, cells, original):
     return w
 
 
+def central_streets(city, tiles, entrance):
+    """原路与后建屋檐、桥栏有交叠。逐切片按成品核对支撑、半砖高度和两格净空。"""
+    streets = decode_streets(city)
+    for (x, z), (y, state) in entrance.items():
+        streets[z, x] = 0 if state.startswith("@foundationCap/") else 2 * (y + 1)
+    groups = defaultdict(list)
+    for z, x in zip(*np.nonzero(streets)):
+        groups[int(x) // 16, int(z) // 16].append((int(x), int(z)))
+    for key, columns in groups.items():
+        for x, z in columns:
+            y = (int(streets[z, x]) - 1) // 2
+            block = tiles.get((x, y, z))
+            if not block or block == AIR:
+                streets[z, x] = 0
+                continue
+            half = "_slab[" in block and "type=bottom" in block
+            # 中州街道和拱桥用石砖楼梯；不同颜色的屋瓦也有楼梯形状。
+            roof = "_stairs[" in block and not block.startswith("minecraft:stone_brick_stairs[") and (x, z) not in entrance
+            if (roof or half != bool(streets[z, x] % 2)
+                    or any(tiles.get((x, y + dy, z)) not in (None, AIR) for dy in (1, 2))):
+                streets[z, x] = 0
+        tiles.opened.pop(key, None)
+    city["terrain"]["street_feet2"] = encode_streets(streets)
+
+
 def central(out):
     """中州只改天衡殿与铁匠铺所用的切片。"""
     path = out / "data/yuanxian/capitals/v4/capital_zhongzhou/city.json"
@@ -145,16 +171,13 @@ def central(out):
     }
     w = District(city, ground, height, tiles.get, original)
     changes, _ = assemble(w, out)
-    streets = decode_streets(city)
-    for (x, z), (y, state) in w.entrance.items():
-        streets[z, x] = 0 if state.startswith("@foundationCap/") else 2 * (y + 1)
-    city["terrain"]["street_feet2"] = encode_streets(streets)
     for pos, state in sorted(changes.items()):
         x, y, z = pos
         if not state and not tiles.get(pos) and y > ground[z, x]:
             continue
         tiles.put(pos, state or AIR)
     tiles.finish()
+    central_streets(city, tiles, w.entrance)
     city["coverage"]["recorded_blocks"] = sum(
         row.get("block_count", row.get("blocks", 0)) for row in city["tiles"]
     )

@@ -455,10 +455,13 @@ public final class RoadLayout {
         var c = at(x, z);
         return c == null || c.band() >= 2 ? List.of() : List.of(c);
     }
+    private RoadTower plannedTower(int x, int z) {
+        var tower = towerAt(x, z);
+        return tower != null ? tower : futureTowers.get(RoadPlan.Cell.key(x, z));
+    }
     /** 只给出候选踏面。创宗接路可能只预留了位置，调用方必须核对实际路面。 */
     boolean hasTread(int x, int z, java.util.function.Predicate<RoadPlan.Cell> matches) {
-        var tower = towerAt(x, z);
-        if (tower == null) tower = futureTowers.get(RoadPlan.Cell.key(x, z));
+        var tower = plannedTower(x, z);
         if (tower != null) {
             for (var tread : tower.treads(tower.u(x, z), tower.v(x, z))) {
                 if (matches.test(tread)) return true;
@@ -503,7 +506,7 @@ public final class RoadLayout {
     public Slice slice(long key){return chunks.get(key);}
     public RoadPlan.Cell at(int x,int z){Slice s=chunks.get((Math.floorDiv(x,16)&0xffffffffL)|((long)Math.floorDiv(z,16)<<32));return s==null?null:s.at(x,z);}
     RoadConstruction construction(WorldPlan world, RoadRules rules, RoadPlan.Cell c) {
-        return RoadConstruction.section(world, rules, c, towerColumns.get(c.key()), supports.contains(c.key()));
+        return RoadConstruction.section(world, rules, c, plannedTower(c.x(), c.z()), supports.contains(c.key()));
     }
     public boolean pendingAt(int x, int z) {
         var branches = pending.get(ChunkPos.asLong(x >> 4, z >> 4));

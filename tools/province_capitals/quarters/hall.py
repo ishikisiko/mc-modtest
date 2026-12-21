@@ -644,7 +644,8 @@ def hall_one(p):
         for u in range(-5, 6):
             for v in range(3, 8):
                 y = -min(4, v - 2)
-                p.put(u, y, v, k.pave)
+                if 3 < v < 7 or abs(u) == 5 and v == 3:
+                    p.put(u, y, v, k.foot)
                 if abs(u) == 5 and v < 7:
                     approach(p, u, y + 1, v, k.coping(p.q))
                     if v == 3:
@@ -719,7 +720,8 @@ def build_hall(w):
                 p.fill(u, h, v, u, 5, v, None)
                 for j in range(max(-6, h - 3), h):
                     p.put(u, j, v, k.st)
-                p.put(u, h, v, k.flag((u + v) % 3))
+                if abs(u) > side or 3 < v <= drop + 3:
+                    p.put(u, h, v, k.foot)
                 if drop == 1 and v == 4:
                     # 魔域门前只降一级，垂带在横街前收头，给地火鼎路留出完整路幅。
                     approach(p, u, h + 1, v, k.step(None))
@@ -738,6 +740,13 @@ def build_hall(w):
                         p.fill(sign * u, -1, v, sign * u, 11, v, None)
                         p.put(sign * u, -2, v, k.st)
                 garden(p.local(sign * 12, -1, 5), 3, 2)
+    # 街面从门槛接到上平台。读回已砌好的地坪，不把门柱及两侧柜台计入路幅。
+    for v in range(3):
+        for u in range(-1, 2):
+            x, h, z = p.at(u, -1, v)
+            ground = w.get((x, h, z))
+            if ground and not p.get(u, 0, v) and not p.get(u, 1, v):
+                w.entrance.setdefault((x, z), (h, ground))
     for key in ("store", "auction"):
         x, y, z = s[key]["position"]
         if w.info((x, y, z)) != "交易柜台":

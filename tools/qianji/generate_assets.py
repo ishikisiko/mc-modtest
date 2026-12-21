@@ -45,6 +45,8 @@ def png(im):
 def finish(role, kind):
     if role == 'soil':
         return 'earth'
+    if role == 'paper_window':
+        return 'paper'
     if kind in ('stone', 'paving', 'plaster', 'wood', 'planks', 'tile', 'metal', 'rock', 'cloth', 'lamp'):
         return kind
     return {'brick': 'setts', 'carved': 'block', 'paper': 'plaster'}.get(kind)

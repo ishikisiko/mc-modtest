@@ -146,6 +146,20 @@ def _tiles(rng):
 
 def _detail(rng, kind):
     y, x = np.indices((16, 16))
+    if kind == 'relief':
+        # 天衡殿浮雕石沿用原来的四枚菱花。上侧受光，内缘背光。
+        a, b = x % 8 - 3.5, y % 8 - 3.5
+        distance = abs(a) + abs(b)
+        d = _grain(rng) * 3
+        d[distance == 3] += np.where(b[distance == 3] < 0, 22, -18)
+        d[distance == 1] += 9
+        return d
+    if kind == 'paper':
+        # 窗纸保留透光的底色和细斜纹，不画成墙砖。
+        d = _grain(rng, -1, 2) * 2
+        d[(x + y) % 8 == 0] += 6
+        d[(x - y) % 8 == 0] -= 5
+        return d
     if kind == 'metal':
         # 金属只留锤痕和窄反光，布料只画经纬、褶子和下摆。
         d = _grain(rng) * 2

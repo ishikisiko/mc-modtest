@@ -142,6 +142,7 @@ FINISHES = {
     'beam': 'wood', 'wood': 'wood', 'deck': 'planks', 'crate': 'planks', 'lacquer': 'wood',
     'roof': 'tile', 'ridge': 'tile', 'slate': 'tile', 'gold': 'metal', 'gilt': 'metal',
     'red': 'cloth', 'fabric': 'cloth', 'green': 'cloth', 'lamp': 'lamp',
+    'relief': 'relief', 'grille': 'paper',
 }
 
 
@@ -156,7 +157,7 @@ def export(directory):
         original = base64.b64decode(images[role], validate=True)
         kind = FINISHES.get(role)
         model = {'parent':'minecraft:block/cube_all','textures':{'all':texture}}
-        # 建筑稿内的图决定底色，格窗纸、菱纹浮雕和草叶保留专用图样。
+        # 建筑稿内的图决定底色；未指定新画法的草叶和深青饰面保留原图。
         base = np.asarray(Image.open(io.BytesIO(original)).convert('RGB')).mean(axis=(0, 1))
         block_relief.cube(out, ASSETS, ident, model,
                           lambda i: block_relief.png(kind, base, ident, i) if kind else original, kind)

@@ -64,6 +64,9 @@ class ProvinceCapitalV11FocusedTest {
             assertEquals(0, bundle.streetFeet2(bundle.width, 0));
             var bytes = CapitalGameBundle.readResource(bundle.resource, 8 * 1024 * 1024);
             var city = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+            var entry = city.getAsJsonObject("tianheng").getAsJsonArray("entry");
+            assertEquals(2 * entry.get(1).getAsInt(),
+                    bundle.streetFeet2(entry.get(0).getAsInt(), entry.get(2).getAsInt()), bundle.cityId);
             for (var path : city.getAsJsonArray("access_paths")) {
                 for (var point : path.getAsJsonObject().getAsJsonArray("points")) {
                     var p = point.getAsJsonArray();
