@@ -137,7 +137,7 @@ class ColabTest(unittest.TestCase):
         goals = ('test', *worker.FOCUSED_TESTS, 'yxCityDonghuang', 'compileJava', 'yxBundle', 'yxBundleTest',
                  'yxRules', 'yxDist', 'yxVerifyBundle', 'yxCapitalBase', 'yxDungeonLoot', 'jar')
         for goal in goals:
-            options = ['--goal', goal] if goal != 'jar' else []
+            options = ['--goal', goal] if goal != 'yxBundle' else []
             if goal == 'test':
                 options += ['--tests', '*RoadGeometryTest']
             if goal in ('yxRulesTest', 'yxReloadTest', 'yxTuningTest'):
@@ -150,6 +150,12 @@ class ColabTest(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     colab_main()
         self.assertEqual(submit.call_count, len(goals))
+
+    def test_default_bundle_keeps_requested_tests_and_explicit_full_jar(self):
+        submit = ['-s', 'offline', 'submit', '--tests', '*Elemental*']
+        args = colab.parse_args(submit)
+        self.assertEqual(('yxBundle', ['*Elemental*']), (args.goal, args.tests))
+        self.assertEqual('jar', colab.parse_args(submit + ['--goal', 'jar']).goal)
 
     @patch('tools.yxbuild.colab.subprocess.run')
     def test_connection_loss_replays_only_idempotent_requests(self, run):

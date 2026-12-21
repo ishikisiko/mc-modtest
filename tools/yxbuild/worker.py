@@ -220,7 +220,7 @@ def execute(run):
         report = build / 'reports/yx/checks.json'
         previous = read(report)['run'] if report.is_file() else None
         invocation = [*command, *args]
-        if phase == 'tests':
+        if phase == 'tests' and spec['goal'] == 'jar':
             # 只用于同一把生产锁内、刚核对过完整 JAR 与运行目录的后续测试。
             # 单独提交 test 仍走正常依赖，测试本身的类路径和原始资源清单照常检查。
             if state.get('artifact') is None:
@@ -274,8 +274,6 @@ def execute(run):
                 temp.replace(job / file)
                 publish(run / 'artifact.json', record)
                 update('artifact-ready', artifact={k: record[k] for k in ('file', 'sha256', 'bytes')})
-                if spec['tests']:
-                    gradle('tests', ['test', *[arg for test in spec['tests'] for arg in ('--tests', test)]])
             elif spec['goal'] in ('yxBundle', 'yxDist'):
                 gradle('assembly', [spec['goal']])
                 update('artifact-ready', artifacts=save_bundle(build, run, spec['goal']))
@@ -283,6 +281,8 @@ def execute(run):
                 gradle('checks', [spec['goal'], *[arg for test in spec['tests'] for arg in ('--tests', test)]])
                 if spec['goal'] == 'yxVerifyBundle':
                     shutil.copyfile(build / 'reports/yx/bundle-parity.json', run / 'bundle-parity.json')
+            if spec['tests'] and spec['goal'] in ('yxBundle', 'yxDist', 'jar'):
+                gradle('tests', ['test', *[arg for test in spec['tests'] for arg in ('--tests', test)]])
             if output('git', 'status', '--porcelain', '-uno', cwd=workspace):
                 raise RuntimeError('构建改动了已跟踪源码')
             update('succeeded', exit=0)

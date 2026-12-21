@@ -77,8 +77,16 @@ def bundle = tasks.register('yxBundle', Exec) {
     inputs.file(core.flatMap { it.archiveFile })
     (parts - 'core').each { part -> inputs.file(staging.map { it.file("$part/${part}.zip") }) }
     outputs.dir(root.dir('bundle'))
+    if (file('.git').exists()) outputs.file(root.file('reports/yx/bundle-source.json'))
     args project.relativePath(core.get().archiveFile.get().asFile)
 }
+
+// 日常装配只生成可安装的分包；build 仍然通过 check 执行测试。
+defaultTasks 'yxBundle'
+tasks.named('assemble') {
+    setDependsOn([bundle])
+}
+
 tasks.register('yxDist', Exec) {
     description = '将可直接安装的客户端和专服文件分别封装为 ZIP'
     delivery(delegate, 'dist')

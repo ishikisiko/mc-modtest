@@ -2,7 +2,7 @@
 
 ## 完整版和整合包版
 
-普通安装仍可使用 `./gradlew jar` 生成的完整 JAR。制作整合包时用 `./gradlew yxBundle` 生成可直接放进实例的 `build/bundle/`，或用 `./gradlew yxDist` 分别生成客户端和专服 ZIP。专服只装精简核心、世界包、玩法包和配套清单，所需前置不变。
+默认构建客户端分包。执行 `./gradlew` 或 `./gradlew yxBundle` 生成 `build/bundle/`。已配置 DevHost 时，运行 `python3 -m tools.yxbuild.push` 即可[推送到电脑](devbridge/README.md#推送源仙客户端分包)。需要客户端和专服 ZIP 时用 `./gradlew yxDist`；需要独立完整 JAR 时用 `./gradlew jar`。
 
 整合包作者把要调整的配方、丹方和报价放入 `config/yuanxian/tuning/data/`，外观和指南放入 `config/yuanxian/appearance/assets/`。例如更改青铜炉壁的产量，只要覆盖一份 JSON 并重载数据包。详见[安装与自定义示例](docs/features/yuanxian-content-packs.md)和[分包构建、测试命令](docs/ai-kb/73_incremental_build.md)。
 
@@ -892,10 +892,10 @@ override it with the `PYTHON` environment variable, e.g.
 ./gradlew build
 ```
 
-Confirm the jar contains the structure resources (name the versioned jar:
-`build/libs/` keeps the jars of earlier versions):
+`build` 在生成分包的同时执行检查。以下命令专门核对独立完整 JAR 中的资源，先单独生成要检查的版本：
 
 ```bash
+./gradlew jar
 jar tf build/libs/yuanxian-0.214.0.jar | grep "data/yuanxian/structure"
 jar tf build/libs/yuanxian-0.214.0.jar | grep "assets/yuanxian/blockstates/wall_plaque.json"
 jar tf build/libs/yuanxian-0.214.0.jar | grep "data/yuanxian/painting_variant/inscription"
@@ -1002,7 +1002,7 @@ This does not upload the rest of `exmod` or any other mod jars. Generic untracke
 and credentials are excluded. The optional SDK is pinned to 1.6.1.
 
 Presets are `smoke` (environment), `python` (tool tests), `build` (Gradle tests
-and jar), `release` (the complete `tools/release_gate.py`), `server` (stage1),
+and client bundle), `release` (the complete `tools/release_gate.py`), `server` (stage1),
 `client` (sword-qi capture), and `alchemy-quality` (clean stage1 followed by
 `tools/alchemy_quality_evidence.py`: mapped brewing/use, restart, bilingual
 layouts and a second isolated client for attribution). Historical verified scope
@@ -1072,7 +1072,7 @@ For an actual mod release, write the CHANGELOG entry by hand. Use the full
 release gate only when complete release validation is requested:
 
 ```bash
-python3 tools/release_gate.py                 # every step, with a fresh ./gradlew build
+python3 tools/release_gate.py                 # 完整发布校验，含 ./gradlew check jar
 python3 tools/release_gate.py --list          # step names, in order
 python3 tools/release_gate.py --skip-build    # no Gradle build and no jar steps
 python3 tools/release_gate.py --only 'validate-cultivation-*'
@@ -1084,7 +1084,7 @@ entry has a body; the generator `--check`s (including `python3 -m tools.beastgen
 --check` and `python3 -m tools.npcgen build cultivator --check`); the structure generator, then the validators
 from [Manual Acceptance Prep](#manual-acceptance-prep); `tools/tests`; the
 offline preview's numpy tests (solver parity, `sweep`/`diff` rendering) under
-`$MC_PREVIEW_PYTHON` or `.venv-preview` (skipped when neither exists); and `./gradlew build` under the shared heavy-work lock (`$MC_HEAVY_LOCK`, else
+`$MC_PREVIEW_PYTHON` or `.venv-preview` (skipped when neither exists); and `./gradlew check jar` under the shared heavy-work lock (`$MC_HEAVY_LOCK`, else
 `.mc-heavy.lock` beside the main checkout). Python steps use `/usr/bin/python3`
 because it has PyYAML. The gate deletes the current version's jar before
 building, so the combat, spirit-stone, and GuideME jar checks and the README
@@ -1141,7 +1141,7 @@ python3 tools/generate_sect_plan_preview.py    # 当前已确认宗门蓝图的�
 python3 tools/generate_region_topology_preview.py --count 6   # offline 洲/域 graph previews
 python3 tools/write_visual_acceptance_report.py
 python3 -m http.server 8765 --bind 0.0.0.0 --directory out/preview
-./gradlew build
+./gradlew check jar
 jar tf build/libs/yuanxian-0.214.0.jar | grep "data/yuanxian/structure"
 jar tf build/libs/yuanxian-0.214.0.jar | grep "data/yuanxian/mod_block_fallbacks.json"
 jar tf build/libs/yuanxian-0.214.0.jar | grep "assets/yuanxian/blockstates/wall_plaque.json"

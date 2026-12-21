@@ -40,12 +40,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools import bump_version  # noqa: E402
+from tools.beastgen.build import DEFINITIONS as BEASTS  # noqa: E402
 from tools.combat_capture import procs  # noqa: E402
 
 PY = "{python}"  # replaced by the step's interpreter
 SUITE_PYTHON = "/usr/bin/python3"
 LOG_DIR = "reports/release_gate"
-GRADLE_ARGV = ("./gradlew", "build", "--console=plain")
+GRADLE_ARGV = ("./gradlew", "check", "jar", "--console=plain")
 GENERATED_ROOT = "src/main/resources"
 # The same arguments build.gradle's generateAllStructures task passes.
 GENERATE_ARGS = ("tools/generate_all_structures.py", "--mc-version", "1.21.1",
@@ -259,7 +260,7 @@ def check_generated_resources(gate: "Gate") -> Outcome:
 
 
 def gradle_build(gate: "Gate") -> Outcome:
-    """Delete the current version's jar, then ./gradlew build under the heavy-work lock."""
+    """Run checks and explicitly build the full jar consumed by the release validators."""
     version = bump_version.read_sources(gate.root).gradle
     if version is None:
         return Outcome(FAIL, "gradle.properties has no mod_version")
@@ -309,7 +310,7 @@ STEPS: tuple[Step, ...] = (
     generator_check("gen_alchemy_assets"),
     generator_check("gen_spirit_crops"),
     tool("validate_alchemy"),
-    beastgen_check("demon_wolf"),
+    *(beastgen_check(name) for name in BEASTS),
     npcgen_check("cultivator"),
     npcgen_check("cultivator_f_novice"),
     npcgen_check("cultivator_f_adept"),

@@ -5,6 +5,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import shutil
+import subprocess
 import zipfile
 
 from tools.runtime_resources.read import DirectoryResources
@@ -12,6 +13,20 @@ from .content import CLIENT, MARKER, PARTS, archive
 from .files import difference, digest, encode, load, publishing, sha, write
 
 CONTENT = Path('config/yuanxian/content')
+ROOT = Path(__file__).resolve().parents[2]
+RECEIPT = Path('reports/yx/bundle-source.json')
+
+
+def source_key(revision, *, require_clean=False):
+    """用构建输入的 Git 对象和仓库外 PAL 标识来源，网页或普通说明更新可复用分包。"""
+    layout = load(ROOT / 'tools/yxbuild/inputs.json')
+    inputs = [*layout['trees'], *layout['files']]
+    pal, = [name for name in layout['files'] if name.endswith('.jar')]
+    if require_clean and subprocess.check_output(
+            ['git', 'status', '--porcelain', '--', *inputs], cwd=ROOT):
+        return None
+    tree = subprocess.check_output(['git', 'ls-tree', '-z', revision, '--', *inputs], cwd=ROOT)
+    return digest(tree + sha(ROOT / pal).encode())
 
 
 def relative(name, version):
@@ -34,6 +49,9 @@ def assemble(build, version, core):
             if parts[name]['sha256'] != sha(source):
                 raise ValueError('装配期间文件改变：' + name)
         write(out / CONTENT / 'bundle.json', dict(schema=1, mod='yuanxian', version=version, parts=parts))
+    if (ROOT / '.git').exists() and build.resolve() == ROOT / 'build':
+        write(build / RECEIPT, dict(key=source_key('HEAD', require_clean=True),
+                                    manifest=sha(build / 'bundle' / CONTENT / 'bundle.json')))
     print('已装配：', build / 'bundle')
 
 

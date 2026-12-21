@@ -674,7 +674,7 @@ def select_advanced_fate_cases(value=None):
     return [name for name in ADVANCED_FATE_CASES if name in names]
 
 
-ARTIFACT_ROOTS = ("build/libs", "build/test-results", "build/reports", "reports",
+ARTIFACT_ROOTS = ("build/bundle", "build/libs", "build/test-results", "build/reports", "reports",
                   "out/preview", "run-acceptance/logs", "run-acceptance/acceptance-server-stdout.log",
                   "run-combat-capture/logs", "run-combat-capture/client/options.txt")
 MAX_ARTIFACT_BYTES = 2 * 1024 ** 3

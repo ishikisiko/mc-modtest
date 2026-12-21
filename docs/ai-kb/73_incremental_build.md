@@ -18,8 +18,9 @@
 | 古迹原版箱表 | `./gradlew yxDungeonLoot` | 核对原版箱位、奖励和配方引用，输出 `build/generated/dungeon_loot/resources/`。无需施工地牢或主城。 |
 | 调整东荒街巷 | `python3 tools/province_capitals/web_review/local.py donghuang --road 西岸工坊道` | [复用已有设施底图](../../tools/province_capitals/web_review/README.md)，直接读工作区改稿。只查施工加 `--check-only`；打包后只核对本城用 `--verify-jar`。 |
 | 从上游构建东荒 | `./gradlew yxCityDonghuang` | 输入包括首次所需的设施和街坊。只输出本城的地形、模板、清单及检查结果；`yxGateDonghuang` 和 `yxMapDonghuang` 分别采样门洞和绘图。 |
-| 生成安装包 | `./gradlew jar` | 以 `build/reports/yx/artifact.json` 指向的实际文件和摘要为准。完整测试和 `build` 保留原入口。 |
-| 更新整合包版 | `./gradlew yxBundle` | 输出 `build/bundle/`。日常使用这个入口，重新装配有变化的分包和配套清单，不依赖完整 JAR。 |
+| 准备客户端分包 | `python3 -m tools.yxbuild.push --build-only` | 复用现有分包或从 Colab 取回成品，不连接玩家电脑。日常[推送到电脑](../../devbridge/README.md#推送源仙客户端分包)直接省略 `--build-only`。 |
+| 默认分包构建 | `./gradlew yxBundle` | 直接运行 `./gradlew` 或 `./gradlew assemble` 也会生成 `build/bundle/`。`build` 另执行 `check`。 |
+| 单独生成完整 JAR | `./gradlew jar` | 只在需要完整 JAR 时使用。以 `build/reports/yx/artifact.json` 指向的实际文件和摘要为准。 |
 | 检查实际安装目录 | `./gradlew yxBundleTest` | 测试进程只从核心 JAR、分包与依赖读取，覆盖专服和客户端两种加载方式。 |
 | 输出两端安装 ZIP | `./gradlew yxDist` | 输出到 `build/distributions/yuanxian/`，外层采用存储模式，不再压缩内层 ZIP。 |
 | 核对完整与拆分版 | `./gradlew yxVerifyBundle` | 独立还原两个版本的全部归档条目，检查跨包重复、遗漏及字节差异。两边默认同时读取，用 `--max-workers=1` 可顺序读取。结果见 `build/reports/yx/bundle-parity.json`。 |
@@ -66,14 +67,14 @@ python3 -m tools.yxbuild.colab -s SESSION submit --goal yxRulesTest --tests '*Al
 python3 -m tools.yxbuild.colab -s SESSION submit --goal yxReloadTest
 python3 -m tools.yxbuild.colab -s SESSION submit --goal yxTuningTest
 python3 -m tools.yxbuild.colab -s SESSION submit --goal yxCityDonghuang
-python3 -m tools.yxbuild.colab -s SESSION submit --goal jar --revision HEAD --tests '*RoadGeometryTest'
+python3 -m tools.yxbuild.colab -s SESSION submit --revision HEAD --tests '*RoadGeometryTest'
 python3 -m tools.yxbuild.colab -s SESSION submit --goal yxBundleTest --revision HEAD
 python3 -m tools.yxbuild.colab -s SESSION submit --goal yxBundle --revision HEAD
 python3 -m tools.yxbuild.colab -s SESSION submit --goal yxDist --revision HEAD
 python3 -m tools.yxbuild.colab -s SESSION status JOB
 ```
 
-按目的选一条提交命令。只编译用 `--goal compileJava`，单城任务名取自登记表。定向 `test` 要求指定 `--tests`，会按需准备测试资源。省略 `--goal` 仍沿用原来的 `jar` 行为。云端提交参数 `--workers` 同时设置 Gradle 和生成器的并发上限，默认 3。`yxBundle` 和 `yxDist` 作业在本次尝试的 `delivery/` 留下只读副本，状态中的 `artifacts` 列出各文件路径、字节数和 SHA-256。`yxVerifyBundle` 单独保留对照报告。
+省略 `--goal` 时构建 `yxBundle`；附带 `--tests` 时在装配后运行指定测试，推送会等待作业成功。只做定向测试用 `--goal test --tests 模式`，只编译用 `--goal compileJava`，单独生成完整 JAR 用 `--goal jar`。云端提交参数 `--workers` 同时设置 Gradle 和生成器的并发上限，默认 3。`yxBundle` 和 `yxDist` 作业在本次尝试的 `delivery/` 留下只读副本，状态中的 `artifacts` 列出各文件路径、字节数和 SHA-256。`yxVerifyBundle` 单独保留对照报告。
 
 首次可以用 `--seed /content/已有的固定检出目录` 提供 Git 对象。后续按会话内的已知基底发送差量。小差量随启动请求发送，核对 SHA-256 后写入对象库；基底缺失时发送完整当次源码。云端检出按依赖顺序直接引用已有对象库。保留仍有检出依赖的基底；加 `--full` 可不使用基底。多个请求由同一会话的生产锁协调。相同请求返回原作业；失败后加 `--retry` 保留原尝试记录并重新执行。提交阶段失联时先查已打印的作业编号。
 

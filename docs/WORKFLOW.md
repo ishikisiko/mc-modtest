@@ -44,7 +44,9 @@
 ## 重型运行和结果复用
 
 - 重型 Gradle、服务器、客户端或双客户端运行默认放在 Colab，优先复用现有会话。用户明确要求时才使用 Modal。轻量 Python 和文档检查可以留在本地。
-- 普通构建使用 `./gradlew jar`；整合包版用 `./gradlew yxBundle`，按需运行 `yxBundleTest`，对照完整 JAR 时再用 `yxVerifyBundle`。生成器在独立输出根工作。用 `./gradlew yxExplain` 查看变化，受管文件需要写回时按所有者执行 `yxSyncGenerated`。增量构建、分城入口和云端作业恢复见[构建说明](ai-kb/73_incremental_build.md)。
+- 需要安装包时默认生成分包。`python3 -m tools.yxbuild.push --build-only` 准备当前提交的客户端分包，保留在本地供后续推送。Gradle 默认任务、`assemble` 和 Colab 默认提交目标均为 `yxBundle`，`build` 还会执行检查。需要两端 ZIP 时用 `yxDist`。仅在明确需要完整 JAR 或有直接依赖时运行 `jar`；对照两种格式时才用 `yxVerifyBundle`。
+- 用户要求推送到电脑时，用[分包推送技能](../.codex/skills/yuanxian-push/SKILL.md)直接运行 `python3 -m tools.yxbuild.push`。脚本会复用已有分包、补齐缺件并完成差量安装和核对，不额外构建完整 JAR、不启动游戏。
+- 生成器在独立输出根工作。用 `./gradlew yxExplain` 查看变化，受管文件需要写回时按所有者执行 `yxSyncGenerated`。增量构建、分城入口和云端作业恢复见[构建说明](ai-kb/73_incremental_build.md)。
 - 固定提交与依赖身份；只复用与相关输入一致的证据。只改说明/测试准备时不重复未受影响的构建，但报告不同提交和差异。
 - 同一固定源可以复用经核对的编译产物。断线后先按作业编号查状态，保留失败记录。以安装包回执判断何时可以启动实机，单独记录测试完成时间。
 - Chunky 仅用于相关结构/世界生成检查，不是普通玩法的必经前置。当前某个完整 preset 若仍内含 Chunky，不要为了局部检查选择它；本次流程清理不重写游戏采集器。
@@ -59,7 +61,7 @@
 
 确需发版时，版本规则保持：大功能 `0.x.y → 0.(x+1).0`，小功能递增 y，单一已验证修复使用 `-fix1/-fix2`。`python3 tools/bump_version.py <version> [--dry-run]` 同步 gradle.properties、mod metadata、README jar 示例和 CHANGELOG；仅在这类交付中要求它们与实际 jar 一致。
 
-需要给玩家试用的新内容应提供匹配 jar 和使用说明，但无需因此重跑无关全仓检查。`tools/release_gate.py` 是明确选择的完整发布工具，不是每次任务的完成定义。
+需要给玩家试用的新内容应提供匹配的安装包和使用说明，无需因此重跑无关全仓检查。`tools/release_gate.py` 是明确选择的完整发布工具，校验器会读取完整 JAR。
 
 Git 默认从 main 开分支；完成后提交、fast-forward 合并 main 并推送，除非用户另有要求。不动无关未提交文件。
 

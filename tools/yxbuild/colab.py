@@ -2,7 +2,7 @@
 
 python3 -m tools.yxbuild.colab -s SESSION submit --goal test --tests '*RoadGeometryTest'
 python3 -m tools.yxbuild.colab -s SESSION submit --goal yxCityDonghuang
-python3 -m tools.yxbuild.colab -s SESSION submit --goal jar --revision HEAD
+python3 -m tools.yxbuild.colab -s SESSION submit --revision HEAD
 python3 -m tools.yxbuild.colab -s SESSION status JOB
 """
 from __future__ import annotations
@@ -18,6 +18,7 @@ import sys
 import tempfile
 
 from .worker import FOCUSED_TESTS, PAL, canonical, key, sha
+from .files import write
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKER = Path(__file__).with_name('worker.py')
@@ -25,6 +26,7 @@ CHUNKED = Path.home() / '.codex/skills/colab-operator/scripts/upload_chunked.py'
 CATALOGUE = 'exmod/mod_block_catalog.json'
 REMOTE = '/content/yuanxian-build'
 INLINE_LIMIT = 128 << 10
+BUNDLE_JOBS = Path.home() / '.cache/yuanxian-colab/bundles'
 
 
 def git(*args):
@@ -171,7 +173,18 @@ def submit(args):
         raise RuntimeError('远端和本地的作业编号不一致')
     print('作业编号：' + ident, flush=True)
     if prior['existing'] and not args.retry:
-        return status(args.session, ident)
+        result = status(args.session, ident)
+    else:
+        result = launch(args, prior, spec)
+    if args.goal in ('yxBundle', 'yxDist'):
+        from .bundle import source_key
+        write(BUNDLE_JOBS / (source_key(target) + '.json'),
+              dict(session=args.session, job=ident, source=target))
+    return result
+
+
+def launch(args, prior, spec):
+    target, reserve, script = spec['commit'], spec['reserve'], spec['script']
     if prior['free'] < reserve:
         raise RuntimeError('会话剩余空间不足')
     base = prior['commit']
@@ -184,7 +197,7 @@ def submit(args):
         pack = Path(temp) / 'source.pack'
         write_pack(target, base, pack)
         pack_id = sha(pack)
-        assets = {pack_id: pack, spec['pal']: local_pal, script: WORKER}
+        assets = {pack_id: pack, spec['pal']: ROOT / PAL, script: WORKER}
         envelope = dict(spec=spec, base=prior['base'] if base else '', base_commit=base, pack=pack_id)
         print('固定源：', target, '对象包字节：', pack.stat().st_size, '基底：', base or '空')
         inline = transfer(args.session, assets, prior, state)
@@ -201,18 +214,23 @@ def status(session, ident):
         raise ValueError('需要完整的作业编号')
     return q(session, f"""
 job=root/'jobs'/{ident!r}
-state=json.loads((job/'state.json').read_bytes())
-spec=json.loads((job/state['attempt']/'input.json').read_bytes())['spec']
-script=root/'objects'/spec['script']
-if hashlib.sha256(script.read_bytes()).hexdigest()!=spec['script']:raise RuntimeError('作业脚本不完整')
-result=runpy.run_path(str(script))['status'](job)
-log=Path(result['log'])
-with log.open('rb') as f:
- f.seek(max(0,log.stat().st_size-1400));result['tail']=f.read().decode(errors='replace').splitlines()[-9:]
+if not (job/'state.json').is_file():
+    result=dict(phase='missing', job=job.name, exit=-1)
+else:
+    state=json.loads((job/'state.json').read_bytes())
+    spec=json.loads((job/state['attempt']/'input.json').read_bytes())['spec']
+    script=root/'objects'/spec['script']
+    if hashlib.sha256(script.read_bytes()).hexdigest()!=spec['script']:raise RuntimeError('作业脚本不完整')
+    result=runpy.run_path(str(script))['status'](job)
+    result.update(goal=spec['goal'], pal=spec['pal'])
+    log=Path(result['log'])
+    with log.open('rb') as f:
+        f.seek(max(0,log.stat().st_size-1400))
+        result['tail']=f.read().decode(errors='replace').splitlines()[-9:]
 """)
 
 
-def main():
+def parse_args(argv=None):
     from .catalog import JOBS, REGIONS
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -226,8 +244,8 @@ def main():
     send.add_argument('--goal', choices=('jar', 'yxBundle', 'yxBundleTest', 'yxDist', 'yxVerifyBundle', 'yxCoreJar',
                                          'yxWorld', 'yxRules', 'yxBlocks', 'yxArt', 'yxCombat', 'yxGuide',
                                          'compileJava', *FOCUSED_TESTS, 'test', *cities,
-                                         'generateRoadPorts', 'yxCapitalBase', 'yxDungeonLoot', 'yxCheckParity'), default='jar',
-                      help='默认 jar；定向测试可用 test 或 ' + '、'.join(FOCUSED_TESTS) + '，单城用 yxCity…')
+                                         'generateRoadPorts', 'yxCapitalBase', 'yxDungeonLoot', 'yxCheckParity'), default='yxBundle',
+                      help='默认 yxBundle 分包；完整包用 jar；定向测试用 test 或 ' + '、'.join(FOCUSED_TESTS))
     send.add_argument('--tests', action='append', default=[])
     send.add_argument('--require', action='append', default=[], help='额外的必要受管输入，例如采集用字体')
     send.add_argument('--jdk', default='/usr/lib/jvm/java-21-openjdk-amd64')
@@ -236,16 +254,22 @@ def main():
     send.add_argument('--reserve-gib', type=int, default=4)
     send.add_argument('--full', action='store_true', help='不依赖远端基底，发送完整当次源码对象')
     send.add_argument('--retry', action='store_true', help='重试已结束的失败请求，保留旧日志')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not re.fullmatch('[A-Za-z0-9._-]+', args.session) or args.session in ('.', '..'):
         parser.error('会话名无效')
     if args.command == 'submit':
         if args.workers < 1:
             parser.error('--workers 必须大于零')
-        if args.tests and args.goal not in ('jar', 'test', *FOCUSED_TESTS):
-            parser.error('只能在 jar、test 或定向测试入口指定测试')
+        if args.tests and args.goal not in ('yxBundle', 'yxDist', 'jar', 'test', *FOCUSED_TESTS):
+            parser.error('只能在分包、jar、test 或定向测试入口指定测试')
         if args.goal == 'test' and not args.tests:
             parser.error('定向测试需要 --tests 指明用例')
+    return args
+
+
+def main():
+    args = parse_args()
+    if args.command == 'submit':
         print('构建目标：', args.goal, *args.tests, flush=True)
         result = submit(args)
     else:

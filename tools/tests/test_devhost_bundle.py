@@ -5,15 +5,19 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import threading
 import time
+import unittest
 import unittest
 from unittest.mock import patch
 import urllib.parse
 import zipfile
 
 from tools.tests.test_devhost_proxy_fallback import CTL, LocalDevHost
+from tools.yxbuild import push
 
 
 def archive(entries):
@@ -72,6 +76,65 @@ TUNING = CTL.YX + "tuning/data/yuanxian/alchemy/rules.json"
 ART = CTL.YX + "appearance/assets/yuanxian/lang/zh_cn.json"
 
 
+class PushBuildTest(unittest.TestCase):
+    def test_resume_download_and_publish_only_a_complete_client(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            pal = put(root, push.worker.PAL, b'pal')
+            entries = bundle()
+            state = dict(source='commit', job='job', attempt='try', goal='yxBundle', phase='succeeded',
+                         exit=0, pal=sha(pal.read_bytes()))
+            prefix = 'try/delivery/'
+
+            def download(command, **kwargs):
+                name = command[-2].split(prefix)[1]
+                Path(command[-1]).write_bytes(entries[name])
+                return subprocess.CompletedProcess(command, 0)
+
+            with (patch.multiple(push, ROOT=root, REPORTS=root / 'reports'),
+                  patch.object(push.colab, 'BUNDLE_JOBS', root / 'jobs'),
+                  patch.object(push.colab, 'git', return_value=b'mod_version=0.210.0\n'),
+                  patch.object(push.bundle, 'source_key', return_value='key'),
+                  patch.object(push.colab, 'submit', return_value=state) as submit,
+                  patch.object(push.colab, 'status') as status, patch.object(push.time, 'sleep'),
+                  patch.object(push.subprocess, 'run', side_effect=download) as transfer,
+                  patch.object(push, 'device_status', side_effect=AssertionError('构建不能安装')),
+                  patch.object(sys, 'stdout', new=io.StringIO())):
+                put(root / 'jobs', 'key.json', encoded({'session': 'test', 'job': 'old'}))
+                state['artifacts'] = [dict(file=prefix + name, **descriptor(data)) for name, data in entries.items()]
+                status.side_effect = [dict(phase='missing', exit=-1), dict(phase='assembly'), state]
+                args = ['--build-only', '-s', 'test']
+                self.assertEqual(push.main(args), 0)
+                self.assertEqual(submit.call_args.args[0].goal, 'yxBundle')
+                self.assertEqual(transfer.call_count, 8)
+                current = root / 'reports/current'
+                self.assertIsNotNone(push.cached(current, 'key'))
+                self.assertIsNone(push.cached(current, 'unrelated'))
+                self.assertEqual(push.main(args), 0)
+                self.assertEqual(transfer.call_count, 8)
+                self.assertEqual(submit.call_count, 1)
+
+                # 下载损坏不能覆盖上次安装目录；下次只取变化的部分。
+                entries[RULES] = b'broken'
+                rules = next(record for record in state['artifacts'] if record['file'] == prefix + RULES)
+                rules['sha256'] = sha(b'not-the-download')
+                with self.assertRaisesRegex(ValueError, '回执不一致'):
+                    push.fetch('test', state, 'key')
+                self.assertEqual(transfer.call_count, 9)
+                self.assertIsNotNone(push.cached(current, 'key'))
+                client = 'yuanxian-0.210.0-client.zip'
+                entries[client] = archive(bundle(rules=b'updated'))
+                state.update(goal='yxDist', artifacts=[dict(file=prefix + client, **descriptor(entries[client]))])
+                path = push.fetch('test', state, 'key')
+                self.assertEqual((path / RULES).read_bytes(), bundle(rules=b'updated')[RULES])
+                self.assertEqual(transfer.call_count, 10)
+
+    def test_failed_job_with_artifacts_is_not_delivered(self):
+        with patch.object(push.colab, 'status', return_value=dict(phase='failed', exit=1, artifacts=[{}])):
+            with self.assertRaisesRegex(RuntimeError, '未成功'):
+                push.wait_for_build('test', 'job')
+
+
 class DevHostBundleTest(LocalDevHost):
     def setUp(self):
         super().setUp()
@@ -91,6 +154,39 @@ class DevHostBundleTest(LocalDevHost):
         data = archive(entries)
         return CTL.host("POST", "/yuanxian/install",
                         params={"kind": kind, "base": plan["base"], "sha256": sha(data), **params}, body=data)
+
+    def test_one_step_push_reuses_local_bundle_and_checks_real_device_state(self):
+        root = self.folder / 'repo'
+        reports = root / 'reports/yx-push'
+        entries = bundle()
+        for name, data in entries.items():
+            put(root / 'build/bundle', name, data)
+        put(root / 'build', push.bundle.RECEIPT, encoded({'key': 'same', 'manifest': sha(entries[CTL.MANIFEST])}))
+        kept = {'mods/other.jar': self.jar, TUNING: b'custom', 'saves/world/level.dat': b'world'}
+        for name, data in kept.items():
+            put(self.game, name, data)
+        old = put(self.game, 'mods/old.jar', core('0.209.0'))
+        with (patch.multiple(push, ROOT=root, REPORTS=reports, ctl=CTL),
+              patch.object(CTL, 'load_env'), patch.object(push.colab, 'git', return_value=b'commit'),
+              patch.object(push.bundle, 'source_key', return_value='same'),
+              patch.object(push, 'select_session', side_effect=AssertionError('不应启动云端构建')),
+              patch.object(sys, 'stdout', new=io.StringIO())):
+            with patch.object(push, 'device_status', side_effect=AssertionError('只构建时不连接电脑')):
+                self.assertEqual(push.main(['--build-only']), 0)
+            self.assertEqual(push.main(['--dry-run']), 0)
+            self.assertTrue(old.exists())
+            self.assertFalse((self.game / CORE).exists())
+            self.assertEqual(push.main([]), 0)
+            self.assert_files(kept | entries)
+            receipt = json.loads((reports / 'verified.json').read_bytes())
+            self.assertEqual(receipt['verified'], 8)
+            self.assertFalse(receipt['running'] or receipt['bridge'])
+            self.assertEqual(receipt['changedBytesAfter'], 0)
+            self.assertEqual((Path(receipt['backup']) / 'mods/old.jar').read_bytes(), core('0.209.0'))
+            self.assertEqual(push.main([str(self.client)]), 0)
+            again = json.loads((reports / 'verified.json').read_bytes())
+            self.assertEqual((again['via'], again['bytes']), ('unchanged', 0))
+            self.assertEqual(json.loads((reports / 'install.json').read_bytes())['backup'], receipt['backup'])
 
     def test_client_zip_then_incremental_directory_and_same_size_repair(self):
         kept = {ART: b"my art", TUNING: b"my tuning", "saves/own/level.dat": b"own", "mods/other.jar": self.jar}

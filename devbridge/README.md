@@ -156,14 +156,15 @@ for `create`). World operations run through DevBridge.
 
 升级到 DevHost 0.3.0 时，先停止电脑上的 DevHost，只替换原目录中的 [DevHost.java](devhost/DevHost.java)，再用原来的启动脚本启动。仍使用 JDK 21 的单文件模式，保留个人的 `devhost.properties` 和 Java 路径。控制端换成配套的 [devhostctl.py](devhost/devhostctl.py)，运行 `status` 确认 `devhostVersion` 为 `0.3.0`。
 
-在控制端的仓库根目录运行。先用 `--dry-run` 查看差异，再按手头的产物选一条安装命令。普通 `install` 不会关闭或启动游戏，写入前请先退出游戏。`deploy` 会停止游戏、安装并重新启动。
+退出游戏后，在控制端仓库根目录运行一条命令：
 
 ```sh
-python3 devbridge/devhost/devhostctl.py status
-python3 devbridge/devhost/devhostctl.py install build/bundle --dry-run
-python3 devbridge/devhost/devhostctl.py install build/bundle
-python3 devbridge/devhost/devhostctl.py install build/distributions/yuanxian/yuanxian-0.210.0-client.zip
+python3 -m tools.yxbuild.push
 ```
+
+脚本默认使用 HEAD 已提交的内容，优先复用与构建输入和 PAL 匹配的本地分包。没有可用分包时，脚本会查找对应的 Colab 作业，必要时构建 `yxBundle`。可以用 `-s 会话名` 或 `YUANXIAN_COLAB_SESSION` 指定会话。安装前自动比对差异，安装后复核设备文件，结果保存在 `reports/yx-push/verified.json`。游戏保持关闭。
+
+已有分包目录或客户端 ZIP 时，将路径作为命令参数，例如 `python3 -m tools.yxbuild.push build/bundle`。只准备分包用 `--build-only`，只比对电脑上的差异用 `--dry-run`。传输中断后重复原命令即可。`devhostctl.py deploy` 还会启停游戏，不用于日常推送。
 
 分包目录使用 `yxBundle` 的输出，客户端 ZIP 使用 `yxDist` 的输出。电脑端按清单核对核心 JAR、六份 ZIP 和 `bundle.json` 的实际 SHA-256。首次安装会补齐缺件，之后只传变化的文件和配套清单。重复安装同一套文件只传比对信息。
 

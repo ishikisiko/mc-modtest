@@ -1,0 +1,4 @@
+interface:
+  display_name: "源仙分包推送"
+  short_description: "按当前源码准备客户端分包，差量安装到用户电脑，保留备份并核对回执"
+  default_prompt: "用 $yuanxian-push 把源仙客户端分包推送到我的电脑，不启动游戏。"
