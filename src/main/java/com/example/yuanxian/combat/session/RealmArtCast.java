@@ -9,6 +9,7 @@ import com.example.yuanxian.combat.art.RealmArtTimeline.Phase;
 import com.example.yuanxian.combat.art.RealmArtTimeline.Strike;
 import com.example.yuanxian.combat.art.RealmArtTimeline.Trigger;
 import com.example.yuanxian.combat.elemental.ElementalEffects;
+import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.combat.foundation.ControlService;
 import com.example.yuanxian.combat.network.CombatArtStatePayload;
 import com.example.yuanxian.combat.runtime.CombatActors;
