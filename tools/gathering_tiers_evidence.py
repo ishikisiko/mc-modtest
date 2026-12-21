@@ -57,7 +57,7 @@ class TierEvidence(GatheringEvidence):
             self.rc(f'setblock {core[0]+dx} {core[1]+dy} {core[2]+dz} {bid}{suffix}')
 
     def fixture(self,tier='low',missing=False):
-        self.tier=tier;self.close_menu();self.key('x');self.player()
+        self.tier=tier;self.close_menu();self.key('period');self.player()
         self.rc('fill -8 -60 -6 8 -54 12 minecraft:air')
         self.rc('fill -8 -61 -6 8 -61 12 minecraft:grass_block')
         self.rc('kill @e[type=minecraft:item]')
@@ -111,7 +111,7 @@ class TierEvidence(GatheringEvidence):
                 before=self.energy();time.sleep(.7)
                 self.check('idle_keeps_energy_'+tier+'_'+fuel,self.energy()==before,self.inspect())
                 self.rc(f'give {self.s.username} {FUELS["low_grade"]} 32')
-                used=self.benefit(3,key='b');p=self.profile();gain=50+50*bonus//10000
+                used=self.benefit(3,key='apostrophe');p=self.profile();gain=50+50*bonus//10000
                 detail={'state':self.inspect(),'profile':p,'batches':used,'gain':gain}
                 self.check('gain_and_energy_'+tier+'_'+fuel,used>=3 and p['progress']==used*gain,detail)
                 self.check('personal_spirit_cost_unchanged_'+tier+'_'+fuel,self.count(FUELS['low_grade'])==32-used,detail)
@@ -124,11 +124,11 @@ class TierEvidence(GatheringEvidence):
                 self.close_menu()
             self.fixture(tier);fuel=list(rule['bonuses'])[-1];self.activate(fuel)
             inner=rule['inner_radius'];before=self.energy()
-            self.center(x=inner+.5,z=3+inner+.5);self.key('v')
-            self.poll(self.energy,lambda n:n<before,12,'inside larger benefit corner');self.key('x');time.sleep(.5)
+            self.center(x=inner+.5,z=3+inner+.5);self.key('semicolon')
+            self.poll(self.energy,lambda n:n<before,12,'inside larger benefit corner');self.key('period');time.sleep(.5)
             self.check('benefit_reaches_corner_'+tier,self.energy()<before,self.inspect())
             before=self.energy();progress=self.profile()['progress']
-            self.center(x=inner+1.5);self.key('v');time.sleep(3.5);self.key('x');time.sleep(.5)
+            self.center(x=inner+1.5);self.key('semicolon');time.sleep(3.5);self.key('period');time.sleep(.5)
             self.check('outside_area_no_bonus_'+tier,self.energy()==before and self.profile()['progress']>progress,self.inspect())
 
     def switch(self):
@@ -165,9 +165,9 @@ class TierEvidence(GatheringEvidence):
     def two_players(self,guest):
         self.fixture('high');self.activate('high_grade');self.player(guest.username)
         self.center(x=.25,z=3.25);self.center(guest.username,x=3.5,z=6.5)
-        before=self.energy();self.key('v');self.key('v',guest.game,guest.username)
+        before=self.energy();self.key('semicolon');self.key('semicolon',guest.game,guest.username)
         self.poll(self.inspect,lambda d:d['users']==2,20,'two graded beneficiaries')
-        self.key('x');self.key('x',guest.game,guest.username);time.sleep(.6)
+        self.key('period');self.key('period',guest.game,guest.username);time.sleep(.6)
         profiles=[self.profile(),parse_profile(self.rc('yuanxian cultivation info '+guest.username))]
         gains=[p['affinity']+p['affinity']*6000//10000 for p in profiles]
         used=before-self.energy()
@@ -186,7 +186,7 @@ class TierEvidence(GatheringEvidence):
         time.sleep(1.3)
 
     def visual(self,guest):
-        self.close_menu();self.key('x');self.key('x',guest.game,guest.username)
+        self.close_menu();self.key('period');self.key('period',guest.game,guest.username)
         self.rc('fill -23 -60 -5 25 -53 11 minecraft:air')
         self.rc('fill -23 -61 -5 25 -61 11 minecraft:grass_block')
         self.rc('kill @e[type=minecraft:item]')
@@ -196,7 +196,7 @@ class TierEvidence(GatheringEvidence):
         for tier,core in locations.items():
             self.tier=tier;self.player();fuel=list(self.all_rules['tiers'][tier]['bonuses'])[-1]
             self.activate(fuel,4,core);x,y,z=core
-            self.rc(f'tp {self.s.username} {x+.5} {y+1} {z+.5} 0 0');time.sleep(.5);self.key('v')
+            self.rc(f'tp {self.s.username} {x+.5} {y+1} {z+.5} 0 0');time.sleep(.5);self.key('semicolon')
             self.poll(lambda:self.inspect(core),lambda d:d['running'],15,'running '+tier+' visual')
             self.camera(guest,(x+10.5,y+9,z-12),(x+.5,y+1.1,z+.5))
             self.capture_game(guest.game,tier+'-running.png')
@@ -207,7 +207,7 @@ class TierEvidence(GatheringEvidence):
             self.camera(guest,(x+radius+2.4,y+1.7,z-3),(x+radius+.5,y+1.55,z+.5))
             self.capture_game(guest.game,tier+'-node-detail.png')
             self.check('visual_running_'+tier,self.inspect(core)['running'],self.inspect(core))
-            self.key('x');self.open(core);self.capture(tier+'-menu.png');self.close_menu()
+            self.key('period');self.open(core);self.capture(tier+'-menu.png');self.close_menu()
         self.camera(guest,(1,-30,-20),(1,-60,3));self.capture_game(guest.game,'three-tiers-overview.png')
         self.key('F1',guest.game,guest.username)
         self.rc('setworldspawn -7 -60 -3 0');self.rc(f'tp {self.s.username} -7 -60 -3 0 15')

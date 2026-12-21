@@ -11,7 +11,7 @@
 - 开局、天命与技能、修炼、筑基、金丹雷劫、炼丹、种植、炼器、附魔、仙纹图书馆、制符、灵石、舆图宗门、御剑、遗迹和敌人均有对应章节。当前玩家可修至化神后期。「查询配方与材料来源」串起制作、采集和获取路线；[街市、订单、特供与寻书](../../guidebook/getting_started/commerce.md)解释街摊、州城和宗门柜台的操作。
 - [八州地标](../../guidebook/getting_started/capital_landmarks.md)以城镇地图的服务点为参照，按州说明位置、材料和使用条件。天露、双味暖膳、定潮灵水和功法残卷通过 `item_ids` 关联此页。[州城兽潮与城门](../../guidebook/getting_started/beast_tide.md)说明受袭城门、绞盘、战报定位、补给和管理员指令。调整城门、地标或服务点时，对照正式城镇数据更新方位和距离。
 - 探索页由 `tools/gen_exploration_guide.py` 生成；五行法修、野外战利品和亡灵页分别归其专用生成器。先改拥有者，再重新导出，不能手改这些生成页。
-- 操作键使用 `KeyBind` 组件显示当前映射。不要把默认字母写成不可变的操作条件。GuideME 的默认 G 保持不被本模组占用，收功默认 X，不自动迁移玩家键位。
+- 操作键使用 `KeyBind` 组件显示当前映射。不要把默认字母写成不可变的操作条件。GuideME 的默认 G 保持不被本模组占用，收功默认句点键，不自动迁移玩家键位。
 
 指南定义位于 `src/main/resources/assets/yuanxian/guideme_guides/cultivation.json`。GuideME 通过 Maven 依赖，客户端和服务器均需要 `[21.1.17,22)`；模组不内嵌 GuideME JAR。21.1.17 的定义不使用 `custom_colors`。
 

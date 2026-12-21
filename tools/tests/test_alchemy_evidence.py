@@ -5,10 +5,10 @@ class AlchemyEvidenceTest(unittest.TestCase):
     def test_fresh_options_use_actual_registered_defaults(self):
         source = (ROOT/'src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java').read_text()
         self.assertEqual(meditation_bindings({}, source), {
-            'start_normal_meditation': {'key': 'v', 'source': 'registered_default'},
-            'stop_meditation': {'key': 'x', 'source': 'registered_default'},
+            'start_normal_meditation': {'key': 'semicolon', 'source': 'registered_default'},
+            'stop_meditation': {'key': 'period', 'source': 'registered_default'},
         })
-        changed = source.replace('GLFW.GLFW_KEY_V,', 'GLFW.GLFW_KEY_Z,')
+        changed = source.replace('GLFW.GLFW_KEY_SEMICOLON,', 'GLFW.GLFW_KEY_Z,')
         with self.assertRaisesRegex(RuntimeError, 'Unexpected mapped key'):
             meditation_bindings({}, changed)
         with self.assertRaisesRegex(RuntimeError, 'Cannot establish'):

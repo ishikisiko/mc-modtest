@@ -95,7 +95,7 @@ class GatheringEvidence(AlchemyEvidence):
             self.rc(command)
 
     def fixture(self,missing=False):
-        self.close_menu();self.key('x');self.player()
+        self.close_menu();self.key('period');self.player()
         for command in ('fill -6 -60 -3 8 -55 11 minecraft:air',
                         'fill -6 -61 -3 8 -61 11 minecraft:stone_bricks','kill @e[type=minecraft:item]'):
             self.rc(command)
@@ -113,10 +113,10 @@ class GatheringEvidence(AlchemyEvidence):
     def center(self,user=None,x=.5,z=3.5,yaw=0,pitch=0):
         self.rc(f'tp {user or self.s.username} {x} -60 {z} {yaw} {pitch}');time.sleep(.35)
 
-    def benefit(self,batches=4,key='v'):
+    def benefit(self,batches=4,key='semicolon'):
         self.center();before=self.energy();self.key(key)
         self.poll(self.energy,lambda value:value<=before-batches,20,'paid player batches')
-        self.key('x');time.sleep(.8)
+        self.key('period');time.sleep(.8)
         return before-self.energy()
 
     def structure(self):
@@ -156,26 +156,26 @@ class GatheringEvidence(AlchemyEvidence):
         before=self.energy();time.sleep(1.5)
         self.check('idle_uses_no_energy',self.energy()==before,self.inspect())
         self.rc(f'give {self.s.username} yuanxian:low_grade_spirit_stone 32')
-        used=self.benefit(key='b');profile=self.profile()
+        used=self.benefit(key='apostrophe');profile=self.profile()
         gain=50+50*self.cfg['bonus_basis_points']//10000
         self.check('spirit_gain_and_array_cost_agree',profile['progress']==used*gain,{'profile':profile,'batches':used})
         self.rc(f'yuanxian cultivation setprogress {self.s.username} 1100')
         self.rc(f'yuanxian cultivation setstability {self.s.username} 0')
-        self.center();before=self.energy();self.key('v')
+        self.center();before=self.energy();self.key('semicolon')
         self.poll(self.profile,lambda value:value['stability']>0,10,'solidification')
-        self.key('x');time.sleep(.5)
+        self.key('period');time.sleep(.5)
         self.check('solidification_does_not_consume_array_energy',self.energy()==before,self.inspect())
-        self.fixture();self.activate(1);self.center();self.key('v')
+        self.fixture();self.activate(1);self.center();self.key('semicolon')
         self.poll(self.energy,lambda value:value==0,30,'one stone depleted')
-        self.key('x');time.sleep(.6);before=self.profile()['progress']
-        self.key('v');self.poll(self.profile,lambda value:value['progress']>=before+20,10,'ordinary fallback continues')
-        self.key('x');time.sleep(.5);after=self.profile()
+        self.key('period');time.sleep(.6);before=self.profile()['progress']
+        self.key('semicolon');self.poll(self.profile,lambda value:value['progress']>=before+20,10,'ordinary fallback continues')
+        self.key('period');time.sleep(.5);after=self.profile()
         self.check('exhausted_array_falls_back_without_stopping_meditation',
                    self.energy()==0 and (after['progress']-before)%after['affinity']==0,after)
         self.fixture();self.activate(2);self.benefit(2)
         self.rc('setblock 0 -60 0 minecraft:air')
         self.poll(self.inspect,lambda value:not value['formed'],5,'broken active array')
-        before=self.energy();self.center();self.key('v');time.sleep(3);self.key('x');time.sleep(.4)
+        before=self.energy();self.center();self.key('semicolon');time.sleep(3);self.key('period');time.sleep(.4)
         self.check('broken_array_preserves_credit',self.energy()==before,self.inspect())
 
     def overlap(self):
@@ -183,9 +183,9 @@ class GatheringEvidence(AlchemyEvidence):
         self.poll(lambda:self.inspect(other),lambda value:value['formed'],5,'second overlapping array')
         self.activate(4);self.activate(4,other)
         before=[self.energy(),self.energy(other)]
-        self.center(x=1.0);self.key('v')
+        self.center(x=1.0);self.key('semicolon')
         self.poll(lambda:sum((self.energy(),self.energy(other))),lambda value:value<=sum(before)-4,15,'overlapping arrays benefit')
-        self.key('x');time.sleep(.6)
+        self.key('period');time.sleep(.6)
         debits=[before[0]-self.energy(),before[1]-self.energy(other)]
         profile=self.profile();gain=profile['affinity']*(10000+self.cfg['bonus_basis_points'])//10000
         self.check('overlap_selects_only_one_array',sum(value>0 for value in debits)==1 and profile['progress']==sum(debits)*gain,
@@ -197,9 +197,9 @@ class GatheringEvidence(AlchemyEvidence):
         with GatheringGuest(self) as guest:
             self.player(guest.username)
             self.center(x=.25,z=3.25);self.center(guest.username,x=1.5,z=3.5)
-            before=self.energy();self.key('v');self.key('v',guest.game,guest.username)
+            before=self.energy();self.key('semicolon');self.key('semicolon',guest.game,guest.username)
             self.poll(self.inspect,lambda value:value['users']==2,20,'two real players benefit')
-            self.key('x');self.key('x',guest.game,guest.username);time.sleep(.8)
+            self.key('period');self.key('period',guest.game,guest.username);time.sleep(.8)
             profiles=[self.profile(),parse_profile(self.rc('yuanxian cultivation info '+guest.username))]
             used=before-self.energy()
             gains=[p['affinity']*(10000+self.cfg['bonus_basis_points'])//10000 for p in profiles]
@@ -218,7 +218,7 @@ class GatheringEvidence(AlchemyEvidence):
         self.check('restarted_credit_can_be_used',used>=2,self.inspect())
 
     def visual(self):
-        self.fixture();self.activate(8);self.center(yaw=45,pitch=42);self.key('v')
+        self.fixture();self.activate(8);self.center(yaw=45,pitch=42);self.key('semicolon')
         self.poll(self.inspect,lambda value:value['running'],12,'running visual')
         # Observer camera position is an administrator fixture; V is the actual player input.
         self.key('F5');time.sleep(.5);self.key('F1')
@@ -226,7 +226,7 @@ class GatheringEvidence(AlchemyEvidence):
                         '-video_size','960x540','-framerate','20','-i',self.s.state['display']+'.0',
                         '-t','4','-an','-c:v','libx264','-preset','veryfast','-crf','22',
                         '-pix_fmt','yuv420p',str(self.out/'gathering-running.mp4')],check=True,timeout=30)
-        self.capture('gathering-running-player.png');self.key('F1');self.key('F5');self.key('F5');self.key('x')
+        self.capture('gathering-running-player.png');self.key('F1');self.key('F5');self.key('F5');self.key('period')
         self.rc(f'gamemode spectator {self.s.username}')
         self.rc(f'tp {self.s.username} 8 -53 -6 40 33')
         time.sleep(1);self.key('F1');self.capture('gathering-overview.png');self.key('F1')
@@ -249,7 +249,7 @@ class GatheringEvidence(AlchemyEvidence):
             self.rc(command)
         for case in self.cases:
             getattr(self,case)();self.report['completed'].append(case);self.report['unrun'].remove(case);self.save()
-        self.close_menu();self.key('x')
+        self.close_menu();self.key('period')
         for command in ('setblock -5 -60 1 yuanxian:spirit_testing_stele',
                         'setblock -5 -60 3 yuanxian:technique_inheritance_stele',
                         'setblock -5 -60 5 minecraft:chest','setworldspawn 0 -60 -2 0'):

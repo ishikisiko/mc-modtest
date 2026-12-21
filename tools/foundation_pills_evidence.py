@@ -100,7 +100,7 @@ class FoundationEvidence(ArrayEvidence):
     def setup_qi(self):
         u=self.s.username;self.rc(f'yuanxian cultivation setrealm {u} yuanxian:qi_refining yuanxian:qi_refining_9');self.rc(f'yuanxian cultivation setprogress {u} 1900');self.rc(f'yuanxian cultivation setstability {u} 950');self.cooldown('zhuji')
     def breakthrough(self):
-        u=self.s.username;self.rc('tick rate 20');self.setup_qi();self.s.game.key('n');time.sleep(1)
+        u=self.s.username;self.rc('tick rate 20');self.setup_qi();self.s.game.key('comma');time.sleep(1)
         self.check('normal_advance_cannot_bypass_pill',self.raw_profile()['stage_id']=='yuanxian:qi_refining_9',self.raw_profile())
         self.rc(f'yuanxian cultivation setprogress {u} 1899');self.use_pill('yuanxian:pill_zhuji',1)
         self.check('unready_does_not_consume',self.count('yuanxian:pill_zhuji')==2,self.inventory())

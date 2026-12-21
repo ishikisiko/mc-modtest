@@ -380,7 +380,7 @@ class QualityEvidence(AlchemyEvidence):
                         f'setblock {POS} yuanxian:alchemy_furnace[facing=north]'):
             self.rc(command)
         if awakened:
-            self.s.game.key('x')
+            self.s.game.key('period')
             self.wait_medication('ningshen')
             for command in (f'yuanxian cultivation awaken {user}', f'yuanxian cultivation initiate {user}',
                             f'yuanxian cultivation setrealm {user} yuanxian:qi_refining yuanxian:qi_refining_1',
@@ -619,9 +619,9 @@ class QualityEvidence(AlchemyEvidence):
             self.rc(f'yuanxian cultivation setprogress {user} {stage["cultivation_cap"]}')
             self.rc(f'yuanxian cultivation setstability {user} 0')
             count = self.held_quality('ningshen', quality); med = self.med('ningshen'); initial = self.profile()
-            self.s.game.key('v')
+            self.s.game.key('semicolon')
             gained = self.poll(self.profile, lambda state: state['stability'] > 0, 15, 'mapped ningshen meditation settlement')
-            self.s.game.key('x')
+            self.s.game.key('period')
             factor = 1+(self.rules['effects']['ningshen']['stability_multiplier']-1)*self.rules['quality']['strength_multipliers'][(quality or 1)-1]
             expected = math.floor(initial['affinity']*factor)
             stability[str(quality)] = {'gain': gained['stability'], 'expected_per_settlement': expected}

@@ -582,8 +582,8 @@ class DemoEvidence:
         u = self.s.username
         before = self.profile()
         self.start_video('tribulation')
-        self.key('n')
-        started = self.poll(self.tribulation_status, lambda s: s['phase'] == 'PREPARING', label='normal N starts tribulation')
+        self.key('comma')
+        started = self.poll(self.tribulation_status, lambda s: s['phase'] == 'PREPARING', label='mapped advancement starts tribulation')
         self.capture('tribulation-preparation')
         # A real item attempt must not escape the active trial through flight.
         self.key('3')
@@ -676,7 +676,7 @@ class DemoEvidence:
         batch = self.talisman_status()
         self.check('restart_has_real_paid_partial_batch', batch['batch'] and 0 < batch['progress'] < batch['required'], batch)
         self.tribulation_fixture()
-        self.key('n')
+        self.key('comma')
         attempt = self.poll(self.tribulation_status, lambda s: s.get('main_completed', 0) >= 1, 30, 'one real main strike before restart')
         profile = self.profile()
         self.rc('save-all flush')

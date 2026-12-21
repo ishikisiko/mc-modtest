@@ -26,7 +26,7 @@ and the realm stage mortal_qi_sensed.
    ``intent=TASK_TURN_IN ... result=ok``; ``world player``'s ``Contribution: N`` grows by the task's merit; a
    tribute takes 5 stones from the inventory.
 5. Right click again: no ``TASK_ACCEPT`` (this year's task is done), a ``FAREWELL`` button; Escape.
-6. Optional meditation sample (key V, ``--meditation-seconds``) before the apprenticeship.
+6. Optional meditation sample (semicolon key, ``--meditation-seconds``) before the apprenticeship.
 7. An elder (or the sect master): ``world sect <id>`` names them (``Master:``, the ``elder`` / ``sect master``
    entries of ``At the sect``), matched against the avatars' name tags; a right click,
    ``option=APPRENTICE``, shot ``apprentice_offer.png``, a click, ``intent=APPRENTICE ... result=ok``;
@@ -818,7 +818,7 @@ class Run(entry.Run):
             self.close_screen()
 
     def meditation(self, label: str) -> None:
-        """Facts only: progress gained by `--meditation-seconds` of normal meditation (key V) at the courtyard
+        """Facts only: progress gained by `--meditation-seconds` of normal meditation (semicolon key) at the courtyard
         point, from progress 0."""
         if self.a.skip_meditation:
             return
@@ -834,10 +834,10 @@ class Run(entry.Run):
             p0 = progress_of(self.rc(f"yuanxian cultivation info {PLAYER}"))
             self.s.game.require_ingame("meditation")
             t0 = time.time()
-            self.s.game.key("v")
+            self.s.game.key("semicolon")
             time.sleep(self.a.meditation_seconds + 2.0)  # + the 40 preparation ticks
             p1 = progress_of(self.rc(f"yuanxian cultivation info {PLAYER}"))
-            self.s.game.key("x")
+            self.s.game.key("period")
             gain = (p1 - p0) if p0 is not None and p1 is not None else None
             med[label] = {"before": p0, "after": p1, "gain": gain, "wall_seconds": round(time.time() - t0, 1)}
             a, b = med.get("without_master", {}).get("gain"), med.get("with_master", {}).get("gain")

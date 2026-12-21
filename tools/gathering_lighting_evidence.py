@@ -12,7 +12,7 @@ def main():
     e.report.update(selected=['material_day_night'],completed=[],unrun=['material_day_night'],
                     method='Single real client; RCON fixed camera/time in independent preview world',shader_pack='none')
     try:
-        e.start(reuse=True);e.close_menu();e.key('x')
+        e.start(reuse=True);e.close_menu();e.key('period')
         for c in ('gamerule doDaylightCycle false','weather clear',f'effect clear {e.s.username}',f'gamemode spectator {e.s.username}'):e.rc(c)
         # Re-place the four fixture lamps so both builds recompute saved block lighting.
         for part in e.parts['high']:

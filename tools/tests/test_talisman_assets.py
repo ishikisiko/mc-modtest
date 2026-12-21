@@ -65,10 +65,21 @@ class TalismanAssetsTest(unittest.TestCase):
         self.assertIn('getSlotsForFace(Direction d) { return new int[0]; }',desk)
         self.assertIn('session.pulse(',desk);self.assertIn('needsRelease = true',desk)
         self.assertIn('ContainerHelper.saveAllItems',desk);self.assertIn('t.put("Batch", batch.save())',desk)
-    def test_five_shared_cooldowns_and_paid_shield_use_existing_authority(self):
+    def test_only_variants_of_the_committed_form_cool_down(self):
+        content=(JAVA/'talisman/TalismanContent.java').read_text()
         runtime=(JAVA/'talisman/TalismanRuntime.java').read_text()
-        for item in ('LIGHTNING','SNARE','WARD','HOME','RECALL'):
-            self.assertIn(f'addCooldown(TalismanContent.{item}.get(), ticks)',runtime)
+        travel=(JAVA/'talisman/TalismanTravel.java').read_text()
+        self.assertIn('if (VARIANTS.get(i).form() == form) player.getCooldowns().addCooldown(FORMULAS.get(i).get(), ticks)', content)
+        self.assertIn('isOnCooldown(TalismanContent.baseItem(form))', runtime)
+        self.assertIn('if (!ready(p, form)) return false', runtime)
+        self.assertIn('TalismanContent.startCooldown(p, form)', runtime)
+        self.assertIn('TalismanContent.startCooldown(p, form)', travel)
+        for form in ('HOME', 'RECALL'):
+            self.assertIn(f'TalismanRuntime.ready(p, TalismanForm.{form})', travel)
+        self.assertNotIn('coolingDown(p);',runtime)
+
+    def test_paid_shield_and_target_checks_use_existing_authority(self):
+        runtime=(JAVA/'talisman/TalismanRuntime.java').read_text()
         self.assertIn('ShieldRuntime.grantPaid',runtime)
         self.assertIn('CultivationService.spendSpiritualPower',runtime)
         self.assertIn('CombatDamageService.hurtDerived',runtime)

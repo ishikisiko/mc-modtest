@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded player progression evidence with mapped V/B/X/N and a direct restart.
+"""Bounded player progression evidence with mapped cultivation keys and a direct restart.
 
 Run clean acceptance stage 1 first. Administrative near-cap preparation is a
 fixture, not natural acquisition or a pacing measurement. No DevBridge is used.
@@ -83,7 +83,7 @@ class GoldenEvidence(Evidence):
         super().__init__(out)
         self.tick_rate = tick_rate
         self.report.update(kind='player_golden_core_progression',
-                           method='physical client mapped V/B/X/N; RCON fixture setup/readback; no DevBridge',
+                           method='physical client mapped cultivation keys; RCON fixture setup/readback; no DevBridge',
                            preparation='administrator near-cap and stability fixtures; no intermediate setrealm',
                            natural_acquisition='not_verified', progression_pacing='not_verified',
                            death_end_dimension='not_verified', tick_rate=tick_rate,
@@ -97,8 +97,8 @@ class GoldenEvidence(Evidence):
         self.s = cs.Session.attach(ui_check=True)
         options = ROOT/'run-combat-capture/client/options.txt'
         saved = dict(line.split(':', 1) for line in options.read_text().splitlines() if ':' in line)
-        bindings = {'start_normal_meditation': 'v', 'start_spirit_meditation': 'b',
-                    'stop_meditation': 'x', 'start_advancement': 'n', 'open_cultivation_profile': 'h'}
+        bindings = {'start_normal_meditation': 'semicolon', 'start_spirit_meditation': 'apostrophe',
+                    'stop_meditation': 'period', 'start_advancement': 'comma', 'open_cultivation_profile': 'h'}
         for action, key in bindings.items():
             if saved.get('key_key.yuanxian.'+action) != 'key.keyboard.'+key:
                 raise RuntimeError(f'Capture binding differs for {action}; no binding is rewritten')
@@ -122,7 +122,7 @@ class GoldenEvidence(Evidence):
         raise RuntimeError(f'Timed out waiting for {reason}; last={row}')
 
     def stop_input(self):
-        self.s.game.key('x')
+        self.s.game.key('period')
         time.sleep(.15)
 
     def stone_count(self):
@@ -140,7 +140,7 @@ class GoldenEvidence(Evidence):
         self.rc(f'yuanxian cultivation setprogress {user} {source["cultivation_cap"] - 1}')
         self.rc(f'yuanxian cultivation setstability {user} 0')
         self.rc(f'clear {user} yuanxian:low_grade_spirit_stone')
-        if mode == 'b':
+        if mode == 'apostrophe':
             self.rc(f'give {user} yuanxian:low_grade_spirit_stone {source["spirit_stone_cost"]}')
         self.s.game.key(mode)
         self.wait_profile(lambda p: p['progress'] == source['cultivation_cap'], 12,
@@ -152,7 +152,7 @@ class GoldenEvidence(Evidence):
                    row['stage'] == source['id'] and row['progress'] == source['cultivation_cap']
                    and remaining == 0,
                    {'progress': row['progress'], 'remaining_stones': remaining,
-                    'expected_cost': source['spirit_stone_cost'] if mode == 'b' else 0})
+                    'expected_cost': source['spirit_stone_cost'] if mode == 'apostrophe' else 0})
 
     def initial(self):
         started = time.monotonic()
@@ -174,15 +174,15 @@ class GoldenEvidence(Evidence):
             if (row['realm'], row['stage']) != (source['realm'], source['id']):
                 raise RuntimeError(f'Chain is not at expected source {source["id"]}: {row}')
             stage_started = time.monotonic()
-            self.near_cap(source, 'v')
-            self.near_cap(source, 'b')
+            self.near_cap(source, 'semicolon')
+            self.near_cap(source, 'apostrophe')
             advancement = source['advancement']
             required = advancement['required_stability']
             # Reject an underfilled source through the same mapped advancement input.
             if source['realm'] != target['realm']:
                 self.rc(f'yuanxian cultivation setprogress {user} {source["cultivation_cap"]-1}')
                 self.rc(f'yuanxian cultivation setstability {user} {required}')
-                self.s.game.key('n'); time.sleep(.4); self.stop_input()
+                self.s.game.key('comma'); time.sleep(.4); self.stop_input()
                 rejected = self.profile()
                 self.check(f'{source["id"]}_incomplete_progress_rejected',
                            rejected['stage'] == source['id']
@@ -191,7 +191,7 @@ class GoldenEvidence(Evidence):
                 self.rc(f'yuanxian cultivation setprogress {user} {source["cultivation_cap"]}')
             self.rc(f'yuanxian cultivation setstability {user} {required}')
             if advancement['kind'] == 'bottleneck':
-                self.s.game.key('n'); time.sleep(.4); self.stop_input()
+                self.s.game.key('comma'); time.sleep(.4); self.stop_input()
                 interrupted = self.profile()
                 self.check(f'{source["id"]}_interruption_loss',
                            interrupted['stage'] == source['id']
@@ -200,7 +200,7 @@ class GoldenEvidence(Evidence):
                 self.rc(f'yuanxian cultivation setstability {user} {required}')
             self.rc(f'yuanxian cultivation setpower {user} 0')
             before = self.profile()
-            self.s.game.key('n')
+            self.s.game.key('comma')
             after = self.wait_profile(lambda p: p['stage'] != source['id'],
                                       min(60, advancement['duration_ticks'] / self.tick_rate + 15),
                                       f'{source["id"]} -> {target["id"]}')
@@ -231,7 +231,7 @@ class GoldenEvidence(Evidence):
         baseline = self.profile()
         self.rc(f'give {user} yuanxian:low_grade_spirit_stone 64')
         stones = self.stone_count()
-        for key in ('v', 'b', 'n'):
+        for key in ('semicolon', 'apostrophe', 'comma'):
             self.s.game.key(key); time.sleep(.8)
             terminal = self.profile()
             self.check(f'golden_late_{key}_refused',

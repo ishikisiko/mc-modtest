@@ -177,7 +177,7 @@ class InkEvidence(Evidence):
 
     def fixture(self, realm, stage, fraction=.25, stable=0):
         self.close_panel()
-        self.s.game.key("x")
+        self.s.game.key("period")
         data = json.loads((ROOT / f"src/main/resources/data/yuanxian/yuanxian/realm/{realm}.json").read_text())
         definition = next(s for s in data["stages"] if s["id"] == "yuanxian:" + stage)
         for cmd in (f"yuanxian cultivation setrealm {self.s.username} yuanxian:{realm} yuanxian:{stage}",

@@ -33,7 +33,7 @@ class BagEvidence(ForgingEvidence):
     def __init__(self,out):
         super().__init__(out)
         self.report.update(kind='spirit_stone_bag',selected=['collection','mapped_use','full_inventory_pickup','offhand_meditation','bag_forging','legacy_migration','huge_balance','restart','death_drop'],completed=[],
-            method='actual mapped bag right-click, sneak-use, B/X meditation and forging menu; RCON fixtures/readback; actual player file restart',
+            method='actual mapped bag right-click, sneak-use, spirit meditation and stop and forging menu; RCON fixtures/readback; actual player file restart',
             commerce_menu='not_verified; bag transaction planner is covered by Java tests',accessory_mod='not_installed; provider API only')
     def balance(self):return sum(stored(stack) for stack in self.inventory().values())
     def bag(self):return next(stack for stack in self.inventory().values() if stack['id']==BAG)
@@ -73,7 +73,7 @@ class BagEvidence(ForgingEvidence):
     def run(self):
         self.start();u=self.s.username;g=self.s.game
         options=cs.CLIENT_DIR/'options.txt';bindings=dict(line.split(':',1) for line in options.read_text().splitlines() if ':' in line)
-        for action,key in [('start_spirit_meditation','b'),('stop_meditation','x')]:
+        for action,key in [('start_spirit_meditation','apostrophe'),('stop_meditation','period')]:
             actual=bindings.get('key_key.yuanxian.'+action,'key.keyboard.'+key)
             self.check('binding_'+action,actual=='key.keyboard.'+key,actual)
         for cmd in (*scene.world_rules(),*scene.player_setup(u,'minecraft:air'),'yuanxian world pause',f'tp {u} .5 -60 .5 180 -60',f'item replace entity {u} hotbar.0 with {BAG}',f'give {u} {STONE} 20'):
@@ -99,7 +99,7 @@ class BagEvidence(ForgingEvidence):
         self.report['completed'].append('legacy_migration')
         for cmd in [f'yuanxian cultivation awaken {u}',f'yuanxian cultivation initiate {u}',f'yuanxian cultivation setrealm {u} yuanxian:qi_refining yuanxian:qi_refining_1',f'tp {u} .5 -60 .5 180 -60']:
             self.rc(cmd)
-        before=self.balance();time.sleep(1);g.key('b');self.poll(self.balance,lambda n:n<before,15,'mapped spirit meditation bag payment');g.key('x');time.sleep(.4)
+        before=self.balance();time.sleep(1);g.key('apostrophe');self.poll(self.balance,lambda n:n<before,15,'mapped spirit meditation bag payment');g.key('period');time.sleep(.4)
         self.check('meditation_only_spends_bag',0<self.balance()<before and self.count(STONE)==0,self.inventory())
         self.report['completed'].append('offhand_meditation')
         self.rc(f'clear {u}');self.learn('qingfeng_sword');self.rc(f'clear {u}')

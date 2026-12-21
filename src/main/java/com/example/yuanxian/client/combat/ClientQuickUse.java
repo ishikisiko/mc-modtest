@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.combat;
 
 import com.example.yuanxian.combat.CombatMode;
+import com.example.yuanxian.client.cultivation.ClientCultivationKeyMappings;
 import com.example.yuanxian.quickuse.QuickSlots;
 import com.example.yuanxian.quickuse.QuickUseIntent;
 import com.example.yuanxian.quickuse.QuickUseItems;
@@ -8,6 +9,7 @@ import com.example.yuanxian.quickuse.QuickUseSnapshot;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -101,8 +103,17 @@ public final class ClientQuickUse {
             if (action == InputConstants.RELEASE) {
                 int chosen = WHEEL.release(Util.getMillis(), slots().wheel());
                 if (chosen >= 0) send(Action.WHEEL, chosen);
-            } else if (wheelKey.consumeClick() && action == InputConstants.PRESS) {
-                WHEEL.press(Util.getMillis());
+            } else if (wheelKey.consumeClick()) {
+                // 原版选项可能仍保存灵石修炼的 B。避免一次按键同时开始修炼并消耗背包物品。
+                var meditation = ClientCultivationKeyMappings.START_SPIRIT_MEDITATION;
+                if (meditation.getKey().equals(key) && meditation.consumeClick()) {
+                    WHEEL.cancel();
+                    if (action == InputConstants.PRESS) {
+                        mc.player.displayClientMessage(Component.literal("丹符轮盘与灵石修炼按键冲突，请在按键设置中改绑其中一项"), true);
+                    }
+                } else if (action == InputConstants.PRESS) {
+                    WHEEL.press(Util.getMillis());
+                }
             }
             return;
         }

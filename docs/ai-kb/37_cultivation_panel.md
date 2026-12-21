@@ -2,6 +2,12 @@
 
 # Cultivation Panel
 
+## 快捷栏与修炼按键（0.215.0）
+
+技能 3、4 默认改为 X、V。普通打坐、灵石修炼、收功、冲关依次为分号、单引号、句点、逗号，灵劫出手仍跟随冲关键。已保存的按键以原版控制设置为准。
+
+[速用格与丹符轮盘](../features/talismans.md#速用格与丹符轮盘)由背包快捷栏下方的 `QuickSlotControls` 和默认 B 键操作。服丹、施符、补位与冷却由服务器结算。`QuickUseHud` 读取角色的设置、背包和冷却，B 格避开已分配的第五个技能。
+
 ## 行迹中的入门任务（0.202.0）
 
 `H → 行迹 → 入门任务` 打开 `FirstCraftScreen`。有追踪或待领奖励时，`O` 直接返回这个列表。默认不追踪，同时只追踪一项。`Y` 暂时切换提示的显示，列表中的「取消追踪」会保存到角色。原本地演练已移除，任务不依赖阡镇或外部任务模组。
@@ -52,7 +58,7 @@ H「修炼」页显示修为、稳定度、灵力和目标阶段，活动会话�
 
 ## 0.78.0：已学技能按键分配
 
-H 增加「技能」页 `SkillBindingsPage`，沿用原有深色金边主题。正文滚动列出已学且有实际执行器的主动武技、波技能、身法；下方固定六键与操作区，先选槽位再分配技能。Z/C 默认随武器两招，I/J/K/M 默认空白；同一技能重绑会移走旧位置。清空、随武器、整套默认和原版按键设置各有明确入口；冲突提示读取真实 KeyMapping。
+H 增加「技能」页 `SkillBindingsPage`，沿用原有深色金边主题。正文滚动列出已学且有实际执行器的主动武技、波技能、身法；下方固定六键与操作区，先选槽位再分配技能。Z/C 默认随武器两招，X/V/K/M 默认空白；同一技能重绑会移走旧位置。清空、随武器、整套默认和原版按键设置各有明确入口；冲突提示读取真实 KeyMapping。
 
 0.112.3 起，达到炼气后自动获得的[观察技能](../features/observation.md)也进入此页，需玩家手动分配槽位。观察可以在普通模式施放，其他技能继续遵守原有修炼模式要求。
 
@@ -232,7 +238,7 @@ states are the normal ones (`PREPARING_NORMAL`, `MEDITATING_NORMAL`), and
 - a 参悟 meter, `points / totalPoints`;
 - `下一关 n 点 · 耗稳定度 m` (n is the gate's point value), amber when the
   synced stability is below m, or `无关卡` when `nextGatePoints` is -1;
-- `按 X 停止` with the bound stop key.
+- `按 . 停止` with the bound stop key.
 
 It takes the place of the normal and spirit cards for the length of the
 session (they describe modes that are not running) and sits at the top of the

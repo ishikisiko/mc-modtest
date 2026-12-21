@@ -89,7 +89,7 @@ def run(out,commit,cases):
             game=game or self.s.game
             path=self.out/(name+'.png');game.shot(path,max_wait=.3)
             self.report['screenshots'].append(path.name);self.save()
-        def active(self,key='v',require_model=True):
+        def active(self,key='semicolon',require_model=True):
             log=cs.CLIENT_DIR/'logs/latest.log';mark=len(log.read_text())
             before=self.profile()['progress'];self.key(key)
             self.poll(self.profile,lambda p:p['progress']>before,'修炼增长')
@@ -110,23 +110,23 @@ def run(out,commit,cases):
         def lifecycle(self):
             self.shot('站立参考')
             def sequence():
-                self.key('v');time.sleep(3);self.shot('盘坐_裸装');time.sleep(2);self.key('x');time.sleep(2.5);self.shot('收功站立')
+                self.key('semicolon');time.sleep(3);self.shot('盘坐_裸装');time.sleep(2);self.key('period');time.sleep(2.5);self.shot('收功站立')
             before=self.profile()['progress'];self.record('入座_呼吸_收功',10,sequence)
             self.must('映射V启动真实结算',self.profile()['progress']>before,self.profile());self.stopped()
             self.rc(f'give {self.s.username} yuanxian:low_grade_spirit_stone 64')
-            self.active('b');self.shot('灵石修炼')
+            self.active('apostrophe');self.shot('灵石修炼')
             self.move();self.stopped();self.shot('移动打断')
             self.active();self.rc(f'damage {self.s.username} 1 minecraft:generic');self.stopped();self.shot('受击打断')
-            time.sleep(5.2);self.active();self.key('x');time.sleep(.4);self.move();self.stopped();self.shot('收功中移动')
+            time.sleep(5.2);self.active();self.key('period');time.sleep(.4);self.move();self.stopped();self.shot('收功中移动')
             # Re-enter in first person: the same server session drives the camera/hand presentation.
-            self.key('F5');self.active(require_model=False);self.shot('第一人称调息');self.key('x');time.sleep(2.2);self.key('F5');self.key('F5')
+            self.key('F5');self.active(require_model=False);self.shot('第一人称调息');self.key('period');time.sleep(2.2);self.key('F5');self.key('F5')
         def armor(self):
             self.active()
             for set_id in ('minecraft:iron','yuanxian:qi_moqing'):
                 for slot,suffix in (('head','helmet'),('chest','chestplate'),('legs','leggings'),('feet','boots')):
                     self.rc(f'item replace entity {self.s.username} armor.{slot} with {set_id}_{suffix}')
                 time.sleep(1);self.shot('盘坐_'+set_id.replace(':','_'))
-            self.key('x');time.sleep(2.2);self.shot('仙衣收功')
+            self.key('period');time.sleep(2.2);self.shot('仙衣收功')
             for slot in ('head','chest','legs','feet'):self.rc(f'item replace entity {self.s.username} armor.{slot} with minecraft:air')
         @contextmanager
         def observer(self):
@@ -169,7 +169,7 @@ def run(out,commit,cases):
                 self.must('迟加入姿态快照', 'active=true' in text and 'MEDITATION_POSE_RENDERED' in text,'observer-client.log')
                 self.shot('旁观者_正侧面',game)
                 self.rc('tp CaptureWatch .5 -59 -3.5 facing .5 -59 .5');time.sleep(.6);self.shot('旁观者_背面',game)
-                mark=len(log.read_text());self.key('x')
+                mark=len(log.read_text());self.key('period')
                 self.poll(lambda:log.read_text()[mark:],lambda s:'active=false' in s and 'graceful=true' in s,'旁观者同步收功')
                 time.sleep(2.5);self.shot('旁观者_恢复站立',game)
                 # Cold second-client startup can fill the current stage. Prepare a fresh growth

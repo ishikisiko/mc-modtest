@@ -35,13 +35,13 @@ MEDICINE = 'NeoForgeData.yuanxian_medicine'
 def meditation_bindings(options, registration):
     """Fresh options files can omit custom keys; Minecraft uses the registered defaults."""
     verified = {}
-    for action, expected in [('start_normal_meditation', 'v'), ('stop_meditation', 'x')]:
+    for action, expected in [('start_normal_meditation', 'semicolon'), ('stop_meditation', 'period')]:
         option = 'key_key.yuanxian.' + action
         actual = options.get(option)
         source = 'options'
         if actual is None:
             pattern = (r'"key\.yuanxian\.' + re.escape(action)
-                       + r'"\s*,\s*InputConstants\.Type\.KEYSYM\s*,\s*GLFW\.GLFW_KEY_([A-Z])\s*,')
+                       + r'"\s*,\s*InputConstants\.Type\.KEYSYM\s*,\s*GLFW\.GLFW_KEY_([A-Z_]+)\s*,')
             match = re.search(pattern, registration)
             if match is None:
                 raise RuntimeError('Cannot establish registered default for ' + action)
@@ -105,7 +105,7 @@ class AlchemyEvidence(Evidence):
         bindings = dict(line.split(':', 1) for line in options.read_text().splitlines() if ':' in line)
         registration = (ROOT/'src/main/java/com/example/yuanxian/client/cultivation/ClientCultivationKeyMappings.java').read_text()
         self.report['binding_sources'] = meditation_bindings(bindings, registration)
-        self.report['verified_bindings'] = {'start_normal_meditation': 'v', 'stop_meditation': 'x'}
+        self.report['verified_bindings'] = {action: entry['key'] for action, entry in self.report['binding_sources'].items()}
         self.sessions += 1
         self.report['phases'].append({'phase': 'restart_setup' if reuse else 'initial_setup',
                                      'wall_s': round(time.monotonic()-started, 3),
@@ -303,9 +303,9 @@ class AlchemyEvidence(Evidence):
         self.rc(f'yuanxian cultivation setstability {user} 0')
         count = self.held_pill('ningshen')
         self.check('mapped_ningshen_starts', count == 1 and self.med('ningshen')['effect'] == 'ningshen', self.med('ningshen'))
-        self.s.game.key('v')
+        self.s.game.key(self.report['verified_bindings']['start_normal_meditation'])
         boosted = self.poll(self.profile, lambda p: p['stability'] > 0, 15, 'boosted stability settlement')
-        self.s.game.key('x')
+        self.s.game.key(self.report['verified_bindings']['stop_meditation'])
         self.check('ningshen_affects_only_stability', boosted['progress'] == stage['cultivation_cap'] and
                    boosted['stability'] % math.floor(boosted['affinity'] * self.rules['effects']['ningshen']['stability_multiplier']) == 0, {'profile': boosted, 'note': 'server affinity times configured multiplier; pure tests cover per-batch exactness'})
         self.report['phases'].append({'phase': 'mapped_medicine_checks', 'wall_s': round(time.monotonic()-started, 3)})

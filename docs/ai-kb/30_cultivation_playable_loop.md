@@ -1,6 +1,6 @@
 # Cultivation Playable Loop
 
-0.96.0：筑基后期到金丹初期改为[正式金丹雷劫](../features/tribulation.md)，N/原突破按钮主动引劫；独立流程允许走位、用符、服丹，保存同一次雷序并且仅结算一次。下文静坐确定性突破描述此过渡以外的阶段及历史机制；既有金丹角色不补劫。
+0.96.0：筑基后期到金丹初期改为[正式金丹雷劫](../features/tribulation.md)，冲关键或突破按钮主动引劫；独立流程允许走位、用符、服丹，保存同一次雷序并且仅结算一次。下文静坐确定性突破描述此过渡以外的阶段及历史机制；既有金丹角色不补劫。
 
 0.75.0：炼气九层到筑基改为服筑基丹概率突破；其余阶段保留确定性突破。根基与补全规则见[筑基丹](../features/foundation-pills.md)，下文 deterministic 仅描述其余阶段及历史机制。
 
@@ -67,7 +67,7 @@ de-duplication, and pending lifespan batches remain transient server memory.
 H remains non-pausing. Since 0.31.0 it is a panel with a page rail (Profile,
 Meditation, Techniques; see [Cultivation Panel](37_cultivation_panel.md)). Profile values,
 time status, and session status are clientbound/read-only. Four Meditation-page
-buttons send only the existing normal/spirit/stop/advance enum used by V/B/X/N;
+buttons send only the existing normal/spirit/stop/advance enum used by the cultivation key bindings;
 the server derives all rates, costs, targets, inventory changes, and results.
 Client caches clear on disconnect and never decide eligibility or install a
 profile.
@@ -152,8 +152,7 @@ IDLE
   (0.38.0 study: PREPARING_NORMAL -> MEDITATING_NORMAL with study progress)
 ```
 
-The configurable controls are V normal, B spirit, X stop, N advancement, and H
-for the two-tab panel. Start requires an awakened root, learned Basic Breathing,
+普通打坐、灵石修炼、收功、冲关依次默认使用分号、单引号、句点、逗号。H 打开修仙面板。 Start requires an awakened root, learned Basic Breathing,
 survival/adventure, life remaining, stable support, no mount/swim/flight/sleep/
 item-use conflict, and no positive damage in the previous 100 ticks. Server-
 observed movement beyond `0.01` block on any axis, jump, damage, attack/swing,

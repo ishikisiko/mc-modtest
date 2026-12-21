@@ -30,7 +30,7 @@ class ArchitectureEvidence(TierEvidence):
                 if bid=='minecraft:air' or bid.endswith('_node') or bid in seen:continue
                 seen.add(bid);self.put(part,tier,'minecraft:air')
                 self.poll(self.inspect,lambda d:not d['formed'],8,'missing '+bid)
-                before=self.energy();self.key('v');time.sleep(1.1);self.key('x');time.sleep(.3)
+                before=self.energy();self.key('semicolon');time.sleep(1.1);self.key('period');time.sleep(.3)
                 self.check('missing_piece_pauses_'+bid,self.energy()==before,self.inspect())
                 self.put(part,tier);self.poll(self.inspect,lambda d:d['formed'],8,'restore '+bid)
             # Final repair is done by a real player's mapped block placement.
@@ -116,14 +116,14 @@ class ArchitectureEvidence(TierEvidence):
     def high_visual_only(self):
         import subprocess
         self.report.update(selected=['high_visual'],completed=[],unrun=['high_visual'])
-        self.start(reuse=True);self.player();self.key('x')
+        self.start(reuse=True);self.player();self.key('period')
         core=(18,-61,3);self.open(core);self.close_menu()
-        self.rc(f'tp {self.s.username} 18.5 -60 3.5 0 0');time.sleep(.5);self.key('v')
+        self.rc(f'tp {self.s.username} 18.5 -60 3.5 0 0');time.sleep(.5);self.key('semicolon')
         self.poll(lambda:self.inspect(core),lambda d:d['formed'] and d['running'],15,'final high running')
         class Guest(SecondClient):username='GatheringGuest'
         with Guest(self) as guest:
             # Restart meditation after the observer's startup so a stage cap cannot end the visual fixture.
-            self.key('x');self.rc(f'yuanxian cultivation setprogress {self.s.username} 0');self.key('v')
+            self.key('period');self.rc(f'yuanxian cultivation setprogress {self.s.username} 0');self.key('semicolon')
             self.poll(lambda:self.inspect(core),lambda d:d['running'],15,'final high running after observer joins')
             self.rc(f'gamemode spectator {guest.username}');self.key('F1',guest.game,guest.username)
             self.camera(guest,(28.5,-52,-9),(18.5,-59.9,3.5));self.capture_game(guest.game,'high-running.png')
@@ -132,7 +132,7 @@ class ArchitectureEvidence(TierEvidence):
                 '-crf','22','-pix_fmt','yuv420p',str(self.out/'high-running.mp4')],check=True,timeout=30)
             self.camera(guest,(25.4,-59.3,0),(23.5,-59.45,3.5));self.capture_game(guest.game,'high-node-detail.png')
             self.check('final_high_geometry_running',self.inspect(core)['running'],self.inspect(core))
-            self.key('x');self.open(core);self.capture('high-menu.png');self.close_menu()
+            self.key('period');self.open(core);self.capture('high-menu.png');self.close_menu()
             self.camera(guest,(1,-30,-20),(1,-60,3));self.capture_game(guest.game,'three-tiers-overview.png')
             self.key('F1',guest.game,guest.username)
             self.rc(f'tp {self.s.username} -7 -60 -3 0 15')
