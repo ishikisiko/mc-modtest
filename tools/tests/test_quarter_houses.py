@@ -102,7 +102,8 @@ class StreetHouseTest(unittest.TestCase):
                 for y in range(6, feet - 1):
                     self.assertEqual(w.k.foot, w.get((u, y, z)))
                 if u in (9, 15) and z in (10, 16):
-                    self.assertEqual(w.k.foot, w.get((u, feet, z)))
+                    self.assertEqual(w.k.coping(0), w.get((u, feet, z)))
+                    self.assertEqual((0, 13, 0, 16, 16, 16), w.k.parts["foundationCap"][1][-1][1:])
                     self.assertEqual("石灯座", w.info((u, feet + 1, z)))
                 else:
                     self.assertIsNone(w.get((u, feet, z)))

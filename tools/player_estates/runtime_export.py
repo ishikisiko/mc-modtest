@@ -14,7 +14,7 @@ from province_capitals.central import export_game as owning
 from province_capitals.central.game_models import rotate_state
 from province_capitals.environment_v3.world import World, AIR
 from province_capitals.blueprint_plan.nbt_entities import block_entities, write_tile
-from province_capitals.game.compile import canonical, sha, write, resource_file, life_inputs
+from province_capitals.game.compile import canonical, sha, write, resource_file, life_inputs, decode_streets, encode_streets
 from buildgen.nbtread import read_gzipped_nbt, state_string
 
 RULES = ROOT / 'blueprints/player_estates/purchase.json'
@@ -68,7 +68,9 @@ def integrate(out: Path):
     for a,b,c,d in dirty_regions:
         for z in range(b,d):
             for x in range(a,c): touched_columns.add((x,z))
+    streets = decode_streets(city)
     for x,z in touched_columns:
+        streets[z, x] = 0
         world.terrain[z*world.width+x]=int(heights[z,x])
         tile=world.tile((x//16,z//16))
         for p in [p for p in tile if p[0]==x%16 and p[2]==z%16]: del tile[p]
@@ -76,6 +78,7 @@ def integrate(out: Path):
     # Retain existing public approach geometry outside the new parcel, including stair facing.
     for x,z,foot2,face,wood,rid in roads['columns']:
         if (x,z) not in touched_columns or x0<=x<x1 and z0<=z<z1: continue
+        streets[z, x] = foot2
         y=foot2//2-1
         state='minecraft:spruce_planks' if wood else 'minecraft:stone_bricks'
         if face: state=f'minecraft:stone_brick_stairs[facing={face},half=bottom,shape=straight,waterlogged=false]'
@@ -88,6 +91,9 @@ def integrate(out: Path):
             world.terrain[wz*world.width+wx]=base+int(model.terrain[z,x])
     for (x,y,z),state in model.blocks.items():
         world.set((x1-1-z,base+y,z0+x),rotate_state(state,1),'灰瓦庄园')
+    for (x, z), feet in model.path_field.items():
+        streets[z0 + x, x1 - 1 - z] = 2 * (base + feet)
+    city['terrain']['street_feet2'] = encode_streets(streets)
     for p,state in retained.items():
         if world.get(p)!=state: raise ValueError(f'庄园施工改动保留建筑：{p} {state} -> {world.get(p)}')
     preserved_roads=0

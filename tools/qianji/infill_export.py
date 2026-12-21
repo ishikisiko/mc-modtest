@@ -7,7 +7,7 @@ from .model import build,ROOT,AIR
 from province_capitals.environment_v3.world import World
 from province_capitals.blueprint_plan.nbt_entities import block_entities,write_tile
 from province_capitals.central.game_models import rotate_state
-from province_capitals.game.compile import resource_file,write,sha,life_inputs
+from province_capitals.game.compile import resource_file,write,sha,life_inputs,decode_streets,encode_streets
 from buildgen.nbtread import read_gzipped_nbt,state_string
 
 def verify_existing_road_cut(world,x,z,feet,ground):
@@ -108,13 +108,16 @@ def integrate(out,city,inputs):
         if not verify_existing_road_cut(world,x,z,feet,base+new):overbuilt_roads.append([x,feet,z])
         existing_road_readback+=1
     source_heights=site()['heights']
+    streets = decode_streets(city)
     for x,z in columns:
+        streets[z, x] = 0
         world.terrain[z*world.width+x]=int(source_heights[z,x]);key=x//16,z//16;cells=world.tile(key)
         for p in [p for p in cells if p[0]==x%16 and p[2]==z%16]:del cells[p]
         world.dirty.add(key)
     preserved_roads=0
     for x,z,foot2,face,wood,rid in site()['roads']['columns']:
         if (x,z)not in columns or a<=x<e and b<=z<f:continue
+        streets[z, x] = foot2
         y=foot2//2-1;state='minecraft:spruce_planks'if wood else'minecraft:stone_bricks'
         if face:state=f'minecraft:stone_brick_stairs[facing={face},half=bottom,shape=straight,waterlogged=false]'
         world.set((x,y,z),state,'地块外原路')
@@ -126,6 +129,10 @@ def integrate(out,city,inputs):
         for xx in range(m.w):
             wx,_,wz=point((xx,0,zz));world.terrain[wz*world.width+wx]=base+int(m.terrain[zz*m.w+xx])
     for p,state in m.blocks.items():world.set(tuple(point(p)),rotate_state(state,1),'千机阁总舵')
+    for (x, z), feet in m.path_field.items():
+        wx, wy, wz = point((x, feet, z))
+        streets[wz, wx] = 2 * wy
+    city['terrain']['street_feet2'] = encode_streets(streets)
     old=next((p for p in city['life']['places']if p['id']=='jianghu_board'),None)
     if old:
         p=tuple(old['block_pos'])

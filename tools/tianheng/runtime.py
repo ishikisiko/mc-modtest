@@ -17,7 +17,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 
 from tools.buildgen.nbtread import read_gzipped_nbt, state_string
 from tools.province_capitals.blueprint_plan.nbt_entities import block_entities, write_tile
-from tools.province_capitals.game.compile import life_inputs, resource_file, write
+from tools.province_capitals.game.compile import decode_streets, encode_streets, life_inputs, resource_file, write
 from tools.tianheng.components import AUTHOR, compile_architecture
 
 AIR = 'minecraft:air'
@@ -391,9 +391,15 @@ def place(output,key,site):
     base_state = tiles.get((sx,sy,sz))
     if (sx,sz) in lot or base_state is None or base_state.split('[')[0] != site.get('street_tie_state', site['pavement']):
         raise ValueError((key,'接街终点与原路面不符',frontage[-1],base_state))
-    paving(tiles,terrain,frontage,site['pavement'],protected,inside)
+    paved = paving(tiles,terrain,frontage,site['pavement'],protected,inside)
     for route in site.get('public_paths',[]):
-        paving(tiles,terrain,route,site['pavement'],protected,inside)
+        paved.update(paving(tiles,terrain,route,site['pavement'],protected,inside))
+    if city['region_id'] == 'zhongzhou':
+        streets = decode_streets(city)
+        streets[b:B, a:A] = 0
+        for (x, z), support in paved.items():
+            streets[z, x] = 2 * (support + 1)
+        city['terrain']['street_feet2'] = encode_streets(streets)
     if not stop_at(terrain,tiles,places['entry'],profiles):
         raise ValueError((key,'院门路面未接通',places['entry']))
     dims = [a,y,b],[A-1,y+plan['size'][1]-1,B-1]

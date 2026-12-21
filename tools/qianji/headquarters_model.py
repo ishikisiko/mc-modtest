@@ -96,6 +96,7 @@ def build(model_class,spec,validate=True):
     for t in spec.get('extra_targets',[]):m.target(t['id'],t['position'])
     m.target('jianghu_board',spec['reader']);m.target('entrance',spec['paths'][0])
     m.terrain=list(d['terrain']);m.routes=d['routes'];m.construction_checks=d['construction_checks']
+    m.path_field = d['path_field']
     from .infill import lighting_checks
     m.lighting['checks'][spec['id']]=lighting_checks()
     for pos,state in m.blocks.items():

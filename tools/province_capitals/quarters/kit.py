@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 from collections import defaultdict
 from dataclasses import dataclass
 
-from .surfaces import palette
+from .surfaces import approach_stone, palette
 
 
 def vec(u, v, q):
@@ -130,6 +130,7 @@ class Kit:
         self.wall = self.unit("lime", "细砂粉墙", [full(g)])
         self.paint = self.unit("red", "漆木板壁", [full(red)])
         self.foot = self.unit("foundation", "条石基座", [full(h)])
+        self.approach = approach_stone(r, self.textures)
         self.pave = self.flag()
         self.plank = self.unit("floorbeam", "栗木梁", [full(f + "x")])
         self.lintel_contacts = {self.wall, self.paint, self.beam, self.plank, self.st, HANGING_CHAIN}
@@ -137,6 +138,17 @@ class Kit:
 
     def mat(self, code):
         return "quarter:" + self.r + "/" + code
+
+    def coping(self, q):
+        # 垂带两侧各收进一分，压顶保持整格宽，灯座与通行面标高不变。
+        return self.unit("foundationCap", "垂带压顶石", [
+            (self.mat("cheek"), 1, 0, 0, 15, 13, 16),
+            (self.mat("cap"), 0, 13, 0, 16, 16, 16),
+        ], q)
+
+    def step(self, q):
+        from province_capitals.renovation.steps import tread
+        return tread(self.approach, vec(0, 1, q) if q is not None else None)
 
     @lru_cache(None)
     def flag(self, no=0, tiny=False):

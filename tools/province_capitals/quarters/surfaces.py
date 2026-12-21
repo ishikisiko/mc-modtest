@@ -2,6 +2,7 @@
 
 import numpy as np
 from PIL import Image, ImageDraw
+from tools import block_relief
 
 # 瓦、栗木、浅杉、粉壁、条砖、地石、漆、枋心、罩金
 PALETTES = {
@@ -231,6 +232,21 @@ def decor(c, mode, metal):
     return np.asarray(ink)
 
 
+def approach_stone(region, target):
+    """踏步、垂带和压顶都取本地道路石料。中州总殿用暖灰石。"""
+    from lord_manors import town_materials
+    from province_capitals.blueprint_plan import road_surfaces
+
+    road = ("yuanxian:manor_town_warm_setts" if region == "zhongzhou"
+            else road_surfaces.settings()["profiles"][region]["main"])
+    material = next(m for m in town_materials.load() if "yuanxian:" + m["id"] == road)
+    tone = color(material.get("tread_color", material["color"]))
+    for name, kind, delta in [("cheek", "block", -18), ("cap", "cap", 20)]:
+        key = f"quarter:{region}/{name}"
+        target[key] = Image.fromarray(block_relief.pixels(kind, tone + delta, key)).convert("RGBA")
+    return road
+
+
 def palette(r, target):
     t, f, l, g, s, h, red, edge, gold = PALETTES[r]
     base = "quarter:" + r + "/"
@@ -248,7 +264,7 @@ def palette(r, target):
         add("honey", wood(l, planks=True), True),
         add("wall", render_stone(g, "wall", 2)),
         add("stone", render_stone(s, "brick", 3)),
-        add("block", render_stone(h, "ashlar", 4)),
+        add("block", block_relief.pixels("block", h, base + "block")),
         add("paint", wood(red, True), True),
     ]
     add("end", endgrain(f))
@@ -269,7 +285,7 @@ def palette(r, target):
         add("cloth" + key, decor(c, "weave", "e2b772"))
         add("trim" + key, decor(c, "drape", "efd59a"))
     for i in range(3):
-        add("pave" + str(i), render_stone(h, "pave", 26 + i))
+        add("pave" + str(i), block_relief.pixels("paving", h, base + "pave", i))
         add("setts" + str(i), render_stone(s, "path", 42 + i))
         add("course" + str(i), tile(t, seed=i + 11), True)
     return out

@@ -28,6 +28,7 @@ class District:
         self.beds = {}
         self.changes = {}
         self.tags = {}
+        self.entrance = {}
 
     def frame(self, x, y, z, q=0):
         return Frame(self, x, y, z, q)

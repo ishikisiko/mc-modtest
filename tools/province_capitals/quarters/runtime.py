@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from province_capitals.game.compile import resource_file, write
+from province_capitals.game.compile import decode_streets, encode_streets, resource_file, write
 
 from tools.tianheng.runtime import Tiles
 
@@ -31,14 +31,22 @@ def assemble(w, out, street_floors=None):
     elif w.r != "zhongzhou":
         for area, _, _, selection in AREAS[w.r]:
             market_patch(w, area, selection)
-    # 重铺市集地砖时，整排踏步和封边沿用定坡后的承托面。
+    # 街道定坡时尚无殿前宽阶。保留原台阶标高；门前整排踏步覆盖旧窄梯的两条内封边。
     if street_floors:
         for (x,z),(y,state) in street_floors.items():
+            if (x, z) in w.entrance:
+                h, finish = w.entrance[x, z]
+                if h != y or "_stairs[" in state and state != finish:
+                    raise ValueError((w.r, "门阶与街道标高或朝向不符", x, z, y, state, h, finish))
+                continue
             if (x,y,z) in w.changes:
                 w.put(x,y,z,state)
     count = trees.plant(w)
     w.seat_lintels()
     w.check()
+    for (x, z), (y, expected) in w.entrance.items():
+        if w.get((x, y, z)) != expected:
+            raise ValueError((w.r, "门前铺装被覆盖", x, y, z, expected, w.get((x, y, z))))
     trades = w.trades()
     states, banks, variants = components.emit(w, out)
     components.save_catalog(w, out, banks, trades, variants)
@@ -92,6 +100,12 @@ def install(world, field, out, cells, original):
     for pos in getattr(world,"decks",{}):
         world.treads.pop(pos,None)
     changes, trades = assemble(w, out, world.treads)
+    for (x, z), (y, state) in w.entrance.items():
+        world.street[z, x] = y
+        if (x, z) in world.walkways:
+            world.walkways[x, z] = y + 1
+        if (x, z) in world.treads or "_stairs[" in state or "_slab[" in state:
+            world.treads[x, z] = y, changes[x, y, z]
     for pos, state in changes.items():
         x, y, z = pos
         if pos in world.entities and world.entities[pos]["block"] != trees.base(state):
@@ -131,6 +145,10 @@ def central(out):
     }
     w = District(city, ground, height, tiles.get, original)
     changes, _ = assemble(w, out)
+    streets = decode_streets(city)
+    for (x, z), (y, state) in w.entrance.items():
+        streets[z, x] = 0 if state.startswith("@foundationCap/") else 2 * (y + 1)
+    city["terrain"]["street_feet2"] = encode_streets(streets)
     for pos, state in sorted(changes.items()):
         x, y, z = pos
         if not state and not tiles.get(pos) and y > ground[z, x]:

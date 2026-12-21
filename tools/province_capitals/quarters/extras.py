@@ -4,7 +4,7 @@ from .architecture import bench
 from .banks import brazier
 from .furnish import carpet_booth, medicine, vessel_row
 from .hall import arcade, garden, stone_lamp
-from .kit import slab, stair
+from .kit import slab
 from .market import booth, shop
 from .streetlife import basket, lane_gate, lanterns, path_run, tray
 
@@ -133,7 +133,7 @@ def decorate(w, area):
         for z in (-1, 0, 1):
             for i in range(4):
                 p = f(242 - i, 39 - i, 421 + z)
-                p.put(0, -1, 0, stair("stone_brick", 1))
+                p.put(0, -1, 0, k.step(1))
                 p.fill(0, -5, 0, 0, -2, 0, k.st)
     if area == "rice":
         path_run(f(285, 34, 524, 1), 3, -24, 23)

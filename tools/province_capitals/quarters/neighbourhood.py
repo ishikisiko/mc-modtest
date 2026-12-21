@@ -2,7 +2,7 @@
 
 from .architecture import bench, facade, lip, patio, roof
 from .hall import court_floor, garden, lattice_panel, plaque, stone_lamp
-from .kit import FLAG, GRASS, STREET, slab, stair
+from .kit import FLAG, GRASS, STREET, slab
 from .streetlife import (
     bamboo_blind,
     cabinet,
@@ -34,7 +34,7 @@ def market_steps(w):
                 w.put(u, h, z, w.k.foot)
             w.put(u, y, z, surface)
             if u in (left, right) and (z == head or landing):
-                w.put(u, y + 1, z, w.k.foot)
+                w.put(u, y + 1, z, w.k.coping(0))
                 stone_lamp(w.frame(u, y + 2, z))
         if landing:
             return
@@ -219,7 +219,7 @@ def house_life(w, which):
         for u in (-3, 3):
             p.put(u, 0, 3, k.pot())
         for u in range(-2, 3):
-            p.put(u, -1, 5, stair("stone_brick", 2))
+            p.put(u, -1, 5, k.step(2))
         garden(p.local(10, -1, 3), 2, 2)
         # 二楼两侧的小檐落在同一排柱头上，空出门前的开间。
         for side in (-1, 1):

@@ -380,11 +380,12 @@ def hall_three(p):
         for d in range(-width, width + 1):
             for j in range(6):
                 p.fill(u + d, -1, -27 - j, u + d, j - 1, -27 - j, k.st)
-                p.put(u + d, j, -27 - j, stair("stone_brick", p.q + 2))
                 if abs(d) == width:
-                    p.put(u + d, j, -27 - j, k.foot)
+                    p.put(u + d, j, -27 - j, k.coping(p.q))
                     if j in (0, 5):
                         stone_lamp(p.local(u + d, j + 1, -27 - j))
+                else:
+                    p.put(u + d, j, -27 - j, k.step(p.q + 2))
         walk(p.local(u, 0, -1), 26, width - 1)
     gatehouse(p, 10, 8, 8, "天衡殿", 2)
     for u in (-31, 31):
