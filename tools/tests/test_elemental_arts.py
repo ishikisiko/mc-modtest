@@ -14,7 +14,13 @@ class ElementalArtsTest(unittest.TestCase):
             recipes.append(tuple(sorted(json.dumps(i,sort_keys=True) for i in recipe['ingredients'])))
             technique=json.loads(plan[g.DATA/f'yuanxian/technique/{a["id"]}.json'])
             self.assertNotIn('minimum_element_affinity',technique['requirements'])
-            self.assertEqual(a['qi_cost'],technique['effects']['active']['qi_cost'])
+            if a['role'] == 'ward':
+                self.assertEqual('movement', technique['category'])
+                self.assertEqual('yuanxian:' + a['previous'], technique['lineage']['previous'])
+                self.assertEqual(a['ward_fraction'], technique['effects']['guard']['reduction'])
+                self.assertNotIn('active', technique['effects'])
+            else:
+                self.assertEqual(a['qi_cost'],technique['effects']['active']['qi_cost'])
         self.assertEqual(26,len(set(recipes)))
     def test_generation_is_current_and_keeps_existing_icon_contract(self):
         self.assertEqual([],g.generate(check=True))

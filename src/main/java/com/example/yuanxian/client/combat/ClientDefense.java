@@ -62,7 +62,8 @@ public final class ClientDefense {
         long now = ClientCombatClock.ticks();
         boolean refresh = now >= refreshAt;
         if (mc.player != null && mc.getConnection() != null) {
-            if (guarding != guardDown || guarding && refresh) send(guarding ? DefenseInput.Key.GUARD_DOWN : DefenseInput.Key.GUARD_UP);
+            if (guarding != guardDown) send(guarding ? DefenseInput.Key.GUARD_DOWN : DefenseInput.Key.GUARD_UP);
+            else if (guarding && refresh) send(DefenseInput.Key.GUARD_HELD);
             if (holding != altDown || holding && refresh) send(holding ? DefenseInput.Key.DODGE_HELD : DefenseInput.Key.DODGE_UP);
         }
         guardDown = guarding;

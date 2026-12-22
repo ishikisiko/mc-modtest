@@ -34,6 +34,19 @@ class CombatDodgeCancelTest {
     }
 
     @Test
+    void recoveryDodgeKeepsTheNextMoveAndPausesItsDeadline() {
+        var style = CombatTestData.basicSword();
+        CombatSession session = new CombatSession(style);
+        session.acceptIntent(0L, WEAPON, WORLD, 0.0F);
+        int tick = session.currentMove().activeEndTick() + 1;
+        assertEquals(CombatStopReason.RECOVERY_DODGE, session.dodgeRecovery(tick).reason());
+        assertFalse(session.hasActiveAction());
+        for (int i = 0; i < 7; i++) session.pauseOneTick();
+        session.acceptIntent(tick + style.comboTimeoutTicks() + 7L, WEAPON, WORLD, 0.0F);
+        assertEquals(style.move(1), session.currentMove());
+    }
+
+    @Test
     void aDodgeInterruptResetsTheCombo() {
         CombatSession session = new CombatSession(CombatTestData.basicSword());
         session.acceptIntent(0L, WEAPON, WORLD, 0.0F);

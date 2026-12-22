@@ -208,8 +208,8 @@ public final class CombatSession {
     /** 收招换位保留下一式；缓冲的按键不能在闪身期间自行出剑。 */
     StopEvent dodgeRecovery(long tick) {
         var stop = stopEvent(CombatStopReason.RECOVERY_DODGE);
-        nextMoveIndex = (currentMoveIndex + 1) % style.moves().size();
-        comboDeadline = saturatedAdd(tick, style.comboTimeoutTicks());
+        nextMoveIndex = isExternal() ? 0 : (currentMoveIndex + 1) % style.moves().size();
+        comboDeadline = isExternal() ? Long.MIN_VALUE : saturatedAdd(tick, style.comboTimeoutTicks());
         clearAction();
         return stop;
     }
@@ -282,7 +282,11 @@ public final class CombatSession {
     public void pauseOneTick() {
         if (hasActiveAction()) actionStartTick = saturatedAdd(actionStartTick, 1);
         if (comboDeadline != Long.MIN_VALUE) comboDeadline = saturatedAdd(comboDeadline, 1);
+        var hand = handContinuation;
+        if (hand != null) continueHand(hand.book(), hand.held(), hand.slot(), hand.next(), saturatedAdd(hand.until(), 1));
     }
+
+    int resolvedFrame() { return resolvedFrame; }
 
     void pauseForDodge() { pausedForDodge = true; }
     boolean pausedForDodge() { return pausedForDodge; }

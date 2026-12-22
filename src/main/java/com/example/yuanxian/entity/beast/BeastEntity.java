@@ -414,7 +414,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         LivingEntity target = liveTarget();
         setAggressive(target != null);
 
-        boolean stunned = CombatReactionService.isStaggered(this);
+        boolean stunned = CombatReactionService.isStunned(this);
         if (stunned) {
             if (!wasStunned) {
                 staggerShowTicks = STAGGER_SHOW_TICKS;

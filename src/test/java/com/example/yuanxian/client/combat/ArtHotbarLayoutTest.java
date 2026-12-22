@@ -12,11 +12,11 @@ class ArtHotbarLayoutTest {
             assertTrue(left.x()+left.size()<width/2-120);
             assertTrue(right.x()>width/2+120);
             assertEquals(left.y(),right.y());assertTrue(left.y()>=240-30);
-            for(int i=0;i<8;i++) {
+            for(int i=0;i<9;i++) {
                 var box=ArtHotbarLayout.slot(width,240,i);
                 assertTrue(box.x()>=2 && box.x()+box.size()<=width-2);
                 assertTrue(box.y()>=2 && box.y()+box.size()<=238);
-                assertTrue(i%2==0?box.x()+box.size()<width/2-120:box.x()>width/2+120);
+                assertTrue(i != 8 && i%2==0?box.x()+box.size()<width/2-120:box.x()>width/2+120);
                 for(int j=0;j<i;j++) {
                     var other=ArtHotbarLayout.slot(width,240,j);
                     assertTrue(box.x()+box.size()<other.x() || other.x()+other.size()<box.x()
@@ -27,12 +27,12 @@ class ArtHotbarLayoutTest {
         assertFalse(ArtHotbarLayout.fits(280,240));
     }
     @Test void fillsOutwardsBeforeStartingNextRow() {
-        // One, two, three and four columns, including the exact width transitions.
-        for(int[] sample:new int[][]{{320,1},{353,1},{354,2},{409,2},{410,3},{465,3},{466,4},{1280,4}}) {
+        int[][] order = {{0, 2, 4, 6}, {1, 3, 8, 5, 7}};
+        for(int[] sample:new int[][]{{320,1},{353,1},{354,2},{409,2},{410,3},{465,3},{466,4},{521,4},{522,5},{1280,5}}) {
             int width=sample[0],columns=sample[1];
-            for(int side=0;side<2;side++)for(int ordinal=1;ordinal<4;ordinal++) {
-                var box=ArtHotbarLayout.slot(width,240,ordinal*2+side);
-                var previous=ArtHotbarLayout.slot(width,240,(ordinal-1)*2+side);
+            for(int side=0;side<2;side++)for(int ordinal=1;ordinal<order[side].length;ordinal++) {
+                var box=ArtHotbarLayout.slot(width,240,order[side][ordinal]);
+                var previous=ArtHotbarLayout.slot(width,240,order[side][ordinal-1]);
                 if(ordinal%columns!=0) {
                     assertEquals(previous.y(),box.y());
                     assertEquals(side==0?-28:28,box.x()-previous.x());

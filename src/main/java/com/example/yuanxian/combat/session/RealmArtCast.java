@@ -138,9 +138,15 @@ final class RealmArtCast {
 
     boolean hasDamage() { return anyDamage; }
 
+    boolean moving() {
+        return spec.ride() && currentFrame > 0 && currentFrame < spec.movement().size()
+                && moveSample(currentFrame).distanceToSqr(moveSample(currentFrame - 1)) >= 1e-6;
+    }
+
     boolean pending(int frame) {
-        return !flights.isEmpty() || spec.strikes().stream().anyMatch(s -> s.tick() >= frame
-                || s.tick() < 0 && spec.phases().get(s.phase()).endTick() >= frame);
+        return !flights.isEmpty() || spec.phases().stream().anyMatch(p -> p.startTick() > currentFrame && p.startTick() >= frame)
+                || spec.strikes().stream().anyMatch(s -> s.tick() >= frame
+                        || s.tick() < 0 && spec.phases().get(s.phase()).endTick() >= frame);
     }
 
     /** 只移动尚未发力的起点。已落地的阵法、反射点与发出的招式保留原坐标。 */

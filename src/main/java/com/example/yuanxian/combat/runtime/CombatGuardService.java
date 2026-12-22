@@ -83,7 +83,7 @@ public final class CombatGuardService {
             var definition = ModCultivationRegistries.technique(actor.registryAccess(), id).orElse(null);
             if (definition == null || definition.category() != TechniqueCategory.MOVEMENT) continue;
             var effect = definition.effects().flatMap(TechniqueEffects::guard).orElse(null);
-            if (effect == null || !CombatCaster.eligible(actor, definition)) continue;
+            if (effect == null || !CombatCaster.eligible(actor, profile, definition)) continue;
             var element = definition.elements().isEmpty() ? null : DamageType.fromId(definition.elements().getFirst().getPath());
             var choice = new Choice(id, definition.grade(), effect, element);
             if (!chosen.equals(SkillBindings.AUTO)) return Optional.of(choice);
@@ -110,11 +110,7 @@ public final class CombatGuardService {
     public static boolean press(LivingEntity actor) {
         if (!available(actor)) return false;
         long now = actor.level().getGameTime();
-        var old = HOLDS.get(actor.getUUID());
-        if (old != null && old.actor == actor) {
-            old.until = now + INPUT_LEASE;
-            return true;
-        }
+        if (renew(actor)) return true;
         Choice choice = currentChoice(actor).orElse(null);
         if (choice == null || !choice.usable(actor)) {
             CombatCaster.message(actor, Component.literal(choice == null ? "尚未装备可用的护身" : "手持兵器与护身不符"));
@@ -126,12 +122,23 @@ public final class CombatGuardService {
         return true;
     }
 
+    public static boolean renew(LivingEntity actor) {
+        var hold = HOLDS.get(actor.getUUID());
+        if (hold == null || hold.actor != actor) return false;
+        hold.until = actor.level().getGameTime() + INPUT_LEASE;
+        return true;
+    }
+
     private static boolean activate(Hold hold, long now) {
         LivingEntity actor = hold.actor;
         var choice = hold.choice;
         if (choice.named("buhuai_shen")) {
             if (hold.bodyEnds == 0) {
-                if (!DefenseRules.trigger(actor, choice.id())) return false;
+                if (!DefenseRules.trigger(actor, choice.id())) {
+                    CombatCaster.message(actor, Component.literal(DefenseRules.remaining(actor, choice.id()) > 0
+                            ? "不坏身还在冷却" : "灵力不足，无法施展不坏身"));
+                    return false;
+                }
                 hold.bodyEnds = now + DefenseRules.get().bodyTicks();
             }
             if (now >= hold.bodyEnds) return false;
@@ -187,7 +194,7 @@ public final class CombatGuardService {
             if (now >= hold.until || hold.bodyEnds > 0 && now >= hold.bodyEnds || !available(actor)
                     || !hold.choice.usable(actor) || currentChoice(actor).filter(hold.choice::equals).isEmpty()) {
                 clear(actor.getUUID());
-            } else if (CombatDodgeService.isDodging(actor)) {
+            } else if (CombatDodgeService.dodgingAt(actor, now + 1)) {
                 suspend(hold);
             } else if (!hold.active && !activate(hold, now)) {
                 clear(actor.getUUID());

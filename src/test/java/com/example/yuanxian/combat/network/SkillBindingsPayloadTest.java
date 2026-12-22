@@ -12,11 +12,23 @@ class SkillBindingsPayloadTest {
     private static RegistryFriendlyByteBuf buffer(){return new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY,ConnectionType.NEOFORGE);}
     @Test void boundedAssignmentSnapshotAndInputRoundTrip() {
         var b=buffer();try {
-            var edit=new SkillBindingPayload(5,id("liuyun_bu"));SkillBindingPayload.STREAM_CODEC.encode(b,edit);assertEquals(edit,SkillBindingPayload.STREAM_CODEC.decode(b));
+            var edit=new SkillBindingPayload(5,id("jianqi_jue"));SkillBindingPayload.STREAM_CODEC.encode(b,edit);assertEquals(edit,SkillBindingPayload.STREAM_CODEC.decode(b));
             var hand = new SkillBindingPayload(SkillBindingPayload.HAND, id("linghuo_shu"));
             SkillBindingPayload.STREAM_CODEC.encode(b,hand);
             assertEquals(hand,SkillBindingPayload.STREAM_CODEC.decode(b));
-            var snapshot=new SkillBindingsSnapshotPayload(8,id("dim"),SkillBindings.defaults().with(5,id("liuyun_bu")),hand.technique());
+            var dodge = new SkillBindingPayload(SkillBindingPayload.DODGE, id("liuyun_bu"));
+            var guard = new SkillBindingPayload(SkillBindingPayload.GUARD, id("jingang_zhang"));
+            for (var binding : java.util.List.of(dodge, guard)) {
+                SkillBindingPayload.STREAM_CODEC.encode(b, binding);
+                assertEquals(binding, SkillBindingPayload.STREAM_CODEC.decode(b));
+            }
+            for (var key : DefenseInput.Key.values()) {
+                var intent = new DefenseInput(key);
+                DefenseInput.STREAM_CODEC.encode(b, intent);
+                assertEquals(intent, DefenseInput.STREAM_CODEC.decode(b));
+            }
+            var snapshot = new SkillBindingsSnapshotPayload(8, id("dim"), SkillBindings.defaults().with(5, edit.technique()),
+                    hand.technique(), dodge.technique(), guard.technique());
             SkillBindingsSnapshotPayload.STREAM_CODEC.encode(b,snapshot);assertEquals(snapshot,SkillBindingsSnapshotPayload.STREAM_CODEC.decode(b));
             for(var direction:DodgeDirection.values())for(int slot=0;slot<6;slot++){
                 var input=new BoundSkillIntentPayload(slot,direction);BoundSkillIntentPayload.STREAM_CODEC.encode(b,input);assertEquals(input,BoundSkillIntentPayload.STREAM_CODEC.decode(b));

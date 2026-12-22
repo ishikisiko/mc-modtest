@@ -16,11 +16,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class ElementalArtsTest {
     private List<ArtDefinition> arts(){return ArtDefinition.all().stream().filter(a->a.elemental().isPresent()).toList();}
     @Test void everyElementHasCompleteIndependentKitWithNoWeaponSlots() throws Exception {
-        assertEquals(26,arts().size());
+        assertEquals(21,arts().size());
         for(var element:DamageType.values()) {
             if(element==DamageType.PHYSICAL)continue;
             var kit=arts().stream().filter(a->a.elemental().orElseThrow().element()==element).toList();
-            var roles = new HashSet<>(Set.of("basic","ward","burst","field","escape"));
+            var roles = new HashSet<>(Set.of("basic","burst","field","escape"));
             if (element == DamageType.FIRE) roles.add("aura");
             assertEquals(roles,kit.stream().map(a->a.elemental().get().role()).collect(java.util.stream.Collectors.toSet()));
             for(var art:kit) {
@@ -54,10 +54,10 @@ class ElementalArtsTest {
             assertEquals(0,move.reaction().hitstunTicks());
         }
     }
-    @Test void onlyBasicHitsGainAndOnlyWardOrBurstConsume() {
+    @Test void onlyBurstSpendsElementalCharges() {
         for(var art:arts()) {
-            var spell=art.elemental().orElseThrow();assertEquals(Set.of("ward","burst").contains(spell.role()),spell.consumes());
-            if(spell.role().equals("ward"))assertTrue(spell.wardFraction()>0&&spell.wardFraction()<1);
+            var spell = art.elemental().orElseThrow();
+            assertEquals(spell.role().equals("burst"), spell.consumes());
         }
     }
     @Test void coneCueUsesTheSameCasterOriginReachAndForwardSectorAsItsHitSelection() {

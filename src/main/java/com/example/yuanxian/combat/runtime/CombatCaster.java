@@ -2,6 +2,7 @@ package com.example.yuanxian.combat.runtime;
 
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.CultivationService;
+import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.technique.TechniqueRequirementEvaluator;
 import com.example.yuanxian.entity.npc.NpcEntity;
@@ -31,9 +32,14 @@ public final class CombatCaster {
         throw new IllegalArgumentException("此身体没有修炼档案");
     }
     public static boolean eligible(LivingEntity actor, TechniqueDefinition technique) {
+        return eligible(actor, profile(actor), technique);
+    }
+    static boolean eligible(LivingEntity actor, CultivationProfile profile, TechniqueDefinition technique) {
+        if (technique.category() == TechniqueCategory.MOVEMENT && technique.previous().isPresent()
+                && !profile.learnedTechniques().containsKey(technique.previous().get())) return false;
         return actor instanceof NpcEntity npc
-                ? TechniqueRequirementEvaluator.evaluate(profile(npc), technique, id -> NpcSkillRuntime.realm(npc, id)).satisfied()
-                : TechniqueRequirementEvaluator.evaluate(actor.registryAccess(), profile(actor), technique).satisfied();
+                ? TechniqueRequirementEvaluator.evaluate(profile, technique, id -> NpcSkillRuntime.realm(npc, id)).satisfied()
+                : TechniqueRequirementEvaluator.evaluate(actor.registryAccess(), profile, technique).satisfied();
     }
     public static long power(LivingEntity actor) {
         return actor instanceof ServerPlayer p ? CultivationService.getProfile(p).currentSpiritualPower()

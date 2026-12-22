@@ -101,7 +101,7 @@ public final class CombatArtActions {
 
     static boolean traveling(LivingEntity actor) {
         Entry e = ENTRIES.get(actor.getUUID());
-        return e != null && e.travel != null && e.travel.moving();
+        return e != null && (e.travel != null && e.travel.moving() || e.realmCast != null && e.realmCast.moving());
     }
 
     static boolean striking(LivingEntity actor, int frame) {
@@ -488,6 +488,7 @@ public final class CombatArtActions {
         var phase=e.art.phases().getFirst();
         boolean focus = e.art.id().equals(SWORD_JUDGMENT) && e.sneakingAtStart && target != null
                 && CombatTraitStates.active(player, target, CombatTraitStates.Kind.PURSUIT);
+        if (!array && lock.hasSplash() && !focus) CombatDodgeService.areaShadows(player, origin, radius);
         List<net.minecraft.world.entity.Entity> targets=array
                 ?LockedSwordTargets.inArray(player,e.session,origin,radius,e.growth.targets(phase.targets()))
                 :lock.hasSplash() && !focus
@@ -536,14 +537,24 @@ public final class CombatArtActions {
         if(e.masteryAwarded)return;e.masteryAwarded=true;
         com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime.hit(player,e.art.id());
     }
+    static boolean handAttack(LivingEntity actor) {
+        Entry entry = ENTRIES.get(actor.getUUID());
+        return entry != null && entry.hand != null;
+    }
+
+    static void finishHand(LivingEntity player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        stop(player, "COMPLETED");
+        if (!e.hand.spell().gainsCharge()) {
+            e.session.continueHand(e.art.id(), e.held, e.slot, e.hand.number() + 1,
+                    clock(player) + ElementalCombos.timeoutTicks());
+        }
+    }
+
     static Optional<CombatSession.StartEvent> advance(LivingEntity player) {
         Entry e=ENTRIES.get(player.getUUID());if(e==null)return Optional.empty();
         if (e.hand != null) {
-            stop(player, "COMPLETED");
-            if (!e.hand.spell().gainsCharge()) {
-                e.session.continueHand(e.art.id(), e.held, e.slot, e.hand.number()+1,
-                        clock(player)+ElementalCombos.timeoutTicks());
-            }
+            finishHand(player);
             return e.handBuffered ? startHand(player,e.session,e.art) : Optional.empty();
         }
         if (e.phase+1>=e.art.phases().size()) { stop(player,"COMPLETED");return Optional.empty(); }

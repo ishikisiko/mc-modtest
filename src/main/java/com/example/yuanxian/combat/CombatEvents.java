@@ -59,11 +59,13 @@ public final class CombatEvents {
         NeoForge.EVENT_BUS.addListener(CombatDodgeService::projectileMoved);
         NeoForge.EVENT_BUS.addListener(CombatDodgeService::projectileImpact);
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> {
+            if (!event.getServer().tickRateManager().runsNormally()) return;
             CombatDodgeService.tick(event.getServer());
             CombatGuardService.tick(event.getServer());
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) -> {
-            if (!event.getEntity().level().isClientSide() && (CombatGuardService.blocksAttack(event.getEntity())
+            if (!event.getEntity().level().isClientSide() && !CombatDamageService.checkingContact(event.getEntity(), event.getTarget())
+                    && (CombatGuardService.blocksAttack(event.getEntity())
                     || CombatDodgeService.isDodging(event.getEntity()) || CombatReactionService.isStunned(event.getEntity())))
                 event.setCanceled(true);
         });

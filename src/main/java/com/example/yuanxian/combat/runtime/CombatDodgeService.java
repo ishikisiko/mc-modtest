@@ -81,6 +81,10 @@ public final class CombatDodgeService {
     private static final Map<UUID, Long> HELD_UNTIL = new HashMap<>();
     private record Pending(long revision, ResourceLocation technique, DodgeDirection direction) {}
 
+    public static void cancelPending(UUID actor) {
+        PENDING.remove(actor);
+    }
+
     /** 本次闪身的判定影只参与相交测试，不生成可被锁定、挡箭或承伤的实体。 */
     static final class DodgeState {
         final long startTick;
@@ -121,7 +125,7 @@ public final class CombatDodgeService {
 
     public static boolean handleIntent(LivingEntity actor, DodgeDirection direction, ResourceLocation requested) {
         long now = actor.level().getGameTime();
-        if (!(actor instanceof ServerPlayer || actor instanceof NpcEntity)) return false;
+        if (!(actor instanceof ServerPlayer || actor instanceof NpcEntity && FateService.state(actor).confirmed())) return false;
         boolean grounded = WindStepRuntime.grounded(actor);
         var precondition = preconditionFailure(actor.isAlive() && !actor.isRemoved(),
                 com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(actor)
@@ -131,9 +135,10 @@ public final class CombatDodgeService {
                 CombatCaster.active(actor), grounded || !FateService.state(actor).windStep().airSpent());
         if (precondition.isPresent()) return reject(actor, now, precondition.get());
 
-        Choice choice = requested == null && actor instanceof ServerPlayer player
+        Choice choice = actor instanceof ServerPlayer player
                 ? currentChoice(player).orElse(null) : currentChoice(actor, requested).orElse(null);
-        if (choice == null) return reject(actor, now, Rejection.NO_TECHNIQUE);
+        if (choice == null || requested != null && !choice.id().equals(requested))
+            return reject(actor, now, Rejection.NO_TECHNIQUE);
         var id = choice.id();
         var timing = CombatSessionManager.dodgeTiming(actor);
         boolean rescue = rescueReady(actor, id) && (!WindStepRuntime.cooldownReady(actor) || CombatReactionService.isStunned(actor));
@@ -236,6 +241,8 @@ public final class CombatDodgeService {
 
     public static void tick(MinecraftServer server) {
         long now = server.overworld().getGameTime();
+        // ServerTick.Pre 在世界时间推进前调用；下一刻的攻击应直接进入虚化或恢复护身。
+        long entering = now + 1;
         DefenseRules.prune(now);
         HURT_AT.values().removeIf(t -> now - t >= DefenseRules.get().rescueTicks());
         HELD_UNTIL.values().removeIf(t -> t <= now);
@@ -262,14 +269,14 @@ public final class CombatDodgeService {
             if (!state.techniqueId.getPath().equals("taixu_shen")) continue;
             boolean held = HELD_UNTIL.containsKey(id);
             if (state.phase) {
-                if (!held || now >= state.invulnerableUntil) endPhase(actor, state);
+                if (!held || entering >= state.invulnerableUntil) endPhase(actor, state);
                 if (now < state.invulnerableUntil) {
                     if (actor.isUsingItem()) actor.stopUsingItem();
                     CombatFeedbackService.phase(actor);
                 }
-            } else if (held && now == state.invulnerableUntil && DefenseRules.trigger(actor, state.techniqueId)) {
+            } else if (held && entering == state.invulnerableUntil && DefenseRules.trigger(actor, state.techniqueId)) {
                 state.phase = true;
-                state.invulnerableUntil = windowEnd(now, DefenseRules.get().phaseTicks());
+                state.invulnerableUntil = windowEnd(entering, DefenseRules.get().phaseTicks());
                 CombatFeedbackService.posture(actor, state.techniqueId, DefenseState.Pose.PHASE);
                 CombatSessionManager.cancelForDefense(actor);
                 if (actor instanceof ServerPlayer player) com.example.yuanxian.quickuse.QuickUseRuntime.interrupt(player);
@@ -374,13 +381,20 @@ public final class CombatDodgeService {
                 || !(shot instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow && arrow.getBaseDamage() > 0
                 || shot instanceof net.minecraft.world.entity.projectile.AbstractHurtingProjectile
                 || shot instanceof net.minecraft.world.entity.projectile.ShulkerBullet)) return;
-        shadows(attacker, from, (actor, box) -> box.inflate(shot.getBbWidth() * .5).clip(from, to).isPresent());
+        shadows(attacker, from, (actor, box) -> {
+            var hitbox = box.inflate(shot.getBbWidth() * .5);
+            return hitbox.contains(from) || hitbox.clip(from, to).isPresent();
+        });
     }
 
     public static boolean isDodging(LivingEntity actor) {
+        return dodgingAt(actor, actor.level().getGameTime());
+    }
+
+    static boolean dodgingAt(LivingEntity actor, long tick) {
         DodgeState state = STATES.get(actor.getUUID());
         return state != null && !(state.perfect && state.techniqueId.getPath().equals("liuyun_bu"))
-                && windowOpen(actor.level().getGameTime(), state.invulnerableUntil);
+                && windowOpen(tick, state.invulnerableUntil);
     }
 
     public static boolean phased(LivingEntity actor) {
@@ -414,14 +428,18 @@ public final class CombatDodgeService {
     public static Optional<Choice> currentChoice(ServerPlayer player) {
         var id = CombatService.getPreference(player).dodge();
         if (!id.equals(com.example.yuanxian.combat.SkillBindings.AUTO)) return currentChoice(player, id);
-        return chooseTechnique(CultivationService.getProfile(player).learnedTechniques().keySet(),
-                key -> ModCultivationRegistries.technique(player.registryAccess(), key).filter(t -> CombatCaster.eligible(player, t)));
+        var profile = CultivationService.getProfile(player);
+        return chooseTechnique(profile.learnedTechniques().keySet(),
+                key -> ModCultivationRegistries.technique(player.registryAccess(), key)
+                        .filter(t -> t.effects().flatMap(TechniqueEffects::movement).isPresent())
+                        .filter(t -> CombatCaster.eligible(player, profile, t)));
     }
 
     public static Optional<Choice> currentChoice(LivingEntity actor, ResourceLocation id) {
-        if (id == null || !CombatCaster.profile(actor).learnedTechniques().containsKey(id)) return Optional.empty();
+        var profile = CombatCaster.profile(actor);
+        if (id == null || !profile.learnedTechniques().containsKey(id)) return Optional.empty();
         return chooseTechnique(java.util.List.of(id), key ->
-                ModCultivationRegistries.technique(actor.registryAccess(), key).filter(t -> CombatCaster.eligible(actor, t)));
+                ModCultivationRegistries.technique(actor.registryAccess(), key).filter(t -> CombatCaster.eligible(actor, profile, t)));
     }
 
     public static long cooldownRemaining(ServerPlayer player) {

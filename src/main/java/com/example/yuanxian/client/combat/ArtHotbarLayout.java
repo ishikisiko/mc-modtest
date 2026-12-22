@@ -24,10 +24,11 @@ public final class ArtHotbarLayout {
     }
     private static int columns(int width) {
         int available = width/2-HOTBAR_HALF-SIDE_RESERVE-EDGE;
-        return Math.clamp((available+GAP)/(SIZE+GAP),1,4);
+        return Math.clamp((available+GAP)/(SIZE+GAP),1,5);
     }
     public static boolean fits(int width,int height) {
-        return slot(width,height,0).x() >= 2 && slot(width,height,1).x()+SIZE <= width-2 && height >= 136;
+        return slot(width,height,0).x() >= EDGE && slot(width,height,1).x()+SIZE <= width-EDGE
+                && height >= 136 && slot(width,height,7).y() >= EDGE;
     }
     public static int coverHeight(int remaining,int total,int size) {
         return (int)Math.ceil(size*Math.clamp((double)remaining/Math.max(1,total),0,1));

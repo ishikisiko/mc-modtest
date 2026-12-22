@@ -482,6 +482,7 @@ public final class CombatSessionManager {
     }
 
     public static void interruptNpc(NpcEntity npc, CombatStopReason reason, boolean preserveRecovery) {
+        CombatDodgeService.cancelPending(npc.getUUID());
         boolean charging=CombatSkillActions.charging(npc);
         CombatArtActions.stop(npc,reason.name()); CombatSkillActions.stop(npc,reason.name());
         CombatSession session = SESSIONS.get(npc.getUUID());
@@ -515,10 +516,19 @@ public final class CombatSessionManager {
         long tick = actor.level().getGameTime();
         int frame = session.actionTick(tick);
         if (CombatArtActions.traveling(actor)) return DodgeTiming.CANCEL;
-        if (session.isExternal() ? CombatArtActions.striking(actor, frame) : session.currentMove().isActiveTick(frame))
-            return DodgeTiming.WAIT_FOR_STRIKE;
-        if (!session.isExternal() && dodgeCancelAllowed(session, tick)) return DodgeTiming.RECOVERY;
-        if (session.isExternal() && !CombatArtActions.hasFollowup(actor, frame)) return DodgeTiming.CANCEL;
+        if (session.isExternal()) {
+            if (CombatArtActions.striking(actor, frame)) {
+                if (session.resolvedFrame() < frame || CombatArtActions.striking(actor, frame + 1))
+                    return DodgeTiming.WAIT_FOR_STRIKE;
+                frame++;
+            }
+            if (!CombatArtActions.hasFollowup(actor, frame))
+                return CombatArtActions.handAttack(actor) ? DodgeTiming.RECOVERY : DodgeTiming.CANCEL;
+        } else {
+            if (session.resolvedFrame() >= session.currentMove().activeEndTick() || dodgeCancelAllowed(session, tick))
+                return DodgeTiming.RECOVERY;
+            if (session.currentMove().isActiveTick(frame)) return DodgeTiming.WAIT_FOR_STRIKE;
+        }
         return session.heartContact() != null && !session.heartContact().usedDodge() ? DodgeTiming.PAUSE : DodgeTiming.CANCEL;
     }
 
@@ -531,6 +541,7 @@ public final class CombatSessionManager {
             case WAIT_FOR_STRIKE -> throw new IllegalStateException("命中帧尚未结束");
             case CANCEL -> interruptCaster(actor, CombatStopReason.DODGED, false);
             case RECOVERY -> {
+                if (session.isExternal()) CombatArtActions.finishHand(actor);
                 var stop = session.dodgeRecovery(actor.level().getGameTime());
                 broadcastStop(actor, stop.revision(), stop.reason());
                 clearCommitment(actor);
@@ -588,6 +599,7 @@ public final class CombatSessionManager {
             ServerPlayer player,
             CombatStopReason reason,
             boolean preserveRecovery) {
+        CombatDodgeService.cancelPending(player.getUUID());
         boolean cancelledCharge = CombatSkillActions.charging(player);
         if(reason==CombatStopReason.MODE_CHANGED || reason==CombatStopReason.DEATH || reason==CombatStopReason.DIMENSION_CHANGED) {
             com.example.yuanxian.combat.elemental.ElementalEffects.forget(player.getUUID());
@@ -682,6 +694,7 @@ public final class CombatSessionManager {
     }
 
     public static void removeRuntime(UUID playerId, boolean discardRecovery) {
+        CombatDodgeService.cancelPending(playerId);
         com.example.yuanxian.combat.runtime.SwordArmorBreak.forget(playerId);
         com.example.yuanxian.combat.elemental.ElementalEffects.forget(playerId);
         com.example.yuanxian.combat.runtime.CombatDisciplines.forget(playerId);

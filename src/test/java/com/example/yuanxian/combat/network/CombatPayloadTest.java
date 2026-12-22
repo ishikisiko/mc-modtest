@@ -112,7 +112,7 @@ class CombatPayloadTest {
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
         // 121 加入丹符速用意图和本人栏位同步。
-        assertEquals("121", ModPayloads.PROTOCOL_VERSION);
+        assertEquals("122", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test
@@ -164,10 +164,10 @@ class CombatPayloadTest {
     @Test
     void dodgeStartRoundTripsAndRejectsOutOfBoundsFields() {
         ResourceLocation technique = ResourceLocation.fromNamespaceAndPath("yuanxian", "taxue_wuhen");
-        CombatDodgeStartPayload start = new CombatDodgeStartPayload(42, 1_234L, -135.0F, 4.5F, 7, 7, 24, technique);
+        CombatDodgeStartPayload start = new CombatDodgeStartPayload(42, 1_234L, -135.0F, 3.5F, 7, 7, 24, technique);
         assertRoundTrip(start, CombatDodgeStartPayload.STREAM_CODEC);
         assertRoundTrip(
-                new CombatDodgeStartPayload(0, 0L, 180.0F, 0.1F, 0, 6, 0, technique),
+                new CombatDodgeStartPayload(0, 0L, 180.0F, 0.0F, 0, 6, 0, technique),
                 CombatDodgeStartPayload.STREAM_CODEC);
         assertNotNull(start.type());
 
@@ -176,7 +176,7 @@ class CombatPayloadTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new CombatDodgeStartPayload(42, -1L, 0.0F, 3.5F, 5, 6, 30, technique));
         assertThrows(IllegalArgumentException.class,
-                () -> new CombatDodgeStartPayload(42, 1L, 0.0F, 0.0F, 5, 6, 30, technique));
+                () -> new CombatDodgeStartPayload(42, 1L, 0.0F, -0.1F, 5, 6, 30, technique));
         assertThrows(IllegalArgumentException.class,
                 () -> new CombatDodgeStartPayload(42, 1L, 0.0F, Float.NaN, 5, 6, 30, technique));
         assertThrows(IllegalArgumentException.class,

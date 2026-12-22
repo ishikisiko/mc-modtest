@@ -204,7 +204,7 @@ class RowEffectsTest(Fixture):
         self.assertEqual(list(liuyun["effects"]["movement"]), list(generator.MOVEMENT_FIELDS))
         taxue = self.technique("taxue_wuhen")
         self.assertEqual(taxue["lineage"], {"previous": "yuanxian:liuyun_bu"})
-        self.assertEqual(taxue["effects"], {"movement": {"dash_distance": 4.5, "invulnerable_ticks": 7,
+        self.assertEqual(taxue["effects"], {"movement": {"dash_distance": 3.5, "invulnerable_ticks": 7,
                                                          "qi_cost": 10, "cooldown_ticks": 24}})
         self.assertEqual(list(taxue), ["translation_key", "category", "grade", "elements", "requirements",
                                        "lineage", "effects", "study"])

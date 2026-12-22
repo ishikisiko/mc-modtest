@@ -38,9 +38,9 @@ public final class ArtHitResolver {
             Vec3 contact = box.getCenter();
             if (phase.shape().equals("line")) {
                 Vec3 extents = CombatWaveResolver.extents(forward, yaw, phase.width() * .5, phase.halfHeight());
-                var intersection = CombatWaveResolver.contact(origin, origin.add(forward.scale(reach)), extents, box);
-                if (intersection.isEmpty()) return null;
-                contact = origin.add(forward.scale(reach * intersection.getAsDouble()));
+                var fraction = CombatWaveResolver.contact(origin, origin.add(forward.scale(reach)), extents, box);
+                if (fraction.isEmpty()) return null;
+                contact = origin.add(forward.scale(reach * fraction.getAsDouble()));
             } else if (phase.shape().equals("fan")) {
                 Vec3 delta = contact.subtract(origin);
                 double verticalExtent = Math.abs(localUp.y) * box.getYsize() * .5

@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.217.0
+
+- 在 H → 技能中分别装备闪身和护身。修行战斗模式下按左 Alt 闪身，按住 F 护身，退出该模式后 F 仍可交换副手。五行护体改在护身栏选用，五行遁术继续使用技能键。
+- 六门闪身都支持空闪、贴墙原地闪、起手或蓄力时暂停续招、收招时保留连段。起闪后 4 刻内，敌方直接攻击命中本人或起步处的判定影可触发完美闪避。踏风步在空闪避开攻击后追加一次空闪，先天剑心沿用同一套完美判定。
+- 新增截锋式、拦门式、抱山式、守拙式。筑基至化神新增游龙身、惊鸿步、照影身、太虚身和沉岳身、周天罡气、金蝉身、不坏身。配方和操作见游戏指南「闪身、护身与韧性」。
+- 玩家、修士和敌人受击时累积削韧，韧性耗尽才失衡并打断当前招式。重招、霸体、境界差和护身会影响削韧。修士会根据来袭的招式与飞行物选择闪身或护身。
+
 ## 0.216.0
 
 - 《剑气诀》蓄力时按正常步行的 40% 移动，松手即恢复。挥剑 5 刻后可以接其他动作。已发出的剑气沿原方向飞行，换手或受击不再截断它，本招再次施放的时间不变。

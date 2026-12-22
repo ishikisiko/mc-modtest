@@ -665,6 +665,16 @@ def plan(root: Path = ROOT, source_dir: Path = SOURCE_DIR) -> Plan:
             "result": {"id": s.rid("manual_movement_" + grade), "count": 1,
                        "components": {s.rid("technique"): s.rid(row["id"])}},
         })
+        recipe_id = s.rid("manual_" + row["id"])
+        result.files[DATAPACK_REL.parent / "advancement/recipes" / f"manual_{row['id']}.json"] = dump({
+            "parent": "minecraft:recipes/root",
+            "criteria": {
+                "has_book": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:book"}]}},
+                "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": recipe_id}},
+            },
+            "requirements": [["has_book", "has_the_recipe"]],
+            "rewards": {"recipes": [recipe_id]},
+        })
     result.files[WORLD_SIM_REL / "heritages.json"] = world_sim_heritages(s)
     entries = lang_entries(s)
     preserved = {f"cultivation.technique.{s.namespace}.{h}" for h in hand_written}

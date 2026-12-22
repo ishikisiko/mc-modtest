@@ -248,9 +248,9 @@ class TechniqueDirectoryTest(unittest.TestCase):
         from collections import Counter
 
         spells = [row for row in self.entries.values() if row['group'] == 'elemental']
-        self.assertEqual({'metal': 21, 'wood': 22, 'water': 21, 'fire': 22, 'earth': 21},
+        self.assertEqual({'metal': 20, 'wood': 21, 'water': 20, 'fire': 21, 'earth': 20},
                          Counter(row['route'] for row in spells))
-        self.assertEqual({'basic': 5, 'ward': 5, 'burst': 5, 'field': 5, 'escape': 5, 'aura': 1, 'realm': 81},
+        self.assertEqual({'basic': 5, 'burst': 5, 'field': 5, 'escape': 5, 'aura': 1, 'realm': 81},
                          Counter(row['kind'] for row in spells))
         self.assertTrue(all(row['category'] == 'active' and row['source'] for row in spells))
         self.assertEqual('active', self.technique('taibai_jianjing')['group'])
@@ -261,7 +261,7 @@ class TechniqueDirectoryTest(unittest.TestCase):
         for realm in ('nascent_soul', 'spirit_transformation'):
             self.assertEqual(20, sum(row['realm_id'] == 'yuanxian:' + realm for row in spells))
 
-    def test_hand_combos_and_escape_actions_are_distinct_from_active_wards(self):
+    def test_hand_combos_and_escape_actions_are_distinct_from_guards(self):
         for id, steps in [('jinmang_shu', 3), ('lingzhong_shu', 3), ('shuiren_shu', 4),
                           ('linghuo_shu', 3), ('yandan_shu', 2)]:
             basic = self.technique(id)
@@ -397,7 +397,7 @@ class TechniqueDirectoryTest(unittest.TestCase):
             with self.subTest(id=id):
                 stats = dict(self.technique(id)['effect']['stats'])
                 self.assertEqual('0 点', stats['地面闪避耗灵'])
-                self.assertEqual(f'{cost} 点（需有空中闪避资格）', stats['空中闪避耗灵'])
+                self.assertEqual(f'{cost} 点（每次腾空一次）', stats['空中闪避耗灵'])
                 self.assertIn('地面与空中共享冷却', stats)
                 self.assertNotIn('基础耗灵', stats)
 
@@ -475,7 +475,7 @@ class TechniqueDirectoryTest(unittest.TestCase):
             self.assertIn(('sword_intent', '消耗'), [(t['id'], t['role']) for t in self.technique(id)['traits']])
         ward_members = {entry['category'] for entry in self.entries.values()
                         if any(trait['id'] == 'ward' for trait in entry['traits'])}
-        self.assertEqual({'core', 'active'}, ward_members)
+        self.assertEqual({'core', 'movement'}, ward_members)
         self.assertEqual([], self.technique('tiegu_gong')['traits'])
         for id, tag, chapters in (('taibai_jianjing', '追击', 4), ('qing_di_chang_sheng_lu', '侵蚀', 6),
                                   ('wanjie_jinshen_jue', '护盾', 4)):

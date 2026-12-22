@@ -1,6 +1,7 @@
 """战斗栏专属图、通用操作图和按兵器、招式区分的小图标。"""
 from io import BytesIO
 from PIL import Image, ImageDraw
+from .defense_icons import DEFENSE_ICONS, draw_defense
 
 ICONS = {'qinglian_jiange':'lotus', 'huifeng_jianzhen':'wind', 'canglong_chushui':'dragon',
          'hengsao_qianjun':'sweep', 'bengshan_jin':'mountain', 'jingang_zhen':'ward', 'wave':'wave', 'dodge':'dodge', 'unavailable':'empty'}
@@ -145,7 +146,9 @@ def icon(kind):
         d.polygon([(17,49),(22,49),(47,17),(48,7),(39,13)],fill=shadow)
         d.polygon([(21,47),(25,45),(47,10),(41,14)],fill=white)
         line([(16,40),(29,50)],gold,4);line([(21,47),(13,58)],'#c6a36c',5)
-    if kind in WEAPON_ICONS:
+    if kind in DEFENSE_ICONS:
+        draw_defense(d, kind)
+    elif kind in WEAPON_ICONS:
         weapon_icon(d,kind)
     elif kind=='lotus':
         for pts in [[(28,36),(21,18),(30,23),(34,34)],[(27,37),(8,27),(11,39),(26,45)],[(34,36),(40,23),(48,23),(41,41)]]:

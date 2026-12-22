@@ -288,12 +288,12 @@ public final class NpcSkillRuntime {
         boolean attack = target instanceof BeastEntity beast
                 ? beast.getTarget() == npc && beast.strikeNear(window)
                 : CombatSessionManager.strikeNear(target, npc, window);
-        boolean shot = !attack && npc.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
+        boolean shot = !attack && !npc.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
                 npc.getBoundingBox().inflate(NpcCombatRules.get().escapeDistance()), projectile ->
                         projectile.getOwner() == target && projectile.getDeltaMovement().lengthSqr() > 0
                                 && npc.getBoundingBox().inflate(projectile.getBbWidth() / 2)
                                 .clip(projectile.position(), projectile.position().add(
-                                        projectile.getDeltaMovement().scale(window))).isPresent()).size() > 0;
+                                        projectile.getDeltaMovement().scale(window))).isPresent()).isEmpty();
         if (!attack && !shot || !npc.hasLineOfSight(target)) {
             CombatGuardService.clear(npc.getUUID());
             return false;

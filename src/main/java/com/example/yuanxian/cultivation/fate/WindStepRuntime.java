@@ -81,13 +81,13 @@ public final class WindStepRuntime {
 
     public static void tick(MinecraftServer server) {
         for (LivingEntity player : FateActors.all(server)) {
+            var fates = FateService.state(player);
             if (!player.isAlive() || player.isRemoved()
-                    || player instanceof com.example.yuanxian.entity.npc.NpcEntity && !FateService.state(player).confirmed()) {
+                    || player instanceof com.example.yuanxian.entity.npc.NpcEntity && !fates.confirmed()) {
                 clear(player);
                 continue;
             }
-            if (!FateService.state(player).windStep().airSpent()
-                    && !FateService.state(player).windStep().extraGranted()
+            if (!fates.windStep().airSpent() && !fates.windStep().extraGranted()
                     && !SPEED_UNTIL.containsKey(player.getUUID())) {
                 LANDINGS.remove(player.getUUID());
                 continue;
@@ -96,10 +96,9 @@ public final class WindStepRuntime {
             boolean standing = !player.isPassenger() && (!(player instanceof ServerPlayer user) || !user.isSpectator() && !user.getAbilities().flying) && grounded(player);
             Landing previous = LANDINGS.get(player.getUUID());
             if (stableLanding(previous, now, player.getY(), player.level().dimension().location(), standing)) {
-                FateState state = FateService.state(player);
-                WindStepState landed = state.windStep().landed();
-                if (!landed.equals(state.windStep()))
-                    CultivationService.replaceFates(player, state.withWindStep(landed), false);
+                WindStepState landed = fates.windStep().landed();
+                if (!landed.equals(fates.windStep()))
+                    CultivationService.replaceFates(player, fates.withWindStep(landed), false);
             }
             LANDINGS.put(player.getUUID(),
                     new Landing(now, player.getY(), player.level().dimension().location(), standing));

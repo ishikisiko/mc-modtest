@@ -15,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +33,25 @@ public final class CombatDamageService {
 
     private static final ThreadLocal<Entity> DERIVED_TARGET = new ThreadLocal<>();
     private static final ThreadLocal<PrimaryAttribution> PRIMARY = new ThreadLocal<>();
+    private record Contact(ServerPlayer attacker, Entity target) {}
+    private static final ThreadLocal<Contact> CHECKING = new ThreadLocal<>();
+
+    /** 已经出手的剑气仍要经过原版和其他模组的攻击许可，不能被当作新的普攻按键。 */
+    public static boolean checkingContact(Player player, Entity target) {
+        var contact = CHECKING.get();
+        return contact != null && contact.attacker() == player && contact.target() == target;
+    }
+
+    private static boolean permitted(ServerPlayer player, Entity target) {
+        var previous = CHECKING.get();
+        CHECKING.set(new Contact(player, target));
+        try {
+            return CommonHooks.onPlayerAttackTarget(player, target);
+        } finally {
+            if (previous == null) CHECKING.remove(); else CHECKING.set(previous);
+        }
+    }
+
     static final class PrimaryAttribution {
         private final Entity target;
         private final DamageSource source;
@@ -173,7 +193,7 @@ public final class CombatDamageService {
         if (!Float.isFinite(reactionYaw)) throw new IllegalArgumentException("Non-finite reaction yaw");
         Entity owner = CombatTargets.owner(target);
         if (!CombatTargets.physicalTarget(target)
-                || (!derived && attacker instanceof ServerPlayer player && !CommonHooks.onPlayerAttackTarget(player, target))
+                || (!derived && attacker instanceof ServerPlayer player && !permitted(player, target))
                 || !CombatActors.mayHarm(attacker, owner)
                 || !target.isAttackable()
                 || target.skipAttackInteraction(attacker)) {

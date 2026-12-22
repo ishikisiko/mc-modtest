@@ -177,6 +177,7 @@ public final class NpcCombatRuntime {
     }
 
     public static void disengage(NpcEntity npc) {
+        com.example.yuanxian.combat.runtime.CombatDodgeService.clear(npc.getUUID());
         CombatSessionManager.interruptNpc(npc, CombatStopReason.DISALLOWED, true);
         npc.setTarget(null); npc.getNavigation().stop();
         engage(npc, NpcPhoenixRuntime.active(npc));

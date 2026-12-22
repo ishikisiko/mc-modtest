@@ -13,11 +13,11 @@ CATEGORIES = {
     'core': ('心法', '攻、防守、灵力与修炼三个栏位各可装备一门心法。'),
     'active': ('武技', '带有五行属性的剑诀仍归入剑类，施放时需要持剑。'),
     'elemental': ('五行', '学会本系常用技后，在修炼战斗模式下空手或手持照水镜、赤玉葫芦，按住左键掐诀。按 H 打开「技能」切换系别。'),
-    'movement': ('身法', '身法决定闪避距离、无敌时间、耗灵和冷却。'),
+    'movement': ('身法', '在 H → 技能里各选一门闪身和护身。按左 Alt 闪身，按住 F 护身。'),
     'legacy': ('遗迹绝技', '四处遗迹各有一门传承绝技，施展条件见招式详情。'),
 }
 ELEMENTAL_KINDS = {
-    'basic': '常用技与普攻', 'ward': '护体', 'burst': '爆发', 'field': '范围技',
+    'basic': '常用技与普攻', 'burst': '爆发', 'field': '范围技',
     'escape': '遁法', 'aura': '火环', 'realm': '境界绝技',
 }
 # 沿用五行演示里的开场招式。可播放清单由实际带有 preview 的功法决定。
@@ -161,16 +161,39 @@ def legacy_core_stats(definition, effects, world_rules, element_names):
     return [('行气路线', {'xiaozhoutian': '小周天'}.get(route, route)), *stats]
 
 
-def movement_stats(effects):
+def movement_stats(effects, rules):
     if not effects:
         return []
     return [
         ('最大闪避距离', blocks(effects['dash_distance'])),
+        ('出招途中闪身距离', blocks(rules['combatDistance'])),
         ('无敌时间', seconds(effects['invulnerable_ticks'])),
+        ('完美闪避时限', seconds(rules['perfectTicks'])),
         ('地面闪避耗灵', '0 点'),
-        ('空中闪避耗灵', f"{effects['qi_cost']} 点（需有空中闪避资格）"),
+        ('空中闪避耗灵', f"{effects['qi_cost']} 点（每次腾空一次）"),
         ('地面与空中共享冷却', seconds(effects['cooldown_ticks'])),
     ]
+
+
+def guard_stats(guard, rules, name):
+    stats = [
+        ('需要手持', {'sword': '剑', 'spear': '枪', 'fist': '拳套'}.get(guard.get('weapon'), '不限')),
+        ('防护方向', '全身' if guard.get('all_around') else '正面'),
+        ('护体减伤', fraction_percent(guard['reduction'])),
+        ('远程减伤', fraction_percent(guard['ranged'])),
+        ('移动速度', fraction_percent(guard['speed'])),
+        ('护身时能否出招', '能' if guard.get('casting') else '不能'),
+    ]
+    if name == 'buhuai_shen':
+        stats.extend([('每击最多承伤', '最大生命的' + fraction_percent(rules['bodyDamageLimit'])),
+                      ('最长持续时间', seconds(rules['bodyTicks']))])
+    else:
+        absorbed = rules['absorbedPerQi'] / guard.get('cost_scale', 1)
+        stats.extend([('单次防护上限', f"{rules['guardCap']} 点来伤"),
+                      ('挡伤耗灵', f'每挡下 {absorbed:g} 点消耗 1 灵力，向上取整')])
+    if guard.get('reserve_ticks'):
+        stats.append(('每层本系势提高上限', f"{rules['capPerCharge']} 点"))
+    return stats
 
 
 def wave_stats(wave, cost):
@@ -266,20 +289,6 @@ def elemental_stats(art, rules):
         stats.extend([('火环半径', blocks(spell['radius'])),
                       ('持续时间', seconds(rules['fire_ring_ticks'])),
                       ('灼伤倍率', multiplier(spell['damage_multiplier']))])
-    elif role == 'ward':
-        stats.append(('效果形状', SHAPES[shape]))
-        stats.extend([
-            ('护体减伤', percent(spell['ward_fraction'] * 100)),
-            ('护体基础时间', seconds(spell['ward_ticks'])),
-            ('每层本系势延长', seconds(spell['ward_ticks_per_charge'])),
-            ('五系护体共享冷却', seconds(rules['ward_shared_cooldown_ticks'])),
-        ])
-        if spell['heal_per_charge'] > 0:
-            stats.append(('每层本系势治疗倍率', multiplier(spell['heal_per_charge'])))
-        if spell['speed_bonus'] > 0:
-            stats.append(('移动速度加成', percent(spell['speed_bonus'] * 100)))
-        if spell['push'] > 0:
-            stats.append(('击退范围半径', blocks(spell['radius'])))
     else:
         stats.extend([
             ('效果形状', SHAPES[shape]),
@@ -677,6 +686,7 @@ def build(root: Path):
     aptitudes = read_json(data / 'aptitudes/rules.json')
     growth = read_json(data / 'cultivation/technique_growth.json')
     combat = data / 'combat'
+    defense = read_json(combat / 'defense.json')
     # 与 ArtDefinition 的注册顺序一致。五境招式由时间轴提供，旧的三份表只覆盖其中一半。
     timelines = {'yuanxian:' + art['id']: art for art in realm_arts(root, verbose=False)['arts']}
     elemental = read_json(root / 'tools/elemental_arts/arts.json')
@@ -740,8 +750,20 @@ def build(root: Path):
             else:
                 effect = {'name': '心法效果', 'stats': legacy_core_stats(definition, core, world_rules, elements)}
         elif category == 'movement':
-            stats = movement_stats(effects.get('movement'))
-            effect = {'name': '闪避效果' if stats else '效果待配置', 'stats': stats}
+            name = id.split(':')[1]
+            if 'guard' in effects:
+                stats = guard_stats(effects['guard'], defense, name)
+                title = '护身'
+            else:
+                stats = movement_stats(effects.get('movement'), defense)
+                title = '闪身'
+            if special := defense['specials'].get(name):
+                if special['cost']:
+                    stats.append(('特殊效果耗灵', f"{special['cost']} 点"))
+                stats.append(('特殊效果间隔', seconds(special['cooldown'])))
+            effect = {'name': title, 'stats': stats, 'note': labels[f'combat.yuanxian.art.{name}.description']}
+            if (data / 'recipe' / f'manual_{name}.json').is_file():
+                entry['source'] = '工作台合成'
         else:
             weapon_name = f'{school_name}类' if school and school.get('weapon_family') else '不限'
             if id in timelines:
