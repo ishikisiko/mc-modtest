@@ -89,9 +89,10 @@ public final class CombatDamageService {
         double poise(PoiseRules rules) {
             if (cast == null) return rules.projectile();
             double points = !external ? rules.basic(move.reaction().hitstunTicks())
-                    : cast.technique() == null ? rules.basic(rules.handSpell())
+                    : cast.technique() == null ? cast.handPoise()
                     : rules.techniques().getOrDefault(cast.technique().getPath(), rules.projectile());
-            return cast.claimPoise(target.getId(), points, rules.castLimit(points));
+            return cast.claimPoise(target.getId(), points,
+                    cast.technique() == null ? points : rules.castLimit(points));
         }
     }
 

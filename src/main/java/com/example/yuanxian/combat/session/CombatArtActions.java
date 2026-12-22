@@ -82,7 +82,8 @@ public final class CombatArtActions {
         }
         Entry(LivingEntity player, ArtDefinition art, CombatSession session, long spiritSpent, ElementalCombos.Step hand) {
             this.hand = hand;
-            this.heartContact = new CombatSession.HeartContact(hand == null ? art.id() : null, spiritSpent);
+            this.heartContact = hand == null ? new CombatSession.HeartContact(art.id(), spiritSpent)
+                    : CombatSession.HeartContact.hand(PoiseRules.get().hand(art.id(), hand.number()));
             this.art=art;this.held=player.getMainHandItem();this.slot=CombatCaster.slot(player);
             this.dimension=player.level().dimension().location();this.session=session;
             this.paidArt=spiritSpent>0;

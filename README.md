@@ -3016,7 +3016,7 @@ sheets and candidates for the owner: `out/preview/xuantie_gauntlet/index.html`.
 
 起闪后的前 4 刻，敌人的直接攻击命中本人或起点的判定影，都会触发一次完美闪避。流云步此时可以立即出手，踏雪无痕有更长的基础保护。惊鸿步受击后可补闪并清除普通闪身冷却，补闪本身有独立间隔。
 
-韧性耗尽会打断动作并造成失衡。普攻只磨韧性，同境界荒林尸要接满一套五式剑招才会失衡，重招和截锋式能更快打断它。修士也会用闪身和护身应对来袭。[秘籍配方和各门效果](guidebook/getting_started/movement.md) · [服务端判定与数据位置](docs/ai-kb/42_movement_dodge.md)
+韧性耗尽会打断动作并造成失衡。普攻只磨韧性，同境界荒林尸要接满一套五式剑招才会失衡，破韧绝技和截锋式能更快打断它。修士也会用闪身和护身应对来袭。[秘籍配方和各门效果](guidebook/getting_started/movement.md) · [服务端判定与数据位置](docs/ai-kb/42_movement_dodge.md)
 
 ### Movement Dodge (0.40.0)
 

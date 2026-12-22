@@ -66,6 +66,15 @@ public final class CombatSession {
         private java.util.Map<Integer, Double> poiseByTarget;
         private boolean dragonStep;
         private boolean usedDodge;
+        private double handPoise;
+
+        /** 掐诀不属于某门绝技的施放，单独带上这一段的削韧。 */
+        public static HeartContact hand(double poise) {
+            var contact = new HeartContact(null);
+            contact.handPoise = poise;
+            return contact;
+        }
+        public double handPoise() { return handPoise; }
 
         public HeartContact(ResourceLocation technique) { this(technique, 0); }
         public HeartContact(ResourceLocation technique, long spiritSpent) {

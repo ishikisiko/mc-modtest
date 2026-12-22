@@ -32,6 +32,9 @@ class ElementalCombosTest {
         for (var book : ElementalCombos.books()) {
             var art = ArtDefinition.find(book).orElseThrow();
             int count = counts.get(book.getPath());
+            var poise = com.example.yuanxian.combat.runtime.PoiseRules.get().hands().get(book.getPath());
+            assertEquals(count, poise.size());
+            assertTrue(poise.getLast() > poise.getFirst());
             assertTrue(art.elemental().orElseThrow().gainsCharge());
             assertTrue(art.qiCost()>0 && art.cooldownTicks()>0);
             for (int n=1; n<=count; n++) {

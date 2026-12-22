@@ -1,6 +1,7 @@
 package com.example.yuanxian.combat.runtime;
 
 import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.session.CombatSession;
 import com.example.yuanxian.cultivation.data.TechniqueEffects;
 import com.example.yuanxian.cultivation.fate.WindStepState;
@@ -43,7 +44,7 @@ class CombatDefenseTest {
     }
 
     private static int swordHits(PoiseRules rules, int capacity) {
-        var moves = CombatStyles.bundled().find(ResourceLocation.parse("yuanxian:basic_sword")).orElseThrow().moves();
+        var moves = CombatStyles.bundled().style(ResourceLocation.parse("yuanxian:basic_sword")).orElseThrow().moves();
         var meter = new PoiseMeter();
         for (int n = 0; ; n++) {
             if (meter.hit(n * 12L, rules.basic(moves.get(n % moves.size()).reaction().hitstunTicks()), capacity, 14, rules))

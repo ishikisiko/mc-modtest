@@ -12,8 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 /** 身体基础值与招式的每段削韧都由同一份战斗数据定义。 */
 public record PoiseRules(int recoveryTicks, int graceTicks, int stunTicks, int bossStunTicks,
                          int heavyWindup, double heavyFactor, double weakerFactor, double strongerFactor,
-                         int player, int melee, int projectile, int heavy, int handSpell,
-                         double basicFactor, int castHits, int castLimit,
+                         int player, int melee, int projectile, int heavy,
+                         double basicFactor, int castHits, int castLimit, Map<String, List<Integer>> hands,
                          Map<String, Tier> tiers, Map<String, Integer> techniques) {
     public record Tier(int capacity, List<String> entities) {
         public Tier {
@@ -26,9 +26,12 @@ public record PoiseRules(int recoveryTicks, int graceTicks, int stunTicks, int b
         if (recoveryTicks <= 0 || graceTicks <= 0 || stunTicks <= 0 || bossStunTicks <= 0
                 || heavyWindup <= 0 || !(heavyFactor >= 1 && heavyFactor <= 5)
                 || !(weakerFactor > 0 && weakerFactor <= 1) || !(strongerFactor >= 1 && strongerFactor <= 5)
-                || player <= 0 || melee <= 0 || projectile <= 0 || heavy <= 0 || handSpell <= 0
+                || player <= 0 || melee <= 0 || projectile <= 0 || heavy <= 0
                 || !(basicFactor > 0 && basicFactor <= 1) || castHits <= 0 || castLimit <= 0)
             throw new IllegalArgumentException("韧性参数无效");
+        if (hands.values().stream().anyMatch(steps -> steps.isEmpty() || steps.stream().anyMatch(n -> n <= 0)))
+            throw new IllegalArgumentException("掐诀削韧无效");
+        hands = Map.copyOf(hands);
         tiers = Map.copyOf(tiers);
         techniques = Map.copyOf(techniques);
         if (!tiers.keySet().containsAll(List.of("beast", "cultivator", "boss"))
@@ -67,10 +70,13 @@ public record PoiseRules(int recoveryTicks, int graceTicks, int stunTicks, int b
         return Holder.ENTITIES.getOrDefault(id, tiers.get("beast"));
     }
 
-    /** 普攻和掐诀只磨韧性，打断招式主要靠重招、截锋式或连续压制。 */
+    /** 掐诀按段削韧，收尾最重。段数与连段数据逐项对应。 */
+    public double hand(ResourceLocation book, int step) { return hands.get(book.getPath()).get(step - 1); }
+
+    /** 兵器普攻只磨韧性，打断招式主要靠破韧绝技、截锋式或连续压制。 */
     double basic(double points) { return points * basicFactor; }
 
-    /** 多段绝技对同一目标只计前几段，重招仍受总上限约束。 */
+    /** 多段绝技对同一目标只计前几段，破韧绝技仍受总上限约束。 */
     public double castLimit(double points) { return Math.min(castLimit, points * castHits); }
 
     double scale(int attacker, int defender) {

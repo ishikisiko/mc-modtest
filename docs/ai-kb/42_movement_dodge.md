@@ -11,11 +11,11 @@
 
 ## 韧性和伤害
 
-`combat/poise.json` 按 `beast/index.json` 的实体 ID 为 69 种敌人分档，玩家单独配置，修士使用 `cultivator` 档。主动技能表覆盖 `ArtDefinition.all()` 中的 166 门绝技和剑气诀。15 式普攻取各自 `reaction.hitstun_ticks` 乘 `basicFactor`，掐诀和玩家的原版近战也乘这个系数。`CombatSession.HeartContact` 按本次施放和目标记录额度，后续阶段、投影和剑气沿用原记录。每次施放对同一目标最多计 `castHits` 段，总数不超过 `castLimit`。0.217.1 按同境界普攻的击杀次数重排敌人上限：只用普攻时，一般到临死前后才失衡一次。
+`combat/poise.json` 按 `beast/index.json` 的实体 ID 为 69 种敌人分档，玩家单独配置，修士使用 `cultivator` 档。主动技能表覆盖 `ArtDefinition.all()` 中的 166 门绝技和剑气诀。15 式普攻取各自 `reaction.hitstun_ticks` 乘 `basicFactor`，玩家的原版近战也乘这个系数。掐诀按 `hands` 的分段数值结算，段数与 `elemental_arts.json` 的 `combos` 对应。`CombatSession.HeartContact` 按本次施放和目标记录额度，后续阶段、投影和剑气沿用原记录。每次施放对同一目标最多计 `castHits` 段，总数不超过 `castLimit`。0.217.1 按同境界普攻的击杀次数重排敌人上限：只用普攻时，一般到临死前后才失衡一次。
 
 1. `CombatEvents` 对同一次来伤先检查闪身，再检查护身。`CombatImpact` 区分直接攻击、周期伤害和穿透来源。减免后保留原有肉身防御、护甲和护盾流程。
 2. `LivingDamageEvent.Post` 的实际正伤害触发削韧。`CombatDamageService` 以目标、伤害来源与容器深度匹配主击；护身用本次 `DamageContainer` 传递削韧倍率。闪掉攻击或完全抵消伤害不削韧。NeoForge 21.1.233 在来伤取消时会提前返回，`CancelledDamageMixin` 在所有监听器返回后仅弹出当前取消的伤害容器。
-3. `CombatReactionService` 根据大境界差、霸体、重招前摇和护身结算。`PoiseMeter` 分别记录累计损失、恢复时限与起身保护。普通顿帧只暂停动作。失衡才打断招式、执行本次击退并进入硬直。首领有单独时长，已有专属破绽和霸体窗口保留。
+3. `CombatReactionService` 根据大境界差、霸体、慢招前摇和护身结算。`PoiseMeter` 分别记录累计损失、恢复时限与起身保护。普通顿帧只暂停动作。失衡才打断招式、执行本次击退并进入硬直。首领有单独时长，已有专属破绽和霸体窗口保留。
 
 ## 闪身时序
 
