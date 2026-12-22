@@ -1,6 +1,7 @@
 package com.example.yuanxian.forging;
 
 import com.example.yuanxian.item.ForgingHammerItem;
+import com.example.yuanxian.item.ForgingMaterialItem;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.item.ModItems;
 import net.minecraft.core.MappedRegistry;
@@ -52,7 +53,10 @@ class PhysicalWorkshopTest {
                     if(!items.containsKey(id))Registry.register(items,id,new FoundryMaterialItem(new Item.Properties(),f.id(),true));
                 }
                 if(!items.containsKey(ModItems.FORGING_HAMMER.getId()))Registry.register(items,ModItems.FORGING_HAMMER.getId(),new ForgingHammerItem(new Item.Properties()));
-                if(!items.containsKey(ModItems.XUANTIE_INGOT.getId()))Registry.register(items,ModItems.XUANTIE_INGOT.getId(),new Item(new Item.Properties()));
+                var xuantie = ModItems.XUANTIE_INGOT.getId();
+                if (!items.containsKey(xuantie)) {
+                    Registry.register(items, xuantie, new ForgingMaterialItem(new Item.Properties(), xuantie.getPath()));
+                }
             } finally { items.freeze(); }
         }
     }

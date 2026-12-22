@@ -2,6 +2,7 @@ package com.example.yuanxian.forging;
 
 import com.example.yuanxian.block.ModBlocks;
 import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.item.ModItems;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -37,7 +38,7 @@ class FoundryLifecycleTest {
     }
     @BeforeEach void materials(){
         BuiltInRegistries.ITEM.bindTags(Map.of(FUEL,List.of(Items.COAL.builtInRegistryHolder()),
-                XUANTIE,List.of(com.example.yuanxian.item.ModItems.XUANTIE_INGOT.get().builtInRegistryHolder())));
+                XUANTIE,List.of(ModItems.XUANTIE_INGOT.get().builtInRegistryHolder())));
     }
     @AfterEach void clear(){BuiltInRegistries.ITEM.bindTags(Map.of(FUEL,List.of(), XUANTIE,List.of()));}
     private static void field(Object object,String name,Object value)throws Exception{
@@ -66,7 +67,7 @@ class FoundryLifecycleTest {
             assertFalse(WorkshopRules.get().craft(recipe.id()).requires_pattern());
             var tool = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(recipe.output())));
             assertEquals(1, ForgedEquipment.repairCosts(tool).get(material));
-            assertTrue(tool.getItem().isValidRepairItem(tool, new ItemStack(com.example.yuanxian.item.ModItems.XUANTIE_INGOT.get())));
+            assertTrue(tool.getItem().isValidRepairItem(tool, new ItemStack(ModItems.XUANTIE_INGOT.get())));
             assertFalse(tool.getItem().isValidRepairItem(tool, new ItemStack(Items.IRON_INGOT)));
         });
     }
