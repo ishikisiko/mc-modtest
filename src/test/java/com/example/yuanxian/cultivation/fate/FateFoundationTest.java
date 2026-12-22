@@ -1,19 +1,31 @@
 package com.example.yuanxian.cultivation.fate;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.example.yuanxian.aptitude.AptitudeLearning;
+import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.cultivation.SpiritualRoot;
 import com.example.yuanxian.cultivation.CultivationProfile;
+import com.example.yuanxian.cultivation.TechniqueProgress;
+import com.example.yuanxian.cultivation.data.HeartMethod;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.data.TechniqueCategory;
+import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.network.CultivationSnapshotPayload;
 import com.example.yuanxian.cultivation.network.FateIntentPayload;
 import com.example.yuanxian.cultivation.network.AwakeningOpenPayload;
 import com.example.yuanxian.cultivation.network.AwakeningClosePayload;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.Lifecycle;
 import io.netty.buffer.Unpooled;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -73,6 +85,57 @@ class FateFoundationTest {
         assertTrue(seen.containsAll(pool.keySet()));
         assertEquals("", FateSelection.validate(List.of("yuanxian:flawless_dao_heart",
                 "yuanxian:robust", "yuanxian:bright"), pool, 8, true));
+    }
+    @Test void sacredEarthGrantsTheHeartBeforeQiRefiningAndPreservesExistingTraining() throws Exception {
+        var data = Path.of("src/main/resources/data/yuanxian/yuanxian");
+        var fate = FateDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(
+                Files.readString(data.resolve("innate_fate/sacred_earth_embryo.json")))).getOrThrow();
+        var heart = TechniqueDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(
+                Files.readString(data.resolve("technique/sacred_earth_heart.json")))).getOrThrow();
+        var id = FateReworkRules.HEART_ID;
+        var fates = new MappedRegistry<>(ModCultivationRegistries.INNATE_FATES, Lifecycle.stable());
+        Registry.registerForHolder(fates, ResourceLocation.parse(SacredHeart.FATE), fate);
+        fates.freeze();
+        var techniques = new MappedRegistry<>(ModCultivationRegistries.TECHNIQUES, Lifecycle.stable());
+        Registry.registerForHolder(techniques, id, heart);
+        techniques.freeze();
+        var registries = new RegistryAccess.ImmutableRegistryAccess(List.of(fates, techniques));
+
+        var candidates = List.of(SacredHeart.FATE, "yuanxian:robust", "yuanxian:bright",
+                "yuanxian:lightfoot", "yuanxian:beast_hunter", "yuanxian:unyielding");
+        var draft = FateState.empty().choice(candidates, "", List.of(), false, 1);
+        var pool = new TreeMap<>(defs);
+        pool.put(SacredHeart.FATE, fate);
+        var confirmed = FateSelection.transition(draft, 2, draft.revision(), 1, pool, 8, FateRules.bundled(), new Random(1));
+        var skipped = FateSelection.transition(draft, 2, draft.revision(), 0, pool, 8, FateRules.bundled(), new Random(1));
+        var basic = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID;
+        var profile = CultivationProfile.defaultProfile()
+                .withSpiritualRoot(new SpiritualRoot(Map.of(ModCultivationRegistries.FIRE_ELEMENT_ID, 90)))
+                .learnTechnique(basic, TechniqueCategory.CORE);
+        assertTrue(fate.eligible(profile.spiritualRoot()));
+        assertSame(profile, SacredHeart.inherit(registries, profile, draft));
+        assertSame(profile, SacredHeart.inherit(registries, profile, skipped));
+        var missingHeart = new RegistryAccess.ImmutableRegistryAccess(List.of(fates));
+        assertThrows(IllegalArgumentException.class, () -> SacredHeart.inherit(missingHeart, profile, confirmed));
+
+        int highestStart = AptitudeRules.get().rootRange(1)[1];
+        var ordinary = TechniqueDefinition.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(
+                Files.readString(data.resolve("technique/qing_tian_bu_dong_jing.json")))).getOrThrow();
+        var shortfall = AptitudeLearning.shortfall(registries, ordinary, element -> highestStart).orElseThrow();
+        assertEquals("earth", shortfall.id());
+        assertEquals(shortfall, AptitudeLearning.shortfall(registries, heart, element -> highestStart).orElseThrow());
+        var inherited = SacredHeart.inherit(registries, profile, confirmed);
+        assertEquals(TechniqueProgress.ZERO, inherited.learnedTechniques().get(id));
+        assertEquals(Optional.of(basic), inherited.activeCoreTechnique());
+        assertTrue(inherited.equippedHeart(HeartMethod.Slot.DEFENSE).isEmpty());
+        assertNull(SacredHeart.stage(inherited));
+
+        var advanced = profile.withRealmAndStage(ModCultivationRegistries.QI_REFINING_REALM_ID,
+                ModCultivationRegistries.QI_REFINING_1_STAGE_ID);
+        var restored = SacredHeart.inherit(registries, advanced, confirmed);
+        assertNotNull(SacredHeart.stage(restored));
+        var trained = restored.withTechniqueMastery(id, 123).withCombatHeart(HeartMethod.Slot.DEFENSE, id);
+        assertSame(trained, SacredHeart.inherit(registries, trained, confirmed));
     }
     @Test void eligibilityRespectsPurityAndRootCount() {
         var def = new FateDefinition("name", "desc", 5, 6, "body", true, Map.of(),

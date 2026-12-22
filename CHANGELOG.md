@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.218.1-fix1
+
+- 修复了选择厚土圣胎后因土灵根不足而漏学《厚土镇岳经》的问题。确认天命时直接学会这门防守心法，进入炼气期后可以装备。已确认厚土圣胎但缺少心法的角色会在登录时自动补学。
+
 ## 0.218.1
 
 - 更新了通用和八洲共 18 种行尸与骸弓的外观。每款保留独立的头饰、衣装和武器轮廓。镜头距怪物 24 格起改画简化模型，发光层只绘制带有亮纹的面。

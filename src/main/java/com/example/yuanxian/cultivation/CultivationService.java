@@ -11,6 +11,8 @@ import com.example.yuanxian.cultivation.data.HeartMethod.Slot;
 import com.example.yuanxian.cultivation.data.RealmDefinition;
 import com.example.yuanxian.cultivation.data.SpiritualElementDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
+import com.example.yuanxian.cultivation.fate.FateService;
+import com.example.yuanxian.cultivation.fate.SacredHeart;
 import com.example.yuanxian.cultivation.network.CultivationSnapshotPayload;
 import com.example.yuanxian.cultivation.qi.SpiritualPower;
 import com.example.yuanxian.cultivation.qi.SpiritualPowerRuntime;
@@ -64,14 +66,17 @@ public final class CultivationService {
         }
     }
 
-    /** 先完整复核，再一次提交天命与所选流派，客户端仅收到提交后的快照。 */
+    /** 先复核天命、流派和伴生心法，再提交并同步确认结果。 */
     public static void confirmFates(ServerPlayer player, com.example.yuanxian.cultivation.fate.FateState replacement,
             com.example.yuanxian.cultivation.fate.SchoolInsightState school, int openingWeapon) {
-        if (com.example.yuanxian.cultivation.fate.FateService.state(player).confirmed() || !replacement.confirmed())
+        if (FateService.state(player).confirmed() || !replacement.confirmed())
             throw new IllegalArgumentException("confirmed");
         com.example.yuanxian.cultivation.fate.SchoolInsight.confirm(replacement.selected(),
-                com.example.yuanxian.cultivation.fate.FateService.definitions(player.registryAccess()),school.school(),
+                FateService.definitions(player.registryAccess()),school.school(),
                 com.example.yuanxian.cultivation.fate.SchoolInsightRuntime.schools(player.registryAccess()).keySet());
+        var current = getProfile(player);
+        var inherited = SacredHeart.inherit(player.registryAccess(), current, replacement);
+        if (inherited != current) player.setData(CultivationAttachments.PROFILE.get(), inherited);
         replaceFates(player,replacement,false);
         player.setData(CultivationAttachments.SCHOOL_INSIGHT.get(),school);
         if (openingWeapon >= 0)
@@ -147,10 +152,15 @@ public final class CultivationService {
         return player.getData(CultivationAttachments.PROFILE.get());
     }
 
-    static void rememberProgress(ServerPlayer player) {
+    static void prepareLoginProfile(ServerPlayer player) {
         CultivationProfile current = getProfile(player);
         if (!current.awakened()) return;
         CultivationProfile remembered = CultivationRecovery.remember(player.registryAccess(), current);
+        try {
+            remembered = SacredHeart.inherit(player.registryAccess(), remembered, FateService.state(player));
+        } catch (IllegalArgumentException e) {
+            LOGGER.warn("无法为玩家 {} 补授《厚土镇岳经》：{}", player.getUUID(), e.getMessage());
+        }
         if (!remembered.equals(current)) player.setData(CultivationAttachments.PROFILE.get(), remembered);
     }
 

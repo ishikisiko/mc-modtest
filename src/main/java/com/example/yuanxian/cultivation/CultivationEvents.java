@@ -102,7 +102,7 @@ public final class CultivationEvents {
             // Short proc windows never resume after a disconnect/crash; deadlines remain saved.
             com.example.yuanxian.cultivation.fate.SwordHeartRuntime.forget(player);
             CultivationService.initializeCraftingAptitudes(player);
-            CultivationService.rememberProgress(player);
+            CultivationService.prepareLoginProfile(player);
             StatsRuntime.refreshPlayer(player);
             SpiritualPowerRuntime.initialize(player);
             CultivationService.syncToClient(player);

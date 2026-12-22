@@ -3,6 +3,10 @@ package com.example.yuanxian.cultivation.fate;
 import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.data.HeartMethod;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
+import com.example.yuanxian.cultivation.technique.HeartTechniques;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -13,9 +17,19 @@ public final class SacredHeart {
 
     private SacredHeart() { }
 
-    public static void apply(ServerPlayer player) {
-        if (FateService.has(player, FATE) && !CultivationService.getProfile(player).learnedTechniques().containsKey(FateReworkRules.HEART_ID))
-            CultivationService.learnTechnique(player, FateReworkRules.HEART_ID);
+    /** 天命直接传授心法，普通秘籍的灵根门槛不适用。炼气境界在装备时检查。 */
+    public static CultivationProfile inherit(RegistryAccess registries, CultivationProfile profile, FateState fates) {
+        var id = FateReworkRules.HEART_ID;
+        if (!fates.confirmed() || !fates.selected().contains(FATE) || profile.learnedTechniques().containsKey(id))
+            return profile;
+        var fate = registries.registry(ModCultivationRegistries.INNATE_FATES)
+                .flatMap(registry -> registry.getOptional(ResourceLocation.parse(FATE)));
+        if (fate.isEmpty() || !fate.get().active(profile.spiritualRoot())) return profile;
+
+        var heart = ModCultivationRegistries.technique(registries, id)
+                .filter(definition -> HeartTechniques.slot(definition) == HeartMethod.Slot.DEFENSE)
+                .orElseThrow(() -> new IllegalArgumentException("缺少《厚土镇岳经》的防守心法定义"));
+        return profile.learnTechnique(id, heart);
     }
 
     public static FateReworkRules.Stage stage(CultivationProfile profile) {

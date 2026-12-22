@@ -138,7 +138,6 @@ public final class FateService {
                             weapon);
                     OpeningGift.claim(player);
                     CompanionSwordRuntime.claim(player);
-                    SacredHeart.apply(player);
                 } else {
                     if(!school.isEmpty() || weapon != -1)throw new IllegalArgumentException("intent");
                     CultivationService.replaceFates(player, replacement, true);
