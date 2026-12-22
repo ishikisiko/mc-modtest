@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.218.2
+
+- 精铁镐、斧、铲、锄改为玄铁工具。起坯分别需要 3、3、1、2 枚玄铁锭，炼灵和修补也使用玄铁锭。开局装备和入门任务同步更新，四件工具仍可直接炼制。
+- 主世界新生成区块的玄铁矿每区块尝试生成 9 次，矿脉规模调整为 16。
+- 普通炼器鼎、加热窑、锻器台和组装台都能在界面里点击或按住 Shift 点击取放器物。热坯放上锻器台时保留火候，潜行右键快捷操作照常可用。
+
 ## 0.218.1-fix1
 
 - 修复了选择厚土圣胎后因土灵根不足而漏学《厚土镇岳经》的问题。确认天命时直接学会这门防守心法，进入炼气期后可以装备。已确认厚土圣胎但缺少心法的角色会在登录时自动补学。

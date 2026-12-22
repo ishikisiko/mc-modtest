@@ -61,7 +61,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
         grind =
                 control(
                         Part.RUNE,
-                        103,
+                        114,
                         118,
                         71,
                         19,
@@ -70,7 +70,7 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
         repair =
                 control(
                         Part.HAMMER,
-                        182,
+                        212,
                         115,
                         75,
                         22,
@@ -160,8 +160,10 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
         String detail;
         if (guiding)
             detail = "成形进度 " + piece.points() + " / " + WorkshopRules.get().formingPoints(piece.recipe());
+        else if (!menu.output().isEmpty())
+            detail = "从右槽取回修好的器物。";
         else if (piece == null)
-            detail = menu.input().isEmpty() ? "拿着器坯或成品潜行右键放上锻台。" : "选好方向后，关掉面板，持锤潜行右键再锻。";
+            detail = menu.input().isEmpty() ? "把器坯或成品放入左槽。" : "选好方向后，关掉面板，持锤潜行右键再锻。";
         else
             detail =
                     switch (piece.stage()) {
@@ -179,13 +181,8 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
         for (int i = 0; i < Math.min(2, lines.size()); i++)
             g.drawString(font, lines.get(i), 92, 32 + i * 11, INK);
         g.drawString(font, "火候 " + menu.heat(), 236, 85, CINNABAR, false);
-        g.drawString(
-                font,
-                Component.translatable("workshop.yuanxian.status." + menu.status()),
-                12,
-                138,
-                MUTED,
-                false);
+        if (menu.status() != 0 && menu.output().isEmpty())
+            g.drawString(font, Component.translatable("workshop.yuanxian.status." + menu.status()), 12, 138, MUTED, false);
         if (!menu.input().isEmpty()) {
             var craft =
                     piece != null
@@ -219,11 +216,13 @@ public final class WorkshopScreen extends WorkstationScreen<WorkshopMenu> {
 
     private void guideWork(GuiGraphics g, Workpiece piece) {
         if (piece.stage() == 4) {
-            guide(g, "空手潜行右键取下镐坯，送到组装台", ModItems.ASSEMBLY_TABLE.get().getDefaultInstance());
+            guideSlot(g, 0);
+            guide(g, "取出镐坯，送到组装台", ModItems.ASSEMBLY_TABLE.get().getDefaultInstance());
         } else if (piece.stage() == 3) {
             CraftCues.mark(g, grind);
             guide(g, "用燧石精磨", Items.FLINT.getDefaultInstance());
         } else if (piece.stage() == 2 || menu.heat() < CraftGuidance.requiredHeat(piece)) {
+            guideSlot(g, 0);
             guide(g, piece.stage() == 2 ? "把镐坯放回加热窑回火" : "镐坯冷了，送回加热窑",
                     ModItems.HEATING_KILN.get().getDefaultInstance());
         } else if (CraftGuidance.needsStrikes(piece)) {

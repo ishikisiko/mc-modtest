@@ -93,7 +93,7 @@ class WorkshopChainHarvestTest {
     @Test void infusionUsesOneRecipeMaterialAndKeepsSpecialtyCatalysts() {
         var rules=ForgingRules.get();
         String spirit=WorkshopRules.get().spirit_ingredient();
-        Map<String,String> families=Map.of("forged","minecraft:iron_ingot","zhuji_baiqing_lingyun",
+        Map<String,String> families=Map.of("forged","#yuanxian:forging_materials/xuantie","zhuji_baiqing_lingyun",
                 "yuanxian:zhuji_baiqing_lingyun_ingot","jindan_jinwu","yuanxian:jindan_jinwu_ingot");
         families.forEach((prefix,ingot) -> {
             for (String type : WorkshopRules.TOOL_KINDS){

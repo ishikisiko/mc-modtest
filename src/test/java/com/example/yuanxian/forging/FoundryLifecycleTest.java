@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FoundryLifecycleTest {
     private static final TagKey<Item> FUEL=TagKey.create(net.minecraft.core.registries.Registries.ITEM,ResourceLocation.parse("yuanxian:forging_fuels"));
+    private static final TagKey<Item> XUANTIE=TagKey.create(net.minecraft.core.registries.Registries.ITEM,ResourceLocation.parse("yuanxian:forging_materials/xuantie"));
     private static final HolderLookup.Provider REGISTRIES=RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
     @BeforeAll @SuppressWarnings("deprecation") static void bootstrap(){
         PhysicalWorkshopTest.bootstrap();
@@ -34,8 +35,11 @@ class FoundryLifecycleTest {
             Registry.register(types,ResourceLocation.parse("yuanxian:assembly_table"),BlockEntityType.Builder.of(AssemblyBlockEntity::new,ModBlocks.ASSEMBLY_TABLE.get()).build(null));
         }finally{types.freeze();}
     }
-    @BeforeEach void fuel(){BuiltInRegistries.ITEM.bindTags(Map.of(FUEL,List.of(Items.COAL.builtInRegistryHolder())));}
-    @AfterEach void clear(){BuiltInRegistries.ITEM.bindTags(Map.of(FUEL,List.of()));}
+    @BeforeEach void materials(){
+        BuiltInRegistries.ITEM.bindTags(Map.of(FUEL,List.of(Items.COAL.builtInRegistryHolder()),
+                XUANTIE,List.of(com.example.yuanxian.item.ModItems.XUANTIE_INGOT.get().builtInRegistryHolder())));
+    }
+    @AfterEach void clear(){BuiltInRegistries.ITEM.bindTags(Map.of(FUEL,List.of(), XUANTIE,List.of()));}
     private static void field(Object object,String name,Object value)throws Exception{
         Class<?> owner=object.getClass();java.lang.reflect.Field field=null;
         while(owner!=null){try{field=owner.getDeclaredField(name);break;}catch(NoSuchFieldException e){owner=owner.getSuperclass();}}
@@ -48,9 +52,23 @@ class FoundryLifecycleTest {
     private static PreparationBlockEntity batch()throws Exception{
         var block=preparation();var input=blank(0);block.setItem(0,input);
         var costs=PreparationBlockEntity.automaticCosts(input.get(ModDataComponents.WORKPIECE.get()),true);
-        var reserved=new ArrayList<ItemStack>();costs.forEach((ref,count)->reserved.add(new ItemStack(ref.startsWith("#")?Items.COAL:BuiltInRegistries.ITEM.get(ResourceLocation.parse(ref)),count)));
+        var reserved=new ArrayList<ItemStack>();
+        costs.forEach((ref,count)->reserved.add(ForgingIngredients.display(ref,List.of()).copyWithCount(count)));
         field(block,"snapshot",input.copy());field(block,"frozen",PreparationBlockEntity.standard(input,2));field(block,"owner",UUID.randomUUID());
         field(block,"paidRaw",true);field(block,"reserved",reserved);field(block,"quality",2);field(block,"duration",400);field(block,"progress",17);return block;
+    }
+    @Test void starterToolsUseXuantieForBlanksAndBothRepairRoutes(){
+        var amounts = Map.of("pickaxe",3,"axe",3,"shovel",1,"hoe",2);
+        var material = "#" + XUANTIE.location();
+        amounts.forEach((kind, count) -> {
+            var recipe = ForgingRules.get().recipe("forged_" + kind).orElseThrow();
+            assertEquals(Map.of(material, count), WorkshopRules.get().blankCosts(recipe));
+            assertFalse(WorkshopRules.get().craft(recipe.id()).requires_pattern());
+            var tool = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(recipe.output())));
+            assertEquals(1, ForgedEquipment.repairCosts(tool).get(material));
+            assertTrue(tool.getItem().isValidRepairItem(tool, new ItemStack(com.example.yuanxian.item.ModItems.XUANTIE_INGOT.get())));
+            assertFalse(tool.getItem().isValidRepairItem(tool, new ItemStack(Items.IRON_INGOT)));
+        });
     }
     @Test void automaticBatchRestoresItsExactEscrowAndFrozenItemWithoutAddingOfflineProgress()throws Exception{
         var original=save(batch());var restored=preparation();restored.loadAdditional(original,REGISTRIES);var actual=save(restored);

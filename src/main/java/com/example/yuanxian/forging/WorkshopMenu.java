@@ -47,7 +47,7 @@ public class WorkshopMenu extends AbstractContainerMenu {
     }
     protected WorkshopMenu(MenuType<?> type,int id,Inventory inventory,ContainerLevelAccess access,boolean infusion){
         super(type,id);this.inventory=inventory;this.access=access;this.infusion=infusion;
-        if(!inventory.player.level().isClientSide()&&access==ContainerLevelAccess.NULL)throw new IllegalArgumentException("Placed workshop required");
+        if(inventory.player instanceof ServerPlayer && access==ContainerLevelAccess.NULL)throw new IllegalArgumentException("Placed workshop required");
         anvil=inventory.player instanceof ServerPlayer?access.evaluate((level,pos)->
                 level.getBlockEntity(pos) instanceof ForgingAnvilBlockEntity found?Optional.of(found):Optional.<ForgingAnvilBlockEntity>empty(),Optional.<ForgingAnvilBlockEntity>empty()).orElse(null):null;
         work=anvil==null?new SimpleContainer(2):anvil.contents();
@@ -60,12 +60,16 @@ public class WorkshopMenu extends AbstractContainerMenu {
             normalizeSelection();
         }
         addSlot(new Slot(work,0,infusion?30:94,infusion?98:104){
-            @Override public boolean mayPlace(ItemStack stack){return !shared()&&!busy()&&acceptsInput(stack);}
-            @Override public boolean mayPickup(Player player){return !shared()&&!busy();}
+            @Override public boolean mayPlace(ItemStack stack){
+                return canMoveWork(inventory.player) && (infusion || output().isEmpty()) && acceptsInput(stack);
+            }
+            @Override public boolean mayPickup(Player player){return canMoveWork(player);}
             @Override public int getMaxStackSize(){return 1;}
         });
-        addSlot(new Slot(work,1,infusion?104:188,infusion?98:104){@Override public boolean mayPlace(ItemStack stack){return false;}
-            @Override public boolean mayPickup(Player player){return !shared();}});
+        addSlot(new Slot(work,1,infusion?104:188,infusion?98:104){
+            @Override public boolean mayPlace(ItemStack stack){return false;}
+            @Override public boolean mayPickup(Player player){return canMoveWork(player);}
+        });
         for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,144+col*18,158+row*18));
         for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,144+col*18,216));
         addDataSlots(data);
@@ -90,7 +94,9 @@ public class WorkshopMenu extends AbstractContainerMenu {
     private void setHeat(int ticks){data.set(4,ticks);if(anvil!=null)anvil.setHeat(ticks);}
     public int remaining(){return data.get(6);}public int hitSequence(){return data.get(7);}public int status(){return data.get(8);}
     public int qualityCap(){return data.get(9);}public boolean ding(){return infusion;}public boolean busy(){return action()>=0;}
-    public boolean shared(){return !infusion;}
+    private boolean canMoveWork(Player player) {
+        return !busy() && player == inventory.player && (!(player instanceof ServerPlayer) || authorized(player));
+    }
     private boolean acceptsInput(ItemStack stack){return (!infusion&&WorkshopItems.valid(stack))||WorkshopEquipment.craft(stack).isPresent();}
     public boolean knows(int index){return index>=0&&index<known.size()&&known.get(index).get()==1;}
     public WorkshopRules.Craft craft(){return WorkshopRules.get().crafts().get(recipeIndex());}
@@ -245,21 +251,30 @@ public class WorkshopMenu extends AbstractContainerMenu {
                     location.getX()+0.5,location.getY()+.75,location.getZ()+0.5,feedback.sparkCount(),feedback.sparkSpread(),feedback.sparkSpread(),feedback.sparkSpread(),feedback.sparkSpeed());
         });
     }
+    private void refreshInput() {
+        if (ItemStack.matches(observed, input())) return;
+        // 火候跟随器物，转移到台面时只刷新读数，不改写热量组件和计时起点。
+        data.set(4, anvil == null ? 0 : anvil.heat());
+        data.set(5, -1);
+        data.set(6, 0);
+        data.set(8, 0);
+        observed = input().copy();
+        var piece = piece();
+        var rules = WorkshopRules.get();
+        var selected = piece == null ? WorkshopEquipment.craft(input()) : Optional.of(rules.craft(piece.recipe()));
+        selected.ifPresent(craft -> data.set(0, rules.crafts().indexOf(craft)));
+        if (piece != null && piece.stage() >= 2) data.set(3, piece.treatment());
+        normalizeSelection();
+    }
     @Override public void broadcastChanges(){
         if(inventory.player instanceof ServerPlayer player){
+            refreshInput();
             long now=player.level().getGameTime();
             if(now!=lastTick){lastTick=now;
                 data.set(10,access.evaluate((level,pos)->level.getBlockState(pos).is(ModBlocks.FORGING_TABLE.get())?1:
                         level.getBlockState(pos).is(ModBlocks.FORGING_ANVIL.get())?2:0,0));
                 data.set(9,EquipmentInfusion.qualityCap(player));
                 data.set(12,infusion&&dingEntity().map(ForgingDingBlockEntity::occupied).orElse(true)?19:0);
-                if(!ItemStack.matches(observed,input())){
-                    setHeat(0);data.set(5,-1);data.set(6,0);observed=input().copy();
-                    String recipe=piece()!=null?piece().recipe():WorkshopEquipment.craft(input()).map(WorkshopRules.Craft::recipe).orElse("");
-                    for(int i=0;i<WorkshopRules.get().crafts().size();i++)if(WorkshopRules.get().crafts().get(i).recipe().equals(recipe))data.set(0,i);
-                    if(piece()!=null&&piece().stage()>=2)data.set(3,piece().treatment());
-                    normalizeSelection();
-                }
                 data.set(11,findTrough()!=null?0:16);
                 if(anvil==null){if(heat()>0&&action()!=QUENCH)data.set(4,heat()-1);}
                 else{
@@ -291,11 +306,14 @@ public class WorkshopMenu extends AbstractContainerMenu {
         }
     }
     @Override public ItemStack quickMoveStack(Player player,int index){
-        if(index<0||index>=slots.size()||(index==0&&busy()))return ItemStack.EMPTY;
-        if(shared()&&index<2)return ItemStack.EMPTY;
-        var slot=slots.get(index);if(!slot.hasItem())return ItemStack.EMPTY;var stack=slot.getItem();var original=stack.copy();
+        if(index<0||index>=slots.size())return ItemStack.EMPTY;
+        var slot=slots.get(index);
+        if(!slot.hasItem()||!slot.mayPickup(player))return ItemStack.EMPTY;
+        var stack=slot.getItem();var original=stack.copy();
         if(index<2){if(!moveItemStackTo(stack,2,38,true))return ItemStack.EMPTY;}
-        else if(!shared()&&!busy()&&acceptsInput(stack)){if(!moveItemStackTo(stack,0,1,false))return ItemStack.EMPTY;}
+        else if(acceptsInput(stack)){
+            if(!getSlot(0).mayPlace(stack)||!moveItemStackTo(stack,0,1,false))return ItemStack.EMPTY;
+        }
         else if(index<29){if(!moveItemStackTo(stack,29,38,false))return ItemStack.EMPTY;}
         else if(!moveItemStackTo(stack,2,29,false))return ItemStack.EMPTY;
         if(stack.getCount()==original.getCount())return ItemStack.EMPTY;

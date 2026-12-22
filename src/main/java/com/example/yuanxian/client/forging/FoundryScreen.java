@@ -10,7 +10,6 @@ import com.example.yuanxian.forging.*;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.item.ModItems;
 import com.example.yuanxian.story.craft.CraftGuidance;
-import com.example.yuanxian.story.craft.CraftHint;
 import com.example.yuanxian.story.craft.FirstCraft;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -544,7 +543,7 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
         if (!menu.output().isEmpty() || menu.getSlot(3).hasItem()) {
             int index = menu.output().isEmpty() ? 3 : 2;
             guideSlot(g, index);
-            String message = index == 3 ? "取走返还物" : menu.myResult() ? "取走精铁镐" : "先取走原来的镐";
+            String message = index == 3 ? "取走返还物" : menu.myResult() ? "取走玄铁镐" : "先取走原来的镐";
             if (menu.kind() == FoundryMenu.Kind.PREPARATION) preparationHint(g, message);
             else guide(g, message, menu.getSlot(index).getItem());
             return;
@@ -571,10 +570,10 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
         int target = rules.crafts().indexOf(rules.craft(FirstCraft.PICKAXE.id));
         if (!matches.contains(target)) {
             CraftCues.mark(g, search);
-            preparationHint(g, "搜索「精铁镐」");
+            preparationHint(g, "搜索「玄铁镐」");
         } else if (currentRecipe() != target) {
             CraftCues.mark(g, currentRecipe() < target ? next : previous);
-            preparationHint(g, "翻到精铁镐的器谱");
+            preparationHint(g, "翻到玄铁镐的器谱");
         } else {
             var recipe = ForgingRules.get().recipe(FirstCraft.PICKAXE.id).orElseThrow();
             for (var cost : rules.blankCosts(recipe).entrySet()) {
@@ -600,12 +599,8 @@ public final class FoundryScreen extends WorkstationScreen<FoundryMenu> {
             guide(g, piece.stage() == 3 ? "取出镐坯，送回锻器台精磨" : "取出镐坯，送到组装台", menu.input());
         } else if (piece.stage() < 2 && menu.heat() >= FoundryRules.get().heat().minimum()
                 && (menu.heat() >= FoundryRules.get().heat().ideal() || menu.fuel() == 0)) {
-            if (ClientFirstCrafts.hint().step() == CraftHint.Step.TRANSFER)
-                guide(g, "关掉面板，持锤潜行右键锻器台", ModItems.FORGING_HAMMER.get().getDefaultInstance());
-            else {
-                guideSlot(g, 0);
-                guide(g, "取出热坯，放到锻器台上", menu.input());
-            }
+            guideSlot(g, 0);
+            guide(g, "取出热坯，放到锻器台上", menu.input());
         } else if (menu.fuel() <= 0 && menu.material().isEmpty()) {
             guideIngredient(g, 1, Items.COAL.getDefaultInstance(), HeatingKilnBlockEntity::isFuel, 1, "燃料");
         } else {

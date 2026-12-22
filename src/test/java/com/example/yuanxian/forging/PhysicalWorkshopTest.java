@@ -12,6 +12,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -49,6 +52,7 @@ class PhysicalWorkshopTest {
                     if(!items.containsKey(id))Registry.register(items,id,new FoundryMaterialItem(new Item.Properties(),f.id(),true));
                 }
                 if(!items.containsKey(ModItems.FORGING_HAMMER.getId()))Registry.register(items,ModItems.FORGING_HAMMER.getId(),new ForgingHammerItem(new Item.Properties()));
+                if(!items.containsKey(ModItems.XUANTIE_INGOT.getId()))Registry.register(items,ModItems.XUANTIE_INGOT.getId(),new Item(new Item.Properties()));
             } finally { items.freeze(); }
         }
     }
@@ -60,6 +64,35 @@ class PhysicalWorkshopTest {
     }
     private ItemStack equipment(String recipe) {
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(ForgingRules.get().recipe(recipe).orElseThrow().output())));
+    }
+    @Test void anvilSlotsTransferHotWorkAndBlockChangesDuringAnOperation() {
+        var inventory = new Inventory(null);
+        var menu = new WorkshopMenu(MenuType.GENERIC_9x1, 1, inventory, ContainerLevelAccess.NULL, false);
+        var hot = namedBlank();
+        ForgeHeat.set(hot, 900, 1000);
+        inventory.setItem(9, hot.copy());
+        var input = menu.getSlot(0);
+        var output = menu.getSlot(1);
+        assertTrue(input.mayPlace(hot));
+        assertFalse(input.mayPlace(new ItemStack(Items.DIRT)));
+        assertFalse(output.mayPlace(hot));
+        assertTrue(ItemStack.matches(hot, menu.quickMoveStack(null, 2)));
+        assertTrue(inventory.getItem(9).isEmpty());
+        assertEquals(890, ForgeHeat.get(menu.input(), 1100));
+        menu.setData(5, WorkshopMenu.QUENCH);
+        assertFalse(input.mayPickup(null));
+        assertFalse(input.mayPlace(hot));
+        assertTrue(menu.quickMoveStack(null, 0).isEmpty());
+        menu.setData(5, -1);
+        assertTrue(ItemStack.matches(hot, menu.quickMoveStack(null, 0)));
+        assertTrue(menu.input().isEmpty());
+        assertTrue(ItemStack.matches(hot, inventory.getItem(8)));
+        var repaired = equipment("forged_pickaxe");
+        output.set(repaired.copy());
+        assertFalse(input.mayPlace(hot));
+        assertTrue(ItemStack.matches(repaired, menu.quickMoveStack(null, 1)));
+        assertTrue(menu.output().isEmpty());
+        assertTrue(input.mayPlace(repaired));
     }
     @Test void actualInventoryAndHeatSurviveSaveWithoutRecreatingTheStackOrRefreshingHeat() {
         var state=new WorkshopStorage();var input=namedBlank();var output=new ItemStack(Items.DIAMOND,7);

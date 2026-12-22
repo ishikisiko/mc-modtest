@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** The declaration order also defines the three saved progress bits and journal rows. */
 public enum FirstCraft {
-    PICKAXE("forged_pickaxe", "第一把精铁镐"),
+    PICKAXE("forged_pickaxe", "第一把玄铁镐"),
     PILL("pill_huiling", "第一炉回灵丹"),
     TALISMAN("talisman_snare", "第一张镇步符");
 

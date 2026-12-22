@@ -30,7 +30,7 @@ def active():
 
 class ParserTests(unittest.TestCase):
     def test_saved_unicode_names_are_not_reparsed_as_snbt_json_escapes(self):
-        name = '{"text":"留名精铁镐\\n第二行"}'
+        name = '{"text":"留名玄铁镐\\n第二行"}'
         row = dict(Slot=0, id='yuanxian:forged_pickaxe', count=1,
                    components={'minecraft:custom_name': name})
         self.assertEqual(name, saved_items(dict(Items=[row]))[0]['components']['minecraft:custom_name'])
@@ -101,7 +101,7 @@ class ParserTests(unittest.TestCase):
         live_rules = json.loads((ROOT/'src/main/resources/data/yuanxian/forging/rules.json').read_text())
         live_workshop = json.loads((ROOT/'src/main/resources/data/yuanxian/forging/workshop.json').read_text())
         costs = infusion_costs(live_rules, live_workshop, 'forged_pickaxe', 'tough')
-        self.assertEqual({'minecraft:iron_ingot': 1, '#c:spirit_stones/low_grade': 2}, costs)
+        self.assertEqual({'#yuanxian:forging_materials/xuantie': 1, '#c:spirit_stones/low_grade': 2}, costs)
         for reference in costs:
             self.assertFalse(ingredient_item(reference).startswith('#'))
 

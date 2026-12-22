@@ -7,8 +7,8 @@
     "pulse_ticks": 20
   },
   "xuantie": {
-    "vein_size": 27,
-    "attempts_per_chunk": 15,
+    "vein_size": 16,
+    "attempts_per_chunk": 9,
     "min_y": -56,
     "max_y": -8,
     "drop_min": 1,

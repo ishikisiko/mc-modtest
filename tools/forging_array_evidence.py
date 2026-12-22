@@ -292,7 +292,7 @@ class ForgingArrayEvidence(AlchemyEvidence):
             method='real mapped mouse/key; RCON fixture/readback; own disposable cloud Session',
             input_item=self.recipe['output'], costs=self.costs,
             product_observations=[
-                'WorkshopEquipment.craft 只接收 forging rules 的成品；此采集使用精铁镐，不代表原版铁镐兼容。',
+                'WorkshopEquipment.craft 只接收 forging rules 的成品；此采集使用玄铁镐，不代表原版铁镐兼容。',
                 'cancel 当前允许权限等级2的非owner撤炉；双人用例明确deop旁观者，只验证普通玩家授权。',
                 '重复start通过禁用按钮的真实鼠标尝试验证，不宣称恶意网络重放已测。'])
 
@@ -457,9 +457,9 @@ class ForgingArrayEvidence(AlchemyEvidence):
         self.rc(f'give {user or self.s.username} {item} {n}')
 
     def item_fixture(self):
-        # 精铁镐 is the registered iron-tier workshop product, not a vanilla
+        # 玄铁镐 is the registered iron-tier workshop product, not a vanilla
         # minecraft:iron_pickaxe (WorkshopEquipment.craft currently rejects it).
-        name = '留名青锋剑' if self.recipe['id'] == 'qingfeng_sword' else '留名精铁镐'
+        name = '留名青锋剑' if self.recipe['id'] == 'qingfeng_sword' else '留名玄铁镐'
         return self.recipe['output']+'[minecraft:custom_name=\'{"text":"'+name+'"}\',minecraft:damage=37,'+TEMPER+'={experience:17,edge:1,endurance:2,channeling:0,treatment:2}]'
 
     def materials(self, batches=2, *, bag=False, user=None, missing=None):

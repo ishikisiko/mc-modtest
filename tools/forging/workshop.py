@@ -7,14 +7,14 @@ from tools.forging.tool_models import added_tools
 ROOT=Path(__file__).resolve().parents[2]
 STAGES=('rough','shaped','quenched','tempered','ground')
 NAMES={'qingfeng_sword':('Qingfeng sword','青锋剑'),'lingxiao_spear':('Lingxiao spear','凌霄枪'),
-       'forged_pickaxe':('Forged pickaxe','精铁镐'),'forged_axe':('Forged axe','精铁斧'),
-       'forged_shovel':('Forged shovel','精铁铲'),'forged_hoe':('Forged hoe','精铁锄')}
+       'forged_pickaxe':('Forged pickaxe','玄铁镐'),'forged_axe':('Forged axe','玄铁斧'),
+       'forged_shovel':('Forged shovel','玄铁铲'),'forged_hoe':('Forged hoe','玄铁锄')}
 ARMOR_NAMES={'xuantie_helmet':'玄铁盔','xuantie_chestplate':'玄铁甲','xuantie_leggings':'玄铁腿甲','xuantie_boots':'玄铁靴'}
 ARMOR_EARNED_HINT='穿戴此甲承受敌对生物伤害可积累历练，主动近战收益较少；环境伤害和背包携带不增加历练。'
 STAGE_NAMES=[('Rough billet','粗坯'),('Shaped blank','成形坯'),('Quenched blank','淬火坯'),('Tempered blank','回火坯'),('Ground blank','精磨坯')]
 MANUAL_HINTS = {
     'workshop.yuanxian.manual.hammer_hint': '潜行右键锻器台锻打，潜行右键相邻加热窑转移器物。',
-    'workshop.yuanxian.manual.take_first': '台上已有器物，请先空手潜行右键取回。',
+    'workshop.yuanxian.manual.take_first': '台上已有器物，请先取回。',
     'workshop.yuanxian.status.17': '关闭面板后，持锤潜行右键锻打。',
 }
 LANG={
@@ -30,7 +30,7 @@ LANG={
  'workshop.yuanxian.title':('Forge','锻器'),
  'workshop.yuanxian.seal':('工','工'),
  'workshop.yuanxian.patterns':('Patterns','器谱'),
- 'workshop.yuanxian.resume':('Keep this piece; continue at a smithing hearth or forging ding.','潜行右键放入工位，空手潜行右键取回。'),
+ 'workshop.yuanxian.resume':('Keep this piece; continue at a smithing hearth or forging ding.','在工位界面取放，或潜行右键快速取放。'),
  'workshop.yuanxian.formed':('Shaping %s / %s','成形 %s / %s'),
  'workshop.yuanxian.experience':('Experience %s · %s strikes ready','历练 %s · 可锻 %s 次'),
  'workshop.yuanxian.tempering':('Tempering %s / %s','再锻 %s / %s'),
@@ -163,11 +163,13 @@ def outputs(root=ROOT):
     add('data/yuanxian/forging/implement_tools.json',list(content.tools(root)))
     add('data/yuanxian/forging/rules.json',forging)
     add('data/yuanxian/forging/workshop.json',config)
-    for craft in config['crafts']:
-        recipe=craft['recipe']
-        if recipe.startswith('forged_'):
-            pattern='pattern_'+recipe
-            add(f'data/yuanxian/recipe/{pattern}.json',{'type':'minecraft:crafting_shapeless','ingredients':[{'item':'minecraft:book'},{'item':'minecraft:iron_ingot'}],'result':{'id':'yuanxian:'+pattern}})
+    for recipe in forging['recipes']:
+        if recipe['id'].startswith('forged_'):
+            pattern = recipe['pattern'].split(':')[1]
+            metal = recipe['infusion_material']
+            ingredient = {'tag': metal[1:]} if metal.startswith('#') else {'item': metal}
+            add(f'data/yuanxian/recipe/{pattern}.json', {'type': 'minecraft:crafting_shapeless',
+                'ingredients': [{'item': 'minecraft:book'}, ingredient], 'result': {'id': recipe['pattern']}})
     tool_tags={}
     for rid,kind,_,material in added_tools(root):
         pattern='pattern_'+rid

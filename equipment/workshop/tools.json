@@ -184,7 +184,7 @@
     {
       "id": "forged_pickaxe",
       "kind": "pickaxe",
-      "name": "精铁镐",
+      "name": "玄铁镐",
       "grip": [
         8,
         5.5,
@@ -267,7 +267,7 @@
     {
       "id": "forged_axe",
       "kind": "axe",
-      "name": "精铁斧",
+      "name": "玄铁斧",
       "grip": [
         8,
         5.5,
@@ -330,7 +330,7 @@
     {
       "id": "forged_shovel",
       "kind": "shovel",
-      "name": "精铁铲",
+      "name": "玄铁铲",
       "grip": [
         8,
         5.5,
@@ -392,7 +392,7 @@
     {
       "id": "forged_hoe",
       "kind": "hoe",
-      "name": "精铁锄",
+      "name": "玄铁锄",
       "grip": [
         8,
         5.5,

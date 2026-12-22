@@ -102,7 +102,7 @@ def lang():
         'block.yuanxian.earth_fire_vent':'地火泉眼','block.yuanxian.cold_fire_vent':'寒焰凝晶','item.yuanxian.fire_capture_bottle':'收火瓶',
         'foundry.yuanxian.skill':'炼器熟练度：%s 级','foundry.yuanxian.progress':'成形进度：%s / %s','foundry.yuanxian.manual_bonus':'手工锻造增益：%s%%',
         'foundry.yuanxian.handle':'柄材：%s','foundry.yuanxian.fire':'辅助火：%s · 成熟度 %s',
-        'foundry.yuanxian.kiln_hint':'右键打开加热窑补充燃料，潜行右键放入或取回器坯。',
+        'foundry.yuanxian.kiln_hint':'右键打开加热窑，放入器坯和燃料。潜行右键可快速取放器坯。',
         'foundry.yuanxian.assembly_hint':'放入精磨器坯与柄，预览并装配；成品可在此更换柄材。',
         'foundry.yuanxian.capture_hint':'对地火泉眼、寒焰凝晶、被雷击激活的避雷针或虚弱烈焰人使用。',
         'foundry.yuanxian.ready':'火候已足，可以取出锻打。','foundry.yuanxian.no_fuel':'窑中缺少燃料。',
@@ -114,11 +114,11 @@ def lang():
     d.update({
         'workshop.yuanxian.status.0':'在窑中加热后持锤锻打；面板可进行淬火、精磨或修补。',
         'workshop.yuanxian.status.3':'器物已冷，请先送入加热窑。',
-        'workshop.yuanxian.status.9':'拿着器坯或成品潜行右键放上锻台。',
+        'workshop.yuanxian.status.9':'请先放入器坯或成品。',
         'workshop.yuanxian.status.13':'本次锻打已完成。',
         'workshop.yuanxian.status.14':'加工完成，可以继续或取回器物。',
         'workshop.yuanxian.manual.placed':'器物已放上锻台。持锤潜行右键可锻打热坯。',
-        'workshop.yuanxian.manual.empty':'台上没有器物。拿着器坯潜行右键放置。',
+        'workshop.yuanxian.manual.empty':'台上没有器物。',
     })
     for h in c['hammers']:d['item.yuanxian.'+h['id']]=h['name']
     for h in c['handles']:d['item.yuanxian.'+h['id']+'_handle']=h['name']
