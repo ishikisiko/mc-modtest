@@ -43,7 +43,7 @@
       "texture": "yuanxian:textures/immortal_equipment/qi_moqing/steel.png",
       "ingot": {
         "id": "yuanxian:qi_moqing_ingot",
-        "name": "折云方玉墨钢锭"
+        "name": "墨钢锭"
       },
       "bonuses": {
         "two": 0.05,
@@ -104,7 +104,7 @@
       "texture": "yuanxian:textures/immortal_equipment/qi_tingyu/bronze.png",
       "ingot": {
         "id": "yuanxian:qi_tingyu_ingot",
-        "name": "方雨窗青铜锭"
+        "name": "青铜锭"
       },
       "bonuses": {
         "two": 0.15,
@@ -166,7 +166,7 @@
       "texture": "yuanxian:textures/immortal_equipment/qi_chixia/copper.png",
       "ingot": {
         "id": "yuanxian:qi_chixia_ingot",
-        "name": "霞阶方髓赤铜锭"
+        "name": "赤霞铜锭"
       },
       "bonuses": {
         "two": 8,
@@ -228,7 +228,7 @@
       "texture": "yuanxian:textures/immortal_equipment/zhuji_baiqing_lingyun/cloud.png",
       "ingot": {
         "id": "yuanxian:zhuji_baiqing_lingyun_ingot",
-        "name": "凝云白青灵金锭"
+        "name": "白青金锭"
       },
       "bonuses": {
         "two": 2,
@@ -291,7 +291,7 @@
       "texture": "yuanxian:textures/immortal_equipment/zhuji_yuheng_yizhuang/jade_metal.png",
       "ingot": {
         "id": "yuanxian:zhuji_yuheng_yizhuang_ingot",
-        "name": "承衡青璧玉金锭"
+        "name": "青璧金锭"
       },
       "bonuses": {
         "two": 12,
@@ -353,7 +353,7 @@
       "texture": "yuanxian:textures/immortal_equipment/zhuji_wuyao_yeque/obsidian.png",
       "ingot": {
         "id": "yuanxian:zhuji_wuyao_yeque_ingot",
-        "name": "封阙乌曜玄金锭"
+        "name": "乌曜金锭"
       },
       "bonuses": {
         "two": 0.08,

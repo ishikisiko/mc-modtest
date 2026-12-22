@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.218.3
+
+- 简化了六种套装锭和对应金属块的名称。炼气用墨钢锭、青铜锭、赤霞铜锭，筑基用白青金锭、青璧金锭、乌曜金锭。血灵锭沿用原名，炼制配方和装备属性不变。
+
 ## 0.218.2
 
 - 精铁镐、斧、铲、锄改为玄铁工具。起坯分别需要 3、3、1、2 枚玄铁锭，炼灵和修补也使用玄铁锭。开局装备和入门任务同步更新，四件工具仍可直接炼制。
