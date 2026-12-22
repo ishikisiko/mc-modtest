@@ -131,6 +131,20 @@
     "yuanxian:road_dark_setts_stairs",
     "yuanxian:road_ash_lane_stairs",
     "yuanxian:road_bronze_inlay_stairs",
-    "yuanxian:road_grey_ashlar_stairs"
+    "yuanxian:road_grey_ashlar_stairs",
+    "yuanxian:silver_ore",
+    "yuanxian:cinnabar_ore",
+    "yuanxian:magnetite_ore",
+    "yuanxian:cold_iron_ore",
+    "yuanxian:tide_crystal_ore",
+    "yuanxian:thunder_sand_ore",
+    "yuanxian:amber_ore",
+    "yuanxian:gengjin_ore",
+    "yuanxian:frost_trace",
+    "yuanxian:tide_crystal_bed",
+    "yuanxian:thunder_crystal_ore",
+    "yuanxian:petrified_log",
+    "yuanxian:amber_heart",
+    "yuanxian:gengjin_mother"
   ]
 }

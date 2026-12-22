@@ -38,6 +38,9 @@
       "realm": "yuanxian:foundation_establishment",
       "array_tier": "none",
       "recipes": {
+        "yuanxian:gengjin_ingot": {
+          "yuanxian:gengjin_sand": 16
+        },
         "yuanxian:zhuji_baiqing_lingyun_ingot": {
           "yuanxian:chitong_ingot": 4,
           "yuanxian:springcup_shell": 2,
@@ -71,14 +74,14 @@
         },
         "yuanxian:jindan_taiyin_ingot": {
           "yuanxian:zhuji_baiqing_lingyun_ingot": 2,
-          "yuanxian:xuantie_ingot": 2,
+          "#yuanxian:forging_materials/moon_metal": 2,
           "yuanxian:frost_plume": 2,
           "yuanxian:tide_salt_sac": 1
         },
         "yuanxian:jindan_zixiao_ingot": {
           "yuanxian:xuantie_ingot": 2,
           "yuanxian:chitong_ingot": 2,
-          "minecraft:amethyst_shard": 2,
+          "#yuanxian:forging_materials/lightning_crystal": 2,
           "yuanxian:talisman_lightning": 1,
           "yuanxian:tide_shrimp_spring_joint": 1
         }
@@ -98,14 +101,14 @@
           "yuanxian:zhuji_baiqing_lingyun_ingot": 2,
           "minecraft:glass": 2,
           "yuanxian:echo_beast_crystal_chips": 2,
-          "minecraft:prismarine_crystals": 2,
+          "#yuanxian:forging_materials/sea_crystal": 2,
           "minecraft:glowstone_dust": 1
         },
         "yuanxian:yuanying_qingdi_ingot": {
           "minecraft:copper_ingot": 3,
           "yuanxian:tin_ingot": 1,
           "yuanxian:ningyuan_log": 1,
-          "yuanxian:buttress_mantis_resin": 2,
+          "#yuanxian:forging_materials/tree_resin": 2,
           "yuanxian:ningyuan_fruit_high": 1
         }
       }

@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "yuanxian:meteoric_iron_ore"
+    "yuanxian:meteoric_iron_ore",
+    "yuanxian:gengjin_mother",
+    "yuanxian:gengjin_ore"
   ]
 }

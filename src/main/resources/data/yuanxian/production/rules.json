@@ -5,6 +5,7 @@
     "recovery_ticks": 1200,
     "steady_ticks": 1200,
     "rush_ticks": 240,
+    "gengjin_interval_multiplier": 4,
     "default_reserve": 8,
     "default_target": 32
   },

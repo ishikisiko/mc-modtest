@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "yuanxian:silver_ore"
+  ],
+  "step": "underground_decoration"
+}

@@ -27,7 +27,10 @@ public final class FoundryMaterialItem extends Item {
             var h=FoundryRules.get().handle(material);
             lines.add(Component.literal("伤害 ×"+WorkshopEquipment.amount(h.attack())+"　速度 ×"+WorkshopEquipment.amount(h.speed())).withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal("耐久 ×"+WorkshopEquipment.amount(h.durability())+"　耗灵 ×"+WorkshopEquipment.amount(h.qi())).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.literal(effectDescription(h.effect())).withStyle(ChatFormatting.AQUA));
+            String effect = h.effect().equals("pierce")
+                    ? "用于枪时，主手持枪增加 " + WorkshopEquipment.amount(h.effect_value() * 100) + "% 防御穿透。"
+                    : effectDescription(h.effect());
+            lines.add(Component.literal(effect).withStyle(ChatFormatting.AQUA));
         }
     }
     public static String effectDescription(String effect){return switch(effect){

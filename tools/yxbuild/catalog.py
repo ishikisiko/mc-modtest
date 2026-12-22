@@ -166,7 +166,7 @@ job('generateLogisticsAssets', 'logistics', '-m tools.logistics.generate --out b
 job('generateStorageBags', 'bags', '-m tools.gen_storage_bags',
     ['tools/gen_storage_bags.py', *LANGUAGE, 'tools/beast_materials/catalogue.json', 'tools/forging/materials.json',
      'tools/legacy_encounters/catalogue.json', 'tools/wilderness_roster/catalogue.json', 'tools/ingot_shape.py',
-     'tools/forging/minerals.*', 'tools/ore_textures/generate.py', 'tools/gen_alchemy_assets.py',
+     'tools/forging/minerals.*', 'tools/forging/mineral_*.py', 'tools/ore_textures/generate.py', 'tools/gen_alchemy_assets.py',
      'art/storage-bags/**', DATA + 'alchemy/rules.json', DATA + 'storage_bags/tiers.json',
      DATA + 'immortal_equipment/catalogue.json'], tracked=True)
 job('generateNpcLifePlaces', 'npc_life', 'tools/gen_npc_life_places.py',

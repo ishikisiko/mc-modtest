@@ -54,7 +54,7 @@ public record FoundryRules(int version, Heat heat, Skill skill, Bonus manual, Ca
             throw new IllegalArgumentException("Invalid hammer "+h.id());ForgingIngredients.validate(h.material());}
         for(var h:handles){finite(h.attack(),0.5,2);finite(h.speed(),0.5,2);finite(h.durability(),0.5,3);finite(h.qi(),0.5,1.5);
             finite(h.movement(),0,0.1);finite(h.knockback(),0,0.5);finite(h.effect_value(),0,10);
-            if(!Set.of("none","light","nurture","followup","steady","spell_followup").contains(h.effect())||h.effect_ticks()<0||h.effect_ticks()>30000)
+            if(!Set.of("none","light","nurture","followup","steady","spell_followup","pierce").contains(h.effect())||h.effect_ticks()<0||h.effect_ticks()>30000)
                 throw new IllegalArgumentException("Invalid handle effect");
             ForgingIngredients.validate(h.ingredient());
             if(Set.of("nurture","followup","spell_followup").contains(h.effect())&&h.effect_ticks()<1)throw new IllegalArgumentException("Missing effect interval");

@@ -44,7 +44,7 @@ public enum ProductionKind {
     }
 
     public static boolean mineEye(BlockState state) {
-        return state.getBlock() instanceof ProductionBlock block && block.part().eye();
+        return MineSource.at(state) != null;
     }
 
     public static BlockState eyeExample() {

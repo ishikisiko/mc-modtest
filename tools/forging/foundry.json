@@ -162,6 +162,21 @@
       "effect_value": 0.08,
       "effect_ticks": 80,
       "color": "#c28156"
+    },
+    {
+      "id": "gengjin",
+      "name": "庚金柄",
+      "ingredient": "yuanxian:gengjin_ingot",
+      "attack": 1.06,
+      "speed": 1.07,
+      "durability": 1.08,
+      "qi": 1.0,
+      "movement": 0.0,
+      "knockback": 0.0,
+      "effect": "pierce",
+      "effect_value": 0.08,
+      "effect_ticks": 0,
+      "color": "#d9a33e"
     }
   ],
   "fires": [

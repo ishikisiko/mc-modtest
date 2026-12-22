@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "yuanxian:buttress_rainforest",
+    "yuanxian:floating_reed_fen"
+  ],
+  "features": [
+    "yuanxian:amber_ore"
+  ],
+  "step": "underground_decoration"
+}

@@ -52,6 +52,17 @@ class ProductionRulesTest {
         assertEquals(1, ProductionBlockEntity.outputGrade(1, 0, 0, 32, 4));
     }
 
+    @Test void onlyGengjinSlowsBothModesOfTheSameRig() {
+        var rules = ProductionRules.get().mining();
+        for (boolean rush : new boolean[]{false, true}) {
+            int interval = rush ? rules.rush() : rules.steady();
+            assertEquals(interval, MineSource.IRON.interval(rules, rush));
+            assertEquals(interval, MineSource.XUANTIE.interval(rules, rush));
+            assertEquals(interval * rules.gengjinMultiplier(), MineSource.GENGJIN.interval(rules, rush));
+        }
+        assertTrue(rules.gengjinMultiplier() > 1);
+    }
+
     @Test void mineRecoveryKeepsFractionalTimeAndStopsAtCapacity() {
         var rules = ProductionRules.get().mining();
         var stock = new MineReserve.Stock(rules.capacity() - 3, 10);

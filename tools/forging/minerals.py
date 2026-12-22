@@ -4,7 +4,23 @@ import json
 
 from tools.gen_alchemy_assets import Canvas, png
 from tools.ingot_shape import draw as draw_ingot
-from tools.ore_textures.generate import overlay
+from tools.forging import mineral_art, mineral_icons
+
+
+EXTRA_BLOCKS = {
+    'frost_trace': '霜纹岩', 'tide_crystal_bed': '潮晶座', 'thunder_crystal_ore': '雷晶矿',
+    'petrified_log': '硅化木', 'amber_heart': '木珀树心', 'gengjin_mother': '庚金矿母',
+}
+EXTRA_ITEMS = {
+    'silver_wire': '银丝', 'thunder_crystal': '雷晶', 'insect_amber': '虫珀', 'gengjin_core': '完整庚金',
+}
+VARIANTS = {'amber_ore': 'amber_heart', 'thunder_sand_ore': 'thunder_crystal_ore'}
+ALTERNATIVES = {
+    'moon_metal': ('寒铁锭或玄铁锭', ['yuanxian:cold_iron_ingot', 'yuanxian:xuantie_ingot']),
+    'lightning_crystal': ('雷晶或紫水晶碎片', ['yuanxian:thunder_crystal', 'minecraft:amethyst_shard']),
+    'sea_crystal': ('潮晶或海晶砂粒', ['yuanxian:tide_crystal', 'minecraft:prismarine_crystals']),
+    'tree_resin': ('木珀或镰背树脂', ['yuanxian:wood_amber', 'yuanxian:buttress_mantis_resin']),
+}
 
 
 def catalogue(root):
@@ -35,6 +51,9 @@ def language(root):
         'status.7': '当前鼎的档位不足，请查看配方要求',
     }
     names.update({f'screen.yuanxian.ingot_forge.{key}': text for key, text in menu.items()})
+    names.update({f'block.yuanxian.{key}': title for key, title in EXTRA_BLOCKS.items()})
+    names.update({f'item.yuanxian.{key}': title for key, title in EXTRA_ITEMS.items()})
+    names.update({f'tag.item.yuanxian.forging_materials.{key}': title for key, (title, _) in ALTERNATIVES.items()})
     for ore, spec in catalogue(root).items():
         names[f'block.yuanxian.{ore}'] = spec['name']
         names[f'item.yuanxian.{spec["raw"]}'] = spec['raw_name']
@@ -47,19 +66,52 @@ def ore_tags(specs):
     return [f'#c:ores/{ore.removesuffix("_ore")}' for ore in specs]
 
 
-def drop(ore, raw):
+def fixed_drop(item):
+    return {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [
+        {'type': 'minecraft:item', 'name': item, 'functions': [{'function': 'minecraft:explosion_decay'}]}]}]}
+
+
+def drop(ore, raw, *, fortune=True):
     silk = {'condition': 'minecraft:match_tool', 'predicate': {'predicates': {'minecraft:enchantments': [
         {'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}
     ]}}}
+    functions = []
+    if fortune:
+        functions.append({'function': 'minecraft:apply_bonus', 'enchantment': 'minecraft:fortune',
+                          'formula': 'minecraft:ore_drops'})
+    functions.append({'function': 'minecraft:explosion_decay'})
     return {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [
         {'type': 'minecraft:alternatives', 'children': [
             {'type': 'minecraft:item', 'name': f'yuanxian:{ore}', 'conditions': [silk]},
-            {'type': 'minecraft:item', 'name': f'yuanxian:{raw}', 'functions': [
-                {'function': 'minecraft:apply_bonus', 'enchantment': 'minecraft:fortune',
-                 'formula': 'minecraft:ore_drops'},
-                {'function': 'minecraft:explosion_decay'}]}
+            {'type': 'minecraft:item', 'name': raw if ':' in raw else f'yuanxian:{raw}', 'functions': functions}
         ]}
     ]}]}
+
+
+def extra_recipes(put):
+    def ingredient(key):
+        return {'tag': key[1:]} if key.startswith('#') else {'item': key}
+
+    def craft(name, output, count, *inputs):
+        put(f'data/yuanxian/recipe/{name}.json', {
+            'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+            'ingredients': [ingredient(key) for key in inputs], 'result': {'id': output, 'count': count}})
+
+    stone = '#c:spirit_stones/low_grade'
+    craft('spiritual_ink_from_cinnabar', 'yuanxian:spiritual_ink', 8, 'yuanxian:cinnabar', 'minecraft:ink_sac', stone)
+    craft('silver_wire', 'yuanxian:silver_wire', 4, 'yuanxian:silver_ingot')
+    craft('silver_talisman_paper', 'yuanxian:talisman_paper', 12, 'minecraft:paper', 'yuanxian:silver_wire', stone)
+    craft('silver_crystal_channel', 'yuanxian:crystal_channel', 4, 'yuanxian:silver_wire', 'yuanxian:silver_wire',
+          'minecraft:polished_deepslate_slab', 'minecraft:polished_deepslate_slab')
+    craft('magnetic_mine_head', 'yuanxian:mine_head', 1, 'yuanxian:magnetite', 'minecraft:iron_pickaxe',
+          'minecraft:copper_ingot', 'minecraft:redstone')
+    craft('magnetic_hopper', 'minecraft:hopper', 1, 'yuanxian:magnetite', 'minecraft:chest',
+          'minecraft:iron_ingot', 'minecraft:iron_ingot')
+    craft('tide_seal_disc', 'yuanxian:seal_disc_crystal', 1, 'yuanxian:tide_crystal', 'minecraft:copper_ingot', 'minecraft:paper')
+    craft('thunder_rod', 'minecraft:lightning_rod', 1, 'yuanxian:thunder_sand', 'minecraft:copper_ingot')
+    craft('amber_soil', 'yuanxian:spirit_soil', 2, 'yuanxian:wood_amber', 'minecraft:dirt', 'minecraft:dirt', stone)
+    craft('insect_amber_soil', 'yuanxian:spirit_soil', 4, 'yuanxian:insect_amber', *['minecraft:dirt'] * 4, stone)
+    craft('gengjin_ingot_from_core', 'yuanxian:gengjin_ingot', 2, 'yuanxian:gengjin_core')
 
 
 def replacement(target):
@@ -69,6 +121,8 @@ def replacement(target):
 
 
 def heights(spec):
+    if spec.get('floor') == 'underwater':
+        return [{'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'}]
     if 'height' in spec:
         low, high = spec['height']
         return [{'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform',
@@ -125,7 +179,7 @@ def export(root, out, put, block_tag):
     data = 'data/yuanxian/'
     assets = 'assets/yuanxian/'
     specs = catalogue(root)
-    blocks = [f'yuanxian:{ore}' for ore in specs]
+    blocks = [f'yuanxian:{ore}' for ore in (*specs, *EXTRA_BLOCKS)]
     block_tag('minecraft', 'mineable/pickaxe', blocks)
     rock = json.loads((root / 'tools/ore_textures/textures.json').read_text())['bases']
 
@@ -134,39 +188,84 @@ def export(root, out, put, block_tag):
             'textures': {'layer0': f'yuanxian:item/{item}'}})
         out[base / f'{assets}textures/item/{item}.png'] = sprite
 
+    def block_model(name, model=None, variants=None):
+        ref = f'yuanxian:block/{name}'
+        put(f'{assets}blockstates/{name}.json', {'variants': variants or {'': {'model': ref}}})
+        put(f'{assets}models/block/{name}.json', model or {'parent': 'minecraft:block/cube_all', 'textures': {'all': ref}})
+        put(f'{assets}models/item/{name}.json', {'parent': ref})
+
+    details = mineral_art.details(specs, rock)
+    for name, rows in details.items():
+        out[base / f'{assets}textures/block/{name}.png'] = png(rows)
+    for name in EXTRA_BLOCKS:
+        if name == 'petrified_log':
+            ref = f'yuanxian:block/{name}'
+            block_model(name, {'parent': 'minecraft:block/cube_column', 'textures': {'side': ref, 'end': ref+'_end'}},
+                        {'axis=y': {'model': ref}, 'axis=x': {'model': ref, 'x': 90, 'y': 90},
+                         'axis=z': {'model': ref, 'x': 90}})
+        else:
+            block_model(name)
+    put(data+'loot_table/blocks/frost_trace.json', drop('frost_trace', 'minecraft:cobblestone', fortune=False))
+    put(data+'loot_table/blocks/petrified_log.json', fixed_drop('yuanxian:petrified_log'))
+    put(data+'loot_table/blocks/gengjin_mother.json', fixed_drop('yuanxian:gengjin_core'))
+    put(data+'loot_table/blocks/tide_crystal_bed.json', fixed_drop('minecraft:prismarine_shard'))
+    put(data+'loot_table/blocks/amber_heart.json', drop('amber_heart', 'insect_amber'))
+    put(data+'loot_table/blocks/thunder_crystal_ore.json', drop('thunder_crystal_ore', 'thunder_crystal'))
+    block_tag('minecraft', 'needs_diamond_tool', ['yuanxian:gengjin_mother'])
+    block_tag('minecraft', 'needs_iron_tool', ['yuanxian:amber_heart', 'yuanxian:thunder_crystal_ore',
+                                             'yuanxian:tide_crystal_bed'])
+    for item in EXTRA_ITEMS:
+        item_model(item, mineral_icons.icon(item))
     for ore, spec in specs.items():
         raw = spec['raw']
         ore_id = f'yuanxian:{ore}'
-        ore_model = f'yuanxian:block/{ore}'
         shades = spec['shades']
         block_tag('minecraft', f'needs_{spec["tool"]}_tool', [ore_id])
-        put(f'{assets}blockstates/{ore}.json', {'variants': {'': {'model': ore_model}}})
-        put(f'{assets}models/block/{ore}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': ore_model}})
-        put(f'{assets}models/item/{ore}.json', {'parent': ore_model})
-        out[base / f'{assets}textures/block/{ore}.png'] = png(overlay(
-            rock[spec['base']], spec['clusters'], dict(zip('smlh', shades, strict=True))))
-        item_model(raw, item_art(shades, jade='ingot' not in spec))
+        if ore == 'tide_crystal_ore':
+            variants = {f'facing={face}': {'model': 'yuanxian:block/tide_crystal_ore', 'x': x, 'y': y}
+                        for face, x, y in [('up', 0, 0), ('down', 180, 0), ('north', 90, 0), ('east', 90, 90),
+                                           ('south', 90, 180), ('west', 90, 270)]}
+            block_model(ore, mineral_art.crystal_model(), variants)
+        else:
+            block_model(ore)
+            out[base / f'{assets}textures/block/{ore}.png'] = png(mineral_art.ore(spec, rock))
+        if raw in {'raw_silver', 'raw_cold_iron', 'cinnabar', 'magnetite', 'thunder_sand', 'gengjin_sand',
+                   'tide_crystal', 'wood_amber'}:
+            item_model(raw, mineral_icons.icon(raw))
+        else:
+            item_model(raw, item_art(shades, jade='ingot' not in spec))
         put(f'{data}loot_table/blocks/{ore}.json', drop(ore, raw))
+        members = [ore_id]
+        if ore in VARIANTS:
+            members.append('yuanxian:' + VARIANTS[ore])
         for registry in ('item', 'block'):
-            put(f'data/c/tags/{registry}/ores/{ore.removesuffix("_ore")}.json', {'replace': False, 'values': [ore_id]})
-        put(f'{data}worldgen/configured_feature/{ore}.json', {'type': 'minecraft:ore', 'config': {
+            put(f'data/c/tags/{registry}/ores/{ore.removesuffix("_ore")}.json', {'replace': False, 'values': members})
+        feature = 'yuanxian:' + spec['feature'] if 'feature' in spec else 'minecraft:ore'
+        put(f'{data}worldgen/configured_feature/{ore}.json', {'type': feature, 'config': {
             'size': spec['size'], 'discard_chance_on_air_exposure': 0.0,
             'targets': [{'target': replacement(target), 'state': {'Name': ore_id}} for target in spec['targets']],
         }})
+        frequency = ({'type': 'minecraft:rarity_filter', 'chance': spec['rarity']} if 'rarity' in spec
+                     else {'type': 'minecraft:count', 'count': spec['attempts']})
         put(f'{data}worldgen/placed_feature/{ore}.json', {'feature': ore_id, 'placement': [
-            {'type': 'minecraft:count', 'count': spec['attempts']}, {'type': 'minecraft:in_square'},
+            frequency, {'type': 'minecraft:in_square'},
             *heights(spec), {'type': 'minecraft:biome'},
         ]})
         put(f'{data}neoforge/biome_modifier/add_{ore}.json', {'type': 'neoforge:add_features',
-            'biomes': spec['biomes'], 'features': [ore_id], 'step': 'underground_ores'})
+            'biomes': spec['biomes'], 'features': [ore_id],
+            'step': 'underground_decoration' if 'feature' in spec else 'underground_ores'})
         if 'ingot' in spec:
             ingot = spec['ingot']
-            item_model(ingot, item_art(shades, ingot=True))
+            item_model(ingot, mineral_icons.icon(ingot) if ingot in {'silver_ingot', 'cold_iron_ingot', 'gengjin_ingot'}
+                       else item_art(shades, ingot=True))
             for kind in spec['cooking']:
                 put(f'{data}recipe/{ingot}_from_{kind}.json', {'type': f'minecraft:{kind}', 'category': 'misc',
                     'ingredient': {'item': f'yuanxian:{raw}'}, 'result': {'id': f'yuanxian:{ingot}', 'count': 1},
                     'experience': 0.7, 'cookingtime': 200 if kind == 'smelting' else 100})
 
+    for name, (_, values) in ALTERNATIVES.items():
+        put(f'{data}tags/item/forging_materials/{name}.json', {'replace': False, 'values': values})
+    extra_recipes(put)
     beast_materials = json.loads((root / 'tools/beast_materials/catalogue.json').read_text())
     for kind, realm in [('bone', 'qi_refining'), ('bone', 'foundation_establishment'), ('core', 'nascent_soul')]:
         put(f'{data}tags/item/forging_materials/{kind}_{realm}.json', {'replace': False, 'values': [

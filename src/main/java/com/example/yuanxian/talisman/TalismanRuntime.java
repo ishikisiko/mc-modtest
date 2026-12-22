@@ -155,6 +155,7 @@ public final class TalismanRuntime {
     }
     private static void strike(ServerPlayer p, Seal seal) {
         var r = TalismanRules.get(); var level = seal.level(); var center = seal.center();
+        com.example.yuanxian.forging.mineral.MineralReactions.charge(level, BlockPos.containing(center), p);
         // Vanilla visualOnly lightning still powers rods and clears copper. Use particles only.
         for (int i = 0; i <= r.ticks("lightning", "bolt_steps"); i++) {
             double part = (double) i / r.ticks("lightning", "bolt_steps");

@@ -1,8 +1,6 @@
 package com.example.yuanxian.production;
 
-import com.example.yuanxian.block.ModBlocks;
 import com.example.yuanxian.cultivation.time.CultivationCalendarSavedData;
-import com.example.yuanxian.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -21,8 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -118,20 +114,20 @@ final class ProductionBlockEntity extends BlockEntity implements Container, Menu
         var rules = ProductionRules.get().mining();
         var ledger = MineReserve.get(server);
         long now = CultivationCalendarSavedData.get(server.getServer().overworld()).elapsedCalendarTicks();
-        var ore = ((ProductionBlock) server.getBlockState(eye).getBlock()).part();
-        boolean xuantie = ore == ProductionPart.XUANTIE_MINE_EYE;
-        nextGrade = xuantie ? 1 : 0;
-        var product = new ItemStack(xuantie ? ModItems.RAW_XUANTIE.get() : Items.RAW_IRON);
+        var source = MineSource.at(server.getBlockState(eye));
+        if (source == null) { stopMining(ProductionMenu.Status.ANCHOR); return; }
+        nextGrade = source.ordinal();
+        var product = new ItemStack(source.product());
         reserve = ledger.stock(eye, now).count();
         if (!enabled) { stopMining(ProductionMenu.Status.STOPPED); return; }
-        if (!mineTool(xuantie)) { stopMining(ProductionMenu.Status.TOOL); return; }
+        if (!mineTool(source)) { stopMining(ProductionMenu.Status.TOOL); return; }
         if (!hasRoom(1, product, target)) { stopMining(ProductionMenu.Status.FULL); return; }
         if (workSince < 0 || workSince > now) { workSince = now; setChanged(); }
 
         // A mine's natural anchor and its whole frame share a chunk. Replay completed batches in
         // timestamp order after unloading, with a hard bound from the small internal warehouse.
         for (int remaining = target - items.get(1).getCount(); remaining > 0; remaining--) {
-            int interval = mode == 1 ? rules.rush() : rules.steady();
+            int interval = source.interval(rules, mode == 1);
             if (now - workSince < interval) break;
             long finish = workSince + interval;
             if (mode == 1 && ledger.stock(eye, finish).count() <= reserveFloor) {
@@ -144,21 +140,20 @@ final class ProductionBlockEntity extends BlockEntity implements Container, Menu
             wearPick();
             workSince = finish;
             setChanged();
-            if (!mineTool(xuantie) || !hasRoom(1, product, target)) break;
+            if (!mineTool(source) || !hasRoom(1, product, target)) break;
         }
         reserve = ledger.stock(eye, now).count();
-        if (!mineTool(xuantie)) { stopMining(ProductionMenu.Status.TOOL); return; }
+        if (!mineTool(source)) { stopMining(ProductionMenu.Status.TOOL); return; }
         if (!hasRoom(1, product, target)) { stopMining(ProductionMenu.Status.FULL); return; }
         if (workSince >= 0) {
-            progress = (int) Math.min(100, (now - workSince) * 100 / (mode == 1 ? rules.rush() : rules.steady()));
+            progress = (int) Math.min(100, (now - workSince) * 100 / source.interval(rules, mode == 1));
             status = ProductionMenu.Status.RUNNING;
         }
     }
 
-    private boolean mineTool(boolean xuantie) {
+    private boolean mineTool(MineSource source) {
         var pick = items.getFirst();
-        return validPick(pick) && pick.isCorrectToolForDrops(xuantie
-                ? ModBlocks.XUANTIE_ORE.get().defaultBlockState() : Blocks.IRON_ORE.defaultBlockState());
+        return validPick(pick) && pick.isCorrectToolForDrops(source.ore());
     }
 
     static boolean validPick(ItemStack pick) { return pick.is(ItemTags.PICKAXES) && pick.isDamageableItem(); }

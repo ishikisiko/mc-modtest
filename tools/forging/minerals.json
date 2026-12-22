@@ -64,5 +64,166 @@
       {"x": 11, "y": 11, "pixels": [".lm.", "lhms", ".lss"]},
       {"x": 1, "y": 12, "pixels": [".lm", "hms", ".s."]}
     ]
+  },
+  "silver_ore": {
+    "name": "银矿",
+    "raw": "raw_silver",
+    "raw_name": "粗银",
+    "ingot": "silver_ingot",
+    "ingot_name": "银锭",
+    "cooking": ["smelting", "blasting"],
+    "feature": "silver_vein",
+    "targets": ["#minecraft:stone_ore_replaceables", "#minecraft:deepslate_ore_replaceables"],
+    "biomes": "#minecraft:is_overworld",
+    "height": [-16, 96],
+    "tool": "stone",
+    "attempts": 6,
+    "size": 7,
+    "shades": [[58, 63, 82], [131, 153, 179], [189, 212, 230], [247, 251, 255]],
+    "base": "stone",
+    "clusters": [
+      {"x": 0, "y": 2, "pixels": ["....hl.", "..hlms.", "hlms...", "ms....."]},
+      {"x": 7, "y": 0, "pixels": ["....hl", "...hls", ".llms.", "hms...", "s....."]},
+      {"x": 3, "y": 6, "pixels": [".......hll...", ".....hlmss...", "..lhllms.....", "hlmms...hl...", "ss....hlms..."]},
+      {"x": 0, "y": 12, "pixels": ["...hll", ".hlms.", "hms..."]},
+      {"x": 9, "y": 11, "pixels": ["....hlm", "...hlms", "..lms..", "hls....", "ms....."]}
+    ]
+  },
+  "cinnabar_ore": {
+    "name": "辰砂矿",
+    "raw": "cinnabar",
+    "raw_name": "辰砂",
+    "targets": ["#minecraft:stone_ore_replaceables", "#minecraft:deepslate_ore_replaceables"],
+    "biomes": "#minecraft:is_overworld",
+    "height": [-60, -8],
+    "tool": "iron",
+    "attempts": 5,
+    "size": 6,
+    "shades": [[75, 24, 36], [157, 38, 35], [222, 60, 41], [255, 156, 99]],
+    "base": "deepslate",
+    "clusters": [
+      {"x": 1, "y": 1, "pixels": [".hl..l", "lhm..s", "mms...", ".s...."]},
+      {"x": 10, "y": 2, "pixels": ["l..h", "s.ll", "lhms", "mmss"]},
+      {"x": 4, "y": 6, "pixels": ["...l..", ".hlm.l", "lhllms", "mmsms.", ".s...."]},
+      {"x": 0, "y": 11, "pixels": [".hl.", "lmsh", ".s.m"]},
+      {"x": 10, "y": 11, "pixels": ["..h..", "hlm.h", "lmslm", "ss.ss"]}
+    ]
+  },
+  "magnetite_ore": {
+    "name": "磁铁矿",
+    "raw": "magnetite",
+    "raw_name": "磁石",
+    "feature": "magnetite_vein",
+    "targets": ["#minecraft:stone_ore_replaceables", "#minecraft:deepslate_ore_replaceables"],
+    "biomes": "#minecraft:is_overworld",
+    "height": [-24, 80],
+    "tool": "iron",
+    "attempts": 8,
+    "size": 5,
+    "shades": [[17, 22, 32], [39, 50, 66], [65, 86, 102], [142, 180, 195]],
+    "base": "stone",
+    "clusters": [
+      {"x": 1, "y": 1, "pixels": [".hlm.", "hllms", "lmmss", ".mss."]},
+      {"x": 8, "y": 1, "pixels": ["..lh.", ".hlms", "lmmss", "sms.."]},
+      {"x": 6, "y": 6, "pixels": [".hhll.", "hllmms", "llmmss", ".mmss.", "..ss.."]},
+      {"x": 1, "y": 10, "pixels": [".hl.", "hlms", "lmss", ".ss."]},
+      {"x": 11, "y": 11, "pixels": [".hll", "hlms", "lmss", ".ss."]}
+    ]
+  },
+  "cold_iron_ore": {
+    "name": "寒铁矿",
+    "raw": "raw_cold_iron",
+    "raw_name": "粗寒铁",
+    "ingot": "cold_iron_ingot",
+    "ingot_name": "寒铁锭",
+    "cooking": ["smelting", "blasting"],
+    "feature": "cold_iron_vein",
+    "targets": ["#minecraft:stone_ore_replaceables", "#minecraft:deepslate_ore_replaceables"],
+    "biomes": ["yuanxian:wind_frost_steppe", "yuanxian:mirror_ice_hollows"],
+    "surface_depth": [7, 33],
+    "tool": "iron",
+    "attempts": 5,
+    "size": 7,
+    "shades": [[38, 66, 102], [68, 130, 169], [144, 209, 225], [229, 255, 255]],
+    "base": "stone",
+    "clusters": [
+      {"x": 1, "y": 1, "pixels": ["h.....", ".lh...", ".lml..", "..hll.", "..lmms", "...ms."]},
+      {"x": 8, "y": 1, "pixels": ["..h..", ".lhl.", "..lms", ".hms.", "lm..."]},
+      {"x": 8, "y": 7, "pixels": [".....h.", ".h..ll.", ".lhhlms", "hlmms..", ".ms...."]},
+      {"x": 1, "y": 8, "pixels": ["....h.", "...ll.", ".hhlms", ".lmms.", "hlms..", ".s...."]},
+      {"x": 9, "y": 12, "pixels": ["l..l.", ".lhls", ".mms.", "..s.."]}
+    ]
+  },
+  "tide_crystal_ore": {
+    "name": "潮晶簇",
+    "raw": "tide_crystal",
+    "raw_name": "潮晶",
+    "feature": "tide_crystal_bed",
+    "targets": ["minecraft:sand", "minecraft:gravel", "minecraft:clay", "minecraft:mud", "minecraft:dead_brain_coral_block", "minecraft:prismarine", "#minecraft:stone_ore_replaceables", "#minecraft:deepslate_ore_replaceables"],
+    "biomes": ["yuanxian:three_tidal_flats", "yuanxian:reef_crowns"],
+    "floor": "underwater",
+    "tool": "iron",
+    "attempts": 6,
+    "size": 3,
+    "shades": [[15, 66, 85], [21, 136, 144], [70, 211, 195], [184, 255, 237]]
+  },
+  "thunder_sand_ore": {
+    "name": "雷砂矿",
+    "raw": "thunder_sand",
+    "raw_name": "雷砂",
+    "feature": "thunder_sand_band",
+    "targets": ["minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:terracotta", "minecraft:white_terracotta", "minecraft:calcite", "minecraft:sandstone", "minecraft:smooth_sandstone", "minecraft:red_sandstone", "#minecraft:stone_ore_replaceables", "#minecraft:deepslate_ore_replaceables"],
+    "biomes": ["yuanxian:red_gravel_windcuts", "yuanxian:salt_mirror_basin"],
+    "surface_depth": [2, 9],
+    "tool": "iron",
+    "attempts": 4,
+    "size": 9,
+    "shades": [[113, 60, 37], [187, 103, 24], [251, 184, 40], [255, 250, 148]],
+    "base": "sand",
+    "clusters": [
+      {"x": 0, "y": 2, "pixels": ["...hl....", "..lmshlh.", "hlms.mmss", "ms......."]},
+      {"x": 12, "y": 1, "pixels": ["hl.", ".ms", "..."]},
+      {"x": 1, "y": 6, "pixels": [".........hl...", "......llhlms.h", ".hll.hlmmss.ls", "lmss.mss......", "s............."]},
+      {"x": 3, "y": 11, "pixels": ["..hl.....ll", ".hlms..hlms", "lms...lmss.", "s.....s...."]}
+    ]
+  },
+  "amber_ore": {
+    "name": "木珀矿",
+    "raw": "wood_amber",
+    "raw_name": "木珀",
+    "feature": "petrified_tree",
+    "targets": ["#minecraft:stone_ore_replaceables", "#minecraft:deepslate_ore_replaceables", "minecraft:rooted_dirt", "minecraft:dirt", "minecraft:clay"],
+    "biomes": ["yuanxian:buttress_rainforest", "yuanxian:floating_reed_fen"],
+    "surface_depth": [10, 34],
+    "tool": "iron",
+    "rarity": 3,
+    "size": 11,
+    "shades": [[100, 42, 22], [186, 76, 18], [246, 150, 37], [255, 224, 99]],
+    "base": "petrified",
+    "clusters": [
+      {"x": 2, "y": 2, "pixels": ["..ll.", ".hhls", "hlmls", "lmms.", ".ms.."]},
+      {"x": 9, "y": 7, "pixels": ["..hl.", ".hlms", "llmls", "lmms.", ".ss.."]},
+      {"x": 2, "y": 11, "pixels": [".hl", "lms", ".s."]}
+    ]
+  },
+  "gengjin_ore": {
+    "name": "庚金矿",
+    "raw": "gengjin_sand",
+    "raw_name": "庚金砂",
+    "ingot": "gengjin_ingot",
+    "ingot_name": "庚金锭",
+    "cooking": [],
+    "feature": "gengjin_vein",
+    "targets": ["yuanxian:xuantie_ore"],
+    "biomes": "#minecraft:is_overworld",
+    "height": [-56, -24],
+    "tool": "diamond",
+    "rarity": 8,
+    "size": 6,
+    "shades": [[102, 56, 22], [182, 116, 37], [239, 189, 78], [255, 247, 180]],
+    "base": "xuantie",
+    "clusters": [
+      {"x": 0, "y": 0, "pixels": ["............hl..", "...........lm...", "..........hl....", ".......llhms....", "......hms.......", ".....hls........", ".....lm...ll....", "....hl..lhm.....", "...lmhlms.......", "...hl...........", "...lms..........", "..lm............", ".hl.............", ".ls.............", "hl..............", "s..............."]}
+    ]
   }
 }

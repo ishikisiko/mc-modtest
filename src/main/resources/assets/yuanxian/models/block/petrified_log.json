@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "yuanxian:block/petrified_log",
+    "end": "yuanxian:block/petrified_log_end"
+  }
+}

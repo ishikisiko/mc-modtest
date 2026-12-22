@@ -1,6 +1,7 @@
 package com.example.yuanxian.forging;
 
 import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.stats.runtime.ModStatsAttributes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -12,7 +13,7 @@ import java.util.*;
 /** Recomputes only this system's stable modifiers, so assembly/repair never compounds bonuses. */
 public final class FoundryEquipment {
     private static final Set<String> MODIFIERS=Set.of("foundry_attack","foundry_speed","foundry_armor_helmet","foundry_armor_chestplate",
-            "foundry_armor_leggings","foundry_armor_boots","foundry_move","foundry_knockback");
+            "foundry_armor_leggings","foundry_armor_boots","foundry_move","foundry_knockback","foundry_pierce");
     private FoundryEquipment(){}
     public record Benefits(double attack,double speed,double durability,double armor,double qiDiscount){}
     public static ForgeCraft record(ItemStack stack){return stack.getOrDefault(ModDataComponents.FORGE_CRAFT.get(),ForgeCraft.EMPTY);}
@@ -81,6 +82,9 @@ public final class FoundryEquipment {
             add(entries,Attributes.ATTACK_SPEED,"foundry_speed",Math.max(0.1,rate)*(speed(stack)-1),EquipmentSlotGroup.MAINHAND);
             add(entries,Attributes.MOVEMENT_SPEED,"foundry_move",h.movement(),EquipmentSlotGroup.MAINHAND,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
             add(entries,Attributes.KNOCKBACK_RESISTANCE,"foundry_knockback",h.knockback(),EquipmentSlotGroup.MAINHAND);
+            if (craft.get().kind().equals("spear") && h.effect().equals("pierce")) {
+                add(entries, ModStatsAttributes.DEFENSE_PENETRATION, "foundry_pierce", h.effect_value(), EquipmentSlotGroup.MAINHAND);
+            }
         }else{
             for(var e:defaults.modifiers())if(e.attribute().equals(Attributes.ARMOR))
                 add(entries,Attributes.ARMOR,"foundry_armor_"+craft.get().kind(),e.modifier().amount()*benefits.armor(),e.slot());

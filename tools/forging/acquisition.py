@@ -127,4 +127,6 @@ def outputs(root=ROOT):
     put('data/yuanxian/neoforge/biome_modifier/add_edge_tempering_sand.json',{'type':'neoforge:add_features','biomes':'#yuanxian:has_edge_tempering_sand','features':['yuanxian:edge_tempering_sand'],'step':'local_modifications'})
     for stage in range(7):out[base/f'assets/yuanxian/textures/gui/copper_infusion_{stage}.png']=png(infusion_texture(stage))
     minerals.export(root, out, put, tag)
+    from tools.forging import mineral_guide
+    mineral_guide.export(root, out, put, minerals.catalogue(root))
     return out

@@ -69,6 +69,9 @@ public final class ProductionMenu extends AbstractContainerMenu {
     public int progress() { return data.get(PROGRESS); }
     public Status status() { return Status.values()[Math.clamp(data.get(STATUS), 0, Status.values().length - 1)]; }
     public int oreType() { return data.get(NEXT_GRADE); }
+    public Component mineProduct() {
+        return MineSource.values()[Math.clamp(oreType(), 0, MineSource.values().length - 1)].product().getDescription();
+    }
     public int reserve() { return data.get(RESERVE); }
     public int capacity() { return data.get(CAPACITY); }
     public int reserveFloor() { return data.get(RESERVE_FLOOR); }

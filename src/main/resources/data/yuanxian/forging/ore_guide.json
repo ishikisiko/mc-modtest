@@ -1,0 +1,541 @@
+[
+  {
+    "id": "xuantie_ore",
+    "tool": "iron",
+    "mode": "height",
+    "bands": [
+      {
+        "attempts": 9,
+        "rarity": 1,
+        "size": 16,
+        "low": -56,
+        "high": -8,
+        "triangle": false
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:xuantie_ore",
+        "item": "yuanxian:raw_xuantie",
+        "min": 1,
+        "max": 2,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "yuanxian:xuantie_ingot",
+    "hint": "粗玄铁可在熔炉或高炉炼成锭。",
+    "areas": []
+  },
+  {
+    "id": "spirit_stone_ore",
+    "tool": "iron",
+    "mode": "height",
+    "bands": [
+      {
+        "attempts": 90,
+        "rarity": 1,
+        "size": 18,
+        "low": 80,
+        "high": 384,
+        "triangle": true
+      },
+      {
+        "attempts": 9,
+        "rarity": 1,
+        "size": 18,
+        "low": -24,
+        "high": 56,
+        "triangle": true
+      },
+      {
+        "attempts": 9,
+        "rarity": 1,
+        "size": 9,
+        "low": -64,
+        "high": 0,
+        "triangle": false
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:spirit_stone_ore",
+        "item": "yuanxian:low_grade_spirit_stone",
+        "min": 4,
+        "max": 5,
+        "silk": true,
+        "fortune": true
+      },
+      {
+        "block": "yuanxian:deepslate_spirit_stone_ore",
+        "item": "yuanxian:low_grade_spirit_stone",
+        "min": 4,
+        "max": 5,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "",
+    "hint": "普通矿与深层矿都掉落下品灵石。",
+    "areas": []
+  },
+  {
+    "id": "edge_tempering_sand_deposit",
+    "tool": "shovel",
+    "mode": "shore",
+    "bands": [
+      {
+        "attempts": 15,
+        "rarity": 1,
+        "size": 30,
+        "low": 0,
+        "high": 1
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:edge_tempering_sand_deposit",
+        "item": "yuanxian:edge_tempering_sand",
+        "min": 1,
+        "max": 2,
+        "silk": true,
+        "fortune": false
+      }
+    ],
+    "ingot": "",
+    "hint": "用铲采集浅水和岸边的砂层。",
+    "areas": [
+      {
+        "region": "",
+        "biomes": [
+          "#minecraft:is_river",
+          "minecraft:windswept_gravelly_hills",
+          "minecraft:windswept_hills",
+          "minecraft:stony_shore"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tin_ore",
+    "tool": "stone",
+    "mode": "depth",
+    "bands": [
+      {
+        "attempts": 8,
+        "rarity": 1,
+        "size": 7,
+        "low": 4,
+        "high": 20
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:tin_ore",
+        "item": "yuanxian:raw_tin",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "yuanxian:tin_ingot",
+    "hint": "找浅层砂砾和石层，粗锡可烧炼。",
+    "areas": [
+      {
+        "region": "东荒",
+        "biomes": [
+          "yuanxian:ochre_creeks"
+        ]
+      },
+      {
+        "region": "灵岳",
+        "biomes": [
+          "yuanxian:cascade_steps"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "green_vein_jade_ore",
+    "tool": "iron",
+    "mode": "depth",
+    "bands": [
+      {
+        "attempts": 5,
+        "rarity": 1,
+        "size": 6,
+        "low": 8,
+        "high": 40
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:green_vein_jade_ore",
+        "item": "yuanxian:green_vein_jade",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "",
+    "hint": "青纹玉直接入鼎，无需烧炼。",
+    "areas": [
+      {
+        "region": "东荒",
+        "biomes": [
+          "yuanxian:ochre_creeks",
+          "yuanxian:oak_hollows"
+        ]
+      },
+      {
+        "region": "灵岳",
+        "biomes": [
+          "yuanxian:root_cloud_gorge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "meteoric_iron_ore",
+    "tool": "diamond",
+    "mode": "height",
+    "bands": [
+      {
+        "attempts": 6,
+        "rarity": 1,
+        "size": 8,
+        "low": -56,
+        "high": -18,
+        "triangle": false
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:meteoric_iron_ore",
+        "item": "yuanxian:raw_meteoric_iron",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "yuanxian:meteoric_iron_ingot",
+    "hint": "深板岩中生成，粗陨铁须用高炉。",
+    "areas": [
+      {
+        "region": "魔域",
+        "biomes": [
+          "yuanxian:amethyst_sink_rift"
+        ]
+      },
+      {
+        "region": "中州",
+        "biomes": [
+          "yuanxian:cloud_pine_plateau"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "silver_ore",
+    "tool": "stone",
+    "mode": "height",
+    "bands": [
+      {
+        "attempts": 6,
+        "rarity": 1,
+        "size": 7,
+        "low": -16,
+        "high": 96,
+        "triangle": false
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:silver_ore",
+        "item": "yuanxian:raw_silver",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "yuanxian:silver_ingot",
+    "hint": "银矿常伴生于铜矿旁，也可独立成脉。",
+    "areas": []
+  },
+  {
+    "id": "cinnabar_ore",
+    "tool": "iron",
+    "mode": "height",
+    "bands": [
+      {
+        "attempts": 5,
+        "rarity": 1,
+        "size": 6,
+        "low": -60,
+        "high": -8,
+        "triangle": false
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:cinnabar_ore",
+        "item": "yuanxian:cinnabar",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "",
+    "hint": "辰砂可与墨囊、下品灵石合成灵墨。",
+    "areas": []
+  },
+  {
+    "id": "magnetite_ore",
+    "tool": "iron",
+    "mode": "height",
+    "bands": [
+      {
+        "attempts": 8,
+        "rarity": 1,
+        "size": 5,
+        "low": -24,
+        "high": 80,
+        "triangle": false
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:magnetite_ore",
+        "item": "yuanxian:magnetite",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "",
+    "hint": "只在铁矿旁生成，不替换原来的铁矿。",
+    "areas": []
+  },
+  {
+    "id": "cold_iron_ore",
+    "tool": "iron",
+    "mode": "depth",
+    "bands": [
+      {
+        "attempts": 5,
+        "rarity": 1,
+        "size": 7,
+        "low": 7,
+        "high": 33
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:cold_iron_ore",
+        "item": "yuanxian:raw_cold_iron",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      },
+      {
+        "block": "yuanxian:frost_trace",
+        "item": "minecraft:cobblestone",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": false
+      }
+    ],
+    "ingot": "yuanxian:cold_iron_ingot",
+    "hint": "沿浅蓝色霜纹岩寻找寒铁矿。",
+    "areas": [
+      {
+        "region": "北原",
+        "biomes": [
+          "yuanxian:wind_frost_steppe",
+          "yuanxian:mirror_ice_hollows"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tide_crystal_ore",
+    "tool": "iron",
+    "mode": "seabed",
+    "bands": [
+      {
+        "attempts": 6,
+        "rarity": 1,
+        "size": 3,
+        "low": 2,
+        "high": 55
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:tide_crystal_ore",
+        "item": "yuanxian:tide_crystal",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      },
+      {
+        "block": "yuanxian:tide_crystal_bed",
+        "item": "minecraft:prismarine_shard",
+        "min": 1,
+        "max": 1,
+        "silk": false,
+        "fortune": false
+      }
+    ],
+    "ingot": "",
+    "hint": "只采晶簇，座上留两格水源可再生。",
+    "areas": [
+      {
+        "region": "东海",
+        "biomes": [
+          "yuanxian:three_tidal_flats",
+          "yuanxian:reef_crowns"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "thunder_sand_ore",
+    "tool": "iron",
+    "mode": "depth",
+    "bands": [
+      {
+        "attempts": 4,
+        "rarity": 1,
+        "size": 9,
+        "low": 2,
+        "high": 9
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:thunder_sand_ore",
+        "item": "yuanxian:thunder_sand",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      },
+      {
+        "block": "yuanxian:thunder_crystal_ore",
+        "item": "yuanxian:thunder_crystal",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      }
+    ],
+    "ingot": "",
+    "hint": "雷击或引雷符可把雷砂矿变成雷晶矿。",
+    "areas": [
+      {
+        "region": "西漠",
+        "biomes": [
+          "yuanxian:red_gravel_windcuts",
+          "yuanxian:salt_mirror_basin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "amber_ore",
+    "tool": "iron",
+    "mode": "depth",
+    "bands": [
+      {
+        "attempts": 1,
+        "rarity": 3,
+        "size": 11,
+        "low": 10,
+        "high": 34
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:amber_ore",
+        "item": "yuanxian:wood_amber",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      },
+      {
+        "block": "yuanxian:amber_heart",
+        "item": "yuanxian:insect_amber",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      },
+      {
+        "block": "yuanxian:petrified_log",
+        "item": "yuanxian:petrified_log",
+        "min": 1,
+        "max": 1,
+        "silk": false,
+        "fortune": false
+      }
+    ],
+    "ingot": "",
+    "hint": "沿硅化木找树心，树心掉落虫珀。",
+    "areas": [
+      {
+        "region": "南疆",
+        "biomes": [
+          "yuanxian:buttress_rainforest",
+          "yuanxian:floating_reed_fen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gengjin_ore",
+    "tool": "diamond",
+    "mode": "height",
+    "bands": [
+      {
+        "attempts": 1,
+        "rarity": 8,
+        "size": 6,
+        "low": -56,
+        "high": -24,
+        "triangle": false
+      }
+    ],
+    "drops": [
+      {
+        "block": "yuanxian:gengjin_ore",
+        "item": "yuanxian:gengjin_sand",
+        "min": 1,
+        "max": 1,
+        "silk": true,
+        "fortune": true
+      },
+      {
+        "block": "yuanxian:gengjin_mother",
+        "item": "yuanxian:gengjin_core",
+        "min": 1,
+        "max": 1,
+        "silk": false,
+        "fortune": false
+      }
+    ],
+    "ingot": "yuanxian:gengjin_ingot",
+    "hint": "循金纹找矿母，留母搭站可持续采砂。",
+    "areas": []
+  }
+]

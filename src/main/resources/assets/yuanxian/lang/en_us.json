@@ -2949,5 +2949,6 @@
   "cultivation.technique.yuanxian.taixu_shen": "太虚身",
   "combat.yuanxian.art.taixu_shen.description": "长按闪身可继续虚化 1.2 秒，期间能穿过敌人，不能进攻、施法或服药。",
   "cultivation.technique.yuanxian.buhuai_shen": "不坏身",
-  "combat.yuanxian.art.buhuai_shen.description": "护住全身，单次损失至多为最大生命的一成。可继续进攻，最多持续 2 秒。"
+  "combat.yuanxian.art.buhuai_shen.description": "护住全身，单次损失至多为最大生命的一成。可继续进攻，最多持续 2 秒。",
+  "item.yuanxian.gengjin_handle": "庚金柄"
 }

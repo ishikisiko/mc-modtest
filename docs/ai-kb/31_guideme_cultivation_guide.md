@@ -30,6 +30,8 @@
 
 ## JEI 工位与获取信息
 
+「矿物生成」由 `OreGenerationCategory` 注册，矿块、变体、原料和加工锭都能按 R 查询。`tools/forging/mineral_guide.py` 在炼器资源导出时读取实际放置配置、群系、工具标签和掉落表，写入 `forging/ore_guide.json`。高度曲线按尝试次数加权，矿石实际落地还依赖母岩、伴生矿及地貌；岸边、海床展示深度条件。新增矿物或改变放置条件时同时检查图表数据和游戏端资源。
+
 可选客户端插件位于 `client/forging/jei/`，装备成器的分类 ID 为 `yuanxian:forging`。安装 JEI 后可从成品配方、材料用途或锻器台／炼器鼎入口进入。
 
 `ForgingJeiRecipe` 枚举 `WorkshopRules.crafts()`，通过对应 `ForgingRules.Recipe` 获取成品，并调用服务器同用的 `WorkshopRules.blankCosts()` 取得起坯主材。不能复制十种器物的成本表，也不能把炼灵灵石、专长辅材算入起坯成本。材料标签按客户端实际标签成员循环显示并保留数量。

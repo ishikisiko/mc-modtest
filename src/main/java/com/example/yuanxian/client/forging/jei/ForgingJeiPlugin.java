@@ -23,10 +23,12 @@ public final class ForgingJeiPlugin implements IModPlugin {
         var gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(new ForgingJeiCategory(gui));
         registration.addRecipeCategories(new AssemblyJeiCategory(gui));
+        registration.addRecipeCategories(new OreGenerationCategory(gui));
         for (var station : WorkstationJeiCategory.Station.values())
             registration.addRecipeCategories(new WorkstationJeiCategory(gui, station));
     }
     @Override public void registerRecipes(IRecipeRegistration registration) {
+        registration.addRecipes(OreGenerationCategory.TYPE, OreGeneration.all());
         registration.addRecipes(AssemblyJeiCategory.TYPE, AssemblyJeiRecipe.all());
         registration.addRecipes(ForgingJeiCategory.TYPE,
                 ForgingJeiRecipe.create(ForgingRules.get(), WorkshopRules.get()));
@@ -43,6 +45,9 @@ public final class ForgingJeiPlugin implements IModPlugin {
                 registration.addRecipeCatalyst(ForgingJeiCategory.stack(catalyst), station.type);
     }
     @Override public void onRuntimeAvailable(IJeiRuntime runtime) {
+        var ores = runtime.getRecipeManager().createRecipeLookup(OreGenerationCategory.TYPE).get().toList();
+        LoggerFactory.getLogger(ForgingJeiPlugin.class).info("ORE_JEI recipes={} ores={}",
+                ores.size(), ores.stream().map(OreGeneration::id).toList());
         var recipes = runtime.getRecipeManager().createRecipeLookup(ForgingJeiCategory.TYPE).get().toList();
         LoggerFactory.getLogger(ForgingJeiPlugin.class).info("FORGING_JEI recipes={} outputs={}",
                 recipes.size(), recipes.stream().map(ForgingJeiRecipe::output).toList());

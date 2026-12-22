@@ -5,6 +5,14 @@
     "#c:ores/spirit_stone",
     "#c:ores/tin",
     "#c:ores/green_vein_jade",
-    "#c:ores/meteoric_iron"
+    "#c:ores/meteoric_iron",
+    "#c:ores/silver",
+    "#c:ores/cinnabar",
+    "#c:ores/magnetite",
+    "#c:ores/cold_iron",
+    "#c:ores/tide_crystal",
+    "#c:ores/thunder_sand",
+    "#c:ores/amber",
+    "#c:ores/gengjin"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "host_radius": 4,
+  "frost_length": 5,
+  "seabed_depth": 56,
+  "regrow_chance": 3,
+  "strike_radius": 2,
+  "strike_limit": 4,
+  "amber_chance": 4,
+  "heart_chance": 3,
+  "mother_search": 6
+}

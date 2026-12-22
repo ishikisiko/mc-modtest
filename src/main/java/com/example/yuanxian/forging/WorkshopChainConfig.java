@@ -24,6 +24,9 @@ public final class WorkshopChainConfig {
                 .defineInRange("count_multiplier", 2, 1, 4);
         ORE_FAMILIES = b.comment("连锁矿种的方块标签。同一标签内的矿石可以相连；按列出的顺序匹配。")
                 .defineListAllowEmpty("ore_families", List.of("c:ores/spirit_stone", "c:ores/xuantie",
+                        "c:ores/tin", "c:ores/green_vein_jade", "c:ores/meteoric_iron", "c:ores/silver",
+                        "c:ores/cinnabar", "c:ores/magnetite", "c:ores/cold_iron", "c:ores/tide_crystal",
+                        "c:ores/thunder_sand", "c:ores/amber", "c:ores/gengjin",
                         "c:ores/coal", "c:ores/copper", "c:ores/iron", "c:ores/gold", "c:ores/redstone",
                         "c:ores/lapis", "c:ores/diamond", "c:ores/emerald", "c:ores/quartz", "c:ores/netherite_scrap"),
                         () -> "c:ores/<矿种>",

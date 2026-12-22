@@ -142,6 +142,7 @@ public final class WorkshopChainHarvest {
     }
 
     private static TagKey<Block> oreFamily(BlockState state){
+        if (state.is(ForgingMinerals.GENGJIN_MOTHER.get())) return null;
         for (String family : WorkshopChainConfig.oreFamilies()){
             var tag=TagKey.create(Registries.BLOCK,ResourceLocation.parse(family));
             if (state.is(tag)) return tag;
@@ -179,7 +180,8 @@ public final class WorkshopChainHarvest {
                     WorkshopHarvestSearch.mine(job.origin,pickaxeLimits(job.rank, job.tool),pos -> {
                         if (!job.level.hasChunkAt(pos)) return false;
                         BlockState state=job.level.getBlockState(pos);
-                        return state.is(job.ore) && destroy(player,job,pos,state);
+                        return !state.is(ForgingMinerals.GENGJIN_MOTHER.get())
+                                && state.is(job.ore) && destroy(player,job,pos,state);
                     });
                     jobs.removeFirst();
                     continue;

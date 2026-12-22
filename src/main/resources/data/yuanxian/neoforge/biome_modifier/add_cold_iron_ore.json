@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "yuanxian:wind_frost_steppe",
+    "yuanxian:mirror_ice_hollows"
+  ],
+  "features": [
+    "yuanxian:cold_iron_ore"
+  ],
+  "step": "underground_decoration"
+}

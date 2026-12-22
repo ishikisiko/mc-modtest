@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "yuanxian:gengjin_ingot"
+    },
+    {
+      "item": "yuanxian:gengjin_ingot"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:gengjin_handle",
+    "count": 1
+  }
+}

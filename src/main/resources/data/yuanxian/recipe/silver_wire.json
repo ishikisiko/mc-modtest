@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "yuanxian:silver_ingot"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:silver_wire",
+    "count": 4
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "yuanxian:gengjin_core"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:gengjin_ingot",
+    "count": 2
+  }
+}

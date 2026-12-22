@@ -46,7 +46,7 @@ record AssemblyJeiRecipe(String id, Component title, List<Cell> cells, List<Mate
         result.add(fixed(FixedAssembly.space(BlockPos.ZERO, null), "底座的阵纹基石、货物接口和灵石接口可互换"));
         for (var tier : GatheringTier.values()) result.add(fixed(FixedAssembly.gathering(tier, BlockPos.ZERO), ""));
         for (var kind : ProductionKind.values()) result.add(fixed(FixedAssembly.production(kind, BlockPos.ZERO, Direction.SOUTH),
-                kind.mining() ? "采掘头下方须有天然矿眼" : ""));
+                kind.mining() ? "采掘头下方须有矿眼或庚金矿母" : ""));
         result.add(fixed(FixedAssembly.enchanting(false, BlockPos.ZERO, Direction.SOUTH), "搭齐后空手右键阵台成型"));
         result.add(fixed(FixedAssembly.enchanting(true, BlockPos.ZERO, Direction.SOUTH), ""));
         result.add(table());

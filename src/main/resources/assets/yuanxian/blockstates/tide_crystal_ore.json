@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "yuanxian:block/tide_crystal_ore",
+      "x": 0,
+      "y": 0
+    },
+    "facing=down": {
+      "model": "yuanxian:block/tide_crystal_ore",
+      "x": 180,
+      "y": 0
+    },
+    "facing=north": {
+      "model": "yuanxian:block/tide_crystal_ore",
+      "x": 90,
+      "y": 0
+    },
+    "facing=east": {
+      "model": "yuanxian:block/tide_crystal_ore",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "yuanxian:block/tide_crystal_ore",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "yuanxian:block/tide_crystal_ore",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

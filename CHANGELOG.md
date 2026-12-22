@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.219.0
+
+- 主世界新区块增加银矿、辰砂矿、磁铁矿和庚金矿。北原、东海、西漠和南疆还可以找到寒铁矿、潮晶簇、雷砂矿和木珀矿。保留水下晶座可以再采潮晶，引雷符能把雷砂矿变成雷晶矿。
+- 庚金矿母可以完整采下，也可以保留在原地搭建采掘站。炼器镐的连锁采矿会跳过矿母。新增庚金柄和一批可选配方，原来的材料仍可使用。
+- JEI 新增「矿物生成」。对矿石、采集物或相关金属锭按 R 可以查产区、生成范围、工具和掉落。
+
 ## 0.218.3
 
 - 简化了六种套装锭和对应金属块的名称。炼气用墨钢锭、青铜锭、赤霞铜锭，筑基用白青金锭、青璧金锭、乌曜金锭。血灵锭沿用原名，炼制配方和装备属性不变。

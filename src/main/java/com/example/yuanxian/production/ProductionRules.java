@@ -22,7 +22,7 @@ record ProductionRules(int pulse, Mining mining, Generation generation, int lowS
     static final long TICKS_PER_HOUR = 20L * 60 * 60;
     static final int STACK_TARGET = 64;
 
-    record Mining(int capacity, int recovery, int steady, int rush, int reserve, int target) { }
+    record Mining(int capacity, int recovery, int steady, int rush, int reserve, int target, int gengjinMultiplier) { }
     record Generation(int minY, int maxY, int xuantieY, int columns) { }
     record Cell(BlockPos offset, ProductionPart part, Direction facing) { }
     record Layout(Cell controller, Cell outlet, List<Cell> cells) {
@@ -60,7 +60,8 @@ record ProductionRules(int pulse, Mining mining, Generation generation, int lowS
             int recovery = integer(ore, "recovery_ticks", 20, 72000);
             int steady = integer(ore, "steady_ticks", recovery, 72000);
             var mining = new Mining(cap, recovery, steady, integer(ore, "rush_ticks", 20, steady - 1),
-                    integer(ore, "default_reserve", 0, cap - 1), integer(ore, "default_target", 1, STACK_TARGET));
+                    integer(ore, "default_reserve", 0, cap - 1), integer(ore, "default_target", 1, STACK_TARGET),
+                    integer(ore, "gengjin_interval_multiplier", 1, 32));
             int min = integer(gen, "min_y", -64, 320);
             int max = integer(gen, "max_y", min + 1, 320);
             var generation = new Generation(min, max, integer(gen, "xuantie_y", min, max), integer(gen, "columns", 1, 64));

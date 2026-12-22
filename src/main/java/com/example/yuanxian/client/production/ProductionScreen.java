@@ -214,7 +214,7 @@ public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
         g.drawString(font, detail, 114, 56, status.blocked() ? WARN : INK, false);
         var batch =
                 menu.kind().mining()
-                        ? Component.literal(menu.oreType() == 1 ? "粗玄铁" : "粗铁")
+                        ? menu.mineProduct()
                         : stone(menu.oreType());
         g.drawString(font, batch.copy().append(" " + menu.progress() + "%"), 114, 81, INK, false);
         if (!settings && menu.kind().mining()) {
@@ -324,7 +324,7 @@ public final class ProductionScreen extends WorkstationScreen<ProductionMenu> {
         if (pos.getX() == 0 && pos.getZ() == 0)
             g.renderTooltip(
                     font,
-                    Component.literal(menu.kind().mining() ? "天然矿眼在地面层" : "原阵心在地面层"),
+                    Component.literal(menu.kind().mining() ? "矿眼或矿母在地面层" : "原阵心在地面层"),
                     mouseX,
                     mouseY);
     }

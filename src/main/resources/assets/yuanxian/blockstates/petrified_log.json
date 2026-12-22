@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "yuanxian:block/petrified_log"
+    },
+    "axis=x": {
+      "model": "yuanxian:block/petrified_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "yuanxian:block/petrified_log",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "yuanxian:silver_wire"
+    },
+    {
+      "item": "yuanxian:silver_wire"
+    },
+    {
+      "item": "minecraft:polished_deepslate_slab"
+    },
+    {
+      "item": "minecraft:polished_deepslate_slab"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:crystal_channel",
+    "count": 4
+  }
+}

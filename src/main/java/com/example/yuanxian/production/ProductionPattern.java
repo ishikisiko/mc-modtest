@@ -30,12 +30,12 @@ final class ProductionPattern {
         var layout = layout(kind, facing);
         var anchor = controller.subtract(layout.controller.offset());
         if (!level.hasChunkAt(anchor)) return issue(Result.UNLOADED, anchor, anchor, null);
-        var anchorBlock = level.getBlockState(anchor).getBlock();
+        var anchorState = level.getBlockState(anchor);
         if (kind.mining()) {
-            if (!(anchorBlock instanceof ProductionBlock block) || !block.part().eye()) {
+            if (!ProductionKind.mineEye(anchorState)) {
                 return issue(Result.ANCHOR, anchor, anchor, null);
             }
-        } else if (!(anchorBlock instanceof GatheringBlock array) || !array.isCore() || array.tier() != kind.gatheringTier) {
+        } else if (!(anchorState.getBlock() instanceof GatheringBlock array) || !array.isCore() || array.tier() != kind.gatheringTier) {
             return issue(Result.ANCHOR, anchor, anchor, null);
         }
 

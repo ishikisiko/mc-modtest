@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "yuanxian:red_gravel_windcuts",
+    "yuanxian:salt_mirror_basin"
+  ],
+  "features": [
+    "yuanxian:thunder_sand_ore"
+  ],
+  "step": "underground_decoration"
+}

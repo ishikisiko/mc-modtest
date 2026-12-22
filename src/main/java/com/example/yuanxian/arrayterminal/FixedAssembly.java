@@ -127,7 +127,7 @@ public record FixedAssembly(String id, Component title, List<Cell> cells, Set<Bl
         var assembly = at(level, root, state);
         var eye = assembly.oreEye();
         if (eye != null && (!level.hasChunkAt(eye) || !ProductionKind.mineEye(level.getBlockState(eye)))) {
-            player.displayClientMessage(Component.literal("采掘头正下方需要天然矿眼"), true);
+            player.displayClientMessage(Component.literal("采掘头正下方需要天然矿眼或庚金矿母"), true);
             return;
         }
         var cells = new ArrayList<>(assembly.cells());
