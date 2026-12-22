@@ -3,910 +3,475 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>源仙 · 五境身法的战斗能力与伤害豁免</title>
+<title>源仙 · 闪身、护身与韧性</title>
 <style>
 :root{
   color-scheme:light;
-  --paper:#f5f6f1;--sheet:#fffefa;--ink:#172e30;--dim:#4f6664;--rule:#d3ddd7;
-  --dark:#123f39;--green:#096457;--pale:#e2f0e8;--red:#a13c24;--peach:#f9e9df;
-  --blue:#2f6089;--gold:#895711;--muted:#eaf0ec;--serif:"Noto Serif CJK SC","Songti SC",STSong,serif;
+  --paper:#f4f5ef;--sheet:#fffefa;--ink:#1a2c2f;--dim:#546966;--rule:#d5ddd6;
+  --dark:#163c3a;--green:#0a6558;--pale:#dfeee6;--red:#a63d25;--peach:#f7e4d8;
+  --blue:#2d5f8a;--sky:#dde9f2;--gold:#87560f;--sand:#f3e6c9;--muted:#ebf0eb;
+  --serif:"Noto Serif CJK SC","Songti SC",STSong,serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Source Sans 3","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
-main,header,footer{width:min(1620px,95%);margin:auto}
-header,nav,.row,.buttons,.controls,.numbers,.heading,.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header,.row,.numbers,.heading,.pair{justify-content:space-between}
-header{padding:12px 0;border-bottom:1px solid #bacac2}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+.wrap{width:min(1240px,100% - 32px);margin:auto}
+header{border-bottom:1px solid #bccac2}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:12px 0}
 header strong{font:700 18px var(--serif)}
-nav{gap:20px;font-size:14px}
+nav{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px}
 a{color:var(--green);text-underline-offset:4px}
 nav a{text-decoration:none}
 a:hover{color:var(--red)}
-h1,h2,h3,h4,p,dl,dd,figure{margin:0}
+h1,h2,h3,p,ul,ol{margin:0}
 h1,h2{font-family:var(--serif);font-weight:700;line-height:1.35}
-h1{font-size:clamp(25px,2.2vw,36px)}
-h2{font-size:clamp(21px,1.7vw,29px)}
-h3{font-size:17px;line-height:1.45}
-h4{font-size:15px}
-.heading{align-items:baseline;margin:17px 0 9px}
-.lead{font-size:clamp(15px,1.08vw,18px);line-height:1.75}
-section{margin-top:34px;scroll-margin-top:12px;border-top:1px solid #b3c6be}
-small,.small,.heading span,footer{font-size:13px;color:var(--dim);line-height:1.65}
+h1{font-size:clamp(27px,3.2vw,40px);margin:30px 0 6px}
+h2{font-size:clamp(21px,2.2vw,28px)}
+h3{font-size:16px;line-height:1.5}
+section{margin-top:46px;scroll-margin-top:14px}
+section>p{max-width:62em;margin-top:6px}
+.dim,small{color:var(--dim);font-size:13px;line-height:1.65}
 b,strong{font-weight:650}
-kbd{display:inline-block;background:#f0f2ec;border:1px solid #c9d3cc;border-bottom-width:2px;border-radius:4px;padding:0 5px;font:600 13px/1.65 monospace}
-button,select,input{font:inherit;color:inherit}
-button,select{border-radius:5px;border:1px solid #b9cbc1;background:var(--sheet);padding:6px 11px;cursor:pointer;font-size:14px;line-height:1.55}
-button:hover,select:hover{border-color:var(--green);background:#eef5ef}
-button[aria-pressed=true]{background:var(--dark);color:white;border-color:var(--dark)}
-button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #258972;outline-offset:3px}
-input[type=range]{margin:0;accent-color:var(--green);width:100%;cursor:pointer}
-input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--green)}
-label{display:flex;gap:7px;align-items:center;font-size:14px}
-[hidden]{display:none!important}
-#probeLine{margin-top:9px}
-#turn #keyNote{font-size:13px;color:var(--dim);margin-bottom:0}
-#compare .sumrow{border:0;background:transparent;cursor:pointer;padding:4px 0;width:100%;font-size:13px}
-#compare .sumrow:hover{background:#e2efe8}
-#compare .sumrow.chosen{color:var(--green);font-weight:700}
-#compare .sumrow.chosen span:first-child{text-decoration:underline;text-underline-offset:3px}
-.realm strong{font-size:16px}
-:target{scroll-margin-top:16px}
-tr:target td{background:#e6f2e9}
-summary{cursor:pointer;font-weight:600;color:var(--green)}
-dt{font-weight:650;color:var(--green)}
-.panel{border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
-#lab{border:0;margin-top:13px}
-#lab .heading{margin-top:0}
-#cases,.buttons{gap:6px}
-button:disabled{opacity:.48;cursor:default}
-#turn select{padding:3px 6px}
-#cases{margin:10px 0 12px}
-.duel{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(430px,1.68fr) minmax(270px,.94fr);align-items:stretch;overflow:hidden}
-aside{border-right:1px solid var(--rule);padding:15px}
-aside h3{font-size:16px}
-aside p{min-height:45px;margin:4px 0 11px}
-#choices{display:grid;gap:10px}
-.group{display:grid;align-items:center;grid-template-columns:40px 1fr 1fr;gap:6px}
-.group>span{font-weight:600;color:var(--dim);font-size:14px}
-.group button{font-size:15px;padding:7px 3px;text-align:center}
-.group small{display:block;font-size:12px;line-height:1.45;margin-top:2px}
-.group button[aria-pressed=true] small{color:#d5eee7}
-aside .tip{margin:15px 0 0;border-top:1px solid var(--rule);padding-top:10px}
-section .center{min-width:0;padding:15px 20px}
-#caseNote{margin:5px 0 11px;color:var(--dim);font-size:14px;min-height:45px}
-.numbers{gap:6px;background:var(--dark);color:white;padding:12px 16px;border-radius:6px;display:grid;grid-template-columns:repeat(3,1fr)}
-.numbers div{padding-left:13px;border-left:1px solid #47736a}
-.numbers div:first-child{padding:0;border:0}
-.numbers span{font-size:12px;color:#d5ebe5;display:block}
-.numbers strong{font:600 26px/1.35 "IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
-.numbers em{font-style:normal;font-size:14px;color:#c4dbd4;margin-left:3px}
-#time{font-family:monospace;font-weight:600;color:var(--green);font-size:15px}
-.timeline{margin-top:13px}
-.lane{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:10px;font-size:13px;color:var(--dim)}
-.rail{height:36px;position:relative;border-bottom:1px solid var(--rule);margin-right:12px;background-image:linear-gradient(to right,#e4eae4 1px,transparent 1px);background-size:12.5% 100%}
-.bar{position:absolute;top:9px;height:18px;border-radius:3px;opacity:.93}
-.bar.safe{background:#45997f}
-.bar.state{background:repeating-linear-gradient(120deg,#e7cb94,#e7cb94 4px,#f5e7c9 4px,#f5e7c9 8px);border:1px solid #cca457}
-.bar.act{background:#6899bf}
-.pin{position:absolute;left:var(--x);top:50%;transform:translate(-50%,-50%);font-size:12px;line-height:22px;border-radius:4px;font-variant-numeric:tabular-nums;min-width:25px;text-align:center;z-index:1}
-.pin.strike{background:var(--peach);color:var(--red);font-weight:650}
-.pin.avoid{background:var(--pale);color:var(--green);font-weight:650}
-.pin.swing{color:white;background:#305f88;font-weight:600}
-.pin.broken{color:#6a6560;background:#eee9e0;text-decoration:line-through}
-.axis .rail{height:24px;border:0;background:none}
-.axis span{position:absolute;transform:translateX(-50%);top:2px;font-size:12px}
-.axis span:last-child{transform:translateX(-100%)}
-.axis span:first-child{transform:none}
-.legend{font-size:12px;color:var(--dim);display:flex;gap:6px 14px;flex-wrap:wrap;margin:4px 0 9px}
-.legend i{display:inline-block;margin-right:5px;width:11px;height:9px;border-radius:2px}
-.log{font-size:14px;line-height:1.45}
-.contact{display:grid;grid-template-columns:56px 1fr max-content;align-items:start;gap:8px;padding:6px 0;border-top:1px solid #e6ebe6}
-.contact span:first-child{color:var(--dim);font-variant-numeric:tabular-nums}
-.loss{color:var(--red)}.safeText{color:var(--green)}.warn{color:var(--gold)}.blue{color:var(--blue)}
-#turn{border-left:1px solid var(--rule);padding:15px 18px;min-width:0}
-#turn h3{color:var(--green);font-size:19px;letter-spacing:.05em}
-#turn p{margin:7px 0 11px;font-size:14px}
-#turn .control{border-top:1px solid var(--rule);padding-top:12px}
-#turn input[type=range]{margin:9px 0}
-#turn .controls{gap:10px;justify-content:space-between;margin-top:9px}
-#turn .buttons button{padding:4px 8px}
-#turn .buttons{gap:5px}
-#specialResult{border-left:3px solid #86ad9d;padding-left:10px}
-#turn #price{color:var(--dim);margin-top:0}
-#attackNote{border-top:1px solid var(--rule);padding-top:8px;margin-top:3px;font-size:14px}
-#compare{margin-top:15px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-#compare .summary{border-top:2px solid #abc1b7;padding:8px 7px 5px}
-#compare h4{margin-bottom:4px}
-.sumrow{display:grid;grid-template-columns:4.8em minmax(20px,1fr) 25px 43px;gap:5px;font-size:13px;align-items:center;text-align:left;padding:3px 0}
-.sumrow .meter{height:7px;background:#dfebe3;border-radius:4px;overflow:hidden}
-.meter i{display:block;height:100%;background:#c86c48}
-.sumrow b{text-align:right;font-variant-numeric:tabular-nums}
-.sumrow .offense{text-align:right;color:var(--blue);font-variant-numeric:tabular-nums}
-#compare h4{display:flex;justify-content:space-between;align-items:center}
-#compare h4 small{font-size:12px;color:var(--dim);font-weight:400}
-#compare h4 small span{color:var(--blue);margin-left:13px}
-.sumrow.chosen{color:var(--green);font-weight:700}
-.sumrow.chosen i{background:var(--red)}
-#instructions{margin-top:10px}
-.emphasis{border-left:3px solid var(--green);padding:4px 0 4px 13px;margin-top:13px}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.three article{padding:16px 20px;border-right:1px solid var(--rule)}
-.three article:last-child{border:0}
-.three h3{color:var(--green);margin-bottom:6px}
-.three p+p{margin-top:7px}
-.tablewrap{overflow:auto;border-top:2px solid #a4bbb3;margin-top:13px}
-table{width:100%;border-collapse:collapse;text-align:left;line-height:1.62;background:var(--sheet)}
-td,th{padding:11px 14px;font-size:14px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:650;background:var(--muted);white-space:nowrap;color:#365752}
-td+td{border-left:1px solid #e2e9e2}
+kbd{display:inline-block;background:#fff;border:1px solid #c5d0c8;border-bottom-width:2px;border-radius:4px;padding:0 6px;font:600 13px/1.6 Consolas,monospace}
+button{font:inherit;font-size:14px;line-height:1.5;color:inherit;border:1px solid #b9c9c0;border-radius:6px;background:var(--sheet);padding:6px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--green);background:#eef5ef}
+button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #2b8f7a;outline-offset:2px}
+input[type=range]{width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;margin-top:16px;padding:18px 20px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.trio article{background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--c);border-radius:8px;padding:14px 18px 16px}
+.trio h2{font-size:22px;color:var(--c)}
+.trio p{margin-top:5px}
+.trio ul{margin-top:8px;padding-left:1.15em;font-size:14px}
+.trio li+li{margin-top:3px}
+
+/* 试招 */
+.lab{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:14px 30px;margin-top:14px}
+.grid{display:grid;grid-template-columns:44px repeat(9,minmax(0,1fr));gap:3px;font-variant-numeric:tabular-nums}
+.grid span{font-size:12px;line-height:1.35;color:var(--dim);text-align:center;align-self:center}
+.grid span.side{text-align:left;font-weight:600;color:var(--ink)}
+.grid span.on{color:var(--green);font-weight:700}
+.grid button{padding:0;height:36px;border:1px solid transparent;border-radius:4px;font-size:13px;background:var(--bg);color:var(--fg)}
+.grid button:hover{background:var(--bg);border-color:var(--ink)}
+.grid button[aria-pressed=true]{background:var(--bg);color:var(--fg);border:2px solid var(--ink);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--dark);color:#fff;border-radius:8px;padding:11px 4px}
+.stats div{padding:0 14px;border-left:1px solid #48706a}
+.stats div:first-child{border:0}
+.stats span{display:block;font-size:12px;color:#cfe3dc}
+.stats strong{font:600 24px/1.35 Consolas,"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.stats em{font-style:normal;font-size:13px;color:#cfe3dc;margin-left:4px}
+.track{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px;align-items:center;font-size:13px;color:var(--dim)}
+.rail{position:relative;margin-right:8px;height:34px;border-bottom:1px solid var(--rule)}
+.rail.axis{height:22px;border:0}
+.rail.axis span{position:absolute;transform:translateX(-50%);font-size:12px;top:1px;white-space:nowrap}
+.rail.axis span:first-child{transform:none}
+.rail.axis span:last-child{transform:translateX(-100%)}
+.bar{position:absolute;top:8px;height:18px;border-radius:3px;font-size:11px;line-height:18px;padding-left:4px;overflow:hidden;white-space:nowrap}
+.pin{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:22px;height:22px;border-radius:11px;padding:0 5px;text-align:center;font-size:12px;line-height:22px;font-weight:650}
+.hits{margin-top:10px;border-top:1px solid var(--rule)}
+.hit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:8px 0;border-bottom:1px solid #e6ebe5}
+.hit p{font-size:14px;line-height:1.55}
+.hit .row{gap:4px;flex-wrap:nowrap}
+.hit button{padding:3px 11px;font-size:13px}
+.good{color:var(--green)}.bad{color:var(--red)}.mid{color:var(--gold)}
+#pairNote{margin-top:12px;border-left:3px solid #8db3a4;padding-left:12px;font-size:14px}
+
+/* 韧性推演 */
+.sim{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px 28px}
+.field{margin-top:14px}
+.field:first-child{margin-top:0}
+.field>span{display:block;font-size:13px;color:var(--dim);margin-bottom:5px}
+.field .row{gap:5px}
+.field button{padding:4px 10px}
+.vs{margin-top:4px}
+.vs h3{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;align-items:baseline}
+.vs h3 span{font-weight:400;font-size:14px}
+.vs+.vs{margin-top:20px;border-top:1px solid var(--rule);padding-top:16px}
+.curve{display:block;width:calc(100% - 8px);height:46px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--dim);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:5px}
+.stripe{background:repeating-linear-gradient(120deg,#e9cf9d,#e9cf9d 4px,#f7ead0 4px,#f7ead0 8px)}
+
+/* 表格 */
+.scroll{overflow-x:auto;margin-top:14px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;line-height:1.65}
+th,td{padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child>td{border-bottom:0}
+th{background:var(--muted);color:#38544f;font-weight:650;white-space:nowrap}
 td:first-child{font-weight:650;white-space:nowrap}
-td small{font-weight:400;display:block;white-space:normal;margin-top:4px}
-td h3{color:var(--dark)}
-#catalogue table{table-layout:fixed;min-width:985px}
-#catalogue th:first-child{width:16%}
-#catalogue th:nth-child(2){width:29%}
-#catalogue th:nth-child(3){width:28%}
-#catalogue th:nth-child(4){width:27%}
-#catalogue button{margin-top:6px;font-size:13px;padding:3px 9px}
-#catalogue .realm td{background:var(--dark);color:white;font-weight:450;white-space:normal}
-.realm strong{margin-right:16px;letter-spacing:.05em}
-td p+p{margin-top:5px}
-.pair span{color:var(--dim)}
-details{margin:12px 0}
-details p{margin-top:5px}
-footer{border-top:1px solid var(--rule);margin-top:27px;padding:15px 0 24px;overflow-wrap:anywhere}
-@media(min-width:1460px){
-  td,th,#caseNote,#turn p,#attackNote,.log{font-size:15px}
-  #choices{gap:14px}
-  .group button{padding:9px 3px}
-  #turn,.center,aside{padding:19px 22px}
+.num td:not(:first-child),.num th:not(:first-child){font-variant-numeric:tabular-nums}
+.book{min-width:900px;table-layout:fixed}
+.book col:nth-child(1){width:150px}.book col:nth-child(4){width:27%}
+.book .realm td{background:var(--dark);color:#fff;white-space:normal;font-weight:400}
+.book .realm b{margin-right:14px;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;line-height:19px;border-radius:4px;padding:0 6px;margin-right:6px}
+.tag.d{background:var(--sky);color:var(--blue)}.tag.g{background:var(--sand);color:var(--gold)}
+td small{display:block;font-weight:400;white-space:normal}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.two>div>h3{margin-top:22px}
+.rules{padding-left:1.3em;margin-top:12px;max-width:62em}
+.rules li+li{margin-top:7px}
+.rules li::marker{color:var(--green);font-weight:700}
+footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-size:13px;color:var(--dim)}
+@media(max-width:980px){
+  .lab,.sim,.two{grid-template-columns:minmax(0,1fr)}
+  .trio{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:1160px){
-  .duel{grid-template-columns:minmax(248px,.8fr) minmax(425px,1.6fr)}
-  #turn{grid-column:1/-1;border:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  #turn .control{border-top:0;padding-top:0}
-  .three article{padding:14px}
-  #compare{gap:3px}
-  .sumrow{grid-template-columns:4.2em 1fr 20px 34px}
-}
-@media(max-width:900px){
-  #compare{grid-template-columns:repeat(3,minmax(0,1fr))}
-  nav{gap:6px 13px}
-}
-@media(max-width:760px){
-  main,header,footer{width:93%}
-  .duel,.three,#turn{display:block}
-  aside,section .center,#turn{padding:13px}
-  aside{border:0;border-bottom:1px solid var(--rule)}
-  aside p{min-height:auto}
-  aside .tip{display:none}
-  #choices{gap:5px}
-  .group{gap:5px}
-  .group button{padding:5px 2px;font-size:14px}
-  .group small{display:none}
-  .contact{grid-template-columns:43px 1fr max-content;gap:4px;font-size:13px}
-  .lane{grid-template-columns:41px minmax(0,1fr);gap:6px}
-  .pin{min-width:19px;font-size:11px}
-  .rail{margin-right:3px}
-  .numbers{padding:10px}
-  .numbers strong{font-size:21px}
-  .numbers div{padding-left:8px}
-  .numbers span{font-size:12px}
-  #turn .control{border-top:1px solid var(--rule);padding-top:10px}
-  .three article{border-right:0;border-bottom:1px solid var(--rule)}
-  #compare{grid-template-columns:1fr 1fr}
-  #compare .summary{padding:7px 3px}
-  #compare .sumrow{font-size:12px;gap:3px;grid-template-columns:4.2em 1fr 18px 31px}
-  #compare h4 small span{margin-left:6px}
-  .tablewrap table{min-width:700px}
-  .heading{gap:5px}
-  section{margin-top:24px}
-  #cases{gap:5px}
-  #cases button{padding:4px 8px}
-}
-@media print{
- @page{size:A4 landscape;margin:12mm}
- body{background:white;font-size:11pt}
- main,header,footer{width:100%}
- nav,#catalogue button{display:none}
- tr,.three,.duel{break-inside:avoid}
- h2,h3{break-after:avoid}
- .tablewrap{overflow:visible}
- .realm td,.numbers,.group button{print-color-adjust:exact}
+@media(max-width:560px){
+  .panel{padding:14px 12px}
+  .grid{grid-template-columns:32px repeat(9,minmax(0,1fr));gap:2px}
+  .grid button{height:34px;font-size:12px}
+  .grid span{font-size:11px}
+  .hit{grid-template-columns:minmax(0,1fr)}
+  .stats div{padding:0 9px}
+  .track{grid-template-columns:38px minmax(0,1fr);gap:0 6px;font-size:12px}
 }
 </style>
 </head>
 <body>
-<header id="top">
+<header><div class="wrap">
   <strong>源仙 · 战斗设计</strong>
-  <nav aria-label="目录"><a href="#lab">受击推演</a><a href="#distinction">身法与绝技</a><a href="#catalogue">五境身法</a><a href="#rules">触发与豁免</a><a href="#checks">判定示例</a></nav>
-</header>
-<main>
-  <div class="heading"><h1>五境身法的战斗能力与伤害豁免</h1><span>单人战斗设计提案 · 依据源仙 0.215.0 · 尚未实装</span></div>
-  <p class="lead">玩家只主修一门身法。它决定你能避开哪几次伤害，挨打后能否继续出手，错过闪避时机还能怎样脱身。普攻、蓄力和施法都按共通的交战规则处理。</p>
-  <section id="lab">
-    <div class="heading"><h2>同一轮攻势，换一门身法会怎样？</h2><span>试算 2 秒内的攻防。时间按每秒 20 刻换算，伤害是示例值。</span></div>
-    <div class="buttons" id="cases" role="group" aria-label="选择战斗局面"></div>
-    <div class="duel panel">
-      <aside>
-        <h3>主修身法</h3>
-        <p class="small">每境两门，选一门比较。切换身法会保留操作时刻。「恢复示例」会选回推荐搭配。</p>
-        <div id="choices"></div>
-        <p class="tip small">想看进攻区别，选「出手时受袭」。想看豁免上限，在「一人追打」和「多人围攻」之间切换。</p>
-      </aside>
-      <div class="center" aria-live="polite">
-        <div class="row"><h3 id="caseTitle"></h3><span class="small" id="baseLoss"></span></div>
-        <p id="caseNote"></p>
-        <div class="numbers">
-          <div><span>实际扣血</span><strong id="lost"></strong><em>点</em></div>
-          <div><span>免除或避开</span><strong id="saved"></strong><em>点</em></div>
-          <div><span>主动出手</span><strong id="attacks"></strong><em id="planned"></em></div>
-        </div>
-        <div class="timeline" id="chart" role="img"></div>
-        <div class="legend"><span><i style="background:#45997f"></i>直接伤害豁免</span><span><i style="background:#e7cb94"></i>有条件保护</span><span><i style="background:#6899bf"></i>准备出手</span></div>
-        <div id="log" class="log"></div>
-        <div id="attackNote"></div>
-      </div>
-      <div id="turn">
+  <nav><a href="#duel">闪防试招</a><a href="#poise">韧性推演</a><a href="#book">五境身法</a><a href="#rules">规则</a><a href="#order">实装顺序</a></nav>
+</div></header>
+<main class="wrap">
+  <h1>闪身、护身与韧性</h1>
+  <p class="dim">单人战斗设计提案，依据源仙 0.216.0 的现有代码。文中的新数值都是试调起点，尚未实装。</p>
+
+  <div class="trio">
+    <article style="--c:var(--blue)"><h2>闪身</h2><p>让这一击落空，不扣血。看准时机按一下 <kbd>左 Alt</kbd>。</p>
+      <ul><li>代价是冷却。流云步每 1.5 秒保护 0.25 秒。</li><li>适合单发重击，连段和围攻会超出保护时间。</li></ul></article>
+    <article style="--c:var(--gold)"><h2>护身</h2><p>承受这一击，减少伤害，站稳不退。按住 <kbd>F</kbd>。</p>
+      <ul><li>代价是灵力，按挡下的伤害扣。按住时移动变慢。</li><li>适合连段和围攻。单次能挡的伤害有上限，重击超出的部分照扣。</li></ul></article>
+    <article style="--c:var(--green)"><h2>韧性</h2><p>决定挨打之后动作会不会断。玩家和敌人用同一套规则。</p>
+      <ul><li>每次受击削减韧性，削空才会打断动作。</li><li>敌人因此能在普攻下继续出招，玩家才需要闪和防。</li></ul></article>
+  </div>
+
+  <section id="duel">
+    <h2>闪身和护身怎样搭配</h2>
+    <p>各选一门同时装备。下表的数字是这套搭配应对得当时的最少扣血，点格子可以查看每一击怎样处理。</p>
+    <div class="panel">
+      <div class="row" id="cases"></div>
+      <p id="caseNote" style="margin-top:10px"></p>
+      <div class="lab">
         <div>
-          <div class="pair"><h3 id="styleName"></h3><a href="#catalogue" class="small" id="goRule">查规则 ↓</a></div>
-          <p id="styleHint"></p>
-          <p id="specialResult"></p>
-          <p id="price"></p>
+          <div class="row" id="goal" style="margin-bottom:10px"></div>
+          <div class="grid" id="grid"></div>
+          <p class="dim" style="margin-top:8px" id="gridNote"></p>
+          <p id="pairNote"></p>
         </div>
-        <div class="control">
-          <div class="row"><label for="press" id="pressLabel">尝试闪避</label><output id="time" for="press"></output></div>
-          <input type="range" id="press" min="3" max="30" value="10">
-          <div class="buttons" id="tryTimes"><button data-at="6">第 6 刻</button><button data-at="10">第 10 刻</button><button data-at="14">第 14 刻</button><button data-at="20">第 20 刻</button></div>
-          <div class="controls"><label><input type="checkbox" id="skip">不按闪避</label><label><input type="checkbox" id="hold" checked>按住不松</label></div>
-          <div class="controls"><label id="offsetLine">进攻时机<select id="attackOffset"><option value="0">原定</option><option value="-2">早 2 刻</option><option value="2">晚 2 刻</option></select></label><label><input type="checkbox" id="ready" checked>身法特效已就绪</label></div>
-          <div class="controls"><label>起始灵力<select id="qi"><option value="100">100 点</option><option value="20">20 点</option><option value="0">0 点</option></select></label><button id="reset">恢复示例</button></div>
-          <label id="probeLine" hidden><input type="checkbox" id="probe"><span id="probeText"></span></label>
-          <p class="small" id="keyNote"></p>
+        <div>
+          <div class="stats" id="stats"></div>
+          <div id="lanes" style="margin-top:12px"></div>
+          <div class="hits" id="hits"></div>
+          <div class="row" style="margin-top:12px"><button id="best">恢复最优应对</button><span class="dim">按 100 点生命、60 点灵力计算。</span></div>
         </div>
       </div>
     </div>
-    <div id="compare" aria-label="相同局面下十门身法的扣血比较"></div>
-    <p id="instructions" class="small">初始生命 100 点。横条越长，扣血越多。蓝色数字是成功出手的次数，不代表已经打中对手。甲、乙、丙代表不同敌人。所有示例都不带额外天赋、护盾或装备效果。</p>
-    <p class="emphasis" id="finding"></p>
   </section>
 
-  <section id="distinction">
-    <div class="heading"><h2>身法和绝技怎么分</h2><span>判断一门功法的归属，要看它在交手时改变了什么。</span></div>
-    <div class="panel three">
-      <article>
-        <h3>闪避是每个修士都能学会的动作</h3>
-        <p>按 <kbd>左 Alt</kbd> 争取一段很短的保护。学会第一门身法以后，地面、起跳和下落时都能用。操作是否及时，直接决定眼前一击能不能避掉。</p>
-      </article>
-      <article>
-        <h3>身法改变自己交手时的能力</h3>
-        <p>换了主修身法，出手前能否闪避、挨打会不会被击飞、能否在空中作战、如何摆脱连续攻击，都会有不同答案。玩家通过秘籍学会身法，可以改换主修。它随已有动作或受击条件生效，不额外占用绝技键。</p>
-      </article>
-      <article>
-        <h3>绝技独立完成一次施放</h3>
-        <p>主动打出伤害、布置区域、控制敌人或放出护盾，都有这次施放自己的结算。即便同时向前冲，也按绝技处理。常驻的减伤和防御属性继续由心法、装备等系统提供。</p>
-      </article>
+  <section id="poise">
+    <h2>普攻为什么能打断行尸的所有动作</h2>
+    <p>现在的普攻，每一击都会让敌人硬直，硬直只要有 1 刻就会取消正在进行的招式。霸体只能按招式单独填写一段时间，行尸和骸弓的代码则直接把它关掉了。下面用同样两套连招，比较现行规则和加入韧性后的结果。</p>
+    <div class="panel sim">
+      <div>
+        <div class="field"><span>敌人</span><div class="row" id="foes"></div></div>
+        <div class="field"><span>玩家普攻</span><div class="row" id="arms"></div></div>
+        <div class="field"><span>韧性上限：<b id="capText"></b></span><input type="range" id="cap" min="5" max="200" step="1" aria-label="韧性上限"></div>
+        <p class="dim field" id="foeNote"></p>
+      </div>
+      <div>
+        <div class="vs" id="old"></div>
+        <div class="vs" id="new"></div>
+        <div class="legend"><span><i style="background:#cfdcd3"></i>起手</span><span><i style="background:#e2c5b5"></i>出手后收招</span><span><i class="stripe"></i>硬直</span><span><i style="background:var(--red)"></i>打到你</span><span><i style="background:var(--blue)"></i>你的普攻命中</span><span>虚线是韧性上限，重招期间会高出一半</span></div>
+        <p class="dim" style="margin-top:8px">按现有普攻、顿帧、硬直递减和敌人冷却逐刻推算。假设双方贴身、每一击都命中，不计击退和生命耗尽。1 秒是 20 刻。</p>
+      </div>
     </div>
-    <p class="emphasis">例如你正在蓄力，对面先打过来。修游龙身可以用一次闪避把剩下的蓄力带过去；修沉岳身可以吃下伤害，保住这次出手；修踏雪无痕则要在起手前做选择，先避过这轮攻击再还手。三种取舍都能用于近战或法术。</p>
+
+    <h3 style="margin-top:28px">现有代码里的情况</h3>
+    <div class="scroll"><table>
+      <tr><th>对象</th><th>现在怎样结算</th><th>造成的问题</th></tr>
+      <tr><td>18 种行尸和骸弓</td><td>36 招全程没有霸体。生成工具统一填成 0，代码里也固定返回“不抗硬直”。</td><td>贴身连招时，前两套普攻内都出不了手。</td></tr>
+      <tr><td>其余 51 种敌人</td><td>81 招里，3 招从起手到出手全程有霸体，43 招只覆盖一段，35 招在出手前完全没有。</td><td>风脊霜狼、赭背獠猪等 23 种敌人，起手阶段随时会被普攻取消。</td></tr>
+      <tr><td>首领级血量</td><td>生命达到 100 后，硬直时长降到三成。</td><td>剩下的 3 刻硬直仍会取消招式。</td></tr>
+      <tr><td>玩家绝技</td><td>105 门里只有 6 门武技带硬直，其余 99 门为 0。</td><td>打断能力主要来自普攻，重招反而没有破势作用。</td></tr>
+      <tr><td>玩家自身</td><td>普攻不会因受伤中断。剑气蓄力和 66 门绝技受到任何伤害都会中断。</td><td>一次 1 点的轻击，也能打断蓄满前的剑气。</td></tr>
+      <tr><td>炼体功法</td><td>已有抗硬直字段，目前没有一门功法填写。</td><td>修士 NPC 也得不到韧性。</td></tr>
+    </table></div>
   </section>
 
-  <section id="catalogue">
-    <div class="heading"><h2>炼气到化神的十门身法</h2><span>保留流云步与踏雪无痕，另拟八门。境界只开放学习资格，效果不叠加。</span></div>
-    <p>高境界能解决更复杂的险情，代价是耗灵、触发条件和较长的恢复时间。想在短时间里反复交手，仍然有理由选低境身法。表中的额外费用与冷却均为入门试调值。</p>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>身法与额外消耗</th><th>怎么触发</th><th>实际得到什么</th><th>哪里仍会吃亏</th></tr></thead>
-        <tbody id="techList"></tbody>
-      </table>
-    </div>
-    <p class="small">额外消耗只在对应能力发动时支付。特效未就绪或灵力不足时仍可按通常规则闪避。若基础闪避本来就不允许，例如正在不可取消的前摇中，额外能力未能发动时保留原动作。</p>
+  <section id="book">
+    <h2>五境身法</h2>
+    <p>六门闪身，九门护身。境界决定能学哪一门，高境界的身法不包含低境界的能力，所以化神修士仍可能带着筑基的沉岳身。</p>
+    <div class="scroll"><table class="book"><colgroup><col><col><col><col></colgroup>
+      <thead><tr><th>身法</th><th>怎样触发</th><th>得到什么</th><th>短处与花费</th></tr></thead><tbody id="bookRows"></tbody></table></div>
   </section>
 
   <section id="rules">
-    <div class="heading"><h2>哪些伤害能免，哪些仍然要吃</h2><span>先看原本能否命中，再判断挡掉的是伤害还是受击反应。</span></div>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>发生了什么</th><th>扣血与控制</th><th>能否触发精准闪避</th></tr></thead>
-        <tbody>
-          <tr><td>攻击没有碰到身体</td><td>按实际位置判定落空。例如身体已经离地，攻击只扫过脚下。没有受到伤害，也不消耗下一次豁免。</td><td>不能。仅靠离开范围不能积累精闪奖励。</td></tr>
-          <tr><td>主动闪避挡到一击</td><td>本次直接伤害归零，依赖这次命中的击退、打断、附着也不生效。在同一窗口里的多次攻击逐次检查。</td><td>起步后的第 0～3 刻真正避开敌方直接攻击，才算精闪。一次闪避最多触发一次身法奖励。</td></tr>
-          <tr><td>身法额外豁免</td><td>照影身、金蝉身和虚化状态只挡符合条件的来袭。只有这一击及由它带来的附加效果失效；别的来源和后续各段分别判断。</td><td>不能。不会再次点亮身法、天赋或装备的精闪奖励。</td></tr>
-          <tr><td>只保住出手</td><td>沉岳身照常扣血，只免这次普通击退、击飞、受击减速和动作打断。生命降到零仍按死亡处理。</td><td>不能。对手仍取得这次真实命中的结果。</td></tr>
-          <tr><td>已经附着的伤害和控制</td><td>已有灼烧、中毒、独立场地减速和已生效的定身继续计时。身法不能清除旧状态。新落下的范围攻击按直接伤害判断。</td><td>不能。状态每次扣血不会额外奖励闪避。</td></tr>
-          <tr><td>强制结算</td><td>主劫雷、强制穿透无敌的伤害、虚空、摔落和装备代偿均不在拟议豁免范围内。身法不清除摔落距离。</td><td>不能。没有濒死复活或自动回满生命。</td></tr>
-        </tbody>
-      </table>
+    <h2>规则</h2>
+    <h3 style="margin-top:14px">闪身和护身互不占用</h3>
+    <ol class="rules">
+      <li>身法页分闪身、护身两个栏位，各装一门。冷却、灵力和熟练度分开计算。</li>
+      <li>按住护身时按闪身，会先闪出去。闪完仍按着 <kbd>F</kbd>，护身自动恢复。</li>
+      <li>一次攻击先判断闪身，再判断护身，最后走现有的护甲、护盾和减伤。闪掉的攻击不扣护身灵力，也不会触发护身的奖励。</li>
+      <li>护身默认只管正面，出招时按下会中断自己的动作。沉岳身、周天罡气等身法分别放宽其中一条。</li>
+      <li>主劫雷、摔落、虚空和强制穿透的伤害不受闪身或护身影响。已经附着的灼烧、中毒继续计时。</li>
+      <li>学会任意一门闪身，每次腾空都能空闪一次。踏风步天赋改为空闪避开攻击后，可以再空闪一次。</li>
+      <li><kbd>F</kbd> 只在修行战斗模式下用于护身，退出该模式后仍是原版的交换副手。</li>
+    </ol>
+
+    <h3 style="margin-top:26px">韧性怎样增减</h3>
+    <ol class="rules">
+      <li>每个战斗单位有韧性上限。受击时按招式的削韧值扣减，连续 2 秒没有受击就回满。</li>
+      <li>韧性没有削空时，照常扣血、顿帧和播放受击音效，动作继续，也不会被击退。</li>
+      <li>韧性削空时失衡：当前招式取消，普通敌人硬直 0.7 秒，首领硬直 2 秒。随后韧性回满，2 秒内不再下降，敌人一定有机会起身还手。</li>
+      <li>起手达到 20 刻的重招，出招期间韧性上限增加一半。这类招式前摇长，应当用闪身处理。</li>
+      <li>现有霸体时段保留，期间不掉韧性。雷虎露角等专门的破绽时段也保留。</li>
+      <li>双方差一个大境界时，低境界打高境界的削韧减半，反过来增加一半。</li>
+      <li>玩家的剑气蓄力和绝技改为韧性削空才中断。按住护身时受到的削韧减半，超过单次上限的重击按全额计算。</li>
+    </ol>
+
+    <div class="two">
+      <div><h3>敌人的韧性分档</h3>
+        <div class="scroll"><table class="num"><thead><tr><th>敌人</th><th>韧性</th><th>剑</th><th>枪</th><th>拳</th></tr></thead><tbody id="tiers"></tbody></table></div>
+        <p class="dim" style="margin-top:6px">右侧三列是同境界普攻从第几击打出失衡。重招期间需要更多。</p></div>
+      <div><h3>招式的削韧值</h3>
+        <div class="scroll"><table><thead><tr><th>招式</th><th>削韧</th><th>说明</th></tr></thead><tbody>
+          <tr><td>普攻</td><td>7～17</td><td>直接采用现有硬直刻数。一套剑招共 57，枪招 62，拳招 47。</td></tr>
+          <tr><td>远程与多段绝技</td><td>每段 4～8</td><td>一次施放合计不超过 40，避免多段招式连续打出失衡。</td></tr>
+          <tr><td>近身重招</td><td>20～30</td><td>蓄力和前摇较长，用来打断敌人的重招。</td></tr>
+          <tr><td>破势类</td><td>40</td><td>开碑寸劲等已写明克制格挡、护盾的招式。</td></tr>
+          <tr><td>遁术与治疗</td><td>0</td><td>保留原有击退或控制。</td></tr>
+        </tbody></table></div></div>
     </div>
-    <div class="heading"><h2>如何装备和使用</h2></div>
-    <div class="panel three">
-      <article>
-        <h3>选择主修</h3>
-        <p>建议炼气初期可以稳定取得流云步秘籍。其余身法达到对应境界后，通过秘籍研读。H → 功法 → 身法可选一门主修，学会第一门时自动启用。学到更高境界的书也保留现有选择。原本指向身法的按键可以作为左 Alt 的替代输入，不会多出第二份冷却。</p>
-        <p>出手、受到敌方攻击或使用身法后 5 秒内不能换主修。切换后旧保护结束，正在恢复的时间保留。所有额外特效共用一条截止时间。</p>
-      </article>
-      <article>
-        <h3>地面与空中</h3>
-        <p>修行战斗模式下，普通闪避保护 5 刻、冷却 30 刻，地面免费，空中耗灵 6。踏雪无痕沿用 7 刻、24 刻、耗灵 10。每次腾空可空闪一次，真实落地恢复次数，不刷新冷却。</p>
-        <p>滞空不消耗空闪次数。被击飞后只要已经可以操作，仍能空闪。御剑和骑乘使用各自的操作。没有可行的闪避位置、被定身或正在使用物品时，按键不扣费。</p>
-      </article>
-      <article>
-        <h3>踏风步天赋</h3>
-        <p>仍花 3 点。第一次空闪确实避开敌方攻击后，在同一次腾空中可再按一次 Alt。第一段保护结束后才能追加，另付一次空闪的灵力，豁免 3 刻直接伤害。</p>
-        <p>追加空闪不受普通冷却阻挡，每 8 秒至多一次。不能再次触发精闪和主修特效，不能在虚化或留蜕期间叠用。普通闪避后移速提高 25%、持续 2 秒的效果保留。</p>
-      </article>
-    </div>
-    <p class="emphasis"><b>成长建议：</b>普通闪避沿用现有五阶段修习，圆满时耗灵降低 25%，冷却缩短 15%。圆满和升炼不再自动增加位移。新身法学会就有完整机制；修至圆满，额外耗灵最多降低 20%，特效冷却最多缩短 10%。豁免次数与持续时间保持不变。</p>
+
+    <h3 style="margin-top:26px">身法和绝技的界线</h3>
+    <p style="margin-top:6px;max-width:62em">身法只应付打向自己的攻击，受击时可以附带一次反应。带有独立伤害、控制或布场的归绝技。按这条界线，五门五行护体改归护身，空出绝技键；回风剑阵、金刚震和五行遁术留在绝技。</p>
   </section>
 
-  <section id="checks">
-    <div class="heading"><h2>怎么检验不同身法是否真的有用</h2><span>在相同生命、灵力、敌方出手时刻下，只切换主修身法。</span></div>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>要比较的能力</th><th>固定条件</th><th>应当观察到的结果</th></tr></thead>
-        <tbody id="checkList"></tbody>
-      </table>
-    </div>
-    <details>
-      <summary>推演的判定顺序与实装边界</summary>
-      <p>示例从第 0 刻算起，保护 5 刻即覆盖起步当刻至其后第 4 刻。每刻先更新已经开始的身法，再处理本刻输入和已经完成前摇的出手，最后处理来袭。先判断身体是否接触，再判断主动闪避、额外豁免、伤害和受击反应。无间身保护从发力当刻开始，算到接下来的第 2 刻；只有真正避开伤害的出手才占用次数。同刻发力和受击可以同时成立。</p>
-      <p>所有示例中的攻击都假定在移动中起手，准备期内受伤会被打断，出手当刻已经完成准备。未启用进攻时机调整时，按固定时刻尝试进攻。无敌期默认不能进攻，流云步主动结束保护、无间身在发力时短暂豁免按专门规则处理。没按成功不会自动改时机重试。已经释放的攻击继续按原来的真实命中规则结算。</p>
-      <p>伤害示例是本来应当扣除的生命值，略去护盾、装备修正、伤害间隔、网络时序和命中箱变化。仅用于比较何时能躲过、何时能出手，不预测实机伤害。实际战斗须先取得合法伤害事件；来源取真实攻击者，飞行物回溯其施放者。没有合法攻击者时不能触发精闪，也不消耗限次的身法保护。</p>
-      <p>同一命中只能结算一次。已经被挡住的攻击不能重复消耗豁免。一次发力同时遇上多道攻击，按该次发力的同一个保护窗口处理。独立硬控优先，死亡、切换世界、退出修行战斗或下线会清除尚未用完的保护；空闪次数和已有冷却不会提前恢复。状态通过原技能栏身法图标的边缘和遮罩反馈，精闪、脱身、免伤或只免打断时各给一次短提示。</p>
-    </details>
-    <details>
-      <summary>与现有实现相比改了哪些规则</summary>
-      <p>现有两门身法主要改变闪避参数。默认键自动使用已学的最高品阶身法，空闪需要踏风步天赋。一般普攻只能在收招时用闪避取消，部分施法有独立的取消规则。现有无敌窗口有自己的伤害例外，部分锁定攻击另有短暂余势减伤。</p>
-      <p>本提案把空闪改为基础能力，改由玩家选择主修。整套豁免只按攻击来源、受击时机、动作阶段和身体状态判定。原来按少数招式额外给的余势减伤不再单列。原方案中代施攻击、暂停弹道、控制敌人或改变一片区域的效果从身法中移除。</p>
-    </details>
+  <section id="order">
+    <h2>实装顺序</h2>
+    <div class="scroll"><table>
+      <tr><th>步骤</th><th>内容</th><th>完成后能看到什么</th></tr>
+      <tr><td>1. 敌人韧性</td><td>韧性数值、失衡与恢复。18 种行尸和骸弓、51 种其他敌人按分档填写。</td><td>荒林尸会顶着前两剑抓下来，第三剑能打断普通抓击，扫踝要第四剑。</td></tr>
+      <tr><td>2. 玩家韧性与绝技削韧</td><td>剑气蓄力和绝技按韧性中断。105 门绝技补上削韧值。</td><td>轻击不再打断蓄力，重招能破开敌人的重招。</td></tr>
+      <tr><td>3. 两个栏位与护身键</td><td>基础空闪、护身键、五行护体改归护身。</td><td>炼气期就能同时使用闪身和护身，并有五门护身可选。</td></tr>
+      <tr><td>4. 五境新身法</td><td>其余四门闪身和四门护身，附秘籍、图标与动作。</td><td>各境界应付攻击的方式不同。</td></tr>
+      <tr><td>5. 修士 NPC</td><td>让 NPC 会用护身，重新核对现有五行护体的施法时机。</td><td>修士对手会闪、会防，也会被打出失衡。</td></tr>
+    </table></div>
   </section>
 </main>
-<footer>
-  <div class="row"><b>设计依据：源仙 0.215.0 · e450fefbf</b><a href="#top">回到受击推演 ↑</a></div>
-  <p>核对了现有闪避、攻击与受击时机、空闪次数及精准闪避触发条件。新增效果、消耗、冷却和推演结果是设计值，尚未接入游戏。</p>
-</footer>
+<footer><div class="wrap">现状依据源仙 0.216.0 的代码和配置。推演用于比较规则，实机手感、动作和平衡需要在游戏里确认。</div></footer>
+
 <script>
-'use strict';
-const schools=[
-  {
-    "id": "flow",
-    "name": "流云步",
-    "tag": "抢先反击",
-    "realm": "炼气",
-    "cost": 0,
-    "cd": 0,
-    "demo": "counter",
-    "use": "主动闪避的前 4 刻避开直接攻击，立即可以反击。若刚才从普通连招的收招中闪出，可在 12 刻内接回下一式。",
-    "gain": "按攻击键即可提前结束剩余保护，直接开始新的攻击准备。原连段到了最后一式仍从头开始。",
-    "weakness": "出手会立刻失去余下的无敌。若对方紧跟着再打一击，抢攻可能反被打断。"
-  },
-  {
-    "id": "snow",
-    "name": "踏雪无痕",
-    "tag": "延长保护",
-    "realm": "炼气",
-    "cost": 0,
-    "cd": 0,
-    "demo": "counter",
-    "use": "按 Alt 正常闪避。保护持续 7 刻，比常用的 5 刻多 2 刻。冷却 24 刻，空闪耗灵 10。",
-    "gain": "动作慢了半拍或敌人连打两下时，第二击仍有机会落在保护期。适合把握不准命中时间的人。",
-    "weakness": "保护期间不能反击，也不保留被取消的连段。攻击间隔一旦跨过 7 刻，仍需另外处理。"
-  },
-  {
-    "id": "sky",
-    "name": "凌空步",
-    "tag": "滞空作战",
-    "realm": "筑基",
-    "cost": 10,
-    "cd": 6,
-    "demo": "sweep",
-    "use": "在空中松开再按住跳跃键，最多保持当前高度 16 刻。一次腾空限一次。能不能越过攻击，取决于脚下高度。",
-    "gain": "可以横移、攻击和施法，保留空闪。持续扫过脚下的攻击碰不到身体，可以在空中打完一次正常进攻。",
-    "weakness": "没有伤害豁免。飞行物和覆盖空中的范围攻击照常命中；若被击飞、受到硬控或松开跳跃键，滞空立即结束。"
-  },
-  {
-    "id": "escape",
-    "name": "惊鸿步",
-    "tag": "受击脱身",
-    "realm": "筑基",
-    "cost": 12,
-    "cd": 8,
-    "demo": "pressure",
-    "use": "受到敌方直接伤害后的 1～6 刻内按 Alt。若闪避尚在冷却、仍受普通击退或受击减速影响，可强行受身一次。",
-    "gain": "停止本次击退，解除普通受击减速并闪避 4 刻。空中仍消耗空闪次数。新闪避从受身时计冷却，若原冷却更晚结束则沿用原截止时间。",
-    "weakness": "已经损失的生命不返还。定身、封禁和无法操作的控制不能解除。若敌人等保护结束再追打，仍会受伤。"
-  },
-  {
-    "id": "dragon",
-    "name": "游龙身",
-    "tag": "闪避续招",
-    "realm": "金丹",
-    "cost": 16,
-    "cd": 6,
-    "demo": "windup",
-    "use": "还没打出第一段攻击时，在起手、蓄力或施法准备中按 Alt。需要普通闪避已就绪。每次准备最多穿插一次。",
-    "gain": "把原动作暂停 4 刻，期间正常闪避。保护结束后从原进度继续。已付的灵力只付一次，出手时仍检查目标和范围。",
-    "weakness": "不能提前打出伤害。出手晚了 4 刻，对手可能已离开攻击范围。第一段发出后不会再保留后续进度。"
-  },
-  {
-    "id": "mountain",
-    "name": "沉岳身",
-    "tag": "免受打断",
-    "realm": "金丹",
-    "cost": 12,
-    "cd": 5,
-    "demo": "windup",
-    "use": "移动中发起进攻，起手前 4 刻内至少有 2 刻在主动移动。起手后最多 10 刻、首次发力以前，自动护住一次受击。",
-    "gain": "照常扣血，但免掉这一击带来的普通击退、击飞、受击减速和动作打断。自己的攻击可以按原定时间出手。",
-    "weakness": "不免伤，不挡独立定身，也救不了致命伤。对方可以先用轻击耗掉保护，再以第二击打断你。"
-  },
-  {
-    "id": "mirror",
-    "name": "照影身",
-    "tag": "避开追击",
-    "realm": "元婴",
-    "cost": 24,
-    "cd": 12,
-    "demo": "chain",
-    "use": "精闪成功后记住第一个被你避开的敌人。随后 24 刻里，若普通闪避的保护已经结束，额外豁免此人的两次直接伤害。",
-    "gain": "敌人接着普攻、改用远攻或重新发动一轮攻击都算。你可以继续出手，不必等整轮攻势结束。",
-    "weakness": "只认最初那个攻击者。换一个敌人就能打中你。两次轻击会耗尽保护，已有的持续伤害也不会停止。"
-  },
-  {
-    "id": "shell",
-    "name": "金蝉身",
-    "tag": "防延迟重击",
-    "realm": "元婴",
-    "cost": 20,
-    "cd": 10,
-    "demo": "delayed",
-    "use": "按住 Alt 到普通闪避结束。若这次没有挡到任何直接攻击，收步后 20 刻内保留一重蜕身，直到主动出手或使用物品为止。",
-    "gain": "第一记真正命中的敌方直接攻击会消耗蜕身，伤害及其命中附效全部豁免。敌人故意延迟出手时，你多一次容错。",
-    "weakness": "需要暂时放弃进攻。轻击也能耗掉蜕身。有效期内没有受击也不退灵力。"
-  },
-  {
-    "id": "interval",
-    "name": "无间身",
-    "tag": "攻中避伤",
-    "realm": "化神",
-    "cost": 32,
-    "cd": 16,
-    "demo": "surrounded",
-    "use": "主动进攻首次发力时，自己有 3 刻可以避开直接伤害。实际避伤才扣费；此后 40 刻内还能保护一次出手。两次发力至少相隔 8 刻。",
-    "gain": "无须按闪避也能边出手边避伤。一次发力受到多方向攻击时，同一窗口内都能避开。一次主动进攻即使有很多段，也只看首次发力。",
-    "weakness": "攻击还在准备时会受伤，若被打断就等不到保护。收招后也会受伤。对方把命中时间错开，连续抢攻反而更危险。"
-  },
-  {
-    "id": "void",
-    "name": "太虚身",
-    "tag": "持续脱险",
-    "realm": "化神",
-    "cost": 40,
-    "cd": 20,
-    "demo": "surrounded",
-    "use": "按住 Alt 越过普通闪避窗口，进入虚化。维持到松键，最多另加 24 刻。只有切入虚化时才扣额外灵力。",
-    "gain": "能移动并豁免所有方向的敌方直接伤害，适合从密集的连续攻击里脱身。不同敌人和多段攻击都可以避开。",
-    "weakness": "虚化中不能进攻、施法、用物品或主动疗伤。松开后显形，6 刻内只能移动。独立场地控制、已有持续伤害与强制结算仍在。"
-  }
-];
-const realmNotes=[
-  "决定闪过一击后，立刻反打还是把保护用足。",
-  "被压制时仍有行动机会。可以在空中完成攻击，也能在挨打后摆脱追击。",
-  "正在进攻时也能应变。可以带着前摇闪避，或者承担伤害保住出手时间。",
-  "普通闪避结束以后仍能避伤。判断对面会连续追打，还是故意晚出手。",
-  "自己决定哪些时刻能被打中。抢攻时只短暂虚化，持续虚化则要放弃进攻。"
-];
-// 来袭行依次为动作刻、伤害、攻击来源和判定类别；进攻行是起手刻与出手刻。
-const scenarios=[
-  {"id":"chain","title":"一人追打","name":"同一个敌人连续打来三次","style":"mirror","at":10,"events":[[12,20,"甲"],[20,25,"甲"],[28,35,"甲"]],"attacks":[[16,20],[24,28]],"detail":"敌人第 12、20、28 刻打来三次。你原定第 20、28 刻还击。试试第 10 刻闪避，或让自己的出手晚 2 刻。","finding":"用照影身对付同一人。第 8 刻闪避，能挡下第 12 刻的攻击，却已错过精闪，后两击合计扣血 60 点。改到第 10 刻闪避，三击都能避开。","adjust":true},
-  {"id":"surrounded","title":"多人围攻","name":"三名敌人错开时间进攻","style":"interval","at":10,"events":[[12,20,"甲"],[20,25,"乙"],[24,10,"丙"],[28,35,"甲"]],"attacks":[[16,20],[24,28]],"detail":"第 20、28 刻正好是你原定发力的时刻。第 24 刻还有一次轻击，能打断第二次进攻的准备。","finding":"第 10 刻闪避后，无间身能在第 20 刻边打边避。第 24 刻的轻击却能打断下一次起手。换成太虚身，按住 Alt 能避过整轮，代价是两次攻击都打不出去。","adjust":true},
-  {"id":"windup","title":"出手时受袭","name":"你已经起手，对方先打到你","style":"dragon","at":10,"events":[[12,42,"甲"]],"attacks":[[6,16]],"detail":"你在移动中于第 6 刻开始一段准备动作，原定第 16 刻出手。这段前摇通常不能闪避，而且受伤会被打断。","finding":"游龙身能避掉 42 点伤害，出手从第 16 刻推迟到第 20 刻。沉岳身照常扣血，仍能在第 16 刻出手。若对手只会短暂停留，选择就会不同。"},
-  {"id":"pressure","title":"失手后被追打","name":"闪避还在冷却，第一击已经命中","style":"escape","at":11,"events":[[8,22,"甲","push"],[13,36,"甲"],[23,16,"甲"]],"attacks":[[16,20]],"cooldown":22,"detail":"普通闪避要等到第 22 刻。第 8 刻被击退，随后还有两击。第 11 刻按 Alt，观察能否避开第二击。","finding":"惊鸿步可以在普通闪避尚未恢复时受身。第 11 刻按键只能避开第 13 刻的追击，第一击损失的 22 点生命不会恢复。第 23 刻仍会受伤。"},
-  {"id":"delayed","title":"延迟重击","name":"对方迟迟没有出手","style":"shell","at":10,"events":[[26,70,"甲"]],"attacks":[],"detail":"前摇很长，直到第 26 刻才会受击。这轮你只防守。试试加一次轻击，观察留蜕会挡掉哪一击。","finding":"金蝉身适合防延迟重击。若对方先用轻击试探，蜕身就会被提前消耗。也可以等到第 24 刻再用普通闪避，不付特效的费用。"},
-  {"id":"counter","title":"闪后抢攻","name":"你刚闪过第一击，对手还有后手","style":"flow","at":10,"events":[[12,18,"甲"],[15,23,"甲"]],"attacks":[[13,17]],"detail":"你在上一段普通攻击的收招中按 Alt。第 13 刻想接下一式。试试关掉对方第 15 刻的追击，比较两门炼气身法。","finding":"流云步能在第 13 刻提前结束保护，接着进攻；若对方还有第 15 刻的追击，你就会挨打。踏雪无痕可以把两击一起挡掉，但错过这次反击。"},
-  {"id":"sweep","title":"地面连续横扫","name":"地面有两段横扫，空中仍有威胁","style":"sky","at":10,"events":[[16,28,"甲","low"],[20,14,"乙","shot"],[24,28,"甲","low"]],"attacks":[[13,17]],"detail":"第 8 刻起跳，原本第 14 刻落地。凌空步在第 10 刻按住跳跃键，保持高度到第 25 刻。第 20 刻一支箭能打到当前高度。","finding":"凌空步让两次地面横扫从脚下经过。第 20 刻的箭仍可造成 14 点伤害。将 Alt 留到第 19 刻，就能在空中把箭也闪掉。"},
-  {"id":"dot","title":"已有持续伤害","name":"身上已经着火，敌人仍在追击","style":"void","at":10,"events":[[12,30,"甲"],[17,8,"灼烧","dot"],[23,32,"乙"],[29,8,"灼烧","dot"]],"attacks":[[16,20]],"detail":"甲乙分别有一次直接攻击。之前已经附着的灼烧会在第 17、29 刻扣血，与本轮敌人的新攻击分开。","finding":"持续虚化可以让两次直接攻击落空，但旧灼烧仍扣 16 点生命。若只剩十几点血，应该优先处理灼烧。"}
-];
-function simulate(style, scene, input) {
-  const hits = scene.events.map(row => row.slice());
-  if (scene.id === 'delayed' && input.probe) hits.unshift([17, 8, '甲']);
-  if (scene.id === 'counter' && !input.probe) hits.pop();
+const $=id=>document.getElementById(id);
+const make=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='text')e.textContent=v;else if(k==='html')e.innerHTML=v;else if(k==='on')e.onclick=v;else e.setAttribute(k,v)}e.append(...kids);return e};
 
-  const damage = [];
-  const actions = [];
-  const protects = [];
-  const notes = [];
-  const normalLength = style.id === 'snow' ? 7 : 5;
-  const normalCost = style.id === 'snow' ? 10 : 6;
-  const potential = hits.reduce((sum, row) => sum + row[1], 0);
-  let power = input.qi;
-  let spent = false;
-  let basicStart = -100;
-  let basicEnd = -100;
-  let basicHit = false;
-  let precise = false;
-  let enemy = '';
-  let mirrorEnd = -1;
-  let mirrorLeft = 0;
-  let shellEnd = -1;
-  let voidEnd = -1;
-  let airEnd = scene.id === 'sweep' ? 14 : -1;
-  let lastDamage = -100;
-  let pushedUntil = -1;
-  let lastRelease = -100;
-  let firstPhase = -100;
-  let phaseEnd = -1;
-  let secondUsed = false;
-  let active = null;
-  const note = (tick,text) => notes.push({tick,text});
-  const protect = (start,end,tone,title) => {
-    const block = {start,end,tone,title};
-    protects.push(block);
-    return block;
-  };
-  let normalBlock = null;
-  let shellBlock = null;
-  let mirrorBlock = null;
-  function available(id,extra=0) {
-    return style.id===id && input.ready && !spent && power >= style.cost+extra;
-  }
-  function activate() {
-    power -= style.cost;
-    spent = true;
-  }
-  const inAir = tick => scene.id==='sweep' && tick>=8 && tick<airEnd;
+/* ---------- 身法 ---------- */
+const DODGES=[
+  {id:'liuyun',n:'流云步',s:'流云',realm:0,win:5,cd:30,how:'来袭前按一下。',get:'保护 5 刻，这段时间的攻击全部落空。闪准后可立即反击，提前结束剩余保护。',cost:'冷却 30 刻。地面免费，空中 6 灵力。',old:'现有'},
+  {id:'taxue',n:'踏雪无痕',s:'踏雪',realm:0,win:7,cd:24,how:'来袭前按一下。',get:'保护 7 刻，时机要求更宽。',cost:'保护期间不能反击。冷却 24 刻，空中 10 灵力。',old:'现有'},
+  {id:'youlong',n:'游龙身',s:'游龙',realm:1,win:5,cd:30,keep:1,how:'起手、蓄力或施法准备中按下。',get:'照常闪避，原动作暂停 4 刻后从原进度继续。',cost:'出手推迟 4 刻，对手可能已经离开。每次准备限一次，16 灵力，间隔 6 秒。'},
+  {id:'jinghong',n:'惊鸿步',s:'惊鸿',realm:2,win:5,cd:30,rescue:1,how:'挨打后 10 刻内再按，冷却中也能用。',get:'停止击退，补闪一次。',cost:'已经扣掉的生命不返还。12 灵力，间隔 8 秒。'},
+  {id:'zhaoying',n:'照影身',s:'照影',realm:3,win:5,cd:30,mark:1,how:'闪准一次后自动记住这名敌人。',get:'24 刻内，此人的后两击也落空，期间可以进攻。',cost:'换一个敌人就不管用，轻击也会用掉次数。24 灵力，间隔 12 秒。'},
+  {id:'taixu',n:'太虚身',s:'太虚',realm:4,win:5,cd:30,phase:1,how:'按住左 Alt 不放。',get:'进入虚化，最多再保持 24 刻，所有方向的攻击都落空。',cost:'虚化时不能进攻、施法或用药。40 灵力，间隔 20 秒。'}
+];
+const GUARDS=[
+  {id:'jingang',n:'金罡障',s:'金罡',realm:0,cut:.45,how:'按住 F，面向来袭。',get:'减伤 45%。挡下近身攻击时，反震击退对手。',cost:'只管正面。原来消耗的锋意改为提高单次上限。',old:'由绝技改归'},
+  {id:'qingmu',n:'青木衣',s:'青木',realm:0,cut:.45,heal:2,how:'按住 F，面向来袭。',get:'减伤 45%。每挡下一击回复少量生命。',cost:'只管正面。连段越密回复越多，对单发重击帮助小。',old:'由绝技改归'},
+  {id:'liushui',n:'流水障',s:'流水',realm:0,cut:.45,how:'按住 F，面向来袭。',get:'减伤 45%。按住时移动速度不降低。',cost:'只管正面。',old:'由绝技改归'},
+  {id:'huiyan',n:'回焰障',s:'回焰',realm:0,cut:.35,how:'按住 F，面向来袭。',get:'减伤 35%。挡下近身攻击时，推退身边的敌人。',cost:'只管正面，减伤较低。推退改为受击时触发。',old:'由绝技改归'},
+  {id:'houtu',n:'厚土障',s:'厚土',realm:0,cut:.6,how:'按住 F，面向来袭。',get:'减伤 60%，炼气护身里最高。',cost:'只管正面，按住时移动最慢。',old:'由绝技改归'},
+  {id:'chenyue',n:'沉岳身',s:'沉岳',realm:1,cut:.4,cast:1,how:'起手、蓄力或施法准备中按住 F。',get:'减伤 40%，不停下自己的动作。单次上限内的攻击不削韧性。',cost:'只管正面。超过单次上限的重击仍会削韧。'},
+  {id:'zhoutian',n:'周天罡气',s:'周天',realm:2,cut:.45,all:1,how:'按住 F。',get:'减伤 45%，护住全身，背后的攻击和飞行物也能挡。',cost:'被围攻时灵力消耗很快。'},
+  {id:'jinchan',n:'金蝉身',s:'金蝉',realm:3,cut:.45,auto:1,how:'没有按键时自动触发，也可照常按住 F。',get:'替你完整挡下一次攻击，偷袭和延迟出手都算。',cost:'轻击也会触发。20 灵力，间隔 10 秒。主动按住时只管正面。'},
+  {id:'buhuai',n:'不坏身',s:'不坏',realm:4,cut:.5,all:1,cast:1,limit:10,fee:32,how:'按住 F。',get:'减伤 50%，每一击最多损失一成生命。护住全身，期间可以进攻和蓄力。',cost:'仍会持续掉血，密集的轻击比重击更难应付。32 灵力，最多保持 2 秒，间隔 16 秒。'}
+];
+const REALMS=[['炼气','应付看得见的单次攻击'],['筑基','自己出手时也能应付来袭'],['金丹','应付连段、背后和飞行物'],['元婴','应付追击和看不见的攻击'],['化神','承受持续压制和致命重击']];
+const CAP=30,WEIGHT=2,POWER=60;
 
-  function attemptStep(tick) {
-    const price = inAir(tick) ? normalCost : 0;
-    const onCooldown = tick < (scene.cooldown || 0);
-    const recover = available('escape',price) && tick>lastDamage && tick-lastDamage<=6 &&
-      (onCooldown || tick<pushedUntil);
-    const carry = active && tick<active.release && available('dragon',price) && !onCooldown;
-    if (onCooldown && !recover) {
-      note(tick,'普通闪避仍在冷却。');
-      return;
-    }
-    if (active && !carry) {
-      note(tick,'正在准备出手，普通闪避不能取消这段前摇。');
-      return;
-    }
-    if (power<price) {
-      note(tick,'空闪所需的灵力不足。');
-      return;
-    }
-    power-=price;
-    basicStart=tick;
-    basicEnd=tick+(carry || recover ? 4 : normalLength);
-    normalBlock=protect(basicStart,basicEnd,'safe','主动闪避');
-    if (carry) {
-      activate();
-      active.pause=tick;
-      active.release+=4;
-      note(tick,'游龙身暂停原动作 4 刻，随后继续。');
-    } else if (recover) {
-      activate();
-      pushedUntil=tick;
-      note(tick,'惊鸿步打断击退，在冷却中完成一次受身。');
-    } else {
-      note(tick,'主动闪避保护至第 '+(basicEnd-1)+' 刻。');
-    }
-  }
+/* t 来袭刻，d 伤害，p 削韧，who 来源，back 背后，unseen 看不见 */
+const CASES=[
+  {id:'heavy',name:'轻击接重击',end:44,note:'敌人先用轻击试探，16 刻后打出重击。闪身用在哪一击，决定了重击来时有没有冷却。',tip:'轻击用护身，把闪身留给重击。先闪轻击，重击来时闪身还在冷却。',hits:[{t:10,d:14,p:9,who:'甲',k:'轻击'},{t:26,d:55,p:30,who:'甲',k:'重击'}],pair:['liuyun','houtu']},
+  {id:'charge',name:'蓄力时挨打',end:36,note:'你从第 4 刻开始蓄剑气，第 24 刻蓄满。敌人在途中打来两次，合计削韧足以打断蓄力。',tip:'游龙身和沉岳身都能保住剑气。游龙身让剑气晚 4 刻打出，沉岳身会多扣一点血。',charge:[4,24],hits:[{t:12,d:18,p:17,who:'甲',k:'抓击'},{t:20,d:18,p:17,who:'甲',k:'抓击'}],pair:['youlong','chenyue']},
+  {id:'swarm',name:'连抓夹射',end:46,note:'荒林尸在第 14、29 刻各抓一次，两名骸弓轮流从背后放箭。两次抓击相隔 15 刻，一次闪身保护不到第二次。',tip:'炼气护身挡不住背后的箭。周天罡气护住全身，惊鸿步在挨打后还能再闪一次。',hits:[{t:14,d:14,p:10,who:'尸',k:'前抓'},{t:20,d:18,p:8,who:'弓',k:'背后来箭',back:1},{t:25,d:18,p:8,who:'弓',k:'背后来箭',back:1},{t:29,d:14,p:10,who:'尸',k:'再抓'},{t:36,d:18,p:8,who:'弓',k:'背后来箭',back:1}],pair:['jinghong','zhoutian']},
+  {id:'ambush',name:'追击与偷袭',end:54,note:'同一名敌人连续追击三次，另一人从看不见的位置偷袭。',tip:'照影身让后两次追击落空，偷袭由金蝉身自动挡下。',hits:[{t:12,d:22,p:12,who:'甲',k:'追击'},{t:22,d:18,p:12,who:'甲',k:'追击'},{t:32,d:18,p:12,who:'甲',k:'追击'},{t:44,d:30,p:16,who:'乙',k:'偷袭',back:1,unseen:1}],pair:['zhaoying','jinchan']},
+  {id:'siege',name:'持续压制',end:54,note:'三名敌人轮流进攻，最后一击足以重伤。你从第 10 刻开始蓄剑气，第 30 刻蓄满。',tip:'太虚身适合脱身，虚化时剑气会中断。不坏身能顶着围攻把剑气打出去，但会持续掉血。',charge:[10,30],hits:[{t:12,d:16,p:10,who:'甲',k:'进攻'},{t:18,d:16,p:10,who:'乙',k:'进攻',back:1},{t:24,d:16,p:10,who:'丙',k:'进攻'},{t:30,d:16,p:10,who:'甲',k:'进攻'},{t:44,d:85,p:30,who:'乙',k:'重击'}],pair:['taixu','buhuai']}
+];
 
-  function endNormal(tick) {
-    if (!input.hold) return;
-    if (!basicHit && available('shell')) {
-      activate();
-      shellEnd=tick+20;
-      shellBlock=protect(tick,shellEnd,'state','一重蜕身');
-      note(tick,'这次没有挡到攻击，金蝉身留下一重蜕身。');
-    }
-    if (available('void')) {
-      activate();
-      voidEnd=tick+24;
-      protect(tick,voidEnd,'safe','持续虚化');
-      note(tick,'进入虚化，直到第 '+(voidEnd-1)+' 刻，之后 6 刻只能移动。');
-    }
-  }
-  function prepare(tick,release) {
-    const attempt={start:tick,release,end:tick,success:false,status:''};
-    actions.push(attempt);
-    if (active) {
-      attempt.status='上一个动作尚未完成，无法出手';
-      return;
-    }
-    if (voidEnd>0 && tick<voidEnd+6) {
-      attempt.status=tick<voidEnd?'虚化中，不能进攻':'刚显形，仍不能进攻';
-      return;
-    }
-    if (tick<basicEnd) {
-      if (style.id!=='flow' || !precise) {
-        attempt.status='闪避保护尚未结束，错过出手';
-        return;
+/* 按时间顺序结算一轮来袭。plan 每项为 n、d、g，对应不应对、闪、防。 */
+function fight(D,G,sc,plan){
+  let loss=0,qi=POWER,armed=-1,poise=30,ready=-1,open=[-9,-9],ghost=-9,rescued=false,hurt=-99,mark=null,auto=!!G.auto;
+  let charge=sc.charge?{end:sc.charge[1],on:true,why:''}:null;const out=[],wins=[],cds=[];
+  const stop=(t,why)=>{if(charge&&charge.on&&t<=charge.end){charge.on=false;charge.why=why;charge.at=t}};
+  const charging=t=>!!charge&&charge.on&&t>=sc.charge[0]&&t<=charge.end;
+  sc.hits.forEach((h,i)=>{
+    const say=(r,text,lost=0)=>out.push({r,text,lost});
+    if(h.t<=ghost)return say('dodge','虚化中，攻击落空');
+    if(h.t>=open[0]&&h.t<=open[1])return say('dodge','同一次闪身保护内，攻击落空');
+    if(mark&&mark.who===h.who&&mark.left&&h.t<=mark.until){mark.left--;return say('dodge','照影身生效，追击落空')}
+    let act=h.unseen?'n':plan[i],fail='';
+    if(act==='d'){
+      const at=h.t-1;let can=at>=ready,extra=false;
+      if(!can&&D.rescue&&!rescued&&h.t-hurt<=10&&qi>=12){can=extra=true;rescued=true;qi-=12}
+      if(can){
+        open=[at,at+D.win-1];ready=Math.max(ready,at+D.cd);wins.push(open);cds.push([open[1]+1,ready]);
+        if(charging(at)){if(D.keep&&qi>=16&&!charge.kept){charge.kept=1;charge.end+=4;qi-=16}else stop(at,'闪身取消了蓄力')}
+        if(D.mark&&qi>=24&&!mark){qi-=24;mark={who:h.who,left:2,until:h.t+24}}
+        if(D.phase&&qi>=40&&ghost<0){qi-=40;ghost=open[1]+24;wins[wins.length-1]=[at,ghost];stop(Math.max(at,sc.charge?sc.charge[0]:0),'虚化时不能蓄力')}
+        return say('dodge',extra?'挨打后补闪，攻击落空':'闪开，攻击落空');
       }
-      basicEnd=tick;
-      normalBlock.end=tick;
-      note(tick,'提前结束闪避保护，开始反击。');
+      fail='闪身还在冷却，';
     }
-    if (tick<shellEnd) {
-      shellEnd=tick;
-      shellBlock.end=tick;
-      note(tick,'主动出手，蜕身消失。');
-    }
-    active=attempt;
-    attempt.end=release;
-  }
-  function releaseAttack(tick) {
-    active.success=true;
-    active.end=tick;
-    active.status='第 '+tick+' 刻出手';
-    active=null;
-    lastRelease=tick;
-  }
-  function phaseAtRelease(tick) {
-    if (style.id!=='interval' || tick-lastRelease>=3) return false;
-    if (tick<phaseEnd) return true;
-    if (available('interval')) {
-      activate();
-      firstPhase=lastRelease;
-      note(tick,'无间身在发力时避过来袭，保留一次机会。');
-    } else if (spent && !secondUsed && lastRelease-firstPhase>=8 && tick-firstPhase<40) {
-      secondUsed=true;
-      note(tick,'无间身第二次保护出手。');
-    } else {
-      return false;
-    }
-    phaseEnd=lastRelease+3;
-    protect(lastRelease,phaseEnd,'safe','无间身发力');
-    return true;
-  }
-  function resolveHit(tick,amount,from,kind) {
-    const row={tick,amount,from,kind,loss:0,text:''};
-    damage.push(row);
-    if (kind==='low' && inAir(tick)) {
-      row.text='身体离地，横扫落空';
-      return;
-    }
-    if (kind==='dot') {
-      row.loss=amount;
-      row.text='已有灼烧继续扣血';
-    } else if (tick<basicEnd) {
-      basicHit=true;
-      const exact=tick-basicStart<4;
-      row.text=exact?'精准闪避':'闪避挡下';
-      if (exact && !precise) {
-        precise=true;
-        if (available('mirror')) {
-          activate();
-          enemy=from;
-          mirrorEnd=tick+24;
-          mirrorLeft=2;
-          mirrorBlock=protect(basicEnd,mirrorEnd,'state','限 '+enemy+' 的两次追击');
-          note(tick,'照影身记住了敌人'+enemy+'，可再避两击。');
-        }
+    if(act==='g'&&!(h.back&&!G.all)){
+      const base=G.limit?h.d-Math.min(G.limit,h.d*(1-G.cut)):Math.min(h.d,CAP)*G.cut;
+      const price=G.fee?(armed<0?G.fee:0):Math.ceil(base/WEIGHT),live=!G.fee||armed<0||h.t<=armed;
+      if(qi>=price&&live){
+        if(G.fee&&armed<0)armed=h.t+40;
+        qi-=price;let lost=h.d-base;if(G.heal)lost-=G.heal;loss+=lost;hurt=h.t;
+        if(charging(h.t)&&!G.cast)stop(h.t,'按下护身中断了蓄力');
+        const cut=G.id==='chenyue'&&h.d<=CAP?0:h.d<=CAP||G.limit?h.p/2:h.p;poise-=cut;
+        let text='挡下 '+Math.round(base)+' 点'+(G.heal?'，回复 2 点':'')+(h.d>CAP&&!G.limit?'，超出单次上限':'');
+        if(poise<=0){poise=30;if(charging(h.t)){stop(h.t,'韧性削空，蓄力中断');text+='，蓄力中断'}}
+        return say('guard',text,lost);
       }
-      return;
-    } else if (tick<voidEnd) {
-      row.text='太虚身豁免';
-      return;
-    } else if (phaseAtRelease(tick)) {
-      row.text='无间身在发力时豁免';
-      return;
-    } else if (from===enemy && tick<mirrorEnd && mirrorLeft>0) {
-      mirrorLeft--;
-      row.text=mirrorLeft ? '照影身豁免，还剩一次' : '照影身豁免，次数用尽';
-      if (!mirrorLeft) mirrorBlock.end=tick+1;
-      return;
-    } else if (tick<shellEnd) {
-      row.text='蜕身挡下，保护耗尽';
-      shellBlock.end=tick+1;
-      shellEnd=-1;
-      return;
-    } else {
-      row.loss=amount;
-      row.text=kind==='low'?'接地时被横扫命中':kind==='shot'?'箭矢命中':kind==='push'?'受到伤害和击退':'直接命中';
-      lastDamage=tick;
-      if (active && tick-active.start<10 && available('mountain')) {
-        activate();
-        row.text='受到伤害，免除打断与击退';
-        note(tick,'沉岳身让原动作继续。');
-        return;
-      }
-      if (kind==='push') pushedUntil=tick+8;
-    }
-    if (active) {
-      active.end=tick;
-      active.status='第 '+tick+' 刻受伤，出手中断';
-      active=null;
-    }
-  }
-  for (let tick=0;tick<40;tick++) {
-    if (tick===basicEnd) endNormal(tick);
-    if (scene.id==='sweep' && tick===10 && available('sky')) {
-      activate();
-      airEnd=26;
-      protect(10,airEnd,'state','滞空，只避开贴地攻击');
-      note(tick,'按住跳跃键，滞空至第 25 刻。');
-    }
-    if (!input.skip && tick===input.press) attemptStep(tick);
-    if (active && tick===active.release) releaseAttack(tick);
-    const offset=scene.adjust ? (input.offset || 0) : 0;
-    for (const [start,end] of scene.attacks) {
-      if (tick===start+offset) prepare(tick,end+offset);
-    }
-    for (const hit of hits) {
-      if (hit[0]===tick) resolveHit(...hit);
-    }
-  }
-  const lost=damage.reduce((sum,row)=>sum+row.loss,0);
-  const done=actions.filter(action=>action.success).length;
-  return {lost,saved:potential-lost,potential,done,damage,actions,protects,notes,
-    cost:input.qi-power,spent,precise};
+      fail=live?'灵力不足，':'不坏身已经结束，';
+    }else if(act==='g')fail='护身只管正面，';
+    if(auto&&qi>=20){auto=false;qi-=20;return say('auto',fail+'金蝉身自动挡下')}
+    loss+=h.d;hurt=h.t;poise-=h.p;let text=fail+(h.unseen?'没有察觉，直接命中':'命中');
+    if(poise<=0){poise=30;if(charging(h.t)){stop(h.t,'韧性削空，蓄力中断');text+='，韧性削空，蓄力中断'}}
+    say('hit',text,h.d);
+  });
+  return{loss:Math.max(0,Math.round(loss)),qi:POWER-qi,charge,out,wins,cds};
 }
-function designPage() {
-  const $ = id => document.getElementById(id);
-  let current='mirror';
-  let selected='chain';
-  const realms=[...new Set(schools.map(s=>s.realm))];
-  const styleById=id=>schools.find(s=>s.id===id);
-  const caseById=id=>scenarios.find(c=>c.id===id);
-  const formatCost=style=>style.cost ? `额外耗灵 ${style.cost} · 冷却 ${style.cd} 秒` : '无额外消耗或冷却';
-  const pct=value=>`${Math.min(40,value)*2.5}%`;
-  function setPressed(selector,check) {
-    for(const button of document.querySelectorAll(selector)) button.setAttribute('aria-pressed',String(check(button)));
+function best(D,G,sc,goal){
+  const n=sc.hits.length;let top=null;
+  for(let k=0;k<3**n;k++){
+    let x=k,plan=[],acts=0,ok=true;
+    for(let i=0;i<n;i++){const a=x%3;x=(x-a)/3;if(a&&sc.hits[i].unseen){ok=false;break}plan.push('ndg'[a]);if(a)acts++}
+    if(!ok)continue;
+    const r=fight(D,G,sc,plan),key=[goal==='keep'&&sc.charge&&!r.charge.on?1:0,r.loss,r.charge&&!r.charge.on?1:0,r.qi,acts];
+    if(!top||key.some((v,i)=>v<top.key[i]&&key.slice(0,i).every((w,j)=>w===top.key[j])))top={key,plan,r};
   }
-  function bar(start,end,tone,text) {
-    const width=Math.min(40,end)-start;
-    if (width<=0) return '';
-    return `<span class="bar ${tone}" title="${text}：第 ${start}～${end-1} 刻" style="left:${pct(start)};width:${pct(width)}"></span>`;
-  }
-  const pin=(tick,tone,message,title)=>
-    `<b class="pin ${tone}" style="--x:${pct(tick)}" title="${title}">${message}</b>`;
-  const lane=(name,marks,cls='')=>`<div class="lane ${cls}"><div>${name}</div><div class="rail">${marks}</div></div>`;
-  function drawTimeline(result) {
-    const hits=result.damage.map(hit=>pin(hit.tick,hit.loss?'strike':'avoid',hit.loss?`−${hit.loss}`:'避',`第 ${hit.tick} 刻，${hit.text}`));
-    const protections=result.protects.filter(p=>p.tone==='safe').map(p=>bar(p.start,p.end,p.tone,p.title));
-    const conditions=result.protects.filter(p=>p.tone==='state').map(p=>bar(p.start,p.end,p.tone,p.title));
-    const attackBlocks=[];
-    for(const a of result.actions) {
-      if(a.pause!==undefined) {
-        attackBlocks.push(bar(a.start,a.pause,'act','起手'),bar(a.pause+4,a.end,'act','继续起手'));
-      } else {
-        attackBlocks.push(bar(a.start,a.end,'act','起手'));
-      }
-      attackBlocks.push(pin(a.end,a.success?'swing':'broken',a.success?'出':'停',a.status));
-    }
-    const axis=[];
-    for(let x=0;x<=40;x+=5) axis.push(`<span style="left:${pct(x)}">${x}</span>`);
-    $('chart').innerHTML=lane('来袭',hits.join(''))+lane('豁免',protections.join(''))+
-      lane('条件',conditions.join(''))+lane('进攻',attackBlocks.join(''))+lane('刻',axis.join(''),'axis');
-    $('chart').setAttribute('aria-label',result.damage.map(hit=>`第 ${hit.tick} 刻，${hit.text}，损失 ${hit.loss} 点生命`).join('；'));
-  }
-  function describeStyle(style,result,input) {
-    $('styleName').textContent=style.realm+' · '+style.name;
-    $('styleHint').textContent=style.use;
-    $('price').textContent='本轮共耗灵 '+result.cost+' 点。'+(result.spent ? '特效冷却 '+style.cd+' 秒。' : '未消耗额外灵力。');
-    const notes=result.notes.map(item=>`第 ${item.tick} 刻：${item.text}`);
-    if (style.cost && !result.spent) {
-      if (!input.ready) notes.push('额外能力尚在冷却。');
-      else if (input.qi-result.cost<style.cost) notes.push('剩余灵力不够触发额外能力。');
-      else if (['shell','void'].includes(style.id) && !input.hold) notes.push('短按不会进入持续保护。');
-      else notes.push('本轮没有满足这门身法的额外条件。');
-    }
-    $('specialResult').textContent=notes.join(' ') || '本轮未触发身法保护。';
-    $('keyNote').textContent=selected===style.demo ? '调整时机或灵力，再观察哪些攻击仍会命中。' :
-      '可切到「'+caseById(style.demo).title+'」，观察这门身法更有用的场合。';
-    $('goRule').href='#rule-'+style.id;
-  }
-  function compare(results) {
-    const groups=realms.map(realm=>{
-      const lines=schools.filter(s=>s.realm===realm).map(s=>{
-        const r=results.get(s.id);
-        const label=`${s.name}：受伤 ${r.lost} 点，出手 ${r.done} 次，耗灵 ${r.cost} 点`;
-        return `<button class="sumrow ${current===s.id?'chosen':''}" data-choice="${s.id}" aria-label="${label}" title="${label}">
-          <span>${s.name}</span><span class="meter"><i style="width:${r.lost}%"></i></span><b>${r.lost}</b><span class="offense">${r.actions.length ? r.done+' 次' : '—'}</span>
-        </button>`;
-      }).join('');
-      return `<div class="summary"><h4>${realm}<small>扣血<span>出手</span></small></h4>${lines}</div>`;
-    });
-    $('compare').innerHTML=groups.join('');
-  }
-  function redraw() {
-    const style=styleById(current);
-    const scene=caseById(selected);
-    const input={press:Number($('press').value),hold:$('hold').checked,ready:$('ready').checked,
-      qi:Number($('qi').value),probe:$('probe').checked,skip:$('skip').checked,offset:Number($('attackOffset').value)};
-    const results=new Map(schools.map(s=>[s.id,simulate(s,scene,input)]));
-    const r=results.get(style.id);
-    setPressed('#cases button',b=>b.dataset.case===selected);
-    setPressed('#choices button',b=>b.dataset.choice===current);
-    setPressed('#tryTimes button',b=>Number(b.dataset.at)===input.press);
-    $('caseTitle').textContent=scene.name;
-    $('caseNote').textContent=scene.detail;
-    $('baseLoss').textContent='来袭共 '+r.potential+' 点伤害';
-    $('lost').textContent=r.lost;
-    $('saved').textContent=r.saved;
-    $('attacks').textContent=r.done;
-    $('planned').textContent=r.actions.length ? ` / ${r.actions.length} 次` : ' 次';
-    $('time').textContent=`第 ${input.press} 刻 · ${(input.press/20).toFixed(2)} 秒`;
-    $('offsetLine').hidden=!scene.adjust;
-    $('hold').disabled=input.skip;
-    $('press').disabled=input.skip;
-    for(const b of $('tryTimes').children) b.disabled=input.skip;
-    if (input.skip) $('time').textContent='本轮不闪避';
-    $('probeLine').hidden=!['delayed','counter'].includes(selected);
-    $('probeText').textContent=selected==='delayed'?'第 17 刻增加一次轻击':'第 15 刻追加一次攻击';
-    drawTimeline(r);
-    $('log').innerHTML=r.damage.map(hit=>{
-      const title=hit.kind==='dot'?'灼烧':'敌人'+hit.from;
-      return `<div class="contact"><span>第 ${hit.tick} 刻</span><span>${title} · ${hit.amount} 点，${hit.text}</span>
-        <b class="${hit.loss?'loss':'safeText'}">${hit.loss?'扣 '+hit.loss+' 点':'未扣血'}</b></div>`;
-    }).join('');
-    $('attackNote').textContent=r.actions.length?'你的进攻：'+r.actions.map(a=>a.status).join('；')+'。':'本轮没有安排进攻。';
-    $('finding').textContent='对照思路：'+scene.finding;
-    describeStyle(style,r,input);
-    compare(results);
-  }
-  function pickScene(id,preferred) {
-    selected=id;
-    const scene=caseById(id);
-    current=preferred || scene.style;
-    $('press').value=scene.at;
-    $('attackOffset').value='0';
-    $('skip').checked=false;
-    $('qi').value='100';
-    $('ready').checked=true;
-    $('hold').checked=true;
-    $('probe').checked=id==='counter';
-    redraw();
-  }
-  function catalogue() {
-    let text='';
-    for (const [index,realm] of realms.entries()) {
-      const matches=schools.filter(s=>s.realm===realm);
-      const buttons=matches.map(s=>`<button data-choice="${s.id}">${s.name}<small>${s.tag}</small></button>`).join('');
-      $('choices').insertAdjacentHTML('beforeend',`<div class="group"><span>${realm}</span>${buttons}</div>`);
-      text+=`<tr class="realm"><td colspan="4"><strong>${realm}</strong>${realmNotes[index]}</td></tr>`;
-      for (const s of matches) {
-        text+=`<tr id="rule-${s.id}">
-          <td><h3>${s.name}</h3><small>${formatCost(s)}</small><button data-demo="${s.id}">试用这门身法 ↑</button></td>
-          <td>${s.use}</td><td>${s.gain}</td><td>${s.weakness}</td></tr>`;
-      }
-    }
-    $('techList').innerHTML=text;
-    $('checkList').innerHTML=scenarios.map(scene=>`<tr><td>${scene.title}</td><td>${scene.detail}</td><td>${scene.finding}</td></tr>`).join('');
-  }
-  catalogue();
-  $('cases').innerHTML=scenarios.map(c=>`<button data-case="${c.id}">${c.title}</button>`).join('');
-  $('cases').addEventListener('click',e=>{
-    const button=e.target.closest('[data-case]');
-    if(button) pickScene(button.dataset.case,current);
-  });
-  function pickStyle(e) {
-    const button=e.target.closest('[data-choice]');
-    if(!button) return;
-    const useSummary=button.classList.contains('sumrow');
-    current=button.dataset.choice;
-    redraw();
-    if(useSummary) $('compare').querySelector('.chosen').focus({preventScroll:true});
-  }
-  $('choices').addEventListener('click',pickStyle);
-  $('compare').addEventListener('click',pickStyle);
-  $('tryTimes').addEventListener('click',e=>{
-    if (!e.target.dataset.at) return;
-    $('press').value=e.target.dataset.at;
-    redraw();
-  });
-  $('techList').addEventListener('click',e=>{
-    const id=e.target.dataset.demo;
-    if (!id) return;
-    pickScene(styleById(id).demo,id);
-    location.hash='lab';
-    $('lab').scrollIntoView();
-  });
-  $('reset').addEventListener('click',()=>pickScene(selected));
-  for (const id of ['hold','ready','qi','press','probe','skip','attackOffset']) $(id).addEventListener('input',redraw);
-  pickScene('chain');
+  return top;
 }
-designPage();
+const ui={sc:CASES[0],d:null,g:null,goal:'keep',plan:[]};
+function choose(d,g){ui.d=d;ui.g=g;ui.plan=best(d,g,ui.sc,ui.goal).plan.slice();drawDuel()}
+function openCase(sc){ui.sc=sc;choose(DODGES.find(x=>x.id===sc.pair[0]),GUARDS.find(x=>x.id===sc.pair[1]))}
+const shade=v=>v<=0?['#cfe6da','#0b5a4e']:v<15?['#e3efdf','#2c5440']:v<30?['#f6ecd0','#6d4a10']:v<50?['#f6d9c2','#7e3617']:['#e5a78d','#5b1c0c'];
+function drawDuel(){
+  const {sc,d,g}=ui,r=fight(d,g,sc,ui.plan),pc=t=>t/sc.end*100+'%';
+  $('cases').replaceChildren(...CASES.map((c,i)=>make('button',{text:REALMS[i][0]+' · '+c.name,'aria-pressed':c===sc,'data-case':c.id,on:()=>openCase(c)})));
+  $('caseNote').textContent=sc.note;$('pairNote').textContent=sc.tip;
+  $('goal').replaceChildren(...(sc.charge?[make('span',{class:'dim',text:'最优应对优先'}),...[['keep','打出剑气'],['safe','少扣血']].map(([k,t])=>make('button',{text:t,'aria-pressed':ui.goal===k,'data-goal':k,on:()=>{ui.goal=k;choose(d,g)}}))]:[]));
+  const cells=[make('span')];
+  GUARDS.forEach(x=>cells.push(make('span',{text:x.s,class:x===g?'on':''})));
+  DODGES.forEach(x=>{cells.push(make('span',{text:x.s,class:'side'+(x===d?' on':'')}));
+    GUARDS.forEach(y=>{const b=best(x,y,sc,ui.goal).r,[bg,fg]=shade(b.loss),cut=b.charge&&!b.charge.on;
+      cells.push(make('button',{text:b.loss+(cut?'×':''),style:`--bg:${bg};--fg:${fg}`,'aria-pressed':x===d&&y===g,'data-pair':x.id+'-'+y.id,'aria-label':`${x.n}配${y.n}，最少扣血 ${b.loss}${cut?'，剑气中断':''}`,on:()=>choose(x,y)}))})});
+  $('grid').replaceChildren(...cells);
+  $('gridNote').textContent='横排是护身，竖排是闪身。'+(sc.charge?'× 表示剑气没有打出。':'');
+  $('stats').innerHTML=`<div><span>扣血</span><strong>${r.loss}</strong><em>点</em></div><div><span>耗灵</span><strong>${r.qi}</strong><em>点</em></div>`+
+    (r.charge?`<div><span>剑气</span><strong style="font-size:17px;line-height:32px">${r.charge.on?'第 '+r.charge.end+' 刻打出':'中断'}</strong></div>`:`<div><span>当前搭配</span><strong style="font-size:15px;line-height:32px;font-family:inherit">${d.s} + ${g.s}</strong></div>`);
+  const color={dodge:'background:var(--sky);color:var(--blue)',guard:'background:var(--sand);color:var(--gold)',auto:'background:var(--sand);color:var(--gold)',hit:'background:var(--red);color:#fff'};
+  const lane=(name,...k)=>[make('span',{text:name}),make('div',{class:'rail'},...k)];
+  const box=make('div',{class:'track'});
+  box.append(...lane('来袭',...sc.hits.map((h,i)=>make('span',{class:'pin',text:h.who,style:`left:${pc(h.t)};${color[r.out[i].r]}`}))));
+  box.append(...lane('闪身',...r.wins.map(w=>make('span',{class:'bar',style:`left:${pc(w[0])};width:${pc(w[1]-w[0]+1)};background:#5b93bd`})),
+    ...r.cds.map((c,i)=>{const a=Math.max(c[0],r.wins[i][1]+1);return[a,Math.min(c[1],sc.end)]}).filter(c=>c[1]>c[0]).map(c=>make('span',{class:'bar',text:c[1]-c[0]>8?'冷却':'',style:`left:${pc(c[0])};width:${pc(c[1]-c[0])};background:#e6ebe7;color:var(--dim)`}))));
+  if(sc.charge){const end=r.charge.on?r.charge.end:Math.max(sc.charge[0]+1,r.charge.at);
+    box.append(...lane('剑气',make('span',{class:'bar',text:r.charge.on?'蓄力':'中断',style:`left:${pc(sc.charge[0])};width:${pc(end-sc.charge[0])};min-width:30px;background:${r.charge.on?'#a9d2bf':'#ecd2c5'};color:${r.charge.on?'var(--green)':'var(--red)'}`})))}
+  box.append(make('span'),make('div',{class:'rail axis'},...[0,.25,.5,.75,1].map(k=>make('span',{text:Math.round(sc.end*k)+(k===1?' 刻':''),style:`left:${k*100}%`}))));
+  $('lanes').replaceChildren(box);
+  const tone={dodge:'good',guard:'mid',auto:'mid',hit:'bad'};
+  $('hits').replaceChildren(...sc.hits.map((h,i)=>{const o=r.out[i];
+    return make('div',{class:'hit'},make('p',{html:`<b>第 ${h.t} 刻 ${h.who}·${h.k}</b>　${h.d} 点　<span class="${tone[o.r]}">${o.text}${o.lost>0?'，扣 '+Math.round(o.lost)+' 点':''}</span>`}),
+      make('div',{class:'row'},...[['d','闪'],['g','防'],['n','不应对']].map(([k,t])=>{const b=make('button',{text:t,'aria-pressed':(h.unseen?'n':ui.plan[i])===k,'data-act':i+k,on:()=>{ui.plan[i]=k;drawDuel()}});b.disabled=!!h.unseen;return b})))}));
+}
+$('best').onclick=()=>choose(ui.d,ui.g);
+
+/* ---------- 韧性推演：数据取自现有配置 ---------- */
+const ARMS={
+  sword:{n:'剑',m:[[3,7,9,1.5],[4,8,9,2],[5,10,10,2],[6,13,13,3],[7,20,16,4]]},
+  spear:{n:'枪',m:[[4,8,9,1.5],[5,10,10,2],[5,10,11,2],[7,14,15,3.5],[8,22,17,4]]},
+  fist:{n:'拳',m:[[3,6,7,1],[4,7,8,1.5],[4,7,9,1.5],[5,8,10,2],[6,11,13,1.5]]}
+};
+const FOES=[
+  {id:'donghuang_corpse',n:'荒林尸',hp:24,cap:20,gap:18,cc:30,m:[{n:'连抓',hit:[14,29],im:[0,0],all:48,cd:36},{n:'扫踝',hit:[24],im:[0,0],all:52,cd:36}],note:'两招都没有霸体。连抓前摇 14 刻，扫踝 24 刻，扫踝按重招计算。'},
+  {id:'bone_archer',n:'枯骨弓手',hp:20,cap:10,gap:18,cc:30,m:[{n:'弓扫',hit:[16],im:[0,0],all:40,cd:36}],note:'韧性定得最低，近身就能压制，鼓励玩家主动靠近。'},
+  {id:'windridge_frost_wolf',n:'风脊霜狼',hp:34,cap:30,gap:18,cc:26,m:[{n:'雪扑',hit:[14],im:[14,19],all:29,cd:38}],note:'现有霸体从第 14 刻开始，那时已经出手，起手阶段没有保护。'},
+  {id:'demon_wolf',n:'妖狼',hp:70,cap:40,gap:10,cc:10,m:[{n:'撕咬',hit:[10],im:[0,12],all:28,cd:24}],note:'撕咬从起手到命中一直有霸体，是现有配置里少数完整的例子。'},
+  {id:'han_fushan',n:'韩伏山（首领）',hp:344,cap:150,gap:6,cc:23,boss:1,m:[{n:'三连破',hit:[11,54],im:[38,43],all:70,cd:52},{n:'青铜震',hit:[16,31],im:[14,21],all:47,cd:63},{n:'冲天拳',hit:[13,33],im:[13,19],all:52,cd:49}],note:'生命较高，硬直只剩三成，招式仍会被普攻取消。多段招式只标出首段和末段。'}
+];
+const round=x=>Math.floor(x+.5);
+function swings(arm,count){let t=0,o=[];for(let i=0;i<count;i++){const m=arm.m[i%5];o.push({t:t+m[0],s:m[2],f:round(m[3])});t+=m[1]}return o}
+/* 逐刻推算。cap 为 null 时使用现行规则。敌人在玩家出手前 6 刻开始行动。 */
+function spar(foe,arm,cap,count=10){
+  const S=swings(arm,count),at=new Map(S.map(x=>[x.t,x])),end=S[count-1].t+1,ready=foe.m.map(()=>0);
+  let freeze=-99,stun=-99,last=-999,stack=0,clock=1000,ended=-1e6,cur=-1,mt=0,seq=0,poise=cap,safe=-99;
+  const bars=[],hits=[],stuns=[],curve=[];let starts=0,cut=0,open=null;
+  const close=(t,broken)=>{if(open){open.to=t;open.broken=broken;bars.push(open);open=null}};
+  for(let t=-6;t<end;t++){
+    const x=at.get(t);
+    if(x){
+      const mv=cur<0?null:foe.m[cur],armor=mv&&mv.im[1]>mv.im[0]&&mt>=mv.im[0]&&mt<=mv.im[1];
+      freeze=Math.max(freeze,t+x.f);
+      if(cap===null){
+        if(!armor){stack=t-last<=40?stack+1:0;last=t;const k=round(x.s*.7**stack*(foe.hp>=100?.3:1));if(k>0){const from=Math.max(t,freeze);stuns.push([Math.max(t,stun),from+k]);stun=Math.max(stun,from+k)}}
+      }else{
+        if(t-last>=40)poise=cap;last=t;
+        if(!armor&&t>=safe){poise-=x.s;const bonus=mv&&mv.hit[0]>=20?cap/2:0;
+          if(poise+bonus<=0){const k=foe.boss?40:14;stun=Math.max(t,freeze)+k;stuns.push([t,stun]);safe=stun+40;poise=cap}}
+      }
+    }
+    if(cap!==null)curve.push([t,Math.max(0,poise+(cur>=0&&foe.m[cur].hit[0]>=20?cap/2:0))]);
+    if(t<=freeze)continue;
+    clock++;const down=t<=stun;
+    if(down&&cur>=0){ready[cur]=clock+foe.cc;ended=clock;cur=-1;cut++;close(t,true)}
+    if(cur>=0){mt++;const mv=foe.m[cur];if(mv.hit.includes(mt)){hits.push(t);if(open.first===undefined)open.first=t}if(mt>=mv.all){ready[cur]=clock+mv.cd;ended=clock;cur=-1;close(t,false)}}
+    else if(!down&&clock-ended>=foe.gap){const can=foe.m.map((_,i)=>i).filter(i=>ready[i]<=clock);if(can.length){cur=can[seq++%can.length];mt=0;starts++;open={from:t,name:foe.m[cur].n}}}
+  }
+  close(end,false);
+  return{S,end,bars,hits,stuns,curve,starts,cut};
+}
+const breakAt=(arm,cap)=>{let sum=0;for(let i=0;i<200;i++){sum+=arm.m[i%5][2];if(sum>=cap)return i+1}};
+const sim={foe:FOES[0],arm:'sword',cap:20};
+function drawSide(box,title,r,cap){
+  const lo=-6,pc=t=>(Math.min(t,r.end)-lo)/(r.end-lo)*100+'%',w=(a,b)=>(Math.min(b,r.end)-a)/(r.end-lo)*100+'%';
+  const track=make('div',{class:'track'});
+  const rail=(name,...k)=>track.append(make('span',{text:name}),make('div',{class:'rail'},...k));
+  rail('玩家',...r.S.map(x=>make('span',{class:'pin',style:`left:${pc(x.t)};min-width:10px;width:10px;height:10px;padding:0;background:var(--blue)`})));
+  const pieces=[];
+  r.bars.forEach(b=>{const mid=b.first===undefined?b.to:b.first;
+    pieces.push(make('span',{class:'bar',text:b.name,style:`left:${pc(b.from)};width:${w(b.from,mid)};background:#cfdcd3;color:#2d4944`}));
+    if(b.first!==undefined)pieces.push(make('span',{class:'bar',style:`left:${pc(mid)};width:${w(mid,b.to)};background:#e2c5b5`}))});
+  r.stuns.forEach(s=>pieces.push(make('span',{class:'bar stripe',style:`left:${pc(s[0])};width:${w(s[0],s[1])};top:20px;height:9px`})));
+  r.hits.forEach(t=>pieces.push(make('span',{class:'pin',text:'中',style:`left:${pc(t)};background:var(--red);color:#fff`})));
+  rail('敌人',...pieces);
+  if(cap!==null){
+    const X=t=>((t-lo)/(r.end-lo)*600).toFixed(1),Y=v=>(42-v/cap/1.5*40).toFixed(1);let d='';
+    r.curve.forEach(([t,v],i)=>{d+=i?`H${X(t)}V${Y(v)}`:`M${X(t)} ${Y(v)}`});
+    const holder=make('div');holder.innerHTML=`<svg class="curve" viewBox="0 0 600 46" preserveAspectRatio="none" role="img" aria-label="敌人韧性变化"><path d="${d}H600V42H0Z" fill="#dfeee6"/><line x1="0" x2="600" y1="${Y(cap)}" y2="${Y(cap)}" stroke="#8fb3a4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#0a6558" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="0" x2="600" y1="42" y2="42" stroke="#b7c8bf" vector-effect="non-scaling-stroke"/></svg>`;
+    track.append(make('span',{text:'韧性'}),holder);
+  }
+  track.append(make('span'),make('div',{class:'rail axis'},...[0,.25,.5,.75,1].map(k=>make('span',{text:(k*r.end/20).toFixed(1)+(k===1?' 秒':''),style:`left:${((k*r.end-lo)/(r.end-lo)*100)}%`}))));
+  box.replaceChildren(make('h3',{html:`${title}<span>起手 ${r.starts} 次，被打断 ${r.cut} 次，<b class="${r.hits.length?'bad':''}">打到你 ${r.hits.length} 次</b></span>`}),track);
+}
+function drawPoise(){
+  const {foe,cap}=sim,arm=ARMS[sim.arm];
+  $('foes').replaceChildren(...FOES.map(f=>make('button',{text:f.n,'aria-pressed':f===foe,'data-foe':f.id,on:()=>{sim.foe=f;sim.cap=f.cap;drawPoise()}})));
+  $('arms').replaceChildren(...Object.entries(ARMS).map(([k,a])=>make('button',{text:a.n,'aria-pressed':k===sim.arm,'data-arm':k,on:()=>{sim.arm=k;drawPoise()}})));
+  $('cap').value=cap;$('capText').textContent=`${cap}，${arm.n}第 ${breakAt(arm,cap)} 击打出失衡`;$('foeNote').textContent=foe.note;
+  drawSide($('old'),'现行规则',spar(foe,arm,null),null);drawSide($('new'),'加入韧性',spar(foe,arm,cap),cap);
+}
+$('cap').oninput=e=>{sim.cap=+e.target.value;drawPoise()};
+
+/* ---------- 表格 ---------- */
+$('bookRows').innerHTML=REALMS.map(([r,use],i)=>`<tr class="realm"><td colspan="4"><b>${r}</b>${use}</td></tr>`+
+  [...DODGES.map(x=>[x,'d','闪']),...GUARDS.map(x=>[x,'g','护'])].filter(([x])=>x.realm===i).map(([x,c,t])=>`<tr><td><span class="tag ${c}">${t}</span>${x.n}${x.old?`<small>${x.old}</small>`:''}</td><td>${x.how}</td><td>${x.get}</td><td>${x.cost}</td></tr>`).join('')).join('');
+$('tiers').innerHTML=[['骸弓',10],['行尸',20],['普通妖兽',30],['妖狼等猛兽',40],['精英、修士',60],['首领',150]].map(([n,c])=>`<tr><td>${n}</td><td>${c}</td>${['sword','spear','fist'].map(a=>`<td>第 ${breakAt(ARMS[a],c)} 击</td>`).join('')}</tr>`).join('');
+openCase(CASES[0]);drawPoise();
 </script>
 </body>
 </html>

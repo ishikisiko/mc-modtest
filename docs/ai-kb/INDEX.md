@@ -145,7 +145,7 @@ above and link the relevant contract. Update only affected documentation.
 
 [修行战斗锁敌、出手方向与追踪](../features/combat-target-lock.md)记录玩家控制、所有招式的目标配置与服务器命中规则。
 
-[五境身法与伤害豁免提案](../features/previews/movement-combat-20261222.html)基于 0.215.0，设计十门择一主修的身法。[单人战斗推演](https://assets.ishiki333hhh.win/previews/movement-combat-20261222/)可比较连续受击、进攻打断、滞空作战和多来源伤害等八种局面。身法效果与踏风步调整尚未实装。
+[闪身、护身与韧性提案](../features/previews/movement-combat-20261222.html)基于 0.216.0，把身法分成闪身、护身两个栏位，各装一门，共十五门；同时给敌人和玩家补上统一的韧性规则。[在线推演](https://assets.ishiki333hhh.win/previews/movement-combat-20261222/)可比较五种来袭下的搭配，以及现行硬直与加入韧性后的差别。尚未实装。
 
 观察技能：[炼气自动获得、手动绑定、按小境界判断修为与 NPC 名字显示](../features/observation.md)。
 
