@@ -57,9 +57,10 @@ public final class CombatReactionService {
         if (hit == null && !(target instanceof BeastEntity || target instanceof NpcEntity || target instanceof Player
                 || attacker instanceof BeastEntity || attacker instanceof NpcEntity)) return;
         var rules = PoiseRules.get();
-        int points = hit != null ? hit.poise(rules)
+        double points = hit != null ? hit.poise(rules)
                 : CombatImpact.projectile(source) ? rules.projectile()
-                : attacker instanceof BeastEntity beast && heavy(beast, rules) ? rules.heavy() : rules.melee();
+                : attacker instanceof BeastEntity beast && heavy(beast, rules) ? rules.heavy()
+                : attacker instanceof Player ? rules.basic(rules.melee()) : rules.melee();
         int freeze = hit != null && freezes(target.getClass(), hit.freeze()) ? hit.freeze() : 0;
         boolean broken = drain(target, attacker, points * guardScale, freeze, source);
         if (hit != null) hit.brokePoise = broken;
@@ -77,7 +78,7 @@ public final class CombatReactionService {
         r.lastContact = now;
         r.brokenBy = null;
         var rules = PoiseRules.get();
-        var tier = target instanceof NpcEntity ? rules.tiers().get("elite") : rules.tier(EntityType.getKey(target.getType()));
+        var tier = target instanceof NpcEntity ? rules.tiers().get("cultivator") : rules.tier(EntityType.getKey(target.getType()));
         boolean boss = tier == rules.tiers().get("boss");
         double capacity = target instanceof Player ? rules.player() : tier.capacity();
         if (heavy(target, rules)) capacity *= rules.heavyFactor();

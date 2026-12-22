@@ -22,16 +22,18 @@ class CombatDefenseTest {
         assertEquals(techniques, rules.techniques().keySet());
     }
 
-    @Test void corpseCanFinishItsSwingAndCannotBeStunLocked() {
+    @Test void normalComboWearsPoiseDownWhileHeavyArtsBreakIt() {
         var rules = PoiseRules.get();
-        var meter = new PoiseMeter();
         int capacity = rules.tier(ResourceLocation.parse("yuanxian:donghuang_corpse")).capacity();
-        assertEquals(20, capacity);
-        assertFalse(meter.hit(0, 9, capacity, 14, rules));
-        assertFalse(meter.hit(10, 9, capacity, 14, rules));
-        assertTrue(meter.hit(20, 10, capacity, 14, rules));
+        assertEquals(5, swordHits(rules, capacity));
+        assertEquals(8, swordHits(rules, rules.tier(ResourceLocation.parse("yuanxian:windridge_frost_wolf")).capacity()));
+        assertEquals(10, swordHits(rules, rules.tier(ResourceLocation.parse("yuanxian:demon_wolf")).capacity()));
+        assertEquals(36, swordHits(rules, rules.tiers().get("boss").capacity()));
+
+        var meter = new PoiseMeter();
+        assertTrue(meter.hit(20, rules.techniques().get("tiejian_kao"), capacity, 14, rules));
         assertFalse(meter.hit(73, 40, capacity, 14, rules));
-        assertTrue(meter.hit(74, 20, capacity, 14, rules));
+        assertTrue(meter.hit(74, 24, capacity, 14, rules));
 
         var heavy = new PoiseMeter();
         assertFalse(heavy.hit(0, 25, capacity * rules.heavyFactor(), 14, rules));
@@ -40,11 +42,23 @@ class CombatDefenseTest {
         assertEquals(1.5, rules.scale(2, 1));
     }
 
+    private static int swordHits(PoiseRules rules, int capacity) {
+        var moves = CombatStyles.bundled().find(ResourceLocation.parse("yuanxian:basic_sword")).orElseThrow().moves();
+        var meter = new PoiseMeter();
+        for (int n = 0; ; n++) {
+            if (meter.hit(n * 12L, rules.basic(moves.get(n % moves.size()).reaction().hitstunTicks()), capacity, 14, rules))
+                return n + 1;
+        }
+    }
+
     @Test void multiplePulsesShareTheCastLimitPerTargetAndOnlyThisCastGetsDragonStep() {
         var action = new CombatSession.HeartContact(ResourceLocation.parse("yuanxian:tiangang_jiandian"));
-        int cap = PoiseRules.get().castLimit();
+        var rules = PoiseRules.get();
+        double cap = rules.castLimit(8);
+        assertEquals(16, cap);
+        assertEquals(40, rules.castLimit(24));
         action.brace();
-        for (int n = 0; n < 5; n++) assertEquals(16, action.claimPoise(1, 8, cap));
+        for (int n = 0; n < 2; n++) assertEquals(16, action.claimPoise(1, 8, cap));
         assertEquals(0, action.claimPoise(1, 8, cap));
         assertEquals(16, action.claimPoise(2, 8, cap));
         assertEquals(8, new CombatSession.HeartContact(null).claimPoise(1, 8, cap));

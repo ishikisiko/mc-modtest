@@ -86,12 +86,12 @@ public final class CombatDamageService {
                     || ArtDefinition.find(cast.technique()).filter(art -> art.slot() >= 0).isPresent();
         }
 
-        int poise(PoiseRules rules) {
+        double poise(PoiseRules rules) {
             if (cast == null) return rules.projectile();
-            int points = !external ? move.reaction().hitstunTicks()
-                    : cast.technique() == null ? rules.handSpell()
+            double points = !external ? rules.basic(move.reaction().hitstunTicks())
+                    : cast.technique() == null ? rules.basic(rules.handSpell())
                     : rules.techniques().getOrDefault(cast.technique().getPath(), rules.projectile());
-            return cast.claimPoise(target.getId(), points, rules.castLimit());
+            return cast.claimPoise(target.getId(), points, rules.castLimit(points));
         }
     }
 

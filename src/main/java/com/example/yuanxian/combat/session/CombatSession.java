@@ -63,7 +63,7 @@ public final class CombatSession {
         private boolean resolving;
         private final long spiritSpent;
         private boolean armorSetAccepted;
-        private java.util.Map<Integer, Integer> poiseByTarget;
+        private java.util.Map<Integer, Double> poiseByTarget;
         private boolean dragonStep;
         private boolean usedDodge;
 
@@ -85,11 +85,11 @@ public final class CombatSession {
         void dodge() { usedDodge = true; }
 
         /** 多段、投影和飞行物沿用同一份逐目标上限，游龙身只放大这次施放。 */
-        public int claimPoise(int target, int points, int limit) {
-            if (points <= 0) return 0;
+        public double claimPoise(int target, double points, double limit) {
+            if (!(points > 0)) return 0;
             if (poiseByTarget == null) poiseByTarget = new java.util.HashMap<>();
-            int spent = poiseByTarget.getOrDefault(target, 0);
-            int allowed = Math.min(points, limit - spent);
+            double spent = poiseByTarget.getOrDefault(target, 0.0);
+            double allowed = Math.min(points, limit - spent);
             poiseByTarget.put(target, spent + allowed);
             return dragonStep ? allowed * 2 : allowed;
         }

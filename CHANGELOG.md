@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.217.1
+
+- 提高破韧难度。普攻和掐诀的削韧减半，敌人的韧性上限提高。只用剑招普攻时，同境界荒林尸由第 3 击失衡改为第 5 击，普通妖兽由第 4 击改为第 8 击，首领由第 14 击改为第 36 击。
+- 多段绝技每次施放对同一目标最多计两段削韧。重招的单段削韧不变，截锋式由 30 提到 40。玩家自身韧性与敌人攻击的削韧不变。
+
 ## 0.217.0
 
 - 在 H → 技能中分别装备闪身和护身。修行战斗模式下按左 Alt 闪身，按住 F 护身，退出该模式后 F 仍可交换副手。五行护体改在护身栏选用，五行遁术继续使用技能键。

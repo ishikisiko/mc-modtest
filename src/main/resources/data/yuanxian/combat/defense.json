@@ -12,7 +12,7 @@
   "guardPoise": 0.5,
   "guardHeal": 2,
   "parryTicks": 4,
-  "parryPoise": 30,
+  "parryPoise": 40,
   "fireRadius": 3.5,
   "firePush": 0.65,
   "bodyTicks": 40,

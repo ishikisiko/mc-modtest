@@ -209,7 +209,8 @@ final class TechniqueTiles {
         });
         if (d.category() == TechniqueCategory.ACTIVE) {
             int poise = PoiseRules.get().techniques().getOrDefault(id.getPath(), 0);
-            if (poise > 0) lines.add(Component.literal("每段削韧 " + poise));
+            int limit = (int) PoiseRules.get().castLimit(poise);
+            if (poise > 0) lines.add(Component.literal("每段削韧 " + poise + (limit > poise ? "，每次施放最多 " + limit : "")));
         }
         if(!d.isCore() && SkillBindingRules.kind(id,d)==SkillBindingRules.Kind.NONE)
             lines.add(Component.literal("此功法没有主动施放入口"));

@@ -12,10 +12,12 @@
   "projectile": 8,
   "heavy": 30,
   "handSpell": 6,
+  "basicFactor": 0.5,
+  "castHits": 2,
   "castLimit": 40,
   "tiers": {
     "archer": {
-      "capacity": 10,
+      "capacity": 14,
       "entities": [
         "bone_archer",
         "beiyuan_bone_archer",
@@ -29,7 +31,7 @@
       ]
     },
     "corpse": {
-      "capacity": 20,
+      "capacity": 24,
       "entities": [
         "wandering_corpse",
         "beiyuan_corpse",
@@ -43,7 +45,7 @@
       ]
     },
     "beast": {
-      "capacity": 30,
+      "capacity": 40,
       "entities": [
         "ash_talismanist",
         "buttress_root_mantis",
@@ -75,7 +77,7 @@
       ]
     },
     "strong": {
-      "capacity": 40,
+      "capacity": 56,
       "entities": [
         "demon_wolf",
         "amethyst_echo_beast",
@@ -91,8 +93,12 @@
         "thornback_badger"
       ]
     },
-    "elite": {
+    "cultivator": {
       "capacity": 60,
+      "entities": []
+    },
+    "elite": {
+      "capacity": 85,
       "entities": [
         "cliff_ray",
         "hook_jaw_scorpion",
@@ -102,7 +108,7 @@
       ]
     },
     "boss": {
-      "capacity": 150,
+      "capacity": 200,
       "entities": [
         "han_fushan",
         "lotus_guard",
