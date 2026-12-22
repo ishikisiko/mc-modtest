@@ -7,6 +7,15 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.220.0
+
+- 「天下」的舆图可以放大到 16 倍，有天下、一州、近处三档。放大后能看到官道、村落、东荒大矿洞、各州矿口和地势，右侧可以分别开关每类图标。东荒大矿洞和普通矿口使用不同图标。
+- 点击舆图上的图标可以查看方位和距离，并开始追踪。州城和宗门仍可从卡片传送。在空处点右键可以加自己的标记，选图标、写名字，最多 64 枚。
+- 新增搜寻罗盘。在野外右键使用，会把本州最近一座还没上图的古迹标到舆图上，并立即追踪。桥头杂货铺售价 30 枚下品灵石，江湖榜新任务「肃清野径」交付后送一只。
+- 舆图会记住每座古迹的状态：罗盘标出的是空心图标，走到后变成实心，三只赤匣全开后盖上朱印。
+- 普通玩家在野外不能再用 `/yuanxian dungeon` 查古迹方位。进入古迹后查战果和组队照旧。
+- 网络协议升级，客户端和服务器需要一起更新。
+
 ## 0.219.0
 
 - 主世界新区块增加银矿、辰砂矿、磁铁矿和庚金矿。北原、东海、西漠和南疆还可以找到寒铁矿、潮晶簇、雷砂矿和木珀矿。保留水下晶座可以再采潮晶，引雷符能把雷砂矿变成雷晶矿。

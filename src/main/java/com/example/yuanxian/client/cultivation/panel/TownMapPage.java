@@ -148,7 +148,7 @@ public final class TownMapPage extends PanelPage {
 
     private void status(GuiGraphics g, Font f, int x, int y, int width) {
         var target = ClientTownMap.target();
-        text(g, f, target == null ? "未追踪建筑" : "正在追踪 " + target.place().name(), x, y, width,
+        text(g, f, target == null ? "未追踪建筑" : "正在追踪 " + target.name(), x, y, width,
                 target == null ? MUTED : GOLD);
     }
 

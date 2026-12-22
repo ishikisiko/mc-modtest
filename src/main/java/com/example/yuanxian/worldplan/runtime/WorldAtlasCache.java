@@ -14,11 +14,13 @@ public final class WorldAtlasCache {
     private static CompletableFuture<WorldAtlas> future;
     private static ExecutorService executor;
     private WorldAtlasCache() {}
-    public static WorldAtlas read(WorldPlan plan) {
+    public static WorldAtlas read(PlannedChunkGenerator generator,boolean structures) {
+        var plan=generator.plan();
         if (owner!=plan) {
             clear(); owner=plan;
             executor=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"yuanxian-atlas-sampler");t.setDaemon(true);return t;});
-            future=CompletableFuture.supplyAsync(()->WorldAtlasSampler.capture(plan),executor).exceptionally(error->{
+            future=CompletableFuture.supplyAsync(()->structures
+                    ?WorldAtlasSampler.capture(plan,generator.roads().await(),generator.starterMine()):WorldAtlasSampler.capture(plan),executor).exceptionally(error->{
                 LoggerFactory.getLogger(WorldAtlasCache.class).error("World atlas sampling failed",error);
                 return WorldAtlas.state(WorldAtlas.Status.FAILED);
             });

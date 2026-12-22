@@ -7,7 +7,8 @@ import java.util.Objects;
 
 /** Bounded immutable read-only atlas. No seed, city templates, chunks or ledger are transmitted. */
 public record WorldAtlas(Status status, String fingerprint, int resolution, int radius, int coreRadius,
-                         List<Region> regions, List<City> cities, List<Sect> sects, String raster) {
+                         List<Region> regions, List<City> cities, List<Sect> sects, String raster,
+                         AtlasDetail detail) {
     public static final int RESOLUTION = 256;
     public static final int MAX_REGIONS = 16;
     public static final int MAX_CITIES = 8;
@@ -43,14 +44,14 @@ public record WorldAtlas(Status status, String fingerprint, int resolution, int 
         @Override public String id(){return "sect_"+sectId;}
     }
     public WorldAtlas(Status status,String fingerprint,int resolution,int radius,int coreRadius,List<Region> regions,List<City> cities,String raster) {
-        this(status,fingerprint,resolution,radius,coreRadius,regions,cities,List.of(),raster);
+        this(status,fingerprint,resolution,radius,coreRadius,regions,cities,List.of(),raster,AtlasDetail.EMPTY);
     }
     /** Existing legacy callers retain an empty capital overlay. */
     public WorldAtlas(Status status,String fingerprint,int resolution,int radius,int coreRadius,List<Region> regions,String raster) {
         this(status,fingerprint,resolution,radius,coreRadius,regions,List.of(),raster);
     }
     public WorldAtlas {
-        Objects.requireNonNull(status); Objects.requireNonNull(fingerprint); Objects.requireNonNull(raster);
+        Objects.requireNonNull(status); Objects.requireNonNull(fingerprint); Objects.requireNonNull(raster); Objects.requireNonNull(detail);
         regions = List.copyOf(regions);
         cities = List.copyOf(cities);
         sects = List.copyOf(sects);
@@ -74,8 +75,7 @@ public record WorldAtlas(Status status, String fingerprint, int resolution, int 
             throw new IllegalArgumentException("Non-ready atlas has no geometry");
         }
     }
-    public WorldAtlas withSects(List<Sect> sects){return new WorldAtlas(status,fingerprint,resolution,radius,coreRadius,regions,cities,sects,raster);}
-    public List<Marker> markers(){var result=new java.util.ArrayList<Marker>(cities.size()+sects.size());result.addAll(cities);result.addAll(sects);return List.copyOf(result);}
+    public WorldAtlas with(List<Sect> sects,AtlasDetail detail){return new WorldAtlas(status,fingerprint,resolution,radius,coreRadius,regions,cities,sects,raster,detail);}
     public static WorldAtlas state(Status status) { return new WorldAtlas(status, "", 0, 0, 0, List.of(), ""); }
     public byte[] cells() { return Base64.getDecoder().decode(raster); }
     public String regionAt(double x, double z) {

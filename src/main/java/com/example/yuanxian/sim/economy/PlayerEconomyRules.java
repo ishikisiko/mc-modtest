@@ -21,7 +21,7 @@ public record PlayerEconomyRules(Map<String, RewardRange> sectRewards, Map<Strin
             return new TaskReward(merit, fame, money);
         }
     }
-    public record TownTask(String id, String name, String brief, String kind, String item, int count, RewardRange reward) { }
+    public record TownTask(String id, String name, String brief, String kind, String item, int count, RewardRange reward, String gift) { }
     public PlayerEconomyRules {
         sectRewards = Map.copyOf(sectRewards); manualOverrides = Map.copyOf(manualOverrides);
         townTasks = List.copyOf(townTasks);
@@ -52,13 +52,16 @@ public record PlayerEconomyRules(Map<String, RewardRange> sectRewards, Map<Strin
             int last = -1; for (int value : pills.values()) { if (value < last) throw new IllegalArgumentException("声望门槛须递增"); last = value; }
             var tasks = new ArrayList<TownTask>(); var seen = new HashSet<String>();
             for (var value : root.getAsJsonArray("town_tasks")) {
-                var t = value.getAsJsonObject(); fields(t, "id", "name", "brief", "kind", "item", "count", "reward");
+                var t = value.getAsJsonObject(); 
+                String gift = t.has("gift") ? resource(text(t, "gift", 160)) : "";
+                if (gift.isEmpty()) fields(t, "id", "name", "brief", "kind", "item", "count", "reward");
+                else fields(t, "id", "name", "brief", "kind", "item", "count", "reward", "gift");
                 String key = id(text(t, "id", 64)), kind = text(t, "kind", 16), item = resource(text(t, "item", 160));
                 if (!seen.add(key) || !Set.of("hunt", "supply").contains(kind) || kind.equals("hunt") != item.equals("minecraft:air"))
                     throw new IllegalArgumentException("江湖事务类型或物品无效");
                 var reward = reward(t.getAsJsonObject("reward"), false);
                 if (reward.contribution().max() != 0) throw new IllegalArgumentException("江湖事务不能发宗门贡献");
-                tasks.add(new TownTask(key, text(t, "name", 64), text(t, "brief", 160), kind, item, number(t, "count", 1, 10000), reward));
+                tasks.add(new TownTask(key, text(t, "name", 64), text(t, "brief", 160), kind, item, number(t, "count", 1, 10000), reward, gift));
             }
             if (tasks.isEmpty() || tasks.size() > 16 || sect.size() > 64 || manuals.size() > 256 || offerRep.size() > 64)
                 throw new IllegalArgumentException("目录数量无效");

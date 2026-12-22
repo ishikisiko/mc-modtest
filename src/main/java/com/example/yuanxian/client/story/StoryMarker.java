@@ -112,7 +112,7 @@ final class StoryMarker {
             taskLabel = draw(g, task, taskFrame.distance(), name, GOLD, LIGHT, tracker, entrance, null);
         }
         if (entrance != null) {
-            draw(g, entrance, buildingFrame.distance(), building.place().name(), BUILDING, BUILDING_LIGHT,
+            draw(g, entrance, buildingFrame.distance(), building.name(), BUILDING, BUILDING_LIGHT,
                     tracker, task, taskLabel);
         }
     }

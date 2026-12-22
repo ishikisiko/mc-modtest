@@ -136,7 +136,7 @@ public final class WorldSimPayloads {
     private static WorldSimSnapshot answer(MinecraftServer server, ServerPlayer player, WorldSimQuery query) {
         if (query.kind() == WorldSimQuery.Kind.ATLAS) {
             var generator=com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.generator(server.overworld());
-            return WorldSimSnapshot.atlas(generator.map(g->com.example.yuanxian.worldplan.travel.AtlasSectTargets.overlay(g.plan(),WorldSimRuntime.sim().orElse(null),com.example.yuanxian.worldplan.runtime.WorldAtlasCache.read(g.plan())))
+            return WorldSimSnapshot.atlas(generator.map(g->com.example.yuanxian.worldplan.travel.AtlasSectTargets.overlay(g,WorldSimRuntime.sim().orElse(null),com.example.yuanxian.worldplan.runtime.WorldAtlasCache.read(g,server.getWorldData().worldGenOptions().generateStructures())))
                     .orElseGet(()->com.example.yuanxian.worldplan.atlas.WorldAtlas.state(com.example.yuanxian.worldplan.atlas.WorldAtlas.Status.UNAVAILABLE)));
         }
         Optional<WorldSimDriver> active = WorldSimRuntime.driver();

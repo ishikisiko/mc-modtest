@@ -1,5 +1,7 @@
 # 舆图城池与宗门确认传送
 
+0.220.0：舆图改为 1 至 16 倍缩放。点击州城或宗门先打开卡片，再点「传送」进入原来的确认界面。命中判断移到 `WorldAtlasScreen`，`AtlasCityInteraction` 只保留点击和拖动手势。传送协议、落点和限流没有改动，下文提到的城标命中和视口写法以当前代码为准。
+
 0.110.0：宗门沿用城市的确认、取消、限流、区块票与安全落点流程。协议为 56。舆图只显示当前命簿存活宗门，标记为青色山门；名称、地区和入口来自服务器，未探索宗门也可以选择。宗门请求只发送有界 sectId 和舆图摘要，不接受 XYZ。服务器在入队及每次 tick 都重新核对宗门存活状态和当前冻结地块。取消保留同一视口；无安全落点或宗门失效时拒绝，不临时搭建平台。
 
 数据入口为 `WorldAtlas.Sect`、`AtlasSectTargets` 与 `WorldSimSnapshotCodec`；发送使用 `AtlasSectTravelPayload`，确认窗复用 `AtlasCityTravelScreen`，服务仍为 `AtlasCityTravelService`，调参仍只使用 `atlas_city_travel.json`。

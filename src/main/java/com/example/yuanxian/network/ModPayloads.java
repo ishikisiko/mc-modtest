@@ -39,7 +39,8 @@ public final class ModPayloads {
     // 协议117增加品质取物器的玩家功法操作与回执。
     // 协议118在原版配方之前同步服务端校验过的制作和交易规则。
     // 协议119增加面板觉醒、灵石袋和街市交易。
-    public static final String PROTOCOL_VERSION = "123";
+    // 协议124增加舆图的高程、道路、矿场和村落，并同步个人标记与古迹。
+    public static final String PROTOCOL_VERSION = "124";
 
     private ModPayloads() {
     }
@@ -83,6 +84,15 @@ public final class ModPayloads {
         registrar.playToClient(com.example.yuanxian.cultivation.fate.PhoenixFormPayload.TYPE,
                 com.example.yuanxian.cultivation.fate.PhoenixFormPayload.STREAM_CODEC,
                 (p,c)->c.enqueueWork(()->com.example.yuanxian.cultivation.fate.PhoenixFormPayload.receive(p)));
+        registrar.playToClient(com.example.yuanxian.worldplan.atlas.AtlasNotes.TYPE,
+                com.example.yuanxian.worldplan.atlas.AtlasNotes.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.example.yuanxian.worldplan.atlas.AtlasNotes.receive(payload)));
+        registrar.playToServer(com.example.yuanxian.worldplan.atlas.AtlasPinIntent.TYPE,
+                com.example.yuanxian.worldplan.atlas.AtlasPinIntent.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player)
+                        com.example.yuanxian.wilderness.dungeon.AtlasJournal.edit(player, payload);
+                }));
         registrar.playToServer(AtlasSectTravelPayload.TYPE,AtlasSectTravelPayload.STREAM_CODEC,
                 (payload,context)->context.enqueueWork(()->{
                     if(context.player() instanceof net.minecraft.server.level.ServerPlayer player)

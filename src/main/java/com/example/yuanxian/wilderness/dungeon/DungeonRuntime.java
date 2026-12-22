@@ -86,7 +86,9 @@ public final class DungeonRuntime {
         for (var player : level.players()) {
             if (!playing(player)) continue;
             var site = layout.at(player.blockPosition());
-            if (site != null) visitors.computeIfAbsent(site,ignored -> new ArrayList<>()).add(player);
+            if (site == null) continue;
+            AtlasJournal.visit(player,site.id());
+            visitors.computeIfAbsent(site,ignored -> new ArrayList<>()).add(player);
         }
         for (Site site : layout.sites()) {
             var progress = data.find(site.id());
@@ -239,28 +241,40 @@ public final class DungeonRuntime {
         }
     }
 
-    private static int directions(ServerPlayer player) {
+    /** 本州古迹由近到远。州域之外，或存档没有开启结构生成时为空。 */
+    static List<Site> nearby(ServerPlayer player) {
         var level = player.serverLevel();
         var layout = layout(level);
         var region = WorldPlanRuntime.context(level,player.getBlockX(),player.getBlockZ())
                 .filter(WorldPlan.Context::core).map(WorldPlan.Context::profileId);
-        if (layout == null || region.isEmpty()) {
-            player.sendSystemMessage(Component.literal("在开启结构生成的修仙大陆州内可以打听古迹方位。"));
-            return 0;
-        }
-        var headings = List.of("东","东南","南","西南","西","西北","北","东北");
-        var nearby = layout.sites().stream().filter(site -> site.region().equals(region.get()))
+        if (layout == null || region.isEmpty()) return List.of();
+        return layout.sites().stream().filter(site -> site.region().equals(region.get()))
                 .sorted(Comparator.comparingDouble(site -> Math.hypot(
                         site.entrance().getX()-player.getBlockX(),site.entrance().getZ()-player.getBlockZ())))
                 .toList();
-        for (var site : nearby) {
-            int dx = site.entrance().getX()-player.getBlockX();
-            int dz = site.entrance().getZ()-player.getBlockZ();
-            int octant = (int)Math.round(Math.atan2(dz,dx)*4/Math.PI);
-            long distance = Math.round(Math.hypot(dx,dz)/100)*100;
-            String relative = distance == 0 ? "入口就在附近" : "往"+headings.get(Math.floorMod(octant,8))+"约 "+distance+" 格";
-            player.sendSystemMessage(Component.literal(site.title()+"："+relative+"。"));
+    }
+
+    static String bearing(ServerPlayer player, Site site, int step) {
+        int dx = site.entrance().getX()-player.getBlockX();
+        int dz = site.entrance().getZ()-player.getBlockZ();
+        long distance = Math.round(Math.hypot(dx,dz)/step)*step;
+        if (distance == 0) return "入口就在附近";
+        var headings = List.of("东","东南","南","西南","西","西北","北","东北");
+        return "往"+headings.get(Math.floorMod((int)Math.round(Math.atan2(dz,dx)*4/Math.PI),8))+"约 "+distance+" 格";
+    }
+
+    /** 普通玩家用搜寻罗盘找古迹，只有管理员能直接列出方位。 */
+    private static int directions(ServerPlayer player) {
+        if (!player.hasPermissions(2)) {
+            player.sendSystemMessage(Component.literal("进入古迹后可查看战果。要找古迹，请使用搜寻罗盘。"));
+            return 0;
         }
+        var nearby = nearby(player);
+        if (nearby.isEmpty()) {
+            player.sendSystemMessage(Component.literal("请在开启结构生成的修仙大陆州内查询古迹方位。"));
+            return 0;
+        }
+        for (var site : nearby) player.sendSystemMessage(Component.literal(site.title()+"："+bearing(player,site,100)+"。"));
         return nearby.size();
     }
 

@@ -42,8 +42,8 @@ final class StoryTracker {
             if (y + 24 <= box.bottom()) {
                 var font = PanelFonts.get();
                 String distance = (long) Math.ceil(mc.player.position().distanceTo(building.position())) + " 格";
-                g.drawString(font, CultivationInkTheme.book("建筑追踪"), box.x(), y, StoryMarker.BUILDING, true);
-                var label = CultivationInkTheme.fit(font, building.place().name() + " · " + distance, box.width(), false);
+                g.drawString(font, CultivationInkTheme.book(building.place() == null ? "舆图追踪" : "建筑追踪"), box.x(), y, StoryMarker.BUILDING, true);
+                var label = CultivationInkTheme.fit(font, building.name() + " · " + distance, box.width(), false);
                 g.drawString(font, label, box.x(), y + 12, StoryMarker.BUILDING_LIGHT, true);
                 bottom = y + 24;
             }

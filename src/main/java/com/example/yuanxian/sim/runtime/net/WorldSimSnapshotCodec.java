@@ -75,6 +75,7 @@ public final class WorldSimSnapshotCodec {
             buf.writeInt(sect.x());buf.writeInt(sect.y());buf.writeInt(sect.z());
         }
         buf.writeUtf(a.raster(),com.example.yuanxian.worldplan.atlas.WorldAtlas.MAX_RASTER_TEXT);
+        a.detail().write(buf);
     }
     private static com.example.yuanxian.worldplan.atlas.WorldAtlas readAtlas(FriendlyByteBuf buf) {
         var status=buf.readEnum(com.example.yuanxian.worldplan.atlas.WorldAtlas.Status.class);
@@ -97,7 +98,8 @@ public final class WorldSimSnapshotCodec {
         for(int i=0;i<sectCount;i++)sects.add(new com.example.yuanxian.worldplan.atlas.WorldAtlas.Sect(
             buf.readVarInt(),buf.readUtf(96),buf.readUtf(96),buf.readInt(),buf.readInt(),buf.readInt()));
         return new com.example.yuanxian.worldplan.atlas.WorldAtlas(status,hash,n,radius,core,regions,cities,sects,
-                buf.readUtf(com.example.yuanxian.worldplan.atlas.WorldAtlas.MAX_RASTER_TEXT));
+                buf.readUtf(com.example.yuanxian.worldplan.atlas.WorldAtlas.MAX_RASTER_TEXT),
+                com.example.yuanxian.worldplan.atlas.AtlasDetail.read(buf));
     }
 
     private interface Writer<T> {

@@ -1,6 +1,7 @@
 package com.example.yuanxian.client.story;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.client.atlas.ClientAtlasNotes;
 import com.example.yuanxian.client.townmap.ClientTownMap;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -22,12 +23,14 @@ public final class StoryClient {
     public StoryClient(IEventBus modBus) {
         ClientStory.install();
         ClientTownMap.install();
+        ClientAtlasNotes.install();
         NpcDialogueScreen.install();
         modBus.addListener(StoryClient::keys);
         modBus.addListener(StoryTracker::register);
         NeoForge.EVENT_BUS.addListener(ClientStory::tick);
         NeoForge.EVENT_BUS.addListener(ClientStory::logout);
         NeoForge.EVENT_BUS.addListener(ClientTownMap::logout);
+        NeoForge.EVENT_BUS.addListener(ClientAtlasNotes::logout);
         NeoForge.EVENT_BUS.addListener(StoryMarker::capture);
         NeoForge.EVENT_BUS.addListener(CraftCues::crafting);
     }

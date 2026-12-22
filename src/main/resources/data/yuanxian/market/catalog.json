@@ -393,6 +393,7 @@
     "manual_bag": {"items": ["yuanxian:storage_bag_manual_qi_refining", "yuanxian:storage_bag_manual_foundation_establishment", "yuanxian:storage_bag_manual_golden_core", "yuanxian:storage_bag_manual_nascent_soul", "yuanxian:storage_bag_manual_spirit_transformation"], "count": 1, "prices": [60, 200, 600, 1800, 5600]},
     "spirit_stone_bag": {"items": ["yuanxian:spirit_stone_bag"], "count": 1, "prices": [36]},
     "loadout_slip": {"items": ["yuanxian:loadout_slip"], "count": 1, "prices": [30]},
+    "ruin_compass": {"items": ["yuanxian:ruin_compass"], "count": 1, "prices": [30]},
     "array_stone": {"items": ["yuanxian:array_stone"], "count": 1, "prices": [24]},
     "array_stone_refined": {"items": ["yuanxian:array_stone_refined"], "count": 1, "prices": [100]},
     "array_stone_supreme": {"items": ["yuanxian:array_stone_supreme"], "count": 1, "prices": [300]},
@@ -512,7 +513,7 @@
       }
     },
     "general": {
-      "common": ["general_bag", "spirit_stone_bag", "loadout_slip"],
+      "common": ["general_bag", "spirit_stone_bag", "loadout_slip", "ruin_compass"],
       "by_tier": {
         "3": ["material_bag", "manual_bag"],
         "4": ["material_bag", "manual_bag"],

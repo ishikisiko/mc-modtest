@@ -96,5 +96,6 @@ public final class DungeonChest {
                             : " 的其余残卷在"+String.join("、",rest)+"。"));
         }
         data.setDirty();
+        if (setPiece()) AtlasJournal.sync(player,"");
     }
 }

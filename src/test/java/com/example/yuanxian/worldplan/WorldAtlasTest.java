@@ -32,20 +32,27 @@ class WorldAtlasTest {
         assertThrows(IllegalArgumentException.class,()->new WorldAtlas.Region("x","x",Double.NaN,0));
         assertEquals(WorldAtlas.Status.UNAVAILABLE,WorldAtlas.state(WorldAtlas.Status.UNAVAILABLE).status());
     }
-    @Test void panZoomAndLocationAreBoundedAndInvertible() {
-        var v=new AtlasViewport();v.scale(2,.3,.4);assertEquals(.3,v.mapX(-1856,4640),1e-10);assertEquals(.4,v.mapZ(-928,4640),1e-10);
-        v.pan(-100,100);assertEquals(-1,v.dx());assertEquals(0,v.dy());
-        v.reset();assertEquals(1,v.zoom());assertEquals(0,v.dx());
-        v.locate(0,0,4640);assertEquals(.5,v.mapX(0,4640),1e-10);assertEquals(.5,v.mapZ(0,4640),1e-10);
-        v.scale(100,.5,.5);assertEquals(2.8,v.zoom());v.scale(.0001,.5,.5);assertEquals(1,v.zoom());assertEquals(0,v.dx());
+    @Test void zoomKeepsThePointerInPlaceAndStaysInsideTheMap() {
+        var v=new AtlasViewport();v.resize(1004,668,4000);
+        assertEquals(1,v.zoom());
+        double x=v.worldX(300),z=v.worldZ(200);
+        v.zoomAt(4,300,200);
+        assertEquals(4,v.zoom(),1e-9);assertEquals(300,v.screenX(x),1e-6);assertEquals(200,v.screenY(z),1e-6);
+        v.zoomAt(1000,300,200);assertEquals(AtlasViewport.MAX_ZOOM,v.zoom());
+        v.look(0,0,.01);assertEquals(1,v.zoom());
     }
-    @Test void approvedFontsAndPaperArePackagedAndRenderHeadlessly() {
-        var painter=new AtlasInkPainter();var paper=painter.paper(true);
-        assertEquals(1440,paper.getWidth());assertEquals(1024,paper.getHeight());
-        assertEquals(0,paper.getRGB(0,0)>>>24);assertEquals(255,paper.getRGB(100,100)>>>24);
-        assertNotEquals(paper.getRGB(1100,150),paper.getRGB(1160,150));
-        assertEquals(220,painter.label("中州").getWidth());
-        var ruler=painter.scaleLabel(4640,true);assertEquals(220,ruler.getWidth());
-        assertTrue(java.util.stream.IntStream.range(0,220*60).anyMatch(i->(ruler.getRGB(i%220,i/220)>>>24)!=0));
+    @Test void paperIconsAndTerrainRenderHeadlessly() throws Exception {
+        try(var in=getClass().getResourceAsStream(WorldPlanRules.RESOURCE)){
+            var plan=new WorldPlan(20261017,new WorldPlanRules(new String(in.readAllBytes(),StandardCharsets.UTF_8)));
+            var geometry=new AtlasGeometry(WorldAtlasSampler.capture(plan));
+            var painter=new AtlasInkPainter();
+            assertEquals(AtlasInkPainter.WIDTH,painter.paper(1).getWidth());
+            assertEquals(AtlasIcon.CELL*AtlasIcon.values().length,AtlasIcon.sheet().getWidth());
+            var map=painter.map(geometry,new AtlasInkPainter.View(0,0,.1,1,1,1004,668,true,true,true,List.of(),List.of()));
+            assertEquals(1004,map.getWidth());
+            var colors=new HashSet<Integer>();
+            for(int y=0;y<668;y+=8)for(int px=0;px<1004;px+=8)colors.add(map.getRGB(px,y));
+            assertTrue(colors.size()>20);
+        }
     }
 }

@@ -657,6 +657,7 @@ public final class ModItems {
                         output.accept(PATTERN_LINGXIAO_SPEAR.get());
                         output.accept(ALCHEMY_FURNACE.get());
                         com.example.yuanxian.talisman.TalismanContent.creative(output);
+                        output.accept(com.example.yuanxian.wilderness.dungeon.RuinCompass.ITEM.get());
                         com.example.yuanxian.equipment.EquipmentContent.creative(output);
                         com.example.yuanxian.equipment.immortal.ImmortalEquipmentContent.creative(output);
                         com.example.yuanxian.block.IngotBlockContent.creative(output);

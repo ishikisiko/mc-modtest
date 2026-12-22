@@ -1,16 +1,9 @@
 package com.example.yuanxian.worldplan.atlas;
 
-import java.util.List;
 import java.util.Optional;
 
-/** Shares rounded marker coordinates between drawing and hit testing; gesture state is pure Java. */
+/** 区分点击和拖动的手势状态，不依赖界面。 */
 public final class AtlasCityInteraction {
-    public record MapArea(int left, int top, int size) {
-        public boolean contains(double x, double y) {
-            return x>=left && x<left+size && y>=top && y<top+size;
-        }
-    }
-    public record Pixel(int x, int y) { }
     public record Delta(double x, double y) { }
     private final double slop;
     private boolean held, dragged, suppressed;
@@ -20,23 +13,6 @@ public final class AtlasCityInteraction {
     public AtlasCityInteraction(double slop) {
         if (!Double.isFinite(slop) || slop<=0) throw new IllegalArgumentException("Invalid click slop");
         this.slop=slop;
-    }
-    public static Pixel marker(MapArea area, AtlasViewport viewport, WorldAtlas.Marker city, int radius) {
-        return new Pixel((int)Math.round(area.left()+viewport.mapX(city.x(),radius)*area.size()),
-                (int)Math.round(area.top()+viewport.mapZ(city.z(),radius)*area.size()));
-    }
-    public static <T extends WorldAtlas.Marker> Optional<T> hit(List<T> cities, AtlasViewport viewport, int radius,
-            MapArea area, double x, double y, int hitRadius) {
-        if (!area.contains(x,y)) return Optional.empty();
-        T nearest=null;
-        double best=Double.POSITIVE_INFINITY;
-        for (var city : cities) {
-            var at=marker(area,viewport,city,radius);
-            if (!area.contains(at.x(),at.y())) continue;
-            double dx=x-at.x(), dy=y-at.y(), d=dx*dx+dy*dy;
-            if (Math.abs(dx)<=hitRadius && Math.abs(dy)<=hitRadius && d<best) { nearest=city; best=d; }
-        }
-        return Optional.ofNullable(nearest);
     }
     public void press(double x, double y, String city) {
         held=true; dragged=false; suppressed=false; distance=0;

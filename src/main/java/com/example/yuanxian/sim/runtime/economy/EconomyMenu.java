@@ -185,7 +185,8 @@ public final class EconomyMenu extends AbstractContainerMenu {
                     if (!a.taskId().equals(row.id()) || !a.siteId().equals(site)) throw new IllegalArgumentException("wrong_board");
                     var task = sim.playerEconomyRules().task(a.taskId());
                     var required = task.kind().equals("supply") ? new ItemStack(CommerceInventory.item(task.item())) : ItemStack.EMPTY;
-                    var plan = EconomyInventory.reward(player, a.reward(), required, task.kind().equals("supply") ? task.count() : 0, false);
+                    var plan = EconomyInventory.reward(player, a.reward(), required, task.kind().equals("supply") ? task.count() : 0, false,
+                            task.gift().isEmpty() ? ItemStack.EMPTY : new ItemStack(CommerceInventory.item(task.gift())));
                     if (!plan.ready()) result(plan.result());
                     else result(sim.completeTownTask(owner, site, a, plan::commit) ? "completed" : "stale");
                 }

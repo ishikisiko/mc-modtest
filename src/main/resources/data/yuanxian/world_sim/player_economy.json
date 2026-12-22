@@ -14,7 +14,9 @@
     {"id": "supply_bread", "name": "补充行粮", "brief": "为城镇交付六个普通面包。", "kind": "supply", "item": "minecraft:bread", "count": 6,
       "reward": {"contribution": [0, 0], "reputation": [5, 8], "stones": {"low": [2, 4]}}},
     {"id": "supply_herbs", "name": "药铺征药", "brief": "为城镇交付三份普通灵叶。", "kind": "supply", "item": "yuanxian:spirit_leaf", "count": 3,
-      "reward": {"contribution": [0, 0], "reputation": [10, 15], "stones": {"low": [4, 7]}}}
+      "reward": {"contribution": [0, 0], "reputation": [10, 15], "stones": {"low": [4, 7]}}},
+    {"id": "clear_trails", "name": "肃清野径", "brief": "在本城所在地区击败六只妖兽或敌对怪物，再回此榜交付。交付后另得一只搜寻罗盘。", "kind": "hunt", "item": "minecraft:air", "count": 6,
+      "gift": "yuanxian:ruin_compass", "reward": {"contribution": [0, 0], "reputation": [8, 12], "stones": {"low": [1, 2]}}}
   ],
   "pill_quality_reputation": {"1": 0, "2": 20, "3": 60, "4": 120},
   "offer_reputation": {"buy_pill_zhuji": 80}

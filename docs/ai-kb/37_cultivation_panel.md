@@ -386,4 +386,7 @@ mouse, are `not_verified` (README ledger).
 
 天下 adds a sixth dock entry, 舆图 / Atlas, opening `WorldAtlasScreen` while retaining the
 previous 天下 view for return. Dock sizing uses the actual section count. This screen is a
-read-only projection of the save's frozen worldplan; see [55](55_seeded_worldplan.md#in-game-ink-atlas-0670).
+read-only projection of the save's frozen worldplan. Since 0.220.0 it zooms from 1× to 16×, redraws
+the terrain sharply for the current view, and shows layers for roads, villages, mines, ruins and the
+player's own pins. Ruins and pins live in the `atlas_journal` player attachment (`AtlasJournal`) and
+arrive through `AtlasNotes`; see [55](55_seeded_worldplan.md#in-game-ink-atlas-0670).

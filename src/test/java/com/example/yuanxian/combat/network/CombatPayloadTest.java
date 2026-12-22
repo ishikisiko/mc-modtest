@@ -111,8 +111,8 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        // 123 加入头顶韧性条的削韧结果。
-        assertEquals("123", ModPayloads.PROTOCOL_VERSION);
+        // 124 加入舆图的个人记录和标记。
+        assertEquals("124", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test
