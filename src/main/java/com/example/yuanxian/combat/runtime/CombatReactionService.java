@@ -2,6 +2,7 @@ package com.example.yuanxian.combat.runtime;
 
 import net.minecraft.network.chat.Component;
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.combat.network.PoiseState;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.npc.NpcEntity;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -81,8 +83,9 @@ public final class CombatReactionService {
         var rules = PoiseRules.get();
         var tier = target instanceof NpcEntity ? rules.tiers().get("cultivator") : rules.tier(EntityType.getKey(target.getType()));
         boolean boss = tier == rules.tiers().get("boss");
-        double capacity = (target instanceof Player ? rules.player() : tier.capacity()) * growth(target, rules);
-        if (heavy(target, rules)) capacity *= rules.heavyFactor();
+        double base = (target instanceof Player ? rules.player() : tier.capacity()) * growth(target, rules);
+        boolean slowMove = heavy(target, rules);
+        double capacity = slowMove ? base * rules.heavyFactor() : base;
         boolean resists = StaggerResistant.resists(target) || CombatSessionManager.braced(target)
                 || CombatArtActions.traveling(target, DamageType.WATER)
                 || com.example.yuanxian.cultivation.fate.FateDefenses.immune(target);
@@ -90,8 +93,14 @@ public final class CombatReactionService {
         else points *= growth(attacker, rules);
         int stun = boss ? rules.bossStunTicks() : rules.stunTicks();
         long begin = Math.max(now + freeze, r.freezeUntil);
-        if (!r.poise.hit(now, points, capacity, Math.toIntExact(begin - now) + stun, rules)) return false;
-        if (!CombatSessionManager.breakAction(target, source)) return false;
+        int held = Math.toIntExact(begin - now) + stun;
+        boolean guarded = r.poise.guarded(now);
+        boolean spent = r.poise.hit(now, points, capacity, held, rules);
+        boolean falls = spent && CombatSessionManager.breakAction(target, source);
+        if (!guarded && !(target instanceof Player)) PacketDistributor.sendToPlayersTrackingEntity(target, new PoiseState(
+                target.getId(), attacker.getId(), (float) (r.poise.lost() / base), falls ? held : 0,
+                spent ? rules.graceTicks() + (falls ? 0 : held) : 0, slowMove));
+        if (!falls) return false;
         r.brokenBy = source;
         r.stunUntil = Math.max(r.stunUntil, begin + stun);
         if (stunSlows(target.getClass())) {

@@ -72,6 +72,8 @@ public record PoiseRules(int recoveryTicks, int graceTicks, int stunTicks, int b
         return Holder.ENTITIES.getOrDefault(id, tiers.get("beast"));
     }
 
+    public boolean boss(ResourceLocation id) { return tier(id) == tiers.get("boss"); }
+
     /** 掐诀按段削韧，收尾最重。段数与连段数据逐项对应。 */
     public double hand(ResourceLocation book, int step) { return hands.get(book.getPath()).get(step - 1); }
 

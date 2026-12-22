@@ -1,6 +1,6 @@
 package com.example.yuanxian.combat.runtime;
 
-/** 记累计削韧，临时重招加成不回填普通韧性。免削期从失衡结束时起算。 */
+/** 记累计削韧，慢招的临时加成不回填普通韧性。免削期从失衡结束时起算。 */
 final class PoiseMeter {
     private double lost;
     private long recoverAt;
@@ -17,6 +17,10 @@ final class PoiseMeter {
         protectedUntil = now + stun + rules.graceTicks();
         return true;
     }
+
+    double lost() { return lost; }
+
+    boolean guarded(long now) { return now < protectedUntil; }
 
     boolean idle(long now) {
         return now >= protectedUntil && now >= recoverAt;

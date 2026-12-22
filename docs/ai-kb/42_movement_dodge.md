@@ -6,7 +6,7 @@
 
 - 目录中六门闪身和十三门护身都属于 `movement`。`TechniqueEffects` 中 `movement` 与 `guard` 互斥。非五行身法和配方由 `tools/technique_catalogue/catalogue.json` 维护；五行护体由 `tools/elemental_arts/arts.json` 维护，保留原 ID 和前置常用技。五行遁术仍属主动绝技。专用小图从 `tools/advanced_arts/defense_icons.py` 经 `tools/gen_advanced_art_icons.py` 导出。
 - `H → 技能` 由 `SkillBindingsPage` 分出技能、闪身、护身三个页签。`CombatPreference` 独立保存六键、掐诀、闪身、护身。两种身法可指定、自动或清空。自动闪身按品阶和 ID 排序；自动护身先筛选可用兵器，同品阶优先匹配兵器的招式。改绑不重置冷却。
-- 协议 122。`CombatDodgeIntentPayload` 仅传方向；`DefenseInput` 传抬手、保持、松开和闪身长按状态。服务端校验学习、前置、境界、手持物、资源与窗口。`ClientDefense` 只在修行战斗模式下、护身与交换副手同键时接管交换输入。保持消息只延长已有输入，不能重复触发抬手。切换模式、退出和实体离开时清理姿态及移速修饰。
+- 协议 123。`CombatDodgeIntentPayload` 仅传方向；`DefenseInput` 传抬手、保持、松开和闪身长按状态。服务端校验学习、前置、境界、手持物、资源与窗口。`ClientDefense` 只在修行战斗模式下、护身与交换副手同键时接管交换输入。保持消息只延长已有输入，不能重复触发抬手。切换模式、退出和实体离开时清理姿态及移速修饰。
 - `CombatHotbarPayload` 含六键、右键剑气、闪身、护身共九个状态位。`CombatDodgeStartPayload` 允许零距离。`DefenseState` 通知本人及跟踪者更新动作。`ClientCombatClock` 驱动客户端进度，服务端才决定何时打出原招。
 
 ## 韧性和伤害
@@ -16,6 +16,7 @@
 1. `CombatEvents` 对同一次来伤先检查闪身，再检查护身。`CombatImpact` 区分直接攻击、周期伤害和穿透来源。减免后保留原有肉身防御、护甲和护盾流程。
 2. `LivingDamageEvent.Post` 的实际正伤害触发削韧。`CombatDamageService` 以目标、伤害来源与容器深度匹配主击；护身用本次 `DamageContainer` 传递削韧倍率。闪掉攻击或完全抵消伤害不削韧。NeoForge 21.1.233 在来伤取消时会提前返回，`CancelledDamageMixin` 在所有监听器返回后仅弹出当前取消的伤害容器。
 3. `CombatReactionService` 按 `growth` 表给韧性上限乘目标的境界系数，给削韧乘攻击者的境界系数，再处理霸体、慢招前摇和护身。系数按大境界和小阶段取值，每个大境界翻倍，没有境界记录的生物按凡人算，不读取生命和攻击。`PoiseMeter` 分别记录累计损失、恢复时限与起身保护。普通顿帧只暂停动作。失衡才打断招式、执行本次击退并进入硬直。首领有单独时长，已有专属破绽和霸体窗口保留。
+4. 头顶两条由 `client/combat/EnemyBars` 管理，只跟踪本人打中过的 `Mob`。每次未在免削期内的削韧，服务器向跟踪者发一份 `PoiseState`，包含已削比例、失衡与免削时长、是否慢招。血量读原版同步值，兽类慢招由客户端按 `shownMove` 判断。`EnemyBar` 推进时间，`EnemyBarPainter` 按整像素绘制长刃血条和对锋韧性条，样式稿为[头顶血条与韧性条预览](../features/previews/poise-bar-20261222.html)。首领档只画韧性条，末影龙和凋灵不画。开关写入 `yuanxian-enemy-bars-client.toml`，配置界面可改。
 
 ## 闪身时序
 

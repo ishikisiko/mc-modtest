@@ -10,7 +10,9 @@ import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -27,7 +29,8 @@ import java.util.List;
 public final class ClientCombatBootstrap {
     private static final Logger LOGGER = LoggerFactory.getLogger(ClientCombatBootstrap.class);
 
-    public ClientCombatBootstrap(IEventBus modEventBus) {
+    public ClientCombatBootstrap(IEventBus modEventBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, EnemyBarConfig.SPEC, "yuanxian-enemy-bars-client.toml");
         modEventBus.addListener(ClientCombatBootstrap::onClientSetup);
         modEventBus.addListener(ClientCombatBootstrap::onRegisterClientExtensions);
         modEventBus.addListener(ClientCombatBootstrap::onRegisterReloadListeners);
@@ -36,6 +39,8 @@ public final class ClientCombatBootstrap {
         modEventBus.addListener(com.example.yuanxian.client.cultivation.QiBarLayer::register);
         modEventBus.addListener(com.example.yuanxian.client.cultivation.MeditationProgressLayer::register);
         modEventBus.addListener(HealthBarLayer::register);
+        modEventBus.addListener(EnemyBars::register);
+        EnemyBars.install();
         HealthBarLayer.install();
         ClientSwordQi.install();
         // The arm is drawn first so the translucent 剑光 blends over it.

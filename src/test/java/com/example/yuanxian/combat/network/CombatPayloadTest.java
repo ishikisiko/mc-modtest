@@ -111,8 +111,8 @@ class CombatPayloadTest {
                 java.util.Arrays.stream(CombatImpactPayload.class.getRecordComponents())
                         .map(java.lang.reflect.RecordComponent::getName)
                         .toList());
-        // 121 加入丹符速用意图和本人栏位同步。
-        assertEquals("122", ModPayloads.PROTOCOL_VERSION);
+        // 123 加入头顶韧性条的削韧结果。
+        assertEquals("123", ModPayloads.PROTOCOL_VERSION);
     }
 
     @Test
