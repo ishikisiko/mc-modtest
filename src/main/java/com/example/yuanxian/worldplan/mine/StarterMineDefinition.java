@@ -27,6 +27,9 @@ public final class StarterMineDefinition {
     public final StarterMineCaveRules caves;
     public final RegionalMineRules regional;
     public final CavernTemplate cavern;
+    /** 每座地表矿场都打的三层小竖井，坐标以井口为原点。 */
+    public final MineShaft shaft;
+    private final Point shaftHead;
     public final List<Cell> cells;
     public final List<String> palette;
     public final Map<Integer,String> entities;
@@ -70,6 +73,11 @@ public final class StarterMineDefinition {
         Map<String,String> materials=new HashMap<>();for(String key:List.of("stone","dirt","grass","path"))materials.put(key,text(r.getAsJsonObject("surface_materials"),key));surfaces=Map.copyOf(materials);
         var body = readBlocks(r, "blocks");
         cavern = new CavernTemplate(readBlocks(r, "cavern"), text(r, "cavern_sha256"));
+        shaft = MineShaft.surface(new MineShaftTemplate(readBlocks(r, "shafts")));
+        var centre = shaft.template.centre;
+        shaftHead = new Point(centre.getX(), centre.getY(), centre.getZ());
+        if (shaftHead.y != groundY || weight(shaftHead.x, shaftHead.z) != 255 || top(shaftHead.x, shaftHead.z) != groundY)
+            throw new IllegalArgumentException("矿井井口没有整平的地面");
         integer(body,"schema",1,1);List<String> states=new ArrayList<>();
         for(var v:body.getAsJsonArray("palette")){String state=v.getAsString();if(!state.matches("minecraft:[a-z0-9_]+(?:\\[[a-z0-9_=,]+])?"))throw new IllegalArgumentException("矿场只能使用已注册原版方块");states.add(state);}
         if(states.isEmpty()||states.size()>128||new HashSet<>(states).size()!=states.size())throw new IllegalArgumentException("矿场方块表无效");palette=List.copyOf(states);
@@ -102,6 +110,18 @@ public final class StarterMineDefinition {
         } catch (java.io.IOException e) {
             throw new IllegalArgumentException("矿场方块无法解码：" + resource, e);
         }
+    }
+
+    /** 地面设施与下行竖井合起来的最低一格，相对矿场原点。 */
+    public int lowest() { return Math.min(minBlockY, shaftHead.y + shaft.lowest()); }
+
+    /** 井楼门口的落脚点。 */
+    public net.minecraft.core.BlockPos shaftHead(StarterMineLayout layout) { return shaftFrame(layout).at(shaft.entrance()); }
+
+    MineShaftPlacement.Frame shaftFrame(StarterMineLayout layout) {
+        var rotation = net.minecraft.world.level.block.Rotation.values()[layout.rotation];
+        return new MineShaftPlacement.Frame(new net.minecraft.core.BlockPos(layout.worldX(shaftHead.x, shaftHead.z),
+                layout.y + shaftHead.y, layout.worldZ(shaftHead.x, shaftHead.z)), rotation);
     }
 
     public int key(int x,int y,int z){return (z*height+y)*width+x;}

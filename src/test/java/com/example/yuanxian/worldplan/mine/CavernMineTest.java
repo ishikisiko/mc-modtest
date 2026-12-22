@@ -89,7 +89,7 @@ class CavernMineTest {
         reload.bindCavern(roads, null, null, box -> fail("矿场不应重新选址"));
         assertEquals(site.plot(), reload.cavern().orElseThrow().plot());
         var p = site.plot();
-        var moved = new CavernSite.Plot(p.origin().east(), p.rotation(), p.area(), p.spanX(), p.spanZ(), p.lift(), p.sealFluids());
+        var moved = new CavernSite.Plot(p.origin().east(), p.rotation(), p.area(), p.spanX(), p.spanZ(), p.lift(), p.sealFluids(), p.shaft());
         var invalid = new CavernSite.Selection(Optional.of(moved), saved.attempted(), saved.surveyed(), saved.shelves(), saved.hash());
         var broken = new StarterMineGeneration(mines.snapshot(), mines.regionalSnapshot(), Optional.of(invalid));
         broken.bind(world, roads);
@@ -99,7 +99,7 @@ class CavernMineTest {
     @Test void noEligibleRegionRecordsShortfallWithoutLoadingChunksOrRetrying() {
         var def = world.rules().starterMine.cavern;
         var result = new CavernPlanner(def, terrain, noise).search(world.seed(), 0, 0, (x,z) -> false,
-                bounds -> fail("区域外不应复查施工范围"));
+                bounds -> fail("区域外不应复查施工范围"), plot -> fail("没有洞厅时不找井位"));
         assertEquals(0, result.attempted(), "州界以外的点不占用地形列预算");
         assertEquals(0, result.surveyed());
         var saved = CavernSite.Selection.create(world, roads, result.plot(), result.attempted(), result.surveyed());
@@ -111,6 +111,7 @@ class CavernMineTest {
 
     @Test void largeDryHallOutranksSmallDryHallAndWaterIsTheLastChoice() {
         var def = world.rules().starterMine.cavern;
+        var shafts = world.rules().starterMine.shaft.template;
         var dry = new CavernSite.Plot(BlockPos.ZERO, Rotation.NONE, def.requiredArea, 60, 60, 0, false);
         var small = new CavernSite.Plot(BlockPos.ZERO, Rotation.NONE, def.fallbackArea, 60, 60, 0, false);
         var wet = new CavernSite.Plot(BlockPos.ZERO, Rotation.NONE, def.requiredArea, 60, 60, 0, true);
@@ -120,13 +121,13 @@ class CavernMineTest {
         assertFalse(CavernPlanner.preferred(wet, small, def));
         assertFalse(CavernPlanner.preferred(small, dry, def));
         assertFalse(CavernPlanner.preferred(wet, dry, def));
-        var site = new CavernSite(def, wet);
+        var site = new CavernSite(def, shafts, wet);
         var edge = new BlockPos(def.bounds.maxX() + 1, -1, def.mainFace.getZ());
         var slice = site.slice(new ChunkPos(edge));
         assertTrue(slice.seal.contains(edge));
         assertTrue(site.reserved(edge.getX(), edge.getY(), edge.getZ()));
         assertFalse(site.slice(new ChunkPos(site.arrival())).seal.contains(site.arrival()));
-        assertFalse(new CavernSite(def, dry).reserved(edge.getX(), edge.getY(), edge.getZ()));
+        assertFalse(new CavernSite(def, shafts, dry).reserved(edge.getX(), edge.getY(), edge.getZ()));
     }
 
     @Test void shallowShelfReopensOnlyAnUnresolvedSurveyOnTheReportedSeed() throws Exception {

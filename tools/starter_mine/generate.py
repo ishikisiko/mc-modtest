@@ -23,8 +23,10 @@ from buildgen.modset import load_modset
 from buildgen.ops import roof_handler
 from buildgen.style import load_style
 from starter_mine.cavern import export_cavern, export_shelves
+from starter_mine.shafts import export_shafts
 
 SOURCE=ROOT/'blueprints/starter_mine/layout.json'
+SHAFTS=ROOT/'blueprints/starter_mine/shafts.json'
 OUT=ROOT/'build/generated/starter_mine/resources'
 
 
@@ -50,9 +52,26 @@ class Model:
     checks:dict
 
 
+def mine_style(rules):
+    style=load_style(get_group(rules['group']).style_id,set(load_modset('vanilla').namespaces))
+    style.material_slots['ROOF_DARK']=rules['roof_materials']
+    return style
+
+
+def roof_builder(rules):
+    """井架屋顶与矿棚同用登记过的硬山悬挑屋面。"""
+    style=mine_style(rules);style.material_slots['GABLE_INFILL']=['minecraft:spruce_planks']
+    def make(origin,size,axis):
+        grid=BlockGrid()
+        node=Node('headframe','hall',origin,size,meta={'foundation_h':origin[1],'wall_h':size[1],'roof':{'ridge_axis':axis,'overhang':1,'gable_overhang':1}})
+        roof_handler('chinese_overhang_gable')(grid,style,random.Random(rules['surface_seed']),node,None)
+        return {pos:cell.state for pos,cell in grid.cells.items()}
+    return make
+
+
 def build(source=SOURCE):
     r=json.loads(Path(source).read_text());p=r['palette'];w,h,d=r['size'];base=r['ground_y'];t=r['terrain']
-    group=get_group(r['group']);modset=load_modset('vanilla');style=load_style(group.style_id,set(modset.namespaces))
+    group=get_group(r['group']);modset=load_modset('vanilla');style=mine_style(r)
     if r['schema']!=1 or r['id']!='starter_mine' or any(n<=0 or n>128 for n in (w,h,d)):raise ValueError('矿场尺寸或身份不合法')
     dense={};changed=set();be={};trees=[]
     def inside(x,y,z):return 0<=x<w and 0<=y<h and 0<=z<d
@@ -84,6 +103,12 @@ def build(source=SOURCE):
             old=terrain[z*w+x];box((x,base,z),(x+1,max(base,old)+1,z+1),p['air'])
             terrain[z*w+x]=base;weights[z*w+x]=255
             put(x,base-1,z,p['path'] if (x+z)%yard['stone_period'] else p['stone'])
+    # 下行竖井的井口平地。井楼和井身另由竖井资源施工。
+    shaft=json.loads(SHAFTS.read_text())['surface'];cx,_,cz=shaft['centre'];reach=shaft['half_core']+7
+    for z in range(cz-reach,cz+reach+1):
+        for x in range(cx-reach,cx+reach+1):
+            box((x,base,z),(x+1,max(base,terrain[z*w+x])+1,z+1),p['air'])
+            terrain[z*w+x]=base;weights[z*w+x]=255;put(x,base-1,z,p['path'])
     path=t['surface_path']
     for z in range(path['z_end']):
         center=path['center_x']+round(path['curve']*math.sin(z/path['period']))
@@ -98,7 +123,7 @@ def build(source=SOURCE):
         for x in [cx-radius,cx+radius]:box((x,y,z),(x+1,y+supports['height'],z+1),p['log'])
         box((cx-radius,y+supports['height']-1,z),(cx+radius+1,y+supports['height'],z+1),p['beam_x'])
         put(cx-radius,y+supports['torch_height'],z-1,p['torch'])
-    style.material_slots['ROOF_DARK']=r['roof_materials'];style.material_slots['GABLE_INFILL']=[p['planks']]
+    style.material_slots['GABLE_INFILL']=[p['planks']]
     roof_grid=BlockGrid()
     for shed in r['sheds']:
         if shed['id'] not in group.archetype_roster:raise ValueError('矿场棚架未在家族注册')
@@ -169,10 +194,13 @@ def export(out=OUT,source=SOURCE):
                "fallback_connected_area": search["fallback_connected_area"],
                "shelves": export_shelves(cavern, search["depths"], vanilla)}
     (root/'cavern_shelves.json').write_bytes(canonical(shelves))
+    shafts=gzip.compress(canonical(export_shafts(json.loads(SHAFTS.read_text()),roof_builder(r),vanilla)),mtime=0)
+    (root/'shafts.json.gz').write_bytes(shafts)
     terrain=b''.join(struct.pack('>hB',height,weight) for height,weight in zip(model.terrain,model.weights))
     definition={'schema':1,'id':r['id'],'display_name':r['display_name'],'size':r['size'],'ground_y':r['ground_y'],'entry':r['entry'],'road_port':r['road_port'],
                 'source_sha256':digest(Path(source).read_bytes()),'blocks_resource':'yuanxian:starter_mine/blocks.json.gz','blocks_sha256':digest(voxel),
                 'cavern_resource':'yuanxian:starter_mine/cavern.json.gz','cavern_sha256':digest(works),
+                'shafts_resource':'yuanxian:starter_mine/shafts.json.gz','shafts_sha256':digest(shafts),
                 'terrain_gzip':base64.b64encode(gzip.compress(terrain,mtime=0)).decode(),'terrain':{k:r['terrain'][k] for k in ('soil_depth','clearance','foundation_depth')},
                 'surface_materials':{k:r['palette'][k] for k in ('stone','dirt','grass','path')},'placement':r['placement'],
                 'landmarks':r['landmarks'],'trees':model.trees,'underground':r['underground'],'regional_entries':r['regional_entries'],'checks':model.checks}

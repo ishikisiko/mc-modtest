@@ -129,11 +129,13 @@ public final class StarterMineGeneration {
             result = planner.plan(world, roads, this, result == null ? box -> true : unexplored);
             result.validate(world, roads, this);
         }
-        cavern = result.plot().map(plot -> new CavernSite(template, plot)).orElse(null);
+        cavern = result.plot().map(plot -> new CavernSite(template, definition().shaft.template, plot)).orElse(null);
         var logger = org.slf4j.LoggerFactory.getLogger(StarterMineGeneration.class);
-        logger.info("东荒矿场 seed={}，来源={}，候选={}，复查={}，落点={}，耗时={} ms", world.seed(),
+        logger.info("东荒矿场 seed={}，来源={}，候选={}，复查={}，落点={}，竖井={}，耗时={} ms", world.seed(),
                 source, result.attempted(), result.surveyed(),
-                cavern == null ? "未找到合适的天然洞厅" : cavern.arrival(), (System.nanoTime()-start)/1_000_000);
+                cavern == null ? "未找到合适的天然洞厅" : cavern.arrival(),
+                cavern == null ? "无" : cavern.shaftHead().map(BlockPos::toShortString).orElse("附近没有合适井位"),
+                (System.nanoTime()-start)/1_000_000);
         cavernSelection = Optional.of(result);
     }
 
@@ -158,11 +160,13 @@ public final class StarterMineGeneration {
         return caves;
     }
 
-    /** Reuse the carved shape so nearby natural caves and the surface keep their regional rules. */
+    /** Reuse the carved shape and shaft so nearby natural caves and the surface keep their regional rules. */
     public boolean containsCaveAir(BlockPos pos,Supplier<ChunkAccess> loadedChunk){
         if(world==null||caves==null)return false;
         var layout=layout().orElseThrow();
         var def=definition();
+        var shaftAt=def.shaftFrame(layout).local(pos.getX(),pos.getY(),pos.getZ());
+        if(shaftAt.getY()<0&&def.shaft.open(shaftAt.getX(),shaftAt.getY(),shaftAt.getZ()))return true;
         if(pos.getY()<layout.y+def.caves.minY||!layout.inside(def,pos.getX(),pos.getZ()))return false;
         long key=ChunkPos.asLong(pos.getX()>>4,pos.getZ()>>4);
         var air=caveAirByChunk.computeIfAbsent(key,ignored->{
@@ -191,6 +195,6 @@ public final class StarterMineGeneration {
         var def=definition();
         if(regional.stream().anyMatch(s->s.intersects(world,def,x0,y0,z0,x1,y1,z1)))return true;
         return layout().map(s->s.intersects(world,def,x0,y0,z0,x1,y1,z1)
-            ||x0<=s.maxX(def)&&x1>=s.minX(def)&&z0<=s.maxZ(def)&&z1>=s.minZ(def)&&y1>=s.y+def.caves.minY&&y0<=s.y+def.height).orElse(false);
+            ||x0<=s.maxX(def)&&x1>=s.minX(def)&&z0<=s.maxZ(def)&&z1>=s.minZ(def)&&y1>=s.y+Math.min(def.lowest(),def.caves.minY)&&y0<=s.y+def.height).orElse(false);
     }
 }

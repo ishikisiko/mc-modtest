@@ -55,11 +55,15 @@ public final class StarterMineLayout {
     public Path pathAt(int wx,int wz){return pathIndex.get(RoadPlan.Cell.key(wx,wz));}
     public int surface(WorldPlan world,StarterMineDefinition def,int wx,int wz){return def.surface(y,localX(wx,wz),localZ(wx,wz),world.surfaceY(wx,wz));}
     public boolean reserved(WorldPlan world,StarterMineDefinition def,int wx,int wy,int wz){
-        if(inside(def,wx,wz))return wy>=y+def.minBlockY&&wy<=Math.max(y+def.maxBlockY,world.surfaceY(wx,wz)+def.clearance);
+        if(inside(def,wx,wz)){
+            if(wy>=y+def.minBlockY)return wy<=Math.max(y+def.maxBlockY,world.surfaceY(wx,wz)+def.clearance);
+            var at=def.shaftFrame(this).local(wx,wy,wz);
+            return def.shaft.contains(at.getX(),at.getY(),at.getZ());
+        }
         var cell=pathAt(wx,wz);return cell!=null&&wy>=Math.min(world.surfaceY(wx,wz),cell.floorY())-def.foundationDepth&&wy<=Math.max(world.surfaceY(wx,wz),cell.floorY()+def.clearance);
     }
     public boolean intersects(WorldPlan world,StarterMineDefinition def,int x0,int y0,int z0,int x1,int y1,int z1){
-        if(x0<=maxX(def)&&x1>=minX(def)&&z0<=maxZ(def)&&z1>=minZ(def)&&y1>=y+def.minBlockY&&y0<=y+def.height+def.placement.terrainAdjustment())return true;
+        if(x0<=maxX(def)&&x1>=minX(def)&&z0<=maxZ(def)&&z1>=minZ(def)&&y1>=y+def.lowest()&&y0<=y+def.height+def.placement.terrainAdjustment())return true;
         for(var p:path)if(p.x>=x0&&p.x<=x1&&p.z>=z0&&p.z<=z1&&reserved(world,def,p.x,Math.clamp(p.floorY(),y0,y1),p.z))return true;
         return false;
     }

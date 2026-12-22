@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +22,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public final class CavernSite {
     public enum Tier { STANDARD, REDUCED, SEALED }
 
-    public record Plot(BlockPos origin, Rotation rotation, int area, int spanX, int spanZ, int lift, boolean sealFluids) {
+    public record Plot(BlockPos origin, Rotation rotation, int area, int spanX, int spanZ, int lift, boolean sealFluids,
+                       Optional<CavernShaft> shaft) {
         static final Codec<Plot> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.fieldOf("origin").forGetter(Plot::origin),
                 Rotation.CODEC.fieldOf("rotation").forGetter(Plot::rotation),
@@ -29,8 +31,17 @@ public final class CavernSite {
                 Codec.INT.fieldOf("span_x").forGetter(Plot::spanX),
                 Codec.INT.fieldOf("span_z").forGetter(Plot::spanZ),
                 Codec.intRange(0, 128).optionalFieldOf("stair_lift", 0).forGetter(Plot::lift),
-                Codec.BOOL.optionalFieldOf("seal_fluids", false).forGetter(Plot::sealFluids)
+                Codec.BOOL.optionalFieldOf("seal_fluids", false).forGetter(Plot::sealFluids),
+                CavernShaft.CODEC.optionalFieldOf("shaft").forGetter(Plot::shaft)
         ).apply(i, Plot::new));
+
+        Plot(BlockPos origin, Rotation rotation, int area, int spanX, int spanZ, int lift, boolean sealFluids) {
+            this(origin, rotation, area, spanX, spanZ, lift, sealFluids, Optional.empty());
+        }
+
+        Plot with(Optional<CavernShaft> shaft) {
+            return new Plot(origin, rotation, area, spanX, spanZ, lift, sealFluids, shaft);
+        }
 
         BlockPos at(BlockPos local) { return origin.offset(local.rotate(rotation)); }
 
@@ -66,7 +77,7 @@ public final class CavernSite {
                     + ":" + attempted + ":" + surveyed + ":" + plot.map(p -> p.origin().asLong() + ":"
                     + p.rotation().name() + ":" + p.area() + ":" + p.spanX() + ":" + p.spanZ()).orElse("-");
             if (shelves) signature += ":" + world.rules().starterMine.cavern.shelfHash + ":"
-                    + plot.map(p -> p.lift() + ":" + p.sealFluids()).orElse("-");
+                    + plot.map(p -> p.lift() + ":" + p.sealFluids() + ":" + p.shaft()).orElse("-");
             return new Selection(plot, attempted, surveyed, shelves, WorldPlanRules.sha256(signature));
         }
 
@@ -83,6 +94,13 @@ public final class CavernSite {
                         || p.area < (shelves ? def.fallbackArea : def.requiredArea) || p.area > p.spanX * p.spanZ
                         || !CavernPlanner.available(world, roads, mines, p.volume(def)))
                     throw new IllegalArgumentException("东荒矿场存档的洞厅或占地不合法");
+                p.shaft().ifPresent(s -> {
+                    var shafts = world.rules().starterMine.shaft.template;
+                    s.validate(def, shafts);
+                    if (!CavernShaft.available(world, roads, mines, shafts, s.frame(p))
+                            || !CavernShaft.covered(world, mines, s.build(def, shafts), s.frame(p)))
+                        throw new IllegalArgumentException("东荒矿场存档的竖井占地不合法");
+                });
             });
         }
     }
@@ -90,7 +108,6 @@ public final class CavernSite {
     static final class Slice {
         final List<CavernTemplate.Cell> cells = new ArrayList<>();
         final List<CavernTemplate.Anchor> anchors = new ArrayList<>();
-        final List<CavernTemplate.Cart> carts = new ArrayList<>();
         final List<BlockPos> seal = new ArrayList<>();
     }
 
@@ -101,7 +118,11 @@ public final class CavernSite {
     private final Map<Long, Slice> slices = new HashMap<>();
     private final LongOpenHashSet reserved = new LongOpenHashSet();
 
-    CavernSite(CavernTemplate template, Plot plot) {
+    final MineShaft shaft;
+    final MineShaftPlacement.Frame frame;
+    private final List<BoundingBox> shaftBounds;
+
+    CavernSite(CavernTemplate template, MineShaftTemplate shafts, Plot plot) {
         this.template = template;
         this.plot = plot;
         descent = template.descent(plot.lift());
@@ -122,10 +143,11 @@ public final class CavernSite {
             for (int y = pos.getY(); y >= volume.minY() && y <= volume.maxY(); y += anchor.step())
                 reserved.add(BlockPos.asLong(pos.getX(), y, pos.getZ()));
         }
-        for (var cart : template.carts) {
-            var pos = plot.at(cart.pos());
-            part(pos).carts.add(new CavernTemplate.Cart(pos, cart.loaded()));
-        }
+        shaft = plot.shaft().map(s -> s.build(template, shafts)).orElse(null);
+        frame = plot.shaft().map(s -> s.frame(plot)).orElse(null);
+        shaftBounds = shaft == null ? List.of()
+                : Stream.concat(Stream.of(CavernShaft.pad(shafts, frame)),
+                        shaft.bounds().stream().map(b -> CavernShaft.world(b, frame))).toList();
     }
 
     /** 封边分派给邻格所属区块。只登记施工边界，实际放置时再判断是否有流体。 */
@@ -150,11 +172,29 @@ public final class CavernSite {
     public BlockPos bottomExit() { return plot.at(descent.exit()); }
     public Direction facing() { return plot.rotation().rotate(Direction.NORTH); }
 
+    /** 井口平地连同坡边；没有竖井时为空。 */
+    public Optional<BoundingBox> pad() { return shaftBounds.stream().findFirst(); }
+    public Optional<BlockPos> shaftHead() { return Optional.ofNullable(frame).map(f -> f.at(shaft.entrance())); }
+    /** 各层脚面的世界高度，自上而下。 */
+    public List<Integer> shaftLevels() {
+        return shaft == null ? List.of() : shaft.levels.stream().map(y -> frame.origin().getY() + y).toList();
+    }
+
     boolean reserved(int x, int y, int z) {
-        return volume.isInside(x, y, z) && reserved.contains(BlockPos.asLong(x, y, z));
+        if (volume.isInside(x, y, z) && reserved.contains(BlockPos.asLong(x, y, z))) return true;
+        if (shaft == null) return false;
+        if (shaftBounds.getFirst().isInside(x, y, z)) return true;
+        if (shaftBounds.stream().noneMatch(b -> b.isInside(x, y, z))) return false;
+        var at = frame.local(x, y, z);
+        return shaft.contains(at.getX(), at.getY(), at.getZ());
     }
 
     boolean intersects(int x0, int y0, int z0, int x1, int y1, int z1) {
-        return volume.intersects(x0, z0, x1, z1) && y0 <= volume.maxY() && y1 >= volume.minY();
+        return meets(volume, x0, y0, z0, x1, y1, z1)
+                || shaftBounds.stream().anyMatch(b -> meets(b, x0, y0, z0, x1, y1, z1));
+    }
+
+    private static boolean meets(BoundingBox box, int x0, int y0, int z0, int x1, int y1, int z1) {
+        return box.intersects(x0, z0, x1, z1) && y0 <= box.maxY() && y1 >= box.minY();
     }
 }

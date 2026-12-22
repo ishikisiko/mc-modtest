@@ -1,9 +1,9 @@
 package com.example.yuanxian.worldplan.mine;
 
 import com.example.yuanxian.compat.waystones.WaystonesBootstrap;
+import com.example.yuanxian.worldplan.WorldPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -16,7 +16,20 @@ import static com.example.yuanxian.worldplan.mine.StarterMinePlacement.write;
 final class CavernPlacement {
     private CavernPlacement() {}
 
-    static void place(CavernSite site, WorldGenLevel level, ChunkAccess chunk) {
+    /** 地表阶段整平井口，避免装饰阶段在井楼上长树。 */
+    static void surface(WorldPlan world, CavernSite site, ChunkAccess chunk) {
+        if (site.shaft != null) CavernShaft.level(world, site.shaft.template, site.frame, chunk, true);
+    }
+
+    static void place(WorldPlan world, CavernSite site, WorldGenLevel level, ChunkAccess chunk) {
+        works(site, level, chunk);
+        if (site.shaft == null) return;
+        CavernShaft.level(world, site.shaft.template, site.frame, chunk, false);
+        MineShaftPlacement.place(site.shaft, site.frame, chunk);
+        MineShaftPlacement.sign(site.shaft, site.frame, chunk);
+    }
+
+    private static void works(CavernSite site, WorldGenLevel level, ChunkAccess chunk) {
         var slice = site.slice(chunk.getPos());
         if (slice == null) return;
         if (!(chunk instanceof ProtoChunk) || chunk instanceof ImposterProtoChunk
@@ -46,13 +59,6 @@ final class CavernPlacement {
         }
         if (chunk.getPos().equals(new net.minecraft.world.level.ChunkPos(site.waystone())))
             WaystonesBootstrap.placeCavernStone(site, chunk);
-
-        for (var marker : slice.carts) {
-            var pos = marker.pos();
-            var cart = new Minecart(level.getLevel(), pos.getX() + .5, pos.getY() + .0625, pos.getZ() + .5);
-            if (marker.loaded()) cart.setDisplayBlockState(Blocks.COBBLED_DEEPSLATE.defaultBlockState());
-            chunk.addEntity(cart);
-        }
     }
 
     private static void anchor(CavernSite site, ChunkAccess chunk, CavernTemplate.Anchor anchor) {

@@ -19,7 +19,6 @@ import static com.example.yuanxian.worldplan.mine.StarterMineDefinition.text;
 public final class CavernTemplate {
     record Cell(BlockPos pos, int palette) {}
     record Anchor(BlockPos start, int step) {}
-    record Cart(BlockPos pos, boolean loaded) {}
     record Descent(int lift, BlockPos exit, List<Cell> cells, List<Anchor> anchors) {}
 
     public final String name, region;
@@ -27,7 +26,6 @@ public final class CavernTemplate {
     final BlockPos arrival, waystone, bottomExit, mainFace, sideFace;
     final List<String> palette;
     final List<Descent> descents;
-    final List<Cart> carts;
     final BoundingBox bounds;
     final long salt;
     final int radius, probes, attempts, surveys, minFloor, maxFloor, cover;
@@ -118,14 +116,6 @@ public final class CavernTemplate {
             routes.add(new Descent(lift, exit, List.copyOf(cells.values()), anchors(shelf)));
         }
         descents = List.copyOf(routes);
-        var vehicles = new ArrayList<Cart>();
-        for (var entry : data.getAsJsonArray("minecarts")) {
-            var row = entry.getAsJsonArray();
-            var pos = point(row, 4);
-            if (!positions.contains(pos) || vehicles.size() >= 16) throw new IllegalArgumentException("洞厅矿车越界");
-            vehicles.add(new Cart(pos, row.get(3).getAsBoolean()));
-        }
-        carts = List.copyOf(vehicles);
     }
 
     Descent descent(int lift) {

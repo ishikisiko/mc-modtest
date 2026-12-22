@@ -25,6 +25,7 @@ public final class StarterMinePlacement {
     private StarterMinePlacement(){}
     public static void surface(WorldPlan world,StarterMineGeneration generation,RoadLayout roads,WorldGenLevel level,ChunkAccess chunk){
         for(var layout:generation.surfaces())surfaceSite(world,generation.definition(),layout,roads,level,chunk);
+        generation.cavern().ifPresent(site -> CavernPlacement.surface(world, site, chunk));
     }
     private static void surfaceSite(WorldPlan world,StarterMineDefinition def,StarterMineLayout layout,RoadLayout roads,WorldGenLevel level,ChunkAccess chunk){
         var cp=chunk.getPos();
@@ -61,9 +62,15 @@ public final class StarterMinePlacement {
         if(generation.intersects(chunk.getPos().getMinBlockX(),chunk.getMinBuildHeight(),chunk.getPos().getMinBlockZ(),chunk.getPos().getMaxBlockX(),chunk.getMaxBuildHeight()-1,chunk.getPos().getMaxBlockZ())){
             StarterMineCaveCarver.finishAccess(world,generation,chunk);
             for(var site:generation.regional())site.finish(generation.definition(),chunk);
-            generation.cavern().ifPresent(site -> CavernPlacement.place(site, level, chunk));
+            for(var layout:generation.surfaces())shaft(generation.definition(),layout,chunk);
+            generation.cavern().ifPresent(site -> CavernPlacement.place(world, site, level, chunk));
             Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
         }
+    }
+    private static void shaft(StarterMineDefinition def,StarterMineLayout layout,ChunkAccess chunk){
+        var cp=chunk.getPos();
+        if(cp.getMinBlockX()>layout.maxX(def)||cp.getMaxBlockX()<layout.minX(def)||cp.getMinBlockZ()>layout.maxZ(def)||cp.getMaxBlockZ()<layout.minZ(def))return;
+        MineShaftPlacement.place(def.shaft,def.shaftFrame(layout),chunk);
     }
     private static void placeSite(WorldPlan world,StarterMineDefinition def,StarterMineLayout layout,RoadLayout roads,WorldGenLevel level,ChunkAccess chunk){
         var cp=chunk.getPos();

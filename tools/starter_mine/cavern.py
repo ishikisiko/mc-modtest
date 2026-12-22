@@ -1,4 +1,4 @@
-"""东荒天然洞厅的矿场构件。局部 -Z 朝向运矿桥，装卸场的脚面为 Y=0。
+"""东荒天然洞厅的矿场构件。局部 -Z 朝向木桥，装卸场的脚面为 Y=0。
 
 只导出设施及其通行净空。木柱和吊链的另一端由世界生成器根据实际岩层确定。
 """
@@ -14,7 +14,6 @@ TIE = "spruce_log_z"
 FENCE = "spruce_fence"
 LAMP = "lantern"
 HUNG = "hanging_lantern"
-TRACK = "rail"
 CHAIN = "chain"
 BRICK = "deepslate_bricks"
 ROCK = "cobbled_deepslate"
@@ -28,7 +27,6 @@ class MineWorks:
     def __init__(self):
         self.blocks = {}
         self.anchors = []
-        self.carts = []
 
     def get(self, x, y, z):
         return self.blocks.get((x, y, z), AIR)
@@ -126,7 +124,7 @@ class MineWorks:
                 self.column(x, z, -3)
         for x in (-10, 10, -5, 5):
             self.box(x, x, -3, -3, -6, 8, TIE)
-        # 石碑及到达面整片铺石。向前看，石碑在矿轨左边。
+        # 石碑及到达面整片铺石。
         self.deck(-5, 0, -1, 4, 0, "polished_deepslate")
         self.deck(-4, -1, 0, 3, 0, BRICK)
         self.frame(-6, 5, 7, lights=(-3, 3))
@@ -150,7 +148,7 @@ class MineWorks:
         self.store(-9, 0, 5, [2, 1])
         self.put(-7, 0, 7, "barrel")
         self.lamp(-7, 3, 3, 6)
-        # 装卸区的轨料、停着的矿车和货架。
+        # 装卸区的木料和货架。
         for i in range(3):
             self.box(5, 9 - i, 0, 0, 6 + i, 6 + i, "oak_log_x")
         self.box(6, 8, 1, 1, 7, 7, "oak_log_x")
@@ -189,19 +187,6 @@ class MineWorks:
             self.column(x, 11, -4)
         self.bollard(-3, 0, 8)
         self.bollard(3, 0, 8)
-        # 从主轨和岔道各留一段轨枕，轨道与石碑避让。
-        self.box(1, 1, 0, 0, -6, 6, TRACK)
-        self.box(3, 3, 0, 0, 0, 5, TRACK)
-        self.put(1, 0, 6, "curve_ne")
-        self.put(2, 0, 6, "rail_x")
-        self.put(3, 0, 6, "curve_wn")
-        self.carts.append([3, 0, 1, False])
-        # 侧线停放空车。主轨从石碑旁穿过，装卸点留出人行道。
-        self.box(3, 3, -1, -1, -3, 6, DARK)
-        self.box(3, 3, 0, 0, -3, -1, TRACK)
-        self.put(3, 0, -4, "spruce_slab")
-        self.box(1, 1, -1, -1, -6, 6, DARK)
-        self.put(2, -1, 6, DARK)
         self.box(-9, -6, 0, 0, -4, -4, "oak_log_x")
         self.box(-8, -7, 1, 1, -4, -4, "oak_log_x")
         self.box(-5, -5, 4, 4, -5, 0, TIE)
@@ -229,7 +214,6 @@ class MineWorks:
                 for sign in (-1, 1):
                     self.put(sign * 2, -7, z, "bracket_" + ("east" if sign == 1 else "west"))
                     self.put(sign * 2, -13, z, "bracket_" + ("east" if sign == 1 else "west"))
-        self.box(1, 1, -1, -1, -31, -7, DARK)
         for x in (-3, 3):
             self.box(x, x, -7, -7, -30, -8, TIE)
             for start, end in ((-30, -20), (-20, -15), (-15, -8)):
@@ -251,8 +235,6 @@ class MineWorks:
         self.frame(-30, 3, 6, lights=(1,))
         for x, z in [(-3, -10), (3, -22)]:
             self.bollard(x, 0, z)
-        self.box(1, 1, 0, 0, -31, -7, TRACK)
-        self.carts.append([1, 0, -19, True])
         for x, z in ((-1, -20), (1, -15), (-1, -30)):
             self.lamp(x, -9, z, -6)
 
@@ -339,11 +321,6 @@ class MineWorks:
         self.lamp(11, 8, -10, 10)
         self.lamp(14, 7, -14, 10)
         self.rail_z(8, 6, -14, -10)
-        self.put(20, 6, -24, "spruce_slab")
-        self.box(9, 19, 6, 6, -12, -12, "rail_x")
-        self.put(20, 6, -12, "curve_wn")
-        self.box(20, 20, 6, 6, -23, -13, TRACK)
-        self.carts.append([12, 6, -12, True])
         self.store(21, 6, -3, [2, 1])
         self.store(21, 6, -24, [1, 2])
         self.box(18, 18, 6, 6, -6, -4, "oak_log_z")
@@ -390,11 +367,6 @@ class MineWorks:
             self.rail_z(x, 0, -39, -37)
         self.put(-6, 1, -39, LAMP)
         self.put(-2, 1, -37, LAMP)
-        self.box(1, 1, -1, -1, -37, -32, DARK)
-        self.box(2, 7, -1, -1, -37, -37, DARK)
-        self.box(1, 1, 0, 0, -36, -32, TRACK)
-        self.put(1, 0, -37, "curve_se")
-        self.box(2, 7, 0, 0, -37, -37, "rail_x")
         self.store(3, 0, -41, [1, 2, 1])
         self.put(3, 0, -40, "barrel")
         self.put(1, 0, -42, "barrel")
@@ -406,7 +378,6 @@ class MineWorks:
         self.box(8, 34, 0, 5, -40, -34, AIR)
         self.deck(8, 20, -40, -34)
         self.deck(21, 34, -40, -34, 0, ROCK)
-        self.box(8, 20, -1, -1, -37, -37, DARK)
         for x in (10, 15, 21):
             self.box(x, x, -2, -2, -41, -33, TIE)
             for z in (-40, -34):
@@ -426,7 +397,6 @@ class MineWorks:
                 self.put(x, 4, -35 if z == -34 else -39, "bracket_" + ("south" if z == -34 else "north"))
             self.box(x, x, 5, 5, -40, -34, TIE)
             self.lamp(x, 3, -38, 5)
-        self.box(8, 33, 0, 0, -37, -37, "rail_x")
         self.store(25, 0, -39, [1, 2])
         self.put(30, 0, -35, "barrel")
         self.put(30, 1, -35, LAMP)
@@ -447,13 +417,9 @@ class MineWorks:
         for z in (-24, -20):
             self.rail_x(-47, -26, -17, z)
         self.rail_z(-47, -17, -23, -21)
-        self.box(-43, -29, -17, -17, -22, -22, "rail_x")
-        self.put(-44, -17, -22, "spruce_slab")
-        self.put(-28, -17, -22, "spruce_slab")
         self.lamp(-33, -15, -23, -13)
         self.lamp(-45, -15, -21, -13)
         self.store(-30, -17, -24, [1, 2, 1])
-        self.carts.append([-32, -17, -22, False])
 
     def finish(self, exit_y):
         self.landing()
@@ -466,18 +432,7 @@ class MineWorks:
         return self
 
 
-RAILS = {
-    TRACK: "north_south",
-    "rail_x": "east_west",
-    "curve_ne": "north_east",
-    "curve_wn": "north_west",
-    "curve_se": "south_east",
-}
-
-
 def block_state(model, pos, block):
-    if block in RAILS:
-        return f"minecraft:rail[shape={RAILS[block]}]"
     if block.endswith(("_log_x", "_log_z")):
         return f"minecraft:{block[:-2]}[axis={block[-1]}]"
     if block.startswith("step_"):
@@ -510,9 +465,6 @@ def export_cavern(rules, modset):
             model.get(x, j, z) != AIR for j in (y, y + 1)
         ):
             raise ValueError(f"东荒矿场缺少落脚面或净空：{key}")
-    for x, y, z, loaded in model.carts:
-        if model.get(x, y, z) not in RAILS:
-            raise ValueError("矿车未停靠在铁轨上")
     for x, start, z, step in model.anchors:
         # 柱和吊链按真实岩层延伸，固定模板不可用脚面净空截断它们。
         if model.blocks.get((x, start, z)) == AIR:
@@ -528,12 +480,11 @@ def export_cavern(rules, modset):
         "palette": palette,
         "cells": [[*p, index[state]] for p, state in sorted(cells.items())],
         "anchors": sorted(model.anchors),
-        "minecarts": model.carts,
     }
 
 
 def export_shelves(base, depths, modset):
-    """另一条木梯只导出差异方块和柱脚；共用桥、巷道、矿车及调色板。"""
+    """另一条木梯只导出差异方块和柱脚；共用桥、巷道及调色板。"""
     x, y, z = base["bottom_exit"]
     original = {(a, b, c): i for a, b, c, i in base["cells"]}
     shelves = []
@@ -541,8 +492,8 @@ def export_shelves(base, depths, modset):
         if not 0 < depth < -y or depths.count(depth) != 1:
             raise ValueError("洞底岩台高度重复或越界")
         variant = export_cavern({**base, "bottom_exit": [x, -depth, z]}, modset)
-        if set(variant["palette"]) - set(base["palette"]) or variant["minecarts"] != base["minecarts"]:
-            raise ValueError("木梯分段改变了矿车或材料表")
+        if set(variant["palette"]) - set(base["palette"]):
+            raise ValueError("木梯分段改变了材料表")
         indices = [base["palette"].index(state) for state in variant["palette"]]
         changed = {(a, b, c): indices[i] for a, b, c, i in variant["cells"]}
         edits = [[*p, changed.get(p, -1)] for p in sorted(original.keys() | changed.keys())

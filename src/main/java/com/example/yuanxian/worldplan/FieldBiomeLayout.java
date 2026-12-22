@@ -58,6 +58,7 @@ public final class FieldBiomeLayout {
         mines.cavern().ifPresent(site -> {
             var box = site.bounds();
             shapes.add(new Rect(box.minX(), box.minZ(), box.maxX(), box.maxZ()));
+            site.pad().ifPresent(p -> shapes.add(new Rect(p.minX(), p.minZ(), p.maxX(), p.maxZ())));
         });
         int margin = habitats.rules().integer("site_radius");
         for (var site : habitats.sites())

@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.218.0
+
+- 东荒大矿洞新增从地表直通洞厅的竖井。井楼立在地面，木梯绕井壁下行，途中分三层矿道，井底穿过联络巷接上原有主巷或下层支巷。第三层西巷遇到天然洞时，巷口接一座带护栏的平台。
+- 城郊矿场和各州普通矿口也有井楼，往下 45 格分三层：密棚煤巷、铁铜采场、渗水巷。储料棚和两棵树为井楼让位，原来的矿口和天然洞不变。
+- 新矿道是手凿断面，木棚按岩层软硬决定疏密，沿矿脉开采场和支洞，不放铁轨、矿车和矿眼。东荒大矿洞原有的铁轨和矿车一并撤掉。
+- 管理员指令 `/yuanxian worldplan mine cavern` 增加地表井口、各层高度和第三层是否接到天然洞。
+- 矿场布局变了，需要新建世界。
+
 ## 0.217.2
 
 - 八州群系的十二种陆上和岸边动物不再因玩家走远而消失。梳脊海马和裂晶耳蝠补刷很快，仍会在远离后回收。

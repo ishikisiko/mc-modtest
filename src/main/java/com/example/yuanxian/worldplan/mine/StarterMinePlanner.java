@@ -127,7 +127,7 @@ public final class StarterMinePlanner {
 
     private static Altitude altitude(WorldPlan world,RoadLayout roads,StarterMineDefinition def,StarterMineLayout layout,int low,int high){
         var policy=def.placement;
-        low=Math.max(low,policy.minimumY()-Math.min(def.minBlockY,def.caves.minY-def.caves.seal));
+        low=Math.max(low,policy.minimumY()-Math.min(def.lowest(),def.caves.minY-def.caves.seal));
         high=Math.min(high,policy.maximumY()-1-def.maxBlockY);
         if(low>high)throw new Rejected("矿场没有合适的世界高度");
         int landY=Math.max(world.rules().seaLevel+1,policy.minimumLandY());

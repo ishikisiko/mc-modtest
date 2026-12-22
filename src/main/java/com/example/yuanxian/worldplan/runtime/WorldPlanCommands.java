@@ -366,6 +366,11 @@ public final class WorldPlanCommands {
             result.add("waystone", minePosition(site.waystone()));
             result.add("bottom_exit", minePosition(site.bottomExit()));
             result.addProperty("stair_drop", site.arrival().getY() - site.bottomExit().getY());
+            site.shaftHead().ifPresent(head -> {
+                result.add("shaft_head", minePosition(head));
+                result.add("shaft_levels", WorldPlanRules.JSON.toJsonTree(site.shaftLevels()));
+                result.addProperty("shaft_opens_on_cave", plot.shaft().orElseThrow().open());
+            });
         });
         return result;
     }
@@ -386,6 +391,7 @@ public final class WorldPlanCommands {
         for(var site:generation.regional()){
             var surface=site.surface();var entry=surface.manifest();entry.addProperty("mode","existing_natural_cave");entry.addProperty("natural_stances",site.naturalStances().size());
             entry.add("entry",WorldPlanRules.JSON.toJsonTree(surface.position(definition.entry)));
+            entry.add("shaft_head",minePosition(definition.shaftHead(surface)));
             var endpoint=new com.google.gson.JsonObject();endpoint.addProperty("x",surface.worldX(definition.entry.x(),site.endZ()));endpoint.addProperty("y",surface.y+site.floorY());endpoint.addProperty("z",surface.worldZ(definition.entry.x(),site.endZ()));entry.add("cave_entry",endpoint);
             var access=new com.google.gson.JsonArray();for(var cell:site.access(definition))if(cell.x()==definition.entry.x()){var row=new com.google.gson.JsonArray();row.add(surface.worldX(cell.x(),cell.z())+.5);row.add(surface.y+cell.feet2()/2.0);row.add(surface.worldZ(cell.x(),cell.z())+.5);access.add(row);}entry.add("world_access_route",access);regional.add(entry);
         }
@@ -398,8 +404,9 @@ public final class WorldPlanCommands {
         var result=layout.manifest();result.addProperty("starter_status","planned");
         result.addProperty("name",definition.name);result.addProperty("layout_hash",layout.hash);
         result.add("entry",WorldPlanRules.JSON.toJsonTree(layout.position(definition.entry)));
+        result.add("shaft_head",minePosition(definition.shaftHead(layout)));
         result.add("road_port",WorldPlanRules.JSON.toJsonTree(layout.position(definition.port)));
-        var bounds=new com.google.gson.JsonArray();for(int value:new int[]{layout.minX(definition),layout.y+Math.min(definition.minBlockY,definition.caves.minY),layout.minZ(definition),layout.maxX(definition),layout.y+definition.maxBlockY,layout.maxZ(definition)})bounds.add(value);result.add("bounds",bounds);
+        var bounds=new com.google.gson.JsonArray();for(int value:new int[]{layout.minX(definition),layout.y+Math.min(definition.lowest(),definition.caves.minY),layout.minZ(definition),layout.maxX(definition),layout.y+definition.maxBlockY,layout.maxZ(definition)})bounds.add(value);result.add("bounds",bounds);
         var points=new com.google.gson.JsonArray();for(var landmark:definition.landmarks){var point=WorldPlanRules.JSON.toJsonTree(layout.position(landmark.position())).getAsJsonObject();point.addProperty("id",landmark.id());point.addProperty("name",landmark.name());points.add(point);}result.add("landmarks",points);
         var trees=new com.google.gson.JsonArray();for(var tree:definition.trees)trees.add(WorldPlanRules.JSON.toJsonTree(layout.position(tree)));result.add("trees",trees);
         var cave=generation.caves().manifest();cave.addProperty("plan_hash",generation.caves().hash);cave.addProperty("algorithm","minecraft_cave_carver_v1");

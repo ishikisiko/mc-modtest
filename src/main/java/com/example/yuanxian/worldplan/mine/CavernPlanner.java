@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,11 +50,12 @@ final class CavernPlanner {
         Search result = search(world.seed(), x, z, (wx, wz) -> inside(world, def.region, wx, wz)
                         && !world.intersectsCity(wx, wz, wx, wz) && !world.intersectsSects(wx, wz, wx, wz)
                         && !world.intersectsSettlements(wx, wz, wx, wz),
-                box -> available(world, roads, mines, box) && canBuild.test(box));
+                box -> available(world, roads, mines, box) && canBuild.test(box),
+                new CavernShaft.Search(world, roads, mines, canBuild, generator, state)::find);
         return CavernSite.Selection.create(world, roads, result.plot, result.attempted, result.surveyed);
     }
 
-    private static boolean inside(WorldPlan world, String region, int x, int z) {
+    static boolean inside(WorldPlan world, String region, int x, int z) {
         return world.coreRegionAt(x, z).filter(r -> r.id().equals(region)).isPresent();
     }
 
@@ -72,7 +74,8 @@ final class CavernPlanner {
         return true;
     }
 
-    Search search(long seed, int cx, int cz, BiPredicate<Integer,Integer> inside, Predicate<BoundingBox> free) {
+    Search search(long seed, int cx, int cz, BiPredicate<Integer,Integer> inside, Predicate<BoundingBox> free,
+                  Function<Plot, Optional<CavernShaft>> shafts) {
         double phase = new Random(seed ^ def.salt).nextDouble() * Math.PI * 2;
         int attempted = 0, surveyed = 0;
         Plot best = null;
@@ -89,8 +92,8 @@ final class CavernPlanner {
             surveyed++;
             int highestDeck = Math.min(def.maxFloor, floor + def.step) - def.bottomExit.getY();
             var terrain = new CavernTerrain(state, generator.generatorSettings().value(), highestDeck + def.rise + 1);
-            best = survey(terrain, x, floor, z, free, best);
-            if (best != null && best.tier(def) == Tier.STANDARD) break;
+            best = survey(terrain, x, floor, z, free, shafts, best);
+            if (complete(best)) break;
         }
         return new Search(Optional.ofNullable(best), attempted, surveyed);
     }
@@ -132,7 +135,7 @@ final class CavernPlanner {
 
     /** 小洞厅及需封水的落点先记作候补，后面的干燥大洞仍有优先权。 */
     private Plot survey(CavernTerrain terrain, int x, int floor, int z,
-                        Predicate<BoundingBox> free, Plot best) {
+                        Predicate<BoundingBox> free, Function<Plot, Optional<CavernShaft>> shafts, Plot best) {
         var fits = new ArrayList<Fit>();
         int low = Math.max(def.minFloor, floor - def.step), high = Math.min(def.maxFloor, floor + def.step);
         for (int dx = -def.adjustment; dx <= def.adjustment; dx += def.step) {
@@ -150,11 +153,18 @@ final class CavernPlanner {
             var ground = inspect(terrain, fit);
             if (ground == Ground.UNSUPPORTED || (ground == Ground.WET && best != null)) continue;
             var plot = measure(terrain, fit, ground == Ground.WET);
-            if (plot == null || !preferred(plot, best, def) || !free.test(plot.volume(def))) continue;
-            best = plot;
-            if (best.tier(def) == Tier.STANDARD) break;
+            // 换址要么洞厅更好，要么同等洞厅而前一处打不了竖井。
+            if (plot == null || !preferred(plot, best, def) && (best.shaft().isPresent() || plot.tier(def) != best.tier(def))
+                    || !free.test(plot.volume(def))) continue;
+            plot = plot.with(shafts.apply(plot));
+            if (preferred(plot, best, def) || plot.shaft().isPresent()) best = plot;
+            if (complete(best)) break;
         }
         return best;
+    }
+
+    private boolean complete(Plot plot) {
+        return plot != null && plot.tier(def) == Tier.STANDARD && plot.shaft().isPresent();
     }
 
     static boolean preferred(Plot candidate, Plot current, CavernTemplate def) {

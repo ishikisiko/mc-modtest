@@ -1,0 +1,117 @@
+{
+  "deep_below_y": 4,
+  "great": {
+    "half_core": 2,
+    "ore_density": 1.0,
+    "bucket": {"level": 1, "above": 2},
+    "levels": [
+      {"theme": "loose", "galleries": [
+        {"face": "east", "length": 20, "seed": 11, "straight": [[0, 10]],
+          "sets": [[1, "full"], [4, "full", 1], [7, "full"], [10, "full", -1], [18, "full", 1]],
+          "lagging": {"seed": 3, "spans": [[0, 0], [2, 3], [5, 6], [8, 9]]},
+          "side_cuts": [{"at": 14, "side": -1, "length": 8, "ores": ["coal"], "seed": 21}],
+          "coal_room": {"length": 13, "half": 6, "seed": 12},
+          "paths": [["dirt", 0, 19]], "rubble": [11, 19], "niches": [[12, 1]],
+          "veins": [{"from": 10, "to": 20, "ores": ["coal"], "seam": 1}]},
+        {"face": "west", "length": 16, "seed": 14, "straight": [[0, 7]],
+          "sets": [[1, "full"], [4, "full", -1], [7, "full"], [13, "left", 1]],
+          "lagging": {"seed": 9, "spans": [[0, 0], [2, 3], [5, 6]]},
+          "side_cuts": [{"at": 10, "side": 1, "length": 7, "ores": ["coal", "iron"], "seed": 24}],
+          "work_face": {"ores": ["coal", "coal", "iron"], "seed": 15},
+          "paths": [["dirt", 0, 15]], "rubble": [8, 15], "niches": [[11, -1]]}
+      ]},
+      {"theme": "hard", "galleries": [
+        {"face": "east", "length": 27, "seed": 31, "straight": [[8, 21]],
+          "stope": {"at": 9, "length": 13, "side": 1, "ores": ["copper", "iron", "copper"], "high": 9, "seed": 33},
+          "sets": [[1, "full"], [7, "left", 1], [24, "right", -1]],
+          "side_cuts": [{"at": 4, "side": -1, "length": 9, "ores": ["copper", "iron"], "seed": 41}],
+          "work_face": {"ores": ["copper", "iron"], "seed": 34},
+          "paths": [["gravel", 0, 26]], "rubble": [2, 26], "niches": [[3, 1]]},
+        {"face": "west", "length": 29, "seed": 36, "wander": 2.6,
+          "sets": [[1, "full"], [6, "left", 1], [12, "full", -1], [19, "right", -1], [26, "full", 1]],
+          "side_cuts": [
+            {"at": 9, "side": -1, "length": 9, "ores": ["iron"], "seed": 44},
+            {"at": 22, "side": 1, "length": 8, "ores": ["copper", "iron"], "seed": 45}],
+          "work_face": {"ores": ["iron", "iron", "copper"], "seed": 37},
+          "paths": [["gravel", 0, 28]], "rubble": [2, 28, 0.22], "niches": [[3, -1], [15, 1], [24, -1]]}
+      ]},
+      {"theme": "wet", "galleries": [
+        {"face": "east", "length": 10, "seed": 51,
+          "sets": [[1, "full"], [6, "left", 0]],
+          "ditch": [2, 8, 1], "paths": [["board", 0, 9, -1]], "drip": [2, 9, 52]}
+      ]}
+    ],
+    "window": {
+      "comment": "三层西巷。沿途先遇到天然洞就在洞口架平台，一直没有遇到则在 closed_at 收成开采面。",
+      "level": 2, "shortest": 16, "closed_at": 24,
+      "gallery": {"face": "west", "length": 46, "seed": 54, "wander": 2.2, "open_end": true,
+        "sets": [[1, "full"], [6, "right", 1], [13, "right", 1], [20, "full", 1], [27, "left", 1], [34, "full", 1], [41, "right", 1]],
+        "side_cuts": [{"at": 9, "side": 1, "length": 9, "ores": ["lapis", "iron"], "seed": 61}],
+        "ditch": [2, 11, -1], "paths": [["board", 0, 45]], "drip": [3, 42, 55], "rubble": [3, 42, 0.2],
+        "veins": [{"from": 10, "to": 46, "ores": ["iron", "gold", "lapis"], "height": 3.4, "slope": -0.22, "swell": 2.4, "thickness": 0.95}],
+        "niches": [[10, -1]]},
+      "work_face": {"ores": ["iron", "gold", "lapis"], "seed": 64}
+    },
+    "link": {
+      "comment": "井底联络巷，按实际距离截取并向旧巷端头侧移。",
+      "gallery": {"face": "west", "length": 68, "seed": 71, "wander": 0, "open_end": true,
+        "sets": [[1, "full"], [5, "full", 1], [10, "full", -1], [15, "full", 1], [20, "full", -1], [25, "full", 1], [30, "full", -1],
+                 [35, "full", 1], [40, "full", -1], [45, "full", 1], [50, "full", -1], [55, "full", 1], [60, "full", -1], [65, "full", 1]],
+        "paths": [["board", 0, 67]], "rubble": [2, 66, 0.25]}
+    },
+    "sign": {"pos": [-5, 0, 10], "lines": ["东荒矿场", "井下三层矿道", "井底通装卸场", ""]},
+    "pad": {"half_x": 15, "half_z": 11, "blend": 5, "maximum_spread": 9, "clearance": 16},
+    "siting": {
+      "lane": [13, 61], "lane_step": 6, "side": 24, "side_step": 6,
+      "minimum_depth": 72, "maximum_depth": 184, "window_shift": 8,
+      "minimum_rock": 0.7, "cover": 6
+    }
+  },
+  "surface": {
+    "half_core": 1,
+    "ore_density": 0.5,
+    "bucket": {"level": 0, "above": 2},
+    "centre": [26, 32, 23],
+    "depths": [15, 30, 45],
+    "levels": [
+      {"theme": "loose", "galleries": [
+        {"face": "east", "length": 14, "seed": 111, "straight": [[0, 7]],
+          "sets": [[1, "full"], [4, "full", 1], [7, "full"], [12, "left", 1]],
+          "lagging": {"seed": 13, "spans": [[0, 0], [2, 3], [5, 6]]},
+          "coal_room": {"length": 12, "half": 5, "seed": 112},
+          "paths": [["dirt", 0, 13]], "rubble": [8, 13], "niches": [[10, -1]],
+          "veins": [{"from": 7, "to": 14, "ores": ["coal"], "seam": 1}]},
+        {"face": "west", "length": 12, "seed": 114, "straight": [[0, 4]],
+          "sets": [[1, "full"], [4, "full", -1], [10, "right", -1]],
+          "lagging": {"seed": 19, "spans": [[0, 0], [2, 3]]},
+          "side_cuts": [{"at": 7, "side": -1, "length": 6, "ores": ["coal"], "seed": 121}],
+          "work_face": {"ores": ["coal", "iron"], "seed": 115},
+          "paths": [["dirt", 0, 11]], "rubble": [5, 11]}
+      ]},
+      {"theme": "hard", "galleries": [
+        {"face": "east", "length": 23, "seed": 131, "straight": [[5, 18]],
+          "stope": {"at": 6, "length": 12, "side": 1, "ores": ["iron", "copper", "iron"], "high": 8, "seed": 133},
+          "sets": [[1, "full"], [4, "right", -1], [20, "left", 1]],
+          "work_face": {"ores": ["iron", "copper"], "seed": 134},
+          "paths": [["gravel", 0, 22]], "rubble": [2, 22]},
+        {"face": "west", "length": 12, "seed": 136,
+          "sets": [[1, "full"], [9, "left", 1]],
+          "side_cuts": [{"at": 5, "side": 1, "length": 8, "ores": ["iron", "copper"], "seed": 144}],
+          "work_face": {"ores": ["iron", "copper"], "seed": 137},
+          "paths": [["gravel", 0, 11]], "rubble": [2, 11, 0.22], "niches": [[3, -1]]}
+      ]},
+      {"theme": "wet", "galleries": [
+        {"face": "east", "length": 22, "seed": 151, "wander": 2.2,
+          "sets": [[1, "full"], [6, "left", 0], [13, "left", 0]],
+          "side_cuts": [{"at": 11, "side": 1, "length": 8, "ores": ["iron", "copper"], "seed": 162}],
+          "ditch": [2, 9, 1], "paths": [["board", 0, 1], ["board", 2, 21, -1]], "drip": [3, 15, 152], "rubble": [3, 15, 0.2],
+          "collapse": 153, "niches": [[10, -1]],
+          "veins": [{"from": 12, "to": 23, "ores": ["iron", "coal"], "height": 1.5, "pivot": 14, "slope": 0.3, "swell": 2.4, "thickness": 1.0}]},
+        {"face": "west", "length": 12, "seed": 156,
+          "sets": [[1, "full"], [7, "right", -1]],
+          "work_face": {"ores": ["iron", "copper", "iron"], "seed": 157},
+          "paths": [["board", 0, 11]], "drip": [3, 10, 158], "rubble": [2, 11, 0.2]}
+      ]}
+    ]
+  }
+}

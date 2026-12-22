@@ -24,12 +24,11 @@ class CavernMineTests(unittest.TestCase):
             cls.shelves = json.loads((root / "cavern_shelves.json").read_bytes())
         cls.cells = {(x, y, z): cls.mine["palette"][index] for x, y, z, index in cls.mine["cells"]}
 
-    def test_station_and_rail_layout(self):
+    def test_station_layout_without_rails(self):
         self.assertEqual(self.digest, self.expected)
         self.assertEqual(len(self.cells), len(self.mine["cells"]))
-        self.assertEqual(4, len(self.mine["minecarts"]))
-        for x, y, z, _ in self.mine["minecarts"]:
-            self.assertTrue(self.cells[x, y, z].startswith("minecraft:rail["))
+        self.assertNotIn("minecarts", self.mine)
+        self.assertFalse(any("rail" in block for block in self.mine["palette"]))
         for key in ("arrival", "waystone"):
             x, y, z = self.mine[key]
             self.assertNotEqual("minecraft:air", self.cells[x, y - 1, z])
@@ -43,10 +42,10 @@ class CavernMineTests(unittest.TestCase):
             self.assertNotEqual(self.cells.get((x, y, z)), "minecraft:air", (x, y, z, direction))
         for z in range(-31, -6):
             for x in range(-2, 3):
-                self.assertTrue(self.cells[x, 0, z].startswith(("minecraft:air", "minecraft:rail[")))
+                self.assertEqual(self.cells[x, 0, z], "minecraft:air")
                 self.assertEqual(self.cells[x, 1, z], "minecraft:air")
 
-    def test_walk_without_jumping_even_when_carts_occupy_the_track(self):
+    def test_walk_without_jumping_on_every_shelf(self):
         self.assertEqual(self.shelves["cavern_sha256"], self.digest)
         self.check_routes(self.cells, self.mine["bottom_exit"][1])
         for shelf in self.shelves["shelves"]:
@@ -65,7 +64,6 @@ class CavernMineTests(unittest.TestCase):
         # 未声明的岩层不算可通行。踏步按朝向展开成半格，只允许半格升降。
         self.assertEqual(cells[0, exit_y, -23], "minecraft:air")
         self.assertEqual(cells[0, exit_y + 1, -23], "minecraft:air")
-        carts = {(x, y, z) for x, y, z, _ in self.mine["minecarts"]}
         ground = set()
         for (x, y, z), state in cells.items():
             step = state.startswith("minecraft:oak_stairs[")
@@ -77,10 +75,7 @@ class CavernMineTests(unittest.TestCase):
                 "minecraft:cobbled_deepslate",
             }:
                 continue
-            if (x, y + 1, z) in carts or any(
-                not cells.get((x, y + dy, z), "").startswith(("minecraft:air", "minecraft:rail["))
-                for dy in (1, 2)
-            ):
+            if any(cells.get((x, y + dy, z)) != "minecraft:air" for dy in (1, 2)):
                 continue
             for i in (0, 1):
                 for j in (0, 1):
