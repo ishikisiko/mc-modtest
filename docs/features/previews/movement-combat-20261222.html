@@ -203,6 +203,18 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
     <p>六门闪身，十三门护身。境界决定能学哪一门，高境界的身法不包含低境界的能力，所以化神修士仍可能带着筑基的沉岳身。</p>
     <div class="scroll"><table class="book"><colgroup><col><col><col><col></colgroup>
       <thead><tr><th>身法</th><th>怎样触发</th><th>得到什么</th><th>短处与花费</th></tr></thead><tbody id="bookRows"></tbody></table></div>
+    <h3 style="margin-top:22px">六门闪身的位移</h3>
+    <p style="margin-top:6px;max-width:62em">六门闪身按下 <kbd>左 Alt</kbd> 都会移动。方向跟随移动键，共八个方向，没按移动键就后撤。遇到墙壁或断崖会缩短距离。</p>
+    <div class="scroll"><table>
+      <tr><th>闪身</th><th>按下时移动</th><th>后续效果怎样移动</th></tr>
+      <tr><td>流云步<small class="dim"> 现有</small></td><td>3.5 格</td><td>没有后续效果</td></tr>
+      <tr><td>踏雪无痕<small class="dim"> 现有</small></td><td>4.5 格</td><td>没有后续效果</td></tr>
+      <tr><td>游龙身</td><td>1.5 格</td><td>移动完接着出招。剑的普攻够到约 3 格，拳约 2 格，闪得太远会让这一招打空</td></tr>
+      <tr><td>惊鸿步</td><td>3.5 格</td><td>补闪时先停住击退，再朝所按方向移动 3.5 格</td></tr>
+      <tr><td>照影身</td><td>3.5 格</td><td>后两击在原地避开，人不移动，进攻不受影响</td></tr>
+      <tr><td>太虚身</td><td>3.5 格</td><td>虚化期间可以走动，能穿过敌人，不能穿墙。24 刻步行约 5 格</td></tr>
+    </table></div>
+    <p class="dim" style="margin-top:6px">流云步和踏雪无痕取自当前配置，熟练度最高时再加 0.5 格。其余四门是试调值。</p>
   </section>
 
   <section id="rules">
@@ -215,6 +227,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
       <li>剑、枪、拳各有一门护身，需要手持对应兵器，不需要学法术。守拙式不限兵器。五行护体仍要先学会对应的五行常用技，原来的积蓄改为提高单次上限。</li>
       <li>护身默认只管正面，出招时按下会中断自己的动作。沉岳身、周天罡气等身法分别放宽其中一条。</li>
       <li>主劫雷、摔落、虚空和强制穿透的伤害不受闪身或护身影响。已经附着的灼烧、中毒继续计时。</li>
+      <li>紧贴墙壁、没有移动空间时改为原地闪，保护照常。现在这样按键会失败，也没有保护。</li>
       <li>学会任意一门闪身，每次腾空都能空闪一次。踏风步天赋改为空闪避开攻击后，可以再空闪一次。</li>
       <li><kbd>F</kbd> 只在修行战斗模式下用于护身，退出该模式后仍是原版的交换副手。</li>
     </ol>
@@ -246,16 +259,6 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
 
     <h3 style="margin-top:26px">身法和绝技的界线</h3>
     <p style="margin-top:6px;max-width:62em">身法只应付打向自己的攻击，受击时可以附带一次反应。带有独立伤害、控制或布场的归绝技。按这条界线，五门五行护体改归护身，空出绝技键；回风剑阵、金刚震和五行遁术留在绝技。</p>
-    <h3 style="margin-top:22px">五行遁术的位移</h3>
-    <div class="scroll"><table>
-      <tr><th>遁术</th><th>移动方式</th><th>最远距离</th><th>途中保护</th><th>附带效果</th></tr>
-      <tr><td>金光遁</td><td>朝前直冲，遇墙或断崖停下</td><td>15 格</td><td>无</td><td>沿途敌人各受一次金击</td></tr>
-      <tr><td>入木遁</td><td>瞬移到瞄准的树木或藤蔓旁，起点和终点都要有草木</td><td>14 格</td><td>无，瞬间到达</td><td>回复 6% 最大生命</td></tr>
-      <tr><td>化水遁</td><td>朝前滑行，可以穿过敌人</td><td>11 格</td><td>免受定身、迟滞和硬直，仍会受伤</td><td>落点留下减速水洼</td></tr>
-      <tr><td>火光遁</td><td>向后跃开，最高离地 1.5 格</td><td>8 格</td><td>无</td><td>起点留下火圈，灼伤并推退敌人</td></tr>
-      <tr><td>入地遁</td><td>潜入地下前行，全程要在泥土或岩石上</td><td>9 格</td><td>避开伤害</td><td>破土时震退敌人</td></tr>
-    </table></div>
-    <p class="dim" style="margin-top:6px">以上都是现有效果，数值取自当前配置。</p>
   </section>
 
   <section id="order">
@@ -280,10 +283,10 @@ const make=(tag,props={},...kids)=>{const e=document.createElement(tag);for(cons
 const DODGES=[
   {id:'liuyun',n:'流云步',s:'流云',realm:0,win:5,cd:30,how:'来袭前按一下。',get:'保护 5 刻，这段时间的攻击全部落空。闪准后可立即反击，提前结束剩余保护。',cost:'冷却 30 刻。地面免费，空中 6 灵力。',old:'现有'},
   {id:'taxue',n:'踏雪无痕',s:'踏雪',realm:0,win:7,cd:24,how:'来袭前按一下。',get:'保护 7 刻，时机要求更宽。',cost:'保护期间不能反击。冷却 24 刻，空中 10 灵力。',old:'现有'},
-  {id:'youlong',n:'游龙身',s:'游龙',realm:1,win:5,cd:30,keep:1,how:'起手、蓄力或施法准备中按下。',get:'照常闪避，原动作暂停 4 刻后从原进度继续。',cost:'出手推迟 4 刻，对手可能已经离开。每次准备限一次，16 灵力，间隔 6 秒。'},
+  {id:'youlong',n:'游龙身',s:'游龙',realm:1,win:5,cd:30,keep:1,how:'起手、蓄力或施法准备中按下。',get:'闪开 1.5 格，原动作暂停 4 刻后从原进度继续。',cost:'出手推迟 4 刻，对手可能已经离开。每次准备限一次，16 灵力，间隔 6 秒。'},
   {id:'jinghong',n:'惊鸿步',s:'惊鸿',realm:2,win:5,cd:30,rescue:1,how:'挨打后 10 刻内再按，冷却中也能用。',get:'停止击退，补闪一次。',cost:'已经扣掉的生命不返还。12 灵力，间隔 8 秒。'},
   {id:'zhaoying',n:'照影身',s:'照影',realm:3,win:5,cd:30,mark:1,how:'闪准一次后自动记住这名敌人。',get:'24 刻内，此人的后两击也落空，期间可以进攻。',cost:'换一个敌人就不管用，轻击也会用掉次数。24 灵力，间隔 12 秒。'},
-  {id:'taixu',n:'太虚身',s:'太虚',realm:4,win:5,cd:30,phase:1,how:'按住左 Alt 不放。',get:'进入虚化，最多再保持 24 刻，所有方向的攻击都落空。',cost:'虚化时不能进攻、施法或用药。40 灵力，间隔 20 秒。'}
+  {id:'taixu',n:'太虚身',s:'太虚',realm:4,win:5,cd:30,phase:1,how:'按住左 Alt 不放。',get:'进入虚化，最多再保持 24 刻，所有方向的攻击都落空，期间可以走动。',cost:'虚化时不能进攻、施法或用药。40 灵力，间隔 20 秒。'}
 ];
 const GUARDS=[
   {id:'jingang',n:'金罡障',s:'金罡',realm:0,cut:.45,how:'按住 F，面向来袭。',get:'减伤 45%。挡下近身攻击时，反震击退对手。',cost:'只管正面。原来消耗的锋意改为提高单次上限。',old:'由绝技改归'},
