@@ -185,6 +185,9 @@ final class MasteryVariants {
             double upper = lower < -.25 ? height * .5 : height;
             var area = new RealmArtGeometry.Area(plane, parts(), List.of(), lower, upper);
             var world = CombatCaster.level(caster);
+            com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(caster,
+                    origin.add(0, Math.min(.65, height * .4), 0),
+                    (actor, box) -> hits < rule.whole("targets") && candidate(actor) && area.contact(box) != null);
             var targets = world.getEntities(caster, area.bounds(),
                     target -> candidate(target) && area.contact(target) != null
                         && RealmArtGeometry.clear(caster, origin.add(0, Math.min(.65, height * .4), 0), target.getBoundingBox().getCenter()));

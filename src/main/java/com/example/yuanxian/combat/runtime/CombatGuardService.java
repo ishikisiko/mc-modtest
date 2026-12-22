@@ -1,5 +1,6 @@
 package com.example.yuanxian.combat.runtime;
 
+import com.example.yuanxian.combat.foundation.ControlService;
 import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.SkillBindings;
 import com.example.yuanxian.combat.definition.CombatStyles;
@@ -43,7 +44,8 @@ public final class CombatGuardService {
     public static final int INPUT_LEASE = 15;
     private static final ResourceLocation SPEED = ResourceLocation.parse("yuanxian:guard_speed");
     private static final Map<UUID, Hold> HOLDS = new HashMap<>();
-    private static final Map<DamageContainer, Double> POISE = new WeakHashMap<>();
+    private record Receipt(double poiseScale, ResourceLocation technique) {}
+    private static final Map<DamageContainer, Receipt> RECEIPTS = new WeakHashMap<>();
 
     private CombatGuardService() {}
 
@@ -184,19 +186,20 @@ public final class CombatGuardService {
     static void clearAll() {
         HOLDS.values().forEach(CombatGuardService::suspend);
         HOLDS.clear();
-        POISE.clear();
+        RECEIPTS.clear();
     }
 
     public static void tick(MinecraftServer server) {
         long now = server.overworld().getGameTime();
+        long entering = now + 1;
         for (var hold : List.copyOf(HOLDS.values())) {
             LivingEntity actor = hold.actor;
-            if (now >= hold.until || hold.bodyEnds > 0 && now >= hold.bodyEnds || !available(actor)
+            if (entering >= hold.until || hold.bodyEnds > 0 && entering >= hold.bodyEnds || !available(actor)
                     || !hold.choice.usable(actor) || currentChoice(actor).filter(hold.choice::equals).isEmpty()) {
                 clear(actor.getUUID());
-            } else if (CombatDodgeService.dodgingAt(actor, now + 1)) {
+            } else if (CombatDodgeService.dodgingAt(actor, entering)) {
                 suspend(hold);
-            } else if (!hold.active && !activate(hold, now)) {
+            } else if (!hold.active && !activate(hold, entering)) {
                 clear(actor.getUUID());
             } else if (now % INPUT_LEASE == 0) {
                 CombatFeedbackService.guard(actor, hold.choice.id(), true);
@@ -204,14 +207,28 @@ public final class CombatGuardService {
         }
     }
 
-    public static double takePoiseScale(LivingEntity actor) {
+    /** 护身后还可能有符印等易伤修饰。不坏身对本次实际扣血也有上限。 */
+    public static float limitHealthLoss(LivingEntity actor, DamageContainer container, float amount) {
+        if (RECEIPTS.isEmpty()) return amount;
+        var receipt = RECEIPTS.get(container);
+        if (receipt == null || !receipt.technique().getPath().equals("buhuai_shen")) return amount;
+        return Math.min(amount, (float) (actor.getMaxHealth() * DefenseRules.get().bodyDamageLimit()));
+    }
+
+    /** 同一笔来伤只结算一次。满血时也要先受伤，青木衣才能恢复这次损失的生命。 */
+    public static double settle(LivingEntity actor) {
+        if (RECEIPTS.isEmpty()) return 1;
         var container = RealmArmorRuntime.currentContainer(actor);
-        Double scale = container == null ? null : POISE.remove(container);
-        return scale == null ? 1 : scale;
+        var receipt = container == null ? null : RECEIPTS.remove(container);
+        if (receipt == null) return 1;
+        if (receipt.technique().getPath().equals("qingmu_yi"))
+            HealingRuntime.healCapped(actor, (float) DefenseRules.get().guardHeal(), receipt.technique());
+        return receipt.poiseScale();
     }
 
     static boolean frontal(LivingEntity actor, DamageSource source, LivingEntity enemy) {
-        Vec3 toward = enemy.position().subtract(actor.position());
+        Vec3 origin = source instanceof CombatImpact.RangedMob impact ? impact.origin() : enemy.position();
+        Vec3 toward = origin.subtract(actor.position());
         if (source.getDirectEntity() instanceof Projectile shot && shot.getDeltaMovement().horizontalDistanceSqr() > 1e-6)
             toward = shot.getDeltaMovement().scale(-1);
         return toward.horizontalDistanceSqr() < 1e-8 || toward.dot(Vec3.directionFromRotation(0, actor.getYRot())) >= 0;
@@ -270,7 +287,7 @@ public final class CombatGuardService {
         if (left <= 0) event.setCanceled(true);
         else {
             event.setAmount((float) left);
-            POISE.put(event.getContainer(), block.poiseScale());
+            RECEIPTS.put(event.getContainer(), new Receipt(block.poiseScale(), choice.id()));
         }
         if (choice.element() != null) ElementalEffects.storeWard(actor, choice.element(), choice.effect().reserveTicks());
         DefenseRules.award(actor, choice.id());
@@ -280,7 +297,6 @@ public final class CombatGuardService {
 
     private static void react(LivingEntity actor, LivingEntity enemy, Choice choice, boolean melee, boolean parry) {
         var rules = DefenseRules.get();
-        if (choice.named("qingmu_yi")) HealingRuntime.healCapped(actor, (float) rules.guardHeal(), choice.id());
         if (!melee) return;
         switch (choice.id().getPath()) {
             case "jiefeng_shi" -> {
@@ -308,7 +324,7 @@ public final class CombatGuardService {
         var rules = DisciplineRules.get();
         double gap = Math.sqrt(enemy.getBoundingBox().distanceToSqr(actor.position()));
         if (gap >= rules.spearMin() || !enemy.onGround() || StaggerResistant.resists(enemy)
-                || !com.example.yuanxian.combat.foundation.ControlService.canControl(actor, enemy)) return;
+                || !ControlService.canControl(actor, enemy)) return;
         Vec3 away = enemy.position().subtract(actor.position()).multiply(1, 0, 1).normalize();
         if (away.lengthSqr() < 1e-6) away = Vec3.directionFromRotation(0, actor.getYRot());
         double distance = CombatStepService.supportedGroundDistance(enemy, away,

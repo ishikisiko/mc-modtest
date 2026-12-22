@@ -1,5 +1,7 @@
 package com.example.yuanxian.entity.beast;
 
+import com.example.yuanxian.combat.runtime.CombatDodgeService;
+import com.example.yuanxian.combat.runtime.CombatImpact;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -320,22 +322,26 @@ public final class ThunderTigerEntity extends BeastEntity {
     }
     private void hitArea(BeastMoveDefinition move, @Nullable LivingEntity target, Vec3 center, double radius, double height) {
         AABB box = new AABB(center.x - radius, center.y - height / 2, center.z - radius, center.x + radius, center.y + height / 2, center.z + radius);
-        com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(this, center.add(0, 1, 0), (actor, shadow) ->
+        CombatDodgeService.shadows(this, center.add(0, 1, 0), (actor, shadow) ->
                 isVictim(actor, target) && box.intersects(shadow)
                         && shadow.getCenter().subtract(center).horizontalDistanceSqr() <= radius * radius);
         var candidates = level().getEntitiesOfClass(LivingEntity.class, box, candidate -> isVictim(candidate, target)
                 && candidate.getBoundingBox().getCenter().subtract(center).horizontalDistanceSqr() <= radius * radius);
         candidates.sort(Comparator.comparingDouble(this::distanceToSqr));
-        for (LivingEntity victim : candidates) if (registerMoveVictim(move, victim)) hitVictim(move, victim);
+        for (LivingEntity victim : candidates) if (registerMoveVictim(move, victim))
+            hitVictim(move, victim, new CombatImpact.RangedMob(this, center));
     }
     @Override protected boolean isVictim(LivingEntity candidate, @Nullable LivingEntity target) {
         return validTarget(candidate) && super.isVictim(candidate, target) && getSensing().hasLineOfSight(candidate);
     }
     @Override protected void hitVictim(BeastMoveDefinition move, LivingEntity victim) {
-        BeastMoveDefinition effective = move;
-        if (isEnraged()) effective = new BeastMoveDefinition(move.id(), move.animation(), move.totalTicks(), move.windupTicks(), move.turnLockTick(), move.activeTicks(), move.immuneTicks(), move.damageMultiplier() * rules().phaseTwo().damageMultiplier(), move.maximumTargets(), move.useRange(), move.cooldownTicks(), move.weight(), move.lunge(), move.hit(), move.knockback());
+        hitVictim(move, victim, damageSources().mobAttack(this));
+    }
+
+    private void hitVictim(BeastMoveDefinition move, LivingEntity victim, DamageSource source) {
+        double multiplier = move.damageMultiplier() * (isEnraged() ? rules().phaseTwo().damageMultiplier() : 1);
         float before = victim.getHealth();
-        super.hitVictim(effective, victim);
+        hitVictim(move, victim, multiplier, move.knockback(), impactYaw(move), source);
         event("hit", " victim=" + victim.getUUID() + " accepted_damage=" + Math.max(0, before - victim.getHealth()));
     }
     private boolean collidePillar(Vec3 from, Vec3 to) {

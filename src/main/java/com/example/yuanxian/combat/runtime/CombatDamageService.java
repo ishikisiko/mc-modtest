@@ -1,5 +1,6 @@
 package com.example.yuanxian.combat.runtime;
 
+import com.example.yuanxian.combat.art.ArtDefinition;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
 import com.example.yuanxian.combat.foundation.HealingRuntime;
 import com.example.yuanxian.combat.session.CombatSession;
@@ -81,7 +82,8 @@ public final class CombatDamageService {
         boolean external() { return external; }
         boolean closeCombat() {
             if (cast == null || cast.technique() == null || source instanceof WaveSource) return false;
-            return CombatTargetingRules.phase(cast.technique(), 0).geometry() == CombatTargetingRules.Geometry.MELEE;
+            return CombatTargetingRules.phase(cast.technique(), 0).geometry() == CombatTargetingRules.Geometry.MELEE
+                    || ArtDefinition.find(cast.technique()).filter(art -> art.slot() >= 0).isPresent();
         }
 
         int poise(PoiseRules rules) {

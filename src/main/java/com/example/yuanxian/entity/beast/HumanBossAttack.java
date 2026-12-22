@@ -1,5 +1,7 @@
 package com.example.yuanxian.entity.beast;
 
+import com.example.yuanxian.combat.runtime.CombatDodgeService;
+import com.example.yuanxian.combat.runtime.CombatImpact;
 import com.example.yuanxian.entity.beast.HumanBossRules.Art;
 import com.example.yuanxian.entity.beast.HumanBossRules.Kind;
 import java.util.ArrayList;
@@ -143,7 +145,10 @@ final class HumanBossAttack {
     private Vec3 center(Vec3 feet) { return HumanBossMotion.center(feet, move); }
 
     /** An attack segment is swept between ticks; testing just its endpoint tunnels through narrow targets. */
-    private record Stroke(int stage, Vec3 from, Vec3 to, double radius, float yaw) {
+    private record Stroke(int stage, Vec3 from, Vec3 to, double radius, float yaw, boolean ranged) {
+        Stroke(int stage, Vec3 from, Vec3 to, double radius, float yaw) {
+            this(stage, from, to, radius, yaw, false);
+        }
         AABB bounds() { return new AABB(from, to).inflate(radius); }
 
         boolean crosses(AABB target) {
@@ -203,7 +208,7 @@ final class HumanBossAttack {
         }
         if (strokes.isEmpty()) return;
         for (var stroke : strokes) {
-            com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(owner, stroke.from(), (actor, box) ->
+            CombatDodgeService.shadows(owner, stroke.from(), (actor, box) ->
                     owner.isVictim(actor, target) && !touched(stroke.stage(), actor) && stroke.crosses(box));
         }
         AABB bounds = strokes.getFirst().bounds();
@@ -212,7 +217,7 @@ final class HumanBossAttack {
             for (var stroke : strokes) {
                 if (touched(stroke.stage(), victim) || !stroke.crosses(victim.getBoundingBox())) continue;
                 if (clear(stroke.from(), victim.getBoundingBox().getCenter()))
-                    hit(victim, stroke.stage(), stroke.yaw());
+                    hit(victim, stroke.stage(), stroke.yaw(), stroke.ranged() ? stroke.from() : null);
             }
         }
     }
@@ -257,7 +262,7 @@ final class HumanBossAttack {
             Vec3 direction = to.subtract(from);
             float yaw = direction.horizontalDistanceSqr() > 1e-8
                     ? BeastGeometry.yawToward(direction.x, direction.z) : pose.yaw();
-            strokes.add(new Stroke(stage, from, to, move.hit().halfWidth(), yaw));
+            strokes.add(new Stroke(stage, from, to, move.hit().halfWidth(), yaw, true));
         }
         if (blocked != 0) owner.stopLanes(blocked);
     }
@@ -268,14 +273,14 @@ final class HumanBossAttack {
         double outer = HumanBossMotion.waveRadius(move, art, tick);
         double radius = move.hit().halfWidth();
         AABB bounds = new AABB(center, center).inflate(outer + radius, radius, outer + radius);
-        com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(owner, center, (actor, box) ->
+        CombatDodgeService.shadows(owner, center, (actor, box) ->
                 owner.isVictim(actor, target) && !touched(0, actor)
                         && HumanBossMotion.waveIntersects(center, inner, outer, radius, box));
         for (var victim : victims(bounds, target)) {
             if (touched(0, victim) || !HumanBossMotion.waveIntersects(center, inner, outer, radius, victim.getBoundingBox()))
                 continue;
             if (clear(center, victim.getBoundingBox().getCenter()))
-                hit(victim, 0, BeastGeometry.yawToward(victim.getX() - center.x, victim.getZ() - center.z));
+                hit(victim, 0, BeastGeometry.yawToward(victim.getX() - center.x, victim.getZ() - center.z), center);
         }
     }
 
@@ -291,7 +296,7 @@ final class HumanBossAttack {
         return seen.size() >= move.maximumTargets() || seen.contains(victim.getUUID());
     }
 
-    private void hit(LivingEntity victim, int stage, float yaw) {
+    private void hit(LivingEntity victim, int stage, float yaw, @Nullable Vec3 origin) {
         touched.get(stage).add(victim.getUUID());
         var push = move.knockback();
         if (art.kind() == Kind.TRIPLE_BREAK && stage < 2)
@@ -301,7 +306,9 @@ final class HumanBossAttack {
         int remaining = victim.invulnerableTime;
         if (hurt.contains(victim.getUUID())) victim.invulnerableTime = 0;
         try {
-            if (owner.hitVictim(move, victim, art.multiplier(move, stage), push, yaw)) hurt.add(victim.getUUID());
+            var source = origin == null ? owner.damageSources().mobAttack(owner)
+                    : new CombatImpact.RangedMob(owner, origin);
+            if (owner.hitVictim(move, victim, art.multiplier(move, stage), push, yaw, source)) hurt.add(victim.getUUID());
         } finally {
             victim.invulnerableTime = Math.max(remaining, victim.invulnerableTime);
         }

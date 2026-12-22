@@ -1,28 +1,41 @@
 package com.example.yuanxian.combat.runtime;
 
+import com.example.yuanxian.cultivation.fate.JingangRuntime;
 import com.example.yuanxian.combat.elemental.ElementalRules;
+import com.example.yuanxian.combat.foundation.ShieldRuntime;
 import com.example.yuanxian.cultivation.tribulation.TribulationDamage;
-import com.example.yuanxian.equipment.immortal.ArmorSetAbilities;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.Vec3;
 
 /** 闪身、护身、削韧共用的直接攻击边界。归属者相同的持续伤害不算一次新攻击。 */
 public final class CombatImpact {
     private CombatImpact() {}
 
+    /** 没有投射物实体的飞剑、冲击波与落点爆炸沿用原怪物伤害类型，单独记录来向。 */
+    public static final class RangedMob extends DamageSource {
+        private final Vec3 origin;
+
+        public RangedMob(LivingEntity caster, Vec3 origin) {
+            super(caster.damageSources().mobAttack(caster).typeHolder(), caster);
+            this.origin = origin;
+        }
+
+        public Vec3 origin() { return origin; }
+    }
+
     public static boolean bypasses(DamageSource source) {
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypes.FALL)
-                || source.is(DamageTypes.FELL_OUT_OF_WORLD) || TribulationDamage.bypassesDodge(source)
-                || ArmorSetAbilities.settlement(source);
+        return ShieldRuntime.bypassesShields(source) || source.is(DamageTypes.FALL)
+                || TribulationDamage.bypassesDodge(source);
     }
 
     public static boolean direct(LivingEntity target, DamageSource source) {
         if (bypasses(source) || CombatDamageService.isPeriodicElementalHit(target)
-                || com.example.yuanxian.cultivation.fate.JingangRuntime.isPeriodic()
+                || JingangRuntime.isPeriodic()
                 || !(source.getEntity() instanceof LivingEntity attacker) || attacker == target
                 || source.is(DamageTypes.THORNS) || source.is(DamageTypeTags.IS_FIRE)
                 && !source.is(DamageTypeTags.IS_PROJECTILE) && ElementalRules.type(source).isEmpty()) return false;
@@ -41,7 +54,8 @@ public final class CombatImpact {
     }
 
     public static boolean projectile(DamageSource source) {
-        return source.is(DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() instanceof Projectile;
+        return source instanceof RangedMob || source.is(DamageTypeTags.IS_PROJECTILE)
+                || source.getDirectEntity() instanceof Projectile;
     }
 
     public static boolean melee(LivingEntity target, DamageSource source) {

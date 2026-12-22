@@ -743,13 +743,12 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
 
     /** A normal mob attack (shields, armour and enchantments apply) with the move's own knockback. */
     protected void hitVictim(BeastMoveDefinition move, LivingEntity victim) {
-        hitVictim(move, victim, move.damageMultiplier(), move.knockback(), impactYaw(move));
+        hitVictim(move, victim, move.damageMultiplier(), move.knockback(), impactYaw(move), damageSources().mobAttack(this));
     }
 
     /** Scheduled hits can supply their own coefficient and direction without duplicating mitigation. */
     protected final boolean hitVictim(BeastMoveDefinition move, LivingEntity victim, double multiplier,
-                                      BeastMoveDefinition.Knockback knockback, float yaw) {
-        DamageSource source = damageSources().mobAttack(this);
+                                      BeastMoveDefinition.Knockback knockback, float yaw, DamageSource source) {
         float damage = StatsRuntime.outgoing(this, getAttributeValue(Attributes.ATTACK_DAMAGE), multiplier);
         ServerLevel serverLevel = (ServerLevel) level();
         damage = EnchantmentHelper.modifyDamage(serverLevel, getWeaponItem(), victim, source, damage);

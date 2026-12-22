@@ -1,5 +1,6 @@
 package com.example.yuanxian.entity.undead;
 
+import com.example.yuanxian.combat.runtime.CombatImpact;
 import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.combat.runtime.CombatActors;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
@@ -136,12 +137,15 @@ public final class UndeadEntity extends BeastEntity {
             double radius=rules().number("wave_radius"); int count=0;
             Vec3 limit = end;
             CombatDodgeService.shadows(this, wave.point, (actor, box) -> !wave.hit.contains(actor.getUUID())
-                    && mayHit(actor) && box.inflate(radius).clip(wave.point, limit).isPresent());
+                    && mayHit(actor) && (box.inflate(radius).contains(wave.point)
+                            || box.inflate(radius).clip(wave.point, limit).isPresent()));
             for (var victim:level().getEntitiesOfClass(LivingEntity.class,new AABB(wave.point,end).inflate(radius),this::mayHit)) {
                 if (wave.hit.contains(victim.getUUID()) || !hasLineOfSight(victim)) continue;
                 if (victim.getBoundingBox().inflate(radius).clip(wave.point,end).isEmpty() && !victim.getBoundingBox().inflate(radius).contains(wave.point)) continue;
                 wave.hit.add(victim.getUUID()); float before=victim.getHealth();
-                StatsRuntime.hurt(this,victim,damageSources().mobAttack(this),StatsRuntime.outgoing(this,getAttributeValue(Attributes.ATTACK_DAMAGE),wave.move.damageMultiplier()));
+                var source = new CombatImpact.RangedMob(this, wave.point);
+                StatsRuntime.hurt(this, victim, source, StatsRuntime.outgoing(this,
+                        getAttributeValue(Attributes.ATTACK_DAMAGE), wave.move.damageMultiplier()));
                 if (victim.getHealth()<before) applyEffect(victim,"push",before-victim.getHealth(),wave.velocity.normalize());
                 if (++count>=rules().ticks("maximum_targets")) break;
             }
@@ -158,6 +162,9 @@ public final class UndeadEntity extends BeastEntity {
             boolean pulse=gu ? f.age%rules().ticks("field_interval")==0 : f.age==delay;
             if (pulse) {
                 double radius=rules().number("field_radius");int count=0;
+                if (!gu) CombatDodgeService.shadows(this, f.point.add(0, rules().number("field_floor_offset"), 0),
+                        (actor, box) -> !f.skip.contains(actor.getUUID()) && mayHit(actor)
+                                && box.getBottomCenter().distanceToSqr(f.point) <= radius * radius);
                 var victims=level().getEntitiesOfClass(LivingEntity.class,new AABB(f.point,f.point).inflate(radius),this::mayHit);
                 victims.sort(Comparator.comparingDouble(e->e.position().distanceToSqr(f.point)));
                 for (var victim:victims) {
@@ -167,7 +174,8 @@ public final class UndeadEntity extends BeastEntity {
                     float damage = StatsRuntime.outgoing(this,getAttributeValue(Attributes.ATTACK_DAMAGE),
                             gu ? rules().number("field_damage_multiplier") : 1);
                     try (var scope = gu ? com.example.yuanxian.cultivation.fate.JingangRuntime.periodic() : null) {
-                        StatsRuntime.hurt(this, victim, damageSources().mobAttack(this), damage);
+                        var source = new CombatImpact.RangedMob(this, f.point);
+                        StatsRuntime.hurt(this, victim, source, damage);
                     }
                     if (victim.getHealth()<before) applyEffect(victim,gu?"poison":"push",before-victim.getHealth(),victim.position().subtract(f.point).multiply(1,0,1).normalize());
                     if (++count>=rules().ticks("maximum_targets")) break;

@@ -1,5 +1,6 @@
 package com.example.yuanxian.combat.runtime;
 
+import net.minecraft.network.chat.Component;
 import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.entity.beast.BeastEntity;
@@ -91,7 +92,10 @@ public final class CombatReactionService {
         if (!CombatSessionManager.breakAction(target, source)) return false;
         r.brokenBy = source;
         r.stunUntil = Math.max(r.stunUntil, begin + stun);
-        if (stunSlows(target.getClass())) setPlayerStun(target, true);
+        if (stunSlows(target.getClass())) {
+            setPlayerStun(target, true);
+            CombatCaster.message(target, Component.literal("失衡"));
+        }
         return true;
     }
 
@@ -224,7 +228,7 @@ public final class CombatReactionService {
         }
         DamageSource source = event.getSource();
         Entity direct = source.getDirectEntity();
-        if (!(direct instanceof Mob mob) || direct != source.getEntity()
+        if (!(direct instanceof Mob mob) || direct != source.getEntity() || CombatImpact.projectile(source)
                 || !(source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))) {
             return;
         }

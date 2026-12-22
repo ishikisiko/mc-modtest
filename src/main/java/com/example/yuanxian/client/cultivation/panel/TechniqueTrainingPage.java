@@ -1,5 +1,6 @@
 package com.example.yuanxian.client.cultivation.panel;
 
+import com.example.yuanxian.combat.runtime.DefenseRules;
 import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
 import com.example.yuanxian.client.cultivation.ClientCultivationIntentSender;
@@ -217,9 +218,15 @@ public final class TechniqueTrainingPage extends PanelPage {
         int line = y + 48;
         if (definition.category() == TechniqueCategory.CORE) {
             heartDetails(g, c, definition, detailX, line, room, current.stage(), next.stage());
+        } else if (selected.getPath().equals("buhuai_shen")) {
+            var rules = DefenseRules.get();
+            draw(g, c, "每击最多损失最大生命的 " + Math.round(rules.bodyDamageLimit() * 100) + "%",
+                    detailX, line, room, CultivationInkTheme.INK);
+            draw(g, c, "施展耗灵 " + rules.specials().get(selected.getPath()).cost(),
+                    detailX, line + 12, room, CultivationInkTheme.INK);
         } else if (definition.effects().flatMap(TechniqueEffects::guard).isPresent()) {
             var guard = definition.effects().flatMap(TechniqueEffects::guard).orElseThrow();
-            double cap = com.example.yuanxian.combat.runtime.DefenseRules.get().guardCap();
+            double cap = DefenseRules.get().guardCap();
             draw(g, c, "单次上限 " + format(current.guardCap(cap)) + " → " + format(next.guardCap(cap)),
                     detailX, line, room, CultivationInkTheme.INK);
             draw(g, c, "挡伤耗灵倍率 " + format(guard.costScale() * current.guardCost()) + " → "

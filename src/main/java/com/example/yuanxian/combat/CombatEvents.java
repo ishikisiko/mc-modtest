@@ -136,11 +136,13 @@ public final class CombatEvents {
 
     private static void onLivingDamage(LivingDamageEvent.Post event) {
         AscendantWards.tookDamage(event.getEntity(), event.getSource(), event.getNewDamage());
-        if (event.getNewDamage() <= 0 || event.getEntity().level().isClientSide()) return;
+        if (event.getEntity().level().isClientSide()) return;
+        double poiseScale = CombatGuardService.settle(event.getEntity());
+        if (event.getNewDamage() <= 0) return;
         CombatSessionManager.confirmGuard(event.getEntity(), event.getSource());
         if (com.example.yuanxian.combat.runtime.CombatImpact.direct(event.getEntity(), event.getSource()))
             CombatDodgeService.hurt(event.getEntity());
-        CombatReactionService.damaged(event.getEntity(), event.getSource(), CombatGuardService.takePoiseScale(event.getEntity()));
+        CombatReactionService.damaged(event.getEntity(), event.getSource(), poiseScale);
     }
 
     private static void onLivingDeath(LivingDeathEvent event) {

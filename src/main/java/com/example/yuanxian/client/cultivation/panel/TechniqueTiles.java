@@ -1,5 +1,7 @@
 package com.example.yuanxian.client.cultivation.panel;
 
+import com.example.yuanxian.combat.runtime.DefenseRules;
+import com.example.yuanxian.combat.runtime.PoiseRules;
 import com.example.yuanxian.cultivation.technique.DefenseHeartText;
 import com.example.yuanxian.client.combat.ClientSkillBindings;
 import com.example.yuanxian.client.cultivation.ManualIcons;
@@ -165,7 +167,7 @@ final class TechniqueTiles {
         }
         if (d.category() == TechniqueCategory.MOVEMENT) {
             var growth = com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(c.profile(), id, d);
-            var rules = com.example.yuanxian.combat.runtime.DefenseRules.get();
+            var rules = DefenseRules.get();
             d.effects().flatMap(e -> e.movement()).ifPresent(base -> {
                 var move = growth.dodge(base);
                 lines.add(Component.literal("闪身 · 保护 " + move.invulnerableTicks() + " 刻 · 冷却 "
@@ -204,9 +206,11 @@ final class TechniqueTiles {
                 lines.add(Component.literal(range));
             });
             lines.add(Component.literal("灵力 "+art.qiCost()+" · 冷却 "+String.format(Locale.ROOT,"%.1f",art.cooldownTicks()/20.0)+" 秒"));
-            int poise = com.example.yuanxian.combat.runtime.PoiseRules.get().techniques().getOrDefault(id.getPath(), 0);
-            if (poise > 0) lines.add(Component.literal("每段削韧 " + poise));
         });
+        if (d.category() == TechniqueCategory.ACTIVE) {
+            int poise = PoiseRules.get().techniques().getOrDefault(id.getPath(), 0);
+            if (poise > 0) lines.add(Component.literal("每段削韧 " + poise));
+        }
         if(!d.isCore() && SkillBindingRules.kind(id,d)==SkillBindingRules.Kind.NONE)
             lines.add(Component.literal("此功法没有主动施放入口"));
         for (var trait : com.example.yuanxian.cultivation.data.TechniqueTraits.of(id))

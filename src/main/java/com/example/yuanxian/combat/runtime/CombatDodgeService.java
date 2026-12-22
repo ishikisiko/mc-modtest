@@ -1,46 +1,60 @@
 package com.example.yuanxian.combat.runtime;
 
-import com.example.yuanxian.combat.foundation.ControlService;
-import com.example.yuanxian.combat.session.CombatSessionManager.DodgeTiming;
-import com.example.yuanxian.cultivation.fate.FateActors;
-import com.example.yuanxian.cultivation.fate.FateService;
-import com.example.yuanxian.entity.npc.NpcEntity;
-import com.example.yuanxian.equipment.immortal.ArmorSetCombat;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
 import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.DodgeDirection;
+import com.example.yuanxian.combat.SkillBindings;
+import com.example.yuanxian.combat.art.LockedSwordDefinition;
+import com.example.yuanxian.combat.foundation.ControlService;
 import com.example.yuanxian.combat.network.CombatDodgeStartPayload;
 import com.example.yuanxian.combat.network.DefenseState;
+import com.example.yuanxian.combat.session.AscendantFields;
+import com.example.yuanxian.combat.session.CombatSessionManager.DodgeTiming;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import com.example.yuanxian.cultivation.CultivationService;
-import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueEffects;
-import com.example.yuanxian.cultivation.meditation.MeditationManager;
+import com.example.yuanxian.cultivation.fate.FateActors;
+import com.example.yuanxian.cultivation.fate.FateService;
+import com.example.yuanxian.cultivation.fate.PhoenixRuntime;
 import com.example.yuanxian.cultivation.fate.SwordHeartRuntime;
 import com.example.yuanxian.cultivation.fate.WindStepRuntime;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
+import com.example.yuanxian.cultivation.meditation.MeditationManager;
+import com.example.yuanxian.cultivation.technique.HeartTraitRuntime;
+import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.entity.undead.UndeadArrowEntity;
+import com.example.yuanxian.equipment.immortal.ArmorSetCombat;
+import com.example.yuanxian.quickuse.QuickUseRuntime;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** 服务器统一处理按键和修士意图、出招暂停、位移、空闪次数与完美闪避。 */
 public final class CombatDodgeService {
@@ -107,7 +121,7 @@ public final class CombatDodgeService {
         }
 
         boolean expired(long now) {
-            return now >= windowEnd(invulnerableUntil, com.example.yuanxian.combat.art.LockedSwordDefinition.defence().tailTicks())
+            return now >= windowEnd(invulnerableUntil, LockedSwordDefinition.defence().tailTicks())
                     && now >= presentationEnd && now >= readyTick && now >= echoUntil;
         }
 
@@ -128,7 +142,7 @@ public final class CombatDodgeService {
         if (!(actor instanceof ServerPlayer || actor instanceof NpcEntity && FateService.state(actor).confirmed())) return false;
         boolean grounded = WindStepRuntime.grounded(actor);
         var precondition = preconditionFailure(actor.isAlive() && !actor.isRemoved(),
-                com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(actor)
+                PhoenixRuntime.active(actor)
                         || actor.isSpectator() || actor.isSleeping() || actor.isUsingItem() || actor.isPassenger()
                         || actor instanceof ServerPlayer player && MeditationManager.status(player).state().active()
                         || ControlService.isRooted(actor) || isDodging(actor),
@@ -183,7 +197,7 @@ public final class CombatDodgeService {
             actor.setDeltaMovement(forward.x * speed, GROUND_PRESS, forward.z * speed);
             if (actor instanceof ServerPlayer player) ArmorSetCombat.groundDodge(player, direction, origin);
         }
-        if (actor instanceof ServerPlayer player) com.example.yuanxian.quickuse.QuickUseRuntime.interrupt(player);
+        if (actor instanceof ServerPlayer player) QuickUseRuntime.interrupt(player);
         if (actor instanceof NpcEntity npc) npc.getNavigation().stop();
         actor.hurtMarked = true;
         actor.setSprinting(false);
@@ -199,7 +213,13 @@ public final class CombatDodgeService {
         state.shadow = shadow;
         state.airborne = !grounded;
         state.continuing = timing == DodgeTiming.PAUSE;
-        STATES.put(actor.getUUID(), state);
+        var previous = STATES.put(actor.getUUID(), state);
+        // 踏风步能在照影的追击窗口内再闪；保留已经付费、尚未避完的次数。
+        if (previous != null && previous.echoes > 0 && previous.echoUntil > now) {
+            state.echoSource = previous.echoSource;
+            state.echoUntil = previous.echoUntil;
+            state.echoes = previous.echoes;
+        }
         PENDING.remove(actor.getUUID());
         if (actor instanceof NpcEntity && id.getPath().equals("taixu_shen"))
             HELD_UNTIL.put(actor.getUUID(), state.invulnerableUntil + rules.phaseTicks());
@@ -208,7 +228,8 @@ public final class CombatDodgeService {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor, new CombatDodgeStartPayload(
                 actor.getId(), Math.max(0, now), yaw, (float) distance, protection, duration, cooldown, id));
         CombatFeedbackService.dodge(actor, forward);
-        LOGGER.info(startedLine(CombatCaster.name(actor), now, id, direction, yaw, distance, protection, cooldown));
+        if (actor instanceof ServerPlayer)
+            LOGGER.info(startedLine(CombatCaster.name(actor), now, id, direction, yaw, distance, protection, cooldown));
         return true;
     }
 
@@ -246,7 +267,7 @@ public final class CombatDodgeService {
         DefenseRules.prune(now);
         HURT_AT.values().removeIf(t -> now - t >= DefenseRules.get().rescueTicks());
         HELD_UNTIL.values().removeIf(t -> t <= now);
-        for (var request : java.util.List.copyOf(PENDING.entrySet())) {
+        for (var request : List.copyOf(PENDING.entrySet())) {
             var id = request.getKey();
             var actor = FateActors.find(server, id);
             var queued = request.getValue();
@@ -257,7 +278,7 @@ public final class CombatDodgeService {
                 handleIntent(actor, queued.direction(), queued.technique());
             }
         }
-        for (var entry : java.util.List.copyOf(STATES.entrySet())) {
+        for (var entry : List.copyOf(STATES.entrySet())) {
             UUID id = entry.getKey();
             var state = entry.getValue();
             LivingEntity actor = FateActors.find(server, id);
@@ -279,7 +300,7 @@ public final class CombatDodgeService {
                 state.invulnerableUntil = windowEnd(entering, DefenseRules.get().phaseTicks());
                 CombatFeedbackService.posture(actor, state.techniqueId, DefenseState.Pose.PHASE);
                 CombatSessionManager.cancelForDefense(actor);
-                if (actor instanceof ServerPlayer player) com.example.yuanxian.quickuse.QuickUseRuntime.interrupt(player);
+                if (actor instanceof ServerPlayer player) QuickUseRuntime.interrupt(player);
                 actor.stopUsingItem();
                 CombatFeedbackService.phase(actor);
             }
@@ -301,10 +322,11 @@ public final class CombatDodgeService {
             if (state.phase) return;
             if (state.airborne) WindStepRuntime.avoidedInAir(actor);
             if (state.perfectWindow(now)) perfect(actor, attacker, state);
-            com.example.yuanxian.combat.session.AscendantFields.dodged(actor, source, event.getAmount());
+            AscendantFields.dodged(actor, source, event.getAmount());
             ArmorSetCombat.dodged(actor, source);
-            com.example.yuanxian.cultivation.technique.HeartTraitRuntime.afterDodge(actor, source, event.getAmount());
-            LOGGER.info(cancelledLine(CombatCaster.name(actor), now, event.getAmount(), source.typeHolder().getRegisteredName()));
+            HeartTraitRuntime.afterDodge(actor, source, event.getAmount());
+            if (actor instanceof ServerPlayer)
+                LOGGER.info(cancelledLine(CombatCaster.name(actor), now, event.getAmount(), source.typeHolder().getRegisteredName()));
         } else if (state.echoes > 0 && now < state.echoUntil && attacker.getUUID().equals(state.echoSource)) {
             state.echoes--;
             event.setCanceled(true);
@@ -313,7 +335,7 @@ public final class CombatDodgeService {
     }
 
     /** 判定影不制造 hurt 调用，不占用伤害、耐久或命中名额，也不拦截飞行物。 */
-    public static void shadows(LivingEntity attacker, Vec3 origin, java.util.function.BiPredicate<LivingEntity, AABB> contact) {
+    public static void shadows(LivingEntity attacker, Vec3 origin, BiPredicate<LivingEntity, AABB> contact) {
         if (STATES.isEmpty() || attacker.level().isClientSide() || !attacker.isAlive()) return;
         var level = CombatCaster.level(attacker);
         long now = level.getGameTime();
@@ -362,25 +384,25 @@ public final class CombatDodgeService {
     }
 
     /** 只看实际飞过的区间。命中方块或实体而提前消失的箭由 impact 处理。 */
-    public static void projectileMoved(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
-        if (!STATES.isEmpty() && event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile shot
+    public static void projectileMoved(EntityTickEvent.Post event) {
+        if (!STATES.isEmpty() && event.getEntity() instanceof Projectile shot
                 && !shot.level().isClientSide() && !shot.isRemoved()) {
             projectile(shot, new Vec3(shot.xo, shot.yo, shot.zo), shot.position());
         }
     }
 
-    public static void projectileImpact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
+    public static void projectileImpact(ProjectileImpactEvent event) {
         var shot = event.getProjectile();
         if (!STATES.isEmpty() && !shot.level().isClientSide())
             projectile(shot, shot.position(), event.getRayTraceResult().getLocation());
     }
 
-    private static void projectile(net.minecraft.world.entity.projectile.Projectile shot, Vec3 from, Vec3 to) {
+    private static void projectile(Projectile shot, Vec3 from, Vec3 to) {
         if (!(shot.getOwner() instanceof LivingEntity attacker) || from.distanceToSqr(to) < 1e-8
-                || shot instanceof com.example.yuanxian.entity.undead.UndeadArrowEntity undead && !undead.directShot()
-                || !(shot instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow && arrow.getBaseDamage() > 0
-                || shot instanceof net.minecraft.world.entity.projectile.AbstractHurtingProjectile
-                || shot instanceof net.minecraft.world.entity.projectile.ShulkerBullet)) return;
+                || shot instanceof UndeadArrowEntity undead && !undead.directShot()
+                || !(shot instanceof AbstractArrow arrow && arrow.getBaseDamage() > 0
+                || shot instanceof AbstractHurtingProjectile
+                || shot instanceof ShulkerBullet)) return;
         shadows(attacker, from, (actor, box) -> {
             var hitbox = box.inflate(shot.getBbWidth() * .5);
             return hitbox.contains(from) || hitbox.clip(from, to).isPresent();
@@ -404,7 +426,7 @@ public final class CombatDodgeService {
 
     public static double lockedArtDamageFraction(LivingEntity actor) {
         DodgeState state = STATES.get(actor.getUUID());
-        return state == null ? 1 : com.example.yuanxian.combat.art.LockedSwordDefinition.defence()
+        return state == null ? 1 : LockedSwordDefinition.defence()
                 .damageFraction(actor.level().getGameTime(), state.invulnerableUntil);
     }
 
@@ -427,7 +449,7 @@ public final class CombatDodgeService {
 
     public static Optional<Choice> currentChoice(ServerPlayer player) {
         var id = CombatService.getPreference(player).dodge();
-        if (!id.equals(com.example.yuanxian.combat.SkillBindings.AUTO)) return currentChoice(player, id);
+        if (!id.equals(SkillBindings.AUTO)) return currentChoice(player, id);
         var profile = CultivationService.getProfile(player);
         return chooseTechnique(profile.learnedTechniques().keySet(),
                 key -> ModCultivationRegistries.technique(player.registryAccess(), key)
@@ -438,7 +460,7 @@ public final class CombatDodgeService {
     public static Optional<Choice> currentChoice(LivingEntity actor, ResourceLocation id) {
         var profile = CombatCaster.profile(actor);
         if (id == null || !profile.learnedTechniques().containsKey(id)) return Optional.empty();
-        return chooseTechnique(java.util.List.of(id), key ->
+        return chooseTechnique(List.of(id), key ->
                 ModCultivationRegistries.technique(actor.registryAccess(), key).filter(t -> CombatCaster.eligible(actor, profile, t)));
     }
 
@@ -602,7 +624,7 @@ public final class CombatDodgeService {
     }
 
     private static boolean reject(LivingEntity player, long now, Rejection reason) {
-        LOGGER.info(rejectedLine(CombatCaster.name(player), now, reason));
+        if (player instanceof ServerPlayer) LOGGER.info(rejectedLine(CombatCaster.name(player), now, reason));
         return false;
     }
 }

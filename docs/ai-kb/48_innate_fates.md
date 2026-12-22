@@ -205,6 +205,8 @@ world; see [the validation record](../testing/2026-10-17-sword-obsession.md).
 
 ## Advanced batch (0.61.0)
 
+下文记录 0.61.0 当时的规则。0.217.0 起，每门闪身都能空闪，踏风步在成功空闪避开敌击时再追加一次。先天剑心使用统一的完美闪避判定，敌方攻击扫过起步处的判定影也能触发。修士 NPC 已使用相同的闪身和护身入口，详见 [KB42](42_movement_dodge.md)。
+
 `innate_sword_heart` earns an opening only when the server's dodge window really
 cancels a positive direct enemy attack inside `heart_window_ticks`. Merely pressing
 the dodge key, environmental damage, damage-over-time, retaliation, derived hits,

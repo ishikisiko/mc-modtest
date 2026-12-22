@@ -1,5 +1,7 @@
 package com.example.yuanxian.entity.beast;
 
+import com.example.yuanxian.combat.runtime.CombatDodgeService;
+import com.example.yuanxian.combat.runtime.CombatImpact;
 import com.example.yuanxian.wilderness.BeastBirth;
 import com.example.yuanxian.worldplan.FieldBiomeRules.Kind;
 import com.example.yuanxian.worldplan.wonder.FieldArenaEncounter;
@@ -217,8 +219,10 @@ public final class FieldEncounterBoss extends BeastEntity {
             }
             if (move.animation().equals("stele") && FieldArenaEncounter.setBridge(server, site, this)) {
                 var bridge = AABB.encapsulatingFullBlocks(site.bridgeA(), site.bridgeB()).inflate(2.5, 3, 2.5);
+                CombatDodgeService.shadows(this, getEyePosition(),
+                        (actor, box) -> isVictim(actor, target) && bridge.intersects(box));
                 for (var victim : server.getEntitiesOfClass(LivingEntity.class, bridge, entity -> isVictim(entity, target))) {
-                    if (registerMoveVictim(move, victim)) hitVictim(move, victim);
+                    if (registerMoveVictim(move, victim)) hitAreaVictim(move, victim);
                 }
                 return;
             }
@@ -228,7 +232,12 @@ public final class FieldEncounterBoss extends BeastEntity {
 
     public void surgeHit(ServerPlayer player) {
         var surge = definition().moves().stream().filter(m -> m.animation().equals("surge")).findFirst().orElseThrow();
-        if (isVictim(player, getTarget())) hitVictim(surge, player);
+        if (isVictim(player, getTarget())) hitAreaVictim(surge, player);
+    }
+
+    private void hitAreaVictim(BeastMoveDefinition move, LivingEntity victim) {
+        var source = new CombatImpact.RangedMob(this, position());
+        hitVictim(move, victim, move.damageMultiplier(), move.knockback(), impactYaw(move), source);
     }
 
     public void startReflux() {

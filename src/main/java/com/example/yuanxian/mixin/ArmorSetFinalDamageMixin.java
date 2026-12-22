@@ -1,5 +1,6 @@
 package com.example.yuanxian.mixin;
 
+import com.example.yuanxian.combat.runtime.CombatGuardService;
 import com.example.yuanxian.equipment.immortal.ArmorSetCombat;
 import com.example.yuanxian.equipment.immortal.ArmorSetAbilities;
 import com.example.yuanxian.equipment.traits.InnateGearCombat;
@@ -35,6 +36,7 @@ public abstract class ArmorSetFinalDamageMixin {
         var target = (LivingEntity) (Object) this;
         float finalDamage = InnateGearCombat.settlement(container.getSource()) ? damage
                 : InnateGearCombat.finalDamage(target, container.getSource(), ArmorSetCombat.finalDamage(target, container.getSource(), damage));
+        finalDamage = CombatGuardService.limitHealthLoss(target, container, finalDamage);
         if (finalDamage != damage) container.setNewDamage(finalDamage);
         return finalDamage;
     }
