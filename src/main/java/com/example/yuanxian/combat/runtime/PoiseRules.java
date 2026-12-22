@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** 身体基础值与招式的每段削韧都由同一份战斗数据定义。 */
 public record PoiseRules(int recoveryTicks, int graceTicks, int stunTicks, int bossStunTicks,
-                         int heavyWindup, double heavyFactor, double weakerFactor, double strongerFactor,
+                         int heavyWindup, double heavyFactor, List<Double> weaker, List<Double> stronger,
                          int player, int melee, int projectile, int heavy,
                          double basicFactor, int castHits, int castLimit, Map<String, List<Integer>> hands,
                          Map<String, Tier> tiers, Map<String, Integer> techniques) {
@@ -25,12 +25,15 @@ public record PoiseRules(int recoveryTicks, int graceTicks, int stunTicks, int b
     public PoiseRules {
         if (recoveryTicks <= 0 || graceTicks <= 0 || stunTicks <= 0 || bossStunTicks <= 0
                 || heavyWindup <= 0 || !(heavyFactor >= 1 && heavyFactor <= 5)
-                || !(weakerFactor > 0 && weakerFactor <= 1) || !(strongerFactor >= 1 && strongerFactor <= 5)
+                || weaker.isEmpty() || weaker.stream().anyMatch(n -> !(n >= 0 && n <= 1))
+                || stronger.isEmpty() || stronger.stream().anyMatch(n -> !(n >= 1 && n <= 10))
                 || player <= 0 || melee <= 0 || projectile <= 0 || heavy <= 0
                 || !(basicFactor > 0 && basicFactor <= 1) || castHits <= 0 || castLimit <= 0)
             throw new IllegalArgumentException("韧性参数无效");
         if (hands.values().stream().anyMatch(steps -> steps.isEmpty() || steps.stream().anyMatch(n -> n <= 0)))
             throw new IllegalArgumentException("掐诀削韧无效");
+        weaker = List.copyOf(weaker);
+        stronger = List.copyOf(stronger);
         hands = Map.copyOf(hands);
         tiers = Map.copyOf(tiers);
         techniques = Map.copyOf(techniques);
@@ -79,8 +82,10 @@ public record PoiseRules(int recoveryTicks, int graceTicks, int stunTicks, int b
     /** 多段绝技对同一目标只计前几段，破韧绝技仍受总上限约束。 */
     public double castLimit(double points) { return Math.min(castLimit, points * castHits); }
 
+    /** 按相差几个大境界取倍率，超出表长时沿用最后一档。 */
     double scale(int attacker, int defender) {
         if (attacker == defender) return 1;
-        return attacker < defender ? weakerFactor : strongerFactor;
+        var table = attacker < defender ? weaker : stronger;
+        return table.get(Math.min(Math.abs(attacker - defender), table.size()) - 1);
     }
 }

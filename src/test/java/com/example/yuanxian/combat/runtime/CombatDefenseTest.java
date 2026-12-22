@@ -41,6 +41,11 @@ class CombatDefenseTest {
         assertFalse(heavy.hit(40, 5, capacity, 14, rules));
         assertEquals(.5, rules.scale(1, 2));
         assertEquals(1.5, rules.scale(2, 1));
+        assertEquals(.2, rules.scale(0, 2));
+        assertEquals(0, rules.scale(0, 3));
+        assertEquals(0, rules.scale(0, 4));
+        assertEquals(4, rules.scale(4, 0));
+        assertFalse(new PoiseMeter().hit(0, 40 * rules.scale(0, 4), capacity, 14, rules));
     }
 
     private static int swordHits(PoiseRules rules, int capacity) {
