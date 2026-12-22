@@ -138,7 +138,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
 
   <div class="trio">
     <article style="--c:var(--blue)"><h2>闪身</h2><p>让这一击落空，不扣血。看准时机按一下 <kbd>左 Alt</kbd>。</p>
-      <ul><li>代价是冷却。流云步每 1.5 秒保护 0.25 秒。</li><li>适合单发重击，连段和围攻会超出保护时间。</li></ul></article>
+      <ul><li>代价是冷却。流云步每 1.5 秒保护 0.25 秒。</li><li>出招途中也能闪，闪完接着打出原来的招式。</li><li>适合单发重击，连段和围攻会超出保护时间。</li></ul></article>
     <article style="--c:var(--gold)"><h2>护身</h2><p>承受这一击，减少伤害，站稳不退。按住 <kbd>F</kbd>。</p>
       <ul><li>代价是灵力，按挡下的伤害扣。按住时移动变慢。</li><li>适合连段和围攻。单次能挡的伤害有上限，重击超出的部分照扣。</li></ul></article>
     <article style="--c:var(--green)"><h2>韧性</h2><p>决定挨打之后动作会不会断。玩家和敌人用同一套规则。</p>
@@ -162,7 +162,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
           <div class="stats" id="stats"></div>
           <div id="lanes" style="margin-top:12px"></div>
           <div class="hits" id="hits"></div>
-          <div class="row" style="margin-top:12px"><button id="best">恢复最优应对</button><span class="dim">按 100 点生命、60 点灵力计算，假设时机都抓准。</span></div>
+          <div class="row" style="margin-top:12px"><button id="best">恢复最优应对</button><span class="dim">按 100 点生命、60 点灵力计算，假设时机都抓准，踏雪无痕时机宽松的好处在这里看不出来。</span></div>
         </div>
       </div>
     </div>
@@ -194,6 +194,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
       <tr><td>首领级血量</td><td>生命达到 100 后，硬直时长降到三成。</td><td>剩下的 3 刻硬直仍会取消招式。</td></tr>
       <tr><td>玩家绝技</td><td>105 门里只有 6 门武技带硬直，其余 99 门为 0。</td><td>打断能力主要来自普攻，重招反而没有破势作用。</td></tr>
       <tr><td>玩家自身</td><td>普攻不会因受伤中断。剑气蓄力和 66 门绝技受到任何伤害都会中断。</td><td>一次 1 点的轻击，也能打断蓄满前的剑气。</td></tr>
+      <tr><td>闪身</td><td>普攻起手和命中时按键无效。收招时能闪，连招从第一式重来。五行绝技途中能闪，整招取消。贴着墙朝墙闪会失败。</td><td>出招途中遇到来袭，要么闪不出来，要么丢掉这一招。</td></tr>
       <tr><td>炼体功法</td><td>已有抗硬直字段，目前没有一门功法填写。</td><td>修士 NPC 也得不到韧性。</td></tr>
     </table></div>
   </section>
@@ -203,23 +204,24 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
     <p>六门闪身，十三门护身。境界决定能学哪一门，高境界的身法不包含低境界的能力，所以化神修士仍可能带着筑基的沉岳身。</p>
     <div class="scroll"><table class="book"><colgroup><col><col><col><col></colgroup>
       <thead><tr><th>身法</th><th>怎样触发</th><th>得到什么</th><th>短处与花费</th></tr></thead><tbody id="bookRows"></tbody></table></div>
-    <h3 style="margin-top:22px">六门闪身的位移</h3>
-    <p style="margin-top:6px;max-width:62em">六门闪身按下 <kbd>左 Alt</kbd> 都会移动。方向跟随移动键，共八个方向，没按移动键就后撤。遇到墙壁或断崖会缩短距离。</p>
-    <div class="scroll"><table>
-      <tr><th>闪身</th><th>按下时移动</th><th>后续效果怎样移动</th></tr>
-      <tr><td>流云步<small class="dim"> 现有</small></td><td>3.5 格</td><td>没有后续效果</td></tr>
-      <tr><td>踏雪无痕<small class="dim"> 现有</small></td><td>4.5 格</td><td>没有后续效果</td></tr>
-      <tr><td>游龙身</td><td>1.5 格</td><td>移动完接着出招。剑的普攻够到约 3 格，拳约 2 格，闪得太远会让这一招打空</td></tr>
-      <tr><td>惊鸿步</td><td>3.5 格</td><td>补闪时先停住击退，再朝所按方向移动 3.5 格</td></tr>
-      <tr><td>照影身</td><td>3.5 格</td><td>后两击在原地避开，人不移动，进攻不受影响</td></tr>
-      <tr><td>太虚身</td><td>3.5 格</td><td>虚化期间可以走动，能穿过敌人，不能穿墙。24 刻步行约 5 格</td></tr>
-    </table></div>
-    <p class="dim" style="margin-top:6px">流云步和踏雪无痕取自当前配置，熟练度最高时再加 0.5 格。其余四门是试调值。</p>
   </section>
 
   <section id="rules">
     <h2>规则</h2>
-    <h3 style="margin-top:14px">闪身和护身互不占用</h3>
+    <h3 style="margin-top:14px">六门闪身共用的规则</h3>
+    <ol class="rules">
+      <li>出招途中也能闪。起手、蓄力和施法准备在保护期间暂停，保护结束后从原来的进度接着打出，不会再扣一次灵力。</li>
+      <li>招式正在命中的几刻先记下按键，打完立即闪开。收招时闪开会保留连招进度，再按普攻就是下一式。</li>
+      <li>一招途中只能这样闪一次。再闪仍能躲开，但这一招会取消。</li>
+      <li>平时移动 3.5 格，出招途中移动 1.5 格。剑的普攻够到约 3 格，拳约 2 格，闪得太远会让这一招打空。</li>
+      <li>方向跟随移动键，共八个方向，没按移动键就后撤。遇到墙壁或断崖会缩短距离，没有空间时原地闪，保护照常。</li>
+      <li>保护期间真正避开一次攻击，称为闪准。流云步、游龙身和照影身的效果都要闪准才有。</li>
+      <li>五行遁术这类自带位移的绝技，移动途中按闪身会直接取消，不再接续。</li>
+      <li>学会任意一门闪身，每次腾空都能空闪一次。踏风步天赋改为空闪避开攻击后，可以再空闪一次。</li>
+      <li>修士 NPC 使用同一套规则。</li>
+    </ol>
+
+    <h3 style="margin-top:26px">闪身和护身互不占用</h3>
     <ol class="rules">
       <li>身法页分闪身、护身两个栏位，各装一门。冷却、灵力和熟练度分开计算。</li>
       <li>按住护身时按闪身，会先闪出去。闪完仍按着 <kbd>F</kbd>，护身自动恢复。</li>
@@ -227,8 +229,6 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
       <li>剑、枪、拳各有一门护身，需要手持对应兵器，不需要学法术。守拙式不限兵器。五行护体仍要先学会对应的五行常用技，原来的积蓄改为提高单次上限。</li>
       <li>护身默认只管正面，出招时按下会中断自己的动作。沉岳身、周天罡气等身法分别放宽其中一条。</li>
       <li>主劫雷、摔落、虚空和强制穿透的伤害不受闪身或护身影响。已经附着的灼烧、中毒继续计时。</li>
-      <li>紧贴墙壁、没有移动空间时改为原地闪，保护照常。现在这样按键会失败，也没有保护。</li>
-      <li>学会任意一门闪身，每次腾空都能空闪一次。踏风步天赋改为空闪避开攻击后，可以再空闪一次。</li>
       <li><kbd>F</kbd> 只在修行战斗模式下用于护身，退出该模式后仍是原版的交换副手。</li>
     </ol>
 
@@ -267,7 +267,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
       <tr><th>步骤</th><th>内容</th><th>完成后能看到什么</th></tr>
       <tr><td>1. 敌人韧性</td><td>韧性数值、失衡与恢复。18 种行尸和骸弓、51 种其他敌人按分档填写。</td><td>荒林尸会顶着前两剑抓下来，第三剑能打断普通抓击，扫踝要第四剑。</td></tr>
       <tr><td>2. 玩家韧性与绝技削韧</td><td>剑气蓄力和绝技按韧性中断。105 门绝技补上削韧值。</td><td>轻击不再打断蓄力，重招能破开敌人的重招。</td></tr>
-      <tr><td>3. 两个栏位与护身键</td><td>基础空闪、护身键，新增剑、枪、拳和通用四门护身，五行护体改归护身。</td><td>炼气期就能同时使用闪身和护身，兵修和法修各有护身可选。</td></tr>
+      <tr><td>3. 两个栏位与护身键</td><td>闪身共用规则，流云步与踏雪无痕分工。护身键，剑、枪、拳和通用四门护身，五行护体改归护身。</td><td>炼气期就能边打边闪，也能同时使用护身，兵修和法修各有护身可选。</td></tr>
       <tr><td>4. 五境新身法</td><td>其余四门闪身和四门护身，附秘籍、图标与动作。</td><td>各境界应付攻击的方式不同。</td></tr>
       <tr><td>5. 修士 NPC</td><td>让 NPC 会用护身，重新核对现有五行护体的施法时机。</td><td>修士对手会闪、会防，也会被打出失衡。</td></tr>
     </table></div>
@@ -281,12 +281,12 @@ const make=(tag,props={},...kids)=>{const e=document.createElement(tag);for(cons
 
 /* ---------- 身法 ---------- */
 const DODGES=[
-  {id:'liuyun',n:'流云步',s:'流云',realm:0,win:5,cd:30,how:'来袭前按一下。',get:'保护 5 刻，这段时间的攻击全部落空。闪准后可立即反击，提前结束剩余保护。',cost:'冷却 30 刻。地面免费，空中 6 灵力。',old:'现有'},
-  {id:'taxue',n:'踏雪无痕',s:'踏雪',realm:0,win:7,cd:24,how:'来袭前按一下。',get:'保护 7 刻，时机要求更宽。',cost:'保护期间不能反击。冷却 24 刻，空中 10 灵力。',old:'现有'},
-  {id:'youlong',n:'游龙身',s:'游龙',realm:1,win:5,cd:30,keep:1,how:'起手、蓄力或施法准备中按下。',get:'闪开 1.5 格，原动作暂停 4 刻后从原进度继续。',cost:'出手推迟 4 刻，对手可能已经离开。每次准备限一次，16 灵力，间隔 6 秒。'},
+  {id:'liuyun',n:'流云步',s:'流云',realm:0,win:5,cd:30,quick:12,how:'来袭前按一下，靠时机。',get:'保护 5 刻。闪准后立即可以出手，冷却从 30 刻缩短到 12 刻，能接着闪连段的下一击。',cost:'按空了照常冷却 30 刻。地面免费，空中 6 灵力。',old:'现有，补上闪准奖励'},
+  {id:'taxue',n:'踏雪无痕',s:'踏雪',realm:0,win:7,cd:24,how:'来袭前按一下，早按一点也行。',get:'保护 7 刻，适合出手时机难判断的敌人。',cost:'没有闪准奖励，固定冷却 24 刻。空中 10 灵力。',old:'现有，改为 3.5 格'},
+  {id:'youlong',n:'游龙身',s:'游龙',realm:1,win:5,cd:30,brace:1,how:'出招途中闪准一次。',get:'接着打出的这一招削韧翻倍，打出前不会被打断。',cost:'平时闪准没有这个效果，途中受到的伤害照扣。16 灵力，间隔 6 秒。'},
   {id:'jinghong',n:'惊鸿步',s:'惊鸿',realm:2,win:5,cd:30,rescue:1,how:'挨打后 10 刻内再按，冷却中也能用。',get:'停止击退，补闪一次。',cost:'已经扣掉的生命不返还。12 灵力，间隔 8 秒。'},
-  {id:'zhaoying',n:'照影身',s:'照影',realm:3,win:5,cd:30,mark:1,how:'闪准一次后自动记住这名敌人。',get:'24 刻内，此人的后两击也落空，期间可以进攻。',cost:'换一个敌人就不管用，轻击也会用掉次数。24 灵力，间隔 12 秒。'},
-  {id:'taixu',n:'太虚身',s:'太虚',realm:4,win:5,cd:30,phase:1,how:'按住左 Alt 不放。',get:'进入虚化，最多再保持 24 刻，所有方向的攻击都落空，期间可以走动。',cost:'虚化时不能进攻、施法或用药。40 灵力，间隔 20 秒。'}
+  {id:'zhaoying',n:'照影身',s:'照影',realm:3,win:5,cd:30,mark:1,how:'闪准一次后自动记住这名敌人。',get:'24 刻内，此人的后两击也落空。人留在原地，可以继续进攻。',cost:'换一个敌人就不管用，轻击也会用掉次数。24 灵力，间隔 12 秒。'},
+  {id:'taixu',n:'太虚身',s:'太虚',realm:4,win:5,cd:30,phase:1,how:'按住左 Alt 不放。',get:'闪开后进入虚化，最多再保持 24 刻，所有方向的攻击都落空。期间可以走动，能穿过敌人。',cost:'虚化时不能进攻、施法或用药，会中断自己的招式。40 灵力，间隔 20 秒。'}
 ];
 const GUARDS=[
   {id:'jingang',n:'金罡障',s:'金罡',realm:0,cut:.45,how:'按住 F，面向来袭。',get:'减伤 45%。挡下近身攻击时，反震击退对手。',cost:'只管正面。原来消耗的锋意改为提高单次上限。',old:'由绝技改归'},
@@ -303,19 +303,19 @@ const GUARDS=[
   {id:'jinchan',n:'金蝉身',s:'金蝉',realm:3,cut:.45,auto:1,how:'没有按键时自动触发，也可照常按住 F。',get:'替你完整挡下一次攻击，偷袭和延迟出手都算。',cost:'轻击也会触发。20 灵力，间隔 10 秒。主动按住时只管正面。'},
   {id:'buhuai',n:'不坏身',s:'不坏',realm:4,cut:.5,all:1,cast:1,limit:10,fee:32,how:'按住 F。',get:'减伤 50%，每一击最多损失一成生命。护住全身，期间可以进攻和蓄力。',cost:'仍会持续掉血，密集的轻击比重击更难应付。32 灵力，最多保持 2 秒，间隔 16 秒。'}
 ];
-const REALMS=[['炼气','应付看得见的单次攻击'],['筑基','自己出手时也能应付来袭'],['金丹','应付连段、背后和飞行物'],['元婴','应付追击和看不见的攻击'],['化神','承受持续压制和致命重击']];
+const REALMS=[['炼气','应付看得见的单次攻击'],['筑基','出手时不怕被打断'],['金丹','应付连段、背后和飞行物'],['元婴','应付追击和看不见的攻击'],['化神','承受持续压制和致命重击']];
 const CAP=30,WEIGHT=2,POWER=60;
 
 /* t 来袭刻，d 伤害，p 削韧，who 来源，back 背后，unseen 看不见 */
 const CASES=[
-  {id:'heavy',name:'轻击接重击',end:44,note:'敌人先用轻击试探，16 刻后打出重击。闪身用在哪一击，决定了重击来时有没有冷却。',tip:'轻击用护身，把闪身留给重击。先闪轻击，重击来时闪身还在冷却。',hits:[{t:10,d:14,p:9,who:'甲',k:'轻击'},{t:26,d:55,p:30,who:'甲',k:'重击'}],pair:['liuyun','houtu']},
-  {id:'charge',name:'蓄力时挨打',end:36,note:'你从第 4 刻开始蓄力，第 24 刻蓄满。敌人在途中打来两次，合计削韧足以打断蓄力。',tip:'游龙身和沉岳身都能保住蓄力。游龙身让这一招晚 4 刻打出，沉岳身会多扣一点血。',charge:[4,24],hits:[{t:12,d:18,p:17,who:'甲',k:'抓击'},{t:20,d:18,p:17,who:'甲',k:'抓击'}],pair:['youlong','chenyue']},
+  {id:'heavy',name:'轻击接重击',end:44,note:'敌人先用轻击试探，16 刻后打出重击。闪身用在哪一击，决定了重击来时有没有冷却。',tip:'轻击用护身，把闪身留给重击。先闪轻击，重击来时多数闪身还在冷却。流云步闪准后冷却缩短，两次都能闪掉。',hits:[{t:10,d:14,p:9,who:'甲',k:'轻击'},{t:26,d:55,p:30,who:'甲',k:'重击'}],pair:['taxue','houtu']},
+  {id:'charge',name:'蓄力时挨打',end:36,note:'你从第 4 刻开始蓄力，第 24 刻蓄满。敌人在途中打来三次，闪掉一次后，剩下两次的削韧仍足以打断蓄力。',tip:'六门闪身都能接着蓄力，但一招途中只能闪一次。游龙身闪准后不再被打断，沉岳身可以边蓄力边挡。',charge:[4,24],hits:[{t:12,d:18,p:17,who:'甲',k:'抓击'},{t:18,d:18,p:17,who:'甲',k:'抓击'},{t:25,d:18,p:17,who:'甲',k:'抓击'}],pair:['youlong','chenyue']},
   {id:'swarm',name:'连抓夹射',end:46,note:'荒林尸在第 14、29 刻各抓一次，两名骸弓轮流从背后放箭。两次抓击相隔 15 刻，一次闪身保护不到第二次。',tip:'炼气护身都挡不住背后的箭。周天罡气护住全身，惊鸿步在挨打后还能再闪一次。',hits:[{t:14,d:14,p:10,who:'尸',k:'前抓'},{t:20,d:18,p:8,who:'弓',k:'背后来箭',back:1,far:1},{t:25,d:18,p:8,who:'弓',k:'背后来箭',back:1,far:1},{t:29,d:14,p:10,who:'尸',k:'再抓'},{t:36,d:18,p:8,who:'弓',k:'背后来箭',back:1,far:1}],pair:['jinghong','zhoutian']},
   {id:'ambush',name:'追击与偷袭',end:54,note:'同一名敌人连续追击三次，另一人从看不见的位置偷袭。',tip:'照影身让后两次追击落空，偷袭由金蝉身自动挡下。',hits:[{t:12,d:22,p:12,who:'甲',k:'追击'},{t:22,d:18,p:12,who:'甲',k:'追击'},{t:32,d:18,p:12,who:'甲',k:'追击'},{t:44,d:30,p:16,who:'乙',k:'偷袭',back:1,unseen:1}],pair:['zhaoying','jinchan']},
   {id:'siege',name:'持续压制',end:54,note:'三名敌人轮流进攻，最后一击足以重伤。你从第 10 刻开始蓄力，第 30 刻蓄满。',tip:'太虚身适合脱身，虚化时蓄力会中断。不坏身能顶着围攻把这一招打出去，但会持续掉血。',charge:[10,30],hits:[{t:12,d:16,p:10,who:'甲',k:'进攻'},{t:18,d:16,p:10,who:'乙',k:'进攻',back:1},{t:24,d:16,p:10,who:'丙',k:'进攻'},{t:30,d:16,p:10,who:'甲',k:'进攻'},{t:44,d:85,p:30,who:'乙',k:'重击'}],pair:['taixu','buhuai']}
 ];
 
-/* 按时间顺序结算一轮来袭。plan 每项为 n、d、g，对应不应对、闪、防。 */
+/* 按时间顺序结算一轮来袭。plan 每项为 n、d、g、h，对应不应对、闪、防、虚化。 */
 function fight(D,G,sc,plan){
   let loss=0,qi=POWER,armed=-1,poise=30,ready=-1,open=[-9,-9],ghost=-9,parryAt=-1,rescued=false,hurt=-99,mark=null,auto=!!G.auto;
   let charge=sc.charge?{end:sc.charge[1],on:true,why:''}:null;const out=[],wins=[],cds=[];
@@ -327,15 +327,19 @@ function fight(D,G,sc,plan){
     if(h.t>=open[0]&&h.t<=open[1])return say('dodge','同一次闪身保护内，攻击落空');
     if(mark&&mark.who===h.who&&mark.left&&h.t<=mark.until){mark.left--;return say('dodge','照影身生效，追击落空')}
     let act=h.unseen?'n':plan[i],fail='';
-    if(act==='d'){
+    if(act==='d'||act==='h'){
       const at=h.t-1;let can=at>=ready,extra=false;
       if(!can&&D.rescue&&!rescued&&h.t-hurt<=10&&qi>=12){can=extra=true;rescued=true;qi-=12}
       if(can){
-        open=[at,at+D.win-1];ready=Math.max(ready,at+D.cd);wins.push(open);cds.push([open[1]+1,ready]);
-        if(charging(at)){if(D.keep&&qi>=16&&!charge.kept){charge.kept=1;charge.end+=4;qi-=16}else stop(at,'闪身取消了蓄力')}
+        const hold=act==='h'&&D.phase&&qi>=40&&ghost<0;let more='';
+        open=[at,D.quick?h.t:at+D.win-1];ready=Math.max(ready,at+(D.quick||D.cd));wins.push(open);cds.push([open[1]+1,ready]);
+        if(charging(at)&&!hold){
+          if(charge.used){stop(at,'第二次闪身取消了蓄力');more='，蓄力取消'}
+          else{const wait=open[1]-at+1;charge.used=1;charge.end+=wait;more=`，蓄力顺延 ${wait} 刻`;if(D.brace&&qi>=16){charge.brace=1;qi-=16;more+='，不再被打断'}}
+        }
         if(D.mark&&qi>=24&&!mark){qi-=24;mark={who:h.who,left:2,until:h.t+24}}
-        if(D.phase&&qi>=40&&ghost<0){qi-=40;ghost=open[1]+24;wins[wins.length-1]=[at,ghost];stop(Math.max(at,sc.charge?sc.charge[0]:0),'虚化时不能蓄力')}
-        return say('dodge',extra?'挨打后补闪，攻击落空':'闪开，攻击落空');
+        if(hold){qi-=40;ghost=open[1]+24;more='，随后虚化';wins[wins.length-1]=[at,ghost];stop(Math.max(at,sc.charge?sc.charge[0]:0),'虚化时不能蓄力')}
+        return say('dodge',(extra?'挨打后补闪，攻击落空':'闪开，攻击落空')+more);
       }
       fail='闪身还在冷却，';
     }
@@ -355,17 +359,17 @@ function fight(D,G,sc,plan){
       fail=live?'灵力不足，':'不坏身已经结束，';
     }else if(act==='g')fail='护身只管正面，';
     if(auto&&qi>=20){auto=false;qi-=20;return say('auto',fail+'金蝉身自动挡下')}
-    loss+=h.d;hurt=h.t;poise-=h.p;let text=fail+(h.unseen?'没有察觉，直接命中':'命中');
+    loss+=h.d;hurt=h.t;if(!(charge&&charge.brace&&charging(h.t)))poise-=h.p;let text=fail+(h.unseen?'没有察觉，直接命中':'命中');
     if(poise<=0){poise=30;if(charging(h.t)){stop(h.t,'韧性削空，蓄力中断');text+='，韧性削空，蓄力中断'}}
     say('hit',text,h.d);
   });
   return{loss:Math.max(0,Math.round(loss)),qi:POWER-qi,charge,out,wins,cds};
 }
 function best(D,G,sc,goal){
-  const n=sc.hits.length;let top=null;
-  for(let k=0;k<3**n;k++){
+  const n=sc.hits.length,keys=D.phase?'ndgh':'ndg',m=keys.length;let top=null;
+  for(let k=0;k<m**n;k++){
     let x=k,plan=[],acts=0,ok=true;
-    for(let i=0;i<n;i++){const a=x%3;x=(x-a)/3;if(a&&sc.hits[i].unseen){ok=false;break}plan.push('ndg'[a]);if(a)acts++}
+    for(let i=0;i<n;i++){const a=x%m;x=(x-a)/m;if(a&&sc.hits[i].unseen){ok=false;break}plan.push(keys[a]);if(a)acts++}
     if(!ok)continue;
     const r=fight(D,G,sc,plan),key=[goal==='keep'&&sc.charge&&!r.charge.on?1:0,r.loss,r.charge&&!r.charge.on?1:0,r.qi,acts];
     if(!top||key.some((v,i)=>v<top.key[i]&&key.slice(0,i).every((w,j)=>w===top.key[j])))top={key,plan,r};
@@ -389,7 +393,7 @@ function drawDuel(){
   $('grid').replaceChildren(...cells);
   $('gridNote').textContent='每行一门护身，每列一门闪身。'+(sc.charge?'× 表示蓄力中断。':'');
   $('stats').innerHTML=`<div><span>扣血</span><strong>${r.loss}</strong><em>点</em></div><div><span>耗灵</span><strong>${r.qi}</strong><em>点</em></div>`+
-    (r.charge?`<div><span>蓄力</span><strong style="font-size:17px;line-height:32px">${r.charge.on?'第 '+r.charge.end+' 刻打出':'中断'}</strong></div>`:`<div><span>当前搭配</span><strong style="font-size:15px;line-height:32px;font-family:inherit">${d.s} + ${g.s}</strong></div>`);
+    (r.charge?`<div><span>蓄力</span><strong style="font-size:17px;line-height:32px">${r.charge.on?'第 '+r.charge.end+' 刻打出':'中断'}</strong>${r.charge.on&&r.charge.brace?'<em>削韧翻倍</em>':''}</div>`:`<div><span>当前搭配</span><strong style="font-size:15px;line-height:32px;font-family:inherit">${d.s} + ${g.s}</strong></div>`);
   const color={dodge:'background:var(--sky);color:var(--blue)',guard:'background:var(--sand);color:var(--gold)',auto:'background:var(--sand);color:var(--gold)',hit:'background:var(--red);color:#fff'};
   const lane=(name,...k)=>[make('span',{text:name}),make('div',{class:'rail'},...k)];
   const box=make('div',{class:'track'});
@@ -403,7 +407,7 @@ function drawDuel(){
   const tone={dodge:'good',guard:'mid',auto:'mid',hit:'bad'};
   $('hits').replaceChildren(...sc.hits.map((h,i)=>{const o=r.out[i];
     return make('div',{class:'hit'},make('p',{html:`<b>第 ${h.t} 刻 ${h.who}·${h.k}</b>　${h.d} 点　<span class="${tone[o.r]}">${o.text}${o.lost>0?'，扣 '+Math.round(o.lost)+' 点':''}</span>`}),
-      make('div',{class:'row'},...[['d','闪'],['g','防'],['n','不应对']].map(([k,t])=>{const b=make('button',{text:t,'aria-pressed':(h.unseen?'n':ui.plan[i])===k,'data-act':i+k,on:()=>{ui.plan[i]=k;drawDuel()}});b.disabled=!!h.unseen;return b})))}));
+      make('div',{class:'row'},...[['d','闪'],...(d.phase?[['h','虚化']]:[]),['g','防'],['n','不应对']].map(([k,t])=>{const b=make('button',{text:t,'aria-pressed':(h.unseen?'n':ui.plan[i])===k,'data-act':i+k,on:()=>{ui.plan[i]=k;drawDuel()}});b.disabled=!!h.unseen;return b})))}));
 }
 $('best').onclick=()=>choose(ui.d,ui.g);
 
