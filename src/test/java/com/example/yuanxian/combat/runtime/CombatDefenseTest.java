@@ -6,6 +6,8 @@ import com.example.yuanxian.combat.session.CombatSession;
 import com.example.yuanxian.cultivation.data.TechniqueEffects;
 import com.example.yuanxian.cultivation.fate.WindStepState;
 import com.example.yuanxian.entity.beast.BeastDefinitions;
+import com.example.yuanxian.stats.RealmKey;
+import com.example.yuanxian.stats.StatsRules;
 import java.util.stream.Collectors;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -39,16 +41,31 @@ class CombatDefenseTest {
         var heavy = new PoiseMeter();
         assertFalse(heavy.hit(0, 25, capacity * rules.heavyFactor(), 14, rules));
         assertFalse(heavy.hit(40, 5, capacity, 14, rules));
-        assertEquals(.5, rules.scale(1, 2));
-        assertEquals(1.5, rules.scale(2, 1));
-        assertEquals(.2, rules.scale(0, 2));
-        assertEquals(0, rules.scale(0, 3));
-        assertEquals(0, rules.scale(0, 4));
-        assertEquals(4, rules.scale(4, 0));
-        assertFalse(new PoiseMeter().hit(0, 40 * rules.scale(0, 4), capacity, 14, rules));
     }
 
-    private static int swordHits(PoiseRules rules, int capacity) {
+    @Test void poiseGrowsByRealmOnBothSides() {
+        var rules = PoiseRules.get();
+        assertEquals(StatsRules.bundled().realms().stream().collect(Collectors.toMap(
+                realm -> ResourceLocation.parse(realm.id()).getPath(), realm -> realm.stages())),
+                rules.growth().entrySet().stream().collect(Collectors.toMap(e -> e.getKey(), e -> e.getValue().size())));
+        int[] expected = {5, 9, 18, 35, 68};
+        String[] realms = {"qi_refining", "foundation_establishment", "golden_core", "nascent_soul", "spirit_transformation"};
+        double attacker = rules.growth(new RealmKey("qi_refining", 4));
+        for (int n = 0; n < realms.length; n++) {
+            double corpse = 24 * rules.growth(new RealmKey(realms[n], n == 0 ? 4 : 1));
+            assertEquals(expected[n], swordHits(rules, corpse / attacker), realms[n]);
+        }
+        // 同境界时双方系数相同，恰好削满也应失衡。
+        for (var realm : StatsRules.bundled().realms()) for (int stage = 0; stage < realm.stages(); stage++) {
+            double factor = rules.growth(new RealmKey(realm.id(), stage));
+            var meter = new PoiseMeter();
+            assertFalse(meter.hit(0, 8 * factor, 24 * factor, 14, rules));
+            assertFalse(meter.hit(1, 8 * factor, 24 * factor, 14, rules));
+            assertTrue(meter.hit(2, 8 * factor, 24 * factor, 14, rules));
+        }
+    }
+
+    private static int swordHits(PoiseRules rules, double capacity) {
         var moves = CombatStyles.bundled().style(ResourceLocation.parse("yuanxian:basic_sword")).orElseThrow().moves();
         var meter = new PoiseMeter();
         for (int n = 0; ; n++) {

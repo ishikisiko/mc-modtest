@@ -12,7 +12,7 @@ final class PoiseMeter {
         recoverAt = now + rules.recoveryTicks();
         if (!(points > 0)) return false;
         lost += points;
-        if (lost < capacity) return false;
+        if (lost + 1.0E-6 < capacity) return false;
         lost = 0;
         protectedUntil = now + stun + rules.graceTicks();
         return true;
