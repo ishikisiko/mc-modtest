@@ -69,6 +69,7 @@ public final class JingangRuntime {
     }
     /** 持续领域保留原伤害链，仅禁止反复训练适应。 */
     public static Scope periodic() { return new Scope(new Attack("periodic","",false)); }
+    public static boolean isPeriodic() { return ATTACK.get() != null && !ATTACK.get().trains(); }
     public static boolean enabled(LivingEntity player){return FateService.effect(player,"jingang_adaptation")>0;}
     public static JingangAdaptation state(LivingEntity player) {
         long now=player.getServer().overworld().getGameTime();

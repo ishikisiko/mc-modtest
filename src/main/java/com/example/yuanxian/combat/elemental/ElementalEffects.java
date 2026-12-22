@@ -1,33 +1,23 @@
 package com.example.yuanxian.combat.elemental;
 
-import com.example.yuanxian.combat.CombatMode;
 import com.example.yuanxian.combat.foundation.ControlService;
 import com.example.yuanxian.combat.foundation.ControlState;
-import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.runtime.*;
-import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.data.TechniqueTraits.ContactState;
 import com.example.yuanxian.cultivation.technique.HeartPassives;
 import com.example.yuanxian.stats.*;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import com.example.yuanxian.combat.runtime.CombatCaster;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.*;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import org.joml.Vector3f;
 import org.slf4j.LoggerFactory;
 import java.util.*;
 
 /** Server-owned, bounded combat-only state; no saved player profile fields and no client authority. */
 public final class ElementalEffects {
-    private static final ResourceLocation SPEED=ResourceLocation.parse("yuanxian:elemental_flow");
     private static final ResourceLocation WATER_CHILL = ResourceLocation.parse("yuanxian:elemental_water_chill");
     private record DotKey(UUID caster,UUID target,DamageType element) {}
     private static final class Dot {
@@ -43,8 +33,7 @@ public final class ElementalEffects {
             long first=Math.max(next,now);return first>until?0:(1+(until-first)/interval())*damage;
         }
     }
-    private record Ward(LivingEntity player, DamageType element, long until, int duration,
-                        double fraction,float red,float green,float blue) {}
+    private record Ward(LivingEntity player, DamageType element, long until, int duration) {}
     private static final Map<UUID,EnumMap<DamageType,ElementalCharge>> CHARGES=new HashMap<>();
     private static final Map<DotKey,Dot> DOTS=new HashMap<>();
     private static final Map<UUID,Ward> WARDS=new HashMap<>();
@@ -186,14 +175,11 @@ public final class ElementalEffects {
         return ControlService.revoke(caster, target, WATER_CHILL) > 0;
     }
 
-    public static void ward(LivingEntity p,ElementalSpell spell,int charge,float red,float green,float blue) {
-        removeWard(p.getUUID());
-        int duration = spell.wardTicks() + spell.wardPerCharge() * charge;
-        WARDS.put(p.getUUID(),new Ward(p,spell.element(),clock(p)+duration,duration,spell.wardFraction(),red,green,blue));
-        if(spell.healPerCharge()>0 && charge>0) p.heal((float)(base(p,spell.element())*charge*spell.healPerCharge()));
-        var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
-        if(speed!=null && spell.speedBonus()>0)speed.addTransientModifier(new AttributeModifier(SPEED,spell.speedBonus(),AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    /** 成功挡伤后保留一份可由心法转换的护体余势。余势本身不再施加减伤。 */
+    public static void storeWard(LivingEntity actor, DamageType element, int ticks) {
+        if (ticks > 0) WARDS.put(actor.getUUID(), new Ward(actor, element, clock(actor) + ticks, ticks));
     }
+
     public static double wardRemaining(LivingEntity actor, DamageType element) {
         Ward ward = WARDS.get(actor.getUUID());
         if (ward == null || ward.player() != actor || ward.element() != element || !active(actor)) return 0;
@@ -202,23 +188,8 @@ public final class ElementalEffects {
 
     public static boolean consumeWard(LivingEntity actor, DamageType element) {
         if (wardRemaining(actor, element) <= 0) return false;
-        removeWard(actor.getUUID());
+        WARDS.remove(actor.getUUID());
         return true;
-    }
-    public static void guard(LivingIncomingDamageEvent event) {
-        LivingEntity p=event.getEntity();
-        var ward=WARDS.get(p.getUUID());if(ward==null)return;
-        if(clock(p)>=ward.until() || !active(p)){removeWard(p.getUUID());return;}
-        var source=event.getSource();
-        if((source.getEntity()==null && !com.example.yuanxian.cultivation.tribulation.TribulationDamage.tribulation(source)) || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return;
-        if (event.getAmount() <= 0) return;
-        event.setAmount((float)(event.getAmount()*(1-ward.fraction())));
-        if (ward.element() == DamageType.METAL && source.getEntity() instanceof LivingEntity attacker
-                && source.getDirectEntity() == attacker && !CombatDamageService.isPeriodicElementalHit(p)
-                && !CombatDamageService.isDerivedHit(p)
-                && attacker.distanceTo(p) <= ElementalRules.number("metal_retort_range",.1,8)) {
-            ElementalActions.push(p,attacker,p.position(),ElementalRules.number("metal_retort_push",.01,2));
-        }
     }
     private static boolean active(LivingEntity p) {
         return CombatCaster.active(p);
@@ -230,13 +201,7 @@ public final class ElementalEffects {
             if(p==null||!active(p))forget(id);
             else {CHARGES.get(id).values().forEach(c->c.value(now));}
         }
-        for(var id:List.copyOf(WARDS.keySet())) {
-            var w=WARDS.get(id);
-            if(now>=w.until()||!active(w.player())){removeWard(id);continue;}
-            if(now%ElementalRules.integer("ward_particle_interval_ticks",1,100)==0)
-                CombatCaster.level(w.player()).sendParticles(new DustParticleOptions(new Vector3f(w.red(),w.green(),w.blue()),.8f),
-                        w.player().getX(),w.player().getY()+1,w.player().getZ(),8,.45,.6,.45,0);
-        }
+        WARDS.values().removeIf(w -> now >= w.until() || !active(w.player()));
         for(var entry:List.copyOf(DOTS.entrySet())) {
             var k=entry.getKey();var d=entry.getValue();
             if(DOTS.get(k)!=d)continue;
@@ -250,12 +215,8 @@ public final class ElementalEffects {
             CombatDamageService.hurtElementalTick(d.caster,d.target,source,StatsRuntime.outgoing(d.caster,d.damage,1));
         }
     }
-    private static void removeWard(UUID id) {
-        var w=WARDS.remove(id);if(w==null)return;
-        var speed=w.player().getAttribute(Attributes.MOVEMENT_SPEED);if(speed!=null)speed.removeModifier(SPEED);
-    }
     public static void forget(UUID id) {
-        CHARGES.remove(id);removeWard(id);DOTS.keySet().removeIf(k->k.caster().equals(id)||k.target().equals(id));
+        CHARGES.remove(id);WARDS.remove(id);DOTS.keySet().removeIf(k->k.caster().equals(id)||k.target().equals(id));
     }
-    public static void clear(){for(var id:List.copyOf(WARDS.keySet()))removeWard(id);CHARGES.clear();DOTS.clear();}
+    public static void clear(){WARDS.clear();CHARGES.clear();DOTS.clear();}
 }

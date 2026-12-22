@@ -101,6 +101,11 @@ public final class CombatWorldTrails {
                 .findFirst();
     }
 
+    static void pause(int id) {
+        ACTIONS.computeIfPresent(id, (key, action) -> new Action(action.move(), action.weaponItem(),
+                action.startTick() + 1, action.facingYaw(), action.speed(), action.stops()));
+    }
+
     static void stop(int entityId) {
         ACTIONS.remove(entityId);
     }

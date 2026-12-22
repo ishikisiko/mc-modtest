@@ -76,7 +76,7 @@ final class ClientRealmArtFx {
     private static final class Cast {
         final Entity caster;
         final long revision;
-        final double started;
+        double started;
         final RealmArtTimeline art;
         final RealmArtMeshes.Mesh mesh;
         final Transform initial;
@@ -101,6 +101,11 @@ final class ClientRealmArtFx {
     }
 
     private ClientRealmArtFx() {}
+
+    static void pause(int id) {
+        var cast = CASTS.get(id);
+        if (cast != null) cast.started++;
+    }
 
     static void clear() {
         CASTS.clear();

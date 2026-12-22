@@ -1,0 +1,22 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.taixu_shen",
+  "category": "movement",
+  "grade": 4,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:spirit_transformation"
+  },
+  "effects": {
+    "movement": {
+      "dash_distance": 3.5,
+      "invulnerable_ticks": 5,
+      "qi_cost": 8,
+      "cooldown_ticks": 30
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  }
+}

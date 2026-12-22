@@ -25,7 +25,12 @@ public final class ElementalActions {
     private static final com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth BASE_GROWTH =
             new com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth(0, 0, 10000, 10000);
     public static final class Cast {
-        public final Vec3 eye,anchor,direction;
+        public Vec3 eye;
+        public final Vec3 anchor, direction;
+        public boolean flying() { return shot != null && !shot.finished(); }
+        public void resume(LivingEntity caster) {
+            if (shot == null && pulse == 0) eye = caster.getEyePosition();
+        }
         public final ElementalSpell spell;
         final ElementalCombos.Step hand;
         final Entity target;
@@ -138,16 +143,10 @@ public final class ElementalActions {
         } else if (cast.hand != null && spell.shape().equals("ray")) {
             contacts = needles(p,session,art,cast);
         } else {
-            contacts = spell.role().equals("ward") ? List.of() : targets(p, session, spell, cast);
+            contacts = targets(p, session, spell, cast);
         }
         cast.variantContact = null;
         int pulse=cast.pulse++;
-        if(spell.role().equals("ward")) {
-            ElementalEffects.ward(p,spell,cast.charges,art.red(),art.green(),art.blue());
-            if(spell.push()>0)for(var target:LockedSwordTargets.inArray(p,session,p.position(),spell.radius(),spell.targets()))push(p,target,spell.push());
-            LoggerFactory.getLogger(ElementalActions.class).info("ELEMENTAL player={} result=ward art={} charges={} reduction={}",CombatCaster.name(p),art.id(),cast.charges,spell.wardFraction());
-            return true;
-        }
         double scale = 1;
         if (spell.role().equals("burst")) {
             double bonus = HeartPassives.stackBonus(p, HeartPassives.elementalCharge(spell.element()),
@@ -231,17 +230,24 @@ public final class ElementalActions {
                 ?List.of(cast.target):List.of();
         if(spell.shape().equals("field")||spell.shape().equals("burst")) {
             if(p.position().distanceToSqr(cast.anchor)>spell.range()*spell.range())return List.of();
+            CombatDodgeService.areaShadows(p, cast.anchor, spell.radius());
             return LockedSwordTargets.inArray(p,session,cast.anchor,spell.radius(),spell.targets());
         }
-        if(spell.shape().equals("cone"))return LockedSwordTargets.inArray(p,session,p.position(),spell.footprintRadius(),spell.targets(),
-                e->e.getBoundingBox().getCenter().subtract(p.getEyePosition()).normalize().dot(cast.direction)
-                        >= Math.cos(Math.toRadians(cast.growth.angle(120) / 2)) - 1e-8);
+        if(spell.shape().equals("cone")) {
+            double radius = spell.footprintRadius();
+            java.util.function.Predicate<AABB> cone = box -> box.getCenter().subtract(p.getEyePosition())
+                    .normalize().dot(cast.direction) >= Math.cos(Math.toRadians(cast.growth.angle(120) / 2)) - 1e-8;
+            CombatDodgeService.shadows(p, p.getEyePosition(), (actor, box) -> cone.test(box)
+                    && box.getCenter().distanceToSqr(p.position().add(0, box.getYsize()/2, 0)) <= radius * radius);
+            return LockedSwordTargets.inArray(p,session,p.position(),radius,spell.targets(), e -> cone.test(e.getBoundingBox()));
+        }
         // Fixed initial ray, bounded by actual block collision at resolution as well as per-target LOS.
         Vec3 end=cast.eye.add(cast.direction.scale(spell.range()));
         var wall=p.level().clip(new ClipContext(cast.eye,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         if(wall.getType()==HitResult.Type.BLOCK)end=wall.getLocation();
         final Vec3 finalEnd=end;
         double width=cast.growth.width(ElementalRules.number("aim_width",.05,2));
+        CombatDodgeService.shadows(p, cast.eye, (actor, box) -> box.inflate(width).clip(cast.eye, finalEnd).isPresent());
         var list=CombatCaster.level(p).getEntities(p,new AABB(cast.eye,end).inflate(width+1),e->CombatHitResolver.legalTarget(p,e,session)).stream()
                 .filter(e->LockedSwordTargets.within(p,e,spell.range())&&LockedSwordTargets.visible(p,e)
                         && e.getBoundingBox().inflate(width).clip(cast.eye,finalEnd).isPresent()

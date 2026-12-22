@@ -61,10 +61,14 @@ public final class ClientCombatEvents {
                 ClientCombatEvents::receiveHitConfirm,
                 ClientCombatEvents::receiveImpact);
         CombatDodgeReceiver.install(ClientCombatEvents::receiveDodgeStart);
+        ClientDefense.install();
     }
 
     private ClientCombatEvents() {
     }
+
+    @SubscribeEvent
+    static void beforeTick(ClientTickEvent.Pre event) { ClientDefense.beforeKeys(Minecraft.getInstance()); }
 
     /**
      * Advances the {@link ClientCombatClock} at the end of each client tick in which the level ran
@@ -75,6 +79,7 @@ public final class ClientCombatEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void advanceCombatClock(ClientTickEvent.Post event) {
         ClientCombatClock.Reset reset = ClientCombatClock.endOfTick(Minecraft.getInstance());
+        ClientDefense.tick(Minecraft.getInstance());
         if (reset != null && (ClientCombatState.localActionActive() || ClientCombatState.predictionPending())) {
             LOGGER.info("PAL_SMOKE client_time_jump from={} to={} local={}", reset.from(), reset.to(), reset.local());
         }
@@ -93,6 +98,7 @@ public final class ClientCombatEvents {
         while (ClientCombatKeyMappings.DODGE.consumeClick()) {
             sendDodgeIntent(minecraft, player);
         }
+        ClientDefense.keys(minecraft);
         if (player == null || minecraft.level == null) {
             return;
         }
@@ -188,6 +194,7 @@ public final class ClientCombatEvents {
 
     /** Click and hold share the same empty intent. A tool or an untrained hand stays vanilla. */
     private static boolean attack(LocalPlayer player, long tick) {
+        if (ClientDefense.blocksAttack(player) || ClientDefense.phased(player)) return true;
         var style = CombatStyles.bundled().styleFor(player.getMainHandItem());
         if (style.isPresent()) {
             if (ClientAdvancedArts.canStartBoundSkill()) attack(player,style.get(),tick);
@@ -283,6 +290,7 @@ public final class ClientCombatEvents {
         CombatImpactFx.clear();
         CombatCameraFx.clear();
         CombatDodgeFx.clear();
+        ClientDefense.clear();
         lastAttackIntentTick = Long.MIN_VALUE;
         lastDodgeIntentTick = Long.MIN_VALUE;
         ClientCombatClock.forgetGameTime();
@@ -301,6 +309,7 @@ public final class ClientCombatEvents {
         lastAttackIntentTick = Long.MIN_VALUE;
         // A new level: its entity ids are not the old ones (the server also clears the dodge).
         CombatDodgeFx.clear();
+        ClientDefense.clear();
         ClientCombatState.markLocalDodge(Long.MIN_VALUE);
         lastDodgeIntentTick = Long.MIN_VALUE;
     }
@@ -396,7 +405,7 @@ public final class ClientCombatEvents {
             ClientSwordQi.forgetEntity(payload.attackerEntityId());
         }
         if (player == minecraft.player) {
-            if (payload.reason() == CombatStopReason.COMPLETED) {
+            if (payload.reason() == CombatStopReason.COMPLETED || payload.reason() == CombatStopReason.RECOVERY_DODGE) {
                 ClientCombatState.completeAction(ClientCombatClock.ticks());
             } else {
                 ClientCombatState.clearActionAnimation();
@@ -415,14 +424,13 @@ public final class ClientCombatEvents {
             return;
         }
         Entity entity = minecraft.level.getEntity(payload.entityId());
-        if (!(entity instanceof AbstractClientPlayer player)) {
-            return;
-        }
         long elapsed = ClientCombatClock.elapsedSinceServer(payload.startTick());
         long localStart = ClientCombatClock.localTickAgo(elapsed);
         if (CombatDodgeFx.remainingTicks(localStart, payload.durationTicks(), ClientCombatClock.ticks()) <= 0) {
             return;
         }
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living) ClientDefense.dodge(living, payload, localStart);
+        if (!(entity instanceof AbstractClientPlayer player)) return;
         CombatDodgeFx.start(player.getId(), localStart, payload.durationTicks(), payload.directionYaw());
         if (player == minecraft.player) {
             ClientCombatState.markLocalDodge(localStart + payload.invulnerableTicks());

@@ -35,6 +35,8 @@ final class LocalSwingTimeline {
         return totalTicks;
     }
 
+    void pause() { startTick++; }
+
     SwingClock clock() {
         return clock;
     }

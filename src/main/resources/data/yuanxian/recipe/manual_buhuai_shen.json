@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:ink_sac"
+    },
+    {
+      "tag": "c:spirit_stones/high_grade"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:obsidian"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:manual_movement_tian",
+    "count": 1,
+    "components": {
+      "yuanxian:technique": "yuanxian:buhuai_shen"
+    }
+  }
+}

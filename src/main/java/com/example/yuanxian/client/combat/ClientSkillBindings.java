@@ -38,12 +38,24 @@ public final class ClientSkillBindings {
     }
     public static String feedback(){return pending()?"保存中…":feedback;}
     public static ResourceLocation handArt() { return current() == null ? SkillBindings.EMPTY : snapshot.handArt(); }
+    public static ResourceLocation defense(boolean guard) {
+        return current() == null ? SkillBindings.EMPTY : guard ? snapshot.guard() : snapshot.dodge();
+    }
+    public static ResourceLocation equippedDefense(boolean guard) {
+        var selected = defense(guard);
+        if (!selected.equals(SkillBindings.AUTO)) return selected;
+        var hotbar = ClientCombatHotbar.latest();
+        if (hotbar == null || snapshot == null || hotbar.entityId() != snapshot.entityId()
+                || !hotbar.dimension().equals(snapshot.dimension())) return SkillBindings.AUTO;
+        return hotbar.slots().get(guard ? CombatHotbarPayload.GUARD_SLOT : 3).technique().orElse(SkillBindings.AUTO);
+    }
     public static void assign(int slot,ResourceLocation id) {
         var old=current();if(old==null || pending())return;
         boolean hand = slot == SkillBindingPayload.HAND;
-        var bindings = hand ? old : slot == SkillBindings.SIZE ? SkillBindings.defaults() : old.with(slot,id);
+        var bindings = slot > SkillBindings.SIZE ? old : slot == SkillBindings.SIZE ? SkillBindings.defaults() : old.with(slot,id);
         pending = new SkillBindingsSnapshotPayload(snapshot.entityId(), snapshot.dimension(), bindings,
-                hand ? id : snapshot.handArt());
+                hand ? id : snapshot.handArt(), slot == SkillBindingPayload.DODGE ? id : snapshot.dodge(),
+                slot == SkillBindingPayload.GUARD ? id : snapshot.guard());
         requestedAt=System.currentTimeMillis();feedback="";
         PacketDistributor.sendToServer(new SkillBindingPayload(slot,id));
     }

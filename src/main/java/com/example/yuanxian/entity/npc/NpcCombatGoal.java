@@ -46,13 +46,15 @@ public final class NpcCombatGoal extends Goal {
             NpcCombatRuntime.disengage(npc); return;
         }
         if (CombatSessionManager.hasAction(npc)) stopWalking();
-        if (NpcSkillRuntime.charging(npc)) { stopWalking(); NpcSkillRuntime.aim(npc,target); return; }
         if (com.example.yuanxian.combat.runtime.CombatDodgeService.isDodging(npc)) { stopWalking(); return; }
         if (npc instanceof RidgeReaverEntity reaver && reaver.guarding()) { stopWalking(); return; }
-        if (CombatReactionService.isStaggered(npc) || now < npc.nextCombatDecision) return;
+        if (CombatReactionService.isStaggered(npc)) return;
+        if (NpcSkillRuntime.charging(npc)) { stopWalking(); NpcSkillRuntime.aim(npc, target); }
+        if (now < npc.nextCombatDecision) return;
         npc.nextCombatDecision = now + rules.decisionTicks();
+        if (NpcSkillRuntime.defend(npc, target)) { stopWalking(); return; }
+        if (NpcSkillRuntime.charging(npc)) return;
         if (CombatSessionManager.hasAction(npc)) {
-            if(NpcSkillRuntime.tryMovement(npc,target)){stopWalking();return;}
             // Buffered input is still checked against the same active/buffer/chain windows.
             if (npc.getHealth() / npc.getMaxHealth() > rules.retreatFraction() && npc.hasLineOfSight(target)
                     && !NpcSkillRuntime.hasReadyOffense(npc,target))

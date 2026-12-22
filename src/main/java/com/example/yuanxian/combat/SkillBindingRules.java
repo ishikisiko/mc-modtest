@@ -15,7 +15,7 @@ import java.util.Optional;
 
 /** Shared classification. Only implemented active executors are assignable. */
 public final class SkillBindingRules {
-    public enum Kind { ART, WAVE, MOVEMENT, FATE, UTILITY, ARMOR_SET, NONE }
+    public enum Kind { ART, WAVE, MOVEMENT, GUARD, FATE, UTILITY, ARMOR_SET, NONE }
     private SkillBindingRules(){}
     public static boolean assignable(ResourceLocation id,java.util.Set<ResourceLocation> learned,TechniqueDefinition definition) {
         var kind=kind(id,definition);
@@ -37,7 +37,10 @@ public final class SkillBindingRules {
         if(ArmorSetRules.skill(id).isPresent())return Kind.ARMOR_SET;
         if(FateAbilityDefinition.find(id).isPresent())return Kind.FATE;
         if(definition==null)return Kind.NONE;
-        if(definition.category()==TechniqueCategory.MOVEMENT && definition.effects().flatMap(e->e.movement()).isPresent())return Kind.MOVEMENT;
+        if (definition.category() == TechniqueCategory.MOVEMENT) {
+            if (definition.effects().flatMap(e -> e.guard()).isPresent()) return Kind.GUARD;
+            if (definition.effects().flatMap(e -> e.movement()).isPresent()) return Kind.MOVEMENT;
+        }
         if(definition.category()!=TechniqueCategory.ACTIVE)return Kind.NONE;
         var active=definition.effects().flatMap(e->e.active());
         if(active.isEmpty())return Kind.NONE;

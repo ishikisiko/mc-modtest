@@ -22,11 +22,13 @@
     "step_quarters": [0, 0, 1, 1, 2],
     "recovery_ticks": [0, 0, 0, 0, -2],
     "dodge_qi_cost": [0, -500, -1000, -1750, -2500],
+    "guard_cap": [0, 500, 1000, 1750, 2500],
     "dodge_cooldown": [0, -300, -600, -1000, -1500],
     "dodge_step_quarters": [0, 0, 0, 0, 2],
     "heart": [0, 400, 800, 1300, 2000]
   },
   "refinement": {
+    "guard_cap": 500,
     "damage": 1400,
     "reach": 1000,
     "reach_cap": 3500,

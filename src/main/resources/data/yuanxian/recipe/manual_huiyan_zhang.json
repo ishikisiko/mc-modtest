@@ -19,7 +19,7 @@
     }
   ],
   "result": {
-    "id": "yuanxian:manual_active_huang",
+    "id": "yuanxian:manual_movement_huang",
     "count": 1,
     "components": {
       "yuanxian:technique": "yuanxian:huiyan_zhang"

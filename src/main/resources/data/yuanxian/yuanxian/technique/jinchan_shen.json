@@ -1,0 +1,21 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.jinchan_shen",
+  "category": "movement",
+  "grade": 3,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:nascent_soul"
+  },
+  "effects": {
+    "guard": {
+      "reduction": 0.45,
+      "ranged": 0.45,
+      "speed": 0.55
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  }
+}

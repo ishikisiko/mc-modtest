@@ -35,6 +35,10 @@ final class EvilCultivatorTechniques {
         }
         boolean matches(AttackStyle style) {
             if (commonHeart()) return true;
+            if (definition.category() == TechniqueCategory.MOVEMENT && school == null) {
+                var guard = definition.effects().flatMap(e -> e.guard());
+                return guard.isEmpty() || guard.get().weapon().isEmpty() || guard.get().weapon().equals(style.family());
+            }
             if (school == null) return false;
             if (style.element() != null) return school.runtime().orElse(null) == SchoolRuntime.SPELL
                     && school.elementLean().contains(style.element());
@@ -74,6 +78,13 @@ final class EvilCultivatorTechniques {
         var learned = new ArrayList<NpcSkillLoadout.Learned>();
         core.ifPresent(entry -> learned.add(new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), false, 1)));
         swordArt.ifPresent(entry -> learned.add(new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), true, 0)));
+        var defense = eligible.stream().filter(entry -> entry.definition().category() == TechniqueCategory.MOVEMENT
+                && entry.definition().previous().isEmpty()).toList();
+        for (boolean guard : List.of(false, true)) {
+            best(defense.stream().filter(entry -> entry.definition().effects().flatMap(e -> e.guard()).isPresent() == guard)
+                    .toList(), npc.getRandom()).ifPresent(entry -> learned.add(
+                            new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), true, 1)));
+        }
         return new NpcSkillLoadout("", core.map(entry -> entry.id().toString()).orElse(""), learned);
     }
 

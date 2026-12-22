@@ -23,7 +23,12 @@ public record TechniqueEffects(
         Optional<Core> core,
         Optional<Active> active,
         Optional<Movement> movement,
-        Optional<Body> body) {
+        Optional<Body> body,
+        Optional<Guard> guard) {
+    public TechniqueEffects(Optional<Core> core, Optional<Active> active,
+                            Optional<Movement> movement, Optional<Body> body) {
+        this(core, active, movement, body, Optional.empty());
+    }
     public static final TechniqueEffects NONE =
             new TechniqueEffects(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 
@@ -31,7 +36,8 @@ public record TechniqueEffects(
             Core.CODEC.optionalFieldOf("core").forGetter(TechniqueEffects::core),
             Active.CODEC.optionalFieldOf("active").forGetter(TechniqueEffects::active),
             Movement.CODEC.optionalFieldOf("movement").forGetter(TechniqueEffects::movement),
-            Body.CODEC.optionalFieldOf("body").forGetter(TechniqueEffects::body)
+            Body.CODEC.optionalFieldOf("body").forGetter(TechniqueEffects::body),
+            Guard.CODEC.optionalFieldOf("guard").forGetter(TechniqueEffects::guard)
     ).apply(instance, TechniqueEffects::new));
 
     public TechniqueEffects {
@@ -39,6 +45,8 @@ public record TechniqueEffects(
         active = Objects.requireNonNull(active, "active");
         movement = Objects.requireNonNull(movement, "movement");
         body = Objects.requireNonNull(body, "body");
+        guard = Objects.requireNonNull(guard, "guard");
+        if (movement.isPresent() && guard.isPresent()) throw new IllegalArgumentException("身法只能占用一个栏位");
     }
 
     public static TechniqueEffects core(String meditationRoute) {
@@ -47,7 +55,7 @@ public record TechniqueEffects(
     }
 
     public boolean isEmpty() {
-        return core.isEmpty() && active.isEmpty() && movement.isEmpty() && body.isEmpty();
+        return core.isEmpty() && active.isEmpty() && movement.isEmpty() && body.isEmpty() && guard.isEmpty();
     }
 
     /** Rejects an effects block that belongs to a category other than {@code category}. */
@@ -56,6 +64,7 @@ public record TechniqueEffects(
         rejectUnless(core.isPresent(), category == TechniqueCategory.CORE, "core", category);
         rejectUnless(active.isPresent(), category == TechniqueCategory.ACTIVE, "active", category);
         rejectUnless(movement.isPresent(), category == TechniqueCategory.MOVEMENT, "movement", category);
+        rejectUnless(guard.isPresent(), category == TechniqueCategory.MOVEMENT, "guard", category);
         rejectUnless(body.isPresent(), category == TechniqueCategory.BODY, "body", category);
     }
 
@@ -154,6 +163,21 @@ public record TechniqueEffects(
                         "effects.movement invulnerable_ticks, qi_cost and cooldown_ticks must be non-negative");
             }
         }
+    }
+
+    /** 护身和闪身共用身法秘籍与熟练度体系，各自拥有独立的装备位。 */
+    public record Guard(double reduction, double ranged, double speed, boolean allAround, boolean casting,
+                        String weapon, double costScale, int reserveTicks) {
+        public static final Codec<Guard> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.doubleRange(0, 1).fieldOf("reduction").forGetter(Guard::reduction),
+                Codec.doubleRange(0, 1).fieldOf("ranged").forGetter(Guard::ranged),
+                Codec.doubleRange(0, 1).fieldOf("speed").forGetter(Guard::speed),
+                Codec.BOOL.optionalFieldOf("all_around", false).forGetter(Guard::allAround),
+                Codec.BOOL.optionalFieldOf("casting", false).forGetter(Guard::casting),
+                Codec.STRING.optionalFieldOf("weapon", "").forGetter(Guard::weapon),
+                Codec.doubleRange(.01, 1).optionalFieldOf("cost_scale", 1.0).forGetter(Guard::costScale),
+                Codec.intRange(0, 1200).optionalFieldOf("reserve_ticks", 0).forGetter(Guard::reserveTicks)
+        ).apply(instance, Guard::new));
     }
 
     /** 炼体: attribute modifiers by attribute id plus a stagger-resistance level. */

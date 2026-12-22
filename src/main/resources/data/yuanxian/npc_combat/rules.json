@@ -7,6 +7,13 @@
   "followRange": 24.0,
   "decisionTicks": 4,
   "reactionTicks": 8,
+  "defenseTraining": {
+    "yuanxian:qi_refining": ["yuanxian:liuyun_bu", "yuanxian:jiefeng_shi"],
+    "yuanxian:foundation_establishment": ["yuanxian:youlong_shen", "yuanxian:chenyue_shen"],
+    "yuanxian:golden_core": ["yuanxian:jinghong_bu", "yuanxian:zhoutian_gangqi"],
+    "yuanxian:nascent_soul": ["yuanxian:zhaoying_shen", "yuanxian:jinchan_shen"],
+    "yuanxian:spirit_transformation": ["yuanxian:taixu_shen", "yuanxian:buhuai_shen"]
+  },
   "pursuitRadius": 24.0,
   "lostTargetTicks": 120,
   "retreatFraction": 0.3,

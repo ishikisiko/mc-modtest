@@ -65,8 +65,8 @@ public record CombatDodgeStartPayload(
         if (entityId < 0 || startTick < 0 || invulnerableTicks < 0 || cooldownTicks < 0) {
             throw new IllegalArgumentException("Dodge start fields must be non-negative");
         }
-        if (!(distance > 0.0F) || !Float.isFinite(distance) || !Float.isFinite(directionYaw)) {
-            throw new IllegalArgumentException("Dodge distance must be positive and finite");
+        if (distance < 0.0F || !Float.isFinite(distance) || !Float.isFinite(directionYaw)) {
+            throw new IllegalArgumentException("Dodge distance must be non-negative and finite");
         }
         if (durationTicks < Math.max(1, invulnerableTicks)) {
             throw new IllegalArgumentException("Dodge duration must cover the invulnerable window");

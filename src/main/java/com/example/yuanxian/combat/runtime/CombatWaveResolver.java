@@ -61,6 +61,11 @@ public final class CombatWaveResolver {
         contacts.sort(Comparator.comparingDouble(Contact::fraction).thenComparingInt(c -> c.target().getId()));
         int remaining = session.remainingTargetCapacity(maximumTargets);
         contacts = CombatTargets.firstDistinct(contacts, contact -> CombatTargets.hitId(contact.target()), remaining);
+        if (remaining > 0) {
+            double stop = contacts.size() >= remaining ? contacts.getLast().fraction() : wall;
+            CombatDodgeService.shadows(player, start, (actor, box) -> CombatHitResolver.legalTarget(player, actor, session)
+                    && contact(start, end, extents, box).orElse(Double.POSITIVE_INFINITY) < stop);
+        }
         return new Resolution(List.copyOf(contacts), start.lerp(end, Math.min(1, wall)), wall <= 1);
     }
     public record Contact(Entity target, double fraction, Vec3 position) {}

@@ -1,6 +1,6 @@
 {
   "translation_key": "cultivation.technique.yuanxian.huiyan_zhang",
-  "category": "active",
+  "category": "movement",
   "grade": 1,
   "elements": [
     "yuanxian:fire"
@@ -10,10 +10,11 @@
     "minimum_realm": "yuanxian:qi_refining"
   },
   "effects": {
-    "active": {
-      "skill": "yuanxian:huiyan_zhang",
-      "qi_cost": 6,
-      "slots": 1
+    "guard": {
+      "reduction": 0.35,
+      "ranged": 0.35,
+      "speed": 0.55,
+      "reserve_ticks": 60
     }
   },
   "study": {

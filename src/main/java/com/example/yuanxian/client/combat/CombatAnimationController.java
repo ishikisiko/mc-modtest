@@ -551,6 +551,7 @@ public final class CombatAnimationController {
                 speed = Math.clamp(charge.get().tick() - controller.getAnimationTicks(), 0.0F, 1.0F);
             } else speed = isLocal(player) ? localRate(player) : clampRate(remoteRate*((lifecycle.phase()==Lifecycle.Phase.MOVE||lifecycle.phase()==Lifecycle.Phase.STOPPING)?actionSpeed:1));
             previousLocomotion = locomotion;
+            if (ClientDefense.dodging(player)) speed = 0;
             float target = lifecycle.allowsLocomotion() || charge.isPresent()
                     ? LocomotionBlend.target(player.walkAnimation.speed())
                     : 0.0F;
@@ -586,6 +587,7 @@ public final class CombatAnimationController {
                 speed = localRate(player);
             }
             locomotionWeight = LocomotionBlend.lerp(previousLocomotion, locomotion, data.getPartialTick());
+            if (ClientDefense.dodging(player)) speed = 0;
             super.setupAnim(data);
         }
 

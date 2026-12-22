@@ -49,7 +49,8 @@ HERITAGE_LENGTH = range(2, 7)
 ID = re.compile(r"[a-z0-9_]+")
 LANG_SECTIONS = ("technique", "school", "heritage")
 STUDY_FIELDS = ("points", "gates", "gate_stability_cost")
-CATALOGUE_FIELDS = ("id", "zh", "category", "grade", "element", "school", "previous", "effects", "learning")
+CATALOGUE_FIELDS = ("id", "zh", "category", "grade", "element", "school", "previous", "effects", "learning",
+                    "description", "manual_materials")
 COMBAT_REL = Path("src/main/resources/data/yuanxian/combat")
 ACTIVE_FIELDS = ("skill", "qi_cost", "slots")
 MOVEMENT_FIELDS = ("dash_distance", "invulnerable_ticks", "qi_cost", "cooldown_ticks")
@@ -218,6 +219,11 @@ def validate_sources(s: Sources) -> list[str]:
             problems.append(f"{where}: unknown fields {sorted(unknown)}")
         if "effects" in row and row.get("category") in CATEGORIES:
             problems.extend(effects_problems(row["effects"], row["category"], f"{where}: effects"))
+        if "manual_materials" in row:
+            materials = row["manual_materials"]
+            if row["category"] != "movement" or not isinstance(materials, list) or not 1 <= len(materials) <= 7 \
+                    or not all(isinstance(v, str) and re.fullmatch(r"#?[a-z0-9_]+:[a-z0-9_/]+", v) for v in materials):
+                problems.append(f"{where}: 身法秘籍材料无效")
         if "learning" in row:
             learning = row["learning"]
             if (not isinstance(learning, dict) or "realm" not in learning
@@ -273,7 +279,10 @@ def effects_problems(effects: Any, category: str, where: str) -> list[str]:
         return [f"{where} must be an object keyed by effect kind"]
     problems: list[str] = []
     for kind, block in effects.items():
-        if kind not in CATEGORIES:
+        if kind == "guard" and category == "movement":
+            if "movement" in effects or not isinstance(block, dict) or not guard_valid(block):
+                problems.append(f"{where}: 护身参数无效，或同一功法同时声明了闪身")
+        elif kind not in CATEGORIES:
             problems.append(f"{where}: unknown effect kind {kind!r} (one of {list(CATEGORIES)})")
         elif kind != category:
             problems.append(f"{where}: a {kind} block is only accepted on a {kind} technique, not {category}")
@@ -286,6 +295,16 @@ def effects_problems(effects: Any, category: str, where: str) -> list[str]:
         elif kind == "movement":
             problems.extend(movement_problems(block, f"{where}.movement"))
     return problems
+
+
+def guard_valid(block: dict) -> bool:
+    fractions = {"reduction", "ranged", "speed"}
+    optional = {"cost_scale", "casting", "all_around", "weapon"}
+    if not fractions <= block.keys() <= fractions | optional:
+        return False
+    return (all(type(block[k]) in (float, int) and 0 < block[k] <= 1 for k in fractions | (block.keys() & {"cost_scale"}))
+            and all(isinstance(block[k], bool) for k in ("casting", "all_around") if k in block)
+            and block.get("weapon", "") in ("", "sword", "spear", "fist"))
 
 
 def _is_int(value: Any) -> bool:
@@ -440,6 +459,8 @@ def movement_problems(block: dict, where: str) -> list[str]:
 def technique_effects(row: dict, s: Sources) -> dict:
     """The category default from ``rules.json`` with the row's blocks laid over it, kinds in canonical order."""
     merged = {**(s.rules["effects"].get(row["category"]) or {}), **(row.get("effects") or {})}
+    if "guard" in merged:
+        return {"guard": merged["guard"]}
     out: dict[str, Any] = {}
     for kind in CATEGORIES:
         if kind not in merged:
@@ -575,6 +596,8 @@ def lang_entries(s: Sources) -> dict[str, str]:
     for section, rows in (("technique", s.techniques), ("school", s.schools), ("heritage", s.heritages)):
         for row in rows:
             out[f"cultivation.{section}.{s.namespace}.{row['id']}"] = row["zh"]
+            if section == "technique" and "description" in row:
+                out[f"combat.{s.namespace}.art.{row['id']}.description"] = row["description"]
     return out
 
 
@@ -631,6 +654,17 @@ def plan(root: Path = ROOT, source_dir: Path = SOURCE_DIR) -> Plan:
                 if stem not in docs and stem not in keep:
                     result.deletions.append(path.relative_to(root))
     result.files[WORLD_SIM_REL / "techniques.json"] = world_sim_techniques(s)
+    for row in s.techniques:
+        if "manual_materials" not in row:
+            continue
+        materials = ["minecraft:book", "minecraft:ink_sac", *row["manual_materials"]]
+        grade = next(name for name, value in s.rules["grades"].items() if value == row["grade"])
+        result.files[DATAPACK_REL.parent / "recipe" / f"manual_{row['id']}.json"] = dump({
+            "type": "minecraft:crafting_shapeless", "category": "misc",
+            "ingredients": [{"tag": item[1:]} if item.startswith("#") else {"item": item} for item in materials],
+            "result": {"id": s.rid("manual_movement_" + grade), "count": 1,
+                       "components": {s.rid("technique"): s.rid(row["id"])}},
+        })
     result.files[WORLD_SIM_REL / "heritages.json"] = world_sim_heritages(s)
     entries = lang_entries(s)
     preserved = {f"cultivation.technique.{s.namespace}.{h}" for h in hand_written}

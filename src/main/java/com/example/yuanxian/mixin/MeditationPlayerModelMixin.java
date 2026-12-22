@@ -20,6 +20,7 @@ public abstract class MeditationPlayerModelMixin {
         if(entity instanceof AbstractClientPlayer player) {
             MeditationPose pose=ClientMeditationMotion.pose(player,Math.clamp(age-player.tickCount,0,1));
             if(pose!=null){pose.apply(model,ClientMeditationMotion.definition());ClientMeditationMotion.observed(player,pose);}
+            else com.example.yuanxian.client.combat.ClientDefense.apply(model, player, Math.clamp(age - player.tickCount, 0, 1));
         }
     }
 }

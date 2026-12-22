@@ -1,0 +1,22 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.youlong_shen",
+  "category": "movement",
+  "grade": 2,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:foundation_establishment"
+  },
+  "effects": {
+    "movement": {
+      "dash_distance": 3.5,
+      "invulnerable_ticks": 5,
+      "qi_cost": 8,
+      "cooldown_ticks": 30
+    }
+  },
+  "study": {
+    "points": 12000,
+    "gates": 1,
+    "gate_stability_cost": 50
+  }
+}

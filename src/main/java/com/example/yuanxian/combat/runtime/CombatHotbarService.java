@@ -41,6 +41,7 @@ public final class CombatHotbarService {
         for(int i=0;i<SkillBindings.SIZE;i++)slots.set(SkillBindings.hudIndex(i),readout(p,SkillBindingService.resolve(p,i)));
         slots.set(2,readout(p,CombatSkillActions.choice(p).map(c->c.technique())));
         slots.set(3,readout(p,CombatDodgeService.currentChoice(p).map(c->c.id())));
+        slots.set(GUARD_SLOT,readout(p,CombatGuardService.currentChoice(p).map(CombatGuardService.Choice::id)));
         return new CombatHotbarPayload(p.getId(),p.level().dimension().location(),
                 BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()),slots);
     }
@@ -85,17 +86,37 @@ public final class CombatHotbarService {
             }
             case MOVEMENT -> {
                 var choice=CombatDodgeService.currentChoice(p,id);if(choice.isEmpty())return locked(technique);
-                var c=choice.get();boolean wind=WindStepRuntime.enabled(p);
-                boolean ground=wind?WindStepRuntime.grounded(p):CombatDodgeService.supported(p);
+                var move=com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(p,id).dodge(choice.get().movement());
+                boolean ground=WindStepRuntime.grounded(p);
                 int remaining=bounded(CombatDodgeService.cooldownRemaining(p));
-                boolean unavailable=blocked || ControlService.isRooted(p) || !CombatSessionManager.canDodgeCancel(p)
-                        || (!ground && !(wind && WindStepRuntime.airChargeAvailable(p)));
-                return slot(technique,state(true,remaining,unavailable),ground || power>=c.movement().qiCost(),
-                        remaining,c.movement().cooldownTicks(),0);
+                boolean rescue=CombatDodgeService.rescueReady(p,id) && (remaining>0 || CombatReactionService.isStunned(p));
+                if (rescue || !ground && WindStepRuntime.airChargeAvailable(p)) remaining=0;
+                boolean unavailable=blocked || ControlService.isRooted(p) || CombatDodgeService.isDodging(p)
+                        || !rescue && CombatReactionService.isStunned(p)
+                        || !ground && com.example.yuanxian.cultivation.fate.FateService.state(p).windStep().airSpent();
+                int cost=(ground ? 0 : move.qiCost()) + (rescue ? DefenseRules.get().specials().get(id.getPath()).cost() : 0);
+                return slot(technique,state(true,remaining,unavailable),power>=cost,
+                        remaining,move.cooldownTicks(),specialProgress(p,id));
+            }
+            case GUARD -> {
+                var choice = CombatGuardService.currentChoice(p).orElse(null);
+                if (choice == null || !choice.usable(p)) return locked(technique);
+                boolean body = choice.named("buhuai_shen");
+                int remaining = body && !CombatGuardService.held(p) ? DefenseRules.remaining(p,id) : 0;
+                var effect = DefenseRules.get().specials().get(id.getPath());
+                int cost = body ? CombatGuardService.held(p) ? 0 : effect.cost() : 1;
+                return slot(technique,state(true,remaining,blocked || CombatReactionService.isStunned(p)),
+                        power >= cost,remaining,body ? effect.cooldown() : 0,specialProgress(p,id));
             }
             default -> {return locked(technique);}
         }
     }
+    private static int specialProgress(ServerPlayer actor, ResourceLocation id) {
+        var effect = DefenseRules.get().specials().get(id.getPath());
+        if (effect == null) return 0;
+        return Math.clamp(100 - DefenseRules.remaining(actor, id) * 100 / effect.cooldown(), 0, 100);
+    }
+
     static int state(boolean learned,int remaining,boolean blocked) {
         return !learned?LOCKED:remaining>0?COOLDOWN:blocked?BLOCKED:READY;
     }

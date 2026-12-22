@@ -32,20 +32,51 @@ public final class CombatDamageService {
 
     private static final ThreadLocal<Entity> DERIVED_TARGET = new ThreadLocal<>();
     private static final ThreadLocal<PrimaryAttribution> PRIMARY = new ThreadLocal<>();
-    private static final class PrimaryAttribution {
+    static final class PrimaryAttribution {
         private final Entity target;
         private final DamageSource source;
         private final String weaponFamily;
         private final HealingRuntime.PrimaryReceipt healing;
+        private final CombatSession.HeartContact cast;
+        private final AttackMoveDefinition move;
+        private final boolean external;
+        private final int depth;
+        private final int freeze;
+        boolean brokePoise;
         private double fraction = 1;
-        private PrimaryAttribution(Entity target, DamageSource source, boolean derived, String weaponFamily) {
+        private PrimaryAttribution(Entity target, DamageSource source, boolean derived, String weaponFamily,
+                                   CombatSession session, AttackMoveDefinition move, int freeze) {
             this.target = target;
             this.source = source;
             this.weaponFamily = weaponFamily;
-            this.healing = !derived && target instanceof LivingEntity living
-                    ? new HealingRuntime.PrimaryReceipt(target, source, RealmArmorRuntime.containerDepth(living) + 1)
-                    : null;
+            this.move = move;
+            this.cast = session.heartContact();
+            this.external = session.isExternal();
+            this.freeze = freeze;
+            this.depth = target instanceof LivingEntity living ? RealmArmorRuntime.containerDepth(living) + 1 : 0;
+            this.healing = !derived && depth > 0 ? new HealingRuntime.PrimaryReceipt(target, source, depth) : null;
         }
+
+        int freeze() { return freeze; }
+        boolean external() { return external; }
+        boolean closeCombat() {
+            if (cast == null || cast.technique() == null || source instanceof WaveSource) return false;
+            return CombatTargetingRules.phase(cast.technique(), 0).geometry() == CombatTargetingRules.Geometry.MELEE;
+        }
+
+        int poise(PoiseRules rules) {
+            if (cast == null) return rules.projectile();
+            int points = !external ? move.reaction().hitstunTicks()
+                    : cast.technique() == null ? rules.handSpell()
+                    : rules.techniques().getOrDefault(cast.technique().getPath(), rules.projectile());
+            return cast.claimPoise(target.getId(), points, rules.castLimit());
+        }
+    }
+
+    static PrimaryAttribution primary(LivingEntity target, DamageSource source) {
+        var hit = PRIMARY.get();
+        return hit != null && hit.target == target && hit.source == source
+                && hit.depth == RealmArmorRuntime.containerDepth(target) ? hit : null;
     }
 
     private CombatDamageService() {
@@ -201,7 +232,8 @@ public final class CombatDamageService {
         var hitWeapon = session.weaponId();
         String hitFamily = hitWeapon == null ? aptitudeFamily : com.example.yuanxian.combat.definition.CombatStyles
                 .bundled().weapon(hitWeapon).flatMap(definition -> definition.family()).orElse(aptitudeFamily);
-        PrimaryAttribution attribution = new PrimaryAttribution(owner, source, derived, hitFamily);
+        PrimaryAttribution attribution = new PrimaryAttribution(owner, source, derived, hitFamily, session, move,
+                elemental || masteryVariant || target != owner ? 0 : feedbackFreezeTicks(move));
         PRIMARY.set(attribution);
         if (derived) DERIVED_TARGET.set(owner); else DERIVED_TARGET.remove();
         RESOLVING_TARGET.set(owner);
@@ -272,7 +304,7 @@ public final class CombatDamageService {
         // A multipart box is not an independently movable body. Keep the part's true contact
         // receipt, but never move/freeze its parent to imitate an ordinary mob reaction.
         if (!elemental && target instanceof LivingEntity living) {
-            CombatReactionService.onHit(living, move, feedbackFreezeTicks(move), impulse, source, session.isExternal());
+            CombatReactionService.onHit(living, attribution.freeze(), impulse, source, attribution.brokePoise);
         } else if (!elemental && owner == target && target.isPushable() && impulse.horizontalDistanceSqr() > 0.0) {
             target.push(impulse.x, Math.max(0.1, impulse.y), impulse.z);
         }

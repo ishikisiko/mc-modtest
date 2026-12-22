@@ -4,6 +4,7 @@ import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.runtime.CombatDamageService;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
+import com.example.yuanxian.combat.runtime.CombatGuardService;
 import com.example.yuanxian.combat.runtime.CombatTargetLock;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.combat.session.AscendantWards;
@@ -52,8 +53,26 @@ public final class CombatEvents {
         NeoForge.EVENT_BUS.addListener(CombatEvents::onServerStopping);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onLivingKnockBack);
         NeoForge.EVENT_BUS.addListener(CombatReactionService::onEntityTickPre);
-        NeoForge.EVENT_BUS.addListener(CombatReactionService::onIncomingDamage);
-        NeoForge.EVENT_BUS.addListener(CombatDodgeService::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, CombatReactionService::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, CombatDodgeService::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, CombatGuardService::incoming);
+        NeoForge.EVENT_BUS.addListener(CombatDodgeService::projectileMoved);
+        NeoForge.EVENT_BUS.addListener(CombatDodgeService::projectileImpact);
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> {
+            CombatDodgeService.tick(event.getServer());
+            CombatGuardService.tick(event.getServer());
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) -> {
+            if (!event.getEntity().level().isClientSide() && (CombatGuardService.blocksAttack(event.getEntity())
+                    || CombatDodgeService.isDodging(event.getEntity()) || CombatReactionService.isStunned(event.getEntity())))
+                event.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem event) -> {
+            if (!event.getEntity().level().isClientSide() && CombatDodgeService.phased(event.getEntity())) event.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start event) -> {
+            if (!event.getEntity().level().isClientSide() && CombatDodgeService.phased(event.getEntity())) event.setCanceled(true);
+        });
         NeoForge.EVENT_BUS.addListener(CombatEvents::onEntityLeaveLevel);
         NeoForge.EVENT_BUS.addListener(CombatEvents::onEntityJoinLevel);
     }
@@ -115,10 +134,11 @@ public final class CombatEvents {
 
     private static void onLivingDamage(LivingDamageEvent.Post event) {
         AscendantWards.tookDamage(event.getEntity(), event.getSource(), event.getNewDamage());
-        if (event.getNewDamage() > 0 && (event.getEntity() instanceof ServerPlayer
-                || event.getEntity() instanceof com.example.yuanxian.entity.npc.NpcEntity)) {
-            CombatSessionManager.onSkillDamage(event.getEntity(), event.getSource());
-        }
+        if (event.getNewDamage() <= 0 || event.getEntity().level().isClientSide()) return;
+        CombatSessionManager.confirmGuard(event.getEntity(), event.getSource());
+        if (com.example.yuanxian.combat.runtime.CombatImpact.direct(event.getEntity(), event.getSource()))
+            CombatDodgeService.hurt(event.getEntity());
+        CombatReactionService.damaged(event.getEntity(), event.getSource(), CombatGuardService.takePoiseScale(event.getEntity()));
     }
 
     private static void onLivingDeath(LivingDeathEvent event) {
@@ -143,7 +163,6 @@ public final class CombatEvents {
         com.example.yuanxian.equipment.traits.InnateGearCombat.tick(event.getServer());
         CombatSessionManager.tick(event.getServer());
         CombatReactionService.tick();
-        CombatDodgeService.tick(event.getServer());
         CombatTargetLock.tick(event.getServer());
         com.example.yuanxian.combat.runtime.CombatHotbarService.tick(event.getServer());
     }
@@ -162,6 +181,7 @@ public final class CombatEvents {
     /** Our hits replace vanilla's hurt knockback with the move's own reaction impulse. */
     private static void onLivingKnockBack(LivingKnockBackEvent event) {
         if (CombatDamageService.isResolvingHit(event.getEntity())
+                || CombatReactionService.steady(event.getEntity(), null)
                 || com.example.yuanxian.combat.session.CombatArtActions.traveling(event.getEntity(),com.example.yuanxian.stats.DamageType.WATER)) {
             event.setCanceled(true);
         } else {

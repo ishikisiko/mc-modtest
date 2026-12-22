@@ -266,6 +266,7 @@ public final class NpcCombatRuntime {
             com.example.yuanxian.cultivation.fate.FateRuntime.tickActor(npc);
             com.example.yuanxian.cultivation.fate.PillAegisRuntime.tickActor(npc);
             NpcCultivationRuntime.tick(npc);
+            NpcSkillRuntime.recoverFromStun(npc);
             if (npc.getTarget() == null && npc.onGround() && !npc.isOnFire() && !npc.isInWater()
                     && npc.level().getGameTime() >= npc.nextRecoveryTick) {
                 npc.nextRecoveryTick = npc.level().getGameTime() + NpcCombatRules.get().healIntervalTicks();

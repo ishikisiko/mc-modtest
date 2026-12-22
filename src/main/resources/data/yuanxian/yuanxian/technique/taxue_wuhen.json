@@ -16,7 +16,7 @@
   },
   "effects": {
     "movement": {
-      "dash_distance": 4.5,
+      "dash_distance": 3.5,
       "invulnerable_ticks": 7,
       "qi_cost": 10,
       "cooldown_ticks": 24

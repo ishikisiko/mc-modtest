@@ -1,0 +1,23 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.buhuai_shen",
+  "category": "movement",
+  "grade": 4,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:spirit_transformation"
+  },
+  "effects": {
+    "guard": {
+      "reduction": 0.5,
+      "ranged": 0.5,
+      "speed": 0.55,
+      "all_around": true,
+      "casting": true
+    }
+  },
+  "study": {
+    "points": 96000,
+    "gates": 3,
+    "gate_stability_cost": 150
+  }
+}

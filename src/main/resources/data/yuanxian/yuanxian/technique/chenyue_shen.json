@@ -1,0 +1,22 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.chenyue_shen",
+  "category": "movement",
+  "grade": 2,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:foundation_establishment"
+  },
+  "effects": {
+    "guard": {
+      "reduction": 0.4,
+      "ranged": 0.4,
+      "speed": 0.55,
+      "casting": true
+    }
+  },
+  "study": {
+    "points": 12000,
+    "gates": 1,
+    "gate_stability_cost": 50
+  }
+}

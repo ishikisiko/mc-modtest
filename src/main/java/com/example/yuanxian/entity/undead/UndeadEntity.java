@@ -2,6 +2,7 @@ package com.example.yuanxian.entity.undead;
 
 import com.example.yuanxian.combat.elemental.ElementalRules;
 import com.example.yuanxian.combat.runtime.CombatActors;
+import com.example.yuanxian.combat.runtime.CombatDodgeService;
 import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.entity.beast.*;
 import com.example.yuanxian.entity.npc.CultivatorEntity;
@@ -34,7 +35,12 @@ public final class UndeadEntity extends BeastEntity {
     private static UndeadRules rules() { return UndeadRules.get(); }
     @Override protected ResourceLocation beastId() { return EntityType.getKey(getType()); }
     public UndeadRules.Variant variant() { return rules().require(beastId().getPath()); }
-    @Override public boolean resistsStagger() { return false; }
+    @Override public boolean strikeNear(int ticks) {
+        var move = shownMove().orElse(null);
+        if (move == null) return false;
+        return variant().action(move.animation()).strikes().stream()
+                .anyMatch(tick -> tick >= runningMoveTick() && tick <= runningMoveTick() + ticks);
+    }
     @Override protected void registerGoals() {
         super.registerGoals();
         targetSelector.addGoal(rules().ticks("cultivator_target_priority"),
@@ -58,20 +64,25 @@ public final class UndeadEntity extends BeastEntity {
     }
     private void melee(UndeadRules.Action action, BeastMoveDefinition move) {
         var hit = move.hit(); int count = 0;
+        CombatDodgeService.shadows(this, getEyePosition(), (actor, box) ->
+                mayHit(actor) && BeastGeometry.hitOverlaps(hit, getX(), getY(), getZ(), lockedMoveYaw(), box)
+                        && inCone(action, box.getCenter()));
         var victims = level().getEntitiesOfClass(LivingEntity.class, BeastGeometry.hitBounds(hit, getX(), getY(), getZ(), lockedMoveYaw()), this::mayHit);
         victims.sort(Comparator.comparingDouble(this::distanceToSqr));
         for (var victim : victims) {
             if (!BeastGeometry.hitOverlaps(hit, getX(), getY(), getZ(), lockedMoveYaw(), victim.getBoundingBox()) || !hasLineOfSight(victim)) continue;
-            if (action.mode().equals("cone")) {
-                Vec3 delta = victim.position().subtract(position()).multiply(1,0,1).normalize();
-                if (delta.dot(BeastGeometry.forward(lockedMoveYaw())) < rules().number("cone_min_dot")) continue;
-            }
+            if (!inCone(action, victim.position())) continue;
             float before = victim.getHealth();
             super.hitVictim(move, victim);
             if (victim.getHealth() < before) applyEffect(victim, action.effect(), before-victim.getHealth(), BeastGeometry.forward(lockedMoveYaw()));
             if (++count >= move.maximumTargets()) break;
         }
         if (action.mode().equals("cone")) particles(position().add(BeastGeometry.forward(lockedMoveYaw()).scale(hit.far()/2)), action.effect());
+    }
+    private boolean inCone(UndeadRules.Action action, Vec3 point) {
+        if (!action.mode().equals("cone")) return true;
+        Vec3 delta = point.subtract(position()).multiply(1,0,1).normalize();
+        return delta.dot(BeastGeometry.forward(lockedMoveYaw())) >= rules().number("cone_min_dot");
     }
     public boolean mayHit(LivingEntity target) { return CombatActors.mayHarm(this, target) && isVictim(target, getTarget()); }
     private void shoot(UndeadRules.Action action, BeastMoveDefinition move) {
@@ -123,6 +134,9 @@ public final class UndeadEntity extends BeastEntity {
             var wall=level().clip(new ClipContext(wave.point,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
             if (wall.getType()!=HitResult.Type.MISS) end=wall.getLocation();
             double radius=rules().number("wave_radius"); int count=0;
+            Vec3 limit = end;
+            CombatDodgeService.shadows(this, wave.point, (actor, box) -> !wave.hit.contains(actor.getUUID())
+                    && mayHit(actor) && box.inflate(radius).clip(wave.point, limit).isPresent());
             for (var victim:level().getEntitiesOfClass(LivingEntity.class,new AABB(wave.point,end).inflate(radius),this::mayHit)) {
                 if (wave.hit.contains(victim.getUUID()) || !hasLineOfSight(victim)) continue;
                 if (victim.getBoundingBox().inflate(radius).clip(wave.point,end).isEmpty() && !victim.getBoundingBox().inflate(radius).contains(wave.point)) continue;
@@ -150,7 +164,11 @@ public final class UndeadEntity extends BeastEntity {
                     if (f.skip.contains(victim.getUUID()) || victim.position().distanceToSqr(f.point)>radius*radius) continue;
                     if (level().clip(new ClipContext(f.point.add(0,rules().number("field_floor_offset"),0),victim.getEyePosition(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getType()!=HitResult.Type.MISS) continue;
                     float before=victim.getHealth();
-                    StatsRuntime.hurt(this,victim,damageSources().mobAttack(this),StatsRuntime.outgoing(this,getAttributeValue(Attributes.ATTACK_DAMAGE),gu?rules().number("field_damage_multiplier"):1));
+                    float damage = StatsRuntime.outgoing(this,getAttributeValue(Attributes.ATTACK_DAMAGE),
+                            gu ? rules().number("field_damage_multiplier") : 1);
+                    try (var scope = gu ? com.example.yuanxian.cultivation.fate.JingangRuntime.periodic() : null) {
+                        StatsRuntime.hurt(this, victim, damageSources().mobAttack(this), damage);
+                    }
                     if (victim.getHealth()<before) applyEffect(victim,gu?"poison":"push",before-victim.getHealth(),victim.position().subtract(f.point).multiply(1,0,1).normalize());
                     if (++count>=rules().ticks("maximum_targets")) break;
                 }
@@ -164,6 +182,7 @@ public final class UndeadEntity extends BeastEntity {
             case "poison" -> victim.addEffect(new MobEffectInstance(MobEffects.POISON,rules().ticks("poison_ticks"),0),this);
             case "leech" -> heal((float)Math.min(rules().number("leech_cap"),lost*rules().number("leech_fraction")));
             case "push" -> {
+                if (CombatReactionService.steady(victim, null)) return;
                 double scale=1-Mth.clamp(victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE),0,1);
                 victim.setDeltaMovement(victim.getDeltaMovement().add(direction.scale(rules().number("push_strength")*scale)).add(0,rules().number("push_lift")*scale,0));
                 victim.hasImpulse=true;victim.hurtMarked=true;

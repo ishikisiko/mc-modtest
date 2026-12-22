@@ -50,6 +50,9 @@ final class TechniqueTiles {
             return PanelAssets.category(TechniqueCategory.ACTIVE);
         var technique = c.technique(id).orElse(null);
         if (technique == null) return PanelAssets.technique(id, null);
+        if (technique.category() == TechniqueCategory.MOVEMENT && technique.effects().isPresent())
+            return new PanelAssets.Icon(ResourceLocation.fromNamespaceAndPath(id.getNamespace(),
+                    "textures/gui/advanced_arts/" + id.getPath() + ".png"), 32);
         var texture = ManualIcons.texture(id, technique);
         return texture != null ? new PanelAssets.Icon(texture, ManualIcons.SIZE) : PanelAssets.technique(id, technique.category());
     }
@@ -73,6 +76,8 @@ final class TechniqueTiles {
         String bound = "";
         var config = ClientSkillBindings.current();
         if (config != null) {
+            if (hit.id().equals(ClientSkillBindings.equippedDefense(false))) bound = "闪";
+            if (hit.id().equals(ClientSkillBindings.equippedDefense(true))) bound = "护";
             for (int i = 0; i < config.slots().size(); i++) {
                 if (config.slots().get(i).equals(hit.id())) {
                     bound = com.example.yuanxian.client.combat.ClientCombatKeyMappings.SKILL_KEYS.get(i).getTranslatedKeyMessage().getString();
@@ -158,6 +163,28 @@ final class TechniqueTiles {
         } else {
             HeartTechniques.method(d).ifPresent(heart -> heartDetails(lines, c, d, heart));
         }
+        if (d.category() == TechniqueCategory.MOVEMENT) {
+            var growth = com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(c.profile(), id, d);
+            var rules = com.example.yuanxian.combat.runtime.DefenseRules.get();
+            d.effects().flatMap(e -> e.movement()).ifPresent(base -> {
+                var move = growth.dodge(base);
+                lines.add(Component.literal("闪身 · 保护 " + move.invulnerableTicks() + " 刻 · 冷却 "
+                        + move.cooldownTicks() + " 刻 · 空闪耗灵 " + move.qiCost()));
+            });
+            d.effects().flatMap(e -> e.guard()).ifPresent(guard -> {
+                String zone = guard.allAround() ? "全身" : "正面";
+                String rate = Math.round(guard.reduction()*100) + "%";
+                if (guard.ranged() != guard.reduction()) rate = "近战 " + rate + "，远程 " + Math.round(guard.ranged()*100) + "%";
+                lines.add(Component.literal("护身 · " + zone + "减伤 " + rate));
+                if (!id.getPath().equals("buhuai_shen"))
+                    lines.add(Component.literal("单次上限 " + Math.round(growth.guardCap(rules.guardCap()))
+                            + (guard.casting() ? " · 可以出招" : "")));
+            });
+            lines.add(Component.translatable("combat." + id.getNamespace() + ".art." + id.getPath() + ".description"));
+            var effect = rules.specials().get(id.getPath());
+            if (effect != null) lines.add(Component.literal((effect.cost() == 0 ? "" : "触发耗灵 " + effect.cost() + " · ")
+                    + "间隔 " + effect.cooldown() / 20.0 + " 秒"));
+        }
         ArtDefinition.find(id).ifPresent(art->{
             lines.add(Component.translatable("combat."+id.getNamespace()+".art."+id.getPath()+".description"));
             art.realmTimeline().ifPresent(spec -> {
@@ -177,6 +204,8 @@ final class TechniqueTiles {
                 lines.add(Component.literal(range));
             });
             lines.add(Component.literal("灵力 "+art.qiCost()+" · 冷却 "+String.format(Locale.ROOT,"%.1f",art.cooldownTicks()/20.0)+" 秒"));
+            int poise = com.example.yuanxian.combat.runtime.PoiseRules.get().techniques().getOrDefault(id.getPath(), 0);
+            if (poise > 0) lines.add(Component.literal("每段削韧 " + poise));
         });
         if(!d.isCore() && SkillBindingRules.kind(id,d)==SkillBindingRules.Kind.NONE)
             lines.add(Component.literal("此功法没有主动施放入口"));

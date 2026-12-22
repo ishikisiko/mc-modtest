@@ -294,6 +294,15 @@ public class TechniqueManualItem extends Item {
             return;
         }
         TechniqueDefinition definition = catalog.technique(techniqueId).orElseThrow();
+        if (definition.category() == TechniqueCategory.MOVEMENT) {
+            boolean guard = definition.effects().flatMap(e -> e.guard()).isPresent();
+            tooltip.add(Component.literal(guard ? "护身 · " : "闪身 · ").append(Component.translatable(
+                    "combat." + techniqueId.getNamespace() + ".art." + techniqueId.getPath() + ".description"))
+                    .withStyle(ChatFormatting.AQUA));
+            definition.previous().flatMap(catalog::technique).ifPresent(previous ->
+                    tooltip.add(Component.literal("需先学会").append(Component.translatable(previous.translationKey()))
+                            .withStyle(ChatFormatting.GRAY)));
+        }
         definition.school().ifPresent(schoolId -> tooltip.add(Component.translatable(TOOLTIP_KEY + "school",
                 catalog.school(schoolId)
                         .<Component>map(school -> Component.translatable(school.translationKey()))

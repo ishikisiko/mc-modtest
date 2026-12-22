@@ -32,15 +32,14 @@ public final class ArtHitResolver {
         List<CombatHitResolver.TargetContact> result = new ArrayList<>();
         int remaining = session.remainingTargetCapacity(phase.targets());
         if (remaining == 0) return List.of();
-        for (Entity target : CombatCaster.level(player).getEntities(player,broad,
-                entity -> CombatHitResolver.legalTarget(player,entity,session))) {
-            AABB box = target.getBoundingBox();
-            if (!ArtMath.inReach(origin.x,origin.z,box.minX,box.minZ,box.maxX,box.maxZ,reach)) continue;
+        java.util.function.Function<AABB, Vec3> intersection = box -> {
+            if (!broad.intersects(box)) return null;
+            if (!ArtMath.inReach(origin.x,origin.z,box.minX,box.minZ,box.maxX,box.maxZ,reach)) return null;
             Vec3 contact = box.getCenter();
             if (phase.shape().equals("line")) {
                 Vec3 extents = CombatWaveResolver.extents(forward, yaw, phase.width() * .5, phase.halfHeight());
                 var intersection = CombatWaveResolver.contact(origin, origin.add(forward.scale(reach)), extents, box);
-                if (intersection.isEmpty()) continue;
+                if (intersection.isEmpty()) return null;
                 contact = origin.add(forward.scale(reach * intersection.getAsDouble()));
             } else if (phase.shape().equals("fan")) {
                 Vec3 delta = contact.subtract(origin);
@@ -48,15 +47,22 @@ public final class ArtHitResolver {
                         + (Math.abs(localUp.x) * box.getXsize() + Math.abs(localUp.z) * box.getZsize()) * .5;
                 if (Math.abs(delta.dot(localUp)) > phase.halfHeight() + verticalExtent
                         || Math.abs(Math.atan2(delta.dot(right), delta.dot(forward))) > Math.toRadians(phase.arc() * .5))
-                    continue;
+                    return null;
             }
             // Trace to an actual point inside the target, not an inflated envelope in front of a wall.
             Vec3 surface = new Vec3(Math.max(box.minX,Math.min(box.maxX,contact.x)),
                     Math.max(box.minY,Math.min(box.maxY,pitch == 0 ? origin.y : contact.y)),Math.max(box.minZ,Math.min(box.maxZ,contact.z)));
             BlockHitResult hit = player.level().clip(new ClipContext(origin,surface,
                     ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
-            if (hit.getType()==HitResult.Type.BLOCK && hit.getLocation().distanceToSqr(origin)+.0001 < surface.distanceToSqr(origin)) continue;
-            result.add(new CombatHitResolver.TargetContact(target,surface.distanceToSqr(origin),surface));
+            if (hit.getType()==HitResult.Type.BLOCK && hit.getLocation().distanceToSqr(origin)+.0001 < surface.distanceToSqr(origin)) return null;
+            return surface;
+        };
+        CombatDodgeService.shadows(player, origin, (actor, box) ->
+                CombatHitResolver.legalTarget(player, actor, session) && intersection.apply(box) != null);
+        for (Entity target : CombatCaster.level(player).getEntities(player,broad,
+                entity -> CombatHitResolver.legalTarget(player,entity,session))) {
+            Vec3 surface = intersection.apply(target.getBoundingBox());
+            if (surface != null) result.add(new CombatHitResolver.TargetContact(target, surface.distanceToSqr(origin), surface));
         }
         result.sort(Comparator.comparingDouble(CombatHitResolver.TargetContact::distanceSquared)
                 .thenComparingInt(c -> c.target().getId()));

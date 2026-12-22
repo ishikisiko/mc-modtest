@@ -1,5 +1,7 @@
 package com.example.yuanxian.combat.runtime;
 
+import com.example.yuanxian.combat.network.DefenseState;
+
 import com.example.yuanxian.combat.CombatParticles;
 import com.example.yuanxian.combat.CombatSounds;
 import com.example.yuanxian.combat.definition.AttackMoveDefinition;
@@ -121,5 +123,44 @@ public final class CombatFeedbackService {
                 0.05,
                 0.1 + Math.abs(forward.z) * 0.6,
                 0.02);
+    }
+
+    public static void perfect(LivingEntity actor, net.minecraft.world.phys.AABB shadow) {
+        var level = CombatCaster.level(actor);
+        var center = shadow.getCenter();
+        level.playSound(null, actor.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                SoundSource.PLAYERS, .85f, 1.75f);
+        // 起点留下一道人形轮廓，命中反馈与起闪时的脚下尘雾分开。
+        for (int row = 0; row < 10; row++) {
+            double width = shadow.getXsize() * (row > 7 ? .32 : row >= 5 ? .58 : .36);
+            double y = shadow.minY + shadow.getYsize() * (row + .5) / 10;
+            var side = Vec3.directionFromRotation(0, actor.getYRot() + 90).scale(width);
+            for (int sign : new int[]{-1, 1})
+                level.sendParticles(ParticleTypes.END_ROD, center.x + side.x * sign, y, center.z + side.z * sign,
+                        1, .015, .015, .015, .012);
+        }
+    }
+
+    public static void phase(LivingEntity actor) {
+        CombatCaster.level(actor).sendParticles(ParticleTypes.REVERSE_PORTAL, actor.getX(), actor.getY() + .85,
+                actor.getZ(), 5, .24, .46, .24, .025);
+    }
+
+    static void posture(LivingEntity actor, net.minecraft.resources.ResourceLocation id, DefenseState.Pose pose) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor, new DefenseState(actor.getId(), id, pose));
+    }
+
+    static void guard(LivingEntity actor, net.minecraft.resources.ResourceLocation id, boolean raised) {
+        posture(actor, id, raised ? DefenseState.Pose.RAISE : DefenseState.Pose.LOWER);
+    }
+
+    static void block(LivingEntity actor, net.minecraft.resources.ResourceLocation id, boolean parry) {
+        posture(actor, id, DefenseState.Pose.BLOCK);
+        var level = CombatCaster.level(actor);
+        var at = actor.position().add(0, actor.getBbHeight() * .6, 0).add(Vec3.directionFromRotation(0, actor.getYRot()).scale(.6));
+        level.playSound(null, actor.blockPosition(), net.minecraft.sounds.SoundEvents.SHIELD_BLOCK,
+                SoundSource.PLAYERS, .65f, parry ? 1.7f : 1.12f);
+        level.sendParticles(parry ? ParticleTypes.CRIT : ParticleTypes.ENCHANTED_HIT,
+                at.x, at.y, at.z, parry ? 12 : 5, .2, .2, .12, .13);
     }
 }

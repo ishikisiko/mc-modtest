@@ -96,6 +96,8 @@ final class ElementalTravel {
         return traveling && spell.element() == element && !finished && CombatCaster.active(caster);
     }
 
+    boolean moving() { return traveling && !finished; }
+
     /** Return true only for visible launch/arrival cues, not once per intermediate frame. */
     boolean resolve(CombatSession session, int frame, double base, TechniqueCombatGrowth growth) {
         int step = frame - spell.windup();

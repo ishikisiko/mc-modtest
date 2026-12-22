@@ -55,6 +55,16 @@ public final class CombatSkillActions {
     static boolean charging(LivingEntity player) {
         Entry e = ENTRIES.get(player.getUUID()); return e != null && e.state().charging();
     }
+
+    static int chargeTicks(LivingEntity actor) {
+        Entry e = ENTRIES.get(actor.getUUID());
+        return e != null && e.state().charging() ? e.state().skill().chargeTicks() : 0;
+    }
+
+    static CombatSkillSession charge(LivingEntity actor) {
+        Entry e = ENTRIES.get(actor.getUUID());
+        return e != null && e.state().charging() ? e.state() : null;
+    }
     static Optional<Choice> choose(Collection<ResourceLocation> learned,
             Function<ResourceLocation, Optional<TechniqueDefinition>> lookup,
             Function<ResourceLocation, Optional<String>> schoolFamily,
@@ -136,7 +146,8 @@ public final class CombatSkillActions {
         Entry e = ENTRIES.get(player.getUUID());
         if (e == null || !e.state().charging()) return;
         player.setSprinting(false);
-        if (e.state().full(CombatCaster.level(player).getGameTime())) CombatSessionManager.handleReleaseIntent(player);
+        if (e.state().releasePending() || e.state().full(CombatCaster.level(player).getGameTime()))
+            CombatSessionManager.handleReleaseIntent(player);
     }
     static Optional<CombatSession.StartEvent> release(LivingEntity player, CombatSession session) {
         Entry e = ENTRIES.get(player.getUUID());
@@ -163,6 +174,8 @@ public final class CombatSkillActions {
                         com.example.yuanxian.combat.runtime.CombatDisciplines.consume(player, "sword") * state.growthDamageMultiplier(), 0), now,
                 net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()),
                 e.dimension(), player.getYRot(), cost > 0, new CombatSession.HeartContact(state.technique(), cost));
+        if (state.braced()) session.heartContact().brace();
+        if (state.usedDodge()) session.heartContact().dodge();
         FLIGHTS.put(player.getUUID(), new Flight(state, session.waveLedger(), CombatDamageService.WaveWeapon.capture(player)));
         // Metadata precedes START so the client can use skill timing for the ordinary release clip.
         send(player, state, Phase.RELEASED, state.origin(), state.direction());

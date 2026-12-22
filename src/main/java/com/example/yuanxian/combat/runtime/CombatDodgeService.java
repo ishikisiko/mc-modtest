@@ -1,14 +1,20 @@
 package com.example.yuanxian.combat.runtime;
 
-import com.example.yuanxian.combat.CombatMode;
+import com.example.yuanxian.combat.foundation.ControlService;
+import com.example.yuanxian.combat.session.CombatSessionManager.DodgeTiming;
+import com.example.yuanxian.cultivation.fate.FateActors;
+import com.example.yuanxian.cultivation.fate.FateService;
+import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.equipment.immortal.ArmorSetCombat;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import com.example.yuanxian.combat.CombatService;
 import com.example.yuanxian.combat.DodgeDirection;
 import com.example.yuanxian.combat.network.CombatDodgeStartPayload;
+import com.example.yuanxian.combat.network.DefenseState;
 import com.example.yuanxian.combat.session.CombatSessionManager;
-import com.example.yuanxian.cultivation.CultivationProfile;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
-import com.example.yuanxian.cultivation.growth.TechniqueGrowthRuntime;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
@@ -19,9 +25,7 @@ import com.example.yuanxian.cultivation.fate.WindStepRuntime;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -38,27 +42,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.BooleanSupplier;
 
-/**
- * Server-authoritative 身法 dodge. The client sends only the key press and its eight-way movement
- * input; the server decides everything else:
- *
- * <ol>
- *   <li>preconditions: cultivation combat mode, alive, not spectating, sleeping, using an item,
- *       riding or meditating, and on the ground (as an action step);</li>
- *   <li>the technique: the highest-grade learned movement technique with a movement effect (ties go
- *       to the smaller id), whose data gives distance, invulnerable ticks and cooldown;</li>
- *   <li>the per-player cooldown;</li>
- *   <li>a running attack may be cancelled only in its recovery ({@code CombatStopReason.DODGED});</li>
- *   <li>a collision- and support-safe impulse exactly like {@link CombatStepService};</li>
- *   <li>the invulnerable window, during which {@link #onIncomingDamage} cancels damage (except
- *       sources tagged {@code bypasses_invulnerability}) and attack intents are refused;</li>
- *   <li>one mastery point on the technique, the presentation broadcast, sound and particles, and a
- *       {@code DODGE_DEBUG} log line the capture tooling parses.</li>
- * </ol>
- *
- * <p>Legacy ground dodges remain free. Wind-step air dodges pay the selected movement's
- * {@code qi_cost}, and share both their in-memory and saved cooldown with ground dodges.
- */
+/** 服务器统一处理按键和修士意图、出招暂停、位移、空闪次数与完美闪避。 */
 public final class CombatDodgeService {
     private static final Logger LOGGER = LoggerFactory.getLogger(CombatDodgeService.class);
 
@@ -92,270 +76,356 @@ public final class CombatDodgeService {
         }
     }
 
-    /**
-     * One player's dodge state, all in server game ticks.
-     *
-     * @param startTick         the tick the dodge started
-     * @param invulnerableUntil first tick no longer protected (exclusive end of the window)
-     * @param presentationEnd   first tick after the presentation
-     * @param readyTick         first tick a new dodge is accepted
-     * @param techniqueId       the technique used
-     */
-    record DodgeState(
-            long startTick,
-            long invulnerableUntil,
-            long presentationEnd,
-            long readyTick,
-            ResourceLocation techniqueId) {
+    private static final Map<UUID, Pending> PENDING = new HashMap<>();
+    private static final Map<UUID, Long> HURT_AT = new HashMap<>();
+    private static final Map<UUID, Long> HELD_UNTIL = new HashMap<>();
+    private record Pending(long revision, ResourceLocation technique, DodgeDirection direction) {}
+
+    /** 本次闪身的判定影只参与相交测试，不生成可被锁定、挡箭或承伤的实体。 */
+    static final class DodgeState {
+        final long startTick;
+        long invulnerableUntil;
+        final long presentationEnd;
+        long readyTick;
+        final ResourceLocation techniqueId;
+        AABB shadow;
+        boolean airborne, continuing, perfect, phase;
+        UUID echoSource;
+        long echoUntil;
+        int echoes;
+
+        DodgeState(long start, long end, long presentationEnd, long ready, ResourceLocation id) {
+            this.startTick = start;
+            this.invulnerableUntil = end;
+            this.presentationEnd = presentationEnd;
+            this.readyTick = ready;
+            this.techniqueId = id;
+        }
+
         boolean expired(long now) {
             return now >= windowEnd(invulnerableUntil, com.example.yuanxian.combat.art.LockedSwordDefinition.defence().tailTicks())
-                    && now >= presentationEnd && now >= readyTick;
+                    && now >= presentationEnd && now >= readyTick && now >= echoUntil;
+        }
+
+        boolean perfectWindow(long now) {
+            return !perfect && !phase && now >= startTick && now < invulnerableUntil
+                    && now - startTick < DefenseRules.get().perfectTicks();
         }
     }
 
-    /**
-     * Vertical motion of the dash impulse. A flat impulse (y = 0) leaves the client's next
-     * {@code move} without a vertical collision, so for one tick it reports {@code onGround=false}
-     * and uses air friction (0.91 instead of block friction x 0.91); the capture measured a 4.5-block
-     * dash travelling 5.39 blocks and a dodge asked one tick after an attack step rejected as
-     * airborne. A slight downward press keeps the body grounded, so the drag compensation of
-     * {@link CombatStepService#impulseForDistance} holds every tick.
-     */
     static final double GROUND_PRESS = -0.1;
-    /** How far below the feet {@link #supported} looks for a block (covers the one-tick flag glitch). */
-    static final double SUPPORT_PROBE = 0.25;
 
-    /**
-     * Grounded by the client's flag, or by geometry: a block within {@link #SUPPORT_PROBE} below the
-     * feet. The geometry covers the tick after a flat step impulse, when the flag is false although
-     * the body never left the floor; a jumping or falling body has nothing that close below it.
-     */
-    static boolean supported(ServerPlayer player) {
-        if (player.onGround()) {
+    public static boolean handleIntent(ServerPlayer actor, DodgeDirection direction) {
+        return handleIntent(actor, direction, null);
+    }
+
+    public static boolean handleIntent(LivingEntity actor, DodgeDirection direction, ResourceLocation requested) {
+        long now = actor.level().getGameTime();
+        if (!(actor instanceof ServerPlayer || actor instanceof NpcEntity)) return false;
+        boolean grounded = WindStepRuntime.grounded(actor);
+        var precondition = preconditionFailure(actor.isAlive() && !actor.isRemoved(),
+                com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(actor)
+                        || actor.isSpectator() || actor.isSleeping() || actor.isUsingItem() || actor.isPassenger()
+                        || actor instanceof ServerPlayer player && MeditationManager.status(player).state().active()
+                        || ControlService.isRooted(actor) || isDodging(actor),
+                CombatCaster.active(actor), grounded || !FateService.state(actor).windStep().airSpent());
+        if (precondition.isPresent()) return reject(actor, now, precondition.get());
+
+        Choice choice = requested == null && actor instanceof ServerPlayer player
+                ? currentChoice(player).orElse(null) : currentChoice(actor, requested).orElse(null);
+        if (choice == null) return reject(actor, now, Rejection.NO_TECHNIQUE);
+        var id = choice.id();
+        var timing = CombatSessionManager.dodgeTiming(actor);
+        boolean rescue = rescueReady(actor, id) && (!WindStepRuntime.cooldownReady(actor) || CombatReactionService.isStunned(actor));
+        if (!rescue && CombatReactionService.isStaggered(actor)) return reject(actor, now, Rejection.STATE);
+        if (!rescue && !WindStepRuntime.cooldownReady(actor) && (grounded || !WindStepRuntime.airChargeAvailable(actor)))
+            return reject(actor, now, Rejection.COOLDOWN);
+        if (timing == DodgeTiming.WAIT_FOR_STRIKE) {
+            PENDING.putIfAbsent(actor.getUUID(), new Pending(CombatSessionManager.currentRevision(actor.getUUID()), id, direction));
             return true;
         }
-        return !player.level().noCollision(player, player.getBoundingBox().move(0.0, -SUPPORT_PROBE, 0.0));
-    }
 
-    /** A dodge key press with the movement input it was pressed with. Returns whether it started. */
-    public static boolean handleIntent(ServerPlayer player, DodgeDirection direction) {return handleIntent(player,direction,null);}
-    public static boolean handleIntent(ServerPlayer player,DodgeDirection direction,ResourceLocation requested) {
-        Objects.requireNonNull(player, "player");
-        Objects.requireNonNull(direction, "direction");
-        long now = player.serverLevel().getGameTime();
-        boolean windStep = WindStepRuntime.enabled(player);
-        // The wind-step charge must not be bypassed by a forged onGround packet.
-        boolean grounded = windStep ? WindStepRuntime.grounded(player) : supported(player);
-        boolean airDodge = !grounded && windStep;
-
-        // 1. Preconditions.
-        Optional<Rejection> precondition = preconditionFailure(
-                player.isAlive() && !player.isRemoved(),
-                com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(player) || player.isSpectator() || player.isSleeping() || player.isUsingItem() || player.isPassenger()
-                        || MeditationManager.status(player).state().active()
-                        || com.example.yuanxian.combat.foundation.ControlService.isRooted(player),
-                CombatService.getMode(player) == CombatMode.CULTIVATION,
-                grounded || (airDodge && WindStepRuntime.airChargeAvailable(player)));
-        if (precondition.isPresent()) {
-            return reject(player, now, precondition.get());
-        }
-
-        // 2. The technique.
-        CultivationProfile profile = CultivationService.getProfile(player);
-        Optional<Choice> choice = requested==null?currentChoice(player):currentChoice(player,requested);
-        if (choice.isEmpty()) {
-            return reject(player, now, Rejection.NO_TECHNIQUE);
-        }
-        TechniqueEffects.Movement movement = TechniqueCombatGrowth.of(player, choice.get().id()).dodge(choice.get().movement());
-
-        // 3. Cooldown.
-        DodgeState previous = STATES.get(player.getUUID());
-        if ((previous != null && !ready(now, previous.readyTick())) || !WindStepRuntime.cooldownReady(player)) {
-            return reject(player, now, Rejection.COOLDOWN);
-        }
-
-        // 4. The attack session: only an action's recovery can be cancelled. Checked before the
-        // impulse so that a blocked dodge never costs the player a running attack.
-        if (!CombatSessionManager.canDodgeCancel(player)) {
-            return reject(player, now, Rejection.TIMING);
-        }
-
-        // 5. The impulse.
-        float yaw = Mth.wrapDegrees(direction.worldYaw(player.getYRot()));
+        var movement = TechniqueCombatGrowth.of(actor, id).dodge(choice.movement());
+        var rules = DefenseRules.get();
+        int rescueCost = rescue ? rules.specials().get(id.getPath()).cost() : 0;
+        if (CombatCaster.power(actor) < rescueCost + (grounded ? 0 : movement.qiCost()))
+            return reject(actor, now, Rejection.NO_POWER);
+        float yaw = Mth.wrapDegrees(direction.worldYaw(actor.getYRot()));
         Vec3 forward = forward(yaw);
-        double distance = airDodge
-                ? CombatStepService.safeAirDistance(player, forward, movement.dashDistance())
-                : CombatStepService.safeDistance(player, forward,
-                        com.example.yuanxian.equipment.immortal.ArmorSetCombat.dodgeDistance(player, movement.dashDistance()), SUPPORT_DEPTH);
-        if (!(distance > 0.0)) {
-            return reject(player, now, Rejection.BLOCKED);
-        }
-        if (airDodge && !hasAirDodgePower(player, movement.qiCost()))
-            return reject(player, now, Rejection.NO_POWER);
-        if (airDodge) {
-            Vec3 destination = player.position().add(forward.scale(distance));
-            Optional<Rejection> failure = commitAirDodge(
-                    () -> CultivationService.spendSpiritualPower(player, movement.qiCost()),
-                    () -> CombatSessionManager.tryDodgeCancel(player),
-                    () -> CultivationService.recoverSpiritualPower(player, movement.qiCost()),
-                    () -> teleportAirborne(player, destination));
-            if (failure.isPresent()) return reject(player, now, failure.get());
+        double requestedDistance = timing == DodgeTiming.PAUSE ? rules.combatDistance() : movement.dashDistance();
+        if (grounded && timing != DodgeTiming.PAUSE && actor instanceof ServerPlayer player)
+            requestedDistance = ArmorSetCombat.dodgeDistance(player, requestedDistance);
+        double distance = grounded ? CombatStepService.supportedGroundDistance(actor, forward, requestedDistance, SUPPORT_DEPTH)
+                : CombatStepService.safeAirDistance(actor, forward, requestedDistance);
+        var origin = actor.position();
+        var shadow = actor.getBoundingBox();
+        if (!grounded) {
+            var failure = commitAirDodge(
+                    () -> movement.qiCost() == 0 || CombatCaster.spend(actor, movement.qiCost()),
+                    () -> !rescue || DefenseRules.trigger(actor, id),
+                    () -> CombatCaster.recover(actor, movement.qiCost()),
+                    () -> {
+                        CombatSessionManager.startDodge(actor, timing);
+                        if (rescue) CombatReactionService.cleanse(actor);
+                        teleportAirborne(actor, origin.add(forward.scale(distance)));
+                    });
+            if (failure.isPresent()) return reject(actor, now, failure.get());
         } else {
-            if (!CombatSessionManager.tryDodgeCancel(player)) return reject(player, now, Rejection.TIMING);
+            if (rescue && !DefenseRules.trigger(actor, id)) return reject(actor, now, Rejection.NO_POWER);
+            CombatSessionManager.startDodge(actor, timing);
+            if (rescue) CombatReactionService.cleanse(actor);
             double speed = CombatStepService.impulseForDistance(distance);
-            player.setDeltaMovement(forward.x * speed, GROUND_PRESS, forward.z * speed);
-            com.example.yuanxian.equipment.immortal.ArmorSetCombat.groundDodge(player, direction, player.position());
+            actor.setDeltaMovement(forward.x * speed, GROUND_PRESS, forward.z * speed);
+            if (actor instanceof ServerPlayer player) ArmorSetCombat.groundDodge(player, direction, origin);
         }
-        com.example.yuanxian.quickuse.QuickUseRuntime.interrupt(player);
-        player.hurtMarked = true;
-        player.setSprinting(false);
-
-        // 6. The window.
-        int invulnerableTicks = movement.invulnerableTicks();
-        int durationTicks = durationTicks(invulnerableTicks);
-        int cooldownTicks = movement.cooldownTicks();
-        WindStepRuntime.onSuccessfulDodge(player, airDodge, cooldownTicks);
-        ResourceLocation techniqueId = choice.get().id();
-        STATES.put(player.getUUID(), new DodgeState(
-                now,
-                windowEnd(now, invulnerableTicks),
-                windowEnd(now, durationTicks),
-                windowEnd(now, cooldownTicks),
-                techniqueId));
-
-        // 7. Mastery.
-        TechniqueGrowthRuntime.award(player, techniqueId);
-
-        // 8. Presentation.
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
-                player,
-                new CombatDodgeStartPayload(
-                        player.getId(),
-                        Math.max(0L, now),
-                        yaw,
-                        (float) distance,
-                        invulnerableTicks,
-                        durationTicks,
-                        cooldownTicks,
-                        techniqueId));
-        CombatFeedbackService.dodge(player, forward);
-
-        // 9. Log.
-        LOGGER.info(startedLine(
-                player.getGameProfile().getName(), now, techniqueId, direction, yaw, distance,
-                invulnerableTicks, cooldownTicks));
+        if (actor instanceof ServerPlayer player) com.example.yuanxian.quickuse.QuickUseRuntime.interrupt(player);
+        if (actor instanceof NpcEntity npc) npc.getNavigation().stop();
+        actor.hurtMarked = true;
+        actor.setSprinting(false);
+        int protection = movement.invulnerableTicks();
+        int duration = durationTicks(protection);
+        int cooldown = rescue ? 0 : movement.cooldownTicks();
+        WindStepRuntime.onSuccessfulDodge(actor, !grounded, cooldown);
+        if (rescue) {
+            HURT_AT.remove(actor.getUUID());
+            WindStepRuntime.shortenCooldown(actor, now);
+        }
+        var state = new DodgeState(now, windowEnd(now, protection), windowEnd(now, duration), windowEnd(now, cooldown), id);
+        state.shadow = shadow;
+        state.airborne = !grounded;
+        state.continuing = timing == DodgeTiming.PAUSE;
+        STATES.put(actor.getUUID(), state);
+        PENDING.remove(actor.getUUID());
+        if (actor instanceof NpcEntity && id.getPath().equals("taixu_shen"))
+            HELD_UNTIL.put(actor.getUUID(), state.invulnerableUntil + rules.phaseTicks());
+        CombatGuardService.suspend(actor);
+        DefenseRules.award(actor, id);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor, new CombatDodgeStartPayload(
+                actor.getId(), Math.max(0, now), yaw, (float) distance, protection, duration, cooldown, id));
+        CombatFeedbackService.dodge(actor, forward);
+        LOGGER.info(startedLine(CombatCaster.name(actor), now, id, direction, yaw, distance, protection, cooldown));
         return true;
     }
 
-    /** AI 提交方向与已学身法，沿用原位移几何、无敌窗口、冷却和表现消息。 */
-    public static boolean handleIntent(com.example.yuanxian.entity.npc.NpcEntity npc, DodgeDirection direction, ResourceLocation id) {
-        var def=ModCultivationRegistries.technique(npc.registryAccess(),id).orElse(null);
-        if(!com.example.yuanxian.entity.npc.NpcCombatRuntime.canAct(npc)||!npc.onGround()
-                ||npc.isPassenger()||isDodging(npc)||CombatReactionService.isStaggered(npc)
-                ||com.example.yuanxian.combat.foundation.ControlService.isRooted(npc)
-                ||def==null||def.category()!=TechniqueCategory.MOVEMENT
-                ||!com.example.yuanxian.combat.runtime.CombatCaster.profile(npc).learnedTechniques().containsKey(id)
-                ||!com.example.yuanxian.combat.runtime.CombatCaster.eligible(npc,def)
-                ||def.effects().flatMap(TechniqueEffects::movement).isEmpty()
-                ||!CombatSessionManager.canDodgeCancel(npc)
-                ||com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc,id)>0||!WindStepRuntime.cooldownReady(npc))return false;
-        var movement=TechniqueCombatGrowth.of(npc,id).dodge(def.effects().flatMap(TechniqueEffects::movement).orElseThrow());
-        float yaw=Mth.wrapDegrees(direction.worldYaw(npc.getYRot()));var forward=forward(yaw);
-        double distance=CombatStepService.safeDistance(npc,forward,movement.dashDistance(),SUPPORT_DEPTH);
-        if(!(distance>0)||!CombatSessionManager.tryDodgeCancel(npc))return false;
-        double speed=CombatStepService.impulseForDistance(distance);
-        npc.getNavigation().stop();npc.setDeltaMovement(forward.x*speed,GROUND_PRESS,forward.z*speed);npc.hurtMarked=true;
-        long now=npc.level().getGameTime();int duration=durationTicks(movement.invulnerableTicks());
-        STATES.put(npc.getUUID(),new DodgeState(now,windowEnd(now,movement.invulnerableTicks()),windowEnd(now,duration),windowEnd(now,movement.cooldownTicks()),id));
-        com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc,id,now+movement.cooldownTicks());
-        WindStepRuntime.onSuccessfulDodge(npc,false,movement.cooldownTicks());
-        com.example.yuanxian.entity.npc.NpcSkillRuntime.award(npc,id,1);
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(npc,new CombatDodgeStartPayload(npc.getId(),Math.max(0,now),yaw,
-                (float)distance,movement.invulnerableTicks(),duration,movement.cooldownTicks(),id));
-        CombatFeedbackService.dodge(npc,forward);return true;
+    public static void hurt(LivingEntity actor) {
+        if (CombatCaster.active(actor)) HURT_AT.put(actor.getUUID(), actor.level().getGameTime());
     }
 
-    /** Server tick: ends windows, expires cooldowns, drops offline players. */
+    public static boolean rescueReady(LivingEntity actor, ResourceLocation id) {
+        if (!id.getPath().equals("jinghong_bu")) return false;
+        Long last = HURT_AT.get(actor.getUUID());
+        return last != null && actor.level().getGameTime() - last < DefenseRules.get().rescueTicks()
+                && DefenseRules.remaining(actor, id) == 0;
+    }
+
+    public static void hold(ServerPlayer actor, boolean held) {
+        if (held && CombatCaster.active(actor))
+            HELD_UNTIL.put(actor.getUUID(), actor.level().getGameTime() + CombatGuardService.INPUT_LEASE);
+        else {
+            HELD_UNTIL.remove(actor.getUUID());
+            var state = STATES.get(actor.getUUID());
+            if (state != null && state.phase) endPhase(actor, state);
+        }
+    }
+
+    private static void endPhase(LivingEntity actor, DodgeState state) {
+        state.phase = false;
+        state.invulnerableUntil = actor.level().getGameTime();
+        CombatFeedbackService.posture(actor, state.techniqueId, DefenseState.Pose.RETURN);
+    }
+
     public static void tick(MinecraftServer server) {
-        if (STATES.isEmpty()) {
-            return;
+        long now = server.overworld().getGameTime();
+        DefenseRules.prune(now);
+        HURT_AT.values().removeIf(t -> now - t >= DefenseRules.get().rescueTicks());
+        HELD_UNTIL.values().removeIf(t -> t <= now);
+        for (var request : java.util.List.copyOf(PENDING.entrySet())) {
+            var id = request.getKey();
+            var actor = FateActors.find(server, id);
+            var queued = request.getValue();
+            if (actor == null || !CombatCaster.active(actor) || CombatSessionManager.currentRevision(id) != queued.revision()) {
+                PENDING.remove(id);
+            } else if (CombatSessionManager.dodgeTiming(actor) != DodgeTiming.WAIT_FOR_STRIKE) {
+                PENDING.remove(id);
+                handleIntent(actor, queued.direction(), queued.technique());
+            }
         }
-        STATES.entrySet().removeIf(entry -> {
-            var player=com.example.yuanxian.cultivation.fate.FateActors.find(server,entry.getKey());
-            return player == null || !CombatCaster.active(player) || entry.getValue().expired(player.level().getGameTime());
-        });
+        for (var entry : java.util.List.copyOf(STATES.entrySet())) {
+            UUID id = entry.getKey();
+            var state = entry.getValue();
+            LivingEntity actor = FateActors.find(server, id);
+            if (actor == null || !CombatCaster.active(actor) || state.expired(now)) {
+                STATES.remove(id);
+                continue;
+            }
+            if (!state.perfectWindow(now)) state.shadow = null;
+            if (!state.techniqueId.getPath().equals("taixu_shen")) continue;
+            boolean held = HELD_UNTIL.containsKey(id);
+            if (state.phase) {
+                if (!held || now >= state.invulnerableUntil) endPhase(actor, state);
+                if (now < state.invulnerableUntil) {
+                    if (actor.isUsingItem()) actor.stopUsingItem();
+                    CombatFeedbackService.phase(actor);
+                }
+            } else if (held && now == state.invulnerableUntil && DefenseRules.trigger(actor, state.techniqueId)) {
+                state.phase = true;
+                state.invulnerableUntil = windowEnd(now, DefenseRules.get().phaseTicks());
+                CombatFeedbackService.posture(actor, state.techniqueId, DefenseState.Pose.PHASE);
+                CombatSessionManager.cancelForDefense(actor);
+                if (actor instanceof ServerPlayer player) com.example.yuanxian.quickuse.QuickUseRuntime.interrupt(player);
+                actor.stopUsingItem();
+                CombatFeedbackService.phase(actor);
+            }
+        }
     }
 
-    /** Cancels damage to a player inside its invulnerable window. */
+    /** 只接收真实攻击的直接接触；先于护身和常规防御结算。 */
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (STATES.isEmpty()) {
-            return;
+        var actor = event.getEntity();
+        if (actor.level().isClientSide() || !(event.getAmount() > 0)) return;
+        var state = STATES.get(actor.getUUID());
+        if (state == null) return;
+        var source = event.getSource();
+        if (!CombatImpact.direct(actor, source) || !(source.getEntity() instanceof LivingEntity attacker)
+                || !CombatImpact.enemy(actor, attacker)) return;
+        long now = actor.level().getGameTime();
+        if (now < state.invulnerableUntil) {
+            event.setCanceled(true);
+            if (state.phase) return;
+            if (state.airborne) WindStepRuntime.avoidedInAir(actor);
+            if (state.perfectWindow(now)) perfect(actor, attacker, state);
+            com.example.yuanxian.combat.session.AscendantFields.dodged(actor, source, event.getAmount());
+            ArmorSetCombat.dodged(actor, source);
+            com.example.yuanxian.cultivation.technique.HeartTraitRuntime.afterDodge(actor, source, event.getAmount());
+            LOGGER.info(cancelledLine(CombatCaster.name(actor), now, event.getAmount(), source.typeHolder().getRegisteredName()));
+        } else if (state.echoes > 0 && now < state.echoUntil && attacker.getUUID().equals(state.echoSource)) {
+            state.echoes--;
+            event.setCanceled(true);
+            CombatFeedbackService.phase(actor);
         }
-        var player=event.getEntity();
-        DamageSource source = event.getSource();
-        if (!isDodging(player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || com.example.yuanxian.equipment.immortal.ArmorSetAbilities.settlement(source)
-                || com.example.yuanxian.cultivation.tribulation.TribulationDamage.bypassesDodge(source)) {
-            return;
+    }
+
+    /** 判定影不制造 hurt 调用，不占用伤害、耐久或命中名额，也不拦截飞行物。 */
+    public static void shadows(LivingEntity attacker, Vec3 origin, java.util.function.BiPredicate<LivingEntity, AABB> contact) {
+        if (STATES.isEmpty() || attacker.level().isClientSide() || !attacker.isAlive()) return;
+        var level = CombatCaster.level(attacker);
+        long now = level.getGameTime();
+        for (var entry : STATES.entrySet()) {
+            var state = entry.getValue();
+            if (state.shadow == null || !state.perfectWindow(now)
+                    || !(level.getEntity(entry.getKey()) instanceof LivingEntity actor) || actor == attacker
+                    || !contact.test(actor, state.shadow) || !CombatImpact.enemy(actor, attacker)
+                    || !LockedSwordTargets.clear(attacker, origin, state.shadow.getCenter())) continue;
+            if (state.airborne) WindStepRuntime.avoidedInAir(actor);
+            perfect(actor, attacker, state);
         }
-        event.setCanceled(true);
-        com.example.yuanxian.combat.session.AscendantFields.dodged(player, source, event.getAmount());
-        DodgeState state = STATES.get(player.getUUID());
-        SwordHeartRuntime.onDodgedAttack(player, source, event.getAmount(), state.startTick());
-        if (event.getAmount() > 0) com.example.yuanxian.equipment.immortal.ArmorSetCombat.dodged(player, source);
-        com.example.yuanxian.cultivation.technique.HeartTraitRuntime.afterDodge(player, source, event.getAmount());
-        LOGGER.info(cancelledLine(
-                CombatCaster.name(player),
-                player.level().getGameTime(),
-                event.getAmount(),
-                source.typeHolder().getRegisteredName()));
     }
 
-    /** True while the player's dodge window (invulnerable ticks) is open. */
-    public static boolean isDodging(net.minecraft.world.entity.LivingEntity player) {
-        DodgeState state = STATES.get(player.getUUID());
-        return state != null && windowOpen(player.level().getGameTime(), state.invulnerableUntil());
+    public static void areaShadows(LivingEntity attacker, Vec3 center, double radius) {
+        shadows(attacker, center.add(0, 1, 0), (actor, box) ->
+                box.getCenter().distanceToSqr(center.add(0, box.getYsize() / 2, 0)) <= radius * radius
+                        && LockedSwordTargets.clear(attacker, attacker.getEyePosition(), box.getCenter()));
     }
 
-    /** Only locked sword arts read this tail; existing melee/waves keep their original rules. */
-    public static double lockedArtDamageFraction(net.minecraft.world.entity.LivingEntity player) {
-        DodgeState state=STATES.get(player.getUUID());
-        return state==null?1:com.example.yuanxian.combat.art.LockedSwordDefinition.defence()
-                .damageFraction(player.level().getGameTime(),state.invulnerableUntil());
+    private static void perfect(LivingEntity actor, LivingEntity attacker, DodgeState state) {
+        state.perfect = true;
+        var rules = DefenseRules.get();
+        long now = actor.level().getGameTime();
+        switch (state.techniqueId.getPath()) {
+            case "liuyun_bu" -> {
+                // 本刻后续重叠命中仍受保护，但立即放开出招。
+                state.invulnerableUntil = now + 1;
+                state.readyTick = Math.min(state.readyTick, state.startTick + rules.quickCooldown());
+                WindStepRuntime.shortenCooldown(actor, state.readyTick);
+            }
+            case "youlong_shen" -> {
+                if (state.continuing && DefenseRules.trigger(actor, state.techniqueId)) CombatSessionManager.brace(actor);
+            }
+            case "zhaoying_shen" -> {
+                if (DefenseRules.trigger(actor, state.techniqueId)) {
+                    state.echoSource = attacker.getUUID();
+                    state.echoUntil = now + rules.echoTicks();
+                    state.echoes = rules.echoHits();
+                }
+            }
+        }
+        SwordHeartRuntime.perfectDodge(actor, state.startTick);
+        CombatFeedbackService.posture(actor, state.techniqueId, DefenseState.Pose.PERFECT);
+        CombatFeedbackService.perfect(actor, state.shadow);
     }
 
-    /** Drops all dodge state of a player (logout, death, dimension change). */
+    /** 只看实际飞过的区间。命中方块或实体而提前消失的箭由 impact 处理。 */
+    public static void projectileMoved(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!STATES.isEmpty() && event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile shot
+                && !shot.level().isClientSide() && !shot.isRemoved()) {
+            projectile(shot, new Vec3(shot.xo, shot.yo, shot.zo), shot.position());
+        }
+    }
+
+    public static void projectileImpact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
+        var shot = event.getProjectile();
+        if (!STATES.isEmpty() && !shot.level().isClientSide())
+            projectile(shot, shot.position(), event.getRayTraceResult().getLocation());
+    }
+
+    private static void projectile(net.minecraft.world.entity.projectile.Projectile shot, Vec3 from, Vec3 to) {
+        if (!(shot.getOwner() instanceof LivingEntity attacker) || from.distanceToSqr(to) < 1e-8
+                || shot instanceof com.example.yuanxian.entity.undead.UndeadArrowEntity undead && !undead.directShot()
+                || !(shot instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow && arrow.getBaseDamage() > 0
+                || shot instanceof net.minecraft.world.entity.projectile.AbstractHurtingProjectile
+                || shot instanceof net.minecraft.world.entity.projectile.ShulkerBullet)) return;
+        shadows(attacker, from, (actor, box) -> box.inflate(shot.getBbWidth() * .5).clip(from, to).isPresent());
+    }
+
+    public static boolean isDodging(LivingEntity actor) {
+        DodgeState state = STATES.get(actor.getUUID());
+        return state != null && !(state.perfect && state.techniqueId.getPath().equals("liuyun_bu"))
+                && windowOpen(actor.level().getGameTime(), state.invulnerableUntil);
+    }
+
+    public static boolean phased(LivingEntity actor) {
+        var state = STATES.get(actor.getUUID());
+        return state != null && state.phase && isDodging(actor);
+    }
+
+    public static double lockedArtDamageFraction(LivingEntity actor) {
+        DodgeState state = STATES.get(actor.getUUID());
+        return state == null ? 1 : com.example.yuanxian.combat.art.LockedSwordDefinition.defence()
+                .damageFraction(actor.level().getGameTime(), state.invulnerableUntil);
+    }
+
     public static void clear(UUID playerId) {
         STATES.remove(playerId);
+        HELD_UNTIL.remove(playerId);
+        PENDING.remove(playerId);
+        HURT_AT.remove(playerId);
+        CombatGuardService.clear(playerId);
     }
 
     public static void clearAll() {
         STATES.clear();
+        HELD_UNTIL.clear();
+        PENDING.clear();
+        HURT_AT.clear();
+        DefenseRules.clear();
+        CombatGuardService.clearAll();
     }
 
-    /** For {@code /yuanxian combat dodge status}: the technique a dodge would use now, if any. */
     public static Optional<Choice> currentChoice(ServerPlayer player) {
-        return chooseTechnique(
-                CultivationService.getProfile(player).learnedTechniques().keySet(),
-                id -> ModCultivationRegistries.technique(player.registryAccess(), id));
+        var id = CombatService.getPreference(player).dodge();
+        if (!id.equals(com.example.yuanxian.combat.SkillBindings.AUTO)) return currentChoice(player, id);
+        return chooseTechnique(CultivationService.getProfile(player).learnedTechniques().keySet(),
+                key -> ModCultivationRegistries.technique(player.registryAccess(), key).filter(t -> CombatCaster.eligible(player, t)));
     }
 
-    public static Optional<Choice> currentChoice(ServerPlayer player,ResourceLocation id) {
-        if(!CultivationService.getProfile(player).learnedTechniques().containsKey(id))return Optional.empty();
-        return chooseTechnique(java.util.List.of(id),key->ModCultivationRegistries.technique(player.registryAccess(),key));
+    public static Optional<Choice> currentChoice(LivingEntity actor, ResourceLocation id) {
+        if (id == null || !CombatCaster.profile(actor).learnedTechniques().containsKey(id)) return Optional.empty();
+        return chooseTechnique(java.util.List.of(id), key ->
+                ModCultivationRegistries.technique(actor.registryAccess(), key).filter(t -> CombatCaster.eligible(actor, t)));
     }
 
-    /** For the status command: ticks until the next dodge is accepted (0 = ready). */
     public static long cooldownRemaining(ServerPlayer player) {
-        DodgeState state = STATES.get(player.getUUID());
-        long ordinary = state == null ? 0L : remaining(player.serverLevel().getGameTime(), state.readyTick());
-        return Math.max(ordinary, WindStepRuntime.cooldownRemaining(player));
-    }
-
-    private static boolean hasAirDodgePower(ServerPlayer player, int qiCost) {
-        return com.example.yuanxian.cultivation.qi.SpiritualPower.spend(
-                CultivationService.getProfile(player).currentSpiritualPower(),
-                CultivationService.spiritualPowerCap(player), qiCost).isPresent();
+        return WindStepRuntime.cooldownRemaining(player);
     }
 
     /**
@@ -374,13 +444,15 @@ public final class CombatDodgeService {
     }
 
     /** One already collision-checked air step; no lift or fall-distance reset. */
-    private static void teleportAirborne(ServerPlayer player, Vec3 destination) {
+    private static void teleportAirborne(LivingEntity player, Vec3 destination) {
         Vec3 velocity = player.getDeltaMovement();
         float fallDistance = player.fallDistance;
         // Vanilla's teleport acknowledgement prevents the next queued old position packet undoing
         // the authoritative step. Unlike Entity.move, teleport/absMoveTo has no synchronous
         // entityInside callbacks: fire/portal contact cannot interleave with payment and window setup.
-        player.connection.teleport(destination.x, destination.y, destination.z, player.getYRot(), player.getXRot());
+        if (player instanceof ServerPlayer user)
+            user.connection.teleport(destination.x, destination.y, destination.z, player.getYRot(), player.getXRot());
+        else player.teleportTo(destination.x, destination.y, destination.z);
         player.setDeltaMovement(0, velocity.y, 0);
         player.fallDistance = fallDistance;
     }
@@ -388,7 +460,7 @@ public final class CombatDodgeService {
     /** For the status command: ticks of invulnerability left (0 = no window open). */
     public static long windowRemaining(ServerPlayer player) {
         DodgeState state = STATES.get(player.getUUID());
-        return state == null ? 0L : remaining(player.serverLevel().getGameTime(), state.invulnerableUntil());
+        return state == null ? 0L : remaining(player.serverLevel().getGameTime(), state.invulnerableUntil);
     }
 
     // ---- Pure rules (unit-tested without a Minecraft instance) ----
@@ -511,8 +583,8 @@ public final class CombatDodgeService {
                 player, tick, amount, damageType);
     }
 
-    private static boolean reject(ServerPlayer player, long now, Rejection reason) {
-        LOGGER.info(rejectedLine(player.getGameProfile().getName(), now, reason));
+    private static boolean reject(LivingEntity player, long now, Rejection reason) {
+        LOGGER.info(rejectedLine(CombatCaster.name(player), now, reason));
         return false;
     }
 }

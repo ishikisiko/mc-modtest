@@ -23,6 +23,8 @@ public final class ClientCombatKeyMappings {
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_LEFT_ALT,
             "key.categories.yuanxian");
+    public static final KeyMapping GUARD = new KeyMapping("key.yuanxian.guard",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, "key.categories.yuanxian");
 
     public static final KeyMapping ART_PRIMARY = new KeyMapping(
             "key.yuanxian.art_primary", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.yuanxian");
@@ -60,6 +62,7 @@ public final class ClientCombatKeyMappings {
     private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_COMBAT_MODE);
         event.register(DODGE);
+        event.register(GUARD);
         event.register(TARGET_LOCK);
         event.register(TARGET_LEFT);
         event.register(TARGET_RIGHT);

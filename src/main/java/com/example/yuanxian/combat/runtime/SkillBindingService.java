@@ -47,9 +47,21 @@ public final class SkillBindingService {
         if ((kind == SkillBindingRules.Kind.FATE || kind == SkillBindingRules.Kind.ARMOR_SET)
                 && !available(p,id)) { sync(p); return; }
         boolean hand = request.slot() == SkillBindingPayload.HAND;
-        var next = hand ? old.skillBindings() : request.slot() == SkillBindings.SIZE
+        boolean dodge = request.slot() == SkillBindingPayload.DODGE;
+        boolean guard = request.slot() == SkillBindingPayload.GUARD;
+        if (!id.equals(SkillBindings.AUTO) && !id.equals(SkillBindings.EMPTY)
+                && (dodge != (kind == SkillBindingRules.Kind.MOVEMENT) || guard != (kind == SkillBindingRules.Kind.GUARD))) {
+            sync(p);
+            return;
+        }
+        if ((dodge || guard) && (CombatDodgeService.isDodging(p) || CombatGuardService.held(p))) {
+            sync(p);
+            return;
+        }
+        var next = hand || dodge || guard ? old.skillBindings() : request.slot() == SkillBindings.SIZE
                 ? SkillBindings.defaults() : old.skillBindings().with(request.slot(),id);
-        p.setData(CombatAttachments.PREFERENCE.get(),new CombatPreference(old.combatMode(),next,hand ? id : old.handArt()));
+        p.setData(CombatAttachments.PREFERENCE.get(),new CombatPreference(old.combatMode(), next,
+                hand ? id : old.handArt(), dodge ? id : old.dodge(), guard ? id : old.guard()));
         CombatHotbarService.forget(p.getUUID());sync(p);
     }
     public static Optional<ResourceLocation> resolve(ServerPlayer p,int slot) {
@@ -67,7 +79,7 @@ public final class SkillBindingService {
             case ART -> ArtDefinition.find(id).filter(a->a.elementType().isPresent() || a.family().equals("legacy") || CombatStyles.bundled().weapon(p.getMainHandItem()).flatMap(w->w.family())
                     .equals(Optional.of(a.family()))).map(a->CombatSessionManager.handleArtIntent(p,a.id())).orElse(false);
             case WAVE -> CombatSessionManager.handleChargeIntent(p,id);
-            case MOVEMENT -> CombatDodgeService.handleIntent(p,intent.direction(),id);
+            case MOVEMENT, GUARD -> false;
             case FATE -> FateAbilityRuntime.cast(p,id);
             case UTILITY -> ObservationRuntime.cast(p);
             case ARMOR_SET -> ArmorSetAbilities.cast(p,id);
@@ -77,7 +89,7 @@ public final class SkillBindingService {
     public static void sync(ServerPlayer p) {
         var preference = CombatService.getPreference(p);
         PacketDistributor.sendToPlayer(p, new SkillBindingsSnapshotPayload(p.getId(), p.level().dimension().location(),
-                preference.skillBindings(), preference.handArt()));
+                preference.skillBindings(), preference.handArt(), preference.dodge(), preference.guard()));
     }
     public static void forget(UUID id){LAST_EDIT.remove(id);}
     public static void clear(){LAST_EDIT.clear();}

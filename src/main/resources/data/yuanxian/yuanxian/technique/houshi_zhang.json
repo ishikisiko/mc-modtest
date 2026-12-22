@@ -1,6 +1,6 @@
 {
   "translation_key": "cultivation.technique.yuanxian.houshi_zhang",
-  "category": "active",
+  "category": "movement",
   "grade": 1,
   "elements": [
     "yuanxian:earth"
@@ -10,10 +10,11 @@
     "minimum_realm": "yuanxian:qi_refining"
   },
   "effects": {
-    "active": {
-      "skill": "yuanxian:houshi_zhang",
-      "qi_cost": 6,
-      "slots": 1
+    "guard": {
+      "reduction": 0.6,
+      "ranged": 0.6,
+      "speed": 0.3,
+      "reserve_ticks": 60
     }
   },
   "study": {

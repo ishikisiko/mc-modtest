@@ -287,6 +287,11 @@ final class ClientCombatState {
         return predictedNextMoveIndex;
     }
 
+    static void pauseAction() {
+        if (localActionActive) localStartTick++;
+        if (lastCompletedActionTick != Long.MIN_VALUE) lastCompletedActionTick++;
+    }
+
     static void completeAction(long tick) {
         predictionPending = false;
         readyAnimation = false;

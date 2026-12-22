@@ -11,7 +11,8 @@ public record CombatHotbarPayload(int entityId, ResourceLocation dimension, Reso
                                   List<Slot> slots) implements CustomPacketPayload {
     public static final int LOCKED=0, READY=1, COOLDOWN=2, CHARGING=3, RECOVERING=4, BLOCKED=5;
     public static final int MAX_TICKS=12000;
-    public static final int SLOT_COUNT=8;
+    public static final int GUARD_SLOT=8;
+    public static final int SLOT_COUNT=9;
     public static final Type<CombatHotbarPayload> TYPE=new Type<>(ResourceLocation.parse("yuanxian:combat_hotbar"));
     public record Slot(Optional<ResourceLocation> technique,int state,boolean power,int remaining,int total,int charge) {
         public Slot {
@@ -25,7 +26,7 @@ public record CombatHotbarPayload(int entityId, ResourceLocation dimension, Reso
         if(entityId<0)throw new IllegalArgumentException("Invalid hotbar owner");
         Objects.requireNonNull(dimension);Objects.requireNonNull(weapon);slots=List.copyOf(slots);
         if(dimension.toString().length()>128 || weapon.toString().length()>128)throw new IllegalArgumentException("Hotbar ID too long");
-        if(slots.size()!=SLOT_COUNT)throw new IllegalArgumentException("Exactly eight hotbar slots");
+        if(slots.size()!=SLOT_COUNT)throw new IllegalArgumentException("Invalid hotbar size");
     }
     public static final StreamCodec<RegistryFriendlyByteBuf,CombatHotbarPayload> STREAM_CODEC=StreamCodec.of((b,p)->{
         b.writeVarInt(p.entityId);b.writeResourceLocation(p.dimension);b.writeResourceLocation(p.weapon);

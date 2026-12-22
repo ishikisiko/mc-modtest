@@ -90,6 +90,15 @@ public class NpcModel<T extends NpcEntity> extends HierarchicalModel<T> {
     public void setupAnim(T npc, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         var combat = com.example.yuanxian.client.combat.NpcCombatPresentation.pose(npc, ageInTicks - npc.tickCount);
+        var defense = com.example.yuanxian.client.combat.ClientDefense.pose(npc, ageInTicks - npc.tickCount, combat != null);
+        if (defense != null) {
+            animateWalk(walk, limbSwing, limbSwingAmount, walkRate, WALK_SCALE);
+            float k = defense.weight() * Mth.RAD_TO_DEG;
+            rotate("root", defense.lean() * k, defense.twist() * k, defense.roll() * k);
+            rotate("arm_right", defense.right() * k, -.3F * k, defense.spread() * k);
+            rotate("arm_left", defense.left() * k, .3F * k, -defense.spread() * k);
+            return;
+        }
         if (combat != null) {
             var pose = com.example.yuanxian.client.combat.RealmArtPoses.at(combat.clip(), combat.ticks());
             if (pose != null) {

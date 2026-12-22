@@ -84,6 +84,11 @@ public final class ClientAdvancedArts {
         var player=Minecraft.getInstance().player;
         if(player==null || !player.isAlive())activeUntil=pendingUntil=Long.MIN_VALUE;
     }
+    static void pause() {
+        if (activeUntil != Long.MIN_VALUE) activeUntil++;
+        if (handBufferAt != Long.MAX_VALUE) handBufferAt++;
+    }
+
     private static boolean busy() {
         long now=ClientCombatClock.ticks();return now<activeUntil || now<pendingUntil;
     }

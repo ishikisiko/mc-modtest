@@ -12,7 +12,10 @@ public final class CombatSkillSession {
     private final CombatSkillDefinition skill;
     private final ResourceLocation technique;
     private final int baseCost;
-    private final long chargeStart;
+    private long chargeStart;
+    private boolean usedDodge;
+    private boolean releasePending;
+    private boolean braced;
     private final long revision;
     private long releaseTick = -1;
     private int chargeLevel;
@@ -57,6 +60,13 @@ public final class CombatSkillSession {
     public ResourceLocation technique() { return technique; }
     public long revision() { return revision; }
     public boolean charging() { return releaseTick < 0; }
+    void pauseOneTick() { if (charging()) chargeStart++; }
+    boolean usedDodge() { return usedDodge; }
+    void dodge() { usedDodge = true; }
+    void requestRelease() { releasePending = true; }
+    boolean releasePending() { return releasePending; }
+    void brace() { braced = true; }
+    boolean braced() { return braced; }
     public boolean full(long tick) { return tick - chargeStart >= skill.chargeTicks(); }
     public int levelAt(long tick) { return charging() ? skill.chargeLevel(tick - chargeStart) : chargeLevel; }
     public long costAt(long tick) {

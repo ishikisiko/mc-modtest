@@ -41,6 +41,7 @@
     "WorkshopToolMiningSpeedMixin",
     "LivingDamageContainerAccess",
     "FateWallCollisionMixin",
+    "PhasePushMixin",
     "FateInstantEffectMixin",
     "FateReflectedProjectileMixin",
     "ExplorationBossHealthMixin",

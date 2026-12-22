@@ -37,20 +37,33 @@ public final class WindStepRuntime {
     }
 
     public static boolean airChargeAvailable(LivingEntity player) {
-        return enabled(player) && FateService.state(player).windStep().canAirDodge(now(player));
+        return FateService.state(player).windStep().canAirDodge(now(player));
     }
 
     public static boolean cooldownReady(LivingEntity player) {
-        return !enabled(player) || now(player) >= FateService.state(player).windStep().readyAt();
+        return now(player) >= FateService.state(player).windStep().readyAt();
     }
 
     public static long cooldownRemaining(LivingEntity player) {
-        return enabled(player) ? Math.max(0, FateService.state(player).windStep().readyAt() - now(player)) : 0;
+        return Math.max(0, FateService.state(player).windStep().readyAt() - now(player));
+    }
+
+    public static void shortenCooldown(LivingEntity actor, long ready) {
+        FateState state = FateService.state(actor);
+        WindStepState old = state.windStep();
+        if (ready < old.readyAt()) CultivationService.replaceFates(actor, state.withWindStep(
+                new WindStepState(old.airSpent(), ready, old.extraGranted())), false);
+    }
+
+    public static void avoidedInAir(LivingEntity actor) {
+        if (!enabled(actor) || grounded(actor)) return;
+        FateState state = FateService.state(actor);
+        var next = state.windStep().avoidedInAir();
+        if (!next.equals(state.windStep())) CultivationService.replaceFates(actor, state.withWindStep(next), false);
     }
 
     /** Called only after actual accepted movement and, for an air dodge, successful qi payment. */
     public static void onSuccessfulDodge(LivingEntity player, boolean airborne, int cooldownTicks) {
-        if (!enabled(player)) return;
         FateState latest = FateService.state(player);
         CultivationService.replaceFates(player,
                 latest.withWindStep(latest.windStep().dodged(airborne, now(player), cooldownTicks)), false);
@@ -68,8 +81,15 @@ public final class WindStepRuntime {
 
     public static void tick(MinecraftServer server) {
         for (LivingEntity player : FateActors.all(server)) {
-            if (!player.isAlive() || player.isRemoved() || !enabled(player)) {
+            if (!player.isAlive() || player.isRemoved()
+                    || player instanceof com.example.yuanxian.entity.npc.NpcEntity && !FateService.state(player).confirmed()) {
                 clear(player);
+                continue;
+            }
+            if (!FateService.state(player).windStep().airSpent()
+                    && !FateService.state(player).windStep().extraGranted()
+                    && !SPEED_UNTIL.containsKey(player.getUUID())) {
+                LANDINGS.remove(player.getUUID());
                 continue;
             }
             long now = now(player);

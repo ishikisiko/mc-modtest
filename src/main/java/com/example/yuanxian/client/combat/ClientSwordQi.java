@@ -33,6 +33,9 @@ import java.util.Map;
 @EventBusSubscriber(modid = YuanxianMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientSwordQi {
     private record Charge(ResourceLocation skill, long localStart, long revision) { }
+    static void pause(int id) {
+        CHARGES.computeIfPresent(id, (key, c) -> new Charge(c.skill(), c.localStart() + 1, c.revision()));
+    }
     record ChargePose(CombatStyles.MoveRef move, float tick, float holdTick) { }
 
     static java.util.Optional<ChargePose> chargePose(int entityId, float partialTick) {

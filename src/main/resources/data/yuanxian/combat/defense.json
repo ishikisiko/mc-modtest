@@ -1,0 +1,29 @@
+{
+  "perfectTicks": 4,
+  "combatDistance": 1.5,
+  "quickCooldown": 12,
+  "rescueTicks": 10,
+  "echoTicks": 24,
+  "echoHits": 2,
+  "phaseTicks": 24,
+  "guardCap": 30,
+  "capPerCharge": 5,
+  "absorbedPerQi": 2,
+  "guardPoise": 0.5,
+  "guardHeal": 2,
+  "parryTicks": 4,
+  "parryPoise": 30,
+  "fireRadius": 3.5,
+  "firePush": 0.65,
+  "bodyTicks": 40,
+  "bodyDamageLimit": 0.1,
+  "specials": {
+    "youlong_shen": {"cost": 16, "cooldown": 120},
+    "jinghong_bu": {"cost": 12, "cooldown": 160},
+    "zhaoying_shen": {"cost": 24, "cooldown": 240},
+    "taixu_shen": {"cost": 40, "cooldown": 400},
+    "jiefeng_shi": {"cost": 0, "cooldown": 30},
+    "jinchan_shen": {"cost": 20, "cooldown": 200},
+    "buhuai_shen": {"cost": 32, "cooldown": 320}
+  }
+}

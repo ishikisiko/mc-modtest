@@ -8,8 +8,13 @@ public final class SwordHeartEffects {
     public static SwordHeartState dodged(SwordHeartState state, long persistentNow, long dodgeNow,
             long dodgeStartedAt, int windowTicks, int openingTicks, int cooldownTicks,
             boolean actualEnemyDirectAttack, double amount) {
-        if (!actualEnemyDirectAttack || !Double.isFinite(amount) || amount <= 0
-                || persistentNow < 0 || dodgeStartedAt < 0 || dodgeNow < dodgeStartedAt
+        if (!actualEnemyDirectAttack || !Double.isFinite(amount) || amount <= 0) return state;
+        return perfect(state, persistentNow, dodgeNow, dodgeStartedAt, windowTicks, openingTicks, cooldownTicks);
+    }
+
+    static SwordHeartState perfect(SwordHeartState state, long persistentNow, long dodgeNow,
+                                  long dodgeStartedAt, int windowTicks, int openingTicks, int cooldownTicks) {
+        if (persistentNow < 0 || dodgeStartedAt < 0 || dodgeNow < dodgeStartedAt
                 || windowTicks <= 0 || dodgeNow - dodgeStartedAt >= windowTicks
                 || openingTicks <= 0 || cooldownTicks <= 0 || persistentNow < state.cooldownReadyAt())
             return state;

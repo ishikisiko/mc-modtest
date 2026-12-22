@@ -273,7 +273,7 @@ public final class TestUnitScreen extends Screen {
         return switch(option.definition().category()){
             case CORE -> "心法 · " + HeartTechniques.slot(option.definition()).title();
             case ACTIVE -> "绝技";
-            case MOVEMENT -> "身法";
+            case MOVEMENT -> option.definition().effects().flatMap(e -> e.guard()).isPresent() ? "护身" : "闪身";
             case BODY -> "炼体";
         };
     }

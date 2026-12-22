@@ -12,9 +12,9 @@ public record ElementalSpell(DamageType element,String role,String shape,int win
         double armorBreak,int armorTicks,double push,boolean dot,boolean harvest,double wardFraction,
         int wardTicks,int wardPerCharge,double healPerCharge,double speedBonus) {
     public ElementalSpell {
-        if(element==DamageType.PHYSICAL || !Set.of("basic","ward","burst","field","chain","finisher","escape","aura").contains(role)
+        if(element==DamageType.PHYSICAL || !Set.of("basic","burst","field","chain","finisher","escape","aura").contains(role)
                 || !Set.of("bolt","ray","self","cone","burst","field","impact","return").contains(shape)
-                || Set.of("ward","escape","aura").contains(role)!=shape.equals("self")
+                || Set.of("escape","aura").contains(role)!=shape.equals("self")
                 || (!role.equals("field") && !role.equals("escape") && pulses!=1)
                 || (role.equals("escape") && interval != 1))
             throw new IllegalArgumentException("Invalid elemental role/shape");
@@ -29,7 +29,7 @@ public record ElementalSpell(DamageType element,String role,String shape,int win
     public int lastStrike(){return windup+(pulses-1)*interval;}
     public int totalTicks(){return lastStrike()+1+recovery;}
     public boolean due(int age,int pulse){return pulse<pulses && age>=windup+pulse*interval;}
-    public boolean consumes(){return role.equals("burst") || role.equals("ward");}
+    public boolean consumes(){return role.equals("burst");}
     public static ElementalSpell parse(JsonObject o) {
         return new ElementalSpell(DamageType.fromId(o.get("element").getAsString()),o.get("role").getAsString(),o.get("shape").getAsString(),
                 integer(o,"windup_ticks",1,100),integer(o,"pulse_interval_ticks",1,100),

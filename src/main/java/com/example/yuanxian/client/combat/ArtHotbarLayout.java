@@ -7,8 +7,10 @@ public final class ArtHotbarLayout {
     private ArtHotbarLayout() {}
     public record Slot(int x,int y,int size) {}
     public static Slot slot(int width,int height,int index) {
-        if (index < 0 || index > 7) throw new IllegalArgumentException("Eight skill slots");
-        return position(width, height, index);
+        if (index < 0 || index > 8) throw new IllegalArgumentException("Invalid skill slot");
+        // 右侧紧邻闪身放护身；保留左边第 6/8 位给快捷服药轮盘。
+        int display = switch (index) { case 8 -> 5; case 5, 7 -> index + 2; default -> index; };
+        return position(width, height, display);
     }
     public static Slot wheel(int width, int height, boolean fifthSkillBound) {
         return position(width, height, fifthSkillBound ? 8 : 6);

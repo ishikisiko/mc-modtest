@@ -66,7 +66,7 @@ final class RealmArtCast {
     final ArtDefinition art;
     final RealmArtTimeline spec;
     final CombatSession session;
-    final RealmArtGeometry.Plane start;
+    RealmArtGeometry.Plane start;
     private final Map<Integer,Integer> hits = new HashMap<>();
     private final Map<Integer,Map<Integer,Integer>> groupHits = new HashMap<>();
     private final Map<Integer,Vec3> before = new HashMap<>();
@@ -137,6 +137,19 @@ final class RealmArtCast {
     }
 
     boolean hasDamage() { return anyDamage; }
+
+    boolean pending(int frame) {
+        return !flights.isEmpty() || spec.strikes().stream().anyMatch(s -> s.tick() >= frame
+                || s.tick() < 0 && spec.phases().get(s.phase()).endTick() >= frame);
+    }
+
+    /** 只移动尚未发力的起点。已落地的阵法、反射点与发出的招式保留原坐标。 */
+    void resumeAfterDodge() {
+        if (currentFrame >= spec.firstStrike() || reflection != null) return;
+        start = new RealmArtGeometry.Plane(caster.position(), start.yaw());
+        stillPosition = start.origin();
+        displacedPhases.clear();
+    }
 
     boolean resolve(int frame) {
         currentFrame = frame;
@@ -300,6 +313,13 @@ final class RealmArtCast {
         }
         if (named("jiandu_wuguan") && movedIntoWall
                 && area.plane().local(caster.position()).z + 1.5 < area.parts().getFirst().center().z) return;
+        if (strike.trigger() == Trigger.TIMED) {
+            var ledger = groupHits.getOrDefault(strike.group(), Map.of());
+            com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(caster, caster.getEyePosition(), (actor, box) ->
+                    hits.getOrDefault(actor.getId(), 0) < spec.perEnemy()
+                            && (hits.containsKey(actor.getId()) || hits.size() < growth.targets(spec.targets()))
+                            && ledger.getOrDefault(actor.getId(), 0) < strike.perEnemy() && area.contact(box) != null);
+        }
         damage(strike, phase, area, contacts(area, strike, phase), true);
     }
 
@@ -480,7 +500,6 @@ final class RealmArtCast {
             SwordArmorBreak.apply(target, .14 + spec.realm() * .035, 30 + spec.realm() * 8);
         if (mode == Mode.SILENCE && ControlService.canControl(caster, target)) {
             target.stopUsingItem();
-            CombatSessionManager.onSkillDamage(target);
         }
         if (!RealmArtCombat.canDisplace(caster, target)) return;
         Vec3 front = area.plane().world(phase.area().at(1, 0)).subtract(area.plane().world(phase.area().start()));

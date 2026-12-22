@@ -185,7 +185,9 @@ public final class TechniquesPage extends PanelPage {
         boolean cast = definition != null && SkillBindingRules.kind(selected, definition) != SkillBindingRules.Kind.NONE;
         action.active = learned && (equippable && !equipped || cast);
         action.setMessage(Component.literal(!learned ? "未选择"
-                : equippable ? equipped ? "已装备" : "装备心法" : cast ? "分配按键" : "无需施放"));
+                : equippable ? equipped ? "已装备" : "装备心法"
+                : definition != null && definition.category() == TechniqueCategory.MOVEMENT ? "装备身法"
+                : cast ? "分配按键" : "无需施放"));
         growthButton.active = learned && com.example.yuanxian.cultivation.growth.TechniqueGrowth.definition(TechniqueGrowthRules.bundled(), selected, ignored -> definition).isPresent();
     }
 

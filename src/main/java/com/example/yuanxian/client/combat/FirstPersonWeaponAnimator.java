@@ -222,6 +222,10 @@ public final class FirstPersonWeaponAnimator implements IClientItemExtensions {
         return animator.timeline.rate(ClientCombatClock.now(partialTick));
     }
 
+    static void pause() {
+        if (INSTANCE.timeline != null) INSTANCE.timeline.pause();
+    }
+
     static void clientTick(LocalPlayer player) {
         FirstPersonWeaponAnimator animator = INSTANCE;
         if (animator.activeArt != null || animator.activeMoveIndex < 0 || animator.swingSoundPlayed || animator.timeline == null) {

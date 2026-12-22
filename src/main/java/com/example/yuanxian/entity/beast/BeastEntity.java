@@ -593,6 +593,13 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
     }
 
     protected int runningMoveTick() { return moveTick; }
+
+    /** 近场对手读取当前动作的攻击时点，不提前创建命中。 */
+    public boolean strikeNear(int ticks) {
+        if (moveIndex == NO_MOVE) return false;
+        var move = definition().move(moveIndex);
+        return moveTick <= move.activeTicks().last() && moveTick + ticks >= move.activeTicks().first();
+    }
     protected long runningMoveSequence() { return moveSequence; }
     protected float lockedMoveYaw() { return lockedYaw; }
     protected Vec3 lockedAimPoint() { return aimPoint; }
@@ -695,6 +702,9 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         double z = getZ();
         float yaw = impactYaw(move);
         AABB bounds = BeastGeometry.hitBounds(hit, x, y, z, yaw);
+        com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(this, getEyePosition(),
+                (actor, box) -> !victims.contains(actor.getId()) && isVictim(actor, target)
+                        && BeastGeometry.hitOverlaps(hit, x, y, z, yaw, box));
         List<LivingEntity> found = level().getEntitiesOfClass(LivingEntity.class, bounds, candidate ->
                 candidate != this
                         && !victims.contains(candidate.getId())
@@ -751,7 +761,7 @@ public abstract class BeastEntity extends Monster implements StaggerResistant {
         if (!hurt) {
             return false;
         }
-        knockBack(victim, knockback, yaw, before);
+        if (!CombatReactionService.steady(victim, source)) knockBack(victim, knockback, yaw, before);
         EnchantmentHelper.doPostAttackEffects(serverLevel, victim, source);
         setLastHurtMob(victim);
         return true;

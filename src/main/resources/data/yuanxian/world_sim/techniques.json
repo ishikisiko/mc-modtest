@@ -217,6 +217,18 @@
     {"id": "xing_hai_cang_ling_jing", "name": "星海藏灵经", "grade": "tian", "element": "none"},
     {"id": "tai_su_gui_xi_jing", "name": "太素归息经", "grade": "tian", "element": "none"},
     {"id": "qing_di_chang_sheng_lu", "name": "青帝长生录", "grade": "tian", "element": "wood"},
-    {"id": "tai_chu_lian_shen_jing", "name": "太初炼神经", "grade": "tian", "element": "none"}
+    {"id": "tai_chu_lian_shen_jing", "name": "太初炼神经", "grade": "tian", "element": "none"},
+    {"id": "jiefeng_shi", "name": "截锋式", "grade": "huang", "element": "none"},
+    {"id": "lanmen_shi", "name": "拦门式", "grade": "huang", "element": "none"},
+    {"id": "baoshan_shi", "name": "抱山式", "grade": "huang", "element": "none"},
+    {"id": "shouzhuo_shi", "name": "守拙式", "grade": "huang", "element": "none"},
+    {"id": "youlong_shen", "name": "游龙身", "grade": "xuan", "element": "none"},
+    {"id": "chenyue_shen", "name": "沉岳身", "grade": "xuan", "element": "none"},
+    {"id": "jinghong_bu", "name": "惊鸿步", "grade": "di", "element": "none"},
+    {"id": "zhoutian_gangqi", "name": "周天罡气", "grade": "di", "element": "none"},
+    {"id": "zhaoying_shen", "name": "照影身", "grade": "di", "element": "none"},
+    {"id": "jinchan_shen", "name": "金蝉身", "grade": "di", "element": "none"},
+    {"id": "taixu_shen", "name": "太虚身", "grade": "tian", "element": "none"},
+    {"id": "buhuai_shen", "name": "不坏身", "grade": "tian", "element": "none"}
   ]
 }

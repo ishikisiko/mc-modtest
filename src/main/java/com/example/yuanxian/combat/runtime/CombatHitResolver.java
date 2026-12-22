@@ -79,6 +79,10 @@ public final class CombatHitResolver {
 
         AABB broadBounds = CombatGeometry.broadBounds(
                 worldSamples, hitbox.horizontalTolerance(), hitbox.verticalTolerance());
+        CombatDodgeService.shadows(attacker, attacker.getEyePosition(), (actor, box) ->
+                legalTarget(attacker, actor, session) && broadBounds.intersects(box)
+                        && worldSamples.stream().anyMatch(sample -> CombatGeometry.firstContact(sample, box,
+                        hitbox.horizontalTolerance(), hitbox.verticalTolerance()).isPresent()));
         ServerLevel level = ((ServerLevel) attacker.level());
         List<TargetContact> contacts = new ArrayList<>();
         for (Entity candidate : level.getEntities(attacker, broadBounds, entity ->

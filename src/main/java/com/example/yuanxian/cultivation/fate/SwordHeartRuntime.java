@@ -17,9 +17,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -65,40 +62,20 @@ public final class SwordHeartRuntime {
 
     private static long now(LivingEntity player) { return player.getServer().overworld().getGameTime(); }
 
-    /** Called only after CombatDodgeService really canceled this incoming hurt. Key presses never call it. */
-    public static void onDodgedAttack(LivingEntity player, DamageSource source, float amount, long dodgeStartedAt) {
+    /** 闪身结算已验证敌对关系、直接攻击和判定影，按键本身不会打开剑心。 */
+    public static void perfectDodge(LivingEntity player, long dodgeStartedAt) {
         FateDefinition definition = definition(player);
         if (definition == null) return;
-        boolean enemy = !CombatDamageService.isDerivedHit(player)
-                && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && enemyDirectAttack(player, source);
         FateState latest = FateService.state(player);
-        SwordHeartState next = SwordHeartEffects.dodged(latest.swordHeart(), now(player),
+        SwordHeartState next = SwordHeartEffects.perfect(latest.swordHeart(), now(player),
                 FateActors.level(player).getGameTime(), dodgeStartedAt,
                 (int) definition.effect("heart_window_ticks"), (int) definition.effect("heart_opening_ticks"),
-                (int) definition.effect("heart_cooldown"), enemy, amount);
+                (int) definition.effect("heart_cooldown"));
         if (next.equals(latest.swordHeart())) return;
         CultivationService.replaceFates(player, latest.withSwordHeart(next), false);
         FateActors.message(player,Component.translatable("fate.yuanxian.innate_sword_heart.ready"));
         LoggerFactory.getLogger(SwordHeartRuntime.class).info("SWORD_HEART player={} t={} result=ready expires={} cooldown={}",
                 player.getName().getString(), now(player), next.openingExpiresAt(), next.cooldownReadyAt());
-    }
-
-    private static boolean enemyDirectAttack(LivingEntity player, DamageSource source) {
-        if (!(source.getEntity() instanceof LivingEntity attacker) || !enemy(attacker, player)) return false;
-        // Being attributed to a living entity alone does not make fire, poison, thorns or magic direct.
-        if (source.getDirectEntity() == attacker)
-            return source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK)
-                    || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.STING);
-        return source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof Projectile projectile
-                && projectile.getOwner() == attacker;
-    }
-
-    private static boolean enemy(LivingEntity attacker, LivingEntity player) {
-        if (attacker == player || attacker.isAlliedTo(player) || player.isAlliedTo(attacker)) return false;
-        if (player instanceof ServerPlayer user && attacker instanceof ServerPlayer other)
-            return user.getServer().isPvpAllowed() && user.canHarmPlayer(other) && other.canHarmPlayer(user);
-        if(player instanceof com.example.yuanxian.entity.npc.NpcEntity)return FateActors.mayHarm(player,attacker);
-        return attacker instanceof Enemy || attacker instanceof Mob mob && mob.getTarget() == player;
     }
 
     /** Vanilla already multiplies a natural critical before hurt; forcing it here avoids a second multiplier. */

@@ -72,6 +72,9 @@ def validate(doc):
                 raise ValueError(f'{a["id"]}: invalid {key}')
         if a['previous'] is not None and not any(p['id']==a['previous'] and p['element']==a['element'] and p['grade']<=a['grade'] for p in arts):
             raise ValueError('非法前置功法')
+        if a['role'] == 'ward' and not (0 < a['guard_speed'] <= 1 and 0 < a['ward_fraction'] < 1
+                                      and a['ward_ticks'] > 0 and a['previous']):
+            raise ValueError('护身需要减伤、移动速度、余势时限及本系常用技前置')
         if a['role'] not in ('field', 'escape') and a['pulses'] != 1:
             raise ValueError('只有范围技与遁法有多段时间轴')
         if a['role'] == 'escape' and (a['pulse_interval_ticks'] != 1 or a['minimum_realm'] != 'foundation_establishment'):
@@ -123,30 +126,36 @@ navigation:
 
 学过本系常用技，筑基后就可以研读本系遁法。绕身火环需要达到金丹期，并先学会回焰障。研读时还要满足秘籍品阶对应的灵根要求。学成后在 H → 技能分配按键。遁法需要安全落脚点，遇到实墙会提前停下。
 
-常用技和掐诀收尾每次施放最多积一层势，超时消散。爆发与护体在成功扣费后消耗本系积蓄，即使随后被打断也不退款。不同元素可以分配到同一技能栏，但全部护体共享冷却且只能保留一个护体。
+常用技和掐诀收尾每次施放最多积一层势，超时消散。爆发技消耗积蓄。五行护体在 H → 技能的护身栏中选用，按住护身键时每次挡伤按量耗灵，本系积蓄会提高单次防护上限。
 
-五行法术的伤害取决于战技基础、境界、根基与对应灵根，不受手持兵器的近战攻击力或附魔加成。射线会被墙挡住。范围技需要持续引导，敌人可以走出施法区域，施法者使用身法也会中断后续攻击。木法催发和火法引爆只能结算自己留下的侵蚀与灼痕。
+五行法术的伤害取决于战技基础、境界、根基与对应灵根，不受手持兵器的近战攻击力或附魔加成。射线会被墙挡住。范围技需要持续引导，敌人可以走出施法区域，施法者可以在准备期间闪身一次，随后继续施法。木法催发和火法引爆只能结算自己留下的侵蚀与灼痕。
 
 换槽或更换手持物中断正在施放的战技；重新选择任意物品仍可施法。退出战斗模式、死亡、离线、切维度清除积蓄、护体及自己留下的持续伤害，冷却不会因这些操作刷新；服务器重启清空暂态冷却。
 
 '''
     for a in doc['arts']:
         ident=a['id'];rid='yuanxian:'+ident;e=schools[a['element']]
-        spell={k:v for k,v in a.items() if k not in META|{'id','qi_cost','cooldown_ticks'}}
-        runtime.append({'id':rid,'school':'yuanxian:'+a['element']+'_arts','family':'elemental','slot':-1,
-            'qi_cost':a['qi_cost'],'cooldown_ticks':a['cooldown_ticks'],'guard_reduction':0,'guard_arc_degrees':180,
-            'counter_multiplier':1,'requires_ground':a['role']=='escape' and a['element']!='wood',
-            'interrupt_on_damage':False,'fx_lifetime_ticks':12,
-            'cast_pitch':1.1,'color':e['color'],'particle_count':24,
-            'elemental':spell,'phases':[{'move':'yuanxian:basic_fist_02_horizontal_palm','shape':'ring','reach':a['radius'],
-                'arc_degrees':360,'width':.5,'height':1,'half_height':1,'damage_multiplier':a['damage_multiplier'],
-                'maximum_targets':a['maximum_targets'],'step_distance':0,
-                'reaction':{'hitstun_ticks':0,'slide_distance':0,'lift':0,'lateral_bias':0},'fx':'ring'}]})
-        technique={'translation_key':'cultivation.technique.yuanxian.'+ident,'category':'active','grade':a['grade'],
+        ward = a['role'] == 'ward'
+        category = 'movement' if ward else 'active'
+        if not ward:
+            spell={k:v for k,v in a.items() if k not in META|{'id','qi_cost','cooldown_ticks'}}
+            runtime.append({'id':rid,'school':'yuanxian:'+a['element']+'_arts','family':'elemental','slot':-1,
+                'qi_cost':a['qi_cost'],'cooldown_ticks':a['cooldown_ticks'],'guard_reduction':0,'guard_arc_degrees':180,
+                'counter_multiplier':1,'requires_ground':a['role']=='escape' and a['element']!='wood',
+                'interrupt_on_damage':False,'fx_lifetime_ticks':12,
+                'cast_pitch':1.1,'color':e['color'],'particle_count':24,
+                'elemental':spell,'phases':[{'move':'yuanxian:basic_fist_02_horizontal_palm','shape':'ring','reach':a['radius'],
+                    'arc_degrees':360,'width':.5,'height':1,'half_height':1,'damage_multiplier':a['damage_multiplier'],
+                    'maximum_targets':a['maximum_targets'],'step_distance':0,
+                    'reaction':{'hitstun_ticks':0,'slide_distance':0,'lift':0,'lateral_bias':0},'fx':'ring'}]})
+        technique={'translation_key':'cultivation.technique.yuanxian.'+ident,'category':category,'grade':a['grade'],
             'elements':['yuanxian:'+a['element']],'school':'yuanxian:'+a['element']+'_arts',
             'requirements':{'minimum_realm':'yuanxian:'+a['minimum_realm']},
             'effects':{'active':{'skill':rid,'qi_cost':a['qi_cost'],'slots':1}},
             'study':{'points':a['study_points'],'gates':0,'gate_stability_cost':0}}
+        if ward:
+            technique['effects'] = {'guard': {'reduction': a['ward_fraction'], 'ranged': a['ward_fraction'],
+                                              'speed': a['guard_speed'], 'reserve_ticks': a['ward_ticks']}}
         if a['previous']:technique['lineage']={'previous':'yuanxian:'+a['previous']}
         out[DATA/f'yuanxian/technique/{ident}.json']=dump(technique)
         grade={1:'huang',2:'xuan',3:'di',4:'tian'}[a['grade']]
@@ -160,12 +169,16 @@ navigation:
         recipe_id='yuanxian:manual_'+ident
         out[DATA/f'recipe/manual_{ident}.json']=dump({'type':'minecraft:crafting_shapeless','category':'misc',
             'ingredients':ingredients,
-            'result':{'id':'yuanxian:manual_active_'+grade,'count':1,'components':{'yuanxian:technique':rid}}})
+            'result':{'id':'yuanxian:manual_'+category+'_'+grade,'count':1,'components':{'yuanxian:technique':rid}}})
         out[DATA/f'advancement/recipes/manual_{ident}.json']=dump({'parent':'minecraft:recipes/root',
             'criteria':{'has_book':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':'minecraft:book'}]}},
                 'has_the_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipe':recipe_id}}},
             'requirements':[['has_book','has_the_recipe']],'rewards':{'recipes':[recipe_id]}})
         lang[technique['translation_key']]=a['name'];lang['combat.yuanxian.art.'+ident+'.description']=a['description']
+        if ward:
+            guide += (f'## {e["name"]} · {a["name"]}\n\n正面减伤 {a["ward_fraction"]*100:g}%。'
+                      f'{a["description"]}\n\n<Recipe id="{recipe_id}" />\n\n')
+            continue
         distance = (f'最远 {a["range"]:g} 格' if a['role']=='escape' else
                     f'半径 {a["radius"]:g} 格，持续 {doc["rules"]["fire_ring_ticks"]/20:g} 秒' if a['role']=='aura' else
                     f'自身前方 {a["radius"]*2:g} 格扇形' if a['shape']=='cone' else

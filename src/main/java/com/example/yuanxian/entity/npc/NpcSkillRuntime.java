@@ -2,7 +2,13 @@ package com.example.yuanxian.entity.npc;
 
 import com.example.yuanxian.aptitude.AptitudeRules;
 import com.example.yuanxian.aptitude.AptitudeRuntime;
+import com.example.yuanxian.combat.DodgeDirection;
 import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.runtime.CombatDodgeService;
+import com.example.yuanxian.combat.runtime.CombatGuardService;
+import com.example.yuanxian.combat.runtime.CombatReactionService;
+import com.example.yuanxian.combat.runtime.PoiseRules;
+import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.combat.definition.CombatStyles;
 import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.combat.session.CombatSessionManager;
@@ -37,7 +43,6 @@ public final class NpcSkillRuntime {
     public static NpcSkillLoadout get(NpcEntity npc) {
         if (npc.isLedgerAvatar()) {
             var manuals = WorldSimRuntime.sim().map(sim -> sim.npcPurchasedManuals(npc.ledgerPersonId())).orElse(Map.of());
-            if (manuals.isEmpty()) return NpcSkillLoadout.EMPTY;
             var learned = new ArrayList<NpcSkillLoadout.Learned>();
             manuals.forEach((id, studied) -> {
                 if (!studied) return;
@@ -47,10 +52,25 @@ public final class NpcSkillRuntime {
                         || definition.category() == TechniqueCategory.MOVEMENT;
                 learned.add(new NpcSkillLoadout.Learned(id, 0, automatic, 0));
             });
+            // 命簿中实际研读过的功法优先。基础身法随当前境界读取，不改写人物的购买记录。
+            addTraining(npc, learned);
+            return new NpcSkillLoadout("", "", learned);
+        }
+        if (npc instanceof CultivatorEntity && !npc.getPersistentData().contains(TAG) && !npc.testConfigured) {
+            var learned = new ArrayList<NpcSkillLoadout.Learned>();
+            addTraining(npc, learned);
             return new NpcSkillLoadout("", "", learned);
         }
         return CACHE.computeIfAbsent(npc, n -> n.getPersistentData().contains(TAG)
                 ? NpcSkillLoadout.parse(n.getPersistentData().getString(TAG)) : NpcSkillLoadout.EMPTY);
+    }
+
+    private static void addTraining(NpcEntity npc, List<NpcSkillLoadout.Learned> learned) {
+        var realm = StatsRuntime.assignedRealm(npc).map(RealmKey::realmId).orElse("");
+        for (String id : NpcCombatRules.get().defenseTraining().getOrDefault(realm, List.of())) {
+            if (learned.size() == NpcSkillLoadout.LIMIT || learned.stream().anyMatch(row -> row.id().equals(id))) continue;
+            learned.add(new NpcSkillLoadout.Learned(id, 0, true, 1));
+        }
     }
     public static RealmDefinition realm(NpcEntity npc, ResourceLocation id) {
         var registered = npc.registryAccess().registryOrThrow(ModCultivationRegistries.REALMS).get(id);
@@ -198,7 +218,8 @@ public final class NpcSkillRuntime {
         award(npc,id,spec==null?TechniqueGrowthRules.bundled().defaultActiveHitGain():spec.hitGain());
     }
     public static void award(NpcEntity npc, ResourceLocation id, long amount) {
-        if (npc.isLedgerAvatar() || !NpcCombatRuntime.canAct(npc)) return;
+        if (npc.isLedgerAvatar() || !NpcCombatRuntime.canAct(npc)
+                || npc instanceof CultivatorEntity && !npc.getPersistentData().contains(TAG)) return;
         var old = get(npc);
         var rows = new ArrayList<NpcSkillLoadout.Learned>();
         for (var row : old.learned()) {
@@ -244,18 +265,55 @@ public final class NpcSkillRuntime {
     public static boolean hasReadyOffense(NpcEntity npc,LivingEntity target) {
         return get(npc).automatic().stream().anyMatch(row->readyOffense(npc,target,row));
     }
-    public static boolean tryMovement(NpcEntity npc,LivingEntity target) {
-        boolean threatened=target instanceof NpcEntity other&&CombatSessionManager.hasAction(other)
-                ||target instanceof com.example.yuanxian.entity.beast.BeastEntity beast&&beast.isMoveRunning()
-                ||npc.getHealth()/npc.getMaxHealth()<=NpcCombatRules.get().retreatFraction();
-        if(!threatened)return false;
-        for(var row:get(npc).automatic()){
-            var id=ResourceLocation.parse(row.id());var def=ModCultivationRegistries.technique(npc.registryAccess(),id).orElse(null);
-            if(def!=null&&def.category()==TechniqueCategory.MOVEMENT&&CombatCaster.eligible(npc,def)
-                    &&com.example.yuanxian.combat.runtime.CombatDodgeService.handleIntent(npc,com.example.yuanxian.combat.DodgeDirection.BACK,id))return true;
+    /** 同一个身体只启用优先级最高的一门合格闪身，不能换下一本绕过间隔。 */
+    private static ResourceLocation selectedDodge(NpcEntity npc) {
+        for (var row : get(npc).automatic()) {
+            var id = ResourceLocation.parse(row.id());
+            var definition = ModCultivationRegistries.technique(npc.registryAccess(), id).orElse(null);
+            if (definition != null && definition.effects().flatMap(TechniqueEffects::movement).isPresent()
+                    && CombatDodgeService.currentChoice(npc, id).isPresent()) return id;
         }
+        return null;
+    }
+
+    static void recoverFromStun(NpcEntity npc) {
+        if (!CombatReactionService.isStunned(npc) || npc.getTarget() == null) return;
+        var id = selectedDodge(npc);
+        if (id != null && CombatDodgeService.rescueReady(npc, id))
+            CombatDodgeService.handleIntent(npc, DodgeDirection.BACK, id);
+    }
+
+    static boolean defend(NpcEntity npc, LivingEntity target) {
+        int window = NpcCombatRules.get().decisionTicks();
+        boolean attack = target instanceof BeastEntity beast
+                ? beast.getTarget() == npc && beast.strikeNear(window)
+                : CombatSessionManager.strikeNear(target, npc, window);
+        boolean shot = !attack && npc.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
+                npc.getBoundingBox().inflate(NpcCombatRules.get().escapeDistance()), projectile ->
+                        projectile.getOwner() == target && projectile.getDeltaMovement().lengthSqr() > 0
+                                && npc.getBoundingBox().inflate(projectile.getBbWidth() / 2)
+                                .clip(projectile.position(), projectile.position().add(
+                                        projectile.getDeltaMovement().scale(window))).isPresent()).size() > 0;
+        if (!attack && !shot || !npc.hasLineOfSight(target)) {
+            CombatGuardService.clear(npc.getUUID());
+            return false;
+        }
+        boolean heavy = target instanceof BeastEntity beast
+                ? beast.shownMove().filter(move -> move.windupTicks() >= PoiseRules.get().heavyWindup()).isPresent()
+                : CombatSessionManager.windup(target) >= PoiseRules.get().heavyWindup();
+        var guard = CombatGuardService.currentChoice(npc).orElse(null);
+        boolean casting = CombatSessionManager.hasAction(npc) || charging(npc);
+        boolean preferDodge = heavy || guard == null || casting && !guard.effect().casting()
+                || npc.getHealth() / npc.getMaxHealth() <= NpcCombatRules.get().retreatFraction();
+        if (!casting) aim(npc, target);
+        if (!preferDodge && CombatGuardService.press(npc)) return !guard.effect().casting();
+        var dodge = selectedDodge(npc);
+        if (dodge != null && CombatDodgeService.handleIntent(npc, DodgeDirection.BACK, dodge)) return true;
+        if (guard != null && CombatCaster.power(npc) > 0 && CombatGuardService.press(npc))
+            return !guard.effect().casting();
         return false;
     }
+
     public static boolean tryAutomatic(NpcEntity npc, LivingEntity target) {
         if (!NpcCombatRuntime.canAct(npc) || target == null || !target.isAlive()
                 || !com.example.yuanxian.combat.runtime.CombatActors.mayHarm(npc,target)) return false;
@@ -271,13 +329,6 @@ public final class NpcSkillRuntime {
             }
             var def=ModCultivationRegistries.technique(npc.registryAccess(),id).orElse(null);
             if(def==null||!CombatCaster.eligible(npc,def))continue;
-            if(def.category()==TechniqueCategory.MOVEMENT) {
-                boolean threatened=target instanceof NpcEntity other && CombatSessionManager.hasAction(other)
-                        || target instanceof com.example.yuanxian.entity.beast.BeastEntity beast && beast.isMoveRunning()
-                        || npc.getHealth()/npc.getMaxHealth()<=NpcCombatRules.get().retreatFraction();
-                if(threatened&&com.example.yuanxian.combat.runtime.CombatDodgeService.handleIntent(npc,com.example.yuanxian.combat.DodgeDirection.BACK,id))return true;
-                continue;
-            }
             if(def.category()!=TechniqueCategory.ACTIVE)continue;
             var active=def.effects().flatMap(TechniqueEffects::active).orElse(null);if(active==null)continue;
             var art=ArtDefinition.find(active.skill()).orElse(null);

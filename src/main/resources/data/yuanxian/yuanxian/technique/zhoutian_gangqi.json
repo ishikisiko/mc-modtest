@@ -1,0 +1,22 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.zhoutian_gangqi",
+  "category": "movement",
+  "grade": 3,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:golden_core"
+  },
+  "effects": {
+    "guard": {
+      "reduction": 0.45,
+      "ranged": 0.45,
+      "speed": 0.55,
+      "all_around": true
+    }
+  },
+  "study": {
+    "points": 36000,
+    "gates": 2,
+    "gate_stability_cost": 100
+  }
+}

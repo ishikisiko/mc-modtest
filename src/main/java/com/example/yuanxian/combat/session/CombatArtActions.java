@@ -92,6 +92,37 @@ public final class CombatArtActions {
     }
     private static long clock(LivingEntity player) { return CombatCaster.level(player).getServer().overworld().getGameTime(); }
     public static boolean has(LivingEntity player) { return ENTRIES.containsKey(player.getUUID()); }
+
+    static void resumeAfterDodge(LivingEntity actor) {
+        Entry e = ENTRIES.get(actor.getUUID());
+        if (e != null && e.realmCast != null) e.realmCast.resumeAfterDodge();
+        if (e != null && e.elementalCast != null) e.elementalCast.resume(actor);
+    }
+
+    static boolean traveling(LivingEntity actor) {
+        Entry e = ENTRIES.get(actor.getUUID());
+        return e != null && e.travel != null && e.travel.moving();
+    }
+
+    static boolean striking(LivingEntity actor, int frame) {
+        Entry e = ENTRIES.get(actor.getUUID());
+        if (e == null) return false;
+        if (e.realmCast != null) return e.realmCast.spec.strikes().stream().anyMatch(s -> s.tick() == frame);
+        if (e.art.lock().isPresent()) return e.art.lock().get().strikeDue(frame, e.nextStrike);
+        if (e.elementalCast != null) {
+            var spell = e.elementalCast.spell;
+            return frame >= spell.windup() && frame <= spell.lastStrike() && (frame - spell.windup()) % spell.interval() == 0;
+        }
+        return e.session.currentMove().isActiveTick(frame);
+    }
+
+    static boolean hasFollowup(LivingEntity actor, int frame) {
+        Entry e = ENTRIES.get(actor.getUUID());
+        if (e == null) return false;
+        if (e.realmCast != null) return e.realmCast.pending(frame);
+        if (e.elementalCast != null && e.elementalCast.flying()) return true;
+        return e.phase + 1 < e.art.phases().size() || frame <= e.session.currentMove().activeEndTick();
+    }
     public static boolean elemental(LivingEntity player) {
         Entry e=ENTRIES.get(player.getUUID());return e!=null && e.art.elementType().isPresent();
     }
@@ -241,12 +272,6 @@ public final class CombatArtActions {
             var spell=art.elemental().get();
             e.elementalCast=ElementalActions.begin(player,session,spell,e.paidArt,fullPowerAtStart,e.growth);
             e.lockAnchor=e.elementalCast.anchor;
-            if(spell.role().equals("ward")) {
-                int shared=ElementalRules.integer("ward_shared_cooldown_ticks",20,1200);
-                COOLDOWNS.start(player.getUUID(),"elemental_ward",clock(player),shared);
-                if(player instanceof com.example.yuanxian.entity.npc.NpcEntity npc)
-                    com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc,ResourceLocation.parse("yuanxian:elemental_ward"),clock(player)+shared);
-            }
         }
         if(target!=null) {
             e.lockTarget=target;e.lockAnchor=target.position();
@@ -362,13 +387,13 @@ public final class CombatArtActions {
             if (ElementalActions.resolve(player,session,e.art,e.elementalCast,age)) {
                 var origin = ElementalActions.origin(player, spell, e.elementalCast);
                 send(player,e,CombatArtStatePayload.PULSE,origin);
-                if (spell.element() == DamageType.WOOD && !spell.role().equals("ward")) {
+                if (spell.element() == DamageType.WOOD) {
                     var hit = e.elementalCast.variantContact;
                     if (hit != null) ElementalFields.vine(player,hit.position());
                     if (spell.shape().equals("field") || spell.handAttack() && spell.shape().equals("burst"))
                         ElementalFields.vine(player,origin);
                 }
-                if (!e.variantUsed && e.hand == null && !spell.utility() && !spell.role().equals("ward")
+                if (!e.variantUsed && e.hand == null && !spell.utility()
                         && age >= spell.lastStrike() && session.hasActiveAction()) {
                     boolean field = spell.shape().equals("field") || spell.shape().equals("burst");
                     var target = e.elementalCast.variantContact;
@@ -458,6 +483,7 @@ public final class CombatArtActions {
             }
         }
         if(!lock.strikeDue(age,e.nextStrike))return;
+        if (array) CombatDodgeService.areaShadows(player, origin, radius);
         int pulse=e.nextStrike++;
         var phase=e.art.phases().getFirst();
         boolean focus = e.art.id().equals(SWORD_JUDGMENT) && e.sneakingAtStart && target != null
@@ -534,7 +560,6 @@ public final class CombatArtActions {
 
     /** Called for every incoming hit, before the existing positive-damage interruption hook. */
     public static void guard(LivingIncomingDamageEvent event) {
-        ElementalEffects.guard(event);
         EarlyRealmEffects.guard(event);
         AscendantWards.stance(event);
         LivingEntity player=event.getEntity();
@@ -594,18 +619,16 @@ public final class CombatArtActions {
         if (entry != null && entry.goldenCast != null) GoldenCoreActions.guardRetreat(entry.goldenCast, event);
     }
     /** Match the exact source and tick, so another simultaneous hit cannot borrow a guard. */
-    static boolean damageInterrupts(LivingEntity player,net.minecraft.world.damagesource.DamageSource source) {
-        if (source != null && EarlyRealmEffects.confirmGuard(player, source)) return false;
+    static void confirmGuard(LivingEntity player,net.minecraft.world.damagesource.DamageSource source) {
+        if (EarlyRealmEffects.confirmGuard(player, source)) return;
         Entry e=ENTRIES.get(player.getUUID());
-        if(e==null) return false;
+        if(e==null) return;
         if(source!=null && e.guardedSource==source && e.guardedTick==CombatCaster.level(player).getGameTime()) {
             e.guardedSource=null;e.counter=true;
             CombatCaster.message(player,Component.translatable("combat.yuanxian.art.counter"),true);
             CombatDisciplines.guarded(player,e.session.revision());
             if(player instanceof ServerPlayer user)com.example.yuanxian.wilderness.ExpeditionCombat.guarded(user);
-            return false;
         }
-        return e.art.interruptOnDamage();
     }
     static void stop(LivingEntity player,String reason) {
         Entry e=ENTRIES.remove(player.getUUID());if(e==null)return;
@@ -637,10 +660,6 @@ public final class CombatArtActions {
         if(art.family().equals("legacy") && player instanceof ServerPlayer user && LegacyRuntime.recast(user,art.id()))return 0;
         int own=COOLDOWNS.remaining(player.getUUID(),art.id().toString(),clock(player));
         if(player instanceof com.example.yuanxian.entity.npc.NpcEntity npc)own=Math.max(own,com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc,art.id()));
-        if(art.elemental().filter(e->e.role().equals("ward")).isPresent()) {
-            own=Math.max(own,COOLDOWNS.remaining(player.getUUID(),"elemental_ward",clock(player)));
-            if(player instanceof com.example.yuanxian.entity.npc.NpcEntity npc)own=Math.max(own,com.example.yuanxian.entity.npc.NpcSkillRuntime.cooldown(npc,ResourceLocation.parse("yuanxian:elemental_ward")));
-        }
         return own;
     }
     public static long cost(LivingEntity player,ArtDefinition art) {

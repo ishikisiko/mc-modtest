@@ -1,0 +1,22 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.jiefeng_shi",
+  "category": "movement",
+  "grade": 1,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:qi_refining"
+  },
+  "effects": {
+    "guard": {
+      "reduction": 0.3,
+      "ranged": 0.3,
+      "speed": 0.55,
+      "weapon": "sword"
+    }
+  },
+  "study": {
+    "points": 160,
+    "gates": 0,
+    "gate_stability_cost": 0
+  }
+}

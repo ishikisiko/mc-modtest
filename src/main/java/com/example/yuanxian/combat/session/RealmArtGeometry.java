@@ -62,7 +62,10 @@ final class RealmArtGeometry {
         }
 
         Footprint contact(Entity entity) {
-            AABB box = entity.getBoundingBox();
+            return contact(entity.getBoundingBox());
+        }
+
+        Footprint contact(AABB box) {
             AABB localBox = plane.pitch() == 0 ? box.move(plane.origin().scale(-1)) : plane.bounds(box, false);
             if (localBox.minY > upper || localBox.maxY < lower) return null;
             double padding = Math.min(2, (box.getXsize() + box.getZsize()) * .25);

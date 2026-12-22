@@ -9,10 +9,13 @@ public record NpcCombatRules(int schema, String weapon, double health, double at
         double followRange, int decisionTicks, int reactionTicks, double pursuitRadius,
         int lostTargetTicks, double retreatFraction, double escapeDistance, double approachSpeed,
         double retreatSpeed, int recoveryDelayTicks, int healIntervalTicks, double healFraction,
-        int playerKillStandingPenalty, int attributionTicks) {
+        int playerKillStandingPenalty, int attributionTicks, java.util.Map<String, java.util.List<String>> defenseTraining) {
     private static final String PATH = "/data/yuanxian/npc_combat/rules.json";
     private static final NpcCombatRules INSTANCE = load();
     public NpcCombatRules {
+        defenseTraining = java.util.Map.copyOf(defenseTraining);
+        if (defenseTraining.values().stream().anyMatch(pair -> pair.size() != 2 || pair.getFirst().equals(pair.getLast())))
+            throw new IllegalArgumentException("修士身法需要各一门闪身和护身");
         if (schema != 2 || weapon == null || !weapon.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")
                 || !positive(health) || !positive(attack) || !positive(speed) || !positive(followRange)
                 || decisionTicks < 1 || reactionTicks < 1 || !positive(pursuitRadius)

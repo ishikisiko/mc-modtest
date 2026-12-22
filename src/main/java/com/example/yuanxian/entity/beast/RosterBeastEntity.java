@@ -68,6 +68,9 @@ public abstract class RosterBeastEntity extends BeastEntity {
                 var cross=e.getBoundingBox().inflate(radius).clip(b.pos,end);double distance=cross.map(p->p.distanceToSqr(b.pos)).orElse(e.getBoundingBox().contains(b.pos)?0.:Double.MAX_VALUE);
                 if(distance<nearest){nearest=distance;hit=e;}}
             for(int i=0;i<3;i++){var p=b.pos.lerp(to,i/2.);level.sendParticles(bird()?ParticleTypes.SNOWFLAKE:ParticleTypes.ENCHANT,p.x,p.y,p.z,2,.025,.025,.025,0);}
+            double limit = nearest;
+            com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(this, b.pos, (actor, box) ->
+                    box.inflate(radius).clip(b.pos, to).map(p -> p.distanceToSqr(b.pos) <= limit).orElse(false));
             if(hit!=null)try(var scope=com.example.yuanxian.cultivation.fate.JingangRuntime.attack(this,b.action)){hurtSpell(hit,b.damage,false);}
             b.pos=end;b.age++;
             if(hit!=null||wall.getType()!=HitResult.Type.MISS||b.age>=rules().ticks("projectile_lifetime"))it.remove();

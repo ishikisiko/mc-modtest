@@ -10,9 +10,11 @@ import net.minecraft.resources.ResourceLocation;
 /** SIZE resets the six keys; HAND changes the independent basic spell, never a castable slot. */
 public record SkillBindingPayload(int slot,ResourceLocation technique) implements CustomPacketPayload {
     public static final int HAND = SkillBindings.SIZE + 1;
+    public static final int DODGE = HAND + 1;
+    public static final int GUARD = HAND + 2;
     public static final Type<SkillBindingPayload> TYPE=new Type<>(ResourceLocation.parse("yuanxian:skill_binding"));
     public SkillBindingPayload {
-        if(slot<0 || slot>HAND || technique==null || technique.toString().length()>128
+        if(slot<0 || slot>GUARD || technique==null || technique.toString().length()>128
                 || (slot == HAND && !technique.equals(SkillBindings.EMPTY) && !technique.equals(SkillBindings.AUTO)
                     && !ElementalCombos.books().contains(technique))
                 || (slot==SkillBindings.SIZE && !technique.equals(SkillBindings.AUTO))

@@ -27,6 +27,7 @@ public final class CombatSession {
     private long comboDeadline = Long.MIN_VALUE;
     private long revision;
     private boolean bufferedIntent;
+    private boolean pausedForDodge;
     private boolean durabilityCharged;
     private boolean bookkeepingApplied;
     private ResourceLocation weaponId;
@@ -62,6 +63,9 @@ public final class CombatSession {
         private boolean resolving;
         private final long spiritSpent;
         private boolean armorSetAccepted;
+        private java.util.Map<Integer, Integer> poiseByTarget;
+        private boolean dragonStep;
+        private boolean usedDodge;
 
         public HeartContact(ResourceLocation technique) { this(technique, 0); }
         public HeartContact(ResourceLocation technique, long spiritSpent) {
@@ -75,6 +79,20 @@ public final class CombatSession {
             return true;
         }
         public ResourceLocation technique() { return technique; }
+        public void brace() { dragonStep = true; }
+        public boolean braced() { return dragonStep; }
+        public boolean usedDodge() { return usedDodge; }
+        void dodge() { usedDodge = true; }
+
+        /** 多段、投影和飞行物沿用同一份逐目标上限，游龙身只放大这次施放。 */
+        public int claimPoise(int target, int points, int limit) {
+            if (points <= 0) return 0;
+            if (poiseByTarget == null) poiseByTarget = new java.util.HashMap<>();
+            int spent = poiseByTarget.getOrDefault(target, 0);
+            int allowed = Math.min(points, limit - spent);
+            poiseByTarget.put(target, spent + allowed);
+            return dragonStep ? allowed * 2 : allowed;
+        }
         public boolean ready(Slot slot) { return !resolving && !used.contains(slot); }
         public void begin() { resolving = true; }
         public void end() { resolving = false; }
@@ -187,8 +205,18 @@ public final class CombatSession {
         return Optional.of(stop);
     }
 
+    /** 收招换位保留下一式；缓冲的按键不能在闪身期间自行出剑。 */
+    StopEvent dodgeRecovery(long tick) {
+        var stop = stopEvent(CombatStopReason.RECOVERY_DODGE);
+        nextMoveIndex = (currentMoveIndex + 1) % style.moves().size();
+        comboDeadline = saturatedAdd(tick, style.comboTimeoutTicks());
+        clearAction();
+        return stop;
+    }
+
     public void resetCombo(CombatStopReason reason) {
         handContinuation = null;
+        pausedForDodge = false;
         nextMoveIndex = 0;
         comboDeadline = Long.MIN_VALUE;
         lastStopReason = Objects.requireNonNull(reason, "reason");
@@ -255,6 +283,10 @@ public final class CombatSession {
         if (hasActiveAction()) actionStartTick = saturatedAdd(actionStartTick, 1);
         if (comboDeadline != Long.MIN_VALUE) comboDeadline = saturatedAdd(comboDeadline, 1);
     }
+
+    void pauseForDodge() { pausedForDodge = true; }
+    boolean pausedForDodge() { return pausedForDodge; }
+    void resumeAfterDodge() { pausedForDodge = false; }
 
     public void requestSpeed(double speed){if(!Double.isFinite(speed)||speed<0.5||speed>2)throw new IllegalArgumentException("Invalid attack speed");requestedSpeed=speed;}
     /** Resolve each crossed move frame once, including brief active windows at faster playback. */
@@ -360,6 +392,7 @@ public final class CombatSession {
             ResourceLocation currentWorldId,
             float serverFacingYaw) {
         handContinuation = null;
+        pausedForDodge = false;
         currentMoveIndex = moveIndex;
         actionStartTick = serverTick;
         actionSpeed=externalMove==null?requestedSpeed:1;resolvedFrame=-1;

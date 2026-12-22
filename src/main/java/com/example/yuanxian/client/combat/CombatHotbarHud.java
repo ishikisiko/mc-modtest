@@ -51,6 +51,7 @@ final class CombatHotbarHud {
             if(index>=4 && supplied.technique().isEmpty())continue;
             var kind=supplied.technique().map(ClientSkillBindings::kind).orElse(com.example.yuanxian.combat.SkillBindingRules.Kind.NONE);
             var value=owner && (held || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.MOVEMENT
+                    || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.GUARD
                     || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.FATE
                     || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.UTILITY
                     || kind==com.example.yuanxian.combat.SkillBindingRules.Kind.ARMOR_SET)?supplied:EMPTY;
@@ -80,8 +81,8 @@ final class CombatHotbarHud {
                 ResourceLocation texture;
                 if (kind == com.example.yuanxian.combat.SkillBindingRules.Kind.WAVE || index == 2) {
                     texture = icon("wave");
-                } else if (kind == com.example.yuanxian.combat.SkillBindingRules.Kind.MOVEMENT || index == 3) {
-                    texture = icon("dodge");
+                } else if (index == 3 || index == GUARD_SLOT) {
+                    texture = value.technique().flatMap(id -> artIcon(id, icons)).orElseGet(() -> icon("dodge"));
                 } else if (kind == com.example.yuanxian.combat.SkillBindingRules.Kind.ART) {
                     texture = value.technique().flatMap(id -> artIcon(id, icons)).orElseGet(() -> icon("wave"));
                 } else {
@@ -112,7 +113,14 @@ final class CombatHotbarHud {
                     center(g,ArtHotbarLayout.cooldownText(remaining),x,y,size,0xFFFFF1D1);
                 } else if(!value.power())g.drawString(mc.font,"!",x+size-7,y+size-11,0xFFFFA18A,true);
             }
-            var key=index==2?mc.options.keyUse:index==3?ClientCombatKeyMappings.DODGE:
+            if ((index == 3 || index == GUARD_SLOT) && value.technique().isPresent()) {
+                if (com.example.yuanxian.combat.runtime.DefenseRules.get().specials().containsKey(value.technique().get().getPath())) {
+                    g.fill(x+1,y+size-3,x+size-1,y+size-1,0xFF453E2D);
+                    g.fill(x+1,y+size-3,x+1+(size-2)*value.charge()/100,y+size-1,0xFFFFCF58);
+                }
+                if (index == GUARD_SLOT && ClientDefense.guarding(mc.player)) g.renderOutline(x,y,size,size,0xFF73FFE1);
+            }
+            var key=index==2?mc.options.keyUse:index==3?ClientCombatKeyMappings.DODGE:index==GUARD_SLOT?ClientCombatKeyMappings.GUARD:
                     ClientCombatKeyMappings.SKILL_KEYS.get(index<2?index:index-2);
             drawKey(g, key, x, y);
         }

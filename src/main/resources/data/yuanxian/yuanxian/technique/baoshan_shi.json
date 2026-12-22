@@ -1,0 +1,22 @@
+{
+  "translation_key": "cultivation.technique.yuanxian.baoshan_shi",
+  "category": "movement",
+  "grade": 1,
+  "elements": [],
+  "requirements": {
+    "minimum_realm": "yuanxian:qi_refining"
+  },
+  "effects": {
+    "guard": {
+      "reduction": 0.4,
+      "ranged": 0.2,
+      "speed": 0.55,
+      "weapon": "fist"
+    }
+  },
+  "study": {
+    "points": 160,
+    "gates": 0,
+    "gate_stability_cost": 0
+  }
+}

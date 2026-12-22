@@ -1,7 +1,12 @@
 package com.example.yuanxian.combat.runtime;
 
 import com.example.yuanxian.YuanxianMod;
-import com.example.yuanxian.combat.definition.AttackMoveDefinition;
+import com.example.yuanxian.combat.session.CombatSessionManager;
+import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.stats.StatsRules;
+import com.example.yuanxian.stats.runtime.StatsRuntime;
+import net.minecraft.world.entity.EntityType;
 import com.example.yuanxian.combat.session.CombatArtActions;
 import com.example.yuanxian.stats.DamageType;
 import net.minecraft.resources.ResourceLocation;
@@ -27,28 +32,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-/**
- * Server-authoritative target reaction to a successful combat-weapon hit.
- *
- * <ol>
- *     <li>Freeze: a struck non-player {@link Mob} skips its whole entity tick for
- *     {@code round(hitStopTicks)} ticks (EntityTickEvent.Pre is cancelled after
- *     {@code setOldPosAndRot}, so it holds still cleanly). Its horizontal motion is zeroed on the
- *     hit tick and the knockback impulse is held until the freeze ends: impact, then launch.</li>
- *     <li>Hitstun: for {@code reaction.hitstunTicks} after the freeze the mob's navigation is
- *     stopped, its MOVE/LOOK/JUMP goal flags are disabled and its input is zeroed every tick, and
- *     its melee damage is cancelled.</li>
- *     <li>Anti-lock: each further stun within 40 ticks of the previous one is scaled by 0.7,
- *     targets with at least 100 max health take 30%, and the Ender Dragon, Wither and Warden are
- *     never frozen or stunned (they still receive knockback, scaled by their resistance).</li>
- *     <li>Players are never frozen and keep full control; they get the knockback at once and a
- *     transient 60% MOVEMENT_SPEED slow for the stun.</li>
- *     <li>Poise: a target that is a {@link StaggerResistant} and resists at the moment of the hit
- *     still takes the damage and the hit-stop freeze, but gets no stun and no knockback impulse,
- *     and its own motion is kept through the freeze.</li>
- * </ol>
- * State is cleared on death, unload, dimension change and server stop.
- */
+/** 只有实际直击削韧。顿帧暂停动作，失衡才让动作终止；二者共用生命周期。 */
 public final class CombatReactionService {
     public static final ResourceLocation STUN_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID, "combat_stun");
@@ -59,55 +43,90 @@ public final class CombatReactionService {
     private CombatReactionService() {
     }
 
-    /** Registers a hit's reaction. Called by CombatDamageService after a successful hurt. */
-    static void onHit(LivingEntity target, AttackMoveDefinition move, int freezeTicks, Vec3 impulse, net.minecraft.world.damagesource.DamageSource source, boolean art) {
-        if (target.level().isClientSide()) {
-            return;
-        }
-        if (CombatArtActions.traveling(target,DamageType.WATER)) return;
-        if (com.example.yuanxian.cultivation.fate.FateDefenses.immune(target)) {
-            if (!art && !StaggerResistant.resists(target)) applyControlAwareImpulse(target, impulse.multiply(1, 0, 1), source);
-            return;
-        }
-        long now = target.level().getGameTime();
-        Reaction reaction = REACTIONS.get(target.getId());
-        if (reaction == null || reaction.target != target) {
-            reaction = new Reaction(target);
-            REACTIONS.put(target.getId(), reaction);
-        }
+    private static Reaction reaction(LivingEntity target) {
+        return REACTIONS.compute(target.getId(), (id, old) ->
+                old != null && old.target == target ? old : new Reaction(target));
+    }
 
-        HitPlan plan = plan(
-                target.getClass(),
-                freezeTicks,
-                move.reaction().hitstunTicks(),
-                StaggerResistant.resists(target),
-                target.isDeadOrDying());
+    /** 在 Post 读取主击的确切伤害容器。护盾、格挡、身法抵尽伤害时不会消耗削韧额度。 */
+    public static void damaged(LivingEntity target, DamageSource source, double guardScale) {
+        if (target.level().isClientSide() || !target.isAlive() || !CombatImpact.direct(target, source)
+                || !(source.getEntity() instanceof LivingEntity attacker)) return;
+        var hit = CombatDamageService.primary(target, source);
+        if (hit == null && !(target instanceof BeastEntity || target instanceof NpcEntity || target instanceof Player
+                || attacker instanceof BeastEntity || attacker instanceof NpcEntity)) return;
+        var rules = PoiseRules.get();
+        int points = hit != null ? hit.poise(rules)
+                : CombatImpact.projectile(source) ? rules.projectile()
+                : attacker instanceof BeastEntity beast && heavy(beast, rules) ? rules.heavy() : rules.melee();
+        int freeze = hit != null && freezes(target.getClass(), hit.freeze()) ? hit.freeze() : 0;
+        boolean broken = drain(target, attacker, points * guardScale, freeze, source);
+        if (hit != null) hit.brokePoise = broken;
+    }
+
+    /** 精准格挡的反制不发起第二次伤害交易。 */
+    public static void parry(LivingEntity attacker, LivingEntity defender, int points) {
+        drain(attacker, defender, points, 0, null);
+    }
+
+    private static boolean drain(LivingEntity target, LivingEntity attacker, double points, int freeze, DamageSource source) {
+        if (!target.isAlive() || excludedType(target.getClass())) return false;
+        long now = target.level().getGameTime();
+        Reaction r = reaction(target);
+        r.lastContact = now;
+        r.brokenBy = null;
+        var rules = PoiseRules.get();
+        var tier = target instanceof NpcEntity ? rules.tiers().get("elite") : rules.tier(EntityType.getKey(target.getType()));
+        boolean boss = tier == rules.tiers().get("boss");
+        double capacity = target instanceof Player ? rules.player() : tier.capacity();
+        if (heavy(target, rules)) capacity *= rules.heavyFactor();
+        boolean resists = StaggerResistant.resists(target) || CombatSessionManager.braced(target)
+                || CombatArtActions.traveling(target, DamageType.WATER)
+                || com.example.yuanxian.cultivation.fate.FateDefenses.immune(target);
+        if (resists) points = 0;
+        else points *= rules.scale(realm(attacker), realm(target));
+        int stun = boss ? rules.bossStunTicks() : rules.stunTicks();
+        long begin = Math.max(now + freeze, r.freezeUntil);
+        if (!r.poise.hit(now, points, capacity, Math.toIntExact(begin - now) + stun, rules)) return false;
+        if (!CombatSessionManager.breakAction(target, source)) return false;
+        r.brokenBy = source;
+        r.stunUntil = Math.max(r.stunUntil, begin + stun);
+        if (stunSlows(target.getClass())) setPlayerStun(target, true);
+        return true;
+    }
+
+    private static boolean heavy(LivingEntity actor, PoiseRules rules) {
+        if (actor instanceof BeastEntity beast)
+            return beast.shownMove().filter(move -> move.windupTicks() >= rules.heavyWindup()).isPresent();
+        return CombatSessionManager.windup(actor) >= rules.heavyWindup();
+    }
+
+    private static int realm(LivingEntity entity) {
+        return StatsRuntime.assignedRealm(entity).map(key -> StatsRules.bundled().definition(key).order()).orElse(-1);
+    }
+
+    /** 原版受击冲量和妖兽自带的替代冲量均服从本次失衡结果。 */
+    public static boolean steady(LivingEntity target, DamageSource source) {
+        Reaction r = REACTIONS.get(target.getId());
+        return r != null && r.target == target && r.lastContact == target.level().getGameTime()
+                && (r.brokenBy == null || source != null && r.brokenBy != source);
+    }
+
+    /** 武器只在破势时施加击退。即使韧性还在，命中的顿帧也仍然有效。 */
+    static void onHit(LivingEntity target, int freezeTicks, Vec3 impulse, DamageSource source, boolean broken) {
+        if (target.level().isClientSide() || !target.isAlive() || CombatArtActions.traveling(target, DamageType.WATER)
+                || com.example.yuanxian.cultivation.fate.FateDefenses.immune(target)) return;
+        HitPlan plan = plan(target.getClass(), freezeTicks, broken ? 1 : 0, !broken, false);
         if (plan.freeze()) {
-            reaction.freezeUntil = Math.max(reaction.freezeUntil, now + freezeTicks);
+            Reaction r = reaction(target);
+            r.freezeUntil = Math.max(r.freezeUntil, target.level().getGameTime() + freezeTicks);
             if (plan.impulse()) {
-                reaction.pendingImpulse = impulse;
-                reaction.pendingSource = source;
-                Vec3 motion = target.getDeltaMovement();
-                target.setDeltaMovement(0.0, Math.min(0.0, motion.y), 0.0);
+                r.pendingImpulse = impulse;
+                r.pendingSource = source;
+                target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
             }
         } else if (plan.impulse()) {
             applyControlAwareImpulse(target, impulse, source);
-        }
-
-        int baseStun = move.reaction().hitstunTicks();
-        if (plan.stun()) {
-            boolean stacked = reaction.lastStunTick != Long.MIN_VALUE
-                    && now - reaction.lastStunTick <= CombatReactionMath.STUN_STACK_WINDOW_TICKS;
-            reaction.stunStacks = stacked ? reaction.stunStacks + 1 : 0;
-            reaction.lastStunTick = now;
-            int stun = CombatReactionMath.stunTicks(baseStun, reaction.stunStacks, target.getMaxHealth());
-            if (stun > 0) {
-                long begin = Math.max(now, reaction.freezeUntil);
-                reaction.stunUntil = Math.max(reaction.stunUntil, begin + stun);
-                if (stunSlows(target.getClass())) {
-                    setPlayerStun(target, true);
-                }
-            }
         }
     }
 
@@ -152,8 +171,7 @@ public final class CombatReactionService {
             boolean idle = reaction.pendingImpulse == null
                     && reaction.stunUntil == Long.MIN_VALUE
                     && now >= reaction.freezeUntil
-                    && (reaction.lastStunTick == Long.MIN_VALUE
-                    || now - reaction.lastStunTick > CombatReactionMath.STUN_STACK_WINDOW_TICKS);
+                    && reaction.poise.idle(now);
             if (idle) {
                 iterator.remove();
             }
@@ -347,8 +365,9 @@ public final class CombatReactionService {
         private final LivingEntity target;
         private long freezeUntil = Long.MIN_VALUE;
         private long stunUntil = Long.MIN_VALUE;
-        private long lastStunTick = Long.MIN_VALUE;
-        private int stunStacks;
+        private final PoiseMeter poise = new PoiseMeter();
+        private long lastContact = Long.MIN_VALUE;
+        private DamageSource brokenBy;
         private Vec3 pendingImpulse;
         private net.minecraft.world.damagesource.DamageSource pendingSource;
 

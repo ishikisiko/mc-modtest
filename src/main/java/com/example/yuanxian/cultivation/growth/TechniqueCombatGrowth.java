@@ -33,6 +33,8 @@ public record TechniqueCombatGrowth(int stage, int steps, int damageBp, int cost
         return 1 + Math.min(data().refinement(effect + "_cap"), data().refinement(effect) * steps) / (double) UNIT;
     }
     public boolean mastered() { return stage == 4; }
+    public double guardCost() { return stages("dodge_qi_cost"); }
+    public double guardCap(double original) { return original * stages("guard_cap") * refinement("guard_cap"); }
     public double damage() { return damageBp / (double) UNIT * refinement("damage"); }
     public int costMultiplier() { return (int) ((long) costBp * (UNIT + data().refinement("qi_cost") * steps) / UNIT); }
     public int cooldown(int original) { return (int) TechniqueGrowth.cost(original, UNIT + data().stage("cooldown", stage)); }

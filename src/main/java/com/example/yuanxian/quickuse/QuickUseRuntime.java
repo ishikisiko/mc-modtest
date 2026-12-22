@@ -62,7 +62,8 @@ public final class QuickUseRuntime {
             update(player, settings.mark(index, intent.action() == Action.MARK));
             return;
         }
-        if (player.isUsingItem() || DRINKING.containsKey(player)) return;
+        if (player.isUsingItem() || DRINKING.containsKey(player)
+                || com.example.yuanxian.combat.runtime.CombatDodgeService.phased(player)) return;
 
         int source = index, display = index;
         if (intent.action() == Action.WHEEL) {

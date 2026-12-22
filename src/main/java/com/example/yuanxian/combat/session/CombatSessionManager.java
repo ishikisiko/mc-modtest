@@ -15,6 +15,7 @@ import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.combat.runtime.CombatTargets;
 import com.example.yuanxian.combat.runtime.CombatDebugService;
 import com.example.yuanxian.combat.runtime.CombatDodgeService;
+import com.example.yuanxian.combat.runtime.CombatGuardService;
 import com.example.yuanxian.combat.runtime.CombatFeedbackService;
 import com.example.yuanxian.combat.runtime.CombatHitResolver;
 import com.example.yuanxian.combat.runtime.CombatStepService;
@@ -71,6 +72,7 @@ public final class CombatSessionManager {
     }
 
     public static boolean handleAttackIntent(ServerPlayer player) {
+        if (CombatGuardService.blocksAttack(player) || CombatReactionService.isStunned(player)) return false;
         if (com.example.yuanxian.legacy.LegacyRuntime.weaponAway(player)) return false;
         if (CombatArtActions.bufferHand(player)) return true;
         if (CombatSkillActions.has(player) || CombatArtActions.has(player)) {
@@ -113,6 +115,7 @@ public final class CombatSessionManager {
     }
 
     public static boolean handleAttackIntent(NpcEntity npc) {
+        if (CombatGuardService.blocksAttack(npc)) return false;
         if (!NpcCombatRuntime.canAct(npc) || CombatReactionService.isStaggered(npc) || CombatDodgeService.isDodging(npc)
                 || CombatSkillActions.has(npc) || CombatArtActions.has(npc)) return false;
         var style = CombatStyles.bundled().styleFor(npc.getMainHandItem());
@@ -184,6 +187,7 @@ public final class CombatSessionManager {
     }
 
     private static boolean startArt(LivingEntity player, ArtDefinition art, boolean hand) {
+        if (CombatGuardService.blocksAttack(player)) return false;
         boolean unrestricted=art.elementType().isPresent()||art.family().equals("legacy");
         if ((player instanceof ServerPlayer user && com.example.yuanxian.legacy.LegacyRuntime.weaponAway(user))&&!art.family().equals("legacy"))return false;
         if (casterFailure(player, null, unrestricted) != null || CombatDodgeService.isDodging(player)) return false;
@@ -225,6 +229,7 @@ public final class CombatSessionManager {
 
     public static boolean handleChargeIntent(LivingEntity player) { return handleChargeIntent(player,null); }
     public static boolean handleChargeIntent(LivingEntity player,net.minecraft.resources.ResourceLocation technique) {
+        if (CombatGuardService.blocksAttack(player)) return false;
         if(player instanceof NpcEntity npc && CombatReactionService.isStaggered(npc))return false;
         if((player instanceof ServerPlayer user && com.example.yuanxian.legacy.LegacyRuntime.weaponAway(user)))return false;
         var choice=technique==null?CombatSkillActions.choice(player):CombatSkillActions.choice(player,technique);
@@ -254,10 +259,13 @@ public final class CombatSessionManager {
     public static boolean handleReleaseIntent(LivingEntity player) {
         CombatSession session = SESSIONS.get(player.getUUID());
         if (session == null || !CombatSkillActions.charging(player)) return false;
-        if (casterFailure(player, session, false) != null || !CombatSkillActions.valid(player)
-                || CombatDodgeService.isDodging(player)) {
+        if (casterFailure(player, session, false) != null || !CombatSkillActions.valid(player)) {
             interruptCaster(player, CombatStopReason.CHARGE_CANCELLED, false);
             return false;
+        }
+        if (CombatDodgeService.isDodging(player)) {
+            CombatSkillActions.charge(player).requestRelease();
+            return true;
         }
         Optional<CombatSession.StartEvent> start = CombatSkillActions.release(player, session);
         start.ifPresent(value -> beginAction(player, value));
@@ -271,17 +279,42 @@ public final class CombatSessionManager {
         return true;
     }
 
-    /** Positive resolved damage interrupts charge/action without refunding an already released skill. */
-    public static void onSkillDamage(LivingEntity player) { onSkillDamage(player, null); }
+    public static void confirmGuard(LivingEntity actor, net.minecraft.world.damagesource.DamageSource source) {
+        if (actor instanceof ServerPlayer || actor instanceof NpcEntity) CombatArtActions.confirmGuard(actor, source);
+    }
 
-    public static void onSkillDamage(LivingEntity player, net.minecraft.world.damagesource.DamageSource source) {
-        if (source != null && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
-                && com.example.yuanxian.combat.foundation.ControlService.isPoised(player)) return;
-        if (CombatSkillActions.has(player)
-                || (CombatArtActions.has(player) && CombatArtActions.damageInterrupts(player, source))) {
-            if (!AscendantWards.preventInterrupt(player, source))
-                interruptCaster(player, CombatStopReason.CHARGE_CANCELLED, true);
-        }
+    public static int windup(LivingEntity actor) {
+        var session = SESSIONS.get(actor.getUUID());
+        return session != null && session.hasActiveAction() ? session.currentMove().activeStartTick()
+                : CombatSkillActions.chargeTicks(actor);
+    }
+
+    public static boolean strikeNear(LivingEntity actor, LivingEntity target, int ticks) {
+        if (CombatDodgeService.isDodging(actor)) return false;
+        var session = SESSIONS.get(actor.getUUID());
+        if (session == null || !session.hasActiveAction()) return false;
+        var move = session.currentMove();
+        if (actor.distanceToSqr(target) > Math.pow(move.range() + target.getBbWidth(), 2)) return false;
+        int frame = session.actionTick(actor.level().getGameTime());
+        if (!session.isExternal()) return frame <= move.activeEndTick() && frame + ticks >= move.activeStartTick();
+        for (int t = frame; t <= frame + ticks; t++) if (CombatArtActions.striking(actor, t)) return true;
+        return false;
+    }
+
+    public static boolean braced(LivingEntity actor) {
+        var charge = CombatSkillActions.charge(actor);
+        if (charge != null) return charge.braced();
+        var session = SESSIONS.get(actor.getUUID());
+        return session != null && session.hasActiveAction() && session.heartContact() != null
+                && session.heartContact().braced()
+                && session.actionTick(actor.level().getGameTime()) < session.currentMove().activeStartTick();
+    }
+
+    public static boolean breakAction(LivingEntity actor, net.minecraft.world.damagesource.DamageSource source) {
+        if (!(actor instanceof ServerPlayer || actor instanceof NpcEntity)) return true;
+        if (AscendantWards.preventInterrupt(actor, source)) return false;
+        interruptCaster(actor, CombatStopReason.DISALLOWED, false);
+        return true;
     }
 
     public static void tick(MinecraftServer server) {
@@ -311,6 +344,7 @@ public final class CombatSessionManager {
                 continue;
             }
 
+            if (holdForDodge(player, session)) continue;
             CombatSkillActions.tickCharge(player);
             long tick = player.serverLevel().getGameTime();
             CombatSession.TickResult transition = advanceAction(player, session, tick);
@@ -371,6 +405,7 @@ public final class CombatSessionManager {
                             actor, session, move, actionTick, sweep);
                     List<CombatHitResolver.TargetContact> successfulContacts = new ArrayList<>();
                     for (CombatHitResolver.TargetContact contact : resolution.contacts()) {
+                        if (!session.hasActiveAction()) break;
                         if (!session.markAttempted(CombatTargets.hitId(contact.target()))) continue;
                         var damage = CombatDamageService.apply(actor, contact.target(), move, session);
                         if (damage.successful()) successfulContacts.add(contact);
@@ -395,8 +430,14 @@ public final class CombatSessionManager {
         if (CombatReactionService.isStunned(npc)) {
             interruptNpc(npc, CombatStopReason.DISALLOWED, true); return;
         }
+        if (holdForDodge(npc, session)) {
+            npc.syncCombat(session, tick, true);
+            return;
+        }
         if (CombatReactionService.isFrozen(npc)) {
             session.pauseOneTick();
+            var charge = CombatSkillActions.charge(npc);
+            if (charge != null) charge.pauseOneTick();
             npc.syncCombat(session, tick, true);
             return;
         }
@@ -426,19 +467,10 @@ public final class CombatSessionManager {
         CombatSession s = SESSIONS.get(npc.getUUID()); return s != null && s.hasActiveAction();
     }
     public static boolean busy(NpcEntity npc) {
-        return hasAction(npc) || CombatSkillActions.has(npc) || CombatArtActions.has(npc)
+        return CombatGuardService.blocksAttack(npc) || hasAction(npc) || CombatSkillActions.has(npc) || CombatArtActions.has(npc)
                 || npc.level().getGameTime() < BLOCKED_UNTIL_TICKS.getOrDefault(npc.getUUID(),Long.MIN_VALUE);
     }
     public static boolean charging(NpcEntity npc) { return CombatSkillActions.charging(npc); }
-    public static boolean canDodgeCancel(NpcEntity npc) {
-        return CombatArtActions.elemental(npc) || CombatArtActions.locked(npc)
-                || dodgeCancelAllowed(SESSIONS.get(npc.getUUID()),npc.level().getGameTime());
-    }
-    public static boolean tryDodgeCancel(NpcEntity npc) {
-        if(!canDodgeCancel(npc))return false;
-        interruptNpc(npc,CombatStopReason.DODGED,false);return true;
-    }
-
     public static long recoveryUntil(NpcEntity npc) {
         CombatSession s = SESSIONS.get(npc.getUUID());
         return Math.max(0, Math.max(BLOCKED_UNTIL_TICKS.getOrDefault(npc.getUUID(), 0L),
@@ -473,33 +505,78 @@ public final class CombatSessionManager {
         com.example.yuanxian.combat.elemental.ElementalEffects.forget(actor.getUUID());
     }
 
-    /**
-     * Whether a dodge may start now as far as the attack session is concerned: true with no action
-     * running, or once the action is past its last active tick (its recovery). Has no side effect.
-     */
-    public static boolean canDodgeCancel(ServerPlayer player) {
-        return CombatArtActions.elemental(player) || CombatArtActions.locked(player) || dodgeCancelAllowed(SESSIONS.get(player.getUUID()), player.serverLevel().getGameTime());
+    public enum DodgeTiming { FREE, WAIT_FOR_STRIKE, PAUSE, RECOVERY, CANCEL }
+
+    public static DodgeTiming dodgeTiming(LivingEntity actor) {
+        var charge = CombatSkillActions.charge(actor);
+        if (charge != null) return charge.usedDodge() ? DodgeTiming.CANCEL : DodgeTiming.PAUSE;
+        var session = SESSIONS.get(actor.getUUID());
+        if (session == null || !session.hasActiveAction()) return DodgeTiming.FREE;
+        long tick = actor.level().getGameTime();
+        int frame = session.actionTick(tick);
+        if (CombatArtActions.traveling(actor)) return DodgeTiming.CANCEL;
+        if (session.isExternal() ? CombatArtActions.striking(actor, frame) : session.currentMove().isActiveTick(frame))
+            return DodgeTiming.WAIT_FOR_STRIKE;
+        if (!session.isExternal() && dodgeCancelAllowed(session, tick)) return DodgeTiming.RECOVERY;
+        if (session.isExternal() && !CombatArtActions.hasFollowup(actor, frame)) return DodgeTiming.CANCEL;
+        return session.heartContact() != null && !session.heartContact().usedDodge() ? DodgeTiming.PAUSE : DodgeTiming.CANCEL;
     }
 
-    /**
-     * Makes room for a dodge: true with no action running; in an action's recovery
-     * ({@code actionTick > activeEndTick}) the action is interrupted with {@link CombatStopReason#DODGED}
-     * (combo reset, no recovery block) and true is returned; during anticipation or the strike the
-     * dodge is refused (false) and nothing changes.
-     */
-    public static boolean tryDodgeCancel(ServerPlayer player) {
-        CombatSession session = SESSIONS.get(player.getUUID());
-        long tick = player.serverLevel().getGameTime();
-        if (!canDodgeCancel(player)) {
-            return false;
+    /** 费用与可用性检查通过后才改动战斗会话。暂停期间不重复调用施放入口。 */
+    public static void startDodge(LivingEntity actor, DodgeTiming timing) {
+        var session = SESSIONS.get(actor.getUUID());
+        STEP_SWEEPS.remove(actor.getUUID());
+        switch (timing) {
+            case FREE -> { }
+            case WAIT_FOR_STRIKE -> throw new IllegalStateException("命中帧尚未结束");
+            case CANCEL -> interruptCaster(actor, CombatStopReason.DODGED, false);
+            case RECOVERY -> {
+                var stop = session.dodgeRecovery(actor.level().getGameTime());
+                broadcastStop(actor, stop.revision(), stop.reason());
+                clearCommitment(actor);
+                if (actor instanceof NpcEntity npc) npc.clearCombatAction();
+            }
+            case PAUSE -> {
+                var charge = CombatSkillActions.charge(actor);
+                if (charge != null) charge.dodge();
+                else session.heartContact().dodge();
+                session.pauseForDodge();
+                clearCommitment(actor);
+            }
         }
-        if (CombatSkillActions.has(player) || CombatArtActions.has(player) || (session != null && session.hasActiveAction())) {
-            interrupt(player, CombatStopReason.DODGED, false);
-        }
-        return true;
     }
 
-    /** The recovery-only dodge-cancel rule: no action, or {@code actionTick > move.activeEndTick()}. */
+    public static void brace(LivingEntity actor) {
+        var charge = CombatSkillActions.charge(actor);
+        if (charge != null) charge.brace();
+        else {
+            var session = SESSIONS.get(actor.getUUID());
+            if (session != null && session.pausedForDodge() && session.heartContact() != null)
+                session.heartContact().brace();
+        }
+    }
+
+    public static void cancelForDefense(LivingEntity actor) {
+        interruptCaster(actor, CombatStopReason.DODGED, false);
+    }
+
+    private static boolean holdForDodge(LivingEntity actor, CombatSession session) {
+        if (CombatDodgeService.isDodging(actor)) {
+            session.pauseOneTick();
+            var charge = CombatSkillActions.charge(actor);
+            if (charge != null) charge.pauseOneTick();
+            return true;
+        }
+        if (session.pausedForDodge()) {
+            session.resumeAfterDodge();
+            CombatArtActions.resumeAfterDodge(actor);
+            var charge = CombatSkillActions.charge(actor);
+            if (charge != null) setCommitment(actor, charge.skill().movementMultiplier() - 1);
+        }
+        return false;
+    }
+
+    /** 普攻最后一个有效命中帧之后，才能提前终止收招并保留下一式。 */
     static boolean dodgeCancelAllowed(CombatSession session, long serverTick) {
         if (session == null || !session.hasActiveAction()) {
             return true;
@@ -622,7 +699,8 @@ public final class CombatSessionManager {
 
     public static boolean hudBusy(ServerPlayer player) {
         var session=SESSIONS.get(player.getUUID());
-        return CombatSkillActions.has(player) || CombatArtActions.has(player)
+        return CombatGuardService.blocksAttack(player) || CombatReactionService.isStunned(player)
+                || CombatSkillActions.has(player) || CombatArtActions.has(player)
                 || (session!=null && session.hasActiveAction())
                 || player.serverLevel().getGameTime()<BLOCKED_UNTIL_TICKS.getOrDefault(player.getUUID(),Long.MIN_VALUE);
     }
@@ -668,6 +746,7 @@ public final class CombatSessionManager {
     }
 
     private static CombatStopReason eligibilityFailure(ServerPlayer player,CombatSession session,boolean elemental) {
+        if (CombatReactionService.isStunned(player)) return CombatStopReason.DISALLOWED;
         if (com.example.yuanxian.cultivation.fate.PhoenixRuntime.active(player)) return CombatStopReason.DISALLOWED;
         if (!player.isAlive() || player.isRemoved()) {
             return CombatStopReason.DEATH;

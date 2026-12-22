@@ -14,5 +14,6 @@ public enum CombatStopReason {
     SERVER_STOPPING,
     /** The player dodged (身法) out of the action's recovery. Appended last: the wire codec sends ordinals. */
     DODGED,
-    CHARGE_CANCELLED
+    CHARGE_CANCELLED,
+    RECOVERY_DODGE
 }

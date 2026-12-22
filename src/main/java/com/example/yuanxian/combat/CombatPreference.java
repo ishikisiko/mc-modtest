@@ -6,22 +6,30 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.Objects;
 
-public record CombatPreference(CombatMode combatMode, SkillBindings skillBindings, ResourceLocation handArt) {
+public record CombatPreference(CombatMode combatMode, SkillBindings skillBindings, ResourceLocation handArt,
+                               ResourceLocation dodge, ResourceLocation guard) {
     /** Registry path of the player attachment that persists this preference (yuanxian namespace). */
     public static final String ATTACHMENT_PATH = "combat_preference";
     public static final Codec<CombatPreference> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     CombatMode.CODEC.fieldOf("combat_mode").forGetter(CombatPreference::combatMode),
                     SkillBindings.CODEC.optionalFieldOf("skill_bindings",SkillBindings.defaults()).forGetter(CombatPreference::skillBindings),
-                    ResourceLocation.CODEC.optionalFieldOf("hand_art", SkillBindings.AUTO).forGetter(CombatPreference::handArt))
+                    ResourceLocation.CODEC.optionalFieldOf("hand_art", SkillBindings.AUTO).forGetter(CombatPreference::handArt),
+                    ResourceLocation.CODEC.optionalFieldOf("dodge", SkillBindings.AUTO).forGetter(CombatPreference::dodge),
+                    ResourceLocation.CODEC.optionalFieldOf("guard", SkillBindings.AUTO).forGetter(CombatPreference::guard))
                     .apply(instance, CombatPreference::new));
 
     public CombatPreference {
         Objects.requireNonNull(combatMode, "combatMode");
         Objects.requireNonNull(skillBindings, "skillBindings");
         if (handArt == null || handArt.toString().length() > 128) throw new IllegalArgumentException("Invalid hand art");
+        if (dodge == null || guard == null || dodge.toString().length() > 128 || guard.toString().length() > 128)
+            throw new IllegalArgumentException("Invalid defense selection");
     }
 
+    public CombatPreference(CombatMode mode, SkillBindings bindings, ResourceLocation handArt) {
+        this(mode, bindings, handArt, SkillBindings.AUTO, SkillBindings.AUTO);
+    }
     public CombatPreference(CombatMode mode, SkillBindings bindings) { this(mode, bindings, SkillBindings.AUTO); }
     public CombatPreference(CombatMode mode){this(mode,SkillBindings.defaults());}
 
@@ -30,6 +38,6 @@ public record CombatPreference(CombatMode combatMode, SkillBindings skillBinding
     }
 
     public CombatPreference toggled() {
-        return new CombatPreference(combatMode.toggled(),skillBindings,handArt);
+        return new CombatPreference(combatMode.toggled(),skillBindings,handArt,dodge,guard);
     }
 }

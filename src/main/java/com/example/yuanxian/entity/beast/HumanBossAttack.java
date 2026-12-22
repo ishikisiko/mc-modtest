@@ -202,6 +202,10 @@ final class HumanBossAttack {
             default -> moving(strokes, pose, tick);
         }
         if (strokes.isEmpty()) return;
+        for (var stroke : strokes) {
+            com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(owner, stroke.from(), (actor, box) ->
+                    owner.isVictim(actor, target) && !touched(stroke.stage(), actor) && stroke.crosses(box));
+        }
         AABB bounds = strokes.getFirst().bounds();
         for (int i = 1; i < strokes.size(); i++) bounds = bounds.minmax(strokes.get(i).bounds());
         for (var victim : victims(bounds, target)) {
@@ -264,6 +268,9 @@ final class HumanBossAttack {
         double outer = HumanBossMotion.waveRadius(move, art, tick);
         double radius = move.hit().halfWidth();
         AABB bounds = new AABB(center, center).inflate(outer + radius, radius, outer + radius);
+        com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(owner, center, (actor, box) ->
+                owner.isVictim(actor, target) && !touched(0, actor)
+                        && HumanBossMotion.waveIntersects(center, inner, outer, radius, box));
         for (var victim : victims(bounds, target)) {
             if (touched(0, victim) || !HumanBossMotion.waveIntersects(center, inner, outer, radius, victim.getBoundingBox()))
                 continue;

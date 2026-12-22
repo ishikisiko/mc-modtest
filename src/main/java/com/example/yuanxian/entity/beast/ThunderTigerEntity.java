@@ -320,6 +320,9 @@ public final class ThunderTigerEntity extends BeastEntity {
     }
     private void hitArea(BeastMoveDefinition move, @Nullable LivingEntity target, Vec3 center, double radius, double height) {
         AABB box = new AABB(center.x - radius, center.y - height / 2, center.z - radius, center.x + radius, center.y + height / 2, center.z + radius);
+        com.example.yuanxian.combat.runtime.CombatDodgeService.shadows(this, center.add(0, 1, 0), (actor, shadow) ->
+                isVictim(actor, target) && box.intersects(shadow)
+                        && shadow.getCenter().subtract(center).horizontalDistanceSqr() <= radius * radius);
         var candidates = level().getEntitiesOfClass(LivingEntity.class, box, candidate -> isVictim(candidate, target)
                 && candidate.getBoundingBox().getCenter().subtract(center).horizontalDistanceSqr() <= radius * radius);
         candidates.sort(Comparator.comparingDouble(this::distanceToSqr));

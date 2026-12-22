@@ -217,6 +217,13 @@ public final class TechniqueTrainingPage extends PanelPage {
         int line = y + 48;
         if (definition.category() == TechniqueCategory.CORE) {
             heartDetails(g, c, definition, detailX, line, room, current.stage(), next.stage());
+        } else if (definition.effects().flatMap(TechniqueEffects::guard).isPresent()) {
+            var guard = definition.effects().flatMap(TechniqueEffects::guard).orElseThrow();
+            double cap = com.example.yuanxian.combat.runtime.DefenseRules.get().guardCap();
+            draw(g, c, "单次上限 " + format(current.guardCap(cap)) + " → " + format(next.guardCap(cap)),
+                    detailX, line, room, CultivationInkTheme.INK);
+            draw(g, c, "挡伤耗灵倍率 " + format(guard.costScale() * current.guardCost()) + " → "
+                    + format(guard.costScale() * next.guardCost()), detailX, line + 12, room, CultivationInkTheme.INK);
         } else {
             var geometry = Geometry.of(selected, definition);
             int size = Math.max(20, Math.min(78, Math.min(room / 3, viewport - 70)));
