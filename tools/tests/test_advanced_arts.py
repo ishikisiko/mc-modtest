@@ -105,8 +105,18 @@ class AdvancedArtsDataTests(unittest.TestCase):
     def test_server_ownership_and_damage_call_are_single_routed(self):
         base=ROOT/'src/main/java/com/example/yuanxian'
         service=(base/'combat/session/CombatArtActions.java').read_text()
-        self.assertEqual(1,service.count('CultivationService.spendSpiritualPower('))
-        self.assertIn('TechniqueRequirementEvaluator.evaluate(',service)
+        caster = (base / 'combat/runtime/CombatCaster.java').read_text()
+        power = (base / 'cultivation/qi/SpiritualPowerRuntime.java').read_text()
+        self.assertEqual(1, service.count('CombatCaster.spend('))
+        self.assertNotIn('SpiritualPowerRuntime.spend(', service)
+        self.assertEqual(1, caster.count('SpiritualPowerRuntime.spend('))
+        for caller in (service, caster):
+            self.assertNotIn('CultivationService.spendSpiritualPower(', caller)
+            self.assertNotIn('NpcCultivationRuntime.trySpend(', caller)
+        self.assertEqual(1, power.count('CultivationService.spendSpiritualPower('))
+        self.assertEqual(1, power.count('NpcCultivationRuntime.trySpend('))
+        self.assertIn('CombatCaster.eligible(', service)
+        self.assertIn('TechniqueRequirementEvaluator.evaluate(', caster)
         self.assertIn('e.held==player.getMainHandItem()',service)
         self.assertIn('CombatDamageService.apply(',service)
         self.assertNotIn('.hurt(',service)
