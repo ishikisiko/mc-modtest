@@ -38,6 +38,28 @@ class BeastSurfaceMeshTest {
         assertThrows(BeastDataException.class, () -> parse("[257,0,0,0,0, 1,0,0,1,0, 0,1,0,0,1]", "root"));
         assertThrows(BeastDataException.class, () -> parse("[0,0,0,0,0, 1,0,0,1,0, 0,1,0,0]", "root"));
     }
+    @Test void rejectsInvalidFourthVerticesAndUnboundGlowFacesInEitherLevel() {
+        String file = """
+                {"schema":1,"id":"yuanxian:test","far_distance":24,
+                 "parts":[{"bone":"root","quads":[[0,0,0,0,0, 1,0,0,1,0, 1,1,0,1,1, 0,1,0,0,1]],"glow":[]}],
+                 "far_parts":[{"bone":"root","quads":[[0,0,0,0,0, 1,0,0,1,0, 1,1,0,1,1, 0,1,0,0,1]],"glow":[0]}]}
+                """;
+        var surface = BeastSurfaceMesh.parse("quad", skeleton(), new StringReader(file));
+        assertTrue(surface.near().glow().isEmpty());
+        assertSame(surface.far().parts().getFirst().quads().getFirst(),
+                surface.far().glow().getFirst().quads().getFirst());
+        for (String broken : new String[]{
+                file.replace("0,1,0,0,1]", "0,1,1,0,1]"),
+                file.replace("0,1,0,0,1]", "0,0,0,0,1]"),
+                file.replace("0,1,0,0,1]", "0,1,0,0,2]"),
+                file.replace("[0]}", "[1]}"),
+                file.replace("[0]}", "[0,0]}"),
+                file.replace(":24,", ":0,")}) {
+            assertThrows(BeastDataException.class,
+                    () -> BeastSurfaceMesh.parse("quad", skeleton(), new StringReader(broken)));
+        }
+    }
+
     @Test void retainsTheOrdinaryCuboidModelPath() {
         assertNull(skeleton().surfaceMesh());
         var json = JsonParser.parseString(MODEL).getAsJsonObject();

@@ -39,6 +39,7 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
     private final BeastGait.Rates gait;
     @Nullable private final BeastSurfaceMesh surfaceMesh;
     private final Map<String, List<ModelPart>> surfaceChains;
+    private BeastSurfaceMesh.Detail detail;
 
     /** {@code gait}: the {@code animateWalk} rates that keep the walk and run clips' feet planted. */
     public BeastModel(ModelPart root, BeastModelFile modelFile, Map<String, AnimationDefinition> clips, BeastGait.Rates gait) {
@@ -55,6 +56,7 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
         this.clips = Map.copyOf(clips);
         this.gait = gait;
         this.surfaceMesh = surfaceMesh;
+        this.detail = surfaceMesh == null ? null : surfaceMesh.near();
         Map<String, List<ModelPart>> chains = new LinkedHashMap<>();
         if (surfaceMesh != null) for (var bone : modelFile.bones()) {
             List<ModelPart> chain = new ArrayList<>();
@@ -71,16 +73,38 @@ public class BeastModel<T extends BeastEntity> extends HierarchicalModel<T> {
             super.renderToBuffer(poses, out, light, overlay, color);
             return;
         }
+        renderSurface(detail.parts(), poses, out, light, overlay, color);
+    }
+
+    boolean hasDistanceLevels() {
+        return surfaceMesh != null && surfaceMesh.near() != surfaceMesh.far();
+    }
+
+    void selectDetail(double distanceSquared) {
+        detail = surfaceMesh.atDistanceSquared(distanceSquared);
+    }
+
+    void renderGlow(PoseStack poses, VertexConsumer out, int light, int overlay) {
+        renderSurface(detail.glow(), poses, out, light, overlay, -1);
+    }
+
+    private void renderSurface(List<BeastSurfaceMesh.Part> parts, PoseStack poses, VertexConsumer out,
+            int light, int overlay, int color) {
         if (!root.visible) return;
-        for (var part : surfaceMesh.parts()) {
+        for (var part : parts) {
             List<ModelPart> chain = surfaceChains.get(part.bone());
-            if (chain.stream().anyMatch(bone -> !bone.visible)) continue;
+            if (!visible(chain)) continue;
             poses.pushPose();
             root.translateAndRotate(poses);
             for (ModelPart bone : chain) bone.translateAndRotate(poses);
             part.render(poses, out, light, overlay, color);
             poses.popPose();
         }
+    }
+
+    private static boolean visible(List<ModelPart> chain) {
+        for (ModelPart bone : chain) if (!bone.visible) return false;
+        return true;
     }
 
     @Override

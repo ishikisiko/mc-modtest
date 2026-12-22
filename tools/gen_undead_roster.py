@@ -36,8 +36,11 @@ def outputs(root=ROOT):
     add('data/yuanxian/wilderness/undead.json',c)
     lang=json.loads((res/'assets/yuanxian/lang/zh_cn.json').read_text())
     index=json.loads((res/'data/yuanxian/beast/index.json').read_text())
-    owned={'yuanxian:'+v['id'] for v in c['variants']}
-    index['beasts']=[i for i in index['beasts'] if i not in owned]+['yuanxian:'+v['id'] for v in c['variants']]
+    # Other families share this index. Replace our block in place instead of moving it to the end.
+    owned = ['yuanxian:' + v['id'] for v in c['variants']]
+    entries = index['beasts']
+    start = next((i for i, key in enumerate(entries) if key in owned), len(entries))
+    index['beasts'] = entries[:start] + owned + [key for key in entries[start:] if key not in owned]
     add('data/yuanxian/beast/index.json',index)
     for tag in ('undead','sensitive_to_smite','inverted_healing_and_harm'):
         add('data/minecraft/tags/entity_type/'+tag+'.json',{'replace':False,'values':['yuanxian:'+v['id'] for v in c['variants']]})

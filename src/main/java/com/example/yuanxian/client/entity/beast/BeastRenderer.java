@@ -52,12 +52,25 @@ public class BeastRenderer<T extends BeastEntity> extends MobRenderer<T, BeastMo
         this.texture = texture(beastId);
         this.modelScale = loaded.scale();
         RenderType eyes = RenderType.eyes(eyesTexture(beastId));
-        addLayer(new EyesLayer<>(this) {
-            @Override
-            public RenderType renderType() {
-                return eyes;
-            }
-        });
+        if (model.hasDistanceLevels()) {
+            addLayer(new RenderLayer<T, BeastModel<T>>(this) {
+                @Override
+                public void render(PoseStack poses, MultiBufferSource buffers, int light, T beast,
+                        float limbSwing, float limbSwingAmount, float partialTick, float age,
+                        float headYaw, float headPitch) {
+                    if (!beast.isInvisible()) {
+                        getParentModel().renderGlow(poses, buffers.getBuffer(eyes), 15728640, OverlayTexture.NO_OVERLAY);
+                    }
+                }
+            });
+        } else {
+            addLayer(new EyesLayer<>(this) {
+                @Override
+                public RenderType renderType() {
+                    return eyes;
+                }
+            });
+        }
         if ("thunder_tiger".equals(beastId.getPath())) {
             RenderType phaseTwo = RenderType.eyes(beastId.withPath(
                     "textures/entity/thunder_tiger/thunder_tiger_phase2.png"));
@@ -83,6 +96,10 @@ public class BeastRenderer<T extends BeastEntity> extends MobRenderer<T, BeastMo
     /** The model file's {@code scale}: applied before vanilla seats the model on the ground. */
     @Override
     protected void scale(T beast, PoseStack poseStack, float partialTick) {
+        if (model.hasDistanceLevels()) {
+            var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            model.selectDetail(beast.position().distanceToSqr(camera));
+        }
         poseStack.scale(modelScale, modelScale, modelScale);
     }
 

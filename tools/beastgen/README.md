@@ -20,7 +20,7 @@ Outputs (schema 1, see the beast contract):
 |---|---|
 | `assets/yuanxian/beast/<beast>_model.json` | bones (parents first) and cubes, vanilla `ModelPart` semantics |
 | `assets/yuanxian/beast/<beast>_animations.json` | clips as vanilla `AnimationDefinition` keyframes |
-| `assets/yuanxian/beast/<beast>_surface.json`（可选） | 骨骼局部三角形表面，模型的 `surface_mesh` 声明后替代盒体绘制 |
+| `assets/yuanxian/beast/<beast>_surface.json`（可选） | 骨骼局部表面，模型的 `surface_mesh` 声明后替代盒体绘制。单档用三角形；[地域亡灵](../../art/entities/undead_roster/README.md)使用近远两档四边形及发光面下标 |
 | `assets/yuanxian/textures/entity/<beast>/<beast>.png` | the painted atlas |
 | `assets/yuanxian/textures/entity/<beast>/<beast>_eyes.png` | glow layer, transparent except emissive texels (the wolf: eyes, mane blade top edges, tail tip) |
 

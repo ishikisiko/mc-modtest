@@ -48,6 +48,49 @@ class UndeadRosterTest(unittest.TestCase):
                 m=posed_matrices(b.model,clip_offsets(channels,length,loop,tick/20))
                 self.assertGreater(mat_apply_dir(m['bow'],(0,1,0))[1],.99,(v['id'],tick))
 
+    def test_grip_string_and_arrow_share_the_server_release_line(self):
+        from math import dist
+        from tools.beastgen import anim
+        from tools.beastgen.cuboid import mat_apply, mat_apply_dir
+        from tools.beastgen.undead import build_model, clips
+        data = catalogue()
+        limits = data["runtime"]
+        for v in data["variants"]:
+            if v["family"] != "archer":
+                continue
+            model = build_model(v["id"])
+            units = 16/model.scale
+            muzzle = (limits["muzzle_side"] * units,
+                      24 - (v["physical"]["eye_height"] - limits["muzzle_drop"]) * units,
+                      -limits["muzzle_forward"] * units)
+            exported = anim.clips_json(model.id, clips(model, None))
+            length, loop, channels = anim.clips_from_json(exported)["shot"]
+            ticks = v["moves"][0]["strike_ticks"]
+            pre_release = {10*t-1 for t in ticks}
+            for tenth in range(10 * (ticks[-1]+3)):
+                tick = tenth/10
+                sample = (v["id"], tick)
+                m = anim.posed_matrices(model, anim.clip_offsets(channels, length, loop, tick/20))
+                grip = mat_apply(m["bow"], (0, 0, 0))
+                self.assertLess(dist(grip, mat_apply(m["hand_left"], (0, 0, 0))), .001, sample)
+                ends = [mat_apply(m[key], (0, -model.bone(key).pivot[1], 0))
+                        for key in ("upper_string", "lower_string")]
+                self.assertLess(dist(*ends), .15, sample)
+                arrow = mat_apply_dir(m["nocked_arrow"], (1, 0, 0))
+                scale = dist((0, 0, 0), arrow)
+                hand = mat_apply(m["hand_right"], (0, 0, 0))
+                if scale > 31.99:
+                    self.assertLess(dist(hand, ends[0]), .1, sample)
+                if tick in ticks:
+                    self.assertAlmostEqual(1, scale, places=4)
+                if tenth in pre_release:
+                    self.assertLess(dist(hand, ends[0]), .02, sample)
+                    self.assertLess(dist(grip[:2], muzzle[:2]), .01, sample)
+                    self.assertLess(dist(hand[:2], muzzle[:2]), .01, sample)
+                    self.assertLess(grip[2], muzzle[2], sample)
+                    self.assertGreater(hand[2], muzzle[2], sample)
+                    self.assertLess(arrow[2], -30, sample)
+
     def test_stationary_melee_can_reach_a_vanilla_player_at_its_start_limit(self):
         # Vanilla 1.21.1 player width is 0.6 blocks. Start range must fit the actual hit box.
         for v in catalogue()['variants']:

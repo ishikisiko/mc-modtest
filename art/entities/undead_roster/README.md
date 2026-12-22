@@ -1,11 +1,17 @@
 # 行尸与骸弓素材
 
-沿用已确认的原版比例、连续衣着和八洲主题。两套素材来自 Codex 内置 imagegen 的 UV 编辑候选，参考图展示行尸与骸弓的待机／攻击方向；候选严格按填充 mask 回贴，最近邻缩小至 64×32，量化为 32 色。原始候选与临时概念图不提交。
+通用款和八洲各有一款行尸与一款骸弓。每个实体只保留确认的造型。选款代号、造型名、近远景面数预算与切换距离由 [appearance.json](../../../tools/undead_roster/appearance.json) 管理；实体名、尺寸、属性和战斗时点归 [catalogue.json](../../../tools/undead_roster/catalogue.json)。
 
-`corpse/`、`archer/` 的 `material_tones.png` 是实际生成器输入，`uv_islands_mask.png` 仅约束这份素材原图，`provenance.json` 保存来源与哈希。新几何不沿用素材图的 UV：`uv_truth.json`、`model_uv_islands_mask.png` 由 beastgen 导出，分别对应当前通用款的模型与填充 UV；各地域款在自己的真实模型上独立打包 UV。生成器只取原素材的有限明暗分布，再按三维位置绘制，因此图案可跨 UV 接缝延续。最终外观仍需用户确认。
+## 修改造型
 
-本轮造型保留原版 8×8 头与硬边比例。源几何按两倍单位导出，再以 `scale=0.5` 渲染，半单位厚度能够拥有独立像素。行尸采用连续收腰衣型、凹眼眶、鼻梁、下颌、牙齿与分开的手指；骸弓采用中空头骨、独立上下颌、真实肋骨空隙、脊柱、肩胛、骨盆和双前臂骨。肋骨是解剖结构，不是分片式盔甲。
+- `looks/<id>.json` 和同名 PNG 是选款预览转出的作者源。更新时一并核对该款的两档网格。它们共用一套骨架和一张原像素图集，生成和打包不读取网页或临时报告。
+- `bones` 保存父骨骼、局部枢轴和静止角，`strike` 保存行尸攻击姿态。坐标以每格 32 单位计，Y 向上、Z 向前；欧拉角以度记录，按 Rz·Ry·Rx 变换。导出后使用 ModelPart 坐标，渲染比例为 0.5。
+- `near` 和 `far` 各自列出有厚度的构件。`center` 是上下底中心的中点，`rotation` 是相对骨骼的旋转，`size` 为底宽、高、底深。可选的 `top` 依次为顶宽、顶深以及顶面中心相对底面的 X、Z 偏移。构件保留硬边，衣领、冠饰、甲片和弓臂可以收窄或倾斜。
+- `uv` 按 −X、+X、−Y、+Y、−Z、+Z 列出各面的像素矩形 `[x, y, 宽, 高]`，`null` 表示不提交该面。图集 alpha 为 0 的位置留空，255 表示普通像素，1–254 表示叠加发光的强度。生成器按原 RGB 输出不透明底图，并将有亮纹的面单独编入发光层。
+- [undead.py](../../../tools/beastgen/undead.py) 导出骨架、两档表面、底图与发光贴图。[undead_motion.py](../../../tools/beastgen/undead_motion.py) 在生成时计算步态、拉弓、连射和近战的关键帧。模型中的腰部和脚底测量盒不参与绘制。
 
-`tools/undead_roster/appearance.json` 为 18 款逐个声明轮廓参数、地域构件、材质与中文说明；`tools/beastgen/undead.py` 是共同解剖结构、UV、像素绘制和动作的作者源。布巾、盐壳、菌体、薄霜、藤根、浅浮雕与贴骨血纹均为有厚度的连接体，不以拼片、鳞甲、分段金属板、堆叠护肩或悬浮碎片增加层次。本轮复用已采用的明暗素材，没有重新调用图像生成。
+## 生成与检查
 
-没有新增 GeckoLib 或其他运行时渲染依赖。可运行 `python3 -m unittest tools.tests.test_undead_geometry tools.tests.test_undead_roster` 检查每款几何差异、眼眶与鼻腔深度、胸腔贯通、前臂骨分离、落地位置、腰腿连接及放箭姿态。连接检查将旋转后的弓、关节和附着物纳入同一实体体积图，要求所有构件与主体连通；血纹、盐壳、霜痕和雕纹另检查表面外露，防止完全埋入基础体块。这些检查不能代替外观验收。
+运行 `python3 -m tools.beastgen build <id>` 更新指定款；`python3 -m tools.check_undead_roster` 核对全部款式。几何和动作检查使用 `python3 -m unittest tools.tests.test_undead_geometry tools.tests.test_undead_roster`。离线查看各角度和动作可运行 `python3 -m tools.undead_roster.preview`。
+
+通用款的 `corpse/` 和 `archer/` 下，`uv_truth.json`、`model_uv_islands_mask.png` 由生成器同步输出，不能手改。原有的 `material_tones.png`、`uv_islands_mask.png` 和 `provenance.json` 记录早期的素材取样，当前生成器不再读取这些文件。

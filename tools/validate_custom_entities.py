@@ -667,39 +667,73 @@ def check_beast_surface(root: Path, entity_id: str, mesh_id: Any, bones: set[str
     if ns != namespace or not path.startswith("beast/") or not path.endswith(".json"):
         return ["invalid_surface_mesh_path"]
     mesh = require_json(root / RESOURCE_ROOT / f"assets/{ns}/{path}", errors)
-    if not _fields(mesh, "surface_mesh", {"schema", "id", "parts"}, errors):
+    lod = isinstance(mesh, dict) and ("far_parts" in mesh or "far_distance" in mesh)
+    fields = {"schema", "id", "parts"}
+    if lod:
+        fields.update({"far_distance", "far_parts"})
+    if not _fields(mesh, "surface_mesh", fields, errors):
         return errors
-    if mesh["id"] != entity_id or mesh["schema"] != 1 or not isinstance(mesh["parts"], list) or not mesh["parts"]:
+    if mesh["id"] != entity_id or mesh["schema"] != 1:
         return errors + ["invalid_surface_mesh_header"]
+    if lod and not (is_number(mesh["far_distance"]) and 0 < mesh["far_distance"] <= 256):
+        errors.append("invalid_surface_far_distance")
+    total = _check_surface_parts(mesh["parts"], bones, lod, errors)
+    if lod:
+        total += _check_surface_parts(mesh["far_parts"], bones, True, errors)
+    if total > 8192:
+        errors.append(f"surface_face_count_over_limit:{total}")
+    return errors
+
+
+def _check_surface_parts(parts: Any, bones: set[str], quads: bool, errors: list[str]) -> int:
+    if not isinstance(parts, list) or not parts:
+        errors.append("invalid_surface_mesh_header")
+        return 0
+    kind = "quads" if quads else "triangles"
+    fields = {"bone", "quads", "glow"} if quads else {"bone", "triangles"}
     total = 0
     visited = set()
-    for part in mesh["parts"]:
-        if not _fields(part, "surface_part", {"bone", "triangles"}, errors):
+    for part in parts:
+        if not _fields(part, "surface_part", fields, errors):
             continue
-        name, triangles = part["bone"], part["triangles"]
+        name, faces = part["bone"], part[kind]
         if not isinstance(name, str) or name not in bones or name in visited:
             errors.append("invalid_surface_bone")
             continue
         visited.add(name)
-        if not isinstance(triangles, list) or not triangles:
+        if not isinstance(faces, list) or not faces:
             errors.append(f"empty_surface_bone:{name}")
             continue
-        total += len(triangles)
-        for triangle in triangles:
-            if not isinstance(triangle, list) or len(triangle) != 15 or not all(is_number(v) for v in triangle):
+        total += len(faces) * (2 if quads else 1)
+        if quads:
+            glow = part["glow"]
+            if not (isinstance(glow, list) and all(is_int(i) and 0 <= i < len(faces) for i in glow)
+                    and glow == sorted(set(glow))):
+                errors.append(f"invalid_surface_glow:{name}")
+        for face in faces:
+            if not isinstance(face, list) or len(face) != (20 if quads else 15) or not all(is_number(v) for v in face):
                 errors.append(f"invalid_surface_face:{name}")
                 break
-            if any(not (0 <= v <= 1 if i % 5 >= 3 else -256 <= v <= 256) for i, v in enumerate(triangle)):
+            if any(not (0 <= v <= 1 if i % 5 >= 3 else -256 <= v <= 256) for i, v in enumerate(face)):
                 errors.append(f"surface_face_outside_bounds:{name}")
                 break
-            ax, ay, az = (triangle[i+5] - triangle[i] for i in range(3))
-            bx, by, bz = (triangle[i+10] - triangle[i] for i in range(3))
-            if (ay*bz-az*by)**2 + (az*bx-ax*bz)**2 + (ax*by-ay*bx)**2 < 1e-14:
+            first = _face_normal(face, 5, 10)
+            second = _face_normal(face, 10, 15) if quads else first
+            if not first or not second:
                 errors.append(f"degenerate_surface_face:{name}")
                 break
-    if total > 8192:
-        errors.append(f"surface_face_count_over_limit:{total}")
-    return errors
+            if quads and sum(a*b for a, b in zip(first, second)) < .9999:
+                errors.append(f"invalid_surface_quad:{name}")
+                break
+    return total
+
+
+def _face_normal(face, b, c):
+    ax, ay, az = (face[i+b] - face[i] for i in range(3))
+    bx, by, bz = (face[i+c] - face[i] for i in range(3))
+    normal = (ay*bz-az*by, az*bx-ax*bz, ax*by-ay*bx)
+    length = sum(v*v for v in normal)**.5
+    return tuple(v/length for v in normal) if length >= 1e-7 else None
 
 
 def check_beast_animations(animations: Any, entity_id: str, bones: set[str], data: Any,

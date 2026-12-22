@@ -33,7 +33,7 @@ import net.minecraft.resources.ResourceLocation;
  * is authored in units of 1/32 block and its texture is twice as fine. Parsing is pure and strict:
  * unknown or missing fields, unknown parents, repeated names and UVs outside the texture throw a
  * {@link BeastDataException} naming the file and field. An optional {@code surface_mesh} names a
- * bounded bone-local triangle mesh. Beast renderers draw it in place of the cuboids, and NPC
+ * bounded bone-local surface. Beast renderers draw it in place of the cuboids, and NPC
  * renderers draw it over the cuboids. Both use the model's bone hierarchy and clips.
  */
 public record BeastModelFile(

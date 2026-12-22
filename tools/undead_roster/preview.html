@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>源仙 · 行尸与骸弓</title>
+<style>
+* { box-sizing:border-box }
+body {
+  margin:0 auto; max-width:1600px;
+  font:14px/1.5 var(--font-sans, "Microsoft YaHei", sans-serif);
+  color:var(--foreground, #222f2b);
+}
+button, select {
+  font:inherit; color:inherit; border:1px solid var(--border, #cbd3d0);
+  border-radius:var(--radius, 7px); cursor:pointer; background:var(--card, white); padding:6px 12px;
+}
+button:hover, button:focus-visible { border-color:var(--ring, #34746a) }
+button[aria-pressed=true] { background:var(--primary, #23574d); color:var(--primary-foreground, white); border-color:transparent }
+nav, .bar, .group { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+nav, .bar { justify-content:space-between; gap:8px 16px }
+nav { margin:10px 0 14px }
+.bar { margin-bottom:12px }
+p { margin:7px 0 }
+small, figcaption, .note { font-size:13px; color:var(--muted-foreground, #5b6b66) }
+#grid { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:16px 10px }
+.card { padding:0; border:0; background:none; text-align:left; min-width:0 }
+.card:hover img, .card:focus-visible img { outline:2px solid var(--ring, #34746a); outline-offset:2px }
+img { display:block; width:100%; border-radius:var(--radius, 7px) }
+.card img { aspect-ratio:13 / 15; object-fit:contain; background:linear-gradient(#cdd2d8,#b5b8bd) }
+.card strong { display:block; margin-top:6px; font-size:16px }
+.card small { display:block }
+dialog {
+  color:inherit; background:var(--popover, white); width:min(96%, 910px);
+  padding:16px; border:1px solid var(--border, #cbd3d0); border-radius:var(--radius, 10px);
+}
+dialog::backdrop { background:rgba(10,20,25,.55) }
+h2 { font-size:18px; margin:0 }
+#poses { display:flex; flex-wrap:wrap; gap:8px 5px; margin:13px 0 }
+.images { display:flex; align-items:start; flex-wrap:wrap; justify-content:center; gap:8px }
+figure { flex:1 1 140px; max-width:300px; margin:0; text-align:center }
+figcaption { margin-top:5px }
+.face { max-width:520px }
+@media (max-width:1080px) { #grid { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media (max-width:820px) {
+  #grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px }
+  .card strong { font-size:15px }
+  button, select { padding:5px 9px }
+}
+@media (max-width:540px) {
+  #grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  figure { flex-basis:115px }
+  dialog { padding:10px }
+}
+</style>
+<main>
+  <nav aria-label="筛选与视角">
+    <div class="group">
+      <select id="region" aria-label="地区"><option value="">全部地区</option></select>
+      <div class="group" id="family"></div>
+    </div>
+    <div class="group" id="view"></div>
+  </nav>
+  <div id="grid"></div>
+  <p class="note" id="note"></p>
+</main>
+<dialog id="focus" aria-labelledby="name">
+  <div class="bar">
+    <h2 id="name"></h2>
+    <div class="group">
+      <button id="prev">上一款</button><button id="next">下一款</button><button id="close">关闭</button>
+    </div>
+  </div>
+  <p id="description"></p>
+  <div id="poses"></div>
+  <div id="images" class="images"></div>
+  <p class="note" id="info"></p>
+</dialog>
+<script>
+const cards = __CARDS__;
+const base = __ASSET_URL__;
+const byId = id => document.getElementById(id);
+const grid = byId("grid"), region = byId("region"), popup = byId("focus");
+let family = window.innerWidth < 820 ? "corpse" : "all";
+let mode = "near", current = 0, visible = [], pose = "levels";
+
+function choices(node, entries, selected, change) {
+  node.replaceChildren();
+  for (const [key, title] of entries) {
+    const button = document.createElement("button");
+    button.textContent = title;
+    button.setAttribute("aria-pressed", selected === key);
+    button.onclick = () => change(key);
+    node.append(button);
+  }
+}
+
+function image(file, label) {
+  const img = document.createElement("img");
+  img.alt = label;
+  img.src = base + "/" + file;
+  return img;
+}
+
+function draw() {
+  choices(byId("family"), [["all","全部"], ["corpse","行尸"], ["archer","骸弓"]], family,
+          key => { family = key; draw(); });
+  const modes = [["near","近景"], ["far","远景放大"], ["back","背面"]];
+  if (cards[0].moves.length) modes.push(["action","出招"]);
+  choices(byId("view"), modes, mode, key => { mode = key; draw(); });
+  visible = cards.filter(c => (!region.value || c.region === region.value) && (family === "all" || family === c.family));
+  grid.replaceChildren();
+  visible.forEach((c, index) => {
+    const button = document.createElement("button");
+    button.className = "card";
+    let file = c.id + (mode === "near" ? "" : "_" + mode) + ".png";
+    if (mode === "action") {
+      file = c.family === "archer" ? c.moves[0].frames[0].file : c.moves[1].frames[1].file;
+    }
+    const title = document.createElement("strong"), subtitle = document.createElement("small");
+    title.textContent = c.region_name + " · " + c.design;
+    subtitle.textContent = c.name + "  " + c.slot;
+    button.append(image(file, c.design), title, subtitle);
+    button.onclick = () => {
+      pose = mode === "back" ? "views" : mode === "action" ? (c.family === "archer" ? 0 : 1) : "levels";
+      openCard(index);
+    };
+    grid.append(button);
+  });
+  byId("note").textContent = "画面由游戏资源离线渲染。距镜头 " + cards[0].far_distance +
+    " 格起使用远景模型。点击造型可并排比较两档模型。";
+}
+
+function openCard(index) {
+  current = (index + visible.length) % visible.length;
+  const c = visible[current];
+  byId("prev").hidden = byId("next").hidden = visible.length < 2;
+  byId("name").textContent = [c.region_name, c.name, c.slot + " " + c.design].join(" · ");
+  byId("description").textContent = c.description;
+  const sections = [["levels","近远景对比"], ["views","三个角度"], ["face","面部"]];
+  c.moves.forEach((move, i) => sections.push([i, move.name]));
+  choices(byId("poses"), sections, pose, key => { pose = key; openCard(current); });
+  const strip = byId("images");
+  strip.replaceChildren();
+  function add(file, label) {
+    const figure = document.createElement("figure"), caption = document.createElement("figcaption");
+    caption.textContent = label;
+    if (pose === "face") figure.className = "face";
+    figure.append(image(file, c.design + label), caption);
+    strip.append(figure);
+  }
+  let info = c.habitat;
+  if (pose === "levels") {
+    add(c.id + ".png", "近景 · " + c.near_triangles + " 个三角形");
+    add(c.id + "_far.png", "远景放大 · " + c.far_triangles + " 个三角形");
+    info = "两张图的比例和角度相同，面数统计只计算主体。";
+  } else if (pose === "views") {
+    c.views.slice(1).forEach(v => add(v.file, v.label));
+  } else if (pose === "face") {
+    add(c.id + "_detail.png", "正面与斜侧面");
+  } else {
+    const move = c.moves[pose];
+    move.frames.forEach(f => add(f.file, f.stage + " · " + (f.tick / 20) + " 秒"));
+    info = move.counter;
+  }
+  byId("info").textContent = info;
+  if (!popup.open) popup.showModal();
+}
+for (const [key, name] of new Map(cards.map(c => [c.region, c.region_name]))) region.add(new Option(name, key));
+region.onchange = draw;
+byId("prev").onclick = () => openCard(current - 1);
+byId("next").onclick = () => openCard(current + 1);
+byId("close").onclick = () => popup.close();
+popup.onkeydown = event => {
+  if (event.key === "ArrowLeft") openCard(current - 1);
+  if (event.key === "ArrowRight") openCard(current + 1);
+};
+draw();
+</script>
+</html>

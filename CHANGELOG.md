@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.218.1
+
+- 更新了通用和八洲共 18 种行尸与骸弓的外观。每款保留独立的头饰、衣装和武器轮廓。镜头距怪物 24 格起改画简化模型，发光层只绘制带有亮纹的面。
+- 调整了行走时的落脚位置；骸弓蓄力时用右手扣住弓弦，连射时逐箭收弦、再拉开。怪物名称、出没地区、招式时点、伤害与掉落保持原样。
+
 ## 0.218.0
 
 - 东荒大矿洞新增从地表直通洞厅的竖井。井楼立在地面，木梯绕井壁下行，途中分三层矿道，井底穿过联络巷接上原有主巷或下层支巷。第三层西巷遇到天然洞时，巷口接一座带护栏的平台。

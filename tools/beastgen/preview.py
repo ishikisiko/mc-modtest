@@ -50,7 +50,7 @@ CAMS = {
 class Mesh:
     """A cuboid model with its textures, ready to pose."""
 
-    def __init__(self, model, tex, glow=None, scale=1.0, offset=(0.0, 0.0, 0.0)):
+    def __init__(self, model, tex, glow=None, scale=1.0, offset=(0.0, 0.0, 0.0), *, far=False):
         self.model = model
         self.tex = tex
         self.glow = glow
@@ -60,19 +60,24 @@ class Mesh:
         self.polys = {}
         surface = getattr(model, 'surface', None)
         if surface is not None:
-            for part in surface['parts']:
+            parts = surface.get('far_parts', surface['parts']) if far else surface['parts']
+            for part in parts:
                 ps = []
-                for triangle in part['triangles']:
-                    vertices = [triangle[i:i+5] for i in (0,5,10)]
-                    vertices.append(vertices[-1])
-                    ps.append((np.array([v[:3] for v in vertices], float), [(v[3]*16, v[4]*16) for v in vertices]))
+                faces = part['quads'] if 'quads' in part else part['triangles']
+                lit = set(part['glow']) if 'glow' in part else range(len(faces))
+                for index, face in enumerate(faces):
+                    vertices = [face[i:i+5] for i in range(0, len(face), 5)]
+                    if len(vertices) == 3:
+                        vertices.append(vertices[-1])
+                    ps.append((np.array([v[:3] for v in vertices], float),
+                               [(v[3]*16, v[4]*16) for v in vertices], index in lit))
                 self.polys[part['bone']] = ps
             return
         for b in model.bones:
             ps = []
             for c in b.cubes:
                 for _, verts in cuboid.cube_polygons(c, tw, th):
-                    ps.append((np.array([v[:3] for v in verts], float), [(v[3] * 16.0, v[4] * 16.0) for v in verts]))
+                    ps.append((np.array([v[:3] for v in verts], float), [(v[3] * 16.0, v[4] * 16.0) for v in verts], True))
             self.polys[b.name] = ps
 
     def world(self, mats, lift=0.0, travel=0.0):
@@ -83,10 +88,10 @@ class Mesh:
         off = self.offset + np.array([0.0, lift, -travel])
         for name, ps in self.polys.items():
             m = np.array(mats[name], float)
-            for pts, uv in ps:
+            for pts, uv, lit in ps:
                 P = pts @ m[:3, :3].T + m[:3, 3]
                 W = np.c_[-P[:, 0] / 16.0 * s, (1.501 - P[:, 1] / 16.0) * s, P[:, 2] / 16.0 * s] + off
-                out.append((W, uv, self.tex, self.glow))
+                out.append((W, uv, self.tex, self.glow if lit else None))
         return out
 
 
@@ -301,7 +306,7 @@ def vanilla_wolf_mesh(offset):
 
 # ------------------------------------------------------------------------------------ beast posing
 class Beast:
-    def __init__(self, name):
+    def __init__(self, name, *, far=False):
         self.name = name
         self.built = Built(name)
         stale = [p for p, data in self.built.outputs().items() if not same_file(p, data)]
@@ -312,7 +317,7 @@ class Beast:
         self.clips = anim.clips_from_json(json.loads(json.dumps(self.built.anim_doc)))
         self.clip_objs = {c.name: c for c in self.built.clips}
         self.mesh = Mesh(self.model, rows_to_array(self.built.texture), rows_to_array(self.built.glow),
-                         scale=self.model.scale)
+                         scale=self.model.scale, far=far)
         self.server = self.built.server
         self._flights = {}
 
