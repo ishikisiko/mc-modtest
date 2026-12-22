@@ -33,7 +33,7 @@ section>p{max-width:62em;margin-top:6px}
 b,strong{font-weight:650}
 kbd{display:inline-block;background:#fff;border:1px solid #c5d0c8;border-bottom-width:2px;border-radius:4px;padding:0 6px;font:600 13px/1.6 Consolas,monospace}
 button{font:inherit;font-size:14px;line-height:1.5;color:inherit;border:1px solid #b9c9c0;border-radius:6px;background:var(--sheet);padding:6px 12px;cursor:pointer}
-button:hover:not(:disabled){border-color:var(--green);background:#eef5ef}
+button:hover:not(:disabled,[aria-pressed=true]){border-color:var(--green);background:#eef5ef}
 button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
 button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:3px solid #2b8f7a;outline-offset:2px}
@@ -49,11 +49,11 @@ input[type=range]{width:100%;margin:0;accent-color:var(--green);cursor:pointer}
 
 /* 试招 */
 .lab{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:14px 30px;margin-top:14px}
-.grid{display:grid;grid-template-columns:44px repeat(9,minmax(0,1fr));gap:3px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:48px repeat(6,minmax(0,1fr));gap:3px;font-variant-numeric:tabular-nums}
 .grid span{font-size:12px;line-height:1.35;color:var(--dim);text-align:center;align-self:center}
 .grid span.side{text-align:left;font-weight:600;color:var(--ink)}
 .grid span.on{color:var(--green);font-weight:700}
-.grid button{padding:0;height:36px;border:1px solid transparent;border-radius:4px;font-size:13px;background:var(--bg);color:var(--fg)}
+.grid button{padding:0;height:29px;border:1px solid transparent;border-radius:4px;font-size:13px;background:var(--bg);color:var(--fg)}
 .grid button:hover{background:var(--bg);border-color:var(--ink)}
 .grid button[aria-pressed=true]{background:var(--bg);color:var(--fg);border:2px solid var(--ink);font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--dark);color:#fff;border-radius:8px;padding:11px 4px}
@@ -121,9 +121,6 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
 }
 @media(max-width:560px){
   .panel{padding:14px 12px}
-  .grid{grid-template-columns:32px repeat(9,minmax(0,1fr));gap:2px}
-  .grid button{height:34px;font-size:12px}
-  .grid span{font-size:11px}
   .hit{grid-template-columns:minmax(0,1fr)}
   .stats div{padding:0 9px}
   .track{grid-template-columns:38px minmax(0,1fr);gap:0 6px;font-size:12px}
@@ -165,7 +162,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
           <div class="stats" id="stats"></div>
           <div id="lanes" style="margin-top:12px"></div>
           <div class="hits" id="hits"></div>
-          <div class="row" style="margin-top:12px"><button id="best">恢复最优应对</button><span class="dim">按 100 点生命、60 点灵力计算。</span></div>
+          <div class="row" style="margin-top:12px"><button id="best">恢复最优应对</button><span class="dim">按 100 点生命、60 点灵力计算，假设时机都抓准。</span></div>
         </div>
       </div>
     </div>
@@ -203,7 +200,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
 
   <section id="book">
     <h2>五境身法</h2>
-    <p>六门闪身，九门护身。境界决定能学哪一门，高境界的身法不包含低境界的能力，所以化神修士仍可能带着筑基的沉岳身。</p>
+    <p>六门闪身，十三门护身。境界决定能学哪一门，高境界的身法不包含低境界的能力，所以化神修士仍可能带着筑基的沉岳身。</p>
     <div class="scroll"><table class="book"><colgroup><col><col><col><col></colgroup>
       <thead><tr><th>身法</th><th>怎样触发</th><th>得到什么</th><th>短处与花费</th></tr></thead><tbody id="bookRows"></tbody></table></div>
   </section>
@@ -215,6 +212,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
       <li>身法页分闪身、护身两个栏位，各装一门。冷却、灵力和熟练度分开计算。</li>
       <li>按住护身时按闪身，会先闪出去。闪完仍按着 <kbd>F</kbd>，护身自动恢复。</li>
       <li>一次攻击先判断闪身，再判断护身，最后走现有的护甲、护盾和减伤。闪掉的攻击不扣护身灵力，也不会触发护身的奖励。</li>
+      <li>剑、枪、拳各有一门护身，需要手持对应兵器，不需要学法术。守拙式不限兵器。五行护体仍要先学会对应的五行常用技，原来的积蓄改为提高单次上限。</li>
       <li>护身默认只管正面，出招时按下会中断自己的动作。沉岳身、周天罡气等身法分别放宽其中一条。</li>
       <li>主劫雷、摔落、虚空和强制穿透的伤害不受闪身或护身影响。已经附着的灼烧、中毒继续计时。</li>
       <li>学会任意一门闪身，每次腾空都能空闪一次。踏风步天赋改为空闪避开攻击后，可以再空闪一次。</li>
@@ -248,6 +246,16 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
 
     <h3 style="margin-top:26px">身法和绝技的界线</h3>
     <p style="margin-top:6px;max-width:62em">身法只应付打向自己的攻击，受击时可以附带一次反应。带有独立伤害、控制或布场的归绝技。按这条界线，五门五行护体改归护身，空出绝技键；回风剑阵、金刚震和五行遁术留在绝技。</p>
+    <h3 style="margin-top:22px">五行遁术的位移</h3>
+    <div class="scroll"><table>
+      <tr><th>遁术</th><th>移动方式</th><th>最远距离</th><th>途中保护</th><th>附带效果</th></tr>
+      <tr><td>金光遁</td><td>朝前直冲，遇墙或断崖停下</td><td>15 格</td><td>无</td><td>沿途敌人各受一次金击</td></tr>
+      <tr><td>入木遁</td><td>瞬移到瞄准的树木或藤蔓旁，起点和终点都要有草木</td><td>14 格</td><td>无，瞬间到达</td><td>回复 6% 最大生命</td></tr>
+      <tr><td>化水遁</td><td>朝前滑行，可以穿过敌人</td><td>11 格</td><td>免受定身、迟滞和硬直，仍会受伤</td><td>落点留下减速水洼</td></tr>
+      <tr><td>火光遁</td><td>向后跃开，最高离地 1.5 格</td><td>8 格</td><td>无</td><td>起点留下火圈，灼伤并推退敌人</td></tr>
+      <tr><td>入地遁</td><td>潜入地下前行，全程要在泥土或岩石上</td><td>9 格</td><td>避开伤害</td><td>破土时震退敌人</td></tr>
+    </table></div>
+    <p class="dim" style="margin-top:6px">以上都是现有效果，数值取自当前配置。</p>
   </section>
 
   <section id="order">
@@ -256,7 +264,7 @@ footer{margin-top:48px;border-top:1px solid #bccac2;padding:16px 0 30px;font-siz
       <tr><th>步骤</th><th>内容</th><th>完成后能看到什么</th></tr>
       <tr><td>1. 敌人韧性</td><td>韧性数值、失衡与恢复。18 种行尸和骸弓、51 种其他敌人按分档填写。</td><td>荒林尸会顶着前两剑抓下来，第三剑能打断普通抓击，扫踝要第四剑。</td></tr>
       <tr><td>2. 玩家韧性与绝技削韧</td><td>剑气蓄力和绝技按韧性中断。105 门绝技补上削韧值。</td><td>轻击不再打断蓄力，重招能破开敌人的重招。</td></tr>
-      <tr><td>3. 两个栏位与护身键</td><td>基础空闪、护身键、五行护体改归护身。</td><td>炼气期就能同时使用闪身和护身，并有五门护身可选。</td></tr>
+      <tr><td>3. 两个栏位与护身键</td><td>基础空闪、护身键，新增剑、枪、拳和通用四门护身，五行护体改归护身。</td><td>炼气期就能同时使用闪身和护身，兵修和法修各有护身可选。</td></tr>
       <tr><td>4. 五境新身法</td><td>其余四门闪身和四门护身，附秘籍、图标与动作。</td><td>各境界应付攻击的方式不同。</td></tr>
       <tr><td>5. 修士 NPC</td><td>让 NPC 会用护身，重新核对现有五行护体的施法时机。</td><td>修士对手会闪、会防，也会被打出失衡。</td></tr>
     </table></div>
@@ -283,6 +291,10 @@ const GUARDS=[
   {id:'liushui',n:'流水障',s:'流水',realm:0,cut:.45,how:'按住 F，面向来袭。',get:'减伤 45%。按住时移动速度不降低。',cost:'只管正面。',old:'由绝技改归'},
   {id:'huiyan',n:'回焰障',s:'回焰',realm:0,cut:.35,how:'按住 F，面向来袭。',get:'减伤 35%。挡下近身攻击时，推退身边的敌人。',cost:'只管正面，减伤较低。推退改为受击时触发。',old:'由绝技改归'},
   {id:'houtu',n:'厚土障',s:'厚土',realm:0,cut:.6,how:'按住 F，面向来袭。',get:'减伤 60%，炼气护身里最高。',cost:'只管正面，按住时移动最慢。',old:'由绝技改归'},
+  {id:'jiefeng',n:'截锋式',s:'截锋',realm:0,cut:.3,parry:1,how:'手持剑类，在近身攻击命中前 4 刻内按下 F。',get:'完整接住这一击，大幅削减对方韧性，并获得 1 层剑意。继续按住时减伤 30%。',cost:'只管正面。完整接住每 1.5 秒一次，时机没抓准就只剩 30% 减伤。',old:'新增 · 剑'},
+  {id:'lanmen',n:'拦门式',s:'拦门',realm:0,cut:.45,far:.2,how:'手持枪类，按住 F，面向来袭。',get:'近身攻击减伤 45%。挡下后把贴身的对手顶回枪锋距离，接着出枪可以吃到枪锋加成。',cost:'只管正面。对飞行物和法术只减伤 20%。',old:'新增 · 枪'},
+  {id:'baoshan',n:'抱山式',s:'抱山',realm:0,cut:.4,far:.2,how:'手持拳套，按住 F，面向来袭。',get:'近身攻击减伤 40%。挡下后获得蓄劲，下一次崩山劲伤害提高六成。',cost:'只管正面。对飞行物和法术只减伤 20%。蓄劲最多 1 层，8 秒内有效。',old:'新增 · 拳'},
+  {id:'shouzhuo',n:'守拙式',s:'守拙',realm:0,cut:.3,thrift:.5,how:'按住 F，面向来袭。任何兵器和空手都能用。',get:'减伤 30%，灵力消耗减半，适合长时间按住。',cost:'只管正面，减伤最低，没有反击效果。',old:'新增 · 通用'},
   {id:'chenyue',n:'沉岳身',s:'沉岳',realm:1,cut:.4,cast:1,how:'起手、蓄力或施法准备中按住 F。',get:'减伤 40%，不停下自己的动作。单次上限内的攻击不削韧性。',cost:'只管正面。超过单次上限的重击仍会削韧。'},
   {id:'zhoutian',n:'周天罡气',s:'周天',realm:2,cut:.45,all:1,how:'按住 F。',get:'减伤 45%，护住全身，背后的攻击和飞行物也能挡。',cost:'被围攻时灵力消耗很快。'},
   {id:'jinchan',n:'金蝉身',s:'金蝉',realm:3,cut:.45,auto:1,how:'没有按键时自动触发，也可照常按住 F。',get:'替你完整挡下一次攻击，偷袭和延迟出手都算。',cost:'轻击也会触发。20 灵力，间隔 10 秒。主动按住时只管正面。'},
@@ -294,15 +306,15 @@ const CAP=30,WEIGHT=2,POWER=60;
 /* t 来袭刻，d 伤害，p 削韧，who 来源，back 背后，unseen 看不见 */
 const CASES=[
   {id:'heavy',name:'轻击接重击',end:44,note:'敌人先用轻击试探，16 刻后打出重击。闪身用在哪一击，决定了重击来时有没有冷却。',tip:'轻击用护身，把闪身留给重击。先闪轻击，重击来时闪身还在冷却。',hits:[{t:10,d:14,p:9,who:'甲',k:'轻击'},{t:26,d:55,p:30,who:'甲',k:'重击'}],pair:['liuyun','houtu']},
-  {id:'charge',name:'蓄力时挨打',end:36,note:'你从第 4 刻开始蓄剑气，第 24 刻蓄满。敌人在途中打来两次，合计削韧足以打断蓄力。',tip:'游龙身和沉岳身都能保住剑气。游龙身让剑气晚 4 刻打出，沉岳身会多扣一点血。',charge:[4,24],hits:[{t:12,d:18,p:17,who:'甲',k:'抓击'},{t:20,d:18,p:17,who:'甲',k:'抓击'}],pair:['youlong','chenyue']},
-  {id:'swarm',name:'连抓夹射',end:46,note:'荒林尸在第 14、29 刻各抓一次，两名骸弓轮流从背后放箭。两次抓击相隔 15 刻，一次闪身保护不到第二次。',tip:'炼气护身挡不住背后的箭。周天罡气护住全身，惊鸿步在挨打后还能再闪一次。',hits:[{t:14,d:14,p:10,who:'尸',k:'前抓'},{t:20,d:18,p:8,who:'弓',k:'背后来箭',back:1},{t:25,d:18,p:8,who:'弓',k:'背后来箭',back:1},{t:29,d:14,p:10,who:'尸',k:'再抓'},{t:36,d:18,p:8,who:'弓',k:'背后来箭',back:1}],pair:['jinghong','zhoutian']},
+  {id:'charge',name:'蓄力时挨打',end:36,note:'你从第 4 刻开始蓄力，第 24 刻蓄满。敌人在途中打来两次，合计削韧足以打断蓄力。',tip:'游龙身和沉岳身都能保住蓄力。游龙身让这一招晚 4 刻打出，沉岳身会多扣一点血。',charge:[4,24],hits:[{t:12,d:18,p:17,who:'甲',k:'抓击'},{t:20,d:18,p:17,who:'甲',k:'抓击'}],pair:['youlong','chenyue']},
+  {id:'swarm',name:'连抓夹射',end:46,note:'荒林尸在第 14、29 刻各抓一次，两名骸弓轮流从背后放箭。两次抓击相隔 15 刻，一次闪身保护不到第二次。',tip:'炼气护身都挡不住背后的箭。周天罡气护住全身，惊鸿步在挨打后还能再闪一次。',hits:[{t:14,d:14,p:10,who:'尸',k:'前抓'},{t:20,d:18,p:8,who:'弓',k:'背后来箭',back:1,far:1},{t:25,d:18,p:8,who:'弓',k:'背后来箭',back:1,far:1},{t:29,d:14,p:10,who:'尸',k:'再抓'},{t:36,d:18,p:8,who:'弓',k:'背后来箭',back:1,far:1}],pair:['jinghong','zhoutian']},
   {id:'ambush',name:'追击与偷袭',end:54,note:'同一名敌人连续追击三次，另一人从看不见的位置偷袭。',tip:'照影身让后两次追击落空，偷袭由金蝉身自动挡下。',hits:[{t:12,d:22,p:12,who:'甲',k:'追击'},{t:22,d:18,p:12,who:'甲',k:'追击'},{t:32,d:18,p:12,who:'甲',k:'追击'},{t:44,d:30,p:16,who:'乙',k:'偷袭',back:1,unseen:1}],pair:['zhaoying','jinchan']},
-  {id:'siege',name:'持续压制',end:54,note:'三名敌人轮流进攻，最后一击足以重伤。你从第 10 刻开始蓄剑气，第 30 刻蓄满。',tip:'太虚身适合脱身，虚化时剑气会中断。不坏身能顶着围攻把剑气打出去，但会持续掉血。',charge:[10,30],hits:[{t:12,d:16,p:10,who:'甲',k:'进攻'},{t:18,d:16,p:10,who:'乙',k:'进攻',back:1},{t:24,d:16,p:10,who:'丙',k:'进攻'},{t:30,d:16,p:10,who:'甲',k:'进攻'},{t:44,d:85,p:30,who:'乙',k:'重击'}],pair:['taixu','buhuai']}
+  {id:'siege',name:'持续压制',end:54,note:'三名敌人轮流进攻，最后一击足以重伤。你从第 10 刻开始蓄力，第 30 刻蓄满。',tip:'太虚身适合脱身，虚化时蓄力会中断。不坏身能顶着围攻把这一招打出去，但会持续掉血。',charge:[10,30],hits:[{t:12,d:16,p:10,who:'甲',k:'进攻'},{t:18,d:16,p:10,who:'乙',k:'进攻',back:1},{t:24,d:16,p:10,who:'丙',k:'进攻'},{t:30,d:16,p:10,who:'甲',k:'进攻'},{t:44,d:85,p:30,who:'乙',k:'重击'}],pair:['taixu','buhuai']}
 ];
 
 /* 按时间顺序结算一轮来袭。plan 每项为 n、d、g，对应不应对、闪、防。 */
 function fight(D,G,sc,plan){
-  let loss=0,qi=POWER,armed=-1,poise=30,ready=-1,open=[-9,-9],ghost=-9,rescued=false,hurt=-99,mark=null,auto=!!G.auto;
+  let loss=0,qi=POWER,armed=-1,poise=30,ready=-1,open=[-9,-9],ghost=-9,parryAt=-1,rescued=false,hurt=-99,mark=null,auto=!!G.auto;
   let charge=sc.charge?{end:sc.charge[1],on:true,why:''}:null;const out=[],wins=[],cds=[];
   const stop=(t,why)=>{if(charge&&charge.on&&t<=charge.end){charge.on=false;charge.why=why;charge.at=t}};
   const charging=t=>!!charge&&charge.on&&t>=sc.charge[0]&&t<=charge.end;
@@ -325,14 +337,15 @@ function fight(D,G,sc,plan){
       fail='闪身还在冷却，';
     }
     if(act==='g'&&!(h.back&&!G.all)){
-      const base=G.limit?h.d-Math.min(G.limit,h.d*(1-G.cut)):Math.min(h.d,CAP)*G.cut;
-      const price=G.fee?(armed<0?G.fee:0):Math.ceil(base/WEIGHT),live=!G.fee||armed<0||h.t<=armed;
+      const parry=!!G.parry&&!h.far&&h.t>=parryAt,rate=parry?1:h.far&&G.far?G.far:G.cut;
+      const base=G.limit?h.d-Math.min(G.limit,h.d*(1-rate)):Math.min(h.d,CAP)*rate;
+      const price=G.fee?(armed<0?G.fee:0):Math.ceil(base/WEIGHT*(G.thrift||1)),live=!G.fee||armed<0||h.t<=armed;
       if(qi>=price&&live){
-        if(G.fee&&armed<0)armed=h.t+40;
+        if(G.fee&&armed<0)armed=h.t+40;if(parry)parryAt=h.t+30;
         qi-=price;let lost=h.d-base;if(G.heal)lost-=G.heal;loss+=lost;hurt=h.t;
         if(charging(h.t)&&!G.cast)stop(h.t,'按下护身中断了蓄力');
-        const cut=G.id==='chenyue'&&h.d<=CAP?0:h.d<=CAP||G.limit?h.p/2:h.p;poise-=cut;
-        let text='挡下 '+Math.round(base)+' 点'+(G.heal?'，回复 2 点':'')+(h.d>CAP&&!G.limit?'，超出单次上限':'');
+        const cut=(G.id==='chenyue'||parry)&&h.d<=CAP?0:h.d<=CAP||G.limit?h.p/2:h.p;poise-=cut;
+        let text=(parry?'完整接住，':'')+'挡下 '+Math.round(base)+' 点'+(G.heal?'，回复 2 点':'')+(h.d>CAP&&!G.limit?'，超出单次上限':'');
         if(poise<=0){poise=30;if(charging(h.t)){stop(h.t,'韧性削空，蓄力中断');text+='，蓄力中断'}}
         return say('guard',text,lost);
       }
@@ -364,16 +377,16 @@ function drawDuel(){
   const {sc,d,g}=ui,r=fight(d,g,sc,ui.plan),pc=t=>t/sc.end*100+'%';
   $('cases').replaceChildren(...CASES.map((c,i)=>make('button',{text:REALMS[i][0]+' · '+c.name,'aria-pressed':c===sc,'data-case':c.id,on:()=>openCase(c)})));
   $('caseNote').textContent=sc.note;$('pairNote').textContent=sc.tip;
-  $('goal').replaceChildren(...(sc.charge?[make('span',{class:'dim',text:'最优应对优先'}),...[['keep','打出剑气'],['safe','少扣血']].map(([k,t])=>make('button',{text:t,'aria-pressed':ui.goal===k,'data-goal':k,on:()=>{ui.goal=k;choose(d,g)}}))]:[]));
+  $('goal').replaceChildren(...(sc.charge?[make('span',{class:'dim',text:'最优应对优先'}),...[['keep','保住蓄力'],['safe','少扣血']].map(([k,t])=>make('button',{text:t,'aria-pressed':ui.goal===k,'data-goal':k,on:()=>{ui.goal=k;choose(d,g)}}))]:[]));
   const cells=[make('span')];
-  GUARDS.forEach(x=>cells.push(make('span',{text:x.s,class:x===g?'on':''})));
-  DODGES.forEach(x=>{cells.push(make('span',{text:x.s,class:'side'+(x===d?' on':'')}));
-    GUARDS.forEach(y=>{const b=best(x,y,sc,ui.goal).r,[bg,fg]=shade(b.loss),cut=b.charge&&!b.charge.on;
-      cells.push(make('button',{text:b.loss+(cut?'×':''),style:`--bg:${bg};--fg:${fg}`,'aria-pressed':x===d&&y===g,'data-pair':x.id+'-'+y.id,'aria-label':`${x.n}配${y.n}，最少扣血 ${b.loss}${cut?'，剑气中断':''}`,on:()=>choose(x,y)}))})});
+  DODGES.forEach(x=>cells.push(make('span',{text:x.s,class:x===d?'on':''})));
+  GUARDS.forEach(y=>{cells.push(make('span',{text:y.s,class:'side'+(y===g?' on':'')}));
+    DODGES.forEach(x=>{const b=best(x,y,sc,ui.goal).r,[bg,fg]=shade(b.loss),cut=b.charge&&!b.charge.on;
+      cells.push(make('button',{text:b.loss+(cut?'×':''),style:`--bg:${bg};--fg:${fg}`,'aria-pressed':x===d&&y===g,'data-pair':x.id+'-'+y.id,'aria-label':`${x.n}配${y.n}，最少扣血 ${b.loss}${cut?'，蓄力中断':''}`,on:()=>choose(x,y)}))})});
   $('grid').replaceChildren(...cells);
-  $('gridNote').textContent='横排是护身，竖排是闪身。'+(sc.charge?'× 表示剑气没有打出。':'');
+  $('gridNote').textContent='每行一门护身，每列一门闪身。'+(sc.charge?'× 表示蓄力中断。':'');
   $('stats').innerHTML=`<div><span>扣血</span><strong>${r.loss}</strong><em>点</em></div><div><span>耗灵</span><strong>${r.qi}</strong><em>点</em></div>`+
-    (r.charge?`<div><span>剑气</span><strong style="font-size:17px;line-height:32px">${r.charge.on?'第 '+r.charge.end+' 刻打出':'中断'}</strong></div>`:`<div><span>当前搭配</span><strong style="font-size:15px;line-height:32px;font-family:inherit">${d.s} + ${g.s}</strong></div>`);
+    (r.charge?`<div><span>蓄力</span><strong style="font-size:17px;line-height:32px">${r.charge.on?'第 '+r.charge.end+' 刻打出':'中断'}</strong></div>`:`<div><span>当前搭配</span><strong style="font-size:15px;line-height:32px;font-family:inherit">${d.s} + ${g.s}</strong></div>`);
   const color={dodge:'background:var(--sky);color:var(--blue)',guard:'background:var(--sand);color:var(--gold)',auto:'background:var(--sand);color:var(--gold)',hit:'background:var(--red);color:#fff'};
   const lane=(name,...k)=>[make('span',{text:name}),make('div',{class:'rail'},...k)];
   const box=make('div',{class:'track'});
@@ -381,7 +394,7 @@ function drawDuel(){
   box.append(...lane('闪身',...r.wins.map(w=>make('span',{class:'bar',style:`left:${pc(w[0])};width:${pc(w[1]-w[0]+1)};background:#5b93bd`})),
     ...r.cds.map((c,i)=>{const a=Math.max(c[0],r.wins[i][1]+1);return[a,Math.min(c[1],sc.end)]}).filter(c=>c[1]>c[0]).map(c=>make('span',{class:'bar',text:c[1]-c[0]>8?'冷却':'',style:`left:${pc(c[0])};width:${pc(c[1]-c[0])};background:#e6ebe7;color:var(--dim)`}))));
   if(sc.charge){const end=r.charge.on?r.charge.end:Math.max(sc.charge[0]+1,r.charge.at);
-    box.append(...lane('剑气',make('span',{class:'bar',text:r.charge.on?'蓄力':'中断',style:`left:${pc(sc.charge[0])};width:${pc(end-sc.charge[0])};min-width:30px;background:${r.charge.on?'#a9d2bf':'#ecd2c5'};color:${r.charge.on?'var(--green)':'var(--red)'}`})))}
+    box.append(...lane('蓄力',make('span',{class:'bar',text:r.charge.on?'蓄满打出':'中断',style:`left:${pc(sc.charge[0])};width:${pc(end-sc.charge[0])};min-width:30px;background:${r.charge.on?'#a9d2bf':'#ecd2c5'};color:${r.charge.on?'var(--green)':'var(--red)'}`})))}
   box.append(make('span'),make('div',{class:'rail axis'},...[0,.25,.5,.75,1].map(k=>make('span',{text:Math.round(sc.end*k)+(k===1?' 刻':''),style:`left:${k*100}%`}))));
   $('lanes').replaceChildren(box);
   const tone={dodge:'good',guard:'mid',auto:'mid',hit:'bad'};
