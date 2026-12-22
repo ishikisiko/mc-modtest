@@ -77,6 +77,10 @@ public final class UndeadRules {
     }
     public Collection<Variant> variants() { return variants.values(); }
     public Variant require(String id) { Variant v = variants.get(id); if (v == null) throw new IllegalArgumentException("Unknown undead: " + id); return v; }
+    /** 指定州的同类款式。规则加载时已核对每州两类齐全，未知州返回空。 */
+    public Optional<Variant> local(String family, String region) {
+        return variants.values().stream().filter(v -> v.family.equals(family) && v.region.equals(region)).findFirst();
+    }
     public double number(String key) { return runtime.get(key).getAsDouble(); }
     public int ticks(String key) { return runtime.get(key).getAsInt(); }
 }

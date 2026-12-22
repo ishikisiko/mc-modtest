@@ -15,6 +15,14 @@ final class UndeadRulesTest {
         var rules=load(source());assertEquals(18,rules.variants().size());
         for(var v:rules.variants())for(String region:UndeadRules.REGIONS)assertEquals(v.region().equals("common")||v.region().equals(region),v.acceptsRegion(region),v.id()+" "+region);
     }
+    @Test void everyVariantHasOneLocalCounterpartInEachRegion() throws Exception {
+        var rules=load(source());
+        for(var v:rules.variants())for(String region:UndeadRules.REGIONS){
+            var local=rules.local(v.family(),region).orElseThrow();
+            assertEquals(v.family(),local.family());assertEquals(region,local.region());
+        }
+        assertTrue(rules.local("corpse","").isEmpty());assertTrue(rules.local("corpse","unknown").isEmpty());
+    }
     @Test void everyMoveHasWindupLockAndRecovery() throws Exception {
         for(var v:load(source()).variants())for(var a:v.actions()) {
             int windup=a.data().get("windup_ticks").getAsInt();

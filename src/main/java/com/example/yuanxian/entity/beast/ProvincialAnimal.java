@@ -58,7 +58,8 @@ public final class ProvincialAnimal extends BeastEntity {
     @Override protected ResourceLocation beastId() { return EntityType.getKey(getType()); }
     private Rule rule() { return ProvincialFauna.require(beastId().getPath()); }
     @Override protected boolean shouldDespawnInPeaceful() { return false; }
-    @Override public boolean removeWhenFarAway(double distance) { return true; }
+    /** 陆上动物补刷慢，生成后长期留在原地。水中和洞穴小动物每刻补刷，仍随玩家远离回收，免得占满名额。 */
+    @Override public boolean removeWhenFarAway(double distance) { return !rule().category().isPersistent(); }
     @Override public float getWalkTargetValue(BlockPos pos, LevelReader world) { return 0; }
 
     @Override protected PathNavigation createNavigation(Level level) {

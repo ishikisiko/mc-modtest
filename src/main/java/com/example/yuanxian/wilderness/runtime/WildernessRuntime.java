@@ -70,8 +70,8 @@ public final class WildernessRuntime {
     }
     public static Optional<String> regionAt(ServerLevel level, BlockPos pos) {
         if (!level.dimension().equals(Level.OVERWORLD)) return Optional.empty();
-        var planned = com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.context(level,pos.getX(),pos.getZ());
-        if(planned.isPresent())return Optional.of(planned.get().profileId());
+        var planned = com.example.yuanxian.worldplan.runtime.WorldPlanRuntime.generator(level);
+        if(planned.isPresent())return Optional.of(planned.get().plan().profileAt(pos.getX(),pos.getZ()));
         return RegionRuntimeService.regionAt(pos.getX(), pos.getZ())
                 .filter(id -> WildernessRules.bundled().region(id).isPresent());
     }

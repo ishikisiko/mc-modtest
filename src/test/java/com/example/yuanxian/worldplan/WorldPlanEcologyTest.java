@@ -24,6 +24,19 @@ class WorldPlanEcologyTest {
             assertEquals(before,p.sample(-29990000,29990000));
         }
     }
+    @Test void profileLookupMatchesTheFullSampleInsideAndOutsideTheCore() throws Exception {
+        var r=rules(WorldPlanRules.RESOURCE);
+        for(long seed:new long[]{20261017,0,Long.MIN_VALUE}) {
+            var p=new WorldPlan(seed,r);var random=new Random(seed);var core=new HashSet<String>();int outer=0;
+            for(int i=0;i<4000;i++) {
+                int reach=i%2==0?r.coreRadius:r.coreRadius+3*r.outerCellSize;
+                int x=random.nextInt(-reach,reach+1),z=random.nextInt(-reach,reach+1);var c=p.sample(x,z);
+                assertEquals(c.profileId(),p.profileAt(x,z),seed+" @ "+x+","+z);
+                if(c.core())core.add(c.profileId());else outer++;
+            }
+            assertEquals(8,core.size());assertTrue(outer>100);
+        }
+    }
     @Test void changingTheTransitionRadiusPreservesGeography() throws Exception {
         var current=rules(WorldPlanRules.RESOURCE);
         var changed=JsonParser.parseString(current.json()).getAsJsonObject();

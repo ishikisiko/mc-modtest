@@ -126,6 +126,10 @@ public final class WorldPlan {
         if(StrictMath.hypot(x,z)>rules.coreRadius)return Optional.empty();
         double[] q=geometry.warp(x,z);return Optional.of(nearest(q[0],q[1]));
     }
+    /** 与 sample 的州域归属相同，省去高度、灵气和群系计算，供每刻多次的刷怪查询使用。 */
+    public String profileAt(int x,int z){
+        return coreRegionAt(x,z).map(Region::id).orElseGet(()->nearestOuter(x,z,neighbourhood(x,z)).profile.id());
+    }
     public List<Border> borders(){return borders;}
     public City city(){if(city==null)throw new IllegalStateException("V8 has eight capitals; use cities()/capitalOf instead of a legacy city");return city;}
     public List<CapitalCity> cities(){return cities;}

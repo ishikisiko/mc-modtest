@@ -6,6 +6,7 @@ import com.example.yuanxian.wilderness.WildernessRules;
 import com.example.yuanxian.wilderness.runtime.WildernessRuntime;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Monster;
@@ -13,11 +14,21 @@ import net.minecraft.world.level.*;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
 /** Region selection reads the existing plan; birth realm and actual outer region are immutable. */
 @EventBusSubscriber(modid=YuanxianMod.MOD_ID)
 public final class UndeadSpawns {
     private UndeadSpawns(){}
+    // 实体类型在注册后才能取得，首次刷怪时建表。
+    private static final class Table{
+        static final UndeadSpawnTable INSTANCE=new UndeadSpawnTable(UndeadRules.get(),id->UndeadEntities.TYPES.get(id).get());
+    }
+    @SubscribeEvent public static void localVariants(LevelEvent.PotentialSpawns event){
+        if(event.getMobCategory()!=MobCategory.MONSTER||!(event.getLevel() instanceof ServerLevel level)
+                ||!level.dimension().equals(Level.OVERWORLD))return;
+        Table.INSTANCE.localize(event,()->WildernessRuntime.regionAt(level,event.getPos()));
+    }
     public static boolean check(EntityType<UndeadEntity> type,ServerLevelAccessor level,MobSpawnType reason,BlockPos pos,RandomSource random){
         var region=WildernessRuntime.regionAt(level.getLevel(),pos);
         var variant=UndeadRules.get().require(EntityType.getKey(type).getPath());

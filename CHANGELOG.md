@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.217.2
+
+- 八州群系的十二种陆上和岸边动物不再因玩家走远而消失。梳脊海马和裂晶耳蝠补刷很快，仍会在远离后回收。
+- 夜里抽到别州的行尸或骸弓时，改为生成所在州的同类款式，不再白白作废。几个州共用的森林、平原里，本州行尸和骸弓会比以前常见，原版怪物的权重不变。
+
 ## 0.217.1
 
 - 敌人挨打后，头顶显示血条和韧性条。血条在上，刚掉的血先留一截浅金色。韧性条从中间往两头亮，快破时外圈泛红，失衡时断开并显示剩余的追打时间，起身后变铁灰，这时削不动韧性。敌人出慢招时韧性条变长描金。停手 2 秒后韧性条淡出，血条再留 4 秒。首领头顶只显示韧性条。
