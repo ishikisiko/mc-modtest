@@ -111,22 +111,25 @@ public final class NpcDialogue {
         var c = intent.choice();
         var old = SESSIONS.current(p.getUUID());
         if (old == null || old.nonce() != c.nonce() || old.identity().entityId() != c.entityId()) return;
+        // Reading the dossier may outlast the conversation. Closing it must never send a new page.
+        String option = c.optionId();
+        if (option.equals("close")) {
+            SESSIONS.forget(p.getUUID());
+            return;
+        }
         var entity = p.serverLevel().getEntity(c.entityId());
         var npc = entity instanceof NpcEntity n ? n : null;
         if (!valid(p, npc)) { SESSIONS.forget(p.getUUID()); return; }
-        // Escape always releases a matching capability, even immediately after opening.
-        if (!c.optionId().equals("close") && !allow(p)) {
+        if (!allow(p)) {
             send(p, npc, List.of("道友，慢慢说。"), NpcDialogueOptions.home()); return;
         }
-        var consumed = SESSIONS.consume(p.getUUID(), c.nonce(), c.optionId(), identity(p, npc),
+        var consumed = SESSIONS.consume(p.getUUID(), c.nonce(), option, identity(p, npc),
                 p.serverLevel().getGameTime(), true);
         if (consumed == null) {
             if (npc.getUUID().equals(old.identity().entity()))
                 send(p, npc, List.of("眼下情形有些变化，道友想问什么？"), NpcDialogueOptions.home());
             return;
         }
-        String option = c.optionId();
-        if (option.equals("close")) return;
         if (option.equals(SectTournamentRuntime.SIGN_UP) || option.equals(SectTournamentRuntime.NEXT_BOUT)) {
             SectTournamentRuntime.interact(p, npc, option).ifPresent(page -> send(p, npc, page.lines(), page.options()));
             return;

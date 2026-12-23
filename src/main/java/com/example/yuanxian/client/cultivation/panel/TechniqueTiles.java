@@ -19,6 +19,7 @@ import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.SchoolDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueCategory;
+import com.example.yuanxian.cultivation.data.TechniqueTraits;
 import com.example.yuanxian.cultivation.fate.ability.FateAbilityDefinition;
 import com.example.yuanxian.cultivation.observation.ObservationRules;
 import com.example.yuanxian.equipment.immortal.ArmorSetEquipment;
@@ -27,6 +28,7 @@ import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -128,7 +130,7 @@ public final class TechniqueTiles {
         var ability=FateAbilityDefinition.find(id);
         if(ability.isPresent()) {
             var a=ability.get();
-            String fateName=java.util.Optional.ofNullable(c.fateDefinitions().get(a.requiredFate().toString()))
+            String fateName=Optional.ofNullable(c.fateDefinitions().get(a.requiredFate().toString()))
                     .map(fate->c.text(fate.translationKey())).orElse(a.requiredFate().toString());
             lines.add(Component.literal("天命主动能力 · "+fateName));
             lines.add(Component.literal(a.description()));
@@ -149,27 +151,36 @@ public final class TechniqueTiles {
             lines.add(Component.literal("成长收益："+TechniqueGrowthPage.currentEffects(c,id)));
             lines.add(Component.literal("选择后点击「修习与参悟」查看潜力与承接关系"));
         });
-        describe(lines, c, id, d, progress, c.profile().realmId());
+        school(c, d).ifPresent(lines::add);
+        if (!d.elements().isEmpty()) lines.add(Component.literal(String.join(" · ", elements(c, d))));
+        study(lines, c, id, d);
+        effects(lines, c, id, d, progress, c.profile().realmId());
+        for (var trait : TechniqueTraits.of(id))
+            lines.add(Component.literal("特性 · " + trait.label() + " · " + trait.role())
+                    .append(Component.literal("　" + trait.description())));
         return lines;
     }
 
+    public record NpcReading(String discipline, List<Component> practice, List<Component> effects, List<Component> study) {}
+
     /** This reader shares the H panel's definitions but never its player's progress, slots or controls. */
-    public static List<Component> npcDetails(PanelContext c, NpcDialogueDetails.Technique row, ResourceLocation realm) {
+    public static NpcReading npcDetails(PanelContext c, NpcDialogueDetails.Technique row, ResourceLocation realm) {
         var id = row.id();
         var d = c.technique(id).orElse(null);
+        var practice = new ArrayList<Component>();
         var lines = new ArrayList<Component>();
         var progress = row.mastery().map(TechniqueProgress::new).orElse(null);
         if (progress != null) {
             var rules = TechniqueGrowthRules.bundled();
             var spec = rules.find(id).orElse(null);
             String stage = spec == null ? "" : rules.stageNames().get(spec.stage(progress.masteryPoints())) + "　";
-            lines.add(Component.literal(stage + "熟练度 " + progress.masteryPoints()));
+            practice.add(Component.literal(stage + "熟练度 " + progress.masteryPoints()));
             if (spec != null && spec.stage(progress.masteryPoints()) > 0)
-                lines.add(Component.literal(TechniqueGrowthPage.currentEffects(spec, progress)));
+                practice.add(Component.literal("修习加成：" + TechniqueGrowthPage.currentEffects(spec, progress)));
         }
         if (d == null) {
             lines.add(Component.literal("当前无法读取这门功法的资料。"));
-            return lines;
+            return new NpcReading("", practice, lines, List.of());
         }
         d.effects().flatMap(TechniqueEffects::active).ifPresent(active -> {
             var wave = CombatStyles.bundled().skill(active.skill()).orElse(null);
@@ -183,20 +194,33 @@ public final class TechniqueTiles {
             lines.add(Component.literal(String.format(Locale.ROOT, "蓄满需 %.2f 秒，蓄满冷却 %.2f 秒",
                     skill.chargeTicks() / 20.0, skill.cooldownTicks(255) / 20.0)));
         });
-        describe(lines, c, id, d, progress, realm);
-        return lines;
+        effects(lines, c, id, d, progress, realm);
+        var conditions = new ArrayList<Component>();
+        study(conditions, c, id, d);
+        String school = school(c, d).map(Component::getString).orElse("");
+        var disciplines = new ArrayList<String>();
+        if (!school.isEmpty()) disciplines.add(school);
+        for (String element : elements(c, d)) {
+            if (!school.equals(element) && !school.equals(element + "法")) disciplines.add(element);
+        }
+        return new NpcReading(String.join(" · ", disciplines), practice, lines, conditions);
     }
 
-    private static void describe(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d,
-                                 TechniqueProgress progress, ResourceLocation realmId) {
-        d.school().flatMap(school->ModCultivationRegistries.school(c.registries(),school))
-                .map(SchoolDefinition::translationKey).ifPresent(key->lines.add(Component.translatable(key)));
-        if(!d.elements().isEmpty())lines.add(Component.literal(String.join(" · ",d.elements().stream().map(e->c.elementName(e).getString()).toList())));
+    private static Optional<Component> school(PanelContext c, TechniqueDefinition d) {
+        return d.school().flatMap(school -> ModCultivationRegistries.school(c.registries(), school))
+                .map(SchoolDefinition::translationKey).map(Component::translatable);
+    }
+
+    private static List<String> elements(PanelContext c, TechniqueDefinition d) {
+        return d.elements().stream().map(e -> c.elementName(e).getString()).toList();
+    }
+
+    private static void study(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d) {
         for (var heritage : ModCultivationRegistries.heritagesContaining(c.registries(), id)) {
             var definition = heritage.getValue();
             var chain = definition.techniques();
             int index = definition.indexOf(id);
-            String tag = com.example.yuanxian.cultivation.data.TechniqueTraits.heritageTag(heritage.getKey());
+            String tag = TechniqueTraits.heritageTag(heritage.getKey());
             lines.add(Component.literal(c.text(definition.translationKey()) + " "
                     + TechniqueShelf.chainPosition(index, chain.size()) + (tag.isEmpty() ? "" : " · " + tag)));
             if (!tag.isEmpty() && index + 1 < chain.size())
@@ -208,6 +232,10 @@ public final class TechniqueTiles {
         d.requirements().minimumElementAptitudes().forEach((element, points) ->
                 conditions.add(c.elementName(element).getString() + " ≥ " + points + " 点"));
         lines.add(Component.literal("修习条件："+(conditions.isEmpty()?"无":String.join(" · ",conditions))));
+    }
+
+    private static void effects(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d,
+                                TechniqueProgress progress, ResourceLocation realmId) {
         if (com.example.yuanxian.cultivation.fate.FateReworkRules.HEART_ID.equals(id)) {
             heartDetails(lines, c, d, com.example.yuanxian.cultivation.fate.SacredHeart.defenseAt(realmId));
         } else {
@@ -262,9 +290,6 @@ public final class TechniqueTiles {
         }
         if(!d.isCore() && SkillBindingRules.kind(id,d)==SkillBindingRules.Kind.NONE)
             lines.add(Component.literal("此功法没有主动施放入口"));
-        for (var trait : com.example.yuanxian.cultivation.data.TechniqueTraits.of(id))
-            lines.add(Component.literal("特性 · " + trait.label() + " · " + trait.role())
-                    .append(Component.literal("　" + trait.description())));
     }
 
     private static String scale(int percentage) {
@@ -274,7 +299,7 @@ public final class TechniqueTiles {
     private static void heartDetails(List<Component> lines, PanelContext c, TechniqueDefinition definition, HeartMethod heart) {
         lines.add(Component.literal("栏位 " + heart.slot().title() + " · " + heart.direction().title()));
         String elements = definition.elements().isEmpty() ? "五行"
-                : String.join("、", definition.elements().stream().map(id -> c.elementName(id).getString()).toList());
+                : String.join("、", elements(c, definition));
         switch (heart) {
             case HeartMethod.Attack attack -> {
                 bonus(lines, "常驻攻击", attack.attack(), " 点");

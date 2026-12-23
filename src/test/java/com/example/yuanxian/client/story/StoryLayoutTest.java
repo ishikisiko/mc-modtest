@@ -4,6 +4,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 class StoryLayoutTest {
+    @Test void techniqueReadingWrapsChineseWithoutSplittingTimersAndUnits() {
+        var rows = StoryLayout.readingLines("受击后 0.5 秒内可以补闪，解除击退。", 10, String::length);
+        assertEquals("受击后 0.5 秒内", rows.getFirst());
+        assertTrue(rows.stream().allMatch(line -> line.length() <= 10 && !line.startsWith("，")));
+        var bonus = StoryLayout.readingLines("自然回灵 +0.75 点/秒", 12, String::length);
+        assertEquals(java.util.List.of("自然回灵", "+0.75 点/秒"), bonus);
+    }
+
     @Test void techniqueListAndReadingPaneStaySeparateAndReadableAtEveryGuiScale() {
         for (int[] size : new int[][]{{320, 240}, {427, 240}, {480, 270}, {640, 360}, {960, 540}}) {
             var layout = StoryLayout.dossier(size[0], size[1], 8);

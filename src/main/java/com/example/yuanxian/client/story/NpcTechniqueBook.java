@@ -5,6 +5,7 @@ import com.example.yuanxian.client.cultivation.panel.PanelAssets;
 import com.example.yuanxian.client.cultivation.panel.PanelContext;
 import com.example.yuanxian.client.cultivation.panel.TechniqueTiles;
 import com.example.yuanxian.client.story.StoryLayout.Rect;
+import com.example.yuanxian.cultivation.data.TechniqueTraits;
 import com.example.yuanxian.npc.NpcDialogueDetails;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,19 +14,24 @@ import net.minecraft.util.FormattedCharSequence;
 
 /** The description stays open when the pointer leaves the list, so long entries can be read and scrolled. */
 final class NpcTechniqueBook {
-    private static final int ROW = 34, LINE = 13;
+    private static final int MIN_ROW = 34, LINE = 13;
     private record Entry(NpcDialogueDetails.Technique technique, PanelAssets.Icon icon, String kind, String role, int color) {}
+    private record InkLine(int x, int y, FormattedCharSequence value, int color) {}
     private final List<Entry> entries;
+    private final List<InkLine> text = new ArrayList<>();
     private final PanelContext context;
     private final NpcDialogueDetails details;
     private final Rect list, description;
+    private final int rowHeight;
     private int selected = -1, scroll, readScroll, readHeight, headingHeight;
-    private List<FormattedCharSequence> heading = List.of(), text = List.of();
 
     NpcTechniqueBook(PanelContext context, NpcDialogueDetails details, StoryLayout.Dossier layout) {
         this.context = context;
         this.details = details;
-        list = layout.list();
+        var area = layout.list();
+        int visible = Math.max(1, area.height() / MIN_ROW);
+        rowHeight = area.height() / visible;
+        list = new Rect(area.x(), area.y(), area.width(), visible * rowHeight);
         description = layout.description();
         entries = details.techniques().stream().map(this::entry).toList();
         if (!entries.isEmpty()) select(0);
@@ -49,27 +55,53 @@ final class NpcTechniqueBook {
         selected = index;
         readScroll = 0;
         var entry = entries.get(index);
-        var font = context.font();
-        heading = font.split(CultivationInkTheme.brush(entry.technique().name()), description.width() - 45);
-        headingHeight = Math.max(40, heading.size() * 15 + 22);
-        var lines = new ArrayList<FormattedCharSequence>();
-        for (var line : TechniqueTiles.npcDetails(context, entry.technique(), details.realm()))
-            lines.addAll(font.split(CultivationInkTheme.book(line.getString()), description.width() - 10));
-        text = List.copyOf(lines);
-        readHeight = headingHeight + text.size() * LINE + 5;
+        var reading = TechniqueTiles.npcDetails(context, entry.technique(), details.realm());
+        text.clear();
+        readHeight = 3;
+        var title = CultivationInkTheme.brush(entry.technique().name());
+        for (var line : context.font().split(title, description.width() - 45)) {
+            text.add(new InkLine(38, readHeight, line, CultivationInkTheme.INK));
+            readHeight += 15;
+        }
+        String type = entry.kind();
+        if (!reading.discipline().isEmpty()) type += " · " + reading.discipline();
+        readHeight += 3;
+        append(type, 38, entry.color());
+        headingHeight = Math.max(39, readHeight + 4);
+        readHeight = headingHeight + 5;
+        for (var line : reading.practice()) append(line.getString(), 2, CultivationInkTheme.JADE);
+        if (!reading.practice().isEmpty()) readHeight += 4;
+        for (var line : reading.effects()) append(line.getString(), 2, CultivationInkTheme.INK);
+        for (var trait : TechniqueTraits.of(entry.technique().id())) {
+            readHeight += 5;
+            append(trait.label() + "（" + trait.role() + "）", 2, CultivationInkTheme.RED);
+            append(trait.description(), 2, CultivationInkTheme.INK);
+        }
+        readHeight += 6;
+        for (var line : reading.study()) append(line.getString(), 2, CultivationInkTheme.MUTED);
+        readHeight += 3;
+    }
+
+    private void append(String paragraph, int x, int color) {
+        for (String line : StoryLayout.readingLines(paragraph, description.width() - x - 8, context.font()::width)) {
+            text.add(new InkLine(x, readHeight, CultivationInkTheme.book(line).getVisualOrderText(), color));
+            readHeight += LINE;
+        }
     }
 
     boolean scroll(int x, int y, double wheel) {
         if (description.contains(x, y)) {
             readScroll = StoryLayout.scroll(readScroll - (int)Math.round(wheel * 2 * LINE), readHeight, description.height());
         } else if (list.contains(x, y)) {
-            scroll = StoryLayout.scroll(scroll - (int)Math.round(wheel * ROW), entries.size() * ROW, list.height());
+            int rows = (int) Math.copySign(Math.ceil(Math.abs(wheel)), wheel);
+            scroll = StoryLayout.scroll(scroll - rows * rowHeight, entries.size() * rowHeight, list.height());
         } else return false;
         return true;
     }
 
     void page(int key) {
-        scroll = NpcDialogueScreen.byKey(key, scroll, entries.size() * ROW, list.height());
+        int target = NpcDialogueScreen.byKey(key, scroll, entries.size() * rowHeight, list.height());
+        scroll = Math.round((float) target / rowHeight) * rowHeight;
     }
 
     void draw(GuiGraphics g, int mouseX, int mouseY) {
@@ -78,28 +110,30 @@ final class NpcTechniqueBook {
             return;
         }
         if (list.contains(mouseX, mouseY)) {
-            int index = (mouseY - list.y() + scroll) / ROW;
+            int index = (mouseY - list.y() + scroll) / rowHeight;
             if (index < entries.size()) select(index);
         }
         g.fill(list.right() + 3, list.y(), list.right() + 4, list.bottom(), CultivationInkTheme.RULE);
         g.enableScissor(list.x(), list.y(), list.right(), list.bottom());
-        int end = Math.min(entries.size(), (scroll + list.height() + ROW - 1) / ROW);
-        for (int i = scroll / ROW; i < end; i++) drawEntry(g, entries.get(i), list.y() + i * ROW - scroll, i == selected);
+        int end = Math.min(entries.size(), (scroll + list.height()) / rowHeight);
+        for (int i = scroll / rowHeight; i < end; i++)
+            drawEntry(g, entries.get(i), list.y() + i * rowHeight - scroll, i == selected);
         g.disableScissor();
-        NpcDialogueScreen.scrollbar(g, list, scroll, entries.size() * ROW);
+        NpcDialogueScreen.scrollbar(g, list, scroll, entries.size() * rowHeight);
         drawDescription(g, entries.get(selected));
     }
 
     private void drawEntry(GuiGraphics g, Entry entry, int y, boolean active) {
         int x = list.x(), right = list.right() - 4;
         if (active) {
-            g.fillGradient(x, y, right, y + ROW - 1, 0xffdce4ce, 0xffc7d5bc);
-            g.fill(x, y, x + 3, y + ROW - 1, CultivationInkTheme.JADE);
+            g.fillGradient(x, y, right, y + rowHeight - 1, 0xffdce4ce, 0xffc7d5bc);
+            g.fill(x, y, x + 3, y + rowHeight - 1, CultivationInkTheme.JADE);
         }
-        g.fill(x, y + ROW - 1, right, y + ROW, 0xffcfc6a8);
+        g.fill(x, y + rowHeight - 1, right, y + rowHeight, 0xffcfc6a8);
         int icon = list.width() < 125 ? 20 : 25;
-        PanelAssets.draw(g, entry.icon(), x + 5, y + (ROW - icon) / 2, icon);
+        PanelAssets.draw(g, entry.icon(), x + 5, y + (rowHeight - icon) / 2, icon);
         int left = x + icon + 9;
+        y += (rowHeight - MIN_ROW) / 2;
         CultivationInkTheme.text(g, context.font(), entry.technique().name(), left, y + 5, right - left - 3, CultivationInkTheme.INK);
         CultivationInkTheme.text(g, context.font(), entry.role().isEmpty() ? entry.kind() : entry.role(),
                 left, y + 18, right - left - 3, entry.role().isEmpty() ? entry.color() : CultivationInkTheme.JADE);
@@ -110,16 +144,11 @@ final class NpcTechniqueBook {
         int x = description.x() + 2, y = description.y() - readScroll;
         g.enableScissor(description.x(), description.y(), description.right(), description.bottom());
         PanelAssets.draw(g, entry.icon(), x, y + 1, 33);
-        for (int i = 0; i < heading.size(); i++)
-            g.drawString(font, heading.get(i), x + 38, y + 3 + i * 15, CultivationInkTheme.INK, false);
-        CultivationInkTheme.text(g, font, entry.kind(), x + 38, y + heading.size() * 15 + 6,
-                description.width() - 43, entry.color());
-        y += headingHeight;
-        g.fill(x, y - 3, description.right() - 5, y - 2, CultivationInkTheme.GOLD);
+        g.fill(x, y + headingHeight, description.right() - 5, y + headingHeight + 1, CultivationInkTheme.GOLD);
         for (var row : text) {
-            if (y >= description.bottom()) break;
-            if (y + LINE >= description.y()) g.drawString(font, row, x + 2, y + 3, CultivationInkTheme.INK, false);
-            y += LINE;
+            int top = y + row.y();
+            if (top >= description.bottom()) break;
+            if (top + LINE >= description.y()) g.drawString(font, row.value(), x + row.x(), top, row.color(), false);
         }
         g.disableScissor();
         NpcDialogueScreen.scrollbar(g, description, readScroll, readHeight);

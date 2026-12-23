@@ -1,7 +1,15 @@
 package com.example.yuanxian.client.story;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.ToIntFunction;
+import java.util.regex.Pattern;
+
 /** Pure geometry shared by rendering and focused tests. All values are GUI coordinates. */
 public final class StoryLayout {
+    // Minecraft prefers breaking at spaces, even the space between a quantity and its unit.
+    private static final Pattern READING_UNIT = Pattern.compile(
+            "(?:[+−-]?\\d+(?:\\.\\d+)?(?: ?(?:点/秒|秒|点|格|刻|层|段|个|次|%))?|.)[，。、！？；：）】]*");
     private StoryLayout() { }
     public record Rect(int x, int y, int width, int height) {
         public int right() { return x + width; }
@@ -36,6 +44,26 @@ public final class StoryLayout {
     }
     public static int scroll(int requested, int contentHeight, int viewportHeight) {
         return Math.max(0, Math.min(requested, Math.max(0, contentHeight - viewportHeight)));
+    }
+
+    static List<String> readingLines(String text, int width, ToIntFunction<String> measure) {
+        var lines = new ArrayList<String>();
+        for (String paragraph : text.lines().toList()) {
+            if (measure.applyAsInt(paragraph) <= width) {
+                lines.add(paragraph);
+                continue;
+            }
+            int start = 0;
+            var units = READING_UNIT.matcher(paragraph);
+            while (units.find()) {
+                if (units.start() > start && measure.applyAsInt(paragraph.substring(start, units.end())) > width) {
+                    lines.add(paragraph.substring(start, units.start()).strip());
+                    start = units.start();
+                }
+            }
+            if (start < paragraph.length()) lines.add(paragraph.substring(start).strip());
+        }
+        return lines;
     }
 
     /** A full-height character sheet. Short GUI viewports put attributes on their own tab. */
