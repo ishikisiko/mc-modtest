@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "yuanxian:meteoric_iron_ore",
+    "yuanxian:amber_ore",
+    "yuanxian:thunder_crystal_ore"
+  ]
+}

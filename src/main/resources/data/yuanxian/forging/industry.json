@@ -1,0 +1,1592 @@
+{
+  "energyPerStone": 1200,
+  "baseWatts": 32,
+  "upgrades": {
+    "bonded_steel": 64,
+    "magnetic_spine": 128,
+    "thunder_core": 256,
+    "nine_light_grid": 512
+  },
+  "overhead": 4,
+  "heatCapacity": 8,
+  "heatReduction": 2,
+  "heatProducts": [
+    "carbon_bar",
+    "sun_disc",
+    "gravity_spine",
+    "void_ring"
+  ],
+  "resonanceCapacity": 120,
+  "resonanceDistance": 8,
+  "resonanceDivisor": 4,
+  "lightningCapacity": 4,
+  "maxNodes": 160,
+  "maxStations": 48,
+  "orderSlots": [
+    1,
+    4,
+    8,
+    8
+  ],
+  "maintenance": 256,
+  "repairPercent": 20,
+  "extraTransfers": 64,
+  "calibrations": 16,
+  "rushTicks": 300,
+  "loadTicks": 1200,
+  "expressItems": 256,
+  "steadyBatches": 32,
+  "wardrobeUses": 8,
+  "proposalMarkup": 15,
+  "freightMarkup": 25,
+  "defenseMarkup": 20,
+  "classes": [
+    "yuanxian:qi_refining",
+    "yuanxian:foundation_establishment",
+    "yuanxian:golden_core",
+    "yuanxian:nascent_soul",
+    "yuanxian:spirit_transformation"
+  ],
+  "machines": [
+    {
+      "id": "rolling_mill",
+      "name": "锻轧机",
+      "size": 1,
+      "horizontal": false,
+      "element": 1,
+      "realm": 0
+    },
+    {
+      "id": "ore_grinder",
+      "name": "筛磨机",
+      "size": 1,
+      "horizontal": false,
+      "element": 0,
+      "realm": 0
+    },
+    {
+      "id": "extraction_kettle",
+      "name": "萃炼釜",
+      "size": 2,
+      "horizontal": false,
+      "element": 3,
+      "realm": 0
+    },
+    {
+      "id": "plating_bath",
+      "name": "浸镀槽",
+      "size": 2,
+      "horizontal": true,
+      "element": 2,
+      "realm": 0
+    },
+    {
+      "id": "etching_table",
+      "name": "刻阵台",
+      "size": 1,
+      "horizontal": false,
+      "element": 4,
+      "realm": 1
+    },
+    {
+      "id": "crystal_tower",
+      "name": "凝晶塔",
+      "size": 3,
+      "horizontal": false,
+      "element": 2,
+      "realm": 2
+    }
+  ],
+  "items": {
+    "bronze_strip": "锡铜带",
+    "bonded_steel": "夹钢条",
+    "red_plate": "赤纹板",
+    "white_alloy_plate": "白青板",
+    "jade_circuit": "玉络片",
+    "magnetic_spine": "镇磁骨",
+    "sun_disc": "日轮片",
+    "frost_plate": "霜纹板",
+    "thunder_core": "叠雷芯",
+    "wood_bundle": "木脉束",
+    "star_filament": "星晶丝",
+    "nine_light_grid": "九曜光栅",
+    "gravity_spine": "重曜骨",
+    "solar_core": "日珀芯",
+    "void_ring": "空相环",
+    "carbon_bar": "渗碳条",
+    "jade_powder": "青玉粉",
+    "magnetic_powder": "磁粉",
+    "ore_sludge": "矿泥",
+    "blood_paste": "血精膏",
+    "thunder_electrode": "雷砂极片",
+    "gold_granule": "庚金粒",
+    "quench_coolant": "冷淬液",
+    "star_distillate": "星露液",
+    "amber_glue": "木珀胶",
+    "amber_oil": "珀油",
+    "herbal_dew": "青灵露",
+    "herbal_residue": "药渣",
+    "flotation_soap": "浮选皂液",
+    "xuantie_concentrate": "玄铁精砂",
+    "tin_concentrate": "锡精砂",
+    "silver_concentrate": "银精砂",
+    "cold_iron_concentrate": "寒铁精砂",
+    "meteoric_concentrate": "陨铁精砂",
+    "warm_coolant": "回温液",
+    "pick_oil": "矿镐养护",
+    "repair_brace": "重载修件",
+    "pipe_expander": "管线增容",
+    "seal_alignment": "符阵校版",
+    "cold_parcel": "冷鲜货运",
+    "priority_waybill": "商路加急",
+    "local_medicine": "本地药铺交箱",
+    "sealed_medicine": "封运药材",
+    "defense_medicine": "守城医药",
+    "defense_arms": "守城军械",
+    "defense_stone": "守城建材",
+    "array_stabilizer": "法阵稳流",
+    "wardrobe_seal": "整套换装",
+    "array_express": "法阵快运",
+    "workshop_blueprint": "工坊图纸"
+  },
+  "recipes": [
+    {
+      "id": "amber_glue_normal",
+      "station": "extraction_kettle",
+      "realm": 0,
+      "seconds": 16,
+      "watts": 12,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:wood_amber": 1,
+        "yuanxian:ningyuan_log": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:amber_glue": 4,
+        "yuanxian:amber_oil": 1,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "amber_glue_substitute",
+      "station": "extraction_kettle",
+      "realm": 0,
+      "seconds": 16,
+      "watts": 12,
+      "route": "substitute",
+      "inputs": {
+        "yuanxian:ningyuan_log": 1,
+        "minecraft:water_bucket": 1,
+        "yuanxian:buttress_mantis_resin": 2
+      },
+      "outputs": {
+        "yuanxian:amber_glue": 4,
+        "yuanxian:amber_oil": 1,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "herbal_dew_normal",
+      "station": "extraction_kettle",
+      "realm": 0,
+      "seconds": 10,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:spirit_leaf": 2,
+        "yuanxian:dew_blossom": 2,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:herbal_dew": 2,
+        "yuanxian:herbal_residue": 1,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "jade_powder_normal",
+      "station": "ore_grinder",
+      "realm": 0,
+      "seconds": 6,
+      "watts": 4,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:green_vein_jade": 1
+      },
+      "outputs": {
+        "yuanxian:jade_powder": 4,
+        "yuanxian:ore_sludge": 1
+      }
+    },
+    {
+      "id": "magnetic_powder_normal",
+      "station": "ore_grinder",
+      "realm": 0,
+      "seconds": 6,
+      "watts": 4,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:magnetite": 2
+      },
+      "outputs": {
+        "yuanxian:magnetic_powder": 4,
+        "yuanxian:ore_sludge": 1
+      }
+    },
+    {
+      "id": "flotation_soap_normal",
+      "station": "extraction_kettle",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:amber_oil": 1,
+        "yuanxian:herbal_residue": 1,
+        "minecraft:charcoal": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:flotation_soap": 5,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "xuantie_concentrate_wash",
+      "station": "ore_grinder",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "wash",
+      "inputs": {
+        "yuanxian:raw_xuantie": 4,
+        "yuanxian:flotation_soap": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:xuantie_concentrate": 5,
+        "yuanxian:ore_sludge": 1,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "xuantie_ingot_normal",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:raw_xuantie": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:xuantie_ingot": 1
+      }
+    },
+    {
+      "id": "tin_concentrate_wash",
+      "station": "ore_grinder",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "wash",
+      "inputs": {
+        "yuanxian:raw_tin": 4,
+        "yuanxian:flotation_soap": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:tin_concentrate": 5,
+        "yuanxian:ore_sludge": 1,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "tin_ingot_normal",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:raw_tin": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:tin_ingot": 1
+      }
+    },
+    {
+      "id": "silver_concentrate_wash",
+      "station": "ore_grinder",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "wash",
+      "inputs": {
+        "yuanxian:raw_silver": 4,
+        "yuanxian:flotation_soap": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:silver_concentrate": 5,
+        "yuanxian:ore_sludge": 1,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "silver_ingot_normal",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:raw_silver": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:silver_ingot": 1
+      }
+    },
+    {
+      "id": "cold_iron_concentrate_wash",
+      "station": "ore_grinder",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "wash",
+      "inputs": {
+        "yuanxian:raw_cold_iron": 4,
+        "yuanxian:flotation_soap": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:cold_iron_concentrate": 5,
+        "yuanxian:ore_sludge": 1,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "cold_iron_ingot_normal",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:raw_cold_iron": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:cold_iron_ingot": 1
+      }
+    },
+    {
+      "id": "meteoric_concentrate_wash",
+      "station": "ore_grinder",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "wash",
+      "inputs": {
+        "yuanxian:raw_meteoric_iron": 4,
+        "yuanxian:flotation_soap": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:meteoric_concentrate": 5,
+        "yuanxian:ore_sludge": 1,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "meteoric_iron_ingot_normal",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:raw_meteoric_iron": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:meteoric_iron_ingot": 1
+      }
+    },
+    {
+      "id": "chitong_ingot_normal",
+      "station": "plating_bath",
+      "realm": 0,
+      "seconds": 8,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "minecraft:copper_ingot": 4
+      },
+      "outputs": {
+        "yuanxian:chitong_ingot": 4
+      }
+    },
+    {
+      "id": "silver_wire_normal",
+      "station": "crafter",
+      "realm": 0,
+      "seconds": 1,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:silver_ingot": 1
+      },
+      "outputs": {
+        "yuanxian:silver_wire": 4
+      }
+    },
+    {
+      "id": "paper_normal",
+      "station": "crafter",
+      "realm": 0,
+      "seconds": 1,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "minecraft:sugar_cane": 3
+      },
+      "outputs": {
+        "minecraft:paper": 3
+      }
+    },
+    {
+      "id": "talisman_paper_normal",
+      "station": "crafter",
+      "realm": 0,
+      "seconds": 1,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "minecraft:paper": 1,
+        "yuanxian:silver_wire": 1,
+        "yuanxian:low_grade_spirit_stone": 1
+      },
+      "outputs": {
+        "yuanxian:talisman_paper": 12
+      }
+    },
+    {
+      "id": "gold_granule_normal",
+      "station": "ore_grinder",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:gengjin_sand": 16,
+        "yuanxian:magnetic_powder": 2
+      },
+      "outputs": {
+        "yuanxian:gold_granule": 4
+      }
+    },
+    {
+      "id": "kitchen_carrot_dice_normal",
+      "station": "cutting",
+      "realm": 0,
+      "seconds": 4,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "minecraft:carrot": 1
+      },
+      "outputs": {
+        "yuanxian:kitchen_carrot_dice": 1
+      }
+    },
+    {
+      "id": "carbon_bar_normal",
+      "station": "rolling_mill",
+      "realm": 0,
+      "seconds": 8,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "minecraft:iron_ingot": 3,
+        "minecraft:charcoal": 2
+      },
+      "outputs": {
+        "yuanxian:carbon_bar": 3
+      }
+    },
+    {
+      "id": "spiritual_ink_normal",
+      "station": "crafter",
+      "realm": 0,
+      "seconds": 1,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:cinnabar": 1,
+        "minecraft:ink_sac": 1,
+        "yuanxian:low_grade_spirit_stone": 1
+      },
+      "outputs": {
+        "yuanxian:spiritual_ink": 8
+      }
+    },
+    {
+      "id": "blood_paste_normal",
+      "station": "extraction_kettle",
+      "realm": 0,
+      "seconds": 8,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:blood_berry": 2,
+        "#yuanxian:forging_materials/bone_qi_refining": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:blood_paste": 4,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "quench_coolant_normal",
+      "station": "extraction_kettle",
+      "realm": 1,
+      "seconds": 8,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:tide_crystal": 1,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:quench_coolant": 1
+      }
+    },
+    {
+      "id": "quench_coolant_substitute",
+      "station": "extraction_kettle",
+      "realm": 1,
+      "seconds": 8,
+      "watts": 8,
+      "route": "substitute",
+      "inputs": {
+        "minecraft:water_bucket": 1,
+        "minecraft:prismarine_shard": 2
+      },
+      "outputs": {
+        "yuanxian:quench_coolant": 1
+      }
+    },
+    {
+      "id": "talisman_lightning_normal",
+      "station": "talisman",
+      "realm": 0,
+      "seconds": 10,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:talisman_paper": 1,
+        "yuanxian:spiritual_ink": 1
+      },
+      "outputs": {
+        "yuanxian:talisman_lightning": 1
+      }
+    },
+    {
+      "id": "talisman_ward_normal",
+      "station": "talisman",
+      "realm": 0,
+      "seconds": 10,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:talisman_paper": 1,
+        "yuanxian:spiritual_ink": 1
+      },
+      "outputs": {
+        "yuanxian:talisman_ward": 1
+      }
+    },
+    {
+      "id": "thunder_electrode_normal",
+      "station": "etching_table",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 12,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:thunder_sand": 2,
+        "yuanxian:magnetic_powder": 1,
+        "yuanxian:silver_wire": 2
+      },
+      "outputs": {
+        "yuanxian:thunder_electrode": 2
+      }
+    },
+    {
+      "id": "star_distillate_normal",
+      "station": "extraction_kettle",
+      "realm": 3,
+      "seconds": 14,
+      "watts": 12,
+      "route": "normal",
+      "inputs": {
+        "#yuanxian:forging_materials/core_nascent_soul": 1,
+        "yuanxian:star_dew_grass": 2,
+        "minecraft:water_bucket": 1
+      },
+      "outputs": {
+        "yuanxian:star_distillate": 4,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "quench_coolant_return",
+      "station": "crystal_tower",
+      "realm": 2,
+      "seconds": 8,
+      "watts": 8,
+      "route": "return",
+      "inputs": {
+        "yuanxian:warm_coolant": 1
+      },
+      "outputs": {
+        "yuanxian:quench_coolant": 1
+      }
+    },
+    {
+      "id": "bronze_strip_normal",
+      "station": "rolling_mill",
+      "realm": 0,
+      "seconds": 6,
+      "watts": 4,
+      "route": "normal",
+      "inputs": {
+        "minecraft:copper_ingot": 3,
+        "yuanxian:tin_ingot": 1
+      },
+      "outputs": {
+        "yuanxian:bronze_strip": 4
+      }
+    },
+    {
+      "id": "qi_tingyu_ingot_normal",
+      "station": "forge",
+      "realm": 0,
+      "seconds": 10,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:bronze_strip": 4,
+        "yuanxian:ochre_boar_clay_plate": 1,
+        "yuanxian:dew_blossom": 1
+      },
+      "outputs": {
+        "yuanxian:qi_tingyu_ingot": 4
+      }
+    },
+    {
+      "id": "bonded_steel_normal",
+      "station": "rolling_mill",
+      "realm": 0,
+      "seconds": 10,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:carbon_bar": 3,
+        "yuanxian:bronze_strip": 1,
+        "yuanxian:edge_tempering_sand": 1
+      },
+      "outputs": {
+        "yuanxian:bonded_steel": 4
+      }
+    },
+    {
+      "id": "red_plate_normal",
+      "station": "plating_bath",
+      "realm": 0,
+      "seconds": 12,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:chitong_ingot": 2,
+        "yuanxian:bonded_steel": 2,
+        "yuanxian:spiritual_ink": 1,
+        "yuanxian:blood_paste": 1
+      },
+      "outputs": {
+        "yuanxian:red_plate": 4
+      }
+    },
+    {
+      "id": "white_alloy_plate_normal",
+      "station": "plating_bath",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:chitong_ingot": 3,
+        "yuanxian:bronze_strip": 1,
+        "yuanxian:spring_calcium_bead": 1
+      },
+      "outputs": {
+        "yuanxian:white_alloy_plate": 4
+      }
+    },
+    {
+      "id": "zhuji_baiqing_lingyun_ingot_normal",
+      "station": "forge",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 12,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:white_alloy_plate": 4,
+        "yuanxian:springcup_shell": 2
+      },
+      "outputs": {
+        "yuanxian:zhuji_baiqing_lingyun_ingot": 4
+      }
+    },
+    {
+      "id": "jade_circuit_normal",
+      "station": "etching_table",
+      "realm": 1,
+      "seconds": 12,
+      "watts": 12,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:white_alloy_plate": 2,
+        "minecraft:gold_ingot": 2,
+        "yuanxian:silver_wire": 2,
+        "yuanxian:jade_powder": 2,
+        "yuanxian:spiritual_ink": 1
+      },
+      "outputs": {
+        "yuanxian:jade_circuit": 4
+      }
+    },
+    {
+      "id": "zhuji_yuheng_yizhuang_ingot_substitute",
+      "station": "forge",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 12,
+      "route": "substitute",
+      "inputs": {
+        "yuanxian:jade_circuit": 4,
+        "minecraft:prismarine_shard": 2
+      },
+      "outputs": {
+        "yuanxian:zhuji_yuheng_yizhuang_ingot": 4
+      }
+    },
+    {
+      "id": "magnetic_spine_normal",
+      "station": "rolling_mill",
+      "realm": 1,
+      "seconds": 16,
+      "watts": 16,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:jade_circuit": 1,
+        "yuanxian:blood_spirit_ingot": 1,
+        "yuanxian:xuantie_ingot": 2,
+        "yuanxian:magnetic_powder": 2
+      },
+      "outputs": {
+        "yuanxian:magnetic_spine": 4
+      }
+    },
+    {
+      "id": "sun_disc_normal",
+      "station": "rolling_mill",
+      "realm": 2,
+      "seconds": 12,
+      "watts": 12,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:carbon_bar": 1,
+        "yuanxian:red_plate": 1,
+        "yuanxian:xuantie_ingot": 1,
+        "minecraft:gold_ingot": 1,
+        "yuanxian:red_furnace_vine": 1
+      },
+      "outputs": {
+        "yuanxian:sun_disc": 4
+      }
+    },
+    {
+      "id": "jindan_jinwu_ingot_normal",
+      "station": "forge",
+      "realm": 2,
+      "seconds": 10,
+      "watts": 16,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:sun_disc": 4,
+        "yuanxian:saltbill_crystal": 1
+      },
+      "outputs": {
+        "yuanxian:jindan_jinwu_ingot": 4
+      }
+    },
+    {
+      "id": "frost_plate_normal",
+      "station": "crystal_tower",
+      "realm": 2,
+      "seconds": 16,
+      "watts": 16,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:sun_disc": 2,
+        "yuanxian:cold_iron_ingot": 2,
+        "yuanxian:quench_coolant": 1
+      },
+      "outputs": {
+        "yuanxian:frost_plate": 4,
+        "yuanxian:warm_coolant": 1
+      }
+    },
+    {
+      "id": "thunder_core_normal",
+      "station": "etching_table",
+      "realm": 2,
+      "seconds": 20,
+      "watts": 20,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:sun_disc": 2,
+        "yuanxian:frost_plate": 2,
+        "yuanxian:thunder_electrode": 1,
+        "yuanxian:talisman_lightning": 1
+      },
+      "outputs": {
+        "yuanxian:thunder_core": 4
+      }
+    },
+    {
+      "id": "jindan_zixiao_ingot_substitute",
+      "station": "forge",
+      "realm": 2,
+      "seconds": 10,
+      "watts": 16,
+      "route": "substitute",
+      "inputs": {
+        "yuanxian:thunder_core": 4,
+        "yuanxian:tide_shrimp_spring_joint": 1,
+        "minecraft:amethyst_shard": 2
+      },
+      "outputs": {
+        "yuanxian:jindan_zixiao_ingot": 4
+      }
+    },
+    {
+      "id": "wood_bundle_normal",
+      "station": "plating_bath",
+      "realm": 3,
+      "seconds": 14,
+      "watts": 16,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:bronze_strip": 2,
+        "minecraft:copper_ingot": 2,
+        "yuanxian:amber_glue": 2
+      },
+      "outputs": {
+        "yuanxian:wood_bundle": 4
+      }
+    },
+    {
+      "id": "yuanying_qingdi_ingot_normal",
+      "station": "forge",
+      "realm": 3,
+      "seconds": 10,
+      "watts": 20,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:wood_bundle": 4,
+        "yuanxian:ningyuan_fruit_high": 1
+      },
+      "outputs": {
+        "yuanxian:yuanying_qingdi_ingot": 4
+      }
+    },
+    {
+      "id": "star_filament_normal",
+      "station": "crystal_tower",
+      "realm": 3,
+      "seconds": 20,
+      "watts": 20,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:meteoric_iron_ingot": 3,
+        "yuanxian:wood_bundle": 1,
+        "yuanxian:star_distillate": 1,
+        "minecraft:lapis_lazuli": 2,
+        "yuanxian:quench_coolant": 1
+      },
+      "outputs": {
+        "yuanxian:star_filament": 4,
+        "yuanxian:warm_coolant": 1
+      }
+    },
+    {
+      "id": "nine_light_grid_normal",
+      "station": "etching_table",
+      "realm": 3,
+      "seconds": 24,
+      "watts": 24,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:star_filament": 2,
+        "yuanxian:jade_circuit": 2,
+        "yuanxian:amber_glue": 1,
+        "yuanxian:star_distillate": 1,
+        "yuanxian:tide_crystal": 1
+      },
+      "outputs": {
+        "yuanxian:nine_light_grid": 4
+      }
+    },
+    {
+      "id": "nine_light_grid_substitute",
+      "station": "etching_table",
+      "realm": 3,
+      "seconds": 24,
+      "watts": 24,
+      "route": "substitute",
+      "inputs": {
+        "yuanxian:star_filament": 2,
+        "yuanxian:jade_circuit": 2,
+        "yuanxian:amber_glue": 1,
+        "yuanxian:star_distillate": 1,
+        "minecraft:prismarine_shard": 2
+      },
+      "outputs": {
+        "yuanxian:nine_light_grid": 4
+      }
+    },
+    {
+      "id": "gravity_spine_normal",
+      "station": "forge",
+      "realm": 4,
+      "seconds": 18,
+      "watts": 24,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:magnetic_spine": 1,
+        "yuanxian:meteoric_iron_ingot": 3,
+        "yuanxian:gold_granule": 1,
+        "yuanxian:amber_oil": 1
+      },
+      "outputs": {
+        "yuanxian:gravity_spine": 4
+      }
+    },
+    {
+      "id": "huashen_xuanji_ingot_normal",
+      "station": "forge",
+      "realm": 4,
+      "seconds": 10,
+      "watts": 24,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:gravity_spine": 4,
+        "yuanxian:jade_powder": 2,
+        "yuanxian:river_guard_pivot_tenon": 1
+      },
+      "outputs": {
+        "yuanxian:huashen_xuanji_ingot": 4
+      }
+    },
+    {
+      "id": "solar_core_normal",
+      "station": "etching_table",
+      "realm": 4,
+      "seconds": 24,
+      "watts": 28,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:gravity_spine": 1,
+        "yuanxian:thunder_core": 1,
+        "yuanxian:sun_disc": 2,
+        "yuanxian:thunder_electrode": 1,
+        "yuanxian:talisman_lightning": 1,
+        "yuanxian:amber_oil": 1
+      },
+      "outputs": {
+        "yuanxian:solar_core": 4
+      }
+    },
+    {
+      "id": "void_ring_normal",
+      "station": "forge",
+      "realm": 4,
+      "seconds": 30,
+      "watts": 32,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:solar_core": 1,
+        "yuanxian:gravity_spine": 1,
+        "yuanxian:nine_light_grid": 1,
+        "yuanxian:star_filament": 1,
+        "yuanxian:quench_coolant": 1,
+        "minecraft:shulker_shell": 1
+      },
+      "outputs": {
+        "yuanxian:void_ring": 4,
+        "yuanxian:warm_coolant": 1
+      }
+    },
+    {
+      "id": "mud_bricks_normal",
+      "station": "crafter",
+      "realm": 0,
+      "seconds": 1,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:ore_sludge": 2,
+        "minecraft:sand": 2
+      },
+      "outputs": {
+        "minecraft:mud_bricks": 4
+      }
+    },
+    {
+      "id": "kitchen_stock_normal",
+      "station": "stove",
+      "realm": 0,
+      "seconds": 12,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:kitchen_carrot_dice": 1,
+        "minecraft:brown_mushroom": 1,
+        "minecraft:water_bucket": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:kitchen_stock": 4,
+        "minecraft:bucket": 1
+      }
+    },
+    {
+      "id": "kitchen_spirit_mushrooms_normal",
+      "station": "stove",
+      "realm": 0,
+      "seconds": 9,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:kitchen_stock": 1,
+        "yuanxian:spirit_leaf": 1,
+        "minecraft:brown_mushroom": 1,
+        "minecraft:bowl": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:kitchen_spirit_mushrooms": 1
+      }
+    },
+    {
+      "id": "pill_huiling_normal",
+      "station": "alchemy",
+      "realm": 0,
+      "seconds": 14,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:herbal_dew": 1,
+        "yuanxian:low_grade_spirit_stone": 1
+      },
+      "outputs": {
+        "yuanxian:pill_huiling": 2
+      }
+    },
+    {
+      "id": "spirit_soil_normal",
+      "station": "crafter",
+      "realm": 0,
+      "seconds": 1,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "minecraft:dirt": 4,
+        "yuanxian:low_grade_spirit_stone": 3,
+        "yuanxian:herbal_residue": 1,
+        "yuanxian:ore_sludge": 1
+      },
+      "outputs": {
+        "yuanxian:spirit_soil": 4
+      }
+    },
+    {
+      "id": "ningyuan_fertilizer_normal",
+      "station": "crafter",
+      "realm": 0,
+      "seconds": 1,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:medium_grade_spirit_stone": 3,
+        "minecraft:ghast_tear": 1,
+        "minecraft:blaze_powder": 2,
+        "yuanxian:herbal_residue": 2,
+        "yuanxian:blood_paste": 1
+      },
+      "outputs": {
+        "yuanxian:ningyuan_fertilizer": 2
+      }
+    },
+    {
+      "id": "pick_oil_normal",
+      "station": "mining",
+      "realm": 0,
+      "seconds": 2,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:bonded_steel": 1,
+        "yuanxian:bronze_strip": 1,
+        "yuanxian:amber_oil": 1
+      },
+      "outputs": {
+        "yuanxian:pick_oil": 1
+      }
+    },
+    {
+      "id": "repair_brace_normal",
+      "station": "mining",
+      "realm": 1,
+      "seconds": 2,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:gold_granule": 1,
+        "yuanxian:magnetic_spine": 1,
+        "yuanxian:blood_spirit_ingot": 1
+      },
+      "outputs": {
+        "yuanxian:repair_brace": 1
+      }
+    },
+    {
+      "id": "pipe_expander_normal",
+      "station": "plating_bath",
+      "realm": 1,
+      "seconds": 12,
+      "watts": 12,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:red_plate": 1,
+        "yuanxian:flotation_soap": 1,
+        "yuanxian:silver_wire": 2
+      },
+      "outputs": {
+        "yuanxian:pipe_expander": 1
+      }
+    },
+    {
+      "id": "seal_alignment_normal",
+      "station": "etching_table",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 12,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:jade_circuit": 1,
+        "yuanxian:thunder_electrode": 1,
+        "yuanxian:spiritual_ink": 2
+      },
+      "outputs": {
+        "yuanxian:seal_alignment": 1
+      }
+    },
+    {
+      "id": "cold_parcel_normal",
+      "station": "packing",
+      "realm": 3,
+      "seconds": 4,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:kitchen_spirit_mushrooms": 4,
+        "yuanxian:star_distillate": 1,
+        "yuanxian:amber_glue": 1
+      },
+      "outputs": {
+        "yuanxian:cold_parcel": 1,
+        "minecraft:bowl": 4
+      }
+    },
+    {
+      "id": "priority_waybill_normal",
+      "station": "etching_table",
+      "realm": 2,
+      "seconds": 12,
+      "watts": 20,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:thunder_sand": 1,
+        "yuanxian:thunder_core": 1,
+        "yuanxian:talisman_lightning": 1
+      },
+      "outputs": {
+        "yuanxian:priority_waybill": 1
+      }
+    },
+    {
+      "id": "local_medicine_normal",
+      "station": "packing",
+      "realm": 1,
+      "seconds": 4,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:herbal_dew": 2,
+        "yuanxian:quench_coolant": 1,
+        "yuanxian:white_alloy_plate": 1
+      },
+      "outputs": {
+        "yuanxian:local_medicine": 1,
+        "yuanxian:warm_coolant": 1
+      }
+    },
+    {
+      "id": "sealed_medicine_normal",
+      "station": "packing",
+      "realm": 3,
+      "seconds": 6,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:herbal_dew": 2,
+        "yuanxian:quench_coolant": 1,
+        "yuanxian:white_alloy_plate": 1,
+        "yuanxian:wood_bundle": 1,
+        "yuanxian:amber_glue": 1
+      },
+      "outputs": {
+        "yuanxian:sealed_medicine": 1,
+        "yuanxian:warm_coolant": 1
+      }
+    },
+    {
+      "id": "defense_medicine_normal",
+      "station": "packing",
+      "realm": 0,
+      "seconds": 4,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:herbal_dew": 2,
+        "yuanxian:kitchen_spirit_mushrooms": 2,
+        "yuanxian:talisman_ward": 1
+      },
+      "outputs": {
+        "yuanxian:defense_medicine": 1,
+        "minecraft:bowl": 2
+      }
+    },
+    {
+      "id": "defense_arms_normal",
+      "station": "packing",
+      "realm": 1,
+      "seconds": 4,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:bonded_steel": 2,
+        "yuanxian:magnetic_spine": 1,
+        "yuanxian:thunder_electrode": 1
+      },
+      "outputs": {
+        "yuanxian:defense_arms": 1
+      }
+    },
+    {
+      "id": "defense_stone_normal",
+      "station": "packing",
+      "realm": 0,
+      "seconds": 4,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "minecraft:stone_bricks": 8,
+        "yuanxian:herbal_residue": 1,
+        "yuanxian:ore_sludge": 1,
+        "yuanxian:amber_glue": 1
+      },
+      "outputs": {
+        "yuanxian:defense_stone": 1
+      }
+    },
+    {
+      "id": "array_stabilizer_normal",
+      "station": "packing",
+      "realm": 4,
+      "seconds": 6,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:solar_core": 1,
+        "yuanxian:star_filament": 1,
+        "yuanxian:silver_wire": 2
+      },
+      "outputs": {
+        "yuanxian:array_stabilizer": 1
+      }
+    },
+    {
+      "id": "wardrobe_seal_normal",
+      "station": "packing",
+      "realm": 4,
+      "seconds": 8,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:void_ring": 1,
+        "yuanxian:nine_light_grid": 1,
+        "yuanxian:spiritual_ink": 8
+      },
+      "outputs": {
+        "yuanxian:wardrobe_seal": 1
+      }
+    },
+    {
+      "id": "array_express_normal",
+      "station": "packing",
+      "realm": 4,
+      "seconds": 6,
+      "watts": 0,
+      "route": "normal",
+      "inputs": {
+        "yuanxian:void_ring": 1,
+        "yuanxian:gravity_spine": 1
+      },
+      "outputs": {
+        "yuanxian:array_express": 1
+      }
+    },
+    {
+      "id": "frost_plate_substitute",
+      "station": "crystal_tower",
+      "realm": 2,
+      "seconds": 16,
+      "watts": 16,
+      "route": "substitute",
+      "inputs": {
+        "yuanxian:sun_disc": 2,
+        "yuanxian:quench_coolant": 2,
+        "yuanxian:xuantie_ingot": 2
+      },
+      "outputs": {
+        "yuanxian:frost_plate": 4,
+        "yuanxian:warm_coolant": 2
+      }
+    },
+    {
+      "id": "xuantie_ingot_sand",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:xuantie_concentrate": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:xuantie_ingot": 1
+      }
+    },
+    {
+      "id": "tin_ingot_sand",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:tin_concentrate": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:tin_ingot": 1
+      }
+    },
+    {
+      "id": "silver_ingot_sand",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:silver_concentrate": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:silver_ingot": 1
+      }
+    },
+    {
+      "id": "cold_iron_ingot_sand",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:cold_iron_concentrate": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:cold_iron_ingot": 1
+      }
+    },
+    {
+      "id": "meteoric_iron_ingot_sand",
+      "station": "blast",
+      "realm": 0,
+      "seconds": 5,
+      "watts": 0,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:meteoric_concentrate": 1,
+        "minecraft:charcoal": 1
+      },
+      "outputs": {
+        "yuanxian:meteoric_iron_ingot": 1
+      }
+    },
+    {
+      "id": "quench_coolant_sand",
+      "station": "extraction_kettle",
+      "realm": 1,
+      "seconds": 10,
+      "watts": 8,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:cold_iron_concentrate": 1,
+        "minecraft:water_bucket": 2
+      },
+      "outputs": {
+        "yuanxian:quench_coolant": 2
+      }
+    },
+    {
+      "id": "blood_spirit_ingot_sand",
+      "station": "forge",
+      "realm": 0,
+      "seconds": 14,
+      "watts": 8,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:xuantie_concentrate": 4,
+        "yuanxian:blood_paste": 4
+      },
+      "outputs": {
+        "yuanxian:blood_spirit_ingot": 4
+      }
+    },
+    {
+      "id": "thunder_electrode_sand",
+      "station": "etching_table",
+      "realm": 1,
+      "seconds": 18,
+      "watts": 12,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:thunder_sand": 4,
+        "yuanxian:magnetic_powder": 2,
+        "yuanxian:silver_concentrate": 1
+      },
+      "outputs": {
+        "yuanxian:thunder_electrode": 4
+      }
+    },
+    {
+      "id": "white_alloy_plate_sand",
+      "station": "plating_bath",
+      "realm": 1,
+      "seconds": 12,
+      "watts": 8,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:chitong_ingot": 3,
+        "yuanxian:spring_calcium_bead": 1,
+        "yuanxian:tin_concentrate": 1
+      },
+      "outputs": {
+        "yuanxian:white_alloy_plate": 4
+      }
+    },
+    {
+      "id": "gravity_spine_sand",
+      "station": "forge",
+      "realm": 4,
+      "seconds": 24,
+      "watts": 24,
+      "route": "sand",
+      "inputs": {
+        "yuanxian:magnetic_spine": 1,
+        "yuanxian:gold_granule": 1,
+        "yuanxian:amber_oil": 1,
+        "yuanxian:meteoric_concentrate": 3
+      },
+      "outputs": {
+        "yuanxian:gravity_spine": 4
+      }
+    },
+    {
+      "id": "gengjin_ingot_core",
+      "station": "crafter",
+      "realm": 0,
+      "seconds": 1,
+      "watts": 0,
+      "route": "core",
+      "inputs": {
+        "yuanxian:gengjin_core": 1
+      },
+      "outputs": {
+        "yuanxian:gengjin_ingot": 2
+      }
+    }
+  ],
+  "talismanYield": 4,
+  "limitBlueprint": 256,
+  "deliveryShare": 4,
+  "resaleNumerator": 3,
+  "resaleDenominator": 5,
+  "machinePrices": {
+    "rolling_mill": 120,
+    "ore_grinder": 95,
+    "extraction_kettle": 180,
+    "plating_bath": 220,
+    "etching_table": 400,
+    "crystal_tower": 640,
+    "blast": 80,
+    "crafter": 60,
+    "cutting": 35,
+    "stove": 100,
+    "alchemy": 220,
+    "mining": 240,
+    "talisman": 360,
+    "packing": 45,
+    "forge": 350
+  },
+  "cargoBatch": 16,
+  "cargoPeriod": 20,
+  "cargoStones": 1,
+  "calibratedSeconds": 8,
+  "stopCombat": 200
+}

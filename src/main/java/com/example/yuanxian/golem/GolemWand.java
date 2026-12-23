@@ -32,7 +32,7 @@ final class GolemWand extends Item {
 
     @Override public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext ctx) {
         var block = ctx.getLevel().getBlockState(ctx.getClickedPos()).getBlock();
-        if (block instanceof GolemSocket || block instanceof net.minecraft.world.level.block.ChestBlock
+        if (block instanceof com.example.yuanxian.industry.MachineBlock || block instanceof GolemSocket || block instanceof net.minecraft.world.level.block.ChestBlock
                 || block instanceof net.minecraft.world.level.block.BarrelBlock
                 || block instanceof com.example.yuanxian.qiankun.QiankunCoreBlock) return useOn(ctx);
         return InteractionResult.PASS;
@@ -54,6 +54,10 @@ final class GolemWand extends Item {
         }
         if (!(entity instanceof WorkshopGolem golem) || !golem.owned(player))
             return message(player, false, "", "请先右键选中一只已加载的自有傀儡。");
+        if (level.getBlockState(pos).getBlock() instanceof com.example.yuanxian.industry.MachineBlock) {
+            boolean done = com.example.yuanxian.industry.MachineEntity.bind(player, pos, golem);
+            return message(player, done, "已接管工坊，右键设备派单。", "请让空闲的自有傀儡靠近工坊。");
+        }
         if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof QiankunCoreEntity core) {
             if (golem.grade() != 4 || !golem.linked(core) || !core.available())
                 return message(player, false, "", "远程派单需要绑定此阵的四阶傀儡。");

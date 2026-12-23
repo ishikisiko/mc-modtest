@@ -69,8 +69,11 @@ def export(root, out, put, specs):
     regions = json.loads((root/'blueprints/worldplan/provincial_biomes.json').read_text())['biomes']
     provinces = {'yuanxian:'+row['id']: REGIONS[row['region']] for row in regions}
     provinces.update({'yuanxian:three_tidal_flats': '东海', 'yuanxian:red_gravel_windcuts': '西漠'})
-    tools = {tier: set(read(f'data/minecraft/tags/block/needs_{tier}_tool.json')['values'])
-             for tier in ('stone', 'iron', 'diamond')}
+    tools = {}
+    for tier in ('stone', 'iron', 'diamond', 'netherite', 'poyue'):
+        namespace = 'minecraft' if tier in ('stone', 'iron', 'diamond') else 'yuanxian'
+        for item in read(f'data/{namespace}/tags/block/needs_{tier}_tool.json')['values']:
+            tools[item] = tier
     shovel = set(read('data/minecraft/tags/block/mineable/shovel.json')['values'])
     special = read(data/'forging/mineral_rules.json')
     rows = []
@@ -114,8 +117,9 @@ def export(root, out, put, specs):
         drops = []
         for block in blocks:
             drop = harvest(read(data/f'loot_table/blocks/{block}.json'))
-            drops.append({'block': 'yuanxian:'+block, **drop})
-        tool = 'shovel' if identifier in shovel else next(t for t, items in tools.items() if identifier in items)
+            key = 'yuanxian:'+block
+            drops.append({'block': key, 'tool': 'shovel' if key in shovel else tools.get(key, 'wood'), **drop})
+        tool = drops[0]['tool']
         ingot = 'xuantie_ingot' if ore == 'xuantie_ore' else spec.get('ingot')
         rows.append({'id': ore, 'tool': tool, 'mode': mode, 'bands': bands, 'drops': drops,
                      'ingot': 'yuanxian:'+ingot if ingot else '', 'hint': HINTS[ore],

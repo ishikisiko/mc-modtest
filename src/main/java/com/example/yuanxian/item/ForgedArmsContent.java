@@ -1,6 +1,7 @@
 package com.example.yuanxian.item;
 
 import com.example.yuanxian.forging.ForgedMaterialTier;
+import com.example.yuanxian.forging.MaterialGrades;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -34,6 +35,10 @@ final class ForgedArmsContent {
                         ? new ForgedMaterialTier(vanilla, vanilla.getSpeed(), data.get("durability").getAsInt(),
                                 ResourceLocation.parse(data.get("ingot").getAsString()))
                         : vanilla;
+                if (MaterialGrades.piece(id) != null) {
+                    items.add(registry.registerItem(id, props -> MaterialGrades.weapon(id, tier, props)));
+                    continue;
+                }
                 int attack = data.get("attack").getAsInt();
                 float speed = switch (data.get("family").getAsString()) {
                     case "sword" -> -2.4F;

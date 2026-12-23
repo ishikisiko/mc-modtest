@@ -94,8 +94,11 @@ public final class KitchenRuntime {
     private static long now(ServerPlayer player) { return player.serverLevel().getGameTime(); }
 
     private static boolean outOfCombat(ServerPlayer player) {
-        return now(player) - LAST_COMBAT.computeIfAbsent(player, KitchenRuntime::now)
-                >= KitchenRules.get().combatDelay;
+        return outOfCombat(player, KitchenRules.get().combatDelay);
+    }
+
+    public static boolean outOfCombat(ServerPlayer player, int ticks) {
+        return now(player) - LAST_COMBAT.computeIfAbsent(player, KitchenRuntime::now) >= ticks;
     }
 
     private static void attacked(AttackEntityEvent event) {

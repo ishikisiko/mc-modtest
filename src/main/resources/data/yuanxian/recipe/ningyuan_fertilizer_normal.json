@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "yuanxian:medium_grade_spirit_stone"
+    },
+    {
+      "item": "yuanxian:medium_grade_spirit_stone"
+    },
+    {
+      "item": "yuanxian:medium_grade_spirit_stone"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "yuanxian:herbal_residue"
+    },
+    {
+      "item": "yuanxian:herbal_residue"
+    },
+    {
+      "item": "yuanxian:blood_paste"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:ningyuan_fertilizer",
+    "count": 2
+  }
+}

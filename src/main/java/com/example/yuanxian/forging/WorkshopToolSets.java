@@ -58,6 +58,11 @@ public final class WorkshopToolSets {
                 var ingot = ResourceLocation.parse(row.get("ingot").getAsString());
                 float speed = row.get("base_speed").getAsFloat();
                 int uses = row.has("durability") ? row.get("durability").getAsInt() : vanilla.getUses();
+                var grade = MaterialGrades.forIngot(ingot.toString());
+                if (grade != null) {
+                    speed = grade.mine();
+                    uses = grade.uses();
+                }
                 materials.add(new Material(prefix, new ForgedMaterialTier(vanilla, speed, uses, ingot)));
             }
             return List.copyOf(materials);

@@ -101,7 +101,7 @@
     "lingyue": ["lantern_carrier"],
     "ximo": ["hook_jaw_scorpion"]
   },
-  "medicine": ["yuanxian:qi_replenishing_pill", "yuanxian:recovery_pill", "yuanxian:spirit_leaf"],
-  "military": ["yuanxian:xuantie_ingot", "minecraft:iron_ingot", "minecraft:copper_ingot"],
-  "building": ["minecraft:stone_bricks", "minecraft:cobblestone", "minecraft:oak_planks"]
+  "medicine": ["yuanxian:defense_medicine", "yuanxian:qi_replenishing_pill", "yuanxian:recovery_pill", "yuanxian:spirit_leaf"],
+  "military": ["yuanxian:defense_arms", "yuanxian:xuantie_ingot", "minecraft:iron_ingot", "minecraft:copper_ingot"],
+  "building": ["yuanxian:defense_stone", "minecraft:stone_bricks", "minecraft:cobblestone", "minecraft:oak_planks"]
 }

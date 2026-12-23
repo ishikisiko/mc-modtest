@@ -49,6 +49,8 @@ def language(root):
         'status.5': '炼器鼎正在使用，请等当前炉次结束',
         'status.6': '背包或灵石袋中的材料不足',
         'status.7': '当前鼎的档位不足，请查看配方要求',
+        'status.8': '请先取回装备', 'status.9': '这件装备无法执行该工序',
+        'upgrades.open': '装备改造', 'upgrades.insert': '放入套装兵器、工具或防具',
     }
     names.update({f'screen.yuanxian.ingot_forge.{key}': text for key, text in menu.items()})
     names.update({f'block.yuanxian.{key}': title for key, title in EXTRA_BLOCKS.items()})
@@ -211,16 +213,32 @@ def export(root, out, put, block_tag):
     put(data+'loot_table/blocks/tide_crystal_bed.json', fixed_drop('minecraft:prismarine_shard'))
     put(data+'loot_table/blocks/amber_heart.json', drop('amber_heart', 'insect_amber'))
     put(data+'loot_table/blocks/thunder_crystal_ore.json', drop('thunder_crystal_ore', 'thunder_crystal'))
-    block_tag('minecraft', 'needs_diamond_tool', ['yuanxian:gengjin_mother'])
-    block_tag('minecraft', 'needs_iron_tool', ['yuanxian:amber_heart', 'yuanxian:thunder_crystal_ore',
-                                             'yuanxian:tide_crystal_bed'])
+    # 重新分配矿物时只替换本目录维护的成员，避免旧的最低等级继续生效。
+    ranks = {ore: spec['tool'] for ore, spec in specs.items()}
+    ranks.update(tide_crystal_bed=ranks['tide_crystal_ore'], thunder_crystal_ore='netherite',
+                 amber_heart='poyue', gengjin_mother='poyue')
+    managed = {'yuanxian:'+ore for ore in ranks}
+    for tier in ('stone', 'iron', 'diamond', 'netherite', 'poyue'):
+        namespace = 'minecraft' if tier in ('stone', 'iron', 'diamond') else 'yuanxian'
+        path = f'data/{namespace}/tags/block/needs_{tier}_tool.json'
+        file = base / path
+        prior = json.loads(out[file] if file in out else file.read_bytes()) if file.exists() or file in out else {}
+        values = [item for item in prior.get('values', []) if item not in managed]
+        values.extend('yuanxian:'+ore for ore, required in ranks.items() if required == tier)
+        put(path, {'replace': False, 'values': values})
+    # 原版物品依据 incorrect_for_* 排除不能采集的方块；钻石与下界合金原本没有差别。
+    for tier in ('wooden', 'gold', 'stone', 'iron', 'diamond', 'netherite'):
+        denied = ['#yuanxian:needs_poyue_tool']
+        if tier != 'netherite':
+            denied.append('#yuanxian:needs_netherite_tool')
+        block_tag('minecraft', f'incorrect_for_{tier}_tool', denied)
+    put('data/yuanxian/tags/block/incorrect_for_poyue_tool.json', {'replace': False, 'values': []})
     for item in EXTRA_ITEMS:
         item_model(item, mineral_icons.icon(item))
     for ore, spec in specs.items():
         raw = spec['raw']
         ore_id = f'yuanxian:{ore}'
         shades = spec['shades']
-        block_tag('minecraft', f'needs_{spec["tool"]}_tool', [ore_id])
         if ore == 'tide_crystal_ore':
             variants = {f'facing={face}': {'model': 'yuanxian:block/tide_crystal_ore', 'x': x, 'y': y}
                         for face, x, y in [('up', 0, 0), ('down', 180, 0), ('north', 90, 0), ('east', 90, 90),

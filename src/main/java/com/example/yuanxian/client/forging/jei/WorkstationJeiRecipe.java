@@ -10,7 +10,11 @@ import net.minecraft.world.item.ItemStack;
 /** A read-only explanation of a real workstation operation. */
 record WorkstationJeiRecipe(String id, Component operation, Map<String, Integer> costs,
                             ItemStack output, String station, String learningItem, List<Component> notes,
-                            List<ItemStack> alternativeInputs) {
+                            List<ItemStack> alternativeInputs, List<ItemStack> coProducts) {
+    WorkstationJeiRecipe(String id, Component operation, Map<String, Integer> costs, ItemStack output,
+                         String station, String learningItem, List<Component> notes, List<ItemStack> alternativeInputs) {
+        this(id,operation,costs,output,station,learningItem,notes,alternativeInputs,List.of());
+    }
     WorkstationJeiRecipe(String id, Component operation, Map<String, Integer> costs, ItemStack output,
                          String station, String learningItem, List<Component> notes) {
         this(id, operation, costs, output, station, learningItem, notes, List.of());
@@ -20,6 +24,7 @@ record WorkstationJeiRecipe(String id, Component operation, Map<String, Integer>
         costs = Collections.unmodifiableMap(new LinkedHashMap<>(costs));
         notes = List.copyOf(notes);
         alternativeInputs = List.copyOf(alternativeInputs);
+        coProducts = List.copyOf(coProducts);
         if (costs.isEmpty() || output.isEmpty()) throw new IllegalArgumentException("Empty workstation recipe " + id);
     }
 }

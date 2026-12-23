@@ -44,6 +44,10 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("weapon_upgrades", builder -> builder
                     .persistent(Codec.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MATERIAL_GRADE =
+            DATA_COMPONENTS.registerComponentType("material_grade", builder -> builder
+                    .persistent(Codec.intRange(1, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** The technique a manual teaches. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> TECHNIQUE =
             DATA_COMPONENTS.registerComponentType("technique", builder -> builder

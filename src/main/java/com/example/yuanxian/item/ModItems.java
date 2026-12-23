@@ -225,10 +225,8 @@ public final class ModItems {
                             props.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4F))));
 
     public static final DeferredItem<SwordItem> QINGXIAO_LIUYUN_SWORD =
-            ITEMS.registerItem("qingxiao_liuyun_sword",
-                    props -> new CombatWeaponItem(
-                            Tiers.DIAMOND,
-                            props.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 3, -2.4F))));
+            ITEMS.registerItem("qingxiao_liuyun_sword", props ->
+                    com.example.yuanxian.forging.MaterialGrades.weapon("qingxiao_liuyun_sword", Tiers.DIAMOND, props));
 
     public static final DeferredItem<SwordItem> LINGXIAO_SPEAR =
             ITEMS.registerItem("lingxiao_spear",
@@ -243,16 +241,12 @@ public final class ModItems {
                             props.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 1, -1.8F))));
 
     public static final DeferredItem<SwordItem> ZHUJI_BAIQING_LINGYUN_GAUNTLET =
-            ITEMS.registerItem("zhuji_baiqing_lingyun_gauntlet",
-                    props -> new CombatWeaponItem(
-                            Tiers.DIAMOND,
-                            props.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 1, -1.8F))));
+            ITEMS.registerItem("zhuji_baiqing_lingyun_gauntlet", props ->
+                    com.example.yuanxian.forging.MaterialGrades.weapon("zhuji_baiqing_lingyun_gauntlet", Tiers.DIAMOND, props));
 
     public static final DeferredItem<SwordItem> JINDAN_JINWU_GAUNTLET =
-            ITEMS.registerItem("jindan_jinwu_gauntlet",
-                    props -> new CombatWeaponItem(
-                            Tiers.DIAMOND,
-                            props.attributes(SwordItem.createAttributes(Tiers.DIAMOND, 1, -1.8F))));
+            ITEMS.registerItem("jindan_jinwu_gauntlet", props ->
+                    com.example.yuanxian.forging.MaterialGrades.weapon("jindan_jinwu_gauntlet", Tiers.DIAMOND, props));
 
     public static final DeferredItem<BlockItem> FOLDED_RIDGE_STONE = ITEMS.registerSimpleBlockItem(ModBlocks.FOLDED_RIDGE_STONE);
     public static final DeferredItem<BlockItem> RIDGE_LAMP_MOSS = ITEMS.registerSimpleBlockItem(ModBlocks.RIDGE_LAMP_MOSS);

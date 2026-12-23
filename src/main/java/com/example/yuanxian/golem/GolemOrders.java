@@ -72,7 +72,7 @@ public final class GolemOrders {
         static final List<Recipe> EQUIPMENT = equipment(Mode.EQUIPMENT);
         static final List<Recipe> REFIT = equipment(Mode.REFIT);
         static final List<Recipe> REFINE = equipment(Mode.REFINE);
-        static final List<Recipe> INGOT = IngotRecipes.all().stream().filter(r -> r.operation() == IngotRecipes.Operation.MELT)
+        static final List<Recipe> INGOT = IngotRecipes.all().stream().filter(r -> r.operation() == IngotRecipes.Operation.MELT && r.variant().isEmpty())
                 .map(r -> new Recipe(Mode.INGOT, r.output().toString(), r.result())).toList();
 
         private static List<Recipe> equipment(Mode mode) {

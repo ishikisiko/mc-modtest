@@ -11,6 +11,7 @@ import com.example.yuanxian.forging.ForgingIngredients;
 import com.example.yuanxian.forging.IngotForgeMenu;
 import com.example.yuanxian.forging.IngotRecipes;
 import com.example.yuanxian.forging.WeaponUpgrade;
+import com.example.yuanxian.forging.MaterialGrades;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -33,7 +34,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     private IngotRecipes.Operation operation = IngotRecipes.Operation.MELT;
     private List<IngotRecipes.Recipe> visibleRecipes;
     private EditBox search;
-    private Button start, book, upgradeView, recast, refine;
+    private Button start, book, upgradeView, recast, refine, regrade;
     private final List<Button> modes = new ArrayList<>();
     private boolean choosingMode;
     private Button previous;
@@ -135,6 +136,8 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                 b -> send(IngotForgeMenu.UPGRADE_VIEW));
         recast = control(Part.CRUCIBLE, 12, 114, 86, 19, Component.translatable(TEXT + "upgrades.recast"),
                 b -> send(IngotForgeMenu.RECAST_BUTTON));
+        regrade = control(Part.HAMMER, 104, 114, 56, 19, Component.literal("覆锻"),
+                b -> send(IngotForgeMenu.REGRADE_BUTTON));
         refine = control(Part.RUNE, 166, 114, 85, 19, Component.translatable(TEXT + "upgrades.refine"),
                 b -> send(IngotForgeMenu.REFINE_BUTTON));
         updateButtons();
@@ -195,7 +198,9 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
             var row = rows.get(i);
             row.visible = !choosingMode && index < visibleRecipes.size();
             if (row.visible) {
-                var name = visibleRecipes.get(index).result().getHoverName();
+                var recipe = visibleRecipes.get(index);
+                var name = recipe.result().getHoverName().copy();
+                if (!recipe.label().isEmpty()) name.append(" · " + recipe.label());
                 row.setMessage(name);
                 row.setTooltip(Tooltip.create(name));
             }
@@ -209,8 +214,8 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
-        refreshStart();
-        if (recast.visible != menu.upgrades()) updateButtons();
+        if (start.visible == menu.upgrades()) updateButtons();
+        else refreshStart();
     }
 
     private void refreshStart() {
@@ -218,13 +223,18 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
         book.visible = start.visible = !upgrades;
         search.setVisible(!upgrades && operation == IngotRecipes.Operation.PATTERN);
         upgradeView.setMessage(Component.translatable(TEXT + (upgrades ? "upgrades.back" : "upgrades.open")));
-        recast.visible = refine.visible = upgrades;
+        regrade.visible = upgrades;
+        recast.visible = refine.visible = upgrades && WeaponUpgrade.supported(menu.weapon());
         if (upgrades) {
             previous.visible = next.visible = false;
             for (var row : rows) row.visible = false;
             for (var mode : modes) mode.visible = false;
-            recast.active = menu.output().isEmpty() && offer(WeaponUpgrade.RECAST) != null;
-            refine.active = menu.output().isEmpty() && offer(WeaponUpgrade.REFINE) != null;
+            boolean idle = menu.output().isEmpty() && menu.remaining() == 0;
+            var grade = MaterialGrades.current(menu.weapon());
+            regrade.active = idle && grade != null && grade.next() != null;
+            regrade.setMessage(Component.literal(menu.remaining() > 0 ? menu.remaining() + " 秒" : "覆锻"));
+            recast.active = idle && offer(WeaponUpgrade.RECAST) != null;
+            refine.active = idle && offer(WeaponUpgrade.REFINE) != null;
         }
         start.active = !visibleRecipes.isEmpty() && menu.output().isEmpty();
     }
@@ -288,6 +298,18 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                     Component.translatable(TEXT + "upgrades.insert"), 13, 45, INK, false);
             return;
         }
+        var grade = MaterialGrades.current(menu.weapon());
+        if (grade != null) {
+            var next = grade.next();
+            Component cost = next == null ? Component.literal("已达 Ⅲ 档") :
+                    Component.literal(grade.label() + " → " + next.label() + "  ")
+                            .append(ForgingIngredients.description(next.component()))
+                            .append(" ×" + MaterialGrades.piece(menu.weapon()).cost());
+            graphics.drawString(font, cost, 12, 87, INK, false);
+            if (next != null) graphics.drawString(font, "覆锻 " + MaterialGrades.seconds() + " 秒  "
+                    + grade.watts() * MaterialGrades.seconds() + " 工能", 12, 99, INK, false);
+        }
+        if (!WeaponUpgrade.supported(menu.weapon())) return;
         var recastOffer = offer(WeaponUpgrade.RECAST);
         if (recastOffer != null) {
             renderOffer(graphics, recastOffer, 12, 33);
@@ -324,6 +346,7 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
         String name =
                 Component.translatable(TEXT + "result", result.getHoverName(), result.getCount())
                         .getString();
+        if (!recipe.label().isEmpty()) name += " · " + recipe.label();
         if (font.width(name) > 141)
             name = font.plainSubstrByWidth(name, 141 - font.width("…")) + "…";
         graphics.drawString(font, name, 165, 46, INK, false);

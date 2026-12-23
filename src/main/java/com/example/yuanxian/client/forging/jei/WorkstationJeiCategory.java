@@ -21,6 +21,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 final class WorkstationJeiCategory implements IRecipeCategory<WorkstationJeiRecipe> {
     enum Station {
+        LINE("workshop_line", "工坊流水线", "rolling_mill", "ore_grinder", "extraction_kettle", "plating_bath",
+                "etching_table", "crystal_tower", "logistics_interface", "workshop_blueprint"),
         FURNACE("furnace_orders", "炉方", "forging_table", "forging_array_controller"),
         UPGRADE("weapon_work", "器物改造", "forging_table", "forging_array_controller", "forging_anvil", "assembly_table"),
         ALCHEMY("alchemy", "炼丹", "alchemy_furnace", "alchemy_array_controller"),
@@ -80,6 +82,9 @@ final class WorkstationJeiCategory implements IRecipeCategory<WorkstationJeiReci
                 .addItemStack(ForgingJeiCategory.stack(recipe.station()));
         builder.addSlot(RecipeIngredientRole.OUTPUT, 151, 28).setOutputSlotBackground()
                 .addItemStack(recipe.output());
+        for (int i = 0; i < recipe.coProducts().size(); i++)
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 151-i*19, 52).setStandardSlotBackground()
+                    .addItemStack(recipe.coProducts().get(i));
         if (!recipe.learningItem().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.CATALYST, 151, 56).setStandardSlotBackground()
                     .addItemStack(ForgingJeiCategory.stack(recipe.learningItem()))

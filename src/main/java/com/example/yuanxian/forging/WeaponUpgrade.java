@@ -88,11 +88,10 @@ public final class WeaponUpgrade {
                 throw new IllegalStateException("Invalid refinement metal for " + id);
             if (entry.target == null) continue;
             var target = BuiltInRegistries.ITEM.get(id(entry.target)).getDefaultInstance();
-            var targetCraft = WorkshopEquipment.craft(target).orElseThrow();
-            var targetRecipe = ForgingRules.get().recipe(targetCraft.recipe()).orElseThrow();
+            var targetPiece = Objects.requireNonNull(MaterialGrades.piece(target));
             var targetMetal = offer(source, RECAST).metal();
-            if (!targetCraft.kind().equals(original.kind())
-                    || !targetMetal.realm().orElseThrow().toString().equals(targetRecipe.qualityTier())
+            if (!targetPiece.kind().equals(MaterialGrades.piece(source).kind())
+                    || !targetPiece.grade().metal().equals(entry.ingot)
                     || !IngotRecipes.nextRealm(originalMetal.realm().orElseThrow(), targetMetal.realm().orElseThrow()))
                 throw new IllegalStateException("Invalid recast target for " + id);
         }
@@ -115,7 +114,10 @@ public final class WeaponUpgrade {
     }
 
     public static ItemStack base(ItemStack stack) {
-        return recast(stack) ? recastReference(stack) : stack.getItem().getDefaultInstance();
+        var grade = MaterialGrades.current(stack);
+        if (grade != null && (recast(stack) || stack.has(ModDataComponents.MATERIAL_GRADE.get())))
+            return MaterialGrades.reference(grade, MaterialGrades.piece(stack).kind());
+        return stack.getItem().getDefaultInstance();
     }
 
     public static ItemStack recastReference(ItemStack stack) {
@@ -157,9 +159,9 @@ public final class WeaponUpgrade {
         int unlocked = result.getOrDefault(ModDataComponents.WEAPON_UPGRADES.get(), 0);
         result.set(ModDataComponents.WEAPON_UPGRADES.get(), unlocked | action);
         if (action == RECAST) {
-            double wear = input.getDamageValue() / (double) input.getMaxDamage();
+            result.remove(ModDataComponents.MATERIAL_GRADE.get());
             WorkshopEquipment.refresh(result);
-            result.setDamageValue(Math.min(result.getMaxDamage() - 1, (int) Math.ceil(result.getMaxDamage() * wear)));
+            MaterialGrades.preserveWear(input, result);
         }
         return result;
     }

@@ -1,6 +1,7 @@
 package com.example.yuanxian.equipment.immortal;
 
 import com.example.yuanxian.stats.runtime.ModStatsAttributes;
+import com.example.yuanxian.forging.MaterialGrades;
 import com.google.common.base.Suppliers;
 import java.util.List;
 import java.util.function.Supplier;
@@ -28,7 +29,7 @@ public final class ImmortalArmorItem extends ArmorItem {
     public ImmortalArmorItem(Properties properties, ImmortalEquipmentCatalogue.ArmorDefinition definition,
                              Holder<ArmorMaterial> material) {
         super(material, definition.type(),
-                properties.durability(definition.type().getDurability(definition.tier().durabilityMultiplier())));
+                properties.durability(MaterialGrades.piece(definition.id().getPath()).grade().wear(definition.type().getName())));
         this.definition = definition;
         this.set = ArmorSetRules.Kind.fromId(definition.setId());
     }
@@ -49,13 +50,14 @@ public final class ImmortalArmorItem extends ArmorItem {
                 .withModifierAdded(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(
                         ResourceLocation.withDefaultNamespace(path), getToughness(), AttributeModifier.Operation.ADD_VALUE), slot)
                 .withModifierAdded(ModStatsAttributes.BODY_DEFENSE, new AttributeModifier(
-                        ResourceLocation.fromNamespaceAndPath("yuanxian", path), definition.stats().bodyDefense(),
+                        ResourceLocation.fromNamespaceAndPath("yuanxian", path), MaterialGrades.forIngot(definition.ingotId().toString()).defense(definition.type().getName()),
                         AttributeModifier.Operation.ADD_VALUE), slot);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
+        MaterialGrades.tooltip(stack, lines);
         var rules = ArmorSetRules.get(set);
         lines.add(Component.literal(rules.name() + " · " + ArmorSetEquipment.realmName(rules.level())).withStyle(ChatFormatting.GOLD));
         lines.add(Component.literal("两件 " + rules.twoDescription()).withStyle(ChatFormatting.GREEN));

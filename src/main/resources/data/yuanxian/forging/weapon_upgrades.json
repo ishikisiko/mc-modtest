@@ -12,7 +12,7 @@
     "qi_tingyu_gauntlet": {"trait": "浸湿阻力", "duration": 80, "before": "持续 3 秒", "after": "持续 4 秒", "target": "zhuji_yuheng_yizhuang_gauntlet", "ingot": "yuanxian:zhuji_yuheng_yizhuang_ingot"},
     "qi_chixia_sword": {"trait": "近身护持", "duration": 100, "before": "保留 4 秒", "after": "保留 5 秒", "target": "zhuji_baiqing_lingyun_sword", "ingot": "yuanxian:zhuji_baiqing_lingyun_ingot"},
     "qi_chixia_spear": {"trait": "卸力", "duration": 80, "before": "3 秒标记", "after": "4 秒标记", "target": "zhuji_baiqing_lingyun_spear", "ingot": "yuanxian:zhuji_baiqing_lingyun_ingot"},
-    "qi_chixia_gauntlet": {"trait": "热息", "duration": 100, "before": "持续 4 秒", "after": "持续 5 秒", "target": "zhuji_yuheng_yizhuang_gauntlet", "ingot": "yuanxian:zhuji_baiqing_lingyun_ingot"},
+    "qi_chixia_gauntlet": {"trait": "热息", "duration": 100, "before": "持续 4 秒", "after": "持续 5 秒", "target": "zhuji_baiqing_lingyun_gauntlet", "ingot": "yuanxian:zhuji_baiqing_lingyun_ingot"},
     "zhuji_baiqing_lingyun_sword": {"trait": "灵金导息", "value": 0.1, "before": "降低 8%", "after": "降低 10%", "target": "jindan_taiyin_sword", "ingot": "yuanxian:jindan_taiyin_ingot"},
     "zhuji_baiqing_lingyun_spear": {"trait": "灵息流转", "value": 0.13, "before": "增加 10%", "after": "增加 13%", "target": "jindan_taiyin_spear", "ingot": "yuanxian:jindan_taiyin_ingot"},
     "zhuji_yuheng_yizhuang_sword": {"trait": "回流", "step": 5, "before": "6 点", "after": "5 点", "target": "jindan_zixiao_sword", "ingot": "yuanxian:jindan_zixiao_ingot"},

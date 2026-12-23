@@ -89,6 +89,28 @@ public final class TalismanArrayEntity extends BlockEntity implements ChamberHos
     void invalidateStructure() { checkedAt = Long.MIN_VALUE; }
     static int laneCount(int tier) { return tier == 0 ? 0 : tier == 1 ? 3 : LANES; }
 
+    public boolean calibrate(int lane) {
+        if (lane < 0 || lane >= laneCount(currentTier()) || !lanes[lane].paid.isEmpty()) return false;
+        String key = "YxAlignment"+lane;
+        if (getPersistentData().getInt(key) > 0) return false;
+        getPersistentData().putInt(key, com.example.yuanxian.industry.IndustryRules.config().calibrations());
+        getPersistentData().putInt(key+"Recipe", orders[lane].recipe);
+        setChanged();
+        return true;
+    }
+
+    private boolean calibrated(int lane, int recipe) {
+        String key = "YxAlignment"+lane;
+        return getPersistentData().getInt(key) > 0 && getPersistentData().getInt(key+"Recipe") == recipe;
+    }
+
+    public int freeLineHeads() {
+        int free = 0;
+        for (int i = 0; i < laneCount(tier); i++)
+            if (lanes[i].paid.isEmpty() && !orders[i].enabled && inventory.getStackInSlot(INPUTS + i).isEmpty()) free++;
+        return free;
+    }
+
     public int currentTier() {
         if (!(level instanceof ServerLevel) || isRemoved()) return 0;
         long now = level.getGameTime();
@@ -176,6 +198,11 @@ public final class TalismanArrayEntity extends BlockEntity implements ChamberHos
             setChanged();
         }
         if (lane.ticks != 0 || !inventory.getStackInSlot(INPUTS + index).isEmpty()) return;
+        String alignment = "YxAlignment"+index;
+        if (getPersistentData().getBoolean(alignment+"InUse")) {
+            getPersistentData().putInt(alignment, Math.max(0, getPersistentData().getInt(alignment)-lane.paid.getCount()));
+            getPersistentData().remove(alignment+"InUse");
+        }
         inventory.setStackInSlot(INPUTS + index, lane.paid);
         lane.outputRoute = lane.route;
         lane.paid = lane.paperHeld = lane.inkHeld = ItemStack.EMPTY;
@@ -193,6 +220,8 @@ public final class TalismanArrayEntity extends BlockEntity implements ChamberHos
             default -> limit;
         };
         int count = Math.min(needed, limit);
+        boolean aligned = calibrated(laneIndex, order.recipe);
+        if (aligned) count = Math.min(count, getPersistentData().getInt("YxAlignment"+laneIndex));
         if (count <= 0) return false;
 
         var rules = TalismanRules.get();
@@ -221,7 +250,9 @@ public final class TalismanArrayEntity extends BlockEntity implements ChamberHos
             if (order.remaining == 0) order.enabled = false;
         }
         lane.paid = result.copyWithCount(count);
-        lane.ticks = TalismanArrayLayout.settings().ticks();
+        getPersistentData().putBoolean("YxAlignment"+laneIndex+"InUse", aligned);
+        lane.ticks = aligned ? com.example.yuanxian.industry.IndustryRules.config().calibratedSeconds()*20
+                : TalismanArrayLayout.settings().ticks();
         lane.route = order.route;
         lane.order = orderIndex;
         lane.paperCost = paper * count;

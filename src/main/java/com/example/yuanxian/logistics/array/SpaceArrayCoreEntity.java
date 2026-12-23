@@ -23,7 +23,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
-final class SpaceArrayCoreEntity extends BlockEntity {
+public final class SpaceArrayCoreEntity extends BlockEntity {
     static final int CARGO_SLOTS = 27;
     private final SimpleContainer cargo = new SimpleContainer(CARGO_SLOTS) {
         @Override public void setChanged() {
@@ -44,6 +44,103 @@ final class SpaceArrayCoreEntity extends BlockEntity {
 
     SpaceArrayCoreEntity(BlockPos pos, BlockState state) { super(SpaceArrayContent.CORE.get(), pos, state); }
 
+    private static final String DESTINATION = "WorkshopReceiver";
+    private static final String INBOUND = "WorkshopAddress";
+    private static final String EXPRESS = "WorkshopExpress";
+    private static final String STEADY = "WorkshopSteady";
+
+    /** A receiver is identified by dimension, position and a nonce lost on replacement. */
+    public boolean connect(ServerPlayer player, ItemStack tool, boolean record) {
+        if (!(level instanceof ServerLevel here) || SpaceArrayPattern.mismatch(here, worldPosition) != null) return false;
+        var key = net.minecraft.core.component.DataComponents.CUSTOM_DATA;
+        var data = tool.getOrDefault(key, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        if (record) {
+            if (!getPersistentData().hasUUID(INBOUND)) getPersistentData().putUUID(INBOUND, java.util.UUID.randomUUID());
+            var address = new CompoundTag();
+            address.putLong("Pos", worldPosition.asLong());
+            address.putString("World", here.dimension().location().toString());
+            address.putUUID("Id", getPersistentData().getUUID(INBOUND));
+            address.putUUID("Owner", player.getUUID());
+            data.put(DESTINATION, address);
+            tool.set(key,net.minecraft.world.item.component.CustomData.of(data));
+        } else {
+            var address = data.getCompound(DESTINATION);
+            if (!address.hasUUID("Owner") || !player.getUUID().equals(address.getUUID("Owner"))
+                    || !address.hasUUID("Id") || address.getLong("Pos") == worldPosition.asLong()
+                    && address.getString("World").equals(here.dimension().location().toString())) return false;
+            getPersistentData().put(DESTINATION, address.copy());
+            data.remove(DESTINATION);
+            tool.set(key, net.minecraft.world.item.component.CustomData.of(data));
+        }
+        setChanged();
+        return true;
+    }
+
+    public boolean commission(boolean express) {
+        if (level == null || SpaceArrayPattern.mismatch(level, worldPosition) != null) return false;
+        var cfg = com.example.yuanxian.industry.IndustryRules.config();
+        String key = express ? EXPRESS : STEADY;
+        if (getPersistentData().getInt(key) != 0) return false;
+        getPersistentData().putInt(key, express ? cfg.expressItems() : cfg.steadyBatches());
+        setChanged();
+        return true;
+    }
+
+    private boolean acceptsCargo(ItemStack stack, boolean sending) {
+        for (var cell : SpaceArrayPattern.INTERFACE_CELLS) {
+            var pos = worldPosition.offset(cell.offset());
+            if (level.getBlockEntity(pos) instanceof SpaceArrayCargoEntity port
+                    && port.mode() != (sending ? SpaceArrayCargoEntity.INPUT : SpaceArrayCargoEntity.OUTPUT)
+                    && port.accepts(stack) && SpaceArrayPattern.owner(level, pos) == this) return true;
+        }
+        return false;
+    }
+
+    private void sendCargo(ServerLevel here) {
+        var data = getPersistentData();
+        var address = data.getCompound(DESTINATION);
+        if (!address.hasUUID("Id") || !address.hasUUID("Owner") || cargo.isEmpty()) return;
+        var id = net.minecraft.resources.ResourceLocation.tryParse(address.getString("World"));
+        if (id == null) return;
+        var dest = here.getServer().getLevel(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.DIMENSION, id));
+        var pos = BlockPos.of(address.getLong("Pos"));
+        if (dest == null || !dest.hasChunkAt(pos) || !dest.isPositionEntityTicking(pos)
+                || !(dest.getBlockEntity(pos) instanceof SpaceArrayCoreEntity other) || other == this
+                || !other.getPersistentData().hasUUID(INBOUND)
+                || !address.getUUID("Id").equals(other.getPersistentData().getUUID(INBOUND))
+                || SpaceArrayPattern.mismatch(dest, pos) != null) return;
+        var cfg = com.example.yuanxian.industry.IndustryRules.config();
+        for (int pass = 0; pass < 2; pass++) {
+            int fast = data.getInt(EXPRESS), steady = data.getInt(STEADY);
+            if (fuelCount() < cfg.cargoStones() || pass == 1 && fast <= 0) break;
+            boolean moved = false;
+            int start = data.getInt("ShipmentHead");
+            for (int i = 0; i < CARGO_SLOTS; i++) {
+                int slot = Math.floorMod(start + i, CARGO_SLOTS);
+                var stack = cargo.getItem(slot);
+                if (stack.isEmpty() || !acceptsCargo(stack,true) || !other.acceptsCargo(stack,false)) continue;
+                int cap = fast > 0 ? Math.min(fast,cfg.cargoBatch()) : cfg.cargoBatch();
+                var offered = stack.copyWithCount(Math.min(stack.getCount(), cap));
+                var remainder = net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(other.goods, offered.copy(), false);
+                int count = offered.getCount() - remainder.getCount();
+                if (count == 0) {
+                    if (steady <= 0) break;
+                    continue;
+                }
+                cargo.removeItem(slot, count);
+                fuel.extractItem(0, cfg.cargoStones(), false);
+                if (fast > 0) data.putInt(EXPRESS, fast-count);
+                if (steady > 0) data.putInt(STEADY, steady-1);
+                data.putInt("ShipmentHead", (slot+1)%CARGO_SLOTS);
+                moved = true;
+                setChanged();
+                break;
+            }
+            if (!moved) break;
+        }
+    }
+
     void tick(ServerLevel level, BlockState state) {
         if (Math.floorMod(level.getGameTime() + worldPosition.hashCode(), 10) != 0) return;
         boolean formed = SpaceArrayPattern.mismatch(level, worldPosition) == null;
@@ -51,6 +148,8 @@ final class SpaceArrayCoreEntity extends BlockEntity {
             level.setBlock(worldPosition, state.setValue(SpaceArrayBlock.FORMED, formed), Block.UPDATE_CLIENTS);
         }
         if (!formed) return;
+        if (Math.floorMod(level.getGameTime()+worldPosition.hashCode(),
+                com.example.yuanxian.industry.IndustryRules.config().cargoPeriod()) == 0) sendCargo(level);
         for (var cell : SpaceArrayPattern.INTERFACE_CELLS) {
             var position = worldPosition.offset(cell.offset());
             if (level.getBlockEntity(position) instanceof SpiritStoneInterfaceContent.PortEntity port

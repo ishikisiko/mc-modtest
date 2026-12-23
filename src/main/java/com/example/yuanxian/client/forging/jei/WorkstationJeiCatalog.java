@@ -6,6 +6,8 @@ import com.example.yuanxian.enchanting.EnchantingRules;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.forging.FoundryRules;
 import com.example.yuanxian.forging.IngotRecipes;
+import com.example.yuanxian.forging.MaterialGrades;
+import com.example.yuanxian.industry.IndustryRules;
 import com.example.yuanxian.forging.WeaponUpgrade;
 import com.example.yuanxian.forging.WorkshopRules;
 import com.example.yuanxian.forging.array.DingCrafting;
@@ -37,6 +39,7 @@ final class WorkstationJeiCatalog {
 
     static List<WorkstationJeiRecipe> recipes(WorkstationJeiCategory.Station station) {
         return switch (station) {
+            case LINE -> line();
             case FURNACE -> furnace();
             case UPGRADE -> improvements();
             case ALCHEMY -> alchemy();
@@ -75,6 +78,31 @@ final class WorkstationJeiCatalog {
         return costs;
     }
 
+    private static List<WorkstationJeiRecipe> line() {
+        var entries = new ArrayList<WorkstationJeiRecipe>();
+        for (var recipe : IndustryRules.recipes()) {
+            if (recipe.equipment()) continue;
+            String station = IndustryRules.stationName(recipe.station());
+            if (!recipe.variant().isEmpty()) station += " · " + recipe.variant();
+            var notes = new ArrayList<Component>();
+            notes.add(text(recipe.seconds() + " 秒　" + recipe.watts() + " 工能/秒"));
+            notes.add(text("境界 ").append(realm(ResourceLocation.parse(IndustryRules.config().classes().get(recipe.realm()))))
+                    .append(recipe.station().equals("talisman") ? " · 每个印头一批" : " · 每台一批"));
+            var grade = MaterialGrades.forIngot(recipe.product());
+            if (grade != null) notes.add(text("材阶 " + grade.label() + "　定阶件 ").append(stack(grade.component()).getHoverName()));
+            if (recipe.station().equals("talisman")) notes.add(text("每 "+IndustryRules.config().talismanYield()+" 张消耗 1 枚下品灵石"));
+            if (recipe.station().equals("alchemy")) notes.add(text("显示满产数量，按回灵丹方逐颗判定品质"));
+            if (recipe.station().equals("etching_table") && recipe.inputs().containsKey(IndustryRules.LIGHTNING))
+                notes.add(text("每次自然落雷可代替一张引雷符"));
+            var coProducts = recipe.outputs().entrySet().stream().filter(e -> !e.getKey().equals(recipe.product()))
+                    .map(e -> IndustryRules.stack(e.getKey(),e.getValue())).toList();
+            entries.add(new WorkstationJeiRecipe(recipe.id(), text(station), recipe.inputs(),
+                    IndustryRules.stack(recipe.product(),recipe.count()),
+                    IndustryRules.stationBlock(recipe.station(),recipe.realm()), "", notes, List.of(), coProducts));
+        }
+        return List.copyOf(entries);
+    }
+
     private static List<WorkstationJeiRecipe> furnace() {
         return IngotRecipes.all().stream().map(recipe -> {
             String operation = switch (recipe.operation()) {
@@ -88,15 +116,46 @@ final class WorkstationJeiCatalog {
             notes.add(tier(recipe.minimumTier()));
             recipe.realm().ifPresent(id -> notes.add(text("所需境界 ").append(realm(id))));
             if (recipe.operation() == IngotRecipes.Operation.PATTERN) notes.add(text("手持器谱右键研读"));
+            if (!recipe.label().isEmpty()) operation += " · " + recipe.label();
+            recipe.returns().forEach((item, count) -> notes.add(text("返还 ").append(stack(item).getHoverName()).append(" ×" + count)));
+            String variant = recipe.variant().isEmpty() ? "" : "/" + recipe.variant();
             return new WorkstationJeiRecipe(recipe.operation().name().toLowerCase(java.util.Locale.ROOT)
-                    + "/" + recipe.output().getPath(), text(operation), recipe.costs(), recipe.result(),
+                    + "/" + recipe.output().getPath() + variant, text(operation), recipe.costs(), recipe.result(),
                     furnace(recipe.minimumTier()), "", notes);
         }).toList();
+    }
+
+    private static void addGrades(List<WorkstationJeiRecipe> entries, String item) {
+        var current = stack(item);
+        var spec = MaterialGrades.piece(current);
+        if (spec == null) return;
+        var grade = spec.grade();
+        while (grade.next() != null) {
+            var next = grade.next();
+            var output = MaterialGrades.advance(current);
+            var costs = new LinkedHashMap<String,Integer>();
+            costs.put(item,1);
+            costs.put(next.component(), spec.cost());
+            var notes = new ArrayList<Component>();
+            notes.add(text(MaterialGrades.seconds()+" 秒　"+grade.watts()+" 工能/秒"));
+            notes.add(text("保留原装备的特性、品质与磨损比例"));
+            if (spec.kind().equals("pickaxe")) notes.add(text("采掘 "+grade.pickName()+" → "+next.pickName()));
+            entries.add(new WorkstationJeiRecipe("grade/"+path(item)+"/"+next.rank(),
+                    text("覆锻  "+grade.label()+" → "+next.label()), costs, output, grade.realm() >= 2 ? ARRAY : DING,
+                    "", notes));
+            current = output;
+            grade = next;
+        }
     }
 
     private static List<WorkstationJeiRecipe> improvements() {
         var entries = new ArrayList<WorkstationJeiRecipe>();
         var rules = WorkshopRules.get();
+        for (var step : IndustryRules.recipes()) {
+            if (!step.equipment()) continue;
+            addGrades(entries, step.product());
+        }
+        addGrades(entries, "yuanxian:zhuji_baiqing_lingyun_gauntlet");
         var handles = FoundryRules.get().handles().stream().map(handle -> stack("yuanxian:" + handle.id() + "_handle")).toList();
         for (var spec : DingCrafting.recipes()) {
             var recipe = spec.definition();

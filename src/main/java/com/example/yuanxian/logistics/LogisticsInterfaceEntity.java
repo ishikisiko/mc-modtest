@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-final class LogisticsInterfaceEntity extends BlockEntity {
+public final class LogisticsInterfaceEntity extends BlockEntity {
     final SimpleContainer settings = new SimpleContainer(LogisticsMenu.PORT_SLOTS) {
         @Override public void setChanged() { LogisticsInterfaceEntity.this.setChanged(); }
     };
@@ -91,8 +91,18 @@ final class LogisticsInterfaceEntity extends BlockEntity {
             Offer offer = findOffer(destinations, cargo);
             if (offer != null) deliver(level, offer);
         } else {
+            int boost = getPersistentData().getInt("YxParallel");
             extract(level, source, destinations);
+            if (boost > 0 && cargo.isEmpty() && boost > getPersistentData().getInt("YxParallel"))
+                extract(level, source, destinations);
         }
+    }
+
+    public boolean expand() {
+        if (!isExtracting() || getPersistentData().getInt("YxParallel") != 0) return false;
+        getPersistentData().putInt("YxParallel", com.example.yuanxian.industry.IndustryRules.config().extraTransfers());
+        setChanged();
+        return true;
     }
 
     private boolean deliver(ServerLevel level, Offer offer) {
@@ -105,6 +115,8 @@ final class LogisticsInterfaceEntity extends BlockEntity {
         ItemStack remainder = ItemHandlerHelper.insertItemStacked(live, cargo.copy(), false);
         if (remainder.getCount() != cargo.getCount()) {
             cargo = remainder;
+            int boost = getPersistentData().getInt("YxParallel");
+            if (cargo.isEmpty() && boost > 0) getPersistentData().putInt("YxParallel", boost - 1);
             setChanged();
         }
         return cargo.isEmpty();

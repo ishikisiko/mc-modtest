@@ -15,7 +15,7 @@ public record OreGeneration(String id, String tool, String mode, List<Band> band
     private static final String FILE = "data/yuanxian/forging/ore_guide.json";
 
     public record Area(String region, List<String> biomes) {}
-    public record Drop(String block, String item, int min, int max, boolean silk, boolean fortune) {
+    public record Drop(String block, String item, String tool, int min, int max, boolean silk, boolean fortune) {
         String amount() { return min == max ? String.valueOf(min) : min + "–" + max; }
     }
 
@@ -93,8 +93,13 @@ public record OreGeneration(String id, String tool, String mode, List<Band> band
                 unit() + " " + first.low() + " ～ " + first.high() + (mode.equals("height") ? "" : " 格");
     }
 
-    String toolName() {
+    String toolName() { return toolName(tool); }
+
+    static String toolName(String tool) {
         return switch (tool) {
+            case "wood" -> "木镐";
+            case "netherite" -> "下界合金镐";
+            case "poyue" -> "破岳级镐";
             case "diamond" -> "钻石镐";
             case "iron" -> "铁镐";
             case "stone" -> "石镐";

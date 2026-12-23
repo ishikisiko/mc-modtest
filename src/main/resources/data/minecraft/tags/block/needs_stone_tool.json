@@ -25,7 +25,6 @@
     "yuanxian:forging_array_casing",
     "yuanxian:forging_array_hearth",
     "yuanxian:forging_array_pylon",
-    "yuanxian:tin_ore",
     "yuanxian:forging_array_fire_seat",
     "yuanxian:forging_array_fire_box",
     "yuanxian:forging_array_star_column",
@@ -34,6 +33,13 @@
     "yuanxian:alchemy_array_return_pipe",
     "yuanxian:alchemy_array_condenser",
     "yuanxian:alchemy_array_sorting_tray",
-    "yuanxian:silver_ore"
+    "yuanxian:tin_ore",
+    "yuanxian:silver_ore",
+    "yuanxian:rolling_mill",
+    "yuanxian:ore_grinder",
+    "yuanxian:extraction_kettle",
+    "yuanxian:plating_bath",
+    "yuanxian:etching_table",
+    "yuanxian:crystal_tower"
   ]
 }

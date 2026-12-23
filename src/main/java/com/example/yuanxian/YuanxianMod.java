@@ -138,6 +138,7 @@ public final class YuanxianMod {
         com.example.yuanxian.enchanting.EnchantingContent.register(modEventBus);
         com.example.yuanxian.gathering.GatheringContent.register(modEventBus);
         com.example.yuanxian.production.ProductionContent.register(modEventBus);
+        com.example.yuanxian.industry.IndustryContent.register(modEventBus);
         com.example.yuanxian.logistics.LogisticsContent.register(modEventBus, modContainer);
         com.example.yuanxian.spiritstone.SpiritStoneInterfaceContent.register(modEventBus);
         if (net.neoforged.fml.ModList.get().isLoaded("curios")) {

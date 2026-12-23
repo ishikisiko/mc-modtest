@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-final class ProductionBlockEntity extends BlockEntity implements Container, MenuProvider {
+public final class ProductionBlockEntity extends BlockEntity implements Container, MenuProvider {
     static final int SLOT_COUNT = 4;
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private final ProductionKind kind;
@@ -158,7 +158,29 @@ final class ProductionBlockEntity extends BlockEntity implements Container, Menu
 
     static boolean validPick(ItemStack pick) { return pick.is(ItemTags.PICKAXES) && pick.isDamageableItem(); }
 
+    public static boolean service(BlockEntity device, boolean repair) {
+        if (!(device instanceof ProductionBlockEntity mine) || !mine.kind().mining()) return false;
+        var pick = mine.items.getFirst();
+        if (!validPick(pick)) return false;
+        var config = com.example.yuanxian.industry.IndustryRules.config();
+        if (repair) {
+            if (!pick.isDamaged()) return false;
+            int restored = Math.ceilDiv(pick.getMaxDamage() * config.repairPercent(), 100);
+            pick.setDamageValue(Math.max(0, pick.getDamageValue() - restored));
+        } else {
+            if (mine.getPersistentData().getInt("YxOil") > 0) return false;
+            mine.getPersistentData().putInt("YxOil", config.maintenance());
+        }
+        mine.setChanged();
+        return true;
+    }
+
     private void wearPick() {
+        int oil = getPersistentData().getInt("YxOil");
+        if (oil > 0) {
+            getPersistentData().putInt("YxOil", oil - 1);
+            if (oil % 2 == 1) return;
+        }
         var pick = items.getFirst();
         int damage = pick.getDamageValue() + 1;
         if (damage >= pick.getMaxDamage()) items.set(0, ItemStack.EMPTY);

@@ -53,6 +53,7 @@ public final class OreGenerationCategory implements IRecipeCategory<OreGeneratio
             builder.addSlot(RecipeIngredientRole.OUTPUT, left, 3).setStandardSlotBackground()
                     .addItemStack(ForgingJeiCategory.stack(drop.block())).addRichTooltipCallback((slot, tip) -> {
                         tip.add(Component.literal("采集：" + name(drop.item()) + " ×" + drop.amount()));
+                        tip.add(Component.literal("最低工具：" + OreGeneration.toolName(drop.tool())));
                         tip.add(Component.literal(enchantments(drop)));
                         tip.add(Component.literal(recipe.hint()));
                     });
@@ -70,6 +71,7 @@ public final class OreGenerationCategory implements IRecipeCategory<OreGeneratio
             builder.addSlot(RecipeIngredientRole.OUTPUT, right, 3).setStandardSlotBackground()
                     .addItemStack(ForgingJeiCategory.stack(drop.item())).addRichTooltipCallback((slot, tip) -> {
                         tip.add(Component.literal(name(drop.block()) + " · 基础掉落 " + drop.amount()));
+                        tip.add(Component.literal("最低工具：" + OreGeneration.toolName(drop.tool())));
                         tip.add(Component.literal(enchantments(drop)));
                     });
             right -= 20;
@@ -176,7 +178,8 @@ public final class OreGenerationCategory implements IRecipeCategory<OreGeneratio
         } else if (y < 117) {
             for (var drop : recipe.drops()) {
                 tip.add(Component.literal(name(drop.block()) + " → " + name(drop.item()) + " ×" + drop.amount()));
-                tip.add(Component.literal(enchantments(drop)));
+                tip.add(Component.literal("最低工具：" + OreGeneration.toolName(drop.tool())));
+                        tip.add(Component.literal(enchantments(drop)));
             }
         } else tip.add(Component.literal(recipe.hint()));
     }

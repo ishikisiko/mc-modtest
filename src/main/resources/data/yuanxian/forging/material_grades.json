@@ -1,0 +1,230 @@
+{
+  "cost": {
+    "sword": 4,
+    "spear": 4,
+    "gauntlet": 4,
+    "pickaxe": 3,
+    "axe": 3,
+    "shovel": 1,
+    "hoe": 2,
+    "helmet": 5,
+    "chestplate": 8,
+    "leggings": 7,
+    "boots": 4
+  },
+  "attack": {
+    "sword": 0,
+    "spear": 0.5,
+    "gauntlet": -1
+  },
+  "speed": {
+    "sword": 1.6,
+    "spear": 1.2,
+    "gauntlet": 2
+  },
+  "armorWear": {
+    "helmet": 11,
+    "chestplate": 16,
+    "leggings": 15,
+    "boots": 13
+  },
+  "armorShare": {
+    "helmet": 20,
+    "chestplate": 30,
+    "leggings": 30,
+    "boots": 20
+  },
+  "aliases": {
+    "qingxiao_liuyun_sword": "zhuji_baiqing_lingyun_sword"
+  },
+  "seconds": 10,
+  "power": [
+    8,
+    12,
+    16,
+    20,
+    24
+  ],
+  "tiers": [
+    {
+      "set": "qi_tingyu",
+      "part": "bronze_strip",
+      "rank": 1,
+      "realm": 0,
+      "sword": 6.5,
+      "body": 1.5,
+      "mine": 6,
+      "uses": 250,
+      "armorFactor": 15,
+      "pick": "iron"
+    },
+    {
+      "set": "qi_moqing",
+      "part": "bonded_steel",
+      "rank": 2,
+      "realm": 0,
+      "sword": 7,
+      "body": 1.75,
+      "mine": 6.5,
+      "uses": 275,
+      "armorFactor": 15,
+      "pick": "iron"
+    },
+    {
+      "set": "qi_chixia",
+      "part": "red_plate",
+      "rank": 3,
+      "realm": 0,
+      "sword": 7.5,
+      "body": 2,
+      "mine": 7,
+      "uses": 300,
+      "armorFactor": 15,
+      "pick": "diamond"
+    },
+    {
+      "set": "zhuji_baiqing_lingyun",
+      "part": "white_alloy_plate",
+      "rank": 1,
+      "realm": 1,
+      "sword": 8,
+      "body": 4,
+      "mine": 7,
+      "uses": 1561,
+      "armorFactor": 20,
+      "pick": "diamond"
+    },
+    {
+      "set": "zhuji_yuheng_yizhuang",
+      "part": "jade_circuit",
+      "rank": 2,
+      "realm": 1,
+      "sword": 8.5,
+      "body": 4.5,
+      "mine": 7.5,
+      "uses": 1718,
+      "armorFactor": 20,
+      "pick": "diamond"
+    },
+    {
+      "set": "zhuji_wuyao_yeque",
+      "part": "magnetic_spine",
+      "rank": 3,
+      "realm": 1,
+      "sword": 9.5,
+      "body": 5.5,
+      "mine": 8.5,
+      "uses": 1874,
+      "armorFactor": 20,
+      "pick": "netherite"
+    },
+    {
+      "set": "jindan_jinwu",
+      "part": "sun_disc",
+      "rank": 1,
+      "realm": 2,
+      "sword": 10,
+      "body": 10,
+      "mine": 8.5,
+      "uses": 2031,
+      "armorFactor": 26,
+      "pick": "netherite"
+    },
+    {
+      "set": "jindan_taiyin",
+      "part": "frost_plate",
+      "rank": 2,
+      "realm": 2,
+      "sword": 11,
+      "body": 11,
+      "mine": 9.5,
+      "uses": 2235,
+      "armorFactor": 26,
+      "pick": "netherite"
+    },
+    {
+      "set": "jindan_zixiao",
+      "part": "thunder_core",
+      "rank": 3,
+      "realm": 2,
+      "sword": 13,
+      "body": 13,
+      "mine": 11,
+      "uses": 2438,
+      "armorFactor": 26,
+      "pick": "poyue"
+    },
+    {
+      "set": "yuanying_qingdi",
+      "part": "wood_bundle",
+      "rank": 1,
+      "realm": 3,
+      "sword": 14,
+      "body": 18,
+      "mine": 11,
+      "uses": 2600,
+      "armorFactor": 34,
+      "pick": "poyue"
+    },
+    {
+      "set": "yuanying_xinghe",
+      "part": "star_filament",
+      "rank": 2,
+      "realm": 3,
+      "sword": 16,
+      "body": 20.5,
+      "mine": 12.5,
+      "uses": 2860,
+      "armorFactor": 34,
+      "pick": "poyue"
+    },
+    {
+      "set": "yuanying_jiuse",
+      "part": "nine_light_grid",
+      "rank": 3,
+      "realm": 3,
+      "sword": 19,
+      "body": 24,
+      "mine": 15,
+      "uses": 3120,
+      "armorFactor": 34,
+      "pick": "poyue"
+    },
+    {
+      "set": "huashen_xuanji",
+      "part": "gravity_spine",
+      "rank": 1,
+      "realm": 4,
+      "sword": 21,
+      "body": 29,
+      "mine": 15,
+      "uses": 3400,
+      "armorFactor": 44,
+      "pick": "poyue"
+    },
+    {
+      "set": "huashen_dari",
+      "part": "solar_core",
+      "rank": 2,
+      "realm": 4,
+      "sword": 24,
+      "body": 33.5,
+      "mine": 17.5,
+      "uses": 3740,
+      "armorFactor": 44,
+      "pick": "poyue"
+    },
+    {
+      "set": "huashen_taixu",
+      "part": "void_ring",
+      "rank": 3,
+      "realm": 4,
+      "sword": 27,
+      "body": 38,
+      "mine": 20,
+      "uses": 4080,
+      "armorFactor": 44,
+      "pick": "poyue"
+    }
+  ]
+}

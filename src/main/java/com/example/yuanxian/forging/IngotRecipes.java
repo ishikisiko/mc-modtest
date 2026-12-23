@@ -1,6 +1,7 @@
 package com.example.yuanxian.forging;
 
 import com.example.yuanxian.block.IngotBlockContent;
+import com.example.yuanxian.industry.IndustryRules;
 import com.example.yuanxian.equipment.immortal.ImmortalEquipmentCatalogue;
 import com.example.yuanxian.forging.array.ForgingArrayRules.Tier;
 import com.google.gson.JsonObject;
@@ -20,7 +21,17 @@ public final class IngotRecipes {
     public enum Operation { MELT, PACK, UNPACK, EXPAND, PATTERN }
 
     public record Recipe(Operation operation, ResourceLocation output, int count,
-                         Optional<ResourceLocation> realm, Tier minimumTier, Map<String, Integer> costs) {
+                         Optional<ResourceLocation> realm, Tier minimumTier, Map<String, Integer> costs,
+                         String variant, Map<String,Integer> returns) {
+        public Recipe(Operation operation, ResourceLocation output, int count, Optional<ResourceLocation> realm,
+                      Tier minimumTier, Map<String,Integer> costs) {
+            this(operation, output, count, realm, minimumTier, costs, "", Map.of());
+        }
+        public String label() {
+            if (!variant.isEmpty()) return IndustryRules.recipe(variant).variant();
+            var grade = MaterialGrades.forIngot(output.toString());
+            return operation == Operation.MELT && grade != null && grade.rank() == 1 ? "直炼" : "";
+        }
         public ItemStack result() { return new ItemStack(BuiltInRegistries.ITEM.get(output), count); }
     }
 
@@ -92,6 +103,15 @@ public final class IngotRecipes {
                             entry.getValue().getAsJsonObject(), outputs));
                 }
             }
+            for (var line : IndustryRules.config().recipes()) {
+                if (!line.furnace()) continue;
+                var output = ResourceLocation.parse(line.product());
+                var realm = ResourceLocation.parse(IndustryRules.config().classes().get(line.realm()));
+                var returns = new LinkedHashMap<>(line.outputs());
+                returns.remove(line.product());
+                recipes.add(new Recipe(Operation.MELT, output, line.count(), Optional.of(realm), realmTiers.get(realm),
+                        line.inputs(), line.id(), Map.copyOf(returns)));
+            }
             for (var element : data.getAsJsonArray("expansion_recipes")) {
                 var spec = element.getAsJsonObject();
                 var minimum = minimumTier(spec);
@@ -117,7 +137,8 @@ public final class IngotRecipes {
             for (var craft : WorkshopRules.bundled().crafts()) {
                 if (craft.armor() || !craft.requires_pattern()) continue;
                 var forging = ForgingRules.bundled().recipe(craft.recipe()).orElseThrow();
-                if (WorkshopToolSets.hasImplementMaterial(forging.infusionMaterial())) {
+                if (WorkshopToolSets.hasImplementMaterial(forging.infusionMaterial())
+                        || craft.recipe().equals("jindan_jinwu_gauntlet")) {
                     recipes.add(pattern(forging, books, ingots, realmTiers, outputs));
                 }
             }

@@ -68,7 +68,7 @@ public final class FoundryEquipment {
         var entries=new ArrayList<>(before.modifiers());
         entries.removeIf(e->e.modifier().id().getNamespace().equals("yuanxian")&&MODIFIERS.contains(e.modifier().id().getPath()));
         var baseItem=WeaponUpgrade.base(stack);
-        var defaults=baseItem.getAttributeModifiers();
+        var defaults=(armor ? stack.getItem().getDefaultInstance() : baseItem).getAttributeModifiers();
         if(!armor){
             double base=1+defaults.modifiers().stream().filter(e->e.attribute().equals(Attributes.ATTACK_DAMAGE)&&e.modifier().operation()==AttributeModifier.Operation.ADD_VALUE).mapToDouble(e->e.modifier().amount()).sum();
             double ordinary=base+entries.stream().filter(e->e.attribute().equals(Attributes.ATTACK_DAMAGE)

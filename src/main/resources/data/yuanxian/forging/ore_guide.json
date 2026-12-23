@@ -16,6 +16,7 @@
     "drops": [
       {
         "block": "yuanxian:xuantie_ore",
+        "tool": "iron",
         "item": "yuanxian:raw_xuantie",
         "min": 1,
         "max": 2,
@@ -60,6 +61,7 @@
     "drops": [
       {
         "block": "yuanxian:spirit_stone_ore",
+        "tool": "iron",
         "item": "yuanxian:low_grade_spirit_stone",
         "min": 4,
         "max": 5,
@@ -68,6 +70,7 @@
       },
       {
         "block": "yuanxian:deepslate_spirit_stone_ore",
+        "tool": "iron",
         "item": "yuanxian:low_grade_spirit_stone",
         "min": 4,
         "max": 5,
@@ -95,6 +98,7 @@
     "drops": [
       {
         "block": "yuanxian:edge_tempering_sand_deposit",
+        "tool": "shovel",
         "item": "yuanxian:edge_tempering_sand",
         "min": 1,
         "max": 2,
@@ -132,6 +136,7 @@
     "drops": [
       {
         "block": "yuanxian:tin_ore",
+        "tool": "stone",
         "item": "yuanxian:raw_tin",
         "min": 1,
         "max": 1,
@@ -172,6 +177,7 @@
     "drops": [
       {
         "block": "yuanxian:green_vein_jade_ore",
+        "tool": "iron",
         "item": "yuanxian:green_vein_jade",
         "min": 1,
         "max": 1,
@@ -199,7 +205,7 @@
   },
   {
     "id": "meteoric_iron_ore",
-    "tool": "diamond",
+    "tool": "netherite",
     "mode": "height",
     "bands": [
       {
@@ -214,6 +220,7 @@
     "drops": [
       {
         "block": "yuanxian:meteoric_iron_ore",
+        "tool": "netherite",
         "item": "yuanxian:raw_meteoric_iron",
         "min": 1,
         "max": 1,
@@ -255,6 +262,7 @@
     "drops": [
       {
         "block": "yuanxian:silver_ore",
+        "tool": "stone",
         "item": "yuanxian:raw_silver",
         "min": 1,
         "max": 1,
@@ -283,6 +291,7 @@
     "drops": [
       {
         "block": "yuanxian:cinnabar_ore",
+        "tool": "iron",
         "item": "yuanxian:cinnabar",
         "min": 1,
         "max": 1,
@@ -311,6 +320,7 @@
     "drops": [
       {
         "block": "yuanxian:magnetite_ore",
+        "tool": "iron",
         "item": "yuanxian:magnetite",
         "min": 1,
         "max": 1,
@@ -324,7 +334,7 @@
   },
   {
     "id": "cold_iron_ore",
-    "tool": "iron",
+    "tool": "diamond",
     "mode": "depth",
     "bands": [
       {
@@ -338,6 +348,7 @@
     "drops": [
       {
         "block": "yuanxian:cold_iron_ore",
+        "tool": "diamond",
         "item": "yuanxian:raw_cold_iron",
         "min": 1,
         "max": 1,
@@ -346,6 +357,7 @@
       },
       {
         "block": "yuanxian:frost_trace",
+        "tool": "wood",
         "item": "minecraft:cobblestone",
         "min": 1,
         "max": 1,
@@ -367,7 +379,7 @@
   },
   {
     "id": "tide_crystal_ore",
-    "tool": "iron",
+    "tool": "diamond",
     "mode": "seabed",
     "bands": [
       {
@@ -381,6 +393,7 @@
     "drops": [
       {
         "block": "yuanxian:tide_crystal_ore",
+        "tool": "diamond",
         "item": "yuanxian:tide_crystal",
         "min": 1,
         "max": 1,
@@ -389,6 +402,7 @@
       },
       {
         "block": "yuanxian:tide_crystal_bed",
+        "tool": "diamond",
         "item": "minecraft:prismarine_shard",
         "min": 1,
         "max": 1,
@@ -410,7 +424,7 @@
   },
   {
     "id": "thunder_sand_ore",
-    "tool": "iron",
+    "tool": "diamond",
     "mode": "depth",
     "bands": [
       {
@@ -424,6 +438,7 @@
     "drops": [
       {
         "block": "yuanxian:thunder_sand_ore",
+        "tool": "diamond",
         "item": "yuanxian:thunder_sand",
         "min": 1,
         "max": 1,
@@ -432,6 +447,7 @@
       },
       {
         "block": "yuanxian:thunder_crystal_ore",
+        "tool": "netherite",
         "item": "yuanxian:thunder_crystal",
         "min": 1,
         "max": 1,
@@ -453,7 +469,7 @@
   },
   {
     "id": "amber_ore",
-    "tool": "iron",
+    "tool": "netherite",
     "mode": "depth",
     "bands": [
       {
@@ -467,6 +483,7 @@
     "drops": [
       {
         "block": "yuanxian:amber_ore",
+        "tool": "netherite",
         "item": "yuanxian:wood_amber",
         "min": 1,
         "max": 1,
@@ -475,6 +492,7 @@
       },
       {
         "block": "yuanxian:amber_heart",
+        "tool": "poyue",
         "item": "yuanxian:insect_amber",
         "min": 1,
         "max": 1,
@@ -483,6 +501,7 @@
       },
       {
         "block": "yuanxian:petrified_log",
+        "tool": "wood",
         "item": "yuanxian:petrified_log",
         "min": 1,
         "max": 1,
@@ -519,6 +538,7 @@
     "drops": [
       {
         "block": "yuanxian:gengjin_ore",
+        "tool": "diamond",
         "item": "yuanxian:gengjin_sand",
         "min": 1,
         "max": 1,
@@ -527,6 +547,7 @@
       },
       {
         "block": "yuanxian:gengjin_mother",
+        "tool": "poyue",
         "item": "yuanxian:gengjin_core",
         "min": 1,
         "max": 1,

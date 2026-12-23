@@ -54,6 +54,7 @@ public final class WorkshopGolem extends PathfinderMob {
     private UUID owner;
     private BlockPos port, storage, core;
     private UUID coreId;
+    private BlockPos line;
     private boolean forgingStation;
     private final ArrayList<GolemOrders.Order> orders = new ArrayList<>();
     private int active = -1;
@@ -114,6 +115,7 @@ public final class WorkshopGolem extends PathfinderMob {
         var previous = station();
         if (previous != null && GolemOrders.furnace(previous).ownedBy(getUUID())) return false;
         if (!pos.equals(port)) orders.clear();
+        line = null;
         port = pos.immutable();
         forgingStation = controller instanceof ForgingArrayBlockEntity;
         if (storage != null && !toLocal(storage)) storage = null;
@@ -140,6 +142,25 @@ public final class WorkshopGolem extends PathfinderMob {
             return true;
         }
         return false;
+    }
+
+    public boolean bindLine(ServerPlayer player, BlockPos machine) {
+        if (!owned(player) || !permission(player, machine) || active >= 0 || !orders.isEmpty()
+                || !machine.closerThan(blockPosition(), GolemRules.INSTANCE.local_range() + .001)) return false;
+        var previous = station();
+        if (previous != null && GolemOrders.furnace(previous).ownedBy(getUUID())) return false;
+        port = null;
+        line = machine.immutable();
+        return true;
+    }
+
+    public boolean assignedTo(UUID id, BlockPos machine) {
+        return isAlive() && id.equals(owner) && machine.equals(line)
+                && machine.closerThan(blockPosition(), GolemRules.INSTANCE.local_range() + .001);
+    }
+
+    public Container lineStorage(UUID id, BlockPos machine) {
+        return assignedTo(id, machine) ? storage() : null;
     }
 
     private Container storage() {
@@ -318,6 +339,7 @@ public final class WorkshopGolem extends PathfinderMob {
             tag.putLong("Central", core.asLong());
             tag.putUUID("CentralId", coreId);
         }
+        if (line != null) tag.putLong("Line", line.asLong());
         tag.putInt("Grade", grade());
         tag.putBoolean("Forging", forgingStation);
         tag.putInt("WorkingOrder", active);
@@ -330,6 +352,7 @@ public final class WorkshopGolem extends PathfinderMob {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        line = tag.contains("Line", Tag.TAG_LONG) ? BlockPos.of(tag.getLong("Line")) : null;
         port = tag.contains("Port", Tag.TAG_LONG) ? BlockPos.of(tag.getLong("Port")) : null;
         storage = tag.contains("Storage", Tag.TAG_LONG) ? BlockPos.of(tag.getLong("Storage")) : null;
         coreId = tag.hasUUID("CentralId") ? tag.getUUID("CentralId") : null;

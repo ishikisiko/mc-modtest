@@ -1,8 +1,10 @@
 {
   "replace": false,
   "values": [
-    "yuanxian:meteoric_iron_ore",
-    "yuanxian:gengjin_mother",
-    "yuanxian:gengjin_ore"
+    "yuanxian:cold_iron_ore",
+    "yuanxian:tide_crystal_ore",
+    "yuanxian:thunder_sand_ore",
+    "yuanxian:gengjin_ore",
+    "yuanxian:tide_crystal_bed"
   ]
 }

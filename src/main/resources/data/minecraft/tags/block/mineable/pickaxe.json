@@ -145,6 +145,12 @@
     "yuanxian:thunder_crystal_ore",
     "yuanxian:petrified_log",
     "yuanxian:amber_heart",
-    "yuanxian:gengjin_mother"
+    "yuanxian:gengjin_mother",
+    "yuanxian:rolling_mill",
+    "yuanxian:ore_grinder",
+    "yuanxian:extraction_kettle",
+    "yuanxian:plating_bath",
+    "yuanxian:etching_table",
+    "yuanxian:crystal_tower"
   ]
 }

@@ -24,7 +24,8 @@ public final class PhysicalForgeInteractions {
         if (!requestsDirectUse(event.getEntity().isShiftKeyDown(), event.getHand(), event.getItemStack())) return;
         var state = event.getLevel().getBlockState(event.getPos());
         if (state.is(ModBlocks.FORGING_ANVIL.get()) || state.is(ModBlocks.FORGING_TABLE.get())
-                || state.getBlock() instanceof FoundryStationBlock)
+                || state.getBlock() instanceof FoundryStationBlock
+                || state.getBlock() instanceof com.example.yuanxian.industry.MachineBlock)
             event.setUseBlock(TriState.TRUE);
     }
 }

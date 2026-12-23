@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "yuanxian:low_grade_spirit_stone"
+    },
+    {
+      "item": "yuanxian:low_grade_spirit_stone"
+    },
+    {
+      "item": "yuanxian:low_grade_spirit_stone"
+    },
+    {
+      "item": "yuanxian:herbal_residue"
+    },
+    {
+      "item": "yuanxian:ore_sludge"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:spirit_soil",
+    "count": 4
+  }
+}

@@ -11,26 +11,21 @@
       "array_tier": "none",
       "recipes": {
         "yuanxian:qi_moqing_ingot": {
-          "minecraft:iron_ingot": 4,
-          "minecraft:charcoal": 2,
-          "yuanxian:green_vein_jade": 1,
-          "yuanxian:edge_tempering_sand": 1
+          "yuanxian:bonded_steel": 4,
+          "yuanxian:jade_powder": 2
         },
         "yuanxian:qi_tingyu_ingot": {
           "minecraft:copper_ingot": 3,
-          "yuanxian:tin_ingot": 1,
-          "yuanxian:ochre_boar_clay_plate": 1,
-          "yuanxian:dew_blossom": 1
+          "yuanxian:tin_ingot": 1
         },
         "yuanxian:qi_chixia_ingot": {
-          "yuanxian:chitong_ingot": 4,
+          "yuanxian:red_plate": 4,
           "yuanxian:redplate_scale": 2,
           "yuanxian:sunroot": 1
         },
         "yuanxian:blood_spirit_ingot": {
           "yuanxian:xuantie_ingot": 4,
-          "yuanxian:blood_berry": 2,
-          "#yuanxian:forging_materials/bone_qi_refining": 1
+          "yuanxian:blood_paste": 4
         }
       }
     },
@@ -39,23 +34,19 @@
       "array_tier": "none",
       "recipes": {
         "yuanxian:gengjin_ingot": {
-          "yuanxian:gengjin_sand": 16
+          "yuanxian:gold_granule": 4
         },
         "yuanxian:zhuji_baiqing_lingyun_ingot": {
-          "yuanxian:chitong_ingot": 4,
-          "yuanxian:springcup_shell": 2,
-          "yuanxian:spring_calcium_bead": 1,
-          "#c:spirit_stones/medium_grade": 2
+          "yuanxian:xuantie_ingot": 3,
+          "yuanxian:silver_ingot": 1,
+          "yuanxian:green_vein_jade": 1
         },
         "yuanxian:zhuji_yuheng_yizhuang_ingot": {
-          "yuanxian:qi_tingyu_ingot": 2,
-          "minecraft:gold_ingot": 2,
-          "yuanxian:green_vein_jade": 2,
-          "yuanxian:spiritual_ink": 1
+          "yuanxian:jade_circuit": 4,
+          "yuanxian:tide_crystal": 1
         },
         "yuanxian:zhuji_wuyao_yeque_ingot": {
-          "yuanxian:xuantie_ingot": 3,
-          "yuanxian:blood_spirit_ingot": 1,
+          "yuanxian:magnetic_spine": 4,
           "minecraft:obsidian": 1,
           "#yuanxian:forging_materials/bone_foundation_establishment": 1
         }
@@ -66,24 +57,19 @@
       "array_tier": "condensed",
       "recipes": {
         "yuanxian:jindan_jinwu_ingot": {
-          "yuanxian:xuantie_ingot": 2,
-          "minecraft:gold_ingot": 2,
-          "yuanxian:red_furnace_vine": 2,
-          "yuanxian:saltbill_crystal": 1,
-          "#c:spirit_stones/high_grade": 1
+          "yuanxian:xuantie_ingot": 3,
+          "minecraft:gold_ingot": 1,
+          "minecraft:magma_block": 1
         },
         "yuanxian:jindan_taiyin_ingot": {
-          "yuanxian:zhuji_baiqing_lingyun_ingot": 2,
-          "#yuanxian:forging_materials/moon_metal": 2,
-          "yuanxian:frost_plume": 2,
+          "yuanxian:frost_plate": 4,
+          "yuanxian:frost_plume": 1,
           "yuanxian:tide_salt_sac": 1
         },
         "yuanxian:jindan_zixiao_ingot": {
-          "yuanxian:xuantie_ingot": 2,
-          "yuanxian:chitong_ingot": 2,
-          "#yuanxian:forging_materials/lightning_crystal": 2,
-          "yuanxian:talisman_lightning": 1,
-          "yuanxian:tide_shrimp_spring_joint": 1
+          "yuanxian:thunder_core": 4,
+          "yuanxian:tide_shrimp_spring_joint": 1,
+          "yuanxian:thunder_crystal": 1
         }
       }
     },
@@ -92,24 +78,19 @@
       "array_tier": "stellar",
       "recipes": {
         "yuanxian:yuanying_xinghe_ingot": {
-          "yuanxian:meteoric_iron_ingot": 4,
-          "minecraft:lapis_lazuli": 2,
-          "yuanxian:star_dew_grass": 1,
-          "#yuanxian:forging_materials/core_nascent_soul": 1
+          "yuanxian:star_filament": 4,
+          "yuanxian:silver_wire": 2
         },
         "yuanxian:yuanying_jiuse_ingot": {
-          "yuanxian:zhuji_baiqing_lingyun_ingot": 2,
-          "minecraft:glass": 2,
+          "yuanxian:nine_light_grid": 4,
           "yuanxian:echo_beast_crystal_chips": 2,
-          "#yuanxian:forging_materials/sea_crystal": 2,
-          "minecraft:glowstone_dust": 1
+          "minecraft:glowstone_dust": 1,
+          "minecraft:glass": 2
         },
         "yuanxian:yuanying_qingdi_ingot": {
-          "minecraft:copper_ingot": 3,
-          "yuanxian:tin_ingot": 1,
+          "minecraft:copper_ingot": 4,
           "yuanxian:ningyuan_log": 1,
-          "#yuanxian:forging_materials/tree_resin": 2,
-          "yuanxian:ningyuan_fruit_high": 1
+          "yuanxian:ningyuan_fruit_low": 1
         }
       }
     },
@@ -118,22 +99,17 @@
       "array_tier": "stellar",
       "recipes": {
         "yuanxian:huashen_taixu_ingot": {
-          "yuanxian:yuanying_xinghe_ingot": 2,
-          "yuanxian:meteoric_iron_ingot": 2,
-          "minecraft:shulker_shell": 1,
+          "yuanxian:void_ring": 4,
           "yuanxian:echo_beast_whole_spike": 1
         },
         "yuanxian:huashen_xuanji_ingot": {
-          "yuanxian:zhuji_wuyao_yeque_ingot": 2,
+          "yuanxian:xuantie_ingot": 2,
           "yuanxian:meteoric_iron_ingot": 2,
-          "yuanxian:green_vein_jade": 2,
-          "yuanxian:river_guard_pivot_tenon": 1
+          "minecraft:obsidian": 1
         },
         "yuanxian:huashen_dari_ingot": {
-          "yuanxian:jindan_jinwu_ingot": 2,
-          "yuanxian:meteoric_iron_ingot": 1,
+          "yuanxian:solar_core": 4,
           "minecraft:netherite_scrap": 1,
-          "yuanxian:buttress_mantis_resin": 2,
           "#yuanxian:forging_materials/sun_amber_heat": 1
         }
       }
@@ -235,6 +211,89 @@
         "yuanxian:green_vein_jade": 2,
         "yuanxian:star_dew_grass": 2
       }
+    },
+    {
+      "output": "yuanxian:rolling_mill",
+      "count": 1,
+      "realm": "yuanxian:qi_refining",
+      "array_tier": "none",
+      "costs": {
+        "minecraft:iron_ingot": 4,
+        "minecraft:copper_ingot": 2,
+        "minecraft:redstone": 1,
+        "minecraft:stone_bricks": 2,
+        "minecraft:piston": 2,
+        "#minecraft:planks": 2
+      }
+    },
+    {
+      "output": "yuanxian:ore_grinder",
+      "count": 1,
+      "realm": "yuanxian:qi_refining",
+      "array_tier": "none",
+      "costs": {
+        "minecraft:iron_ingot": 6,
+        "minecraft:copper_ingot": 2,
+        "minecraft:redstone": 1,
+        "minecraft:stone_bricks": 2,
+        "minecraft:cobblestone": 4
+      }
+    },
+    {
+      "output": "yuanxian:extraction_kettle",
+      "count": 1,
+      "realm": "yuanxian:qi_refining",
+      "array_tier": "none",
+      "costs": {
+        "minecraft:iron_ingot": 4,
+        "minecraft:copper_ingot": 2,
+        "minecraft:redstone": 1,
+        "minecraft:stone_bricks": 2,
+        "yuanxian:qi_tingyu_ingot": 1,
+        "minecraft:cauldron": 1
+      }
+    },
+    {
+      "output": "yuanxian:plating_bath",
+      "count": 1,
+      "realm": "yuanxian:qi_refining",
+      "array_tier": "none",
+      "costs": {
+        "minecraft:iron_ingot": 4,
+        "minecraft:copper_ingot": 6,
+        "minecraft:redstone": 1,
+        "minecraft:stone_bricks": 2,
+        "yuanxian:qi_moqing_ingot": 1
+      }
+    },
+    {
+      "output": "yuanxian:etching_table",
+      "count": 1,
+      "realm": "yuanxian:foundation_establishment",
+      "array_tier": "none",
+      "costs": {
+        "minecraft:iron_ingot": 4,
+        "minecraft:copper_ingot": 2,
+        "minecraft:redstone": 1,
+        "minecraft:stone_bricks": 2,
+        "yuanxian:zhuji_baiqing_lingyun_ingot": 1,
+        "yuanxian:silver_wire": 4,
+        "minecraft:lapis_lazuli": 2
+      }
+    },
+    {
+      "output": "yuanxian:crystal_tower",
+      "count": 1,
+      "realm": "yuanxian:golden_core",
+      "array_tier": "condensed",
+      "costs": {
+        "minecraft:iron_ingot": 4,
+        "minecraft:copper_ingot": 8,
+        "minecraft:redstone": 1,
+        "minecraft:stone_bricks": 2,
+        "yuanxian:jindan_jinwu_ingot": 1,
+        "minecraft:glass": 4
+      }
     }
   ],
   "utility_recipes": [
@@ -284,6 +343,15 @@
         "yuanxian:chitong_ingot": 2,
         "yuanxian:green_vein_jade": 1,
         "minecraft:compass": 1
+      }
+    },
+    {
+      "output": "yuanxian:workshop_blueprint",
+      "count": 1,
+      "costs": {
+        "minecraft:paper": 3,
+        "yuanxian:green_vein_jade": 1,
+        "minecraft:redstone": 1
       }
     }
   ]

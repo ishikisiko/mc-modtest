@@ -756,7 +756,7 @@ public final class BeastTideRuntime {
         return 1;
     }
 
-    private static int supply(ServerPlayer player) {
+    public static int supply(ServerPlayer player) {
         var city = currentCity(player).orElse(null);
         var sim = WorldSimRuntime.sim().orElse(null);
         String item = BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).toString();

@@ -82,6 +82,11 @@ public final class ArrayTerminalProjection {
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         var mc = Minecraft.getInstance();
+        if (mc.screen == null && mc.player != null && mc.level != null
+                && mc.player.getMainHandItem().getItem() instanceof com.example.yuanxian.industry.WorkshopBlueprint) {
+            renderWorkshop(event, mc);
+            return;
+        }
         if (mc.screen instanceof QiankunTerminalScreen qiankun) {
             hitOwner = null;
             hits = List.of();
@@ -146,6 +151,29 @@ public final class ArrayTerminalProjection {
             buffers.endBatch(LINES);
             hitOwner = screen;
             hits = List.copyOf(points);
+        } finally {
+            pose.popPose();
+        }
+    }
+
+    private static void renderWorkshop(RenderLevelStageEvent event, Minecraft mc) {
+        var cells = com.example.yuanxian.industry.WorkshopBlueprint.preview(mc.player.getMainHandItem(), mc.level);
+        if (cells.isEmpty()) return;
+        var pose = event.getPoseStack();
+        var buffers = mc.renderBuffers().bufferSource();
+        var camera = event.getCamera().getPosition();
+        pose.pushPose();
+        try {
+            pose.translate(-camera.x, -camera.y, -camera.z);
+            var out = buffers.getBuffer(LINES);
+            for (var cell : cells) {
+                if (!mc.level.hasChunkAt(cell.pos()) || cell.pos().distSqr(mc.player.blockPosition()) > 96*96) continue;
+                var actual = mc.level.getBlockState(cell.pos());
+                if (cell.matches(actual)) continue;
+                if (!actual.isAir()) box(pose, out, cell.pos(), 1f, .29f, .18f, .82f);
+                else if (!cell.air()) corner(pose, out, cell.pos(), .48f, .95f, .75f);
+            }
+            buffers.endBatch(LINES);
         } finally {
             pose.popPose();
         }

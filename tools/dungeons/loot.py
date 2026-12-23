@@ -71,6 +71,7 @@ def generate(config, out):
     ingots = {t["realm"]: t["recipes"] for t in source("forging/ingots.json")["tiers"]}
     recipes = source("alchemy/rules.json")["recipes"]
     materials = {item for tier in ingots.values() for recipe in tier.values() for item in recipe}
+    materials.update(item for recipe in source("forging/industry.json")["recipes"] for item in recipe["inputs"])
     materials.update(item for recipe in recipes for item in recipe["ingredients"])
     allowed = {
         "meals": {"yuanxian:" + meal["id"] for meal in source("kitchen/rules.json")["meals"]},

@@ -17,7 +17,10 @@ public record ForgedMaterialTier(Tiers vanilla, float getSpeed, int getUses, Res
     }
 
     @Override public float getAttackDamageBonus() { return vanilla.getAttackDamageBonus(); }
-    @Override public TagKey<Block> getIncorrectBlocksForDrops() { return vanilla.getIncorrectBlocksForDrops(); }
+    @Override public TagKey<Block> getIncorrectBlocksForDrops() {
+        var grade = MaterialGrades.forIngot(ingot.toString());
+        return grade == null ? vanilla.getIncorrectBlocksForDrops() : grade.incorrect();
+    }
     @Override public int getEnchantmentValue() { return vanilla.getEnchantmentValue(); }
     @Override public Ingredient getRepairIngredient() {
         return Ingredient.of(BuiltInRegistries.ITEM.getOptional(ingot).orElseThrow());

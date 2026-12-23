@@ -91,7 +91,9 @@ def language_outputs(root=ROOT):
         path=root/f'src/main/resources/assets/yuanxian/lang/{lang}.json'
         current=json.loads(path.read_text());current.update({k:v[i] for k,v in LANG.items()});current.update(names)
         if lang == 'zh_cn':
+            from tools.forging import industry_assets
             current.update(acquisition.minerals.language(root))
+            current.update(industry_assets.language(root))
             current.update(ZH)
             current.update(armor_sets.language(armor_sets.pieces(root),workshop.STAGES,workshop.STAGE_NAMES))
             current.update(content.lang(root,workshop.STAGES,workshop.STAGE_NAMES))

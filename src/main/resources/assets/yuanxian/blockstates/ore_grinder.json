@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=north,part=0": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 0
+    },
+    "facing=north,part=1": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 0
+    },
+    "facing=north,part=2": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 0
+    },
+    "facing=east,part=0": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 90
+    },
+    "facing=east,part=1": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 90
+    },
+    "facing=east,part=2": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 90
+    },
+    "facing=south,part=0": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 180
+    },
+    "facing=south,part=1": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 180
+    },
+    "facing=south,part=2": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 270
+    },
+    "facing=west,part=1": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 270
+    },
+    "facing=west,part=2": {
+      "model": "yuanxian:block/ore_grinder_0",
+      "y": 270
+    }
+  }
+}

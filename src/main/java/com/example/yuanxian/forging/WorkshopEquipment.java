@@ -54,10 +54,15 @@ public final class WorkshopEquipment {
     public static void refresh(ItemStack stack){
         var craft=craft(stack).orElseThrow();var r=record(stack);var rules=WorkshopRules.get();
         stack.set(DataComponents.MAX_DAMAGE,baseDurability(stack));
+        if (stack.has(ModDataComponents.MATERIAL_GRADE.get())) {
+            var base = WeaponUpgrade.base(stack);
+            if (craft.tool()) stack.set(DataComponents.TOOL, base.get(DataComponents.TOOL));
+            else if (craft.armor()) MaterialGrades.copyAttributes(stack, base, true);
+        }
         if(craft.weapon()){
             var before=stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,ItemAttributeModifiers.EMPTY);
             var entries=new ArrayList<>(before.modifiers());entries.removeIf(e->e.modifier().id().equals(ATTACK));
-            if (WeaponUpgrade.recast(stack)) {
+            if (WeaponUpgrade.recast(stack) || stack.has(ModDataComponents.MATERIAL_GRADE.get())) {
                 var base = WeaponUpgrade.base(stack).getAttributeModifiers().modifiers();
                 entries.removeIf(entry -> base.stream().anyMatch(replacement ->
                         replacement.attribute().equals(entry.attribute()) && replacement.modifier().id().equals(entry.modifier().id())));
@@ -84,6 +89,7 @@ public final class WorkshopEquipment {
     }
     public static String amount(double n){return java.math.BigDecimal.valueOf(n).setScale(3,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();}
     public static void tooltip(ItemStack stack,List<Component> lines){
+        MaterialGrades.tooltip(stack, lines);
         var craft=craft(stack);if(craft.isEmpty())return;
         var r=record(stack);var rules=WorkshopRules.get();
         var upgraded = WeaponUpgrade.recastMetal(stack);

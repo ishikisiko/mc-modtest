@@ -24,7 +24,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
     public static final int WIDTH = 316, HEIGHT = 238;
     public static final int OUTPUT_X = 275, OUTPUT_Y = 126, INVENTORY_X = 77, INVENTORY_Y = 159;
     public static final String TEXT = "screen.yuanxian.ingot_forge.";
-    public static final int UPGRADE_VIEW = 2000, RECAST_BUTTON = 2001, REFINE_BUTTON = 2002;
+    public static final int UPGRADE_VIEW = 2000, RECAST_BUTTON = 2001, REFINE_BUTTON = 2002, REGRADE_BUTTON = 2003;
     private static final int WEAPON_SLOT = 1, PLAYER_START = 2;
 
     private enum Status { READY, COMPLETE, TAKE_RESULT, NEED_REALM, NEED_ARRAY, BUSY, MISSING, NEED_TIER,
@@ -35,6 +35,10 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
     private final SimpleContainer result = new SimpleContainer(2);
     private final DataSlot status = DataSlot.standalone();
     private final DataSlot upgradeView = DataSlot.standalone();
+    private final DataSlot remaining = DataSlot.standalone();
+    private ItemStack working = ItemStack.EMPTY;
+    private long finishAt;
+    private static final String ENERGY = "YuanxianForgeCredit";
 
     public IngotForgeMenu(int id, Inventory inventory) {
         this(id, inventory, null);
@@ -49,7 +53,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
         });
         addSlot(new Slot(result, WEAPON_SLOT, 35, 64) {
             @Override public boolean isActive() { return upgrades(); }
-            @Override public boolean mayPlace(ItemStack stack) { return upgrades() && WeaponUpgrade.supported(stack); }
+            @Override public boolean mayPlace(ItemStack stack) { return upgrades() && upgradeable(stack); }
             @Override public int getMaxStackSize() { return 1; }
             @Override public void setChanged() { super.setChanged(); status.set(Status.READY.ordinal()); }
         });
@@ -61,6 +65,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
         }
         addDataSlot(status);
         addDataSlot(upgradeView);
+        addDataSlot(remaining);
     }
 
     public static boolean open(ServerPlayer player, BlockEntity station) {
@@ -89,6 +94,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int button) {
         if (!(player instanceof ServerPlayer server) || station == null || player.containerMenu != this
                 || !stillValid(player)) return false;
+        if (!working.isEmpty()) return false;
         if (button == UPGRADE_VIEW) {
             if (!weapon().isEmpty()) return finish(Status.TAKE_WEAPON);
             if (!output().isEmpty()) return finish(Status.TAKE_RESULT);
@@ -97,6 +103,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
         }
         if (upgrades()) {
             return switch (button) {
+                case REGRADE_BUTTON -> beginRegrade(server);
                 case RECAST_BUTTON -> upgrade(server, WeaponUpgrade.RECAST);
                 case REFINE_BUTTON -> upgrade(server, WeaponUpgrade.REFINE);
                 default -> false;
@@ -111,8 +118,66 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
         if (!reachedRealm(server, recipe)) return finish(Status.NEED_REALM);
         var forged = recipe.result();
         if (!pay(server, recipe.costs())) return finish(Status.MISSING);
+        recipe.returns().forEach((key, count) ->
+                server.getInventory().placeItemBackInInventory(com.example.yuanxian.industry.IndustryRules.stack(key, count)));
         result.setItem(0, forged);
         return finish(Status.COMPLETE);
+    }
+
+    private static boolean upgradeable(ItemStack stack) {
+        return MaterialGrades.piece(stack) != null || WeaponUpgrade.supported(stack);
+    }
+
+    public int remaining() { return remaining.get(); }
+
+    private Status checkGrade(ServerPlayer player, boolean complete) {
+        if (!output().isEmpty()) return Status.TAKE_RESULT;
+        var grade = MaterialGrades.current(weapon());
+        if (grade == null || grade.next() == null || weapon().getCount() != 1) return Status.NO_UPGRADE;
+        var recipe = IngotRecipes.metal(grade.metal());
+        var blocked = stationStatus(recipe.minimumTier());
+        if (blocked != Status.READY) return blocked;
+        if (!reachedRealm(player, recipe)) return Status.NEED_REALM;
+        var costs = new java.util.LinkedHashMap<String, Integer>();
+        costs.put(grade.next().component(), MaterialGrades.piece(weapon()).cost());
+        int credit = Math.max(0, station.getPersistentData().getInt(ENERGY));
+        int required = grade.watts() * MaterialGrades.seconds();
+        int perStone = com.example.yuanxian.industry.IndustryRules.config().energyPerStone();
+        int stones = Math.max(0, Math.ceilDiv(required - credit, perStone));
+        if (stones > 0) costs.put("#c:spirit_stones/low_grade", stones);
+        var source = SpiritStoneSources.open(player);
+        var paid = ForgingCosts.plan(source.copies(), costs);
+        if (paid.isEmpty()) return Status.MISSING;
+        if (!complete) return Status.READY;
+        var upgraded = MaterialGrades.advance(weapon());
+        if (!source.commit(paid.get())) return Status.MISSING;
+        station.getPersistentData().putInt(ENERGY, credit + stones * perStone - required);
+        station.setChanged();
+        result.setItem(WEAPON_SLOT, ItemStack.EMPTY);
+        result.setItem(0, upgraded);
+        return Status.COMPLETE;
+    }
+
+    private boolean beginRegrade(ServerPlayer player) {
+        var state = checkGrade(player, false);
+        if (state != Status.READY) return finish(state);
+        working = weapon().copy();
+        finishAt = player.level().getGameTime() + MaterialGrades.seconds() * 20L;
+        return finish(Status.READY);
+    }
+
+    @Override public void broadcastChanges() {
+        if (!working.isEmpty() && inventory.player instanceof ServerPlayer player) {
+            long left = finishAt - player.level().getGameTime();
+            if (!stillValid(player) || !ItemStack.matches(working, weapon())) {
+                working = ItemStack.EMPTY;
+            } else if (left <= 0) {
+                working = ItemStack.EMPTY;
+                status.set(checkGrade(player, true).ordinal());
+            }
+            remaining.set(working.isEmpty() ? 0 : (int) Math.ceilDiv(left, 20));
+        }
+        super.broadcastChanges();
     }
 
     private boolean upgrade(ServerPlayer player, int action) {
@@ -185,7 +250,7 @@ public final class IngotForgeMenu extends AbstractContainerMenu {
         var original = stack.copy();
         boolean moved;
         if (index < PLAYER_START) moved = moveItemStackTo(stack, PLAYER_START, slots.size(), true);
-        else if (upgrades() && weapon().isEmpty() && WeaponUpgrade.supported(stack))
+        else if (upgrades() && weapon().isEmpty() && upgradeable(stack))
             moved = moveItemStackTo(stack, WEAPON_SLOT, WEAPON_SLOT + 1, false);
         else if (index < PLAYER_START + 27) moved = moveItemStackTo(stack, PLAYER_START + 27, slots.size(), false);
         else moved = moveItemStackTo(stack, PLAYER_START, PLAYER_START + 27, false);
