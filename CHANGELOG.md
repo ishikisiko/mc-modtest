@@ -7,6 +7,15 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.223.0
+
+- 野外十八座小结构全部重做。瓦垄、栏杆、窗棂、匾额和绳索都照原设计做到 1/16 格，旧版用整块台阶和半砖拼的屋檐、桥栏和塔身都换掉了。
+- 林溪歇脚棚、赭溪望兽台、贝脊引航灯和板根雨帘屋旁边的水湾现在有水，避雨亭旁多了一道从石槽里跌下来的泉水。
+- 码头桩和桥墩会一直接到水底。结构四周留出坡面，和原来的山坡、海床接得上。
+- 珊瑚看潮窗改成一道双扇水门，门上有玻璃亮子，室内是干的。
+- 换食木桶、砖灶、拨灯铜柄、吊台、竹筏和笺牌的用法不变，部分宝箱挪了位置。
+- 这些变化只出现在新建的世界里。
+
 ## 0.222.0
 
 - 新增锻轧机、筛磨机、萃炼釜、浸镀槽、刻阵台和凝晶塔。工单可以从目标成品逐层安排备料，沿用现有物流接口、传输管和机关傀儡。JEI 可查工位、材料、工时和副产物。
