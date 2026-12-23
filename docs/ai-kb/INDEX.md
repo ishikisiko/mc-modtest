@@ -120,6 +120,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 [工坊产线与装备材阶](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/)是设计稿，列出六种新设备与现有工位的配方分工，可[对照精简前后八张订单的工期](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/#compare)。[网页源文件](../features/previews/ingot-production-20261223.html)含五境定阶件、联产、五行供能和排程推演。
 
+[炼器委托与工坊包建](https://assets.ishiki333hhh.win/previews/workshop-commission-20261223/)讨论不自搭产线的玩法，比较按件代工、任务换货、以产抵款、留城托管和上门安装。[网页源文件](../features/previews/workshop-commission-20261223.html)含六机稿的十五种锭、八张工单和独立费用试算，均为提案。
+
 [州城药铺与炼器交易](../features/herb-and-forge-commerce-preparation.md)记录 0.190.0 的订单、限购、报价和器物特性入口，也保留此前的配方备忘。
 
 [城镇与宗门供货声誉及高级物资功法解锁设计](../features/supply-reputation-unlocks.md)记录 0.191.0 的八城统一商行信誉 0–20 档（`5 境界 × 4 品质` 交错排列，上境天阶高于下境黄阶）、八城四阶特供货架、天衡殿按 `tierOf(r, g)` 准入与定向寻书，以及分宗 4 档/总舵 8 档/主宗 12 档月度分批采购、细化琳琅阁和外宗客卿传法。

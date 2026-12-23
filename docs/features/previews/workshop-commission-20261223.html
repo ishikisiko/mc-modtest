@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>源仙 · 炼器委托与工坊包建</title>
+<style>
+:root{
+  --paper:#f5f4ee;--panel:#fffefa;--rule:#d8dfd6;--ink:#183636;--sub:#516663;
+  --dark:#153c3c;--green:#136953;--mint:#e5f0e7;--amber:#90501f;--wheat:#f9edda;
+  --blue:#376989;--ice:#e6eff5;
+  color:var(--ink);background:var(--paper);
+  font:15px/1.68 "Source Sans 3","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+body{min-width:1180px;margin:0}
+h1,h2,h3,h4,p,ol,ul{margin:0}
+h1,h2{font-family:"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;line-height:1.42}
+h1{font-size:34px}
+h2{font-size:26px}
+h3{font-size:18px;margin-bottom:7px}
+h4{font-size:15px;margin-bottom:5px}
+b,strong,th{font-weight:650}
+ol,ul{padding-left:22px}
+li+li{margin-top:5px}
+p+p{margin-top:7px}
+small,.muted{color:var(--sub);font-size:13px;line-height:1.65}
+small{display:block}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{color:var(--amber)}
+input,select,button{font:inherit;color:inherit;accent-color:var(--green)}
+select,button,input[type=number]{border:1px solid #c3d2ca;border-radius:6px;padding:5px 11px;background:white;font-size:14px}
+button,select,input[type=range],input[type=checkbox],summary{cursor:pointer}
+button{white-space:nowrap}
+button:hover,select:hover{border-color:var(--green);background:#f0f5ee}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+button.text{padding:0 4px;background:none;border:none;color:var(--green)}
+button.text:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #ba7830;outline-offset:2px}
+.wrap{width:94%;max-width:1550px;margin:auto}
+nav{background:var(--dark);position:sticky;top:0;z-index:5}
+nav .wrap,.line,.row,.tags,.switch{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+nav .wrap,.line{justify-content:space-between}
+nav .wrap{height:56px;color:#fff5d7}
+nav .row{gap:18px}
+nav a{color:#dce8dd;text-decoration:none;font-size:14px}
+nav a:hover{color:#ffd9a8}
+nav b{font-size:17px;letter-spacing:.08em}
+nav span{font-size:13px;color:#c6ddd1}
+section,header,[id]{scroll-margin-top:75px}
+header{padding:24px 0 17px}
+header p{margin-top:5px;color:var(--sub)}
+section+section{border-top:1px solid #cbd5cd;margin-top:34px;padding-top:22px}
+.card,.panel{background:var(--panel);border-radius:10px;border:1px solid var(--rule);min-width:0}
+.card{padding:18px 20px}
+.panel{overflow:hidden}
+.trio,.pair,.cost-grid,.lead{display:grid;gap:14px}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lead{grid-template-columns:minmax(360px,33%) 1fr;align-items:stretch}
+.cost-grid{grid-template-columns:minmax(345px,30%) 1fr;align-items:start}
+#catalogue{min-width:216px}
+#project{margin-top:12px}
+#project td{padding-top:6px;padding-bottom:6px}
+#project td:first-child{width:140px;color:var(--sub)}
+#project .tag,#station .tag{font-size:13px}
+#station td:first-child{width:140px}
+#station .tag{margin-right:4px}
+#supply{margin-bottom:7px}
+#costs .card h3{line-height:1.5}
+#setting{padding:15px 19px}
+#setting .check{display:flex;gap:6px;align-items:center;margin-top:8px}
+#setting .check input{margin:0;height:16px;width:16px}
+#setting .check span{font-size:13px}
+.gap{margin-top:14px}
+.gap-sm{margin-top:7px}
+.intro{margin:5px 0 15px;color:var(--sub)}
+.dark{background:var(--dark);color:white;border-color:var(--dark)}
+.dark small{color:#cbe0d8}
+.dark select{background:#24514d;color:#fff;border-color:#63938a;min-width:211px}
+.dark button{color:white;border-color:#678e83;background:#27514d;flex:1}
+.dark button:hover{background:#38655f}
+.dark button[aria-pressed=true]{background:#fcf3dc;color:var(--dark);border-color:#fcf3dc}
+img{image-rendering:pixelated}
+.metal{width:44px;height:44px;background:#0e302f;padding:4px;border-radius:6px}
+.switch{gap:6px}
+.goal{font-size:23px;line-height:1.36;color:#fcf1ca;margin:15px 0 4px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:11px;border-top:1px solid #ffffff38;padding-top:11px}
+.metrics b{font-size:25px;font-weight:600;line-height:1.3}
+.route{display:flex;gap:15px;align-items:flex-start;border-bottom:1px solid var(--rule);padding:13px 18px}
+.route:last-child{border:0}
+.route .who{flex:0 0 120px}
+.route p{font-size:14px}
+.route small{margin-top:3px}
+.route b{font-size:16px}
+.route:first-child{background:#eef6ed}
+.route h4{color:var(--green);margin:0}
+.tag{display:inline-block;font-size:13px;border-radius:4px;padding:2px 7px;margin:2px 3px 2px 0;background:var(--mint);color:var(--green);white-space:nowrap}
+.tag.plain{background:#edf0eb;color:#445b55}
+.note{border-left:3px solid var(--green);background:var(--mint);border-radius:0 6px 6px 0;padding:11px 14px;font-size:14px;line-height:1.7}
+.faint{background:#f3f5ed;padding:10px 13px;border-radius:6px;font-size:14px}
+.tone{color:var(--green)}
+.band{border-top:3px solid #2b7764}
+.band.blue{border-top-color:var(--blue)}
+.band.gold{border-top-color:#bb844c}
+.compact{font-size:14px}
+.prose{padding:15px 19px}
+summary{font-weight:600;color:var(--green)}
+details[open] summary{margin-bottom:9px}
+.cost-grid label{font-size:14px}
+#setting input[type=range]{width:100%;margin:6px 0}
+#setting label.line{margin-top:10px}
+#setting input[type=number]{width:82px;padding:3px 6px;text-align:right}
+#setting select{width:100%;margin-top:5px}
+#setting output{color:var(--green);font-weight:600}
+#setting hr{border:none;border-top:1px solid var(--rule);margin:12px 0}
+.bill{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bill>div{border:1px solid var(--rule);background:#f4f6f2;padding:12px 14px;border-radius:7px}
+.bill b{display:block;font-size:24px;color:var(--green);line-height:1.5}
+.bill small{line-height:1.5}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+th,td{padding:9px 11px;text-align:left;vertical-align:middle;border-bottom:1px solid #dfe6df}
+th{font-size:13px;color:var(--sub);background:#f1f4ef}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+td:last-child.num,th.num{text-align:right;white-space:nowrap}
+.total{color:var(--green);font-size:17px;font-weight:650}
+.plot{width:31%}
+.track{height:14px;display:flex;border-radius:3px;overflow:hidden;background:#edf1ec}
+.track span{display:block;height:100%}
+.capital{background:#356e88}
+.fees{background:#bc8240}
+.goods{background:#288166}
+.legend{font-size:13px;color:var(--sub);gap:16px;justify-content:flex-end}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.shareNumbers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:8px 0 12px}
+.shareNumbers>div{border-right:1px solid var(--rule)}
+.shareNumbers>div:last-child{border:0}
+.shareNumbers b{font-size:23px;color:var(--green);display:block}
+.batch{display:flex;gap:8px;align-items:center;margin:9px 0}
+.batch .unit{width:50px;height:49px;border-radius:6px;background:#26504d;display:grid;place-items:center}
+.batch img{width:37px;height:37px}
+.batch .unit:last-child{border:1px solid #e1b576;background:#805431;margin-left:13px}
+.shareGrid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:14px}
+#repay .dark p{font-size:14px}
+#repay .dark strong{color:#ffe8ad}
+#repay .card h3{margin-bottom:4px}
+#repay .note{margin-top:7px}
+#repay .case{margin-top:6px;border-top:1px solid #dfe6df;padding-top:8px}
+.alt{color:var(--amber);background:var(--wheat);padding:2px 8px;border-radius:4px;font-size:13px}
+.foot{border-top:1px solid #ced9d0;margin-top:28px;padding:16px 0 36px}
+.foot p{font-size:13px;color:var(--sub)}
+#handoff{min-width:0}
+#station td:first-child{font-weight:600}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <b>源仙　/　工坊委托</b>
+  <div class="row">
+    <a href="#choices">委托范围</a><a href="#tasks">用任务换货</a><a href="#repay">拿货抵设备款</a><a href="#costs">费用试算</a>
+    <a href="#handoff">整线交付</a><a href="#terms">结算规则</a>
+    <a href="https://assets.ishiki333hhh.win/previews/ingot-production-20261223/" target="_blank" rel="noopener">六设备方案 ↗</a>
+  </div>
+  <span>讨论稿 · 尚未实装</span>
+</div></nav>
+<main class="wrap">
+<header id="choices">
+  <h1>玩家可以把哪些炼器工序交给工坊</h1>
+  <p>玩家只要告诉铁匠想拿什么、要几件，就能看到包料到手价和取货时间。想自己做一部分时再指定从哪道工序接手。长期要货的玩家还可以买下整条线。</p>
+</header>
+<section>
+  <div class="lead">
+    <div class="card dark">
+      <div class="line"><img id="icon" class="metal" alt=""><select id="material" aria-label="选择材料和流派"></select></div>
+      <div class="switch gap" id="target">
+        <button data-qty="4">一把剑</button><button data-qty="24">四件防具</button>
+      </div>
+      <h2 class="goal" id="goal"></h2>
+      <small id="grade"></small>
+      <div class="metrics" id="metrics"></div>
+      <small class="gap-sm">六机稿从零库存制备锭料的数量，包含上游工序，不含造机和最终锻造。燃料与供能另计。</small>
+    </div>
+    <div class="panel" id="routes" aria-live="polite"></div>
+  </div>
+  <div class="note gap" id="partial"></div>
+  <div class="trio gap compact">
+    <article class="card band">
+      <h3>散客也能下第一单</h3>
+      <p>达到目标境界后，玩家可以去同境或更高境界的州城铁匠铺下单。铁匠用店里的器谱接常规装备单，散客无须先造设备、给商行供货或加入宗门。</p>
+      <p>本人专属的传承、剧情凭证仍按原获取条件核验。委托完成后，玩家不会自动学会店里的器谱。</p>
+    </article>
+    <article class="card band blue">
+      <h3>自己造一半也能委托</h3>
+      <p>玩家可以只委托一道工序，也可以指定从哪种中间品接着做。工坊先核对玩家实交的材料，删掉已经完成的加工步骤，按剩余材料与工钱报价。</p>
+      <p>锻好一把剑后，如果只想保留原流派继续升档，可以直接委托覆锻需要的定阶件。已有装备不必交给店家。</p>
+    </article>
+    <article class="card band gold">
+      <h3>同一材阶保留相同的成长空间</h3>
+      <p>常规全包单交付标准下品。想要更高品质可以加价约名匠，按目标品质报价并验收。无论来源，套装效果、本体特性以及适用的精炼、补铸、覆锻规则都一致。</p>
+      <p>材阶决定装备基础值，品质另算。高品质单可以等档期，普通单不要求先刷商行信誉。</p>
+    </article>
+  </div>
+</section>
+<section id="tasks">
+  <h2>用一次冒险换一件装备，或接手一间停工的作坊</h2>
+  <p class="intro">建议把这两类委托放在江湖榜，散修也能接。以下用西漠的雷砂作坊举例，地点和目标按各州现有特产替换。任务难度跟成品的境界和材阶走。</p>
+  <div class="pair">
+    <article class="card">
+      <div class="line"><h3>急单：抢回一车雷砂</h3><span class="alt">适合只想拿一把剑的人</span></div>
+      <ol class="compact gap-sm">
+        <li>金丹玩家在西漠铁匠铺选定紫霄雷宸剑。缺灵石时，可改接店家发布的同档寻货单，先看任务位置、报酬和替代方案。</li>
+        <li>按线索找到失散的驮队，击退守在货车旁的同境敌人，护送载货驮兽抵达最近的驿站。沿途不要求玩家采矿、制符或摆设设备。</li>
+        <li>回到铁匠铺，在事先列明的报酬中选一项：标准剑一把、紫霄雷髓锭四枚，或将本次约定的报酬抵在一套防具的委托款里。选剑就直接拿成品。中途失败可重接或改付灵石，尚未交割的报酬不入账。</li>
+      </ol>
+      <p class="faint gap">这是专门的同境寻货单。普通巡城、交面包仍按原奖励结算。任务货物被追回后归商队；玩家只领一次选定报酬，不另发灵石或安装抵扣。</p>
+    </article>
+    <article class="card">
+      <div class="line"><h3>长约：接手旧雷砂坊</h3><span class="alt">适合想拥有现成产线的人</span></div>
+      <ol class="compact gap-sm">
+        <li>工坊因矿道中断而停工。接约时列出可回收的设备、缺失构件、预估补款和交付地点，任务出发前就能看清自己还要补多少钱。</li>
+        <li>打通矿道、救出工匠，守住装运过程。回收的锻轧机、刻阵台或阵基按实物逐项抵扣包建费中的设备部分。修复、接管与迁建由工匠负责。</li>
+        <li>回收物在城内交割。付清剩余设备和安装费用后，玩家可以委托城内工匠看管，也可以迁回洞府接入自己的仓库。每件设备只归属一个地点。</li>
+      </ol>
+      <p class="faint gap">例：一套设备值 2,400，现场抢救回价值 1,200 的实物，设备补款就剩 1,200。还可以拿自己已有的构件继续补足。只想付钱的玩家可直接包建，不必等旧坊事件刷新。</p>
+    </article>
+  </div>
+  <p class="note gap">宗门弟子可用贡献抵当次工钱；散修可以交店家缺的妖丹或地区特产，按柜台当次收货价抵款。抵扣只记在这张合同上，不增设代工货币。工坊需要货物时才接实物，普通委托始终可用灵石结清。</p>
+</section>
+<section id="repay">
+  <div class="line"><h2>商行先把产线搭好，玩家以后用成品抵款</h2><a href="#costs">调整价格、用量和已有设备 ↓</a></div>
+  <p class="intro">适合想拥有整条产线、手上的灵石又不够一次付清的玩家。以紫霄雷髓锭为例，签约时锁定每枚抵价，按实际出货结算。</p>
+  <div class="shareGrid">
+    <article class="card dark">
+      <h3>一炉出四枚锭，怎样分配</h3>
+      <div id="units" class="batch"></div>
+      <p>前三枚进玩家的成品仓，<strong>第四枚交商行抵设备款</strong>。结清以后，四枚全归玩家。不计利息，不催每日交货。停机时不扣款，玩家也可以提前付清。</p>
+      <small class="gap-sm">首付按整线设备标价的 25% 计算，已有合格设备与旧坊回收件优先冲抵首付。每枚锭暂按一批净料成本的四分之一抵款。</small>
+    </article>
+    <article class="card">
+      <div class="line"><h3>按下方预算计算</h3><button id="rescued" class="text">试试用旧坊设备抵首付</button></div>
+      <div id="sharePlan" aria-live="polite"></div>
+    </article>
+  </div>
+  <div class="pair gap compact">
+    <p><b>随时可以付清或退场。</b> 合同期内可以加机器、改接管线。商行垫付的设备暂不能拆卖，交清后解除限制。退出时先完成在制批，商行只收回自己提供的设备。自带的机器、存货和已经分到的产品归玩家。已经交掉的货和已付首付款抵作此前的使用费，不再退还；后续不追收尾款。</p>
+    <p><b>商会只为有下游需求的货物出资。</b> 签约时预留收货量，抵款的锭实际交给商行，不再重复领订单钱和信誉。也可以对接定量收购的丹药与符箓。玩家只签一份包建合同，选择一次付清或拿货抵款，选哪种都交付同一套机器。合同内指定用于抵款的订单由双方约定，其他受托业务不重复占用同一台设备。</p>
+  </div>
+</section>
+<section id="costs">
+  <div class="line"><h2>做多少批以后，包建才更划算</h2><button id="reset" class="text">恢复紫霄示例</button></div>
+  <p class="intro">这里单独用紫霄雷髓做定价试算，每批 4 锭，金额按下品灵石计。数字是可调的建议值，未套用现行商店标价。下表比较一次付清和逐批委托的总花费，已付的钱只影响安装抵扣。上方的以货抵款也会随这里的设置变化。</p>
+  <div class="cost-grid">
+    <aside class="card" id="setting">
+      <h3>未来的用量</h3>
+      <div class="switch" id="presets"><button data-batch="1">4 锭</button><button data-batch="6">24 锭</button><button data-batch="24">96 锭</button></div>
+      <label class="line" for="runs">还要生产 <output id="runLabel"></output></label>
+      <input type="range" id="runs" min="1" max="60" value="6" step="1">
+      <label class="line" for="history">此前已付全额工钱 <output id="historyLabel"></output></label>
+      <input type="range" id="history" min="0" max="30" value="0" step="1">
+      <label class="line" for="assets">已有或从旧坊找回的设备 <output id="assetLabel"></output></label>
+      <input type="range" id="assets" min="0" max="100" value="0" step="10">
+      <hr>
+      <label class="line">每批净料和能耗 <input type="number" id="materialCost" min="4" max="100000" value="200"></label>
+      <label class="line">整线设备总价 <input type="number" id="hardwareCost" min="4" max="1000000" value="2400"></label>
+      <label class="line" for="supply">自己的产线怎样补料</label>
+      <select id="supply"><option value="20">全交商队，均价加 20%</option><option value="10">一半交商队，均价加 10%</option><option value="0">自己备料，按原价计</option></select>
+      <label class="check"><input id="managed" type="checkbox"><span>买下后先留在州城，每批另付 15% 看管费</span></label>
+    </aside>
+    <div class="card" aria-live="polite">
+      <div class="bill" id="bill"></div>
+      <div class="row legend gap">
+        <span><i class="capital"></i>补齐设备</span>
+        <span><i class="fees"></i>工钱或安装</span>
+        <span><i class="goods"></i>未来用料与能耗</span>
+      </div>
+      <div class="gap-sm" id="totals"></div>
+      <div class="note gap" id="finding"></div>
+      <div class="gap compact" id="account"></div>
+      <small class="gap">两条自有产线按相同设备、相同采购方式比较。只算到锭，不含装备装配费、自己搭线的时间、未来优化与售卖副产物的收益。代购与看管费分别按净料成本计算。费用按整枚下品灵石计。</small>
+    </div>
+  </div>
+  <div class="pair gap compact">
+    <article class="card">
+      <h3>付过的工钱可以抵安装费</h3>
+      <p>每批全包价按净料成本加一份等额工钱试算。净料含燃料和供能，按批均摊。设备按清单补齐，安装调试费按整线设备标价的一半计。每次付清后，基础工钱中实际用灵石支付的一半记在本人、同一家工坊的安装账上，最多抵完安装费。</p>
+      <p>可以先做一件，过很久再决定是否建厂。抵扣不会过期，也不强迫玩家把订单做满。原料款、成品装配费、名匠溢价和任务奖励不计入，抵扣不可折现；施工成功才核销。</p>
+    </article>
+    <article class="card">
+      <h3>一件武器与一整套甲分别怎么付</h3>
+      <p>按示例原价，每批 4 锭的净料成本 200，工钱 200。再请铁匠完成最后的锻造和装配，每件暂按 60 计。标准紫霄雷宸剑报价 <b>460</b>，四件防具共 <b>2,640</b>；只要 24 枚锭则是 <b>2,400</b>。</p>
+      <p>做完这套甲可以抵 600 安装费，此时请工匠包建要再付 3,000。若还从旧坊找回一半设备，则再付 1,800。以上均为默认案的固定示例，不含自有产线开工后的首批原料。</p>
+    </article>
+  </div>
+</section>
+<section id="handoff">
+  <h2>包建要交付一条能实际出货的流水线</h2>
+  <p class="intro">工坊按目标产品开出清单。以基础规模为起点，每个需要的工位配一份。可以只买一段，也能买齐从原料到锭或成器的整线。已有设备能用就原地接入。</p>
+  <div class="panel">
+    <div class="prose line"><h3 id="handoffTitle"></h3><a href="#choices">换一种材料 ↑</a></div>
+    <div id="station"></div>
+  </div>
+  <div class="pair gap compact">
+    <article class="card band"><h3>托管在州城</h3>
+      <p>工坊给玩家保留一条已付清的生产线。玩家定产品、数量和采购上限，工匠负责开炉、补货和装箱。每批按净料成本的 15% 另收看管费。按默认例价，一批 4 锭是 200 料费、40 代购费和 30 看管费，共 270。</p>
+      <p>托管按固定排程和实际入账的物料结算，服务器有人游玩时推进。只生产已下单的数量，仓满或预算用尽就停，不代卖。直接到原城领取，可选付运费送到指定收货箱。</p>
+      <p>首次迁回洞府包含在安装费里。工坊先停接新单，做完在制批，结清存货后转移同一份设备清单，城里的产能随之注销。</p>
+    </article>
+    <article class="card band"><h3>在洞府安装前先验地</h3>
+      <p>用搭建终端在自家选地并旋转预览。施工前核对器谱、炉阵和傀儡权限，清单列出沿用、缺少和需要挪开的设备，标明鼎体、仓口和管线占地。有阻挡、跨越无权限地块或接错仓库时先换位置，不清掉原建筑。</p>
+      <p>全包价包含设备采购、阵体、搬运、接入管线、设置过滤和首张常驻工单。已有可用设备先抵设备，施工费按实际选择的整线或分段方案报价。</p><p>现场交付后不再收看管费，工坊也不锁配方。若以后想把这条线拆成两条，可以取下设备，接回已有管网。</p>
+    </article>
+    <article class="card band blue"><h3>做出第一批再验收</h3>
+      <p>匠师接好进料仓、成品仓、副产物出口、燃料与回流，绑定傀儡并设置缺料暂停。玩家预存第一批材料或委托商队备齐；排程从原料真正跑到目标产物进入本人仓库，才结清施工款。</p>
+      <p>第一批货归玩家，原料只收一次。工坊接线错误由工坊修复；玩家没备料时可以补料续跑。建成的每一台机器都能正常查看、拆走、换方和扩建。</p>
+    </article>
+    <article class="card band gold"><h3>以后只管要多少货</h3>
+      <p>例如设定「紫霄雷髓锭低于 8 枚时补到 24 枚」。傀儡先扣除现货与在途物资，再按整炉计算缺料。玩家只需设一次采购限价和总预算，随时可更改或停止。</p>
+      <p>普通料按商队报价补货。稀缺料可选挂单收购、本人补齐或等到货。缺一件就停对应工序并显示缺口，其他工单继续。采购只买缺料，不会偷换成购买成品。</p>
+    </article>
+  </div>
+  <div class="card gap">
+    <div class="line"><h3>药铺、矿场和符坊也能整线交付</h3><label>参考订单　<select id="catalogue" aria-label="选择联合工单"></select></label></div>
+    <div id="project"></div>
+    <p class="muted gap-sm">按六机稿的八张示例订单列出实际用到的工位。可把一条已有产线扩到另一张订单，现场勘察后只补缺口。采掘站必须依托矿眼，植株照常种植，守城订单仍以真实缺口为准。涉及服务、技能和装备的操作由目标本人按原条件确认。</p>
+  </div>
+  <div class="note gap">包建与自建使用相同的机器。爱好自动化的玩家可以通过优化采购、余热利用、分流和并机来降低成本、扩大产量。其他玩家也能先拿到一条已经跑通的线，再尝试改动其中一段。</div>
+</section>
+<section id="terms">
+  <h2>委托与现有经济怎样衔接</h2>
+  <div class="pair gap compact">
+    <article class="card">
+      <h3>铁匠铺接单和取货</h3>
+      <ul>
+        <li>现有「订单」是城镇向玩家收货。提案新增由玩家向铁匠下单的委托，报价写清交什么、缺什么、保证什么品质、等待多久和能抵多少安装费。</li>
+        <li>有现货直接交付；缺货才排产。每名顾客在同一工坊一次可排一张普通合单，最多一次做齐一套甲。玩家离城后按服务器有人游玩的时间推进，到期回原城领取。商行信誉可缩短排队或争取名匠档期。</li>
+        <li>玩家可委托生产中间品，也能直接预订最终装备。付款时锁定报价与所需实物。未开工可全退，部分开工按已付批次交货，未投入的材料和款项退回。背包满时货留柜台。退出、重复点击、重启不重扣也不重发。</li>
+        <li>铁匠交给玩家的最终成品可正常穿用、修补、强化和转让。店家代打的原件不能再当玩家制造的供货单交回换信誉。玩家买锭后自己锻造，以及买断工坊后实际生产的成品，按正常制造处理。</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>价格、物资和工坊所有权</h3>
+      <ul>
+        <li>正式报价要按六机配方重算净料、燃料和供能，联产物按参考价值分摊，余料不能反复抵价。变更炉方时，委托、商店收购与生产订单一起重算，逐项核对同物回售差价。</li>
+        <li>现行生产订单表里日魄乌金剑基准为 14,203，紫霄雷宸剑为 331。前者对应仍含上品灵石的旧炉方。六机稿已经换料，直接套这两个数会让金丹入门款远贵于高档款。</li>
+        <li>安装时按同一份清单锁定地块、设备、仓储和资金。缺件只收差额，旧坊搬走的设备从原址扣除。失败恢复原有方块和库存；验收后原址不能再领同一套机器。</li>
+        <li>城内托管按有玩家在线的时间结算；洞府生产遵守设备的区块加载规则。两者都按真实库存和供能结算。若当地没有材料，商队只能等货或改用玩家认可的替料。本人的主线凭证和专属传承不能让商队购买。</li>
+      </ul>
+    </article>
+  </div>
+  <details class="card gap compact">
+    <summary>正式落地前，逐项验证这些情况</summary>
+    <ol>
+      <li>零商行信誉、没有机器、没学常规器谱的同境散客，可以用灵石或完成一份对应委托拿到指定标准剑。角色境界不足时不给越境成品。</li>
+      <li>玩家自带部分原料或整批定阶件，代工清单删掉对应需求；同一份原料不会同时当成货款和加工材料扣两次。只委托一段能把产物交回自建下游。</li>
+      <li>用任务换货后不重复发钱。工钱抵扣只冲安装费，旧件只抵设备费。切换城市、取消订单、重新登录都不能重复领折扣。</li>
+      <li>委托搭建后，玩家不手动连管或配置工位即可领到第一批货。托管转为自管后，城里不能继续出货。缺货、断能、仓满、卸载或预算用尽后按原进度恢复。交付后能改成生产其他已解锁的配方。</li>
+      <li>逐笔核对以货抵款的第一炉、最后一炉和退场。已取用的设备与已扣除的成品不能再领一次。</li>
+      <li>同样的装备在不同路线具有相同的材阶、套装效果和成长上限。按实际生产核对自建、包建和长期代工的成本，以及不同品质的转售及交货收益。</li>
+    </ol>
+  </details>
+</section>
+<footer class="foot line"><p>现有基础：州城交易与供货信誉、江湖榜、搭建终端、物流接口和机关傀儡。代工、任务换货、包建、自动采购和六种新设备均为设计提案。</p><a href="#choices">返回选择材料 ↑</a></footer>
+</main>
+<script id="materials" type="application/json">
+{"families":[
+  {"realm":"炼气","tier":"Ⅰ","metal":"青铜锭","part":"锡铜带","input":{"铜锭":3,"锡锭":1},"finish":{"赭背泥甲":1,"凝露花":1},"device":"锻轧机","sword":"青铜听雨剑","set":"青铜听雨","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACUklEQVR42u2Wz2vTYBjHv52t6xiK3Sgiq22ig+IGs9a46U4DLw7BP6DHgf4P28FDD3r07mHHnUUY7KL2VDeQIpYNBu2WmaiUxKwGBps66qF7Y97kedPYUeahL4Qkz0ve7+f58T55I7dvpHGWYwBnPPoAfYA+QLTH67dcz5FuItA65YViQaFg/lIFdMIWALx68VhIp+k6ad//ZvhsT1c+kJEQAXD0iStJbnL1/ZYQ6uG9CQDA+qaG7Ei8I4QQoFhQMHXnls9LJl5CigSYg45ZKSkE9EIMiLwXiZeQQgkpLD554NjZcy6fRTN/H8/UQZRVA82GjW3rEM2G7VyPctcCa8DJO5VfBsBGLp/l5ucVGc9frmEOOiaGBn3f177/BgC8/rhDRsDJu1d8fVPj3nP5rCM+r8iOnYmz0Yid94kH9oFiQfEVHADcnbzK5RgVnauDS5U3J3PA6MULuPzrJwA499CNSK0bZNWzKLiLq6waWJKOAOsTcGJvNmyAEGXem5bduRGpdYPcx94tNSslsW0dhmqHpmWT4qFbMQVEQU1N3wQAvHtbEa5V/mx2BnCnghJPZ2RSpF7f99mqmol4NOYVJxtRCwAWZjLOx9L1JNIZmVvQLayfa2+1g3EZw7VdpI6PUNVMH4QHINKxD7ghjj1BqmomEtIYDsbbYMO13Xaa1C/CsMejMdJ7USvmIBiA17OENMbXSQBA5esP4S+ZqoGI+9dJhTRI0CVGrRt+Fyxv7HGp+AchoVhX54GFmQyWN/ZOLdQNQKgjVa/PhD0R7R/L/yuAP6v2/mIMEGEPAAAAAElFTkSuQmCC","n4":{"s":3,"b":3,"raw":4,"machines":["锻轧机"],"oldStations":["炼器鼎","高炉"],"sec":21},"n24":{"s":3,"b":18,"raw":4,"machines":["锻轧机"],"oldStations":["炼器鼎","高炉"],"sec":71}},
+  {"realm":"炼气","tier":"Ⅱ","metal":"墨钢锭","part":"夹钢条","input":{"渗碳条":3,"锡铜带":1,"淬锋砂":1},"finish":{"青玉粉":2},"device":"锻轧机","sword":"墨青巡霄剑","set":"墨青巡霄","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACE0lEQVR42u2XzUsCQRjGny0xpGJBzMQupdUh8INO1a1TXerarY5179il/6lL0SHqUFEQfpARhpSUrKsJi0aI2HSoXXfcmdk1FDv4wsAyOzu/Z56ZeWdWCoSj6GcMoc8xEDAQ0HcBrh72TUzPUq8cIIKClfUNlhgqJAeJiIhemiDcuDw+4jphJ4AAwP7hAVV5dZ1iNvb5vSirlY5EiARQNvr8XuEoG65hS51WKNmKGPorvOEapgor5OAEtOoHa7qInQPEDs6K/OMz1yF5fLTdCYm3DYl5TgHg9uGCahCPrDqCAkBZeYMvMGU4kc/eC/OAYf3yUhTZ3KsB393bwslVGgCQSJ4BALzuGQvIsjB/6+TxUaTvboSJiAmfji1gbTliwPUww82gdiG69Sx4+xogm9s7lga6CAB4TmYcj9w85+3wqloUrgGU1Qq1+FhglsWs4MDFZ4E5oXxV3AjPzVPbiTVKPdyeVpfZxyceXHJ8GIXn5oUjfMlbd0Ht/V3UpcR1IJNsLbSFWISZVj+bTchjIz+ZrlYXwvyBIFSlgC/StFjPzIRPyTvLVLg9LqrIYyPQanVotToFYj2rSoFrPS8TEgCYjS0aLpyfnCIUjVMf5VIJ4bRpxYKt9aJUTIkoKQoAIBSNI5dKGLb+Fej0ODZE6AK6BezkPkAAQJ4MdhXYyZ1QAkBM8K4AO72U9gQ6+C/4VwK+AX6Q5d3u3ajrAAAAAElFTkSuQmCC","n4":{"s":6,"b":6,"raw":6,"machines":["锻轧机","筛磨机"],"oldStations":["炼器鼎","高炉"],"sec":34},"n24":{"s":6,"b":25,"raw":6,"machines":["锻轧机","筛磨机"],"oldStations":["炼器鼎","高炉"],"sec":130}},
+  {"realm":"炼气","tier":"Ⅲ","metal":"赤霞铜锭","part":"赤纹板","input":{"赤铜锭":2,"夹钢条":2,"朱砂灵墨":1,"血精膏":1},"finish":{"赤甲片":2,"赤阳根":1},"device":"浸镀槽","sword":"赤霞护道剑","set":"赤霞护道","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACg0lEQVR42u2XQWsTQRTH/5PGSkVBsmCzTQiUCj0kSFIpPZVevORmP4AfoQehH0PITRD0JDm3N0FqIOhBqG1Cm5W29iDVdJPqYooloiY7HjazmZmd3WwkpZe8S2Z2J+/3/m9e3kzIUnIeV2kRXLGNAxgHMA4gOkJfNOQ6MqoAPMA3z1aF+d7mjjB//OqEfc8NggzRCT3AQj4lzBMZDfWaBaPVVTpI355gQZAwGQhUyNQlMpqwhoc/SDsuplfm0SwfwqwLvklQBigP5FMpA3l7/e7MBU+vOH6b5UMAwJZBlFmI+sEL+RT2NneQyGiBUAD4UG46g4l+fTEwUx/rOtkwrY6QBeUWFPIp3Ht4H9bxZ8+7es2SHQEAtk2KuSTxrC8+PUKMKwldi+JR+hZeGj+VNUAB+MJVYGZzyX5L2TKIqzjWKyVdc1C7Jz9cuByAu+8yvF6zYFodbJsUizoRVAPAot4Hsucxbh2DG1/PvU2BK0JaXMvh7NgKpTis8fDfto1PzTYA4P33Ljw1UKk2kMvGYUduOH3abuPOXfE9ACRuXhsINq0OdC0qqL4eiYRrxRHbiZIPBABy2Tgq1QbqF38HBjA7q6Hy8Yuz741fWIhPoWZe8Oq9WwAAxbWcxxkfCMuCL3hGw4vSkef5JO3KcE8fIAAo2wZVRoKsdNCrnd7nanYGG9VTYY0MH8lxXDqw+vAeGAA2qqfueJJ2lXBVK6YAsL6su3suF6BKtUotb7vf/ijhqiIk/CHEtkOG84qZ2v+B+x1GQhaCwACwEJ9yx8/3z0NdQgb9DIl8FMtgTpUwHgQb6kr25K2J9WUdrVZbBRka5JuagBsRvQzgMJfSSwGO/xfI9g+/DR7BvGPmuQAAAABJRU5ErkJggg==","n4":{"s":9,"b":9,"raw":13,"machines":["浸镀槽","锻轧机","萃炼釜"],"oldStations":["炼器鼎","合成器","高炉"],"sec":46},"n24":{"s":9,"b":26,"raw":13,"machines":["浸镀槽","锻轧机","萃炼釜"],"oldStations":["炼器鼎","合成器","高炉"],"sec":106}},
+  {"realm":"筑基","tier":"Ⅰ","metal":"白青金锭","part":"白青板","input":{"赤铜锭":3,"锡铜带":1,"泉钙珠":1},"finish":{"泉盏螺壳":2},"device":"浸镀槽","sword":"白青灵金剑","set":"白青凌云","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACSklEQVR42u2XT2sTQRjGfxtbRAkJJKZBbKjSXAqlR8EcPKrFg/gBpGfpyaOfwKOn4tm7IB6kIvEiJMa0pLQs1Jo/RtIIMSQk6Z+UIMTTTmY2k+w2NcRDXhiyO7vM73nezLwza0Rjq0wyPEw4pgKmAiYuYGbM43ela2PcGehqGi9evdSJ6akasRBpB5NgffH86TNtJtwI0MIyiTcAHJ2cKf3JfFW5jwS9lGrHdhFCiJMAkcb7KxHRaYfa4ZGgV/tcI8TwuIHHFkMcnZyJZo9Wx1AcD4MD3F174jgJFbh2wEabVseg1GjTPD2l1GizHJnj814BQPzaYzOVcZyEStplx04p1rm1olJvkvmeB+DwIE8hldT+BQPhrY5BJOjtg8tOt7NlSrVjfpR/C6jVLDhgwfsK0UjOb92YYztbVpxevXKZSr3ZWzES/PAgr6yCGfs6tibcoNRaImTosBgA15fitJlTHsYWQyTzVcWNfK2LcMDPp6+7ff0WXE5/3yp4u7FB2swJIVbqwwH/UKiZLWJmi8xf8zHr6dWtckUtShLc0GXAkKte2sxxezmqOKvUm4QDfn7VelnYzxV5cGcFgD/dS8RTOwpc49xwvRumzRzz19U6MOvpshDy8bPaAmApepMPX/aUd9w4H1QHugCP19dFhyVgIeQDEGCAeGLLcRLub74fuh0PLESWCDkD8cQWa4/u8frdRzdAnM4CwzYjRcS3QtGtS0fgec4DQoRdwHldjipAiFhafXghlxcR4OpcN+5D6T+HTr8L/isBfwG7bCrQ4MjbsQAAAABJRU5ErkJggg==","n4":{"s":5,"b":5,"raw":4,"machines":["浸镀槽","锻轧机"],"oldStations":["炼器鼎","高炉"],"sec":31},"n24":{"s":5,"b":21,"raw":4,"machines":["浸镀槽","锻轧机"],"oldStations":["炼器鼎","高炉"],"sec":110}},
+  {"realm":"筑基","tier":"Ⅱ","metal":"青璧金锭","part":"玉络片","input":{"白青板":2,"金锭":2,"银丝":2,"青玉粉":2,"朱砂灵墨":1},"finish":{"潮晶":1},"device":"刻阵台","sword":"玉衡仪装剑","set":"玉衡仪装","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACG0lEQVR42u2WzWoTURiGnxm6qWAaCEyTghRGQYuhBkezbd3ZCsWVIOQK6h14AW66Fy/AtQsXdmnXFW0RbWNN1bTYmQwEkiwModDjQmecmXPmp4m1LvJBYHLOzHne7z3f+dGu3rrJeYbOOcdYwFjAWMBEhnfEX+BowwoQAGvPHkkdr98fZiK/evrSG0cpQkvYCQXA8uoKANNGcajUW67jiVA6oQ8DL+QuSL+4mDaKVO7dDo4rsjgglldXuDN/iR3nOBEA0O79ULZvvdkK/Z+ZLUlu6HHZe/A0sArebX6V4ABHTTvohrII/aKLwlUgD2Ia+VD7Ysfl2qFD3Zrni9sJ9X3bO4oV4M/7KHCAjbwBliG1R+GSA3drC8pqV9l5ZhuR3fiEnpvKtOxU2XuRZr1SgNPuUyxMctLr0vq9hJKyj0JMIy+1ReGdz9+z74Qt10l1YWa25D/v7rWyHi9aqoCTXhc9NxULfVidA+DJ843M8x3NXhKwvb5JZalKsTDpixgMdB7XFqUPVeA5excAqxxeAWvN+IMpuhMKwBfhtPsMjsPbd63QlsBvP7j+s1U2uHylxH7D/iPgXT+YvZZUAxogPCfMg7qfTXTQaDy4f8Pv32/YIVFwMfYwij0LKkvVX5UdEBGXdTCssiH1vfjYO70AbyrMg3pqcQUAp76UTCS8LLbXNzGv50YCjHIl0wCRZN+/uBOeCXR8Lf+vBPwELrXa/ILdgNAAAAAASUVORK5CYII=","n4":{"s":10,"b":10,"raw":10,"machines":["刻阵台","浸镀槽","锻轧机","筛磨机"],"oldStations":["炼器鼎","合成器","高炉"],"sec":48},"n24":{"s":10,"b":30,"raw":10,"machines":["刻阵台","浸镀槽","锻轧机","筛磨机"],"oldStations":["炼器鼎","合成器","高炉"],"sec":118}},
+  {"realm":"筑基","tier":"Ⅲ","metal":"乌曜金锭","part":"镇磁骨","input":{"玉络片":1,"血灵锭":1,"玄铁锭":2,"磁粉":2},"finish":{"黑曜石":1,"筑基妖兽骨":1},"device":"锻轧机","sword":"乌曜夜阙剑","set":"乌曜夜阙","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACdklEQVR42u2Xz2vTYBjHv0nbdUsyXAmFtYy5uUoZzNXJJnhTBA+C/4AH0f9CEDwIgv+AZ8HDQNHDvHsWvIiuOOoqKyW2HU620Zm1qe3roc27vG/evNkqtZc+EJo0b/L5fp/31xPFTF3AMEPFkGMkYCRg6AKiA3ov8Zwrg8oAkRx4+OSpSIwvlJCFSPrw7HyWub54aYm5Xlu9gmePH0GWDZkAxsn6i5f0xpg2zjQ8v5AJTdf7d2+FIqQCeIf9gANEUCHRsNTzUB58zkzi8NdP+uuN7c08alUL06kZpsvKOwWXoYgyQNzGPHz56jV8+fjBJ2J7M8+0q1UtAEDaTKLSE+WKcKMnQlFPCwdA4Y7doNA9y0IiMYVa1YLqNKE6TaTNJO7fvI1bl9eQNpNU1Or1G93z3R+BY4DMzmdx98E9vHn1Wtg3jt2g54nEFHNv62s+1LkLd+wjAFCivHsZPAjsxnRqBrWqhc5Y3AdmTRwJM0AWl1fQanckDzYC4fv7B6GzgHcvXAljEVXqfCG3QoHeQxa6YTD9HrgUH9t2oAg93h2U3z9/CgUe1g+gGwY9Kr1ZwaffJ6BULIgdxMcDU60bhg+Y5vr/T9P2rcCi3VABQI5tGxOahlhERavdgWM3mJGvGwbzJq87N+7kIgCA5xtbAIBWmwjdh27HsYiKGAfkw3VXLn07+TO3SOGC1Ev3AgIAc5ksJjSt67BS8aWUgZ0iWm3CjPywzYgRUd4p/nN18rteD9yORV2guCLcWSEtqeIaOwP2dgNrjzOVZKViAXOZbCCUgk7chcLOWhERANAnJ70p7BvUT1GqACCy/vsfVfFAoKMPE2/8BXJfAPNCFTNxAAAAAElFTkSuQmCC","n4":{"s":15,"b":20,"raw":16,"machines":["锻轧机","刻阵台","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","合成器","高炉"],"sec":66},"n24":{"s":15,"b":49,"raw":16,"machines":["锻轧机","刻阵台","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","合成器","高炉"],"sec":154}},
+  {"realm":"金丹","tier":"Ⅰ","metal":"日魄乌金锭","part":"日轮片","input":{"渗碳条":1,"赤纹板":1,"玄铁锭":1,"金锭":1,"赤炉藤":1},"finish":{"盐喙结晶":1},"device":"锻轧机","sword":"日魄乌金剑","set":"金乌曜阳","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACVUlEQVR42u2Xz2oaURjFz00lgpOGkUAjumgUFBduUhfFTWgXQUrJJm/QjQ/Q96gP0FcouOkiFBcJdGFDSwISSmOaGWwz00ppOmk01DB0ukjvZK73mz+C4sYDMnMZmN/5znfv3CsrrK1hllrAjDU3MDcwcwOxKb3X8dyzaSfgED/UaynKjCQ25oeIfFm9lsL9rIqubknPnr/8jqA0ggyQsA+vngrj7udTcTxiwtCBTFYwwqIYcGPc2CyToFFxcKmUxpvXJqpbN1evXjTlNHwN8FijiMMNHSTYq3aPodn+5hqI+VW/sVkmq+7qFjqHA3dcycXR0YZQVAUAQuFhy9DhffaDr1zYeFZNQn2yDWun4T5raQPXBKVMFmj3JBZboGY0pWbDwMqFjWI+IcGL+QQquTiqW2lf+M672+pVNUkmEBh9JRdHMZ8AAAEOAJ9OrtDShlDOTQFK6f2XP/4tqNdSAvyuksDl4ArNhiFUS8L/x0+BefUcblm/yGXoPH70AGk1hu2Hv0MnXksbAgAK63Tfjzt33Hvt/C9lwHcVoLG/7Jro6hZKpTSA23h/AgCGEtwL5Xp7eo1MMkZWH7gZeU0cHclLq7CukMBRuFceOIu0Gzb2l1G+Z4VW6QVmV5eg9/rSxKPg0hwAAD4PuJYsI7RCCuqVeWkLfffbjhkA7O4dwLRsmJYNAOhgVYKe9ReFeIPgVN/DNiM3Cbff6OGsvxgK4vr49QfJinoiYqNb8U211xMBRj6S7e4dCClMChjVAAPgcBOTBI57JHMmDRz3VDwV6PyPiVf/AEuqHYbUliAQAAAAAElFTkSuQmCC","n4":{"s":11,"b":12,"raw":15,"machines":["锻轧机","浸镀槽","萃炼釜"],"oldStations":["炼器鼎","合成器","高炉"],"sec":58},"n24":{"s":11,"b":29,"raw":15,"machines":["锻轧机","浸镀槽","萃炼釜"],"oldStations":["炼器鼎","合成器","高炉"],"sec":122}},
+  {"realm":"金丹","tier":"Ⅱ","metal":"霜华月髓锭","part":"霜纹板","input":{"日轮片":2,"寒铁锭":2,"冷淬液":1},"finish":{"寒翎":1,"潮蟹盐囊":1},"device":"凝晶塔","sword":"太阴霜华剑","set":"太阴霜华","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACP0lEQVR42u2XMWgTURjHf2cuSAcHaUEKgkI6dCutQy0cmqEVSioRIxWULl27Cl0CWnBsRxeHgBQFBYvBOogOEepSsdFRTbQpVYkdolY4SlvOod7z7t17d6ekxiF/eOSFu/d+/+97j/e9M46fHKaVOkCL1TbQNtByA+Y+z+94+sa/yIAjNUqLd1RmfrtqwkHkm/j141sANLaTvpfSY5eUmfgbA4FIhi9eBiA/kQkdqDIRx0AAqIsyjmQTUQYcN8K5yTOR0Ovzj3z/r05mmSkUyU9kfM+e3r0tTIQZEHA5tYmkye72jhJ87vQJ0X/w7KXW7C8ThhkFlzV9c0H0Z6fGmSkUfVCVqtV10U+ljrL8fDl0EzphGyuRNLly4x4AhzoOauFzhaLoHztymFq9IeDf198JvhkG37S3fBHHlRcO+ODywWSq4Jv2lm+C2alxEbUrOXp3vb3pVqXdE31gCZz8tWmerFSVUXXs7nAhc0r5TN5sujX3pl57FI8MpAJgADthhu5qV6NDvQxafQxafWx8WePN+5oWHihGpXKFdH8PIwMpkQk7YYqUqyLu6u5kdKiXF6sbAOLX1bfPdcIKkrYauia84K7uTpbervqAXujiwkPlXPK6a/cAgJXNke7vES9UvtrKgTqYrB9rH0LLsSmlx1kq3gf2TJTKFWqf6jTqHxk7fzYW1AMk6i4QehBZ2RwAr8orTQXGuZAYAHuZ0EPd5hnjbbEVWYysbE5nxqAJilWOmwn800vpvkDb3wX/lYGfyArvy63Hc/kAAAAASUVORK5CYII=","n4":{"s":14,"b":16,"raw":18,"machines":["凝晶塔","锻轧机","浸镀槽","萃炼釜"],"oldStations":["炼器鼎","合成器","高炉"],"sec":82},"n24":{"s":15,"b":45,"raw":18,"machines":["凝晶塔","锻轧机","浸镀槽","萃炼釜"],"oldStations":["炼器鼎","合成器","高炉"],"sec":251}},
+  {"realm":"金丹","tier":"Ⅲ","metal":"紫霄雷髓锭","part":"叠雷芯","input":{"日轮片":2,"霜纹板":2,"雷砂极片":1,"炼气·引雷符":1},"finish":{"锤虾蓄力节":1,"雷晶":1},"device":"刻阵台","sword":"紫霄雷宸剑","set":"紫霄雷宸","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAChUlEQVR42u2Xz2sTQRTHPyu9SJTYVIJRk1iwUEHSHmIa9OAPcik0SvBUBPVv6LmgggdP/glFBY8StIV4KFgpQpMSkCLapsTYpE1L0CRtia0Iroe6w/7OlrTmkgcDs7Mz+/m+lzdvJtL53su0047QZusI6Ahou4CuQ/qurOpLhxkB2aIxODSsn2NqkoNCJNu9VIEs7WM6hVVEmgmQAcYfPgFgKvXeMCHg94l+sbRu+aFqZYVi4bNBiJ0AEUo1xMz04FIuC0CoN8Gtmys8fV7Uzt8TItnlgCP4jYtlAS/lspRyWbp/B3j1MsnY6ASxaJzXb4KM3QuINR5vsGkOCPjI8FUWPuVsvdV7HIvGAZiemwRgoZAU7/K1Weq1DbbqVRGBrlbgChhgbHQCgCsj3TwafyHGFVHTc5N4vEHqtQ3LbWgLV+z+sHFThHoTwuPbdxIsFJLEonFi0TgPHt9lem6SfG22eSGygyveP0sZ64oSZn00AD5M1cRv/3UprYTfNAfkvv4ILnePo61Vraxonhv174ao5GuzmqRTCZBsS3GxtE7A73MMB3CdOKl5PubfYcAf5vTZM5RX10jPZwzemwpobP7A5e4xhZuB1TYQCov+9QvXWNpepry6BsDuz4ppJTSNgCLCCXz31x/DmBqens8AmHq/r9PQ4w0yFB40jCeTewk4dCkixt59mQEQcLuTUSNgeTFDX39EE4VyqUAikdDArGxm5q1h7KjLQ6W8iNPTUAaECIDNrS3Dop1GdV9n9vZmxfJeYFmK9SL2A/0HbBp+u9NQiNhY/3agQKc3IknJiVO+c5ZQpanWqJsjc3QhOe72tuRlK5dSCZB1Xv73W/GBQzt/TNT2Fy0yKR2l1B6UAAAAAElFTkSuQmCC","n4":{"s":22,"b":24,"raw":22,"machines":["刻阵台","凝晶塔","锻轧机","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","拓符阵","合成器","高炉"],"sec":106},"n24":{"s":23,"b":61,"raw":22,"machines":["刻阵台","凝晶塔","锻轧机","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","拓符阵","合成器","高炉"],"sec":231}},
+  {"realm":"元婴","tier":"Ⅰ","metal":"神木长生锭","part":"木脉束","input":{"锡铜带":2,"铜锭":2,"木珀胶":2},"finish":{"上品凝元果":1},"device":"浸镀槽","sword":"青帝长生剑","set":"青帝长生","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR42u2XS2sTURTHf9MEH2mqoSTEtNKChNokEhRjBaEgdNtP0EURih/Ej+AHcONC6DYI0oWrFsEHFSKT1JBYMzWdxk5DQzWtj3RcpJnOexJt7SYHAjc3d+7/cc+5cyLcvpvkLGOAM44+gT6BPgH/Ke2r6sbCvzig/uWHufkp8x62IbjchCrA40cPLD+8LucBiF0OG+blhmK70bOnb3ByxJXA3PyUBcQtzATSVyLktrYBKJQU3r/6ZCHid1PfLbjcUHj7pWmYCx40KZSMhG7du0YiHjY44pgDdtZ3InJRICtKZEWJsvqD5qUhUskoqWRUW/PtQsDyXCIeZnW57JmEqpfiJ+8qAAbATnTmggdNT3C7I9AST1K+GhRv77d5ZUXJAizma4bvC5lxFlcKXR2fOQldEy8rSgalYr5mUWoXZvVr6ztaEg70knh3rgZYyIwDUFld18ZuwDeHh+3A7Y/g4f3ryA3FlkSnxBZXCgSP5pxsTsTDnK8fQv3Q0XnHq7ic24S00Qm5oVhKyhEUHIHN6i0E5JZAOjRIpAWfj5xwAw/s/9LGlQ8yABOjUc7FfPyUWxSrNVf1jhfRS3GTmdQI1BXwtdXpgSZGj6vADFKs1tjI7RmJ+ny26s1VoALMTk8S86nkdr+3r9PQIL+DQ47WF6s1bmRGeLH00XGNjoDgWYZ6Ep3QE9Dbu7Gz11WtS9Ku46vZ7mWkahXREshVtphJx9tHkyv1CohXX+B3WKjKreP1XsC9AHbdET1fXmN2evLEAXtuSMbGQicK2EtPKACqWwL9j6b0VED7/wv08QcIXwYIjtpJTAAAAABJRU5ErkJggg==","n4":{"s":5,"b":5,"raw":6,"machines":["浸镀槽","锻轧机","萃炼釜"],"oldStations":["炼器鼎","高炉"],"sec":40},"n24":{"s":5,"b":21,"raw":6,"machines":["浸镀槽","锻轧机","萃炼釜"],"oldStations":["炼器鼎","高炉"],"sec":110}},
+  {"realm":"元婴","tier":"Ⅱ","metal":"凝星夜河锭","part":"星晶丝","input":{"陨星铁锭":3,"木脉束":1,"星露液":1,"青金石":2,"冷淬液":1},"finish":{"银丝":2},"device":"凝晶塔","sword":"星河天衣剑","set":"星河天衣","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACdklEQVR42u2XPWgTYRjHf5emFqUpmJrzowQHEUKDkKlDqR2aLBWpTi7ioAgd6iBkcCq0Vty6uRRHt4JaitRFulRoxkBISYcUoUk/0uRCr4GEiMZB7s17yV0+NDUOfeDg5Une9/d//s+9d+8p6vURuhkOuhxnAs4EdF2A85TXr0hj5V84UKm5mJmbtxJTVfWXD6K6Rb2BEFP3bwOwurIh8rvRL5ZOtCPAsgJvIIR6ZciUyxykLReQRAghjQTUAWfm5lld2agDtgK3EaLYCTD1LxLZabknhoDxYIC15XUWFqeZDS+J3/sH3bIIxWEH9wZCRCI7TeFvX4/i83vIHKQFvJDTCD+8CcBseIk7DybE/ws5jeNUwnYXVOz6asTjJ6MA+PweSrrGo2efiG5uM3DhPIWcxngwAEDwXhW8trwu5v8oZtCzKcubsCHc5/eQiB/h83uIbm6L/N5uuqXWGNYfpxKGAEV2oGnlifgRJV37Y/jEiN9kfV0LGsEBSromxu/e3BVjw+aFxWlLsFH5xw/vAUz2yy2oDI9NclL4DmC7rws5jWveoZYqH7x8ybzGty1ZgFInAEAWYQiR4c3iXO9PAFxu1ZQ/0TIU9axcvVLbApFw9fdaVm4HlC+XW+XVy6fV+ckYmWTMFm65C4bHJn+rlpyQo6xn7avMH6LeuEUmGTNP6umps97qOaAAbH39bHKirGcp61n6nA76nA5cbhWXW+XF8ylTpcX8oRjXRu2N1+xlZHIit7dvWbEVSADz+5asVg8kivwiMmxtBG4H2Op5QLiQikc7CmznQFIBGLh4taPAds6EClCR4B0BtnsoPRXo2XfBfyXgF8uQGURTmc8EAAAAAElFTkSuQmCC","n4":{"s":11,"b":13,"raw":11,"machines":["凝晶塔","浸镀槽","锻轧机","萃炼釜"],"oldStations":["炼器鼎","合成器","高炉"],"sec":82},"n24":{"s":12,"b":49,"raw":11,"machines":["凝晶塔","浸镀槽","锻轧机","萃炼釜"],"oldStations":["炼器鼎","合成器","高炉"],"sec":300}},
+  {"realm":"元婴","tier":"Ⅲ","metal":"九曜涵光锭","part":"九曜光栅","input":{"星晶丝":2,"玉络片":2,"木珀胶":1,"星露液":1,"潮晶":1},"finish":{"晶棘碎片":2,"荧石粉":1,"玻璃":2},"device":"刻阵台","sword":"九色琉光剑","set":"九色琉光","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACUElEQVR42u2Xz2sTQRTHv7OESsHotkFacKEaRcwhJQQRRetBGk8KKSXiXyB4rKWXiuDRSxBPQk49FdsccimFYnoKiAYNS7HF0AYSSSChTWygELGQ9VBmspudnd1trfGQB8MMu8v7fN9782vJ5QeP0EuT0GPrC+gL6LkAzyn61nRjctIMaMdoeDL7jCfGYMTBRsSczdy9bnq5fdDCiloSOngff2eZCTsBDP4wNGabJr2QIXmAjWP7Eu7H34BXEpEAx/DuDFB4bF/CSNiHWq4OAEjglykbkgj+OfXWFXxIHmDwkU9HPYUn5TZKxSpuT0/ZrgIG3z5oOYqYwjfXy5h9GgIAXPUTJBebqN36jZh3F2rmyNf3/A/hKjgW/GX4ogEeT6hILjZxL1JBzLvLvhu7NCrcB1jNreC8qAFgh2gG+KvoGQAVAMCLTMfX2lpWvA/Mv54T1txqlscTqqGnUD2cFz13Em5V6rbwUrEKVTXWksIPfW0TPBhQuNGbBKRzO1wR3XBqVMShr82aHkpbOrPBnv/89tXZVkyhtC8VqwZ4twgAqO01EAwoeH4nisjwDdH0IbaHkf/CWQPcymp7DTaenBgHAHxofGHPlhZWIckyN3pTBrLLKVYGKoJOINr0UQYDinCVLC2s8lJPrJYhAaBll1OYDM8ZHJ0b9FhGWS+UO0Dd2C71orNAA4CbjztbZuiawo3KqTXLBUsBHguVmh7uBqqD2UYvOg1ZFvIfN9yChDcgN/cBDQDOK1dcR/W37oQEgCaq37+4lJ4KtP9f8F8J+ANmuRBG8V1a+wAAAABJRU5ErkJggg==","n4":{"s":17,"b":19,"raw":20,"machines":["刻阵台","凝晶塔","浸镀槽","锻轧机","萃炼釜","筛磨机"],"oldStations":["炼器鼎","合成器","高炉"],"sec":109},"n24":{"s":18,"b":49,"raw":20,"machines":["刻阵台","凝晶塔","浸镀槽","锻轧机","萃炼釜","筛磨机"],"oldStations":["炼器鼎","合成器","高炉"],"sec":280}},
+  {"realm":"化神","tier":"Ⅰ","metal":"玄极沉曜锭","part":"重曜骨","input":{"镇磁骨":1,"陨星铁锭":3,"庚金粒":1,"珀油":1},"finish":{"青玉粉":2,"渡卫转榫":1},"device":"镇星鼎","sword":"玄极天尊剑","set":"玄极天尊","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACR0lEQVR42u2XTW8SQRjHf0vAIo3UQCuYmPRQKonGJUgxPXhp0lOjJ7169+7Fz+B38NSPoMcmXk3QVDAx1rRqyUYoyqqroJgu64Hudl9mB7DWeuCfECazu8//ZYbZByWTW+QkEeGEMREwETARED3m+pZrrIybgPUXPhTLOZGYoQlYAPfu3/ZMPt5444zPX8gKH2xoTQASSpdbhfjBbI7NyrZbhJOGEnIUW/klVUoUhobWJKF0A/NdKwHA1rOaZ0misnUbhXx19gPrLyKO64RvpZuffh6MBt/5JdUtIiDAif75a0Pq0sa6FvGQZWfjLlIoLufZfLoFQDKdQntbl29CO3qZYz8WFucw2rrP8QA2+SjngAVwY/ViqPuG1nTitmG0dQ9JcTkfeC6ZTgndB5bgzvV5KbmfWAS/42Q6Nd5JuDZTH7rxjLYudCpybkPkPiCg2psWinC7t50PW1s3eSnWGj2Blzs/PMQicilpZFC1FGtRirW4W/L+Ljv6l9HeBWszdR5qp0LJV7L7ADxpHZYwPuusnNunrGYoFOapVnep1PZE5ZVQAdXeNOx0uLJwmmvxr5hmb3AhC2U149xXqe15yAN1qrsAPNr+Rd/sC937j2ILQC1fojDVcW64evksgOPIJreLu3Ezd5iY+1rf7LvJlTABHhEAhakOptmjrGZ4sNHmu9H9o3eyS4AiS0Ao4t375pGbgm8f9dCeIBqyQaxa5ZUjYgwCGYQNiSL5Z2QBnJlLHYngKC2ZAliy+P5FT3gspJO2/L8S8BsepP23XrbxuwAAAABJRU5ErkJggg==","n4":{"s":19,"b":26,"raw":19,"machines":["锻轧机","刻阵台","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","合成器","高炉"],"sec":99},"n24":{"s":19,"b":64,"raw":19,"machines":["锻轧机","刻阵台","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","合成器","高炉"],"sec":314}},
+  {"realm":"化神","tier":"Ⅱ","metal":"归墟日珀锭","part":"日珀芯","input":{"重曜骨":1,"叠雷芯":1,"日轮片":2,"雷砂极片":1,"炼气·引雷符":1,"珀油":1},"finish":{"下界合金碎片":1,"凝火芯":1},"device":"刻阵台","sword":"大日归墟剑","set":"大日归墟","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACc0lEQVR42u2XzW4SURSAv6GQhr9EqJUWkLIxRd0YX8BE042JC9NufIMmLnwB3fkC3RkXfQKN7n0CSUqMIZUuTICUv6KQlvJTWjIuYKZ3Zu4MY2plw0kmYZgZvu+ce+bei7Jx/w6zDA8zjrnAXGDmAt5r/G1V+KxcVwVUh4Od7ZRMxhDKlIlInWagQcKJKJ1KS3rPq3dl20o4CagAn3efAlDK5g0Xw4morZRMRJAwiDgKiNm5iVquQSjmc7zHXA3vtNLbwWu5BgDpjF//Lp3xUyz09fPD2pl0yCYSKqB4nErvFh6IR/UjnfEbpMxR+HbKm2cJ27dAh5vHXISnM37uPU4QiEdZfvKCYDJNMJnWZbQqJFcXAWj8vuzlm8t+Kj9b9vPAznaKUjZvyb6Wa7CXH7C5FSEQj46B4XXoHADQzOYssnv5AbElhdiSosMBdvf7UgHpuGsZa1kb290I1zI3g8UQsrc24fuXd/GuLBoeWH0YoziR6FVbBOJjue5hUb9HbDxACpZlLx2Ci/oZ/VHXMgQfP7TZ3IoA0Ku2LFC7rhfh5uxtX0P/QpBOpaXPbqGYj0cxH7/aF5wWKq7BIlyWveNipEmYXyG7yDwIAXDeHLK2fovSwdHkyojj4YI0e/NMqGp9IEZ/1LXAzptDqYQRfBn7P47F7BWntcAicVJvO0LE89rRAIDvZaPg7aCqCbhajFSA189XSMUjFgHLxDSBysBafCn1bFdDWQ8omkS5Oobf8LiHmYBM25TYrYZ6FQC+5k4cq/A3QLc7IgXg7ae6I1Q7hGfEw1W42hFtrAWulOVVNqUKoDo10f/YFf9z6PyPiRh/AB0qFKbpir0qAAAAAElFTkSuQmCC","n4":{"s":32,"b":51,"raw":28,"machines":["刻阵台","凝晶塔","锻轧机","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","拓符阵","合成器","高炉"],"sec":160},"n24":{"s":32,"b":92,"raw":28,"machines":["刻阵台","凝晶塔","锻轧机","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","拓符阵","合成器","高炉"],"sec":336}},
+  {"realm":"化神","tier":"Ⅲ","metal":"无相凝虚锭","part":"空相环","input":{"日珀芯":1,"重曜骨":1,"九曜光栅":1,"星晶丝":1,"冷淬液":1,"潜影壳":1},"finish":{"完整啸棘":1},"device":"镇星鼎","sword":"太虚无相剑","set":"太虚无相","icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACjUlEQVR42u2XMWgTURjHf5eegy2GklDBmDQYailZWlKoQokiShG7CIKIigiC4KCDJYN0ESSLwcFRdFAsRXSpYEuHOsWCgzUZjIEKammrhVIptWkoJT2HcK/3LneXRGLjkA8O3t37cr//930v732nHBk8Rz3NRZ2tIaAhoO4C1H/8fs0wVnYzA5oOT8RjVmKqEqBVeEm2jZtt3AwNP3IUoVaSwkQ8RrSzDYDk7DIAkYBHOJ28ckf3VewiTcRjxIYTRr+yGRDwSMBDLl8gly8QCXgk+Fj6GzdvX5d+s40bgI5wFx3hLnzeFuzK4aoE7mRnew4xPpkmFO4jFO6T4AD3bp0BsBVhmwFj2svZjUvHxViPevB0T4mfhQhLARpAtLONXL5gCfw4/0tcSxub+LwtIlLdxifTDPR3k5xZFM9+rOQAePj4te0i1ADev7rvCDdGAwjIQH+35BvtPWgJX/g+aylA1N0ObgYb4Wazg5s3JtVcd7tFt7SxWRZshJrhFW3FM1/mxNgoxAw3wpIziyVgK6gevTH9AE3+zrA+vvspncHb7sfnbeXnWh5lj4v1rYJjBEGfWwL/zm9J88vreZ48mxD3a6sr0rmgmmqi6ZnoPRx0BFtF2ay6eP7gDaei/QBMJafZdzQk5s3RO27FxXIEpUWnQ5tVF81q8R88Nv1ZzGdTGfzsZSo5DcCxaycYHZmAJtUIl05FxdQVawAXrp4XD9oP7CfYuiNibrUoIpWZkwRnUxkuXi7uBaMjE3I0OwJKjmTFoi23FKFDs6lM1WfzwvxX257AqgQKoL14+lISURJVeZjVe6kkAyWZePf2Q01g1QoQIvyBUE1gf9MTKoDmVMPdaEprDm18F/xXAv4AIm4NCVQLzpsAAAAASUVORK5CYII=","n4":{"s":38,"b":61,"raw":31,"machines":["刻阵台","凝晶塔","浸镀槽","锻轧机","萃炼釜","筛磨机"],"oldStations":["炼器鼎","拓符阵","合成器","高炉"],"sec":219},"n24":{"s":38,"b":100,"raw":31,"machines":["刻阵台","凝晶塔","浸镀槽","锻轧机","萃炼釜","筛磨机"],"oldStations":["炼器鼎","拓符阵","合成器","高炉"],"sec":509}}
+], "projects":[
+  {"name":"紫霄防具","order":{"紫霄雷髓锭":24},"s":23,"b":61,"sec":231,"machines":["刻阵台","凝晶塔","锻轧机","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","拓符阵","合成器","高炉"],"raw":22},
+  {"name":"金丹三线","order":{"日魄乌金锭":12,"霜华月髓锭":8,"紫霄雷髓锭":24},"s":25,"b":88,"sec":267,"machines":["刻阵台","凝晶塔","锻轧机","浸镀槽","萃炼釜","筛磨机"],"oldStations":["炼器鼎","拓符阵","合成器","高炉"],"raw":25},
+  {"name":"果园和药铺","order":{"神木长生锭":16,"回灵丹投炉":4,"灵土":8,"矿镐养护":2},"s":12,"b":30,"sec":100,"machines":["浸镀槽","锻轧机","筛磨机","萃炼釜"],"oldStations":["采掘站","合成器","丹炉","炼器鼎","高炉"],"raw":14},
+  {"name":"守城备货","order":{"守城医药":2,"守城军械":2,"守城建材":2},"s":28,"b":43,"sec":69,"machines":["锻轧机","刻阵台","浸镀槽","萃炼釜","筛磨机"],"oldStations":["物流接口","砖灶","拓符阵","炼器鼎","合成器","砧板","高炉"],"raw":27},
+  {"name":"矿场与符坊","order":{"矿镐养护":4,"炼气·引雷符":12,"符阵校版":2,"管线增容":1},"s":24,"b":52,"sec":127,"machines":["刻阵台","浸镀槽","锻轧机","萃炼釜","筛磨机"],"oldStations":["采掘站","拓符阵","合成器","高炉"],"raw":22},
+  {"name":"寒运商队","order":{"封运药材":2,"冷鲜货运":2,"商路加急":1,"培元肥":2},"s":34,"b":52,"sec":108,"machines":["刻阵台","浸镀槽","凝晶塔","锻轧机","萃炼釜","筛磨机"],"oldStations":["物流接口","合成器","砖灶","拓符阵","砧板","高炉"],"raw":33},
+  {"name":"化神工坊","order":{"无相凝虚锭":8,"整套换装":1,"法阵快运":1},"s":40,"b":79,"sec":339,"machines":["刻阵台","凝晶塔","浸镀槽","锻轧机","萃炼釜","筛磨机"],"oldStations":["物流接口","炼器鼎","拓符阵","合成器","高炉"],"raw":31},
+  {"name":"矿场联产","order":{"玄铁锭":24,"回灵丹投炉":2,"神木长生锭":8,"泥砖":8},"s":11,"b":42,"sec":166,"machines":["浸镀槽","锻轧机","筛磨机","萃炼釜"],"oldStations":["丹炉","合成器","炼器鼎","高炉"],"raw":12}
+]}
+</script>
+<script>
+'use strict';
+const {families,projects}=JSON.parse(document.getElementById('materials').textContent);
+const el=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('zh-CN');
+const amounts=(parts,multiplier=1)=>Object.entries(parts).map(([name,n])=>`${name} ×${n*multiplier}`).join('、');
+const tags=(names,cls='')=>names.map(n=>`<span class="tag ${cls}">${n}</span>`).join('');
+const row=(heading,contents)=>`<tr><td>${heading}</td><td>${contents}</td></tr>`;
+const role=(tag,title,desc)=>`<div class="route"><div class="who"><b>${tag}</b></div><div><h4>${title}</h4><p>${desc}</p></div></div>`;
+const textButton=(button,active)=>button.setAttribute('aria-pressed',String(active));
+let quantity=4;
+function pickFamily() {
+  const family=families[Number(el('material').value)];
+  const {realm,tier,metal,part,input,finish,device}=family;
+  const snapshot=family['n'+quantity];
+  const batches=quantity/4;
+  const goal=quantity===4?family.sword:family.set+'四件套';
+  const station=({炼气:'玄枢鼎',筑基:'玄枢鼎',金丹:'凝火鼎',元婴:'镇星鼎',化神:'镇星鼎'})[realm];
+  const personal=['炼气','筑基'].includes(realm)?'普通炼器鼎或玄枢鼎':station;
+  el('goal').textContent=goal;
+  el('icon').src=family.icon;
+  el('grade').textContent=`${realm} ${tier} 档 · ${metal} ×${quantity} · ${batches} 炉`;
+  el('metrics').innerHTML=[
+    [snapshot.s,'道不同工序'],[snapshot.raw,'种原料'],[snapshot.machines.length,'种新设备']
+  ].map(([n,label])=>`<div><b>${n}</b><small>${label}</small></div>`).join('');
+  for(const b of el('target').children) textButton(b,Number(b.dataset.qty)===quantity);
+  const finalStage=quantity===4?'用 4 锭锻造一把剑':'按头、胸、腿、靴分别用 5、8、7、4 锭完成四件甲';
+  el('routes').innerHTML=[
+    role('请店家全包',`领走${goal}`,'交钱或完成指定任务，工坊包料并完成锻造。无需准备原料、摆机器或持有私人炉阵。'),
+    role('只买锭',`领走 ${quantity} 枚${metal}`,`回到自己的工坊，在${personal}按已学器谱${finalStage}。手工加工和后续改造仍按原规则进行。`),
+    role('只买定阶件',`领走 ${quantity} 件${part}`,`自己另备${amounts(finish,batches)}，到${personal}分 ${batches} 炉铸锭，再按器谱锻造。`),
+    role('请工匠包建',`交付一条能做${metal}的产线`,`工匠负责采购、安装和调试。可先留在州城托管，或直接装到洞府。<a href="#handoff">查看这条线要交付的内容 ↓</a>`)
+  ].join('');
+  el('partial').innerHTML=`<b>只缺${device}时：</b>带上${amounts(input)}，请工坊加工一批，领回 4 件${part}，只付这道工序的工钱。${batches>1?'做这套甲共需委托 '+batches+' 批。':''}缺少的原料也可以交给商队代购。`;
+  el('handoffTitle').textContent=`${realm} ${tier} 档 · ${metal}的标准生产线`;
+  const earlier=snapshot.oldStations.map(x=>x==='炼器鼎'?station:x);
+  const supply=snapshot.raw===1?'一种原料':`${snapshot.raw} 类原料`;
+  const hasCool=snapshot.machines.includes('凝晶塔');
+  const print=earlier.includes('拓符阵')?'拓符阵还需装好适用的印头和符模，并核对印主授权。':'';
+  el('station').innerHTML=`<table><tbody>
+    ${row('新设备',tags(snapshot.machines)+'　各一台，按工单自动切换配方。')}
+    ${row('原有工位',tags(earlier,'plain')+'　含对应鼎阵的完整构件。'+print)}
+    ${row('接料和调度','交付仓储、机关傀儡、物流接口、必要的管道、燃料和供能设置。'+(hasCool?'接好冷液回流与备用桶。':'')+'常用配方、过滤规则和收货权限在交付时配置好。')}
+    ${row('首单验收',`生产 ${quantity} 枚${metal}，需要备好${supply}和燃料。六机稿按单机、功率 128 估算为 ${snapshot.b} 批次、${snapshot.sec} 秒，不含采购和安装时间。`)}
+    ${row('成器选项',`需要直接交付${goal}时，报价加上成器所缺的普通器谱、授权与装配耗材。现场验收以成品入仓为准。已学的器谱不重复收费。`)}
+    ${row('能否改建','交付后同样能换方、加机器、调整储备和拆回实物。自动生产仍按玩家已学知识与境界校验。未取得专属资格时可只建到锭。')}
+  </tbody></table>`;
+}
+function pickProject() {
+  const project=projects[Number(el('catalogue').value)];
+  const {s,b,order,machines,oldStations,sec}=project;
+  el('project').innerHTML=`<table><tbody>
+    ${row('目标',amounts(order))}
+    ${row('需用的新设备',tags(machines))}
+    ${row('配套工位',tags(oldStations,'plain'))}
+    ${row('工期参考',`${s} 道工序，共 ${b} 批。原料齐备，按功率 128、每类一个工位推演，约 ${sec} 秒。`)}
+  </tbody></table>`;
+}
+function readInput(id) {
+  const input=el(id);
+  return Math.min(Number(input.max),Math.max(Number(input.min),Math.trunc(Number(input.value)||0)));
+}
+function quote({material,hardware,owned,history,runs,markup,managed}) {
+  const ownedValue=Math.floor(hardware*owned/100);
+  const purchase=hardware-ownedValue;
+  const installation=Math.ceil(hardware/2);
+  const credit=Math.min(installation,Math.floor(history*material/2));
+  const remaining=installation-credit;
+  const setup=purchase+remaining;
+  const servicePerRun=material*2;
+  const ownPerRun=Math.ceil(material*(100+markup)/100);
+  const care=managed?Math.ceil(material*15/100):0;
+  const packagePerRun=ownPerRun+care;
+  const threshold=(cost,perRun)=>{
+    const saving=servicePerRun-perRun;
+    if(saving<=0) return null;
+    return Math.max(1,Math.ceil(cost/saving));
+  };
+  const rows=[
+    {name:'逐批找店家',parts:[0,material*runs,material*runs]},
+    {name:managed?'买下留城托管':'请工匠包建',parts:[purchase,remaining+care*runs,ownPerRun*runs]},
+    {name:'自己搭建',parts:[purchase,0,ownPerRun*runs]}
+  ].map(r=>({...r,total:r.parts.reduce((x,y)=>x+y,0)}));
+  return {purchase,installation,credit,remaining,setup,servicePerRun,ownPerRun,packagePerRun,care,rows,ownedValue,
+    buildAt:threshold(setup,packagePerRun),selfAt:threshold(purchase,ownPerRun)};
+}
+// 还款期每炉实交一枚；最后一枚多出的抵价在当批补料款中找零。
+function sharedLine(q,hardware,material,runs) {
+  const upfront=Math.min(q.setup,Math.max(0,Math.ceil(hardware/4)-q.ownedValue));
+  const outstanding=q.setup-upfront;
+  const price=Math.floor(material/4);
+  const lastBatch=Math.ceil(outstanding/price);
+  const delivered=Math.min(lastBatch,Math.ceil(4*runs/3));
+  const fullBatches=Math.max(0,Math.ceil((4*runs-3*delivered)/4));
+  const gross=delivered+fullBatches;
+  const kept=gross*4-delivered;
+  const balance=Math.max(0,outstanding-delivered*price);
+  const change=Math.max(0,delivered*price-outstanding);
+  const cash=upfront+gross*q.packagePerRun-change;
+  return {upfront,outstanding,price,lastBatch,delivered,gross,kept,balance,change,cash};
+}
+function renderShare(q,hardware,material,runs) {
+  const plan=sharedLine(q,hardware,material,runs);
+  const {upfront,outstanding,price,lastBatch,delivered,gross,kept,balance,change,cash}=plan;
+  const cols=[
+    ['现金首付',fmt(upfront)],['每枚抵款',fmt(price)],
+    ['待抵款项',fmt(outstanding)],['结清需要',fmt(lastBatch)+' 炉']
+  ];
+  const metrics=cols.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
+  const status=balance?`还需抵 ${fmt(balance)} 才能自由拆卖整线。`:'本次生产后已经结清。';
+  const current=outstanding?`为了拿到至少 <b>${runs*4} 枚锭</b>，需要生产 ${fmt(gross)} 炉。商行收 ${fmt(delivered)} 枚，玩家拿 ${fmt(kept)} 枚。含首付与这批用料，实际支出 <b>${fmt(cash)}</b>。${status}`:
+    '现有设备与安装抵扣已覆盖大部分费用，没有待抵的尾款，每炉产物全部归玩家。';
+  const more=change?`最后一枚多抵的 ${fmt(change)} 已从当炉料款扣回。`:'';
+  const total=upfront+lastBatch*q.packagePerRun-Math.max(0,lastBatch*price-outstanding);
+  const full=lastBatch?`若按合同一直开到结清，玩家累计得到 ${fmt(lastBatch*3)} 枚，支出 ${fmt(total)}。`:'';
+  el('sharePlan').innerHTML=`<div class="shareNumbers">${metrics}</div><p class="note">${current}</p>
+    <small class="case">${more}${full} 首付不含首炉原料，每炉另备 ${fmt(q.packagePerRun)}。</small>`;
+}
+function renderCosts() {
+  const runs=readInput('runs'),history=readInput('history'),owned=readInput('assets');
+  const material=readInput('materialCost'),hardware=readInput('hardwareCost');
+  const markup=Number(el('supply').value);
+  const managed=el('managed').checked;
+  const q=quote({material,hardware,owned,history,runs,markup,managed});
+  const scheme=managed?'留城托管':'包建';
+  renderShare(q,hardware,material,runs);
+  el('runLabel').textContent=`${runs} 批 · ${runs*4} 锭`;
+  el('historyLabel').textContent=history+' 批';
+  el('assetLabel').textContent=owned+'%';
+  for(const b of el('presets').children) textButton(b,Number(b.dataset.batch)===runs);
+  el('bill').innerHTML=[
+    ['委托一批',q.servicePerRun,`含料 ${fmt(material)}，工钱 ${fmt(material)}`],
+    ['现在包建',q.setup,`设备 ${fmt(q.purchase)}，安装 ${fmt(q.remaining)}`],
+    ['建好后每批',q.packagePerRun,managed?'含看管费 '+fmt(q.care):markup?`计入 ${markup}% 采购加价`:'直接用自备料']
+  ].map(([label,amount,detail])=>`<div>${label}<b>${fmt(amount)}</b><small>${detail}</small></div>`).join('');
+  const max=Math.max(...q.rows.map(r=>r.total));
+  const classes=['capital','fees','goods'];
+  const labels=['设备','工钱或安装费','用料与能耗'];
+  el('totals').innerHTML=`<table><thead><tr><th>获取方式</th><th>费用构成</th><th>设备</th><th>工钱或安装</th><th>用料</th><th class="num">总计</th></tr></thead><tbody>`+q.rows.map(r=>{
+    const bars=r.parts.map((n,i)=>`<span title="${labels[i]} ${fmt(n)}" class="${classes[i]}" style="width:${100*n/max}%"></span>`).join('');
+    return `<tr><td>${r.name}</td><td class="plot"><div class="track">${bars}</div></td>
+      ${r.parts.map(n=>`<td>${fmt(n)}</td>`).join('')}<td class="total num">${fmt(r.total)}</td></tr>`;
+  }).join('')+'</tbody></table>';
+  const diff=q.rows[1].total-q.rows[0].total;
+  const decision=diff>0?`这 ${runs} 批继续委托，能比${scheme}少花 ${fmt(diff)}。`:diff<0?`这 ${runs} 批改为${scheme}，能比继续委托少花 ${fmt(-diff)}。`:`这 ${runs} 批${scheme}与继续委托花费相同。`;
+  const summary=(name,at)=>at===null?`${name}的每批费用已达到或超过单次委托价。`:
+    `从今天算起，${name}做到第 <b>${fmt(at)} 批</b>（${fmt(at*4)} 锭）时，累计支出不高于继续委托。`;
+  el('finding').innerHTML=`<b>${decision}</b><br>${summary(scheme,q.buildAt)}${q.selfAt===null?'':` 自己搭建的对应门槛是第 ${fmt(q.selfAt)} 批。`}`;
+  el('account').innerHTML=`设备总价 ${fmt(hardware)}，已备实物抵 ${fmt(hardware-q.purchase)}。安装原价 ${fmt(q.installation)}，此前工钱能抵 <b>${fmt(q.credit)}</b>，还需 ${fmt(q.remaining)}。首批用料另计，今天${scheme}并做出首批要备 <b>${fmt(q.setup+q.packagePerRun)}</b>。`;
+}
+const example=families.find(f=>f.metal==='紫霄雷髓锭');
+el('units').innerHTML=Array.from({length:4},(_,i)=>`<span class="unit"><img src="${example.icon}" alt="${i<3?'玩家':'商行'}获得一锭"></span>`).join('');
+el('rescued').onclick=()=>{
+  el('assets').value=50;
+  renderCosts();
+};
+el('catalogue').innerHTML=projects.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+el('catalogue').value=2;
+el('catalogue').onchange=pickProject;
+el('material').innerHTML=families.map((f,i)=>`<option value="${i}">${f.realm} ${f.tier} · ${f.metal}</option>`).join('');
+el('material').value=families.indexOf(example);
+el('material').onchange=pickFamily;
+el('target').onclick=e=>{
+  if(!e.target.dataset.qty) return;
+  quantity=Number(e.target.dataset.qty);
+  pickFamily();
+};
+el('presets').onclick=e=>{
+  if(!e.target.dataset.batch) return;
+  el('runs').value=e.target.dataset.batch;
+  renderCosts();
+};
+el('setting').oninput=renderCosts;
+el('setting').onchange=e=>{
+  if(e.target.type==='number') e.target.value=readInput(e.target.id);
+  renderCosts();
+};
+el('reset').onclick=()=>{
+  for(const control of el('setting').querySelectorAll('input')) control.value=control.defaultValue;
+  el('supply').selectedIndex=0;
+  el('managed').checked=false;
+  renderCosts();
+};
+pickFamily();
+pickProject();
+renderCosts();
+</script>
+</body>
+</html>
