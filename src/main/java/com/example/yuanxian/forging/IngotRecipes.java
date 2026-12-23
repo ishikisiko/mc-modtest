@@ -114,10 +114,8 @@ public final class IngotRecipes {
             }
             for (var element : data.getAsJsonArray("expansion_recipes")) {
                 var spec = element.getAsJsonObject();
-                var minimum = minimumTier(spec);
-                if (minimum == Tier.NONE) throw new IllegalArgumentException("Expansion recipe requires a formed array");
                 recipes.add(make(Operation.EXPAND, spec.get("output").getAsString(), count(spec, "count"),
-                        ResourceLocation.parse(spec.get("realm").getAsString()), minimum,
+                        ResourceLocation.parse(spec.get("realm").getAsString()), minimumTier(spec),
                         spec.getAsJsonObject("costs"), outputs));
             }
             for (var element : data.getAsJsonArray("utility_recipes")) {
