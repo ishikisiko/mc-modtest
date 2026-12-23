@@ -99,6 +99,21 @@ public final class SectForms {
     private int baseHeight(int cell) { return ushort(data.getShort(bases + cell * 2)); }
     private int layerCount(int id) { return ushort(data.getShort(profiles[id] - 2)); }
 
+    /** 仅判断脚下是否为建筑施工格；同一列更低的天然洞穴不在保护范围内。 */
+    public boolean builtFloor(int x, int y, int z) {
+        if (x < 0 || z < 0 || x >= width || z >= depth || y < 0) return false;
+        int cell = z * width + x, id = reference(cell), relative = y - baseHeight(cell);
+        int offset = profiles[id], end = offset + LAYER_BYTES * layerCount(id);
+        for (; offset < end; offset += LAYER_BYTES) {
+            int bottom = ushort(data.getShort(offset));
+            if (relative < bottom) return false;
+            if (relative < bottom + ushort(data.getShort(offset + 2))) {
+                return !materials.get(ushort(data.getShort(offset + 4))).landform();
+            }
+        }
+        return false;
+    }
+
     public void visit(int x, int z, boolean landform, Visitor visitor) {
         if (x < 0 || z < 0 || x >= width || z >= depth) return;
         int cell = z * width + x, id = reference(cell), base = baseHeight(cell);

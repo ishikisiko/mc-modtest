@@ -9,9 +9,12 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.zip.GZIPInputStream;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -24,49 +27,106 @@ class SectColumnProfilesTest {
         }
     }
 
+    private static Set<String> lanterns() throws Exception {
+        var result = new HashSet<String>();
+        try (var source = BuiltinResources.open("data/yuanxian/sect_blueprints/court_components.json.gz");
+             var stream = new GZIPInputStream(source)) {
+            var banks = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonArray();
+            for (var entry : banks) {
+                var bank = entry.getAsJsonObject();
+                var shapes = bank.getAsJsonArray("shapes");
+                for (int shape = 0; shape < shapes.size(); shape++) {
+                    if (shapes.get(shape).getAsJsonObject().get("light").getAsInt() > 0)
+                        result.add("yuanxian:" + bank.get("id").getAsString() + "[shape=" + shape + "]");
+                }
+            }
+        }
+        return result;
+    }
+
+    private static boolean fixture(String state) {
+        return state.startsWith("yuanxian:scripture_shelf[") || state.startsWith("yuanxian:linlang_counter[");
+    }
+
+    private static boolean interiorEdit(String before, String after, Set<String> lamps) {
+        if (before.equals("minecraft:air"))
+            return fixture(after) || lamps.contains(after) || after.startsWith("minecraft:chain[")
+                || after.startsWith("minecraft:dark_oak_fence[");
+        if (fixture(before)) return after.equals("minecraft:air");
+        if (lamps.contains(before)) return lamps.contains(after) || after.equals("minecraft:air");
+        return before.equals("minecraft:spruce_planks") && after.startsWith("minecraft:spruce_door[")
+            || before.equals("minecraft:cut_sandstone") && after.equals("minecraft:ochre_froglight");
+    }
+
     @Test void everyPlacementColumnMatchesTheAuthoredGeometryAndLandform() throws Exception {
         var layouts = json("data/yuanxian/sect_blueprints/catalog.json").getAsJsonArray("layouts");
-        assertFalse(layouts.isEmpty());
+        assertEquals(18, layouts.size());
+        var lamps = lanterns();
+        assertFalse(lamps.isEmpty());
         for (var layout : layouts) {
             String resource = layout.getAsJsonObject().get("resource").getAsString();
             var spec = json("data/" + resource.replace(':', '/'));
             var form = spec.getAsJsonObject("form");
-            if (form == null) continue;
             int width = spec.getAsJsonArray("size").get(0).getAsInt();
             int depth = spec.getAsJsonArray("size").get(2).getAsInt();
-            var runtime = SectForms.read(width, depth, spec.get("max_y").getAsInt(), form);
+            int height = spec.get("max_y").getAsInt() + 1;
+            var runtime = SectForms.read(width, depth, height - 1, form);
             String layoutId = spec.get("id").getAsString().split(":", 2)[1];
             Path original = Path.of("blueprints/sects/forms").resolve(layoutId).resolve("form.bin.gz");
-            byte[] author;
-            try (var gzip = new GZIPInputStream(Files.newInputStream(original))) { author = gzip.readAllBytes(); }
-            assertEquals(form.get("runs").getAsInt() * 10, author.length, layoutId);
-            for (boolean landscape : List.of(false, true)) {
-                var indices = new HashMap<String,Integer>();
-                var materials = form.getAsJsonArray("materials");
-                for (int i = 0; i < materials.size(); i++) {
-                    var material = materials.get(i).getAsJsonObject();
-                    if (material.get("landform").getAsBoolean() == landscape)
-                        assertNull(indices.put(material.get("state").getAsString(), i));
+            ByteBuffer input;
+            try (var gzip = new GZIPInputStream(Files.newInputStream(original))) {
+                input = ByteBuffer.wrap(gzip.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
+            }
+            // 同名石材可同时用于山体和建筑，两种施工层分别索引。
+            var indices = Map.of(false, new HashMap<String, Integer>(), true, new HashMap<String, Integer>());
+            var materials = form.getAsJsonArray("materials");
+            var names = new String[materials.size() + 1];
+            names[0] = "minecraft:air";
+            for (int i = 0; i < materials.size(); i++) {
+                var material = materials.get(i).getAsJsonObject();
+                names[i + 1] = material.get("state").getAsString();
+                assertNull(indices.get(material.get("landform").getAsBoolean()).put(names[i + 1], i + 1));
+            }
+            // 加灯和迁移设施会分割原始分段。按格比对，只有明确的室内施工可以不同。
+            int[] expected = new int[height], actual = new int[height];
+            int[] runs = {0};
+            for (int z = 0; z < depth; z++) for (int x = 0; x < width; x++) {
+                Arrays.fill(expected, 0);
+                Arrays.fill(actual, 0);
+                while (input.hasRemaining() && input.getShort(input.position()) == x
+                        && input.getShort(input.position() + 2) == z) {
+                    input.position(input.position() + 4);
+                    int bottom = input.getShort(), count = input.getShort();
+                    Arrays.fill(expected, bottom, bottom + count, input.getShort() + 1);
                 }
-                var expected = MessageDigest.getInstance("SHA-256");
-                var input = ByteBuffer.wrap(author).order(ByteOrder.LITTLE_ENDIAN);
-                for (int i = 0; i < author.length; i += 10) {
-                    int material = Short.toUnsignedInt(input.getShort(i + 8));
-                    if (materials.get(material).getAsJsonObject().get("landform").getAsBoolean() == landscape)
-                        expected.update(author, i, 10);
-                }
-                var actual = MessageDigest.getInstance("SHA-256");
-                var row = ByteBuffer.allocate(10).order(ByteOrder.LITTLE_ENDIAN);
-                for (int z = 0; z < depth; z++) for (int x = 0; x < width; x++) {
-                    row.putShort(0, (short)x).putShort(2, (short)z);
-                    runtime.visit(x, z, landscape, (bottom, end, state) -> {
-                        row.putShort(4,(short)bottom).putShort(6,(short)(end-bottom)).putShort(8,indices.get(state).shortValue());
-                        actual.update(row.array());
+                for (var layer : indices.entrySet()) {
+                    boolean land = layer.getKey();
+                    runtime.visit(x, z, land, (bottom, end, state) -> {
+                        Arrays.fill(actual, bottom, end, layer.getValue().get(state));
+                        runs[0]++;
                     });
                 }
-                assertArrayEquals(expected.digest(), actual.digest(), layoutId + " landform=" + landscape);
+                if (Arrays.equals(expected, actual)) continue;
+                for (int y = 0; y < height; y++) if (expected[y] != actual[y]) {
+                    String before = names[expected[y]], after = names[actual[y]];
+                    assertTrue(interiorEdit(before, after, lamps),
+                        layoutId + " " + x + "," + y + "," + z + " " + before + " -> " + after);
+                }
             }
+            assertFalse(input.hasRemaining());
+            assertEquals(form.get("runs").getAsInt(), runs[0]);
+            for (var shelf : spec.getAsJsonArray("shelves")) checkFloor(runtime, shelf.getAsJsonObject());
+            checkFloor(runtime, spec.getAsJsonObject("linlang"));
         }
+    }
+
+    private static void checkFloor(SectForms runtime, JsonObject fixture) {
+        var p = fixture.getAsJsonArray("reader");
+        int x = p.get(0).getAsInt(), y = p.get(1).getAsInt(), z = p.get(2).getAsInt();
+        assertTrue(runtime.builtFloor(x, y - 1, z));
+        assertFalse(runtime.builtFloor(x, y, z));
+        assertFalse(runtime.builtFloor(x, -1, z));
+        assertFalse(runtime.builtFloor(-1, y - 1, z));
     }
 
     @Test void rejectsInvalidReferencesAndCountsBeforePlacement() {

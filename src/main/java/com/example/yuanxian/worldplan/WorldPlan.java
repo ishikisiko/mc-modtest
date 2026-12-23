@@ -150,6 +150,15 @@ public final class WorldPlan {
     public Qianzhen qianzhen(){return qianzhen;}
     public List<SectSite> sectSites(){return sectSites;}
     public List<SectSite> builtSectSites(){return builtSectSites;}
+    public boolean onSectBuilding(int x, int y, int z) {
+        for (var site : builtSectSites) {
+            int localX = x - site.x(), localZ = z - site.z();
+            if (localX < 0 || localX >= site.width() || localZ < 0 || localZ >= site.depth()) continue;
+            var terrain = rules.sects.layout(site.blueprintId()).terrain;
+            return terrain.hasForm() && terrain.forms().builtFloor(localX, y - 1 - site.baseY(), localZ);
+        }
+        return false;
+    }
     public Optional<SectSite> sectSite(String id){return Optional.ofNullable(sectById.get(id));}
     public Optional<SectSite> sectAtGate(int x,int z){return sectSites.stream().filter(s->s.gateX()==x&&s.gateZ()==z).findFirst();}
     public boolean intersectsSects(int minX,int minZ,int maxX,int maxZ){

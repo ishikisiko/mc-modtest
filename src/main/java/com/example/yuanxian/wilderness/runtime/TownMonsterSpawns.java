@@ -58,6 +58,7 @@ final class TownMonsterSpawns {
             var plan = generator.plan();
             if ((reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)
                     && level.getServer().getWorldData().worldGenOptions().generateStructures()) {
+                if (plan.onSectBuilding(x, pos.getY(), z)) return true;
                 var site = generator.dungeons().at(pos);
                 if (site != null) {
                     var local = site.local(pos);

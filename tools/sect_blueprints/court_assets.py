@@ -1,15 +1,31 @@
 """Export the authored partial-block shapes and shades used in the sect courts."""
 from __future__ import annotations
 
+from collections import defaultdict
+from dataclasses import dataclass
 import gzip
 import json
 from pathlib import Path
 
 from lord_manors.generate import model
 from province_capitals.regional.v2.common import write_json
+from language_assets import language_text, load_language
 
 
 BANK_SIZE = 32
+ROOT = Path(__file__).resolve().parents[2]
+TEXTURE = 'yuanxian:block/sect_courts/'
+LABELS = {'tile': '宗门檐瓦', 'frame': '宗门格扇', 'stone': '宗门石构', 'wood': '宗门木构',
+          'carving': '宗门雕构', 'lacquer': '照月漆木'}
+
+
+@dataclass
+class CourtAssets:
+    states: dict[str, str]
+    lanterns: set[str]
+    pendants: dict[str, str]
+    lacquer: dict[str, str]
+    lighting: dict
 
 
 def block_state(index):
@@ -26,6 +42,12 @@ def surface_model(boxes, materials):
             textures[key] = materials[key]['side']
         textures['particle'] = next(value for key, value in textures.items() if key != 'particle')
         for element in component.get('elements', ()):
+            for data in element['faces'].values():
+                light = materials[data['texture'][1:]].get('face_light')
+                if light:
+                    data['neoforge_data'] = {'block_light': light, 'sky_light': light,
+                                             'ambient_occlusion': False}
+                    element['shade'] = False
             for face in ('up', 'down'):
                 data = element['faces'].get(face)
                 if data is None:
@@ -47,7 +69,59 @@ def physics(boxes, materials):
     }
 
 
-def export_court_assets(source: Path, out: Path):
+def component_groups(materials, profiles, rules):
+    # 同一注册方块的 32 个 shape 共用一个中文名。按用途分组后建立作者索引到运行时的映射。
+    palette = {TEXTURE + family + '_' + role: (family, role)
+               for family in rules['lanterns'] for role in ('field_tile', 'rolled_tile', 'cut_stone',
+               'dark_timber', 'lattice_wood', 'lacquer', 'lamp_glass')}
+    info = {key: palette.get(row['side'], (None, None)) for key, row in materials.items()}
+    groups = defaultdict(list)
+    for index, boxes in enumerate(profiles):
+        if not 1 <= len(boxes) <= 128:
+            raise ValueError(f'宗门雕构复杂度无效 {index}')
+        keys = {box[6] for box in boxes}
+        roles = {info[k][1] for k in keys}
+        bulb = next((k for k in keys if materials[k].get('light')), None)
+        if bulb is not None:
+            family, role = info[bulb]
+            if role != 'lamp_glass':
+                raise ValueError(f'宗门灯罩材质无效 {index}')
+            materials[bulb].update(light=rules['block_light'], face_light=rules['shade_light'])
+            frame = family + '_lamp_frame'
+            materials[frame] = {'side': TEXTURE + frame, 'collides': True, 'opaque': True}
+            boxes = [box[:6] + [frame] if '/ingot_blocks/' in materials[box[6]]['side'] else box
+                     for box in boxes]
+            name = family
+        elif roles & {'field_tile', 'rolled_tile'}:
+            name = 'tile'
+        elif 'lattice_wood' in roles:
+            name = 'frame'
+        elif 'cut_stone' in roles:
+            name = 'stone'
+        elif roles & {'dark_timber', 'lacquer'}:
+            name = 'wood'
+        else:
+            name = 'carving'
+        groups[name].append((block_state(index), boxes))
+    # 导入稿在两套照月梁顶直接用材质名指代整格漆木。
+    for key, (family, role) in info.items():
+        if role == 'lacquer' and family in ('lake_isles', 'lake_retreat'):
+            groups['lacquer'].append((family, [[0, 0, 0, 16, 16, 16, key]]))
+    return groups
+
+
+def sync_names(names, update):
+    path = ROOT/'src/main/resources/assets/yuanxian/lang/zh_cn.json'
+    original = load_language(path.read_text(encoding='utf-8'))
+    wanted = {k: v for k, v in original.items() if not k.startswith('block.yuanxian.sect_detail_')}
+    wanted.update(names)
+    if update:
+        path.write_text(language_text(original, wanted), encoding='utf-8')
+    elif original != wanted:
+        raise ValueError('宗门构件名称有变化，请运行 python3 tools/sect_blueprints/runtime.py --language')
+
+
+def export_court_assets(source: Path, out: Path, write_language=False):
     with gzip.open(source/'court_components.json.gz', 'rt', encoding='utf-8') as stream:
         authored = json.load(stream)
     materials, profiles = authored['materials'], authored['profiles']
@@ -58,17 +132,36 @@ def export_court_assets(source: Path, out: Path):
         target = assets/'textures/block/sect_courts'/path.name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(path.read_bytes())
-    banks = []
-    for index, boxes in enumerate(profiles):
-        bank, shape = divmod(index, BANK_SIZE)
-        if shape == 0:
-            name = f'sect_detail_{bank:03d}'
-            banks.append({'id': name, 'shapes': []})
-        if not 1 <= len(boxes) <= 128:
-            raise ValueError(f'宗门雕构复杂度无效 {index}')
-        banks[-1]['shapes'].append(physics(boxes, materials))
-        write_json(assets/f'models/block/sect_courts/{bank:03d}/{shape}.json',
-                   surface_model(boxes, materials))
+    lighting = json.loads((source/'lighting.json').read_bytes())
+    catalog = CourtAssets({}, set(), {}, {}, lighting)
+    groups = component_groups(materials, profiles, lighting)
+    banks, names = [], {}
+    labels = {**LABELS, **lighting['lanterns']}
+    for kind, members in groups.items():
+        for offset, (original, boxes) in enumerate(members):
+            shape = offset % BANK_SIZE
+            if shape == 0:
+                bank = len(banks)
+                name = f'sect_detail_{bank:03d}'
+                names['block.yuanxian.' + name] = labels[kind]
+                banks.append({'id': name, 'shapes': [], 'full_cube': kind == 'lacquer'})
+            body = physics(boxes, materials)
+            banks[-1]['shapes'].append(body)
+            state = block_state(bank * BANK_SIZE + shape)
+            if banks[-1]['full_cube']:
+                catalog.lacquer[original] = state
+            else:
+                catalog.states[original] = state
+            if body['light']:
+                catalog.lanterns.add(original)
+                # 四角包边的独立方灯，有上下接点，没有横向挑臂。
+                if len(boxes) == 9 and min(b[1] for b in boxes) == 0:
+                    catalog.pendants[kind] = original
+            write_json(assets/f'models/block/sect_courts/{bank:03d}/{shape}.json',
+                       surface_model(boxes, materials))
+    if catalog.pendants.keys() != lighting['lanterns'].keys():
+        raise ValueError('宗门吊灯缺少独立方灯形制')
+    sync_names(names, write_language)
     for bank, row in enumerate(banks):
         variants = {f'shape={shape}': {'model': f'yuanxian:block/sect_courts/{bank:03d}/{shape}'}
                     for shape in range(len(row['shapes']))}
@@ -76,9 +169,12 @@ def export_court_assets(source: Path, out: Path):
         variants.update((f'shape={i}', variants['shape=0']) for i in range(len(variants), BANK_SIZE))
         write_json(assets/f'blockstates/{row["id"]}.json', {'variants': variants})
         row['shapes'].extend([row['shapes'][0]]*(BANK_SIZE-len(row['shapes'])))
-    catalog = json.dumps(banks, ensure_ascii=False, separators=(',', ':')).encode()
-    (out/'data/yuanxian/sect_blueprints/court_components.json.gz').write_bytes(gzip.compress(catalog, mtime=0))
+    raw = json.dumps(banks, ensure_ascii=False, separators=(',', ':')).encode()
+    target = out/'data/yuanxian/sect_blueprints/court_components.json.gz'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(gzip.compress(raw, mtime=0))
     lift_models(assets)
+    return catalog
 
 
 def lift_models(assets):

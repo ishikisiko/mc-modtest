@@ -1,0 +1,27 @@
+{
+  "lanterns": {
+    "cloud_gate": "云阙宫灯",
+    "cliff_retreat": "松崖宫灯",
+    "valley_courts": "听泉双岸宫灯",
+    "valley_retreat": "听泉谷中宫灯",
+    "lake_isles": "照月连岛宫灯",
+    "lake_retreat": "照月湖心宫灯"
+  },
+  "block_light": 15,
+  "shade_light": 15,
+  "floor_spacing": 3,
+  "ceiling_spacing": 9,
+  "minimum_floor_clearance": 4,
+  "maximum_drop": 16,
+  "target_floor_light": 3,
+  "floor_inlay": "minecraft:ochre_froglight",
+  "floors": ["minecraft:spruce_planks", "minecraft:smooth_stone", "minecraft:cut_sandstone"],
+  "ceilings": [
+    "minecraft:dark_oak_wood", "minecraft:dark_oak_planks", "minecraft:spruce_planks",
+    "minecraft:spruce_wood", "minecraft:smooth_quartz", "minecraft:polished_deepslate",
+    "minecraft:smooth_sandstone", "minecraft:cut_sandstone", "minecraft:deepslate_tiles",
+    "minecraft:stone_bricks", "minecraft:smooth_stone", "minecraft:polished_andesite",
+    "minecraft:polished_blackstone_bricks", "minecraft:polished_diorite", "minecraft:dark_prismarine",
+    "minecraft:terracotta", "minecraft:chiseled_sandstone", "detail:lacquer"
+  ]
+}

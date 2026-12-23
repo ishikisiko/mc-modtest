@@ -177,27 +177,28 @@ def export(spec_path,out):
     return manifest
 
 
-def export_catalog(out):
+def export_catalog(out, write_language=False):
     source=ROOT/'blueprints/sects/catalog.json';catalog=json.loads(source.read_text());out=Path(out)
     for relative in ('data/yuanxian/sect_blueprints','data/yuanxian/structure/sect_blueprints'):
         shutil.rmtree(out/relative,ignore_errors=True)
+    assets = export_court_assets(source.parent, out, write_language)
     refs=[]
     for row in catalog['layouts']:
         path=source.parent/row['source']
-        spec=export_form(path,out,catalog['worldgen']) if path.name=='form.json' else export(path,out)
+        spec=export_form(path,out,catalog['worldgen'],assets,row['family']) if path.name=='form.json' else export(path,out)
         key=spec['id'].split(':')[1]
         if any(spec[k]!=row[k] for k in ('id','archetype','scale','tier') if k in row):raise ValueError('宗门目录与输入不符')
         refs.append({'id':spec['id'],'family':row['family'],'resource':f'yuanxian:sect_blueprints/{key}/sect.json',
                      'sha256':digest(out/f'data/yuanxian/sect_blueprints/{key}/sect.json')})
     if len({r['id'] for r in refs})!=len(refs) or catalog['default'] not in {r['id'] for r in refs}:raise ValueError('宗门目录身份无效')
     write_json(out/'data/yuanxian/sect_blueprints/catalog.json',{'schema':1,'default':catalog['default'],'layouts':refs})
-    export_court_assets(source.parent,out)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input',type=Path)
+    p.add_argument('--language', action='store_true', help='同步宗门雕构和宫灯的中文名')
     p.add_argument('--out',type=Path,default=ROOT/'build/generated/sect_blueprints/resources')
     a=p.parse_args()
     if a.input:export(a.input,a.out)
-    else:export_catalog(a.out)
+    else:export_catalog(a.out, a.language)

@@ -4,6 +4,7 @@ from itertools import groupby
 import struct
 
 from sect_blueprints.columns import ROW
+from sect_blueprints.lighting import ceiling_bays, room_lights, spaced_lamps
 
 AIR = 'minecraft:air'
 WATER = 'minecraft:water'
@@ -33,7 +34,7 @@ def fixture_blocks(spec):
     return result
 
 
-def apply(spec, runs, heights, fixtures):
+def apply(spec, runs, heights, fixtures, assets, family):
     width, height, _ = spec['size']
     materials = spec['form']['materials']
     states = {m['state']: i for i, m in enumerate(materials)}
@@ -52,13 +53,24 @@ def apply(spec, runs, heights, fixtures):
     entrances = [site['entrance'] for site in sites if 'entrance' in site]
     targets = {(z, x) for x, y, z in [*fixtures, *entrances]}
     lamps = []
+    court_lamps = set()
+    light_indices = {i for i, m in enumerate(materials) if m['state'] in assets.lanterns}
     for x, z, y, count, index in ROW.iter_unpack(runs):
         if index in placeholders:
             targets.add((z, x))
-        if index == states.get(LAMP) and count == 1:
-            lamps.append((x, y, z))
+        if index in light_indices or index == states.get(LAMP) and count == 1:
+            if index in light_indices:
+                court_lamps.update((x, h, z) for h in range(y, y + count))
+            else:
+                lamps.append((x, y, z))
             targets.add((z, x))
             targets.update((z + dz, x + dx) for dx, dz in FACES.values())
+
+    rules = assets.lighting
+    retained = set(spaced_lamps(court_lamps, rules['floor_spacing']))
+    bays = ceiling_bays(spec, runs, heights, rules)
+    additions = list(room_lights(spec, bays, retained.union(lamps), rules))
+    targets.update((z, x) for x, _, z, _ in additions)
 
     columns = defaultdict(dict)
     for x, z, y, count, index in ROW.iter_unpack(runs):
@@ -90,6 +102,30 @@ def apply(spec, runs, heights, fixtures):
             columns[z, x][y + dy] = material(
                 f'minecraft:spruce_door[facing=north,half={half},hinge=left,open=false,powered=false]')
 
+    for x, y, z in court_lamps - retained:
+        columns[z, x][y] = states[AIR]
+
+    def hang(x, y, z, roof):
+        for h in range(y + 1, roof):
+            columns[z, x][h] = material(CHAIN)
+
+    for x, y, z in sorted(retained):
+        if state(x, y - 1, z) not in (AIR, WATER) or state(x, y + 1, z) not in (AIR, WATER):
+            continue
+        if any(state(x + dx, y, z + dz) not in (AIR, WATER) for dx, dz in FACES.values()):
+            continue
+        # 原挑灯可能以紧邻的另一盏灯作支点。分开后换成带上下接点的方灯。
+        columns[z, x][y] = material(assets.pendants[family])
+        roof = next((h for h in range(y + 2, height) if state(x, h, z) != AIR), None)
+        if roof is not None and state(x, roof, z) != WATER and roof - y <= rules['maximum_drop'] + 1:
+            hang(x, y, z, roof)
+        else:
+            base = next((h for h in range(y - 2, -1, -1) if state(x, h, z) != AIR), None)
+            if base is None or state(x, base, z) == WATER:
+                raise ValueError(f"宗门宫灯缺少支点：{spec['id']} {(x, y, z)}")
+            for h in range(base + 1, y):
+                columns[z, x][h] = material(POST)
+
     for x, y, z in lamps:
         # Do not alter lamps already built into a wall, beam, railing or a multi-block fitting.
         if any(state(x + dx, y, z + dz) != AIR for dx, dz in FACES.values()):
@@ -102,8 +138,18 @@ def apply(spec, runs, heights, fixtures):
         roof = next((h for h in range(y + 2, height) if state(x, h, z) != AIR), None)
         if roof is None or state(x, roof, z) == WATER:
             raise ValueError(f"宗门灯具缺吊点：{spec['id']} {(x, y, z)}")
-        for h in range(y + 1, roof):
-            columns[z, x][h] = material(CHAIN)
+        hang(x, y, z, roof)
+
+    for x, y, z, roof in additions:
+        if roof is None:
+            if state(x, y, z) not in rules['floors']:
+                raise ValueError(f"宗门嵌灯缺少地坪：{spec['id']} {(x, y, z)}")
+            columns[z, x][y] = material(rules['floor_inlay'])
+            continue
+        if any(state(x, h, z) != AIR for h in range(y, roof)):
+            raise ValueError(f"宗门新增吊灯与原构件相交：{spec['id']} {(x, y, z)}")
+        columns[z, x][y] = material(assets.pendants[family])
+        hang(x, y, z, roof)
 
     # Preserve untouched runs verbatim. Only split or merge touched vertical columns.
     packed = bytearray()

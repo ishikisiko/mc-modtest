@@ -52,9 +52,14 @@ public final class SectCourtContent {
                         return new Carving(ManorCatalog.Profile.fromJson(shape), shape.get("light").getAsInt());
                     }).toList();
                     if (shapes.size() != 32) throw new IllegalArgumentException("宗门建筑雕构状态不齐全");
-                    BLOCKS.register(bank.get("id").getAsString(), () -> new CarvingBlock(shapes,
-                        BlockBehaviour.Properties.of().strength(2, 6).noOcclusion()
-                            .lightLevel(state -> shapes.get(state.getValue(CarvingBlock.SHAPE)).light())));
+                    boolean fullCube = bank.get("full_cube").getAsBoolean();
+                    BLOCKS.register(bank.get("id").getAsString(), () -> {
+                        var properties = BlockBehaviour.Properties.of().strength(2, 6)
+                            .lightLevel(state -> shapes.get(state.getValue(CarvingBlock.SHAPE)).light());
+                        if (fullCube) properties.sound(SoundType.WOOD);
+                        else properties.noOcclusion();
+                        return new CarvingBlock(shapes, properties);
+                    });
                 }
             }
         } catch (IOException error) {

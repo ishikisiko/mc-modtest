@@ -30,7 +30,7 @@ def checked_bytes(path, expected, length):
     return data, raw
 
 
-def export_form(source, out, policy):
+def export_form(source, out, policy, assets, family):
     spec = json.loads(source.read_text())
     width,height,depth = spec['size']
     top = spec['max_y']
@@ -63,7 +63,15 @@ def export_form(source, out, policy):
     probes = [spec['entry_anchor'],spec['steward'],*spec['courtyard_cells'],spec['linlang']['reader'],
               *(s['reader'] for s in spec['shelves']),*ports]
     facilities = interiors.fixture_blocks(spec)
-    runs = interiors.apply(spec, runs, heights, facilities)
+    runs = interiors.apply(spec, runs, heights, facilities, assets, family)
+    for item in materials:
+        state = item['state']
+        if state == 'detail:lacquer':
+            item['state'] = assets.lacquer[family]
+        elif state in assets.states:
+            item['state'] = assets.states[state]
+        elif state.startswith(('detail:', 'yuanxian:sect_detail_')):
+            raise ValueError(f'未知宗门构件 {name} {state}')
     if not spec['shelves'] or spec['steward'] not in spec['courtyard_cells']:
         raise ValueError(f'宗门设施或站位缺失 {name}')
     facilities.update({tuple(row['position']):row['state'] for row in spec.get('furniture',[])})

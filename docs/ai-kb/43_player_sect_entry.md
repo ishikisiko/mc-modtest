@@ -1,5 +1,9 @@
 # Player Sect Entry (拜入宗门)
 
+## 宗门建筑照明与自然刷怪
+
+十八套宗门按[实装蓝图说明](../../tools/sect_blueprints/README.md)导出宫灯、木构和漆木梁顶。经架与琳琅柜所在房间单独布灯。照月湖心分宗的半沉静室可按本地坐标 `(102,43,164)` 找到经架旁的台灯。服务端 `TownMonsterSpawns` 通过 `WorldPlan.onSectBuilding` 查脚下的建筑分段，拦截怪物的自然出生，不读取邻区块。
+
 ## 玩家入门境界（0.162.1）
 
 命簿用 `player.admission.minimum_by_tier` 检查玩家申请入门时的境界。守山执事的境界不足提示读取同一项配置。各档门槛与操作见[宗门分级说明](../features/sect-tiers-and-stipends.md#玩家拜入境界)。

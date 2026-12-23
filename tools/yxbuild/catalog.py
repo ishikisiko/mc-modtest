@@ -95,7 +95,7 @@ def job(name, owner, command, sources, *, upstream=None, package=True, tracked=F
                        upstream=upstream or {}, package=package and not check, tracked=tracked, check=check, node=node)
     if owner in FRAGMENTS:
         JOBS[owner]['fragment'] = True
-    if owner in ('encounters', 'capital_world'):
+    if owner in ('encounters', 'capital_world', 'sect_blueprints'):
         JOBS[owner]['scopedLanguage'] = True
     if owner in CITY_BATCHES:
         JOBS[owner]['parallelCities'] = CITY_BATCHES[owner]
@@ -394,6 +394,7 @@ def language_inputs(root):
     key = technique['translation_key']
     return {
         'encounters': {key: zh[key]},
+        'sect_blueprints': {k: v for k, v in zh.items() if k.startswith('block.yuanxian.sect_detail_')},
         'capital_world': {name: value for name, value in zh.items() if name.startswith(('block.yuanxian.dungeon_', 'block.yuanxian.wayside_'))},
     }
 
