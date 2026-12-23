@@ -52,16 +52,12 @@ public final class ThunderTigerLairBlockEntity extends BlockEntity {
         if (!server.hasChunkAt(home) || pillars.stream().anyMatch(p -> !server.hasChunkAt(p))) return;
         var entity = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("yuanxian", "thunder_tiger")).create(server);
         if (!(entity instanceof ThunderTigerEntity boss)) return;
-        boss.moveTo(home.getX() + .5, home.getY(), home.getZ() + .5, 180, 0);
-        var body = boss.getSpawnOccupiedBounds();
-        // Check every foot cell and touched chunk before collision queries. Never load or repair terrain.
-        for (int x = Mth.floor(body.minX); x <= Mth.floor(body.maxX - 1.0E-7); x++) {
-            for (int z = Mth.floor(body.minZ); z <= Mth.floor(body.maxZ - 1.0E-7); z++) {
-                var floor = new BlockPos(x, home.getY() - 1, z);
-                if (!server.hasChunkAt(floor) || !server.getBlockState(floor).isCollisionShapeFullBlock(server, floor)) return;
-            }
+        boolean placed = tryPosition(server, boss, home);
+        for (var alternative : rules.fallbackSpawns()) {
+            if (placed) break;
+            placed = tryPosition(server, boss, target(alternative));
         }
-        if (!server.noCollision(boss, body) || server.containsAnyLiquid(body)) return;
+        if (!placed) return;
         boss.setPersistenceRequired();
         boss.setCanPickUpLoot(false);
         boss.bindLair(home, pillars);
@@ -76,6 +72,23 @@ public final class ThunderTigerLairBlockEntity extends BlockEntity {
             receipts.forget(id);
             setChanged();
         }
+    }
+
+    /** Only the initial position can move. Leash, pillar checks and the saved encounter stay anchored to home. */
+    private static boolean tryPosition(ServerLevel server, ThunderTigerEntity boss, BlockPos at) {
+        if (!server.hasChunkAt(at)) return false;
+        boss.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, 180, 0);
+        var body = boss.getSpawnOccupiedBounds();
+        int minX = Mth.floor(body.minX), maxX = Mth.floor(body.maxX - 1.0E-7);
+        int minZ = Mth.floor(body.minZ), maxZ = Mth.floor(body.maxZ - 1.0E-7);
+        if (!server.hasChunksAt(minX - 1, minZ - 1, maxX + 1, maxZ + 1)) return false;
+        for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
+            var floor = new BlockPos(x, at.getY() - 1, z);
+            if (!server.getBlockState(floor).isCollisionShapeFullBlock(server, floor)) return false;
+        }
+        return server.noCollision(boss, body) && !server.containsAnyLiquid(body)
+                && server.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, body,
+                        entity -> entity.isAlive() && !entity.isSpectator()).isEmpty();
     }
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);

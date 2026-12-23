@@ -55,18 +55,18 @@ class ThunderTigerLairTest(unittest.TestCase):
                 self.assertIn((x + dx, z + dz), seen)
 
     def test_boss_spawn_volume_is_dry_clear_and_fully_supported(self):
-        x, y, z = self.rules['spawn']
         horn = json.loads((gen.DATA / 'beast/thunder_tiger_boss.json').read_text())['horn']
         # Cover the head/body occupied union in any cardinal facing, before a first entity tick.
         import math
         radius = math.ceil(max(horn['head_forward'] + horn['head_width'] / 2,
                                abs(horn['body_back']), horn['body_front']))
         height = math.ceil(max(horn['body_height'], horn['head_center_y'] + horn['head_height'] / 2))
-        for dx in range(-radius, radius + 1):
-            for dz in range(-radius, radius + 1):
-                self.assertNotEqual('minecraft:air', self.blocks[x + dx, y - 1, z + dz])
-                for dy in range(height):
-                    self.assertEqual('minecraft:air', self.blocks[x + dx, y + dy, z + dz])
+        for x, y, z in [self.rules['spawn'], *self.rules['fallback_spawns']]:
+            for dx in range(-radius, radius + 1):
+                for dz in range(-radius, radius + 1):
+                    self.assertNotEqual('minecraft:air', self.blocks[x + dx, y - 1, z + dz])
+                    for dy in range(height):
+                        self.assertEqual('minecraft:air', self.blocks[x + dx, y + dy, z + dz])
         for px, py, pz in self.rules['pillars']:
             for dx in range(-1, 2):
                 for dz in range(-1, 2):
@@ -87,7 +87,7 @@ class ThunderTigerLairTest(unittest.TestCase):
         anchor = self.rules['anchor']
         def rotate(x, z, turn):
             return [(x, z), (-z, x), (-x, -z), (z, -x)][turn]
-        for target in [self.rules['spawn'], *self.rules['pillars']]:
+        for target in [self.rules['spawn'], *self.rules['fallback_spawns'], *self.rules['pillars']]:
             dx, dz = target[0] - anchor[0], target[2] - anchor[2]
             for turn in range(4):
                 ax, az = rotate(anchor[0], anchor[2], turn)

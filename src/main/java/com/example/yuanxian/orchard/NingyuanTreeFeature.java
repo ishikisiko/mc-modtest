@@ -1,5 +1,6 @@
 package com.example.yuanxian.orchard;
 
+import com.example.yuanxian.worldplan.runtime.WorldPlanVegetationPlacement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -21,7 +22,8 @@ public final class NingyuanTreeFeature extends Feature<NoneFeatureConfiguration>
         var plan=NingyuanTreePlan.create(context.random().nextLong(),OrchardRules.get());
         for(var entry:plan.entrySet()) {
             var c=entry.getKey(); BlockPos pos=origin.offset(c.x(),c.y(),c.z());
-            if(level.isOutsideBuildHeight(pos) || !level.ensureCanWrite(pos) || !level.hasChunk(pos.getX()>>4,pos.getZ()>>4)) return false;
+            if(level.isOutsideBuildHeight(pos) || WorldPlanVegetationPlacement.reserved(level, pos)
+                    || !level.ensureCanWrite(pos) || !level.hasChunk(pos.getX()>>4,pos.getZ()>>4)) return false;
             BlockState old=level.getBlockState(pos);
             if(old.getBlock() instanceof LeavesBlock && old.getValue(LeavesBlock.PERSISTENT)) return false;
             if(old.is(OrchardContent.FRUIT.get()) && old.getValue(NingyuanFruitBlock.ENRICHED)) return false;

@@ -7,10 +7,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** The bundled authored input also owns native-template geometry and natural placement. */
-public record ThunderTigerLairRules(Pos size, Pos anchor, Pos spawn, Pos entry, Pos trigger,
+public record ThunderTigerLairRules(Pos size, Pos anchor, Pos spawn, List<Pos> fallbackSpawns, Pos entry, Pos trigger,
         List<Pos> pillars, int tickInterval, double triggerRadius) {
     public ThunderTigerLairRules {
         pillars = List.copyOf(pillars);
+        fallbackSpawns = List.copyOf(fallbackSpawns);
+        if (fallbackSpawns.isEmpty() || fallbackSpawns.size() > 8 || fallbackSpawns.contains(spawn)
+                || new HashSet<>(fallbackSpawns).size() != fallbackSpawns.size()
+                || fallbackSpawns.stream().anyMatch(p -> p.y() != spawn.y()))
+            throw new IllegalArgumentException("Invalid alternate lair spawns");
         if (size.x() < 1 || size.y() < 1 || size.z() < 1
                 || size.x() > 80 || size.y() > 80 || size.z() > 80
                 || tickInterval < 1 || tickInterval > 100
@@ -18,6 +23,7 @@ public record ThunderTigerLairRules(Pos size, Pos anchor, Pos spawn, Pos entry, 
                 || pillars.isEmpty() || pillars.size() > 8 || new HashSet<>(pillars).size() != pillars.size())
             throw new IllegalArgumentException("Invalid lair bounds");
         var positions = new ArrayList<>(List.of(anchor, spawn, entry, trigger));
+        positions.addAll(fallbackSpawns);
         positions.addAll(pillars);
         for (var p : positions) if (p.x() < 0 || p.y() < 0 || p.z() < 0
                 || p.x() >= size.x() || p.y() >= size.y() || p.z() >= size.z())
@@ -41,8 +47,10 @@ public record ThunderTigerLairRules(Pos size, Pos anchor, Pos spawn, Pos entry, 
             throw new IllegalArgumentException("Unsupported lair contract");
         var pillars = new ArrayList<Pos>();
         for (var p : r.getAsJsonArray("pillars")) pillars.add(position(p));
+        var alternatives = new ArrayList<Pos>();
+        for (var p : r.getAsJsonArray("fallback_spawns")) alternatives.add(position(p));
         return new ThunderTigerLairRules(position(r.get("size")), position(r.get("anchor")),
-                position(r.get("spawn")), position(r.get("entry")), position(r.get("trigger")),
+                position(r.get("spawn")), alternatives, position(r.get("entry")), position(r.get("trigger")),
                 pillars, integer(r.get("tick_interval")), r.get("trigger_radius").getAsDouble());
     }
     private static final class Bundled {

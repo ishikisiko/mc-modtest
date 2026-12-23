@@ -27,6 +27,8 @@ class ThunderTigerLairRulesTest {
         assertThrows(IllegalArgumentException.class, () -> ThunderTigerLairRules.parse(new StringReader(pillar.toString())));
         var duplicate = json(); duplicate.getAsJsonArray("pillars").add(duplicate.getAsJsonArray("pillars").get(0));
         assertThrows(IllegalArgumentException.class, () -> ThunderTigerLairRules.parse(new StringReader(duplicate.toString())));
+        var repeated = json(); repeated.getAsJsonArray("fallback_spawns").add(repeated.get("spawn"));
+        assertThrows(IllegalArgumentException.class, () -> ThunderTigerLairRules.parse(new StringReader(repeated.toString())));
         var fractional = json(); fractional.addProperty("tick_interval", 1.5);
         assertThrows(ArithmeticException.class, () -> ThunderTigerLairRules.parse(new StringReader(fractional.toString())));
     }

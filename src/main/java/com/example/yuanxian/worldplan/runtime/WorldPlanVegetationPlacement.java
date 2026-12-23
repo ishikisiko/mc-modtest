@@ -65,6 +65,14 @@ public final class WorldPlanVegetationPlacement {
         return List.copyOf(boxes);
     }
 
+    /** Whole-tree features with their own preflight use the same native structure footprints. */
+    public static boolean reserved(WorldGenLevel world, BlockPos pos) {
+        var decoration = DECORATING.get();
+        if (decoration == null || decoration.world != world) return false;
+        for (var box : decoration.clearance) if (box.isInside(pos)) return true;
+        return false;
+    }
+
     public static boolean grow(WorldGenRegion world, BooleanSupplier placeCore) {
         var decoration = DECORATING.get();
         var clearance = decoration != null && decoration.world == world ? decoration.clearance : List.<BoundingBox>of();

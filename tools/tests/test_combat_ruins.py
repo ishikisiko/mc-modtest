@@ -41,7 +41,8 @@ class CombatRuinsTest(unittest.TestCase):
 
     def test_native_combat_ruins_reserve_their_air_carved_footprints_from_large_vegetation(self):
         tag = gen.DATA / 'tags/worldgen/structure/vegetation_clearance.json'
-        self.assertEqual(set(json.loads(tag.read_text())['values']), {f'yuanxian:{name}' for name in gen.IDS})
+        self.assertEqual(set(json.loads(tag.read_text())['values']),
+                         {f'yuanxian:{name}' for name in gen.IDS} | {'yuanxian:thunder_tiger_lair'})
 
     def test_entry_every_spawn_and_cache_reachable_without_breaking_blocks(self):
         for name,(r,d,b,e) in self.sites.items():
