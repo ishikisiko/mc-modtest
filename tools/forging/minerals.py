@@ -267,8 +267,13 @@ def export(root, out, put, block_tag):
         put(f'{data}tags/item/forging_materials/{name}.json', {'replace': False, 'values': values})
     extra_recipes(put)
     beast_materials = json.loads((root / 'tools/beast_materials/catalogue.json').read_text())
-    for kind, realm in [('bone', 'qi_refining'), ('bone', 'foundation_establishment'), ('core', 'nascent_soul')]:
+    rarities = [rarity['id'] for rarity in beast_materials['rarities']]
+    for kind, realm in [('bone', 'qi_refining'), ('bone', 'foundation_establishment')]:
         put(f'{data}tags/item/forging_materials/{kind}_{realm}.json', {'replace': False, 'values': [
-            f'yuanxian:beast_{kind}_{realm}_{rarity["id"]}' for rarity in beast_materials['rarities']]})
+            f'yuanxian:beast_{kind}_{realm}_{rarity}' for rarity in rarities]})
+    # 炼器只看妖丹的境界，五行都能用。
+    put(f'{data}tags/item/forging_materials/core_nascent_soul.json', {'replace': False, 'values': [
+        f'yuanxian:beast_core_{element["id"]}_nascent_soul_{rarity}'
+        for element in beast_materials['elements'] for rarity in rarities]})
     put(f'{data}tags/item/forging_materials/sun_amber_heat.json', {'replace': False,
         'values': ['yuanxian:cooled_ember_core', 'yuanxian:lava_golem_heat_chamber']})

@@ -22,15 +22,19 @@ public final class DropRules {
                           BiPredicate<String,Integer> quality,Predicate<String> rarity) {}
     public record Context(String entity,Scene scene,String region,Integer realmRank,boolean playerKill,boolean fireCaptured) {}
     public record Entry(String item,int min,int max,double chance,double lootingMin,double lootingMax,Integer limit,String factory,Integer quality,String rarity,
-                        double chancePerLootingLevel,int chanceLootingCap,List<Integer> materialWeights,boolean scaleByRealm) {
+                        double chancePerLootingLevel,int chanceLootingCap,List<Integer> materialWeights,boolean scaleByRealm,double chancePerRarity) {
         public Entry { materialWeights=List.copyOf(materialWeights); }
-        public double effectiveChance(int looting){return Math.min(1,chance+chancePerLootingLevel*Math.clamp(looting,0,chanceLootingCap));}
+        public double effectiveChance(int looting){return effectiveChance(looting,0);}
+        /** Core entries also climb with the rarity the beast was born with. */
+        public double effectiveChance(int looting,int coreRarity){
+            return Math.min(1,chance+chancePerRarity*coreRarity+chancePerLootingLevel*Math.clamp(looting,0,chanceLootingCap));
+        }
 
         private Entry atRealm(int level) {
             if (!scaleByRealm) return this;
             var bounds = SpiritStoneAmounts.forRealm(min, max, level);
             return new Entry(item,bounds.min(),bounds.max(),chance,lootingMin,lootingMax,limit,factory,quality,rarity,
-                    chancePerLootingLevel,chanceLootingCap,materialWeights,false);
+                    chancePerLootingLevel,chanceLootingCap,materialWeights,false,chancePerRarity);
         }
     }
     public record Policy(Mode mode,List<Entry> drops) {public Policy{drops=List.copyOf(drops);}}
@@ -97,14 +101,23 @@ public final class DropRules {
         if (level<=0||drops.stream().noneMatch(Entry::scaleByRealm)) return drops;
         return drops.stream().map(entry->entry.atRealm(level)).toList();
     }
-    public static List<Reward> roll(Resolution result,int looting,RandomGenerator random){
+    public static List<Reward> roll(Resolution result,int looting,RandomGenerator random){return roll(result,looting,null,random);}
+    /** {@code coreRarity} is the rarity index of the core inside this beast, or null when it has none to give. */
+    public static List<Reward> roll(Resolution result,int looting,Integer coreRarity,RandomGenerator random){
         if(result.policy().mode()==Mode.DISABLED)return List.of();
         looting=Math.clamp(looting,0,255);List<Reward> out=new ArrayList<>();
-        draw(result.policy().drops(),looting,random,out);for(var addition:result.additions())draw(addition.drops(),looting,random,out);
+        draw(result.policy().drops(),looting,coreRarity,random,out);for(var addition:result.additions())draw(addition.drops(),looting,coreRarity,random,out);
         return List.copyOf(out);
     }
-    private static void draw(List<Entry> entries,int looting,RandomGenerator random,List<Reward> out){
-        for(var e:entries){double chance=e.effectiveChance(looting);if(chance==0||chance<1&&random.nextDouble()>=chance)continue;
+    private static void draw(List<Entry> entries,int looting,Integer coreRarity,RandomGenerator random,List<Reward> out){
+        for(var e:entries){
+            if(e.factory().equals("beast_core")) {
+                // One beast, one core: looting raises the chance and never the count.
+                if(coreRarity!=null&&random.nextDouble()<e.effectiveChance(looting,coreRarity))
+                    out.add(new Reward(e.item(),1,e.factory(),null,null,BeastMaterialRules.bundled().rarities().get(coreRarity)));
+                continue;
+            }
+            double chance=e.effectiveChance(looting);if(chance==0||chance<1&&random.nextDouble()>=chance)continue;
             int count=e.min()+random.nextInt(e.max()-e.min()+1);
             if(looting>0&&e.lootingMax()>0)count+=Math.round((float)(looting*(e.lootingMin()+(e.lootingMax()-e.lootingMin())*random.nextDouble())));
             if(e.limit()!=null)count=Math.min(count,e.limit());
@@ -179,7 +192,7 @@ public final class DropRules {
     private static List<Entry> entries(JsonObject o,String p,Catalog c){
         JsonArray a=array(o,"drops",p,64);List<Entry> out=new ArrayList<>();
         for(int i=0;i<a.size();i++){
-            String q=p+".drops["+i+"]";JsonObject e=asObject(a.get(i),q);fields(e,q,"item","min","max","chance","looting","factory","quality","rarity","chance_looting","rarity_weights","scale_by_realm");
+            String q=p+".drops["+i+"]";JsonObject e=asObject(a.get(i),q);fields(e,q,"item","min","max","chance","looting","factory","quality","rarity","chance_looting","rarity_weights","scale_by_realm","chance_per_rarity");
             String item=string(e,"item",q);id(item,q+".item");if(item.equals("minecraft:air")||!c.item().test(item))throw bad(q+".item","物品不存在或为空气");
             Boolean scaling=optionalBoolean(e,"scale_by_realm",q);
             boolean stones=SpiritStoneAmounts.isStone(item);
@@ -193,8 +206,9 @@ public final class DropRules {
                 if(l.has("limit"))limit=integer(l,"limit",q+".looting",1,64);
             }
             String factory=e.has("factory")?string(e,"factory",q):"plain";
-            if(!Set.of("plain","beast_fire","beast_material").contains(factory)||factory.equals("beast_fire")&&!item.equals("yuanxian:beast_fire_seed")
-                    ||factory.equals("beast_material")&&BeastMaterialRules.bundled().find(item).isEmpty())throw bad(q+".factory","物品与掉落工厂不匹配");
+            if(!Set.of("plain","beast_fire","beast_material","beast_core").contains(factory)||factory.equals("beast_fire")&&!item.equals("yuanxian:beast_fire_seed")
+                    ||factory.equals("beast_material")&&BeastMaterialRules.bundled().find(item).isEmpty()
+                    ||factory.equals("beast_core")&&BeastMaterialRules.bundled().find(item).filter(v->v.family().equals("beast_core")).isEmpty())throw bad(q+".factory","物品与掉落工厂不匹配");
             Integer quality=e.has("quality")?integer(e,"quality",q,0,4):null;
             if(quality!=null&&!c.quality().test(item,quality))throw bad(q+".quality","该物品不支持此品质");
             String rarity=e.has("rarity")?string(e,"rarity",q):null;
@@ -216,7 +230,13 @@ public final class DropRules {
                 }
                 if(total==0)throw bad(q+".rarity_weights","总权重必须大于零");
             } else if(e.has("rarity_weights"))throw bad(q+".rarity_weights","仅妖兽材料工厂使用权重");
-            out.add(new Entry(item,min,max,chance,lo,hi,limit,factory,quality,rarity,chancePerLevel,chanceCap,weights,scaleByRealm));
+            double chancePerRarity=0;
+            if(factory.equals("beast_core")) {
+                if(min!=1||max!=1||e.has("looting"))throw bad(q,"一头妖兽只有一颗妖丹，数量须为1，抢夺只能提高概率");
+                if(quality!=null||rarity!=null)throw bad(q,"妖丹使用妖兽自身的五行、境界与稀有度，不接受品质覆盖");
+                if(e.has("chance_per_rarity"))chancePerRarity=decimal(e,"chance_per_rarity",q,0,1);
+            } else if(e.has("chance_per_rarity"))throw bad(q+".chance_per_rarity","仅妖丹工厂按稀有度增加概率");
+            out.add(new Entry(item,min,max,chance,lo,hi,limit,factory,quality,rarity,chancePerLevel,chanceCap,weights,scaleByRealm,chancePerRarity));
         }
         return List.copyOf(out);
     }

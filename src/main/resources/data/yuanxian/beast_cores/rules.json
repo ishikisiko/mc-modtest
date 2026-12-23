@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "birth_weights": [8000, 1600, 350, 50],
+  "boss_birth_weights": [0, 0, 1400, 100],
+  "bosses": ["yuanxian:thunder_tiger", "yuanxian:lotus_guard", "yuanxian:tide_dragon", "yuanxian:stele_ape"],
+  "elements": {
+    "metal": ["yuanxian:demon_wolf", "yuanxian:windcut_vulture", "yuanxian:salt_crust_lizard", "yuanxian:amethyst_echo_beast"],
+    "wood": ["yuanxian:thunder_tiger", "yuanxian:lotus_guard", "yuanxian:thornback_badger", "yuanxian:lantern_sporeling", "yuanxian:oak_canopy_owl", "yuanxian:hanging_root_fiend", "yuanxian:coral_crown_scorpionfish", "yuanxian:buttress_root_mantis"],
+    "water": ["yuanxian:tide_dragon", "yuanxian:frostplume_pheasant", "yuanxian:cascade_armor_salamander", "yuanxian:windridge_frost_wolf", "yuanxian:icecrack_blind_eel", "yuanxian:tidal_hammer_shrimp", "yuanxian:reed_mat_snapper"],
+    "fire": ["yuanxian:redplate_lizard", "yuanxian:ember_toad", "yuanxian:lantern_carrier", "yuanxian:pine_smoke_fox", "yuanxian:lava_channel_golem"],
+    "earth": ["yuanxian:stele_ape", "yuanxian:ochre_tusk_boar", "yuanxian:cliff_ray", "yuanxian:tide_mud_crab", "yuanxian:hook_jaw_scorpion", "yuanxian:old_ford_guard"]
+  }
+}

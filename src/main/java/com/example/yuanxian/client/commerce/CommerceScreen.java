@@ -34,9 +34,9 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
     private final List<Button> chooseGoods = new ArrayList<>();
     private Button previous,next,buyTab,sellTab,minus,plus;
     private EditBox quantity;
-    private String materialFamily="",materialRealm="";
+    private String materialFamily="",materialRealm="",materialElement="";
     private final List<Button> filters=new ArrayList<>();
-    private Button realmFilter;
+    private Button realmFilter,elementFilter;
     public CommerceScreen(CommerceMenu menu,Inventory inventory,Component title) {
         super(menu,inventory,title);imageWidth=CommerceMenu.WIDTH;imageHeight=menu.height();
     }
@@ -79,7 +79,7 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
             String[] ids={"","beast_hide","beast_bone","beast_core"},labels={"全部","妖兽皮","妖兽骨","妖丹"};
             for(int i=0;i<ids.length;i++) {
                 String id=ids[i];
-                filters.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{materialFamily=id;page=0;update();})
+                filters.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{materialFamily=id;if(!id.equals("beast_core"))materialElement="";page=0;update();})
                         .bounds(leftPos+8+i*45,topPos+59,43,18).build()));
             }
             realmFilter=addRenderableWidget(Button.builder(Component.empty(),b->{
@@ -88,6 +88,12 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
                 materialRealm=realms.get((realms.indexOf(materialRealm)+1)%realms.size());page=0;update();
             }).bounds(leftPos+190,topPos+59,102,18).build());
             realmFilter.setTooltip(Tooltip.create(Component.literal("点击切换材料境界")));
+            elementFilter=addRenderableWidget(Button.builder(Component.empty(),b->{
+                var elements=new ArrayList<String>();elements.add("");
+                elements.addAll(com.example.yuanxian.drops.BeastMaterialRules.bundled().elements());
+                materialElement=elements.get((elements.indexOf(materialElement)+1)%elements.size());page=0;update();
+            }).bounds(leftPos+242,topPos+59,50,18).build());
+            elementFilter.setTooltip(Tooltip.create(Component.literal("点击切换妖丹五行")));
         }
         previous=addRenderableWidget(Button.builder(Component.literal("<"),b->{page--;update();}).bounds(leftPos+202,topPos+123+menu.filterOffset(),28,16).build());
         next=addRenderableWidget(Button.builder(Component.literal(">"),b->{page++;update();}).bounds(leftPos+264,topPos+123+menu.filterOffset(),28,16).build());
@@ -121,12 +127,20 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
                 : java.util.stream.IntStream.range(0,menu.offers().size())
                 .filter(i->menu.offers().get(i).kind().equals("sell")==selling)
                 .filter(i->!selling||com.example.yuanxian.drops.BeastMaterialRules.bundled().find(menu.offers().get(i).item())
-                        .map(v->(materialFamily.isEmpty()||v.family().equals(materialFamily))&&(materialRealm.isEmpty()||v.realm().equals(materialRealm)))
+                        .map(v->(materialFamily.isEmpty()||v.family().equals(materialFamily))&&(materialRealm.isEmpty()||v.realm().equals(materialRealm))
+                                &&(materialElement.isEmpty()||v.element().equals(materialElement)))
                         .orElse(materialFamily.isEmpty()&&materialRealm.isEmpty())).boxed().toList();
         String[] familyIds={"","beast_hide","beast_bone","beast_core"};
         for(int i=0;i<filters.size();i++){filters.get(i).visible=selling;filters.get(i).active=!materialFamily.equals(familyIds[i]);}
         if(realmFilter!=null){realmFilter.visible=selling;realmFilter.setMessage(materialRealm.isEmpty()?Component.literal("境界：全部"):
                 Component.translatable("world_sim.realm."+materialRealm.substring(materialRealm.indexOf(':')+1)));}
+        if(elementFilter!=null) {
+            // 只有妖丹分五行，看皮骨时境界按钮占满整行。
+            elementFilter.visible=selling&&materialFamily.equals("beast_core");
+            realmFilter.setWidth(elementFilter.visible?50:102);
+            elementFilter.setMessage(materialElement.isEmpty()?Component.literal("五行：全部")
+                    :Component.translatable("cultivation.element.yuanxian."+materialElement).append("行"));
+        }
         page=Math.clamp(page,0,Math.max(0,(visibleOffers.size()-1)/ROWS));
         orderTab.visible = !menu.orders().isEmpty();
         orderTab.active = !ordering;

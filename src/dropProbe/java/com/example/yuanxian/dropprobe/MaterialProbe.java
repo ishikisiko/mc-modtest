@@ -47,7 +47,7 @@ final class MaterialProbe {
         var level=source.getServer().overworld();var checks=new JsonArray();var result=new JsonObject();result.add("checks",checks);
         try {
             var rules=BeastMaterialRules.bundled();var rows=rules.variants();
-            check(checks,"registered_effective_combinations",rows.size()==56);
+            check(checks,"registered_effective_combinations",rows.size()==120);
             var ops=level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
             var serialized=new ArrayList<ItemStack>();
             for(var v:rows) {
@@ -60,7 +60,7 @@ final class MaterialProbe {
             }
             if(restore) {
                 for(int i=0;i<serialized.size();i++)check(checks,"world_restart_"+rows.get(i).id(),ItemStack.matches(serialized.get(i),barrel(level,i/27,false).getItem(i%27)));
-                var bag=barrel(level,56/27,false).getItem(56%27);
+                var bag=barrel(level,rows.size()/27,false).getItem(rows.size()%27);
                 check(checks,"world_restart_exact_bag_balance",SpiritStoneStorage.count(bag,SpiritStoneStorage.ordinary(new ItemStack(ModItems.LOW_GRADE_SPIRIT_STONE.get()))).equals(PAID));
                 check(checks,"world_restart_disabled_autocollect_preserved",!SpiritStoneStorage.autoCollect(bag));
             } else {
@@ -68,7 +68,7 @@ final class MaterialProbe {
                 try(var stream=com.example.yuanxian.resources.BuiltinResources.open("data/yuanxian/world_sim/commerce_rules.json")) {
                     commerce=CommerceRules.parse("probe",JsonParser.parseString(new String(stream.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject());
                 }
-                var offer=commerce.offer("recycle_beast_core_spirit_transformation_legendary");
+                var offer=commerce.offer("recycle_beast_core_earth_spirit_transformation_legendary");
                 check(checks,"real_recycle_offer",offer.recycling()&&offer.price()==25_600&&offer.role().equals("smith"));
                 var stock=new ArrayList<ItemStack>();for(int i=0;i<36;i++)stock.add(new ItemStack(Items.STONE,64));
                 var core=new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(offer.item())),64);stock.set(0,core);
@@ -85,9 +85,9 @@ final class MaterialProbe {
                 var named=core.copy();named.set(DataComponents.CUSTOM_NAME,Component.literal("保留的妖丹"));full.set(0,named);
                 check(checks,"custom_components_are_not_silently_removed",CommerceInventory.plan(full,commerce.currency(),offer,3,36).result().equals("missing_items")&&named.getCount()==64);
                 serialized.add(plan.items().get(1));
-                for(int i=0;i<3;i++)barrel(level,i,true).clearContent();
+                for(int i=0;i<=(serialized.size()-1)/27;i++)barrel(level,i,true).clearContent();
                 for(int i=0;i<serialized.size();i++){var b=barrel(level,i/27,false);b.setItem(i%27,serialized.get(i));b.setChanged();}
-                check(checks,"vanilla_barrels_written_for_restart",serialized.size()==57);
+                check(checks,"vanilla_barrels_written_for_restart",serialized.size()==rows.size()+1);
             }
             result.addProperty("status","passed");
         }catch(Exception error){result.addProperty("status","failed");result.addProperty("error",error.toString());}

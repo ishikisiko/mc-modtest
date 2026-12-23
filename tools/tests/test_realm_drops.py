@@ -16,7 +16,7 @@ GOLDEN = 'yuanxian:golden_core'
 NASCENT = 'yuanxian:nascent_soul'
 LIZARD = 'yuanxian:redplate_lizard'
 WOLF = 'yuanxian:demon_wolf'
-CORE = 'yuanxian:beast_core_foundation_establishment_common'
+CORE = 'yuanxian:beast_core_earth_foundation_establishment_common'
 SCALE = 'yuanxian:redplate_scale'
 
 

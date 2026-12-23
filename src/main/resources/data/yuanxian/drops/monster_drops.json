@@ -469,7 +469,25 @@
           "yuanxian:redplate_lizard",
           "yuanxian:frostplume_pheasant",
           "yuanxian:ember_toad",
-          "yuanxian:lantern_sporeling"
+          "yuanxian:lantern_sporeling",
+          "yuanxian:windcut_vulture",
+          "yuanxian:salt_crust_lizard",
+          "yuanxian:amethyst_echo_beast",
+          "yuanxian:oak_canopy_owl",
+          "yuanxian:hanging_root_fiend",
+          "yuanxian:coral_crown_scorpionfish",
+          "yuanxian:buttress_root_mantis",
+          "yuanxian:cascade_armor_salamander",
+          "yuanxian:windridge_frost_wolf",
+          "yuanxian:icecrack_blind_eel",
+          "yuanxian:tidal_hammer_shrimp",
+          "yuanxian:reed_mat_snapper",
+          "yuanxian:lantern_carrier",
+          "yuanxian:pine_smoke_fox",
+          "yuanxian:ochre_tusk_boar",
+          "yuanxian:cliff_ray",
+          "yuanxian:tide_mud_crab",
+          "yuanxian:hook_jaw_scorpion"
         ],
         "scenes": [
           "normal",
@@ -483,20 +501,15 @@
       },
       "drops": [
         {
-          "item": "yuanxian:beast_core_foundation_establishment_common",
+          "item": "yuanxian:beast_core_earth_foundation_establishment_common",
           "min": 1,
           "max": 1,
           "chance": 0.2,
-          "factory": "beast_material",
-          "rarity_weights": [
-            8000,
-            1600,
-            350,
-            50
-          ],
-          "looting": {
-            "min_per_level": 0,
-            "max_per_level": 1
+          "factory": "beast_core",
+          "chance_per_rarity": 0.2,
+          "chance_looting": {
+            "per_level": 0.1,
+            "max_level": 3
           }
         }
       ]
@@ -554,7 +567,10 @@
       "id": "beast_boss_core",
       "when": {
         "entities": [
-          "yuanxian:thunder_tiger"
+          "yuanxian:thunder_tiger",
+          "yuanxian:lotus_guard",
+          "yuanxian:tide_dragon",
+          "yuanxian:stele_ape"
         ],
         "scenes": [
           "normal",
@@ -568,21 +584,11 @@
       },
       "drops": [
         {
-          "item": "yuanxian:beast_core_foundation_establishment_common",
+          "item": "yuanxian:beast_core_earth_foundation_establishment_common",
           "min": 1,
           "max": 1,
           "chance": 1,
-          "factory": "beast_material",
-          "rarity_weights": [
-            5000,
-            3500,
-            1400,
-            100
-          ],
-          "looting": {
-            "min_per_level": 0,
-            "max_per_level": 1
-          }
+          "factory": "beast_core"
         }
       ]
     },

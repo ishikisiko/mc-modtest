@@ -17,7 +17,8 @@ from .server import Conflict, Store
 
 ROOT = Path(__file__).resolve().parents[2]
 NUMERIC_FIELDS = ('min', 'max', 'chance')
-DROP_FIELDS = {*NUMERIC_FIELDS, 'item', 'factory', 'looting', 'chance_looting', 'rarity_weights', 'quality', 'rarity', 'scale_by_realm'}
+DROP_FIELDS = {*NUMERIC_FIELDS, 'item', 'factory', 'looting', 'chance_looting', 'rarity_weights', 'quality', 'rarity', 'scale_by_realm',
+               'chance_per_rarity'}
 SCOPES = {'scenes', 'regions', 'player_kill', 'fire_captured'}
 MATERIAL_NAMES = {'beast_core': '妖丹', 'beast_hide': '妖兽皮', 'beast_bone': '妖兽骨'}
 
@@ -163,7 +164,9 @@ def compile_plan(config, blueprint, catalogue):
 
     for row in rows:
         item = item_data[row['drop']['item']]
-        if row['drop'].get('factory') == 'beast_material':
+        if row['drop'].get('factory') == 'beast_core':
+            row['item'] = '妖丹（随五行、境界与稀有度）'
+        elif row['drop'].get('factory') == 'beast_material':
             row['item'] = MATERIAL_NAMES[item['beast_material']['family']] + '（随境界）'
         else:
             row['item'] = item['name']

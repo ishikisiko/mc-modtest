@@ -12,13 +12,13 @@
   "replace_additions": ["beast_cores"],
   "template": {
     "core": {
-      "item": "yuanxian:beast_core_foundation_establishment_common",
-      "factory": "beast_material",
+      "item": "yuanxian:beast_core_earth_foundation_establishment_common",
+      "factory": "beast_core",
       "min": 1,
       "max": 1,
       "chance": {"base": 0.2, "per_realm": 0.05},
-      "rarity_weights": [8000, 1600, 350, 50],
-      "looting": {"min_per_level": 0, "max_per_level": 1}
+      "chance_per_rarity": 0.2,
+      "chance_looting": {"per_level": 0.1, "max_level": 3}
     }
   },
   "entities": {

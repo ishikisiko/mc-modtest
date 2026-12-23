@@ -33,8 +33,8 @@ class WorldSimCommerceTest {
         }
     }
     @Test void beastRecyclingNeverFillsWarehouseAndUsesSingleUsePersistentReceipts() {
-        var sim=fresh();String id="recycle_beast_core_spirit_transformation_legendary";
-        assertEquals(56,sim.commerceRules().offers().stream().filter(CommerceRules.Offer::recycling).count());
+        var sim=fresh();String id="recycle_beast_core_water_spirit_transformation_legendary";
+        assertEquals(120,sim.commerceRules().offers().stream().filter(CommerceRules.Offer::recycling).count());
         var before=market(sim);
         for(int i=0;i<3;i++) {
             var quote=bulk(sim,id,A,sim.commerceRules().stockLimit());

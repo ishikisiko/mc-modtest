@@ -47,6 +47,7 @@ public final class DropRuntime {
     private static final Map<MinecraftServer,String> ERRORS=new ConcurrentHashMap<>();
     private DropRuntime(){}
     public static void register(){
+        BeastCoreRuntime.register();
         NeoForge.EVENT_BUS.addListener(DropRuntime::started);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{STORES.remove(e.getServer());ERRORS.remove(e.getServer());});
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,DropRuntime::drops);
@@ -111,10 +112,13 @@ public final class DropRuntime {
             var holder=level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.LOOTING);
             looting=EnchantmentHelper.getEnchantmentLevel(holder,attacker);
         }
-        for(var reward:DropRules.roll(resolution,looting,new Random(entity.getRandom().nextLong()))){
+        Integer core=BeastCoreRuntime.reserved(entity)?null:BeastCoreRuntime.rarity(entity).orElse(null);
+        for(var reward:DropRules.roll(resolution,looting,core,new Random(entity.getRandom().nextLong()))){
             String item=reward.item();
-            if(reward.factory().equals("beast_material")) {
-                var variant=BeastMaterialRules.bundled().resolve(item,StatsRuntime.assignedRealm(entity).map(RealmKey::realmId).orElse(null),reward.materialRarity());
+            if(reward.factory().equals("beast_material")||reward.factory().equals("beast_core")) {
+                String element=BeastMaterialRules.bundled().find(item).filter(v->v.family().equals("beast_core"))
+                        .flatMap(v->BeastCoreRuntime.element(entity)).orElse(null);
+                var variant=BeastMaterialRules.bundled().resolve(item,element,StatsRuntime.assignedRealm(entity).map(RealmKey::realmId).orElse(null),reward.materialRarity());
                 if(variant.isEmpty())continue;
                 item=variant.get().id();
             }
@@ -147,7 +151,10 @@ public final class DropRuntime {
     private static int inspect(CommandSourceStack source,Entity target){
         if(!(target instanceof LivingEntity living)){source.sendFailure(Component.literal("目标必须是活体实体。"));return 0;}
         var out=describe(source.getServer(),snapshot(source.getServer()),context(living,true),living.getLootTable());
-        out.add("assigned_realm",JSON.toJsonTree(StatsRuntime.assignedRealm(living).orElse(null)));source.sendSuccess(()->Component.literal("DROPS "+out),false);return 1;
+        out.add("assigned_realm",JSON.toJsonTree(StatsRuntime.assignedRealm(living).orElse(null)));
+        BeastCoreRuntime.rarity(living).ifPresent(rarity->{out.addProperty("core_element",BeastCoreRuntime.element(living).orElseThrow());
+            out.addProperty("core_rarity",BeastMaterialRules.bundled().rarities().get(rarity));});
+        source.sendSuccess(()->Component.literal("DROPS "+out),false);return 1;
     }
     private static int show(CommandSourceStack source,String entity,String scene,String region,String realm,int stage){
         if(!BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(entity))){source.sendFailure(Component.literal("实体不存在："+entity));return 0;}

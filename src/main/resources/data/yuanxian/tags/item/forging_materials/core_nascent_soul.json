@@ -1,9 +1,25 @@
 {
   "replace": false,
   "values": [
-    "yuanxian:beast_core_nascent_soul_common",
-    "yuanxian:beast_core_nascent_soul_uncommon",
-    "yuanxian:beast_core_nascent_soul_rare",
-    "yuanxian:beast_core_nascent_soul_legendary"
+    "yuanxian:beast_core_metal_nascent_soul_common",
+    "yuanxian:beast_core_metal_nascent_soul_uncommon",
+    "yuanxian:beast_core_metal_nascent_soul_rare",
+    "yuanxian:beast_core_metal_nascent_soul_legendary",
+    "yuanxian:beast_core_wood_nascent_soul_common",
+    "yuanxian:beast_core_wood_nascent_soul_uncommon",
+    "yuanxian:beast_core_wood_nascent_soul_rare",
+    "yuanxian:beast_core_wood_nascent_soul_legendary",
+    "yuanxian:beast_core_water_nascent_soul_common",
+    "yuanxian:beast_core_water_nascent_soul_uncommon",
+    "yuanxian:beast_core_water_nascent_soul_rare",
+    "yuanxian:beast_core_water_nascent_soul_legendary",
+    "yuanxian:beast_core_fire_nascent_soul_common",
+    "yuanxian:beast_core_fire_nascent_soul_uncommon",
+    "yuanxian:beast_core_fire_nascent_soul_rare",
+    "yuanxian:beast_core_fire_nascent_soul_legendary",
+    "yuanxian:beast_core_earth_nascent_soul_common",
+    "yuanxian:beast_core_earth_nascent_soul_uncommon",
+    "yuanxian:beast_core_earth_nascent_soul_rare",
+    "yuanxian:beast_core_earth_nascent_soul_legendary"
   ]
 }

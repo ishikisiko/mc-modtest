@@ -1,5 +1,6 @@
 package com.example.yuanxian.tide;
 
+import com.example.yuanxian.drops.BeastCoreRuntime;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.ProvincialHostiles;
 import com.example.yuanxian.wilderness.BeastBirth;
@@ -74,6 +75,8 @@ final class TideEnemies {
             beast.refreshDimensions();
             beast.setCustomName(name(slot.species()).copy().append("首领"));
             beast.setCustomNameVisible(true);
+            // 首领必得一颗传说妖丹，由兽潮发放；演练不发，也不占用。
+            if (!battle.trial) BeastCoreRuntime.reserveLegendary(beast);
         }
         var random = new Random(slot.id().getLeastSignificantBits() ^ level.getGameTime() / 10);
         beast.setYRot(direction.getOpposite().toYRot());

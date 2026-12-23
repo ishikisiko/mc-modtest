@@ -10,6 +10,9 @@ import traceback
 
 from tools.drops.native_evidence import Evidence, ROOT
 
+# 每种五行取一种妖兽；木行用首领，顺带核对首领的皮骨数量。
+CORE_SPECIES = {'metal': 'demon_wolf', 'wood': 'thunder_tiger', 'water': 'frostplume_pheasant',
+                'fire': 'redplate_lizard', 'earth': 'ochre_tusk_boar'}
 CASES = ['candidate_identity', 'server_startup', 'registered_items_and_recycling', 'ordinary_loot',
          'all_realms_and_rarities', 'non_player_sources', 'trial_shields',
          'invalid_config_keeps_snapshot', 'restart_persistence', 'restored_defaults']
@@ -39,8 +42,11 @@ class MaterialEvidence(Evidence):
         self.check('native_material_' + action, summary['status'] == data['status'] == 'passed'
                    and all(v['passed'] for v in data['checks']), data)
 
-    def target(self, entity, realm='qi_refining', source='player', scene='normal'):
+    def target(self, entity, realm='qi_refining', source='player', scene='normal', core=None):
         self.spawn('yuanxian:' + entity, scene, 0)
+        if core is not None:
+            self.rc(f'data merge entity @e[type=yuanxian:{entity},limit=1] '
+                    f'{{NeoForgeData:{{"yuanxian:core_rarity":{core}}}}}')
         self.value(f'drop_probe realm yuanxian:{realm} 0', 'DROP_PROBE ')
         if source == 'player':
             return self.finish()
@@ -78,6 +84,8 @@ class MaterialEvidence(Evidence):
                 if drop.get('factory') == 'beast_material':
                     drop['rarity_weights'] = [int(i == rarity) for i in range(4)]
                     drop['chance'] = 1
+                elif drop.get('factory') == 'beast_core':
+                    drop['chance'] = 1
         return data
 
     def matrix(self):
@@ -87,28 +95,38 @@ class MaterialEvidence(Evidence):
         for r, rarity in enumerate(rarities):
             self.config(self.forced(r))
             for realm in realms:
-                value = self.target('thunder_tiger', realm)
+                value = self.target('thunder_tiger', realm, core=r)
                 expected = {f'yuanxian:beast_hide_{realm}_{rarity}': 3, f'yuanxian:beast_bone_{realm}_{rarity}': 3}
                 if realm != 'qi_refining':
-                    expected[f'yuanxian:beast_core_{realm}_{rarity}'] = 1
+                    expected[f'yuanxian:beast_core_wood_{realm}_{rarity}'] = 1
                 # Any separate original boss trophies are retained and recorded.
                 actual = {id: count for id, count in value['world_items'].items()
                           if id.startswith(('yuanxian:beast_hide_', 'yuanxian:beast_bone_', 'yuanxian:beast_core_'))}
                 self.check('exact_native_materials_' + realm + '_' + rarity, actual == expected, value)
                 seen.update(actual)
-        self.check('all_56_material_identities_observed_as_item_entities', len(seen) == 56, sorted(seen))
+                if realm == 'qi_refining':
+                    continue
+                for element, species in CORE_SPECIES.items():
+                    if element == 'wood':
+                        continue
+                    items = self.target(species, realm, core=r)['world_items']
+                    core = f'yuanxian:beast_core_{element}_{realm}_{rarity}'
+                    self.check('one_core_of_own_element_' + core, items.get(core) == 1
+                               and self.family_count(items, 'beast_core') == 1, items)
+                    seen.add(core)
+        self.check('all_120_material_identities_observed_as_item_entities', len(seen) == 120, sorted(seen))
 
     def sources(self):
         self.config(self.forced(2))
         expected = {'yuanxian:beast_hide_foundation_establishment_rare': 2,
                     'yuanxian:beast_bone_foundation_establishment_rare': 1,
-                    'yuanxian:beast_core_foundation_establishment_rare': 1}
+                    'yuanxian:beast_core_metal_foundation_establishment_rare': 1}
         for source in ['environment', 'npc']:
-            value = self.target('demon_wolf', 'foundation_establishment', source)
+            value = self.target('demon_wolf', 'foundation_establishment', source, core=2)
             self.check('same_drops_for_' + source, value['world_items'] == expected, value)
-        lamp = self.target('lantern_sporeling', 'foundation_establishment')['world_items']
+        lamp = self.target('lantern_sporeling', 'foundation_establishment', core=2)['world_items']
         self.check('lantern_only_new_core', self.family_count(lamp, 'beast_hide') == self.family_count(lamp, 'beast_bone') == 0
-                   and lamp.get('yuanxian:beast_core_foundation_establishment_rare') == 1, lamp)
+                   and lamp.get('yuanxian:beast_core_wood_foundation_establishment_rare') == 1, lamp)
 
     def shields(self):
         for scene in ['quest_realm', 'sect_trial', 'aptitude_trial']:

@@ -1,6 +1,14 @@
 {
   "schema": 1,
   "fallback_realm": "yuanxian:qi_refining",
+  "legacy_element": "earth",
+  "elements": [
+    "metal",
+    "wood",
+    "water",
+    "fire",
+    "earth"
+  ],
   "rarities": [
     "common",
     "uncommon",
@@ -11,6 +19,7 @@
     {
       "id": "yuanxian:beast_hide_qi_refining_common",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:qi_refining",
       "rarity": "common",
       "price": 2,
@@ -19,6 +28,7 @@
     {
       "id": "yuanxian:beast_hide_qi_refining_uncommon",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:qi_refining",
       "rarity": "uncommon",
       "price": 4,
@@ -27,6 +37,7 @@
     {
       "id": "yuanxian:beast_hide_qi_refining_rare",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:qi_refining",
       "rarity": "rare",
       "price": 10,
@@ -35,6 +46,7 @@
     {
       "id": "yuanxian:beast_hide_qi_refining_legendary",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:qi_refining",
       "rarity": "legendary",
       "price": 20,
@@ -43,6 +55,7 @@
     {
       "id": "yuanxian:beast_hide_foundation_establishment_common",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "common",
       "price": 8,
@@ -51,6 +64,7 @@
     {
       "id": "yuanxian:beast_hide_foundation_establishment_uncommon",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "uncommon",
       "price": 16,
@@ -59,6 +73,7 @@
     {
       "id": "yuanxian:beast_hide_foundation_establishment_rare",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "rare",
       "price": 40,
@@ -67,6 +82,7 @@
     {
       "id": "yuanxian:beast_hide_foundation_establishment_legendary",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "legendary",
       "price": 80,
@@ -75,6 +91,7 @@
     {
       "id": "yuanxian:beast_hide_golden_core_common",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:golden_core",
       "rarity": "common",
       "price": 32,
@@ -83,6 +100,7 @@
     {
       "id": "yuanxian:beast_hide_golden_core_uncommon",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:golden_core",
       "rarity": "uncommon",
       "price": 64,
@@ -91,6 +109,7 @@
     {
       "id": "yuanxian:beast_hide_golden_core_rare",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:golden_core",
       "rarity": "rare",
       "price": 160,
@@ -99,6 +118,7 @@
     {
       "id": "yuanxian:beast_hide_golden_core_legendary",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:golden_core",
       "rarity": "legendary",
       "price": 320,
@@ -107,6 +127,7 @@
     {
       "id": "yuanxian:beast_hide_nascent_soul_common",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:nascent_soul",
       "rarity": "common",
       "price": 128,
@@ -115,6 +136,7 @@
     {
       "id": "yuanxian:beast_hide_nascent_soul_uncommon",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:nascent_soul",
       "rarity": "uncommon",
       "price": 256,
@@ -123,6 +145,7 @@
     {
       "id": "yuanxian:beast_hide_nascent_soul_rare",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:nascent_soul",
       "rarity": "rare",
       "price": 640,
@@ -131,6 +154,7 @@
     {
       "id": "yuanxian:beast_hide_nascent_soul_legendary",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:nascent_soul",
       "rarity": "legendary",
       "price": 1280,
@@ -139,6 +163,7 @@
     {
       "id": "yuanxian:beast_hide_spirit_transformation_common",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "common",
       "price": 512,
@@ -147,6 +172,7 @@
     {
       "id": "yuanxian:beast_hide_spirit_transformation_uncommon",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "uncommon",
       "price": 1024,
@@ -155,6 +181,7 @@
     {
       "id": "yuanxian:beast_hide_spirit_transformation_rare",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "rare",
       "price": 2560,
@@ -163,6 +190,7 @@
     {
       "id": "yuanxian:beast_hide_spirit_transformation_legendary",
       "family": "beast_hide",
+      "element": "",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "legendary",
       "price": 5120,
@@ -171,6 +199,7 @@
     {
       "id": "yuanxian:beast_bone_qi_refining_common",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:qi_refining",
       "rarity": "common",
       "price": 3,
@@ -179,6 +208,7 @@
     {
       "id": "yuanxian:beast_bone_qi_refining_uncommon",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:qi_refining",
       "rarity": "uncommon",
       "price": 6,
@@ -187,6 +217,7 @@
     {
       "id": "yuanxian:beast_bone_qi_refining_rare",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:qi_refining",
       "rarity": "rare",
       "price": 15,
@@ -195,6 +226,7 @@
     {
       "id": "yuanxian:beast_bone_qi_refining_legendary",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:qi_refining",
       "rarity": "legendary",
       "price": 30,
@@ -203,6 +235,7 @@
     {
       "id": "yuanxian:beast_bone_foundation_establishment_common",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "common",
       "price": 12,
@@ -211,6 +244,7 @@
     {
       "id": "yuanxian:beast_bone_foundation_establishment_uncommon",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "uncommon",
       "price": 24,
@@ -219,6 +253,7 @@
     {
       "id": "yuanxian:beast_bone_foundation_establishment_rare",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "rare",
       "price": 60,
@@ -227,6 +262,7 @@
     {
       "id": "yuanxian:beast_bone_foundation_establishment_legendary",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "legendary",
       "price": 120,
@@ -235,6 +271,7 @@
     {
       "id": "yuanxian:beast_bone_golden_core_common",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:golden_core",
       "rarity": "common",
       "price": 48,
@@ -243,6 +280,7 @@
     {
       "id": "yuanxian:beast_bone_golden_core_uncommon",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:golden_core",
       "rarity": "uncommon",
       "price": 96,
@@ -251,6 +289,7 @@
     {
       "id": "yuanxian:beast_bone_golden_core_rare",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:golden_core",
       "rarity": "rare",
       "price": 240,
@@ -259,6 +298,7 @@
     {
       "id": "yuanxian:beast_bone_golden_core_legendary",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:golden_core",
       "rarity": "legendary",
       "price": 480,
@@ -267,6 +307,7 @@
     {
       "id": "yuanxian:beast_bone_nascent_soul_common",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:nascent_soul",
       "rarity": "common",
       "price": 192,
@@ -275,6 +316,7 @@
     {
       "id": "yuanxian:beast_bone_nascent_soul_uncommon",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:nascent_soul",
       "rarity": "uncommon",
       "price": 384,
@@ -283,6 +325,7 @@
     {
       "id": "yuanxian:beast_bone_nascent_soul_rare",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:nascent_soul",
       "rarity": "rare",
       "price": 960,
@@ -291,6 +334,7 @@
     {
       "id": "yuanxian:beast_bone_nascent_soul_legendary",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:nascent_soul",
       "rarity": "legendary",
       "price": 1920,
@@ -299,6 +343,7 @@
     {
       "id": "yuanxian:beast_bone_spirit_transformation_common",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "common",
       "price": 768,
@@ -307,6 +352,7 @@
     {
       "id": "yuanxian:beast_bone_spirit_transformation_uncommon",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "uncommon",
       "price": 1536,
@@ -315,6 +361,7 @@
     {
       "id": "yuanxian:beast_bone_spirit_transformation_rare",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "rare",
       "price": 3840,
@@ -323,134 +370,727 @@
     {
       "id": "yuanxian:beast_bone_spirit_transformation_legendary",
       "family": "beast_bone",
+      "element": "",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "legendary",
       "price": 7680,
       "color": 15318370
     },
     {
-      "id": "yuanxian:beast_core_foundation_establishment_common",
+      "id": "yuanxian:beast_core_metal_foundation_establishment_common",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "common",
       "price": 40,
       "color": 14605264
     },
     {
-      "id": "yuanxian:beast_core_foundation_establishment_uncommon",
+      "id": "yuanxian:beast_core_metal_foundation_establishment_uncommon",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "uncommon",
       "price": 80,
       "color": 7454073
     },
     {
-      "id": "yuanxian:beast_core_foundation_establishment_rare",
+      "id": "yuanxian:beast_core_metal_foundation_establishment_rare",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "rare",
       "price": 200,
       "color": 7973626
     },
     {
-      "id": "yuanxian:beast_core_foundation_establishment_legendary",
+      "id": "yuanxian:beast_core_metal_foundation_establishment_legendary",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:foundation_establishment",
       "rarity": "legendary",
       "price": 400,
       "color": 15318370
     },
     {
-      "id": "yuanxian:beast_core_golden_core_common",
+      "id": "yuanxian:beast_core_metal_golden_core_common",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:golden_core",
       "rarity": "common",
       "price": 160,
       "color": 14605264
     },
     {
-      "id": "yuanxian:beast_core_golden_core_uncommon",
+      "id": "yuanxian:beast_core_metal_golden_core_uncommon",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:golden_core",
       "rarity": "uncommon",
       "price": 320,
       "color": 7454073
     },
     {
-      "id": "yuanxian:beast_core_golden_core_rare",
+      "id": "yuanxian:beast_core_metal_golden_core_rare",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:golden_core",
       "rarity": "rare",
       "price": 800,
       "color": 7973626
     },
     {
-      "id": "yuanxian:beast_core_golden_core_legendary",
+      "id": "yuanxian:beast_core_metal_golden_core_legendary",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:golden_core",
       "rarity": "legendary",
       "price": 1600,
       "color": 15318370
     },
     {
-      "id": "yuanxian:beast_core_nascent_soul_common",
+      "id": "yuanxian:beast_core_metal_nascent_soul_common",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:nascent_soul",
       "rarity": "common",
       "price": 640,
       "color": 14605264
     },
     {
-      "id": "yuanxian:beast_core_nascent_soul_uncommon",
+      "id": "yuanxian:beast_core_metal_nascent_soul_uncommon",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:nascent_soul",
       "rarity": "uncommon",
       "price": 1280,
       "color": 7454073
     },
     {
-      "id": "yuanxian:beast_core_nascent_soul_rare",
+      "id": "yuanxian:beast_core_metal_nascent_soul_rare",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:nascent_soul",
       "rarity": "rare",
       "price": 3200,
       "color": 7973626
     },
     {
-      "id": "yuanxian:beast_core_nascent_soul_legendary",
+      "id": "yuanxian:beast_core_metal_nascent_soul_legendary",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:nascent_soul",
       "rarity": "legendary",
       "price": 6400,
       "color": 15318370
     },
     {
-      "id": "yuanxian:beast_core_spirit_transformation_common",
+      "id": "yuanxian:beast_core_metal_spirit_transformation_common",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "common",
       "price": 2560,
       "color": 14605264
     },
     {
-      "id": "yuanxian:beast_core_spirit_transformation_uncommon",
+      "id": "yuanxian:beast_core_metal_spirit_transformation_uncommon",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "uncommon",
       "price": 5120,
       "color": 7454073
     },
     {
-      "id": "yuanxian:beast_core_spirit_transformation_rare",
+      "id": "yuanxian:beast_core_metal_spirit_transformation_rare",
       "family": "beast_core",
+      "element": "metal",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "rare",
       "price": 12800,
       "color": 7973626
     },
     {
-      "id": "yuanxian:beast_core_spirit_transformation_legendary",
+      "id": "yuanxian:beast_core_metal_spirit_transformation_legendary",
       "family": "beast_core",
+      "element": "metal",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "legendary",
+      "price": 25600,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_wood_foundation_establishment_common",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "common",
+      "price": 40,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_wood_foundation_establishment_uncommon",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "uncommon",
+      "price": 80,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_wood_foundation_establishment_rare",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "rare",
+      "price": 200,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_wood_foundation_establishment_legendary",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "legendary",
+      "price": 400,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_wood_golden_core_common",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:golden_core",
+      "rarity": "common",
+      "price": 160,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_wood_golden_core_uncommon",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:golden_core",
+      "rarity": "uncommon",
+      "price": 320,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_wood_golden_core_rare",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:golden_core",
+      "rarity": "rare",
+      "price": 800,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_wood_golden_core_legendary",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:golden_core",
+      "rarity": "legendary",
+      "price": 1600,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_wood_nascent_soul_common",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "common",
+      "price": 640,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_wood_nascent_soul_uncommon",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "uncommon",
+      "price": 1280,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_wood_nascent_soul_rare",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "rare",
+      "price": 3200,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_wood_nascent_soul_legendary",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "legendary",
+      "price": 6400,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_wood_spirit_transformation_common",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "common",
+      "price": 2560,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_wood_spirit_transformation_uncommon",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "uncommon",
+      "price": 5120,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_wood_spirit_transformation_rare",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "rare",
+      "price": 12800,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_wood_spirit_transformation_legendary",
+      "family": "beast_core",
+      "element": "wood",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "legendary",
+      "price": 25600,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_water_foundation_establishment_common",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "common",
+      "price": 40,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_water_foundation_establishment_uncommon",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "uncommon",
+      "price": 80,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_water_foundation_establishment_rare",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "rare",
+      "price": 200,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_water_foundation_establishment_legendary",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "legendary",
+      "price": 400,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_water_golden_core_common",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:golden_core",
+      "rarity": "common",
+      "price": 160,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_water_golden_core_uncommon",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:golden_core",
+      "rarity": "uncommon",
+      "price": 320,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_water_golden_core_rare",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:golden_core",
+      "rarity": "rare",
+      "price": 800,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_water_golden_core_legendary",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:golden_core",
+      "rarity": "legendary",
+      "price": 1600,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_water_nascent_soul_common",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "common",
+      "price": 640,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_water_nascent_soul_uncommon",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "uncommon",
+      "price": 1280,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_water_nascent_soul_rare",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "rare",
+      "price": 3200,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_water_nascent_soul_legendary",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "legendary",
+      "price": 6400,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_water_spirit_transformation_common",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "common",
+      "price": 2560,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_water_spirit_transformation_uncommon",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "uncommon",
+      "price": 5120,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_water_spirit_transformation_rare",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "rare",
+      "price": 12800,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_water_spirit_transformation_legendary",
+      "family": "beast_core",
+      "element": "water",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "legendary",
+      "price": 25600,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_fire_foundation_establishment_common",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "common",
+      "price": 40,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_fire_foundation_establishment_uncommon",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "uncommon",
+      "price": 80,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_fire_foundation_establishment_rare",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "rare",
+      "price": 200,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_fire_foundation_establishment_legendary",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "legendary",
+      "price": 400,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_fire_golden_core_common",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:golden_core",
+      "rarity": "common",
+      "price": 160,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_fire_golden_core_uncommon",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:golden_core",
+      "rarity": "uncommon",
+      "price": 320,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_fire_golden_core_rare",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:golden_core",
+      "rarity": "rare",
+      "price": 800,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_fire_golden_core_legendary",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:golden_core",
+      "rarity": "legendary",
+      "price": 1600,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_fire_nascent_soul_common",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "common",
+      "price": 640,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_fire_nascent_soul_uncommon",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "uncommon",
+      "price": 1280,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_fire_nascent_soul_rare",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "rare",
+      "price": 3200,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_fire_nascent_soul_legendary",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "legendary",
+      "price": 6400,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_fire_spirit_transformation_common",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "common",
+      "price": 2560,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_fire_spirit_transformation_uncommon",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "uncommon",
+      "price": 5120,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_fire_spirit_transformation_rare",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "rare",
+      "price": 12800,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_fire_spirit_transformation_legendary",
+      "family": "beast_core",
+      "element": "fire",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "legendary",
+      "price": 25600,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_earth_foundation_establishment_common",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "common",
+      "price": 40,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_earth_foundation_establishment_uncommon",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "uncommon",
+      "price": 80,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_earth_foundation_establishment_rare",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "rare",
+      "price": 200,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_earth_foundation_establishment_legendary",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:foundation_establishment",
+      "rarity": "legendary",
+      "price": 400,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_earth_golden_core_common",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:golden_core",
+      "rarity": "common",
+      "price": 160,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_earth_golden_core_uncommon",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:golden_core",
+      "rarity": "uncommon",
+      "price": 320,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_earth_golden_core_rare",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:golden_core",
+      "rarity": "rare",
+      "price": 800,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_earth_golden_core_legendary",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:golden_core",
+      "rarity": "legendary",
+      "price": 1600,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_earth_nascent_soul_common",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "common",
+      "price": 640,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_earth_nascent_soul_uncommon",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "uncommon",
+      "price": 1280,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_earth_nascent_soul_rare",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "rare",
+      "price": 3200,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_earth_nascent_soul_legendary",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:nascent_soul",
+      "rarity": "legendary",
+      "price": 6400,
+      "color": 15318370
+    },
+    {
+      "id": "yuanxian:beast_core_earth_spirit_transformation_common",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "common",
+      "price": 2560,
+      "color": 14605264
+    },
+    {
+      "id": "yuanxian:beast_core_earth_spirit_transformation_uncommon",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "uncommon",
+      "price": 5120,
+      "color": 7454073
+    },
+    {
+      "id": "yuanxian:beast_core_earth_spirit_transformation_rare",
+      "family": "beast_core",
+      "element": "earth",
+      "realm": "yuanxian:spirit_transformation",
+      "rarity": "rare",
+      "price": 12800,
+      "color": 7973626
+    },
+    {
+      "id": "yuanxian:beast_core_earth_spirit_transformation_legendary",
+      "family": "beast_core",
+      "element": "earth",
       "realm": "yuanxian:spirit_transformation",
       "rarity": "legendary",
       "price": 25600,

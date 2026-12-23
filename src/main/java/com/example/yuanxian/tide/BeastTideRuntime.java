@@ -5,6 +5,7 @@ import com.example.yuanxian.command.ModCommands;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.time.CultivationCalendarSavedData;
 import com.example.yuanxian.cultivation.time.CultivationServerConfig;
+import com.example.yuanxian.drops.BeastCoreRuntime;
 import com.example.yuanxian.drops.BeastMaterialRules;
 import com.example.yuanxian.entity.beast.BeastEntity;
 import com.example.yuanxian.entity.beast.BeastGeometry;
@@ -196,8 +197,10 @@ public final class BeastTideRuntime {
                 || battle.enemies.stream().noneMatch(row -> row.leader() && row.id().equals(beast.getUUID()))) return;
         var realm = beast.wildernessBirth().orElseThrow().realm().realmId();
         String family = realm.equals("yuanxian:qi_refining") ? "beast_hide" : "beast_core";
+        String element = family.equals("beast_core") ? BeastCoreRuntime.element(beast).orElse(null) : "";
         BeastMaterialRules.bundled().variants().stream()
-                .filter(v -> v.family().equals(family) && v.realm().equals(realm) && v.rarity().equals("legendary"))
+                .filter(v -> v.family().equals(family) && v.element().equals(element)
+                        && v.realm().equals(realm) && v.rarity().equals("legendary"))
                 .findFirst().ifPresent(v -> event.getDrops().add(new ItemEntity(level, beast.getX(), beast.getY(), beast.getZ(),
                         new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(v.id()))))));
         dropLeaderFragment(event, beast, level, ResourceLocation.parse(realm));
