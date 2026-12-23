@@ -73,13 +73,14 @@ function material(map,clear){
   return mat;
 }
 
+const pick=id=>(version!=='new'&&DATA[version][id])||DATA.forms.find(f=>f.id===id);
 function show(id,reframe=true){
   active=id;
-  const form=(version==='old'&&DATA.old[id])||DATA.forms.find(f=>f.id===id);
+  const form=pick(id);
   if(world){scene.remove(world);world.traverse(o=>o.geometry&&o.geometry.dispose())}
   world=build(form);scene.add(world);
   $('#name').textContent=form.name;
-  $('#meta').textContent=form.region+'　占地 '+form.size.join(' × ')+' 格';
+  $('#meta').textContent=form.region+'　占地 '+form.size.join(' × ')+' 格'+(form.place?'　'+form.place:'');
   for(const b of document.querySelectorAll('#list button'))b.setAttribute('aria-pressed',b.dataset.id===id);
   if(reframe)frame(form);
   draw();
@@ -105,8 +106,8 @@ function setLight(v){
   for(const m of Object.values(materials))if(m.userData.game)m.userData.game.value=v==='game'?1:0;
   draw();
 }
-function setVersion(v){version=v;choose($('#version'),v);show(active,false)}
-window.preview={apply(k){show(k)},frame:(...a)=>{frame(DATA.forms.find(f=>f.id===active),...a);draw()},setLight,setVersion,
+function setVersion(v){const turned=version==='field'||v==='field';version=v;choose($('#version'),v);show(active,turned)}
+window.preview={apply(k){show(k)},frame:(...a)=>{frame(pick(active),...a);draw()},setLight,setVersion,
   look(eye,target){camera.position.set(...eye);controls.target.set(...target);controls.update();draw()}};
 
 (async()=>{
@@ -132,7 +133,8 @@ window.preview={apply(k){show(k)},frame:(...a)=>{frame(DATA.forms.find(f=>f.id==
     if(!groups.has(f.region)){const h=document.createElement('h2');h.textContent=f.region;const d=document.createElement('div');d.append(h);groups.set(f.region,d);$('#list').append(d)}
     const b=document.createElement('button');b.textContent=f.name;b.dataset.id=f.id;b.onclick=()=>show(f.id);groups.get(f.region).append(b);
   }
-  if(!Object.keys(DATA.old).length)$('#version').remove();
+  for(const b of [...$('#version').children])if(b.dataset.v!=='new'&&!Object.keys(DATA[b.dataset.v]).length)b.remove();
+  if($('#version').children.length<2)$('#version').remove();
   for(const b of $('#light').children)b.onclick=()=>setLight(b.dataset.v);
   for(const b of $('#version')?.children||[])b.onclick=()=>setVersion(b.dataset.v);
   addEventListener('resize',resize);

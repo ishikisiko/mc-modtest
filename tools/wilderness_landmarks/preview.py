@@ -221,7 +221,8 @@ def pack(data):
     return base64.b64encode(gzip.compress(data, 9, mtime=0)).decode()
 
 
-def scene(baker, form, model=None):
+def scene(baker, form, model=None, dry=False):
+    """dry 用于旧版：旧模板没有放溪水，陆上水湾在游戏里是干的。"""
     names = form["palette"]
     blocks = {(x, y, z): names[i] for x, y, z, i in form["blocks"]}
     ground = {}
@@ -230,7 +231,7 @@ def scene(baker, form, model=None):
             if pos not in blocks:
                 ground[pos] = "minecraft:" + GROUND[role]
         for pos in model.pools:
-            if pos not in blocks and pos not in ground:
+            if not (dry and form["terrain"] == "land") and pos not in blocks and pos not in ground:
                 ground[pos] = "minecraft:water[top=%d]" % ((pos[0], pos[1]+1, pos[2]) not in model.pools)
     everything = {**ground, **blocks}
     rows = []
@@ -245,6 +246,23 @@ def scene(baker, form, model=None):
                 blocks=rows)
 
 
+def field(baker, form, result):
+    """实际生成的世界里截出的一块，朝向和地形都是存档里的。"""
+    palette = result["scene"]["palette"]
+    blocks = {(x, y, z): palette[i] for x, y, z, i, _ in result["scene"]["blocks"]}
+    rows = []
+    for x, y, z, i, land in result["scene"]["blocks"]:
+        near = lambda side: blocks.get(tuple(a+b for a, b in zip((x, y, z), DIRECTIONS[side])), "")
+        text = palette[i]
+        if "waterlogged=true" in text or text.startswith(("minecraft:seagrass", "minecraft:kelp", "minecraft:tall_seagrass")):
+            rows.append([x, y, z, baker.put("minecraft:water[top=%d]" % (near("up") == ""), near), 1])
+        if text.startswith("minecraft:water[level=0"):
+            text = "minecraft:water[top=%d]" % ("water" not in near("up"))
+        rows.append([x, y, z, baker.put(text, near), land])
+    return dict(id=form["id"], name=form["name"], region=REGIONS[form["region"]], size=result["size"], blocks=rows,
+                place="坐标 %d, %d, %d" % tuple(result["entrance"]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
@@ -252,6 +270,7 @@ def main():
     parser.add_argument("--compiled", type=Path, help="compile --out 的目录；省略时现场生成")
     parser.add_argument("--only", default="")
     parser.add_argument("--old", type=Path, help="旧版 landmarks.json，用于对比")
+    parser.add_argument("--field", type=Path, help="field_check 写出的 field.json，加入实地一栏")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     compiled = args.compiled or args.out / "compiled"
@@ -265,7 +284,13 @@ def main():
     if args.old:
         for f in json.loads(args.old.read_text())["forms"]:
             if not only or f["id"] in only:
-                old[f["id"]] = scene(baker, f, landmarks.BUILDERS[f["id"]]())
+                old[f["id"]] = scene(baker, f, landmarks.BUILDERS[f["id"]](), dry=True)
+    actual = {}
+    if args.field:
+        named = {f["id"]: f for f in data["forms"]}
+        for result in json.loads(args.field.read_text()):
+            if not only or result["structure"] in only:
+                actual.setdefault(result["structure"], field(baker, named[result["structure"]], result))
     sheet, rects = atlas(baker.textures)
     stream = io.BytesIO()
     sheet.save(stream, "PNG", optimize=True)
@@ -279,7 +304,7 @@ def main():
                 uv.extend((round((x+.02+u*(w-.04))/size*65535), round((y+.02+v*(h-.04))/size*65535)))
             tag.extend((cull, int(clear)))
         offsets.append(len(tag)//2)
-    payload = dict(forms=forms, old=old, atlas=base64.b64encode(stream.getvalue()).decode(), offsets=offsets,
+    payload = dict(forms=forms, old=old, field=actual, atlas=base64.b64encode(stream.getvalue()).decode(), offsets=offsets,
                    full=[full for _, full in baker.palette], xyz=pack(xyz.tobytes()), uv=pack(uv.tobytes()), tag=pack(tag.tobytes()))
     (args.out / "scene.js").write_text("const DATA=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
     shutil.copy(HERE / "viewer.html", args.out / "index.html")
