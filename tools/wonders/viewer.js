@@ -393,8 +393,8 @@ const point=p=>new T.Vector3(p[0],p[1],-p[2]);
 let shadowKey='';
 function shadow(){
   const d=camera.position.distanceTo(orbit.target),near=d<130||walking;
-  const c=near?(walking?camera.position:orbit.target).clone().divideScalar(12).round().multiplyScalar(12):new T.Vector3(0,95,-17);
-  const r=near?96:275,key=[...c.toArray(),r,groups.people.visible].join();
+  const c=near?(walking?camera.position:orbit.target).clone().divideScalar(12).round().multiplyScalar(12):new T.Vector3(0,95,-site.origin[1]-site.size[2]/2);
+  const r=near?96:site.size[2]/2+50,key=[...c.toArray(),r,groups.people.visible].join();
   if(key===shadowKey)return;
   shadowKey=key;
   Object.assign(light,{left:-r,right:r,top:r,bottom:-r});
