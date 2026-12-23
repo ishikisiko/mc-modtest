@@ -201,6 +201,7 @@ def aggregate(out: Path, source: Path, *, refresh_current=False, prepared=False,
     for name in ('lotus_mountain', 'folded_ridge'):
         frozen[name] = {**spec[name], 'sha256': world[name]}
     apply_surface_relief(frozen, spec)
+    frozen['ecotone']['land_cells'] = spec['land_cells']
     frozen['field_biomes'] = spec['field_biomes']
     from tools.field_encounters.provincial import geography
     frozen['provincial_biomes'] = geography()

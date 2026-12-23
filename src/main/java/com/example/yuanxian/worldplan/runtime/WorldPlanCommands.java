@@ -210,13 +210,16 @@ public final class WorldPlanCommands {
                 var row = new JsonObject();
                 row.addProperty("region", profile.region());
                 row.addProperty("status", "unavailable");
+                row.add("centers", new com.google.gson.JsonArray());
                 sites.add(profile.biome(), row);
             }
             for (var site : generator.fieldLayout().provincialSites()) {
                 var row = sites.getAsJsonObject(site.profile().biome());
                 row.addProperty("status", "planned");
                 var column = generator.fieldLayout().surface(site.x(), site.z());
-                row.add("center", blocks(new BlockPos(site.x(), Math.max(column.height(), column.liquidY()), site.z())));
+                var center = blocks(new BlockPos(site.x(), Math.max(column.height(), column.liquidY()), site.z()));
+                if (!row.has("center")) row.add("center", center);
+                row.getAsJsonArray("centers").add(center);
                 row.add("window", WorldPlanRules.JSON.toJsonTree(new int[]{site.profile().width(), site.profile().depth()}));
             }
             for (var domain : generator.rules().fieldBiomes.domains) {
@@ -228,6 +231,7 @@ public final class WorldPlanCommands {
                 sites.add(domain.biome(), row);
             }
             out.add("groups", sites);
+            out.add("waterfalls", WorldPlanRules.JSON.toJsonTree(generator.fieldLayout().waterfalls()));
             return reply(source, out);
         } catch (Exception error) { return fail(source, error); }
     }

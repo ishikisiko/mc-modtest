@@ -20,9 +20,13 @@ public final class ProvincialBiomeRules {
     public record Terrain(Form form, int relief, int cut, int spacing, Fluid fluid, double basinMoisture, List<String> palette) {}
     public record Profile(String biome, String region, int width, int depth, int altitude,
                           double ruggedness, Terrain terrain) {}
+    public record Water(int levelStep, int depthAllowance, int bankSeal, int spillwaySpacing, int spillwayReach,
+                        int perLevel, int minWidth, int maxWidth) {}
 
     public final double vanillaWeight;
     public final int surveyStep;
+    public final int sitesPerBiome;
+    public final Water water;
     public final List<Profile> profiles;
     private final Map<String, List<Profile>> regions;
 
@@ -30,6 +34,13 @@ public final class ProvincialBiomeRules {
         integer(source, "schema", 1, 1);
         vanillaWeight = number(source, "vanilla_weight", .2, .95);
         surveyStep = integer(source, "survey_step", 64, 192);
+        sitesPerBiome = integer(source, "sites_per_biome", 1, 3);
+        var pools = source.getAsJsonObject("water");
+        var width = WorldPlanRules.pair(pools, "spillway_width", 2, 3);
+        water = new Water(integer(pools, "level_step", 2, 8), integer(pools, "depth_allowance", 0, 8),
+                integer(pools, "bank_seal", 1, 4), integer(pools, "spillway_spacing", 32, 192),
+                integer(pools, "spillway_reach", 8, 32), integer(pools, "spillways_per_level", 1, 8),
+                width[0], width[1]);
         Map<String, Profile> ids = new LinkedHashMap<>();
         Map<String, List<Profile>> groups = new LinkedHashMap<>();
         for (var value : source.getAsJsonArray("biomes")) {

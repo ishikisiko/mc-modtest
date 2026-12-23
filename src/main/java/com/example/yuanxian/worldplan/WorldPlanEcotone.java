@@ -4,10 +4,11 @@ import com.google.gson.*;
 import java.util.*;
 import java.util.function.BiFunction;
 
-/** V3: preserves the exact V1 biome except where a bounded local probe finds a
- * configured incompatible neighbour. Probes always read the unmodified source,
+/** Transitions apply only where a bounded local probe finds a configured incompatible
+ * neighbour. Probes always read the original land cells,
  * so transitions cannot propagate, depend on visit order or consume interiors. */
 public final class WorldPlanEcotone {
+    private final LandBiomeCells cells;
     private record Transition(String from, Set<String> near, String biome) {}
     public final int radius;
     public final boolean clearSpawnCanopy;
@@ -35,7 +36,14 @@ public final class WorldPlanEcotone {
             }
         }
         if(!mapping.keySet().containsAll(requiredBiomes))throw new IllegalArgumentException("Ecotone groups must cover all original biomes");
-        groups=Map.copyOf(mapping);List<Transition> rules=new ArrayList<>();Set<String> outputs=new HashSet<>();Set<String> pairs=new HashSet<>();
+        cells = new LandBiomeCells(json.getAsJsonObject("land_cells"));
+        cells.variants.forEach((base, variant) -> {
+            String climate = mapping.get(base);
+            if (climate == null || !climate.equals(mapping.getOrDefault(variant, climate)))
+                throw new IllegalArgumentException("群系变体缺少对应气候组 " + base + " -> " + variant);
+            mapping.put(variant, climate);
+        });
+        groups=Map.copyOf(mapping);List<Transition> rules=new ArrayList<>();Set<String> outputs=new HashSet<>(cells.variants.values());Set<String> pairs=new HashSet<>();
         for(var value:json.getAsJsonArray("transitions")){
             JsonObject o=value.getAsJsonObject();String from=o.get("from").getAsString();Set<String> near=new HashSet<>();
             if(!groupIds.contains(from))throw new IllegalArgumentException("Unknown ecotone source group");
@@ -54,6 +62,9 @@ public final class WorldPlanEcotone {
             new int[]{d,d},new int[]{d,-d},new int[]{-d,d},new int[]{-d,-d});
     }
     public Set<String> biomes(){return biomes;}
+    String landBiome(long seed, WorldPlanRules.Profile profile, int x, int z) {
+        return cells.biome(seed, profile, x, z);
+    }
     public String group(String biome){return Objects.requireNonNull(groups.get(biome),"Unclassified source biome "+biome);}
     public String apply(int x,int z,String original,BiFunction<Integer,Integer,String> source){
         var eligible = transitions.get(group(original));

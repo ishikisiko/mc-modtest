@@ -8,6 +8,8 @@
     "lift_region_step": 12,
     "lift_exit_reach": 16,
     "survey_radius": 1200,
+    "waterfall_view_min": 24,
+    "waterfall_view_max": 72,
     "reservation_margin": 8,
     "minimum_spacing": 160,
     "same_form_spacing": 400,

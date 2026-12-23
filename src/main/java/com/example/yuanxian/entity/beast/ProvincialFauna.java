@@ -11,6 +11,7 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -22,7 +23,19 @@ public final class ProvincialFauna {
 
     public record Rule(String id, ResourceLocation biome, String region, MobCategory category, float width, float height,
                        Habitat habitat, Activity activity, Behavior behavior, int color, List<ResourceLocation> palette,
-                       List<String> materials) {}
+                       List<String> materials) {
+        public boolean activeAt(MobSpawnType reason, long dayTime, boolean raining) {
+            if (reason == MobSpawnType.CHUNK_GENERATION && category == MobCategory.CREATURE) return true;
+            long time = Math.floorMod(dayTime, 24000);
+            return switch (activity) {
+                case DAY -> time < 12500;
+                case DUSK -> time >= 9000 && time <= 17800;
+                case TWILIGHT -> time < 3600 || time >= 9300;
+                case RAIN_NIGHT -> raining || time >= 11500;
+                case ANY -> true;
+            };
+        }
+    }
 
     private static final Map<String, Rule> RULES = load();
     private ProvincialFauna() {}

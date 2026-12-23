@@ -27,11 +27,13 @@ public final class FieldBiomeRules {
     public final List<Domain> domains;
     public final int foundationClearance;
     public final int foundationBlend;
+    public final int arenaBlend;
     private final Map<String, Domain> byRegion;
 
     public FieldBiomeRules(JsonObject source) {
         foundationClearance = integer(source, "foundation_clearance", 4, 24);
         foundationBlend = integer(source, "foundation_blend", 24, 96);
+        arenaBlend = integer(source, "arena_blend", 64, 320);
         var coast = source.getAsJsonObject("tide");
         var desert = source.getAsJsonObject("wind");
         tide = new Tide(domain(Kind.TIDE, coast),

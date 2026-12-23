@@ -83,24 +83,23 @@ public final class ProvincialBiomeLayout {
             var profiles = rules.in(region.id());
             if (profiles.isEmpty()) continue;
             var available = points.getOrDefault(region.id(), List.of());
-            var first = candidates(profiles.getFirst(), available, 1);
-            if (profiles.size() == 1) {
-                if (!first.isEmpty()) selections.put(region.id(), List.of(first.getFirst().site()));
-                continue;
+            var chosen = new ArrayList<Site>();
+            for (int round = 0; round < rules.sitesPerBiome; round++) {
+                var first = candidates(profiles.getFirst(), available, chosen, round, 1);
+                var second = profiles.size() == 1 ? List.<Candidate>of() : candidates(profiles.getLast(), available, chosen, round, 1);
+                var best = apart(first, second);
+                if (best.isEmpty() && (first.isEmpty() || profiles.size() > 1)) {
+                    // 官道和宗门把一州切得太碎时，换个朝向往往还放得下。
+                    first = candidates(profiles.getFirst(), available, chosen, round, TURNS);
+                    if (profiles.size() > 1) second = candidates(profiles.getLast(), available, chosen, round, TURNS);
+                    best = apart(first, second);
+                }
+                if (!best.isEmpty()) chosen.addAll(best);
+                else if (!first.isEmpty()) chosen.add(first.getFirst().site());
+                else if (!second.isEmpty()) chosen.add(second.getFirst().site());
+                else break;
             }
-            var second = candidates(profiles.getLast(), available, 1);
-            var best = apart(first, second);
-            if (best.isEmpty()) {
-                // 官道和宗门把一州切得太碎时，换个朝向往往还放得下。
-                first = candidates(profiles.getFirst(), available, TURNS);
-                second = candidates(profiles.getLast(), available, TURNS);
-                best = apart(first, second);
-            }
-            if (best.isEmpty()) {
-                if (!first.isEmpty()) best = List.of(first.getFirst().site());
-                else if (!second.isEmpty()) best = List.of(second.getFirst().site());
-            }
-            if (!best.isEmpty()) selections.put(region.id(), best);
+            if (!chosen.isEmpty()) selections.put(region.id(), List.copyOf(chosen));
         }
         return Map.copyOf(selections);
     }
@@ -139,28 +138,51 @@ public final class ProvincialBiomeLayout {
         return result;
     }
 
-    private List<Candidate> candidates(Profile profile, List<Point> points, int turns) {
-        long salt = hash(world.seed(), profile.biome().hashCode(), profile.region().hashCode(), 281);
+    private List<Candidate> candidates(Profile profile, List<Point> points, List<Site> chosen, int round, int turns) {
+        long salt = hash(world.seed(), profile.biome().hashCode(), profile.region().hashCode(), 281 + round);
         var rank = points.stream().filter(p -> profile.terrain().fluid() == Fluid.SEA ? p.height() <= sea : p.height() >= sea - 5)
                 .map(p -> candidate(profile, p, salt)).sorted(Comparator.comparingDouble(Candidate::score).reversed()).toList();
         var result = new ArrayList<Candidate>();
         var surveyed = new ArrayList<Site>();
         for (Candidate c : rank) {
             Site here = c.site();
-            if (surveyed.stream().anyMatch(a -> StrictMath.hypot(a.x() - here.x(), a.z() - here.z()) < 355)) continue;
+            if (chosen.stream().anyMatch(s -> overlaps(s, here))) continue;
+            if (surveyed.stream().anyMatch(a -> StrictMath.hypot(a.x() - here.x(), a.z() - here.z()) < 2 * rules.surveyStep)) continue;
             surveyed.add(here);
             Site site = here;
-            double extent = surveyFootprint(site);
+            double extent = surveyFootprint(site, chosen);
             // 从原朝向开始向两侧转，取最先放得下的一个。
             for (int n = 1; n < turns && extent <= .45; n++) {
                 site = turned(here, (n % 2 == 1 ? n + 1 : -n) / 2 * StrictMath.PI / turns);
-                extent = surveyFootprint(site);
+                extent = surveyFootprint(site, chosen);
             }
-            if (extent > .45) result.add(new Candidate(site, c.score() + extent * 7));
+            if (extent > .45) result.add(new Candidate(site, c.score() + (extent + usableFraction(site, chosen)) * 4));
             if (result.size() >= MAX_CANDIDATES || surveyed.size() >= MAX_CANDIDATES * 5) break;
         }
         result.sort(Comparator.comparingDouble(Candidate::score).reversed());
         return result;
+    }
+
+    private static boolean overlaps(Site prior, Site next) {
+        double distance = StrictMath.hypot(prior.x() - next.x(), prior.z() - next.z());
+        double span = prior.profile() == next.profile()
+                ? (prior.profile().width() + next.profile().width()) * .50
+                : (prior.profile().depth() + next.profile().depth()) * .42;
+        return distance < span;
+    }
+
+    /** Estimate the usable interior, including the noisy outline, not just the surrounding free land. */
+    private double usableFraction(Site site, List<Site> chosen) {
+        int usable = 0;
+        int step = rules.surveyStep, reach = site.profile().width() / (2 * step);
+        for (int i = -reach; i <= reach; i++) for (int j = -reach; j <= reach; j++) {
+            int x = site.x() + i * step, z = site.z() + j * step;
+            double strength = envelope(site, x, z);
+            if (strength <= rules.vanillaWeight || strength * allowance(site.profile().region(), x, z) <= rules.vanillaWeight)
+                continue;
+            if (chosen.stream().noneMatch(prior -> envelope(prior, x, z) >= strength)) usable++;
+        }
+        return (double)usable * step * step / (site.profile().width() * site.profile().depth());
     }
 
     private Candidate candidate(Profile profile, Point p, long salt) {
@@ -183,7 +205,7 @@ public final class ProvincialBiomeLayout {
                 site.sine() * cosine + site.cosine() * sine, site.salt());
     }
 
-    private double surveyFootprint(Site site) {
+    private double surveyFootprint(Site site, List<Site> chosen) {
         double support = 0;
         int count = 0;
         for (double u : SURVEY_OFFSETS) for (double v : SURVEY_OFFSETS) {
@@ -192,6 +214,7 @@ public final class ProvincialBiomeLayout {
             int x = site.x() + (int)Math.round(along * site.cosine() - across * site.sine());
             int z = site.z() + (int)Math.round(along * site.sine() + across * site.cosine());
             double room = allowance(site.profile().region(), x, z);
+            for (var prior : chosen) room *= 1 - envelope(prior, x, z);
             if (room > .85 && site.profile().terrain().fluid() == Fluid.SEA && fields.height(x, z) > sea + 6) room *= .25;
             support += room;
             count++;
@@ -251,7 +274,8 @@ public final class ProvincialBiomeLayout {
         double carry = (base - site.base()) * .31;
         double height = site.base() + carry;
         int localWater = sea;
-        double wet = 0;
+        int levelStep = rules.water.levelStep();
+        double wet = 0, reach = 1;
         switch (t.form()) {
             case CHANNEL -> {
                 double center = b + ridgeNoise * spacing * .22 + StrictMath.sin(a / (spacing * .72)) * spacing * .19;
@@ -263,23 +287,31 @@ public final class ProvincialBiomeLayout {
                 double grade = Math.clamp(-a / 58, -t.relief() * .4, t.relief() * .4);
                 height += grade;
                 wet = cut * smooth(-.64, -.04, ridgeNoise);
-                localWater = Math.max(sea + 3, site.base() + (int)grade - Math.min(11, t.cut() / 3));
+                // Quantize the flowing part only. A clamped end of a channel must not become one long ford.
+                int tiers = Math.max(1, (int)(t.relief() * .4 / levelStep));
+                double band = Math.clamp(grade / levelStep, -tiers, tiers);
+                localWater = Math.max(sea + 3, site.base() + (int)Math.round(band) * levelStep - Math.min(11, t.cut() / 3));
+                reach = poolInterior(band);
             }
             case HOLLOW -> {
                 double basin = noise(seed + 831, a / spacing, b / (spacing * .68));
                 wet = smooth(.10, .69, basin + broad * .24 + t.basinMoisture());
                 height += broad * t.relief() + grain * 2 + t.relief() * .35 - wet * t.cut();
-                localWater = Math.max(sea + 2, site.base() + (int)Math.floor(broad * t.relief()) - t.cut() / 5);
+                double band = broad * t.relief() / levelStep;
+                localWater = Math.max(sea + 2, site.base() + (int)Math.round(band) * levelStep - t.cut() / 5);
+                reach = poolInterior(band);
             }
             case TERRACE -> {
                 double grade = Math.clamp(-a / 48, -32, 32);
                 double undulation = grade + broad * t.relief() + ridgeNoise * 9;
-                int step = Math.max(4, t.relief() / 4);
+                int step = Math.max(levelStep, t.relief() / 4);
                 double tread = Math.floor(undulation / step) * step;
                 double face = smooth(.74, .98, (undulation - tread) / step);
                 height += tread + step * face + grain * 1.9;
                 wet = smooth(-.11, .53, ridgeNoise) * (1 - .48 * face);
                 localWater = Math.max(sea + 3, site.base() + (int)tread + 1);
+                levelStep = step;
+                reach = smooth(.04, .12, (undulation - tread) / step) * (1 - face);
                 if (t.fluid() == Fluid.WATER) height -= wet * t.cut();
             }
             case RIDGE -> {
@@ -292,16 +324,28 @@ public final class ProvincialBiomeLayout {
             }
         }
         boolean localFluid = t.fluid() == Fluid.WATER || t.fluid() == Fluid.ICE || t.fluid() == Fluid.LAVA;
-        if (localFluid && mix > .63) {
-            // Banks remain above the local plane. Only the interior of the selected drainage can hold sources.
-            double fill = smooth(.59, .73, wet) * smooth(.79, .95, mix);
-            double level = localWater + 1;
-            height = Math.max(height, level) * (1 - fill) + Math.min(height, level - 2) * fill;
-            if (fill <= .94) localWater = sea;
-        } else localWater = sea;
         double finalY = base + (height - base) * mix;
-        if (localWater > sea && finalY >= localWater) localWater = sea;
-        return new Ground(finalY, localWater);
+        if (!localFluid || mix <= .63) return new Ground(finalY, sea);
+
+        // Both heights are exclusive. Lower the pool in whole tiers before trimming the bed.
+        int depth = t.cut() + rules.water.depthAllowance();
+        int excess = localWater - (int)Math.floor(finalY) - depth;
+        if (excess > 0) {
+            int drop = (excess + levelStep / 2) / levelStep * levelStep;
+            localWater = Math.max(sea + 2, localWater - drop);
+        }
+        double fill = reach * smooth(.59, .73, wet) * smooth(.79, .95, mix);
+        double bank = Math.max(finalY, localWater);
+        double bed = Math.clamp(finalY, localWater - depth, localWater - Math.min(2, depth));
+        if (t.fluid() == Fluid.LAVA) bed = Math.max(sea, bed);
+        double contained = bank + (bed - bank) * fill;
+        finalY += (contained - finalY) * smooth(.63, .79, mix);
+        if (fill <= 0 || finalY >= localWater) return new Ground(finalY, sea);
+        return new Ground(Math.max(localWater - depth, finalY), localWater);
+    }
+
+    private static double poolInterior(double band) {
+        return 1 - smooth(.40, .46, Math.abs(band - Math.rint(band)));
     }
 
     private static Local local(Site site, int x, int z) {

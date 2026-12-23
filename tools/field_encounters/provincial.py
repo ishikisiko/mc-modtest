@@ -37,7 +37,7 @@ def catalogue():
 
 def geography():
     value = catalogue()
-    return {**{k: value[k] for k in ('schema', 'vanilla_weight', 'survey_step')}, 'biomes': [
+    return {**{k: value[k] for k in ('schema', 'vanilla_weight', 'survey_step', 'sites_per_biome', 'water')}, 'biomes': [
         {'biome': f'yuanxian:{group["id"]}', **{k: group[k] for k in ('region', 'window', 'site')},
          'terrain': {**group['terrain'], 'palette': [f'minecraft:{block}' for block in group['terrain']['palette']]}}
         for group in value['biomes']]}

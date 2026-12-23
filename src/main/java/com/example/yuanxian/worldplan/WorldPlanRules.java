@@ -340,7 +340,7 @@ public final class WorldPlanRules {
         if (!Double.isFinite(n) || n != StrictMath.rint(n) || n < lo || n > hi) throw new IllegalArgumentException("Out of bounds " + key);
         return (int)n;
     }
-    private static int[] pair(JsonObject o, String key, int lo, int hi) {
+    static int[] pair(JsonObject o, String key, int lo, int hi) {
         JsonArray a = o.getAsJsonArray(key);
         if (a == null || a.size() != 2) throw new IllegalArgumentException("Expected pair " + key);
         int x = boundedInt(a.get(0), lo, hi, key), y = boundedInt(a.get(1), lo, hi, key);

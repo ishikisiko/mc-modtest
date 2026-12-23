@@ -12,7 +12,9 @@ import net.minecraft.world.level.ChunkPos;
 import it.unimi.dsi.fastutil.longs.LongSet;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /** Seeded biome field over the provincial ground, blended around fixed infrastructure. */
 public final class FieldBiomeLayout {
@@ -37,16 +39,20 @@ public final class FieldBiomeLayout {
     private final FieldBiomeTerrain terrain;
     private final RoadLayout roads;
     private final List<Rect> foundations;
+    private final Map<Kind, Rect> arenas;
     private final ProvincialBiomeLayout provincial;
     private final OrdinaryLandRelief relief;
+    private final TerraceSpillways spillways;
 
     public FieldBiomeLayout(WorldPlan world, RoadLayout roads, StarterMineGeneration mines, HabitatLayout habitats) {
         this.world = world;
         this.roads = roads;
         rules = world.rules().fieldBiomes;
         terrain = new FieldBiomeTerrain(world.seed(), world.rules().seaLevel, rules);
+        arenas = Map.of();
         provincial = null;
         relief = null;
+        spillways = null;
         var shapes = new ArrayList<Rect>();
         for (var r : world.graph().geometry().reservations())
             shapes.add(new Rect(r.minX(), r.minZ(), r.maxX(), r.maxZ()));
@@ -70,24 +76,40 @@ public final class FieldBiomeLayout {
     public WorldPlan world() { return world; }
     public List<ProvincialBiomeLayout.Site> provincialSites() { return provincial == null ? List.of() : provincial.sites(); }
 
-    private FieldBiomeLayout(FieldBiomeLayout base, ProvincialBiomeLayout provincial,
+    private FieldBiomeLayout(FieldBiomeLayout base, Map<Kind, Rect> arenas, ProvincialBiomeLayout provincial,
                              OrdinaryLandRelief relief) {
         world = base.world;
         rules = base.rules;
         terrain = base.terrain;
         roads = base.roads;
         foundations = base.foundations;
+        this.arenas = arenas;
         this.provincial = provincial;
         this.relief = relief;
+        spillways = provincial == null ? null : TerraceSpillways.plan(this::sealed, provincial.sites(), world.rules());
     }
 
     public FieldBiomeLayout withProvincial(List<FieldEncounterSites.Site> sites, LotusMountain lotus, FoldedRidge ridge) {
-        var provincialLayout = world.rules().provincialBiomes == null ? null : new ProvincialBiomeLayout(this, sites, lotus, ridge);
-        return new FieldBiomeLayout(this, provincialLayout, new OrdinaryLandRelief(this, roads, lotus, ridge));
+        var bounds = new EnumMap<Kind, Rect>(Kind.class);
+        for (var site : sites) {
+            var b = site.bounds();
+            bounds.put(site.domain().kind(), new Rect(b.minX(), b.minZ(), b.maxX(), b.maxZ()));
+        }
+        var anchored = new FieldBiomeLayout(this, Map.copyOf(bounds), null, null);
+        var provincialLayout = world.rules().provincialBiomes == null ? null : new ProvincialBiomeLayout(anchored, sites, lotus, ridge);
+        return new FieldBiomeLayout(anchored, anchored.arenas, provincialLayout, new OrdinaryLandRelief(anchored, roads, lotus, ridge));
     }
 
     public int height(int x, int z) {
         return surface(x, z).height();
+    }
+
+    public List<TerraceSpillways.Fall> waterfalls() {
+        return spillways == null ? List.of() : spillways.falls();
+    }
+
+    public boolean flowsOverLip(int x, int z) {
+        return spillways != null && spillways.isLip(x, z);
     }
 
     public Column surface(int x, int z) {
@@ -96,6 +118,37 @@ public final class FieldBiomeLayout {
     }
 
     private Column surface(int x, int z, String region, int height) {
+        if (spillways != null) {
+            var cut = spillways.column(x, z);
+            if (cut != null) return cut;
+        }
+        return sealed(x, z, region, height);
+    }
+
+    private Column sealed(int x, int z) {
+        var region = world.coreRegionAt(x, z).orElse(null);
+        return sealed(x, z, region == null ? "" : region.id(), world.surfaceY(x, z));
+    }
+
+    private Column sealed(int x, int z, String region, int height) {
+        var column = unsealed(x, z, region, height);
+        int level = column.liquidY();
+        if (level <= world.rules().seaLevel || column.height() >= level) return column;
+        // The higher edge owns the last block of bank. A sealed edge keeps its original top,
+        // so this one non-recursive pass cannot uncover a neighbour, even across chunk borders.
+        if (exposed(x - 1, z, level) || exposed(x + 1, z, level)
+                || exposed(x, z - 1, level) || exposed(x, z + 1, level))
+            return new Column(level, column.encounter(), column.provincial(), world.rules().seaLevel);
+        return column;
+    }
+
+    private boolean exposed(int x, int z, int level) {
+        var region = world.coreRegionAt(x, z).orElse(null);
+        var neighbour = unsealed(x, z, region == null ? "" : region.id(), world.surfaceY(x, z));
+        return Math.max(neighbour.height(), neighbour.liquidY()) < level;
+    }
+
+    private Column unsealed(int x, int z, String region, int height) {
         var original = encounterColumn(x, z, rules.region(region), height);
         var field = provincial == null ? null : provincial.surface(region, x, z, original.height());
         var profile = field == null ? null : field.profile();
@@ -113,8 +166,17 @@ public final class FieldBiomeLayout {
         return region == null ? null : rules.region(region.id());
     }
 
-    public boolean owns(Domain domain, int x, int z) {
-        return domainAt(x,z) == domain && influence(domain,x,z) > domain.biomeWeight();
+    /** Survey the full landform first. Only a validated footprint can keep it at full strength. */
+    public boolean canHost(Domain domain, int x, int z) {
+        return domainAt(x,z) == domain && clearance(domain.region(),x,z) > domain.biomeWeight();
+    }
+
+    public int surveyHeight(Domain domain, int x, int z) {
+        return blendedHeight(domain, x, z, world.surfaceY(x, z), clearance(domain.region(), x, z));
+    }
+
+    private int blendedHeight(Domain domain, int x, int z, int base, double weight) {
+        return (int)Math.floor(base + (terrain.height(domain, x, z) - base) * weight);
     }
 
     public WorldPlan.Context apply(WorldPlan.Context base, int x, int z) {
@@ -130,7 +192,7 @@ public final class FieldBiomeLayout {
     private EncounterColumn encounterColumn(int x, int z, Domain domain, int base) {
         double weight = domain == null ? 0 : influence(domain,x,z);
         if (weight == 0) return new EncounterColumn(base, null, 0);
-        int height = (int)Math.floor(base+(terrain.height(domain,x,z)-base)*weight);
+        int height = blendedHeight(domain, x, z, base, weight);
         boolean deep = domain.kind() == Kind.TIDE && height < world.rules().seaLevel-rules.tide.maximumBiomeDepth();
         return new EncounterColumn(height, weight > domain.biomeWeight() && !deep ? domain : null,
                 ease(weight, domain.biomeWeight()));
@@ -138,6 +200,11 @@ public final class FieldBiomeLayout {
 
     private double influence(Domain domain, int x, int z) {
         double patch = terrain.weight(domain,x,z);
+        var arena = arenas.get(domain.kind());
+        if (arena != null) {
+            int distance = arena.distance(x, z) - domain.clearance();
+            patch = Math.max(patch, 1 - ease(distance, rules.arenaBlend));
+        }
         return patch == 0 ? 0 : patch * clearance(domain.region(), x, z);
     }
 

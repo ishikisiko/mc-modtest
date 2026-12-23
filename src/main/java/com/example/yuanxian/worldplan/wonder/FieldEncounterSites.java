@@ -105,7 +105,7 @@ public final class FieldEncounterSites {
         int margin=domain.clearance(), x0=box.minX()-margin,z0=box.minZ()-margin;
         int x1=box.maxX()+margin,z1=box.maxZ()+margin;
         for (int x : new int[]{x0,(x0+x1)/2,x1}) for (int z : new int[]{z0,(z0+z1)/2,z1}) {
-            if (!field.owns(domain, x, z)) return false;
+            if (!field.canHost(domain, x, z)) return false;
         }
         if (world.graph().geometry().reservations().stream().anyMatch(r ->
                 x0<=r.maxX() && x1>=r.minX() && z0<=r.maxZ() && z1>=r.minZ())) return false;
@@ -120,7 +120,7 @@ public final class FieldEncounterSites {
     }
 
     private Site tide(Domain domain, BoundingBox box, Bay bay) {
-        var survey = new Survey(box,bay);
+        var survey = new Survey(domain, box, bay);
         if (!survey.forks(bay)) return null;
         int start=survey.near(terrain.bayPoint(bay,0,-102), 39, i -> survey.dry(i,true));
         if (start<0) return null;
@@ -140,7 +140,7 @@ public final class FieldEncounterSites {
     }
 
     private Site wind(Domain domain, BoundingBox box, Fracture fault) {
-        var survey = new Survey(box,null);
+        var survey = new Survey(domain, box, null);
         int start=survey.near(centroid(fault),41,i -> survey.dry(i,false) && survey.footprint(i,3));
         if (start<0) return null;
         var connected=survey.reach(start,i -> survey.dry(i,false),2);
@@ -154,8 +154,8 @@ public final class FieldEncounterSites {
             int z=(int)Math.round(fault.z())+dz, x=(int)Math.round(terrain.fractureX(fault,z));
             int half=world.rules().fieldBiomes.wind.bridgeSpan()/2;
             int a=x-half,b=x+half;
-            int midY=field.height(x,z), aY=field.height(a,z), bY=field.height(b,z);
-            if (Math.min(aY,bY)-midY < 7 || Math.abs(aY-bY)>2 || !bridgeBanks(a,aY,b,bY,z)) continue;
+            int midY=field.surveyHeight(domain, x,z), aY=field.surveyHeight(domain, a,z), bY=field.surveyHeight(domain, b,z);
+            if (Math.min(aY,bY)-midY < 7 || Math.abs(aY-bY)>2 || !bridgeBanks(domain, a, aY, b, bY, z)) continue;
             int left=survey.near(new Point(a-11,z),12,i -> connected.seen[i] && survey.footprint(i,3)
                     && Math.abs(survey.height[i]-aY)<=4 && survey.x(i)<a-4);
             int right=survey.near(new Point(b+5,z),15,i -> connected.seen[i] && survey.x(i)>b);
@@ -166,14 +166,14 @@ public final class FieldEncounterSites {
         return null;
     }
 
-    private boolean bridgeBanks(int x1, int y1, int x2, int y2, int z) {
+    private boolean bridgeBanks(Domain domain, int x1, int y1, int x2, int y2, int z) {
         int width = com.example.yuanxian.entity.beast.FieldEncounterRules.bundled().encounter().bridgeWidth() / 2;
         for (int dz=-width; dz<=width; dz++) {
-            int start=field.height(x1,z+dz), end=field.height(x2,z+dz);
+            int start=field.surveyHeight(domain, x1,z+dz), end=field.surveyHeight(domain, x2,z+dz);
             if (start<y1 || start>y1+1 || end<y2 || end>y2+1) return false;
             for (int x=x1+1; x<x2; x++) {
                 int deck=(int)Math.round(y1+(double)(x-x1)*(y2-y1)/(x2-x1));
-                if (field.height(x,z+dz)>deck) return false;
+                if (field.surveyHeight(domain, x,z+dz)>deck) return false;
             }
         }
         return true;
@@ -186,12 +186,14 @@ public final class FieldEncounterSites {
         final int width, depth, x0, z0;
         final int sea=world.rules().seaLevel;
         final int[] height, high;
-        Survey(BoundingBox box, Bay bay) {
+        final Domain domain;
+        Survey(Domain domain, BoundingBox box, Bay bay) {
+            this.domain = domain;
             x0=box.minX()+STEP/2; z0=box.minZ()+STEP/2;
             width=box.getXSpan()/STEP; depth=box.getZSpan()/STEP;
             height=new int[width*depth]; high=new int[height.length];
             for (int i=0;i<height.length;i++) {
-                height[i]=field.height(x(i),z(i));
+                height[i]=field.surveyHeight(domain, x(i),z(i));
                 high[i]=bay==null ? sea : terrain.tideTop(bay,x(i),z(i));
             }
         }
@@ -202,13 +204,13 @@ public final class FieldEncounterSites {
         boolean footprint(int i,int radius) {
             int sy=height[i];
             for (int dz=-radius;dz<=radius;dz++) for(int dx=-radius;dx<=radius;dx++)
-                if (Math.abs(field.height(x(i)+dx,z(i)+dz)-sy)>1) return false;
+                if (Math.abs(field.surveyHeight(domain, x(i)+dx,z(i)+dz)-sy)>1) return false;
             return true;
         }
         BlockPos spawn(int i,int radius) {
             int y=height[i];
             for (int dz=-radius;dz<=radius;dz++) for(int dx=-radius;dx<=radius;dx++)
-                y=Math.max(y,field.height(x(i)+dx,z(i)+dz));
+                y=Math.max(y,field.surveyHeight(domain, x(i)+dx,z(i)+dz));
             return new BlockPos(x(i),y,z(i));
         }
         int near(Point p, int radius, CellRule test) {

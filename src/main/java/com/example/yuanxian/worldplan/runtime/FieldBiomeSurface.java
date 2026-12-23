@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import static com.example.yuanxian.region.runtime.RegionGeometry.noise;
@@ -31,6 +32,31 @@ final class FieldBiomeSurface {
     };
 
     private FieldBiomeSurface() {}
+
+    /** Inspect the same first-air heights as fillFromNoise, including a halo across chunk borders.
+     * Only mark the current protochunk. Do not replace the blending mask or block deep cave carving. */
+    static void protectWater(FieldBiomeLayout fields, int x0, int z0, int minY, int maxY, CarvingMask mask) {
+        var rules = fields.world().rules();
+        int rim = rules.provincialBiomes.water.bankSeal();
+        int[] bottom = new int[256], top = new int[256];
+        java.util.Arrays.fill(bottom, maxY);
+        java.util.Arrays.fill(top, minY);
+        for (int z = -rim; z < 16 + rim; z++) for (int x = -rim; x < 16 + rim; x++) {
+            var column = fields.surface(x0 + x, z0 + z);
+            if (column.height() >= column.liquidY()) continue;
+            int from = Math.max(minY, column.height() - rules.surfaceSeal);
+            int to = Math.min(maxY, column.liquidY());
+            for (int bz = Math.max(0, z - rim); bz <= Math.min(15, z + rim); bz++) {
+                for (int bx = Math.max(0, x - rim); bx <= Math.min(15, x + rim); bx++) {
+                    int i = bz * 16 + bx;
+                    bottom[i] = Math.min(bottom[i], from);
+                    top[i] = Math.max(top[i], to);
+                }
+            }
+        }
+        for (int i = 0; i < 256; i++)
+            for (int y = bottom[i]; y < top[i]; y++) mask.set(i & 15, y, i >> 4);
+    }
 
     static void apply(FieldBiomeLayout field, ChunkAccess chunk) {
         if (field == null) return;
@@ -50,6 +76,8 @@ final class FieldBiomeSurface {
             var provincial = ground.provincial();
             if (provincial != null) {
                 surfaceProvince(chunk, pos, wx, wz, top, ground, grain, drift);
+                if (field.flowsOverLip(wx, wz))
+                    chunk.markPosForPostprocessing(new BlockPos(wx, ground.liquidY() - 1, wz));
                 continue;
             }
             for (int j = 0; j < 4 && top - j >= chunk.getMinBuildHeight(); j++) {

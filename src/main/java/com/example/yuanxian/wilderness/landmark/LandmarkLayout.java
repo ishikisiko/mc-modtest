@@ -3,6 +3,7 @@ package com.example.yuanxian.wilderness.landmark;
 import com.example.yuanxian.wilderness.WildernessRules;
 import com.example.yuanxian.wilderness.habitat.HabitatLayout;
 import com.example.yuanxian.worldplan.FieldBiomeLayout;
+import com.example.yuanxian.worldplan.TerraceSpillways;
 import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.mine.StarterMineGeneration;
 import com.example.yuanxian.worldplan.roads.RoadLayout;
@@ -131,6 +132,7 @@ public final class LandmarkLayout {
         final LotusMountain lotus;
         final FoldedRidge ridge;
         final List<FieldEncounterSites.Site> encounters;
+        final List<TerraceSpillways.Fall> waterfalls;
         final LandmarkRules rules;
         final List<Site> found=new ArrayList<>();
         final Map<String,String> shortfalls=new LinkedHashMap<>();
@@ -148,6 +150,7 @@ public final class LandmarkLayout {
                 List<FieldEncounterSites.Site> encounters,int minY,int maxY) {
             this.world=world;this.fields=fields;this.roads=roads;this.roadRules=roadRules;this.mines=mines;
             this.habitats=habitats;this.lotus=lotus;this.ridge=ridge;this.encounters=encounters;
+            this.waterfalls = fields.waterfalls();
             this.rules=world.rules().landmarks;this.minY=minY;this.maxY=maxY;
             roadTarget=rules.budget(world.rules().coreRadius).base().values().stream().mapToInt(i->i).sum()
                 *rules.terrain("base_road_percent")/100;
@@ -198,6 +201,7 @@ public final class LandmarkLayout {
             boolean seekRoad=layer==LandmarkRules.Layer.BASE&&!coast&&!routePoints.isEmpty()
                 &&found.stream().filter(s->s.road()!=null).count()<roadTarget;
             var rejected=new EnumMap<Reject,Integer>(Reject.class);
+            if (form.marker("waterfall_view") != null && chooseOverlook(id, form, layer, seed, rejected)) return;
             if(form.terrain()==LandmarkRules.Terrain.BRIDGE){
                 var points=new ArrayList<>(crossings.computeIfAbsent(form.id(),unused->surveyCrossings(form,sites)));
                 java.util.Collections.shuffle(points,new java.util.Random(seed));
@@ -233,6 +237,37 @@ public final class LandmarkLayout {
 
         private record Stat(Site site,int score) {}
         private record Candidate(int x,int z,Rotation rotation) {}
+
+        /** The authored opening looks along local +Z. Prefer a dry bank facing the front of a fall. */
+        private boolean chooseOverlook(String id, LandmarkRules.Form form, LandmarkRules.Layer layer, long seed,
+                                       Map<Reject, Integer> rejected) {
+            var falls = new ArrayList<>(waterfalls);
+            java.util.Collections.shuffle(falls, new java.util.Random(seed));
+            var eye = form.marker("waterfall_view");
+            int nearest = rules.terrain("waterfall_view_min"), farthest = rules.terrain("waterfall_view_max");
+            for (var fall : falls) {
+                Rotation facing = fall.dx() > 0 ? Rotation.CLOCKWISE_90 : fall.dx() < 0 ? Rotation.COUNTERCLOCKWISE_90
+                        : fall.dz() > 0 ? Rotation.CLOCKWISE_180 : Rotation.NONE;
+                var offset = transform(form, facing, eye.getX(), eye.getY(), eye.getZ());
+                for (int d = nearest; d <= farthest; d += 4) {
+                    int x = fall.x() + d * fall.dx(), z = fall.z() + d * fall.dz();
+                    var fit = fit(id, form, layer, facing, x - offset.getX(), z - offset.getZ(), rejected);
+                    if (fit == null) continue;
+                    int y = fit.site().marker("waterfall_view").getY();
+                    int targetY = (fall.top() + fall.bottom()) / 2;
+                    boolean clear = true;
+                    for (int n = 1; n < d; n++) {
+                        int floor = fields.height(fall.x() + n * fall.dx(), fall.z() + n * fall.dz());
+                        if (floor > targetY + (y - targetY) * (double)n / d) { clear = false; break; }
+                    }
+                    if (clear) {
+                        found.add(fit.site());
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
 
         /** 先在对应群系里找落差合适的陡坡，找不到再看全州。合格的几处里取沿路且动土最少的一处。 */
         private void chooseCliff(String id,LandmarkRules.Form form,LandmarkRules.Layer layer,long seed,List<BlockPos> anchors) {
@@ -342,6 +377,8 @@ public final class LandmarkLayout {
                 &&walkableApproach(entry,road)?road:null;
             if(!nativeBiome&&!anywhere&&link==null)return reject(rejected,Reject.BIOME);
             int margin=rules.terrain("reservation_margin");
+            if (waterfalls.stream().anyMatch(f -> f.x() >= x - margin && f.x() <= xx + margin
+                    && f.z() >= z - margin && f.z() <= zz + margin)) return reject(rejected, Reject.WATER);
             if(world.intersectsCity(x-margin,z-margin,xx+margin,zz+margin)
                 ||world.intersectsSects(x-margin,z-margin,xx+margin,zz+margin)
                 ||world.intersectsSettlements(x-margin,z-margin,xx+margin,zz+margin)

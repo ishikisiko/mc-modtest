@@ -721,13 +721,7 @@ public final class WorldPlan {
         if(surface<rules.seaLevel-8)return "minecraft:deep_ocean";
         if(surface<rules.seaLevel)return "minecraft:ocean";
         if(surface<=rules.seaLevel+2)return "minecraft:beach";
-        if(rules.ecotone!=null)return rules.ecotone.apply(x,z,originalLandBiome(profile,x,z),this::probeBiome);
-        if(rules.ecology!=null)return rules.ecology.biome(climate(x,z,height));
-        return originalLandBiome(profile,x,z);
-    }
-    private String originalLandBiome(WorldPlanRules.Profile p,int x,int z){
-        double n=noise(seed^mix(p.id().hashCode())^43,x/(rules.terrainScale*2),z/(rules.terrainScale*2));
-        return p.biomes().get(n<-.22?0:n>.22?2:1);
+        return rules.ecotone.apply(x, z, rules.ecotone.landBiome(seed, profile, x, z), this::probeBiome);
     }
     // 相邻列的过渡带探针会重复命中同一点。只缓存选址完成后的原始群系，不能用过渡后的结果递推。
     private String probeBiome(int x, int z) {
@@ -742,7 +736,7 @@ public final class WorldPlan {
         }
         return probe.biome();
     }
-    /** Unmodified V1 source, never the output of another transition. */
+    /** Raw provincial cell, never the output of another transition. */
     public String originalBiomeAt(int x,int z){
         int surface=surfaceY(x,z);
         if(surface<rules.seaLevel-8)return "minecraft:deep_ocean";
@@ -751,7 +745,7 @@ public final class WorldPlan {
         WorldPlanRules.Profile p;
         if(StrictMath.hypot(x,z)<=rules.coreRadius){double[] q=geometry.warp(x,z);p=nearest(q[0],q[1]).profile;}
         else p=nearestOuter(x,z,neighbourhood(x,z)).profile;
-        return originalLandBiome(p,x,z);
+        return rules.ecotone.landBiome(seed, p, x, z);
     }
     public WorldPlanEcology.Climate climate(double x,double z) { return climate(x,z,height(x,z)); }
     private WorldPlanEcology.Climate climate(double x,double z,double height) {

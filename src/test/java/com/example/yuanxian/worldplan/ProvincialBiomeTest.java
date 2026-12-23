@@ -8,6 +8,7 @@ import com.example.yuanxian.wilderness.habitat.HabitatLayout;
 import com.example.yuanxian.worldplan.mine.StarterMineGeneration;
 import com.example.yuanxian.worldplan.roads.RoadLayout;
 import com.example.yuanxian.worldplan.roads.RoadRules;
+import com.example.yuanxian.worldplan.wonder.FieldEncounterSites;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
@@ -16,11 +17,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ProvincialBiomeTest {
+    @Test void initialCreaturesIgnoreVisitTimeButNaturalSpawnsKeepActivityAndRainRules() {
+        for (var rule : ProvincialFauna.rules()) {
+            long inactive = switch (rule.activity()) {
+                case DAY -> 18000;
+                case DUSK, TWILIGHT, RAIN_NIGHT -> 6000;
+                case ANY -> -1;
+            };
+            if (inactive < 0) continue;
+            assertEquals(rule.category() == MobCategory.CREATURE,
+                    rule.activeAt(MobSpawnType.CHUNK_GENERATION, inactive, false), rule.id());
+            assertFalse(rule.activeAt(MobSpawnType.NATURAL, inactive, false), rule.id());
+            assertTrue(rule.activeAt(MobSpawnType.NATURAL, 24000 + 12000, false), rule.id());
+            assertEquals(rule.activity() == ProvincialFauna.Activity.RAIN_NIGHT,
+                    rule.activeAt(MobSpawnType.NATURAL, inactive, true), rule.id());
+        }
+    }
     @Test void sampleConnectedAreasAcrossSmallMapSeeds() throws Exception {
         var generator = json("data/yuanxian/worldgen/world_preset/cultivation_small.json")
                 .getAsJsonObject("dimensions").getAsJsonObject("minecraft:overworld").getAsJsonObject("generator");
@@ -31,16 +50,62 @@ class ProvincialBiomeTest {
             var mines = new StarterMineGeneration(Optional.empty(), Optional.of(List.of()));
             mines.bind(world, roads);
             var habitats = new HabitatLayout(rules.habitats, List.of(), Map.of());
-            var fields = new FieldBiomeLayout(world, roads, mines, habitats).withProvincial(List.of(), null, null);
-            assertEquals(14, fields.provincialSites().size(), "seed " + seed);
+            var survey = new FieldBiomeLayout(world, roads, mines, habitats);
+            var arenas = FieldEncounterSites.plan(survey, roads, RoadRules.load(), mines, habitats, null, null, -64, 320);
+            assertEquals(2, arenas.size(), "缺少潮峡或风槽首领场地 " + seed);
+            var fields = survey.withProvincial(List.copyOf(arenas.values()), null, null);
+            for (var arena : arenas.values()) {
+                var home = arena.home();
+                var column = fields.surface(home.getX(), home.getZ());
+                assertEquals(arena.domain().biome(), column.biome());
+                assertEquals(survey.surveyHeight(arena.domain(), home.getX(), home.getZ()), column.height());
+                for (var exit : arena.exits())
+                    assertEquals(exit.getY(), fields.height(exit.getX(), exit.getZ()), "首领出口高度 " + exit);
+            }
+            assertEquals(14, rules.provincialBiomes.profiles.size());
+            for (var profile : rules.provincialBiomes.profiles)
+                assertEquals(2, fields.provincialSites().stream().filter(s -> s.profile() == profile).count(), profile.biome());
+            assertFalse(fields.waterfalls().isEmpty(), "层瀑石海没有落水口 " + seed);
+            for (var fall : fields.waterfalls()) {
+                assertTrue(fall.width() == 2 || fall.width() == 3);
+                for (int i = 0; i < fall.width(); i++) {
+                    int x = fall.x() - i * fall.dz(), z = fall.z() + i * fall.dx();
+                    assertTrue(fields.flowsOverLip(x, z));
+                    assertEquals(fall.top() - 1, fields.height(x, z));
+                    assertEquals(fall.bottom(), fields.surface(x + fall.dx(), z + fall.dz()).liquidY());
+                    assertTrue(fall.bottom() < fall.top());
+                }
+            }
             for (var site : fields.provincialSites()) {
                 int area = connectedArea(fields, site);
                 assertTrue(area >= 350_000, seed + " " + site.profile().biome() + " " + area);
                 if (site.profile().terrain().fluid() == ProvincialBiomeRules.Fluid.ICE)
                     assertTrue(iceBasinSamples(fields, site) >= 8, "冰盆的实际积水样点不足，种子 " + seed);
+                checkBanks(fields, site, rules);
                 System.out.printf("%d %s %d %d area=%d%n", seed, site.profile().biome(), site.x(), site.z(), area);
             }
         }
+    }
+
+    private static void checkBanks(FieldBiomeLayout fields, ProvincialBiomeLayout.Site site, WorldPlanRules rules) {
+        var t = site.profile().terrain();
+        if (t.fluid() == ProvincialBiomeRules.Fluid.NONE || t.fluid() == ProvincialBiomeRules.Fluid.SEA) return;
+        int samples = 0;
+        for (int dz = -416; dz <= 416; dz += 16) for (int dx = -416; dx <= 416; dx += 16) {
+            int x = site.x() + dx, z = site.z() + dz;
+            var column = fields.surface(x, z);
+            int level = column.liquidY();
+            if (column.provincial() != site.profile() || level <= rules.seaLevel || column.height() >= level) continue;
+            samples++;
+            assertTrue(level - column.height() <= t.cut() + rules.provincialBiomes.water.depthAllowance());
+            if (fields.flowsOverLip(x, z)) continue;
+            for (var next : List.of(fields.surface(x - 1, z), fields.surface(x + 1, z),
+                    fields.surface(x, z - 1), fields.surface(x, z + 1))) {
+                assertTrue(Math.max(next.height(), next.liquidY()) >= level,
+                        () -> site.profile().biome() + " 水沿悬空 " + x + "," + z);
+            }
+        }
+        assertTrue(samples > 0, () -> "水体消失 " + site);
     }
 
     private static int iceBasinSamples(FieldBiomeLayout fields, ProvincialBiomeLayout.Site site) {

@@ -178,7 +178,8 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
                         var selected = fieldLayout.provincialSites();
                         var log = org.slf4j.LoggerFactory.getLogger(PlannedChunkGenerator.class);
                         for (var site : selected) log.info("州域群系 {}，中心 [{},{}]", site.profile().biome(), site.x(), site.z());
-                        if (selected.size() < rules.provincialBiomes.profiles.size()) log.warn("部分州域群系未找到完整落点，世界种子 {}", seed);
+                        if (selected.size() < rules.provincialBiomes.profiles.size() * rules.provincialBiomes.sitesPerBiome)
+                            log.warn("部分州域群系未找到完整落点，世界种子 {}", seed);
                     }
                 }
                 plannedSource.bindFields(fieldLayout);
@@ -237,7 +238,15 @@ public final class PlannedChunkGenerator extends ChunkGenerator {
         if(region.getLevel().getServer().getWorldData().worldGenOptions().generateStructures())StarterMinePlacement.surface(plan(),starterMine,roads.await(),region,chunk);
     }
     @Override public void applyCarvers(WorldGenRegion region,long seed,RandomState ignored,BiomeManager biomes,StructureManager structures,ChunkAccess chunk,GenerationStep.Carving step){
-        if(!plan().intersectsCity(chunk.getPos().getMinBlockX(),chunk.getPos().getMinBlockZ(),chunk.getPos().getMaxBlockX(),chunk.getPos().getMaxBlockZ())&&!plan().intersectsBuiltSects(chunk.getPos().getMinBlockX(),chunk.getPos().getMinBlockZ(),chunk.getPos().getMaxBlockX(),chunk.getPos().getMaxBlockZ()))terrain.applyCarvers(region,seed,terrainState(),biomes,structures,chunk,step);
+        var pos = chunk.getPos();
+        if (!plan().intersectsCity(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ())
+                && !plan().intersectsBuiltSects(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ())) {
+            if (fieldLayout != null && rules.provincialBiomes != null && chunk instanceof ProtoChunk proto) {
+                FieldBiomeSurface.protectWater(fieldLayout, pos.getMinBlockX(), pos.getMinBlockZ(),
+                        chunk.getMinBuildHeight(), chunk.getMaxBuildHeight(), proto.getOrCreateCarvingMask(step));
+            }
+            terrain.applyCarvers(region, seed, terrainState(), biomes, structures, chunk, step);
+        }
         if(step==GenerationStep.Carving.AIR)PlannedSectPlacement.carve(plan(),chunk);
         if(step==GenerationStep.Carving.AIR&&region.getLevel().getServer().getWorldData().worldGenOptions().generateStructures()){
             PlannedSettlement.prepareTerrain(plan(),region,chunk,this);

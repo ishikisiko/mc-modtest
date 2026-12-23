@@ -2,14 +2,24 @@
   "schema": 1,
   "vanilla_weight": 0.58,
   "survey_step": 112,
+  "sites_per_biome": 2,
+  "water": {
+    "level_step": 4,
+    "depth_allowance": 3,
+    "bank_seal": 2,
+    "spillway_spacing": 60,
+    "spillway_reach": 24,
+    "spillways_per_level": 3,
+    "spillway_width": [2, 3]
+  },
   "biomes": [
     {
       "id": "ochre_creeks",
       "name": "赭溪兽道",
       "region": "donghuang",
       "window": [
-        1536,
-        1152
+        1072,
+        864
       ],
       "site": {
         "height": 28,
@@ -77,8 +87,8 @@
       "name": "栎冠水洼",
       "region": "donghuang",
       "window": [
-        1472,
-        1088
+        1024,
+        864
       ],
       "site": {
         "height": 13,
@@ -146,8 +156,8 @@
       "name": "悬根云谷",
       "region": "lingyue",
       "window": [
-        1728,
-        1216
+        1216,
+        864
       ],
       "site": {
         "height": 92,
@@ -215,8 +225,8 @@
       "name": "层瀑石海",
       "region": "lingyue",
       "window": [
-        1600,
-        1152
+        1120,
+        864
       ],
       "site": {
         "height": 64,
@@ -283,8 +293,8 @@
       "name": "风脊冻原",
       "region": "beiyuan",
       "window": [
-        1664,
-        1152
+        1168,
+        864
       ],
       "site": {
         "height": 52,
@@ -351,8 +361,8 @@
       "name": "镜冰洼地",
       "region": "beiyuan",
       "window": [
-        1536,
-        1152
+        1072,
+        864
       ],
       "site": {
         "height": 25,
@@ -420,8 +430,8 @@
       "name": "礁冠海床",
       "region": "donghai",
       "window": [
-        1536,
-        1152
+        1072,
+        864
       ],
       "site": {
         "height": -18,
@@ -486,8 +496,8 @@
       "name": "盐镜荒盆",
       "region": "ximo",
       "window": [
-        1600,
-        1216
+        1120,
+        864
       ],
       "site": {
         "height": 17,
@@ -554,8 +564,8 @@
       "name": "板根雨林",
       "region": "nanjiang",
       "window": [
-        1664,
-        1216
+        1168,
+        864
       ],
       "site": {
         "height": 27,
@@ -623,8 +633,8 @@
       "name": "浮毯苇沼",
       "region": "nanjiang",
       "window": [
-        1536,
-        1088
+        1072,
+        864
       ],
       "site": {
         "height": 7,
@@ -692,8 +702,8 @@
       "name": "灰脊熔沟",
       "region": "moyu",
       "window": [
-        1664,
-        1152
+        1168,
+        864
       ],
       "site": {
         "height": 42,
@@ -758,8 +768,8 @@
       "name": "紫晶沉沟",
       "region": "moyu",
       "window": [
-        1600,
-        1216
+        1120,
+        864
       ],
       "site": {
         "height": 59,
@@ -824,8 +834,8 @@
       "name": "曲水石洲",
       "region": "zhongzhou",
       "window": [
-        1792,
-        1280
+        1248,
+        896
       ],
       "site": {
         "height": 16,
@@ -893,8 +903,8 @@
       "name": "云松台原",
       "region": "zhongzhou",
       "window": [
-        1664,
-        1152
+        1168,
+        864
       ],
       "site": {
         "height": 49,

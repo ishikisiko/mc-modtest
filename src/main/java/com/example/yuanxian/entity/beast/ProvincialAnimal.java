@@ -166,22 +166,18 @@ public final class ProvincialAnimal extends BeastEntity {
 
     public static boolean canSpawn(EntityType<ProvincialAnimal> type, ServerLevelAccessor level,
                                    MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return !natural(reason) || eligible(ProvincialFauna.require(EntityType.getKey(type).getPath()), level, pos);
+        return !natural(reason) || eligible(ProvincialFauna.require(EntityType.getKey(type).getPath()), level, pos, reason);
     }
 
     public static boolean eligible(Rule rule, ServerLevelAccessor level, BlockPos pos) {
+        return eligible(rule, level, pos, MobSpawnType.NATURAL);
+    }
+
+    private static boolean eligible(Rule rule, ServerLevelAccessor level, BlockPos pos, MobSpawnType reason) {
         var server = level.getLevel();
         if (!server.dimension().equals(Level.OVERWORLD) || !level.getBiome(pos).is(rule.biome())) return false;
         if (WorldPlanRuntime.generator(server).filter(g -> g.rules().provincialBiomes != null).isEmpty()) return false;
-        long time = Math.floorMod(level.dayTime(), 24000);
-        boolean active = switch (rule.activity()) {
-            case DAY -> time < 12500;
-            case DUSK -> time >= 9000 && time <= 17800;
-            case TWILIGHT -> time < 3600 || time >= 9300;
-            case RAIN_NIGHT -> server.isRaining() || time >= 11500;
-            case ANY -> true;
-        };
-        if (!active) return false;
+        if (!rule.activeAt(reason, level.dayTime(), server.isRaining())) return false;
         var here = level.getBlockState(pos);
         var below = level.getBlockState(pos.below());
         boolean onPalette = rule.palette().contains(BuiltInRegistries.BLOCK.getKey(below.getBlock()));

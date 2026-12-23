@@ -248,6 +248,7 @@ def wood_pagoda():
     m.pin("上塔的石阶",7.75,1.62,13.73)
     m.pin("二层折返处",6.92,6.27,5.0)
     m.pin("三层望瀑口",7.63,10.0,10.15)
+    m.marks["waterfall_view"] = [7, 10, 10]
     m.approach(7.75,.50,14.64)
     return m
 
