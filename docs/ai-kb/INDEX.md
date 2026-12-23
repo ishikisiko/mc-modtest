@@ -79,7 +79,7 @@ impact-based checks in the workflow.
 | 68 | [NPC 药业职业](68_npc_herbal_professions.md) | 药童、灵植师、炼丹师的独立技艺、分类原料、近场真实耕作与有限生产；药铺伙计只交易，旧档迁移与显式岗位登记。 |
 | 69 | [功法成长样例](69_technique_growth_sample.md) | 四门真实功法的五阶段修习、互斥参悟、青帝木脉承接、旧法学习帮助、轻量活卷 UI 与固定源 Colab 检查。 |
 | 70 | [装备制作基础与玄铁甲](70_equipment_authoring.md) | 五境十五套衣甲与锭的模型接入、同源三角网格／透明动效与创造栏试穿；旧玄铁甲 authored 目录、宽／细臂、UV／OBJ、实体工具与同源器坯。 |
-| 71 | [出生省城的 NPC 入门](71_capital_opening.md) | 四个普通命簿居民的固定身份、主动交谈、药铺试种与吐纳教学、个人回执和开发者检查边界。 |
+| 71 | [州城居民与首城入门](71_capital_opening.md) | 八座州城各自的向导、客栈、药铺和铁匠，出生城的试种和吐纳教学。[普通镇民计划](../features/previews/capital-townsfolk-plan.html)尚未实装。 |
 | 72 | [储物袋](../features/storage-bags.md) | 材料、通用和秘籍三类五档，合法掉落自动入袋、材料标签增补、按箱子已有材料卸货和炼器扩容。 |
 | 73 | [增量构建与云端作业](73_incremental_build.md) | 完整 JAR、分端安装包、独立分包测试、[整合包调整](../features/yuanxian-content-packs.md)、分城缓存、固定源回执与断线恢复。 |
 

@@ -81,4 +81,5 @@ public final class Purpose {
     public static final int PLAYER_TASK = 405;
     public static final int SECT_TIER_MASTER = 113;
     public static final int NPC_FATES = 114;
+    public static final int CAPITAL_RESIDENT_NAME = 115;
 }

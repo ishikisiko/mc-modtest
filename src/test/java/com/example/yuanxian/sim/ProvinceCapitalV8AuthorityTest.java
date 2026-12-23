@@ -79,17 +79,23 @@ class ProvinceCapitalV8AuthorityTest {
          var site = city(capital);
          assertTrue(sim.registerLifeSite(site));
          assertTrue(sim.ensureCapitalResidents(site.id(), opening.residents(capital.regionId())), site.id());
+         assertTrue(sim.initializeCommerce(site.id()));
+         assertTrue(sim.staffCommerce(site.id()).isEmpty(), "已预留的岗位不应另招散修");
      }
      var restored = restore(sim, plan, data);
+     var names = new HashSet<String>();
      for (var capital : plan.cities()) {
          var residents = opening.residents(capital.regionId());
          assertFalse(restored.ensureCapitalResidents(capital.cityId(), residents));
          for (var role : residents) {
+             int person = restored.capitalResident(capital.cityId(), role.role()).orElseThrow();
+             assertTrue(names.add(restored.person(person).orElseThrow().name()), capital.cityId() + "/" + role.role());
              assertEquals(1, restored.lifeResidents().stream()
                      .filter(r -> r.siteId().equals(capital.cityId()) && r.role().equals(role.role())
                              && r.homeId().equals(role.home()) && r.workId().equals(role.work())).count(),
                      capital.cityId() + "/" + role.role());
          }
      }
+     assertEquals(32, names.size());
  }
 }

@@ -5,6 +5,7 @@ import com.example.yuanxian.sim.WorldSim;
 import com.example.yuanxian.sim.life.LifePlace;
 import com.example.yuanxian.sim.life.LifeSite;
 import com.example.yuanxian.sim.runtime.WorldSimSavedData;
+import com.example.yuanxian.story.capital.CapitalOpeningRuntime;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -206,8 +207,7 @@ public final class NpcLifeSites {
             for(var city:generator.plan().cities()) {
                 if(capitalAttempts.contains(city.cityId()))continue;
                 // Visit only the small service registry, not thousands of city chunks.
-                boolean opening=city.regionId().equals(generator.plan().spawn().regionId());
-                boolean visible=opening;
+                boolean visible = city.regionId().equals(generator.plan().spawn().regionId());
                 for(var element:city.bundle().life().getAsJsonArray("places")) {
                     var pos=element.getAsJsonObject().getAsJsonArray("pos");
                     if(loaded(server.overworld(),city.x()+pos.get(0).getAsInt(),city.z()+pos.get(2).getAsInt())){visible=true;break;}
@@ -216,10 +216,11 @@ public final class NpcLifeSites {
                 capitalAttempts.add(city.cityId());
                 try {
                     LifeSite site=capital(server,sim,city);
-                    if(opening)com.example.yuanxian.story.capital.CapitalOpeningRuntime.reserve(server,sim,city);
+                    // Reserve before ordinary recruitment so the shops never compete for local rogues.
+                    CapitalOpeningRuntime.reserve(server, sim, city);
                     boundCapitals.add(city.cityId());
-                    LOGGER.info("NPC_LIFE capital={} region={} places={} residents={}",site.id(),site.regionId(),site.places().size(),
-                            opening?"reserved_spawn_capital_roster":"existing_ledger_only");
+                    LOGGER.info("NPC_LIFE capital={} region={} places={} residents=reserved_capital_roster",
+                            site.id(), site.regionId(), site.places().size());
                 }catch(RuntimeException failure) {
                     LOGGER.warn("NPC_LIFE capital registration failed city={}; no residents or stock fabricated",city.cityId(),failure);
                 }
@@ -293,7 +294,7 @@ public final class NpcLifeSites {
         result.addProperty("site_id",city.cityId());result.addProperty("registered",site.isPresent());
         result.addProperty("binding_verified_this_session",boundCapitals.contains(city.cityId()));
         result.addProperty("resident_source",sim.capitalResident(city.cityId(),"guide").isPresent()
-                ?"reserved_spawn_capital_roster":"existing_local_worldsim_people");
+                ?"reserved_capital_roster":"not_reserved");
         JsonArray roles=new JsonArray();
         List<String[]> slots=new ArrayList<>();
         for(var job:sim.commerceRules().staff())slots.add(new String[]{job.role(),job.home(),job.work()});
@@ -312,8 +313,14 @@ public final class NpcLifeSites {
                 else {
                     Availability h=availability(server.overworld(),home.get()),w=availability(server.overworld(),work.get());
                     row.addProperty("home",h.id());row.addProperty("work",w.id());
-                    condition=h!=Availability.AVAILABLE||w!=Availability.AVAILABLE?"facility_"+(h==Availability.UNLOADED||w==Availability.UNLOADED?"unloaded":"blocked")
-                        :resident.isPresent()?"assigned":"await_eligible_local_person_or_retired_role";
+                    if (h != Availability.AVAILABLE || w != Availability.AVAILABLE) {
+                        condition = h == Availability.UNLOADED || w == Availability.UNLOADED
+                                ? "facility_unloaded" : "facility_blocked";
+                    } else if (resident.isPresent()) {
+                        condition = "assigned";
+                    } else {
+                        condition = sim.capitalResident(city.cityId(), slot[0]).isPresent() ? "retired_role" : "not_reserved";
+                    }
                 }
             }
             row.addProperty("state",condition);roles.add(row);

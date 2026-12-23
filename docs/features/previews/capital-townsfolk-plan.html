@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>八州街市普通镇民计划</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; color: #253c38; background: #f5f3ea; font: 16px/1.68 "Source Han Sans SC","Microsoft YaHei",sans-serif }
+main { margin:auto; width:clamp(1040px,91%,1540px); padding:32px 0 54px }
+header,nav,.spread { display:flex; align-items:baseline; gap:28px }
+h1,h2 { font-family:"Source Han Serif SC","Songti SC",serif; font-weight:650; margin:0 }
+h1 { font-size:34px }
+h2 { font-size:23px; margin:12px 0 8px }
+p { margin:6px 0 12px }
+header span,b { color:#86532b }
+nav { margin-left:auto; gap:18px }
+a { color:#175f55; text-underline-offset:5px }
+.spread { align-items:start; border-top:1px solid #abb4a3; margin-top:21px; gap:40px }
+section { flex:1; min-width:0 }
+section.wide { flex:1.3 }
+table { border-collapse:collapse; width:100%; font-size:15px }
+td,th { text-align:left; padding:7px 8px; border-bottom:1px solid #dad9cb; vertical-align:top }
+th { color:#43685b; background:#e6e9dc; font-weight:600 }
+.schedule td:first-child { white-space:nowrap; font-variant-numeric:tabular-nums }
+small { display:block; margin:10px 0; color:#58675e; font-size:14px }
+button { background:none; border:0; color:#245a50; border-bottom:2px solid #a5b9ae; font:inherit; padding:5px 16px; cursor:pointer }
+button[aria-pressed=true] { background:#28594e; color:white; border-color:#28594e }
+article { padding:14px 20px; background:#fffdf5; min-height:168px; margin:12px 0 }
+article p { margin:3px 0 9px }
+code { font-size:14px; overflow-wrap:anywhere }
+ul { margin:7px 0; padding-left:20px }
+li { padding-bottom:7px }
+</style>
+</head>
+<body><main>
+<header>
+<h1>八州街市普通镇民计划</h1><span>设计稿，尚未实装</span>
+<nav><a href="#roster">人员安排</a><a href="#day">作息与交谈</a><a href="#checks">实现与验收</a></nav>
+</header>
+<p>玩家进城后，可以向脚夫打听货栈，跟摊主聊今天的买卖，傍晚再看他们收摊回家。城门向导、掌柜、药铺伙计和铁匠仍由命簿修士担任，店铺交易、教学和院宅住户沿用现有规则。</p>
+<div class="spread" id="roster">
+<section class="wide">
+<h2>每城安排 24 位有姓名的普通镇民</h2>
+<table>
+<thead><tr><th>身份</th><th>人数</th><th>日常去处</th><th>可以打听的事</th></tr></thead>
+<tbody>
+<tr><td>摊主</td><td>6</td><td>住宅、货栈、固定摊位</td><td>货品与柜台位置</td></tr>
+<tr><td>脚夫</td><td>4</td><td>城门、库院、铺后卸货处</td><td>街巷走向、通行的城门</td></tr>
+<tr><td>邻里</td><td>6</td><td>家门、茶摊、水井、邻院</td><td>铺子和掌柜、本坊近况</td></tr>
+<tr><td>食客与帮厨</td><td>4</td><td>客栈、食摊、菜市</td><td>投宿、吃食和集市时段</td></tr>
+<tr><td>地方行当</td><td>4</td><td>各州有实际落脚点的行当</td><td>当地货路和地标</td></tr>
+</tbody></table>
+<small>以上是提议人数。24 人是每城独立名册的上限；八城合计 192 人，不占修士名额。街上能见到多少人取决于作息、站位和玩家位置。</small>
+</section>
+<section>
+<h2>先替换玩家走得到的人</h2>
+<p>优先替换柜台边、街口和屋门前的布景人。为替换的站位分配稳定编号，从客户端布景表中移除，镇民离开后摊位会空出来。保留戏台远景、船上坐客等无步行通道的布景。</p>
+<p>北原现有 10 个布景人，东荒 24 个，灵岳 60 个，另外四座外州城各有 161 至 190 个。中州没有这份街市人物表，需直接从可走的街巷和住宅补点。北原和中州都要实查落脚点，缺位置时少放人，避免叠站。</p>
+<small>布景数来自 0.223.1 分包的七张街市人物表。每人都要分到可达的住处和日间去处，教学岗位、商店工作点和玩家宅地不参与分配。</small>
+</section>
+</div>
+<div class="spread" id="day">
+<section>
+<h2>一天的作息</h2>
+<table class="schedule">
+<tr><th>游戏内时间</th><th>街上的变化</th></tr>
+<tr><td>06:00–08:00</td><td>脚夫先到城门，摊主从货栈取货，帮厨入店。</td></tr>
+<tr><td>08:00–17:00</td><td>摊主留在铺前。脚夫分批送货，邻里出门采购、歇脚。午间食客聚到食摊。</td></tr>
+<tr><td>17:00–20:00</td><td>摊主依次收摊，脚夫把空车推回库院。食客和邻里在客栈与住处之间活动。</td></tr>
+<tr><td>20:00–06:00</td><td>镇民回到住宅。客栈留一位帮厨收拾到 22:00。当天仍在交谈的人等对话结束再动身。</td></tr>
+</table>
+<small>作息服从世界日光。每人的出发时刻按身份错开最多 15 个游戏分钟。送货只影响行程和说辞，不增减商铺库存。</small>
+</section>
+<section class="wide">
+<h2>右键同一个脚夫，看看不同时段的回答</h2>
+<div id="times"><button aria-pressed="true">清晨</button><button aria-pressed="false">午后</button><button aria-pressed="false">傍晚</button><button aria-pressed="false">遇到兽潮</button></div>
+<article aria-live="polite"><b id="where">东荒 · 城门内</b><p id="line">“头一车药材刚到，我在这儿等卸货。你找药铺的话，跟着我走一段就到了。”</p><p id="ask">追问「药铺在哪儿？」时，按本城药铺的实际位置指路。</p></article>
+<small>这里是对话示例。服务端按时段、所在街坊、实际去处和兽潮状态提供话题。只有正在前往对应地点时，镇民才会请玩家跟着走。没有可信消息时只聊眼前的事。</small>
+</section>
+</div>
+<div class="spread" id="checks">
+<section class="wide">
+<h2>落地方式与异常处理</h2>
+<ul>
+<li>为每城的住宅、街巷和摊位导出行走点。东荒选驿夫，灵岳选挑夫，北原选皮货商，东海选舟子，西漠选驼商，南疆选采药人，魔域选矿工，中州选书贩。缺少专属站位就用同坊的一般行人路线。</li>
+<li>姓名、外观、家、职业和活动记录由服务器通过 WorldSim 按城与镇民编号保存。近场投射有碰撞、能让路的实体；玩家进入 56 格内时按已加载区块投射，离开 72 格后回收。多人共用同一人，每城最多 24 个活动实体。</li>
+<li>玩家右键时镇民停步转身。沿用服务端距离、视线和会话校验，结束后恢复行程。普通镇民没有修士功法、教学、商店交易或任务领奖入口。离线按日光和路线推算所在街坊，不在远处逐人寻路。</li>
+<li>道路被堵时先改道，仍走不通就到最近的安全点停留并稍后重试。兽潮时暂停送货、向城内避让，结束后按当时时段恢复。若镇民死亡，保存离世状态并撤掉投射；之后的补员规则另定。</li>
+</ul>
+</section>
+<section>
+<h2>实施后的验收</h2>
+<ul>
+<li>逐城走一遍城门、主街、店铺和住宅。核对镇民能右键交谈、绕开行人，原布景不会和本人重叠。每个保留的远景人都应远离可交谈位置。</li>
+<li>早、午、晚检查同一人的去向和回答。封住路口、切换日光、离城再回来，核对姓名、住处和去向。验收记录列出每城实际可用的站位数和缺口。</li>
+<li>两名玩家从不同方向进城、交谈、重连，核对同一人只有一个实体。店铺交易仍走原当值者和柜台，四个命簿岗位不被镇民占用。</li>
+<li>在最密的南疆街市用相同机位比较启用前后的实体数、寻路次数、服务端每刻耗时和客户端帧率，再决定是否调整近场上限。</li>
+</ul>
+</section></div>
+</main>
+<script>
+const scenes = [
+  ["东荒 · 城门内", "头一车药材刚到，我在这儿等卸货。你找药铺的话，跟着我走一段就到了。", "追问「药铺在哪儿？」时，按本城药铺的实际位置指路。"],
+  ["东荒 · 药铺后门", "这一趟送完了。掌柜在前头，你绕到临街那一面去吧。", "追问「现在能买药吗？」时，核对药铺是否有人当值；没见到伙计时不承诺开门。"],
+  ["东荒 · 回库院的路上", "我把空车送回去就收工了。明早再来，城门口就能找着我。", "追问「明天几点来？」时，说出自己下一班的到岗时段。"],
+  ["东荒 · 城内避让处", "城门那边在打，我把车留在里头了。等守军放行了再去。", "兽潮期间暂停带路。追问城门情况时，只报告本州已确认的战况。"]
+];
+const buttons = [...document.querySelectorAll("#times button")];
+buttons.forEach((button, i) => button.addEventListener("click", () => {
+  buttons.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
+  const [where, line, ask] = scenes[i];
+  document.getElementById("where").textContent = where;
+  document.getElementById("line").textContent = "“" + line + "”";
+  document.getElementById("ask").textContent = ask;
+}));
+</script>
+</body>
+</html>

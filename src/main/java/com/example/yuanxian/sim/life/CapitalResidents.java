@@ -1,12 +1,14 @@
 package com.example.yuanxian.sim.life;
 
 import com.example.yuanxian.sim.SimFormatException;
+import com.example.yuanxian.sim.engine.Naming;
+import com.example.yuanxian.sim.engine.Purpose;
 import com.example.yuanxian.sim.engine.SimContext;
 import com.example.yuanxian.sim.model.Person;
 import com.example.yuanxian.sim.model.WorldState;
 import java.util.*;
 
-/** A single atomic reservation for the spawn capital, independent of loaded shops or vacancies. */
+/** One atomic reservation per capital, independent of loaded shops or available local recruits. */
 public final class CapitalResidents {
     private CapitalResidents() {}
     public static final Set<String> ROLES = Set.of("guide", "innkeeper", "herbalist", "smith");
@@ -73,6 +75,11 @@ public final class CapitalResidents {
             if (id < 0) {
                 var p = new Person(); p.id = ctx.state.nextPersonId++;
                 p.surname = d.surname(); p.given = d.given(); p.gender = d.gender();
+                if (ctx.usedNames().contains(p.name())) {
+                    var name = Naming.personName(ctx, ctx.rng(p.id, Purpose.CAPITAL_RESIDENT_NAME), p.gender);
+                    p.surname = name[0];
+                    p.given = name[1];
+                }
                 p.birthDay = ctx.day() - (long)d.ageYears()*ctx.dpy;
                 p.root = d.root().stream().mapToInt(Integer::intValue).toArray();
                 p.realm = ctx.realms.indexOf(d.realm()); p.stage = d.stage();
