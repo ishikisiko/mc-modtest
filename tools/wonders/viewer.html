@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>通天之阶 · 三维预览</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#f6f7f4;--text:#22302e;--line:rgba(39,59,49,.16);--pine:#245a4b;--hover:#e5ece7;--quiet:#66746d;font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;color:var(--text);background:var(--paper);font-size:14px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--pine)}
+button{background:none;border:0;padding:7px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+button:hover{color:var(--pine);background:var(--hover)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #c37931;outline-offset:2px}
+button.active{background:var(--pine);color:#fff}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line)}
+h1{font-family:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif;font-size:19px;margin:0}
+.actions{display:flex;align-items:center;gap:6px}
+.actions label{display:flex;align-items:center;gap:8px;margin-right:8px}
+select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:#cfdde3}
+canvas{display:block;width:100%;height:100%;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+#caption{position:absolute;left:22px;top:18px;max-width:400px;padding:12px 16px;border-radius:8px;background:rgba(250,251,248,.92);pointer-events:none}
+#caption b{font-family:"Noto Serif CJK SC","Songti SC",serif;font-size:17px;margin-right:10px}
+#caption span{color:var(--quiet);font-size:13px}
+#caption p{margin:6px 0 0;line-height:1.65}
+#status{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:#33443f}
+footer{min-width:0;border-top:1px solid var(--line);padding:0 22px 12px}
+.walk{display:flex;align-items:center;gap:14px;min-height:50px}
+.walk input{flex:1;height:18px}
+.walk output{width:210px;font-size:13px;color:var(--quiet);font-variant-numeric:tabular-nums}
+.walk i{font-style:normal;color:var(--quiet);font-size:13px}
+#views{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:2px}
+#views button{flex:1 0 80px;max-width:150px;padding:0;border-radius:6px;font-size:13px;background:none;color:inherit}
+#views img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover;border-radius:6px;background:#dde4e2}
+#views span{display:block;padding-top:5px}
+#views button.active{color:var(--pine);font-weight:700}
+#views button.active img{outline:2px solid var(--pine);outline-offset:-2px}
+body.focus #app{grid-template-rows:minmax(0,1fr)}
+body.focus header,body.focus footer,body.focus #caption{display:none}
+#back{position:absolute;right:16px;top:16px;background:rgba(250,251,248,.92)}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>通天之阶</h1>
+  <div class="actions">
+    <label>视距<select id="sight">
+      <option value="0">不限</option><option value="192">12 区块</option><option value="256">16 区块</option>
+      <option value="384">24 区块</option><option value="512">32 区块</option>
+    </select></label>
+    <button id="cloud">云海</button><button id="people">人物</button>
+    <button id="reset">复位</button><button id="focus">只看模型</button>
+  </div>
+</header>
+<div id="stage">
+  <canvas tabindex="0" aria-label="通天之阶的体素模型"></canvas>
+  <div id="caption"><b></b><span></span><p></p></div>
+  <div id="status">正在载入模型</div>
+  <button id="back" hidden>返回</button>
+</div>
+<footer>
+  <div class="walk">
+    <button id="play">沿阶登山</button>
+    <input type="range" id="walk" min="0" max="1000" value="0" aria-label="登阶位置">
+    <output id="where"></output>
+    <i>拖动旋转　滚轮缩放　右键平移</i>
+  </div>
+  <div id="views"></div>
+</footer>
+</div>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="scene.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

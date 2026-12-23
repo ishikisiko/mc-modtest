@@ -216,3 +216,5 @@ NPC住宅的[六套三维设计](../../tools/house_choices/README.md)：主代�
 玩家可选房屋的[六套较大住宅设计](../../tools/complex_houses/README.md)：主代理和独立 Astra max 各三套，六套均可由宅地执事建造。[七城住宅与玩家宅田](../features/housing-integration.md)。
 
 州城兽潮：[试演、守军、战损与繁荣说明](../features/beast-tide.md)。
+
+八州奇观：[清单与通天之阶设计](../features/world-wonders.md)，网页三维预览由 `tools/wonders` 生成，尚未接入游戏。
