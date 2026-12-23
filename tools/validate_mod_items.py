@@ -38,6 +38,8 @@ SWORD_ATTRIBUTES = (3, "-2.4F")
 SPEAR_ATTRIBUTES = (4, "-2.8F")
 GAUNTLET_ATTRIBUTES = (1, "-1.8F")
 
+# Entries with grade-driven attributes are validated against the typed factory and catalogue.
+GRADE_ATTRIBUTES = None
 # Diamond-tier SwordItem registrations (the Lingxiao spear is a SwordItem with spear attributes):
 # (item id, holder, en_us name, zh_cn name, error key, binary-alpha icon, attributes).
 SWORD_CONTRACTS = (
@@ -75,7 +77,7 @@ SWORD_CONTRACTS = (
         "青霄流云剑",
         "qingxiao_liuyun",
         True,
-        SWORD_ATTRIBUTES,
+        GRADE_ATTRIBUTES,
     ),
     (
         "lingxiao_spear",
@@ -102,7 +104,7 @@ SWORD_CONTRACTS = (
         "白青灵金拳套",
         "zhuji_baiqing_lingyun_gauntlet",
         True,
-        GAUNTLET_ATTRIBUTES,
+        GRADE_ATTRIBUTES,
     ),
     (
         "jindan_jinwu_gauntlet",
@@ -111,7 +113,7 @@ SWORD_CONTRACTS = (
         "日魄乌金拳套",
         "jindan_jinwu_gauntlet",
         True,
-        GAUNTLET_ATTRIBUTES,
+        GRADE_ATTRIBUTES,
     ),
 )
 CREATIVE_SWORD_ORDER = (
@@ -271,6 +273,23 @@ def forged_weapon_registrations(root: Path) -> set[str]:
     return {entry["id"] for entry in load_json(catalogue)}
 
 
+def industry_registrations() -> tuple[set[str], set[str]]:
+    data = ROOT / "src/main/resources/data/yuanxian/forging/industry.json"
+    if not data.is_file():
+        return set(), set()
+    package = ROOT / "src/main/java/com/example/yuanxian"
+    content = (package / "industry/IndustryContent.java").read_text(encoding="utf-8")
+    wiring = (package / "YuanxianMod.java").read_text(encoding="utf-8")
+    if ("IndustryContent.register(modEventBus)" not in wiring
+            or "IndustryRules.config().machines()" not in content or "BLOCKS.registerBlock(spec.id()" not in content
+            or "ITEMS.registerSimpleBlockItem(spec.id(), block" not in content
+            or "IndustryRules.config().items().keySet()" not in content or "ITEMS.registerItem(key," not in content):
+        raise ValueError("工坊的设备或物品目录未接入注册")
+    config = load_json(data)
+    blocks = {row["id"] for row in config["machines"]}
+    return blocks, blocks | set(config["items"])
+
+
 def registered_items() -> set[str]:
     from tools.forging.tool_models import added_tools
     from tools.immortal_implements import content
@@ -284,7 +303,7 @@ def registered_items() -> set[str]:
         if authored_tools != list(content.tools(ROOT)):
             raise ValueError("五境器物工具目录与制作源不一致")
         tools.update(f"{entry['prefix']}_{kind}" for entry in authored_tools for kind in content.TOOLS)
-    return set(explicit) | set(simple) | tools | forged_weapon_registrations(ROOT) | courtyard_items() | equipment_items() | immortal_equipment_items() | sword_qi_decoration_items() | demon_pact_pillar_items() | manor_items() | road_items()
+    return industry_registrations()[1] | set(explicit) | set(simple) | tools | forged_weapon_registrations(ROOT) | courtyard_items() | equipment_items() | immortal_equipment_items() | sword_qi_decoration_items() | demon_pact_pillar_items() | manor_items() | road_items()
 
 
 def road_items() -> set[str]:
@@ -397,12 +416,12 @@ def registered_block_items() -> set[str]:
         r'props\s*->\s*new\s+(?:BlockItem|StreetFurnitureItem)\(',
         re.MULTILINE,
     )
-    return set(pattern.findall(text)) | courtyard_items() | sword_qi_decoration_items() | demon_pact_pillar_items() | manor_items()
+    return industry_registrations()[0] | set(pattern.findall(text)) | courtyard_items() | sword_qi_decoration_items() | demon_pact_pillar_items() | manor_items()
 
 
 def registered_blocks() -> set[str]:
     text = MOD_BLOCKS.read_text(encoding="utf-8")
-    return courtyard_items() | sword_qi_decoration_items() | demon_pact_pillar_items() | manor_items() | set(re.findall(
+    return industry_registrations()[0] | courtyard_items() | sword_qi_decoration_items() | demon_pact_pillar_items() | manor_items() | set(re.findall(
         r'BLOCKS\.registerBlock\(\s*"([a-z0-9_./-]+)"',
         text,
         re.MULTILINE,
@@ -685,6 +704,33 @@ def registration_body(items_text: str, item_id: str) -> str | None:
     return match.group("body") if match else None
 
 
+def grade_weapon(body: str | None, item_id: str) -> bool:
+    """Require the exact item id, diamond fallback, grade binding and CombatWeaponItem constructor."""
+    if not re.fullmatch(rf',\s*props\s*->\s*(?:com\.example\.yuanxian\.forging\.)?MaterialGrades\.weapon\('
+                        rf'"{re.escape(item_id)}",\s*Tiers\.DIAMOND,\s*props\)\)\s*;', body or ""):
+        return False
+    factory = ROOT / "src/main/java/com/example/yuanxian/forging/MaterialGrades.java"
+    rules = ROOT / "src/main/resources/data/yuanxian/forging/material_grades.json"
+    if not factory.is_file() or not rules.is_file():
+        return False
+    source = factory.read_text(encoding="utf-8")
+    method = re.search(r"public static CombatWeaponItem weapon\([^)]*\)\s*\{([^}]+)\}", source)
+    if not method:
+        return False
+    code = re.sub(r"\s+", "", method.group(1))
+    expected = ("Objects.requireNonNull(piece(path),path)",
+                "grade.sword+RULES.attack.get(spec.kind)-1-metal.getAttackDamageBonus()",
+                "RULES.speed.get(spec.kind)-4",
+                "returnnewCombatWeaponItem(metal,properties.attributes(SwordItem.createAttributes(metal,damage,rate)))")
+    if not all(expr in code for expr in expected) or code.count("return") != 1:
+        return False
+    grades = load_json(rules)
+    target = grades["aliases"].get(item_id, item_id)
+    family, _, kind = target.rpartition("_")
+    return (any(tier["set"] == family and tier["sword"] > 1 for tier in grades["tiers"])
+            and kind in grades["cost"] and kind in grades["attack"] and grades["speed"].get(kind, 0) > 0)
+
+
 def validate_combat_weapon_items(items_text: str, combat_items: set[str], errors: list[str]) -> None:
     """Every combat weapon is a CombatWeaponItem, and that class keeps its re-equip rule."""
     legacy_path = ROOT / "src/main/java/com/example/yuanxian/legacy/LegacyContent.java"
@@ -709,7 +755,7 @@ def validate_combat_weapon_items(items_text: str, combat_items: set[str], errors
                      and re.fullmatch(rf',\s*p\s*->\s*weapon\(p,\s*"{re.escape(item_id)}"\)\)\s*;', legacy) is not None
                      and re.search(r"return\s+new\s+CombatWeaponItem\(", factory.group(1)) is not None
                      and re.search(r"return\s+new\s+(?!CombatWeaponItem\b)\w+\(", factory.group(1)) is None)
-        if not direct and not delegated:
+        if not direct and not delegated and not grade_weapon(body, item_id):
             errors.append(f"combat_weapon_not_{COMBAT_WEAPON_CLASS}:{item_id}")
     if not combat_items:
         return
@@ -728,7 +774,7 @@ def validate_sword_registration(
         item_id: str,
         holder: str,
         error_key: str,
-        attributes: tuple[int, str],
+        attributes: tuple[int, str] | None,
         errors: list[str],
         item_class: str = "SwordItem") -> None:
     declaration = re.search(
@@ -744,6 +790,11 @@ def validate_sword_registration(
     body = declaration.group("body")
     if re.search(rf'ITEMS\.registerItem\(\s*"{re.escape(item_id)}"', body) is None:
         errors.append(f'{error_key}_registration_drift:ITEMS.registerItem("{item_id}"')
+
+    if attributes is GRADE_ATTRIBUTES:
+        if item_class != COMBAT_WEAPON_CLASS or not grade_weapon(registration_body(body, item_id), item_id):
+            errors.append(f"{error_key}_registration_drift:MaterialGrades.weapon")
+        return
 
     if re.search(rf"new\s+{item_class}\(", body) is None:
         errors.append(f"{error_key}_registration_drift:new {item_class}")

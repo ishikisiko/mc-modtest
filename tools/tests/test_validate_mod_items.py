@@ -20,6 +20,13 @@ class ModItemsValidatorTest(unittest.TestCase):
         for relative in (
                 "src/main/java/com/example/yuanxian/item/ModItems.java",
                 "src/main/java/com/example/yuanxian/item/CombatWeaponItem.java",
+                "src/main/java/com/example/yuanxian/forging/MaterialGrades.java",
+                "src/main/resources/data/yuanxian/forging/material_grades.json",
+                "src/main/resources/data/yuanxian/forging/tool_sets.json",
+                "src/main/resources/data/yuanxian/forging/industry.json",
+                "src/main/java/com/example/yuanxian/industry/IndustryContent.java",
+                "src/main/resources/data/yuanxian/combat/forged_arms.json",
+                "src/main/java/com/example/yuanxian/item/ForgedArmsContent.java",
                 "src/main/java/com/example/yuanxian/item/CompanionSwordItem.java",
                 "src/main/java/com/example/yuanxian/legacy/LegacyContent.java",
                 "src/main/java/com/example/yuanxian/YuanxianMod.java",
@@ -102,6 +109,11 @@ class ModItemsValidatorTest(unittest.TestCase):
 
     def test_repository_fixture_passes(self) -> None:
         self.assertEqual(set(), self.errors())
+
+    def test_graded_weapon_must_forward_its_own_id(self) -> None:
+        self.replace_in_registration("JINDAN_JINWU_GAUNTLET", 'weapon("jindan_jinwu_gauntlet"',
+                                     'weapon("zhuji_baiqing_lingyun_gauntlet"')
+        self.assertIn("jindan_jinwu_gauntlet_registration_drift:MaterialGrades.weapon", self.errors())
 
     def test_qingfeng_attribute_drift_is_named(self) -> None:
         self.replace_in_registration(
