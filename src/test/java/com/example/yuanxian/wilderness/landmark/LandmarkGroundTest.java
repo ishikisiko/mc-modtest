@@ -46,7 +46,7 @@ class LandmarkGroundTest {
         var surface = new ArrayList<Integer>();
         for (int i = 0; i < width * depth; i++) surface.add(i);
         var form = new LandmarkRules.Form("probe", "试样", "r", "b", false, Terrain.LAND, width, depth, BlockPos.ZERO,
-                surface, List.of(), List.of(), List.of(), Map.of(), 0, 0);
+                surface, List.of(), List.of(), List.of(), List.of(), Map.of(), 0, 0);
         for (var rotation : Rotation.values()) {
             var site = new LandmarkLayout.Site("probe", form, LandmarkRules.Layer.BASE, new BlockPos(-20, 64, 33), rotation, null, null);
             for (int x = 0; x < width; x++) for (int z = 0; z < depth; z++) {

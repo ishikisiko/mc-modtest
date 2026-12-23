@@ -122,7 +122,8 @@ class Site:
         return {**{k: self.form[k] for k in ("id", "review_id", "name", "region", "biome", "kind", "terrain")},
                 "size": self.size, "entry": self.model.entry, "surface": self.surface, "palette": palette,
                 "blocks": [[x, y, z, ids[blocks[x, y, z]]] for x, y, z in sorted(blocks)],
-                "footings": [[x, y, z, ids[blocks[x, y, z]]] for x, y, z in self.footings()], "markers": self.marks}
+                "footings": [[x, y, z, ids[blocks[x, y, z]]] for x, y, z in self.footings()],
+                "landings": self.model.landings, "markers": self.marks}
 
 
 def sites():

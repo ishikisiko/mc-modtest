@@ -190,6 +190,14 @@ def compare(site, form, world):
     # 陆上占地的地面须是实的，天然洞口要补平。
     pits = [[x, z] for z, row in enumerate(form["surface"]) for x, s in enumerate(row) if form["terrain"] == "land"
             for a, b in [place(x, z)] if (a, s-1, b) not in own and SOFT.search(parse(world(ox+a, oy+s-1, oz+b))[0])]
+    # 索道两站门外两格须是平地，脚下实、身前空。
+    for x0, z0, x1, z1, y in form["landings"]:
+        for x in ((-2, -1) if x0 == 0 else (x1+1, x1+2)):
+            for z in range(z0, z1+1):
+                a, b = place(x, z)
+                ground, *room = [SOFT.search(parse(world(ox+a, oy+y+h, oz+b))[0]) for h in (-1, 0, 1)]
+                if ground or not all(room):
+                    pits.append([x, z])
     around = {}
     sx, sz = (d, w) if quarter % 2 else (w, d)
     top = max(b[1] for b in form["blocks"]) + 2

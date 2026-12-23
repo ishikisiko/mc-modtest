@@ -14,6 +14,8 @@ final class LandmarkGround {
     /** 占地外的坡面宽度。区块索引按这个宽度外扩。 */
     static final int SKIRT = 4;
     private static final int UNDERWATER_FILL = 4;
+    /** 索道站台外侧留平的宽度。 */
+    static final int APRON = 2;
     /** 天然洞口掏穿地表时，向下找实底的深度。 */
     private static final int HOLLOW = 6;
 
@@ -21,29 +23,66 @@ final class LandmarkGround {
 
     static void grade(LandmarkLayout.Site site, FieldBiomeLayout terrain, LandmarkRules rules, ChunkAccess chunk) {
         var mode = site.form().terrain();
-        if (mode == LandmarkRules.Terrain.LIFT) return;
         int pool = waterline(site, terrain);
-        int cut = rules.terrain("maximum_terrain_cut"), fill = rules.terrain("maximum_foundation_depth");
         var here = chunk.getPos();
         int x0 = Math.max(site.origin().getX() - SKIRT, here.getMinBlockX());
         int z0 = Math.max(site.origin().getZ() - SKIRT, here.getMinBlockZ());
         int x1 = Math.min(site.maxX() + SKIRT, here.getMaxBlockX()), z1 = Math.min(site.maxZ() + SKIRT, here.getMaxBlockZ());
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
-            int nearX = Math.clamp(x, site.origin().getX(), site.maxX());
-            int nearZ = Math.clamp(z, site.origin().getZ(), site.maxZ());
-            int away = (int) Math.round(Math.hypot(x - nearX, z - nearZ));
             var column = terrain.surface(x, z);
+            int away = away(site, x, z);
             if (away > SKIRT || column.lava()) continue;
-            int actual = column.height();
-            int waterline = mode == LandmarkRules.Terrain.LAND ? column.liquidY() : pool;
-            boolean wet = actual < column.liquidY();
-            int surface = site.surfaceAt(nearX, nearZ);
-            int goal = goal(mode, surface, site.origin().getY(), away, actual, wet);
-            // 选址按结构基准限制高差，画成土丘或溪床的列再加上它自己的高低。
-            int deepest = mode == LandmarkRules.Terrain.LAND ? fill : fill + UNDERWATER_FILL;
-            shape(chunk, x, z, actual, Math.clamp(goal, actual - cut + Math.min(surface, 0), actual + deepest + Math.max(surface, 0)),
-                    away == 0, waterline);
+            int waterline = mode == LandmarkRules.Terrain.LAND || mode == LandmarkRules.Terrain.LIFT ? column.liquidY() : pool;
+            shape(chunk, x, z, column.height(), settled(site, rules, x, z, away, column), away == 0, waterline);
         }
+    }
+
+    /** 到占地边缘的距离，占地以内为零。索道只管两座站台，中间的崖面算在范围以外。 */
+    static int away(LandmarkLayout.Site site, int x, int z) {
+        if (site.form().terrain() == LandmarkRules.Terrain.LIFT) {
+            var at = site.local(x, z);
+            var pad = landing(site.form(), at);
+            return pad == null ? SKIRT + 1 : (int) Math.round(Math.hypot(
+                    at.getX() - Math.clamp(at.getX(), pad.minX(), pad.maxX()), at.getZ() - Math.clamp(at.getZ(), pad.minZ(), pad.maxZ())));
+        }
+        return (int) Math.round(Math.hypot(x - Math.clamp(x, site.origin().getX(), site.maxX()),
+                z - Math.clamp(z, site.origin().getZ(), site.maxZ())));
+    }
+
+    /** 一列地面整地后的高度。选址和施工共用，规划时核对的坡面就是最后修出来的坡面。 */
+    static int settled(LandmarkLayout.Site site, LandmarkRules rules, int x, int z, int away, FieldBiomeLayout.Column column) {
+        var mode = site.form().terrain();
+        int actual = column.height(), base = site.origin().getY();
+        int cut = rules.terrain("maximum_terrain_cut"), fill = rules.terrain("maximum_foundation_depth");
+        boolean wet = actual < column.liquidY();
+        if (away > SKIRT) return actual;
+        if (mode == LandmarkRules.Terrain.LIFT) {
+            var at = site.local(x, z);
+            var pad = landing(site.form(), at);
+            int goal = landingGoal(pad, at.getX(), base, away, actual, wet);
+            // 够不着的列保持原样，崖壁上不留半截土台。
+            return goal < actual - cut || goal > actual + fill ? actual : goal;
+        }
+        int surface = site.surfaceAt(Math.clamp(x, site.origin().getX(), site.maxX()), Math.clamp(z, site.origin().getZ(), site.maxZ()));
+        int goal = goal(mode, surface, base, away, actual, wet);
+        // 选址按结构基准限制高差，画成土丘或溪床的列再加上它自己的高低。
+        int deepest = mode == LandmarkRules.Terrain.LAND ? fill : fill + UNDERWATER_FILL;
+        return Math.clamp(goal, actual - cut + Math.min(surface, 0), actual + deepest + Math.max(surface, 0));
+    }
+
+    /** 管着这一列的站台。站台朝索道一侧的崖面不归任何站台。 */
+    private static LandmarkRules.Landing landing(LandmarkRules.Form form, BlockPos at) {
+        for (var pad : form.landings()) if (pad.west() ? at.getX() <= pad.maxX() : at.getX() >= pad.minX()) return pad;
+        return null;
+    }
+
+    /** 站台外侧先留两格平地，再每远一格放宽一格。上站悬出崖沿，檐下和两旁只削不填。 */
+    static int landingGoal(LandmarkRules.Landing pad, int x, int base, int away, int actual, boolean wet) {
+        int ground = base + pad.y(), slack = Math.max(0, away - APRON);
+        boolean outside = pad.west() ? x < pad.minX() : x > pad.maxX();
+        if (pad.y() > 0 && !outside) return Math.min(actual, ground + slack);
+        if (away > 0 && wet) return actual;
+        return Math.clamp(actual, ground - slack, ground + slack);
     }
 
     /**

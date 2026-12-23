@@ -21,24 +21,27 @@ public final class LandmarkRules {
     public enum Layer { BASE, WILD }
 
     public record Cell(BlockPos pos, int state) {}
+    /** 索道的一座站台。y 为站台地面，出口朝占地外侧，西侧一座的 minX 为 0。 */
+    public record Landing(int minX,int minZ,int maxX,int maxZ,int y) {
+        boolean west() {return minX==0;}
+    }
     public record Form(String id, String name, String region, String biome, boolean travel,
                        Terrain terrain, int width, int depth, BlockPos entry, List<Integer> surface,
-                       List<String> palette, List<Cell> blocks, List<Cell> footings, Map<String,BlockPos> markers,
-                       int bottom, int top) {
+                       List<String> palette, List<Cell> blocks, List<Cell> footings, List<Landing> landings,
+                       Map<String,BlockPos> markers, int bottom, int top) {
         public int surfaceAt(int x,int z) { return surface.get(z*width+x); }
         public BlockPos marker(String name) { return markers.get(name); }
     }
     public record Budget(Map<String,Integer> base, Map<String,Integer> wild) {
         public Map<String,Integer> slots(Layer layer) { return layer==Layer.BASE?base:wild; }
     }
-    public record Survey(String form,long seed,String map,int x,int z,int radius) {}
 
     public static final String RESOURCE="/data/yuanxian/wilderness/landmarks.json";
     public final String hash;
     public final Map<String,Form> forms;
     public final Map<String,Budget> budgets;
-    private final List<Survey> surveys;
     private final Set<String> roadsideForms;
+    private final Set<String> regionForms;
     private final Map<String,Integer> repeatSpacing;
     private final JsonObject terrain;
     private final JsonObject interaction;
@@ -71,6 +74,9 @@ public final class LandmarkRules {
         roadsideForms=Set.copyOf(content.getAsJsonArray("roadside_forms").asList().stream().map(v->v.getAsString()).toList());
         if(roadsideForms.stream().anyMatch(id->!forms.containsKey(id)||forms.get(id).terrain()!=Terrain.LAND))
             throw new IllegalArgumentException("沿路结构必须可在陆地择址");
+        regionForms=Set.copyOf(content.getAsJsonArray("region_forms").asList().stream().map(v->v.getAsString()).toList());
+        if(regionForms.stream().anyMatch(id->!forms.containsKey(id)||forms.get(id).terrain()!=Terrain.LIFT))
+            throw new IllegalArgumentException("全州择址目前只支持索道");
         Map<String,Integer> spacing=new LinkedHashMap<>();
         for(var row:content.getAsJsonObject("repeat_spacing").entrySet()){
             int distance=row.getValue().getAsInt();
@@ -88,16 +94,6 @@ public final class LandmarkRules {
             limits.put(size,new Budget(base,wild));
         }
         budgets=Map.copyOf(limits);
-        var locations=new ArrayList<Survey>();
-        for(var item:content.getAsJsonArray("surveys")){
-            var row=item.getAsJsonObject();
-            var survey=new Survey(row.get("form").getAsString(),row.get("seed").getAsLong(),row.get("map").getAsString(),
-                row.get("x").getAsInt(),row.get("z").getAsInt(),row.get("radius").getAsInt());
-            if(!forms.containsKey(survey.form())||!budgets.containsKey(survey.map())||survey.radius()<0||survey.radius()>32)
-                throw new IllegalArgumentException("野外结构实地勘测坐标无效 "+survey.form());
-            locations.add(survey);
-        }
-        surveys=List.copyOf(locations);
     }
 
     private Map<String,Integer> slots(JsonObject json) {
@@ -115,11 +111,9 @@ public final class LandmarkRules {
         return budgets.get(mapSize(radius));
     }
     public boolean canUseRoadside(Form form) {return roadsideForms.contains(form.id());}
+    /** 对应群系里没有合适位置时，可以落在同州其他地方。 */
+    public boolean canLeaveBiome(Form form) {return regionForms.contains(form.id());}
     public int repeatSpacing(Form form) {return repeatSpacing.getOrDefault(form.id(),terrain("same_form_spacing"));}
-    public Survey survey(String form,long seed,int radius) {
-        String size=mapSize(radius);
-        return surveys.stream().filter(s->s.form().equals(form)&&s.seed()==seed&&s.map().equals(size)).findFirst().orElse(null);
-    }
     private static String mapSize(int radius) {return radius<=6000?"small":radius<=8000?"medium":"large";}
     public int terrain(String key) { return terrain.get(key).getAsInt(); }
     public int interaction(String key) { return interaction.get(key).getAsInt(); }
@@ -163,6 +157,17 @@ public final class LandmarkRules {
                 throw new IllegalArgumentException("野外结构桩脚记录无效 "+id);
             footings.add(new Cell(position,state));
         }
+        List<Landing> landings=new ArrayList<>();
+        for(var element:json.getAsJsonArray("landings")) {
+            var v=element.getAsJsonArray();
+            var pad=new Landing(v.get(0).getAsInt(),v.get(1).getAsInt(),v.get(2).getAsInt(),v.get(3).getAsInt(),v.get(4).getAsInt());
+            if(pad.minX()<0||pad.minZ()<0||pad.maxX()>=w||pad.maxZ()>=d||pad.minX()>pad.maxX()||pad.minZ()>pad.maxZ()
+                ||pad.west()==(pad.maxX()==w-1))
+                throw new IllegalArgumentException("野外结构站台范围无效 "+id);
+            landings.add(pad);
+        }
+        if(landings.isEmpty()==json.get("terrain").getAsString().equals("lift"))
+            throw new IllegalArgumentException("索道须写明站台范围 "+id);
         Map<String,BlockPos> markers=new LinkedHashMap<>();
         for(var item:json.getAsJsonObject("markers").entrySet()) {
             var v=item.getValue().getAsJsonArray();
@@ -171,6 +176,6 @@ public final class LandmarkRules {
         return new Form(id,json.get("name").getAsString(),json.get("region").getAsString(),
             "yuanxian:"+json.get("biome").getAsString(),json.get("kind").getAsString().equals("travel"),
             Terrain.valueOf(json.get("terrain").getAsString().toUpperCase(java.util.Locale.ROOT)),w,d,
-            entry,List.copyOf(surface),palette,List.copyOf(blocks),List.copyOf(footings),Map.copyOf(markers),bottom,top);
+            entry,List.copyOf(surface),palette,List.copyOf(blocks),List.copyOf(footings),List.copyOf(landings),Map.copyOf(markers),bottom,top);
     }
 }

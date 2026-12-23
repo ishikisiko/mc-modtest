@@ -242,6 +242,17 @@ class WildernessLandmarkTemplatesTest(unittest.TestCase):
             hit = solid[(solid[:, :3] < last-1e-6).all(axis=1) & (solid[:, 3:] > first+1e-6).all(axis=1)]
             self.assertEqual(hit.tolist(), [], step)
 
+    def test_only_the_lift_names_landings_and_they_cover_both_stations(self):
+        for key, form in self.forms.items():
+            self.assertEqual(bool(form["landings"]), key == "root_cable", key)
+        lift = self.forms["root_cable"]
+        for name, (x0, z0, x1, z1, y) in zip(("lower_entry", "upper_entry"), lift["landings"]):
+            x, h, z = lift["markers"][name]
+            self.assertTrue(x0 <= x <= x1 and z0 <= z <= z1 and h == y, name)
+            # 站台石脚都在整平的范围里。
+            feet = {(a, c) for (a, b, c) in blocks(lift) if b in (y-1, y-2) and (a < 2 if y else a > 12)}
+            self.assertTrue(feet and all(x0 <= a <= x1 and z0 <= c <= z1 for a, c in feet), name)
+
     def test_raft_berth_stays_open_water(self):
         landing = self.forms["reed_landing"]
         x, y, z = landing["markers"]["raft"]

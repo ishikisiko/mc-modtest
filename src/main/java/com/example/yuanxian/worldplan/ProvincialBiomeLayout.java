@@ -18,6 +18,8 @@ import static com.example.yuanxian.region.runtime.RegionGeometry.unit;
 /** Coarse, seed-stable site selection followed by continuous landforms at block resolution. */
 public final class ProvincialBiomeLayout {
     private static final int MAX_CANDIDATES = 18;
+    /** 补测时每个地点试的朝向数，每次转十五度。 */
+    private static final int TURNS = 12;
     private static final double[] SURVEY_OFFSETS = {-0.83, -0.42, 0, 0.42, 0.83};
     private final FieldBiomeLayout fields;
     private final WorldPlan world;
@@ -81,23 +83,18 @@ public final class ProvincialBiomeLayout {
             var profiles = rules.in(region.id());
             if (profiles.isEmpty()) continue;
             var available = points.getOrDefault(region.id(), List.of());
-            var first = candidates(profiles.getFirst(), available);
+            var first = candidates(profiles.getFirst(), available, 1);
             if (profiles.size() == 1) {
                 if (!first.isEmpty()) selections.put(region.id(), List.of(first.getFirst().site()));
                 continue;
             }
-            var second = candidates(profiles.getLast(), available);
-            List<Site> best = List.of();
-            double score = Double.NEGATIVE_INFINITY;
-            for (Candidate a : first) for (Candidate b : second) {
-                double distance = StrictMath.hypot(a.site().x() - b.site().x(), a.site().z() - b.site().z());
-                double breadth = (a.site().profile().depth() + b.site().profile().depth()) * .42;
-                if (distance < breadth * .83) continue;
-                double pair = a.score() + b.score() + Math.min(1.65, distance / breadth) * 1.5;
-                if (pair > score) {
-                    score = pair;
-                    best = List.of(a.site(), b.site());
-                }
+            var second = candidates(profiles.getLast(), available, 1);
+            var best = apart(first, second);
+            if (best.isEmpty()) {
+                // 官道和宗门把一州切得太碎时，换个朝向往往还放得下。
+                first = candidates(profiles.getFirst(), available, TURNS);
+                second = candidates(profiles.getLast(), available, TURNS);
+                best = apart(first, second);
             }
             if (best.isEmpty()) {
                 if (!first.isEmpty()) best = List.of(first.getFirst().site());
@@ -106,6 +103,23 @@ public final class ProvincialBiomeLayout {
             if (!best.isEmpty()) selections.put(region.id(), best);
         }
         return Map.copyOf(selections);
+    }
+
+    /** 同州两个群系取总分最高且互不挤占的一对。 */
+    private static List<Site> apart(List<Candidate> first, List<Candidate> second) {
+        List<Site> best = List.of();
+        double score = Double.NEGATIVE_INFINITY;
+        for (Candidate a : first) for (Candidate b : second) {
+            double distance = StrictMath.hypot(a.site().x() - b.site().x(), a.site().z() - b.site().z());
+            double breadth = (a.site().profile().depth() + b.site().profile().depth()) * .42;
+            if (distance < breadth * .83) continue;
+            double pair = a.score() + b.score() + Math.min(1.65, distance / breadth) * 1.5;
+            if (pair > score) {
+                score = pair;
+                best = List.of(a.site(), b.site());
+            }
+        }
+        return best;
     }
 
     private Map<String, List<Point>> survey() {
@@ -125,17 +139,23 @@ public final class ProvincialBiomeLayout {
         return result;
     }
 
-    private List<Candidate> candidates(Profile profile, List<Point> points) {
+    private List<Candidate> candidates(Profile profile, List<Point> points, int turns) {
         long salt = hash(world.seed(), profile.biome().hashCode(), profile.region().hashCode(), 281);
         var rank = points.stream().filter(p -> profile.terrain().fluid() == Fluid.SEA ? p.height() <= sea : p.height() >= sea - 5)
                 .map(p -> candidate(profile, p, salt)).sorted(Comparator.comparingDouble(Candidate::score).reversed()).toList();
         var result = new ArrayList<Candidate>();
         var surveyed = new ArrayList<Site>();
         for (Candidate c : rank) {
-            Site site = c.site();
-            if (surveyed.stream().anyMatch(a -> StrictMath.hypot(a.x() - site.x(), a.z() - site.z()) < 355)) continue;
-            surveyed.add(site);
+            Site here = c.site();
+            if (surveyed.stream().anyMatch(a -> StrictMath.hypot(a.x() - here.x(), a.z() - here.z()) < 355)) continue;
+            surveyed.add(here);
+            Site site = here;
             double extent = surveyFootprint(site);
+            // 从原朝向开始向两侧转，取最先放得下的一个。
+            for (int n = 1; n < turns && extent <= .45; n++) {
+                site = turned(here, (n % 2 == 1 ? n + 1 : -n) / 2 * StrictMath.PI / turns);
+                extent = surveyFootprint(site);
+            }
             if (extent > .45) result.add(new Candidate(site, c.score() + extent * 7));
             if (result.size() >= MAX_CANDIDATES || surveyed.size() >= MAX_CANDIDATES * 5) break;
         }
@@ -155,6 +175,12 @@ public final class ProvincialBiomeLayout {
         double preference = 2.8 / (1 + heightError / 28) + 1.0 - ruggedError + local;
         int reference = profile.terrain().fluid() == Fluid.SEA ? sea - 14 : Math.max(sea + 7, p.height());
         return new Candidate(new Site(profile, p.x(), p.z(), reference, StrictMath.cos(angle), StrictMath.sin(angle), salt), preference);
+    }
+
+    private static Site turned(Site site, double angle) {
+        double cosine = StrictMath.cos(angle), sine = StrictMath.sin(angle);
+        return new Site(site.profile(), site.x(), site.z(), site.base(), site.cosine() * cosine - site.sine() * sine,
+                site.sine() * cosine + site.cosine() * sine, site.salt());
     }
 
     private double surveyFootprint(Site site) {

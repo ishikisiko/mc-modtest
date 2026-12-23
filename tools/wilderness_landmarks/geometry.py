@@ -101,6 +101,7 @@ class Model:
         self.fixed = {}
         self.marks = {}
         self.rooms = []
+        self.landings = []      # 索道站台 [x0, z0, x1, z1, 地面高度]，两端都含
 
     def cell(self, x, y, z, material, cut=False):
         assert 0 <= x < self.w and 0 <= z < self.d, (self.seed, x, y, z, material)

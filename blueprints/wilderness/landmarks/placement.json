@@ -4,6 +4,9 @@
     "attempts_per_slot": 1600,
     "water_attempts_per_slot": 11200,
     "bridge_survey_step": 3,
+    "lift_survey_step": 6,
+    "lift_region_step": 12,
+    "lift_exit_reach": 16,
     "survey_radius": 1200,
     "reservation_margin": 8,
     "minimum_spacing": 160,
@@ -21,7 +24,7 @@
   },
   "roadside_forms": ["creek_rest","creek_lookout","cascade_pavilion","wind_hearth","snow_windsock","snow_watch_tower","red_windbreak","red_wind_tower","cloud_pavilion"],
   "repeat_spacing": {"reed_landing":220,"river_note_bridge":300},
-  "surveys": [{"form":"root_cable","seed":0,"map":"small","x":-732,"z":-5156,"radius":12}],
+  "region_forms": ["root_cable"],
   "budgets": {
     "large": {
       "base": {"creek_rest":2,"creek_lookout":2,"lotus_pagoda":1,"root_cable":1,"cascade_pavilion":2,"pine_pagoda":1,"wind_hearth":3,"snow_windsock":2,"snow_watch_tower":1,"tidal_nets":2,"coral_window":2,"shell_beacon":2,"red_windbreak":3,"red_wind_tower":1,"rain_root_house":2,"reed_landing":4,"cloud_pavilion":2,"river_note_bridge":3},

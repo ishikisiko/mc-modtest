@@ -312,6 +312,8 @@ def root_cable():
     for z in (11, 12, 13):
         m.fix("yuanxian:sect_lift_gate[facing=east,open=false]", 1, 18, z)
     m.marks |= {"lower_entry": [15, 0, 4], "upper_entry": [1, 18, 12], "lift_low_center": [11, 0, 4], "lift_high_center": [3, 18, 12]}
+    # 两站檐下的地面：下站落地，上站悬出崖沿。
+    m.landings = [[13, 1, 15, 8, 0], [0, 8, 1, 15, 18]]
     # 上站悬出崖沿，下面两层斜撑。
     for z in (9.5, 12.0, 14.5):
         brace(m, (1.75, 16.0), (.25, 13.75), .1875, "cedar", ("z", z))

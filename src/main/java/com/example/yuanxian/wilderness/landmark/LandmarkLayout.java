@@ -31,15 +31,20 @@ public final class LandmarkLayout {
         public BlockPos block(BlockPos local) {
             return origin.offset(transform(form,rotation,local.getX(),local.getY(),local.getZ()));
         }
-        /** 世界坐标所在列的作者地面高度，相对结构基准。 */
-        public int surfaceAt(int x,int z) {
+        /** 世界坐标所在列对应的作者坐标，可以落在占地以外。 */
+        BlockPos local(int x,int z) {
             int a=x-origin.getX(),b=z-origin.getZ();
             return switch(rotation){
-                case NONE->form.surfaceAt(a,b);
-                case CLOCKWISE_90->form.surfaceAt(b,form.depth()-1-a);
-                case CLOCKWISE_180->form.surfaceAt(form.width()-1-a,form.depth()-1-b);
-                case COUNTERCLOCKWISE_90->form.surfaceAt(form.width()-1-b,a);
+                case NONE->new BlockPos(a,0,b);
+                case CLOCKWISE_90->new BlockPos(b,0,form.depth()-1-a);
+                case CLOCKWISE_180->new BlockPos(form.width()-1-a,0,form.depth()-1-b);
+                case COUNTERCLOCKWISE_90->new BlockPos(form.width()-1-b,0,a);
             };
+        }
+        /** 世界坐标所在列的作者地面高度，相对结构基准。 */
+        public int surfaceAt(int x,int z) {
+            var at=local(x,z);
+            return form.surfaceAt(at.getX(),at.getZ());
         }
         public BlockPos marker(String key) {
             BlockPos pos=form.marker(key);
@@ -54,6 +59,10 @@ public final class LandmarkLayout {
         public int maxY() { return origin.getY()+form.top()+2; }
         public boolean contains(int x,int y,int z) {
             return x>=origin.getX()&&x<=maxX()&&z>=origin.getZ()&&z<=maxZ()&&y>=minY()&&y<=maxY();
+        }
+        /** 索道站台门外的平地，不长树。 */
+        boolean atLanding(int x,int y,int z) {
+            return form.terrain()==LandmarkRules.Terrain.LIFT&&y>=minY()&&y<=maxY()&&LandmarkGround.away(this,x,z)<=LandmarkGround.APRON;
         }
     }
 
@@ -83,7 +92,7 @@ public final class LandmarkLayout {
     public Map<String,String> shortfalls(){return shortfalls;}
     public List<Site> at(ChunkPos chunk){return chunks.getOrDefault(chunk.toLong(),List.of());}
     public boolean reserved(int x,int y,int z){
-        return chunks.getOrDefault(ChunkPos.asLong(x>>4,z>>4),List.of()).stream().anyMatch(site->site.contains(x,y,z));
+        return chunks.getOrDefault(ChunkPos.asLong(x>>4,z>>4),List.of()).stream().anyMatch(site->site.contains(x,y,z)||site.atLanding(x,y,z));
     }
     public boolean intersects(int x0,int y0,int z0,int x1,int y1,int z1) {
         return sites.stream().anyMatch(site->site.origin().getX()<=x1&&site.maxX()>=x0
@@ -127,7 +136,9 @@ public final class LandmarkLayout {
         final Map<String,String> shortfalls=new LinkedHashMap<>();
         final Map<String,List<BlockPos>> anchors=new HashMap<>();
         final Map<String,List<RoadPoint>> regionRoads=new HashMap<>();
-        final Map<String,List<BridgeCandidate>> crossings=new HashMap<>();
+        final Map<String,List<Candidate>> crossings=new HashMap<>();
+        /** 找到这么多处合格的陡坡后就从中挑选。 */
+        static final int CLIFF_CHOICES=48;
         final RoadGrid grid;
         final int minY,maxY;
         final int roadTarget;
@@ -171,13 +182,19 @@ public final class LandmarkLayout {
             var seed=WildernessRules.mix(world.seed()^WildernessRules.mix(id.hashCode()));
             var random=new SplittableRandom(seed);
             List<BlockPos> sites=anchors.getOrDefault(form.biome(),List.of());
-            if(sites.isEmpty()) {
-                shortfalls.put(id,"对应群系未选出合适地块");
+            if(form.terrain()==LandmarkRules.Terrain.LIFT) {
+                chooseCliff(id,form,layer,seed,sites);
                 return;
             }
             boolean coast=form.terrain()==LandmarkRules.Terrain.SHORE||form.terrain()==LandmarkRules.Terrain.BRIDGE;
             int attempts=rules.terrain(coast?"water_attempts_per_slot":"attempts_per_slot"),radius=rules.terrain("survey_radius");
             List<RoadPoint> routePoints=regionRoads.getOrDefault(form.region(),List.of());
+            // 本州没有对应群系时，能沿路落点的结构仍可放在官道旁。
+            boolean onlyRoad=sites.isEmpty()&&layer==LandmarkRules.Layer.BASE&&rules.canUseRoadside(form)&&!routePoints.isEmpty();
+            if(sites.isEmpty()&&!onlyRoad) {
+                shortfalls.put(id,"对应群系未选出合适地块");
+                return;
+            }
             boolean seekRoad=layer==LandmarkRules.Layer.BASE&&!coast&&!routePoints.isEmpty()
                 &&found.stream().filter(s->s.road()!=null).count()<roadTarget;
             var rejected=new EnumMap<Reject,Integer>(Reject.class);
@@ -190,18 +207,8 @@ public final class LandmarkLayout {
                 }
             }
             Stat best=null;
-            var survey=layer==LandmarkRules.Layer.BASE&&slot==0?rules.survey(form.id(),world.seed(),world.rules().coreRadius):null;
-            if(survey!=null) {
-                for(int ring=0;ring<=survey.radius();ring+=2)for(int dx=-ring;dx<=ring;dx+=2)for(int dz=-ring;dz<=ring;dz+=2) {
-                    if(Math.max(Math.abs(dx),Math.abs(dz))!=ring)continue;
-                    for(var rotation:Rotation.values()){
-                        Stat fit=fit(id,form,layer,rotation,survey.x()+dx,survey.z()+dz,rejected);
-                        if(fit!=null){found.add(fit.site());return;}
-                    }
-                }
-            }
             for(int n=0;n<attempts;n++) {
-                boolean near=seekRoad&&n%3!=2;
+                boolean near=onlyRoad||seekRoad&&n%3!=2;
                 var rotation=Rotation.values()[random.nextInt(4)];
                 int x,z;
                 if(near) {
@@ -225,12 +232,75 @@ public final class LandmarkLayout {
         }
 
         private record Stat(Site site,int score) {}
-        private record BridgeCandidate(int x,int z,Rotation rotation) {}
+        private record Candidate(int x,int z,Rotation rotation) {}
 
-        private List<BridgeCandidate> surveyCrossings(LandmarkRules.Form form,List<BlockPos> anchors) {
+        /** 先在对应群系里找落差合适的陡坡，找不到再看全州。合格的几处里取沿路且动土最少的一处。 */
+        private void chooseCliff(String id,LandmarkRules.Form form,LandmarkRules.Layer layer,long seed,List<BlockPos> anchors) {
+            var rejected=new EnumMap<Reject,Integer>(Reject.class);
+            for(boolean wide:rules.canLeaveBiome(form)?new boolean[]{false,true}:new boolean[]{false}) {
+                var points=surveyCliffs(form,anchors,wide);
+                java.util.Collections.shuffle(points,new java.util.Random(seed));
+                Stat best=null;
+                int work=0,seen=0;
+                for(var point:points) {
+                    Stat fit=fit(id,form,layer,point.rotation(),point.x(),point.z(),rejected);
+                    if(fit==null)continue;
+                    int moved=earthwork(fit.site());
+                    if(best==null||fit.score()>best.score()||fit.score()==best.score()&&moved<work){best=fit;work=moved;}
+                    if(++seen==CLIFF_CHOICES)break;
+                }
+                if(best!=null){found.add(best.site());return;}
+            }
+            shortfalls.put(id,"候选耗尽 "+rejected);
+        }
+
+        private List<Candidate> surveyCliffs(LandmarkRules.Form form,List<BlockPos> anchors,boolean wide) {
+            var result=new ArrayList<Candidate>();
+            if(wide) {
+                int step=rules.terrain("lift_region_step"),radius=world.rules().coreRadius/step*step;
+                for(int x=-radius;x<=radius;x+=step)for(int z=-radius;z<=radius;z+=step)
+                    if(inRegion(form.region(),x,z))addCliffs(form,x,z,result);
+            } else {
+                int step=rules.terrain("lift_survey_step"),radius=rules.terrain("survey_radius");
+                for(var anchor:anchors)for(int dx=-radius;dx<=radius;dx+=step)for(int dz=-radius;dz<=radius;dz+=step)
+                    if(rangeSquared(dx,dz)<=square(radius)&&isBiome(fields.surface(anchor.getX()+dx,anchor.getZ()+dz),form.biome()))
+                        addCliffs(form,anchor.getX()+dx,anchor.getZ()+dz,result);
+            }
+            return result;
+        }
+
+        /** 把下站入口放在这一列，四个朝向里留下落差和站距相称的。 */
+        private void addCliffs(LandmarkRules.Form form,int x,int z,List<Candidate> result) {
+            BlockPos low=form.marker("lower_entry"),high=form.marker("upper_entry");
+            var foot=fields.surface(x,z);
+            if(wet(foot)||foot.lava())return;
+            for(var rotation:Rotation.values()) {
+                BlockPos a=transform(form,rotation,low.getX(),0,low.getZ()),b=transform(form,rotation,high.getX(),0,high.getZ());
+                int rise=fields.height(x-a.getX()+b.getX(),z-a.getZ()+b.getZ())-foot.height();
+                if(Math.abs(rise-high.getY()+low.getY())<=liftSlack())result.add(new Candidate(x-a.getX(),z-a.getZ(),rotation));
+            }
+        }
+
+        /** 两站各削填一半时，自然落差与站距最多能差多少。 */
+        private int liftSlack() {return 2*rules.terrain("maximum_terrain_cut");}
+
+        private int earthwork(Site site) {
+            int moved=0,skirt=LandmarkGround.SKIRT;
+            for(int x=site.origin().getX()-skirt;x<=site.maxX()+skirt;x++)for(int z=site.origin().getZ()-skirt;z<=site.maxZ()+skirt;z++) {
+                var column=fields.surface(x,z);
+                moved+=Math.abs(settled(site,x,z,column)-column.height());
+            }
+            return moved;
+        }
+
+        private int settled(Site site,int x,int z,FieldBiomeLayout.Column column) {
+            return LandmarkGround.settled(site,rules,x,z,LandmarkGround.away(site,x,z),column);
+        }
+
+        private List<Candidate> surveyCrossings(LandmarkRules.Form form,List<BlockPos> anchors) {
             int step=rules.terrain("bridge_survey_step"),radius=rules.terrain("survey_radius");
             int halfSpan=form.depth()/2;
-            var result=new ArrayList<BridgeCandidate>();
+            var result=new ArrayList<Candidate>();
             for(var anchor:anchors)for(int dx=-radius;dx<=radius;dx+=step)for(int dz=-radius;dz<=radius;dz+=step){
                 if(rangeSquared(dx,dz)>square(radius))continue;
                 int x=anchor.getX()+dx,z=anchor.getZ()+dz;
@@ -241,7 +311,7 @@ public final class LandmarkLayout {
                     var first=fields.surface(x-(acrossX?halfSpan:0),z-(acrossX?0:halfSpan));
                     var other=fields.surface(x+(acrossX?halfSpan:0),z+(acrossX?0:halfSpan));
                     if(wet(first)||wet(other)||Math.abs(first.height()-other.height())>2)continue;
-                    result.add(new BridgeCandidate(x-(acrossX?halfSpan:form.width()/2),
+                    result.add(new Candidate(x-(acrossX?halfSpan:form.width()/2),
                         z-(acrossX?form.width()/2:halfSpan),rotation));
                 }
             }
@@ -259,7 +329,8 @@ public final class LandmarkLayout {
             var shore=fields.surface(entry.getX(),entry.getZ());
             boolean nativeBiome=isBiome(center,form.biome())||isBiome(shore,form.biome());
             boolean roadside=layer==LandmarkRules.Layer.BASE&&rules.canUseRoadside(form);
-            if(!nativeBiome&&!roadside)return reject(rejected,Reject.BIOME);
+            boolean anywhere=rules.canLeaveBiome(form);
+            if(!nativeBiome&&!roadside&&!anywhere)return reject(rejected,Reject.BIOME);
             int wildDistance=rules.terrain("wild_road_min")+rules.terrain("road_sample_step");
             var road=grid.nearest(entry.getX(),entry.getZ(),wildDistance);
             int nearMin=rules.terrain("road_site_min"),nearMax=rules.terrain("road_site_max");
@@ -269,7 +340,7 @@ public final class LandmarkLayout {
                 return reject(rejected,Reject.ROAD);
             var link=roadDistance<=nearMax&&form.terrain()!=LandmarkRules.Terrain.SUBMERGED
                 &&walkableApproach(entry,road)?road:null;
-            if(!nativeBiome&&link==null)return reject(rejected,Reject.BIOME);
+            if(!nativeBiome&&!anywhere&&link==null)return reject(rejected,Reject.BIOME);
             int margin=rules.terrain("reservation_margin");
             if(world.intersectsCity(x-margin,z-margin,xx+margin,zz+margin)
                 ||world.intersectsSects(x-margin,z-margin,xx+margin,zz+margin)
@@ -312,13 +383,10 @@ public final class LandmarkLayout {
                     var highEntry=form.marker("upper_entry");
                     var low=atColumn(form,rotation,x,z,lowEntry);
                     var high=atColumn(form,rotation,x,z,highEntry);
-                    y=low.height();
-                    int rise=highEntry.getY()-lowEntry.getY();
-                    var lowApproach=atColumn(form,rotation,x,z,lowEntry.east());
-                    var highApproach=atColumn(form,rotation,x,z,highEntry.west(2));
-                    if(wet(low)||wet(high)||Math.abs(high.height()-y-rise)>rules.terrain("maximum_terrain_cut")
-                        ||!joinsDeck(lowApproach,y)||!joinsDeck(highApproach,y+rise))
+                    int spare=high.height()-low.height()-highEntry.getY()+lowEntry.getY();
+                    if(wet(low)||wet(high)||low.lava()||high.lava()||Math.abs(spare)>liftSlack())
                         return reject(rejected,Reject.SLOPE);
+                    y=low.height()+Math.floorDiv(spare,2);
                 }
             }
             double nearestStop=link==null?Double.POSITIVE_INFINITY:found.stream()
@@ -370,7 +438,7 @@ public final class LandmarkLayout {
             var form=site.form();
             var mode=form.terrain();
             int fill=rules.terrain("maximum_foundation_depth"),cut=rules.terrain("maximum_terrain_cut");
-            if(mode==LandmarkRules.Terrain.LIFT)return liftClear(site,cut);
+            if(mode==LandmarkRules.Terrain.LIFT)return liftClear(site,cut)&&landingsHold(site)&&leadsAway(site);
             for(int x=1;x<form.width();x+=3)for(int z=1;z<form.depth();z+=3) {
                 var pos=site.block(new BlockPos(x,0,z));var col=fields.surface(pos.getX(),pos.getZ());
                 if(col.lava())return false;
@@ -401,6 +469,51 @@ public final class LandmarkLayout {
                 int z=lower.getZ()+(int)Math.round((upper.getZ()-lower.getZ())*(double)i/rise);
                 for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
                     if(fields.height(x+dx,z+dz)>lower.getY()+i+cut)return false;
+            }
+            return true;
+        }
+
+        /** 站台和门外两格须能在动土限度内整平。 */
+        private boolean landingsHold(Site site) {
+            int skirt=LandmarkGround.SKIRT;
+            for(int x=site.origin().getX()-skirt;x<=site.maxX()+skirt;x++)for(int z=site.origin().getZ()-skirt;z<=site.maxZ()+skirt;z++) {
+                if(LandmarkGround.away(site,x,z)>LandmarkGround.APRON)continue;
+                var column=fields.surface(x,z);
+                var at=site.local(x,z);
+                boolean high=at.getX()<site.form().width()/2,outside=at.getX()<0||at.getX()>=site.form().width();
+                int ground=site.origin().getY()+site.form().landings().stream().filter(pad->pad.west()==high).findFirst().orElseThrow().y();
+                int height=settled(site,x,z,column);
+                if(column.lava()||(outside||!high)&&wet(column)||(high&&!outside?height>ground:height!=ground))return false;
+            }
+            return true;
+        }
+
+        /** 从两站门外出发，沿整好的坡面一步一格，都能走出一段距离。 */
+        private boolean leadsAway(Site site) {
+            int reach=rules.terrain("lift_exit_reach");
+            for(var pad:site.form().landings()) {
+                int door=pad.west()?pad.minX()-1:pad.maxX()+1;
+                var start=site.block(new BlockPos(door,0,(pad.minZ()+pad.maxZ())/2));
+                var heights=new HashMap<Long,Integer>();
+                var queue=new java.util.ArrayDeque<BlockPos>();
+                var first=new BlockPos(start.getX(),site.origin().getY()+pad.y(),start.getZ());
+                queue.add(first);heights.put(first.atY(0).asLong(),first.getY());
+                boolean out=false;
+                while(!queue.isEmpty()&&!out) {
+                    var at=queue.remove();
+                    for(var side:net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                        int x=at.getX()+side.getStepX(),z=at.getZ()+side.getStepZ();
+                        if(x>=site.origin().getX()&&x<=site.maxX()&&z>=site.origin().getZ()&&z<=site.maxZ()
+                            ||heights.containsKey(BlockPos.asLong(x,0,z)))continue;
+                        var column=fields.surface(x,z);
+                        int height=settled(site,x,z,column);
+                        if(wet(column)||column.lava()||Math.abs(height-at.getY())>1)continue;
+                        heights.put(BlockPos.asLong(x,0,z),height);
+                        if(Math.max(Math.abs(x-first.getX()),Math.abs(z-first.getZ()))>=reach){out=true;break;}
+                        queue.add(new BlockPos(x,height,z));
+                    }
+                }
+                if(!out)return false;
             }
             return true;
         }

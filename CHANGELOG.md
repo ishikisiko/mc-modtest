@@ -7,6 +7,13 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.223.1
+
+- 悬根索台改为主动寻找陡坡，新建的世界基本都能放下。原先靠随机试点，九个抽查的小地图里有七个没有索道。
+- 索台两站门外整出两格平地并接回坡面，从两头都能走出去，门前不再长树。
+- 中州被官道和宗门切得太碎时，云松台原会换个朝向再找位置，不再整片缺席。
+- 本州没有对应群系时，松台观云亭等可以沿路的结构会改放在官道旁，不再直接放弃。
+
 ## 0.223.0
 
 - 野外十八座小结构全部重做。瓦垄、栏杆、窗棂、匾额和绳索都照原设计做到 1/16 格，旧版用整块台阶和半砖拼的屋檐、桥栏和塔身都换掉了。
