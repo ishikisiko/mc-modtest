@@ -37,9 +37,12 @@ final class LandmarkGround {
             int actual = column.height();
             int waterline = mode == LandmarkRules.Terrain.LAND ? column.liquidY() : pool;
             boolean wet = actual < column.liquidY();
-            int goal = goal(mode, site.surfaceAt(nearX, nearZ), site.origin().getY(), away, actual, wet);
+            int surface = site.surfaceAt(nearX, nearZ);
+            int goal = goal(mode, surface, site.origin().getY(), away, actual, wet);
+            // 选址按结构基准限制高差，画成土丘或溪床的列再加上它自己的高低。
             int deepest = mode == LandmarkRules.Terrain.LAND ? fill : fill + UNDERWATER_FILL;
-            shape(chunk, x, z, actual, Math.clamp(goal, actual - cut, actual + deepest), away == 0, waterline);
+            shape(chunk, x, z, actual, Math.clamp(goal, actual - cut + Math.min(surface, 0), actual + deepest + Math.max(surface, 0)),
+                    away == 0, waterline);
         }
     }
 
