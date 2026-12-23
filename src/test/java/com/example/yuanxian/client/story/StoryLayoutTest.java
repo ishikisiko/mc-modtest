@@ -4,6 +4,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 class StoryLayoutTest {
+    @Test void techniqueListAndReadingPaneStaySeparateAndReadableAtEveryGuiScale() {
+        for (int[] size : new int[][]{{320, 240}, {427, 240}, {480, 270}, {640, 360}, {960, 540}}) {
+            var layout = StoryLayout.dossier(size[0], size[1], 8);
+            assertTrue(layout.sheet().right() <= size[0] && layout.sheet().bottom() <= size[1]);
+            assertTrue(layout.list().width() >= 108 && layout.description().width() >= 150);
+            assertTrue(layout.list().right() < layout.description().x());
+            assertTrue(layout.body().height() >= 4 * 34);
+            assertTrue(layout.identity().right() < layout.body().x() || layout.identity().bottom() < layout.body().y());
+            assertTrue(layout.description().right() <= layout.sheet().right());
+        }
+        assertFalse(StoryLayout.dossier(320, 240, 8).sidebar());
+        assertTrue(StoryLayout.dossier(640, 360, 8).sidebar());
+    }
     @Test void allFourOptionsRemainVisibleAtSmallestMinecraftGuiAndWideScreens() {
         for (int[] viewport : new int[][]{{320, 240}, {427, 240}, {640, 360}, {960, 540}}) {
             for (int count = 0; count <= 4; count++) {

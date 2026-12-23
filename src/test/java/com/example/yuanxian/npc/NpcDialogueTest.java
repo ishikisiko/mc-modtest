@@ -1,6 +1,10 @@
 package com.example.yuanxian.npc;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.example.yuanxian.cultivation.CultivationProfile;
+import com.example.yuanxian.cultivation.TechniqueProgress;
+import com.example.yuanxian.cultivation.data.HeartMethod;
+import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.story.StorySessions;
 import com.example.yuanxian.sim.life.LifeResidentView;
 import com.example.yuanxian.story.net.StoryDialoguePayload;
@@ -130,12 +134,35 @@ class NpcDialogueTest {
     private static com.example.yuanxian.sim.fate.NpcFateRoll fates() {
         return new com.example.yuanxian.sim.fate.NpcFateRoll(List.of("yuanxian:robust", "yuanxian:bright", "yuanxian:future_trait"), 9, 7);
     }
+    private static NpcDialogueDetails details() {
+        var spirit = ModCultivationRegistries.BASIC_BREATHING_TECHNIQUE_ID;
+        var defense = net.minecraft.resources.ResourceLocation.parse("yuanxian:jingang_gong");
+        var profile = CultivationProfile.defaultProfile()
+                .withLearnedTechniques(Map.of(spirit, new TechniqueProgress(240), defense, TechniqueProgress.ZERO))
+                .withActiveCoreTechnique(spirit).withCombatHeart(HeartMethod.Slot.DEFENSE, defense);
+        var rows = NpcDialogueDetails.techniques(profile, spirit, id -> id.equals(spirit) ? "基础吐纳诀" : "金刚功");
+        assertEquals(2, rows.size());
+        assertTrue(rows.getFirst().primary());
+        assertEquals(HeartMethod.Slot.SPIRIT, rows.getFirst().equipped().orElseThrow());
+        assertEquals(240L, rows.getFirst().mastery().orElseThrow());
+        assertEquals(HeartMethod.Slot.DEFENSE, rows.getLast().equipped().orElseThrow());
+        return new NpcDialogueDetails(List.of(new NpcDialogueDetails.Stat("气血", "15 / 20", .75f)),
+                rows, profile.realmId());
+    }
+    @Test void primaryWithoutAnAvatarProgressRecordHasNoInventedMastery() {
+        var profile = CultivationProfile.defaultProfile();
+        var rows = NpcDialogueDetails.techniques(profile, net.minecraft.resources.ResourceLocation.parse("yuanxian:jingang_gong"),
+                id -> "金刚功");
+        assertTrue(rows.getFirst().primary());
+        assertTrue(rows.getFirst().mastery().isEmpty());
+        assertTrue(rows.getFirst().equipped().isEmpty());
+    }
     @Test void independentWireChannelsRoundTripChineseAndRetainBounds() {
         var b=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY,ConnectionType.NEOFORGE);
         try {
             var portrait=PortraitAssign.of(11,false,"qi_refining","rogue",-1,20,new int[]{2000,2000,2000,2000,2000},new int[]{50,50,50,50,50},0,true);
             var page=new NpcDialoguePayload(new StoryDialoguePayload(12,42,"散修","无名散修",portrait,"交谈",List.of("道友近来可好？"),NpcDialogueOptions.home()), fates(),
-                    new NpcDialogueDetails(List.of("气血　20 / 20"), List.of("基础吐纳法")));
+                    details());
             NpcDialoguePayload.STREAM_CODEC.encode(b,page);assertEquals(page,NpcDialoguePayload.STREAM_CODEC.decode(b));
             var intent=new NpcDialogueIntent(new StoryIntentPayload(12,42,"chat"));
             NpcDialogueIntent.STREAM_CODEC.encode(b,intent);assertEquals(intent,NpcDialogueIntent.STREAM_CODEC.decode(b));
@@ -152,6 +179,10 @@ class NpcDialogueTest {
             assertThrows(DecoderException.class, () -> NpcDialogueDetails.read(buf));
             buf.clear();
             buf.writeVarInt(-1);
+            assertThrows(DecoderException.class, () -> NpcDialogueDetails.read(buf));
+            buf.clear();
+            buf.writeVarInt(0).writeVarInt(1).writeUtf("yuanxian:basic_breathing").writeUtf("基础吐纳诀");
+            buf.writeBoolean(true).writeByte(99);
             assertThrows(DecoderException.class, () -> NpcDialogueDetails.read(buf));
         } finally {
             buf.release();
@@ -176,7 +207,7 @@ class NpcDialogueTest {
                 var page = NpcDialogueOptions.statusPage(lines, i);
                 var payload = new NpcDialoguePayload(new StoryDialoguePayload(12, 42 + i, "灵植师", "药圃居民",
                         portrait, "询问近况", page.lines(), page.options()), fates(),
-                        new NpcDialogueDetails(List.of(), List.of()));
+                        new NpcDialogueDetails(List.of(), List.of(), ModCultivationRegistries.MORTAL_REALM_ID));
                 NpcDialoguePayload.STREAM_CODEC.encode(b, payload);
                 assertEquals(payload, NpcDialoguePayload.STREAM_CODEC.decode(b));
                 assertEquals(0, b.readableBytes()); b.clear();

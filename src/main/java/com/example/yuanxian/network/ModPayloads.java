@@ -40,7 +40,8 @@ public final class ModPayloads {
     // 协议118在原版配方之前同步服务端校验过的制作和交易规则。
     // 协议119增加面板觉醒、灵石袋和街市交易。
     // 协议124增加舆图的高程、道路、矿场和村落，并同步个人标记与古迹。
-    public static final String PROTOCOL_VERSION = "124";
+    // 协议125按功法 ID 同步修士详情、心法栏位与本人熟练度。
+    public static final String PROTOCOL_VERSION = "125";
 
     private ModPayloads() {
     }

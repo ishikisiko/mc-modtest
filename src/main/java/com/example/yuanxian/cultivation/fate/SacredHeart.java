@@ -33,12 +33,20 @@ public final class SacredHeart {
     }
 
     public static FateReworkRules.Stage stage(CultivationProfile profile) {
-        int index = FateReworkRules.get().stage(profile.realmId());
+        return stage(profile.realmId());
+    }
+
+    private static FateReworkRules.Stage stage(ResourceLocation realm) {
+        int index = FateReworkRules.get().stage(realm);
         return index < 0 ? null : FateReworkRules.get().stages().get(index);
     }
 
     public static HeartMethod.Defense defense(CultivationProfile profile) {
-        var stage = stage(profile);
+        return defenseAt(profile.realmId());
+    }
+
+    public static HeartMethod.Defense defenseAt(ResourceLocation realm) {
+        var stage = stage(realm);
         return new HeartMethod.Defense(HeartMethod.Direction.GENERAL, stage == null ? 0 : stage.defense(),
                 stage == null ? 0 : stage.health(), Optional.empty(), HeartMethod.DefenseAttributes.NONE, Optional.empty());
     }

@@ -7,6 +7,13 @@ import com.example.yuanxian.client.combat.ClientSkillBindings;
 import com.example.yuanxian.client.cultivation.ManualIcons;
 import com.example.yuanxian.combat.SkillBindingRules;
 import com.example.yuanxian.combat.art.ArtDefinition;
+import com.example.yuanxian.combat.definition.CombatStyles;
+import com.example.yuanxian.cultivation.TechniqueProgress;
+import com.example.yuanxian.cultivation.data.TechniqueEffects;
+import com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowth;
+import com.example.yuanxian.cultivation.growth.TechniqueGrowthRules;
+import com.example.yuanxian.npc.NpcDialogueDetails;
 import com.example.yuanxian.cultivation.data.HeartMethod;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.SchoolDefinition;
@@ -25,7 +32,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /** Only reads synchronized definitions/progress. Palette and art are independent presentation resources. */
-final class TechniqueTiles {
+public final class TechniqueTiles {
     record Hit(ResourceLocation id, int x, int y, int width, int height) {
         boolean contains(double px, double py) { return px >= x && px < x+width && py >= y && py < y+height; }
     }
@@ -38,16 +45,16 @@ final class TechniqueTiles {
         if(ability.isPresent())return ability.get().name();
         return c.technique(id).map(d -> c.text(d.translationKey())).orElse(id.toString());
     }
-    static String category(PanelContext c, TechniqueDefinition d) {
+    public static String category(PanelContext c, TechniqueDefinition d) {
         return d == null ? "未知" : c.text("screen.yuanxian.cultivation.category."+d.category().serializedName());
     }
-    static String grade(PanelContext c, TechniqueDefinition d) {
+    public static String grade(PanelContext c, TechniqueDefinition d) {
         return d == null ? "未知" : c.text(TechniqueShelf.gradeNameKey(d.grade()));
     }
     static PanelAssets.Grade palette(PanelContext c, ResourceLocation id) {
         return PanelAssets.grade(c.technique(id).map(TechniqueDefinition::grade).orElse(0));
     }
-    static PanelAssets.Icon icon(PanelContext c, ResourceLocation id) {
+    public static PanelAssets.Icon icon(PanelContext c, ResourceLocation id) {
         if (ObservationRules.ID.equals(id) || FateAbilityDefinition.find(id).isPresent() || ArmorSetRules.skill(id).isPresent())
             return PanelAssets.category(TechniqueCategory.ACTIVE);
         var technique = c.technique(id).orElse(null);
@@ -142,6 +149,46 @@ final class TechniqueTiles {
             lines.add(Component.literal("成长收益："+TechniqueGrowthPage.currentEffects(c,id)));
             lines.add(Component.literal("选择后点击「修习与参悟」查看潜力与承接关系"));
         });
+        describe(lines, c, id, d, progress, c.profile().realmId());
+        return lines;
+    }
+
+    /** This reader shares the H panel's definitions but never its player's progress, slots or controls. */
+    public static List<Component> npcDetails(PanelContext c, NpcDialogueDetails.Technique row, ResourceLocation realm) {
+        var id = row.id();
+        var d = c.technique(id).orElse(null);
+        var lines = new ArrayList<Component>();
+        var progress = row.mastery().map(TechniqueProgress::new).orElse(null);
+        if (progress != null) {
+            var rules = TechniqueGrowthRules.bundled();
+            var spec = rules.find(id).orElse(null);
+            String stage = spec == null ? "" : rules.stageNames().get(spec.stage(progress.masteryPoints())) + "　";
+            lines.add(Component.literal(stage + "熟练度 " + progress.masteryPoints()));
+            if (spec != null && spec.stage(progress.masteryPoints()) > 0)
+                lines.add(Component.literal(TechniqueGrowthPage.currentEffects(spec, progress)));
+        }
+        if (d == null) {
+            lines.add(Component.literal("当前无法读取这门功法的资料。"));
+            return lines;
+        }
+        d.effects().flatMap(TechniqueEffects::active).ifPresent(active -> {
+            var wave = CombatStyles.bundled().skill(active.skill()).orElse(null);
+            if (wave == null) return;
+            var growth = TechniqueCombatGrowth.fromProgress(progress, id, d);
+            var skill = growth.wave(wave, id);
+            long low = TechniqueGrowth.cost(skill.qiCost(active.qiCost(), 0), growth.costMultiplier());
+            long full = TechniqueGrowth.cost(skill.qiCost(active.qiCost(), 255), growth.costMultiplier());
+            lines.add(Component.literal("耗灵 " + low + "，蓄满后 " + full + "，最多命中 " + skill.maximumTargets() + " 个目标"));
+            lines.add(Component.literal(String.format(Locale.ROOT, "距离 %.1f 格，蓄满后 %.1f 格", skill.range(), skill.range(255))));
+            lines.add(Component.literal(String.format(Locale.ROOT, "蓄满需 %.2f 秒，蓄满冷却 %.2f 秒",
+                    skill.chargeTicks() / 20.0, skill.cooldownTicks(255) / 20.0)));
+        });
+        describe(lines, c, id, d, progress, realm);
+        return lines;
+    }
+
+    private static void describe(List<Component> lines, PanelContext c, ResourceLocation id, TechniqueDefinition d,
+                                 TechniqueProgress progress, ResourceLocation realmId) {
         d.school().flatMap(school->ModCultivationRegistries.school(c.registries(),school))
                 .map(SchoolDefinition::translationKey).ifPresent(key->lines.add(Component.translatable(key)));
         if(!d.elements().isEmpty())lines.add(Component.literal(String.join(" · ",d.elements().stream().map(e->c.elementName(e).getString()).toList())));
@@ -158,15 +205,16 @@ final class TechniqueTiles {
         var conditions=new ArrayList<String>();
         d.requirements().minimumRealm().ifPresent(realm -> conditions.add(d.requirements().minimumStage()
                 .map(stage -> c.stageName(realm, stage)).orElseGet(() -> c.realmName(realm)).getString()));
-        d.requirements().minimumElementAptitudes().forEach((element,points)->conditions.add(c.elementName(element).getString()+String.format(Locale.ROOT," ≥ %.1f%%",points/100.0)));
+        d.requirements().minimumElementAptitudes().forEach((element, points) ->
+                conditions.add(c.elementName(element).getString() + " ≥ " + points + " 点"));
         lines.add(Component.literal("修习条件："+(conditions.isEmpty()?"无":String.join(" · ",conditions))));
         if (com.example.yuanxian.cultivation.fate.FateReworkRules.HEART_ID.equals(id)) {
-            heartDetails(lines, c, d, com.example.yuanxian.cultivation.fate.SacredHeart.defense(c.profile()));
+            heartDetails(lines, c, d, com.example.yuanxian.cultivation.fate.SacredHeart.defenseAt(realmId));
         } else {
             HeartTechniques.method(d).ifPresent(heart -> heartDetails(lines, c, d, heart));
         }
         if (d.category() == TechniqueCategory.MOVEMENT) {
-            var growth = com.example.yuanxian.cultivation.growth.TechniqueCombatGrowth.of(c.profile(), id, d);
+            var growth = TechniqueCombatGrowth.fromProgress(progress, id, d);
             var rules = DefenseRules.get();
             d.effects().flatMap(e -> e.movement()).ifPresent(base -> {
                 var move = growth.dodge(base);
@@ -217,7 +265,6 @@ final class TechniqueTiles {
         for (var trait : com.example.yuanxian.cultivation.data.TechniqueTraits.of(id))
             lines.add(Component.literal("特性 · " + trait.label() + " · " + trait.role())
                     .append(Component.literal("　" + trait.description())));
-        return lines;
     }
 
     private static String scale(int percentage) {

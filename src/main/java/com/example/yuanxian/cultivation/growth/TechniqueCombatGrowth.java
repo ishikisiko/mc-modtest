@@ -2,6 +2,7 @@ package com.example.yuanxian.cultivation.growth;
 
 import com.example.yuanxian.combat.runtime.CombatCaster;
 import com.example.yuanxian.cultivation.CultivationProfile;
+import com.example.yuanxian.cultivation.TechniqueProgress;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.cultivation.data.TechniqueEffects;
@@ -19,7 +20,10 @@ public record TechniqueCombatGrowth(int stage, int steps, int damageBp, int cost
     }
 
     public static TechniqueCombatGrowth of(CultivationProfile profile, ResourceLocation id, TechniqueDefinition actual) {
-        var progress = profile.learnedTechniques().get(id);
+        return fromProgress(profile.learnedTechniques().get(id), id, actual);
+    }
+
+    public static TechniqueCombatGrowth fromProgress(TechniqueProgress progress, ResourceLocation id, TechniqueDefinition actual) {
         var spec = TechniqueGrowth.definition(TechniqueGrowthRules.bundled(), id, ignored -> actual).orElse(null);
         if (spec == null || progress == null) return NONE;
         return new TechniqueCombatGrowth(spec.stage(progress.masteryPoints()), progress.refinedRealmSteps(),

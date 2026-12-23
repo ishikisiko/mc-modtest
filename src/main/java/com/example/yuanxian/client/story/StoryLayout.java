@@ -37,6 +37,23 @@ public final class StoryLayout {
     public static int scroll(int requested, int contentHeight, int viewportHeight) {
         return Math.max(0, Math.min(requested, Math.max(0, contentHeight - viewportHeight)));
     }
+
+    /** A full-height character sheet. Short GUI viewports put attributes on their own tab. */
+    public record Dossier(Rect sheet, Rect identity, Rect body, Rect list, Rect description, boolean sidebar) {}
+
+    public static Dossier dossier(int width, int height, int statCount) {
+        int w = Math.min(594, width - 16), h = Math.min(312, height - 16);
+        Rect sheet = new Rect((width - w) / 2, (height - h) / 2, w, h);
+        boolean sidebar = w >= 448 && h >= 120 + statCount * 16;
+        int rail = sidebar ? Math.min(142, w / 4) : 0;
+        Rect identity = new Rect(sheet.x() + 6, sheet.y() + 6, sidebar ? rail : w - 12, sidebar ? h - 12 : 38);
+        int top = sheet.y() + (sidebar ? 41 : 73);
+        Rect body = new Rect(sheet.x() + rail + 15, top, w - rail - 30, sheet.bottom() - top - 13);
+        int listWidth = Math.min(165, body.width() * 2 / 5);
+        Rect list = new Rect(body.x(), body.y(), listWidth, body.height());
+        Rect description = new Rect(list.right() + 10, top, body.right() - list.right() - 10, body.height());
+        return new Dossier(sheet, identity, body, list, description, sidebar);
+    }
     public enum TrackerMode {
         COMPACT, EXPANDED, HIDDEN;
         public TrackerMode next() { return values()[(ordinal() + 1) % values().length]; }

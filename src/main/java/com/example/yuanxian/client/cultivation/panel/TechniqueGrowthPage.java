@@ -218,9 +218,12 @@ final class TechniqueGrowthPage extends PanelPage {
         return y + 3;
     }
     static String currentEffects(PanelContext c, ResourceLocation id) {
-        var rules = TechniqueGrowthRules.bundled(); var map = new java.util.EnumMap<Effect, Integer>(Effect.class);
+        return currentEffects(TechniqueGrowthRules.bundled().find(id).orElse(null), c.profile().learnedTechniques().get(id));
+    }
+    static String currentEffects(TechniqueGrowthRules.Technique technique, TechniqueProgress progress) {
+        var map = new java.util.EnumMap<Effect, Integer>(Effect.class);
         for (Effect effect : Effect.values()) {
-            int bonus = TechniqueGrowth.bonus(rules, id, c.profile(), effect);
+            int bonus = TechniqueGrowth.bonus(technique, progress, effect);
             if (bonus != 0) map.put(effect, bonus);
         }
         return map.isEmpty() ? "保持功法原有效果" : effectText(map);
