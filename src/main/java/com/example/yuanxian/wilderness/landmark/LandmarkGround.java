@@ -14,6 +14,8 @@ final class LandmarkGround {
     /** 占地外的坡面宽度。区块索引按这个宽度外扩。 */
     static final int SKIRT = 4;
     private static final int UNDERWATER_FILL = 4;
+    /** 天然洞口掏穿地表时，向下找实底的深度。 */
+    private static final int HOLLOW = 6;
 
     private LandmarkGround() {}
 
@@ -37,7 +39,7 @@ final class LandmarkGround {
             boolean wet = actual < column.liquidY();
             int goal = goal(mode, site.surfaceAt(nearX, nearZ), site.origin().getY(), away, actual, wet);
             int deepest = mode == LandmarkRules.Terrain.LAND ? fill : fill + UNDERWATER_FILL;
-            shape(chunk, x, z, actual, Math.clamp(goal, actual - cut, actual + deepest), wet, waterline);
+            shape(chunk, x, z, actual, Math.clamp(goal, actual - cut, actual + deepest), away == 0, waterline);
         }
     }
 
@@ -66,17 +68,20 @@ final class LandmarkGround {
         };
     }
 
-    private static void shape(ChunkAccess chunk, int x, int z, int actual, int height, boolean wet, int waterline) {
-        if (height == actual) return;
+    private static void shape(ChunkAccess chunk, int x, int z, int actual, int height, boolean own, int waterline) {
         var at = new BlockPos.MutableBlockPos(x, actual, z);
-        BlockState cover = chunk.getBlockState(at);
+        int bed = actual;
+        while (bed > actual - HOLLOW && !firm(chunk.getBlockState(at.setY(bed - 1)))) bed--;
+        // 占地以外的深洞保留原样，占地以内封住洞口。
+        if (!own && bed == actual - HOLLOW) return;
+        if (height == actual && bed == actual) return;
+        BlockState cover = chunk.getBlockState(at.setY(actual));
         // 树已经长在这一列时，坡面绕开树脚。
         if (height < actual && cover.is(BlockTags.LOGS)) return;
-        BlockState top = chunk.getBlockState(at.setY(actual - 1));
-        if (!top.blocksMotion() || top.is(BlockTags.LOGS)) top = Blocks.DIRT.defaultBlockState();
-        BlockState body = wet ? top : Blocks.DIRT.defaultBlockState();
+        BlockState top = bed == actual ? chunk.getBlockState(at.setY(actual - 1)) : nearby(chunk, x, z, actual);
+        BlockState body = top.is(BlockTags.DIRT) ? Blocks.DIRT.defaultBlockState() : top;
         BlockState open = Blocks.AIR.defaultBlockState(), water = Blocks.WATER.defaultBlockState();
-        for (int y = actual; y < height; y++) chunk.setBlockState(at.setY(y), body, false);
+        for (int y = bed; y < height; y++) chunk.setBlockState(at.setY(y), body, false);
         // 原来长在旧地面上的草和薄雪一并清走，高草有两格。
         for (int y = Math.min(actual, height); y <= Math.max(actual, height) + 1; y++) {
             if (y < height) continue;
@@ -84,8 +89,28 @@ final class LandmarkGround {
             if (y < actual || !state.blocksMotion()) chunk.setBlockState(at, y < waterline ? water : open, false);
         }
         boolean flooded = height < waterline;
-        chunk.setBlockState(at.setY(height - 1), flooded && top.is(Blocks.GRASS_BLOCK) ? Blocks.DIRT.defaultBlockState() : top, false);
+        chunk.setBlockState(at.setY(height - 1), flooded && top.is(BlockTags.DIRT) ? Blocks.DIRT.defaultBlockState() : top, false);
         if (!flooded && cover.is(Blocks.SNOW)) chunk.setBlockState(at.setY(height), cover, false);
+    }
+
+    private static boolean firm(BlockState state) {
+        return state.blocksMotion() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES);
+    }
+
+    /** 洞口补面沿用旁边的地表。 */
+    private static BlockState nearby(ChunkAccess chunk, int x, int z, int height) {
+        var here = chunk.getPos();
+        var at = new BlockPos.MutableBlockPos();
+        for (int reach = 1; reach <= 4; reach++) for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != reach || x + dx >> 4 != here.x || z + dz >> 4 != here.z) continue;
+            for (int y = height + 1; y >= height - 2; y--) {
+                BlockState state = chunk.getBlockState(at.set(x + dx, y, z + dz));
+                if (!firm(state)) continue;
+                if (!chunk.getBlockState(at.setY(y + 1)).blocksMotion()) return state;
+                break;
+            }
+        }
+        return Blocks.DIRT.defaultBlockState();
     }
 
     /** 桩脚和石墩接到水底，构件本身只画到浅水深度。 */

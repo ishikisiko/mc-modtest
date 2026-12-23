@@ -1,7 +1,7 @@
 'use strict';
 const T=THREE,$=s=>document.querySelector(s);
 const NEAR=[[0,-1,0],[0,1,0],[0,0,-1],[0,0,1],[-1,0,0],[1,0,0]];
-let xyz,uv,tag,renderer,scene,camera,controls,world,sun,materials={},active,version='new',light='game';
+let xyz,uv,tag,renderer,scene,camera,controls,world,sun,materials={},active,version='new',light='game',trees=false;
 
 async function unzip(text,Kind){
   const packed=Uint8Array.from(atob(text),c=>c.charCodeAt(0));
@@ -9,11 +9,12 @@ async function unzip(text,Kind){
 }
 
 function build(form){
+  const blocks=trees?form.blocks:form.blocks.filter(b=>b[4]!==2);
   const full=new Set(),same=new Map(),wet=new Set(),key=(x,y,z)=>(x+64)+(y+64)*256+(z+64)*65536;
-  for(const [x,y,z,m] of form.blocks){const k=key(x,y,z);same.set(k,m);if(DATA.full[m]===1)full.add(k);if(DATA.full[m]===2)wet.add(k)}
+  for(const [x,y,z,m] of blocks){const k=key(x,y,z);same.set(k,m);if(DATA.full[m]===1)full.add(k);if(DATA.full[m]===2)wet.add(k)}
   const out=[0,1].map(()=>({p:[],t:[],n:[],c:[],i:[]}));
   const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-  for(const [x,y,z,m,land] of form.blocks){
+  for(const [x,y,z,m,land] of blocks){
     for(let f=DATA.offsets[m];f<DATA.offsets[m+1];f++){
       const cull=tag[f*2],clear=tag[f*2+1];
       if(cull>=0){
@@ -106,8 +107,9 @@ function setLight(v){
   for(const m of Object.values(materials))if(m.userData.game)m.userData.game.value=v==='game'?1:0;
   draw();
 }
-function setVersion(v){const turned=version==='field'||v==='field';version=v;choose($('#version'),v);show(active,turned)}
-window.preview={apply(k){show(k)},frame:(...a)=>{frame(pick(active),...a);draw()},setLight,setVersion,
+function setVersion(v){const turned=version==='field'||v==='field';version=v;$('#trees').hidden=v!=='field';choose($('#version'),v);show(active,turned)}
+function setTrees(v){trees=v;$('#trees button').setAttribute('aria-pressed',v);show(active,false)}
+window.preview={setTrees,apply(k){show(k)},frame:(...a)=>{frame(pick(active),...a);draw()},setLight,setVersion,
   look(eye,target){camera.position.set(...eye);controls.target.set(...target);controls.update();draw()}};
 
 (async()=>{
@@ -137,6 +139,7 @@ window.preview={apply(k){show(k)},frame:(...a)=>{frame(pick(active),...a);draw()
   if($('#version').children.length<2)$('#version').remove();
   for(const b of $('#light').children)b.onclick=()=>setLight(b.dataset.v);
   for(const b of $('#version')?.children||[])b.onclick=()=>setVersion(b.dataset.v);
+  $('#trees button').onclick=()=>setTrees(!trees);
   addEventListener('resize',resize);
   const wanted=location.hash.slice(1);
   resize();show(DATA.forms.some(f=>f.id===wanted)?wanted:DATA.forms[0].id);

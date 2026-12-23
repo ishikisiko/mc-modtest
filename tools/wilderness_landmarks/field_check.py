@@ -177,9 +177,14 @@ def compare(site, form, world):
     hanging = []
     for x, y, z, _ in form["footings"]:
         a, b = place(x, z)
-        low = next((n for n in range(1, 16) if SOFT.search(parse(world(ox+a, oy+y-n, oz+b))[0])), None)
-        if low:
-            hanging.append([x, y-low, z, world(ox+a, oy+y-low, oz+b)])
+        # 沿桩身往下走，离开桩身后的第一格须是河床或岸土。
+        low = next(n for n in range(1, 32) if ":wayside_" not in world(ox+a, oy+y-n, oz+b))
+        bed = world(ox+a, oy+y-low, oz+b)
+        if SOFT.search(parse(bed)[0]):
+            hanging.append([x, y-low, z, bed])
+    # 陆上占地的地面须是实的，天然洞口要补平。
+    pits = [[x, z] for z, row in enumerate(form["surface"]) for x, s in enumerate(row) if form["terrain"] == "land"
+            for a, b in [place(x, z)] if (a, s-1, b) not in own and SOFT.search(parse(world(ox+a, oy+s-1, oz+b))[0])]
     around = {}
     sx, sz = (d, w) if quarter % 2 else (w, d)
     top = max(b[1] for b in form["blocks"]) + 2
@@ -196,7 +201,7 @@ def compare(site, form, world):
         near = [around.get(p, "minecraft:air") for p in ((u+1, h, v), (u-1, h, v), (u, h, v+1), (u, h, v-1), (u, h+1, v))]
         if any(n == "minecraft:air" or SOFT.search(parse(n)[0]) or ":wayside_" in n for n in near):
             rows.append([u, h, v, names.setdefault(state, len(names)), int((u, h, v) not in own)])
-    return dict(id=site["id"], structure=site["structure"], cells=len(form["blocks"]), wrong=wrong, wet=dict(wet), hanging=hanging,
+    return dict(id=site["id"], structure=site["structure"], cells=len(form["blocks"]), wrong=wrong, wet=dict(wet), hanging=hanging, pits=pits,
                 size=[sx, sz], entrance=site["entrance"], origin=site["origin"], rotation=site["rotation"],
                 scene=dict(palette=list(names), blocks=rows))
 
@@ -226,9 +231,9 @@ def main():
     results = [compare(site, forms[site["structure"]], world) for site in plan["checked"]]
     (args.work / "field.json").write_text(json.dumps(results, ensure_ascii=False, separators=(",", ":")))
     for r in results:
-        print(r["id"], r["origin"], r["rotation"], f"{r['cells']} 格", f"不符 {len(r['wrong'])}", r["wet"], f"悬空桩脚 {len(r['hanging'])}", r["wrong"][:3])
+        print(r["id"], r["origin"], r["rotation"], f"{r['cells']} 格", f"不符 {len(r['wrong'])}", r["wet"], f"悬空桩脚 {len(r['hanging'])}", f"地面缺口 {len(r['pits'])}", r["wrong"][:3])
     print("规划", len(plan["sites"]), "处，缺位", plan["shortfalls"], "，核对", len(results), "处")
-    return int(any(r["wrong"] or r["hanging"] for r in results))
+    return int(any(r["wrong"] or r["hanging"] or r["pits"] for r in results))
 
 
 if __name__ == "__main__":

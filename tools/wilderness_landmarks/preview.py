@@ -1,6 +1,6 @@
 """野外小结构的网页预览：用打包后的方块模型和贴图拼出每座结构。
 
-python3 -m tools.wilderness_landmarks.preview <输出目录> --jar <含本模组其他方块的安装包>
+python3 -m tools.wilderness_landmarks.preview <输出目录> --jar <含本模组其他方块的安装包，或分包目录>
 """
 import argparse
 import base64
@@ -9,6 +9,7 @@ import gzip
 import io
 import json
 import math
+import re
 import shutil
 from array import array
 from pathlib import Path
@@ -42,14 +43,22 @@ GROUND = {
 class Resources:
     def __init__(self, jar, extra):
         self.vanilla = ZipFile(CLIENT)
-        self.jar = DirectoryResources(ZipPath(jar))
+        files = [jar] if jar.is_file() else sorted(p for p in jar.rglob("*") if p.suffix in (".jar", ".zip"))
+        self.packs = [DirectoryResources(ZipPath(f)) for f in files]
         self.extra = extra
 
     def read(self, name):
         if name.startswith("assets/minecraft/"):
             return self.vanilla.read(name)
         file = self.extra / name if self.extra else None
-        return file.read_bytes() if file and file.is_file() else self.jar.read(name)
+        if file and file.is_file():
+            return file.read_bytes()
+        for pack in self.packs:
+            try:
+                return pack.read(name)
+            except FileNotFoundError:
+                continue
+        raise FileNotFoundError(name)
 
 
 def rotate(p, axis, angle, origin=(.5, .5, .5), rescale=False):
@@ -246,12 +255,21 @@ def scene(baker, form, model=None, dry=False):
                 blocks=rows)
 
 
+TREE = re.compile(r"leaves|_log|_wood|vine|bamboo|mushroom_block|mushroom_stem|cocoa|bee_nest")
+
+
 def field(baker, form, result):
-    """实际生成的世界里截出的一块，朝向和地形都是存档里的。"""
+    """实际生成的世界里截出的一块，朝向和地形都是存档里的。原生树木标成 2，页面可以收起。"""
     palette = result["scene"]["palette"]
     blocks = {(x, y, z): palette[i] for x, y, z, i, _ in result["scene"]["blocks"]}
     rows = []
     for x, y, z, i, land in result["scene"]["blocks"]:
+        below = blocks.get((x, y-1, z), "")
+        if land and (TREE.search(palette[i]) or palette[i].startswith("minecraft:snow[") and "leaves" in below):
+            land = 2
+            if "_log" in palette[i] and not below:
+                # 树脚下的泥土被树干遮住，没有写进实景。
+                rows.append([x, y-1, z, baker.put("minecraft:dirt", lambda side: ""), 1])
         near = lambda side: blocks.get(tuple(a+b for a, b in zip((x, y, z), DIRECTIONS[side])), "")
         text = palette[i]
         if "waterlogged=true" in text or text.startswith(("minecraft:seagrass", "minecraft:kelp", "minecraft:tall_seagrass")):
