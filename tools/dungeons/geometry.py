@@ -124,6 +124,8 @@ for key, tint, sample, light in [
     material(key, tint, sample, light=light)
 for glyph in "镇妖浮屠伏殿黑风寨聚义堂":
     material("glyph_" + glyph, "232a28", "sign")
+for axis in ("x", "z"):
+    material("bark_" + axis, "533931", "bark")
 assert len(PALETTE) < 256
 
 
@@ -172,6 +174,7 @@ class World:
         self.bits = 0
         self.terrain = np.zeros(self.cells.shape[1:], dtype=np.uint8)
         self.parts = []
+        self.plantings = []
         self.standards = {}
         self.treasure = []
         self.rng = random.Random(seed)

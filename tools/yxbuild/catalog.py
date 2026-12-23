@@ -187,7 +187,7 @@ job('generateCombatTargeting', 'combat_targeting',
     'tools/combat_targeting/generate.py --out build/generated/combat_targeting/resources',
     [*ARTS, 'tools/language_assets.py', 'tools/combat_targeting/**', DATA + 'yuanxian/technique/*.json', DATA + 'combat/style/*.json'])
 job('generateTianhengAssets', 'tianheng', '-m tools.tianheng.components --out build/generated/tianheng/resources',
-    [*MODSET, *MANOR, 'tools/language_assets.py', 'blueprints/tianheng/**', 'tools/tianheng/**'])
+    [*MODSET, *MANOR, 'tools/language_assets.py', 'tools/foliage.py', 'blueprints/tianheng/**', 'tools/tianheng/**'])
 job('generateStarterMineAssets', 'starter_mine', '-m tools.starter_mine.generate',
     [*MODSET, 'blueprints/starter_mine/**', 'tools/starter_mine/**'])
 job('generateQuestRealms', 'quest_realms', '-m tools.quest_realms.game --out build/generated/quest_realms/resources',
@@ -330,7 +330,7 @@ job('yxDungeonLoot', 'dungeon_loot', '-m tools.dungeons.loot --out build/generat
      DATA + 'alchemy/rules.json', DATA + 'kitchen/rules.json'])
 job('yxWorldTemplates', 'capital_world', '-m tools.yxbuild.cities world',
     [*CITY_CODE, *WORLD, *MODSET, *MANOR, 'tools/language_assets.py', 'blueprints/qianji/**', 'tools/qianji/**',
-     'tools/tianheng/**', 'blueprints/tianheng/**', FONT], package=False, node=True, exclude=DUNGEON_LOOT)
+     'tools/tianheng/**', 'blueprints/tianheng/**', 'tools/foliage.py', FONT], package=False, node=True, exclude=DUNGEON_LOOT)
 DONGHUANG_HOUSES = BLUEPRINT + 'regional/v2/cities/donghuang.json'
 CITY_TOOLS = [*CITY_CODE, *MODSET, CAPITAL+'quarters/**', BLUEPRINT+'quarters/**', 'config/roads/prototype.json',
               'tools/tianheng/components.py', 'tools/tianheng/runtime.py', 'tools/language_assets.py', *MANOR, 'tools/qianji/**', 'blueprints/qianji/**',

@@ -10,12 +10,12 @@ import numpy as np
 
 from tools.dungeons import geometry
 from tools.dungeons.craft import (
-    bracket, brush, facade, hip_roof, lamp, line, nameplate, panel, pine, post, rail, stone_lamp,
-    suspended, tree,
+    bracket, brush, facade, hip_roof, lamp, line, nameplate, panel, post, rail, stone_lamp, suspended,
 )
 from tools.dungeons.geometry import LAND, MATERIAL, ROOF, World, octarea
 
 from .terrain import Profile, ledges, noise, noise3, spread
+from .trees import pine, tree
 
 PEOPLE, CLOUD = 1024, 2048
 G = 16

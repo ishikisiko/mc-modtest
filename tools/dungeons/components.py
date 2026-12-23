@@ -15,7 +15,7 @@ from tools.lord_manors.geometry import FULL, canonical, cells
 from tools.qianji.generate_assets import png, texture
 from tools.tianheng.components import ASSETS, DATA, Output
 
-from . import AUTHOR
+from . import AUTHOR, trees
 from .geometry import MATERIAL, PALETTE
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,11 +33,13 @@ NATURAL = {
     "grass": "grass_block",
     "moss": "moss_block",
     "bark": "spruce_log",
+    "bark_x": "spruce_log[axis=x]",
+    "bark_z": "spruce_log[axis=z]",
     **dict.fromkeys(WATER, "water"),
 }
 
 
-# 避免同一座山每根弯枝都产生独有的模型。斜撑和绳链以 1/4 格沿最长轴分段。
+# 斜撑和绳链以 1/4 格沿最长轴分段。
 def boxes(scene):
     for part in scene.parts:
         role = PALETTE[part[0] & 255][0]
@@ -47,7 +49,7 @@ def boxes(scene):
             continue
         start, end, width, depth = part[1:4], part[4:7], part[7], part[8]
         delta = [b - a for a, b in zip(start, end)]
-        grid = 2 if role == "bark" else 4
+        grid = 4
         steps = max(1, ceil(max(map(abs, delta)) * grid))
         last = [round(v * grid) for v in start]
         for i in range(1, steps + 1):
@@ -69,6 +71,8 @@ def profiles(scene, *, clearance=()):
     # 在细部合并成整块之前排除通道和箱盖，避免梁柱重新封住已挖通的阶道。
     reserved = {(x, y + offset, z) for x, y, z in (c["pos"] for c in scene.treasure) for offset in (0, 1)}
     reserved.update(clearance)
+    if scene.plantings:
+        trees.plant(scene, reserved | pieces.keys())
     for pos, parts in pieces.items():
         x, y, z = pos
         if (
@@ -138,7 +142,8 @@ def carved_state(index, turn):
 
 def native_model(profile, materials, name):
     value = model(profile, materials, name)
-    value["textures"] = {k: v.replace("/lord_manors/", "/dungeon/") for k, v in value["textures"].items()}
+    for part in (value, *value.get("children", {}).values()):
+        part["textures"] = {k: v.replace("/lord_manors/", "/dungeon/") for k, v in part["textures"].items()}
     return value
 
 
@@ -165,6 +170,9 @@ def finish(role, kind):
 
 
 def surface(role, color, kind, settings, variant=0):
+    if kind == "leaves":
+        from tools.foliage import foliage
+        return foliage(color, identifier(role))
     if role.startswith("glyph_"):
         im = Image.new("RGB", (64, 64), "#24262a")
         brush = ImageDraw.Draw(im)
@@ -176,7 +184,7 @@ def surface(role, color, kind, settings, variant=0):
         return block_relief.png(pattern, color, 'dungeon_' + role, variant)
     name = kind.removeprefix("qianji_")
     kind = {"books": "book", "slats": "planks"}.get(name, name)
-    if name in {"lattice", "frieze", "engrave", "leaves", "rock", "grass"}:
+    if name in {"lattice", "frieze", "engrave", "rock", "grass"}:
         return patterned_surface(color, name, settings["texture_resolution"])
     return texture(role, {role: ("#" + color, kind)}, settings, {})
 
@@ -198,8 +206,6 @@ def patterned_surface(color, kind, size):
                 shade *= 1.14
             elif kind in ("cloth", "carpet"):
                 shade *= 1.07 if (x + y) % 2 else 0.96
-            elif kind == "leaves":
-                shade += ((x // 3 * 17 + y // 3 * 31 + x // 2 * (y // 4)) % 11 - 5) * 0.046
             else:
                 shade += ((x // 5 * 7 + y // 3 * 19 + x // 2 * (y // 6)) % 9 - 4) * 0.024
             image.putpixel((x, y), tuple(min(255, round(v * shade)) for v in rgb))
@@ -260,7 +266,7 @@ def export(out: Output, bank, roles, settings, write_language):
             name=name,
             role=role,
             collides=True,
-            opaque=True,
+            opaque=kind != "leaves",
             sound=sound,
             light_level=min(settings["max_light"], round(light * settings["max_light"])),
         )
@@ -268,6 +274,8 @@ def export(out: Output, bank, roles, settings, write_language):
         names["block.yuanxian." + ident] = name
         ref = "yuanxian:block/" + ident
         model = {"parent": "minecraft:block/cube_all", "textures": {"all": "yuanxian:block/dungeon/" + ident}}
+        if kind == "leaves":
+            model["render_type"] = "minecraft:cutout_mipped"
         block_relief.cube(out, ASSETS, ident, model, lambda i: surface(role, color, kind, settings, i),
                           finish(role, kind))
         out.json(ASSETS / f"models/item/{ident}.json", {"parent": ref})
@@ -278,6 +286,8 @@ def export(out: Output, bank, roles, settings, write_language):
                 "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "yuanxian:" + ident}]}],
             },
         )
+    # 水边蕨叶与垂藤也会和石木共用一个模型。给共享烘焙器传叶片语义，保留各自的材质名。
+    surfaces = {k: mat if mat["opaque"] else dict(mat, role="leaf") for k, mat in materials.items()}
     banks = []
     for offset in range(0, len(bank), 32):
         pieces = bank[offset : offset + 32]
@@ -286,7 +296,7 @@ def export(out: Output, bank, roles, settings, write_language):
         bank_resources(
             out,
             group,
-            materials,
+            surfaces,
             "dungeon",
             names,
             model_factory=native_model,

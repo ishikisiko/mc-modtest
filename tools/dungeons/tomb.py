@@ -23,6 +23,7 @@ from .craft import (
     water_fall,
 )
 from .geometry import LAND, MATERIAL, ROOF, World, noise, octdist
+from .trees import limb
 
 WELL = 19
 SURFACE, CRYPT = 2048, 4096
@@ -783,7 +784,7 @@ def second_level(g):
     rail(g, -45, 18, -45, 23, 25, "log")
     rail(g, -45, 23, -33, 23, 25, "log")
     g.chest(1, -47, 25, 22, "二层藏经阁夹层")
-    # 枯圃的水沟、方形种植池和穿顶的树根
+    # 枯圃的水沟、方形种植池和接到顶板下的枯树。
     for s in (-1, 1):
         for t in (-1, 1):
             a, b = 40 + s * 4, 19 + t * 4
@@ -800,11 +801,20 @@ def second_level(g):
                     0.4,
                 )
     g.fill("bark", 44, 19, 19, 45, 29, 20)
-    for i in range(8):
-        a = i * 0.785
-        root_span = 1.8 if cos(a) > 0.5 else 3
-        g.beam("bark", (44.5, 22, 19.5), (44.5 + root_span * cos(a), 19, 19.5 + 3 * sin(a)), 0.58)
-        g.beam("bark", (44.5, 26, 19.5), (44.5 + 5 * cos(a), 29.6, 19.5 + 5 * sin(a)), 0.77)
+    # 东侧留出宝箱和开盖位，根须避开种植池，顶部四枝沿不同高度伸展。
+    branches = {}
+    for start, end in [
+        ((44, 21, 19), (42, 19, 19)), ((45, 20, 19), (46, 19, 17)),
+        ((44, 20, 20), (42, 19, 22)), ((45, 21, 20), (47, 19, 21)),
+        ((44, 25, 19), (40, 29, 17)), ((45, 26, 19), (47, 29, 15)),
+        ((44, 26, 20), (42, 29, 24)), ((45, 25, 20), (48, 29, 22)),
+    ]:
+        limb(branches, start, end)
+    for pos, role in branches.items():
+        if g.get(*pos) not in (0, MATERIAL["bark"]):
+            raise ValueError(("枯圃原木枝与建筑相交", pos))
+        if not g.get(*pos):
+            g.set(role, *pos)
     for z in (13, 24):
         g.fill("stream", 49, 19, z, 49, 27, z)
         g.floor("water", 48, 19, z - 1, 50, z + 1)

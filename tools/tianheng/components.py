@@ -95,8 +95,8 @@ def compile_architecture():
         raise ValueError('天衡殿材质目录无效')
     mats = {role: {
         'id':'tianheng_'+role, 'role':role, 'name':'天衡殿·'+label,
-        'collides':True, 'opaque':True,
-        'sound':'wood' if role in ('beam','wood','deck','crate','lacquer') else 'stone',
+        'collides':True, 'opaque':role != 'leaf',
+        'sound':'grass' if role == 'leaf' else 'wood' if role in ('beam','wood','deck','crate','lacquer') else 'stone',
         'light_level':12 if role=='lamp' else 0,
     } for role,label in NAMES.items()}
     choices={}
@@ -131,8 +131,9 @@ def compile_architecture():
 def block_model(profile,mats,city):
     from tools.lord_manors.generate import model as native_model
     value=native_model(profile,mats,city)
-    for k,v in value['textures'].items():
-        value['textures'][k]=v.replace('/lord_manors/','/tianheng/')
+    for part in (value, *value.get('children', {}).values()):
+        for k,v in part['textures'].items():
+            part['textures'][k]=v.replace('/lord_manors/','/tianheng/')
     return value
 
 
@@ -147,6 +148,7 @@ FINISHES = {
 
 
 def export(directory):
+    from tools.foliage import foliage
     from tools.lord_manors.generate import bank_resources
     _,mats,images,profiles,_,choices=compile_architecture()
     out=Output(directory)
@@ -157,8 +159,11 @@ def export(directory):
         original = base64.b64decode(images[role], validate=True)
         kind = FINISHES.get(role)
         model = {'parent':'minecraft:block/cube_all','textures':{'all':texture}}
-        # 建筑稿内的图决定底色；未指定新画法的草叶和深青饰面保留原图。
+        # 建筑稿决定底色，叶片保留本院的绿色。
         base = np.asarray(Image.open(io.BytesIO(original)).convert('RGB')).mean(axis=(0, 1))
+        if role == 'leaf':
+            original = foliage(base, ident)
+            model['render_type'] = 'minecraft:cutout_mipped'
         block_relief.cube(out, ASSETS, ident, model,
                           lambda i: block_relief.png(kind, base, ident, i) if kind else original, kind)
         out.json(ASSETS/f'models/item/{ident}.json',{'parent':'yuanxian:block/'+ident})

@@ -55,6 +55,7 @@ def lifted(source, depth):
     other.cells[:depth, z - 48 : z + 61, x - 54 : x + 55] = MATERIAL["shale"]
     offset = partial(moved, target=(0, depth, 0))
     other.parts = [move_part(part, 0, offset) for part in source.parts]
+    other.plantings = [(x, y + depth, z, h, kind, lean) for x, y, z, h, kind, lean in source.plantings]
     other.entry = tuple(offset(source.entry))
     other.treasure = deepcopy(source.treasure)
     for chest in other.treasure:
@@ -109,6 +110,13 @@ def paste(g, source, bounds, turn, target, origin=(0, 0, 0)):
         x0 - source.x0 : x1 - source.x0 + 1,
     ]
     block = np.rot90(block, -turn, axes=(1, 2))
+    if turn % 2:
+        # 原木轴向跟着房间旋转，保留地层等高位标记。
+        original = block & 255
+        block = block.copy()
+        for old, new in (("bark_x", "bark_z"), ("bark_z", "bark_x")):
+            selected = original == MATERIAL[old]
+            block[selected] = (block[selected] & 0xff00) | MATERIAL[new]
     h, d, w = block.shape
     g.cells[y : y + h, z - g.z0 : z - g.z0 + d, x - g.x0 : x - g.x0 + w] = block
     for part in source.parts:
