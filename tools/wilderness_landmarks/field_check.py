@@ -68,6 +68,11 @@ def prepare(args):
     (root / "server.properties").write_text(
         f"level-seed={args.seed}\nlevel-type={args.preset.replace(':', chr(92) + ':')}\nonline-mode=false\nspawn-protection=0\n"
         "view-distance=2\nsimulation-distance=2\nmax-tick-time=-1\nspawn-monsters=false\nserver-port=25599\n")
+    if args.world:
+        # 选址冻结在 level.dat 里，区块留给新版本重新生成。
+        (root / "world").mkdir()
+        shutil.copy(args.world / "level.dat", root / "world")
+        shutil.copytree(args.world / "data", root / "world/data")
     return root
 
 
@@ -219,6 +224,7 @@ def main():
     parser.add_argument("--preset", default="yuanxian:cultivation_small")
     parser.add_argument("--only", nargs="*", default=[])
     parser.add_argument("--all", action="store_true", help="核对规划里的全部落点，默认每种一处")
+    parser.add_argument("--world", type=Path, help="沿用另一份存档的选址，只重新生成区块；造型模板没变时可用")
     parser.add_argument("--reuse", action="store_true", help="只重读已有存档")
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
