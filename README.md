@@ -6,6 +6,12 @@
 
 整合包作者把要调整的配方、丹方和报价放入 `config/yuanxian/tuning/data/`，外观和指南放入 `config/yuanxian/appearance/assets/`。例如更改青铜炉壁的产量，只要覆盖一份 JSON 并重载数据包。详见[安装与自定义示例](docs/features/yuanxian-content-packs.md)和[分包构建、测试命令](docs/ai-kb/73_incremental_build.md)。
 
+## 州城居民与修士详情（0.224.0）
+
+八座州城在首次登记时各安排一名向导、一名客栈当值者、一名药铺伙计和一名铁匠。出门前可以向向导问路，买卖需要店员当值。右键友善修士，点画像下的「详情」打开人物页。鼠标移到功法名上可看修习条件、效果和这位修士的熟练度，长说明可在右栏滚动。按 Esc 返回交谈。
+
+本次同时调整了[八州群系、河岸和动物出生](docs/features/provincial-biomes.md)、[宗门照明](docs/ai-kb/43_player_sect_entry.md)和[古迹树木](docs/features/provincial-dungeons.md)。查看新版地貌和建筑请新建修仙大陆并开启结构生成。普通镇民的[作息与对话计划](docs/features/previews/capital-townsfolk-plan.html)尚未实装。
+
 ## 工坊流水线（0.222.0）
 
 在炼器鼎的「炉方 → 构件」制作锻轧机、筛磨机、萃炼釜、浸镀槽、刻阵台和凝晶塔。锻轧机、筛磨机和刻阵台各占一格；萃炼釜高两格，浸镀槽横占两格，凝晶塔高三格。凝晶塔需要凝火鼎或镇星鼎。每个境界的第一档套装锭都能直炼，其他档位可在 JEI 的「工坊流水线」页查到加工步骤和副产物。
