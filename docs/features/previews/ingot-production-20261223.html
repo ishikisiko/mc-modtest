@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>源仙 · 工坊产线与材阶设计</title>
+<title>源仙 · 六种设备的工坊产线与装备材阶</title>
 <style>
 :root {
   --paper:#f5f4ee; --ink:#1b3336; --sub:#536866; --rule:#d9dfd7; --accent:#106854;
@@ -158,6 +158,30 @@ td.keep,.keep{white-space:nowrap}
 #reuseTable td:first-child{width:150px}
 #reuseTable td:nth-child(2){width:154px}
 footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
+#overview{scroll-margin-top:72px}
+nav .links{gap:17px}
+.overviewGrid{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(0,1fr);gap:14px;align-items:start}
+#newPlans td:first-child,#existingPlans td:first-child{white-space:nowrap}
+#newPlans td:nth-child(2){width:27%}
+#newPlans .plain,#existingPlans .plain{padding:0}
+#existingPlans th,#existingPlans td,#newPlans th,#newPlans td{padding:10px 13px}
+#newPlans .names,#existingPlans .names{line-height:1.75}
+#newPlans td:first-child b{font-size:15px}
+#newPlans tr:last-child td{border:0}
+.compactChange{padding:13px 16px}
+.compactChange h3{font-size:16px;margin-bottom:5px}
+#bench .barline{position:relative;width:160px;height:7px;border-radius:3px;background:#e7ece6;overflow:hidden}
+.barline i{display:block;height:100%;background-color:#547c8c}
+#bench .barline.now i{background-color:#21755a}
+#bench .barline+.barline{margin-top:4px}
+#bench td{padding:8px 12px}
+#bench .plain{padding-left:0}
+#bench td:first-child{width:12%}
+#bench td:last-child{width:15%}
+#bench td:nth-child(2){width:12%}
+#bench small{font-size:12px}
+.supportStation{font-weight:400;color:var(--sub)}
+#machineTable .rank{white-space:nowrap}
 @media print{body{min-width:0} nav{position:static} tr,.card{break-inside:avoid} button{border:0}}
 </style>
 </head>
@@ -165,23 +189,56 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
 <nav><div class="wrap">
   <strong>源仙　/　工坊生产</strong>
   <div class="links">
-    <a href="#lab">订单推演</a><a href="#routes">产业往来</a><a href="#resonancePanel">五行联机</a><a href="#ladder">材阶与装备</a>
-    <a href="#plants">设备建造</a><a href="#book">全部配方</a><a href="#reuse">复用核对</a><a href="#rules">运行规则</a>
+    <a href="#overview">六机分工</a><a href="#compare">改前改后</a><a href="#lab">订单推演</a><a href="#routes">产业往来</a><a href="#resonancePanel">五行联机</a>
+    <a href="#ladder">材阶与装备</a><a href="#plants">造价</a><a href="#book">配方</a><a href="#reuse">复用</a><a href="#rules">规则</a>
   </div>
   <span class="edition">基于 0.221.0 · 尚未实装</span>
 </div></nav>
 <main class="wrap">
-<header>
+<header id="overview">
   <div>
-    <h1>工坊产线与装备材阶</h1>
-    <p>五个境界各有三档材料。12 种设备把矿场、药田、厨房、符坊和炼器坊连起来。选一张订单，可以查原料、调整并机数量，也可以试试五行妖丹怎样配合。</p>
+    <h1>工坊需要新造哪六种设备</h1>
+    <p>第一把青铜剑只需新造锻轧机。炼气三档都做齐，用到四种新设备。筑基加刻阵台，金丹加凝晶塔。元婴和化神继续用这六种设备和镇星鼎。</p>
   </div>
   <div class="callout compact">
-    <b>建议先试一套紫霄雷宸防具的用料</b>
-    <p>24 锭要用 12 片日轮片叠芯，另有 6 片要先冷淬成霜纹板。试着再接一单日魄乌金，看看哪台设备最值得多造一台。</p>
+    <b>12 种新设备减到 6 种，五境各保留三档材料。</b>
+    <p>原案有 50 道配方占用新设备。现在保留 34 道，14 道交给已有工位，另有 2 道并入下游。一台机器按批切换配方，不用另装专用模块。</p>
   </div>
 </header>
+<section id="division">
+  <div class="overviewGrid">
+    <div class="surface">
+      <div class="panelhead between"><h3>六种新设备的分工</h3><a href="#plants" class="compact">查看建造材料 ↓</a></div>
+      <div id="newPlans"></div>
+    </div>
+    <div>
+      <div class="surface">
+        <div class="panelhead between"><h3>哪些配方交给已有工位</h3><span class="muted">点击工位查用料</span></div>
+        <div id="existingPlans"></div>
+      </div>
+      <div class="note topgap">取消真空炉后，烧结留给镇星鼎，封装交给物流接口。已有工位沿用原方块，维护、批量制肥和封装等新配方仍属提案。</div>
+    </div>
+  </div>
+  <div class="triple space">
+    <div class="card band compact compactChange"><h3>雷砂直接进刻阵台</h3><p>雷砂 2、磁粉 1、银丝 2，一批刻出 2 片雷砂极片。省掉精雷砂的单独筛制和存放。商路加急改用 1 份原雷砂。</p></div>
+    <div class="card band blue compact compactChange"><h3>装箱时再分本地和长途</h3><p>物流接口按订单取药露、白青板和冷液。长途单同批加木脉束和木珀胶，不用先制冷封药箱再二次封装。</p></div>
+    <div class="card band gold compact compactChange"><h3>取消每档额外占用的 4 件工装</h3><p>上一档材料仍按批消耗。4 件叠雷芯用 2 片日轮片、2 块霜纹板、1 片雷砂极片和 1 张引雷符。第一批和续单按同一张配方领料。</p></div>
+  </div>
+</section>
+<section id="compare">
+  <div class="between"><h2>同一批订单，合并设备后要等多久</h2><a href="#lab">自定订单和设备数量 ↓</a></div>
+  <p class="intro">两版均从零库存开始，每类工位各一台，供能上限 128，利用余热、循环回冷，不接五行妖丹。前两列工期均沿用原排程，旧版按装好工装计算。最后一列仅调整高炉备料顺序。点订单名或最后一列即可载入对应方案。</p>
+  <div id="bench" class="surface"></div>
+  <p id="tradeoff" class="callout compact space"></p>
+  <details class="compact"><summary>比较口径和原案首批用料</summary>
+    <p>每行统计这单直接使用的工位。“新设备种类”只计新增机器，“全部工位种类”还计原版和模组已有工位；整座多方块结构按一个工位统计。两版均不计造机、研读和运输时间。矿场联产只浮选粗玄铁，其余例单采用直接烧炼。旧版取自上一稿八张订单的固定结果，六机版按当前方案的默认值现场重算。</p>
+    <p>旧版每个升档工位先装 4 件上一档的材料，再按炉方扣料，这笔占用可以在停机后取回。可选的共用供能口仍可用 4 件材料提高功率上限，单机直供就能逐台做完全部工序。</p>
+    <div id="startup" class="topgap"></div>
+  </details>
+</section>
 <section id="lab">
+<div class="between"><h2>工坊订单推演</h2><a href="#compare">返回两版对比 ↑</a></div>
+<p class="intro">绿色工位是本次提议的六种设备。排程把同一设备上的不同配方排成先后批次，点击“＋”才会额外增加一个并行工位。</p>
 <div class="dashboard">
   <aside id="settings" class="card compact">
     <div class="between"><h3>工坊订单</h3><button id="reset" class="plain">恢复示例</button></div>
@@ -195,20 +252,17 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
     <hr>
     <div class="controlgrid">
       <label>供能上限<select id="power"><option>32</option><option>64</option><option selected>128</option><option>256</option><option>512</option></select></label>
-      <label>工装状态<select id="fixture"><option value="ready">已经安装</option><option value="new">首单另备工装</option></select></label>
+      <label>五行联机<select id="resonance"></select></label>
       <label>原矿处理<select id="ore"><option>直接烧炼</option><option>浮选增产</option><option>精砂直投</option><option>外购锭料</option></select></label>
       <label>浮选范围<select id="oreType"><option>五种原矿</option><option>粗玄铁</option><option>粗锡</option><option>粗银</option><option>粗寒铁</option><option>粗陨铁</option></select></label>
       <label>淬火用料<select id="alloy"><option>寒铁锭</option><option>玄铁锭</option></select></label>
       <label>回冷方式<select id="cool"><option value="closed">循环使用</option><option value="open">每次新配</option></select></label>
     </div>
-    <div class="line topgap">
-      <label>五行联机<select id="resonance"></select></label>
-      <a href="#resonancePanel">比较接法</a>
-    </div>
     <div class="checks topgap">
-
+      <a href="#resonancePanel">比较五行接法</a>
       <label><input type="checkbox" id="print" checked>自制成符</label>
       <label><input type="checkbox" id="joint" checked>利用余热</label>
+      <label><input type="checkbox" id="smallFirst">高炉先做小批</label>
     </div>
     <h4>给一项材料留库存</h4>
     <div id="stockBox">
@@ -242,24 +296,25 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
 <div class="card space" id="supplies"></div>
 <div class="surface space" id="jobs"></div>
 <details class="compact"><summary>推演采用哪些假设？</summary>
-  <p>这是配方和产能提案。假设原料已备齐、搬运不耗时、产物有位置可放；达到境界、器谱、阵型与岗位门槛后才可开单。模拟到所选交付点为止，订锭时不含锻造成品、采集和造机器。整机造价和供能口用料单列，首单模式只追加制件工装。每种制件工序最多按同类机台数预装工装；批数少于机台数时按批数装，每套用 4 件。</p>
-  <p>逐项合并需求，联产取所需批数的最大值；整批进料，余料入库。每次完工先结算同刻到货，再按配方表逆序启动已备齐的后段工序，每轮同种配方先开一批，按空闲工位和余下功率继续分配。工位开批时按五行余力抵扣后的功率持续运行到完工。选矿可针对全部五矿或单一矿种，其余原矿直接烧炼。并机列每次只对该设备多加一台，重新排整单。结果是这一调度法下的工期，可能因抢电、首装或新的一轮排队而变慢。</p>
+  <p>这是配方和产能提案。假设原料已备齐、搬运不耗时、产物有位置可放，达到境界、器谱、阵型与岗位门槛才可开单。只模拟到所选交付点；订锭时不含锻造成品、采集、造机和供能口用料。上一档的定阶件按配方领用，不额外扣工装。</p>
+  <p>逐项合并需求，联产取所需批数的最大值；整批进料，余料入库。每次完工先结算同刻到货，再按配方表逆序启动已备齐的后段工序，每轮同种配方先开一批，按空闲工位和余下功率继续分配。工位开批时按五行余力抵扣后的功率持续运行到完工。勾选高炉先做小批时，按本单仍需烧炼的批数从少到多安排矿种；批数相同时保持原顺序。选矿可针对全部五矿或单一矿种，其余原矿直接烧炼。并机列每次只对该设备多加一台，重新排整单。结果是这一调度法下的工期，可能因抢电或新的一轮排队而变慢。</p>
   <p>炉火、阵灵和设备供能分账。同类工位合计燃料，高炉每 8 件按 1 煤炭，砖灶每 8 次按 1 木炭，菌菇汤按一阶火候。拓印按合格出符、鼎炼按正常出锭估工。丹药按投炉次数交付给炼丹环节，成丹率和品质仍由原系统判定。不预测天气、战果、价格或抽选结果。</p>
+  <p>已有工作台配方也能交给原版合成器。本页把这类配方合计为一个顺序岗位，按每批 1 秒备料估算，未模拟红石节拍和槽位配置。砧板每批按 4 秒、采掘站维护按 2 秒、物流封装按 4 或 6 秒估算。已有工位新增的服务也按实际占位排队。</p>
 </details>
 </section>
 <section id="routes">
 <div class="between"><h2>一座工坊怎样养起周围的生意</h2><button class="primary" data-example="2">推演果园和药铺的合单</button></div>
 <p class="intro">玩家可以只做轧材、经营药田，或承接成品订单。矿、草、成符和定阶件都能在中途交货。工坊接到订单后，优先使用已经分到仓里的半成品，缺多少才补多少。</p>
 <div class="card">
-  <div class="between"><h3>一座分馏塔能给四家工坊供货</h3><span class="tag good">例单：16 锭神木长生、4 炉回灵丹、8 块灵土、2 次矿镐养护</span></div>
+  <div class="between"><h3>一口萃炼釜能给四家工坊供货</h3><span class="tag good">例单：16 锭神木长生、4 炉回灵丹、8 块灵土、2 次矿镐养护</span></div>
   <div class="flow">
     <div><b>凝元果园和林场</b>木珀 2、凝元原木 2、水 2 桶<br>另从果园收上品凝元果 4 枚。</div><span class="arr">→</span>
-    <div><b>树脂内胆开 2 批</b>木珀胶 8 份沿主口出料。<br>侧口分出珀油 2 份。</div><span class="arr">→</span>
+    <div><b>先蒸木珀 2 批</b>木珀胶 8 份沿主口出料。<br>侧口分出珀油 2 份。</div><span class="arr">→</span>
     <div><b>炼器坊和矿场</b>胶和铜带做成 16 根木脉束，铸 16 锭。油配夹钢条、锡铜带，给矿镐做 2 次养护。</div>
   </div>
   <div class="flow">
     <div><b>灵田</b>聚灵叶 4、凝露花 4、水 2 桶<br>田边箱先按空田格数留种。</div><span class="arr">→</span>
-    <div><b>药草内胆开 2 批</b>净胆收青灵露 4 份。<br>底仓留下药渣 2 份。</div><span class="arr">→</span>
+    <div><b>换药草再提取 2 批</b>主口收青灵露 4 份。<br>底仓留下药渣 2 份。</div><span class="arr">→</span>
     <div><b>药铺和育苗圃</b>青灵露够投 4 炉，按成丹品质交药铺。药渣配筛磨机的矿泥，可另铺 8 块灵土。</div>
   </div>
   <p class="note" id="jointExample"></p>
@@ -267,11 +322,11 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
 <div class="card space" id="orePanel">
   <div class="between"><h3>粗矿要不要先送去浮选</h3><button class="plain" data-example="7">推演矿场联产 →</button></div>
   <div class="flow">
-    <div><b>筑基建好分馏塔，再做浮选</b>先直烧锡锭，做出建塔用的白青金锭。开塔后把药渣和珀油交给浸提釜，加木炭和水各 1，制成 5 份浮选皂液。清理管线时也能用。</div>
+    <div><b>筑基后用萃炼釜调皂液</b>先直烧锡锭做设备。釜内分出珀油和药渣后，取两者各 1，加木炭和水各 1，再开一批得到 5 份浮选皂液。</div>
     <span class="arr">→</span>
     <div><b>筛磨机加水选矿</b>同种粗矿 4、皂液 1、水 1 桶，回收该矿种精砂 5 和矿泥 1。高炉每份精砂烧一枚锭。庚金砂不走这一条。</div>
     <span class="arr">→</span>
-    <div><b>精砂直投也能省掉烧锭</b>玄铁精砂做血灵锭，锡精砂入白青板镀浴，银精砂在极片上沉银，寒铁精砂调冷液，陨铁精砂在真空炉中烧结重曜骨。</div>
+    <div><b>精砂直投也能省掉烧锭</b>玄铁精砂做血灵锭，锡精砂入白青板镀浴，银精砂在极片上沉银，寒铁精砂调冷液，陨铁精砂在镇星鼎中烧结重曜骨。</div>
   </div>
   <div id="oreCompare"></div>
   <p class="hint topgap">这单只浮选粗玄铁。若把仅需 1 枚的锡锭也改走浮选，就要多开一批、另备 4 份粗锡。常年做铜带可以消化这批余砂，临时赶单可以只选缺矿的那一路。</p>
@@ -282,11 +337,11 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
   </div>
   <p class="compact">0.221.0 的妖丹已分五行，炼元婴锭接受任意五行。这里另提一种装法：从筑基起，在两组设备的物流接口各装一枚对应五行的妖丹。两枚能接通一段，五枚可以连成一圈。妖丹随时可取回，作为原料消耗的妖丹需另外准备。</p>
   <div class="flow">
-    <div><b>金行 · 双辊机轧日轮片</b>一批实付 144 工能，完工后能留给水行 36 点余力。每个相生方向最多存 120 点。</div>
+    <div><b>金行 · 锻轧机轧日轮片</b>一批实付 144 工能，完工后能留给水行 36 点余力。每个相生方向最多存 120 点。</div>
     <span class="arr">→</span>
-    <div><b>水行 · 换热床淬霜纹板</b>若接下来开 16 秒的冷淬，36 点够每秒抵 2 点。功率由 16 降到 14，通道里还剩 4 点。</div>
+    <div><b>水行 · 凝晶塔淬霜纹板</b>若接下来开 16 秒的冷淬，36 点够每秒抵 2 点。功率由 16 降到 14，通道里还剩 4 点。</div>
     <span class="arr">→</span>
-    <div><b>木行 · 育晶槽处理灵土或星晶丝</b>冷淬实付 224 工能。水生木已接通时，能为育晶槽或分馏塔存下 56 点，先开机的先用。</div>
+    <div><b>木行 · 萃炼釜提取星露液</b>冷淬实付 224 工能。水生木已接通时，能为釜内存下 56 点，制星露液、胶油或药露都能用。</div>
   </div>
   <div id="linkBudget"></div>
   <p class="hint topgap">同一供能网内，同组设备共享一个接口。相生的接口用至多 8 格相连的管线接通，跨坊搬货只运物品。每批完工给下一行存入实付工能的 25%，向下取整；下游按整秒均摊抵扣，每秒最多抵标称功率的 25%。先算余热减时，再算余力抵扣。断开时该段余力散去。装机只认五行，默认领料避开已安装及锁定的稀有妖丹。</p>
@@ -294,19 +349,19 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
 <div class="triple space">
   <article class="card band">
     <h3>矿场把磨损交给金工坊</h3>
-    <p>铁和玄铁矿眼按实收扣储量。镐耐久低时，采掘站可给叠锻机发养护单。一份养护可管接下来 256 份实收，每两份免一点磨损，最多省 128 点耐久。已有损伤也能委托重载修件，回补最大耐久的 20%，向上取整。</p>
+    <p>铁和玄铁矿眼按实收扣储量。镐耐久低时，采掘站可向工坊领料，在矿镐槽内直接完成养护。一份养护可管接下来 256 份实收，每两份免一点磨损，最多省 128 点耐久。已有损伤也能委托重载修件，回补最大耐久的 20%，向上取整。</p>
     <p>矿眼见底仍要等回补。庚金砂常速每 4 分钟一份，赶工每 48 秒一份。只为一批重曜骨备料，筛一批的 4 粒庚金能支持 4 批；余粒也能交给矿站修镐。</p>
     <button class="plain topgap" data-example="4">查看矿场和符坊的用料 →</button>
   </article>
   <article class="card band gold">
     <h3>符坊能决定雷砂的去向</h3>
-    <p>一部分雷砂采出后送去磁选、刻极片，另一部分留在矿脉里，用引雷符激成雷晶矿。把雷砂全部挖走，就得改采紫水晶，或者向外地商人买晶体。雷晶替代一对碎片。</p>
-    <p>制符、镀板和换装都用朱砂灵墨。符坊可以约定引雷符保留 6 张，供下一套紫霄甲使用。雷雨落在空闲引雷架上能暂存一次放电，最多 4 次，抵一张符；由符引出的雷不会重复入账。</p>
+    <p>一部分雷砂采出后配上磁粉，直接送刻阵台做极片，另一部分留在矿脉里，用引雷符激成雷晶矿。把雷砂全部挖走，就得改采紫水晶，或者向外地商人买晶体。雷晶替代一对碎片。</p>
+    <p>制符、镀板和换装都用朱砂灵墨。符坊可以约定引雷符保留 6 张，供下一套紫霄甲使用。刻阵台消耗引雷符即可充雷。台顶可接原版避雷针，每次自然落雷存 1 次放电，最多 4 次，每次抵一张符；符引出的雷不回充。推演按无储雷计算。</p>
     <button class="plain topgap" data-example="1">比较三种金丹锭 →</button>
   </article>
   <article class="card band blue">
     <h3>冷液从金工坊流到药铺</h3>
-    <p>1 桶冷淬液用完得到 1 桶回温液。寒铁做霜纹板每批用 1 桶，换玄铁就要 2 桶。药箱冷封、育星晶丝与合空相环也接这根管。回冷塔还要处理星露草，霜纹板和冷鲜灵膳会抢塔。</p>
+    <p>1 桶冷淬液用完得到 1 桶回温液。霜纹板用寒铁每批耗 1 桶，换玄铁要 2 桶。凝晶塔内的冷淬、拉丝和回冷共用工位。物流接口封装药材、镇星鼎合空相环时，可以把回温液送回这座塔。</p>
     <p>可以多配几桶先顶住高峰，也能等回冷。每次放弃回冷只增加配液需求，回温液仍留在仓库。换后续订单时再送回塔，按原量回收。</p>
     <button class="plain topgap" data-example="5">查看冷链订单 →</button>
   </article>
@@ -333,8 +388,8 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
 <div class="card space">
   <h3>玩家为什么愿意把产品卖到外地</h3>
   <div class="triple compact">
-    <div><b>本地短单</b><p>普通药材、丹药沿用原收购价、品质和限量。新冷封药箱按箱接单，直接吃掉药露和白青板。备货时限 2 个游戏日，一间药铺每轮最多 4 箱，满额后等下一次补单。</p></div>
-    <div><b>异地长单</b><p>同一箱再做真空封运，或以 4 碗菌菇汤做一单冷鲜货。按目的地缺口接单，期限 4 日，交付后每单另给 1 次当地采购额度。使用一次额度可按当地报价买 2 份潮晶、雷砂或木珀中的当地特产，仍受商店库存限制。</p></div>
+    <div><b>本地短单</b><p>普通药材、丹药沿用原收购价、品质和限量。药货按箱接单，直接用药露、白青板和循环冷液。备货时限 2 个游戏日，一间药铺每轮最多 4 箱，满额后等下一次补单。</p></div>
+    <div><b>异地长单</b><p>装箱时同时用木脉束和胶加固，或以 4 碗菌菇汤做一单冷鲜货。按目的地缺口接单，期限 4 日，交付后每单另给 1 次当地采购额度。使用一次额度可按当地报价买 2 份潮晶、雷砂或木珀中的当地特产，仍受商店库存限制。</p></div>
     <div><b>报价与风险</b><p>建议按工单直接耗料的标准进价加设备燃料结算成本，基础报价加 15%，长单加 25%，军需加 20%。联产一批只分一次成本：按各产物参考价值占比分摊。接单时锁价，过期退回货物，未交付部分无报酬，稀有采购权不转卖。</p></div>
   </div>
   <p class="note topgap">例：按标准成本 80 枚下品灵石的一批货算，本地单报价 92，长单 100。玩家若手头只有两枚空相环，短期可以接本地单，把环留给装备；也可以先跑长单取得下一炉需要的地区原料。还需按当地报价付清货款。</p>
@@ -342,10 +397,10 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
 </section>
 <section id="ladder">
 <div class="between"><h2>定阶件怎样改变同境装备</h2><a href="https://assets.ishiki333hhh.win/previews/ingot-gear-0.220.0-fecccadd/index.html" target="_blank" rel="noopener">查看 0.220.0 实装图鉴 ↗</a></div>
-<p class="intro">0.220.0 有 23 种锭。只看 17 道鼎炼炉方对其他鼎炼锭的依赖，10 道可以直接做，6 道只接一层，玄极沉曜锭接两层。同一境界的套装锭之间没有前置。下表把 15 套分成三档；其余 8 种锭继续供应基础装备、工装和配料。</p>
+<p class="intro">0.220.0 有 23 种锭。只看 17 道鼎炼炉方对其他鼎炼锭的依赖，10 道可以直接做，6 道只接一层，玄极沉曜锭接两层。同一境界的套装锭之间没有前置。下表把 15 套分成三档；其余 8 种锭继续供应基础装备和配料。</p>
 <div class="triple">
   <div class="card band"><h3>Ⅰ 档从主材开始加工</h3><p>每种定阶件一批出 4 个。4 个同类件配上该流派的辅料，出 4 枚固定材阶的锭。玩家可以先打造一件兵器，也可以把这批件留给下一档生产。</p></div>
-  <div class="card band gold"><h3>Ⅱ、Ⅲ 档要占用上一档工装</h3><p>同境每升一档，要在制件机装入 4 个前一档定阶件作工装。运行时另扣配方所列的材料。拆机返还工装；并行开第二套要另装一套。工装留在机器中，停机可换下。</p></div>
+  <div class="card band gold"><h3>Ⅱ、Ⅲ 档逐批消耗上一档材料</h3><p>每批要用 1 或 2 件上一档的材料。例如先压 4 片日轮片，取 2 片配寒铁冷淬出 4 块霜纹板。剩下 2 片日轮片和其中 2 块霜纹板可以接着叠雷芯，余下 2 块霜纹板留用。</p></div>
   <div class="card band blue"><h3>装备能保留原流派再升档</h3><p>同境覆锻只提高基础属性。按原来用了几枚锭，补同数的下一档定阶件。Ⅰ 档升到 Ⅲ 档要依次支付两档的料。喜爱早期流派的人可以继续做原装备。</p></div>
 </div>
 <div class="surface space">
@@ -380,29 +435,29 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
 </section>
 <section id="plants">
 <div class="between"><h2>什么时候建哪台设备</h2><a href="#reuse">检查每种中间品的长期用途 ↓</a></div>
-<p class="intro">新设备共 12 种。机座用铁锭 4、铜锭 2、红石粉 1、石砖 2 在工作台装配。设备表每行列的是整机造价；机座装配时直接扣料，不另外做出一件只能安装的中间物品。占地按宽 × 高计，单列设备深 1 格，引雷架与真空炉深 3 格。</p>
+<p class="intro">六种设备都在炼器鼎的「炉方 → 构件」页按数量一次装配。炼气、筑基用普通鼎即可，凝晶塔用凝火鼎或镇星鼎。表中「机座」合计铁锭 4、铜锭 2、红石粉 1、石砖 2，跟各台的专用材料一起扣，不另做机座物品。尺寸按宽 × 高计，深度均为 1 格。</p>
 <div class="twin">
   <article class="card">
     <h3>第一把青铜剑怎么开工</h3>
-    <p>先烧一枚锡锭，用铁、铜和活塞做双辊机。铜 3、锡 1 压出锡铜带 4，配赭背泥甲 1 和凝露花 1 进普通鼎，得到青铜锭 4。学过器谱就能铸剑。还未学谱时，另留一枚锭配书，整批做两炉后还剩三枚。</p>
-    <p>也可以先拿两枚造叠锻机、一枚造浸提釜，余一枚学谱。下一批铜带分给包钢和工装。炼气和筑基的单方块路线保留，单机从料槽或手工上料，首台机直接投下品灵石就能开。</p>
+    <p>准备普通炼器鼎，烧一枚锡锭。用机座材料、2 个活塞和 2 块木板造锻轧机。铜锭 3、锡锭 1 压出锡铜带 4，配赭背泥甲 1 和凝露花 1 进普通鼎，得到青铜锭 4。学过器谱就能铸剑。还未学谱时，另留一枚锭配书，做两炉、学谱再铸剑，还剩三枚。</p>
+    <p>要先扩产，可以用一枚青铜锭造萃炼釜。再造筛磨机磨玉，原来的锻轧机接着渗碳、包钢，做出墨钢后就能建浸镀槽。炼气和筑基仍可在单方块工位手工生产，单机投下品灵石即可开工。</p>
   </article>
   <article class="card">
     <h3>扩到多条产线以后</h3>
     <p>炼气和筑基的批量铸锭交给 5 × 5 玄枢鼎，金丹用 7 × 7 凝火鼎，元婴和化神用 9 × 9 镇星鼎。高阶鼎接受低阶炉方。各境的成品装备仍可以在相应多方块鼎自动做完，手工锻造也能继续用。</p>
-    <p>可直接购入上一档锭造机，也可委托邻坊做定阶件。机器能工作仍要满足工装、实物和供能条件。集货台是现有物流接口的打包岗位；拓符阵按印头、丹炉按独立炉位、鼎按铸锭炉位计并行数。</p>
+    <p>筑基用白青金建刻阵台，金丹用日魄乌金建凝晶塔。元婴把星晶丝交给刻阵台做光栅，化神在镇星鼎烧重曜骨、合空相环。鼎内制件和铸锭排同一条队。每个拓符阵印头、丹炉炉位和物流接口分别占一个并行工位。</p>
   </article>
 </div>
 <div class="surface space" id="machineTable"></div>
 <div class="triple space">
   <div class="card compact"><h3>灵石供能</h3><p>提案按 1 枚下品灵石供 1200 工能计，空闲不耗。机座直供上限 32 工能/秒。共用供能口装 4 件同类定阶件。用夹钢条、镇磁骨、叠雷芯、九曜光栅时，全网功率上限分别为 64、128、256、512。停机可取回，不叠加。按实耗扣账，余量留在网内。炉火、拓印阵灵和丹方支付另算。</p></div>
   <div class="card compact"><h3>聚灵阵负责补充供给</h3><p>用每小时 60、240、1000 枚下品等值的凝晶供应作参照，能长期维持的平均功率约为 20、80、333。短时可以靠缓存超过平均值。比如功率 128 连续开满一小时，要用 384 枚下品等值。</p></div>
-  <div class="card compact"><h3>余热接给哪一边</h3><p>每批渗碳条、日轮片、重曜骨、空相环完工给 1 份余热。热罐最多存 8 份；浸提釜和分馏塔每批开工最多取 1 份，少用 2 秒。溢出的热散去，不能倒发成灵石。推演按共用热罐计算。</p></div>
+  <div class="card compact"><h3>余热怎么用</h3><p>每批渗碳条、日轮片、重曜骨、空相环完工给 1 份余热。萃炼釜开批时最多取 1 份，少用 2 秒。共用供能口最多缓存 8 份余热，超出的部分散去，无须另造热罐。</p></div>
 </div>
 </section>
 <section id="book">
 <div class="between"><h2>设备配方和交付去向</h2><button class="plain" id="resetBook">还原默认材料</button></div>
-<p class="intro">按上方的地区替料设置显示，一行是一批。冷淬液、回温液和水按桶计，空桶退还。按钮可以把任一环节当成交付目标，单独展开上游成本。定阶件的工装在开工前安装，表中单列。</p>
+<p class="intro">按上方的地区替料设置显示，一行是一批。冷淬液、回温液和水按桶计，空桶退还。按钮可以把任一环节当成交付目标，单独展开上游成本。炼器鼎中的重曜骨和空相环只由镇星鼎接单。</p>
 <div class="line space">
   <div class="row"><select id="machineFilter" aria-label="按设备筛选"></select>
     <input type="search" id="search" placeholder="查投入、产物、设备或套装" aria-label="搜索配方">
@@ -413,7 +468,7 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
 </section>
 <section id="reuse">
 <div class="between"><h2>哪些材料值得常备</h2><div id="audit"></div></div>
-<p class="intro">以下合并直烧、浮选和精砂直投路线，按不同产物统计。每一项至少被两个不同的后续配方持续消耗。造机、工装、覆锻、初次学谱和冷液回流都不增加计数。副产物按实物计算；回温液是同一桶冷媒的温度状态。点击去向即可推演该工单。</p>
+<p class="intro">以下合并直烧、浮选和精砂直投路线，按不同产物统计。每一项至少被两个不同的后续配方持续消耗。造机、覆锻、初次学谱和冷液回流都不增加计数。副产物按实物计算；回温液是同一桶冷媒的温度状态。点击去向即可推演该工单。</p>
 <div id="reuseTable" class="surface"></div>
 <div class="twin space">
   <div class="card"><h3>保留成锭之前的分流点</h3>
@@ -433,30 +488,31 @@ footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
     <ol>
       <li>从原有工位右键菜单放料、取料、指定产物和数量，保留潜行右键快捷操作。工单展开到最近一个有货的节点。现有傀儡能补一道上游锭料；提案让它递归查配方，先合并同料需求，再扣除可动库存。</li>
       <li>初阶傀儡跑 1 个固定岗位，二阶管 4 行订单和保底，三阶管 8 行、整套甲和乾坤仓，四阶才可委托异地取货。每个自动工位按配方领料，同一批料只能被一个岗位锁定。</li>
-      <li>现有物品管线可以运桶，液体用另设的液口和回流管。母管共用、出口设过滤，优先响应已预留的生产批，再补保底，最后处理自由订单。同优先级按接单顺序轮流放行一批。</li>
-      <li>库存增容只提高并行请求数；每次仍检查源箱、目标空位和过滤条件。商路加急仅缩短已接单的装车等待。空间法阵快运每次实收才扣件数；稳流和快运可以同时工作，仍需阵台成型、目标加载且逐批支付灵石。</li>
+      <li>同台机器先做备料齐全的工序。比如锻轧机接到日轮片订单却没有渗碳条，就先用铁和木炭做 3 条，扣 1 条热轧，另 2 条入库。缺料时让出工位，在制批做完才切换配方。</li>
+      <li>沿用物品管和带过滤的物流接口。凝晶塔内用过的冷液直接留在回流槽；跨设备运输用桶，把回温液送回原塔。配方需要的保底库存先锁住，空桶回到供水口。</li>
+      <li>管线增容只提高并行请求数；每次仍检查源箱、目标空位和过滤条件。商路加急仅缩短已接单的装车等待。空间法阵快运每次实收才扣件数；稳流和快运可以同时工作，仍需阵台成型、目标加载且逐批支付灵石。</li>
     </ol>
   </article>
   <article class="card">
     <h3>停机时看得出卡在哪里</h3>
     <ol>
-      <li>订单给出具体缺口，例如「还缺霜纹板 2」「分馏塔侧口放不下 1 份珀油」「当前余量 12，真空炉需要 32」。停机时显示缺料、缺工装、缺能、无去处、候单或未成型中的直接原因。</li>
+      <li>订单给出具体缺口，例如「还缺霜纹板 2」「萃炼釜侧口放不下 1 份珀油」「当前余量 12，镇星鼎需要 32」。停机时显示缺料、缺能、无去处、候单或未成型中的直接原因。</li>
       <li>开批前预留全部出口和输入，材料移入在制仓。断电保留已付工时。堵塞时成品和副产物一起留在待出料仓，恢复后只移交一次。取消未开批的部分会解锁物料，已开批的部分做完后返回本地仓。</li>
-      <li>服务端保存批号、输入、工装、剩余工时、已付能量、回液和待出料。区块卸载暂停。拆机时在制批连同进度回收到对应机座，不能同时返料；已完工批只返产物。重装后原批续作。</li>
+      <li>服务端保存批号、输入、剩余工时、已付能量、回液和待出料。区块卸载暂停。拆机时在制批连同进度回收到原设备，不能同时返料；已完工批只返产物。重装后原批续作。</li>
       <li>修镐、换装、增容、加急等服务要绑定具体对象；验证失败不扣物。校版计数随指定印头，成功出符才减。工单的服务数量表示可承接的份数，排程止于备好服务，目标工坊应用后的未来加速另算。</li>
     </ol>
   </article>
   <article class="card">
     <h3>玩家从 JEI 能查到什么</h3>
-    <p>沿用矿物产地入口。查锭时展示所属境界、起始材阶、定阶件和设备；查定阶件能看到制作、安装工装、铸锭、覆锻和跨行业用途。每条配方列出单批数量、时间、功率、并行单位和副产物。</p>
+    <p>沿用矿物产地入口。查锭时展示所属境界、起始材阶、定阶件和设备；查定阶件能看到制作、铸锭、覆锻和跨行业用途。每条配方列出单批数量、时间、功率、并行单位和副产物。</p>
     <p>查冷淬液时分别列首配和回冷，回温液标明原桶回收。查替代材料时直接列出数量差异，例如寒铁换玄铁多用一桶冷液。查成品同时给出起始档、同境最高档与逐档覆锻成本。丹药按投炉显示，概率沿用实际丹方。</p>
-    <p>配方、材阶、装备计算、JEI 和工单共用一份数据。专用机、鼎、单机手作与自动化收到相同原料时，得到同种锭。材阶写入装备的材料记录，锭本身按品种正常堆叠。</p>
+    <p>配方、材阶、装备计算、JEI 和工单共用一份数据。手工和自动化收到相同原料时，得到同种锭。材阶写入装备的材料记录，锭本身按品种正常堆叠。</p>
   </article>
   <article class="card">
     <h3>落地前要核对的几种情况</h3>
     <ul>
       <li>从铁、铜、锡起步能做出首件青铜装备；任何新设备都能用已有阶段的材料造出。炼气和筑基能走单方块手工路线。</li>
-      <li>三种金丹锭合单先扣日轮片，余料留给下一单。闭路一次只投入所需的最低冷液量。两种金属替换、首装、并机和保底分别重算。</li>
+      <li>三种金丹锭合单先扣日轮片，余料留给下一单。闭路一次只投入所需的最低冷液量。换料、并机和保底分别重算。</li>
       <li>每件新中间品至少两条常用消耗路径，每台新设备至少两种常用工序。关闭某一条终端生产，不要求销毁整批副产物才能恢复生产。</li>
       <li>白青、日魄的兵器、四个防具槽和覆锻逐件对照。补铸后只采用新境新档的基础值；覆锻不复制专长、附魔或耐久。</li>
       <li>白青金和日魄乌金炉方移除整笔中品、上品灵石后，重新核算买卖价和库存，避免沿用旧成本。不能用批量购货再交同店订单刷取差价或信誉。</li>
@@ -503,7 +559,7 @@ const realms = ['炼气','筑基','金丹','元婴','化神'];
 const tiers = ['Ⅰ','Ⅱ','Ⅲ'];
 const categoryColors = {
   原料:'#6b8687', 金工:'#20775e', 冷热:'#3778a2', 术法:'#8d6191',
-  农药:'#93a449', 交付:'#bd7e3f'
+  农事:'#93a449', 交付:'#bd7e3f'
 };
 const entries = Object.entries;
 const keys = Object.keys;
@@ -517,21 +573,21 @@ function mergeInto(obj,items,times=1) {
 }
 const lines = [
   // 锭名、定阶件、对应设备、每批时间与功率、每批定阶件投料、每炉辅料。
-  ['青铜锭','锡铜带','双辊机',6,4,{铜锭:3,锡锭:1},{赭背泥甲:1,凝露花:1}],
-  ['墨钢锭','夹钢条','叠锻机',10,8,{渗碳条:3,锡铜带:1,淬锋砂:1},{青玉粉:2}],
+  ['青铜锭','锡铜带','锻轧机',6,4,{铜锭:3,锡锭:1},{赭背泥甲:1,凝露花:1}],
+  ['墨钢锭','夹钢条','锻轧机',10,8,{渗碳条:3,锡铜带:1,淬锋砂:1},{青玉粉:2}],
   ['赤霞铜锭','赤纹板','浸镀槽',12,8,{赤铜锭:2,夹钢条:2,朱砂灵墨:1,血精膏:1},{赤甲片:2,赤阳根:1}],
   ['白青金锭','白青板','浸镀槽',10,8,{赤铜锭:3,锡铜带:1,泉钙珠:1},{泉盏螺壳:2}],
   ['青璧金锭','玉络片','刻阵台',12,12,{白青板:2,金锭:2,银丝:2,青玉粉:2,朱砂灵墨:1},{潮晶:1}],
-  ['乌曜金锭','镇磁骨','叠锻机',16,16,{玉络片:1,血灵锭:1,玄铁锭:2,磁粉:2},{黑曜石:1,筑基妖兽骨:1}],
-  ['日魄乌金锭','日轮片','双辊机',12,12,{渗碳条:1,赤纹板:1,玄铁锭:1,金锭:1,赤炉藤:1},{盐喙结晶:1}],
-  ['霜华月髓锭','霜纹板','换热床',16,16,{日轮片:2,寒铁锭:2,冷淬液:1},{寒翎:1,潮蟹盐囊:1}],
-  ['紫霄雷髓锭','叠雷芯','引雷架',20,20,{日轮片:2,霜纹板:2,雷砂极片:1,'炼气·引雷符':1},{锤虾蓄力节:1,雷晶:1}],
+  ['乌曜金锭','镇磁骨','锻轧机',16,16,{玉络片:1,血灵锭:1,玄铁锭:2,磁粉:2},{黑曜石:1,筑基妖兽骨:1}],
+  ['日魄乌金锭','日轮片','锻轧机',12,12,{渗碳条:1,赤纹板:1,玄铁锭:1,金锭:1,赤炉藤:1},{盐喙结晶:1}],
+  ['霜华月髓锭','霜纹板','凝晶塔',16,16,{日轮片:2,寒铁锭:2,冷淬液:1},{寒翎:1,潮蟹盐囊:1}],
+  ['紫霄雷髓锭','叠雷芯','刻阵台',20,20,{日轮片:2,霜纹板:2,雷砂极片:1,'炼气·引雷符':1},{锤虾蓄力节:1,雷晶:1}],
   ['神木长生锭','木脉束','浸镀槽',14,16,{锡铜带:2,铜锭:2,木珀胶:2},{上品凝元果:1}],
-  ['凝星夜河锭','星晶丝','育晶槽',20,20,{陨星铁锭:3,木脉束:1,星露液:1,青金石:2,冷淬液:1},{银丝:2}],
-  ['九曜涵光锭','九曜光栅','育晶槽',24,24,{星晶丝:2,玉络片:2,木珀胶:1,星露液:1,潮晶:1},{晶棘碎片:2,荧石粉:1,玻璃:2}],
-  ['玄极沉曜锭','重曜骨','真空炉',18,24,{镇磁骨:1,陨星铁锭:3,庚金粒:1,珀油:1},{青玉粉:2,渡卫转榫:1}],
-  ['归墟日珀锭','日珀芯','引雷架',24,28,{重曜骨:1,叠雷芯:1,日轮片:2,雷砂极片:1,'炼气·引雷符':1,珀油:1},{下界合金碎片:1,凝火芯:1}],
-  ['无相凝虚锭','空相环','真空炉',30,32,{日珀芯:1,重曜骨:1,九曜光栅:1,星晶丝:1,冷淬液:1,潜影壳:1},{完整啸棘:1}]
+  ['凝星夜河锭','星晶丝','凝晶塔',20,20,{陨星铁锭:3,木脉束:1,星露液:1,青金石:2,冷淬液:1},{银丝:2}],
+  ['九曜涵光锭','九曜光栅','刻阵台',24,24,{星晶丝:2,玉络片:2,木珀胶:1,星露液:1,潮晶:1},{晶棘碎片:2,荧石粉:1,玻璃:2}],
+  ['玄极沉曜锭','重曜骨','炼器鼎',18,24,{镇磁骨:1,陨星铁锭:3,庚金粒:1,珀油:1},{青玉粉:2,渡卫转榫:1}],
+  ['归墟日珀锭','日珀芯','刻阵台',24,28,{重曜骨:1,叠雷芯:1,日轮片:2,雷砂极片:1,'炼气·引雷符':1,珀油:1},{下界合金碎片:1,凝火芯:1}],
+  ['无相凝虚锭','空相环','炼器鼎',30,32,{日珀芯:1,重曜骨:1,九曜光栅:1,星晶丝:1,冷淬液:1,潜影壳:1},{完整啸棘:1}]
 ].map(([metal,part,machine,time,watts,input,finish],index) => ({
   metal,part,machine,time,watts,input,finish,realm:Math.floor(index/3),tier:index%3
 }));
@@ -542,53 +598,48 @@ const oreTypes = [
 ];
 const newItems = [
   ...parts,'渗碳条','青玉粉','磁粉','矿泥','血精膏','雷砂极片','庚金粒',
-  '冷淬液','星露液','木珀胶','珀油','青灵露','药渣','精雷砂','冷封药箱','浮选皂液',...oreTypes.map(row=>row[1])
+  '冷淬液','星露液','木珀胶','珀油','青灵露','药渣','浮选皂液',...oreTypes.map(row=>row[1])
 ];
 const plants = [
-  ['双辊机','炼气起步','1 × 1','机座、活塞 2、木板 2','压带、拉丝、压纸、热轧、制砖','分两台时，一台专拉银丝，另一台装纸帘压符纸。'],
-  ['筛磨机','炼气起步','1 × 1','机座、铁锭 2、圆石 4','磨玉、选磁、筛庚金、浮选、切丁','石粉筛和切菜盘独立。矿泥走侧口，进料箱可以同时接矿厂与药田。'],
-  ['叠锻机','炼气Ⅰ','1 × 2','机座、青铜锭 2、活塞 2','渗碳、包钢、锻磁骨、修矿镐','单台先做渗碳，再夹钢。两台分工后可用小箱给渗碳条限量。'],
-  ['浸提釜','炼气Ⅰ','1 × 2','机座、青铜锭 1、炼药锅 1','提血精、研墨、配冷媒、调皂液','一格水口、一格液槽。留一槽给冷媒，另一台专供符纸作坊。'],
-  ['浸镀槽','炼气Ⅱ','2 × 1','机座、墨钢锭 1、铜锭 4','灌赤铜、镀赤纹、镀木脉、处理线路','同槽可轮流做赤铜和赤纹板。按批预留赤铜，避免前一道占满缓冲箱。'],
-  ['刻阵台','筑基Ⅰ','1 × 1','机座、白青金锭 1、银丝 4、青金石 2','蚀刻玉络、刻极片、整理书版','储墨槽可设保底，让拓符阵和仙纹图书馆共用墨线。'],
-  ['分馏塔','筑基Ⅰ','1 × 3','机座、白青金锭 2、玻璃 6、铜锭 2','蒸木珀、提药露、分离药渣','同时预留两路出料。树脂和药草各用一只内胆，换方保留旧胆中的余液。'],
-  ['育晶槽','筑基Ⅱ','2 × 2','机座、青璧金锭 2、玻璃 4、紫水晶碎片 2','制灵土、催肥、拉星丝、育光栅','筑基先做土肥；元婴再给同一槽换工装。旁边接回冷塔可以回收淬液。'],
-  ['换热床','金丹Ⅰ','2 × 1','机座、日魄乌金锭 1、铁栏杆 2、铜锭 4','冷淬、药箱冷封、余热转供','药箱和霜纹板共用淬液。回温液回塔，热侧可接分馏塔。'],
-  ['回冷塔','金丹Ⅰ','1 × 3','机座、日魄乌金锭 1、铜锭 6、玻璃 4','冷凝回液、收星露、食材冷藏','多装一台塔只有在回温液堆积或同时收露时才有收益。'],
-  ['引雷架','金丹Ⅱ','3 × 3','机座、霜华月髓锭 2、避雷针 1、银丝 4','叠雷芯、充日珀、蓄运输脉冲','消耗成符稳定放电。露天自然雷击可储一击，先用储雷，再用符。'],
-  ['真空炉','元婴Ⅲ','3 × 3','机座 2、九曜涵光锭 2、黑曜石 4、玻璃 4','封装药材、烧重曜骨、合空相环','密封腔先做长途药单；进化神后同炉切换重材与真空合环。']
+  // 名称、最早建造、宽 × 高、造价、来源、排产说明
+  ['锻轧机','炼气起步','1 × 1','机座、活塞 2、木板 2','双辊机、叠锻机','同一组辊子先压带、再包钢。留出一箱渗碳条，做日轮片时能直接取用。'],
+  ['筛磨机','炼气起步','1 × 1','机座、铁锭 2、圆石 4','筛磨机','只处理矿物。矿泥从侧口进建材箱，余量也可交给灵田。'],
+  ['萃炼釜','炼气Ⅰ','1 × 2','机座、青铜锭 1、炼药锅 1','浸提釜、分馏塔和原回冷塔的提露工序','一口釜按批换料，胶与油、药露与药渣分别收集。筑基后可接联产和浮选用料。'],
+  ['浸镀槽','炼气Ⅱ','2 × 1','机座、墨钢锭 1、铜锭 4','浸镀槽','先灌赤铜，再镀板和木脉束。可与刻阵台同时加工，镀板不用排在充雷后面。'],
+  ['刻阵台','筑基Ⅰ','1 × 1','机座、白青金锭 1、银丝 4、青金石 2','刻阵台、引雷架、育晶槽的刻栅工序','消耗引雷符就能在室内连续工作。可选接原版避雷针收自然雷，免去独立引雷架。'],
+  ['凝晶塔','金丹Ⅰ','1 × 3','机座、日魄乌金锭 1、铜锭 6、玻璃 4','换热床、回冷塔、育晶槽的拉丝工序','同塔共用冷槽和回流口，冷淬、回冷、拉丝按批排队，封装交给物流接口。']
 ];
+const newMachines=new Set(plants.map(([name])=>name));
 // 每个元素只接一种下游。接口中的妖丹仍是实物，不进入消耗清单。
 const elements=['土','金','水','木','火'];
 const links=elements.map((key,i)=>key+'生'+elements[(i+1)%elements.length]);
 const groups=[
-  ['筛磨机','刻阵台'],['双辊机','叠锻机'],['浸镀槽','回冷塔','换热床'],
-  ['分馏塔','育晶槽'],['浸提釜','引雷架','真空炉']
+  ['筛磨机'],['锻轧机'],['浸镀槽','凝晶塔'],['萃炼釜'],['刻阵台']
 ];
 const flowExamples=[
-  '浮选完的精砂送高炉，余力留给下一批轧材。',
-  '双辊机轧日轮片，换热床接着淬出霜纹板。',
-  '回冷塔凝出星露液，育晶槽接着拉星晶丝。',
-  '分馏塔分出油和药渣，浸提釜接着制浮选皂液。',
-  '浸提釜调好灵墨，刻阵台接着刻玉络片。'
+  '磨玉和选磁留下的余力可以供下一批包钢。',
+  '锻轧机轧日轮片，凝晶塔接着淬出霜纹板。',
+  '浸镀槽做完赤铜，萃炼釜接着提炼血精膏。',
+  '萃炼釜提取星露液，刻阵台随后刻制九曜光栅。',
+  '刻完一批雷砂极片，筛磨机可用余力备下一批磁粉。'
 ];
 const productionColors = {
-  高炉:'原料',双辊机:'金工',筛磨机:'原料',叠锻机:'金工',浸提釜:'农药',浸镀槽:'金工',
-  刻阵台:'术法',换热床:'冷热',回冷塔:'冷热',引雷架:'术法',分馏塔:'农药',育晶槽:'农药',
-  真空炉:'金工',拓符阵:'术法',砖灶:'农药',丹炉:'农药',炼器鼎:'交付',集货台:'交付'
+  高炉:'原料',合成器:'原料',筛磨机:'原料',锻轧机:'金工',浸镀槽:'金工',刻阵台:'术法',
+  萃炼釜:'农事',凝晶塔:'冷热',拓符阵:'术法',砧板:'农事',砖灶:'农事',丹炉:'农事',
+  采掘站:'交付',炼器鼎:'交付',物流接口:'交付'
 };
 const presets = [
   ['紫霄防具',{'紫霄雷髓锭':24},'先看一套甲的锭料。把回冷切到「每次新配」，观察潮晶消耗。'],
   ['金丹三线',{'日魄乌金锭':12,'霜华月髓锭':8,'紫霄雷髓锭':24},'三家工坊共用日轮片。给它设 12 片库存、保留 4 片，再看热轧批数。'],
-  ['果园和药铺',{'神木长生锭':16,'回灵丹投炉':4,'灵土':8,'矿镐养护':2},'药草和木珀都要过分馏塔。做药留下的药渣可拌土，制胶流出的油可以养护矿镐。'],
+  ['果园和药铺',{'神木长生锭':16,'回灵丹投炉':4,'灵土':8,'矿镐养护':2},'药草和木珀共用一口萃炼釜。做药留下的药渣可拌土，制胶流出的油可以养护矿镐。'],
   ['守城备货',{'守城医药':2,'守城军械':2,'守城建材':2},'一座城报出三类缺口，药田、厨房、符坊和金工坊一起供货。备好后仍要按实际缺额交单。'],
   ['矿场与符坊',{'矿镐养护':4,'炼气·引雷符':12,'符阵校版':2,'管线增容':1},'纸、墨、银丝和极片各有多处需求。用引雷符激矿时，要给工坊另留一份。'],
-  ['寒运商队',{'封运药材':2,'冷鲜货运':2,'商路加急':1,'培元肥':2},'为药铺和厨房出货。比较星露冷凝与循环回冷的占机时间。'],
-  ['化神工坊',{'无相凝虚锭':8,'整套换装':1,'法阵快运':1},'三炉空相环分给装备、仙纹图书馆和空间法阵。切到首单模式可以看到工装要占多少料。'],
+  ['寒运商队',{'封运药材':2,'冷鲜货运':2,'商路加急':1,'培元肥':2},'为药铺和厨房出货。星露液在釜里做，药材和灵膳由物流接口封装。'],
+  ['化神工坊',{'无相凝虚锭':8,'整套换装':1,'法阵快运':1},'三炉空相环分给装备、仙纹图书馆和空间法阵。重曜骨、空相环和最终铸锭共用镇星鼎。'],
   ['矿场联产',{'玄铁锭':24,'回灵丹投炉':2,'神木长生锭':8,'泥砖':8},'先按浮选方案看 24 枚玄铁用了多少粗矿，再改成直接烧炼。胶、药露和矿泥分别送去做锭、投炉和制砖。']
 ];
 const defaults = {
-  power:128,resonance:'不接妖丹',fixture:'ready',alloy:'寒铁锭',cool:'closed',ore:'直接烧炼',oreType:'五种原矿',print:true,joint:true,
+  power:128,resonance:'不接妖丹',alloy:'寒铁锭',cool:'closed',ore:'直接烧炼',oreType:'五种原矿',print:true,smallFirst:false,joint:true,
   stock:'日轮片',have:0,floor:0,resin:'木珀',salt:'潮晶',thunder:'雷晶',ember:'凝火芯',
   copper:'自动浸镀',gold:'庚金砂'
 };
@@ -608,18 +659,18 @@ function substitute(items,cfg) {
 }
 function recipes(cfg) {
   const list=[];
-  function recipe(machine,time,watts,ins,outs,note='',die='') {
+  function recipe(machine,time,watts,ins,outs,note='') {
     const name=keys(outs)[0];
     const inputs=substitute(ins,cfg);
     const heatOut=['日轮片','渗碳条','重曜骨','空相环'].includes(name);
-    const jacket=['浸提釜','分馏塔'].includes(machine);
-    list.push({name,machine,time,watts,ins:inputs,outs,note,die,heatOut,jacket});
+    const jacket=machine==='萃炼釜';
+    list.push({name,machine,time,watts,ins:inputs,outs,note,heatOut,jacket});
   }
-  recipe('分馏塔',16,12,{木珀:1,凝元原木:1,水:1},{木珀胶:4,珀油:1},'胶油联产。树脂替料为每批两份。');
-  recipe('分馏塔',10,8,{聚灵叶:2,凝露花:2,水:1},{青灵露:2,药渣:1},'青灵露归净胆，药渣归底仓。');
+  recipe('萃炼釜',16,12,{木珀:1,凝元原木:1,水:1},{木珀胶:4,珀油:1},'胶油联产。树脂替料为每批两份。');
+  recipe('萃炼釜',10,8,{聚灵叶:2,凝露花:2,水:1},{青灵露:2,药渣:1},'主口出青灵露，侧口收药渣。');
   recipe('筛磨机',6,4,{青纹玉:1},{青玉粉:4,矿泥:1},'主料与矿泥分别入库。');
   recipe('筛磨机',6,4,{磁石:2},{磁粉:4,矿泥:1},'同一种矿泥可合仓。');
-  recipe('浸提釜',10,8,{珀油:1,药渣:1,木炭:1,水:1},{浮选皂液:5},'炭化药渣、取灰浸碱，再用珀油制皂；余液可以清理管线。');
+  recipe('萃炼釜',10,8,{珀油:1,药渣:1,木炭:1,水:1},{浮选皂液:5},'炭化药渣、取灰浸碱，再用珀油制皂；余液可以清理管线。');
   const enabled=raw=>cfg.oreType==='五种原矿'||cfg.oreType===raw;
   const direct=raw=>cfg.ore==='精砂直投' && enabled(raw);
   for (const [raw,sand,metal] of oreTypes) {
@@ -630,30 +681,29 @@ function recipes(cfg) {
     recipe('高炉',5,0,{[washed?sand:raw]:1},{[metal]:1},text);
   }
   if(cfg.copper==='自动浸镀') recipe('浸镀槽',8,8,{铜锭:4},{赤铜锭:4},'保留铜锭 1 ＋个人灵力 6 的单件灌灵。');
-  recipe('双辊机',5,4,{银锭:1},{银丝:4},'保留原工作台配方。');
-  recipe('双辊机',6,4,{甘蔗:3,水:1},{纸:4},'纸帘换辊，原工作台 3 张纸的做法仍可用。');
-  recipe('双辊机',6,4,{纸:1,银丝:1,下品灵石:1},{素符纸:12},'沿用银丝配方，送拓符阵或制符案。');
+  recipe('合成器',1,0,{银锭:1},{银丝:4},'沿用工作台拉丝配方。');
+  recipe('合成器',1,0,{甘蔗:3},{纸:3},'沿用原版造纸配方，取消另加水压出 4 张的批方。');
+  recipe('合成器',1,0,{纸:1,银丝:1,下品灵石:1},{素符纸:12},'沿用银丝配方，送拓符阵或制符案。');
   recipe('筛磨机',10,8,{庚金砂:16,磁粉:2},{庚金粒:4},'完整庚金能直接出锭，细粒用于重材与修件。');
-  recipe('筛磨机',4,4,{胡萝卜:1},{胡萝卜丁:1},'食品切盘走独立出口，保留砧板。');
-  recipe('叠锻机',8,8,{铁锭:3,木炭:2},{渗碳条:3},'热料可给相邻夹套供一次余热。');
-  recipe('浸提釜',6,4,{辰砂:1,墨囊:1,下品灵石:1},{朱砂灵墨:8},'辰砂配比不变，也可在工作台合成。');
-  recipe('浸提釜',8,8,{血朱果:2,炼气妖兽骨:1,水:1},{血精膏:4},'血灵锭与赤纹板共用。');
-  if(direct('粗寒铁')) recipe('浸提釜',10,8,{寒铁精砂:1,水:2},{冷淬液:2},'用寒铁精砂调冷，两桶同时入槽。');
-  else recipe('浸提釜',8,8,{潮晶:1,水:1},{冷淬液:1},'一份为一桶，回温后可等量回冷。');
+  recipe('砧板',4,0,{胡萝卜:1},{胡萝卜丁:1},'沿用厨房切配。推演按备菜 4 秒计。');
+  recipe('锻轧机',8,8,{铁锭:3,木炭:2},{渗碳条:3},'给夹钢条和日轮片备料，并向萃炼釜供热。');
+  recipe('合成器',1,0,{辰砂:1,墨囊:1,下品灵石:1},{朱砂灵墨:8},'辰砂配比不变，也可在工作台合成。');
+  recipe('萃炼釜',8,8,{血朱果:2,炼气妖兽骨:1,水:1},{血精膏:4},'血灵锭与赤纹板共用。');
+  if(direct('粗寒铁')) recipe('萃炼釜',10,8,{寒铁精砂:1,水:2},{冷淬液:2},'用寒铁精砂调冷，两桶同时入槽。');
+  else recipe('萃炼釜',8,8,{潮晶:1,水:1},{冷淬液:1},'一份为一桶，回温后可等量回冷。');
   recipe('炼器鼎',direct('粗玄铁')?14:10,8,{[direct('粗玄铁')?'玄铁精砂':'玄铁锭']:4,血精膏:4},{血灵锭:4},'炼气辅材；保留给镇磁骨和军械工坊。');
   if(cfg.gold==='庚金砂') recipe('炼器鼎',10,12,{庚金粒:4},{庚金锭:4},'走砂矿批量路线。');
-  else recipe('集货台',2,0,{完整庚金:1},{庚金锭:2},'保留完整庚金的工作台拆分。');
+  else recipe('合成器',1,0,{完整庚金:1},{庚金锭:2},'保留完整庚金的工作台拆分。');
   if(cfg.print) {
     for(const spell of ['炼气·引雷符','炼气·护身符']) {
       recipe('拓符阵',10,0,{素符纸:1,朱砂灵墨:1},{[spell]:1},'按一只印头估时；每 4 张合用 1 下品灵石供灵。');
     }
   }
-  recipe('筛磨机',6,6,{雷砂:4,磁粉:2},{精雷砂:4},'磁选后平分给极片和运输放电槽。');
-  if(direct('粗银')) recipe('刻阵台',18,12,{精雷砂:4,银精砂:1},{雷砂极片:4},'整批沉银，省去拉丝。');
-  else recipe('刻阵台',10,12,{精雷砂:2,银丝:2},{雷砂极片:2},'将精砂压入银丝，再刻导线；可给引雷架、军械和符阵。');
-  recipe('回冷塔',14,12,{元婴妖丹:1,星露草:2,水:1},{星露液:4},'元婴妖丹任意五行。凝星、九曜、冷鲜货运都要收露。');
-  recipe('回冷塔',8,8,{回温液:1},{冷淬液:1},'冷淬液只改变温度；回冷不产生第二桶。');
-  for (const [index,line] of lines.entries()) {
+  if(direct('粗银')) recipe('刻阵台',18,12,{雷砂:4,磁粉:2,银精砂:1},{雷砂极片:4},'将磁选与沉银合成一批，省去拉丝。');
+  else recipe('刻阵台',10,12,{雷砂:2,磁粉:1,银丝:2},{雷砂极片:2},'同批吸附磁粉、压入银丝、刻线。无须先筛一批精雷砂。');
+  recipe('萃炼釜',14,12,{元婴妖丹:1,星露草:2,水:1},{星露液:4},'元婴妖丹任意五行。凝星、九曜、冷鲜货运都要收露。');
+  recipe('凝晶塔',8,8,{回温液:1},{冷淬液:1},'同塔回冷，占用一个工位；回温液和冷淬液是同一桶。');
+  for (const line of lines) {
     const ins={...line.input};
     if (line.part==='霜纹板' && cfg.alloy==='玄铁锭') {
       delete ins.寒铁锭;
@@ -673,33 +723,33 @@ function recipes(cfg) {
     }
     const outs={[line.part]:4};
     if (ins.冷淬液) outs.回温液=ins.冷淬液;
-    const die=line.tier===0?'':lines[index-1].part;
+    const station=line.machine==='炼器鼎'?'镇星鼎 · ':'';
     recipe(line.machine,time,line.watts,ins,outs,
-      realms[line.realm]+tiers[line.tier]+' · '+old[line.metal].name,die);
+      station+realms[line.realm]+tiers[line.tier]+' · '+old[line.metal].name);
     recipe('炼器鼎',10,[8,12,16,20,24][line.realm],{[line.part]:4,...line.finish},
-      {[line.metal]:4},'同档成锭；工装留在制件机上。');
+      {[line.metal]:4},'按定阶件铸锭，直接消耗配方列出的数量。');
   }
-  recipe('双辊机',6,4,{矿泥:2,沙子:2},{泥砖:4},'矿泥压成建筑用泥砖，留给自建或城防。');
+  recipe('合成器',1,0,{矿泥:2,沙子:2},{泥砖:4},'工作台混合压砖，也可交给原版合成器。');
   recipe('砖灶',12,0,{胡萝卜丁:1,褐色蘑菇:1,水:1},{高汤:4},'原汤底配方。');
   recipe('砖灶',9,0,{高汤:1,聚灵叶:1,褐色蘑菇:1,碗:1},{聚灵叶菌菇汤:1},'一阶火候，消耗木炭，不耗灵料引。');
   recipe('丹炉',14,0,{青灵露:1,下品灵石:1},{回灵丹投炉:1},'每份替代一对药草。按原丹方结算两次品质判定。');
-  recipe('育晶槽',10,8,{泥土:4,下品灵石:3,药渣:1,矿泥:1},{灵土:4},'可选批方；仍可用泥土和下品灵石各一做一块。');
-  recipe('育晶槽',12,12,{中品灵石:3,恶魂之泪:1,烈焰粉:2,药渣:2,血精膏:1},{培元肥:2},'两份共用一颗泪。每份仍只供一棵树的一轮花芽。');
-  recipe('叠锻机',8,8,{夹钢条:1,锡铜带:1,珀油:1},{矿镐养护:1},'覆盖接下来的 256 份实收，每 2 份免 1 点磨损。');
-  recipe('叠锻机',12,16,{庚金粒:1,镇磁骨:1,血灵锭:1},{重载修件:1},'为在岗矿镐修最大耐久的 20%，满耐久不接单。');
+  recipe('合成器',1,0,{泥土:4,下品灵石:3,药渣:1,矿泥:1},{灵土:4},'可选批方；仍可用泥土和下品灵石各一做一块。');
+  recipe('合成器',1,0,{中品灵石:3,恶魂之泪:1,烈焰粉:2,药渣:2,血精膏:1},{培元肥:2},'两份共用一颗泪。每份仍只供一棵树的一轮花芽。');
+  recipe('采掘站',2,0,{夹钢条:1,锡铜带:1,珀油:1},{矿镐养护:1},'覆盖接下来的 256 份实收，每 2 份免 1 点磨损。');
+  recipe('采掘站',2,0,{庚金粒:1,镇磁骨:1,血灵锭:1},{重载修件:1},'为在岗矿镐修最大耐久的 20%，满耐久不接单。');
   recipe('浸镀槽',12,12,{赤纹板:1,浮选皂液:1,银丝:2},{管线增容:1},'为指定接口接下来的 64 次成功搬运增加一组并行请求。');
   recipe('刻阵台',10,12,{玉络片:1,雷砂极片:1,朱砂灵墨:2},{符阵校版:1},'指定印头接下来 16 张同式成符，单张从 10 秒减到 8 秒，照付纸墨和阵灵。');
-  recipe('换热床',10,12,{青灵露:2,冷淬液:1,白青板:1},{冷封药箱:1,回温液:1},'一箱两份药露，作为药铺委托或长途封运的货物。');
-  recipe('回冷塔',14,12,{聚灵叶菌菇汤:4,星露液:1,木珀胶:1},{冷鲜货运:1},'交付四碗带保冷封装的灵膳。');
-  recipe('引雷架',12,20,{精雷砂:1,叠雷芯:1,'炼气·引雷符':1},{商路加急:1},'有已接商单才可用，下一次发运的装车等待从 60 秒降到 15 秒。');
-  recipe('集货台',4,0,{冷封药箱:1},{本地药铺交箱:1},'按限量冷封药单交付，一箱抵一份合同。');
-  recipe('真空炉',14,20,{冷封药箱:1,木脉束:1,木珀胶:1},{封运药材:1},'交付一箱远程订单，按药铺报价附带一份异地采购额度。');
-  recipe('集货台',4,0,{青灵露:2,聚灵叶菌菇汤:2,'炼气·护身符':1},{守城医药:1},'州城医药储备 ＋1。');
-  recipe('集货台',4,0,{夹钢条:2,镇磁骨:1,雷砂极片:1},{守城军械:1},'州城军械储备 ＋1。');
-  recipe('集货台',4,0,{石砖:8,药渣:1,矿泥:1,木珀胶:1},{守城建材:1},'州城建材储备 ＋1。');
-  recipe('集货台',6,0,{日珀芯:1,星晶丝:1,银丝:2},{法阵稳流:1},'为一个阵台保留 32 次出货的独立队列，缺灵石仍暂停。');
-  recipe('集货台',8,0,{空相环:1,九曜光栅:1,朱砂灵墨:8},{整套换装:1},'图书馆为四件装备预存第二套配法，最多在外切换 8 次。');
-  recipe('集货台',6,0,{空相环:1,重曜骨:1},{法阵快运:1},'下一轮 256 件货物可双批发送，逐批支付原消耗。');
+  recipe('物流接口',4,0,{聚灵叶菌菇汤:4,星露液:1,木珀胶:1},{冷鲜货运:1},'一单四碗，装货时加星露液和胶封口。');
+  recipe('刻阵台',12,20,{雷砂:1,叠雷芯:1,'炼气·引雷符':1},{商路加急:1},'有已接商单才可用，下一次发运的装车等待从 60 秒降到 15 秒。');
+  const medicine={青灵露:2,冷淬液:1,白青板:1};
+  recipe('物流接口',4,0,medicine,{本地药铺交箱:1,回温液:1},'装箱即交本地单，冷媒经外层换热后回流。');
+  recipe('物流接口',6,0,{...medicine,木脉束:1,木珀胶:1},{封运药材:1,回温液:1},'同次装箱加固封口，交远程单后得一次异地采购额度。');
+  recipe('物流接口',4,0,{青灵露:2,聚灵叶菌菇汤:2,'炼气·护身符':1},{守城医药:1},'州城医药储备 ＋1。');
+  recipe('物流接口',4,0,{夹钢条:2,镇磁骨:1,雷砂极片:1},{守城军械:1},'州城军械储备 ＋1。');
+  recipe('物流接口',4,0,{石砖:8,药渣:1,矿泥:1,木珀胶:1},{守城建材:1},'州城建材储备 ＋1。');
+  recipe('物流接口',6,0,{日珀芯:1,星晶丝:1,银丝:2},{法阵稳流:1},'为一个阵台保留 32 次出货的独立队列，缺灵石仍暂停。');
+  recipe('物流接口',8,0,{空相环:1,九曜光栅:1,朱砂灵墨:8},{整套换装:1},'图书馆为四件装备预存第二套配法，最多在外切换 8 次。');
+  recipe('物流接口',6,0,{空相环:1,重曜骨:1},{法阵快运:1},'下一轮 256 件货物可双批发送，逐批支付原消耗。');
   return list;
 }
 function positives(obj) {
@@ -715,17 +765,17 @@ function plan(order,cfg) {
   else delete stock[cfg.stock];
   const need={...order};
   mergeInto(need,stock,-1);
-  const jobs=[], fixtures={}, installed={...(cfg.installed||{})};
+  const jobs=[];
   const list=recipes(cfg);
   let coldPeak=0,coldRuns=0;
   for(const r of list.reverse()) {
     let batches=0;
-    const isReturn=r.machine==='回冷塔' && r.name==='冷淬液';
+    const isReturn=r.name==='冷淬液' && r.ins.回温液;
     if(isReturn) {
       // 只为短缺的冷液回冷；首批必须先有足够的液体。交付的冷液可以在尾批回冷后再取。
       const fresh=Math.max(0, coldPeak-amount(stock,'冷淬液')-amount(stock,'回温液'),
         amount(need,'冷淬液')-coldRuns-amount(stock,'回温液'));
-      const perBatch=list.find(j=>j.machine==='浸提釜' && j.name==='冷淬液').outs.冷淬液;
+      const perBatch=list.find(j=>j.machine==='萃炼釜' && j.name==='冷淬液').outs.冷淬液;
       const newLiquid=Math.ceil(fresh/perBatch)*perBatch;
       if(cfg.cool==='closed') batches=Math.max(0,amount(need,'冷淬液')-newLiquid);
     } else {
@@ -737,17 +787,7 @@ function plan(order,cfg) {
       }
     }
     if(!batches) continue;
-    let dies=0;
-    if(r.die && cfg.fixture==='new') {
-      const slots=Math.min(machineCount(cfg,r.machine),batches);
-      dies=Math.max(0,slots-amount(installed,r.name));
-      if(dies) {
-        addTo(installed,r.name,dies);
-        addTo(fixtures,r.die,4*dies);
-        addTo(need,r.die,4*dies);
-      }
-    }
-    jobs.push({...r,batches,dies});
+    jobs.push({...r,batches});
     mergeInto(need,r.ins,batches);
     mergeInto(need,r.outs,-batches);
     if(r.ins.冷淬液) {
@@ -765,7 +805,7 @@ function plan(order,cfg) {
     if(buy) addTo(fuel,item,buy);
     credits[machine]=buy*size-due;
   }
-  return {jobs,stock,raw,fuel,credits,fixtures,installed,coldRuns};
+  return {jobs,stock,raw,fuel,credits,coldRuns};
 }
 function simulate(order,cfg,record=true) {
   const p=plan(order,cfg);
@@ -779,8 +819,16 @@ function simulate(order,cfg,record=true) {
   const queue=jobs.map(j=>{
     const outLink=groups.findIndex(group=>group.includes(j.machine));
     const inLink=outLink<0?-1:(outLink+links.length-1)%links.length;
-    return {...j,remaining:j.batches,unmounted:j.dies,inputs:entries(j.ins),inLink,outLink};
+    return {...j,remaining:j.batches,inputs:entries(j.ins),inLink,outLink};
   });
+  if(cfg.smallFirst) {
+    // 只调整高炉内部的先后次序，所有炉外配方沿用原来的次序。
+    const ores=queue.filter(job=>job.machine==='高炉').sort((a,b)=>a.batches-b.batches);
+    let nextOre=0;
+    for(const [slot,job] of queue.entries()) {
+      if(job.machine==='高炉') queue[slot]=ores[nextOre++];
+    }
+  }
   for(const {machine} of queue) {
     if(lanes[machine]) continue;
     lanes[machine]=Array(machineCount(cfg,machine)).fill(null);
@@ -797,9 +845,7 @@ function simulate(order,cfg,record=true) {
         if(!j.remaining) continue;
         const lane=lanes[j.machine].indexOf(null);
         if(lane<0) continue;
-        const mount=j.unmounted>0;
-        if(!j.inputs.every(([k,n])=>amount(inventory,k)>=n+(mount&&k===j.die?4:0))) continue;
-        if(mount && !j.ins[j.die] && amount(inventory,j.die)<4) continue;
+        if(!j.inputs.every(([k,n])=>amount(inventory,k)>=n)) continue;
         const warm=cfg.joint && heat>0 && j.jacket;
         const seconds=j.time-(warm?2:0);
         const rebate=enabled[j.inLink]
@@ -809,10 +855,6 @@ function simulate(order,cfg,record=true) {
         if(rebate) {
           flux[j.inLink]-=rebate*seconds;
           discounts[j.inLink]+=rebate*seconds;
-        }
-        if(mount) {
-          addTo(inventory,j.die,-4);
-          j.unmounted--;
         }
         mergeInto(inventory,j.ins,-1);
         if(warm) {heat--; usedHeat++;}
@@ -858,7 +900,7 @@ function simulate(order,cfg,record=true) {
   const purchases={...raw};
   mergeInto(purchases,p.fuel);
   if(charge) addTo(purchases,'下品灵石',charge);
-  const next={carry:positives(inventory),credits:p.credits,installed:p.installed,heat,storedEnergy,flux};
+  const next={carry:positives(inventory),credits:p.credits,heat,storedEnergy,flux};
   return {...p,time:now,energy,charge,peak,purchases,byMachine,usedHeat,discounts,next};
 }
 function diagnosis(order,cfg,result) {
@@ -929,10 +971,10 @@ function buildRows() {
   [...$('orders').children].forEach((el,i)=>el.querySelector('select').value=rows[i][0]);
   $('add').disabled=rows.length>=8;
 }
-function newOrder(order,chosen=-1,reset=false) {
+function newOrder(order,chosen=-1,reset=false,smallFirst=false) {
   index=chosen;
   rows=entries(order);
-  if(reset) setControls(chosen===7?{...defaults,ore:'浮选增产',oreType:'粗玄铁'}:defaults);
+  if(reset) setControls({...presetConfig(chosen),smallFirst});
   else setControls({have:0,floor:0});
   parallel={};
   carryState={};
@@ -944,8 +986,8 @@ function goTo(id) {
   if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
   $(id).scrollIntoView({block:'start'});
 }
-function chooseExample(id) {
-  newOrder(presets[id][1],id,true);
+function chooseExample(id,smallFirst=false) {
+  newOrder(presets[id][1],id,true,smallFirst);
   goTo('lab');
 }
 function renderChart(stats,cfg,s) {
@@ -963,7 +1005,7 @@ function renderChart(stats,cfg,s) {
       bars+=`<div class="gantt">${spans}</div>`;
     }
     const gainText=gain===null?'已到 4 台':gain>0?`<span class="gain">省 ${gain} 秒</span>`:gain<0?`<em>多 ${-gain} 秒</em>`:'工期不变';
-    return `<tr><td class="keep"><b>${machine}</b></td>
+    return `<tr><td class="keep"><b class="${newMachines.has(machine)?'tone':'supportStation'}">${machine}</b></td>
       <td class="unit"><div class="stepper"><button data-m="${machine}" data-d="-1" aria-label="减少${machine}" ${count<=1?'disabled':''}>−</button><strong>${count}</strong><button data-m="${machine}" data-d="1" aria-label="增加${machine}" ${count>=4?'disabled':''}>＋</button></div></td>
       <td class="interval">${bars}</td><td class="keep">${batches} 批</td>
       <td>${Math.round(work*100/(s.time*count))}%</td><td class="keep">${gainText}</td></tr>`;
@@ -981,8 +1023,21 @@ function renderChart(stats,cfg,s) {
     else if(!diff) suggestion+=' 只把供能翻倍，工期不变。';
     else suggestion+=` 只把供能翻倍会改变排队顺序，反而多用 ${-diff} 秒。`;
   }
-  $('advice').innerHTML=`<div class="between"><p>${suggestion}</p><button id="single" class="plain">全部恢复单机</button></div>
-    <small>时间条按实际占机绘制。悬停可看每批起止时间。高炉和砖灶另耗燃料，拓符阵按印头计，集货台按接口计。</small>`;
+  const furnace=s.byMachine.高炉;
+  let sequence='';
+  if(furnace) {
+    const firstUse=[...new Set(furnace.events.map(e=>e.job))];
+    const flow=firstUse.map(j=>j.name+' ×'+j.batches).join(' → ');
+    sequence=`<p class="hint topgap">高炉各矿种首次开工顺序：${flow}</p>`;
+    if(firstUse.length>1) {
+      const alternative=simulate(current.order,{...cfg,smallFirst:!cfg.smallFirst},false);
+      const saved=s.time-alternative.time;
+      const mode=cfg.smallFirst?'恢复原顺序':'高炉先做小批';
+      if(saved>0) sequence+=`<button id="changeQueue" class="plain">${mode}可省 ${saved} 秒，切换排程 →</button>`;
+    }
+  }
+  $('advice').innerHTML=`<div class="between"><p>${suggestion}</p><button id="single" class="plain">全部恢复单机</button></div>${sequence}
+    <small>时间条按实际占机绘制。悬停可看每批的起止时间。拓符阵按印头计，物流接口按实际有货可出的接口数计。</small>`;
 }
 function renderBalance(s,order,cfg) {
   const balances=[];
@@ -990,7 +1045,6 @@ function renderBalance(s,order,cfg) {
     const sources=s.jobs.filter(j=>j.outs[part]);
     const uses=s.jobs.filter(j=>j.ins[part]);
     const destinations=uses.map(j=>[j.name,j.batches*j.ins[part]]);
-    if(s.fixtures[part]) destinations.push(['工装',s.fixtures[part]]);
     if(order[part]) destinations.push(['交付',order[part]]);
     const produced=sum(sources.map(j=>j.batches*j.outs[part]));
     if(!produced && !destinations.length) continue;
@@ -1002,8 +1056,8 @@ function renderBalance(s,order,cfg) {
     if(x.left) labels.push(`<em>余 ${x.left}</em>`);
     return `<div class="path">${qty(x.part,x.produced+x.available)}<span class="arr">→</span>${labels.join('　')}</div>`;
   }).join('');
-  const fresh=sum(s.jobs.filter(j=>j.name==='冷淬液' && j.machine==='浸提釜').map(j=>j.batches*j.outs.冷淬液));
-  const recool=sum(s.jobs.filter(j=>j.name==='冷淬液' && j.machine==='回冷塔').map(j=>j.batches));
+  const fresh=sum(s.jobs.filter(j=>j.name==='冷淬液' && j.machine==='萃炼釜').map(j=>j.batches*j.outs.冷淬液));
+  const recool=sum(s.jobs.filter(j=>j.name==='冷淬液' && j.machine==='凝晶塔').map(j=>j.batches));
   const cold=s.coldRuns?`共用冷液 ${s.coldRuns} 桶次，新配 ${fresh} 桶，回冷 ${recool} 桶次，完工后留有 ${amount(s.next.carry,'回温液')} 桶回温液。`:'';
   const saving=cfg.resonance==='不接妖丹'?'':cfg.resonance+' 已抵扣 '+sum(s.discounts)+' 工能。';
   const extra=balances.length>3?`<details><summary>全部 ${balances.length} 种中间品的收支</summary>${table(['物料','现货','本轮生产','用于','余量'],balances.map(x=>td([x.part,x.available,x.produced,x.destinations.map(([k,n])=>qty(k,n)).join('')||'入库',x.left])).join(''),'tight')}</details>`:'';
@@ -1013,12 +1067,11 @@ function renderBalance(s,order,cfg) {
 function renderSupplies(s,cfg) {
   const paid=amount(s.purchases,'下品灵石');
   const held=Math.min(cfg.have+amount(cfg.carry||{},cfg.stock),cfg.floor);
-  const extra=cfg.fixture==='new'?`<div><h4>这次要另装的工装</h4>${chips(s.fixtures,'没有额外工装需求')}<small>上面的备料量已包含工装，每套占 4 件；下一轮可原机使用。</small></div>`:'';
   const need=entries(s.purchases).sort((a,b)=>b[1]-a[1]).map(([k,v])=>qty(k,v)).join('')||'无需补货';
   $('supplies').innerHTML=`<div class="between"><h3>仓库还要备哪些料</h3><span class="muted">原版金属从锭算起，水按桶数计</span></div>
     <div class="pair space"><div>${need}
       <small class="topgap">下品灵石合计 ${paid} 枚：设备 ${s.charge}，纸、墨、丹方和其他实物 ${amount(s.raw,'下品灵石')}，印头供灵 ${amount(s.fuel,'下品灵石')}。${s.next.storedEnergy?`设备还存有 ${s.next.storedEnergy} 工能。`:''}</small>
-      ${extra}</div><div><b>交付后的可用余料</b><div class="topgap">${chips(s.next.carry,'没有余料')}</div>
+      </div><div><b>交付后的可用余料</b><div class="topgap">${chips(s.next.carry,'没有余料')}</div>
       <small>${held?`另保留 ${held} 份${cfg.stock}，本单没有动用。`:''} 已用燃料的残量会随设备转到下一单。</small></div></div>`;
   const html=s.jobs.slice().reverse().map(j=>{
     const ins={},outs={};
@@ -1027,7 +1080,7 @@ function renderSupplies(s,cfg) {
     const events=s.byMachine[j.machine].events.filter(e=>e.job.name===j.name);
     const work=sum(events.map(e=>e.end-e.start));
     const energy=sum(events.map(e=>(e.end-e.start)*e.draw));
-    return td([`<b class="keep">${j.machine}</b>`,j.batches,chips(ins)+(j.dies?`<small>另装 ${j.die} ×${4*j.dies}</small>`:''),chips(outs),`${work} 秒`,energy]);
+    return td([`<b class="keep">${j.machine}</b>`,j.batches,chips(ins),chips(outs),`${work} 秒`,energy]);
   }).join('');
   const open=$('ledger')?.open??false;
   $('jobs').innerHTML=`<details class="pad" id="ledger" ${open?'open':''}><summary>逐道核对投入和产出（${s.jobs.length} 道工序，${sum(s.jobs.map(j=>j.batches))} 批）</summary>
@@ -1044,14 +1097,14 @@ function refresh() {
   const carried=amount(cfg.carry||{},cfg.stock);
   const free=Math.max(0,cfg.have+carried-cfg.floor);
   $('reserve').textContent=`现有 ${cfg.have}，上轮余 ${carried}，保留 ${cfg.floor}，可用 ${free}。保留量只锁现货。`;
-  $('carried').innerHTML=round>1?`第 ${round} 单已继承 ${keys(cfg.carry).length} 种余料、工装和设备余能。 <button class="plain" id="forget">清空结转</button>`:'';
+  $('carried').innerHTML=round>1?`第 ${round} 单已继承 ${keys(cfg.carry).length} 种余料和设备余能。 <button class="plain" id="forget">清空结转</button>`:'';
   $('presets').innerHTML=presets.map(([name],i)=>`<button data-example="${i}" class="${i===index?'current':''}">${name}</button>`).join('');
   $('brief').textContent=index>=0?presets[index][2]:'自选订单。修改数量或增加品种后，所有需求会合并计算。';
   $('stats').innerHTML=[
     ['预计工期',s.time,'秒',fmtTime(s.time)],
     ['设备工能',s.energy,'',`增投 ${s.charge} 枚下品灵石`],
     ['峰值功率',s.peak,'/ '+cfg.power,'工能 / 秒'],
-    ['工序批次',sum(s.jobs.map(j=>j.batches)),'批',`${stats.length} 类工位同时排程`]
+    ['工序批次',sum(s.jobs.map(j=>j.batches)),'批',`新设备 ${usedMachines(s).length} 种 · 已有工位 ${stats.length-usedMachines(s).length} 种`]
   ].map(([label,n,unit,sub])=>`<div><small>${label}</small><strong>${number(n)}<span>${unit}</span></strong><small>${sub}</small></div>`).join('');
   renderChart(stats,cfg,s);
   renderBalance(s,order,cfg);
@@ -1108,7 +1161,7 @@ function renderMatrix() {
         const cost=tier?`耗 ${lines[index].input[parts[index-1]]} 件${parts[index-1]}`:'每批 4 件';
         return `<div class="stage"><button class="plain" data-family="${index}">${item(metal)}</button>
           <span class="tag good">剑攻 ${tierStats(r,tier).sword}</span></div>
-          <small>${machine} · ${part} · ${cost}</small>`;
+          <small>${machine==='炼器鼎'?'镇星鼎':machine} · ${part} · ${cost}</small>`;
       });
       return td([`<b>${realm}</b>`,...stages,uses[r]]);
     }).join('');
@@ -1118,7 +1171,7 @@ function renderMatrix() {
   const columns=[
     ['境界','锭和套装','定阶件','剑攻','枪攻','拳攻','挖速','兵器耐久','肉身防御','备料'],
     ['境界','锭和套装','制件机','一批定阶件的投料','每炉 4 锭','0.220.0 原炉方'],
-    ['境界','锭和套装','首装做 4 锭','已装模做 4 锭','已装模做 24 锭','同料接第二单 24 锭','一套制式器物']
+    ['境界','锭和套装','做 4 锭用的新设备','做 4 锭','做 24 锭','续做一单 24 锭','一套制式器物']
   ][chartMode];
   const cfg=getConfig();
   const book=recipes(cfg);
@@ -1136,16 +1189,15 @@ function renderMatrix() {
     } else if(chartMode===1) {
       const upstream=book.find(r=>r.name===part);
       const pot=book.find(r=>r.name===metal);
-      cells.push(`<b>${machine}</b><small>${part} ×4</small>`,chips(upstream.ins)+
-        (upstream.die?`<small>首装另需 ${upstream.die} ×4</small>`:''),chips(pot.ins),prev.recipe);
+      const station=machine==='炼器鼎'?'镇星鼎':machine;
+      cells.push(`<b>${station}</b><small>${part} ×4</small>`,chips(upstream.ins),chips(pot.ins),prev.recipe);
     } else {
-      const one={...defaults,fixture:'new'}, sized={[metal]:24};
-      const first=simulate({[metal]:4},one,false);
+      const sized={[metal]:24};
       const each=simulate({[metal]:4},defaults,false);
       const armor=simulate(sized,defaults,false);
       const again=simulate(sized,{...defaults,...armor.next},false);
       const cost=s=>`<b>${s.time} 秒</b><small>${s.energy} 工能 · 下品石 ${amount(s.purchases,'下品灵石')} 枚</small>`;
-      cells.push(cost(first),cost(each),cost(armor),cost(again),productBtn(metal,prev.allCost,prev.allCost+' 锭'));
+      cells.push(usedMachines(each).join('、'),cost(each),cost(armor),cost(again),productBtn(metal,prev.allCost,prev.allCost+' 锭'));
     }
     return `<tr class="${tier===0?'group ':''}${Number($('family').value)===i?'chosen':''}">${cells.map(s=>`<td>${s}</td>`).join('')}</tr>`;
   }).join('');
@@ -1221,7 +1273,7 @@ function renderBaseMetals() {
 function renderBook() {
   const all=recipes(getConfig()), term=$('search').value.trim();
   const selection=$('machineFilter').value;
-  const filtered=all.filter(r=>[r.name,r.machine,r.note,...keys(r.ins),...keys(r.outs),r.die].some(x=>x.includes(term)) &&
+  const filtered=all.filter(r=>[r.name,r.machine,r.note,...keys(r.ins),...keys(r.outs)].some(x=>x.includes(term)) &&
     (selection==='全部设备'||selection===r.machine));
   const body=filtered.map(r=>{
     const out=Object.fromEntries(entries(r.outs).filter(([k])=>k!==r.name));
@@ -1230,21 +1282,91 @@ function renderBook() {
     if(keys(out).length) label+=' '+chips(out);
     const type=`<span class="legend"><i class="dot" style="--c:${categoryColors[productionColors[r.machine]]}"></i><b>${r.machine}</b></span>`;
     const note=r.note+(r.heatOut?'　余热 ＋1':'')+(r.jacket?'　可用余热':'');
-    return td([type,chips(r.ins),label,r.die?qty(r.die,4):'—',`<span class="keep">${r.time}s · ${r.watts}</span>`,note]);
+    return td([type,chips(r.ins),label,`<span class="keep">${r.time}s · ${r.watts}</span>`,note]);
   }).join('');
   $('match').textContent=`${filtered.length} / ${all.length} 道配方 · 功率单位：工能/秒`;
-  $('bookTable').innerHTML=body?table(['工位','一批投入','产物 / 点击推演','独占工装','工时 · 功率','用途和条件'],body,'tight'):
+  $('bookTable').innerHTML=body?table(['工位','一批投入','产物 / 点击推演','工时 · 功率','用途和条件'],body,'tight'):
     '<div class="pad">未找到匹配的配方。可以清除筛选或更改上方替料选项。</div>';
+}
+// 旧版 af16c3f2b 的同名预设：各类工位一台、功率 128，按旧版规则另算首次装模。
+const twelveMachineBaseline={
+  紫霄防具:{all:12,machines:9,time:232,initial:294,held:16},
+  金丹三线:{all:12,machines:9,time:268,initial:398,held:16},
+  果园和药铺:{all:9,machines:6,time:100,initial:100,held:4},
+  守城备货:{all:12,machines:7,time:69,initial:91,held:12},
+  矿场与符坊:{all:9,machines:7,time:137,initial:137,held:12},
+  寒运商队:{all:15,machines:12,time:124,initial:170,held:16},
+  化神工坊:{all:16,machines:12,time:316,initial:473,held:40},
+  矿场联产:{all:8,machines:5,time:166,initial:166,held:0}
+};
+function usedMachines(plan) {
+  return keys(plan.byMachine).filter(m=>newMachines.has(m));
+}
+function machineButton(machine,label=machine) {
+  return `<button class="plain" data-machine="${machine}">${label} ↗</button>`;
+}
+function showDivision() {
+  const sands=oreTypes.map(row=>row[1]);
+  const equipment=plants.map(([machine,rank,,,origin])=>{
+    const work=regular.filter(r=>r.machine===machine);
+    const names=work.filter(r=>!sands.includes(r.name)).map(r=>{
+      if(r.ins.回温液) return '冷媒回收';
+      return r.name;
+    });
+    if(machine==='筛磨机') names.push(`${sands.length} 种精砂`);
+    return td([machineButton(machine)+`<small>${rank}</small>`,origin,
+      `<div class="names">${names.join('、')}</div>`]);
+  });
+  $('newPlans').innerHTML=table(['设备与起步阶段','原方案的设备','现在能做的配方'],equipment.join(''));
+  const returns=[
+    ['合成器','合成器','银丝、纸、素符纸、朱砂灵墨、泥砖、灵土、培元肥；手工仍可用工作台。'],
+    ['砧板','砧板','胡萝卜丁交给厨房切配，筛磨机只走矿料。'],
+    ['采掘站','采掘站','矿镐养护、重载修件直接在矿镐槽结算。'],
+    ['炼器鼎','镇星鼎','重曜骨、空相环都进镇星鼎，与铸锭共用炉位。'],
+    ['物流接口','物流接口','冷鲜货运、封运药材直接装货。本地药单也在这里交箱。']
+  ];
+  $('existingPlans').innerHTML=table(['已有工位','接回的工序'],returns.map(
+    ([name,label,text])=>td([machineButton(name,label),text])
+  ).join(''));
+}
+function showComparison() {
+  const samples=presets.map(([name,order],i)=>{
+    const cfg=presetConfig(i);
+    const before=twelveMachineBaseline[name];
+    const now=simulate(order,cfg,false);
+    const small=simulate(order,{...cfg,smallFirst:true},false);
+    return {name,before,now,small};
+  });
+  const scale=Math.max(...samples.flatMap(x=>[x.before.time,x.now.time]));
+  const timeline=(value,cls)=>`<div class="barline ${cls}"><i style="width:${100*value/scale}%"></i></div>`;
+  const rows=samples.map(({name,before,now,small},i)=>{
+    const delta=now.time-before.time;
+    const diff=delta>0?`<em>多 ${delta} 秒</em>`:delta<0?`<span class="tone">少 ${-delta} 秒</span>`:'不变';
+    const bars=timeline(before.time,'')+timeline(now.time,'now');
+    const button=`<button class="plain" data-example="${i}">${name} ↗</button>`;
+    const priority=`<button class="plain" data-small="${i}">${small.time} 秒 ↗</button>`;
+    return td([button,`${before.machines} → ${usedMachines(now).length}`,
+      `${before.all} → ${keys(now.byMachine).length}`,bars,
+      before.time+' 秒',`<b>${now.time} 秒</b>`,diff,priority]);
+  }).join('');
+  $('bench').innerHTML=table(['载入订单','新设备种类','全部工位种类','上：旧案　下：六机版','旧案','六机版','工期差','六机 · 高炉先做小批'],rows);
+  const high=samples.find(x=>x.name==='化神工坊');
+  $('tradeoff').innerHTML=`<b>化神工坊是八单中唯一按原顺序会变慢的。</b> 重曜骨、空相环和铸锭要排同一座镇星鼎，工期从 ${high.before.time} 秒增到 ${high.now.time} 秒。高炉如果先烧 1 份锡、2 份寒铁和 2 份银，再烧 8 份玄铁和 12 份陨铁，锻轧机、刻阵台就能提早开工。不添设备也能在 <b>${high.small.time} 秒</b> 做完。`;
+  const first=samples.map(({name,before,now})=>td([name,before.held+' 件',before.initial+' 秒',now.time+' 秒'])).join('');
+  $('startup').innerHTML=table(['订单','旧案首次占用的定阶件','旧案含工装备料','取消工装后首单'],first,'tight');
+}
+function presetConfig(id) {
+  return id===7?{...defaults,ore:'浮选增产',oreType:'粗玄铁'}:defaults;
 }
 function renderUsage() {
   const catalogue=[...regular,...washRoutes,...sandRoutes];
   const consumers=name=>[...new Set(activeUsage(catalogue,name))];
-  const operationRows=plants.map(([machine,rank,size,cost,tasks,tip])=>{
+  const operationRows=plants.map(([machine,rank,size,cost,,tip])=>{
     const n=regular.filter(r=>r.machine===machine).length;
-    return td([`<button class="plain" data-machine="${machine}">${machine} ↗</button><small>${n} 道工序</small>`,
-      `<span class="keep">${rank}</span>`,`<span class="keep">${size}</span>`,cost,tasks,tip]);
+    return td([machineButton(machine)+`<small>${n} 道工序</small>`,
+      `<span class="rank">${rank}</span>`,`<span class="keep">${size}</span>`,cost,tip]);
   }).join('');
-  $('machineTable').innerHTML=table(['设备','最早建造','宽 × 高','制作材料','常做的事','共用和扩建'],operationRows);
+  $('machineTable').innerHTML=table(['设备','最早建造','宽 × 高','制作材料','共用和扩建'],operationRows);
   const rows=newItems.map(name=>{
     const src=[...new Set(regular.filter(r=>r.outs[name]).map(r=>r.machine))];
     const uses=consumers(name);
@@ -1258,7 +1380,7 @@ function renderUsage() {
   $('reuseTable').innerHTML=table(['物料','生产设备','常用去向','后续配方'],rows,'tight');
   const valid=newItems.filter(x=>consumers(x).length>=2).length;
   const shared=plants.filter(([m])=>regular.filter(r=>r.machine===m).length>=2).length;
-  $('audit').innerHTML=`<span class="tag good">${valid} / ${newItems.length} 项至少两处消耗</span> <span class="tag cold">${shared} / ${plants.length} 台设备可换产</span>`;
+  $('audit').innerHTML=`<span class="tag good">${valid} / ${newItems.length} 项至少两处消耗</span> <span class="tag cold">${shared} / ${plants.length} 种设备可换产</span>`;
   const mine=presets[7][1];
   const oreRows=['直接烧炼','浮选增产'].map(ore=>{
     const sample=simulate(mine,{...defaults,ore,oreType:'粗玄铁'});
@@ -1268,8 +1390,8 @@ function renderUsage() {
   $('oreCompare').innerHTML=`<p class="note">同一张订单：24 枚玄铁锭、8 枚神木长生锭、2 炉回灵丹和 8 块泥砖。浮选能直接供泥，直烧路线需要另磨青纹玉取泥。若手头已有矿泥，可以直接填进推演区的库存栏。</p>${table(['处理方式','粗玄铁','青纹玉','用水 / 桶','合单工期','工能','可用余料'],oreRows,'tight')}`;
   const joint=presets[2][1];
   const single=simulate(joint,defaults);
-  const double=simulate(joint,{...defaults,parallel:{分馏塔:2}});
-  $('jointExample').innerHTML=`按默认设置，合单需 <b>${single.time} 秒</b>，增建一座分馏塔后需 <b>${double.time} 秒</b>。两次矿镐养护不再单独开锅取油，八块灵土也不用另提一锅药草。仍需备好养护用钢条和育苗用的泥土、矿泥、灵石。`;
+  const double=simulate(joint,{...defaults,parallel:{萃炼釜:2}});
+  $('jointExample').innerHTML=`按默认设置，合单需 <b>${single.time} 秒</b>，增建一口萃炼釜后需 <b>${double.time} 秒</b>。两次矿镐养护不再单独开锅取油，八块灵土也不用另提一锅药草。仍需备好养护用钢条和育苗用的泥土、矿泥、灵石。`;
 }
 $('resonance').innerHTML=options(['不接妖丹',...links,'五行成环'],'不接妖丹');
 $('stock').innerHTML=options(['回温液',...newItems,...productNames.filter(k=>!newItems.includes(k))],defaults.stock);
@@ -1313,7 +1435,7 @@ function clearFilters() {
 $('clearBook').onclick=clearFilters;
 $('resetBook').onclick=()=>{
   const restored={...defaults};
-  for(const key of ['stock','have','floor','fixture','power','joint','cool','resonance']) delete restored[key];
+  for(const key of ['stock','have','floor','power','joint','cool','smallFirst','resonance']) delete restored[key];
   setControls(restored);
   clearFilters();
   refresh();
@@ -1322,6 +1444,8 @@ document.addEventListener('click',event=>{
   const el=event.target.closest('button');
   if(!el) return;
   const d=el.dataset;
+  if(d.small!==undefined) chooseExample(+d.small,true);
+  if(el.id==='changeQueue') $('smallFirst').click();
   if(d.example!==undefined) chooseExample(+d.example);
   if(d.remove!==undefined) {
     rows.splice(+d.remove,1);
@@ -1370,6 +1494,8 @@ document.addEventListener('click',event=>{
   }
 });
 renderUsage();
+showDivision();
+showComparison();
 renderBaseMetals();
 updateGrade();
 newOrder(presets[0][1],0,true);
