@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.220.1
+
+- 妖兽、精怪、地域亡灵、四位首领和野生动物有了自己的成长曲线，生命、攻击和肉身防御随境界上涨的快慢按种族区分。甲壳类更耐打，掠袭类出手更重，行尸血厚，骸弓箭重而骨脆。炼气一层和原来相同，筑基以后逐渐比原来强，元婴和化神差别最大。
+- 精英在同种曲线上再高一截。野生动物的攻击比原来低。原版僵尸、骷髅和人形敌人不变。
+- 已经在世界里的妖兽重新加载后也会用上新曲线，当前生命值保持原数。
+
 ## 0.220.0
 
 - 「天下」的舆图可以放大到 16 倍，有天下、一州、近处三档。放大后能看到官道、村落、东荒大矿洞、各州矿口和地势，右侧可以分别开关每类图标。东荒大矿洞和普通矿口使用不同图标。

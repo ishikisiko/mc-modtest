@@ -10,6 +10,7 @@ import com.example.yuanxian.stats.DamageMath;
 import com.example.yuanxian.stats.BodyDefense;
 import com.example.yuanxian.stats.CultivationStatsRules;
 import com.example.yuanxian.stats.DamageType;
+import com.example.yuanxian.stats.MonsterGrowthRules;
 import com.example.yuanxian.equipment.traits.InnateGearCombat;
 import com.example.yuanxian.stats.RealmKey;
 import com.example.yuanxian.stats.RealmStats;
@@ -28,6 +29,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -156,7 +158,10 @@ public final class StatsRuntime {
             throw new IllegalArgumentException("Entity has no max health attribute");
         }
         double baseHealth = health.getBaseValue(), baseAttack = attack == null ? 0 : attack.getBaseValue();
-        RealmStats.Derived derived = (vanilla || baseHealth > rules.limits().maxBaseHealth() || baseAttack > rules.limits().maxBaseAttack())
+        var growth = MonsterGrowthRules.growth(EntityType.getKey(entity.getType()).toString(), key);
+        RealmStats.Derived derived = growth.isPresent()
+                ? RealmStats.monster(rules, growth.get(), baseHealth, baseAttack)
+                : (vanilla || baseHealth > rules.limits().maxBaseHealth() || baseAttack > rules.limits().maxBaseAttack())
                 ? RealmStats.vanillaDerived(rules, key, baseHealth, baseAttack)
                 : RealmStats.derived(rules, key, baseHealth, baseAttack);
         if (entity instanceof com.example.yuanxian.entity.npc.NpcEntity npc) {

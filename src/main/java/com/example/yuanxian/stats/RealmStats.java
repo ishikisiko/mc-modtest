@@ -50,4 +50,14 @@ public final class RealmStats {
         return new Derived(factor, Math.min(baseHealth * factor, limits.maxHealth()),
                 Math.min(baseAttack * factor, limits.maxAttack()), 0);
     }
+
+    /** 妖兽、亡灵与野生动物按自己的曲线成长，保留种族基础值，只受实际属性上限约束。 */
+    public static Derived monster(StatsRules rules, MonsterGrowthRules.Growth growth, double baseHealth, double baseAttack) {
+        StatsRules.Limits limits = rules.limits();
+        StatsRules.bounded(baseHealth, 0, limits.maxHealth(), "monster.base_health");
+        if (baseHealth == 0) throw new IllegalArgumentException("base_health must be positive");
+        StatsRules.bounded(baseAttack, 0, limits.maxAttack(), "monster.base_attack");
+        return new Derived(1, Math.min(baseHealth + growth.health(), limits.maxHealth()),
+                Math.min(baseAttack + growth.attack(), limits.maxAttack()), growth.defense());
+    }
 }

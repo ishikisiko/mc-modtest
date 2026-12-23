@@ -1,0 +1,156 @@
+{
+  "health": {
+    "slow": {
+      "mortal": [0, 0],
+      "qi_refining": [10, 12, 15, 17, 20, 22, 24, 27, 29],
+      "foundation_establishment": [48, 55, 62],
+      "golden_core": [100, 114, 128],
+      "nascent_soul": [173, 197, 220],
+      "spirit_transformation": [337, 383, 429]
+    },
+    "medium": {
+      "mortal": [0, 0],
+      "qi_refining": [10, 13, 16, 19, 22, 25, 28, 31, 34],
+      "foundation_establishment": [60, 69, 78],
+      "golden_core": [128, 146, 164],
+      "nascent_soul": [228, 259, 290],
+      "spirit_transformation": [456, 518, 580]
+    },
+    "fast": {
+      "mortal": [0, 0],
+      "qi_refining": [10, 14, 18, 22, 26, 30, 34, 38, 42],
+      "foundation_establishment": [78, 90, 101],
+      "golden_core": [173, 197, 221],
+      "nascent_soul": [319, 363, 406],
+      "spirit_transformation": [661, 751, 841]
+    },
+    "boss": {
+      "mortal": [0, 0],
+      "qi_refining": [15, 20, 24, 29, 33, 38, 42, 47, 51],
+      "foundation_establishment": [90, 104, 117],
+      "golden_core": [192, 219, 246],
+      "nascent_soul": [342, 389, 435],
+      "spirit_transformation": [684, 777, 870]
+    },
+    "wild": {
+      "mortal": [0, 0],
+      "qi_refining": [10, 12, 14, 16, 18, 20, 22, 24, 26],
+      "foundation_establishment": [42, 48, 54],
+      "golden_core": [84, 94, 104],
+      "nascent_soul": [164, 184, 204],
+      "spirit_transformation": [324, 364, 404]
+    }
+  },
+  "attack": {
+    "slow": {
+      "mortal": [0, 0],
+      "qi_refining": [1, 1.5, 2, 2.5, 3.5, 4, 4.5, 5.5, 6],
+      "foundation_establishment": [11, 13, 14],
+      "golden_core": [27, 30, 34],
+      "nascent_soul": [53, 60, 67],
+      "spirit_transformation": [108, 123, 138]
+    },
+    "medium": {
+      "mortal": [0, 0],
+      "qi_refining": [1, 1.5, 2.5, 3, 4, 4.5, 5.5, 6, 7],
+      "foundation_establishment": [15, 17, 19],
+      "golden_core": [38, 43, 48],
+      "nascent_soul": [80, 91, 102],
+      "spirit_transformation": [166, 189, 212]
+    },
+    "fast": {
+      "mortal": [0, 0],
+      "qi_refining": [1, 2, 3, 3.5, 4.5, 5.5, 6, 7, 8],
+      "foundation_establishment": [18, 20, 23],
+      "golden_core": [48, 54, 60],
+      "nascent_soul": [104, 118, 133],
+      "spirit_transformation": [224, 255, 286]
+    },
+    "wild": {
+      "mortal": [0, 0],
+      "qi_refining": [0.5, 0.5, 1, 1, 1.5, 1.5, 2, 2, 2.5],
+      "foundation_establishment": [4.5, 5, 5.5],
+      "golden_core": [11.5, 12.5, 13.5],
+      "nascent_soul": [25, 27, 30],
+      "spirit_transformation": [53, 57, 61]
+    }
+  },
+  "defense": {
+    "slow": {
+      "mortal": [0, 0],
+      "qi_refining": [1, 1, 1.5, 2, 2.5, 2.5, 3, 3.5, 4],
+      "foundation_establishment": [8, 9, 10],
+      "golden_core": [16, 18, 20],
+      "nascent_soul": [28, 32, 36],
+      "spirit_transformation": [50, 57, 64]
+    },
+    "medium": {
+      "mortal": [0, 0],
+      "qi_refining": [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
+      "foundation_establishment": [11, 12.5, 14],
+      "golden_core": [24, 27, 30],
+      "nascent_soul": [46, 52, 58],
+      "spirit_transformation": [84, 95, 106]
+    },
+    "fast": {
+      "mortal": [0, 0],
+      "qi_refining": [1, 1.5, 2.5, 3, 3.5, 4, 5, 5.5, 6],
+      "foundation_establishment": [14, 16, 18],
+      "golden_core": [31, 35, 39],
+      "nascent_soul": [62, 70, 78],
+      "spirit_transformation": [118, 133, 148]
+    },
+    "wild": {
+      "mortal": [0, 0],
+      "qi_refining": [0.5, 0.5, 0.75, 0.75, 1, 1, 1.25, 1.25, 1.5],
+      "foundation_establishment": [2, 2.25, 2.5],
+      "golden_core": [4, 4.5, 5],
+      "nascent_soul": [8, 9, 10],
+      "spirit_transformation": [16, 18, 20]
+    }
+  },
+  "elite": {
+    "health": 1.4,
+    "attack": 1.1,
+    "defense": 1.1,
+    "entities": ["cliff_ray", "hook_jaw_scorpion", "lantern_carrier", "stele_guardian", "tide_mud_crab"]
+  },
+  "curves": {
+    "shell": {
+      "name": "甲壳", "health": "medium", "attack": "slow", "defense": "fast",
+      "entities": ["thornback_badger", "redplate_lizard", "cascade_armor_salamander", "tidal_hammer_shrimp", "tide_mud_crab", "salt_crust_lizard", "reed_mat_snapper", "lava_channel_golem", "old_ford_guard", "stele_guardian"]
+    },
+    "predator": {
+      "name": "猛兽", "health": "medium", "attack": "medium", "defense": "medium",
+      "entities": ["demon_wolf", "hanging_root_fiend", "hook_jaw_scorpion"]
+    },
+    "raider": {
+      "name": "掠袭", "health": "slow", "attack": "fast", "defense": "slow",
+      "entities": ["oak_canopy_owl", "cliff_ray", "windridge_frost_wolf", "icecrack_blind_eel", "windcut_vulture", "buttress_root_mantis", "wandering_sword"]
+    },
+    "giant": {
+      "name": "巨兽", "health": "fast", "attack": "medium", "defense": "medium",
+      "entities": ["ochre_tusk_boar", "lantern_carrier"]
+    },
+    "arcane": {
+      "name": "灵异", "health": "slow", "attack": "slow", "defense": "slow",
+      "entities": ["frostplume_pheasant", "ember_toad", "lantern_sporeling", "coral_crown_scorpionfish", "amethyst_echo_beast", "pine_smoke_fox", "mirror_wraith"]
+    },
+    "corpse": {
+      "name": "尸身", "health": "fast", "attack": "slow", "defense": "medium",
+      "entities": ["wandering_corpse", "beiyuan_corpse", "donghai_corpse", "donghuang_corpse", "lingyue_corpse", "moyu_corpse", "nanjiang_corpse", "ximo_corpse", "zhongzhou_corpse"]
+    },
+    "bone": {
+      "name": "骨身", "health": "slow", "attack": "fast", "defense": "slow",
+      "entities": ["bone_archer", "beiyuan_bone_archer", "donghai_bone_archer", "donghuang_bone_archer", "lingyue_bone_archer", "moyu_bone_archer", "nanjiang_bone_archer", "ximo_bone_archer", "zhongzhou_bone_archer"]
+    },
+    "boss": {
+      "name": "首领", "health": "boss", "attack": "fast", "defense": "medium",
+      "entities": ["thunder_tiger", "lotus_guard", "tide_dragon", "stele_ape"]
+    },
+    "wild": {
+      "name": "野生动物", "health": "wild", "attack": "wild", "defense": "wild",
+      "entities": ["combspine_seahorse", "emberback_beetle", "green_spotted_gecko", "ice_burrow_otter", "leafneck_muntjac", "moss_horn_antelope", "ochre_badger", "parawing_marten", "pine_crested_pheasant", "reed_parasol_frog", "rift_eared_bat", "saltbill_runner", "springcup_snail", "stonebank_heron"]
+    }
+  }
+}
