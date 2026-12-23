@@ -30,8 +30,10 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
     private final List<IndustrialRecipe> book = IndustryRules.recipes();
     private final List<Integer> filtered = new ArrayList<>();
     private final List<MachineControl> rows = new ArrayList<>();
-    private EditBox search;
-    private MachineControl mode, previous, next, submit, pause, route, keep, suit, detach, lowDown, lowUp;
+    private EditBox search, cap, budget;
+    private MachineControl broker, accept, stop;
+    private boolean buying;
+    private MachineControl mode, previous, next, design, submit, pause, route, keep, suit, detach, lowDown, lowUp;
     private int page;
     private boolean queue, local;
     private String currentStation = "";
@@ -44,6 +46,7 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
 
     @SubscribeEvent public static void register(RegisterMenuScreensEvent event) {
         event.register(IndustryContent.MENU.get(), MachineScreen::new);
+        event.register(IndustryContent.COMMISSION.get(), CommissionScreen::new);
     }
 
     private void send(int code) {
@@ -71,14 +74,28 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
                     Component.empty(), b -> choose(row), () -> !queue && index(row) == menu.selectedIndex())
                     .item(() -> icon(index(row)))));
         }
+        broker = button(Part.SHUTTLE, 53, 5, 19, "原料采购", () -> {
+            buying = !buying;
+            if (buying) {
+                cap.setValue(menu.value(24) > 0 ? String.valueOf(menu.value(24)) : "");
+                budget.setValue(menu.budget() > 0 ? String.valueOf(menu.budget()) : "");
+            }
+            filter();
+        });
+        cap = priceBox("单件限价", 29, 999);
+        budget = priceBox("总预算", 51, MachineMenu.MAX_BUDGET);
+        accept = button(Part.SEAL, 7, 97, 64, "授权", () -> send(MachineMenu.purchase(number(cap), number(budget))));
+        accept.setTooltip(Tooltip.create(Component.literal("只补缺少的原料。本人在线时从背包或灵石袋扣款，含代购费。再次授权会重设剩余预算。")));
+        stop = button(Part.BACK, 74, 97, 54, "停止", () -> send(MachineMenu.STOP));
         mode = button(Part.GEAR, 77, 5, 54, "整线", () -> {
+            buying = false;
             if (queue) queue = false;
             else local = !local;
             filter();
         });
         previous = button(Part.LEFT, 8, 114, 18, "上一页", () -> page = Math.max(0, page-1));
         next = button(Part.RIGHT, 108, 114, 18, "下一页", () -> page++);
-        button(Part.BOOK, 6, 153, 59, "工单", () -> { queue = !queue; filter(); });
+        button(Part.BOOK, 6, 153, 59, "工单", () -> { buying = false; queue = !queue; filter(); });
         route = button(Part.COIL, 6, 173, 59, "", () -> send(MachineMenu.ROUTE));
         keep = button(Part.MARK, 6, 193, 59, "", () -> send(menu.value(20)>0 ? MachineMenu.CLEAR_FLOOR : MachineMenu.FLOOR));
         pause = button(Part.LEVER, 6, 213, 59, "", () -> send(MachineMenu.PAUSE));
@@ -87,10 +104,23 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
         lowDown = button(Part.LEFT, 250, 173, 16, "降低补货线", () -> adjust(true, -1));
         lowUp = button(Part.RIGHT, 295, 173, 16, "提高补货线", () -> adjust(true, 1));
         submit = button(Part.CRUCIBLE, 250, 193, 61, "下单", () -> send(MachineMenu.ADD));
+        design = button(Part.BOOK, 250, 213, 61, "绘图", () -> send(MachineMenu.DESIGN));
+        design.setTooltip(Tooltip.create(Component.literal("用背包中的空白工坊图纸，按当前配方和路线画出产线。")));
         suit = button(Part.SEAL, 250, 213, 61, "整套甲", () -> send(MachineMenu.SET));
         detach = button(Part.BACK, 250, 213, 61, "解绑", () -> send(MachineMenu.RELEASE));
         detach.setTooltip(Tooltip.create(Component.literal("解绑傀儡，清除保底、补货单和额外排队单；在制批继续。")));
         filter();
+    }
+
+    private EditBox priceBox(String label, int y, int max) {
+        var field = new EditBox(font, leftPos + 63, topPos + y, 62, 15, Component.literal(label));
+        field.setMaxLength(7);
+        field.setFilter(s -> s.isEmpty() || s.matches("[0-9]{1,7}") && Integer.parseInt(s) <= max);
+        return addRenderableWidget(field);
+    }
+
+    private static int number(EditBox box) {
+        return box.getValue().isEmpty() ? 0 : Integer.parseInt(box.getValue());
     }
 
     private void adjust(boolean low, int direction) {
@@ -133,6 +163,13 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
 
     @Override public void render(GuiGraphics g, int mx, int my, float tick) {
         if (!menu.machine().id().equals(currentStation)) filter();
+        broker.visible = menu.value(13) >= 4 || menu.budget() > 0;
+        buying &= broker.visible;
+        cap.visible = budget.visible = accept.visible = stop.visible = buying;
+        accept.active = menu.value(13) == 4 && number(cap) > 0 && number(budget) > 0;
+        stop.active = menu.budget() > 0;
+        search.visible = !buying && !queue;
+        previous.visible = next.visible = !buying;
         int pages = pages();
         page = Math.clamp(page, 0, pages-1);
         previous.active = page > 0;
@@ -141,7 +178,7 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
         for (int i = 0; i < rows.size(); i++) {
             var button = rows.get(i);
             int selected = index(i);
-            button.visible = selected >= 0;
+            button.visible = !buying && selected >= 0;
             if (!button.visible) continue;
             var step = book.get(selected);
             String suffix = step.variant().isEmpty() ? "" : " · " + step.variant();
@@ -159,9 +196,10 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
         submit.setMessage(Component.literal(menu.value(3)>0 ? "补货" : "下单"));
         suit.visible = !queue && menu.selection().equipment() && menu.value(13)>=3;
         detach.visible = queue && menu.value(23)>0;
+        design.visible = !detach.visible && !suit.visible;
         super.render(g,mx,my,tick);
         renderTooltip(g,mx,my);
-        if (mx >= leftPos+9 && mx < leftPos+127 && my >= topPos+42 && my < topPos+114) {
+        if (!buying && mx >= leftPos+9 && mx < leftPos+127 && my >= topPos+42 && my < topPos+114) {
             int i = index((my-topPos-42)/18);
             if (i >= 0) describe(g, i, mx, my);
         } else if (mx >= leftPos+250 && mx < leftPos+311 && my >= topPos+153 && my < topPos+191) {
@@ -200,16 +238,22 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
     @Override protected void renderLabels(GuiGraphics g, int x, int y) {
         g.drawString(font,title,9,10,MachineArt.INK,false);
         draw(g,"工能 "+menu.value(7)+"　"+menu.value(8)+"/"+menu.value(9)+"　工位 "+menu.value(12),144,11,161);
-        if (queue) draw(g,"排队 "+menu.value(14)+"　加工 "+menu.value(15),11,29,115);
-        if (index(0) < 0) draw(g,queue ? "没有排队工单" : "没有匹配的配方",13,54,112);
-        draw(g,(page+1)+" / "+pages(),50,119,54);
+        if (buying) {
+            draw(g,"单件限价",10,33,50);
+            draw(g,"总预算",10,55,50);
+            draw(g,"余款上限 " + menu.budget(),10,76,117);
+            if (menu.value(24) > 0) draw(g,"现限价 " + menu.value(24),10,118,117);
+        } else {
+            if (queue) draw(g,"排队 "+menu.value(14)+"　加工 "+menu.value(15),11,29,115);
+            if (index(0) < 0) draw(g,queue ? "没有排队工单" : "没有匹配的配方",13,54,112);
+            draw(g,(page+1)+" / "+pages(),50,119,54);
+        }
         draw(g,menu.status(),9,134,126);
         draw(g,"灵石",163,126,34);
         draw(g,"增容",218,126,34);
         draw(g,"妖丹",273,126,34);
         centered(g,String.valueOf(menu.value(2)),280,158);
         centered(g,menu.value(3) == 0 ? "单次" : "↓"+menu.value(3),280,178);
-        if (!detach.visible && !suit.visible) draw(g,name(menu.selectedIndex()),251,218,58);
     }
 
     private void centered(GuiGraphics g,String s,int x,int y) { g.drawString(font,s,x-font.width(s)/2,y,MachineArt.INK,false); }
@@ -224,8 +268,9 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
     }
 
     @Override public boolean keyPressed(int key, int scan, int mods) {
-        if (search.isFocused() && key != GLFW.GLFW_KEY_ESCAPE && key != GLFW.GLFW_KEY_TAB)
-            return search.keyPressed(key, scan, mods);
+        if (key != GLFW.GLFW_KEY_ESCAPE && key != GLFW.GLFW_KEY_TAB)
+            for (var field : List.of(search, cap, budget))
+                if (field.visible && field.isFocused()) return field.keyPressed(key, scan, mods);
         return super.keyPressed(key,scan,mods);
     }
 }

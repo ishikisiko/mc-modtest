@@ -54,7 +54,7 @@ public final class EconomyInventory {
         return new Prepared(access, copies, ready ? "ok" : "inventory_full");
     }
 
-    static String collectStones(List<ItemStack> copies, int cost) {
+    public static String collectStones(List<ItemStack> copies, int cost) {
         if (cost < 0) throw new IllegalArgumentException("invalid_offer");
         var remaining = BigInteger.valueOf(cost);
         var tiers = SpiritStoneDenominations.get().tiers();
@@ -77,7 +77,7 @@ public final class EconomyInventory {
         return "missing_items";
     }
 
-    static boolean returnStones(List<ItemStack> copies, BigInteger value) {
+    public static boolean returnStones(List<ItemStack> copies, BigInteger value) {
         var denominations = SpiritStoneDenominations.get();
         for (var change : denominations.decompose(value).entrySet()) {
             var money = new ItemStack(CommerceInventory.item(denominations.tier(change.getKey()).item().toString()));
@@ -92,11 +92,11 @@ public final class EconomyInventory {
         return true;
     }
 
-    static boolean insert(List<ItemStack> copies, ItemStack stack, int count, boolean bags) {
+    public static boolean insert(List<ItemStack> copies, ItemStack stack, int count, boolean bags) {
         int left = bags ? SpiritStoneStorage.insertBags(copies, stack, count, true) : count;
         return SpiritStoneStorage.insertLoose(copies, stack, left, 36) == 0;
     }
-    static boolean remove(List<ItemStack> copies, ItemStack required, int count) {
+    public static boolean remove(List<ItemStack> copies, ItemStack required, int count) {
         for (var stack : copies) if (count > 0 && ItemStack.isSameItemSameComponents(stack, required)) {
             int take = Math.min(count, stack.getCount()); stack.shrink(take); count -= take;
         }

@@ -18,9 +18,11 @@ import net.minecraft.world.item.ItemStack;
 public final class WorkshopSite {
     private final ArrayTerminalBuild.Plan plan;
     private final List<Cell> cells;
+    private final Map<ArrayBlueprint,Integer> arrays;
 
     public WorkshopSite(ServerPlayer player, List<Cell> cells, ItemStack terminal, Map<BlockPos,Map<Item,Integer>> plugins,
-                        Map<Item,Integer> prepaid) {
+                        Map<Item,Integer> prepaid, Map<ArrayBlueprint,Integer> arrays) {
+        this.arrays = Map.copyOf(arrays);
         this.cells = List.copyOf(cells);
         var check = ArrayTerminalBuild.inspectCells(player, null, cells, terminal, Set.of());
         var cost = new LinkedHashMap<Item,Integer>();
@@ -38,12 +40,19 @@ public final class WorkshopSite {
             for (var cell : cells) {
                 var state = player.level().getBlockState(cell.pos());
                 if (state.isAir()) continue;
-                if (state.getBlock() instanceof MachineBlock && state != cell.state()
+                if (state.getBlock() instanceof MachineBlock && (state != cell.state()
+                        || !MachineBlock.mayReuse(player, cell.pos()))
                         || LogisticsNetwork.endpoint(state) && !LogisticsNetwork.samePort(state, cell.state())) {
                     status = Status.BLOCKED;
                     break;
                 }
             }
+        }
+        if (status == Status.READY && !arrays.isEmpty()) {
+            var proposed = new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
+            for (var cell : check.additions()) proposed.put(cell.pos(), cell.state());
+            if (arrays.entrySet().stream().anyMatch(e -> e.getKey().projected(player.level(), proposed) < e.getValue()))
+                status = Status.BLOCKED;
         }
         plan = new ArrayTerminalBuild.Plan(0, status, check.marks(), check.additions(), cost, check.backpack(), Map.of());
     }
@@ -60,6 +69,8 @@ public final class WorkshopSite {
     public Status status() { return plan.status(); }
     public List<Cell> additions() { return plan.additions(); }
     public Status place(ServerPlayer player, BooleanSupplier valid, BooleanSupplier formed, Runnable finish) {
-        return ArrayTerminalBuild.place(player, plan, cells, valid, formed, finish);
+        return ArrayTerminalBuild.place(player, plan, cells, valid,
+                () -> formed.getAsBoolean() && arrays.entrySet().stream()
+                        .allMatch(e -> e.getKey().formed(player.level()) >= e.getValue()), finish);
     }
 }

@@ -375,18 +375,18 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
                     INK,
                     false);
         }
-        int y = 81;
+        int i = 0;
         for (var cost : recipe.costs().entrySet()) {
-            graphics.drawString(
-                    font,
-                    ForgingIngredients.description(cost.getKey())
-                            .copy()
-                            .append(" ×" + cost.getValue()),
-                    165,
-                    y,
-                    INK,
-                    false);
-            y += 9;
+            if (recipe.costs().size() <= 3) {
+                graphics.drawString(font, ForgingIngredients.description(cost.getKey()).copy()
+                        .append(" ×" + cost.getValue()), 165, 81 + i * 9, INK, false);
+            } else {
+                var stack = ForgingIngredients.display(cost.getKey(), List.of()).copyWithCount(cost.getValue());
+                int x = 165 + i * 19;
+                graphics.renderItem(stack, x, 86);
+                graphics.renderItemDecorations(font, stack, x, 86);
+            }
+            i++;
         }
         if (!choosingMode && visibleRecipes.size() > ROWS)
             graphics.drawCenteredString(
@@ -401,5 +401,12 @@ public final class IngotForgeScreen extends WorkstationScreen<IngotForgeMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         super.render(graphics, mouseX, mouseY, partial);
         renderTooltip(graphics, mouseX, mouseY);
+        var recipe = menu.upgrades() || choosingMode ? null : selected();
+        if (recipe == null || recipe.costs().size() <= 3 || mouseY < topPos + 85 || mouseY >= topPos + 104) return;
+        int index = Math.floorDiv(mouseX - leftPos - 164, 19);
+        if (index < 0 || index >= recipe.costs().size()) return;
+        var cost = List.copyOf(recipe.costs().entrySet()).get(index);
+        graphics.renderTooltip(font, ForgingIngredients.description(cost.getKey()).copy()
+                .append(" ×" + cost.getValue()), mouseX, mouseY);
     }
 }

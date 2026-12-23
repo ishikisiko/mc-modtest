@@ -56,6 +56,40 @@ public final class WorkshopBlueprint extends Item {
         item.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
+    private static CompoundTag design(IndustrialRecipe product, int quantity, LinePlanner.Route route) {
+        var body = new CompoundTag();
+        body.put(LAYOUT, WorkshopLayout.forProduct(product, route).build());
+        var program = new CompoundTag();
+        var orders = new ListTag();
+        orders.add(new ProductionOrder(product, quantity, 0).save());
+        program.put("Orders", orders);
+        program.putString("Route", route.name());
+        body.put(PROGRAM, program);
+        return body;
+    }
+
+    static boolean writeBlank(ServerPlayer player, IndustrialRecipe product, int quantity, LinePlanner.Route route) {
+        for (var stack : player.getInventory().items) {
+            if (!(stack.getItem() instanceof WorkshopBlueprint) || !data(stack).isEmpty()) continue;
+            var drawing = design(product, quantity, route);
+            if (expand(drawing, BlockPos.ZERO) == null) return false;
+            set(stack, drawing);
+            player.getInventory().setChanged();
+            return true;
+        }
+        return false;
+    }
+
+    static void issue(ItemStack paper, WorkshopLedger.Account account) {
+        var product = account.installed();
+        var route = account.line().getBoolean("Segment") ? LinePlanner.Route.MANUAL : LinePlanner.Route.DEEP;
+        var drawing = design(product, product.count(), route);
+        drawing.putString("Site", account.site);
+        drawing.putUUID("Owner", account.customer);
+        drawing.putUUID("Contract", account.line().getUUID("Id"));
+        set(paper, drawing);
+    }
+
     private static int tier(ServerLevel level, BlockPos pos) {
         var be = level.getBlockEntity(pos);
         if (be instanceof ForgingArrayBlockEntity f) return f.freshCheck().tier().ordinal();
@@ -102,7 +136,8 @@ public final class WorkshopBlueprint extends Item {
         return true;
     }
 
-    private record Site(List<Cell> cells, Map<BlockPos,CompoundTag> ports, List<FixedAssembly> mines) {}
+    private record Site(List<Cell> cells, Map<BlockPos,CompoundTag> ports, List<FixedAssembly> mines,
+                        Map<ArrayBlueprint,Integer> arrays) {}
 
     private static Site expand(CompoundTag data, BlockPos anchor) {
         var rows = data.getList(LAYOUT, Tag.TAG_COMPOUND);
@@ -111,6 +146,7 @@ public final class WorkshopBlueprint extends Item {
         var cells = new LinkedHashMap<BlockPos,Cell>();
         var ports = new HashMap<BlockPos,CompoundTag>();
         var mines = new ArrayList<FixedAssembly>();
+        var arrays = new LinkedHashMap<ArrayBlueprint,Integer>();
         for (var element : rows) {
             var row = (CompoundTag)element;
             var offset = BlockPos.of(row.getLong("Offset"));
@@ -132,7 +168,9 @@ public final class WorkshopBlueprint extends Item {
             } else if (family != null) {
                 int tier = row.getInt("Tier");
                 if (tier < 1 || tier > ArrayBlueprint.MAX_TIER) return null;
-                group = new ArrayBlueprint(family, pos, front).cells(tier);
+                var array = new ArrayBlueprint(family, pos, front);
+                arrays.put(array, tier);
+                group = array.cells(tier);
             } else if (ProductionKind.controller(state) == ProductionKind.MINE) {
                 var mine = FixedAssembly.production(ProductionKind.MINE, pos, front);
                 mines.add(mine);
@@ -150,7 +188,7 @@ public final class WorkshopBlueprint extends Item {
             if (cells.size() > 2048) return null;
         }
         if (!cells.containsKey(anchor) || !(cells.get(anchor).state().getBlock() instanceof MachineBlock)) return null;
-        return new Site(List.copyOf(cells.values()), ports, mines);
+        return new Site(List.copyOf(cells.values()), ports, mines, arrays);
     }
 
     public static List<Cell> preview(ItemStack paper, Level level) {
@@ -194,7 +232,18 @@ public final class WorkshopBlueprint extends Item {
             tell(player, "潜行右键设备记录产线，或在工坊订购图纸");
             return InteractionResult.CONSUME;
         }
-        var anchor = clicked.relative(ctx.getClickedFace());
+        var contract = WorkshopContracts.verify(player, tag);
+        if (tag.contains("Contract")) {
+            if (contract == null || !WorkshopContracts.layout(contract).build().equals(tag.get(LAYOUT))) {
+                tell(player, "迁建凭据无效或设备已交付");
+                return InteractionResult.CONSUME;
+            }
+            if (!IndustryOutputs.known(player, contract.installed())) {
+                tell(player, "请先达到对应境界并学会目标器谱");
+                return InteractionResult.CONSUME;
+            }
+        }
+        var anchor = machine == null ? clicked.relative(ctx.getClickedFace()) : machine.getBlockPos();
         String dimension = level.dimension().location().toString();
         boolean commit = tag.contains(ANCHOR) && tag.getLong(ANCHOR) == anchor.asLong()
                 && dimension.equals(tag.getString(DIM)) && !player.isShiftKeyDown();
@@ -216,7 +265,8 @@ public final class WorkshopBlueprint extends Item {
         }
         var plugins = new HashMap<BlockPos,Map<Item,Integer>>();
         site.ports.forEach((pos, filter) -> plugins.put(pos, LogisticsNetwork.portSettings(level,pos,filter,false)));
-        var plan = new WorkshopSite(player, site.cells, paper, plugins, Map.of());
+        var prepaid = contract == null ? Map.<Item,Integer>of() : WorkshopContracts.parts(site.cells);
+        var plan = new WorkshopSite(player, site.cells, paper, plugins, prepaid, site.arrays);
         if (plan.status() == Status.SHORT) {
             var text = Component.literal("还缺：");
             plan.missing().forEach((item,n) -> text.append(item.getDescription()).append(" ×"+n+"  "));
@@ -225,12 +275,13 @@ public final class WorkshopBlueprint extends Item {
             player.displayClientMessage(plan.status().label(),true);
         } else if (!commit) {
             tell(player, "需放置 " + plan.additions().size() + " 格，潜行右键旋转，再点原处搭建");
-        } else if (plan.additions().isEmpty()) {
+        } else if (plan.additions().isEmpty() && contract == null) {
             tell(player, "当前位置已有整线");
         } else {
             var result = plan.place(player,
                     () -> player.getItemInHand(ctx.getHand()) == paper && player.isAlive() && player.level() == level
-                            && player.canInteractWithBlock(clicked,1) && level.mayInteract(player, anchor),
+                            && player.canInteractWithBlock(clicked,1) && level.mayInteract(player, anchor)
+                            && (contract == null || WorkshopContracts.verify(player, tag) != null),
                     () -> MachineBlock.root(level,anchor) != null && site.mines.stream().allMatch(m -> m.complete().test(level)),
                     () -> {
                         for (var cell : plan.additions()) {
@@ -243,6 +294,12 @@ public final class WorkshopBlueprint extends Item {
                         var root = MachineBlock.root(level,anchor);
                         if (root != null && !root.applyProgram(player,tag.getCompound(PROGRAM)))
                             tell(player, "设备已安装。绑定傀儡、学会器谱后，用图纸右键主机载入工单");
+                        if (contract != null) {
+                            WorkshopContracts.finish(player, contract, prepaid, plan.additions());
+                            tag.remove("Contract");
+                            tag.remove("Owner");
+                            tag.remove("Site");
+                        }
                         tag.remove(ANCHOR);
                         tag.remove(DIM);
                         set(paper, tag);
@@ -258,7 +315,7 @@ public final class WorkshopBlueprint extends Item {
         else {
             lines.add(Component.literal("已记录 " + tag.getList(LAYOUT, Tag.TAG_COMPOUND).size() + " 处工位和管线"));
             lines.add(Component.literal("右键地面预览，潜行右键旋转，再点确认"));
-            lines.add(Component.literal("右键已有主机只套用工单"));
+            lines.add(Component.literal(tag.contains("Contract") ? "迁建凭据，仅限签约人使用一次" : "右键已有主机只套用工单"));
         }
     }
 }

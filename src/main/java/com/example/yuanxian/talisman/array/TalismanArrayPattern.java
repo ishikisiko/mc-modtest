@@ -56,6 +56,10 @@ public final class TalismanArrayPattern {
     }
 
     /** Only live loaded cores can own a physical port. Ambiguous ports cannot transfer. */
+    public static TalismanArrayEntity lineOwner(Level level, BlockPos pos, Part part) {
+        return visitNearby(level, pos, owner -> matchesCell(owner, pos, part, true));
+    }
+
     static TalismanArrayEntity portOwner(Level level, BlockPos pos) {
         if (level.isClientSide() || !level.hasChunkAt(pos)) return null;
         var owners = new java.util.ArrayList<TalismanArrayEntity>(2);

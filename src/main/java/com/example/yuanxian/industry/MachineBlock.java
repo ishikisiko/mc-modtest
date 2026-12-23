@@ -60,6 +60,11 @@ public final class MachineBlock extends Block implements EntityBlock {
                 ? machine : null;
     }
 
+    public static boolean mayReuse(ServerPlayer player, BlockPos pos) {
+        var existing = root(player.level(), pos);
+        return existing != null && existing.ownedBy(player) && !existing.busy();
+    }
+
     @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         var state = defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
         var level = ctx.getLevel();

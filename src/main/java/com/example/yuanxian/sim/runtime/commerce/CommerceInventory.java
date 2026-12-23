@@ -101,6 +101,8 @@ public final class CommerceInventory {
     private static OrderPlan failedOrder(String result) { return new OrderPlan(result, List.of(), Map.of(), 0); }
 
     public static int orderGrade(ItemStack stack, String kind) {
+        if (stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY).contains("YxCommission")) return 0;
         return switch (kind) {
             case "material" -> 1;
             case "pill" -> stack.getOrDefault(ModDataComponents.PILL_QUALITY.get(), 1);

@@ -138,4 +138,12 @@ public final class IndustryRules {
     public static IndustrialRecipe recipe(String id) { return Book.BY_ID.get(id); }
     public static DingCrafting.Recipe equipment(IndustrialRecipe step) { return Book.EQUIPMENT.get(step.id()); }
     public static LinePlanner planner() { return Book.PLANNER; }
+
+    static List<IndustrialRecipe> suit(IndustrialRecipe selection) {
+        if (!selection.equipment()) return List.of();
+        var metal = equipment(selection).definition().infusionMaterial();
+        return recipes().stream().filter(IndustrialRecipe::equipment)
+                .filter(s -> equipment(s).craft().armor() && equipment(s).definition().infusionMaterial().equals(metal))
+                .toList();
+    }
 }

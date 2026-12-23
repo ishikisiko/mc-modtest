@@ -34,6 +34,8 @@ final class MachineBuffer extends SimpleContainer {
                 .filter(k -> k.startsWith("#")).collect(Collectors.toUnmodifiableSet());
     }
 
+    static Set<String> tags() { return Tags.KEYS; }
+
     static boolean protectedCore(ItemStack stack) {
         return BeastMaterialRules.bundled().find(IndustryRules.id(stack)).filter(v -> v.family().equals("beast_core")
                 && (v.rarity().equals("rare") || v.rarity().equals("legendary"))).isPresent();

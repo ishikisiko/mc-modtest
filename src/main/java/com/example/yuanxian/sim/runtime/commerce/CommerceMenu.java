@@ -83,6 +83,15 @@ public final class CommerceMenu extends AbstractContainerMenu {
     private void result(String value){int i=STATUS.indexOf(value);data.set(1,i<0?STATUS.indexOf("unavailable"):i);}
     @Override public boolean stillValid(Player player){return player==inventory.player&&(player.level().isClientSide()
             ||player instanceof ServerPlayer server&&NpcCommerce.valid(server,npc,WorldSimRuntime.sim().orElse(null)));}
+    public boolean smith() { return offers.getFirst().role().equals("smith"); }
+    public boolean workshopAvailable() { return smith() || offers.getFirst().role().equals("herbalist"); }
+
+    @Override public boolean clickMenuButton(Player player, int id) {
+        return id == 0 && player instanceof ServerPlayer server && player.containerMenu == this
+                && workshopAvailable() && stillValid(player)
+                && com.example.yuanxian.industry.CommissionMenu.open(server, npc);
+    }
+
     public void act(ServerPlayer player,CommerceIntentPayload intent) {
         if(player!=inventory.player||player.containerMenu!=this||intent.menuId()!=containerId
                 ||intent.token()!=token||intent.sequence()!=sequence()||intent.offer()>=offers.size()+orders.size()+supply.size() || intent.quantity()>maxQuantity)return;

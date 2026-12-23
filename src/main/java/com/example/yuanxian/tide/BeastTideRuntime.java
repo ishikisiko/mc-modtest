@@ -765,10 +765,9 @@ public final class BeastTideRuntime {
                 : rules.building().contains(item) ? "building" : "";
         if (city == null || sim == null || category.isEmpty())
             return fail(player.createCommandSourceStack(), "请在州城内手持补给，例如灵叶、铁锭或石砖。");
-        if (!sim.townReserve(city.cityId(), category, 1, () -> {
-            if (!player.isCreative()) player.getMainHandItem().shrink(1);
-            return true;
-        })) return fail(player.createCommandSourceStack(), "该项储备已满，或城镇尚未登记。");
+        if (!sim.townReserve(city.cityId(), category, 1,
+                () -> com.example.yuanxian.industry.WorkshopFreight.supply(player, item)))
+            return fail(player.createCommandSourceStack(), "请核对城镇储备和收取货款的背包空间。");
         var level = player.serverLevel();
         var data = TideSavedData.get(level);
         if (category.equals("building")) {

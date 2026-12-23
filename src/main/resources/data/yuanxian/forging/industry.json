@@ -1396,7 +1396,7 @@
     {
       "id": "xuantie_ingot_sand",
       "station": "blast",
-      "realm": 0,
+      "realm": 1,
       "seconds": 5,
       "watts": 0,
       "route": "sand",
@@ -1411,7 +1411,7 @@
     {
       "id": "tin_ingot_sand",
       "station": "blast",
-      "realm": 0,
+      "realm": 1,
       "seconds": 5,
       "watts": 0,
       "route": "sand",
@@ -1426,7 +1426,7 @@
     {
       "id": "silver_ingot_sand",
       "station": "blast",
-      "realm": 0,
+      "realm": 1,
       "seconds": 5,
       "watts": 0,
       "route": "sand",
@@ -1441,7 +1441,7 @@
     {
       "id": "cold_iron_ingot_sand",
       "station": "blast",
-      "realm": 0,
+      "realm": 1,
       "seconds": 5,
       "watts": 0,
       "route": "sand",
@@ -1456,7 +1456,7 @@
     {
       "id": "meteoric_iron_ingot_sand",
       "station": "blast",
-      "realm": 0,
+      "realm": 1,
       "seconds": 5,
       "watts": 0,
       "route": "sand",
@@ -1486,7 +1486,7 @@
     {
       "id": "blood_spirit_ingot_sand",
       "station": "forge",
-      "realm": 0,
+      "realm": 1,
       "seconds": 14,
       "watts": 8,
       "route": "sand",

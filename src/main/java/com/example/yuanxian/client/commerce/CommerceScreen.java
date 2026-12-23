@@ -43,6 +43,12 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
     @Override protected void init() {
         String value=quantity==null?"1":quantity.getValue();
         super.init();actions.clear();chooseGoods.clear();
+        if (menu.workshopAvailable()) {
+            control(MachineArt.Part.BOOK, 228, 17, 64, 17, Component.literal(menu.smith() ? "工坊委托" : "药铺货单"), b -> {
+                if (minecraft != null && minecraft.gameMode != null)
+                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+            });
+        }
         for(int i=0;i<ROWS;i++) {
             final int row=i;
             actions.add(control(MachineArt.Part.SEAL, 244, ROW_Y+menu.filterOffset()+i*20, 48, 18,
@@ -278,7 +284,7 @@ public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
             g.fill(210, 31, 210+width, 34, 0xFF547654);
         }
         var coins=CommerceInventory.balance(com.example.yuanxian.spiritstone.SpiritStoneSources.open(minecraft.player).copies(),menu.currency());
-        g.drawString(font,font.plainSubstrByWidth(Component.translatable(KEY+"coins",coins.toString()).getString()+"   江湖声望："+menu.reputation(),284),8,23,MachineArt.MUTED,false);
+        g.drawString(font,font.plainSubstrByWidth(Component.translatable(KEY+"coins",coins.toString()).getString()+"   江湖声望："+menu.reputation(),menu.workshopAvailable() ? 216 : 284),8,23,MachineArt.MUTED,false);
 
         g.drawString(font,(page+1)+"/"+Math.max(1,(visibleOffers.size()+ROWS-1)/ROWS),235,127+menu.filterOffset(),MachineArt.INK,false);
         String state = amount()==0&&quantity.active ? "invalid_quantity" : menu.status();

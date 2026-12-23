@@ -41,13 +41,15 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
         IDLE("待命"), RUNNING("加工中"), PAUSED("已暂停"), STOCKED("备货充足"), FUEL("缺下品灵石"),
         BLOCKED("出料仓已满"), STATION("缺工位"), BUSY("工位占用"), POWER("功率不足"),
         MISSING("还缺"), UNLOADED("设备不完整"), WORKER("傀儡未就位"), LIMIT("工单已满"),
-        LOCKED("境界或技艺不足"), OWNER("需本人授权"), BUFFER("中间仓已满"), PURCHASE("等待采购");
+        LOCKED("境界或技艺不足"), OWNER("需本人授权"), BUFFER("中间仓已满"), PURCHASE("等待采购"), PRICE("超过采购限价"),
+        BUDGET("采购预算不足"), PAYMENT("请核对采购灵石和找零");
         final String text;
         State(String text) { this.text = text; }
     }
     private static final Set<String> RETURNS = Set.of("yuanxian:ore_sludge", "yuanxian:herbal_residue",
             "yuanxian:amber_oil", IndustryRules.WARM);
     final MachineBuffer inventory = new MachineBuffer(this);
+    final Procurement purchase = new Procurement();
     final List<ProductionOrder> orders = new ArrayList<>();
     final List<WorkBatch> running = new ArrayList<>();
     final Map<String,Integer> floors = new LinkedHashMap<>();
@@ -64,6 +66,7 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
     MachineEntity(BlockPos pos, BlockState state) { super(IndustryContent.ENTITY.get(), pos, state); }
     IndustryRules.Machine spec() { return ((MachineBlock) getBlockState().getBlock()).spec; }
     Direction sidePort() { return getBlockState().getValue(MachineBlock.FACING).getClockWise(); }
+    boolean ownedBy(ServerPlayer player) { return player.getUUID().equals(owner); }
     boolean sameOwner(MachineEntity other) { return owner != null && owner.equals(other.owner); }
     boolean busy() { return !running.isEmpty() || !orders.isEmpty() && !paused; }
     int floor(String item) { return floors.getOrDefault(item, 0); }
@@ -84,7 +87,10 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
     void placed(ServerPlayer player) {
         if (!player.getUUID().equals(owner)) {
             worker = null;
+            staff = 0;
             orders.clear();
+            floors.clear();
+            purchase.stop();
             clearance = IndustryRules.realm(player);
         }
         owner = player.getUUID();
@@ -113,6 +119,7 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
     boolean hasWorker() { return worker != null; }
 
     void releaseWorker() {
+        purchase.stop();
         worker = null;
         staff = 0;
         orders.removeIf(order -> order.low != 0);
@@ -188,10 +195,7 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
 
     boolean suit(ServerPlayer player, IndustrialRecipe selection) {
         if (!selection.equipment() || grade() < 3 || orders.size()+4 > limit()) return report(player, State.WORKER);
-        var material = IndustryRules.equipment(selection).definition().infusionMaterial();
-        var set = IndustryRules.recipes().stream().filter(IndustrialRecipe::equipment)
-                .filter(s -> IndustryRules.equipment(s).craft().armor()
-                        && IndustryRules.equipment(s).definition().infusionMaterial().equals(material)).toList();
+        var set = IndustryRules.suit(selection);
         if (set.size() != 4 || set.stream().anyMatch(s -> !IndustryOutputs.known(player, s))) return report(player, State.LOCKED);
         for (var recipe : set) enqueue(player, recipe, 1, 0);
         return true;
@@ -339,11 +343,25 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
         int size = orders.size();
         if (size == 0 || running.size() >= network.size()) return;
         var store = new MachineBuffer.Supply(inventory, warehouse, floors);
+        boolean recycle = IndustryRules.planner().producers(IndustryRules.COLD).stream()
+                .anyMatch(r -> r.route().equals("return") && r.realm() <= clearance && network.supports(r));
+        boolean purchased = false;
         for (int n = 0; n < size; n++) {
             var order = orders.get((cursor + n) % size);
             int wanted = order.required(present(order.step.product(), store));
             if (wanted == 0) continue;
-            var plan = IndustryRules.planner().plan(List.of(new LinePlanner.Request(order.step, wanted)), projected(store), route);
+            var plan = IndustryRules.planner().plan(List.of(new LinePlanner.Request(order.step, wanted)), projected(store), route, recycle);
+            if (!purchased && staff == 4 && purchase.remaining > 0 && !plan.missing().isEmpty()
+                    && route != LinePlanner.Route.MANUAL && plan.batches().keySet().stream().allMatch(network::supports)) {
+                var actor = server.getServer().getPlayerList().getPlayer(owner);
+                var result = purchase.deliver(actor, inventory, plan.missing());
+                if (result != null) {
+                    purchased = true;
+                    waitFor(result, order.step, 0);
+                    store = new MachineBuffer.Supply(inventory, warehouse, floors);
+                    setChanged();
+                }
+            }
             for (var pair : plan.batches().entrySet()) {
                 var step = pair.getKey();
                 boolean finalStep = step == order.step;
@@ -436,6 +454,7 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
         tag.putLong("Serial", serial);
         tag.putBoolean("Paused", paused);
         tag.put("Program", program());
+        tag.put("Purchase", purchase.save());
         var batches = new ListTag();
         for (var batch : running) batches.add(batch.save(lookup));
         tag.put("Batches", batches);
@@ -458,6 +477,7 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
         int[] saved = tag.getIntArray("Resonance");
         if (saved.length == resonance.length) System.arraycopy(saved, 0, resonance, 0, saved.length);
         readProgram(tag.getCompound("Program"));
+        purchase.load(tag.getCompound("Purchase"));
         running.clear();
         for (var row : tag.getList("Batches", Tag.TAG_COMPOUND)) {
             var batch = WorkBatch.load((CompoundTag) row, lookup);

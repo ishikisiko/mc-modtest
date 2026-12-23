@@ -33,13 +33,13 @@
     "yuanxian:alchemy_array_return_pipe",
     "yuanxian:alchemy_array_condenser",
     "yuanxian:alchemy_array_sorting_tray",
-    "yuanxian:tin_ore",
-    "yuanxian:silver_ore",
     "yuanxian:rolling_mill",
     "yuanxian:ore_grinder",
     "yuanxian:extraction_kettle",
     "yuanxian:plating_bath",
     "yuanxian:etching_table",
-    "yuanxian:crystal_tower"
+    "yuanxian:crystal_tower",
+    "yuanxian:tin_ore",
+    "yuanxian:silver_ore"
   ]
 }

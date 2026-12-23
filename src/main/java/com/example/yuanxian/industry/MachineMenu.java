@@ -16,8 +16,9 @@ import net.minecraft.world.item.ItemStack;
 
 public final class MachineMenu extends AbstractContainerMenu {
     public static final int SELECT = 1000, REMOVE = 500, COUNT = 2000, LOW = 3000;
-    public static final int ADD = 1, PAUSE = 2, ROUTE = 3, FLOOR = 4, SET = 5, RELEASE = 6, CLEAR_FLOOR = 7;
-    public static final int DISPLAY = 8, QUEUE = 24, CELLS = QUEUE + DISPLAY * 3;
+    public static final int ADD = 1, PAUSE = 2, ROUTE = 3, FLOOR = 4, SET = 5, RELEASE = 6, CLEAR_FLOOR = 7, DESIGN = 8;
+    public static final int BUY = 4096, STOP = 9, MAX_BUDGET = TradeRates.RATES.budgetCap();
+    public static final int DISPLAY = 8, QUEUE = 27, CELLS = QUEUE + DISPLAY * 3;
     public static final int FUEL = MachineBuffer.FUEL, CORE = MachineBuffer.CORE, BOOST = MachineBuffer.BOOST;
     private final MachineEntity root;
     private final Inventory inventory;
@@ -105,10 +106,15 @@ public final class MachineMenu extends AbstractContainerMenu {
             case 21 -> root.busy() ? 1 : 0;
             case 22 -> java.util.Arrays.stream(root.resonance).sum();
             case 23 -> root.hasWorker() ? 1 : 0;
+            case 24 -> root.purchase.limit;
+            case 25 -> root.purchase.remaining & 65535;
+            case 26 -> root.purchase.remaining >>> 16;
             default -> 0;
         };
     }
     public int value(int key) { return data.get(key); }
+    public int budget() { return (value(25) & 65535) | (value(26) << 16); }
+    public static int purchase(int unit, int budget) { return BUY + unit * (MAX_BUDGET + 1) + budget; }
     public int selectedIndex() { return value(1); }
     public IndustrialRecipe selection() { return book.get(Math.clamp(selectedIndex(), 0, book.size()-1)); }
     public boolean busy() { return value(21) > 0; }
@@ -140,7 +146,15 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     @Override public boolean clickMenuButton(Player player, int button) {
         if (root == null || !(player instanceof ServerPlayer server) || server.containerMenu != this || !stillValid(server)) return false;
-        if (button >= SELECT && button < SELECT + book.size()) {
+        if (button == STOP || button >= BUY) {
+            if (!root.ownedBy(server)) return false;
+            if (button == STOP) root.purchase.stop();
+            else if (root.grade() != 4 || !root.purchase.authorize(server, (button - BUY) / (MAX_BUDGET + 1),
+                    (button - BUY) % (MAX_BUDGET + 1))) {
+                player.displayClientMessage(Component.literal("请先在铁匠铺的工坊委托页指定采购地，并绑定四阶傀儡"), true);
+                return false;
+            }
+        } else if (button >= SELECT && button < SELECT + book.size()) {
             selection = button-SELECT;
             amount = selection().count();
             minimum = 0;
@@ -163,6 +177,10 @@ public final class MachineMenu extends AbstractContainerMenu {
                 }
                 case CLEAR_FLOOR -> root.floors.remove(selection().product());
                 case RELEASE -> root.releaseWorker();
+                case DESIGN -> {
+                    boolean copied = WorkshopBlueprint.writeBlank(server, selection(), amount, root.route);
+                    server.displayClientMessage(Component.literal(copied ? "已将所需工位和工单写入图纸" : "背包中需要一张空白工坊图纸"), true);
+                }
                 default -> { return false; }
             }
         }

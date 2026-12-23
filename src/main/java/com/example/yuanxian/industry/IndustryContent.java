@@ -62,6 +62,9 @@ public final class IndustryContent {
     public static final Supplier<MenuType<MachineMenu>> MENU = MENUS.register("workshop_machine",
             () -> new MenuType<>(MachineMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final Supplier<MenuType<CommissionMenu>> COMMISSION = MENUS.register("workshop_commission",
+            () -> new MenuType<>(CommissionMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     private IndustryContent() {}
     private static Block[] blocks() { return MACHINES.values().stream().map(Supplier::get).toArray(Block[]::new); }
 
@@ -73,6 +76,7 @@ public final class IndustryContent {
         TABS.register(bus);
         bus.addListener(IndustryContent::capabilities);
         NeoForge.EVENT_BUS.addListener(IndustryContent::lightning);
+        NeoForge.EVENT_BUS.addListener(WorkshopLedger::tick);
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {

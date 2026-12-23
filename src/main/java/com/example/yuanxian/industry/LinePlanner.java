@@ -21,7 +21,7 @@ public final class LinePlanner {
         }
     }
     public record Plan(Map<IndustrialRecipe,Integer> batches, Map<String,Integer> missing,
-                       Map<String,Integer> surplus) {
+                       Map<String,Integer> surplus, Map<String,Integer> supplied) {
         public int energy() {
             int total = 0;
             for (var entry : batches.entrySet()) {
@@ -49,25 +49,38 @@ public final class LinePlanner {
     }
 
     public Plan plan(List<Request> orders, Map<String,Integer> inventory, Route route) {
-        var state = new Expansion(inventory, route);
+        int realm = orders.stream().mapToInt(order -> order.recipe().realm()).max().orElse(0);
+        boolean recycle = producers(IndustryRules.COLD).stream().anyMatch(r -> r.route().equals("return") && r.realm() <= realm);
+        return plan(orders, inventory, route, recycle);
+    }
+
+    Plan plan(List<Request> orders, Map<String,Integer> inventory, Route route, boolean recycle) {
+        var state = new Expansion(inventory, route, recycle);
         for (var order : orders) {
             var recipe = order.recipe();
             state.make(recipe, Math.ceilDiv(order.amount(), recipe.count()));
             state.take(recipe.product(), order.amount());
         }
-        state.stock.values().removeIf(v -> v == 0);
+        // Unused customer inventory is not a by-product of the order.
+        state.original.forEach((key, count) -> state.stock.computeIfPresent(key, (k,n) -> n - count));
+        state.stock.values().removeIf(v -> v <= 0);
         return new Plan(Collections.unmodifiableMap(state.batches), Collections.unmodifiableMap(state.missing),
-                Collections.unmodifiableMap(state.stock));
+                Collections.unmodifiableMap(state.stock), Collections.unmodifiableMap(state.supplied));
     }
 
     private final class Expansion {
+        private final Map<String,Integer> supplied = new LinkedHashMap<>();
+        private final Map<String,Integer> original;
         private final Route route;
+        private final boolean recycle;
         private final Map<String,Integer> stock;
         private final Set<String> visiting = new HashSet<>();
         private final Map<IndustrialRecipe,Integer> batches = new LinkedHashMap<>();
         private final Map<String,Integer> missing = new LinkedHashMap<>();
 
-        Expansion(Map<String,Integer> inventory, Route route) {
+        Expansion(Map<String,Integer> inventory, Route route, boolean recycle) {
+            this.recycle = recycle;
+            original = new LinkedHashMap<>(inventory);
             this.stock = new LinkedHashMap<>(inventory);
             this.route = route;
         }
@@ -88,7 +101,7 @@ public final class LinePlanner {
             for (var candidate : choices) {
                 if (visiting.contains(candidate.id())) continue;
                 if (candidate.route().equals("return")) {
-                    if (available(IndustryRules.WARM) > 0) return candidate;
+                    if (recycle && available(IndustryRules.WARM) > 0) return candidate;
                     continue;
                 }
                 boolean ready = candidate.inputs().entrySet().stream()
@@ -110,6 +123,11 @@ public final class LinePlanner {
 
         void need(String id, int units) {
             int left = take(id, units);
+            int used = Math.min(units - left, original.getOrDefault(id, 0));
+            if (used > 0) {
+                supplied.merge(id, used, Math::addExact);
+                original.put(id, original.get(id)-used);
+            }
             while (left > 0) {
                 var recipe = choose(id);
                 if (recipe == null) {
@@ -127,7 +145,7 @@ public final class LinePlanner {
 
         void make(IndustrialRecipe step, int count) {
             if (!visiting.add(step.id())) throw new IllegalStateException("Circular production " + step.id());
-            // Each batch returns the same container, allowing one bucket to feed successive batches.
+            // Recycling a warmed charge between batches avoids buying the entire run up front.
             int chunk = step.outputs().containsKey(IndustryRules.WARM) ? 1 : count;
             for (int i = 0; i < count; i += chunk) {
                 step.inputs().forEach((id, amount) -> need(id, Math.multiplyExact(amount, chunk)));

@@ -28,8 +28,7 @@ final class WorkshopNetwork {
         boolean supports(IndustrialRecipe recipe) {
             if (!type.equals(recipe.station())) return false;
             if (!type.equals("forge")) return true;
-            int required = Math.max(IndustryRules.tier(recipe.realm()), recipe.equipment() ? 1 : 0);
-            return tier >= required;
+            return tier >= WorkshopLayout.requiredTier(recipe);
         }
 
         boolean charged(IndustrialRecipe step) {
@@ -107,10 +106,24 @@ final class WorkshopNetwork {
                         queue.add(new Visit(forge.getBlockPos(), visit.distance+1));
                     continue;
                 }
+                if (state.getBlock() instanceof com.example.yuanxian.talisman.array.TalismanArrayBlock array
+                        && !(level.getBlockEntity(pos) instanceof TalismanArrayEntity)) {
+                    var owner = com.example.yuanxian.talisman.array.TalismanArrayPattern.lineOwner(level, pos, array.role());
+                    if (owner != null && visited.add(owner.getBlockPos()))
+                        queue.add(new Visit(owner.getBlockPos(), visit.distance+1));
+                    continue;
+                }
+                if (state.is(net.minecraft.world.level.block.Blocks.BARREL)) {
+                    if (visit.distance > 0) connected.put(pos, state);
+                    continue;
+                }
                 String key = TYPES.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
                 if (key == null) continue;
                 var entity = level.getBlockEntity(pos);
                 int tier = 0, lanes = 1;
+                if (key.equals("mining") && !com.example.yuanxian.production.ProductionKind.MINE.formed(
+                        level, pos, state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)))
+                    continue;
                 if (entity instanceof ForgingArrayBlockEntity forge) {
                     if (!forge.formed()) continue;
                     tier = forge.tier().ordinal();
