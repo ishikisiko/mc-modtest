@@ -5,6 +5,7 @@ python3 -m tools.wilderness_landmarks.field_check 工作目录 --server 已安�
 import argparse
 from collections import Counter
 import json
+from math import floor
 from pathlib import Path
 import re
 import shutil
@@ -198,6 +199,19 @@ def compare(site, form, world):
                 ground, *room = [SOFT.search(parse(world(ox+a, oy+y+h, oz+b))[0]) for h in (-1, 0, 1)]
                 if ground or not all(room):
                     pits.append([x, z])
+    # 载台从下站滑到上站，途中除了自家构件不能有别的方块。
+    if "lift_low_center" in form["markers"]:
+        low, high = (form["markers"][k] for k in ("lift_low_center", "lift_high_center"))
+        steps, swept = 8*(high[1]-low[1]), set()
+        for n in range(steps+1):
+            x, y, z = (a+(b-a)*n/steps for a, b in zip(low, high))
+            swept |= {(u, h, v) for u in range(floor(x-.99), floor(x+1.99)+1) for v in range(floor(z-.99), floor(z+1.99)+1)
+                      for h in range(floor(y-.25), floor(y+2.05)+1)}
+        for x, y, z in sorted(swept):
+            a, b = place(x, z)
+            state = world(ox+a, oy+y, oz+b)
+            if (a, y, b) not in own and parse(state)[0] not in ("minecraft:air", "minecraft:cave_air"):
+                wrong.append([x, y, z, "载台行程", state])
     around = {}
     sx, sz = (d, w) if quarter % 2 else (w, d)
     top = max(b[1] for b in form["blocks"]) + 2
