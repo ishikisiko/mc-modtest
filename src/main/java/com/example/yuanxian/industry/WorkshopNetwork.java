@@ -160,11 +160,10 @@ final class WorkshopNetwork {
             if (current.distance >= distance) continue;
             for (var side : Direction.values()) {
                 var pos = current.pos.relative(side);
-                if (pos.equals(end)) return true;
                 var state = connected.get(pos);
-                if (state != null && LogisticsNetwork.pipe(state) && seen.add(pos)
-                        && LogisticsNetwork.lineStep(connected.get(current.pos), side, state))
-                    queue.add(new Visit(pos, current.distance + 1));
+                if (state == null || !LogisticsNetwork.lineStep(connected.get(current.pos), side, state)) continue;
+                if (pos.equals(end)) return true;
+                if (LogisticsNetwork.pipe(state) && seen.add(pos)) queue.add(new Visit(pos, current.distance + 1));
             }
         }
         return false;

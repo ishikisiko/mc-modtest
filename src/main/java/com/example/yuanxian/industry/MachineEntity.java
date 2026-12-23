@@ -69,6 +69,10 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
     boolean ownedBy(ServerPlayer player) { return player.getUUID().equals(owner); }
     boolean sameOwner(MachineEntity other) { return owner != null && owner.equals(other.owner); }
     boolean busy() { return !running.isEmpty() || !orders.isEmpty() && !paused; }
+    boolean packed() {
+        return !inventory.isEmpty() || !running.isEmpty() || !orders.isEmpty() || !floors.isEmpty()
+                || energy > 0 || lightning > 0 || heat > 0 || sealPower > 0 || Arrays.stream(resonance).anyMatch(v -> v > 0);
+    }
     int floor(String item) { return floors.getOrDefault(item, 0); }
     boolean canExport(String item) { return RETURNS.contains(item); }
     boolean hasCore() { return MachineBuffer.core(inventory.getItem(MachineBuffer.CORE), spec().element()); }
@@ -85,12 +89,12 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
     }
 
     void placed(ServerPlayer player) {
+        purchase.stop();
         if (!player.getUUID().equals(owner)) {
             worker = null;
             staff = 0;
             orders.clear();
             floors.clear();
-            purchase.stop();
             clearance = IndustryRules.realm(player);
         }
         owner = player.getUUID();
@@ -256,6 +260,19 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
         }
     }
 
+    LinePlanner.Plan preview(IndustrialRecipe step, int amount) {
+        var golem = operator();
+        Container warehouse = golem == null ? null : golem.lineStorage(owner, worldPosition);
+        var stock = new MachineBuffer.Supply(inventory, warehouse, floors);
+        return plan(step, amount, stock, new WorkshopNetwork((ServerLevel)level, this));
+    }
+
+    private LinePlanner.Plan plan(IndustrialRecipe step, int amount, MachineBuffer.Supply store, WorkshopNetwork network) {
+        boolean recycle = IndustryRules.planner().producers(IndustryRules.COLD).stream()
+                .anyMatch(r -> r.route().equals("return") && r.realm() <= clearance && network.supports(r));
+        return IndustryRules.planner().plan(List.of(new LinePlanner.Request(step, amount)), projected(store), route, recycle);
+    }
+
     private Map<String,Integer> projected(MachineBuffer.Supply store) {
         var counts = new HashMap<>(store.counts);
         for (var batch : running) {
@@ -343,14 +360,12 @@ public final class MachineEntity extends BlockEntity implements MenuProvider {
         int size = orders.size();
         if (size == 0 || running.size() >= network.size()) return;
         var store = new MachineBuffer.Supply(inventory, warehouse, floors);
-        boolean recycle = IndustryRules.planner().producers(IndustryRules.COLD).stream()
-                .anyMatch(r -> r.route().equals("return") && r.realm() <= clearance && network.supports(r));
         boolean purchased = false;
         for (int n = 0; n < size; n++) {
             var order = orders.get((cursor + n) % size);
             int wanted = order.required(present(order.step.product(), store));
             if (wanted == 0) continue;
-            var plan = IndustryRules.planner().plan(List.of(new LinePlanner.Request(order.step, wanted)), projected(store), route, recycle);
+            var plan = plan(order.step, wanted, store, network);
             if (!purchased && staff == 4 && purchase.remaining > 0 && !plan.missing().isEmpty()
                     && route != LinePlanner.Route.MANUAL && plan.batches().keySet().stream().allMatch(network::supports)) {
                 var actor = server.getServer().getPlayerList().getPlayer(owner);

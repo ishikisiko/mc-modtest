@@ -34,7 +34,8 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
     private MachineControl broker, accept, stop;
     private boolean buying;
     private MachineControl mode, previous, next, design, submit, pause, route, keep, suit, detach, lowDown, lowUp;
-    private int page;
+    private int page, materialPage;
+    private static final int MATERIAL_ROWS = 8;
     private boolean queue, local;
     private String currentStation = "";
 
@@ -194,6 +195,7 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
         keep.setMessage(Component.literal(menu.value(20) > 0 ? "解锁" : "保底"));
         keep.active = lowDown.active = lowUp.active = menu.value(13)>=2;
         submit.setMessage(Component.literal(menu.value(3)>0 ? "补货" : "下单"));
+        if (submit.isHovered()) updateSummary();
         suit.visible = !queue && menu.selection().equipment() && menu.value(13)>=3;
         detach.visible = queue && menu.value(23)>0;
         design.visible = !detach.visible && !suit.visible;
@@ -208,6 +210,19 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
         } else if (mx >= leftPos+6 && mx < leftPos+66 && my >= topPos+193 && my < topPos+210) {
             g.renderTooltip(font, Component.literal("按当前件数保留所选物品。已保留 " + menu.value(20) + " 件"), mx, my);
         }
+    }
+
+    private void updateSummary() {
+        int count = menu.value(MachineMenu.DETAILS);
+        int pages = Math.max(1, Math.ceilDiv(count, MATERIAL_ROWS));
+        materialPage = Math.clamp(materialPage, 0, pages - 1);
+        var summary = Component.literal("生产 " + menu.value(2) + " 件需 " + menu.value(MachineMenu.DETAILS + 1)
+                + " 道工序，标称 " + menu.estimatedEnergy() + " 工能");
+        summary.append(count == 0 ? "\n材料已齐" : "\n还缺以下材料");
+        int first = materialPage * MATERIAL_ROWS;
+        for (int i = first; i < Math.min(count, first + MATERIAL_ROWS); i++) summary.append("\n").append(menu.missing(i));
+        if (pages > 1) summary.append("\n滚轮翻页 " + (materialPage + 1) + "/" + pages);
+        submit.setTooltip(Tooltip.create(summary));
     }
 
     private void describe(GuiGraphics g, int index, int x, int y) {
@@ -260,7 +275,12 @@ public final class MachineScreen extends WorkstationScreen<MachineMenu> {
     private void draw(GuiGraphics g,String s,int x,int y,int max) { g.drawString(font,font.plainSubstrByWidth(s,max),x,y,MachineArt.INK,false); }
 
     @Override public boolean mouseScrolled(double x, double y, double dx, double dy) {
-        if (x >= leftPos+8 && x < leftPos+130 && y >= topPos+40 && y < topPos+134 && dy != 0) {
+        if (submit.isHovered() && dy != 0) {
+            materialPage += dy < 0 ? 1 : -1;
+            updateSummary();
+            return true;
+        }
+        if (!buying && x >= leftPos+8 && x < leftPos+130 && y >= topPos+40 && y < topPos+134 && dy != 0) {
             page = Math.clamp(page+(dy<0 ? 1 : -1),0,pages()-1);
             return true;
         }

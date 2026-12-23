@@ -116,7 +116,7 @@ public final class MachineBlock extends Block implements EntityBlock {
     @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         if (state.getValue(PART) != 0) return List.of();
         var stack = new ItemStack(this);
-        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof MachineEntity machine)
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof MachineEntity machine && machine.packed())
             machine.saveToItem(stack, params.getLevel().registryAccess());
         return List.of(stack);
     }

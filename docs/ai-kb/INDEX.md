@@ -118,6 +118,8 @@ Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription St
 
 炼器配方改稿：[去掉配方中的灵石](https://assets.ishiki333hhh.win/previews/forged-equipment-pricing/index.html#recipes)，可对比白青灵金、日魄乌金的新旧炉方和成品价格。
 
+工坊实装（0.222.0）：[操作入口](../../README.md#工坊流水线02220)；[工单、库存和设备](../../src/main/java/com/example/yuanxian/industry)、[工序和消耗](../../src/main/resources/data/yuanxian/forging/industry.json)、[材阶与采掘等级](../../src/main/resources/data/yuanxian/forging/material_grades.json)、[工坊报价](../../src/main/resources/data/yuanxian/forging/industry_trade.json)。制造资源由 `tools/gen_forging_assets.py` 输出，州城装备订单基价依新炉方折算。下方两份文稿保留讨论时的数值和例子，江湖榜换货和旧坊任务未确认，不在本版内容中。
+
 [工坊产线与装备材阶](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/)是设计稿，列出六种新设备与现有工位的配方分工，可[对照精简前后八张订单的工期](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/#compare)。[五境十五套装备数值](https://assets.ishiki333hhh.win/previews/ingot-production-20261223/#gear)以玄铁剑 6 攻、太虚无相剑 27 攻为两端，可查看 166 件装备的基础属性、特性及升档数值。[网页源文件](../features/previews/ingot-production-20261223.html)含五境定阶件、联产、五行供能和排程推演。
 
 [炼器委托与工坊包建](https://assets.ishiki333hhh.win/previews/workshop-commission-20261223/)讨论不自搭产线的玩法，比较按件代工、任务换货、以产抵款、留城托管和上门安装。[网页源文件](../features/previews/workshop-commission-20261223.html)含六机稿的十五种锭、八张工单和独立费用试算，均为提案。

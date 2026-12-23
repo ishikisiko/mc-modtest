@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.222.0
+
+- 新增锻轧机、筛磨机、萃炼釜、浸镀槽、刻阵台和凝晶塔。工单可以从目标成品逐层安排备料，沿用现有物流接口、传输管和机关傀儡。JEI 可查工位、材料、工时和副产物。
+- 工坊图纸支持记录整线、旋转预览和按清单搭建。州城铁匠铺提供按件委托、自备料、托管、包建和以锭抵款，药铺可办理货运。
+- 五境十五套装备按材阶调整基础属性。各境都有可直炼的入门锭；同境覆锻保留装备特性和磨损比例，跨境补铸后从新材料的档位继续。
+- 赤霞铜镐、乌曜金镐、紫霄雷髓镐分别达到钻石、下界合金、破岳级。庚金矿母和木珀树心需要破岳级，采掘站同样检查矿镐等级。
+- 下界两组远古残骸在新生成区块中的尝试次数均改为原来的四倍，矿脉大小和高度分布不变。
+
 ## 0.221.0
 
 - 妖丹分成金、木、水、火、土五行，共 80 种，各有图标。底色和丹纹看五行，丹的大小和丹晕看境界，丹纹亮度、光点和金边看稀有度。

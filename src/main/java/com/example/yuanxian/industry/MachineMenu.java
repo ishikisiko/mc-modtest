@@ -18,13 +18,17 @@ public final class MachineMenu extends AbstractContainerMenu {
     public static final int SELECT = 1000, REMOVE = 500, COUNT = 2000, LOW = 3000;
     public static final int ADD = 1, PAUSE = 2, ROUTE = 3, FLOOR = 4, SET = 5, RELEASE = 6, CLEAR_FLOOR = 7, DESIGN = 8;
     public static final int BUY = 4096, STOP = 9, MAX_BUDGET = TradeRates.RATES.budgetCap();
-    public static final int DISPLAY = 8, QUEUE = 27, CELLS = QUEUE + DISPLAY * 3;
+    public static final int DISPLAY = 8, QUEUE = 27, DETAILS = QUEUE + DISPLAY * 3;
+    private static final int MAX_MATERIALS = 80, CELLS = DETAILS + 4 + MAX_MATERIALS * 2;
     public static final int FUEL = MachineBuffer.FUEL, CORE = MachineBuffer.CORE, BOOST = MachineBuffer.BOOST;
     private final MachineEntity root;
     private final Inventory inventory;
     private final ContainerData data;
     private final List<IndustrialRecipe> book = IndustryRules.recipes();
+    private final List<String> materials = book.stream().flatMap(step -> step.inputs().keySet().stream()).distinct().sorted().toList();
+    private final int[] summary = new int[CELLS - DETAILS];
     private int selection, amount = 4, minimum;
+    private long lastPreview = Long.MIN_VALUE;
 
     public MachineMenu(int id, Inventory inventory) { this(id, inventory, null); }
 
@@ -41,6 +45,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         if (root != null) {
             selection = root.orders.isEmpty() ? firstLocal(root.spec().id()) : book.indexOf(root.orders.getFirst().step);
             amount = book.get(selection).count();
+            updatePreview();
         }
         for (int i = 0; i < MachineBuffer.SIZE; i++) {
             int index = i;
@@ -70,7 +75,39 @@ public final class MachineMenu extends AbstractContainerMenu {
         return 0;
     }
 
+    private void updatePreview() {
+        var plan = root.preview(selection(), amount);
+        int power = plan.energy();
+        summary[0] = Math.min(MAX_MATERIALS, plan.missing().size());
+        summary[1] = plan.batches().size();
+        summary[2] = power & 65535;
+        summary[3] = power >>> 16;
+        int slot = 4;
+        for (var entry : plan.missing().entrySet()) {
+            if (slot >= summary.length) break;
+            summary[slot++] = materials.indexOf(entry.getKey());
+            summary[slot++] = Math.min(65535, entry.getValue());
+        }
+        lastPreview = inventory.player.level().getGameTime();
+    }
+
+    public int estimatedEnergy() { return (value(DETAILS+2) & 65535) | value(DETAILS+3) << 16; }
+
+    public Component missing(int index) {
+        int slot = DETAILS + 4 + index * 2;
+        String key = materials.get(value(slot));
+        return com.example.yuanxian.forging.ForgingIngredients.description(key).copy()
+                .append(" ×" + (value(slot + 1) & 65535));
+    }
+
+    @Override public void broadcastChanges() {
+        if (root != null && !root.isRemoved() && inventory.player.level().getGameTime() - lastPreview >= 20)
+            updatePreview();
+        super.broadcastChanges();
+    }
+
     private int read(int index) {
+        if (index >= DETAILS) return summary[index - DETAILS];
         if (index >= QUEUE) {
             int pos = (index-QUEUE)/3;
             if (pos >= root.orders.size()) return -1;
@@ -185,6 +222,7 @@ public final class MachineMenu extends AbstractContainerMenu {
             }
         }
         root.setChanged();
+        lastPreview = inventory.player.level().getGameTime() - 20;
         broadcastChanges();
         return true;
     }

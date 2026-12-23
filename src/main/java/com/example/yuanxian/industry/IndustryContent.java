@@ -8,6 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -76,6 +78,7 @@ public final class IndustryContent {
         TABS.register(bus);
         bus.addListener(IndustryContent::capabilities);
         NeoForge.EVENT_BUS.addListener(IndustryContent::lightning);
+        NeoForge.EVENT_BUS.addListener(IndustryContent::protectContents);
         NeoForge.EVENT_BUS.addListener(WorkshopLedger::tick);
     }
 
@@ -84,6 +87,26 @@ public final class IndustryContent {
             var root = MachineBlock.root(level, pos);
             return root == null ? null : root.port(side);
         }, blocks());
+    }
+
+    private static void protectContents(BlockEvent.BreakEvent event) {
+        if (!(event.getPlayer() instanceof ServerPlayer player) || !(event.getState().getBlock() instanceof MachineBlock block)
+                || !(event.getLevel() instanceof ServerLevel level)) return;
+        var state = event.getState();
+        var anchor = block.offset(event.getPos(), state.getValue(MachineBlock.FACING), -state.getValue(MachineBlock.PART));
+        if (!level.hasChunkAt(anchor)) {
+            event.setCanceled(true);
+            return;
+        }
+        var machine = MachineBlock.root(level, anchor);
+        if (machine == null) return;
+        if (!machine.canUse(player)) {
+            player.displayClientMessage(Component.literal("只能拆除自己的设备"), true);
+            event.setCanceled(true);
+        } else if (machine.packed() && !player.isCreative() && !player.hasCorrectToolForDrops(state, level, event.getPos())) {
+            player.displayClientMessage(Component.literal("请用石镐或更好的镐回收设备和存货"), true);
+            event.setCanceled(true);
+        }
     }
 
     private static void lightning(VanillaGameEvent event) {

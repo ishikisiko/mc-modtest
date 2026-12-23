@@ -100,7 +100,9 @@ def language_outputs(root=ROOT):
         files[path]=encoded(current)
     return files
 def outputs(root=ROOT):
-    files={}
+    from tools.forging import industry_prices
+    path, prices = industry_prices.output(root / 'src/main/resources/data/yuanxian')
+    files={path: prices}
     def add(p,v):files[root/'src/main/resources'/p]=encoded(v)
     add('assets/yuanxian/blockstates/forging_table.json',{'variants':{'':{'model':'yuanxian:block/forging_table'}}})
     add('assets/yuanxian/models/block/forging_table.json',{'parent':'minecraft:block/smithing_table'})

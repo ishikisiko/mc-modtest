@@ -101,7 +101,12 @@ public final class WorkshopGolem extends PathfinderMob {
     }
 
     private boolean toLocal(BlockPos pos) {
-        return pos.closerThan(port == null ? blockPosition() : port, GolemRules.INSTANCE.local_range() + .001);
+        return pos.closerThan(workOrigin(), GolemRules.INSTANCE.local_range() + .001);
+    }
+
+    private BlockPos workOrigin() {
+        if (line != null) return line;
+        return port == null ? blockPosition() : port;
     }
 
     private boolean permission(ServerPlayer player, BlockPos pos) {
@@ -130,7 +135,7 @@ public final class WorkshopGolem extends PathfinderMob {
         if (!owned(player) || !permission(player, pos) || active >= 0) return false;
         var target = level().getBlockEntity(pos);
         if (target instanceof QiankunCoreEntity network && grade() >= 3 && network.available()
-                && pos.closerThan(port == null ? blockPosition() : port, GolemRules.INSTANCE.network_range() + .001)) {
+                && pos.closerThan(workOrigin(), GolemRules.INSTANCE.network_range() + .001)) {
             core = pos.immutable();
             coreId = network.identity();
             return true;
@@ -151,6 +156,11 @@ public final class WorkshopGolem extends PathfinderMob {
         if (previous != null && GolemOrders.furnace(previous).ownedBy(getUUID())) return false;
         port = null;
         line = machine.immutable();
+        if (storage != null && !toLocal(storage)) storage = null;
+        if (core != null && !core.closerThan(line, GolemRules.INSTANCE.network_range() + .001)) {
+            core = null;
+            coreId = null;
+        }
         return true;
     }
 
