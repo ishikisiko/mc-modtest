@@ -267,7 +267,8 @@ def field(baker, form, result):
         below = blocks.get((x, y-1, z), "")
         if land and (TREE.search(palette[i]) or palette[i].startswith("minecraft:snow[") and "leaves" in below):
             land = 2
-            if "_log" in palette[i] and not below:
+            beside = [blocks.get((x+dx, y-1, z+dz), "") for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if "_log" in palette[i] and not below and any(b and not TREE.search(b) for b in beside):
                 # 树脚下的泥土被树干遮住，没有写进实景。
                 rows.append([x, y-1, z, baker.put("minecraft:dirt", lambda side: ""), 1])
         near = lambda side: blocks.get(tuple(a+b for a, b in zip((x, y, z), DIRECTIONS[side])), "")
