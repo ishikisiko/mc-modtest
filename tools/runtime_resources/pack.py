@@ -5,6 +5,7 @@ import argparse
 from collections import Counter, defaultdict
 import gzip
 import json
+import re
 import struct
 from pathlib import Path
 import shutil
@@ -256,7 +257,7 @@ def _pack(directory, output, report, cfg, reference_jar, store, verify_all, laye
                 assert templates[template] == constants, '共享模板摘要冲突'
                 instances.append([template, parameters])
                 template_uses[template] += 1
-                building = 'qianji' if ident.startswith('qianji_') else ident.split('_carved_')[0]
+                building = 'qianji' if ident.startswith('qianji_') else re.split('_(?:carved|wet)_', ident)[0]
                 template_buildings[template].add(building)
             number = chunk('models', encoded(instances), len(instances))
             for i, name in enumerate(batch):

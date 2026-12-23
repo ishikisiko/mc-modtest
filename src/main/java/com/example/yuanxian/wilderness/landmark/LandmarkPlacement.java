@@ -4,6 +4,7 @@ import com.example.yuanxian.worldplan.FieldBiomeLayout;
 import com.mojang.brigadier.StringReader;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +14,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SignBlock;
@@ -22,7 +24,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
 
@@ -35,18 +36,14 @@ public final class LandmarkPlacement {
         var registry=level.registryAccess().lookupOrThrow(Registries.BLOCK);
         Map<String,BlockState> states=new HashMap<>();
         for(var site:layout.at(chunk.getPos())) {
-            grade(site,terrain,layout.rules(),chunk);
+            LandmarkGround.grade(site,terrain,layout.rules(),chunk);
             if(site.form().terrain()==LandmarkRules.Terrain.LIFT)cutLiftPath(site,chunk);
             for(var cell:site.form().blocks()) {
                 BlockPos pos=site.block(cell.pos());
                 if(!owns(chunk,pos))continue;
-                String key=site.form().palette().get(cell.state());
-                BlockState state=states.computeIfAbsent(key,name->{
-                    try{return BlockStateParser.parseForBlock(registry,new StringReader(name),false).blockState();}
-                    catch(Exception error){throw new IllegalArgumentException("野外结构方块无效 "+name,error);}
-                }).rotate(site.rotation());
-                if(site.form().terrain()==LandmarkRules.Terrain.SHORE&&state.is(Blocks.GRAVEL))
-                    supportShoreTread(chunk,pos,layout.rules().terrain("maximum_foundation_depth"));
+                BlockState state=LandmarkGround.soaked(chunk,pos,state(states,registry,site,cell));
+                // 桩脚插进岸土的部分不用挖空，原有泥土直接包住它。
+                if(LandmarkGround.waterside(state)&&chunk.getBlockState(pos).blocksMotion())continue;
                 chunk.setBlockState(pos,state,false);
                 if(state.getBlock() instanceof SignBlock) {
                     chunk.setBlockEntityNbt(signData(site,pos,level.registryAccess()));
@@ -55,33 +52,21 @@ public final class LandmarkPlacement {
                     if(entity!=null)chunk.setBlockEntity(entity);
                 }
             }
+            for(var foot:site.form().footings()) {
+                BlockPos pos=site.block(foot.pos());
+                if(owns(chunk,pos))LandmarkGround.anchor(chunk,pos,state(states,registry,site,foot),
+                    layout.rules().terrain("maximum_pile_depth"));
+            }
             placeBerth(site,level,chunk);
         }
     }
 
-    private static void supportShoreTread(ChunkAccess chunk,BlockPos tread,int depth){
-        for(int offset=1;offset<=depth;offset++){
-            BlockPos below=tread.below(offset);
-            if(!chunk.getBlockState(below).canBeReplaced())break;
-            chunk.setBlockState(below,Blocks.PACKED_MUD.defaultBlockState(),false);
-        }
-    }
-
-    private static void grade(LandmarkLayout.Site site,FieldBiomeLayout terrain,LandmarkRules rules,ChunkAccess chunk) {
-        if(site.form().terrain()!=LandmarkRules.Terrain.LAND)return;
-        var columns=new HashSet<Long>();
-        int maxCut=rules.terrain("maximum_terrain_cut"),maxFill=rules.terrain("maximum_foundation_depth");
-        for(var cell:site.form().blocks()) {
-            var local=cell.pos();
-            BlockPos p=site.block(local);
-            if(!owns(chunk,p)||!columns.add(((long)local.getX()<<32)^(local.getZ()&0xffffffffL)))continue;
-            int actual=terrain.height(p.getX(),p.getZ());
-            int goal=site.origin().getY()+site.form().surfaceAt(local.getX(),local.getZ());
-            int low=actual;
-            int high=Math.clamp(goal,actual-maxCut,actual+maxFill);
-            for(int y=Math.min(low,high);y<Math.max(low,high);y++)
-                chunk.setBlockState(p.atY(y), y<high?Blocks.DIRT.defaultBlockState():Blocks.AIR.defaultBlockState(),false);
-        }
+    private static BlockState state(Map<String,BlockState> states,HolderLookup.RegistryLookup<Block> registry,
+                                    LandmarkLayout.Site site,LandmarkRules.Cell cell) {
+        return states.computeIfAbsent(site.form().palette().get(cell.state()),name->{
+            try{return BlockStateParser.parseForBlock(registry,new StringReader(name),false).blockState();}
+            catch(Exception error){throw new IllegalArgumentException("野外结构方块无效 "+name,error);}
+        }).rotate(site.rotation());
     }
 
     private static void cutLiftPath(LandmarkLayout.Site site,ChunkAccess chunk){

@@ -21,6 +21,7 @@ public final class ManorModelEvents {
         var qianji=com.example.yuanxian.qianji.QianjiCatalog.get();
         for(var material:qianji.materials)if(!material.opaque())ids.add(ResourceLocation.fromNamespaceAndPath("yuanxian",material.id()));
         for(var bank:qianji.banks)if(bank.profiles().stream().anyMatch(p->!p.translucentMaterials().isEmpty()))ids.add(ResourceLocation.fromNamespaceAndPath("yuanxian",bank.id()));
+        for(var bank:com.example.yuanxian.wilderness.landmark.LandmarkContent.BANKS)if(bank.profiles().stream().anyMatch(p->!p.translucentMaterials().isEmpty()))ids.add(ResourceLocation.fromNamespaceAndPath("yuanxian",bank.id()));
         event.getModels().replaceAll((key,model)->ids.contains(key.id())&&!key.variant().equals("inventory")?new ManorGlassModel(model):model);
     }
     private ManorModelEvents(){ }

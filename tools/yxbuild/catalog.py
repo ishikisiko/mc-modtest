@@ -385,7 +385,7 @@ job('generateRoadPorts', 'roads', '-m tools.yxbuild.gates merge',
 
 
 def language_inputs(root):
-    # 丹霞遗迹将功法名写入告示牌。古迹构件校验只读取自己负责的中文键。
+    # 丹霞遗迹将功法名写入告示牌。古迹和野外小结构的构件校验只读取自己负责的中文键。
     # 两者都按本次实际值进入任务声明，普通界面文案不会使结构重新施工。
     from tools.language_assets import load_language
     zh = load_language((root / ASSET / 'lang/zh_cn.json').read_text(encoding='utf-8'))
@@ -394,7 +394,7 @@ def language_inputs(root):
     key = technique['translation_key']
     return {
         'encounters': {key: zh[key]},
-        'capital_world': {name: value for name, value in zh.items() if name.startswith('block.yuanxian.dungeon_')},
+        'capital_world': {name: value for name, value in zh.items() if name.startswith(('block.yuanxian.dungeon_', 'block.yuanxian.wayside_'))},
     }
 
 

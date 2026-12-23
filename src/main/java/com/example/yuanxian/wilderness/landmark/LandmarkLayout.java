@@ -31,6 +31,16 @@ public final class LandmarkLayout {
         public BlockPos block(BlockPos local) {
             return origin.offset(transform(form,rotation,local.getX(),local.getY(),local.getZ()));
         }
+        /** 世界坐标所在列的作者地面高度，相对结构基准。 */
+        public int surfaceAt(int x,int z) {
+            int a=x-origin.getX(),b=z-origin.getZ();
+            return switch(rotation){
+                case NONE->form.surfaceAt(a,b);
+                case CLOCKWISE_90->form.surfaceAt(b,form.depth()-1-a);
+                case CLOCKWISE_180->form.surfaceAt(form.width()-1-a,form.depth()-1-b);
+                case COUNTERCLOCKWISE_90->form.surfaceAt(form.width()-1-b,a);
+            };
+        }
         public BlockPos marker(String key) {
             BlockPos pos=form.marker(key);
             return pos==null?null:block(pos);
@@ -58,8 +68,9 @@ public final class LandmarkLayout {
         this.shortfalls=java.util.Collections.unmodifiableMap(new LinkedHashMap<>(shortfalls));
         Map<Long,List<Site>> byChunk=new HashMap<>();
         for(Site site:sites) {
-            for(int x=site.origin().getX()>>4;x<=site.maxX()>>4;x++)
-                for(int z=site.origin().getZ()>>4;z<=site.maxZ()>>4;z++)
+            int skirt=LandmarkGround.SKIRT;
+            for(int x=site.origin().getX()-skirt>>4;x<=site.maxX()+skirt>>4;x++)
+                for(int z=site.origin().getZ()-skirt>>4;z<=site.maxZ()+skirt>>4;z++)
                     byChunk.computeIfAbsent(ChunkPos.asLong(x,z),k->new ArrayList<>()).add(site);
         }
         byChunk.replaceAll((key,list)->List.copyOf(list));

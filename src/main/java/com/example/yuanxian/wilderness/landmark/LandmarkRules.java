@@ -23,7 +23,7 @@ public final class LandmarkRules {
     public record Cell(BlockPos pos, int state) {}
     public record Form(String id, String name, String region, String biome, boolean travel,
                        Terrain terrain, int width, int depth, BlockPos entry, List<Integer> surface,
-                       List<String> palette, List<Cell> blocks, Map<String,BlockPos> markers,
+                       List<String> palette, List<Cell> blocks, List<Cell> footings, Map<String,BlockPos> markers,
                        int bottom, int top) {
         public int surfaceAt(int x,int z) { return surface.get(z*width+x); }
         public BlockPos marker(String name) { return markers.get(name); }
@@ -154,6 +154,15 @@ public final class LandmarkRules {
             bottom=Math.min(bottom,position.getY());top=Math.max(top,position.getY());
             blocks.add(new Cell(position,state));
         }
+        List<Cell> footings=new ArrayList<>();
+        for(var element:json.getAsJsonArray("footings")) {
+            var foot=element.getAsJsonArray();
+            var position=new BlockPos(foot.get(0).getAsInt(),foot.get(1).getAsInt(),foot.get(2).getAsInt());
+            int state=foot.get(3).getAsInt();
+            if(!used.contains(position)||position.getY()>=0||state<0||state>=palette.size())
+                throw new IllegalArgumentException("野外结构桩脚记录无效 "+id);
+            footings.add(new Cell(position,state));
+        }
         Map<String,BlockPos> markers=new LinkedHashMap<>();
         for(var item:json.getAsJsonObject("markers").entrySet()) {
             var v=item.getValue().getAsJsonArray();
@@ -162,6 +171,6 @@ public final class LandmarkRules {
         return new Form(id,json.get("name").getAsString(),json.get("region").getAsString(),
             "yuanxian:"+json.get("biome").getAsString(),json.get("kind").getAsString().equals("travel"),
             Terrain.valueOf(json.get("terrain").getAsString().toUpperCase(java.util.Locale.ROOT)),w,d,
-            entry,List.copyOf(surface),palette,List.copyOf(blocks),Map.copyOf(markers),bottom,top);
+            entry,List.copyOf(surface),palette,List.copyOf(blocks),List.copyOf(footings),Map.copyOf(markers),bottom,top);
     }
 }

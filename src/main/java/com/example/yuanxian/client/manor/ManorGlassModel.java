@@ -4,6 +4,7 @@ import com.example.yuanxian.manor.ManorCatalog;
 import com.example.yuanxian.manor.ManorComponentBlock;
 import com.example.yuanxian.manor.ArchitecturalComponent;
 import com.example.yuanxian.qianji.QianjiCatalog;
+import com.example.yuanxian.wilderness.landmark.LandmarkContent;
 import java.util.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -34,6 +35,8 @@ final class ManorGlassModel extends BakedModelWrapper<BakedModel> {
             MATERIALS.put(ResourceLocation.fromNamespaceAndPath("yuanxian",m.id()),m.id());
             TEXTURES.put(ResourceLocation.fromNamespaceAndPath("yuanxian","block/qianji/"+m.id()),m.id());
         }
+        for(var bank:LandmarkContent.BANKS)for(var profile:bank.profiles())for(String material:profile.translucentMaterials())
+            TEXTURES.put(ResourceLocation.fromNamespaceAndPath("yuanxian","block/wayside/"+material),material);
     }
     ManorGlassModel(BakedModel original){super(original);}
     @Override public TriState useAmbientOcclusion(BlockState state,ModelData data,RenderType layer){

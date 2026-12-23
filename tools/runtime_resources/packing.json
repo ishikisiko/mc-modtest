@@ -7,7 +7,8 @@
     "data/yuanxian/qianji/components/catalog.json",
     "data/yuanxian/tianheng/components/catalog.json",
     "data/yuanxian/quarters/catalog.json",
-    "data/yuanxian/dungeon/components/catalog.json"
+    "data/yuanxian/dungeon/components/catalog.json",
+    "data/yuanxian/wilderness/landmark/components/catalog.json"
   ],
   "models_per_group": 32,
   "templates_per_group": 128,
