@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>源仙 · 工坊产线与材阶设计</title>
+<style>
+:root {
+  --paper:#f5f4ee; --ink:#1b3336; --sub:#536866; --rule:#d9dfd7; --accent:#106854;
+  --panel:#fffefa; --grass:#e2efe5; --dark:#153c3c; --gold:#985622; --honey:#fbefda;
+  --cool:#346988; --blue:#e6eff5;
+  font:15px/1.67 "Source Sans 3","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,ul,ol,figure{margin:0}
+body{min-width:1180px}
+section,article,[id]{scroll-margin-top:76px}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--gold)}
+strong,b,th{font-weight:650}
+p+p,p+ul,p+ol{margin-top:8px}
+ul,ol{padding-left:21px}
+li+li{margin-top:5px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--accent)}
+button,input[type=number],select,input[type=search]{background:#fff;border:1px solid #cdd6cd;border-radius:6px;padding:5px 9px}
+button,select,input[type=checkbox],summary{cursor:pointer}
+button{white-space:nowrap;line-height:1.55}
+button:hover,select:hover{border-color:var(--accent);background:#f2f8f2}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c6842a;outline-offset:2px}
+button.current,button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button.plain{background:none;border:0;color:var(--accent);padding:1px 3px;font-weight:600}
+button.plain:hover{text-decoration:underline}
+input[type=number]{width:76px}
+input[type=checkbox]{width:16px;height:16px;vertical-align:middle;margin:0 6px 2px 0}
+input[type=search]{min-width:260px}
+label{display:inline-flex;align-items:center;gap:5px}
+summary{font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:10px}
+details{padding:14px 0 4px}
+h1,h2,h3,h4{line-height:1.38}
+h1,h2{font-family:"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;font-weight:700}
+h1{font-size:34px;letter-spacing:.02em}
+h2{font-size:28px}
+h3{font-size:18px;margin-bottom:9px}
+h4{font-size:16px;margin:14px 0 6px}
+small,.muted,.hint{font-size:13px;color:var(--sub);line-height:1.62}
+small{display:block}
+em{font-style:normal;color:var(--gold);font-weight:650}
+.wrap{width:95%;max-width:1620px;margin:0 auto}
+nav{position:sticky;top:0;z-index:9;background:var(--dark);box-shadow:0 2px 6px #09252818}
+nav .wrap,.between,.row,.line,.checks{display:flex;align-items:center}
+nav .wrap,.between{justify-content:space-between}
+nav .wrap{height:56px;gap:18px}
+nav strong{color:#f8f4df;letter-spacing:.08em;font-size:17px}
+nav a{color:#d4e7db;text-decoration:none;padding:15px 2px;white-space:nowrap;font-size:14px}
+nav a:hover{color:#fff5ce}
+nav .links{display:flex;gap:24px}
+nav .edition{color:#c8dacb;font-size:13px}
+header{padding:27px 0 20px;display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}
+header p{margin-top:9px;color:var(--sub);max-width:850px}
+.callout{padding:13px 17px;background:var(--grass);border-left:3px solid #367963;border-radius:0 6px 6px 0}
+.callout p{margin-top:3px;color:var(--ink)}
+.row,.line,.checks{gap:8px;flex-wrap:wrap}
+.line{justify-content:space-between}
+.checks{gap:5px 16px}
+.between{gap:15px}
+section+section{margin-top:42px;border-top:1px solid #c9d2c9;padding-top:25px}
+.intro{max-width:1170px;color:var(--sub);margin:7px 0 17px}
+.card,.surface{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.card{padding:19px 21px}
+.surface{overflow:hidden}
+.card>h3:first-child{margin-top:0}
+.twin,.triple,.controlgrid,.dashboard,.pair{display:grid;gap:14px}
+.twin{grid-template-columns:repeat(2,minmax(0,1fr))}
+.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pair{grid-template-columns:2fr 1fr}
+.dashboard{grid-template-columns:minmax(340px,28%) minmax(0,1fr);align-items:start}
+.controlgrid{grid-template-columns:1fr 1fr;gap:10px}
+#stockBox>span{padding:0 4px}
+.controlgrid label{display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:var(--sub);font-size:13px}
+.controlgrid select:disabled{background:#f1f3ec;color:#80908a}
+.controlgrid select{width:100%;font-size:14px;color:var(--ink)}
+.compact{font-size:14px}
+.panelhead{border-bottom:1px solid var(--rule);padding:12px 17px;background:#f7f9f3}
+.panelhead h3,.between h3,.line h3{margin:0}
+hr{border:none;border-top:1px solid var(--rule);margin:14px 0}
+.space{margin-top:14px}
+.topgap{margin-top:7px}
+.pad{padding:16px 18px}
+.tag,.qty,.linktag{display:inline-flex;align-items:center;gap:4px;border-radius:5px;line-height:1.5;padding:3px 7px;font-size:13px}
+.tag,.qty{background:#edf0eb;color:#365451}
+.tag.good,.qty.core{background:var(--grass);color:#165940}
+.tag.warm,.qty.co{background:var(--honey);color:var(--gold)}
+.tag.cold{color:var(--cool);background:var(--blue)}
+.qty{font-weight:500;margin:2px 1px;white-space:nowrap}
+.qty b{font-family:Consolas,monospace;font-size:14px}
+.linktag{border:1px solid #c3d3c8;background:#f6faf5;color:var(--accent);margin:2px 0}
+.item{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.item img{height:27px;width:27px;image-rendering:pixelated;flex:none}
+.stage{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.routesTable td:first-child{width:6%}
+.routesTable td:last-child{width:24%}
+.routesTable td{width:23.333%}
+.routesTable small{white-space:nowrap}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;line-height:1.55}
+th,td{padding:10px 12px;border-bottom:1px solid #e3e7df;vertical-align:middle}
+th{font-size:13px;color:#566963;background:#f0f3ed}
+tr:last-child>td{border-bottom:0}
+tr.group td{border-top:2px solid #c5d1c9}
+tr.chosen td{background:#f1f7ee}
+tr:hover>td{background-color:#f6f8f3}
+td.keep,.keep{white-space:nowrap}
+.tight td,.tight th{padding:7px 10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:15px 0;background:var(--dark);border-radius:9px;color:#fff}
+.kpis>div{padding:0 18px;border-right:1px solid #ffffff2a}
+.kpis>div:last-child{border:0}
+.kpis strong{font-size:26px;display:block;line-height:1.5;color:#fcf5d9;font-weight:580}
+.kpis small{color:#c4dcd4}
+.kpis span{font-size:14px;margin-left:4px;color:#fff}
+.order{display:grid;grid-template-columns:1fr 66px 27px;gap:6px;align-items:center;margin:6px 0}
+.order input,.order select,.order button{width:100%;min-width:0;padding:4px 5px}
+.order button{border-color:transparent;background:none;color:#7a665d;font-size:17px}
+.order button:hover{background:#f7eee8}
+#presets button{padding:5px 9px}
+#stockBox{display:grid;grid-template-columns:1fr 63px 63px;gap:6px}
+#stockBox>*{min-width:0;width:100%;padding:5px 6px}
+#stockBox input{padding:5px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{padding:0;width:25px;height:25px;font-size:16px}
+.stepper strong{min-width:12px;text-align:center}
+.gantt{width:100%;height:18px;position:relative;overflow:hidden;background:#eff1ec;border-radius:3px}
+.gantt+.gantt{margin-top:2px}
+.gantt:after{position:absolute;content:"";inset:0;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#34584b25 calc(25% - 1px),#34584b25 25%);pointer-events:none}
+.gantt span{position:absolute;top:0;height:100%;border-right:1px solid #ffffffa0}
+.timeline td,.timeline th{padding:7px 10px}
+#schedule .timeline td{border-color:#ecede8}
+.timeline .unit{width:101px}
+.timeline .interval{width:45%}
+.axis{display:flex;justify-content:space-between;font-size:12px;font-weight:500}
+.legend{display:inline-flex;align-items:center;gap:5px;margin-right:8px;font-size:13px;white-space:nowrap}
+.dot{display:inline-block;background:var(--c);width:9px;height:9px;border-radius:2px}
+.gain{color:var(--accent);font-weight:650}
+.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.arr{color:#7e9288}
+.flow{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;align-items:stretch;gap:5px;margin:12px 0}
+.flow>div{padding:11px 13px;border:1px solid #dbe5da;background:#f6f8f3;border-radius:7px}
+.flow .arr{display:flex;align-items:center;justify-content:center;font-size:20px}
+.flow b{display:block;margin-bottom:4px;color:var(--accent)}
+.note{background:#f4f5ee;padding:10px 13px;border-radius:6px;font-size:14px}
+.band{border-top:3px solid var(--accent)}
+.band.gold{border-top-color:#bf844b}
+.band.blue{border-top-color:#5685a0}
+.gstat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin:15px 0}
+.gstat>div{padding:10px 12px;border-radius:7px;background:#eff4ee}
+.gstat strong{display:block;font-size:22px}
+.tone{color:var(--accent)}
+#reuseTable td:first-child{width:150px}
+#reuseTable td:nth-child(2){width:154px}
+footer{border-top:1px solid #c7d2c9;margin:35px 0 20px;padding:18px 0 36px}
+@media print{body{min-width:0} nav{position:static} tr,.card{break-inside:avoid} button{border:0}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <strong>源仙　/　工坊生产</strong>
+  <div class="links">
+    <a href="#lab">订单推演</a><a href="#routes">产业往来</a><a href="#resonancePanel">五行联机</a><a href="#ladder">材阶与装备</a>
+    <a href="#plants">设备建造</a><a href="#book">全部配方</a><a href="#reuse">复用核对</a><a href="#rules">运行规则</a>
+  </div>
+  <span class="edition">基于 0.221.0 · 尚未实装</span>
+</div></nav>
+<main class="wrap">
+<header>
+  <div>
+    <h1>工坊产线与装备材阶</h1>
+    <p>五个境界各有三档材料。12 种设备把矿场、药田、厨房、符坊和炼器坊连起来。选一张订单，可以查原料、调整并机数量，也可以试试五行妖丹怎样配合。</p>
+  </div>
+  <div class="callout compact">
+    <b>建议先试一套紫霄雷宸防具的用料</b>
+    <p>24 锭要用 12 片日轮片叠芯，另有 6 片要先冷淬成霜纹板。试着再接一单日魄乌金，看看哪台设备最值得多造一台。</p>
+  </div>
+</header>
+<section id="lab">
+<div class="dashboard">
+  <aside id="settings" class="card compact">
+    <div class="between"><h3>工坊订单</h3><button id="reset" class="plain">恢复示例</button></div>
+    <div id="presets" class="row topgap"></div>
+    <p id="brief" class="hint topgap"></p>
+    <hr>
+    <div class="line"><b>要交付的物品或服务</b><span class="muted">数量</span></div>
+    <div id="orders"></div>
+    <div class="between"><button id="add" class="plain">＋ 添加一行</button><button id="saveStock" class="plain">用上轮余料再做一单</button></div>
+    <div id="carried" class="hint"></div>
+    <hr>
+    <div class="controlgrid">
+      <label>供能上限<select id="power"><option>32</option><option>64</option><option selected>128</option><option>256</option><option>512</option></select></label>
+      <label>工装状态<select id="fixture"><option value="ready">已经安装</option><option value="new">首单另备工装</option></select></label>
+      <label>原矿处理<select id="ore"><option>直接烧炼</option><option>浮选增产</option><option>精砂直投</option><option>外购锭料</option></select></label>
+      <label>浮选范围<select id="oreType"><option>五种原矿</option><option>粗玄铁</option><option>粗锡</option><option>粗银</option><option>粗寒铁</option><option>粗陨铁</option></select></label>
+      <label>淬火用料<select id="alloy"><option>寒铁锭</option><option>玄铁锭</option></select></label>
+      <label>回冷方式<select id="cool"><option value="closed">循环使用</option><option value="open">每次新配</option></select></label>
+    </div>
+    <div class="line topgap">
+      <label>五行联机<select id="resonance"></select></label>
+      <a href="#resonancePanel">比较接法</a>
+    </div>
+    <div class="checks topgap">
+
+      <label><input type="checkbox" id="print" checked>自制成符</label>
+      <label><input type="checkbox" id="joint" checked>利用余热</label>
+    </div>
+    <h4>给一项材料留库存</h4>
+    <div id="stockBox">
+      <span class="hint">物料</span><span class="hint">现有</span><span class="hint">保留</span>
+      <select id="stock" aria-label="库存物品"></select>
+      <input id="have" type="number" value="0" min="0" max="999" aria-label="现有数量">
+      <input id="floor" type="number" value="0" min="0" max="999" aria-label="保留数量">
+    </div>
+    <p class="hint" id="reserve"></p>
+    <details><summary>地区替料与工艺选择</summary>
+      <div class="controlgrid">
+        <label>树脂来源<select id="resin"><option>木珀</option><option>镰背树脂</option></select></label>
+        <label>海产来源<select id="salt"><option>潮晶</option><option>海晶砂粒</option></select></label>
+        <label>雷髓晶体<select id="thunder"><option>雷晶</option><option>紫水晶碎片</option></select></label>
+        <label>日珀炉芯<select id="ember"><option>凝火芯</option><option>灰傀蓄热腔</option></select></label>
+        <label>赤铜来源<select id="copper"><option>自动浸镀</option><option>外供赤铜锭</option></select></label>
+        <label>庚金来源<select id="gold"><option>庚金砂</option><option>完整庚金</option></select></label>
+      </div>
+    </details>
+  </aside>
+  <div>
+    <div class="kpis" id="stats" aria-live="polite"></div>
+    <div class="surface space">
+      <div class="panelhead between"><h3>设备排程</h3><div class="row" id="legend"></div></div>
+      <div id="schedule"></div>
+      <div class="pad compact" id="advice"></div>
+    </div>
+    <div class="card space compact" id="balance"></div>
+  </div>
+</div>
+<div class="card space" id="supplies"></div>
+<div class="surface space" id="jobs"></div>
+<details class="compact"><summary>推演采用哪些假设？</summary>
+  <p>这是配方和产能提案。假设原料已备齐、搬运不耗时、产物有位置可放；达到境界、器谱、阵型与岗位门槛后才可开单。模拟到所选交付点为止，订锭时不含锻造成品、采集和造机器。整机造价和供能口用料单列，首单模式只追加制件工装。每种制件工序最多按同类机台数预装工装；批数少于机台数时按批数装，每套用 4 件。</p>
+  <p>逐项合并需求，联产取所需批数的最大值；整批进料，余料入库。每次完工先结算同刻到货，再按配方表逆序启动已备齐的后段工序，每轮同种配方先开一批，按空闲工位和余下功率继续分配。工位开批时按五行余力抵扣后的功率持续运行到完工。选矿可针对全部五矿或单一矿种，其余原矿直接烧炼。并机列每次只对该设备多加一台，重新排整单。结果是这一调度法下的工期，可能因抢电、首装或新的一轮排队而变慢。</p>
+  <p>炉火、阵灵和设备供能分账。同类工位合计燃料，高炉每 8 件按 1 煤炭，砖灶每 8 次按 1 木炭，菌菇汤按一阶火候。拓印按合格出符、鼎炼按正常出锭估工。丹药按投炉次数交付给炼丹环节，成丹率和品质仍由原系统判定。不预测天气、战果、价格或抽选结果。</p>
+</details>
+</section>
+<section id="routes">
+<div class="between"><h2>一座工坊怎样养起周围的生意</h2><button class="primary" data-example="2">推演果园和药铺的合单</button></div>
+<p class="intro">玩家可以只做轧材、经营药田，或承接成品订单。矿、草、成符和定阶件都能在中途交货。工坊接到订单后，优先使用已经分到仓里的半成品，缺多少才补多少。</p>
+<div class="card">
+  <div class="between"><h3>一座分馏塔能给四家工坊供货</h3><span class="tag good">例单：16 锭神木长生、4 炉回灵丹、8 块灵土、2 次矿镐养护</span></div>
+  <div class="flow">
+    <div><b>凝元果园和林场</b>木珀 2、凝元原木 2、水 2 桶<br>另从果园收上品凝元果 4 枚。</div><span class="arr">→</span>
+    <div><b>树脂内胆开 2 批</b>木珀胶 8 份沿主口出料。<br>侧口分出珀油 2 份。</div><span class="arr">→</span>
+    <div><b>炼器坊和矿场</b>胶和铜带做成 16 根木脉束，铸 16 锭。油配夹钢条、锡铜带，给矿镐做 2 次养护。</div>
+  </div>
+  <div class="flow">
+    <div><b>灵田</b>聚灵叶 4、凝露花 4、水 2 桶<br>田边箱先按空田格数留种。</div><span class="arr">→</span>
+    <div><b>药草内胆开 2 批</b>净胆收青灵露 4 份。<br>底仓留下药渣 2 份。</div><span class="arr">→</span>
+    <div><b>药铺和育苗圃</b>青灵露够投 4 炉，按成丹品质交药铺。药渣配筛磨机的矿泥，可另铺 8 块灵土。</div>
+  </div>
+  <p class="note" id="jointExample"></p>
+</div>
+<div class="card space" id="orePanel">
+  <div class="between"><h3>粗矿要不要先送去浮选</h3><button class="plain" data-example="7">推演矿场联产 →</button></div>
+  <div class="flow">
+    <div><b>筑基建好分馏塔，再做浮选</b>先直烧锡锭，做出建塔用的白青金锭。开塔后把药渣和珀油交给浸提釜，加木炭和水各 1，制成 5 份浮选皂液。清理管线时也能用。</div>
+    <span class="arr">→</span>
+    <div><b>筛磨机加水选矿</b>同种粗矿 4、皂液 1、水 1 桶，回收该矿种精砂 5 和矿泥 1。高炉每份精砂烧一枚锭。庚金砂不走这一条。</div>
+    <span class="arr">→</span>
+    <div><b>精砂直投也能省掉烧锭</b>玄铁精砂做血灵锭，锡精砂入白青板镀浴，银精砂在极片上沉银，寒铁精砂调冷液，陨铁精砂在真空炉中烧结重曜骨。</div>
+  </div>
+  <div id="oreCompare"></div>
+  <p class="hint topgap">这单只浮选粗玄铁。若把仅需 1 枚的锡锭也改走浮选，就要多开一批、另备 4 份粗锡。常年做铜带可以消化这批余砂，临时赶单可以只选缺矿的那一路。</p>
+</div>
+<article class="card space" id="resonancePanel">
+  <div class="between"><h3>五行妖丹可以怎样接到工坊里</h3>
+    <div class="row"><button id="limited">载入 32 功率的寒运商队</button><a href="#lab">返回当前订单 ↑</a></div>
+  </div>
+  <p class="compact">0.221.0 的妖丹已分五行，炼元婴锭接受任意五行。这里另提一种装法：从筑基起，在两组设备的物流接口各装一枚对应五行的妖丹。两枚能接通一段，五枚可以连成一圈。妖丹随时可取回，作为原料消耗的妖丹需另外准备。</p>
+  <div class="flow">
+    <div><b>金行 · 双辊机轧日轮片</b>一批实付 144 工能，完工后能留给水行 36 点余力。每个相生方向最多存 120 点。</div>
+    <span class="arr">→</span>
+    <div><b>水行 · 换热床淬霜纹板</b>若接下来开 16 秒的冷淬，36 点够每秒抵 2 点。功率由 16 降到 14，通道里还剩 4 点。</div>
+    <span class="arr">→</span>
+    <div><b>木行 · 育晶槽处理灵土或星晶丝</b>冷淬实付 224 工能。水生木已接通时，能为育晶槽或分馏塔存下 56 点，先开机的先用。</div>
+  </div>
+  <div id="linkBudget"></div>
+  <p class="hint topgap">同一供能网内，同组设备共享一个接口。相生的接口用至多 8 格相连的管线接通，跨坊搬货只运物品。每批完工给下一行存入实付工能的 25%，向下取整；下游按整秒均摊抵扣，每秒最多抵标称功率的 25%。先算余热减时，再算余力抵扣。断开时该段余力散去。装机只认五行，默认领料避开已安装及锁定的稀有妖丹。</p>
+</article>
+<div class="triple space">
+  <article class="card band">
+    <h3>矿场把磨损交给金工坊</h3>
+    <p>铁和玄铁矿眼按实收扣储量。镐耐久低时，采掘站可给叠锻机发养护单。一份养护可管接下来 256 份实收，每两份免一点磨损，最多省 128 点耐久。已有损伤也能委托重载修件，回补最大耐久的 20%，向上取整。</p>
+    <p>矿眼见底仍要等回补。庚金砂常速每 4 分钟一份，赶工每 48 秒一份。只为一批重曜骨备料，筛一批的 4 粒庚金能支持 4 批；余粒也能交给矿站修镐。</p>
+    <button class="plain topgap" data-example="4">查看矿场和符坊的用料 →</button>
+  </article>
+  <article class="card band gold">
+    <h3>符坊能决定雷砂的去向</h3>
+    <p>一部分雷砂采出后送去磁选、刻极片，另一部分留在矿脉里，用引雷符激成雷晶矿。把雷砂全部挖走，就得改采紫水晶，或者向外地商人买晶体。雷晶替代一对碎片。</p>
+    <p>制符、镀板和换装都用朱砂灵墨。符坊可以约定引雷符保留 6 张，供下一套紫霄甲使用。雷雨落在空闲引雷架上能暂存一次放电，最多 4 次，抵一张符；由符引出的雷不会重复入账。</p>
+    <button class="plain topgap" data-example="1">比较三种金丹锭 →</button>
+  </article>
+  <article class="card band blue">
+    <h3>冷液从金工坊流到药铺</h3>
+    <p>1 桶冷淬液用完得到 1 桶回温液。寒铁做霜纹板每批用 1 桶，换玄铁就要 2 桶。药箱冷封、育星晶丝与合空相环也接这根管。回冷塔还要处理星露草，霜纹板和冷鲜灵膳会抢塔。</p>
+    <p>可以多配几桶先顶住高峰，也能等回冷。每次放弃回冷只增加配液需求，回温液仍留在仓库。换后续订单时再送回塔，按原量回收。</p>
+    <button class="plain topgap" data-example="5">查看冷链订单 →</button>
+  </article>
+</div>
+<div class="triple space">
+  <article class="card">
+    <h3>药田接上丹炉和厨房</h3>
+    <p>六味灵药保留原有三阶段生长，播种和收获用同一物品。药田按空格留种，余量可供炼器、炼丹和厨房。赤炉藤、星露草仍靠各自的异界种植条件。</p>
+    <p>回灵丹可用原草走 20 秒炉方；预提药露走 14 秒炉方，加上分馏每炉摊 5 秒。好处在于多炉并行、储存药露和回收药渣。灵土批方每 4 块省 1 枚下品灵石。培元肥批方每 2 份省 1 枚中品灵石和 1 颗恶魂之泪，仍需一轮一施。</p>
+  </article>
+  <article class="card">
+    <h3>城防缺什么就备什么</h3>
+    <p>医药用药露、菌菇汤和护身符；军械用夹钢条、镇磁骨和雷砂极片；修墙用石砖、矿泥、药渣与木珀胶。每交一份补对应储备 1 点，三类各以 10 点为上限。</p>
+    <p>只为实际缺额开采购单。守城前补军械，战后修墙优先收建材。两人同时交最后一份时，服务器先复核缺额，后到的货原样留下。试演不发货款。没有军情时，药铺和自用订单仍在吃同一批料。</p>
+    <button class="plain topgap" data-example="3">拆开三种备货 →</button>
+  </article>
+  <article class="card">
+    <h3>图书馆和阵台也要高阶件</h3>
+    <p>空相环一炉四件。留一枚给仙纹图书馆，可把四件装备当前配法和另一套配法一起封好。另一枚给空间法阵，下轮 256 件货可双批发送。留两枚等下一炉，就能继续铸无相凝虚锭。</p>
+    <p>一本已学的配装玉简仍可在馆内正常换装。外出换装预先占住两套所需的词条点数，限绑定四件、脱战 10 秒后使用。第 8 次切换或主动拆封时，只退回未启用那套的点数。</p>
+    <button class="plain topgap" data-example="6">查看四枚空相环的分配 →</button>
+  </article>
+</div>
+<div class="card space">
+  <h3>玩家为什么愿意把产品卖到外地</h3>
+  <div class="triple compact">
+    <div><b>本地短单</b><p>普通药材、丹药沿用原收购价、品质和限量。新冷封药箱按箱接单，直接吃掉药露和白青板。备货时限 2 个游戏日，一间药铺每轮最多 4 箱，满额后等下一次补单。</p></div>
+    <div><b>异地长单</b><p>同一箱再做真空封运，或以 4 碗菌菇汤做一单冷鲜货。按目的地缺口接单，期限 4 日，交付后每单另给 1 次当地采购额度。使用一次额度可按当地报价买 2 份潮晶、雷砂或木珀中的当地特产，仍受商店库存限制。</p></div>
+    <div><b>报价与风险</b><p>建议按工单直接耗料的标准进价加设备燃料结算成本，基础报价加 15%，长单加 25%，军需加 20%。联产一批只分一次成本：按各产物参考价值占比分摊。接单时锁价，过期退回货物，未交付部分无报酬，稀有采购权不转卖。</p></div>
+  </div>
+  <p class="note topgap">例：按标准成本 80 枚下品灵石的一批货算，本地单报价 92，长单 100。玩家若手头只有两枚空相环，短期可以接本地单，把环留给装备；也可以先跑长单取得下一炉需要的地区原料。还需按当地报价付清货款。</p>
+</div>
+</section>
+<section id="ladder">
+<div class="between"><h2>定阶件怎样改变同境装备</h2><a href="https://assets.ishiki333hhh.win/previews/ingot-gear-0.220.0-fecccadd/index.html" target="_blank" rel="noopener">查看 0.220.0 实装图鉴 ↗</a></div>
+<p class="intro">0.220.0 有 23 种锭。只看 17 道鼎炼炉方对其他鼎炼锭的依赖，10 道可以直接做，6 道只接一层，玄极沉曜锭接两层。同一境界的套装锭之间没有前置。下表把 15 套分成三档；其余 8 种锭继续供应基础装备、工装和配料。</p>
+<div class="triple">
+  <div class="card band"><h3>Ⅰ 档从主材开始加工</h3><p>每种定阶件一批出 4 个。4 个同类件配上该流派的辅料，出 4 枚固定材阶的锭。玩家可以先打造一件兵器，也可以把这批件留给下一档生产。</p></div>
+  <div class="card band gold"><h3>Ⅱ、Ⅲ 档要占用上一档工装</h3><p>同境每升一档，要在制件机装入 4 个前一档定阶件作工装。运行时另扣配方所列的材料。拆机返还工装；并行开第二套要另装一套。工装留在机器中，停机可换下。</p></div>
+  <div class="card band blue"><h3>装备能保留原流派再升档</h3><p>同境覆锻只提高基础属性。按原来用了几枚锭，补同数的下一档定阶件。Ⅰ 档升到 Ⅲ 档要依次支付两档的料。喜爱早期流派的人可以继续做原装备。</p></div>
+</div>
+<div class="surface space">
+  <div class="panelhead between"><h3>十五套装备的起始材阶</h3><div id="gearTabs" class="row"></div></div>
+  <div id="matrix"></div>
+  <div class="pad muted">旧值来自 0.220.0 的装备基础数值；新值均为设计值。挖速指适配方块上的基础挖掘速度。肉身防御为四件合计，单列于原版护甲、韧性之外。点选任一锭可展开对应的覆锻方案。</div>
+</div>
+<div id="upgrade" class="card space">
+  <div class="line"><h3>给喜欢的装备升档</h3>
+    <div class="row"><select id="family" aria-label="选择套装"></select><select id="piece" aria-label="选择部件"></select><select id="grade" aria-label="目标材阶"></select></div>
+  </div>
+  <div id="upgradeBody"></div>
+</div>
+<div class="twin space">
+  <div class="card">
+    <h3>怎么算到每件装备上</h3>
+    <p>剑、枪、拳套的攻速分别固定为 1.6、1.2、2.0。枪比同档剑多 0.5 攻，拳套少 1 攻。白青、日魄拳套按这一套数值归档，白青拳套保留工作台入口，日魄拳套补上书 1 本加日魄乌金锭 1 枚的器谱入口。白青灵金剑和青霄流云剑共用白青材阶。</p>
+    <p>镐、斧、铲、锄的挖速每档加 0.5，采掘等级、近战动作和附魔能力保留。兵器、工具耐久以各境 250、1561、2031、2600、3400 为底，按 100% / 110% / 120% 向上取整；防具按原槽位耐久同比例计算。</p>
+    <p>头、胸、腿、靴按 20%、30%、30%、20% 分配肉身防御。除胸甲外各部位向下取到百分位，余量归胸甲。原版护甲、韧性、击退抗性以及二件和四件效果沿用原套装。单件升档后只改该部位，混搭时也逐件相加。</p>
+  </div>
+  <div class="card">
+    <h3>覆锻、补铸和精炼分别付什么</h3>
+    <p>在能加工该境的炼器鼎中，放入装备和定阶件。覆锻每升一档用时 10 秒、取同境铸锭功率，保留磨损比例和原本体特性。套装归属、原器谱修理材料、品质、附魔、辅助火、炼灵、历练和再锻记录不变。没有额外的随机升档。</p>
+    <p>跨境补铸仍限兵器一次，要求玩家达到下一境、累计历练 48 点并支付 2 枚指定的高一境锭。新基础数值从所付锭的境界与档位读取，旧档加成不叠加。之后的覆锻按新境界继续，精炼仍用 1 枚原锭强化原特性。</p>
+    <p>炼气听雨剑升至 Ⅲ 档为 7 攻；改用青璧金补铸后为筑基 Ⅱ 档 8.5 攻。再给 4 件镇磁骨可到 9 攻。品质和工艺仍按原次序结算，材阶只提供基础值。</p>
+  </div>
+</div>
+<div class="surface space">
+  <div class="panelhead"><h3>其余八种锭怎样安排</h3></div>
+  <div id="baseMetals"></div>
+</div>
+</section>
+<section id="plants">
+<div class="between"><h2>什么时候建哪台设备</h2><a href="#reuse">检查每种中间品的长期用途 ↓</a></div>
+<p class="intro">新设备共 12 种。机座用铁锭 4、铜锭 2、红石粉 1、石砖 2 在工作台装配。设备表每行列的是整机造价；机座装配时直接扣料，不另外做出一件只能安装的中间物品。占地按宽 × 高计，单列设备深 1 格，引雷架与真空炉深 3 格。</p>
+<div class="twin">
+  <article class="card">
+    <h3>第一把青铜剑怎么开工</h3>
+    <p>先烧一枚锡锭，用铁、铜和活塞做双辊机。铜 3、锡 1 压出锡铜带 4，配赭背泥甲 1 和凝露花 1 进普通鼎，得到青铜锭 4。学过器谱就能铸剑。还未学谱时，另留一枚锭配书，整批做两炉后还剩三枚。</p>
+    <p>也可以先拿两枚造叠锻机、一枚造浸提釜，余一枚学谱。下一批铜带分给包钢和工装。炼气和筑基的单方块路线保留，单机从料槽或手工上料，首台机直接投下品灵石就能开。</p>
+  </article>
+  <article class="card">
+    <h3>扩到多条产线以后</h3>
+    <p>炼气和筑基的批量铸锭交给 5 × 5 玄枢鼎，金丹用 7 × 7 凝火鼎，元婴和化神用 9 × 9 镇星鼎。高阶鼎接受低阶炉方。各境的成品装备仍可以在相应多方块鼎自动做完，手工锻造也能继续用。</p>
+    <p>可直接购入上一档锭造机，也可委托邻坊做定阶件。机器能工作仍要满足工装、实物和供能条件。集货台是现有物流接口的打包岗位；拓符阵按印头、丹炉按独立炉位、鼎按铸锭炉位计并行数。</p>
+  </article>
+</div>
+<div class="surface space" id="machineTable"></div>
+<div class="triple space">
+  <div class="card compact"><h3>灵石供能</h3><p>提案按 1 枚下品灵石供 1200 工能计，空闲不耗。机座直供上限 32 工能/秒。共用供能口装 4 件同类定阶件。用夹钢条、镇磁骨、叠雷芯、九曜光栅时，全网功率上限分别为 64、128、256、512。停机可取回，不叠加。按实耗扣账，余量留在网内。炉火、拓印阵灵和丹方支付另算。</p></div>
+  <div class="card compact"><h3>聚灵阵负责补充供给</h3><p>用每小时 60、240、1000 枚下品等值的凝晶供应作参照，能长期维持的平均功率约为 20、80、333。短时可以靠缓存超过平均值。比如功率 128 连续开满一小时，要用 384 枚下品等值。</p></div>
+  <div class="card compact"><h3>余热接给哪一边</h3><p>每批渗碳条、日轮片、重曜骨、空相环完工给 1 份余热。热罐最多存 8 份；浸提釜和分馏塔每批开工最多取 1 份，少用 2 秒。溢出的热散去，不能倒发成灵石。推演按共用热罐计算。</p></div>
+</div>
+</section>
+<section id="book">
+<div class="between"><h2>设备配方和交付去向</h2><button class="plain" id="resetBook">还原默认材料</button></div>
+<p class="intro">按上方的地区替料设置显示，一行是一批。冷淬液、回温液和水按桶计，空桶退还。按钮可以把任一环节当成交付目标，单独展开上游成本。定阶件的工装在开工前安装，表中单列。</p>
+<div class="line space">
+  <div class="row"><select id="machineFilter" aria-label="按设备筛选"></select>
+    <input type="search" id="search" placeholder="查投入、产物、设备或套装" aria-label="搜索配方">
+    <button class="plain" id="clearBook">清除筛选</button>
+  </div><span id="match" class="muted"></span>
+</div>
+<div id="bookTable" class="surface space"></div>
+</section>
+<section id="reuse">
+<div class="between"><h2>哪些材料值得常备</h2><div id="audit"></div></div>
+<p class="intro">以下合并直烧、浮选和精砂直投路线，按不同产物统计。每一项至少被两个不同的后续配方持续消耗。造机、工装、覆锻、初次学谱和冷液回流都不增加计数。副产物按实物计算；回温液是同一桶冷媒的温度状态。点击去向即可推演该工单。</p>
+<div id="reuseTable" class="surface"></div>
+<div class="twin space">
+  <div class="card"><h3>保留成锭之前的分流点</h3>
+    <p>有三条金丹线时，先给日轮片分配两只箱。叠芯专箱要留够直接叠芯和轧霜纹板两段用量，剩余才送日魄铸锭。按 24 枚紫霄备料，最低留 18 片日轮片；整批出 20 片时只剩 2 片，凑不够再铸 4 枚日魄。</p>
+  </div>
+  <div class="card"><h3>再决定副产物是否值得单独生产</h3>
+    <p>已卖掉所有珀油时，再接一次矿镐养护要重开一锅木珀。若木珀胶库存已满，先暂停这单，或改从商路买一份油。药渣、矿泥也按同样规则处理。订单会显示为了副产物而额外开机造成的主产物结余。</p>
+  </div>
+</div>
+</section>
+<section id="rules">
+<h2>工坊怎样接单、停机和结算</h2>
+<p class="intro">下列是游戏内的功能设计。上方只推演一张合单内的配方、库存、功率和工时，不代替多人运行、资源分布与经济平衡验证。</p>
+<div class="twin">
+  <article class="card">
+    <h3>工单与物流</h3>
+    <ol>
+      <li>从原有工位右键菜单放料、取料、指定产物和数量，保留潜行右键快捷操作。工单展开到最近一个有货的节点。现有傀儡能补一道上游锭料；提案让它递归查配方，先合并同料需求，再扣除可动库存。</li>
+      <li>初阶傀儡跑 1 个固定岗位，二阶管 4 行订单和保底，三阶管 8 行、整套甲和乾坤仓，四阶才可委托异地取货。每个自动工位按配方领料，同一批料只能被一个岗位锁定。</li>
+      <li>现有物品管线可以运桶，液体用另设的液口和回流管。母管共用、出口设过滤，优先响应已预留的生产批，再补保底，最后处理自由订单。同优先级按接单顺序轮流放行一批。</li>
+      <li>库存增容只提高并行请求数；每次仍检查源箱、目标空位和过滤条件。商路加急仅缩短已接单的装车等待。空间法阵快运每次实收才扣件数；稳流和快运可以同时工作，仍需阵台成型、目标加载且逐批支付灵石。</li>
+    </ol>
+  </article>
+  <article class="card">
+    <h3>停机时看得出卡在哪里</h3>
+    <ol>
+      <li>订单给出具体缺口，例如「还缺霜纹板 2」「分馏塔侧口放不下 1 份珀油」「当前余量 12，真空炉需要 32」。停机时显示缺料、缺工装、缺能、无去处、候单或未成型中的直接原因。</li>
+      <li>开批前预留全部出口和输入，材料移入在制仓。断电保留已付工时。堵塞时成品和副产物一起留在待出料仓，恢复后只移交一次。取消未开批的部分会解锁物料，已开批的部分做完后返回本地仓。</li>
+      <li>服务端保存批号、输入、工装、剩余工时、已付能量、回液和待出料。区块卸载暂停。拆机时在制批连同进度回收到对应机座，不能同时返料；已完工批只返产物。重装后原批续作。</li>
+      <li>修镐、换装、增容、加急等服务要绑定具体对象；验证失败不扣物。校版计数随指定印头，成功出符才减。工单的服务数量表示可承接的份数，排程止于备好服务，目标工坊应用后的未来加速另算。</li>
+    </ol>
+  </article>
+  <article class="card">
+    <h3>玩家从 JEI 能查到什么</h3>
+    <p>沿用矿物产地入口。查锭时展示所属境界、起始材阶、定阶件和设备；查定阶件能看到制作、安装工装、铸锭、覆锻和跨行业用途。每条配方列出单批数量、时间、功率、并行单位和副产物。</p>
+    <p>查冷淬液时分别列首配和回冷，回温液标明原桶回收。查替代材料时直接列出数量差异，例如寒铁换玄铁多用一桶冷液。查成品同时给出起始档、同境最高档与逐档覆锻成本。丹药按投炉显示，概率沿用实际丹方。</p>
+    <p>配方、材阶、装备计算、JEI 和工单共用一份数据。专用机、鼎、单机手作与自动化收到相同原料时，得到同种锭。材阶写入装备的材料记录，锭本身按品种正常堆叠。</p>
+  </article>
+  <article class="card">
+    <h3>落地前要核对的几种情况</h3>
+    <ul>
+      <li>从铁、铜、锡起步能做出首件青铜装备；任何新设备都能用已有阶段的材料造出。炼气和筑基能走单方块手工路线。</li>
+      <li>三种金丹锭合单先扣日轮片，余料留给下一单。闭路一次只投入所需的最低冷液量。两种金属替换、首装、并机和保底分别重算。</li>
+      <li>每件新中间品至少两条常用消耗路径，每台新设备至少两种常用工序。关闭某一条终端生产，不要求销毁整批副产物才能恢复生产。</li>
+      <li>白青、日魄的兵器、四个防具槽和覆锻逐件对照。补铸后只采用新境新档的基础值；覆锻不复制专长、附魔或耐久。</li>
+      <li>白青金和日魄乌金炉方移除整笔中品、上品灵石后，重新核算买卖价和库存，避免沿用旧成本。不能用批量购货再交同店订单刷取差价或信誉。</li>
+    </ul>
+  </article>
+</div>
+</section>
+<footer class="between compact">
+  <div><b>源仙 · 工坊产线设计稿</b><small>锭方、套装基线为 0.220.0，妖丹按 0.221.0 区分五行。新增工艺、数值、工单和时间均为建议，尚未写入游戏。</small></div>
+  <a href="#lab">回到订单推演 ↑</a>
+</footer>
+</main>
+<script id="baseline" type="application/json">
+{
+  "玄铁锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA80lEQVR42mNgGAWjYBQMNyAsLf8fGdPFEmS859o7FEwVRxCyBBmHpFVhYIocgc1CbJYQwmQ7AqSRHAtBuGDScsocgctykMHohiPjc48+geVVDBzIDwlslsMsBhkMwiA2yDJc8mRHB7rlMIvQDUZ2CDEWE+UAbJYTMphYi0EJ2MIjCrcDsAU7MQYTYzHRlpObzfBhkMUwjNcBIAXUcISUigEcE2U5sgPIdQQuS8lyACFHIFuGzVKSgh6XA5ANIuRDfHFOkQMI+RCfhSRZjs8R5FgIczRZbQL0xEjIQnTLqNIYwRUSMAupahk5rZ7RhucoGFYAANGDN+16zxBkAAAAAElFTkSuQmCC","recipe":"粗玄铁 ×1","out":1,"source":"熔炉或高炉"},
+  "锡锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAr0lEQVR42mNgGAWjYBSMAioAITHp//gwzS1YNnMCBr5+bi8cU+QIXBbgsgyG0dWQ7Qh0BxBjGS5MsiNglpNjGcWOICboaeYIWlpO0AG0tjwzOQ+3A2hpOchiulqOnGhhlhN0AEgBpRbishiv5cgOINYRxFhItgOwOYIcC4m2HJsDYI4g10KqOIBamKTSjxoWGutbgzFZ1TGpjkC3jCrtAHyOoLpl5DRCRtuAo2BYAQBphcywqAdpLwAAAABJRU5ErkJggg==","recipe":"粗锡 ×1","out":1,"source":"熔炉或高炉"},
+  "银锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADB0lEQVR42u2WSU9TURTH+SDEVKJGbdI+aqmaGAMtUoKIQzRx4WwcmMQv4ELGsjDGWePGxIGhTlvFARDRhRFlctgosy6cNU5tj/xOcgmaWFqEjXknuXkP3nnnP5xzb19Kih122GHHFESqw5J4a9oBXr79Jn3vvuvqf/9D6m51Sv3tLqk5cUnK9h38NxK8bCIajer17PWHcqdnUNqfjkhLV78CNrb0yPkbjxQ43NorFUcalMD+Q3USOh2ePAlebGjulgs3Hysw9wCZaO0eUHBInGvqkJxVxRJYsVsy83bovT9/lxJqau9IngQvAEoBQMZHW++QugAZFuCAkhs6efm3XMiRe63tQeIkjPUUpDggFMKBe89eSXNnn6pH7bKVRaqW3Egkoq2qOhbWFkAcEeRuLqlKzAkDju2mt8Z6gLKW71RQFJuIxWJ6Nb3nyjuQ37qnRl68+SoDH37KgTNX4xMw4DA2PUc54LlrSnXwAEMpwdDxzOSiHPDaU1dkW1lIVbNLEEKuMz3wdwI8GPoUVRCKmYXq8fHnc4DMQr25pxaLHM+iAlnsXx8fnH28pbRaAVCEMqwmsNJsvfvPX8um4krNBWhDYbn+jdXb99aqYs4DgMl1efPE8uWLOyMYnwBKIUER+s9QYT9k7j4Z1j0PAcAA5kouYCNfRHtMr7EawqgGnKtv6dqJe8+eZcAoBgCFIAIQKgHj/wBBFKXkorT6+EXtN7kcPvQcYJRTN9XhmphAcHWJDg/TTXGKsVAI6ODHyFhPAWAoyS0/XD92HlQebZTsgkIlDwFcdbr9iW099jQvUJAiw59jqhT7Td95jkKAGDispk24Y+YAYpCBAARnpKUnRsBamKtDh2WcZhSmJQAByOHDDLBFATG5OMdAbiyq0BaZo9jlzRkFt5I7/ZyegBZloQ61qOf0ozgOAIxDAJnceVaWzHVnqoi0ORmjyzu5n2NDAhB6jVKUYS+gEHD7ggo23/KrvY5Znqn9DjDtgAhgnF7s4SXZ62Tm7AXT89GRzEeI/Q1ox38VvwCqmxIb46Wl5wAAAABJRU5ErkJggg==","recipe":"粗银 ×1","out":1,"source":"熔炉或高炉"},
+  "寒铁锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADKklEQVR42u2WR09UURTH+QiIYGBwYKgacRQQUZCNsVBsURHZaEzosLDryg8hRcAYu8T4BexlJx3iN6Az9oUCw5Tj+53hKhuHGYSNmZvczMt7551/OeeeeVFRkRVZkRVZK7Ci7Tsl2F51gJ5Zr/TO+XT3uf1S1zch9f2TUtjxWrKv3fo3ErzsFhGvtWd8Ppm3fqvej8i98U/ycOqr3Bl1KWDj4LTU9IwpcNOQS/Jbn2tsXvNTKe96uXwSvNgwMCW1veMKzDVAXa7v8mDyi9wd+6jgkKjuHtXnabWt8sPjkeRtJ5UIhB4PfgifBC8ASgJASM4G+P7EZ3UBVyAEOLEbmzplQ2OHqs9saJeM+htKjtiuvuHQSRBIEsBJnlrTIv3zgaSPpr/J7ZFpBZ/1+9V2iAH+0+vV+/acExoLGUfVdXUKZ0JyggBqju0oB5xkNBm/KdXN2hcJzqMyt0ASIh7rOnHrcbXevEMsLnTPeFRA5ZN3wQmYpoMxlpIkva5NEw77Aw4AZttyTNW5F5oTMgCbWNwgFtWcEoTgVKyz9O8EeDBoSae7sZQEizfPKAtA5h7XbO6bvTieTS5i7EVngoNjMQogQN1Qgn1YS23XZ5drItTxjFiATGxSboU48ipVMfMAYE4LZaEn4nMOBSeQXnpZSWAt9acP5hZqTXLqCaCpL7/EAkZ5qDG1xmoaF7KmJ2wFp5auvWPfeUnee+53rQFFNUCoBIz7AEEUpShEaUH7K603sQwfaq62W8rJG23PW5pARtkVKbr5VpL2nNXkJGOjENABz5+aApB54Koex+0tz3TgsHe0vZDU4ovqgjal5WpiVmloRy9l/wV9gYQkGfIFlDJ4UKp1t56jECBmPaOYWNwxPQMxhhMEEBOTnB8aAVvuEUkruaSW7ep8oxOMkgAEIGppUI4oICYW52hI0yMIATg++6CsScoPb/rFOcs0KZtGQi3qmX46EywHAEY1QCZ2bVaJxGwqVhHr0golLrVweX/HhgQgOgsspSjTfrBAIZCQc1jBYjeXqL2xKSv8HWDKARHAmF6c4bjdpy2wgtX56AjnIyTyDRhZ/9X6BRsTyjHUnKiQAAAAAElFTkSuQmCC","recipe":"粗寒铁 ×1","out":1,"source":"熔炉或高炉"},
+  "陨星铁锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAArklEQVR42u2WMQqAMAxFewYHFyfBWzg5eSJHz+GVBFdXz6JUqEg1bZomDpIPfwu8RyltjNFoNBqGFGW1hyoOGKbl0XWbr2ZJQAAI5urPkCV8AQwMarKEg1Ng2RKYoxeTkIRHBaThbT/CApJwC/4Ufr+0Dh4VsAO5QAgchN8FsBIYIFngTYICRMPfBJwEFcgiwNWk148DWDfdWdJ3nCrhw1j2gJAEO4yyhOgOqPlVDoy6u6uhmes8AAAAAElFTkSuQmCC","recipe":"粗陨铁 ×1","out":1,"source":"高炉"},
+  "赤铜锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA6klEQVR42mNgGAWjYBQMNyAsLf8fGdPFEmT8Y18hCqaKIwhZgoxP1fpgYIocgc1CbJYQwmQ7AqSRHAup4ghiLY8wVUfBVHEEMZaDLPuf5AbBK9MxHES2I/BZDrcQilHkgI5AdghZDsBnOS6fERP0IAxKwD1OWrgdgMvyZ8GmJDkIm8VEW05uNsOHQRbDMF4HgBRQwxHROspwTJTlyA4g1xG4LCXLAYQcgWwZNktJCnpcDkA2iJAP8cU5RQ4g5EN8FpJkOT5HkGMhzNFktQnQEyMhC9Eto0pjBFdIwCykqmXktHpGG56jYFgBAPaOhio2NuzUAAAAAElFTkSuQmCC","recipe":"铜锭 ×1、灵力 ×6","out":1,"source":"炼器鼎 · 赤铜灌灵"},
+  "墨钢锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACE0lEQVR42u2XzUsCQRjGny0xpGJBzMQupdUh8INO1a1TXerarY5179il/6lL0SHqUFEQfpARhpSUrKsJi0aI2HSoXXfcmdk1FDv4wsAyOzu/Z56ZeWdWCoSj6GcMoc8xEDAQ0HcBrh72TUzPUq8cIIKClfUNlhgqJAeJiIhemiDcuDw+4jphJ4AAwP7hAVV5dZ1iNvb5vSirlY5EiARQNvr8XuEoG65hS51WKNmKGPorvOEapgor5OAEtOoHa7qInQPEDs6K/OMz1yF5fLTdCYm3DYl5TgHg9uGCahCPrDqCAkBZeYMvMGU4kc/eC/OAYf3yUhTZ3KsB393bwslVGgCQSJ4BALzuGQvIsjB/6+TxUaTvboSJiAmfji1gbTliwPUww82gdiG69Sx4+xogm9s7lga6CAB4TmYcj9w85+3wqloUrgGU1Qq1+FhglsWs4MDFZ4E5oXxV3AjPzVPbiTVKPdyeVpfZxyceXHJ8GIXn5oUjfMlbd0Ht/V3UpcR1IJNsLbSFWISZVj+bTchjIz+ZrlYXwvyBIFSlgC/StFjPzIRPyTvLVLg9LqrIYyPQanVotToFYj2rSoFrPS8TEgCYjS0aLpyfnCIUjVMf5VIJ4bRpxYKt9aJUTIkoKQoAIBSNI5dKGLb+Fej0ODZE6AK6BezkPkAAQJ4MdhXYyZ1QAkBM8K4AO72U9gQ6+C/4VwK+AX6Q5d3u3ajrAAAAAElFTkSuQmCC","recipe":"铁锭 ×4、木炭 ×2、青纹玉 ×1、淬锋砂 ×1","name":"墨青巡霄","armor":15,"toughness":5,"body_defense":1.5,"two":"地面疾跑速度 +5%","four":"用身法成功避开攻击后，地面移速提高 12%，持续 3 秒。","allCost":45,"cd":10,"qi":"","mode":"被动","gear":{"剑":["墨青巡霄剑",{"atk":6,"dur":250}],"拳套":["墨青巡霄拳套",{"atk":5,"dur":250}],"枪":["墨青巡霄枪",{"atk":6,"dur":250}],"镐":["墨青巡霄镐",{"tier":"铁","mine":6}],"斧":["墨青巡霄斧",{"tier":"铁","mine":6}],"铲":["墨青巡霄铲",{"tier":"铁","mine":6}],"锄":["墨青巡霄锄",{"tier":"铁","mine":6}],"头盔":["折云平檐冠",{"armor":2,"toughness":1,"dur":165}],"胸甲":["月领巡霄方袖甲",{"armor":6,"toughness":2,"dur":240}],"护腿":["斜云短袍护裳",{"armor":5,"toughness":1,"dur":225}],"靴":["墨底折云方履",{"armor":2,"toughness":1,"dur":195}]}},
+  "青铜锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACUklEQVR42u2Wz2vTYBjHv52t6xiK3Sgiq22ig+IGs9a46U4DLw7BP6DHgf4P28FDD3r07mHHnUUY7KL2VDeQIpYNBu2WmaiUxKwGBps66qF7Y97kedPYUeahL4Qkz0ve7+f58T55I7dvpHGWYwBnPPoAfYA+QLTH67dcz5FuItA65YViQaFg/lIFdMIWALx68VhIp+k6ad//ZvhsT1c+kJEQAXD0iStJbnL1/ZYQ6uG9CQDA+qaG7Ei8I4QQoFhQMHXnls9LJl5CigSYg45ZKSkE9EIMiLwXiZeQQgkpLD554NjZcy6fRTN/H8/UQZRVA82GjW3rEM2G7VyPctcCa8DJO5VfBsBGLp/l5ucVGc9frmEOOiaGBn3f177/BgC8/rhDRsDJu1d8fVPj3nP5rCM+r8iOnYmz0Yid94kH9oFiQfEVHADcnbzK5RgVnauDS5U3J3PA6MULuPzrJwA499CNSK0bZNWzKLiLq6waWJKOAOsTcGJvNmyAEGXem5bduRGpdYPcx94tNSslsW0dhmqHpmWT4qFbMQVEQU1N3wQAvHtbEa5V/mx2BnCnghJPZ2RSpF7f99mqmol4NOYVJxtRCwAWZjLOx9L1JNIZmVvQLayfa2+1g3EZw7VdpI6PUNVMH4QHINKxD7ghjj1BqmomEtIYDsbbYMO13Xaa1C/CsMejMdJ7USvmIBiA17OENMbXSQBA5esP4S+ZqoGI+9dJhTRI0CVGrRt+Fyxv7HGp+AchoVhX54GFmQyWN/ZOLdQNQKgjVa/PhD0R7R/L/yuAP6v2/mIMEGEPAAAAAElFTkSuQmCC","recipe":"铜锭 ×3、锡锭 ×1、赭背泥甲 ×1、凝露花 ×1","name":"青铜听雨","armor":17,"toughness":2,"body_defense":1.5,"two":"游泳速度 +15%","four":"潜行接箭时减免 30% 伤害，单次最多抵消生命上限的 8%。露天淋雨时，冷却缩短至 8 秒。","allCost":45,"cd":12,"qi":"","mode":"被动","gear":{"剑":["青铜听雨剑",{"atk":6,"dur":250}],"拳套":["青铜听雨拳套",{"atk":5,"dur":250}],"枪":["青铜听雨枪",{"atk":6,"dur":250}],"镐":["青铜听雨镐",{"tier":"铁","mine":6}],"斧":["青铜听雨斧",{"tier":"铁","mine":6}],"铲":["青铜听雨铲",{"tier":"铁","mine":6}],"锄":["青铜听雨锄",{"tier":"铁","mine":6}],"头盔":["方山听雨冠",{"armor":3,"toughness":0,"dur":165}],"胸甲":["温铜雨窗宽袖衣",{"armor":6,"toughness":1,"dur":240}],"护腿":["涵露方口长裳",{"armor":5,"toughness":1,"dur":225}],"靴":["青釉踏雨方履",{"armor":3,"toughness":0,"dur":195}]}},
+  "赤霞铜锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACg0lEQVR42u2XQWsTQRTH/5PGSkVBsmCzTQiUCj0kSFIpPZVevORmP4AfoQehH0PITRD0JDm3N0FqIOhBqG1Cm5W29iDVdJPqYooloiY7HjazmZmd3WwkpZe8S2Z2J+/3/m9e3kzIUnIeV2kRXLGNAxgHMA4gOkJfNOQ6MqoAPMA3z1aF+d7mjjB//OqEfc8NggzRCT3AQj4lzBMZDfWaBaPVVTpI355gQZAwGQhUyNQlMpqwhoc/SDsuplfm0SwfwqwLvklQBigP5FMpA3l7/e7MBU+vOH6b5UMAwJZBlFmI+sEL+RT2NneQyGiBUAD4UG46g4l+fTEwUx/rOtkwrY6QBeUWFPIp3Ht4H9bxZ8+7es2SHQEAtk2KuSTxrC8+PUKMKwldi+JR+hZeGj+VNUAB+MJVYGZzyX5L2TKIqzjWKyVdc1C7Jz9cuByAu+8yvF6zYFodbJsUizoRVAPAot4Hsucxbh2DG1/PvU2BK0JaXMvh7NgKpTis8fDfto1PzTYA4P33Ljw1UKk2kMvGYUduOH3abuPOXfE9ACRuXhsINq0OdC0qqL4eiYRrxRHbiZIPBABy2Tgq1QbqF38HBjA7q6Hy8Yuz741fWIhPoWZe8Oq9WwAAxbWcxxkfCMuCL3hGw4vSkef5JO3KcE8fIAAo2wZVRoKsdNCrnd7nanYGG9VTYY0MH8lxXDqw+vAeGAA2qqfueJJ2lXBVK6YAsL6su3suF6BKtUotb7vf/ijhqiIk/CHEtkOG84qZ2v+B+x1GQhaCwACwEJ9yx8/3z0NdQgb9DIl8FMtgTpUwHgQb6kr25K2J9WUdrVZbBRka5JuagBsRvQzgMJfSSwGO/xfI9g+/DR7BvGPmuQAAAABJRU5ErkJggg==","recipe":"赤铜锭 ×4、赤甲片 ×2、赤阳根 ×1","name":"赤霞护道","armor":15,"toughness":1,"body_defense":2,"two":"生命上限 +8","four":"敌方直接攻击使你掉血后，你和 4 格内伤势最重的一名队友各获相当于自身生命上限 4% 的护盾，持续 4 秒。","allCost":45,"cd":18,"qi":"","mode":"被动","gear":{"剑":["赤霞护道剑",{"atk":6,"dur":250}],"拳套":["赤霞护道拳套",{"atk":5,"dur":250}],"枪":["赤霞护道枪",{"atk":6,"dur":250}],"镐":["赤霞护道镐",{"tier":"铁","mine":6}],"斧":["赤霞护道斧",{"tier":"铁","mine":6}],"铲":["赤霞护道铲",{"tier":"铁","mine":6}],"锄":["赤霞护道锄",{"tier":"铁","mine":6}],"头盔":["朝霞低方脊冠",{"armor":2,"toughness":0,"dur":165}],"胸甲":["赤霞方胸窄袖礼甲",{"armor":6,"toughness":1,"dur":240}],"护腿":["绛霞方口前护裳",{"armor":5,"toughness":0,"dur":225}],"靴":["金脊踏霞高方靴",{"armor":2,"toughness":0,"dur":195}]}},
+  "血灵锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABdElEQVR42u2WvUoDQRRGUwkGlTWkWCSEkGKLYCUSZAsLkSVYpBBJZZFCxDKl1WIt1j5DSgsfQXwAX2jkDn7D9WZ2MjvLWshcOOxPdu75djIk0+nEihXrP9bh7r7itC6QfJTPhvXldfMQLoGNRX+kXhf3+niXZs1C0MCv9fuGoAoS2ggKQQNooK9Eku4kmqAAkJfHuW7wtiqdsvn4zEg/B1MND1ArBOSyuTyXcPHqIPslrxVCBiDU8kE3p8Z0jua45m+MAEHrQcqpkWwOge2z26OJCWqTXyQDf7mU4j5JpBRgnAxA4q3yl/zKuoptEk7RG6nZD5gVHgByrwBcBNmMCargXxmtCTpysVPOA9CDsnkhqFpcEN2kE01QgKfzuX4YU+sj5FKbGHLvGQBc5mouOd1LDTzA47Rwr4Hl+KTWW0kZyLp9lSdDA6ReP0AyhI9MColhtxe2H5AhbDKb0LYvaPT/jxC+wlZ2PX8q3LYTijvdWG3VN/N8j5pOq9AVAAAAAElFTkSuQmCC","recipe":"玄铁锭 ×4、血朱果 ×2、炼气妖兽骨 ×1","out":4,"source":"普通炼器鼎或玄枢鼎"},
+  "庚金锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADH0lEQVR42u2WR09UURTH+QYCoYQpgAWYcRIGCQwO2LDHpSBBlgJSXLB1Z8Se2CJu7LqVNvAJ1IU7FQFLgt0NHRb2Kcf3O+YaNw4zCBvzbnIyE+a+82/nXl5Kir3sZS97LcEqdeZLvFp2gMjEVYlOXtOKTV2X6b4qmenfIM8vlUnosO/fSPCwfH8nEvko0S+vRX68l/G7FRIbahYZaZXI40YFnBvYJJM9QQWeH9wsw+dLlMDQ2WK5b31fNAkenA1tlKneSgXmO0DyrF1O7siVY1udcnpXvpzY7pbOaoec2pknx7e5FBgCEFFCDzqTJ8EDgNIAhYBTMtyigABFnzRp4UT40QElBiHAcQtHcAjHhu4dSZyEWm81AHyie72qphEEADi6JUeBY1/f/IrI2gs4LqBavr1VEhBHBHv7DhYk5oSCW5lju8nWWI/FqMWF8KcxdeLM7pWqEGJEAhlI8AzkQ61FEh6/IjJ9Qx52lcUnYIYOxiZzlAMOEIOH9ZHPrxQQIuzFEciNXizVYX15OSADbR5VzSmR0TaNY58v7e8EFHz2loKYvCkaU/zdfJoyv1Emd4Ap04uq9+VJRzAnPjjnuL+lUB9AvTlWEv6gilEOEE5gNfZDkCj0iFrODbZ7VTH3gQ6sNRe1RU6p87plvz8zPgGaQ4Im5M8AYj9ksBoSKDT3gX5a5ACT+TuaMVlDmuxRDTifhwJZC2ePKqaYZlhII4j0Nq+R7sZVSkyttYAgqtlae1Gq+Xpcupc7gOEFGOX0Lc9OXZgAQ8XwMFA0pxmlCi1QmbmpuQIIAFGw9+k5v8aF2pEL6zQaCEEAV/cUOBM7eiZjGtJE5m6rUuwnS8jwOwoBYujMXghBgCMHMQhBAIIVjvTECDSUZP++Xl90lWv+RAIQgHrTWQPKsQPkz6uYvTWFDo0IIQDXF2dIICctuduvzpeuTSkGCbWo5xzTHAcANlex2VvjTZW9nhUqoio3SyrdmYv7d2xIAELWKO1pWq32AwqBBn+WgtWuTVV7g86MpX0PMHFABDBuL85wR7WlzJWxPC8dybyE2O+A9vqv1k8QVsPLeh8WGQAAAABJRU5ErkJggg==","recipe":"庚金砂 ×16","out":4,"source":"普通炼器鼎或玄枢鼎"},
+  "白青金锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACSklEQVR42u2XT2sTQRjGfxtbRAkJJKZBbKjSXAqlR8EcPKrFg/gBpGfpyaOfwKOn4tm7IB6kIvEiJMa0pLQs1Jo/RtIIMSQk6Z+UIMTTTmY2k+w2NcRDXhiyO7vM73nezLwza0Rjq0wyPEw4pgKmAiYuYGbM43ela2PcGehqGi9evdSJ6akasRBpB5NgffH86TNtJtwI0MIyiTcAHJ2cKf3JfFW5jwS9lGrHdhFCiJMAkcb7KxHRaYfa4ZGgV/tcI8TwuIHHFkMcnZyJZo9Wx1AcD4MD3F174jgJFbh2wEabVseg1GjTPD2l1GizHJnj814BQPzaYzOVcZyEStplx04p1rm1olJvkvmeB+DwIE8hldT+BQPhrY5BJOjtg8tOt7NlSrVjfpR/C6jVLDhgwfsK0UjOb92YYztbVpxevXKZSr3ZWzES/PAgr6yCGfs6tibcoNRaImTosBgA15fitJlTHsYWQyTzVcWNfK2LcMDPp6+7ff0WXE5/3yp4u7FB2swJIVbqwwH/UKiZLWJmi8xf8zHr6dWtckUtShLc0GXAkKte2sxxezmqOKvUm4QDfn7VelnYzxV5cGcFgD/dS8RTOwpc49xwvRumzRzz19U6MOvpshDy8bPaAmApepMPX/aUd9w4H1QHugCP19dFhyVgIeQDEGCAeGLLcRLub74fuh0PLESWCDkD8cQWa4/u8frdRzdAnM4CwzYjRcS3QtGtS0fgec4DQoRdwHldjipAiFhafXghlxcR4OpcN+5D6T+HTr8L/isBfwG7bCrQ4MjbsQAAAABJRU5ErkJggg==","recipe":"赤铜锭 ×4、泉盏螺壳 ×2、泉钙珠 ×1、中品灵石 ×2","name":"白青凌云","armor":21,"toughness":13,"body_defense":4.5,"two":"安全落差 +2 格","four":"从至少 3 格高处落地后，3 秒内的下一次地面身法移动距离增加 30%，最多多移 1.5 格。","allCost":49,"cd":12,"qi":"","mode":"被动","gear":{"剑":["青霄流云剑",{"atk":7,"dur":1561}],"拳套":["白青灵金拳套",{"atk":5,"dur":1561}],"枪":["白青灵金枪",{"atk":8,"dur":1561}],"镐":["白青灵金镐",{"tier":"钻石","mine":7}],"斧":["白青灵金斧",{"tier":"钻石","mine":7}],"铲":["白青灵金铲",{"tier":"钻石","mine":7}],"锄":["白青灵金锄",{"tier":"钻石","mine":7}],"头盔":["凌云折方冠",{"armor":3,"toughness":2,"dur":165}],"胸甲":["白青凌云交领甲",{"armor":9,"toughness":5,"dur":240}],"护腿":["前短后长分云裳",{"armor":6,"toughness":4,"dur":225}],"靴":["踏岚方履",{"armor":3,"toughness":2,"dur":195}]}},
+  "青璧金锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACG0lEQVR42u2WzWoTURiGnxm6qWAaCEyTghRGQYuhBkezbd3ZCsWVIOQK6h14AW66Fy/AtQsXdmnXFW0RbWNN1bTYmQwEkiwModDjQmecmXPmp4m1LvJBYHLOzHne7z3f+dGu3rrJeYbOOcdYwFjAWMBEhnfEX+BowwoQAGvPHkkdr98fZiK/evrSG0cpQkvYCQXA8uoKANNGcajUW67jiVA6oQ8DL+QuSL+4mDaKVO7dDo4rsjgglldXuDN/iR3nOBEA0O79ULZvvdkK/Z+ZLUlu6HHZe/A0sArebX6V4ABHTTvohrII/aKLwlUgD2Ia+VD7Ysfl2qFD3Zrni9sJ9X3bO4oV4M/7KHCAjbwBliG1R+GSA3drC8pqV9l5ZhuR3fiEnpvKtOxU2XuRZr1SgNPuUyxMctLr0vq9hJKyj0JMIy+1ReGdz9+z74Qt10l1YWa25D/v7rWyHi9aqoCTXhc9NxULfVidA+DJ843M8x3NXhKwvb5JZalKsTDpixgMdB7XFqUPVeA5excAqxxeAWvN+IMpuhMKwBfhtPsMjsPbd63QlsBvP7j+s1U2uHylxH7D/iPgXT+YvZZUAxogPCfMg7qfTXTQaDy4f8Pv32/YIVFwMfYwij0LKkvVX5UdEBGXdTCssiH1vfjYO70AbyrMg3pqcQUAp76UTCS8LLbXNzGv50YCjHIl0wCRZN+/uBOeCXR8Lf+vBPwELrXa/ILdgNAAAAAASUVORK5CYII=","recipe":"青铜锭 ×2、金锭 ×2、青纹玉 ×2、朱砂灵墨 ×1","name":"玉衡仪装","armor":20,"toughness":6,"body_defense":5.5,"two":"灵力上限 +12","four":"6 秒内先后用两门不同且实际耗灵的绝技命中，返还第二门耗灵的 30%，最多返还灵力上限的 4%。","allCost":45,"cd":14,"qi":"","mode":"被动","gear":{"剑":["玉衡仪装剑",{"atk":9,"dur":1561}],"拳套":["玉衡仪装拳套",{"atk":8,"dur":1561}],"枪":["玉衡仪装枪",{"atk":9,"dur":1561}],"镐":["玉衡仪装镐",{"tier":"钻石","mine":7}],"斧":["玉衡仪装斧",{"tier":"钻石","mine":7}],"铲":["玉衡仪装铲",{"tier":"钻石","mine":7}],"锄":["玉衡仪装锄",{"tier":"钻石","mine":7}],"头盔":["承衡桥玉冠",{"armor":3,"toughness":1,"dur":165}],"胸甲":["玉衡连肩仪衣",{"armor":8,"toughness":2,"dur":240}],"护腿":["青璧垂仪长裳",{"armor":6,"toughness":2,"dur":225}],"靴":["含璧承仪履",{"armor":3,"toughness":1,"dur":195}]}},
+  "乌曜金锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACdklEQVR42u2Xz2vTYBjHv0nbdUsyXAmFtYy5uUoZzNXJJnhTBA+C/4AH0f9CEDwIgv+AZ8HDQNHDvHsWvIiuOOoqKyW2HU620Zm1qe3roc27vG/evNkqtZc+EJo0b/L5fp/31xPFTF3AMEPFkGMkYCRg6AKiA3ov8Zwrg8oAkRx4+OSpSIwvlJCFSPrw7HyWub54aYm5Xlu9gmePH0GWDZkAxsn6i5f0xpg2zjQ8v5AJTdf7d2+FIqQCeIf9gANEUCHRsNTzUB58zkzi8NdP+uuN7c08alUL06kZpsvKOwWXoYgyQNzGPHz56jV8+fjBJ2J7M8+0q1UtAEDaTKLSE+WKcKMnQlFPCwdA4Y7doNA9y0IiMYVa1YLqNKE6TaTNJO7fvI1bl9eQNpNU1Or1G93z3R+BY4DMzmdx98E9vHn1Wtg3jt2g54nEFHNv62s+1LkLd+wjAFCivHsZPAjsxnRqBrWqhc5Y3AdmTRwJM0AWl1fQanckDzYC4fv7B6GzgHcvXAljEVXqfCG3QoHeQxa6YTD9HrgUH9t2oAg93h2U3z9/CgUe1g+gGwY9Kr1ZwaffJ6BULIgdxMcDU60bhg+Y5vr/T9P2rcCi3VABQI5tGxOahlhERavdgWM3mJGvGwbzJq87N+7kIgCA5xtbAIBWmwjdh27HsYiKGAfkw3VXLn07+TO3SOGC1Ev3AgIAc5ksJjSt67BS8aWUgZ0iWm3CjPywzYgRUd4p/nN18rteD9yORV2guCLcWSEtqeIaOwP2dgNrjzOVZKViAXOZbCCUgk7chcLOWhERANAnJ70p7BvUT1GqACCy/vsfVfFAoKMPE2/8BXJfAPNCFTNxAAAAAElFTkSuQmCC","recipe":"玄铁锭 ×3、血灵锭 ×1、黑曜石 ×1、筑基妖兽骨 ×1","name":"乌曜夜阙","armor":24,"toughness":8,"body_defense":4.5,"two":"爆炸伤害减少 8%","four":"背后 1 格内有实墙时，来自正面 120° 内的近战伤害减少 25%，单次最多减去生命上限的 8%。","allCost":45,"cd":14,"qi":"","mode":"被动","gear":{"剑":["乌曜夜阙剑",{"atk":9,"dur":1561}],"拳套":["乌曜夜阙拳套",{"atk":8,"dur":1561}],"枪":["乌曜夜阙枪",{"atk":9,"dur":1561}],"镐":["乌曜夜阙镐",{"tier":"钻石","mine":7}],"斧":["乌曜夜阙斧",{"tier":"钻石","mine":7}],"铲":["乌曜夜阙铲",{"tier":"钻石","mine":7}],"锄":["乌曜夜阙锄",{"tier":"钻石","mine":7}],"头盔":["封阙乌曜夜冠",{"armor":4,"toughness":1,"dur":165}],"胸甲":["乌曜斜襟守夜甲",{"armor":9,"toughness":3,"dur":240}],"护腿":["斜阙分夜下裳",{"armor":7,"toughness":3,"dur":225}],"靴":["敛曜方筒履",{"armor":4,"toughness":1,"dur":195}]}},
+  "日魄乌金锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACVUlEQVR42u2Xz2oaURjFz00lgpOGkUAjumgUFBduUhfFTWgXQUrJJm/QjQ/Q96gP0FcouOkiFBcJdGFDSwISSmOaGWwz00ppOmk01DB0ukjvZK73mz+C4sYDMnMZmN/5znfv3CsrrK1hllrAjDU3MDcwcwOxKb3X8dyzaSfgED/UaynKjCQ25oeIfFm9lsL9rIqubknPnr/8jqA0ggyQsA+vngrj7udTcTxiwtCBTFYwwqIYcGPc2CyToFFxcKmUxpvXJqpbN1evXjTlNHwN8FijiMMNHSTYq3aPodn+5hqI+VW/sVkmq+7qFjqHA3dcycXR0YZQVAUAQuFhy9DhffaDr1zYeFZNQn2yDWun4T5raQPXBKVMFmj3JBZboGY0pWbDwMqFjWI+IcGL+QQquTiqW2lf+M672+pVNUkmEBh9JRdHMZ8AAAEOAJ9OrtDShlDOTQFK6f2XP/4tqNdSAvyuksDl4ArNhiFUS8L/x0+BefUcblm/yGXoPH70AGk1hu2Hv0MnXksbAgAK63Tfjzt33Hvt/C9lwHcVoLG/7Jro6hZKpTSA23h/AgCGEtwL5Xp7eo1MMkZWH7gZeU0cHclLq7CukMBRuFceOIu0Gzb2l1G+Z4VW6QVmV5eg9/rSxKPg0hwAAD4PuJYsI7RCCuqVeWkLfffbjhkA7O4dwLRsmJYNAOhgVYKe9ReFeIPgVN/DNiM3Cbff6OGsvxgK4vr49QfJinoiYqNb8U211xMBRj6S7e4dCClMChjVAAPgcBOTBI57JHMmDRz3VDwV6PyPiVf/AEuqHYbUliAQAAAAAElFTkSuQmCC","recipe":"玄铁锭 ×2、金锭 ×2、赤炉藤 ×2、盐喙结晶 ×1、上品灵石 ×1","name":"金乌曜阳","armor":33,"toughness":13,"body_defense":11,"two":"火属性抗性 +8%","four":"8 秒内两次火法命中后，6 秒内的下一次近战打出火浪。正面 120°、3 格内最多 3 个目标各受基础攻击 80% 的火伤。","allCost":45,"cd":15,"qi":"","mode":"被动","gear":{"剑":["日魄乌金剑",{"atk":8,"dur":2031}],"拳套":["日魄乌金拳套",{"atk":5,"dur":1561}],"枪":["日魄乌金枪",{"atk":9,"dur":2031}],"镐":["日魄乌金镐",{"tier":"下界合金","mine":8.5}],"斧":["日魄乌金斧",{"tier":"下界合金","mine":8.5}],"铲":["日魄乌金铲",{"tier":"下界合金","mine":8.5}],"锄":["日魄乌金锄",{"tier":"下界合金","mine":8.5}],"头盔":["扶桑方日冠盔",{"armor":5,"toughness":2,"dur":165}],"胸甲":["横日合璧战甲",{"armor":13,"toughness":5,"dur":240}],"护腿":["赤旸短仪袴",{"armor":10,"toughness":4,"dur":225}],"靴":["踏日乌金方履",{"armor":5,"toughness":2,"dur":195}]}},
+  "霜华月髓锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACP0lEQVR42u2XMWgTURjHf2cuSAcHaUEKgkI6dCutQy0cmqEVSioRIxWULl27Cl0CWnBsRxeHgBQFBYvBOogOEepSsdFRTbQpVYkdolY4SlvOod7z7t17d6ekxiF/eOSFu/d+/+97j/e9M46fHKaVOkCL1TbQNtByA+Y+z+94+sa/yIAjNUqLd1RmfrtqwkHkm/j141sANLaTvpfSY5eUmfgbA4FIhi9eBiA/kQkdqDIRx0AAqIsyjmQTUQYcN8K5yTOR0Ovzj3z/r05mmSkUyU9kfM+e3r0tTIQZEHA5tYmkye72jhJ87vQJ0X/w7KXW7C8ThhkFlzV9c0H0Z6fGmSkUfVCVqtV10U+ljrL8fDl0EzphGyuRNLly4x4AhzoOauFzhaLoHztymFq9IeDf198JvhkG37S3fBHHlRcO+ODywWSq4Jv2lm+C2alxEbUrOXp3vb3pVqXdE31gCZz8tWmerFSVUXXs7nAhc0r5TN5sujX3pl57FI8MpAJgADthhu5qV6NDvQxafQxafWx8WePN+5oWHihGpXKFdH8PIwMpkQk7YYqUqyLu6u5kdKiXF6sbAOLX1bfPdcIKkrYauia84K7uTpbervqAXujiwkPlXPK6a/cAgJXNke7vES9UvtrKgTqYrB9rH0LLsSmlx1kq3gf2TJTKFWqf6jTqHxk7fzYW1AMk6i4QehBZ2RwAr8orTQXGuZAYAHuZ0EPd5hnjbbEVWYysbE5nxqAJilWOmwn800vpvkDb3wX/lYGfyArvy63Hc/kAAAAASUVORK5CYII=","recipe":"白青金锭 ×2、（寒铁锭或玄铁锭） ×2、寒翎 ×2、潮蟹盐囊 ×1","name":"太阴霜华","armor":27,"toughness":11,"body_defense":13,"two":"水属性抗性 +8%","four":"水法命中后 4 秒内向后闪避，在起点留下半径 2 格、持续 3 秒的霜地。首个踏入的敌人受到 2 秒水系迟滞。","allCost":45,"cd":14,"qi":"","mode":"被动","gear":{"剑":["太阴霜华剑",{"atk":11,"dur":2031}],"拳套":["太阴霜华拳套",{"atk":10,"dur":2031}],"枪":["太阴霜华枪",{"atk":11,"dur":2031}],"镐":["太阴霜华镐",{"tier":"下界合金","mine":8.5}],"斧":["太阴霜华斧",{"tier":"下界合金","mine":8.5}],"铲":["太阴霜华铲",{"tier":"下界合金","mine":8.5}],"锄":["太阴霜华锄",{"tier":"下界合金","mine":8.5}],"头盔":["缺月方折冠",{"armor":4,"toughness":2,"dur":165}],"胸甲":["霜华阔袖法衣",{"armor":11,"toughness":4,"dur":240}],"护腿":["望舒开衩长裳",{"armor":8,"toughness":3,"dur":225}],"靴":["步月沉青短履",{"armor":4,"toughness":2,"dur":195}]}},
+  "紫霄雷髓锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAChUlEQVR42u2Xz2sTQRTHPyu9SJTYVIJRk1iwUEHSHmIa9OAPcik0SvBUBPVv6LmgggdP/glFBY8StIV4KFgpQpMSkCLapsTYpE1L0CRtia0Iroe6w/7OlrTmkgcDs7Mz+/m+lzdvJtL53su0047QZusI6Ahou4CuQ/qurOpLhxkB2aIxODSsn2NqkoNCJNu9VIEs7WM6hVVEmgmQAcYfPgFgKvXeMCHg94l+sbRu+aFqZYVi4bNBiJ0AEUo1xMz04FIuC0CoN8Gtmys8fV7Uzt8TItnlgCP4jYtlAS/lspRyWbp/B3j1MsnY6ASxaJzXb4KM3QuINR5vsGkOCPjI8FUWPuVsvdV7HIvGAZiemwRgoZAU7/K1Weq1DbbqVRGBrlbgChhgbHQCgCsj3TwafyHGFVHTc5N4vEHqtQ3LbWgLV+z+sHFThHoTwuPbdxIsFJLEonFi0TgPHt9lem6SfG22eSGygyveP0sZ64oSZn00AD5M1cRv/3UprYTfNAfkvv4ILnePo61Vraxonhv174ao5GuzmqRTCZBsS3GxtE7A73MMB3CdOKl5PubfYcAf5vTZM5RX10jPZwzemwpobP7A5e4xhZuB1TYQCov+9QvXWNpepry6BsDuz4ppJTSNgCLCCXz31x/DmBqens8AmHq/r9PQ4w0yFB40jCeTewk4dCkixt59mQEQcLuTUSNgeTFDX39EE4VyqUAikdDArGxm5q1h7KjLQ6W8iNPTUAaECIDNrS3Dop1GdV9n9vZmxfJeYFmK9SL2A/0HbBp+u9NQiNhY/3agQKc3IknJiVO+c5ZQpanWqJsjc3QhOe72tuRlK5dSCZB1Xv73W/GBQzt/TNT2Fy0yKR2l1B6UAAAAAElFTkSuQmCC","recipe":"玄铁锭 ×2、赤铜锭 ×2、（雷晶或紫水晶碎片） ×2、炼气·引雷符 ×1、锤虾蓄力节 ×1","name":"紫霄雷宸","armor":30,"toughness":18,"body_defense":11,"two":"击退抗性 +0.15","four":"单次失去至少 3% 最大生命后，4 秒内用绝技反击该敌人，首击倍率提高 20%。","allCost":45,"cd":14,"qi":"","mode":"被动","gear":{"剑":["紫霄雷宸剑",{"atk":11,"dur":2031}],"拳套":["紫霄雷宸拳套",{"atk":10,"dur":2031}],"枪":["紫霄雷宸枪",{"atk":11,"dur":2031}],"镐":["紫霄雷宸镐",{"tier":"下界合金","mine":8.5}],"斧":["紫霄雷宸斧",{"tier":"下界合金","mine":8.5}],"铲":["紫霄雷宸铲",{"tier":"下界合金","mine":8.5}],"锄":["紫霄雷宸锄",{"tier":"下界合金","mine":8.5}],"头盔":["紫霄折山冠",{"armor":5,"toughness":3,"dur":165}],"胸甲":["雷府异袖战仪",{"armor":11,"toughness":7,"dur":240}],"护腿":["斜敕分襟云裳",{"armor":9,"toughness":5,"dur":225}],"靴":["镇雷乌银履",{"armor":5,"toughness":3,"dur":195}]}},
+  "凝星夜河锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACdklEQVR42u2XPWgTYRjHf5emFqUpmJrzowQHEUKDkKlDqR2aLBWpTi7ioAgd6iBkcCq0Vty6uRRHt4JaitRFulRoxkBISYcUoUk/0uRCr4GEiMZB7s17yV0+NDUOfeDg5Une9/d//s+9d+8p6vURuhkOuhxnAs4EdF2A85TXr0hj5V84UKm5mJmbtxJTVfWXD6K6Rb2BEFP3bwOwurIh8rvRL5ZOtCPAsgJvIIR6ZciUyxykLReQRAghjQTUAWfm5lld2agDtgK3EaLYCTD1LxLZabknhoDxYIC15XUWFqeZDS+J3/sH3bIIxWEH9wZCRCI7TeFvX4/i83vIHKQFvJDTCD+8CcBseIk7DybE/ws5jeNUwnYXVOz6asTjJ6MA+PweSrrGo2efiG5uM3DhPIWcxngwAEDwXhW8trwu5v8oZtCzKcubsCHc5/eQiB/h83uIbm6L/N5uuqXWGNYfpxKGAEV2oGnlifgRJV37Y/jEiN9kfV0LGsEBSromxu/e3BVjw+aFxWlLsFH5xw/vAUz2yy2oDI9NclL4DmC7rws5jWveoZYqH7x8ybzGty1ZgFInAEAWYQiR4c3iXO9PAFxu1ZQ/0TIU9axcvVLbApFw9fdaVm4HlC+XW+XVy6fV+ckYmWTMFm65C4bHJn+rlpyQo6xn7avMH6LeuEUmGTNP6umps97qOaAAbH39bHKirGcp61n6nA76nA5cbhWXW+XF8ylTpcX8oRjXRu2N1+xlZHIit7dvWbEVSADz+5asVg8kivwiMmxtBG4H2Op5QLiQikc7CmznQFIBGLh4taPAds6EClCR4B0BtnsoPRXo2XfBfyXgF8uQGURTmc8EAAAAAElFTkSuQmCC","recipe":"陨星铁锭 ×4、青金石 ×2、星露草 ×1、元婴妖丹 ×1","name":"星河天衣","armor":44,"toughness":22,"body_defense":21,"two":"每次自然回灵 +2","four":"在 8 秒内于相距 4～12 格的两处落脚点依次按键。星门维持 6 秒，自己和队友潜行空手右击任一端，每人可通过一次。","allCost":45,"cd":30,"qi":"4.5%","mode":"主动","gear":{"剑":["星河天衣剑",{"atk":13,"dur":2600}],"拳套":["星河天衣拳套",{"atk":12,"dur":2600}],"枪":["星河天衣枪",{"atk":13,"dur":2600}],"镐":["星河天衣镐",{"tier":"下界合金","mine":10}],"斧":["星河天衣斧",{"tier":"下界合金","mine":10}],"铲":["星河天衣铲",{"tier":"下界合金","mine":10}],"锄":["星河天衣锄",{"tier":"下界合金","mine":10}],"头盔":["太微方斗冠",{"armor":7,"toughness":3,"dur":165}],"胸甲":["垂象星河袍",{"armor":17,"toughness":9,"dur":240}],"护腿":["分河夜穹裳",{"armor":13,"toughness":7,"dur":225}],"靴":["踏斗方纹履",{"armor":7,"toughness":3,"dur":195}]}},
+  "九曜涵光锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACUElEQVR42u2Xz2sTQRTHv7OESsHotkFacKEaRcwhJQQRRetBGk8KKSXiXyB4rKWXiuDRSxBPQk49FdsccimFYnoKiAYNS7HF0AYSSSChTWygELGQ9VBmspudnd1trfGQB8MMu8v7fN9782vJ5QeP0EuT0GPrC+gL6LkAzyn61nRjctIMaMdoeDL7jCfGYMTBRsSczdy9bnq5fdDCiloSOngff2eZCTsBDP4wNGabJr2QIXmAjWP7Eu7H34BXEpEAx/DuDFB4bF/CSNiHWq4OAEjglykbkgj+OfXWFXxIHmDwkU9HPYUn5TZKxSpuT0/ZrgIG3z5oOYqYwjfXy5h9GgIAXPUTJBebqN36jZh3F2rmyNf3/A/hKjgW/GX4ogEeT6hILjZxL1JBzLvLvhu7NCrcB1jNreC8qAFgh2gG+KvoGQAVAMCLTMfX2lpWvA/Mv54T1txqlscTqqGnUD2cFz13Em5V6rbwUrEKVTXWksIPfW0TPBhQuNGbBKRzO1wR3XBqVMShr82aHkpbOrPBnv/89tXZVkyhtC8VqwZ4twgAqO01EAwoeH4nisjwDdH0IbaHkf/CWQPcymp7DTaenBgHAHxofGHPlhZWIckyN3pTBrLLKVYGKoJOINr0UQYDinCVLC2s8lJPrJYhAaBll1OYDM8ZHJ0b9FhGWS+UO0Dd2C71orNAA4CbjztbZuiawo3KqTXLBUsBHguVmh7uBqqD2UYvOg1ZFvIfN9yChDcgN/cBDQDOK1dcR/W37oQEgCaq37+4lJ4KtP9f8F8J+ANmuRBG8V1a+wAAAABJRU5ErkJggg==","recipe":"白青金锭 ×2、玻璃 ×2、晶棘碎片 ×2、（潮晶或海晶砂粒） ×2、荧石粉 ×1","name":"九色琉光","armor":40,"toughness":30,"body_defense":21,"two":"五行抗性各 +3%","four":"8 秒内用两种不同五行的法术命中，获得相当于生命上限 5.5% 的五行护盾，持续 6 秒。","allCost":45,"cd":18,"qi":"","mode":"被动","gear":{"剑":["九色琉光剑",{"atk":13,"dur":2600}],"拳套":["九色琉光拳套",{"atk":12,"dur":2600}],"枪":["九色琉光枪",{"atk":13,"dur":2600}],"镐":["九色琉光镐",{"tier":"下界合金","mine":10}],"斧":["九色琉光斧",{"tier":"下界合金","mine":10}],"铲":["九色琉光铲",{"tier":"下界合金","mine":10}],"锄":["九色琉光锄",{"tier":"下界合金","mine":10}],"头盔":["映界折光冠",{"armor":6,"toughness":5,"dur":165}],"胸甲":["九曜方领衣",{"armor":16,"toughness":11,"dur":240}],"护腿":["涵光短襟袴",{"armor":12,"toughness":9,"dur":225}],"靴":["凝露琉方靴",{"armor":6,"toughness":5,"dur":195}]}},
+  "神木长生锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR42u2XS2sTURTHf9MEH2mqoSTEtNKChNokEhRjBaEgdNtP0EURih/Ej+AHcONC6DYI0oWrFsEHFSKT1JBYMzWdxk5DQzWtj3RcpJnOexJt7SYHAjc3d+7/cc+5cyLcvpvkLGOAM44+gT6BPgH/Ke2r6sbCvzig/uWHufkp8x62IbjchCrA40cPLD+8LucBiF0OG+blhmK70bOnb3ByxJXA3PyUBcQtzATSVyLktrYBKJQU3r/6ZCHid1PfLbjcUHj7pWmYCx40KZSMhG7du0YiHjY44pgDdtZ3InJRICtKZEWJsvqD5qUhUskoqWRUW/PtQsDyXCIeZnW57JmEqpfiJ+8qAAbATnTmggdNT3C7I9AST1K+GhRv77d5ZUXJAizma4bvC5lxFlcKXR2fOQldEy8rSgalYr5mUWoXZvVr6ztaEg70knh3rgZYyIwDUFld18ZuwDeHh+3A7Y/g4f3ryA3FlkSnxBZXCgSP5pxsTsTDnK8fQv3Q0XnHq7ic24S00Qm5oVhKyhEUHIHN6i0E5JZAOjRIpAWfj5xwAw/s/9LGlQ8yABOjUc7FfPyUWxSrNVf1jhfRS3GTmdQI1BXwtdXpgSZGj6vADFKs1tjI7RmJ+ny26s1VoALMTk8S86nkdr+3r9PQIL+DQ47WF6s1bmRGeLH00XGNjoDgWYZ6Ep3QE9Dbu7Gz11WtS9Ku46vZ7mWkahXREshVtphJx9tHkyv1CohXX+B3WKjKreP1XsC9AHbdET1fXmN2evLEAXtuSMbGQicK2EtPKACqWwL9j6b0VED7/wv08QcIXwYIjtpJTAAAAABJRU5ErkJggg==","recipe":"铜锭 ×3、锡锭 ×1、凝元原木 ×1、（木珀或镰背树脂） ×2、上品凝元果 ×1","name":"青帝长生","armor":36,"toughness":19,"body_defense":24,"two":"丹药和主动治疗的受疗量 +8%","four":"种下灵芽，在 6 秒内每隔 2 秒治疗 4 格内伤势最重的友方，单次回复量为施术者生命上限的 2%。","allCost":45,"cd":24,"qi":"4%","mode":"主动","gear":{"剑":["青帝长生剑",{"atk":13,"dur":2600}],"拳套":["青帝长生拳套",{"atk":12,"dur":2600}],"枪":["青帝长生枪",{"atk":13,"dur":2600}],"镐":["青帝长生镐",{"tier":"下界合金","mine":10}],"斧":["青帝长生斧",{"tier":"下界合金","mine":10}],"铲":["青帝长生铲",{"tier":"下界合金","mine":10}],"锄":["青帝长生锄",{"tier":"下界合金","mine":10}],"头盔":["扶桑方枝冠",{"armor":5,"toughness":3,"dur":165}],"胸甲":["青帝含章衣",{"armor":15,"toughness":7,"dur":240}],"护腿":["万岁玉萼裳",{"armor":11,"toughness":6,"dur":225}],"靴":["盘根含玉靴",{"armor":5,"toughness":3,"dur":195}]}},
+  "无相凝虚锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACjUlEQVR42u2XMWgTURjHf5eegy2GklDBmDQYailZWlKoQokiShG7CIKIigiC4KCDJYN0ESSLwcFRdFAsRXSpYEuHOsWCgzUZjIEKammrhVIptWkoJT2HcK/3LneXRGLjkA8O3t37cr//930v732nHBk8Rz3NRZ2tIaAhoO4C1H/8fs0wVnYzA5oOT8RjVmKqEqBVeEm2jZtt3AwNP3IUoVaSwkQ8RrSzDYDk7DIAkYBHOJ28ckf3VewiTcRjxIYTRr+yGRDwSMBDLl8gly8QCXgk+Fj6GzdvX5d+s40bgI5wFx3hLnzeFuzK4aoE7mRnew4xPpkmFO4jFO6T4AD3bp0BsBVhmwFj2svZjUvHxViPevB0T4mfhQhLARpAtLONXL5gCfw4/0tcSxub+LwtIlLdxifTDPR3k5xZFM9+rOQAePj4te0i1ADev7rvCDdGAwjIQH+35BvtPWgJX/g+aylA1N0ObgYb4Wazg5s3JtVcd7tFt7SxWRZshJrhFW3FM1/mxNgoxAw3wpIziyVgK6gevTH9AE3+zrA+vvspncHb7sfnbeXnWh5lj4v1rYJjBEGfWwL/zm9J88vreZ48mxD3a6sr0rmgmmqi6ZnoPRx0BFtF2ay6eP7gDaei/QBMJafZdzQk5s3RO27FxXIEpUWnQ5tVF81q8R88Nv1ZzGdTGfzsZSo5DcCxaycYHZmAJtUIl05FxdQVawAXrp4XD9oP7CfYuiNibrUoIpWZkwRnUxkuXi7uBaMjE3I0OwJKjmTFoi23FKFDs6lM1WfzwvxX257AqgQKoL14+lISURJVeZjVe6kkAyWZePf2Q01g1QoQIvyBUE1gf9MTKoDmVMPdaEprDm18F/xXAv4AIm4NCVQLzpsAAAAASUVORK5CYII=","recipe":"凝星夜河锭 ×2、陨星铁锭 ×2、潜影壳 ×1、完整啸棘 ×1","name":"太虚无相","armor":50,"toughness":42,"body_defense":34,"two":"敌方迟滞的减速幅度降低 20%","four":"开启后 5 秒内，首击失血的 40% 延后 3 秒结算，至多暂缓生命上限的 6%。期间成功闪避可消去暂缓量的 50%。","allCost":45,"cd":32,"qi":"3.5%","mode":"主动","gear":{"剑":["太虚无相剑",{"atk":15,"dur":3400}],"拳套":["太虚无相拳套",{"atk":14,"dur":3400}],"枪":["太虚无相枪",{"atk":15,"dur":3400}],"镐":["太虚无相镐",{"tier":"下界合金","mine":12}],"斧":["太虚无相斧",{"tier":"下界合金","mine":12}],"铲":["太虚无相铲",{"tier":"下界合金","mine":12}],"锄":["太虚无相锄",{"tier":"下界合金","mine":12}],"头盔":["无相璇冠",{"armor":8,"toughness":6,"dur":165}],"胸甲":["凝虚天衣",{"armor":19,"toughness":17,"dur":240}],"护腿":["不系云裳",{"armor":15,"toughness":13,"dur":225}],"靴":["步寂仙履",{"armor":8,"toughness":6,"dur":195}]}},
+  "玄极沉曜锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACR0lEQVR42u2XTW8SQRjHf0vAIo3UQCuYmPRQKonGJUgxPXhp0lOjJ7169+7Fz+B38NSPoMcmXk3QVDAx1rRqyUYoyqqroJgu64Hudl9mB7DWeuCfECazu8//ZYbZByWTW+QkEeGEMREwETARED3m+pZrrIybgPUXPhTLOZGYoQlYAPfu3/ZMPt5444zPX8gKH2xoTQASSpdbhfjBbI7NyrZbhJOGEnIUW/klVUoUhobWJKF0A/NdKwHA1rOaZ0misnUbhXx19gPrLyKO64RvpZuffh6MBt/5JdUtIiDAif75a0Pq0sa6FvGQZWfjLlIoLufZfLoFQDKdQntbl29CO3qZYz8WFucw2rrP8QA2+SjngAVwY/ViqPuG1nTitmG0dQ9JcTkfeC6ZTgndB5bgzvV5KbmfWAS/42Q6Nd5JuDZTH7rxjLYudCpybkPkPiCg2psWinC7t50PW1s3eSnWGj2Blzs/PMQicilpZFC1FGtRirW4W/L+Ljv6l9HeBWszdR5qp0LJV7L7ADxpHZYwPuusnNunrGYoFOapVnep1PZE5ZVQAdXeNOx0uLJwmmvxr5hmb3AhC2U149xXqe15yAN1qrsAPNr+Rd/sC937j2ILQC1fojDVcW64evksgOPIJreLu3Ezd5iY+1rf7LvJlTABHhEAhakOptmjrGZ4sNHmu9H9o3eyS4AiS0Ao4t375pGbgm8f9dCeIBqyQaxa5ZUjYgwCGYQNiSL5Z2QBnJlLHYngKC2ZAliy+P5FT3gspJO2/L8S8BsepP23XrbxuwAAAABJRU5ErkJggg==","recipe":"乌曜金锭 ×2、陨星铁锭 ×2、青纹玉 ×2、渡卫转榫 ×1","name":"玄极天尊","armor":55,"toughness":34,"body_defense":34,"two":"最终伤害减少 10%","four":"架守 5 秒，抵消下一次正面 120° 内攻击的 30%，也能保护身后 3 格内的友方。单次最多抵消自身生命上限的 4.5%。","allCost":45,"cd":30,"qi":"3%","mode":"主动","gear":{"剑":["玄极天尊剑",{"atk":15,"dur":3400}],"拳套":["玄极天尊拳套",{"atk":14,"dur":3400}],"枪":["玄极天尊枪",{"atk":15,"dur":3400}],"镐":["玄极天尊镐",{"tier":"下界合金","mine":12}],"斧":["玄极天尊斧",{"tier":"下界合金","mine":12}],"铲":["玄极天尊铲",{"tier":"下界合金","mine":12}],"锄":["玄极天尊锄",{"tier":"下界合金","mine":12}],"头盔":["万象悬衡冕",{"armor":8,"toughness":5,"dur":165}],"胸甲":["玄极御宸甲",{"armor":22,"toughness":14,"dur":240}],"护腿":["镇象玄绶裳",{"armor":17,"toughness":10,"dur":225}],"靴":["定极承天靴",{"armor":8,"toughness":5,"dur":195}]}},
+  "归墟日珀锭": {"icon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACc0lEQVR42u2XzW4SURSAv6GQhr9EqJUWkLIxRd0YX8BE042JC9NufIMmLnwB3fkC3RkXfQKN7n0CSUqMIZUuTICUv6KQlvJTWjIuYKZ3Zu4MY2plw0kmYZgZvu+ce+bei7Jx/w6zDA8zjrnAXGDmAt5r/G1V+KxcVwVUh4Od7ZRMxhDKlIlInWagQcKJKJ1KS3rPq3dl20o4CagAn3efAlDK5g0Xw4morZRMRJAwiDgKiNm5iVquQSjmc7zHXA3vtNLbwWu5BgDpjF//Lp3xUyz09fPD2pl0yCYSKqB4nErvFh6IR/UjnfEbpMxR+HbKm2cJ27dAh5vHXISnM37uPU4QiEdZfvKCYDJNMJnWZbQqJFcXAWj8vuzlm8t+Kj9b9vPAznaKUjZvyb6Wa7CXH7C5FSEQj46B4XXoHADQzOYssnv5AbElhdiSosMBdvf7UgHpuGsZa1kb290I1zI3g8UQsrc24fuXd/GuLBoeWH0YoziR6FVbBOJjue5hUb9HbDxACpZlLx2Ci/oZ/VHXMgQfP7TZ3IoA0Ku2LFC7rhfh5uxtX0P/QpBOpaXPbqGYj0cxH7/aF5wWKq7BIlyWveNipEmYXyG7yDwIAXDeHLK2fovSwdHkyojj4YI0e/NMqGp9IEZ/1LXAzptDqYQRfBn7P47F7BWntcAicVJvO0LE89rRAIDvZaPg7aCqCbhajFSA189XSMUjFgHLxDSBysBafCn1bFdDWQ8omkS5Oobf8LiHmYBM25TYrYZ6FQC+5k4cq/A3QLc7IgXg7ae6I1Q7hGfEw1W42hFtrAWulOVVNqUKoDo10f/YFf9z6PyPiRh/AB0qFKbpir0qAAAAAElFTkSuQmCC","recipe":"日魄乌金锭 ×2、陨星铁锭 ×1、下界合金碎片 ×1、镰背树脂 ×2、（凝火芯或灰傀蓄热腔） ×1","name":"大日归墟","armor":45,"toughness":31,"body_defense":38,"two":"着火和灼痕伤害减少 15%","four":"蓄热 6 秒，存下期间失血量的 35%，上限为最大生命的 6%。再次按键向前方 120°、5 格内最多 3 个目标打出火浪，伤害随蓄热量从基础攻击的 80% 提高至 100%。","allCost":45,"cd":36,"qi":"4%","mode":"主动","gear":{"剑":["大日归墟剑",{"atk":15,"dur":3400}],"拳套":["大日归墟拳套",{"atk":14,"dur":3400}],"枪":["大日归墟枪",{"atk":15,"dur":3400}],"镐":["大日归墟镐",{"tier":"下界合金","mine":12}],"斧":["大日归墟斧",{"tier":"下界合金","mine":12}],"铲":["大日归墟铲",{"tier":"下界合金","mine":12}],"锄":["大日归墟锄",{"tier":"下界合金","mine":12}],"头盔":["日莲照神冠",{"armor":7,"toughness":5,"dur":165}],"胸甲":["大日光明衣",{"armor":18,"toughness":12,"dur":240}],"护腿":["归一莲华裳",{"armor":13,"toughness":9,"dur":225}],"靴":["金莲承曦履",{"armor":7,"toughness":5,"dur":195}]}}
+}
+</script>
+<script>
+'use strict';
+const old=JSON.parse(document.getElementById('baseline').textContent);
+const realms = ['炼气','筑基','金丹','元婴','化神'];
+const tiers = ['Ⅰ','Ⅱ','Ⅲ'];
+const categoryColors = {
+  原料:'#6b8687', 金工:'#20775e', 冷热:'#3778a2', 术法:'#8d6191',
+  农药:'#93a449', 交付:'#bd7e3f'
+};
+const entries = Object.entries;
+const keys = Object.keys;
+const sum = values => values.reduce((a,b) => a+b,0);
+const amount = (obj,key) => obj[key] || 0;
+function addTo(obj,key,count) {
+  obj[key] = amount(obj,key) + count;
+}
+function mergeInto(obj,items,times=1) {
+  for (const [key,count] of entries(items)) addTo(obj,key,count*times);
+}
+const lines = [
+  // 锭名、定阶件、对应设备、每批时间与功率、每批定阶件投料、每炉辅料。
+  ['青铜锭','锡铜带','双辊机',6,4,{铜锭:3,锡锭:1},{赭背泥甲:1,凝露花:1}],
+  ['墨钢锭','夹钢条','叠锻机',10,8,{渗碳条:3,锡铜带:1,淬锋砂:1},{青玉粉:2}],
+  ['赤霞铜锭','赤纹板','浸镀槽',12,8,{赤铜锭:2,夹钢条:2,朱砂灵墨:1,血精膏:1},{赤甲片:2,赤阳根:1}],
+  ['白青金锭','白青板','浸镀槽',10,8,{赤铜锭:3,锡铜带:1,泉钙珠:1},{泉盏螺壳:2}],
+  ['青璧金锭','玉络片','刻阵台',12,12,{白青板:2,金锭:2,银丝:2,青玉粉:2,朱砂灵墨:1},{潮晶:1}],
+  ['乌曜金锭','镇磁骨','叠锻机',16,16,{玉络片:1,血灵锭:1,玄铁锭:2,磁粉:2},{黑曜石:1,筑基妖兽骨:1}],
+  ['日魄乌金锭','日轮片','双辊机',12,12,{渗碳条:1,赤纹板:1,玄铁锭:1,金锭:1,赤炉藤:1},{盐喙结晶:1}],
+  ['霜华月髓锭','霜纹板','换热床',16,16,{日轮片:2,寒铁锭:2,冷淬液:1},{寒翎:1,潮蟹盐囊:1}],
+  ['紫霄雷髓锭','叠雷芯','引雷架',20,20,{日轮片:2,霜纹板:2,雷砂极片:1,'炼气·引雷符':1},{锤虾蓄力节:1,雷晶:1}],
+  ['神木长生锭','木脉束','浸镀槽',14,16,{锡铜带:2,铜锭:2,木珀胶:2},{上品凝元果:1}],
+  ['凝星夜河锭','星晶丝','育晶槽',20,20,{陨星铁锭:3,木脉束:1,星露液:1,青金石:2,冷淬液:1},{银丝:2}],
+  ['九曜涵光锭','九曜光栅','育晶槽',24,24,{星晶丝:2,玉络片:2,木珀胶:1,星露液:1,潮晶:1},{晶棘碎片:2,荧石粉:1,玻璃:2}],
+  ['玄极沉曜锭','重曜骨','真空炉',18,24,{镇磁骨:1,陨星铁锭:3,庚金粒:1,珀油:1},{青玉粉:2,渡卫转榫:1}],
+  ['归墟日珀锭','日珀芯','引雷架',24,28,{重曜骨:1,叠雷芯:1,日轮片:2,雷砂极片:1,'炼气·引雷符':1,珀油:1},{下界合金碎片:1,凝火芯:1}],
+  ['无相凝虚锭','空相环','真空炉',30,32,{日珀芯:1,重曜骨:1,九曜光栅:1,星晶丝:1,冷淬液:1,潜影壳:1},{完整啸棘:1}]
+].map(([metal,part,machine,time,watts,input,finish],index) => ({
+  metal,part,machine,time,watts,input,finish,realm:Math.floor(index/3),tier:index%3
+}));
+const parts = lines.map(line=>line.part);
+const oreTypes = [
+  ['粗玄铁','玄铁精砂','玄铁锭'],['粗锡','锡精砂','锡锭'],['粗银','银精砂','银锭'],
+  ['粗寒铁','寒铁精砂','寒铁锭'],['粗陨铁','陨铁精砂','陨星铁锭']
+];
+const newItems = [
+  ...parts,'渗碳条','青玉粉','磁粉','矿泥','血精膏','雷砂极片','庚金粒',
+  '冷淬液','星露液','木珀胶','珀油','青灵露','药渣','精雷砂','冷封药箱','浮选皂液',...oreTypes.map(row=>row[1])
+];
+const plants = [
+  ['双辊机','炼气起步','1 × 1','机座、活塞 2、木板 2','压带、拉丝、压纸、热轧、制砖','分两台时，一台专拉银丝，另一台装纸帘压符纸。'],
+  ['筛磨机','炼气起步','1 × 1','机座、铁锭 2、圆石 4','磨玉、选磁、筛庚金、浮选、切丁','石粉筛和切菜盘独立。矿泥走侧口，进料箱可以同时接矿厂与药田。'],
+  ['叠锻机','炼气Ⅰ','1 × 2','机座、青铜锭 2、活塞 2','渗碳、包钢、锻磁骨、修矿镐','单台先做渗碳，再夹钢。两台分工后可用小箱给渗碳条限量。'],
+  ['浸提釜','炼气Ⅰ','1 × 2','机座、青铜锭 1、炼药锅 1','提血精、研墨、配冷媒、调皂液','一格水口、一格液槽。留一槽给冷媒，另一台专供符纸作坊。'],
+  ['浸镀槽','炼气Ⅱ','2 × 1','机座、墨钢锭 1、铜锭 4','灌赤铜、镀赤纹、镀木脉、处理线路','同槽可轮流做赤铜和赤纹板。按批预留赤铜，避免前一道占满缓冲箱。'],
+  ['刻阵台','筑基Ⅰ','1 × 1','机座、白青金锭 1、银丝 4、青金石 2','蚀刻玉络、刻极片、整理书版','储墨槽可设保底，让拓符阵和仙纹图书馆共用墨线。'],
+  ['分馏塔','筑基Ⅰ','1 × 3','机座、白青金锭 2、玻璃 6、铜锭 2','蒸木珀、提药露、分离药渣','同时预留两路出料。树脂和药草各用一只内胆，换方保留旧胆中的余液。'],
+  ['育晶槽','筑基Ⅱ','2 × 2','机座、青璧金锭 2、玻璃 4、紫水晶碎片 2','制灵土、催肥、拉星丝、育光栅','筑基先做土肥；元婴再给同一槽换工装。旁边接回冷塔可以回收淬液。'],
+  ['换热床','金丹Ⅰ','2 × 1','机座、日魄乌金锭 1、铁栏杆 2、铜锭 4','冷淬、药箱冷封、余热转供','药箱和霜纹板共用淬液。回温液回塔，热侧可接分馏塔。'],
+  ['回冷塔','金丹Ⅰ','1 × 3','机座、日魄乌金锭 1、铜锭 6、玻璃 4','冷凝回液、收星露、食材冷藏','多装一台塔只有在回温液堆积或同时收露时才有收益。'],
+  ['引雷架','金丹Ⅱ','3 × 3','机座、霜华月髓锭 2、避雷针 1、银丝 4','叠雷芯、充日珀、蓄运输脉冲','消耗成符稳定放电。露天自然雷击可储一击，先用储雷，再用符。'],
+  ['真空炉','元婴Ⅲ','3 × 3','机座 2、九曜涵光锭 2、黑曜石 4、玻璃 4','封装药材、烧重曜骨、合空相环','密封腔先做长途药单；进化神后同炉切换重材与真空合环。']
+];
+// 每个元素只接一种下游。接口中的妖丹仍是实物，不进入消耗清单。
+const elements=['土','金','水','木','火'];
+const links=elements.map((key,i)=>key+'生'+elements[(i+1)%elements.length]);
+const groups=[
+  ['筛磨机','刻阵台'],['双辊机','叠锻机'],['浸镀槽','回冷塔','换热床'],
+  ['分馏塔','育晶槽'],['浸提釜','引雷架','真空炉']
+];
+const flowExamples=[
+  '浮选完的精砂送高炉，余力留给下一批轧材。',
+  '双辊机轧日轮片，换热床接着淬出霜纹板。',
+  '回冷塔凝出星露液，育晶槽接着拉星晶丝。',
+  '分馏塔分出油和药渣，浸提釜接着制浮选皂液。',
+  '浸提釜调好灵墨，刻阵台接着刻玉络片。'
+];
+const productionColors = {
+  高炉:'原料',双辊机:'金工',筛磨机:'原料',叠锻机:'金工',浸提釜:'农药',浸镀槽:'金工',
+  刻阵台:'术法',换热床:'冷热',回冷塔:'冷热',引雷架:'术法',分馏塔:'农药',育晶槽:'农药',
+  真空炉:'金工',拓符阵:'术法',砖灶:'农药',丹炉:'农药',炼器鼎:'交付',集货台:'交付'
+};
+const presets = [
+  ['紫霄防具',{'紫霄雷髓锭':24},'先看一套甲的锭料。把回冷切到「每次新配」，观察潮晶消耗。'],
+  ['金丹三线',{'日魄乌金锭':12,'霜华月髓锭':8,'紫霄雷髓锭':24},'三家工坊共用日轮片。给它设 12 片库存、保留 4 片，再看热轧批数。'],
+  ['果园和药铺',{'神木长生锭':16,'回灵丹投炉':4,'灵土':8,'矿镐养护':2},'药草和木珀都要过分馏塔。做药留下的药渣可拌土，制胶流出的油可以养护矿镐。'],
+  ['守城备货',{'守城医药':2,'守城军械':2,'守城建材':2},'一座城报出三类缺口，药田、厨房、符坊和金工坊一起供货。备好后仍要按实际缺额交单。'],
+  ['矿场与符坊',{'矿镐养护':4,'炼气·引雷符':12,'符阵校版':2,'管线增容':1},'纸、墨、银丝和极片各有多处需求。用引雷符激矿时，要给工坊另留一份。'],
+  ['寒运商队',{'封运药材':2,'冷鲜货运':2,'商路加急':1,'培元肥':2},'为药铺和厨房出货。比较星露冷凝与循环回冷的占机时间。'],
+  ['化神工坊',{'无相凝虚锭':8,'整套换装':1,'法阵快运':1},'三炉空相环分给装备、仙纹图书馆和空间法阵。切到首单模式可以看到工装要占多少料。'],
+  ['矿场联产',{'玄铁锭':24,'回灵丹投炉':2,'神木长生锭':8,'泥砖':8},'先按浮选方案看 24 枚玄铁用了多少粗矿，再改成直接烧炼。胶、药露和矿泥分别送去做锭、投炉和制砖。']
+];
+const defaults = {
+  power:128,resonance:'不接妖丹',fixture:'ready',alloy:'寒铁锭',cool:'closed',ore:'直接烧炼',oreType:'五种原矿',print:true,joint:true,
+  stock:'日轮片',have:0,floor:0,resin:'木珀',salt:'潮晶',thunder:'雷晶',ember:'凝火芯',
+  copper:'自动浸镀',gold:'庚金砂'
+};
+function substitute(items,cfg) {
+  const out = {...items};
+  function swap(a,b,ratio) {
+    if (out[a] && b!==a) {
+      out[b]=out[a]*ratio;
+      delete out[a];
+    }
+  }
+  swap('木珀',cfg.resin,2);
+  swap('潮晶',cfg.salt,2);
+  swap('雷晶',cfg.thunder,2);
+  swap('凝火芯',cfg.ember,1);
+  return out;
+}
+function recipes(cfg) {
+  const list=[];
+  function recipe(machine,time,watts,ins,outs,note='',die='') {
+    const name=keys(outs)[0];
+    const inputs=substitute(ins,cfg);
+    const heatOut=['日轮片','渗碳条','重曜骨','空相环'].includes(name);
+    const jacket=['浸提釜','分馏塔'].includes(machine);
+    list.push({name,machine,time,watts,ins:inputs,outs,note,die,heatOut,jacket});
+  }
+  recipe('分馏塔',16,12,{木珀:1,凝元原木:1,水:1},{木珀胶:4,珀油:1},'胶油联产。树脂替料为每批两份。');
+  recipe('分馏塔',10,8,{聚灵叶:2,凝露花:2,水:1},{青灵露:2,药渣:1},'青灵露归净胆，药渣归底仓。');
+  recipe('筛磨机',6,4,{青纹玉:1},{青玉粉:4,矿泥:1},'主料与矿泥分别入库。');
+  recipe('筛磨机',6,4,{磁石:2},{磁粉:4,矿泥:1},'同一种矿泥可合仓。');
+  recipe('浸提釜',10,8,{珀油:1,药渣:1,木炭:1,水:1},{浮选皂液:5},'炭化药渣、取灰浸碱，再用珀油制皂；余液可以清理管线。');
+  const enabled=raw=>cfg.oreType==='五种原矿'||cfg.oreType===raw;
+  const direct=raw=>cfg.ore==='精砂直投' && enabled(raw);
+  for (const [raw,sand,metal] of oreTypes) {
+    recipe('筛磨机',10,8,{[raw]:4,浮选皂液:1,水:1},{[sand]:5,矿泥:1},'按矿种分仓，强化回收。精砂可以高炉烧锭或直接供给对应工艺。');
+    if(cfg.ore==='外购锭料') continue;
+    const washed=cfg.ore!=='直接烧炼' && enabled(raw);
+    const text=raw==='粗陨铁'?'只用高炉。':'也可进普通熔炉，工时 10 秒。';
+    recipe('高炉',5,0,{[washed?sand:raw]:1},{[metal]:1},text);
+  }
+  if(cfg.copper==='自动浸镀') recipe('浸镀槽',8,8,{铜锭:4},{赤铜锭:4},'保留铜锭 1 ＋个人灵力 6 的单件灌灵。');
+  recipe('双辊机',5,4,{银锭:1},{银丝:4},'保留原工作台配方。');
+  recipe('双辊机',6,4,{甘蔗:3,水:1},{纸:4},'纸帘换辊，原工作台 3 张纸的做法仍可用。');
+  recipe('双辊机',6,4,{纸:1,银丝:1,下品灵石:1},{素符纸:12},'沿用银丝配方，送拓符阵或制符案。');
+  recipe('筛磨机',10,8,{庚金砂:16,磁粉:2},{庚金粒:4},'完整庚金能直接出锭，细粒用于重材与修件。');
+  recipe('筛磨机',4,4,{胡萝卜:1},{胡萝卜丁:1},'食品切盘走独立出口，保留砧板。');
+  recipe('叠锻机',8,8,{铁锭:3,木炭:2},{渗碳条:3},'热料可给相邻夹套供一次余热。');
+  recipe('浸提釜',6,4,{辰砂:1,墨囊:1,下品灵石:1},{朱砂灵墨:8},'辰砂配比不变，也可在工作台合成。');
+  recipe('浸提釜',8,8,{血朱果:2,炼气妖兽骨:1,水:1},{血精膏:4},'血灵锭与赤纹板共用。');
+  if(direct('粗寒铁')) recipe('浸提釜',10,8,{寒铁精砂:1,水:2},{冷淬液:2},'用寒铁精砂调冷，两桶同时入槽。');
+  else recipe('浸提釜',8,8,{潮晶:1,水:1},{冷淬液:1},'一份为一桶，回温后可等量回冷。');
+  recipe('炼器鼎',direct('粗玄铁')?14:10,8,{[direct('粗玄铁')?'玄铁精砂':'玄铁锭']:4,血精膏:4},{血灵锭:4},'炼气辅材；保留给镇磁骨和军械工坊。');
+  if(cfg.gold==='庚金砂') recipe('炼器鼎',10,12,{庚金粒:4},{庚金锭:4},'走砂矿批量路线。');
+  else recipe('集货台',2,0,{完整庚金:1},{庚金锭:2},'保留完整庚金的工作台拆分。');
+  if(cfg.print) {
+    for(const spell of ['炼气·引雷符','炼气·护身符']) {
+      recipe('拓符阵',10,0,{素符纸:1,朱砂灵墨:1},{[spell]:1},'按一只印头估时；每 4 张合用 1 下品灵石供灵。');
+    }
+  }
+  recipe('筛磨机',6,6,{雷砂:4,磁粉:2},{精雷砂:4},'磁选后平分给极片和运输放电槽。');
+  if(direct('粗银')) recipe('刻阵台',18,12,{精雷砂:4,银精砂:1},{雷砂极片:4},'整批沉银，省去拉丝。');
+  else recipe('刻阵台',10,12,{精雷砂:2,银丝:2},{雷砂极片:2},'将精砂压入银丝，再刻导线；可给引雷架、军械和符阵。');
+  recipe('回冷塔',14,12,{元婴妖丹:1,星露草:2,水:1},{星露液:4},'元婴妖丹任意五行。凝星、九曜、冷鲜货运都要收露。');
+  recipe('回冷塔',8,8,{回温液:1},{冷淬液:1},'冷淬液只改变温度；回冷不产生第二桶。');
+  for (const [index,line] of lines.entries()) {
+    const ins={...line.input};
+    if (line.part==='霜纹板' && cfg.alloy==='玄铁锭') {
+      delete ins.寒铁锭;
+      ins.玄铁锭=2;
+      ins.冷淬液=2;
+    }
+    let time=line.time;
+    if(direct('粗锡') && line.part==='白青板') {
+      delete ins.锡铜带;
+      ins.锡精砂=1;
+      time+=2;
+    }
+    if(direct('粗陨铁') && line.part==='重曜骨') {
+      delete ins.陨星铁锭;
+      ins.陨铁精砂=3;
+      time+=6;
+    }
+    const outs={[line.part]:4};
+    if (ins.冷淬液) outs.回温液=ins.冷淬液;
+    const die=line.tier===0?'':lines[index-1].part;
+    recipe(line.machine,time,line.watts,ins,outs,
+      realms[line.realm]+tiers[line.tier]+' · '+old[line.metal].name,die);
+    recipe('炼器鼎',10,[8,12,16,20,24][line.realm],{[line.part]:4,...line.finish},
+      {[line.metal]:4},'同档成锭；工装留在制件机上。');
+  }
+  recipe('双辊机',6,4,{矿泥:2,沙子:2},{泥砖:4},'矿泥压成建筑用泥砖，留给自建或城防。');
+  recipe('砖灶',12,0,{胡萝卜丁:1,褐色蘑菇:1,水:1},{高汤:4},'原汤底配方。');
+  recipe('砖灶',9,0,{高汤:1,聚灵叶:1,褐色蘑菇:1,碗:1},{聚灵叶菌菇汤:1},'一阶火候，消耗木炭，不耗灵料引。');
+  recipe('丹炉',14,0,{青灵露:1,下品灵石:1},{回灵丹投炉:1},'每份替代一对药草。按原丹方结算两次品质判定。');
+  recipe('育晶槽',10,8,{泥土:4,下品灵石:3,药渣:1,矿泥:1},{灵土:4},'可选批方；仍可用泥土和下品灵石各一做一块。');
+  recipe('育晶槽',12,12,{中品灵石:3,恶魂之泪:1,烈焰粉:2,药渣:2,血精膏:1},{培元肥:2},'两份共用一颗泪。每份仍只供一棵树的一轮花芽。');
+  recipe('叠锻机',8,8,{夹钢条:1,锡铜带:1,珀油:1},{矿镐养护:1},'覆盖接下来的 256 份实收，每 2 份免 1 点磨损。');
+  recipe('叠锻机',12,16,{庚金粒:1,镇磁骨:1,血灵锭:1},{重载修件:1},'为在岗矿镐修最大耐久的 20%，满耐久不接单。');
+  recipe('浸镀槽',12,12,{赤纹板:1,浮选皂液:1,银丝:2},{管线增容:1},'为指定接口接下来的 64 次成功搬运增加一组并行请求。');
+  recipe('刻阵台',10,12,{玉络片:1,雷砂极片:1,朱砂灵墨:2},{符阵校版:1},'指定印头接下来 16 张同式成符，单张从 10 秒减到 8 秒，照付纸墨和阵灵。');
+  recipe('换热床',10,12,{青灵露:2,冷淬液:1,白青板:1},{冷封药箱:1,回温液:1},'一箱两份药露，作为药铺委托或长途封运的货物。');
+  recipe('回冷塔',14,12,{聚灵叶菌菇汤:4,星露液:1,木珀胶:1},{冷鲜货运:1},'交付四碗带保冷封装的灵膳。');
+  recipe('引雷架',12,20,{精雷砂:1,叠雷芯:1,'炼气·引雷符':1},{商路加急:1},'有已接商单才可用，下一次发运的装车等待从 60 秒降到 15 秒。');
+  recipe('集货台',4,0,{冷封药箱:1},{本地药铺交箱:1},'按限量冷封药单交付，一箱抵一份合同。');
+  recipe('真空炉',14,20,{冷封药箱:1,木脉束:1,木珀胶:1},{封运药材:1},'交付一箱远程订单，按药铺报价附带一份异地采购额度。');
+  recipe('集货台',4,0,{青灵露:2,聚灵叶菌菇汤:2,'炼气·护身符':1},{守城医药:1},'州城医药储备 ＋1。');
+  recipe('集货台',4,0,{夹钢条:2,镇磁骨:1,雷砂极片:1},{守城军械:1},'州城军械储备 ＋1。');
+  recipe('集货台',4,0,{石砖:8,药渣:1,矿泥:1,木珀胶:1},{守城建材:1},'州城建材储备 ＋1。');
+  recipe('集货台',6,0,{日珀芯:1,星晶丝:1,银丝:2},{法阵稳流:1},'为一个阵台保留 32 次出货的独立队列，缺灵石仍暂停。');
+  recipe('集货台',8,0,{空相环:1,九曜光栅:1,朱砂灵墨:8},{整套换装:1},'图书馆为四件装备预存第二套配法，最多在外切换 8 次。');
+  recipe('集货台',6,0,{空相环:1,重曜骨:1},{法阵快运:1},'下一轮 256 件货物可双批发送，逐批支付原消耗。');
+  return list;
+}
+function positives(obj) {
+  return Object.fromEntries(entries(obj).filter(([,n])=>n>0));
+}
+function machineCount(cfg,machine) {
+  return cfg.parallel?.[machine] || 1;
+}
+function plan(order,cfg) {
+  const stock={...(cfg.carry||{})};
+  const free=Math.max(0,amount(stock,cfg.stock)+cfg.have-cfg.floor);
+  if(free) stock[cfg.stock]=free;
+  else delete stock[cfg.stock];
+  const need={...order};
+  mergeInto(need,stock,-1);
+  const jobs=[], fixtures={}, installed={...(cfg.installed||{})};
+  const list=recipes(cfg);
+  let coldPeak=0,coldRuns=0;
+  for(const r of list.reverse()) {
+    let batches=0;
+    const isReturn=r.machine==='回冷塔' && r.name==='冷淬液';
+    if(isReturn) {
+      // 只为短缺的冷液回冷；首批必须先有足够的液体。交付的冷液可以在尾批回冷后再取。
+      const fresh=Math.max(0, coldPeak-amount(stock,'冷淬液')-amount(stock,'回温液'),
+        amount(need,'冷淬液')-coldRuns-amount(stock,'回温液'));
+      const perBatch=list.find(j=>j.machine==='浸提釜' && j.name==='冷淬液').outs.冷淬液;
+      const newLiquid=Math.ceil(fresh/perBatch)*perBatch;
+      if(cfg.cool==='closed') batches=Math.max(0,amount(need,'冷淬液')-newLiquid);
+    } else {
+      for(const [item,n] of entries(r.outs)) {
+        if(item==='回温液') continue;
+        // 多路都产矿泥，先计浮选和磁粉顺带产出，仍有缺口才磨玉补足。
+        if(item==='矿泥' && r.name!=='青玉粉') continue;
+        batches=Math.max(batches,Math.ceil(amount(need,item)/n));
+      }
+    }
+    if(!batches) continue;
+    let dies=0;
+    if(r.die && cfg.fixture==='new') {
+      const slots=Math.min(machineCount(cfg,r.machine),batches);
+      dies=Math.max(0,slots-amount(installed,r.name));
+      if(dies) {
+        addTo(installed,r.name,dies);
+        addTo(fixtures,r.die,4*dies);
+        addTo(need,r.die,4*dies);
+      }
+    }
+    jobs.push({...r,batches,dies});
+    mergeInto(need,r.ins,batches);
+    mergeInto(need,r.outs,-batches);
+    if(r.ins.冷淬液) {
+      coldPeak=Math.max(coldPeak,r.ins.冷淬液);
+      coldRuns+=r.ins.冷淬液*batches;
+    }
+  }
+  const raw=positives(need);
+  // 燃料按各设备的整批供给折算，上一轮剩下的份额仍在设备内。
+  const fuel={}, credits={...(cfg.credits||{})};
+  for(const [machine,item,size] of [['高炉','煤炭',8],['砖灶','木炭',8],['拓符阵','下品灵石',4]]) {
+    const count=sum(jobs.filter(j=>j.machine===machine).map(j=>j.batches));
+    const due=count-amount(credits,machine);
+    const buy=Math.max(0,Math.ceil(due/size));
+    if(buy) addTo(fuel,item,buy);
+    credits[machine]=buy*size-due;
+  }
+  return {jobs,stock,raw,fuel,credits,fixtures,installed,coldRuns};
+}
+function simulate(order,cfg,record=true) {
+  const p=plan(order,cfg);
+  const {jobs,stock,raw}=p;
+  const inventory={...stock};
+  mergeInto(inventory,raw);
+  const lanes={}, byMachine={};
+  const enabled=links.map(link=>cfg.resonance==='五行成环'||cfg.resonance===link);
+  const flux=enabled.map((on,i)=>on?(cfg.flux?.[i]||0):0);
+  const discounts=links.map(()=>0);
+  const queue=jobs.map(j=>{
+    const outLink=groups.findIndex(group=>group.includes(j.machine));
+    const inLink=outLink<0?-1:(outLink+links.length-1)%links.length;
+    return {...j,remaining:j.batches,unmounted:j.dies,inputs:entries(j.ins),inLink,outLink};
+  });
+  for(const {machine} of queue) {
+    if(lanes[machine]) continue;
+    lanes[machine]=Array(machineCount(cfg,machine)).fill(null);
+    byMachine[machine]={work:0,first:Infinity,last:0,batches:0,energy:0,events:[]};
+  }
+  let now=0,load=0,peak=0,energy=0,heat=cfg.joint?(cfg.heat||0):0,usedHeat=0;
+  let toFinish=sum(jobs.map(j=>j.batches));
+  const busy=[];
+  while(toFinish>0) {
+    let started;
+    do {
+      started=false;
+      for(const j of queue) {
+        if(!j.remaining) continue;
+        const lane=lanes[j.machine].indexOf(null);
+        if(lane<0) continue;
+        const mount=j.unmounted>0;
+        if(!j.inputs.every(([k,n])=>amount(inventory,k)>=n+(mount&&k===j.die?4:0))) continue;
+        if(mount && !j.ins[j.die] && amount(inventory,j.die)<4) continue;
+        const warm=cfg.joint && heat>0 && j.jacket;
+        const seconds=j.time-(warm?2:0);
+        const rebate=enabled[j.inLink]
+          ?Math.min(Math.floor(j.watts/4),Math.floor(flux[j.inLink]/seconds)):0;
+        const draw=j.watts-rebate;
+        if(load+draw>cfg.power) continue;
+        if(rebate) {
+          flux[j.inLink]-=rebate*seconds;
+          discounts[j.inLink]+=rebate*seconds;
+        }
+        if(mount) {
+          addTo(inventory,j.die,-4);
+          j.unmounted--;
+        }
+        mergeInto(inventory,j.ins,-1);
+        if(warm) {heat--; usedHeat++;}
+        j.remaining--;
+        const event={job:j,start:now,end:now+seconds,lane,warm,draw,rebate};
+        busy.push(event);
+        lanes[j.machine][lane]=event;
+        const stat=byMachine[j.machine];
+        stat.work+=seconds;
+        stat.first=Math.min(now,stat.first);
+        stat.last=Math.max(stat.last,event.end);
+        stat.batches++;
+        stat.energy+=seconds*draw;
+        if(record) stat.events.push(event);
+        energy+=seconds*draw;
+        load+=draw;
+        peak=Math.max(peak,load);
+        started=true;
+      }
+    } while(started);
+    if(!busy.length) throw Error('排产中断：'+queue.filter(j=>j.remaining).map(j=>j.name).join('、'));
+    now=Math.min(...busy.map(e=>e.end));
+    for(let i=busy.length-1;i>=0;i--) {
+      const e=busy[i];
+      if(e.end!==now) continue;
+      const j=e.job;
+      mergeInto(inventory,j.outs);
+      if(cfg.joint && j.heatOut) heat=Math.min(8,heat+1);
+      lanes[j.machine][e.lane]=null;
+      if(enabled[j.outLink]) {
+        const recovered=Math.floor((e.end-e.start)*e.draw/4);
+        flux[j.outLink]=Math.min(120,flux[j.outLink]+recovered);
+      }
+      load-=e.draw;
+      busy.splice(i,1);
+      toFinish--;
+    }
+  }
+  mergeInto(inventory,order,-1);
+  if(Object.values(inventory).some(x=>x<0)) throw Error('交付数量与计划不符');
+  const charge=Math.max(0,Math.ceil((energy-(cfg.storedEnergy||0))/1200));
+  const storedEnergy=charge*1200+(cfg.storedEnergy||0)-energy;
+  const purchases={...raw};
+  mergeInto(purchases,p.fuel);
+  if(charge) addTo(purchases,'下品灵石',charge);
+  const next={carry:positives(inventory),credits:p.credits,installed:p.installed,heat,storedEnergy,flux};
+  return {...p,time:now,energy,charge,peak,purchases,byMachine,usedHeat,discounts,next};
+}
+function diagnosis(order,cfg,result) {
+  return entries(result.byMachine).map(([machine,s])=>{
+    const count=machineCount(cfg,machine);
+    let gain=null;
+    if(count<4) {
+      const parallel={...cfg.parallel,[machine]:count+1};
+      gain=result.time-simulate(order,{...cfg,parallel},false).time;
+    }
+    return {machine,...s,count,gain};
+  }).sort((a,b)=>b.work/b.count-a.work/a.count || a.first-b.first);
+}
+function activeUsage(list,item) {
+  return list.filter(r=>r.ins[item]).map(r=>r.name);
+}
+function tierStats(realm,tier) {
+  const sword=6+2*realm+0.5*tier;
+  return {
+    sword,spear:sword+0.5,fist:sword-1, mine:6+1.5*realm+0.5*tier,
+    dur:Math.ceil([250,1561,2031,2600,3400][realm]*(10+tier)/10),
+    body:[1.5,4.5,11,20,32][realm]+[0.25,0.5,1,2,3][realm]*tier
+  };
+}
+const $=id=>document.getElementById(id);
+const number=x=>Number(x.toFixed(2)).toLocaleString('zh-CN');
+const fmtTime=seconds=>seconds>=60?`${Math.floor(seconds/60)} 分 ${seconds%60} 秒`:`${seconds} 秒`;
+const options=(names,value)=>names.map(name=>`<option${value===name?' selected':''}>${name}</option>`).join('');
+const qty=(name,count)=>`<span class="qty ${parts.includes(name)?'core':coProducts.has(name)?'co':''}">${name} <b>×${number(count)}</b></span>`;
+const chips=(obj,empty='—')=>entries(positives(obj)).map(([key,n])=>qty(key,n)).join('') || empty;
+const item=metal=>`<span class="item"><img src="${old[metal].icon}" alt=""><b>${metal}</b></span>`;
+const table=(head,body,cls='')=>`<table class="${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+const td=cols=>`<tr>${cols.map(t=>`<td>${t}</td>`).join('')}</tr>`;
+const productBtn=(k,n=1,txt=k)=>`<button class="linktag" data-product="${k}" data-n="${n}">${txt}</button>`;
+const coProducts=new Set(['回温液','矿泥','药渣','珀油']);
+const regular=recipes(defaults);
+const washRoutes=recipes({...defaults,ore:'浮选增产'});
+const sandRoutes=recipes({...defaults,ore:'精砂直投'});
+const productNames=[...new Set([...lines.map(l=>l.metal),...parts,...regular.flatMap(r=>keys(r.outs))])].filter(x=>x!=='回温液');
+const defaultsList=productNames.map(x=>`<option>${x}</option>`).join('');
+let index=0, rows=[], parallel={}, carryState={}, current, round=1, chartMode=3;
+const clamp=(value,min,max)=>Math.max(min,Math.min(max,Math.trunc(+value||0)));
+function getConfig() {
+  const cfg={parallel,...carryState};
+  for(const [key,value] of entries(defaults)) {
+    const control=$(key);
+    if(typeof value==='boolean') cfg[key]=control.checked;
+    else if(typeof value==='number') cfg[key]=clamp(control.value,0,999);
+    else cfg[key]=control.value;
+  }
+  return cfg;
+}
+function setControls(settings) {
+  for(const [key,value] of entries(settings)) {
+    if(typeof value==='boolean') $(key).checked=value;
+    else $(key).value=value;
+  }
+}
+function readRows() {
+  return [...$('orders').children].map(el=>[el.querySelector('select').value,clamp(el.querySelector('input').value,1,128)]);
+}
+function buildRows() {
+  $('orders').innerHTML=rows.map(([name,n],i)=>`<div class="order">
+    <select aria-label="第${i+1}项">${defaultsList}</select>
+    <input type="number" aria-label="第${i+1}项数量" value="${n}" min="1" max="128">
+    <button data-remove="${i}" title="移除此项" aria-label="移除第${i+1}项" ${rows.length===1?'disabled':''}>×</button>
+    </div>`).join('');
+  [...$('orders').children].forEach((el,i)=>el.querySelector('select').value=rows[i][0]);
+  $('add').disabled=rows.length>=8;
+}
+function newOrder(order,chosen=-1,reset=false) {
+  index=chosen;
+  rows=entries(order);
+  if(reset) setControls(chosen===7?{...defaults,ore:'浮选增产',oreType:'粗玄铁'}:defaults);
+  else setControls({have:0,floor:0});
+  parallel={};
+  carryState={};
+  round=1;
+  buildRows();
+  refresh();
+}
+function goTo(id) {
+  if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+  $(id).scrollIntoView({block:'start'});
+}
+function chooseExample(id) {
+  newOrder(presets[id][1],id,true);
+  goTo('lab');
+}
+function renderChart(stats,cfg,s) {
+  const axis=[0,.25,.5,.75,1].map(f=>`<span>${Math.round(f*s.time)}s</span>`).join('');
+  const activeKinds=[...new Set(stats.map(m=>productionColors[m.machine]))];
+  $('legend').innerHTML=activeKinds.map(k=>`<span class="legend"><i class="dot" style="--c:${categoryColors[k]}"></i>${k}</span>`).join('');
+  const body=stats.map(({machine,count,work,events,batches,gain})=>{
+    const color=categoryColors[productionColors[machine]];
+    let bars='';
+    for(let lane=0;lane<count;lane++) {
+      const spans=events.filter(e=>e.lane===lane).map(e=>{
+        const label=`${e.job.name} · ${e.start}–${e.end} 秒${e.warm?' · 已用余热':''}${e.rebate?' · 借力每秒 '+e.rebate:''}`;
+        return `<span title="${label}" style="background:${color};left:${e.start*100/s.time}%;width:${(e.end-e.start)*100/s.time}%"></span>`;
+      }).join('');
+      bars+=`<div class="gantt">${spans}</div>`;
+    }
+    const gainText=gain===null?'已到 4 台':gain>0?`<span class="gain">省 ${gain} 秒</span>`:gain<0?`<em>多 ${-gain} 秒</em>`:'工期不变';
+    return `<tr><td class="keep"><b>${machine}</b></td>
+      <td class="unit"><div class="stepper"><button data-m="${machine}" data-d="-1" aria-label="减少${machine}" ${count<=1?'disabled':''}>−</button><strong>${count}</strong><button data-m="${machine}" data-d="1" aria-label="增加${machine}" ${count>=4?'disabled':''}>＋</button></div></td>
+      <td class="interval">${bars}</td><td class="keep">${batches} 批</td>
+      <td>${Math.round(work*100/(s.time*count))}%</td><td class="keep">${gainText}</td></tr>`;
+  }).join('');
+  $('schedule').innerHTML=stats.length?table(['工位','并行数',`<div class="axis">${axis}</div>`,'工量','占用','再加一个工位'],body,'timeline'):
+    '<p class="pad">库存或外供已能满足这张订单，不需要开机。</p>';
+  const best=stats.slice().sort((a,b)=>(b.gain||0)-(a.gain||0))[0];
+  const up=best?.gain>0;
+  let suggestion=up?`<b>多加一台${best.machine}</b>，这单可从 ${s.time} 秒缩到 ${s.time-best.gain} 秒。`:
+    '按当前供能和原料安排，单独多加一台设备不能缩短这单的工期。';
+  if(stats.length && cfg.power<512) {
+    const more=simulate(current.order,{...cfg,power:cfg.power*2},false);
+    const diff=s.time-more.time;
+    if(diff>0) suggestion+=` 只把供能翻倍可省 ${diff} 秒。`;
+    else if(!diff) suggestion+=' 只把供能翻倍，工期不变。';
+    else suggestion+=` 只把供能翻倍会改变排队顺序，反而多用 ${-diff} 秒。`;
+  }
+  $('advice').innerHTML=`<div class="between"><p>${suggestion}</p><button id="single" class="plain">全部恢复单机</button></div>
+    <small>时间条按实际占机绘制。悬停可看每批起止时间。高炉和砖灶另耗燃料，拓符阵按印头计，集货台按接口计。</small>`;
+}
+function renderBalance(s,order,cfg) {
+  const balances=[];
+  for(const part of newItems) {
+    const sources=s.jobs.filter(j=>j.outs[part]);
+    const uses=s.jobs.filter(j=>j.ins[part]);
+    const destinations=uses.map(j=>[j.name,j.batches*j.ins[part]]);
+    if(s.fixtures[part]) destinations.push(['工装',s.fixtures[part]]);
+    if(order[part]) destinations.push(['交付',order[part]]);
+    const produced=sum(sources.map(j=>j.batches*j.outs[part]));
+    if(!produced && !destinations.length) continue;
+    balances.push({part,produced,destinations,available:amount(s.stock,part),left:amount(s.next.carry,part)});
+  }
+  balances.sort((a,b)=>b.destinations.length-a.destinations.length || b.produced-a.produced);
+  const local=balances.slice(0,3).map(x=>{
+    const labels=x.destinations.map(([k,n])=>`${k} ${n}`);
+    if(x.left) labels.push(`<em>余 ${x.left}</em>`);
+    return `<div class="path">${qty(x.part,x.produced+x.available)}<span class="arr">→</span>${labels.join('　')}</div>`;
+  }).join('');
+  const fresh=sum(s.jobs.filter(j=>j.name==='冷淬液' && j.machine==='浸提釜').map(j=>j.batches*j.outs.冷淬液));
+  const recool=sum(s.jobs.filter(j=>j.name==='冷淬液' && j.machine==='回冷塔').map(j=>j.batches));
+  const cold=s.coldRuns?`共用冷液 ${s.coldRuns} 桶次，新配 ${fresh} 桶，回冷 ${recool} 桶次，完工后留有 ${amount(s.next.carry,'回温液')} 桶回温液。`:'';
+  const saving=cfg.resonance==='不接妖丹'?'':cfg.resonance+' 已抵扣 '+sum(s.discounts)+' 工能。';
+  const extra=balances.length>3?`<details><summary>全部 ${balances.length} 种中间品的收支</summary>${table(['物料','现货','本轮生产','用于','余量'],balances.map(x=>td([x.part,x.available,x.produced,x.destinations.map(([k,n])=>qty(k,n)).join('')||'入库',x.left])).join(''),'tight')}</details>`:'';
+  $('balance').innerHTML=`<h3>中间品分给了谁</h3>${local||'这张订单没有用到新增中间品。'}
+    <p class="hint topgap">${cold} ${cfg.joint?`余热用掉 ${s.usedHeat} 份，共少占机 ${s.usedHeat*2} 秒。`:'余热接管已关闭。'} ${saving}</p>${extra}`;
+}
+function renderSupplies(s,cfg) {
+  const paid=amount(s.purchases,'下品灵石');
+  const held=Math.min(cfg.have+amount(cfg.carry||{},cfg.stock),cfg.floor);
+  const extra=cfg.fixture==='new'?`<div><h4>这次要另装的工装</h4>${chips(s.fixtures,'没有额外工装需求')}<small>上面的备料量已包含工装，每套占 4 件；下一轮可原机使用。</small></div>`:'';
+  const need=entries(s.purchases).sort((a,b)=>b[1]-a[1]).map(([k,v])=>qty(k,v)).join('')||'无需补货';
+  $('supplies').innerHTML=`<div class="between"><h3>仓库还要备哪些料</h3><span class="muted">原版金属从锭算起，水按桶数计</span></div>
+    <div class="pair space"><div>${need}
+      <small class="topgap">下品灵石合计 ${paid} 枚：设备 ${s.charge}，纸、墨、丹方和其他实物 ${amount(s.raw,'下品灵石')}，印头供灵 ${amount(s.fuel,'下品灵石')}。${s.next.storedEnergy?`设备还存有 ${s.next.storedEnergy} 工能。`:''}</small>
+      ${extra}</div><div><b>交付后的可用余料</b><div class="topgap">${chips(s.next.carry,'没有余料')}</div>
+      <small>${held?`另保留 ${held} 份${cfg.stock}，本单没有动用。`:''} 已用燃料的残量会随设备转到下一单。</small></div></div>`;
+  const html=s.jobs.slice().reverse().map(j=>{
+    const ins={},outs={};
+    mergeInto(ins,j.ins,j.batches);
+    mergeInto(outs,j.outs,j.batches);
+    const events=s.byMachine[j.machine].events.filter(e=>e.job.name===j.name);
+    const work=sum(events.map(e=>e.end-e.start));
+    const energy=sum(events.map(e=>(e.end-e.start)*e.draw));
+    return td([`<b class="keep">${j.machine}</b>`,j.batches,chips(ins)+(j.dies?`<small>另装 ${j.die} ×${4*j.dies}</small>`:''),chips(outs),`${work} 秒`,energy]);
+  }).join('');
+  const open=$('ledger')?.open??false;
+  $('jobs').innerHTML=`<details class="pad" id="ledger" ${open?'open':''}><summary>逐道核对投入和产出（${s.jobs.length} 道工序，${sum(s.jobs.map(j=>j.batches))} 批）</summary>
+    ${table(['设备','批次','总投入','总产出','占机','工能'],html,'tight')}<small>每台设备的占机时间可以重叠。工能按实际占机时间计算，燃料和阵灵见上方备料。</small></details>`;
+}
+function refresh() {
+  const cfg=getConfig(), order={};
+  rows=readRows();
+  for(const [name,n] of rows) addTo(order,name,n);
+  $('oreType').disabled=!['浮选增产','精砂直投'].includes(cfg.ore);
+  const s=simulate(order,cfg);
+  current={order,cfg,result:s};
+  const stats=diagnosis(order,cfg,s);
+  const carried=amount(cfg.carry||{},cfg.stock);
+  const free=Math.max(0,cfg.have+carried-cfg.floor);
+  $('reserve').textContent=`现有 ${cfg.have}，上轮余 ${carried}，保留 ${cfg.floor}，可用 ${free}。保留量只锁现货。`;
+  $('carried').innerHTML=round>1?`第 ${round} 单已继承 ${keys(cfg.carry).length} 种余料、工装和设备余能。 <button class="plain" id="forget">清空结转</button>`:'';
+  $('presets').innerHTML=presets.map(([name],i)=>`<button data-example="${i}" class="${i===index?'current':''}">${name}</button>`).join('');
+  $('brief').textContent=index>=0?presets[index][2]:'自选订单。修改数量或增加品种后，所有需求会合并计算。';
+  $('stats').innerHTML=[
+    ['预计工期',s.time,'秒',fmtTime(s.time)],
+    ['设备工能',s.energy,'',`增投 ${s.charge} 枚下品灵石`],
+    ['峰值功率',s.peak,'/ '+cfg.power,'工能 / 秒'],
+    ['工序批次',sum(s.jobs.map(j=>j.batches)),'批',`${stats.length} 类工位同时排程`]
+  ].map(([label,n,unit,sub])=>`<div><small>${label}</small><strong>${number(n)}<span>${unit}</span></strong><small>${sub}</small></div>`).join('');
+  renderChart(stats,cfg,s);
+  renderBalance(s,order,cfg);
+  renderSupplies(s,cfg);
+  renderLinkBudget(order,cfg,s);
+  renderBook();
+  renderMatrix();
+}
+function renderLinkBudget(order,cfg,currentRun) {
+  const variants=['不接妖丹',...links,'五行成环'];
+  const results=variants.map(resonance=>resonance===cfg.resonance?currentRun:
+    simulate(order,{...cfg,resonance},false));
+  const base=results[0];
+  const textDiff=(value,suffix)=>value>0?'省 '+value+suffix:value===0?'不变':'多 '+(-value)+suffix;
+  const html=variants.map((name,i)=>{
+    const s=results[i];
+    const connection=groups[i-1];
+    const path=connection?connection.join('、')+' → '+groups[i%5].join('、'):(i?'五组首尾连通':'各台独立供能');
+    const note=connection?flowExamples[i-1]:(i?'每一段最多存 120 点。':'作为比较基准。');
+    const n=connection?2:i?5:0;
+    return `<tr class="${cfg.resonance===name?'chosen':''}">
+      <td><button data-link="${name}" class="${cfg.resonance===name?'current':''}">${name}</button></td>
+      <td>${n} 枚</td><td>${path}<small>${note}</small></td><td>${s.time} 秒</td>
+      <td>${number(s.energy)}</td><td>${textDiff(base.energy-s.energy,' 工能')}</td>
+      <td>${textDiff(base.time-s.time,' 秒')}</td></tr>`;
+  }).join('');
+  $('linkBudget').innerHTML=`<div class="row topgap"><b>当前工单 · 功率 ${cfg.power}</b>${chips(order)}</div>
+    <div class="topgap">${table(['切换接法','装入','相邻的设备组','总工期','工能','比独立供能','工期变化'],html,'tight')}</div>
+    <p class="note topgap">能省多少取决于先后顺序。改接以后，同批机器可能提前开工、挤占其他工序的功率。赶交期可以按工期选接法，长期供货再比较实付工能。首单各段余力为零，连续生产只沿用仍接通的通道。</p>`;
+}
+const pieces={剑:4,枪:4,拳套:4,镐:3,斧:3,铲:1,锄:2,头盔:5,胸甲:8,护腿:7,靴:4,全套防具:24};
+const slotShare={头盔:.2,胸甲:.3,护腿:.3,靴:.2,全套防具:1};
+function armorValue(total,piece) {
+  const points=Math.round(total*100);
+  if(piece==='胸甲') {
+    const other=['头盔','护腿','靴'].map(k=>Math.floor(points*slotShare[k]));
+    return (points-sum(other))/100;
+  }
+  return Math.floor(points*slotShare[piece])/100;
+}
+function renderMatrix() {
+  $('gearTabs').innerHTML=[['五境路线',3],['基础属性',0],['定阶件与炉方',1],['首件和量产',2]].map(([name,i])=>`<button class="${i===chartMode?'current':''}" data-chart="${i}">${name}</button>`).join('');
+  if(chartMode===3) {
+    const uses=[
+      '锡铜带分给筑基白青板和元婴木脉束。夹钢条能养护矿镐，也能备军械。',
+      '白青板封药箱，玉络片校符版，镇磁骨供守城、修镐和化神重材。',
+      '日轮片同时供冷淬和叠芯。叠雷芯可以给商路加急，也能给日珀芯蓄雷。',
+      '木脉束封运药材，星晶丝稳定法阵出货，九曜光栅供整套换装和合环。',
+      '重曜骨和空相环供法阵快运，日珀芯稳流。整套换装也需要空相环。'
+    ];
+    const body=realms.map((realm,r)=>{
+      const stages=lines.slice(3*r,3*r+3).map(({metal,part,machine,tier})=>{
+        const index=r*3+tier;
+        const cost=tier?`耗 ${lines[index].input[parts[index-1]]} 件${parts[index-1]}`:'每批 4 件';
+        return `<div class="stage"><button class="plain" data-family="${index}">${item(metal)}</button>
+          <span class="tag good">剑攻 ${tierStats(r,tier).sword}</span></div>
+          <small>${machine} · ${part} · ${cost}</small>`;
+      });
+      return td([`<b>${realm}</b>`,...stages,uses[r]]);
+    }).join('');
+    $('matrix').innerHTML=table(['境界','Ⅰ 档','Ⅱ 档','Ⅲ 档','其他常用去向'],body,'routesTable');
+    return;
+  }
+  const columns=[
+    ['境界','锭和套装','定阶件','剑攻','枪攻','拳攻','挖速','兵器耐久','肉身防御','备料'],
+    ['境界','锭和套装','制件机','一批定阶件的投料','每炉 4 锭','0.220.0 原炉方'],
+    ['境界','锭和套装','首装做 4 锭','已装模做 4 锭','已装模做 24 锭','同料接第二单 24 锭','一套制式器物']
+  ][chartMode];
+  const cfg=getConfig();
+  const book=recipes(cfg);
+  const body=lines.map(({metal,part,machine,realm,tier},i)=>{
+    const prev=old[metal], attrs=tierStats(realm,tier), gear=prev.gear;
+    const identity=`<button data-family="${i}" class="plain">${item(metal)}</button><small>${prev.name}</small>`;
+    const rank=`<span class="tag keep ${['','cold','warm'][tier]}">${realms[realm]} ${tiers[tier]}</span>`;
+    const change=(a,b)=>a===b?String(b):`<span class="muted">${a} → </span><b class="${a>b?'':'tone'}">${b}</b>`;
+    let cells=[rank,identity];
+    if(chartMode===0) {
+      cells.push(part,change(gear.剑[1].atk,attrs.sword),change(gear.枪[1].atk,attrs.spear),
+        change(gear.拳套[1].atk,attrs.fist),change(gear.镐[1].mine,attrs.mine),
+        change(gear.剑[1].dur,attrs.dur),change(prev.body_defense,attrs.body),
+        productBtn(metal,24,'24 锭'));
+    } else if(chartMode===1) {
+      const upstream=book.find(r=>r.name===part);
+      const pot=book.find(r=>r.name===metal);
+      cells.push(`<b>${machine}</b><small>${part} ×4</small>`,chips(upstream.ins)+
+        (upstream.die?`<small>首装另需 ${upstream.die} ×4</small>`:''),chips(pot.ins),prev.recipe);
+    } else {
+      const one={...defaults,fixture:'new'}, sized={[metal]:24};
+      const first=simulate({[metal]:4},one,false);
+      const each=simulate({[metal]:4},defaults,false);
+      const armor=simulate(sized,defaults,false);
+      const again=simulate(sized,{...defaults,...armor.next},false);
+      const cost=s=>`<b>${s.time} 秒</b><small>${s.energy} 工能 · 下品石 ${amount(s.purchases,'下品灵石')} 枚</small>`;
+      cells.push(cost(first),cost(each),cost(armor),cost(again),productBtn(metal,prev.allCost,prev.allCost+' 锭'));
+    }
+    return `<tr class="${tier===0?'group ':''}${Number($('family').value)===i?'chosen':''}">${cells.map(s=>`<td>${s}</td>`).join('')}</tr>`;
+  }).join('');
+  const note=[
+    '箭头左边是实装，右边是设计值。相同处只列一个数。按剑、枪、拳套、适配工具和四件防具分别比较。',
+    '按推演区的替料选择显示。定阶件每批出 4 个，回温液另入回流槽。',
+    '按默认供能、材料和各一台设备估算，含上游整批余料，不含购机、学谱和锻造工时。第二单沿用第一单 24 锭的余料。制式全套为 3 兵器、4 工具和 4 件甲，白青另有青霄流云剑。'
+  ][chartMode];
+  $('matrix').innerHTML=`<div class="pad compact">${note}</div>${table(columns,body,'tight')}`;
+}
+function updateGrade() {
+  const line=lines[+$('family').value];
+  $('grade').innerHTML=tiers.map((t,i)=>`<option value="${i}" ${i<line.tier?'disabled':''}>${i===line.tier?'原档':'升至'} ${t}</option>`).join('');
+  $('grade').value='2';
+  renderUpgrade();
+}
+function renderUpgrade() {
+  const i=+$('family').value;
+  const line=lines[i], prev=old[line.metal], piece=$('piece').value;
+  const rank=+$('grade').value;
+  const original=tierStats(line.realm,line.tier), final=tierStats(line.realm,rank);
+  const count=pieces[piece], from=line.tier, materials={};
+  for(let j=from+1;j<=rank;j++) materials[parts[line.realm*3+j]]=count;
+  const isSuit=piece==='全套防具';
+  let gearName=isSuit?prev.name+'四件':prev.gear[piece][0];
+  if(line.metal==='白青金锭' && piece==='剑') gearName='白青灵金剑 / 青霄流云剑';
+  const values=[];
+  const attackKey={剑:'sword',枪:'spear',拳套:'fist'}[piece];
+  const armor=slotShare[piece];
+  if(armor) {
+    values.push(['肉身防御',number(armorValue(original.body,piece)),number(armorValue(final.body,piece))]);
+    const oldData=isSuit?prev:prev.gear[piece][1];
+    values.push(['护甲 / 韧性',oldData.armor+' / '+oldData.toughness]);
+  } else if(attackKey) {
+    values.push(['基础攻击',original[attackKey],final[attackKey]],['攻速',{剑:1.6,枪:1.2,拳套:2}[piece]]);
+  } else values.push(['适配挖速',original.mine,final.mine],['采掘等级',prev.gear[piece][1].tier]);
+  if(!isSuit) {
+    const life=(grade,stats)=>armor?Math.ceil(prev.gear[piece][1].dur*(10+grade)/10):stats.dur;
+    values.push(['最大耐久',life(from,original),life(rank,final)]);
+  }
+  values.push(['原成品耗锭',count]);
+  const moves=(rank-from)*(isSuit?4:1);
+  const cards=values.map(([name,a,b])=>`<div><small>${name}</small><strong>${a}${b!=null&&b!==a?' → '+b:''}</strong></div>`).join('');
+  const cost=keys(materials).length?`${chips(materials)}<p class="hint">另用同境鼎 ${moves} 次，${moves*10} 秒，${moves*10*[8,12,16,20,24][line.realm]} 工能。下方按钮只算制件的投入。</p>`:'已是目标档，按原方新制即可。';
+  const effect=`<b>${prev.name}的原套装效果</b>
+    <p>两件：${prev.two}</p><p>四件：${prev.four}</p>
+    <small>${prev.mode} · 冷却 ${prev.cd} 秒${prev.qi?' · 消耗灵力 '+prev.qi:''}。达到原套装的生效条件后触发。</small>`;
+  $('upgradeBody').innerHTML=`<div class="gstat">${cards}</div>
+    <div class="pair"><div><b>${gearName}　${realms[line.realm]} ${tiers[from]}${rank>from?' → '+tiers[rank]:''}</b>
+      <p>已有成品追加材料：${cost}</p>
+      <div class="row topgap">${keys(materials).length?'<button class="primary" id="upgradeOrder">计算覆锻所需的定阶件</button>':''}
+        ${productBtn(line.metal,count,'计算新制的锭料')}</div>
+      <p class="hint">这里比较同一件装备在设计方案中的初始档和目标档。原器物的特性保留，套装效果只看穿戴的防具。</p>
+    </div><div class="note">${effect}</div></div>`;
+  if($('upgradeOrder')) $('upgradeOrder').onclick=()=>{newOrder(materials); goTo('lab');};
+}
+function renderBaseMetals() {
+  const descriptions={
+    玄铁锭:'玄铁甲、工具、兵器继续可做。另供血灵锭、镇磁骨、日轮片和霜纹板替料。',
+    锡锭:'与铜轧成锡铜带，供应青铜、白青和神木三条线。',
+    银锭:'银丝走符纸、玉络片、极片、星河锭及物流线。',
+    寒铁锭:'冷淬霜纹板；替代路线用玄铁，冷液用量翻倍。',
+    陨星铁锭:'育星晶丝，烧重曜骨，连接元婴与化神加工。',
+    赤铜锭:'个人灌灵仍可起步；工坊每批 4 个铜锭浸镀为 4 枚赤铜锭。',
+    血灵锭:'玄铁锭 4 ＋ 血精膏 4 → 4 锭，供乌曜和矿镐修件。',
+    庚金锭:'庚金砂 16 加磁粉 2 得 4 粒，再铸 4 锭。保留完整庚金 1 拆出 2 锭。'
+  };
+  $('baseMetals').innerHTML=table(['材料','0.220.0 来源','设计用途','备料'],entries(descriptions).map(([name,desc])=>{
+    const v=old[name];
+    return td([item(name),v.source+' · '+v.recipe+' → '+v.out,desc,productBtn(name,4,'4 锭')]);
+  }).join(''),'tight');
+}
+function renderBook() {
+  const all=recipes(getConfig()), term=$('search').value.trim();
+  const selection=$('machineFilter').value;
+  const filtered=all.filter(r=>[r.name,r.machine,r.note,...keys(r.ins),...keys(r.outs),r.die].some(x=>x.includes(term)) &&
+    (selection==='全部设备'||selection===r.machine));
+  const body=filtered.map(r=>{
+    const out=Object.fromEntries(entries(r.outs).filter(([k])=>k!==r.name));
+    let label=productBtn(r.name,r.outs[r.name],r.name+' ×'+r.outs[r.name]);
+    if(r.ins.回温液) label=label.replace('data-product','data-recool="1" data-product');
+    if(keys(out).length) label+=' '+chips(out);
+    const type=`<span class="legend"><i class="dot" style="--c:${categoryColors[productionColors[r.machine]]}"></i><b>${r.machine}</b></span>`;
+    const note=r.note+(r.heatOut?'　余热 ＋1':'')+(r.jacket?'　可用余热':'');
+    return td([type,chips(r.ins),label,r.die?qty(r.die,4):'—',`<span class="keep">${r.time}s · ${r.watts}</span>`,note]);
+  }).join('');
+  $('match').textContent=`${filtered.length} / ${all.length} 道配方 · 功率单位：工能/秒`;
+  $('bookTable').innerHTML=body?table(['工位','一批投入','产物 / 点击推演','独占工装','工时 · 功率','用途和条件'],body,'tight'):
+    '<div class="pad">未找到匹配的配方。可以清除筛选或更改上方替料选项。</div>';
+}
+function renderUsage() {
+  const catalogue=[...regular,...washRoutes,...sandRoutes];
+  const consumers=name=>[...new Set(activeUsage(catalogue,name))];
+  const operationRows=plants.map(([machine,rank,size,cost,tasks,tip])=>{
+    const n=regular.filter(r=>r.machine===machine).length;
+    return td([`<button class="plain" data-machine="${machine}">${machine} ↗</button><small>${n} 道工序</small>`,
+      `<span class="keep">${rank}</span>`,`<span class="keep">${size}</span>`,cost,tasks,tip]);
+  }).join('');
+  $('machineTable').innerHTML=table(['设备','最早建造','宽 × 高','制作材料','常做的事','共用和扩建'],operationRows);
+  const rows=newItems.map(name=>{
+    const src=[...new Set(regular.filter(r=>r.outs[name]).map(r=>r.machine))];
+    const uses=consumers(name);
+    const links=uses.map(k=>{
+      const variant=catalogue.find(r=>r.name===k && r.ins[name]);
+      const mode=regular.includes(variant)?'直接烧炼':washRoutes.includes(variant)?'浮选增产':'精砂直投';
+      return `<button class="linktag" data-product="${k}" data-n="${variant.outs[k]}" data-ore="${mode}">${k}</button>`;
+    }).join(' ');
+    return td([`<b>${name}</b>`,src.join(' / '),`<span class="tag good">${uses.length} 种</span>`,links]);
+  }).join('');
+  $('reuseTable').innerHTML=table(['物料','生产设备','常用去向','后续配方'],rows,'tight');
+  const valid=newItems.filter(x=>consumers(x).length>=2).length;
+  const shared=plants.filter(([m])=>regular.filter(r=>r.machine===m).length>=2).length;
+  $('audit').innerHTML=`<span class="tag good">${valid} / ${newItems.length} 项至少两处消耗</span> <span class="tag cold">${shared} / ${plants.length} 台设备可换产</span>`;
+  const mine=presets[7][1];
+  const oreRows=['直接烧炼','浮选增产'].map(ore=>{
+    const sample=simulate(mine,{...defaults,ore,oreType:'粗玄铁'});
+    const raw=sample.purchases;
+    return td([ore,raw.粗玄铁,raw.青纹玉||0,raw.水,sample.time+' 秒',sample.energy,chips(sample.next.carry)]);
+  }).join('');
+  $('oreCompare').innerHTML=`<p class="note">同一张订单：24 枚玄铁锭、8 枚神木长生锭、2 炉回灵丹和 8 块泥砖。浮选能直接供泥，直烧路线需要另磨青纹玉取泥。若手头已有矿泥，可以直接填进推演区的库存栏。</p>${table(['处理方式','粗玄铁','青纹玉','用水 / 桶','合单工期','工能','可用余料'],oreRows,'tight')}`;
+  const joint=presets[2][1];
+  const single=simulate(joint,defaults);
+  const double=simulate(joint,{...defaults,parallel:{分馏塔:2}});
+  $('jointExample').innerHTML=`按默认设置，合单需 <b>${single.time} 秒</b>，增建一座分馏塔后需 <b>${double.time} 秒</b>。两次矿镐养护不再单独开锅取油，八块灵土也不用另提一锅药草。仍需备好养护用钢条和育苗用的泥土、矿泥、灵石。`;
+}
+$('resonance').innerHTML=options(['不接妖丹',...links,'五行成环'],'不接妖丹');
+$('stock').innerHTML=options(['回温液',...newItems,...productNames.filter(k=>!newItems.includes(k))],defaults.stock);
+$('machineFilter').innerHTML=options(['全部设备',...keys(productionColors)],'全部设备');
+$('family').innerHTML=lines.map((l,i)=>`<option value="${i}">${realms[l.realm]} · ${old[l.metal].name}</option>`).join('');
+$('piece').innerHTML=options(keys(pieces),'剑');
+$('family').onchange=()=>{updateGrade();renderMatrix();};
+$('piece').onchange=renderUpgrade;
+$('grade').onchange=renderUpgrade;
+$('machineFilter').onchange=renderBook;
+$('search').oninput=renderBook;
+$('settings').addEventListener('change',event=>{
+  const target=event.target;
+  if(target.type==='number') target.value=clamp(target.value,+target.min,+target.max);
+  if(target.closest('#orders')) index=-1;
+  if(target.id==='stock') setControls({have:0,floor:0});
+  refresh();
+});
+$('saveStock').onclick=()=>{
+  const {cfg,result}=current;
+  const held=Math.min(cfg.have+amount(cfg.carry||{},cfg.stock),cfg.floor);
+  carryState=result.next;
+  setControls({have:held});
+  round++;
+  refresh();
+};
+$('reset').onclick=()=>newOrder(presets[0][1],0,true);
+$('add').onclick=()=>{
+  const preferred=['日魄乌金锭','霜华月髓锭','回灵丹投炉',...productNames];
+  const extra=preferred.find(name=>!rows.some(([key])=>key===name));
+  rows.push([extra,4]);
+  index=-1;
+  buildRows();
+  refresh();
+};
+function clearFilters() {
+  $('search').value='';
+  $('machineFilter').value='全部设备';
+  renderBook();
+}
+$('clearBook').onclick=clearFilters;
+$('resetBook').onclick=()=>{
+  const restored={...defaults};
+  for(const key of ['stock','have','floor','fixture','power','joint','cool','resonance']) delete restored[key];
+  setControls(restored);
+  clearFilters();
+  refresh();
+};
+document.addEventListener('click',event=>{
+  const el=event.target.closest('button');
+  if(!el) return;
+  const d=el.dataset;
+  if(d.example!==undefined) chooseExample(+d.example);
+  if(d.remove!==undefined) {
+    rows.splice(+d.remove,1);
+    index=-1;
+    buildRows();
+    refresh();
+  }
+  if(d.m) {
+    parallel[d.m]=clamp((parallel[d.m]||1)+Number(d.d),1,4);
+    refresh();
+  }
+  if(el.id==='single') { parallel={};refresh(); }
+  if(el.id==='forget') { carryState={};round=1;setControls({have:0});refresh(); }
+  if(el.id==='limited') {
+    newOrder(presets[5][1],5,true);
+    setControls({power:32,resonance:'木生火'});
+    refresh();
+    goTo('resonancePanel');
+  }
+  if(d.link) {
+    setControls({resonance:d.link});
+    refresh();
+    goTo('resonancePanel');
+  }
+  if(d.chart!==undefined) {chartMode=+d.chart;renderMatrix();}
+  if(d.machine) {
+    $('machineFilter').value=d.machine;
+    $('search').value='';
+    renderBook();
+    goTo('book');
+  }
+  if(d.family!==undefined) {
+    $('family').value=d.family;
+    updateGrade();
+    renderMatrix();
+    goTo('upgrade');
+  }
+  if(d.product) {
+    if(d.ore) setControls({...defaults,ore:d.ore});
+    newOrder({[d.product]:+d.n});
+    if(d.recool) {
+      setControls({stock:'回温液',have:1,cool:'closed'});
+      refresh();
+    }
+    goTo('lab');
+  }
+});
+renderUsage();
+renderBaseMetals();
+updateGrade();
+newOrder(presets[0][1],0,true);
+</script>
+</body>
+</html>
