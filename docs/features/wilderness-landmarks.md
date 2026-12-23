@@ -26,7 +26,7 @@ B 档先为每种结构找合格落点，再补重复实例。选址以约四成
 
 [作者输入](../../blueprints/wilderness/landmarks/)里，`forms.json` 是名录和选址类型，`materials.json` 是构件中文名，`treasure.json` 是箱位，`placement.json` 是名额和选址参数。改完造型执行 `python3 -m tools.wilderness_landmarks.compile --language` 同步中文名，再跑 `python3 -m unittest tools.tests.test_wilderness_landmarks`。这组检查逐像素比对切片和造型，按玩家体型从入口走到每只箱子和用途点，并核对礁室不进水、溪水不外溢、吊台全程无遮挡。
 
-想先看样子，用 `python3 -m tools.wilderness_landmarks.preview 输出目录 --jar 任一已构建的模组包` 生成网页，画面取自实际方块模型和贴图。
+想先看样子，用 `python3 -m tools.wilderness_landmarks.preview 输出目录 --jar 任一已构建的模组包或分包目录` 生成网页，画面取自实际方块模型和贴图。改过造型或落地规则后，用 `tools.wilderness_landmarks.field_check` 起一台独立服务器，把各座生成到新世界里，逐格和模板比对，并检查桩脚和占地地面。它写出的 `field.json` 交给预览的 `--field`，网页会多出实地一栏。
 
 落地时，占地会整成造型里的地面，四周留四格坡面接回原地形，新露出的表层沿用当地地表。码头桩和桥墩会一直接到水底，最深 12 格。
 
