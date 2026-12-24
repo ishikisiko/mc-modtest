@@ -154,7 +154,7 @@ for `create`). World operations run through DevBridge.
 
 ### 推送源仙客户端分包
 
-升级到 DevHost 0.3.0 时，先停止电脑上的 DevHost，只替换原目录中的 [DevHost.java](devhost/DevHost.java)，再用原来的启动脚本启动。仍使用 JDK 21 的单文件模式，保留个人的 `devhost.properties` 和 Java 路径。控制端换成配套的 [devhostctl.py](devhost/devhostctl.py)，运行 `status` 确认 `devhostVersion` 为 `0.3.0`。
+升级到 DevHost 0.3.1 时，先停止电脑上的 DevHost，只替换原目录中的 [DevHost.java](devhost/DevHost.java)，再用原来的启动脚本启动。仍使用 JDK 21 的单文件模式，保留个人的 `devhost.properties` 和 Java 路径。控制端换成配套的 [devhostctl.py](devhost/devhostctl.py)，运行 `status` 确认 `devhostVersion` 为 `0.3.1`。
 
 退出游戏后，在控制端仓库根目录运行一条命令：
 
@@ -175,6 +175,13 @@ python3 -m tools.yxbuild.push
 ```sh
 python3 devbridge/devhost/devhostctl.py install-overrides build/overrides --dry-run
 python3 devbridge/devhost/devhostctl.py install-overrides build/overrides/config/yuanxian/tuning/data/yuanxian/alchemy/rules.json --replace
+```
+
+FTB 任务书也走这条命令，需要 DevHost 0.3.1。只接受 `config/ftbquests/quests/` 下的 `.snbt` 文件。电脑上的任务书在游戏里改过时会列为冲突，加 `--replace` 后先备份再替换：
+
+```sh
+python3 devbridge/devhost/devhostctl.py install-overrides modpack --dry-run
+python3 devbridge/devhost/devhostctl.py install-overrides modpack --replace
 ```
 
 两个新接口都要求 Bearer Token。`POST /yuanxian/plan` 核对实际文件，`POST /yuanxian/install` 在同一把操作锁内复查比对结果，接收直传或 URL 下载的 ZIP。增量包和展开内容都受 `maxPullMiB` 限制。DevHost 核对增量和各文件摘要后，先将旧文件按相对路径移入实例的 `devhost-backup/<编号>/`，最后发布配套清单。写入失败自动回滚，替换中途退出时会在下次启动时先恢复。遇到断线可重新运行 `--dry-run` 核实。

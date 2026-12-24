@@ -4,6 +4,7 @@
     devhostctl.py status
     devhostctl.py install build/bundle [--dry-run]       # 源仙客户端分包目录或客户端 ZIP
     devhostctl.py install-overrides build/overrides       # 单独推送玩法或外观调整
+    devhostctl.py install-overrides modpack [--replace]   # 单独推送 FTB 任务书
     devhostctl.py deploy build/libs/mymod-1.0.jar        # stop, install, launch, wait in world
     devhostctl.py launch --world dev1 | --title
     devhostctl.py stop | install JAR... | remove NAME | wait | logs [NAME] | crash | shot OUT.png
@@ -171,6 +172,7 @@ def pull_install(jar: Path, data: bytes | None, sha: str, *, update: dict | None
 
 
 YX = "config/yuanxian/"
+QUESTS = "config/ftbquests/quests"
 CONTENT = YX + "content/"
 MANIFEST = CONTENT + "bundle.json"
 PARTS = ("core", "world", "rules", "blocks", "art", "combat", "guide")
@@ -193,17 +195,17 @@ def check_jar(path: Path) -> None:
 
 
 def local_overrides(source: Path) -> dict:
-    # 只遍历指定目录下的两个覆盖区，不扫描实例的 mods 和 saves。
+    # 只遍历指定目录下的覆盖区和任务书，不扫描实例的 mods 和 saves。
     source = source.absolute()
     for parent in (source, *source.parents):
-        if parent.name == "yuanxian" and parent.parent.name == "config":
+        if parent.name in ("yuanxian", "ftbquests") and parent.parent.name == "config":
             root = parent.parent.parent
             break
     else:
         root = source
     files = {}
-    for name in ("tuning", "appearance"):
-        area = root / YX / name
+    for name in (YX + "tuning", YX + "appearance", QUESTS):
+        area = root / name
         if source.is_relative_to(area):
             start = source
         elif area.is_relative_to(source):
@@ -280,10 +282,11 @@ def bundle_files(root: Path | zipfile.Path) -> tuple[bytes, dict, dict]:
 
 def override_files(files: dict) -> tuple[bytes, dict, dict]:
     if not 1 <= len(files) <= 4096:
-        raise ValueError("需要 1–4096 份 config/yuanxian/tuning 或 appearance 文件")
+        raise ValueError("需要 1–4096 份 config/yuanxian/tuning、appearance 或 config/ftbquests/quests 文件")
     records = {}
     for name, file in sorted(files.items()):
         if (not re.fullmatch(r"config/yuanxian/(tuning/data|appearance/assets)/[a-z0-9_.-]+/[a-z0-9_./-]+", name)
+                and not re.fullmatch(QUESTS + r"/([a-z0-9_]+/)*[a-z0-9_]+\.snbt", name)
                 and name not in (YX + "tuning/pack.mcmeta", YX + "appearance/pack.mcmeta")):
             raise ValueError(f"不支持的覆盖路径：{name}")
         if any(not segment or segment.endswith(".") for segment in name.split("/")):
@@ -679,7 +682,7 @@ def main() -> None:
     sp.add_argument("jars", nargs="+", help="JAR 文件，或 build/bundle 目录、客户端 ZIP")
     sp.add_argument("--dry-run", action="store_true", help="仅比对分包，不安装")
     sp.set_defaults(fn=cmd_install)
-    sp = sub.add_parser("install-overrides", help="单独推送源仙玩法或外观覆盖文件")
+    sp = sub.add_parser("install-overrides", help="单独推送源仙玩法、外观覆盖文件或 FTB 任务书")
     sp.add_argument("source", type=Path, help="覆盖目录、保留相对路径的 ZIP 或覆盖区内的单个文件")
     sp.add_argument("--dry-run", action="store_true", help="只检查变化与冲突")
     sp.add_argument("--replace", action="store_true", help="备份后替换指定范围内同名但内容不同的文件")

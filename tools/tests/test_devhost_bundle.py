@@ -72,6 +72,7 @@ def put(root, name, data):
 
 RULES = CTL.CONTENT + "rules.zip"
 CORE = "mods/yuanxian-0.210.0.jar"
+QUESTS = CTL.QUESTS
 TUNING = CTL.YX + "tuning/data/yuanxian/alchemy/rules.json"
 ART = CTL.YX + "appearance/assets/yuanxian/lang/zh_cn.json"
 
@@ -269,6 +270,18 @@ class DevHostBundleTest(LocalDevHost):
         src.write_bytes(b"two")
         self.assertEqual(CTL.sync_update(self.folder / "edits", "overrides")["bytes"], 0)
 
+    def test_quest_book_is_pushed_from_the_modpack_folder(self):
+        chapter, lang = QUESTS + "/chapters/one.snbt", QUESTS + "/lang/zh_cn.snbt"
+        for name in (chapter, lang):
+            put(self.folder / "modpack", name, b"new")
+        put(self.game, chapter, b"edited in game")
+        put(self.game, QUESTS + "/chapters/own.snbt", b"keep")
+        with self.assertRaisesRegex(SystemExit, "--replace"):
+            CTL.sync_update(self.folder / "modpack", "overrides")
+        receipt = CTL.sync_update(self.folder / "modpack", "overrides", replace=True)
+        self.assert_files({chapter: b"edited in game"}, Path(receipt["backup"]))
+        self.assert_files({chapter: b"new", lang: b"new", QUESTS + "/chapters/own.snbt": b"keep"})
+
     def test_stale_plan_and_malformed_delta_leave_previous_install_intact(self):
         first = bundle()
         CTL.install(self.client)
@@ -321,7 +334,8 @@ class DevHostBundleTest(LocalDevHost):
 
     def test_agent_rejects_unsafe_paths_and_directory_links(self):
         for path in ["mods/malicious.jar", "saves/example/level.dat", CTL.MANIFEST, CTL.YX + "tuning/data/../x",
-                     ART + "/../../x", ART + "/CON.txt", ART + ":stream", ART + "\\bad", ART + "//bad"]:
+                     ART + "/../../x", ART + "/CON.txt", ART + ":stream", ART + "\\bad", ART + "//bad",
+                     QUESTS + "/../../x.snbt", QUESTS + "/run.bat", "config/ftbquests/other.snbt", "config/other.toml"]:
             reply = CTL.host("POST", "/yuanxian/plan", params={"kind": "overrides"}, body=encoded({path: descriptor(b"x")}))
             self.assertEqual(reply["httpStatus"], 400, path)
         if sys.platform != "win32":

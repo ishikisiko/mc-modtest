@@ -74,7 +74,7 @@ public class DevHost {
     static final Pattern JAR_NAME = Pattern.compile("[A-Za-z0-9._+\\-]+\\.jar");
     static final Pattern LOG_NAME = Pattern.compile("[A-Za-z0-9._\\-]+");
     static final String OPEN_WORLD_FILE = "devbridge-open-world.txt";
-    static final String VERSION = "0.3.0";
+    static final String VERSION = "0.3.1";
     static final Pattern SHA256 = Pattern.compile("[0-9a-fA-F]{64}");
     static final Pattern PROXY = Pattern.compile("([A-Za-z0-9.\\-]+):(\\d{1,5})");
 
@@ -440,6 +440,7 @@ public class DevHost {
     static final int MAX_OVERRIDES = 4096;
     static final int MAX_PLAN_BYTES = 1 << 20;
     static final Pattern RESOURCE_PATH = Pattern.compile("config/yuanxian/(tuning/data|appearance/assets)/[a-z0-9_.-]+/[a-z0-9_./-]+");
+    static final Pattern QUEST_PATH = Pattern.compile("config/ftbquests/quests/([a-z0-9_]+/)*[a-z0-9_]+\\.snbt");
     static final Pattern DEVICE_NAME = Pattern.compile("(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])(\\..*)?");
 
     static String sha256(byte[] bytes) throws Exception {
@@ -530,7 +531,7 @@ public class DevHost {
 
     static boolean overrideName(String name) {
         return name.equals(YX + "tuning/pack.mcmeta") || name.equals(YX + "appearance/pack.mcmeta")
-                || RESOURCE_PATH.matcher(name).matches();
+                || RESOURCE_PATH.matcher(name).matches() || QUEST_PATH.matcher(name).matches();
     }
 
     static void checkName(String name) throws HttpError {
@@ -573,7 +574,7 @@ public class DevHost {
                 for (var entry : doc.entrySet()) {
                     String name = entry.getKey();
                     checkName(name);
-                    if (!overrideName(name)) throw new HttpError(400, "只能单独更新 tuning 或 appearance：" + name);
+                    if (!overrideName(name)) throw new HttpError(400, "只能单独更新 tuning、appearance 或 FTB 任务书：" + name);
                     files.put(name, Asset.parse(entry.getValue(), null));
                 }
                 return new Update(null, files);
@@ -845,7 +846,7 @@ public class DevHost {
                 diff = inspect(update);
                 if (!diff.base().equals(base)) throw new HttpError(409, "电脑上的文件已经变化，请重新比对");
                 if (!diff.conflicts.isEmpty() && !"true".equals(q.get("replace"))) {
-                    throw new HttpError(409, "保留电脑上的魔改文件：" + diff.conflicts);
+                    throw new HttpError(409, "保留电脑上已有的文件：" + diff.conflicts);
                 }
                 stageUpdate(zip, stage, descriptor, update, diff);
             } catch (java.util.zip.ZipException badZip) {
