@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Own the four-technique growth rules and three survival manual recipes."""
+"""生成四门功法的成长规则和其中可合成的黄阶秘籍。"""
 from __future__ import annotations
 import argparse
 import json
@@ -17,6 +17,8 @@ def outputs(root: Path = ROOT) -> dict[Path, str]:
         key = "yuanxian:" + manual["technique"]
         if key not in rules["techniques"]:
             raise ValueError("manual outside growth sample: " + key)
+        if manual["item"] != f"manual_{rules['techniques'][key]['category']}_huang":
+            raise ValueError("只能配置同类黄阶秘籍的合成配方：" + key)
         path = Path("src/main/resources/data/yuanxian/recipe/manual_" + manual["technique"] + ".json")
         if path in result:
             raise ValueError("duplicate manual: " + key)

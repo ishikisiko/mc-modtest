@@ -90,7 +90,8 @@ def validate(doc):
 
 def plan(root=ROOT):
     doc=json.loads((root/SOURCE).read_text());validate(doc)
-    reserved=json.loads((root/'tools/technique_catalogue/rules.json').read_text())['hand_written_techniques']
+    rules = json.loads((root/'tools/technique_catalogue/rules.json').read_text())
+    reserved = rules['hand_written_techniques']
     if not {a['id'] for a in doc['arts']} <= set(reserved):
         raise ValueError('先向功法生成器预留 ID')
     schools={s['element']:s for s in doc['schools']}
@@ -109,7 +110,7 @@ navigation:
 ---
 # 五行法修
 
-金、木、水、火、土各自可单独修习，不要求混修，不绑定武器。完成入门后，制作并研读秘籍，在 H → 技能沿用图标格与六键分配，按 R 切入修炼战斗模式。空手或普通物品均可施法；右键剑气、原武技与身法继续保留。
+五行各系都能单独修习。常用技和护体的黄阶秘籍可按下方配方制作。玄阶及以上的秘籍可到州城天衡殿寻书。地阶秘籍还可以收集同名残卷补全。研读后在 H → 技能分配按键，按 R 切入修炼战斗模式。空手或手持普通物品均可施法。
 
 ## 左键掐诀
 
@@ -158,26 +159,39 @@ navigation:
                                               'speed': a['guard_speed'], 'reserve_ticks': a['ward_ticks']}}
         if a['previous']:technique['lineage']={'previous':'yuanxian:'+a['previous']}
         out[DATA/f'yuanxian/technique/{ident}.json']=dump(technique)
-        grade={1:'huang',2:'xuan',3:'di',4:'tian'}[a['grade']]
-        role_item={'basic':'minecraft:paper','ward':'minecraft:leather','burst':'minecraft:redstone',
-                   'field':'minecraft:amethyst_shard','escape':'minecraft:feather','aura':'minecraft:blaze_rod'}[a['role']]
-        ingredients=doc['common_ingredients']+[{'item':e['material']},{'item':role_item}]
-        for ingredient in ingredients:
-            if 'tag' in ingredient:
-                namespace,tag=ingredient['tag'].split(':');tag_path=root/f'src/main/resources/data/{namespace}/tags/item/{tag}.json'
-                if not tag_path.is_file():raise ValueError('Missing ingredient tag '+ingredient['tag'])
-        recipe_id='yuanxian:manual_'+ident
-        out[DATA/f'recipe/manual_{ident}.json']=dump({'type':'minecraft:crafting_shapeless','category':'misc',
-            'ingredients':ingredients,
-            'result':{'id':'yuanxian:manual_'+category+'_'+grade,'count':1,'components':{'yuanxian:technique':rid}}})
-        out[DATA/f'advancement/recipes/manual_{ident}.json']=dump({'parent':'minecraft:recipes/root',
-            'criteria':{'has_book':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':'minecraft:book'}]}},
-                'has_the_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipe':recipe_id}}},
-            'requirements':[['has_book','has_the_recipe']],'rewards':{'recipes':[recipe_id]}})
+        recipe_text = ''
+        if a['grade'] == rules['grades']['huang']:
+            role_item = {
+                'basic': 'minecraft:paper', 'ward': 'minecraft:leather', 'burst': 'minecraft:redstone',
+                'field': 'minecraft:amethyst_shard', 'escape': 'minecraft:feather', 'aura': 'minecraft:blaze_rod',
+            }[a['role']]
+            ingredients = doc['common_ingredients'] + [{'item': e['material']}, {'item': role_item}]
+            for ingredient in ingredients:
+                if 'tag' in ingredient:
+                    namespace, tag = ingredient['tag'].split(':')
+                    tag_path = root / f'src/main/resources/data/{namespace}/tags/item/{tag}.json'
+                    if not tag_path.is_file():
+                        raise ValueError('Missing ingredient tag ' + ingredient['tag'])
+            recipe_id = 'yuanxian:manual_' + ident
+            out[DATA / f'recipe/manual_{ident}.json'] = dump({
+                'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': ingredients,
+                'result': {'id': f'yuanxian:manual_{category}_huang', 'count': 1,
+                           'components': {'yuanxian:technique': rid}},
+            })
+            out[DATA / f'advancement/recipes/manual_{ident}.json'] = dump({
+                'parent': 'minecraft:recipes/root',
+                'criteria': {
+                    'has_book': {'trigger': 'minecraft:inventory_changed',
+                                 'conditions': {'items': [{'items': 'minecraft:book'}]}},
+                    'has_the_recipe': {'trigger': 'minecraft:recipe_unlocked', 'conditions': {'recipe': recipe_id}},
+                },
+                'requirements': [['has_book', 'has_the_recipe']], 'rewards': {'recipes': [recipe_id]},
+            })
+            recipe_text = f'<Recipe id="{recipe_id}" />\n\n'
         lang[technique['translation_key']]=a['name'];lang['combat.yuanxian.art.'+ident+'.description']=a['description']
         if ward:
             guide += (f'## {e["name"]} · {a["name"]}\n\n正面减伤 {a["ward_fraction"]*100:g}%。'
-                      f'{a["description"]}\n\n<Recipe id="{recipe_id}" />\n\n')
+                      f'{a["description"]}\n\n{recipe_text}')
             continue
         distance = (f'最远 {a["range"]:g} 格' if a['role']=='escape' else
                     f'半径 {a["radius"]:g} 格，持续 {doc["rules"]["fire_ring_ticks"]/20:g} 秒' if a['role']=='aura' else
@@ -185,7 +199,7 @@ navigation:
                     f'落点距离 {a["range"]:g} 格；作用半径 {a["radius"]:g} 格' if a['shape'] in ('burst','field') else
                     f'射程 {a["range"]:g} 格' if a['shape'] in ('bolt','ray') else
                     f'自身护体；推退半径 {a["radius"]:g} 格' if a['push']>0 else '自身护体')
-        guide+=f'## {e["name"]} · {a["name"]}\n\n{a["description"]}\n\n灵力 {a["qi_cost"]}；冷却 {a["cooldown_ticks"]/20:g} 秒。{distance}。\n\n<Recipe id="{recipe_id}" />\n\n'
+        guide+=f'## {e["name"]} · {a["name"]}\n\n{a["description"]}\n\n灵力 {a["qi_cost"]}；冷却 {a["cooldown_ticks"]/20:g} 秒。{distance}。\n\n{recipe_text}'
     for e in doc['schools']:
         ident=e['element'];out[DATA/f'damage_type/elemental_{ident}.json']=dump({'message_id':'yuanxian.elemental_'+ident,'exhaustion':.1,'scaling':'never'})
         lang['death.attack.yuanxian.elemental_'+ident]='%1$s 被%2$s的'+e['name']+'击败了'

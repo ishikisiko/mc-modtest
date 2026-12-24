@@ -17,8 +17,6 @@ from pathlib import Path
 
 from . import generator
 
-CATALOGUE_KEYS = ("id", "zh", "category", "grade", "element", "school", "previous")
-
 
 def classify(name: str, rules: dict) -> tuple[str, str | None]:
     """(category, school) for a technique name under ``rules.json`` ``classification``."""
@@ -40,8 +38,7 @@ def rows_from_world_sim(doc: dict, rules: dict) -> list[dict]:
 
 def catalogue_text(rows: list[dict]) -> str:
     """The catalogue's layout, with authored learning and effect fields kept on the same row."""
-    ordered = [{k: row[k] for k in CATALOGUE_KEYS} | {k: row[k] for k in ("learning", "effects") if k in row}
-               for row in rows]
+    ordered = [{k: row[k] for k in generator.CATALOGUE_FIELDS if k in row} for row in rows]
     return generator._listing("techniques", ordered)
 
 

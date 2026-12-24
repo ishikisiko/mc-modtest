@@ -22,8 +22,6 @@ RESOURCES = ROOT / "src/main/resources"
 DATA = Path("data/yuanxian")
 ASSETS = Path("assets/yuanxian")
 WEAPONS = {"sword", "spear", "fist"}
-GRADE_ITEMS = ("huang", "xuan", "di", "tian")
-QI_CRAFTING_REAGENTS = {1: None, 2: "minecraft:lapis_lazuli"}
 LEFT_FIRST = {"yijing_fenliu", "luopan_yin", "hetu_cangfeng", "tayun_zhuiyue"}
 TWO_TRACKS = {"shuangchao_jiaohui", "liangyue_jiaguan"}
 CONTACT = {"jieshi_huan": "projectile", "wanmu_tongxian": "air_net", "fuyue_hengdu": "moving_wall"}
@@ -138,11 +136,11 @@ def metadata(art, route, poses, color, shape_parts):
                 role=damage["role"], single=damage["single"], movement=movement(art, poses))
 
 
-def sync_qi_manual_recipe(art, material, grade, check):
+def sync_qi_manual_recipe(art, material, craftable, check):
     identifier = art["id"]
     recipe_path = DATA / f"recipe/manual_{identifier}.json"
     unlock_path = DATA / f"advancement/recipes/manual_{identifier}.json"
-    if grade not in QI_CRAFTING_REAGENTS:
+    if not craftable:
         for path in (RESOURCES / recipe_path, RESOURCES / unlock_path):
             if check and path.exists():
                 raise ValueError(f"已停用的绝技配方资源仍存在 {path}")
@@ -154,14 +152,11 @@ def sync_qi_manual_recipe(art, material, grade, check):
     spirit_stone = {"tag": "c:spirit_stones/low_grade"}
     ingredients = [{"item": "minecraft:book"}, {"item": "minecraft:ink_sac"},
                    spirit_stone, spirit_stone, {"item": material}]
-    reagent = QI_CRAFTING_REAGENTS[grade]
-    if reagent is not None:
-        ingredients.append({"item": reagent})
     if art["state"] == "new":
         ingredients.append({"item": "minecraft:paper"})
     write(RESOURCES, recipe_path, {
         "type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ingredients,
-        "result": {"id": f"yuanxian:manual_active_{GRADE_ITEMS[grade-1]}", "count": 1,
+        "result": {"id": "yuanxian:manual_active_huang", "count": 1,
                    "components": {"yuanxian:technique": f"yuanxian:{identifier}"}},
     }, check)
     write(RESOURCES, unlock_path, {
@@ -206,7 +201,7 @@ def source_data(arts, check):
             "lineage": {"previous": f"yuanxian:{routes[route]['previous']}"},
         }, check)
         if art["realm"] == "qi":
-            sync_qi_manual_recipe(art, materials[route], grade, check)
+            sync_qi_manual_recipe(art, materials[route], grade == rules["grades"]["huang"], check)
         rows = []
         for step in art["damage"]["steps"]:
             rate = f"{step['base']/100:g}X"
@@ -224,7 +219,7 @@ def source_data(arts, check):
     write(RESOURCES, DATA / "function/realm_arts_books.mcfunction", "\n".join(commands)+"\n", check)
     guides = [
         ("early_realm_arts.md", "炼气与筑基绝技", 36, ["qi", "foundation"],
-         "炼气黄品和玄品秘籍可在工作台制作。东荒天衡殿的拍卖厅会从玄、地、天品炼气秘籍中随机选书上拍。"
+         "炼气黄阶绝技的秘籍可在工作台制作。东荒天衡殿的拍卖厅会从玄、地、天阶炼气秘籍中随机选书上拍。"
          "筑基秘籍可到灵岳、北原的天衡殿购买或竞拍。"),
         ("golden_core_arts.md", "金丹绝技", 37, ["golden"],
          "金丹秘籍可在东海、西漠的天衡殿购买或竞拍。"),

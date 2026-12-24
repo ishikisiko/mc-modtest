@@ -218,9 +218,6 @@ def outputs():
         'zhenyue_ruler':['minecraft:stone','minecraft:iron_ingot','yuanxian:stele_stone_heart','yuanxian:low_grade_spirit_stone']}
     for id,values in ingredients.items():
         emit(f'data/yuanxian/recipe/{id}.json',{'type':'minecraft:crafting_shapeless','category':'equipment','ingredients':[{'item':v} for v in values],'result':{'id':'yuanxian:'+id,'count':1}})
-    for a,material in zip(c['arts'],['sword_rubbing','watermarked_silk','ember_cinnabar','mountain_rubbing']):
-        if a['mode']=='shadow':continue # the water-revealed scroll is a real world interaction
-        emit(f'data/yuanxian/recipe/manual_{a["id"]}.json',{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':[{'item':'yuanxian:'+material},{'item':'minecraft:book'},{'item':'minecraft:ink_sac'}],'result':{'id':'yuanxian:manual_active_xuan','count':1,'components':{'yuanxian:technique':'yuanxian:'+a['id']}}})
     for kind,name in [('sword','sword_inscription'),('mountain','mountain_stele')]:
         raw(f'data/yuanxian/structure/legacy_{kind}_ruin.nbt',structure(kind))
         raw(f'assets/yuanxian/textures/block/{name}.png',texture(['5a665b','98a28a','d8ce95']))
@@ -246,7 +243,7 @@ def outputs():
     guide='---\nnavigation:\n  title: 遗迹传承\n  parent: index.md\n  position: 44\n  icon: yuanxian:guiyan_sword\n---\n# 四组遗迹传承\n\n四门功法都需炼气四层，研读后在 H → 技能中分配，按 R 进入修炼战斗模式。再次按相同技能键可召回飞剑、返回残影或收回镇岳尺；潜行施放伏火诀会引爆已有火种。\n\n'
     for m,a,item in zip(c['mobs'],c['arts'],c['items']):
         guide+=f'## {m["name"]}\n\n{m["role"]}\n\n{a["name"]}：{a["description"]}\n\n{item["name"]}：{item["description"]}\n\n'
-    guide+='剑痕碑与镇岳碑在主世界新生成的森林、平原、草甸和针叶林小遗迹内出现。完成对应守护者试炼后用纸拓印。照影妖出现在沼泽和河岸，水显绢卷在水中右键可得到分影步秘籍。吞火蟾出现在恶地和热带草原，余焰丹砂配书与墨囊可制成伏火诀秘籍。\n\n归燕剑可在炼器 JEI 页查询起坯材料。其余三件器物的工作台配方如下。\n\n'+''.join('<Recipe id="yuanxian:'+i['id']+'" />\n\n' for i in c['items'] if i['id']!='guiyan_sword')
+    guide+='剑痕碑与镇岳碑在主世界新生成的森林、平原、草甸和针叶林小遗迹内出现。完成对应守护者试炼后用纸拓印。照影妖出现在沼泽和河岸，水显绢卷在水中右键可得到分影步秘籍。吞火蟾出现在恶地和热带草原，余焰丹砂可以用来制作赤玉葫芦。\n\n四门传承秘籍都可以通过天衡殿的「暗市遗迹寻访」获得。到东海、西漠、南疆、魔域或中州，打开琳琅阁的「寻书订购」查看所需商行信誉和费用。\n\n归燕剑可在炼器 JEI 页查询起坯材料。其余三件器物的工作台配方如下。\n\n'+''.join('<Recipe id="yuanxian:'+i['id']+'" />\n\n' for i in c['items'] if i['id']!='guiyan_sword')
     out[ROOT/'guidebook/getting_started/legacy_encounters.md']=(guide.rstrip()+'\n').encode()
     return out
 

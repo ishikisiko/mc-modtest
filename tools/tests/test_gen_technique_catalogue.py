@@ -17,6 +17,25 @@ BASIC = generator.TECHNIQUE_REL / "basic_breathing.json"
 BASIC_KEY = "cultivation.technique.yuanxian.basic_breathing"
 
 
+class ManualRecipesTest(unittest.TestCase):
+    def test_all_recipe_owners_use_the_registered_huang_grade_and_unlock_together(self):
+        data = generator.ROOT / generator.DATAPACK_REL.parent
+        recipes = {path.name for path in (data / "recipe").glob("manual_*.json")}
+        unlocks = {path.name for path in (data / "advancement/recipes").glob("manual_*.json")}
+        self.assertEqual(recipes, unlocks)
+        self.assertIn("manual_liuyun_bu.json", recipes)
+        for name in sorted(recipes):
+            with self.subTest(recipe=name):
+                technique_file = name.removeprefix("manual_")
+                technique = json.loads((data / "yuanxian/technique" / technique_file).read_text())
+                self.assertEqual(1, technique["grade"])
+                result = json.loads((data / "recipe" / name).read_text())["result"]
+                self.assertEqual(f"yuanxian:manual_{technique['category']}_huang", result["id"])
+                self.assertEqual({"yuanxian:technique": "yuanxian:" + Path(technique_file).stem}, result["components"])
+                unlock = json.loads((data / "advancement/recipes" / name).read_text())
+                self.assertEqual(["yuanxian:" + Path(name).stem], unlock["rewards"]["recipes"])
+
+
 class Fixture(unittest.TestCase):
     """A temp root holding the sources and only the inputs the generator reads, before any output exists."""
 
@@ -376,14 +395,18 @@ class ClassificationTest(unittest.TestCase):
         for name, expected in cases.items():
             self.assertEqual(importer.classify(name, self.rules), expected, name)
 
-    def test_catalogue_agrees_with_a_fresh_import_except_hand_set_lineage_and_school(self) -> None:
+    def test_catalogue_agrees_with_import_and_explicit_effect_categories(self) -> None:
         sim = json.loads((generator.ROOT / generator.WORLD_SIM_REL / "techniques.json").read_text("utf-8"))
         seeded = importer.rows_from_world_sim(sim, self.rules)
         catalogue = json.loads((generator.SOURCE_DIR / "catalogue.json").read_text("utf-8"))["techniques"]
         fields = ("id", "zh", "grade", "element")
         self.assertEqual([{k: r[k] for k in fields} for r in catalogue], [{k: r[k] for k in fields} for r in seeded])
         for authored, imported in zip(catalogue, seeded):
-            self.assertEqual(authored["category"], "core" if "learning" in authored else imported["category"])
+            expected = imported["category"]
+            if "learning" in authored:
+                effect, = authored["effects"]
+                expected = "movement" if effect == "guard" else effect
+            self.assertEqual(authored["category"], expected, authored["id"])
         self.assertEqual(importer.catalogue_text(catalogue),
                          (generator.SOURCE_DIR / "catalogue.json").read_text("utf-8"))
 

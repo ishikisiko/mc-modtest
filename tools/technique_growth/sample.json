@@ -270,19 +270,6 @@
       ]
     },
     {
-      "technique": "yimu_shenghua_jue",
-      "item": "manual_core_xuan",
-      "ingredients": [
-        "minecraft:book",
-        "minecraft:ink_sac",
-        "#c:spirit_stones/low_grade",
-        "#c:spirit_stones/low_grade",
-        "yuanxian:spirit_leaf",
-        "yuanxian:dew_blossom",
-        "yuanxian:calm_lotus"
-      ]
-    },
-    {
       "technique": "jianqi_jue",
       "item": "manual_active_huang",
       "ingredients": [

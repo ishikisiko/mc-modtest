@@ -49,8 +49,8 @@ HERITAGE_LENGTH = range(2, 7)
 ID = re.compile(r"[a-z0-9_]+")
 LANG_SECTIONS = ("technique", "school", "heritage")
 STUDY_FIELDS = ("points", "gates", "gate_stability_cost")
-CATALOGUE_FIELDS = ("id", "zh", "category", "grade", "element", "school", "previous", "effects", "learning",
-                    "description", "manual_materials")
+CATALOGUE_FIELDS = ("id", "zh", "category", "grade", "element", "school", "previous", "learning", "effects",
+                    "manual_materials", "description")
 COMBAT_REL = Path("src/main/resources/data/yuanxian/combat")
 ACTIVE_FIELDS = ("skill", "qi_cost", "slots")
 MOVEMENT_FIELDS = ("dash_distance", "invulnerable_ticks", "qi_cost", "cooldown_ticks")
@@ -221,6 +221,8 @@ def validate_sources(s: Sources) -> list[str]:
             problems.extend(effects_problems(row["effects"], row["category"], f"{where}: effects"))
         if "manual_materials" in row:
             materials = row["manual_materials"]
+            if not isinstance(grades, dict) or grade != grades.get("huang"):
+                problems.append(f"{where}: 只有黄阶秘籍可以配置合成材料")
             if row["category"] != "movement" or not isinstance(materials, list) or not 1 <= len(materials) <= 7 \
                     or not all(isinstance(v, str) and re.fullmatch(r"#?[a-z0-9_]+:[a-z0-9_/]+", v) for v in materials):
                 problems.append(f"{where}: 身法秘籍材料无效")

@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.227.3
+
+- 工作台保留《流云步》等 23 本黄阶秘籍的配方。移除 28 本玄阶、10 本地阶和 2 本天阶秘籍的配方及对应解锁，JEI 仍可按功法名搜索各阶秘籍。
+- 手册更新了身法、五行法术、武技及遗迹传承的获取说明。原有的寻书、拍卖、宗门传承、残卷和水显绢卷等途径保持不变。
+
 ## 0.227.2
 
 - JEI 里每门功法的秘籍单独列出，可以直接搜「流云步」这样的功法名，再查它的合成配方。以前同类同品阶的秘籍只显示成一条「空白秘籍」。

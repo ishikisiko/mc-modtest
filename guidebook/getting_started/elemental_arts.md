@@ -7,7 +7,7 @@ navigation:
 ---
 # 五行法修
 
-金、木、水、火、土各自可单独修习，不要求混修，不绑定武器。完成入门后，制作并研读秘籍，在 H → 技能沿用图标格与六键分配，按 R 切入修炼战斗模式。空手或普通物品均可施法；右键剑气、原武技与身法继续保留。
+五行各系都能单独修习。常用技和护体的黄阶秘籍可按下方配方制作。玄阶及以上的秘籍可到州城天衡殿寻书。地阶秘籍还可以收集同名残卷补全。研读后在 H → 技能分配按键，按 R 切入修炼战斗模式。空手或手持普通物品均可施法。
 
 ## 左键掐诀
 
@@ -57,15 +57,11 @@ navigation:
 
 灵力 8；冷却 5 秒。射程 48 格。
 
-<Recipe id="yuanxian:manual_pozhen_jinlun" />
-
 ## 金法 · 万刃界
 
 在固定区域连续降下锋芒，附加不叠层削甲。
 
 灵力 18；冷却 15 秒。落点距离 48 格；作用半径 8 格。
-
-<Recipe id="yuanxian:manual_wanren_jie" />
 
 ## 木法 · 灵种术
 
@@ -87,15 +83,11 @@ navigation:
 
 灵力 8；冷却 5 秒。落点距离 40 格；作用半径 7 格。
 
-<Recipe id="yuanxian:manual_kurong_yin" />
-
 ## 木法 · 青藤界
 
 固定区域多段催生，施加灵种与短暂迟滞。
 
 灵力 18；冷却 15 秒。落点距离 40 格；作用半径 8 格。
-
-<Recipe id="yuanxian:manual_qingteng_jie" />
 
 ## 水法 · 水刃术
 
@@ -117,15 +109,11 @@ navigation:
 
 灵力 8；冷却 5 秒。自身前方 14 格扇形。
 
-<Recipe id="yuanxian:manual_canglang_chong" />
-
 ## 水法 · 寒潮界
 
 固定寒潮区域持续迟滞与多段冲击，不完全冻结首领。
 
 灵力 18；冷却 15 秒。落点距离 40 格；作用半径 8 格。
-
-<Recipe id="yuanxian:manual_hanchao_jie" />
 
 ## 火法 · 灵火术
 
@@ -147,15 +135,11 @@ navigation:
 
 灵力 8；冷却 5 秒。落点距离 40 格；作用半径 7 格。
 
-<Recipe id="yuanxian:manual_baoyan_shu" />
-
 ## 火法 · 赤焰界
 
 固定赤焰区域多段燃烧并刷新灼痕，不点燃方块。
 
 灵力 18；冷却 15 秒。落点距离 40 格；作用半径 8 格。
-
-<Recipe id="yuanxian:manual_chiyan_jie" />
 
 ## 土法 · 岩弹术
 
@@ -177,15 +161,11 @@ navigation:
 
 灵力 8；冷却 5 秒。落点距离 40 格；作用半径 7 格。
 
-<Recipe id="yuanxian:manual_zhenyue_yin" />
-
 ## 土法 · 流砂界
 
 固定流砂区域多段碾压与迟滞，不修改地形。
 
 灵力 18；冷却 15 秒。落点距离 40 格；作用半径 8 格。
-
-<Recipe id="yuanxian:manual_liusha_jie" />
 
 ## 金法 · 金光遁
 
@@ -193,15 +173,11 @@ navigation:
 
 灵力 18；冷却 13 秒。最远 15 格。
 
-<Recipe id="yuanxian:manual_jinguang_dun" />
-
 ## 木法 · 入木遁
 
 靠近树木或藤蔓，瞄准视野内另一处树木或藤蔓，移至旁边的落脚处并回复少量生命。自己用木法催生的藤蔓也能借用。
 
 灵力 19；冷却 14 秒。最远 14 格。
-
-<Recipe id="yuanxian:manual_rumu_dun" />
 
 ## 水法 · 化水遁
 
@@ -209,15 +185,11 @@ navigation:
 
 灵力 17；冷却 12 秒。最远 11 格。
 
-<Recipe id="yuanxian:manual_huashui_dun" />
-
 ## 火法 · 火光遁
 
 向后跃开，在起点留下一圈火焰，灼伤并推退追来的敌人。
 
 灵力 18；冷却 13 秒。最远 8 格。
-
-<Recipe id="yuanxian:manual_huoguang_dun" />
 
 ## 土法 · 入地遁
 
@@ -225,13 +197,9 @@ navigation:
 
 灵力 20；冷却 15 秒。最远 9 格。
 
-<Recipe id="yuanxian:manual_rudi_dun" />
-
 ## 火法 · 绕身火环
 
 火环随身移动，灼伤并推退靠近的敌人。每名敌人在同一次火环中只受一次灼伤。
 
 灵力 38；冷却 22 秒。半径 3.5 格，持续 5 秒。
-
-<Recipe id="yuanxian:manual_raoshen_huohuan" />
 

@@ -7,6 +7,8 @@ navigation:
 ---
 # 闪身、护身与韧性
 
+流云步和炼气期的九门护身都有工作台配方。踏雪无痕虽在炼气期就能学，但属于玄阶，可在州城天衡殿的琳琅阁购买或订购。其他高阶身法的获取方式见[寻书与拍卖](./commerce.md#州城琳琅阁和拍卖厅)。
+
 手持秘籍右键研读。在「技能」页分别打开「闪身」和「护身」，选中功法后点下方的装备按钮。每栏能装备一门，六个技能键留给其他招式。
 
 按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 切换到修行战斗模式。按 <KeyBind id="key.yuanxian.dodge" /> 闪身，按住 <KeyBind id="key.yuanxian.guard" /> 护身。退出该模式后，交换副手的按键照常使用。
@@ -74,8 +76,6 @@ navigation:
 
 **踏雪无痕**　先学流云步。保护 0.35 秒，基础冷却 1.2 秒，适合提前闪开。
 
-<Recipe id="yuanxian:manual_taxue_wuhen" />
-
 ## 炼气期的护身
 
 **截锋式**　持剑时减伤 30%。在近身攻击命中前 0.2 秒内举剑，能接住防护上限内的全部伤害，削减对方韧性，并获得一层剑意。截锋间隔 1.5 秒。
@@ -100,38 +100,22 @@ navigation:
 
 **游龙身**　出招途中完美闪避，花 16 灵力让这一招的削韧翻倍，打出前不因受击失衡。间隔 6 秒。
 
-<Recipe id="yuanxian:manual_youlong_shen" />
-
 **沉岳身**　正面减伤 40%，护身时可以继续蓄力和出招。来伤在防护上限内时不损失韧性。
-
-<Recipe id="yuanxian:manual_chenyue_shen" />
 
 ## 金丹期
 
 **惊鸿步**　受击后 0.5 秒内，若还在冷却或已经失衡，可以花 12 灵力补闪，摆脱击退并清空普通闪身冷却。补闪间隔 8 秒。
 
-<Recipe id="yuanxian:manual_jinghong_bu" />
-
 **周天罡气**　全身减伤 45%，背后来的攻击也能挡下。
-
-<Recipe id="yuanxian:manual_zhoutian_gangqi" />
 
 ## 元婴期
 
 **照影身**　完美闪避后花 24 灵力，在接下来的 1.2 秒内自动避开同一个敌人的两击，期间可以出招。间隔 12 秒。
 
-<Recipe id="yuanxian:manual_zhaoying_shen" />
-
 **金蝉身**　未按护身键时花 20 灵力自动挡下一击，间隔 10 秒。按住时正面减伤 45%。
-
-<Recipe id="yuanxian:manual_jinchan_shen" />
 
 ## 化神期
 
 **太虚身**　按住闪身键，基础保护结束后花 40 灵力进入虚化，最多再保持 1.2 秒，松键提前结束。可以穿过敌人，原招中断，期间不能进攻、施法或服药。间隔 20 秒。
 
-<Recipe id="yuanxian:manual_taixu_shen" />
-
 **不坏身**　按住时花 32 灵力，全身减伤 50%，每击最多损失最大生命的一成，可以继续出招。最多持续 2 秒，间隔 16 秒。
-
-<Recipe id="yuanxian:manual_buhuai_shen" />

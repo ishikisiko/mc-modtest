@@ -109,8 +109,10 @@ class ElementalEvidence(LockedEvidence):
             self.poll(self.learned_text,lambda s:'yuanxian:'+ident in s,timeout=90,label='normal manual study '+ident)
             self.check(ident+'_normal_learning',True,self.learned_text())
         self.freeze();self.rc(f'item replace entity {u} hotbar.0 with minecraft:air')
-        for ident in self.arts:
-            reply=self.rc(f'recipe give {u} yuanxian:manual_{ident}');self.check(ident+'_recipe_registered','Unknown' not in reply and 'Incorrect' not in reply,reply)
+        for ident, art in self.arts.items():
+            if art['grade'] == 1:
+                reply = self.rc(f'recipe give {u} yuanxian:manual_{ident}')
+                self.check(ident+'_recipe_registered', 'Unknown' not in reply and 'Incorrect' not in reply, reply)
         self.rc(f'yuanxian cultivation setrealm {u} yuanxian:foundation_establishment yuanxian:foundation_early')
         self.done('learning')
     def five_kits(self):

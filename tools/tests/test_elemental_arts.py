@@ -6,13 +6,21 @@ from tools import gen_elemental_arts as g
 
 class ElementalArtsTest(unittest.TestCase):
     def setUp(self):self.doc=json.loads((g.ROOT/g.SOURCE).read_text())
-    def test_all_five_kits_have_survival_acquisition_and_unique_recipes(self):
-        plan=g.plan();recipes=[]
+    def test_all_five_kits_keep_their_effects_and_only_huang_recipes(self):
+        plan = g.plan()
+        recipes = []
         for a in self.doc['arts']:
-            recipe=json.loads(plan[g.DATA/f'recipe/manual_{a["id"]}.json'])
-            self.assertEqual(recipe['result']['components']['yuanxian:technique'],'yuanxian:'+a['id'])
-            recipes.append(tuple(sorted(json.dumps(i,sort_keys=True) for i in recipe['ingredients'])))
-            technique=json.loads(plan[g.DATA/f'yuanxian/technique/{a["id"]}.json'])
+            ident = a['id']
+            technique = json.loads(plan[g.DATA / f'yuanxian/technique/{ident}.json'])
+            path = g.DATA / f'recipe/manual_{ident}.json'
+            unlock = g.DATA / f'advancement/recipes/manual_{ident}.json'
+            craftable = technique['grade'] == 1
+            self.assertEqual(craftable, path in plan, ident)
+            self.assertEqual(craftable, unlock in plan, ident)
+            if craftable:
+                recipe = json.loads(plan[path])
+                self.assertEqual(recipe['result']['components']['yuanxian:technique'], 'yuanxian:' + ident)
+                recipes.append(tuple(sorted(json.dumps(i, sort_keys=True) for i in recipe['ingredients'])))
             self.assertNotIn('minimum_element_affinity',technique['requirements'])
             if a['role'] == 'ward':
                 self.assertEqual('movement', technique['category'])
@@ -21,7 +29,7 @@ class ElementalArtsTest(unittest.TestCase):
                 self.assertNotIn('active', technique['effects'])
             else:
                 self.assertEqual(a['qi_cost'],technique['effects']['active']['qi_cost'])
-        self.assertEqual(26,len(set(recipes)))
+        self.assertEqual(10, len(set(recipes)))
     def test_generation_is_current_and_keeps_existing_icon_contract(self):
         self.assertEqual([],g.generate(check=True))
         self.assertFalse(any('cultivation_panel' in str(p) or p.suffix=='.png' for p in g.plan()))

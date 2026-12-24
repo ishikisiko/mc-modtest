@@ -57,7 +57,7 @@
       "src/main/resources/data/yuanxian/loot_table/chests": ["danxia_outer.json"],
       "src/main/resources/data/yuanxian/loot_table/entities": ["ember_toad.json", "mirror_wraith.json", "stele_guardian.json", "wandering_sword.json"],
       "src/main/resources/data/yuanxian/neoforge/biome_modifier": ["add_ember_toad_spawns.json", "add_mirror_wraith_spawns.json"],
-      "src/main/resources/data/yuanxian/recipe": ["chiyu_gourd.json", "demon_lure_pearl.json", "manual_fuhuo_jue.json", "manual_huifeng_yujian_jue.json", "manual_zhenyue_jue.json", "zhaoshui_mirror.json", "zhenyue_ruler.json"],
+      "src/main/resources/data/yuanxian/recipe": ["chiyu_gourd.json", "demon_lure_pearl.json", "zhaoshui_mirror.json", "zhenyue_ruler.json"],
       "src/main/resources/data/yuanxian/structure": ["danxia_ruin.nbt", "duange_ruin.nbt", "fuyao_ruin.nbt", "legacy_mountain_ruin.nbt", "legacy_sword_ruin.nbt", "reference_courtyard.nbt", "thunder_tiger_lair.nbt"],
       "src/main/resources/data/yuanxian/tags/block": ["courtyard_axe.json", "courtyard_pickaxe.json"],
       "src/main/resources/data/yuanxian/tags/worldgen/biome": ["has_danxia_ruin.json", "has_duange_ruin.json", "has_ember_toad.json", "has_fuyao_ruin.json", "has_legacy_mountain_ruin.json", "has_legacy_sword_ruin.json", "has_mirror_wraith.json", "has_thunder_tiger_lair.json"],
@@ -169,9 +169,9 @@
   },
   "technique_growth": {
     "files": {
-      "src/main/resources/data/yuanxian/advancement/recipes": ["manual_jianqi_jue.json", "manual_qingmu_changchun_gong.json", "manual_yimu_shenghua_jue.json"],
+      "src/main/resources/data/yuanxian/advancement/recipes": ["manual_jianqi_jue.json", "manual_qingmu_changchun_gong.json"],
       "src/main/resources/data/yuanxian/cultivation": ["technique_growth.json"],
-      "src/main/resources/data/yuanxian/recipe": ["manual_jianqi_jue.json", "manual_qingmu_changchun_gong.json", "manual_yimu_shenghua_jue.json"]
+      "src/main/resources/data/yuanxian/recipe": ["manual_jianqi_jue.json", "manual_qingmu_changchun_gong.json"]
     },
     "shared": {
       "src/main/resources/assets/yuanxian/lang/en_us.json": ["message.yuanxian.cultivation.session.practice_accepted", "message.yuanxian.cultivation.session.practice_complete", "message.yuanxian.cultivation.session.practice_resources_exhausted", "message.yuanxian.cultivation.session.practice_unavailable", "message.yuanxian.cultivation.study.previous_insight_required", "message.yuanxian.cultivation.study.previous_mastery_required", "screen.yuanxian.cultivation.practice.preparing", "screen.yuanxian.cultivation.practice.training"],

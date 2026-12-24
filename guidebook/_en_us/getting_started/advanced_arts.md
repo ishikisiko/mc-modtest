@@ -67,32 +67,7 @@ Guards only protect the first wind-up from frontal attacks, not sustained invuln
 
 ## 生存获取
 
-六本武技书可在工作台制作；书中已写明对应武技，仍需研读并满足境界。使用书、墨囊、下品灵石和对应的专属材料，具体数量见配方。配方不消耗已有秘籍，不复制参悟进度。
-
-### 青莲剑歌
-
-<Recipe id="yuanxian:manual_qinglian_jiange" />
-
-### 回风剑阵
-
-<Recipe id="yuanxian:manual_huifeng_jianzhen" />
-
-### 苍龙出水
-
-<Recipe id="yuanxian:manual_canglong_chushui" />
-
-### 横扫千军
-
-<Recipe id="yuanxian:manual_hengsao_qianjun" />
-
-### 崩山劲
-
-<Recipe id="yuanxian:manual_bengshan_jin" />
-
-### 金刚震
-
-<Recipe id="yuanxian:manual_jingang_zhen" />
-
+这六门武技都是炼气期的玄阶功法。州城天衡殿的琳琅阁每天轮换秘籍，未上架的可以指名订购。东荒的拍卖厅也有机会拍到。
 
 ## 流派战法
 

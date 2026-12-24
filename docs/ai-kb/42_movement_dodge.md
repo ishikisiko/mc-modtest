@@ -1,6 +1,6 @@
 # 闪身、护身与韧性（0.217.1）
 
-玩家操作、各境界效果和秘籍配方见[游戏指南](../../guidebook/getting_started/movement.md)。[原设计页](../features/previews/movement-combat-20261222.html)保留 0.216.0 的推演，惊鸿步按加强版实现。判定与数值以下述代码和配置为准。
+玩家操作、各境界效果和黄阶秘籍配方见[游戏指南](../../guidebook/getting_started/movement.md)。[原设计页](../features/previews/movement-combat-20261222.html)保留 0.216.0 的推演，惊鸿步按加强版实现。判定与数值以下述代码和配置为准。
 
 ## 功法与输入
 

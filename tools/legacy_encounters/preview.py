@@ -66,10 +66,10 @@ def build_assets():
 
 def html(summary):
     c=catalogue();data=[]
-    acquisition=['在剑痕碑遗迹挑战游剑妖，完成后用纸拓印。拓本、书和墨囊制成秘籍；古剑灵核用于制作归燕剑。',
+    acquisition=['在剑痕碑遗迹挑战游剑妖，完成后用纸拓印。古剑灵核用于制作归燕剑。回锋御剑诀可通过天衡殿的「暗市遗迹寻访」获得。',
                  '在沼泽或河岸寻找照影妖。得到水显绢卷后进入水中右键展开，获得分影步秘籍；绢卷也用于制作照水镜。',
-                 '吞火蟾出现在恶地和热带草原。余焰丹砂、书和墨囊制成伏火诀秘籍；它喷吐后留下的余焰可用葫芦收取。',
-                 '在镇岳碑遗迹触动石碑，击败守碑石灵后用纸拓印。碑拓、书和墨囊制成秘籍；碑灵石心用于制作镇岳尺。']
+                 '吞火蟾出现在恶地和热带草原。余焰丹砂用于制作赤玉葫芦，葫芦可收取吞火蟾喷吐留下的余焰。伏火诀可通过天衡殿的「暗市遗迹寻访」获得。',
+                 '在镇岳碑遗迹触动石碑，击败守碑石灵后用纸拓印。碑灵石心用于制作镇岳尺。镇岳诀可通过天衡殿的「暗市遗迹寻访」获得。']
     for index,(mob,art,item) in enumerate(zip(c['mobs'],c['arts'],c['items'])):
         data.append({'mob':mob,'art':art,'item':item,'acquisition':acquisition[index]})
     template=(ROOT/'tools/legacy_encounters/preview.html').read_text()
