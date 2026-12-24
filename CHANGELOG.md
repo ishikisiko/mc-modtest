@@ -7,6 +7,16 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.225.0
+
+- 宗门弟子会在比试院、藏经处、琳琅阁、丹房和庭院之间走动，到了就在附近踱步，夜里多半回住处。守山执事在山门附近巡走，有人走近便回到岗位。
+- 守山执事改由在宗的内门弟子或长老担任，取其中境界最高的一位。
+- 命簿里的野外散修会在现身处附近走动。店家和向导没有客人时在岗位旁走几步，不会关掉正在用的菜单。
+- 州城街上的行人、脚夫和守卫走得更远，原先原地站着的路人也会走动。
+- 修士重伤时先找退路，被堵住或一直被贴身追打就转身还手。他们会招架僵尸等普通怪物的攻击，附近的同门会赶来帮忙，打完各回原处。玩家与弟子动手时，旁人不插手。
+- 山门以内不再自然刷怪，山门外照常。外面的怪物仍可能走进来，与弟子打起来。
+- 与修士交谈时，对方会等你看完对话再走开。
+
 ## 0.224.0
 
 - 八座州城首次登记生活地点时，分别安排向导、客栈当值者、药铺伙计和铁匠。四人都有命簿身份、住处和岗位，开局引导只在出生城进行。

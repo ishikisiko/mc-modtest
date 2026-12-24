@@ -2,7 +2,15 @@
 
 ## 宗门建筑照明与自然刷怪
 
-十八套宗门按[实装蓝图说明](../../tools/sect_blueprints/README.md)导出宫灯、木构和漆木梁顶。经架与琳琅柜所在房间单独布灯。照月湖心分宗的半沉静室可按本地坐标 `(102,43,164)` 找到经架旁的台灯。服务端 `TownMonsterSpawns` 通过 `WorldPlan.onSectBuilding` 查脚下的建筑分段，拦截怪物的自然出生，不读取邻区块。
+十八套宗门按[实装蓝图说明](../../tools/sect_blueprints/README.md)导出宫灯、木构和漆木梁顶。经架与琳琅柜所在房间单独布灯。照月湖心分宗的半沉静室可按本地坐标 `(102,43,164)` 找到经架旁的台灯。服务端 `TownMonsterSpawns` 拦截山门以内的怪物出生，涵盖自然补刷、区块生成、巡逻队、援军和骑乘组合，不读取邻区块。山门线外照常刷怪，没有额外的空白带，走进山门的怪物也不会被清除。
+
+山门以内的范围取自 `SectRoutes.contains`：建筑外围的凸多边形沿执事身后两格的山门线切开，纵向从最低一处通道下方十二格算起，更深的天然洞穴仍会刷怪。越过山门线的建筑继续由 `WorldPlan.onSectBuilding` 按脚下的建筑分段判断。
+
+## 宗门弟子的走动（0.225.0）
+
+`tools/sect_blueprints/routines.py` 按成品方块从山门寻路，把去处和逐格路线写进 `data/yuanxian/sect_routes/<布局>.json`。去处分比试院、经架、琳琅柜、住处、丹房和庭院。有些布局的住处或丹房隔着升降台或水面，从山门步行走不到，这些布局的弟子只在其余去处之间活动。路线文件不进入 `form.json`，因此改路线不会改变宗门蓝图的摘要。
+
+`SectRoutineGoal` 负责走路。弟子每次停留约 35 到 90 秒，期间在附近踱步，随后按时辰挑下一处：白天多去比试院、经架和丹房，夜里多回住处。只挑正在运算的区块，靠近玩家的去处更容易选中。比试期间旁人不上台。执事在山门附近七格内巡走，玩家走到六格内就回到岗位。走进停止运算区块的化身会被撤回，下一轮在玩家附近重新出现。
 
 ## 玩家入门境界（0.162.1）
 
@@ -172,16 +180,15 @@ param is the player's name, the second the sect name. Families:
 ## Steward (守山执事)
 
 - **Derived, never stored.** `WorldSim.stewardOf(sectId)`: of `membersAt`,
-  the lowest rank in the order outer, inner, elder, sect master, anything
-  else, then the lowest person id. Empty when nobody is at the sect.
+  the strongest inner disciple or elder (realm, then stage); without one the
+  strongest outer disciple; the sect master only when alone. Equals go to the
+  inner disciple, then the lowest person id. Empty when nobody is at the sect.
 - **Selection.** `AvatarPlanner.select(atSect, realmOrder, max, stewardId)`
   puts the steward before everyone, then the usual master, elders, realm
   order; so the steward is shown whenever any avatar is.
-- **Cell.** `AvatarPlanner.stewardCell`: on the lowest terrace, the free cell
-  (two-block spacing) nearest the axis column (`AvatarPlanner.axisX`, the
-  middle column of the site rectangle), then the least z (toward the gate
-  opening), then the least x; falls back to `pickCell` when that terrace is
-  full.
+- **Cell.** The steward cell declared by the layout (`SectCourtyard.stewardCell`).
+  The steward patrols within seven blocks of it and returns when a player
+  comes within six.
 - **Name tag.** `entity.yuanxian.cultivator.avatar.steward`: the usual
   name · realm · sect plus a fixed fourth part 守山执事 (a name tag is one
   line). Elders' tags are unchanged.

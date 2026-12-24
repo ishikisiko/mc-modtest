@@ -14,8 +14,11 @@
 
 云阙分宗有 2×2 升降台，云阙主宗有 3×3 升降台。右键操纵座可呼叫平台，登台后再次右键开动。移动的台面承托脚下与它接触的生物，玩家可以在上面走动或跳离。空手右键台面坐下，按潜行键可以随时起身。护门在停靠端开启。平台和目标停靠端随区块存档，井道受阻时会在碰到障碍前停住。
 
+`routines.py` 按成品方块从山门寻路，输出弟子走动的去处、逐格路线和山门以内的范围，写入 `src/main/resources/data/yuanxian/sect_routes/`。改了布局、室内设施或站位后要重新运行，`--check` 核对现有文件是否仍与布局一致。
+
 ```bash
 python3 tools/sect_blueprints/runtime.py
+python3 -m tools.sect_blueprints.routines
 PYTHONPATH=tools python3 -m unittest sect_blueprints.test_generate sect_blueprints.test_runtime
 python3 tools/validate_sect_generation.py
 ```
