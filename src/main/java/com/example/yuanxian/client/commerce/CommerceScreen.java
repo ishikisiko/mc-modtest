@@ -1,16 +1,22 @@
 package com.example.yuanxian.client.commerce;
 
-import com.example.yuanxian.sim.runtime.commerce.*;
-import com.example.yuanxian.client.workstation.MachineArt;
-import com.example.yuanxian.client.workstation.WorkstationScreen;
+import com.example.yuanxian.drops.BeastMaterialRules;
+import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
 import com.example.yuanxian.sim.commerce.SupplyRules;
+import com.example.yuanxian.sim.runtime.commerce.CommerceIntentPayload;
+import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
+import com.example.yuanxian.sim.runtime.commerce.CommerceMenu;
+import com.example.yuanxian.sim.runtime.commerce.CommerceMenus;
+import com.example.yuanxian.sim.runtime.commerce.Merchant;
 import com.example.yuanxian.sim.runtime.economy.EconomyMenu;
-import java.util.*;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
+import com.example.yuanxian.spiritstone.SpiritStoneSources;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,310 +27,323 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Shared buy/sell view. Only bounded quantity intentions leave the client. */
-public final class CommerceScreen extends WorkstationScreen<CommerceMenu> {
-    private static final String KEY="screen.yuanxian.commerce.";
-    private static final int ROW_Y=60,ROWS=3;
-    private final List<Button> actions=new ArrayList<>();
-    private List<Integer> visibleOffers=List.of();
-    private int page,pending=-1;
-    private boolean selling, ordering, special;
-    private Button orderTab, supplyTab;
-    private final int[] choices = new int[ProductionOrders.MAX_ORDERS];
-    private final List<Button> chooseGoods = new ArrayList<>();
-    private Button previous,next,buyTab,sellTab,minus,plus;
-    private EditBox quantity;
-    private String materialFamily="",materialRealm="",materialElement="";
-    private final List<Button> filters=new ArrayList<>();
-    private Button realmFilter,elementFilter;
-    public CommerceScreen(CommerceMenu menu,Inventory inventory,Component title) {
-        super(menu,inventory,title);imageWidth=CommerceMenu.WIDTH;imageHeight=menu.height();
-    }
-    @Override protected void init() {
-        String value=quantity==null?"1":quantity.getValue();
-        super.init();actions.clear();chooseGoods.clear();
-        if (menu.workshopAvailable()) {
-            control(MachineArt.Part.BOOK, 228, 17, 64, 17, Component.literal(menu.smith() ? "工坊委托" : "药铺货单"), b -> {
-                if (minecraft != null && minecraft.gameMode != null)
-                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
-            });
-        }
-        for(int i=0;i<ROWS;i++) {
-            final int row=i;
-            actions.add(control(MachineArt.Part.SEAL, 244, ROW_Y+menu.filterOffset()+i*20, 48, 18,
-                    Component.empty(), b -> send(row)));
-            chooseGoods.add(control(MachineArt.Part.SLIP, 182, ROW_Y+menu.filterOffset()+i*20, 58, 18,
-                    Component.literal("换款"), b -> chooseNext(row)));
-        }
-        buyTab=addRenderableWidget(Button.builder(Component.translatable(KEY+"buy"),b->tab(false)).bounds(leftPos+8,topPos+36,44,18).build());
-        sellTab=addRenderableWidget(Button.builder(Component.translatable(KEY+"sell"),b->tab(true)).bounds(leftPos+53,topPos+36,44,18).build());
-        orderTab = control(MachineArt.Part.SLIP, 98, 36, 44, 18, Component.literal("订单"), b -> {
-            special = false;
-            ordering = true;
-            selling = false;
-            page = 0;
-            update();
-        });
-        supplyTab = control(MachineArt.Part.SLIP, 143, 36, 44, 18, Component.literal("特供"), b -> {
-            special = true;
-            selling = ordering = false;
-            page = 0;
-            update();
-        });
-        minus=addRenderableWidget(Button.builder(Component.literal("−"),b->adjust(-1)).bounds(leftPos+190,topPos+36,18,18).build());
-        quantity=new EditBox(font,leftPos+211,topPos+36,60,18,Component.translatable(KEY+"quantity"));
-        quantity.setMaxLength(5);
-        quantity.setFilter(s->s.isEmpty()||s.matches("[0-9]{1,5}")&&Integer.parseInt(s)<=menu.maxQuantity());
-        quantity.setValue(value);addRenderableWidget(quantity);
-        quantity.setTooltip(Tooltip.create(Component.translatable(KEY+"quantity_hint",menu.maxQuantity())));
-        plus=addRenderableWidget(Button.builder(Component.literal("+"),b->adjust(1)).bounds(leftPos+274,topPos+36,18,18).build());
-        minus.setTooltip(Tooltip.create(Component.translatable(KEY+"decrease")));
-        plus.setTooltip(Tooltip.create(Component.translatable(KEY+"increase")));
-        filters.clear();
-        if(menu.filterOffset()>0) {
-            String[] ids={"","beast_hide","beast_bone","beast_core"},labels={"全部","妖兽皮","妖兽骨","妖丹"};
-            for(int i=0;i<ids.length;i++) {
-                String id=ids[i];
-                filters.add(addRenderableWidget(Button.builder(Component.literal(labels[i]),b->{materialFamily=id;if(!id.equals("beast_core"))materialElement="";page=0;update();})
-                        .bounds(leftPos+8+i*45,topPos+59,43,18).build()));
-            }
-            realmFilter=addRenderableWidget(Button.builder(Component.empty(),b->{
-                var realms=new ArrayList<String>();realms.add("");
-                com.example.yuanxian.drops.BeastMaterialRules.bundled().variants().stream().map(v->v.realm()).distinct().forEach(realms::add);
-                materialRealm=realms.get((realms.indexOf(materialRealm)+1)%realms.size());page=0;update();
-            }).bounds(leftPos+190,topPos+59,102,18).build());
-            realmFilter.setTooltip(Tooltip.create(Component.literal("点击切换材料境界")));
-            elementFilter=addRenderableWidget(Button.builder(Component.empty(),b->{
-                var elements=new ArrayList<String>();elements.add("");
-                elements.addAll(com.example.yuanxian.drops.BeastMaterialRules.bundled().elements());
-                materialElement=elements.get((elements.indexOf(materialElement)+1)%elements.size());page=0;update();
-            }).bounds(leftPos+242,topPos+59,50,18).build());
-            elementFilter.setTooltip(Tooltip.create(Component.literal("点击切换妖丹五行")));
-        }
-        previous=addRenderableWidget(Button.builder(Component.literal("<"),b->{page--;update();}).bounds(leftPos+202,topPos+123+menu.filterOffset(),28,16).build());
-        next=addRenderableWidget(Button.builder(Component.literal(">"),b->{page++;update();}).bounds(leftPos+264,topPos+123+menu.filterOffset(),28,16).build());
-        update();
-    }
-    private void tab(boolean sell) {
-        special=ordering=false;selling=sell;page=0;quantity.setValue("1");update();
-    }
-    private int amount() {
-        if(quantity==null||quantity.getValue().isEmpty())return 0;
-        return Integer.parseInt(quantity.getValue());
-    }
-    private void adjust(int delta) {
-        quantity.setValue(Integer.toString(Math.clamp(amount()+delta,1,menu.maxQuantity())));update();
-    }
-    private int index(int row) {
-        int at=page*ROWS+row;return at<visibleOffers.size()?visibleOffers.get(at):-1;
-    }
-    private void send(int row) {
-        int index=index(row);
-        if(index<0||pending==menu.sequence())return;
-        int count=ordering ? choices[index]+1 : special ? amount() : menu.offers().get(index).kind().equals("rest")?1:amount();
-        if(count<1||count>menu.maxQuantity())return;
-        pending=menu.sequence();
-        PacketDistributor.sendToServer(new CommerceIntentPayload(menu.containerId,menu.token(),pending,ordering ? menu.offers().size()+index : special ? menu.offers().size()+menu.orders().size()+index : index,count));
-        update();
-    }
-    private void update() {
-        visibleOffers = ordering ? java.util.stream.IntStream.range(0, menu.orders().size()).boxed().toList()
-                : special ? java.util.stream.IntStream.range(0, menu.supply().size()).boxed().toList()
-                : java.util.stream.IntStream.range(0,menu.offers().size())
-                .filter(i->menu.offers().get(i).kind().equals("sell")==selling)
-                .filter(i->!selling||com.example.yuanxian.drops.BeastMaterialRules.bundled().find(menu.offers().get(i).item())
-                        .map(v->(materialFamily.isEmpty()||v.family().equals(materialFamily))&&(materialRealm.isEmpty()||v.realm().equals(materialRealm))
-                                &&(materialElement.isEmpty()||v.element().equals(materialElement)))
-                        .orElse(materialFamily.isEmpty()&&materialRealm.isEmpty())).boxed().toList();
-        String[] familyIds={"","beast_hide","beast_bone","beast_core"};
-        for(int i=0;i<filters.size();i++){filters.get(i).visible=selling;filters.get(i).active=!materialFamily.equals(familyIds[i]);}
-        if(realmFilter!=null){realmFilter.visible=selling;realmFilter.setMessage(materialRealm.isEmpty()?Component.literal("境界：全部"):
-                Component.translatable("world_sim.realm."+materialRealm.substring(materialRealm.indexOf(':')+1)));}
-        if(elementFilter!=null) {
-            // 只有妖丹分五行，看皮骨时境界按钮占满整行。
-            elementFilter.visible=selling&&materialFamily.equals("beast_core");
-            realmFilter.setWidth(elementFilter.visible?50:102);
-            elementFilter.setMessage(materialElement.isEmpty()?Component.literal("五行：全部")
-                    :Component.translatable("cultivation.element.yuanxian."+materialElement).append("行"));
-        }
-        page=Math.clamp(page,0,Math.max(0,(visibleOffers.size()-1)/ROWS));
-        orderTab.visible = !menu.orders().isEmpty();
-        orderTab.active = !ordering;
-        supplyTab.visible = !menu.supply().isEmpty();
-        supplyTab.active = !special;
-        for(int i=0;i<actions.size();i++) {
-            int index=index(i);var b=actions.get(i);b.visible=index>=0;
-            var chooser = chooseGoods.get(i);
-            chooser.visible = ordering && index >= 0 && menu.orders().get(index).choices().size() > 1;
-            if(!b.visible)continue;
-            if (ordering) {
-                int remaining = menu.orderDays(index);
-                b.active = remaining > 0 && pending != menu.sequence();
-                b.setMessage(Component.literal(remaining < 0 ? "已交付" : remaining == 0 ? "已截止" : "交货"));
-                b.setTooltip(Tooltip.create(orderGoods(index)));
-                if (chooser.visible) chooser.setMessage(Component.literal((choices[index] + 1) + "/" + menu.orders().get(index).choices().size()));
-                continue;
-            }
-            if (special) {
-                var offer = menu.supply().get(index);
-                boolean locked = menu.supplyTier() < offer.tier();
-                b.active = !locked && amount() > 0 && amount() <= menu.supplyRemaining(index) && pending != menu.sequence();
-                b.setMessage(Component.literal(locked ? "未解锁" : menu.supplyRemaining(index) == 0 ? "已限购" : "购买"));
-                b.setTooltip(Tooltip.create(Component.literal(locked ? "需 " + SupplyRules.townLabel(offer.tier())
-                        : "可购 " + menu.supplyRemaining(index) + " 份")));
-                continue;
-            }
-            var offer=menu.offers().get(index);int count=offer.kind().equals("rest")?1:amount();
-            // Show a precise server refusal for insufficient stock instead of a silent disabled button.
-            boolean locked=menu.reputation()<menu.reputationRequired(index);
-            b.active=count>0&&pending!=menu.sequence()&&!locked;
-            b.setMessage(locked?Component.literal("未解锁"):Component.translatable(KEY+offer.kind()));
-            b.setTooltip(Tooltip.create(locked?Component.literal("需要江湖声望 "+menu.reputationRequired(index)+"，当前 "+menu.reputation())
-                    :recycling(index)&&count>0?recyclingDetail(offer.price()*count):Component.translatable(KEY+"total_price",(long)offer.price()*count)));
-        }
-        if(previous!=null) {
-            previous.active=page>0;next.active=(page+1)*ROWS<visibleOffers.size();
-            buyTab.active=selling||ordering||special;sellTab.active=!selling;
-            quantity.visible = minus.visible = plus.visible = !ordering;
-            boolean goods=special||!ordering&&visibleOffers.stream().anyMatch(i->!menu.offers().get(i).kind().equals("rest"));
-            quantity.setEditable(goods);quantity.active=goods;
-            minus.active=goods&&amount()>1;plus.active=goods&&amount()<menu.maxQuantity();
-        }
-    }
-    private boolean recycling(int index) {
-        return selling&&menu.stock(index)==-1;
-    }
-    private Component recyclingDetail(int price) {
-        var amounts=new StringJoiner(" + ");
-        for(var payout:CommerceInventory.recyclingPayout(menu.currency(),price)) {
-            amounts.add(payout.count()+" 枚"+CommerceInventory.item(payout.item()).getDescription().getString());
-        }
-        return Component.translatable(KEY+"recycling_payout",amounts.toString());
-    }
-    private void chooseNext(int row) {
-        int index = index(row);
-        if (index < 0 || !ordering) return;
-        choices[index] = (choices[index] + 1) % menu.orders().get(index).choices().size();
-        update();
-    }
-    private Component orderGoods(int index) {
-        var order = menu.orders().get(index);
-        var selected = order.choices().get(choices[index]);
-        var goods = new StringJoiner("、");
-        for (var good : selected) goods.add(CommerceInventory.item(good.item()).getDescription().getString());
-        return Component.literal(goods + " ×" + order.quantity());
-    }
-    private String orderAmount(int index) {
-        var order = menu.orders().get(index);
-        var chosen = order.choices().get(choices[index]);
-        long min = chosen.stream().mapToLong(good -> good.prices().getFirst()).sum() * order.quantity() / ProductionOrders.PRICE_SCALE;
-        long max = chosen.stream().mapToLong(good -> good.prices().getLast()).sum() * order.quantity() / ProductionOrders.PRICE_SCALE;
-        return min == max ? Long.toString(min) : min + "–" + max;
-    }
-    @Override protected void renderStation(GuiGraphics g,float delta,int mx,int my) {
-        int x=leftPos,y=topPos;
-        casing(g, MachineArt.Face.WOOD);
-        MachineArt.face(g, MachineArt.Face.PAPER, x+6, y+57+menu.filterOffset(), imageWidth-12, 64);
-        if(visibleOffers.isEmpty())g.drawString(font,Component.translatable(KEY+"empty_tab"),x+12,y+70+menu.filterOffset(),MachineArt.MUTED,false);
-        for(int row=0;row<ROWS;row++) {
-            int index=index(row);if(index<0)break;
-            int yy=y+ROW_Y+menu.filterOffset()+row*20;
-            if (ordering) {
-                var order = menu.orders().get(index);
-                var good = order.choices().get(choices[index]).getFirst();
-                g.renderItem(new ItemStack(CommerceInventory.item(good.item())), x+10, yy);
-                String orderName = order.kind().equals("set") ? "同套护甲四件" : orderGoods(index).getString();
-                g.drawString(font, font.plainSubstrByWidth(orderName, 147), x+30, yy+1, MachineArt.INK, false);
-                int days = menu.orderDays(index);
-                g.drawString(font, orderAmount(index) + " 灵石" + (days > 0 ? "   余 " + days + " 日" : ""),
-                        x+30, yy+10, MachineArt.MUTED, false);
-                continue;
-            }
-            if (special) {
-                var offer = menu.supply().get(index);
-                var icon = CommerceMenu.supplyStack(offer.goods());
-                g.renderItem(icon, x+10, yy);
-                boolean locked = menu.supplyTier() < offer.tier();
-                g.drawString(font, font.plainSubstrByWidth(icon.getHoverName().getString(), 205),
-                        x+30, yy+1, locked ? MachineArt.MUTED : MachineArt.INK, false);
-                String detail = locked ? "需 " + SupplyRules.townLabel(offer.tier())
-                        : offer.goods().price() + " 灵石/份   可购 " + menu.supplyRemaining(index);
-                g.drawString(font, detail, x+30, yy+10, MachineArt.MUTED, false);
-                continue;
-            }
-            var o=menu.offers().get(index);boolean rest=o.kind().equals("rest");
-            int count=rest?1:amount();String name;
-            if(rest)name=Component.translatable(KEY+"rest_name").getString();
-            else {
-                ItemStack icon=CommerceInventory.stack(o);g.renderItem(icon,x+10,yy);
-                name=icon.getHoverName().getString()+" ×"+((long)o.quantity()*count);
-            }
-            var material=com.example.yuanxian.drops.BeastMaterialRules.bundled().find(o.item());
-            g.drawString(font,font.plainSubstrByWidth(name,205),x+30,yy+1,material.map(v->0xFF000000|v.color()).orElse(MachineArt.INK),false);
-            String detail=recycling(index)&&count>0?recyclingDetail(o.price()*count).getString():menu.stock(index)==-1
-                    ?Component.translatable(KEY+(material.isPresent()?"batch_detail_recycling":"batch_detail_unlimited"),(long)o.price()*count).getString()
-                    :Component.translatable(KEY+"batch_detail",(long)o.price()*count,menu.stock(index)).getString();
-            if(menu.reputationRequired(index)>0)detail="声望 "+menu.reputationRequired(index)+(menu.reputation()<menu.reputationRequired(index)?"（未解锁）":"（已解锁）")+"；"+detail;
-            g.drawString(font,font.plainSubstrByWidth(detail,205),x+30,yy+10,MachineArt.MUTED,false);
-        }
-    }
-    @Override protected void renderLabels(GuiGraphics g,int mx,int my) {
-        int titleWidth = menu.supply().isEmpty() ? 284
-                : 276 - font.width("商行 " + SupplyRules.townLabel(menu.supplyTier()));
-        g.drawString(font,font.plainSubstrByWidth(title.getString(),titleWidth),8,7,MachineArt.INK,false);
-        if (!menu.supply().isEmpty()) {
-            int tier = menu.supplyTier();
-            var tiers = SupplyRules.get().townTiers();
-            String label = "商行 " + SupplyRules.townLabel(tier);
-            g.drawString(font, label, 292-font.width(label), 7, MachineArt.INK, false);
-            int from = tiers.get(tier).points();
-            int to = tiers.get(Math.min(tier+1, tiers.size()-1)).points();
-            int width = to == from ? 82 : Math.clamp(82 * (menu.supplyPoints()-from)/(to-from), 0, 82);
-            g.fill(210, 31, 292, 34, 0xFFBBA37D);
-            g.fill(210, 31, 210+width, 34, 0xFF547654);
-        }
-        var coins=CommerceInventory.balance(com.example.yuanxian.spiritstone.SpiritStoneSources.open(minecraft.player).copies(),menu.currency());
-        g.drawString(font,font.plainSubstrByWidth(Component.translatable(KEY+"coins",coins.toString()).getString()+"   江湖声望："+menu.reputation(),menu.workshopAvailable() ? 216 : 284),8,23,MachineArt.MUTED,false);
+/** 药铺、铁匠铺和客栈的买卖。客户端只送出选中的货物和数量，价钱与库存由服务器核对。 */
+public final class CommerceScreen extends TradeScreen<CommerceMenu> {
+    private enum Page { BUY, SELL, ORDER, SPECIAL }
 
-        g.drawString(font,(page+1)+"/"+Math.max(1,(visibleOffers.size()+ROWS-1)/ROWS),235,127+menu.filterOffset(),MachineArt.INK,false);
-        String state = amount()==0&&quantity.active ? "invalid_quantity" : menu.status();
-        String status = switch (state) {
-            case "supply_locked" -> "商行信誉未达要求";
-            case "purchase_limit" -> "已达个人限购数量";
-            case "order_filled" -> "这张订单已交付";
-            case "order_expired" -> "这张订单已截止";
-            case "order_delivered" -> "交货成功，灵石已到账";
-            case "ok" -> "";
-            default -> Component.translatable(KEY+"status."+state).getString();
-        };
-        g.drawString(font,font.plainSubstrByWidth(status,284),8,142+menu.filterOffset(),MachineArt.MUTED,false);
+    private Page page = Page.BUY;
+    private boolean everything;
+    private String realm = "", element = "";
+    private final int[] choices = new int[ProductionOrders.MAX_ORDERS];
+    private ItemStack coin = ItemStack.EMPTY;
+
+    public CommerceScreen(CommerceMenu menu, Inventory inventory, Component title) { super(menu, inventory, title); }
+
+    @Override int sequence() { return menu.sequence(); }
+    @Override String view() { return page + "/" + everything; }
+    @Override Merchant merchant() { return menu.merchant(); }
+    @Override String sign() { return menu.smith() ? "铁匠铺" : menu.workshopAvailable() ? "药铺" : "客栈"; }
+
+    @Override List<Tab> tabs() {
+        var tabs = new ArrayList<Tab>();
+        tab(tabs, "买入", 0, Page.BUY);
+        if (menu.offers().stream().anyMatch(offer -> offer.kind().equals("sell"))) tab(tabs, "卖出", 0, Page.SELL);
+        int waiting = 0;
+        for (int i = 0; i < menu.orders().size(); i++) if (menu.orderDays(i) > 0) waiting++;
+        if (!menu.orders().isEmpty()) tab(tabs, "订单", waiting, Page.ORDER);
+        if (!menu.supply().isEmpty()) tab(tabs, "特供", 0, Page.SPECIAL);
+        return tabs;
     }
-    @Override public boolean keyPressed(int key,int scan,int modifiers) {
-        // Inventory hotkeys must not close the shop while editing or pasting a quantity.
-        if(quantity!=null&&quantity.isFocused()&&key!=256&&key!=258)return quantity.keyPressed(key,scan,modifiers);
-        return super.keyPressed(key,scan,modifiers);
+
+    private void tab(List<Tab> tabs, String name, int badge, Page target) {
+        tabs.add(new Tab(name, badge, page == target, () -> {
+            page = target;
+            everything = false;
+            realm = element = "";
+            restart();
+        }));
     }
-    @Override public void render(GuiGraphics g,int mx,int my,float delta) {
-        update();super.render(g,mx,my,delta);renderTooltip(g,mx,my);
-        for(int row=0;row<ROWS;row++) {
-            int index=index(row);if(index<0)break;
-            if (ordering) {
-                int y = topPos + ROW_Y + menu.filterOffset() + row * 20;
-                if (mx >= leftPos+10 && mx < leftPos+177 && my >= y && my < y+18)
-                    g.renderTooltip(font, orderGoods(index), mx, my);
-                continue;
+
+    @Override Tab extra() {
+        if (!menu.workshopAvailable()) return null;
+        return new Tab(menu.smith() ? "工坊委托" : "药铺货单", 0, false, () -> {
+            if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+        });
+    }
+
+    @Override String empty() { return page == Page.SELL && !everything ? "背包里没有本店收购的货物" : "眼下没有货"; }
+
+    // 收购筛选
+
+    @Override boolean footer() { return page != Page.BUY && page != Page.ORDER; }
+
+    @Override String footnote() {
+        if (page != Page.SPECIAL) return "";
+        int tier = menu.supplyTier();
+        var tiers = SupplyRules.get().townTiers();
+        String next = tier + 1 < tiers.size() ? " / " + tiers.get(tier + 1).points() : "";
+        return "商行 " + tier + " 档 · 信誉 " + menu.supplyPoints() + next;
+    }
+
+    @Override void footerButtons(int x, int y, int width) {
+        if (page != Page.SELL) return;
+        boolean beasts = everything && menu.offers().stream().anyMatch(offer -> BeastMaterialRules.bundled().find(offer.item()).isPresent());
+        boolean cores = beasts && category().equals(TradeGood.CORE);
+        int filters = cores ? 2 : beasts ? 1 : 0;
+        int first = filters == 0 ? Math.min(width, 92) : (width - filters * 3) / (filters + 1);
+        footerButton(x, y, first, everything ? "只看背包" : "查看全部收购价", () -> {
+            everything = !everything;
+            realm = element = "";
+            restart();
+        });
+        if (beasts) footerButton(x + first + 3, y, first, "境界 " + (realm.isEmpty() ? "全部" : realmName(realm)), () -> {
+            realm = next(BeastMaterialRules.bundled().variants().stream().map(v -> v.realm()).distinct().toList(), realm);
+            restart();
+        });
+        if (cores) footerButton(x + 2 * (first + 3), y, first, "五行 " + (element.isEmpty() ? "全部" : elementName(element)), () -> {
+            element = next(BeastMaterialRules.bundled().elements(), element);
+            restart();
+        });
+    }
+
+    private static String next(List<String> values, String now) {
+        int at = values.indexOf(now) + 1;
+        return at < values.size() ? values.get(at) : "";
+    }
+    private static String realmName(String id) {
+        return Component.translatable("world_sim.realm." + id.substring(id.indexOf(':') + 1)).getString();
+    }
+    private static String elementName(String id) {
+        return Component.translatable("cultivation.element.yuanxian." + id).getString();
+    }
+
+    private boolean filtered(CommerceRules.Offer offer) {
+        var variant = BeastMaterialRules.bundled().find(offer.item());
+        if (variant.isEmpty()) return !realm.isEmpty();
+        var beast = variant.get();
+        return !realm.isEmpty() && !beast.realm().equals(realm)
+                || category().equals(TradeGood.CORE) && !element.isEmpty() && beast.family().equals("beast_core")
+                        && !element.equals(beast.element());
+    }
+
+    // 货单
+
+    @Override List<TradeGood> goods() {
+        coin = new ItemStack(CommerceInventory.item(menu.currency()));
+        var goods = new ArrayList<TradeGood>();
+        switch (page) {
+            case BUY -> {
+                var low = coins(coin);
+                for (int i = 0; i < menu.offers().size(); i++) {
+                    if (!menu.offers().get(i).kind().equals("sell")) goods.add(buying(i, menu.offers().get(i), low));
+                }
             }
-            if (special) {
-                int y = topPos + ROW_Y + menu.filterOffset() + row * 20;
-                if (mx >= leftPos+10 && mx < leftPos+26 && my >= y && my < y+16)
-                    g.renderTooltip(font, CommerceMenu.supplyStack(menu.supply().get(index).goods()), mx, my);
-                continue;
+            case SELL -> {
+                var low = coins(coin);
+                for (int i = 0; i < menu.offers().size(); i++) {
+                    var offer = menu.offers().get(i);
+                    if (!offer.kind().equals("sell") || filtered(offer)) continue;
+                    var good = selling(i, offer, low);
+                    if (everything || good.held > 0) goods.add(good);
+                }
             }
-            var o=menu.offers().get(index);
-            if(!o.kind().equals("rest")&&mx>=leftPos+10&&mx<leftPos+26&&my>=topPos+ROW_Y+menu.filterOffset()+row*20&&my<topPos+ROW_Y+menu.filterOffset()+16+row*20)
-                g.renderTooltip(font,CommerceInventory.stack(o),mx,my);
+            case ORDER -> {
+                for (int i = 0; i < menu.orders().size(); i++) goods.add(order(i, menu.orders().get(i)));
+            }
+            case SPECIAL -> {
+                var worth = worth();
+                for (int i = 0; i < menu.supply().size(); i++) goods.add(special(i, menu.supply().get(i), worth));
+            }
         }
+        return goods;
     }
+
+    private static String batch(ItemStack icon, int count) {
+        return icon.getHoverName().getString() + (count > 1 ? " ×" + count : "");
+    }
+
+    private TradeGood buying(int index, CommerceRules.Offer offer, BigInteger low) {
+        boolean rest = offer.kind().equals("rest");
+        var icon = rest ? ItemStack.EMPTY : CommerceInventory.stack(offer);
+        var good = new TradeGood("offer/" + index, index, icon, rest
+                ? Component.translatable("screen.yuanxian.commerce.rest_name").getString() : batch(icon, offer.quantity()));
+        good.price = List.of(stones(coin, offer.price(), low, LOW_PURSE));
+        if (rest) {
+            // 能不能歇由店主答复，伤势、空房和间隔客户端都不知道。
+            good.verb = "歇脚";
+            return good;
+        }
+        good.category = TradeGood.kindOf(icon);
+        good.counted = true;
+        good.unit = offer.quantity() > 1 ? "份" : "件";
+        good.held = carried(stack -> matches(stack, icon, offer.pillQuality()));
+        int stock = menu.stock(index), needed = menu.reputationRequired(index);
+        good.cap = stock < 0 ? menu.maxQuantity() : Math.min(stock, menu.maxQuantity());
+        good.handy = Math.min(good.affordable(), Math.max(1, room(icon) / Math.max(1, offer.quantity())));
+        if (stock > 0) {
+            good.fact("店里还有", stock + " " + good.unit);
+            good.note = "余 " + stock;
+        }
+        if (menu.reputation() < needed) {
+            good.refuse("需江湖声望 " + needed, "需声望 " + needed);
+            good.goal = new TradeGood.Goal("江湖声望", menu.reputation(), needed);
+        } else if (stock == 0) good.refuse("已售罄", "售罄");
+        else if (stock == CommerceMenu.LIMITED) good.refuse("已达个人限购", "已限购");
+        return good;
+    }
+
+    private TradeGood selling(int index, CommerceRules.Offer offer, BigInteger low) {
+        var icon = CommerceInventory.stack(offer);
+        var good = new TradeGood("offer/" + index, index, icon, batch(icon, offer.quantity()));
+        BeastMaterialRules.bundled().find(offer.item()).ifPresent(beast -> good.color = 0xff000000 | beast.color());
+        good.price = List.of(stones(coin, offer.price(), low, LOW_PURSE));
+        good.category = TradeGood.kindOf(icon);
+        good.gain = good.counted = true;
+        good.verb = "卖出";
+        good.unit = offer.quantity() > 1 ? "份" : "件";
+        good.held = carried(stack -> matches(stack, icon, offer.pillQuality()));
+        int stock = menu.stock(index), lots = Math.min(good.held / Math.max(1, offer.quantity()), menu.maxQuantity());
+        good.cap = good.handy = stock < 0 ? lots : Math.min(lots, stock);
+        good.over = "最多卖";
+        // 回收价按大额灵石付，零头才付下品。
+        if (stock == -1) good.total = count -> payout((long) offer.price() * count, low);
+        if (stock > 0) good.fact("本店还收", stock + " " + good.unit);
+        if (menu.reputation() < menu.reputationRequired(index)) {
+            good.refuse("需江湖声望 " + menu.reputationRequired(index), "需声望 " + menu.reputationRequired(index));
+        } else if (stock == 0) good.refuse("本店已收满", "已收满");
+        else if (lots == 0) good.refuse("背包里没有", "");
+        else good.note = "可卖 " + good.cap;
+        return good;
+    }
+
+    private List<TradeGood.Cost> payout(long price, BigInteger low) {
+        if (price < 1 || price > Integer.MAX_VALUE) return List.of(stones(coin, price, low, LOW_PURSE));
+        return CommerceInventory.recyclingPayout(menu.currency(), (int) price).stream()
+                .map(part -> stones(new ItemStack(CommerceInventory.item(part.item())), part.count(), low, LOW_PURSE)).toList();
+    }
+
+    /** 与服务器结算时相同：只认报价的成色，其余数据要一致。 */
+    private static boolean matches(ItemStack stack, ItemStack type, int quality) {
+        if (!stack.is(type.getItem())) return false;
+        var quoted = ModDataComponents.PILL_QUALITY.get();
+        if (quality == 1 && Objects.equals(stack.get(quoted), 1)) {
+            stack = stack.copy();
+            stack.remove(quoted);
+        }
+        return ItemStack.isSameItemSameComponents(stack, type);
+    }
+
+    private TradeGood order(int index, ProductionOrders.Order order) {
+        var chosen = order.choices().get(choices[index]);
+        var icon = new ItemStack(CommerceInventory.item(chosen.getFirst().item()));
+        boolean set = order.kind().equals("set");
+        var good = new TradeGood("order/" + order.slot() + "/" + order.round(), index, icon,
+                set ? "同套护甲四件" : icon.getHoverName().getString());
+        good.gain = true;
+        good.exact = false;
+        good.verb = "交货";
+        good.unit = set ? "套" : "件";
+        good.held = chosen.stream().mapToInt(piece -> {
+            var item = CommerceInventory.item(piece.item());
+            return carried(stack -> stack.is(item) && CommerceInventory.orderGrade(stack, order.kind()) != 0);
+        }).min().orElse(0);
+        long low = chosen.stream().mapToLong(piece -> piece.prices().getFirst()).sum() * order.quantity() / ProductionOrders.PRICE_SCALE;
+        long high = chosen.stream().mapToLong(piece -> piece.prices().getLast()).sum() * order.quantity() / ProductionOrders.PRICE_SCALE;
+        int days = menu.orderDays(index);
+        good.sub = (low == high ? Long.toString(low) : low + "–" + high) + " 灵石";
+        good.corner = days > 0 ? "余 " + days + " 日" : "";
+        good.note = good.held + " / " + order.quantity();
+        good.fact("需要", order.quantity() + " " + good.unit);
+        if (days > 0) good.fact("期限", "余 " + days + " 日");
+        if (low == high) good.fact("货款", low + " 灵石");
+        else {
+            good.fact("下品货款", low + " 灵石");
+            good.fact("极品货款", high + " 灵石");
+        }
+        if (set) good.text = chosen.stream().map(piece -> CommerceInventory.item(piece.item()).getDescription().getString())
+                .collect(Collectors.joining("、"));
+        if (order.choices().size() > 1 && days > 0) good.swap = "换一款（" + (choices[index] + 1) + " / " + order.choices().size() + "）";
+        if (days < 0) good.refuse("已交付", "已交付");
+        else if (days == 0) good.refuse("已截止", "已截止");
+        else if (good.held < order.quantity()) {
+            good.refusal = "还缺 " + (order.quantity() - good.held) + " " + good.unit;
+        } else {
+            var stones = coins(coin);
+            var plan = CommerceInventory.planOrder(SpiritStoneSources.open(minecraft.player).copies(), menu.currency(), order, choices[index], 36);
+            if (plan.price() > 0) good.total = count -> payout(plan.price(), stones);
+        }
+        return good;
+    }
+
+    @Override void swap(TradeGood good) {
+        choices[good.index] = (choices[good.index] + 1) % menu.orders().get(good.index).choices().size();
+    }
+
+    private TradeGood special(int index, SupplyRules.Offer offer, BigInteger worth) {
+        var icon = CommerceMenu.supplyStack(offer.goods());
+        var good = new TradeGood("special/" + index, index, icon, icon.getHoverName().getString());
+        good.price = List.of(stones(coin, offer.goods().price(), worth, ALL_PURSE));
+        good.category = TradeGood.kindOf(icon);
+        good.counted = true;
+        good.over = "最多购";
+        good.held = carried(stack -> ItemStack.isSameItemSameComponents(stack, icon));
+        int left = menu.supplyRemaining(index);
+        good.cap = Math.min(left, menu.maxQuantity());
+        good.handy = Math.min(good.affordable(), Math.max(1, room(icon)));
+        if (menu.supplyTier() < offer.tier()) {
+            good.refuse("需 " + SupplyRules.townLabel(offer.tier()), "需 " + offer.tier() + " 档");
+            good.goal = new TradeGood.Goal("商行信誉", menu.supplyPoints(), SupplyRules.get().townTiers().get(offer.tier()).points());
+        } else if (left == 0) good.refuse("已达限购", "已限购");
+        else {
+            good.fact("还可购", left + " 件");
+            good.note = "可购 " + left;
+        }
+        return good;
+    }
+
+    @Override void submit(TradeGood good, int count) {
+        int offer = switch (page) {
+            case BUY, SELL -> good.index;
+            case ORDER -> menu.offers().size() + good.index;
+            case SPECIAL -> menu.offers().size() + menu.orders().size() + good.index;
+        };
+        PacketDistributor.sendToServer(new CommerceIntentPayload(menu.containerId, menu.token(), menu.sequence(), offer,
+                page == Page.ORDER ? choices[good.index] + 1 : count));
+    }
+
+    private static String gained(List<TradeGood.Cost> stones) {
+        return stones.stream().map(cost -> cost.amount() + " " + cost.coin().getHoverName().getString().replace("灵石", ""))
+                .collect(Collectors.joining("、", "得 ", "灵石"));
+    }
+
+    @Override Note outcome(Deal deal) {
+        return switch (menu.status()) {
+            case "bought" -> new Note("已放入背包 ×" + deal.count(), false);
+            case "sold", "order_delivered" -> new Note(gained(deal.good().due(deal.count())), false);
+            case "rested" -> new Note("已歇脚恢复", false);
+            case "out_of_stock" -> new Note("库存不足", true);
+            case "cannot_buy" -> new Note("本店收不下这么多", true);
+            case "insufficient_funds" -> new Note("灵石不足", true);
+            case "missing_items" -> new Note("背包里的货不够", true);
+            case "inventory_full" -> new Note("背包装不下", true);
+            case "rest_cooldown" -> new Note("刚歇过，请稍后再来", true);
+            case "no_recovery" -> new Note("眼下无需恢复", true);
+            case "no_room" -> new Note("暂时没有空客房", true);
+            case "stale" -> new Note("库存已变化，请重试", true);
+            case "busy" -> new Note("请稍候再试", true);
+            case "off_duty" -> new Note("店主不在岗", true);
+            case "paused" -> new Note("交易暂停", true);
+            case "treasury_full" -> new Note("店里账房已满", true);
+            case "hostile" -> new Note("对方不愿与你往来", true);
+            case "reputation_low" -> new Note("江湖声望不足", true);
+            case "purchase_limit" -> new Note("已达个人限购数量", true);
+            case "supply_locked" -> new Note("商行信誉未到", true);
+            case "order_filled" -> new Note("这张订单已交付", true);
+            case "order_expired" -> new Note("这张订单已截止", true);
+            default -> new Note("眼下办不了", true);
+        };
+    }
+
     @EventBusSubscriber(modid="yuanxian",bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
     public static final class Registration {
         private Registration() { }

@@ -223,7 +223,7 @@ public final class PlayerEconomyEvidence {
         var offers = sim().sectSupplyOffers(id(), sect);
         int index = java.util.stream.IntStream.range(0, offers.size()).filter(i -> offers.get(i).tier() == 1)
                 .boxed().min(Comparator.comparingInt(i -> offers.get(i).goods().contribution())).orElseThrow();
-        EconomyRuntime.openSupply(owner, counter, "shelf/" + index / 3);
+        EconomyRuntime.open(owner, counter, TianhengAuctions.DEFAULT_VIEW, "shelf");
         menu = (EconomyMenu) owner.containerMenu;
         beforeContribution = sim().playerMember(id()).orElseThrow().contribution();
         var good = offers.get(index).goods();
@@ -329,7 +329,7 @@ public final class PlayerEconomyEvidence {
         var offers = sim().sectSupplyOffers(id(), sect);
         int index = java.util.stream.IntStream.range(0, offers.size()).filter(i -> offers.get(i).tier() == 1)
                 .boxed().min(Comparator.comparingInt(i -> offers.get(i).goods().contribution())).orElseThrow();
-        EconomyRuntime.openSupply(owner, counter, "shelf/" + index / 3);
+        EconomyRuntime.open(owner, counter, TianhengAuctions.DEFAULT_VIEW, "shelf");
         var menu = (EconomyMenu) owner.containerMenu;
         var goods = offers.get(index).goods();
         int previousContribution = sim().sectSupplyAccount(id(), sect).contribution();

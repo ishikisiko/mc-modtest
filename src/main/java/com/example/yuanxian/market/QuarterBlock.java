@@ -72,6 +72,13 @@ final class QuarterBlock extends QianjiComponentBlock {
         return InteractionResult.CONSUME;
     }
 
+    /** 州城原位的营业柜面返回铺名。挪动过的货架和别城的同款都不算。 */
+    String shopAt(BlockState state, String region, BlockPos local) {
+        if (!parts.region().equals(region)) return null;
+        var sale = parts.sales().get(local);
+        return sale == null || sale.shape() != state.getValue(SHAPE) ? null : sale.shop().name();
+    }
+
     static JsonObject catalog() {
         try (var in = new InputStreamReader(BuiltinResources.open("data/yuanxian/quarters/catalog.json"),
                 StandardCharsets.UTF_8)) {

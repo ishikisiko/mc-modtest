@@ -32,7 +32,6 @@ final class SupplyCounters {
     static final String SHELF = "shelf";
     static final String GUEST = "guest";
     static final String BOOKS = "books";
-    private static final int PAGE_SIZE = 3;
     private static final Map<String, String> MODES = new LinkedHashMap<>();
     static {
         MODES.put("search", "品类寻访");
@@ -67,7 +66,7 @@ final class SupplyCounters {
             int realm = ProductionOrderRules.realm(sim.lifeSite(site).orElseThrow().regionId());
             MODES.forEach((mode, name) -> {
                 if (mode.equals("legacy") && realm < 2 || mode.equals("art") && realm != 4) return;
-                rows.add(row(NAV + BOOKS + "/" + mode + "/0", name, "minecraft:book", 1, 0, 0,
+                rows.add(row(NAV + BOOKS + "/" + mode, name, "minecraft:book", 1, 0, 0,
                         switch (mode) {
                             case "search" -> "选境界、流派、类别和品阶，支付定金。";
                             case "legacy" -> "所需档位 " + SupplyRules.townLabel(SupplyRules.tierOf(2, 4));
@@ -78,20 +77,19 @@ final class SupplyCounters {
             return rows;
         }
         var parts = view.split("/");
-        if (parts.length != 3 || !MODES.containsKey(parts[1])) return rows;
+        if (parts.length != 2 || !MODES.containsKey(parts[1])) return rows;
         String mode = parts[1];
         String region = sim.lifeSite(site).orElseThrow().regionId();
         var choices = bookChoices(player, sim, region, mode);
-        var goods = new ArrayList<EconomyMenu.Row>();
         for (var choice : choices.values()) {
+            if (rows.size() == EconomyMenu.MAX_ROWS) break;
             var first = choice.manuals().getFirst();
             var product = TianhengMarkets.goods(player.registryAccess(), first, choice.deposit(), true).row();
             var name = mode.equals("search") ? product.detail() : product.name();
             String detail = mode.equals("search") ? "先付定金，领书时补尾款。" : product.detail();
-            goods.add(row("book/" + choice.key(), name, product.item(), 1, 0, choice.deposit(),
+            rows.add(row("book/" + choice.key(), name, product.item(), 1, 0, choice.deposit(),
                     detail + " " + choice.days() + " 日到货", choice.tier()));
         }
-        page(rows, goods, BOOKS + "/" + mode, Integer.parseInt(parts[2]));
         return rows;
     }
 
@@ -220,8 +218,8 @@ final class SupplyCounters {
     static List<EconomyMenu.Row> sectRows(ServerPlayer player, WorldSim sim, int sect, String view, long day) {
         var rows = new ArrayList<EconomyMenu.Row>();
         nav(rows, PROCURE, "宗门采买");
-        nav(rows, SHELF + "/0", "琳琅阁");
-        nav(rows, GUEST + "/0", "客卿传法");
+        nav(rows, SHELF, "琳琅阁");
+        nav(rows, GUEST, "客卿传法");
         String owner = player.getUUID().toString();
         var account = sim.sectSupplyAccount(owner, sect);
         if (account.hostile()) return rows;
@@ -231,13 +229,15 @@ final class SupplyCounters {
             for (int slot = 0; slot < procurement.orders().size(); slot++) {
                 var order = procurement.orders().get(slot);
                 var stack = new ItemStack(CommerceInventory.item(order.item()));
+                int low = order.prices().getFirst(), high = order.prices().getLast();
                 String detail = "宗门已收 " + order.filled() + "/" + order.total() + "，你已交 "
-                        + order.delivered().getOrDefault(owner, 0) + "/" + order.personal();
+                        + order.delivered().getOrDefault(owner, 0) + "/" + order.personal()
+                        + "，每件 " + stones(low) + (low == high ? "" : "–" + stones(high)) + "灵石";
+                // 采买行的 cost 以万分之一下品灵石计。各成色价钱不同时为 0，界面只写范围，不算总价。
                 rows.add(row("proc/" + procurement.month() + "/" + slot, NpcDialogueText.of(stack.getHoverName()), order.item(),
-                        order.remaining(owner), 0, 0, detail, 0));
+                        order.remaining(owner), 0, low == high ? low : 0, detail, 0));
             }
-        } else if (view.startsWith(SHELF + "/")) {
-            var goods = new ArrayList<EconomyMenu.Row>();
+        } else if (view.equals(SHELF)) {
             var offers = sim.sectSupplyOffers(owner, sect);
             var sectView = sim.sect(sect).orElseThrow();
             for (int index = 0; index < offers.size(); index++) {
@@ -246,7 +246,7 @@ final class SupplyCounters {
                 int remaining = sim.sectSupplyRemaining(owner, sect, offer, day);
                 var stack = CommerceMenu.supplyStack(entry);
                 var spec = SupplyRules.get().sectTiers().get(sectView.tierId()).get(offer.tier() - 1);
-                goods.add(row("shelf/" + index, NpcDialogueText.of(stack.getHoverName()), entry.item(), remaining,
+                rows.add(row("shelf/" + index, NpcDialogueText.of(stack.getHoverName()), entry.item(), remaining,
                         entry.quality(), account.member() ? entry.contribution() : entry.price(),
                         account.tier() < offer.tier() ? "需 " + offer.tier() + " 档 · " + spec.name()
                                 : account.standing() < 0 ? "需交情达到 0" : "可购 " + remaining + " 份", offer.tier()));
@@ -256,13 +256,11 @@ final class SupplyCounters {
                 var stack = CommerceMenu.supplyStack(offer.goods());
                 var required = new ItemStack(CommerceInventory.item(barter.item()));
                 int remaining = sim.sectSupplyRemaining(owner, sect, offer, day);
-                goods.add(row("barter", NpcDialogueText.of(stack.getHoverName()), offer.goods().item(), remaining, 0, 0,
+                rows.add(row("barter", NpcDialogueText.of(stack.getHoverName()), offer.goods().item(), remaining, 0, 0,
                         "交 " + barter.count() + " 份" + NpcDialogueText.of(required.getHoverName()) + "，可换 " + remaining + " 份",
                         offer.tier()));
             });
-            page(rows, goods, SHELF, Integer.parseInt(view.substring(SHELF.length() + 1)));
-        } else if (view.startsWith(GUEST + "/")) {
-            var goods = new ArrayList<EconomyMenu.Row>();
+        } else if (view.equals(GUEST)) {
             if (!account.member()) for (var guest : sim.sectGuestManuals(sect)) {
                 var id = ResourceLocation.tryParse(guest.technique());
                 var definition = id == null ? null : ModCultivationRegistries.technique(player.registryAccess(), id).orElse(null);
@@ -277,10 +275,9 @@ final class SupplyCounters {
                 var qualification = qualifications(player, definition);
                 boolean available = account.standing() >= guest.standing()
                         && (!guest.realmRequired() || qualification.realm() && qualification.previous());
-                goods.add(row("guest/" + guest.technique(), NpcDialogueText.of(stack.getHoverName()), "minecraft:book",
+                rows.add(row("guest/" + guest.technique(), NpcDialogueText.of(stack.getHoverName()), "minecraft:book",
                         available ? 1 : 0, 0, price, notice, guest.tier()));
             }
-            page(rows, goods, GUEST, Integer.parseInt(view.substring(GUEST.length() + 1)));
         }
         return rows;
     }
@@ -325,12 +322,14 @@ final class SupplyCounters {
             var entry = offer.goods();
             long day = EconomyRuntime.day(player);
             if (row.cost() != (account.member() ? entry.contribution() : entry.price())) return "stale";
-            if (sim.sectSupplyRemaining(owner, menu.sectId, offer, day) == 0) return "supply_limit";
-            if (account.member() && account.contribution() < entry.contribution()) return "insufficient_contribution";
-            var item = CommerceMenu.supplyStack(entry);
-            var plan = account.member() ? EconomyInventory.goods(player, item, 1) : EconomyInventory.tianhengPayment(player, entry.price(), item);
+            int wanted = Math.max(1, count);
+            if (wanted > sim.sectSupplyRemaining(owner, menu.sectId, offer, day)) return "supply_limit";
+            if (account.member() && account.contribution() < (long) entry.contribution() * wanted) return "insufficient_contribution";
+            var item = CommerceMenu.supplyStack(entry).copyWithCount(wanted);
+            var plan = account.member() ? EconomyInventory.goods(player, item, wanted)
+                    : EconomyInventory.tianhengPayment(player, Math.multiplyExact(entry.price(), wanted), item);
             if (!plan.ready()) return plan.result();
-            return sim.buySectSupply(owner, menu.sectId, index, day, plan::commit) ? "exchanged" : "stale";
+            return sim.buySectSupply(owner, menu.sectId, index, day, wanted, plan::commit) ? "exchanged" : "stale";
         }
         if (!row.id().startsWith("guest/") || account.member()) return "unavailable";
         String manual = row.id().substring(6);
@@ -371,6 +370,11 @@ final class SupplyCounters {
         return count == 0 ? delivered : Map.of();
     }
 
+    private static String stones(int tenThousandths) {
+        return java.math.BigDecimal.valueOf(tenThousandths, 4).setScale(1, java.math.RoundingMode.DOWN)
+                .stripTrailingZeros().toPlainString();
+    }
+
     private static int guestPrice(ServerPlayer player, ResourceLocation id, SectSupplyEngine.Guest guest) {
         var definition = ModCultivationRegistries.technique(player.registryAccess(), id).orElseThrow();
         var realm = definition.requirements().minimumRealm().orElse(ResourceLocation.parse("yuanxian:qi_refining"));
@@ -409,14 +413,6 @@ final class SupplyCounters {
 
     private static int tributeCount(com.example.yuanxian.cultivation.data.TechniqueDefinition definition) {
         return Integer.parseInt(SupplyRules.get().tribute().get(tributeBand(definition)).get(1));
-    }
-
-    private static void page(List<EconomyMenu.Row> rows, List<EconomyMenu.Row> goods, String view, int number) {
-        int max = Math.max(0, (goods.size() - 1) / PAGE_SIZE);
-        int at = Math.clamp(number, 0, max);
-        rows.addAll(goods.subList(at * PAGE_SIZE, Math.min(goods.size(), (at + 1) * PAGE_SIZE)));
-        if (at > 0) nav(rows, view + "/" + (at - 1), "上一页");
-        if (at < max) nav(rows, view + "/" + (at + 1), "下一页");
     }
 
     private static void nav(List<EconomyMenu.Row> rows, String view, String name) {

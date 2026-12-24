@@ -1,5 +1,6 @@
 package com.example.yuanxian.sim.runtime.economy;
 
+import com.example.yuanxian.sim.WorldSim;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.sim.runtime.commerce.*;
 import com.example.yuanxian.sim.economy.*;
@@ -10,10 +11,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** 无临时物品槽；每个菜单拥有独立 nonce 和一次性请求序号。 */
 public final class EconomyMenu extends AbstractContainerMenu {
-    static final int MAX_ROWS = 48;
+    /** 开启界面的数据包限 32600 字节，开场货单按这个行数封顶。换页签后的长货单另走一包。 */
+    static final int OPENING_ROWS = 48;
+    static final int MAX_ROWS = 512;
     public record Row(String id, String name, String item, int count, int quality, int cost, String detail, int requiredTier) {
         public Row(String id, String name, String item, int count, int quality, int cost, String detail) {
             this(id, name, item, count, quality, cost, detail, 0);
@@ -28,9 +32,10 @@ public final class EconomyMenu extends AbstractContainerMenu {
     public final boolean linlang;
     public final String site;
     public final int sectId;
-    public final long day, token;
-    public final List<Row> rows;
-    public final String marketView;
+    public final long token;
+    long day;
+    public List<Row> rows;
+    public String marketView;
     private List<String> bidders;
     private static final List<String> SECT_BANDS = List.of("", "branch", "headquarters", "main");
     private static final int BASE_SLOTS = 14;
@@ -43,12 +48,27 @@ public final class EconomyMenu extends AbstractContainerMenu {
     public EconomyMenu(int id, Inventory inventory, BlockPos pos, boolean linlang, String site, int sectId, long day, long token, List<Row> rows, List<String> bidders, String marketView) {
         super(com.example.yuanxian.sim.runtime.commerce.CommerceMenus.ECONOMY.get(), id);
         this.inventory = inventory; this.pos = pos.immutable(); this.linlang = linlang; this.site = site; this.sectId = sectId; this.day = day; this.token = token; this.rows = List.copyOf(rows);
-        if (rows.size() > MAX_ROWS || rows.isEmpty() || site.length() > 96 || day < 0) throw new IllegalArgumentException("兑换菜单无效");
+        if (rows.size() > OPENING_ROWS || rows.isEmpty() || site.length() > 96 || day < 0) throw new IllegalArgumentException("兑换菜单无效");
         this.marketView = marketView;
         this.bidders = List.copyOf(bidders);
         if (bidders.size() > 2) throw new IllegalArgumentException("拍卖菜单无效");
         data = new SimpleContainerData(BASE_SLOTS + (auction() ? QUOTE_SLOTS * rows.size() : 0));
         addDataSlots(data);
+        for (int slot = 0; slot < 36; slot++) addSlot(new HiddenSlot(inventory, slot));
+    }
+
+    void receiveRows(EconomyRowsPayload payload) {
+        if (auction() || payload.menuId() != containerId || payload.token() != token) return;
+        rows = payload.rows();
+        marketView = payload.view();
+    }
+
+    /** 先送新货单，再由 broadcastChanges 推进序号，按旧货单发来的意图会因序号不符被拒。 */
+    private void show(ServerPlayer player, WorldSim sim, String view) {
+        day = EconomyRuntime.day(player);
+        rows = List.copyOf(EconomyRuntime.counterRows(player, sim, site, sectId, view, day));
+        marketView = view;
+        PacketDistributor.sendToPlayer(player, new EconomyRowsPayload(containerId, token, rows, view));
     }
     public boolean townStore() { return sectId == EconomyRuntime.TOWN_STORE; }
     public boolean auction() { return sectId == EconomyRuntime.AUCTION; }
@@ -72,7 +92,7 @@ public final class EconomyMenu extends AbstractContainerMenu {
         var names = TianhengAuctions.names(view.run());
         if (!bidders.equals(names)) {
             bidders = names;
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+            PacketDistributor.sendToPlayer(player,
                     new AuctionRosterPayload(containerId, token, names));
         }
         for (int i = 0; i < rows.size(); i++) {
@@ -99,6 +119,15 @@ public final class EconomyMenu extends AbstractContainerMenu {
         return name + " " + tier + " 档" + (tier > 0 ? " · " + tiers.get(tier - 1).name() : "");
     }
     public boolean sectSupply() { return linlang && sectId >= 0; }
+    /** 升到这一档要的信誉，超过最高档时为 0。 */
+    public int supplyTarget(int tier) {
+        var rules = com.example.yuanxian.sim.commerce.SupplyRules.get();
+        int band = data.get(13);
+        if (!townStore() && (band < 1 || band >= SECT_BANDS.size())) return 0;
+        var tiers = townStore() ? rules.townTiers() : rules.sectTiers().get(SECT_BANDS.get(band));
+        int at = townStore() ? tier : tier - 1;
+        return at < 0 || at >= tiers.size() ? 0 : tiers.get(at).points();
+    }
     public static String supplyStatus(String reason) {
         return switch (reason) {
             case "supply_locked" -> "供货档位未达要求";
@@ -135,26 +164,24 @@ public final class EconomyMenu extends AbstractContainerMenu {
         lastAction = player.tickCount;
         String owner = player.getUUID().toString(); var row = rows.get(intent.row());
         try {
-            if (!auction() && !row.id().startsWith("proc/") && intent.quote() != 0) {
+            boolean counted = row.id().startsWith("proc/") || row.id().startsWith("shelf/");
+            if (!auction() && !counted && intent.quote() != 0) {
                 result("stale");
                 broadcastChanges();
                 return;
             }
             if ((townStore() || sectSupply()) && row.id().startsWith(SupplyCounters.NAV)) {
-                EconomyRuntime.openSupply(player, pos, row.id().substring(SupplyCounters.NAV.length()));
+                show(player, sim, row.id().substring(SupplyCounters.NAV.length()));
+                result("ok");
+                broadcastChanges();
                 return;
             }
             if (townStore()) {
                 String outcome = marketView.equals("store") ? TianhengMarkets.buy(player, site, day, row)
                         : SupplyCounters.townAct(player, sim, this, row);
                 result(outcome);
-                if (outcome.equals("book_ordered") || outcome.equals("claimed") || outcome.equals("book_cancelled")) {
-                    EconomyRuntime.dirty(player);
-                    player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                            outcome.equals("claimed") ? "已领取秘籍" : supplyStatus(outcome)), true);
-                    EconomyRuntime.openSupply(player, pos, SupplyCounters.BOOKS);
-                    return;
-                }
+                boolean ordered = List.of("book_ordered", "claimed", "book_cancelled").contains(outcome);
+                show(player, sim, ordered ? SupplyCounters.BOOKS : marketView);
             } else if (auction()) {
                 String outcome = TianhengAuctions.act(player, this, row.id(), intent);
                 if (player.containerMenu != this) return;
@@ -163,18 +190,8 @@ public final class EconomyMenu extends AbstractContainerMenu {
                 com.example.yuanxian.quest.QuestRuntime.atBoard(player, pos, site, row.id().substring("expedition/".length()));
                 result("ok");
             } else if (sectSupply()) {
-                String outcome = SupplyCounters.sectAct(player, sim, this, row, intent.quote());
-                result(outcome);
-                if (outcome.equals("claimed") || outcome.equals("completed") || outcome.equals("exchanged")) {
-                    EconomyRuntime.dirty(player);
-                    player.displayClientMessage(net.minecraft.network.chat.Component.literal(switch (outcome) {
-                        case "claimed" -> "已领取秘籍";
-                        case "completed" -> "宗门已收货，灵石已到账";
-                        default -> "已兑换物资";
-                    }), true);
-                    EconomyRuntime.openSupply(player, pos, marketView);
-                    return;
-                }
+                result(SupplyCounters.sectAct(player, sim, this, row, intent.quote()));
+                show(player, sim, marketView);
             } else {
                 var active = sim.townTask(owner);
                 if (active.isEmpty()) {
@@ -191,7 +208,7 @@ public final class EconomyMenu extends AbstractContainerMenu {
                     else result(sim.completeTownTask(owner, site, a, plan::commit) ? "completed" : "stale");
                 }
             }
-            if (!townStore() && !auction()) EconomyRuntime.dirty(player);
+            if (!auction()) EconomyRuntime.dirty(player);
             player.getInventory().setChanged();
         } catch (IllegalArgumentException error) { result(error.getMessage()); }
         broadcastChanges();
@@ -224,11 +241,14 @@ public final class EconomyMenu extends AbstractContainerMenu {
         super.broadcastChanges();
     }
     public static void writeOpening(RegistryFriendlyByteBuf buf, BlockPos pos, boolean linlang, String site, int sect, long day, long token, List<Row> rows, List<String> bidders, String marketView) {
-        buf.writeBlockPos(pos); buf.writeBoolean(linlang); buf.writeUtf(site, 96); buf.writeVarInt(sect); buf.writeVarLong(day); buf.writeLong(token); buf.writeVarInt(rows.size());
-        for (var row : rows) { buf.writeUtf(row.id(), 96); buf.writeUtf(row.name(), 96); buf.writeUtf(row.item(), 160); buf.writeVarInt(row.count()); buf.writeVarInt(row.quality()); buf.writeVarInt(row.cost()); buf.writeUtf(row.detail(), 320); buf.writeVarInt(row.requiredTier()); }
+        buf.writeBlockPos(pos); buf.writeBoolean(linlang); buf.writeUtf(site, 96); buf.writeVarInt(sect); buf.writeVarLong(day); buf.writeLong(token); writeRows(buf, rows);
         buf.writeVarInt(bidders.size());
         for (String bidder : bidders) buf.writeUtf(bidder, 64);
         buf.writeUtf(marketView, 96);
+    }
+    static void writeRows(RegistryFriendlyByteBuf buf, List<Row> rows) {
+        buf.writeVarInt(rows.size());
+        for (var row : rows) { buf.writeUtf(row.id(), 96); buf.writeUtf(row.name(), 96); buf.writeUtf(row.item(), 160); buf.writeVarInt(row.count()); buf.writeVarInt(row.quality()); buf.writeVarInt(row.cost()); buf.writeUtf(row.detail(), 320); buf.writeVarInt(row.requiredTier()); }
     }
     private static List<String> readBidders(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt();
@@ -237,7 +257,7 @@ public final class EconomyMenu extends AbstractContainerMenu {
         for (int i = 0; i < size; i++) bidders.add(buf.readUtf(64));
         return bidders;
     }
-    private static List<Row> readRows(RegistryFriendlyByteBuf buf) {
+    static List<Row> readRows(RegistryFriendlyByteBuf buf) {
         int size = buf.readVarInt(); if (size < 1 || size > MAX_ROWS) throw new IllegalArgumentException("兑换行数越界"); var rows = new ArrayList<Row>();
         for (int i = 0; i < size; i++) rows.add(new Row(buf.readUtf(96), buf.readUtf(96), buf.readUtf(160), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(320), buf.readVarInt()));
         return rows;

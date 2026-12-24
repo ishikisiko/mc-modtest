@@ -26,6 +26,8 @@ final class MarketBlock extends Block {
         this.shop = shop;
     }
 
+    boolean trades() { return shop != null; }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         // The block state cache can query shape during superclass construction.

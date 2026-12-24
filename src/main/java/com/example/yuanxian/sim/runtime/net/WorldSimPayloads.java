@@ -44,6 +44,7 @@ public final class WorldSimPayloads {
 
     public static void register(PayloadRegistrar registrar) {
         com.example.yuanxian.sim.runtime.economy.AuctionRosterPayload.register(registrar);
+        com.example.yuanxian.sim.runtime.economy.EconomyRowsPayload.register(registrar);
         registrar.playToServer(com.example.yuanxian.sim.runtime.economy.EconomyIntentPayload.TYPE,
                 com.example.yuanxian.sim.runtime.economy.EconomyIntentPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> { if (context.player() instanceof ServerPlayer player

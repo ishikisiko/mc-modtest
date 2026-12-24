@@ -80,10 +80,12 @@ public final class EconomyRuntime {
     static void open(ServerPlayer player, BlockPos pos, long auctionView) {
         open(player, pos, auctionView, "");
     }
-    static void openSupply(ServerPlayer player, BlockPos pos, String view) {
-        open(player, pos, TianhengAuctions.DEFAULT_VIEW, view);
+    /** 琳琅阁各页签的货单，开启和就地更换都从这里取。 */
+    static List<EconomyMenu.Row> counterRows(ServerPlayer player, WorldSim sim, String site, int sect, String view, long day) {
+        return sect == TOWN_STORE ? SupplyCounters.townRows(player, sim, site, view, day)
+                : SupplyCounters.sectRows(player, sim, sect, view, day);
     }
-    private static void open(ServerPlayer player, BlockPos pos, long auctionView, String view) {
+    static void open(ServerPlayer player, BlockPos pos, long auctionView, String view) {
         if (!player.serverLevel().isLoaded(pos)) return;
         if (player.serverLevel().getBlockState(pos).is(ModBlocks.JIANGHU_BOARD.get())) SettlementNoticeBoard.bindAt(player, pos);
         var context = resolve(player, pos).orElse(null);
@@ -97,7 +99,7 @@ public final class EconomyRuntime {
         String marketView;
         if (context.sect() == TOWN_STORE) {
             marketView = view.isEmpty() ? "store" : view;
-            rows.addAll(SupplyCounters.townRows(player, sim, context.site(), marketView, day));
+            rows.addAll(counterRows(player, sim, context.site(), context.sect(), marketView, day));
         } else if (context.sect() == AUCTION) {
             marketView = "";
             try {
@@ -115,7 +117,7 @@ public final class EconomyRuntime {
                 player.displayClientMessage(Component.literal("该宗门当前拒绝与你交易。"), true);
                 return;
             }
-            rows.addAll(SupplyCounters.sectRows(player, sim, context.sect(), marketView, day));
+            rows.addAll(counterRows(player, sim, context.site(), context.sect(), marketView, day));
         } else {
             marketView = "";
             var active = sim.townTask(owner);

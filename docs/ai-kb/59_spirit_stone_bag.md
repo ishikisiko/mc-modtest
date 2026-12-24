@@ -75,6 +75,10 @@ Waystones 的公开变量为 float，规则先验证最坏单次价格不超过�
 
 街市柜台使用 `MarketMenu`。货单按商品的单份价格拆成各品级，整单逐项乘以份数，玩家可以合用背包散装灵石和装备中的灵石袋。服务器复核柜台、距离、货单序号和数量，确认全部货物都能放进普通背包后才扣款。收费不受交易槽数量和单叠数量限制，不自动兑换品级。
 
+药铺、铁匠铺、客栈、街市、琳琅阁和江湖榜的界面共用 [TradeScreen](../../src/main/java/com/example/yuanxian/client/commerce/TradeScreen.java)。各界面把菜单状态整理成 `TradeGood` 列表，页签、分类、滚动、数量和成交按钮由共用部分处理。这些菜单保留 36 个不显示的背包槽，背包和身上灵石靠它们同步到客户端。琳琅阁换页签或成交后，服务器用 `EconomyRowsPayload` 就地更换货单，再推进序号，界面不重开。开启界面的数据包限 32600 字节，长货单只能走这个包。
+
+准星提示由 [StallHint](../../src/main/java/com/example/yuanxian/client/market/StallHint.java) 绘制，[MarketSigns](../../src/main/java/com/example/yuanxian/market/MarketSigns.java) 判断方块能否开货单。州城柜面要求所在州、原点相对位置和形制都与货单一致。
+
 初版检查见 [0.64.4 验证记录](../testing/2026-10-18-spirit-stone-bag.md)；大整数迁移、换算和当前交付身份见 [0.64.5 验证记录](../testing/2026-10-18-unbounded-spirit-stone-bag.md)。
 
 中品／上品物品与主动兑换的定向检查及交付见 [0.73.1 验证记录](../testing/2026-10-22-spirit-stone-grades.md)。

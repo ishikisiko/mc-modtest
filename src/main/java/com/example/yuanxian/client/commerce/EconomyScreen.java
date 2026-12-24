@@ -1,163 +1,306 @@
 package com.example.yuanxian.client.commerce;
 
-import com.example.yuanxian.sim.runtime.economy.EconomyIntentPayload;
+import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.sim.commerce.ProductionOrderRules;
+import com.example.yuanxian.sim.commerce.ProductionOrders;
 import com.example.yuanxian.sim.commerce.SupplyRules;
+import com.example.yuanxian.sim.runtime.commerce.CommerceInventory;
+import com.example.yuanxian.sim.runtime.economy.EconomyIntentPayload;
 import com.example.yuanxian.sim.runtime.economy.EconomyMenu;
-import java.util.*;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.*;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** 琳琅阁与江湖榜的中文界面，显示服务器冻结的报价和奖励。 */
-public final class EconomyScreen extends AbstractContainerScreen<EconomyMenu> {
-    private final List<Button> actions = new ArrayList<>();
-    private Button previous, next;
-    private EditBox quantity;
-    private List<Integer> displayRows = List.of();
-    private int previousMarket = -1, nextMarket = -1;
-    private int page, pending = -1;
-    private static final int ROWS = 3;
-    public EconomyScreen(EconomyMenu menu, Inventory inventory, Component title) { super(menu, inventory, title); imageWidth = 340; imageHeight = 230; }
-    @Override protected void init() {
-        super.init(); actions.clear();
-        var visible = new ArrayList<Integer>();
-        int tabX = 10;
+/** 琳琅阁、宗门采买、客卿传法与江湖榜。报价、限额和奖励都取自服务器送来的货单。 */
+public final class EconomyScreen extends TradeScreen<EconomyMenu> {
+    private static final String NAV = "nav/", BOOK = "book/", CLAIM = "claim/", PROCURE = "proc/", SHELF = "shelf/",
+            GUEST = "guest/", EXPEDITION = "expedition/", REWARD = " 奖励：";
+    private static final Pattern ARRIVAL = Pattern.compile("(.*) (\\d+ 日)到货");
+    private static final List<String> MANUAL_FACTS = List.of("境界", "品阶", "类别", "流派");
+
+    private final String site, sign;
+    private ItemStack low = ItemStack.EMPTY;
+    private BigInteger worth = BigInteger.ZERO;
+
+    public EconomyScreen(EconomyMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        String name = title.getString();
+        int split = name.lastIndexOf(" · ");
+        site = split < 0 ? "" : name.substring(0, split);
+        sign = split < 0 ? name : name.substring(split + 3);
+    }
+
+    private boolean board() { return !menu.townStore() && !menu.sectSupply(); }
+    @Override int sequence() { return menu.sequence(); }
+    @Override String view() { return menu.marketView; }
+    @Override String sign() { return sign; }
+    @Override String empty() { return "眼下没有可办理的项目"; }
+
+    @Override List<String> aside() {
+        var lines = new ArrayList<String>();
+        if (!site.isEmpty()) lines.add(site);
+        if (board()) lines.add("声望 " + menu.reputation());
+        if (menu.sectSupply()) {
+            lines.add(menu.sectSupplyLabel().split(" · ")[0]);
+            lines.add("交情 " + menu.standing());
+            if (menu.ownSect()) lines.add("贡献 " + menu.contribution());
+        }
+        return lines;
+    }
+
+    @Override boolean footer() { return !board(); }
+
+    @Override String footnote() {
+        if (board()) return "";
+        int target = menu.supplyTarget(menu.supplyTier() + 1);
+        return (menu.townStore() ? "商行 " + menu.supplyTier() + " 档 · 信誉 " : "供货信誉 ") + menu.supplyPoints()
+                + (target > 0 ? " / " + target : "");
+    }
+
+    @Override List<Tab> tabs() {
+        var tabs = new ArrayList<Tab>();
         for (int i = 0; i < menu.rows.size(); i++) {
             var row = menu.rows.get(i);
-            if (!row.id().startsWith("nav/") || row.count() > 0) {
-                visible.add(i);
-                continue;
-            }
-            if (row.name().equals("上一页")) { previousMarket = i; continue; }
-            if (row.name().equals("下一页")) { nextMarket = i; continue; }
-            final int index = i;
-            int width = font.width(row.name()) + 18;
-            var tab = addRenderableWidget(Button.builder(Component.literal(row.name()), b -> sendIndex(index))
-                    .bounds(leftPos + tabX, topPos + 23, width, 18).build());
-            String target = row.id().substring(4);
-            tab.active = !menu.marketView.equals(target) && !(target.endsWith("/0")
-                    && menu.marketView.startsWith(target.substring(0, target.length()-1)));
-            tabX += width + 4;
+            if (!tab(row)) continue;
+            int index = i;
+            String target = row.id().substring(NAV.length());
+            tabs.add(new Tab(row.name(), 0, menu.marketView.equals(target) || menu.marketView.startsWith(target + "/"), () -> {
+                if (begin()) send(index, 0);
+            }));
         }
-        displayRows = List.copyOf(visible);
-        if (menu.marketView.equals("procure")) {
-            quantity = new EditBox(font, leftPos + 284, topPos + 23, 45, 18, Component.literal("交付数量"));
-            quantity.setMaxLength(2);
-            quantity.setFilter(input -> input.matches("[0-9]{0,2}"));
-            quantity.setValue("1");
-            quantity.setTooltip(Tooltip.create(Component.literal("每次交付的件数")));
-            addRenderableWidget(quantity);
+        return tabs;
+    }
+
+    private static boolean tab(EconomyMenu.Row row) { return row.id().startsWith(NAV) && row.count() == 0; }
+
+    private void send(int row, int count) {
+        PacketDistributor.sendToServer(new EconomyIntentPayload(menu.containerId, menu.token, menu.sequence(), row, count));
+    }
+
+    @Override void submit(TradeGood good, int count) { send(good.index, good.counted ? count : 0); }
+
+    @Override List<TradeGood> goods() {
+        low = lowStone();
+        worth = worth();
+        var goods = new ArrayList<TradeGood>();
+        for (int i = 0; i < menu.rows.size(); i++) {
+            var row = menu.rows.get(i);
+            if (!tab(row)) goods.add(good(i, row));
         }
-        for (int i = 0; i < ROWS; i++) { final int row = i; actions.add(addRenderableWidget(Button.builder(Component.empty(), b -> send(row)).bounds(leftPos + 267, topPos + 54 + i * 43, 62, 20).build())); }
-        previous = addRenderableWidget(Button.builder(Component.literal("上一页"), b -> { if (previousMarket >= 0) sendIndex(previousMarket); else { page--; update(); } }).bounds(leftPos + 170, topPos + 192, 55, 18).build());
-        next = addRenderableWidget(Button.builder(Component.literal("下一页"), b -> { if (nextMarket >= 0) sendIndex(nextMarket); else { page++; update(); } }).bounds(leftPos + 275, topPos + 192, 55, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("关闭"), b -> onClose()).bounds(leftPos + 10, topPos + 192, 55, 18).build());
-        update();
+        return goods;
     }
-    private void send(int row) {
-        int index = page * ROWS + row;
-        if (index < visibleRows()) sendIndex(displayRows.get(index));
+
+    private static ItemStack icon(EconomyMenu.Row row) {
+        if (row.item().equals("minecraft:air")) return ItemStack.EMPTY;
+        var stack = new ItemStack(CommerceInventory.item(row.item()));
+        if (row.quality() > 0) stack.set(ModDataComponents.PILL_QUALITY.get(), row.quality());
+        return stack;
     }
-    private void sendIndex(int index) {
-        if (index >= menu.rows.size() || pending == menu.sequence()) return;
-        pending = menu.sequence();
-        PacketDistributor.sendToServer(new EconomyIntentPayload(menu.containerId, menu.token, pending, index, menu.rows.get(index).id().startsWith("proc/") ? quantity() : 0));
-        update();
+
+    private List<TradeGood.Cost> charge(int cost) {
+        if (cost < 1) return List.of();
+        return List.of(menu.ownSect() ? new TradeGood.Cost(ItemStack.EMPTY, "贡献", BigInteger.valueOf(cost),
+                BigInteger.valueOf(menu.contribution()), "宗门贡献") : stones(low, cost, worth, ALL_PURSE));
     }
-    private int quantity() {
-        return quantity == null || quantity.getValue().isEmpty() ? 0 : Integer.parseInt(quantity.getValue());
+
+    private TradeGood good(int index, EconomyMenu.Row row) {
+        String id = row.id();
+        var good = new TradeGood(id, index, icon(row), row.name());
+        good.exact = false;
+        if (id.startsWith(PROCURE)) procurement(good, row);
+        else if (id.startsWith(SHELF) || id.equals("barter")) shelf(good, row);
+        else if (id.startsWith(GUEST)) {
+            good.price = List.of(stones(low, row.cost(), worth, ALL_PURSE));
+            good.category = "功法";
+            good.verb = "求取";
+            good.text = row.detail();
+            if (!locked(good, row) && row.count() == 0) good.refuse("条件未到", "条件未到");
+        } else if (id.startsWith(NAV)) {
+            good.verb = "查看";
+            good.sub = good.text = row.detail();
+        } else if (id.equals("info")) {
+            good.sub = row.detail();
+            good.refusal = row.detail();
+        } else if (id.equals("cancel")) {
+            good.verb = "取消寻访";
+            good.sub = good.text = row.detail();
+        } else if (id.startsWith(CLAIM)) {
+            good.price = List.of(stones(low, row.cost(), worth, ALL_PURSE));
+            good.priceLabel = "尾款";
+            good.verb = "领书";
+            good.note = row.detail();
+        } else if (id.startsWith(BOOK)) book(good, row);
+        else if (menu.townStore()) {
+            good.price = charge(row.cost());
+            good.verb = "购买";
+            manual(good, row.detail());
+            locked(good, row);
+        } else if (id.startsWith(EXPEDITION)) {
+            good.category = "远征";
+            good.verb = "办理远征";
+            good.sub = "1 至 4 人";
+            good.text = row.detail();
+        } else task(good, index, row);
+        return good;
     }
-    private int visibleRows() { return displayRows.size(); }
-    private boolean locked(EconomyMenu.Row row) { return row.requiredTier() > menu.supplyTier(); }
-    private String action(EconomyMenu.Row row) {
-        if (locked(row)) return "未解锁";
-        if (row.id().startsWith("nav/")) return "查看";
-        if (row.id().startsWith("book/")) return "下单";
-        if (row.id().startsWith("claim/")) return "领书";
-        if (row.id().equals("cancel")) return "取消";
-        if (row.id().startsWith("proc/")) return row.count() == 0 ? "已限额" : "交付";
-        if (row.id().equals("barter")) return row.count() == 0 ? "已限购" : "换取";
-        if (row.id().startsWith("shelf/")) return row.count() == 0 ? "已限购" : menu.ownSect() ? "兑换" : "购买";
-        if (row.id().startsWith("guest/")) return "换取";
-        if (menu.townStore()) return "购买";
-        if (row.id().startsWith("expedition/")) return "办理远征";
-        return menu.activeTask() ? "交付事务" : "接取事务";
+
+    private boolean locked(TradeGood good, EconomyMenu.Row row) {
+        int tier = row.requiredTier();
+        if (tier <= menu.supplyTier()) return false;
+        good.refuse("需 " + (menu.townStore() ? SupplyRules.townLabel(tier) : tier + " 档"), "需 " + tier + " 档");
+        int target = menu.supplyTarget(tier);
+        if (target > 0) good.goal = new TradeGood.Goal(menu.townStore() ? "商行信誉" : "供货信誉", menu.supplyPoints(), target);
+        return true;
     }
-    private void update() {
-        page = Math.clamp(page, 0, Math.max(0, (visibleRows() - 1) / ROWS));
-        for (int i = 0; i < actions.size(); i++) {
-            int index = page * ROWS + i; var button = actions.get(i); button.visible = index < visibleRows(); if (!button.visible) continue;
-            int rowIndex = displayRows.get(index);
-            var row = menu.rows.get(rowIndex);
-            String id = row.id();
-            button.visible = !id.equals("info");
-            button.setMessage(Component.literal(action(row)));
-            boolean available;
-            if (id.startsWith("proc/")) available = quantity() > 0 && quantity() <= row.count();
-            else if (id.startsWith("shelf/")) available = row.count() > 0 && menu.standing() >= 0
-                    && (!menu.ownSect() || menu.contribution() >= row.cost());
-            else if (id.equals("barter")) available = row.count() > 0 && menu.standing() >= 0;
-            else if (id.startsWith("guest/")) available = row.count() > 0;
-            else if (menu.townStore() || id.startsWith("expedition/")) available = true;
-            else available = menu.activeTask() ? menu.activeRow() == rowIndex : menu.canAccept();
-            button.active = pending != menu.sequence() && !locked(row) && available;
-            if (!row.detail().isEmpty()) button.setTooltip(Tooltip.create(Component.literal(row.detail())));
-            else button.setTooltip(null);
+
+    /** 秘籍说明依次是境界、品阶、类别和流派，入门心法没有境界。 */
+    private static void manual(TradeGood good, String detail) {
+        var parts = detail.split(" · ");
+        int skip = parts.length < 3 ? 1 : 0;
+        good.category = skip == 1 ? "入门" : parts[0];
+        good.note = String.join(" · ", Arrays.asList(parts).subList(1 - skip, parts.length));
+        for (int i = 0; i < parts.length && i + skip < MANUAL_FACTS.size(); i++) good.fact(MANUAL_FACTS.get(i + skip), parts[i]);
+    }
+
+    private void book(TradeGood good, EconomyMenu.Row row) {
+        good.price = charge(row.cost());
+        good.verb = "下单";
+        var parts = ARRIVAL.matcher(row.detail());
+        String about = row.detail(), days = "";
+        if (parts.matches()) {
+            about = parts.group(1);
+            days = parts.group(2);
         }
-        if (previous != null) { previous.active = previousMarket >= 0 || page > 0; next.active = nextMarket >= 0 || (page + 1) * ROWS < visibleRows(); }
+        // 品类寻访把条件写在名称里，说明里是付款办法。其余订购的说明就是秘籍条件。
+        boolean search = !about.contains(" · ");
+        manual(good, search ? row.name() : about);
+        if (search) {
+            good.priceLabel = "定金";
+            good.text = about;
+            good.note = days + "到货";
+        }
+        good.fact("到货", days + "后");
+        locked(good, row);
     }
-    @Override protected void renderBg(GuiGraphics g, float delta, int mx, int my) {
-        int x = leftPos, y = topPos; g.fill(x - 1, y - 1, x + imageWidth + 1, y + imageHeight + 1, 0xFF8C7850); g.fill(x, y, x + imageWidth, y + imageHeight, 0xFF242C28);
-        for (int i = 0; i < ROWS; i++) {
-            int index = page * ROWS + i; if (index >= visibleRows()) break; var row = menu.rows.get(displayRows.get(index)); int yy = y + 47 + i * 43;
-            g.fill(x + 7, yy - 2, x + imageWidth - 7, yy + 38, 0xFF333F37);
-            if (!row.item().equals("minecraft:air")) { var stack = new ItemStack(com.example.yuanxian.sim.runtime.commerce.CommerceInventory.item(row.item())); if (row.quality() > 1) stack.set(com.example.yuanxian.item.ModDataComponents.PILL_QUALITY.get(), row.quality()); g.renderItem(stack, x + 11, yy + 3); }
-            String name = row.name();
-            g.drawString(font, font.plainSubstrByWidth(name, 228), x + 32, yy + 1, locked(row) ? 0xFF9C9D8C : 0xFFE2D3A8, false);
-            int split = row.detail().indexOf(" 奖励：");
-            String detail = split < 0 ? row.detail() : row.detail().substring(0, split);
-            if (!menu.linlang && menu.activeRow() == index) detail = "进度 " + menu.progress() + "/" + row.count() + "；" + detail;
-            g.drawString(font, font.plainSubstrByWidth(detail, 228), x + 32, yy + 13, 0xFFCCDEBF, false);
-            if (split >= 0) g.drawString(font, font.plainSubstrByWidth(row.detail().substring(split + 1), 228), x + 32, yy + 25, 0xFFE2D3A8, false);
-            if (menu.townStore() && locked(row)) {
-                g.drawString(font, "需 " + SupplyRules.townLabel(row.requiredTier()), x + 32, yy + 25, 0xFFE2D3A8, false);
-            } else if (row.cost() > 0) {
-                String currency = menu.sectSupply() && menu.ownSect() ? " 宗门贡献" : " 下品灵石";
-                g.drawString(font, row.cost() + currency, x + 32, yy + 25, 0xFFE2D3A8, false);
-            }
+
+    private void shelf(TradeGood good, EconomyMenu.Row row) {
+        boolean barter = row.id().equals("barter");
+        good.exact = true;
+        good.category = TradeGood.kindOf(good.icon);
+        good.held = carried(stack -> ItemStack.isSameItemSameComponents(stack, good.icon));
+        good.verb = barter ? "换取" : menu.ownSect() ? "兑换" : "购买";
+        good.over = "最多购";
+        good.cap = row.count();
+        if (barter) good.sub = good.text = row.detail();
+        else {
+            good.price = charge(row.cost());
+            good.counted = true;
+            good.handy = Math.min(good.affordable(), Math.max(1, room(good.icon)));
+        }
+        if (locked(good, row)) return;
+        if (menu.standing() < 0) good.refuse("需交情达到 0", "交情未到");
+        else if (row.count() == 0) good.refuse("已达限购", "已限购");
+        else {
+            good.note = "可购 " + row.count();
+            good.fact("还可购", row.count() + " 件");
+            if (!barter) return;
+            var rule = SupplyRules.get().sectBarter();
+            var material = CommerceInventory.item(rule.item());
+            int lacking = rule.count() - carried(stack -> stack.is(material) && CommerceInventory.orderGrade(stack, "material") != 0);
+            if (lacking > 0) good.refusal = "还缺 " + lacking + " 份材料";
         }
     }
-    @Override protected void renderLabels(GuiGraphics g, int mx, int my) {
-        if (menu.townStore() || menu.sectSupply()) {
-            String label = menu.townStore() ? "商行 " + SupplyRules.townLabel(menu.supplyTier())
-                    : menu.sectSupplyLabel() + "    交情 " + menu.standing()
-                        + (menu.ownSect() ? "    贡献 " + menu.contribution() : "");
-            int right = 330 - font.width(label);
-            g.drawString(font, font.plainSubstrByWidth(title.getString(), Math.max(0, right - 18)), 10, 9, 0xFFE2D3A8, false);
-            g.drawString(font, label, right, 9, 0xFFCCDEBF, false);
-        } else {
-            g.drawString(font, font.plainSubstrByWidth(title.getString(), 320), 10, 9, 0xFFE2D3A8, false);
-            g.drawString(font, "宗门贡献 " + menu.contribution() + "    江湖声望 " + menu.reputation(),
-                    10, 27, 0xFFCCDEBF, false);
+
+    private void procurement(TradeGood good, EconomyMenu.Row row) {
+        var rules = ProductionOrderRules.get();
+        String kind = rules.pills().containsKey(row.item()) ? "pill" : rules.equipment().containsKey(row.item()) ? "equipment" : "material";
+        good.category = TradeGood.kindOf(good.icon);
+        good.gain = good.counted = true;
+        good.verb = "交付";
+        good.over = "最多交";
+        good.held = carried(stack -> stack.is(good.icon.getItem()) && CommerceInventory.orderGrade(stack, kind) != 0);
+        good.cap = good.handy = Math.min(good.held, row.count());
+        for (String piece : row.detail().split("，")) {
+            int split = piece.lastIndexOf(' ');
+            if (split < 0) continue;
+            good.fact(piece.substring(0, split), piece.substring(split + 1));
+            if (piece.startsWith("每件")) good.sub = piece;
         }
-        if (visibleRows() == 0) g.drawString(font, "当前没有可办理的项目", 10, 58, 0xFFCCDEBF, false);
-        if (!menu.status().equals("ok")) {
-            String supplyStatus = EconomyMenu.supplyStatus(menu.status());
-            var status = supplyStatus.isEmpty() ? Component.translatable("screen.yuanxian.economy.status." + menu.status())
-                    : Component.literal(supplyStatus);
-            g.drawString(font, status, 10, 181, 0xFFE2D3A8, false);
+        if (row.cost() > 0) {
+            good.total = count -> List.of(stones(low, (long) row.cost() * count / ProductionOrders.PRICE_SCALE, worth, ALL_PURSE));
         }
-        if (previousMarket < 0 && nextMarket < 0 && visibleRows() > ROWS)
-            g.drawString(font, (page + 1) + "/" + ((visibleRows() + ROWS - 1) / ROWS), 237, 197, 0xFFCCDEBF, false);
+        if (row.count() == 0) good.refuse("本月已收满", "已收满");
+        else {
+            good.note = "可交 " + row.count();
+            if (good.held == 0) good.refusal = "背包里没有";
+        }
     }
-    @Override public boolean keyPressed(int key, int scan, int modifiers) {
-        if (quantity != null && quantity.isFocused() && key != 256 && key != 258)
-            return quantity.keyPressed(key, scan, modifiers);
-        return super.keyPressed(key, scan, modifiers);
+
+    private void task(TradeGood good, int index, EconomyMenu.Row row) {
+        int split = row.detail().indexOf(REWARD);
+        String reward = split < 0 ? "" : row.detail().substring(split + REWARD.length()).replaceAll("。$", "");
+        good.category = "事务";
+        good.sub = reward;
+        good.text = (split < 0 ? row.detail() : row.detail().substring(0, split)) + (reward.isEmpty() ? "" : "\n奖励：" + reward);
+        boolean supply = !good.icon.isEmpty();
+        if (supply) {
+            good.exact = true;
+            good.held = carried(stack -> ItemStack.isSameItemSameComponents(stack, good.icon));
+        }
+        if (!menu.activeTask()) {
+            good.verb = "接取事务";
+            if (!menu.canAccept()) good.refuse("今日事务已领过", "");
+            return;
+        }
+        if (menu.activeRow() != index) {
+            good.refuse(menu.activeRow() < 0 ? "先办完别城的事务" : "先办完手上的事务", "");
+            return;
+        }
+        int done = supply ? good.held : menu.progress();
+        good.verb = "交付事务";
+        good.corner = "已接取";
+        good.goal = new TradeGood.Goal("进度", Math.min(done, row.count()), row.count());
+        if (done < row.count()) good.refusal = supply ? "还缺 " + (row.count() - done) + " 件" : "尚未完成";
     }
-    @Override public void render(GuiGraphics g, int mx, int my, float delta) { update(); super.render(g, mx, my, delta); renderTooltip(g, mx, my); }
+
+    @Override Note outcome(Deal deal) {
+        String id = deal.good().id, status = menu.status();
+        // 办理远征不改动事务，状态会被“今日已领过”盖住，具体答复都在聊天栏。
+        if (id.startsWith(EXPEDITION) && (status.equals("ok") || status.equals("task_done_today"))) {
+            return new Note("答复写在聊天栏", false);
+        }
+        return switch (status) {
+            case "ok" -> null;
+            case "purchased" -> new Note("已放入背包", false);
+            case "exchanged" -> new Note("已放入背包 ×" + deal.count(), false);
+            case "claimed" -> new Note("秘籍已放入背包", false);
+            case "accepted" -> new Note("已接下事务", false);
+            case "completed" -> new Note(board() ? "已交付，奖励到账" : "宗门已收货，灵石到账", false);
+            case "book_ordered" -> new Note("已下单，到期来取", false);
+            case "book_cancelled" -> new Note("已退还半数定金", false);
+            case "missing_items" -> new Note(id.startsWith(PROCURE) || id.equals("barter") || board() ? "背包里的货不够" : "灵石不足", true);
+            case "insufficient_contribution" -> new Note("宗门贡献不足", true);
+            case "inventory_full" -> new Note("背包装不下", true);
+            case "supply_locked" -> new Note("供货档位未到", true);
+            case "supply_limit" -> new Note("已达限额", true);
+            case "supply_hostile" -> new Note("该宗门不愿与你往来", true);
+            case "supply_standing" -> new Note("交情未到", true);
+            case "manual_requirements" -> new Note("境界或前置功法未到", true);
+            case "tribute_missing" -> new Note("背包里缺少极品贡品", true);
+            case "already_known" -> new Note("你已习得这本功法", true);
+            case "not_ready" -> new Note("事务尚未完成", true);
+            case "task_done_today" -> new Note("今日事务已领过", true);
+            case "task_active" -> new Note("先办完手上的事务", true);
+            case "wrong_board" -> new Note("请回接取的江湖榜交付", true);
+            case "stale" -> new Note("货单已更新，请重试", true);
+            case "busy" -> new Note("请稍候再试", true);
+            default -> new Note("眼下办不了", true);
+        };
+    }
 }

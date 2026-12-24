@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.226.0
+
+- 药铺、铁匠铺、客栈、街市铺面、琳琅阁、宗门采买和江湖榜换成同一套货单界面。左侧是店主和页签，中间的货单用滚轮翻看，右侧看详情、调数量和成交。货物较多时可以按种类筛选。
+- 卖货时只列背包里本店收购的货物，默认填上全部数量，卖完一样自动选下一样。想看其他货的收购价，点「查看全部收购价」。
+- 数量可以直接输入，也可以用 1、10、一半、全部等按钮或滚轮调整，回车成交。按钮上会写明还差多少灵石、是否售罄或限购。
+- 琳琅阁的货单一次列全，不再每三件翻一页，切换页签和成交后停在原来的位置。宗门琳琅阁可以一次兑换多件，宗门采买写明每件的收购价。
+- 准星对着能买卖的柜台时，旁边会显示铺名和「右键看货」。只作布景的货架没有提示。
+
 ## 0.225.0
 
 - 宗门弟子会在比试院、藏经处、琳琅阁、丹房和庭院之间走动，到了就在附近踱步，夜里多半回住处。守山执事在山门附近巡走，有人走近便回到岗位。

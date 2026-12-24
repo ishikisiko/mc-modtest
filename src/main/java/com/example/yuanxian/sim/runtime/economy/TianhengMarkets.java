@@ -69,6 +69,9 @@ public final class TianhengMarkets {
         boolean art() { return definition.category() == TechniqueCategory.ACTIVE; }
     }
 
+    /** 琳琅阁开场货单除去两个页签后还能放的行数。 */
+    private static final int STOCK_ROWS = EconomyMenu.OPENING_ROWS - 2;
+
     private TianhengMarkets() { }
 
     private static final class Bundled { private static final Rules RULES = load(); }
@@ -106,7 +109,7 @@ public final class TianhengMarkets {
                     && band.getValue().stocks(m.definition().grade())).toList();
             if (pool.isEmpty()) continue;
             int offset = Math.floorMod(day + region.hashCode(), pool.size());
-            for (int i = 0; i < Math.min(rules().perRealm(), pool.size()) && result.size() < EconomyMenu.MAX_ROWS; i++) {
+            for (int i = 0; i < Math.min(rules().perRealm(), pool.size()) && result.size() < STOCK_ROWS; i++) {
                 var manual = pool.get((i + offset) % pool.size());
                 result.add(goods(registry, manual, price(manual, band.getValue()), false));
             }
@@ -349,7 +352,7 @@ public final class TianhengMarkets {
                         com.example.yuanxian.combat.art.RealmArtTimeline::realm, java.util.stream.Collectors.counting()))
                 .values().stream().mapToLong(Long::longValue).max().orElse(0);
         if (bands.size() != 5 || regions.size() != 8 || perRealm < 1
-                || 1 + dedicatedStock > EconomyMenu.MAX_ROWS
+                || 1 + dedicatedStock > STOCK_ROWS
                 || preview < 1 || preview > 60 || lot < 10 || lot > 180 || step < 1 || step > 100
                 || reactionMin < 1 || reactionMax < reactionMin || reactionMax >= lot)
             throw new IllegalArgumentException("天衡殿交易规则无效");

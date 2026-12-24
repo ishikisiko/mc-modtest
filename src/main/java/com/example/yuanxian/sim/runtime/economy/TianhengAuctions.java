@@ -68,7 +68,7 @@ public final class TianhengAuctions {
         rows.add(action(THEME, "流派专场", reservation));
         rows.add(action(ACTIVE, "正在拍卖", ""));
         for (var school : TianhengMarkets.schools(player.registryAccess(), region)) {
-            if (rows.size() == EconomyMenu.MAX_ROWS) break;
+            if (rows.size() == EconomyMenu.OPENING_ROWS) break;
             rows.add(action(SCHOOL_PREFIX + school, TianhengMarkets.schoolName(player.registryAccess(), school), ""));
         }
         return new Opening(run.id, names(run), List.copyOf(rows));

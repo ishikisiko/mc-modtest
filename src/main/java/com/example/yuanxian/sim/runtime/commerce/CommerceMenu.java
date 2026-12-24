@@ -17,18 +17,19 @@ import net.minecraft.world.item.ItemStack;
 
 /** Private view of a shared merchant. No temporary item storage and no close-time duplication. */
 public final class CommerceMenu extends AbstractContainerMenu {
-    public static final int WIDTH=300,HEIGHT=238;
     public static final List<String> STATUS=List.of("ok","bought","sold","rested","off_duty","unavailable",
             "out_of_stock","cannot_buy","insufficient_funds","missing_items","inventory_full","rest_cooldown",
             "no_recovery","stale","paused","treasury_full","no_room","hostile","busy","invalid_quantity","reputation_low",
             "purchase_limit","order_filled","order_expired","order_delivered","supply_locked");
+    /** stock 的特殊值：个人限购已用完。 */
+    public static final int LIMITED = -2;
     private final Inventory inventory;
     private final NpcEntity npc;
     private final long token;
     private final String currency;
     private final int maxQuantity;
     private final List<CommerceRules.Offer> offers;
-    private final int filterOffset;
+    private Merchant merchant;
     private List<Integer> reputationRequired;
     private List<ProductionOrders.Order> orders;
     private List<SupplyRules.Offer> supply;
@@ -41,6 +42,7 @@ public final class CommerceMenu extends AbstractContainerMenu {
         reputationRequired=List.copyOf(required);
         orders = readOrders(buf);
         supply = readSupply(buf);
+        merchant = Merchant.read(buf);
     }
     public CommerceMenu(int id, Inventory inventory, NpcEntity npc, long token, String currency, int maxQuantity,
                         List<CommerceRules.Offer> offers, List<ProductionOrders.Order> orders) {
@@ -52,15 +54,14 @@ public final class CommerceMenu extends AbstractContainerMenu {
         this.currency=currency;this.offers=List.copyOf(offers);
         this.orders = List.copyOf(orders);
         this.supply = List.copyOf(supply);
-        this.filterOffset=offers.stream().anyMatch(o->com.example.yuanxian.drops.BeastMaterialRules.bundled().find(o.item()).isPresent())?24:0;
         reputationRequired=offers.stream().map(o->WorldSimRuntime.sim().map(s->s.commerceReputationRequired(o.id())).orElse(0)).toList();
         if(maxQuantity<1||maxQuantity>CommerceIntentPayload.MAX_QUANTITY)throw new IllegalArgumentException("Quantity limit");
         this.maxQuantity=maxQuantity;
         if(!inventory.player.level().isClientSide()&&npc==null)throw new IllegalArgumentException("Server commerce requires a real NPC");
         if(offers.isEmpty()||offers.size()>CommerceRules.MAX_OFFERS)throw new IllegalArgumentException("Offer limit");
         data=new SimpleContainerData(offers.size()+5+ProductionOrders.MAX_ORDERS+SupplyRules.MAX_TOWN_OFFERS);addDataSlots(data);
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,69+col*18,155+filterOffset()+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,69+col*18,213+filterOffset()));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new HiddenSlot(inventory,9+row*9+col));
+        for(int col=0;col<9;col++)addSlot(new HiddenSlot(inventory,col));
     }
     public List<CommerceRules.Offer> offers(){return offers;}
     public List<ProductionOrders.Order> orders() { return orders; }
@@ -70,8 +71,8 @@ public final class CommerceMenu extends AbstractContainerMenu {
     public int supplyPoints() { return data.get(supplyOffset()); }
     public int supplyTier() { return SupplyRules.townTier(supplyPoints()); }
     public int supplyRemaining(int index) { return data.get(supplyOffset() + 1 + index); }
-    public int filterOffset(){return filterOffset;}
-    public int height(){return HEIGHT+filterOffset();}
+    /** 店主的画像、名字和岗位，只在客户端有值。 */
+    public Merchant merchant() { return merchant; }
     public String currency(){return currency;}
     public int maxQuantity(){return maxQuantity;}
     public long token(){return token;}
@@ -184,7 +185,8 @@ public final class CommerceMenu extends AbstractContainerMenu {
                     int count=quote.ready()?quote.available():0;
                     if(offers.get(i).kind().equals("rest")&&!NpcCommerce.restRefusal(player,npc,sim).equals("ok"))count=0;
                     // -1 denotes an unlimited catalogue offer, not a quantity the client may submit.
-                    data.set(i+2,(offers.get(i).unlimited()||offers.get(i).recycling())&&quote.ready()?-1:Math.clamp(count,0,30_000));
+                    data.set(i+2,quote.result().equals("purchase_limit")?LIMITED
+                            :(offers.get(i).unlimited()||offers.get(i).recycling())&&quote.ready()?-1:Math.clamp(count,0,30_000));
                 }
                 if (!orders.isEmpty()) {
                     var life = sim.life(npc.ledgerPersonId()).orElseThrow();

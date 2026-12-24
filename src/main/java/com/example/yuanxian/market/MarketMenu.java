@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class MarketMenu extends WalletMenu {
-    public static final int WIDTH = 300, HEIGHT = 230;
     public record Price(ItemStack coin, int count) {
         public BigInteger total(int lots) { return BigInteger.valueOf(count).multiply(BigInteger.valueOf(lots)); }
     }
@@ -97,12 +96,13 @@ public final class MarketMenu extends WalletMenu {
     }
 
     private MarketMenu(int id, Inventory inventory, Counter counter, long token, List<Offer> offers) {
-        super(CommerceMenus.MARKET.get(), id, inventory, WIDTH, HEIGHT, -1);
+        super(CommerceMenus.MARKET.get(), id, inventory, 0, 0, -1);
         this.counter = counter;
         this.token = token;
         this.offers = offers;
     }
 
+    @Override protected boolean showsInventory() { return false; }
     public List<Offer> offers() { return offers; }
     public long token() { return token; }
 

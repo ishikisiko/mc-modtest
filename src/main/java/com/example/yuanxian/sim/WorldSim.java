@@ -374,15 +374,16 @@ public final class WorldSim {
         return TownSupplyEngine.remaining(ctx.state.playerMembers.get(player), sectSupplyKey(sect, offer), offer, day);
     }
 
-    public boolean buySectSupply(String player, int sect, int index, long day, BooleanSupplier commit) {
+    public boolean buySectSupply(String player, int sect, int index, long day, int count, BooleanSupplier commit) {
         var account = sectSupplyAccount(player, sect);
         if (ctx.state.scheduler.paused() || account.hostile() || account.standing() < 0) return false;
         var offers = sectSupplyOffers(player, sect);
         if (index < 0 || index >= offers.size()) return false;
         var offer = offers.get(index);
-        if (account.tier() < offer.tier() || account.member() && account.contribution() < offer.goods().contribution()
-                || !buySupply(player, sectSupplyKey(sect, offer), offer, day, 1, commit)) return false;
-        if (account.member()) ctx.state.playerMembers.get(player).setContribution(account.contribution() - offer.goods().contribution());
+        long merit = account.member() ? (long) offer.goods().contribution() * count : 0;
+        if (account.tier() < offer.tier() || account.contribution() < merit
+                || !buySupply(player, sectSupplyKey(sect, offer), offer, day, count, commit)) return false;
+        if (account.member()) ctx.state.playerMembers.get(player).setContribution(account.contribution() - (int) merit);
         return true;
     }
 

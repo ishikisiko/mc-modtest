@@ -36,8 +36,12 @@ public abstract class WalletMenu extends AbstractContainerMenu {
         addSlot(new Slot(inventory, inventoryIndex, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return inventoryIndex != locked; }
             @Override public boolean mayPickup(Player player) { return inventoryIndex != locked; }
+            @Override public boolean isActive() { return showsInventory(); }
         });
     }
+
+    /** 不画背包格子的界面仍保留槽位，背包变动靠它同步到客户端。 */
+    protected boolean showsInventory() { return true; }
 
     protected final void finish(Result result) {
         advance(result);

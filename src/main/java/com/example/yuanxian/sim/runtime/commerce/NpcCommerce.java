@@ -4,6 +4,8 @@ import com.example.yuanxian.combat.foundation.HealingRuntime;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.entity.npc.NpcCombatRuntime;
+import com.example.yuanxian.npc.NpcProfessionText;
+import com.example.yuanxian.portrait.PortraitAssign;
 import com.example.yuanxian.sim.WorldSim;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.life.LifeResidentView;
@@ -58,13 +60,15 @@ public final class NpcCommerce {
         sim.rememberConversation(life.personId(),player.getUUID().toString());
         pause(player,npc,sim);dirty(player);
         long token=UUID.randomUUID().getLeastSignificantBits();
-        var title=Component.translatable("screen.yuanxian.commerce.title",
-                sim.person(life.personId()).map(p->p.name()).orElse(""));
-        player.openMenu(new SimpleMenuProvider((id,inventory,viewer)->new CommerceMenu(id,inventory,npc,token,rules.currency(),rules.stockLimit(),offers,orders,supply),title),
+        var person=sim.person(life.personId()).orElseThrow();
+        var merchant=new Merchant(person.name(),NpcProfessionText.role(life.role()),
+                PortraitAssign.of(person,sim.day(),WorldSimRuntime.daysPerYear()));
+        player.openMenu(new SimpleMenuProvider((id,inventory,viewer)->new CommerceMenu(id,inventory,npc,token,rules.currency(),rules.stockLimit(),offers,orders,supply),Component.translatable("screen.yuanxian.commerce.title",person.name())),
                 buf -> {
                     CommerceMenu.writeOpening(buf, token, rules.currency(), rules.stockLimit(), offers);
                     CommerceMenu.writeOrders(buf, orders);
                     CommerceMenu.writeSupply(buf, supply);
+                    merchant.write(buf);
                 });
         return true;
     }
