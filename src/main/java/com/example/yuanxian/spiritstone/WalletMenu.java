@@ -22,22 +22,28 @@ public abstract class WalletMenu extends AbstractContainerMenu {
         super(type, id);
         this.inventory = inventory;
         this.locked = locked;
-        int x = (width - 162) / 2 + 1;
-        int y = height - 82;
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) addPlayerSlot(9 + 9 * row + col, x + 18 * col, y + 18 * row);
-        }
-        for (int col = 0; col < 9; col++) addPlayerSlot(col, x + 18 * col, y + 58);
+        layoutInventory(width, height);
         addDataSlot(status);
         addDataSlot(sequence);
     }
 
-    private void addPlayerSlot(int inventoryIndex, int x, int y) {
-        addSlot(new Slot(inventory, inventoryIndex, x, y) {
-            @Override public boolean mayPlace(ItemStack stack) { return inventoryIndex != locked; }
-            @Override public boolean mayPickup(Player player) { return inventoryIndex != locked; }
-            @Override public boolean isActive() { return showsInventory(); }
-        });
+    protected final void layoutInventory(int width, int height) {
+        int x = (width - 162) / 2 + 1;
+        int y = height - 82;
+        for (int i = 0; i < 36; i++) {
+            int inventoryIndex = (i + 9) % 36;
+            int slotY = y + (i < 27 ? 18 * (i / 9) : 58);
+            var slot = new Slot(inventory, inventoryIndex, x + 18 * (i % 9), slotY) {
+                @Override public boolean mayPlace(ItemStack stack) { return inventoryIndex != locked; }
+                @Override public boolean mayPickup(Player player) { return inventoryIndex != locked; }
+                @Override public boolean isActive() { return showsInventory(); }
+            };
+            if (i == slots.size()) addSlot(slot);
+            else {
+                slot.index = i;
+                slots.set(i, slot);
+            }
+        }
     }
 
     /** 不画背包格子的界面仍保留槽位，背包变动靠它同步到客户端。 */

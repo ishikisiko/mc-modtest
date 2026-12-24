@@ -1,20 +1,23 @@
 package com.example.yuanxian.spiritstone;
 
 import com.example.yuanxian.sim.runtime.commerce.CommerceMenus;
+import com.example.yuanxian.storagebag.BagLayout;
+import com.example.yuanxian.storagebag.BagPage;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 
 public final class SpiritStoneBagMenu extends WalletMenu {
-    public static final int WIDTH = 260, HEIGHT = 194, ROWS = 3;
     public static final int TOGGLE = 0, PREVIOUS = 1, NEXT = 2, TAKE = 3;
+    // 高位保留交易序号，低 16 位区分每一行的取一枚和取一叠。
+    private static final int ACTIONS = 1 << 16;
+    private static final int MAX_PAGE_SIZE = (ACTIONS - TAKE) / 2;
     private final String source;
-    private final DataSlot page = DataSlot.standalone();
+    private final BagPage page = new BagPage(3, MAX_PAGE_SIZE);
     private ItemStack snapshot;
 
     public SpiritStoneBagMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -22,7 +25,7 @@ public final class SpiritStoneBagMenu extends WalletMenu {
     }
 
     SpiritStoneBagMenu(int id, Inventory inventory, String source) {
-        super(CommerceMenus.BAG.get(), id, inventory, WIDTH, HEIGHT, inventoryIndex(inventory, source));
+        super(CommerceMenus.BAG.get(), id, inventory, BagLayout.LEDGER_COLUMN, 194, inventoryIndex(inventory, source));
         this.source = source;
         addDataSlot(page);
         snapshot = bag().copy();
@@ -40,8 +43,16 @@ public final class SpiritStoneBagMenu extends WalletMenu {
         return ItemStack.EMPTY;
     }
 
+    public boolean arrange(BagLayout layout) {
+        layoutInventory(layout.width(), layout.height());
+        return page.resize(Math.min(layout.pageSize(), MAX_PAGE_SIZE));
+    }
+
+    public int resizeButton() { return page.resizeButton(); }
     public int page() { return page.get(); }
-    public static int pages(int size) { return Math.max(1, (size + ROWS - 1) / ROWS); }
+    public int pageSize() { return page.size(); }
+    public int pages(int size) { return page.pages(size); }
+    public int firstEntry() { return page.first(); }
 
     @Override public boolean stillValid(Player player) {
         return super.stillValid(player) && (player.level().isClientSide() || SpiritStoneStorage.isBag(bag()));
@@ -60,14 +71,20 @@ public final class SpiritStoneBagMenu extends WalletMenu {
     }
 
     // An old double-click must never withdraw the next row after the first one was emptied.
-    public int button(int action) { return sequence() * 16 + action; }
+    public int button(int action) { return sequence() * ACTIONS + action; }
 
     @Override public boolean clickMenuButton(Player player, int button) {
-        if (!(player instanceof ServerPlayer) || player.containerMenu != this || !stillValid(player)
-                || !getCarried().isEmpty() || button < 0 || button / 16 != sequence()) return false;
+        if (!(player instanceof ServerPlayer) || player.containerMenu != this || !stillValid(player)) return false;
+        if (button < 0) {
+            int first = firstEntry();
+            if (!page.resize(-button)) return false;
+            if (first != firstEntry()) advance(Result.READY);
+            return true;
+        }
+        if (!getCarried().isEmpty() || button / ACTIONS != sequence()) return false;
         var bag = bag();
         if (!ItemStack.matches(snapshot, bag)) { broadcastChanges(); return false; }
-        int action = button % 16;
+        int action = button % ACTIONS;
         int pages = pages(SpiritStoneStorage.entries(bag).size());
         Result result = Result.READY;
         if (action == TOGGLE) {
@@ -76,8 +93,8 @@ public final class SpiritStoneBagMenu extends WalletMenu {
             page.set(page() - 1);
         } else if (action == NEXT && page() + 1 < pages) {
             page.set(page() + 1);
-        } else if (action >= TAKE && action < TAKE + 2 * ROWS) {
-            int index = page() * ROWS + (action - TAKE) / 2;
+        } else if (action >= TAKE && action < TAKE + 2 * pageSize()) {
+            int index = firstEntry() + (action - TAKE) / 2;
             if (index >= SpiritStoneStorage.entries(bag).size()) return false;
             result = withdraw(player, bag, index, (action - TAKE) % 2 == 1);
         } else return false;

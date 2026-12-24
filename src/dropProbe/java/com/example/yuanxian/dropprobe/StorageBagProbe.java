@@ -9,6 +9,7 @@ import com.example.yuanxian.forging.array.ForgingArrayBlockEntity;
 import com.example.yuanxian.forging.array.ForgingArrayContent;
 import com.example.yuanxian.forging.array.ForgingArrayPattern;
 import com.example.yuanxian.forging.array.ForgingArrayRules;
+import com.example.yuanxian.storagebag.BagLayout;
 import com.example.yuanxian.storagebag.StorageBagForgeMenu;
 import com.example.yuanxian.storagebag.StorageBagItem;
 import com.example.yuanxian.storagebag.StorageBagMenu;
@@ -199,10 +200,15 @@ final class StorageBagProbe {
         inventory.setItem(0, golden);
         golden.getItem().use(level, player, InteractionHand.MAIN_HAND);
         bagMenu = (StorageBagMenu) player.containerMenu;
-        check("金丹袋翻页", bagMenu.pages() == 2 && bagMenu.clickMenuButton(player, StorageBagMenu.NEXT_PAGE)
-                && bagMenu.visibleSlots() == 9);
+        check("金丹袋单页", bagMenu.pages() == 1 && bagMenu.visibleSlots() == 63 && bagMenu.getSlot(62).isActive());
+        int compact = BagLayout.storage(bagMenu.bagSlots(), 176, 240).pageSize();
+        check("小窗口金丹袋翻页", bagMenu.clickMenuButton(player, -compact) && bagMenu.pages() == 2
+                && bagMenu.clickMenuButton(player, StorageBagMenu.NEXT_PAGE)
+                && bagMenu.visibleSlots() == bagMenu.bagSlots() - compact);
         bagMenu.clicked(0, 0, ClickType.PICKUP, player);
         check("不可操作其他页的槽位", bagMenu.getCarried().isEmpty() && stored(golden, MATERIAL) == 9);
+        check("恢复单页保留原槽", bagMenu.clickMenuButton(player, -bagMenu.bagSlots())
+                && bagMenu.page() == 0 && bagMenu.getSlot(0).getItem().getCount() == 9);
         player.finishMenu();
         chest.setItem(26, golden);
         chest.setChanged();

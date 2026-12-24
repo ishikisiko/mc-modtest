@@ -14,10 +14,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class StorageBagMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 196;
-    public static final int GRID_X = 18;
-    public static final int GRID_Y = 36;
-    public static final int PAGE_SLOTS = StorageBagRules.COLUMNS * StorageBagRules.PAGE_ROWS;
     public static final int PREVIOUS_PAGE = 0;
     public static final int NEXT_PAGE = 1;
     public static final int TOGGLE_PICKUP = 2;
@@ -27,7 +23,7 @@ public final class StorageBagMenu extends AbstractContainerMenu {
     private final StorageBagRules.Kind kind;
     private final StorageBagRules.Tier tier;
     private final SimpleContainer storage;
-    private final DataSlot page = DataSlot.standalone();
+    private final BagPage page;
     private final DataSlot automatic = DataSlot.standalone();
     private boolean loading;
 
@@ -45,26 +41,47 @@ public final class StorageBagMenu extends AbstractContainerMenu {
         this.kind = kind;
         this.tier = tier;
         storage = new SimpleContainer(tier.capacity());
+        page = new BagPage(tier.capacity(), tier.capacity());
         if (binding != null) {
             load();
             storage.addListener(ignored -> save());
         }
-        for (int i = 0; i < tier.capacity(); i++) {
-            int index = i;
-            addSlot(new Slot(storage, index, GRID_X + i % 9 * 18, GRID_Y + (i % PAGE_SLOTS) / 9 * 18) {
-                @Override public boolean isActive() { return index / PAGE_SLOTS == page(); }
+        arrange(BagLayout.storage(bagSlots(), Integer.MAX_VALUE, Integer.MAX_VALUE));
+        addDataSlot(page);
+        addDataSlot(automatic);
+    }
+
+    /** Slot 坐标不可改，调整窗口时只替换视图，保留容器、同步索引和物品。 */
+    public boolean arrange(BagLayout layout) {
+        boolean changed = page.resize(Math.min(layout.pageSize(), bagSlots()));
+        for (int i = 0; i < bagSlots(); i++) {
+            int cell = i % page.size();
+            place(i, new Slot(storage, i, layout.gridX(cell), layout.gridY(cell)) {
+                @Override public boolean isActive() { return index / page.size() == page(); }
                 @Override public boolean mayPlace(ItemStack stack) {
                     return isActive() && StorageBagContents.accepts(kind, stack);
                 }
                 @Override public boolean mayPickup(Player player) { return isActive(); }
             });
         }
-        for (int i = 0; i < 27; i++) {
-            addInventorySlot(i + 9, GRID_X + i % 9 * 18, inventoryY() + i / 9 * 18);
+        for (int i = 0; i < 36; i++) {
+            int inventorySlot = (i + 9) % 36;
+            int x = layout.inventoryX() + i % 9 * BagLayout.SLOT;
+            int y = layout.inventoryY() + (i < 27 ? i / 9 * BagLayout.SLOT : 58);
+            place(bagSlots() + i, new Slot(inventory, inventorySlot, x, y) {
+                @Override public boolean mayPlace(ItemStack stack) { return inventorySlot != bagIndex; }
+                @Override public boolean mayPickup(Player player) { return inventorySlot != bagIndex; }
+            });
         }
-        for (int i = 0; i < 9; i++) addInventorySlot(i, GRID_X + i * 18, inventoryY() + 58);
-        addDataSlot(page);
-        addDataSlot(automatic);
+        return changed;
+    }
+
+    private void place(int index, Slot slot) {
+        if (index == slots.size()) addSlot(slot);
+        else {
+            slot.index = index;
+            slots.set(index, slot);
+        }
     }
 
     static void open(ServerPlayer player, int index, StorageBagItem item, ItemStack stack) {
@@ -73,13 +90,6 @@ public final class StorageBagMenu extends AbstractContainerMenu {
         player.openMenu(new SimpleMenuProvider((id, inventory, ignored) ->
                 new StorageBagMenu(id, inventory, index, item.kind(), item.tier(), stack), stack.getHoverName()),
                 buffer -> buffer.writeVarInt(index).writeEnum(item.kind()).writeVarInt(tierIndex));
-    }
-
-    private void addInventorySlot(int index, int x, int y) {
-        addSlot(new Slot(inventory, index, x, y) {
-            @Override public boolean mayPlace(ItemStack stack) { return index != bagIndex; }
-            @Override public boolean mayPickup(Player player) { return index != bagIndex; }
-        });
     }
 
     private void load() {
@@ -115,11 +125,11 @@ public final class StorageBagMenu extends AbstractContainerMenu {
         }
     }
 
-    public int page() { return page.get(); }
-    public int pages() { return (tier.capacity() + PAGE_SLOTS - 1) / PAGE_SLOTS; }
-    public int visibleSlots() { return Math.min(PAGE_SLOTS, tier.capacity() - page() * PAGE_SLOTS); }
+    public int page() { return Math.min(page.get(), pages() - 1); }
+    public int pages() { return page.pages(bagSlots()); }
+    public int resizeButton() { return page.resizeButton(); }
+    public int visibleSlots() { return Math.min(page.size(), bagSlots() - page() * page.size()); }
     public int bagSlots() { return tier.capacity(); }
-    public int inventoryY() { return GRID_Y + Math.min(tier.rows(), StorageBagRules.PAGE_ROWS) * 18 + 13; }
     public StorageBagRules.Kind kind() { return kind; }
     public boolean automatic() { return automatic.get() != 0; }
 
@@ -132,6 +142,7 @@ public final class StorageBagMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int button) {
         if (!(player instanceof ServerPlayer server) || player.containerMenu != this || !stillValid(player)) return false;
+        if (button < 0) return page.resize(-button);
         if (button == PREVIOUS_PAGE && page() > 0 && getCarried().isEmpty()) page.set(page() - 1);
         else if (button == NEXT_PAGE && page() + 1 < pages() && getCarried().isEmpty()) page.set(page() + 1);
         else if (button == TOGGLE_PICKUP && kind == StorageBagRules.Kind.MATERIAL) {
@@ -164,7 +175,7 @@ public final class StorageBagMenu extends AbstractContainerMenu {
         if (!editable(slot) || !slot.hasItem()) return ItemStack.EMPTY;
         var stack = slot.getItem();
         var original = stack.copy();
-        int pageStart = page() * PAGE_SLOTS;
+        int pageStart = page() * page.size();
         boolean moved;
         if (index < tier.capacity()) {
             moved = moveItemStackTo(stack, tier.capacity(), slots.size(), true);

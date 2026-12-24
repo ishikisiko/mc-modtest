@@ -21,16 +21,32 @@ public abstract class WorkstationScreen<M extends AbstractContainerMenu> extends
     // Vanilla 1.21.1: the first player slot is (8,84), the hotbar starts at y=142.
     // The contiguous region from y=79 to y=166 includes both grids, their margins and bottom corners.
     private static final int INVENTORY_U = 0, INVENTORY_V = 79, INVENTORY_WIDTH = 176, INVENTORY_HEIGHT = 87;
-    protected final List<Slot> stationSlots;
-    private final int packX, packY;
+    protected List<Slot> stationSlots;
+    private final Inventory playerInventory;
+    private int packX, packY;
 
     protected WorkstationScreen(M menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        stationSlots = menu.slots.stream().filter(slot -> slot.container != inventory).toList();
-        Slot first = menu.slots.stream().filter(slot -> slot.container == inventory && slot.getContainerSlot() == 9)
+        playerInventory = inventory;
+        refreshSlotLayout();
+    }
+
+    private void refreshSlotLayout() {
+        stationSlots = menu.slots.stream().filter(slot -> slot.container != playerInventory).toList();
+        Slot first = menu.slots.stream().filter(slot -> slot.container == playerInventory && slot.getContainerSlot() == 9)
                 .findFirst().orElseThrow();
         packX = first.x - 8;
         packY = first.y - (84 - INVENTORY_V);
+    }
+
+    /** 重新排布后，悬停和拖拽不能继续引用旧格子。 */
+    protected final void reflow(int panelWidth, int panelHeight) {
+        imageWidth = panelWidth;
+        imageHeight = panelHeight;
+        refreshSlotLayout();
+        hoveredSlot = null;
+        isQuickCrafting = false;
+        quickCraftSlots.clear();
     }
 
     /** Lower edge of the work surface, leaving a gap above the unmodified inventory texture. */

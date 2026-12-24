@@ -38,6 +38,59 @@ class StorageBagTest {
     }
 
     @Test
+    void everyTierFitsBeforePagingAtNormalGuiScales() {
+        for (var tier : StorageBagRules.tiers()) {
+            int capacity = tier.capacity();
+            assertEquals(9, BagLayout.storage(capacity, 640, 360).columns());
+            for (int[] window : List.of(new int[]{640, 360}, new int[]{480, 270}, new int[]{320, 240})) {
+                var grid = BagLayout.storage(capacity, window[0], window[1]);
+                assertTrue(grid.pageSize() >= capacity);
+                assertTrue(grid.width() <= window[0] && grid.height() <= window[1]);
+                assertEquals(18, grid.gridX(1) - grid.gridX(0));
+                assertEquals(18, grid.gridY(grid.columns()) - grid.gridY(0));
+                assertTrue(grid.gridX(grid.columns() - 1) + 16 < grid.width());
+                assertTrue(grid.gridY(capacity - 1) + 16 < grid.inventoryY() - 5);
+                assertEquals(grid.width() / 2, grid.inventoryX() + 80);
+                assertEquals(grid.height() - 8, grid.inventoryY() + 58 + 16);
+            }
+        }
+    }
+
+    @Test
+    void crampedWindowKeepsTheLastSlotReachableAndCanExpandAgain() {
+        var grid = BagLayout.storage(99, 240, 220);
+        assertTrue(grid.width() <= 240 && grid.height() <= 220);
+        assertTrue(grid.gridY(0) >= 44);
+        var page = new BagPage(99, 99);
+        assertFalse(page.resize(0));
+        assertFalse(page.resize(100));
+        assertTrue(page.resize(grid.pageSize()));
+        assertTrue(page.pages(99) > 1);
+        page.set(page.pages(99) - 1);
+        assertTrue(page.first() <= 98 && page.first() + page.size() > 98);
+        assertTrue(page.resize(99));
+        assertEquals(0, page.get());
+        assertEquals(1, page.pages(99));
+    }
+
+    @Test
+    void stoneEntriesUseTheAvailableHeightThenMoreColumns() {
+        var ordinary = BagLayout.stones(3, 480, 270);
+        assertEquals(3, ordinary.pageSize());
+        assertEquals(194, ordinary.height());
+        assertEquals(6, BagLayout.stones(6, 480, 270).pageSize());
+        var wide = BagLayout.stones(12, 640, 270);
+        assertEquals(12, wide.pageSize());
+        assertEquals(2, wide.columns());
+        assertEquals(260, wide.ledgerX(6));
+        assertEquals(wide.ledgerY(0), wide.ledgerY(6));
+        assertTrue(wide.ledgerY(11) + 18 < wide.inventoryY() - 5);
+        var narrow = BagLayout.stones(12, 320, 240);
+        assertEquals(5, narrow.pageSize());
+        assertTrue(narrow.height() <= 240 && narrow.width() <= 320);
+    }
+
+    @Test
     void partialInsertMergesOnlyMatchingComponentsAndKeepsRemainder() {
         var marked = new ItemStack(Items.IRON_INGOT, 61);
         marked.set(DataComponents.CUSTOM_NAME, Component.literal("原样保留"));

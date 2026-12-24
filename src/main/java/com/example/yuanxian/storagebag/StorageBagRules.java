@@ -18,7 +18,6 @@ import java.util.Map;
 
 public final class StorageBagRules {
     public static final int COLUMNS = 9;
-    public static final int PAGE_ROWS = 6;
 
     public enum Kind {
         MATERIAL("material"), GENERAL("general"), MANUAL("manual");
