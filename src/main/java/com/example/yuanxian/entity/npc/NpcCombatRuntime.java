@@ -53,7 +53,7 @@ public final class NpcCombatRuntime {
         if (epoch < 0) return false;
         npc.combatEpoch = epoch;
         var profile = sim.combatProfile(person.id()).orElseThrow();
-        // 装备已按人物当前境界投影。战斗快照中的旧武器不能覆盖突破后的新剑。
+        // 装备已按人物当前境界投影。战斗快照中的旧武器不能覆盖这次配发的兵器。
         npc.setHealth((float) Math.min(npc.getMaxHealth(), profile.health()));
         npc.combatLastAttacker = profile.lastAttacker();
         npc.combatLastDamageTick = profile.lastDamageTick();

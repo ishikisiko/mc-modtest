@@ -32,7 +32,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 
 /**
  * Humanoid body shared by summoned cultivators and ledger projections. Server AI submits
- * basic sword intents to CombatSessionManager; the shared executor owns timing and damage.
+ * basic weapon intents to CombatSessionManager; the shared executor owns timing and damage.
  * A managed ledger body is temporary: identity, equipment and losses belong to WorldSim.
  * Copies of avatar NBT are refused by WorldSimAvatars, and stale leases cannot submit results.
  *

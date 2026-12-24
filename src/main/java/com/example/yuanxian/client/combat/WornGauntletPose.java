@@ -27,7 +27,13 @@ final class WornGauntletPose {
         float slimInset = slim ? side(arm) * 0.5F * PIXEL : 0.0F;
         return new Matrix4f()
                 .translation(centerX(arm, slim) + slimInset, HAND_Y, 0.0F)
-                .scale(side(arm) * 0.5F, 0.5F, 0.5F)
+                .mul(itemOnGrip(arm, 1, gripPixels));
+    }
+
+    static Matrix4f itemOnGrip(HumanoidArm arm, float modelScale, Vector3f gripPixels) {
+        float scale = 0.5F / modelScale;
+        return new Matrix4f()
+                .scale(side(arm) * scale, scale, scale)
                 .translate(-gripPixels.x * PIXEL, -gripPixels.y * PIXEL, -gripPixels.z * PIXEL);
     }
 

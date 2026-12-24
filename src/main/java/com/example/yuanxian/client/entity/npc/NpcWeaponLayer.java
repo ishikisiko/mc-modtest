@@ -12,10 +12,6 @@ public final class NpcWeaponLayer<T extends NpcEntity> extends RenderLayer<T, Np
     @Override public void render(PoseStack poses, MultiBufferSource buffers, int light, T npc,
             float limbSwing, float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
         if (npc.isInvisible() || npc.getMainHandItem().isEmpty()) return;
-        poses.pushPose();
-        var model = getParentModel();
-        model.applyGrip(poses, npc.combatEngaged() || npc.combatState().contains("move") ? "grip_right" : "sword_stowed");
-        NpcHeldWeapon.render(npc, poses, buffers, light, model.modelScale());
-        poses.popPose();
+        NpcHeldWeapon.render(npc, getParentModel(), poses, buffers, light);
     }
 }

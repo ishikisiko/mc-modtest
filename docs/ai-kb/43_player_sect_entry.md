@@ -24,7 +24,7 @@
 
 - 三档新档的 20 座开档宗门共用 `OpeningSectPlanner` 产出的名次、山门与蓝图。六个建筑系列各有三级，至少两组按主宗、总舵、分宗关联。命簿保存直接上级和传承来源，借阅、授业、晋升与继任均以主宗的传承为准。
 - `config/yuanxian-founding-sites.toml` 中的 `founding_sites.branch`、`founding_sites.headquarters` 和 `founding_sites.main` 各接受 `region` 与 `style`。州的等级和系列 ID 会在新世界选址时校验，已有存档读取自己的冻结选择。
-- 三处创宗位在 `SectSite` 标为 `foundingOnly`。它们进入结构避让和独立的接路检查。地形塑形、山门施工、道路铺设和命簿开档均使用开档名单。命簿人口规模由原人口档提供，开档时根据宗门数量为各宗配齐最低人数。
+- 三处创宗位在 `SectSite` 标为 `foundingOnly`。它们进入结构避让和独立的接路检查。地形塑形、山门施工、道路铺设和命簿开档均使用开档名单。规划大陆按 `world_sim/rules.json` 的每宗人数和每州散修数计算人口规模，固定店员另计。
 
 当前0.125.0的宗务浮动奖励、贡献消费、六套琳琅阁与江湖任务见[宗门贡献与江湖声望](../features/sect-merit-jianghu-reputation.md)。命簿格式17、网络协议72；贡献与声望由原玩家记录保存，奖励在接取时冻结，实际库存提交成功后才结算。
 

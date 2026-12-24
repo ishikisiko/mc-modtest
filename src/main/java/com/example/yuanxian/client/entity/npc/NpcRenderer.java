@@ -249,14 +249,33 @@ public class NpcRenderer<T extends NpcEntity> extends MobRenderer<T, NpcModel<T>
     private static <T extends NpcEntity> Map<String, Loaded<T>> loadAll(
             EntityRendererProvider.Context context, ResourceLocation npcId, List<String> looks) {
         Map<String, Loaded<T>> loaded = new LinkedHashMap<>();
+        var martial = weaponClips(context.getResourceManager(), npcId);
         for (String look : withDefault(looks)) {
-            loaded.put(look, load(context, npcId, look));
+            loaded.put(look, load(context, npcId, look, martial.getOrDefault(look, Map.of())));
         }
         return Map.copyOf(loaded);
     }
 
+    /** 关节和落脚点相同的外观共用枪、拳动作。外观自己的动作文件仍然可以逐招覆盖。 */
+    private static Map<String, Map<String, AnimationDefinition>> weaponClips(ResourceManager resources,
+            ResourceLocation npcId) {
+        var location = npcId.withPath("npc/" + npcId.getPath() + "_martial.json");
+        var groups = readJson(resources, location).getAsJsonArray("groups");
+        Map<String, Map<String, AnimationDefinition>> result = new LinkedHashMap<>();
+        for (var row : groups) {
+            var group = row.getAsJsonObject();
+            var animation = BeastAnimationFile.parse(assetPath(location), npcId, group.getAsJsonObject("animation"));
+            var definitions = animation.toAnimationDefinitions();
+            for (var name : group.getAsJsonArray("looks")) {
+                if (result.putIfAbsent(name.getAsString(), definitions) != null)
+                    throw new BeastDataException(assetPath(location), "looks", "外观动作重复：" + name);
+            }
+        }
+        return result;
+    }
+
     private static <T extends NpcEntity> Loaded<T> load(EntityRendererProvider.Context context, ResourceLocation npcId,
-            String look) {
+            String look, Map<String, AnimationDefinition> martial) {
         ResourceManager resources = context.getResourceManager();
         BeastModelFile modelFile = readModel(resources, npcId, look);
         ResourceLocation animationLocation = animationFile(npcId, look);
@@ -264,7 +283,8 @@ public class NpcRenderer<T extends NpcEntity> extends MobRenderer<T, NpcModel<T>
         BeastAnimationFile animations = BeastAnimationFile.parse(animationPath, npcId,
                 NpcResourceReference.resolve(animationLocation, id -> readJson(resources, id)));
         check(animationPath, modelFile, animations);
-        Map<String, AnimationDefinition> clips = animations.toAnimationDefinitions();
+        Map<String, AnimationDefinition> clips = new LinkedHashMap<>(martial);
+        clips.putAll(animations.toAnimationDefinitions());
         double footSpeed = BeastGait.plantedFootSpeed(modelFile, animations.clip(NpcEntity.WALK_CLIP).orElseThrow());
         float walkRate = walkRate(footSpeed);
         LOGGER.info("NPC {} look {}: scale {}, walk rate {} (planted foot {} blocks per clip second)",

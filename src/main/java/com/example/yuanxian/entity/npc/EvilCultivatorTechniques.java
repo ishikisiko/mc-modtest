@@ -67,17 +67,18 @@ final class EvilCultivatorTechniques {
 
     static NpcSkillLoadout birthLoadout(EvilCultivatorEntity npc) {
         var tier = EvilCultivatorRules.get().tier(npc.prodigy());
+        var style = new AttackStyle(NpcEquipment.family(npc), null);
         var eligible = publicTechniques(npc.registryAccess()).stream()
-                .filter(entry -> entry.grade() <= tier.learnedMaxGrade() && entry.matches(AttackStyle.SWORD))
+                .filter(entry -> entry.grade() <= tier.learnedMaxGrade() && entry.matches(style))
                 .filter(entry -> CombatCaster.eligible(npc, entry.definition()))
                 .toList();
         var core = best(eligible.stream().filter(entry -> entry.definition().isCore()
                 && HeartTechniques.slot(entry.definition()) == Slot.SPIRIT).toList(), npc.getRandom());
-        var swordArt = best(eligible.stream().filter(entry -> entry.definition().category() == TechniqueCategory.ACTIVE
+        var weaponArt = best(eligible.stream().filter(entry -> entry.definition().category() == TechniqueCategory.ACTIVE
                 && NpcSkillRuntime.executable(entry.id(), entry.definition())).toList(), npc.getRandom());
         var learned = new ArrayList<NpcSkillLoadout.Learned>();
         core.ifPresent(entry -> learned.add(new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), false, 1)));
-        swordArt.ifPresent(entry -> learned.add(new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), true, 0)));
+        weaponArt.ifPresent(entry -> learned.add(new NpcSkillLoadout.Learned(entry.id().toString(), tier.startingMastery(), true, 0)));
         var defense = eligible.stream().filter(entry -> entry.definition().category() == TechniqueCategory.MOVEMENT
                 && entry.definition().previous().isEmpty()).toList();
         for (boolean guard : List.of(false, true)) {

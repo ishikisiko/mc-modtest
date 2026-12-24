@@ -1,5 +1,7 @@
 # NPC 持剑战斗与命簿伤亡（0.63.0）
 
+0.234.0：正式修士按攻击心法的兵器流派配剑、枪或拳套。没有对应兵器时比较三项资质。邪修出生时按自己的兵器选择可用招式。枪和拳的待机与五段普攻由 `python3 -m tools.npcgen.weapon_clips` 生成，同一骨架的各套外观共用动作。攻击时机、移动、命中和冷却仍由原战斗会话结算。详见[人数和装备](../features/cultivator-population-and-gear-plan.md)。
+
 0.124.0 补充：取物器生成的普通测试修士支持[功法与技能编辑](../features/combat-test-summons.md#功法与技能)。`NpcSkillLoadout` 保存武器、已学功法、熟练度、运行心法及自动优先级；`NpcSkillRuntime` 读取实际身体境界和资质，经 `CombatCaster` 复用 `CombatArtActions`、`CombatSkillActions`、地面身法和已获天赋能力执行器。配置与冷却随身体保存，命簿化身不接收此编辑入口。[相关测试、实际施放与保存检查](../testing/2026-11-09-npc-skill-editor.md)已单独记录。本页下文保留 0.63.0 的初始范围。
 
 0.123.5 补充：[取物器的测试单位召唤](../features/combat-test-summons.md)。测试身体可以独立配置境界、天赋、属性和敌对关系，并沿用本页的正式战斗执行器；普通测试修士不登记命簿。

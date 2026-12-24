@@ -6,6 +6,7 @@ definition, and renders offline previews of them. Run from the repository root:
 ```bash
 python3 -m tools.npcgen build cultivator            # write the four runtime files
 python3 -m tools.npcgen build cultivator --check    # fail when the files on disk differ
+python3 -m tools.npcgen.weapon_clips                # 生成各骨架共用的枪法、拳法待机与五段普攻；--check 只核对
 python3 -m tools.npcgen goldens [--check]           # recolour goldens for NpcSkinComposer
 python3 -m tools.npcgen preview cultivator          # out/preview/cultivator/ (sheets, GIFs, index.html)
 /usr/bin/python3 -m unittest tools.tests.test_npcgen tools.tests.test_npcgen_roles
