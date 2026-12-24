@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 扩展附魔台与篆纹阵
-  parent: index.md
-  position: 56
+  parent: topics/crafting.md
+  position: 70
   icon: yuanxian:seal_table
 item_ids:
   - yuanxian:enchanting_socket

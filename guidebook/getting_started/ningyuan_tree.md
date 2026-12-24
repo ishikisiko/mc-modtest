@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 凝元果树与灵木
-  parent: index.md
-  position: 70
+  parent: topics/crafting.md
+  position: 40
   icon: yuanxian:ningyuan_sapling
 item_ids:
   - yuanxian:ningyuan_sapling

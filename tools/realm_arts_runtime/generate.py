@@ -218,20 +218,20 @@ def source_data(arts, check):
     write(RESOURCES, lang_path, language_text(before, names), check)
     write(RESOURCES, DATA / "function/realm_arts_books.mcfunction", "\n".join(commands)+"\n", check)
     guides = [
-        ("early_realm_arts.md", "炼气与筑基绝技", 36, ["qi", "foundation"],
+        ("early_realm_arts.md", "炼气与筑基绝技", 20, ["qi", "foundation"],
          "炼气黄阶绝技的秘籍可在工作台制作。东荒天衡殿的拍卖厅会从玄、地、天阶炼气秘籍中随机选书上拍。"
          "筑基秘籍可到灵岳、北原的天衡殿购买或竞拍。"),
-        ("golden_core_arts.md", "金丹绝技", 37, ["golden"],
+        ("golden_core_arts.md", "金丹绝技", 60, ["golden"],
          "金丹秘籍可在东海、西漠的天衡殿购买或竞拍。"),
-        ("ascendant_arts.md", "元婴与化神绝技", 38, ["nascent", "spirit"],
+        ("ascendant_arts.md", "元婴与化神绝技", 70, ["nascent", "spirit"],
          "元婴秘籍可在南疆、魔域的天衡殿购买或竞拍。参加中州远征后可在报酬中选择化神秘籍。"),
     ]
     for filename, title, order, tiers, shop in guides:
-        lines = [f"---\nnavigation:\n  title: {title}\n  parent: index.md\n  position: {order}"
+        lines = [f"---\nnavigation:\n  title: {title}\n  parent: topics/combat.md\n  position: {order}"
                  "\n  icon: yuanxian:manual_active_xuan\n---",
                  f"# {title}", shop,
                  "研读秘籍之前先学会对应路线的入门功法。境界决定何时可以学习，黄、玄、地、天品决定研读要求。"
-                 "学成后在 H 菜单绑定绝技，按 R 切换修炼战斗模式，用技能栏的快捷键施放。",
+                 '学成后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「技能」页分配按键，再按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 切换修炼战斗模式施放。',
                  "武器与拳掌的 1X 对应角色的一倍物理攻击，五行的 1X 对应各自的一倍法术伤害基准。"
                  "每段会分别判定命中，较高倍率需满足该招的额外条件。"]
         for tier in tiers:

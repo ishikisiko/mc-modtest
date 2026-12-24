@@ -1,8 +1,8 @@
 ---
 navigation:
   title: Exploration, Realms and the Town Guide
-  parent: index.md
-  position: 40
+  parent: topics/wilds.md
+  position: 10
   icon: minecraft:compass
 ---
 # Exploration, Realms and the Town Guide

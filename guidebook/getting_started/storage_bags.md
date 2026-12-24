@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 储物袋
-  parent: index.md
-  position: 56
+  parent: topics/supplies.md
+  position: 30
   icon: yuanxian:storage_bag_material_qi_refining
 ---
 

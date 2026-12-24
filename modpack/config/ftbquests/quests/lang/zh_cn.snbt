@@ -59,7 +59,7 @@
 	quest.5958010100000006.quest_desc: [
 		"材料是 6 个铜锭、1 个铁锭和 1 座熔炉。"
 		"工作台第一行放铜、铁、铜，第二行放铜、熔炉、铜，第三行左右两格放铜。"
-		"丹炉烧的是下品灵石，不用煤。"
+		"铜锭不够可以找城里的铁匠买。丹炉烧的是下品灵石，不用煤。"
 		""
 		"&7点下面的书，打开指南「丹炉与丹药」。"
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/alchemy.md\",\"tooltip\":\"打开「丹炉与丹药」\"}"
@@ -133,8 +133,8 @@
 		"炼器鼎用锻造台加 1 颗下品灵石合成。玄铁镐要 3 枚玄铁锭。"
 		"做成后回「行迹」领奖励。"
 		""
-		"&7点下面的书，打开指南「锻造、玄铁甲与炼灵」。"
-		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「锻造、玄铁甲与炼灵」\"}"
+		"&7点下面的书，打开指南「炼器、修补与炼灵」。"
+		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/forging.md\",\"tooltip\":\"打开「炼器、修补与炼灵」\"}"
 	]
 	quest.595801010000000E.title: "第一张镇步符"
 	quest.595801010000000E.quest_subtitle: "学制符"
@@ -171,7 +171,7 @@
 	quest.5958010100000011.title: "拜入宗门"
 	quest.5958010100000011.quest_subtitle: "找守山执事"
 	quest.5958010100000011.quest_desc: [
-		"在修仙面板「天下」页找附近的宗门。小宗门觉醒灵根就能进，名门大派要筑基甚至金丹。"
+		"在修仙面板「天下」打开舆图，青色山门标记就是宗门，点一下可以追踪。小宗门觉醒灵根就能进，名门大派要筑基甚至金丹。"
 		"到山门找守山执事，右键交谈，会列出入门条件和你还差什么。"
 		"加入后可以接宗门任务、攒贡献，到藏经阁借阅功法。"
 		""

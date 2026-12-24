@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.229.0
+
+- 新增原版进度页「修行之始」，从觉醒灵根、开脉丹一路记到筑基、结丹、结婴和化神，也记玄铁镐、回灵丹、镇步符、第一门招式和拜入宗门。老角色登录时会补上已经达到的部分。
+- 附带 FTB Quests 任务书第一章「凡人到筑基」，共 17 个任务，6 个选做。任务文件在 `modpack/`，不在模组里。源仙不依赖 FTB，没装也能照常玩。
+- 整合包可以用两种新的进度条件 `yuanxian:cultivation` 和 `yuanxian:milestone` 写自己的进度和任务。
+- 手册新增「从凡人到筑基」，九步写清先做什么、要备多少材料。首页改成按「卡在哪」找页，其余页面归进修炼、战斗、制作、城镇与宗门、野外与古迹、查配方与管物资六组。
+- 手册补上开脉丹的做法、出生城四个人各能帮什么，以及资质书和灵果的配方。修仙面板的页名、按键和页面名称对齐了游戏里的写法，「高级武技」去掉了英文对照。
+
 ## 0.228.0
 
 - 18 种宗门布局统一接到周围地面。以前山门外的官道架在半空，两侧直落几十格，地块边缘还有一圈笔直的坑壁。现在谷底与外面齐平，边缘散进原来的山坡，沿官道走到山门，两边都是实地。

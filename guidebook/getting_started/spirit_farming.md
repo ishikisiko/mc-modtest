@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 灵土与六味药材
-  parent: index.md
-  position: 42
+  parent: topics/crafting.md
+  position: 30
   icon: yuanxian:spirit_soil
 ---
 

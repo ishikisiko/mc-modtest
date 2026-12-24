@@ -581,8 +581,9 @@ class GuideMECultivationGuideValidator:
                 if base_path == "index.md":
                     if parent is not None:
                         self.error(location, "index navigation must not declare a parent")
-                elif parent != "index.md":
-                    self.error(location, "detail navigation.parent must be index.md")
+                elif parent != "index.md" and (base_path.startswith("topics/")
+                        or not str(parent).startswith("topics/") or parent not in pages):
+                    self.error(location, "navigation.parent must be index.md or an existing topics page")
 
             base_path = path.removeprefix("_en_us/")
             item_ids = _string_set(page.frontmatter.get("item_ids"))

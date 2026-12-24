@@ -6,7 +6,7 @@
 
 根目录 `guidebook/` 是唯一 Markdown 来源。`yxGuidebook` 整理页面与插图，完整 JAR 的 `processResources` 和整合包的 `yxGuide` 都使用 `assets/yuanxian/guides/yuanxian/cultivation/` 路径。单独构建 `guide.zip` 无需生成世界或建筑。整合包可在[外观目录](../features/yuanxian-content-packs.md)覆盖指定页面，不在 `src/main/resources` 维护镜像。
 
-- `guidebook/index.md` 按玩家需要组织入口；各章使用 `navigation.title/parent/position/icon` 加入目录。
+- `guidebook/index.md` 按玩家卡在哪一步给出入口，新玩家先看 `getting_started/route.md`。`topics/` 下的六个分组页挂在首页，其余章节用 `navigation.parent` 挂到对应分组，`position` 只在组内排序。任务书会点开指南页，页面改名或移动时同步改[任务书](../features/journey-and-quest-book.md)。
 - 已有 `_en_us/` 兼容翻译保留并修正过时事实；新章节只编写中文，不要求新增英文镜像。
 - 开局、天命与技能、修炼、筑基、金丹雷劫、炼丹、种植、炼器、附魔、仙纹图书馆、制符、灵石、舆图宗门、御剑、遗迹和敌人均有对应章节。当前玩家可修至化神后期。「查询配方与材料来源」串起制作、采集和获取路线；[街市、订单、特供与寻书](../../guidebook/getting_started/commerce.md)解释街摊、州城和宗门柜台的操作。
 - [八州地标](../../guidebook/getting_started/capital_landmarks.md)以城镇地图的服务点为参照，按州说明位置、材料和使用条件。天露、双味暖膳、定潮灵水和功法残卷通过 `item_ids` 关联此页。[州城兽潮与城门](../../guidebook/getting_started/beast_tide.md)说明受袭城门、绞盘、战报定位、补给和管理员指令。调整城门、地标或服务点时，对照正式城镇数据更新方位和距离。

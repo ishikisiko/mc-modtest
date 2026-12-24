@@ -9,27 +9,20 @@ item_ids:
 
 # 修行入门录
 
-想试试炼器、炼丹或制符，可以先到「行迹」选择[入门任务](./getting_started/first_steps.md)。点「追踪」后，工位上会标出下一步要用的按钮或槽位。
+第一次玩，先看[从凡人到筑基](./getting_started/route.md)，照着九步做就能筑基。
 
-修行从[入门仪式](./getting_started/initiation.md)开始：在修炼页觉醒或到碑前测灵，自动学会《基础吐纳诀》，确认先天气运，随后[打坐积累修为与稳定度，再冲关](./getting_started/cultivation_loop.md)。本书中的按键组件显示你的当前设置；设置过自定义键位后，应以组件显示为准。
+卡住了可以直接找对应的页：
 
-## 按需要查找
+- 不知道怎么觉醒，或者没学到《基础吐纳诀》：[入门仪式](./getting_started/initiation.md)
+- 打坐到炼气三层就停了：要服[开脉丹](./getting_started/alchemy.md#开脉丹怎么做)。每层的条件见[打坐与冲关](./getting_started/cultivation_loop.md)
+- 灵石不够：[灵石、灵石袋与兑换](./getting_started/spirit_stones.md)
+- 炼丹、炼器资质不够：[提高资质](./getting_started/fates_and_skills.md#提高资质)
+- 不知道东西从哪来：[查询配方与材料来源](./getting_started/finding_items.md)
+- 找不到城、店铺或宗门：[舆图、宗门与居民交易](./getting_started/world_and_sects.md)
 
-- 开始修行：[开局与入门任务](./getting_started/first_steps.md)、[入门仪式](./getting_started/initiation.md)、[天命、技艺与技能分配](./getting_started/fates_and_skills.md)。
-- 提升境界：[打坐与冲关](./getting_started/cultivation_loop.md)、[筑基与补全根基](./getting_started/foundation_pills.md)、[天道筑基与金丹雷劫](./getting_started/tribulation.md)。
-- 查物品和装备：[查询配方与材料来源](./getting_started/finding_items.md)、[锻造、补铸与炼灵](./getting_started/forging.md)、[储物袋](./getting_started/storage_bags.md)。
-- 调整装备附魔：[扩展附魔台和篆纹阵](./getting_started/seal_array.md)、[仙纹图书馆](./getting_started/cangwen_array.md)。
-- 准备丹药：[丹炉与丹药](./getting_started/alchemy.md)、[青铜丹炉阵](./getting_started/alchemy_array.md)、[灵土与六味药材](./getting_started/spirit_farming.md)、[凝元果树与灵木](./getting_started/ningyuan_tree.md)。
-- 制作符箓：[朱纹制符案与战斗符](./getting_started/talismans.md)。
-- 战斗与远行：[闪身、护身与韧性](./getting_started/movement.md)、[高级武技](./getting_started/advanced_arts.md)、[太白剑脉绝技](./getting_started/locked_sword_arts.md)、[五行法修](./getting_started/elemental_arts.md)、[御剑飞行](./getting_started/flying_swords.md)。
-- 寻找城市和宗门：[舆图、宗门与居民交易](./getting_started/world_and_sects.md)、[探索、境界与城镇向导](./getting_started/exploration.md)。
-- 到达州城后：[八州地标](./getting_started/capital_landmarks.md)、[街市、订单、特供与寻书](./getting_started/commerce.md)、[州城兽潮与城门](./getting_started/beast_tide.md)。
-- 整理修炼物资：[灵石、灵石袋与兑换](./getting_started/spirit_stones.md)。
-- 生产与物流：[灵膳与厨房](./getting_started/kitchen.md)、[采掘站](./getting_started/mine_station.md)、[凝晶](./getting_started/spirit_condensation.md)、[物流与傀儡](./getting_started/logistics.md)、[空间法阵](./getting_started/space_array.md)。
-- 辨认敌人：[野外历练与战利品](./getting_started/wilderness_roster.md)、[行尸与骸弓](./getting_started/undead_roster.md)。
-- 探索危险地点：[遗迹与雷角山君](./getting_started/ruins_and_bosses.md)。
+书里的按键会跟着你的键位设置变。
 
-## 全部章节
+## 目录
 
 <SubPages icons={true} />
 

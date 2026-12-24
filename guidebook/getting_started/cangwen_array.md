@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 仙纹图书馆 · 藏纹阵枢
-  parent: index.md
-  position: 57
+  parent: topics/crafting.md
+  position: 80
   icon: yuanxian:library_port
 item_ids:
   - yuanxian:library_port

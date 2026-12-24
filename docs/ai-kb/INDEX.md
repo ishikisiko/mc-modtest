@@ -91,6 +91,8 @@ Test evidence: [Historical Modal runner verification](../testing/2026-10-14-moda
 
 Topic notes: [Plaque Frame Brief](plaque-frame-brief.md), [Plaque Inscription Style](plaque-inscription-style.md). Reference material under [`references/`](references/), [`style_guides/`](style_guides/), [`examples/`](examples/).
 
+修行进度与 FTB 任务书：[进度条件、任务书源文件和安装方法](../features/journey-and-quest-book.md)。
+
 洲域与城镇入场报幕：[居中洲名、竖排城名、进入确认与重复冷却](../features/region-entry.md)。
 
 

@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 筑基、金丹与化神雷劫
-  parent: index.md
-  position: 25
+  parent: topics/cultivation.md
+  position: 50
   icon: minecraft:lightning_rod
 ---
 

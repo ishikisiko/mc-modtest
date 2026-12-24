@@ -2,9 +2,9 @@
 title: 空间法阵阵台
 navigation:
   title: 空间法阵阵台
-  parent: index.md
+  parent: topics/crafting.md
   icon: yuanxian:space_array_core
-  position: 112
+  position: 120
 item_ids:
   - yuanxian:space_array_core
   - yuanxian:space_array_pillar_base

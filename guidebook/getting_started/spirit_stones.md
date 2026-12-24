@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 灵石、灵石袋与兑换
-  parent: index.md
-  position: 60
+  parent: topics/supplies.md
+  position: 20
   icon: yuanxian:spirit_stone_bag
 item_ids:
   - yuanxian:spirit_stone_bag

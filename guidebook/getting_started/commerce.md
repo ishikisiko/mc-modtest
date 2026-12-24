@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 街市、订单、特供与寻书
-  parent: index.md
-  position: 66
+  parent: topics/towns.md
+  position: 20
   icon: minecraft:writable_book
 ---
 

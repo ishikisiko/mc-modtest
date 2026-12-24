@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 打坐与冲关
-  parent: index.md
-  position: 20
+  parent: topics/cultivation.md
+  position: 30
   icon: yuanxian:low_grade_spirit_stone
 item_ids:
   - yuanxian:low_grade_spirit_stone
@@ -25,7 +25,9 @@ item_ids:
 
 # 打坐与冲关
 
-下列按键由你的当前键位设置动态显示，不应把默认字母当作固定操作：
+最省事的修法：站稳，按 <KeyBind id="key.yuanxian.start_normal_meditation" /> 打坐，一直等到自动收功。能自动突破的阶段会连着往上升。炼气三层和六层会停下来，各服一颗[开脉丹](./alchemy.md#开脉丹怎么做)再继续。炼气九层停下后选择[服筑基丹](./foundation_pills.md)或[渡雷劫](./tribulation.md)。
+
+按键（跟随你的键位设置）：
 
 - 打开“内视 / 修炼 / 功法”修仙面板：<KeyBind id="key.yuanxian.open_cultivation_profile" />
 - 开始普通打坐：<KeyBind id="key.yuanxian.start_normal_meditation" />

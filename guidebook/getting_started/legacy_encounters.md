@@ -1,13 +1,13 @@
 ---
 navigation:
   title: 遗迹传承
-  parent: index.md
-  position: 44
+  parent: topics/combat.md
+  position: 80
   icon: yuanxian:guiyan_sword
 ---
 # 四组遗迹传承
 
-四门功法都需炼气四层，研读后在 H → 技能中分配，按 R 进入修炼战斗模式。再次按相同技能键可召回飞剑、返回残影或收回镇岳尺；潜行施放伏火诀会引爆已有火种。
+四门功法都需炼气四层，研读后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「技能」页分配按键，按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 进入修炼战斗模式。再次按相同技能键可召回飞剑、返回残影或收回镇岳尺；潜行施放伏火诀会引爆已有火种。
 
 ## 游剑妖
 

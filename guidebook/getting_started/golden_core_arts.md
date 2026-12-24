@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 金丹绝技
-  parent: index.md
-  position: 37
+  parent: topics/combat.md
+  position: 60
   icon: yuanxian:manual_active_xuan
 ---
 
@@ -10,7 +10,7 @@ navigation:
 
 金丹秘籍可在东海、西漠的天衡殿购买或竞拍。
 
-研读秘籍之前先学会对应路线的入门功法。境界决定何时可以学习，黄、玄、地、天品决定研读要求。学成后在 H 菜单绑定绝技，按 R 切换修炼战斗模式，用技能栏的快捷键施放。
+研读秘籍之前先学会对应路线的入门功法。境界决定何时可以学习，黄、玄、地、天品决定研读要求。学成后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「技能」页分配按键，再按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 切换修炼战斗模式施放。
 
 武器与拳掌的 1X 对应角色的一倍物理攻击，五行的 1X 对应各自的一倍法术伤害基准。每段会分别判定命中，较高倍率需满足该招的额外条件。
 

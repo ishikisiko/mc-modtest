@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 州城兽潮与城门
-  parent: index.md
-  position: 68
+  parent: topics/towns.md
+  position: 40
   icon: minecraft:shield
 ---
 

@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 行尸与骸弓
-  parent: index.md
-  position: 85
+  parent: topics/wilds.md
+  position: 30
   icon: minecraft:bone
 ---
 

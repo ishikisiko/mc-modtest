@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 野外历练与战利品
-  parent: index.md
-  position: 80
+  parent: topics/wilds.md
+  position: 20
   icon: yuanxian:qingfeng_sword
 ---
 

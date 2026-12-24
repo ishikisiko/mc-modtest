@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 八州地标
-  parent: index.md
-  position: 67
+  parent: topics/towns.md
+  position: 30
   icon: yuanxian:tide_spirit_water
 item_ids:
   - yuanxian:heavenly_dew

@@ -1,7 +1,7 @@
 ---
 navigation:
   title: Initiation
-  parent: index.md
+  parent: topics/cultivation.md
   position: 10
   icon: yuanxian:spirit_testing_stele
 item_ids:

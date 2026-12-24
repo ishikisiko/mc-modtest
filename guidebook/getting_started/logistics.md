@@ -2,9 +2,9 @@
 title: 传输管与物流接口
 navigation:
   title: 传输管与物流接口
-  parent: index.md
+  parent: topics/crafting.md
   icon: yuanxian:transport_pipe
-  position: 111
+  position: 110
 item_ids:
   - yuanxian:logistics_capacity
   - yuanxian:logistics_filter

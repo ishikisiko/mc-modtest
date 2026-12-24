@@ -1,8 +1,8 @@
 ---
 navigation:
-  title: 锻造、组装与辅助火
-  parent: index.md
-  position: 55
+  title: 炼器、修补与炼灵
+  parent: topics/crafting.md
+  position: 50
   icon: yuanxian:forging_table
 item_ids:
   - yuanxian:forging_array_controller
@@ -16,7 +16,7 @@ item_ids:
   - yuanxian:forging_array_balance_beam
 ---
 
-# 锻造、组装与辅助火
+# 炼器、修补与炼灵
 
 普通炼器鼎负责起坯，也能自动制作标准成品。手工路线还需要加热窑、锻器台、淬火水槽和组装台。玄枢多方块炼器鼎支持直接锻造成品，也提供装备炼灵和辅助火精炼。
 

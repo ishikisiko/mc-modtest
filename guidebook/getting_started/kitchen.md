@@ -2,9 +2,9 @@
 title: 灵膳与厨房
 navigation:
   title: 灵膳与厨房
-  parent: index.md
+  parent: topics/crafting.md
   icon: yuanxian:kitchen_beef_noodles
-  position: 110
+  position: 90
 item_ids:
   - yuanxian:kitchen_board
   - yuanxian:kitchen_ginger

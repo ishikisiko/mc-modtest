@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 太白剑脉绝技
-  parent: index.md
-  position: 36
+  parent: topics/combat.md
+  position: 50
   icon: yuanxian:qingfeng_sword
 ---
 # 太白剑脉绝技

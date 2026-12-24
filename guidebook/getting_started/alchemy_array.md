@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 丹炉阵与扩建
-  parent: index.md
-  position: 35
+  parent: topics/crafting.md
+  position: 20
   icon: yuanxian:alchemy_array_controller
 item_ids:
   - yuanxian:alchemy_array_controller

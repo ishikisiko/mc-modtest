@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 闪身、护身与韧性
-  parent: index.md
-  position: 34
+  parent: topics/combat.md
+  position: 10
   icon: yuanxian:manual_movement_huang
 ---
 # 闪身、护身与韧性

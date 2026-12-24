@@ -240,7 +240,7 @@ def outputs():
     emit('assets/yuanxian/lang/zh_cn.json',lang)
     commands=['# 给予验收物品，不改变境界和学习状态']+['give @s yuanxian:'+i['id'] for i in c['items']]+['yuanxian cultivation manual @s yuanxian:'+a['id'] for a in c['arts']]+['give @s yuanxian:'+m['id']+'_spawn_egg' for m in c['mobs']]
     raw('data/yuanxian/function/legacy_encounters_kit.mcfunction',('\n'.join(commands)+'\n').encode())
-    guide='---\nnavigation:\n  title: 遗迹传承\n  parent: index.md\n  position: 44\n  icon: yuanxian:guiyan_sword\n---\n# 四组遗迹传承\n\n四门功法都需炼气四层，研读后在 H → 技能中分配，按 R 进入修炼战斗模式。再次按相同技能键可召回飞剑、返回残影或收回镇岳尺；潜行施放伏火诀会引爆已有火种。\n\n'
+    guide='---\nnavigation:\n  title: 遗迹传承\n  parent: topics/combat.md\n  position: 80\n  icon: yuanxian:guiyan_sword\n---\n# 四组遗迹传承\n\n四门功法都需炼气四层，研读后打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，在「技能」页分配按键，按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 进入修炼战斗模式。再次按相同技能键可召回飞剑、返回残影或收回镇岳尺；潜行施放伏火诀会引爆已有火种。\n\n'
     for m,a,item in zip(c['mobs'],c['arts'],c['items']):
         guide+=f'## {m["name"]}\n\n{m["role"]}\n\n{a["name"]}：{a["description"]}\n\n{item["name"]}：{item["description"]}\n\n'
     guide+='剑痕碑与镇岳碑在主世界新生成的森林、平原、草甸和针叶林小遗迹内出现。完成对应守护者试炼后用纸拓印。照影妖出现在沼泽和河岸，水显绢卷在水中右键可得到分影步秘籍。吞火蟾出现在恶地和热带草原，余焰丹砂可以用来制作赤玉葫芦。\n\n四门传承秘籍都可以通过天衡殿的「暗市遗迹寻访」获得。到东海、西漠、南疆、魔域或中州，打开琳琅阁的「寻书订购」查看所需商行信誉和费用。\n\n归燕剑可在炼器 JEI 页查询起坯材料。其余三件器物的工作台配方如下。\n\n'+''.join('<Recipe id="yuanxian:'+i['id']+'" />\n\n' for i in c['items'] if i['id']!='guiyan_sword')

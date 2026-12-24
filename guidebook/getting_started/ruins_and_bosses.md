@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 遗迹与雷角山君
-  parent: index.md
-  position: 75
+  parent: topics/wilds.md
+  position: 40
   icon: minecraft:chiseled_stone_bricks
 ---
 

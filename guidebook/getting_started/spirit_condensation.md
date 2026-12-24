@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 聚灵阵凝晶扩展
-  parent: index.md
-  position: 61
+  parent: topics/cultivation.md
+  position: 60
   icon: yuanxian:bronze_condenser
 item_ids:
   - yuanxian:bronze_condenser

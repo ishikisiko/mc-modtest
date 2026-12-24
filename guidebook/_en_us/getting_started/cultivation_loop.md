@@ -1,8 +1,8 @@
 ---
 navigation:
   title: Cultivation Loop
-  parent: index.md
-  position: 20
+  parent: topics/cultivation.md
+  position: 30
   icon: yuanxian:low_grade_spirit_stone
 item_ids:
   - yuanxian:low_grade_spirit_stone

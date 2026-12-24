@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 制符案、拓符阵与符箓
-  parent: index.md
-  position: 58
+  parent: topics/crafting.md
+  position: 60
   icon: yuanxian:talisman_desk
 item_ids:
   - yuanxian:talisman_array_core
@@ -83,7 +83,7 @@ item_ids:
 
 悬停查看成符的实际强度。激活一张符消耗 2 点灵力，这种符进入 0.6 秒冷却。不同符式可以接连施放，同一符式的各境界和品质共用计时。开局获得的[入矿符](./first_steps.md)不耗灵力。引雷符与镇步符共用地符数量限制，地符会在玩家离开维度或所在区块卸载时清理。
 
-制符资质与炼丹、炼器独立，在修仙面板「技艺」查看。品质在本张符开始时确定，换人、重开界面或暂停不会重抽。[金丹雷劫](./tribulation.md)中允许使用符箓，但仍遵守原有消耗、冷却和落点条件。
+制符资质与炼丹、炼器独立，在修仙面板「资质」页查看。品质在本张符开始时确定，换人、重开界面或暂停不会重抽。[金丹雷劫](./tribulation.md)中允许使用符箓，但仍遵守原有消耗、冷却和落点条件。
 
 ## 速用格与丹符轮盘
 

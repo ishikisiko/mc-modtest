@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 探索、境界与城镇向导
-  parent: index.md
-  position: 40
+  parent: topics/wilds.md
+  position: 10
   icon: minecraft:compass
 ---
 # 探索、境界与城镇向导
@@ -37,7 +37,7 @@ navigation:
 
 ## 江湖榜远征
 
-到千机阁江湖榜第二页接取山寨清剿或兽巢讨伐，按 H 打开行迹，选择进入远征。输入 `/expedition status` 可查本轮粮车或岩柱厅的方位，以及归程台的位置。暂离后再进入，仍是同一张图。
+到千机阁江湖榜第二页接取山寨清剿或兽巢讨伐，按 <KeyBind id="key.yuanxian.open_cultivation_profile" /> 打开修仙面板，在「行迹」里选择进入远征。输入 `/expedition status` 可查本轮粮车或岩柱厅的方位，以及归程台的位置。暂离后再进入，仍是同一张图。
 
 清除必经守敌后，按进度条的提示找到归程台，右击磁石验核，回榜领取报酬。下次自己接同一委托，地图会换一种布局。
 

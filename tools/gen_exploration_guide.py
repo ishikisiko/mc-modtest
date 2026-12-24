@@ -15,7 +15,7 @@ def outputs(root=ROOT):
         words = json.loads((root/f'src/main/resources/assets/yuanxian/lang/{lang}.json').read_text())
         zh = lang == 'zh_cn'
         title = '探索、境界与城镇向导' if zh else 'Exploration, Realms and the Town Guide'
-        lines = ['---', 'navigation:', f'  title: {title}', '  parent: index.md', '  position: 40',
+        lines = ['---', 'navigation:', f'  title: {title}', '  parent: topics/wilds.md', '  position: 10',
                  '  icon: minecraft:compass', '---', f'# {title}', '',
                  ('路线建议：凡人安家，炼气探索主世界，筑基深入下界，金丹准备末地。默认允许境界不足提前进入，装备、药水、地形和技巧也影响结果；管理员可另行启用传送门门槛。'
                   if zh else 'Suggested route: settle as a mortal, explore the Overworld in Qi Refining, venture into the Nether in Foundation, then prepare for the End in Golden Core. Early entry is allowed by default; gear, potions, terrain and skill still matter. Administrators can opt into native portal gates.'), '',
@@ -40,7 +40,7 @@ def outputs(root=ROOT):
                 '在古迹内靠近队友，输入 `/yuanxian dungeon invite 玩家名` 邀请，对方输入 `/yuanxian dungeon accept` 确认。每人至少参加一场战斗，才能共享同时在场的普通战果。首领战需亲自参加。用 `/yuanxian dungeon leave` 退出。', '',
                 '遇到别人已经清过的房间，可右击地面印石补战，取得自己的开箱资格。补战没有额外掉落，已经开过的箱子保留原来的库存。', '',
                 '## 江湖榜远征', '',
-                '到千机阁江湖榜第二页接取山寨清剿或兽巢讨伐，按 H 打开行迹，选择进入远征。输入 `/expedition status` 可查本轮粮车或岩柱厅的方位，以及归程台的位置。暂离后再进入，仍是同一张图。', '',
+                '到千机阁江湖榜第二页接取山寨清剿或兽巢讨伐，按 <KeyBind id="key.yuanxian.open_cultivation_profile" /> 打开修仙面板，在「行迹」里选择进入远征。输入 `/expedition status` 可查本轮粮车或岩柱厅的方位，以及归程台的位置。暂离后再进入，仍是同一张图。', '',
                 '清除必经守敌后，按进度条的提示找到归程台，右击磁石验核，回榜领取报酬。下次自己接同一委托，地图会换一种布局。', '',
             ])
         def realm(k):

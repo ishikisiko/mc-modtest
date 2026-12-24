@@ -1,8 +1,8 @@
 ---
 navigation:
   title: 高级武技 / Advanced Weapon Arts
-  parent: index.md
-  position: 35
+  parent: topics/combat.md
+  position: 30
   icon: yuanxian:qingfeng_sword
 ---
 # 高级武技 / Advanced Weapon Arts
@@ -87,6 +87,6 @@ Guards only protect the first wind-up from frontal attacks, not sustained invuln
 
 ## 已学技能按键分配
 
-按 H 打开「技能」页，先选下方键位，再点已学技能右侧的「分配」。六个技能键默认是 Z、C、X、V、K、M。前两格随武器切换招式，其余留空。可清空选中键、让前两格恢复随武器，或恢复整套默认。绑定同一技能到另一键会移动原绑定。剑气绑定键按住蓄力、松开释放，也可直接使用右键。闪身、护身各有一个独立栏位，详见指南「闪身、护身与韧性」。额外槽位只在分配后显示，仍检查武器、学习和冷却；换键不能绕过共享冷却。
+打开修仙面板 <KeyBind id="key.yuanxian.open_cultivation_profile" />，翻到「技能」页，先选下方键位，再点已学技能右侧的「分配」。六个技能键默认是 Z、C、X、V、K、M。前两格随武器切换招式，其余留空。可清空选中键、让前两格恢复随武器，或恢复整套默认。绑定同一技能到另一键会移动原绑定。剑气绑定键按住蓄力、松开释放，也可直接使用右键。闪身、护身各有一个独立栏位，详见指南「闪身、护身与韧性」。额外槽位只在分配后显示，仍检查武器、学习和冷却；换键不能绕过共享冷却。
 
 按键冲突会在页内提示；可进入「按键设置」更换该槽的物理按键。绑定保存在当前角色，退出或死亡重生后保留；心法、被动和尚无施放入口的功法在「功法」页查看。
