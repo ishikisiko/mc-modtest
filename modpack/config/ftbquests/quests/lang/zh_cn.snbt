@@ -104,13 +104,14 @@
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/cultivation_loop.md\",\"tooltip\":\"打开「打坐与冲关」\"}"
 	]
 	quest.595801010000000B.title: "备好筑基丹"
-	quest.595801010000000B.quest_subtitle: "打算渡雷劫可以不做"
+	quest.595801010000000B.quest_subtitle: "炼的、买的都算"
 	quest.595801010000000B.quest_desc: [
-		"丹方：纸、下品凝元果、聚灵叶、清心莲、下品灵石各 1。"
-		"开炉：下品凝元果、聚灵叶、清心莲各 1，下品灵石 8。每炉只炼一颗。"
+		"背包里有一颗筑基丹就算完成，不限来路。"
+		"&e买&r：江湖声望到 80，城里药铺就卖。大宗门总舵的琳琅阁也能换，先给它供货，把供货档位提上去。"
+		"&e炼&r：丹方用纸、下品凝元果、聚灵叶、清心莲、下品灵石各 1。开炉用下品凝元果、聚灵叶、清心莲各 1，下品灵石 8。每炉只炼一颗。"
 		"凝元果长在凝元果树上，森林、桦木森林和草甸里能找到。"
 		"炼丹资质要到 120。书、聚灵叶、下品灵石合成一阶炼丹资质书，每本加 10 点，加到 100 为止。之后把灵石换成下界石英，做二阶的继续加。"
-		"药铺也卖筑基丹，江湖声望到 80 才能买。"
+		"打算渡雷劫的不用备丹。筑基成功后，这一格会自动点亮。"
 		""
 		"&7点下面的书，打开指南「筑基与补全根基」。"
 		"{\"ftb:custom\":\"image\",\"image_id\":\"item:yuanxian:cultivation_handbook\",\"width\":20,\"height\":20,\"align\":\"left\",\"click_action\":\"run_command:guidemec yuanxian:cultivation open yuanxian:getting_started/foundation_pills.md\",\"tooltip\":\"打开「筑基与补全根基」\"}"

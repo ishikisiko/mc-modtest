@@ -212,8 +212,6 @@
 				id: "yuanxian:pill_zhuji"
 			}
 			id: "595801010000000B"
-			optional: true
-			shape: "rsquare"
 			tasks: [{
 				advancement: "yuanxian:journey/foundation_pill"
 				criterion: ""
@@ -227,6 +225,7 @@
 		{
 			dependencies: [
 				"595801010000000A"
+				"595801010000000B"
 			]
 			disable_toast: true
 			icon: {

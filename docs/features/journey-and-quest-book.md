@@ -5,7 +5,7 @@
 ## 分工
 
 - 进度 `data/yuanxian/advancement/journey/`：21 条，玩家按 L 就能看到。
-- 任务书 `modpack/config/ftbquests/quests/`：做什么、按什么顺序做。目前只有第一章「凡人到筑基」，17 个任务，其中 6 个选做。
+- 任务书 `modpack/config/ftbquests/quests/`：做什么、按什么顺序做。目前只有第一章「凡人到筑基」，17 个任务，其中 5 个选做。
 - 指南 `guidebook/`：每件事具体怎么做。没装 FTB 的玩家看[从凡人到筑基](../../guidebook/getting_started/route.md)，路线相同。
 - 行迹：工位提示、目标标记、远征和秘境。三项入门任务的奖励只在这里发，任务书不设奖励。
 
@@ -25,6 +25,8 @@
 `yuanxian:milestone` 的 `event` 取 `first_pickaxe`、`first_pill`、`first_talisman`、`sect_joined`。前三个对应行迹的入门任务，要亲手做成并从工位取出。
 
 老角色登录时会补发已经达到的进度，补发不弹提示。灵石、丹炉、开脉丹和筑基丹按背包判断，也可以由更高的境界直接算作完成，用掉东西的玩家不会卡住。
+
+筑基丹是筑基的前置，炼的、买的都算。走天道筑基的玩家不用备丹，到筑基初期时「筑基丹」进度由境界条件补上，前置不会卡住。
 
 ## 改任务书
 
