@@ -426,6 +426,38 @@
         reflectTown(target);
     });
 
+    const questFrame = get('quest-frame');
+    const questSource = get('quest-source');
+    const questTabs = {q: get('quest-book'), g: get('quest-guide')};
+    const questPage = questSource.href;
+
+    function reflectQuests(view) {
+        const hash = '#quests?view=' + encodeURI(view);
+        questSource.href = questPage + '#' + encodeURI(view);
+        for (const [kind, tab] of Object.entries(questTabs)) {
+            const current = view.startsWith(kind + '/');
+            if (current) tab.href = hash;
+            if (current) tab.setAttribute('aria-current', 'page');
+            else tab.removeAttribute('aria-current');
+        }
+        if (workbenchSection() === 'quests' && location.hash !== hash) history.replaceState(null, '', hash);
+    }
+
+    function openQuests() {
+        const view = decodeURIComponent(location.hash.split('?view=')[1] || '');
+        const target = questPage + (view ? '#' + encodeURI(view) : '');
+        if (!questFrame.hasAttribute('src')) questFrame.src = target;
+        else if (!view) reflectQuests(decodeURIComponent(new URL(questSource.href).hash.slice(1)));
+        else if (questSource.href !== target) questFrame.contentWindow.location.replace(target);
+    }
+
+    // 任务书页面每次换任务或换指南页都会通知，工作台网址随之指向同一处。
+    window.addEventListener('message', event => {
+        if (event.origin !== location.origin || event.source !== questFrame.contentWindow ||
+                event.data?.type !== 'yuanxian:quest-view') return;
+        reflectQuests(event.data.view);
+    });
+
     function updateView() {
         const section = workbenchSection();
         const previewing = section === 'previews';
@@ -438,11 +470,13 @@
         get('drop-view').hidden = section !== 'drops';
         get('drop-actions').hidden = section !== 'drops';
         get('town-view').hidden = section !== 'towns';
+        get('quest-view').hidden = section !== 'quests';
         for (const link of document.querySelectorAll('.workbench-nav a')) {
             if (link.hash === '#' + section) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         }
         if (section === 'towns') openTown();
+        if (section === 'quests') openQuests();
         if (view.hidden) return;
         view.classList.toggle('preview-workspace', previewing);
         if (previewing) view.classList.remove('with-elemental-player');

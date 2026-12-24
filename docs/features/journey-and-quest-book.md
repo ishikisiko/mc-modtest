@@ -37,4 +37,6 @@
 - 每个任务末尾有一本小书，点击执行 `guidemec yuanxian:cultivation open 页面`，直接翻到对应的指南页，不需要 FTB XMod Compat。指南页改名或移动时，同步改任务里的页名和路径。
 - 没装 XMod Compat 时，点任务里的物品不会打开 JEI，所以材料和工位写在正文里。
 
+改完可以先在工作台的[任务书](https://assets.ishiki333hhh.win/drop-workbench/#quests)页看排版和跳转，生成方法见[工作台说明](../../tools/drop_workbench/README.md#生成网站与图片)。
+
 装到实例：关掉游戏，运行 `python3 devbridge/devhost/devhostctl.py install-overrides modpack`（需要 DevHost 0.3.1，见[推送说明](../../devbridge/README.md#推送源仙客户端分包)），或手动把 `modpack/config/` 覆盖到实例的 `config/`。游戏开着时覆盖后执行 `/ftbquests reload quests`。FTB Quests 和 FTB Library 的许可是保留所有权利，不能放进我们的下载包，由玩家或整合包平台自行安装。

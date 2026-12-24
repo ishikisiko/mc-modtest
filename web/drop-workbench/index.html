@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>源仙工作台</title><meta name="description" content="查阅源仙的功法和学习条件，浏览并编辑怪物掉落，查看州城的游戏生成结果。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237ed7b8' d='M8 18 32 5l24 13v28L32 59 8 46z'/%3E%3Cpath fill='%23172022' d='m32 12 17 10-17 10-17-10zm-3 26v13L15 43V30zm6 0 14-8v13l-14 8z'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/style.css"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/techniques.css"><script defer src="https://assets.ishiki333hhh.win/drop-workbench/app.js"></script><script defer src="https://assets.ishiki333hhh.win/drop-workbench/techniques.js"></script>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>源仙工作台</title><meta name="description" content="查阅源仙的功法和学习条件，浏览并编辑怪物掉落，查看州城的游戏生成结果，核对任务书和指南。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%237ed7b8' d='M8 18 32 5l24 13v28L32 59 8 46z'/%3E%3Cpath fill='%23172022' d='m32 12 17 10-17 10-17-10zm-3 26v13L15 43V30zm6 0 14-8v13l-14 8z'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/style.css"><link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/techniques.css"><script defer src="https://assets.ishiki333hhh.win/drop-workbench/app.js"></script><script defer src="https://assets.ishiki333hhh.win/drop-workbench/techniques.js"></script>
 <link rel="stylesheet" href="https://assets.ishiki333hhh.win/drop-workbench/elemental-player.css"></head>
 <body>
 <header class="topbar">
@@ -9,6 +9,7 @@
     <a id="nav-techniques" href="#techniques">功法</a>
     <a id="nav-previews" href="#previews">招式预览</a>
     <a id="nav-towns" href="#towns">城镇预览</a>
+    <a id="nav-quests" href="#quests">任务书</a>
   </nav>
   <div id="drop-actions" class="top-actions"><span id="save-state" class="status"><i></i>正在连接统一掉落表</span><button id="refresh" class="quiet">刷新规则</button><button id="history" class="quiet">历史版本</button><button id="unlock" class="primary">解锁编辑</button></div></header>
 <div id="drop-view">
@@ -127,5 +128,17 @@
     </div>
   </div>
   <iframe id="town-frame" title="七座州城的游戏生成预览" allowfullscreen></iframe>
+</main>
+<main id="quest-view" aria-label="任务书和指南" hidden>
+  <div class="town-heading">
+    <nav class="quest-tabs" aria-label="任务书和指南">
+      <a id="quest-book" href="#quests?view=q/01">任务书</a>
+      <a id="quest-guide" href="#quests?view=g/index.md">指南</a>
+    </nav>
+    <div class="town-links">
+      <a id="quest-source" href="https://assets.ishiki333hhh.win/drop-workbench/quests/index.html" target="_blank" rel="noopener">单独打开 ↗</a>
+    </div>
+  </div>
+  <iframe id="quest-frame" title="任务书和指南"></iframe>
 </main>
 </body></html>

@@ -61,27 +61,39 @@ def frame_for(quads,direction,width=384,height=320):
     probe=Frame(direction,width,height,1,center,ss=2);p=probe.cam.project(points);extent=np.ptp(p[:,:2],axis=0)
     return Frame(direction,width,height,min(width*.81/max(extent[0],.01),height*.81/max(extent[1],.01)),center,ss=2)
 
-def build(root=ROOT,client=None):
-    client=client or Path.home()/'.gradle/caches/neoformruntime/artifacts/minecraft_1.21.1_client.jar';reader=Assets(root,client);layers=bake(root,client)
-    source=json.loads((root/'tools/drop_workbench/entity_models.json').read_text());entities=json.loads((root/'reports/drop-workbench/site/catalogue.json').read_text())['entities'];folder=root/'reports/drop-workbench/portraits';(folder/'entities').mkdir(parents=True,exist_ok=True);manifest={}
+def same_look(a,b):
+    # 渲染类的路径和说明文字不影响图片。
+    return {k:v for k,v in a.items() if k not in ('source','note')}=={k:v for k,v in b.items() if k not in ('source','note')}
+
+def build(root=ROOT,client=None,force=False):
+    client=client or Path.home()/'.gradle/caches/neoformruntime/artifacts/minecraft_1.21.1_client.jar';reader=Assets(root,client);layers=None
+    source=json.loads((root/'tools/drop_workbench/entity_models.json').read_text());entities=json.loads((root/'reports/drop-workbench/site/catalogue.json').read_text())['entities'];folder=root/'reports/drop-workbench/portraits';(folder/'entities').mkdir(parents=True,exist_ok=True);manifest={};drawn=0
+    # 模型和贴图都没变的生物沿用上次的图。原版模型层只在需要重画原版生物时烘焙。
+    before={} if force or not (folder/'manifest.json').is_file() else json.loads((folder/'manifest.json').read_text())
     extra={'sheep':[('minecraft:sheep#fur','minecraft:textures/entity/sheep/sheep_fur.png')],'stray':[('minecraft:stray#outer','minecraft:textures/entity/skeleton/stray_overlay.png')],'bogged':[('minecraft:bogged#outer','minecraft:textures/entity/skeleton/bogged_overlay.png')],'drowned':[('minecraft:drowned#outer','minecraft:textures/entity/zombie/drowned_outer_layer.png')],'breeze':[('minecraft:breeze_wind#main','minecraft:textures/entity/breeze/breeze_wind.png')]}
     for i,e in enumerate(entities):
         id=e['id'];ns,n=id.split(':',1)
         if ns=='minecraft' or id in source or id=='yuanxian:simple_fox':
             spec=source[id] if id!='yuanxian:simple_fox' else {**source['minecraft:fox'],'texture':'yuanxian:textures/entity/simple_fox/simple_fox.png'}
-            quads,sha=vanilla(reader,layers,spec);provenance={**spec,'texture_sha256':sha}
+            quads=None;provenance={**spec,'texture_sha256':texture(reader,spec['texture'])[1]}
+        else:quads,provenance=model_quads(root,reader,id)
+        files=[folder/'entities'/f'{ns}-{n}-{key}.png' for key,_,_ in VIEWS]
+        note=provenance.get('note','当前模型与贴图的离线3D预览。装备与动作会随游戏状态变化。')
+        if same_look(before.get(id,{}).get('source',{}),provenance) and all(file.is_file() for file in files):
+            manifest[id]={**before[id],'note':note,'source':provenance};continue
+        if quads is None:
+            layers=layers or bake(root,client);quads,_=vanilla(reader,layers,spec)
             for layer,tex in extra.get(n,[]):
                 q,_=vanilla(reader,layers,{'layer':layer,'texture':tex});quads+=q
-        else:quads,provenance=model_quads(root,reader,id)
         # 各视图共用当前真实几何，自动取景仅改变相机和缩放。
         views=[]
         for key,label,direction in VIEWS:
             file=f'{ns}-{n}-{key}.png';im=render(quads,frame_for(quads,direction),bg=(35,48,48),ground=False,cull=False);im.save(folder/'entities'/file,optimize=True)
             views.append({'id':key,'name':label,'url':ASSETS+'entities/'+file})
-        note=provenance.get('note','当前模型与贴图的离线3D预览。装备与动作会随游戏状态变化。')
         manifest[id]={'views':views,'kind':'offline_model','note':note,'source':provenance}
-        if (i+1)%10==0:print(f'已生成 {i+1}/{len(entities)} 种生物',flush=True)
-    (folder/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');print('三视图完成：'+str(len(manifest)*3),flush=True)
+        drawn+=1
+        if drawn%10==0:print(f'已重画 {drawn} 种生物，核对到 {i+1}/{len(entities)}',flush=True)
+    (folder/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');print(f'共 {len(manifest)} 种生物，重画 {drawn} 种',flush=True)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--client',type=Path);a=p.parse_args();build(a.root,a.client)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--client',type=Path);p.add_argument('--force',action='store_true',help='忽略上次的图片，全部重画');a=p.parse_args();build(a.root,a.client,a.force)

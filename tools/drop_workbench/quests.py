@@ -1,0 +1,397 @@
+"""把 FTB 任务书和 GuideME 指南排成工作台的任务书页面。内容直接取自源码，图标和立体图离线绘制。"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+from multiprocessing import get_context
+from pathlib import Path
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote
+
+from markdown_it import MarkdownIt
+from PIL import Image, ImageDraw, ImageFont
+
+from tools.drop_workbench.item_render import Renderer, Resources, split
+
+ROOT = Path(__file__).resolve().parents[2]
+CACHE = Path.home() / '.gradle/caches/neoformruntime'
+QUESTS = 'modpack/config/ftbquests/quests'
+ICON = 64
+COLUMNS = 16
+# 指南和任务里的按键跟随玩家键位，网页显示默认键。
+KEYS = {'key.advancements': 'L', 'open_cultivation_profile': 'H', 'start_normal_meditation': ';',
+        'start_spirit_meditation': "'", 'stop_meditation': '.', 'start_advancement': ',',
+        'toggle_combat_mode': 'R', 'art_primary': 'Z', 'art_secondary': 'C', 'quick_wheel': 'B',
+        'dodge': '左 Alt', 'guard': 'F', 'beast_tide': 'F7', 'story_journal': 'O'}
+COLORS = {'7': 'soft', 'e': 'warm'}
+TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[{}\[\]:,]|[^\s{}\[\]:,"]+')
+
+
+def snbt(text):
+    """FTB 任务书使用的 SNBT。键值可用换行分隔，数字可带类型后缀。"""
+    tokens = iter(TOKEN.findall(text))
+
+    def scalar(token):
+        if token[0] == '"':
+            return json.loads(token)
+        if token in ('true', 'false'):
+            return token == 'true'
+        try:
+            return float(token.rstrip('dfbsL'))
+        except ValueError:
+            return token
+
+    def value(token):
+        if token == '{':
+            result = {}
+            while (key := next(tokens)) != '}':
+                if key == ',':
+                    continue
+                if next(tokens) != ':':
+                    raise ValueError('任务书缺少冒号：' + key)
+                result[key.strip('"')] = value(next(tokens))
+            return result
+        if token == '[':
+            result = []
+            while (item := next(tokens)) != ']':
+                if item != ',':
+                    result.append(value(item))
+            return result
+        return scalar(token)
+    return value(next(tokens))
+
+
+def vanilla_names(cache):
+    entry = json.loads((cache / 'assets/indexes/17.json').read_text())['objects']['minecraft/lang/zh_cn.json']['hash']
+    return json.loads((cache / 'assets/objects' / entry[:2] / entry).read_text())
+
+
+def anchor(title):
+    """与 GuideME 的标题锚点一致：去掉标点，空格换成连字符。"""
+    return re.sub(r'[^\w-]', '', re.sub(r'\s+', '-', re.sub(r'<[^>]+>', '', title).strip().lower()))
+
+
+class Pages:
+    def __init__(self, root, resources, names):
+        self.root = root
+        self.resources = resources
+        self.names = names
+        self.icons = []
+        self.scenes = {}
+        self.images = set()
+        self.links = []
+        self.markdown = MarkdownIt('commonmark').enable('table')
+
+    # 文字与图标
+
+    def name(self, item):
+        ns, path = split(item)
+        for kind in ('item', 'block'):
+            if f'{kind}.{ns}.{path}' in self.names:
+                return self.names[f'{kind}.{ns}.{path}']
+        raise KeyError('物品没有中文名：' + item)
+
+    def icon(self, item, size=32, label=True, name=None):
+        item = ':'.join(split(item))
+        if item not in self.icons:
+            self.icons.append(item)
+        row, column = divmod(self.icons.index(item), COLUMNS)
+        name = html.escape(name or self.name(item))
+        text = f'role="img" aria-label="{name}" title="{name}"' if label else 'aria-hidden="true"'
+        return f'<i class="ic" style="--s:{size}px;--c:{column};--r:{row}" {text}></i>'
+
+    def key(self, name):
+        default = KEYS.get(name) or KEYS[name.split('.')[-1]]
+        return f'<kbd title="{html.escape(self.names.get(name, name))}，默认键位">{html.escape(default)}</kbd>'
+
+    # 任务书
+
+    def book(self):
+        folder = self.root / QUESTS
+        texts = snbt((folder / 'lang/zh_cn.snbt').read_text())
+        chapters = []
+        for file in sorted((folder / 'chapters').glob('*.snbt')):
+            data = snbt(file.read_text())
+            chapters.append((data.get('order_index', 0), file.name, data))
+        # 目前只有一章。新章节写好后，页面需要先有切换章节的位置。
+        if len(chapters) != 1:
+            raise ValueError(f'任务书有 {len(chapters)} 章，网页暂时只能显示一章')
+        chapter = chapters[0][2]
+        key = 'chapter.' + chapter['id']
+        return dict(title=texts['file.0000000000000001.title'], chapter=texts[key + '.title'],
+                    subtitle=texts[key + '.chapter_subtitle'][0],
+                    quests=[self.quest(q, texts) for q in chapter['quests']])
+
+    def quest(self, quest, texts):
+        key = 'quest.' + quest['id']
+        advancement = quest['tasks'][0]['advancement'].split(':')[-1]
+        display = json.loads((self.root / f'src/main/resources/data/yuanxian/advancement/{advancement}.json').read_text())['display']
+        return dict(
+            id=quest['id'][-2:], x=quest['x'], y=quest['y'], shape=quest.get('shape', 'circle'),
+            size=quest.get('size', 1), opt=bool(quest.get('optional')),
+            deps=[dep[-2:] for dep in quest.get('dependencies', [])],
+            title=texts[key + '.title'], sub=texts[key + '.quest_subtitle'],
+            body=''.join(self.quest_line(line) for line in texts[key + '.quest_desc'] if line),
+            icon=self.icon(quest['icon']['id'], label=False), big=self.icon(quest['icon']['id'], 56, False),
+            aicon=self.icon(display['icon']['id'], label=False),
+            atitle=self.names[display['title']['translate']], adesc=self.names[display['description']['translate']])
+
+    def quest_line(self, line):
+        if line.startswith('{') and 'image_id' in line:
+            image = json.loads(line)
+            page = image['click_action'].split('yuanxian:')[-1]
+            self.links.append(('任务书', page, ''))
+            return (f'<a class="bookbtn" href="#g/{page}">{self.icon(image["image_id"].split("item:")[1], 40, False)}'
+                    f'<span>{html.escape(image["tooltip"])}</span></a>')
+        if line.startswith('['):
+            return '<p>' + ''.join(self.component(part) for part in json.loads(line)) + '</p>'
+        return '<p>' + self.colored(line) + '</p>'
+
+    def component(self, part):
+        if isinstance(part, str):
+            return html.escape(part)
+        if 'keybind' in part:
+            return self.key(part['keybind'])
+        text = html.escape(part.get('text', ''))
+        return f'<span class="warm">{text}</span>' if part.get('color') == 'yellow' else text
+
+    def colored(self, line):
+        result, current = '', None
+        for part in re.split(r'(&[0-9a-fr])', line):
+            if not re.fullmatch(r'&[0-9a-fr]', part):
+                result += html.escape(part)
+                continue
+            result += '</span>' if current else ''
+            current = COLORS.get(part[1])
+            result += f'<span class="{current}">' if current else ''
+        return result + ('</span>' if current else '')
+
+    # 指南
+
+    def guide(self):
+        folder = self.root / 'guidebook'
+        self.pages = {}
+        for file in sorted(folder.rglob('*.md')):
+            path = file.relative_to(folder).as_posix()
+            if path.startswith('_'):
+                continue
+            _, front, body = file.read_text().split('---\n', 2)
+            field = lambda name: (re.search(rf'^\s+{name}: *(.+)$', front, re.M) or ('', ''))[1].strip()
+            self.pages[path] = dict(title=field('title'), parent=field('parent'),
+                                    position=float(field('position') or 0), icon=field('icon'), body=body)
+        order = []
+
+        def walk(path):
+            order.append(path)
+            for child in self.children(path):
+                walk(child)
+        walk('index.md')
+        if lost := self.pages.keys() - set(order):
+            raise ValueError('指南目录里找不到这些页面：' + '、'.join(sorted(lost)))
+        nav = [dict(p=path, t=self.pages[path]['title'], up=self.pages[path]['parent'],
+                    i=self.icon(self.pages[path]['icon'], 22, False), h=self.page(path)) for path in order]
+        contents = {entry['p']: entry['h'] for entry in nav}
+        for source, path, at in self.links:
+            if path not in contents or at and f'id="{html.escape(at)}"' not in contents[path]:
+                raise ValueError(f'{source} 的链接没有落点：{path}#{at}')
+        return nav
+
+    def children(self, path):
+        return sorted((p for p, page in self.pages.items() if page['parent'] == path),
+                      key=lambda p: (self.pages[p]['position'], self.pages[p]['title']))
+
+    def page(self, current):
+        folder = posixpath.dirname(current)
+        resolve = lambda href: posixpath.normpath(posixpath.join(folder, href))
+        blocks = []
+
+        def put(markup):
+            blocks.append(markup)
+            return f'QQ{len(blocks)-1}QQ'
+
+        def scene(match):
+            if source := re.search(r'src="([^"]+)"', match[1]):
+                file = resolve(source[1])
+                key = Path(file).stem
+                self.scenes[key] = self.root / 'guidebook' / file
+            else:
+                key = f'blocks_{len(self.scenes)}'
+                self.scenes[key] = re.findall(r'<Block id="([^"]+)" pos="([^"]+)"', match[1])
+            title = html.escape(self.pages[current]['title'])
+            return put(f'<figure class="scene"><img src="scene/{key}.webp" alt="{title}摆放示意" loading="lazy"></figure>')
+
+        def subpages(_):
+            rows = ''.join(f'<li><a href="#g/{p}">{self.icon(self.pages[p]["icon"], 24, False)}'
+                           f'{html.escape(self.pages[p]["title"])}</a></li>' for p in self.children(current))
+            return put(f'<ul class="subs">{rows}</ul>')
+
+        def block(match):
+            return put(f'<span class="show">{self.icon(match[1], 72)}<small>{html.escape(self.name(match[1]))}</small></span>')
+
+        def link(match):
+            href = html.unescape(match[1])
+            if re.match(r'https?:', href):
+                return f'href="{match[1]}" target="_blank" rel="noopener"'
+            path, _, at = unquote(href).partition('#')
+            path = resolve(path) if path else current
+            self.links.append((current, path, at))
+            return f'href="#g/{path}{"~" + html.escape(at) if at else ""}"'
+
+        def image(match):
+            file = resolve(match[1])
+            self.images.add(file)
+            return f'src="img/{file.replace("/", "_")}" loading="lazy"'
+
+        text = re.sub(r'<GameScene[^>]*>(.*?)</GameScene>', scene, self.pages[current]['body'], flags=re.S)
+        text = re.sub(r'<Recipe id="([^"]+)"\s*/>', lambda m: put(self.recipe(m[1])), text)
+        text = re.sub(r'<(?:BlockImage|ItemImage) id="([^"]+)"[^>]*/>', block, text)
+        text = re.sub(r'</?Row>', '', text)
+        text = re.sub(r'<ItemLink id="([^"]+)"\s*/>',
+                      lambda m: put(f'<span class="item">{html.escape(self.name(m[1]))}</span>'), text)
+        text = re.sub(r'<KeyBind id="([^"]+)"\s*/>', lambda m: put(self.key(m[1])), text)
+        text = re.sub(r'<SubPages[^>]*/>', subpages, text)
+        if unknown := re.search(r'<[A-Z][^>]*>', text):
+            raise ValueError(f'{current} 用了网页还不认识的标签：{unknown[0]}')
+        text = self.markdown.render(text)
+        text = re.sub(r'href="([^"]+)"', link, text)
+        text = re.sub(r'src="([^"]+)"', image, text)
+        text = re.sub(r'<h([1-6])>(.*?)</h\1>',
+                      lambda m: f'<h{m[1]} id="{html.escape(anchor(m[2]))}">{m[2]}</h{m[1]}>', text)
+        text = text.replace('<table>', '<div class="tw"><table>').replace('</table>', '</table></div>')
+        text = re.sub(r'<p>((?:\s*QQ\d+QQ\s*)+)</p>', r'<div class="flow">\1</div>', text)
+        return re.sub(r'QQ(\d+)QQ', lambda m: blocks[int(m[1])], text)
+
+    def ingredient(self, entry):
+        entry = entry[0] if isinstance(entry, list) else entry
+        if 'item' in entry:
+            return entry['item']
+        # 标签材料画标签里的第一种物品。
+        ns, path = split(entry['tag'])
+        first = self.resources.json(f'data/{ns}/tags/item/{path}.json')['values'][0]
+        first = first['id'] if isinstance(first, dict) else first
+        return self.ingredient({'tag': first[1:]}) if first.startswith('#') else first
+
+    def recipe(self, name):
+        ns, path = split(name)
+        data = self.resources.json(f'data/{ns}/recipe/{path}.json')
+        if data is None:
+            raise FileNotFoundError('缺少配方：' + name)
+        cells = [''] * 9
+        if 'pattern' in data:
+            for y, row in enumerate(data['pattern']):
+                for x, letter in enumerate(row):
+                    if letter != ' ':
+                        cells[y*3+x] = self.icon(self.ingredient(data['key'][letter]))
+        else:
+            for i, entry in enumerate(data['ingredients']):
+                cells[i] = self.icon(self.ingredient(entry))
+        result = data['result']
+        title = self.name(result['id'])
+        if technique := result.get('components', {}).get('yuanxian:technique'):
+            ns, path = split(technique)
+            technique = self.resources.json(f'data/{ns}/{ns}/technique/{path}.json')
+            title = self.names['item.yuanxian.manual.named'].replace('%1$s', self.names[technique['translation_key']])
+        count = result.get('count', 1)
+        return (f'<figure class="recipe"><figcaption>{html.escape(title)}<small>工作台{"" if "pattern" in data else "，随意摆放"}</small></figcaption>'
+                f'<div class="grid">{"".join(f"<b>{cell}</b>" for cell in cells)}</div><span class="arrow" aria-hidden="true"></span>'
+                f'<b class="out">{self.icon(result["id"], 40, name=title)}{f"<em>{count}</em>" if count > 1 else ""}</b></figure>')
+
+
+# 绘图分给三个进程，每个进程各自打开一次资源。
+RENDERER = None
+
+
+def start_worker(folders, client):
+    global RENDERER
+    RENDERER = Renderer(Resources(folders, client))
+
+
+def draw_icon(item):
+    return RENDERER.icon(item, ICON)
+
+
+def draw_scene(job):
+    path, source = job
+    if isinstance(source, Path):
+        image = RENDERER.structure_file(source.read_bytes(), 900)
+    else:
+        palette = [{'Name': name} for name, _ in source]
+        blocks = [(tuple(int(float(x)) for x in pos.split()), i) for i, (_, pos) in enumerate(source)]
+        image = RENDERER.structure(palette, blocks, 260)
+    image.save(path, quality=88, method=4)
+
+
+def lettering(root, text, path):
+    """章节名使用游戏里的毛笔字体。整套字体近 6 MB，网页只放写好的字。"""
+    font = ImageFont.truetype(root / 'src/main/resources/assets/yuanxian/font/brush.ttf', 132)
+    left, top, right, bottom = font.getbbox(text)
+    image = Image.new('RGBA', (right-left+8, bottom-top+8))
+    ImageDraw.Draw(image).text((4-left, 4-top), text, font=font, fill='#ece5d3')
+    image.save(path, optimize=True)
+
+
+def build(root, out, cache):
+    client = cache / 'artifacts/minecraft_1.21.1_client.jar'
+    with TemporaryDirectory(dir=out.parent, prefix='.quests-') as temp:
+        temp = Path(temp)
+        site, generated = temp / 'site', temp / 'generated'
+        for folder in ('scene', 'img'):
+            (site / folder).mkdir(parents=True)
+        # 物流和厨具的资源在构建时才生成，源码目录里没有。
+        for tool in ('logistics', 'kitchen'):
+            subprocess.run([sys.executable, '-m', f'tools.{tool}.generate', '--out', generated], cwd=root, check=True)
+        folders = [root / 'src/main/resources', generated]
+        resources = Resources(folders, client)
+        names = {**vanilla_names(cache), **resources.json('assets/yuanxian/lang/zh_cn.json')}
+        pages = Pages(root, resources, names)
+        book, nav = pages.book(), pages.guide()
+        with get_context('spawn').Pool(3, start_worker, (folders, client)) as pool:
+            scenes = pool.map_async(draw_scene, [(site / f'scene/{key}.webp', source) for key, source in pages.scenes.items()], 1)
+            rows = -(-len(pages.icons) // COLUMNS)
+            sheet = Image.new('RGBA', (COLUMNS*ICON, rows*ICON))
+            for i, image in enumerate(pool.imap(draw_icon, pages.icons, 4)):
+                sheet.paste(image, (i % COLUMNS*ICON, i // COLUMNS*ICON))
+            sheet.save(site / 'icons.png', optimize=True)
+            scenes.get()
+        for name in pages.images:
+            shutil.copyfile(root / 'guidebook' / name, site / 'img' / name.replace('/', '_'))
+        lettering(root, book['title'], site / 'book.png')
+        lettering(root, book['chapter'], site / 'chapter.png')
+        version = re.search(r'^mod_version=(\S+)$', (root / 'gradle.properties').read_text(), re.M)[1]
+        data = json.dumps(dict(quests=book['quests'], nav=nav), ensure_ascii=False).replace('</', '<\\/')
+        page = (root / 'web/drop-workbench/quests.html').read_text()
+        for mark, text in {'DATA': data, 'ROWS': str(rows), 'BOOK': html.escape(book['title']),
+                           'CHAPTER': html.escape(book['chapter']), 'SUBTITLE': html.escape(book['subtitle']),
+                           'VERSION': html.escape(version)}.items():
+            page = page.replace(f'/*{mark}*/', text)
+        # 图片地址带内容摘要，更新后浏览器不会继续显示旧图。
+        for path in sorted(site.rglob('*')):
+            if path.is_file():
+                name = path.relative_to(site).as_posix()
+                stamp = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+                page = re.sub(rf'(?<=[("\'\\])({re.escape(name)})(?=[)"\'\\])', rf'\1?v={stamp}', page)
+        (site / 'index.html').write_text(page)
+        shutil.rmtree(out, ignore_errors=True)
+        site.rename(out)
+    print(f'{len(book["quests"])} 个任务，{len(nav)} 页指南，{len(pages.icons)} 个图标，{len(pages.scenes)} 张立体图，内容对应 {version}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--out', type=Path, default=ROOT / 'reports/drop-workbench/site/quests')
+    parser.add_argument('--cache', type=Path, default=CACHE, help='NeoForm 缓存，提供原版客户端和中文名')
+    args = parser.parse_args()
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    build(args.root.resolve(), args.out.resolve(), args.cache)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,10 +1,12 @@
 # 源仙工作台
 
-[怪物掉落](https://assets.ishiki333hhh.win/drop-workbench/)、[功法目录](https://assets.ishiki333hhh.win/drop-workbench/#techniques)、[招式预览](https://assets.ishiki333hhh.win/drop-workbench/#previews)和城镇预览共用工作台。浏览无需解锁，修改掉落前输入私密访问密码。
+[怪物掉落](https://assets.ishiki333hhh.win/drop-workbench/)、[功法目录](https://assets.ishiki333hhh.win/drop-workbench/#techniques)、[招式预览](https://assets.ishiki333hhh.win/drop-workbench/#previews)、城镇预览和[任务书](https://assets.ishiki333hhh.win/drop-workbench/#quests)共用工作台。浏览无需解锁，修改掉落前输入私密访问密码。
 
 工作台选择当前 Minecraft 1.21.1 与源仙资源中的物品，编辑后自动写回正式源码仓库的 `src/main/resources/data/yuanxian/drops/monster_drops.json`。下一次编译将这份表打入模组；正在运行的游戏继续使用已加载的规则，游戏中的外置覆盖及热重载见[怪物掉落说明](../../docs/features/monster-drops.md)。
 
 [城镇预览](https://assets.ishiki333hhh.win/drop-workbench/#towns)展示东荒、灵岳、北原、东海、西漠、南疆和魔域的正式州城。选择地标、街市、陆门、[城墙](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=ximo&site=wall)或城主府后，切换城镇可以继续看同类地点。九处陆门都可试开合、打开近景，水门保留通航视角。东荒和灵岳还能对照城门改稿。复制工作台网址或打开整城大图会保留城镇、地点和版本，例如[东海的镇海巨盘](https://assets.ishiki333hhh.win/drop-workbench/#towns?region=donghai&site=landmark)。[生成与发布方式](../province_capitals/gate_study/README.md) · [城镇改造进度](../../docs/design/provincial-renovation/2026-12-08/README.md)
+
+[任务书](https://assets.ishiki333hhh.win/drop-workbench/#quests)按 `modpack/config/ftbquests` 画出任务图和任务正文，「指南」页签显示 `guidebook/` 的中文页面。任务里的书可以打开对应指南，指南顶部能回到原任务。工作台网址记住当前任务或指南页，例如[备好筑基丹](https://assets.ishiki333hhh.win/drop-workbench/#quests?view=q/0B)。「标为完成」只用来查看连线变化，不保存。
 
 ## 页面功能
 
@@ -31,18 +33,21 @@
 
 招式预览和功法目录共读 `techniques.json`。`preview_groups` 按分类和流派列出可播放的功法 ID，具体演示取自同一条功法的 `preview`。后续为已有流派补招时，只给已支持播放的功法导出演示数据。重新生成工作台即可更新目录、数量和前后切换顺序。没有可播放招式的流派不显示。
 
-需要 Python 3、NumPy、Pillow、JDK 21，以及精确版本的本地 Minecraft/NeoForm 依赖缓存。只运行模型层烘焙和离线渲染，不运行 Gradle，不创建世界或启动游戏。
+需要 Python 3、NumPy、Pillow、markdown-it-py、JDK 21，以及精确版本的本地 Minecraft/NeoForm 依赖缓存。只运行模型层烘焙和离线渲染，不运行 Gradle，不创建世界或启动游戏。
 
 ```bash
 python3 -m tools.drop_workbench.catalogue --out reports/drop-workbench/site
 python3 -m tools.drop_workbench.portraits
+python3 -m tools.drop_workbench.quests
 python3 -m tools.drop_workbench.catalogue --out reports/drop-workbench/site
 python3 -m unittest tools.tests.test_drop_workbench -v
 node --check web/drop-workbench/app.js
 node --check web/drop-workbench/techniques.js
 ```
 
-首次目录生成提供生物清单；`portraits` 读取模组的提交资源，并通过 `BakeVanillaModels.java` 读取原版模型层。原版依赖严格采用 1.21.1 启动器清单中的版本。最后一次目录生成打包图片及 ZIP。更新模型、贴图或模型烘焙代码后，重新运行三步生成命令。
+首次目录生成提供生物清单；`portraits` 读取模组的提交资源，并通过 `BakeVanillaModels.java` 读取原版模型层。原版依赖严格采用 1.21.1 启动器清单中的版本。最后一次目录生成打包图片及 ZIP。更新模型、贴图或模型烘焙代码后，重新运行这几步生成命令。`portraits` 只重画模型或贴图有变化的生物，改了渲染代码时加 `--force` 全部重画。
+
+`quests` 读取源码里的任务书、指南、配方、模型和贴图，约 40 秒。指南链接没有落点、出现网页不认识的标签或物品没有中文名时会直接报错。只改任务或指南文字时，运行 `quests` 和最后一次 `catalogue` 即可。目前只排第一章，加入第二章前要先给页面加上章节切换。
 
 作者文件为 `web/drop-workbench/` 和本工具目录；生成网页、图像、烘焙几何、日志均位于忽略的 `reports/drop-workbench/`，不进入模组 JAR。`entity_models.json` 明确对应原版实体的实际模型层、贴图及渲染器来源；模组模型从现有 beast/npc 资源读取。`labels.json` 仅补充两项缺失的中文物品名。
 

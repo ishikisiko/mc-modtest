@@ -453,7 +453,12 @@ class TechniqueDirectoryTest(unittest.TestCase):
             output = Path(temporary)
             base = 'https://assets.ishiki333hhh.win/previews/fixture/'
             write_frontend(ROOT, output, base)
+            (output / 'quests').mkdir()
+            (output / 'quests/index.html').write_text('任务书')
+            write_frontend(ROOT, output, base)
             page = (output / 'index.html').read_text()
+            stamp = hashlib.sha256('任务书'.encode()).hexdigest()[:12]
+            self.assertIn(f'id="quest-source" href="{base}quests/index.html?v={stamp}"', page)
             for name in ('app.js', 'style.css', 'techniques.js', 'techniques.css',
                          'elemental-viewer.js', 'elemental-player.css'):
                 digest = hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]

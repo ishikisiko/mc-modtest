@@ -46,7 +46,7 @@ let saveTimer,toastTimer,booting=false;
 let pendingDraft;
 function workbenchSection() {
     const section = location.hash.slice(1).split('?')[0];
-    return ['techniques', 'previews', 'towns'].includes(section) ? section : 'drops';
+    return ['techniques', 'previews', 'towns', 'quests'].includes(section) ? section : 'drops';
 }
 const dropViewActive=()=>workbenchSection()==='drops';
 let sceneFilter='';

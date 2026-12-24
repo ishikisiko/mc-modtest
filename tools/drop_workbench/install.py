@@ -10,7 +10,7 @@ def main():
     if not (repo / SOURCE).is_file():
         raise SystemExit(f'源码仓库缺少统一掉落表：{repo / SOURCE}')
     if not a.password_file.is_file() or not a.password_file.stat().st_size:raise SystemExit('需要私密密码文件')
-    if not (a.site/'index.html').is_file() or not (a.site/'catalogue.json').is_file():raise SystemExit('请先生成完整网页与目录')
+    if any(not (a.site/name).is_file() for name in ('index.html','catalogue.json','quests/index.html')):raise SystemExit('请先生成完整网页与目录')
     catalogue=json.loads((a.site/'catalogue.json').read_text())
     if not catalogue.get('categories') or any(not v.get('portrait') for v in catalogue.get('entities',[])):raise SystemExit('目录缺少分类或生物三视图，请先运行 portraits 并重新生成 catalogue')
     home=Path.home();base=home/'.local/share'/a.name;state=home/'.local/state'/a.name;app=base/'app';release=base/'releases'/(time.strftime('%Y%m%dT%H%M%S',time.gmtime())+'-'+str(time.time_ns()%1000000000));release.mkdir(parents=True,exist_ok=False);state.mkdir(parents=True,exist_ok=True);state.chmod(0o700)
