@@ -19,10 +19,12 @@ def main():
              ('ningyuan_door_bottom_left','花格门 · 下半'),('ningyuan_door_top_left','花格门 · 上半'),
              ('ningyuan_trapdoor_bottom','花格活板门'),('ningyuan_pressure_plate','压力板'),
              ('ningyuan_fruit_0_low','花芽'),('ningyuan_fruit_1_low','生长中'),
-             ('ningyuan_fruit_2_low','下品成熟果'),('ningyuan_fruit_2_high','上品成熟果'),
+             ('ningyuan_fruit_2_low','一境下品'),('ningyuan_fruit_2_high','一境上品'),
+             ('ningyuan_fruit_2_low_tier_2','二境下品'),('ningyuan_fruit_2_high_tier_2','二境上品'),
+             ('ningyuan_fruit_2_low_tier_3','三境下品'),('ningyuan_fruit_2_high_tier_3','三境上品'),
              ('ningyuan_lattice_inventory','嵌玉花格'),('jade_tree_pool_border','青玉树池边石'),
              ('ningyuan_fruit_lantern','凝元果灯'),('ningyuan_fruit_lantern_hanging','悬挂果灯')]
-    width,height=1120,1600;bg=(231,227,211)
+    width,height=1120,100+245*((len(samples)+3)//4);bg=(231,227,211)
     sheet=Image.new('RGB',(width,height),bg);d=ImageDraw.Draw(sheet)
     fontpath='/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
     font=ImageFont.truetype(fontpath,19);title=ImageFont.truetype(fontpath,30)

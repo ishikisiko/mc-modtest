@@ -50,17 +50,44 @@ class NingyuanResourcesTest(unittest.TestCase):
     def test_fruit_break_loot_requires_maturity_and_matches_one_harvest(self):
         r=json.loads((a.ROOT/a.RES/'data/yuanxian/orchard/rules.json').read_text())
         pools=self.read('data/yuanxian/loot_table/blocks/ningyuan_fruit_cluster.json')['pools']
-        self.assertEqual(2,len(pools))
+        expected = {(str(i), enriched): tier[key] for i, tier in enumerate(r['tiers'], 1)
+                    for enriched, key in [('false', 'low_item'), ('true', 'high_item')]}
+        self.assertEqual(6, len(set(expected.values())))
+        self.assertEqual(6, len(pools))
         for pool in pools:
-            e=pool['entries'][0];p=e['conditions'][0]['properties']
-            self.assertEqual('2',p['age']);self.assertIn(p['enriched'],('true','false'))
-            self.assertEqual(r['harvest']['count'],e['functions'][0]['count'])
-            self.assertEqual(r['harvest']['high_item' if p['enriched']=='true' else 'low_item'],e['name'])
+            entry, = pool['entries']
+            condition, = entry['conditions']
+            properties = condition['properties']
+            self.assertEqual('2', properties['age'])
+            self.assertEqual(r['harvest']['count'], entry['functions'][0]['count'])
+            self.assertEqual(expected.pop((properties['tier'], properties['enriched'])), entry['name'])
+        self.assertFalse(expected)
     def test_selection_and_lantern_collision_come_from_rendered_elements(self):
         geo=self.read('data/yuanxian/orchard/geometry.json')
-        for age in range(3):
-            m=a.fruit_model(age,False);e=m['elements']
-            self.assertEqual(geo['fruit_bounds'][age],[min(b['from'][i] for b in e) for i in range(3)]+[max(b['to'][i] for b in e) for i in range(3)])
+        variants = self.read('assets/yuanxian/blockstates/ningyuan_fruit_cluster.json')['variants']
+        skins = set()
+        shapes = set()
+        for tier in (1, 2, 3):
+            for enriched in (False, True):
+                for age in range(3):
+                    state = f'age={age},enriched={str(enriched).lower()}'
+                    if age == 2:
+                        state += f',tier={tier}'
+                    name = variants[state]['model'].split(':')[1]
+                    model = self.read(f'assets/yuanxian/models/{name}.json')
+                    parts = model['elements']
+                    bounds = geo['fruit_bounds'][tier - 1][int(enriched)][age]
+                    self.assertEqual(bounds, [min(b['from'][i] for b in parts) for i in range(3)] +
+                                             [max(b['to'][i] for b in parts) for i in range(3)])
+                    for b in parts:
+                        for lo, hi in zip(b['from'], b['to']):
+                            self.assertTrue(0 <= lo < hi <= 16)
+                    if age == 2:
+                        skin = model['textures']['skin'].split(':')[1]
+                        skins.add(self.files[a.ASSET / f'textures/{skin}.png'])
+                        shapes.add(tuple(tuple(b['from'] + b['to']) for b in parts))
+        self.assertEqual(6, len(skins))
+        self.assertEqual(6, len(shapes))
         for h in (False,True):
             e=a.lantern_model(h)['elements'];self.assertEqual(geo['lantern_shapes'][str(h).lower()],[b['from']+b['to'] for b in e])
             for b in e:

@@ -5,6 +5,12 @@ navigation:
   position: 40
   icon: yuanxian:ningyuan_sapling
 item_ids:
+  - yuanxian:ningyuan_fruit_low
+  - yuanxian:ningyuan_fruit_high
+  - yuanxian:ningyuan_fruit_low_2
+  - yuanxian:ningyuan_fruit_high_2
+  - yuanxian:ningyuan_fruit_low_3
+  - yuanxian:ningyuan_fruit_high_3
   - yuanxian:ningyuan_embryo
   - yuanxian:ningyuan_embryo_2
   - yuanxian:ningyuan_embryo_3
@@ -18,7 +24,18 @@ item_ids:
 
 # 凝元果树与灵木
 
-凝元果树提供筑基炼丹材料，也能砍伐、去皮和加工成一整套木材与庭院装饰。下品成熟果为青绿，上品成熟果为紫色。
+凝元果的境界由果树决定。自然成熟的果实是下品，花芽施过培元肥后，这一轮会结出同境上品果。合成丹方和开炉炼丹都要用指定境界和品级的果实。
+
+| 果实 | 成熟后的样子 | 可炼制的丹药 |
+|---|---|---|
+| <ItemLink id="yuanxian:ningyuan_fruit_low" /> | 青绿圆果 | 筑基丹、补基丹、拓基丹 |
+| <ItemLink id="yuanxian:ningyuan_fruit_high" /> | 青碧尖果 | 筑基丹、补基丹 |
+| <ItemLink id="yuanxian:ningyuan_fruit_low_2" /> | 金黄葫芦形 | 淬金丹 |
+| <ItemLink id="yuanxian:ningyuan_fruit_high_2" /> | 朱红棱果 | 凝金丹 |
+| <ItemLink id="yuanxian:ningyuan_fruit_low_3" /> | 深蓝水滴形 | 续婴丹、育婴丹 |
+| <ItemLink id="yuanxian:ningyuan_fruit_high_3" /> | 紫色莲瓣形 | 凝婴丹、化神丹 |
+
+[筑基丹与补基丹](./foundation_pills.md)有多张丹方，其中难度 1 的丹方使用一境上品果。炼制一次化神丹要用两颗三境上品果。
 
 ## 在野外取芽
 
@@ -48,7 +65,9 @@ item_ids:
 
 <ItemLink id="yuanxian:ningyuan_fertilizer" /> 由两枚中品灵石、恶魂之泪、烈焰粉和骨粉合成。只对未施肥的花芽使用，一份供这一轮结上品果；采摘后肥力耗尽。已经生长、成熟或已施肥的果枝不会重复消耗肥料。
 
-拆下树叶或枝条无法保留施肥状态。成熟枝被破坏只掉对应果实，未成熟枝没有收成。三境树的天然挂果点依次为 11、19、24 处。每枝单独施肥，三种树都能结出青果和紫果。
+一至三境树各有 11、19、24 处天然挂果点。每枝单独施肥，采摘后下一轮需要重新施肥。嫁接完成时，原有果枝随树升境。比如给一境花芽施肥后把树嫁接到二境，这枝就能结出二境上品果。
+
+打掉成熟枝会掉落相应的果实，未成熟的果枝没有收成。天然挂果点可以重新长出花芽。任一境下品果加两根木棍可制作挂果枝，手动挂枝时，果实境界取决于上方的凝元树叶。采下再放置的树叶按一境计算。
 
 ## 木材与庭院
 
@@ -56,4 +75,4 @@ item_ids:
 
 凝元木嵌玉花格会与相邻构件连接。青玉树池边石可围出任意大小的树池，也可上下叠放。<ItemLink id="yuanxian:ningyuan_fruit_lantern" /> 可以落地或悬挂，为庭院提供柔和照明。
 
-果园无需聚灵阵。树木和果实只在区块加载时生长，离线不补算收成。下、上品凝元果都通过果树采收，不再提供直接合成果实的配方。
+果园无需聚灵阵。树木和果实只在区块加载时生长，离线不补算收成。

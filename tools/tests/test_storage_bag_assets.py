@@ -24,6 +24,8 @@ class StorageBagAssetsTest(unittest.TestCase):
                 raw = json.loads((ROOT / path).read_text())
                 raw[field].append(addition)
                 target.write_text(json.dumps(raw))
+            minerals = Path("tools/forging/minerals.json")
+            (root / minerals).write_bytes((ROOT / minerals).read_bytes())
             values = material_values(root)
         for item in ("#yuanxian:added_beast_family", "#yuanxian:forging_materials/added",
                      "yuanxian:added_ruins", "yuanxian:added_wilderness", "yuanxian:added_herb",
@@ -32,6 +34,9 @@ class StorageBagAssetsTest(unittest.TestCase):
         self.assertIn({"id": EXTRA, "required": False}, values)
         self.assertNotIn("minecraft:apple", values)
         self.assertNotIn("yuanxian:low_grade_spirit_stone", values)
+        for tier in json.loads((ROOT / DATA / "orchard/rules.json").read_text())["tiers"]:
+            self.assertIn(tier["low_item"], values)
+            self.assertIn(tier["high_item"], values)
 
     def test_all_variants_share_the_approved_art_by_realm(self):
         files = outputs()

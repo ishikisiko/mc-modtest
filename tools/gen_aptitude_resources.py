@@ -11,6 +11,7 @@ def plan(root=ROOT):
     source = json.loads((root / 'tools/aptitudes/content.json').read_text())
     rules = json.loads((root / 'src/main/resources/data/yuanxian/aptitudes/rules.json').read_text())
     assert set(source['topics']) == set(rules['elements'] + rules['weapons'] + rules['crafts'])
+    assert len(source['tier_fruits']) == len(source['tier_ingredients'])
     result = {}
     for item, parent in source['models'].items():
         result[Path(f'src/main/resources/assets/yuanxian/models/item/{item}.json')] = {'parent': parent}
@@ -20,7 +21,7 @@ def plan(root=ROOT):
             out = {'id': 'yuanxian:' + item, 'count': 1,
                    'components': {'minecraft:custom_data': {'yuanxian_aptitude': {'aptitude': topic, 'tier': tier}}}}
             recipe = {'type': 'minecraft:crafting_shapeless', 'ingredients': [
-                {'item': 'yuanxian:ningyuan_fruit_low' if item == 'aptitude_fruit' else 'minecraft:book'},
+                {'item': source['tier_fruits'][tier - 1] if item == 'aptitude_fruit' else 'minecraft:book'},
                 {'item': ingredient}, {'item': catalyst}], 'result': out}
             result[Path(f'src/main/resources/data/yuanxian/recipe/aptitude_{topic}_{tier}.json')] = recipe
         kinds = ['combat_memory'] if topic in rules['weapons'] else ['research_notes'] if topic in rules['crafts'] else []

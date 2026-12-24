@@ -1,5 +1,6 @@
 package com.example.yuanxian.alchemy;
 
+import com.example.yuanxian.orchard.OrchardRules;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.tuning.GameplayTuning;
 import com.google.gson.*;
@@ -126,11 +127,20 @@ public final class AlchemyRules {
             result.add(new Recipe(id, formula, ingredients, integer(r, "fuel_count", 1, 64),
                     integer(r, "duration_ticks", 1, 32767), output, integer(r, "output_count", 1, 16), counts, minimum, tier, difficulty, stageBreakthrough != null && stageBreakthrough.getAsBoolean()));
         }
-        Set<String> herbs = Set.of("spirit_leaf", "dew_blossom", "sunroot", "blood_berry", "cloud_fungus",
-                "calm_lotus", "ningyuan_fruit_low", "ningyuan_fruit_high", "red_furnace_vine", "star_dew_grass");
+        Set<String> herbs = new HashSet<>(List.of("yuanxian:spirit_leaf", "yuanxian:dew_blossom", "yuanxian:sunroot",
+                "yuanxian:blood_berry", "yuanxian:cloud_fungus", "yuanxian:calm_lotus",
+                "yuanxian:red_furnace_vine", "yuanxian:star_dew_grass"));
+        for (var tier : OrchardRules.get().tiers()) {
+            herbs.add(tier.lowItem());
+            herbs.add(tier.highItem());
+        }
         for (Recipe r:result) {
             if (!r.formula().equals("yuanxian:formula_"+r.id())) throw invalid("formula","must match recipe id");
-            for(String herb:r.ingredients())if(!herb.startsWith("yuanxian:")||(!herbs.contains(herb.substring("yuanxian:".length())) && !com.example.yuanxian.wilderness.ExpeditionRules.get().isMaterial(herb)))throw invalid("ingredients","unknown herb");
+            for (String herb : r.ingredients()) {
+                if (!herb.startsWith("yuanxian:") || !herbs.contains(herb)
+                        && !com.example.yuanxian.wilderness.ExpeditionRules.get().isMaterial(herb))
+                    throw invalid("ingredients", "unknown herb");
+            }
             if(com.example.yuanxian.wilderness.ExpeditionRules.get().isMedicine(r.id()) && (!r.output().equals("yuanxian:pill_"+r.id()) || r.ingredients().size()!=3))throw invalid("recipe","invalid expedition formula");
             boolean foundation = r.output().equals("yuanxian:pill_zhuji") || r.output().equals("yuanxian:pill_buji");
             boolean realmPill = r.stageBreakthrough() || Set.of("ningying", "xuying", "ningjin", "huashen").contains(r.id());

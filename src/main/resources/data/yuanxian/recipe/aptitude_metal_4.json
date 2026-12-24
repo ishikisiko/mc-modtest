@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "yuanxian:ningyuan_fruit_low"
+      "item": "yuanxian:ningyuan_fruit_low_3"
     },
     {
       "item": "minecraft:iron_ingot"

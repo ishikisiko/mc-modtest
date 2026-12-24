@@ -3,20 +3,32 @@
     "age=0,enriched=false": {
       "model": "yuanxian:block/ningyuan_fruit_0_low"
     },
-    "age=0,enriched=true": {
-      "model": "yuanxian:block/ningyuan_fruit_0_high"
-    },
     "age=1,enriched=false": {
       "model": "yuanxian:block/ningyuan_fruit_1_low"
+    },
+    "age=2,enriched=false,tier=1": {
+      "model": "yuanxian:block/ningyuan_fruit_2_low"
+    },
+    "age=0,enriched=true": {
+      "model": "yuanxian:block/ningyuan_fruit_0_high"
     },
     "age=1,enriched=true": {
       "model": "yuanxian:block/ningyuan_fruit_1_high"
     },
-    "age=2,enriched=false": {
-      "model": "yuanxian:block/ningyuan_fruit_2_low"
-    },
-    "age=2,enriched=true": {
+    "age=2,enriched=true,tier=1": {
       "model": "yuanxian:block/ningyuan_fruit_2_high"
+    },
+    "age=2,enriched=false,tier=2": {
+      "model": "yuanxian:block/ningyuan_fruit_2_low_tier_2"
+    },
+    "age=2,enriched=true,tier=2": {
+      "model": "yuanxian:block/ningyuan_fruit_2_high_tier_2"
+    },
+    "age=2,enriched=false,tier=3": {
+      "model": "yuanxian:block/ningyuan_fruit_2_low_tier_3"
+    },
+    "age=2,enriched=true,tier=3": {
+      "model": "yuanxian:block/ningyuan_fruit_2_high_tier_3"
     }
   }
 }

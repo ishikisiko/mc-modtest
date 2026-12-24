@@ -88,6 +88,28 @@ class AlchemyAssetsTest(unittest.TestCase):
         signatures = [tuple(sorted(json.dumps(i,sort_keys=True) for i in recipe['ingredients'])) for recipe in recipes]
         self.assertEqual(len(recipes),len(set(signatures)))
 
+    def test_orchard_fruit_matches_the_same_brewing_and_workbench_formula(self):
+        groups = {
+            (1, 'low_item'): ('zhuji_low', 'zhuji_middle', 'buji_middle', 'stage_foundation'),
+            (1, 'high_item'): ('zhuji_high', 'buji_high'),
+            (2, 'low_item'): ('stage_golden',),
+            (2, 'high_item'): ('ningjin',),
+            (3, 'low_item'): ('stage_nascent', 'xuying'),
+            (3, 'high_item'): ('ningying', 'huashen'),
+        }
+        fruits = {'yuanxian:' + name for name in gen.FRUITS}
+        self.assertEqual(fruits, {tier[k] for tier in validator.ORCHARD for k in ('low_item', 'high_item')})
+        rules = json.loads((self.root / validator.RULES).read_text())
+        by_id = {r['id']: r for r in rules['recipes'] if fruits.intersection(r['ingredients'])}
+        for (tier, key), formulas in groups.items():
+            expected = validator.ORCHARD[tier - 1][key]
+            for kind in formulas:
+                recipe = by_id.pop(kind)
+                self.assertEqual([expected], [i for i in recipe['ingredients'] if i in fruits], kind)
+                scroll = json.loads(self.files[self.root / validator.DATA / f'recipe/formula_{kind}.json'])
+                self.assertEqual([expected], [i['item'] for i in scroll['ingredients'] if i.get('item') in fruits], kind)
+        self.assertFalse(by_id)
+
     def test_sprites_have_transparency_binary_alpha_and_multiple_colors(self):
         for item in validator.ITEMS[1:]:
             with self.subTest(item=item):

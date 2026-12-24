@@ -1,5 +1,7 @@
 package com.example.yuanxian.orchard;
 
+import static com.example.yuanxian.orchard.NingyuanRootBlock.TIER;
+
 import com.example.yuanxian.forging.SealToolDrops;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,16 +34,29 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
     public static final BooleanProperty ENRICHED=BooleanProperty.create("enriched");
     public static final MapCodec<NingyuanFruitBlock> CODEC=simpleCodec(NingyuanFruitBlock::new);
     public NingyuanFruitBlock(Properties properties) {
-        super(properties);registerDefaultState(stateDefinition.any().setValue(AGE,0).setValue(ENRICHED,false));
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(TIER, 1).setValue(AGE, 0).setValue(ENRICHED, false));
     }
     @Override public MapCodec<? extends Block> codec() { return CODEC; }
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(AGE,ENRICHED); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) { builder.add(TIER,AGE,ENRICHED); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState support = context.getLevel().getBlockState(context.getClickedPos().above());
+        if (!support.is(OrchardContent.LEAVES.get())) return null;
+        return defaultBlockState().setValue(TIER, support.getValue(TIER));
+    }
+    public static Item fruitItem(BlockState state) {
+        var tier = OrchardRules.get().tier(state.getValue(TIER));
+        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(tier.fruit(state.getValue(ENRICHED))));
+    }
     private static FruitCycle cycle(BlockState state) { return new FruitCycle(state.getValue(AGE),state.getValue(ENRICHED)); }
     private static BlockState withCycle(BlockState state,FruitCycle c) { return state.setValue(AGE,c.age()).setValue(ENRICHED,c.enriched()); }
-    @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context) { return OrchardGeometry.fruit(state.getValue(AGE)); }
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return OrchardGeometry.fruit(state.getValue(TIER), state.getValue(ENRICHED), state.getValue(AGE));
+    }
     @Override protected boolean canSurvive(BlockState state,LevelReader level,BlockPos pos) {
         BlockState support=level.getBlockState(pos.above());
-        return support.is(OrchardContent.LEAVES.get()) && support.getValue(LeavesBlock.DISTANCE)<7 && !support.getValue(LeavesBlock.WATERLOGGED);
+        return support.is(OrchardContent.LEAVES.get()) && support.getValue(TIER).equals(state.getValue(TIER))
+                && support.getValue(LeavesBlock.DISTANCE)<7 && !support.getValue(LeavesBlock.WATERLOGGED);
     }
     @Override protected BlockState updateShape(BlockState state,Direction direction,BlockState other,LevelAccessor level,BlockPos pos,BlockPos otherPos) {
         return direction==Direction.UP && !canSurvive(state,level,pos)?Blocks.AIR.defaultBlockState():super.updateShape(state,direction,other,level,pos,otherPos);
@@ -75,7 +91,7 @@ public final class NingyuanFruitBlock extends Block implements BonemealableBlock
         if(!c.ripe()) return InteractionResult.PASS;
         if(player instanceof ServerPlayer server) {
             var rules=OrchardRules.get();
-            var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(c.enriched()?rules.highItem():rules.lowItem()));
+            var item = fruitItem(state);
             if (!level.mayInteract(server, pos) || !level.setBlock(pos,withCycle(state,c.afterHarvest()),3)) return InteractionResult.FAIL;
             SealToolDrops.harvestFruit(server,pos,new ItemStack(item,rules.harvestCount()));
             level.playSound(null,pos,SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES,SoundSource.BLOCKS,1,1);

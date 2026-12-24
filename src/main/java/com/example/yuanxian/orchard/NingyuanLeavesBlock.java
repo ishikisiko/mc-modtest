@@ -1,5 +1,7 @@
 package com.example.yuanxian.orchard;
 
+import static com.example.yuanxian.orchard.NingyuanRootBlock.TIER;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -13,11 +15,11 @@ public final class NingyuanLeavesBlock extends LeavesBlock {
     static final BooleanProperty BEARING = BooleanProperty.create("bearing");
     public NingyuanLeavesBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(BEARING, true));
+        registerDefaultState(defaultBlockState().setValue(BEARING, true).setValue(TIER, 1));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(BEARING);
+        builder.add(BEARING, TIER);
     }
     @Override public boolean isRandomlyTicking(BlockState state) { return !state.getValue(PERSISTENT); }
     @Override protected void randomTick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
@@ -27,6 +29,6 @@ public final class NingyuanLeavesBlock extends LeavesBlock {
         if(level.isAreaLoaded(pos,1) && !state.getValue(WATERLOGGED) && level.isEmptyBlock(below)
                 && level.getMaxLocalRawBrightness(below)>=rules.minimumLight()
                 && random.nextInt(rules.newClusterChance())==0)
-            level.setBlock(below,OrchardContent.FRUIT.get().defaultBlockState(),3);
+            level.setBlock(below, OrchardContent.FRUIT.get().defaultBlockState().setValue(TIER, state.getValue(TIER)), 3);
     }
 }

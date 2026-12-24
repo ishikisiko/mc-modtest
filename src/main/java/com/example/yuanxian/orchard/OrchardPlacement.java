@@ -1,5 +1,7 @@
 package com.example.yuanxian.orchard;
 
+import static com.example.yuanxian.orchard.NingyuanRootBlock.TIER;
+
 import com.example.yuanxian.block.SpiritSoilBlock;
 import com.example.yuanxian.orchard.NingyuanTreePlan.Cell;
 import com.example.yuanxian.orchard.NingyuanTreePlan.Kind;
@@ -150,13 +152,16 @@ final class OrchardPlacement {
             case LEAVES -> {
                 var below = next.cells().get(cell.add(0, -1, 0));
                 yield OrchardContent.LEAVES.get().defaultBlockState().setValue(LeavesBlock.DISTANCE, piece.distance())
+                        .setValue(TIER, next.tier())
                         .setValue(NingyuanLeavesBlock.BEARING, below != null && below.kind() == Kind.FRUIT);
             }
             case FRUIT -> {
-                if (!fruit.isEmpty()) yield fruit.removeFirst();
+                // Transferred branches keep their growth and fertilizer, but belong to the new canopy.
+                if (!fruit.isEmpty()) yield fruit.removeFirst().setValue(TIER, next.tier());
                 int age = 0;
                 if (wild) age = random.nextDouble() < OrchardRules.get().wildMatureChance() ? 2 : random.nextInt(2);
-                yield OrchardContent.FRUIT.get().defaultBlockState().setValue(NingyuanFruitBlock.AGE, age);
+                yield OrchardContent.FRUIT.get().defaultBlockState().setValue(TIER, next.tier())
+                        .setValue(NingyuanFruitBlock.AGE, age);
             }
             case TASSEL, TIP -> OrchardContent.BLOSSOM.get().defaultBlockState()
                     .setValue(NingyuanBlossomBlock.TIP, piece.kind() == Kind.TIP);

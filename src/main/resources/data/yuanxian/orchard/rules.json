@@ -1,16 +1,20 @@
 {
-  "schema": 2,
+  "schema": 3,
   "tiers": [
     {
       "sapling_tick_chance": 7,
       "fertile_sapling_tick_chance": 4,
       "bonemeal_success": 0.45,
+      "low_item": "yuanxian:ningyuan_fruit_low",
+      "high_item": "yuanxian:ningyuan_fruit_high",
       "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal"]
     },
     {
       "sapling_tick_chance": 12,
       "fertile_sapling_tick_chance": 7,
       "bonemeal_success": 0.3,
+      "low_item": "yuanxian:ningyuan_fruit_low_2",
+      "high_item": "yuanxian:ningyuan_fruit_high_2",
       "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal", "yuanxian:calm_lotus", "yuanxian:medium_grade_spirit_stone"],
       "guardian": "yuanxian:thornback_badger"
     },
@@ -18,6 +22,8 @@
       "sapling_tick_chance": 18,
       "fertile_sapling_tick_chance": 10,
       "bonemeal_success": 0.2,
+      "low_item": "yuanxian:ningyuan_fruit_low_3",
+      "high_item": "yuanxian:ningyuan_fruit_high_3",
       "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal", "yuanxian:calm_lotus", "yuanxian:star_dew_grass", "yuanxian:high_grade_spirit_stone"],
       "guardian": "yuanxian:pine_smoke_fox"
     }
@@ -28,9 +34,7 @@
     "new_cluster_tick_chance": 48
   },
   "harvest": {
-    "count": 1,
-    "low_item": "yuanxian:ningyuan_fruit_low",
-    "high_item": "yuanxian:ningyuan_fruit_high"
+    "count": 1
   },
   "worldgen": {
     "rarity": 18,

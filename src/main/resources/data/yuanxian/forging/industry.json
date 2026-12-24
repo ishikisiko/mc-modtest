@@ -912,7 +912,7 @@
       "route": "normal",
       "inputs": {
         "yuanxian:wood_bundle": 4,
-        "yuanxian:ningyuan_fruit_high": 1
+        "yuanxian:ningyuan_fruit_high_3": 1
       },
       "outputs": {
         "yuanxian:yuanying_qingdi_ingot": 4

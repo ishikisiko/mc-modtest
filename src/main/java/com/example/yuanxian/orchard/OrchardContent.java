@@ -103,8 +103,7 @@ public final class OrchardContent {
         TABS.register("ningyuan_orchard",()->CreativeModeTab.builder().title(Component.literal("凝元灵木"))
                 .icon(()->new ItemStack(SAPLING.get())).displayItems((parameters,output)->{
                     DISPLAY.forEach(item->output.accept(item.get()));
-                    output.accept(com.example.yuanxian.item.ModItems.NINGYUAN_FRUIT_LOW.get());
-                    output.accept(com.example.yuanxian.item.ModItems.NINGYUAN_FRUIT_HIGH.get());
+                    com.example.yuanxian.item.ModItems.NINGYUAN_FRUITS.forEach(fruit -> output.accept(fruit.get()));
                 }).build());
     }
     public static void register(IEventBus bus) {

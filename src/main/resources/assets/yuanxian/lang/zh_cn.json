@@ -2097,8 +2097,8 @@
   "block.yuanxian.golden_gathering_beam": "紫金阵梁",
   "block.yuanxian.purple_gathering_plinth": "镇阵灯台基",
   "block.yuanxian.purple_gathering_lamp": "镇阵灵灯",
-  "item.yuanxian.ningyuan_fruit_low": "下品凝元果",
-  "item.yuanxian.ningyuan_fruit_high": "上品凝元果",
+  "item.yuanxian.ningyuan_fruit_low": "一境下品凝元果",
+  "item.yuanxian.ningyuan_fruit_high": "一境上品凝元果",
   "item.yuanxian.pill_zhuji": "筑基丹",
   "item.yuanxian.pill_buji": "补基丹",
   "item.yuanxian.formula_zhuji_low": "筑基丹方（难度3）",
@@ -2137,7 +2137,7 @@
   "block.yuanxian.jade_tree_pool_border": "青玉树池边石",
   "block.yuanxian.ningyuan_fruit_lantern": "凝元果灯",
   "tooltip.yuanxian.ningyuan_sapling": "泥土或灵土均可种植，灵土加快生长。树冠周围需留出空间。",
-  "tooltip.yuanxian.ningyuan_fruit_cluster": "放在连接原木的凝元树叶下；成熟后右键采摘，枝条保留。",
+  "tooltip.yuanxian.ningyuan_fruit_cluster": "挂在连接原木的凝元树叶下，随树叶境界结果。成熟后右键采摘。",
   "tooltip.yuanxian.ningyuan_fertilizer": "右键未施肥的花芽，本轮结上品果；采完后恢复普通花芽。",
   "screen.yuanxian.cultivation.tab.skills": "技能",
   "key.yuanxian.skill_j": "技能快捷键 4（默认 V）",
@@ -8000,5 +8000,9 @@
   "item.yuanxian.ningyuan_embryo_3": "三境凝元胚芽",
   "tooltip.yuanxian.ningyuan_embryo_1": "在工作台培育成一境凝元树苗。",
   "tooltip.yuanxian.ningyuan_embryo_2": "在工作台培育成二境凝元树苗。也可右键一境成年凝元树的树干下部嫁接。",
-  "tooltip.yuanxian.ningyuan_embryo_3": "在工作台培育成三境凝元树苗。也可右键二境成年凝元树的树干下部嫁接。"
+  "tooltip.yuanxian.ningyuan_embryo_3": "在工作台培育成三境凝元树苗。也可右键二境成年凝元树的树干下部嫁接。",
+  "item.yuanxian.ningyuan_fruit_low_2": "二境下品凝元果",
+  "item.yuanxian.ningyuan_fruit_high_2": "二境上品凝元果",
+  "item.yuanxian.ningyuan_fruit_low_3": "三境下品凝元果",
+  "item.yuanxian.ningyuan_fruit_high_3": "三境上品凝元果"
 }

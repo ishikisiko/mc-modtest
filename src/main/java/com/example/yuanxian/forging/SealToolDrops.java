@@ -47,8 +47,7 @@ public final class SealToolDrops {
             if (state.is(BlockTags.LOGS) && !WorkshopHarvestLedger.get(event.getLevel()).playerPlacedLog(event.getPos())) {
                 bonus(event, state.getBlock().asItem(), chance);
             } else if (state.getBlock() instanceof NingyuanFruitBlock && state.getValue(NingyuanFruitBlock.AGE) == 2) {
-                bonus(event, state.getValue(NingyuanFruitBlock.ENRICHED)
-                        ? ModItems.NINGYUAN_FRUIT_HIGH.get() : ModItems.NINGYUAN_FRUIT_LOW.get(), chance);
+                bonus(event, NingyuanFruitBlock.fruitItem(state), chance);
             }
         }
         if (state.getBlock() instanceof SpiritCropBlock crop && crop.isMaxAge(state))

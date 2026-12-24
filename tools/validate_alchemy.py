@@ -29,7 +29,9 @@ SOURCE_FILES = tuple(JAVA / f'{name}.java' for name in (
     'item/TribulationPillItem',
 ))
 HERBS = ('spirit_leaf', 'dew_blossom', 'sunroot', 'blood_berry', 'cloud_fungus', 'calm_lotus')
-REMOVED_RECIPES = (*HERBS, 'ningyuan_fruit_low', 'ningyuan_fruit_high', 'ningyuan_sapling')
+ORCHARD = json.loads((ROOT / DATA / 'orchard/rules.json').read_text())['tiers']
+FRUITS = tuple(tier[key].removeprefix('yuanxian:') for tier in ORCHARD for key in ('low_item', 'high_item'))
+REMOVED_RECIPES = (*HERBS, *FRUITS, 'ningyuan_sapling')
 BASE_KINDS = ('huiling', 'yangyuan', 'ningshen')
 EXTRA_HERBS = {2: 'red_furnace_vine', 3: 'star_dew_grass'}
 KINDS = (*BASE_KINDS, *(f'{kind}_{tier}' for tier in EXTRA_HERBS for kind in BASE_KINDS))
@@ -38,7 +40,7 @@ FOUNDATION = ('zhuji_low','zhuji_middle','zhuji_high','buji_middle','buji_high')
 NASCENT = ('ningying', 'xuying')
 TRIBULATION = ('ningjin', 'huashen')
 STAGE = ('stage_qi', 'stage_foundation', 'stage_golden', 'stage_nascent', 'stage_spirit')
-NEW_ITEMS = ('ningyuan_fruit_low','ningyuan_fruit_high','pill_zhuji','pill_buji', *(f'formula_{k}' for k in FOUNDATION),
+NEW_ITEMS = (*FRUITS,'pill_zhuji','pill_buji', *(f'formula_{k}' for k in FOUNDATION),
              *(f'{prefix}_{k}' for k in (*NASCENT, *TRIBULATION, *STAGE) for prefix in ('formula', 'pill')), 'five_color_golden_lotus')
 ITEMS = ('alchemy_furnace', *HERBS, *(f'formula_{k}' for k in KINDS), *(f'pill_{k}' for k in KINDS))
 ITEMS += NEW_ITEMS
@@ -137,20 +139,25 @@ def check_rules(data, quality_rules=None) -> list[str]:
             continue
         seen.add(kind)
         ingredients = recipe['ingredients']
-        expected_herbs = ({'yuanxian:ningyuan_fruit_'+('high' if kind.endswith('high') or kind == 'ningying' else 'low'),
-                           'yuanxian:spirit_leaf','yuanxian:calm_lotus'}
-                          if three_herbs else {'yuanxian:'+EXPEDITION[kind]['material_id'],*EXPEDITION[kind]['alchemy_herbs']} if expedition else {f'yuanxian:{h}' for h in BASIC_HERBS[kind]})
         if not isinstance(ingredients, list) or any(not isinstance(i, str) for i in ingredients):
             error('ALCHEMY_REFERENCE',f'{where}: unexpected ingredients')
+        elif foundation or kind in NASCENT:
+            tree = ORCHARD[0] if foundation else ORCHARD[2]
+            fruit = tree['high_item' if kind.endswith('_high') or kind == 'ningying' else 'low_item']
+            if len(ingredients) != 3 or set(ingredients) != {fruit, 'yuanxian:spirit_leaf', 'yuanxian:calm_lotus'}:
+                error('ALCHEMY_REFERENCE', f'{where}: unexpected fruit or herbs')
         elif kind in (*TRIBULATION, *STAGE):
-            allowed_herbs = {f'yuanxian:{herb}' for herb in (*HERBS, 'ningyuan_fruit_low', 'ningyuan_fruit_high', *EXTRA_HERBS.values())}
+            allowed_herbs = {f'yuanxian:{herb}' for herb in (*HERBS, *FRUITS, *EXTRA_HERBS.values())}
             if len(ingredients) != 3 or len(set(ingredients)) != 3 or not set(ingredients) <= allowed_herbs:
                 error('ALCHEMY_REFERENCE', f'{where}: expected three distinct herbs')
         elif kind in BASIC_HERBS and len(BASIC_HERBS[kind]) == 3:
             if ingredients != [f'yuanxian:{herb}' for herb in BASIC_HERBS[kind]]:
                 error('ALCHEMY_REFERENCE', f'{where}: expected base ingredients followed by the otherworld herb')
-        elif len(ingredients) != len(expected_herbs) or set(ingredients) != expected_herbs:
-            error('ALCHEMY_REFERENCE', f'{where}: unexpected ingredients')
+        else:
+            expected_herbs = ({'yuanxian:'+EXPEDITION[kind]['material_id'], *EXPEDITION[kind]['alchemy_herbs']}
+                              if expedition else {f'yuanxian:{h}' for h in BASIC_HERBS[kind]})
+            if len(ingredients) != len(expected_herbs) or set(ingredients) != expected_herbs:
+                error('ALCHEMY_REFERENCE', f'{where}: unexpected ingredients')
         output_kind=kind.split('_')[0] if foundation else kind
         if recipe['formula']!=f'yuanxian:formula_{kind}' or recipe['output']!=f'yuanxian:pill_{output_kind}':
             error('ALCHEMY_REFERENCE',f'{where}: formula/pill identity mismatch')
@@ -258,9 +265,6 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> dict:
         error('CRAFTING_QUALITY_SCHEMA', str(exc))
         quality_rules = crafting_quality.load()
     read(DATA / 'alchemy/foundation.json')
-    for item in NEW_ITEMS:
-        if item.startswith('formula_') and item.removeprefix('formula_') not in TRIBULATION:
-            read(DATA / f'recipe/{item}.json')
     errors.extend(check_rules(rules,quality_rules))
     sources = {}
     source_paths = set(SOURCE_FILES)
@@ -368,7 +372,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> dict:
                      if isinstance(recipe, dict) and isinstance(recipe.get('formula'), str)
                      and isinstance(recipe.get('ingredients'), list)
                      and all(isinstance(i, str) for i in recipe['ingredients'])}
-    for item in ('alchemy_furnace', *(f'formula_{k}' for k in (*KINDS, *TRIBULATION, *STAGE))):
+    for item in ('alchemy_furnace', *(f'formula_{k}' for k in (*KINDS, *FOUNDATION, *NASCENT, *TRIBULATION, *STAGE))):
         recipe = read(DATA / f'recipe/{item}.json')
         result = recipe.get('result', {})
         if result != {'id': f'yuanxian:{item}', 'count': 1}:
@@ -390,11 +394,14 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> dict:
                 error('ALCHEMY_ACQUISITION', f'{item}: expected shapeless recipe')
             ingredients = recipe.get('ingredients', [])
             kind = item.removeprefix('formula_')
-            if kind in (*TRIBULATION, *STAGE):
-                sheet = 'minecraft:paper' if kind == 'stage_qi' else 'minecraft:book'
-                required = {FUEL, sheet, *brewing_herbs.get(f'yuanxian:{item}', [])}
-            else:
-                required = {FUEL, 'minecraft:paper', *(f'yuanxian:{h}' for h in BASIC_HERBS[kind])}
+            paper = kind in KINDS or kind == 'stage_qi' or kind.startswith('zhuji_')
+            sheet = 'minecraft:paper' if paper else 'minecraft:book'
+            stone = FUEL
+            if kind in ('zhuji_middle', 'zhuji_high', 'buji_middle'):
+                stone = 'yuanxian:medium_grade_spirit_stone'
+            elif kind == 'buji_high':
+                stone = 'yuanxian:high_grade_spirit_stone'
+            required = {stone, sheet, *brewing_herbs.get(f'yuanxian:{item}', [])}
         actual = {i['item'] if set(i) == {'item'} and isinstance(i['item'], str) else
                   '#' + i['tag'] if set(i) == {'tag'} and isinstance(i['tag'], str) else None
                   for i in ingredients if isinstance(i, dict)} if isinstance(ingredients, list) else set()

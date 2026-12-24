@@ -6,6 +6,7 @@
     "alchemy": "yuanxian:spirit_leaf", "forging": "yuanxian:xuantie_ingot", "talisman": "minecraft:ink_sac"
   },
   "tier_ingredients": ["yuanxian:low_grade_spirit_stone", "minecraft:quartz", "minecraft:diamond", "minecraft:nether_star"],
+  "tier_fruits": ["yuanxian:ningyuan_fruit_low", "yuanxian:ningyuan_fruit_low", "yuanxian:ningyuan_fruit_low_2", "yuanxian:ningyuan_fruit_low_3"],
   "models": {
     "aptitude_fruit": "yuanxian:item/ningyuan_fruit_low",
     "aptitude_treatise": "minecraft:item/book",

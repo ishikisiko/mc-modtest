@@ -6,7 +6,8 @@ Only generic Minecraft geometry is reused; all Ningyuan textures are authored he
 from __future__ import annotations
 import json
 from pathlib import Path
-from tools.gen_alchemy_assets import Canvas, png
+from itertools import groupby
+from tools.gen_alchemy_assets import Canvas, FRUITS, png
 from tools.gen_spirit_crops import BLOCK_ITEM_DISPLAY
 from tools.namespace_migration import tag_values
 
@@ -153,19 +154,135 @@ def model(elements,textures=None):
     return {'parent':'minecraft:block/block','render_type':'minecraft:cutout','ambientocclusion':True,
             'textures':textures or {k:f'yuanxian:block/ningyuan_{k}' for k in ('bark','leaves','leaf_blade','fruit_low','fruit_high','bud','bronze','jade','soil')},
             'elements':elements}
-def fruit_model(age,enriched):
+
+
+# 每段从梗部往下排列，单位为模型像素，等宽的相邻段共用同一组方块。
+FRUIT_PROFILES = {
+    (1, False): (4, 6, 7, 7, 7, 6, 4),
+    (1, True): (5, 7, 8, 8, 7, 6, 4.5, 3, 1.5),
+    (2, False): (3, 4.5, 4.5, 3, 5, 6.5, 7.5, 7.5, 6.5, 4),
+    (2, True): (5, 7, 8.5, 8.5, 8.5, 8.5, 7.5, 5),
+    (3, False): (2.5, 3.5, 4.5, 5.5, 6.5, 6.5, 6.5, 5.5, 4.5, 3, 1.5),
+    (3, True): (3, 5, 6.5, 7, 7, 6.5, 5, 4, 2),
+}
+
+
+def fruit_body(widths):
+    span = max(widths)
+    parts = []
+
+    # 跨过棱角的面共用同一张展开的果皮，果纹不会在每层重新开始。
+    def uv(pos):
+        return round(8 + (pos-8)*16/span, 3)
+
+    def strip(x0, z0, x1, z1):
+        part = box((x0, 12-end, z0), (x1, 12-start, z1), 'skin')
+        top = round(start*16/len(widths), 3)
+        bottom = round(end*16/len(widths), 3)
+        part['faces']['north']['uv'] = [uv(16-x1), top, uv(16-x0), bottom]
+        part['faces']['south']['uv'] = [uv(x0), top, uv(x1), bottom]
+        part['faces']['east']['uv'] = [uv(16-z1), top, uv(16-z0), bottom]
+        part['faces']['west']['uv'] = [uv(z0), top, uv(z1), bottom]
+        part['faces']['up']['uv'] = [uv(x0), top, uv(x1), top+.5]
+        part['faces']['down']['uv'] = [uv(x0), bottom-.5, uv(x1), bottom]
+        parts.append(part)
+
+    start = 0
+    for width, band in groupby(widths):
+        end = start + len(list(band))
+        lo, hi = 8-width/2, 8+width/2
+        cut = 1 if width >= 4 else 0
+        strip(lo, lo+cut, hi, hi-cut)
+        if cut:
+            strip(lo+cut, lo, hi-cut, lo+cut)
+            strip(lo+cut, hi-cut, hi-cut, hi)
+        start = end
+    return parts
+
+
+def ripe_fruit(tier, enriched):
+    parts = fruit_body(FRUIT_PROFILES[tier, enriched])
+    parts.append(box((7.6, 12, 7.6), (8.4, 16, 8.4), 'bark'))
+    # 两片萼叶沿果梗错开高度。
+    for side in (-1, 1):
+        x = 8 + side * 1.75
+        z = 8 - side * 1.1
+        y = 12.25 if side == 1 else 13
+        parts.append(box((x-2, y, z-1.2), (x+2, y+.7, z+1.2), 'trim', [0,0,15,4]))
+        parts.append(box((x+side*2-.85, y+.7, z-.85), (x+side*2+.85, y+1.25, z+.85), 'trim', [5,0,16,3]))
+    if enriched:
+        parts.append(box((7, 12, 7), (9, 12.7, 9), 'trim', [1,4,15,8]))
+
+    def petals(offset, width, depth, y0, y1, uv):
+        for side in (-1, 1):
+            mid = 8+side*offset
+            parts.append(box((8-width/2, y0, mid-depth/2), (8+width/2, y1, mid+depth/2), 'trim', uv))
+            parts.append(box((mid-depth/2, y0, 8-width/2), (mid+depth/2, y1, 8+width/2), 'trim', uv))
+
+    if tier == 2 and enriched:
+        petals(1.15, 1.6, 1, 3, 4, [2,4,10,8])
+        petals(1.6, 1, .6, 2.45, 3, [1,6,8,8])
+    elif tier == 3 and not enriched:
+        petals(1.75, 1.75, 1.5, 10.75, 12, [1,8,15,10])
+        petals(2.55, 1.25, 1, 9.5, 10.75, [3,9,13,12])
+    elif tier == 3:
+        petals(4.9, 1.5, 1.25, 7.25, 8.75, [2,12,14,13.5])
+        petals(4, 2.8, 2.6, 5.95, 7.25, [0,13,16,14.5])
+        petals(3.55, 3.5, 2.5, 4.5, 5.95, [0,14,16,15.5])
+        petals(2.7, 3, 2, 3.5, 4.5, [1,15,15,16])
+    return parts
+
+
+def fruit_model(age, enriched, tier=1):
+    if age == 2:
+        skin = 'fruit_high' if enriched else 'fruit_low'
+        if tier > 1:
+            skin += f'_{tier}'
+        return model(ripe_fruit(tier, enriched), {
+            'particle': 'yuanxian:block/ningyuan_' + skin,
+            'skin': 'yuanxian:block/ningyuan_' + skin,
+            'bark': 'yuanxian:block/ningyuan_bark',
+            'trim': 'yuanxian:block/ningyuan_fruit_trim',
+        })
     elements=[box((7.6,11,7.6),(8.4,16,8.4),'bark'),
               box((5,12,7),(8,12.4,10),'leaves'),box((8,13,6),(11,13.4,9),'leaves')]
     if age==0:
         elements += [box((6.6,9,6.6),(9.4,11,9.4),'bud'),box((7.3,8.6,7.3),(8.7,9.2,8.7),'bronze' if enriched else 'bud')]
     else:
-        w=2 if age==1 else 3;top=11;bottom=7 if age==1 else 4
-        tex='fruit_high' if enriched and age==2 else 'fruit_low'
-        elements += [box((8-w,bottom+1,8-w),(8+w,top-1,8+w),tex),
-                     box((9-w,bottom,9-w),(7+w,top,7+w),tex),
-                     box((7,top,7),(9,top+.3,9),'leaves')]
+        elements += [box((6,8,6),(10,10,10),'fruit_low'),box((7,7,7),(9,11,9),'fruit_low'),
+                     box((7,11,7),(9,11.3,9),'leaves')]
     result=model(elements);result['textures']['particle']='yuanxian:block/ningyuan_leaves'
     return result
+
+
+def fruit_resources(put):
+    variants = {}
+    bounds = []
+    for tier in range(1, 4):
+        by_grade = []
+        for enriched in (False, True):
+            grade = 'high' if enriched else 'low'
+            stages = []
+            for age in range(3):
+                name = f'ningyuan_fruit_{age}_{grade}'
+                if age == 2 and tier > 1:
+                    name += f'_tier_{tier}'
+                fruit = fruit_model(age, enriched, tier)
+                if tier == 1 or age == 2:
+                    put(ASSET / f'models/block/{name}.json', fruit)
+                    state = f'age={age},enriched={str(enriched).lower()}'
+                    if age == 2:
+                        state += f',tier={tier}'
+                    variants[state] = {'model': 'yuanxian:block/' + name}
+                parts = fruit['elements']
+                stages.append([min(part['from'][i] for part in parts) for i in range(3)] +
+                              [max(part['to'][i] for part in parts) for i in range(3)])
+            by_grade.append(stages)
+        bounds.append(by_grade)
+    put(ASSET / 'blockstates/ningyuan_fruit_cluster.json', {'variants': variants})
+    return bounds
+
+
 def sapling_model():
     elements=[box((7.65,0,7.65),(8.35,10.5,8.35),'bark')]
     for y,length,axis in ((3.5,4.3,'x'),(6.7,3.5,'z'),(9.3,2.5,'x')):
@@ -213,7 +330,9 @@ def outputs(rename_namespace_from=None):
     textures={'ningyuan_log':'bark','ningyuan_log_top':'end','stripped_ningyuan_log':'stripped','stripped_ningyuan_log_top':'stripped_end',
               'ningyuan_planks':'planks','ningyuan_leaves':'leaves','ningyuan_door_top':'door_top','ningyuan_door_bottom':'door_bottom',
               'ningyuan_trapdoor':'trapdoor','ningyuan_lattice':'lattice','ningyuan_lattice_top':'lattice'}
-    textures.update({f'ningyuan_{k}':k for k in ('bark','leaf_blade','fruit_low','fruit_high','bud','bronze','jade','jade_side','soil')})
+    textures.update({f'ningyuan_{k}':k for k in ('bark','leaf_blade','bud','bronze','jade','jade_side','soil')})
+    for name in (*FRUITS, 'ningyuan_fruit_trim'):
+        out[ASSET / f'textures/block/{name}.png'] = (ART / (name.removeprefix('ningyuan_') + '.png')).read_bytes()
     for name,kind in textures.items():
         art=ART/f'{kind}.png'
         out[ASSET/f'textures/block/{name}.png']=art.read_bytes() if art.exists() else png(material(kind))
@@ -242,14 +361,7 @@ def outputs(rename_namespace_from=None):
     lattice_textures={'wood':'yuanxian:block/ningyuan_planks','jade':'yuanxian:block/ningyuan_jade','pattern':'yuanxian:block/ningyuan_lattice','particle':'yuanxian:block/ningyuan_planks'}
     put(ASSET/'models/block/ningyuan_lattice_post.json',model([box((7,0,7),(9,16,9),'wood'),box((6.9,0,6.9),(9.1,1,9.1),'jade'),box((6.9,15,6.9),(9.1,16,9.1),'jade')],lattice_textures))
     put(ASSET/'models/block/ningyuan_lattice_inventory.json',model([box((0,0,7),(16,16,9),'pattern')],lattice_textures))
-    variants={};bounds=[]
-    for age in range(3):
-        for enriched in (False,True):
-            suffix=f'{age}_{"high" if enriched else "low"}';m=fruit_model(age,enriched)
-            put(ASSET/f'models/block/ningyuan_fruit_{suffix}.json',m)
-            variants[f'age={age},enriched={str(enriched).lower()}']={'model':f'yuanxian:block/ningyuan_fruit_{suffix}'}
-        bounds.append([min(e['from'][i] for e in m['elements']) for i in range(3)]+[max(e['to'][i] for e in m['elements']) for i in range(3)])
-    put(ASSET/'blockstates/ningyuan_fruit_cluster.json',{'variants':variants})
+    bounds = fruit_resources(put)
     for hanging in (False,True):
         put(ASSET/f'models/block/ningyuan_fruit_lantern{"_hanging" if hanging else ""}.json',lantern_model(hanging))
     put(ASSET/'blockstates/ningyuan_fruit_lantern.json',{'variants':{f'hanging={str(h).lower()}':{'model':'yuanxian:block/ningyuan_fruit_lantern'+('_hanging' if h else '')} for h in (False,True)}})
@@ -297,7 +409,7 @@ def outputs(rename_namespace_from=None):
             hint+=f'也可右键{"一二"[tier-2]}境成年凝元树的树干下部嫁接。'
         zh[f'tooltip.yuanxian.ningyuan_embryo_{tier}']=hint
     zh.update({'tooltip.yuanxian.ningyuan_sapling':'泥土或灵土均可种植，灵土加快生长。树冠周围需留出空间。',
-               'tooltip.yuanxian.ningyuan_fruit_cluster':'放在连接原木的凝元树叶下；成熟后右键采摘，枝条保留。',
+               'tooltip.yuanxian.ningyuan_fruit_cluster':'挂在连接原木的凝元树叶下，随树叶境界结果。成熟后右键采摘。',
                'tooltip.yuanxian.ningyuan_fertilizer':'右键未施肥的花芽，本轮结上品果；采完后恢复普通花芽。'})
     put(zhpath,zh)
     return out
@@ -341,7 +453,12 @@ def loot_and_recipes(put,rules):
         if tier>1:
             buds.append(entry(embryo,[state('ningyuan_root',{'tier':str(tier-1),'phase':'grafting'})]))
     loot('ningyuan_root',[pool([entry('ningyuan_log')]),pool(buds,[player])])
-    loot('ningyuan_fruit_cluster',[pool([entry(rules['harvest'][key],[state('ningyuan_fruit_cluster',{'age':'2','enriched':str(enriched).lower()})],[count(rules['harvest']['count'])])]) for enriched,key in [(False,'low_item'),(True,'high_item')]])
+    fruit_pools = []
+    for tier, rule in enumerate(rules['tiers'], 1):
+        for enriched, key in [('false', 'low_item'), ('true', 'high_item')]:
+            ripe = state('ningyuan_fruit_cluster', {'tier': str(tier), 'age': '2', 'enriched': enriched})
+            fruit_pools.append(pool([entry(rule[key], [ripe], [count(rules['harvest']['count'])])]))
+    loot('ningyuan_fruit_cluster', fruit_pools)
     def recipe(name,body,unlock='yuanxian:ningyuan_sapling'):
         put(DATA/f'yuanxian/recipe/{name}.json',body)
         put(DATA/f'yuanxian/advancement/recipes/ningyuan/{name}.json',{'parent':'minecraft:recipes/root',
@@ -364,8 +481,10 @@ def loot_and_recipes(put,rules):
     shaped('ningyuan_sign',['PPP','PPP',' S '],{'P':p,'S':s},3)
     shaped('ningyuan_hanging_sign',['C C','PPP','PPP'],{'P':'stripped_ningyuan_log','C':'minecraft:chain'},6)
     shaped('ningyuan_boat',['P P','PPP'],{'P':p});shapeless('ningyuan_chest_boat',['ningyuan_boat','minecraft:chest'])
-    shaped('ningyuan_fruit_cluster',['SS',' F'],{'S':s,'F':'ningyuan_fruit_low'})
-    shapeless('ningyuan_fertilizer',rules['fertilizer']['ingredients'],rules['fertilizer']['count'],unlock='yuanxian:ningyuan_fruit_low')
+    low_fruits = [tier['low_item'] for tier in rules['tiers']]
+    put(DATA/'yuanxian/tags/item/ningyuan_fruits_low.json', {'replace': False, 'values': low_fruits})
+    shaped('ningyuan_fruit_cluster',['SS',' F'],{'S':s,'F':{'tag':'yuanxian:ningyuan_fruits_low'}})
+    shapeless('ningyuan_fertilizer',rules['fertilizer']['ingredients'],rules['fertilizer']['count'],unlock='#yuanxian:ningyuan_fruits_low')
     shaped('ningyuan_lattice',['SPS','PLP','SPS'],{'S':s,'P':p,'L':{'tag':'c:spirit_stones/low_grade'}},8)
     shaped('jade_tree_pool_border',['SSS','CLC'],{'S':'minecraft:stone_bricks','C':'minecraft:copper_ingot','L':{'tag':'c:spirit_stones/low_grade'}},6)
     shaped('ningyuan_fruit_lantern',[' C ','FLF',' C '],{'C':'minecraft:copper_ingot','F':p,'L':{'tag':'c:spirit_stones/low_grade'}})

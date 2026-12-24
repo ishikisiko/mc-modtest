@@ -33,6 +33,21 @@ class OrchardRulesTest {
         assertNotEquals(rules.tier(2).guardian(), rules.tier(3).guardian());
         assertThrows(IllegalArgumentException.class, () -> new OrchardRules.Odds(.1, .5));
     }
+
+    @Test void everyTierAndGradeHasItsOwnHarvest() {
+        var rules = OrchardRules.get();
+        var raw = OrchardRules.read("rules");
+        var tiers = raw.getAsJsonArray("tiers");
+        for (int index = 0; index < tiers.size(); index++) {
+            var tier = rules.tier(index + 1);
+            var source = tiers.get(index).getAsJsonObject();
+            assertEquals(source.get("low_item").getAsString(), tier.fruit(false));
+            assertEquals(source.get("high_item").getAsString(), tier.fruit(true));
+        }
+        tiers.get(2).getAsJsonObject().addProperty("high_item", rules.tier(1).highItem());
+        assertThrows(IllegalArgumentException.class, () -> OrchardRules.parse(raw));
+    }
+
     @Test void malformedGrowthBoundsFailInsteadOfBecomingInfiniteGrowth() throws Exception {
         var root=JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/yuanxian/orchard/rules.json"))).getAsJsonObject();
         root.getAsJsonObject("growth").addProperty("fruit_tick_chance",0);

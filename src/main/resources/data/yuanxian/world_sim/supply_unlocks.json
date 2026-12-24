@@ -407,7 +407,7 @@
       {
         "herbalist": [
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
+          {"item": "yuanxian:ningyuan_fruit_high_2", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 626, "contribution": 8},
           {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 470, "contribution": 6},
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
@@ -473,7 +473,7 @@
       {
         "herbalist": [
           {"item": "yuanxian:red_furnace_vine", "quality": 0, "limit": 4, "once": false, "price": 87, "contribution": 1},
-          {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
+          {"item": "yuanxian:ningyuan_fruit_high_2", "quality": 0, "limit": 3, "once": false, "price": 87, "contribution": 1},
           {"item": "yuanxian:pill_ningjin", "quality": 4, "limit": 1, "once": false, "price": 626, "contribution": 8},
           {"item": "yuanxian:pill_stage_golden", "quality": 4, "limit": 1, "once": false, "price": 470, "contribution": 6},
           {"item": "yuanxian:lantern_spore", "quality": 0, "limit": 2, "once": false, "price": 36, "contribution": 1},
@@ -509,7 +509,7 @@
       },
       {
         "herbalist": [
-          {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 3, "once": false, "price": 203, "contribution": 3},
+          {"item": "yuanxian:ningyuan_fruit_high_3", "quality": 0, "limit": 3, "once": false, "price": 203, "contribution": 3},
           {"item": "yuanxian:pill_stage_nascent", "quality": 2, "limit": 2, "once": false, "price": 313, "contribution": 4},
           {"item": "yuanxian:pill_xuying", "quality": 2, "limit": 2, "once": false, "price": 522, "contribution": 7}
         ],
@@ -673,7 +673,7 @@
       {
         "herbalist": [
           {"item": "yuanxian:five_color_golden_lotus", "quality": 0, "limit": 2, "once": false, "price": 406, "contribution": 5},
-          {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5},
+          {"item": "yuanxian:ningyuan_fruit_high_3", "quality": 0, "limit": 4, "once": false, "price": 406, "contribution": 5},
           {"item": "yuanxian:pill_stage_spirit", "quality": 4, "limit": 1, "once": false, "price": 1174, "contribution": 16},
           {"item": "yuanxian:pill_huashen", "quality": 4, "limit": 1, "once": false, "price": 2088, "contribution": 28},
           {"item": "yuanxian:star_dew_grass", "quality": 0, "limit": 2, "once": false, "price": 203, "contribution": 3},
@@ -1072,7 +1072,7 @@
           {"item": "yuanxian:formula_huiling_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:formula_yangyuan_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:formula_ningshen_3", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
-          {"item": "yuanxian:ningyuan_fruit_high", "quality": 0, "limit": 2, "once": false, "price": 88, "contribution": 1},
+          {"item": "yuanxian:ningyuan_fruit_high_2", "quality": 0, "limit": 2, "once": false, "price": 88, "contribution": 1},
           {"item": "yuanxian:pattern_jindan_jinwu_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_taiyin_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7},
           {"item": "yuanxian:pattern_jindan_zixiao_helmet", "quality": 0, "limit": 1, "once": true, "price": 508, "contribution": 7}

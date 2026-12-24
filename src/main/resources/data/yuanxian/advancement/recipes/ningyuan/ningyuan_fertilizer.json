@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "yuanxian:ningyuan_fruit_low"
+            "items": "#yuanxian:ningyuan_fruits_low"
           }
         ]
       }

@@ -93,7 +93,8 @@ def ruleData = tasks.register('yxRuleData', Sync) {
     from('src/main/resources') {
         include 'data/yuanxian/alchemy/*.json', 'data/yuanxian/crafting/*.json', 'data/yuanxian/forging/*.json',
                 'data/yuanxian/kitchen/*.json', 'data/yuanxian/spirit_stones/*.json', 'data/yuanxian/world_sim/*.json',
-                'data/yuanxian/wilderness/roster.json', 'data/yuanxian/tags/block/herbal_lore_plants.json',
+                'data/yuanxian/wilderness/roster.json', 'data/yuanxian/orchard/rules.json',
+                'data/yuanxian/tags/block/herbal_lore_plants.json',
                 'data/yuanxian/yuanxian/innate_fate/herbal_lore.json',
                 'data/yuanxian/equipment/catalogue.json', 'data/yuanxian/immortal_equipment/catalogue.json'
     }

@@ -418,8 +418,13 @@ public final class ModItems {
     public static final DeferredItem<FormulaItem> FORMULA_HUASHEN = ITEMS.registerItem("formula_huashen", props -> new FormulaItem(props, "huashen"));
     public static final DeferredItem<TribulationPillItem> PILL_NINGJIN = ITEMS.registerItem("pill_ningjin", props -> new TribulationPillItem(props, "ningjin"));
     public static final DeferredItem<TribulationPillItem> PILL_HUASHEN = ITEMS.registerItem("pill_huashen", props -> new TribulationPillItem(props, "huashen"));
-    public static final DeferredItem<NingyuanFruitItem> NINGYUAN_FRUIT_LOW = ITEMS.registerItem("ningyuan_fruit_low", props -> new NingyuanFruitItem(props, 1));
-    public static final DeferredItem<NingyuanFruitItem> NINGYUAN_FRUIT_HIGH = ITEMS.registerItem("ningyuan_fruit_high", props -> new NingyuanFruitItem(props, 3));
+    public static final List<DeferredItem<NingyuanFruitItem>> NINGYUAN_FRUITS = List.of(
+            ITEMS.registerItem("ningyuan_fruit_low", props -> new NingyuanFruitItem(props, 1)),
+            ITEMS.registerItem("ningyuan_fruit_high", props -> new NingyuanFruitItem(props, 3)),
+            ITEMS.registerItem("ningyuan_fruit_low_2", props -> new NingyuanFruitItem(props, 1)),
+            ITEMS.registerItem("ningyuan_fruit_high_2", props -> new NingyuanFruitItem(props, 3)),
+            ITEMS.registerItem("ningyuan_fruit_low_3", props -> new NingyuanFruitItem(props, 1)),
+            ITEMS.registerItem("ningyuan_fruit_high_3", props -> new NingyuanFruitItem(props, 3)));
 
     public static final DeferredItem<DemonLurePearlItem> DEMON_LURE_PEARL =
             ITEMS.registerItem("demon_lure_pearl", DemonLurePearlItem::new);
@@ -727,7 +732,7 @@ public final class ModItems {
                         output.accept(FORMULA_XUYING.get());
                         output.accept(FORMULA_NINGJIN.get());
                         output.accept(FORMULA_HUASHEN.get());
-                        output.accept(NINGYUAN_FRUIT_LOW.get());output.accept(NINGYUAN_FRUIT_HIGH.get());
+                        NINGYUAN_FRUITS.forEach(fruit -> output.accept(fruit.get()));
                         for(int quality=1;quality<=4;quality++) {
                             var pill=new net.minecraft.world.item.ItemStack(PILL_ZHUJI.get());com.example.yuanxian.alchemy.PillQuality.apply(pill,quality);output.accept(pill);
                             var repair=new net.minecraft.world.item.ItemStack(PILL_BUJI.get());com.example.yuanxian.alchemy.PillQuality.apply(repair,quality);output.accept(repair);

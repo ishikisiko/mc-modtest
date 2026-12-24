@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.230.1
+
+- 三境凝元果树各结下品和上品果，六种果实有不同的果皮、外形与背包图标。施培元肥提高本轮品级，嫁接升境保留果枝的生长进度和肥力。
+- 合成丹方与开炉炼丹使用同一种果实。筑基、补基与拓基用一境果，凝金与淬金用二境果，凝婴、续婴、育婴与化神用三境果。悬停果实可查看能炼制的丹药。
+- 五行资质灵果、神木长生锭、各州特供和南疆古迹的用果随对应阶段调整。「丰材」多掉的果实与采收的果实同境同品。
+
 ## 0.230.0
 
 - 凝元果树分为三境。野生果树的境界受所在州影响，荆背獾和松烟双尾狐分别镇守二、三境果树。三种树有各自的树形和叶色，挂果沿用青果与紫果的品级。

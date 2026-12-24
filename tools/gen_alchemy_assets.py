@@ -19,12 +19,17 @@ if str(ROOT) not in sys.path:
 ASSETS = ROOT / "src/main/resources/assets/yuanxian"
 DATA = ROOT / "src/main/resources/data"
 HERBS = ("spirit_leaf", "dew_blossom", "sunroot", "blood_berry", "cloud_fungus", "calm_lotus")
-REMOVED_RECIPES = (*HERBS, "ningyuan_fruit_low", "ningyuan_fruit_high")
+FRUITS = {
+    f"ningyuan_fruit_{grade}{suffix}": (tier, grade == "high")
+    for tier, suffix in enumerate(("", "_2", "_3"), 1)
+    for grade in ("low", "high")
+}
+REMOVED_RECIPES = (*HERBS, *FRUITS)
 BASIC_MEDICINES = ("huiling", "yangyuan", "ningshen")
 MEDICINES = (*BASIC_MEDICINES, *(f"{kind}_{tier}" for tier in (2, 3) for kind in BASIC_MEDICINES))
 ITEM_IDS = ("alchemy_furnace", *HERBS, *(f"formula_{x}" for x in MEDICINES), *(f"pill_{x}" for x in MEDICINES))
 FOUNDATION_FORMULAS = ('zhuji_low', 'zhuji_middle', 'zhuji_high', 'buji_middle', 'buji_high')
-FOUNDATION_ITEMS = ("ningyuan_fruit_low", "ningyuan_fruit_high", "pill_zhuji", "pill_buji", *("formula_"+x for x in FOUNDATION_FORMULAS))
+FOUNDATION_ITEMS = (*FRUITS, "pill_zhuji", "pill_buji", *("formula_"+x for x in FOUNDATION_FORMULAS))
 REALM_FORMULAS = ("ningying", "xuying", "ningjin", "huashen")
 STAGE_FORMULAS = ("stage_qi", "stage_foundation", "stage_golden", "stage_nascent", "stage_spirit")
 REALM_ITEMS = tuple(f"{prefix}_{kind}" for kind in (*REALM_FORMULAS, *STAGE_FORMULAS) for prefix in ("pill", "formula"))
@@ -130,7 +135,8 @@ LANG = {
     "screen.yuanxian.alchemy.batch": ("%s stone · %s pills · %ss", "每炉 %s 灵石 · %s 丹 · %s 秒"),
 }
 ZH_FOUNDATION = {
-    "ningyuan_fruit_low":"下品凝元果", "ningyuan_fruit_high":"上品凝元果",
+    **{item: "一二三"[tier-1] + ("境上品凝元果" if high else "境下品凝元果")
+       for item, (tier, high) in FRUITS.items()},
     "pill_zhuji":"筑基丹", "pill_buji":"补基丹",
     "pill_ningying":"凝婴丹", "pill_xuying":"续婴丹",
     "formula_ningying":"凝婴丹方", "formula_xuying":"续婴丹方",
@@ -274,15 +280,6 @@ def pill_icon(kind):
     return shared_pill_icon(kind)
 
 
-def fruit_icon(high=False):
-    c=Canvas(); base=(126,82,160) if high else (88,143,63)
-    c.ellipse(16,19,9,9,tuple(int(v*.45) for v in base));c.ellipse(16,17,9,8,base)
-    c.ellipse(13,14,5,4,tuple(min(255,v+45) for v in base));c.ellipse(12,12,2,1,(238,225,170))
-    c.line(16,10,17,4,(111,81,43),2);c.poly([(17,8),(20,3),(26,4),(22,9)],(70,121,65))
-    c.line(17,8,23,5,(157,178,80));c.line(18,20,21,17,(231,198,108));c.line(18,20,20,23,(231,198,108))
-    c.outline((34,43,29));return c.rows
-
-
 def furnace_texture():
     # Sixteen 16px material tiles in a single 64px atlas. No pseudo-random state.
     c = Canvas(64)
@@ -366,8 +363,16 @@ def outputs(root=ROOT):
         "firstperson_lefthand":{"rotation":[0,45,0],"translation":[0,2,0],"scale":[.5,.5,.5]},
         "thirdperson_righthand":{"rotation":[75,45,0],"translation":[0,2.5,0],"scale":[.45,.45,.45]}}})
     for item in ITEM_IDS[1:]:
-        rows=fruit_icon(item.endswith("high")) if item.startswith("ningyuan_fruit_") else herb_icon(item) if item in (*HERBS, *RELICS) else formula_icon(item[8:]) if item.startswith("formula_") else pill_icon(item[5:])
-        result[assets/f"textures/item/{item}.png"]=png(rows)
+        if item in FRUITS:
+            name = item.removeprefix("ningyuan_")
+            texture = (ROOT / "tools/ningyuan_tree/art" / f"{name}_icon.png").read_bytes()
+        elif item in (*HERBS, *RELICS):
+            texture = png(herb_icon(item))
+        elif item.startswith("formula_"):
+            texture = png(formula_icon(item[8:]))
+        else:
+            texture = png(pill_icon(item[5:]))
+        result[assets/f"textures/item/{item}.png"] = texture
         result[assets/f"models/item/{item}.json"]=encode({"parent":"minecraft:item/generated","textures":{"layer0":f"yuanxian:item/{item}"}})
     def shapeless(item,ingredients):
         result[data/f"yuanxian/recipe/{item}.json"]=encode({"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"tag":i[1:]} if i.startswith("#") else {"item":i} for i in ingredients],"result":{"id":"yuanxian:"+item,"count":1}})
@@ -383,16 +388,10 @@ def outputs(root=ROOT):
         "buji_middle": ("minecraft:book", "yuanxian:medium_grade_spirit_stone"),
         "buji_high": ("minecraft:book", "yuanxian:high_grade_spirit_stone"),
     }
-    for kind in FOUNDATION_FORMULAS:
-        sheet, stone = formula_materials[kind]
-        shapeless("formula_"+kind,[sheet,"yuanxian:ningyuan_fruit_"+("high" if kind.endswith("high") else "low"),"yuanxian:spirit_leaf","yuanxian:calm_lotus",stone])
-    shapeless("formula_ningying", ["minecraft:book", "yuanxian:ningyuan_fruit_high",
-                                  "yuanxian:spirit_leaf", "yuanxian:calm_lotus", "#c:spirit_stones/low_grade"])
-    shapeless("formula_xuying", ["minecraft:book", "yuanxian:ningyuan_fruit_low",
-                                "yuanxian:spirit_leaf", "yuanxian:calm_lotus", "#c:spirit_stones/low_grade"])
-    for kind in ("ningjin", "huashen", *STAGE_FORMULAS):
-        sheet = "minecraft:paper" if kind == "stage_qi" else "minecraft:book"
-        shapeless("formula_" + kind, [sheet, *recipe(kind, root)["ingredients"], "#c:spirit_stones/low_grade"])
+    for kind in (*FOUNDATION_FORMULAS, *REALM_FORMULAS, *STAGE_FORMULAS):
+        default_sheet = "minecraft:paper" if kind == "stage_qi" else "minecraft:book"
+        sheet, stone = formula_materials.get(kind, (default_sheet, "#c:spirit_stones/low_grade"))
+        shapeless("formula_" + kind, [sheet, *recipe(kind, root)["ingredients"], stone])
     result[data/"yuanxian/recipe/alchemy_furnace.json"]=encode({"type":"minecraft:crafting_shaped","category":"misc","pattern":["CIC","CFC","C C"],"key":{"C":{"item":"minecraft:copper_ingot"},"I":{"item":"minecraft:iron_ingot"},"F":{"item":"minecraft:furnace"}},"result":{"id":"yuanxian:alchemy_furnace","count":1}})
     result[data/"yuanxian/loot_table/blocks/alchemy_furnace.json"]=encode({"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"yuanxian:alchemy_furnace"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}],"random_sequence":"yuanxian:blocks/alchemy_furnace"})
     return result
