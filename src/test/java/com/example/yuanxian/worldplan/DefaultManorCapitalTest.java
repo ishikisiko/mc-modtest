@@ -46,6 +46,7 @@ class DefaultManorCapitalTest {
         var rules=rules();assertEquals(8,rules.capitals.bundles.size());assertEquals(192,rules.capitals.lifePlaceLimit);
         for(var bundle:rules.capitals.bundles) {
             assertEquals("v4",bundle.resourceVersion);
+            assertEquals(6, bundle.npcHouseholds.size());
             if(bundle.regionId.equals("zhongzhou")) {assertEquals("province_capitals/zhongzhou_environment_v3",bundle.layoutFamily);continue;}
             assertEquals("province_capitals/"+bundle.regionId+"_manor",bundle.layoutFamily);
             assertEquals(bundle.cityId+"_manor",bundle.lifeLayout);
@@ -61,7 +62,7 @@ class DefaultManorCapitalTest {
             assertTrue(bundle.life().getAsJsonArray("places").size()<=192);
             assertEquals(1,bundle.housingPlots.size());
             var homes=city.getAsJsonArray("npc_housing");
-            assertEquals(homes.size(),bundle.npcHouseholds.size());
+            assertTrue(bundle.npcHouseholds.size() >= homes.size());
             assertFalse(homes.isEmpty());
             var size=city.getAsJsonArray("size");
             assertEquals(size.get(0).getAsInt(),bundle.width);

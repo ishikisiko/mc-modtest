@@ -12,7 +12,7 @@ public final class NpcCultivation {
 
     public static void initialize(SimContext ctx, Person p) {
         if (p.fates != null) return;
-        p.prodigy = ctx.rng(p.id, Purpose.NPC_PRODIGY).chance(CultivationStatsRules.bundled().npcProdigyChance());
+        p.prodigy = prodigy(ctx, p.id, p.root);
         p.fates = ctx.data.npcFates().roll(p.root, p.prodigy, ctx.rng(p.id, Purpose.NPC_FATES));
         reached(ctx, p);
         p.spiritualPower = powerCap(ctx,p);
@@ -31,8 +31,16 @@ public final class NpcCultivation {
         return new RealmKey(realm.indexOf(':') < 0 ? "yuanxian:" + realm : realm, p.stage);
     }
 
-    private static int quality(SimContext ctx, Person p, int purpose) {
-        return !p.prodigy ? 1 : ctx.rng(p.id, purpose).chance(CultivationStatsRules.bundled().npcUpperQualityChance()) ? 3 : 2;
+    static boolean prodigy(SimContext ctx, int id, int[] root) {
+        return Roots.gradeIndex(ctx.rules.roots(), root) == 0
+                || ctx.rng(id, Purpose.NPC_PRODIGY).chance(CultivationStatsRules.bundled().npcProdigyChance());
+    }
+
+    /** 品质取决于人物身份，炼气期配装与日后筑基读取同一次判定。 */
+    public static int quality(long seed, long person, boolean prodigy, int purpose) {
+        if (!prodigy) return 1;
+        return com.example.yuanxian.sim.SimRng.at(seed, 0, person, purpose)
+                .chance(CultivationStatsRules.bundled().npcUpperQualityChance()) ? 3 : 2;
     }
 
     /** 只在成功达到阶段时补上尚未确定的品质，小阶段与刷新不重抽。 */
@@ -40,9 +48,9 @@ public final class NpcCultivation {
         if (p.realm < ctx.realms.indexOf("foundation_establishment")) p.foundationQuality = 0;
         if (p.realm < ctx.realms.indexOf("golden_core")) p.goldenCoreQuality = 0;
         if (p.realm >= ctx.realms.indexOf("foundation_establishment") && p.foundationQuality == 0)
-            p.foundationQuality = quality(ctx, p, Purpose.NPC_FOUNDATION_QUALITY);
+            p.foundationQuality = quality(ctx.state.seed, p.id, p.prodigy, Purpose.NPC_FOUNDATION_QUALITY);
         if (p.realm >= ctx.realms.indexOf("golden_core") && p.goldenCoreQuality == 0)
-            p.goldenCoreQuality = quality(ctx, p, Purpose.NPC_GOLDEN_QUALITY);
+            p.goldenCoreQuality = quality(ctx.state.seed, p.id, p.prodigy, Purpose.NPC_GOLDEN_QUALITY);
         var body = body(ctx, p);
         p.spiritualPower = SpiritualPowerMath.clamp(p.spiritualPower, powerCap(ctx,p));
     }

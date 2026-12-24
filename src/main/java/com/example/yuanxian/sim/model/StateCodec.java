@@ -40,6 +40,7 @@ public final class StateCodec {
         o.addProperty("seed", s.seed);
         o.addProperty("tier", s.tierId);
         o.addProperty("genesis_days_per_year", s.genesisDaysPerYear);
+        o.addProperty("opening_roster_allocated", s.openingRosterAllocated);
         o.addProperty("prehistory_days", s.prehistoryDays);
         o.addProperty("day", s.day);
         o.addProperty("sect_stipend_month", s.sectStipendMonth);
@@ -261,6 +262,7 @@ public final class StateCodec {
         o.addProperty("status", p.status);
         o.addProperty("status_until", p.statusUntil);
         o.addProperty("home", p.homeRegionId);
+        if (p.awaitingCapitalHome) o.addProperty("awaiting_capital_home", true);
         o.addProperty("dest", p.destRegionId);
         o.add("traits", ints(new int[] {p.ambition, p.aggression, p.caution, p.wanderlust, p.loyalty}));
         JsonArray rel = new JsonArray();
@@ -424,6 +426,7 @@ public final class StateCodec {
         s.seed = o.lng("seed");
         s.tierId = o.str("tier");
         s.genesisDaysPerYear = o.integer("genesis_days_per_year");
+        s.openingRosterAllocated = o.optBool("opening_roster_allocated", false);
         s.prehistoryDays = o.lng("prehistory_days");
         s.day = o.lng("day");
         s.sectStipendMonth = o.lng("sect_stipend_month");
@@ -697,6 +700,7 @@ public final class StateCodec {
         p.status = o.optStr("status", "at_sect");
         p.statusUntil = o.optLong("status_until", -1);
         p.homeRegionId = o.optStr("home", p.regionId);
+        p.awaitingCapitalHome = o.optBool("awaiting_capital_home", false);
         p.destRegionId = o.optStr("dest", "");
         int[] traits = o.intArray("traits", 5);
         p.ambition = traits[0];

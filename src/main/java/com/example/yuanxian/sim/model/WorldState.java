@@ -12,6 +12,7 @@ import java.util.TreeMap;
 public final class WorldState {
     public long seed;
     public String tierId = "";
+    public boolean openingRosterAllocated;
     public int genesisDaysPerYear;
     public long prehistoryDays;
     /** Next day to settle; also days since genesis. */

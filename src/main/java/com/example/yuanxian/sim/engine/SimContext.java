@@ -165,6 +165,17 @@ public final class SimContext {
                 : java.util.Objects.requireNonNull(state.sects.get(sect.heritageRootSectId), "缺少宗门传承来源");
     }
 
+    /** 有固定山门的大陆按开局山门和州数定编；无规划的模拟仍用各自的规模档。 */
+    public Rules.Tier populationTier() {
+        var base = rules.tier(state.tierId);
+        if (graph.geometry() == null) return base;
+        int count = (int) graph.geometry().sectSites().stream().filter(s -> s.openingRank() >= 0).count();
+        if (count == 0) return base;
+        int rogues = rules.genesis().roguesPerRegion() * graph.regions().size();
+        int population = rules.genesis().membersPerSect() * count + rogues;
+        return new Rules.Tier(base.id(), population, count, (double) rogues / population);
+    }
+
     public int nominalSectCount() {
         var geometry = graph.geometry();
         if (geometry != null) {

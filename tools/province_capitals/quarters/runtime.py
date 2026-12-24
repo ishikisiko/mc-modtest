@@ -155,6 +155,37 @@ def central_streets(city, tiles, entrance):
     city["terrain"]["street_feet2"] = encode_streets(streets)
 
 
+def central_homes(city, tiles):
+    """御街西侧的六处民居。每对坐标分别是床头和临街门外的落脚点。"""
+    houses = [
+        ((545, 86, 1124), (550, 86, 1122)),
+        ((541, 90, 1073), (546, 90, 1071)),
+        ((530, 90, 1172), (535, 90, 1171)),
+        ((532, 90, 1120), (538, 90, 1118)),
+        ((533, 90, 1131), (538, 90, 1130)),
+        ((538, 90, 1186), (543, 86, 1184)),
+    ]
+    places = city['life']['places']
+    city['npc_households'] = []
+    for i, (bed, street) in enumerate(houses):
+        x, y, z = bed
+        rest = (x + 1, y, z - 1)
+        if not (tiles.get(bed) or '').startswith('minecraft:white_bed['):
+            raise ValueError(('中州民居缺床', bed))
+        building = f'west_lane_{i}'
+        for name, kind, pos, fixture in [('rest', 'rest', rest, bed), ('social', 'social', street, street)]:
+            u, h, v = pos
+            air = {None, 'minecraft:air'}
+            if (tiles.get((u, h - 1, v)) in air or tiles.get(pos) not in air
+                    or tiles.get((u, h + 1, v)) not in air):
+                raise ValueError(('中州民居落脚点不可用', pos))
+            places.append(dict(id=f'{building}_{name}', kind=kind, pos=list(pos), capacity=1,
+                               block='minecraft:white_bed' if kind == 'rest' else '',
+                               block_pos=list(fixture), building_id=building))
+        city['npc_households'].append(dict(home=building + '_rest', work=building + '_social'))
+    city['coverage']['life_places'] = len(places)
+
+
 def central(out):
     """中州只改天衡殿与铁匠铺所用的切片。"""
     path = out / "data/yuanxian/capitals/v4/capital_zhongzhou/city.json"
@@ -180,6 +211,7 @@ def central(out):
         tiles.put(pos, state or AIR)
     tiles.finish()
     central_streets(city, tiles, w.entrance)
+    central_homes(city, tiles)
     city["coverage"]["recorded_blocks"] = sum(
         row.get("block_count", row.get("blocks", 0)) for row in city["tiles"]
     )

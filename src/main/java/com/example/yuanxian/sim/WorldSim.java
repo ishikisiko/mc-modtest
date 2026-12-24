@@ -148,6 +148,7 @@ public final class WorldSim {
         for (LifeSite site : state.life.sites.values()) requireRegion(ctx, site.regionId(), "life site " + site.id());
         LifeCodec.validate(state, data.lifeRules());
         LifeCodec.validateProfessions(state, data.professionRules());
+        com.example.yuanxian.sim.engine.Genesis.allocateOpeningRoster(ctx);
         com.example.yuanxian.sim.commerce.CommerceEngine.reconcileOffers(ctx);
         com.example.yuanxian.sim.economy.PlayerEconomy.validate(ctx);
         return new WorldSim(ctx, null);
@@ -570,6 +571,11 @@ public final class WorldSim {
     public boolean commerceDaytime() { return LifeEngine.merchantDaytime(ctx); }
     public List<LifeSite> lifeSites() { return List.copyOf(ctx.state.life.sites.values()); }
     public int staffTownGuide(String site, String home, String work) { return LifeEngine.staffGuide(ctx, site, home, work); }
+    public boolean awaitingCapitalHome(int personId) {
+        var person = ctx.state.persons.get(personId);
+        return person != null && person.awaitingCapitalHome;
+    }
+
     public int staffHousehold(String site,String home,String work){return LifeEngine.staffHousehold(ctx,site,home,work);}
     public Optional<Integer> townGuide(String site) { return Optional.ofNullable(ctx.state.life.guideAssignments.get(site)); }
     public Optional<LifeSite> lifeSite(String id) { return Optional.ofNullable(ctx.state.life.sites.get(id)); }
@@ -715,7 +721,7 @@ public final class WorldSim {
             topIds.add(top.get(i).id);
         }
         return new Overview(ctx.state.day, date(daysPerYear), ctx.state.tierId, ctx.state.persons.size(),
-                ctx.rules.tier(ctx.state.tierId).population(), byRealm, active, destroyed,
+                ctx.populationTier().population(), byRealm, active, destroyed,
                 ctx.state.tombstones.size(), ctx.state.nextEventId - 1, topIds);
     }
 

@@ -62,6 +62,8 @@ public final class Person {
     public long statusUntil = -1;
     /** Where a traveller returns to (a rogue's haunt, a disciple's sect seat). */
     public String homeRegionId = "";
+    /** 开局安排到州城的散修，在该城首次登记前保留本州身份。 */
+    public boolean awaitingCapitalHome;
     /** Region a traveller is heading for, or "" when wandering. */
     public String destRegionId = "";
 

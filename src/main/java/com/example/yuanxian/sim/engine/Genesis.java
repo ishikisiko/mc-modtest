@@ -33,7 +33,7 @@ public final class Genesis {
     }
 
     public static void populate(SimContext ctx) {
-        Rules.Tier tier = ctx.rules.tier(ctx.state.tierId);
+        Rules.Tier tier = ctx.populationTier();
         for (GenRegion r : ctx.graph.regions()) {
             ctx.state.regions.put(r.id(), new RegionState(r.id()));
         }
@@ -52,12 +52,18 @@ public final class Genesis {
                 staff(ctx, sect, rank, sizes[rank]);
             }
         } else {
-            populatePlannedSects(ctx, sectPopulation, planned);
+            populatePlannedSects(ctx, planned);
         }
         int rogues = Math.max(0, tier.population() - ctx.state.persons.size());
         for (int i = 0; i < rogues; i++) {
-            rogue(ctx, ctx.rng(i, Purpose.GENESIS_ROGUE), i);
+            SimRng rng = ctx.rng(i, Purpose.GENESIS_ROGUE);
+            String region = planned.isEmpty() ? Entrants.rogueHaunt(ctx, rng)
+                    : ctx.graph.regions().get(i % ctx.graph.regions().size()).id();
+            Person p = rogue(ctx, rng, region);
+            p.awaitingCapitalHome = !planned.isEmpty()
+                    && i / ctx.graph.regions().size() >= ctx.rules.genesis().roguesPerRegion() - ctx.rules.genesis().capitalRogues();
         }
+        ctx.state.openingRosterAllocated = true;
         for (Sect sect : ctx.activeSects()) {
             SectAffairs.economy(ctx, sect);
             sect.prestige = 0.0;
@@ -82,7 +88,7 @@ public final class Genesis {
         }
     }
 
-    private static void populatePlannedSects(SimContext ctx, int population, List<SectSite> planned) {
+    private static void populatePlannedSects(SimContext ctx, List<SectSite> planned) {
         Set<String> signatureUsed = new HashSet<>();
         Set<String> heritageUsed = new HashSet<>();
         Map<String, ContentTables.Heritage> rootHeritages = new LinkedHashMap<>();
@@ -97,7 +103,6 @@ public final class Genesis {
             signatureUsed.addAll(heritage.techniques());
         }
         Map<String, Sect> bySite = new LinkedHashMap<>();
-        int[] sizes = sectSizes(ctx, population, planned.size(), SectPolitics.minViable(ctx));
         for (int rank = 0; rank < planned.size(); rank++) {
             SectSite site = planned.get(rank);
             if (site.openingRank() != rank || site.foundingOnly())
@@ -124,7 +129,44 @@ public final class Genesis {
                 ctx.usedSectNames().add(sect.name);
             }
         }
-        for (SectSite site : planned) staff(ctx, bySite.get(site.id()), site.openingRank(), sizes[site.openingRank()]);
+        for (SectSite site : planned) staff(ctx, bySite.get(site.id()), site.openingRank(), ctx.rules.genesis().membersPerSect());
+    }
+
+    /** 已有的命簿只分配一次新增名额。以后出现的伤亡、离宗和空房仍由正常模拟处理。 */
+    public static void allocateOpeningRoster(SimContext ctx) {
+        if (ctx.state.openingRosterAllocated || ctx.graph.geometry() == null) return;
+        var sites = ctx.graph.geometry().sectSites().stream().filter(s -> s.openingRank() >= 0).toList();
+        if (sites.isEmpty()) return;
+        var rules = ctx.rules.genesis();
+        int first = ctx.state.nextPersonId;
+        for (Sect sect : ctx.activeSects()) {
+            if (sites.stream().noneMatch(s -> s.gateX() == sect.gateX && s.gateZ() == sect.gateZ)) continue;
+            var tier = ctx.rules.sectProgression().tier(sect.tierId);
+            var bars = ctx.rules.sectProgression().promotion(sect.tierId, ctx.rules.player().promotion());
+            var members = ctx.members(sect.id);
+            int elders = (int) members.stream().filter(p -> p.rank.equals("elder")).count();
+            int inner = (int) members.stream().filter(p -> p.rank.equals("inner")).count();
+            for (int i = members.size(); i < rules.membersPerSect(); i++) {
+                boolean senior = elders < Math.round((rules.membersPerSect() - 1) * rules.elderShare());
+                boolean disciple = inner < Math.round((rules.membersPerSect() - 1) * rules.innerShare());
+                var bar = senior ? bars.elder().stage() : bars.inner().stage();
+                Rules.RealmStage level = senior || disciple ? new Rules.RealmStage(bar.realm(), bar.stage()) : tier.outer();
+                Person p = member(ctx, sect, i, ctx.realms.indexOf(level.realm()), level.stage(),
+                        senior ? "elder" : disciple ? "inner" : "outer", senior ? 2 : 1);
+                p.joinedDay = ctx.day();
+                if (senior) elders++;
+                else if (disciple) inner++;
+            }
+        }
+        for (var region : ctx.graph.regions()) {
+            for (int i = 0; i < rules.capitalRogues(); i++) {
+                var rng = ctx.rng(ctx.state.nextPersonId, Purpose.GENESIS_ROGUE);
+                Person p = rogue(ctx, rng, region.id());
+                p.awaitingCapitalHome = true;
+            }
+        }
+        for (Person person : ctx.state.persons.tailMap(first).values()) NpcHeartTraining.study(ctx, person);
+        ctx.state.openingRosterAllocated = true;
     }
 
     /** Region per strength rank: rank 0 in the anchor, the rest weighted by qi and spread out. */
@@ -419,7 +461,7 @@ public final class Genesis {
         t.realm = realm;
         int[] founderRoot = Roots.drawBest(ctx.rules.roots(), rng, 3);
         t.rootGrade = Roots.grade(ctx.rules.roots(), founderRoot).id();
-        t.prodigy = ctx.rng(t.id, Purpose.NPC_PRODIGY).chance(com.example.yuanxian.stats.CultivationStatsRules.bundled().npcProdigyChance());
+        t.prodigy = NpcCultivation.prodigy(ctx, t.id, founderRoot);
         t.fates = ctx.data.npcFates().roll(founderRoot, t.prodigy, ctx.rng(t.id, Purpose.NPC_FATES));
         t.stage = rng.range(0, def.lastStage());
         int[] ages = g.ages().get(def.id());
@@ -432,7 +474,7 @@ public final class Genesis {
         ctx.state.tombstones.put(t.id, t);
     }
 
-    private static void rogue(SimContext ctx, SimRng rng, int index) {
+    private static Person rogue(SimContext ctx, SimRng rng, String region) {
         Rules.Genesis g = ctx.rules.genesis();
         Rules.Sects r = ctx.rules.sects();
         int realm = 0;
@@ -442,16 +484,12 @@ public final class Genesis {
             stage = rng.range(0, ctx.realms.get(realm).lastStage());
         }
         int[] root = Roots.draw(ctx.rules.roots(), rng);
-        // New V8/V9 genesis distributes its ordinary rogue pool across all eight core regions.
-        // Walled/sect admission remains unchanged; this does not create another population.
-        Person p = People.createRogue(ctx, rng, root, realm, stage, ageDays(ctx, rng, realm, stage),
-                (ctx.graph.rulesetId().equals("yuanxian:worldplan_v8") || ctx.graph.rulesetId().equals("yuanxian:worldplan_v9") || ctx.graph.rulesetId().equals("yuanxian:worldplan_v10") || ctx.graph.rulesetId().equals("yuanxian:worldplan_v11"))
-                    ? ctx.graph.regions().get(index % ctx.graph.regions().size()).id() : Entrants.rogueHaunt(ctx, rng));
-        p.joinedDay = 0;
+        Person p = People.createRogue(ctx, rng, root, realm, stage, ageDays(ctx, rng, realm, stage), region);
         p.progress = rng.nextDouble() * ctx.realms.get(realm).stage(stage).cap();
         if (rng.chance(ctx.rules.entrants().rogueTechniqueChance())) {
             List<ContentTables.Technique> options = People.techniquesOfGrade(ctx, ContentTables.GRADE_ORDER.get(0));
             p.techniqueId = options.get(rng.nextInt(options.size())).id();
         }
+        return p;
     }
 }

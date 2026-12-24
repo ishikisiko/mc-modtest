@@ -37,9 +37,10 @@ final class ImmortalMeshRenderer {
             var surface=w.mesh.surfaces().get(entry.getKey());
             for(int sided=0;sided<2;sided++) {
                 boolean doubleSided=sided==1;
-                VertexConsumer consumer=buffers.getBuffer(doubleSided?surface.solidDouble():surface.solid());
+                VertexConsumer consumer=null;
                 for(Part part:w.profile.parts()) if(selected(part,w.slot,onlyBone,warp)&&part.material().equals(entry.getKey())
                         &&part.side().equals("double")==doubleSided) {
+                    if(consumer==null)consumer=buffers.getBuffer(doubleSided?surface.solidDouble():surface.solid());
                     poses.pushPose();bind(poses,model,part.bone(),warp);if(effects)motion(poses,w,part,seconds);
                     triangles(poses,consumer,warp==null?part:w.mesh.armMeshes().get(part),light,0xffffff,1,false,meditation(model,part,warp));poses.popPose();
                 }
@@ -69,7 +70,7 @@ final class ImmortalMeshRenderer {
         }
         // Vanilla armor glint shader/texture/scroll. Translucent surfaces use LEQUAL because their
         // color-only base pass deliberately left the scene's depth buffer untouched.
-        for(int pass=0;pass<2;pass++) {
+        if(pieces.stream().anyMatch(Wearing::foil)) for(int pass=0;pass<2;pass++) {
             VertexConsumer consumer=buffers.getBuffer(pass==0?ImmortalRenderTypes.GLINT:ImmortalRenderTypes.GLASS_GLINT);
             for(Wearing w:pieces)if(w.foil)for(Part part:w.profile.parts()) {
                 float alpha=w.mesh.data().materials().get(part.material()).opacity();
@@ -106,6 +107,7 @@ final class ImmortalMeshRenderer {
     }
     static void bind(PoseStack poses,HumanoidModel<?> model,String bone,ImmortalArmDraw warp) {
         if(warp!=null){warp.bind(bone);return;}
+        if(model==null)return; // 修士的刚性部件已经按自身骨架定位。
 
         // HumanoidModel's AgeableListModel transform lives outside ModelPart. Match it before
         // applying the actual bone, including small armor stands and vanilla baby humanoids.

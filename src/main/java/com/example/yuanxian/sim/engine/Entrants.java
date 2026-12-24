@@ -20,9 +20,11 @@ public final class Entrants {
     }
 
     public static void yearly(SimContext ctx) {
-        Rules.Tier tier = ctx.rules.tier(ctx.state.tierId);
+        Rules.Tier tier = ctx.populationTier();
         Rules.Entrants e = ctx.rules.entrants();
-        int population = ctx.state.persons.size();
+        // 向导及商户由州城另行登记，不抵扣宗门和散修的补员名额。
+        int population = ctx.state.persons.size() - (int) ctx.state.life.capitalResidents.values().stream()
+                .filter(ctx.state.persons::containsKey).count();
         double expected = e.baseRate() * tier.population() + e.gain() * (tier.population() - population);
         expected = Rates.clamp(expected, 0.0, e.maxFractionPerYear() * tier.population());
         int count = ctx.rng(0, Purpose.SECT_RECRUIT_COUNT).roundStochastic(expected);

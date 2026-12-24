@@ -357,13 +357,15 @@ public final class WorldSimAvatars {
         List<BlockPos> cells = CELLS.computeIfAbsent(gate,
                 g -> SectCourtyard.cells(g.seed(), g.anchor(), g.variant()));
         BlockPos stewardSite=SectCourtyard.stewardCell(gate.anchor(),gate.variant());
-        cells=cells.stream().filter(p->safeSectCell(level,p)).toList();
+        cells=cells.stream().filter(p -> level.isPositionEntityTicking(p) && safeSectCell(level,p)).toList();
         List<BlockPos> occupied = new ArrayList<>();
         AVATARS.values().removeIf(a -> {
             if (!a.legacySect() || a.sectId() != sectId) return false;
             var body = a.entity();
             if (!TOURNAMENT_POSTS.containsKey(a.personId()) && !body.combatEngaged()
-                    && !level.isPositionEntityTicking(body.blockPosition())) {
+                    && !level.isPositionEntityTicking(body.blockPosition())
+                    && (!loadedArea(level, body.getBoundingBox())
+                        || nearestHorizontalPlayer(level, body.blockPosition()) > WorldSimServerConfig.avatarWithdrawRadius())) {
                 body.discard();
                 return true;
             }
@@ -394,10 +396,7 @@ public final class WorldSimAvatars {
             if (!level.isPositionEntityTicking(cell) || !level.areEntitiesLoaded(ChunkPos.asLong(cell))) {
                 continue; // spawned on a later pass, once a player has loaded that part of the compound
             }
-            // 只有还在下坠或着火的人才接着原来的位置，其余的人按时辰出现在宗门某处。
-            var body = sim.combatProfile(p.id()).map(profile -> profile.body()).orElse(null);
-            if (spawn(level, p, sectId, cell, role, selection, null, null, -1,
-                    body != null && NpcCombatRuntime.unresolved(body))) {
+            if (spawn(level, p, sectId, cell, role, selection, null, null, -1)) {
                 if (routes != null) {
                     NpcEntity entity = AVATARS.get(p.id()).entity();
                     entity.enableRoutine(new SectRoutineGoal(entity, sectId, routes, base, place.home(), place.kind(), steward));
@@ -475,9 +474,11 @@ public final class WorldSimAvatars {
         WorldSim sim = WorldSimRuntime.sim().orElse(null);
         if (sim == null || !NpcCombatRuntime.bind(sim, entity, p, restorePosition)) return false;
         // Restoring a physical checkpoint must not load a chunk or teleport a falling body to safety.
-        if (!loadedArea(level, entity.getBoundingBox()) || !level.getWorldBorder().isWithinBounds(entity.getBoundingBox())
+        if (!level.isPositionEntityTicking(entity.blockPosition()) || !loadedArea(level, entity.getBoundingBox())
+                || !level.getWorldBorder().isWithinBounds(entity.getBoundingBox())
+                || wildRegion != null && restorePosition && !inWildRange(level, entity.blockPosition(), wildRegion)
                 || !level.noCollision(entity)) {
-            com.example.yuanxian.entity.npc.NpcCombatRuntime.leaving(entity);
+            NpcCombatRuntime.cancelProjection(sim, entity);
             return false;
         }
         if (lifeSite != null) {
@@ -488,7 +489,7 @@ public final class WorldSimAvatars {
         AVATARS.put(p.id(), avatar); // before adding, so the join check knows it
         if (!level.addFreshEntity(entity)) {
             AVATARS.remove(p.id());
-            com.example.yuanxian.entity.npc.NpcCombatRuntime.leaving(entity);
+            NpcCombatRuntime.cancelProjection(sim, entity);
             return false;
         }
         return true;
@@ -938,7 +939,7 @@ public final class WorldSimAvatars {
         return true;
     }
 
-    private static double nearestWildPlayer(ServerLevel level, BlockPos cell) {
+    private static double nearestHorizontalPlayer(ServerLevel level, BlockPos cell) {
         double distance = Double.POSITIVE_INFINITY;
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) continue;
@@ -946,6 +947,11 @@ public final class WorldSimAvatars {
             distance = Math.min(distance, Math.hypot(dx, dz));
         }
         return distance;
+    }
+
+    private static boolean inWildRange(ServerLevel level, BlockPos cell, String region) {
+        return nearestHorizontalPlayer(level, cell) <= WildernessRules.bundled().rogues().withdrawRadius()
+                && WildernessRuntime.regionAt(level, cell).filter(region::equals).isPresent();
     }
 
     /** Day settlement and wilderness passes both withdraw changes; no sect cleanup touches this branch. */
@@ -962,9 +968,7 @@ public final class WorldSimAvatars {
                     && WildAvatarPlanner.eligible(person, a.wildRegion(), region.get().rogue());
             BlockPos cell = a.entity().blockPosition();
             if (!eligible || a.entity().isRemoved() || !a.entity().level().dimension().equals(Level.OVERWORLD)
-                    || !WildernessRuntime.regionAt(level, cell).filter(a.wildRegion()::equals).isPresent()
-                    || !loadedArea(level, a.entity().getBoundingBox())
-                    || nearestWildPlayer(level, cell) > rules.rogues().withdrawRadius()) {
+                    || !inWildRange(level, cell, a.wildRegion()) || !loadedArea(level, a.entity().getBoundingBox())) {
                 a.entity().discard(); it.remove(); continue;
             }
             a.entity().setLedgerRole(NpcEntity.ROLE_NONE);
@@ -991,7 +995,7 @@ public final class WorldSimAvatars {
             if (at.isEmpty()) continue;
             String region = at.get();
             List<PersonView> eligible = candidates.computeIfAbsent(region, id -> WildAvatarPlanner.candidates(
-                    sim.livingIn(id).stream().filter(p -> sim.life(p.id()).isEmpty()).toList(),
+                    sim.livingIn(id).stream().filter(p -> !sim.awaitingCapitalHome(p.id()) && sim.life(p.id()).isEmpty()).toList(),
                     id, rules.region(id).orElseThrow().rogue(), sim.seed()));
             // Advance once per region per pass, even when all its attempted columns are obstructed.
             // Several nearby players use the same starting cursor and the shared occupied-person map.
@@ -1005,6 +1009,12 @@ public final class WorldSimAvatars {
             int anchorX = Math.floorDiv(player.blockPosition().getX(), 16) * 16 + 8;
             int anchorZ = Math.floorDiv(player.blockPosition().getZ(), 16) * 16 + 8;
             for (PersonView person : selected) {
+                var saved = sim.combatProfile(person.id()).map(profile -> profile.body()).orElse(null);
+                if (saved != null && saved.unresolved() && saved.region().equals(region)
+                        && saved.dimension().equals(level.dimension().location().toString())) {
+                    BlockPos prior = BlockPos.containing(saved.x(), saved.y(), saved.z());
+                    if (!level.isPositionEntityTicking(prior) || !inWildRange(level, prior, region)) continue;
+                }
                 for (WildAvatarPlanner.Column column : WildAvatarPlanner.columns(sim.seed(), person.id(), anchorX, anchorZ, settings)) {
                     if (attempts-- <= 0) return;
                     double distance = Math.hypot(column.x() + .5 - player.getX(), column.z() + .5 - player.getZ());
@@ -1012,7 +1022,8 @@ public final class WorldSimAvatars {
                     BlockPos cell = wildGround(level, column, region);
                     if (cell != null && spawn(level, person, -1, cell, NpcEntity.ROLE_NONE, presentation, region)) {
                         AVATARS.get(person.id()).entity().enableWander();
-                        LOGGER.info("World sim avatars: projected wilderness rogue {} in {} at {}", person.id(), region, cell);
+                        LOGGER.info("World sim avatars: projected wilderness rogue {} in {} at {}", person.id(), region,
+                                AVATARS.get(person.id()).entity().blockPosition());
                         break;
                     }
                 }

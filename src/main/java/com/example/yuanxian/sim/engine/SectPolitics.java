@@ -392,7 +392,7 @@ public final class SectPolitics {
     }
 
     private static double nominalSize(SimContext ctx) {
-        Rules.Tier tier = ctx.rules.tier(ctx.state.tierId);
+        Rules.Tier tier = ctx.populationTier();
         return Math.max(1.0, tier.population() * (1.0 - tier.rogueShare()) / ctx.nominalSectCount());
     }
 

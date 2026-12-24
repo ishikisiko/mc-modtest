@@ -99,6 +99,8 @@ final class DungeonGuards {
         mob.restrictTo(site.block(center),(int)Math.ceil(Math.hypot(dx,dz))+rules.leash());
         for (var equipment : EquipmentSlot.values()) mob.setDropChance(equipment,0);
         RealmKey realm = realm(level.getSeed(),site,slot);
+        if (slot.guard.rank() == Rank.BOSS && mob instanceof com.example.yuanxian.entity.npc.NpcEntity)
+            mob.getPersistentData().putBoolean(com.example.yuanxian.entity.npc.NpcEquipment.FIXED_LOADOUT, true);
         if (mob instanceof BeastEntity beast) {
             beast.assignWildernessBirth(new BeastBirth(realm,site.region(),pos.getX(),pos.getY(),pos.getZ(),false));
         } else {

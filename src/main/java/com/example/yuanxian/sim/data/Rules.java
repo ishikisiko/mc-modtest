@@ -147,6 +147,9 @@ public record Rules(
     }
 
     public record Genesis(
+            int membersPerSect,
+            int roguesPerRegion,
+            int capitalRogues,
             int[] sectAgeYears,
             double[] sizeWeights,
             List<String> signatureGrades,
@@ -515,6 +518,7 @@ public record Rules(
                 Collections.unmodifiableMap(pills));
 
         SimJson.Fields g = root.object("genesis", Set.of("sect_age_years", "size_weights",
+                "members_per_sect", "rogues_per_region", "capital_rogues",
                 "signature_grades", "elder_share", "inner_share", "region_qi_exponent", "region_crowding", "ages",
                 "rogue_foundation_chance", "founder_realm_bonus", "heritage_chance"));
         List<String> signatureGrades = new ArrayList<>();
@@ -538,7 +542,13 @@ public record Rules(
             }
             ages.put(realm.id(), range);
         }
+        int members = g.positiveInteger("members_per_sect");
+        int rogues = g.positiveInteger("rogues_per_region");
+        int residents = g.nonNegativeInteger("capital_rogues");
+        if (members < 3 || members > 64 || residents > rogues || residents > 8 || rogues > 256)
+            throw g.error("members_per_sect", "invalid planned sect or capital population");
         Genesis genesis = new Genesis(
+                members, rogues, residents,
                 g.intRange("sect_age_years"),
                 g.numberList("size_weights"),
                 List.copyOf(signatureGrades),

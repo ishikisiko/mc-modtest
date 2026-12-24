@@ -91,6 +91,9 @@
     }
   },
   "genesis": {
+    "members_per_sect": 12,
+    "rogues_per_region": 6,
+    "capital_rogues": 4,
     "sect_age_years": [200, 900],
     "size_weights": [1.6, 1.3, 1.1, 1.0, 0.9],
     "signature_grades": ["di", "xuan", "xuan", "huang"],

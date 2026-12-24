@@ -28,6 +28,7 @@ public class NpcModel<T extends NpcEntity> extends HierarchicalModel<T> {
     private final AnimationDefinition walk;
     private final float walkRate;
     private final float modelScale;
+    private final BeastModelFile modelFile;
     private final Map<String, AnimationDefinition> combatClips;
     private final Map<String, String> parents = new java.util.HashMap<>();
     private final org.joml.Vector3f animationScratch = new org.joml.Vector3f();
@@ -36,6 +37,7 @@ public class NpcModel<T extends NpcEntity> extends HierarchicalModel<T> {
     public NpcModel(ModelPart root, BeastModelFile modelFile, AnimationDefinition idle, AnimationDefinition walk,
             float walkRate, Map<String, AnimationDefinition> combatClips, @Nullable BeastSurfaceMesh surface) {
         this.root = root;
+        this.modelFile = modelFile;
         this.surface = surface;
         this.bones = modelFile.bonesOf(root);
         this.lookBone = bones.get(modelFile.look().bone());
@@ -50,6 +52,7 @@ public class NpcModel<T extends NpcEntity> extends HierarchicalModel<T> {
     }
 
     public float modelScale() { return modelScale; }
+    public BeastModelFile modelFile() { return modelFile; }
 
     /** Walk the authored bone hierarchy; hand offsets are generated from the hand cube centre. */
     public void applyGrip(com.mojang.blaze3d.vertex.PoseStack poses, String name) {

@@ -131,7 +131,7 @@ def home_places(city, home):
         raise ValueError((city.region, building_id, "院宅需要实际床位"))
     street = street_position(city, home)
     social = place_row(f"{building_id}_social", "social", street, building_id, capacity=len(home_rows))
-    # 每座院子先绑定一个住户，其余床位依原有生活分配使用。
+    # 先让各院分到第一户，再按院落顺序启用余下的床位。
     household = {"home": home_rows[0]["id"], "work": social["id"]}
     row = {"id": building_id, "template": home["id"], "name": home["name"], "bounds": home["box"],
            "entry": at(template["entry"]), "outside": street, "facing": home["front"],
@@ -215,6 +215,13 @@ def runtime_manifest(city, gates, checks, coord_source):
             continue
         more,pair,h=home_places(city,o)
         places.extend(more);households.append(pair);homes.append(h)
+    roster = read(ROOT / 'src/main/resources/data/yuanxian/world_sim/rules.json')['genesis']
+    for house, pair in zip(homes, households.copy(), strict=True):
+        for bed in house['rest_places'][1:]:
+            if len(households) < roster['rogues_per_region']:
+                households.append({'home': bed, 'work': pair['work']})
+    if len(households) < roster['capital_rogues']:
+        raise ValueError((city.region, '院宅床位不足以安置常住散修'))
     b=qianji["board"]
     places.append(place_row("jianghu_board","entry",b["reader"],"qianji",block="yuanxian:jianghu_board",block_pos=b["position"]))
     buildings=building_metadata(city,objects,homes,gate_by_owner)

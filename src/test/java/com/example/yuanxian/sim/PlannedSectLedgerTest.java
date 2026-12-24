@@ -38,7 +38,14 @@ class PlannedSectLedgerTest {
             var plan = new WorldPlan(0,rules);
             var data = WorldSim.loadData(rules.capitals.lifeOpener(path->getClass().getResourceAsStream("/"+path)));
             var sim = WorldSim.genesis(plan.seed(),plan.graph(),data,"small",24);
-            assertEquals(80,sim.overview(24).population());
+            assertEquals(288,sim.overview(24).population());
+            assertEquals(288,sim.overview(24).targetPopulation());
+            for (var sect : sim.sects(false)) assertEquals(12, sim.membersAt(sect.id()).size());
+            for (var city : plan.cities()) {
+                var rogues = sim.livingIn(city.regionId()).stream().filter(p -> p.sectId() < 0).toList();
+                assertEquals(6, rogues.size());
+                assertEquals(4, rogues.stream().filter(p -> sim.awaitingCapitalHome(p.id())).count());
+            }
             assertEquals(20,sim.sects(false).size());
             assertEquals(3,plan.sectSites().stream().filter(SectSite::foundingOnly).count());
             Map<Integer,SectSite> sites = new HashMap<>();

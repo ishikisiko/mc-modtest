@@ -4,6 +4,8 @@ import com.example.yuanxian.cultivation.qi.QiRegeneration;
 import com.example.yuanxian.cultivation.qi.SpiritualPowerRuntime;
 import com.example.yuanxian.cultivation.technique.HeartTechniques;
 import com.example.yuanxian.sim.PersonView;
+import com.example.yuanxian.sim.engine.Purpose;
+import com.example.yuanxian.sim.engine.NpcCultivation;
 import com.example.yuanxian.sim.cultivation.SpiritualPowerMath;
 import com.example.yuanxian.sim.runtime.WorldSimRuntime;
 import com.example.yuanxian.sim.runtime.WorldSimSavedData;
@@ -74,13 +76,17 @@ public final class NpcCultivationRuntime {
         if (npc.isLedgerAvatar()) {
             var person = WorldSimRuntime.sim().flatMap(s -> s.person(npc.ledgerPersonId())).orElseThrow();
             project(npc, person);
+            equip(npc, realm);
             return;
         }
         var rules = CultivationStatsRules.bundled();
         boolean fresh = !npc.cultivationInitialized;
         if (fresh) {
             npc.cultivationInitialized = true;
-            npc.setProdigy(npc.getRandom().nextDouble() < rules.npcProdigyChance());
+            int peak = com.example.yuanxian.sim.model.Person.ELEMENTS.stream()
+                    .mapToInt(id -> com.example.yuanxian.aptitude.AptitudeRuntime.score(npc, id)).max().orElse(0);
+            npc.setProdigy(com.example.yuanxian.aptitude.AptitudeRules.get().rootGrade(peak) == 0
+                    || npc.getRandom().nextDouble() < rules.npcProdigyChance());
         }
         NpcFateRuntime.initialize(npc);
         boolean foundation = switch (realm.realmId()) {
@@ -89,16 +95,28 @@ public final class NpcCultivationRuntime {
         };
         boolean golden = realm.realmId().equals("yuanxian:golden_core") || (realm.realmId().equals("yuanxian:nascent_soul") || realm.realmId().equals("yuanxian:spirit_transformation"));
         if (!foundation) npc.foundationQuality = 0;
-        else if (npc.foundationQuality == 0) npc.foundationQuality = quality(npc);
+        else if (npc.foundationQuality == 0) npc.foundationQuality = quality(npc, Purpose.NPC_FOUNDATION_QUALITY);
         if (!golden) npc.goldenCoreQuality = 0;
-        else if (npc.goldenCoreQuality == 0) npc.goldenCoreQuality = quality(npc);
+        else if (npc.goldenCoreQuality == 0) npc.goldenCoreQuality = quality(npc, Purpose.NPC_GOLDEN_QUALITY);
+        equip(npc, realm);
         long cap = ownCap(npc, realm);
         // 仅首次出生赋予起始灵力。之后改变境界只改变容量，不补满。
         npc.spiritualPower = fresh ? cap : SpiritualPowerMath.clamp(npc.spiritualPower, cap);
     }
 
-    private static int quality(NpcEntity npc) {
-        return !npc.prodigy() ? 1 : npc.getRandom().nextDouble() < CultivationStatsRules.bundled().npcUpperQualityChance() ? 3 : 2;
+    private static int quality(NpcEntity npc, int purpose) {
+        var uuid = npc.getUUID();
+        long identity = npc.isLedgerAvatar() ? npc.ledgerPersonId() : uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
+        long seed = npc.isLedgerAvatar() ? WorldSimRuntime.sim().orElseThrow().seed()
+                : npc.level().getServer().overworld().getSeed();
+        return NpcCultivation.quality(seed, identity, npc.prodigy(), purpose);
+    }
+
+    private static void equip(NpcEntity npc, RealmKey realm) {
+        if (npc.testConfigured || npc.getPersistentData().getBoolean(NpcEquipment.FIXED_LOADOUT)) return;
+        int rank = npc.goldenCoreQuality > 0 ? npc.goldenCoreQuality : npc.foundationQuality;
+        if (rank == 0) rank = quality(npc, Purpose.NPC_FOUNDATION_QUALITY);
+        NpcEquipment.equip(npc, realm, rank);
     }
 
     private static RealmKey realm(NpcEntity npc) {

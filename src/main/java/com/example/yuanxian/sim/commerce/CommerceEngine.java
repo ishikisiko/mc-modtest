@@ -112,7 +112,7 @@ public final class CommerceEngine {
             if(ctx.state.life.residents.values().stream().filter(r->r.siteId.equals(siteId)).count()>=ctx.data.lifeRules().maxResidentsPerSite()
                     ||ctx.state.life.residents.values().stream().filter(r->r.siteId.equals(siteId)&&r.homeId.equals(home.id())).count()>=home.capacity())continue;
             var person=ctx.state.persons.values().stream().filter(p->p.regionId.equals(site.regionId())&&p.sectId<0
-                    &&!p.status.equals("travelling")&&!p.status.equals("secluded")&&!ctx.state.life.residents.containsKey(p.id)
+                    &&!p.awaitingCapitalHome&&!p.status.equals("travelling")&&!p.status.equals("secluded")&&!ctx.state.life.residents.containsKey(p.id)
                     &&!ctx.state.combat.leases.containsKey(p.id)
                     &&(ctx.state.combat.profiles.get(p.id)==null || ctx.state.combat.profiles.get(p.id).body()==null
                     ||!ctx.state.combat.profiles.get(p.id).body().unresolved())).findFirst();

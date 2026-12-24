@@ -7,6 +7,7 @@ import com.example.yuanxian.client.entity.beast.BeastSurfaceMesh;
 import com.example.yuanxian.entity.beast.BeastDataException;
 import com.example.yuanxian.entity.beast.BeastJson;
 import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.client.immortal.NpcArmorLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.IOException;
 import java.io.Reader;
@@ -77,13 +78,15 @@ public class NpcRenderer<T extends NpcEntity> extends MobRenderer<T, NpcModel<T>
         this.npcId = npcId;
         this.looks = looks;
         this.fallback = looks.get(NpcEntity.LOOK_DEFAULT);
+        addLayer(new NpcArmorLayer<>(this));
         addLayer(new NpcWeaponLayer<>(this));
     }
 
     @Override
     public void render(T npc, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers,
             int packedLight) {
-        this.model = loaded(npc).model();
+        var appearance = loaded(npc);
+        this.model = NpcArmorLayer.complete(npc) ? appearance.armored().get() : appearance.model();
         super.render(npc, entityYaw, partialTick, poseStack, buffers, packedLight);
     }
 
@@ -238,7 +241,8 @@ public class NpcRenderer<T extends NpcEntity> extends MobRenderer<T, NpcModel<T>
         return footSpeed > 1.0E-6 ? (float) (5.0 / footSpeed) : 1.0F;
     }
 
-    private record Loaded<T extends NpcEntity>(String look, NpcModel<T> model, float shadowRadius, float scale,
+    private record Loaded<T extends NpcEntity>(String look, NpcModel<T> model,
+            java.util.function.Supplier<NpcModel<T>> armored, float shadowRadius, float scale,
             ResourceLocation texture) {
     }
 
@@ -270,7 +274,13 @@ public class NpcRenderer<T extends NpcEntity> extends MobRenderer<T, NpcModel<T>
                 reader -> BeastSurfaceMesh.parse(assetPath(surfaceId), modelFile, reader));
         NpcModel<T> model = new NpcModel<>(context.bakeLayer(layer(npcId, look)), modelFile,
                 clips.get(NpcEntity.IDLE_CLIP), clips.get(NpcEntity.WALK_CLIP), walkRate, clips, surface);
-        return new Loaded<>(look, model, modelFile.shadowRadius(), modelFile.scale(), texture(npcId, look));
+        // 只有实际穿上整套防具的外观才需要第二份网格。动画、握点、发色和贴图与原外观共用。
+        var armored = com.google.common.base.Suppliers.memoize(() -> {
+            var skin = NpcArmorLayer.underArmor(modelFile);
+            return new NpcModel<T>(skin.toLayerDefinition().bakeRoot(), skin,
+                    clips.get(NpcEntity.IDLE_CLIP), clips.get(NpcEntity.WALK_CLIP), walkRate, clips, null);
+        });
+        return new Loaded<>(look, model, armored, modelFile.shadowRadius(), modelFile.scale(), texture(npcId, look));
     }
 
     /** A look's model file; every look's file declares the entity id. */

@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -54,18 +53,13 @@ public final class NpcCombatRuntime {
         if (epoch < 0) return false;
         npc.combatEpoch = epoch;
         var profile = sim.combatProfile(person.id()).orElseThrow();
-        try {
-            npc.setItemSlot(EquipmentSlot.MAINHAND, profile.weapon().isEmpty() ? ItemStack.EMPTY
-                    : ItemStack.parseOptional(npc.registryAccess(), TagParser.parseTag(profile.weapon())));
-        } catch (Exception ex) {
-            sim.releaseCombat(person.id(), epoch);
-            throw new IllegalStateException("Invalid saved equipment for NPC " + person.id(), ex);
-        }
+        // 装备已按人物当前境界投影。战斗快照中的旧武器不能覆盖突破后的新剑。
         npc.setHealth((float) Math.min(npc.getMaxHealth(), profile.health()));
         npc.combatLastAttacker = profile.lastAttacker();
         npc.combatLastDamageTick = profile.lastDamageTick();
         var body = profile.body();
-        if (restorePosition && body != null && (sim.life(person.id()).isEmpty() || unresolved(body))
+        // 安稳落地后由本次投放决定位置。野外散修若复用上次远处的坐标，会立即被范围检查撤回。
+        if (restorePosition && body != null && unresolved(body)
                 && body.region().equals(person.regionId())
                 && body.dimension().equals(npc.level().dimension().location().toString())) {
             npc.setPos(body.x(), body.y(), body.z());
@@ -85,6 +79,12 @@ public final class NpcCombatRuntime {
     public static boolean managed(NpcEntity npc) {
         return BODIES.get(npc.getUUID()) == npc && (!npc.isLedgerAvatar()
                 || WorldSimRuntime.sim().map(s -> s.ownsCombat(npc.ledgerPersonId(), npc.combatEpoch)).orElse(false));
+    }
+
+    /** 投放被拒时，未入世身体的位置和生命都不能覆盖命簿中的上次有效快照。 */
+    public static void cancelProjection(WorldSim sim, NpcEntity npc) {
+        sim.releaseCombat(npc.ledgerPersonId(), npc.combatEpoch);
+        leaving(npc);
     }
 
     public static boolean canTick(NpcEntity npc) {
