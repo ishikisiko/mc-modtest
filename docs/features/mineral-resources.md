@@ -1,7 +1,7 @@
 # 矿物贴图与自然生成参数
 
-当前自然生成矿物包括 `yuanxian:spirit_stone_ore`（灵石矿）、
-`yuanxian:deepslate_spirit_stone_ore`（深层灵石矿）、
+当前自然生成矿物包括 `yuanxian:spirit_stone_ore`（下品灵石矿）、
+`yuanxian:deepslate_spirit_stone_ore`（深层下品灵石矿）、
 `yuanxian:xuantie_ore`（玄铁矿）和
 `yuanxian:edge_tempering_sand_deposit`（淬锋砂层）。两种灵石矿共享矿脉配置，
 由石头与深板岩替换目标决定方块种类。

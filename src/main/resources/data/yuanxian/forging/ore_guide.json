@@ -63,8 +63,8 @@
         "block": "yuanxian:spirit_stone_ore",
         "tool": "iron",
         "item": "yuanxian:low_grade_spirit_stone",
-        "min": 4,
-        "max": 5,
+        "min": 1,
+        "max": 4,
         "silk": true,
         "fortune": true
       },
@@ -72,8 +72,8 @@
         "block": "yuanxian:deepslate_spirit_stone_ore",
         "tool": "iron",
         "item": "yuanxian:low_grade_spirit_stone",
-        "min": 4,
-        "max": 5,
+        "min": 1,
+        "max": 4,
         "silk": true,
         "fortune": true
       }

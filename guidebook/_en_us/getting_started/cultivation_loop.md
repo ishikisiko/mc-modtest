@@ -82,7 +82,7 @@ Only progress grows while progress is below its cap; **the batch that first fill
   <BlockImage id="yuanxian:deepslate_spirit_stone_ore" scale="1.5" />
 </Row>
 
-<ItemLink id="yuanxian:spirit_stone_ore" /> and <ItemLink id="yuanxian:deepslate_spirit_stone_ore" /> generate in newly generated Overworld chunks; existing chunks are not retrofitted. Mine them with an iron-tier or better pickaxe. Silk Touch drops the matching ore, while ordinary mining uses vanilla ore and Fortune rules to drop low-grade spirit stones.
+<ItemLink id="yuanxian:spirit_stone_ore" /> and <ItemLink id="yuanxian:deepslate_spirit_stone_ore" /> generate in new Overworld chunks. An iron or better pickaxe yields 1–4 low-grade spirit stones per block. Fortune adds a random amount from zero to its level. Silk Touch drops the ore block instead.
 
 ## Lifespan Gate
 

@@ -82,19 +82,16 @@ yuanxian:spirit_stone_ore
 yuanxian:deepslate_spirit_stone_ore
 ```
 
-Both ores require an iron-tier-or-better pickaxe. Silk Touch drops the matching
-ore block; non-Silk mining drops low-grade spirit stone with the vanilla
-`ore_drops` Fortune formula. The main configured feature has stone and deepslate
-targets and size `18`; the deep-small feature has the same targets and size `9`.
+下品灵石矿和深层下品灵石矿都需要铁镐或更高等级的镐。精准采集掉落对应矿块。
+两份矿石掉落表都是直接维护的静态输入。普通开采每块等概率掉落 1～4 颗下品灵石，
+时运按 `uniform_bonus_count` 额外增加 0 至时运等级之间的随机整数。JEI 矿物页由
+`tools/forging/mineral_guide.py` 读取两份掉落表生成。
 
 | Placed feature | Count | Size | Height |
 |---|---:|---:|---|
 | upper | 90 | 18 | trapezoid, Y 80..384 |
 | middle | 9 | 18 | trapezoid, Y -24..56 |
 | deep | 9 | 9 | uniform, world bottom..Y 0 |
-
-两种灵石矿的掉落表为直接维护的静态输入：普通开采每块掉落 4～5 颗下品灵石，
-时运沿用原版红石矿的逐级随机加量规则，精准采集仍掉落对应矿块。
 
 灵石矿的 configured/placed feature JSON 是直接维护的静态输入。两种原矿的
 16×16 贴图由 `tools/ore_textures/textures.json` 经

@@ -5,7 +5,7 @@
     "en_us": "Low-Grade Spirit Stone",
     "zh_design_name": "下品灵石"
   },
-  "owner_facing_goal": "提供可由灵石原矿直接产出的下品灵石，并在服务器权威的灵石修炼结算中作为逐批消耗资源。",
+  "owner_facing_goal": "开采下品灵石矿和深层下品灵石矿可直接获得下品灵石。玩家用灵石修炼时，服务器按批扣除下品灵石。",
   "creative_tab": {
     "visibility": "visible",
     "tab_id": "yuanxian:main",
@@ -41,7 +41,7 @@
     "tests": [
       "registered in ModItems and exposed in yuanxian:main",
       "both non-Silk-Touch ore loot tables drop this exact item id",
-      "Fortune uses the vanilla ore-drops bonus formula",
+      "时运使用 minecraft:uniform_bonus_count，bonusMultiplier 为 1",
       "server derives the stage-owned batch cost and never accepts a client-authored count",
       "multi-slot batch removal is all-or-nothing and rolls back on profile-commit failure",
       "no batch is removed when progress is already capped",

@@ -2,10 +2,10 @@
   "item_id": "yuanxian:spirit_stone_ore",
   "kind": "block_item",
   "display_name": {
-    "en_us": "Spirit Stone Ore",
-    "zh_design_name": "灵石原矿"
+    "en_us": "Low-Grade Spirit Stone Ore",
+    "zh_design_name": "下品灵石矿"
   },
-  "owner_facing_goal": "提供生成于普通石层的灵石原矿：铁镐或更高等级方可采集，精准采集保留原矿，普通采集直接产出受时运影响的下品灵石。",
+  "owner_facing_goal": "下品灵石矿生成于普通石层。用铁镐或更高等级的镐开采可获得下品灵石，精准采集保留矿块。",
   "creative_tab": {
     "visibility": "visible",
     "tab_id": "yuanxian:main",
@@ -41,7 +41,7 @@
   "behavior": {
     "type": "functional",
     "server_client_boundary": "Block mining eligibility and loot resolution are server-authoritative; the BlockItem only places the registered block and carries no client-authored state.",
-    "interaction": "Requires an iron-tier or better pickaxe. Silk Touch drops yuanxian:spirit_stone_ore; otherwise it drops yuanxian:low_grade_spirit_stone with the vanilla Fortune ore-drops bonus.",
+    "interaction": "精准采集掉落 yuanxian:spirit_stone_ore。普通开采每块掉落 1～4 颗下品灵石，时运按等级随机增加数量。",
     "cooldown_or_durability": "No item cooldown, durability, custom rarity, or custom data components.",
     "data_components": [],
     "tests": [
@@ -49,7 +49,7 @@
       "mineable/pickaxe and needs_iron_tool tags contain the block id",
       "Silk Touch returns the ore block itself",
       "non-Silk-Touch mining returns low-grade spirit stone",
-      "Fortune applies the vanilla ore-drops formula",
+      "时运使用 minecraft:uniform_bonus_count，bonusMultiplier 为 1",
       "the shared configured feature targets stone with this block state"
     ]
   },

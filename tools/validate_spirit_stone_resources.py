@@ -553,7 +553,7 @@ class SpiritStoneResourcesValidator:
                 isinstance(function, dict)
                 and function.get("function") == "minecraft:set_count"
                 and function.get("add") is False
-                and function.get("count") == {"type": "minecraft:uniform", "min": 4, "max": 5}
+                and function.get("count") == {"type": "minecraft:uniform", "min": 1, "max": 4}
                 for function in functions
             )
             fortune = any(
@@ -570,7 +570,7 @@ class SpiritStoneResourcesValidator:
                 for function in functions
             )
             if not count:
-                self.error(path, "ordinary branch must set a uniform base count of 4..5")
+                self.error(path, "ordinary branch must set a uniform base count of 1..4")
             if not fortune:
                 self.error(path, "ordinary branch is missing Fortune minecraft:uniform_bonus_count")
             if not explosion:

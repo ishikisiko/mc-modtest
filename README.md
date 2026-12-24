@@ -3443,14 +3443,10 @@ The first spirit-stone slice can be inspected directly with:
 /give @s yuanxian:deepslate_spirit_stone_ore
 ```
 
-两种灵石矿均须使用铁级或更高等级镐。精准采集掉落对应矿块；普通开采每块掉落
-4～5 颗下品灵石，时运使用原版红石矿的 `uniform_bonus_count` 规则增加数量。
-The Overworld biome modifier adds
-upper/middle/deep layers with counts `30/3/3`, vein sizes `6/6/3`, and height
-bands `80..384`, `-24..56`, and world-bottom through `0`. Existing generated
-chunks are not retrofitted: natural ore must be checked in newly generated
-chunks. There is no raw ore, smelting chain, recipe, higher grade, storage block,
-fragment, refining machine, or currency behavior in this slice.
+用铁镐或更高等级的镐开采下品灵石矿和深层下品灵石矿，每块掉落 1～4 颗下品灵石。
+时运沿用原版红石矿的 `uniform_bonus_count` 规则，每块额外掉落 0 到时运等级之间的随机颗数。
+精准采集会保留对应矿块。矿脉只在主世界新生成的区块中出现，
+各层分布见[矿物资源说明](docs/features/mineral-resources.md)。
 
 Press `H` in game to open the non-pausing cultivation panel. The binding is
 configurable as `Open Cultivation Profile` under the 源仙 key category.
