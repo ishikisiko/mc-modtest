@@ -2,20 +2,25 @@ package com.example.yuanxian.client.forging.jei;
 
 import com.example.yuanxian.entity.beast.ProvincialFauna;
 import com.example.yuanxian.entity.beast.ProvincialHostiles;
+import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.item.ModItems;
 import com.example.yuanxian.item.TechniqueManualItem;
 import com.example.yuanxian.production.ProductionKind;
+import com.example.yuanxian.sim.runtime.economy.ManualSources;
 import com.example.yuanxian.spiritstone.SpiritStoneDenominations;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 
 final class AcquisitionJei {
     private AcquisitionJei() {}
@@ -37,11 +42,23 @@ final class AcquisitionJei {
             add(information, "yuanxian:" + material, Component.translatable("tooltip.yuanxian.forging_material.source." + material));
         add(information, "yuanxian:basic_breathing_manual",
                 Component.literal("州城药铺、铁匠铺、客栈和天衡殿琳琅阁出售吐纳诀。入门时也可以通过传承碑直接学习。"));
-        var manuals = new ArrayList<ItemStack>();
-        for (var manual : ModItems.MANUALS) manuals.add(manual.toStack());
+        for (var manual : ModItems.MANUALS)
+            registration.addItemStackInfo(manual.toStack(), Component.literal("搜功法名可以找到具体的秘籍，每一本的信息页写着它从哪来。"));
         var level = Minecraft.getInstance().level;
-        if (level != null) manuals.addAll(TechniqueManualItem.creativeStacks(level.registryAccess()));
-        registration.addItemStackInfo(manuals, Component.literal("在修仙面板「功法」页选择具体功法，查看学习条件和可用的寻卷路线。州城及宗门琳琅阁、经架和拍卖厅按当前身份与货架提供不同功法。"));
+        if (level != null) {
+            var registries = level.registryAccess();
+            Set<ResourceLocation> craftable = new HashSet<>();
+            for (var recipe : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+                if (!recipe.id().getNamespace().equals("yuanxian")) continue;
+                var id = recipe.value().getResultItem(registries).get(ModDataComponents.TECHNIQUE.get());
+                if (id != null) craftable.add(id);
+            }
+            for (var manual : TechniqueManualItem.creativeStacks(registries)) {
+                var id = manual.get(ModDataComponents.TECHNIQUE.get());
+                registration.addItemStackInfo(manual, ManualSources.of(registries, id, craftable.contains(id)).stream()
+                        .map(Component::literal).toArray(Component[]::new));
+            }
+        }
         for (String herb : List.of("spirit_leaf", "dew_blossom", "sunroot", "blood_berry", "cloud_fungus", "calm_lotus"))
             add(information, "yuanxian:" + herb, Component.literal("可在药铺购买种苗。手持药材右键灵土栽种，成熟后破坏作物收获同种药材。"));
         add(information, "yuanxian:red_furnace_vine", Component.literal("在下界绯红菌林采集。可种到熔灰土上。"));

@@ -8,10 +8,10 @@ navigation:
 
 # 战斗
 
-先学一门招式，在修仙面板「技能」页分配按键，再按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 切到战斗模式施放。
+先[弄到一本秘籍](../getting_started/getting_techniques.md)，学会一门招式，在修仙面板「技能」页分配按键，再按 <KeyBind id="key.yuanxian.toggle_combat_mode" /> 切到战斗模式施放。
 
 - 躲招、格挡和韧性条：[闪身、护身与韧性](../getting_started/movement.md)
-- 刚入炼气，想自己抄秘籍：[炼气与筑基绝技](../getting_started/early_realm_arts.md)
+- 炼气、筑基绝技的倍率和用法：[炼气与筑基绝技](../getting_started/early_realm_arts.md)
 - 剑、枪、拳掌的玄阶武技和技能栏用法：[高级武技](../getting_started/advanced_arts.md)
 - 金木水火土法术和左键掐诀：[五行法修](../getting_started/elemental_arts.md)
 - 太白剑脉：[太白剑脉绝技](../getting_started/locked_sword_arts.md)

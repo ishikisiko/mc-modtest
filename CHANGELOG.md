@@ -7,6 +7,12 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.230.2
+
+- 手册新增「怎样得到功法」。开头按你的情况指路，再逐项写清抄写、琳琅阁、订购、拍卖、宗门经架、残卷、邪修和特殊传承怎么走，要多少信誉、等几天、花多少贡献。相关页面都能点过去。
+- JEI 里每本秘籍的「信息」页改为写它自己的来路：能不能抄写、哪几座城有卖、要几档商行信誉、残卷出在哪，以及研读前要先学哪一本。
+- 任务书「第一门招式」和「拜入宗门」补上第一本功法怎么拿，「第一门招式」的手册按钮改为打开新页。
+
 ## 0.230.1
 
 - 三境凝元果树各结下品和上品果，六种果实有不同的果皮、外形与背包图标。施培元肥提高本轮品级，嫁接升境保留果枝的生长进度和肥力。

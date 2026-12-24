@@ -791,7 +791,9 @@ def build(root: Path):
                 entry['route'] = school['weapon_family']
             if id in timelines or entry['group'] == 'elemental':
                 recipe = data / 'recipe' / f"manual_{id.split(':')[1]}.json"
-                entry['source'] = '工作台合成' if recipe.is_file() else sources[(realm, grade)]
+                # 炼气绝技不上货架，玄阶也走拍卖厅。
+                listed = max(grade, 3) if id in timelines and realm == 'yuanxian:qi_refining' else grade
+                entry['source'] = '工作台合成' if recipe.is_file() else sources[(realm, listed)]
         entry['effect'] = effect
         if specialized:
             entry['growth'] = growth_details(specialized, growth['stage_names'])
