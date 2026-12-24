@@ -25,7 +25,6 @@ class NpcFatePoolTest {
             var roll = pool.roll(new int[]{300, 0, 0, 0, 0}, prodigy, random(id));
             assertEquals(3, roll.selected().size());
             assertEquals(3, roll.selected().stream().distinct().count());
-            assertEquals(3, roll.selected().stream().map(definitions::get).map(NpcFatePool.Entry::group).distinct().count());
             assertEquals(roll.spent(), roll.selected().stream().map(definitions::get).mapToInt(NpcFatePool.Entry::cost).sum());
             assertTrue(roll.selected().stream().map(definitions::get).allMatch(e -> e.eligible(new int[]{300,0,0,0,0})));
             if (prodigy) assertEquals(9, roll.spent());
@@ -47,7 +46,7 @@ class NpcFatePoolTest {
         }
         assertTrue(appeared);
     }
-    @Test void disabledEntriesRootGatesAndExclusiveGroupsAlwaysApply() {
+    @Test void rootAndEligibilityChecksStillAllowSameGroupChoices() {
         var entries = new ArrayList<>(List.of(entry("a",1,"a"), entry("b",1,"b"), entry("c",1,"c"),
                 entry("d",3,"body"), entry("e",5,"body")));
         entries.add(new NpcFatePool.Entry("yuanxian:disabled",1,"disabled",false,"",0,5));
@@ -61,8 +60,9 @@ class NpcFatePoolTest {
             var roll=pool.roll(new int[5],false,random(id));
             assertFalse(roll.selected().contains("yuanxian:disabled"));
             assertFalse(roll.selected().contains("yuanxian:root_gate"));
-            assertFalse(roll.selected().containsAll(List.of("yuanxian:d","yuanxian:e")));
         }
+        // 只有同属 body 的两项一起入选才能恰好花满 9 点。
+        assertTrue(pool.roll(new int[5], true, random(1)).selected().containsAll(List.of("yuanxian:d", "yuanxian:e")));
     }
     @Test void unavailableExactBudgetFailsWithoutProducingAnUnderfundedProdigy() {
         var pool = new NpcFatePool(9,List.of(entry("a",1,"a"),entry("b",1,"b"),entry("c",1,"c")));

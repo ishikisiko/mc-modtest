@@ -51,12 +51,11 @@ public final class NpcFatePool {
         var choices = new ArrayList<Triple>();
         for (int a = 0; a < entries.size(); a++) for (int b = a + 1; b < entries.size(); b++) {
             var first = entries.get(a); var second = entries.get(b);
-            if (!first.enabled() || !second.enabled() || first.group().equals(second.group())) continue;
+            if (!first.enabled() || !second.enabled()) continue;
             for (int c = b + 1; c < entries.size(); c++) {
                 var third = entries.get(c);
                 int cost = first.cost() + second.cost() + third.cost();
-                if (third.enabled() && cost <= budget && !third.group().equals(first.group())
-                        && !third.group().equals(second.group())) choices.add(new Triple(a, b, c, cost));
+                if (third.enabled() && cost <= budget) choices.add(new Triple(a, b, c, cost));
             }
         }
         triples = List.copyOf(choices);
@@ -81,7 +80,7 @@ public final class NpcFatePool {
         var totals = new ArrayList<Integer>();
         for (int cost = NpcFateRoll.COUNT; cost <= budget; cost++)
             if (counts[cost] > 0 && (prodigy ? cost == budget : cost < budget)) totals.add(cost);
-        if (totals.isEmpty()) throw new IllegalArgumentException("当前天赋池无法满足 NPC 的预算、灵根与互斥条件");
+        if (totals.isEmpty()) throw new IllegalArgumentException("当前天赋池无法满足 NPC 的预算与灵根条件");
         int spent = totals.get(random.nextInt(totals.size()));
         int index = random.nextInt(counts[spent]);
         for (var triple : triples) if (triple.cost() == spent && triple.eligible(allowed) && index-- == 0)

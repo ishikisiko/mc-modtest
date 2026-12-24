@@ -145,7 +145,7 @@ public final class FateService {
                 return true;
             }
         } catch (IllegalArgumentException | ArithmeticException e) {
-            error = Set.of("school", "weapon", "confirmed", "stale", "count", "budget", "exclusive", "intent", "locked", "unavailable")
+            error = Set.of("school", "weapon", "confirmed", "stale", "count", "budget", "intent", "locked", "unavailable")
                     .contains(String.valueOf(e.getMessage())) ? e.getMessage() : "unavailable";
         }
         player.displayClientMessage(Component.translatable("fate.yuanxian.error." + error), false);

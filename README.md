@@ -4535,7 +4535,7 @@ natural-frequency, multiplayer, and multi-view Minecraft acceptance on
 
 Focused cloud build: `.venv-modal/bin/python -m tools.modal_runner run --preset fates --ref HEAD --timeout 1800`. This runs fate tests and builds the jar, without a game or full release suite.
 
-打开 **H → 修炼**，点击「觉醒灵根」，也可以右键测灵碑。觉醒后自动学会《基础吐纳诀》。每人有六个候选，遵守点数和互斥限制，可选零至三项。中途关闭可从 **H → 先天** 或测灵碑继续，候选和锁定项不变。确认后可在「先天」查看结果。当前候选池有 16 项实际效果和 10 项紫／金／红色无效果占位。
+打开 **H → 修炼**，点击「觉醒灵根」，也可以右键测灵碑。觉醒后自动学会《基础吐纳诀》。每人有六个候选，在点数预算内可选零至三项，允许同类组合。中途关闭可从 **H → 先天** 或测灵碑继续，候选和锁定项不变。确认后可在「先天」查看结果。
 Placeholders are explicitly labeled, can be selected and saved, and grant no effects;
 they temporarily have no element/purity gate. Ten lower-tier designs remain deferred.
 All six tier weights are equal (within each available tier, candidates are uniform).
@@ -4571,15 +4571,15 @@ The [36-trait catalogue](docs/innate-fates-design.json) distinguishes these stat
 
 0.60.2 activates Sword Obsession: select it at the testing stele, equip the Qingfeng Sword, enter cultivation combat mode and land the ordinary combo. Each move earns at most one momentum stack; a full-stack finishing hit adds one independent sword wave. Missing for the configured timeout or changing weapons clears momentum. Active/derived sword qi does not earn stacks. See [sword-fate verification](docs/testing/2026-10-17-sword-obsession.md).
 
-0.61.0 adds three combat fates. **Innate Sword Heart** rewards a real perfect dodge with one critical sword hit and a piercing wave. **Wind Step** allows one air dodge per landing and briefly boosts speed after dodging: learn a movement technique, use the existing dodge key (Left Alt), and pay that technique's qi cost only in the air; ground dodges remain free. It excludes Lightfoot. **Fire Spirit Body** adds attributed burning to direct health damage and triggers a target-only burst on repeated hits. Saved cooldowns survive death/reconnect, and derivatives do not recursively trigger offensive fates. See [advanced-fate verification](docs/testing/2026-10-17-advanced-fates.md).
+0.61.0 adds three combat fates. **Innate Sword Heart** rewards a real perfect dodge with one critical sword hit and a piercing wave. **Wind Step** allows one air dodge per landing and briefly boosts speed after dodging: learn a movement technique, use the existing dodge key (Left Alt), and pay that technique's qi cost only in the air; ground dodges remain free. **Fire Spirit Body** adds attributed burning to direct health damage and triggers a target-only burst on repeated hits. Saved cooldowns survive death/reconnect, and derivatives do not recursively trigger offensive fates. See [advanced-fate verification](docs/testing/2026-10-17-advanced-fates.md).
 
 The awakening screen and H result page display current effect values from synchronized data. Locking preserves
 one candidate but does not force selection. Confirmed choices cannot be rerolled
 by ordinary players, including after death or reconnect. Budget is server-owned:
 set `[innate_fates] point_budget = 8` in `config/yuanxian-server.toml`
 (3–18); a matching file in the world's `serverconfig/` overrides it. The default
-is 8. Since 0.49.2 high-tier choices have no separate count cap: select exactly
-three within the budget and respect group exclusions. Two 4-point fates plus
+is 8. Since 0.49.2 high-tier choices have no separate count cap: select up to
+three distinct fates within the budget. Two 4-point fates plus
 one 1-point fate require a budget of at least 9.
 A changed budget does not revoke confirmed builds. A datapack-disabled/missing
 confirmed definition stops granting its effect without silently replacing it.
@@ -5121,7 +5121,7 @@ H → 内视可查看实际生命、攻击、肉身防御、灵力、筑基来�
 
 ### 金刚灵体与凤凰灵体
 
-确认对应天命后常驻生效，二者互斥。金刚会按真实敌方受伤逐步形成分类防御适应；凤凰温养火种并在保留涅槃储备的前提下自愈，致命伤后可以争取完成余烬凝聚。H → 先天显示实时状态，左下角显示主要适应或火种/凝聚信息。[规则与生命周期](docs/features/spirit-bodies.md)。
+确认对应天命后常驻生效，点数足够时可以同时选择。金刚会按真实敌方受伤逐步形成分类防御适应；凤凰温养火种并在保留涅槃储备的前提下自愈，致命伤后可以争取完成余烬凝聚。H → 先天显示实时状态，左下角显示主要适应或火种/凝聚信息。[规则与生命周期](docs/features/spirit-bodies.md)。
 
 宗门等级、每月供奉与分宗长老考核：[玩法说明](docs/features/sect-tiers-and-stipends.md)。
 

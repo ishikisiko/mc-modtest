@@ -39,12 +39,12 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
         langs=[json.loads(read('src/main/resources/assets/yuanxian/lang/'+l+'.json')) for l in ('en_us','zh_cn')]
     except (ValueError,TypeError) as e:return ['Fate JSON: '+str(e)]
     need(len(definitions)>=6,'FATE_POOL: at least six selectable definitions required')
-    ordinary=[]
+    ordinary=0
     for name,d in definitions.items():
         tier=d.get('tier');need(type(tier) is int and 0<=tier<=5, 'FATE_TIER: '+name)
         need(type(d.get('cost')) is int and d.get('cost')==tier+1 if type(tier) is int else False,'FATE_COST: '+name)
         need(isinstance(d.get('group'),str) and bool(d['group']),'FATE_GROUP: '+name)
-        if tier==0:ordinary.append(d.get('group'))
+        if tier==0 and d.get('enabled', True): ordinary+=1
         for k in ('translation_key','description_key'):need(all(d.get(k) in lang for lang in langs),'FATE_LANG: '+name+' '+k)
         effects=d.get('effects')
         need(type(d.get('npc_eligible',True)) is bool,'FATE_NPC_ELIGIBLE: '+name)
@@ -109,7 +109,7 @@ def validate(root: Path = ROOT, jar: Path | None = None) -> list[str]:
         need('player.setData(CultivationAttachments.EVERLASTING.get(), replacement)' in read(JAVA+'cultivation/CultivationService.java'),'FATE_EVERLASTING_WRITER')
         for p in (root/(JAVA+'cultivation')).rglob('*.java'):
             if p.name!='CultivationService.java':need(not re.search(r'\.setData\(CultivationAttachments\.EVERLASTING',p.read_text()),'FATE_EVERLASTING_WRITER: '+p.name)
-    need(len(set(ordinary))>=3,'FATE_LOW_BUDGET: three distinct ordinary groups required')
+    need(ordinary>=3,'FATE_LOW_BUDGET: three selectable ordinary fates required')
     weights=rules.get('tier_weights',[])
     need(len(weights)==6 and all(type(v) in (int,float) and math.isfinite(v) and v>=0 for v in weights) and sum(weights)>0,'FATE_WEIGHTS')
     need(type(rules.get('request_ticks')) is int and rules['request_ticks']>0,'FATE_THROTTLE')

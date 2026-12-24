@@ -186,11 +186,11 @@ class FateFoundationTest {
         assertEquals("budget", FateSelection.validate(List.of("yuanxian:burning_star", "yuanxian:robust", "yuanxian:bright"), defs, 3, true));
         assertThrows(IllegalArgumentException.class, () -> FateSelection.transition(s, 99, s.revision(), 0, defs, 8, FateRules.bundled(), new Random()));
     }
-    @Test void multipleHighTierFatesConfirmWhenBudgetAndGroupsAllow() {
+    @Test void sameGroupHighTierFatesConfirmWithinBudget() {
         Map<String, FateDefinition> pool = new TreeMap<>(defs);
         for (int tier = 3; tier <= 5; tier++) {
             pool.put("test:high_" + tier, new FateDefinition("name", "description", tier, tier + 1,
-                    "high_group_" + tier, true, Map.of("gain", .1), Optional.empty(), 0, 5));
+                    "high_group", true, Map.of("gain", .1), Optional.empty(), 0, 5));
         }
         List<String> candidates = List.of("test:high_3", "test:high_4", "test:high_5",
                 "yuanxian:robust", "yuanxian:lightfoot", "yuanxian:bright");
@@ -212,12 +212,7 @@ class FateFoundationTest {
             assertTrue(partial.confirmed());
             assertEquals(candidates.subList(0, n), partial.selected());
         }
-        var sameGroup = new TreeMap<>(pool);
-        sameGroup.put("test:high_4", new FateDefinition("name", "description", 4, 5,
-                "high_group_3", true, Map.of("gain", .1), Optional.empty(), 0, 5));
-        assertEquals("exclusive", assertThrows(IllegalArgumentException.class, () ->
-                FateSelection.transition(draft, 2, draft.revision(), 7, sameGroup, 18,
-                        FateRules.bundled(), new Random(1))).getMessage());
+        assertEquals("count", FateSelection.validate(List.of("test:high_4", "test:high_4"), pool, 18, false));
     }
     @Test void serializationRetainsDraftConfirmedAndCooldownState() {
         var draft = roll();

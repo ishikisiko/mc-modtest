@@ -1,6 +1,6 @@
 # Innate Fates (先天气运)
 
-在 H → 修炼觉醒时自动学会《基础吐纳诀》。从六项中确认零至三项，未确认可在 H → 先天继续。确认空选也会生成开局技艺资质，未选择的词条不贡献加值。测灵碑仍可使用，NPC 出生抽取保持原规则。
+在 H → 修炼觉醒时自动学会《基础吐纳诀》。从六项中确认零至三项，未确认可在 H → 先天继续。确认空选也会生成开局技艺资质，未选择的词条不贡献加值。测灵碑仍可使用，玩家和 NPC 均可同时选取同类的不同词条。
 
 当前 38 项先天天命均有正式玩法，见[天命目录](../innate-fates-design.json)。
 
@@ -20,10 +20,10 @@
 所有新生成的命簿人物，以及普通召唤、蛋生 NPC，在确定天骄身份后抽取三个词条。
 NPC 独立预算取 `data/yuanxian/fates/npc_rules.json` 的 `point_budget`，默认 9；玩家预算保持原配置。
 普通 NPC 在低于上限且可实现的总花费中等概率选择，再从该花费下合法组合中等概率选择；天骄只选择恰好用满预算的组合。
-抽取遵守当前定义的 enabled、cost、group 和灵根门槛，词条不重复。池中缺少可行组合时明确报错，不降低天骄的满额条件。
+抽取遵守当前定义的 enabled、cost 和灵根门槛，词条不重复。池中缺少可行组合时明确报错，不降低天骄的满额条件。
 
 服务器从当前同步天赋 registry 直接构建纯抽取元数据；离线命簿从实际天赋 JSON 文件发现词条。
-新增已启用且满足预算、灵根与互斥条件的词条自动参与新 NPC 的抽取，无 NPC 白名单。
+新增已启用且满足预算与灵根条件的词条自动参与新 NPC 的抽取，无 NPC 白名单。
 命簿将结果存于 Person，死亡记录保留同一结果；化身只通过 WorldSim facade 读取。
 普通实体在 `NpcCultivation` schema 2 保存相同记录；命簿 payload 为 16，不提供旧格式迁移。
 词条 ID、出生预算和实际花费均保持原值，后续加词条、改预算、灵根成长、刷新和重启不重抽。
@@ -67,8 +67,7 @@ requests carry it, and an old close token cannot end a newer session.
 `CultivationServerConfig` adds `[innate_fates] point_budget` in the existing
 `yuanxian-server.toml` server config (3..18, default 8). The owning snapshot
 carries the actual server budget. A later budget reduction applies to future
-confirmations; it does not revoke confirmed builds. Since 0.49.2 there is no high-tier count cap; the three-choice count,
-point budget and exclusive-group constraints still apply. See the
+confirmations; it does not revoke confirmed builds. Since 0.49.2 there is no high-tier count cap; the limit is three distinct entries within the point budget. See the
 [0.49.2 rule-change validation](../testing/2026-10-15-fate-tier-cap.md). Candidate generation ensures two ordinary entries and
 adds further ordinary entries if needed to guarantee a legal low-budget triple.
 
@@ -161,7 +160,7 @@ writer. Death discards shield and resolve while retaining cooldown deadlines;
 operator reset also preserves cooldowns. Remaining resolve persists across ordinary
 logout/restart. Network protocol is 29 for the expanded snapshot/effect contract.
 No new selection/root gates, rarity weights, point budgets or exclusivity groups
-are added. The two body traits still exclude each other.
+are added. The two body traits can now be selected together.
 
 Dedicated cloud presets are `fates-purple-build` (106 focused tests at initial
 validation plus jar) and `fates-purple-runtime` (mapped confirmation, cast/pill/melee,

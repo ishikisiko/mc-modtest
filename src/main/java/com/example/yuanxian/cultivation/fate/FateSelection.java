@@ -41,7 +41,6 @@ public final class FateSelection {
         if (ids.stream().anyMatch(id -> !available.containsKey(id))) return "unavailable";
         var definitions = ids.stream().map(available::get).toList();
         if (definitions.stream().mapToInt(FateDefinition::cost).sum() > budget) return "budget";
-        if (definitions.stream().map(FateDefinition::group).distinct().count() != definitions.size()) return "exclusive";
         return "";
     }
     public static List<String> mask(List<String> candidates, int mask) {
@@ -64,9 +63,8 @@ public final class FateSelection {
         List<String> ids = new ArrayList<>(); if (!lock.isEmpty()) ids.add(lock);
         List<String> all = defs.keySet().stream().sorted().toList();
         while (ids.stream().filter(id -> defs.get(id).tier() == 0).count() < 2) {
-            var pool = all.stream().filter(id -> defs.get(id).tier() == 0 && !ids.contains(id))
-                    .filter(id -> ids.stream().noneMatch(v -> defs.get(v).group().equals(defs.get(id).group()))).toList();
-            if (pool.isEmpty()) throw new IllegalArgumentException("Insufficient compatible ordinary fates");
+            var pool = all.stream().filter(id -> defs.get(id).tier() == 0 && !ids.contains(id)).toList();
+            if (pool.isEmpty()) throw new IllegalArgumentException("Insufficient ordinary fates");
             ids.add(pool.get(random.nextInt(pool.size())));
         }
         while (ids.size() < 6) {
@@ -82,9 +80,7 @@ public final class FateSelection {
             ids.add(chosen);
         }
         while (!hasTriple(ids, defs, budget)) {
-            var pool = all.stream().filter(id -> defs.get(id).tier() == 0 && !ids.contains(id))
-                    .filter(id -> ids.stream().filter(v -> defs.get(v).tier() == 0)
-                            .noneMatch(v -> defs.get(v).group().equals(defs.get(id).group()))).toList();
+            var pool = all.stream().filter(id -> defs.get(id).tier() == 0 && !ids.contains(id)).toList();
             int replace = -1;
             for (int i = ids.size() - 1; i >= 0; i--) if (!ids.get(i).equals(lock) && defs.get(ids.get(i)).tier() != 0) { replace = i; break; }
             if (replace < 0 || pool.isEmpty()) throw new IllegalArgumentException("No legal triple");
