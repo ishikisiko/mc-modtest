@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.227.2
+
+- JEI 里每门功法的秘籍单独列出，可以直接搜「流云步」这样的功法名，再查它的合成配方。以前同类同品阶的秘籍只显示成一条「空白秘籍」。
+
 ## 0.227.1
 
 - 修复从旧版升级后，辰砂、银、磁铁、锡石等 11 种矿石不能用炼器镐连锁开采的问题。旧配置文件里存着早先的矿种名单，升级时不会补上新矿。

@@ -3,11 +3,16 @@ package com.example.yuanxian.client.forging.jei;
 import com.example.yuanxian.block.ModBlocks;
 import com.example.yuanxian.forging.ForgingRules;
 import com.example.yuanxian.forging.WorkshopRules;
+import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.item.ModItems;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -16,8 +21,22 @@ import org.slf4j.LoggerFactory;
 /** Optional client leaf, discovered by JEI only when it is installed. */
 @JeiPlugin
 public final class ForgingJeiPlugin implements IModPlugin {
+    /** 同类同品阶的秘籍共用一个物品，按功法分条后才能搜到具体一本并查到它的配方。 */
+    private static final ISubtypeInterpreter<ItemStack> BY_TECHNIQUE = new ISubtypeInterpreter<>() {
+        @Override public Object getSubtypeData(ItemStack stack, UidContext context) {
+            return stack.get(ModDataComponents.TECHNIQUE.get());
+        }
+        @Override public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+            var technique = stack.get(ModDataComponents.TECHNIQUE.get());
+            return technique == null ? "" : technique.toString();
+        }
+    };
+
     @Override public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath("yuanxian", "forging");
+    }
+    @Override public void registerItemSubtypes(ISubtypeRegistration registration) {
+        for (var manual : ModItems.MANUALS) registration.registerSubtypeInterpreter(manual.get(), BY_TECHNIQUE);
     }
     @Override public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();
