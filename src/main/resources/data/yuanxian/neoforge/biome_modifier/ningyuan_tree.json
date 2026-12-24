@@ -5,7 +5,13 @@
     "minecraft:flower_forest",
     "minecraft:birch_forest",
     "minecraft:old_growth_birch_forest",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:taiga",
+    "minecraft:sparse_jungle",
+    "minecraft:cherry_grove",
+    "minecraft:savanna"
   ],
   "features": "yuanxian:ningyuan_tree",
   "step": "vegetal_decoration"

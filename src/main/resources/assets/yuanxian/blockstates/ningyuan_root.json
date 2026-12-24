@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "tier=1": {
+      "model": "yuanxian:block/ningyuan_log"
+    },
+    "tier=3": {
+      "model": "yuanxian:block/ningyuan_log"
+    },
+    "tier=2,form=0": {
+      "model": "yuanxian:block/ningyuan_wood",
+      "x": 90,
+      "y": 90
+    },
+    "tier=2,form=1": {
+      "model": "yuanxian:block/ningyuan_wood",
+      "x": 90,
+      "y": 0
+    },
+    "tier=2,form=2": {
+      "model": "yuanxian:block/ningyuan_wood",
+      "x": 90,
+      "y": 90
+    },
+    "tier=2,form=3": {
+      "model": "yuanxian:block/ningyuan_wood",
+      "x": 90,
+      "y": 0
+    },
+    "tier=2,form=4": {
+      "model": "yuanxian:block/ningyuan_wood",
+      "x": 90,
+      "y": 90
+    },
+    "tier=2,form=5": {
+      "model": "yuanxian:block/ningyuan_wood",
+      "x": 90,
+      "y": 0
+    },
+    "tier=2,form=6": {
+      "model": "yuanxian:block/ningyuan_wood",
+      "x": 90,
+      "y": 90
+    },
+    "tier=2,form=7": {
+      "model": "yuanxian:block/ningyuan_wood",
+      "x": 90,
+      "y": 0
+    }
+  }
+}

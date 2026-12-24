@@ -1,0 +1,6 @@
+{
+  "parent": "yuanxian:block/ningyuan_sapling",
+  "textures": {
+    "leaf_blade": "yuanxian:block/ningyuan_leaf_blade_2"
+  }
+}

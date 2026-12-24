@@ -1,0 +1,131 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_log"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_embryo",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "yuanxian:ningyuan_root",
+              "properties": {
+                "tier": "1",
+                "phase": "wild"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_embryo_2",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "yuanxian:ningyuan_root",
+              "properties": {
+                "tier": "2",
+                "phase": "guarded"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_embryo_2",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "yuanxian:ningyuan_root",
+              "properties": {
+                "tier": "2",
+                "phase": "wild"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_embryo_2",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "yuanxian:ningyuan_root",
+              "properties": {
+                "tier": "1",
+                "phase": "grafting"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_embryo_3",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "yuanxian:ningyuan_root",
+              "properties": {
+                "tier": "3",
+                "phase": "guarded"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_embryo_3",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "yuanxian:ningyuan_root",
+              "properties": {
+                "tier": "3",
+                "phase": "wild"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "yuanxian:ningyuan_embryo_3",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "yuanxian:ningyuan_root",
+              "properties": {
+                "tier": "2",
+                "phase": "grafting"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type": "minecraft:player"
+          }
+        }
+      ]
+    }
+  ]
+}

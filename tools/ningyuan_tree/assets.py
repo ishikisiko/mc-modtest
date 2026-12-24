@@ -5,9 +5,8 @@ Only generic Minecraft geometry is reused; all Ningyuan textures are authored he
 """
 from __future__ import annotations
 import json
-import random
 from pathlib import Path
-from tools.gen_alchemy_assets import png
+from tools.gen_alchemy_assets import Canvas, png
 from tools.gen_spirit_crops import BLOCK_ITEM_DISPLAY
 from tools.namespace_migration import tag_values
 
@@ -20,52 +19,35 @@ NAMES={
  'stripped_ningyuan_wood':'去皮凝元木','ningyuan_planks':'凝元木板','ningyuan_stairs':'凝元木楼梯',
  'ningyuan_slab':'凝元木台阶','ningyuan_fence':'凝元木栅栏','ningyuan_fence_gate':'凝元木栅栏门',
  'ningyuan_door':'凝元木花格门','ningyuan_trapdoor':'凝元木花格活板门','ningyuan_button':'凝元木按钮',
- 'ningyuan_pressure_plate':'凝元木压力板','ningyuan_sapling':'凝元树苗','ningyuan_leaves':'凝元树叶',
+ 'ningyuan_pressure_plate':'凝元木压力板','ningyuan_sapling':'一境凝元树苗','ningyuan_leaves':'凝元树叶',
+ 'ningyuan_root':'凝元树根','ningyuan_blossom':'凝元垂花',
+ 'ningyuan_white_leaves':'白花凝元树叶','ningyuan_gold_leaves':'金花凝元树叶','ningyuan_violet_leaves':'紫花凝元树叶',
+ 'ningyuan_sapling_2':'二境凝元树苗','ningyuan_sapling_3':'三境凝元树苗',
+ 'ningyuan_embryo':'一境凝元胚芽','ningyuan_embryo_2':'二境凝元胚芽','ningyuan_embryo_3':'三境凝元胚芽',
  'ningyuan_fruit_cluster':'凝元挂果枝','potted_ningyuan_sapling':'凝元树苗盆栽',
  'ningyuan_sign':'凝元木告示牌','ningyuan_wall_sign':'壁挂凝元木告示牌',
  'ningyuan_hanging_sign':'悬挂式凝元木告示牌','ningyuan_wall_hanging_sign':'壁挂悬挂式凝元木告示牌',
  'ningyuan_boat':'凝元木船','ningyuan_chest_boat':'凝元木运输船','ningyuan_fertilizer':'培元肥',
  'ningyuan_lattice':'凝元木嵌玉花格','jade_tree_pool_border':'青玉树池边石','ningyuan_fruit_lantern':'凝元果灯',
 }
-NO_ITEM={'potted_ningyuan_sapling','ningyuan_wall_sign','ningyuan_wall_hanging_sign'}
-NON_BLOCK={'ningyuan_boat','ningyuan_chest_boat','ningyuan_fertilizer'}
+ART=Path(__file__).parent/'art'
+CROWNS=('ningyuan_white_leaves','ningyuan_gold_leaves','ningyuan_violet_leaves')
+SAPLINGS=('ningyuan_sapling','ningyuan_sapling_2','ningyuan_sapling_3')
+EMBRYOS=('ningyuan_embryo','ningyuan_embryo_2','ningyuan_embryo_3')
+NO_ITEM={'ningyuan_root','ningyuan_blossom','potted_ningyuan_sapling','ningyuan_wall_sign','ningyuan_wall_hanging_sign'}
+NON_BLOCK={*EMBRYOS,'ningyuan_boat','ningyuan_chest_boat','ningyuan_fertilizer'}
 LOGS=['ningyuan_log','ningyuan_wood','stripped_ningyuan_log','stripped_ningyuan_wood']
 def encoded(value):return (json.dumps(value,ensure_ascii=False,indent=2)+'\n').encode()
 def color(base,n=0,alpha=255):return tuple(max(0,min(255,c+n)) for c in base)+(alpha,)
 def noise(x,y):return (x*17+y*31+x*y*7)%13-6
 
-def leaf_texture():
-    rng=random.Random(517);leaves=[]
-    for y in range(-5,37,6):
-        for x in range(-6,38,7):
-            leaves.append((x+rng.randrange(-2,3),y+rng.randrange(-2,3),rng.choice((-1,1)),rng.randrange(4)))
-    palette=((49,86,58),(62,103,66),(76,120,80),(57,96,65))
-    rows=[]
-    for y in range(32):
-        row=[]
-        for x in range(32):
-            pixel=(0,0,0,0)
-            for cx,cy,sign,tint in leaves:
-                dx=x-cx;dy=y-cy
-                along=(dx+sign*dy)*.71;across=(dy-sign*dx)*.71
-                if abs(along)/6.1+abs(across)/3.8<1:
-                    shade=noise(x,y)+(8 if abs(across)<.6 else -6 if across>1 else 0)
-                    pixel=color(palette[tint],shade)
-            row.append(pixel)
-        rows.append(row)
-    return rows
-
 def material(kind,size=32):
-    if kind=='leaves':return leaf_texture()
     rows=[]
     for y in range(size):
         row=[]
         for x in range(size):
             u,v=x%32,y%32;n=noise(x,y);alpha=255
-            if kind=='bark':
-                base=(83,77,62);n+=(-20 if (u+v//11)%9 in (0,1) else 8 if (u+v//11)%9==2 else 0)
-                if (u*13+v*3)%97<5:base=(98,111,74)
-            elif kind in ('end','stripped_end'):
+            if kind in ('end','stripped_end'):
                 ring=max(abs(u-15.5),abs(v-15.5));base=(172,148,103)
                 n+=-22 if int(ring)%4==0 else 5
                 if kind=='end' and ring>12:base=(80,75,61);n-=5
@@ -74,8 +56,11 @@ def material(kind,size=32):
             elif kind=='planks':
                 base=(161,143,106);n+=-28 if v%8==0 else 9 if v%8==1 else -8 if (u+(v//8%2)*16)%32==0 else 0
                 if (u*3+v)%17==0:n-=8
-            elif kind=='leaf_blade':
-                base=(68,118,76);n+=10 if abs(u-v)<2 else -9 if u>v+10 else 0
+            elif kind in ('leaf_blade','leaf_blade_2','leaf_blade_3'):
+                base={'leaf_blade':(68,118,76),'leaf_blade_2':(45,118,84),'leaf_blade_3':(48,106,106)}[kind]
+                if kind!='leaf_blade' and abs(u-v)<5:
+                    base=(225,174,61) if kind=='leaf_blade_2' else (203,145,211)
+                n+=10 if abs(u-v)<2 else -9 if u>v+10 else 0
             elif kind in ('door_top','door_bottom','trapdoor','lattice'):
                 base=(145,124,84)
                 border=u<3 or u>28 or v<3 or v>28
@@ -94,12 +79,6 @@ def material(kind,size=32):
                 base=(68,112,101);n+=15 if v in (0,1,14,15,30,31) else -8 if v in (3,18) else 0
             elif kind=='bronze':
                 base=(112,91,51);n+=20 if v in (2,3) else -15 if u%8==0 else 0
-            elif kind=='fruit_low':
-                base=(103,157,71);n+=20 if u<12 and v<12 else -14 if u>23 else 0
-                if (u+2*v)%19 in (0,1):base=(145,180,89)
-            elif kind=='fruit_high':
-                base=(132,91,163);n+=20 if u<12 and v<12 else -16 if u>24 else 0
-                if u in (8,9) and 6<v<25:base=(198,175,107)
             elif kind=='bud':base=(166,190,135);n+=14 if v<12 else -10
             elif kind=='soil':base=(72,57,39)
             else:raise ValueError(kind)
@@ -121,6 +100,32 @@ def entity_texture(width,height,hanging=False,boat=False):
             row.append(color(base,n))
         rows.append(row)
     return rows
+
+def embryo_icon(tier):
+    # A short grafting scion with one, two or three opening buds.
+    dark, green, vein, bud, light = (
+        ((44,84,55),(98,144,67),(186,213,112),(184,219,161),(248,250,209)),
+        ((22,78,61),(43,132,87),(143,197,97),(230,145,34),(255,235,117)),
+        ((22,65,71),(34,119,119),(124,190,166),(168,97,196),(248,199,255)),
+    )[tier-1]
+    c=Canvas()
+    c.line(8,25,19,9,(88,47,31),3)
+    c.line(8,25,19,9,(181,117,63))
+    c.line(8,25,10,27,(238,193,113))
+    c.poly([(15,17),(9,15),(5,11),(4,5),(11,7),(15,11)],dark)
+    c.poly([(14,15),(9,12),(5,6),(11,8),(14,11)],green)
+    c.line(6,7,14,15,vein)
+    c.poly([(13,21),(18,16),(28,15),(25,21),(19,23)],dark)
+    c.poly([(14,20),(20,16),(27,16),(22,20)],green)
+    c.line(16,20,25,17,vein)
+    for x,y in [(21,7),(24,12),(16,6)][:tier]:
+        c.line(17,15,x,y,dark,2)
+        c.ellipse(x,y+1,3,4,dark)
+        c.ellipse(x,y,2,3,bud)
+        c.line(x-1,y-1,x,y-3,light)
+        c.put(x,y,light)
+    c.outline((31,40,35))
+    return c.rows
 
 def icon(kind):
     rows=[[(0,0,0,0) for _ in range(32)] for _ in range(32)]
@@ -209,7 +214,28 @@ def outputs(rename_namespace_from=None):
               'ningyuan_planks':'planks','ningyuan_leaves':'leaves','ningyuan_door_top':'door_top','ningyuan_door_bottom':'door_bottom',
               'ningyuan_trapdoor':'trapdoor','ningyuan_lattice':'lattice','ningyuan_lattice_top':'lattice'}
     textures.update({f'ningyuan_{k}':k for k in ('bark','leaf_blade','fruit_low','fruit_high','bud','bronze','jade','jade_side','soil')})
-    for name,kind in textures.items():out[ASSET/f'textures/block/{name}.png']=png(material(kind))
+    for name,kind in textures.items():
+        art=ART/f'{kind}.png'
+        out[ASSET/f'textures/block/{name}.png']=art.read_bytes() if art.exists() else png(material(kind))
+    for name in (*CROWNS,'ningyuan_blossom','ningyuan_blossom_tip'):
+        out[ASSET/f'textures/block/{name}.png']=(ART/(name.removeprefix('ningyuan_')+'.png')).read_bytes()
+        if name in CROWNS:
+            put(ASSET/f'blockstates/{name}.json',{'variants':{'':{'model':'yuanxian:block/'+name}}})
+            put(ASSET/f'models/block/{name}.json',{'parent':'minecraft:block/cube_all','render_type':'minecraft:cutout_mipped','textures':{'all':'yuanxian:block/'+name}})
+        else:
+            put(ASSET/f'models/block/{name}.json',{'parent':'minecraft:block/cross','render_type':'minecraft:cutout','textures':{'cross':'yuanxian:block/'+name}})
+    put(ASSET/'blockstates/ningyuan_blossom.json',{'variants':{
+        'tip=true':{'model':'yuanxian:block/ningyuan_blossom_tip'},'tip=false':{'model':'yuanxian:block/ningyuan_blossom'}}})
+    # The root uses the same log/wood faces as the approved trunk, with no additional mesh.
+    roots={f'tier={tier}':{'model':'yuanxian:block/ningyuan_log'} for tier in (1,3)}
+    for form in range(8):
+        roots[f'tier=2,form={form}']={'model':'yuanxian:block/ningyuan_wood','x':90,'y':90 if form%2==0 else 0}
+    put(ASSET/'blockstates/ningyuan_root.json',{'variants':roots})
+    for tier,name in enumerate(SAPLINGS[1:],2):
+        tex=f'ningyuan_leaf_blade_{tier}'
+        out[ASSET/f'textures/block/{tex}.png']=png(material(f'leaf_blade_{tier}'))
+        put(ASSET/f'blockstates/{name}.json',{'variants':{'':{'model':'yuanxian:block/'+name}}})
+        put(ASSET/f'models/block/{name}.json',{'parent':'yuanxian:block/ningyuan_sapling','textures':{'leaf_blade':'yuanxian:block/'+tex}})
     # Untinted, cutout leaves preserve the agreed palette in every biome.
     put(ASSET/'models/block/ningyuan_leaves.json',{'parent':'minecraft:block/cube_all','render_type':'minecraft:cutout_mipped','textures':{'all':'yuanxian:block/ningyuan_leaves'}})
     put(ASSET/'models/block/ningyuan_sapling.json',sapling_model());put(ASSET/'models/block/potted_ningyuan_sapling.json',potted_model())
@@ -234,10 +260,12 @@ def outputs(rename_namespace_from=None):
     special={'ningyuan_fence':'ningyuan_fence_inventory','ningyuan_button':'ningyuan_button_inventory','ningyuan_trapdoor':'ningyuan_trapdoor_bottom','ningyuan_door':None,
              'ningyuan_fruit_cluster':'ningyuan_fruit_2_low','ningyuan_lattice':'ningyuan_lattice_inventory',
              'ningyuan_sign':None,'ningyuan_hanging_sign':None,'ningyuan_boat':None,'ningyuan_chest_boat':None,'ningyuan_fertilizer':None}
+    special.update(dict.fromkeys(EMBRYOS))
     for name in NAMES.keys()-NO_ITEM:
         if name in special and special[name] is None:
             texture=f'yuanxian:item/{name}'
-            if name=='ningyuan_door':
+            if name in EMBRYOS:rows=embryo_icon(EMBRYOS.index(name)+1)
+            elif name=='ningyuan_door':
                 # A single readable door sprite; the placed door remains a two-block lattice model.
                 top=material('door_top');bottom=material('door_bottom');rows=[]
                 for y in range(32):
@@ -253,7 +281,9 @@ def outputs(rename_namespace_from=None):
     put(DATA/'yuanxian/orchard/catalogue.json',{'blocks':sorted(NAMES.keys()-NON_BLOCK),'items':sorted(NAMES.keys()-NO_ITEM),'no_item_blocks':sorted(NO_ITEM),'owner':'tools/gen_ningyuan_tree.py'})
     loot_and_recipes(put,rules)
     tags(put,rename_namespace_from)
-    put(DATA/'yuanxian/worldgen/configured_feature/ningyuan_tree.json',{'type':'yuanxian:ningyuan_tree','config':{}})
+    for tier in range(len(SAPLINGS)+1):
+        feature='ningyuan_tree' if tier==0 else f'ningyuan_tree_{tier}'
+        put(DATA/f'yuanxian/worldgen/configured_feature/{feature}.json',{'type':'yuanxian:ningyuan_tree','config':{'planted_tier':tier}})
     put(DATA/'yuanxian/worldgen/placed_feature/ningyuan_tree.json',{'feature':'yuanxian:ningyuan_tree','placement':[
         {'type':'minecraft:rarity_filter','chance':rules['worldgen']['rarity']},{'type':'minecraft:in_square'},
         {'type':'minecraft:surface_water_depth_filter','max_water_depth':0},{'type':'minecraft:heightmap','heightmap':'OCEAN_FLOOR'},
@@ -261,7 +291,12 @@ def outputs(rename_namespace_from=None):
     put(DATA/'yuanxian/neoforge/biome_modifier/ningyuan_tree.json',{'type':'neoforge:add_features','biomes':rules['worldgen']['biomes'],'features':'yuanxian:ningyuan_tree','step':'vegetal_decoration'})
     zhpath=ASSET/'lang/zh_cn.json';zh=json.loads((ROOT/zhpath).read_text())
     for name,label in NAMES.items():zh[('item' if name in NON_BLOCK else 'block')+'.yuanxian.'+name]=label
-    zh.update({'tooltip.yuanxian.ningyuan_sapling':'泥土上可生长，灵土加快自然长成；需要树冠净空。',
+    for tier,sapling in enumerate(SAPLINGS,1):
+        hint=f'在工作台培育成{NAMES[sapling]}。'
+        if tier>1:
+            hint+=f'也可右键{"一二"[tier-2]}境成年凝元树的树干下部嫁接。'
+        zh[f'tooltip.yuanxian.ningyuan_embryo_{tier}']=hint
+    zh.update({'tooltip.yuanxian.ningyuan_sapling':'泥土或灵土均可种植，灵土加快生长。树冠周围需留出空间。',
                'tooltip.yuanxian.ningyuan_fruit_cluster':'放在连接原木的凝元树叶下；成熟后右键采摘，枝条保留。',
                'tooltip.yuanxian.ningyuan_fertilizer':'右键未施肥的花芽，本轮结上品果；采完后恢复普通花芽。'})
     put(zhpath,zh)
@@ -281,7 +316,7 @@ def loot_and_recipes(put,rules):
         obj={'function':'minecraft:set_count','count':n}
         if conditions:obj['conditions']=conditions
         return obj
-    for name in NAMES.keys()-NON_BLOCK-{'ningyuan_leaves','ningyuan_fruit_cluster','potted_ningyuan_sapling'}:
+    for name in NAMES.keys()-NON_BLOCK-{*CROWNS,'ningyuan_leaves','ningyuan_fruit_cluster','potted_ningyuan_sapling','ningyuan_root','ningyuan_blossom'}:
         drop={'ningyuan_wall_sign':'ningyuan_sign','ningyuan_wall_hanging_sign':'ningyuan_hanging_sign'}.get(name,name)
         conditions=[state(name,{'half':'lower'})] if name=='ningyuan_door' else None
         functions=[count(2,[state(name,{'type':'double'})])] if name in ('ningyuan_slab','jade_tree_pool_border') else None
@@ -290,9 +325,22 @@ def loot_and_recipes(put,rules):
     silk={'condition':'minecraft:match_tool','predicate':{'predicates':{'minecraft:enchantments':[{'enchantments':'minecraft:silk_touch','levels':{'min':1}}]}}}
     shears={'condition':'minecraft:match_tool','predicate':{'items':'minecraft:shears'}}
     keep={'condition':'minecraft:any_of','terms':[silk,shears]}
-    loot('ningyuan_leaves',[pool([{'type':'minecraft:alternatives','children':[
-        entry('ningyuan_leaves',[keep]),entry('ningyuan_sapling',[{'condition':'minecraft:table_bonus','enchantment':'minecraft:fortune','chances':[.05,.0625,.083333336,.1]}])]}]),
-        pool([entry('minecraft:stick',[{'condition':'minecraft:inverted','term':keep},{'condition':'minecraft:table_bonus','enchantment':'minecraft:fortune','chances':[.02,.022222223,.025,.033333335,.1]}],[count({'type':'minecraft:uniform','min':1,'max':2})])])])
+    for name in ('ningyuan_leaves',*CROWNS):
+        sticks=entry('minecraft:stick',[{'condition':'minecraft:inverted','term':keep},
+            {'condition':'minecraft:table_bonus','enchantment':'minecraft:fortune','chances':[.02,.022222223,.025,.033333335,.1]}],
+            [count({'type':'minecraft:uniform','min':1,'max':2})])
+        loot(name,[pool([entry(name,[keep])]),pool([sticks])])
+    loot('ningyuan_blossom',[])
+    # There is only one root per tree. Neither Fortune nor Silk Touch affects this claim.
+    player={'condition':'minecraft:entity_properties','entity':'this','predicate':{'type':'minecraft:player'}}
+    buds=[]
+    for tier,embryo in enumerate(EMBRYOS,1):
+        phases=['wild'] if tier==1 else ['guarded','wild']
+        for phase in phases:
+            buds.append(entry(embryo,[state('ningyuan_root',{'tier':str(tier),'phase':phase})]))
+        if tier>1:
+            buds.append(entry(embryo,[state('ningyuan_root',{'tier':str(tier-1),'phase':'grafting'})]))
+    loot('ningyuan_root',[pool([entry('ningyuan_log')]),pool(buds,[player])])
     loot('ningyuan_fruit_cluster',[pool([entry(rules['harvest'][key],[state('ningyuan_fruit_cluster',{'age':'2','enriched':str(enriched).lower()})],[count(rules['harvest']['count'])])]) for enriched,key in [(False,'low_item'),(True,'high_item')]])
     def recipe(name,body,unlock='yuanxian:ningyuan_sapling'):
         put(DATA/f'yuanxian/recipe/{name}.json',body)
@@ -301,6 +349,10 @@ def loot_and_recipes(put,rules):
             'requirements':[['has_ingredient','has_the_recipe']],'rewards':{'recipes':['yuanxian:'+name]}})
     def shaped(name,pattern,key,n=1,result=None):recipe(name,{'type':'minecraft:crafting_shaped','category':'building','pattern':pattern,'key':{k:(v if isinstance(v,dict) else item(v)) for k,v in key.items()},'result':{'id':'yuanxian:'+(result or name),'count':n}})
     def shapeless(name,ingredients,n=1,result=None,unlock='yuanxian:ningyuan_sapling'):recipe(name,{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':[i if isinstance(i,dict) else item(i) for i in ingredients],'result':{'id':'yuanxian:'+(result or name),'count':n}},unlock)
+    for tier,(embryo,sapling,rule) in enumerate(zip(EMBRYOS,SAPLINGS,rules['tiers'],strict=True),1):
+        ingredients=[embryo,*rule['nursery']]
+        if not 2<=len(ingredients)<=9:raise ValueError('凝元育苗配方用量超出工作台')
+        shapeless(f'ningyuan_nursery_{tier}',ingredients,result=sapling,unlock='yuanxian:'+embryo)
     shapeless('ningyuan_planks',[{'tag':'yuanxian:ningyuan_logs'}],4)
     shaped('ningyuan_wood',['LL','LL'],{'L':'ningyuan_log'},3)
     shaped('stripped_ningyuan_wood',['LL','LL'],{'L':'stripped_ningyuan_log'},3)
@@ -328,15 +380,15 @@ def tags(put,rename_namespace_from=None):
       'minecraft:wooden_fences':['ningyuan_fence'],'minecraft:fence_gates':['ningyuan_fence_gate'],
       'minecraft:wooden_doors':['ningyuan_door'],'minecraft:wooden_trapdoors':['ningyuan_trapdoor'],
       'minecraft:wooden_buttons':['ningyuan_button'],'minecraft:wooden_pressure_plates':['ningyuan_pressure_plate'],
-      'minecraft:leaves':['ningyuan_leaves'],'minecraft:saplings':['ningyuan_sapling'],
+      'minecraft:leaves':['ningyuan_leaves',*CROWNS],'minecraft:saplings':list(SAPLINGS),
       'minecraft:standing_signs':['ningyuan_sign'],'minecraft:wall_signs':['ningyuan_wall_sign'],
       'minecraft:ceiling_hanging_signs':['ningyuan_hanging_sign'],'minecraft:wall_hanging_signs':['ningyuan_wall_hanging_sign'],
       'minecraft:all_signs':['ningyuan_sign','ningyuan_wall_sign','ningyuan_hanging_sign','ningyuan_wall_hanging_sign'],
-      'minecraft:mineable/axe':LOGS+['ningyuan_planks','ningyuan_stairs','ningyuan_slab','ningyuan_fence','ningyuan_fence_gate','ningyuan_door','ningyuan_trapdoor','ningyuan_button','ningyuan_pressure_plate','ningyuan_sign','ningyuan_wall_sign','ningyuan_hanging_sign','ningyuan_wall_hanging_sign','ningyuan_lattice'],
+      'minecraft:mineable/axe':LOGS+['ningyuan_root','ningyuan_planks','ningyuan_stairs','ningyuan_slab','ningyuan_fence','ningyuan_fence_gate','ningyuan_door','ningyuan_trapdoor','ningyuan_button','ningyuan_pressure_plate','ningyuan_sign','ningyuan_wall_sign','ningyuan_hanging_sign','ningyuan_wall_hanging_sign','ningyuan_lattice'],
       'minecraft:mineable/pickaxe':['jade_tree_pool_border','ningyuan_fruit_lantern'],
       'minecraft:flower_pots':['potted_ningyuan_sapling'], 'minecraft:slabs':['jade_tree_pool_border'],
       'minecraft:bee_growables':['ningyuan_fruit_cluster'],
-      'minecraft:replaceable_by_trees':['ningyuan_sapling','ningyuan_leaves','ningyuan_fruit_cluster'],
+      'minecraft:replaceable_by_trees':[],
     }
     item_only={'minecraft:boats':['ningyuan_boat'],'minecraft:chest_boats':['ningyuan_chest_boat'],
                'minecraft:signs':['ningyuan_sign'],'minecraft:hanging_signs':['ningyuan_hanging_sign']}
@@ -346,4 +398,10 @@ def tags(put,rename_namespace_from=None):
             namespace,path=key.split(':');target=DATA/f'{namespace}/tags/{kind}/{path}.json'
             previous=json.loads((ROOT/target).read_text()) if (ROOT/target).exists() else {'replace':False,'values':[]}
             additions=[s if ':' in s or s.startswith('#') else 'yuanxian:'+s for s in ids]
-            previous['values']=list(dict.fromkeys(tag_values(previous['values'],rename_namespace_from)+additions));put(target,previous)
+            if kind=='block' and key=='yuanxian:ningyuan_logs':
+                additions.append('yuanxian:ningyuan_root')
+            old=tag_values(previous['values'],rename_namespace_from)
+            if key=='minecraft:replaceable_by_trees':
+                old=[v for v in old if v not in ('yuanxian:ningyuan_sapling','yuanxian:ningyuan_leaves','yuanxian:ningyuan_fruit_cluster')]
+            previous['values']=list(dict.fromkeys(old+additions))
+            put(target,previous)

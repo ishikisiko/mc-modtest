@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=true": {
+      "model": "yuanxian:block/ningyuan_blossom_tip"
+    },
+    "tip=false": {
+      "model": "yuanxian:block/ningyuan_blossom"
+    }
+  }
+}

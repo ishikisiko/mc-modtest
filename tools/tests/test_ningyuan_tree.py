@@ -65,6 +65,28 @@ class NingyuanResourcesTest(unittest.TestCase):
             e=a.lantern_model(h)['elements'];self.assertEqual(geo['lantern_shapes'][str(h).lower()],[b['from']+b['to'] for b in e])
             for b in e:
                 for lo,hi in zip(b['from'],b['to']):self.assertTrue(0<=lo<hi<=16)
+    def test_direct_nurseries_and_single_wild_claim(self):
+        rules=json.loads((a.ROOT/a.RES/'data/yuanxian/orchard/rules.json').read_text())
+        for name in ('ningyuan_leaves',*a.CROWNS,'ningyuan_log','ningyuan_wood'):
+            drops=self.files[a.RES/f'data/yuanxian/loot_table/blocks/{name}.json']
+            self.assertNotIn(b'ningyuan_sapling',drops)
+            self.assertNotIn(b'ningyuan_embryo',drops)
+        root=self.read('data/yuanxian/loot_table/blocks/ningyuan_root.json')
+        buds=root['pools'][1]
+        self.assertEqual(1,buds['rolls'])
+        for tier,(embryo,sapling) in enumerate(zip(a.EMBRYOS,a.SAPLINGS),1):
+            r=self.read(f'data/yuanxian/recipe/ningyuan_nursery_{tier}.json')
+            self.assertEqual({'id':'yuanxian:'+sapling,'count':1},r['result'])
+            self.assertEqual(['yuanxian:'+embryo,*rules['tiers'][tier-1]['nursery']],[i['item'] for i in r['ingredients']])
+            f=self.read(f'data/yuanxian/worldgen/configured_feature/ningyuan_tree_{tier}.json')
+            self.assertEqual(tier,f['config']['planted_tier'])
+            for phase in ('wild','grown','guarded','grafting'):
+                grants=[e['name'] for e in buds['entries'] if e['conditions'][0]['properties']=={'tier':str(tier),'phase':phase}]
+                if phase=='wild' or phase=='guarded' and tier>1:
+                    self.assertEqual(['yuanxian:'+embryo],grants)
+                elif phase=='grafting' and tier<3:
+                    self.assertEqual(['yuanxian:'+a.EMBRYOS[tier]],grants)
+                else:self.assertEqual([],grants)
     def test_generated_files_are_current(self):
         for path,data in self.files.items():self.assertEqual(data,(a.ROOT/path).read_bytes(),str(path))
 

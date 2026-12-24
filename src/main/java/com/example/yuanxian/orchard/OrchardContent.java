@@ -31,9 +31,22 @@ public final class OrchardContent {
     private static final List<Supplier<? extends Item>> DISPLAY=new ArrayList<>();
     public static final BlockSetType SET=BlockSetType.register(new BlockSetType("yuanxian:ningyuan"));
     public static final WoodType WOOD_TYPE=WoodType.register(new WoodType("yuanxian:ningyuan",SET));
-    public static final ResourceKey<ConfiguredFeature<?,?>> TREE=ResourceKey.create(Registries.CONFIGURED_FEATURE,ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID,"ningyuan_tree"));
-    public static final TreeGrower TREE_GROWER=new TreeGrower("yuanxian:ningyuan",Optional.empty(),Optional.of(TREE),Optional.empty());
+    static TreeGrower grower(int tier) {
+        var id = ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID, "ningyuan_tree_" + tier);
+        ResourceKey<ConfiguredFeature<?,?>> tree = ResourceKey.create(Registries.CONFIGURED_FEATURE, id);
+        return new TreeGrower(id.toString(), Optional.empty(), Optional.of(tree), Optional.empty());
+    }
     private static BlockBehaviour.Properties wood() { return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2,3).sound(SoundType.WOOD).ignitedByLava(); }
+    private static BlockBehaviour.Properties sapling() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks()
+                .instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY);
+    }
+    private static BlockBehaviour.Properties leaves() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(.2F).randomTicks()
+                .sound(SoundType.GRASS).noOcclusion().ignitedByLava().isValidSpawn((s,l,p,e)->false)
+                .isSuffocating((s,l,p)->false).isViewBlocking((s,l,p)->false)
+                .isRedstoneConductor((s,l,p)->false).pushReaction(PushReaction.DESTROY);
+    }
     private static <B extends Block> DeferredBlock<B> block(String name,Supplier<B> factory) {
         var block=BLOCKS.register(name,factory);DISPLAY.add(ITEMS.registerItem(name,p->new OrchardItems.PlantBlockItem(block.get(),p)));return block;
     }
@@ -50,8 +63,20 @@ public final class OrchardContent {
     public static final DeferredBlock<TrapDoorBlock> TRAPDOOR=block("ningyuan_trapdoor",()->new TrapDoorBlock(SET,wood().noOcclusion()));
     public static final DeferredBlock<PressurePlateBlock> PRESSURE_PLATE=block("ningyuan_pressure_plate",()->new PressurePlateBlock(SET,wood().noCollission().strength(.5F)));
     public static final DeferredBlock<ButtonBlock> BUTTON=block("ningyuan_button",()->new ButtonBlock(SET,30,wood().noCollission().strength(.5F)));
-    public static final DeferredBlock<NingyuanSaplingBlock> SAPLING=block("ningyuan_sapling",()->new NingyuanSaplingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY)));
-    public static final DeferredBlock<NingyuanLeavesBlock> LEAVES=block("ningyuan_leaves",()->new NingyuanLeavesBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(.2F).randomTicks().sound(SoundType.GRASS).noOcclusion().ignitedByLava().isValidSpawn((s,l,p,e)->false).isSuffocating((s,l,p)->false).isViewBlocking((s,l,p)->false).isRedstoneConductor((s,l,p)->false).pushReaction(PushReaction.DESTROY)));
+    public static final DeferredBlock<NingyuanSaplingBlock> SAPLING=block("ningyuan_sapling",()->new NingyuanSaplingBlock(1,sapling()));
+    public static final DeferredBlock<NingyuanSaplingBlock> SAPLING_2=block("ningyuan_sapling_2",()->new NingyuanSaplingBlock(2,sapling()));
+    public static final DeferredBlock<NingyuanSaplingBlock> SAPLING_3=block("ningyuan_sapling_3",()->new NingyuanSaplingBlock(3,sapling()));
+    public static final DeferredBlock<NingyuanRootBlock> ROOT=BLOCKS.register("ningyuan_root",
+            ()->new NingyuanRootBlock(wood().randomTicks().pushReaction(PushReaction.BLOCK)));
+    public static final DeferredBlock<NingyuanLeavesBlock> LEAVES=block("ningyuan_leaves",()->new NingyuanLeavesBlock(leaves()));
+    public static final DeferredBlock<LeavesBlock> WHITE_LEAVES=block("ningyuan_white_leaves",()->new LeavesBlock(leaves()));
+    public static final DeferredBlock<LeavesBlock> GOLD_LEAVES=block("ningyuan_gold_leaves",()->new LeavesBlock(leaves()));
+    public static final DeferredBlock<LeavesBlock> VIOLET_LEAVES=block("ningyuan_violet_leaves",()->new LeavesBlock(leaves()));
+    public static final DeferredBlock<NingyuanBlossomBlock> BLOSSOM=BLOCKS.register("ningyuan_blossom",
+            ()->new NingyuanBlossomBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK)
+                    .instabreak().noCollission().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY)));
+    private static final List<DeferredBlock<LeavesBlock>> CROWNS=List.of(WHITE_LEAVES,GOLD_LEAVES,VIOLET_LEAVES);
+    public static LeavesBlock crown(int tier) { return CROWNS.get(tier-1).get(); }
     public static final DeferredBlock<NingyuanFruitBlock> FRUIT=block("ningyuan_fruit_cluster",()->new NingyuanFruitBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY)));
     public static final DeferredBlock<FlowerPotBlock> POTTED=BLOCKS.register("potted_ningyuan_sapling",()->new FlowerPotBlock(()->(FlowerPotBlock)Blocks.FLOWER_POT,SAPLING,BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final DeferredBlock<StandingSignBlock> SIGN=BLOCKS.register("ningyuan_sign",()->new StandingSignBlock(WOOD_TYPE,wood().noCollission().strength(1)));
@@ -63,11 +88,17 @@ public final class OrchardContent {
     public static final DeferredItem<BoatItem> BOAT=ITEMS.registerItem("ningyuan_boat",p->new BoatItem(false,OrchardBoatType.NINGYUAN.getValue(),p.stacksTo(1)));
     public static final DeferredItem<BoatItem> CHEST_BOAT=ITEMS.registerItem("ningyuan_chest_boat",p->new BoatItem(true,OrchardBoatType.NINGYUAN.getValue(),p.stacksTo(1)));
     public static final DeferredItem<OrchardItems.FertilizerItem> FERTILIZER=ITEMS.registerItem("ningyuan_fertilizer",OrchardItems.FertilizerItem::new);
+    private static final List<DeferredItem<OrchardItems.EmbryoItem>> EMBRYOS=List.of(
+            ITEMS.registerItem("ningyuan_embryo",p->new OrchardItems.EmbryoItem(1,p)),
+            ITEMS.registerItem("ningyuan_embryo_2",p->new OrchardItems.EmbryoItem(2,p)),
+            ITEMS.registerItem("ningyuan_embryo_3",p->new OrchardItems.EmbryoItem(3,p)));
+    public static Item embryo(int tier) { return EMBRYOS.get(tier-1).get(); }
     public static final DeferredBlock<IronBarsBlock> LATTICE=block("ningyuan_lattice",()->new IronBarsBlock(wood().noOcclusion()));
     public static final DeferredBlock<SlabBlock> BORDER=block("jade_tree_pool_border",()->new SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(2.5F,6).sound(SoundType.STONE).requiresCorrectToolForDrops()));
     public static final DeferredBlock<NingyuanLanternBlock> LANTERN=block("ningyuan_fruit_lantern",()->new NingyuanLanternBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(2).sound(SoundType.LANTERN).noOcclusion().lightLevel(s->OrchardRules.get().lanternLight()).pushReaction(PushReaction.DESTROY)));
     static {
         FEATURES.register("ningyuan_tree",NingyuanTreeFeature::new);
+        DISPLAY.addAll(EMBRYOS);
         DISPLAY.addAll(List.of(SIGN_ITEM,HANGING_SIGN_ITEM,BOAT,CHEST_BOAT,FERTILIZER));
         TABS.register("ningyuan_orchard",()->CreativeModeTab.builder().title(Component.literal("凝元灵木"))
                 .icon(()->new ItemStack(SAPLING.get())).displayItems((parameters,output)->{
@@ -92,9 +123,11 @@ public final class OrchardContent {
             for(var entry:BLOCKS.getEntries()) {
                 Block b=entry.get();
                 if(b==BORDER.get() || b==LANTERN.get() || b==POTTED.get()) continue;
-                fire.setFlammable(b,b==LEAVES.get()?30:5,b==LEAVES.get()?60:20);
+                boolean foliage=b instanceof LeavesBlock || b==BLOSSOM.get();
+                fire.setFlammable(b,foliage?30:5,foliage?60:20);
+                if (b instanceof NingyuanSaplingBlock || b instanceof LeavesBlock)
+                    ComposterBlock.COMPOSTABLES.put(b,.3F);
             }
-            ComposterBlock.COMPOSTABLES.put(SAPLING.get(),.3F);ComposterBlock.COMPOSTABLES.put(LEAVES.get(),.3F);
         });
     }
     private OrchardContent() { }

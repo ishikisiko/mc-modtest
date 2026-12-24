@@ -1,0 +1,117 @@
+package com.example.yuanxian.orchard;
+
+import com.example.yuanxian.entity.beast.BeastEntity;
+import com.example.yuanxian.ruins.BattleReceipts;
+import com.example.yuanxian.wilderness.BeastBirth;
+import com.example.yuanxian.wilderness.WildernessRules;
+import com.example.yuanxian.wilderness.runtime.WildernessRuntime;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** Only wild high-tier roots schedule checks. A missing entity in an unloaded chunk is not a death. */
+final class OrchardGuard {
+    private OrchardGuard() {}
+
+    private static UUID id(ServerLevel level, BlockPos pos) {
+        String key = "yuanxian:orchard/" + level.getSeed() + "/" + level.dimension().location() + "/" + pos.asLong();
+        return UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8));
+    }
+
+    static void watch(ServerLevel level, BlockPos root, BlockState state) {
+        var rules = OrchardRules.get().guard();
+        UUID id = id(level, root);
+        if ("dead".equals(BattleReceipts.get(level).status(id))) {
+            level.setBlock(root, state.setValue(NingyuanRootBlock.PHASE, NingyuanRootBlock.Phase.WILD), Block.UPDATE_CLIENTS);
+            return;
+        }
+        if (level.getDifficulty() != Difficulty.PEACEFUL && level.getNearestPlayer(root.getX() + .5, root.getY(),
+                root.getZ() + .5, rules.triggerRadius(), false) != null) {
+            ensureGuard(level, root, state, id);
+        }
+        level.scheduleTick(root, OrchardContent.ROOT.get(), rules.checkTicks());
+    }
+
+    static boolean allowed(ServerLevel level, BlockPos root, BlockState state, Player player) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return true;
+        UUID id = id(level, root);
+        if ("dead".equals(BattleReceipts.get(level).status(id))) return true;
+        boolean present = ensureGuard(level, root, state, id);
+        player.displayClientMessage(Component.literal(present ? "先击败镇守这棵树的妖兽，才能取得胚芽。"
+                : "守兽无处落脚，请清理树旁的空地。"), true);
+        return false;
+    }
+
+    private static boolean ensureGuard(ServerLevel level, BlockPos root, BlockState state, UUID id) {
+        var receipts = BattleReceipts.get(level);
+        var rules = OrchardRules.get().guard();
+        if (level.getEntity(id) instanceof BeastEntity existing) {
+            if (!"alive".equals(receipts.status(id))) receipts.register(id);
+            existing.restrictTo(root, rules.leashRadius());
+            if (!existing.isWithinRestriction() && place(level, root, existing, rules)) {
+                existing.setTarget(null);
+                existing.getNavigation().stop();
+            }
+            return true;
+        }
+        if ("alive".equals(receipts.status(id))) return true;
+        int tier = state.getValue(NingyuanRootBlock.TIER);
+        var profile = WildernessRuntime.regionAt(level, root);
+        var region = profile.flatMap(WildernessRules.bundled()::region).orElse(null);
+        if (region == null || tier == 1) return false;
+        var type = ResourceLocation.parse(OrchardRules.get().tier(tier).guardian());
+        if (!(BuiltInRegistries.ENTITY_TYPE.get(type).create(level) instanceof BeastEntity beast)
+                || !place(level, root, beast, rules)) return false;
+        beast.setUUID(id);
+        beast.restrictTo(root, rules.leashRadius());
+        beast.setPersistenceRequired();
+        var realm = tier == 2 ? region.beast().max() : region.eliteEncounters().max();
+        beast.assignWildernessBirth(new BeastBirth(realm, profile.orElseThrow(),
+                beast.getBlockX(), beast.getBlockY(), beast.getBlockZ(), false));
+        receipts.register(id);
+        if (level.addFreshEntity(beast)) return true;
+        receipts.forget(id);
+        return false;
+    }
+
+    private static boolean place(ServerLevel level, BlockPos root, BeastEntity beast, OrchardRules.Guard rules) {
+        for (int radius = rules.spawnInner(); radius <= rules.spawnOuter(); radius++) {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                for (int offset = -radius; offset < radius; offset++) {
+                    BlockPos column = root.relative(side, radius).relative(side.getClockWise(), offset);
+                    if (!level.isAreaLoaded(column, 2) || !level.isPositionEntityTicking(column)
+                            || !level.getWorldBorder().isWithinBounds(column)) continue;
+                    for (int dy = 2; dy >= -2; dy--) {
+                        BlockPos feet = column.above(dy);
+                        BlockPos ground = feet.below();
+                        if (!level.getBlockState(ground).isFaceSturdy(level, ground, Direction.UP)) continue;
+                        var center = Vec3.atBottomCenterOf(feet);
+                        var box = beast.getDimensions(beast.getPose()).makeBoundingBox(center);
+                        if (!level.noCollision(box) || level.containsAnyLiquid(box)
+                                || !level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive).isEmpty()) continue;
+                        beast.moveTo(center.x, center.y, center.z, 0, 0);
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    static void release(ServerLevel level, BlockPos pos) {
+        UUID id = id(level, pos);
+        BattleReceipts.get(level).forget(id);
+        if (level.getEntity(id) instanceof BeastEntity beast && beast.isAlive()) beast.discard();
+    }
+}

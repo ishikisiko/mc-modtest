@@ -1,47 +1,35 @@
 package com.example.yuanxian.orchard;
 
-import com.example.yuanxian.worldplan.runtime.WorldPlanVegetationPlacement;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.state.BlockState;
+import com.example.yuanxian.wilderness.WildernessRules;
+import com.example.yuanxian.wilderness.runtime.WildernessRuntime;
+import com.mojang.serialization.Codec;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-public final class NingyuanTreeFeature extends Feature<NoneFeatureConfiguration> {
-    public NingyuanTreeFeature() { super(NoneFeatureConfiguration.CODEC); }
-    @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        var level=context.level(); BlockPos origin=context.origin();
-        BlockState soil=level.getBlockState(origin.below());
-        if(!soil.is(BlockTags.DIRT) && !soil.is(Blocks.FARMLAND) && !(soil.getBlock() instanceof com.example.yuanxian.block.SpiritSoilBlock)) return false;
-        var plan=NingyuanTreePlan.create(context.random().nextLong(),OrchardRules.get());
-        for(var entry:plan.entrySet()) {
-            var c=entry.getKey(); BlockPos pos=origin.offset(c.x(),c.y(),c.z());
-            if(level.isOutsideBuildHeight(pos) || WorldPlanVegetationPlacement.reserved(level, pos)
-                    || !level.ensureCanWrite(pos) || !level.hasChunk(pos.getX()>>4,pos.getZ()>>4)) return false;
-            BlockState old=level.getBlockState(pos);
-            if(old.getBlock() instanceof LeavesBlock && old.getValue(LeavesBlock.PERSISTENT)) return false;
-            if(old.is(OrchardContent.FRUIT.get()) && old.getValue(NingyuanFruitBlock.ENRICHED)) return false;
-            if(!(old.isAir() || old.is(OrchardContent.SAPLING.get()) || old.is(BlockTags.REPLACEABLE_BY_TREES))) return false;
-            if(!old.getFluidState().isEmpty()) return false;
+/** Zero selects a regional wild tree. Each nursery has a separate fixed-tier feature. */
+public final class NingyuanTreeFeature extends Feature<NingyuanTreeFeature.Config> {
+    public record Config(int plantedTier) implements FeatureConfiguration {
+        static final Codec<Config> CODEC = Codec.intRange(0, 3).fieldOf("planted_tier")
+                .xmap(Config::new, Config::plantedTier).codec();
+    }
+
+    public NingyuanTreeFeature() { super(Config.CODEC); }
+
+    @Override public boolean place(FeaturePlaceContext<Config> context) {
+        var level = context.level();
+        var origin = context.origin();
+        var random = context.random();
+        int tier = context.config().plantedTier();
+        boolean wild = tier == 0;
+        if (wild) {
+            String ceiling = WildernessRuntime.regionAt(level.getLevel(), origin)
+                    .flatMap(WildernessRules.bundled()::region)
+                    .map(region -> region.beast().max().realmId()).orElse("");
+            tier = OrchardRules.get().wildTier(ceiling, random.nextDouble());
         }
-        // No dirt conversion: spirit soil and its existing crop behaviour are preserved.
-        boolean wildTree=!(level instanceof ServerLevel);
-        for(var entry:plan.entrySet()) {
-            var c=entry.getKey();var piece=entry.getValue();
-            BlockState state=switch(piece.kind()) {
-                case "log" -> OrchardContent.LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.valueOf(piece.axis().toUpperCase(java.util.Locale.ROOT)));
-                case "leaves" -> OrchardContent.LEAVES.get().defaultBlockState().setValue(LeavesBlock.DISTANCE,piece.distance());
-                default -> OrchardContent.FRUIT.get().defaultBlockState().setValue(NingyuanFruitBlock.AGE,
-                        wildTree ? (context.random().nextDouble()<OrchardRules.get().wildMatureChance()?2:context.random().nextInt(2)) : 0);
-            };
-            level.setBlock(origin.offset(c.x(),c.y(),c.z()),state,3);
-        }
-        return true;
+        int form = random.nextInt(NingyuanTreePlan.FORMS);
+        var plan = NingyuanTreePlan.get(tier, form);
+        return new OrchardPlacement(level, origin, plan).plant(wild, random);
     }
 }

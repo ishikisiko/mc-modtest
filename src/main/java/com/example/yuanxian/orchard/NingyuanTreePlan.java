@@ -1,72 +1,110 @@
 package com.example.yuanxian.orchard;
 
-import java.util.*;
+import com.google.gson.JsonObject;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
-/** Pure bounded voxel plan. Placement preflights every cell before modifying the world. */
-public final class NingyuanTreePlan {
-    public record Cell(int x,int y,int z) {
-        Cell add(int dx,int dy,int dz) { return new Cell(x+dx,y+dy,z+dz); }
-        public int distance(Cell c) { return Math.abs(x-c.x)+Math.abs(y-c.y)+Math.abs(z-c.z); }
+/** The approved block layouts, with the same origin at the foot of every trunk.
+ * A stored form is enough to reconstruct the original footprint when grafting. */
+public record NingyuanTreePlan(int tier, int form, Map<Cell, Piece> cells) {
+    public static final int FORMS = 8;
+    public static final Cell ROOT = new Cell(0, 0, 0);
+    private static final int[][] SIDES = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
+
+    public record Cell(int x, int y, int z) {
+        Cell add(int dx, int dy, int dz) { return new Cell(x + dx, y + dy, z + dz); }
+
+        Cell transform(int form) {
+            int u = form < 4 ? x : -x;
+            return switch (form % 4) {
+                case 1 -> new Cell(-z, y, u);
+                case 2 -> new Cell(-u, y, -z);
+                case 3 -> new Cell(z, y, -u);
+                default -> new Cell(u, y, z);
+            };
+        }
     }
-    public record Piece(String kind, String axis, int distance) { }
-    private record Crown(Cell center,int radius) { }
-    private static final int[][] SIDES={{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
-    public static Map<Cell,Piece> create(long seed, OrchardRules rules) {
-        var rng=new Random(seed); var out=new LinkedHashMap<Cell,Piece>();
-        int height=rules.trunkMin()+rng.nextInt(rules.trunkExtra()+1), turn=rng.nextInt(4);
-        // A one-block elbow and two unequal boughs keep three distinct leaf masses.
-        // Rotate the complete plan afterwards, including log axes, instead of making a conical canopy.
-        for(int y=0;y<height;y++) out.put(new Cell(y<3?0:1,y,0),new Piece("log","y",0));
-        out.put(new Cell(1,2,0),new Piece("log","x",0));
-        var crowns=new ArrayList<Crown>();
-        crowns.add(new Crown(new Cell(1,height+1,0),rules.crownRadius()));
-        for(int branch=0;branch<2;branch++) {
-            int sign=branch==0?1:-1, y=height-3+branch, x=y<3?0:1;
-            for(int n=1;n<=rules.branchLength();n++) {
-                out.put(new Cell(x,y,sign*n),new Piece("log","z",0));
-                if(n==rules.branchLength()) out.put(new Cell(x,y+1,sign*n),new Piece("log","y",0));
-            }
-            crowns.add(new Crown(new Cell(x,y+2,sign*rules.branchLength()),rules.crownRadius()));
+
+    public enum Kind {
+        LOG, WOOD_X, WOOD_Y, WOOD_Z, LEAVES, BLOOM, FRUIT, TASSEL, TIP;
+
+        public boolean wood() { return this == LOG || this == WOOD_X || this == WOOD_Y || this == WOOD_Z; }
+        public boolean leaf() { return this == LEAVES || this == BLOOM; }
+
+        static Kind decode(char code, int form) {
+            return switch (code) {
+                case 'L' -> LOG;
+                case 'x' -> form % 2 == 0 ? WOOD_X : WOOD_Z;
+                case 'y' -> WOOD_Y;
+                case 'z' -> form % 2 == 0 ? WOOD_Z : WOOD_X;
+                case 'g' -> LEAVES;
+                case 'f' -> BLOOM;
+                case '*' -> FRUIT;
+                case '|' -> TASSEL;
+                case 'v' -> TIP;
+                default -> throw new IllegalArgumentException("Unknown tree cell " + code);
+            };
         }
-        for(Crown crown:crowns) for(int dy=-1;dy<=1;dy++) {
-            Cell c=crown.center;int radius=crown.radius;
-            for(int dx=-radius;dx<=radius;dx++) for(int dz=-radius;dz<=radius;dz++) {
-                double edge=(dx*dx+dz*dz)/Math.pow(radius+.25,2)+dy*dy*.5;
-                if(edge>1 || (edge>.8 && rng.nextInt(5)==0)) continue;
-                out.putIfAbsent(c.add(dx,dy,dz),new Piece("leaves","y",7));
-            }
+    }
+
+    public record Piece(Kind kind, int distance) {}
+
+    private static final List<NingyuanTreePlan> PLANS = load();
+
+    public static NingyuanTreePlan get(int tier, int form) {
+        if (tier < 1 || tier > 3 || form < 0 || form >= FORMS) throw new IllegalArgumentException("Invalid tree form");
+        return PLANS.get((tier - 1) * FORMS + form);
+    }
+
+    private static List<NingyuanTreePlan> load() {
+        var forms = OrchardRules.read("forms");
+        var plans = new ArrayList<NingyuanTreePlan>();
+        for (int tier = 1; tier <= 3; tier++) {
+            var shape = forms.getAsJsonObject(Integer.toString(tier));
+            for (int form = 0; form < FORMS; form++) plans.add(parse(shape, tier, form));
         }
-        // Breadth-first leaf distance along occupied cells, matching vanilla decay semantics.
-        var queue=new ArrayDeque<Cell>();
-        out.forEach((c,p)-> { if(p.kind.equals("log")) queue.add(c); });
-        while(!queue.isEmpty()) {
-            Cell c=queue.remove(); int next=out.get(c).distance+1;
-            if(next>=7) continue;
-            for(int[] d:SIDES) {
-                Cell q=c.add(d[0],d[1],d[2]); Piece p=out.get(q);
-                if(p!=null && p.kind.equals("leaves") && p.distance>next) {
-                    out.put(q,new Piece("leaves","y",next));queue.add(q);
+        return List.copyOf(plans);
+    }
+
+    private static NingyuanTreePlan parse(JsonObject shape, int tier, int form) {
+        int x0 = shape.get("x0").getAsInt(), z0 = shape.get("z0").getAsInt();
+        var layers = shape.getAsJsonArray("layers");
+        var parts = new LinkedHashMap<Cell, Piece>();
+        var queue = new ArrayDeque<Cell>();
+        for (int y = 0; y < layers.size(); y++) {
+            var layer = layers.get(y).getAsJsonArray();
+            for (int z = 0; z < layer.size(); z++) {
+                String row = layer.get(z).getAsString();
+                for (int x = 0; x < row.length(); x++) {
+                    char code = row.charAt(x);
+                    if (code == '.') continue;
+                    Cell cell = new Cell(x0 + x, y, z0 + z).transform(form);
+                    Kind kind = Kind.decode(code, form);
+                    parts.put(cell, new Piece(kind, kind.leaf() ? 7 : 0));
+                    if (kind.wood()) queue.add(cell);
                 }
             }
         }
-        out.entrySet().removeIf(e->e.getValue().kind.equals("leaves") && e.getValue().distance==7);
-        var fruit=new ArrayList<Cell>();
-        for(var e:out.entrySet()) if(e.getValue().kind.equals("leaves") && e.getKey().y>=3
-                && !out.containsKey(e.getKey().add(0,-1,0)) && rng.nextDouble()<rules.fruitChance())
-            fruit.add(e.getKey().add(0,-1,0));
-        fruit.forEach(c->out.put(c,new Piece("fruit","y",0)));
-        var rotated=new LinkedHashMap<Cell,Piece>();
-        out.forEach((c,p)->{
-            Cell q=switch(turn) {
-                case 1 -> new Cell(-c.z,c.y,c.x);
-                case 2 -> new Cell(-c.x,c.y,-c.z);
-                case 3 -> new Cell(c.z,c.y,-c.x);
-                default -> c;
-            };
-            String axis=turn%2==0?p.axis:switch(p.axis) {case "x"->"z";case "z"->"x";default->"y";};
-            rotated.put(q,new Piece(p.kind,axis,p.distance));
-        });
-        return Collections.unmodifiableMap(rotated);
+        // Vanilla decay follows face-adjacent leaves up to distance six.
+        while (!queue.isEmpty()) {
+            Cell cell = queue.removeFirst();
+            int next = parts.get(cell).distance + 1;
+            if (next >= 7) continue;
+            for (int[] side : SIDES) {
+                var adjacent = cell.add(side[0], side[1], side[2]);
+                var piece = parts.get(adjacent);
+                if (piece != null && piece.distance > next) {
+                    parts.put(adjacent, new Piece(piece.kind, next));
+                    queue.add(adjacent);
+                }
+            }
+        }
+        if (!parts.get(ROOT).kind.wood() || parts.values().stream().anyMatch(piece -> piece.distance >= 7))
+            throw new IllegalArgumentException("Unattached canopy in tier " + tier);
+        return new NingyuanTreePlan(tier, form, Collections.unmodifiableMap(parts));
     }
-    private NingyuanTreePlan() { }
 }

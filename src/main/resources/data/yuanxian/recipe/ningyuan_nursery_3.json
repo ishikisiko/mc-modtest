@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "yuanxian:ningyuan_embryo_3"
+    },
+    {
+      "item": "yuanxian:spirit_leaf"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    },
+    {
+      "item": "yuanxian:calm_lotus"
+    },
+    {
+      "item": "yuanxian:star_dew_grass"
+    },
+    {
+      "item": "yuanxian:high_grade_spirit_stone"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:ningyuan_sapling_3",
+    "count": 1
+  }
+}

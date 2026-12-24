@@ -1,37 +1,61 @@
 package com.example.yuanxian.orchard;
 
+import com.example.yuanxian.orchard.NingyuanTreePlan.Cell;
+import com.example.yuanxian.orchard.NingyuanTreePlan.Kind;
+import com.example.yuanxian.orchard.NingyuanTreePlan.Piece;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-import com.example.yuanxian.orchard.NingyuanTreePlan.Cell;
 
 class NingyuanTreePlanTest {
-    private static final int[][] SIDES={{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
-    @Test void hundredsOfTreesHaveConnectedTrunksSupportedFruitAndNonDecayingCrowns() {
-        for(int seed=0;seed<256;seed++) {
-            var tree=NingyuanTreePlan.create(seed,OrchardRules.get());
-            assertEquals(tree,NingyuanTreePlan.create(seed,OrchardRules.get()));
-            assertTrue(tree.size()>60 && tree.size()<300);
-            var logs=new HashSet<Cell>();tree.forEach((c,p)->{if(p.kind().equals("log"))logs.add(c);});
-            var seen=new HashSet<Cell>();var q=new ArrayDeque<Cell>();q.add(new Cell(0,0,0));
-            while(!q.isEmpty()) {var c=q.remove();if(!logs.contains(c)||!seen.add(c))continue;for(var d:SIDES)q.add(c.add(d[0],d[1],d[2]));}
-            assertEquals(logs,seen,"Floating log at seed "+seed);
-            for(var entry:tree.entrySet()) {
-                var c=entry.getKey();var p=entry.getValue();
-                assertTrue(Math.abs(c.x())<=4 && Math.abs(c.z())<=4 && c.y()>=0 && c.y()<=8);
-                if(p.kind().equals("leaves")) {
-                    assertTrue(p.distance()>=1 && p.distance()<=6);
-                    assertTrue(Arrays.stream(SIDES).map(d->tree.get(c.add(d[0],d[1],d[2])))
-                            .anyMatch(n->n!=null && !n.kind().equals("fruit") && n.distance()==p.distance()-1));
+    private static final int[][] SIDES = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
+
+    @Test void allOrientationsKeepConnectedTrunksAndSupportedFruit() {
+        for (int tier = 1; tier <= 3; tier++) {
+            var shapes = new HashSet<Map<Cell,Piece>>();
+            for (int form = 0; form < NingyuanTreePlan.FORMS; form++) {
+                var tree = NingyuanTreePlan.get(tier, form).cells();
+                assertTrue(shapes.add(tree));
+                assertThrows(UnsupportedOperationException.class, tree::clear);
+                assertTrue(tree.get(NingyuanTreePlan.ROOT).kind().wood());
+                Set<Cell> logs = new HashSet<>();
+                tree.forEach((c, p) -> { if (p.kind().wood()) logs.add(c); });
+                var queue = new ArrayDeque<Cell>();
+                queue.add(NingyuanTreePlan.ROOT);
+                while (!queue.isEmpty()) {
+                    Cell current = queue.removeFirst();
+                    if (!logs.remove(current)) continue;
+                    for (int[] d : SIDES) queue.add(current.add(d[0],d[1],d[2]));
                 }
-                if(p.kind().equals("fruit")) assertEquals("leaves",tree.get(c.add(0,1,0)).kind());
+                assertTrue(logs.isEmpty(), "Disconnected trunk " + logs);
+                for (var entry : tree.entrySet()) {
+                    Cell c = entry.getKey();
+                    Piece p = entry.getValue();
+                    assertTrue(Math.abs(c.x()) < 16 && Math.abs(c.z()) < 16 && c.y() >= 0);
+                    if (p.kind().leaf()) {
+                        assertTrue(p.distance() >= 1 && p.distance() <= 6);
+                        assertTrue(Arrays.stream(SIDES).map(d -> tree.get(c.add(d[0],d[1],d[2])))
+                                .anyMatch(n -> n != null && (n.kind().wood() || n.kind().leaf()) && n.distance() == p.distance()-1));
+                    }
+                    if (p.kind() == Kind.FRUIT) assertEquals(Kind.LEAVES, tree.get(c.add(0,1,0)).kind());
+                    if (p.kind() == Kind.TASSEL || p.kind() == Kind.TIP) {
+                        assertEquals(3, tier);
+                        var support = tree.get(c.add(0,1,0)).kind();
+                        assertTrue(support.leaf() || support == Kind.TASSEL);
+                    }
+                }
             }
         }
     }
-    @Test void seedsVaryCrownShapeWithoutExpandingPlacementBounds() {
-        var plans=new HashSet<Map<Cell,NingyuanTreePlan.Piece>>();
-        for(int seed=0;seed<20;seed++)plans.add(NingyuanTreePlan.create(seed,OrchardRules.get()));
-        assertTrue(plans.size()>10);
-        assertThrows(UnsupportedOperationException.class,()->plans.iterator().next().clear());
+
+    @Test void approvedSizesAndFruitCapacitiesSupportMovingEveryFruitOnGraft() {
+        int[] heights = {9, 13, 17}, widths = {9, 16, 26}, fruits = {11, 19, 24};
+        for (int tier = 1; tier <= 3; tier++) {
+            var tree = NingyuanTreePlan.get(tier, 0).cells();
+            var x = tree.keySet().stream().mapToInt(Cell::x).summaryStatistics();
+            assertEquals(widths[tier - 1], x.getMax() - x.getMin() + 1);
+            assertEquals(heights[tier - 1], tree.keySet().stream().mapToInt(Cell::y).max().orElseThrow() + 1);
+            assertEquals(fruits[tier - 1], tree.values().stream().filter(p -> p.kind() == Kind.FRUIT).count());
+        }
     }
 }

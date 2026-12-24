@@ -10,7 +10,28 @@ class OrchardRulesTest {
     @Test void bundledRulesMatchTheAuthoredTuning() throws Exception {
         var root=JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/yuanxian/orchard/rules.json"))).getAsJsonObject();
         assertEquals(OrchardRules.get(),OrchardRules.parse(root));
-        assertTrue(OrchardRules.get().fertileSaplingChance()<OrchardRules.get().saplingChance());
+        for (var tier : OrchardRules.get().tiers()) {
+            assertTrue(tier.growthRoll(true) < tier.growthRoll(false));
+        }
+    }
+
+    @Test void higherTiersAreRarerAndRequireAnEligibleProvince() {
+        var rules = OrchardRules.get();
+        assertEquals(1, rules.wildTier("", 0));
+        assertEquals(1, rules.wildTier("yuanxian:qi_refining", 0));
+        assertEquals(2, rules.wildTier("yuanxian:foundation_establishment", 0));
+        assertEquals(3, rules.wildTier("yuanxian:golden_core", 0));
+        var provinces = com.example.yuanxian.wilderness.WildernessRules.bundled().regions().values();
+        for (var province : provinces) {
+            var ceiling = province.beast().max().realmId();
+            var odds = rules.byCeiling().get(ceiling);
+            assertNotNull(odds);
+            assertEquals(1, rules.wildTier(ceiling, odds.third() + odds.second()));
+            if (odds.second() > 0) assertEquals(2, rules.wildTier(ceiling, odds.third()));
+        }
+        assertTrue(rules.tier(1).guardian().isEmpty());
+        assertNotEquals(rules.tier(2).guardian(), rules.tier(3).guardian());
+        assertThrows(IllegalArgumentException.class, () -> new OrchardRules.Odds(.1, .5));
     }
     @Test void malformedGrowthBoundsFailInsteadOfBecomingInfiniteGrowth() throws Exception {
         var root=JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/yuanxian/orchard/rules.json"))).getAsJsonObject();

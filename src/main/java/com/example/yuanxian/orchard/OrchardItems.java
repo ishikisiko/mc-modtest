@@ -7,6 +7,16 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
 
 final class OrchardItems {
+    static final class EmbryoItem extends Item {
+        final int tier;
+        EmbryoItem(int tier, Properties properties) {
+            super(properties);
+            this.tier = tier;
+        }
+        @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("tooltip.yuanxian.ningyuan_embryo_" + tier).withStyle(ChatFormatting.GRAY));
+        }
+    }
     static final class PlantBlockItem extends BlockItem {
         PlantBlockItem(Block block,Properties properties) { super(block,properties); }
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {

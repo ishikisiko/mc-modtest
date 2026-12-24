@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "yuanxian:ningyuan_sapling"
+    "yuanxian:ningyuan_sapling",
+    "yuanxian:ningyuan_sapling_2",
+    "yuanxian:ningyuan_sapling_3"
   ]
 }

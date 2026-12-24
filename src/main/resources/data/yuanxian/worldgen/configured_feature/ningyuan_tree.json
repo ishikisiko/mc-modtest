@@ -1,4 +1,6 @@
 {
   "type": "yuanxian:ningyuan_tree",
-  "config": {}
+  "config": {
+    "planted_tier": 0
+  }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "yuanxian:ningyuan_embryo"
+    },
+    {
+      "item": "yuanxian:spirit_leaf"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    }
+  ],
+  "result": {
+    "id": "yuanxian:ningyuan_sapling",
+    "count": 1
+  }
+}

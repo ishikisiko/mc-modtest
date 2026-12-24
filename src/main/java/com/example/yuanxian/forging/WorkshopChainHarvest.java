@@ -4,6 +4,8 @@ import com.example.yuanxian.YuanxianMod;
 import com.example.yuanxian.block.SpiritSoilBlock;
 import com.example.yuanxian.enchanting.SealRune;
 import com.example.yuanxian.item.ModDataComponents;
+import com.example.yuanxian.orchard.NingyuanRootBlock;
+import com.example.yuanxian.orchard.NingyuanSaplingBlock;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -132,6 +134,12 @@ public final class WorkshopChainHarvest {
         var job=new Harvest(level,tool,pos,state,rank,null);
         var plan=tree(job);
         var sapling=sapling(job,plan);
+        if (sapling != null && sapling.getBlock() instanceof NingyuanSaplingBlock
+                && !player.getInventory().contains(new ItemStack(sapling))) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("补种需要背包里的")
+                    .append(sapling.getDescription()).append("。"), true);
+            return true;
+        }
         if (sapling==null || !destroy(player,job,pos,state)) return false;
         job.replant=new Replant(sapling,plan.roots());
         job.innateTree=plan;
@@ -284,14 +292,17 @@ public final class WorkshopChainHarvest {
         var level=job.level;
         var ledger=WorkshopHarvestLedger.get(level);
         BlockState trunk=job.initial;
+        boolean orchard = NingyuanRootBlock.treeWood(trunk);
         boolean mangrove=trunk.is(Blocks.MANGROVE_LOG);
         boolean fungus=trunk.is(Blocks.CRIMSON_STEM) || trunk.is(Blocks.WARPED_STEM);
         boolean thick=trunk.is(Blocks.DARK_OAK_LOG) || trunk.is(Blocks.SPRUCE_LOG) || trunk.is(Blocks.JUNGLE_LOG);
         var missingRoots = new HashSet<BlockPos>();
         var tree = WorkshopHarvestSearch.tree(job.origin,pos -> {
             if (!level.hasChunkAt(pos) || ledger.playerPlacedLog(pos)) return false;
-            return level.getBlockState(pos).is(trunk.getBlock());
+            var state = level.getBlockState(pos);
+            return orchard ? NingyuanRootBlock.treeWood(state) : state.is(trunk.getBlock());
         },pos -> {
+            if (orchard) return (pos.equals(job.origin) ? trunk : level.getBlockState(pos)).getBlock() instanceof NingyuanRootBlock;
             var below = level.getBlockState(pos.below());
             if (supportsTrunk(below, mangrove)) return true;
             // 先用普通工具砍走最下面一节时，保留剩余树干的独立归属和原来的补种位置。
@@ -320,6 +331,11 @@ public final class WorkshopChainHarvest {
 
     private static BlockItem sapling(Harvest job,WorkshopHarvestSearch.TreePlan plan){
         if (plan.roots().isEmpty()) return null;
+        if (NingyuanRootBlock.treeWood(job.initial)) {
+            var pos = plan.roots().getFirst();
+            var root = pos.equals(job.origin) ? job.initial : job.level.getBlockState(pos);
+            return root.getBlock() instanceof NingyuanRootBlock ? (BlockItem)NingyuanRootBlock.sapling(root).asItem() : null;
+        }
         var log=BuiltInRegistries.BLOCK.getKey(job.initial.getBlock());
         var choices=WorkshopSpecialtyRules.get().saplings().stream().filter(s -> s.log().equals(log)).toList();
         if (choices.isEmpty()) return null;
@@ -351,7 +367,17 @@ public final class WorkshopChainHarvest {
             if (!WorkshopToolWork.accessible(player,pos) || !job.level.getBlockState(pos).isAir()
                     || !seedState.canSurvive(job.level,pos)) return;
         }
-        for (BlockPos pos : plan.roots()) WorkshopToolWork.placeOne(player,pos,seed);
+        if (plan.sapling().getBlock() instanceof NingyuanSaplingBlock) {
+            // Re-check after the asynchronous cutting queue. Never manufacture a replacement nursery item.
+            for (var stack : player.getInventory().items) {
+                if (stack.is(plan.sapling()) && WorkshopToolWork.placeOne(player, plan.roots().getFirst(), stack)) {
+                    stack.shrink(1);
+                    break;
+                }
+            }
+        } else {
+            for (BlockPos pos : plan.roots()) WorkshopToolWork.placeOne(player,pos,seed);
+        }
     }
 
     private static boolean hasCrown(ServerLevel level,BlockPos pos,boolean fungus){

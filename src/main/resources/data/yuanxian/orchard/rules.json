@@ -1,19 +1,31 @@
 {
-  "schema": 1,
-  "tree": {
-    "trunk_min": 5,
-    "trunk_extra": 1,
-    "branch_length": 2,
-    "crown_radius": 2,
-    "fruit_chance": 0.22
-  },
+  "schema": 2,
+  "tiers": [
+    {
+      "sapling_tick_chance": 7,
+      "fertile_sapling_tick_chance": 4,
+      "bonemeal_success": 0.45,
+      "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal"]
+    },
+    {
+      "sapling_tick_chance": 12,
+      "fertile_sapling_tick_chance": 7,
+      "bonemeal_success": 0.3,
+      "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal", "yuanxian:calm_lotus", "yuanxian:medium_grade_spirit_stone"],
+      "guardian": "yuanxian:thornback_badger"
+    },
+    {
+      "sapling_tick_chance": 18,
+      "fertile_sapling_tick_chance": 10,
+      "bonemeal_success": 0.2,
+      "nursery": ["yuanxian:spirit_leaf", "minecraft:bone_meal", "yuanxian:calm_lotus", "yuanxian:star_dew_grass", "yuanxian:high_grade_spirit_stone"],
+      "guardian": "yuanxian:pine_smoke_fox"
+    }
+  ],
   "growth": {
-    "sapling_tick_chance": 7,
-    "fertile_sapling_tick_chance": 4,
     "minimum_light": 9,
     "fruit_tick_chance": 8,
-    "new_cluster_tick_chance": 48,
-    "bonemeal_success": 0.45
+    "new_cluster_tick_chance": 48
   },
   "harvest": {
     "count": 1,
@@ -23,7 +35,26 @@
   "worldgen": {
     "rarity": 18,
     "mature_fruit_chance": 0.6,
-    "biomes": ["minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:meadow"]
+    "biomes": [
+      "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest",
+      "minecraft:old_growth_birch_forest", "minecraft:meadow", "minecraft:plains",
+      "minecraft:sunflower_plains", "minecraft:taiga", "minecraft:sparse_jungle",
+      "minecraft:cherry_grove", "minecraft:savanna"
+    ],
+    "by_beast_ceiling": {
+      "yuanxian:qi_refining": {"second": 0, "third": 0},
+      "yuanxian:foundation_establishment": {"second": 0.08, "third": 0},
+      "yuanxian:golden_core": {"second": 0.15, "third": 0.02},
+      "yuanxian:nascent_soul": {"second": 0.22, "third": 0.06},
+      "yuanxian:spirit_transformation": {"second": 0.26, "third": 0.09}
+    }
+  },
+  "guard": {
+    "check_ticks": 40,
+    "trigger_radius": 28,
+    "spawn_inner": 5,
+    "spawn_outer": 9,
+    "leash_radius": 18
   },
   "fertilizer": {
     "ingredients": ["yuanxian:medium_grade_spirit_stone", "yuanxian:medium_grade_spirit_stone", "minecraft:ghast_tear", "minecraft:blaze_powder", "minecraft:bone_meal"],
