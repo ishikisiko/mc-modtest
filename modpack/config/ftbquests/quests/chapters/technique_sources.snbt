@@ -13,7 +13,7 @@
 			click_action: "open_quest:5958020100000001"
 			height: 0.375d
 			id: "5958020300000001"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -27,7 +27,7 @@
 			click_action: "open_quest:5958020100000002"
 			height: 0.375d
 			id: "5958020300000002"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -41,7 +41,7 @@
 			click_action: "open_quest:5958020100000003"
 			height: 0.375d
 			id: "5958020300000003"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -55,7 +55,7 @@
 			click_action: "open_quest:5958020100000004"
 			height: 0.375d
 			id: "5958020300000004"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -69,7 +69,7 @@
 			click_action: "open_quest:5958020100000005"
 			height: 0.375d
 			id: "5958020300000005"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -83,7 +83,7 @@
 			click_action: "open_quest:5958020100000006"
 			height: 0.375d
 			id: "5958020300000006"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -97,7 +97,7 @@
 			click_action: "open_quest:5958020100000007"
 			height: 0.375d
 			id: "5958020300000007"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -111,7 +111,7 @@
 			click_action: "open_quest:5958020100000008"
 			height: 0.375d
 			id: "5958020300000008"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -125,7 +125,7 @@
 			click_action: "open_quest:5958020100000009"
 			height: 0.375d
 			id: "5958020300000009"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -139,7 +139,7 @@
 			click_action: "open_quest:595802010000000A"
 			height: 0.375d
 			id: "595802030000000A"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -153,7 +153,7 @@
 			click_action: "open_quest:595802010000000B"
 			height: 0.375d
 			id: "595802030000000B"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -167,7 +167,7 @@
 			click_action: "open_quest:595802010000000C"
 			height: 0.375d
 			id: "595802030000000C"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -181,7 +181,7 @@
 			click_action: "open_quest:595802010000000D"
 			height: 0.375d
 			id: "595802030000000D"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -195,7 +195,7 @@
 			click_action: "open_quest:595802010000000E"
 			height: 0.375d
 			id: "595802030000000E"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -209,7 +209,7 @@
 			click_action: "open_quest:595802010000000F"
 			height: 0.375d
 			id: "595802030000000F"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -223,7 +223,7 @@
 			click_action: "open_quest:5958020100000010"
 			height: 0.375d
 			id: "5958020300000010"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -237,7 +237,7 @@
 			click_action: "open_quest:5958020100000011"
 			height: 0.375d
 			id: "5958020300000011"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -251,7 +251,7 @@
 			click_action: "open_quest:5958020100000012"
 			height: 0.375d
 			id: "5958020300000012"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -265,7 +265,7 @@
 			click_action: "open_quest:5958020100000013"
 			height: 0.375d
 			id: "5958020300000013"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -279,7 +279,7 @@
 			click_action: "open_quest:5958020100000014"
 			height: 0.375d
 			id: "5958020300000014"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -293,7 +293,7 @@
 			click_action: "open_quest:5958020100000015"
 			height: 0.375d
 			id: "5958020300000015"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -307,7 +307,7 @@
 			click_action: "open_quest:5958020100000016"
 			height: 0.375d
 			id: "5958020300000016"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -321,7 +321,7 @@
 			click_action: "open_quest:5958020100000017"
 			height: 0.375d
 			id: "5958020300000017"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -335,7 +335,7 @@
 			click_action: "open_quest:5958020100000018"
 			height: 0.375d
 			id: "5958020300000018"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -349,7 +349,7 @@
 			click_action: "open_quest:5958020100000019"
 			height: 0.375d
 			id: "5958020300000019"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -363,7 +363,7 @@
 			click_action: "open_quest:595802010000001A"
 			height: 0.375d
 			id: "595802030000001A"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -377,7 +377,7 @@
 			click_action: "open_quest:595802010000001B"
 			height: 0.375d
 			id: "595802030000001B"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -391,7 +391,7 @@
 			click_action: "open_quest:595802010000001C"
 			height: 0.375d
 			id: "595802030000001C"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -405,7 +405,7 @@
 			click_action: "open_quest:595802010000001D"
 			height: 0.375d
 			id: "595802030000001D"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -419,7 +419,7 @@
 			click_action: "open_quest:595802010000001E"
 			height: 0.375d
 			id: "595802030000001E"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -433,7 +433,7 @@
 			click_action: "open_quest:595802010000001F"
 			height: 0.375d
 			id: "595802030000001F"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -447,7 +447,7 @@
 			click_action: "open_quest:5958020100000020"
 			height: 0.375d
 			id: "5958020300000020"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -461,7 +461,7 @@
 			click_action: "open_quest:5958020100000021"
 			height: 0.375d
 			id: "5958020300000021"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -475,7 +475,7 @@
 			click_action: "open_quest:5958020100000022"
 			height: 0.375d
 			id: "5958020300000022"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -489,7 +489,7 @@
 			click_action: "open_quest:5958020100000023"
 			height: 0.375d
 			id: "5958020300000023"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -503,7 +503,7 @@
 			click_action: "open_quest:5958020100000024"
 			height: 0.375d
 			id: "5958020300000024"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -517,7 +517,7 @@
 			click_action: "open_quest:5958020100000025"
 			height: 0.375d
 			id: "5958020300000025"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -531,7 +531,7 @@
 			click_action: "open_quest:5958020100000026"
 			height: 0.375d
 			id: "5958020300000026"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -545,7 +545,7 @@
 			click_action: "open_quest:5958020100000027"
 			height: 0.375d
 			id: "5958020300000027"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -559,7 +559,7 @@
 			click_action: "open_quest:5958020100000028"
 			height: 0.375d
 			id: "5958020300000028"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -573,7 +573,7 @@
 			click_action: "open_quest:5958020100000029"
 			height: 0.375d
 			id: "5958020300000029"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -587,7 +587,7 @@
 			click_action: "open_quest:595802010000002A"
 			height: 0.375d
 			id: "595802030000002A"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -600,7 +600,7 @@
 		{
 			height: 0.375d
 			id: "595802030000002B"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true
@@ -613,7 +613,7 @@
 		{
 			height: 0.375d
 			id: "595802030000002C"
-			image: "transparent"
+			image: "#01000000"
 			rotation: 0.0d
 			text_h_align: "middle"
 			text_on_image: true

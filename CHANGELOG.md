@@ -11,6 +11,7 @@ together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
 - 天衡殿琳琅阁的轮换秘籍按流派错开，同一流派一天最多上架 2 本。之前按编号排，同系的秘籍会挤在同一天，最多一天 5 本。
 - 手册和任务书里东荒轮换秘籍的数量改为 57 本。
+- 修复任务书打不开、提示「no quest book data received from server」的问题。从 0.231.0 加入「功法从哪来」起就有，只改了任务书配置，模组文件不变。
 
 ## 0.232.1
 

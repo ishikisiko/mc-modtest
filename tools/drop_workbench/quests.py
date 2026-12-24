@@ -139,6 +139,9 @@ class Pages:
         labels, captions = {}, []
         for image in chapter.get('images', []):
             text = texts[f'image.{image["id"]}.title']
+            # FTB Library 把全透明颜色当成贴图路径去读，客户端报错后整本任务书都打不开。
+            if re.fullmatch(r'transparent|#00[0-9a-f]{6}', image['image'], re.I):
+                raise ValueError(f'「{text}」的底图不能全透明，改用 #01000000')
             action, _, quest = image.get('click_action', '').partition(':')
             if action == 'open_quest':
                 if quest not in self.quests:

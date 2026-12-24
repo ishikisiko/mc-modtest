@@ -53,7 +53,7 @@
 - 按键用 `keybind` 文本组件，玩家改键后跟着变。带按键的行是 JSON 文本，不认 `&` 颜色码。
 - 每个任务末尾有一本小书，点击执行 `guidemec yuanxian:cultivation open 页面`，直接翻到对应的指南页，不需要 FTB XMod Compat。指南页改名或移动时，同步改任务里的页名和路径。
 - 正文里点文字打开另一个任务：JSON 文本加 `"clickEvent":{"action":"change_page","value":"<任务 ID>"}`。
-- 树状图的写法见 `chapters/technique_sources.snbt`。图标下的名字是章节图片：`image: "transparent"` 加 `text_on_image: true`，文字在 `image.<ID>.title`，点了打开对应任务。弯线用 `dep_control_pts`，四个数是两个控制点，按图标左上角算，所以比图标中心多出 `0.42857 × size`。挪动节点时，名字和弯线要一起改。
+- 树状图的写法见 `chapters/technique_sources.snbt`。图标下的名字是章节图片：`image: "#01000000"` 加 `text_on_image: true`，文字在 `image.<ID>.title`，点了打开对应任务。底图不能写 `transparent` 或 `#00` 开头的全透明颜色，客户端读不了，整本任务书都会打不开。弯线用 `dep_control_pts`，四个数是两个控制点，按图标左上角算，所以比图标中心多出 `0.42857 × size`。挪动节点时，名字和弯线要一起改。
 - 上一级的完成条件要包含下一级的，学会任意一门、走过任意一条路都算，否则下一级做完了也点不亮。
 - 没装 XMod Compat 时，点任务里的物品不会打开 JEI，所以材料和工位写在正文里。
 
