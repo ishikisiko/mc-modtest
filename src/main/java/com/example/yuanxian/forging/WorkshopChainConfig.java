@@ -1,7 +1,6 @@
 package com.example.yuanxian.forging;
 
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class WorkshopChainConfig {
@@ -12,7 +11,6 @@ public final class WorkshopChainConfig {
     private static final ModConfigSpec.IntValue INITIAL_RADIUS, RADIUS_STEP, INITIAL_COUNT, COUNT_MULTIPLIER;
     private static final List<ModConfigSpec.IntValue> AXE_INTERVALS;
     private static final ModConfigSpec.IntValue LEAVES_PER_STEP;
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> ORE_FAMILIES;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -22,15 +20,6 @@ public final class WorkshopChainConfig {
         INITIAL_COUNT = b.comment("练气镐一次最多挖多少块，包含首块。").defineInRange("initial_count", 8, 1, 128);
         COUNT_MULTIPLIER = b.comment("每升一个大境界，连锁数量上限乘此整数。运行时最多为 512 块。")
                 .defineInRange("count_multiplier", 2, 1, 4);
-        ORE_FAMILIES = b.comment("连锁矿种的方块标签。同一标签内的矿石可以相连；按列出的顺序匹配。")
-                .defineListAllowEmpty("ore_families", List.of("c:ores/spirit_stone", "c:ores/xuantie",
-                        "c:ores/tin", "c:ores/green_vein_jade", "c:ores/meteoric_iron", "c:ores/silver",
-                        "c:ores/cinnabar", "c:ores/magnetite", "c:ores/cold_iron", "c:ores/tide_crystal",
-                        "c:ores/thunder_sand", "c:ores/amber", "c:ores/gengjin",
-                        "c:ores/coal", "c:ores/copper", "c:ores/iron", "c:ores/gold", "c:ores/redstone",
-                        "c:ores/lapis", "c:ores/diamond", "c:ores/emerald", "c:ores/quartz", "c:ores/netherite_scrap"),
-                        () -> "c:ores/<矿种>",
-                        element -> element instanceof String id && ResourceLocation.tryParse(id) != null);
         b.pop();
         b.push("axe");
         b.comment("砍断首块以后，每处理一根原木的间隔，单位为 tick。");
@@ -59,7 +48,6 @@ public final class WorkshopChainConfig {
     }
     static int axeInterval(int rank) { return value(AXE_INTERVALS.get(rank)); }
     static int leavesPerStep() { return value(LEAVES_PER_STEP); }
-    static List<? extends String> oreFamilies() { return value(ORE_FAMILIES); }
 
     private static <T> T value(ModConfigSpec.ConfigValue<T> option) {
         return SPEC.isLoaded() ? option.get() : option.getDefault();

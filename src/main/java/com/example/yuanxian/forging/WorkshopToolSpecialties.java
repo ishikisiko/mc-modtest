@@ -95,7 +95,7 @@ public final class WorkshopToolSpecialties {
                              Vec3 hit, ForgeMark mark) {
         if (player.getCooldowns().isOnCooldown(stack.getItem())) return;
         var family = stack.get(ModDataComponents.LAST_MINED_ORE_FAMILY.get());
-        if (family == null || !WorkshopChainConfig.oreFamilies().contains(family.toString())) {
+        if (family == null || !WorkshopChainHarvest.isOreFamily(family)) {
             message(player, "seek_sample");
             return;
         }

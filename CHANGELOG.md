@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.227.1
+
+- 修复从旧版升级后，辰砂、银、磁铁、锡石等 11 种矿石不能用炼器镐连锁开采的问题。旧配置文件里存着早先的矿种名单，升级时不会补上新矿。
+- 配置文件不再列出矿种，改为按矿石自带的标签识别。带有通用矿石标签的其他模组矿石也能连锁，庚金矿母仍会跳过。原来改过的半径、数量和伐木间隔照旧有效，进世界时会自动清掉旧名单。
+
 ## 0.227.0
 
 - 州城里能买卖的柜台统一挂上朱红桌帷，和街上的布景货摊分开。东荒、灵岳、北原、东海、西漠、南疆、魔域的街市铺面都已换上。

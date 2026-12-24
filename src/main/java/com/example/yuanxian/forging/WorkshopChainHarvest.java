@@ -6,6 +6,7 @@ import com.example.yuanxian.enchanting.SealRune;
 import com.example.yuanxian.item.ModDataComponents;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -14,7 +15,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -141,13 +141,15 @@ public final class WorkshopChainHarvest {
         return true;
     }
 
+    /** 矿种取自方块自带的 c:ores/<矿种> 标签，新矿写好标签就能连锁。 */
     private static TagKey<Block> oreFamily(BlockState state){
         if (state.is(ForgingMinerals.GENGJIN_MOTHER.get())) return null;
-        for (String family : WorkshopChainConfig.oreFamilies()){
-            var tag=TagKey.create(Registries.BLOCK,ResourceLocation.parse(family));
-            if (state.is(tag)) return tag;
-        }
-        return null;
+        return state.getTags().filter(tag -> isOreFamily(tag.location()))
+                .min(Comparator.comparing(TagKey::location)).orElse(null);
+    }
+
+    static boolean isOreFamily(ResourceLocation tag){
+        return tag.getNamespace().equals("c") && tag.getPath().startsWith("ores/");
     }
 
     private static boolean wood(BlockState state){

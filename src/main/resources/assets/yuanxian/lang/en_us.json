@@ -42,7 +42,6 @@
   "yuanxian.configuration.radius_per_realm": "每个大境界增加的半径",
   "yuanxian.configuration.initial_count": "炼气的连锁方块上限",
   "yuanxian.configuration.count_multiplier": "每个大境界的连锁数量倍率",
-  "yuanxian.configuration.ore_families": "参与连锁的矿石标签",
   "yuanxian.configuration.axe": "斧的连锁伐木间隔",
   "yuanxian.configuration.axe.tooltip": "砍断首块以后，处理相邻原木的间隔以游戏刻计。",
   "yuanxian.configuration.qi_refining": "炼气间隔（刻）",
