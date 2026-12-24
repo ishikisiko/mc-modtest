@@ -14,10 +14,13 @@ import math
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from sect_blueprints import roads
 FORMS = 'blueprints/sects/forms'
 FIELD = np.dtype([('height', '<i2'), ('weight', 'u1'), ('surface', 'u1')])
 EARTH = {'minecraft:' + k for k in ('stone', 'sandstone', 'andesite', 'deepslate', 'grass_block', 'dirt', 'moss_block')}
@@ -612,7 +615,11 @@ class Form:
 def work(job):
     name, config, target = job
     form = Form(name, config['base_revision'], config['layouts'][name], config['apron'])
-    return name, form.write(target / name)
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder)
+        stats = form.write(source / name)
+        roads.build(name, source, target)
+    return name, stats
 
 
 def main():

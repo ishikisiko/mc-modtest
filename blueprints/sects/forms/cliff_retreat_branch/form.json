@@ -302,7 +302,7 @@
       288,
       320
     ],
-    "sha256": "43ac6d54f11af673b91ca448a80d7c24befb070968e0c056cd85c979fbd6d435"
+    "sha256": "544de2b00c0619e6e8aeb3105d9e479a5bcd3941fb6a8527edcca7097431c811"
   },
   "tiles": [],
   "preview_id": "cliff_retreat-compact",
@@ -364,17 +364,17 @@
       ],
       [
         79,
-        27,
+        28,
         85
       ],
       [
         78,
-        27,
+        28,
         85
       ],
       [
         77,
-        27,
+        28,
         85
       ],
       [
@@ -384,17 +384,17 @@
       ],
       [
         75,
-        27,
+        26,
         85
       ],
       [
         74,
-        27,
+        26,
         85
       ],
       [
         73,
-        27,
+        26,
         85
       ],
       [
@@ -435,224 +435,224 @@
         42
       ],
       [
-        86,
+        85,
+        27,
+        42
+      ],
+      [
+        84,
+        27,
+        42
+      ],
+      [
+        84,
         27,
         43
       ],
       [
-        86,
+        84,
         27,
         44
       ],
       [
-        86,
+        84,
         27,
         45
       ],
       [
-        86,
+        84,
         27,
         46
       ],
       [
-        86,
+        84,
         27,
         47
       ],
       [
-        86,
+        84,
         27,
         48
       ],
       [
-        86,
+        84,
         27,
         49
       ],
       [
-        86,
+        84,
         27,
         50
       ],
       [
-        86,
+        84,
         27,
         51
       ],
       [
-        86,
+        84,
         27,
         52
       ],
       [
-        86,
+        84,
         27,
         53
       ],
       [
-        86,
+        84,
         27,
         54
       ],
       [
-        86,
+        84,
         27,
         55
       ],
       [
-        86,
+        84,
         27,
         56
       ],
       [
-        86,
+        84,
         27,
         57
       ],
       [
-        86,
+        84,
         27,
         58
       ],
       [
-        86,
+        84,
         27,
         59
       ],
       [
-        86,
+        84,
         27,
         60
       ],
       [
-        86,
+        84,
         27,
         61
       ],
       [
-        86,
+        84,
         27,
         62
       ],
       [
-        86,
+        84,
         27,
         63
       ],
       [
-        86,
+        84,
         27,
         64
       ],
       [
-        86,
+        84,
         27,
         65
       ],
       [
-        86,
+        84,
         27,
         66
       ],
       [
-        86,
+        84,
         27,
         67
       ],
       [
-        86,
+        84,
         27,
         68
       ],
       [
-        86,
+        84,
         27,
         69
       ],
       [
-        86,
+        84,
         27,
         70
       ],
       [
-        86,
+        84,
         27,
         71
       ],
       [
-        86,
+        84,
         27,
         72
       ],
       [
-        86,
+        84,
         27,
         73
       ],
       [
-        86,
+        84,
         27,
         74
       ],
       [
-        86,
+        84,
         27,
         75
       ],
       [
-        86,
+        84,
         27,
         76
       ],
       [
-        86,
+        84,
         27,
         77
       ],
       [
-        86,
+        84,
         27,
         78
       ],
       [
-        86,
+        84,
         27,
         79
       ],
       [
-        86,
+        84,
         27,
         80
       ],
       [
-        86,
-        27,
+        84,
+        28,
         81
       ],
       [
-        86,
-        27,
+        84,
+        28,
         82
       ],
       [
-        86,
-        27,
+        84,
+        28,
         83
       ],
       [
-        86,
+        84,
         28,
         84
-      ],
-      [
-        86,
-        28,
-        85
-      ],
-      [
-        85,
-        28,
-        85
       ],
       [
         84,
@@ -741,8 +741,8 @@
     ]
   },
   "form": {
-    "sha256": "358ea47cc1885b7007e95c5102dbb1052a355b6f606fbafed4fce7e17a20f6be",
-    "runs": 54263,
+    "sha256": "d3c129992537ce095fde6052d75fd6bc0ea9f967e42cf54705765a1ad36b8876",
+    "runs": 57477,
     "materials": [
       {
         "state": "minecraft:air",
@@ -810,18 +810,6 @@
       },
       {
         "state": "minecraft:deepslate_tiles",
-        "landform": false
-      },
-      {
-        "state": "minecraft:stone_brick_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
-        "landform": false
-      },
-      {
-        "state": "minecraft:stone_brick_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
-        "landform": false
-      },
-      {
-        "state": "minecraft:spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
         "landform": false
       },
       {
@@ -1290,6 +1278,86 @@
       },
       {
         "state": "yuanxian:sect_detail_024[shape=26]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_bricks",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_andesite_slab[type=bottom,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=0,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=1,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_dark_setts",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_grey_ashlar",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_andesite_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_dark_setts_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:chiseled_stone_bricks",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_andesite_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_dark_setts_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_andesite_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_dark_setts_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=low,south=low,up=false,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=low,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=low,north=none,south=none,up=false,waterlogged=false,west=low]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=low]",
         "landform": false
       }
     ]

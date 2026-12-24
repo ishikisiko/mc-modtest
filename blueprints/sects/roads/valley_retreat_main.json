@@ -1,17 +1,5 @@
 {
-  "stone": {
-    "pave": "yuanxian:manor_town_grey_flagstone",
-    "band": "yuanxian:manor_town_grey_setts",
-    "wall": "yuanxian:manor_town_grey_ashlar",
-    "stair": "yuanxian:road_grey_flagstone_stairs",
-    "slope": "minecraft:smooth_sandstone_stairs",
-    "kerb": "minecraft:smooth_sandstone",
-    "mark": "minecraft:cut_sandstone",
-    "post": "minecraft:cut_sandstone",
-    "rail": "minecraft:sandstone_wall",
-    "cap": "minecraft:smooth_sandstone_slab[type=bottom,waterlogged=false]",
-    "lamp": "yuanxian:low_street_lamp"
-  },
+  "palette": "听泉",
   "clear": [
     [124, 34, 231, 141, 60, 249],
     [125, 31, 234, 141, 33, 249],
@@ -119,11 +107,11 @@
   ],
   "open": [],
   "blocks": [
+    [226, 17, 166, 226, 17, 166, "minecraft:spruce_door[facing=north,half=lower,hinge=left,open=false,powered=false]"],
+    [226, 18, 166, 226, 18, 166, "minecraft:spruce_door[facing=north,half=upper,hinge=left,open=false,powered=false]"],
+    [244, 19, 186, 244, 19, 186, "minecraft:spruce_door[facing=north,half=lower,hinge=left,open=false,powered=false]"],
+    [244, 20, 186, 244, 20, 186, "minecraft:spruce_door[facing=north,half=upper,hinge=left,open=false,powered=false]"],
     [102, 36, 183, 102, 38, 185, "kerb"], [101, 37, 183, 101, 38, 185, "kerb"], [100, 38, 183, 100, 38, 185, "kerb"],
     [89, 33, 183, 89, 35, 185, "kerb"], [90, 34, 183, 90, 35, 185, "kerb"], [91, 35, 183, 91, 35, 185, "kerb"]
-  ],
-  "doors": {
-    "外院弟子居": [48, 13, 80], "琳琅阁": [140, 15, 143], "下泉书廊": [137, 18, 173], "丹房": [226, 17, 165], "弟子居": [244, 19, 185],
-    "望泉亭": [234, 31, 227], "藏经台": [109, 39, 244], "听泉主殿": [173, 49, 259], "比试院": [134, 44, 184], "外路": [97, 13, 0]
-  }
+  ]
 }

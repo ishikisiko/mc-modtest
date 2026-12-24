@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """校验当前宗门蓝图、形制分段回读、设施连通和正式资源身份。"""
-from collections import deque
 import gzip
 import json
 from pathlib import Path
@@ -23,20 +22,7 @@ def check_interiors(target, manifest):
     heights = gzip.decompress((folder/'terrain.bin.gz').read_bytes())
     walks = Walks(manifest, runs, heights)
 
-    for room in rooms:
-        if not walks.ok(tuple(room['entry'])):
-            raise ValueError(f"{layout} {room['name']} 入口无法落脚")
-    for site in [*manifest['shelves'], manifest['linlang']]:
-        entry, = (tuple(r['entry']) for r in rooms if r['name'] == site['building'])
-        reader = tuple(site['reader'])
-        queue, visited = deque([entry]), {entry}
-        while queue and reader not in visited:
-            for next_cell in walks.near(queue.popleft()):
-                if next_cell not in visited:
-                    visited.add(next_cell)
-                    queue.append(next_cell)
-        if reader not in visited:
-            raise ValueError(f"{layout} {site['building']} 入口至操作位不通")
+    walks.access(rooms)
 
     routes = json.loads((ROOT/'src/main/resources/data/yuanxian/sect_routes'/f'{layout}.json').read_bytes())
     for stop in routes['stops']:

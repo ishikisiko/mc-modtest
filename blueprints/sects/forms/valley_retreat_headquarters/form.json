@@ -301,7 +301,7 @@
       368,
       384
     ],
-    "sha256": "9e2776d7d34629a494d369f9d8115aff6dc349a5f070d4892c74ea9c75ab2bdf"
+    "sha256": "e390c28fade324945b2db93bb6f9733025422cb89599590a6ae7e8cb7810b0f3"
   },
   "tiles": [],
   "preview_id": "valley_retreat-headquarters",
@@ -450,109 +450,109 @@
         58
       ],
       [
-        132,
-        89,
-        59
-      ],
-      [
-        132,
-        89,
-        60
-      ],
-      [
-        132,
-        89,
-        61
-      ],
-      [
-        132,
-        89,
-        62
-      ],
-      [
-        132,
-        89,
-        63
-      ],
-      [
-        132,
-        89,
-        64
-      ],
-      [
-        132,
-        89,
-        65
-      ],
-      [
-        132,
-        89,
-        66
-      ],
-      [
-        132,
-        89,
-        67
-      ],
-      [
-        132,
-        89,
-        68
-      ],
-      [
-        132,
-        89,
-        69
-      ],
-      [
-        132,
-        89,
-        70
-      ],
-      [
-        132,
-        89,
-        71
-      ],
-      [
-        132,
-        89,
-        72
-      ],
-      [
-        132,
-        89,
-        73
-      ],
-      [
-        132,
-        89,
-        74
-      ],
-      [
-        132,
-        89,
-        75
-      ],
-      [
-        132,
-        89,
-        76
-      ],
-      [
-        132,
-        89,
-        77
-      ],
-      [
         133,
         89,
-        77
+        58
       ],
       [
         134,
         89,
-        77
+        58
+      ],
+      [
+        135,
+        89,
+        58
+      ],
+      [
+        135,
+        89,
+        59
+      ],
+      [
+        135,
+        89,
+        60
+      ],
+      [
+        135,
+        89,
+        61
+      ],
+      [
+        135,
+        89,
+        62
+      ],
+      [
+        135,
+        89,
+        63
+      ],
+      [
+        135,
+        89,
+        64
+      ],
+      [
+        135,
+        89,
+        65
+      ],
+      [
+        135,
+        89,
+        66
+      ],
+      [
+        135,
+        89,
+        67
+      ],
+      [
+        135,
+        89,
+        68
+      ],
+      [
+        135,
+        89,
+        69
+      ],
+      [
+        135,
+        89,
+        70
+      ],
+      [
+        135,
+        89,
+        71
+      ],
+      [
+        135,
+        89,
+        72
+      ],
+      [
+        135,
+        89,
+        73
+      ],
+      [
+        135,
+        89,
+        74
+      ],
+      [
+        135,
+        89,
+        75
+      ],
+      [
+        135,
+        89,
+        76
       ],
       [
         135,
@@ -696,8 +696,8 @@
     ]
   },
   "form": {
-    "sha256": "f45f44715ab095f7413a0f38fa0eea95f1bb5e9467eaab31555d6c6bf291ca12",
-    "runs": 110631,
+    "sha256": "bf3088febb1db4d03249d77daf1de766b6794746b586a8980638796dada1627d",
+    "runs": 122894,
     "materials": [
       {
         "state": "minecraft:air",
@@ -2077,6 +2077,82 @@
       },
       {
         "state": "minecraft:lantern[hanging=false,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_grey_ashlar",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_sandstone_slab[type=bottom,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=0,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=1,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_grey_setts",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_sandstone_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_grey_flagstone",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_grey_flagstone_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_sandstone_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_grey_flagstone_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_grey_flagstone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_sandstone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=low,south=low,up=false,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=low,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=low,north=none,south=none,up=false,waterlogged=false,west=low]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=low]",
         "landform": false
       }
     ]

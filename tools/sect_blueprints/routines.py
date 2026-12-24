@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 import gzip
 import heapq
@@ -22,7 +23,8 @@ AIR = 'minecraft:air'
 WATER = 'minecraft:water'
 # 这些方块不是整格，不能当地面，也不能穿过。
 PARTIAL = ('_wall[', '_fence[', 'ladder[', 'lily_pad', '_bed[', 'chain[', '_leaves', 'scripture_shelf[',
-           'linlang_counter[', 'sect_lift_', 'glass', 'bookshelf', 'furnace[', 'crafting_table', 'sect_detail_', '_door[')
+           'linlang_counter[', 'sect_lift_', 'glass', 'bookshelf', 'furnace[', 'crafting_table', 'sect_detail_', '_door[',
+           'low_street_lamp[')
 COURTS = 4          # 除有名目的地点外，最多再取几处开阔处
 COURT_SPACING = 36  # 开阔处彼此以及与其他地点的最小间距
 COURT_CLEARANCE = 3
@@ -33,6 +35,8 @@ NOISY = .4          # 山体里掺了大量非地貌方块的形制，不能靠�
 
 
 def is_floor(state):
+    if '_slab[' in state:
+        return 'type=top' in state or 'type=double' in state
     if state.startswith('yuanxian:sect_detail_rug_'):
         return True  # 齐平织毯保留整格地板，其他雕构不作为踏面。
     if state in (AIR, WATER):
@@ -46,17 +50,26 @@ def grid_of(spec, runs, heights):
     import numpy as np
     width, height, depth = spec['size']
     materials = spec['form']['materials']
-    codes = np.array([0 if m['state'] == AIR else 3 if m['state'].startswith(WATER) else 1 if is_floor(m['state']) else 2
-                      for m in materials], dtype=np.uint8)
-    built = np.array([not m['landform'] for m in materials], dtype=bool)
+    # NpcEntity 的 OpenDoorGoal 可以开木门；石墙、灯柱和玻璃仍然阻挡通行。
+    names = [m['state'] for m in materials]
+    codes = np.array([0 if name == AIR or name.startswith('minecraft:spruce_door[') else
+                      3 if name.startswith(WATER) else 1 if is_floor(name) else 2 for name in names], dtype=np.uint8)
+    built = [0 if m['landform'] else 2 if m['state'].startswith(('yuanxian:manor_town_', 'yuanxian:road_')) else 1
+             for m in materials]
+    faces = {'east': (1, 0), 'west': (-1, 0), 'north': (0, -1), 'south': (0, 1)}
+    steps = {i: faces[name.split('facing=')[1].split(',')[0]] for i, name in enumerate(names)
+             if '_stairs[' in name and 'half=bottom' in name}
+    stairs = {}
     field = np.frombuffer(heights, dtype=[('h', '<i2'), ('w', 'u1'), ('s', 'u1')]).reshape(depth, width)
     grid = (np.arange(height)[None, None, :] <= field['h'][:, :, None]).astype(np.uint8)
-    made = np.zeros(grid.shape, dtype=bool)
+    made = np.zeros(grid.shape, dtype=np.uint8)
     rows = np.frombuffer(runs, dtype='<u2').reshape(-1, 5)
     for x, z, y, count, index in rows.tolist():
         grid[z, x, y:y+count] = codes[index]
         made[z, x, y:y+count] = built[index]
-    return grid, made, field['w'] == 255
+        if index in steps:
+            stairs[x, y+count, z] = steps[index]
+    return grid, made, field['w'] == 255, stairs
 
 
 class Walks:
@@ -64,11 +77,12 @@ class Walks:
         import numpy as np
         self.np = np
         self.spec = spec
-        grid, made, firm = grid_of(spec, runs, heights)
+        grid, made, firm, self.stairs = grid_of(spec, runs, heights)
         stand = np.zeros(grid.shape, dtype=bool)
-        stand[:, :, 1:-1] = (grid[:, :, :-2] == 1) & (grid[:, :, 1:-1] == 0) & (grid[:, :, 2:] == 0)
+        stand[:, :, 1:-1] = ((grid[:, :, :-2] == 1) & (made[:, :, :-2] != 0)
+                             & (grid[:, :, 1:-1] == 0) & (grid[:, :, 2:] == 0))
         stand &= firm[:, :, None]
-        # 实体顶棚之下才算室内；室外的天然地表可能长树，走起来成本略高。
+        # 只沿人工铺地、廊桥和楼板走，野地上以后可能长树。
         self.stand, self.grid, self.made = stand, grid, made
         self.width, self.height, self.depth = spec['size']
 
@@ -81,13 +95,17 @@ class Walks:
         for dx, dz in DIRECTIONS:
             for yy in (y, y+1, y-1):
                 q = (x+dx, yy, z+dz)
+                if yy != y:
+                    high, direction = (q, (dx, dz)) if yy > y else (p, (-dx, -dz))
+                    if self.stairs.get(high) != direction:
+                        continue
                 if self.ok(q) and self.grid[(z+dz, x+dx) if yy < y else (z, x)][max(y, yy)+1] == 0:
                     yield q
 
     def cost(self, p):
         """避开崖边、水边和贴墙的窄缝，优先走铺好的路。"""
         x, y, z = p
-        value = 1.0 if self.made[z, x, y-1] else 1.5
+        value = 1.0 if self.made[z, x, y-1] == 2 else 1.5
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 if not dx and not dz:
@@ -103,7 +121,7 @@ class Walks:
                     value += 1.5
         return value
 
-    def spread(self, start, limit=900.0):
+    def spread(self, start):
         best, parent = {start: 0.0}, {start: None}
         done = set()
         costs = {}
@@ -119,7 +137,7 @@ class Walks:
                 if q not in costs:
                     costs[q] = self.cost(q)
                 value = distance + costs[q] + (1.5 if q[1] != p[1] else 0)
-                if value < best.get(q, limit):
+                if value < best.get(q, float('inf')):
                     best[q] = value
                     parent[q] = p
                     heapq.heappush(queue, (value, q))
@@ -128,6 +146,29 @@ class Walks:
     def clearance(self, p, reach=COURT_CLEARANCE):
         x, y, z = p
         return all(self.ok((x+dx, y, z+dz)) for dx in range(-reach, reach+1) for dz in range(-reach, reach+1))
+
+    def access(self, rooms):
+        """从山门复核每个房间和设施，不允许跨越未铺路的地面、跳整格或穿过陈设。"""
+        spec = self.spec
+        gate = tuple(spec['entry_anchor'])
+        if not self.ok(gate):
+            raise ValueError(f"山门缺落脚点：{spec['id']} {gate}")
+        parent = {gate: None}
+        queue = deque([gate])
+        while queue:
+            p = queue.popleft()
+            for q in self.near(p):
+                if q not in parent:
+                    parent[q] = p
+                    queue.append(q)
+        goals = [(room['name'], room['entry']) for room in rooms]
+        goals += [(site['building'], site['reader']) for site in [*spec['shelves'], spec['linlang']]]
+        goals += [('外路', spec['road_port']['position']), ('比试院支路', spec['arena']['path'][0]),
+                  ('比试台', spec['arena']['center'])]
+        missing = [(name, pos) for name, pos in goals if tuple(pos) not in parent]
+        if missing:
+            raise ValueError(f"{spec['id']} 从山门无法免跳到达：{missing}")
+        return parent
 
 
 def route(parent, end):
@@ -186,7 +227,7 @@ def plan(spec, runs, heights):
         if kind == 'quarters':
             rows = [r['position'] for r in spec.get('furniture', []) if '_bed[' in r['state'] and 'part=foot' in r['state']]
         found = sorted((c for c in (beside(best, r) for r in rows) if c is not None), key=best.get)
-        if not found:
+        if rows and not found:
             missing.append(kind)
         for cell in found[:3]:
             add(kind, cell)
@@ -237,10 +278,10 @@ def grounds(spec, heights, paths):
         aside = np.abs((xx-ex)*dz) + np.abs((zz-ez)*dx)
         keep = ~((outward > 0) & (aside <= 4))
         points += list(zip(xx[keep].tolist(), zz[keep].tolist()))
-    # 外沿裁掉路线缓冲角点时，仍将实际落脚格纳入凸包。
-    points += [(x, z) for _, path in paths for x, _, z in path]
     points += [(ex+GATE_STEP*dx+side*WALK_MARGIN*dz, ez+GATE_STEP*dz+side*WALK_MARGIN*dx) for side in (-1, 1)]
     points = [p for p in points if dx * p[0] + dz * p[1] <= limit]
+    # 听泉双岸主宗的弟子院向西突出山门线。只截掉外围缓冲，保留弟子的实际落脚点。
+    points += [(x, z) for _, path in paths for x, _, z in path]
     return convex({(min(max(x, 0), width-1), min(max(z, 0), depth-1)) for x, z in points})
 
 
@@ -260,15 +301,19 @@ def convex(points):
 
 def final_runs(folder):
     """与导出相同，把阁内设施和补灯并入后再判断净空。"""
-    from sect_blueprints import interiors
     from sect_blueprints.forms import COLUMN, ROW, checked_bytes
     spec = json.loads((folder/'form.json').read_text())
     width, _, depth = spec['size']
     _, heights = checked_bytes(folder/'terrain.bin.gz', spec['terrain']['sha256'], width*depth*COLUMN.size)
     _, runs = checked_bytes(folder/'form.bin.gz', spec['form']['sha256'], spec['form']['runs']*ROW.size)
+    return spec, furnished(spec, runs, heights), heights
+
+
+def furnished(spec, runs, heights):
+    from sect_blueprints import interiors
     facilities = interiors.fixture_blocks(spec)
-    runs = interiors.apply(spec, runs, heights, facilities, load_assets(), spec['id'].split(':')[1].rsplit('_', 1)[0])
-    return spec, runs, heights
+    family = spec['id'].split(':')[1].rsplit('_', 1)[0]
+    return interiors.apply(spec, runs, heights, facilities, load_assets(), family)
 
 
 _ASSETS = None

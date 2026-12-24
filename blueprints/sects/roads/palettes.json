@@ -1,0 +1,54 @@
+{
+  "听泉": {
+    "pave": "yuanxian:manor_town_grey_flagstone",
+    "band": "yuanxian:manor_town_grey_setts",
+    "wall": "yuanxian:manor_town_grey_ashlar",
+    "stair": "yuanxian:road_grey_flagstone_stairs",
+    "slope": "minecraft:smooth_sandstone_stairs",
+    "kerb": "minecraft:smooth_sandstone",
+    "mark": "minecraft:cut_sandstone",
+    "post": "minecraft:cut_sandstone",
+    "rail": "minecraft:sandstone_wall",
+    "cap": "minecraft:smooth_sandstone_slab[type=bottom,waterlogged=false]",
+    "lamp": "yuanxian:low_street_lamp"
+  },
+  "松崖": {
+    "pave": "yuanxian:manor_town_dark_setts",
+    "band": "yuanxian:manor_town_grey_ashlar",
+    "wall": "minecraft:deepslate_bricks",
+    "stair": "yuanxian:road_dark_setts_stairs",
+    "slope": "minecraft:polished_andesite_stairs",
+    "kerb": "minecraft:polished_andesite",
+    "mark": "minecraft:chiseled_stone_bricks",
+    "post": "minecraft:polished_deepslate",
+    "rail": "minecraft:deepslate_brick_wall",
+    "cap": "minecraft:polished_andesite_slab[type=bottom,waterlogged=false]",
+    "lamp": "yuanxian:low_street_lamp"
+  },
+  "云阙": {
+    "pave": "yuanxian:manor_town_salt_flagstone",
+    "band": "yuanxian:manor_town_cold_edge",
+    "wall": "minecraft:polished_diorite",
+    "stair": "yuanxian:road_salt_flagstone_stairs",
+    "slope": "minecraft:smooth_quartz_stairs",
+    "kerb": "minecraft:smooth_quartz",
+    "mark": "minecraft:chiseled_quartz_block",
+    "post": "minecraft:quartz_pillar",
+    "rail": "minecraft:diorite_wall",
+    "cap": "minecraft:smooth_quartz_slab[type=bottom,waterlogged=false]",
+    "lamp": "yuanxian:low_street_lamp"
+  },
+  "照月": {
+    "pave": "yuanxian:manor_town_wet_setts",
+    "band": "yuanxian:manor_town_shore_edge",
+    "wall": "minecraft:prismarine_bricks",
+    "stair": "yuanxian:road_wet_setts_stairs",
+    "slope": "minecraft:polished_diorite_stairs",
+    "kerb": "minecraft:polished_diorite",
+    "mark": "minecraft:sea_lantern",
+    "post": "minecraft:dark_prismarine",
+    "rail": "minecraft:prismarine_wall",
+    "cap": "minecraft:polished_diorite_slab[type=bottom,waterlogged=false]",
+    "lamp": "yuanxian:low_street_lamp"
+  }
+}

@@ -302,7 +302,7 @@
       368,
       384
     ],
-    "sha256": "89e9de5bfe9fa6f0e33568b83a339e1f0a9a42a30dcfc22631e072a7f75ff47e"
+    "sha256": "bd6798591cd74e167aa03565c0a1dea7a0fd47ce01041ec868be3a64e466916a"
   },
   "tiles": [],
   "preview_id": "cliff_retreat-headquarters",
@@ -365,12 +365,12 @@
       ],
       [
         71,
-        52,
+        53,
         198
       ],
       [
         71,
-        51,
+        52,
         199
       ],
       [
@@ -385,7 +385,7 @@
       ],
       [
         71,
-        50,
+        49,
         202
       ],
       [
@@ -410,27 +410,27 @@
       ],
       [
         71,
-        47,
+        46,
         207
       ],
       [
         71,
-        46,
+        45,
         208
       ],
       [
         71,
-        46,
+        44,
         209
       ],
       [
         71,
-        45,
+        44,
         210
       ],
       [
         71,
-        45,
+        44,
         211
       ],
       [
@@ -451,179 +451,179 @@
         191
       ],
       [
-        40,
-        45,
-        192
-      ],
-      [
-        40,
-        45,
-        193
-      ],
-      [
-        40,
-        45,
-        194
-      ],
-      [
-        40,
-        45,
-        195
-      ],
-      [
         41,
         45,
-        195
+        191
       ],
       [
         42,
         45,
-        195
+        191
       ],
       [
         43,
         45,
-        195
+        191
       ],
       [
         44,
         45,
-        195
+        191
       ],
       [
         45,
-        46,
-        195
+        45,
+        191
       ],
       [
         46,
-        46,
-        195
+        45,
+        191
       ],
       [
         47,
-        46,
-        195
+        45,
+        191
       ],
       [
         48,
-        46,
-        195
+        45,
+        191
       ],
       [
         49,
         46,
-        195
+        191
       ],
       [
         50,
-        46,
-        195
+        47,
+        191
       ],
       [
         51,
         47,
-        195
+        191
       ],
       [
         52,
         47,
-        195
+        191
       ],
       [
         53,
         47,
-        195
+        191
       ],
       [
         54,
         47,
-        195
+        191
       ],
       [
         55,
         47,
-        195
+        191
       ],
       [
         56,
         47,
-        195
+        191
       ],
       [
         57,
         47,
-        195
+        191
       ],
       [
         58,
         47,
-        195
+        191
       ],
       [
         59,
-        48,
-        195
+        47,
+        191
       ],
       [
         60,
-        48,
-        195
+        47,
+        191
       ],
       [
         61,
-        49,
-        195
+        47,
+        191
       ],
       [
         62,
-        49,
-        195
+        47,
+        191
       ],
       [
         63,
-        50,
-        195
+        48,
+        191
       ],
       [
         64,
-        50,
-        195
+        49,
+        191
       ],
       [
         65,
-        51,
-        195
+        50,
+        191
       ],
       [
         66,
         51,
-        195
-      ],
-      [
-        66,
-        51,
-        196
+        191
       ],
       [
         67,
-        51,
-        196
+        52,
+        191
       ],
       [
         68,
-        51,
-        196
+        53,
+        191
       ],
       [
         69,
-        52,
-        196
+        53,
+        191
       ],
       [
         70,
         53,
-        196
+        191
+      ],
+      [
+        71,
+        53,
+        191
+      ],
+      [
+        71,
+        53,
+        192
+      ],
+      [
+        71,
+        53,
+        193
+      ],
+      [
+        71,
+        53,
+        194
+      ],
+      [
+        71,
+        53,
+        195
       ],
       [
         71,
@@ -767,8 +767,8 @@
     ]
   },
   "form": {
-    "sha256": "960d6db226bf58d55e89f84343b89011c5c6dbd04663a1477dd37e1146331b1f",
-    "runs": 154493,
+    "sha256": "cd94a65a916de39c975551d6cbfe70421c7afafc5e8f8a2855e7a2478826a5fd",
+    "runs": 162133,
     "materials": [
       {
         "state": "minecraft:air",
@@ -2188,6 +2188,70 @@
       },
       {
         "state": "minecraft:lantern[hanging=false,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_bricks",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_andesite_slab[type=bottom,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=0,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=1,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_dark_setts",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_grey_ashlar",
+        "landform": false
+      },
+      {
+        "state": "minecraft:chiseled_stone_bricks",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_andesite_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_dark_setts_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_andesite_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_dark_setts_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=low,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=low,south=low,up=false,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:deepslate_brick_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]",
         "landform": false
       }
     ]

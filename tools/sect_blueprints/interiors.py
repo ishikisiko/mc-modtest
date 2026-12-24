@@ -71,7 +71,9 @@ def apply(spec, runs, heights, fixtures, assets, family):
     rules = assets.lighting
     retained = set(spaced_lamps(court_lamps, rules['floor_spacing']))
     bays = ceiling_bays(spec, runs, heights, rules)
-    additions = list(room_lights(spec, bays, retained.union(lamps), rules))
+    # 先给屏风、挂幡和高柜让位，吊灯与吊链都不能穿过稍后才写入的陈设。
+    additions = [(x, y, z, roof) for x, y, z, roof in room_lights(spec, bays, retained.union(lamps), rules)
+                 if not any((x, h, z) in layout.blocks for h in range(y, roof or y + 1))]
     targets.update((z, x) for x, _, z, _ in additions)
 
     columns = defaultdict(dict)

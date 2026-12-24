@@ -1,12 +1,12 @@
 """给已接地的宗门铺路：拆掉旧路，修整地面，再铺路面、石阶、挡墙、栏杆和灯。
 
 走向和用料在 blueprints/sects/roads/<布局>.json，坐标都用布局坐标，feet 是站立高度。
-先跑 grounding.py，再跑这里；直接改写 blueprints/sects/forms/<布局>/。
+由 grounding.py 在接地后调用。单独重铺时，--source 应指向尚未铺路的接地形制。
 """
 from __future__ import annotations
 
 import argparse
-from collections import deque
+from copy import deepcopy
 import gzip
 import hashlib
 import json
@@ -16,12 +16,15 @@ import sys
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from sect_blueprints.road_network import HALF, Network
+from sect_blueprints.routines import Walks, furnished, load_assets, route
+
 FIELD = np.dtype([('height', '<i2'), ('weight', 'u1'), ('surface', 'u1')])
 EARTH = {'minecraft:' + k for k in ('stone', 'sandstone', 'andesite', 'deepslate', 'grass_block', 'dirt', 'moss_block')}
 AIR, WATER = 'minecraft:air', 'minecraft:water'
 STEP = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}
 SIDES = tuple(STEP.values())
-HALF = {'main': 4, 'branch': 2, 'path': 1}
 REACH = 9           # 路旁修整地面的宽度
 FALL = 3            # 路边落差到这么多就砌墙、设栏杆
 CUT = 4             # 山坡比路面高出这么多就砌护坡
@@ -35,6 +38,7 @@ class Site:
         self.field = np.frombuffer(gzip.decompress((folder / 'terrain.bin.gz').read_bytes()), FIELD).reshape(self.D, self.W).copy()
         runs = np.frombuffer(gzip.decompress((folder / 'form.bin.gz').read_bytes()), '<u2').reshape(-1, 5).astype(int)
         self.mats = self.spec['form']['materials']
+        self.indices = {(m['state'], m['landform']): i for i, m in enumerate(self.mats, 1)}
         self.H = int(max((runs[:, 2] + runs[:, 3]).max(), self.field['height'].max())) + 24
         self.g = np.zeros((self.H, self.D, self.W), np.uint16)      # 0 表示没有分段：地表以下是石头，以上是空气
         for x, z, y, n, k in runs.tolist():
@@ -47,10 +51,11 @@ class Site:
 
     # 材质
     def code(self, state, land=False):
-        row = {'state': state, 'landform': land}
-        if row not in self.mats:
-            self.mats.append(row)
-        return self.mats.index(row) + 1
+        key = state, land
+        if key not in self.indices:
+            self.mats.append({'state': state, 'landform': land})
+            self.indices[key] = len(self.mats)
+        return self.indices[key]
 
     def use(self, name):
         return self.plan['stone'][name]
@@ -203,11 +208,21 @@ class Site:
                         u = side * (half + 1)
                         self.lamps.append((*((s, z0 + u) if along_x else (x0 + u, s)), way['feet']))
 
-    @staticmethod
-    def lay(kind, s, u):
+    def lay(self, kind, s, u):
         u = abs(u)
         if kind == 'main':
-            return 'kerb' if u == 4 else 'band' if u == 3 or s % 12 == 0 else 'pave'
+            if u == 4:
+                return 'kerb'
+            if u == 3:
+                return 'band'
+            style = self.plan['palette']
+            if style == '照月':
+                return 'band' if (s - u) % 12 in (0, 3) else 'pave'
+            if style == '云阙':
+                return 'band' if abs(s % 16 - 8) + u == 2 else 'pave'
+            if style == '松崖':
+                return 'band' if s % 14 in (0, 2) else 'pave'
+            return 'band' if s % 12 == 0 else 'pave'
         if kind == 'branch':
             return 'kerb' if u == 2 else 'band' if s % 9 == 0 else 'pave'
         return 'band'
@@ -432,46 +447,29 @@ class Site:
         n = self.names[self.g[y, z, x]]
         return n in {self.use(k) for k in ('kerb', 'post', 'pave', 'band', 'wall', 'mark')} or n in ('minecraft:smooth_sandstone', 'minecraft:cut_sandstone')
 
-    # 走一遍
-    def stand(self, x, z, y):
-        """能站在 y 高度时返回脚下方块名。"""
-        if not self.inside(x, z) or not 0 < y < self.H - 2 or not self.solid(x, y - 1, z):
-            return None
-        if any(self.solid(x, k, z) and '_door[' not in self.names[self.g[k, z, x]] for k in (y, y + 1)):
-            return None
-        c = self.g[y - 1, z, x]
-        return self.names[c] or 'ground'
-
-    def walk(self, start, jump=False):
-        """从起点能走到的所有站位；jump 为假时只许顺着石阶上下。"""
-        start = tuple(start)
-        seen, queue = {start: None}, deque([start])
-        while queue:
-            x, y, z = p = queue.popleft()
-            for name, (dx, dz) in STEP.items():
-                for dy in (0, 1, -1):
-                    q = x + dx, y + dy, z + dz
-                    if q in seen:
-                        continue
-                    under = self.stand(q[0], q[2], q[1])
-                    if not under:
-                        continue
-                    if dy and not jump:
-                        block = under if dy > 0 else self.stand(x, z, y)
-                        face = name if dy > 0 else {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}[name]
-                        if '_stairs[' not in block or f'facing={face}' not in block:
-                            continue
-                    seen[q] = p
-                    queue.append(q)
-        return seen
-
-    @staticmethod
-    def trace(seen, goal):
-        p, out = tuple(goal), []
-        while p:
-            out.append([int(v) for v in p])
-            p = seen[p]
-        return out[::-1]
+    def connect(self, runs):
+        # 和最终导出共用陈设、开门和楼梯的判定，避免在还没摆家具的空地上找通路。
+        spec = deepcopy(self.spec)
+        heights = self.field.tobytes()
+        walks = Walks(spec, furnished(spec, runs, heights), heights)
+        layout = ROOT / 'blueprints/sects/furnishings/layouts' / (self.folder.name + '.json')
+        rooms = json.loads(layout.read_bytes())['rooms']
+        reachable = walks.access(rooms)
+        arena = self.spec['arena']
+        arena['from_entry'] = route(reachable, tuple(arena['path'][0]))
+        occupied = {tuple(self.spec['steward'])}
+        for i, cell in enumerate(self.spec['courtyard_cells']):
+            if cell == self.spec['steward']:
+                continue
+            x, y, z = cell
+            choices = [(abs(a-x) + abs(c-z) + abs(b-y), (a, b, c))
+                       for a in range(x-4, x+5) for c in range(z-4, z+5) for b in range(y-3, y+4)
+                       if (a, b, c) in reachable and (a, b, c) not in occupied]
+            if not choices:
+                raise ValueError(f'山门站位被占用：{cell}')
+            point = min(choices)[1]
+            occupied.add(point)
+            self.spec['courtyard_cells'][i] = list(point)
 
     def write(self, target):
         g0, h0 = self.old
@@ -481,7 +479,7 @@ class Site:
             bad = np.argwhere(changed & (self.field['weight'] != 255))
             raise ValueError(f'道路伸进了外坡过渡带 {bad[:4].tolist()}')
         rows = []
-        code = self.g.copy()
+        code = self.g
         for z in range(self.D):
             col = code[:, z]
             cut = np.vstack([np.ones((1, self.W), bool), col[1:] != col[:-1]])
@@ -501,6 +499,9 @@ class Site:
         slope = np.hypot(*np.gradient(self.h.astype(float)))
         self.field['surface'][moved & (slope < 1.2)] = grass | 128
         self.spec['max_y'] = int(max(self.h.max(), (runs[:, 2] + runs[:, 3]).max() - 1))
+        self.field['surface'][changed] |= 128
+        raw = runs.astype('<u2').tobytes()
+        self.connect(raw)
         target.mkdir(parents=True, exist_ok=True)
 
         def pack(kind, raw):
@@ -508,12 +509,14 @@ class Site:
             (target / kind).write_bytes(data)
             return hashlib.sha256(data).hexdigest()
         self.spec['terrain']['sha256'] = pack('terrain.bin.gz', self.field.tobytes())
-        self.spec['form'].update(sha256=pack('form.bin.gz', runs.astype('<u2').tobytes()), runs=len(runs))
+        self.spec['form'].update(sha256=pack('form.bin.gz', raw), runs=len(runs))
         (target / 'form.json').write_text(json.dumps(self.spec, ensure_ascii=False, indent=2) + '\n')
         return changed
 
     def build(self):
         self.refresh()
+        if 'ways' not in self.plan:
+            return
         self.clear()
         self.pads()
         self.ways()
@@ -526,32 +529,25 @@ class Site:
 
 
 def build(name, source, target):
-    plan = json.loads((ROOT / f'blueprints/sects/roads/{name}.json').read_text())
+    plans = ROOT / 'blueprints/sects/roads'
+    plan = json.loads((plans / f'{name}.json').read_bytes())
+    plan['stone'] = json.loads((plans / 'palettes.json').read_bytes())[plan['palette']]
     site = Site(source / name, plan)
     site.build()
-    seen = site.walk(site.spec['entry_anchor'])
-    doors = {k: (tuple(p) in seen) for k, p in plan['doors'].items()}
-    arena = site.spec['arena']
-    easy = site.walk(site.spec['entry_anchor'], True)
-    goal = tuple(arena['path'][0])
-    if goal in easy:
-        arena['from_entry'] = site.trace(seen if goal in seen else easy, goal)
-    site.spec['courtyard_cells'] = [[x, site.deck[x, z][0] if (x, z) in site.deck else y, z] for x, y, z in site.spec['courtyard_cells']]
+    rooms = load_assets().furnishings.arrange(site.spec, name.rsplit('_', 1)[0])
+    network = Network(site, rooms)
+    network.build()
     changed = site.write(target / name)
-    print(name, '改动', int(changed.sum()), '列  路面', len(site.deck), '格  栏杆', len(site.rail), '格  灯', len(site.lamps), '盏')
-    for k, p in plan['doors'].items():
-        if not doors[k]:
-            print('  未通', k, '最近', min(seen, key=lambda q: abs(q[0] - p[0]) + abs(q[2] - p[2]) + 2 * abs(q[1] - p[1])))
-    print('  免跳可达', json.dumps(doors, ensure_ascii=False))
-    return site
+    lights = np.count_nonzero(site.g == network.lamp[0])
+    print(name, '改动', int(changed.sum()), '列  路面', len(site.deck) + len(network.paved),
+          '格  路灯', lights, '盏  山门至各入口通行正常', flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('names', nargs='+')
-    parser.add_argument('--source', type=Path, default=ROOT / 'blueprints/sects/forms')
+    parser.add_argument('names', nargs='*')
+    parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--out', type=Path, default=ROOT / 'blueprints/sects/forms')
     args = parser.parse_args()
-    for one in args.names:
+    for one in args.names or sorted(p.parent.name for p in args.source.glob('*/form.json')):
         build(one, args.source, args.out)
-    sys.exit(0)

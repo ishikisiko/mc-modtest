@@ -302,7 +302,7 @@
       384,
       464
     ],
-    "sha256": "db2064bdae13d4b29c0debd850ec022c7623b0e95771a32c96ed754455e79413"
+    "sha256": "eb204c8f758a659655066dc39ebba4c8d924b84a59b38f4f0251b7efa351de0b"
   },
   "tiles": [],
   "preview_id": "cloud_gate-headquarters",
@@ -451,189 +451,189 @@
         101
       ],
       [
-        106,
+        105,
+        98,
+        101
+      ],
+      [
+        104,
+        98,
+        101
+      ],
+      [
+        104,
         98,
         102
       ],
       [
-        106,
+        104,
         98,
         103
       ],
       [
-        106,
+        104,
         98,
         104
       ],
       [
-        106,
+        104,
         98,
         105
       ],
       [
-        106,
+        104,
         98,
         106
       ],
       [
-        106,
+        104,
         98,
         107
       ],
       [
-        106,
-        99,
+        104,
+        98,
         108
       ],
       [
-        106,
-        99,
+        104,
+        98,
         109
       ],
       [
-        106,
+        104,
         99,
         110
       ],
       [
-        106,
+        104,
         99,
         111
       ],
       [
-        106,
+        104,
         99,
         112
       ],
       [
-        106,
+        104,
         99,
         113
       ],
       [
-        106,
+        104,
         99,
         114
       ],
       [
-        106,
+        104,
         99,
         115
       ],
       [
-        106,
+        104,
         99,
         116
       ],
       [
-        106,
+        104,
         99,
         117
       ],
       [
-        106,
+        104,
         99,
         118
       ],
       [
-        106,
+        104,
         99,
         119
       ],
       [
-        106,
+        104,
         99,
         120
       ],
       [
-        106,
+        104,
         99,
         121
       ],
       [
-        106,
+        104,
         99,
         122
       ],
       [
-        106,
+        104,
         99,
         123
       ],
       [
-        106,
+        104,
         99,
         124
       ],
       [
-        106,
+        104,
         99,
         125
       ],
       [
-        106,
+        104,
         99,
         126
       ],
       [
-        106,
+        104,
         99,
         127
       ],
       [
-        106,
+        104,
         99,
         128
       ],
       [
-        106,
+        104,
         99,
         129
       ],
       [
-        106,
+        104,
         99,
         130
       ],
       [
-        106,
+        104,
         99,
         131
       ],
       [
-        106,
+        104,
         99,
         132
       ],
       [
-        106,
+        104,
         99,
         133
       ],
       [
-        106,
+        104,
         99,
         134
       ],
       [
-        106,
+        104,
         99,
         135
       ],
       [
-        106,
+        104,
         99,
         136
-      ],
-      [
-        106,
-        99,
-        137
-      ],
-      [
-        105,
-        99,
-        137
       ],
       [
         104,
@@ -777,8 +777,8 @@
     ]
   },
   "form": {
-    "sha256": "76377dae4ebaa9280409bb00e71f568267e87dfab09f8256d487bfc8ab35c249",
-    "runs": 232210,
+    "sha256": "1e64bd0ecbf91e65ba00d5cb987a6e131bfc7b5d7dd5cd65d25edd67d98bde11",
+    "runs": 235280,
     "materials": [
       {
         "state": "minecraft:air",
@@ -850,18 +850,6 @@
       },
       {
         "state": "minecraft:polished_deepslate",
-        "landform": false
-      },
-      {
-        "state": "minecraft:stone_brick_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
-        "landform": false
-      },
-      {
-        "state": "minecraft:spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
-        "landform": false
-      },
-      {
-        "state": "minecraft:spruce_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
         "landform": false
       },
       {
@@ -2202,6 +2190,90 @@
       },
       {
         "state": "minecraft:lantern[hanging=false,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_quartz",
+        "landform": false
+      },
+      {
+        "state": "minecraft:quartz_pillar",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_quartz_slab[type=bottom,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=0,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=1,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_salt_flagstone",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_cold_edge",
+        "landform": false
+      },
+      {
+        "state": "minecraft:chiseled_quartz_block",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_quartz_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_salt_flagstone_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_quartz_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_salt_flagstone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_quartz_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_salt_flagstone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:diorite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:diorite_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:diorite_wall[east=none,north=low,south=low,up=false,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:diorite_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:diorite_wall[east=low,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:diorite_wall[east=low,north=none,south=none,up=false,waterlogged=false,west=low]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:diorite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=low]",
         "landform": false
       }
     ]

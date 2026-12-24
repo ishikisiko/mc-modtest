@@ -136,6 +136,8 @@ def export_court_assets(source: Path, out: Path):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(path.read_bytes())
     lighting = json.loads((source/'lighting.json').read_bytes())
+    stones = json.loads((source/'roads/palettes.json').read_bytes())
+    lighting['floors'].extend(palette[role] for palette in stones.values() for role in ('pave', 'band'))
     banks, names = [], {}
     catalog = CourtAssets({}, set(), {}, {}, lighting, Furnishings(source/'furnishings', lighting), banks, names)
     groups = component_groups(materials, profiles, lighting)

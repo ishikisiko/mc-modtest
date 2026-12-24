@@ -302,7 +302,7 @@
       272,
       320
     ],
-    "sha256": "a1aa6966c27ca9de74ca6e2b0d8c8dd6fa8c80030172e802722407c1baacbfd4"
+    "sha256": "e81331ba85bcb618cd9dc88a8a7ee0f455a0e260d1620043529d4185c59065f2"
   },
   "tiles": [],
   "preview_id": "lake_retreat-compact",
@@ -669,8 +669,8 @@
     ]
   },
   "form": {
-    "sha256": "0b9b1901ee6718eaff948fbb51fc536a33997de91e2329a5efb6816080a4aa79",
-    "runs": 125404,
+    "sha256": "9772fde15aad17364748b1898eaad96041a64a012313f008799da05a63cbe35e",
+    "runs": 127147,
     "materials": [
       {
         "state": "minecraft:air",
@@ -745,14 +745,6 @@
         "landform": false
       },
       {
-        "state": "minecraft:spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
-        "landform": false
-      },
-      {
-        "state": "minecraft:spruce_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]",
-        "landform": false
-      },
-      {
         "state": "yuanxian:scripture_shelf[facing=east,half=lower]",
         "landform": false
       },
@@ -790,10 +782,6 @@
       },
       {
         "state": "minecraft:polished_deepslate",
-        "landform": false
-      },
-      {
-        "state": "minecraft:stone_brick_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
         "landform": false
       },
       {
@@ -1146,6 +1134,78 @@
       },
       {
         "state": "yuanxian:sect_detail_095[shape=18]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_diorite",
+        "landform": false
+      },
+      {
+        "state": "minecraft:dark_prismarine",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_diorite_slab[type=bottom,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=0,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=1,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_wet_setts",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_shore_edge",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sea_lantern",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_wet_setts_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_wet_setts_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_wet_setts_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:polished_diorite_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_wet_setts_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:prismarine_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:prismarine_wall[east=none,north=low,south=low,up=false,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:prismarine_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:prismarine_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:prismarine_wall[east=low,north=none,south=none,up=true,waterlogged=false,west=none]",
         "landform": false
       }
     ]

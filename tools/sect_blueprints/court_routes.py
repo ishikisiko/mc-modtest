@@ -80,23 +80,23 @@ def validate_court(spec, foot, actual):
         if not walkable(p):
             raise ValueError(f'比试院或宗门道路缺落脚点或两格净空 {name} {p}')
 
-    def validate_walk(path, stairs):
+    def validate_walk(path):
         for a,b in zip(path,path[1:]):
             dx,dy,dz = (b[i]-a[i] for i in range(3))
             if dx==dz==0 and abs(dy)==1 and any(actual[tuple(p)].startswith('minecraft:ladder[') for p in (a,b)):
                 continue
             if abs(dx)+abs(dz)!=1 or abs(dy)>1:
                 raise ValueError(f'比试院通路不连续 {name} {a} {b}')
-            if dy and stairs:
+            if dy:
                 x,y,z = b if dy>0 else a
                 facing = DIRECTIONS[dx,dz] if dy>0 else DIRECTIONS[-dx,-dz]
                 tread = actual[x,y-1,z]
-                if not tread.startswith('minecraft:stone_brick_stairs[') or f'facing={facing},half=bottom' not in tread:
+                if '_stairs[' not in tread or f'facing={facing},half=bottom' not in tread:
                     raise ValueError(f'比试院接坡缺顺向的台阶 {name} {(x,y,z)}')
 
-    validate_walk(spec['approach'],True)
-    validate_walk(arena['from_entry'],False)
-    validate_walk(arena['path'][arena['join']:]+arena['door_path'][1:],True)
+    validate_walk(spec['approach'])
+    validate_walk(arena['from_entry'])
+    validate_walk(arena['path']+arena['door_path'][1:])
     for lift in arena['lifts']:
         gates, shaft = lift_cells(lift)
         facing = lift['facing']
@@ -111,4 +111,4 @@ def validate_court(spec, foot, actual):
         for path in lift['approaches']:
             if path[0] not in arena['path'] or not all(walkable(p) for p in path):
                 raise ValueError(f'升降台落台没有接上步行道 {name}')
-            validate_walk(path,True)
+            validate_walk(path)

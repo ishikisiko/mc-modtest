@@ -106,7 +106,7 @@
       40
     ],
     [
-      110,
+      108,
       34,
       37
     ],
@@ -141,7 +141,7 @@
       41
     ],
     [
-      110,
+      108,
       34,
       36
     ],
@@ -176,7 +176,7 @@
       42
     ],
     [
-      110,
+      108,
       34,
       35
     ],
@@ -187,13 +187,13 @@
     ],
     [
       104,
-      35,
+      34,
       38
     ],
     [
-      105,
-      33,
-      37
+      104,
+      34,
+      39
     ],
     [
       105,
@@ -301,7 +301,7 @@
       272,
       304
     ],
-    "sha256": "dd3b158090ef7ca7ae9a6ded080af0bb4f73eb6e197ebf63f2f84f51f8167601"
+    "sha256": "6bd7c6697b8e44c9026caff26793d4f0209b05b6cccd601d6943bed1a1a18c09"
   },
   "tiles": [],
   "preview_id": "valley_retreat-compact",
@@ -379,17 +379,17 @@
       ],
       [
         114,
-        35,
+        34,
         54
       ],
       [
         115,
-        35,
+        34,
         54
       ],
       [
         116,
-        35,
+        34,
         54
       ],
       [
@@ -399,17 +399,17 @@
       ],
       [
         118,
-        35,
+        36,
         54
       ],
       [
         119,
-        35,
+        36,
         54
       ],
       [
         120,
-        35,
+        36,
         54
       ],
       [
@@ -450,84 +450,84 @@
         38
       ],
       [
-        108,
+        109,
+        34,
+        38
+      ],
+      [
+        109,
         34,
         39
       ],
       [
-        108,
+        109,
         34,
         40
       ],
       [
-        108,
+        109,
         34,
         41
       ],
       [
-        108,
+        109,
         34,
         42
       ],
       [
-        108,
+        109,
         34,
         43
       ],
       [
-        108,
+        109,
         34,
         44
       ],
       [
-        108,
+        109,
         34,
         45
       ],
       [
-        108,
+        109,
         34,
         46
       ],
       [
-        108,
+        109,
         34,
         47
       ],
       [
-        108,
+        109,
         34,
         48
       ],
       [
-        108,
+        109,
         34,
         49
       ],
       [
-        108,
+        109,
         34,
         50
       ],
       [
-        108,
+        109,
         34,
         51
       ],
       [
-        108,
+        109,
         34,
         52
       ],
       [
-        108,
+        109,
         34,
         53
-      ],
-      [
-        108,
-        34,
-        54
       ],
       [
         109,
@@ -616,8 +616,8 @@
     ]
   },
   "form": {
-    "sha256": "db5ac66c218e8fbdad97b1eb391fad460bbd15578ea66339a91a452531259f3e",
-    "runs": 41498,
+    "sha256": "0eb1fe34c38dce1e2df080409b63d8505181638c134a620f030c7bc8aab0de02",
+    "runs": 45045,
     "materials": [
       {
         "state": "minecraft:air",
@@ -677,14 +677,6 @@
       },
       {
         "state": "minecraft:mud_bricks",
-        "landform": false
-      },
-      {
-        "state": "minecraft:stone_brick_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
-        "landform": false
-      },
-      {
-        "state": "minecraft:stone_brick_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
         "landform": false
       },
       {
@@ -1110,6 +1102,82 @@
       {
         "state": "minecraft:andesite",
         "landform": true
+      },
+      {
+        "state": "yuanxian:manor_town_grey_ashlar",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_sandstone_slab[type=bottom,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=0,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:low_street_lamp[facing=north,part=1,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_grey_setts",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:manor_town_grey_flagstone",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_grey_flagstone_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_sandstone_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_sandstone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_grey_flagstone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:smooth_sandstone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "yuanxian:road_grey_flagstone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=low,south=low,up=false,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=low,north=none,south=none,up=true,waterlogged=false,west=none]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=low,north=none,south=none,up=false,waterlogged=false,west=low]",
+        "landform": false
+      },
+      {
+        "state": "minecraft:sandstone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=low]",
+        "landform": false
       }
     ]
   },

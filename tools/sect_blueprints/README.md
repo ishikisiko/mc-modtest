@@ -4,7 +4,7 @@
 
 `terrain.bin.gz` 逐列记录高度、施工权重、地表索引和建筑保护位。`form.bin.gz` 依次记录局部 x、z、起始高度、跨度和材质索引，五项均为小端无符号 16 位整数。大体积山石由高度场施工，压缩分段记录局部挖填、水体和建筑。树木由生物群系生成。
 
-`grounding.py` 把已确认的形制接到外部地面，参数在 `blueprints/sects/grounding.json`。它从 `base_revision` 记录的提交读取原始形制，结果写回 `blueprints/sects/forms/`，重跑得到相同文件，需要 NumPy。各项参数的含义：
+`grounding.py` 把已确认的形制接到外部地面，参数在 `blueprints/sects/grounding.json`。它从 `base_revision` 记录的提交读取原始形制，在临时目录接地，再调用 `roads.py` 铺路，结果写回 `blueprints/sects/forms/`。需要 NumPy 和 Pillow。各项参数的含义：
 
 - `level` 是地块外的地面高度（局部坐标）。山门比它高的六套布局用 `route` 列出石阶的折向和格数，用 `pad` 给石阶加长地块。其余布局的山门与外面齐平。
 - 原始形制外圈的收边坡全部丢弃，改由外部地面平滑接入。建筑脚下、保留的水面和作者的山形不动，离边缘越近越跟随外部地面。
@@ -30,7 +30,11 @@
 
 云阙分宗有 2×2 升降台，云阙主宗有 3×3 升降台。右键操纵座可呼叫平台，登台后再次右键开动。移动的台面承托脚下与它接触的生物，玩家可以在上面走动或跳离。空手右键台面坐下，按潜行键可以随时起身。护门在停靠端开启。平台和目标停靠端随区块存档，井道受阻时会在碰到障碍前停住。
 
-`routines.py` 按成品方块从山门寻路，输出弟子走动的去处、逐格路线和山门以内的范围，写入 `src/main/resources/data/yuanxian/sect_routes/`。改了布局、室内设施或站位后要重新运行，`--check` 核对现有文件是否仍与布局一致。
+## 宗门道路与弟子路线
+
+`blueprints/sects/roads/palettes.json` 保存四套石材，布局同名文件按脚面坐标指定道路。听泉谷中主宗用方坪、直段和整跑石阶精确定位，其余布局用 `routes` 控制点和 `squares` 转角平台。带 `gallery` 的段落沿已建木廊、吊桥或水下通道铺设，保留梁架和各层标高。`road_network.py` 在同一列分别处理桥上、桥下和山腹的路，兼顾比试院入口、升降台、灯具和室内陈设。
+
+`routines.py` 按成品方块从山门寻路，输出弟子走动的去处、逐格路线和山门以内的范围，写入 `src/main/resources/data/yuanxian/sect_routes/`。地板、桥面、上半砖和可开的木门允许通行，高差须由顺向楼梯衔接。每间房的入口、经架、琳琅柜、比试台和外路口都要能从山门步行到达。改了布局、室内设施或站位后要重新运行，`--check` 核对现有文件是否仍与布局一致。
 
 ```bash
 PYTHONPATH=tools python3 -m sect_blueprints.grounding
