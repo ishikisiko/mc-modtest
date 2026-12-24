@@ -8,20 +8,25 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 
 DESIGN = 'docs/design/provincial-renovation/2026-12-08/'
 SOURCE = 'tools/province_capitals/gate_study'
 CITY_INPUTS = [
     *('src/main/resources/assets/yuanxian/' + directory for directory in ('blockstates', 'models/block', 'textures/block')),
     'src/main/resources/assets/yuanxian/font/brush.ttf',
-    'blueprints/province_capitals/renovation',
+    'src/main/resources/data/yuanxian/market/catalog.json',
+    'blueprints/province_capitals/renovation', 'blueprints/province_capitals/quarters',
+    'blueprints/province_capitals/blueprint_plan/road_surfaces.json',
+    'blueprints/province_capitals/regional/v2/cities',
+    'blueprints/lord_manors/native_trees.json', 'blueprints/lord_manors/town_materials.json',
+    'blueprints/worldplan/rules_v11.json', 'config/roads/prototype.json', 'gradle.properties',
     *(DESIGN + file for file in ('gates/gates.json', 'donghuang-enclosure.zip', 'town-studies.zip', 'landmarks.zip')),
 ]
 PATHS = [
-    SOURCE, 'tools/province_capitals/renovation', 'tools/province_capitals/web_review',
-    'tools/province_capitals/vegetation.py', 'tools/lord_manors/town_materials.py',
-    'tools/province_capitals/game', 'tools/province_capitals/blueprint_plan/nbt_entities.py',
-    'tools/province_capitals/central/game_models.py', 'tools/buildgen', 'tools/runtime_resources',
+    # 改稿由当前源码施工，州城和府邸的生成器有改动就重新发布。
+    'tools/province_capitals', 'tools/lord_manors', 'tools/npcgen/street_roles.py',
+    'tools/buildgen', 'tools/runtime_resources',
     'tools/qianji', 'tools/gen_town_maps.py', 'tools/gen_meridian_figure.py', 'tools/road_port_sources.py',
     'tools/combat_preview/item_model.py','tools/combat_preview/env.py','tools/combat_preview/sheets.py','tools/combat_data.py',
     'tools/json_to_nbt.py', 'tools/release_resources.py', 'tools/web/three.min.js', 'tools/web/OrbitControls.js',
@@ -75,7 +80,17 @@ def prepare(commit, inputs, public):
 
 def publish(inputs, public):
     commit = subprocess.check_output(['git', 'rev-parse', 'refs/heads/main'], text=True).strip()
-    target = prepare(commit, inputs, public)
+    key = identify(commit, inputs)
+    failed = public / 'town-builds/failed.json'
+    # 生成一次要占用几分钟处理器。同一份输入失败后，一小时内不再重试。
+    if failed.is_file() and json.loads(failed.read_text())['inputs'] == key and time.time() - failed.stat().st_mtime < 3600:
+        raise SystemExit('这份输入刚生成失败，修正后会立即重试：' + key)
+    try:
+        target = prepare(commit, inputs, public)
+    except subprocess.CalledProcessError:
+        failed.write_text(json.dumps(dict(commit=commit, inputs=key)))
+        raise
+    failed.unlink(missing_ok=True)
     current = public / 'towns'
     if current.resolve() == target:
         return

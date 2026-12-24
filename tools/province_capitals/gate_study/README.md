@@ -12,7 +12,7 @@ python3 tools/province_capitals/gate_study/build.py <两城改造前的正式设
 
 ## 工作台自动发布
 
-发布主机的 `yuanxian-town-preview.timer` 每两分钟检查本机 main、设施模板、发行包和原版资源。输入有变化时，工具取出对应提交，一次发布七城正式预览、两城改稿、门楼近景和材质。工作台一直使用[整城入口](https://assets.ishiki333hhh.win/previews/towns/whole.html)。每一版网页从自己的版本目录载入数据。生成失败时，入口继续提供上一版，定时器在下一轮重试。
+发布主机的 `yuanxian-town-preview.timer` 每两分钟检查本机 main、设施模板、发行包和原版资源。输入有变化时，工具取出对应提交，一次发布七城正式预览、两城改稿、门楼近景和材质。工作台一直使用[整城入口](https://assets.ishiki333hhh.win/previews/towns/whole.html)。每一版网页从自己的版本目录载入数据。生成失败时，入口继续提供上一版。输入有改动后立即重试，同一份输入每小时重试一次。生成器读取新的配置或蓝图时，把文件加进 `publish.py` 的 `CITY_INPUTS`，发布只打包清单里的文件。
 
 主机配置文件 `~/.config/yuanxian-town-preview.json` 保存四个绝对路径。`donors` 指向改造前的两城正式设施目录，`jar` 指向正式画面使用的源仙发行包，可以是单个 JAR，也可以是带 `mods`、`config` 的整包目录。发布主机填 `reports/yx-push/current/bundle`，每次推送新版后城镇预览随之更新。`vanilla` 指向原版客户端包，`public` 指向静态站的 `www/previews`。更换上游设施或发行包后，定时器也会重新生成。运行需要 Python 3.11 或以上、NumPy、Pillow 和 Git。服务文件中的工作目录与 Python 路径使用当前发布主机的位置。
 
