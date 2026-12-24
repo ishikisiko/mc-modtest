@@ -95,7 +95,8 @@ public final class DungeonPlanner {
                 }
                 var origin = new BlockPos(site.x(),site.floor()-form.entry().getY(),site.z());
                 selected.add(new DungeonLayout.Site(id,region.id(),group,form,origin,site.rotation(),
-                        form.radius()+limits.skirt(),origin.getY()-limits.foundation(),site.approach(),objectives));
+                        form.radius()+limits.skirt(),origin.getY()-limits.foundation(),site.approach(),objectives,
+                        DungeonLayout.planRooms(form, world.seed(), id)));
             }
         }
         return new DungeonLayout(rules,selected);

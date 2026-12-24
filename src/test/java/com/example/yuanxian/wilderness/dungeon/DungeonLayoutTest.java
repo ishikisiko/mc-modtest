@@ -126,13 +126,13 @@ class DungeonLayoutTest {
             if (form.layout().equals("rift")) {
                 // 种子 0 的东海断谷原来在第 59、60 层残留海水。
                 int column = grid.offset(-3,23);
-                for (int y = 59; y <= 60; y++) {
+                for (int y = form.entry().getY() - 11; y <= form.entry().getY() - 10; y++) {
                     assertEquals(0, grid.state(column + 4 + 2 * (y - grid.start(column))));
                 }
             }
             if (form.layout().equals("well")) {
                 int column = grid.offset(11,23);
-                for (int y = 59; y <= 70; y++) {
+                for (int y = form.entry().getY() - 11; y <= form.entry().getY(); y++) {
                     int state = grid.state(column + 4 + 2 * (y - grid.start(column)));
                     assertEquals("yuanxian:dungeon_aqua", form.palette().get(state));
                 }
@@ -147,9 +147,9 @@ class DungeonLayoutTest {
             for (int lane = -2; lane <= 2; lane++) {
                 // 实机曾在桥头铜桩、上闸转角和藏楼檐柱处被挡住。
                 switch (form.layout()) {
-                    case "rift" -> assertPassage(form, grid, lane, 46, 14, null);
-                    case "tide" -> assertPassage(form, grid, 3, 56, 7 + lane, "west");
-                    case "spire" -> assertPassage(form, grid, -13, 50, 10 + lane, "east");
+                    case "rift" -> assertPassage(form, grid, lane, form.entry().getY()-24, 14, null);
+                    case "tide" -> assertPassage(form, grid, 3, form.entry().getY()-14, 7 + lane, "west");
+                    case "spire" -> assertPassage(form, grid, -13, form.entry().getY()-20, 10 + lane, "east");
                 }
             }
         }
@@ -164,6 +164,31 @@ class DungeonLayoutTest {
         if (uphill == null) assertEquals("minecraft:air", state);
         else assertTrue(state.startsWith("yuanxian:dungeon_carved_") && state.contains("facing=" + uphill), state);
         for (int dy = 1; dy <= 3; dy++) assertEquals(0, grid.state(feet + 2 * dy));
+    }
+
+    @Test void tombRoomCountAndPhysicalBranchesUseTheSameSeededPlan() throws Exception {
+        for (var form : preset("cultivation_small").dungeons.tombs()) {
+            int baseline = form.expansion().original();
+            var counts = new HashSet<Integer>();
+            for (int seed = 0; seed < 32; seed++) {
+                var plan = DungeonLayout.planRooms(form, seed, "donghuang_tomb_1");
+                assertEquals(plan, DungeonLayout.planRooms(form, seed, "donghuang_tomb_1"));
+                var open = plan.open().stream().map(DungeonRules.Room::id).collect(Collectors.toSet());
+                assertTrue(open.size() * 2 >= baseline * 3 && open.size() <= baseline * 3);
+                counts.add(open.size());
+                assertTrue(open.containsAll(form.objectives()));
+                assertTrue(open.contains("boss"));
+                for (var wing : form.expansion().wings()) {
+                    assertEquals(!open.contains(wing.room()), plan.closed().contains(wing));
+                    if (open.contains(wing.room()) && !wing.parent().isEmpty()) assertTrue(open.contains(wing.parent()));
+                }
+            }
+            assertTrue(counts.size() > 1);
+            var boss = form.room("boss");
+            assertEquals(List.of(List.of(DungeonRules.Guard.parse("@corpse"))), boss.waves());
+            assertTrue(boss.automatic(boss.marker().above()));
+            assertTrue(boss.contains(form.chest(form.red().get(1)).pos(), 0));
+        }
     }
 
     @Test void lampDrawsNeverRepeatEitherRoomAcrossTheTwelveOrderedPairsOfTombs() throws Exception {

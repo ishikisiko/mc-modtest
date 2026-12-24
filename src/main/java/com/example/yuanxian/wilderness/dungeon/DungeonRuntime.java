@@ -106,7 +106,7 @@ public final class DungeonRuntime {
         if (notify) DungeonSignals.refresh(level,site,progress);
         for (ServerPlayer player : players) {
             var pos = site.local(player.blockPosition());
-            for (var room : site.form().rooms()) {
+            for (var room : site.rooms()) {
                 if (!room.contains(pos,0)) continue;
                 var fight = progress.fights.get(room.id());
                 if (fight != null && !fight.paused) break;
@@ -231,7 +231,7 @@ public final class DungeonRuntime {
                 || !player.canInteractWithBlock(event.getPos(),1)) return;
         var pos = site.local(event.getPos());
         if (site.form().number(pos) != 0) return;
-        for (Room room : site.form().rooms()) {
+        for (Room room : site.rooms()) {
             if (!room.marker().equals(pos) && !room.atRelic(pos)) continue;
             var data = DungeonData.get(level);
             start(level,site,room,data.visit(site.id()),data,layout(level).rules().combat(),player,true);
@@ -283,7 +283,7 @@ public final class DungeonRuntime {
         if (site == null) return directions(player);
         var state = DungeonData.get(player.serverLevel()).visit(site.id());
         var visitor = state.visitor(player.getUUID());
-        player.sendSystemMessage(Component.literal(site.title()+" · 已完成 "+visitor.victories.size()+" 处。"
+        player.sendSystemMessage(Component.literal(site.title()+" · 已完成 "+visitor.victories.size()+"/"+site.rooms().size()+" 处。"
                 +"右击各处印石可补战，使用 /yuanxian dungeon invite 玩家名 邀请同行。"));
         if (site.form().lampGuard() != null)
             player.sendSystemMessage(Component.literal(DungeonSignals.clues(site,state,player.getUUID())));

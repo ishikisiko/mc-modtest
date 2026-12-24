@@ -163,7 +163,7 @@ def relocate(g, source, room, slot):
     cx, cz = (u + right) // 2, (t + back) // 2
     x, y, z, turn = slot
     octagon = room["id"] in ("grave", "kiln")
-    rx, rz = (10, 11) if turn % 2 and not octagon else (11, 10)
+    rx, rz = (11, 12) if turn % 2 and not octagon else (12, 11)
     tomb.chamber(g, x, y, z, rx, rz, 11, octagon)
     point = paste(
         g, source, [u, v - 1, t, right, v + 10, back], turn, (x, y, z), (cx, v, cz)
@@ -374,6 +374,22 @@ def lamp_routes(g, form, walk):
         distances_by_room[start] = {key: steps[p] for key, p in points.items()}
         if start != "well":
             continue
+        # 每个战区至少有一条只经过自身及其上游支室的路线。抽掉其余支室不能切断主墓或印石。
+        seals = {}
+        allowed = {"": set()}
+        for wing in form["expansion"]["wings"]:
+            key = wing["room"]
+            allowed[key] = allowed[wing["parent"]] | {key}
+            x0, y0, z0, x1, y1, z1 = wing["seal"]
+            for pos in walk[0]:
+                x, y, z = pos
+                if x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1:
+                    seals[pos] = key
+        for key, pos in points.items():
+            while pos is not None:
+                if pos in seals and seals[pos] not in allowed.get(key, ()):
+                    raise ValueError(("通路被随机支室截断", form["layout"], key, seals[pos], pos))
+                pos = parent[pos]
         for room in form["rooms"]:
             key = room["id"]
             if key not in arms:
@@ -402,11 +418,13 @@ def lamp_routes(g, form, walk):
 
 
 def layouts(source, raw):
+    from . import tomb_depths
+
     spec = json.loads((components.AUTHOR / "tomb_layouts.json").read_text())
     # 箱号按稀有度固定；移动整间屋子时沿用原房间的战果条件和箱号。
     source.treasure.sort(key=lambda box: TIERS.index(box["tier"]))
     base, form = base_layout(source, raw, spec)
-    yield base, form, components.profiles(base)
+    yield tomb_depths.extend(base, form, components.profiles(base), spec["depths"], 0)
     shell = surface(source, spec["depth"])
     for layout in spec["layouts"]:
         slots = layout["rooms"]
@@ -419,4 +437,4 @@ def layouts(source, raw):
             )
         ):
             raise ValueError(("守灯房必须按西、东两侧各排一半", layout["id"]))
-        yield create(source, shell, raw, layout)
+        yield tomb_depths.extend(*create(source, shell, raw, layout), spec["depths"], layout["crypt_turn"])

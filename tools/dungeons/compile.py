@@ -146,6 +146,7 @@ def encode_site(layers, grids, margin, out):
                     for key in (
                         "layout",
                         "layout_name",
+                        "expansion",
                         "objectives",
                         "routes",
                         "signals",

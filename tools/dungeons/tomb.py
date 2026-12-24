@@ -724,7 +724,7 @@ def second_level(g):
     for s in (-1, 1):
         x = s * 40
         for z in (-9, 19, 47):
-            chamber(g, x, 19, z, 11, 10, 11, z == 47)
+            chamber(g, x, 19, z, 12, 11, 12, z == 47)
         for z in (-9, 19):
             link(g, x, z + 9, x, z + 19, 19, 3, 7)
         link(g, s * 16, 26, s * 30, 26, 19, 2, 6)
@@ -857,7 +857,7 @@ def great_tomb(g):
     # 主殿下沉一层，凭叠涩拱券与横梁缩小顶部跨度。
     chamber(g, 0, 4, -27, 19, 18, 13)
     for s in (-1, 1):
-        chamber(g, s * 34, 4, -28, 9, 11, 11)
+        chamber(g, s * 34, 4, -28, 10, 13, 12)
         link(g, s * 17, -28, s * 28, -28, 4, 3, 8)
         for j in (-1, 1):
             for i in (-1, 1):

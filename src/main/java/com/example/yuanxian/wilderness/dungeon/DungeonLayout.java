@@ -12,6 +12,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.SplittableRandom;
 
@@ -19,8 +21,33 @@ import java.util.SplittableRandom;
 public final class DungeonLayout {
     public enum Approach { LAND, SHORE, WATER }
 
+    public record RoomPlan(List<DungeonRules.Room> open, List<DungeonRules.Wing> closed) {}
+
+    /** 一座古陵只抽一次。向外扩展时只从已有入口的支室中挑选，区块生成顺序不影响结果。 */
+    static RoomPlan planRooms(DungeonRules.Form form, long seed, String siteId) {
+        var expansion = form.expansion();
+        if (expansion == null) return new RoomPlan(form.rooms(), List.of());
+        var random = new SplittableRandom(WildernessRules.mix(seed ^ WildernessRules.mix(siteId.hashCode())
+                ^ WildernessRules.mix(form.layout().hashCode())));
+        int target = random.nextInt(expansion.minimum(), expansion.maximum() + 1);
+        var closed = new ArrayList<>(expansion.wings());
+        var opened = new HashSet<String>();
+        while (form.rooms().size() - closed.size() < target) {
+            var doors = closed.stream().filter(w -> w.parent().isEmpty() || opened.contains(w.parent())).toList();
+            var chosen = doors.get(random.nextInt(doors.size()));
+            opened.add(chosen.room());
+            closed.remove(chosen);
+        }
+        var blocked = new HashSet<String>();
+        for (var wing : closed) blocked.add(wing.room());
+        var open = form.rooms().stream().filter(room -> !blocked.contains(room.id())).toList();
+        return new RoomPlan(open, List.copyOf(closed));
+    }
+
     public record Site(String id, String region, int group, DungeonRules.Form form, BlockPos origin,
-                       Rotation rotation, int radius, int minimumY, Approach approach, List<String> objectives) {
+                       Rotation rotation, int radius, int minimumY, Approach approach, List<String> objectives,
+                       RoomPlan chambers) {
+        public List<DungeonRules.Room> rooms() { return chambers.open(); }
         public String title() {
             String label = form.title() + (group == 1 ? "（甲）" : "（乙）");
             return form.lampGuard() == null ? label : label + " · " + form.layoutName();
@@ -134,6 +161,11 @@ public final class DungeonLayout {
             row.addProperty("structure",site.form().id());
             row.addProperty("layout",site.form().layout());
             row.addProperty("layout_name",site.form().layoutName());
+            row.addProperty("room_count", site.rooms().size());
+            if (site.form().expansion() != null) {
+                row.addProperty("original_rooms", site.form().expansion().original());
+                row.add("rooms", WorldPlanRules.JSON.toJsonTree(site.rooms().stream().map(DungeonRules.Room::id).toList()));
+            }
             row.addProperty("group",site.group());
             row.addProperty("name",site.title());
             row.addProperty("shared_chests",site.sharedChests().size());

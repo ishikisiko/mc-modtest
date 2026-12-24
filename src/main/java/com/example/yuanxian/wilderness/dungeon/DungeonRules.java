@@ -93,6 +93,36 @@ public final class DungeonRules {
     }
     public record Chest(String name, String tier, BlockPos pos, int face) {}
     public record FlagCell(BlockPos pos, int raised, int lowered) {}
+    /** 一间支室及其入口所占的局部空间。parent 为空时直接与大厅相通。 */
+    public record Wing(String room, String parent, List<Integer> seal) {
+        public Wing {
+            seal = List.copyOf(seal);
+            if (seal.size() != 6 || parent == null) throw new IllegalArgumentException("古陵支室缺少边界或上游入口");
+            for (int i = 0; i < 3; i++) if (seal.get(i) > seal.get(i + 3))
+                throw new IllegalArgumentException("古陵支室边界颠倒 " + room);
+        }
+    }
+    public record Expansion(int original, int minimum, int maximum, List<Wing> wings) {
+        public Expansion { wings = List.copyOf(wings); }
+
+        void check(Form form) {
+            var seen = new HashSet<String>();
+            if (original < 1 || minimum < form.rooms().size() - wings.size()
+                    || minimum > maximum || maximum > form.rooms().size())
+                throw new IllegalArgumentException("古陵开室数量无效 " + form.layout());
+            for (Wing wing : wings) {
+                if (!wing.parent().isEmpty() && !seen.contains(wing.parent()) || !seen.add(wing.room()))
+                    throw new IllegalArgumentException("古陵支室入口无效 " + wing.room());
+                var room = form.room(wing.room());
+                var area = wing.seal();
+                if (!room.boxes().isEmpty() || room.boss() || form.objectives().contains(room.id())
+                        || area.get(0) < form.origin().get(0) || area.get(2) < form.origin().get(1) || area.get(1) < 0
+                        || area.get(3) >= form.origin().get(0) + form.size().get(0)
+                        || area.get(5) >= form.origin().get(1) + form.size().get(2) || area.get(4) >= form.size().get(1))
+                    throw new IllegalArgumentException("古陵支室越界或包含必经目标 " + room.id());
+            }
+        }
+    }
     public record Form(String id, String layout, String layoutName, String title, String boss, int routeCount,
                        List<String> objectives, List<Integer> routes, List<String> secret,
                        List<Integer> red, List<Integer> study, List<Map<Integer,String>> sharedChests,
@@ -100,7 +130,7 @@ public final class DungeonRules {
                        Guard lampGuard, Map<String,List<BlockPos>> signals, Map<String,List<FlagCell>> standards,
                        List<Room> rooms, BlockPos entry, List<Chest> chests,
                        List<Integer> size, List<Integer> origin, List<String> palette,
-                       String columnsSha256, int blockCount) {
+                       String columnsSha256, int blockCount, Expansion expansion) {
         public Form {
             objectives = List.copyOf(objectives);
             routes = List.copyOf(routes);
@@ -138,6 +168,8 @@ public final class DungeonRules {
             if (!layout.matches("[a-z0-9_]+") || layoutName.isBlank())
                 throw new IllegalArgumentException("古迹布局名称无效 " + id);
             if (lampGuard != null) {
+                if (expansion == null) throw new IllegalArgumentException("古陵未配置深层墓室");
+                expansion.check(this);
                 int side = objectives.size()/2;
                 if (side < 2 || objectives.size() != side*2 || new HashSet<>(objectives).size() != objectives.size()
                         || routes.size() != side*side || routes.stream().anyMatch(length -> length <= 0)
@@ -181,12 +213,12 @@ public final class DungeonRules {
     }
     private record TombLayout(String layout, String layoutName, List<String> objectives, List<Integer> routes,
                               List<Room> rooms, Map<String,List<BlockPos>> signals, List<Chest> chests,
-                              String columnsSha256, int blockCount) {
+                              String columnsSha256, int blockCount, Expansion expansion) {
         Form apply(Form base) {
             return new Form(base.id(), layout, layoutName, base.title(), base.boss(), base.routeCount(), objectives,
                     routes, base.secret(), base.red(), base.study(), base.sharedChests(), base.supplies(), base.drops(),
                     base.lampGuard(), signals, base.standards(), rooms, base.entry(), chests, base.size(), base.origin(),
-                    base.palette(), columnsSha256, blockCount);
+                    base.palette(), columnsSha256, blockCount, expansion);
         }
     }
     private record Catalog(int schema, Placement placement, Combat combat, List<Form> forms,

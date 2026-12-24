@@ -249,7 +249,7 @@
     {
       "id": "tomb",
       "route_count": 2,
-      "boss": "负棺石君",
+      "boss": "镇陵尸王",
       "objectives": ["camp", "library", "grave", "sluice", "garden", "kiln"],
       "secret": ["east", "west"],
       "red": [16, 17, 15],
@@ -398,11 +398,11 @@
         },
         {
           "id": "boss",
-          "name": "主墓祭台",
+          "name": "镇棺殿",
           "bounds": [-18, 4, -44, 18, 14, -10],
           "band": 2,
           "waves": [
-            ["@stele_guardian"]
+            ["@corpse"]
           ],
           "activation": "touch",
           "relic": [-3, 8, -43, 3, 10, -40]

@@ -39,7 +39,7 @@ final class DungeonSignals {
     }
 
     static void refresh(ServerLevel level, Site site, DungeonProgress state) {
-        for (Room room : site.form().rooms()) {
+        for (Room room : site.rooms()) {
             if (state.cleared.contains(room.id())) extinguish(level,site.block(room.marker()));
         }
         site.form().standards().forEach((key,changes) -> {
@@ -77,7 +77,11 @@ final class DungeonSignals {
     }
 
     static void guide(Site site, BlockPos pos, DungeonProgress progress, ServerPlayer player) {
-        if (site.form().lampGuard() != null && (site.form().room("offering").contains(pos,0)
+        if (site.form().lampGuard() != null && site.form().room("antechamber").contains(pos,0)) {
+            DungeonRuntime.hint(player, progress.canSummon(site, player.getUUID())
+                    ? "沿石棺前的铜边石阶下行，穿过宿卫殿就到镇陵尸王的墓室。"
+                    : clues(site,progress,player.getUUID()));
+        } else if (site.form().lampGuard() != null && (site.form().room("offering").contains(pos,0)
                 || site.form().room("well").contains(pos,0) || site.form().room("boss").contains(pos,0))) {
             if (!progress.canSummon(site,player.getUUID())) DungeonRuntime.hint(player,clues(site,progress,player.getUUID()));
         } else if (pos.distSqr(site.form().entry()) <= 64) {

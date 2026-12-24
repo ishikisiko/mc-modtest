@@ -1,5 +1,25 @@
 {
   "depth": 24,
+  "depths": {
+    "added_percent": [50, 200],
+    "drop": 40,
+    "antechamber": {"name":"前殿石棺","waves":[["+stele_guardian"]]},
+    "halls": [
+      {"id":"spirit_gate","name":"引魂石门","waves":[["corpse","bone_archer","corpse"]]},
+      {"id":"funeral_procession","name":"送葬行廊","waves":[["mirror_wraith","corpse"],["bone_archer","bone_archer"]]},
+      {"id":"copper_lake","name":"沉铜池","waves":[["corpse","corpse","ember_toad"]]},
+      {"id":"scribe_hall","name":"校书大堂","waves":[["bone_archer","mirror_wraith"],["+corpse"]]},
+      {"id":"burial_guard","name":"宿卫殿","waves":[["bone_archer","corpse","bone_archer"],["+stele_guardian"]]}
+    ],
+    "wings": [
+      {"name":"悬棺室","waves":[["corpse","corpse"],["bone_archer"]]},
+      {"name":"藏简室","waves":[["mirror_wraith","bone_archer"]]},
+      {"name":"守灵台","waves":[["+corpse","corpse"]]},
+      {"name":"长明灯渠","waves":[["bone_archer","bone_archer","corpse"]]},
+      {"name":"殉兵冢","waves":[["corpse","bone_archer"],["corpse","corpse"]]},
+      {"name":"封印石窟","waves":[["stele_guardian","mirror_wraith"]]}
+    ]
+  },
   "base": {"id":"well","name":"照井环陵"},
   "layouts": [
     {

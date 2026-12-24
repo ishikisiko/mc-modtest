@@ -78,7 +78,23 @@ public final class DungeonPlacement {
                 }
             }
         }
+        for (var wing : site.chambers().closed()) leaveRock(site, wing, chunk, cursor);
         DungeonSignals.place(site,chunk);
+    }
+
+    /** 空室也属于模板的显式空气，未抽到的支室连同入口整段回填，严格裁切在当前区块内。 */
+    private static void leaveRock(DungeonLayout.Site site, DungeonRules.Wing wing, ChunkAccess chunk,
+                                  BlockPos.MutableBlockPos cursor) {
+        var bounds = wing.seal();
+        BlockPos a = site.block(cursor.set(bounds.get(0), bounds.get(1), bounds.get(2)));
+        BlockPos b = site.block(cursor.set(bounds.get(3), bounds.get(4), bounds.get(5)));
+        var pos = chunk.getPos();
+        int x0 = Math.max(pos.getMinBlockX(), Math.min(a.getX(), b.getX()));
+        int x1 = Math.min(pos.getMaxBlockX(), Math.max(a.getX(), b.getX()));
+        int z0 = Math.max(pos.getMinBlockZ(), Math.min(a.getZ(), b.getZ()));
+        int z1 = Math.min(pos.getMaxBlockZ(), Math.max(a.getZ(), b.getZ()));
+        for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
+            for (int y = a.getY(); y <= b.getY(); y++) put(chunk, cursor.set(x,y,z), Blocks.TUFF.defaultBlockState());
     }
 
     // The template already has the correct rotation. Only this instance changes, never its shared palette.
