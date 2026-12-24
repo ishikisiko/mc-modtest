@@ -38,8 +38,52 @@ public final class StreetCrowd {
     private static final RenderType LAYER = RenderType.entityCutoutNoCull(ID.withPath("textures/entity/street_crowd.png"));
     private static final Map<String, List<Figure>> SCENES = new HashMap<>();
     private static List<Rig> models = List.of();
+    /** 行人、脚夫和守卫的外观编号，次序见 tools/npcgen/street_roles.py。其余的人守着摊位或坐着。 */
+    private static final java.util.Set<Integer> WALKERS = java.util.Set.of(0, 1, 2, 3, 15, 16, 17);
+    private static final int STREET_REACH = 9, MEASURES_PER_FRAME = 4;
 
-    private record Figure(float x, float y, float z, int turn, float size, int span, Rig rig) {}
+    private static final class Figure {
+        final float x, y, z, size;
+        final int turn, span;
+        final boolean walker;
+        final Rig rig;
+        /** 沿朝向前后各能走多远，按现场方块量一次。 */
+        float ahead, behind;
+        boolean measured;
+
+        Figure(float x, float y, float z, int turn, float size, int span, boolean walker, Rig rig) {
+            this.x = x; this.y = y; this.z = z; this.turn = turn; this.size = size;
+            this.span = span; this.walker = walker; this.rig = rig;
+            ahead = behind = span;
+        }
+
+        float amplitude() { return (ahead + behind) / 2; }
+
+        void measure(net.minecraft.world.level.Level level, double wx, double wy, double wz) {
+            int dx = turn == 1 ? 1 : turn == 3 ? -1 : 0, dz = turn == 0 ? 1 : turn == 2 ? -1 : 0;
+            if (!level.hasChunkAt(BlockPos.containing(wx + STREET_REACH, wy, wz + STREET_REACH))
+                    || !level.hasChunkAt(BlockPos.containing(wx - STREET_REACH, wy, wz - STREET_REACH))) return;
+            ahead = Math.max(span, free(level, wx, wy, wz, dx, dz));
+            behind = Math.max(span, free(level, wx, wy, wz, -dx, -dz));
+            // 只有一两步余地时，原地站着比来回挪动自然。
+            if (span == 0 && ahead + behind < 4) ahead = behind = 0;
+            measured = true;
+        }
+
+        private static float free(net.minecraft.world.level.Level level, double x, double y, double z, int dx, int dz) {
+            for (int i = 1; i <= STREET_REACH; i++) {
+                if (!street(level, x + dx * i, y, z + dz * i)) return Math.max(0, i - 1.5f);
+            }
+            return STREET_REACH;
+        }
+
+        private static boolean street(net.minecraft.world.level.Level level, double x, double y, double z) {
+            var body = new AABB(x - .35, y + .1, z - .35, x + .35, y + 1.8, z + .35);
+            var sole = new AABB(x - .1, y - .15, z - .1, x + .1, y + .05, z + .1);
+            return level.noCollision(body) && !level.noCollision(sole)
+                    && level.getFluidState(BlockPos.containing(x, y + .1, z)).isEmpty();
+        }
+    }
 
     /** 每套外观只烘焙一次。手肘和坐姿由模型给出，只有会动的关节需要在换人时还原。 */
     private record Rig(ModelPart root, ModelPart head, ModelPart leftArm, ModelPart rightArm,
@@ -96,7 +140,7 @@ public final class StreetCrowd {
                 if (turn > 3 || look >= models.size() || size <= 0 || size > 1 || span > 4) {
                     throw new IOException("街市人物参数无效：" + i);
                 }
-                people.add(new Figure(x, y, z, turn, size, span, models.get(look)));
+                people.add(new Figure(x, y, z, turn, size, span, WALKERS.contains(look), models.get(look)));
             }
             if (in.read() != -1) throw new IOException("街市人物表末尾有冗余数据");
             return List.copyOf(people);
@@ -120,12 +164,18 @@ public final class StreetCrowd {
         var buffers = minecraft.renderBuffers().bufferSource();
         double clock = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         VertexConsumer out = null;
+        int measures = MEASURES_PER_FRAME;
         for (Figure person : SCENES.computeIfAbsent(region, StreetCrowd::load)) {
             double x = origin.getX()+person.x, y = origin.getY()+person.y, z = origin.getZ()+person.z;
             if (camera.distanceToSqr(x,y,z) > 56*56) continue;
             double time = clock + person.x*17 + person.z*11;
-            double cycle = time*.047 / Math.max(1, person.span);
-            double shift = Math.sin(cycle)*person.span;
+            if (person.walker && !person.measured && measures > 0) {
+                measures--;
+                person.measure(level, x, y, z);
+            }
+            float span = person.amplitude();
+            double cycle = time*.047 / Math.max(1, span);
+            double shift = Math.sin(cycle)*span + (person.ahead - person.behind)/2;
             if (person.turn%2 == 0) z += person.turn == 0 ? shift : -shift;
             else x += person.turn == 1 ? shift : -shift;
             if (camera.distanceToSqr(x,y+1,z) < 1.1 || !event.getFrustum().isVisible(new AABB(x-.7,y-.2,z-.7,x+.7,y+2.6,z+.7))) continue;
@@ -133,10 +183,10 @@ public final class StreetCrowd {
             if (!level.hasChunkAt(head)) continue;
             if (out == null) out = buffers.getBuffer(LAYER);
             int light = LevelRenderer.getLightColor(level,head);
-            float walk = person.span == 0 ? 0 : (float)(Math.sin(time*.29)*Math.abs(Math.cos(cycle)));
+            float walk = span == 0 ? 0 : (float)(Math.sin(time*.29)*Math.abs(Math.cos(cycle)));
             poses.pushPose();
             poses.translate(x-camera.x, y-camera.y+Math.abs(walk)*.03, z-camera.z);
-            float turn = person.span == 0 ? 0 : (float)(90 - 90*Math.tanh(8*Math.cos(cycle)));
+            float turn = span == 0 ? 0 : (float)(90 - 90*Math.tanh(8*Math.cos(cycle)));
             poses.mulPose(Axis.YP.rotationDegrees(person.turn*90 + turn));
             person.rig.draw(poses, out, light, time, walk, person.size);
             poses.popPose();

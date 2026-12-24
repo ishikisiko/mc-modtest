@@ -123,7 +123,7 @@ final class AvatarPlanner {
         return (float) Math.floorMod(mix(personId ^ 0x5bd1e995), 360L);
     }
 
-    private static boolean spaced(BlockPos c, Collection<BlockPos> occupied) {
+    static boolean spaced(BlockPos c, Collection<BlockPos> occupied) {
         for (BlockPos o : occupied) {
             if (o.getY() == c.getY()
                     && Math.max(Math.abs(o.getX() - c.getX()), Math.abs(o.getZ() - c.getZ())) < MIN_SPACING) {

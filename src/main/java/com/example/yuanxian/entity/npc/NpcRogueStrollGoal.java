@@ -7,22 +7,24 @@ import net.minecraft.world.phys.Vec3;
 
 /** Wander around the saved birthplace, with ordinary navigation back after displacement. */
 final class NpcRogueStrollGoal extends WaterAvoidingRandomStrollGoal {
+    /** 两次走动之间平均歇四秒左右。 */
+    private static final int REST_TICKS = 80;
     private final NpcEntity npc;
     private boolean returning;
     private Vec3 start;
     NpcRogueStrollGoal(NpcEntity npc, double speed) { super(npc, speed); this.npc = npc; }
     @Override public boolean canUse() {
         if (npc.conversationPaused() || npc.getTarget() != null) return false;
-        if (npc.isTemporaryRogue() && npc.rogueAnchor() != null && !inside(npc.position())) {
-            Vec3 pos = getPosition();
-            if (pos == null) return false;
-            wantedX = pos.x; wantedY = pos.y; wantedZ = pos.z;
-            return true;
-        }
-        return super.canUse();
+        if (npc.rogueAnchor() == null) return super.canUse();
+        // 原版在 32 格外没有玩家时会停掉闲逛，远远看去就是一排站着不动的人，所以这里自行抽签。
+        if (npc.isVehicle() || inside(npc.position()) && npc.getRandom().nextInt(reducedTickDelay(REST_TICKS)) != 0) return false;
+        Vec3 pos = getPosition();
+        if (pos == null) return false;
+        wantedX = pos.x; wantedY = pos.y; wantedZ = pos.z;
+        return true;
     }
     @Override protected Vec3 getPosition() {
-        if (!npc.isTemporaryRogue() || npc.rogueAnchor() == null) return super.getPosition();
+        if (npc.rogueAnchor() == null) return super.getPosition();
         if (!inside(npc.position())) {
             var anchor = Vec3.atBottomCenterOf(npc.rogueAnchor());
             if (npc.level().hasChunkAt(npc.rogueAnchor())) return anchor;
@@ -33,7 +35,7 @@ final class NpcRogueStrollGoal extends WaterAvoidingRandomStrollGoal {
     }
     @Override public void start() {
         start = npc.position();
-        if (!npc.isTemporaryRogue()) { super.start(); return; }
+        if (npc.rogueAnchor() == null) { super.start(); return; }
         returning = !inside(npc.position());
         npc.getNavigation().stop();
         var target = new net.minecraft.core.BlockPos((int)Math.floor(wantedX), (int)Math.floor(wantedY), (int)Math.floor(wantedZ));
@@ -51,7 +53,7 @@ final class NpcRogueStrollGoal extends WaterAvoidingRandomStrollGoal {
     }
     @Override public boolean canContinueToUse() {
         return !npc.conversationPaused() && npc.getTarget() == null
-                && (!npc.isTemporaryRogue() || returning || inside(npc.position())) && super.canContinueToUse();
+                && (npc.rogueAnchor() == null || returning || inside(npc.position())) && super.canContinueToUse();
     }
     @Override public void stop() {
         boolean explored = start != null && npc.getNavigation().isDone() && npc.getTarget() == null

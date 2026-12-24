@@ -971,29 +971,30 @@ public final class WorldSim {
     }
 
     /**
-     * The sect's steward (守山执事), derived and never stored: of the members at the sect
-     * ({@link #membersAt}), the lowest rank (outer, inner, elder, sect master, anything else), then
-     * the lowest id. Empty when nobody is at the sect.
+     * The sect's steward (守山执事), derived and never stored. The gate is guarded by the strongest
+     * inner disciple or elder at the sect ({@link #membersAt}); without one by the strongest outer
+     * disciple, and by the sect master only when alone. Equals go to the lower rank, then the lowest
+     * id. Empty when nobody is at the sect.
      */
     public Optional<PersonView> stewardOf(int sectId) {
+        List<String> realms = realmIds();
+        var order = java.util.Comparator.comparingInt((PersonView p) -> stewardOrder(p.rank()))
+                .thenComparingInt(p -> -realms.indexOf(p.realmId())).thenComparingInt(p -> -p.stage())
+                .thenComparingInt(p -> p.rank().equals("elder") ? 1 : 0).thenComparingInt(PersonView::id);
         PersonView best = null;
         for (PersonView p : membersAt(sectId)) {
             if (ctx.state.life.residents.containsKey(p.id())) continue;
-            if (best == null || stewardOrder(p.rank()) < stewardOrder(best.rank())
-                    || (stewardOrder(p.rank()) == stewardOrder(best.rank()) && p.id() < best.id())) {
-                best = p;
-            }
+            if (best == null || order.compare(p, best) < 0) best = p;
         }
         return Optional.ofNullable(best);
     }
 
     private static int stewardOrder(String rank) {
         return switch (rank) {
-            case "outer" -> 0;
-            case "inner" -> 1;
-            case "elder" -> 2;
-            case "sect_master" -> 3;
-            default -> 4;
+            case "inner", "elder" -> 0;
+            case "outer" -> 1;
+            case "sect_master" -> 2;
+            default -> 3;
         };
     }
 

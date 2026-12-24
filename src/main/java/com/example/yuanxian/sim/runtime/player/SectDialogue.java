@@ -113,6 +113,7 @@ public final class SectDialogue {
         SectDialogueScenes.Option option = intent.option();
         if (option == SectDialogueScenes.Option.FAREWELL) {
             LOGGER.debug("SectDialogue: {} took leave of {}", name(player), s.person().name());
+            npc.endConversation(player);
             return;
         }
         String playerId = player.getUUID().toString();
@@ -377,9 +378,16 @@ public final class SectDialogue {
                 standing, admission.ok(),
                 SectDialoguePayload.clip(admission.reason(), SectDialoguePayload.MAX_REASON),
                 lines, optionIds);
+        hold(player, s.npc());
         PacketDistributor.sendToPlayer(player, payload);
         LOGGER.info("SectDialogue: {} speaks with {} ({} of sect {}): {} -> options {}", name(player),
                 s.person().name(), s.role(), sect.id(), bases, options);
+    }
+
+    /** 玩家读这一页时，对方留在原地。 */
+    private static void hold(ServerPlayer player, NpcEntity npc) {
+        var rules = com.example.yuanxian.npc.NpcInteractionRules.get();
+        npc.pauseConversation(rules.pauseTicks(), player, rules.sessionTicks());
     }
 
     private static void sendBenefits(ServerPlayer player, Speaker s) {
@@ -398,6 +406,7 @@ public final class SectDialogue {
                 SectDialoguePayload.clip(WorldSimRuntime.regionName(sect.regionId()), SectDialoguePayload.MAX_NAME),
                 me.rank(), me.standings().getOrDefault(sect.id(), 0), false, "",
                 SectBenefitsRuntime.details(player, s.sim(), sect.id()), options);
+        hold(player, s.npc());
         PacketDistributor.sendToPlayer(player, payload);
     }
 

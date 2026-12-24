@@ -6,6 +6,7 @@ import com.example.yuanxian.entity.npc.CultivatorLooks;
 import com.example.yuanxian.entity.npc.NpcEntity;
 import com.example.yuanxian.portrait.NpcColours;
 import com.example.yuanxian.sect.SectCourtyard;
+import com.example.yuanxian.sect.SectRoutes;
 import com.example.yuanxian.sim.PersonView;
 import com.example.yuanxian.sim.SectView;
 import com.example.yuanxian.sim.SimEvent;
@@ -83,6 +84,10 @@ import org.slf4j.LoggerFactory;
  *       {@link NpcEntity#setColours}), set at spawn and refreshed on every reconcile so the hair greys
  *       with age as the portrait does. A person whose portrait cannot be derived keeps the look's
  *       baked colours; the failure is logged once per server run.</li>
+ *   <li>Sect members keep a daily round ({@link SectRoutineGoal}) on the authored walking routes of
+ *       their compound: they are placed at one of its stops in a ticking chunk, and one whose chunk
+ *       stops ticking is discarded and placed again near the player. The steward stays by the gate.
+ *       A rogue in the wild wanders around where it appeared.</li>
  *   <li>Everything is discarded when the ledger is inactive, avatars are disabled, and on server stop.</li>
  * </ul>
  */
@@ -354,11 +359,19 @@ public final class WorldSimAvatars {
         BlockPos stewardSite=SectCourtyard.stewardCell(gate.anchor(),gate.variant());
         cells=cells.stream().filter(p->safeSectCell(level,p)).toList();
         List<BlockPos> occupied = new ArrayList<>();
-        for (Avatar a : AVATARS.values()) {
-            if (a.legacySect() && a.sectId() == sectId) {
-                occupied.add(a.cell());
+        AVATARS.values().removeIf(a -> {
+            if (!a.legacySect() || a.sectId() != sectId) return false;
+            var body = a.entity();
+            if (!TOURNAMENT_POSTS.containsKey(a.personId()) && !body.combatEngaged()
+                    && !level.isPositionEntityTicking(body.blockPosition())) {
+                body.discard();
+                return true;
             }
-        }
+            occupied.add(body.blockPosition());
+            return false;
+        });
+        SectRoutes routes = SectRoutes.find(gate.variant()).orElse(null);
+        BlockPos base = com.example.yuanxian.sect.SectBlueprint.get(gate.variant()).base(gate.anchor());
         int spawned = 0;
         Selection selection = selected(sim, sectId);
         List<BlockPos> memberCells=cells.stream().filter(p->p.getY()!=stewardSite.getY()
@@ -371,16 +384,24 @@ public final class WorldSimAvatars {
                 continue;
             }
             String role = role(p, selection.stewardId());
-            BlockPos cell = NpcEntity.ROLE_STEWARD.equals(role)
-                    ? (cells.contains(stewardSite) ? stewardSite : null)
-                    : AvatarPlanner.pickCell(p.id(), memberCells, occupied);
-            if (cell == null) {
-                break;
+            boolean steward = NpcEntity.ROLE_STEWARD.equals(role);
+            Placement place = steward ? cells.contains(stewardSite) ? new Placement(stewardSite, stewardSite, "gate") : null
+                    : place(level, sectId, routes, base, p.id(), memberCells, occupied);
+            if (place == null) {
+                continue;
             }
-            if (!level.isLoaded(cell) || !level.areEntitiesLoaded(ChunkPos.asLong(cell))) {
+            BlockPos cell = place.cell();
+            if (!level.isPositionEntityTicking(cell) || !level.areEntitiesLoaded(ChunkPos.asLong(cell))) {
                 continue; // spawned on a later pass, once a player has loaded that part of the compound
             }
-            if (spawn(level, p, sectId, cell, role, selection, null)) {
+            // 只有还在下坠或着火的人才接着原来的位置，其余的人按时辰出现在宗门某处。
+            var body = sim.combatProfile(p.id()).map(profile -> profile.body()).orElse(null);
+            if (spawn(level, p, sectId, cell, role, selection, null, null, -1,
+                    body != null && NpcCombatRuntime.unresolved(body))) {
+                if (routes != null) {
+                    NpcEntity entity = AVATARS.get(p.id()).entity();
+                    entity.enableRoutine(new SectRoutineGoal(entity, sectId, routes, base, place.home(), place.kind(), steward));
+                }
                 occupied.add(cell);
                 spawned++;
             }
@@ -388,6 +409,27 @@ public final class WorldSimAvatars {
         if (spawned > 0) {
             LOGGER.info("World sim avatars: sect {} spawned {} avatar(s); {} present", sectId, spawned, count(sectId));
         }
+    }
+
+    /** 现身的格子，以及之后踱步所围绕的去处。 */
+    private record Placement(BlockPos cell, BlockPos home, String kind) { }
+
+    /** 弟子现身在当下该去的地方附近；没有可用路线时退回山门庭院。 */
+    private static Placement place(ServerLevel level, int sectId, SectRoutes routes, BlockPos base, int personId,
+                                   List<BlockPos> courtyard, List<BlockPos> occupied) {
+        var random = level.getRandom();
+        var stop = routes == null ? null
+                : SectRoutineGoal.choose(level, sectId, routes, base, null, random::nextInt).orElse(null);
+        if (stop != null) {
+            var path = routes.approach(stop);
+            for (int i = path.size() - 1; i >= Math.max(0, path.size() - 10); i--) {
+                BlockPos cell = path.get(i).offset(base);
+                if (AvatarPlanner.spaced(cell, occupied) && level.isPositionEntityTicking(cell)
+                        && SectRoutineGoal.clear(level, cell)) return new Placement(cell, stop.cell().offset(base), stop.kind());
+            }
+        }
+        BlockPos cell = AvatarPlanner.pickCell(personId, courtyard, occupied);
+        return cell == null ? null : new Placement(cell, cell, "gate");
     }
 
     private static boolean spawn(ServerLevel level, PersonView p, int sectId, BlockPos cell, String role,
@@ -491,6 +533,15 @@ public final class WorldSimAvatars {
             npc.setCustomName(Component.literal(person.name() + " · 比试执事"));
         }
         return Optional.of(npc);
+    }
+
+    /** 本宗正有弟子在比试台上，旁人暂不往台上走。 */
+    static boolean tournamentAt(int sectId) {
+        for (int id : TOURNAMENT_POSTS.keySet()) {
+            Avatar a = AVATARS.get(id);
+            if (a != null && a.sectId() == sectId) return true;
+        }
+        return false;
     }
 
     public static boolean seatedForTournament(NpcEntity npc) {
@@ -960,6 +1011,7 @@ public final class WorldSimAvatars {
                     if (distance < settings.minDistance() || distance > settings.spawnRadius()) continue;
                     BlockPos cell = wildGround(level, column, region);
                     if (cell != null && spawn(level, person, -1, cell, NpcEntity.ROLE_NONE, presentation, region)) {
+                        AVATARS.get(person.id()).entity().enableWander();
                         LOGGER.info("World sim avatars: projected wilderness rogue {} in {} at {}", person.id(), region, cell);
                         break;
                     }

@@ -40,6 +40,12 @@ public final class CombatActors {
         return sourceSect >= 0 && sourceSect == sect(target, sim);
     }
 
+    public static boolean sameSect(LivingEntity actor, Entity target) {
+        var sim = WorldSimRuntime.sim().orElse(null);
+        int own = sim == null ? -1 : sect(actor, sim);
+        return own >= 0 && own == sect(target, sim);
+    }
+
     private static int sect(Entity entity, com.example.yuanxian.sim.WorldSim sim) {
         if (entity instanceof NpcEntity npc && npc.isLedgerAvatar())
             return sim.person(npc.ledgerPersonId()).map(p -> p.sectId()).orElse(-1);

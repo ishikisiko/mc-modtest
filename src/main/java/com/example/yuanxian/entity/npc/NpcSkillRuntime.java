@@ -285,9 +285,15 @@ public final class NpcSkillRuntime {
 
     static boolean defend(NpcEntity npc, LivingEntity target) {
         int window = NpcCombatRules.get().decisionTicks();
+        boolean plain = !(target instanceof BeastEntity || target instanceof NpcEntity || target instanceof net.minecraft.world.entity.player.Player);
+        // 普通怪物出手很密。伤得不重时不为它打断自己的招式，只在收招的间隙招架。
+        if (plain && CombatSessionManager.hasAction(npc) && npc.getHealth() > npc.getMaxHealth() / 2) {
+            CombatGuardService.clear(npc.getUUID());
+            return false;
+        }
         boolean attack = target instanceof BeastEntity beast
                 ? beast.getTarget() == npc && beast.strikeNear(window)
-                : CombatSessionManager.strikeNear(target, npc, window);
+                : plain ? npc.meleeNear(target, window) : CombatSessionManager.strikeNear(target, npc, window);
         boolean shot = !attack && !npc.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
                 npc.getBoundingBox().inflate(NpcCombatRules.get().escapeDistance()), projectile ->
                         projectile.getOwner() == target && projectile.getDeltaMovement().lengthSqr() > 0

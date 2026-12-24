@@ -27,6 +27,8 @@ import org.slf4j.LoggerFactory;
 /** Bounded index of loaded bodies. All durable mutations go through WorldSim, never entity NBT. */
 public final class NpcCombatRuntime {
     private static final Map<UUID, NpcEntity> BODIES = new HashMap<>();
+    /** 小于交战范围，赶到时目标不会立刻被判丢失。 */
+    private static final double RALLY_RANGE = 20;
     private NpcCombatRuntime() {}
     public static NpcEntity find(UUID id) { return BODIES.get(id); }
     public static java.util.List<NpcEntity> loadedBodies() { return java.util.List.copyOf(BODIES.values()); }
@@ -131,12 +133,26 @@ public final class NpcCombatRuntime {
             npc.setTarget(attacker);
             npc.lastThreatTick = npc.level().getGameTime();
             engage(npc, true);
+            rally(npc, attacker);
         }
         if (npc.getTarget() == null && npc.isLedgerAvatar()) {
             // Environmental injury also interrupts work, without inventing a combat opponent.
             engage(npc, true); engage(npc, false);
         }
         checkpoint(npc);
+    }
+
+    /** 附近得空的同门赶来相助。玩家与弟子的私斗不牵连旁人；重伤者和比试中的人也不加入。 */
+    private static void rally(NpcEntity npc, LivingEntity foe) {
+        if (!npc.isLedgerAvatar() || foe instanceof net.minecraft.world.entity.player.Player) return;
+        for (NpcEntity mate : BODIES.values().toArray(NpcEntity[]::new)) {
+            if (mate == npc || !mate.isLedgerAvatar() || mate.level() != npc.level() || mate.getTarget() != null
+                    || mate.distanceToSqr(npc) > RALLY_RANGE * RALLY_RANGE || !canAct(mate)
+                    || mate.getHealth() / mate.getMaxHealth() <= NpcCombatRules.get().retreatFraction()
+                    || com.example.yuanxian.sim.runtime.avatar.WorldSimAvatars.seatedForTournament(mate)
+                    || !CombatActors.sameSect(npc, mate) || !CombatActors.mayHarm(mate, foe)) continue;
+            selectOpponent(mate, foe);
+        }
     }
 
     public static void engage(NpcEntity npc, boolean fighting) {

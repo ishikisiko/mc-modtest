@@ -115,6 +115,7 @@ public final class NpcDialogue {
         String option = c.optionId();
         if (option.equals("close")) {
             SESSIONS.forget(p.getUUID());
+            if (p.serverLevel().getEntity(c.entityId()) instanceof NpcEntity spoken) spoken.endConversation(p);
             return;
         }
         var entity = p.serverLevel().getEntity(c.entityId());
@@ -236,7 +237,7 @@ public final class NpcDialogue {
             if (estate.isPresent()) { lines=estate.get().lines(); options=estate.get().options(); }
         }
         var rules = NpcInteractionRules.get();
-        npc.pauseConversation(rules.pauseTicks());
+        npc.pauseConversation(rules.pauseTicks(), p, rules.sessionTicks());
         var sim = npc.isLedgerAvatar() ? WorldSimRuntime.sim().orElse(null) : null;
         var person = sim == null ? null : sim.person(npc.ledgerPersonId()).orElse(null);
         if (sim != null && sim.life(npc.ledgerPersonId()).isPresent()) {

@@ -217,22 +217,21 @@ class WorldSimPlayerMembersTest {
     }
 
     @Test
-    void stewardIsTheLowestRankThenLowestIdAtTheSect() {
+    void theStrongestInnerDiscipleOrElderKeepsTheGate() {
         WorldSim sim = world();
-        List<String> order = List.of("outer", "inner", "elder", "sect_master");
+        List<String> realms = sim.realmIds();
         int checked = 0;
         for (SectView sect : sim.sects(false)) {
             List<PersonView> at = sim.membersAt(sect.id());
             Optional<PersonView> steward = sim.stewardOf(sect.id());
             assertEquals(at.isEmpty(), steward.isEmpty());
-            if (at.isEmpty()) {
-                continue;
-            }
-            PersonView expected = at.stream()
-                    .min(java.util.Comparator.comparingInt((PersonView p) -> order.contains(p.rank())
-                            ? order.indexOf(p.rank()) : order.size()).thenComparingInt(PersonView::id))
-                    .orElseThrow();
-            assertEquals(expected, steward.orElseThrow());
+            List<PersonView> guards = at.stream().filter(p -> p.rank().equals("inner") || p.rank().equals("elder")).toList();
+            if (guards.isEmpty()) continue;
+            PersonView chosen = steward.orElseThrow();
+            assertTrue(guards.contains(chosen));
+            int realm = realms.indexOf(chosen.realmId());
+            assertTrue(guards.stream().allMatch(p -> realms.indexOf(p.realmId()) < realm
+                    || realms.indexOf(p.realmId()) == realm && p.stage() <= chosen.stage()));
             checked++;
         }
         assertTrue(checked > 0);

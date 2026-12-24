@@ -34,6 +34,7 @@ public final class NpcLifeGoal extends Goal {
     private final NpcEntity npc;
     private final long epoch;
     private final NpcHouseholdStroll stroll;
+    private final NpcPostPacing pacing;
     private final double nativeFollowRange;
     private long revision = Long.MIN_VALUE;
     private long failedRevision = Long.MIN_VALUE;
@@ -49,6 +50,7 @@ public final class NpcLifeGoal extends Goal {
         this.npc = npc;
         this.epoch = epoch;
         this.stroll = new NpcHouseholdStroll(npc);
+        this.pacing = new NpcPostPacing(npc);
         this.nativeFollowRange = npc.getAttributeValue(Attributes.FOLLOW_RANGE);
         setFlags(EnumSet.of(Flag.MOVE));
     }
@@ -83,6 +85,7 @@ public final class NpcLifeGoal extends Goal {
     public void stop() {
         npc.getNavigation().stop();
         stroll.reset();
+        pacing.reset();
     }
 
     /**
@@ -173,6 +176,8 @@ public final class NpcLifeGoal extends Goal {
             return;
         }
 
+        if (NpcPostPacing.applies(life)
+                && pacing.tick(level, new BlockPos(target.x(), target.y(), target.z()), rules.walkSpeed())) return;
         double distance = npc.distanceToSqr(target.x() + .5, target.y(), target.z() + .5);
         double arrival = rules.arrivalDistance();
         // The ledger checkpoints whole feet blocks. Enter that block before committing arrival,

@@ -2,6 +2,8 @@ package com.example.yuanxian.wilderness.runtime;
 
 import com.example.yuanxian.regiongen.BayTerracesLayout;
 import com.example.yuanxian.regiongen.BayTerracesStructure;
+import com.example.yuanxian.sect.SectRoutes;
+import com.example.yuanxian.worldplan.WorldPlan;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.MobCategory;
@@ -56,9 +58,9 @@ final class TownMonsterSpawns {
         int x = pos.getX(), z = pos.getZ();
         if (generator != null) {
             var plan = generator.plan();
-            if ((reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)
-                    && level.getServer().getWorldData().worldGenOptions().generateStructures()) {
-                if (plan.onSectBuilding(x, pos.getY(), z)) return true;
+            boolean built = level.getServer().getWorldData().worldGenOptions().generateStructures();
+            if (built && wandering(reason) && (plan.onSectBuilding(x, pos.getY(), z) || insideSect(plan, pos))) return true;
+            if (built && (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)) {
                 var site = generator.dungeons().at(pos);
                 if (site != null) {
                     var local = site.local(pos);
@@ -83,6 +85,24 @@ final class TownMonsterSpawns {
             }
         }
         return false;
+    }
+
+    /** 山门以内不自然刷怪，山门线外照常。从外面走进来的怪物不受限制。 */
+    private static boolean insideSect(WorldPlan plan, BlockPos pos) {
+        for (var site : plan.builtSectSites()) {
+            int x = pos.getX() - site.x(), z = pos.getZ() - site.z();
+            if (x < 0 || x >= site.width() || z < 0 || z >= site.depth()) continue;
+            int y = pos.getY() - site.baseY();
+            return SectRoutes.find(site.blueprintId()).filter(routes -> routes.contains(x, y, z)).isPresent();
+        }
+        return false;
+    }
+
+    private static boolean wandering(MobSpawnType reason) {
+        return switch (reason) {
+            case NATURAL, CHUNK_GENERATION, PATROL, REINFORCEMENT, JOCKEY -> true;
+            default -> false;
+        };
     }
 
     private static boolean automatic(MobSpawnType reason) {

@@ -6,12 +6,19 @@ import com.example.yuanxian.combat.runtime.CombatReactionService;
 import com.example.yuanxian.combat.runtime.CombatStepService;
 import com.example.yuanxian.combat.session.CombatSessionManager;
 import java.util.EnumSet;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
 /** Reactive, bounded decision maker. Damage is exclusively the shared combat executor's job. */
 public final class NpcCombatGoal extends Goal {
+    /** 被追着打超过这么久就不再逃。 */
+    private static final int CHASED_TICKS = 30, STAND_TICKS = 80;
+    private static final double CHASED_RANGE = 3;
+    private static final int[] ESCAPES = {0, 45, -45, 90, -90};
+
     private final NpcEntity npc;
+    private long chasedSince = -1, standUntil;
     public NpcCombatGoal(NpcEntity npc) {
         this.npc = npc;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -56,7 +63,7 @@ public final class NpcCombatGoal extends Goal {
         if (NpcSkillRuntime.charging(npc)) return;
         if (CombatSessionManager.hasAction(npc)) {
             // Buffered input is still checked against the same active/buffer/chain windows.
-            if (npc.getHealth() / npc.getMaxHealth() > rules.retreatFraction() && npc.hasLineOfSight(target)
+            if ((npc.getHealth() / npc.getMaxHealth() > rules.retreatFraction() || now < standUntil) && npc.hasLineOfSight(target)
                     && !NpcSkillRuntime.hasReadyOffense(npc,target))
                 CombatSessionManager.handleAttackIntent(npc);
             return;
@@ -66,18 +73,9 @@ public final class NpcCombatGoal extends Goal {
         npc.setYRot(yaw); npc.setYHeadRot(yaw); npc.setYBodyRot(yaw);
         npc.getLookControl().setLookAt(target, 30, 30);
         if (NpcSkillRuntime.tryAutomatic(npc,target)) { stopWalking(); return; }
-        if (npc.getHealth() / npc.getMaxHealth() <= rules.retreatFraction() || npc.getMainHandItem().isEmpty()) {
-            if (npc.distanceToSqr(target) >= rules.escapeDistance() * rules.escapeDistance()) {
-                NpcCombatRuntime.disengage(npc); return;
-            }
-            Vec3 away = new Vec3(-toward.x, 0, -toward.z).normalize();
-            double distance = CombatStepService.safeDistance(npc, away, rules.escapeDistance(), 1);
-            if (distance > 0) {
-                Vec3 point = npc.position().add(away.scale(distance));
-                npc.getNavigation().moveTo(point.x, point.y, point.z, rules.retreatSpeed());
-            }
-            return;
-        }
+        boolean unarmed = npc.getMainHandItem().isEmpty();
+        if ((unarmed || npc.getHealth() / npc.getMaxHealth() <= rules.retreatFraction() && now >= standUntil)
+                && (retreat(target, toward, rules, now) || unarmed)) return;
         var style = CombatStyles.bundled().styleFor(npc.getMainHandItem());
         if (style.isEmpty()) return;
         double range = style.get().moves().get(0).range();
@@ -86,5 +84,31 @@ public final class NpcCombatGoal extends Goal {
             stopWalking();
             CombatSessionManager.handleAttackIntent(npc);
         } else npc.getNavigation().moveTo(target, rules.approachSpeed());
+    }
+
+    /** 重伤时先退。没有退路，或对方一直贴身追打，就返回 false 转身还手。 */
+    private boolean retreat(LivingEntity target, Vec3 toward, NpcCombatRules rules, long now) {
+        if (npc.distanceToSqr(target) >= rules.escapeDistance() * rules.escapeDistance()) {
+            NpcCombatRuntime.disengage(npc);
+            return true;
+        }
+        if (npc.distanceToSqr(target) > CHASED_RANGE * CHASED_RANGE) chasedSince = -1;
+        else if (chasedSince < 0) chasedSince = now;
+        else if (now - chasedSince >= CHASED_TICKS) return stand(now);
+        Vec3 away = new Vec3(-toward.x, 0, -toward.z).normalize();
+        for (int turn : ESCAPES) {
+            Vec3 heading = away.yRot((float) Math.toRadians(turn));
+            double distance = CombatStepService.safeDistance(npc, heading, rules.escapeDistance(), 1);
+            if (distance < CHASED_RANGE) continue;
+            Vec3 point = npc.position().add(heading.scale(distance));
+            if (npc.getNavigation().moveTo(point.x, point.y, point.z, rules.retreatSpeed())) return true;
+        }
+        return stand(now);
+    }
+
+    private boolean stand(long now) {
+        chasedSince = -1;
+        standUntil = now + STAND_TICKS;
+        return false;
     }
 }

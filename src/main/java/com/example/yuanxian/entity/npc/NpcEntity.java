@@ -103,6 +103,9 @@ public abstract class NpcEntity extends PathfinderMob {
     long combatEpoch = -1;
     long nextCombatDecision, lastThreatTick, nextRecoveryTick, combatLastDamageTick;
     String combatLastAttacker = "";
+    /** 原版近战怪物没有招式时间轴，用它上次出手的时刻推算下一击。 */
+    private int meleeAttacker = -1;
+    private long meleeTick;
     net.minecraft.world.phys.Vec3 combatAnchor = net.minecraft.world.phys.Vec3.ZERO;
 
     private final AnimationState idleAnimationState = new AnimationState();
@@ -114,12 +117,33 @@ public abstract class NpcEntity extends PathfinderMob {
     private net.minecraft.core.BlockPos rogueAnchor;
     private String rogueDimension = "";
     private long conversationUntil;
+    /** 正在与这名修士交谈的玩家。读对话页时修士留在原地，玩家走开或告辞后才放行。 */
+    private ServerPlayer conversationPartner;
+    private long conversationExpires;
 
     public boolean isTemporaryRogue() { return this instanceof CultivatorEntity && !isLedgerAvatar(); }
     public net.minecraft.core.BlockPos rogueAnchor() { return rogueAnchor; }
     public long combatEpoch() { return combatEpoch; }
     public void pauseConversation(int ticks) { conversationUntil = level().getGameTime() + ticks; }
-    public boolean conversationPaused() { return level().getGameTime() < conversationUntil && !combatEngaged() && getTarget() == null; }
+    public void pauseConversation(int ticks, ServerPlayer player, int sessionTicks) {
+        pauseConversation(ticks);
+        conversationPartner = player;
+        conversationExpires = level().getGameTime() + sessionTicks;
+    }
+    public void endConversation(ServerPlayer player) {
+        if (conversationPartner == player) { conversationPartner = null; conversationUntil = 0; }
+    }
+    public boolean conversationPaused() {
+        if (combatEngaged() || getTarget() != null) return false;
+        long now = level().getGameTime();
+        if (now < conversationUntil) return true;
+        if (conversationPartner == null) return false;
+        double range = com.example.yuanxian.npc.NpcInteractionRules.get().range() + 1;
+        if (now < conversationExpires && conversationPartner.isAlive() && !conversationPartner.isRemoved()
+                && conversationPartner.level() == level() && distanceToSqr(conversationPartner) <= range * range) return true;
+        conversationPartner = null;
+        return false;
+    }
 
     protected NpcEntity(EntityType<? extends NpcEntity> entityType, Level level) {
         super(entityType, level);
@@ -198,6 +222,7 @@ public abstract class NpcEntity extends PathfinderMob {
         });
         goalSelector.addGoal(5, strollGoal);
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, LOOK_DISTANCE));
+        goalSelector.addGoal(6, new LookAtPlayerGoal(this, NpcEntity.class, LOOK_DISTANCE / 2, 0.01F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
@@ -214,6 +239,22 @@ public abstract class NpcEntity extends PathfinderMob {
             goalSelector.removeGoal(strollGoal);
         }
         getNavigation().stop();
+    }
+
+    /** 命簿投影的宗门弟子由投影管理者给出起居路线，走动时使用能开门、避开屋檐的导航。 */
+    public void enableRoutine(Goal routine) {
+        if (level().isClientSide() || !isLedgerAvatar()) throw new IllegalStateException("起居路线只用于服务器上的命簿修士");
+        configureBuildingNavigation();
+        goalSelector.addGoal(3, routine);
+    }
+
+    /** 命簿里的野外散修以现身的地方为中心走动，与无名散修用同一套闲逛。 */
+    public void enableWander() {
+        if (level().isClientSide() || !isLedgerAvatar() || strollGoal == null) throw new IllegalStateException("闲逛只用于服务器上的命簿散修");
+        rogueAnchor = blockPosition().immutable();
+        rogueDimension = level().dimension().location().toString();
+        goalSelector.removeGoal(strollGoal);
+        goalSelector.addGoal(5, strollGoal);
     }
 
     /** Installs the manager's current life executor; copied entity NBT never installs this goal. */
@@ -288,9 +329,19 @@ public abstract class NpcEntity extends PathfinderMob {
         if (isLedgerAvatar() && !NpcCombatRuntime.managed(this)) return false;
         if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker
                 && attacker != this && !com.example.yuanxian.combat.runtime.CombatActors.mayHarm(attacker, this)) return false;
+        if (!level().isClientSide() && source.getDirectEntity() instanceof net.minecraft.world.entity.Mob mob && source.getEntity() == mob) {
+            meleeAttacker = mob.getId();
+            meleeTick = level().getGameTime();
+        }
         boolean accepted = super.hurt(source, amount);
         if (accepted && !level().isClientSide()) NpcCombatRuntime.attacked(this, source);
         return accepted;
+    }
+
+    /** 贴身的原版怪物将在 {@code ticks} 刻内出手。原版近战每 20 刻一次，刚贴上来时随时会打。 */
+    boolean meleeNear(net.minecraft.world.entity.LivingEntity target, int ticks) {
+        return target instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == this && mob.isWithinMeleeAttackRange(this)
+                && (meleeAttacker != mob.getId() || level().getGameTime() - meleeTick >= 20 - ticks);
     }
 
     @Override public void setHealth(float value) {
