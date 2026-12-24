@@ -7,6 +7,10 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.227.4
+
+- 州城街市的杂货铺常售线和皮革，灯彩铺常售羽毛。在东荒南驿折街，去桥头杂货铺和鱼灯灯彩铺就能买到这三种材料。
+
 ## 0.227.3
 
 - 工作台保留《流云步》等 23 本黄阶秘籍的配方。移除 28 本玄阶、10 本地阶和 2 本天阶秘籍的配方及对应解锁，JEI 仍可按功法名搜索各阶秘籍。

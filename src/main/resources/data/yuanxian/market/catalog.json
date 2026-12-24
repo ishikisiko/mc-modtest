@@ -368,6 +368,9 @@
     "amethyst_shard": {"items": ["minecraft:amethyst_shard"], "count": 2, "prices": [12]},
     "paper": {"items": ["minecraft:paper"], "count": 12, "prices": [2]},
     "ink_sac": {"items": ["minecraft:ink_sac"], "count": 4, "prices": [2]},
+    "string": {"items": ["minecraft:string"], "count": 4, "prices": [2]},
+    "leather": {"items": ["minecraft:leather"], "count": 2, "prices": [4]},
+    "feather": {"items": ["minecraft:feather"], "count": 4, "prices": [2]},
     "prismarine_shard": {"items": ["minecraft:prismarine_shard"], "count": 4, "prices": [10]},
     "prismarine_crystals": {"items": ["minecraft:prismarine_crystals"], "count": 4, "prices": [12]},
     "talisman_paper": {"items": ["yuanxian:talisman_paper"], "count": 8, "prices": [3]},
@@ -498,7 +501,7 @@
       }
     },
     "lamps": {
-      "common": ["fish_lamp", "paper_lamp", "red_lamp", "celadon_lamp"]
+      "common": ["fish_lamp", "paper_lamp", "red_lamp", "celadon_lamp", "feather"]
     },
     "paper": {
       "common": ["talisman_paper", "spiritual_ink", "talisman_home", "talisman_recall", "talisman_snare", "paper", "ink_sac"],
@@ -513,7 +516,7 @@
       }
     },
     "general": {
-      "common": ["general_bag", "spirit_stone_bag", "loadout_slip", "ruin_compass"],
+      "common": ["general_bag", "spirit_stone_bag", "loadout_slip", "ruin_compass", "string", "leather"],
       "by_tier": {
         "3": ["material_bag", "manual_bag"],
         "4": ["material_bag", "manual_bag"],

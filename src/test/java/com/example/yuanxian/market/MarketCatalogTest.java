@@ -24,7 +24,7 @@ class MarketCatalogTest {
     private static final String STREET = "data/yuanxian/capital_street/";
     private static final Map<String, Integer> COUNTERS = Map.of("donghuang", 7, "lingyue", 11, "beiyuan", 6,
             "donghai", 12, "ximo", 12, "nanjiang", 12, "moyu", 12);
-    private static final Set<String> SUPPLIES = Set.of("paper", "ink_sac", "honey_bottle", "amethyst_shard",
+    private static final Set<String> OTHER_SUPPLIES = Set.of("paper", "ink_sac", "honey_bottle", "amethyst_shard",
             "prismarine_shard", "prismarine_crystals");
 
     @BeforeAll static void bootstrap() {
@@ -87,11 +87,17 @@ class MarketCatalogTest {
                 assertTrue(atCounter, name);
                 var shop = catalog.shop(region, name, menu);
                 assertEquals(tier, shop.tier());
+                var supplies = new HashSet<String>();
                 for (var offer : shop.offers()) {
                     var id = offer.item();
-                    if ("minecraft".equals(id.getNamespace())) assertTrue(SUPPLIES.contains(id.getPath()), name);
+                    if ("minecraft".equals(id.getNamespace())) supplies.add(id.getPath());
                     else assertEquals("yuanxian", id.getNamespace());
                     sold.add(id.getPath());
+                }
+                switch (menu) {
+                    case "general" -> assertEquals(Set.of("string", "leather"), supplies, name);
+                    case "lamps" -> assertEquals(Set.of("feather"), supplies, name);
+                    default -> assertTrue(OTHER_SUPPLIES.containsAll(supplies), name);
                 }
             }
             assertTrue(sold.contains("storage_bag_general_" + realms.get(tier - 1)), region);
