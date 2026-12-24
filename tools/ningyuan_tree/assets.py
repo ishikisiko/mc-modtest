@@ -202,7 +202,7 @@ def fruit_body(widths):
 
 def ripe_fruit(tier, enriched):
     parts = fruit_body(FRUIT_PROFILES[tier, enriched])
-    parts.append(box((7.6, 12, 7.6), (8.4, 16, 8.4), 'bark'))
+    parts.append(box((7.6, 12.7 if enriched else 12, 7.6), (8.4, 16, 8.4), 'bark'))
     # 两片萼叶沿果梗错开高度。
     for side in (-1, 1):
         x = 8 + side * 1.75
@@ -220,10 +220,10 @@ def ripe_fruit(tier, enriched):
             parts.append(box((mid-depth/2, y0, 8-width/2), (mid+depth/2, y1, 8+width/2), 'trim', uv))
 
     if tier == 2 and enriched:
-        petals(1.15, 1.6, 1, 3, 4, [2,4,10,8])
+        petals(1.15, 1.25, 1, 3, 4, [2,4,10,8])
         petals(1.6, 1, .6, 2.45, 3, [1,6,8,8])
     elif tier == 3 and not enriched:
-        petals(1.75, 1.75, 1.5, 10.75, 12, [1,8,15,10])
+        petals(1.75, 1.75, 1.5, 10.75, 12.1, [1,8,15,10])
         petals(2.55, 1.25, 1, 9.5, 10.75, [3,9,13,12])
     elif tier == 3:
         petals(4.9, 1.5, 1.25, 7.25, 8.75, [2,12,14,13.5])

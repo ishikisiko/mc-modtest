@@ -1,5 +1,6 @@
 import json
 import unittest
+from itertools import combinations
 from tools.ningyuan_tree import assets as a
 
 class NingyuanResourcesTest(unittest.TestCase):
@@ -92,6 +93,17 @@ class NingyuanResourcesTest(unittest.TestCase):
             e=a.lantern_model(h)['elements'];self.assertEqual(geo['lantern_shapes'][str(h).lower()],[b['from']+b['to'] for b in e])
             for b in e:
                 for lo,hi in zip(b['from'],b['to']):self.assertTrue(0<=lo<hi<=16)
+    def test_ripe_sepals_and_skin_do_not_draw_over_the_same_face(self):
+        for tier, enriched in a.FRUIT_PROFILES:
+            parts = a.fruit_model(2, enriched, tier)['elements']
+            for left, right in combinations(parts, 2):
+                overlap = [min(left['to'][k], right['to'][k]) - max(left['from'][k], right['from'][k])
+                           for k in range(3)]
+                for axis in range(3):
+                    if all(overlap[k] > 0 for k in range(3) if k != axis):
+                        for side in ('from', 'to'):
+                            self.assertNotAlmostEqual(left[side][axis], right[side][axis],
+                                                      msg=(tier, enriched, left['from'], right['from']))
     def test_direct_nurseries_and_single_wild_claim(self):
         rules=json.loads((a.ROOT/a.RES/'data/yuanxian/orchard/rules.json').read_text())
         for name in ('ningyuan_leaves',*a.CROWNS,'ningyuan_log','ningyuan_wood'):
