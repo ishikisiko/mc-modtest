@@ -64,13 +64,16 @@ def export_form(source, out, policy, assets, family):
               *(s['reader'] for s in spec['shelves']),*ports]
     facilities = interiors.fixture_blocks(spec)
     runs = interiors.apply(spec, runs, heights, facilities, assets, family)
+    if len(materials) > 16384:
+        raise ValueError(f'宗门陈设合入后材质超出范围 {name}')
+    furnished = set(assets.furnishings.states.values())
     for item in materials:
         state = item['state']
         if state == 'detail:lacquer':
             item['state'] = assets.lacquer[family]
         elif state in assets.states:
             item['state'] = assets.states[state]
-        elif state.startswith(('detail:', 'yuanxian:sect_detail_')):
+        elif state.startswith(('detail:', 'yuanxian:sect_detail_')) and state not in furnished:
             raise ValueError(f'未知宗门构件 {name} {state}')
     if not spec['shelves'] or spec['steward'] not in spec['courtyard_cells']:
         raise ValueError(f'宗门设施或站位缺失 {name}')

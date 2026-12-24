@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.233.0
+
+- 六种宗门形制的分宗、总舵和主宗新增 50 款家具与陈设。主殿设讲台和听讲席，藏经阁增设经案和转轮藏，弟子居添置铺盖与灯柜，丹房在原有熔炉和工作台上加了煎药架。各宗门的木作、画屏和地毯随形制变化。
+- 听泉双岸主宗的藏经阁在门口与经架之间加了一段架空木地台，弟子仍可从下方通过。
+
 ## 0.232.2
 
 - 天衡殿琳琅阁的轮换秘籍按流派错开，同一流派一天最多上架 2 本。之前按编号排，同系的秘籍会挤在同一天，最多一天 5 本。

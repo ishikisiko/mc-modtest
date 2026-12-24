@@ -19,7 +19,7 @@ from province_capitals.blueprint_plan.nbt_entities import write_tile
 from province_capitals.regional.v2.common import write_json
 from sect_blueprints.walks import can_step
 from sect_blueprints.forms import export_form
-from sect_blueprints.court_assets import export_court_assets
+from sect_blueprints.court_assets import export_court_assets, finish_assets
 from province_capitals.blueprint_plan.atomic_blocks import parse
 
 
@@ -181,7 +181,7 @@ def export_catalog(out, write_language=False):
     source=ROOT/'blueprints/sects/catalog.json';catalog=json.loads(source.read_text());out=Path(out)
     for relative in ('data/yuanxian/sect_blueprints','data/yuanxian/structure/sect_blueprints'):
         shutil.rmtree(out/relative,ignore_errors=True)
-    assets = export_court_assets(source.parent, out, write_language)
+    assets = export_court_assets(source.parent, out)
     refs=[]
     for row in catalog['layouts']:
         path=source.parent/row['source']
@@ -191,6 +191,7 @@ def export_catalog(out, write_language=False):
         refs.append({'id':spec['id'],'family':row['family'],'resource':f'yuanxian:sect_blueprints/{key}/sect.json',
                      'sha256':digest(out/f'data/yuanxian/sect_blueprints/{key}/sect.json')})
     if len({r['id'] for r in refs})!=len(refs) or catalog['default'] not in {r['id'] for r in refs}:raise ValueError('宗门目录身份无效')
+    finish_assets(assets, out, write_language)
     write_json(out/'data/yuanxian/sect_blueprints/catalog.json',{'schema':1,'default':catalog['default'],'layouts':refs})
 
 

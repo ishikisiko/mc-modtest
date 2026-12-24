@@ -32,6 +32,8 @@ NOISY = .4          # 山体里掺了大量非地貌方块的形制，不能靠�
 
 
 def is_floor(state):
+    if state.startswith('yuanxian:sect_detail_rug_'):
+        return True  # 齐平织毯保留整格地板，其他雕构不作为踏面。
     if state in (AIR, WATER):
         return False
     return not any(key in state + ('' if '[' in state else '[') if key.endswith('[') else key in state

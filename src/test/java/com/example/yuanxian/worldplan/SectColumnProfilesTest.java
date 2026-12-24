@@ -27,17 +27,23 @@ class SectColumnProfilesTest {
         }
     }
 
-    private static Set<String> lanterns() throws Exception {
-        var result = new HashSet<String>();
+    private record Details(Set<String> lamps, Set<String> furniture, Set<String> rugs) {}
+
+    private static Details details() throws Exception {
+        var result = new Details(new HashSet<>(), new HashSet<>(), new HashSet<>());
         try (var source = BuiltinResources.open("data/yuanxian/sect_blueprints/court_components.json.gz");
              var stream = new GZIPInputStream(source)) {
             var banks = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonArray();
             for (var entry : banks) {
                 var bank = entry.getAsJsonObject();
                 var shapes = bank.getAsJsonArray("shapes");
+                String id = bank.get("id").getAsString();
                 for (int shape = 0; shape < shapes.size(); shape++) {
-                    if (shapes.get(shape).getAsJsonObject().get("light").getAsInt() > 0)
-                        result.add("yuanxian:" + bank.get("id").getAsString() + "[shape=" + shape + "]");
+                    String state = "yuanxian:" + id + "[shape=" + shape + "]";
+                    if (id.startsWith("sect_detail_furniture_")) result.furniture.add(state);
+                    else if (id.startsWith("sect_detail_rug_")) result.rugs.add(state);
+                    else if (shapes.get(shape).getAsJsonObject().get("light").getAsInt() > 0)
+                        result.lamps.add(state);
                 }
             }
         }
@@ -48,21 +54,48 @@ class SectColumnProfilesTest {
         return state.startsWith("yuanxian:scripture_shelf[") || state.startsWith("yuanxian:linlang_counter[");
     }
 
-    private static boolean interiorEdit(String before, String after, Set<String> lamps) {
+    private static boolean interiorEdit(String before, String after, Details details) {
         if (before.equals("minecraft:air"))
-            return fixture(after) || lamps.contains(after) || after.startsWith("minecraft:chain[")
-                || after.startsWith("minecraft:dark_oak_fence[");
+            return fixture(after) || details.lamps.contains(after) || details.furniture.contains(after)
+                || after.startsWith("minecraft:chain[") || after.startsWith("minecraft:dark_oak_fence[");
+        if (details.rugs.contains(after))
+            return Set.of("minecraft:spruce_planks", "minecraft:cut_sandstone", "minecraft:smooth_sandstone",
+                    "minecraft:smooth_stone").contains(before);
         if (fixture(before)) return after.equals("minecraft:air");
-        if (lamps.contains(before)) return lamps.contains(after) || after.equals("minecraft:air");
+        if (details.lamps.contains(before)) return details.lamps.contains(after) || after.equals("minecraft:air");
         return before.equals("minecraft:spruce_planks") && after.startsWith("minecraft:spruce_door[")
             || before.equals("minecraft:cut_sandstone") && after.equals("minecraft:ochre_froglight");
+    }
+
+    private record Cell(int x, int y, int z) {}
+
+    private static Set<Cell> deckCells(String layout) throws Exception {
+        var input = Path.of("blueprints/sects/furnishings/layouts", layout + ".json");
+        var rooms = JsonParser.parseString(Files.readString(input)).getAsJsonObject().getAsJsonArray("rooms");
+        var cells = new HashSet<Cell>();
+        for (var room : rooms) {
+            var deck = room.getAsJsonObject().getAsJsonArray("deck");
+            if (deck == null) continue;
+            int rotation = deck.get(5).getAsInt();
+            for (int i = 0; i < deck.get(3).getAsInt(); i++) for (int j = 0; j < deck.get(4).getAsInt(); j++) {
+                int dx = i, dz = j;
+                for (int q = 0; q < rotation; q++) {
+                    int last = dx;
+                    dx = dz;
+                    dz = -last;
+                }
+                cells.add(new Cell(deck.get(0).getAsInt()+dx, deck.get(1).getAsInt()-1, deck.get(2).getAsInt()+dz));
+            }
+        }
+        return cells;
     }
 
     @Test void everyPlacementColumnMatchesTheAuthoredGeometryAndLandform() throws Exception {
         var layouts = json("data/yuanxian/sect_blueprints/catalog.json").getAsJsonArray("layouts");
         assertEquals(18, layouts.size());
-        var lamps = lanterns();
-        assertFalse(lamps.isEmpty());
+        var details = details();
+        assertFalse(details.lamps.isEmpty());
+        assertFalse(details.rugs.isEmpty());
         for (var layout : layouts) {
             String resource = layout.getAsJsonObject().get("resource").getAsString();
             var spec = json("data/" + resource.replace(':', '/'));
@@ -72,6 +105,8 @@ class SectColumnProfilesTest {
             int height = spec.get("max_y").getAsInt() + 1;
             var runtime = SectForms.read(width, depth, height - 1, form);
             String layoutId = spec.get("id").getAsString().split(":", 2)[1];
+            var deck = deckCells(layoutId);
+            int furnished = 0;
             Path original = Path.of("blueprints/sects/forms").resolve(layoutId).resolve("form.bin.gz");
             ByteBuffer input;
             try (var gzip = new GZIPInputStream(Files.newInputStream(original))) {
@@ -109,10 +144,18 @@ class SectColumnProfilesTest {
                 if (Arrays.equals(expected, actual)) continue;
                 for (int y = 0; y < height; y++) if (expected[y] != actual[y]) {
                     String before = names[expected[y]], after = names[actual[y]];
-                    assertTrue(interiorEdit(before, after, lamps),
+                    if (after.equals("minecraft:spruce_slab[type=top,waterlogged=false]")) {
+                        assertEquals("minecraft:air", before);
+                        assertTrue(deck.remove(new Cell(x, y, z)), layoutId);
+                        continue;
+                    }
+                    if (details.furniture.contains(after)) furnished++;
+                    assertTrue(interiorEdit(before, after, details),
                         layoutId + " " + x + "," + y + "," + z + " " + before + " -> " + after);
                 }
             }
+            assertTrue(deck.isEmpty(), layoutId);
+            assertTrue(furnished > 0, layoutId);
             assertFalse(input.hasRemaining());
             assertEquals(form.get("runs").getAsInt(), runs[0]);
             for (var shelf : spec.getAsJsonArray("shelves")) checkFloor(runtime, shelf.getAsJsonObject());

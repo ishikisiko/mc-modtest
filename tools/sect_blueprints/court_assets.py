@@ -10,9 +10,9 @@ from pathlib import Path
 from lord_manors.generate import model
 from province_capitals.regional.v2.common import write_json
 from language_assets import language_text, load_language
+from sect_blueprints.furnishings import BANK_SIZE, Furnishings
 
 
-BANK_SIZE = 32
 ROOT = Path(__file__).resolve().parents[2]
 TEXTURE = 'yuanxian:block/sect_courts/'
 LABELS = {'tile': '宗门檐瓦', 'frame': '宗门格扇', 'stone': '宗门石构', 'wood': '宗门木构',
@@ -26,6 +26,9 @@ class CourtAssets:
     pendants: dict[str, str]
     lacquer: dict[str, str]
     lighting: dict
+    furnishings: Furnishings
+    banks: list
+    names: dict
 
 
 def block_state(index):
@@ -121,7 +124,7 @@ def sync_names(names, update):
         raise ValueError('宗门构件名称有变化，请运行 python3 tools/sect_blueprints/runtime.py --language')
 
 
-def export_court_assets(source: Path, out: Path, write_language=False):
+def export_court_assets(source: Path, out: Path):
     with gzip.open(source/'court_components.json.gz', 'rt', encoding='utf-8') as stream:
         authored = json.load(stream)
     materials, profiles = authored['materials'], authored['profiles']
@@ -133,9 +136,9 @@ def export_court_assets(source: Path, out: Path, write_language=False):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(path.read_bytes())
     lighting = json.loads((source/'lighting.json').read_bytes())
-    catalog = CourtAssets({}, set(), {}, {}, lighting)
-    groups = component_groups(materials, profiles, lighting)
     banks, names = [], {}
+    catalog = CourtAssets({}, set(), {}, {}, lighting, Furnishings(source/'furnishings', lighting), banks, names)
+    groups = component_groups(materials, profiles, lighting)
     labels = {**LABELS, **lighting['lanterns']}
     for kind, members in groups.items():
         for offset, (original, boxes) in enumerate(members):
@@ -161,7 +164,7 @@ def export_court_assets(source: Path, out: Path, write_language=False):
                        surface_model(boxes, materials))
     if catalog.pendants.keys() != lighting['lanterns'].keys():
         raise ValueError('宗门吊灯缺少独立方灯形制')
-    sync_names(names, write_language)
+
     for bank, row in enumerate(banks):
         variants = {f'shape={shape}': {'model': f'yuanxian:block/sect_courts/{bank:03d}/{shape}'}
                     for shape in range(len(row['shapes']))}
@@ -169,12 +172,18 @@ def export_court_assets(source: Path, out: Path, write_language=False):
         variants.update((f'shape={i}', variants['shape=0']) for i in range(len(variants), BANK_SIZE))
         write_json(assets/f'blockstates/{row["id"]}.json', {'variants': variants})
         row['shapes'].extend([row['shapes'][0]]*(BANK_SIZE-len(row['shapes'])))
-    raw = json.dumps(banks, ensure_ascii=False, separators=(',', ':')).encode()
+    lift_models(assets)
+    return catalog
+
+
+def finish_assets(catalog, out, write_language=False):
+    # 家具只编译正式布局真正用到的朝向与尺寸；织毯需要读取实际地板后再定材质。
+    catalog.furnishings.export(out/'assets/yuanxian', catalog.banks, catalog.names)
+    sync_names(catalog.names, write_language)
+    raw = json.dumps(catalog.banks, ensure_ascii=False, separators=(',', ':')).encode()
     target = out/'data/yuanxian/sect_blueprints/court_components.json.gz'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(gzip.compress(raw, mtime=0))
-    lift_models(assets)
-    return catalog
 
 
 def lift_models(assets):

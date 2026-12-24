@@ -52,6 +52,8 @@ def apply(spec, runs, heights, fixtures, assets, family):
     sites = [*spec['shelves'], spec['linlang']]
     entrances = [site['entrance'] for site in sites if 'entrance' in site]
     targets = {(z, x) for x, y, z in [*fixtures, *entrances]}
+    layout = assets.furnishings.arrange(spec, family)
+    targets.update((z, x) for x, _, z in layout.blocks.keys() | layout.carpets.keys())
     lamps = []
     court_lamps = set()
     light_indices = {i for i, m in enumerate(materials) if m['state'] in assets.lanterns}
@@ -150,6 +152,8 @@ def apply(spec, runs, heights, fixtures, assets, family):
             raise ValueError(f"宗门新增吊灯与原构件相交：{spec['id']} {(x, y, z)}")
         columns[z, x][y] = material(assets.pendants[family])
         hang(x, y, z, roof)
+
+    assets.furnishings.place(spec['id'], layout, state, columns, material)
 
     # Preserve untouched runs verbatim. Only split or merge touched vertical columns.
     packed = bytearray()
