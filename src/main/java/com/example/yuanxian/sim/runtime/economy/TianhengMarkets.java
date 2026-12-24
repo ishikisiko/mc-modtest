@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -116,8 +117,8 @@ public final class TianhengMarkets {
         for (var band : rules().bands().entrySet()) {
             ResourceLocation realm = ResourceLocation.parse("yuanxian:" + band.getKey());
             if (realmOrder(registry, realm) > limit) continue;
-            var pool = manuals.stream().filter(m -> m.realm().equals(realm) && !realmArts.containsKey(m.id()) && !entry.contains(m.id())
-                    && band.getValue().stocks(m.definition().grade())).toList();
+            var pool = spread(manuals.stream().filter(m -> m.realm().equals(realm) && !realmArts.containsKey(m.id()) && !entry.contains(m.id())
+                    && band.getValue().stocks(m.definition().grade())).toList());
             if (pool.isEmpty()) continue;
             // 每天往后翻一整架，当天的书和前一天不重样。
             int offset = Math.floorMod(day * rules().perRealm() + region.hashCode(), pool.size());
@@ -127,6 +128,19 @@ public final class TianhengMarkets {
             }
         }
         return List.copyOf(result);
+    }
+
+    /** 同流派的书在一圈里等距排开。按编号直接排，名字相近的同系秘籍会挤在同一天。 */
+    private static List<Manual> spread(List<Manual> pool) {
+        var totals = new HashMap<ResourceLocation, Integer>();
+        for (var manual : pool) totals.merge(manual.school(), 1, Integer::sum);
+        var seen = new HashMap<ResourceLocation, Integer>();
+        var places = new HashMap<ResourceLocation, Double>();
+        for (var manual : pool) {
+            int nth = seen.merge(manual.school(), 1, Integer::sum);
+            places.put(manual.id(), (2 * nth - 1) / (2.0 * totals.get(manual.school())));
+        }
+        return pool.stream().sorted(Comparator.comparingDouble(manual -> places.get(manual.id()))).toList();
     }
 
     static String buy(ServerPlayer player, String site, long day, EconomyMenu.Row row) {
