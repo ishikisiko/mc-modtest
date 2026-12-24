@@ -7,6 +7,11 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.232.1
+
+- 天衡殿琳琅阁的轮换秘籍改为每天全部换新，每个境界 6 本。之前每天只换一本，东荒转完一圈要 58 天，现在十天左右。入门常备、《基础吐纳诀》和筑基到元婴的绝技照旧天天有货。
+- 手册「怎样得到功法」「街市、订单、特供与寻书」和任务书「去琳琅阁」按新的换书规则改写。
+
 ## 0.232.0
 
 - 工作台能合成的秘籍从 23 本减到 2 本，只留闪身《流云步》和不挑兵器的护身《守拙式》。

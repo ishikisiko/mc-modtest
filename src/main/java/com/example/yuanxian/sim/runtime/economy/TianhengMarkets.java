@@ -119,7 +119,8 @@ public final class TianhengMarkets {
             var pool = manuals.stream().filter(m -> m.realm().equals(realm) && !realmArts.containsKey(m.id()) && !entry.contains(m.id())
                     && band.getValue().stocks(m.definition().grade())).toList();
             if (pool.isEmpty()) continue;
-            int offset = Math.floorMod(day + region.hashCode(), pool.size());
+            // 每天往后翻一整架，当天的书和前一天不重样。
+            int offset = Math.floorMod(day * rules().perRealm() + region.hashCode(), pool.size());
             for (int i = 0; i < Math.min(rules().perRealm(), pool.size()) && result.size() < STOCK_ROWS; i++) {
                 var manual = pool.get((i + offset) % pool.size());
                 result.add(goods(registry, manual, price(manual, band.getValue()), false));
