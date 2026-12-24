@@ -82,6 +82,8 @@ def export_form(source, out, policy, assets, family):
         requested[x,z].update((y-1,y,y+1))
     for x,y,z in facilities:
         requested[x,z].add(y)
+    if not (isinstance(spec['apron'],int) and 16 <= spec['apron'] <= 64 and spec['apron'] <= policy['structure_buffer']+spec['blend_margin']):
+        raise ValueError(f'宗门外坡宽度无效 {name}')
     court_foot, court_extra = court_probes(spec)
     for x,y,z in court_extra:
         if not (0<=x<width and 0<=y<=top and 0<=z<depth):

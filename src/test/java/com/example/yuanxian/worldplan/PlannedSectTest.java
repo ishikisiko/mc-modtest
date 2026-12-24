@@ -53,17 +53,22 @@ class PlannedSectTest {
     @Test void terrainMatchesCompiledHeightFieldAndDoesNotDependOnVisitOrder()throws Exception{
         var plan=new WorldPlan(-20261102,rules());var r=plan.rules().sects;
         var sampled=new ArrayList<int[]>();var heights=new ArrayList<Integer>();int preservedSeafloor=0;
-        for(var s:plan.sectSites())for(int z=0;z<s.depth();z+=13)for(int x=0;x<s.width();x+=17){
+        // 地块内全部施工，没有动过的海底只在外坡的最外沿，所以连同预留地一起取样。
+        for(var s:plan.sectSites())for(int z=-s.margin()-r.buffer;z<s.depth()+s.margin()+r.buffer;z+=13)for(int x=-s.margin()-r.buffer;x<s.width()+s.margin()+r.buffer;x+=17){
             var terrain=r.layout(s.blueprintId()).terrain;int wx=s.x()+x,wz=s.z()+z;
-            // 零施工权重必须保留真实海底；自然水面只供非零权重的接坡使用。
-            int expected=s.foundingOnly()||!terrain.affects(x,z)?plan.naturalTerrainY(wx,wz):terrain.firstAir(s.baseY(),x,z,plan.naturalSurfaceY(wx,wz));
+            // 零施工权重必须保留真实海底；越靠近地块，海底越按水面起算。
+            int expected=s.foundingOnly()||!terrain.affects(x,z)?plan.naturalTerrainY(wx,wz):terrain.firstAir(s.baseY(),x,z,plan.naturalTerrainY(wx,wz),plan.rules().seaLevel);
             assertEquals(expected,plan.surfaceY(wx,wz),s.id()+" @ "+wx+","+wz);
             if(!terrain.affects(x,z)&&plan.naturalTerrainY(wx,wz)<plan.rules().seaLevel){assertTrue(plan.surfaceY(wx,wz)<plan.rules().seaLevel);preservedSeafloor++;}
             sampled.add(new int[]{s.x()+x,s.z()+z});heights.add(plan.surfaceY(s.x()+x,s.z()+z));
         }
         for(int i=sampled.size()-1;i>=0;i--){var p=sampled.get(i);assertEquals(heights.get(i).intValue(),plan.surfaceY(p[0],p[1]));}
         assertTrue(preservedSeafloor>0,"固定种子必须覆盖未施工海底的保留断言");
-        for(var s:plan.sectSites())assertEquals(plan.naturalTerrainY(s.x()-s.margin(),s.z()),plan.surfaceY(s.x()-s.margin(),s.z()));
+        for(var s:plan.sectSites()){
+            int apron=r.layout(s.blueprintId()).terrain.apron();
+            assertTrue(apron<=s.margin()+r.buffer);
+            assertEquals(plan.naturalTerrainY(s.x()-apron,s.z()),plan.surfaceY(s.x()-apron,s.z()));
+        }
     }
     @Test void valleyMainLeavesUnoccupiedGroundOpenToNaturalVegetation()throws Exception{
         var plan=new WorldPlan(0,rules());

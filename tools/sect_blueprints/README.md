@@ -4,6 +4,14 @@
 
 `terrain.bin.gz` 逐列记录高度、施工权重、地表索引和建筑保护位。`form.bin.gz` 依次记录局部 x、z、起始高度、跨度和材质索引，五项均为小端无符号 16 位整数。大体积山石由高度场施工，压缩分段记录局部挖填、水体和建筑。树木由生物群系生成。
 
+`grounding.py` 把已确认的形制接到外部地面，参数在 `blueprints/sects/grounding.json`。它从 `base_revision` 记录的提交读取原始形制，结果写回 `blueprints/sects/forms/`，重跑得到相同文件，需要 NumPy。各项参数的含义：
+
+- `level` 是地块外的地面高度（局部坐标）。山门比它高的六套布局用 `route` 列出石阶的折向和格数，用 `pad` 给石阶加长地块。其余布局的山门与外面齐平。
+- 原始形制外圈的收边坡全部丢弃，改由外部地面平滑接入。建筑脚下、保留的水面和作者的山形不动，离边缘越近越跟随外部地面。
+- 山体降低后留下的悬空碎块和单薄石片会自动清除，生成时打印的 `cleared` 是清理的列数。原作本来就有的孤石和石柱保留，嵌在崖里的栈道和房舍顶上至少留四格。
+- `form.json` 的 `approach` 逐格记录山门到地块边的引道。导出器核对三格宽的踏面、净空和台阶朝向，外路连接口须与引道末端一致。
+- `apron` 是地块外继续放坡的宽度，由世界规划按当地自然地面计算，不能超出地块的预留范围。`dry_gate_margin` 是山门外地面高出海平面的最小值，空地才不会积水。
+
 经架和琳琅柜的位置分别由各套 `form.json` 的 `shelves`、`linlang` 指定，含建筑名、房间边界、朝向和操作位。没有独立阁楼的布局使用读经楼、客堂或殿内相应区域。`interiors.py` 在导出时移除原始体素中的山门占位，检查室内地板、屋盖与操作净空，再将设施写入施工列。独立的低灯下加木座，悬灯接链至上方梁板，嵌入柱墙的灯保留。
 
 `form.json` 的 `arena` 记录比试院、山门至院门的路线和升降台两端坐标。导出器回读高度场与分段，核对出入口、楼梯朝向、三格宽的接院踏面、井道净空和原有设施。比试院的瓦面、石栏和木席使用 `court_components.json.gz` 中的逐格雕构，同一组盒体生成模型和碰撞。
@@ -17,6 +25,7 @@
 `routines.py` 按成品方块从山门寻路，输出弟子走动的去处、逐格路线和山门以内的范围，写入 `src/main/resources/data/yuanxian/sect_routes/`。改了布局、室内设施或站位后要重新运行，`--check` 核对现有文件是否仍与布局一致。
 
 ```bash
+PYTHONPATH=tools python3 -m sect_blueprints.grounding
 python3 tools/sect_blueprints/runtime.py
 python3 -m tools.sect_blueprints.routines
 PYTHONPATH=tools python3 -m unittest sect_blueprints.test_generate sect_blueprints.test_runtime

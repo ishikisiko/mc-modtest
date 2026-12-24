@@ -220,6 +220,7 @@ public final class WorldPlan {
             String id=draft.id();
             SectSite accepted=null;
             int bestRise=Integer.MIN_VALUE,matches=0;
+            double leastRelief=Double.POSITIVE_INFINITY;
             for(int attempt=0;attempt<r.attempts;attempt++){
                 long salt=hash(seed,region.id().hashCode(),(long)slot*r.attempts+attempt,stream);
                 double radius=StrictMath.sqrt(unit(salt))*r.radius,angle=unit(mix(salt))*2*StrictMath.PI;
@@ -233,7 +234,7 @@ public final class WorldPlan {
                 int portSurface=naturalTerrainY(x+layout.portX,z+layout.portZ);
                 int base=portSurface-layout.portY;
                 int surface=base+layout.entryY;
-                if(surface<=rules.seaLevel+layout.dryGateMargin)continue;
+                if(Math.min(surface,portSurface)<=rules.seaLevel+layout.dryGateMargin)continue;
                 if(surface<r.minSurface||surface>r.maxSurface||base<=r.minY||base+layout.maxBlockY>=r.maxY)continue;
                 if(layout.terrain.hasCavern()&&naturalTerrainY(x+layout.entryX,z+layout.entryZ)<=rules.seaLevel)continue;
                 var site=new SectSite(id,region.id(),x,base,z,x+layout.entryX,surface,z+layout.entryZ,
@@ -252,7 +253,12 @@ public final class WorldPlan {
                     if(overlaps(ring,oldBody)||overlaps(access,oldBody)||overlaps(body,r.exitClearance(old))
                         ||StrictMath.hypot(site.gateX()-old.gateX(),site.gateZ()-old.gateZ())<r.spacing){valid=false;break;}}
                 if(!valid||!ownsRoadRing(region,ring))continue;
-                if(!layout.terrain.hasCavern()){accepted=site;break;}
+                if(!layout.terrain.hasCavern()){
+                    double relief=siteRelief(layout,x,z,portSurface);
+                    if(relief<leastRelief){accepted=site;leastRelief=relief;}
+                    if(++matches>=r.reliefSamples)break;
+                    continue;
+                }
                 // Prefer a natural rise behind the entry among the valid surveyed sites.
                 int rise=naturalTerrainY(x+layout.width/2,z+layout.depth*3/4)-surface;
                 if(rise>bestRise){accepted=site;bestRise=rise;}
@@ -262,6 +268,21 @@ public final class WorldPlan {
             chosen.add(accepted);
         }
         return -1;
+    }
+    /** 地块外一圈与山门地面的高差，水面以下另加；越小，外坡越短，宗门越贴地。 */
+    private double siteRelief(SectPlanningRules.Layout layout,int x,int z,int ground){
+        int reach=layout.terrain.apron()/2,steps=6;
+        double sum=0,worst=0;
+        for(int i=0;i<steps;i++){
+            int px=x+(2*i+1)*layout.width/(2*steps),pz=z+(2*i+1)*layout.depth/(2*steps);
+            int[][] rim={{px,z-reach},{px,z+layout.depth+reach},{x-reach,pz},{x+layout.width+reach,pz}};
+            for(int[] point:rim){
+                int y=naturalTerrainY(point[0],point[1]);
+                double gap=Math.abs(y-ground)+4*Math.max(0,rules.seaLevel+1-y);
+                sum+=gap;worst=Math.max(worst,gap);
+            }
+        }
+        return sum/(4*steps)+worst*.25;
     }
     private static boolean overlaps(RegionGeometry.Reservation a,RegionGeometry.Reservation b){
         return a.minX()<=b.maxX()&&a.maxX()>=b.minX()&&a.minZ()<=b.maxZ()&&a.maxZ()>=b.minZ();
@@ -486,7 +507,7 @@ public final class WorldPlan {
         if(builtSectSites!=null)for(var s:builtSectSites)if(s.intersects(x,z,x,z,0)){
             var terrain=rules.sects.layout(s.blueprintId()).terrain;
             int lx=x-s.x(),lz=z-s.z();
-            if(terrain.reserves(lx,y-s.baseY(),lz,naturalSurfaceY(x,z)-s.baseY()))return true;
+            if(terrain.reserves(lx,y-s.baseY(),lz,naturalTerrainY(x,z)-s.baseY(),rules.seaLevel-s.baseY()))return true;
         }
         if(rules.capitals!=null) {
             for(var c:cities)if(c.contains(x,z,0)&&y>=rules.capitals.minY&&y<rules.capitals.maxY){
@@ -697,14 +718,11 @@ public final class WorldPlan {
         if(rules.capitals!=null){
             Values v=baseValues(x,z);
             int wx=(int)StrictMath.floor(x), wz=(int)StrictMath.floor(z);
-            if(builtSectSites!=null)for(var s:builtSectSites)if(s.intersects(wx,wz,wx,wz,0)){
+            if(builtSectSites!=null)for(var s:builtSectSites)if(s.intersects(wx,wz,wx,wz,rules.sects.buffer)){
                 int lx=wx-s.x(),lz=wz-s.z();
                 var terrain=rules.sects.layout(s.blueprintId()).terrain;
-                // 与 PlannedSectPlacement 使用同一自然水面。未施工列保留原海底。
-                if(terrain.affects(lx,lz)){
-                    int natural=Math.max(rules.seaLevel,(int)StrictMath.floor(v.height));
-                    return new Values(terrain.firstAir(s.baseY(),lx,lz,natural),v.qi,v.danger);
-                }
+                if(terrain.affects(lx,lz))
+                    return new Values(terrain.firstAir(s.baseY(),lx,lz,(int)StrictMath.floor(v.height),rules.seaLevel),v.qi,v.danger);
             }
             return v;
         }
@@ -725,8 +743,17 @@ public final class WorldPlan {
         return new Context(id,name,p.id(),core,tier,v.qi,v.danger,surface,biomeAtSurface(p,x,z,v.height));
     }
 
+    /** 宗门整好的地里，低洼处和池子仍算陆地，不出现海洋和沙滩。 */
+    private int landSurface(int x,int z,int surface){
+        if(surface<=rules.seaLevel+2&&builtSectSites!=null)for(var s:builtSectSites){
+            int lx=x-s.x(),lz=z-s.z();
+            if(lx>=0&&lz>=0&&lx<s.width()&&lz<s.depth()&&rules.sects.layout(s.blueprintId()).terrain.weight(lx,lz)==1)
+                return rules.seaLevel+3;
+        }
+        return surface;
+    }
     String biomeAtSurface(WorldPlanRules.Profile profile, int x, int z, double height) {
-        int surface=(int)StrictMath.floor(height);
+        int surface=landSurface(x,z,(int)StrictMath.floor(height));
         if(surface<rules.seaLevel-8)return "minecraft:deep_ocean";
         if(surface<rules.seaLevel)return "minecraft:ocean";
         if(surface<=rules.seaLevel+2)return "minecraft:beach";
@@ -747,7 +774,7 @@ public final class WorldPlan {
     }
     /** Raw provincial cell, never the output of another transition. */
     public String originalBiomeAt(int x,int z){
-        int surface=surfaceY(x,z);
+        int surface=landSurface(x,z,surfaceY(x,z));
         if(surface<rules.seaLevel-8)return "minecraft:deep_ocean";
         if(surface<rules.seaLevel)return "minecraft:ocean";
         if(surface<=rules.seaLevel+2)return "minecraft:beach";

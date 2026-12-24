@@ -4,6 +4,11 @@ import com.example.yuanxian.sect.SectBlueprint;
 import com.example.yuanxian.sect.SectBlueprintPlacement;
 import com.example.yuanxian.worldplan.WorldPlan;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -29,14 +34,21 @@ public final class PlannedSectPlacement {
                     int wx=x,wz=z,lx=x-site.x(),lz=z-site.z();
                     if(terrain.weight(lx,lz)==1){
                         // The authored basin has its own water surface and dry rooms.
-                        int top=Math.min(chunk.getMaxBuildHeight(),plan.rules().seaLevel);
-                        for(int y=Math.max(chunk.getMinBuildHeight(),plan.surfaceY(x,z));y<top;y++){
+                        int water=Math.min(chunk.getMaxBuildHeight(),plan.rules().seaLevel);
+                        for(int y=Math.max(chunk.getMinBuildHeight(),plan.surfaceY(x,z));y<water;y++){
                             pos.set(x,y,z);
                             if(!chunk.getBlockState(pos).getFluidState().isEmpty())chunk.setBlockState(pos,air,false);
                         }
                     }
+                    int top=plan.surfaceY(x,z);
+                    boolean arid=arid(chunk.getNoiseBiome(QuartPos.fromBlock(x),QuartPos.fromBlock(top),QuartPos.fromBlock(z)));
+                    BlockState skin=chunk.getBlockState(pos.set(x,top-1,z)),soil=chunk.getBlockState(pos.set(x,top-2,z));
                     terrain.forms().visit(lx,lz,true,(lo,hi,state)->{
-                        BlockState block=landform(state);
+                        if(arid&&rock(state))return;
+                        // 浮岛和洞顶下面的地面没有经过地表规则，照搬本列顶上的当地地表。
+                        boolean under=site.baseY()+hi<top-4;
+                        BlockState block=under&&state.equals("minecraft:grass_block")?skin
+                                :under&&state.equals("minecraft:dirt")?soil:landform(state);
                         for(int y=Math.max(chunk.getMinBuildHeight(),site.baseY()+lo);
                             y<Math.min(chunk.getMaxBuildHeight(),site.baseY()+hi);y++)
                             chunk.setBlockState(pos.set(wx,y,wz),block,false);
@@ -59,6 +71,16 @@ public final class PlannedSectPlacement {
             }
             Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
         }
+    }
+    /** 沙漠和恶地的岩层由当地地表规则铺好，蓝图里的山石不再盖上去。 */
+    private static boolean arid(Holder<Biome> biome){
+        return biome.is(BiomeTags.IS_BADLANDS)||biome.is(Biomes.DESERT);
+    }
+    private static boolean rock(String state){
+        return switch(state){
+            case "minecraft:stone","minecraft:sandstone","minecraft:andesite","minecraft:deepslate" -> true;
+            default -> false;
+        };
     }
     static BlockState landform(String state){
         return switch(state){

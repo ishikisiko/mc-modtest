@@ -5,6 +5,7 @@
     "slots_per_region": 8,
     "placement_radius": 2400,
     "placement_attempts": 2048,
+    "relief_samples": 32,
     "structure_buffer": 48,
     "gate_spacing": 320,
     "minimum_surface": 68,

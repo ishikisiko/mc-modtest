@@ -47,7 +47,7 @@ public final class SectBlueprint {
         width=size.get(0).getAsInt();height=size.get(1).getAsInt();depth=size.get(2).getAsInt();
         if (width<16 || width>1024 || depth<16 || depth>1024 || width%16!=0 || depth%16!=0 || height<1 || height>512)
             throw new IllegalArgumentException("宗门尺寸越界");
-        maxY=integer(o,"max_y");margin=integer(o,"blend_margin");vegetationClearance=integer(o,"vegetation_clearance");
+        maxY=integer(o,"max_y");margin=SectTerrain.apron(o);vegetationClearance=integer(o,"vegetation_clearance");
         if (maxY<0 || maxY>=height || margin<1 || margin>64 || vegetationClearance<0 || vegetationClearance>128)
             throw new IllegalArgumentException("宗门高度或过渡参数越界");
         rock=o.get("rock").getAsString();surface=o.get("surface").getAsString();
@@ -76,7 +76,7 @@ public final class SectBlueprint {
         roadPort=new RoadPort(position(port.getAsJsonArray("position")),portFacing,integer(port,"width"));
         if(portFacing==null||portFacing.getAxis().isVertical()||roadPort.width()<3||roadPort.width()>9||roadPort.width()%2==0)
             throw new IllegalArgumentException("宗门山门出口无效");
-        terrain=SectTerrain.read(width,depth,margin,maxY,o);
+        terrain=SectTerrain.read(width,depth,maxY,o);
         for(int z=0;z<depth;z++)for(int x=0;x<width;x++)if(terrain.surface(x,z)>=surfaces.size())throw new IllegalArgumentException("宗门地表索引越界");
         Set<BlockPos> cells=new LinkedHashSet<>();
         for (JsonElement e:o.getAsJsonArray("courtyard_cells")) {

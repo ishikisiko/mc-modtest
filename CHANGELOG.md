@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.228.0
+
+- 18 种宗门布局统一接到周围地面。以前山门外的官道架在半空，两侧直落几十格，地块边缘还有一圈笔直的坑壁。现在谷底与外面齐平，边缘散进原来的山坡，沿官道走到山门，两边都是实地。
+- 山门高于外面的六套布局（云阙的分宗、总舵和主宗，松崖的总舵和主宗，听泉谷中总舵）改由石阶上山，沿山脊折几道弯，转角有平台和灯。其余十二套的山门与外面齐平，直接走进去。
+- 宗门地面和坡面跟随当地群系：雪原铺雪，沙漠和恶地用本地岩土。谷底的低洼处不再出现沙滩圈和半截海水，穿过地块边缘的溪流在边缘以内收住。
+- 选址时会比较多个地点，优先选平整、离水远的一处。
+- 宗门位置和地形都变了，旧世界打不开，需要新建世界。
+
 ## 0.227.4
 
 - 州城街市的杂货铺常售线和皮革，灯彩铺常售羽毛。在东荒南驿折街，去桥头杂货铺和鱼灯灯彩铺就能买到这三种材料。

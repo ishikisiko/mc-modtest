@@ -2,6 +2,7 @@ package com.example.yuanxian.worldplan;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.example.yuanxian.region.runtime.RegionGeometry;
 import com.example.yuanxian.resources.BuiltinResources;
 import java.io.*;
 import java.nio.*;
@@ -9,9 +10,10 @@ import java.security.*;
 import java.util.HexFormat;
 import java.util.zip.GZIPInputStream;
 
-/** 蓝图整地面：高度、施工权重和地表索引共同冻结，预留框外围不强行削平。 */
+/** 蓝图整地面：高度、施工权重和地表索引共同冻结。地块外再留一段外坡，接到自然地面。 */
 public final class SectTerrain {
-    private final int width,depth,margin;
+    private static final long APRON_SHAPE=0x4150524F4EL;
+    private final int width,depth,apron;
     private final int x0,z0,fieldWidth,fieldDepth;
     private final short[] heights;
     private final byte[] influence,surfaces;
@@ -32,11 +34,18 @@ public final class SectTerrain {
         }catch(IOException|NoSuchAlgorithmException e){throw new IllegalStateException("无法读取宗门资源："+id,e);}
     }
 
-    public static SectTerrain read(int width,int depth,int margin,int maxY,JsonObject manifest){
+    /** 地块外受整地影响的宽度；没有单独写明的蓝图沿用过渡宽度。 */
+    public static int apron(JsonObject manifest){
+        int apron=manifest.get(manifest.has("apron")?"apron":"blend_margin").getAsInt();
+        if(apron<1||apron>64)throw new IllegalArgumentException("宗门外坡宽度越界");
+        return apron;
+    }
+
+    public static SectTerrain read(int width,int depth,int maxY,JsonObject manifest){
         JsonObject field=manifest.getAsJsonObject("terrain");
         byte[] packed=verifiedResource(field.get("resource").getAsString(),field.get("sha256").getAsString(),8*1024*1024);
         try(var in=new GZIPInputStream(new ByteArrayInputStream(packed))){
-            var result = new SectTerrain(width,depth,margin,maxY,field.getAsJsonArray("bounds"),
+            var result = new SectTerrain(width,depth,apron(manifest),maxY,field.getAsJsonArray("bounds"),
                 in.readNBytes(width*depth*4+1),manifest.getAsJsonObject("cavern"));
             result.formSpec = manifest.getAsJsonObject("form");
             result.formMaxY = maxY;
@@ -44,12 +53,12 @@ public final class SectTerrain {
         }catch(IOException e){throw new IllegalStateException("宗门地形场无效",e);}
     }
 
-    public SectTerrain(int width,int depth,int margin,int maxY,JsonArray bounds,byte[] raw,JsonObject cavity){
+    public SectTerrain(int width,int depth,int apron,int maxY,JsonArray bounds,byte[] raw,JsonObject cavity){
         var area=integers(bounds,4);
         x0=area[0];z0=area[1];fieldWidth=area[2];fieldDepth=area[3];
         if(x0<0||z0<0||fieldWidth<1||fieldDepth<1||fieldWidth>width-x0||fieldDepth>depth-z0
                 ||raw.length!=fieldWidth*fieldDepth*4)throw new IllegalArgumentException("宗门地形场范围或长度不符");
-        this.width=width;this.depth=depth;this.margin=margin;
+        this.width=width;this.depth=depth;this.apron=apron;
         cavern=cavity==null?null:new Cavern(cavity,width,depth,maxY);
         heights=new short[fieldWidth*fieldDepth];influence=new byte[heights.length];surfaces=new byte[heights.length];
         var data=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
@@ -74,14 +83,37 @@ public final class SectTerrain {
             return forms;
         }
     }
+    public int apron(){return apron;}
+    private double outside(int x,int z){
+        return StrictMath.hypot(Math.max(0,Math.max(-x,x-width+1)),Math.max(0,Math.max(-z,z-depth+1)));
+    }
     public double weight(int x,int z){
         int i=index(x,z);if(i<0)return 0;
-        int distance=Math.max(0,Math.max(Math.max(-x,x-width+1),Math.max(-z,z-depth+1)));
-        double skirt=Math.clamp(1-distance/(double)margin,0,1);
-        return Byte.toUnsignedInt(influence[i])/255.0*skirt*skirt*(3-2*skirt);
+        double edge=Byte.toUnsignedInt(influence[i])/255.0,distance=outside(x,z);
+        if(distance==0)return edge;
+        // 外沿进出不齐，从高处看不出一圈方框。
+        double rim=apron*(.8+.2*RegionGeometry.noise(APRON_SHAPE,x/37.0,z/37.0));
+        double t=Math.clamp(1-distance/rim,0,1);
+        return edge*(.4*t+.6*t*t*(3-2*t));
+    }
+    /** 外坡越往外越按边缘附近的平均高度走，免得边上的每一处起伏都拖成长条。 */
+    private double skirt(int x,int z){
+        double distance=outside(x,z),center=ground(x,z);
+        if(distance==0)return center;
+        int reach=(int)Math.ceil(Math.min(distance,apron)*.6),count=2;
+        double sum=2*center;
+        if(x<0||x>=width){sum+=ground(x,z-reach)+ground(x,z+reach);count+=2;}
+        if(z<0||z>=depth){sum+=ground(x-reach,z)+ground(x+reach,z);count+=2;}
+        double t=Math.clamp(2*distance/apron,0,1);
+        return center+(sum/count-center)*t*t*(3-2*t);
+    }
+    /** 海底只在外坡接近地块时才按水面起算，外沿保持原来的海底。 */
+    public int firstAir(int baseY,int x,int z,int natural,int seaLevel){
+        int from=natural>=seaLevel?natural:natural+(int)Math.round((seaLevel-natural)*Math.min(1,weight(x,z)*1.25));
+        return firstAir(baseY,x,z,from);
     }
     public int firstAir(int baseY,int x,int z,int natural){
-        int floor=(int)Math.round(natural+(baseY+ground(x,z)+1-natural)*weight(x,z));
+        int floor=(int)Math.round(natural+(baseY+skirt(x,z)+1-natural)*weight(x,z));
         return cavern==null?floor:baseY+cavern.surface(x,z,floor-baseY);
     }
     public boolean hasCavern(){return cavern!=null;}
@@ -92,11 +124,11 @@ public final class SectTerrain {
     public boolean carves(int x,int y,int z,int firstAir){
         return cavern!=null&&(weight(x,z)==0||y>ground(x,z))&&cavern.air(x,y,z,firstAir);
     }
-    public boolean reserves(int x,int y,int z,int natural){
+    public boolean reserves(int x,int y,int z,int natural,int seaLevel){
         if(weight(x,z)==0)return false;
         if(hasForm()){
             int column=index(x,z);
-            return (column>=0&&surfaces[column]<0)||y<firstAir(0,x,z,natural);
+            return (column>=0&&surfaces[column]<0&&outside(x,z)<=4)||y<firstAir(0,x,z,natural,seaLevel);
         }
         if(cavern==null)return true;
         int sky=firstAir(0,x,z,natural);

@@ -9,7 +9,7 @@ import static com.example.yuanxian.worldplan.WorldPlanRules.*;
 
 /** 选址规则唯一；每块预留地同时冻结实际蓝图、地形和山门出口。 */
 public final class SectPlanningRules {
-    public final int slots,radius,attempts,buffer,spacing,minSurface,maxSurface,minY,maxY;
+    public final int slots,radius,attempts,reliefSamples,buffer,spacing,minSurface,maxSurface,minY,maxY;
     public final List<Layout> layouts;
     private final Map<String,List<Layout>> byTier;
     private final int entryStates, regionalHubs;
@@ -27,7 +27,7 @@ public final class SectPlanningRules {
             if(!id.equals(text(data,"id")))throw new IllegalArgumentException("宗门规划与资源身份不一致："+id);
             archetype=text(data,"archetype");scale=text(data,"scale");tier=data.has("tier")?text(data,"tier"):"";
             if(!com.example.yuanxian.sim.data.SectProgressionRules.IDS.contains(tier))throw new IllegalArgumentException("未知营造等级："+tier);
-            dryGateMargin=archetype.equals("lake")?integer(data,"dry_gate_margin",0,128):0;
+            dryGateMargin=data.has("dry_gate_margin")?integer(data,"dry_gate_margin",0,128):0;
             var size=data.getAsJsonArray("size");
             width=size.get(0).getAsInt();height=size.get(1).getAsInt();depth=size.get(2).getAsInt();
             if(width<16||depth<16||width>512||depth>512||height<16||height>384)throw new IllegalArgumentException("宗门规划尺寸越界");
@@ -42,20 +42,23 @@ public final class SectPlanningRules {
             portDx=facing.dx;portDz=facing.dz;
             if(portWidth%2==0||portX<0||portX>=width||portZ<0||portZ>=depth||portY<1||portY>=height
                 ||!(portDx<0&&portX==0||portDx>0&&portX==width-1||portDz<0&&portZ==0||portDz>0&&portZ==depth-1))throw new IllegalArgumentException("宗门出口必须在蓝图边缘");
-            terrain=SectTerrain.read(width,depth,margin,maxBlockY,data);
+            terrain=SectTerrain.read(width,depth,maxBlockY,data);
+            if(terrain.hasForm()&&terrain.apron()<margin)throw new IllegalArgumentException("宗门外坡不能窄于地块过渡带");
             if(terrain.weight(portX,portZ)!=1||terrain.ground(portX,portZ)+1!=portY)throw new IllegalArgumentException("宗门出口没有确定地面");
         }
     }
     public SectPlanningRules(JsonObject r){
         entryStates=integer(r,"entry_states",1,3);regionalHubs=integer(r,"regional_hubs",1,2);
         slots=integer(r,"slots_per_region",1,32);radius=integer(r,"placement_radius",512,5000);
-        attempts=integer(r,"placement_attempts",16,8192);buffer=integer(r,"structure_buffer",16,256);spacing=integer(r,"gate_spacing",128,2048);
+        attempts=integer(r,"placement_attempts",16,8192);reliefSamples=integer(r,"relief_samples",1,64);buffer=integer(r,"structure_buffer",16,256);spacing=integer(r,"gate_spacing",128,2048);
         minSurface=integer(r,"minimum_surface",64,200);maxSurface=integer(r,"maximum_surface",minSurface,240);
         minY=integer(r,"minimum_y",-64,0);maxY=integer(r,"maximum_y_exclusive",256,320);
         if(!text(r,"on_candidate_exhaustion").equals("fail_whole_plan"))throw new IllegalArgumentException("宗门地块不足必须拒绝世界规划");
         var values=new LinkedHashMap<String,Layout>();
         for(var e:r.getAsJsonArray("layouts")){var v=new Layout(e.getAsJsonObject());if(values.putIfAbsent(v.id,v)!=null)throw new IllegalArgumentException("宗门蓝图重复");}
         if(values.isEmpty()||values.size()>32)throw new IllegalArgumentException("宗门蓝图数量越界");
+        // 外坡须落在自己预留的禁建区内，相邻地块和道路才不会互相改动。
+        for(var v:values.values())if(v.terrain.apron()>v.margin+buffer)throw new IllegalArgumentException("宗门外坡超出预留地："+v.id);
         byId=Map.copyOf(values);layouts=List.copyOf(values.values());
         byTier=layouts.stream().collect(java.util.stream.Collectors.groupingBy(l->l.tier));
         for(String tier:com.example.yuanxian.sim.data.SectProgressionRules.IDS)

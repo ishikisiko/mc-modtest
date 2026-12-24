@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "base_revision": "a599d7e79",
+  "apron": 64,
+  "layouts": {
+    "cliff_retreat_branch": {"level": 26},
+    "cliff_retreat_headquarters": {"level": 25, "pad": {"west": 16}, "route": [["out", 12], ["left", 18], ["out", 23]]},
+    "cliff_retreat_main": {"level": 28, "pad": {"north": 48, "east": 32}, "route": [["out", 22], ["left", 24], ["out", 24], ["right", 24], ["out", 25]]},
+    "cloud_gate_branch": {"level": 25, "pad": {"north": 48}, "route": [["out", 22], ["right", 24], ["out", 26], ["left", 24], ["out", 26]]},
+    "cloud_gate_headquarters": {"level": 32, "pad": {"north": 64}, "route": [["out", 26], ["left", 28], ["out", 32], ["right", 28], ["out", 38]]},
+    "cloud_gate_main": {"level": 29, "pad": {"north": 16}, "route": [["out", 20], ["left", 22], ["out", 27]]},
+    "lake_isles_branch": {"level": 50},
+    "lake_isles_headquarters": {"level": 58},
+    "lake_isles_main": {"level": 64},
+    "lake_retreat_branch": {"level": 51},
+    "lake_retreat_headquarters": {"level": 62},
+    "lake_retreat_main": {"level": 82},
+    "valley_courts_branch": {"level": 34},
+    "valley_courts_headquarters": {"level": 25},
+    "valley_courts_main": {"level": 58},
+    "valley_retreat_branch": {"level": 33},
+    "valley_retreat_headquarters": {"level": 60, "dry": 8, "pad": {"north": 16}, "route": [["out", 20], ["left", 22], ["out", 33]]},
+    "valley_retreat_main": {"level": 12}
+  }
+}

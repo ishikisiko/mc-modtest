@@ -15,15 +15,14 @@ def court_probes(spec):
     ring = [(x,y,z) for x in range(center_x-half,center_x+half+1)
             for z in range(center_z-half,center_z+half+1)]
     exterior = []
-    port = spec['road_port']['position']
-    entry = spec['entry_anchor']
-    dx, dz = next(delta for delta, direction in DIRECTIONS.items() if direction==spec['road_port']['facing'])
-    length = (port[0]-entry[0])*dx+(port[2]-entry[2])*dz
-    if length < 0 or [port[0]-length*dx,port[1],port[2]-length*dz] != entry:
-        raise ValueError('山门与外路连接口不共线')
-    for i in range(length+1):
-        for side in (-1,0,1):
-            exterior.append((port[0]-i*dx+side*dz,port[1],port[2]-i*dz+side*dx))
+    approach = spec['approach']
+    if approach[0] != spec['entry_anchor'] or approach[-1] != spec['road_port']['position']:
+        raise ValueError('山门引道没有从山门通到外路连接口')
+    steps = [(b[0]-a[0],b[2]-a[2]) for a,b in zip(approach,approach[1:])]
+    if not steps or any(step not in DIRECTIONS for step in steps) or DIRECTIONS[steps[-1]] != spec['road_port']['facing']:
+        raise ValueError('山门引道不连续或出口朝向不符')
+    for (x,y,z),(dx,dz) in zip(approach,[steps[0],*steps]):
+        exterior.extend((x+side*dz,y,z+side*dx) for side in (-1,0,1))
 
     road = court['path']
     width = set()
@@ -95,6 +94,7 @@ def validate_court(spec, foot, actual):
                 if not tread.startswith('minecraft:stone_brick_stairs[') or f'facing={facing},half=bottom' not in tread:
                     raise ValueError(f'比试院接坡缺顺向的台阶 {name} {(x,y,z)}')
 
+    validate_walk(spec['approach'],True)
     validate_walk(arena['from_entry'],False)
     validate_walk(arena['path'][arena['join']:]+arena['door_path'][1:],True)
     for lift in arena['lifts']:
