@@ -95,6 +95,7 @@ REQUIRED_JAR_ENTRIES = frozenset(
         "META-INF/neoforge.mods.toml",
         "assets/yuanxian/guideme_guides/cultivation.json",
         "assets/yuanxian/models/item/cultivation_handbook.json",
+        "assets/yuanxian/textures/item/cultivation_handbook.png",
         "assets/yuanxian/lang/en_us.json",
         "assets/yuanxian/lang/zh_cn.json",
         "com/example/yuanxian/item/ModItems.class",
@@ -1072,13 +1073,13 @@ class GuideMECultivationGuideValidator:
                     self.error(path, "network source must not add a handbook guide-opening payload")
 
         model = self.load_json(HANDBOOK_MODEL, "handbook item model")
-        if model != {"parent": "guideme:item/guide_base"}:
+        if model != {"parent": "minecraft:item/generated", "textures": {"layer0": "yuanxian:item/cultivation_handbook"}}:
             self.error(
                 HANDBOOK_MODEL,
-                "handbook model must contain only parent guideme:item/guide_base",
+                "handbook model must draw the authored yuanxian:item/cultivation_handbook texture",
             )
-        if (self.root / HANDBOOK_TEXTURE).exists():
-            self.error(HANDBOOK_TEXTURE, "custom handbook texture is forbidden in the first slice")
+        if not (self.root / HANDBOOK_TEXTURE).is_file():
+            self.error(HANDBOOK_TEXTURE, "missing authored handbook texture")
 
         for locale in ("en_us", "zh_cn"):
             lang_path = ASSET_ROOT / f"lang/{locale}.json"
@@ -1221,6 +1222,7 @@ class GuideMECultivationGuideValidator:
             self.root / HANDBOOK_JAVA,
             self.root / MOD_ITEMS,
             self.root / HANDBOOK_MODEL,
+            self.root / HANDBOOK_TEXTURE,
             self.root / ASSET_ROOT / "lang/en_us.json",
             self.root / ASSET_ROOT / "lang/zh_cn.json",
             *(self.root / GUIDEBOOK).rglob("*.md"),
@@ -1274,6 +1276,7 @@ class GuideMECultivationGuideValidator:
                     "META-INF/neoforge.mods.toml": self.root / MODS_TOML,
                     "assets/yuanxian/guideme_guides/cultivation.json": self.root / GUIDE_DEFINITION,
                     "assets/yuanxian/models/item/cultivation_handbook.json": self.root / HANDBOOK_MODEL,
+                    "assets/yuanxian/textures/item/cultivation_handbook.png": self.root / HANDBOOK_TEXTURE,
                     "assets/yuanxian/lang/en_us.json": self.root / ASSET_ROOT / "lang/en_us.json",
                     "assets/yuanxian/lang/zh_cn.json": self.root / ASSET_ROOT / "lang/zh_cn.json",
                     **{
@@ -1289,8 +1292,6 @@ class GuideMECultivationGuideValidator:
                     if actual != expected and (source.suffix != ".png" or actual != png_recompress(expected)):
                         self.error(jar, f"packaged entry differs from source truth: {entry}")
 
-                if "assets/yuanxian/textures/item/cultivation_handbook.png" in names:
-                    self.error(jar, "must not package a Yuanxian handbook texture")
                 for name in sorted(names):
                     lowered = name.lower()
                     if lowered.startswith("guideme/") and lowered.endswith(".class"):

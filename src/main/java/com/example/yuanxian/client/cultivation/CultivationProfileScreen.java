@@ -14,6 +14,8 @@ import com.example.yuanxian.client.cultivation.panel.TechniqueTrainingPage;
 import com.example.yuanxian.client.cultivation.panel.WorldPage;
 import com.example.yuanxian.client.cultivation.panel.CultivationInkTheme;
 import com.example.yuanxian.cultivation.CultivationProfile;
+import com.example.yuanxian.item.CultivationHandbookItem;
+import guideme.GuidesCommon;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
@@ -77,13 +79,15 @@ public final class CultivationProfileScreen extends Screen {
         FATES("screen.yuanxian.cultivation.tab.fates"),
         CRAFTING("screen.yuanxian.cultivation.tab.crafting"),
         JOURNEY(""),
-        TOWN_MAP("");
+        TOWN_MAP(""),
+        HANDBOOK("");
 
         Component title() {
             return switch (this) {
                 case TRAINING -> Component.literal("修习");
                 case JOURNEY -> Component.literal("行迹");
                 case TOWN_MAP -> Component.literal("城镇地图");
+                case HANDBOOK -> Component.literal("手册");
                 default -> Component.translatable(titleKey);
             };
         }
@@ -184,6 +188,11 @@ public final class CultivationProfileScreen extends Screen {
             minecraft.setScreen(new com.example.yuanxian.client.atlas.WorldAtlasScreen(this));
             return;
         }
+        // 手册自成一屏，关掉后由 GuideME 回到这里；上次停留的页面不变。
+        if (newView == View.HANDBOOK) {
+            GuidesCommon.openGuide(minecraft.player, CultivationHandbookItem.CULTIVATION_GUIDE);
+            return;
+        }
         view = newView;
         lastView = newView;
         refreshWidgets(PanelContext.capture(minecraft, font));
@@ -203,6 +212,7 @@ public final class CultivationProfileScreen extends Screen {
                 case PROFILE -> "profile"; case MEDITATION -> "meditation"; case TECHNIQUES, TRAINING -> "techniques";
                 case SKILLS -> "skills"; case WORLD, ATLAS, TOWN_MAP -> "world";
                 case FATES -> "fates"; case CRAFTING -> "crafting"; case JOURNEY -> "techniques";
+                case HANDBOOK -> "handbook";
             }));
             tab.getValue().active = !open;
         }

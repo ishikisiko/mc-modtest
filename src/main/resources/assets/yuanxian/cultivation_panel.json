@@ -59,6 +59,7 @@
     "techniques": "yuanxian:textures/gui/cultivation/panel/nav_techniques.png",
     "skills": "yuanxian:textures/gui/cultivation/panel/nav_skills.png",
     "world": "yuanxian:textures/gui/cultivation/panel/nav_world.png",
+    "handbook": "yuanxian:textures/gui/cultivation/panel/nav_handbook.png",
     "fates": "yuanxian:textures/gui/cultivation/panel/nav_fates.png",
     "crafting": "yuanxian:textures/gui/cultivation/panel/nav_crafting.png",
     "alchemy": "yuanxian:textures/gui/cultivation/panel/nav_alchemy.png",

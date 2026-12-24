@@ -1,3 +1,6 @@
 {
-  "parent": "guideme:item/guide_base"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yuanxian:item/cultivation_handbook"
+  }
 }

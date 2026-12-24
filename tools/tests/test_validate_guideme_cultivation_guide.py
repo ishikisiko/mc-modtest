@@ -5,6 +5,8 @@ import unittest
 import zipfile
 from pathlib import Path
 
+from PIL import Image
+
 from tools.validate_guideme_cultivation_guide import (
     GuideMECultivationGuideValidator,
     PACKAGED_GUIDE_ROOT,
@@ -113,8 +115,11 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
         )
         self.write_json(
             "src/main/resources/assets/yuanxian/models/item/cultivation_handbook.json",
-            {"parent": "guideme:item/guide_base"},
+            {"parent": "minecraft:item/generated", "textures": {"layer0": "yuanxian:item/cultivation_handbook"}},
         )
+        texture = self.root / "src/main/resources/assets/yuanxian/textures/item/cultivation_handbook.png"
+        texture.parent.mkdir(parents=True, exist_ok=True)
+        Image.new("RGBA", (64, 64)).save(texture)
         keys = {
             "key.yuanxian.open_cultivation_profile": "Profile",
             "key.yuanxian.start_normal_meditation": "Normal",
@@ -376,6 +381,8 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
                 "src/main/resources/assets/yuanxian/guideme_guides/cultivation.json",
             "assets/yuanxian/models/item/cultivation_handbook.json":
                 "src/main/resources/assets/yuanxian/models/item/cultivation_handbook.json",
+            "assets/yuanxian/textures/item/cultivation_handbook.png":
+                "src/main/resources/assets/yuanxian/textures/item/cultivation_handbook.png",
             "assets/yuanxian/lang/en_us.json":
                 "src/main/resources/assets/yuanxian/lang/en_us.json",
             "assets/yuanxian/lang/zh_cn.json":
@@ -562,9 +569,9 @@ class GuideMECultivationGuideValidationTest(unittest.TestCase):
     def test_model_parent_drift_is_rejected(self) -> None:
         self.write_json(
             "src/main/resources/assets/yuanxian/models/item/cultivation_handbook.json",
-            {"parent": "minecraft:item/generated"},
+            {"parent": "guideme:item/guide_base"},
         )
-        self.assert_error_contains(self.validate(), "parent guideme:item/guide_base")
+        self.assert_error_contains(self.validate(), "authored yuanxian:item/cultivation_handbook texture")
 
     def test_preview_id_and_command_order_drift_are_rejected(self) -> None:
         build = self.root / "build.gradle"

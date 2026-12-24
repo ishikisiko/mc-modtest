@@ -1,5 +1,6 @@
 package com.example.yuanxian.player;
 
+import com.example.yuanxian.item.ModItems;
 import com.example.yuanxian.talisman.TalismanContent;
 import com.example.yuanxian.worldplan.runtime.WorldPlanRuntime;
 import com.mojang.serialization.Codec;
@@ -72,7 +73,8 @@ public final class StarterSupplies {
     private static void giveGear(ServerPlayer player) {
         List<ItemStack> gear = STARTER_GEAR_ENABLED.get() ? StarterGear.create() : List.of();
         player.setData(RECEIVED, true);
-        // 原版背包入口会把放不下的余量掉在玩家脚边，不覆盖已有物品。
+        // 原版背包入口会把放不下的余量掉在玩家脚边，不覆盖已有物品。手册排在最前，新玩家进门就拿在手里。
+        player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.CULTIVATION_HANDBOOK.get()));
         gear.forEach(player.getInventory()::placeItemBackInInventory);
         player.getInventory().placeItemBackInInventory(new ItemStack(Items.COOKED_BEEF, COOKED_BEEF_COUNT.get()));
         int torches = TORCH_COUNT.get();

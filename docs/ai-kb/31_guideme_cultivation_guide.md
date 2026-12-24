@@ -17,7 +17,7 @@
 
 ## 开书与预览
 
-`yuanxian:cultivation_handbook` 在模组创造栏提供；玩家使用它时仅客户端调用 `GuidesCommon.openGuide`，没有新增开书网络协议。模型继承 `guideme:item/guide_base`。
+新玩家首次进入世界时随[初始物资](71_capital_opening.md)领到 `yuanxian:cultivation_handbook`，模组创造栏也有。右键使用，或在 H 面板左侧点「手册」，都由客户端调用 `GuidesCommon.openGuide`，没有新增开书网络协议。从 H 面板打开时，关掉手册会回到面板。图标是 `textures/item/cultivation_handbook.png`，64×64 手绘，沿用功法书册的描边、米纸和朱印；GuideME 自带的指南物品也用这张图。
 
 ```mcfunction
 /give @s yuanxian:cultivation_handbook

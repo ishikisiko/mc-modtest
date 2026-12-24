@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 
 /** Opens the GuideME cultivation guide while keeping the handbook stack. */
 public final class CultivationHandbookItem extends Item {
-    private static final ResourceLocation CULTIVATION_GUIDE =
+    public static final ResourceLocation CULTIVATION_GUIDE =
             ResourceLocation.fromNamespaceAndPath(YuanxianMod.MOD_ID, "cultivation");
 
     public CultivationHandbookItem(Properties properties) {
