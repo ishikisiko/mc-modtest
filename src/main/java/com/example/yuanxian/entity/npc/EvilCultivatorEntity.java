@@ -6,6 +6,8 @@ import com.example.yuanxian.drops.DropRuntime;
 import com.example.yuanxian.drops.SpiritStoneAmounts;
 import com.example.yuanxian.exploration.ExplorationRuntime;
 import com.example.yuanxian.item.ModItems;
+import com.example.yuanxian.journey.JourneyTriggers;
+import com.example.yuanxian.journey.MilestoneTrigger;
 import com.example.yuanxian.stats.RealmKey;
 import com.example.yuanxian.stats.runtime.StatsRuntime;
 import com.example.yuanxian.wilderness.WildernessRosterRuntime;
@@ -17,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.StructureTags;
@@ -158,6 +161,10 @@ public final class EvilCultivatorEntity extends NpcEntity implements Enemy {
         int count = getRandom().nextIntBetweenInclusive(bounds.min(), bounds.max());
         DropRuntime.splitStacks(new ItemStack(ModItems.LOW_GRADE_SPIRIT_STONE.get()), count, this::spawnAtLocation);
         var manual = EvilCultivatorTechniques.manual(this, source);
-        if (!manual.isEmpty()) spawnAtLocation(manual);
+        if (!manual.isEmpty()) {
+            spawnAtLocation(manual);
+            if (getKillCredit() instanceof ServerPlayer killer)
+                JourneyTriggers.milestone(killer, MilestoneTrigger.Event.MANUAL_LOOTED);
+        }
     }
 }

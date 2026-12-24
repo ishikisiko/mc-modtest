@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "jiefeng_shi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jiefeng_shi"
+      }
+    },
+    "lanmen_shi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:lanmen_shi"
+      }
+    },
+    "baoshan_shi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:baoshan_shi"
+      }
+    },
+    "shouzhuo_shi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:shouzhuo_shi"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "jiefeng_shi",
+      "lanmen_shi",
+      "baoshan_shi",
+      "shouzhuo_shi"
+    ]
+  ]
+}

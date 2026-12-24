@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "sect_joined"
+      }
+    },
+    "borrowed": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "manual_borrowed"
+      }
+    },
+    "taught": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "manual_taught"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "joined",
+      "borrowed",
+      "taught"
+    ]
+  ]
+}

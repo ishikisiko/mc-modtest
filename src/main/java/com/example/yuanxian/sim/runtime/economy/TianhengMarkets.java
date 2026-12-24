@@ -1,5 +1,7 @@
 package com.example.yuanxian.sim.runtime.economy;
 
+import com.example.yuanxian.journey.JourneyTriggers;
+import com.example.yuanxian.journey.MilestoneTrigger;
 import com.example.yuanxian.resources.BuiltinResources;
 import com.example.yuanxian.tuning.GameplayTuning;
 import com.example.yuanxian.combat.art.ArtDefinition;
@@ -127,7 +129,10 @@ public final class TianhengMarkets {
         if (sim.townSupplyTier(player.getUUID().toString()) < stockRequired(player.registryAccess(), goods))
             return "supply_locked";
         var plan = EconomyInventory.tianhengPayment(player, goods.price(), goods.stack());
-        return plan.ready() ? plan.commit() ? "purchased" : "stale" : plan.result();
+        if (!plan.ready()) return plan.result();
+        if (!plan.commit()) return "stale";
+        JourneyTriggers.manual(player, goods.stack(), MilestoneTrigger.Event.MANUAL_BOUGHT);
+        return "purchased";
     }
 
     static List<Goods> lots(RegistryAccess registry, String region, long seed, long period, ResourceLocation school) {

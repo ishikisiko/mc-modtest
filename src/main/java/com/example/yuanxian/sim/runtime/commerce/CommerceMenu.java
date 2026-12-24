@@ -1,6 +1,8 @@
 package com.example.yuanxian.sim.runtime.commerce;
 
 import com.example.yuanxian.entity.npc.NpcEntity;
+import com.example.yuanxian.journey.JourneyTriggers;
+import com.example.yuanxian.journey.MilestoneTrigger;
 import com.example.yuanxian.sim.commerce.CommerceRules;
 import com.example.yuanxian.sim.commerce.ProductionOrders;
 import com.example.yuanxian.sim.commerce.SupplyRules;
@@ -152,6 +154,7 @@ public final class CommerceMenu extends AbstractContainerMenu {
                 player.getUUID().toString(), order, planned.received(), () -> payment.commit(planned.items()))) { result("stale"); return; }
         inventory.setChanged();
         NpcCommerce.dirty(player);
+        JourneyTriggers.milestone(player, MilestoneTrigger.Event.TOWN_ORDER);
         result("order_delivered");
     }
     private void actSupply(ServerPlayer player, com.example.yuanxian.sim.WorldSim sim, int index, int count) {

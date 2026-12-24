@@ -5,6 +5,8 @@ import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.item.ModDataComponents;
 import com.example.yuanxian.item.ModItems;
 import com.example.yuanxian.item.TechniqueManualItem;
+import com.example.yuanxian.journey.JourneyTriggers;
+import com.example.yuanxian.journey.MilestoneTrigger;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -65,6 +67,7 @@ public final class TechniqueFragmentItem extends Item {
             stack.shrink(needed);
             if (stack.isEmpty()) owner.setItemInHand(hand, book);
             else if (!owner.getInventory().add(book)) owner.drop(book, false);
+            JourneyTriggers.milestone(owner, MilestoneTrigger.Event.MANUAL_ASSEMBLED);
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }

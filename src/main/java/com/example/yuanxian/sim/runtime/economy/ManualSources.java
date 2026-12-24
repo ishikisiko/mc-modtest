@@ -49,7 +49,8 @@ public final class ManualSources {
             lines.add(Component.translatable(chain.translationKey()).getString() + "传承第 " + (chain.indexOf(id) + 1)
                     + " 卷。拜入传承这一脉的宗门，到经架借阅。外宗修士可以攒交情和供货信誉，在宗门琳琅阁办客卿传法。");
         } else if (TianhengMarkets.legacy(id)) {
-            lines.add("击败野外的遗迹守护者可得。金丹以上州城的琳琅阁也能办暗市遗迹寻访，需商行信誉 " + LEGACY_TIER + " 档。");
+            if (id.getPath().equals("fenying_bu")) lines.add("击败照影妖会掉水显绢卷，拿到水里右键就变成这本秘籍。照影妖在沼泽和河岸。");
+            lines.add("东海、西漠、南疆、魔域、中州的琳琅阁能办暗市遗迹寻访，需商行信誉 " + LEGACY_TIER + " 档，等七天。");
         } else if (TianhengMarkets.finalArt(id)) {
             lines.add("参加中州远征并击败化神首领，领报酬时可以选这一本。信誉满 " + FINAL_ART_TIER + " 档后，也能在中州琳琅阁办化神绝技特订。");
         } else {

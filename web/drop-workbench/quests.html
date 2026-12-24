@@ -28,17 +28,21 @@ header nav a[aria-current]{color:var(--text);border-bottom-color:var(--gold)}
 #book{grid-template-columns:minmax(0,1fr) 500px}
 .map{position:relative;display:flex;flex-direction:column;min-width:0;padding:28px 32px 18px;overflow:auto}
 .map>div:first-child{display:flex;align-items:flex-end;gap:22px}
-.map h2 img{display:block;height:46px}
+.chapters{display:flex;align-items:flex-end;gap:30px}
+.chapters img{display:block;height:46px}
+.chapters a{display:block;padding-bottom:6px;border-bottom:3px solid transparent;opacity:.5}
+.chapters a:hover{opacity:.8}
+.chapters a[aria-current]{opacity:1;border-bottom-color:var(--gold)}
 .map .count{margin-left:auto;color:var(--soft);white-space:nowrap}
-.plane{container-type:inline-size;width:100%;max-width:1560px;margin:auto}
-.plane>div{position:relative;--u:calc(100cqw/19.4);height:calc(var(--u)*8.7)}
+.plane{container-type:size;flex:1;min-height:560px;display:grid;place-items:center;margin:14px 0 12px}
+.plane>div{position:relative;--u:min(100cqw/var(--w),100cqh/var(--h),84px);width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h))}
 .plane svg.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.wires line{stroke:#5d7873;stroke-width:3;vector-effect:non-scaling-stroke}
-.wires line.done{stroke:var(--jade)}
-.wires line.near{stroke:var(--gold);stroke-dasharray:9 7;animation:flow 1s linear infinite}
+.wires path{fill:none;stroke:#5d7873;stroke-width:3;vector-effect:non-scaling-stroke}
+.wires path.done{stroke:var(--jade)}
+.wires path.near{stroke:var(--gold);stroke-dasharray:9 7;animation:flow 1s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-16}}
-@media (prefers-reduced-motion:reduce){.wires line.near{animation:none}}
-.node{position:absolute;left:calc(var(--u)*(var(--x) + 1.2));top:calc(var(--u)*(var(--y) + 3.15));width:calc(var(--u)*var(--z));height:calc(var(--u)*var(--z));transform:translate(-50%,-50%);padding:0;display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.wires path.near{animation:none}}
+.node{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--z));height:calc(var(--u)*var(--z));transform:translate(-50%,-50%);padding:0;display:grid;place-items:center}
 .node svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .node path{fill:#2c403e;stroke:#819a93;stroke-width:5}
 .node.open path{stroke:var(--text)}
@@ -47,10 +51,11 @@ header nav a[aria-current]{color:var(--text);border-bottom-color:var(--gold)}
 .node[aria-pressed=true] path{stroke:var(--gold);stroke-width:8}
 .node .ic{--s:calc(var(--u)*var(--z)*.66)!important;position:relative}
 .node:not(.open):not(.done) .ic{opacity:.86}
-.node span{position:absolute;top:calc(100% + 5px);white-space:nowrap;font-size:clamp(12px,calc(var(--u)*.27),17px);line-height:1.3;color:var(--soft)}
-.node.up span{top:auto;bottom:calc(100% + 5px)}
-.node.open span,.node.done span,.node[aria-pressed=true] span{color:var(--text)}
-.node[aria-pressed=true] span{color:var(--gold)}
+.node .label{position:absolute;top:calc(100% + 5px);white-space:nowrap;font-size:clamp(12px,calc(var(--u)*.27),17px);line-height:1.3;color:var(--soft)}
+.node.up .label{top:auto;bottom:calc(100% + 5px)}
+.node.open .label,.node.done .label,.node[aria-pressed=true] .label{color:var(--text)}
+.node[aria-pressed=true] .label,.node[aria-pressed=true] .warm{color:var(--gold)}
+.caption{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(12px,calc(var(--u)*.3),17px)}
 .node .tick{position:absolute;right:2%;top:2%;width:28%;height:28%;color:var(--jade)}
 .map .note{color:var(--soft);font-size:14px;max-width:62em}
 
@@ -60,11 +65,13 @@ header nav a[aria-current]{color:var(--text);border-bottom-color:var(--gold)}
 .top h3{font-size:25px;line-height:1.3;font-weight:600}
 .top p{color:var(--soft)}
 .pre{margin-top:16px;color:var(--soft);font-size:15px}
-.goal{display:flex;align-items:center;gap:14px;margin:18px 0 22px;padding:12px 14px;border:1px solid var(--line);background:var(--ground)}
+.goals{display:flex;align-items:center;gap:14px;margin:18px 0 22px;padding:12px 14px;border:1px solid var(--line);background:var(--ground)}
+.goals>div{flex:1;display:grid;gap:10px}
+.goal{display:flex;align-items:center;gap:14px}
 .goal div{flex:1;line-height:1.5}
 .goal small{display:block;color:var(--soft);font-size:14px}
-.goal button{white-space:nowrap;padding:5px 13px;border:1px solid var(--jade);color:var(--jade);border-radius:3px;font-size:14px}
-.goal button:hover{background:#2c4d40}
+.goals button{white-space:nowrap;padding:5px 13px;border:1px solid var(--jade);color:var(--jade);border-radius:3px;font-size:14px}
+.goals button:hover{background:#2c4d40}
 .words p{margin-bottom:.75em}
 .soft{color:var(--soft)}
 .warm{color:#ffe566}
@@ -126,9 +133,9 @@ article img{max-width:100%;display:block;margin:0 auto}
 </header>
 <main class="view" id="book">
   <section class="map">
-    <div><h2><img src="chapter.png" alt="/*CHAPTER*/"></h2><p>/*SUBTITLE*/</p><span class="count" aria-live="polite"></span></div>
+    <div><div class="chapters">/*CHAPTERS*/</div><p id="subtitle"></p><span class="count" aria-live="polite"></span></div>
     <div class="plane"><div id="plane"></div></div>
-    <p class="note">文字、位置和图标取自 /*VERSION*/ 的任务书和模组文件，窗口样式是网页画的，和 FTB 的界面有出入。游戏里把鼠标移到图标上才显示任务名，按键跟着你的键位变，这里写的是默认键。</p>
+    <p class="note">文字、位置和图标取自 /*VERSION*/ 的任务书和模组文件，窗口样式是网页画的，和 FTB 的界面有出入。按键跟着你的键位变，这里写的是默认键。</p>
   </section>
   <aside class="task"><div class="scroll" id="task"></div><div class="steps"><button id="prev"></button><button id="next"></button></div></aside>
 </main>
@@ -139,26 +146,37 @@ article img{max-width:100%;display:block;margin:0 auto}
 <script id="data" type="application/json">/*DATA*/</script>
 <script>
 if(parent!==window)document.documentElement.classList.add('embedded');
-const {quests,nav}=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
-const Q=Object.fromEntries(quests.map(q=>[q.id,q])),G=Object.fromEntries(nav.map(n=>[n.p,n])),done=new Set();
-let cur='01',from=null;
-const SHAPE={hexagon:'M0-46 40-23V23L0 46-40 23V-23Z',rsquare:'M-28-42H28Q42-42 42-28V28Q42 42 28 42H-28Q-42 42-42 28V-28Q-42-42-28-42Z',circle:'M0-44A44 44 0 0 1 0 44 44 44 0 0 1 0-44Z'};
-const wires=[];
-$('plane').innerHTML='<svg class="wires" viewBox="0 0 19.4 8.7" preserveAspectRatio="none">'+quests.flatMap(q=>q.deps.map(d=>{wires.push([d,q.id]);const a=Q[d];return `<line x1="${a.x+1.2}" y1="${a.y+3.15}" x2="${q.x+1.2}" y2="${q.y+3.15}"/>`})).join('')+'</svg>'
- +quests.map(q=>`<button class="node${q.y<0?' up':''}" data-q="${q.id}" title="${q.title}\n${q.sub}" style="--x:${q.x};--y:${q.y};--z:${q.size*1.02}"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SHAPE[q.shape]}"/></svg>${q.icon}<span>${q.title}</span></button>`).join('');
-const nodes=[...document.querySelectorAll('.node')],lines=[...document.querySelectorAll('.wires line')];
-nodes.forEach(n=>n.onclick=()=>location.hash='q/'+n.dataset.q);
+const {chapters,nav}=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const C={},Q={},G=Object.fromEntries(nav.map(n=>[n.p,n])),done=new Set();
+for(const c of chapters)for(const q of c.quests){Q[q.id]=q;C[q.id]=c}
+let cur=chapters[0].quests[0].id,shown=null,from=null,wires=[],nodes=[],lines=[];
+const tabs=[...document.querySelectorAll('.chapters a')];
+tabs.forEach((a,i)=>{a.href='#q/'+chapters[i].quests[0].id});
+const SHAPE={hexagon:'M0-46 40-23V23L0 46-40 23V-23Z',rsquare:'M-28-42H28Q42-42 42-28V28Q42 42 28 42H-28Q-42 42-42 28V-28Q-42-42-28-42Z',circle:'M0-44A44 44 0 0 1 0 44 44 44 0 0 1 0-44Z',diamond:'M0-48 48 0 0 48-48 0Z'};
+// 坐标沿用任务书的格子，四周留出名字的位置。
+function draw(c){
+  shown=c;const xs=c.quests.map(q=>q.x),ys=c.quests.map(q=>q.y),ox=1.2-Math.min(...xs),oy=(c.tree?1.75:1.25)-Math.min(...ys);
+  const w=Math.max(...xs)+ox+1.2,h=Math.max(...ys)+oy+1.25,at=(x,y)=>`${x+ox} ${y+oy}`;
+  $('plane').className=c.tree?'tree':'';$('plane').style.cssText=`--w:${w};--h:${h}`;$('subtitle').textContent=c.subtitle;
+  wires=c.quests.flatMap(q=>q.deps.map(d=>[d,q.id]));
+  $('plane').innerHTML=`<svg class="wires" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`+wires.map(([d,i])=>{const a=Q[d],q=Q[i],k=q.curves[d];return `<path d="M${at(a.x,a.y)}${k?`C${at(k[0],k[1])} ${at(k[2],k[3])} `:'L'}${at(q.x,q.y)}"/>`}).join('')+'</svg>'
+   +c.captions.map(t=>`<span class="caption" style="--x:${t.x+ox};--y:${t.y+oy}">${t.text}</span>`).join('')
+   +c.quests.map(q=>`<button class="node${!c.tree&&q.y<0?' up':''}" data-q="${q.id}" title="${q.title}\n${q.sub}" style="--x:${q.x+ox};--y:${q.y+oy};--z:${q.size*(c.tree?.9:1.02)}"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SHAPE[q.shape]}"/></svg>${q.icon}<span class="label">${q.label}</span></button>`).join('');
+  nodes=[...document.querySelectorAll('.node')];lines=[...document.querySelectorAll('.wires path')];
+  nodes.forEach(n=>n.onclick=()=>location.hash='q/'+n.dataset.q);
+  tabs.forEach((a,i)=>chapters[i]===c?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+}
 function paint(){
   nodes.forEach(n=>{const q=Q[n.dataset.q],d=done.has(q.id);n.classList.toggle('done',d);n.classList.toggle('open',!d&&q.deps.every(x=>done.has(x)));n.setAttribute('aria-pressed',q.id===cur);
     n.querySelector('.tick')?.remove();if(d)n.insertAdjacentHTML('beforeend','<svg class="tick" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1d2b2b"/><path d="M4.5 10.5 8.5 14.5 15.5 6" style="fill:none;stroke:currentColor;stroke-width:3"/></svg>')});
   lines.forEach((l,i)=>{const[a,b]=wires[i];l.classList.toggle('done',done.has(a));l.classList.toggle('near',b===cur)});
-  document.querySelector('.count').textContent=`完成 ${done.size} / ${quests.length}`;
+  document.querySelector('.count').textContent=`完成 ${shown.quests.filter(q=>done.has(q.id)).length} / ${shown.quests.length}`;
 }
 function task(id){
-  cur=id;const q=Q[id],i=quests.indexOf(q),d=done.has(id);
+  cur=id;const q=Q[id],c=C[id],quests=c.quests,i=quests.indexOf(q),d=done.has(id);if(shown!==c)draw(c);
   $('task').innerHTML=`<div class="top">${q.big}<div><h3>${q.title}</h3><p>${q.sub}</p></div></div>`
-   +`<p class="pre">${q.opt?'选做。':''}${q.deps.length?'前面先做：'+q.deps.map(x=>`<a href="#q/${x}">${Q[x].title}</a>`).join('、'):'第一个任务，没有前置。'}</p>`
-   +`<div class="goal">${q.aicon}<div>${q.atitle}<small>${q.adesc}</small></div><button id="mark">${d?'取消完成':'标为完成'}</button></div><div class="words">${q.body}</div>`;
+   +`<p class="pre">${q.opt?'选做。':''}${q.deps.length?(c.tree?'上一级：':'前面先做：')+q.deps.map(x=>`<a href="#q/${x}">${Q[x].title}</a>`).join('、'):c.tree?'从这里分出各条路。':'第一个任务，没有前置。'}</p>`
+   +`<div class="goals"><div>${q.goals.map(g=>`<div class="goal">${g.icon}<div>${g.title}<small>${g.desc}</small></div></div>`).join('')}</div><button id="mark">${d?'取消完成':'标为完成'}</button></div><div class="words">${q.body}</div>`;
   $('task').scrollTop=0;
   $('mark').onclick=()=>{done.has(id)?done.delete(id):done.add(id);$('mark').textContent=done.has(id)?'取消完成':'标为完成';paint()};
   for(const[b,s,t]of[['prev',-1,'上一个：'],['next',1,'下一个：']]){const o=quests[i+s];$(b).disabled=!o;$(b).textContent=o?t+o.title:'';$(b).onclick=()=>o&&(location.hash='q/'+o.id)}
@@ -177,7 +195,7 @@ function guide(p,at){
 }
 function route(){
   const h=decodeURIComponent(location.hash.slice(1)),g=h.startsWith('g/');
-  if(g){const[p,at]=h.slice(2).split('~');guide(p,at)}else{$('page').dataset.p='';task(Q[h.slice(2)]?h.slice(2):'01')}
+  if(g){const[p,at]=h.slice(2).split('~');guide(p,at)}else{$('page').dataset.p='';task(Q[h.slice(2)]?h.slice(2):cur)}
   $('book').classList.toggle('on',!g);$('guide').classList.toggle('on',g);
   if(g&&h.includes('~'))document.getElementById(h.split('~')[1])?.scrollIntoView();
   document.querySelectorAll('header nav a').forEach(a=>(a.dataset.v==='guide')===g?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));

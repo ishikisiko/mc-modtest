@@ -1,10 +1,12 @@
 package com.example.yuanxian.journey;
 
 import com.example.yuanxian.YuanxianMod;
+import com.example.yuanxian.item.TechniqueManualItem;
 import com.example.yuanxian.story.craft.FirstCraft;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -41,6 +43,15 @@ public final class JourneyTriggers {
     }
 
     public static void sectJoined(ServerPlayer player) {
-        MILESTONE.get().trigger(player, MilestoneTrigger.Event.SECT_JOINED);
+        milestone(player, MilestoneTrigger.Event.SECT_JOINED);
+    }
+
+    public static void milestone(ServerPlayer player, MilestoneTrigger.Event event) {
+        MILESTONE.get().trigger(player, event);
+    }
+
+    /** 货物交到玩家手里之后调用，只有秘籍算数。 */
+    public static void manual(ServerPlayer player, ItemStack goods, MilestoneTrigger.Event event) {
+        if (goods.getItem() instanceof TechniqueManualItem) milestone(player, event);
     }
 }

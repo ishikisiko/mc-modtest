@@ -31,6 +31,8 @@ KEYS = {'key.advancements': 'L', 'open_cultivation_profile': 'H', 'start_normal_
         'toggle_combat_mode': 'R', 'art_primary': 'Z', 'art_secondary': 'C', 'quick_wheel': 'B',
         'dodge': '左 Alt', 'guard': 'F', 'beast_tide': 'F7', 'story_journal': 'O'}
 COLORS = {'7': 'soft', 'e': 'warm'}
+# FTB 的连线控制点按任务图标的左上角算，网页按中心画。单位是任务图的一格。
+HALF_ICON = 1.5 / 2 / 1.75
 TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[{}\[\]:,]|[^\s{}\[\]:,"]+')
 
 
@@ -78,6 +80,12 @@ def anchor(title):
     return re.sub(r'[^\w-]', '', re.sub(r'\s+', '-', re.sub(r'<[^>]+>', '', title).strip().lower()))
 
 
+def short(quest):
+    """网页地址里的任务编号。第一章沿用两位，后面的章节带上章号。"""
+    chapter = int(quest[4:6], 16)
+    return quest[-2:] if chapter == 1 else f'{chapter}-{quest[-2:]}'
+
+
 class Pages:
     def __init__(self, root, resources, names):
         self.root = root
@@ -120,28 +128,58 @@ class Pages:
         for file in sorted((folder / 'chapters').glob('*.snbt')):
             data = snbt(file.read_text())
             chapters.append((data.get('order_index', 0), file.name, data))
-        # 目前只有一章。新章节写好后，页面需要先有切换章节的位置。
-        if len(chapters) != 1:
-            raise ValueError(f'任务书有 {len(chapters)} 章，网页暂时只能显示一章')
-        chapter = chapters[0][2]
-        key = 'chapter.' + chapter['id']
-        return dict(title=texts['file.0000000000000001.title'], chapter=texts[key + '.title'],
-                    subtitle=texts[key + '.chapter_subtitle'][0],
-                    quests=[self.quest(q, texts) for q in chapter['quests']])
+        chapters = [chapter for _, _, chapter in sorted(chapters, key=lambda entry: entry[:2])]
+        self.quests = {quest['id'] for chapter in chapters for quest in chapter['quests']}
+        return dict(title=texts['file.0000000000000001.title'],
+                    chapters=[self.chapter(chapter, texts) for chapter in chapters])
 
-    def quest(self, quest, texts):
+    def chapter(self, chapter, texts):
+        """图上写字用的是 FTB 的章节图片：点了能打开任务的是节点名，其余是说明。"""
+        key = 'chapter.' + chapter['id']
+        labels, captions = {}, []
+        for image in chapter.get('images', []):
+            text = texts[f'image.{image["id"]}.title']
+            action, _, quest = image.get('click_action', '').partition(':')
+            if action == 'open_quest':
+                if quest not in self.quests:
+                    raise ValueError(f'「{text}」点了找不到任务：{quest}')
+                labels[quest] = self.colored(text)
+            else:
+                captions.append(dict(x=image['x'], y=image['y'], text=self.colored(text)))
+        return dict(name=texts[key + '.title'], subtitle=texts[key + '.chapter_subtitle'][0], tree=bool(labels),
+                    captions=captions, quests=[self.quest(q, texts, labels) for q in chapter['quests']])
+
+    def quest(self, quest, texts, labels):
         key = 'quest.' + quest['id']
-        advancement = quest['tasks'][0]['advancement'].split(':')[-1]
-        display = json.loads((self.root / f'src/main/resources/data/yuanxian/advancement/{advancement}.json').read_text())['display']
+        half = HALF_ICON * quest.get('size', 1)
+        curves = {short(dep): [v - half for v in points] for dep, points in quest.get('dep_control_pts', {}).items()}
         return dict(
-            id=quest['id'][-2:], x=quest['x'], y=quest['y'], shape=quest.get('shape', 'circle'),
+            id=short(quest['id']), x=quest['x'], y=quest['y'], shape=quest.get('shape', 'circle'),
             size=quest.get('size', 1), opt=bool(quest.get('optional')),
-            deps=[dep[-2:] for dep in quest.get('dependencies', [])],
-            title=texts[key + '.title'], sub=texts[key + '.quest_subtitle'],
+            deps=[short(dep) for dep in quest.get('dependencies', [])], curves=curves,
+            title=texts[key + '.title'], sub=texts[key + '.quest_subtitle'], label=labels.get(quest['id'], texts[key + '.title']),
             body=''.join(self.quest_line(line) for line in texts[key + '.quest_desc'] if line),
             icon=self.icon(quest['icon']['id'], label=False), big=self.icon(quest['icon']['id'], 56, False),
-            aicon=self.icon(display['icon']['id'], label=False),
-            atitle=self.names[display['title']['translate']], adesc=self.names[display['description']['translate']])
+            goals=[self.goal(task, texts, quest['icon']['id']) for task in quest['tasks']])
+
+    def goal(self, task, texts, icon):
+        """任务项。隐藏进度没有名字，用任务书里写的标题。"""
+        title = texts.get(f'task.{task["id"]}.title')
+        if task['type'] == 'checkmark':
+            return dict(icon=self.icon(icon, label=False), title=title, desc='看完在任务书里自己点一下')
+        if task['type'] != 'advancement':
+            raise ValueError('网页还不认识这种任务项：' + task['type'])
+        path = task['advancement'].split(':')[-1]
+        data = json.loads((self.root / f'src/main/resources/data/yuanxian/advancement/{path}.json').read_text())
+        if task['criterion'] and task['criterion'] not in data['criteria']:
+            raise ValueError(f'进度 {path} 里没有条件 {task["criterion"]}')
+        if 'display' not in data:
+            if not title:
+                raise ValueError('指向隐藏进度的任务项要写标题：' + task['id'])
+            return dict(icon=self.icon(icon, label=False), title=title, desc='达成后自动点亮')
+        display = data['display']
+        return dict(icon=self.icon(display['icon']['id'], label=False), title=self.names[display['title']['translate']],
+                    desc=self.names[display['description']['translate']])
 
     def quest_line(self, line):
         if line.startswith('{') and 'image_id' in line:
@@ -160,6 +198,10 @@ class Pages:
         if 'keybind' in part:
             return self.key(part['keybind'])
         text = html.escape(part.get('text', ''))
+        if click := part.get('clickEvent'):
+            if click['action'] != 'change_page' or click['value'] not in self.quests:
+                raise ValueError(f'「{text}」点了找不到任务：{click}')
+            return f'<a href="#q/{short(click["value"])}">{text}</a>'
         return f'<span class="warm">{text}</span>' if part.get('color') == 'yellow' else text
 
     def colored(self, line):
@@ -363,12 +405,14 @@ def build(root, out, cache):
         for name in pages.images:
             shutil.copyfile(root / 'guidebook' / name, site / 'img' / name.replace('/', '_'))
         lettering(root, book['title'], site / 'book.png')
-        lettering(root, book['chapter'], site / 'chapter.png')
+        for i, chapter in enumerate(book['chapters']):
+            lettering(root, chapter['name'], site / f'chapter{i}.png')
         version = re.search(r'^mod_version=(\S+)$', (root / 'gradle.properties').read_text(), re.M)[1]
-        data = json.dumps(dict(quests=book['quests'], nav=nav), ensure_ascii=False).replace('</', '<\\/')
+        data = json.dumps(dict(chapters=book['chapters'], nav=nav), ensure_ascii=False).replace('</', '<\\/')
         page = (root / 'web/drop-workbench/quests.html').read_text()
         for mark, text in {'DATA': data, 'ROWS': str(rows), 'BOOK': html.escape(book['title']),
-                           'CHAPTER': html.escape(book['chapter']), 'SUBTITLE': html.escape(book['subtitle']),
+                           'CHAPTERS': ''.join(f'<h2><a href="#"><img src="chapter{i}.png" alt="{html.escape(c["name"])}"></a></h2>'
+                                               for i, c in enumerate(book['chapters'])),
                            'VERSION': html.escape(version)}.items():
             page = page.replace(f'/*{mark}*/', text)
         # 图片地址带内容摘要，更新后浏览器不会继续显示旧图。
@@ -380,7 +424,7 @@ def build(root, out, cache):
         (site / 'index.html').write_text(page)
         shutil.rmtree(out, ignore_errors=True)
         site.rename(out)
-    print(f'{len(book["quests"])} 个任务，{len(nav)} 页指南，{len(pages.icons)} 个图标，{len(pages.scenes)} 张立体图，内容对应 {version}')
+    print(f'{len(book["chapters"])} 章，{sum(len(c["quests"]) for c in book["chapters"])} 个任务，{len(nav)} 页指南，{len(pages.icons)} 个图标，{len(pages.scenes)} 张立体图，内容对应 {version}')
 
 
 def main():

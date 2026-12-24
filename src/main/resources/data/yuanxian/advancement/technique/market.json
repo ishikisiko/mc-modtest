@@ -1,0 +1,43 @@
+{
+  "criteria": {
+    "bought": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "manual_bought"
+      }
+    },
+    "searched": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "manual_searched"
+      }
+    },
+    "ordered": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "manual_ordered"
+      }
+    },
+    "auctioned": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "manual_auctioned"
+      }
+    },
+    "delivered": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "town_order"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bought",
+      "searched",
+      "ordered",
+      "auctioned",
+      "delivered"
+    ]
+  ]
+}

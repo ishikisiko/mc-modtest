@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "fenying_bu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fenying_bu"
+      }
+    },
+    "fuhuo_jue": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fuhuo_jue"
+      }
+    },
+    "huifeng_yujian_jue": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:huifeng_yujian_jue"
+      }
+    },
+    "zhenyue_jue": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:zhenyue_jue"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fenying_bu",
+      "fuhuo_jue",
+      "huifeng_yujian_jue",
+      "zhenyue_jue"
+    ]
+  ]
+}

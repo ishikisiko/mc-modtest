@@ -1,0 +1,106 @@
+{
+  "criteria": {
+    "jianqi_jue": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jianqi_jue"
+      }
+    },
+    "canglong_chushui": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:canglong_chushui"
+      }
+    },
+    "bengshan_jin": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:bengshan_jin"
+      }
+    },
+    "jinmang_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jinmang_shu"
+      }
+    },
+    "lingzhong_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:lingzhong_shu"
+      }
+    },
+    "shuiren_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:shuiren_shu"
+      }
+    },
+    "linghuo_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:linghuo_shu"
+      }
+    },
+    "yandan_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:yandan_shu"
+      }
+    },
+    "liuyun_bu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:liuyun_bu"
+      }
+    },
+    "qingmu_changchun_gong": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:qingmu_changchun_gong"
+      }
+    },
+    "jiefeng_shi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jiefeng_shi"
+      }
+    },
+    "lanmen_shi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:lanmen_shi"
+      }
+    },
+    "baoshan_shi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:baoshan_shi"
+      }
+    },
+    "shouzhuo_shi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:shouzhuo_shi"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "jianqi_jue",
+      "canglong_chushui",
+      "bengshan_jin",
+      "jinmang_shu",
+      "lingzhong_shu",
+      "shuiren_shu",
+      "linghuo_shu",
+      "yandan_shu",
+      "liuyun_bu",
+      "qingmu_changchun_gong",
+      "jiefeng_shi",
+      "lanmen_shi",
+      "baoshan_shi",
+      "shouzhuo_shi"
+    ]
+  ]
+}

@@ -5,7 +5,8 @@
 ## 分工
 
 - 进度 `data/yuanxian/advancement/journey/`：21 条，玩家按 L 就能看到。
-- 任务书 `modpack/config/ftbquests/quests/`：做什么、按什么顺序做。目前只有第一章「凡人到筑基」，17 个任务，其中 5 个选做。
+- 任务书 `modpack/config/ftbquests/quests/`：做什么、按什么顺序做。第一章「凡人到筑基」是主线，17 个任务，其中 5 个选做。第二章「功法从哪来」是一棵树，42 个节点，左半边是各流派的入门功法，右半边是后面的书从哪来，点节点看做法。
+- 隐藏进度 `data/yuanxian/advancement/technique/`：10 条，只供第二章点亮节点，没有名字和图标，按 L 看不到。
 - 指南 `guidebook/`：每件事具体怎么做。没装 FTB 的玩家看[从凡人到筑基](../../guidebook/getting_started/route.md)，路线相同。
 - 行迹：工位提示、目标标记、远征和秘境。三项入门任务的奖励只在这里发，任务书不设奖励。
 
@@ -22,7 +23,23 @@
 | `category` | 学会该类任意一门：`core`、`active`、`movement`、`body` |
 | `fates_confirmed` | 天命是否已确认 |
 
-`yuanxian:milestone` 的 `event` 取 `first_pickaxe`、`first_pill`、`first_talisman`、`sect_joined`。前三个对应行迹的入门任务，要亲手做成并从工位取出。
+`yuanxian:milestone` 的 `event` 取下面几种：
+
+| 取值 | 什么时候触发 |
+| --- | --- |
+| `first_pickaxe`、`first_pill`、`first_talisman` | 行迹的入门任务，要亲手做成并从工位取出 |
+| `sect_joined` | 拜入宗门 |
+| `town_order` | 向州城的药铺或铁匠铺交成一单 |
+| `manual_bought` | 在琳琅阁货架买下秘籍 |
+| `manual_searched` | 领到品类寻访选定的书 |
+| `manual_ordered` | 领到指名、天品、暗市遗迹或化神绝技订购的书 |
+| `manual_auctioned` | 领走拍到的秘籍 |
+| `manual_borrowed` | 在宗门经架借到秘籍 |
+| `manual_taught` | 办成客卿传法 |
+| `manual_assembled` | 用三张残卷合成秘籍 |
+| `manual_looted` | 击杀的邪修掉了秘籍 |
+
+`manual_` 开头的九种从 0.231.0 起记录，之前买过、借过的不补。
 
 老角色登录时会补发已经达到的进度，补发不弹提示。灵石、丹炉、开脉丹和筑基丹按背包判断，也可以由更高的境界直接算作完成，用掉东西的玩家不会卡住。
 
@@ -30,11 +47,14 @@
 
 ## 改任务书
 
-`modpack/` 里的文件就是源文件，没有生成脚本。文字在 `lang/zh_cn.snbt`，任务位置和前置在 `chapters/mortal_to_foundation.snbt`。也可以在游戏里用 `/ftbquests editing_mode` 改，再把实例的 `config/ftbquests/quests/` 拷回来。
+`modpack/` 里的文件就是源文件，没有生成脚本。文字在 `lang/zh_cn.snbt`，任务位置和前置在 `chapters/` 下各章的文件。也可以在游戏里用 `/ftbquests editing_mode` 改，再把实例的 `config/ftbquests/quests/` 拷回来。
 
-- 任务全部用 `advancement` 类型，指向上面的进度。原版进度已经会弹提示，任务和任务项都设了 `disable_toast`，避免弹两次。
+- 任务用 `advancement` 类型，指向上面的进度。隐藏进度没有名字，任务项的标题写在 `task.<ID>.title`。`criterion` 填条件名时只看那一条，留空看整条进度。只供阅读的节点用 `checkmark`，由玩家自己点掉；不放任务项的节点，FTB 不一定会算完成。原版进度已经会弹提示，任务和任务项都设了 `disable_toast`，避免弹两次。
 - 按键用 `keybind` 文本组件，玩家改键后跟着变。带按键的行是 JSON 文本，不认 `&` 颜色码。
 - 每个任务末尾有一本小书，点击执行 `guidemec yuanxian:cultivation open 页面`，直接翻到对应的指南页，不需要 FTB XMod Compat。指南页改名或移动时，同步改任务里的页名和路径。
+- 正文里点文字打开另一个任务：JSON 文本加 `"clickEvent":{"action":"change_page","value":"<任务 ID>"}`。
+- 树状图的写法见 `chapters/technique_sources.snbt`。图标下的名字是章节图片：`image: "transparent"` 加 `text_on_image: true`，文字在 `image.<ID>.title`，点了打开对应任务。弯线用 `dep_control_pts`，四个数是两个控制点，按图标左上角算，所以比图标中心多出 `0.42857 × size`。挪动节点时，名字和弯线要一起改。
+- 上一级的完成条件要包含下一级的，学会任意一门、走过任意一条路都算，否则下一级做完了也点不亮。
 - 没装 XMod Compat 时，点任务里的物品不会打开 JEI，所以材料和工位写在正文里。
 
 改完可以先在工作台的[任务书](https://assets.ishiki333hhh.win/drop-workbench/#quests)页看排版和跳转，生成方法见[工作台说明](../../tools/drop_workbench/README.md#生成网站与图片)。

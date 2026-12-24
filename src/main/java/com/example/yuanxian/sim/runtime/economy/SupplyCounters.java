@@ -3,6 +3,8 @@ package com.example.yuanxian.sim.runtime.economy;
 import com.example.yuanxian.cultivation.CultivationService;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.item.TechniqueManualItem;
+import com.example.yuanxian.journey.JourneyTriggers;
+import com.example.yuanxian.journey.MilestoneTrigger;
 import com.example.yuanxian.npc.NpcDialogueText;
 import com.example.yuanxian.sim.WorldSim;
 import com.example.yuanxian.sim.commerce.CommerceRules;
@@ -212,7 +214,10 @@ final class SupplyCounters {
         if (stack.isEmpty() || row.cost() != order.prices().get(index) - order.paid()) return "stale";
         var plan = EconomyInventory.tianhengPayment(player, row.cost(), stack);
         if (!plan.ready()) return plan.result();
-        return sim.settleTownBookOrder(owner, menu.site, order, index, day, plan::commit) ? "claimed" : "stale";
+        if (!sim.settleTownBookOrder(owner, menu.site, order, index, day, plan::commit)) return "stale";
+        JourneyTriggers.milestone(player, order.mode().equals("search")
+                ? MilestoneTrigger.Event.MANUAL_SEARCHED : MilestoneTrigger.Event.MANUAL_ORDERED);
+        return "claimed";
     }
 
     static List<EconomyMenu.Row> sectRows(ServerPlayer player, WorldSim sim, int sect, String view, long day) {
@@ -351,7 +356,9 @@ final class SupplyCounters {
         var book = TechniqueManualItem.manualFor(player.registryAccess(), id);
         if (book.isEmpty() || !EconomyInventory.insert(copies, book, 1, false)) return "inventory_full";
         var proof = new SectSupplyEngine.Qualifications(qualification.realm(), qualification.previous(), true);
-        return sim.claimGuestManual(owner, menu.sectId, guest, proof, () -> access.commit(copies)) ? "claimed" : "stale";
+        if (!sim.claimGuestManual(owner, menu.sectId, guest, proof, () -> access.commit(copies))) return "stale";
+        JourneyTriggers.milestone(player, MilestoneTrigger.Event.MANUAL_TAUGHT);
+        return "claimed";
     }
 
     private static Map<String, Integer> take(List<ItemStack> copies, String itemId, String kind, int count, int min, int max) {

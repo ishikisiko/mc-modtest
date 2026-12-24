@@ -1,0 +1,232 @@
+{
+  "criteria": {
+    "baimu_chengchun": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:baimu_chengchun"
+      }
+    },
+    "budong_shancheng": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:budong_shancheng"
+      }
+    },
+    "canghai_guixu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:canghai_guixu"
+      }
+    },
+    "cangyu_chencheng": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:cangyu_chencheng"
+      }
+    },
+    "chiyu_xuncheng": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:chiyu_xuncheng"
+      }
+    },
+    "daoyue_zhenjiuzhou": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:daoyue_zhenjiuzhou"
+      }
+    },
+    "dimai_helong": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:dimai_helong"
+      }
+    },
+    "fanhai_dayin": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fanhai_dayin"
+      }
+    },
+    "fengshan_jianguan": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fengshan_jianguan"
+      }
+    },
+    "fentian_yizhu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fentian_yizhu"
+      }
+    },
+    "fulong_zhenshen": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fulong_zhenshen"
+      }
+    },
+    "fusang_kaijing": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fusang_kaijing"
+      }
+    },
+    "fuyue_hengdu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fuyue_hengdu"
+      }
+    },
+    "guanchen_longji": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:guanchen_longji"
+      }
+    },
+    "gumu_chuiyin": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:gumu_chuiyin"
+      }
+    },
+    "jincheng_zhujia": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jincheng_zhujia"
+      }
+    },
+    "jinghe_duanzhao": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jinghe_duanzhao"
+      }
+    },
+    "jiuyao_zhuitian": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jiuyao_zhuitian"
+      }
+    },
+    "jiuyuan_daohai": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jiuyuan_daohai"
+      }
+    },
+    "liejia_tianqian": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:liejia_tianqian"
+      }
+    },
+    "lihuo_weichang": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:lihuo_weichang"
+      }
+    },
+    "ninghai_bingdi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:ninghai_bingdi"
+      }
+    },
+    "qingli_heye": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:qingli_heye"
+      }
+    },
+    "qinglong_juanhe": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:qinglong_juanhe"
+      }
+    },
+    "rishi_jianlun": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:rishi_jianlun"
+      }
+    },
+    "simen_qiangzhen": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:simen_qiangzhen"
+      }
+    },
+    "taixuan_mingzhong": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:taixuan_mingzhong"
+      }
+    },
+    "tayun_zhuiyue": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:tayun_zhuiyue"
+      }
+    },
+    "wanjian_guifeng": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:wanjian_guifeng"
+      }
+    },
+    "xingqiao_duanjie": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:xingqiao_duanjie"
+      }
+    },
+    "yiqiang_pingguan": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:yiqiang_pingguan"
+      }
+    },
+    "yunbeng_erzhi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:yunbeng_erzhi"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "baimu_chengchun",
+      "budong_shancheng",
+      "canghai_guixu",
+      "cangyu_chencheng",
+      "chiyu_xuncheng",
+      "daoyue_zhenjiuzhou",
+      "dimai_helong",
+      "fanhai_dayin",
+      "fengshan_jianguan",
+      "fentian_yizhu",
+      "fulong_zhenshen",
+      "fusang_kaijing",
+      "fuyue_hengdu",
+      "guanchen_longji",
+      "gumu_chuiyin",
+      "jincheng_zhujia",
+      "jinghe_duanzhao",
+      "jiuyao_zhuitian",
+      "jiuyuan_daohai",
+      "liejia_tianqian",
+      "lihuo_weichang",
+      "ninghai_bingdi",
+      "qingli_heye",
+      "qinglong_juanhe",
+      "rishi_jianlun",
+      "simen_qiangzhen",
+      "taixuan_mingzhong",
+      "tayun_zhuiyue",
+      "wanjian_guifeng",
+      "xingqiao_duanjie",
+      "yiqiang_pingguan",
+      "yunbeng_erzhi"
+    ]
+  ]
+}

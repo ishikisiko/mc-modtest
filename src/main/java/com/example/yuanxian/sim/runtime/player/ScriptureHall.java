@@ -5,6 +5,8 @@ import com.example.yuanxian.block.entity.ScriptureShelfBlockEntity;
 import com.example.yuanxian.cultivation.data.ModCultivationRegistries;
 import com.example.yuanxian.cultivation.data.TechniqueDefinition;
 import com.example.yuanxian.item.TechniqueManualItem;
+import com.example.yuanxian.journey.JourneyTriggers;
+import com.example.yuanxian.journey.MilestoneTrigger;
 import com.example.yuanxian.sim.PlayerMemberView;
 import com.example.yuanxian.sim.SectView;
 import com.example.yuanxian.sim.WorldSim;
@@ -175,6 +177,7 @@ public final class ScriptureHall {
                 .map(def -> (Component) Component.translatable(def.translationKey()))
                 .orElse(Component.literal(techniqueId));
         player.containerMenu.broadcastChanges();
+        JourneyTriggers.milestone(player, MilestoneTrigger.Event.MANUAL_BORROWED);
         player.sendSystemMessage(Component.translatable(BORROWED_KEY,
                 Component.translatable("item.yuanxian.manual.named", techniqueName), hall.sect().name()));
         logBorrow(player, sectId, techniqueId, ScriptureHallList.OK);

@@ -7,6 +7,14 @@ All notable project changes should be recorded here when a version is prepared.
 The authoritative version-bump rule (increments and the files that must move
 together) lives in `docs/WORKFLOW.md` (the version section). Follow it there.
 
+## 0.231.0
+
+- 任务书新增一章「功法从哪来」，用树状图讲功法。左半边按流派排好入门的几本，从里往外依次学。右半边是后面的书从哪来：五档州城、琳琅阁和信誉、宗门、残卷、邪修、遗迹功法。点图标或名字看做法，学会、买到、借到以后图标自己点亮。
+- 第一章「第一门招式」里可以直接点到《苍龙出水》《崩山劲》的订法和新的一章。
+- 改正手册和 JEI 里遗迹功法的来路。打守护者只有《分影步》能拿到书，《回锋御剑诀》《镇岳诀》《伏火诀》要到琳琅阁办「暗市遗迹寻访」，石碑拓本换不到书。
+- 整合包可用的进度条件多了九种：交州城订单，以及秘籍的购买、寻访、订购、拍卖、借阅、客卿传法、残卷合成和邪修掉落。
+- 工作台的任务书页可以切换章节，并显示这棵树。
+
 ## 0.230.2
 
 - 手册新增「怎样得到功法」。开头按你的情况指路，再逐项写清抄写、琳琅阁、订购、拍卖、宗门经架、残卷、邪修和特殊传承怎么走，要多少信誉、等几天、花多少贡献。相关页面都能点过去。

@@ -1,6 +1,8 @@
 package com.example.yuanxian.sim.runtime.economy;
 
 import com.example.yuanxian.cultivation.time.CultivationServerConfig;
+import com.example.yuanxian.journey.JourneyTriggers;
+import com.example.yuanxian.journey.MilestoneTrigger;
 import com.example.yuanxian.sim.WorldSim;
 import com.example.yuanxian.sim.commerce.SupplyRules;
 import com.example.yuanxian.sim.commerce.ProductionOrderRules;
@@ -363,7 +365,7 @@ public final class TianhengAuctions {
             var prize = EconomyInventory.tianhengReceipt(player, 0, receipt.awards.getFirst());
             if (!prize.ready()) return prize.result();
             if (!prize.commit()) return "stale";
-            receipt.awards.removeFirst();
+            JourneyTriggers.manual(player, receipt.awards.removeFirst(), MilestoneTrigger.Event.MANUAL_AUCTIONED);
         }
         if (receipt.refund == 0 && receipt.awards.isEmpty()) data.receipts.get(site).remove(player.getUUID());
         EconomyRuntime.dirty(player);

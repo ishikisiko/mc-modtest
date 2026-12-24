@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "yuanxian:technique_fragment"
+          }
+        ]
+      }
+    },
+    "assembled": {
+      "trigger": "yuanxian:milestone",
+      "conditions": {
+        "event": "manual_assembled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "found",
+      "assembled"
+    ]
+  ]
+}

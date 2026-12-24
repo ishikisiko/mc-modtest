@@ -9,7 +9,7 @@ import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 
-/** 进度条件 {@code yuanxian:milestone}：亲手做成一件入门成品，或加入宗门。 */
+/** 进度条件 {@code yuanxian:milestone}：亲手做成一件入门成品、加入宗门、向州城交单，或经某条路得到秘籍。 */
 public final class MilestoneTrigger extends SimpleCriterionTrigger<MilestoneTrigger.Instance> {
     @Override
     public Codec<Instance> codec() {
@@ -24,7 +24,16 @@ public final class MilestoneTrigger extends SimpleCriterionTrigger<MilestoneTrig
         FIRST_PICKAXE("first_pickaxe"),
         FIRST_PILL("first_pill"),
         FIRST_TALISMAN("first_talisman"),
-        SECT_JOINED("sect_joined");
+        SECT_JOINED("sect_joined"),
+        TOWN_ORDER("town_order"),
+        MANUAL_BOUGHT("manual_bought"),
+        MANUAL_SEARCHED("manual_searched"),
+        MANUAL_ORDERED("manual_ordered"),
+        MANUAL_AUCTIONED("manual_auctioned"),
+        MANUAL_BORROWED("manual_borrowed"),
+        MANUAL_TAUGHT("manual_taught"),
+        MANUAL_ASSEMBLED("manual_assembled"),
+        MANUAL_LOOTED("manual_looted");
 
         public static final Codec<Event> CODEC = StringRepresentable.fromEnum(Event::values);
         private final String id;

@@ -1,0 +1,130 @@
+{
+  "criteria": {
+    "jianqi_jue": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jianqi_jue"
+      }
+    },
+    "canglong_chushui": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:canglong_chushui"
+      }
+    },
+    "bengshan_jin": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:bengshan_jin"
+      }
+    },
+    "jinmang_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jinmang_shu"
+      }
+    },
+    "lingzhong_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:lingzhong_shu"
+      }
+    },
+    "shuiren_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:shuiren_shu"
+      }
+    },
+    "linghuo_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:linghuo_shu"
+      }
+    },
+    "yandan_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:yandan_shu"
+      }
+    },
+    "liuyun_bu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:liuyun_bu"
+      }
+    },
+    "qingmu_changchun_gong": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:qingmu_changchun_gong"
+      }
+    },
+    "cuobu_zhan": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:cuobu_zhan"
+      }
+    },
+    "juma_qiang": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:juma_qiang"
+      }
+    },
+    "tiejian_kao": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:tiejian_kao"
+      }
+    },
+    "mingsha_jue": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:mingsha_jue"
+      }
+    },
+    "jingang_zhang": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:jingang_zhang"
+      }
+    },
+    "yinman_shu": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:yinman_shu"
+      }
+    },
+    "qingmu_yi": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:qingmu_yi"
+      }
+    },
+    "liushui_zhang": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:liushui_zhang"
+      }
+    },
+    "fuyan_xian": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:fuyan_xian"
+      }
+    },
+    "huiyan_zhang": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:huiyan_zhang"
+      }
+    },
+    "houshi_zhang": {
+      "trigger": "yuanxian:cultivation",
+      "conditions": {
+        "technique": "yuanxian:houshi_zhang"
+      }
+    }
+  }
+}
