@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import time
-from zipfile import Path as ArchivePath, ZipFile
+from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parents[1]
@@ -22,6 +22,7 @@ from province_capitals.gate_study.fittings import Fittings
 from province_capitals.renovation import runtime
 from province_capitals.web_review.export import checked, export_city
 from runtime_resources.read import DirectoryResources
+from tools.release_resources import ReleaseResources
 from tools.yxbuild.files import digest, load, save, sha, write
 from tools.yxbuild.merge import port_layout
 
@@ -80,7 +81,7 @@ def inputs(args):
         return Path(donors), None, None
     jar = args.jar or config.get('jar')
     vanilla = args.vanilla or config.get('vanilla')
-    if not jar or not vanilla or not Path(jar).is_file() or not Path(vanilla).is_file():
+    if not jar or not vanilla or not Path(jar).exists() or not Path(vanilla).is_file():
         raise ValueError('请用 --jar 和 --vanilla 指定已有的源仙材质参考包和原版客户端包')
     return Path(donors), Path(jar), Path(vanilla)
 
@@ -107,16 +108,15 @@ def render(source, web, ref, jar, vanilla, title, views, targets):
     region = ref['region_id']
     web.mkdir()
     runtime.emit_landmarks(source)
-    with ZipFile(jar) as archive, ZipFile(vanilla) as blocks:
-        materials = DirectoryResources(ArchivePath(archive))
+    with ReleaseResources(jar) as materials, ZipFile(vanilla) as blocks:
         info = export_city(DirectoryResources(source), blocks, ref, web, materials=materials,
                            fittings=Fittings(blocks, {}, materials))
     if views:
         info['initialSite'] = views[0]['key']
         info['sights'] = views
     info['review'] = f'本地改稿 · {targets} 个步行目标'
-    scope = f'按当前源码施工，方块材质参考 {jar.name}。游戏运行时放置的街灯和实体需在游戏中查看。'
-    return inline_view(web, dict(cities={region: info}, title=title, scope=scope))
+    scope = f'按当前源码施工，方块材质参考 {materials.name}。游戏运行时放置的街灯和实体需在游戏中查看。'
+    return inline_view(web, dict(cities={region: info}, title=title, scope=scope)), materials.name
 
 
 def review(args, output):
@@ -155,10 +155,10 @@ def review(args, output):
         if args.check_only:
             print(f'单城施工和检查 {built-start:.2f} 秒，未生成预览')
             return
-        page = render(source, Path(tmp) / 'view', ref, jar, vanilla, name, views, targets)
+        page, materials = render(source, Path(tmp) / 'view', ref, jar, vanilla, name, views, targets)
         report = dict(region=region, city=ref, walk_targets=targets, road=args.road, stats=stats,
                       streets=street_digest(city), port=port_layout(gate), port_changed=changed,
-                      inputs=city['renovation_inputs'], page=digest(page), materials=jar.name,
+                      inputs=city['renovation_inputs'], page=digest(page), materials=materials,
                       construction_s=round(built-start, 2), total_s=round(time.monotonic()-start, 2))
     save(output / 'index.html', page)
     write(output / 'review.json', report)
@@ -172,8 +172,7 @@ def verify(region, output, jar):
         raise ValueError('页面与单城检查记录不匹配')
     if report['inputs'] != runtime.identity(region, load(runtime.SOURCE)[region]):
         raise ValueError('改造输入有变化，请重新查看本城改稿')
-    with ZipFile(jar) as archive:
-        source = DirectoryResources(ArchivePath(archive))
+    with ReleaseResources(jar) as source:
         refs = json.loads(source.read(FROZEN))['capitals']['bundles']
         ref = entry(refs, 'region_id', region)
         if ref != report['city']:
@@ -193,7 +192,7 @@ def verify(region, output, jar):
         templates = {tile['template']: tile['sha256'] for tile in city['tiles']}
         if any(templates.get(key) != value for key, value in gate['gate_source_templates'].items()):
             raise ValueError('官道出口引用的城门切片已过期')
-    print(f"{region}：{len(city['tiles'])} 个切片、地形、接路和出口与改稿一致。JAR SHA-256：{sha(jar)}")
+    print(f"{region}：{len(city['tiles'])} 个切片、地形、接路和出口与改稿一致。发行包 SHA-256：{source.sha256}")
 
 
 def main():

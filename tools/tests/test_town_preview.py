@@ -5,12 +5,14 @@ from pathlib import Path
 import struct
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 from PIL import Image
 
 from province_capitals.web_review.local import road_views, street_digest
 from province_capitals.web_review.street import export_street, record_cell
 from runtime_resources.read import DirectoryResources
+from tools.release_resources import ReleaseResources
 
 
 class RoadReviewTest(unittest.TestCase):
@@ -26,6 +28,25 @@ class RoadReviewTest(unittest.TestCase):
         changed = json.loads(json.dumps(city))
         changed['access_paths'][0]['points'][0][1] += 1
         self.assertNotEqual(street_digest(city), street_digest(changed))
+
+
+class ReleaseTest(unittest.TestCase):
+    def test_split_bundle_reads_like_one_jar(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            content = root / 'config/yuanxian/content'
+            for folder in (root / 'mods', content):
+                folder.mkdir(parents=True)
+            for path, name in ((root / 'mods/yuanxian-9.9.9.jar', 'a.json'), (content / 'world.zip', 'b.json')):
+                with ZipFile(path, 'w') as archive:
+                    archive.writestr(name, name)
+            with ReleaseResources(root) as release:
+                self.assertEqual('yuanxian-9.9.9.jar', release.name)
+                self.assertEqual([b'a.json', b'b.json'], [release.read(name) for name in ('a.json', 'b.json')])
+                with self.assertRaises(FileNotFoundError):
+                    release.read('c.json')
+            with ReleaseResources(root / 'mods/yuanxian-9.9.9.jar') as single:
+                self.assertEqual(b'a.json', single.read('a.json'))
 
 
 class TownPreviewTest(unittest.TestCase):

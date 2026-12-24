@@ -7,7 +7,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
-from zipfile import Path as ArchivePath, ZipFile
+from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image
@@ -19,7 +19,7 @@ sys.path.insert(0, str(TOOLS.parent))
 from buildgen.nbtread import read_gzipped_nbt
 from gen_town_maps import ink
 from province_capitals.game.compile import canonical, identity
-from runtime_resources.read import DirectoryResources
+from tools.release_resources import ReleaseResources
 from province_capitals.renovation.landmarks import DISPLAY, SURFACE
 from province_capitals.web_review.landmark import add_landmark
 from province_capitals.web_review.sights import sights
@@ -97,7 +97,8 @@ def texture(block, resources, vanilla, size=16):
         if 'leaves' in name or name == 'grass_block' or name == 'water':
             tint = (106,150,82) if name != 'water' else (65,145,185)
             arr = np.array(base).astype(float)
-            if np.mean(np.ptp(arr,axis=2)) < 18:
+            # 丛林树叶的灰度贴图略偏黄，按名称判断，其余按贴图是否接近灰色判断。
+            if name == 'jungle_leaves' or np.mean(np.ptp(arr,axis=2)) < 18:
                 base = Image.fromarray((arr*np.array(tint)/215).clip(0,255).astype('uint8'))
         return base
     return Image.new('RGB',(size,size),ink(block,True))
@@ -161,10 +162,10 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
     bundle = digest(canonical({'manifest_sha256': binding['manifest_sha256'], 'files': files}))
     if bundle != binding['bundle_sha256']:
         raise ValueError(f'{region} 城镇资源与冻结清单不符')
-    parts = fittings.export(volume,(0,0,0),out,region) if fittings else False
-    if landmark_cells or city.get('blueprint', {}).get('landmark'):
-        add_landmark(res, city, out, region, parts, landmark_cells)
-        parts = True
+    details = fittings.export(volume,(0,0,0),out,region) if fittings else False
+    landmark = bool(landmark_cells or city.get('blueprint', {}).get('landmark'))
+    if landmark:
+        add_landmark(res, city, out, region, landmark_cells)
     street = export_street(res, city, street_cells, out)
     extra = vary_tiles(volume,codes) if vary_tiles else {}
     with gzip.GzipFile(str(out/f'{region}.faces.gz'),'wb',mtime=0) as buf:
@@ -180,7 +181,7 @@ def export_city(res, vanilla, binding, out, *, materials=None, tile_size=16, var
     save_atlas(atlas,out,region,cols,tile_size)
     return dict(name=city['display_name'], size=city['size'], cols=cols, sights=sights(city),
                 gates=city.get('city_gates', []), landmarkCells=len(landmark_cells), street=street,
-                tiles=len(city['tiles']), bundle=bundle, tileSize=tile_size, parts=parts)
+                tiles=len(city['tiles']), bundle=bundle, tileSize=tile_size, parts=landmark, fittings=details)
 
 
 def main():
@@ -191,9 +192,8 @@ def main():
     p.add_argument('regions',nargs='+')
     a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=True)
-    meta={'jar':a.jar.name,'sha256':digest(a.jar.read_bytes()),'cities':{}}
-    with ZipFile(a.jar) as z, ZipFile(a.vanilla) as v:
-        res=DirectoryResources(ArchivePath(z))
+    with ReleaseResources(a.jar) as res, ZipFile(a.vanilla) as v:
+        meta={'jar':res.name,'sha256':res.sha256,'cities':{}}
         refs=json.loads(res.read('data/yuanxian/worldplan/frozen_v11.json'))['capitals']['bundles']
         for region in a.regions:
             row=next(r for r in refs if r['region_id']==region)

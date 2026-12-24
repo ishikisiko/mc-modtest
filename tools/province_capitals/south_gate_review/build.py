@@ -246,7 +246,7 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
             if top:
                 top_slots[code] = wall_slot(source, top)
     shade = shadows(volume != 0)
-    parts = fits.export(volume, (0, 0, 0), out, slug)
+    details = fits.export(volume, (0, 0, 0), out, slug)
     count = len(codes) + len(slots)
     volume[shade & (volume != 0)] += count
     top_ids = np.arange(2*count, dtype='<u2')
@@ -281,7 +281,7 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
                 paint(code, wall_tiles[wall_style](name))
     save_atlas(atlas, out, slug, cols, TILE)
     if slots and not wall_style:
-        geometry = ('.faces.gz', '.parts.gz', '.parts.png') if parts else ('.faces.gz',)
+        geometry = ('.faces.gz', '.fittings.gz', '.fittings.png', '.fittings-colors.png') if details else ('.faces.gz',)
         for suffix in WALL_VARIANTS:
             alternate = slug + suffix
             for (_, name), code in slots.items():
@@ -289,7 +289,7 @@ def write_sample(out, slug, volume, codes, shot, res, vanilla, *, wall_faces=Non
             save_atlas(atlas, out, alternate, cols, TILE)
             for suffix in geometry:
                 shutil.copyfile(out / (slug+suffix), out / (alternate+suffix))
-    return dict(**shot, parts=parts, cols=cols, tileSize=TILE)
+    return dict(**shot, fittings=details, cols=cols, tileSize=TILE)
 
 
 def main():

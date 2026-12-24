@@ -231,19 +231,35 @@ function batchQuads(vertices, material, layout, batchSize = quadsPerBatch) {
 
 const detailFragment = `
 uniform sampler2D atlas;
+#ifdef FITTINGS
+  uniform sampler2D colors;
+  uniform float cols;
+#endif
 varying vec2 tileUV;
 varying float shade;
 void main(){
   vec4 color=texture2D(atlas,tileUV);
-  if(color.a<.45)discard;
+  #ifdef FITTINGS
+    // 远处换成贴图的平均色，瓦垄和木纹不会闪成噪点。
+    vec4 average=texture2D(colors,tileUV);
+    float footprint=max(length(dFdx(tileUV)),length(dFdy(tileUV)))*cols;
+    float far=smoothstep(.06,.6,footprint);
+    if(mix(color.a,average.a,far)<.45)discard;
+    color.rgb=mix(color.a<.45?average.rgb:color.rgb,average.rgb,far);
+  #else
+    if(color.a<.45)discard;
+  #endif
   gl_FragColor=vec4(color.rgb*shade,1.);
 }`;
 
-function buildFittings(raw, atlas) {
-  atlas.flipY = false;
-  atlas.minFilter = THREE.NearestFilter;
-  atlas.magFilter = THREE.NearestFilter;
-  atlas.generateMipmaps = false;
+function buildDetails(vertices, atlas, uniforms = {}, defines = {}) {
+  for (const texture of [atlas, uniforms.colors?.value]) {
+    if (!texture) continue;
+    texture.flipY = false;
+    texture.minFilter = THREE.NearestFilter;
+    texture.magFilter = THREE.NearestFilter;
+    texture.generateMipmaps = false;
+  }
   const material = new THREE.ShaderMaterial({
     vertexShader: `
       attribute float light;
@@ -256,9 +272,47 @@ function buildFittings(raw, atlas) {
       }`,
     fragmentShader: detailFragment,
     side: THREE.DoubleSide,
-    uniforms: {atlas: {value: atlas}}
+    defines,
+    uniforms: {atlas: {value: atlas}, ...uniforms}
   });
-  return batchQuads(new Float32Array(raw), material, {position: 3, uv: 2, light: 1});
+  return batchQuads(vertices, material, {position: 3, uv: 2, light: 1});
+}
+
+// 模型表里每个状态只有一份，按摆放表逐格平移。遮挡标记的六位依次为西、东、下、上、北、南。
+function buildFittings(raw, atlas, colors, cols) {
+  const [faces, states, cells] = new Uint32Array(raw, 0, 3);
+  const shapes = new Float32Array(raw, 12, faces * 24);
+  const first = new Uint32Array(raw, 12 + shapes.byteLength, states + 1);
+  const start = 12 + shapes.byteLength + first.byteLength;
+  const placed = new Uint16Array(raw, start, cells * 5);
+  const sides = new Uint8Array(raw, start + placed.byteLength, faces);
+  const visible = (face, mask) => !(mask >> sides[face] & 1);
+  let count = 0;
+  for (let i = 0; i < placed.length; i += 5) {
+    for (let face = first[placed[i + 3]]; face < first[placed[i + 3] + 1]; face++) count += visible(face, placed[i + 4]);
+  }
+  const vertices = new Float32Array(count * 24);
+  let offset = 0;
+  for (let i = 0; i < placed.length; i += 5) {
+    for (let face = first[placed[i + 3]]; face < first[placed[i + 3] + 1]; face++) {
+      if (!visible(face, placed[i + 4])) continue;
+      vertices.set(shapes.subarray(face * 24, face * 24 + 24), offset);
+      for (let corner = 0; corner < 24; corner += 6) {
+        vertices[offset + corner] += placed[i];
+        vertices[offset + corner + 1] += placed[i + 1];
+        vertices[offset + corner + 2] += placed[i + 2];
+      }
+      offset += 24;
+    }
+  }
+  const group = buildDetails(vertices, atlas, {colors: {value: colors}, cols: {value: cols}}, {FITTINGS: 1});
+  // 整城构件有一两百兆，传到显卡后不再保留内存里的副本。范围先算好，后面选景还要用。
+  for (const mesh of group.children) {
+    mesh.geometry.computeBoundingSphere();
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.getAttribute('position').data.onUpload(function () { this.array = new Float32Array(0); });
+  }
+  return group;
 }
 
 function buildStreet(raw, atlas, street) {
@@ -354,6 +408,8 @@ async function loadSurface(prefix,city) {
     unpack(prefix+'.faces.gz',signal),image('.png'),image('-colors.png'),
     city.tileSize>16?image('-medium.png'):null,
     city.parts?unpack(prefix+'.parts.gz',signal):null,city.parts?image('.parts.png'):null,
+    city.fittings?unpack(prefix+'.fittings.gz',signal):null,city.fittings?image('.fittings.png'):null,
+    city.fittings?image('.fittings-colors.png'):null,
     city.street?unpack(prefix+'.street.gz',signal):null,city.street?image('.street.png'):null
   ]);
   const values=files.map(file=>file.value);
@@ -364,14 +420,15 @@ async function loadSurface(prefix,city) {
     if(signal.aborted)return false;
     throw error.reason;
   }
-  const [data,atlas,colors,medium,parts,partMap,street,streetMap]=values;
+  const [data,atlas,colors,medium,parts,partMap,fittings,fittingMap,fittingColors,street,streetMap]=values;
   if(street && street.byteLength!==city.street.boxes*28 + (city.street.slantedQuads || 0)*4*6*4){
     for(const texture of textures)texture.dispose();
     throw new Error('街坊模型与城镇数据不符');
   }
   const next=buildSurface(data,atlas,colors,medium,city);
   next.userData.textures=textures;
-  if(parts)next.add(buildFittings(parts,partMap));
+  if(parts)next.add(buildDetails(new Float32Array(parts),partMap));
+  if(fittings)next.add(buildFittings(fittings,fittingMap,fittingColors,city.fittings.cols));
   if(street)next.add(buildStreet(street,streetMap,city.street));
   next.userData.bounds=new THREE.Box3().setFromObject(next);
   if(model){

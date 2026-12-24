@@ -11,7 +11,7 @@ from province_capitals.renovation.landmarks import CORE, DISPLAY, RUBBING, SURFA
 SKIN = 'assets/yuanxian/textures/block/capital_landmark/'
 
 
-def add_landmark(resources, city, out, slug, combine, cells):
+def add_landmark(resources, city, out, slug, cells):
     """按游戏页表复核切片中的核心和构件，再绘制成形雕面。"""
     assembly = io.BytesIO(gzip.decompress(resources.read('data/yuanxian/capital_landmark/assembly.bin.gz')))
     data = io.BytesIO(gzip.decompress(resources.read('assets/yuanxian/capital_landmark/mesh.bin.gz')))
@@ -68,19 +68,5 @@ def add_landmark(resources, city, out, slug, combine, cells):
     path=out/(slug+'.parts.png')
     mesh_path=out/(slug+'.parts.gz')
     native=np.vstack(rows).astype('<f4')
-    if combine:
-        with Image.open(path) as image:
-            other=image.convert('RGBA')
-        mesh=np.frombuffer(gzip.decompress(mesh_path.read_bytes()),'<f4').copy().reshape(-1,6)
-        width=max(other.width,appearance.width)
-        height=other.height+appearance.height
-        atlas=Image.new('RGBA',(width,height))
-        atlas.paste(other,(0,0))
-        atlas.paste(appearance,(0,other.height))
-        mesh[:,3:5]*=np.array([other.width/width,other.height/height])
-        native[:,3:5]*=np.array([appearance.width/width,appearance.height/height])
-        native[:,4]+=other.height/height
-        appearance=atlas
-        native=np.concatenate((mesh,native))
     appearance.save(path)
     mesh_path.write_bytes(gzip.compress(native.tobytes(),compresslevel=6,mtime=0))

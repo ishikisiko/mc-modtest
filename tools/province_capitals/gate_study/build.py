@@ -1,15 +1,16 @@
 """导出发行包的七座改造州城，另为东荒、灵岳生成城门改稿对照。"""
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import gzip
-import hashlib
 import io
 import json
+from multiprocessing import get_context
 from pathlib import Path
 import shutil
 import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from zipfile import ZipFile, Path as ZipPath
+from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image, ImageEnhance
@@ -21,13 +22,13 @@ TOOLS=HERE.parents[1]
 sys.path[:0]=[str(TOOLS.parent),str(TOOLS)]
 from buildgen.nbtread import read_gzipped_nbt
 from province_capitals.renovation import runtime, defences
-from province_capitals.renovation.frontage import STAIRS
 from province_capitals.renovation.landmarks import REGIONS, emit as emit_landmarks
 from province_capitals.renovation.terrain import FRAME, STONE
 from province_capitals.web_review.export import visible_runs, texture, checked, export_city, save_atlas
 from province_capitals.web_review.street import export_street, record_cell
 from province_capitals.game.compile_v10 import inspect_city
 from runtime_resources.read import DirectoryResources
+from tools.release_resources import ReleaseResources
 from fittings import Fittings, install, placements, read_fittings
 
 
@@ -106,7 +107,7 @@ def crop(city,res,materials,van,mechanism,filename,out,variants,fittings):
                     record_cell(street_cells, state, x+dx, y, z+dz, x0=x0, z0=z0)
                 volume[x+dx-x0,y,z+dz-z0]=ids[b['state']]
     street = export_street(res, city, street_cells, out, crop_name=filename)
-    parts=fittings.export(volume,(x0,0,z0),out,filename) if fittings else False
+    details=fittings.export(volume,(x0,0,z0),out,filename) if fittings else False
     extra=vary_masonry(volume,palette,variants,(x0,0,z0))
     # 以邻近实体方块估算投影，门廊与深檐下的阴影在两版使用同一算法。
     shade=np.zeros_like(volume,dtype=bool)
@@ -135,8 +136,21 @@ def crop(city,res,materials,van,mechanism,filename,out,variants,fittings):
         atlas.paste(ImageEnhance.Brightness(tile).enhance(.84),(shadow%cols*tile_size,shadow//cols*tile_size))
     save_atlas(atlas,out,filename,cols,tile_size)
     x,y,z=mechanism['door']
-    return dict(cols=cols,tileSize=tile_size,parts=parts,street=street,point=[cx-x0,grade+12,cz-z0],facing=facing,
+    return dict(cols=cols,tileSize=tile_size,fittings=details,street=street,point=[cx-x0,grade+12,cz-z0],facing=facing,
                 door=[x-x0+.5,y,z-z0+.5],span=mechanism['span'],height=mechanism['height'])
+
+
+def released_city(jar, vanilla, out, region, binding):
+    """导出一座正式城及其城门近景。各城互不依赖，可以分进程执行。"""
+    with ReleaseResources(jar) as release, ZipFile(vanilla) as van:
+        shapes = Fittings(van, {}, release)
+        city = export_city(release, van, binding, out/'current', tile_size=TILE_SIZE, fittings=shapes)
+        if not city['landmarkCells']:
+            raise ValueError(f'{region} 缺少完整地标，请检查发行包')
+        data = json.loads(release.read('data/'+binding['resource'].replace(':', '/', 1)))
+        shots = {gate['id']: crop(data, release, release, van, gate, gate['id']+'-current', out, {}, shapes)
+                 for gate in data['city_gates']}
+    return city, shots
 
 
 def main():
@@ -150,12 +164,12 @@ def main():
     regions=[region for region in REGIONS if region in cities_config]
     studies={region:cities_config[region] for region in ('donghuang','lingyue')}
     models=[redesign(gates[row[0]]) for region in studies.values() for row in region['gates']]
-    meta={'jar':args.jar.name,'sha256':hashlib.sha256(args.jar.read_bytes()).hexdigest(),'gates':{}}
     cities={}
     for version in ('study','current'):(args.out/version).mkdir(exist_ok=True)
-    with TemporaryDirectory() as temp, ZipFile(args.jar) as archive, ZipFile(args.vanilla) as van:
+    with TemporaryDirectory() as temp, ReleaseResources(args.jar) as release, ZipFile(args.vanilla) as van:
+        meta={'jar':release.name,'sha256':release.sha256,'gates':{}}
         tmp=Path(temp);(tmp/'gates').mkdir();(tmp/'gates/gates.json').write_text(json.dumps(models))
-        release=DirectoryResources(ZipPath(archive));candidate=DirectoryResources(tmp/'candidate')
+        candidate=DirectoryResources(tmp/'candidate')
         emit_landmarks(tmp/'candidate')
         files,study_variants=make_pack(args.out)
         materials={'current':release,'study':StudyMaterials(release,files)}
@@ -167,37 +181,29 @@ def main():
         designs={m['id']:m for m in models}
         if set(cities_config) != set(regions) or not set(regions) <= bindings.keys():
             raise ValueError('改造目录中的州城缺少地标或正式切片')
-        for region in regions:
-            current_shapes=Fittings(van,{},release)
-            current=export_city(release,van,bindings[region],args.out/'current',
-                                tile_size=TILE_SIZE,fittings=current_shapes)
-            if not current['landmarkCells']:
-                raise ValueError(f'{region} 缺少完整地标，请检查发行包')
-            cities[region]={'current':current}
-            print(region, '正式切片', current['tiles'], '地标占格', current['landmarkCells'], flush=True)
+        with ProcessPoolExecutor(3, mp_context=get_context('spawn')) as pool:
+            jobs={region:pool.submit(released_city,args.jar,args.vanilla,args.out,region,bindings[region]) for region in regions}
+            for region,job in jobs.items():
+                current,shots=job.result()
+                cities[region]={'current':current}
+                print(region, '正式切片', current['tiles'], '地标占格', current['landmarkCells'], flush=True)
+                for gid,shot in shots.items():
+                    meta['gates'][gid] = {'region': current['name'].partition('·')[0],
+                                          'name': gates[gid]['name'], 'current': shot}
+        for region in studies:
             path='data/'+bindings[region]['resource'].replace(':','/',1)
             before=json.loads(release.read(path))
-            for gate in before['city_gates']:
-                gid = gate['id']
-                shot = crop(before, release, release, van, gate, gid+'-current', args.out, {}, current_shapes)
-                meta['gates'][gid] = {'region': current['name'].partition('·')[0],
-                                      'name': gates[gid]['name'], 'current': shot}
-            if region not in studies:
-                continue
             cfg=studies[region]
             cells=placements(cfg,designs)
-            stair_cells={}
             def draw_candidate(world,*args):
                 draw_study(world,*args,designs)
                 install(world,cells)
-                stair_cells.update({(x,y,z):state for (x,z),(y,state) in getattr(world,'frontage_paving',{}).items()
-                                    if state==STAIRS})
             with patch.object(defences,'DESIGN',tmp), patch.object(runtime,'draw',draw_candidate):
                 runtime.export(args.donors,region,tmp/'candidate')
             after=json.loads(candidate.read(path))
             definition=dict(city_id=after['city_id'],region_id=region,resource_version='v4')
             new_binding,_=inspect_city(tmp/'candidate',definition,frozen['life_places_limit'],accepted_versions={'v4'})
-            shapes=Fittings(van,read_fittings(candidate,after,cells,stair_cells),materials['study'])
+            shapes=Fittings(van,read_fittings(candidate,after,cells),materials['study'])
             cities[region]['study']=export_city(
                 candidate,van,new_binding,args.out/'study',materials=materials['study'],tile_size=TILE_SIZE,
                 vary_tiles=lambda vol,codes: vary_masonry(vol,codes,study_variants,(0,0,0)),fittings=shapes)
