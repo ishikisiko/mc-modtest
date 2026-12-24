@@ -16,7 +16,13 @@ class SectRoutesTest {
             SectRoutes routes = SectRoutes.find(layout.id.toString()).orElseThrow();
             assertTrue(routes.stops().size() >= 2, layout.id.toString());
             for (var a : routes.stops()) {
-                assertEquals(layout.entry, routes.approach(a).getFirst());
+                List<BlockPos> approach = routes.approach(a);
+                assertEquals(layout.entry, approach.getFirst());
+                assertEquals(a.cell(), approach.getLast());
+                for (BlockPos cell : approach) {
+                    assertTrue(routes.contains(cell.getX(), cell.getY(), cell.getZ()),
+                            () -> layout.id + " " + a.kind() + " 路线越界：" + cell);
+                }
                 for (var b : routes.stops()) {
                     List<BlockPos> path = routes.between(a.cell(), b.cell());
                     assertEquals(a.cell(), path.getFirst());
@@ -27,7 +33,6 @@ class SectRoutesTest {
                         assertTrue(Math.abs(step.getY()) <= 1);
                     }
                 }
-                assertTrue(routes.contains(a.cell().getX(), a.cell().getY(), a.cell().getZ()));
             }
             BlockPos post = layout.steward, road = layout.roadPort.position();
             assertTrue(routes.contains(post.getX(), post.getY(), post.getZ()), layout.id.toString());

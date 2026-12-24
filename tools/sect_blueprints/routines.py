@@ -28,6 +28,7 @@ COURT_SPACING = 36  # 开阔处彼此以及与其他地点的最小间距
 COURT_CLEARANCE = 3
 GATE_STEP = 2       # 山门线在执事站位外两格，线外照常刷怪
 WALK_MARGIN = 10    # 路线两侧仍算宗门以内的宽度
+ARENA_MARGIN = 4    # 比试台外的院边
 NOISY = .4          # 山体里掺了大量非地貌方块的形制，不能靠方块判断建筑范围
 
 
@@ -145,6 +146,20 @@ def beside(best, position, reach=3):
     return min(options)[2] if options else None
 
 
+def front_line(spec):
+    """沿引道方向的宗门外沿。若比试台在山门前，保留前院和步行余量，外路接口始终在界外。"""
+    dx, dz = {'north': (0, -1), 'south': (0, 1), 'west': (-1, 0), 'east': (1, 0)}[spec['road_port']['facing']]
+    x, _, z = spec['entry_anchor']
+    cx, _, cz = spec['arena']['center']
+    px, _, pz = spec['road_port']['position']
+    gate = dx * x + dz * z
+    arena = dx * cx + dz * cz
+    limit = gate + GATE_STEP
+    if arena > gate:
+        limit = arena + spec['arena']['width'] // 2 + ARENA_MARGIN + WALK_MARGIN
+    return dx, dz, min(limit, dx * px + dz * pz - 1)
+
+
 def plan(spec, runs, heights):
     walks = Walks(spec, runs, heights)
     entry = tuple(spec['entry_anchor'])
@@ -175,13 +190,16 @@ def plan(spec, runs, heights):
             missing.append(kind)
         for cell in found[:3]:
             add(kind, cell)
-    open_cells = [p for p in best if walks.made[p[2], p[0], p[1]-1]
-                  and (p[0]*7+p[2]*13) % 9 == 0 and walks.clearance(p)]
+    dx, dz, limit = front_line(spec)
+    open_cells = [p for p in best if walks.made[p[2], p[0], p[1]-1] and dx * p[0] + dz * p[2] <= limit]
     taken = [entry, *(cell for _, cell in stops)]
-    for p in sorted(open_cells, key=lambda p: (best[p], p)):
+    # 优先沿用稀疏采样顺序。陈设或边界排除了原候选时，按相同间距和净空补选其余位置。
+    for p in sorted(open_cells, key=lambda p: ((p[0]*7+p[2]*13) % 9 != 0, best[p], p)):
         if sum(kind == 'court' for kind, _ in stops) >= COURTS:
             break
-        if all(abs(p[0]-q[0])+abs(p[2]-q[2])+2*abs(p[1]-q[1]) >= COURT_SPACING for q in taken):
+        if any(abs(p[0]-q[0]) + abs(p[2]-q[2]) + 2*abs(p[1]-q[1]) < COURT_SPACING for q in taken):
+            continue
+        if walks.clearance(p):
             add('court', p)
             taken.append(p)
     paths = [(kind, route(parent, cell)) for kind, cell in stops]
@@ -207,9 +225,9 @@ def grounds(spec, heights, paths):
     width, _, depth = spec['size']
     field = np.frombuffer(heights, dtype=[('h', '<i2'), ('w', 'u1'), ('s', 'u1')]).reshape(depth, width)
     ex, _, ez = spec['entry_anchor']
-    dx, dz = {'north': (0, -1), 'south': (0, 1), 'west': (-1, 0), 'east': (1, 0)}[spec['road_port']['facing']]
+    dx, dz, limit = front_line(spec)
     cx, _, cz = spec['arena']['center']
-    half = spec['arena']['width']//2 + 4
+    half = spec['arena']['width'] // 2 + ARENA_MARGIN
     points = [(cx+a*half, cz+b*half) for a in (-1, 1) for b in (-1, 1)]
     points += [(x+a*WALK_MARGIN, z+b*WALK_MARGIN) for _, path in paths for x, _, z in path[::4] for a in (-1, 1) for b in (-1, 1)]
     built = field['s'] >= 128
@@ -219,10 +237,10 @@ def grounds(spec, heights, paths):
         aside = np.abs((xx-ex)*dz) + np.abs((zz-ez)*dx)
         keep = ~((outward > 0) & (aside <= 4))
         points += list(zip(xx[keep].tolist(), zz[keep].tolist()))
-    # 比试台建在山门线以外的形制，前院本来就在线外，保留整块凸包。
-    if (cx-ex)*dx + (cz-ez)*dz <= 0:
-        points = [p for p in points if (p[0]-ex)*dx + (p[1]-ez)*dz <= GATE_STEP]
-        points += [(ex+GATE_STEP*dx+side*WALK_MARGIN*dz, ez+GATE_STEP*dz+side*WALK_MARGIN*dx) for side in (-1, 1)]
+    # 外沿裁掉路线缓冲角点时，仍将实际落脚格纳入凸包。
+    points += [(x, z) for _, path in paths for x, _, z in path]
+    points += [(ex+GATE_STEP*dx+side*WALK_MARGIN*dz, ez+GATE_STEP*dz+side*WALK_MARGIN*dx) for side in (-1, 1)]
+    points = [p for p in points if dx * p[0] + dz * p[1] <= limit]
     return convex({(min(max(x, 0), width-1), min(max(z, 0), depth-1)) for x, z in points})
 
 
